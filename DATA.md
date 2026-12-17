@@ -125,6 +125,14 @@ The sky in overcast weather uses [Approaching Storm](https://polyhaven.com/a/app
 
 The player and highway attendant use the Michelle example model from Adobe Mixamo, obtained from https://threejs.org/examples/models/gltf/Michelle.glb. The game embeds a converted, quantized mesh and texture with new procedural joint animation. Mixamo assets are subject to Adobe's terms, including restrictions on standalone distribution. See https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html. The source archive excludes the character data. Use art/driver.py for local game development.
 
+### Measured figure
+
+The default body for the player, pedestrians and staff is the [MakeHuman hm08 base mesh](https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data) with its default skeleton weights and young adult macro targets, at commit a8bc2d54. MakeHuman core assets are [CC0](https://static.makehumancommunity.org/about/license.html). `art/figure-inputs.json` lists the eleven input files and their SHA-256 hashes. Run `python3 art/figure.py /path/to/makehuman/makehuman/data` to rebuild `src/assets/figure.bin` and `src/data/figure.json`. NumPy, SciPy and Pillow are needed.
+
+Measured from the source: body surface, joint positions, skin weights and the `helper-tights` clothing shell. Inferred: the mapping from MakeHuman bones to the 65 joints in `art/pattern-rig.json`, a neck joint lowered by 55 mm, joints centred front to back in the trunk and legs, and a neutral shape that averages the female and male young adult targets. Invented: the straight trouser leg and level hem, the lofted shoes and 20 mm sole, the shirt and trouser colours and all fabric shading. See [the people note](lab/people.md).
+
+The Mixamo-derived body above remains only behind `?body=legacy` for comparison captures.
+
 The Model Y is a hand-built visual approximation. Tesla, Model Y and FSD are used descriptively. The route follower is a game mechanic with no connection to Tesla software or any real vehicle. All roadside chains and their graphics are fictional. No affiliation or endorsement is implied.
 
 The optional YouTube player uses the YouTube privacy-enhanced embed after a player submits a link. Playback requires internet access, an embeddable video, a supported site origin and access to YouTube media servers. The direct link opens the video on YouTube. No video content is packaged.

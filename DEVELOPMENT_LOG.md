@@ -20,6 +20,15 @@ A clean source export installed with npm ci, passed the handling suite, built th
 
 The import preserves 232 existing run records including temporary test failures, 45 historical export manifests backed by 2,459 verified file hashes, 167 separate review exports and the editable vehicle masters. See the [archive index](records/archive/exports.txt) and [release checksums](records/archive/SHA256SUMS). Generated dependency directories, temporary experiments, private environment settings and retired duplicate builds are excluded.
 
+## People · measured figure
+
+First step of the people upgrade. One CC0 MakeHuman hm08 body now serves the player, pedestrians and staff at its own proportions.
+
+- **Decision.** Keep the earlier rig's joints as pattern space so existing garments, props and motion stay valid, and carry the measured proportions in the bind matrices. A new body shape becomes data from `art/figure.py`.
+- **Source and rights.** MakeHuman core assets at a pinned commit, CC0, hashes in `art/figure-inputs.json`. The Mixamo-derived body is no longer the default but is still shipped for `?body=legacy`.
+- **Checks.** `node lab/figure.test.mjs` added to `npm run lab:check`. `node lab/frames.mjs`, `node lab/creator.mjs` and the production build pass. `npm test` results and the one environment-dependent failure are in [the run logs](records/runs/people).
+- **Gaps.** Faces, eyes and hair are unchanged. Shoes are plainer than before. Trousers and pedestrian shirts are simple shells. The blazer back bulges in side view. No hardware frame rate. `lab/stride.mjs` was already failing and gait metrics were not re-measured. [Before and after pairs and the full list](lab/people.md).
+
 ### Future entries
 
 Add the milestone, implementation decisions, source and rights notes, repeatable checks, remaining gaps and release tag when applicable. Keep original evidence intact. A failing run documents an iteration, and the milestone entry should identify the final result.

@@ -63,7 +63,7 @@ The personal edition also uses CC0 MakeHuman head geometry, four face textures a
 
 | Source | License checked | Test before adopting |
 | --- | --- | --- |
-| [MakeHuman and MPFB core assets](https://static.makehumancommunity.org/about/license.html) | CC0 for core art. Code and community add-ons have separate terms. | Evaluate full body shapes and a replacement body rig that could ship in the source archive. |
+| [MakeHuman and MPFB core assets](https://static.makehumancommunity.org/about/license.html) | CC0 for core art. Code and community add-ons have separate terms. | Body adopted as the measured figure. Next: community skins, hair, clothes and shoes, each with its own licence check. |
 | [Clear Coat Car Paint](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ClearCoatCarPaint) | CC0, Eric Chadwick | Material reference for a grazing-angle sunset reflection test on the current Model Y. It supplies no vehicle geometry. |
 | [Water Bottle](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/WaterBottle) | CC0, Microsoft | Try the same mesh and material at the shelf, in a hand and in a cupholder. Measure scale and grip offset first. |
 | [Mandarin Orange](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/MandarinOrange) | CC BY 4.0, initial creation credited to zamdreamer and material to Wayfair / Eric Chadwick | Check close-up snack detail. Bundle attribution, source, license and modifications if adopted. |
@@ -71,7 +71,7 @@ The personal edition also uses CC0 MakeHuman head geometry, four face textures a
 | [Wood Floor Deck](https://polyhaven.com/a/wood_floor_deck) | CC0, Dimitrios Savva | Downloaded and reviewed for this pass. The warm varnished appearance better suits a sheltered terrace. |
 | [Beach Parking](https://polyhaven.com/a/beach_parking) | CC0 HDRI, Greg Zaal and Rico Cilliers | Compare overcast sky and reflections at the same hour. Keep distant scenery geographically consistent. |
 
-**Open gaps.** No verified free exact-year Model Y interior and exterior with browser redistribution rights has been selected. Retain the current original model. Vehicle entry and hand contacts still use procedural motion. The existing Mixamo character is subject to separate terms. Do not distribute the raw character in the source archive.
+**Open gaps.** No verified free exact-year Model Y interior and exterior with browser redistribution rights has been selected. Retain the current original model. Vehicle entry and hand contacts still use procedural motion. The default body is now the CC0 measured figure built by `art/figure.py`. The earlier Mixamo character remains behind `?body=legacy`, is subject to separate terms and should be removed once comparisons are finished. Do not distribute the raw character in the source archive. Faces, eyes, hair, shoes and modelled garments still need better free sources. See [the people note](lab/people.md).
 
 ## How to repeat this pass
 

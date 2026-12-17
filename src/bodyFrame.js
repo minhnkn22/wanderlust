@@ -1,6 +1,21 @@
 // Measurements in metres from art/frames.py. A pattern supplies ease and
 // fold detail. Silhouette, arm spacing and forward projection belong to the body.
 import profiles from './data/frames.json' with { type: 'json' }
+import figure from './data/figure.json' with { type: 'json' }
+import { measured } from './measured.js'
+// Half width, front and back depth of the measured hips and seat in pattern
+// space. A jacket skirt has to clear them, including the nearby rows that a
+// stride or a seat brings forward.
+function seat(y) {
+  const rows = figure.hips,
+    i = Math.round((y - rows[0][0]) / 0.02),
+    out = [0, 0, 0]
+  for (let j = i - 2; j <= i + 2; j++) {
+    const r = rows[Math.max(0, Math.min(rows.length - 1, j))]
+    for (let k = 0; k < 3; k++) out[k] = Math.max(out[k], r[k + 1])
+  }
+  return out
+}
 const mix = (a, b, t) => a + (b - a) * t
 const smooth = (x, a, b) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
@@ -60,11 +75,20 @@ export function bodyFrame(gender, fit) {
         (1 - 0.23 * Math.exp(-((s * s) / 0.038))) +
       0.009 * broad * front * s * s +
       0.008 * m * front * (1 - smooth(y, 1.09, 1.24))
-    const z =
+    let z =
       (depth + ease + hem * 0.008) * c + facing - 0.006 * smooth(y, 1.2, 1.34)
+    let wide = x
+    if (measured && y < 1.16) {
+      const [hw, front, back] = seat(y),
+        k = 1 - smooth(y, 1.02, 1.08)
+      wide = s * (w + k * Math.max(0, hw + 0.014 - w))
+      if (c > 0) z = Math.max(z, mix(z, (front + 0.014) * c, k))
+      // The back drapes from the shoulder blades over the seat.
+      else z = Math.min(z, mix(z, (back + 0.026) * c, 1 - smooth(y, 1, 1.16)))
+    }
     // Close the neckline under the actual head, including side view.
     const seam = smooth(y, 1.305, style === 5 ? 1.332 : 1.339)
-    return [mix(x, 0.038 * s, seam), mix(z, 0.033 * c - 0.016, seam)]
+    return [mix(wide, 0.038 * s, seam), mix(z, 0.033 * c - 0.016, seam)]
   }
   return { m, shoulder, panel }
 }

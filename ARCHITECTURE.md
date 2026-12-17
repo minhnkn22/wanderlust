@@ -71,6 +71,10 @@ Profiles use browser storage with three slots per player for style, manual trip 
 
 The guest bay is optional in the courtyard recipe. Use a lateral metre offset in court.guestBay. Omit that offset from the occupied bays. The road graph ends near the door, and the local path uses the street pose and the same stall center as the paint and checkpoint. See WORLD_BUILDER.md. Moving traffic displaced by manual contact coasts and retires beyond the local simulation radius. Parked props that move are tracked separately from the static index so reusing a pooled mesh does not undo that movement. Local displaced traffic and scenery reset after reloading.
 
+### One body, two spaces
+
+People share one skeleton and one body file. Garments, head seat, props and motion are authored in pattern space, the rest pose recorded in `art/pattern-rig.json`. `figure.bin` stores a measured position and stretch per joint. `walker.js` applies them through the bone rest positions and inverse bind matrices, so anything bound to the skeleton takes the measured proportions. A different body shape is a new joint table and mesh from `art/figure.py`, with no change to garments or motion. `bodyFrame.js` reads the hip table in `src/data/figure.json` so jackets clear the body they are worn on. `lab/figure.test.mjs` checks the data without a renderer.
+
 ### Character and chapter persistence
 
 The local player ID owns a set of saves. Its display label can change without renaming the traveler. The character name, four build refinements and fifteen shape values belong to the studio snapshot. The license plate stays on the vehicle. First-run creation precedes the prologue and blocks simulation until a valid name is saved. Existing trips without names keep their inventory and position. The in-game editor uses the same renderer and retains shop pricing. Audio starts enabled and waits for a browser gesture to unlock the context.

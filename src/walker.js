@@ -11,19 +11,42 @@ import {
   supportFoot,
   sampleTrack,
 } from './gait'
-import { windbreaker, denim } from './outfit'
+import { windbreaker, denim, attire } from './outfit'
+import { skinTones } from './identity'
 import { vapor, cigarette as rolled, lighter } from './ember'
 import { snackRack, taste, animateDrink } from './refreshments'
 import * as T from 'three'
 import { drawProduct } from './stock'
 import { Batch, plane, paint } from './geometry'
 import { unpack } from './meshkit'
-import file from './assets/driver.bin?inline&url'
+import legacy from './assets/driver.bin?inline&url'
+import figure from './assets/figure.bin?inline&url'
+import { measured } from './measured'
+export { measured }
 
+// The hm08 figure keeps its garments in the pattern space of the earlier rig.
+// Each joint carries its pattern position, its position on the measured body
+// and the stretch between them, so every bound mesh takes the same proportions.
 function rig() {
-  const bytes = unpack(file)
+  const bytes = unpack(measured ? figure : legacy)
   const [len, num, indices] = new Uint32Array(bytes.buffer, 0, 3)
-  const bones = JSON.parse(new TextDecoder().decode(bytes.slice(12, 12 + len)))
+  const rows = JSON.parse(new TextDecoder().decode(bytes.slice(12, 12 + len)))
+  const bones = rows.map((r) =>
+    measured ? [r[0], r[1], r[5], r[6], r[7]] : r.slice(0, 5),
+  )
+  const fitting = measured
+    ? rows.map((r) => {
+        const m = new T.Matrix4()
+        // prettier-ignore
+        m.set(
+          r[8], r[9], r[10], 0,
+          r[11], r[12], r[13], 0,
+          r[14], r[15], r[16], 0,
+          0, 0, 0, 1,
+        )
+        return m.multiply(new T.Matrix4().makeTranslation(-r[2], -r[3], -r[4]))
+      })
+    : null
   const g = new T.BufferGeometry()
   let cursor = len + 12
   for (const [name, size, scale] of [
@@ -55,6 +78,18 @@ function rig() {
     new T.BufferAttribute(new Uint16Array(bytes.buffer, cursor, indices), 1),
   )
   cursor += 2 * indices
+  if (measured) {
+    // 0 skin, 1 shirt, 2 trousers, 3 shoe upper, 4 sole
+    cursor += -cursor & 3
+    g.setAttribute(
+      'part',
+      new T.BufferAttribute(
+        Float32Array.from(bytes.subarray(cursor, cursor + num)),
+        1,
+      ),
+    )
+    cursor += num + (-num & 3)
+  }
   const url = URL.createObjectURL(
     new Blob([bytes.subarray(cursor)], { type: 'image/webp' }),
   )
@@ -63,7 +98,7 @@ function rig() {
   map.colorSpace = T.SRGBColorSpace
   // Keep the side bunches clear of the head restraint and roof trim.
   const positions = g.attributes.position
-  for (let i = 0; i < num; i++) {
+  for (let i = 0; i < (measured ? 0 : num); i++) {
     const x = positions.getX(i),
       y = positions.getY(i),
       z = positions.getZ(i)
@@ -72,12 +107,15 @@ function rig() {
     positions.setXYZ(i, x * (1 - 0.27 * t), y - 0.043 * t, z + 0.014 * t)
   }
   g.userData.shared = true
-  return { g, map, bones }
+  return { g, map, bones, fitting }
 }
 let shared
+const shirts = [0xe7e2d6, 0x35506b, 0xa9483a, 0x4f6b52, 0xd9b45a, 0x2c2f38, 0x8a6f9c, 0xc9785a]
+const trousers = [0x304154, 0x23262d, 0x6d6352, 0x3f4a3c, 0x54657c]
 export const driverHead = portraitRig
 let torso
 function headless(g) {
+  if (measured) return g
   const body = new T.BufferGeometry()
   for (const [name, attr] of Object.entries(g.attributes))
     body.setAttribute(name, attr)
@@ -100,7 +138,7 @@ export function walker(
   fixed = null,
   name = '',
 ) {
-  const { g, map, bones } = (shared ??= rig()),
+  const { g, map, bones, fitting } = (shared ??= rig()),
     root = new T.Group(),
     byName = {}
   const player = tone === 0xffffff && !uniform
@@ -114,6 +152,7 @@ export function walker(
     }),
   )
   skin.material.userData.local = true
+  skin.material.userData.measured = measured
   skin.castShadow = skin.receiveShadow = true
   skin.frustumCulled = false
   skin.normalizeSkinWeights()
@@ -129,21 +168,45 @@ export function walker(
   })
   skin.updateMatrixWorld(true)
   skin.bind(new T.Skeleton(parts))
+  if (fitting)
+    fitting.forEach((m, i) => skin.skeleton.boneInverses[i].copy(m))
   localRig(skin)
   skin.scale.setScalar(1.038)
   root.add(skin)
   let glance
   let soak
-  if (player || fixed !== null) {
-    const face = portraitRig(fixed)
+  // Every measured figure has a portrait. Passers-by take a stable look
+  // from their tint so the same person keeps the same face and clothes.
+  const pick = measured && !player ? tone % 251 : 0
+  const look = fixed ?? (measured && !player ? pick % 4 : null)
+  if (player || look !== null) {
+    const face = portraitRig(look)
     glance = face.userData.look
     byName.Head.add(face)
-    face.position.set(0, player ? 0.014 : -0.008, 0.012)
+    face.position.set(0, player || measured ? 0.014 : -0.008, 0.012)
+    if (measured && !player) face.scale.setScalar(0.925)
+    if (fixed === null && look !== null) face.userData.cut(pick % 3)
     if (player) {
       windbreaker(skin, byName)
       soak = denim(skin.material)
+    } else if (measured && !(uniform && fixed !== null)) {
+      const c = new T.Color(tone)
+      const dark = c.r + c.g + c.b < 1.5
+      skin.material.color.set(0xffffff)
+      attire(skin.material, {
+        skin: skinTones[look],
+        shirt: uniform
+          ? uniform
+          : dark
+            ? tone
+            : shirts[(pick >> 2) % shirts.length],
+        dye: dark ? tone : trousers[(pick >> 4) % trousers.length],
+        shoe: [0xe9e6df, 0x2b2c31, 0x7a5a43, 0x4a5f7a][pick % 4],
+      })
     }
   }
+  const hipRest = bones.find((b) => b[0] === 'LeftUpLeg')[3],
+    ankleRest = (0.098 / 0.11493) * bones.find((b) => b[0] === 'LeftFoot')[3]
   const locks = [supportFoot(), supportFoot()]
   const contacts = []
   if (uniform && fixed !== null) {
@@ -361,7 +424,7 @@ export function walker(
       0.036 * tuck +
       0.039 * flinch +
       (motion ? sit : ease(sit, 0.13, 1)) *
-        (0.938 - (seatHeight + 0.077) * invScale)
+        (hipRest - (seatHeight + 0.077) * invScale)
     for (const [side, dir] of [
       ['Left', 1],
       ['Right', -1],
@@ -443,7 +506,7 @@ export function walker(
       const hip = leg.position.clone().applyQuaternion(hips.quaternion)
       const delta = new T.Vector3(
         lateral * invScale - hips.position.x,
-        0.098 + (step.lift + grade) * invScale - bones[0][3],
+        ankleRest + (step.lift + grade) * invScale - bones[0][3],
         0.006 + step.z * invScale - hips.position.z,
       ).sub(hip)
       if (boarding)

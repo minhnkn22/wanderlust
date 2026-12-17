@@ -1,3 +1,4 @@
+import { measured } from './measured'
 import * as T from 'three'
 import { fabric, jeans, pigment } from './identity'
 import { paint, rand } from './geometry'
@@ -127,7 +128,9 @@ export function tailored(skin, bones, sport) {
           uv.push(u, id === 0 && !sport ? t * 0.944 : t)
           part.push(id)
           bone.push(boneId(b), boneId(d), 0, 0)
-          weights.push(1 - w, w, 0, 0)
+          // Collar pieces ride the neck so the longer chest does not lift them.
+          const k = measured && id === 4 ? 0.8 + 0.2 * w : w
+          weights.push(1 - k, k, 0, 0)
           const j = base + r * (cols + 1) + c
           if (r && c)
             index.push(j - cols - 2, j - cols - 1, j, j, j - 1, j - cols - 2)
@@ -267,7 +270,15 @@ export function tailored(skin, bones, sport) {
     ])
       g.setAttribute(name, new T.Float32BufferAttribute(v, n))
     g.setAttribute('skinIndex', new T.Uint16BufferAttribute(bone, 4))
-    g.setIndex(index)
+    // The measured figure wears its own trousers and seat.
+    g.setIndex(
+      measured
+        ? index.filter((_, i) => {
+            const k = part[index[i - (i % 3)]]
+            return k !== 2 && k !== 3
+          })
+        : index,
+    )
     g.computeVertexNormals()
     geometry[i] = g
   }
