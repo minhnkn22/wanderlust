@@ -1,0 +1,12 @@
+Monterey walk coverage {
+  routes: 112,
+  exits: 14,
+  boards: 56,
+  between: 42,
+  probes: 1152253,
+  trailProbes: 8977,
+  failedProbes: 0,
+  detours: 66,
+  distance: 220522.76815168883,
+  longestDetour: 4.066339915432947
+} blocked ground samples {}

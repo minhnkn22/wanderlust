@@ -1,0 +1,41 @@
+(!) Failed to run dependency scan. Skipping dependency pre-bundling. Error:   Failed to scan for dependencies from entries:
+  /workspace/coastline/index.html
+/workspace/coastline/lab/inside.html
+/workspace/coastline/lab/review.html
+/workspace/coastline/lab/cliffTreesQA/witness.html
+/workspace/coastline/lab/vehicles/reference.html
+
+  Build failed with 1 error:
+
+[PARSE_ERROR] Identifier `bench` has already been declared
+      ╭─[ src/play.js:2348:11 ]
+      │
+ 2348 │     const bench=area.boardwalk?.seatAt(p)
+      │           ──┬──  
+      │             ╰──── `bench` has already been declared here
+      │ 
+ 2367 │     const bench =
+      │           ──┬──  
+      │             ╰──── It can not be redeclared here
+──────╯
+
+    at aggregateBindingErrorsIntoJsError (file:///workspace/coastline/node_modules/rolldown/dist/shared/error-DOmpHbYe.mjs:110:18)
+    at unwrapBindingResult (file:///workspace/coastline/node_modules/rolldown/dist/shared/error-DOmpHbYe.mjs:78:128)
+    at scan (file:///workspace/coastline/node_modules/rolldown/dist/experimental-index.mjs:197:3)
+    at async Object.build (file:///workspace/coastline/node_modules/vite/dist/node/chunks/node.js:29451:3)
+    at async scan (file:///workspace/coastline/node_modules/vite/dist/node/chunks/node.js:29390:4)
+    at async file:///workspace/coastline/node_modules/vite/dist/node/chunks/node.js:36466:15
+
+1:32:35 PM [vite] (client) [Unhandled error] SyntaxError: Identifier 'bench' has already been declared
+
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.waitForFunction: Timeout 150000ms exceeded.
+    at /workspace/coastline/lab/benchmarks/capture.mjs:89:14 {
+  log: [],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3

@@ -1,0 +1,227 @@
+#motion {
+  --lime: #81ffda;
+  --line: #ffffff16;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(275px, 24vw, 370px);
+  grid-template-rows: 62px minmax(0, 1fr) 86px;
+  height: 100dvh;
+  background: #111c26;
+  font:
+    500 15px Barlow,
+    sans-serif;
+  color: #eef4fb;
+}
+#motion [hidden] {
+  display: none;
+}
+#motion .mlhead,
+#motion .mlbar,
+#motion label,
+#motion .mltransport,
+#motion .mltime div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+#motion .mlhead {
+  grid-column: 1/-1;
+  border-bottom: 1px solid var(--line);
+  padding: 0 26px;
+  font-size: 18px;
+}
+#motion em {
+  font-size: 21px;
+  letter-spacing: 1px;
+  color: var(--lime);
+  font-weight: 900;
+}
+#motion a {
+  color: #c3cfda;
+  text-decoration: none;
+  font-size: 15px;
+}
+#motion button {
+  font:
+    600 14px Barlow,
+    sans-serif;
+  background: #ffffff09;
+  color: #cbd7e3;
+  border: 1px solid var(--line);
+  padding: 9px 13px;
+  border-radius: 7px;
+  cursor: pointer;
+  line-height: 1.2;
+}
+#motion button:hover {
+  background: #ffffff22;
+}
+#motion button[aria-pressed='true'] {
+  background: #83ffda1b;
+  color: var(--lime);
+  border-color: #83ffda80;
+}
+#motion .mlstage {
+  position: relative;
+  overflow: hidden;
+}
+#motion canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+#motion canvas:active {
+  cursor: grabbing;
+}
+#motion .mlbar {
+  position: absolute;
+  top: 18px;
+  left: 22px;
+  right: 22px;
+  font-size: 14px;
+  color: #b5c9d7;
+}
+#motion .mlkey {
+  position: absolute;
+  bottom: 16px;
+  left: 22px;
+  font-size: 14px;
+  background: #101823cc;
+  padding: 9px 15px;
+  border-radius: 12px;
+}
+#motion .mlkey b {
+  color: #ffbb71;
+}
+#motion .mlkey span,
+#motion output {
+  color: var(--lime);
+}
+#motion .mlpanel {
+  grid-column: 2;
+  grid-row: 2/4;
+  border-left: 1px solid var(--line);
+  padding: 25px;
+  overflow: auto;
+}
+#motion small {
+  display: block;
+  text-transform: uppercase;
+  font:
+    bold 12px Barlow,
+    sans-serif;
+  letter-spacing: 1.6px;
+  color: #9aafbd;
+  margin: 22px 0 15px;
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+}
+#motion small:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border: 0;
+}
+#motion #mltakes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+#motion h2 {
+  font-size: 23px;
+  margin: 22px 0 6px;
+}
+#motion p {
+  font-size: 15px;
+  color: #b2c2cf;
+  line-height: 1.38;
+  margin: 6px 0 16px;
+}
+#motion label {
+  padding: 7px 0;
+  cursor: pointer;
+}
+#motion input {
+  accent-color: var(--lime);
+  cursor: pointer;
+  margin: 0;
+}
+#motion input[type='range'] {
+  width: 100%;
+}
+#motion input[type='checkbox'] {
+  height: 17px;
+  width: 17px;
+}
+#motion .mlstats {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 11px 18px;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 16px;
+}
+#motion .mlstats output {
+  text-align: right;
+}
+#motion .mltransport {
+  grid-column: 1;
+  border-top: 1px solid var(--line);
+  padding: 15px 25px;
+  gap: 25px;
+}
+#motion .mltransport > div:not(.mltime),
+#motion #mlviews {
+  display: flex;
+  gap: 5px;
+}
+#motion #mlplay {
+  background: var(--lime);
+  color: #101823;
+  width: 45px;
+}
+#motion .mltime {
+  flex: 1;
+  font-variant-numeric: tabular-nums;
+  color: #92a9bc;
+  font-size: 13px;
+}
+#motion .mltime div {
+  margin-top: 4px;
+}
+@media (max-width: 940px) {
+  #motion #mlhint,
+  #motion .mltime span {
+    display: none;
+  }
+  #motion .mltransport {
+    padding: 12px;
+    gap: 10px;
+  }
+  #motion button {
+    padding: 8px;
+  }
+  #motion .mlpanel {
+    padding: 15px;
+  }
+}
+@media (max-width: 680px) {
+  #motion {
+    grid-template-columns: 100%;
+    grid-template-rows: 48px 48dvh 65px auto;
+  }
+  #motion .mlpanel {
+    grid-column: 1;
+    grid-row: 4;
+  }
+  #motion .mlhead {
+    font-size: 14px;
+    padding: 0 10px;
+  }
+  #motion .mlhead em {
+    font-size: 16px;
+  }
+  #motion button {
+    padding: 7px 5px;
+  }
+}

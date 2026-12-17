@@ -1,0 +1,4 @@
+grant { calls: 174, triangles: 457308, error: 0, hour: 16.4072222222222 }
+columbus { calls: 173, triangles: 546426, error: 0, hour: 16.8372222222222 }
+crooked { calls: 134, triangles: 465317, error: 0, hour: 15.407222222222224 }
+bush { calls: 145, triangles: 394889, error: 0, hour: 17.0072222222222 }

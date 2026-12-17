@@ -1,0 +1,32 @@
+{
+  "entry": {
+    "err": 0,
+    "calls": 39,
+    "tris": 137470
+  },
+  "pier": {
+    "err": 0,
+    "calls": 28,
+    "tris": 178329
+  },
+  "towers": {
+    "err": 0,
+    "calls": 127,
+    "tris": 414982
+  },
+  "facade": {
+    "err": 0,
+    "calls": 89,
+    "tris": 314557
+  },
+  "store": {
+    "err": 0,
+    "calls": 30,
+    "tris": 132242
+  },
+  "night": {
+    "err": 0,
+    "calls": 39,
+    "tris": 137470
+  }
+}

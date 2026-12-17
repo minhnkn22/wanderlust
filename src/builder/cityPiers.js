@@ -1,0 +1,203 @@
+import { waterfront } from './wharfWalk.js'
+import { oceanPark } from './oceanPark.js'
+// District metres. A signed depth grows inland from each service window.
+const dish = (id, name, price, detail, item = 'meal', options) => ({
+  id,
+  name,
+  price,
+  detail,
+  item,
+  options,
+  seconds: item === 'meal' ? 3 : 2,
+  color: item === 'meal' ? '#ba5137' : '#298488',
+})
+const bakery = {
+  id: 'sourdough',
+  staff: 'Jo',
+  accent: 0x9d3230,
+  hours: [600, 1200],
+  offset: 0,
+  menu: [
+    dish(
+      'chowder',
+      'Clam chowder in sourdough',
+      1495,
+      'A hollowed loaf with its toasted lid on the side',
+    ),
+    dish(
+      'chili',
+      'Chili bread bowl',
+      1395,
+      'A tangy sourdough round filled with beef chili',
+    ),
+    dish(
+      'bread',
+      'San Francisco sourdough',
+      695,
+      'A small round loaf to take along',
+    ),
+    dish('drip', 'Freshly brewed coffee', 375, 'Hot coffee to go', 'coffee'),
+    dish('water', 'Cold water', 250, 'Chilled bottle', 'water'),
+  ],
+}
+const sweets = {
+  id: 'minis',
+  staff: 'Lou',
+  accent: 0x128b8e,
+  hours: [600, 1200],
+  offset: 0,
+  menu: [
+    dish(
+      'donuts',
+      'Hot mini donuts',
+      750,
+      'Fried to order and tossed in sugar',
+      'meal',
+      {
+        Size: [
+          ['Bag', 0],
+          ['Bucket', 950],
+        ],
+      },
+    ),
+    dish(
+      'coffee',
+      'Coffee',
+      395,
+      'A hot cup for the walk to the docks',
+      'coffee',
+    ),
+    dish('water', 'Cold water', 250, 'Chilled bottle', 'water'),
+  ],
+}
+const bay = {
+  version: 1,
+  district: 'sf',
+  id: 'pier39',
+  extra: waterfront,
+  name: 'Pier 39',
+  query: 'pier39',
+  start: 'arrival',
+  title: 'SAN FRANCISCO　 /　 ON FOOT',
+  summary:
+    'Follow the smell of sourdough from the Embarcadero to the sea lions at K-Dock',
+  choices: [
+    ['bread', 'Bread bowl'],
+    ['carousel', 'Ride the carousel'],
+    ['lions', 'Sea lions'],
+  ],
+  bounds: [-282, -664, 48, -535],
+  landing: [-122, -604],
+  carousel: {
+    id: 'roundabout',
+    name: 'San Francisco Carousel',
+    center: [-201, -598],
+    radius: 6.3,
+    period: 19,
+    gate: [-192, -598],
+    height: 4.62,
+  },
+  colony: {
+    edge: [
+      [-234, -538],
+      [-191, -549],
+    ],
+    lookout: [-209, -548],
+    center: [-206, -520],
+    name: 'K-Dock',
+    id: 'colony',
+  },
+  shops: [
+    [30, -624, 15, -23, 0xd1c0a0, 'BAY TICKETS'],
+    [13, -624, 18, -24, 0xaa4033, 'BAYDOUGH', bakery],
+    [-5, -626, 16, -24, 0x397584, 'CRAB & CO.'],
+    [-21, -628, 15, -22, 0xd89334, 'THE GALLEY'],
+    [-40, -628, 18, -20, 0x12857e, 'TRIXIE’S MINIS', sweets],
+    [-58, -627, 16, -15, 0x923827, 'SALT & LIGHT'],
+    [-75, -626, 17, -15, 0x487b8a, 'CABLE CAR GIFTS'],
+    [-94, -622, 18, -16, 0xcc8c32, 'THE CHANDLERY'],
+    [-114, -620, 20, -13, 0xb74a3b, 'MIRROR MAZE'],
+    [-135, -617, 20, -14, 0x4f8086, 'HONEY HOUSE'],
+    [-157, -614, 22, -19, 0xf2e1bd, 'THE FISH MARKET'],
+    [-179, -613, 21, -21, 0xb0473c, 'THE OYSTER BAR'],
+    [-204, -618, 22, -19, 0x376577, 'BAY TRADERS'],
+    [-227, -612, 22, -20, 0xda9645, 'ISLAND GIFTS'],
+    [13, -604, 21, 18, 0x387387, 'EAGLE ROOST'],
+    [-8, -606, 20, 15, 0xb74438, 'CHOWDERS'],
+    [-29, -608, 20, 16, 0xd29334, 'BOARD HOUSE'],
+    [-50, -607, 20, 14, 0x467771, 'CRAB HOUSE'],
+    [-72, -605, 21, 14, 0xd9b568, 'THE MAGIC SHOP'],
+    [-95, -603, 21, 16, 0x489394, 'POSTCARDS'],
+    [-118, -600, 22, 18, 0xd9a337, 'BAY MARKET'],
+    [-141, -597, 21, 20, 0x7f3730, 'TOY COMPANY'],
+    [-163, -593, 21, 17, 0x508185, 'GIFT GALLERY'],
+    [-182, -586, 14, 19, 0x963d38, 'BAY VIEW'],
+    [-231, -586, 26, 29, 0xc68846, 'ON THE WATER'],
+  ],
+  // Each crossing spans the alley from one balcony to the other.
+  bridges: [
+    [0, -615, 23],
+    [-86, -614, 23],
+    [-154, -604, 23],
+  ],
+  promenade: [-177, 31, -615],
+  alley: [
+    [35, -613],
+    [-37, -618],
+    [-78, -615],
+    [-124, -609],
+    [-174, -603],
+  ],
+  seats: [
+    [-18, -608.8, 0],
+    [-67, -608.4, 0],
+    [-130, -614.4, Math.PI],
+    [-201, -550, Math.PI],
+    [-248, -581, Math.PI / 2],
+  ],
+  walks: [
+    ['arrival', 'Pier 39 entrance', 44, -613, Math.PI / 2],
+    ['bread', 'Baydough Bakery', 13, -622.7, 0],
+    ['donuts', 'Trixie’s Mini Donuts', -40, -626.7, 0],
+    ['carousel', 'San Francisco Carousel', -192, -598, Math.PI / 2],
+    ['lions', 'K-Dock sea lions', -209, -548, Math.PI],
+    ['bench', 'Bay overlook', -247, -581, Math.PI / 2],
+  ],
+  lanes: [
+    [48, -613],
+    [27, -614],
+    [0, -615],
+    [-40, -617],
+    [-87, -614],
+    [-123, -608],
+    [-163, -604],
+    [-189, -599],
+    [-190, -589],
+    [-203, -581],
+    [-209, -562],
+    [-210, -548],
+    [-200, -609],
+    [-218, -599],
+    [-249, -596],
+    [-247, -581],
+  ],
+}
+export const cityPiers = [
+  {
+    ...oceanPark,
+    query: 'pierday',
+    start: 'trail',
+    title: 'SANTA MONICA　 /　 ON FOOT',
+    summary: 'Walk from the end of Route 66 to the Pacific Wheel',
+    choices: [
+      ['custard', 'Burgers & custard'],
+      ['wheel', 'Ride the wheel'],
+      ['sunset', 'West rail'],
+    ],
+  },
+  bay,
+]
+
+export const pierOutings = cityPiers.flatMap((q) =>
+  q.extra ? [q, q.extra] : [q],
+)

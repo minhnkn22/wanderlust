@@ -1,0 +1,33 @@
+north {
+  start: 575.0253906250001,
+  target: 56381,
+  dir: 1,
+  opening: 105.57824622549992,
+  peak: 8.02193713109769,
+  peakStation: 15443.572602478442,
+  steps: 11278,
+  retreat: 0,
+  event: 'service',
+  end: 15443.572602478442,
+  tank: 74.71902047284662
+}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert.ok(Math.abs(result.end-result.target)<1)
+
+    at file:///workspace/coastline/lab/north.mjs:408:12
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at process.processImmediate (node:internal/timers:541:9) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

@@ -1,0 +1,40 @@
+{
+  "id":"malibu", "label":"Malibu · Pacific Coast Highway",
+  "start":15330,"length":100,"seed":1251,
+  "vehicle":"juniper",
+  "shoreWalk":[5,92,-46.25,1.18],
+  "access":9,"verge":6.38,"wall":18.74,
+  "drifts":[[30,29,18,6,1.47],[42,31,12,6,0.81],[71,27.8,16,5.3,1.02],[85,29,12,6.2,1.32]],
+  "props":[
+    {"type":"parasol","at":17,"side":-39.4,"yaw":0.25,"color":"ce5231","width":0.11,"depth":0.11},
+    {"type":"parasol","at":23,"side":-37.8,"yaw":-0.15,"color":"218b87","width":0.11,"depth":0.11},
+    {"type":"parasol","at":52,"side":-43.1,"yaw":-0.35,"color":"da9226","width":0.11,"depth":0.11},
+    {"type":"parasol","at":85,"side":-41.9,"yaw":0.43,"color":"ce5231","width":0.11,"depth":0.11},
+    {"type":"rest","at":4,"side":-12.1,"yaw":-1.570796,"width":1.21,"depth":0.65},
+    {"type":"boards","at":5,"side":-8.6,"yaw":1.18,"width":1.88,"depth":0.89},
+    {"type":"gate","at":16,"side":-9.4,"yaw":0.83,"title":"MALIBU","caption":"PUBLIC BEACH ACCESS","width":3.5,"depth":0.75},
+    {"type":"bikes","at":12.6,"side":-13.2,"yaw":0.78,"width":2.18,"depth":1.32},
+    {"type":"bikes","at":51,"side":-14.2,"yaw":1.38,"width":2.18,"depth":1.32},
+    {"type":"callbox","at":22,"side":7.22,"yaw":-0.49,"title":"CALL BOX","caption":"LA  •  1","width":0.56,"depth":0.44},
+    {"type":"callbox","at":95,"side":-7.42,"yaw":2.45,"title":"CALL BOX","caption":"LA  •  1","width":0.56,"depth":0.44}
+  ],
+  "shots":{
+    "seatleft":[9,15.77,1,6,-1.66,1,null,5.1],
+    "seatright":[9,15.77,1,6,1.68,1,null,5.1],
+    "sprint":[30,16.37,1,0,0.2,1,30,5.4,true,true],
+    "helm":[0,16,1,3,0,1,null,null,false,false,-0.39],
+    "dash":[0,14.7,1,3,-0.59,1,null,null,false,false,-0.23],
+    "cabin":[0,17.53,1,3,0],
+    "sunset":[0,17.54,1,0,0.19],
+    "trail":[2,16,1,0,0.12,1,47,4.27,true,true],
+    "driver":[0,15.73,1,6,-1.94,1,null,3.8],
+    "rain":[0,17.45,3,3,0],
+    "entrance":[9,16.6,1,0,0.78,1,3.1,14.3,false,false,0,1.52,-0.067],
+    "cruiser":[9,15.6,1,0,0.85,1,9.4,14.3,false,false,0,1.19,-0.105],
+    "walk":[7,15.9,1,0,0.58,1,27,3.21,true,true],
+    "crest":[30,16.5,1,0,1.26,1,29,4.27,true,false],
+    "drift":[17,16.67,1,0,0.61,1,21.8,5.13,false,false,0,1.17,-0.07],
+    "grip":[0,16.1,1,3,0,1,null,7.4,false,false,-0.39],
+    "boardwalk":[4,15.6,1,0,1.08,1,3.6,8.2,false,false,0,1.44,-0.085]
+  }
+}

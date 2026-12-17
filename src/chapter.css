@@ -1,0 +1,359 @@
+#window #outings {
+  width: min(960px, 96vw);
+  max-height: 90vh;
+  overflow: auto;
+  background: linear-gradient(150deg, #18344a, #101824 65%);
+  color: white;
+  padding: 28px;
+}
+#outings main {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 10px;
+  margin-top: 24px;
+}
+#outings main > div {
+  border: 1px solid #fff2;
+  background: #bbddff08;
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+}
+#outings h1,
+#outings h2 {
+  font: italic 900 42px/1 Barlow;
+  margin: 8px 0;
+}
+#outings h3 {
+  font: 700 19px/1.1 Inter;
+  margin: 12px 0 0;
+}
+#outings small {
+  color: #ffc86a;
+  font: 700 11px Inter;
+  letter-spacing: 0.16em;
+}
+#outings p {
+  color: #ccdae2;
+  line-height: 1.48;
+  font-size: 13px;
+}
+#outings footer {
+  display: flex;
+  margin-top: auto;
+  gap: 6px;
+}
+#window #outings footer button {
+  font: 600 12px Inter;
+  padding: 9px;
+  border-radius: 8px;
+  flex: 1;
+  white-space: nowrap;
+  min-height: 34px;
+}
+#window #outings footer button:last-child {
+  color: #0c1d28;
+  background: #ffce76;
+}
+#outings .coastalTrip {
+  margin: 0 0 22px;
+  border-radius: 16px;
+  text-align: left;
+  padding: 26px;
+  background:
+    linear-gradient(90deg, #071524eb, #071524ad 44%, #07152417 95%),
+    url('./assets/journey/malibu.webp?inline') center 53% / cover;
+}
+#outings .coastalTrip small {
+  text-transform: uppercase;
+}
+#window #outings .coastalTrip h1 {
+  font-size: clamp(30px, 5vw, 60px);
+  letter-spacing: -0.035em;
+  margin-bottom: 18px;
+}
+#window #outings .coastalTrip button {
+  width: fit-content;
+  background: #ffce76;
+  color: #142535;
+  border-radius: 30px;
+  font: 700 14px Inter;
+  padding: 12px 20px;
+}
+#outings .coastalTrip span {
+  display: block;
+  font: 500 12px Inter;
+  color: white;
+  margin-top: 13px;
+}
+#window #tackle {
+  width: min(445px, 95vw);
+  padding: 30px;
+  background: linear-gradient(#973c27 0 7px, #fff7df 7px);
+  color: #143437;
+}
+#tackle h1 {
+  font: bold 36px Georgia;
+  margin: 12px 0;
+}
+#window #tackle p {
+  font: 500 14px/1.55 Inter;
+  color: #485451;
+  margin: 8px 0 24px;
+}
+#tackle small {
+  font: 700 11px Inter;
+  letter-spacing: 0.12em;
+}
+#window #tackle .equipment {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  color: white;
+  background: #123d3b;
+  margin: 8px 0;
+  padding: 16px;
+  font: 700 16px Inter;
+}
+#tackle .equipment small {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: #c0dad1;
+  letter-spacing: 0;
+  margin-top: 5px;
+}
+#tackle .equipment b {
+  color: #ffd697;
+}
+#tackle .equipment:disabled {
+  opacity: 0.6;
+}
+#outings .legs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+}
+#outings .coastalTrip.north {
+  background:
+    linear-gradient(90deg, #081326d9, #34203f55),
+    url('./assets/journey/matador.webp?inline') center 52% / cover;
+}
+#window #outings .legs h1 {
+  font-size: clamp(28px, 4vw, 42px);
+}
+#milePicker {
+  display: grid;
+  grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
+  border: 1px solid #ffffff25;
+  border-radius: 16px;
+  overflow: hidden;
+  margin: 0 0 26px;
+  background: #102638;
+}
+.mileMain {
+  padding: 17px 24px;
+}
+.mileMain > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+#milePicker select {
+  background: transparent;
+  color: white;
+  font: 800 21px Inter;
+  max-width: 72%;
+  border: 0;
+  padding: 0;
+  margin: 8px 0;
+  cursor: pointer;
+}
+#milePicker option {
+  background: #152b3b;
+  font: 500 15px Inter;
+}
+#milePicker output {
+  font: 700 14px Inter;
+  color: #ffce76;
+  white-space: nowrap;
+}
+#milePicker input {
+  display: block;
+  accent-color: #ffce76;
+  cursor: pointer;
+  width: 100%;
+  margin: 6px 0 4px;
+  padding: 0;
+  height: 19px;
+}
+.mileEnds {
+  color: #bcced9;
+  font: 500 12px Inter;
+}
+.milePhoto {
+  position: relative;
+  background: center/cover;
+  display: grid;
+  place-items: center;
+  min-height: 120px;
+}
+.milePhoto > div {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  color: #fff;
+  background: #08182ebf;
+  font: 500 10px Inter;
+  padding: 4px 7px;
+  border-top-left-radius: 6px;
+}
+#milePicker .milePhoto a {
+  font: inherit;
+  color: inherit;
+}
+#window #mileStart {
+  background: #ffce76;
+  color: #16283a;
+  border-radius: 40px;
+  min-height: 42px;
+  width: fit-content;
+  padding: 10px 22px;
+  font: 750 14px Inter;
+}
+#window #mileStart:hover {
+  background: #ffe59b;
+}
+@media (max-width: 650px) {
+  #milePicker {
+    grid-template-columns: 1fr;
+  }
+}
+#outings .coffeeShelf {
+  margin-bottom: 24px;
+}
+#outings .coffeeShelf > div {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  margin-top: 9px;
+}
+#window #outings .coffeeShelf button {
+  display: grid;
+  position: relative;
+  background: linear-gradient(112deg, transparent 15%, #06172a70), var(--roast);
+  border: 1px solid #ffffff36;
+  border-radius: 12px;
+  margin: 0;
+  text-align: left;
+  color: #fff5d9;
+  padding: 14px 15px;
+  transition: filter 0.16s;
+}
+#window #outings .coffeeShelf button:is(:hover, :focus-visible) {
+  filter: brightness(1.23);
+  outline: 1px solid #ffcf77;
+}
+.coffeeShelf span {
+  font: 650 10px Inter;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.coffeeShelf strong {
+  font:
+    italic 700 27px/1.35 Georgia,
+    serif;
+}
+.coffeeShelf em {
+  font: 500 12px Inter;
+}
+.coffeeShelf b {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  font-size: 17px;
+}
+#window #outings .bySea button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  text-align: left;
+  margin: 0 0 20px;
+  border-radius: 16px;
+  padding: 18px 24px;
+  background:
+    linear-gradient(92deg, #06222e 6%, #092731e6 34%, #06222e00 86%),
+    var(--promenade) center 58% / cover;
+  color: #fffaf3;
+}
+#outings .bySea strong {
+  display: block;
+  font-size: clamp(22px, 3vw, 31px);
+  letter-spacing: -0.025em;
+  margin: 3px 0;
+}
+#outings .bySea em {
+  font:
+    500 13px/1.4 Inter,
+    sans-serif;
+  color: #fbf3e3;
+}
+#outings .bySea b {
+  background: #ffcf83;
+  color: #152331;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  margin-left: 10px;
+  padding: 0;
+}
+#window #outings .bySea button:is(:hover, :focus-visible) {
+  outline: 2px solid #ffce76;
+}
+
+#milePicker .passages {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  border-top: 1px solid #ffffff21;
+  background: #ffffff21;
+  gap: 1px;
+}
+#window #milePicker [data-passage] {
+  display: grid;
+  text-align: left;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 14px 22px;
+  font: 650 14px/1.4 Inter, sans-serif;
+  background: #102638;
+  border-radius: 0;
+  border: none;
+  color: #faf9f6;
+}
+#milePicker [data-passage] small {
+  grid-column: 1;
+  text-transform: uppercase;
+  font: 750 10px Inter, sans-serif;
+  color: #ffce76;
+  letter-spacing: .14em;
+}
+#milePicker [data-passage]::after {
+  content: '↗';
+  grid-row: 1 / 3;
+  grid-column: 2;
+  color: #ffce76;
+  font-size: 19px;
+}
+#window #milePicker [data-passage]:is(:hover,:focus-visible) {
+  background: #224458;
+}

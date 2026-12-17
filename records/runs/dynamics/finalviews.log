@@ -1,0 +1,10 @@
+headlands { x: -854, z: 4811, y: 0, s: 727158.4022629013, shoulder: null }
+headlands [ 259, 2255323, 0 ]
+crooked {
+  x: 630,
+  z: 305,
+  y: 80.5759140400216,
+  s: 727158.4022629013,
+  shoulder: null
+}
+crooked [ 238, 2383897, 0 ]

@@ -1,0 +1,225 @@
+#window #golden {
+  background: #102536;
+  width: min(940px, 95vw);
+  padding: 0;
+  overflow: auto;
+  max-height: 94vh;
+  box-shadow: 0 28px 80px #020917ab;
+  color: #fcf4e4;
+}
+#golden header,
+#golden footer,
+#golden .spread {
+  display: flex;
+  align-items: center;
+}
+#golden header {
+  padding: 16px 25px;
+  gap: 22px;
+  background: #0c1b29;
+}
+#golden header > div:nth-child(2) {
+  margin-left: auto;
+  text-align: right;
+  font-size: 15px;
+  line-height: 1.4;
+  color: #b8cacf;
+}
+#window #golden h1 {
+  font: italic 600 32px Georgia;
+  margin: 2px 0;
+}
+#golden small {
+  font: 700 12px Barlow;
+  letter-spacing: 1.6px;
+  color: #f6c65f;
+}
+#window #golden button.close {
+  width: 40px;
+  position: static;
+  font-size: 26px;
+  justify-content: center;
+}
+#golden .spread {
+  align-items: stretch;
+  height: clamp(418px, 72vh, 584px);
+}
+#golden nav {
+  width: 31%;
+  overflow: auto;
+  padding: 0 12px 18px;
+  scrollbar-width: thin;
+  scrollbar-color: #456577 transparent;
+}
+#window #golden nav button {
+  border: 0;
+  background: none;
+  margin: 2px 0;
+  color: #fff;
+  padding: 10px;
+  font-weight: 650;
+  gap: 12px;
+  justify-content: start;
+}
+#golden nav h3 {
+  padding: 0 10px;
+  font-size: 14px;
+  color: #94cbbb;
+  font-weight: 600;
+  margin: 22px 0 9px;
+}
+#golden nav span {
+  color: #faca60;
+}
+#golden nav small {
+  display: block;
+  letter-spacing: 0;
+  color: #a9bfcc;
+  font-size: 13px;
+  font-weight: 450;
+  margin-top: 3px;
+}
+#window #golden nav button:is(:hover, [aria-pressed='true']) {
+  background: #284555;
+}
+#window #golden nav button[aria-pressed='true'] {
+  box-shadow: inset 3px 0 #ffcf63;
+}
+#golden article {
+  width: 69%;
+  background: #fbf4e6;
+  color: #162f37;
+  overflow: auto;
+}
+#golden figure {
+  position: relative;
+  margin: 0;
+  height: 45%;
+  background: #0e1c2a;
+}
+#golden figure img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#golden figcaption,
+#window #golden [data-flip] {
+  position: absolute;
+  bottom: 8px;
+  left: 12px;
+  padding: 5px 9px;
+  color: white;
+  background: #0a1928bf;
+  border-radius: 6px;
+  font: 500 12px Barlow;
+}
+#window #golden [data-flip] {
+  left: auto;
+  right: 10px;
+  width: auto;
+  min-height: 30px;
+  cursor: pointer;
+}
+#golden figcaption a {
+  color: white;
+}
+#golden .copy {
+  padding: 20px 30px;
+}
+#golden article small,
+#golden strong {
+  color: #934428;
+}
+#golden h2 {
+  font: 700 32px Georgia;
+  margin: 6px 0;
+}
+#window #golden p {
+  font: 500 17px/1.35 Barlow;
+  color: #304855;
+  margin: 12px 0;
+}
+#golden .stamp {
+  font-size: 14px;
+  color: #2a6559;
+}
+#golden footer {
+  gap: 10px;
+  margin-top: 12px;
+}
+#window #golden footer button {
+  background: #164c48;
+  color: white;
+  justify-content: center;
+  font-weight: 700;
+}
+#window #golden [data-route] {
+  background: #e8dfcc;
+  color: #233635;
+  width: 40%;
+}
+#window #golden footer button:hover,
+#window #golden [data-flip]:hover {
+  background: #ffcf63;
+  color: #132b33;
+}
+#window #outings [data-album] {
+  background: #ffce64;
+  color: #1c2733;
+  margin: 0 0 14px;
+  width: calc(100% - 48px);
+  font-weight: 750;
+}
+@media (max-width: 720px) {
+  #golden header > div:nth-child(2) {
+    display: none;
+  }
+  #golden header {
+    justify-content: space-between;
+  }
+  #golden nav {
+    width: 39%;
+    padding: 0 4px;
+  }
+  #golden .copy {
+    padding: 14px;
+  }
+  #golden figure {
+    height: 30%;
+  }
+  #golden h2 {
+    font-size: 23px;
+  }
+  #golden footer {
+    flex-wrap: wrap;
+  }
+  #window #golden [data-route] {
+    width: 100%;
+  }
+}
+#golden header {
+  position: static;
+}
+#golden nav {
+  display: block;
+}
+#golden article {
+  padding: 0;
+}
+#window #golden nav button {
+  height: auto;
+  text-align: left;
+}
+#golden header button.close {
+  color: #fff;
+}
+#golden .copy footer {
+  position: static;
+}
+#golden figure img.upright {
+  object-fit: contain;
+}
+#window #golden [data-go]:disabled {
+  background: #53676c;
+  cursor: default;
+}

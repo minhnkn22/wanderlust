@@ -1,0 +1,32 @@
+
+> wanderlust@1.0.0 test:channel
+> COASTRUN=homeward node lab/north.mjs && COASTRUN=channel node lab/north.mjs
+
+homeward {
+  start: 184379.97460937503,
+  target: 90450,
+  dir: -1,
+  opening: 105.73294531254214,
+  visits: [ 111444.42858284668 ],
+  peak: 4.516107680660748,
+  peakStation: 128704.36108279049,
+  steps: 63646,
+  retreat: 0,
+  event: 'arrive',
+  end: 90450.40955804122,
+  tank: 95.19355536309413
+}
+channel {
+  start: 78600.02759932303,
+  target: 184549,
+  dir: 1,
+  opening: 105.45464796620945,
+  visits: [ 149843.62309293245 ],
+  peak: 4.524897183469463,
+  peakStation: 94582.73214215542,
+  steps: 71593,
+  retreat: 0,
+  event: 'arrive',
+  end: 184548.6198994804,
+  tank: 91.9755012219468
+}

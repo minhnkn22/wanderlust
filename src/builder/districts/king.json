@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "king",
+  "region": "california",
+  "name": "King City · Tesla Supercharger",
+  "road": "Canal Street",
+  "station": 315400,
+  "spawn": [3.4, 0],
+  "lanes": [4.37, -4.37],
+  "seed": 28415,
+  "style": "grove",
+  "tip": "600 Canal Street · F to get out, E to plug in. G rejoins the coast near Monterey.",
+  "geo": {
+    "tile": [2679, 6422],
+    "origin": [1011, 1515],
+    "tiles": [[0, 0]],
+    "rotation": 90,
+    "extent": [-420, -420, 460, 485],
+    "markers": { "entry": [1104, 1510] }
+  },
+  "excursion": {
+    "road": "US 101 · Exit 282A",
+    "from": "San Luis Obispo",
+    "to": "Monterey",
+    "rejoin": 532724,
+    "address": "600 Canal Street",
+    "stalls": 16,
+    "kw": 250,
+    "first": [0, -21],
+    "pitch": 3
+  },
+  "lots": [
+    {
+      "id": "grill",
+      "kind": "cafe",
+      "name": "Crown Grill · Canal Street",
+      "address": "600 Canal Street",
+      "palette": "ivory",
+      "staff": "Ruby",
+      "front": [27, 9],
+      "levels": 0,
+      "parking": [19, 8, 0]
+    }
+  ]
+}

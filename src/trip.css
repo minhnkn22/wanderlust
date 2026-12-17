@@ -1,0 +1,353 @@
+#hud #trip {
+  right: calc(var(--margin) + 162px);
+}
+#status,
+#pilot {
+  pointer-events: auto;
+  position: absolute;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  border-radius: 24px;
+  gap: 10px;
+  font: 700 14px Barlow;
+  padding: 0 16px;
+  top: 4.3vh;
+}
+#status {
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 15px;
+  background: #101b27b5;
+}
+#status strong {
+  font-weight: 700;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  border-right: 1px solid #ffffff40;
+  padding-right: 15px;
+}
+#status > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #fff;
+}
+#status svg {
+  width: 17px;
+}
+#status .low {
+  color: #ff896d;
+}
+.bar {
+  height: 4px;
+  width: 28px;
+  background: #ffffff41;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.bar > span {
+  display: block;
+  background: currentColor;
+  height: 100%;
+}
+#pilot {
+  right: calc(var(--margin) + 274px);
+}
+#pilot.active {
+  background: #ffda68;
+  color: #192434;
+}
+#guidance {
+  position: absolute;
+  top: calc(4.3vh + 57px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #112130d6;
+  padding: 11px 20px;
+  border-radius: 12px;
+  backdrop-filter: blur(12px);
+  text-align: center;
+}
+#guidance b {
+  display: block;
+  font-size: 16px;
+  color: #ffde80;
+  margin-bottom: 3px;
+}
+#guidance span {
+  font-size: 13px;
+}
+#guidance:empty {
+  display: none;
+}
+#guidance:not(:empty) ~ #nothing {
+  display: none;
+}
+#hud:has(#guidance:not(:empty)) #toast {
+  top: 26vh;
+}
+#window button:disabled {
+  opacity: 0.46;
+  cursor: default;
+  background: #ffffff08;
+  color: #eee;
+}
+#window button.primary {
+  background: #ffda68;
+  color: #182535;
+  padding: 13px 15px;
+  font-weight: 700;
+}
+#window button.primary:hover {
+  background: #ffedb9;
+}
+#window [data-supply] span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#window #stops {
+  max-height: 33vh;
+  min-height: 110px;
+  margin: 8px 0;
+}
+#stops button.selected {
+  border-color: #52ddd2;
+  background: #275054;
+}
+#window .choices {
+  display: flex;
+  gap: 8px;
+}
+#window .choices button {
+  justify-content: center;
+  font-size: 14px;
+  margin: 3px 0;
+}
+#search {
+  font: 500 16px Barlow;
+  color: white;
+  border: 1px solid #ffffff61;
+  border-radius: 9px;
+  padding: 12px;
+  background: #101d29;
+}
+#search::placeholder {
+  color: #adbecc;
+}
+#window #routeMap {
+  background: #152d41;
+  border-radius: 12px;
+  flex: 1;
+  height: 40vh;
+  max-height: 48vh;
+}
+#summary b {
+  color: #80e4db;
+}
+#window .atlas {
+  margin: 14px 0;
+}
+@media (max-width: 1180px) {
+  #status {
+    left: 43%;
+  }
+  #pilot span {
+    display: none;
+  }
+  #pilot {
+    padding: 0 10px;
+  }
+}
+@media (max-width: 975px) {
+  #status {
+    left: 42%;
+    gap: 9px;
+  }
+  .bar {
+    width: 16px;
+  }
+  #status strong {
+    padding-right: 7px;
+  }
+}
+@media (max-width: 850px) {
+  #status {
+    left: var(--margin);
+    transform: none;
+    top: calc(4.3vh + 53px);
+    height: 36px;
+  }
+  #pilot {
+    right: calc(var(--margin) + 254px);
+    height: 36px;
+  }
+  #guidance {
+    top: calc(4.3vh + 100px);
+  }
+  #window #routeMap {
+    display: block;
+    min-height: 150px;
+    max-height: 27vh;
+  }
+  #window .atlas {
+    padding: 19px;
+  }
+  #window .atlas-layout {
+    gap: 6px;
+  }
+}
+#hud.cinema:not(:has(#deck)) {
+  opacity: 0;
+  pointer-events: none;
+}
+#hud.cinema > :not(#deck) * {
+  pointer-events: none;
+}
+#window #stops button.selected {
+  color: white;
+  background: #235154;
+}
+#window #stops button:hover {
+  background: #ffda68;
+  color: #182535;
+}
+#window #stops button.selected:hover {
+  background: #2c6567;
+  color: white;
+}
+@media (min-width: 1181px) and (max-width: 1279px) {
+  #status {
+    left: 47%;
+  }
+}
+.saveRow {
+  display: flex;
+  gap: 10px;
+  margin: 15px 0;
+}
+.saveRow button {
+  flex: 1;
+  font: 700 14px Barlow;
+  border-radius: 9px;
+  padding: 12px 8px;
+}
+.saveRow button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.saveRow button:enabled:hover {
+  background: #1d4355;
+}
+#panel:has(.saveRow) #resume {
+  margin-top: 0;
+}
+#panel:has(.saveRow) .row {
+  padding: 6px 0;
+}
+#recordTrip {
+  width: 100%;
+  border-radius: 10px;
+  padding: 12px;
+  font: 700 15px Barlow;
+}
+#recordTrip:hover {
+  background: #1d4355;
+}
+@media (min-width: 851px) and (max-width: 1350px) {
+  #hud #status {
+    gap: 9px;
+    left: 46.5%;
+  }
+  #hud #status .bar {
+    width: 19px;
+  }
+  #hud #hints span:nth-child(n + 6) {
+    display: none;
+  }
+}
+#window .atlasBox {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  border-radius: 14px;
+}
+#window .atlasBox #routeMap {
+  width: 100%;
+  min-width: 0;
+  cursor: grab;
+  touch-action: none;
+}
+#window .atlasBox #routeMap:active {
+  cursor: grabbing;
+}
+#window .atlasTools {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  display: flex;
+  gap: 2px;
+  background: #07182ccd;
+  box-shadow: 0 3px 11px #0003;
+  border-radius: 17px;
+  overflow: hidden;
+}
+#window .atlasTools button {
+  margin: 0;
+  padding: 6px 11px;
+  border-radius: 0;
+  width: auto;
+  font: 600 13px Inter;
+  min-height: 32px;
+}
+#window .atlasTools button:is(:hover, :focus-visible) {
+  background: #89e4db;
+  color: #0c273a;
+}
+#window .atlasBox #routeMap {
+  height: 100%;
+  max-height: none;
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+}
+#window .atlasBox {
+  min-height: clamp(164px, 39vh, 355px);
+}
+@media (max-height: 650px) {
+  #window .atlasBox {
+    min-height: 160px;
+  }
+}
+#window #pinpoint {
+  margin-top: 10px;
+  padding: 10px 14px 6px;
+  background: #0d2030;
+  border-radius: 12px;
+  color: #b9ccda;
+  text-align: left;
+  font-size: 12px;
+  line-height: 1.25;
+  white-space: normal;
+  font-variant-numeric: tabular-nums;
+}
+#window #pinPosition { display: block; white-space: pre; }
+#window #pinpoint div {
+  display: flex;
+  gap: 17px;
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+#window #pinpoint a {
+  color: #f5f8ff;
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+  padding: 6px 0;
+}
+#window #pinpoint #compareView { color: #93f1d8; }
+#window #pinpoint a:is(:hover, :focus-visible) { text-decoration: underline; }

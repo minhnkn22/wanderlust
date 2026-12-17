@@ -1,0 +1,6 @@
+cliffBluff { calls: 177, triangles: 708355, error: 0, hour: 17.5272222222222 }
+cliffRoad { calls: 183, triangles: 711355, error: 0, hour: 16.5072222222222 }
+cliffLight { calls: 131, triangles: 466068, error: 0, hour: 17.7872222222222 }
+cliffArch { calls: 104, triangles: 440889, error: 0, hour: 17.3672222222222 }
+cliffHomes { calls: 216, triangles: 599809, error: 0, hour: 15.827222222222224 }
+cliffSurf { calls: 176, triangles: 639200, error: 0, hour: 16.5472222222222 }

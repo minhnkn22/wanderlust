@@ -1,0 +1,253 @@
+1:25:22 PM [vite] (client) Pre-transform error: Failed to resolve import "../lab/registry.json" from "../scratch/pier25/original/src/swell.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /workspace/scratch/pier25/original/src/swell.js:2:22
+  1  |  import chapter from './builder/malibu.json' with { type: 'json' }
+  2  |  import registry from '../lab/registry.json' with { type: 'json' }
+     |                        ^
+  3  |  // Distances in metres. q increases offshore, advancing phase moves the
+  4  |  // wave towards land. Keep phase independent of the driver's yaw.
+1:25:22 PM [vite] (client) Pre-transform error: Failed to resolve import "../lab/registry.json" from "../scratch/pier25/original/src/swell.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /workspace/scratch/pier25/original/src/swell.js:2:22
+  1  |  import chapter from './builder/malibu.json' with { type: 'json' }
+  2  |  import registry from '../lab/registry.json' with { type: 'json' }
+     |                        ^
+  3  |  // Distances in metres. q increases offshore, advancing phase moves the
+  4  |  // wave towards land. Keep phase independent of the driver's yaw.
+1:25:22 PM [vite] (client) Pre-transform error: Failed to resolve import "../lab/registry.json" from "../scratch/pier25/original/src/swell.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /workspace/scratch/pier25/original/src/swell.js:2:22
+  1  |  import chapter from './builder/malibu.json' with { type: 'json' }
+  2  |  import registry from '../lab/registry.json' with { type: 'json' }
+     |                        ^
+  3  |  // Distances in metres. q increases offshore, advancing phase moves the
+  4  |  // wave towards land. Keep phase independent of the driver's yaw.
+1:25:22 PM [vite] (client) Pre-transform error: Failed to resolve import "../lab/registry.json" from "../scratch/pier25/original/src/swell.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /workspace/scratch/pier25/original/src/swell.js:2:22
+  1  |  import chapter from './builder/malibu.json' with { type: 'json' }
+  2  |  import registry from '../lab/registry.json' with { type: 'json' }
+     |                        ^
+  3  |  // Distances in metres. q increases offshore, advancing phase moves the
+  4  |  // wave towards land. Keep phase independent of the driver's yaw.
+1:25:22 PM [vite] (client) Pre-transform error: Failed to resolve import "../lab/registry.json" from "../scratch/pier25/original/src/swell.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /workspace/scratch/pier25/original/src/swell.js:2:22
+  1  |  import chapter from './builder/malibu.json' with { type: 'json' }
+  2  |  import registry from '../lab/registry.json' with { type: 'json' }
+     |                        ^
+  3  |  // Distances in metres. q increases offshore, advancing phase moves the
+  4  |  // wave towards land. Keep phase independent of the driver's yaw.
+1:25:22 PM [vite] (client) Pre-transform error: Failed to resolve import "../lab/registry.json" from "../scratch/pier25/original/src/swell.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /workspace/scratch/pier25/original/src/swell.js:2:22
+  1  |  import chapter from './builder/malibu.json' with { type: 'json' }
+  2  |  import registry from '../lab/registry.json' with { type: 'json' }
+     |                        ^
+  3  |  // Distances in metres. q increases offshore, advancing phase moves the
+  4  |  // wave towards land. Keep phase independent of the driver's yaw.
+1:25:22 PM [vite] (client) Pre-transform error: Failed to resolve import "../lab/registry.json" from "../scratch/pier25/original/src/swell.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /workspace/scratch/pier25/original/src/swell.js:2:22
+  1  |  import chapter from './builder/malibu.json' with { type: 'json' }
+  2  |  import registry from '../lab/registry.json' with { type: 'json' }
+     |                        ^
+  3  |  // Distances in metres. q increases offshore, advancing phase moves the
+  4  |  // wave towards land. Keep phase independent of the driver's yaw.
+1:25:22 PM [vite] (client) Pre-transform error: Failed to resolve import "../lab/registry.json" from "../scratch/pier25/original/src/swell.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /workspace/scratch/pier25/original/src/swell.js:2:22
+  1  |  import chapter from './builder/malibu.json' with { type: 'json' }
+  2  |  import registry from '../lab/registry.json' with { type: 'json' }
+     |                        ^
+  3  |  // Distances in metres. q increases offshore, advancing phase moves the
+  4  |  // wave towards land. Keep phase independent of the driver's yaw.
+1:25:22 PM [vite] (client) Pre-transform error: Failed to resolve import "../lab/registry.json" from "../scratch/pier25/original/src/swell.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /workspace/scratch/pier25/original/src/swell.js:2:22
+  1  |  import chapter from './builder/malibu.json' with { type: 'json' }
+  2  |  import registry from '../lab/registry.json' with { type: 'json' }
+     |                        ^
+  3  |  // Distances in metres. q increases offshore, advancing phase moves the
+  4  |  // wave towards land. Keep phase independent of the driver's yaw.
+1:25:22 PM [vite] (client) Pre-transform error: Failed to resolve import "../lab/registry.json" from "../scratch/pier25/original/src/swell.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /workspace/scratch/pier25/original/src/swell.js:2:22
+  1  |  import chapter from './builder/malibu.json' with { type: 'json' }
+  2  |  import registry from '../lab/registry.json' with { type: 'json' }
+     |                        ^
+  3  |  // Distances in metres. q increases offshore, advancing phase moves the
+  4  |  // wave towards land. Keep phase independent of the driver's yaw.
+1:25:22 PM [vite] (client) Pre-transform error: Failed to resolve import "../DATA.md?raw" from "../scratch/pier25/original/src/interface.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /workspace/scratch/pier25/original/src/interface.js:21:21
+  19 |  import { brand } from './roadside'
+  20 |  import sectors from './data/sectorKeys.json'
+  21 |  import credits from '../DATA.md?raw'
+     |                       ^
+  22 |  import { places, directions } from './navigation'
+  23 |  import './explore.css'
+1:25:23 PM [vite] (client) Pre-transform error: Failed to resolve import "../lab/vehicles/juniper.json" from "../scratch/pier25/original/src/fascia.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /workspace/scratch/pier25/original/src/fascia.js:2:20
+  1  |  import * as T from 'three'
+  2  |  import config from '../lab/vehicles/juniper.json'
+     |                      ^
+  3  |  import raw from './assets/juniper.bin?inline&url'
+  4  |  import { kit } from './meshkit'
+1:25:24 PM [vite] (client) Pre-transform error: Failed to resolve import "../lab/registry.json" from "../scratch/pier25/original/src/swell.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /workspace/scratch/pier25/original/src/swell.js:2:22
+  1  |  import chapter from './builder/malibu.json' with { type: 'json' }
+  2  |  import registry from '../lab/registry.json' with { type: 'json' }
+     |                        ^
+  3  |  // Distances in metres. q increases offshore, advancing phase moves the
+  4  |  // wave towards land. Keep phase independent of the driver's yaw.
+1:25:24 PM [vite] (client) Pre-transform error: Failed to resolve import "../lab/registry.json" from "../scratch/pier25/original/src/swell.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /workspace/scratch/pier25/original/src/swell.js:2:22
+  1  |  import chapter from './builder/malibu.json' with { type: 'json' }
+  2  |  import registry from '../lab/registry.json' with { type: 'json' }
+     |                        ^
+  3  |  // Distances in metres. q increases offshore, advancing phase moves the
+  4  |  // wave towards land. Keep phase independent of the driver's yaw.
+1:25:24 PM [vite] (client) Pre-transform error: Failed to resolve import "../lab/registry.json" from "../scratch/pier25/original/src/swell.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /workspace/scratch/pier25/original/src/swell.js:2:22
+  1  |  import chapter from './builder/malibu.json' with { type: 'json' }
+  2  |  import registry from '../lab/registry.json' with { type: 'json' }
+     |                        ^
+  3  |  // Distances in metres. q increases offshore, advancing phase moves the
+  4  |  // wave towards land. Keep phase independent of the driver's yaw.
+1:25:24 PM [vite] (client) Pre-transform error: Failed to resolve import "../lab/registry.json" from "../scratch/pier25/original/src/swell.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /workspace/scratch/pier25/original/src/swell.js:2:22
+  1  |  import chapter from './builder/malibu.json' with { type: 'json' }
+  2  |  import registry from '../lab/registry.json' with { type: 'json' }
+     |                        ^
+  3  |  // Distances in metres. q increases offshore, advancing phase moves the
+  4  |  // wave towards land. Keep phase independent of the driver's yaw.
+1:25:24 PM [vite] (client) Pre-transform error: Failed to resolve import "../lab/registry.json" from "../scratch/pier25/original/src/swell.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /workspace/scratch/pier25/original/src/swell.js:2:22
+  1  |  import chapter from './builder/malibu.json' with { type: 'json' }
+  2  |  import registry from '../lab/registry.json' with { type: 'json' }
+     |                        ^
+  3  |  // Distances in metres. q increases offshore, advancing phase moves the
+  4  |  // wave towards land. Keep phase independent of the driver's yaw.
+1:25:24 PM [vite] (client) Pre-transform error: Failed to resolve import "../lab/registry.json" from "../scratch/pier25/original/src/swell.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /workspace/scratch/pier25/original/src/swell.js:2:22
+  1  |  import chapter from './builder/malibu.json' with { type: 'json' }
+  2  |  import registry from '../lab/registry.json' with { type: 'json' }
+     |                        ^
+  3  |  // Distances in metres. q increases offshore, advancing phase moves the
+  4  |  // wave towards land. Keep phase independent of the driver's yaw.
+1:25:24 PM [vite] (client) Pre-transform error: Failed to resolve import "../lab/registry.json" from "../scratch/pier25/original/src/swell.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /workspace/scratch/pier25/original/src/swell.js:2:22
+  1  |  import chapter from './builder/malibu.json' with { type: 'json' }
+  2  |  import registry from '../lab/registry.json' with { type: 'json' }
+     |                        ^
+  3  |  // Distances in metres. q increases offshore, advancing phase moves the
+  4  |  // wave towards land. Keep phase independent of the driver's yaw.
+1:25:24 PM [vite] (client) Pre-transform error: Failed to resolve import "../lab/vehicles/juniper.json" from "../scratch/pier25/original/src/vehiclePackage.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /workspace/scratch/pier25/original/src/vehiclePackage.js:3:21
+  1  |  // Pure kinematics. Metres in the midpoint-of-axles frame, +x right, +y up,
+  2  |  // -z forward. Angles in radians. See lab/vehicles/README.md for provenance.
+  3  |  import profile from '../lab/vehicles/juniper.json' with { type: 'json' }
+     |                       ^
+  4  |  import { driverOptics } from './cabinSystems.js'
+  5  |  export const juniper = { ...profile, optics: driverOptics }
+1:25:24 PM [vite] (client) Pre-transform error: Failed to resolve import "../lab/vehicles/juniper.json" from "../scratch/pier25/original/src/vehiclePackage.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /workspace/scratch/pier25/original/src/vehiclePackage.js:3:21
+  1  |  // Pure kinematics. Metres in the midpoint-of-axles frame, +x right, +y up,
+  2  |  // -z forward. Angles in radians. See lab/vehicles/README.md for provenance.
+  3  |  import profile from '../lab/vehicles/juniper.json' with { type: 'json' }
+     |                       ^
+  4  |  import { driverOptics } from './cabinSystems.js'
+  5  |  export const juniper = { ...profile, optics: driverOptics }
+1:25:24 PM [vite] (client) Pre-transform error: Failed to resolve import "../lab/registry.json" from "../scratch/pier25/original/src/swell.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /workspace/scratch/pier25/original/src/swell.js:2:22
+  1  |  import chapter from './builder/malibu.json' with { type: 'json' }
+  2  |  import registry from '../lab/registry.json' with { type: 'json' }
+     |                        ^
+  3  |  // Distances in metres. q increases offshore, advancing phase moves the
+  4  |  // wave towards land. Keep phase independent of the driver's yaw.
+1:25:24 PM [vite] (client) Pre-transform error: Failed to resolve import "../lab/registry.json" from "../scratch/pier25/original/src/swell.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /workspace/scratch/pier25/original/src/swell.js:2:22
+  1  |  import chapter from './builder/malibu.json' with { type: 'json' }
+  2  |  import registry from '../lab/registry.json' with { type: 'json' }
+     |                        ^
+  3  |  // Distances in metres. q increases offshore, advancing phase moves the
+  4  |  // wave towards land. Keep phase independent of the driver's yaw.
+1:25:25 PM [vite] Internal server error: Failed to resolve import "../lab/registry.json" from "../scratch/pier25/original/src/swell.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /workspace/scratch/pier25/original/src/swell.js:2:22
+  1  |  import chapter from './builder/malibu.json' with { type: 'json' }
+  2  |  import registry from '../lab/registry.json' with { type: 'json' }
+     |                        ^
+  3  |  // Distances in metres. q increases offshore, advancing phase moves the
+  4  |  // wave towards land. Keep phase independent of the driver's yaw.
+      at TransformPluginContext._formatLog (file:///workspace/coastline/node_modules/vite/dist/node/chunks/node.js:8835:39)
+      at TransformPluginContext.error (file:///workspace/coastline/node_modules/vite/dist/node/chunks/node.js:8832:14)
+      at resolveId (file:///workspace/coastline/node_modules/vite/dist/node/chunks/node.js:27797:18)
+      at async file:///workspace/coastline/node_modules/vite/dist/node/chunks/node.js:27896:23
+      at async Promise.all (index 1)
+      at async TransformPluginContext.transform (file:///workspace/coastline/node_modules/vite/dist/node/chunks/node.js:27869:4)
+      at async EnvironmentPluginContainer.transform (file:///workspace/coastline/node_modules/vite/dist/node/chunks/node.js:8601:14)
+      at async loadAndTransform (file:///workspace/coastline/node_modules/vite/dist/node/chunks/node.js:19099:26)
+      at async viteTransformMiddleware (file:///workspace/coastline/node_modules/vite/dist/node/chunks/node.js:19322:20)
+Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+1:25:25 PM [vite] Internal server error: Failed to resolve import "../DATA.md?raw" from "../scratch/pier25/original/src/interface.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /workspace/scratch/pier25/original/src/interface.js:21:21
+  19 |  import { brand } from './roadside'
+  20 |  import sectors from './data/sectorKeys.json'
+  21 |  import credits from '../DATA.md?raw'
+     |                       ^
+  22 |  import { places, directions } from './navigation'
+  23 |  import './explore.css'
+      at TransformPluginContext._formatLog (file:///workspace/coastline/node_modules/vite/dist/node/chunks/node.js:8835:39)
+      at TransformPluginContext.error (file:///workspace/coastline/node_modules/vite/dist/node/chunks/node.js:8832:14)
+      at resolveId (file:///workspace/coastline/node_modules/vite/dist/node/chunks/node.js:27797:18)
+      at async file:///workspace/coastline/node_modules/vite/dist/node/chunks/node.js:27896:23
+      at async Promise.all (index 20)
+      at async TransformPluginContext.transform (file:///workspace/coastline/node_modules/vite/dist/node/chunks/node.js:27869:4)
+      at async EnvironmentPluginContainer.transform (file:///workspace/coastline/node_modules/vite/dist/node/chunks/node.js:8601:14)
+      at async loadAndTransform (file:///workspace/coastline/node_modules/vite/dist/node/chunks/node.js:19099:26)
+      at async viteTransformMiddleware (file:///workspace/coastline/node_modules/vite/dist/node/chunks/node.js:19322:20)
+Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+1:25:25 PM [vite] Internal server error: Failed to resolve import "../lab/vehicles/juniper.json" from "../scratch/pier25/original/src/fascia.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /workspace/scratch/pier25/original/src/fascia.js:2:20
+  1  |  import * as T from 'three'
+  2  |  import config from '../lab/vehicles/juniper.json'
+     |                      ^
+  3  |  import raw from './assets/juniper.bin?inline&url'
+  4  |  import { kit } from './meshkit'
+      at TransformPluginContext._formatLog (file:///workspace/coastline/node_modules/vite/dist/node/chunks/node.js:8835:39)
+      at TransformPluginContext.error (file:///workspace/coastline/node_modules/vite/dist/node/chunks/node.js:8832:14)
+      at resolveId (file:///workspace/coastline/node_modules/vite/dist/node/chunks/node.js:27797:18)
+      at async file:///workspace/coastline/node_modules/vite/dist/node/chunks/node.js:27896:23
+      at async Promise.all (index 1)
+      at async TransformPluginContext.transform (file:///workspace/coastline/node_modules/vite/dist/node/chunks/node.js:27869:4)
+      at async EnvironmentPluginContainer.transform (file:///workspace/coastline/node_modules/vite/dist/node/chunks/node.js:8601:14)
+      at async loadAndTransform (file:///workspace/coastline/node_modules/vite/dist/node/chunks/node.js:19099:26)
+      at async viteTransformMiddleware (file:///workspace/coastline/node_modules/vite/dist/node/chunks/node.js:19322:20)
+Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.waitForFunction: Timeout 150000ms exceeded.
+    at /workspace/coastline/lab/benchmarks/capture.mjs:89:14 {
+  log: [],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3

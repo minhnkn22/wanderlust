@@ -1,0 +1,710 @@
+[
+  {
+    "id": "sm",
+    "title": "Santa Monica",
+    "where": "Los Angeles County",
+    "photos": [
+      "sm",
+      "smp",
+      "wheel"
+    ],
+    "story": "Look west from the bluffs and you can trace the curve of Santa Monica Bay. The pier marks the turn from the city grid to the water. Your road north follows the feet of the mountains beyond it.",
+    "source": "https://en.wikipedia.org/wiki/Santa_Monica,_California",
+    "area": "sm"
+  },
+  {
+    "id": "blueys",
+    "title": "Blueys Kitchen",
+    "where": "1814 Berkeley St, Santa Monica",
+    "photos": [
+      "blue21",
+      "blue19",
+      "blue14"
+    ],
+    "story": "Bubuey’s takes its cue from this shaded courtyard. Try the Little Gordo with egg, bacon, American cheese and sriracha aioli on a potato bun.",
+    "venue": "sm/bubueys",
+    "radius": 56,
+    "source": "https://www.blueyskitchen.com/santa-monica-all-day",
+    "feature": "Chagaccino",
+    "detail": "On Blueys’ daytime menu. Renude’s recipe pairs chaga, cacao, cinnamon and monk fruit sweetener with a double espresso and milk. Hot or iced.",
+    "references": [
+      [
+        "Recipe",
+        "https://drinkrenude.com/products/chagaccino"
+      ],
+      [
+        "Berkeley café",
+        "https://order.toasttab.com/online/blueys-kitchen-1814-berkeley-st"
+      ]
+    ]
+  },
+  {
+    "id": "venice",
+    "title": "Venice Beach",
+    "where": "Ocean Front Walk",
+    "photos": [
+      "venice"
+    ],
+    "story": "Abbot Kinney opened Venice of America in 1905, with canals and a seaside amusement district. The boardwalk still makes a stage out of the edge between the neighborhood and the sand.",
+    "source": "https://en.wikipedia.org/wiki/Venice,_Los_Angeles",
+    "target": "Venice Beach · Boardwalk",
+    "radius": 230
+  },
+  {
+    "id": "civic",
+    "title": "Santa Monica Civic Auditorium",
+    "where": "Main Street",
+    "photos": [
+      "civic"
+    ],
+    "story": "A sweep of concrete and a screen of patterned blocks mark the entrance. The Academy Awards came here through much of the 1960s. The vast hall could switch between a raked theater and a level exhibition floor.",
+    "source": "https://en.wikipedia.org/wiki/Santa_Monica_Civic_Auditorium",
+    "target": "Santa Monica Civic Auditorium"
+  },
+  {
+    "id": "tongva",
+    "title": "Tongva Park",
+    "where": "Ocean Avenue",
+    "photos": [
+      "tongva",
+      "sm"
+    ],
+    "story": "Six acres of paths, small hills and gardens replaced a parking lot here. The name honors the Indigenous people of the Los Angeles Basin. Follow the rising paths toward the ocean overlooks.",
+    "source": "https://en.wikipedia.org/wiki/Tongva_Park",
+    "target": "Tongva Park"
+  },
+  {
+    "id": "place",
+    "title": "Santa Monica Place",
+    "where": "Broadway",
+    "photos": [
+      "place",
+      "third"
+    ],
+    "story": "An enclosed mall by Frank Gehry once stood at the south end of the promenade. The 2010 rebuild opened the center to the sky and put dining above the street.",
+    "source": "https://en.wikipedia.org/wiki/Santa_Monica_Place",
+    "target": "Santa Monica Place"
+  },
+  {
+    "id": "third",
+    "title": "Third Street Promenade",
+    "where": "Downtown Santa Monica",
+    "photos": [
+      "third"
+    ],
+    "story": "Three blocks of Third Street became a pedestrian mall in 1965. Listen for the street musicians as you walk toward Broadway. This is the inland counterpart to the promenade beside the sand.",
+    "source": "https://en.wikipedia.org/wiki/Third_Street_Promenade",
+    "target": "Third Street Promenade"
+  },
+  {
+    "id": "smp",
+    "title": "Santa Monica Pier",
+    "where": "Colorado Avenue at the ocean",
+    "photos": [
+      "smp",
+      "wheel",
+      "pacific"
+    ],
+    "story": "The first municipal pier opened in 1909. The amusement pier grew alongside it. From the beach, look for two histories sharing one deck, a working public pier and a place to ride out above the surf.",
+    "source": "https://en.wikipedia.org/wiki/Santa_Monica_Pier",
+    "target": "Santa Monica Pier",
+    "radius": 135
+  },
+  {
+    "id": "wheel",
+    "title": "Pacific Park",
+    "where": "Santa Monica Pier",
+    "photos": [
+      "wheel",
+      "pacific",
+      "smp"
+    ],
+    "story": "The Pacific Wheel took solar power to the pier in 1998. Its replacement kept that tradition. At night, the moving patterns of light make the wheel easy to pick out from the coast road.",
+    "source": "https://en.wikipedia.org/wiki/Pacific_Park",
+    "target": "Pacific Park",
+    "radius": 62
+  },
+  {
+    "id": "park",
+    "title": "Palisades Park",
+    "where": "Ocean Avenue",
+    "photos": [
+      "park",
+      "incline"
+    ],
+    "story": "A narrow ribbon of green runs along the bluff above the beach. The paths follow the cliff edge, with views over the highway and the palm tops to the Santa Monica Mountains.",
+    "source": "https://en.wikipedia.org/wiki/Palisades_Park_(Santa_Monica)",
+    "target": "Palisades Park"
+  },
+  {
+    "id": "incline",
+    "title": "California Incline",
+    "where": "Ocean Avenue to Pacific Coast Highway",
+    "photos": [
+      "incline",
+      "sm"
+    ],
+    "story": "This ramp cuts diagonally down the bluff. An early walking trail called the Sunset Trail became a road and eventually a bridge. The seismic rebuild reopened in 2016.",
+    "source": "https://en.wikipedia.org/wiki/California_Incline",
+    "target": "California Incline",
+    "radius": 88
+  },
+  {
+    "id": "highway",
+    "title": "Highway 1",
+    "where": "Pacific Coast Highway",
+    "photos": [
+      "hwy",
+      "bixbyold",
+      "big"
+    ],
+    "story": "The road you’re joining took shape in pieces. Crews spent nearly two decades carving the Carmel–San Simeon section into the cliffs before it opened in 1937. That thread between the mountains and the ocean made Big Sur a road trip icon.",
+    "source": "https://en.wikipedia.org/wiki/California_State_Route_1",
+    "station": 0,
+    "radius": 5200,
+    "feature": "Watch the coastline",
+    "detail": "On the northbound drive, the Pacific is usually to your left. The road turns inland through farm country before the cliffs of Big Sur. The first photograph shows Mugu Rock farther along the route."
+  },
+  {
+    "id": "malibu",
+    "title": "Malibu",
+    "where": "Santa Monica Mountains",
+    "photos": [
+      "malibu",
+      "point",
+      "pier"
+    ],
+    "story": "The mountains meet the sea along a narrow strip of land. The highway follows old ranch country between steep canyons and long point breaks. Look for the bend in the shore that gives Surfrider its waves.",
+    "source": "https://en.wikipedia.org/wiki/Malibu,_California",
+    "region": "Malibu",
+    "radius": 6200
+  },
+  {
+    "id": "dunes",
+    "title": "The dune trail",
+    "where": "Malibu coast",
+    "photos": [
+      "point",
+      "malibu"
+    ],
+    "story": "Wind carries dry grains up the beach until plants and driftwood slow them down. Notice how the ridges run behind the wet sand. In Wanderlust you can leave the road here and walk to the water.",
+    "target": "The dune trail",
+    "source": "https://en.wikipedia.org/wiki/Dune#Coastal_dunes"
+  },
+  {
+    "id": "pier",
+    "title": "Malibu Pier",
+    "where": "23000 Pacific Coast Highway",
+    "photos": [
+      "pier",
+      "point"
+    ],
+    "story": "The pier started as a landing for freight from the Rindge ranch in 1905. Today its twin white towers frame the end of a public fishing pier. Stop midway and press J to cast.",
+    "target": "Malibu Pier",
+    "source": "https://www.parks.ca.gov/?page_id=24409"
+  },
+  {
+    "id": "point",
+    "title": "Surfrider Beach",
+    "where": "First Point, Malibu",
+    "photos": [
+      "point",
+      "pier",
+      "lagoon"
+    ],
+    "story": "The point turns incoming swell into long right-breaking waves. First Point is the gentler line closest to the pier. Malibu became the first World Surfing Reserve in 2010.",
+    "target": "Surfrider Beach",
+    "source": "https://www.savethewaves.org/malibu/"
+  },
+  {
+    "id": "lagoon",
+    "title": "Malibu Lagoon",
+    "where": "Malibu Creek estuary",
+    "photos": [
+      "lagoon",
+      "malibu"
+    ],
+    "story": "Fresh water from Malibu Creek meets the Pacific behind a shifting bar of sand. Watch the shallow edges where shorebirds feed. The shape of the opening changes with rain and tide.",
+    "target": "Malibu Lagoon",
+    "source": "https://www.parks.ca.gov/?page_id=835"
+  },
+  {
+    "id": "creek",
+    "title": "Cross Creek Road",
+    "where": "Malibu Civic Center",
+    "photos": [
+      "creek",
+      "lagoon"
+    ],
+    "story": "Just inland from the lagoon, the highway meets a small commercial center. Cross Creek Road takes you past low courtyards and shops toward the creek. The in-game businesses interpret this neighborhood.",
+    "source": "https://en.wikipedia.org/wiki/Malibu_Country_Mart",
+    "area": "creek"
+  },
+  {
+    "id": "mart",
+    "title": "Malibu Country Mart",
+    "where": "Cross Creek Road",
+    "photos": [
+      "creek"
+    ],
+    "story": "The Country Mart opened in 1975. Its shops face small paths, gardens and an outdoor play area. Look for the low rooflines that keep the mountains in view.",
+    "source": "https://en.wikipedia.org/wiki/Malibu_Country_Mart",
+    "venue": "creek/boutique",
+    "radius": 32
+  },
+  {
+    "id": "village",
+    "title": "Malibu Village",
+    "where": "Cross Creek Road",
+    "photos": [
+      "creek",
+      "malibu"
+    ],
+    "story": "The neighboring open-air shopping streets share this pocket of Malibu between the hills and the lagoon. The photo shows nearby Country Mart. In the game, look for the café terrace.",
+    "source": "https://en.wikipedia.org/wiki/Malibu_Country_Mart",
+    "venue": "creek/sol",
+    "radius": 30
+  },
+  {
+    "id": "ventura",
+    "title": "Ventura",
+    "where": "San Buenaventura",
+    "photos": [
+      "ventura"
+    ],
+    "story": "The river meets the sea west of town. Along the waterfront a long wooden pier reaches past the breakers. Look offshore on a clear day for the dark outline of the Channel Islands.",
+    "source": "https://en.wikipedia.org/wiki/Ventura,_California",
+    "region": "Ventura",
+    "radius": 8200
+  },
+  {
+    "id": "barbara",
+    "title": "Santa Barbara",
+    "where": "Santa Barbara Channel",
+    "photos": [
+      "barbara",
+      "harbor"
+    ],
+    "story": "Here the coast turns east and west. The city faces south across the channel, with the Santa Ynez Mountains at its back. Red tile roofs and white stucco became a signature after the 1925 earthquake.",
+    "source": "https://en.wikipedia.org/wiki/Santa_Barbara,_California",
+    "region": "Santa Barbara",
+    "radius": 8200
+  },
+  {
+    "id": "lompoc",
+    "title": "Lompoc",
+    "where": "Santa Ynez Valley",
+    "photos": [
+      "lompoc"
+    ],
+    "story": "The highway leaves the water for fields and low hills. La Purísima Mission, founded in 1787 and relocated after the 1812 earthquake, stands in this valley. The state park preserves a reconstruction.",
+    "source": "https://en.wikipedia.org/wiki/Lompoc,_California",
+    "region": "Lompoc",
+    "radius": 8200
+  },
+  {
+    "id": "pismo",
+    "title": "Pismo Beach",
+    "where": "San Luis Obispo County",
+    "photos": [
+      "pismo"
+    ],
+    "story": "The broad flat beach gave its name to the Pismo clam. At low tide, a thin film of water turns the sand beside the pier into a mirror.",
+    "source": "https://en.wikipedia.org/wiki/Pismo_Beach,_California",
+    "region": "Pismo Beach",
+    "radius": 8200
+  },
+  {
+    "id": "morro",
+    "title": "Morro Bay",
+    "where": "Estero Bay",
+    "photos": [
+      "morro"
+    ],
+    "story": "Morro Rock rises from the harbor mouth. It is the western end of a chain of volcanic peaks called the Nine Sisters. The sheltered water behind the sandspit forms an estuary.",
+    "source": "https://en.wikipedia.org/wiki/Morro_Bay,_California",
+    "region": "Morro Bay",
+    "radius": 8200
+  },
+  {
+    "id": "simeon",
+    "title": "San Simeon",
+    "where": "Central Coast",
+    "photos": [
+      "simeon"
+    ],
+    "story": "The pier sits below the hills of Hearst Ranch. In the nineteenth century this little bay was an important shipping point. Look up the slopes toward the site of Hearst Castle.",
+    "source": "https://en.wikipedia.org/wiki/San_Simeon,_California",
+    "region": "San Simeon",
+    "radius": 8200
+  },
+  {
+    "id": "seals",
+    "title": "Piedras Blancas",
+    "where": "Elephant seal rookery",
+    "photos": [
+      "seals"
+    ],
+    "story": "A handful of northern elephant seals began gathering here in 1990. They return to this stretch of beach to give birth, breed and molt. Look for sand flicked across their backs to help them stay cool.",
+    "target": "Piedras Blancas · Elephant Seals",
+    "source": "https://elephantseal.org/"
+  },
+  {
+    "id": "ragged",
+    "title": "Ragged Point",
+    "where": "Southern gateway to Big Sur",
+    "photos": [
+      "ragged",
+      "cliff"
+    ],
+    "story": "The open pastures give way to a bluff high above the ocean. Look north from the edge and count the headlands fading into the marine haze. The highway now has to follow every fold in the mountains.",
+    "source": "https://en.wikipedia.org/wiki/Ragged_Point,_California",
+    "target": "Ragged Point"
+  },
+  {
+    "id": "gorda",
+    "title": "Gorda",
+    "where": "South coast of Big Sur",
+    "photos": [
+      "gorda",
+      "cliff"
+    ],
+    "story": "A roadside cluster above the cliffs breaks a long run of bends. Fresh water once drew travelers and pack trains to Gorda Springs. Stop a moment and look back down the exposed coast.",
+    "source": "https://en.wikipedia.org/wiki/Gorda,_California",
+    "target": "Gorda"
+  },
+  {
+    "id": "julia",
+    "title": "McWay Falls",
+    "where": "Julia Pfeiffer Burns State Park",
+    "photos": [
+      "julia",
+      "big"
+    ],
+    "story": "McWay Creek drops about 80 feet into a tiny cove. A landslide in 1983 helped create the beach below the falls by sending sediment into the sea. The overlook is the place to see it.",
+    "source": "https://en.wikipedia.org/wiki/McWay_Falls",
+    "target": "Julia Pfeiffer Burns · Vista Point"
+  },
+  {
+    "id": "big",
+    "title": "Big Sur",
+    "where": "Santa Lucia Mountains",
+    "photos": [
+      "big",
+      "cliff",
+      "julia"
+    ],
+    "story": "The name comes from el sur grande, the big south beyond Monterey. Fog collects against the slopes. Moist canyons shelter coast redwoods just a short distance from exposed grassland.",
+    "source": "https://en.wikipedia.org/wiki/Big_Sur",
+    "region": "Big Sur",
+    "radius": 8200
+  },
+  {
+    "id": "bixby",
+    "title": "Bixby Creek Bridge",
+    "where": "Monterey County",
+    "photos": [
+      "bixby",
+      "bixbyold"
+    ],
+    "story": "Before the concrete arch opened in 1932, the inland route climbed high into the mountains. Look at the second photograph for the canyon during construction. The arch spans the ravine in one long curve.",
+    "source": "https://en.wikipedia.org/wiki/Bixby_Creek_Bridge",
+    "target": "Bixby Creek Bridge · Viewpoint"
+  },
+  {
+    "id": "lobos",
+    "title": "Point Lobos",
+    "where": "Carmel Highlands",
+    "photos": [
+      "lobos",
+      "cove"
+    ],
+    "story": "Monterey cypress grow naturally in just two small groves, including one here. Wind shapes the trees along the headlands. The Spanish name recalls the sound of sea lions on the rocks.",
+    "source": "https://en.wikipedia.org/wiki/Point_Lobos",
+    "target": "Point Lobos · Highway 1"
+  },
+  {
+    "id": "monterey",
+    "title": "Monterey",
+    "where": "Monterey Bay",
+    "photos": [
+      "monterey"
+    ],
+    "story": "A submarine canyon cuts deep into the bay. Cold, nutrient-rich water feeds a food web that once supported the famous sardine canneries. The Monterey Bay Aquarium occupies a former cannery site.",
+    "source": "https://en.wikipedia.org/wiki/Monterey,_California",
+    "region": "Monterey",
+    "radius": 8200
+  },
+  {
+    "id": "cruz",
+    "title": "Santa Cruz",
+    "where": "North shore of Monterey Bay",
+    "photos": [
+      "cruz"
+    ],
+    "story": "The Beach Boardwalk opened in 1907. Its wooden Giant Dipper has carried riders above the beach since 1924. West of the wharf the coast curves toward the surf break at Steamer Lane.",
+    "source": "https://en.wikipedia.org/wiki/Santa_Cruz,_California",
+    "region": "Santa Cruz",
+    "radius": 8200
+  },
+  {
+    "id": "half",
+    "title": "Half Moon Bay",
+    "where": "San Mateo County",
+    "photos": [
+      "half"
+    ],
+    "story": "Pillar Point shelters the harbor at the north end of the bay. Just outside the headland is Mavericks, where winter swells meet a reef and rise into enormous waves.",
+    "source": "https://en.wikipedia.org/wiki/Half_Moon_Bay,_California",
+    "region": "Half Moon Bay",
+    "radius": 8200
+  },
+  {
+    "id": "sf",
+    "title": "San Francisco",
+    "where": "The peninsula",
+    "photos": [
+      "sf",
+      "bridge"
+    ],
+    "story": "The Pacific is on one side of the peninsula and the bay on the other. Follow the waterfront west from Fisherman’s Wharf to see the narrow strait that connects them.",
+    "source": "https://en.wikipedia.org/wiki/San_Francisco",
+    "area": "sf"
+  },
+  {
+    "id": "hotel",
+    "title": "Golden Gate Hotel",
+    "where": "775 Bush St, San Francisco",
+    "photos": [
+      "hotel",
+      "sf"
+    ],
+    "story": "The real Golden Gate Hotel sits just uphill from Union Square. Built in 1913, it’s a block from the Powell Street cable cars. The photograph shows nearby Union Square.",
+    "venue": "sf/golden-gate",
+    "source": "https://www.goldengatehotel.com/about"
+  },
+  {
+    "id": "wharf",
+    "title": "Fisherman’s Wharf",
+    "where": "San Francisco waterfront",
+    "photos": [
+      "fleet",
+      "pier39"
+    ],
+    "story": "Italian fishermen once sailed small lateen-rigged boats called feluccas from this waterfront. Dungeness crab became a local specialty. The archive photograph shows the fishing fleet along the docks.",
+    "source": "https://en.wikipedia.org/wiki/Fisherman%27s_Wharf,_San_Francisco",
+    "target": "Fisherman’s Wharf"
+  },
+  {
+    "id": "pier39",
+    "title": "Pier 39",
+    "where": "The Embarcadero",
+    "photos": [
+      "pier39"
+    ],
+    "story": "Near the entrance, Boudin serves chowder in a hollow sourdough loaf and Trish’s sells hot mini donuts by the bag or bucket. Walk past the carousel and listen west toward K-Dock. After the 1989 earthquake, California sea lions began crowding onto the floats. The marina let them stay.",
+    "source": "https://www.pier39.com/sea-lions/",
+    "target": "Pier 39"
+  },
+  {
+    "id": "aquarium",
+    "title": "Aquarium of the Bay",
+    "where": "Pier 39",
+    "photos": [
+      "aquarium"
+    ],
+    "story": "A walk through the underwater tunnels takes visitors beneath species found in San Francisco Bay, including leopard sharks and bat rays.",
+    "source": "https://en.wikipedia.org/wiki/Aquarium_of_the_Bay",
+    "target": "Aquarium of the Bay",
+    "radius": 41
+  },
+  {
+    "id": "maritime",
+    "title": "Maritime Visitor Center",
+    "where": "Hyde Street Pier",
+    "photos": [
+      "maritime",
+      "fleet"
+    ],
+    "story": "The maritime park preserves ships from the working waterfront, including Balclutha, a steel sailing ship launched in 1886. The visitor center occupies part of an old cannery.",
+    "source": "https://en.wikipedia.org/wiki/San_Francisco_Maritime_National_Historical_Park",
+    "target": "Maritime Visitor Center"
+  },
+  {
+    "id": "cable",
+    "title": "Hyde Street turnaround",
+    "where": "Powell–Hyde line",
+    "photos": [
+      "cable",
+      "square"
+    ],
+    "story": "The cable moves under the street. A grip operator takes hold of it to pull the car up the hills. At the end of the line, crews turn single-ended cars around by hand.",
+    "source": "https://en.wikipedia.org/wiki/San_Francisco_cable_car_system",
+    "target": "Hyde Street cable car turnaround"
+  },
+  {
+    "id": "square",
+    "title": "Ghirardelli Square",
+    "where": "North Point Street",
+    "photos": [
+      "square"
+    ],
+    "story": "Chocolate production moved to this block in the 1890s. When the factory left, the brick buildings found a second life as shops and restaurants. Look for the rooftop lettering above the bay.",
+    "source": "https://en.wikipedia.org/wiki/Ghirardelli_Square",
+    "target": "Ghirardelli Square"
+  },
+  {
+    "id": "marina",
+    "title": "Marina Boulevard",
+    "where": "Marina District",
+    "photos": [
+      "marina",
+      "bridge"
+    ],
+    "story": "The Palace of Fine Arts, pictured here, is a survivor of the 1915 Panama-Pacific International Exposition. Its rotunda was rebuilt in concrete decades later.",
+    "source": "https://en.wikipedia.org/wiki/Marina_District,_San_Francisco",
+    "target": "Marina Boulevard"
+  },
+  {
+    "id": "crissy",
+    "title": "Crissy Field",
+    "where": "Presidio of San Francisco",
+    "photos": [
+      "crissy",
+      "bridge"
+    ],
+    "story": "A former military airfield became a shoreline park. The restored tidal marsh sits between the old runway and the beach, with the bridge ahead and Alcatraz across the water.",
+    "source": "https://en.wikipedia.org/wiki/Crissy_Field",
+    "target": "Crissy Field · Mason Street",
+    "radius": 240
+  },
+  {
+    "id": "gate",
+    "title": "Golden Gate Bridge",
+    "where": "Fort Point, San Francisco",
+    "photos": [
+      "bridge",
+      "fort",
+      "sf"
+    ],
+    "story": "The Golden Gate is the strait itself. The bridge opened in 1937, the same year the Big Sur coast road opened. Beneath the south approach a second arch steps over the brick walls of Fort Point.",
+    "source": "https://en.wikipedia.org/wiki/Golden_Gate_Bridge",
+    "target": "Golden Gate Bridge · Fort Point",
+    "radius": 180,
+    "feature": "The road stays open",
+    "detail": "You’ve reached the northern end of this trip. Stay for the light, take a photograph, or turn south to see the coast from the other side.",
+    "references": [
+      [
+        "Fort Point",
+        "https://www.nps.gov/fopo/index.htm"
+      ]
+    ]
+  },
+  {
+    "id": "north-dume",
+    "title": "Point Dume",
+    "where": "A headland on the migration route",
+    "target": "Point Dume",
+    "photos": [
+      "dume"
+    ],
+    "story": "The Santa Monica Mountains reach the sea here. Look west across the bay for the long sweep of Zuma Beach. In winter and spring, gray whales pass the point on their way between Baja California and feeding grounds farther north.",
+    "source": "https://en.wikipedia.org/wiki/Point_Dume",
+    "radius": 205
+  },
+  {
+    "id": "north-zuma",
+    "title": "Zuma Beach",
+    "where": "An open stretch of sand",
+    "target": "Zuma Beach",
+    "photos": [
+      "zuma"
+    ],
+    "story": "The long, exposed strand west of Point Dume faces the southern swells. Look along the waterline for the little flocks of sanderlings running with the wash.",
+    "source": "https://en.wikipedia.org/wiki/Zuma_Beach",
+    "radius": 205
+  },
+  {
+    "id": "north-matador",
+    "title": "El Matador",
+    "where": "What the Pacific leaves behind",
+    "target": "El Matador",
+    "photos": [
+      "matador"
+    ],
+    "story": "El Matador is one of three pocket beaches in Robert H. Meyer Memorial State Beach. Waves exploit fractures in the rock. The roof of an arch eventually falls, leaving a freestanding sea stack.",
+    "source": "https://en.wikipedia.org/wiki/Robert_H._Meyer_Memorial_State_Beach",
+    "radius": 205
+  },
+  {
+    "id": "north-mugu",
+    "title": "Point Mugu",
+    "where": "A doorway to Ventura County",
+    "target": "Point Mugu",
+    "photos": [
+      "mugu"
+    ],
+    "story": "The highway cuts through the western end of the Santa Monica Mountains at Mugu Rock. Around the bend, the cliffs give way to the open plain and wetlands of the Santa Clara River valley.",
+    "source": "https://en.wikipedia.org/wiki/Point_Mugu,_California",
+    "radius": 205
+  },
+  {
+    "id": "north-wharf",
+    "title": "Ventura",
+    "where": "A night on the waterfront",
+    "target": "Ventura · Breakwater Inn",
+    "photos": [
+      "wharf"
+    ],
+    "story": "The first wharf here opened in 1872, when ships carried goods between Ventura and the rest of the coast. The beach is still a good place to watch the light fade over the Channel Islands.",
+    "source": "https://en.wikipedia.org/wiki/Ventura_Pier",
+    "radius": 205
+  },
+  {
+    "id": "dragon",
+    "title": "Dragon Gate",
+    "where": "Grant Avenue at Bush Street",
+    "target": "Chinatown · Dragon Gate",
+    "photos": [
+      "dragon"
+    ],
+    "story": "The gateway opened in 1970. Look for three rooflines and a broad central opening for traffic, flanked by two smaller passages for people on foot. Grant Avenue continues north through Chinatown.",
+    "source": "https://www.sftravel.com/neighborhoods/chinatown",
+    "radius": 68
+  },
+  {
+    "id": "italy",
+    "title": "North Beach",
+    "where": "Columbus Avenue",
+    "target": "North Beach · Columbus Avenue",
+    "photos": [
+      "italy"
+    ],
+    "story": "Columbus cuts diagonally across the street grid. The cafés of Little Italy share these blocks with the bookshops and gathering places of the Beat generation. Look for the broad intersection ahead.",
+    "source": "https://www.sftravel.com/neighborhoods/north-beach",
+    "radius": 68
+  },
+  {
+    "id": "lombard",
+    "title": "Lombard Street",
+    "where": "Russian Hill",
+    "target": "Lombard Street · Crooked block",
+    "photos": [
+      "lombard"
+    ],
+    "story": "This block between Hyde and Leavenworth has eight hairpin turns. The curves made the steep grade more manageable for early cars. Look uphill from Leavenworth to see how the road folds into its gardens.",
+    "source": "https://www.sftravel.com/things-to-do/attractions/iconic-sf/lombard-street",
+    "radius": 68
+  },
+  {
+    "id": "king",
+    "area": "king",
+    "title": "King City",
+    "where": "Salinas Valley · Monterey County",
+    "photos": [
+      "king"
+    ],
+    "story": "The old rail depot in this photo recalls a time when the railroad carried harvests out of the Salinas Valley. Today US 101 runs between the fields and the hills. Take exit 282A for the 16 Supercharger stalls at 600 Canal Street, rated up to 250 kW.",
+    "source": "https://www.tesla.com/findus/location/supercharger/28415"
+  }
+]

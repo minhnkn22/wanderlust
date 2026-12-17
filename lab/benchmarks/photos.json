@@ -1,0 +1,513 @@
+{
+  "portalPhoto": {
+    "file": "gaviota-portal.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Gaviota-tunnel.jpg",
+    "caption": "Gaviota Tunnel, northbound approach",
+    "license": "CC BY-SA 3.0",
+    "credit": "DillyLynn"
+  },
+  "sloField": {
+    "file": "slo-field.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Slofield.jpg",
+    "caption": "San Luis Obispo countryside",
+    "license": "CC BY 2.0",
+    "credit": "marya / emdot"
+  },
+  "roostPhoto": {
+    "file": "pismo-roost.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Monarchs_Overwintering_in_Pismo_Beach_%2838429466036%29.jpg",
+    "caption": "Monarchs overwintering in Pismo Beach",
+    "license": "Public domain",
+    "credit": "Pacific Southwest Region USFWS"
+  },
+  "channelventura": {
+    "file": "../../src/assets/journey/ventura.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Ventura_State_Beach%2C_Ventura%2C_California_8175278909.jpg",
+    "caption": "Ventura State Beach",
+    "license": "CC BY-SA 4.0",
+    "credit": "Tony Webster"
+  },
+  "channelwharf": {
+    "file": "../../src/assets/journey/wharf.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Ventura_Pier_with_fishermen_2013.jpg",
+    "caption": "Ventura Pier",
+    "license": "CC BY-SA 3.0",
+    "credit": "Tuxyso / Wikimedia Commons"
+  },
+  "channelbarbara": {
+    "file": "../../src/assets/journey/barbara.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Aerial-SantaBarbaraCA10-28-08_%28cropped%29.jpg",
+    "caption": "Santa Barbara from above",
+    "license": "CC BY 3.0",
+    "credit": "John Wiley User:Jw4nvc - Santa Barbara, California"
+  },
+  "channelharbor": {
+    "file": "../../src/assets/journey/harbor.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Santa_Barbara_Downtown_%28may_2012%29_%282%29_%28cropped%29.jpg",
+    "caption": "Downtown Santa Barbara",
+    "license": "CC BY-SA 4.0",
+    "credit": "Pierre André"
+  },
+  "channelhills": {
+    "file": "gaviota-hills.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Gaviota_sp1.jpg",
+    "caption": "Gaviota State Park hills",
+    "license": "Public domain",
+    "credit": "Antandrus"
+  },
+  "sunincline": {
+    "file": "../../src/assets/journey/incline.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:California_Incline.JPG",
+    "caption": "California Incline",
+    "license": "Public domain",
+    "credit": "Tinton5"
+  },
+  "sunmalibu": {
+    "file": "../../src/assets/journey/malibu.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:MalibuAir.jpg",
+    "caption": "Malibu from the air",
+    "license": "CC BY-SA 2.0",
+    "credit": "Tillman on English Wikipedia"
+  },
+  "sundume": {
+    "file": "../../src/assets/journey/dume.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Point_Dume_Climbing.JPG",
+    "caption": "Point Dume",
+    "license": "Public domain",
+    "credit": "OMCV"
+  },
+  "sunzuma": {
+    "file": "../../src/assets/journey/zuma.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:ZumaBeachCountyPark.jpg",
+    "caption": "Zuma Beach County Park",
+    "license": "CC BY 3.0",
+    "credit": "Dave Parker"
+  },
+  "sunmatador": {
+    "file": "../../src/assets/journey/matador.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:El_matador_beach_malibu.jpg",
+    "caption": "El Matador Beach",
+    "license": "CC BY 2.0",
+    "credit": "Graham"
+  },
+  "sunhwy": {
+    "file": "../../src/assets/journey/hwy.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Mugu_Rock_on_California_Route_1.jpg",
+    "caption": "Highway 1 at Mugu Rock",
+    "license": "CC BY 2.0",
+    "credit": "Timothy Pearce, edited by Daniel Case"
+  },
+  "sunmugu": {
+    "file": "../../src/assets/journey/mugu.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Point_Mugu_September_2013_013.jpg",
+    "caption": "Point Mugu shoreline",
+    "license": "CC BY-SA 3.0",
+    "credit": "King of Hearts"
+  },
+  "sunbig": {
+    "file": "../../src/assets/journey/big.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Central_Californian_Coastline%2C_Big_Sur_-_May_2013.jpg",
+    "caption": "Central California coast at Big Sur",
+    "license": "CC BY-SA 3.0",
+    "credit": "Diliff"
+  },
+  "archStudy": {
+    "file": "../../src/assets/journey/bridge.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge_as_seen_from_Battery_East.jpg",
+    "caption": "Golden Gate Bridge from Battery East.",
+    "license": "CC BY-SA 4.0",
+    "credit": "Frank Schulenburg"
+  },
+  "cableStudy": {
+    "file": "../../src/assets/journey/cable.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Cable_car_19_on_Hyde_Street%2C_July_2023.JPG",
+    "caption": "Car 19 on Hyde Street, July 2023.",
+    "license": "CC BY-SA 4.0",
+    "credit": "Pi.1415926535"
+  },
+  "squareStudy": {
+    "file": "../../src/assets/journey/square.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Ghirardelli_Square_1.jpg",
+    "caption": "Ghirardelli Square, former chocolate factory.",
+    "license": "CC BY 3.0",
+    "credit": "Towerman86 at en.wikipedia"
+  },
+  "sfPier": {
+    "file": "../../src/assets/journey/pier39.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Pier_39_in_2021.jpg",
+    "caption": "Pier 39 looking toward the city, 2021.",
+    "license": "CC BY-SA 4.0",
+    "credit": "Chris6d"
+  },
+  "pacificWheel": {
+    "file": "../../src/assets/journey/wheel.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Ferris_wheel_in_Santa_Monica_CA_boardwalk_2009.jpg",
+    "caption": "Pacific Wheel gondolas and West Coaster rails, Santa Monica, 2009.",
+    "license": "CC BY-SA 3.0",
+    "credit": "Melikamp"
+  },
+  "pacificEntry": {
+    "file": "../../src/assets/journey/pacific.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Pacific_Park_Enterance.JPG",
+    "caption": "The Pacific Park marquee and midway.",
+    "license": "Public domain",
+    "credit": "Saberwyn"
+  },
+  "deck": {
+    "file": "photos/deck.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Malibu_Pier_02.jpg",
+    "caption": "Malibu Pier looking seaward, 2012. White rails converge on the twin buildings.",
+    "license": "CC BY-SA 4.0",
+    "credit": "Levi Clancy"
+  },
+  "pier": {
+    "file": "photos/pier.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Pier_looking_south.jpg",
+    "caption": "Malibu Pier, July 2025. Benches and visitors along the deck at dusk.",
+    "license": "CC BY-SA 4.0",
+    "credit": "Caterpillar84"
+  },
+  "pierGate": {
+    "file": "photos/pierGate.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Malibu_Pier_Sign.jpg",
+    "caption": "Malibu Sport Fishing Pier sign at dusk, December 2025.",
+    "license": "CC0",
+    "credit": "BakedintheHole"
+  },
+  "shore": {
+    "file": "photos/shore.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Malibu_Pier_with_waves_crashing_03.jpg",
+    "caption": "Malibu Pier from the waterline, 2012. Check the pilings and diagonal braces.",
+    "license": "CC BY-SA 4.0",
+    "credit": "Levi Clancy"
+  },
+  "inland": {
+    "file": "photos/inland.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Malibu_Pier.jpg",
+    "caption": "Malibu Pier facing inland, 2012. Compare the timber, rail shadows and bluff behind the landing.",
+    "license": "CC BY-SA 4.0",
+    "credit": "Levi Clancy"
+  },
+  "profile": {
+    "file": "photos/profile.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Malibu_beach_and_pier_2012_02.jpg",
+    "caption": "The length of Malibu Pier against the Santa Monica Mountains, 2012.",
+    "license": "CC BY-SA 4.0",
+    "credit": "Photograph by Mike Peel (www.mikepeel.net)"
+  },
+  "pch": {
+    "file": "photos/pch.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Malibupacificcoasthighway.jpg",
+    "caption": "Malibu PCH looking toward Los Angeles, April 2006. Compare parked cars, lamps and storefronts.",
+    "license": "CC BY-SA 3.0",
+    "credit": "Coolcaesar at English Wikipedia"
+  },
+  "eastern": {
+    "file": "photos/eastern.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Eastern_Malibu%2C_Malibu%2C_CA%2C_USA_-_panoramio.jpg",
+    "caption": "Eastern Malibu, December 2011. Westbound on PCH under low cloud, with utility lines along the water.",
+    "license": "CC BY-SA 3.0",
+    "credit": "Jacob Montgomery"
+  },
+  "beach": {
+    "file": "photos/beach.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Beachfront_houses_on_a_wide_beach%2C_Malibu%2C_California%2C_USA_%28DSC08900%29.jpg",
+    "caption": "Malibu beachfront homes from the sand. Compare glass balconies, timber pilings and gaps beneath decks.",
+    "license": "CC BY-SA 4.0",
+    "credit": "Tetiana Stepanets"
+  },
+  "bixby": {
+    "file": "photos/bixby.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Bixby_Creek_Bridge%2C_California%2C_USA_-_May_2013.jpg",
+    "caption": "Bixby Creek Bridge from its north side, May 2013. Check the near parapet, towers and distant cliff line.",
+    "license": "CC BY-SA 3.0",
+    "credit": "David Iliff (Diliff)"
+  },
+  "gorge": {
+    "file": "photos/gorge.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Bixby_Creek_Bridge_May_2011_001.jpg",
+    "caption": "Bixby Creek Bridge from the north bluff, May 2011. Compare the arch, open spandrels and exposed rock.",
+    "license": "CC BY-SA 3.0",
+    "credit": "King of Hearts"
+  },
+  "road": {
+    "file": "photos/road.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:California_Highway_One_2015_015.jpg",
+    "caption": "Highway 1 approaching the bridge, 2015. Check the curve and concrete approach spans.",
+    "license": "CC BY-SA 4.0",
+    "credit": "Photograph by Mike Peel (www.mikepeel.net)"
+  },
+  "water": {
+    "file": "photos/water.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Highway_1_at_Bixby_Creek_Bridge.jpg",
+    "caption": "Bixby Creek, June 2016. White surf traces the edge of the headland beneath low cloud.",
+    "license": "CC BY-SA 4.0",
+    "credit": "MyHoofHearted"
+  },
+  "ocean": {
+    "file": "photos/ocean.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Ocean_Avenue%2C_Santa_Monica%2C_California_%28July_2022%29.jpg",
+    "caption": "Ocean Avenue, July 2022. A green bike lane, palms, street trees and the line of storefronts.",
+    "license": "CC0",
+    "credit": "Benoît Prieur"
+  },
+  "center": {
+    "file": "photos/center.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Ocean_Avenue_%28Santa_Monica%29_en_juillet_2022.JPG",
+    "caption": "Ocean Avenue centerline, July 2022. Compare the median paint and scale of the palms.",
+    "license": "CC0",
+    "credit": "Benoît Prieur"
+  },
+  "facade": {
+    "file": "photos/facade.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Santa_Monica%2C_Ocean_Avenue_01.jpg",
+    "caption": "Ocean Avenue near 1355, September 2017. Compare shop width, canopies and the staggered roofline.",
+    "license": "CC BY-SA 4.0",
+    "credit": "Cayambe"
+  },
+  "civic": {
+    "file": "photos/civic.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Santa_Monica_Civic_Auditorium.JPG",
+    "caption": "Santa Monica Civic Auditorium, March 2008. Compare the perforated screen and flagpoles.",
+    "license": "CC BY-SA 3.0",
+    "credit": "Cbl62 at en.wikipedia"
+  },
+  "third": {
+    "file": "photos/third.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Santa_Monica_%E2%80%93_Third_Street_Promenade_%28a%29_06_Sept_2017.jpg",
+    "caption": "Third Street Promenade looking southeast, September 2017. A pedestrian street with two rows of palms.",
+    "license": "CC BY-SA 4.0",
+    "credit": "Cayambe"
+  },
+  "oxnardRows": {
+    "file": "photos/oxnardRows.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Oxnard%2C_CA%2C_Strawberry_Fields%2C_2012_-_panoramio.jpg",
+    "caption": "Oxnard, April 2012. Raised strawberry rows run beside a tall windbreak against the mountains.",
+    "license": "CC BY-SA 3.0",
+    "credit": "Chris English"
+  },
+  "ynezOaks": {
+    "file": "photos/ynezOaks.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:North_Slope_Santa_Ynez_Mtns.jpg",
+    "caption": "Santa Ynez Mountains, July 2007. Dark oak crowns stand apart on dry grass below a continuous belt of chaparral.",
+    "license": "Public domain",
+    "credit": "Clyde frogg"
+  },
+  "lompocStreet": {
+    "file": "photos/lompocStreet.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Downtown_Lompoc_2009.jpg",
+    "caption": "Downtown Lompoc, June 2009. Looking south on North H Street toward East Ocean Avenue.",
+    "license": "CC BY-SA 3.0",
+    "credit": "Mona Eshaiker"
+  },
+  "rockyBridge": {
+    "file": "photos/rockyBridge.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Rocky_Creek_Bridge_%28301057808%29.jpg",
+    "caption": "Rocky Creek Bridge, April 2004. Repeated openings in the parapet sit above a single concrete arch.",
+    "license": "CC BY-SA 2.0",
+    "credit": "David Baron"
+  },
+  "garrapata": {
+    "file": "photos/garrapata.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:View_from_Garrapata_Trail_02.jpg",
+    "caption": "Garrapata Trail, March 2025. Succulents line the bluff above a narrow beach and scattered rock stacks.",
+    "license": "CC BY-SA 4.0",
+    "credit": "Joe Mabel"
+  },
+  "mossFields": {
+    "file": "photos/mossFields.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:FarmlandAtMossLanding3600ppx4.jpg",
+    "caption": "Moss Landing, May 2010. A farm track separates green rows from dark tilled soil on the coastal plain.",
+    "license": "CC BY-SA 3.0",
+    "credit": "FASTILY"
+  },
+  "cruzRoad": {
+    "file": "photos/cruzRoad.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:California_Highway_1_Santa_Cruz.jpg",
+    "caption": "Santa Cruz, February 2016. An elevated look at Highway 1 where the divided road meets city streets west of downtown.",
+    "license": "CC BY-SA 4.0",
+    "credit": "Ponderosapine210"
+  },
+  "davenport": {
+    "file": "photos/davenport.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Shark_Tooth_Rock_%26_Davenport_Beach.jpg",
+    "caption": "Davenport Beach, November 2014. Late sun catches the pale bluff behind Shark Tooth Rock.",
+    "license": "CC BY-SA 2.0",
+    "credit": "Elaine with Grey Cats"
+  },
+  "oxnardTransit": {
+    "file": "photos/oxnardTransit.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Oxnard_Transit_Center_portal.jpg",
+    "caption": "Oxnard, May 2015. A striped crossing leads to the brick portal of the Oxnard Transit Center.",
+    "license": "CC BY-SA 3.0",
+    "credit": "Fettlemap"
+  },
+  "lompocCorner": {
+    "file": "photos/lompocCorner.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Lompoc_CA_-_panoramio_-_Thomas_Camargo_%284%29.jpg",
+    "caption": "Lompoc, July 2010. The green awning wraps the corner of the Lilley Building at Ocean Avenue and H Street.",
+    "license": "CC BY 3.0",
+    "credit": "Thomas Camargo"
+  },
+  "lompocRow": {
+    "file": "photos/lompocRow.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Lompoc_CA_-_panoramio_-_Thomas_Camargo_%283%29.jpg",
+    "caption": "Lompoc, July 2010. Looking west along Ocean Avenue toward low storefronts, parked cars and the planted median.",
+    "license": "CC BY 3.0",
+    "credit": "Thomas Camargo"
+  },
+  "guadalupeRoyal": {
+    "file": "photos/guadalupeRoyal.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Royal_Theater_%28Guadalupe_CA%29.jpg",
+    "caption": "Guadalupe, May 2013. The projecting marquee of the Royal Theater stands above a recessed entrance.",
+    "license": "CC BY 2.0",
+    "credit": "PunkToad"
+  },
+  "pismoCypress": {
+    "file": "photos/pismoCypress.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Pedicab_%28Bicycle_Pedal_Cab%29_in_Pismo_Beach%2C_California_%2832853350638%29.jpg",
+    "caption": "Pismo Beach, August 2016. A pedicab passes parked cars at Cypress Street and Stimson Avenue.",
+    "license": "CC BY 2.0",
+    "credit": "Tony Webster"
+  },
+  "cruzMission": {
+    "file": "photos/cruzMission.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:USA-Santa_Cruz-303-305-307_Mission_Street.jpg",
+    "caption": "Santa Cruz, November 2010. The building at 303–307 Mission Street has clapboard siding, diamond windows and a raised entrance.",
+    "license": "CC BY-SA 4.0",
+    "credit": "Eugene Zelenko"
+  },
+  "pismoSunset": {
+    "file": "../../src/assets/journey/pismo.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Pismo_Pier_sunset_018_8x72.jpg",
+    "caption": "Pismo Pier from the sand at sunset. The fishing platforms project beyond the central line of timber piles.",
+    "license": "CC0",
+    "credit": "iPismo"
+  },
+  "goldensm": {
+    "file": "../../src/assets/journey/sm.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Santa_Monica_Beach_01.jpg",
+    "caption": "Santa Monica Beach 01",
+    "license": "CC BY-SA 4.0",
+    "credit": "Cayambe"
+  },
+  "goldenthird": {
+    "file": "../../src/assets/journey/third.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Santa_Monica_%E2%80%93_Third_Street_Promenade_%28a%29_06_Sept_2017.jpg",
+    "caption": "Santa Monica %E2%80%93 Third Street Promenade %28a%29 06 Sept 2017",
+    "license": "CC BY-SA 4.0",
+    "credit": "Cayambe"
+  },
+  "goldendragon": {
+    "file": "../../src/assets/journey/dragon.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:1_chinatown_san_francisco_arch_gateway.JPG",
+    "caption": "1 chinatown san francisco arch gateway",
+    "license": "CC BY-SA 4.0",
+    "credit": "chensiyuan"
+  },
+  "goldenitaly": {
+    "file": "../../src/assets/journey/italy.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:North_Beach_Columbus_Avenu.jpg",
+    "caption": "North Beach Columbus Avenu",
+    "license": "Public domain",
+    "credit": "Maxbatt at English Wikipedia"
+  },
+  "goldenlombard": {
+    "file": "../../src/assets/journey/lombard.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Lombard_Street_2020.jpg",
+    "caption": "Lombard Street 2020",
+    "license": "CC BY-SA 4.0",
+    "credit": "Christopher Michel"
+  },
+  "goldenhotel": {
+    "file": "../../src/assets/journey/hotel.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:San_Francisco_Union_Square.jpg",
+    "caption": "San Francisco Union Square",
+    "license": "CC BY-SA 4.0",
+    "credit": "Lordsamp"
+  },
+  "goldenincline": {
+    "file": "../../src/assets/journey/incline.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:California_Incline.JPG",
+    "caption": "California Incline",
+    "license": "Public domain",
+    "credit": "Tinton5"
+  },
+  "goldenmatador": {
+    "file": "../../src/assets/journey/matador.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:El_matador_beach_malibu.jpg",
+    "caption": "El matador beach malibu",
+    "license": "CC BY 2.0",
+    "credit": "Graham"
+  },
+  "goldenventura": {
+    "file": "../../src/assets/journey/ventura.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Ventura_State_Beach%2C_Ventura%2C_California_8175278909.jpg",
+    "caption": "Ventura State Beach%2C Ventura%2C California 8175278909",
+    "license": "CC BY-SA 4.0",
+    "credit": "Tony Webster"
+  },
+  "goldenbarbara": {
+    "file": "../../src/assets/journey/barbara.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Aerial-SantaBarbaraCA10-28-08_%28cropped%29.jpg",
+    "caption": "Aerial-SantaBarbaraCA10-28-08 %28cropped%29",
+    "license": "CC BY 3.0",
+    "credit": "John Wiley User:Jw4nvc - Santa Barbara, California"
+  },
+  "goldenlompoc": {
+    "file": "../../src/assets/journey/lompoc.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:La_Purisima_Mission.jpg",
+    "caption": "La Purisima Mission",
+    "license": "CC BY-SA 3.0",
+    "credit": "John Bergez General Custer"
+  },
+  "goldenmorro": {
+    "file": "../../src/assets/journey/morro.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:View_of_the_Morro_Bay_Rock%2C_from_the_Black_Hill_trail_copy.jpg",
+    "caption": "View of the Morro Bay Rock%2C from the Black Hill trail copy",
+    "license": "CC BY-SA 4.0",
+    "credit": "Raleigh Littles"
+  },
+  "goldensimeon": {
+    "file": "../../src/assets/journey/simeon.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:View_of_San_Simeon%2C_CA.jpg",
+    "caption": "View of San Simeon%2C CA",
+    "license": "CC BY 2.0",
+    "credit": "Doug Donaldson"
+  },
+  "goldenseals": {
+    "file": "../../src/assets/journey/seals.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Northern_Elephant_Seal_rookery_at_San_Simeon.jpg",
+    "caption": "Northern Elephant Seal rookery at San Simeon",
+    "license": "CC BY-SA 4.0",
+    "credit": "Sanjay Acharya"
+  },
+  "goldenragged": {
+    "file": "../../src/assets/journey/ragged.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Ragged_Point.jpg",
+    "caption": "Ragged Point",
+    "license": "CC BY-SA 4.0",
+    "credit": "Eric Polk"
+  },
+  "goldenjulia": {
+    "file": "../../src/assets/journey/julia.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:McWay_Falls_Big_Sur_September_2012_002.jpg",
+    "caption": "McWay Falls Big Sur September 2012 002",
+    "license": "CC BY-SA 4.0",
+    "credit": "King of Hearts"
+  },
+  "goldenhalf": {
+    "file": "../../src/assets/journey/half.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:2009_aerial_view_of_Pillar_Point_Harbor_and_Bluff.jpg",
+    "caption": "2009 aerial view of Pillar Point Harbor and Bluff",
+    "license": "CC BY-SA 2.0",
+    "credit": "Doc Searls"
+  },
+  "goldensf": {
+    "file": "../../src/assets/journey/sf.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:San_Francisco_centered_around_Market_St.jpg",
+    "caption": "San Francisco centered around Market St",
+    "license": "CC BY-SA 4.0",
+    "credit": "Podstawko"
+  }
+}

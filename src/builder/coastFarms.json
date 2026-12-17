@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "belts": [
+    {
+      "id": "oxnard",
+      "from": 57700,
+      "to": 80800,
+      "beds": ["berry", "berry", "leaf"]
+    },
+    {
+      "id": "santa-maria",
+      "from": 247000,
+      "to": 285000,
+      "beds": ["berry", "leaf", "berry", "leaf"]
+    },
+    {
+      "id": "monterey-bay",
+      "from": 544000,
+      "to": 583000,
+      "beds": ["globe", "leaf", "globe"]
+    },
+    {
+      "id": "north-coast",
+      "from": 605000,
+      "to": 670000,
+      "beds": ["globe", "leaf"]
+    }
+  ]
+}

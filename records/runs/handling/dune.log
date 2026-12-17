@@ -1,0 +1,15 @@
+Dune driving and beach seat {
+  sat: true,
+  stood: true,
+  bank: 0.29956450545740726,
+  lift: 0.6510919124808149,
+  travel: 7.02992040446357
+}
+Sand ridge round trip {
+  peak: 1.417494772727082,
+  clearance: 0.30723890325138514,
+  error: 8.43769498715119e-15,
+  crest: 236,
+  samples: 182,
+  returned: 21.946501576452903
+}

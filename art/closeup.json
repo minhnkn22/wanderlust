@@ -1,0 +1,15 @@
+{
+  "title": "Inside Solstice Café",
+  "views": [
+    ["creekCounter","Coffee bar"],
+    ["creekHost","Robin"],
+    ["creekServe","The handoff"],
+    ["creekPatio","Terrace"],
+    ["creekWalk","Sidewalk"],
+    ["creekCafe","Storefront"],
+    ["creekGold","Golden hour"],
+    ["creekNight","After dark"],
+    ["smHost","Santa Monica"],
+    ["sfCounter","San Francisco"]
+  ]
+}

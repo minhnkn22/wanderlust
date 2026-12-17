@@ -1,0 +1,22 @@
+src/cliffAccess.js 135ms
+src/cliffDrive.js 75ms
+src/cliffRoute.js 37ms
+src/cliffWalk.js 25ms
+src/cliffScene.js 95ms
+src/cliffChart.js 42ms
+lab/cliffView.mjs 39ms
+lab/cliffTrip.mjs 25ms
+lab/cliffDrive.mjs 32ms
+src/play.js 821ms
+src/coast.js 83ms
+src/interface.js 39ms
+src/chapter.js 12ms
+src/townChart.js 49ms
+src/tracking.js 5ms
+src/portMenu.js 7ms (unchanged)
+src/arrival.js 14ms
+src/routeChart.js 18ms (unchanged)
+src/tripUI.js 19ms
+src/routePosition.js 5ms
+lab/benchmarks/browse.mjs 20ms
+lab/benchmarks/portable.mjs 8ms

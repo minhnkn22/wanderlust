@@ -1,0 +1,1 @@
+REVIEW=../scratch/dynamics STUDY="$1" node lab/north.mjs

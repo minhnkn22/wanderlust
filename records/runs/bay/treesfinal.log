@@ -1,0 +1,20 @@
+374 trees, 3830 patches of which 986 flowering
+{ low: false, meshes: 12, peak: 12, triangles: 12162, bytes: 1237056 }
+{ low: true, meshes: 12, peak: 12, triangles: 2684, bytes: 264096 }
+{
+  low: false,
+  meshes: 123,
+  peak: 26,
+  triangles: 230278,
+  bytes: 23214224
+}
+{ low: true, meshes: 119, peak: 23, triangles: 52926, bytes: 5068068 }
+Monterey { trees: 933, oaks: 554, verge: 3408, banks: 1636, oceanView: 1074 }
+{
+  low: false,
+  meshes: 271,
+  peak: 51,
+  triangles: 292640,
+  bytes: 23738124
+}
+{ low: true, meshes: 246, peak: 34, triangles: 76838, bytes: 5527140 }

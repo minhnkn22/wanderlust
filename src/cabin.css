@@ -1,0 +1,238 @@
+#cabinBtn,
+#cabinMenu {
+  pointer-events: auto;
+  backdrop-filter: blur(23px) saturate(130%);
+  color: #fff;
+  font:
+    500 13px Inter,
+    sans-serif;
+  background: #101826cd;
+  border: 1px solid #ffffff21;
+}
+#cabinBtn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 30px;
+  height: 40px;
+  padding: 0 13px;
+  margin: 0 auto 0 20px;
+}
+#cabinBtn:hover,
+#cabinBtn[aria-expanded='true'] {
+  background: #182130;
+}
+#cabinBtn svg {
+  width: 18px;
+}
+#cabinMenu {
+  width: min(322px, 94vw);
+  position: fixed;
+  z-index: 4;
+  top: calc(4.3vh + 55px);
+  left: var(--margin, 24px);
+  max-height: calc(93vh - 55px);
+  overflow: auto;
+  border-radius: 21px;
+  padding: 17px;
+  box-shadow: 0 12px 62px #03081038;
+}
+#cabinBtn[hidden],
+#cabinMenu[hidden],
+#seatTune[hidden] {
+  display: none;
+}
+#cabinMenu > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 13px;
+  font-size: 17px;
+}
+#cabinMenu button {
+  border-radius: 10px;
+  background: #ffffff11;
+  font: inherit;
+  border: none;
+}
+#cabinMenu button:hover {
+  background: #ffffff23;
+}
+#cabinMenu button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+#cabinMenu button[aria-pressed='true'] {
+  background: #3180f7;
+  color: white;
+}
+#cabinMenu svg {
+  width: 18px;
+  stroke-width: 1.6;
+}
+#closeCabin {
+  width: 29px;
+  height: 29px;
+  font-size: 19px;
+}
+#views {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 2px;
+  margin-bottom: 13px;
+}
+#views button {
+  padding: 0;
+  height: 34px;
+  font-size: 12px;
+}
+#cabKeys {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+#cabKeys button {
+  height: 43px;
+  display: flex;
+  gap: 7px;
+  padding: 0 10px;
+}
+#cabinBtn kbd,
+#cabKeys kbd {
+  margin-left: auto;
+  border-radius: 5px;
+  color: #ffffffca;
+  font: 500 11px Inter;
+  padding: 3px 4px;
+  border: 1px solid #ffffff24;
+  background: none;
+}
+#cabKeys kbd:empty {
+  display: none;
+}
+#seatTune {
+  margin-top: 15px;
+}
+#seatTune label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  line-height: 30px;
+}
+#seatTune input {
+  width: 57%;
+  accent-color: #3686ff;
+}
+#cabNote {
+  font-size: 11px;
+  margin-top: 14px;
+  color: #bfcedc;
+  line-height: 1.4;
+}
+#partLabel {
+  position: fixed;
+  pointer-events: none;
+  background: #0a1023e3;
+  border-radius: 9px;
+  font: 500 12px Inter;
+  padding: 8px 12px;
+  z-index: 2;
+}
+@media (max-width: 1180px) {
+  #cabinBtn kbd {
+    display: none;
+  }
+  #cabinBtn {
+    margin-left: 10px;
+    padding: 0 10px;
+  }
+}
+@media (max-width: 1030px) {
+  #hud:has(#cabinBtn:not([hidden])) .logo {
+    display: none;
+  }
+  #cabinBtn {
+    margin-left: 0;
+  }
+}
+#shiftRow,
+#mirrorSides {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 12px;
+  background: #070b115e;
+}
+#shiftRow {
+  margin-bottom: 10px;
+}
+#shiftRow button,
+#mirrorPanel button {
+  padding: 8px;
+  font-size: 12px;
+  background: transparent;
+}
+#mirrorPanel button {
+  border-radius: 8px;
+  background: #ffffff12;
+  border: 0;
+}
+#shiftRow button,
+#mirrorSides button {
+  flex: 1;
+}
+#mirrorPanel {
+  position: fixed;
+  z-index: 4;
+  pointer-events: auto;
+  bottom: max(11vh, 78px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(312px, 95vw);
+  padding: 16px;
+  background: #101826ed;
+  border: 1px solid #ffffff23;
+  box-shadow: 0 12px 62px #03081038;
+  border-radius: 21px;
+  backdrop-filter: blur(23px) saturate(130%);
+  color: white;
+  font:
+    500 12px Inter,
+    sans-serif;
+}
+#mirrorPanel > div,
+#mirrorPanel label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#mirrorPanel > * + * {
+  margin-top: 10px;
+}
+#mirrorPanel strong {
+  font-size: 16px;
+}
+#mirrorPanel input {
+  accent-color: #529aff;
+}
+#mirrorPanel input[type='range'] {
+  width: 48%;
+  margin-left: auto;
+}
+#mirrorPanel output {
+  color: #b6c9df;
+  text-align: right;
+  width: 41px;
+  font-variant-numeric: tabular-nums;
+}
+#mirrorPanel button:hover {
+  background: #ffffff30;
+}
+#mirrorPanel button[aria-pressed='true'] {
+  background: #3180f7;
+}
+#mirrorPanel #finishMirror {
+  color: #89bcff;
+}

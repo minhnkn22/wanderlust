@@ -1,0 +1,16 @@
+{"local":{"x":-171.5083658977528,"z":-59.271945969201624},"s":600586.4637004861,"auto":true,"parked":false,"turn":false,"speed":0,"toast":"Northbound · San Francisco"}
+{"local":{"x":-226.92096341529395,"z":-59.261240577092394},"s":600612.0519109963,"auto":true,"parked":false,"turn":false,"speed":0,"toast":"Lane clear · Cruise resumed"}
+{
+  local: { x: -226.92096341529395, z: -59.261240577092394 },
+  d: undefined,
+  s: 600612.0519109963,
+  dir: undefined,
+  auto: true,
+  walk: undefined,
+  goal: undefined,
+  blocked: undefined,
+  parked: false,
+  turn: false,
+  speed: 0,
+  toast: 'Lane clear · Cruise resumed'
+}

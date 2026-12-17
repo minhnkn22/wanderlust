@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "districts": {
+    "urban": { "grit": 0.07, "wear": 0.66, "utility": 0.75 },
+    "shore": { "grit": 0.28, "wear": 0.48, "utility": 0.3 },
+    "scrub": { "grit": 0.46, "wear": 0.42, "utility": 0.13 },
+    "ranch": { "grit": 0.85, "wear": 0.63, "utility": 0.21 },
+    "farm": { "grit": 0.74, "wear": 0.59, "utility": 0.34 },
+    "wood": { "grit": 0.14, "wear": 0.72, "utility": 0.16 }
+  },
+  "freeway": { "grit": 0.05, "wear": 0.41, "utility": 0.08 }
+}

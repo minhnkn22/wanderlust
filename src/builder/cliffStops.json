@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "geo": {"tile":[2638,6379],"origin":[233,-345],"rotation":0,"metresPerUnit":0.477148585},
+  "id": "west-cliff",
+  "gateway": "cruz",
+  "heading": "Santa Cruz",
+  "junction": "cruz-29",
+  "join": 11,
+  "streets": [
+    "Laurel Street",
+    "California Street",
+    "Bay Street",
+    "West Cliff Drive"
+  ],
+  "start": 310,
+  "stops": [
+    {
+      "id": "statue",
+      "name": "Surfer Monument",
+      "d": 963,
+      "spot": [
+        -6.2
+      ],
+      "tip": "Look across Cowell Beach toward the wharf."
+    },
+    {
+      "id": "light",
+      "name": "Lighthouse Point",
+      "d": 1320,
+      "spot": [
+        6.2,
+        -3
+      ],
+      "tip": "Take the bluff path to the Surfing Museum and watch Steamer Lane.",
+      "offsetFrom": "light",
+      "via": [
+        [
+          741,
+          1904
+        ],
+        [
+          734,
+          1924
+        ]
+      ],
+      "view": [
+        727,
+        1944
+      ]
+    },
+    {
+      "id": "field",
+      "name": "Lighthouse Field",
+      "d": 1590,
+      "spot": [
+        -6.2
+      ],
+      "tip": "Look back across the open field and the wind-shaped cypress."
+    },
+    {
+      "id": "mitchell",
+      "name": "Mitchell’s Cove",
+      "d": 2406,
+      "spot": [-6.2],
+      "tip": "Watch the surfers ride the break below the path."
+    },
+    {
+      "id": "whale",
+      "name": "Whale Point",
+      "d": 3800,
+      "spot": [
+        -6.2
+      ],
+      "tip": "Pause beside the water at the western end of the drive."
+    },
+    {
+      "id": "arch",
+      "name": "Natural Bridges",
+      "d": 4210,
+      "spot": [
+        -1942,
+        2207
+      ],
+      "tip": "Follow the path to the remaining natural arch.",
+      "via": [
+        [
+          -1854,
+          2156
+        ],
+        [
+          -1873,
+          2151
+        ],
+        [
+          -1895,
+          2166
+        ],
+        [
+          -1917,
+          2180
+        ],
+        [
+          -1934,
+          2196
+        ]
+      ],
+      "trail": true
+    }
+  ],
+  "seats": [
+    420,
+    674,
+    950,
+    1100,
+    1270,
+    1360,
+    1550,
+    1758,
+    2022,
+    2275,
+    2510,
+    2770,
+    2990,
+    3170,
+    3355,
+    3615,
+    3800,
+    4010,
+    4185
+  ],
+  "via": [
+    "cruz-21",
+    "cruz-24"
+  ],
+  "corner": 5
+}

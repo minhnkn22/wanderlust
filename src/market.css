@@ -1,0 +1,134 @@
+#basket,
+#activity {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #101c29ed;
+  border: 1px solid #ffffff33;
+  padding: 10px 17px;
+  border-radius: 12px;
+  font-weight: bold;
+  font-size: 14px;
+  text-align: center;
+}
+#basket {
+  top: calc(4vh + 108px);
+  color: #ffe2a0;
+  white-space: pre;
+}
+#activity {
+  bottom: 14vh;
+  min-width: 230px;
+  z-index: 2;
+}
+#activity:empty,
+#basket:empty,
+#activity:not(:empty) ~ #prompt,
+#hud:has(#activity:not(:empty)) #prompt {
+  display: none;
+}
+#activity div {
+  background: #fff3;
+  height: 4px;
+  margin-top: 9px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+#activity span {
+  display: block;
+  transform-origin: left;
+  height: 100%;
+  background: #ffda68;
+}
+#wash {
+  position: fixed;
+  inset: 0;
+  background: #080d13;
+  opacity: 0;
+  pointer-events: none;
+}
+#window .till {
+  background: linear-gradient(156deg, #183735, #122430 55%);
+  padding: 28px 30px;
+}
+#window .till h1 {
+  margin-bottom: 4px;
+}
+#window .till p {
+  margin: 9px 0 15px;
+}
+#window .till .order {
+  padding: 12px 0;
+  border-top: 1px solid #fff2;
+  color: #a8dcc7;
+  font-size: 14px;
+}
+
+#window .fleet {
+  width: min(94vw, 575px);
+  padding: 26px 28px;
+  background: linear-gradient(145deg, #223d4c, #101d2b 70%);
+}
+#window .fleet small {
+  color: #79eddb;
+  font: 700 12px Inter;
+  letter-spacing: 0.14em;
+}
+#window .fleet h1 {
+  font: 600 31px Inter;
+  letter-spacing: -0.045em;
+  margin: 12px 0 6px;
+}
+#window .fleet p {
+  font: 400 14px/1.45 Inter;
+  color: #cfdae0;
+  margin: 10px 0 14px;
+}
+.fleet .cars {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+#window .fleet button[data-hire] {
+  display: grid;
+  place-items: start;
+  gap: 4px;
+  padding: 11px 14px;
+  margin: 0;
+  border: 1px solid #ffffff20;
+  border-radius: 14px;
+  font: 500 14px Inter;
+  color: #fff;
+}
+.fleet .cars svg {
+  width: 100%;
+  stroke: none;
+  height: clamp(24px, 6vh, 53px);
+  max-width: 100%;
+  justify-self: center;
+  margin: 4px 0 8px;
+}
+.fleet .cars span {
+  opacity: 0.72;
+  font: 400 12px Inter;
+}
+.fleet .cars strong {
+  font: 600 14px Inter;
+  margin-top: 4px;
+}
+#window .fleet button[data-hire]:hover:not(:disabled),
+#window .fleet button[aria-pressed='true'] {
+  border-color: #65e7cd;
+  background: #4adac420;
+}
+#window .fleet button:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+#window .fleet #takeKeys {
+  justify-content: center;
+  background: #80efd7;
+  color: #0c2427;
+  font: 650 15px Inter;
+  padding: 14px;
+}

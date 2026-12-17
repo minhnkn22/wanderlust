@@ -1,0 +1,272 @@
+{
+  "id": "pacific",
+  "flat": [
+    [
+      0,
+      21200
+    ],
+    [
+      726200,
+      727158
+    ]
+  ],
+  "chapters": [
+    [
+      0,
+      "Santa Monica",
+      "urban",
+      "sm"
+    ],
+    [
+      4300,
+      "Pacific Palisades",
+      "shore",
+      "incline"
+    ],
+    [
+      13600,
+      "Malibu",
+      "shore",
+      "malibu"
+    ],
+    [
+      39100,
+      "Western Malibu",
+      "scrub",
+      "matador"
+    ],
+    [
+      57700,
+      "Oxnard Plain",
+      "farm",
+      "mugu"
+    ],
+    [
+      80800,
+      "Ventura",
+      "urban",
+      "ventura"
+    ],
+    [
+      93500,
+      "Rincon",
+      "shore",
+      "hwy"
+    ],
+    [
+      119000,
+      "Santa Barbara",
+      "urban",
+      "barbara"
+    ],
+    [
+      152000,
+      "Gaviota Coast",
+      "scrub",
+      "harbor"
+    ],
+    [
+      184000,
+      "Santa Ynez Mountains",
+      "ranch",
+      "lompoc"
+    ],
+    [
+      211500,
+      "Lompoc Valley",
+      "farm",
+      "lompoc"
+    ],
+    [
+      229000,
+      "Purisima Hills",
+      "ranch",
+      "lompoc"
+    ],
+    [
+      247000,
+      "Santa Maria Valley",
+      "farm",
+      "pismo"
+    ],
+    [
+      285000,
+      "Pismo Beach",
+      "shore",
+      "pismo"
+    ],
+    [
+      303000,
+      "San Luis Obispo",
+      "ranch",
+      "morro"
+    ],
+    [
+      330000,
+      "Morro Bay",
+      "shore",
+      "morro"
+    ],
+    [
+      348000,
+      "Estero Bluffs",
+      "ranch",
+      "simeon"
+    ],
+    [
+      374000,
+      "San Simeon",
+      "scrub",
+      "seals"
+    ],
+    [
+      404000,
+      "Big Sur",
+      "scrub",
+      "ragged"
+    ],
+    [
+      423900,
+      "Gorda",
+      "scrub",
+      "gorda"
+    ],
+    [
+      461300,
+      "Julia Pfeiffer Burns",
+      "scrub",
+      "julia"
+    ],
+    [
+      475000,
+      "Big Sur River",
+      "wood",
+      "big"
+    ],
+    [
+      495000,
+      "Big Sur Coast",
+      "scrub",
+      "bixby"
+    ],
+    [
+      503735,
+      "Bixby Creek",
+      "scrub",
+      "bixby"
+    ],
+    [
+      504500,
+      "Rocky Creek",
+      "scrub",
+      "big"
+    ],
+    [
+      505300,
+      "Garrapata",
+      "scrub",
+      "big"
+    ],
+    [
+      519000,
+      "Monterey Peninsula",
+      "wood",
+      "lobos"
+    ],
+    [
+      544000,
+      "Monterey Bay",
+      "farm",
+      "monterey"
+    ],
+    [
+      583000,
+      "Santa Cruz",
+      "urban",
+      "cruz"
+    ],
+    [
+      605000,
+      "Davenport Coast",
+      "ranch",
+      "cruz"
+    ],
+    [
+      636000,
+      "San Mateo Coast",
+      "farm",
+      "half"
+    ],
+    [
+      670000,
+      "Half Moon Bay",
+      "shore",
+      "half"
+    ],
+    [
+      691000,
+      "Devil’s Slide",
+      "scrub",
+      "hwy"
+    ],
+    [
+      704000,
+      "Daly City",
+      "urban",
+      "sf"
+    ],
+    [
+      714000,
+      "San Francisco",
+      "urban",
+      "sf"
+    ]
+  ],
+  "arches": [
+    {
+      "id": "bixby",
+      "bridge": 503698,
+      "center": 503800,
+      "span": 110,
+      "rise": 46,
+      "structure": {
+        "bays": 11,
+        "pierSpacing": 13.65,
+        "ribWidth": 1.372,
+        "crown": 1.524,
+        "spring": 2.743,
+        "tower": 4.52,
+        "panel": 1.25,
+        "pitch": 0.50
+      },
+      "camera": [
+        101,
+        44,
+        -149
+      ]
+    },
+    {
+      "id": "rocky",
+      "bridge": 504837,
+      "center": 504902,
+      "span": 73,
+      "rise": 28,
+      "structure": {
+        "bays": 12,
+        "pierSpacing": 9.0,
+        "ribWidth": 1.20,
+        "crown": 1.38,
+        "spring": 2.36,
+        "tower": 2.38,
+        "panel": 0.58,
+        "pitch": 0.46
+      },
+      "camera": [
+        85,
+        31,
+        -100
+      ]
+    }
+  ],
+  "localEnd": 20500
+}

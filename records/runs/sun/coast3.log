@@ -1,0 +1,30 @@
+
+> wanderlust@1.0.0 test:coast
+> COASTRUN=north node lab/north.mjs && COASTRUN=south node lab/north.mjs
+
+north {
+  start: 575.0253906250001,
+  target: 56381,
+  dir: 1,
+  opening: 105.57824622549992,
+  peak: 4.572391679587106,
+  peakStation: 34653.554933891726,
+  steps: 40544,
+  retreat: 0,
+  event: 'arrive',
+  end: 56380.596033901886,
+  tank: 65.4427391948781
+}
+south {
+  start: 56879.974609375,
+  target: 0,
+  dir: -1,
+  opening: 105.7035374018451,
+  peak: 4.559742666888593,
+  peakStation: 32788.09131878961,
+  steps: 41319,
+  retreat: 0,
+  event: 'arrive',
+  end: 0.35838383344823505,
+  tank: 65.20622154624313
+}

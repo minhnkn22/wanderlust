@@ -1,0 +1,6 @@
+bayRow { calls: 228, triangles: 515953, error: 0, hour: 16.2572222222222 }
+bayMuseum { calls: 214, triangles: 498163, error: 0, hour: 15.607222222222223 }
+bayLovers { calls: 176, triangles: 443641, error: 0, hour: 16.2572222222222 }
+bayShore { calls: 258, triangles: 818029, error: 0, hour: 17.2272222222222 }
+bayLight { calls: 105, triangles: 349741, error: 0, hour: 17.267222222222202 }
+bayDrive { calls: 245, triangles: 517404, error: 0, hour: 16.9072222222222 }

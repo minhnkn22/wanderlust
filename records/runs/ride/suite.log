@@ -1,0 +1,45 @@
+
+> wanderlust@1.0.0 test
+> node lab/release.mjs && npm run test:handling && node lab/central.mjs && node lab/channel.mjs && node lab/coastBands.mjs && node lab/golden.mjs && npm run lab:check && node shoreline.test.mjs && node villas.test.mjs && node sunlight.test.mjs && node actions.test.mjs && node vehicle.test.mjs && node california.test.mjs && node lab/districts.mjs && node check.mjs
+
+Published Wanderlust. Rotated rollback: false Retired chunks: 0
+Published Wanderlust. Rotated rollback: true Retired chunks: 1
+Published Wanderlust. Rotated rollback: false Retired chunks: 0
+Published Wanderlust. Rotated rollback: true Retired chunks: 2
+
+> wanderlust@1.0.0 test:handling
+> node lab/handling.mjs && node lab/vehicleReference.mjs
+
+Solstice GT {
+  touring: 8.823661391009123,
+  arcade: 17.482173628275437,
+  tap: 1.4647568789652434,
+  swerve: {
+    angle: 0.2509637410077607,
+    heading: 0.251033049386252,
+    x: 1.1647358812226116,
+    peak: 0.013772548006089243,
+    rack: -0.000005481067253534075
+  }
+}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert(Math.abs(recover.heading - recover.angle) < 0.15)
+
+    at file:///workspace/coastline/lab/handling.mjs:80:5
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

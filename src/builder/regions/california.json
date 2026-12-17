@@ -1,0 +1,930 @@
+{
+  "version": 1,
+  "id": "california",
+  "chartMargins": {
+    "before": [640000,870000,320000,570000,152000,207000,92500,81000,60800,43200,45900,36200,33800,33400,25200,36800,19100,35000,15400,28400,14300,20600,8200,9800],
+    "after": [-361000,-425000,-374000,-433000,-384000,-450000,-413000,-468000,-409000,-491000,-455000,-534000,-540000,-650000,-780000,-910000]
+  },
+  "trade": {
+    "delivery": 1250,
+    "barber": {
+      "pin": "✂",
+      "title": "Barber",
+      "welcome": "Take a seat. Want a fresh cut or a new color?",
+      "hair": 1200,
+      "hairColor": 900
+    },
+    "boutique": {
+      "pin": "T",
+      "title": "Clothing",
+      "welcome": "Try a few layers on. Once you buy a piece it’s yours to keep.",
+      "top": 2400
+    },
+    "outlet": {
+      "pin": "O",
+      "title": "Outlet",
+      "welcome": "Find your denim and try on a pair of shades.",
+      "denim": 1600,
+      "shades": 800
+    }
+  },
+  "currency": "USD",
+  "drivingSide": "right",
+  "palettes": {
+    "lagoon": [
+      "#166562",
+      "#f4ead4",
+      "#358385"
+    ],
+    "apricot": [
+      "#bc441e",
+      "#ffe3c9",
+      "#ba5e28"
+    ],
+    "indigo": [
+      "#24345d",
+      "#edd7b5",
+      "#1d4153"
+    ],
+    "brick": [
+      "#8e3631",
+      "#a25841",
+      "#284740"
+    ],
+    "moss": [
+      "#344a35",
+      "#e8d4af",
+      "#456246"
+    ],
+    "clay": [
+      "#a33c22",
+      "#f7ead2",
+      "#ac5036"
+    ],
+    "ivory": [
+      "#74523d",
+      "#e6d6c3",
+      "#fff0cf"
+    ],
+    "marine": [
+      "#114659",
+      "#fff5e5",
+      "#cfac79"
+    ]
+  },
+  "styles": {
+    "grove": {
+      "facade": "pergola",
+      "shore": 350,
+      "gullX": -320,
+      "palms": 18,
+      "laneLength": 71
+    },
+    "wharf": {
+      "facade": "bay",
+      "shore": 40,
+      "gullX": -19,
+      "palms": 57,
+      "laneLength": 216
+    },
+    "boardwalk": {
+      "facade": "balcony",
+      "shore": 406,
+      "gullX": -310,
+      "palms": 19,
+      "laneLength": 216
+    }
+  },
+  "names": [
+    "Tess",
+    "Diego",
+    "Noah",
+    "Bea",
+    "Sam",
+    "Ari"
+  ],
+  "cafeMenu": [
+    {
+      "id": "cold-brew",
+      "name": "Cold brew",
+      "item": "coffee",
+      "price": 350,
+      "seconds": 2.15,
+      "color": "#6fa885",
+      "caffeine": true,
+      "presentation": "iced"
+    },
+    {
+      "id": "espresso",
+      "name": "Double espresso",
+      "item": "coffee",
+      "price": 325,
+      "seconds": 2.4,
+      "color": "#b88256",
+      "caffeine": true,
+      "presentation": "demitasse"
+    },
+    {
+      "id": "latte",
+      "name": "Oat milk latte",
+      "item": "coffee",
+      "price": 525,
+      "seconds": 3.6,
+      "color": "#ebc487",
+      "caffeine": true
+    },
+    {
+      "id": "tea",
+      "name": "Hibiscus iced tea",
+      "item": "coffee",
+      "price": 395,
+      "seconds": 2.25,
+      "color": "#dc738e",
+      "caffeine": false,
+      "presentation": "iced"
+    },
+    {
+      "id": "water",
+      "name": "Spring water",
+      "item": "water",
+      "price": 175,
+      "seconds": 1.1,
+      "color": "#83c5d6",
+      "caffeine": false
+    },
+    {
+      "id": "bagel",
+      "name": "Avocado bagel",
+      "item": "meal",
+      "price": 775,
+      "seconds": 3.7,
+      "color": "#95bb5b",
+      "caffeine": false,
+      "presentation": "bagel"
+    },
+    {
+      "id": "club",
+      "name": "Turkey club",
+      "item": "meal",
+      "price": 1095,
+      "seconds": 4.4,
+      "color": "#e09b4a",
+      "caffeine": false
+    }
+  ],
+  "menus": {
+    "surf-breakfast": [
+      {
+        "id": "basic",
+        "name": "Basic Bitch Brekkie",
+        "section": "Breakfast",
+        "item": "meal",
+        "price": 1300,
+        "seconds": 3.8,
+        "color": "#da9744",
+        "detail": "Two eggs with bacon and country toast.",
+        "options": {
+          "Eggs": [
+            [
+              "Scrambled",
+              0
+            ],
+            [
+              "Sunny side up",
+              0
+            ],
+            [
+              "Over easy",
+              0
+            ],
+            [
+              "Over medium",
+              0
+            ],
+            [
+              "Over hard",
+              0
+            ],
+            [
+              "Poached",
+              0
+            ]
+          ]
+        },
+        "presentation": "eggs"
+      },
+      {
+        "id": "pancakes",
+        "name": "Sweet Squash Pancakes",
+        "section": "Breakfast",
+        "item": "meal",
+        "price": 1700,
+        "seconds": 3.8,
+        "color": "#da9744",
+        "detail": "Berries, mint, sweet avocado and gluten-free granola on squash pancakes. (GF)",
+        "presentation": "pancakes"
+      },
+      {
+        "id": "burrito",
+        "name": "Breakfast Burrito",
+        "section": "Breakfast",
+        "item": "meal",
+        "price": 1600,
+        "seconds": 3.8,
+        "color": "#da9744",
+        "detail": "Scrambled eggs, tots, jalapeño, Oaxaca cheese, charred scallions and salsa roja.",
+        "options": {
+          "Filling": [
+            [
+              "Mexican chorizo",
+              0
+            ],
+            [
+              "Soyrizo",
+              0
+            ],
+            [
+              "Bacon",
+              0
+            ]
+          ],
+          "Avocado": [
+            [
+              "No extra",
+              0
+            ],
+            [
+              "Add avocado",
+              300
+            ]
+          ]
+        },
+        "presentation": "wrap"
+      },
+      {
+        "id": "house",
+        "name": "Bubuey’s Breakfast",
+        "section": "Breakfast",
+        "item": "meal",
+        "price": 1700,
+        "seconds": 3.8,
+        "color": "#da9744",
+        "detail": "Two eggs, bacon, avocado, heirloom tomatoes, Tabasco kale, mushrooms and country toast.",
+        "options": {
+          "Eggs": [
+            [
+              "Scrambled",
+              0
+            ],
+            [
+              "Sunny side up",
+              0
+            ],
+            [
+              "Over easy",
+              0
+            ],
+            [
+              "Over medium",
+              0
+            ],
+            [
+              "Over hard",
+              0
+            ],
+            [
+              "Poached",
+              0
+            ]
+          ]
+        },
+        "presentation": "eggs"
+      },
+      {
+        "id": "brekkie",
+        "name": "Little Gordo Sandwich",
+        "section": "Breakfast",
+        "item": "meal",
+        "price": 1000,
+        "seconds": 3.8,
+        "color": "#da9744",
+        "detail": "Fried egg, bacon, American cheese and sriracha aioli on a toasted Martin’s potato bun.",
+        "presentation": "egg-bun"
+      },
+      {
+        "id": "fried-egg",
+        "name": "Fried Egg Sandwich",
+        "section": "Breakfast",
+        "item": "meal",
+        "price": 1650,
+        "seconds": 3.8,
+        "color": "#da9744",
+        "detail": "Two runny eggs on country toast with tomato, aged Parmesan, bacon, avocado and sriracha aioli.",
+        "presentation": "eggs"
+      },
+      {
+        "id": "prince",
+        "name": "The Bowl Formerly Known As Prince",
+        "section": "Breakfast",
+        "item": "meal",
+        "price": 1700,
+        "seconds": 3.8,
+        "color": "#da9744",
+        "detail": "Falafel, fried egg, hummus, kale and fermented vegetables over chimichurri cauliflower rice with pistachio dukkah. (GF)",
+        "options": {
+          "Extra": [
+            [
+              "No extra",
+              0
+            ],
+            [
+              "Bacon",
+              350
+            ],
+            [
+              "Soyrizo",
+              350
+            ],
+            [
+              "Chorizo",
+              350
+            ]
+          ]
+        },
+        "presentation": "bowl"
+      },
+      {
+        "id": "muesli",
+        "name": "Chchchia Muesli",
+        "section": "Breakfast",
+        "item": "meal",
+        "price": 1400,
+        "seconds": 3.8,
+        "color": "#da9744",
+        "detail": "Coconut chia pudding and overnight oats with apple, berries, toasted coconut and house granola.",
+        "presentation": "fruit"
+      },
+      {
+        "id": "acai",
+        "name": "Açaí Bowl",
+        "section": "Breakfast",
+        "item": "meal",
+        "price": 1300,
+        "seconds": 3.8,
+        "color": "#da9744",
+        "detail": "Mint, berries and gluten-free granola over açaí. (GF)",
+        "options": {
+          "Açaí": [
+            [
+              "Regular",
+              0
+            ],
+            [
+              "Extra scoop",
+              250
+            ]
+          ]
+        },
+        "presentation": "fruit"
+      },
+      {
+        "id": "whirley",
+        "name": "Whirley Bowl",
+        "section": "Bowls",
+        "item": "meal",
+        "price": 1800,
+        "seconds": 3.8,
+        "color": "#da9744",
+        "detail": "Salmon with pineapple salsa, yogurt tartar, avocado, fermented cabbage, arugula and chimichurri cauliflower rice. (GF)",
+        "options": {
+          "Protein": [
+            [
+              "No extra",
+              0
+            ],
+            [
+              "Salmon",
+              950
+            ],
+            [
+              "Skirt steak",
+              850
+            ],
+            [
+              "Grilled halloumi",
+              600
+            ],
+            [
+              "Grilled chicken breast",
+              700
+            ],
+            [
+              "House falafel (GF)",
+              600
+            ]
+          ]
+        },
+        "presentation": "bowl"
+      },
+      {
+        "id": "caesar",
+        "name": "Chicken Caesar Salad",
+        "section": "Bowls",
+        "item": "meal",
+        "price": 1700,
+        "seconds": 3.8,
+        "color": "#da9744",
+        "detail": "Romaine and grilled chicken with avocado, Parmesan and red onion.",
+        "options": {
+          "Protein": [
+            [
+              "No extra",
+              0
+            ],
+            [
+              "Salmon",
+              950
+            ],
+            [
+              "Skirt steak",
+              850
+            ],
+            [
+              "Grilled halloumi",
+              600
+            ],
+            [
+              "Grilled chicken breast",
+              700
+            ],
+            [
+              "House falafel (GF)",
+              600
+            ]
+          ]
+        },
+        "presentation": "bowl"
+      },
+      {
+        "id": "kale",
+        "name": "Chopped Kale Salad",
+        "section": "Bowls",
+        "item": "meal",
+        "price": 1300,
+        "seconds": 3.8,
+        "color": "#da9744",
+        "detail": "Black kale tossed with lemon and oil, topped with toasted breadcrumbs and aged Parmesan.",
+        "options": {
+          "Protein": [
+            [
+              "No extra",
+              0
+            ],
+            [
+              "Salmon",
+              950
+            ],
+            [
+              "Skirt steak",
+              850
+            ],
+            [
+              "Grilled halloumi",
+              600
+            ],
+            [
+              "Grilled chicken breast",
+              700
+            ],
+            [
+              "House falafel (GF)",
+              600
+            ]
+          ]
+        },
+        "presentation": "bowl"
+      },
+      {
+        "id": "grain",
+        "name": "Ancient Grain Salad 2.0",
+        "section": "Bowls",
+        "item": "meal",
+        "price": 1300,
+        "seconds": 3.8,
+        "color": "#da9744",
+        "detail": "Lentils and tricolor quinoa with kale, chives, cilantro, Persian cucumber and baby heirloom tomatoes.",
+        "options": {
+          "Protein": [
+            [
+              "No extra",
+              0
+            ],
+            [
+              "Salmon",
+              950
+            ],
+            [
+              "Skirt steak",
+              850
+            ],
+            [
+              "Grilled halloumi",
+              600
+            ],
+            [
+              "Grilled chicken breast",
+              700
+            ],
+            [
+              "House falafel (GF)",
+              600
+            ]
+          ]
+        },
+        "presentation": "bowl"
+      },
+      {
+        "id": "burger",
+        "name": "Bubuey’s Burger",
+        "section": "Sandwiches",
+        "item": "meal",
+        "price": 1700,
+        "seconds": 3.8,
+        "color": "#da9744",
+        "detail": "Grass-fed beef on a milk bun with American cheese, grated onion, shredded lettuce, bread-and-butter pickles and secret sauce.",
+        "options": {
+          "Extra": [
+            [
+              "No extra",
+              0
+            ],
+            [
+              "Bacon",
+              350
+            ]
+          ]
+        },
+        "presentation": "bun"
+      },
+      {
+        "id": "chicken",
+        "name": "Bad Girl Chicken Sandwich",
+        "section": "Sandwiches",
+        "item": "meal",
+        "price": 1600,
+        "seconds": 3.8,
+        "color": "#da9744",
+        "detail": "Grilled chicken, lemon slaw, arugula, sriracha aioli and salsa roja in a milk bun.",
+        "presentation": "chicken-bun"
+      },
+      {
+        "id": "pedro",
+        "name": "Pedro’s Burrito",
+        "section": "Sandwiches",
+        "item": "meal",
+        "price": 1700,
+        "seconds": 3.8,
+        "color": "#da9744",
+        "detail": "Hummus, garlic sauce, avocado, tomato, romaine, pickled onion and cabbage with pistachio dukkah.",
+        "options": {
+          "Filling": [
+            [
+              "House falafel",
+              0
+            ],
+            [
+              "Grilled chicken",
+              0
+            ]
+          ]
+        },
+        "presentation": "wrap"
+      },
+      {
+        "id": "steak",
+        "name": "Skirt Steak Sandwich",
+        "section": "Sandwiches",
+        "item": "meal",
+        "price": 1700,
+        "seconds": 3.8,
+        "color": "#da9744",
+        "detail": "Skirt steak with balsamic onion jam, tomato, avocado, arugula and sriracha aioli."
+      },
+      {
+        "id": "fish",
+        "name": "El Fishy Sandwich",
+        "section": "Sandwiches",
+        "item": "meal",
+        "price": 1700,
+        "seconds": 3.8,
+        "color": "#da9744",
+        "detail": "Yemeni-spiced cod on bolillo with sumac tahini slaw, pickled serranos, cilantro and tartar."
+      },
+      {
+        "id": "tuna",
+        "name": "Tuna Salad Sandwich",
+        "section": "Sandwiches",
+        "item": "meal",
+        "price": 1700,
+        "seconds": 3.8,
+        "color": "#da9744",
+        "detail": "Tuna salad on bolillo with tomato and shredded lettuce. Pickle on the side."
+      },
+      {
+        "id": "halloumi",
+        "name": "Sweet Halloumi",
+        "section": "Tartines",
+        "item": "meal",
+        "price": 1600,
+        "seconds": 3.8,
+        "color": "#da9744",
+        "detail": "Lemon avocado, grilled halloumi, pistachio dukkah and raw wildflower honey.",
+        "presentation": "cheese-toast"
+      },
+      {
+        "id": "avo",
+        "name": "Avo Toast",
+        "section": "Tartines",
+        "item": "meal",
+        "price": 1600,
+        "seconds": 3.8,
+        "color": "#da9744",
+        "detail": "Avocado, red radish, soft-boiled egg, olive oil, chives, Maldon salt and za’atar.",
+        "presentation": "toast"
+      },
+      {
+        "id": "bagel",
+        "name": "Lox Bagel",
+        "section": "Tartines",
+        "item": "meal",
+        "price": 1700,
+        "seconds": 3.8,
+        "color": "#da9744",
+        "detail": "Everything bagel with smoked salmon, horseradish cream cheese, capers, dill, red onion and Persian cucumber.",
+        "presentation": "bagel"
+      },
+      {
+        "id": "mango",
+        "name": "What a Little Mango",
+        "section": "Smoothies",
+        "item": "coffee",
+        "price": 1150,
+        "seconds": 2.1,
+        "color": "#f6a526",
+        "detail": "Mango and banana with ginger, mint, coconut milk and coconut flakes. (GF)",
+        "presentation": "smoothie",
+        "caffeine": false
+      },
+      {
+        "id": "verde",
+        "name": "On the Verde",
+        "section": "Smoothies",
+        "item": "coffee",
+        "price": 1150,
+        "seconds": 2.1,
+        "color": "#72a44c",
+        "detail": "Kale, spinach, avocado, mango, lemon, apple juice, coconut water and almonds. (GF)",
+        "presentation": "smoothie",
+        "caffeine": false
+      },
+      {
+        "id": "peanut",
+        "name": "Peanut Butter Bomb",
+        "section": "Smoothies",
+        "item": "coffee",
+        "price": 1150,
+        "seconds": 2.1,
+        "color": "#c58958",
+        "detail": "Frozen banana, cocoa, almond milk and peanut butter with a peanut topping. (GF)",
+        "presentation": "smoothie",
+        "caffeine": false
+      },
+      {
+        "id": "americano",
+        "name": "Americano",
+        "section": "Coffee",
+        "item": "coffee",
+        "price": 400,
+        "seconds": 2.1,
+        "color": "#4c2716"
+      },
+      {
+        "id": "drip",
+        "name": "Drip",
+        "section": "Coffee",
+        "item": "coffee",
+        "price": 400,
+        "seconds": 2.1,
+        "color": "#401e13"
+      },
+      {
+        "id": "cappuccino",
+        "name": "Cappuccino",
+        "section": "Coffee",
+        "item": "coffee",
+        "price": 450,
+        "seconds": 2.1,
+        "color": "#ad7451",
+        "options": {
+          "Size": [
+            [
+              "Regular",
+              0
+            ],
+            [
+              "Large",
+              50
+            ]
+          ]
+        }
+      },
+      {
+        "id": "chagaccino",
+        "name": "Chagaccino",
+        "section": "Coffee",
+        "item": "coffee",
+        "price": 750,
+        "seconds": 2.1,
+        "color": "#a06342",
+        "detail": "Chaga mushroom latte."
+      },
+      {
+        "id": "cold-brew",
+        "name": "Cold Brew",
+        "section": "Coffee",
+        "item": "coffee",
+        "price": 550,
+        "seconds": 2.1,
+        "color": "#682f11",
+        "presentation": "iced"
+      },
+      {
+        "id": "cortado",
+        "name": "Cortado",
+        "section": "Coffee",
+        "item": "coffee",
+        "price": 425,
+        "seconds": 2.1,
+        "color": "#ad7451"
+      },
+      {
+        "id": "espresso",
+        "name": "Espresso",
+        "section": "Coffee",
+        "item": "coffee",
+        "price": 300,
+        "seconds": 2.1,
+        "color": "#402315",
+        "presentation": "demitasse"
+      },
+      {
+        "id": "flat-white",
+        "name": "Flat White",
+        "section": "Coffee",
+        "item": "coffee",
+        "price": 450,
+        "seconds": 2.1,
+        "color": "#c98d56"
+      },
+      {
+        "id": "horchata",
+        "name": "Horchata",
+        "section": "Coffee",
+        "item": "coffee",
+        "price": 650,
+        "seconds": 2.1,
+        "color": "#e5c9aa",
+        "caffeine": false
+      },
+      {
+        "id": "cocoa",
+        "name": "Hot Chocolate",
+        "section": "Coffee",
+        "item": "coffee",
+        "price": 400,
+        "seconds": 2.1,
+        "color": "#ad7451",
+        "options": {
+          "Size": [
+            [
+              "Regular",
+              0
+            ],
+            [
+              "Large",
+              50
+            ]
+          ]
+        },
+        "caffeine": false
+      },
+      {
+        "id": "latte",
+        "name": "Latte",
+        "section": "Coffee",
+        "item": "coffee",
+        "price": 450,
+        "seconds": 2.1,
+        "color": "#ad7451",
+        "options": {
+          "Size": [
+            [
+              "Regular",
+              0
+            ],
+            [
+              "Large",
+              50
+            ]
+          ]
+        }
+      },
+      {
+        "id": "macchiato",
+        "name": "Macchiato",
+        "section": "Coffee",
+        "item": "coffee",
+        "price": 375,
+        "seconds": 2.1,
+        "color": "#ad7451"
+      },
+      {
+        "id": "mexi",
+        "name": "Mexi Latte",
+        "section": "Coffee",
+        "item": "coffee",
+        "price": 650,
+        "seconds": 2.1,
+        "color": "#ad7451"
+      },
+      {
+        "id": "choco",
+        "name": "Choco-Latte",
+        "section": "Coffee",
+        "item": "coffee",
+        "price": 650,
+        "seconds": 2.1,
+        "color": "#ad7451",
+        "detail": "Mocha latte."
+      },
+      {
+        "id": "chai",
+        "name": "Chai Tea Latte",
+        "section": "Tea",
+        "item": "coffee",
+        "price": 650,
+        "seconds": 2.1,
+        "color": "#ad7451"
+      },
+      {
+        "id": "matcha",
+        "name": "Matcha Latte",
+        "section": "Tea",
+        "item": "coffee",
+        "price": 750,
+        "seconds": 2.1,
+        "color": "#86ab4a",
+        "options": {
+          "Size": [
+            [
+              "Regular",
+              0
+            ],
+            [
+              "Large",
+              50
+            ]
+          ]
+        }
+      },
+      {
+        "id": "matcha-horchata",
+        "name": "Matcha Horchata Latte",
+        "section": "Tea",
+        "item": "coffee",
+        "price": 900,
+        "seconds": 2.1,
+        "color": "#9ebc75"
+      },
+      {
+        "id": "turmeric",
+        "name": "Turmeric Latte",
+        "section": "Tea",
+        "item": "coffee",
+        "price": 550,
+        "seconds": 2.1,
+        "color": "#e4a626",
+        "caffeine": false
+      },
+      {
+        "id": "tea-selection",
+        "name": "Art of Tea Selection",
+        "section": "Tea",
+        "item": "coffee",
+        "price": 375,
+        "seconds": 2.1,
+        "color": "#ab6138"
+      }
+    ]
+  }
+}

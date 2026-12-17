@@ -1,0 +1,132 @@
+
+> wanderlust@1.0.0 build
+> node tools/release.mjs
+
+vite v8.4.3 building client environment for production...
+transforming...
+✓ 712 modules transformed.
+rendering chunks...
+computing gzip size...
+.release-TWbEbV/assets/compass-DBIabRK4.svg                                   0.62 kB │ gzip:      0.30 kB
+.release-TWbEbV/index.html                                                    3.05 kB │ gzip:      1.10 kB
+.release-TWbEbV/assets/barlow-condensed-latin-600-normal-BFJEwTuo.woff       18.89 kB
+.release-TWbEbV/assets/barlow-latin-500-normal-C1h8hMer.woff                 19.51 kB
+.release-TWbEbV/assets/barlow-latin-700-normal-__SGTsZ1.woff                 19.76 kB
+.release-TWbEbV/assets/barlow-latin-900-italic-DxbKGwGQ.woff                 20.52 kB
+.release-TWbEbV/assets/barlow-condensed-latin-700-italic-B90Hg2GM.woff       20.76 kB
+.release-TWbEbV/assets/barlow-latin-500-normal-BPAOfeC8.woff2                22.00 kB
+.release-TWbEbV/assets/barlow-condensed-latin-600-normal-DepVgxBB.woff2      22.30 kB
+.release-TWbEbV/assets/barlow-latin-700-normal-A9pxMQ4z.woff2                22.78 kB
+.release-TWbEbV/assets/barlow-latin-900-italic-DUZKuE6m.woff2                23.67 kB
+.release-TWbEbV/assets/barlow-condensed-latin-700-italic-DjyOzRJ7.woff2      23.79 kB
+.release-TWbEbV/assets/point-Blsz94x_.webp                                   29.23 kB
+.release-TWbEbV/assets/pier-Db2YA07u.webp                                    30.92 kB
+.release-TWbEbV/assets/italy-BspbfBnb.webp                                   35.97 kB
+.release-TWbEbV/assets/pismo-DyflTe3S.webp                                   39.71 kB
+.release-TWbEbV/assets/fleet-zoio957Z.webp                                   45.91 kB
+.release-TWbEbV/assets/matador-CjX4ELs8.webp                                 47.73 kB
+.release-TWbEbV/assets/inter-latin-wght-normal-B-_oQOMI.woff2                48.36 kB
+.release-TWbEbV/assets/sm-BnsLeleq.webp                                      50.54 kB
+.release-TWbEbV/assets/bixbyold-r2JbjxY8.webp                                51.64 kB
+.release-TWbEbV/assets/monterey-C-0W6mS_.webp                                52.07 kB
+.release-TWbEbV/assets/maritime-vCt8pH95.webp                                55.39 kB
+.release-TWbEbV/assets/morro-DziQiflx.webp                                   56.40 kB
+.release-TWbEbV/assets/crissy-B0NYoDU3.webp                                  59.95 kB
+.release-TWbEbV/assets/cruz-V5Lc1h2T.webp                                    65.68 kB
+.release-TWbEbV/assets/lobos-B0Iby3JJ.webp                                   65.81 kB
+.release-TWbEbV/assets/zuma-BApZ8BVz.webp                                    66.32 kB
+.release-TWbEbV/assets/barbara-CmQH7DrK.webp                                 70.01 kB
+.release-TWbEbV/assets/creek-DjZgPn-n.webp                                   71.35 kB
+.release-TWbEbV/assets/wheel-BWc9BRz2.webp                                   72.92 kB
+.release-TWbEbV/assets/third-DbYQh7mj.webp                                   74.38 kB
+.release-TWbEbV/assets/half-BgeY1hAa.webp                                    74.49 kB
+.release-TWbEbV/assets/cove-BzfmZekZ.webp                                    75.34 kB
+.release-TWbEbV/assets/hwy-B32cR8PD.webp                                     75.83 kB
+.release-TWbEbV/assets/civic-CM1nX5Bx.webp                                   78.73 kB
+.release-TWbEbV/assets/lombard-TkvFeD57.webp                                 82.12 kB
+.release-TWbEbV/assets/bridge-XJb5gtYI.webp                                  82.58 kB
+.release-TWbEbV/assets/park-C-ECOLkP.webp                                    87.41 kB
+.release-TWbEbV/assets/marina-p_sS74db.webp                                  89.34 kB
+.release-TWbEbV/assets/smp-Bo8VzXW3.webp                                     92.32 kB
+.release-TWbEbV/assets/ragged-CvkRwWif.webp                                  92.78 kB
+.release-TWbEbV/assets/mugu-D9VOY8jb.webp                                    94.80 kB
+.release-TWbEbV/assets/lompoc-zkxL1cOh.webp                                  98.35 kB
+.release-TWbEbV/assets/incline-C03UaIxA.webp                                 98.87 kB
+.release-TWbEbV/assets/sf-C5KxcmYq.webp                                     100.18 kB
+.release-TWbEbV/assets/harbor-CpgFh0JX.webp                                 103.10 kB
+.release-TWbEbV/assets/big-lHlIfYT3.webp                                    103.44 kB
+.release-TWbEbV/assets/dume-BmfkCBle.webp                                   105.64 kB
+.release-TWbEbV/assets/cliff-BxtVmnzV.webp                                  107.09 kB
+.release-TWbEbV/assets/place-Cjeemqqr.webp                                  107.59 kB
+.release-TWbEbV/assets/lagoon-DiadB4Ls.webp                                 109.47 kB
+.release-TWbEbV/assets/venice-DIczW_8d.webp                                 109.77 kB
+.release-TWbEbV/assets/bixby-BxxDC8n2.webp                                  113.13 kB
+.release-TWbEbV/assets/pacific-DSTNbDt3.webp                                114.83 kB
+.release-TWbEbV/assets/malibu-B8BoE0K1.webp                                 120.77 kB
+.release-TWbEbV/assets/simeon-DHb2C5Ht.webp                                 127.50 kB
+.release-TWbEbV/assets/pier39-BqtQto-G.webp                                 127.52 kB
+.release-TWbEbV/assets/fort-CxEUw2kH.webp                                   127.66 kB
+.release-TWbEbV/assets/julia-BZyqA4O4.webp                                  133.79 kB
+.release-TWbEbV/assets/dragon-Rx_GHH65.webp                                 136.37 kB
+.release-TWbEbV/assets/wharf-B13_ecza.webp                                  137.33 kB
+.release-TWbEbV/assets/aquarium-4l3T5274.webp                               138.17 kB
+.release-TWbEbV/assets/gorda-9qc8Vlt2.webp                                  140.55 kB
+.release-TWbEbV/assets/ventura-CT0N8u_v.webp                                142.36 kB
+.release-TWbEbV/assets/cable-DfEqQQTL.webp                                  146.21 kB
+.release-TWbEbV/assets/seals-DwKchEUL.webp                                  151.59 kB
+.release-TWbEbV/assets/square-D4E4jGkl.webp                                 166.04 kB
+.release-TWbEbV/assets/tongva-CiaLjBtp.webp                                 180.01 kB
+.release-TWbEbV/assets/west-cliff-_VlxZyat.webp                             180.16 kB
+.release-TWbEbV/assets/hotel-C9ux0s7G.webp                                  197.34 kB
+.release-TWbEbV/assets/index-36EytIPi.css                                   460.97 kB │ gzip:    305.50 kB
+.release-TWbEbV/assets/index-Bcb6Xmn3.js                                 63,307.45 kB │ gzip: 40,347.16 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 7.73s
+[PLUGIN_TIMINGS] JavaScript callbacks ran for 1.7s of the 7.7s build (22%).
+
+  total  %build  calls  avg  max  callback
+      -       -    210    -    -  plugin vite:asset · load
+      -       -     22    -    -  plugin vite:css · transform
+
+A "-" means calls of that hook overlapped, so their times include other work.
+To see how much CPU time that hook uses, run the build with `node --cpu-prof`.
+
+Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
+
+
+> wanderlust@1.0.0 build:reports
+> node lab/coastalReview.mjs && cp lab/vehicles/reference.html dist/vehicles.html && node lab/benchmarks/gallery.mjs && npm run lab:bayside && npm run lab:gold && npm run lab:sun && npm run lab:channel && npm run lab:central
+
+35 regions sampled, 0 without matched views, 120 views with photo references
+Wrote /workspace/coastline/dist/benchmarks.html 178 matched pairs, 72 photographs, 135.73 MiB
+
+> wanderlust@1.0.0 lab:bayside
+> node lab/benchmarks/gallery.mjs dist/bayside.html sfCrab sfHyde sfSquare sfBasin sfField sfArch
+
+Wrote /workspace/coastline/dist/bayside.html 6 matched pairs, 3 photographs, 3.97 MiB
+
+> wanderlust@1.0.0 lab:gold
+> node lab/benchmarks/gallery.mjs dist/gold.html deweyGate berkeley grant columbus crooked bush palisades westSand venturaTown channelCity purisima esteroRock esteroCoast rookery raggedRoad juliaGrove sanMateo pumpkin slide daly
+
+Wrote /workspace/coastline/dist/gold.html 20 matched pairs, 18 photographs, 16.49 MiB
+
+> wanderlust@1.0.0 lab:sun
+> node lab/benchmarks/gallery.mjs dist/sun.html bayRun topanga lasTunas surfLine corral zumalight castlerock county thorn muguBend bayReturn grazing surSouth
+
+Wrote /workspace/coastline/dist/sun.html 13 matched pairs, 8 photographs, 10.05 MiB
+
+> wanderlust@1.0.0 lab:channel
+> node lab/benchmarks/gallery.mjs dist/channel.html oxnardRows venturaFreeway venturaEdge rinconSea fariaCamp rinconReturn carpinteria montecito missionCity channelBack goletaWest refugio capitanSpan gaviotaPass
+
+Wrote /workspace/coastline/dist/channel.html 14 matched pairs, 6 photographs, 10.11 MiB
+
+> wanderlust@1.0.0 lab:central
+> node lab/benchmarks/gallery.mjs dist/central.html gorgeNorth gorgeTube gorgeSouth ranchoRoad sanJulian jaroCreek valleyNorth baseHills santaBeds osoFlaco oceanoRoad monarchGrove shellRoad shellBack avilaGrade sloRun
+
+Wrote /workspace/coastline/dist/central.html 16 matched pairs, 9 photographs, 14.47 MiB
+Published Wanderlust. Rotated rollback: true Retired chunks: 14

@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "room": {
+    "width": 8,
+    "depth": 7,
+    "height": 3.24,
+    "door": 2,
+    "counter": [-3.85, -5.64, 1.9, -4.92],
+    "tables": [
+      [-2.48, -1.19],
+      [2.48, -1.19],
+      [-2.48, -3.29],
+      [2.48, -3.29]
+    ],
+    "chairOffset": 0.73,
+    "tableHeight": 0.765,
+    "machine": [-2.74, -5.28],
+    "register": [-0.6, -6.14]
+  },
+  "venues": [
+    {
+      "id": "paloma",
+      "name": "Paloma",
+      "lot": "ms-2e47101fae8079",
+      "staff": "Inez",
+      "hours": [390, 1200],
+      "accent": "#9e422b",
+      "wood": "#a16441",
+      "offer": "Orange blossom latte",
+      "detail": "Double espresso, orange blossom honey and steamed milk",
+      "price": 595,
+      "food": "Garden brioche",
+      "filling": "Soft eggs, tomato jam and white cheddar",
+      "cost": 895,
+      "dish": "egg-bun",
+      "town": "Lompoc",
+      "subtitle": "Coffee & Kitchen",
+      "regular": {
+        "name": "Ari",
+        "seat": 0,
+        "hours": [453, 675],
+        "laptop": false,
+        "line": "I always take the long way down H Street. Look up at the trim above the shops.",
+        "again": "I’ve been sketching those windows for a week."
+      }
+    },
+    {
+      "id": "saltline",
+      "name": "Saltline",
+      "lot": "ms-6806f544a92911",
+      "staff": "Kai",
+      "hours": [360, 1140],
+      "accent": "#11545c",
+      "wood": "#c48651",
+      "offer": "Sea glass latte",
+      "detail": "Espresso, brown sugar, vanilla and flaky sea salt",
+      "price": 575,
+      "food": "Surfer’s breakfast roll",
+      "filling": "Eggs, pepper jack and avocado on a toasted bun",
+      "cost": 925,
+      "dish": "egg-bun",
+      "town": "Pismo Beach",
+      "subtitle": "Shoreline Roasters",
+      "regular": {
+        "name": "Riley",
+        "seat": 5,
+        "hours": [492, 701],
+        "laptop": true,
+        "line": "The sea salt is the trick. Try the latte before you stir it.",
+        "again": "Next stop for me is the pier."
+      }
+    },
+    {
+      "id": "canopy",
+      "name": "Canopy",
+      "lot": "ms-03ff3a4f849600",
+      "staff": "June",
+      "hours": [420, 1260],
+      "accent": "#244939",
+      "wood": "#92583b",
+      "offer": "Redwood maple latte",
+      "detail": "Maple, cinnamon, espresso and a cap of warm foam",
+      "price": 625,
+      "food": "Orchard bowl",
+      "filling": "Açaí, fresh berries, almond butter and toasted oats",
+      "cost": 1175,
+      "dish": "fruit",
+      "town": "Santa Cruz",
+      "subtitle": "Coffee & Provisions",
+      "regular": {
+        "name": "Noel",
+        "seat": 7,
+        "hours": [875, 1150],
+        "laptop": false,
+        "line": "There’s a beautiful slow stretch along West Cliff. I come here first for the maple latte.",
+        "again": "I could sit by this window all afternoon."
+      }
+    }
+  ]
+}

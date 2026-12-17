@@ -1,0 +1,854 @@
+{
+  "version": 1,
+  "id": "sm",
+  "region": "california",
+  "name": "Santa Monica",
+  "road": "Ocean Avenue",
+  "station": 0,
+  "spawn": [
+    4.65,
+    0
+  ],
+  "lanes": [
+    7,
+    -1.75
+  ],
+  "seed": 9701,
+  "beach": {
+    "edge": -235,
+    "pier": 91,
+    "gap": 46
+  },
+  "style": "boardwalk",
+  "tip": "Ocean Avenue opens onto the beach. Try the pier at sunset.",
+  "geo": {
+    "tile": [
+      2799,
+      6544
+    ],
+    "origin": [
+      563,
+      973
+    ],
+    "rotation": 44,
+    "entry": [
+      -118.497242,
+      34.012294
+    ],
+    "tiles": [
+      [
+        -1,
+        -1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        -1,
+        -2
+      ],
+      [
+        -1,
+        2
+      ],
+      [
+        0,
+        -2
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        -2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        -2
+      ],
+      [
+        2,
+        -1
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        -2
+      ],
+      [
+        3,
+        -1
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        3,
+        2
+      ]
+    ],
+    "markers": {
+      "wheel": [
+        131,
+        1802
+      ],
+      "pierEnd": [
+        212,
+        1652
+      ]
+    },
+    "extent": [
+      -810,
+      -2070,
+      4120,
+      3980
+    ]
+  },
+  "mall": {
+    "name": "Ocean Arcade",
+    "kind": "gallery",
+    "front": [
+      -15.5,
+      -16
+    ],
+    "shops": [
+      {
+        "id": "barber",
+        "kind": "barber",
+        "name": "Palmer",
+        "staff": "Eli",
+        "paint": "#672f41",
+        "bay": -1
+      },
+      {
+        "id": "boutique",
+        "kind": "boutique",
+        "name": "Juniper",
+        "staff": "Zoe",
+        "paint": "#1f574b",
+        "bay": 0
+      },
+      {
+        "id": "outlet",
+        "kind": "outlet",
+        "name": "Off Duty",
+        "staff": "Max",
+        "paint": "#795029",
+        "bay": 1
+      }
+    ]
+  },
+  "lots": [
+    {
+      "id": "dune",
+      "kind": "cafe",
+      "name": "Dune Café",
+      "staff": "Lena",
+      "front": [
+        14,
+        -8.65
+      ],
+      "levels": 2,
+      "palette": "lagoon",
+      "legacyVisit": "smDune Café",
+      "legacyStop": "dune",
+      "hours": [
+        360,
+        1140
+      ]
+    },
+    {
+      "id": "breakwater",
+      "kind": "surf",
+      "name": "Breakwater Surf",
+      "staff": "Kai",
+      "front": [
+        14,
+        -24.65
+      ],
+      "levels": 2,
+      "palette": "apricot",
+      "legacyVisit": "smBreakwater Surf",
+      "legacyStop": "surf"
+    },
+    {
+      "id": "mariner",
+      "kind": "hotel",
+      "name": "Mariner Hotel",
+      "staff": "Jules",
+      "front": [
+        14,
+        -40.65
+      ],
+      "levels": 6,
+      "palette": "indigo",
+      "legacyVisit": "smMariner Hotel",
+      "legacyStop": "mariner"
+    },
+    {
+      "id": "dewey",
+      "kind": "hotel",
+      "name": "Dewey Street Guest Room",
+      "staff": "Your room",
+      "address": "2392 Dewey St",
+      "front": [
+        2430,
+        2691
+      ],
+      "parking": [
+        2425,
+        2677,
+        1.08
+      ],
+      "turn": -1,
+      "architecture": "guest-room",
+      "levels": 1,
+      "palette": "ivory",
+      "welcome": "Your room is ready. Set an alarm or rest for a while. The car is outside on Dewey Street.",
+      "spawnDepth": 6.15
+    },
+    {
+      "id": "bubueys",
+      "kind": "cafe",
+      "name": "Bubuey's",
+      "staff": "Sunny",
+      "address": "1814 Berkeley St",
+      "front": [
+        3681.10608,
+        533.5
+      ],
+      "parking": [
+        3693.4,
+        539,
+        3.14
+      ],
+      "turn": 2,
+      "architecture": "surf-kitchen",
+      "court": {
+        "depth": 4.69392,
+        "width": 39.38016,
+        "buildingDepth": 12.25296,
+        "buildingHeight": 3.6576,
+        "rows": [2.55],
+        "offset": -7.69,
+        "stations": [-18.95, -14.2, -9.45, -4.7, 4.7, 9.45],
+        "guestBay": -5.3,
+        "bays": [-19.75, -16.45, -13.15, -9.85, 4.9, 8.3],
+        "priorCourt": [3677.5,533.5],
+        "previousFront": [
+          3688,
+          533.5
+        ]
+      },
+      "levels": 0,
+      "palette": "marine",
+      "welcome": "Morning! Grab a table or take breakfast to go.",
+      "menuId": "surf-breakfast",
+      "hours": [
+        420,
+        960
+      ]
+    }
+  ],
+  "pierSpawn": [
+    -310,
+    231,
+    0.92
+  ],
+  "landmarks": [
+    {
+      "name": "Santa Monica Pier",
+      "point": [
+        -293,
+        82
+      ],
+      "pier": true
+    },
+    {
+      "name": "Pacific Park",
+      "point": [
+        -413,
+        124
+      ]
+    },
+    {
+      "name": "Original Muscle Beach",
+      "point": [
+        -166,
+        282
+      ]
+    },
+    {
+      "name": "Santa Monica Place",
+      "point": [
+        197,
+        -82
+      ]
+    },
+    {
+      "name": "Tongva Park",
+      "point": [
+        101,
+        212
+      ]
+    },
+    {
+      "name": "Third Street Promenade",
+      "point": [
+        249,
+        -646
+      ]
+    },
+    {
+      "name": "Santa Monica Civic Auditorium",
+      "point": [
+        191,
+        626
+      ]
+    },
+    {
+      "name": "Venice Beach · North Venice Boulevard",
+      "point": [
+        -535,
+        3760
+      ]
+    },
+    {
+      "name": "Venice Beach · Boardwalk",
+      "point": [
+        -458,
+        3491
+      ]
+    },
+    {
+      "name": "California Incline",
+      "point": [
+        -39,
+        -1010
+      ]
+    },
+    {
+      "name": "Palisades Park",
+      "point": [
+        -14,
+        -895
+      ]
+    }
+  ],
+  "bikeway": {
+    "side": 1,
+    "width": 1.79,
+    "blocks": [
+      [3.1, 166, 2.6, 96],
+      [2.4, 66, 2.1, 10],
+      [1.5, -56, 1.2, -119],
+      [1.2, -139, 0.9, -188],
+      [0.86, -193, -0.8, -267]
+    ]
+  },
+  "street": {
+    "start": -49,
+    "end": -1,
+    "crossing": -16
+  },
+  "gateway": {
+    "direction": 1,
+    "bearing": 0.048,
+    "route": "Pacific Coast Hwy",
+    "center": [
+      -104.7,
+      -1530
+    ],
+    "outbound": [
+      -104.7,
+      -1530
+    ]
+  },
+  "streetTrees": {
+    "inlandFrom": 890,
+    "spacing": 17,
+    "palmFraction": 0.16
+  },
+  "locals": [
+    {
+      "id": "kit",
+      "name": "Kit",
+      "tip": "Save a little daylight for the walk out on Malibu Pier.",
+      "schedule": [
+        {
+          "from": 390,
+          "until": 555,
+          "path": [
+            [
+              2404,
+              2656.75
+            ],
+            [
+              2423,
+              2660.76
+            ]
+          ],
+          "run": true,
+          "line": "I do a few laps before coffee. See you at Bubuey’s?"
+        },
+        {
+          "from": 580,
+          "until": 735,
+          "at": "bubueys",
+          "seat": 3,
+          "line": "That flat white got me through the last stretch of my run."
+        },
+        {
+          "from": 965,
+          "until": 1095,
+          "at": "dune",
+          "seat": 6,
+          "line": "I came down to catch the sunset after work."
+        }
+      ]
+    },
+    {
+      "id": "iman",
+      "name": "Iman",
+      "tip": "You can take your coffee with you. The tables outside Dune are lovely in the morning.",
+      "schedule": [
+        {
+          "from": 420,
+          "until": 705,
+          "at": "bubueys",
+          "seat": 14,
+          "laptop": true,
+          "line": "Finishing a photo edit. I’m trying to get the colour of the fog right."
+        },
+        {
+          "from": 775,
+          "until": 925,
+          "at": "dune",
+          "seat": 3,
+          "laptop": true,
+          "line": "The light by this window is perfect for editing."
+        }
+      ]
+    },
+    {
+      "id": "sol",
+      "name": "Sol",
+      "tip": "I like the bluff above the pier when the lights come on.",
+      "schedule": [
+        {
+          "from": 395,
+          "until": 555,
+          "at": "dune",
+          "seat": 5,
+          "line": "The pier is quieter before the shops open."
+        },
+        {
+          "from": 575,
+          "until": 805,
+          "path": [
+            [
+              3702.65,
+              506
+            ],
+            [
+              3703.68,
+              569
+            ]
+          ],
+          "line": "I walk Berkeley every day. The coffee’s across the street."
+        },
+        {
+          "from": 820,
+          "until": 960,
+          "at": "bubueys",
+          "seat": 7,
+          "line": "Sunny’s nearly done for the day. I got the last sandwich."
+        }
+      ]
+    },
+    {
+      "id": "ellis",
+      "name": "Ellis",
+      "tip": "The palms shade this path in the afternoon. My dog knows every one.",
+      "schedule": [
+        {
+          "from": 396,
+          "until": 1140,
+          "path": [
+            [
+              -12.4,
+              -526
+            ],
+            [
+              -12.4,
+              -940
+            ]
+          ],
+          "dog": true,
+          "line": "This is Maple. She loves that ocean breeze."
+        }
+      ]
+    },
+    {
+      "id": "maia",
+      "name": "Maia",
+      "tip": "It’s a climb back up to Ocean Avenue. Pace yourself.",
+      "schedule": [
+        {
+          "from": 370,
+          "until": 1170,
+          "path": [
+            [
+              -48.5,
+              -994
+            ],
+            [
+              -66.0,
+              -1249
+            ]
+          ],
+          "run": true,
+          "line": "Watch the bike lane when you cross."
+        }
+      ]
+    },
+    {
+      "id": "ben",
+      "name": "Ben",
+      "tip": "The last table outside gets afternoon sun.",
+      "schedule": [
+        {
+          "from": 421,
+          "until": 958,
+          "path": [
+            [
+              3679,
+              533.2
+            ],
+            [
+              3686.2,
+              533.2
+            ]
+          ],
+          "line": "I’m waiting for a cold brew to go."
+        },
+        {
+          "from": 975,
+          "until": 1200,
+          "path": [
+            [
+              -310,
+              215
+            ],
+            [
+              -310,
+              386
+            ]
+          ],
+          "line": "Sometimes I come down here just for the sunset."
+        }
+      ]
+    },
+    {
+      "id": "nico",
+      "name": "Nico",
+      "tip": "Walk the bluff first. The ocean opens up just past the trees.",
+      "schedule": [
+        {
+          "at": "bubueys",
+          "seat": 12,
+          "from": 426,
+          "until": 618,
+          "line": "We left our boards in the car. Waiting for that wind to die down."
+        },
+        {
+          "at": "dune",
+          "seat": 2,
+          "from": 710,
+          "until": 848,
+          "line": "Caught a few waves. Time for something cold."
+        }
+      ]
+    },
+    {
+      "id": "ren",
+      "name": "Ren",
+      "tip": "Ask for the Chagaccino. I like mine iced with oat milk.",
+      "schedule": [
+        {
+          "at": "bubueys",
+          "seat": 13,
+          "from": 450,
+          "until": 623,
+          "line": "We come here after the dawn patrol. Nico always gets the same bun."
+        },
+        {
+          "path": [
+            [
+              -11.4,
+              -640
+            ],
+            [
+              -11.4,
+              -943
+            ]
+          ],
+          "from": 735,
+          "until": 855,
+          "line": "That’s the best part of a day off. No rush to get anywhere."
+        }
+      ]
+    },
+    {
+      "id": "lou",
+      "name": "Lou",
+      "tip": "Sit by the windows if you want the afternoon shade.",
+      "schedule": [
+        {
+          "at": "bubueys",
+          "seat": 11,
+          "from": 420,
+          "until": 733,
+          "line": "I’m sketching the palms between the buildings. They lean into each other."
+        }
+      ]
+    }
+  ],
+  "avenues": {
+    "inlandFrom": 300,
+    "routes": [
+      [
+        2426,
+        2669,
+        2619,
+        1170
+      ],
+      [
+        2216,
+        2282,
+        2680,
+        2356
+      ],
+      [
+        2110,
+        2044,
+        2829,
+        2155
+      ],
+      [
+        1920,
+        1786,
+        2655,
+        1904
+      ],
+      [
+        2060,
+        1014,
+        3044,
+        1149
+      ],
+      [
+        2626,
+        1123,
+        3696,
+        473
+      ],
+      [
+        3694,
+        270,
+        3698,
+        602
+      ],
+      [
+        3360,
+        469,
+        3998,
+        481
+      ],
+      [
+        3279,
+        1180,
+        3274,
+        603
+      ],
+      [
+        3698,
+        582,
+        2730,
+        265
+      ],
+      [
+        2763,
+        276,
+        2717,
+        -376
+      ],
+      [
+        3440,
+        58,
+        350,
+        70
+      ],
+      [
+        2081,
+        -53,
+        2084,
+        248
+      ]
+    ],
+    "intersections": [
+      {
+        "id": "pier",
+        "roads": [
+          "23rd St",
+          "Pier Ave"
+        ],
+        "center": [
+          2419.35,
+          2314.95
+        ],
+        "bearing": -0.159,
+        "widths": [
+          13,
+          9
+        ],
+        "offset": 13
+      },
+      {
+        "id": "hill",
+        "roads": [
+          "23rd St",
+          "Hill St"
+        ],
+        "center": [
+          2453.74,
+          2098.17
+        ],
+        "bearing": -0.153,
+        "widths": [
+          12,
+          9
+        ],
+        "offset": 28
+      },
+      {
+        "id": "nebraska",
+        "roads": [
+          "Berkeley St",
+          "Nebraska Ave"
+        ],
+        "center": [
+          3695.6,
+          472.5
+        ],
+        "bearing": 0.014,
+        "widths": [
+          9,
+          9
+        ],
+        "offset": 3
+      },
+      {
+        "id": "colorado",
+        "roads": [
+          "18th St",
+          "Colorado Ave"
+        ],
+        "center": [
+          2082,
+          65.2
+        ],
+        "bearing": 0.012,
+        "widths": [
+          9,
+          14
+        ],
+        "offset": 15
+      }
+    ]
+  },
+  "bluff": {
+    "name": "California Incline",
+    "approach": "Ocean Avenue",
+    "road": "Pacific Coast Highway",
+    "direction": "Malibu",
+    "crest": [
+      -0.8,
+      -969
+    ],
+    "bottom": [
+      -98.1,
+      -1387.7
+    ],
+    "rise": 22,
+    "approachRun": 481,
+    "width": 17,
+    "layers": [
+      0,
+      1
+    ]
+  },
+  "parking": {
+    "name": "Ocean Avenue",
+    "start": [
+      -1,
+      -940
+    ],
+    "end": [
+      -1,
+      -535
+    ],
+    "width": 10,
+    "rate": 200
+  }
+}

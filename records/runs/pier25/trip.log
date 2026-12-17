@@ -1,0 +1,16 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.evaluate: TypeError: Cannot read properties of null (reading 'angle')
+    at footClear (http://127.0.0.1:5781/src/play.js:1743:22)
+    at window.advance (http://127.0.0.1:5781/src/play.js:7443:46)
+    at eval (eval at evaluate (:377:30), <anonymous>:1:17)
+    at UtilityScript.evaluate (<anonymous>:379:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:47)
+    at step (/workspace/coastline/lab/pierTrip.mjs:59:29)
+    at /workspace/coastline/lab/pierTrip.mjs:69:21 {
+  log: []
+}
+
+Node.js v24.22.3

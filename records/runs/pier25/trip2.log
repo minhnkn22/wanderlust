@@ -1,0 +1,112 @@
+Start {
+  x: -290,
+  z: 82,
+  angle: 1.5707963267948966,
+  ok: true,
+  parked: true,
+  walking: false,
+  shop: undefined,
+  seat: false,
+  cash: 5000,
+  receipt: undefined,
+  ride: undefined,
+  height: 1.4675501900435257,
+  done: undefined,
+  toast: 'End of the Trail · L for pier walks · G to return to the car'
+}
+custard {
+  x: -329.6497574554365,
+  z: 89.73167621091403,
+  angle: 3.141592653589793,
+  ok: true,
+  parked: true,
+  walking: false,
+  shop: 'custard',
+  seat: false,
+  cash: 5000,
+  receipt: undefined,
+  ride: undefined,
+  height: 1.6094330775719967,
+  done: undefined,
+  toast: 'Pier Patty · 7 for a photo · G to return to the car'
+}
+cakes {
+  x: -409.6182824778549,
+  z: 90.77980074519101,
+  angle: 3.141592653589793,
+  ok: true,
+  parked: true,
+  walking: false,
+  shop: 'cakes',
+  seat: false,
+  cash: 4125,
+  receipt: 'Pier Patty · Route 66 shake · $8.75',
+  ride: undefined,
+  height: 1.6207415592868453,
+  done: undefined,
+  toast: 'Funnel Cakes · 7 for a photo · G to return to the car'
+}
+wheel {
+  x: -437.98276892619435,
+  z: 138.1454020019523,
+  angle: 2.94,
+  ok: true,
+  parked: true,
+  walking: false,
+  shop: undefined,
+  seat: false,
+  cash: 4125,
+  receipt: 'Pier Patty · Route 66 shake · $8.75',
+  ride: undefined,
+  height: 1.6101732174315435,
+  done: undefined,
+  toast: 'Pacific Wheel · 7 for a photo · G to return to the car'
+}
+{
+  x: -437.98276892619435,
+  z: 138.1454020019523,
+  angle: 1.59,
+  ok: true,
+  parked: true,
+  walking: false,
+  shop: undefined,
+  seat: false,
+  cash: 4125,
+  receipt: 'Pier Patty · Route 66 shake · $8.75',
+  ride: 'sunwheel',
+  height: 28.004,
+  done: undefined,
+  toast: 'Pacific Wheel · E to step off'
+}
+sunset {
+  x: -637.6761801543364,
+  z: 72.11195746564698,
+  angle: 1.5707963267948966,
+  ok: true,
+  parked: true,
+  walking: false,
+  shop: undefined,
+  seat: false,
+  cash: 4125,
+  receipt: 'Pier Patty · Route 66 shake · $8.75',
+  ride: undefined,
+  height: 1.619829976349819,
+  done: true,
+  toast: 'West rail · 7 for a photo · G to return to the car'
+}
+Back {
+  x: -310,
+  z: 231,
+  angle: 0.92,
+  ok: false,
+  parked: false,
+  walking: false,
+  shop: undefined,
+  seat: false,
+  cash: 4125,
+  receipt: 'Pier Patty · Route 66 shake · $8.75',
+  ride: undefined,
+  height: 2.91,
+  done: true,
+  toast: 'Town assist · G to take over'
+}

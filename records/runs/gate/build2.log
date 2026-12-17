@@ -1,0 +1,104 @@
+
+> wanderlust@1.0.0 build
+> vite build && node standalone.mjs && node lab/coastalReview.mjs && cp lab/vehicles/reference.html dist/vehicles.html && node lab/benchmarks/gallery.mjs && npm run lab:bayside
+
+vite v8.4.3 building client environment for production...
+transforming...
+✓ 689 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/assets/compass-DBIabRK4.svg                                   0.62 kB │ gzip:      0.30 kB
+dist/index.html                                                    3.05 kB │ gzip:      1.10 kB
+dist/assets/barlow-condensed-latin-600-normal-BFJEwTuo.woff       18.89 kB
+dist/assets/barlow-latin-500-normal-C1h8hMer.woff                 19.51 kB
+dist/assets/barlow-latin-700-normal-__SGTsZ1.woff                 19.76 kB
+dist/assets/barlow-latin-900-italic-DxbKGwGQ.woff                 20.52 kB
+dist/assets/barlow-condensed-latin-700-italic-B90Hg2GM.woff       20.76 kB
+dist/assets/barlow-latin-500-normal-BPAOfeC8.woff2                22.00 kB
+dist/assets/barlow-condensed-latin-600-normal-DepVgxBB.woff2      22.30 kB
+dist/assets/barlow-latin-700-normal-A9pxMQ4z.woff2                22.78 kB
+dist/assets/barlow-latin-900-italic-DUZKuE6m.woff2                23.67 kB
+dist/assets/barlow-condensed-latin-700-italic-DjyOzRJ7.woff2      23.79 kB
+dist/assets/point-Blsz94x_.webp                                   29.23 kB
+dist/assets/pier-Db2YA07u.webp                                    30.92 kB
+dist/assets/pismo-DyflTe3S.webp                                   39.71 kB
+dist/assets/fleet-zoio957Z.webp                                   45.91 kB
+dist/assets/matador-CjX4ELs8.webp                                 47.73 kB
+dist/assets/inter-latin-wght-normal-B-_oQOMI.woff2                48.36 kB
+dist/assets/sm-BnsLeleq.webp                                      50.54 kB
+dist/assets/bixbyold-r2JbjxY8.webp                                51.64 kB
+dist/assets/monterey-C-0W6mS_.webp                                52.07 kB
+dist/assets/maritime-vCt8pH95.webp                                55.39 kB
+dist/assets/morro-DziQiflx.webp                                   56.40 kB
+dist/assets/crissy-B0NYoDU3.webp                                  59.95 kB
+dist/assets/cruz-V5Lc1h2T.webp                                    65.68 kB
+dist/assets/lobos-B0Iby3JJ.webp                                   65.81 kB
+dist/assets/zuma-BApZ8BVz.webp                                    66.32 kB
+dist/assets/barbara-CmQH7DrK.webp                                 70.01 kB
+dist/assets/creek-DjZgPn-n.webp                                   71.35 kB
+dist/assets/wheel-BWc9BRz2.webp                                   72.92 kB
+dist/assets/third-DbYQh7mj.webp                                   74.38 kB
+dist/assets/half-BgeY1hAa.webp                                    74.49 kB
+dist/assets/cove-BzfmZekZ.webp                                    75.34 kB
+dist/assets/hwy-B32cR8PD.webp                                     75.83 kB
+dist/assets/civic-CM1nX5Bx.webp                                   78.73 kB
+dist/assets/bridge-XJb5gtYI.webp                                  82.58 kB
+dist/assets/park-C-ECOLkP.webp                                    87.41 kB
+dist/assets/marina-p_sS74db.webp                                  89.34 kB
+dist/assets/smp-Bo8VzXW3.webp                                     92.32 kB
+dist/assets/ragged-CvkRwWif.webp                                  92.78 kB
+dist/assets/mugu-D9VOY8jb.webp                                    94.80 kB
+dist/assets/lompoc-zkxL1cOh.webp                                  98.35 kB
+dist/assets/incline-C03UaIxA.webp                                 98.87 kB
+dist/assets/sf-C5KxcmYq.webp                                     100.18 kB
+dist/assets/harbor-CpgFh0JX.webp                                 103.10 kB
+dist/assets/big-lHlIfYT3.webp                                    103.44 kB
+dist/assets/dume-BmfkCBle.webp                                   105.64 kB
+dist/assets/cliff-BxtVmnzV.webp                                  107.09 kB
+dist/assets/place-Cjeemqqr.webp                                  107.59 kB
+dist/assets/lagoon-DiadB4Ls.webp                                 109.47 kB
+dist/assets/venice-DIczW_8d.webp                                 109.77 kB
+dist/assets/bixby-BxxDC8n2.webp                                  113.13 kB
+dist/assets/pacific-DSTNbDt3.webp                                114.83 kB
+dist/assets/malibu-B8BoE0K1.webp                                 120.77 kB
+dist/assets/simeon-DHb2C5Ht.webp                                 127.50 kB
+dist/assets/pier39-BqtQto-G.webp                                 127.52 kB
+dist/assets/fort-CxEUw2kH.webp                                   127.66 kB
+dist/assets/julia-BZyqA4O4.webp                                  133.79 kB
+dist/assets/wharf-B13_ecza.webp                                  137.33 kB
+dist/assets/aquarium-4l3T5274.webp                               138.17 kB
+dist/assets/gorda-9qc8Vlt2.webp                                  140.55 kB
+dist/assets/ventura-CT0N8u_v.webp                                142.36 kB
+dist/assets/cable-DfEqQQTL.webp                                  146.21 kB
+dist/assets/seals-DwKchEUL.webp                                  151.59 kB
+dist/assets/square-D4E4jGkl.webp                                 166.04 kB
+dist/assets/tongva-CiaLjBtp.webp                                 180.01 kB
+dist/assets/west-cliff-_VlxZyat.webp                             180.16 kB
+dist/assets/hotel-C9ux0s7G.webp                                  197.34 kB
+dist/assets/index-BYDaDayk.css                                   457.09 kB │ gzip:    304.57 kB
+dist/assets/index-CvKWhJPS.js                                 63,182.06 kB │ gzip: 40,303.88 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 7.05s
+[PLUGIN_TIMINGS] JavaScript callbacks ran for 2.7s of the 7.0s build (39%).
+
+  total  %build  calls  avg  max  callback
+      -       -    207    -    -  plugin vite:asset · load
+      -       -     21    -    -  plugin vite:css · transform
+
+A "-" means calls of that hook overlapped, so their times include other work.
+To see how much CPU time that hook uses, run the build with `node --cpu-prof`.
+
+Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
+
+21 regions sampled, 14 without matched views, 59 views with photo references
+Wrote /workspace/coastline/dist/benchmarks.html 115 matched pairs, 38 photographs, 86.60 MiB
+
+> wanderlust@1.0.0 lab:bayside
+> node lab/benchmarks/gallery.mjs dist/bayside.html sfCrab sfHyde sfSquare sfBasin sfField sfArch
+
+Wrote /workspace/coastline/dist/bayside.html 6 matched pairs, 3 photographs, 3.97 MiB

@@ -1,0 +1,55 @@
+#window .journey nav {
+  max-height: min(465px, 62vh);
+  overflow-y: auto;
+  padding-right: 7px;
+  scrollbar-width: thin;
+  scrollbar-color: #95afa3 transparent;
+}
+#window .journey nav button {
+  min-height: 39px;
+  font-size: 14px;
+  border-radius: 7px;
+  padding: 9px;
+}
+#window .journey .progress {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 32px);
+  margin-bottom: 17px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid #c2b996;
+}
+#window .journey svg {
+  width: 35%;
+  max-height: 142px;
+  border-radius: 5px;
+  background: #9cc8d0;
+}
+#window .journey .progress p {
+  font-size: 17px;
+  line-height: 1.5;
+  margin-bottom: 0;
+}
+#window .journey article > button {
+  display: inline-flex;
+  margin: 16px 12px 0 0;
+  padding: 0;
+  background: transparent;
+  height: auto;
+  color: #9f4126;
+}
+#window .journey article > button[hidden] {
+  display: none;
+}
+#window .journey article > button:hover {
+  text-decoration: underline;
+}
+#window .journey .tools button {
+  flex: 1;
+}
+@media (max-width: 650px) {
+  #window .journey nav {
+    max-height: 135px;
+    margin-bottom: 12px;
+  }
+}

@@ -1,0 +1,110 @@
+#playerShell {
+  position: fixed;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #060a12;
+  pointer-events: auto;
+}
+#playerShell[hidden],
+#playerShell:not(.floating) #playerGrip,
+#phones[hidden] {
+  display: none;
+}
+#playerShell.floating {
+  resize: both;
+  border-radius: 14px;
+  max-width: 96vw;
+  max-height: 90vh;
+  min-width: min(360px, 94vw);
+  min-height: 244px;
+  box-shadow: 0 12px 40px #03081880;
+  border: 1px solid #ffffff38;
+  padding-bottom: 6px;
+}
+#playerGrip,
+#links {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#playerGrip {
+  cursor: move;
+  touch-action: none;
+  background: #132032;
+  height: 36px;
+  padding: 0 9px 0 15px;
+  font-size: 14px;
+}
+#playerGrip strong,
+#links #phoneLinks {
+  margin-right: auto;
+}
+#playerGrip button,
+#links button {
+  border: none;
+  font: bold 13px Barlow;
+  background: #ffffff13;
+  border-radius: 6px;
+  padding: 5px 9px;
+}
+#playerGrip button:hover,
+#links button:hover {
+  background: #ffffff36;
+}
+#playerShell #screen {
+  flex: 1;
+  min-height: 0;
+}
+#playerShell iframe {
+  display: block;
+}
+#videoSlot {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  color: #b9d0e1;
+  background: #0c131f;
+  font-size: 16px;
+}
+#video:has(#phones:not([hidden])) #videoSlot {
+  display: none;
+}
+#phones {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 22px;
+  flex: 1;
+}
+#phones a {
+  display: grid;
+  gap: 7px;
+  text-align: center;
+  color: white;
+}
+#deck #phones svg {
+  width: min(19vh, 155px);
+  height: min(19vh, 155px);
+  background: white;
+}
+#phones span {
+  width: 100%;
+  text-align: center;
+  color: #b9d0e1;
+}
+#deck button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#panel:not([hidden]) {
+  z-index: 4;
+}
+#links {
+  flex-wrap: wrap;
+}
+#deck:has(#settings:not([hidden])) {
+  min-height: 244px;
+}

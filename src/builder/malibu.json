@@ -1,0 +1,454 @@
+{
+  "id": "malibu",
+  "name": "Along the Pacific Coast",
+  "label": "PACIFIC COAST HIGHWAY    /    01",
+  "fish": [
+    "Pacific mackerel",
+    "barred surfperch",
+    "jacksmelt",
+    "Pacific sardine"
+  ],
+  "beaches": [
+    [
+      15276,
+      15455
+    ],
+    [
+      15700,
+      15778
+    ],
+    [
+      17754,
+      18037
+    ]
+  ],
+  "stops": [
+    {
+      "id": "dunes",
+      "station": 15339,
+      "name": "The dune trail",
+      "activity": "beach",
+      "tip": "Walk through the opening in the rail. Wade in to swim, or press J in the shallows to paddle out."
+    },
+    {
+      "id": "pier",
+      "station": 17698,
+      "name": "Malibu Pier",
+      "activity": "pier",
+      "pullout": -8.1,
+      "tip": "J to fish along the span. Shop opposite Daybreak Coffee. At a striped umbrella, sit with E and order with Q."
+    },
+    {
+      "id": "point",
+      "station": 17965,
+      "name": "Surfrider Beach",
+      "activity": "beach",
+      "tip": "Head down the sand to First Point. Swim with WASD or press J at the waterline to borrow a board. Shift gives a burst of speed."
+    },
+    {
+      "id": "lagoon",
+      "station": 18173,
+      "name": "Malibu Lagoon",
+      "activity": "view",
+      "tip": "Park near the wooden platform. Talk to Marina with E or sit for a photograph at sunset.",
+      "guide": "Marina",
+      "wetland": {
+        "center": [
+          -83,
+          0
+        ],
+        "axes": [
+          59,
+          103
+        ],
+        "clearance": 151,
+        "walk": 19
+      },
+      "topic": "A gathering of shorebirds",
+      "note": "The creek spreads into a shallow lagoon behind the beach. Watch for egrets picking their way along the edge at low tide.",
+      "prompt": "Find a spot on the lagoon platform",
+      "source": "https://www.parks.ca.gov/?page_id=835",
+      "bluff": {
+        "z": 19,
+        "end": -52
+      },
+      "gps": [
+        -118.677896,
+        34.036196
+      ],
+      "offset": 0
+    },
+    {
+      "id": "creek",
+      "district": "creek",
+      "name": "Cross Creek Road",
+      "tip": "Walk the village or press K on an open street to borrow a bike. Use WASD to ride and K to dismount."
+    },
+    {
+      "id": "court",
+      "venue": "creek/boutique",
+      "name": "Malibu Country Mart",
+      "tip": "Browse Seabird, try on an outfit or stop at the barbershop across the courtyard."
+    },
+    {
+      "id": "village",
+      "venue": "creek/sol",
+      "name": "Malibu Village",
+      "tip": "Stop at Solstice Café. Take a terrace seat with E and order with Q."
+    },
+    {
+      "id": "inn",
+      "venue": "creek/ranch",
+      "name": "Canyon House",
+      "tip": "Check in at reception, rest up and head north towards San Francisco tomorrow."
+    },
+    {
+      "id": "dume",
+      "station": 31581,
+      "gps": [
+        -118.816656,
+        34.016811
+      ],
+      "name": "Point Dume",
+      "guide": "June",
+      "topic": "A headland on the migration route",
+      "note": "The Santa Monica Mountains reach the sea here. Look west across the bay for the long sweep of Zuma Beach. In winter and spring, gray whales pass the point on their way between Baja California and feeding grounds farther north.",
+      "tip": "G to cycle Westward Beach Road and hike the last stretch to the bluff.",
+      "prompt": "G to cycle Westward Beach Road and hike the last stretch to the bluff.",
+      "source": "https://www.parks.ca.gov/?page_id=623",
+      "activity": "view",
+      "trail": "summit",
+      "offset": 38.9,
+      "dolphins": true
+    },
+    {
+      "id": "zuma",
+      "station": 32841,
+      "gps": [
+        -118.828983,
+        34.020208
+      ],
+      "name": "Zuma Beach",
+      "guide": "Paz",
+      "topic": "An open stretch of sand",
+      "note": "The long, exposed strand west of Point Dume faces the southern swells. Look along the waterline for the little flocks of sanderlings running with the wash.",
+      "tip": "G to follow the beach access to the shore.",
+      "prompt": "G to follow the beach access to the shore.",
+      "source": "https://beaches.lacounty.gov/zuma-beach/",
+      "activity": "view",
+      "trail": "beach",
+      "offset": 77.5,
+      "dolphins": true
+    },
+    {
+      "id": "matador",
+      "station": 37763,
+      "gps": [
+        -118.874967,
+        34.039067
+      ],
+      "name": "El Matador",
+      "guide": "Mateo",
+      "topic": "What the Pacific leaves behind",
+      "note": "El Matador is one of three pocket beaches in Robert H. Meyer Memorial State Beach. Waves exploit fractures in the rock. The roof of an arch eventually falls, leaving a freestanding sea stack.",
+      "tip": "G to descend to the sea arch. Frame the sunset through the opening with 6 and 7.",
+      "prompt": "G to descend to the sea arch. Frame the sunset through the opening with 6 and 7.",
+      "source": "https://www.parks.ca.gov/?page_id=633",
+      "activity": "view",
+      "trail": "arch",
+      "offset": 73.1,
+      "dolphins": true
+    },
+    {
+      "id": "mugu",
+      "station": 56381,
+      "gps": [
+        -119.060528,
+        34.08612
+      ],
+      "name": "Point Mugu",
+      "guide": "Anita",
+      "topic": "A doorway to Ventura County",
+      "note": "The highway cuts through the western end of the Santa Monica Mountains at Mugu Rock. Around the bend, the cliffs give way to the open plain and wetlands of the Santa Clara River valley.",
+      "tip": "G to take the short path out to the rock overlook.",
+      "prompt": "G to take the short path out to the rock overlook.",
+      "source": "https://www.parks.ca.gov/?page_id=630",
+      "activity": "view",
+      "trail": "stack",
+      "offset": 62.1
+    },
+    {
+      "id": "ventura",
+      "station": 90450,
+      "gps": [
+        -119.293944,
+        34.276328
+      ],
+      "name": "Ventura · Breakwater Inn",
+      "guide": "Clara",
+      "topic": "A night on the waterfront",
+      "note": "The first wharf here opened in 1872, when ships carried goods between Ventura and the rest of the coast. The beach is still a good place to watch the light fade over the Channel Islands.",
+      "tip": "G to walk to the inn. E at the entrance for an eight-hour stay with breakfast included.",
+      "prompt": "G to walk to the inn. E at the entrance for an eight-hour stay with breakfast included.",
+      "source": "https://en.wikipedia.org/wiki/Ventura_Pier",
+      "activity": "view",
+      "trail": "inn",
+      "offset": 138.6,
+      "lodging": {
+        "name": "Breakwater Inn",
+        "breakfast": true
+      }
+    }
+  ],
+  "pods": [
+    {
+      "station": 15348,
+      "offshore": 89
+    },
+    {
+      "station": 17952,
+      "offshore": 123
+    },
+    {
+      "station": 17698,
+      "offshore": 157
+    }
+  ],
+  "passages": [
+    {"id":"valleys","light":"Afternoon","title":"Gaviota to San Luis Obispo","start":184770,"marker":"San Luis Obispo","hour":15.15},
+    {"id":"ranches","light":"Morning","title":"San Luis Obispo to Gaviota","start":315720,"marker":"Gaviota","hour":8.15},
+    {"id":"channel","light":"Midday","title":"Oxnard to Gaviota","start":78600,"marker":"Gaviota","hour":11.7},
+    {"id":"homeward","light":"Morning","title":"Gaviota to Ventura","start":184380,"stop":"ventura","hour":7.7},
+    {"id": "north", "light": "Afternoon", "title": "Santa Monica to Point Mugu", "start": 575, "stop": "mugu", "hour": 14.6},
+    {"id": "south", "light": "Morning", "title": "Point Mugu to Santa Monica", "start": 56880, "endpoint": "origin", "hour": 8.4}
+  ],
+  "drive": {
+    "title": "The Pacific Dream",
+    "subtitle": "Santa Monica to Malibu Pier",
+    "start": 450,
+    "hour": 13.82,
+    "promenade": [
+      [
+        0,
+        -2
+      ],
+      [
+        0,
+        26
+      ],
+      [
+        0,
+        65
+      ],
+      [
+        0,
+        104
+      ],
+      [
+        0,
+        143
+      ],
+      [
+        0,
+        177
+      ],
+      [
+        0,
+        209.9
+      ],
+      [
+        6.68,
+        210.25
+      ]
+    ],
+    "stop": "pier"
+  },
+  "terrace": {
+    "uid": "malibu/daybreak",
+    "name": "Daybreak Coffee",
+    "staff": "Rae",
+    "menu": [
+      {
+        "id": "salt",
+        "name": "Sea salt latte",
+        "detail": "Espresso, steamed milk, vanilla and flaky salt",
+        "item": "coffee",
+        "price": 525,
+        "seconds": 3,
+        "color": "#aa7144",
+        "presentation": "latte",
+        "options": {
+          "Milk": [
+            [
+              "Whole",
+              0
+            ],
+            [
+              "Oat",
+              50
+            ],
+            [
+              "Almond",
+              50
+            ]
+          ]
+        }
+      },
+      {
+        "id": "brew",
+        "name": "Cold brew",
+        "detail": "Over ice with orange peel",
+        "item": "coffee",
+        "price": 350,
+        "seconds": 2,
+        "color": "#673424",
+        "presentation": "cold"
+      },
+      {
+        "id": "water",
+        "name": "Spring water",
+        "detail": "Chilled and still",
+        "item": "water",
+        "price": 175,
+        "seconds": 1,
+        "color": "#62a8c2",
+        "presentation": "water"
+      },
+      {
+        "id": "sunrise",
+        "name": "Sunrise roll",
+        "detail": "Soft egg, cheddar and tomato on brioche",
+        "item": "meal",
+        "price": 875,
+        "seconds": 4,
+        "color": "#db8c31",
+        "presentation": "egg-bun"
+      },
+      {
+        "id": "pacific",
+        "name": "Pacific bowl",
+        "detail": "Avocado, citrus, toasted seeds and greens",
+        "item": "meal",
+        "price": 1250,
+        "seconds": 5,
+        "color": "#50935d",
+        "presentation": "bowl"
+      },
+      {
+        "id": "berry",
+        "name": "Açaí bowl",
+        "detail": "Banana, strawberries, granola and cacao",
+        "item": "meal",
+        "price": 1050,
+        "seconds": 4,
+        "color": "#8d5187",
+        "presentation": "fruit"
+      }
+    ]
+  },
+  "outfitter": {
+    "name": "Tide & Tackle",
+    "x": 4,
+    "z": 196,
+    "stock": [
+      {
+        "id": "sea-float",
+        "name": "High-visibility float",
+        "effect": "bite",
+        "value": 1.65,
+        "price": 425,
+        "detail": "More time to reel in a bite"
+      },
+      {
+        "id": "anchovy-jig",
+        "name": "Silver jig",
+        "effect": "delay",
+        "value": 0.68,
+        "price": 675,
+        "detail": "Attract fish sooner"
+      },
+      {
+        "id": "sport-fin",
+        "name": "Touring fin",
+        "effect": "board",
+        "value": 1.17,
+        "price": 950,
+        "detail": "Paddle faster on open water"
+      }
+    ]
+  },
+  "locals": [
+    {
+      "name": "Maya",
+      "face": 0,
+      "coat": "#a05143",
+      "tip": "Keep an eye out past the west railing. Dolphins sometimes follow the boats."
+    },
+    {
+      "name": "Jon",
+      "face": 1,
+      "coat": "#f1ba60",
+      "tip": "I come here for the last light. Try the corner bench past Daybreak."
+    },
+    {
+      "name": "Paz",
+      "face": 2,
+      "coat": "#355667",
+      "tip": "First Point is best from the water. There are boards down at the beach."
+    },
+    {
+      "name": "Kim",
+      "face": 3,
+      "coat": "#358574",
+      "tip": "The café will bring breakfast right to your umbrella."
+    },
+    {
+      "name": "Lou",
+      "face": 0,
+      "coat": "#864262",
+      "tip": "I stop at the lagoon on my way home. You can spot egrets in the reeds."
+    },
+    {
+      "name": "Sunny",
+      "face": 1,
+      "coat": "#62768d",
+      "tip": "Watch the float halfway down the pier. Reel in as soon as it dives."
+    },
+    {
+      "name": "Nico",
+      "face": 2,
+      "coat": "#58625b",
+      "tip": "At the far end, look for the striped awning. They have a new silver jig."
+    },
+    {
+      "name": "Val",
+      "face": 3,
+      "coat": "#deb4a0",
+      "tip": "I love the coastal drive at dawn. I stayed up at Canyon House last night."
+    }
+  ],
+  "lineup": [
+    [
+      -54,
+      145,
+      0
+    ],
+    [
+      -76,
+      130,
+      11
+    ],
+    [
+      -89,
+      165,
+      28
+    ]
+  ],
+  "north": {
+    "title": "The California Dream",
+    "subtitle": "MALIBU PIER   /   POINT DUME   /   VENTURA",
+    "start": 18450,
+    "hour": 15.2,
+    "stop": "dume"
+  }
+}

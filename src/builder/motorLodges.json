@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "palettes": {
+    "surf": ["#126c73", "#e5694f", "#f0dcbe"],
+    "citrus": ["#295b54", "#f1aa4d", "#ead3ac"],
+    "drift": ["#38516b", "#de7668", "#e4ddd0"],
+    "grove": ["#325547", "#dd8054", "#dcbd98"]
+  },
+  "sites": [
+    ["tidepool", "Tidepool Motel", 27456, "surf"],
+    ["citrus", "Citrus Court Motel", 65844, "citrus"],
+    ["breakers", "Breakers Motel", 104208, "drift"],
+    ["coral", "Coral Reef Motel", 142506, "surf"],
+    ["sycamore", "Sycamore Motel", 181026, "grove"],
+    ["poppy", "Poppy Fields Motel", 219444, "citrus"],
+    ["valley", "Valley Moon Motel", 257784, "grove"],
+    ["sandbar", "Sandbar Motel", 291426, "surf"],
+    ["tern", "Royal Tern Motel", 334656, "drift"],
+    ["dunes", "Silver Dunes Motel", 373176, "citrus"],
+    ["solana", "Solana Motel", 416322, "surf"],
+    ["condor", "Condor Ridge Motel", 449724, "drift"],
+    ["sequoia", "Sequoia Motel", 488298, "grove"],
+    ["heron", "Night Heron Motel", 521838, "drift"],
+    ["orchard", "Orchard Court Motel", 560184, "citrus"],
+    ["cove", "Cove Motel", 598608, "surf"],
+    ["rockrose", "Rockrose Motel", 641844, "grove"],
+    ["spray", "Ocean Spray Motel", 680226, "drift"],
+    ["fogline", "Fogline Motel", 718656, "surf"]
+  ]
+}

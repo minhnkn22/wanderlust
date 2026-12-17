@@ -1,0 +1,162 @@
+{
+  "deweyGate": [
+    "Santa Monica",
+    "Front garden on Dewey Street",
+    "The flower beds frame the front path. The garden and the building finish are inferred.",
+    {
+      "goldensm": "Santa Monica Bay and the skyline. Regional context only."
+    }
+  ],
+  "berkeley": [
+    "Santa Monica",
+    "The Berkeley Street patio",
+    "Check the festoon lights against the existing posts and canvas. The café furniture and lights are interpretations.",
+    {
+      "goldenthird": "Pedestrian street in Santa Monica. This is not the café."
+    }
+  ],
+  "grant": [
+    "San Francisco",
+    "The gate at Grant Avenue",
+    "Follow the central traffic passage under three roofs. Look for the tiled eaves, ridge ornaments and the stone columns.",
+    {
+      "goldendragon": "Compare the gateway from Bush Street. Sculptures, ornamental brackets and the width of the adjoining street are simplified."
+    }
+  ],
+  "columbus": [
+    "San Francisco",
+    "North Beach",
+    "Look down the diagonal of Columbus. The overhead tricolour is a festival treatment.",
+    {
+      "goldenitaly": "Columbus Avenue. Compare the scale of shopfronts and overhead wires. The skyline is incomplete."
+    }
+  ],
+  "crooked": [
+    "San Francisco",
+    "Lombard gardens",
+    "The flowers follow the mapped turns. This model still lacks the steep grade and the continuous residential gardens.",
+    {
+      "goldenlombard": "Compare the switchbacks from above against the street-level view."
+    }
+  ],
+  "bush": [
+    "San Francisco",
+    "Golden Gate Hotel",
+    "Look for the projecting sign, bay windows and entrance on Bush Street. The lettering and lighting are interpretations.",
+    {
+      "goldenhotel": "Nearby Union Square. Urban context only."
+    }
+  ],
+  "palisades": [
+    "Pacific Palisades",
+    "Where the bluffs begin",
+    "Look for slope tint and the transition from open sand to dry brush.",
+    {
+      "goldenincline": "Compare the coast road and bluff materials south of here."
+    }
+  ],
+  "westSand": [
+    "Western Malibu",
+    "West of the canyon mouths",
+    "Check the sandy foreground against the dry hillsides.",
+    {
+      "goldenmatador": "El Matador at water level, looking toward the sea stacks."
+    }
+  ],
+  "venturaTown": [
+    "Ventura",
+    "Behind the shoreline",
+    "Trees mix with open land along the inland side of the road. Compare the spacing on either side.",
+    {
+      "goldenventura": "The Ventura coastline from above."
+    }
+  ],
+  "channelCity": [
+    "Santa Barbara",
+    "Channel light",
+    "The mountain wall behind Santa Barbara should descend toward the water. Development remains sparse in this view.",
+    {
+      "goldenbarbara": "Look across Santa Barbara from the air."
+    }
+  ],
+  "purisima": [
+    "Purisima Hills",
+    "Oak country",
+    "Look at the separation of pale ground, brush and oak crowns.",
+    {
+      "goldenlompoc": "Regional red tile and dry hills around La Purísima Mission."
+    }
+  ],
+  "esteroRock": [
+    "Morro Bay",
+    "Across the estuary",
+    "Follow the change from pasture to the distant headland.",
+    {
+      "goldenmorro": "Compare the width of the bay and prominence of Morro Rock from a different approach."
+    }
+  ],
+  "esteroCoast": [
+    "Estero Bluffs",
+    "Pasture above the ocean",
+    "Low grasses and open stretches along Estero Bluffs.",
+    {
+      "goldensimeon": "An adjacent cove farther north, for coastal colour only."
+    }
+  ],
+  "rookery": [
+    "San Simeon",
+    "Beyond the rookery",
+    "Broad sky, low scrub and ocean glare.",
+    {
+      "goldenseals": "A close view of the beach and the colony below the highway."
+    }
+  ],
+  "raggedRoad": [
+    "Big Sur",
+    "North of Ragged Point",
+    "Compare the steepness and rhythm of the coastal ridges.",
+    {
+      "goldenragged": "A different viewpoint looking along the same coastal range."
+    }
+  ],
+  "juliaGrove": [
+    "Julia Pfeiffer Burns",
+    "Santa Lucia foothills",
+    "Check the wooded gullies and the rocky road cut.",
+    {
+      "goldenjulia": "View below the road in the park, for rock colour and the shelter of the cove."
+    }
+  ],
+  "sanMateo": [
+    "San Mateo Coast",
+    "Open slopes",
+    "Look toward the sea between the trees on the agricultural terraces.",
+    {
+      "goldenhalf": "Aerial view of the coast farther north."
+    }
+  ],
+  "pumpkin": [
+    "Half Moon Bay",
+    "Between the farms",
+    "Check open field edges and scattered windbreaks.",
+    {
+      "goldenhalf": "Look for the pattern of fields around Half Moon Bay."
+    }
+  ],
+  "slide": [
+    "Devil’s Slide",
+    "Above the headlands",
+    "Compare the coastal cut, road width and vegetation.",
+    {
+      "goldenhalf": "Nearby coastal hills from above. This angle cannot establish the tunnel geometry."
+    }
+  ],
+  "daly": [
+    "Daly City",
+    "Approach to the city",
+    "Distant ridges and cypress. The transition to dense urban blocks is still incomplete.",
+    {
+      "goldensf": "San Francisco from above, for distant city context only."
+    }
+  ]
+}

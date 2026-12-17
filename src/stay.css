@@ -1,0 +1,54 @@
+#window .stay {
+  width: min(92vw, 445px);
+  background: linear-gradient(150deg, #213f42, #102128 72%);
+  border: 1px solid #c2d8c437;
+  padding: 34px 30px 24px;
+  color: #fff6e1;
+}
+#window .stay small {
+  color: #f4bd7f;
+  font: 650 11px Inter;
+  letter-spacing: 0.18em;
+}
+#window .stay h1 {
+  font:
+    italic 38px Georgia,
+    serif;
+  margin: 12px 0;
+}
+#window .stay p {
+  color: #dee7df;
+  font: 400 15px/1.55 Inter;
+  margin-bottom: 22px;
+}
+#window .stay button[data-stay] {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid #f9edd330;
+  background: #ffffec09;
+  text-align: left;
+  margin: 10px 0;
+  padding: 15px 16px;
+}
+#window .stay button[data-stay]:hover:not(:disabled) {
+  background: #f8e9bd1c;
+  border-color: #f4bd7f;
+}
+#window .stay button[data-stay] small {
+  display: block;
+  margin-top: 6px;
+  font: 450 13px Inter;
+  letter-spacing: 0;
+  color: #c7d7d5;
+}
+#window .stay button strong {
+  color: #f4bd7f;
+}
+#window .stay footer {
+  font: 530 13px Inter;
+  color: #c7d7d5;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 22px;
+}

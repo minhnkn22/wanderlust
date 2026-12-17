@@ -1,0 +1,13 @@
+Playable gallery link http://127.0.0.1:3000/?journey=grant
+ca is not a function
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.waitForFunction: Timeout 92000ms exceeded.
+    at /workspace/scratch/gold/verify.cjs:22:13 {
+  log: [],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3

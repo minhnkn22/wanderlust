@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "district": { "bay": "sash", "pergola": "board", "balcony": "court" },
+  "chapters": {
+    "sm": "court",
+    "incline": "court",
+    "malibu": "court",
+    "ventura": "court",
+    "barbara": "tile",
+    "lompoc": "tile",
+    "harbor": "tile",
+    "morro": "board",
+    "monterey": "board",
+    "cruz": "board",
+    "sf": "sash"
+  },
+  "land": {
+    "shore": "board",
+    "scrub": "board",
+    "ranch": "tile",
+    "wood": "board",
+    "urban": "court",
+    "farm": "board"
+  },
+  "families": {
+    "court": {
+      "pitch": 3.62,
+      "walls": [
+        "#eddcca",
+        "#e1ceac",
+        "#cbbba9",
+        "#eee8da",
+        "#cec6b8",
+        "#be896b"
+      ],
+      "caps": ["#475052", "#4e5557", "#eee6d6"],
+      "awnings": ["#a4533a", "#335453", "#405369", "#b38554"]
+    },
+    "tile": {
+      "pitch": 3.08,
+      "walls": [
+        "#e5b8a1",
+        "#e8d3b5",
+        "#f6e9d8",
+        "#e9dfc9",
+        "#f3e3c7",
+        "#ebe3cf"
+      ],
+      "caps": ["#a65d3c", "#8c4c35", "#a24d32"],
+      "awnings": ["#644238", "#37504d", "#963c2a"]
+    },
+    "sash": {
+      "pitch": 2.77,
+      "walls": [
+        "#96aaaa",
+        "#e7dfce",
+        "#c4bea8",
+        "#c2afa3",
+        "#c3c9c0",
+        "#ddb880"
+      ],
+      "caps": ["#45555a", "#465053", "#524a44"],
+      "awnings": ["#445965", "#7c3835", "#41584d"]
+    },
+    "board": {
+      "pitch": 3.2,
+      "walls": [
+        "#ac9280",
+        "#b9c5c0",
+        "#c7b996",
+        "#b78768",
+        "#d6d4c6",
+        "#afb2a8"
+      ],
+      "caps": ["#565652", "#554d47", "#514847"],
+      "awnings": ["#456266", "#863e35", "#645341"]
+    },
+    "steel": {
+      "pitch": 5.5,
+      "walls": ["#bdb7a7", "#b7bebc", "#b3a699", "#abc0c1", "#a89989"],
+      "caps": ["#525a5d", "#665d50", "#4e5558"],
+      "awnings": ["#4f5559"]
+    }
+  }
+}

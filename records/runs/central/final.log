@@ -1,0 +1,4 @@
+gorgeNorth { calls: 180, triangles: 569887, error: 0, hour: 15.307222222222224 }
+gorgeSouth { calls: 179, triangles: 556746, error: 0, hour: 9.707222222222223 }
+gorgeTube { calls: 182, triangles: 554070, error: 0, hour: 14.307222222222224 }
+monarchGrove { calls: 169, triangles: 573185, error: 0, hour: 15.707222222222223 }

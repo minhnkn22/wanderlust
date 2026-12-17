@@ -1,0 +1,20 @@
+# Waterfront beaches
+
+The highway road surface, plaza, inclined deck and sand use metres. A waterfront’s beach record picks a frame with +X alongshore and +Z seaward. Its two ends limit the walkable strip. A straight beach uses the local water distance. A curving one supplies up to 25 ordered points in the same frame. The ramp coordinates are transverse positions on the plaza’s seaward edge in street coordinates. Their upper landings and actual descents remain aligned when the pier and street bearings differ.
+
+Pismo uses the pier frame and an inferred straight shoreline. Santa Cruz uses the measured Main Beach polyline in [cruzWaterfront.json](../src/builder/cruzWaterfront.json), adapted from local OpenFreeMap vector tiles with OpenStreetMap contributor data under ODbL. Its inland extent fills gaps beyond the highway elevation strip. The mapped San Lorenzo trace reserves a channel there. River width and bank height are approximations. At the eastern end of the plaza, the terrace and beach surface take precedence over the last bends of the river. The beach profile, waves, individual pilings, low berms, board slopes, towers, parasols and planting are authored interpretations. Actual gate locations, tides, current lifeguard staffing and shore depths have not been surveyed.
+
+## Shared behavior
+
+- [The beach planner](../src/builder/strand.js) supplies the ground profile, openings, obstacles, support lines and deterministic props. The walking layer stores the waterfront ID independently of the scene when the player is on the lower level. A player directly overhead remains on the pier.
+- [Navigation and contact](../src/strandWalk.js) use the existing local path planner for sand and the existing promenade graph on the plaza. Both use actual street and pier frames. The wet edge, board, swimming, wading and foam reuse the existing wave phase. Hold movement toward the waves to wade, then swim. Use J in the shallows for the surfboard.
+- [Scene assembly](../src/strandScene.js) uses the existing Malibu flag and lifeguard structure, vegetation atlas, sign factory, sand and shell scans, near-shore material and geometry batches. Original paired slats, railings, shade umbrellas and coolers are built locally. No new runtime dependencies, image downloads or paid licenses. Three.js continues to handle drawing. The existing actor and planner already support the shoreline activities and route planning.
+- Each waterfront builds on approach. Pismo has one ramp, two towers and eight parasols. Santa Cruz has three ramps, six towers and 26 parasols. Umbrellas share one batch per 120 m cluster. The shore surface shares collision triangles with 160 m cells, normally 64 divisions locally. The ocean uses an array of at most 24 line spans and a frame uniform, without an extra texture or framebuffer. The planner, adapter and mesh modules together are about 8 KB gzip before bundling. The renderer keeps a cached group per visited beach. These costs do not establish a laptop frame rate.
+
+## Verification
+
+Run `node lab/strand.mjs` for swept walking tests from the street, all four ramps, sand, surf and under both piers. It checks that a serialized position beneath the deck remains below it, that posts block travel, that water still covers the length of both wharves, and that rotating a layout and changing ramp order preserves the design. Run `node lab/ocean.test.mjs` for the older mapped shore field. Fixed views in the Realism Lab include `pismoSand`, `pismoRamp`, `cruzBeach` and `cruzCrest`. The JSON associated with each image records whole-scene draw calls and triangles.
+
+## Reduced graphics
+
+Low detail keeps five-sided centre and inclined pilings for an accurate physical outline. After this change, `node lab/publicWharf.mjs` counts 17,992 triangles on the Pismo deck in reduced detail and 44,806 at full detail. `node lab/cruzWaterfront.mjs` counts 40,030 triangles and 4,806,552 bytes for the Santa Cruz pier with downtown approach at reduced detail. Full detail stays at 96,840 triangles and 10,987,056 bytes. These figures supersede the earlier reduced-detail counts in the pier notes.

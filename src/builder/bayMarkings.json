@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "sites": {
+    "monterey": {
+      "curbs": [[1340, 6320], [7460, 8160]],
+      "paired": [[2670, 4300], [5600, 6000]],
+      "single": ["Soledad Drive","Alameda Street","Eardley Avenue","Dewey Street","1st Street","5th Street","Monterey Avenue","Fountain Avenue","Grand Avenue","Forest Avenue","Mermaid Avenue","Marine Street","Sea Palm Avenue","Beach Street","Asilomar Avenue"],
+      "red": "#ab4134",
+      "white": "#f0eadd"
+    }
+  }
+}

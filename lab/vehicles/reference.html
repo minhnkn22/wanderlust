@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Model Y Performance · Wanderlust Vehicle Lab</title>
+    <style>
+      :root {
+        --ink: #132d38;
+        --muted: #4f6571;
+        --paper: #fbfaf6;
+        --line: #cdd2d0;
+        --accent: #b63b20;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0 auto;
+        padding: 0 clamp(16px, 5vw, 68px) 60px;
+        max-width: 1320px;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          15px/1.52 system-ui,
+          sans-serif;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(30px, 4.8vw, 58px);
+        line-height: 1.05;
+        letter-spacing: -0.047em;
+      }
+      h2 {
+        font-size: clamp(21px, 2.1vw, 28px);
+        letter-spacing: -0.035em;
+        margin-bottom: 8px;
+      }
+      header,
+      .spread {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      header {
+        padding: 24px 0;
+        border-bottom: 2px solid var(--ink);
+        margin-bottom: 36px;
+      }
+      .eyebrow,
+      header {
+        font:
+          700 12px/1.35 ui-monospace,
+          monospace;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+      }
+      #make,
+      .eyebrow {
+        color: var(--accent);
+      }
+      h1 + p,
+      .muted,
+      footer {
+        color: var(--muted);
+      }
+      h1 + p {
+        margin-top: 11px;
+        font-size: 17px;
+      }
+      a {
+        color: #146466;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      a:hover {
+        color: var(--accent);
+      }
+      section {
+        margin: 34px 0;
+      }
+      .diagram {
+        display: grid;
+        grid-template-columns: 1.42fr 1fr;
+        background: var(--ink);
+        color: white;
+        padding: 16px 24px;
+        gap: 28px;
+        align-items: center;
+        border-radius: 10px;
+        margin: 26px 0;
+      }
+      .diagram a {
+        color: #afdcd9;
+      }
+      .diagram p {
+        border-bottom: 1px solid #3e5864;
+        font-size: 14px;
+        padding: 10px 0;
+        color: #c8dadd;
+      }
+      .diagram p:first-child {
+        padding-top: 2px;
+      }
+      .diagram b {
+        color: white;
+      }
+      .diagram p:last-child {
+        border-bottom: none;
+        padding-bottom: 2px;
+      }
+      svg {
+        display: block;
+        width: 100%;
+        font:
+          500 17px system-ui,
+          sans-serif;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 20px;
+        margin: 10px 0;
+      }
+      #viewer {
+        position: relative;
+        isolation: isolate;
+        background: #182b33;
+        aspect-ratio: 2.35;
+        min-height: 175px;
+        border-radius: 8px;
+        overflow: hidden;
+        margin-top: 18px;
+        color: #e6f2f3;
+      }
+      #viewer div {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        padding: 14px;
+      }
+      #viewer img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: none;
+      }
+      #viewer img[src] {
+        display: block;
+      }
+      #split {
+        position: absolute;
+        inset: 0 auto 0 50%;
+        border-left: 2px solid #ff8758;
+        box-shadow: 0 0 6px #162d37;
+      }
+      #viewer b {
+        position: absolute;
+        bottom: 12px;
+        background: rgba(0, 0, 0, 0.65);
+        padding: 4px 12px;
+        border-radius: 100px;
+        font-size: 13px;
+      }
+      #files {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        padding: 14px 0;
+      }
+      #files label {
+        font-weight: 600;
+      }
+      input[type="file"] {
+        display: block;
+        width: 100%;
+        margin-top: 4px;
+      }
+      input[type="range"] {
+        accent-color: var(--accent);
+        width: 100%;
+        cursor: ew-resize;
+      }
+      input,
+      textarea,
+      button,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      select,
+      button,
+      textarea,
+      input[type="text"] {
+        background: white;
+        border: 1px solid #aebaba;
+        border-radius: 6px;
+        padding: 8px 12px;
+      }
+      button {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      button.primary {
+        background: var(--ink);
+        color: white;
+        border-color: var(--ink);
+      }
+      button:hover,
+      button.primary:hover {
+        color: white;
+        background: #17666b;
+      }
+      textarea,
+      input[type="text"] {
+        width: 100%;
+        margin-top: 6px;
+      }
+      textarea {
+        resize: vertical;
+        min-height: 78px;
+      }
+      .test {
+        display: grid;
+        grid-template-columns: 170px 1fr 144px;
+        gap: 20px;
+        align-items: center;
+        padding: 16px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .test a {
+        display: block;
+        margin-top: 3px;
+        font-size: 13px;
+        font-weight: 400;
+      }
+      .test select {
+        width: 100%;
+      }
+      .test [data-status="issue"] {
+        background: #ffe4d8;
+        border-color: #de855c;
+      }
+      .test [data-status="pass"] {
+        background: #d8efe3;
+        border-color: #77aa90;
+      }
+      #checks {
+        margin: 14px 0 20px;
+        border-top: 2px solid var(--ink);
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        padding-top: 18px;
+        font-size: 13px;
+      }
+      code {
+        font-size: 13px;
+      }
+      @media (max-width: 810px) {
+        .diagram {
+          display: block;
+          padding: 14px;
+        }
+        .test {
+          grid-template-columns: 1fr 126px;
+          gap: 8px;
+        }
+        .test span {
+          grid-column: 1/-1;
+          grid-row: 2;
+        }
+        .test select {
+          grid-column: 2;
+          grid-row: 1;
+        }
+        .test a {
+          display: inline-block;
+          margin-left: 8px;
+        }
+        #files {
+          display: block;
+        }
+        #files label {
+          display: block;
+          margin-top: 12px;
+        }
+        svg {
+          font-size: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span><span id="make">Wanderlust</span> &nbsp; / &nbsp; Vehicle Lab</span
+      ><span>01 &nbsp; Juniper &nbsp; / &nbsp; US</span>
+    </header>
+    <h1>Model Y Performance</h1>
+    <p>
+      2025+ &nbsp;·&nbsp; Five seats &nbsp;·&nbsp; Dual motor AWD &nbsp;·&nbsp;
+      Left-hand drive
+    </p>
+    <div class="diagram">
+      <svg
+        viewBox="0 0 620 302"
+        role="img"
+        aria-label="Performance dimensions along a side elevation, nose left. Wheelbase 2,890 mm and overall length 4,796 mm."
+      >
+        <defs>
+          <pattern
+            id="grid"
+            width="28"
+            height="28"
+            patternUnits="userSpaceOnUse"
+          >
+            <path stroke="#aacaca" opacity=".13" fill="none" d="M0 28V0H28" />
+          </pattern>
+        </defs>
+        <rect width="620" height="302" fill="url(#grid)" />
+        <g stroke="#b4d6dd" fill="none" stroke-width="1">
+          <path
+            d="M26 160V18M563.15 176V18M26 28H563.15M26 246H563.15M26 232V283M563.15 232V283M126.24 202V278M449.92 202V278M313 65H605M565 246H605M597 65.57V246"
+          />
+        </g>
+        <g fill="#fff" text-anchor="middle">
+          <text x="294" y="22">4,796 mm</text>
+          <text x="588" y="153" transform="rotate(-90,588,153)">1,611</text>
+          <text x="77" y="268">895</text>
+          <text x="288" y="268">2,890</text>
+          <text x="506" y="268">1,011</text>
+        </g>
+        <g
+          transform="translate(26 246) scale(.112 -.112)"
+          stroke="#d0efef"
+          stroke-width="15"
+          fill="#38555f"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M0 215L0 508 Q20 840 696 953 C1200 1035 1618 1590 2421 1611 Q3210 1625 3800 1330 L4700 1020L4796 460L4660 223L4210 165 Q4180 755 3785 760 Q3395 760 3375 166 L1310 151 Q1275 750 895 750 Q489 750 480 171Z"
+          />
+          <path
+            d="M1010 978Q1820 1580 2460 1540Q3298 1552 3960 1130Q2950 974 1010 978Z"
+            fill="#132d38"
+          />
+          <path
+            d="M2400 1540L2460 215M3525 1326L3410 1056M1325 985L1290 580"
+            fill="none"
+          />
+          <g fill="#142730">
+            <circle cx="895" cy="356" r="356" />
+            <circle cx="3785" cy="363" r="363" />
+          </g>
+          <g fill="#38555f">
+            <circle cx="895" cy="356" r="266.7" />
+            <circle cx="3785" cy="363" r="266.7" />
+          </g>
+          <path
+            stroke="#ff8758"
+            stroke-width="24"
+            d="M0 -400H4796M0 -336V-464M895 -336V-464M3785 -336V-464M4796 -336V-464M4497 907H4726"
+          />
+        </g>
+      </svg>
+      <div>
+        <p>
+          <b>Width</b> &nbsp; 1,920 mm bare &nbsp;·&nbsp; 1,982 folded
+          &nbsp;·&nbsp; 2,129 open<br /><b>Clearance</b> &nbsp; 151 mm unladen
+          &nbsp;·&nbsp; 117 laden
+        </p>
+        <p>
+          <b>Front</b> &nbsp; 1,636 mm track &nbsp;·&nbsp; 255/35R21<br /><b
+            >Rear</b
+          >
+          &nbsp; 1,622 mm track &nbsp;·&nbsp; 275/35R21
+        </p>
+        <p>
+          <b>Steering</b> &nbsp; 2.4 turns from lock to lock<br /><b
+            >Turning circle</b
+          >
+          &nbsp; 12.1 m curb to curb
+        </p>
+        <p>
+          <a
+            href="https://www.tesla.com/ownersmanual/modely/en_us/GUID-1E76B638-7B12-4D9A-8767-94B7F1E92A0E.html"
+            >Dimensions</a
+          >
+          &nbsp;·&nbsp;
+          <a
+            href="https://www.tesla.com/ownersmanual/modely/en_us/GUID-FDDB10EF-FFA9-46EB-B8CC-03614AE92B6B.html"
+            >Tires</a
+          >
+          &nbsp;·&nbsp;
+          <a
+            href="https://www.tesla.com/ownersmanual/modely/en_us/GUID-E414862C-CFA1-4A0B-9548-BE21C32CAA58.html"
+            >Subsystems</a
+          >
+        </p>
+      </div>
+    </div>
+    <p class="muted">
+      Original schematic. Use the published dimensions for scale. The contour is
+      illustrative. The body midpoint places the front and rear axles at Z
+      −1.503 m and +1.387 m respectively, with X right, Y up and −Z forward.
+      Nominal unloaded tire radii are 0.35595 m and 0.36295 m. Verify loaded
+      contact separately.
+    </p>
+    <section>
+      <div class="eyebrow">01 &nbsp; / &nbsp; View matching</div>
+      <h2>Compare a fixed camera</h2>
+      <p>
+        Choose a manufacturer view to study online. Match the lens, horizon and
+        wheel centers in the game. Compare your own authorized reference or
+        previous build against the current capture below.
+      </p>
+      <nav id="media"></nav>
+      <div id="viewer">
+        <div id="empty">Choose two local images to compare.</div>
+        <img id="reference" alt="Reference" /><img
+          id="game"
+          alt="Game render"
+        />
+        <span id="split" hidden></span>
+        <b style="left: 12px">Reference</b><b style="right: 12px">Game</b>
+      </div>
+      <input
+        id="wipe"
+        type="range"
+        min="0"
+        max="100"
+        value="50"
+        aria-label="Comparison split"
+        disabled
+      />
+      <div id="files">
+        <label
+          >Reference image<input
+            type="file"
+            accept="image/*"
+            data-for="reference"
+        /></label>
+        <label
+          >Game capture<input type="file" accept="image/*" data-for="game"
+        /></label>
+      </div>
+      <p class="muted" id="status" role="status">
+        Images stay in this tab. Both views fit without stretching. Use equal
+        aspect ratios for comparison.
+      </p>
+    </section>
+    <section>
+      <div class="eyebrow">02 &nbsp; / &nbsp; Acceptance drive</div>
+      <h2>From boarding to the highway</h2>
+      <p>
+        Repeat at the same resolution, field of view and detail setting. Include
+        an exterior orbit, a seated view, a rear check and one camera switch
+        during a wiper sweep. A passing observation applies only to the selected
+        run.
+      </p>
+      <div class="spread" style="margin-top: 18px">
+        <select id="context" aria-label="Test run">
+          <option value="departure">Bubuey’s · Daylight departure</option>
+          <option value="return">Highway stop · Rain at dusk</option>
+        </select>
+        <strong id="summary" aria-live="polite"></strong>
+      </div>
+      <div id="checks"></div>
+      <label
+        >Build and camera settings<input
+          type="text"
+          id="build"
+          placeholder="Build ID, location, heading, FOV, time, weather, resolution, device"
+      /></label>
+      <label style="display: block; margin: 14px 0"
+        >Observations<textarea
+          id="notes"
+          placeholder="Add evidence for each pass, remaining differences, triangle and draw counts, and the next adjustment."
+        ></textarea>
+      </label>
+      <div class="spread">
+        <span id="saved" role="status"></span
+        ><button type="button" class="primary" id="export">
+          Export both runs ↓
+        </button>
+      </div>
+    </section>
+    <footer>
+      <p>
+        Reference basis &nbsp;·&nbsp; Tesla US
+        <a href="https://www.tesla.com/ownersmanual/modely/en_us/"
+          >Model Y 2025+ owner’s manual</a
+        >, software version 2026.38.3, and
+        <a href="https://www.tesla.com/modely"
+          >Model Y Performance product page</a
+        >. Manufacturer specifications are approximate and equipment varies. Use
+        the Performance section. Source links may change. No Tesla artwork,
+        audio or proprietary control software ships in this worksheet. The
+        game’s driving assistance is fictional.
+      </p>
+      <p style="margin-top: 10px">
+        From the project root, run <code>node vehicle.test.mjs</code> for
+        simulation checks. Compare the Blender recipe in
+        <code>lab/vehicles/juniper.json</code> separately. This worksheet
+        records human observations and carries no automatic certification.
+      </p>
+    </footer>
+    <script>
+      const byId = (id) => document.getElementById(id);
+      const manuals = "https://www.tesla.com/ownersmanual/modely/en_us/";
+      const product = "https://www.tesla.com/modely";
+      const refs = [
+        ["Road profile", "Performance-Desktop-NA.jpg"],
+        ["Rear quarter", "Suspension-Desktop.png"],
+        ["Cabin", "Interior-Desktop-NA-Poster.jpg"],
+        ["Screen edge", "Interior-Carousel-Slide-1-Desktop-NA-Poster.jpg"],
+        [
+          "Seat bolsters",
+          "Interior-Carousel-Slide-2-Desktop-NA-EU-AU-NZ-Poster.jpg",
+        ],
+        ["Rear sightline", "Interior-Carousel-Slide-3-Desktop-NA-Poster.jpg"],
+        ["Night lighting", "End-Desktop.png"],
+      ];
+      for (const [name, file] of refs) {
+        const link = document.createElement("a");
+        link.href =
+          "https://digitalassets.tesla.com/tesla-contents/image/upload/f_auto,q_auto/Model-Y-Performance-" +
+          file;
+        link.textContent = name;
+        byId("media").append(link);
+      }
+      const tests = [
+        [
+          "body",
+          "Body & stance",
+          "1E76B638-7B12-4D9A-8767-94B7F1E92A0E",
+          "Measure the body without mirrors or plate bracket. Compare wheel centers, tire contact and front and rear overhangs. Note differences in millimeters.",
+        ],
+        [
+          "entry",
+          "Door glass",
+          "B4E78C91-BCD3-4713-90AA-F3E2406158CC",
+          "Open the driver door with glass up, partly open and fully down. Closed glass drops slightly for clearance. Fully lowered glass rises slightly on opening. Check the seal after closing.",
+        ],
+        [
+          "cabin",
+          "Driver’s seat",
+          "A5F2B9D0-E7C8-40F5-9642-58F3657B123E",
+          "Inspect hands, instrument sightline, the 16-inch center display and 8-inch rear display. Compare the seat cutout and the trim line across the door joints against the Performance views.",
+        ],
+        [
+          "mirrors",
+          "Mirrors",
+          "3EFBA9D5-76B6-468D-BBD0-9090C0E05F22",
+          "Adjust one exterior mirror vertically and horizontally. Verify independent framing. Check persistence after boarding again and return from optional reverse tilt.",
+        ],
+        [
+          "reverse",
+          "Reverse",
+          "3598EF55-6B1D-462B-88D8-704DB0896DD1",
+          "Select Reverse while stationary. The liftgate view appears immediately. Turn both ways and check that guides follow steering. Confirm a post on the left appears on the left.",
+        ],
+        [
+          "steer",
+          "Steering",
+          "E414862C-CFA1-4A0B-9548-BE21C32CAA58",
+          "Turn to each lock at walking pace on a flat surface. Measure the outside front tire path diameter, target 12.1 m. Check wheel rotation and hand position.",
+        ],
+        [
+          "rain",
+          "Wipers",
+          "A5C33F3D-E41D-4671-ADE5-C2FB73203323",
+          "Check off, auto, two intermittent and two continuous settings. Verify blade position, clear arcs, parking and synchronized sound through a camera switch. Record any simplified modes.",
+        ],
+        [
+          "sound",
+          "Acoustics",
+          "AA58ED67-9C93-4EE6-8B19-9FDABE018787",
+          "Listen to the parking brake and drivetrain changes. Repeat with glass closed, cracked and fully down. Compare the relative levels of wind, traffic and cabin sounds.",
+        ],
+        [
+          "plug",
+          "Charge port",
+          "BEE08D47-0CE0-4BDD-83F2-9854FB3D578F",
+          "Walk to the left rear lamp while parked. Check cable routing, indicator pulse slowing toward full charge, solid green completion and unplugging before departure.",
+        ],
+        [
+          "ride",
+          "Ride & handling",
+          "E41C80C9-3132-4F4C-B4ED-4A3136488334",
+          "Replay a bump at fixed speed. Record body pitch and settling. The manufacturer lists Standard and Sport modes. Exact damping data is unavailable.",
+        ],
+        [
+          "braking",
+          "Lift-off",
+          "3DFFB071-C0F6-474D-8A45-17BE1A006365",
+          "Release the accelerator from 30 mph on level ground. Compare coasting distance at different battery levels. Record the stop position and brake light behavior.",
+        ],
+        [
+          "speed",
+          "Drive targets",
+          null,
+          "Check simulated 0–60 mph against 3.3 s with rollout subtracted. Log from-rest time separately. Verify 155 mph maximum. The 306 mi EPA estimate is a standardized rating and will vary with driving.",
+        ],
+      ];
+      const key = "wanderlust:vehicle:juniper:review:v1";
+      const context = byId("context");
+      const runs = { departure: {}, return: {} };
+      try {
+        const old = JSON.parse(localStorage.getItem(key));
+        for (const id of Object.keys(runs))
+          if (old?.[id] && typeof old[id] === "object") runs[id] = old[id];
+      } catch {}
+      for (const [id, label, ref, detail] of tests) {
+        const row = document.createElement("div");
+        row.className = "test";
+        const href = ref ? manuals + "GUID-" + ref + ".html" : product;
+        row.innerHTML =
+          "<strong>" +
+          label +
+          ' <a href="' +
+          href +
+          '">Source ↗</a></strong><span>' +
+          detail +
+          '</span><select aria-label="' +
+          label +
+          '" id="' +
+          id +
+          '"><option value="">Unreviewed</option><option value="pass">Pass</option><option value="issue">Needs work</option></select>';
+        byId("checks").append(row);
+      }
+      for (const link of document.links) {
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+      }
+      const fields = [...tests.map((test) => test[0]), "notes", "build"];
+      function display() {
+        const tally = { pass: 0, issue: 0 };
+        for (const [id] of tests) {
+          const field = byId(id);
+          field.dataset.status = field.value;
+          if (field.value) tally[field.value]++;
+        }
+        byId("summary").textContent =
+          tally.pass +
+          " passed · " +
+          tally.issue +
+          " need work · " +
+          (tests.length - tally.pass - tally.issue) +
+          " unreviewed";
+      }
+      function restore() {
+        for (const id of fields) byId(id).value = runs[context.value][id] || "";
+        byId("saved").textContent = "Export to keep a record of this review.";
+        display();
+      }
+      for (const id of fields)
+        byId(id).oninput = () => {
+          runs[context.value][id] = byId(id).value;
+          display();
+          try {
+            localStorage.setItem(key, JSON.stringify(runs));
+            byId("saved").textContent = "Results saved in this browser.";
+          } catch {
+            byId("saved").textContent = "Session only. Export before closing.";
+          }
+        };
+      context.onchange = restore;
+      restore();
+      byId("export").onclick = () => {
+        const result = {
+          schema: key,
+          date: new Date().toISOString(),
+          tests: tests.map(([id, name]) => ({ id, name })),
+          runs,
+        };
+        const url = URL.createObjectURL(
+          new Blob([JSON.stringify(result, null, 2)], {
+            type: "application/json",
+          }),
+        );
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "juniper-review.json";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      };
+      const game = byId("game"),
+        ref = byId("reference"),
+        wipe = byId("wipe");
+      function compare() {
+        const active = ref.naturalWidth && game.naturalWidth;
+        wipe.disabled = byId("split").hidden = !active;
+        byId("empty").hidden = !!(ref.naturalWidth || game.naturalWidth);
+        byId("empty").style.display = byId("empty").hidden ? "none" : "grid";
+        byId("split").style.left = wipe.value + "%";
+        game.style.clipPath = active
+          ? "inset(0 0 0 " + wipe.value + "%)"
+          : "none";
+        const first = ref.naturalWidth ? ref : game;
+        if (first.naturalWidth)
+          byId("viewer").style.aspectRatio =
+            first.naturalWidth + "/" + first.naturalHeight;
+        if (active)
+          byId("status").textContent =
+            ref.naturalWidth +
+            " × " +
+            ref.naturalHeight +
+            " vs " +
+            game.naturalWidth +
+            " × " +
+            game.naturalHeight +
+            " · " +
+            (ref.naturalWidth * game.naturalHeight ===
+            game.naturalWidth * ref.naturalHeight
+              ? "Matching aspect ratios."
+              : "Aspect ratios differ. Match framing before scoring.");
+      }
+      wipe.oninput = compare;
+      for (const input of document.querySelectorAll("[type=file]"))
+        input.onchange = () => {
+          const file = input.files[0];
+          if (!file) return;
+          const img = byId(input.dataset.for);
+          if (img.src) URL.revokeObjectURL(img.src);
+          img.onload = compare;
+          img.onerror = () => {
+            img.removeAttribute("src");
+            compare();
+            byId("status").textContent =
+              "Cannot decode image. Try PNG or JPEG.";
+          };
+          img.src = URL.createObjectURL(file);
+        };
+    </script>
+  </body>
+</html>

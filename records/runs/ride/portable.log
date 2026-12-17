@@ -1,0 +1,15 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.goto: Target page, context or browser has been closed
+Call log:
+[2m  - navigating to "http://127.0.0.1:5173/Wanderlust.html?mile=116.38717&hour=15.3", waiting until "domcontentloaded"[22m
+
+    at /workspace/coastline/lab/benchmarks/portable.mjs:72:14 {
+  log: [
+    '  - navigating to "http://127.0.0.1:5173/Wanderlust.html?mile=116.38717&hour=15.3", waiting until "domcontentloaded"'
+  ]
+}
+
+Node.js v24.22.3

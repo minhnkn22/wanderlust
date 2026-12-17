@@ -1,0 +1,315 @@
+#hud #deck:not(.big) {
+  width: clamp(246px, min(18.5vw, 32vh), 308px);
+  height: min(57vh, 510px);
+  bottom: 4vh;
+  border-radius: 23px;
+  box-shadow:
+    0 10px 38px #06142642,
+    0 0 0 1px #07142d29;
+  left: var(--margin);
+}
+#hud #deck #map {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+#hud #deck:not(.big) #deckTitle {
+  height: 38px;
+  gap: 3px;
+  padding: 0 5px 0 13px;
+}
+#hud #deck:not(.big) #district {
+  max-width: 100%;
+  font-size: 11px;
+  letter-spacing: -0.02em;
+}
+#hud #deck:not(.big) #place {
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  flex: 1;
+}
+#hud #deck:not(.big) #setting {
+  font-size: 10px;
+  white-space: nowrap;
+}
+#hud #deck:not(.big) #tabs {
+  height: 40px;
+  padding: 0 7px;
+}
+#hud #deck:not(.big) #dockApps {
+  gap: 0;
+  justify-content: space-between;
+  width: 100%;
+}
+#hud #deck:not(.big) #dockApps button {
+  width: 14%;
+  padding: 0;
+}
+#hud #deck:not(.big) #dockApps button svg {
+  width: 17px;
+  height: 17px;
+}
+#deck #liveMap #followMap {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  background: #1264db;
+  color: white;
+  box-shadow: 0 2px 9px #04214222;
+  border-radius: 20px;
+  font: 650 11px Inter;
+  padding: 8px 12px;
+}
+#deck.big #liveMap #followMap {
+  top: 78px;
+  left: 18px;
+}
+#deck #mapFit[aria-pressed='true'] {
+  background: #1264db;
+  color: white;
+}
+#hud #liveMap .tools {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+#hud #liveMap .tools button {
+  display: grid;
+  place-items: center;
+}
+#hud #liveMap #find {
+  padding: 8px 13px;
+  border-radius: 18px;
+  font: 600 11px Inter;
+  left: 10px;
+  bottom: 10px;
+}
+#hud #guidance {
+  background: #091c2ce8;
+  box-shadow: 0 6px 21px #07182929;
+  border: 1px solid #ffffff21;
+  border-radius: 18px;
+  font-family: Inter;
+  padding: 11px 15px;
+}
+#hud #guidance:empty {
+  display: none;
+}
+.turnCue {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+.turnCue svg {
+  height: 38px;
+  width: 38px;
+  flex: none;
+  padding: 6px;
+  background: #98f0ce;
+  color: #0b3d39;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  border-radius: 12px;
+}
+#hud .turnCue b {
+  color: #98f0ce;
+  font: 730 16px Inter;
+  letter-spacing: -0.03em;
+}
+#hud .turnCue strong {
+  color: white;
+  margin-left: 5px;
+}
+#hud .turnCue b,
+#hud .turnCue span {
+  display: block;
+  max-width: 34vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#hud .turnCue span {
+  font: 510 11.5px Inter;
+  color: #c3d3df;
+}
+#hud #hints {
+  display: flex;
+  left: 50%;
+  bottom: 3.3vh;
+  pointer-events: auto;
+}
+#keyHelp {
+  font: 600 12px Inter;
+  border-radius: 19px;
+  background: #0c1c2dca;
+  border: 1px solid #ffffff26;
+  padding: 6px 10px;
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+#keyHelp:hover {
+  background: #101f31;
+}
+#keyHelp kbd {
+  color: white;
+  background: #ffffff15;
+  border: 1px solid #ffffff44;
+  min-width: 18px;
+}
+#window #keySheet {
+  width: min(960px, 95vw);
+  padding: clamp(20px, 3vw, 38px);
+  font-family: Inter;
+  background: linear-gradient(125deg, #173046f7, #091723fa);
+  border-radius: 25px;
+}
+#keySheet small {
+  font: 700 10px Inter;
+  letter-spacing: 0.18em;
+  color: #99ebcf;
+}
+#keySheet .keyTitle,
+#keySheet footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+#window #keySheet h1 {
+  font: 700 34px Inter;
+  letter-spacing: -0.05em;
+  margin: 8px 0;
+}
+#window #keySheet .keyTitle > div {
+  display: flex;
+  background: #081927;
+  border-radius: 12px;
+  padding: 3px;
+}
+#window #keySheet :is([data-mode], #freeze) {
+  font: 600 13px Inter;
+  width: auto;
+  margin: 0;
+  padding: 10px 18px;
+  border-radius: 9px;
+  background: transparent;
+}
+#window #keySheet [aria-pressed='true'] {
+  background: #2c485e;
+  color: white;
+}
+#window #keySheet #freeze {
+  background: #ffffff0e;
+}
+#keyBoard {
+  margin: 20px 0;
+}
+#keyBoard > div {
+  display: flex;
+  gap: 5px;
+  margin: 6px 0;
+}
+#window #keyBoard button {
+  font: 600 clamp(11px, 1.3vw, 16px) Inter;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  border: 1px solid #ffffff1f;
+  box-shadow: 0 2px 0 #040e19;
+  background: #294054;
+  color: white;
+  min-width: 0;
+  margin: 0;
+  border-radius: 8px;
+  padding: 0;
+  height: clamp(30px, 6vh, 52px);
+}
+#window #keyBoard button.motion {
+  color: #a9d6ff;
+  background: #203f60;
+}
+#window #keyBoard button.chosen {
+  background: #97f1ce;
+  color: #123d36;
+}
+#window #keyBoard button:disabled {
+  opacity: 0.28;
+}
+#window
+  #keyBoard
+  button:is(
+    [data-key='Shift'],
+    [data-key='Enter'],
+    [data-key='Tab'],
+    [data-key='Caps'],
+    [data-key='Home']
+  ) {
+  flex: 1.55;
+}
+#window #keyBoard button[data-key='Space'] {
+  flex: 7;
+}
+#window #keyInfo {
+  border-top: 1px solid #ffffff20;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 0;
+  min-height: 104px;
+}
+#keyInfo kbd {
+  background: #98f0ce;
+  color: #0a332c;
+  font: 700 18px Inter;
+  border-radius: 9px;
+  padding: 10px 15px;
+}
+#window #keyInfo p,
+#keySheet footer {
+  font: 500 13px/1.45 Inter;
+  color: #b2c7d8;
+  margin: 4px 0 0;
+}
+#keySheet footer {
+  color: #87a2bb;
+}
+#window:has(#keySheet) {
+  background: #05101b7a;
+  backdrop-filter: blur(4px);
+}
+@media (max-height: 590px) {
+  #hud #deck:not(.big) {
+    width: 183px;
+    height: 62vh;
+  }
+  #hud #deck:not(.big) #setting {
+    display: none;
+  }
+}
+#window #keyBoard button:has(.keyLegend) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+#window #keyBoard button {
+  height: clamp(40px, 7vh, 56px);
+}
+#window #keyBoard button[data-key='G'] {
+  flex: 1.38;
+}
+#keyBoard .keyLegend {
+  font: 550 clamp(8px, 1vw, 10px)/1.05 Inter;
+  letter-spacing: -0.025em;
+  opacity: 0.91;
+  white-space: nowrap;
+}

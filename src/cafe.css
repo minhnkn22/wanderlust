@@ -1,0 +1,228 @@
+#window section.coffeehouse {
+  width: min(890px, 95vw);
+  max-height: 92vh;
+  overflow: auto;
+  padding: 24px;
+  background: #142e2dfa;
+  color: #fcf7e9;
+  font-family: Inter, system-ui, sans-serif;
+}
+.coffeehouse .orderDesk {
+  display: grid;
+  grid-template-columns: 1.26fr 1fr;
+  gap: 24px;
+  margin-bottom: 12px;
+}
+#window .coffeehouse h1 {
+  font: italic bold 40px Georgia;
+  margin: 6px 0;
+}
+#window .coffeehouse small,
+.coffeehouse h3 {
+  font:
+    700 11px Inter,
+    sans-serif;
+  letter-spacing: 0.14em;
+  color: #f8c99a;
+  text-transform: uppercase;
+}
+.coffeehouse h3 {
+  margin: 18px 0 6px;
+}
+#window .coffeehouse button {
+  font:
+    500 14px Inter,
+    sans-serif;
+}
+#window .coffeehouse button span {
+  flex: 1;
+  margin: 0 10px 0 0;
+}
+#window .board i {
+  width: 11px;
+  height: 11px;
+  box-shadow: 0 0 0 1px #fff5;
+  border-radius: 50%;
+  margin-right: 10px;
+}
+#window .board button b {
+  margin-right: 10px;
+  font-size: 13px;
+}
+#window .coffeehouse .check {
+  background: #fcf6e7;
+  color: #1d3432;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  padding: 22px 18px;
+  gap: 8px;
+  margin-top: 42px;
+}
+#window .coffeehouse .check :is(h3, small, p) {
+  color: #49605b;
+}
+.coffeehouse .service {
+  margin-top: auto;
+}
+#window .check button {
+  color: inherit;
+  padding: 7px;
+  font-size: 13px;
+  background: transparent;
+  border: 1px solid #16363240;
+}
+#window .check button:hover,
+#window .check button[aria-pressed='true'] {
+  background: #d9e1cf;
+}
+#window .check .tipRow {
+  display: flex;
+  gap: 4px;
+}
+#window .check .tipRow button {
+  justify-content: center;
+}
+#window .coffeehouse #due div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  margin: 10px 0;
+}
+#window .coffeehouse #payCafe {
+  background: #174e42;
+  color: #fff;
+  padding: 15px;
+  font-weight: 700;
+  justify-content: center;
+}
+#window .coffeehouse > button:not(.close) {
+  width: auto;
+  display: inline-flex;
+  margin: 3px 5px 0 0;
+  font-size: 13px;
+}
+#window .coffeehouse > small,
+#window .coffeehouse > h1 {
+  display: none;
+}
+#window .coffeehouse > p {
+  font-size: 14px;
+  color: #f6e0b9;
+  margin: 18px 0 8px;
+}
+#window .check .tipRow button[aria-pressed='true'] {
+  background: #174e42;
+  color: #fff;
+}
+#window .coffeehouse #payCafe:disabled {
+  opacity: 0.58;
+}
+#window .coffeehouse #payCafe:enabled:hover {
+  background: #236857;
+}
+@media (max-width: 690px) {
+  .coffeehouse .orderDesk {
+    grid-template-columns: 1fr;
+  }
+  #window .coffeehouse .check {
+    margin: 0;
+  }
+}
+#window .coffeehouse #usual {
+  background: #28524b;
+  border: 1px solid #87afa5;
+  line-height: 1.55;
+  margin-top: 14px;
+  padding: 12px;
+  text-align: left;
+  color: #fff;
+}
+#window .coffeehouse #usual b {
+  color: #f8c99a;
+}
+#window section.dayMenu {
+  width: min(1024px, 96vw);
+  background: #113340fa;
+}
+#window .dayMenu .orderDesk {
+  grid-template-columns: minmax(0, 1.43fr) minmax(265px, 1fr);
+}
+#window .dayMenu nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 15px 0 10px;
+}
+#window .dayMenu nav button {
+  width: auto;
+  background: #ffffff0d;
+  font-size: 13px;
+  padding: 6px 11px;
+  border-radius: 18px;
+  margin: 0;
+  border: 1px solid #cdeef32e;
+}
+#window .dayMenu nav button[aria-pressed='true'] {
+  background: #ffdb95;
+  color: #103840;
+}
+#window .dayMenu .check {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  max-height: 80vh;
+  overflow: auto;
+  min-height: 355px;
+  margin: 18px 0;
+}
+#window .dayMenu .dish {
+  padding: 7px 0;
+  border-bottom: 1px solid #bddce530;
+}
+#window .dayMenu .dish button {
+  background: transparent;
+  text-align: left;
+  margin: 0;
+  padding: 9px 7px;
+  font-size: 15px;
+  font-weight: 650;
+}
+#window .dayMenu .dish em {
+  display: block;
+  color: #c2d7d6;
+  font: 400 13px/1.4 system-ui;
+  margin-top: 4px;
+}
+#window .dayMenu .dish button:hover {
+  background: #ffffff12;
+}
+#window .dayMenu .dish b {
+  white-space: nowrap;
+  color: #ffda9b;
+}
+#window .dayMenu label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 5px 5px 25px;
+  font-size: 12px;
+  color: #c4d9dc;
+}
+#window .dayMenu select {
+  color: #edf3f4;
+  background: #1a4253;
+  border: 1px solid #68888b;
+  border-radius: 6px;
+  font: 13px system-ui;
+  padding: 5px;
+}
+@media (max-width: 690px) {
+  #window .dayMenu .orderDesk {
+    grid-template-columns: 1fr;
+  }
+  #window .dayMenu .check {
+    position: static;
+    min-height: 0;
+  }
+}

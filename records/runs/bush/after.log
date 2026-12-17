@@ -1,0 +1,35 @@
+THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The "position" attribute is likely to have NaN values. BufferGeometry
+12:23:33 PM [vite] (client) [console.error] THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The "position" attribute is likely to have NaN values. { isBufferGeometry: true, uuid: "a70d8d20-ab14-40a9-8052-7b64a8d15224", name: "", type: "BufferGeometry", index: null, indirect: null, indirectOffset: 0, attributes: { position: { isBufferAttribute: true, name: "", array: [Object], itemSize: 3, count: 40518, normalized: false, usage: 35044, updateRanges: [Array], gpuType: 1015, version: 0, _normalizationScale: undefined }, color: { isBufferAttribute: true, name: "", array: [Object], itemSize: 3, count: 40518, normalized: false, usage: 35044, updateRanges: [Array], gpuType: 1015, version: 0, _normalizationScale: undefined }, normal: { isBufferAttribute: true, name: "", array: [Object], itemSize: 3, count: 40518, normalized: false, usage: 35044, updateRanges: [Array], gpuType: 1015, version: 1, _normalizationScale: undefined } }, morphAttributes: {}, morphTargetsRelative: false, groups: [], boundingBox: null, boundingSphere: { isSphere: true, center: { x: NaN, y: 9.427499651908875, z: NaN }, radius: NaN }, drawRange: { start: 0, count: Infinity }, userData: {}, _transformed: false }
+{"mode":"street","x":2083.8,"z":-288,"feet":[-0.004385189923716837,0.005821697900657341],"deck":48.753884373097726,"ground":48.75388437309772,"wheels":[0.0007079317076872371,0.0008735015937020307,0.0006968998418841466,0.0008624083588344433]}
+{"mode":"curb","x":2089.8,"z":-289,"feet":[-0.004384873294867475,0.005821958151614126],"deck":48.83888626098633,"ground":48.83888626098633,"wheels":[0.0007079317076872371,0.0008735015937020307,0.0006968998418841466,0.0008624083588344433]}
+{"mode":"lobby","x":2093.8,"z":-289,"feet":[0.0028153291184978,0.002802649616050701],"deck":48.84888562284595,"ground":48.72588562284595,"wheels":[0.0007079317076872371,0.0008735015937020307,0.0006968998418841466,0.0008624083588344433]}
+{"mode":"portrait","x":2083.8,"z":-289,"feet":[-0.004415563152448954,0.0058168177999036175],"deck":48.706884397632784,"ground":48.70688439763279,"wheels":[0.0007079317076872371,0.0008735015937020307,0.0006968998418841466,0.0008624083588344433]}
+portrait [ 445, 3058752, 0 ]
+{"mode":"frontage","x":2083.8,"z":-289,"feet":[-0.004429095452195497,0.005815581517651935],"deck":48.706884397632784,"ground":48.70688439763279,"wheels":[0.0007079317076872371,0.0008735015937020307,0.0006968998418841466,0.0008624083588344433]}
+frontage [ 347, 2717118, 0 ]
+{"mode":"climb","x":2083.8,"z":-289,"feet":[-0.0044235973663262484,0.005816030853381449],"deck":48.706884397632784,"ground":48.70688439763279,"wheels":[0.0007079317076872371,0.0008735015937020307,0.0006968998418841466,0.0008624083588344433]}
+climb [ 309, 2552829, 0 ]
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The "position" attribute is likely to have NaN values. BufferGeometry'
++ ]
+- []
+
+    at file:///workspace/coastline/lab/north.mjs:513:12 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [
+    'THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The "position" attribute is likely to have NaN values. BufferGeometry'
+  ],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

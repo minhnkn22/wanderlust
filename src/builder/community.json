@@ -1,0 +1,67 @@
+{
+  "version":1,
+  "sites":{
+    "pismo":{
+      "photoPair":[
+        ["Sol","The letters look different every time I come back.","Try a low angle. You get the whole sky behind the sign."],
+        ["Nell","Hang on, one more shot before the sun goes.","The lamps make great silhouettes just after sundown."]
+      ],
+      "angler":["Tomas","I come here early for the quiet.","Try a cast from the rail. Watch your float."],
+      "trails":[
+        {"id":"nico","name":"Nico","kind":"run","frame":"street","path":[[-2.1,12],[-2.1,95]],"hours":[325,1210],"label":"Pomeroy jog","reply":"Going my way?","again":"Cool down under the shade sails by the big letters."},
+        {"id":"flor","name":"Flor","kind":"walk","frame":"street","path":[[3.2,24],[3.2,106]],"hours":[400,1380],"label":"Plaza stroll","reply":"You can hear the surf from the street.","again":"See the diamond-shaped decks? That first one has breakfast."},
+        {"id":"gus","name":"Gus","kind":"dog","frame":"street","path":[[6,93],[71,93]],"hours":[385,1270],"label":"Plaza dog walk","reply":"Pip wants his walk before dinner.","again":"Pip likes the shade. I like the benches facing the sea."},
+        {"id":"lin","name":"Lin","kind":"walk","frame":"street","path":[[52,96],[52,127]],"hours":[480,1350],"label":"Garden stroll","reply":"I take the path by the planters.","again":"There’s a compass in the paving near the pier. Find north."},
+        {"id":"tess","name":"Tess","kind":"walk","frame":"street","path":[[16,120],[68,120]],"hours":[580,1320],"label":"Evening promenade","reply":"I’m watching the light on those letters.","again":"Step well back from the sign at sunset to get the full reflection."},
+        {"id":"beth","name":"Beth","drink":"coffee","kind":"walk","frame":"street","path":[[68,95],[68,130]],"hours":[420,810],"label":"Morning coffee stroll","reply":"I take my coffee out here.","again":"There’s a shaded spot for a quiet breakfast by the letters."},
+        {"id":"mira","name":"Mira","kind":"walk","frame":"street","path":[[68,130],[68,95]],"hours":[950,1280],"label":"Sunset walk","reply":"This is where I unwind after work.","again":"The shop windows catch the light as the sun goes down."},
+        {"id":"cal","name":"Cal","kind":"surf","frame":"beach","path":[[40,-14],[85,-14]],"hours":[345,1160],"label":"Surf check","reply":"I’m looking for a clean break.","again":"Look toward the pier to see the sets coming in."},
+        {"id":"dee","name":"Dee","kind":"run","frame":"beach","path":[[-85,-13],[-40,-13]],"hours":[320,1190],"label":"Sand sprint","reply":"How about a short sprint?","again":"The hard sand near the water is easier on my ankles."}
+      ]
+    },
+    "cruz":{
+      "photoPair":[
+        ["Ivy","We’re getting the whole beach in the shot.","Try facing the wharf to catch the last light."],
+        ["Bo","I do a portrait here every year.","I like the view from a few steps back."]
+      ],
+      "angler":["Al","Quiet here once you’re past the crowds.","I keep an eye on the gulls when the water looks empty."],
+      "trails":[
+        {"id":"fern","name":"Fern","kind":"walk","frame":"deck","path":[[-6,619],[-6,663]],"hours":[380,1235],"label":"Sea lion watch","reply":"I’m listening for the sea lions.","again":"Try standing still by the rail for a bit."},
+        {"id":"soli","name":"Soli","kind":"walk","frame":"deck","path":[[-9,668],[-50,724]],"hours":[405,1280],"label":"Wharf end stroll","reply":"This is where the wharf bends.","again":"Look back and see how small the beach looks from out here."},
+        {"id":"tegan","name":"Tegan","kind":"walk","frame":"link","path":[[347,5.8],[439,5.8]],"hours":[395,1230],"label":"Laurel stroll","reply":"I’m heading toward the water.","again":"Stay on Laurel until you see Pacific Avenue."},
+        {"id":"lenny","name":"Lenny","kind":"walk","frame":"link","path":[[728,5.8],[817,5.8]],"hours":[540,1300],"label":"Downtown walk","reply":"I like to take the long way home.","again":"The view opens up once you reach the beach."},
+        {"id":"dawn","name":"Dawn","kind":"walk","frame":"link","path":[[957,5.8],[980,5.8]],"hours":[405,1270],"label":"Pacific window walk","reply":"I’m just window shopping.","again":"Try the grill by the wharf when you get hungry."},
+        {"id":"sasha","name":"Sasha","kind":"walk","frame":"link","path":[[1018,5.8],[985,5.8]],"hours":[435,1390],"label":"Pacific shops","reply":"Do you know the way to the wharf?","again":"Just follow Pacific down to Front Street."},
+        {"id":"flynn","name":"Flynn","kind":"walk","frame":"link","path":[[1072,5.8],[1158,5.8]],"hours":[480,1250],"label":"Pacific stroll","reply":"There’s a breeze coming up from the beach.","again":"The lights look good from the wharf just after sunset."},
+        {"id":"rose","name":"Rose","kind":"walk","frame":"link","path":[[1235,5.8],[1314,5.8]],"hours":[475,1350],"label":"Front Street walk","reply":"It gets quieter on this block.","again":"Second Street brings you out near the promenade."},
+        {"id":"ren","name":"Ren","kind":"walk","frame":"link","path":[[1512,5.8],[1554,5.8]],"hours":[395,1270],"label":"Second Street stroll","reply":"Almost there. Can you hear the gulls?","again":"Take the walkway along the sand to see the rides."},
+        {"id":"theo","name":"Theo","kind":"run","frame":"street","path":[[-2.7,9],[-2.7,125]],"hours":[330,1190],"label":"Morning jog","reply":"I’m warming up before the beach.","again":"The sand is firmer down by the edge of the water."},
+        {"id":"violet","name":"Violet","kind":"walk","frame":"street","path":[[5.3,40],[5.3,118]],"hours":[450,1340],"label":"Wharf approach","reply":"Taking the long way today.","again":"Look back at the Boardwalk lights from out over the water."},
+        {"id":"jo","name":"Jo","kind":"walk","frame":"street","path":[[12,104],[103,104]],"hours":[410,1290],"label":"Storefront walk","reply":"I like looking in the shop windows.","again":"The surf shop sells postcards you can take home."},
+        {"id":"riley","name":"Riley","kind":"walk","frame":"street","path":[[84,111],[18,111]],"hours":[555,1350],"label":"Lunch stroll","reply":"Did you try the clam chowder?","again":"Try a seat by the window at Tide & Tackle."},
+        {"id":"kyle","name":"Kyle","kind":"run","frame":"street","path":[[-56,129],[56,129]],"hours":[325,1180],"label":"Beach Street run","reply":"This stretch is just over a hundred metres.","again":"The view back toward the rides is worth the extra steps."},
+        {"id":"hugo","name":"Hugo","kind":"dog","frame":"street","path":[[24,144],[122,144]],"hours":[365,1270],"label":"Beachside dog walk","reply":"Miso will show us the way.","again":"I always look for the sea lions near the wharf."},
+        {"id":"cass","name":"Cass","kind":"walk","frame":"street","path":[[54,139],[158,139]],"hours":[420,1380],"label":"Waterfront walk","reply":"I’m on a late lunch break.","again":"My favorite view has the Giant Dipper against the sky."},
+        {"id":"olive","name":"Olive","kind":"run","frame":"street","path":[[137,144],[248,144]],"hours":[345,1250],"label":"Ocean run","reply":"Ready for an easy stretch?","again":"Face inland from the wharf to see the rides all at once."},
+        {"id":"juan","name":"Juan","kind":"walk","frame":"street","path":[[195,139],[295,139]],"hours":[520,1310],"label":"Midway stroll","reply":"The music carries out here.","again":"Wait for dusk when the rides start to light up."},
+        {"id":"eli","name":"Eli","kind":"walk","frame":"street","path":[[275,144],[365,144]],"hours":[480,1335],"label":"Afternoon stroll","reply":"I like the quieter edge of the park.","again":"See how many rides you can spot from the sand."},
+        {"id":"myra","name":"Myra","kind":"run","frame":"street","path":[[334,139],[433,139]],"hours":[355,1190],"label":"Boardwalk run","reply":"The breeze is perfect today.","again":"Turn back toward the wharf for a softer headwind."},
+        {"id":"teo","name":"Téo","kind":"dog","frame":"street","path":[[391,144],[505,144]],"hours":[425,1190],"label":"Oceanfront dog walk","reply":"He always leads the way.","again":"There’s a good view of the length of the Boardwalk from the wharf."},
+        {"id":"jana","name":"Jana","kind":"walk","frame":"street","path":[[465,139],[563,139]],"hours":[525,1390],"label":"Midway walk","reply":"I’m trying to fit it all into one photo.","again":"Shoot from the sand. The skyline of the rides looks incredible."},
+        {"id":"dani","name":"Dani","kind":"run","frame":"street","path":[[532,144],[642,144]],"hours":[315,1270],"label":"Beach path sprint","reply":"Keep me company on this stretch?","again":"The last stretch toward the wharf is my favorite."},
+        {"id":"vic","name":"Vic","kind":"walk","frame":"street","path":[[604,139],[710,139]],"hours":[460,1355],"label":"Park promenade","reply":"I’ll take a walk while the line dies down.","again":"Watch the first drop. You can hear the screams from the beach."},
+        {"id":"sunny","name":"Sunny","kind":"dog","frame":"street","path":[[679,144],[796,144]],"hours":[400,1250],"label":"Dog walk","reply":"This one has a nose for fries.","again":"I love watching the lights come on from the water."},
+        {"id":"tam","name":"Tam","kind":"run","frame":"street","path":[[742,139],[858,139]],"hours":[340,1210],"label":"Long run","reply":"Let’s catch a bit of sea air.","again":"Come back for an evening lap before sunset."},
+        {"id":"julian","name":"Julian","kind":"walk","frame":"street","path":[[818,144],[926,144]],"hours":[490,1370],"label":"Boardwalk walk","reply":"This end is a little quieter.","again":"Take a minute here, then head back toward the rides."},
+        {"id":"morgan","name":"Morgan","kind":"walk","drink":"coffee","frame":"boardwalk","path":[[-75,32],[-20,32]],"hours":[525,1290],"label":"Carousel walk","reply":"Want to walk past the carousel?","again":"Try a photo looking up at the canopy over the horses."},
+        {"id":"marco","name":"Marco","kind":"walk","frame":"boardwalk","path":[[-6,29],[-58,29]],"hours":[605,1360],"label":"Taffy shop walk","reply":"Smells like saltwater taffy.","again":"You get the best light on the arcade signs just after sunset."},
+        {"id":"nia","name":"Nia","kind":"walk","frame":"boardwalk","path":[[1,32],[74,32]],"hours":[530,1340],"label":"Midway walk","reply":"I’m waiting for my friends to finish their ride.","again":"Watch for the empty chairs coming back over the midway."},
+        {"id":"liz","name":"Liz","kind":"walk","frame":"boardwalk","path":[[68,35],[18,35]],"hours":[660,1380],"label":"Evening midway stroll","reply":"I love the colors here.","again":"Try looking up from under the chairs for a different angle."},
+        {"id":"pascal","name":"Pascal","kind":"walk","drink":"water","frame":"boardwalk","path":[[115,26],[155,26]],"hours":[545,1310],"label":"Coaster walk","reply":"Have you been on the coaster yet?","again":"You can see the train leaving the station from here."},
+        {"id":"becca","name":"Becca","kind":"walk","frame":"boardwalk","path":[[151,29],[108,29]],"hours":[605,1360],"label":"Station stroll","reply":"A little nervous about that first drop.","again":"There’s a gentler ride above the midway."},
+        {"id":"kira","name":"Kira","kind":"surf","frame":"beach","path":[[335,-14],[380,-14]],"hours":[330,1140],"label":"Surf check","reply":"I’m watching the swell roll in.","again":"Look west for the wharf framing the bay."},
+        {"id":"ayden","name":"Ayden","kind":"run","frame":"beach","path":[[610,-14],[655,-14]],"hours":[345,1220],"label":"Shore sprint","reply":"Want to try a barefoot sprint?","again":"Try this stretch early, before the crowds."}
+      ]
+    }
+  }
+}

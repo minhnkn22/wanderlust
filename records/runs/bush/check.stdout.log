@@ -1,0 +1,14 @@
+12:20:29 PM [vite] (client) [Unhandled error] SyntaxError: The requested module '/src/terrace.js' does not provide an export named 'benches'
+
+
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.waitForFunction: Timeout 120000ms exceeded.
+    at /workspace/coastline/lab/north.mjs:483:14 {
+  log: [],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3

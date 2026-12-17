@@ -1,0 +1,26 @@
+start [
+  'sm',      2430,
+  2697.2,    "Bubuey's",
+  '',        true,
+  false,     false,
+  undefined, 5000,
+  undefined, undefined,
+  false,     undefined,
+  undefined
+]
+0 sm / 2421.2 / 2326.8 / Bubuey's /  / false / true / false /  / 5000 / signal / 0 / false /  / 
+1 sm / 2578.6 / 1428.4 / Bubuey's /  / false / true / false /  / 5000 / drive / 0 / false /  / 
+2 sm / 3089.4 / 1053.4 / Bubuey's /  / false / true / false /  / 5000 / drive / 0 / false /  / 
+3 sm / 3330.2 / 607.3 / Bubuey's /  / false / true / false /  / 5000 / drive / 0 / false /  / 
+4 sm / 3684.2 / 474.4 / Bubuey's /  / false / true / false /  / 5000 / signal / 0 / false /  / 
+5 sm / 3684.1 / 539.9 / Bubuey's / Breakfast at Bubuey's / true / false / true / pay / 5000 /  /  / false /  / 0
+6 sm / 3484.8 / 527.2 / Golden Gate Bridge · Fort Point /  / false / true / false /  / 2987 / drive / 0 / false / Bubuey's · Chagaccino, Little Gordo Sandwich · $20.13 incl. $2.63 tip / 
+7 sm / 2956.5 / 340.4 / Golden Gate Bridge · Fort Point /  / false / true / false /  / 2987 / maneuver / 0 / false / Bubuey's · Chagaccino, Little Gordo Sandwich · $20.13 incl. $2.63 tip / 
+8 sm / 2271 / 61.7 / Golden Gate Bridge · Fort Point /  / false / true / false /  / 2987 / drive / 1 / false / Bubuey's · Chagaccino, Little Gordo Sandwich · $20.13 incl. $2.63 tip / 
+9 sm / 1839 / -128.6 / Golden Gate Bridge · Fort Point /  / false / true / false /  / 2987 / drive / 1 / false / Bubuey's · Chagaccino, Little Gordo Sandwich · $20.13 incl. $2.63 tip / 
+10 sm / 973.2 / -345.5 / Golden Gate Bridge · Fort Point /  / false / true / false /  / 2987 / drive / 1 / false / Bubuey's · Chagaccino, Little Gordo Sandwich · $20.13 incl. $2.63 tip / 
+11 sm / 493.3 / -751 / Golden Gate Bridge · Fort Point /  / false / true / false /  / 2987 / drive / 1 / false / Bubuey's · Chagaccino, Little Gordo Sandwich · $20.13 incl. $2.63 tip / 
+12 sm / 1.7 / -965.9 / Golden Gate Bridge · Fort Point /  / false / true / false /  / 2987 / drive / 1 / false / Bubuey's · Chagaccino, Little Gordo Sandwich · $20.13 incl. $2.63 tip / 
+13 route / -25.1 / -34 / Golden Gate Bridge · Fort Point /  / false / true / false /  / 2987 /  /  / false / Bubuey's · Chagaccino, Little Gordo Sandwich · $20.13 incl. $2.63 tip / 
+Drive {"maxTown":60,"restored":0,"waits":{"Pier Ave":140,"Berkeley St":226,"18th St":118},"recoveries":[[2965,346,"recover",[[2955,349,0,1487],[2960,344,0,671]]]],"parking":true,"reverse":true,"guest":true}
+Returned to guest space with saved balance { pushed: true, inside: false }

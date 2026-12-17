@@ -1,0 +1,7 @@
+cliffBluff { calls: 218, triangles: 644973, error: 0, hour: 17.5272222222222 }
+cliffRoad { calls: 183, triangles: 674697, error: 0, hour: 16.5072222222222 }
+cliffLight { calls: 145, triangles: 493673, error: 0, hour: 17.7872222222222 }
+cliffArch { calls: 107, triangles: 457289, error: 0, hour: 17.3672222222222 }
+cliffHomes { calls: 214, triangles: 501551, error: 0, hour: 15.827222222222224 }
+cliffSurf { calls: 193, triangles: 636634, error: 0, hour: 16.5472222222222 }
+Wrote /workspace/scratch/cliff/review.html 95 matched pairs, 32 photographs, 74.95 MiB

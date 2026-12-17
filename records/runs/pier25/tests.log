@@ -1,0 +1,1106 @@
+
+> wanderlust@1.0.0 test
+> npm run lab:check && node shoreline.test.mjs && node villas.test.mjs && node sunlight.test.mjs && node actions.test.mjs && node vehicle.test.mjs && node california.test.mjs && node lab/districts.mjs && node check.mjs
+
+
+> wanderlust@1.0.0 lab:check
+> npm run lab:bay && npm run lab:cliff && npm run lab:waterfront && npm run lab:benchmarks && node lab/solar.mjs && node lab/alignment.mjs && node lab/gulls.mjs && node lab/ocean.test.mjs && node lab/restStops.mjs && node lab/lodges.mjs && node lab/vehiclePackage.mjs && node lab/cabin.mjs && node lab/miles.mjs && node lab/parks.mjs && node lab/pacificDream.mjs && node lab/californiaMorning.mjs && node lab/guide.mjs && node lab/frames.mjs && node lab/outings.mjs && node lab/opening.mjs && node lab/incline.mjs && node lab/daytime.mjs && node lab/avenues.mjs && node lab/bakeLanes.mjs --check && node lab/living.mjs && node lab/corridors.mjs && node lab/companion.mjs && node lab/builder.mjs && node lab/town.mjs && node lab/livelihood.mjs && node lab/crowd.mjs && node lab/validate.mjs check
+
+
+> wanderlust@1.0.0 lab:bay
+> node lab/bayDrive.mjs && node lab/bayMarkings.mjs && node lab/bayPark.mjs && node lab/bayWalk.mjs && node lab/bayHouses.mjs && node lab/bayTrees.mjs && node lab/bayLandmarks.mjs && node lab/bayLife.mjs && node lab/bayCoast.mjs
+
+walks [
+  [ 'Cannery Row', '36.61573', '-121.89997' ],
+  [ 'Monterey Bay Aquarium', '36.61752', '-121.90150' ],
+  [ 'Berwick Park', '36.62191', '-121.91125' ],
+  [ 'Lovers Point', '36.62646', '-121.91611' ],
+  [ 'Ocean View Boulevard', '36.63387', '-121.92408' ],
+  [ 'Point Pinos', '36.63698', '-121.93564' ],
+  [ 'Point Pinos Lighthouse', '36.63323', '-121.93365' ]
+]
+overlook 10899.767801465816 0.44500000004019363 0.9014931781225615 { x: -2203.4476030596416, z: -6469.624219841906 } {
+  dir: 1,
+  d: 10925.968501468325,
+  goal: 10926,
+  ready: true,
+  id: 'monterey',
+  path: 'direct',
+  offset: 0.34999349246166234,
+  begin: 29.99553760531411,
+  wait: 0
+} {
+  kind: 'arrive',
+  d: 0.03149853167451511,
+  label: 'Point Pinos Lighthouse'
+}
+rejoin 10876.400396391655 0.4450000000409492 -1.2781366213966834 { x: -40.444289758917876, z: -22.068028573528863 } {
+  dir: -1,
+  d: 46.0343479298389,
+  goal: 46,
+  ready: true,
+  id: 'monterey',
+  path: 'direct',
+  plan: [
+    { gear: 1, k: -0.222, left: 0.0049932627117429546 },
+    { gear: -1, k: 0, left: 1.88 },
+    { gear: -1, k: 0.111, left: 1.88 },
+    { gear: -1, k: 0.222, left: 1.88 }
+  ],
+  offset: -2.344059030704032,
+  begin: 10919.806476403366,
+  wait: 0
+} { kind: 'arrive', d: 0.03434792983890134, label: 'Highway 1' }
+{ crosswalks: 33, red: 398, area: 427.75656000003886 }
+Both sides of five picnic tables, ground contacts and reordered coverage fixtures passed
+Monterey walk coverage {
+  routes: 112,
+  exits: 14,
+  boards: 56,
+  between: 42,
+  probes: 1152253,
+  trailProbes: 8977,
+  failedProbes: 0,
+  detours: 66,
+  distance: 220522.76815168883,
+  longestDetour: 4.066339915432947
+} blocked ground samples {}
+{
+  lots: 1266,
+  byPurpose: {
+    cottage: 204,
+    timber: 485,
+    main: 330,
+    restaurant: 2,
+    gable: 2,
+    motel: 124,
+    green: 1,
+    works: 114,
+    ruin: 4
+  },
+  min: 9.106887832422462,
+  near: 434,
+  retail: 133,
+  sidewalk: 6047
+}
+{
+  low: true,
+  calls: 66,
+  triangles: 47333,
+  bytes: 6115336,
+  labels: 1025
+}
+{
+  low: false,
+  calls: 94,
+  triangles: 63472,
+  bytes: 8174668,
+  labels: 1025
+}
+374 trees, 3830 patches of which 986 flowering
+{ low: false, meshes: 12, peak: 12, triangles: 12162, bytes: 1237056 }
+{ low: true, meshes: 12, peak: 12, triangles: 2684, bytes: 264096 }
+{
+  low: false,
+  meshes: 123,
+  peak: 26,
+  triangles: 230278,
+  bytes: 23214224
+}
+{ low: true, meshes: 119, peak: 23, triangles: 52926, bytes: 5068068 }
+Monterey { trees: 933, oaks: 554, verge: 3408, banks: 1636, oceanView: 1074 }
+{
+  low: false,
+  meshes: 271,
+  peak: 51,
+  triangles: 292640,
+  bytes: 23738124
+}
+{ low: true, meshes: 246, peak: 34, triangles: 76838, bytes: 5527140 }
+{ checks: 20190 }
+{ low: false, name: 'station', triangles: 9186, calls: 8 }
+{ low: false, name: 'entry', triangles: 9186, calls: 8 }
+{ low: false, name: 'lit', triangles: 9188, calls: 9 }
+{ low: false, name: 'eclipse', triangles: 9186, calls: 8 }
+{ low: false, name: 'company', triangles: 43494, calls: 18 }
+{ low: false, name: 'works', triangles: 34892, calls: 17 }
+{ low: false, name: 'hotel', triangles: 43454, calls: 17 }
+{ low: false, name: 'aquarium', triangles: 22914, calls: 7 }
+{ low: false, name: 'atrium', triangles: 22914, calls: 7 }
+{ low: false, name: 'harbour', triangles: 22914, calls: 7 }
+{ low: false, name: 'after-dark', triangles: 43494, calls: 18 }
+{ low: true, name: 'station', triangles: 5628, calls: 8 }
+{ low: true, name: 'entry', triangles: 5628, calls: 8 }
+{ low: true, name: 'lit', triangles: 5630, calls: 9 }
+{ low: true, name: 'eclipse', triangles: 5628, calls: 8 }
+{ low: true, name: 'company', triangles: 27376, calls: 17 }
+{ low: true, name: 'works', triangles: 20776, calls: 16 }
+{ low: true, name: 'hotel', triangles: 28468, calls: 16 }
+{ low: true, name: 'aquarium', triangles: 15208, calls: 7 }
+{ low: true, name: 'atrium', triangles: 15208, calls: 7 }
+{ low: true, name: 'harbour', triangles: 14326, calls: 6 }
+{ low: true, name: 'after-dark', triangles: 27376, calls: 17 }
+{ low: false, actors: 57, step: 1.0426640047990232 }
+{ low: true, actors: 46, step: 1.0426640047990232 }
+Monterey inlet and shifted layout {
+  shore: 32.687477332453014,
+  terrain: 38.08462419402327,
+  pair: 4.988574736192287,
+  speed: 2.240707930965866
+}
+Sandy shore vertices 66
+Foam controls 4409 3641400
+
+> wanderlust@1.0.0 lab:cliff
+> node lab/cliffDrive.mjs && node lab/cliffTrees.mjs && node lab/cliffHouses.mjs && node lab/cliffLight.mjs && node lab/cliffLife.mjs && node lab/cliffWalks.mjs && node lab/cliffCoast.mjs
+
+overlook 5840.045612182185 0.4450000000382316 { x: -1838.809685917513, z: 2156.914863761165 } {
+  dir: 1,
+  d: 5880.679146016853,
+  goal: 5880.685079491225,
+  ready: true,
+  id: 'west-cliff',
+  path: 'west',
+  offset: 0.6998338361290377,
+  begin: 33.00000946584585,
+  wait: 0
+} { kind: 'arrive', d: 0.005933474371886405, label: 'Natural Bridges' }
+rejoin 5846.879413124947 0.445000000036343 { x: -171.4803946929169, z: -59.263651691318955 } {
+  dir: -1,
+  d: 46.029165821934576,
+  goal: 46,
+  ready: true,
+  id: 'west-cliff',
+  path: 'west',
+  plan: [ { gear: 1, k: -0.222, left: 1.88 } ],
+  offset: 0.42064789269231806,
+  begin: 5877.236551198522,
+  wait: 0
+} { kind: 'arrive', d: 0.029165821934576286, label: 'Highway 1' }
+374 trees, 3830 patches of which 986 flowering
+{ low: false, meshes: 12, peak: 12, triangles: 12162, bytes: 1237056 }
+{ low: true, meshes: 12, peak: 12, triangles: 2684, bytes: 264096 }
+{
+  low: false,
+  meshes: 123,
+  peak: 26,
+  triangles: 230278,
+  bytes: 23214224
+}
+{ low: true, meshes: 119, peak: 23, triangles: 52926, bytes: 5068068 }
+{ lots: 903, closest: 9.80155023010375, detail: 247 }
+{
+  low: true,
+  maxCalls: 59,
+  maxTriangles: 38147,
+  maxBytes: 4726488,
+  peak: 43.856471000000056,
+  avg: 6.322840923076914
+}
+{
+  low: false,
+  maxCalls: 81,
+  maxTriangles: 51908,
+  maxBytes: 6400888,
+  peak: 46.75339900000017,
+  avg: 6.713100726495758
+}
+{ length: 337.29053938528887, probes: 2158 }
+{ low: false, name: 'profile', triangles: 17048, calls: 11 }
+{ low: false, name: 'door', triangles: 16872, calls: 8 }
+{ low: false, name: 'dusk', triangles: 17050, calls: 12 }
+{ low: false, name: 'night', triangles: 17048, calls: 11 }
+{ low: false, name: 'statue', triangles: 4208, calls: 4 }
+{ low: true, name: 'profile', triangles: 5608, calls: 11 }
+{ low: true, name: 'door', triangles: 5432, calls: 8 }
+{ low: true, name: 'dusk', triangles: 5610, calls: 12 }
+{ low: true, name: 'night', triangles: 5608, calls: 11 }
+{ low: true, name: 'statue', triangles: 2312, calls: 4 }
+Minimum board separation 7.63 m, peak speed 6.02 m/s
+Minimum board separation 7.63 m, peak speed 6.02 m/s
+Lookouts, motion, shoreline audio and shifted site passed
+{
+  low: false,
+  count: 32,
+  min: 5.335291393416869,
+  max: 7.210000000000352,
+  step: 1.2507935800108465,
+  land: 5.869188053634007
+}
+{
+  low: true,
+  count: 25,
+  min: 5.349974345173459,
+  max: 7.210000000000352,
+  step: 1.2507935800108465,
+  land: 5.869188053634007
+}
+Foam controls 2198 1010464
+
+> wanderlust@1.0.0 lab:waterfront
+> npm run lab:living && node lab/waterfronts.mjs && node lab/plazaGarden.mjs && node lab/plazaGardenMap.mjs && node lab/plazaLetters.test.mjs && node lab/publicWharf.mjs && node lab/plazaTrailer.mjs && node lab/wharfSound.mjs && node lab/plazaPicnic.mjs
+
+
+> wanderlust@1.0.0 lab:living
+> node lab/cruzWaterfront.mjs && node lab/arrival.mjs && node lab/strand.mjs && node lab/fairground.mjs && node lab/community.mjs && node lab/midwaySound.mjs && node lab/seafront.test.mjs
+
+{
+  low: true,
+  samples: 63396,
+  triangles: 46486,
+  bytes: 5500104,
+  meshes: 8
+}
+{
+  low: false,
+  samples: 63396,
+  triangles: 103296,
+  bytes: 11680608,
+  meshes: 8
+}
+{ arrivals: 8, reversals: 8, holds: 5142 }
+Walked 42 routes and 276195 steps across 2 beaches and verified contact, navigation, sea levels, moved layouts and under-deck state.
+dipper { duration: 112, peak: 19.97362310463492, highest: 22.86627841962155 }
+glider { duration: 165, peak: 2.875462583069776, highest: 11.44999972405201 }
+{ low: false, calls: 5, triangles: 146062 }
+{ low: true, calls: 5, triangles: 87648 }
+54 locals, 23293 clearance stations, 108 conversations and saved outings, transformed walk fixture passed
+Ride sound passed at 15 and 60 Hz, two park layouts, midway, kitchen and mute
+6 promenade venues and 104 phone views
+pismo 2846 route samples, 70 seats, 2 kiosks, 5 residents
+cruz 13012 route samples, 118 seats, 2 kiosks, 5 residents
+north-trail 2858 route samples, 62 seats, 2 kiosks, 5 residents
+3.8 8 [ 5479, 3349 ] [ 362000, 131960 ]
+5.5 11.99 [ 8430, 5312 ] [ 542112, 205368 ]
+4.45 12 [ 8990, 5512 ] [ 603712, 228088 ]
+6 21 [ 15060, 9370 ] [ 973156, 358636 ]
+pismo { low: false, triangles: 88136, bytes: 5783044 }
+pismo { low: true, triangles: 53972, bytes: 2093332 }
+cruz { low: false, triangles: 160393, bytes: 10565012 }
+cruz { low: true, triangles: 98145, bytes: 3842228 }
+384 phone views, 124 bench approaches
+PISMO BEACH { triangles: 5686, bytes: 614088 }
+SANTA CRUZ { triangles: 4210, bytes: 454680 }
+CABO { triangles: 2738, bytes: 295704 }
+Canopy { triangles: 3156, bytes: 281388 }
+{ length: 360.7, low: false, triangles: 44806 }
+{ length: 360.7, low: true, triangles: 17992 }
+{ length: 52, low: false, triangles: 7816 }
+{ length: 52, low: true, triangles: 3482 }
+{ low: false, trianglesPerLamp: 854 }
+{ low: true, trianglesPerLamp: 408 }
+Plaza trailer { calls: 9, triangles: 13554, pixels: 924160 }
+Pier sound passed for two minutes per fixture, wet and dry waves, pan, mute and cooldown
+Picnic table {
+  primary: {
+    triangles: 3750,
+    bytes: 441000,
+    hash: '2a1ca02891f202d17cd715e697a5959aed6f5ad3e0f4ee21ee7e7dacdc642341'
+  },
+  budget: {
+    triangles: 1326,
+    bytes: 152568,
+    hash: '6bea8a034f3cb4846ca1299f3dacd667d6e15418fa762410660b6e8b5731593a'
+  }
+}
+Reachable player places 24 and reserved guest places 4
+
+> wanderlust@1.0.0 lab:benchmarks
+> node lab/benchmarks/check.mjs && node lab/pierLayout.mjs && node lab/frontages.mjs && node lab/canopy.test.mjs && node lab/bridgeForms.mjs && node lab/relief.mjs && npm run lab:roadtrip
+
+Sun atlas, rotating street fixtures, camera poses and 312.0 m of painted cycle lane passed
+Pier footprints, supports, promenade and mirrored/relocated layout passed
+District storefronts, reordered street fixture, winding and curb clearance passed. Triangles per 30m face 544 1048
+Trees 2 mean vertices / triangles per palm 627.72 744.96 shrub density near / far 0.30716405247678563 0.10007603000050089
+{ id: 'bixby', near: 50316, far: 15660 }
+{ id: 'rocky', near: 31844, far: 10860 }
+{ id: 'moved', near: 45968, far: 14624 }
+{
+  id: 'bixby',
+  depth: 80.15049917242744,
+  left: 46.745103633266105,
+  right: 38.76758987654083
+}
+{
+  id: 'rocky',
+  depth: 39.88908966536968,
+  left: 24.849901737110144,
+  right: 26.49989357342193
+}
+{ samples: 148546, seams: 8346, fine: 21, bytes: 238301 }
+
+> wanderlust@1.0.0 lab:roadtrip
+> node lab/rangeGrid.mjs && node lab/bluffs.mjs && node lab/woodland.test.mjs && node lab/roadFinish.mjs && node lab/roadFronts.mjs && node lab/farmBeds.mjs && npm run lab:blocks
+
+{
+  stations: 453,
+  samples: 14192037,
+  rings: 9090,
+  seams: 1752,
+  wet: 136,
+  triangles: [ 39896, 69160, 35876, 38748, 45772, 39458 ]
+}
+gaviota { land: 59130, sea: 12923, ground: 37.07461651319952 }
+lime { land: 38332, sea: 30536, ground: 39.508697245435904 }
+hurricane { land: 66143, sea: 19745, ground: 150.75742799814853 }
+north { land: 68706, sea: 19247, ground: 46.99168318448646 }
+dave { land: 32020, sea: 19334, ground: 11.947033285106361 }
+{
+  samples: 428933,
+  fine: 32,
+  seams: 16640,
+  bounded: 77296,
+  masked: 174558
+}
+┌─────────┬────────┬─────┬─────────┬──────┬──────┬───────┬──────┬────────┬──────┐
+│ (index) │ s      │ oak │ cypress │ pine │ sage │ grass │ rush │ probes │ tris │
+├─────────┼────────┼─────┼─────────┼──────┼──────┼───────┼──────┼────────┼──────┤
+│ 0       │ 180000 │ 1   │ 0       │ 0    │ 172  │ 749   │ 0    │ 789    │ 3702 │
+│ 1       │ 185750 │ 55  │ 0       │ 0    │ 48   │ 920   │ 0    │ 898    │ 4856 │
+│ 2       │ 200705 │ 63  │ 0       │ 0    │ 137  │ 710   │ 0    │ 796    │ 4498 │
+│ 3       │ 204000 │ 37  │ 0       │ 0    │ 73   │ 974   │ 0    │ 943    │ 4806 │
+│ 4       │ 350800 │ 1   │ 0       │ 0    │ 82   │ 733   │ 0    │ 712    │ 3278 │
+│ 5       │ 515400 │ 7   │ 0       │ 0    │ 296  │ 715   │ 0    │ 886    │ 4158 │
+│ 6       │ 521000 │ 0   │ 256     │ 77   │ 105  │ 351   │ 0    │ 743    │ 6834 │
+│ 7       │ 531500 │ 0   │ 24      │ 112  │ 82   │ 385   │ 0    │ 565    │ 2960 │
+│ 8       │ 623800 │ 0   │ 0       │ 0    │ 107  │ 606   │ 0    │ 661    │ 2852 │
+│ 9       │ 655200 │ 0   │ 2       │ 0    │ 90   │ 627   │ 0    │ 657    │ 2904 │
+└─────────┴────────┴─────┴─────────┴──────┴──────┴───────┴──────┴────────┴──────┘
+15353 Malibu trunk 6.38
+111000 Rincon motorway 6.38
+200705 Santa Ynez Mountains trunk 6.38
+477681 Big Sur River primary 4.32
+503725 Big Sur Coast primary 4.32
+563054 Monterey Bay trunk 6.38
+720000 San Francisco trunk 6.38
+{
+  tiles: 2525,
+  bridges: 488,
+  freeways: 33440,
+  patches: 1875,
+  lids: 151
+}
+┌──────────────────────────┬────────┬────────┬────────┐
+│ (index)                  │ fronts │ signed │ faces  │
+├──────────────────────────┼────────┼────────┼────────┤
+│ South Oxnard Boulevard   │ 62     │ 7      │ 33300  │
+│ North Oxnard Boulevard   │ 139    │ 40     │ 67147  │
+│ East Ocean Avenue        │ 9      │ 3      │ 6322   │
+│ North H Street           │ 64     │ 18     │ 38831  │
+│ Guadalupe Street         │ 67     │ 14     │ 29921  │
+│ Cienaga Street           │ 194    │ 55     │ 49730  │
+│ Front Street             │ 52     │ 16     │ 19558  │
+│ Pacific Boulevard        │ 90     │ 15     │ 28068  │
+│ South Dolliver Street    │ 59     │ 14     │ 23104  │
+│ Dolliver Street          │ 187    │ 54     │ 54030  │
+│ Santa Rosa Street        │ 60     │ 19     │ 32285  │
+│ North Santa Rosa Street  │ 62     │ 13     │ 33346  │
+│ Mission Street           │ 292    │ 69     │ 94750  │
+│ Cabrillo Highway North   │ 164    │ 43     │ 73743  │
+│ North Cabrillo Highway   │ 34     │ 5      │ 15149  │
+│ Junipero Serra Boulevard │ 81     │ 0      │ 25478  │
+│ 19th Avenue              │ 765    │ 24     │ 155114 │
+│ Park Presidio Boulevard  │ 236    │ 0      │ 54608  │
+│ Richardson Avenue        │ 91     │ 37     │ 32480  │
+│ Lombard Street           │ 307    │ 119    │ 74412  │
+│ Van Ness Avenue          │ 24     │ 6      │ 14594  │
+└──────────────────────────┴────────┴────────┴────────┘
+{ total: 7167, shops: 694, largest: 1732, maxSector: 29132 }
+{
+  cells: 3194,
+  counts: { vine: 6, tree: 42, leaf: 465, berry: 94, globe: 134 },
+  metrics: {
+    '-1303:-923': { triangles: 22046, trees: 0 },
+    '-509:-216': { triangles: 6502, trees: 650 },
+    '-1200:-755': { triangles: 11184, trees: 0 }
+  },
+  max: 22044
+}
+
+> wanderlust@1.0.0 lab:blocks
+> node lab/townStreets.mjs && node lab/townLots.mjs && node lab/blockFaces.mjs && node lab/townWalks.mjs && node lab/junctionCycle.mjs && node lab/signalDrive.mjs && node lab/townChart.mjs && node lab/blocks.mjs && node lab/sideReturn.mjs && node lab/blockSurvey.mjs && node lab/blockLandscape.mjs && node lab/blockReturn.mjs && node lab/blockCues.mjs && node lab/neighborhoods.mjs && node lab/lotGardens.mjs && node lab/houseFront.mjs && node lab/windowStudy.mjs && node lab/coffeehouses.mjs && node lab/coffeeSound.mjs
+
+{
+  crossings: 191,
+  legs: 292,
+  split: 19,
+  minimum: 13.473691781702158,
+  gzip: 8417
+}
+┌───────────┬──────┬──────────────────┬─────────┬──────────┬────────┐
+│ (index)   │ lots │ estimatedHeights │ tenants │ farBlock │ extent │
+├───────────┼──────┼──────────────────┼─────────┼──────────┼────────┤
+│ oxnard    │ 999  │ 788              │ 4       │ 222      │ 374    │
+│ lompoc    │ 866  │ 469              │ 6       │ 207      │ 374    │
+│ guadalupe │ 304  │ 257              │ 1       │ 34       │ 374    │
+│ pismo     │ 598  │ 536              │ 60      │ 87       │ 373    │
+│ cruz      │ 1424 │ 1366             │ 17      │ 261      │ 374    │
+└───────────┴──────┴──────────────────┴─────────┴──────────┴────────┘
+{
+  lots: 4191,
+  linked: 65,
+  maxDist: 2.782776101432985,
+  maxOffset: 374.95838652361203,
+  maxLoss: 0.057436780826809225,
+  compressed: 227375
+}
+┌───────────┬───────────┬───────┬──────┬─────┐
+│ (index)   │ buildings │ shops │ max  │ low │
+├───────────┼───────────┼───────┼──────┼─────┤
+│ oxnard    │ 999       │ 15    │ 1556 │ 138 │
+│ lompoc    │ 866       │ 32    │ 2806 │ 148 │
+│ guadalupe │ 304       │ 39    │ 2270 │ 148 │
+│ pismo     │ 598       │ 41    │ 2190 │ 158 │
+│ cruz      │ 1424      │ 65    │ 2166 │ 148 │
+└───────────┴───────────┴───────┴──────┴─────┘
+{
+  tagged: 37,
+  peak: 2806,
+  hip: 1228,
+  gable: 517,
+  mean: 27.86995943688857
+}
+┌────────────────────────┬──────────┬─────────┬───────┬───────────┐
+│ (index)                │ fixtures │ banners │ wells │ triangles │
+├────────────────────────┼──────────┼─────────┼───────┼───────────┤
+│ North Oxnard Boulevard │ 21       │ 8       │ 32    │ 5398      │
+│ East Ocean Avenue      │ 19       │ 8       │ 32    │ 6343      │
+│ Guadalupe Street       │ 19       │ 8       │ 32    │ 6054      │
+│ Dolliver Street        │ 19       │ 8       │ 32    │ 5964      │
+│ Mission Street         │ 22       │ 8       │ 32    │ 6539      │
+│ 19th Avenue            │ 19       │ 2       │ 32    │ 4124      │
+│ Lombard Street         │ 19       │ 7       │ 32    │ 4778      │
+└────────────────────────┴──────────┴─────────┴───────┴───────────┘
+{ maxTriangles: 279, moved: 20, gzipBytes: 3581 }
+{
+  candidates: 564,
+  minEdge: 7.112498697720399,
+  maxEdge: 8.13922324298399
+}
+391 connected sidewalk walks with directions to 6 main streets
+{ controlled: 22, queues: 44, triangles: 2392 }
+{ stops: 147, passes: 237 }
+Mapped streets and parcel overlays {
+  save: 4,
+  beginPath: 136,
+  lineTo: 536,
+  closePath: 76,
+  fill: 75,
+  moveTo: 63,
+  stroke: 62,
+  setLineDash: 2,
+  transform: 1,
+  translate: 2,
+  arc: 1,
+  clip: 1,
+  fillRect: 1,
+  restore: 4,
+  bezierCurveTo: 4,
+  strokeText: 2,
+  fillText: 2,
+  rotate: 1,
+  scale: 1
+}
+Street names and highway return lines 173 streets, 174 routes to an alternate station
+185 junctions, 283 arms, 224 curbside vehicles and 4116 building collisions checked.
+562 clear pedestrian paths
+{ approaches: 566, holds: 88, exits: 176 }
+Block survey verified { components: 10, gates: 60, cycles: 18, metres: 17123 }
+cruz 316 sites, palm weights 0.055
+guadalupe 191 sites, palm weights 0.07
+lompoc 572 sites, palm weights 0.07
+oxnard 62 sites, palm weights 0.29
+pismo 202 sites, palm weights 0.26
+Upper estimate for 17123 m with no lot exclusions, 51666 triangles, 853 grove instances and 1393 solids.
+Rotated block loops, detours and disconnection verified
+Local parked cars 285
+{
+  total: 1038,
+  reverse: 3,
+  longest: 664.2917112852058,
+  seconds: 85.38999999999643
+}
+Side-road turn guidance { left: 138, right: 101, uturn: 106, straight: 1 } 68 follow-up turns
+{ starts: 340, worstDeckErrorMetres: 0.03410411072015762 }
+{
+  tally: Map(5) {
+    'oxnard' => [ 28, 29, 15 ],
+    'lompoc' => [ 428, 144, 269 ],
+    'guadalupe' => [ 136, 65, 81 ],
+    'pismo' => [ 92, 54, 65 ],
+    'cruz' => [ 167, 200, 86 ]
+  },
+  beds: 851,
+  trees: 516,
+  walks: 492,
+  plants: 9318,
+  high: 168057,
+  low: 43012,
+  worst: 1032
+}
+{
+  counts: { oxnard: 5, lompoc: 66, guadalupe: 21, pismo: 36, cruz: 50 },
+  n: 178,
+  peak: 674,
+  mean: 378
+}
+48 oriented frames, shared room textures, simple walls and transparent glass passed
+Coffeehouses checked [ 'Paloma', 'Saltline', 'Canopy' ] + rotated courtyard
+Coffeehouse sound, pan, threshold, gain and sample cache passed
+Solar orientation in 3 districts, DEM wrap, terrain edge continuity, shifted survey and 6065 registered vertices passed
+{
+  start: 391936.1071237394,
+  end: 396490.5290714312,
+  length: 4631.782158876726,
+  maxTurn: 0.11312896233105961,
+  grade: 0.06566109845749606
+}
+{
+  start: 421189.9162575491,
+  end: 423199.9834450465,
+  length: 2011.445574582926,
+  maxTurn: 0.18147729581029137,
+  grade: 0.06333158869916804
+}
+{
+  start: 421189.9162575491,
+  end: 423199.9834450465,
+  deepestFill: 46.79127257599576
+}
+Town 17280 triangles, longest glide 3.3833333333333333 s
+Coast 17280 triangles, longest glide 3.4833333333333334 s
+Sampled 27 regional water profiles, rotated and shifted shore masks, unknown data and recentered textures.
+Passed stop selection, arrival budgets, room keys, time, portions, and caffeine decay
+{ lodges: 19, checks: 5624 }
+Two axle sets, both frameless doors and two charging hinge calibrations passed
+Independent optics, reverse selection and wiper park passed
+Rotated optical fixtures, rearward cameras and isolated lens change passed
+{
+  stations: 39108,
+  highest: 326.2512499999999,
+  sections: 35,
+  buildings: 34787,
+  tiles: 4370,
+  mileposts: 452
+}
+{ matched: 452, spans: 89, markers: 308, metresPerPixel: 16 }
+Survey bounds, signed coastline, trail access, return paths and moved park checks passed
+Pacific Dream · terrain, camera, 6 tables × 3 transforms, relocated shop and purchase ledger passed
+Seating, sip, café clock, suspension and guide audio passed
+52 guide entries and 57 photographs, priority, moved location and revisit checks passed
+All six cuts, frame silhouettes and 84 zero-balance creator combinations passed
+Shared cap, fringe coverage, lengths and geometry checks passed
+Portrait topology, reverse steps, excursions, fishing and swell checks passed
+Local players, trip stamps, 3 rotated parking courts and 18 vehicle contacts passed
+Parked vehicles, collision proxies and spatial cell changes passed
+Incline grade, lane guidance, speed zoom, route bounds, vehicle stacks and meter expiry passed
+Daytime menu, terrace, paid checkpoint, corner and 60 mph approach checks passed
+Avenues · three rotated fixtures, four mapped junctions, signal holds, crossings, clearance and density passed
+sm 26 directed routes 23816 bytes
+Clock, café memory, resident identity, chair conflicts and translated blocks passed
+Corridor checks passed {
+  maxHeight: 287.4299999999994,
+  maxSlope: 0.06700000000024886,
+  lengths: [ 3322, 5638 ]
+}
+Background steps, rest, pedestrian routes and both merge directions passed
+Malibu · Cross Creek 3 venues 435 road lines 433 source building features
+San Francisco 4 venues 11521 road lines 17518 source building features
+Santa Monica 5 venues 14750 road lines 33228 source building features
+District authoring checks passed
+Curved street, dropped curb, driveway and patio checks passed
+District driving, red lights, recovery, coordinate transforms and checkout passed
+creek 314 nodes with routes to the highway; 865 directed links
+sm 10343 nodes with routes to the highway; 23953 directed links
+sf 7066 nodes with routes to the highway; 14625 directed links
+Retail fixtures, fitting quotes, delivery settlement and crossing cycles passed
+Crowd mesh reduction, reuse, skin binding and distance thresholds passed
+[ { id: 'malibu', start: 15330, length: 100, access: 9 } ] {
+  brow: 3640,
+  flute: 2548,
+  guide: 1456,
+  bevel: 1456,
+  blade: 2184,
+  weave: 2184,
+  under: 2548,
+  cowl: 1280,
+  rim: 12288,
+  welt: 3072
+} Rig, motion and site checks passed
+Road clearance passed {
+  count: 648000,
+  peak: -0.20900575393880189,
+  prior: 0.5850300063451539
+}
+Stance speed and foot clearance passed
+Dense and coarse terrain triangles, tile boundaries and slope response passed
+Sand compaction, border continuity and suspension response passed
+Ankle anchors hold through a gentle turn
+1254 villa orientations and meshes passed
+Solar response and shadow grid passed
+Forward shadow coverage and continuous gull takeoff and landing passed
+Burn in seconds { steady: 117.36000000002313, breeze: 88.88000000000856 }
+Inventory, action timelines, approach paths and planted ankle targets passed
+{
+  sixty: 3.5833333333333233,
+  rollout: 3.29999999999999,
+  top: 155,
+  t: 17.808333333332964
+}
+{
+  sixty: 3.5866666666666553,
+  rollout: 3.3066666666666555,
+  top: 155,
+  t: 17.80000000000006
+}
+{
+  speed: 10,
+  minimum: 35.76533013229505,
+  passes: 0,
+  merges: 0,
+  top: 10
+}
+{
+  speed: 23,
+  minimum: 37.40284905659439,
+  passes: 1,
+  merges: 1,
+  top: 23
+}
+{
+  speed: 38,
+  minimum: 35.805079145994114,
+  passes: 2,
+  merges: 2,
+  top: 38
+}
+{
+  speed: 69,
+  minimum: 35.99177808891909,
+  passes: 2,
+  merges: 2,
+  top: 69
+}
+Rear traffic passes and clears manual driver { sign: 1, nearest: 37.87499999999997 }
+Rear traffic passes and clears manual driver { sign: -1, nearest: 37.87499999999997 }
+sunset route -13988.24678513276 -3036.955361223951 15339 undefined 1 720
+Cockpit to exterior alignment [
+  {
+    x: -0.39399999999972124,
+    z: 0.25099999999838474,
+    forward: -0.9992308716782083
+  },
+  {
+    x: -0.39399999999972124,
+    z: 0.25099999999838474,
+    forward: -0.9991886087945492
+  },
+  {
+    x: -0.39399999999972124,
+    z: 0.25099999999838474,
+    forward: -0.9991441649748266
+  },
+  {
+    x: -0.3939999999998349,
+    z: 0.25099999999838474,
+    forward: -0.9990977341217132
+  },
+  {
+    x: -0.3939999999998349,
+    z: 0.25099999999838474,
+    forward: -0.9990495218621007
+  },
+  {
+    x: -0.3939999999998349,
+    z: 0.25099999999838474,
+    forward: -0.9989997441871155
+  }
+]
+walker route -13988.245254219617 -3035.139322222083 15338.64 undefined 1 720
+Free look in all camera modes
+Driver, plate and paint save, cancel and reset
+Driver exits and returns to Model Y
+squall route -13988.24678513276 -3036.955361223951 15339 undefined 1 720
+wetglass route -13988.24678513276 -3036.955361223951 15339 undefined 1 720
+cockpit route -13988.24678513276 -3036.955361223951 15339 undefined 1 720
+wrist route -13988.24678513276 -3036.955361223951 15339 undefined 1 720
+outside route -13988.24678513276 -3036.955361223951 15339 undefined 1 720
+Pedestrian crossing {
+  gap: 4.559940029614154,
+  speed: 0.016960753738185595,
+  resumed: 3.9769607537381884,
+  blocked: true
+}
+Round trip simulation {
+  serviceCount: 74,
+  turnCount: 2,
+  peak: 85.00242079999997,
+  plugs: 56,
+  distance: 1453374.8129395866
+}
+water state {
+  food: 2,
+  water: 3,
+  meal: 0,
+  coffee: 0,
+  sips: 0,
+  cash: 5000,
+  visits: {},
+  roomKey: null,
+  keepsakes: {},
+  locals: null,
+  job: null,
+  trunks: {},
+  meter: null,
+  servings: {},
+  tips: 0,
+  journal: {},
+  tripEnd: null,
+  orderNumber: 0,
+  cafes: {},
+  roadPay: 0,
+  earned: 0,
+  deliveries: 0,
+  ml: 375,
+  bites: 0,
+  boardMeters: 0,
+  releases: 0,
+  dolphinPhotos: 0,
+  held: 'water'
+} 58.39082304525744 69.15213991768545
+Station 15443.50987108778 0 {
+  hour: 17.924440027442976,
+  food: 71.31047187929852,
+  water: 67.1075055631639,
+  energy: 91.76245816183808,
+  comfort: 79.50933287607998,
+  tanks: [ 75, 85, 95, 77.97688538325988 ],
+  limit: 85,
+  charging: null,
+  density: 2,
+  signal: 0,
+  weather: 1,
+  wipers: 0,
+  lamps: 0,
+  graphics: 0,
+  auto: false,
+  dir: 1,
+  destination: null,
+  nav: null,
+  breakTime: 0,
+  breakAt: null,
+  low: '',
+  mileage: 113.83007147381764,
+  mirrors: {
+    left: { yaw: 0, tilt: 0 },
+    center: { yaw: 0, tilt: 0 },
+    right: { yaw: 0, tilt: 0 }
+  },
+  mirrorDip: true,
+  eyeHeight: 0,
+  seatFov: 67,
+  footAssist: '',
+  roof: false,
+  arm: false,
+  lean: false,
+  aperture: 0,
+  driveGear: 'D',
+  hatch: 0,
+  high: false,
+  gravel: true,
+  wheelAngle: 1.121876751775094e-44,
+  sway: 2.9470075243576515e-32,
+  surge: -1.4738709221092846e-34,
+  bodyLift: 1.2097741861436641e-55,
+  pedal: -6.369207133343342e-39,
+  shoulderCheck: -1.2516630680943309e-26,
+  rejoining: false,
+  bladeAngle: 0.054,
+  ml: 375,
+  coffeeLeft: 0,
+  hasCup: false,
+  rain: 1.3502266125467527e-23,
+  localAssist: false,
+  lastGauge: 3,
+  awaitPower: false,
+  dome: false,
+  visor: false,
+  windowOpen: false,
+  smoking: false,
+  cig: null,
+  caffeine: 0,
+  thrust: -3.71362181239155,
+  yawRate: 0.032303440904841475
+}
+chargingBay route -14089.980060294693 -3061.161905415172 15443.50987108778 undefined 75 217018
+Charging undefined <kbd>E</kbd> Unplug · 11s
+chargingNow route -14090.090772870197 -3063.0847049230915 15443.997979521735 undefined 1 720
+Walked from bay 9.447389933300146 -14089.980060294693 -3061.161905415172 -14088.59607135863 -3070.507372293647 -0.19871238816432224
+pacificCafe route -14088.584002249112 -3070.567307327311 15443.997979521773 undefined 1 720
+Chips <kbd>E</kbd> Pick up Sea salt chips · $2.25 -14092.569987143648 -3071.385170927094 -0.19871238816432224
+Water <kbd>E</kbd> Pick up Spring water · $1.75 -14084.494425604385 -3069.7589962062625 -0.19871238816432224
+cooler route -14084.494425604385 -3069.7589962062625 15439.829312854963 undefined 1 720
+sip route -14088.483353274085 -3070.562246024657 15443.898312022431 undefined 1 720
+Back -14090.051579719931 -3063.1543843600475 Battery full
+night route -14089.980060294693 -3061.161905415172 15443.50987108778 undefined 1 720
+santa sm 4.65 0 0 undefined 1 720
+front sm 6.494999167405132 -8.000999167406485 0 undefined 1 720
+{
+  x: 20.652665001480703,
+  z: -8.000999167406485,
+  angle: -1.5707963267948966,
+  speed: 0,
+  s: 0,
+  lookX: -0.188,
+  lookY: -1.5707963267948966,
+  orbit: 0,
+  pitchView: 0,
+  seated: 0,
+  cars: 4,
+  view: 0,
+  parked: { x: 4.65, z: 0, angle: 0, speed: 0, s: 0 },
+  pack: {
+    food: 2,
+    water: 2,
+    meal: 0,
+    coffee: 1,
+    sips: 2,
+    cash: 4250,
+    visits: { Moonbucks: true },
+    roomKey: null,
+    keepsakes: {},
+    locals: null,
+    job: null,
+    trunks: {},
+    meter: null,
+    servings: {},
+    tips: 0,
+    journal: {},
+    tripEnd: null,
+    orderNumber: 0,
+    cafes: {},
+    roadPay: 0,
+    earned: 0,
+    deliveries: 0,
+    ml: 250,
+    bites: 0,
+    boardMeters: 0,
+    releases: 0,
+    dolphinPhotos: 0,
+    held: 'water',
+    receipt: 'Moonbucks · 3 items · $7.50'
+  },
+  beam: 0,
+  light: 0,
+  act: undefined,
+  target: '',
+  area: 'sm',
+  trip: {
+    hour: 17.51583333333519,
+    food: 89.02239167049028,
+    water: 83.11686975226728,
+    energy: 85.6608477099182,
+    comfort: 74.75107824013207,
+    tanks: [ 75, 85, 95, 98.93583861931363 ],
+    limit: 85,
+    charging: null,
+    density: 2,
+    signal: 0,
+    weather: 1,
+    wipers: 0,
+    lamps: 0,
+    graphics: 0,
+    auto: false,
+    dir: 1,
+    destination: null,
+    nav: null,
+    breakTime: 0,
+    breakAt: null,
+    low: '',
+    mileage: 4911.737222616446,
+    mirrors: { left: [Object], center: [Object], right: [Object] },
+    mirrorDip: true,
+    eyeHeight: 0,
+    seatFov: 67,
+    footAssist: '',
+    roof: false,
+    arm: false,
+    lean: false,
+    aperture: 0,
+    driveGear: 'P',
+    hatch: 0,
+    high: false,
+    gravel: false,
+    wheelAngle: 0,
+    sway: 0,
+    surge: 0,
+    bodyLift: 0,
+    pedal: 0,
+    shoulderCheck: 0,
+    rejoining: false,
+    bladeAngle: 0.054,
+    ml: 250,
+    coffeeLeft: 2,
+    hasCup: true,
+    rain: 5.1959424304705815e-83,
+    localAssist: false,
+    lastGauge: 3,
+    awaitPower: false,
+    dome: false,
+    visor: false,
+    windowOpen: false,
+    smoking: false,
+    cig: null,
+    caffeine: 0.3643740969481075,
+    thrust: 0.500000000000582,
+    yawRate: 0.003251281408329085
+  },
+  model: 3,
+  modal: '',
+  time: 388.7543333333443,
+  morning: false,
+  boost: 255.38766666666118,
+  visits: {
+    'malibu-dunes': true,
+    'malibu-pier': true,
+    'malibu-point': true,
+    'malibu-lagoon': true
+  },
+  current: 'Dune Café',
+  paint: 16382975,
+  calls: 1,
+  triangles: 720
+}
+coffee sm 20.713803137409993 -8.000999167406485 0 Dune Café 1 720
+Dune Café 20.72294748398278 -8.000999167406485
+Breakwater Surf 20.684418120649426 -24.009665834078625
+Mariner Hotel 20.645888757316072 -40.01833250075077
+wharf sf 3 0 727158.4022629013 undefined 1 720
+sur route -300634.6474499432 -248583.5511624551 483450.9999985044 undefined 1 720
+pacific sm -310 231 0 undefined 1 720
+roofline route -14100.057483151626 -3066.0807420546635 15454.36 undefined 1 720
+Highway traffic with and without assist {
+  signals: [ 0, -1, 1 ],
+  passed: true,
+  minGap: 50.41168080994089,
+  separation: 5.8320553047914245
+}
+Distance walked to pier railing 221.72983922728713
+Dune driving and beach seat {
+  sat: true,
+  stood: true,
+  bank: 0.29956450545740726,
+  lift: 0.6510919124808149,
+  travel: 7.02992040446357
+}
+Sand ridge round trip {
+  peak: 1.417494772727082,
+  clearance: 0.30723890325138514,
+  error: 8.43769498715119e-15,
+  crest: 236,
+  samples: 182,
+  returned: 21.946501576452903
+}
+Footpath to the surf and back {
+  min: -0.03726329943858264,
+  max: 0.4752065865245223,
+  q: 0.05187993866644547,
+  swimming: true,
+  footprints: true,
+  y: -2.6283520659142665,
+  cam: -0.8891462223629141,
+  returned: 3.994650922583724
+}
+Cruise, driver-side approach, saves and indoor seating {
+  first: 0.000011574073749357247,
+  headingStep: 0.010460457247826183,
+  mismatch: 1.0850764731173967e-12,
+  lane: 4.383594519437632,
+  drift: 0.16687902790229023,
+  steps: 479,
+  out: -1.7800000000001897,
+  maxX: -0.393999999999911,
+  clear: true,
+  ml: 375,
+  burn: 0.005143163040833808,
+  entry: 0.06528001349162289,
+  seats: [ 1, 1 ]
+}
+California checks passed
+{
+  district: 'creek',
+  walk: true,
+  car: true,
+  spawn: true,
+  foot: true,
+  ids: [ 'creek', 'sf', 'sm' ]
+}
+[
+  'creek/sol',
+  'creek/ranch',
+  'creek/break',
+  'creek/barber',
+  'creek/boutique',
+  'creek/outlet'
+]
+[ 'sf/fog', 'sf/port', 'sf/tideline', 'sf/golden-gate' ]
+[
+  'sm/dune',
+  'sm/breakwater',
+  'sm/mariner',
+  'sm/dewey',
+  'sm/bubueys',
+  'sm/barber',
+  'sm/boutique',
+  'sm/outlet'
+]
+{ start: 15330, end: 18566, id: 'creek', auto: false }
+Manual and assisted junctions, both directions and obstructed street passed
+Solstice Café · Oat milk latte, Turkey club · $18.63 incl. $2.43 tip
+Short approach and live pedestrian overlap recovery passed
+All district interactions, saves and fast travel passed
+coast {
+  x: 2.08,
+  z: 0,
+  angle: 0,
+  speed: 0,
+  selection: 0,
+  paused: false,
+  mode: 0,
+  meshes: 38,
+  info: { frame: 8, calls: 162, triangles: 633031, points: 0, lines: 0 }
+}
+town {
+  x: 32,
+  z: -77,
+  angle: -1.5707963267948966,
+  speed: 0,
+  selection: 0,
+  paused: false,
+  mode: 1,
+  meshes: 38,
+  info: { frame: 9, calls: 146, triangles: 626141, points: 0, lines: 0 }
+}
+beach {
+  x: -22,
+  z: 12,
+  angle: 1.08,
+  speed: 0,
+  selection: 0,
+  paused: false,
+  mode: 2,
+  meshes: 38,
+  info: { frame: 10, calls: 83, triangles: 487363, points: 0, lines: 0 }
+}
+{
+  x: 79.04,
+  z: -2728.69120068015,
+  angle: 0,
+  speed: 64.8936454546344,
+  selection: 0,
+  paused: false,
+  mode: 0,
+  meshes: 38,
+  info: { frame: 10, calls: 83, triangles: 487363, points: 0, lines: 0 }
+}
+Checks passed

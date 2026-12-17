@@ -1,0 +1,86 @@
+{
+  "repo": "https://github.com/makehumancommunity/mpfb2",
+  "tree": "0bf1118c5918b60c6f86c7ad7f05fa3cf1012613",
+  "files": {
+    "chin-height-incr": {
+      "path": "src/mpfb/data/targets/chin/chin-height-incr.target.gz",
+      "sha256": "4f05b61b39266801b0a333c208d274ff109250fe9e4512c486a455806878e15c"
+    },
+    "chin-prominent-incr": {
+      "path": "src/mpfb/data/targets/chin/chin-prominent-incr.target.gz",
+      "sha256": "e0d5ec5e213b88719def0f43ddaa7107796fc02f7447e2b2f140d9fe513a6ac8"
+    },
+    "chin-width-incr": {
+      "path": "src/mpfb/data/targets/chin/chin-width-incr.target.gz",
+      "sha256": "68764b6ec7c923597beaaf643f71c41f00c93639d9bb522c169c279db2ad299e"
+    },
+    "eyebrows-angle-up": {
+      "path": "src/mpfb/data/targets/eyebrows/eyebrows-angle-up.target.gz",
+      "sha256": "87bcf04d2bc5aad60d5a403c00eda5ec567141fc38fe6a19f8c65994ba7633b5"
+    },
+    "eyebrows-trans-up": {
+      "path": "src/mpfb/data/targets/eyebrows/eyebrows-trans-up.target.gz",
+      "sha256": "fdaf3fb2ee5d1790202ede605d097e7666567237f1ab62a90729f72df0c16c52"
+    },
+    "head-age-incr": {
+      "path": "src/mpfb/data/targets/head/head-age-incr.target.gz",
+      "sha256": "ea5b7b9404daa1f6b8ea14a11a0e8ae6a082e98d0d65f63cc2150057a168e396"
+    },
+    "l-cheek-bones-incr": {
+      "path": "src/mpfb/data/targets/cheek/l-cheek-bones-incr.target.gz",
+      "sha256": "ea5aa60abcc2926e61cdabf5d40701c2b23b3f8027f949cea0b80bcbc55df301"
+    },
+    "l-cheek-volume-incr": {
+      "path": "src/mpfb/data/targets/cheek/l-cheek-volume-incr.target.gz",
+      "sha256": "75bf330b96d0036c46f779ed003782c7380c77dd06c14fd80f1fa20a5093fee1"
+    },
+    "l-eye-corner1-up": {
+      "path": "src/mpfb/data/targets/eyes/l-eye-corner1-up.target.gz",
+      "sha256": "d5457c638d76baeeb3b921bff1af2a8f142c1ae495c4d6510e3d94651aef48c9"
+    },
+    "l-eye-height2-incr": {
+      "path": "src/mpfb/data/targets/eyes/l-eye-height2-incr.target.gz",
+      "sha256": "2ad24113bdd67f07870cb0298d0b0732ab5185b11f890946212c4cbb19845e34"
+    },
+    "mouth-angles-up": {
+      "path": "src/mpfb/data/targets/mouth/mouth-angles-up.target.gz",
+      "sha256": "81fb84776356e4f1f1f99bd6f7d16707f385568ed585df4d1826de8ff76e778f"
+    },
+    "mouth-lowerlip-volume-incr": {
+      "path": "src/mpfb/data/targets/mouth/mouth-lowerlip-volume-incr.target.gz",
+      "sha256": "6eefdf010318ac86aa59aeefffdf1f7e566f280a04e9843003b0543b4dc99179"
+    },
+    "mouth-scale-horiz-incr": {
+      "path": "src/mpfb/data/targets/mouth/mouth-scale-horiz-incr.target.gz",
+      "sha256": "3bd6ff8195f77f0bcb586f3efec0eea1ae615eecba516e4d121025e40ed0ead2"
+    },
+    "mouth-upperlip-volume-incr": {
+      "path": "src/mpfb/data/targets/mouth/mouth-upperlip-volume-incr.target.gz",
+      "sha256": "e11c109910b3941d5b6c809f6a1c28c12bf08f67f5c126d109002c1aacd43ef6"
+    },
+    "nose-scale-depth-incr": {
+      "path": "src/mpfb/data/targets/nose/nose-scale-depth-incr.target.gz",
+      "sha256": "49f63b72f04f637ed38061acce579c0948d29175d949bf21e6bfed354c0a10bf"
+    },
+    "nose-scale-horiz-incr": {
+      "path": "src/mpfb/data/targets/nose/nose-scale-horiz-incr.target.gz",
+      "sha256": "ba550cc15c894a4412bb368acc92bd6ad94bbb63d0135c561fe30230ef6344bd"
+    },
+    "r-cheek-bones-incr": {
+      "path": "src/mpfb/data/targets/cheek/r-cheek-bones-incr.target.gz",
+      "sha256": "c608528b9e5e1c670179cfb502dab3d9478a77bb942f7c8186cd072a7369e9b9"
+    },
+    "r-cheek-volume-incr": {
+      "path": "src/mpfb/data/targets/cheek/r-cheek-volume-incr.target.gz",
+      "sha256": "4df3e61e843c2d3381ef534e90d347b6b8ea763428d69eba8ef2ed5ab0affb8c"
+    },
+    "r-eye-corner1-up": {
+      "path": "src/mpfb/data/targets/eyes/r-eye-corner1-up.target.gz",
+      "sha256": "c8d410a2b33f42cbbbe6483bf51766a9148f672a1409954fb7addc95b8415d3d"
+    },
+    "r-eye-height2-incr": {
+      "path": "src/mpfb/data/targets/eyes/r-eye-height2-incr.target.gz",
+      "sha256": "22fce2f25e349ab9f2beff8e3a4b54bda757535169afcfa0b4d022548f14494e"
+    }
+  }
+}

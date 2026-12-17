@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "locals": [
+    {"name":"Mai","top":"#be5938","jeans":"#405465","height":0.96},
+    {"name":"Rudy","top":"#e9dbbc","jeans":"#404543","height":1.025},
+    {"name":"Jules","top":"#408277","jeans":"#3c4352","height":1.01},
+    {"name":"Anya","top":"#7493ae","jeans":"#65534f","height":0.94}
+  ],
+  "first":"You're on {side}. Head back to {main} for the coast road.",
+  "again":"See you around. Enjoy the drive!"
+}

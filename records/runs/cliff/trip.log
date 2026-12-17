@@ -1,0 +1,23 @@
+{"local":{"x":-106.93012554413872,"z":-289.8535393218044},"s":600352.1084375001,"auto":true,"parked":false,"turn":false,"speed":0.42500000000000004,"toast":"Hands-free · G to disengage"}
+{"local":{"x":171.22177193127573,"z":806.2657921218779},"d":1137.5699585306647,"s":600559.87,"dir":1,"auto":true,"blocked":0,"parked":false,"turn":false,"speed":17.8,"toast":"Hands-free · G to disengage"}
+{"local":{"x":836.3427991387434,"z":1719.5032993105706},"d":2781.385999112994,"s":600559.87,"dir":1,"auto":true,"blocked":0,"parked":false,"turn":false,"speed":17.8,"toast":"Hands-free · G to disengage"}
+{"local":{"x":-646.9833046052372,"z":1852.546652932011},"d":4462.481224726405,"s":600559.87,"dir":1,"auto":true,"blocked":0,"parked":false,"turn":false,"speed":17.8,"toast":"Hands-free · G to disengage"}
+{"local":{"x":-1758.154659333697,"z":2152.7895414474187},"d":5787.615383436988,"s":600559.87,"dir":1,"auto":true,"blocked":0,"parked":false,"turn":false,"speed":10.572449659717448,"toast":"Hands-free · G to disengage"}
+{"local":{"x":-1838.8096859239158,"z":2156.9148637509206},"s":600559.87,"auto":false,"parked":false,"turn":false,"speed":0,"toast":"Natural Bridges · F to step out · L for the trail · G to return"}
+{"local":{"x":-1840.0778047158383,"z":2158.214815569052},"s":600559.87,"auto":false,"walk":6,"goal":{"x":-1845.7324946820736,"z":2162.7781522604637},"parked":true,"turn":false,"speed":0,"toast":"On foot · drag or use arrows to look around"}
+{"local":{"x":-1871.2555243544048,"z":2165.794149726513},"s":600559.87,"auto":false,"parked":true,"turn":false,"speed":0,"toast":"Path blocked · move to clear ground and press G"}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.evaluate: Error: arch {"local":{"x":-1871.2555243544048,"z":2165.794149726513},"s":600559.87,"auto":false,"parked":true,"turn":false,"speed":0,"toast":"Path blocked · move to clear ground and press G"}
+    at check (http://127.0.0.1:5767/src/play.js:7236:45)
+    at window.bywayTest (http://127.0.0.1:5767/src/play.js:7259:11)
+    at eval (eval at evaluate (:377:30), <anonymous>:1:17)
+    at UtilityScript.evaluate (<anonymous>:379:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:47)
+    at /workspace/coastline/lab/cliffTrip.mjs:104:26 {
+  log: []
+}
+
+Node.js v24.22.3

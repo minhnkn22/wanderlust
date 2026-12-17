@@ -1,0 +1,191 @@
+#telemetry .readout,
+#vdata,
+#quick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#velocity {
+  font: 500 clamp(37px, 7.8vh, 76px)/0.93 Barlow;
+  letter-spacing: -3px;
+}
+#telemetry .readout span,
+#telemetry small {
+  font-size: 11px;
+  color: #a9bed1;
+  letter-spacing: 0.04em;
+}
+#telemetry .dashmodel {
+  display: grid;
+  gap: 4px;
+}
+.dashmodel strong {
+  font-size: clamp(15px, 1.6vw, 19px);
+}
+#telemetry .dashmodel small {
+  font-size: 14px;
+  letter-spacing: 0;
+}
+#soc {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font-size: 16px;
+  color: #84e5b9;
+}
+#soc i {
+  margin: 0;
+  padding: 2px;
+  height: 13px;
+  width: 31px;
+  transform: none;
+  border: 1px solid #6bb69d;
+  border-radius: 3px;
+  background: none;
+}
+#soc i:before {
+  display: block;
+  content: '';
+  height: 100%;
+  width: var(--soc);
+  background: currentColor;
+}
+#studio {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+#turntable,
+#plinth {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 116%;
+  height: 100%;
+  object-fit: contain;
+  transform: translate(-50%, -50%) scaleY(-1);
+  cursor: grab;
+  touch-action: none;
+}
+#turntable:active {
+  cursor: grabbing;
+}
+#plinth {
+  top: 73%;
+  height: 25%;
+  background: radial-gradient(
+    ellipse,
+    #080f1e8a 5%,
+    #8ca8c33a 45%,
+    transparent 71%
+  );
+}
+#vdata {
+  gap: 4px;
+  border-top: 1px solid #fff2;
+  padding: 14px 0;
+}
+#vdata div {
+  display: grid;
+  gap: 7px;
+}
+#vdata b {
+  font-size: clamp(12px, 1.34vw, 16px);
+}
+#deck #arcade {
+  background: radial-gradient(ellipse at top left, #41305c, #182539 74%);
+  gap: 14px;
+}
+#arcadeTabs {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+}
+#deck #arcadeTabs button {
+  font-size: 15px;
+  padding: 9px 18px;
+}
+#board {
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+  width: min(86%, 372px);
+  height: 68%;
+}
+#deck #board button {
+  font-size: clamp(16px, 3vh, 27px);
+  background: #e0dbff1c;
+  color: #b197d5;
+}
+#deck #board button.flipped {
+  background: #8361df;
+  color: white;
+}
+#deck #board button:disabled {
+  background: #116a62;
+  opacity: 1;
+}
+#deck #board.race {
+  display: flex;
+}
+#deck #launch {
+  width: 100%;
+}
+#arcMsg {
+  font-size: 14px;
+  text-align: center;
+}
+#signals {
+  position: fixed;
+  top: 15vh;
+  left: 50%;
+  display: flex;
+  gap: 22vw;
+  transform: translateX(-50%);
+  font-size: 28px;
+  color: #81ffae;
+  text-shadow: 0 0 12px #56f699;
+}
+#signals span {
+  opacity: 0;
+}
+#signals.both span,
+#signals.left span:first-child,
+#signals.right span:last-child {
+  opacity: 1;
+}
+#lanes,
+#studio small {
+  display: none;
+}
+#studio.tracking #lanes {
+  display: block;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  mask-image: linear-gradient(transparent, #000 13%, #000 85%, transparent);
+}
+#studio.tracking #plinth {
+  display: none;
+}
+#studio.tracking #turntable {
+  top: 61%;
+  width: 87%;
+  height: 78%;
+  pointer-events: none;
+}
+#studio.tracking small {
+  display: block;
+  position: absolute;
+  bottom: 2%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 10px;
+  color: #9ff4da;
+  background: #09213de0;
+  white-space: nowrap;
+  border-radius: 15px;
+  font-weight: bold;
+}

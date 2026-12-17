@@ -1,0 +1,86 @@
+#window #ledger {
+  width: min(540px, 84vw);
+  text-align: left;
+  color: #f8fbff;
+}
+#window #ledger {
+  background: linear-gradient(145deg, #182e3c, #0d1823);
+  overflow: auto;
+  max-height: 92vh;
+}
+#window #ledger h1 {
+  font: 650 34px Inter;
+  letter-spacing: -1px;
+  margin: 6px 0 16px;
+}
+#ledger small {
+  color: #abdbd0;
+  font: 650 11px Inter;
+  letter-spacing: 1px;
+}
+#window #ledger :is(.ledgerBar, #players, li) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  margin: 10px 0;
+}
+#window #ledger #players {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+#window #ledger :is(.ledgerBar, #players, li) button {
+  width: auto;
+  color: #eef6ff;
+  background: #ffffff12;
+  border: 1px solid #ffffff13;
+  font: 600 13px Inter;
+  padding: 9px 13px;
+  margin: 0;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+#window #ledger :is(li.earned button, #continue, #add) {
+  color: #102630;
+  background: #a8ebd9;
+}
+#window #ledger button:hover:enabled {
+  background: #ffd978;
+  color: #122536;
+}
+#ledger ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: 43vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+#window #ledger li {
+  margin: 0;
+  padding: 9px 6px;
+  border-top: 1px solid #ffffff17;
+  font: 500 15px Inter;
+}
+#ledger li span {
+  font-style: normal;
+  color: #a8ebd9;
+}
+#ledger li b {
+  flex: 1;
+}
+#window #ledger p {
+  font: 500 13px/1.5 Inter;
+  color: #c0cad7;
+  max-width: 45ch;
+  margin: 16px 0 0;
+}
+#window #ledger input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px;
+  border-radius: 8px;
+}
+#window #ledger [hidden] {
+  display: none !important;
+}

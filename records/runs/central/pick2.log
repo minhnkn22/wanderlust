@@ -1,0 +1,4 @@
+PICK ["152,131,127,255","","Mesh","ShaderMaterial",null,1,1025,"",[0,0,0],[-199622.7551058699,2.9860226757578503,-127036.19588785306],"varying vec3 v;\n    void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(positio"]
+PICK ["0,0,0,255","Terrain surface","Mesh","MeshLambertMaterial","ffffff",1,289,"",[0,0,0],[0,0,0],null]
+PICK [[5.782976312825472,"","Mesh","MeshStandardMaterial","9da1a5",1,288,"",[0,0,0],[0,0,0]],[6.199351624033008,"Terrain surface","Mesh","MeshLambertMaterial","ffffff",1,289,"",[0,0,0],[0,0,0]],[65.81260310053185,"","Mesh","ShaderMaterial",null,1,43681,"",[0,0,0],[-199622.7551058699,-26.91135741148748,-127036.19588785306]],[842.6112682507851,"","Mesh","ShaderMaterial",null,1,1025,"",[0,0,0],[-199622.7551058699,2.9860226757578503,-127036.19588785306]]]
+shellRoad { calls: 127, triangles: 570716, error: 0, hour: 16.4072222222222 }

@@ -1,0 +1,36 @@
+# Wanderlust · Project state
+
+**Current playable milestone — Bush Street, San Francisco**  
+**Baseline tag — `bush-street-01`**  
+**Home — [minhnkn22/wanderlust](https://github.com/minhnkn22/wanderlust) · private**
+
+## Start here
+
+Read [the vision](VISION.md), [engineering rules](AGENTS.md), [engine decision](ARCHITECTURE.md) and [world-building guide](WORLD_BUILDER.md). The [development log](DEVELOPMENT_LOG.md) links to evidence. [Backup and recovery](BACKUP.md) explains what to save and how to restore it.
+
+Wanderlust is a free-roaming California road trip. The player chooses when to drive, get out, sit, eat, sleep or turn back. The northbound destination gives the trip direction. The coast and the ordinary moments along the way are the main experience. Keep the game enjoyable on everyday laptops. Stay with free, licensed assets and browser-native Three.js first. Keep measured world data and simulation portable for later renderer experiments.
+
+## What runs
+
+- **Opening.** Character creation, Dewey Street, Bubuey's patio breakfast, Santa Monica and the highway. The default white Model Y has the FRANK plate. The character has a separate name.
+- **The drive.** Highway 1 toward Fort Point with regional scenery, optional excursions, traffic, manual handling presets and Autopilot. The guide, travel album and checkpoints invite detours. See [roadbook](lab/roadbook.md), [Central Coast](lab/central.md), [vehicle dynamics and King City](lab/roadDynamics.md).
+- **On foot.** Hotel and shop visits, meals, rest, activities, customization, personal needs and local profiles. Player progress lives in browser storage. No player's save, login or account credentials belong in this repository.
+- **Newest block.** At 775 Bush Street, feet and tires use the rendered district pavement. The hotel lobby stays level. The player can step up from the street and Autopilot can parallel park, check in and leave. [Evidence and limits](lab/bushStreet.md).
+
+## Run and check
+
+Use Node 24 with npm. Run `npm ci`, then `npm run dev`. Use the development URL printed by Vite. Append `?district=sf&stop=golden-gate` for the hotel or `?mile=116.34&view=driver` for the highway. Press **G** for assistance and **T** to explore.
+
+Run `npm run test:handling`, `node lab/opening.mjs` and `npm run build`. The full regression command is `npm test`. Browser checks require Chromium, installed via `npx playwright install chromium` if absent. The static build is in `dist/`. The standalone game is `dist/Wanderlust.html`.
+
+## Where to continue
+
+1. Extend the measured SF street approach beyond the hotel. Compare the opposite frontage, block ends and crests to references. Test both manual and assisted departures and a second independent street pack.
+2. Revisit the complete Santa Monica departure and San Francisco arrival with matched dawn, noon, dusk and night views. Check both cockpit and on-foot cameras. Record cost on a representative integrated GPU.
+3. Use the [route comparisons](lab/benchmarks/README.md) to prioritize uncovered or weak miles, then apply the proven recipes to other places. Keep the California drive first. Tokyo, Seoul and the Gold Coast remain future destinations.
+
+**Fidelity limits.** Geographic coverage and polish vary. The 4.7% Bush Street grade is an estimate. Neighbors, interiors and car geometry include artistic reconstructions. The current game is a playable prototype. A full street-by-street survey, production photorealism, universal driving reliability and representative hardware performance remain open.
+
+## Maintenance
+
+Update this page and the development log in the same commit as each milestone. Keep the current facts here, the history in the log and the implementation evidence in the lab. Record what was actually tested and what remains unknown.

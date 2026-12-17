@@ -1,0 +1,50 @@
+<link rel="icon" href="data:," />
+<body style="margin: 0">
+  <script type="module">
+    import * as T from 'three'
+    import { cliff } from '/src/cliffRoute.js'
+    import { cliffTrees } from '/src/cliffTrees.js'
+    const s = new T.Scene()
+    s.background = new T.Color(0x8dcde5)
+    s.fog = new T.FogExp2(0xcfe4ee, 0.0024)
+    const light = new T.DirectionalLight(0xffe1aa, 2.2)
+    light.position.set(-16, 11, 16)
+    s.add(light, new T.HemisphereLight(0xfffaff, 0xbcad94, 2))
+    import { bay } from '/src/bayRoute.js'
+    const site = new URLSearchParams(location.search).has('bay') ? bay : cliff
+    const g = new T.BufferGeometry()
+    g.setAttribute('position', new T.BufferAttribute(site.capPositions(), 3))
+    g.setIndex(site.cap.indices)
+    g.computeVertexNormals()
+    const base = new T.Mesh(
+      g,
+      new T.MeshLambertMaterial({ color: 0x95965c, side: T.DoubleSide }),
+    )
+    s.add(base)
+    const cam = new T.PerspectiveCamera(56, innerWidth / innerHeight, 0.1, 1800)
+    const renderer = new T.WebGLRenderer({ antialias: true })
+    renderer.setSize(innerWidth, innerHeight)
+    document.body.append(renderer.domElement)
+    const update = cliffTrees(s, site, false)
+    window.render = (x, y, z, tx, ty, tz) => {
+      if (site === bay) {
+        const eye = site.at(x, y),
+          target = site.at(z, tx)
+        x = eye.x
+        z = eye.z
+        y = site.terrainHeight(x, z) + 1.69
+        tx = target.x
+        tz = target.z
+        ty =
+          site.terrainHeight(tx, tz) +
+          (Math.hypot(tx - x, tz - z) > 15 ? 2 : 0.3)
+      }
+      const h = site === bay ? 0 : site.ground(tx, tz) - 10
+      cam.position.set(x, y + h, z)
+      cam.lookAt(tx, ty + h, tz)
+      update(x, z)
+      renderer.render(s, cam)
+      console.log(JSON.stringify(renderer.info.render))
+    }
+  </script>
+</body>

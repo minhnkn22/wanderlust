@@ -1,0 +1,16 @@
+{
+ "version":1,
+ "tunnels":[{"id":"gaviota","start":187368,"end":187512,"side":1,"width":7.4,"spring":2.55}],
+ "reaches":[
+ ["san-julian",192456,211500,"ranch",0,0.61],
+ ["el-jaro",211500,217860,"ranch",0,0.33],
+ ["harris",225816,233700,"ranch",0,0.26],
+ ["purisima-hills",233700,245976,"ranch",0,0.53],
+ ["santa-maria",253000,268960,"beds",0,0.7],
+ ["oso-flaco",271440,278800,"beds",0,0.84],
+ ["mesa",281610,287340,"beds",0,0.54],
+ ["arroyo-grande",287880,289920,"beds",-1,0.43],
+ ["monarch",294414,294960,"grove",-1,0.96],
+ ["avila",303900,309420,"ranch",1,0.54]
+ ]
+}

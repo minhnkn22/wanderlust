@@ -1,0 +1,24 @@
+Transfer from approach {
+  id: 'king',
+  s: 315400,
+  auto: false,
+  walk: false,
+  action: undefined,
+  bay: undefined,
+  tank: 77.96170076349681,
+  plug: false,
+  charging: undefined
+}
+Reading king
+station [ 423, 1640163, 0 ]
+Early disconnect {
+  id: 'king',
+  s: 315400,
+  auto: false,
+  walk: true,
+  action: undefined,
+  bay: 8,
+  tank: 86.76669650353918,
+  plug: false,
+  charging: undefined
+}

@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "units": "metres",
+  "shell": {"id":"waterfront","width":16,"depth":12,"facadeX":14,"counterX":22.4,"staffX":23.19,"floor":0.123,"opening":2.2},
+  "rooms":{
+    "cafe":{"welcome":"The cold brew is ready. Grab a seat or take it along for the drive.","tables":[16.9,20.35],"menu":["coffee","tip","meal","water","restroom"],"pin":"C"},
+    "surf":{"welcome":"We do vinyl wraps out back. The boards by the window show the three finishes.","boards":[16,17.1,18.2],"menu":["pacific","sunset","pearl","original"],"pin":"S"},
+    "hotel":{"welcome":"Welcome in. When would you like your wake-up call?","sofaX":18,"menu":["morning","evening","night"],"pin":"H"}
+  },
+  "actions":{
+    "coffee":{"type":"order","item":"coffee"},
+    "tip":{"type":"tip","label":"Ask for a local tip"},
+    "meal":{"type":"order","item":"meal"},
+    "water":{"type":"order","item":"water"},
+    "restroom":{"type":"restroom","label":"Use the restroom"},
+    "pacific":{"type":"wrap","label":"Pacific blue","color":"#129ecf"},
+    "sunset":{"type":"wrap","label":"Sunset orange","color":"#f25b1d"},
+    "pearl":{"type":"wrap","label":"Pearl white","color":"#e3eae7"},
+    "original":{"type":"wrap","label":"Original paint"},
+    "morning":{"type":"rest","label":"Rest until morning","hour":8},
+    "evening":{"type":"rest","label":"Rest until sunset","hour":17.4},
+    "night":{"type":"rest","label":"Rest until 10 PM","hour":22}
+  }
+}

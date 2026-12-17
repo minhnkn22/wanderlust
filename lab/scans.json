@@ -1,0 +1,111 @@
+{
+  "scuba_suede": {
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/scuba_suede",
+    "artists": [
+      "colormass",
+      "Rico Cilliers"
+    ],
+    "maps": {
+      "Diffuse": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/scuba_suede/scuba_suede_diff_1k.jpg",
+        "md5": "afacab8f1c8dcc0d5f3c026b0c2e01f1",
+        "size": 784559,
+        "sha256": "ec8af4e3cfa5a1ec30fd9fb116e1821bca1e847d7458ebd9a1ad49254a817c3f"
+      },
+      "nor_gl": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/scuba_suede/scuba_suede_nor_gl_1k.jpg",
+        "md5": "6fa818a8d12f1e4f1c804c63933a7a9e",
+        "size": 903089,
+        "sha256": "7b2a30665892b7e02d309487a5f7729adc8ddf46fe12086cb14a2917a4b7a68e"
+      },
+      "arm": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/scuba_suede/scuba_suede_arm_1k.jpg",
+        "md5": "2c9bf3c74ae655fd0b5e0deded6e5a3e",
+        "size": 1065772,
+        "sha256": "adcd86eb143eebba03599306dec754e7db2d5a2e4731ee1202314e09b4981cb6"
+      }
+    }
+  },
+  "fabric_leather_02": {
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/fabric_leather_02",
+    "artists": [
+      "Rob Tuytel"
+    ],
+    "maps": {
+      "Diffuse": {
+        "size": 663390,
+        "md5": "35256026fcf2734d558ee2aa8f939c10",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/fabric_leather_02/fabric_leather_02_diff_1k.jpg",
+        "sha256": "97ba9480c7619efc9b8c08202c3e3773d1dd532dacce4dfe97f86e95339cf132"
+      },
+      "nor_gl": {
+        "size": 170918,
+        "md5": "1600b3fed674702eaa350cd627278a0f",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/fabric_leather_02/fabric_leather_02_nor_gl_1k.jpg",
+        "sha256": "2652ece55bd2780be1e16fb5ebc4171b139da45bcf9839a161b9ae236534e471"
+      },
+      "arm": {
+        "size": 353873,
+        "md5": "a1e746c80203a76940eb8aa7fec8d4cf",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/fabric_leather_02/fabric_leather_02_arm_1k.jpg",
+        "sha256": "f382e758ffe898725a8df81b8a244461889bca24592a909c7ad7196368e0c67e"
+      }
+    }
+  },
+  "asphalt_07": {
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/asphalt_07",
+    "artists": [
+      "Charlotte Baglioni"
+    ],
+    "maps": {
+      "Diffuse": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_07/asphalt_07_diff_1k.jpg",
+        "md5": "b9b53264d0cbb34746baead9aa626028",
+        "size": 912821,
+        "sha256": "ac1dd04834e969f76c63773fd3ce7fba75727e36abd4bddb2fbeb06098e0f810"
+      },
+      "nor_gl": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_07/asphalt_07_nor_gl_1k.jpg",
+        "md5": "b0492541bca15767018ed1cc23d102b4",
+        "size": 1161422,
+        "sha256": "63543f5c0cee136adfb748622227a11ce53d4de0bf65eb23098a0711de353893"
+      },
+      "arm": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_07/asphalt_07_arm_1k.jpg",
+        "md5": "c311a5a8a5e95c82db6f40ab35901500",
+        "size": 621721,
+        "sha256": "f2dd36fc9ec982642a6e079ba76f33805d5d20adb9a19e46a0ed88dc445e6d0e"
+      }
+    }
+  },
+  "yellow_stone_wall": {
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/yellow_stone_wall",
+    "artists": [
+      "Sơn Nguyễn"
+    ],
+    "maps": {
+      "Diffuse": {
+        "size": 918708,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/yellow_stone_wall/yellow_stone_wall_diff_1k.jpg",
+        "md5": "16d5a1d3061450807e9aec0057c6d980",
+        "sha256": "91f57b58546be8dccc4921d79d166983a4d8a5dcb77075ab792afb13b4eb1efb"
+      },
+      "nor_gl": {
+        "size": 1140665,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/yellow_stone_wall/yellow_stone_wall_nor_gl_1k.jpg",
+        "md5": "87165c790fae45c01109628b1ff9a832",
+        "sha256": "8c9d573cc4886079251a0a60f5bbf45004df09e6ecb01d3fa9a3a5a8f2395afb"
+      },
+      "arm": {
+        "size": 676352,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/yellow_stone_wall/yellow_stone_wall_arm_1k.jpg",
+        "md5": "aeba8d2b48e8c87bed330b1d161769f8",
+        "sha256": "e8ce778462be4b2e16478ec8a128371d2672a318c742e8a56f462291b348e6da"
+      }
+    }
+  }
+}

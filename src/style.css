@@ -1,0 +1,329 @@
+@import '@fontsource/barlow/latin-500.css';
+@import '@fontsource/barlow/latin-700.css';
+@import '@fontsource/barlow/latin-900-italic.css';
+@import '@fontsource/barlow-condensed/latin-700-italic.css';
+@import '@fontsource/barlow-condensed/latin-600.css';
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #18212d;
+  color: white;
+  overflow: hidden;
+  font:
+    500 16px Barlow,
+    sans-serif;
+  user-select: none;
+}
+canvas {
+  display: block;
+}
+#game {
+  cursor: grab;
+}
+#game:active {
+  cursor: grabbing;
+}
+#hud,
+#panel {
+  position: fixed;
+  inset: 0;
+}
+#hud {
+  pointer-events: none;
+  --margin: clamp(20px, 2.85vw, 58px);
+  background: linear-gradient(
+    #11112229,
+    transparent 18%,
+    transparent 69%,
+    #080c1740 88%,
+    #080c17a3
+  );
+  text-shadow: 0 2px 7px #13142555;
+}
+header,
+nav,
+.logo,
+aside,
+#hints,
+#hints > span,
+#speedline,
+.row {
+  display: flex;
+  align-items: center;
+}
+header {
+  position: absolute;
+  inset: 4.3vh var(--margin) auto;
+  justify-content: space-between;
+}
+.logo {
+  font: 900 italic clamp(21px, 2.1vw, 38px) Barlow;
+  letter-spacing: -0.035em;
+}
+i {
+  display: block;
+  height: 0.75em;
+  width: 0.21em;
+  margin-right: 0.115em;
+  transform: skewX(-22deg);
+  background: #ffdf63;
+}
+i:nth-child(2) {
+  background: #ff983c;
+}
+i:last-child {
+  background: #ff5743;
+  margin-right: 0.31em;
+}
+nav {
+  gap: 10px;
+  pointer-events: auto;
+}
+button {
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: white;
+  background: #171b2880;
+  border: 1px solid #ffffff47;
+  backdrop-filter: blur(14px);
+  transition: background 0.2s;
+}
+nav button {
+  border-radius: 100%;
+  width: 44px;
+  height: 44px;
+}
+nav button:hover {
+  background: #131b2ae3;
+}
+svg {
+  width: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+aside {
+  position: absolute;
+  bottom: 5vh;
+  left: var(--margin);
+  align-items: end;
+  gap: 19px;
+}
+#map {
+  width: clamp(126px, 12.1vw, 218px);
+  border: 2px solid #ffffffe3;
+  border-radius: 100%;
+  box-shadow: 0 4px 18px #08132445;
+}
+#place {
+  margin-bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+#district,
+small,
+#model {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.17em;
+  font-weight: 700;
+}
+#district,
+small {
+  color: #ffda68;
+}
+#street {
+  font: italic 700 clamp(23px, 2vw, 36px) 'Barlow Condensed';
+}
+#drive {
+  position: absolute;
+  right: var(--margin);
+  bottom: 5vh;
+  text-align: right;
+}
+#speedline {
+  justify-content: flex-end;
+  gap: 14px;
+  transform: skew(-8deg);
+  margin-right: 5px;
+}
+#speed {
+  font: 700 italic clamp(78px, 7.5vw, 146px)/0.9 'Barlow Condensed';
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+#speedline div {
+  font: 600 18px 'Barlow Condensed';
+  line-height: 1;
+  letter-spacing: 0.08em;
+  display: grid;
+  gap: 7px;
+  justify-items: center;
+  padding-top: 10px;
+}
+#gear {
+  background: #ffd75f;
+  padding: 3px 8px;
+  color: #171b24;
+  border-radius: 4px;
+  text-shadow: none;
+}
+#meter {
+  display: flex;
+  transform: skew(-20deg);
+  gap: 3px;
+  margin: 12px 0 10px;
+}
+#meter span {
+  background: #ffffff52;
+  width: clamp(4px, 0.43vw, 9px);
+  height: 10px;
+}
+#meter span:nth-last-child(-n + 4) {
+  background: #ff604eb0;
+}
+#meter span.on {
+  background: #ffda68;
+}
+#model {
+  font-size: 13px;
+}
+#hints,
+#toast {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  transition: opacity 0.5s;
+}
+#hints {
+  bottom: 5vh;
+  gap: 1.65vw;
+  font-size: 14px;
+}
+kbd {
+  display: inline-block;
+  font: 700 12px Barlow;
+  min-width: 23px;
+  text-align: center;
+  padding: 3px 5px;
+  margin-right: 3px;
+  border: 1px solid #ffffff9e;
+  background: #20212c65;
+  border-radius: 5px;
+  text-transform: uppercase;
+}
+kbd:last-child {
+  margin-right: 8px;
+}
+#toast {
+  top: 12vh;
+  opacity: 0;
+  background: #141928b3;
+  border-radius: 24px;
+  padding: 10px 20px;
+  font-weight: 700;
+  backdrop-filter: blur(12px);
+}
+#panel {
+  background: #090f1a99;
+  backdrop-filter: blur(12px);
+  display: grid;
+  place-items: center;
+  overflow: auto;
+}
+#panel[hidden] {
+  display: none;
+}
+article {
+  width: min(92vw, 390px);
+  padding: 28px 16px;
+}
+h1 {
+  font: 700 italic 56px 'Barlow Condensed';
+  margin: 6px 0 20px;
+}
+.row {
+  justify-content: space-between;
+  padding: 10px 0;
+  border-top: 1px solid #ffffff38;
+}
+.row kbd:last-child {
+  margin-right: 0;
+}
+#resume {
+  margin-top: 28px;
+  width: 100%;
+  background: #ffda68;
+  color: #161b24;
+  font: 700 18px Barlow;
+  padding: 15px;
+  border-radius: 10px;
+}
+#resume:hover {
+  background: #ffe9ac;
+}
+@media (max-width: 1250px) {
+  #hints {
+    left: 55%;
+    gap: 12px;
+    font-size: 13px;
+  }
+  #hints > span:last-child {
+    display: none;
+  }
+}
+@media (max-width: 960px) {
+  #place {
+    display: none;
+  }
+  #hints {
+    left: 50%;
+  }
+}
+@media (max-width: 760px), (max-height: 500px) {
+  #hints {
+    display: none;
+  }
+  #map {
+    width: 100px;
+  }
+  nav button {
+    width: 36px;
+    height: 36px;
+  }
+  #drive {
+    transform: scale(0.75);
+    transform-origin: bottom right;
+  }
+}
+.logo::before,
+#styleStudio header strong::before,
+#prologue[data-scene='0'] strong::before {
+  content: '';
+  display: inline-block;
+  flex: none;
+  width: 1.23em;
+  height: 1.23em;
+  background: url('./assets/compass.svg') center/contain no-repeat;
+  vertical-align: -0.25em;
+  margin-right: 0.18em;
+  filter: drop-shadow(0 0.055em 0.065em #050e1e70);
+}
+.logo {
+  text-shadow:
+    0 0.06em 0.03em #0c1b2faa,
+    0 0.12em 0.4em #07142680;
+}
+#prologue[data-scene='0'] strong {
+  font-size: min(8.9vw, 144px);
+}
+#prologue .filmTitle small:before {
+  display: none;
+}

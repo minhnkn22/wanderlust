@@ -1,0 +1,149 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>Coastline • Realism Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111416;color:#f8f7ee;font:15px/1.5 Arial,sans-serif;--accent:#e4fb91;--muted:#afb5b7}main{width:min(1320px,94%);margin:auto;padding-bottom:60px}
+header,nav,.row,.bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header{padding:19px 0;border-bottom:1px solid #34393c;margin-bottom:26px}header b{font-size:20px;letter-spacing:-1px}svg{width:41px;color:var(--accent)}.push{margin-left:auto}small,output,.label{font:12px/1.5 monospace;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+h1,h2{font-size:clamp(30px,3.3vw,54px);letter-spacing:-.055em;line-height:1.05;margin:8px 0 18px;font-weight:500}h2{font-size:32px}p{margin:6px 0;color:#bec4c6;max-width:73ch}a{color:inherit;text-underline-offset:4px}button,label,.play{font:inherit;color:inherit;cursor:pointer;border:none;border-radius:24px;background:#262b2e;padding:9px 16px;transition:.16s;text-decoration:none}button:hover,label:hover{background:#434a4d}button[aria-pressed=true],.play{background:var(--accent);color:#131714}nav{margin-bottom:16px}.label{color:var(--accent)}
+figure{--split:33%;position:relative;margin:0;aspect-ratio:16/9;background:#262b2e;border-radius:12px;overflow:hidden;user-select:none}
+figure img,figure input{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}#left{clip-path:inset(0 calc(100% - var(--split)) 0 0)}figure input{opacity:0;margin:0;pointer-events:auto;cursor:ew-resize;touch-action:pan-y}
+figure:focus-within{outline:1px solid var(--accent)}i{position:absolute;width:2px;top:0;height:100%;left:var(--split);background:white;pointer-events:none}i:after{content:'‹  ›';position:absolute;left:1px;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:42px;height:42px;font:22px Arial;color:#111;background:white;border-radius:50%}
+figure span,.clip span{position:absolute;top:14px;left:14px;border-radius:5px;background:#111a;padding:6px 11px;font:12px monospace;letter-spacing:1px;pointer-events:none}figure span:nth-of-type(2){right:14px;left:auto;color:var(--accent)}
+.bar{padding:13px 0}section{border-top:1px solid #34393c;padding:32px 0;margin-top:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.clip{position:relative;border-radius:10px;overflow:hidden;background:#d5d8dc;text-align:center}
+video{max-height:455px;max-width:100%;display:block;margin:auto}strong{font-weight:500;color:var(--accent)}.info{margin:16px 0 26px}input{accent-color:var(--accent)}#scrub{flex:1;min-width:85px}#audit{margin:12px 0;display:block}#reset[hidden]{display:none}
+@media(max-width:800px){.grid{gap:7px}.copy{grid-template-columns:1fr}body{font-size:14px}small,output,.label{font-size:10px}nav{flex-wrap:nowrap;overflow:auto}button,label{padding:8px 11px;white-space:nowrap}.clip span,figure span{font-size:10px;left:7px;top:7px;padding:4px}.bar output{width:100%}header small{display:none}}
+
+#survey{display:none;position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
+.measure #survey{display:block}.measure i,.measure input{display:none}.measure span{opacity:0}
+#instructions{margin:10px 0;color:var(--accent)}#measurements[hidden]{display:none}
+</style>
+<main>
+<header><svg viewBox="0 0 60 30" fill="none" stroke="currentColor" stroke-width="4"><path d="M2 18Q10 10 20 18T40 18T59 18M2 26Q10 18 20 26T40 26T59 26M17 12a13 13 0 0 1 26 0"/></svg><b>Coastline</b><small> / Realism Lab</small><a class="push" href="#motion">Motion study</a><a class="play" id="play" href="./">Walk the dunes</a></header>
+<div class="label" id="site"></div><h1 id="title"></h1>
+<nav id="nav"></nav>
+<figure id="frame"><img id="right" alt="Current game render"><img id="left" alt="Previous game render"><span id="tag">BEFORE</span><span>LAB BUILD</span><i></i><input id="range" type="range" min="0" max="100" value="33" aria-label="Compare images"><canvas id="survey" width="1152" height="648"></canvas></figure>
+<div class="bar"><button id="before">Before</button><button id="both">Split</button><button id="after">After</button><button id="expand">Full screen</button><button id="measure">Measure</button><output class="push" id="stats"></output></div>
+<div id="measurements" class="row" hidden><p id="instructions"></p><button id="undo" class="push">Undo</button><button id="download">Save points</button></div>
+<div class="row"><p id="note"></p><label class="push" for="local">Compare local photo</label><input type="file" accept="image/*" id="local" hidden><button hidden id="reset">Clear</button></div>
+<section id="motion"><div class="label">02 &nbsp; / &nbsp; Character</div><h2>One stride at a time</h2>
+<div class="bar"><button id="walkLoop">Walk</button><button id="runLoop">Run</button><output id="pace" class="push"></output></div>
+<p class="info">The clips compare the previous release and the new build at their regular speeds on level ground. The camera follows the character. Slow the clips down to check the shoulders, hand swing and heel strike.</p>
+<div class="grid"><div class="clip"><video muted playsinline id="v1"></video><span id="speedA"></span></div><div class="clip"><video muted playsinline id="v2"></video><span id="speedB"></span></div></div>
+<div class="bar"><button id="toggle">Play</button><button id="slow">0.5×</button><input type="range" id="scrub" min="0" max="89" value="0" aria-label="Animation frame"><output id="counter"></output></div>
+<div class="grid copy"><div><strong id="metric"></strong><p>Maximum forward or sideways travel of either loaded ankle in a straight, level stride. The test samples 9–43% of a walk cycle and 5–16% of a run cycle. Values are rounded to millimetres.</p></div><div><strong>Carnegie Mellon motion capture</strong><p>Subject 02 supplies the weight shifts, forearm direction, neck motion and foot roll. A two-bone solve adapts the measured movement to this character and to the ground.</p></div></div>
+</section>
+<section class="grid copy"><div><div class="label">03 &nbsp; / &nbsp; Source study</div><h2>Reference desk</h2><p>The cabin is an independently modelled interpretation. Compare it to the <a href="https://www.tesla.com/modely" target="_blank" rel="noopener">Model Y photos</a> and <a href="https://www.tesla.com/ownersmanual/modely/en_us/GUID-A5F2B9D0-E7C8-40F5-9642-58F3657B123E.html" target="_blank" rel="noopener">manual</a>. Local photos stay in your browser and are cropped to fit. Match the camera angle before measuring landmarks. Save the point pairs before switching views.</p><p>Images use the same scenario inputs. The chase camera follows the surface height, so the framing changes when terrain is raised.</p></div>
+<div><div class="label">04 &nbsp; / &nbsp; Browser experiment</div><h2>Rendering check</h2><p>Time a 512 × 288 sky shader on this device. Results include synchronization overhead and use different completion methods. These timings cannot predict the game’s frame rate.</p><output id="audit">12 samples per API · median time</output><button id="run">Run local check</button></div></section>
+</main>
+<script>
+const lab=/*INPUT*/
+const $=id=>document.getElementById(id)
+$('play').href='./?walk='+encodeURIComponent(lab.site.id)
+if(location.protocol==='file:')$('play').hidden=true
+$('site').textContent=lab.site.label+'   /   '+lab.site.length+' m   /   Study 03'
+const labels={
+ seatleft:['Driver side','Facing the road','From the cockpit, switch to the driver’s window while heading south. Compare the seat, hands and steering wheel.'],
+ seatright:['Passenger side','Across the cabin','The same cockpit transition from the other side. Check the driver’s position relative to the two headrests.'],
+ sprint:['Run','Along the dune ridge','The same two seconds of running cover different distances. Watch both cycles in the motion study below.'],
+ drift:['Dunes','Wind across the dunes','On the next pass through Malibu, walk over the ridge. The grass is anchored to the same triangles that support the driver’s feet.'],
+ crest:['Crest','Above the surf','The same station and lateral offset, seen from the walking camera. Look at the slope below the shoes and the line of sight to the ocean.'],
+ grip:['Hands','Thumb contact and sunlight','The same wheel grip in close-up. Follow the thumb around the rim and inspect the shadow of the windshield pillar.'],
+ boardwalk:['Access','The beach entrance','The new rack and ocean-facing bench sit on the south side of the gap in the barrier. Approach the bench and press E.'],
+ cabin:['Sunset','From the driver’s seat','Follow the ambient strip around the corner, then check the horizon and steering clearance.'],
+ dash:['Dash','A continuous sweep','Look at the recessed vent, the carbon weave below it and the passenger mirror.'],
+ helm:['Wheel','The grip and the rim','Inspect the wrist angles, thumb grips, wheel stitching and the trouser folds.'],
+ rain:['Rain','Cabin in a squall','Check the sightline, highlight detail and contrast across the display.'],
+ entrance:['Gate','The path to the Pacific','Find the stone plinth, painted sign, bicycle rack and the break in the guardrail.'],
+ sunset:['Highway','The last light on the road','Look for the aggregate in the sun, edge drains and reflective markers.'],
+ cruiser:['Bikes','At the edge of the sand','Examine the cruiser frames, spokes, saddles and chainside cranks. The bicycles are scenery.'],
+ driver:['Exterior','Through the side glass','An exterior check for driver position. The exterior view uses a lighter cabin model.'],
+ trail:['Beach','Walking beside the surf','Watch the gulls, the new grass and the position of the shoe shadows.'],
+ walk:['Stride','Crossing the beach','Compare posture, stride length and the contact shadows under each shoe.']
+}
+let active,photo,measuring=false,first=null,points=[]
+const canvas=$('survey'),ctx=canvas.getContext('2d')
+function drawPoints(){
+ ctx.clearRect(0,0,1152,648)
+ const mark=(v,col)=>{
+  ctx.strokeStyle=col;ctx.lineWidth=3;ctx.beginPath();ctx.arc(...v,6,0,Math.PI*2);ctx.stroke()
+ }
+ for(const {a,b} of points){
+  ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.strokeStyle='white';ctx.lineWidth=1;ctx.stroke()
+  mark(a,'#ffc27c');mark(b,'#e4fb91')
+ }
+ const count=points.length
+ const rms=Math.sqrt(points.reduce((s,p)=>s+p.error**2,0)/Math.max(1,count))
+ $('instructions').textContent=(first?'Lab image · Click the same landmark.':(photo?'Reference':'Before')+' · Click a landmark.')+(count?'  '+count+' pairs · RMS offset '+rms.toFixed(1)+' px at 1152 × 648':'')
+ $('download').disabled=!count
+ slide(first?0:100)
+}
+function measure(on){
+ measuring=on;first=null
+ $('measurements').hidden=!on
+ $('frame').classList.toggle('measure',on)
+ $('measure').setAttribute('aria-pressed',on)
+ $('measure').textContent=on?'Finish measuring':'Measure'
+ for(const id of ['before','after','both','expand'])$(id).disabled=on
+ if(on)drawPoints();else slide(50)
+}
+$('measure').onclick=()=>measure(!measuring)
+canvas.onclick=e=>{
+ const rect=canvas.getBoundingClientRect()
+ const v=[Math.round((e.clientX-rect.left)*1152/rect.width),Math.round((e.clientY-rect.top)*648/rect.height)]
+ if(!first)first=v
+ else{points.push({a:first,b:v,error:Math.hypot(first[0]-v[0],first[1]-v[1])});first=null}
+ drawPoints()
+}
+$('undo').onclick=()=>{if(first)first=null;else points.pop();drawPoints()}
+$('download').onclick=()=>{
+ const a=document.createElement('a')
+ const file={site:lab.site.id,view:active,camera:lab.shots[active].after.camera,reference:photo?'local':'baseline',size:[1152,648],points}
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(file,null,2)],{type:'application/json'}))
+ a.download=lab.site.id+'-'+active+'-landmarks.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+function slide(x){$('range').value=x;$('frame').style.setProperty('--split',x+'%');$('tag').style.opacity=x<6?0:1}
+function select(k){
+ if(measuring)measure(false);points=[];active=k
+ const s=lab.shots[k],def=labels[k]||[k,k,'']
+ $('title').textContent=def[1];$('note').textContent=def[2]
+ $('right').src=s.b;$('left').src=photo||s.a
+ $('stats').textContent='Draw calls  '+s.before.calls+' → '+s.after.calls+'    /    '+(s.after.triangles/1e6).toFixed(2)+'M triangles across passes'
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k))
+}
+for(const k of [...new Set([...Object.keys(labels),...Object.keys(lab.shots)])]){
+ if(!lab.shots[k])continue
+ const b=document.createElement('button');b.dataset.k=k;b.textContent=labels[k]?.[0]||k;b.onclick=()=>select(k);$('nav').appendChild(b)
+}
+select($('nav').firstChild.dataset.k)
+$('range').oninput=e=>slide(e.target.value)
+$('before').onclick=()=>slide(100);$('after').onclick=()=>slide(0);$('both').onclick=()=>slide(50)
+$('expand').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('frame').requestFullscreen()
+function setPhoto(f){if(photo)URL.revokeObjectURL(photo);photo=f?URL.createObjectURL(f):null;$('tag').textContent=photo?'REFERENCE':'BEFORE';$('reset').hidden=!photo;select(active);slide(50)}
+$('local').onchange=e=>setPhoto(e.target.files[0]);$('reset').onclick=()=>{setPhoto(null);$('local').value=''}
+const a=$('v1'),b=$('v2')
+function cycle(mode){
+ pause()
+ const {old,now}=lab.modes[mode]
+ a.src=old.clip;b.src=now.clip
+ const speed=s=>Math.round(s.cadence)+' steps/min'
+ $('speedA').textContent='BEFORE · '+speed(old);$('speedB').textContent='LAB · '+speed(now)
+ const drift=s=>Math.max(...s.drift.flatMap(x=>[x[0],x[2]]))
+ $('metric').textContent='Ankle drift   '+drift(old)+' mm → '+drift(now)+' mm'
+ $('pace').textContent=old.speed.toFixed(2)+' → '+now.speed.toFixed(2)+' m/s'
+ for(const id of ['walk','run']) $(id+'Loop').setAttribute('aria-pressed',mode===id)
+ $('scrub').value=0
+ $('slow').setAttribute('aria-pressed','false')
+ a.playbackRate=b.playbackRate=1
+}
+$('walkLoop').onclick=()=>cycle('walk')
+$('runLoop').onclick=()=>cycle('run')
+cycle('run')
+function pause(){a.pause();b.pause();$('toggle').textContent='Play'}
+$('toggle').onclick=async()=>{if(!a.paused)return pause();if(a.ended||a.currentTime>=2.96)a.currentTime=0;b.currentTime=a.currentTime;await Promise.all([a.play(),b.play()]);$('toggle').textContent='Pause'}
+a.onended=pause
+$('slow').onclick=()=>{a.playbackRate=b.playbackRate=a.playbackRate===1?.5:1;$('slow').setAttribute('aria-pressed',a.playbackRate===.5)}
+$('scrub').oninput=e=>{pause();a.currentTime=b.currentTime=e.target.value/30}
+function sync(){const frame=Math.min(89,Math.round(a.currentTime*30));$('counter').textContent=(frame+1)+' / 90';if(!a.paused){$('scrub').value=frame;if(Math.abs(a.currentTime-b.currentTime)>.075)b.currentTime=a.currentTime}requestAnimationFrame(sync)}sync()
+/*BENCH*/
+$('run').onclick=async()=>{const text=[];$('run').disabled=true;$('audit').textContent='Running…';for(const api of ['WebGL 2','WebGPU']){try{text.push(api+' '+await probe(api))}catch(e){text.push(api+' unavailable');console.warn(e)}}$('audit').textContent=text.join('  /  ');$('run').disabled=false}
+</script></html>

@@ -1,0 +1,658 @@
+#playerShell.floating {
+  resize: none;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  min-width: 0;
+  min-height: 0;
+  max-height: none;
+  max-width: none;
+  aspect-ratio: 16/9;
+  border-radius: 13px;
+  box-shadow: 0 9px 40px #05091769;
+  background: none;
+}
+#playerShell.floating #screen {
+  overflow: hidden;
+  background: black;
+  border-radius: 13px;
+}
+#playerShell.floating #playerGrip {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  width: 100%;
+  height: 37px;
+  display: flex;
+  gap: 5px;
+  background: transparent;
+  justify-content: flex-end;
+  padding: 0 3px;
+  cursor: grab;
+  touch-action: none;
+}
+#playerShell #playerGrip span {
+  flex: 1;
+  border-radius: 30px;
+  background: #101726dc;
+  height: 29px;
+  display: grid;
+  place-items: center;
+}
+#playerGrip span:after {
+  content: '';
+  width: 44px;
+  height: 3px;
+  border-radius: 6px;
+  background: #c5cad5;
+}
+#playerShell #playerGrip button {
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  padding: 0;
+  background: #101726e8;
+  font: 500 18px Inter;
+  color: white;
+}
+#playerGrip svg {
+  width: 17px;
+}
+#playerShell #playerGrip button:hover {
+  background: #146ce5;
+}
+#playerShell:not(.floating) .videoHandle {
+  display: none;
+}
+#playerShell.floating .videoHandle {
+  position: absolute;
+  z-index: 5;
+  cursor: var(--drag);
+  touch-action: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+#playerShell.floating .videoHandle:is(.n, .s) {
+  height: 12px;
+  left: 10px;
+  right: 10px;
+  cursor: ns-resize;
+}
+.videoHandle.n {
+  top: -9px;
+}
+.videoHandle.s {
+  bottom: -9px;
+}
+#playerShell.floating .videoHandle:is(.w, .e) {
+  width: 12px;
+  top: 10px;
+  bottom: 10px;
+  cursor: ew-resize;
+}
+.videoHandle.w {
+  left: -9px;
+}
+.videoHandle.e {
+  right: -9px;
+}
+#playerShell.floating .videoHandle:is(.nw, .ne, .sw, .se) {
+  width: 22px;
+  height: 22px;
+}
+.videoHandle.nw {
+  left: -10px;
+  top: -10px;
+  --drag: nwse-resize;
+}
+.videoHandle.sw {
+  left: -10px;
+  bottom: -10px;
+  --drag: nesw-resize;
+}
+.videoHandle.ne {
+  right: -10px;
+  top: -10px;
+  --drag: nesw-resize;
+}
+.videoHandle.se {
+  right: -10px;
+  bottom: -10px;
+  --drag: nwse-resize;
+}
+#videoResize:after {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border: solid #fffe;
+  border-width: 0 2px 2px 0;
+  border-bottom-right-radius: 5px;
+  filter: drop-shadow(0 1px 2px #000);
+}
+#playerShell.floating #playerGrip {
+  opacity: 0;
+  transition: opacity 0.09s;
+}
+#playerShell.floating:is(
+    .toolsUp,
+    .adjusting,
+    :has(#playerGrip:hover),
+    :has(button:focus-visible),
+    :has(.videoHandle:hover)
+  )
+  #playerGrip {
+  opacity: 1;
+}
+#playerShell.floating #videoResize:after {
+  opacity: 0;
+  transition: opacity 0.09s;
+}
+#playerShell.floating:is(.toolsUp, .adjusting, :has(.videoHandle:hover))
+  #videoResize:after {
+  opacity: 1;
+}
+#playerShell.adjusting iframe {
+  pointer-events: none;
+}
+#playerShell.floating.cornerPlayer #screen {
+  border-radius: 10px;
+}
+#videoEdge {
+  top: auto;
+  bottom: 91px;
+  width: 28px;
+  height: 50px;
+}
+#ytBody {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  gap: 12px;
+}
+#deck #videoSlot {
+  background: radial-gradient(
+    ellipse at 50% 120%,
+    #62313a,
+    #241f2c 49%,
+    #10161e
+  );
+  text-align: center;
+  min-height: 200px;
+}
+#videoSlot strong {
+  font-size: 24px;
+  letter-spacing: -0.8px;
+}
+#videoSlot p {
+  font-size: 13px;
+  opacity: 0.7;
+}
+#deck .ytBrand {
+  display: flex;
+  align-items: center;
+  font-size: 17px;
+  letter-spacing: -0.7px;
+  gap: 6px;
+  margin-right: 6px;
+}
+#tube em.tinyPlay {
+  color: #fa253a;
+  font-size: 18px;
+}
+#deck #tube #enqueue {
+  color: inherit;
+  background: var(--line);
+}
+#deck #ytHint {
+  font-size: 12px;
+  color: var(--mid);
+  height: 16px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#upNext {
+  width: 23%;
+  min-width: 160px;
+  overflow: auto;
+  background: var(--wash);
+  padding: 16px;
+  border-radius: 12px;
+  font-size: 13px;
+}
+#upNext > div:first-child,
+#videoQueue > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+#videoQueue {
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 13px 0;
+  color: var(--mid);
+}
+#deck #upNext button {
+  font-size: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 6px;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+#upNext img {
+  border-radius: 6px;
+  width: 58px;
+  height: 36px;
+  object-fit: cover;
+}
+#deck #links #phoneLinks {
+  margin-right: auto;
+}
+#deck #links button,
+#deck #links a {
+  background: var(--line);
+  border-radius: 9px;
+  padding: 8px 10px;
+}
+#ytBody:has(#phones:not([hidden])) #upNext {
+  display: none;
+}
+#deck.split:not(.queueOpen) #upNext {
+  display: none;
+}
+#deck.split #tube .ytBrand {
+  display: none;
+}
+@media (max-width: 979px) {
+  #deck:not(.queueOpen) #upNext {
+    display: none;
+  }
+  #deck #tube .ytBrand {
+    display: none;
+  }
+}
+#deck.split.queueOpen #upNext {
+  width: 33%;
+}
+#deck.split #links button,
+#deck.split #links a {
+  font-size: 11px;
+  padding: 6px;
+}
+#deck #video {
+  overflow: auto;
+}
+#deck #tube input {
+  min-width: 0;
+}
+/* Browsing and playback share a pane so the player can remain mounted. */
+#deck #video {
+  padding: 14px 18px 10px;
+  gap: 10px;
+  min-height: 0;
+  overflow: hidden;
+  container: theater / inline-size;
+}
+#deck #tube {
+  flex: none;
+  gap: 7px;
+}
+#deck #tube input {
+  border-radius: 24px;
+  padding: 11px 17px;
+}
+#deck #tube button {
+  border-radius: 22px;
+}
+#deck #tube [type='submit'] {
+  background: var(--ink);
+  color: var(--bg);
+  min-width: 82px;
+}
+#deck #tube .ytBrand {
+  font-size: 19px;
+  letter-spacing: -1px;
+}
+#deck #tube em.tinyPlay {
+  font-size: 21px;
+  color: #ff203b;
+}
+#tubeNav {
+  display: flex;
+  gap: 6px;
+  overflow: auto;
+  scrollbar-width: thin;
+  flex: none;
+  padding-bottom: 3px;
+}
+#deck #tubeNav button {
+  background: var(--wash);
+  font-size: 12px;
+  border-radius: 8px;
+  white-space: nowrap;
+  flex: none;
+  padding: 8px 14px;
+}
+#deck #tubeNav [aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+#deck #ytBody {
+  overflow: hidden;
+  align-items: stretch;
+  gap: 13px;
+}
+#deck #videoSlot {
+  border-radius: 0;
+  min-height: 0;
+  min-width: 0;
+}
+#deck
+  #video:not(.playing)
+  :is(#videoSlot, #browseClips, #closePlayer, #popPlayer),
+#deck
+  #video:has(#phones:not([hidden]))
+  :is(#videoSlot, #upNext, #videoResults, #tubeNav),
+#deck #video:not(.browsing) #videoResults,
+#deck:not(.queueOpen) #upNext,
+#deck.queueOpen #video.playing #videoResults {
+  display: none;
+}
+#deck #showQueue {
+  display: block;
+}
+#deck #upNext {
+  flex: 0 0 clamp(165px, 28%, 260px);
+  min-width: 0;
+  padding: 12px;
+}
+#deck #videoResults {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: 18px 13px;
+  flex: 1;
+  align-content: start;
+  padding: 0 5px 12px 0;
+  scrollbar-width: thin;
+  overflow: auto;
+  min-width: 0;
+}
+#deck .playing #videoResults {
+  flex: 0 0 clamp(178px, 28%, 275px);
+  grid-template-columns: 1fr;
+}
+#deck #videoResults :is(p, .tubeAccount, .fullSearch, .moreClips) {
+  grid-column: 1/-1;
+}
+#deck #videoResults .tubeCard {
+  min-width: 0;
+  position: relative;
+}
+#deck .tubeCard > button {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  gap: 4px;
+  padding: 0 0 6px;
+  border-radius: 12px;
+  overflow: hidden;
+  line-height: 1.35;
+}
+#deck .coverClip {
+  aspect-ratio: 16/9;
+  width: 100%;
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(148deg, #253a66, #996e92 49%, #efaa75);
+  border-radius: 11px;
+  overflow: hidden;
+  margin-bottom: 5px;
+  color: #fffd;
+}
+#deck .tubeCard:nth-child(3n + 2) .coverClip {
+  background: linear-gradient(155deg, #243e4d, #48888e, #f5d9ac);
+}
+#deck .tubeCard:nth-child(3n) .coverClip {
+  background: linear-gradient(145deg, #513458, #b25049, #fcb76b);
+}
+#deck .coverClip small {
+  font-size: 11px;
+  letter-spacing: 2.3px;
+  text-transform: uppercase;
+}
+#deck .coverClip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  position: absolute;
+  inset: 0;
+  transition: transform 0.18s;
+}
+#deck .tubeCard > button:hover img {
+  transform: scale(1.04);
+}
+#deck .tubeCard > button > strong {
+  font:
+    660 14px/1.35 Inter,
+    sans-serif;
+  color: inherit;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  padding: 0 4px;
+  overflow-wrap: anywhere;
+}
+#deck .tubeCard > button > span {
+  font-size: 12px;
+  color: var(--mid);
+  padding: 0 4px;
+}
+#deck .tubeCard > div {
+  display: flex;
+  gap: 5px;
+}
+#deck .tubeCard > div button {
+  border-radius: 14px;
+  background: var(--wash);
+  font-size: 11px;
+  padding: 4px 10px;
+}
+#deck .tubeCard > div button[aria-pressed='true'] {
+  color: #e39318;
+}
+#deck .tubeAccount {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  max-width: 415px;
+  padding: 22px 8px;
+  line-height: 1.55;
+  color: var(--mid);
+}
+#deck .tubeAccount strong {
+  font-size: 21px;
+  color: var(--ink);
+}
+#deck :is(.tubeAccount button, .moreClips, .fullSearch) {
+  background: var(--wash);
+  color: var(--accent);
+  padding: 11px 16px;
+}
+#deck #links {
+  gap: 6px;
+  flex: none;
+}
+#deck #links #openTube {
+  color: var(--accent);
+}
+#deck #ytHint {
+  flex: none;
+  height: 17px;
+}
+#deck #links button:disabled {
+  display: none;
+}
+#deck #video:has(#phones:not([hidden])) #phones {
+  overflow: auto;
+  align-content: start;
+}
+#deck #videoQueue button:first-child {
+  display: grid;
+  justify-items: start;
+}
+#deck #videoQueue img {
+  width: min(100%, 118px);
+  height: auto;
+}
+@container theater (max-width:660px) {
+  #deck #tube button,
+  #deck #links button,
+  #deck #links a {
+    padding: 7px 9px;
+    font-size: 11px;
+  }
+  #deck #tube .ytBrand {
+    display: none;
+  }
+  #deck #videoResults {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #deck .playing #videoResults {
+    grid-template-columns: 1fr;
+    flex-basis: min(38%, 180px);
+  }
+  #deck #links {
+    gap: 4px;
+  }
+  #deck #tube [type='submit'] {
+    min-width: 0;
+  }
+  #deck #tube input {
+    padding: 9px 10px;
+    font-size: 12px;
+  }
+}
+/* Topic artwork while the official thumbnails load, or if offline. */
+#deck .coverClip:before,
+#deck .coverClip:after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+#deck .coverClip:before {
+  inset: 0;
+  background: radial-gradient(
+    circle at 72% 45%,
+    #ffefba 0 10%,
+    #ffd7843a 10.5%,
+    transparent 46%
+  );
+}
+#deck .coverClip:after {
+  inset: 34% 0 0;
+  clip-path: polygon(
+    0 37%,
+    15% 15%,
+    24% 29%,
+    30% 20%,
+    49% 52%,
+    67% 66%,
+    82% 54%,
+    100% 26%,
+    100% 100%,
+    0 100%
+  );
+  background: linear-gradient(185deg, #23405d8c, #0c1934);
+}
+#deck .coverClip[data-kind='Music']:before {
+  inset: 10% -12% -10% 35%;
+  background: repeating-radial-gradient(
+    circle at center,
+    #21203bc7 0px 3px,
+    #475488bb 3px 4px
+  );
+  border-radius: 50%;
+  aspect-ratio: 1;
+  height: 135%;
+}
+#deck .coverClip[data-kind='Music']:after {
+  inset: 10% -12% -10% 35%;
+  height: 135%;
+  aspect-ratio: 1;
+  clip-path: none;
+  background: radial-gradient(
+    circle,
+    #1c213f 0 2%,
+    #f6c48a 2.5% 18%,
+    transparent 18.6%
+  );
+}
+#deck .coverClip[data-kind='Films']:before {
+  background:
+    repeating-linear-gradient(90deg, #fff9 0 4px, transparent 4px 10px) 0
+      4px/100% 5px no-repeat,
+    linear-gradient(160deg, #0e112990, transparent);
+}
+#deck .coverClip[data-kind='Films']:after {
+  background: linear-gradient(45deg, #190d30aa, #752f4a70);
+  clip-path: polygon(0 40%, 100% 0, 100% 100%, 0 100%);
+}
+#deck .coverClip small {
+  position: absolute;
+  bottom: 12%;
+  left: 7%;
+  z-index: 1;
+  color: white;
+  text-shadow: 0 1px 6px #000;
+  font-weight: 700;
+}
+#deck .coverClip img {
+  z-index: 2;
+}
+#deck #links button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+#playerShell #playerGrip button[hidden] {
+  display: none;
+}
+#playerShell #playerGrip #wideVideo {
+  width: 46px;
+  border-radius: 15px;
+  font:
+    600 12px Inter,
+    sans-serif;
+}
+#playerShell #playerGrip #wideVideo[aria-pressed='true'] {
+  background: #1263c9;
+}
+
+/* A stowed player keeps its original browsing context and geometry. */
+#playerShell.floating.cornerPlayer {
+  left: calc(100vw + 40px) !important;
+  pointer-events: none;
+}
+body #videoEdge.edge {
+  top: 42%;
+  bottom: auto;
+  right: 0;
+  left: auto;
+  width: 34px;
+  height: 56px;
+  z-index: 40;
+}
+#stashVideo:disabled {
+  display: none;
+}
+#tubeNav button:first-child {
+  color: #fa5147;
+  font-weight: 700;
+}

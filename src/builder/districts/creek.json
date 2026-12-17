@@ -1,0 +1,207 @@
+{
+  "version": 1,
+  "id": "creek",
+  "region": "california",
+  "name": "Malibu · Cross Creek",
+  "road": "Cross Creek Road",
+  "station": 18566,
+  "junction": {"x": 2.5, "z": 143.5, "route": "Pacific Coast Hwy"},
+  "spawn": [
+    2.55,
+    0
+  ],
+  "lanes": [
+    2.65,
+    -2.65
+  ],
+  "seed": 9995,
+  "style": "grove",
+  "tip": "Head down Cross Creek Road to the highway. Malibu Pier is just east of here.",
+  "geo": {
+    "tile": [
+      2790,
+      6542
+    ],
+    "origin": [
+      2033,
+      3826
+    ],
+    "rotation": 6.6,
+    "tiles": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "markers": {
+      "entry": [
+        2065,
+        4125
+      ]
+    }
+  },
+  "mall": {
+    "name": "Malibu Country Mart",
+    "kind": "pergola",
+    "front": [
+      -19,
+      -22
+    ],
+    "shops": [
+      {
+        "id": "barber",
+        "kind": "barber",
+        "name": "Marlin",
+        "staff": "Sasha",
+        "paint": "#145052",
+        "bay": -1
+      },
+      {
+        "id": "boutique",
+        "kind": "boutique",
+        "name": "Seabird",
+        "staff": "Cleo",
+        "paint": "#a14429",
+        "bay": 0
+      },
+      {
+        "id": "outlet",
+        "kind": "outlet",
+        "name": "Switchback",
+        "staff": "Theo",
+        "paint": "#25407b",
+        "bay": 1
+      }
+    ]
+  },
+  "lots": [
+    {
+      "id": "sol",
+      "kind": "cafe",
+      "name": "Solstice Café",
+      "precinct":"Malibu Village",
+      "staff": "Robin",
+      "front": [
+        13.0,
+        -0.5
+      ],
+      "levels": 1,
+      "palette": "clay",
+      "tables": [
+        17.8
+      ]
+    },
+    {
+      "id": "ranch",
+      "kind": "hotel",
+      "name": "Canyon House",
+      "staff": "Avery",
+      "front": [
+        14.3,
+        -28
+      ],
+      "levels": 2,
+      "palette": "moss"
+    },
+    {
+      "id": "break",
+      "kind": "surf",
+      "name": "Point Surf",
+      "staff": "Morgan",
+      "front": [
+        13.0,
+        -48
+      ],
+      "levels": 1,
+      "palette": "lagoon"
+    }
+  ],
+  "centerline": [
+    [
+      -71,
+      -2
+    ],
+    [
+      -61,
+      -0.9
+    ],
+    [
+      -36,
+      2.2
+    ],
+    [
+      -15,
+      2.3
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      42,
+      -1.4
+    ],
+    [
+      72,
+      -0.4
+    ]
+  ],
+  "landmarks": [],
+  "street": {
+    "start": -58,
+    "end": 7,
+    "crossing": -8
+  },
+  "gardenSites": [
+    [
+      14.8,
+      9.2,
+      11.3
+    ],
+    [
+      17.1,
+      10.4,
+      8.35
+    ],
+    [
+      17.1,
+      -10.7,
+      11.5
+    ],
+    [
+      21.2,
+      -11.4,
+      9.2
+    ],
+    [
+      14,
+      -58.8,
+      13.1
+    ],
+    [
+      20,
+      -60.5,
+      8.7
+    ]
+  ],
+  "locals":[
+    {"id":"miki","name":"Miki","tip":"Lighter wind around sunrise. Paddle out just west of the pier.","schedule":[
+       {"from":365,"until":510,"path":[[-10.2,-36],[-10.2,-15]],"run":true,"line":"Early sets are up. I promised myself one last lap."},
+       {"from":540,"until":670,"at":"sol","seat":3,"line":"I lost track of time out there. A coffee and then I’m back in the sea."},
+       {"from":900,"until":1150,"path":[[-10.2,-36],[-10.2,-15]],"dog":true,"line":"We take this walk every afternoon. She knows which shop has treats."}]},
+    {"id":"luz","name":"Luz","tip":"I take my camera to the middle of the pier. The dolphins come up right beside it.","schedule":[
+       {"from":690,"until":875,"at":"sol","seat":2,"laptop":true,"line":"I spent the morning photographing birds at the lagoon. Want to try it?"},
+       {"from":980,"until":1110,"at":"sol","seat":3,"line":"That last light on the water changes every minute."}]}
+  ],
+  "horizon": "coast-dem",
+  "approach": {
+    "from": 15330,
+    "hour": 17.03,
+    "title": "Malibu at golden hour",
+    "stop": "sol"
+  }
+}

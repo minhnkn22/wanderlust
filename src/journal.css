@@ -1,0 +1,111 @@
+#window .roadbook {
+  width: min(840px, 95vw);
+  max-height: 92vh;
+  overflow: auto;
+  background: #142e30f7;
+  padding: 29px;
+  color: #fff6e0;
+}
+#window .roadbook h1 {
+  font: italic bold 40px Georgia;
+  letter-spacing: -0.03em;
+  margin: 4px 0 22px;
+}
+#window .roadbook small {
+  font:
+    700 11px Inter,
+    sans-serif;
+  color: #efb878;
+  letter-spacing: 0.14em;
+}
+#window .roadbook .leaves {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.55fr);
+  gap: 24px;
+}
+#window .roadbook nav {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 7px;
+}
+#window .roadbook nav button {
+  width: 100%;
+  height: auto;
+  display: flex;
+  text-align: left;
+  justify-content: flex-start;
+  padding: 12px 10px;
+  font:
+    600 15px Inter,
+    sans-serif;
+  min-height: 44px;
+}
+#window .roadbook nav span {
+  color: #eda86f;
+  margin-right: 13px;
+  font-size: 12px;
+}
+#window .roadbook nav button:is(:hover, [aria-pressed='true']) {
+  background: #cbebd3;
+  color: #124034;
+}
+#window .roadbook nav button:is(:hover, [aria-pressed='true']) span {
+  color: #0c564d;
+}
+#window .roadbook article {
+  padding: 24px 26px;
+  border-radius: 12px;
+  color: #1e3835;
+  background:
+    repeating-linear-gradient(
+      transparent,
+      transparent 26px,
+      #7b817411 26px,
+      #7b817411 27px
+    ),
+    #fff7e2;
+}
+#window .roadbook h2 {
+  font: 700 32px/1.1 Georgia;
+  margin: 12px 0;
+}
+#window .roadbook article small {
+  color: #90634d;
+}
+#window .roadbook article p {
+  color: #38504c;
+  font: 16px/1.45 Georgia;
+}
+#window .roadbook article .note {
+  color: #944324;
+  font-style: italic;
+}
+#window .roadbook footer,
+#window .roadbook nav p {
+  font:
+    500 12px Inter,
+    sans-serif;
+  opacity: 0.8;
+  margin: 12px 0 0;
+}
+#window .roadbook .tools {
+  display: flex;
+  gap: 8px;
+}
+#window .roadbook article button {
+  background: #174c45;
+  color: #fff;
+  justify-content: center;
+  font:
+    600 13px Inter,
+    sans-serif;
+}
+#window .roadbook article button:hover {
+  background: #226859;
+}
+@media (max-width: 650px) {
+  #window .roadbook .leaves {
+    display: block;
+  }
+}

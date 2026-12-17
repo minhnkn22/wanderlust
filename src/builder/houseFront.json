@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "minimumRouteDistance": 32,
+  "clearPath": 2.6,
+  "districts": {
+    "deck":"pacific",
+    "arcade":"valley",
+    "marquee":"inland",
+    "bay":"coast"
+  },
+  "woodwork": {
+    "cruz": {"families":["board"],"accent":["#945641","#397d7d","#495f7a","#6c465e"],"fretwork":true}
+  },
+  "profiles": {
+    "pacific":{"trim":["#fff6dd","#e4e8d8","#ded9c5"],"doors":["#30575b","#556848","#91473e","#31536c"],"shutters":0.28,"diamond":0.68},
+    "valley":{"trim":["#d8b688","#f0dab2","#d9c09d"],"doors":["#3b5951","#85442b","#6b4230","#63372a"],"shutters":0.47,"diamond":0.04},
+    "inland":{"trim":["#d6c6b1","#e2d8bf","#dfc9ac"],"doors":["#254147","#6f322e","#6a4735"],"shutters":0.12,"diamond":0.1},
+    "coast":{"trim":["#e9e1cf","#f4ead2","#f5efde"],"doors":["#853935","#304641","#485569"],"shutters":0.08,"diamond":0.49}
+  }
+}

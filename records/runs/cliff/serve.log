@@ -1,0 +1,65 @@
+172.26.91.254 - - [16/Dec/2026 12:05:18] "GET /?westcliff=drive&hour=17.3 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 12:05:18] "HEAD /geo/westCliff.json HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 12:05:28] "GET /benchmarks.html HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 12:08:53] code 404, message File not found
+127.0.0.1 - - [16/Dec/2026 12:08:53] "HEAD /Wanderlust-West-Cliff.zip HTTP/1.1" 404 -
+127.0.0.1 - - [16/Dec/2026 12:09:01] "HEAD /Wanderlust-West-Cliff.zip HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 12:10:23] "GET /?westcliff=drive&hour=17.3&view=driver HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 12:10:23] "GET /assets/index-BYDaDayk.css HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 12:10:23] "GET /assets/index-C9m4gTGT.js HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 12:10:24] "GET /assets/compass-DBIabRK4.svg HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 12:10:24] "GET /assets/barlow-latin-700-normal-A9pxMQ4z.woff2 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 12:10:24] "GET /assets/barlow-latin-900-italic-DUZKuE6m.woff2 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 12:10:24] "GET /assets/barlow-condensed-latin-700-italic-DjyOzRJ7.woff2 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 12:10:24] "GET /assets/barlow-condensed-latin-600-normal-DepVgxBB.woff2 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 12:10:24] "GET /assets/barlow-latin-500-normal-BPAOfeC8.woff2 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 12:10:33] "GET /geo/24.json HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 12:10:33] "GET /geo/25.json HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 12:10:33] "GET /geo/26.json HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 12:10:36] "GET /geo/999.json HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 12:10:36] "GET /geo/1000.json HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 12:10:36] "GET /geo/1001.json HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 12:10:41] "GET /assets/inter-latin-wght-normal-B-_oQOMI.woff2 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 12:11:01] "GET /assets/cruz-V5Lc1h2T.webp HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 12:11:27] "GET /assets/compass-DBIabRK4.svg HTTP/1.1" 304 -
+127.0.0.1 - - [16/Dec/2026 12:44:15] "HEAD / HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 12:44:21] "HEAD / HTTP/1.1" 200 -
+172.26.91.254 - - [16/Dec/2026 12:44:47] "GET /?monterey=drive&hour=16.7 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 12:45:44] "GET /benchmarks.html HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 12:47:31] "GET /coverage.html HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 12:47:31] code 404, message File not found
+127.0.0.1 - - [16/Dec/2026 12:47:31] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [16/Dec/2026 12:47:32] "GET /benchmarks.html HTTP/1.1" 200 -
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 53918)
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/server.py", line 1326, in finish_request
+    self.RequestHandlerClass(request, client_address, self,
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/server.py", line 676, in __init__
+    super().__init__(*args, **kwargs)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 766, in __init__
+    self.handle()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/server.py", line 440, in handle
+    self.handle_one_request()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/server.py", line 428, in handle_one_request
+    method()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/server.py", line 683, in do_GET
+    self.copyfile(f, self.wfile)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/server.py", line 882, in copyfile
+    shutil.copyfileobj(source, outputfile)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/shutil.py", line 204, in copyfileobj
+    fdst_write(buf)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+----------------------------------------
+127.0.0.1 - - [16/Dec/2026 12:47:42] "GET /coverage.html HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 12:47:42] code 404, message File not found
+127.0.0.1 - - [16/Dec/2026 12:47:42] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [16/Dec/2026 12:47:43] "GET /benchmarks.html HTTP/1.1" 200 -
+172.26.91.254 - - [16/Dec/2026 12:48:26] "HEAD /?monterey=drive&hour=16.8 HTTP/1.1" 200 -
+172.26.91.254 - - [16/Dec/2026 12:48:26] "HEAD /benchmarks.html HTTP/1.1" 200 -
+172.26.91.254 - - [16/Dec/2026 12:48:26] "HEAD /coverage.html HTTP/1.1" 200 -
+172.26.91.254 - - [16/Dec/2026 12:48:26] "HEAD /Wanderlust-Monterey.zip HTTP/1.1" 200 -

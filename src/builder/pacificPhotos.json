@@ -1,0 +1,484 @@
+{
+  "aquarium": {
+    "file": "https://commons.wikimedia.org/wiki/File:Aquariumofthebayexterior.jpg",
+    "author": "EditorAOTB2020",
+    "license": "CC BY-SA 4.0",
+    "article": "https://en.wikipedia.org/wiki/Aquarium_of_the_Bay",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/8/8d/Aquariumofthebayexterior.jpg",
+    "sha256": "fba8b9a539c25443d9b190d5a7c173f0b49b2bf3c3e944c113d812bedcf3322f"
+  },
+  "barbara": {
+    "file": "https://commons.wikimedia.org/wiki/File:Aerial-SantaBarbaraCA10-28-08_%28cropped%29.jpg",
+    "author": "John Wiley User:Jw4nvc - Santa Barbara, California",
+    "license": "CC BY 3.0",
+    "article": "https://en.wikipedia.org/wiki/Santa_Barbara,_California",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/7/79/Aerial-SantaBarbaraCA10-28-08_%28cropped%29.jpg",
+    "sha256": "36946c82cd423ab6e1be26c6ee75c5412b8e3e1ff701f1384b4c7c9dc66ded58"
+  },
+  "big": {
+    "file": "https://commons.wikimedia.org/wiki/File:Central_Californian_Coastline%2C_Big_Sur_-_May_2013.jpg",
+    "author": "Diliff",
+    "license": "CC BY-SA 3.0",
+    "article": "https://en.wikipedia.org/wiki/Big_Sur",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/0/09/Central_Californian_Coastline%2C_Big_Sur_-_May_2013.jpg",
+    "sha256": "20868990a9d3ee5c1f22bef896784cea70ed262ce52da8fb091ab12866853327"
+  },
+  "bixby": {
+    "file": "https://commons.wikimedia.org/wiki/File:Bixby_Creek_Bridge%2C_California%2C_USA_-_May_2013.jpg",
+    "author": "Diliff",
+    "license": "CC BY-SA 3.0",
+    "article": "https://en.wikipedia.org/wiki/Bixby_Creek_Bridge",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/c/ca/Bixby_Creek_Bridge%2C_California%2C_USA_-_May_2013.jpg",
+    "sha256": "8b8d24ba2b4592d25612ec96659eccc0533e4f83e345d69a3c7b248c9a8fdf0a"
+  },
+  "bixbyold": {
+    "file": "https://commons.wikimedia.org/wiki/File:Bixby_Creek_Bridge_1932..jpg",
+    "author": "Floyd Risvold, United States Coast & Geodetic Survey",
+    "license": "Public domain",
+    "article": "https://en.wikipedia.org/wiki/Bixby_Creek_Bridge",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/5/50/Bixby_Creek_Bridge_1932..jpg",
+    "sha256": "b2707141951809f98ca95f740d22f310e4076ee3268e3c226a77a41eb5045516"
+  },
+  "bridge": {
+    "file": "https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge_as_seen_from_Battery_East.jpg",
+    "author": "Frank Schulenburg",
+    "license": "CC BY-SA 4.0",
+    "article": "https://en.wikipedia.org/wiki/Golden_Gate_Bridge",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Golden_Gate_Bridge_as_seen_from_Battery_East.jpg",
+    "sha256": "5773adbb5f7f02ef87af35538c096b6e2612d849ab32925b77bcdc40b49c6b36"
+  },
+  "cable": {
+    "file": "https://commons.wikimedia.org/wiki/File:Cable_car_19_on_Hyde_Street%2C_July_2023.JPG",
+    "author": "Pi.1415926535",
+    "license": "CC BY-SA 4.0",
+    "article": "https://en.wikipedia.org/wiki/San_Francisco_cable_car_system",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/e/e0/Cable_car_19_on_Hyde_Street%2C_July_2023.JPG",
+    "sha256": "ae51b73e69b2c1bcce985055906245021c27b133d518738822b1471ad4a54246"
+  },
+  "civic": {
+    "file": "https://commons.wikimedia.org/wiki/File:Santa_Monica_Civic_Auditorium.JPG",
+    "author": "Cbl62 at en.wikipedia",
+    "license": "CC BY-SA 3.0",
+    "article": "https://en.wikipedia.org/wiki/Santa_Monica_Civic_Auditorium",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/9/93/Santa_Monica_Civic_Auditorium.JPG",
+    "sha256": "ed217b45380ca3f954472d527cb7b0a07d5061b52d2df4bbfae685f5f5ff5af8"
+  },
+  "cliff": {
+    "file": "https://commons.wikimedia.org/wiki/File:View_of_Pacific_Ocean_from_California_State_Route_1_in_Monterey_County%2C_California.jpg",
+    "author": "Intothewoods29",
+    "license": "Public domain",
+    "article": "https://en.wikipedia.org/wiki/Gorda,_California",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/c/c0/View_of_Pacific_Ocean_from_California_State_Route_1_in_Monterey_County%2C_California.jpg",
+    "sha256": "3527d1fccb5ddcdfc8be0e82706bf1467510ff22957ce0815051e560c0e28128"
+  },
+  "cove": {
+    "file": "https://commons.wikimedia.org/wiki/File:CypressCoveTrail.jpg",
+    "author": "Janine Sprout",
+    "license": "CC BY-SA 4.0",
+    "article": "https://en.wikipedia.org/wiki/Point_Lobos",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/9/9b/CypressCoveTrail.jpg",
+    "sha256": "fcbe187cf32f83f208ef29aff1f9026b38b33eafb8e309bc3cf82594ed80a98e"
+  },
+  "creek": {
+    "file": "https://commons.wikimedia.org/wiki/File:MalibuCountryMart.jpg",
+    "author": "Koss Real Estate",
+    "license": "Public domain",
+    "article": "https://en.wikipedia.org/wiki/Malibu_Country_Mart",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/1/10/MalibuCountryMart.jpg",
+    "sha256": "96580e2c283c1fdd6ba4526b07ec5b7faa73507456e5e5406b4f12fa45d3671d"
+  },
+  "crissy": {
+    "file": "https://commons.wikimedia.org/wiki/File:San_Francisco%2C_California.jpg",
+    "author": "Paxson Woelber",
+    "license": "CC BY-SA 3.0",
+    "article": "https://en.wikipedia.org/wiki/Crissy_Field",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/3/30/San_Francisco%2C_California.jpg",
+    "sha256": "313de478d8bf4b0a326881f16107a7b2992cab60b7b180060fdff88adb132371"
+  },
+  "cruz": {
+    "file": "https://commons.wikimedia.org/wiki/File:Santa_Cruz%2C_California_-_Boardwalk_%28cropped%29.jpg",
+    "author": "Matt314 (attributed)",
+    "license": "CC BY-SA 3.0",
+    "article": "https://en.wikipedia.org/wiki/Santa_Cruz,_California",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/e/eb/Santa_Cruz%2C_California_-_Boardwalk_%28cropped%29.jpg",
+    "sha256": "250038335a2d59b994d507ae34010122b13195dbb76a23574e89f7216b7c5132"
+  },
+  "fleet": {
+    "file": "https://commons.wikimedia.org/wiki/File:SF_felluca_from_NARA_116.jpg",
+    "author": "Charles H. Townsend, Bureau of Fisheries, Department of Commerce and Labor",
+    "license": "Public domain",
+    "article": "https://en.wikipedia.org/wiki/Fisherman%27s_Wharf,_San_Francisco",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/2/24/SF_felluca_from_NARA_116.jpg",
+    "sha256": "50903d9971afb79c24dc6f6b09fdd7f6a5193c93650f2fba53db38a1e080640c"
+  },
+  "fort": {
+    "file": "https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge_tower_views_07.jpg",
+    "author": "Ɱ",
+    "license": "CC BY-SA 4.0",
+    "article": "https://en.wikipedia.org/wiki/Fort_Point,_San_Francisco",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/2/28/Golden_Gate_Bridge_tower_views_07.jpg",
+    "sha256": "8e7ba61697f4850daef016061aa5d6f8e147a169eb6f972d27e97f042869e341"
+  },
+  "gorda": {
+    "file": "https://commons.wikimedia.org/wiki/File:Gorda%2C_California_2013-12-22_%28a%29.jpg",
+    "author": "Hydrargyrum",
+    "license": "CC BY-SA 3.0",
+    "article": "https://en.wikipedia.org/wiki/Gorda,_California",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Gorda%2C_California_2013-12-22_%28a%29.jpg",
+    "sha256": "00e2da0ce84ff092e4f9d162c4c7e2b43192536d436fb188bcdfb7678e0b029f"
+  },
+  "half": {
+    "file": "https://commons.wikimedia.org/wiki/File:2009_aerial_view_of_Pillar_Point_Harbor_and_Bluff.jpg",
+    "author": "Doc Searls",
+    "license": "CC BY-SA 2.0",
+    "article": "https://en.wikipedia.org/wiki/Half_Moon_Bay,_California",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/2/29/2009_aerial_view_of_Pillar_Point_Harbor_and_Bluff.jpg",
+    "sha256": "3a04fcb2853e057641eecb6f0af078eddf2f3118e4dab8c54d07994182c17c9d"
+  },
+  "harbor": {
+    "file": "https://commons.wikimedia.org/wiki/File:Santa_Barbara_Downtown_%28may_2012%29_%282%29_%28cropped%29.jpg",
+    "author": "Pierre André",
+    "license": "CC BY-SA 4.0",
+    "article": "https://en.wikipedia.org/wiki/Santa_Barbara,_California",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/d/de/Santa_Barbara_Downtown_%28may_2012%29_%282%29_%28cropped%29.jpg",
+    "sha256": "58245c63e4e3808474a0c394b8f625d02a75a6bf5a267310f4857d659b0d6fc2"
+  },
+  "hotel": {
+    "file": "https://commons.wikimedia.org/wiki/File:San_Francisco_Union_Square.jpg",
+    "author": "Lordsamp",
+    "license": "CC BY-SA 4.0",
+    "article": "https://en.wikipedia.org/wiki/Union_Square,_San_Francisco",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/0/04/San_Francisco_Union_Square.jpg",
+    "sha256": "cb10dce15e467b7f8ae82b1b87e139b0b6392a060342279fb82f9bad4a53059f"
+  },
+  "hwy": {
+    "file": "https://commons.wikimedia.org/wiki/File:Mugu_Rock_on_California_Route_1.jpg",
+    "author": "Timothy Pearce, edited by Daniel Case",
+    "license": "CC BY 2.0",
+    "article": "https://en.wikipedia.org/wiki/California_State_Route_1",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/8/8f/Mugu_Rock_on_California_Route_1.jpg",
+    "sha256": "5819f8a984fd593047ef50063c7b3319ab9f8cb807bd6e01ff8618099c8ab383"
+  },
+  "incline": {
+    "file": "https://commons.wikimedia.org/wiki/File:California_Incline.JPG",
+    "author": "Tinton5",
+    "license": "Public domain",
+    "article": "https://en.wikipedia.org/wiki/California_Incline",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/b/ba/California_Incline.JPG",
+    "sha256": "b662398432b1c929534895b7a5bd0021c0279c0620fb080331d4f92f69e91272"
+  },
+  "julia": {
+    "file": "https://commons.wikimedia.org/wiki/File:McWay_Falls_Big_Sur_September_2012_002.jpg",
+    "author": "King of Hearts",
+    "license": "CC BY-SA 4.0",
+    "article": "https://en.wikipedia.org/wiki/McWay_Falls",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/7/72/McWay_Falls_Big_Sur_September_2012_002.jpg",
+    "sha256": "719953fdefc46c2bb26c37273646b59bdb13b5dcfb8a37600912e5e00b8ef01b"
+  },
+  "lagoon": {
+    "file": "https://commons.wikimedia.org/wiki/File:Beach_Scene_at_Malibu_Lagoon_-_Greater_Los_Angeles%2C_CA_-_USA_-_03_%286930664221%29.jpg",
+    "author": "Adam Jones from Kelowna, BC, Canada",
+    "license": "CC BY-SA 2.0",
+    "article": "https://en.wikipedia.org/wiki/Malibu_Lagoon_State_Beach",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/5/55/Beach_Scene_at_Malibu_Lagoon_-_Greater_Los_Angeles%2C_CA_-_USA_-_03_%286930664221%29.jpg",
+    "sha256": "3042f3290b697c6883ec87e500f8add7196a604ac1fcdd4dbc58e9ac03f7a693"
+  },
+  "lobos": {
+    "file": "https://commons.wikimedia.org/wiki/File:Whaler%27s_Cove%2C_Point_Lobos%2C_CA%2C_US_-_May_2013.jpg",
+    "author": "Diliff",
+    "license": "CC BY-SA 3.0",
+    "article": "https://en.wikipedia.org/wiki/Point_Lobos",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Whaler%27s_Cove%2C_Point_Lobos%2C_CA%2C_US_-_May_2013.jpg",
+    "sha256": "87bec00754fd06d19cdaa6bb2ae94c35db510e7929fd4a8111938d67f7ab9941"
+  },
+  "lompoc": {
+    "file": "https://commons.wikimedia.org/wiki/File:La_Purisima_Mission.jpg",
+    "author": "John Bergez General Custer",
+    "license": "CC BY-SA 3.0",
+    "article": "https://en.wikipedia.org/wiki/Lompoc,_California",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/2/25/La_Purisima_Mission.jpg",
+    "sha256": "8755add86ad3ef432a6f36eca63346f32716c051eef136fed94124eeaae4b1fe"
+  },
+  "malibu": {
+    "file": "https://commons.wikimedia.org/wiki/File:MalibuAir.jpg",
+    "author": "Tillman on English Wikipedia",
+    "license": "CC BY-SA 2.0",
+    "article": "https://en.wikipedia.org/wiki/Malibu,_California",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/4/4f/MalibuAir.jpg",
+    "sha256": "0a429db8fc6fccb467592a80c3252fc58e7895ef07dbbb6d70a8ef53039032dc"
+  },
+  "marina": {
+    "file": "https://commons.wikimedia.org/wiki/File:Palaceofarts.jpg",
+    "author": "Philbertgray on English Wikipedia",
+    "license": "Public domain",
+    "article": "https://en.wikipedia.org/wiki/Marina_District,_San_Francisco",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Palaceofarts.jpg",
+    "sha256": "3840d87138fa4401c1432814cf62195a211c876d4deefe44df4fb3a960cba5d4"
+  },
+  "maritime": {
+    "file": "https://commons.wikimedia.org/wiki/File:San_Francisco_Maritime_National_Historic_Park.JPG",
+    "author": "Sanfranman59",
+    "license": "CC BY-SA 3.0",
+    "article": "https://en.wikipedia.org/wiki/San_Francisco_Maritime_National_Historical_Park",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/9/98/San_Francisco_Maritime_National_Historic_Park.JPG",
+    "sha256": "b0232f60f5d352d9bdbe06a1ef43eb53ce3bd7659e5ea28828337dbc3fc0ab69"
+  },
+  "monterey": {
+    "file": "https://commons.wikimedia.org/wiki/File:Aerial_view_-_Monterey_CA_%28cropped%29.jpg",
+    "author": "Robert Campbell",
+    "license": "CC BY-SA 3.0",
+    "article": "https://en.wikipedia.org/wiki/Monterey,_California",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/0/07/Aerial_view_-_Monterey_CA_%28cropped%29.jpg",
+    "sha256": "ed64bdb0cc937882d232891c60c1d51ae0898b263967e1bf4e6cdabeb09b2204"
+  },
+  "morro": {
+    "file": "https://commons.wikimedia.org/wiki/File:View_of_the_Morro_Bay_Rock%2C_from_the_Black_Hill_trail_copy.jpg",
+    "author": "Raleigh Littles",
+    "license": "CC BY-SA 4.0",
+    "article": "https://en.wikipedia.org/wiki/Morro_Bay,_California",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/c/c2/View_of_the_Morro_Bay_Rock%2C_from_the_Black_Hill_trail_copy.jpg",
+    "sha256": "1859871e7c2b7aaf6de5410c89812b09310bdfe0a841b542c3994cbb4a96d3f3"
+  },
+  "pacific": {
+    "file": "https://commons.wikimedia.org/wiki/File:Pacific_Park_Enterance.JPG",
+    "author": "Saberwyn",
+    "license": "Public domain",
+    "article": "https://en.wikipedia.org/wiki/Pacific_Park",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Pacific_Park_Enterance.JPG",
+    "sha256": "638103dce851fcd1863af3cb232d50425070c531ab336701a8c92104bbff33f2"
+  },
+  "park": {
+    "file": "https://commons.wikimedia.org/wiki/File:Palisades_Park_%28Santa_Monica%29.jpg",
+    "author": "Simon Cobb",
+    "license": "CC0",
+    "article": "https://en.wikipedia.org/wiki/Palisades_Park_(Santa_Monica)",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Palisades_Park_%28Santa_Monica%29.jpg",
+    "sha256": "08c6c89d41624602be35de6f73a27bfc7b8e68339fb830998eeff7782689cb7d"
+  },
+  "pier": {
+    "file": "https://commons.wikimedia.org/wiki/File:Pier_looking_south.jpg",
+    "author": "Caterpillar84",
+    "license": "CC BY-SA 4.0",
+    "article": "https://en.wikipedia.org/wiki/Malibu_Pier",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/3/35/Pier_looking_south.jpg",
+    "sha256": "25a2d6b6d7533e0680aa9142e06074ecc8e49099b23f77397b4f9ad52ea2c4bf"
+  },
+  "pier39": {
+    "file": "https://commons.wikimedia.org/wiki/File:Pier_39_in_2021.jpg",
+    "author": "Chris6d",
+    "license": "CC BY-SA 4.0",
+    "article": "https://en.wikipedia.org/wiki/Pier_39",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/6/65/Pier_39_in_2021.jpg",
+    "sha256": "9ccef4cfe9ffe45438da1c9bebf7208baa9f6e628141e9f4dfffc96c679ef95b"
+  },
+  "pismo": {
+    "file": "https://commons.wikimedia.org/wiki/File:Pismo_Pier_sunset_018_8x72.jpg",
+    "author": "iPismo",
+    "license": "CC0",
+    "article": "https://en.wikipedia.org/wiki/Pismo_Beach,_California",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/3/30/Pismo_Pier_sunset_018_8x72.jpg",
+    "sha256": "c93b8c80cb6e0f75eb43cb5b079d555b471c3c01816900f6346fc4c513869d15"
+  },
+  "place": {
+    "file": "https://commons.wikimedia.org/wiki/File:Santa_Monica_Place_Macerich.jpg",
+    "author": "Macerich",
+    "license": "CC BY-SA 3.0",
+    "article": "https://en.wikipedia.org/wiki/Santa_Monica_Place",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/e/ec/Santa_Monica_Place_Macerich.jpg",
+    "sha256": "c2062b64ea25f064a45b876be13fb4f71f7a822e8747b2d2fffa52a8746bde5d"
+  },
+  "point": {
+    "file": "https://commons.wikimedia.org/wiki/File:Malibu_Beach_Panorama.jpg",
+    "author": "www.gpix.at",
+    "license": "CC BY-SA 3.0",
+    "article": "https://en.wikipedia.org/wiki/Malibu_Pier",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/6/6c/Malibu_Beach_Panorama.jpg",
+    "sha256": "bf0aeea3b663e215821afa44d0dc7eeb73b994035e2def6c5036592776dca360"
+  },
+  "ragged": {
+    "file": "https://commons.wikimedia.org/wiki/File:Ragged_Point.jpg",
+    "author": "Eric Polk",
+    "license": "CC BY-SA 4.0",
+    "article": "https://en.wikipedia.org/wiki/Ragged_Point,_California",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/c/c9/Ragged_Point.jpg",
+    "sha256": "2a8a38b219ab91e59501ea2b14f15cff96145090f0a7f7ed0e3577361b3dfbd3"
+  },
+  "seals": {
+    "file": "https://commons.wikimedia.org/wiki/File:Northern_Elephant_Seal_rookery_at_San_Simeon.jpg",
+    "author": "Sanjay Acharya",
+    "license": "CC BY-SA 4.0",
+    "article": "https://en.wikipedia.org/wiki/San_Simeon,_California",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/3/32/Northern_Elephant_Seal_rookery_at_San_Simeon.jpg",
+    "sha256": "7fcbd26dcc3a6da90f70af7c218dad99ee60cc4f36cb7ce70d530e68f044b17f"
+  },
+  "sf": {
+    "file": "https://commons.wikimedia.org/wiki/File:San_Francisco_centered_around_Market_St.jpg",
+    "author": "Podstawko",
+    "license": "CC BY-SA 4.0",
+    "article": "https://en.wikipedia.org/wiki/San_Francisco",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/3/3e/San_Francisco_centered_around_Market_St.jpg",
+    "sha256": "fff885ac7e32aea5d9990d7c30e1794c8a9b1c0967cc39a16fb43ad2d93d7d80"
+  },
+  "simeon": {
+    "file": "https://commons.wikimedia.org/wiki/File:View_of_San_Simeon%2C_CA.jpg",
+    "author": "Doug Donaldson",
+    "license": "CC BY 2.0",
+    "article": "https://en.wikipedia.org/wiki/San_Simeon,_California",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/f/fb/View_of_San_Simeon%2C_CA.jpg",
+    "sha256": "d43423e0ae1a003eb3636157d674073c7d930d8d62c53df3aa043ec38f2bbbff"
+  },
+  "sm": {
+    "file": "https://commons.wikimedia.org/wiki/File:Santa_Monica_Beach_01.jpg",
+    "author": "Cayambe",
+    "license": "CC BY-SA 4.0",
+    "article": "https://en.wikipedia.org/wiki/Santa_Monica,_California",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/2/29/Santa_Monica_Beach_01.jpg",
+    "sha256": "67eebc9edd883cfd017c1ea62cf0cf94242de50f0fcd07df0eb02756e3e9f609"
+  },
+  "smp": {
+    "file": "https://commons.wikimedia.org/wiki/File:Santa_monica_pier_entrance_evening.jpg",
+    "author": "web4camguy",
+    "license": "CC BY-SA 2.0",
+    "article": "https://en.wikipedia.org/wiki/Santa_Monica_Pier",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/3/36/Santa_monica_pier_entrance_evening.jpg",
+    "sha256": "1ab72e26e40e0abe4ac07c3318470138829f624d6e0e6a4b07a588f299a05ba9"
+  },
+  "square": {
+    "file": "https://commons.wikimedia.org/wiki/File:Ghirardelli_Square_1.jpg",
+    "author": "Towerman86 at en.wikipedia",
+    "license": "CC BY 3.0",
+    "article": "https://en.wikipedia.org/wiki/Ghirardelli_Square",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/a/a5/Ghirardelli_Square_1.jpg",
+    "sha256": "ea9b52e49f95bec62f6fe8757260fdb8712d87606cd6871f5e7fc1785dba14fa"
+  },
+  "third": {
+    "file": "https://commons.wikimedia.org/wiki/File:Santa_Monica_%E2%80%93_Third_Street_Promenade_%28a%29_06_Sept_2017.jpg",
+    "author": "Cayambe",
+    "license": "CC BY-SA 4.0",
+    "article": "https://en.wikipedia.org/wiki/Third_Street_Promenade",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Santa_Monica_%E2%80%93_Third_Street_Promenade_%28a%29_06_Sept_2017.jpg",
+    "sha256": "519aef9bf9b8bcdfb07ddf956a567add820c061bfdc72bb5e443a0a1d7b8efd8"
+  },
+  "tongva": {
+    "file": "https://commons.wikimedia.org/wiki/File:Tongva_Park.jpg",
+    "author": "Mx. Granger",
+    "license": "CC0",
+    "article": "https://en.wikipedia.org/wiki/Tongva_Park",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Tongva_Park.jpg",
+    "sha256": "6c96743339d7bb277d3992d2430be094838cfd1630f96bf14088ddb78588d4f7"
+  },
+  "venice": {
+    "file": "https://commons.wikimedia.org/wiki/File:Ocean_Front_Walk%2C_Venice_LA.jpg",
+    "author": "DanielMichaelPerry",
+    "license": "CC0",
+    "article": "https://en.wikipedia.org/wiki/Venice,_Los_Angeles",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Ocean_Front_Walk%2C_Venice_LA.jpg",
+    "sha256": "c50cb25a7e1a375b0ef211c85c8e7a66a545f8b47a88486c5a9dc0e8d21119aa"
+  },
+  "ventura": {
+    "file": "https://commons.wikimedia.org/wiki/File:Ventura_State_Beach%2C_Ventura%2C_California_8175278909.jpg",
+    "author": "Tony Webster",
+    "license": "CC BY-SA 4.0",
+    "article": "https://en.wikipedia.org/wiki/Ventura,_California",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/0/02/Ventura_State_Beach%2C_Ventura%2C_California_8175278909.jpg",
+    "sha256": "ec4ece4088ac41a1a5629498cc07f35edf6c96ec11303bbeb35118c786589a63"
+  },
+  "wheel": {
+    "file": "https://commons.wikimedia.org/wiki/File:Ferris_wheel_in_Santa_Monica_CA_boardwalk_2009.jpg",
+    "author": "Melikamp",
+    "license": "CC BY-SA 3.0",
+    "article": "https://en.wikipedia.org/wiki/Pacific_Park",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/b/b2/Ferris_wheel_in_Santa_Monica_CA_boardwalk_2009.jpg",
+    "sha256": "1a94c138ed1acfe4423aa0cf9e9f6ad0380776c05951e6b759ba9ba4547f4551"
+  },
+  "blue21": {
+    "file": "https://www.blueyskitchen.com/photos",
+    "author": "Blueys Kitchen",
+    "license": "Official gallery",
+    "url": "https://images.squarespace-cdn.com/content/v1/671051a15d74b561e6aeac93/9142b773-ec67-41c8-adeb-11615778d8df/DSCF4091.JPG?format=750w"
+  },
+  "blue19": {
+    "file": "https://www.blueyskitchen.com/photos",
+    "author": "Blueys Kitchen",
+    "license": "Official gallery",
+    "url": "https://images.squarespace-cdn.com/content/v1/671051a15d74b561e6aeac93/f50d51be-65f4-408c-8954-ed9450d90c22/DSCF3927.JPG?format=750w"
+  },
+  "blue14": {
+    "file": "https://www.blueyskitchen.com/photos",
+    "author": "Blueys Kitchen",
+    "license": "Official gallery",
+    "url": "https://images.squarespace-cdn.com/content/v1/671051a15d74b561e6aeac93/485cf0f7-377a-4885-ac93-38a695289032/BK_012.jpg?format=750w"
+  },
+  "dume": {
+    "file": "https://commons.wikimedia.org/wiki/File:Point_Dume_Climbing.JPG",
+    "article": "https://en.wikipedia.org/wiki/Point_Dume",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/f/ff/Point_Dume_Climbing.JPG",
+    "sha256": "1c60780b0cbf00cf0f9ccc1e79fe63d56a1b7dcf82ab428d5fd411d756b1c0a8",
+    "author": "OMCV",
+    "license": "Public domain"
+  },
+  "zuma": {
+    "file": "https://commons.wikimedia.org/wiki/File:ZumaBeachCountyPark.jpg",
+    "article": "https://en.wikipedia.org/wiki/Zuma_Beach",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/a/a2/ZumaBeachCountyPark.jpg",
+    "sha256": "bb3fef86081b25525c6e21732e808913f92b3dc19c9384b1f915328227eb0fab",
+    "author": "Dave Parker",
+    "license": "CC BY 3.0"
+  },
+  "matador": {
+    "file": "https://commons.wikimedia.org/wiki/File:El_matador_beach_malibu.jpg",
+    "article": "https://en.wikipedia.org/wiki/Robert_H._Meyer_Memorial_State_Beach",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/c/c2/El_matador_beach_malibu.jpg",
+    "sha256": "f0025bef105fe461b4fb3341d85d4f323adcd6dfdcca86012d3cdb4191b89124",
+    "author": "Graham",
+    "license": "CC BY 2.0"
+  },
+  "mugu": {
+    "file": "https://commons.wikimedia.org/wiki/File:Point_Mugu_September_2013_013.jpg",
+    "article": "https://en.wikipedia.org/wiki/Point_Mugu,_California",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Point_Mugu_September_2013_013.jpg",
+    "sha256": "83a7e59dc9f338e3a4d9b5870180a0307ca08fc24c41b85923b62b392c27ce0f",
+    "author": "King of Hearts",
+    "license": "CC BY-SA 3.0"
+  },
+  "wharf": {
+    "file": "https://commons.wikimedia.org/wiki/File:Ventura_Pier_with_fishermen_2013.jpg",
+    "article": "https://en.wikipedia.org/wiki/Ventura_Pier",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/4/47/Ventura_Pier_with_fishermen_2013.jpg",
+    "sha256": "b5ed12ab047e19e1464d45534a795f585bf967716f3489dcaa28ef6f1b47b31c",
+    "author": "Tuxyso / Wikimedia Commons",
+    "license": "CC BY-SA 3.0"
+  },
+  "dragon": {
+    "file": "https://commons.wikimedia.org/wiki/File:1_chinatown_san_francisco_arch_gateway.JPG",
+    "author": "chensiyuan",
+    "license": "CC BY-SA 4.0",
+    "article": "https://en.wikipedia.org/wiki/Dragon_Gate_(San_Francisco)",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/b/b0/1_chinatown_san_francisco_arch_gateway.JPG",
+    "sha256": "d154d8bb58ceb404ad120bdf0e9d8dfd51144cbbcd2af763ce664284d07cb170"
+  },
+  "italy": {
+    "file": "https://commons.wikimedia.org/wiki/File:North_Beach_Columbus_Avenu.jpg",
+    "author": "Maxbatt at English Wikipedia",
+    "license": "Public domain",
+    "article": "https://en.wikipedia.org/wiki/North_Beach,_San_Francisco",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/3/39/North_Beach_Columbus_Avenu.jpg",
+    "sha256": "32d29023f3cbc5304c0622f7e336c663b02afc3fa3289ae9f538e565f2211988"
+  },
+  "lombard": {
+    "file": "https://commons.wikimedia.org/wiki/File:Lombard_Street_2020.jpg",
+    "author": "Christopher Michel",
+    "license": "CC BY-SA 4.0",
+    "article": "https://en.wikipedia.org/wiki/Lombard_Street_(San_Francisco)",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Lombard_Street_2020.jpg",
+    "sha256": "bbeae73fb1888f433bcc4e66da2dc5b70d053639f4b9904e76b740878cb1ba9c"
+  },
+  "king": {
+    "file": "https://commons.wikimedia.org/wiki/File:King_City_station.jpg",
+    "author": "Mjdestroyerofworlds",
+    "license": "CC BY-SA 4.0",
+    "article": "https://en.wikipedia.org/wiki/King_City,_California",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/b/b7/King_City_station.jpg",
+    "sha256": "9f13c99d10bd63c8d78047c29f8fcf84f97293ea7e59e68909574f15fb7c1811"
+  }
+}

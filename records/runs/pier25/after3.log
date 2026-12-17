@@ -1,0 +1,4 @@
+smWheel { calls: 124, triangles: 680968, error: 0, hour: 17.8372222222222 }
+smDeck { calls: 171, triangles: 848300, error: 0, hour: 16.0072222222222 }
+smCustard { calls: 171, triangles: 784976, error: 0, hour: 13.507222222222223 }
+smPark { calls: 133, triangles: 736017, error: 0, hour: 16.8072222222222 }

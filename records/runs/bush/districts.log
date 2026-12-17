@@ -1,0 +1,33 @@
+{
+  district: 'creek',
+  walk: true,
+  car: true,
+  spawn: true,
+  foot: true,
+  ids: [ 'creek', 'king', 'sf', 'sm' ]
+}
+[
+  'creek/sol',
+  'creek/ranch',
+  'creek/break',
+  'creek/barber',
+  'creek/boutique',
+  'creek/outlet'
+]
+[ 'king/grill' ]
+[ 'sf/fog', 'sf/port', 'sf/tideline', 'sf/golden-gate' ]
+[
+  'sm/dune',
+  'sm/breakwater',
+  'sm/mariner',
+  'sm/dewey',
+  'sm/bubueys',
+  'sm/barber',
+  'sm/boutique',
+  'sm/outlet'
+]
+{ start: 15330, end: 18566, id: 'creek', auto: false }
+Manual and assisted junctions, both directions and obstructed street passed
+Solstice Café · Oat milk latte, Turkey club · $18.63 incl. $2.43 tip
+Short approach and live pedestrian overlap recovery passed
+All district interactions, saves and fast travel passed

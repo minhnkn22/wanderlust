@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "sites": {
+    "west-cliff": [
+      ["cowell", 319, "pair"],
+      ["stairs", 648, "dog"],
+      ["monument", 961, "friends"],
+      ["museum", 1314, "board"],
+      ["field", 1590, "friends"],
+      ["bluffs", 1848, "dog"],
+      ["terrace", 2136, "pair"],
+      ["cove", 2435, "board"],
+      ["strand", 2680, "pair"],
+      ["rocks", 2967, "dog"],
+      ["vista", 3252, "friends"],
+      ["stockton", 3529, "board"],
+      ["whale", 3800, "pair"],
+      ["arch", 4158, "friends"]
+    ]
+  }
+}

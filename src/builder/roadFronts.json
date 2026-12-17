@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "districts": {
+    "boulevard": {"families":["court","court","tile"], "trade":0.57, "studio":0.27, "upper":0.27, "alcove":"marquee"},
+    "valley":    {"families":["tile","tile","court"], "trade":0.61, "studio":0.22, "upper":0.23, "alcove":"arcade"},
+    "boardwalk": {"families":["board","court","board"], "trade":0.56, "studio":0.08, "upper":0.56, "alcove":"deck"},
+    "mission":   {"families":["board","court","tile"], "trade":0.60, "studio":0.22, "upper":0.38, "alcove":"deck"},
+    "terrace":   {"families":["sash"], "trade":0.04, "studio":0.25, "upper":1, "alcove":"bay"},
+    "hotel":     {"families":["sash","court","sash"], "trade":0.55, "studio":0.10, "upper":1, "alcove":"bay"}
+  },
+  "streets": {
+    "boulevard":["South Oxnard Boulevard","North Oxnard Boulevard","Pacific Boulevard","Cienaga Street"],
+    "valley":["East Ocean Avenue","North H Street","Guadalupe Street","Santa Rosa Street","North Santa Rosa Street"],
+    "boardwalk":["Front Street","South Dolliver Street","Dolliver Street"],
+    "mission":["Mission Street","North Cabrillo Highway","Cabrillo Highway North"],
+    "terrace":["Junipero Serra Boulevard","19th Avenue","Park Presidio Boulevard"],
+    "hotel":["Richardson Avenue","Lombard Street","Van Ness Avenue"]
+  },
+  "centers": {
+    "boardwalk":{"Grover Beach":1180,"Oceano":1040,"Morro Bay":1950,"Cayucos":1100,"Cambria":1450,"El Granada":960,"Montara":760,"Pacifica":1350},
+    "valley":{"Lompoc":1500,"Guadalupe":1200,"Santa Barbara":3550,"Goleta":1560,"San Luis Obispo":1460,"Carpinteria":1180},
+    "boulevard":{"Oxnard":2200,"Ventura":2540,"Daly City":2150,"Montalvo":1260},
+    "mission":{"Santa Cruz":2210,"Monterey":2800,"Capitola":1340,"Half Moon Bay":1620,"Davenport":550}
+  }
+}

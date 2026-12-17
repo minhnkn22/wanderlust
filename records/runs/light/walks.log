@@ -1,0 +1,39 @@
+function promenade(root,site,level,low) {
+  const [cx,cz]=site.points.light
+  const path=new StreetSurface()
+  for(let j=0;j<pointWalks.length;j++){
+    const anchors=pointWalks[j], nodes=[]
+    let l=0
+    for(let k=1;k<anchors.length;k++){
+      const [x,z]=anchors[k-1],[u,v]=anchors[k]
+      const length=Math.hypot(x-u,z-v)
+      const n=Math.ceil(length/(low?2.25:1.15))
+      for(let i=k===1?0:1;i<=n;i++) nodes.push({x:cx+x+(u-x)*i/n,z:cz+z+(v-z)*i/n,d:l+i*length/n})
+      l+=length
+    }
+    const w=j===3?.94:1.16
+    let last
+    for(const [i,q] of nodes.entries()){
+      const a=nodes[Math.max(0,i-1)],b=nodes[Math.min(nodes.length-1,i+1)]
+      const turn=Math.atan2(b.z-a.z,b.x-a.x)
+      const width=w/Math.max(.8,Math.cos(Math.atan2(b.z-q.z,b.x-q.x)-turn))
+      function p(u){
+        const x=q.x-Math.sin(turn)*u,z=q.z+Math.cos(turn)*u
+        const r=site.roadAt(x,z),grade=level(x,z)
+        const ramp=T.MathUtils.smoothstep(10.66-r.dist,0,1.85)
+        return [x,grade+(site.ground(x,z)+.08-grade)*ramp+.013+j*.004,z]
+      }
+      const edges=[p(-width),p(width)]
+      if(last){
+        path.patch(a.d,q.d,-w,w,w*2,0)
+        path.quad(last[0],edges[0],edges[1],last[1],0xf2e9da)
+        for(const k of [0,1]){
+          const end=edges[k],start=last[k]
+          path.quad(start,end,[end[0],end[1]-.12,end[2]],[start[0],start[1]-.12,start[2]],0xa38873)
+        }
+      }
+      last=edges
+    }
+  }
+  paving(path,root,sidewalk).name='Point paths'
+}

@@ -1,0 +1,78 @@
+{"mode":"street","x":2083.8,"z":-288,"feet":[0.003126734636687445,0.0022363969320267074],"deck":49.831566868214914,"ground":49.83156686821491,"wheels":[0.0007079252521577928,0.0008734949607642761,0.0006968356428131983,0.0008624638028678078]}
+{"mode":"curb","x":2089.8,"z":-289,"feet":[0.003127239186731856,0.0022366606363064534],"deck":49.91656494140625,"ground":49.91656494140625,"wheels":[0.0007079252521577928,0.0008734949607642761,0.0006968356428131983,0.0008624638028678078]}
+{"mode":"lobby","x":2093.8,"z":-289,"feet":[0.0028153291184906948,0.0028026496160435954],"deck":49.92656528706682,"ground":49.803565287066824,"wheels":[0.0007079252521577928,0.0008734949607642761,0.0006968356428131983,0.0008624638028678078]}
+{"energy":94.54826388888823,"assist":"","spot":"Golden Gate Hotel","counter":true,"id":"sf","x":2095.975169753113,"z":-289,"s":727158.4022629013,"angle":-1.5707963267948966,"speed":0,"auto":false,"car":{"x":2087.1,"z":-284.4,"angle":0,"speed":0,"s":727158.4022629013},"blocked":false,"transfer":false}
+hotel {
+  positions: [
+    [ 499, 'sf', 432, -23, 727158, 0 ],
+    [ 999, 'sf', 1088, -107, 727158, 0 ],
+    [ 1499, 'sf', 1730, -170, 727158, 1 ],
+    [ 1999, 'sf', 2084, -288, 727158, 1 ]
+  ],
+  action: 'rest',
+  energy: 6.089444444445775,
+  assist: '',
+  spot: 'Golden Gate Hotel',
+  counter: true,
+  id: 'sf',
+  x: 2095.8127667603885,
+  z: -288.80113574261304,
+  s: 727158.4022629013,
+  angle: -1.457322297662584,
+  speed: 0,
+  auto: false,
+  car: { x: 2087.1, z: -284.4, angle: 0, speed: 0, s: 727158.4022629013 },
+  goal: undefined,
+  end: undefined,
+  blocked: false,
+  town: undefined,
+  stuck: undefined,
+  d: undefined,
+  transfer: false
+}
+step {
+  positions: [],
+  action: undefined,
+  energy: 99.96868055555548,
+  assist: '',
+  spot: 'Golden Gate Hotel',
+  counter: true,
+  id: 'sf',
+  x: 2095.8127667603885,
+  z: -288.80113574261304,
+  s: 727158.4022629013,
+  angle: -1.457322297662584,
+  speed: 0,
+  auto: false,
+  car: { x: 2087.1, z: -284.4, angle: 0, speed: 0, s: 727158.4022629013 },
+  goal: undefined,
+  end: undefined,
+  blocked: false,
+  town: undefined,
+  stuck: undefined,
+  d: undefined,
+  transfer: false
+}
+step {
+  positions: [],
+  action: undefined,
+  energy: 98.86326388888698,
+  assist: '',
+  spot: undefined,
+  counter: undefined,
+  id: 'sf',
+  x: 2084.168316779181,
+  z: -344.4569899506597,
+  s: 727158.4022629013,
+  angle: -0.0013774095972551757,
+  speed: 16.740000000000073,
+  auto: true,
+  car: null,
+  goal: 'Highway 1',
+  end: undefined,
+  blocked: false,
+  town: 'drive',
+  stuck: 0,
+  d: 52.103250000000116,
+  transfer: false
+}

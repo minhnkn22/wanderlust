@@ -1,0 +1,220 @@
+{
+  "version": 1,
+  "id": "monterey",
+  "heading": "Monterey",
+  "gateway": "bay-entrance",
+  "station": 529086.222698,
+  "approach": [
+    -25,
+    -14
+  ],
+  "street": "Munras Avenue",
+  "seaSide": 1,
+  "seats": [
+    5170,
+    5360,
+    5570,
+    5710,
+    5840,
+    6004,
+    6480,
+    6810,
+    6990,
+    7335,
+    7670,
+    7840,
+    7915,
+    7942,
+    8140,
+    8290,
+    8440,
+    8770,
+    9131,
+    9340,
+    9710,
+    10030,
+    10210,
+    10435,
+    10620,
+    10890
+  ],
+  "stops": [
+    {
+      "id": "cannery",
+      "name": "Cannery Row",
+      "d": 5746,
+      "spot": [
+        6.2
+      ],
+      "tip": "Follow the old sardine factories along the waterfront.",
+      "view": [
+        1070,
+        -4662
+      ]
+    },
+    {
+      "id": "aquarium",
+      "name": "Monterey Bay Aquarium",
+      "d": 5988,
+      "spot": [
+        6.1
+      ],
+      "tip": "See the former Hovden Cannery from the street.",
+      "view": [
+        936,
+        -4863
+      ],
+      "pitch": 0.012
+    },
+    {
+      "id": "berwick",
+      "name": "Berwick Park",
+      "d": 7070,
+      "spot": [
+        6.3
+      ],
+      "tip": "Look out over the sheltered side of the peninsula."
+    },
+    {
+      "id": "lovers",
+      "name": "Lovers Point",
+      "d": 7960,
+      "spot": [
+        -328.99,
+        -5805.22
+      ],
+      "tip": "Take the park path to the granite shore and picnic lawns.",
+      "parkPath": 2,
+      "segments": 8,
+      "trail": true,
+      "view": [
+        -277,
+        -5838
+      ]
+    },
+    {
+      "id": "gardens",
+      "name": "Ocean View Boulevard",
+      "d": 9153,
+      "spot": [
+        6.3
+      ],
+      "tip": "Walk the exposed outer coast.",
+      "view": [
+        -1082,
+        -6746
+      ]
+    },
+    {
+      "id": "point",
+      "name": "Point Pinos",
+      "d": 10300,
+      "spot": [
+        6.25
+      ],
+      "tip": "Watch the Pacific break on the rocky shore."
+    },
+    {
+      "id": "light",
+      "name": "Point Pinos Lighthouse",
+      "d": 10926,
+      "spot": [
+        -1897,
+        -6560
+      ],
+      "view": [
+        -1905,
+        -6577
+      ],
+      "via": [
+        [
+          -2189,
+          -6486
+        ],
+        [
+          -2168,
+          -6498
+        ],
+        [
+          -2138,
+          -6501
+        ],
+        [
+          -2099,
+          -6515
+        ],
+        [
+          -2050,
+          -6531
+        ],
+        [
+          -2014,
+          -6532
+        ],
+        [
+          -1970,
+          -6535
+        ],
+        [
+          -1934,
+          -6536
+        ],
+        [
+          -1905,
+          -6541
+        ]
+      ],
+      "tip": "Take the inland footpath to the lighthouse grounds.",
+      "trail": true,
+      "pitch": 0.068
+    }
+  ],
+  "streets": [
+    "Munras Avenue",
+    "Alvarado Street",
+    "Del Monte Avenue",
+    "Pacific Street",
+    "Lighthouse Avenue",
+    "Foam Street",
+    "Reeside Avenue",
+    "Cannery Row",
+    "David Avenue",
+    "Ocean View Boulevard"
+  ],
+  "title": "Monterey to Pacific Grove",
+  "query": "monterey",
+  "start": 5727,
+  "travel": "Follow Cannery Row past the aquarium and Lovers Point to Point Pinos.",
+  "end": 10926,
+  "walks": [
+    [
+      "lovers",
+      "Walk Lovers Point"
+    ],
+    [
+      "light",
+      "Visit the lighthouse"
+    ]
+  ],
+  "turns": [
+    3415,
+    3773,
+    3895,
+    4415,
+    4690,
+    4987,
+    5067,
+    6048,
+    6131
+  ],
+  "drives": {
+    "sunset": 9648,
+    "harbour": 5120
+  },
+  "districtChange": [
+    6160,
+    "Pacific Grove"
+  ],
+  "roadLabel": "Monterey Peninsula",
+  "accessDepth": 153
+}

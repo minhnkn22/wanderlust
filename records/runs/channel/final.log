@@ -1,0 +1,14 @@
+missionCity { calls: 163, triangles: 422593, error: 0, hour: 16.4372222222222 }
+montecito { calls: 154, triangles: 511531, error: 0, hour: 14.907222222222224 }
+fariaCamp { calls: 119, triangles: 536450, error: 0, hour: 15.207222222222223 }
+venturaFreeway { calls: 176, triangles: 342508, error: 0, hour: 14.007222222222223 }
+channelBack { calls: 158, triangles: 418259, error: 0, hour: 9.607222222222223 }
+goletaWest { calls: 172, triangles: 351292, error: 0, hour: 16.0072222222222 }
+capitanSpan { calls: 134, triangles: 485404, error: 0, hour: 16.0072222222222 }
+oxnardRows { calls: 214, triangles: 505914, error: 0, hour: 9.007222222222223 }
+carpinteria { calls: 179, triangles: 586780, error: 0, hour: 15.407222222222224 }
+rinconReturn { calls: 182, triangles: 687068, error: 0, hour: 9.457222222222223 }
+rinconSea { calls: 136, triangles: 453312, error: 0, hour: 16.1072222222222 }
+refugio { calls: 133, triangles: 473070, error: 0, hour: 16.5072222222222 }
+gaviotaPass { calls: 169, triangles: 443312, error: 0, hour: 16.7072222222222 }
+venturaEdge { calls: 171, triangles: 340035, error: 0, hour: 16.1072222222222 }

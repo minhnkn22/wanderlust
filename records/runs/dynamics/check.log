@@ -1,0 +1,79 @@
+Crest {
+  peak: 0.3718065616593535,
+  landing: -0.04481691799349416,
+  frames: 36,
+  drift: 0,
+  s: 39438.246143799384,
+  v: 48.33690112862818
+}
+Arrival {
+  id: 'king',
+  s: 315400,
+  auto: false,
+  walk: false,
+  action: undefined,
+  bay: undefined,
+  tank: 77.9607335120568,
+  plug: false,
+  charging: undefined
+}
+Pedestal {
+  id: 'king',
+  s: 315400,
+  auto: false,
+  walk: true,
+  action: undefined,
+  bay: 8,
+  tank: 77.9607335120568,
+  plug: false,
+  charging: undefined
+}
+Plug {
+  id: 'king',
+  s: 315400,
+  auto: false,
+  walk: true,
+  action: undefined,
+  bay: 8,
+  tank: 83.45859538542516,
+  plug: true,
+  charging: 9.000000000000007
+}
+charging [ 423, 1640163, 0 ]
+Rejoin {
+  id: 'route',
+  s: 532724.1924876532,
+  auto: true,
+  walk: false,
+  action: undefined,
+  bay: undefined,
+  tank: 99.99995113809048,
+  plug: false,
+  charging: undefined
+}
+monterey {
+  x: -308966.9787461582,
+  z: -286252.2095776533,
+  y: -0.17218715361744508,
+  s: 532790.0000256551,
+  shoulder: -0.16979961002873445
+}
+monterey [ 414, 1437552, 0 ]
+bush3 {
+  x: 2073,
+  z: -287.5,
+  y: 50.929908983044314,
+  s: 727158.4022629013,
+  shoulder: null
+}
+bush3 [ 230, 2064543, 0 ]
+lombard {
+  x: 630,
+  z: 305,
+  y: 80.5759140400216,
+  s: 727158.4022629013,
+  shoulder: null
+}
+lombard [ 235, 2189913, 0 ]
+span { x: -854, z: 4811, y: 0, s: 727158.4022629013, shoulder: null }
+span [ 182, 2103360, 0 ]

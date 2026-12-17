@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "profiles": {
+    "arcade": {"deco":0.24, "brick":0.3},
+    "marquee":{"deco":0.12, "brick":0.11},
+    "deck":{"deco":0.045,"brick":0.09},
+    "bay":{"deco":0.08,"brick":0.18}
+  },
+  "roofs": {
+    "board":{"hip":0.43,"slope":0.33,"tiles":["#534e49","#564e48","#62635d","#574b42"]},
+    "tile":{"hip":0.72,"slope":0.29,"tiles":["#9b5139","#974d33","#94523e","#ae6846"]},
+    "court":{"hip":0.46,"slope":0.22,"tiles":["#745c4b","#68615b","#815343","#705347"]},
+    "sash":{"hip":0.18,"slope":0.35,"tiles":["#514440","#514945","#635c56"]}
+  },
+  "tenants": {
+    "cafe":["Tall Cup"], "bakery":["Solana"], "music":["SOUTHSIDE"], "florist":["Pacific Bloom"],
+    "surf":["HALF TIDE"],"optician":["Ocean Glass","No. 6"],"restaurant":["Juno","Marina","Sorrento"],
+    "books":["Harper & Co."],"juice":["NATIVO"],"produce":["Mercado"],"clothes":["Lily & Co.","Pocket"],
+    "gift":["WINDSHIFT"],"architect":["Fieldwork"],"print":["Canyon Press"],"studio":["Silo"],"photo":["North Light"]
+  },
+  "frontages": {
+    "ms-39a3098dca0746":{"normal":[0,1],"finish":"cornice","trade":"retail","height":8.1,"return":1,"tag":"Lily & Co."},
+    "ms-2e47101fae8079": {"normal":[1,0],"finish":"deco","trade":"retail"}
+  }
+}

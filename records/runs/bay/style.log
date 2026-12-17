@@ -1,0 +1,22 @@
+src/cliffAccess.js 531ms
+src/cliffScene.js 314ms
+src/cliffRoute.js 67ms
+src/cliffGrade.js 10ms
+src/cliffWalk.js 60ms
+src/cliffChart.js 17ms
+src/cliffDrive.js 91ms
+src/coastalPark.js 29ms
+src/bayRoute.js 33ms
+src/chapter.js 93ms
+src/portMenu.js 46ms (unchanged)
+src/interface.js 212ms
+src/tripUI.js 120ms (unchanged)
+src/play.js 782ms
+src/coast.js 614ms
+src/townNetwork.js 208ms
+lab/cliffView.mjs 76ms
+lab/cliffTrip.mjs 10ms
+lab/bayDrive.mjs 7ms
+lab/bayPark.mjs 10ms
+lab/benchmarks/coverage.mjs 23ms
+lab/benchmarks/portable.mjs 15ms

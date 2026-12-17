@@ -1,0 +1,6 @@
+sfCrab { calls: 237, triangles: 755209, error: 0, hour: 15.507222222222223 }
+sfSquare { calls: 240, triangles: 794729, error: 0, hour: 16.6572222222222 }
+sfHyde { calls: 225, triangles: 673299, error: 0, hour: 14.607222222222223 }
+sfArch { calls: 88, triangles: 393964, error: 0, hour: 17.2572222222222 }
+sfBasin { calls: 107, triangles: 370848, error: 0, hour: 15.107222222222223 }
+sfField { calls: 95, triangles: 391355, error: 0, hour: 16.3072222222222 }

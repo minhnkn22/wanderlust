@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Coastline • Roadside stops</title>
+<style>
+*{box-sizing:border-box}html{background:#0f171a;color:#f3eedf;font:15px/1.45 system-ui,sans-serif}body{margin:0 auto;width:min(1440px,94vw);padding:23px 0}header,nav,main,footer,aside,section{display:flex}header,footer{align-items:center;justify-content:space-between;gap:16px}header{border-bottom:1px solid #ffffff24;padding-bottom:18px}strong{letter-spacing:.2em;font-size:14px}small,summary{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:650;color:#acbebb}strong:before{content:"◒";color:#f4bb79;margin-right:11px;font-size:22px;vertical-align:-2px}h1{font:normal clamp(32px,4vw,57px)/1 Georgia,serif;letter-spacing:-.034em;margin:5px 0 0}nav{align-items:center;gap:8px}button,a{border:0;border-radius:25px;cursor:pointer;color:inherit;background:#223035;font:600 14px system-ui;padding:11px 17px;white-space:nowrap;text-decoration:none}button:hover,a:hover{background:#3a5056}button.active{color:#182122;background:#e8bc8b}a{background:#cde9d9;color:#172a26}a:hover{background:#fff}main{gap:24px;margin:22px 0}article{flex:1;min-width:0}aside{width:214px;flex-direction:column;gap:6px}aside button{border-radius:6px;text-align:left;padding:7px;display:flex;align-items:center;gap:10px;font-size:13px;white-space:normal;background:transparent}aside img{width:72px;aspect-ratio:16/10;border-radius:3px;object-fit:cover}aside small{margin:7px 6px 12px}figure{margin:0;position:relative;aspect-ratio:16/9;overflow:hidden;background:#171f21;border-radius:8px;isolation:isolate}figure img,figure input{display:block;width:100%;height:100%;position:absolute;inset:0;margin:0}#old{clip-path:inset(0 calc(100% - var(--s)) 0 0)}figure input{z-index:5;opacity:0;cursor:ew-resize}figure:focus-within{outline:2px solid #f3ba77}figure b{position:absolute;bottom:14px;right:16px;background:#12191cc9;padding:5px 10px;letter-spacing:.12em;font-size:10px;border-radius:4px}#before{left:16px;right:auto}i{position:absolute;background:#fff;left:var(--s);width:2px;height:100%;box-shadow:0 0 14px #16161680}i:after{content:'‹  ›';font:26px system-ui;position:absolute;top:50%;left:1px;transform:translate(-50%,-50%);background:#fff;border-radius:50%;color:#142126;width:38px;height:38px;text-align:center;line-height:33px}p{margin:8px 0;color:#c3cfcd;font-size:15px;max-width:660px}section{justify-content:space-between;align-items:end;margin:16px 0}footer{align-items:start;margin-top:18px}footer nav{padding:12px 0}footer button{font-size:22px;border-radius:50%;padding:0;width:42px;height:42px}#mode{border-radius:40px;width:auto;padding:0 15px;font-size:13px}#tips{font-size:12px;color:#86a19e;padding-top:13px}span{color:#8ca4a4;margin-left:18px} [hidden]{display:none!important}
+@media(max-width:840px){main,footer{flex-direction:column}aside{width:100%;overflow-x:auto;flex-direction:row}aside small,header small,span{display:none}aside button{min-width:148px}aside img{width:50px}button,a{padding:9px 12px;font-size:13px}main{gap:8px}footer{gap:0}footer nav{padding:0}section{gap:12px;align-items:start;flex-wrap:wrap}}
+</style></head>
+<body><header><div><strong>COASTLINE</strong><span>Realism Lab</span></div><small>California &nbsp; / &nbsp; Roadside stops</small><a href="./" id="visit">Drive ↗</a></header>
+<section><div><small id="count"></small><h1 id="name"></h1></div><nav id="tabs"></nav></section>
+<main><article><figure><img id="now"><img id="old"><b id="before">EARLIER</b><b id="label">CURRENT</b><i></i><input aria-label="Compare earlier and current frames" type="range" value="34" min="0" max="100"></figure>
+<footer><div><p></p><div id="tips"></div></div><nav><button id="mode">Full frame</button><button aria-label="Previous frame" id="prev">←</button><button aria-label="Next frame" id="next">→</button></nav></footer></article><aside></aside></main>
+<script>
+const items=/*PLATES*/,q=s=>document.querySelector(s),slider=q('input'),el=(s,t)=>q(s).textContent=t
+let index=0
+function reveal(){
+ const v=+slider.value
+ q('figure').style.setProperty('--s',v+'%')
+ q('#before').hidden=v<12;q('#label').hidden=v>88;q('i').hidden=v===0||v===100
+ el('#mode',v?'Full frame':'Compare')
+}
+slider.oninput=reveal
+function show(n){
+ index=(n+items.length)%items.length
+ const p=items[index]
+ q('#now').src=p.now;q('#now').alt=p.title;q('#old').hidden=!p.old
+ if(p.old)q('#old').src=p.old
+ slider.hidden=q('#mode').hidden=!p.old
+ slider.value=p.old?32:0;reveal()
+ el('#name',p.title);el('p',p.caption);el('#tips',p.old?'Drag the divider to compare. Use the arrows to switch views.':'Sequence of gameplay frames. Use the arrows to step through.')
+ el('#count','Study 04   /   '+String(index+1).padStart(2,'0')+' of '+items.length)
+ q('#visit').hidden=location.protocol==='file:'
+ q('#visit').href=p.stop?'./?stop='+p.stop:'./'
+ el('#visit',p.stop?'Visit this stop ↗':'Drive ↗')
+ q('#tabs').replaceChildren();q('aside').innerHTML='<small>Game captures</small>'
+ for(const region of new Set(items.map(x=>x.region))){
+   const b=document.createElement('button');b.textContent=region;b.onclick=()=>show(items.findIndex(x=>x.region===region));b.classList.toggle('active',p.region===region);q('#tabs').append(b)
+ }
+ items.forEach((a,i)=>{
+   if(a.region!==p.region)return
+   const b=document.createElement('button'),img=new Image()
+   img.src=a.now;img.alt='';b.append(img,a.title);b.classList.toggle('active',index===i);b.onclick=()=>show(i);q('aside').append(b)
+ })
+}
+q('#mode').onclick=()=>{slider.value=+slider.value?0:50;reveal()}
+q('#prev').onclick=()=>show(index-1);q('#next').onclick=()=>show(index+1)
+onkeydown=e=>{if(e.target===slider)return;if(e.key==='ArrowRight')show(index+1);if(e.key==='ArrowLeft')show(index-1)}
+show(0)
+</script></body></html>

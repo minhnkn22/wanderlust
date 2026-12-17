@@ -1,0 +1,19 @@
+node_modules/
+dist/
+geodata/*.zip
+geodata/__pycache__/
+
+.env
+.env.local
+.env.*.local
+
+.release-*/
+
+# Local secrets, caches and independent backup artifacts
+.env.*
+!.env.example
+*.pem
+*.key
+*.bundle
+__pycache__/
+.wanderlust-backup/

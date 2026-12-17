@@ -1,0 +1,155 @@
+{
+  "regionLabel": "California",
+  "name": "The Pacific Coast",
+  "origin": "sm/dewey",
+  "departure": 8.1,
+  "finish": "Golden Gate Bridge · Fort Point",
+  "stages": [
+    [
+      "Bubuey's",
+      "Breakfast on Berkeley Street",
+      "Start with a Chagaccino and a Little Gordo Sandwich before heading out to Ocean Avenue."
+    ],
+    [
+      "Malibu · Cross Creek",
+      "Breakfast by the creek",
+      "Take a seat on the terrace. Pack a drink for the drive."
+    ],
+    [
+      "Santa Barbara",
+      "The American Riviera",
+      "Follow the change from the broad Santa Monica coast to the narrower channel."
+    ],
+    [
+      "Pismo Beach",
+      "Central Coast",
+      "Pull over and listen to the surf before the long stretch towards San Simeon."
+    ],
+    [
+      "Piedras Blancas · Elephant Seals",
+      "Piedras Blancas",
+      "Ask Nora about the rookery at the lookout."
+    ],
+    [
+      "Ragged Point",
+      "The bluff walk",
+      "Follow the boardwalk around the lodges and watch the last light from the rail."
+    ],
+    [
+      "Gorda",
+      "The south coast",
+      "A short stop for the morning light and a view of the road winding north."
+    ],
+    [
+      "Julia Pfeiffer Burns · Vista Point",
+      "Big Sur",
+      "Take a break under the coastal trees."
+    ],
+    [
+      "Bixby Creek Bridge · Viewpoint",
+      "Bixby Creek",
+      "Look back at the bends in the highway."
+    ],
+    [
+      "Point Lobos · Highway 1",
+      "Carmel coast",
+      "Ask Lee where to go next."
+    ],
+    [
+      "Santa Cruz",
+      "Monterey Bay",
+      "Take the last long stretch along the Pacific before the city."
+    ],
+    [
+      "San Francisco",
+      "Fisherman’s Wharf",
+      "Explore the waterfront, then head west via the Marina and Crissy Field."
+    ],
+    [
+      "Golden Gate Bridge · Fort Point",
+      "The Golden Gate",
+      "Find the bridge beside Marine Drive. Nothing ends here. Stay, explore or turn south."
+    ]
+  ],
+  "firstStop": {
+    "venue": "sm/bubueys",
+    "seating":"patio",
+    "order": [
+      "chagaccino",
+      "brekkie"
+    ],
+    "tip": 15
+  },
+  "hotel": "sm/mariner",
+  "checkpoints": [
+    {
+      "id": "dewey",
+      "venue": "sm/dewey",
+      "rule": "home"
+    },
+    {
+      "id": "berkeley",
+      "venue": "sm/bubueys",
+      "rule": "order"
+    },
+    {
+      "id": "incline",
+      "name": "California Incline",
+      "radius": 100
+    },
+    {
+      "id": "pch",
+      "name": "Pacific Coast Highway",
+      "station": 180,
+      "radius": 165
+    },
+    {
+      "id": "cross-creek",
+      "name": "Malibu · Cross Creek"
+    },
+    {
+      "id": "santa-barbara",
+      "name": "Santa Barbara"
+    },
+    {
+      "id": "pismo",
+      "name": "Pismo Beach"
+    },
+    {
+      "id": "piedras-blancas",
+      "name": "Piedras Blancas · Elephant Seals"
+    },
+    {
+      "id": "ragged-point",
+      "name": "Ragged Point"
+    },
+    {
+      "id": "gorda",
+      "name": "Gorda"
+    },
+    {
+      "id": "julia-pfeiffer",
+      "name": "Julia Pfeiffer Burns · Vista Point"
+    },
+    {
+      "id": "bixby",
+      "name": "Bixby Creek Bridge · Viewpoint"
+    },
+    {
+      "id": "point-lobos",
+      "name": "Point Lobos · Highway 1"
+    },
+    {
+      "id": "santa-cruz",
+      "name": "Santa Cruz"
+    },
+    {
+      "id": "san-francisco",
+      "name": "San Francisco"
+    },
+    {
+      "id": "fort-point",
+      "name": "Golden Gate Bridge · Fort Point"
+    }
+  ]
+}

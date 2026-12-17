@@ -1,0 +1,32 @@
+homeward {
+  start: 184379.97460937503,
+  target: 90450,
+  dir: -1,
+  opening: 105.73294531254214,
+  visits: [ 111444.42858284668 ],
+  peak: 6.262928038025583,
+  peakStation: 111405.68075528814,
+  steps: 63563,
+  retreat: 0,
+  event: 'arrive',
+  end: 90450.40206634109,
+  tank: 95.1928041880625
+}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert.ok(result.peak<5.6)
+
+    at file:///workspace/coastline/lab/north.mjs:418:12 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

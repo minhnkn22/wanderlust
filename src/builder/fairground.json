@@ -1,0 +1,31 @@
+{
+ "version":1,
+ "name":"Santa Cruz",
+ "marquee":"BOARDWALK","entrance":"CASINO ARCADE",
+ "seed":1907,"tickets":"TICKETS",
+ "coaster":{
+  "id":"dipper","name":"Ocean Dipper","x":164,"z":-1,"gap":7.2,"cars":6,"length":804.67,"duration":112,
+  "crest":21.34,
+  "lanes":[0,5,2,3,4,1],
+  "heights":[
+    [[0,1.17],[0.31,1.17],[0.9,21.34],[1,21.34]],
+    [[0,21.34],[0.38,1.53],[0.69,13.4],[1,8.3]],
+    [[0,8.3],[0.24,3.3],[0.48,12.7],[0.78,2.4],[1,6.7]],
+    [[0,6.7],[0.25,3.6],[0.59,11.1],[0.87,3.4],[1,3.4]],
+    [[0,3.4],[0.21,9.4],[0.5,2.4],[0.76,8.9],[1,5.1]],
+    [[0,5.1],[0.25,2.3],[0.5,6.4],[0.76,1.17],[1,1.17]]
+  ]
+ },
+ "cable":{"id":"glider","name":"Sunset Glide","duration":165,"x":-154,"end":76,"z":25.5,"radius":2.3,"height":12.7,"bays":6,"chairs":24},
+ "rotunda":{"x":-36,"z":2.8,"radius":16,"name":"CAROUSEL"},
+ "arcades":[
+  [-281,2,111,37,15,"CASINO ARCADE"],
+  [-186,3,63,32,10,"ARCADE"],
+  [-116,1,52,32,8,"BEACH GAMES"],
+  [-69,4,28,26,7,"SALTWATER TAFFY"],
+  [6,3,31,30,8,"SURF SHOP"],
+  [51,2,46,28,10,"PLAYLAND"],
+  [282,2,60,31,8,"COASTAL GRILL"],
+  [326,3,24,30,6,"SOUVENIRS"]
+ ]
+}

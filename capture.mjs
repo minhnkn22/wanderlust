@@ -1,0 +1,10 @@
+import {chromium} from 'playwright'
+const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--disable-dev-shm-usage']})
+const page=await browser.newPage({viewport:{width:1440,height:900}})
+page.on('pageerror',e=>console.log(String(e)))
+page.on('console',m=>console.log(m.text().slice(0,1800)))
+await page.goto('http://localhost:3000')
+await page.waitForTimeout(2600)
+await page.screenshot({path:'/tmp/screen.png',timeout:60000})
+console.log('screen')
+await browser.close()

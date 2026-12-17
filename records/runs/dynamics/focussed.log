@@ -1,0 +1,159 @@
+
+> wanderlust@1.0.0 test:handling
+> node lab/handling.mjs && node lab/vehicleReference.mjs && node lab/chassis.mjs && node lab/vehicleDynamics.mjs && node lab/districtRelief.mjs
+
+Solstice GT {
+  touring: 8.823661391009123,
+  arcade: 17.482173628275437,
+  tap: 1.4647568789652434,
+  swerve: {
+    angle: 0.2509637410077607,
+    heading: 0.251033049386252,
+    x: 1.1647358812226116,
+    peak: 0.013772548006089243,
+    rack: -0.000005481067253534075
+  }
+}
+Sierra 4×4 {
+  touring: 6.753109904382841,
+  arcade: 15.985397313280812,
+  tap: 1.3393406044698155,
+  swerve: {
+    angle: 0.2294793303477666,
+    heading: 0.2297301774139082,
+    x: 1.0634887289768364,
+    peak: 0.015234901857734705,
+    rack: -0.000005481067253534075
+  }
+}
+Laguna RS {
+  touring: 10.909518503403117,
+  arcade: 17.803897405930094,
+  tap: 1.4917051591404817,
+  swerve: {
+    angle: 0.255584586707838,
+    heading: 0.25563993644144983,
+    x: 1.1864495244734683,
+    peak: 0.013510815807684866,
+    rack: -0.000005481067253534075
+  }
+}
+Tesla Model Y Performance {
+  touring: 7.973756704338776,
+  arcade: 17.794311686286783,
+  tap: 1.4908640997886269,
+  swerve: {
+    angle: 0.2554588232288604,
+    heading: 0.255514141552186,
+    x: 1.1858029061753854,
+    peak: 0.0135034953152883,
+    rack: -0.000005481067253534075
+  }
+}
+┌─────────┬──────────────┬──────────┬──────────┬──────────┬───────────┬─────────┬────────┬──────────┬──────────┐
+│ (index) │ test         │ yaw      │ peakRoll │ peakLift │ maxTravel │ maxSlip │ slip   │ x        │ retained │
+├─────────┼──────────────┼──────────┼──────────┼──────────┼───────────┼─────────┼────────┼──────────┼──────────┤
+│ 0       │ 'left'       │ 16.1717  │ 0.0066   │ 0.001    │ 0.0055    │ 0.0086  │ 0.0086 │ -5.2199  │ 0.9571   │
+│ 1       │ 'right'      │ -16.1717 │ 0.0066   │ 0.001    │ 0.0055    │ 0.0086  │ 0.0086 │ 5.2199   │ 0.9571   │
+│ 2       │ 'bank'       │ 0        │ 0.0352   │ 0.001    │ 0.001     │ 0.0001  │ 0.0001 │ -0.0253  │ 1        │
+│ 3       │ 'gravel'     │ 7.2011   │ 0.0029   │ 0.001    │ 0.0024    │ 0.0038  │ 0.0038 │ -2.395   │ 0.9906   │
+│ 4       │ 'curb'       │ 0.0011   │ 0.0121   │ 0.0082   │ 0.06      │ 0.0059  │ 0.0005 │ -0.0001  │ 1        │
+│ 5       │ 'scrape'     │ -6.2323  │ 0.0069   │ 0.001    │ 0.0074    │ 0.0504  │ 0      │ -1.2     │ 0.9537   │
+│ 6       │ 'drift'      │ 35.7733  │ 0.0063   │ 0.0009   │ 0.0054    │ 0.5038  │ 0      │ -20.3688 │ 0.6713   │
+│ 7       │ 'unassisted' │ 183.6719 │ 0.0056   │ 0.0009   │ 0.0054    │ 3.1416  │ 3.1416 │ -7.5206  │ 0.4074   │
+└─────────┴──────────────┴──────────┴──────────┴──────────┴───────────┴─────────┴────────┴──────────┴──────────┘
+┌─────────┬─────────────────────────────┬──────────────────────┬─────────────────────┬───────────────────────┬──────────────────────┬───────────────────────┬─────────────────────┐
+│ (index) │ name                        │ brakeDeg             │ rollDeg             │ malibu                │ gravel               │ gaviota               │ perFrame            │
+├─────────┼─────────────────────────────┼──────────────────────┼─────────────────────┼───────────────────────┼──────────────────────┼───────────────────────┼─────────────────────┤
+│ 0       │ 'Solstice GT'               │ -0.590748165697366   │ -0.8852526341393966 │ 0.002891927990078981  │ 0.010180591635557757 │ 0.002738380003036338  │ 0.06744488666666668 │
+│ 1       │ 'Sierra 4×4'                │ -1.090909122509436   │ -2.084441070493019  │ 0.0024266623032044693 │ 0.008493884821054355 │ 0.0026404565570422606 │ 0.04170666444444451 │
+│ 2       │ 'Laguna RS'                 │ -0.46993845142777646 │ -0.7020866832474342 │ 0.0029784080104299066 │ 0.010519276835007665 │ 0.0027835284813660204 │ 0.07571607722222223 │
+│ 3       │ 'Tesla Model Y Performance' │ -0.7008018604236268  │ -1.832496945321391  │ 0.0027303305385239602 │ 0.009584509015832587 │ 0.002697059964446738  │ 0.04501933555555562 │
+└─────────┴─────────────────────────────┴──────────────────────┴─────────────────────┴───────────────────────┴──────────────────────┴───────────────────────┴─────────────────────┘
+Verified wall and rail contacts in both gears at three orientations
+Sustained cruise {
+  seconds: 720,
+  peak: 0.02274361245058218,
+  vertical: 0.00466763973236084,
+  lowest: 1891.8206787109375
+}
+Axle loads, powered slide, countersteer, contact impulses and 4 surveyed crests passed
+Level Bush Street lobby, hill gradients, Peninsula cut and two charging court layouts passed
+{
+  district: 'creek',
+  walk: true,
+  car: true,
+  spawn: true,
+  foot: true,
+  ids: [ 'creek', 'king', 'sf', 'sm' ]
+}
+[
+  'creek/sol',
+  'creek/ranch',
+  'creek/break',
+  'creek/barber',
+  'creek/boutique',
+  'creek/outlet'
+]
+[ 'king/grill' ]
+[ 'sf/fog', 'sf/port', 'sf/tideline', 'sf/golden-gate' ]
+[
+  'sm/dune',
+  'sm/breakwater',
+  'sm/mariner',
+  'sm/dewey',
+  'sm/bubueys',
+  'sm/barber',
+  'sm/boutique',
+  'sm/outlet'
+]
+{ start: 15330, end: 18566, id: 'creek', auto: false }
+Manual and assisted junctions, both directions and obstructed street passed
+Solstice Café · Oat milk latte, Turkey club · $18.63 incl. $2.43 tip
+Short approach and live pedestrian overlap recovery passed
+All district interactions, saves and fast travel passed
+coast {
+  x: 2.08,
+  z: 0,
+  angle: 0,
+  speed: 0,
+  selection: 0,
+  paused: false,
+  mode: 0,
+  meshes: 38,
+  info: { frame: 8, calls: 160, triangles: 629351, points: 0, lines: 0 }
+}
+town {
+  x: 32,
+  z: -77,
+  angle: -1.5707963267948966,
+  speed: 0,
+  selection: 0,
+  paused: false,
+  mode: 1,
+  meshes: 38,
+  info: { frame: 9, calls: 146, triangles: 626141, points: 0, lines: 0 }
+}
+beach {
+  x: -22,
+  z: 12,
+  angle: 1.08,
+  speed: 0,
+  selection: 0,
+  paused: false,
+  mode: 2,
+  meshes: 38,
+  info: { frame: 10, calls: 83, triangles: 487363, points: 0, lines: 0 }
+}
+{
+  x: 79.04,
+  z: -2728.6912006802218,
+  angle: 0,
+  speed: 64.89364545463553,
+  selection: 0,
+  paused: false,
+  mode: 0,
+  meshes: 38,
+  info: { frame: 10, calls: 83, triangles: 487363, points: 0, lines: 0 }
+}
+Checks passed

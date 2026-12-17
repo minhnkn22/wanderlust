@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#151a23" />
+    <link
+      rel="icon"
+      href="/src/assets/compass.svg"
+    />
+    <title>Wanderlust — Free Roam</title>
+  </head>
+  <body>
+    <div id="game"></div>
+    <div id="hud">
+      <header>
+        <div class="logo">WANDERLUST</div>
+        <nav>
+          <button
+            id="audio"
+            title="Sound (M)"
+            aria-label="Toggle sound"
+          ></button>
+          <button
+            id="camera"
+            title="Change view (C)"
+            aria-label="Change camera"
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11H2V8z" />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+          </button>
+          <button
+            id="pause"
+            title="Pause and controls (Esc)"
+            aria-label="Pause and controls"
+          >
+            <svg viewBox="0 0 24 24" style="fill: currentColor; stroke: none">
+              <rect x="5.5" y="4" width="4.5" height="16" rx="1" />
+              <rect x="14" y="4" width="4.5" height="16" rx="1" />
+            </svg>
+          </button>
+        </nav>
+      </header>
+      <div id="toast"></div>
+      <aside>
+        <canvas id="map" width="400" height="400"></canvas>
+        <div id="place">
+          <span id="district">Pacific Beach</span><b id="street">Ocean Drive</b>
+        </div>
+      </aside>
+      <div id="drive">
+        <div id="speedline">
+          <strong id="speed">0</strong>
+          <div><span id="gear">N</span>MPH</div>
+        </div>
+        <div id="meter"></div>
+        <div id="model"></div>
+      </div>
+      <div id="hints">
+        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Drive</span
+        ><span><kbd>Space</kbd> Handbrake</span><span><kbd>V</kbd> Rentals</span
+        ><span><kbd>R</kbd> Reset</span>
+      </div>
+    </div>
+    <div id="panel" hidden>
+      <article>
+        <small>WANDERLUST &nbsp; / &nbsp; FREE ROAM</small>
+        <h1>Paused</h1>
+        <div class="row">
+          Accelerate / reverse <span><kbd>W</kbd><kbd>S</kbd></span>
+        </div>
+        <div class="row">
+          Steer left / right <span><kbd>A</kbd><kbd>D</kbd></span>
+        </div>
+        <div class="row">Handbrake <kbd>Space</kbd></div>
+        <div class="row">Rental information <kbd>V</kbd></div>
+        <div class="row">Change camera <kbd>C</kbd></div>
+        <div class="row">Look around <kbd>Arrows or drag</kbd></div>
+        <div class="row">
+          Sound / horn <span><kbd>M</kbd><kbd>H</kbd></span>
+        </div>
+        <div class="row">Return to road <kbd>R</kbd></div>
+        <button id="resume">Resume drive</button>
+      </article>
+    </div>
+    <script type="module" src="/src/play.js"></script>
+  </body>
+</html>

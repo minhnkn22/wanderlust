@@ -1,0 +1,28 @@
+{
+  "version":1,
+  "bladeNames":{"North":"N","East":"E","South":"S","West":"W","Street":"St","Avenue":"Ave","Road":"Rd","Boulevard":"Blvd","Drive":"Dr"},
+  "sites":[
+    {"id":"cross-70575","offset":5,"evidence":"inferred"},
+    {"id":"cross-73729","offset":23,"evidence":"inferred"},
+    {"id":"cross-76103","offset":1,"evidence":"inferred"},
+    {"id":"cross-76931","offset":16,"evidence":"inferred"},
+    {"id":"cross-220813","offset":7,"evidence":"lompocStreet"},
+    {"id":"cross-295847","offset":3,"evidence":"inferred"},
+    {"id":"cross-295952","offset":29,"evidence":"inferred"},
+    {"id":"cross-600597","offset":21,"evidence":"inferred"},
+    {"id":"cross-602121","offset":4,"evidence":"inferred"},
+    {"id":"cross-712782","offset":13,"evidence":"inferred"},
+    {"id":"cross-713397","offset":8,"evidence":"inferred"},
+    {"id":"cross-714575","offset":2,"evidence":"inferred"},
+    {"id":"cross-715611","offset":17,"evidence":"inferred"},
+    {"id":"cross-715818","offset":4,"evidence":"inferred"},
+    {"id":"cross-716648","offset":21,"evidence":"inferred"},
+    {"id":"cross-718559","offset":12,"evidence":"inferred"},
+    {"id":"cross-718974","offset":18,"evidence":"inferred"},
+    {"id":"cross-719396","offset":25,"evidence":"inferred"},
+    {"id":"cross-719817","offset":30,"evidence":"inferred"},
+    {"id":"cross-724508","offset":6,"evidence":"inferred"},
+    {"id":"cross-725096","offset":2,"evidence":"inferred"},
+    {"id":"cross-725974","offset":20,"evidence":"inferred"}
+  ]
+}

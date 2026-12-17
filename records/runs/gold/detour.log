@@ -1,0 +1,24 @@
+start [
+  'sm',      2430,
+  2697.2,    "Bubuey's",
+  '',        true,
+  false,     false,
+  undefined, 5000,
+  undefined, undefined,
+  false,     undefined,
+  undefined
+]
+0 sm / 2421.2 / 2326.8 / Bubuey's /  / false / true / false /  / 5000 / signal / 0 / false /  / 
+1 sm / 2578.6 / 1428.4 / Bubuey's /  / false / true / false /  / 5000 / drive / 0 / false /  / 
+2 sm / 3089.4 / 1053.4 / Bubuey's /  / false / true / false /  / 5000 / drive / 0 / false /  / 
+3 sm / 3330.2 / 607.3 / Bubuey's /  / false / true / false /  / 5000 / drive / 0 / false /  / 
+4 sm / 3684.2 / 474.4 / Bubuey's /  / false / true / false /  / 5000 / signal / 0 / false /  / 
+5 sm / 3684.1 / 539.9 / Bubuey's / Breakfast at Bubuey's / true / false / true / pay / 5000 /  /  / false /  / 0
+6 sm / 3487 / 528 / Santa Monica Pier /  / false / true / false /  / 2987 / drive / 0 / false / Bubuey's · Chagaccino, Little Gordo Sandwich · $20.13 incl. $2.63 tip / 
+7 sm / 2859.7 / 306.6 / Santa Monica Pier /  / false / true / false /  / 2987 / drive / 0 / false / Bubuey's · Chagaccino, Little Gordo Sandwich · $20.13 incl. $2.63 tip / 
+8 sm / 2245.9 / 61.7 / Santa Monica Pier /  / false / true / false /  / 2987 / drive / 0 / false / Bubuey's · Chagaccino, Little Gordo Sandwich · $20.13 incl. $2.63 tip / 
+9 sm / 1247.4 / 62.2 / Santa Monica Pier /  / false / true / false /  / 2987 / drive / 0 / false / Bubuey's · Chagaccino, Little Gordo Sandwich · $20.13 incl. $2.63 tip / 
+10 sm / -73.9 / 78.3 / Santa Monica Pier /  / false / true / false /  / 2987 / drive / 0 / false / Bubuey's · Chagaccino, Little Gordo Sandwich · $20.13 incl. $2.63 tip / 
+11 sm / -257.8 / 83.2 / Santa Monica Pier /  / false / false / false /  / 2987 /  /  / false / Bubuey's · Chagaccino, Little Gordo Sandwich · $20.13 incl. $2.63 tip / 
+Drive {"maxTown":60,"restored":0,"waits":{"Pier Ave":140,"Berkeley St":226,"18th St":127},"recoveries":[],"parking":true,"reverse":true,"guest":true}
+Dewey, patio, drive to pier passed

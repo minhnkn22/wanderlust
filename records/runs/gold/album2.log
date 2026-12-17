@@ -1,0 +1,29 @@
+{
+  s: 20054.00844073758,
+  area: 'route',
+  auto: true,
+  modal: '',
+  goal: 'Tide Basket',
+  cash: 5000,
+  album: undefined,
+  tastings: undefined,
+  receipt: undefined,
+  toast: 'Hands-free · G to disengage',
+  walk: false,
+  parked: false
+}
+{
+  s: 20244.0001668405,
+  area: 'route',
+  auto: false,
+  modal: '',
+  goal: undefined,
+  cash: 4125,
+  album: { net: { hour: 12.025072008373076, rain: false } },
+  tastings: { net: { hour: 12.134112253298868 } },
+  receipt: 'Tide Basket · Beer-battered cod & chips · 1 item · $8.75',
+  toast: 'On foot · G to return to your car',
+  walk: false,
+  parked: true
+}
+Travel, ordering, receipt, return, reload and city routing passed

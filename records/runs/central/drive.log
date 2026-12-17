@@ -1,0 +1,32 @@
+
+> wanderlust@1.0.0 test:central
+> COASTRUN=valleys node lab/north.mjs && COASTRUN=ranches node lab/north.mjs
+
+valleys {
+  start: 184770.02539062497,
+  target: 315897,
+  dir: 1,
+  opening: 105.73294531257125,
+  visits: [ 250643.62581179247 ],
+  peak: 4.648432505470286,
+  peakStation: 283904.1319895996,
+  steps: 94926,
+  retreat: 0,
+  event: 'arrive',
+  end: 315896.64916450466,
+  tank: 85.20763552570162
+}
+ranches {
+  start: 315719.97460937494,
+  target: 184549,
+  dir: -1,
+  opening: 105.60886373434914,
+  visits: [ 250644.3610184484 ],
+  peak: 4.696958895504905,
+  peakStation: 283911.4859553531,
+  steps: 95003,
+  retreat: 0,
+  event: 'arrive',
+  end: 184549.36057387496,
+  tank: 85.0521549644867
+}

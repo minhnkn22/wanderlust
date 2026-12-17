@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "sites": [
+    {
+      "id": "pismo",
+      "beach":{"ramps":[20],"frame":"deck","ends":[-176,176],"water":102},
+      "name": "Pismo Beach Pier",
+      "street": "Pomeroy Avenue",
+      "anchor": "pismo-11",
+      "entry": "cross-295952",
+      "angle": -0.8421926535897932,
+      "deck": [-73.7, 139.4, -1.207637],
+      "level": 7.3,
+      "strand": 102,
+      "plaza": [-18, 76, 96, 134],
+      "landing": [23, 30],
+      "alley": 14.6,
+      "letters": { "title": "PISMO BEACH", "width": 13, "x": 11, "z": -11.5 },
+      "gardens": [
+        [-9, 91, 5, 19],
+        [10, 111, 5, 19],
+        [29, 106, 5, 17],
+        [47, 109, 4, 14],
+        [78, 91, 5, 18],
+        [89, 114, 5, 20],
+        [3, 126, 5, 9],
+        [40, 126, 4, 9]
+      ],
+      "shades": [
+        [-14, -13],
+        [-6.4, -13],
+        [20, -17]
+      ],
+      "walk": [
+        [0, 3],
+        [0, 29],
+        [0, 53],
+        [0, 84],
+        [18, 91],
+        [40, 91],
+        [65, 94]
+      ],
+      "spec": {
+        "length": 360.7,
+        "width": 9.76,
+        "fishing": [
+          { "z": 184, "side": -1 },
+          { "z": 284, "side": 1 },
+          { "z": 299, "side": 1 }
+        ],
+        "picnics": [
+          { "x": 9, "z": 45 },
+          { "x": 15, "z": 45 },
+          { "x": -7, "z": 39, "guests": [0, 2] }
+        ],
+        "diamonds": [
+          { "z": 43.1, "length": 56.4, "width": 56.4 },
+          { "z": 158.1, "length": 34, "width": 34 },
+          { "z": 268.5, "length": 30.4, "width": 30.4 },
+          { "z": 345, "length": 31, "width": 31 }
+        ],
+        "benches": [
+          { "x": 7, "z": 40, "angle": 3.14159 },
+          { "x": 10, "z": 40, "angle": 3.14159 },
+          { "x": -3.18, "z": 86, "angle": 1.570796 },
+          { "x": 3.18, "z": 112, "angle": -1.570796 },
+          { "x": -7, "z": 158, "angle": 3.14159 },
+          { "x": 7, "z": 158, "angle": 3.14159 },
+          { "x": -3.18, "z": 198, "angle": 1.570796 },
+          { "x": 3.18, "z": 236, "angle": -1.570796 },
+          { "x": 7, "z": 268, "angle": 3.14159 },
+          { "x": -7, "z": 268, "angle": 3.14159 },
+          { "x": -6, "z": 345, "angle": 3.14159 },
+          { "x": 6, "z": 345, "angle": 3.14159 }
+        ]
+      },
+      "vendors": [
+        {
+          "x": -8,
+          "z": 31,
+          "name": "Daybreak",
+          "staff": "Kit",
+          "accent": "#246369",
+          "subtitle": "ESPRESSO  /  BREAKFAST",
+          "hours": [360, 1080],
+          "offer": ["salt", "brew", "sunrise", "berry"]
+        },
+        {
+          "x": -14,
+          "z": 47,
+          "name": "Sundown",
+          "staff": "Rae",
+          "accent": "#ac4234",
+          "subtitle": "BEACH KITCHEN",
+          "hours": [620, 1290],
+          "offer": ["pacific", "water", "berry", "brew"]
+        }
+      ],
+      "people": [
+        [
+          "Lucia",
+          2.1,
+          9,
+          79,
+          "The silver trailers are out on the first diamond. Try the cold brew.",
+          "Stay for the lights on the letters."
+        ],
+        [
+          "Milo",
+          -1.7,
+          22,
+          116,
+          "The pier stretches about a quarter mile. The view back is worth it.",
+          "That dark line beyond the breakers is where I cast."
+        ],
+        [
+          "Nat",
+          1.36,
+          95,
+          198,
+          "At low tide the sand dollars turn up south of the pier.",
+          "Watch the float and reel when it dips."
+        ],
+        [
+          "Bea",
+          -1.62,
+          187,
+          272,
+          "See the birds diving together? There’s a school of baitfish.",
+          "I could watch them all afternoon."
+        ],
+        [
+          "Jay",
+          1.75,
+          252,
+          351,
+          "Look north for the bluffs at Shell Beach.",
+          "The last diamond is my favorite place for a sunset."
+        ]
+      ]
+    }
+  ]
+}

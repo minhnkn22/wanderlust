@@ -1,0 +1,112 @@
+{
+  "id": "juniper",
+  "units": "metres",
+  "basis": "X right, Y up, -Z forward. Fitted art dimensions from visual references, not manufacturer CAD.",
+  "wheel": {
+    "center": [
+      -0.398,
+      1.031,
+      -0.392
+    ],
+    "radius": 0.18,
+    "section": 0.0195,
+    "flat": 0.017,
+    "tilt": -0.29
+  },
+  "panel": {
+    "center": [
+      0.033,
+      1.076,
+      -0.54
+    ],
+    "width": 0.352,
+    "height": 0.215,
+    "pitch": -0.117,
+    "toe": -0.1
+  },
+  "fascia": {
+    "halfWidth": 0.776,
+    "z": -0.644,
+    "bow": 0.047,
+    "corner": 0.144,
+    "doorEnd": 0.39,
+    "belt": 1.026
+  },
+  "accent": "#ff6141",
+  "references": [
+    "https://www.tesla.com/modely",
+    "https://www.tesla.com/ownersmanual/modely/en_us/",
+    "https://www.tesla.com/ownersmanual/modely/en_us/GUID-1E76B638-7B12-4D9A-8767-94B7F1E92A0E.html"
+  ],
+  "version": 1,
+  "driverSide": -1,
+  "dimensions": {
+    "front": [
+      1.636,
+      255,
+      35,
+      21
+    ],
+    "rear": [
+      1.622,
+      275,
+      35,
+      21
+    ],
+    "wheelbase": 2.89,
+    "frontOverhang": 0.895,
+    "rearOverhang": 1.011,
+    "height": 1.611,
+    "width": 1.92,
+    "mirrors": 2.129
+  },
+  "doors": [
+    {
+      "id": "front-left",
+      "side": -1,
+      "pivot": [
+        -0.933,
+        0.54,
+        -0.951
+      ],
+      "angle": -1.14,
+      "drop": 0.014,
+      "lever": 0.24,
+      "pull": [
+        -0.782,
+        0.88,
+        0.046
+      ]
+    },
+    {
+      "id": "front-right",
+      "side": 1,
+      "pivot": [
+        0.933,
+        0.54,
+        -0.951
+      ],
+      "angle": 1.14,
+      "drop": 0.014,
+      "lever": -0.24,
+      "pull": [
+        0.782,
+        0.88,
+        0.046
+      ]
+    }
+  ],
+  "chargePort": {
+    "socket": [
+      -0.979,
+      0.971,
+      1.876
+    ],
+    "approach": [
+      -1.52,
+      1.876
+    ],
+    "duration": 0.66,
+    "angle": -1.86
+  }
+}

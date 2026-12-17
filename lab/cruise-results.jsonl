@@ -1,0 +1,9 @@
+{"start":15339,"dir":1,"limit":85,"density":0,"metres":10000,"drift":0.17343857092973725,"low":4.196561429070263,"edge":5.565629380668061,"hits":0,"barriers":0,"peak":37.99839999999993,"signals":0}
+{"start":15339,"dir":1,"limit":155,"density":0,"metres":10001,"drift":0.1735443149299858,"low":4.196455685070014,"edge":5.565547952347397,"hits":0,"barriers":0,"peak":68.68859567005438,"signals":0}
+{"start":15339,"dir":1,"limit":85,"density":2,"metres":10000,"drift":0.607167227759295,"low":1.4079330300606923,"edge":5.638619108197229,"hits":0,"barriers":0,"peak":37.99839999999993,"signals":23}
+{"start":15339,"dir":1,"limit":155,"density":2,"metres":10001,"drift":0.7418496063442328,"low":1.403654711986982,"edge":5.533857564916099,"hits":0,"barriers":0,"peak":59.964044588451934,"signals":21}
+{"start":21000,"dir":-1,"limit":90,"density":2,"metres":10000,"drift":0.6176664146358122,"low":1.4563789862318017,"edge":5.584725134822938,"hits":0,"barriers":0,"peak":40.233599999999896,"signals":11}
+{"start":15444,"dir":1,"limit":90,"density":1,"metres":10000,"drift":0.6311848803888016,"low":1.3662083366936089,"edge":5.567696975550002,"hits":0,"barriers":0,"peak":40.233599999999896,"signals":17}
+{"start":283000,"dir":1,"limit":155,"density":2,"metres":10001,"drift":0.8135514345430814,"low":1.372997988360774,"edge":5.710046579436811,"hits":0,"barriers":0,"peak":62.571938791594704,"signals":33}
+{"start":285000,"dir":-1,"limit":90,"density":2,"metres":10001,"drift":0.6951571142888122,"low":1.0597281359177515,"edge":5.636896779116992,"hits":0,"barriers":0,"peak":40.23359999999994,"signals":37}
+{"start":720000,"dir":1,"limit":85,"density":2,"metres":7100,"drift":0.6136659689436299,"low":1.376502989755435,"edge":5.610704113550583,"hits":0,"barriers":0,"peak":37.99839999999942,"signals":26}

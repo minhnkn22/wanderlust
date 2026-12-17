@@ -1,0 +1,82 @@
+
+> wanderlust@1.0.0 lab:cliff
+> node lab/cliffDrive.mjs && node lab/cliffTrees.mjs && node lab/cliffHouses.mjs && node lab/cliffLight.mjs && node lab/cliffLife.mjs && node lab/cliffWalks.mjs && node lab/cliffCoast.mjs
+
+overlook 5840.045612182185 0.4450000000382316 { x: -1838.809685917513, z: 2156.914863761165 } {
+  dir: 1,
+  d: 5880.679146016853,
+  goal: 5880.685079491225,
+  ready: true,
+  offset: 0.6998338361290377,
+  begin: 33.00000946584585,
+  wait: 0
+} { kind: 'arrive', d: 0.005933474371886405, label: 'Natural Bridges' }
+rejoin 5846.879413124947 0.445000000036343 { x: -171.4803946929169, z: -59.263651691318955 } {
+  dir: -1,
+  d: 46.029165821934576,
+  goal: 46,
+  ready: true,
+  plan: [ { gear: 1, k: -0.222, left: 1.88 } ],
+  offset: 0.42064789269231806,
+  begin: 5877.236551198522,
+  wait: 0
+} { kind: 'arrive', d: 0.029165821934576286, label: 'Highway 1' }
+374 trees, 3832 patches of which 988 flowering
+{ low: false, meshes: 12, peak: 12, triangles: 12162, bytes: 1237056 }
+{ low: true, meshes: 12, peak: 12, triangles: 2684, bytes: 264096 }
+{
+  low: false,
+  meshes: 123,
+  peak: 26,
+  triangles: 230534,
+  bytes: 23240976
+}
+{ low: true, meshes: 119, peak: 23, triangles: 53010, bytes: 5076468 }
+{ lots: 903, closest: 9.80155023010375, detail: 247 }
+{
+  low: true,
+  maxCalls: 59,
+  maxTriangles: 38147,
+  maxBytes: 4726488,
+  peak: 57.540940999999975,
+  avg: 6.044497316239309
+}
+{
+  low: false,
+  maxCalls: 81,
+  maxTriangles: 51908,
+  maxBytes: 6400888,
+  peak: 40.48207700000012,
+  avg: 5.753208991453011
+}
+{ length: 337.29053938528887, probes: 2158 }
+{ low: false, name: 'profile', triangles: 17048, calls: 11 }
+{ low: false, name: 'door', triangles: 16872, calls: 8 }
+{ low: false, name: 'dusk', triangles: 17050, calls: 12 }
+{ low: false, name: 'night', triangles: 17048, calls: 11 }
+{ low: false, name: 'statue', triangles: 4208, calls: 4 }
+{ low: true, name: 'profile', triangles: 5608, calls: 11 }
+{ low: true, name: 'door', triangles: 5432, calls: 8 }
+{ low: true, name: 'dusk', triangles: 5610, calls: 12 }
+{ low: true, name: 'night', triangles: 5608, calls: 11 }
+{ low: true, name: 'statue', triangles: 2312, calls: 4 }
+Minimum board separation 7.63 m, peak speed 6.02 m/s
+Minimum board separation 7.63 m, peak speed 6.02 m/s
+Lookouts, motion, shoreline audio and shifted site passed
+{
+  low: false,
+  count: 32,
+  min: 5.335291393416869,
+  max: 7.210000000000352,
+  step: 1.2507935800108465,
+  land: 5.869188053634007
+}
+{
+  low: true,
+  count: 25,
+  min: 5.349974345173459,
+  max: 7.210000000000352,
+  step: 1.2507935800108465,
+  land: 5.869188053634007
+}
+Foam controls 2198 1010464

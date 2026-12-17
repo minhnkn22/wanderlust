@@ -1,0 +1,36 @@
+{
+ "version":1,
+ "corridors":{
+   "sm":{
+      "retail":["Lincoln Boulevard","Ocean Park Boulevard","Pico Boulevard","Wilshire Boulevard","Santa Monica Boulevard","Main Street","Broadway","Ocean Avenue","3rd Street","Montana Avenue"],
+      "studio":["Olympic Boulevard","Berkeley Street","Colorado Avenue","Cloverfield Boulevard","Nebraska Avenue","Stewart Street"],
+      "residential":["Dewey Street","23rd Street","Pier Avenue","Hill Street","Ashland Avenue","Pearl Street","Maple Street"]
+   },
+   "sf":{"retail":["Jefferson Street","Columbus Avenue","Powell Street","Grant Avenue","Union Street","Chestnut Street","Lombard Street"],"studio":["Bay Street","Beach Street"]},
+   "creek":{"retail":["Cross Creek Road","Cross Creek Lane","Civic Center Way"],"studio":["Stuart Ranch Road"]}
+ },
+ "reserved":[
+   ["retail","Tall Cup","COFFEE   •   TEA","#174740","#f7e7bf","serif"],
+   ["retail","Lily & Co.","WOMENSWEAR","#154c48","#f7efdd","serif"],
+   ["retail","Marina","CALIFORNIA KITCHEN","#26445c","#fee5bb","serif"],
+   ["retail","Juno","LUNCH   •   DINNER","#743b23","#fff5d7","script"]
+ ],
+ "tenants":[
+   ["retail","Pacific Bloom","FLOWER MARKET","#294338","#f4e8bf","serif"],
+   ["retail","HALF TIDE","BOARDS   •   REPAIRS","#28455d","#fdf0d2","heavy"],
+   ["retail","Solana","BAKERY   •   BREAD","#a84931","#ffe6bd","script"],
+   ["retail","No. 6","OPTICAL","#e2d5bb","#203d48","serif"],
+   ["retail","SOUTHSIDE","RECORD EXCHANGE","#242f35","#f0c04e","heavy"],
+   ["retail","Sorrento","ITALIAN KITCHEN","#25454c","#f8d6ae","script"],
+   ["retail","Harper & Co.","BOOKSELLERS","#793b32","#f4e8d1","serif"],
+   ["retail","NATIVO","FRUIT   •   JUICE   •   BOWLS","#f5b454","#4f3325","heavy"],
+   ["retail","Mercado","FRESH PRODUCE","#477065","#fdebc7","script"],
+   ["retail","Pocket","VINTAGE CLOTHING","#e7c0b0","#462938","serif"],
+   ["retail","Ocean Glass","EYEWEAR","#4b757a","#fcf7e9","serif"],
+   ["retail","WINDSHIFT","COASTAL GOODS","#284454","#f8ede1","heavy"],
+   ["studio","Fieldwork","ARCHITECTURE","#dcd5c1","#343a35","serif"],
+   ["studio","Canyon Press","PRINT STUDIO","#343c44","#e2dcc4","heavy"],
+   ["studio","Silo","CREATIVE STUDIOS","#e7e6dc","#262e32","serif"],
+   ["studio","North Light","PHOTOGRAPHY","#434a49","#e5e1d2","script"]
+ ]
+}

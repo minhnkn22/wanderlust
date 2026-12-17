@@ -1,0 +1,318 @@
+#coastGuide {
+  position: absolute;
+  right: var(--margin);
+  top: max(90px, 14vh);
+  width: clamp(300px, 24.5vw, 386px);
+  z-index: 4;
+  pointer-events: none;
+  color: #f8fafb;
+  font:
+    500 14px/1.45 Barlow,
+    sans-serif;
+  text-align: left;
+  text-shadow: none;
+  letter-spacing: normal;
+  --paper: #121e2cee;
+  --gold: #ffdb78;
+}
+#coastGuide[hidden],
+#coastGuide[data-mode='tab'] .guideSheet,
+#coastGuide:not([data-mode='tab']) .guideTab,
+#hud.cinema #coastGuide {
+  display: none !important;
+}
+#coastGuide button {
+  border: 0;
+  box-shadow: none;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  font: 700 14px Barlow;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  min-width: 32px;
+  cursor: pointer;
+  border-radius: 9px;
+  background: none;
+  text-transform: none;
+}
+#coastGuide a {
+  color: inherit;
+  text-decoration: none;
+  pointer-events: auto;
+}
+#coastGuide button:is(:focus-visible, :hover),
+#coastGuide [aria-pressed='true'] {
+  color: var(--gold);
+  background: #f5fcff19;
+}
+#coastGuide a:hover {
+  text-decoration: underline;
+}
+#coastGuide .guideTab {
+  position: fixed;
+  top: 42%;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  border: 1px solid #ffffff44;
+  border-right: none;
+  color: var(--gold);
+  border-radius: 14px 0 0 14px;
+  padding: 12px 7px;
+  font-size: 12px;
+  pointer-events: auto;
+}
+#coastGuide .guideSheet {
+  position: relative;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  max-height: calc(100vh - max(90px, 14vh) - max(145px, 20vh));
+  border: 1px solid #ffffff32;
+  background: var(--paper);
+  backdrop-filter: blur(16px);
+  border-radius: 20px;
+  box-shadow: 0 12px 35px #05102055;
+  animation: guideReveal 0.34s cubic-bezier(0.2, 0.74, 0.25, 1);
+}
+@keyframes guideReveal {
+  from {
+    transform: translateX(36%);
+    opacity: 0;
+  }
+}
+#coastGuide .guideBar,
+#coastGuide .guideFoot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+}
+#coastGuide .guideBar button:first-child,
+#coastGuide .guideFoot button:first-child {
+  margin-right: auto;
+  padding: 0 7px;
+}
+#coastGuide .guideBar button:first-child {
+  font-size: 15px;
+  letter-spacing: 0.02em;
+}
+#coastGuide .guideBar button:first-child svg {
+  color: var(--gold);
+}
+#coastGuide .guidePhoto {
+  isolation: isolate;
+  position: relative;
+  background: #213142;
+  display: grid;
+  place-items: center;
+  height: clamp(112px, 19vh, 225px);
+  overflow: hidden;
+}
+#coastGuide .guidePhoto img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  object-position: center 48%;
+}
+#coastGuide .guidePhoto span {
+  color: #c2ccd6;
+  font-size: 13px;
+}
+#coastGuide .guidePhoto[data-failed='false'] span {
+  visibility: hidden;
+}
+#coastGuide .guidePhoto[data-failed='true'] {
+  height: 66px;
+  justify-items: start;
+  padding: 0 18px;
+}
+#coastGuide .guidePager {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  right: 11px;
+  bottom: 10px;
+  gap: 3px;
+  border-radius: 14px;
+  background: #09111dc9;
+  font: 700 12px Barlow;
+}
+#coastGuide .guidePager button {
+  min-height: 28px;
+  min-width: 28px;
+}
+#coastGuide .guideContent {
+  position: relative;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #75809055 transparent;
+  scrollbar-width: thin;
+}
+#coastGuide .guideText {
+  padding: 15px 19px 12px;
+}
+#coastGuide small {
+  display: block;
+  color: var(--gold);
+  font: 700 11px/1.32 Barlow;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+#coastGuide h2 {
+  font: 700 clamp(23px, 1.8vw, 29px)/1.05 Barlow;
+  letter-spacing: -0.025em;
+  margin: 5px 0 9px;
+  color: #fff;
+}
+#coastGuide p {
+  margin: 0;
+  color: #ebf0f7;
+  font: 500 clamp(14px, 0.95vw, 16px)/1.42 Barlow;
+}
+#coastGuide .guideFeature {
+  margin: 13px 0 4px;
+  padding: 10px 13px;
+  background: #ffffff0f;
+  border-left: 2px solid var(--gold);
+  border-radius: 0 10px 10px 0;
+}
+#coastGuide .guideFeature strong {
+  display: block;
+  color: var(--gold);
+  font: 700 16px Barlow;
+  margin: 0 0 4px;
+}
+#coastGuide .guideLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 13px;
+  margin: 12px 0 8px;
+  color: var(--gold);
+  font: 700 13px Barlow;
+}
+#coastGuide .guideCredit {
+  font: 500 12px/1.32 Barlow;
+  color: #b5c2d1;
+}
+#coastGuide .guideFoot {
+  border-top: 1px solid #ffffff1c;
+  color: #c8d6e4;
+}
+#coastGuide .guideFoot button {
+  font-size: 13px;
+}
+#coastGuide .guideTimer {
+  position: absolute;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  background: var(--gold);
+  transform-origin: left;
+}
+#coastGuide .guideList {
+  padding: 6px 10px;
+}
+#coastGuide .guideList small {
+  padding: 5px 8px 10px;
+}
+#coastGuide .guideList button {
+  width: 100%;
+  padding: 9px 8px;
+  text-align: left;
+  justify-content: start;
+  gap: 12px;
+}
+#coastGuide .guideList span {
+  font-size: 12px;
+  color: #a7bacd;
+}
+#coastGuide .guideList b {
+  margin-left: auto;
+  color: var(--gold);
+}
+@media (max-height: 700px) {
+  #coastGuide {
+    top: 78px;
+    right: 16px;
+  }
+  #coastGuide .guideSheet {
+    max-height: calc(100vh - 190px);
+  }
+  #coastGuide .guidePhoto {
+    height: 110px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #coastGuide .guideSheet {
+    animation: none;
+  }
+}
+#coastGuide .guidePhoto [data-do='zoom'] {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #081522aa;
+  color: white;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+}
+#coastGuide .guidePhoto[data-failed='true'] [data-do='zoom'] {
+  display: none;
+}
+#coastGuide.guideZoom {
+  width: min(75vw, 880px);
+}
+#coastGuide.guideZoom .guidePhoto {
+  height: calc(100vh - max(90px, 14vh) - max(145px, 20vh) - 93px);
+  background: #09131a;
+}
+#coastGuide.guideZoom .guidePhoto img {
+  object-fit: contain;
+}
+#coastGuide .guideLinks button {
+  font-size: 13px;
+  min-height: 0;
+}
+#coastGuide .guideLinks {
+  align-items: center;
+}
+#coastGuide[data-mode='index'] [data-do='pin'] {
+  display: none;
+}
+@media (max-height: 880px) {
+  #coastGuide .guideText {
+    padding: 11px 16px;
+  }
+  #coastGuide .guideFeature {
+    margin-top: 8px;
+    padding: 7px 10px;
+  }
+  #coastGuide .guideText p {
+    line-height: 1.32;
+  }
+  #coastGuide .guidePhoto {
+    height: clamp(104px, 16vh, 140px);
+  }
+  #coastGuide .guideBar,
+  #coastGuide .guideFoot {
+    padding: 3px 9px;
+  }
+  #coastGuide .guideLinks {
+    gap: 9px;
+  }
+}
+
+#coastGuide button[hidden] {
+  display: none;
+}

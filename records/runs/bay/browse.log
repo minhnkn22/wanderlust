@@ -1,0 +1,15 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.goto: Target page, context or browser has been closed
+Call log:
+[2m  - navigating to "http://127.0.0.1:5173/benchmarks.html#bixby", waiting until "load"[22m
+
+    at /workspace/coastline/lab/benchmarks/browse.mjs:38:14 {
+  log: [
+    '  - navigating to "http://127.0.0.1:5173/benchmarks.html#bixby", waiting until "load"'
+  ]
+}
+
+Node.js v24.22.3

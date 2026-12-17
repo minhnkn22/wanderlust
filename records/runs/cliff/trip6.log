@@ -1,0 +1,50 @@
+
+> wanderlust@1.0.0 lab:cliffTrip
+> DENSITY=0.52 node lab/cliffTrip.mjs && SPOT=light node lab/cliffTrip.mjs
+
+{"local":{"x":-106.93012554413872,"z":-289.8535393218044},"s":600352.1084375001,"auto":true,"parked":false,"turn":false,"speed":0.42500000000000004,"toast":"Hands-free · G to disengage"}
+{"local":{"x":156.5768564894097,"z":794.0153114372515},"d":1118.4104996621613,"s":600559.87,"dir":1,"auto":true,"blocked":0,"parked":false,"turn":false,"speed":17.8,"toast":"Hands-free · G to disengage"}
+{"local":{"x":841.5440156038385,"z":1701.0866976503166},"d":2762.190214078059,"s":600559.87,"dir":1,"auto":true,"blocked":0,"parked":false,"turn":false,"speed":17.8,"toast":"Hands-free · G to disengage"}
+{"local":{"x":-637.2603779918863,"z":1836.0721450453857},"d":4443.12377689647,"s":600559.87,"dir":1,"auto":true,"blocked":0,"parked":false,"turn":false,"speed":17.8,"toast":"Hands-free · G to disengage"}
+{"local":{"x":-1747.2526136068045,"z":2160.0992288569687},"d":5774.49438317635,"s":600559.87,"dir":1,"auto":true,"blocked":0,"parked":false,"turn":false,"speed":12.750711127691348,"toast":"Hands-free · G to disengage"}
+{"local":{"x":-1838.8096782342764,"z":2156.914875781571},"s":600559.87,"auto":false,"parked":false,"turn":false,"speed":0,"toast":"Natural Bridges · F to step out · L for the trail · G to return"}
+{"local":{"x":-1840.0777972131618,"z":2158.214827417338},"s":600559.87,"auto":false,"walk":8,"goal":{"x":-1845.7324855948682,"z":2162.778163374809},"parked":true,"turn":false,"speed":0,"toast":"On foot · drag or use arrows to look around"}
+{"local":{"x":-1941.8600473618717,"z":2206.807595535356},"s":600559.87,"auto":false,"parked":true,"turn":false,"speed":0,"toast":"Natural Bridges · 7 for a photo · G to return to the car"}
+{"local":{"x":-1941.8600473618717,"z":2206.807595535356},"s":600559.87,"auto":false,"walk":8,"goal":{"x":-1934,"z":2196},"parked":true,"turn":false,"speed":0,"toast":"Trip restored · on foot"}
+{"local":{"x":-1838.8096782342764,"z":2156.914875781571},"d":5880.6791318217,"s":600559.87,"dir":-1,"auto":true,"parked":false,"turn":false,"speed":0,"toast":"Autopilot · Return to Highway 1 · G to take over"}
+{"local":{"x":-1838.5111313930247,"z":2157.4209618573077},"d":5880.0930431657225,"s":600559.87,"dir":-1,"auto":true,"parked":false,"turn":false,"speed":-1.680000000000001,"toast":"Autopilot · Return to Highway 1 · G to take over"}
+{"local":{"x":-898.4135693918215,"z":2044.1411906735157},"d":4786.1036662904735,"s":600559.87,"dir":-1,"auto":true,"blocked":0,"parked":false,"turn":false,"speed":17.8,"toast":"Autopilot · Return to Highway 1 · G to take over"}
+{"local":{"x":669.3347446222906,"z":1887.3506198379328},"d":3055.82617382204,"s":600559.87,"dir":-1,"auto":true,"blocked":0,"parked":false,"turn":false,"speed":17.561226652822707,"toast":"Autopilot · Return to Highway 1 · G to take over"}
+{"local":{"x":475.4286830142373,"z":940.5812977713649},"d":1487.1084786427098,"s":600559.87,"dir":-1,"auto":true,"blocked":0,"parked":false,"turn":false,"speed":17.8,"toast":"Autopilot · Return to Highway 1 · G to take over"}
+{"local":{"x":-199.5799732976011,"z":-68.65583018556936},"s":600591.0973756546,"auto":true,"parked":false,"turn":false,"speed":0.47068925245652427,"toast":"Autopilot · Return to Highway 1 · G to take over"}
+{"local":{"x":-226.92121586599387,"z":-59.26075545873027},"s":600612.0524578703,"auto":true,"parked":false,"turn":false,"speed":0.018750000000000003,"toast":"Lane clear · Cruise resumed"}
+{
+  local: { x: -226.92121586599387, z: -59.26075545873027 },
+  d: undefined,
+  s: 600612.0524578703,
+  dir: undefined,
+  auto: true,
+  walk: undefined,
+  goal: undefined,
+  blocked: undefined,
+  parked: false,
+  turn: false,
+  speed: 0.018750000000000003,
+  toast: 'Lane clear · Cruise resumed'
+}
+{"local":{"x":733.3699999999953,"z":1941.3800000000047},"s":600559.87,"auto":false,"walk":5,"goal":{"x":734,"z":1924},"parked":true,"turn":false,"speed":0,"toast":"Trip restored · on foot"}
+{"local":{"x":738.8275856364635,"z":1887.7930955385673},"d":2985.5103475543847,"s":600559.87,"dir":1,"auto":true,"parked":false,"turn":false,"speed":0,"toast":"Autopilot · West Cliff Drive · G to take over"}
+{
+  local: { x: 738.2828101237537, z: 1887.843686024542 },
+  d: 2986.015512477014,
+  s: 600559.87,
+  dir: 1,
+  auto: true,
+  walk: undefined,
+  goal: undefined,
+  blocked: 0,
+  parked: false,
+  turn: false,
+  speed: 1.6737499999999994,
+  toast: 'Autopilot · West Cliff Drive · G to take over'
+}

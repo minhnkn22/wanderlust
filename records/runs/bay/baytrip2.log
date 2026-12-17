@@ -1,0 +1,30 @@
+{"local":{"x":-33.335647403029725,"z":238.44937782536726},"s":528841.2820775651,"auto":true,"parked":false,"turn":false,"speed":0.42500000000000004,"toast":"Hands-free · G to disengage"}
+{"local":{"x":801.0139083852991,"z":-778.9477942776866},"d":1238.830020830059,"s":529086.222698,"dir":1,"auto":true,"blocked":0,"parked":false,"turn":false,"speed":17.8,"toast":"Hands-free · G to disengage"}
+{"local":{"x":1705.688898495282,"z":-2198.3162158911},"d":2948.597752821903,"s":529086.222698,"dir":1,"auto":true,"blocked":0,"parked":false,"turn":false,"speed":17.8,"toast":"Hands-free · G to disengage"}
+{"local":{"x":1577.4007859119447,"z":-3515.220887362433},"d":4432.525201615577,"s":529086.222698,"dir":1,"auto":true,"blocked":0,"parked":false,"turn":false,"speed":17.8,"toast":"Hands-free · G to disengage"}
+{"local":{"x":1008.5494022045168,"z":-4755.560913310328},"d":5924.973335517416,"s":529086.222698,"dir":1,"auto":true,"blocked":0,"parked":false,"turn":false,"speed":17.8,"toast":"Hands-free · G to disengage"}
+{"local":{"x":-233.4557385239168,"z":-5465.9598942715675},"d":7473.743951690859,"s":529086.222698,"dir":1,"auto":true,"blocked":0,"parked":false,"turn":false,"speed":17.8,"toast":"Hands-free · G to disengage"}
+{"local":{"x":-978.8954708556412,"z":-6534.430524842464},"d":9037.74295890932,"s":529086.222698,"dir":1,"auto":true,"blocked":0,"parked":false,"turn":false,"speed":17.8,"toast":"Hands-free · G to disengage"}
+{"local":{"x":-2300.299789352168,"z":-6666.306751649594},"d":10688.43573857356,"s":529086.222698,"dir":1,"auto":true,"blocked":0,"parked":false,"turn":false,"speed":14.176675240553381,"toast":"Hands-free · G to disengage"}
+{"local":{"x":-2203.4475975373643,"z":-6469.624212725321},"s":529086.222698,"auto":false,"parked":false,"turn":false,"speed":0,"toast":"Point Pinos Lighthouse · F to step out · L for the trail · G to return"}
+{"local":{"x":-2202.2623023287742,"z":-6471.00010344357},"s":529086.222698,"auto":false,"walk":19,"goal":{"x":-2206.391378408298,"z":-6467.375454883499},"parked":true,"turn":false,"speed":0,"toast":"On foot · drag or use arrows to look around"}
+{"local":{"x":-1897.0690072192228,"z":-6559.8373103130725},"s":529086.222698,"auto":false,"parked":true,"turn":false,"speed":0,"toast":"Point Pinos Lighthouse · 7 for a photo · G to return to the car"}
+{"local":{"x":-1897.0690072192228,"z":-6559.8373103130725},"s":529086.222698,"auto":false,"walk":19,"goal":{"x":-1905,"z":-6541},"parked":true,"turn":false,"speed":0,"toast":"Trip restored · on foot"}
+{"local":{"x":-2030.6192017314606,"z":-6531.5392448042985},"s":529086.222698,"auto":false,"walk":12,"goal":{"x":-2032,"z":-6531.5},"parked":true,"turn":false,"speed":0,"toast":"Trip restored · on foot"}
+{"local":{"x":-2172.3797763442853,"z":-6495.393090469879},"s":529086.222698,"auto":false,"walk":4,"goal":{"x":-2189,"z":-6486},"parked":true,"turn":false,"speed":0,"toast":"Trip restored · on foot"}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.evaluate: Error: timeout {"local":{"x":-2196.3160575332004,"z":-6478.543691877392},"s":529086.222698,"auto":false,"walk":3,"goal":{"x":-2206.204319547338,"z":-6467.16236380575},"parked":true,"turn":false,"speed":0,"toast":"Trip restored · on foot"}
+    at check (http://127.0.0.1:5767/src/play.js:7361:45)
+    at to (http://127.0.0.1:5767/src/play.js:7370:11)
+    at window.bywayTest (http://127.0.0.1:5767/src/play.js:7407:9)
+    at eval (eval at evaluate (:377:30), <anonymous>:1:20)
+    at UtilityScript.evaluate (<anonymous>:379:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:47)
+    at /workspace/coastline/lab/cliffTrip.mjs:125:16 {
+  log: []
+}
+
+Node.js v24.22.3

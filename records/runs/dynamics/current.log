@@ -1,0 +1,126 @@
+Crest {
+  peak: 0.3718065616593535,
+  landing: -0.04481691799349416,
+  frames: 36,
+  drift: 0,
+  s: 39438.246143799384,
+  v: 48.33690112862818
+}
+11:45:48 AM [vite] (client) [Unhandled error] TypeError: Cannot destructure property 'x' of '(intermediate value)(intermediate value)(intermediate value)' as it is undefined.
+ > junction src/junction.js:4:11
+    2  |  export function junction(plan, anchor) {
+    3  |    const gateway = plan.gateway
+    4  |    const { x, z } = gateway
+       |             ^
+    5  |        ? { x: gateway.center[0], z: gateway.center[1] }
+    6  |        : plan.junction,
+ > frame src/routeChart.js:13:25
+ > itineraryLine src/routeChart.js:47:20
+ > chart src/routeChart.js:74:27
+ > redraw src/tripUI.js:334:30
+ > draw src/tripUI.js:347:5
+ > list src/tripUI.js:420:10
+ > HTMLInputElement.list src/tripUI.js:415:7
+
+TypeError: Cannot destructure property 'x' of '(intermediate value)(intermediate value)(intermediate value)' as it is undefined.
+    at junction (http://127.0.0.1:5363/src/junction.js:4:11)
+    at frame (http://127.0.0.1:5363/src/routeChart.js:13:25)
+    at itineraryLine (http://127.0.0.1:5363/src/routeChart.js:47:20)
+    at chart (http://127.0.0.1:5363/src/routeChart.js:74:27)
+    at redraw (http://127.0.0.1:5363/src/tripUI.js:334:30)
+    at draw (http://127.0.0.1:5363/src/tripUI.js:347:5)
+    at list (http://127.0.0.1:5363/src/tripUI.js:420:10)
+    at HTMLInputElement.list (http://127.0.0.1:5363/src/tripUI.js:415:7)
+Arrival {
+  id: 'king',
+  s: 315400,
+  auto: false,
+  walk: false,
+  action: undefined,
+  bay: undefined,
+  tank: 77.9607335120568,
+  plug: false,
+  charging: undefined
+}
+Pedestal {
+  id: 'king',
+  s: 315400,
+  auto: false,
+  walk: true,
+  action: undefined,
+  bay: 8,
+  tank: 77.9607335120568,
+  plug: false,
+  charging: undefined
+}
+Plug {
+  id: 'king',
+  s: 315400,
+  auto: false,
+  walk: true,
+  action: undefined,
+  bay: 8,
+  tank: 83.45859538542516,
+  plug: true,
+  charging: 9.000000000000007
+}
+charging [ 417, 1634427, 0 ]
+Rejoin {
+  id: 'route',
+  s: 532724.1924876532,
+  auto: true,
+  walk: false,
+  action: undefined,
+  bay: undefined,
+  tank: 99.99995113809048,
+  plug: false,
+  charging: undefined
+}
+monterey {
+  x: -308966.9787461582,
+  z: -286252.2095776533,
+  y: -0.17218715361744508,
+  s: 532790.0000256551,
+  shoulder: -0.16979961002873445
+}
+monterey [ 414, 1437552, 0 ]
+bush3 {
+  x: 2073,
+  z: -287.5,
+  y: 50.929908983044314,
+  s: 727158.4022629013,
+  shoulder: null
+}
+bush3 [ 230, 2064543, 0 ]
+lombard {
+  x: 630,
+  z: 305,
+  y: 80.5759140400216,
+  s: 727158.4022629013,
+  shoulder: null
+}
+lombard [ 235, 2189913, 0 ]
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   "Cannot destructure property 'x' of '(intermediate value)(intermediate value)(intermediate value)' as it is undefined."
++ ]
+- []
+
+    at file:///workspace/coastline/lab/north.mjs:518:12 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [
+    "Cannot destructure property 'x' of '(intermediate value)(intermediate value)(intermediate value)' as it is undefined."
+  ],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

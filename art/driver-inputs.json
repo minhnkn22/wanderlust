@@ -1,0 +1,30 @@
+{
+  "base.obj": {
+    "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/master/makehuman/data/3dobjs/base.obj",
+    "sha256": "8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c"
+  },
+  "skins01.zip": {
+    "url": "https://files.makehumancommunity.org/asset_packs/skins01/skins01_cc0.zip",
+    "sha256": "7495ab99287053bd19ff1636114e64b608994d9f7437fea6cc75ea387f96dba9"
+  },
+  "skins02.zip": {
+    "url": "https://files.makehumancommunity.org/asset_packs/skins02/skins02_cc0.zip",
+    "sha256": "1613f1ef3afca53094511d26620ed7cf1d2dedc29ed3d384d60bdebe250698ae"
+  },
+  "hair.zip": {
+    "url": "https://files.makehumancommunity.org/asset_packs/hair01/hair01_cc0.zip",
+    "sha256": "49445d69848a313ec41a9970f6a0fe4bcf925c9f1c6ef40a76f119c2e07940c9"
+  },
+  "02.asf": {
+    "url": "http://mocap.cs.cmu.edu/subjects/02/02.asf",
+    "sha256": "c9f5ff45b4437b279f58b95dacf017afd3135373096274df69436a9354d796cf"
+  },
+  "02_01.amc": {
+    "url": "http://mocap.cs.cmu.edu/subjects/02/02_01.amc",
+    "sha256": "1503c481f4726e640c77888f0c841dd3be0694684bcd32296cf53685c6fc1492"
+  },
+  "02_03.amc": {
+    "url": "http://mocap.cs.cmu.edu/subjects/02/02_03.amc",
+    "sha256": "07df256876f0941ea464083162503790a05ffa021fd6d6d5b2c22ac98127762a"
+  }
+}

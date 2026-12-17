@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "regions": [
+    {
+      "id": "lompoc",
+      "station": 220813
+    },
+    {
+      "id": "guadalupe",
+      "station": 270693
+    },
+    {
+      "id": "pismo",
+      "station": 296362
+    },
+    {
+      "id": "oxnard",
+      "station": 75254
+    },
+    {
+      "id": "cruz",
+      "station": 600435
+    }
+  ],
+  "halfLength": 750,
+  "radius": 375,
+  "files": {
+    "023010232": {
+      "url": "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=UnitedStates/quadkey=023010232/part-00126-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+      "sha256": "39086a6c53352fa9a491d54ad813d17dd4456c7500af395e227dc324950d18bf"
+    },
+    "023012120": {
+      "url": "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=UnitedStates/quadkey=023012120/part-00149-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+      "sha256": "031cbafd848f5eae8e1908a6015e4cb384c19f17a5adf6053f9ba1983ae8c335"
+    },
+    "023012122": {
+      "url": "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=UnitedStates/quadkey=023012122/part-00158-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+      "sha256": "07327d8b0f9be195bc220f07943c937cac949595d18858cb8f6b21112afd8969"
+    },
+    "023012310": {
+      "url": "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=UnitedStates/quadkey=023012310/part-00055-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+      "sha256": "2fa9e0e7b78dec2607b60a48f6df1ce1a5ff6ac7eeb903a70a901c69049f6263"
+    }
+  }
+}

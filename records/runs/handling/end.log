@@ -1,0 +1,77 @@
+{
+  district: 'creek',
+  walk: true,
+  car: true,
+  spawn: true,
+  foot: true,
+  ids: [ 'creek', 'sf', 'sm' ]
+}
+[
+  'creek/sol',
+  'creek/ranch',
+  'creek/break',
+  'creek/barber',
+  'creek/boutique',
+  'creek/outlet'
+]
+[ 'sf/fog', 'sf/port', 'sf/tideline', 'sf/golden-gate' ]
+[
+  'sm/dune',
+  'sm/breakwater',
+  'sm/mariner',
+  'sm/dewey',
+  'sm/bubueys',
+  'sm/barber',
+  'sm/boutique',
+  'sm/outlet'
+]
+{ start: 15330, end: 18566, id: 'creek', auto: false }
+Manual and assisted junctions, both directions and obstructed street passed
+Solstice Café · Oat milk latte, Turkey club · $18.63 incl. $2.43 tip
+Short approach and live pedestrian overlap recovery passed
+All district interactions, saves and fast travel passed
+coast {
+  x: 2.08,
+  z: 0,
+  angle: 0,
+  speed: 0,
+  selection: 0,
+  paused: false,
+  mode: 0,
+  meshes: 38,
+  info: { frame: 8, calls: 162, triangles: 633031, points: 0, lines: 0 }
+}
+town {
+  x: 32,
+  z: -77,
+  angle: -1.5707963267948966,
+  speed: 0,
+  selection: 0,
+  paused: false,
+  mode: 1,
+  meshes: 38,
+  info: { frame: 9, calls: 146, triangles: 626141, points: 0, lines: 0 }
+}
+beach {
+  x: -22,
+  z: 12,
+  angle: 1.08,
+  speed: 0,
+  selection: 0,
+  paused: false,
+  mode: 2,
+  meshes: 38,
+  info: { frame: 10, calls: 83, triangles: 487363, points: 0, lines: 0 }
+}
+{
+  x: 79.04,
+  z: -2728.691200680122,
+  angle: 0,
+  speed: 64.89364545463286,
+  selection: 0,
+  paused: false,
+  mode: 0,
+  meshes: 38,
+  info: { frame: 10, calls: 83, triangles: 487363, points: 0, lines: 0 }
+}
+Checks passed

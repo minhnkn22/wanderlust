@@ -1,0 +1,14 @@
+
+> wanderlust@1.0.0 test:tunnel
+> UNDERPASS=1 COASTRUN=valleys node lab/north.mjs
+
+Rainy tunnel drive {
+  frames: 158,
+  inside: 55,
+  clear: 2.643837146065728,
+  car: 2.9632950216167258,
+  rendered: true,
+  rain: 0.9999999998701966,
+  at: 187558.91696648937,
+  auto: true
+}

@@ -1,0 +1,103 @@
+#window section.portMenu {
+  padding: 0;
+  width: min(465px, 92vw);
+  max-height: 88vh;
+  overflow: auto;
+  background: #102439;
+  color: #f9faf9;
+  box-shadow: 0 22px 65px #0616266b;
+  border: 1px solid #ffffff26;
+  border-radius: 22px;
+}
+#window .portMenu header {
+  position: relative;
+  padding: 40px 24px 20px;
+  background:
+    linear-gradient(0deg, #102439 0%, #1227377a 90%),
+    var(--promenade) center 52% / cover;
+}
+.portMenu header small {
+  color: #ffdc89;
+  font: 800 11px Inter;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+#window .portMenu h2 {
+  margin: 4px 0 8px;
+  font:
+    italic 900 40px/1.06 Barlow,
+    sans-serif;
+  color: white;
+}
+#window .portMenu p {
+  margin: 0;
+  color: #e2ebf0;
+  font:
+    500 13px/1.45 Inter,
+    sans-serif;
+}
+#window .portMenu > div {
+  padding: 0 16px 17px;
+  display: block;
+}
+#window .portMenu > div button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: none;
+  color: white;
+  border-radius: 12px;
+  padding: 12px;
+  width: 100%;
+  margin: 0;
+  text-align: left;
+  gap: 16px;
+  border: 0;
+}
+#window .portMenu > div button:is(:hover, :focus-visible) {
+  background: #284358;
+}
+#window .portMenu > div b {
+  font:
+    700 16px Inter,
+    sans-serif;
+}
+#window .portMenu > div small {
+  display: block;
+  color: #aec5d4;
+  font: 500 12px/1.35 Inter;
+  margin-top: 3px;
+}
+#window .portMenu strong {
+  color: #a1e8d7;
+  font: 700 13px Inter;
+  white-space: nowrap;
+}
+#window .portMenu > div button:disabled {
+  opacity: 0.56;
+}
+#window #outings .seaChoices {
+  display: flex;
+  gap: 7px;
+  margin: -12px 0 19px;
+  flex-wrap: wrap;
+}
+#window #outings .seaChoices button {
+  flex: 1 1 160px;
+  width: auto;
+  justify-content: center;
+  text-align: center;
+  margin: 0;
+  background: #345168;
+  color: white;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font: 700 13px Inter;
+}
+#window #outings .seaChoices button:first-child {
+  background: #ffd578;
+  color: #122739;
+}
+#window #outings .seaChoices button:hover {
+  filter: brightness(1.15);
+}
