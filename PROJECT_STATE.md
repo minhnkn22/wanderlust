@@ -1,8 +1,9 @@
 # Wanderlust · Project state
 
-**Current playable milestone — Bush Street, San Francisco**  
-**Baseline tag — `bush-street-01`**  
-**Home — [minhnkn22/wanderlust](https://github.com/minhnkn22/wanderlust) · private**
+- **Current playable milestone — Bush Street, San Francisco**
+- **Baseline tag — `bush-street-01`**
+- **Historical files — [archive/bush-street-01](https://github.com/minhnkn22/wanderlust/tree/archive/bush-street-01)**
+- **Home — [minhnkn22/wanderlust](https://github.com/minhnkn22/wanderlust) · private**
 
 ## Start here
 
@@ -33,4 +34,4 @@ Run `npm run test:handling`, `node lab/opening.mjs` and `npm run build`. The ful
 
 ## Maintenance
 
-Update this page and the development log in the same commit as each milestone. Keep the current facts here, the history in the log and the implementation evidence in the lab. Record what was actually tested and what remains unknown.
+Update this page and the development log in the same commit as each milestone. Run `npm run backup:github` after review and commit. Keep the current facts here, the history in the log and the implementation evidence in the lab. Record what was actually tested and what remains unknown.

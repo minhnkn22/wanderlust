@@ -1,15 +1,30 @@
 # Backup and recovery
 
-The private repository holds the game, editable assets, GIS inputs, reference lab, documentation and test logs. The [Bush Street release](https://github.com/minhnkn22/wanderlust/releases/tag/bush-street-01) holds the playable HTML, historical source archive, recovery script, comparison exports and checksums. No Git LFS client is needed.
+The private repository holds the game, editable assets, GIS inputs, reference lab, documentation and test logs. The [Bush Street archive branch](https://github.com/minhnkn22/wanderlust/tree/archive/bush-street-01) holds the playable HTML, historical source archive, recovery script, comparison exports and checksums. No Git LFS client is needed.
 
 ## Restore the game
 
-Clone the private repository over HTTPS. Use the latest main branch for current work or check out a milestone tag for that version. Run `npm ci`, `npm run test:handling` and `npm run build` using Node 24. See [PROJECT_STATE.md](PROJECT_STATE.md) for play and test commands. To play the preserved build directly, download the release's Wanderlust.html file and open it locally.
+Clone just the working branch with `git clone --single-branch --branch main https://github.com/minhnkn22/wanderlust.git`. This omits the large archive branch. Use the latest main branch for current work or check out a milestone tag for that version. Run `npm ci`, `npm run test:handling` and `npm run build` using Node 24. See [PROJECT_STATE.md](PROJECT_STATE.md) for play and test commands. To play the preserved build directly, recover Wanderlust.html as described below and open it locally.
 
 ## Recover older files
 
-Download the five assets to one folder and run `sha256sum -c SHA256SUMS` there. Run `python3 restore-history.py` to list earlier exports. For example, `python3 restore-history.py Wanderlust-source.zip recovered.zip` writes a new ZIP and checks each retained file. Prior exports vary in scope. The history archive preserves the retained files from before Git. Older retired playable builds were already omitted. The separate review ZIP contains screenshots, videos, sound studies and comparison pages.
+Use a separate checkout of the historical branch. The script joins ordered parts, verifies SHA-256 for each output, and leaves the current game alone.
+
+```sh
+git clone --single-branch --branch archive/bush-street-01 https://github.com/minhnkn22/wanderlust.git wanderlust-history
+cd wanderlust-history
+python3 reassemble.py
+cd recovered
+```
+
+The reference checksums are also stored in [records/archive/SHA256SUMS](records/archive/SHA256SUMS). Run `python3 restore-history.py` to list earlier exports. For example, `python3 restore-history.py Wanderlust-source.zip recovered.zip` writes a new ZIP and checks each retained file. Prior exports vary in scope. The history archive preserves the retained files from before Git. Older retired playable builds were already omitted. The separate review ZIP contains screenshots, videos, sound studies and comparison pages.
 
 ## Keep the backup current
 
-At each meaningful checkpoint, review the working tree, remove sensitive material from the proposed changes, update the project state and log, run the relevant checks and commit the selected files together. Push the reviewed main branch and compare the remote commit with local HEAD. Preserve any intervening remote work. Never force-push a backup or change the repository's visibility. Use an annotated tag and the separately verified standalone build for a playable milestone. Keep the historical release assets intact. Never upload browser profiles, secrets or unrelated scratch files.
+At each meaningful checkpoint, review the working tree, remove sensitive material from the proposed changes, update the project state and log, run the relevant checks and commit the selected files together. Push the reviewed main branch and compare the remote commit with local HEAD. Preserve any intervening remote work. Never force-push a backup or change the repository's visibility. Use an annotated tag and the separately verified standalone build for a playable milestone. Keep the historical branch intact and separate from main. Never upload browser profiles, secrets or unrelated scratch files.
+
+### Checkpoint command
+
+After committing the reviewed milestone, run `npm run backup:github` in a checkout with Git and GitHub CLI access. It verifies the repository identity and private visibility, checks for a clean working tree, and pushes only a fast-forward update to main. It then reads the remote commit back. Use `npm run backup:github -- --check` for read-only verification. If the remote has moved, review and integrate those changes first. The command never stages unreviewed files. No background process is required.
+
+For an independent local backup run `git bundle create ../Wanderlust.bundle --all` and `git bundle verify ../Wanderlust.bundle`. A bundle contains Git history. Keep a separate copy of the recovered archive files with the checksums. To restore from the bundle, clone it into a new directory, then set origin to the private HTTPS repository before syncing.

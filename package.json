@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "An endless California-inspired coastal drive in Three.js",
   "scripts": {
+    "backup:github": "node tools/backup.mjs",
     "test:handling": "node lab/handling.mjs && node lab/vehicleReference.mjs && node lab/chassis.mjs && node lab/vehicleDynamics.mjs && node lab/districtRelief.mjs",
     "test": "node lab/release.mjs && npm run test:handling && node lab/central.mjs && node lab/channel.mjs && node lab/coastBands.mjs && node lab/golden.mjs && npm run lab:check && node shoreline.test.mjs && node villas.test.mjs && node sunlight.test.mjs && node actions.test.mjs && node vehicle.test.mjs && node california.test.mjs && node lab/districts.mjs && node check.mjs",
     "dev": "vite --host 0.0.0.0",
