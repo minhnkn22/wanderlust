@@ -4,6 +4,10 @@
 
 GitHub accepted the source and tag. Its separate release upload endpoint rejected the attachments, so the preserved build and ZIP files have their own archive branch. Follow [the recovery instructions](BACKUP.md) to reconstruct and verify the originals. The checkpoint command only sends committed changes to the verified private repository.
 
+## Region pass · tree baker and Santa Monica Jacarandas
+
+`art/trees/bake.mjs` turns Poly Haven's 3.86 M-triangle Jacaranda into a 3,155-triangle tree (simplified wood, 300 leaf cards from seven reused cluster bakes with colour and normal atlases) plus a two-plate stand-in, 807 kB in all, from pinned inputs and reproducible byte for byte. `grove.at` now takes a species id from `src/builder/trees.json`; Santa Monica plants it on 70% of its street trees with two data keys. Form is clearly better from the driving seat; leaves under about 8 m are softer than the plates they replace, draw calls rise 8–14% in five views, and two of those views pay without showing a Jacaranda. No frame rate, no second region rendered, no palm. Checks passing: `lab/treeCards.test.mjs`, `lab/blockLandscape.mjs`, `node check.mjs`, `npm run build`; `lab/districts.mjs` fails as it did before. [Pairs, costs and limits](lab/region.md).
+
 ## People · apron staff on avatars
 
 Staff with a shop colour and fixed face wear a street avatar with a painted apron in that colour, through a mask baked per avatar from mesh positions (`art/rocketbox.py`, `apron` in the inputs) and one tinted material in `src/cast.js`. Checks passing: rocketbox test, opening, frames, creator, `node check.mjs`, `npm run build`. Lab view only; not yet looked at behind a counter in the game. [Images and open points](lab/people.md).

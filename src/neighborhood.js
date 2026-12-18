@@ -9,6 +9,7 @@ import { grove } from './chaparral'
 import { curbView } from './curbView'
 import { paving } from './world'
 import grass from './assets/grass_path_3.webp?inline'
+import { streetTreeKind } from './builder/trees.js'
 
 const lawn = new T.TextureLoader().load(grass)
 lawn.colorSpace = T.SRGBColorSpace
@@ -437,7 +438,7 @@ export function neighborhood(
           p.z,
           4.4 + r() * 5,
           0.61 + r() * 0.2,
-          Math.floor(r() * 4),
+          streetTreeKind(config, p.x, p.z, Math.floor(r() * 4)),
         )
       if (bay) continue
       const color = r() < 0.5 ? 0x815a43 : 0xe5dbca
@@ -486,7 +487,10 @@ export function neighborhood(
     for (const [key, g] of active)
       if (!visible.has(key)) {
         group.remove(g)
-        g.children.forEach((o) => o.geometry.dispose())
+        g.traverse((o) => {
+          if (o.geometry && !o.geometry.userData.shared) o.geometry.dispose()
+          if (o.isInstancedMesh) o.dispose()
+        })
         active.delete(key)
       }
     drawCars(bays, x, z)

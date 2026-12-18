@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { Batch } from '../src/geometry.js'
 import { edges, blockAt, deckLevel, compileBlocks } from '../src/blockGraph.js'
 import { streetPlanting, plantStreets } from '../src/blockLandscape.js'
+import { treeSize } from '../src/builder/trees.js'
 
 // Preserve the survey's full station scale. The sites pass excludes other
 // roads, but deliberately has no lots so this estimates a worst case.
@@ -63,7 +64,7 @@ console.log(
 
 // Added district with its own palette and a steep grade, a 4-way junction,
 // a straight split into 9 m sections, and an obstruction on one sidewalk.
-function fixture(angle, x, z, reverse) {
+function fixture(angle, x, z, reverse, tree = 2, palm = 1) {
   const c = Math.cos(angle),
     s = Math.sin(angle)
   const nodes = [],
@@ -91,19 +92,38 @@ function fixture(angle, x, z, reverse) {
     const [u, v] = frame(a, b)
     return !(u < -110 && v > 0) && !graph.blockAt(a, b, r)
   }
-  const profile = () => ({ palm: 1, mast: 0x123456, tree: 2, flower: 0xed9137 })
+  // `palm` is a chance per tree well. With a species id as the tree, the
+  // same data-only profile plants baked trees instead of an atlas plate.
+  const profile = () => ({ palm, mast: 0x123456, tree, flower: 0xed9137 })
   const plan = streetPlanting(graph.edges, clear, profile)
   const m = new Batch(),
-    solids = []
+    solids = [],
+    planted = []
   plantStreets({
     edges: graph.edges,
     m,
-    grove: { at() {} },
+    grove: { at: (...args) => planted.push(args) },
     level: (a, b) => 12 + 0.07 * frame(a, b)[0],
     clear,
     solids,
     profile,
   })
+  if (typeof tree === 'string') {
+    const wells = plan.filter((p) => p.kind === 'tree')
+    assert(wells.length > 3)
+    for (const well of wells) {
+      assert.equal(well.type, tree)
+      const stem = treeSize(tree, well.h).stem
+      assert(stem > 0.2 && stem < 0.6)
+      // Collision comes from the species record, not the nominal post.
+      assert(solids.some((q) => q.x === well.x && q.z === well.z && q.radius === stem))
+    }
+    assert.equal(planted.filter((a) => a[5] === tree).length, wells.length)
+    return wells.map(({ x, z, h, key }) => {
+      const [u, v] = frame(x, z)
+      return [Math.round(u * 1000), Math.round(v * 1000), Math.round(h * 1000), key]
+    })
+  }
   assert(m.p.every(Number.isFinite))
   assert(m.c.every(Number.isFinite))
   const rows = plan.map(({ x, z, kind, key }) => {
@@ -118,4 +138,10 @@ function fixture(angle, x, z, reverse) {
   return rows
 }
 assert.deepEqual(fixture(0, 0, 0, false), fixture(0.732, -557031, 704244, true))
+// A baked species through the same data-only profile, moved, turned and
+// reordered: the same wells, heights and stems.
+assert.deepEqual(
+  fixture(0, 0, 0, false, 'jacaranda', 0.3),
+  fixture(0.732, -557031, 704244, true, 'jacaranda', 0.3),
+)
 assert.equal(streetPlanting(edges, () => false).length, 0)

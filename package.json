@@ -22,7 +22,7 @@
     "lab:pacific": "node lab/pacificDream.mjs && PACIFIC=1 node lab/north.mjs && SUPPER=1 node lab/north.mjs",
     "lab:parks": "node lab/parks.mjs && GOLD=zuma LINK=1 node lab/north.mjs && GOLD=matador,zuma,mugu,ventura,dume node lab/north.mjs && BAYS=1 GOLD=dume,zuma,matador,mugu,ventura node lab/north.mjs",
     "lab:miles": "node lab/miles.mjs && MILETRIP=1 node lab/north.mjs",
-    "lab:benchmarks": "node lab/benchmarks/check.mjs && node lab/pierLayout.mjs && node lab/frontages.mjs && node lab/finishes.test.mjs && node lab/canopy.test.mjs && node lab/bridgeForms.mjs && node lab/relief.mjs && npm run lab:roadtrip",
+    "lab:benchmarks": "node lab/benchmarks/check.mjs && node lab/pierLayout.mjs && node lab/frontages.mjs && node lab/finishes.test.mjs && node lab/treeCards.test.mjs && node lab/canopy.test.mjs && node lab/bridgeForms.mjs && node lab/relief.mjs && npm run lab:roadtrip",
     "lab:capture": "node lab/benchmarks/capture.mjs",
     "lab:bayside": "node lab/benchmarks/gallery.mjs dist/bayside.html sfCrab sfHyde sfSquare sfBasin sfField sfArch",
     "lab:pier-trip": "node lab/pierTrip.mjs",
@@ -71,6 +71,7 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "meshoptimizer": "^1.3.0",
     "playwright": "^1.66.0",
     "prettier": "^3.10.3",
     "vite": "^8.4.3"

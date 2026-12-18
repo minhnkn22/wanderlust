@@ -4,6 +4,7 @@ import book from './data/roadbook.json' with { type: 'json' }
 import { roadDistricts } from './builder/roadFronts.js'
 import { palmForm } from './canopyRecipe.js'
 import { rand } from './geometry.js'
+import { treeSize } from './builder/trees.js'
 
 const district = roadDistricts(book.markers)
 const palettes = {
@@ -222,7 +223,9 @@ export function plantStreets({
     if (kind === 'bed') {
       for (const d of [-0.32, 0.32])
         solids.push({ x: x + d * e.dx, z: z + d * e.dz, radius })
-    } else if (radius) solids.push({ x, z, radius })
+    } else if (radius)
+      // A baked species brings its own stem; plates keep the nominal post.
+      solids.push({ x, z, radius: treeSize(type, h)?.stem ?? radius })
     const p = (u, v, w = 0) => [
       x + e.dx * u - k * e.dz * w,
       y + v,

@@ -189,6 +189,7 @@ import { trackingRig, photograph } from './tracking'
 import { wheelSpray } from './spray'
 import { drivingLights } from './environment'
 import { scanDetail } from './finishes.js'
+import { treeDetail } from './treeCards.js'
 import './style.css'
 import { classic } from './main'
 import * as T from 'three'
@@ -2978,6 +2979,8 @@ function explore() {
     store.clear()
     close()
     if (area) scene.remove(area.group)
+    // A place first built on Light graphics keeps the cheap atlas plates.
+    treeDetail(trip.graphics !== 2)
     area = areas[id] ??=
       id === 'route'
         ? highwayWorld()
@@ -6428,6 +6431,7 @@ function explore() {
     count = 0
   function renderView() {
     scanDetail(!(trip.graphics === 2 || (trip.graphics === 0 && economyMode)))
+    treeDetail(!(trip.graphics === 2 || (trip.graphics === 0 && economyMode)))
     present(
       scene,
       camera,
