@@ -443,6 +443,9 @@ export function walker(
         sampleTrack(clips[1], phase, i),
         run,
       )
+    // Sit low enough for the crown to clear the sloping glass. Use the
+    // same pelvis drop in the leg solve so the feet stay on their marks.
+    const seatDrop = boarding ? 0.34 * (1 - boarding.stand) + 0.051 * boarding.lean : 0
     const legs = []
     hips.position.x =
       (track(12) * 1.04 - (0.012 - 0.007 * run) * Math.sin(phase)) * stride +
@@ -555,18 +558,14 @@ export function walker(
         ankleRest + (step.lift + grade) * invScale - bones[0][3],
         0.006 + step.z * invScale - hips.position.z,
       ).sub(hip)
-      if (boarding)
-        delta.y += 0.303 * (1 - boarding.stand) + 0.051 * boarding.lean
+      delta.y += seatDrop
       const available = Math.sqrt(
         Math.max(0.01, (a + b - 0.001) ** 2 - delta.x ** 2 - delta.z ** 2),
       )
       crouch = Math.max(crouch, -delta.y - available)
       legs.push({ leg, shin, foot, step, side, dir, a, b, delta, pitch, roll })
     }
-    hips.position.y =
-      bones[0][3] -
-      crouch -
-      (boarding ? 0.303 * (1 - boarding.stand) + 0.051 * boarding.lean : 0)
+    hips.position.y = bones[0][3] - crouch - seatDrop
     byName.Spine.rotation.x =
       (0.012 + track(9) * 0.85) * stride +
       0.043 * run * stride -

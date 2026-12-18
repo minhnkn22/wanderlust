@@ -3244,13 +3244,17 @@ function explore() {
       beachReach(a.s) &&
       project(a.x, a.z, a.s).side < 0 &&
       project(a.x, a.z, a.s).d > 7
-    const y = onSand
-      ? T.MathUtils.lerp(base, area.height(point.x, point.z), pose.stand)
-      : area.id === 'route'
-        ? 0.019
-        : 0.09
-    avatar.root.position.set(point.x, y, point.z)
-    avatar.root.rotation.y = a.angle + Math.PI + yaw
+    // The seat follows the sprung body, including pitch and bank. Blend
+    // back to the ground and an upright stance as the driver stands up.
+    const ground = onSand || area.plan?.grade
+      ? area.height(point.x, point.z) + 0.019
+      : area.id === 'route' ? 0.019 : 0.09
+    const upright = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), a.angle)
+    ride.body
+      .localToWorld(avatar.root.position.set(x, 0, z))
+      .lerp(new T.Vector3(point.x, ground, point.z), pose.stand)
+    ride.body.getWorldQuaternion(avatar.root.quaternion).slerp(upright, pose.stand)
+    avatar.root.rotateY(Math.PI + yaw)
     avatar.pose(
       time,
       walk ? walk.travel * 4.66 + 1.55 : 1.55,

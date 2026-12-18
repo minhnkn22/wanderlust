@@ -1,5 +1,11 @@
 # Wanderlust development log
 
+## Review · headroom during entry and exit
+
+The head joint plus 20 cm missed the top of the default man's mesh. Against the curved glass he came through by up to 2.9 cm on the highway, 6 cm on sloping sand and 10.2 cm in Santa Monica. On sand both drivers' hips were about 18 cm ahead of the seat. The transfer used level ground and a fixed district height while the seat moved with the car.
+
+The driver now follows the car body until standing, with a lower seated pelvis and matching leg solve. The expanded `lab/getOut.mjs` measures the skinned crown against the glass and checks the hips in the car body's frame. It reproduced the failures on `7d0aaa5` and passed all 12 sequences after the fix. `node actions.test.mjs` also passed. Only the two default avatars were measured for headroom.
+
 ## Driver's seat · 12 cm closer to the wheel, and getting out sitting down
 
 **Seat.** The eye was 64 cm behind the wheel, so the avatars' arms were lengthened (1.19 times for the default woman, 1.10 for the man) and nearly straight, with the body about 25 cm ahead of the backrest. `driverSeat` in `src/cabinSystems.js` is now the one definition of the eye and of the seat's travel; five files had their own copy of the old numbers. The seat (inside and as seen from outside), camera, both cabin bodies, mirrors, glass lighting, held drinks, smoking pose and the start of the door animation follow it. At 12 cm forward the posture in `src/cabinBody.js` could sit up: 1.03 times for the woman, 1.00 for the man, elbows bent, back near the seat. 14 cm was tried and folded the man's wrists to 30 degrees; 10 cm still lengthened the woman's arms. The wheel fills a little more of the view and the road view is unchanged. The passenger's seat did not move. `lab/cabinHands.test.mjs` now allows 1.05 times instead of 1.2.

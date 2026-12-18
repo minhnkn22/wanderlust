@@ -15,8 +15,7 @@ const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH || undefined,
   args: ['--enable-unsafe-swiftshader', '--disable-dev-shm-usage'],
 })
-const roof = 1.611, // metres over the road, lab/vehicles/juniper.json
-  errors = [],
+const errors = [],
   failures = []
 async function ride(who) {
   const page = await browser.newPage({ viewport: { width: 900, height: 560 } })
@@ -37,8 +36,25 @@ async function ride(who) {
            const bones={}
            avatar.root.updateMatrixWorld(true)
            avatar.worn().model.traverse((o)=>{if(/^Bip01_(Head|Pelvis)$/.test(o.name))bones[o.name.slice(6)]=o})
-           const at=(o)=>{const p=ride.root.worldToLocal(o.getWorldPosition(camera.position.clone()));return [p.x,p.y,p.z]}
-           return {u:transfer.elapsed,head:at(bones.Head),hips:at(bones.Pelvis)}
+           const at=o=>ride.body.worldToLocal(o.getWorldPosition(new T.Vector3())).toArray()
+           const head=at(bones.Head), hips=at(bones.Pelvis)
+           if(Math.abs(head[0])>=0.7)return {head,hips}
+           // Measure the highest skinned vertex against the glass above it.
+           // Undo the CPU skinning bind inverse to get world coordinates.
+           const crown=new T.Vector3(0,-Infinity,0), v=new T.Vector3()
+           const toCar=ride.body.matrixWorld.clone().invert()
+           avatar.worn().model.traverseVisible(o=>{
+             if(!o.isSkinnedMesh)return
+             const m=toCar.clone().multiply(o.bindMatrixInverse.clone().invert())
+             for(let i=0;i<o.geometry.attributes.position.count;i++){
+               o.getVertexPosition(i,v).applyMatrix4(m)
+               if(v.y>crown.y)crown.copy(v)
+             }
+           })
+           const origin=ride.body.localToWorld(crown.clone().setY(3))
+           const down=new T.Vector3(0,-1,0).transformDirection(ride.body.matrixWorld)
+           const hit=new T.Raycaster(origin,down).intersectObject(ride.body.getObjectByName('roof'))[0]
+           return {head,hips,clearance:hit && 3-hit.distance-crown.y}
          }
          frame(previous+33)`,
       ),
@@ -62,24 +78,35 @@ async function ride(who) {
       }
       return frames
     }, go)
-  for (const [name, go] of [['out', 'p.speed=0;exit();0'], ['in', 'exit();0']]) {
-    const frames = await film(go)
-    const note = (text) => failures.push(`${who} ${name}: ${text}`)
-    if (frames.length < 40) note(`only ${frames.length} frames of the door animation`)
-    if (!frames.length) continue
-    // The Biped's head joint is at the base of the skull, 20 cm under its crown.
-    const under = frames.filter((f) => Math.abs(f.head[0]) < 0.7)
-    const top = Math.max(...under.map((f) => f.head[1])) + 0.2
-    const seated = (name === 'out' ? frames[0] : frames.at(-1)).hips
-    let jump = 0
-    for (let i = 1; i < frames.length; i++)
-      for (const j of ['head', 'hips'])
-        jump = Math.max(jump, Math.hypot(...frames[i][j].map((x, k) => x - frames[i - 1][j][k])))
-    console.log(`${who} ${name}: crown at most ${top.toFixed(2)} m under the roof; hips on the seat at ${seated.map((x) => x.toFixed(2))}; largest step ${(jump * 100).toFixed(1)} cm in ${frames.length} frames`)
-    if (top > roof) note(`the head is ${((top - roof) * 100).toFixed(0)} cm through the roof`)
-    if (seated[1] > 0.8) note(`the hips are ${seated[1].toFixed(2)} m up, not on the seat`)
-    if (Math.abs(seated[2] - (0.203 - driverSeat.slide)) > 0.15) note(`the hips are at ${seated[2].toFixed(2)}, off the seat`)
-    if (jump > 0.15) note(`the body jumps ${(jump * 100).toFixed(0)} cm in a frame`)
+  const places = [
+    ['highway', ''],
+    ['sand', `go('route',15360)
+      const a=along(15360)
+      Object.assign(p,{x:a.x-26*Math.cos(a.angle),z:a.z+26*Math.sin(a.angle),angle:a.angle+Math.PI/2})
+      heading=p.angle`],
+    ['district', "go('sm')"],
+  ]
+  for (const [place, setup] of places) {
+    if (setup) await run(`trip.density=0;${setup};window.labStep(10,50);0`)
+    for (const [name, go] of [['out', 'p.speed=0;exit();0'], ['in', 'exit();0']]) {
+      const frames = await film(go)
+      const note = (text) => failures.push(`${who} ${place} ${name}: ${text}`)
+      if (frames.length < 40) note(`only ${frames.length} frames of the door animation`)
+      if (!frames.length) continue
+      const under = frames.filter((f) => Math.abs(f.head[0]) < 0.7)
+      const clearance = Math.min(...under.map((f) => f.clearance))
+      const seated = (name === 'out' ? frames[0] : frames.at(-1)).hips
+      let jump = 0
+      for (let i = 1; i < frames.length; i++)
+        for (const j of ['head', 'hips'])
+          jump = Math.max(jump, Math.hypot(...frames[i][j].map((x, k) => x - frames[i - 1][j][k])))
+      console.log(`${who} ${place} ${name}: ${(clearance * 100).toFixed(1)} cm headroom, hips at ${seated.map((x) => x.toFixed(2))}, largest step ${(jump * 100).toFixed(1)} cm in ${frames.length} frames`)
+      if (!Number.isFinite(clearance)) note('no roof measurement')
+      else if (clearance < 0) note(`the head is ${(-clearance * 100).toFixed(1)} cm through the roof`)
+      if (seated[1] < 0.52 || seated[1] > 0.68) note(`hip height ${seated[1].toFixed(2)} m is off the cushion`)
+      if (Math.abs(seated[2] - (0.203 - driverSeat.slide)) > 0.05) note(`the hips are at ${seated[2].toFixed(2)}, off the seat`)
+      if (jump > 0.15) note(`the body jumps ${(jump * 100).toFixed(0)} cm in a frame`)
+    }
   }
   await page.close()
 }
