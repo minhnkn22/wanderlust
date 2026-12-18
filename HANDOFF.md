@@ -4,7 +4,7 @@ Written 18 December 2026 at the end of a working session. Read AGENTS.md, PROJEC
 
 ## Where the work is
 
-- Branch `claude/trusting-feynman-81sk4d`, 21 commits ahead of `main`, open as draft pull request #1 on minhnkn22/wanderlust. `main` is unchanged. `npm run backup:github` was not run because it pushes `main`; merge the pull request (or run the backup) when you accept the work.
+- Branch `claude/trusting-feynman-81sk4d`, 35 commits ahead of `main`, open as draft pull request #1 on minhnkn22/wanderlust. `main` is unchanged. `npm run backup:github` was not run because it pushes `main`; merge the pull request (or run the backup) when you accept the work.
 - `claude/people-wardrobe` is already merged into the branch and can be deleted.
 - A separate session that was building male and female body shapes was stopped before it pushed anything. That approach is superseded.
 
@@ -14,8 +14,11 @@ The hand-built body, garments and pose formulas looked awkward. People are movin
 
 | Who | Now |
 | --- | --- |
-| Everyone without a uniform, except the player | Rocketbox avatar; captured idle, walk, run, seated idle; bridged old pose for other actions |
-| Staff, companion, player | Old generated figure, unchanged |
+| Passers-by | Rocketbox avatar; captured idle, walk, run, seated idle; bridged old pose for other actions |
+| Player | Chosen character: default `pf` (woman) or `pm` (man), any street avatar, or the generated Custom figure |
+| Apron staff with a fixed face | Street avatar with a painted apron in the shop colour |
+| Other staff, companion | Old generated figure, unchanged |
+| First-person cabin body | Hand-built (`src/grip.js`); takes the default characters' colours and bare arms |
 
 Add `?cast=off` to the game URL for the old passers-by. `?lab=rocketbox` is the comparison page (`&set=street`, `&sit=1`, `&run=1`, `&bridge=idle|walk|sit`, `&cast=off`).
 
@@ -51,11 +54,13 @@ Add `?cast=off` to the game URL for the old passers-by. `?lab=rocketbox` is the 
 
 See `lab/region.md`. Added: slope understory, verge grass clumps, patchy verge ground, sand variation, and a terrain probe (`PROBE=ground` on `lab/benchmarks/capture.mjs`, or `&probe=ground`). The Malibu beach is a level shelf with no shore coordinate, so a tide line needs terrain data. Understory adds about 17 draw calls a view.
 
+**Open decision for the owner: Santa Monica street trees.** 70% now use a baked Poly Haven Jacaranda (`art/trees/`, `src/treeCards.js`, step nine in `lab/region.md`). Form is clearly better; leaves are softer than the old ones up close, the green is deeper than its neighbours, no blossom, +8–14% draw calls and about 1.1 MB. Delete `species` and `speciesShare` under `streetTrees` in `src/builder/districts/sm.json` (and the matching asserts in `lab/treeCards.test.mjs`) to go back. No palm baked yet; other regions' roadside trees come from code with hardcoded plate numbers (`src/crossRoads.js`) and need moving to data before species can reach them.
+
 Scanned brick and clay tile now reach generic buildings through façade family data (`src/builder/finishes.json`, `src/finishes.js`; step seven in `lab/region.md`). Plaster relief is barely visible, Malibu is unchanged, and no CC0 palm or browser-ready tree was found (step eight).
 
 An audit of other hand-rolled visuals ranked the likely gains: (1) ambient occlusion, cascaded shadows and anti-aliasing from three.js addons, after confirming what `src/film.js` already does; (2) scanned façade, roof and paving materials on the existing building recipes; (3) real tree and palm models near the camera. No free realistic car set was found. Licences named in that audit were not verified except Poly Haven CC0.
 
 ## Verification state
 
-- Passing at the last commit that touched code: `node lab/rocketbox.test.mjs`, figure, wardrobe, express, frames, creator, opening, stride, Motion Lab, `node check.mjs`, `npm run build`.
+- Passing at the last commits: `node lab/rocketbox.test.mjs`, `lab/treeCards.test.mjs`, `lab/blockLandscape.mjs`, cabin, figure, wardrobe, express, frames, creator, opening, stride, outings, companion, Motion Lab, `node check.mjs`, `npm run build`.
 - `npm test` was last run in full before the wardrobe merge. It stops at `node lab/districts.mjs` on a console error from a blocked external image host in the cloud workspace; this also happens on untouched `main` there. Re-run it on a machine with normal network access.
