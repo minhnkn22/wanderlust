@@ -16,6 +16,7 @@ for (const [name, query] of [
   ['idle-side', 'clip=idle&t=1.5&yaw=70'],
   ['walk', 'clip=walk&t=0.45&yaw=35'],
   ['head', 'clip=idle&t=1.5&shot=head&yaw=15'],
+  ['street-run', 'set=street&t=2.2&yaw=60&run=1'],
   ['street-before', 'set=street&cast=off&t=2.2&yaw=25'],
   ['street-after', 'set=street&t=2.2&yaw=25'],
   ['street-before-side', 'set=street&cast=off&t=3.1&yaw=80'],

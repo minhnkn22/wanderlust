@@ -5,6 +5,7 @@ import * as T from 'three'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import facts from './data/rocketbox.json' with { type: 'json' }
+import { phaseRate } from './gait.js'
 
 const files = import.meta.glob('./assets/rocketbox/*', {
   query: '?url',
@@ -52,15 +53,39 @@ export async function avatar(key) {
   })
   return gltf.scene
 }
-// Clips drive rotations and the pelvis only, so each avatar keeps its own
-// proportions and stays in place for the game to move.
+// A packed clip from art/rocketbox.py: per-frame bone rotations, a root
+// track with the forward travel removed, and that travel in metres.
 export async function clip(key) {
-  const gltf = await loader.loadAsync(await url('clip_' + key + '.glb'))
-  const source = gltf.animations[0]
-  source.tracks = source.tracks.filter(
-    (t) => t.name.endsWith('.quaternion') || t.name === 'Bip01_Pelvis.position',
-  )
-  return source
+  const meta = facts.clips[key]
+  const data = await (await fetch(await url('clip_' + key + '.bin'))).arrayBuffer()
+  const [frames, count] = new Uint32Array(data, 0, 2)
+  return {
+    ...meta,
+    bones: meta.bones.map((n) => n.replaceAll(' ', '_')),
+    root: new Float32Array(data, 8, frames * 3),
+    turns: new Int16Array(data, 8 + frames * 12, frames * count * 4),
+  }
+}
+// Pose `out` (bone name → {q, used}) from `clip` at cycle fraction `at`.
+const qa = new T.Quaternion(),
+  qb = new T.Quaternion()
+function sample(source, at, name, index, out) {
+  const f = at * (source.frames - 1),
+    i = Math.min(source.frames - 2, Math.floor(f)),
+    n = source.bones.length
+  qa.fromArray(source.turns, (i * n + index) * 4)
+  qb.fromArray(source.turns, ((i + 1) * n + index) * 4)
+  if (qa.dot(qb) < 0) qb.set(-qb.x, -qb.y, -qb.z, -qb.w)
+  qa.x += (qb.x - qa.x) * (f - i)
+  qa.y += (qb.y - qa.y) * (f - i)
+  qa.z += (qb.z - qa.z) * (f - i)
+  qa.w += (qb.w - qa.w) * (f - i)
+  return out.copy(qa).normalize()
+}
+function rootAt(source, at, out) {
+  const f = at * (source.frames - 1),
+    i = Math.min(source.frames - 2, Math.floor(f))
+  return out.fromArray(source.root, i * 3).lerp(v.fromArray(source.root, i * 3 + 3), f - i)
 }
 
 
@@ -114,6 +139,14 @@ const next = (name) => {
   return steps[part] ? name.slice(0, -part.length) + steps[part] : name
 }
 
+// Put `model` in `source`'s pose at cycle fraction `at`, in place.
+export function applyClip(model, source, at) {
+  source.bones.forEach((name, index) => {
+    const bone = model.getObjectByName(name)
+    if (bone) sample(source, at, name, index, bone.quaternion)
+  })
+  rootAt(source, at, model.getObjectByName('Bip01').position)
+}
 const templates = new Map()
 // One template per avatar, shared by the lab and the street.
 export function template(key) {
@@ -236,27 +269,24 @@ export async function standIn(rig, key) {
 export async function performer(rig, key) {
   const sync = await standIn(rig, key)
   const { model } = rig.cast
-  const [idleClip, walkClip] = await Promise.all([
-    motion(key[0] + '_idle'),
-    motion(key[0] + '_walk'),
-  ])
-  // Sample the clips directly: one entry per driven bone, blended by gait.
+  const [idle, walk, run] = await Promise.all(
+    ['idle', 'walk', 'run'].map((n) => motion(key[0] + '_' + n)),
+  )
   const theirs = {}
   model.traverse((o) => (theirs[o.name] = o))
+  // Every bone any clip turns, with its column in each clip.
   const driven = new Map()
-  for (const [n, source] of [idleClip, walkClip].entries())
-    for (const track of source.tracks) {
-      const [name, path] = track.name.split('.')
-      if (!theirs[name]) continue
-      const id = track.name
-      if (!driven.has(id))
-        driven.set(id, { bone: theirs[name], path, read: [null, null] })
-      driven.get(id).read[n] = track.createInterpolant()
-    }
-  const a4 = new T.Quaternion(),
-    b4 = new T.Quaternion(),
-    a3 = new T.Vector3(),
-    b3 = new T.Vector3()
+  for (const source of [idle, walk, run])
+    source.bones.forEach((name, index) => {
+      if (!theirs[name]) return
+      if (!driven.has(name)) driven.set(name, { bone: theirs[name], at: new Map() })
+      driven.get(name).at.set(source, index)
+    })
+  const mixed = new T.Quaternion(),
+    part = new T.Quaternion(),
+    place = new T.Vector3(),
+    step = new T.Vector3()
+  const reach = model.scale.x
   const bonesAtRest = []
   model.traverse((o) => {
     if (o !== model && !o.isMesh)
@@ -274,25 +304,32 @@ export async function performer(rig, key) {
       o.quaternion.copy(r)
     }
     model.position.set(0, 0, 0)
-    const k = Math.min(1, Math.max(0, stride))
-    const wrap = (x, d) => ((x % d) + d) % d
-    const times = [
-      wrap(t, idleClip.duration),
-      wrap(phase / tau, 1) * walkClip.duration,
-    ]
-    for (const { bone, path, read } of driven.values()) {
-      const [i, w] = read
-      if (path === 'quaternion') {
-        if (i) a4.fromArray(i.evaluate(times[0]))
-        if (w) b4.fromArray(w.evaluate(times[1]))
-        bone.quaternion.copy(i ? a4 : b4)
-        if (i && w) bone.quaternion.slerp(b4, k)
-      } else {
-        if (i) a3.fromArray(i.evaluate(times[0]))
-        if (w) b3.fromArray(w.evaluate(times[1]))
-        bone.position.copy(i ? a3 : b3)
-        if (i && w) bone.position.lerp(b3, k)
+    const k = Math.min(1, Math.max(0, stride)),
+      fast = Math.min(1, Math.max(0, a[3] || 0))
+    const wrap = (x) => ((x % 1) + 1) % 1
+    // The game advances `phase` by distance; play each gait by the same
+    // distance over its own measured stride so the feet do not slide.
+    const metres = phase / phaseRate(fast)
+    const layers = [
+      [idle, 1 - k, wrap(t / idle.duration)],
+      [walk, k * (1 - fast), wrap(metres / (walk.travel * reach))],
+      [run, k * fast, wrap(metres / (run.travel * reach))],
+    ].filter((l) => l[1] > 0.001)
+    for (const { bone, at } of driven.values()) {
+      let total = 0
+      for (const [source, weight, time] of layers) {
+        const index = at.get(source)
+        if (index === undefined) continue
+        sample(source, time, bone.name, index, part)
+        total += weight
+        if (total === weight) mixed.copy(part)
+        else mixed.slerp(part, weight / total)
       }
+      if (total) bone.quaternion.copy(mixed)
     }
+    place.set(0, 0, 0)
+    for (const [source, weight, time] of layers)
+      place.addScaledVector(rootAt(source, time, step), weight)
+    theirs.Bip01.position.copy(place)
   }
 }

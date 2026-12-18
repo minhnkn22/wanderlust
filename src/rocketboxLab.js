@@ -4,7 +4,7 @@ import * as T from 'three'
 import { walker } from './walker'
 import { wear, undress, outfits } from './garb'
 import facts from './data/rocketbox.json' with { type: 'json' }
-import { avatar, clip, standIn, castKeys } from './cast.js'
+import { avatar, clip, applyClip, standIn, castKeys } from './cast.js'
 
 export async function rocketboxLab() {
   const q = new URLSearchParams(location.search)
@@ -89,10 +89,7 @@ export async function rocketboxLab() {
   const mixers = []
   for (const id of street.length ? [] : Object.keys(facts.avatars).slice(0, 3)) {
     const model = await avatar(id)
-    const mixer = new T.AnimationMixer(model)
-    mixer.clipAction(await clip(id[0] + '_' + motion)).play()
-    mixer.setTime(time)
-    mixers.push(mixer)
+    mixers.push([model, await clip(id[0] + '_' + motion)])
     row.push(model)
   }
   const gap = shot === 'head' ? 0.5 : 0.85
@@ -109,9 +106,15 @@ export async function rocketboxLab() {
   const clock = new T.Clock()
   renderer.setAnimationLoop(() => {
     const live = q.has('play') ? clock.getElapsedTime() : 0
-    for (const m of mixers) m.setTime(time + live)
+    for (const [model, source] of mixers)
+      applyClip(model, source, ((time + live) / source.duration) % 1)
     for (const rig of street)
-      rig.pose(time + live, rig.walking ? (time + live) * 5 : 0, rig.walking ? 1 : 0)
+      rig.pose(
+        time + live,
+        rig.walking ? (time + live) * 5 : 0,
+        rig.walking ? 1 : 0,
+        rig.walking ? +(q.get('run') ?? 0) : 0,
+      )
     const act = q.get('bridge')
     for (const [rig, sync] of worn) {
       rig.pose(

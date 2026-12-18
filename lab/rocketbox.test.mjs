@@ -22,14 +22,27 @@ for (const [key, a] of Object.entries(facts.avatars)) {
   )
   assert(tris > 5000 && tris < 12000, key + ' triangles ' + tris)
   const bones = new Set(g.nodes.map((n) => n.name))
-  const clip = json(`clip_${key[0]}_walk.glb`)
-  const driven = clip.animations[0].channels
-    .filter((c) => c.target.path === 'rotation')
-    .map((c) => clip.nodes[c.target.node].name)
-  const shared = driven.filter((n) => bones.has(n)).length
-  assert(shared > 20, `${key} shares ${shared} driven bones`)
+  for (const gait of ['idle', 'walk', 'run']) {
+    const c = facts.clips[`${key[0]}_${gait}`]
+    const shared = c.bones.filter((n) => bones.has(n)).length
+    assert(shared > 20, `${key} ${gait} shares ${shared} driven bones`)
+  }
   bytes += a.glb + Object.values(a.textures).reduce((x, y) => x + y, 0)
 }
-for (const [key, c] of Object.entries(facts.clips))
-  assert.equal(statSync(`${dir}clip_${key}.glb`).size, c.glb)
-console.log(`Rocketbox trial passed: ${Object.keys(facts.avatars).length} avatars, ${bytes} bytes`)
+let motion = 0
+for (const [key, c] of Object.entries(facts.clips)) {
+  const b = readFileSync(`${dir}clip_${key}.bin`)
+  assert.equal(b.length, c.bytes)
+  assert.equal(b.readUInt32LE(0), c.frames)
+  assert.equal(b.readUInt32LE(4), c.bones.length)
+  assert.equal(b.length, 8 + c.frames * 12 + c.frames * c.bones.length * 8)
+  // Gaits travel a plausible stride per cycle; idles stay put.
+  if (key.endsWith('idle')) assert(c.travel < 0.05)
+  else assert(c.travel > 1 && c.travel < 2.6, `${key} travel ${c.travel}`)
+  // The root track is in place: it ends where it started.
+  const end = 8 + (c.frames - 1) * 12
+  for (const k of [0, 8])
+    assert(Math.abs(b.readFloatLE(8 + k) - b.readFloatLE(end + k)) < 0.02, key)
+  motion += b.length
+}
+console.log(`Rocketbox passed: ${Object.keys(facts.avatars).length} avatars, ${bytes} bytes; ${Object.keys(facts.clips).length} clips, ${motion} bytes`)

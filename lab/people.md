@@ -176,3 +176,11 @@ Not verified or not done:
 - The bridged fallback still has the hand fault.
 - Staff, seated guests, the companion and the player are unchanged.
 - Avatars load after the first frames, so a passer-by shows the generated figure briefly. About 5.7 MB for six avatars, fetched on demand; no offline-cache entry was added. No frame rate on real hardware.
+
+### Stride matched to distance, a run, packed clips
+
+`art/rocketbox.py` now packs each clip as 16-bit bone rotations plus an in-place root track and records the clip's forward travel. Walk clips are 8 to 9 kB and idles 85 to 119 kB (previously 0.1 and 0.7 to 1.0 MB as glTF); six clips total 243 kB. The street plays each gait by distance over its own measured stride (1.21 m male and 1.46 m female walk, 2.11 m run per cycle, scaled with the avatar), so feet should not slide, and blends walk into a captured run.
+
+![Walk above, run below](people/street-gaits.webp)
+
+Open: sliding is argued from the measured travel, not yet measured on screen. Turn, start and stop clips exist in the library but the pose interface gives no intent to choose them. Street passers-by are not given a ground function, so foot placement on slopes was not built yet.

@@ -44,9 +44,29 @@
     }
   },
   "clips": {
-    "f_idle": "all_animations_max_motextr_static/f_idle_neutral_01.max.fbx",
-    "m_idle": "all_animations_max_motextr_static/m_idle_neutral_01.max.fbx",
-    "f_walk": "all_animations_max_motextr_xy/f_walk_neutral_01.max.fbx",
-    "m_walk": "all_animations_max_motextr_xy/m_walk_neutral_01.max.fbx"
+    "f_idle": {
+      "path": "all_animations_max_motextr_static/f_idle_neutral_01.max.fbx",
+      "rate": 15
+    },
+    "m_idle": {
+      "path": "all_animations_max_motextr_static/m_idle_neutral_01.max.fbx",
+      "rate": 15
+    },
+    "f_walk": {
+      "path": "all_animations_max_motextr_xy/f_walk_neutral_01.max.fbx",
+      "rate": 30
+    },
+    "m_walk": {
+      "path": "all_animations_max_motextr_xy/m_walk_neutral_01.max.fbx",
+      "rate": 30
+    },
+    "f_run": {
+      "path": "all_animations_max_motextr_xy/f_run_neutral_01.max.fbx",
+      "rate": 30
+    },
+    "m_run": {
+      "path": "all_animations_max_motextr_xy/m_run_neutral_01.max.fbx",
+      "rate": 30
+    }
   }
 }

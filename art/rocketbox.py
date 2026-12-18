@@ -3,7 +3,7 @@
 Usage: python3 -I art/rocketbox.py <rocketbox checkout> <FBX2glTF binary>
 
 Reads art/rocketbox-inputs.json, converts each listed FBX to binary glTF
-with FBX2glTF, and writes the listed textures as WebP at the stated size
+with FBX2glTF, packs each clip (see `pack`), and writes the listed textures as WebP at the stated size
 into src/assets/rocketbox. Records byte sizes in src/data/rocketbox.json.
 """
 import hashlib, json, os, subprocess, sys
@@ -39,8 +39,64 @@ for key, a in spec['avatars'].items():
         image.save(target, quality=spec['quality'], method=6)
         entry['textures'][part] = os.path.getsize(target)
     report['avatars'][key] = entry
-for key, path in spec['clips'].items():
-    fbx = os.path.join(root, 'Assets', 'Animations', path)
-    report['clips'][key] = {'path': path, 'fbx_sha256': sha(fbx), 'glb': convert(fbx, 'clip_' + key)}
+import struct, tempfile
+import numpy as np
+
+
+def read_glb(path):
+    b = open(path, 'rb').read()
+    n = struct.unpack('<I', b[12:16])[0]
+    return json.loads(b[20:20 + n]), b[20 + n + 8:]
+
+
+def accessor(g, blob, i):
+    a = g['accessors'][i]
+    v = g['bufferViews'][a['bufferView']]
+    n = {'SCALAR': 1, 'VEC3': 3, 'VEC4': 4}[a['type']]
+    return np.frombuffer(blob, dtype=np.float32, count=a['count'] * n, offset=v.get('byteOffset', 0) + a.get('byteOffset', 0)).reshape(-1, n)
+
+
+def pack(fbx, key, rate):
+    """One clip as: uint32 frames, uint32 bones, float32 root[frames*3],
+    int16 quaternion[frames*bones*4]. The root track is the Bip01 position
+    with its straight-line travel removed; travel is reported in metres."""
+    with tempfile.TemporaryDirectory() as tmp:
+        target = os.path.join(tmp, 'clip')
+        subprocess.run([tool, '--binary', '-i', fbx, '-o', target], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        g, blob = read_glb(target + '.glb')
+    anim = g['animations'][0]
+    duration = max(float(accessor(g, blob, s['input'])[-1, 0]) for s in anim['samplers'])
+    frames = max(2, int(round(duration * rate)) + 1)
+    at = np.linspace(0, duration, frames)
+    names, quats, root = [], [], None
+    for c in anim['channels']:
+        name = g['nodes'][c['target']['node']]['name']
+        s = anim['samplers'][c['sampler']]
+        t = accessor(g, blob, s['input'])[:, 0]
+        v = accessor(g, blob, s['output'])
+        if c['target']['path'] == 'rotation':
+            v = v.copy()
+            for k in range(1, len(v)):
+                if np.dot(v[k], v[k - 1]) < 0:
+                    v[k] *= -1
+            q = np.stack([np.interp(at, t, v[:, k]) for k in range(4)], 1)
+            q /= np.linalg.norm(q, axis=1, keepdims=True)
+            names.append(name)
+            quats.append(q)
+        elif c['target']['path'] == 'translation' and name == 'Bip01':
+            root = np.stack([np.interp(at, t, v[:, k]) for k in range(3)], 1)
+    travel = root[-1] - root[0]
+    root = root - np.outer(at / duration, travel)
+    out_path = os.path.join(out, f'clip_{key}.bin')
+    with open(out_path, 'wb') as f:
+        f.write(struct.pack('<II', frames, len(names)))
+        f.write(root.astype('<f4').tobytes())
+        f.write(np.round(np.stack(quats, 1) * 32767).astype('<i2').tobytes())
+    return {'bytes': os.path.getsize(out_path), 'duration': round(duration, 4), 'frames': frames, 'travel': round(float(np.linalg.norm(travel)), 4), 'bones': names}
+
+
+for key, c in spec['clips'].items():
+    fbx = os.path.join(root, 'Assets', 'Animations', c['path'])
+    report['clips'][key] = {'path': c['path'], 'fbx_sha256': sha(fbx), **pack(fbx, key, c['rate'])}
 json.dump(report, open(os.path.join(here, '..', 'src', 'data', 'rocketbox.json'), 'w'), indent=1)
-print(json.dumps({k: v['glb'] + sum(v['textures'].values()) for k, v in report['avatars'].items()}), {k: v['glb'] for k, v in report['clips'].items()})
+print({k: v['glb'] + sum(v['textures'].values()) for k, v in report['avatars'].items()}, {k: (v['bytes'], v['travel'], v['duration']) for k, v in report['clips'].items()})
