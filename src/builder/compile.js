@@ -849,12 +849,120 @@ export function compile(spec, region, data, length) {
       spec.lanes[sign > 0 ? 0 : 1]
     )
   }
+  // Street runs repeat the terraced frontage kit along a mapped street
+  // without a venue. `facing` 1 looks toward -X like a lot, -1 toward +X.
+  // Without a grade the run is fitted between its end levels on the relief.
+  const runs = []
+  if (spec.streetRuns != null) {
+    check(Array.isArray(spec.streetRuns) && spec.relief, 'street runs')
+    const rect = (x, facing, a, b, depth) => ({
+      x: x + facing * (depth / 2 - 0.49),
+      z: (a + b) / 2,
+      w: depth / 2,
+      // Abutting fronts share a party wall. Ignore rounding at the joint.
+      d: (b - a) / 2 - 0.02,
+    })
+    for (const run of spec.streetRuns) {
+      const { front, facing = 1, grade, axis, curb, span, fronts, trees, bays } = run
+      check(id(run.id) && !runs.some((r) => r.id === run.id), 'street run id ' + run.id)
+      const fail = 'street run ' + run.id
+      check(
+        pair(front) &&
+          front.every((v, i) => v > data.extent[i] + 24 && v < data.extent[i + 2] - 24) &&
+          (facing === 1 || facing === -1) &&
+          (grade == null || (Number.isFinite(grade) && Math.abs(grade) <= 0.15)) &&
+          Number.isFinite(axis) && axis > curb + 3 && axis < 14 &&
+          Number.isFinite(curb) && curb >= 2.6 && curb <= 5 &&
+          Number.isFinite(span) && span >= 12 && span <= 32,
+        fail + ' frame',
+      )
+      check(
+        [trees, bays].every(
+          (list) =>
+            Array.isArray(list) &&
+            list.every((d) => Number.isFinite(d) && Math.abs(d) <= span),
+        ) &&
+          bays.every((d, i) => Math.abs(d) <= span - 2.7 && (!i || d - bays[i - 1] >= 5.6)) &&
+          trees.every((d) => bays.every((b) => Math.abs(d - b) > 2.9)),
+        fail + ' kerb furniture',
+      )
+      check(
+        Array.isArray(fronts) &&
+          fronts.length > 0 &&
+          fronts.every(
+            (f, i) =>
+              Array.isArray(f) &&
+              ['apartments', 'gallery'].includes(f[0]) &&
+              Number.isFinite(f[1]) && Number.isFinite(f[2]) &&
+              f[2] - f[1] >= 4 && f[1] >= -span - 8 && f[2] <= span + 8 &&
+              (!i || f[1] >= fronts[i - 1][2]) &&
+              Number.isInteger(f[3]) && f[3] >= 2 && f[3] <= 8 &&
+              /^[0-9a-f]{6}$/i.test(f[4]),
+          ),
+        fail + ' fronts',
+      )
+      const [x, z] = front
+      const boxes = fronts.map((f) =>
+        rect(x, facing, z + f[1], z + f[2], f[0] === 'apartments' ? 12 : 0.46),
+      )
+      check(
+        boxes.every(
+          (box) =>
+            !businesses.some((v) => overlaps(v.footprint, box)) &&
+            !runs.some((r) => r.boxes.some((b) => overlaps(b, box))) &&
+            !venues.some((v) => v.terrace && v.terrace.fronts.some((f) =>
+              overlaps(rect(v.x, 1, v.z + f[1], v.z + f[2], 12), box))) &&
+            !data.roads.some((line) => touchesRoad(box, line)),
+        ),
+        fail + ' overlaps a lot, another run or a mapped road',
+      )
+      check(
+        !includes({ x: x - facing * axis, z, w: axis, d: span }, ...spec.spawn, 0),
+        fail + ' blocked spawn',
+      )
+      runs.push({
+        id: run.id,
+        run: true,
+        x,
+        z,
+        facing,
+        boxes,
+        seed: [...run.id].reduce(
+          (n, c) => Math.imul(n ^ c.charCodeAt(0), 16777619) >>> 0,
+          spec.seed,
+        ),
+        parking: [x - facing * (curb + 1.35), z, 0],
+        terrace: { grade, axis, curb, span, fronts, trees, bays },
+      })
+    }
+  }
+  const relief = spec.relief
+    ? districtGrade(spec.relief, businesses, data.roads, runs)
+    : null
+  // Facing or abutting runs share one street surface. Reject a seam.
+  if (relief)
+    for (const [i, a] of relief.streets.entries()) {
+      const owner = runs.find((r) => r.id === a.id)
+      if (owner) owner.terrace.grade = a.grade
+      for (const b of relief.streets.slice(0, i)) {
+        if (Math.abs(a.axisX - b.axisX) > 1.5) continue
+        const lo = Math.max(a.z - a.span, b.z - b.span),
+          hi = Math.min(a.z + a.span, b.z + b.span)
+        if (hi < lo) continue
+        check(
+          [lo, hi].every(
+            (t) =>
+              Math.abs(a.base + a.grade * (t - a.z) - b.base - b.grade * (t - b.z)) < 0.02,
+          ),
+          'street runs ' + a.id + ' and ' + b.id + ' disagree on the street level',
+        )
+      }
+    }
   return {
     ...spec,
     court: spec.excursion ? chargeCourt(spec.excursion, station, length) : null,
-    grade: spec.relief
-      ? districtGrade(spec.relief, businesses, data.roads)
-      : bluffProfile(spec.bluff, data),
+    grade: relief || bluffProfile(spec.bluff, data),
+    terraces: [...venues.filter((v) => v.terrace), ...runs],
     street,
     style,
     station,

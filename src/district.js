@@ -684,7 +684,7 @@ export function district(id, water, alignment = []) {
   const plan = districts.get(id)
   if (!plan) throw Error('Unknown district ' + id)
   const grade = plan.grade, relief = grade?.grid ? grade : null
-  const terraces = plan.venues.filter(v=>v.terrace)
+  const terraces = plan.terraces ?? plan.venues.filter(v=>v.terrace)
   const la = !!plan.beach,
     data = geography[id]
   const pierSpec = cityPiers.find((s) => s.district === id)
@@ -969,7 +969,7 @@ export function district(id, water, alignment = []) {
       top = Math.min(...zz),
       bottom = Math.max(...zz)
     if (
-      terraces.some(v=>u>v.x-1 && l<v.x+9 && bottom>v.z+v.terrace.fronts[0][1] && top<v.z+v.terrace.fronts.at(-1)[2]) ||
+      terraces.some(v=>((v.facing??1)>0 ? u>v.x-1 && l<v.x+9 : l<v.x+1 && u>v.x-9) && bottom>v.z+v.terrace.fronts[0][1] && top<v.z+v.terrace.fronts.at(-1)[2]) ||
       boardwalk?.owns((l + u) / 2, (top + bottom) / 2) ||
       (join && bottom > boundary) ||
       plan.excludes(l, u, top, bottom) ||
@@ -1226,7 +1226,7 @@ export function district(id, water, alignment = []) {
   m.mesh(group)
   if (grade && !relief) bluffScenery(group, plan, grade, solids)
   const interiors = buildVenues(group, solids, plan)
-  for (const v of terraces) terraceFront(group,v,heightAt,solids)
+  const runCars = terraces.map(v=>terraceFront(group,v,heightAt,solids)).filter(Boolean)
   const shopping = retail(group, plan, solids)
   if(!plan.court) bikeway(group, plan, data.roads)
   const illuminate = !plan.court ? boulevard(group, plan, solids) : null
@@ -1300,6 +1300,7 @@ export function district(id, water, alignment = []) {
     stream(x, z)
     signals?.(x, z, economy)
     interiors({ x, z }, economy)
+    for (const present of runCars) present(x, z, economy)
     shopping({ x, z }, economy)
     illuminate?.({ x, z })
     crossing?.present({ x, z }, economy)

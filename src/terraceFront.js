@@ -250,21 +250,31 @@ function front(group, shell, glass, glow, f, slope) {
 }
 
 export function terraceFront(group, v, ground, solids) {
-  const { trees, bays, fronts, grade, curb } = v.terrace
+  const { bays, curb } = v.terrace
+  // A run across the street is the same kit turned half a circle, so its
+  // offsets along the street and its grade change sign in the local frame.
+  const facing = v.facing ?? 1
+  const grade = facing * v.terrace.grade
+  const fronts =
+    facing > 0
+      ? v.terrace.fronts
+      : v.terrace.fronts.map(([kind, a, b, ...rest]) => [kind, -b, -a, ...rest]).reverse()
+  const trees = v.terrace.trees.map((d) => facing * d)
   const local = new T.Group(),
     shell = new Batch(),
     glass = new Batch(),
     glow = new Batch()
   const base = ground(v.x, v.z)
   local.position.set(v.x, base, v.z)
+  if (facing < 0) local.rotation.y = Math.PI
   group.add(local)
   for (const f of fronts) {
     front(local, shell, glass, glow, f, grade)
     const [kind, a, b] = f
     const depth = kind === 'apartments' ? 12 : 0.46
     solids.push([
-      v.x - 0.49 + depth / 2,
-      v.z + (a + b) / 2,
+      v.x + facing * (depth / 2 - 0.49),
+      v.z + (facing * (a + b)) / 2,
       depth / 2,
       (b - a) / 2,
     ])
@@ -273,14 +283,14 @@ export function terraceFront(group, v, ground, solids) {
   for (let i = 1; i < fronts.length; i++) {
     const a = fronts[i - 1][2],
       b = fronts[i][1]
-    if (b - a < 1.2 || (a < 0 && b > 0)) continue
+    if (b - a < 1.2 || (!v.run && a < 0 && b > 0)) continue
     const d = (a + b) / 2,
       y = d * grade
     // Set the planted screen inside the setback, off the walking line.
     shell.box(0.63, y + 0.21, d, 1.16, 0.76, b - a, pewter)
     for (let z = a + 0.3; z < b; z += 0.52)
       plants.at(0.56, y + 0.49, z, 1.62 + 0.4 * Math.sin(z * 3), 0.86, 4)
-    solids.push([v.x + 0.63, v.z + d, 0.58, (b - a) / 2])
+    solids.push([v.x + facing * 0.63, v.z + facing * d, 0.58, (b - a) / 2])
   }
   for (const d of trees) {
     const x = 0.68 - curb,
@@ -289,16 +299,18 @@ export function terraceFront(group, v, ground, solids) {
     shell.box(x, y, d, 1.21, 0.025, 1.47, pewter)
     for (let i = -5; i <= 5; i++)
       shell.box(x + i * 0.1, y + 0.018, d, 0.052, 0.018, 1.21, iron)
-    solids.push([v.x + x, v.z + d, 0.18, 0.18])
+    solids.push([v.x + facing * x, v.z + facing * d, 0.18, 0.18])
   }
+  const parkedCars = []
   for (const [i, d] of bays.entries()) {
     const car = streetCar(
-      i % 3,
-      [0xd4c8af, 0x5e3231, 0x494c56, 0xc3c2bd][i % 4],
+      (i + (v.run ? v.seed >>> 2 : 0)) % 3,
+      [0xd4c8af, 0x5e3231, 0x494c56, 0xc3c2bd][(i + (v.run ? v.seed : 0)) % 4],
     )
     car.root.geometry = reduced(car.root.geometry, 1)
     car.animate({ speed: 0, parked: true }, 1, 0, 48)
     group.add(car.root)
+    parkedCars.push(car.root)
     const bay = {
       x: v.parking[0],
       z: v.z + d,
@@ -316,7 +328,7 @@ export function terraceFront(group, v, ground, solids) {
     bay.update()
     solids.push([bay.x, bay.z, 1.02, 2.44, bay])
     const x = 0.32 - curb,
-      z = d - 2.28,
+      z = facing * d - 2.28,
       y = z * grade + 0.116
     shell.pole([x, y, z], [x, y + 1.09, z], 0.051, 0.043, iron)
     shell.box(x, y + 1.23, z, 0.19, 0.34, 0.22, pewter)
@@ -327,4 +339,16 @@ export function terraceFront(group, v, ground, solids) {
   shell.mesh(local, buildings)
   glass.mesh(local, panes, false)
   glow.mesh(local, lit, false)
+  // The lot beside a venue always shows its neighbours' cars. A run's cars
+  // stay solid but are drawn only near the player.
+  if (!v.run || !parkedCars.length) return null
+  let shown = true
+  return (x, z, economy) => {
+    const d = Math.hypot(x - v.x, z - v.z),
+      range = economy ? 95 : 165
+    if (shown ? d > range + 12 : d < range) {
+      shown = !shown
+      for (const car of parkedCars) car.visible = shown
+    }
+  }
 }
