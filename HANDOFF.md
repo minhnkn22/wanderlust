@@ -1,0 +1,58 @@
+# Handoff · people and reference region
+
+Written 18 December 2026 at the end of a working session. Read AGENTS.md, PROJECT_STATE.md and the top of DEVELOPMENT_LOG.md first; this file says where the work stopped and what to do next.
+
+## Where the work is
+
+- Branch `claude/trusting-feynman-81sk4d`, 21 commits ahead of `main`, open as draft pull request #1 on minhnkn22/wanderlust. `main` is unchanged. `npm run backup:github` was not run because it pushes `main`; merge the pull request (or run the backup) when you accept the work.
+- `claude/people-wardrobe` is already merged into the branch and can be deleted.
+- A separate session that was building male and female body shapes was stopped before it pushed anything. That approach is superseded.
+
+## Decision taken: ready-made people on captured motion
+
+The hand-built body, garments and pose formulas looked awkward. People are moving to Microsoft Rocketbox avatars (MIT) driven by its captured clips, with the old pose system kept only for actions no clip covers.
+
+| Who | Now |
+| --- | --- |
+| Passers-by | Rocketbox avatar; captured idle, walk, run, seated idle |
+| Café guests | Rocketbox avatar; fall back to the bridged old pose while eating or drinking |
+| Staff, companion, player | Old generated figure, unchanged |
+
+Add `?cast=off` to the game URL for the old passers-by. `?lab=rocketbox` is the comparison page (`&set=street`, `&sit=1`, `&run=1`, `&bridge=idle|walk|sit`, `&cast=off`).
+
+## How it is built
+
+- `art/rocketbox.py` with `art/rocketbox-inputs.json` converts avatars (FBX to GLB, textures to WebP) and packs clips. It needs a checkout of github.com/microsoft/Microsoft-Rocketbox at the recorded commit and the FBX2glTF binary from the godotengine/FBX2glTF releases. Outputs: `src/assets/rocketbox/`, `src/data/rocketbox.json`.
+- `src/cast.js`: `avatar`, `clip` (loaders); `standIn` (bridge that copies the old rig's pose onto an avatar); `performer` (clip blend by gait and sit weight, stride matched to distance, pelvis matched to the seat); `plant` (two-bone leg correction).
+- `src/walker.js`, end of `walker()`: wraps `pose` so qualifying people call the performer after the old pose runs.
+- Checks: `node lab/rocketbox.test.mjs` (in `lab:check`), `node lab/rocketboxView.mjs <url> <dir>` for fixed views.
+
+## Known faults
+
+1. Bridged hands stay in the avatar's rest pose. Copying wrist and finger rotations from the rig bent them outward; cause not found. A bridged hand does not close on a cup, bag or handle.
+2. Guests switch visibly between the seated clip and the bridge when they start to drink.
+3. Foot sliding is argued from measured stride, not measured on screen. No foot placement on slopes for walking people (street callers pass no ground function).
+4. Six avatars only, so repeats show. Avatars load after the first frames; about 5.7 MB fetched on demand, not in the offline cache.
+5. Turn, start and stop clips are not used: the pose interface carries no intent.
+6. The library has no café or shop uniforms.
+7. No frame rate measured on real hardware; all captures are software-rendered.
+
+## Next steps, in order
+
+1. Hand reach on top of clips (cup while seated), so guests stay on clips. Then find the wrist copy fault.
+2. Companion onto an avatar.
+3. Staff: trial casual avatars with the shop's apron or cap attached, on one café.
+4. Convert more avatars (40 adults available) and add idle variety.
+5. Player last. Open question: Rocketbox is dated up close; MetaHuman is the candidate for player and companion but needs an Unreal export by the owner and heavy reduction. Its licence for non-Unreal use was not verified.
+6. Retire `?body=legacy`, the measured figure and wardrobe once nothing uses them.
+
+## Reference region (Santa Monica and Malibu)
+
+See `lab/region.md`. Added: slope understory, verge grass clumps, patchy verge ground, sand variation, and a terrain probe (`PROBE=ground` on `lab/benchmarks/capture.mjs`, or `&probe=ground`). The Malibu beach is a level shelf with no shore coordinate, so a tide line needs terrain data. Understory adds about 17 draw calls a view.
+
+An audit of other hand-rolled visuals ranked the likely gains: (1) ambient occlusion, cascaded shadows and anti-aliasing from three.js addons, after confirming what `src/film.js` already does; (2) scanned façade, roof and paving materials on the existing building recipes; (3) real tree and palm models near the camera. No free realistic car set was found. Licences named in that audit were not verified except Poly Haven CC0.
+
+## Verification state
+
+- Passing at the last commit that touched code: `node lab/rocketbox.test.mjs`, figure, wardrobe, express, frames, creator, opening, stride, Motion Lab, `node check.mjs`, `npm run build`.
+- `npm test` was last run in full before the wardrobe merge. It stops at `node lab/districts.mjs` on a console error from a blocked external image host in the cloud workspace; this also happens on untouched `main` there. Re-run it on a machine with normal network access.

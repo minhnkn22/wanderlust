@@ -7,6 +7,8 @@
 
 ## Start here
 
+A session ended on 18 December 2026 with people mid-transition to ready-made avatars. Read [HANDOFF.md](HANDOFF.md) for where it stopped and what comes next.
+
 Read [the vision](VISION.md), [engineering rules](AGENTS.md), [engine decision](ARCHITECTURE.md) and [world-building guide](WORLD_BUILDER.md). The [development log](DEVELOPMENT_LOG.md) links to evidence. [Backup and recovery](BACKUP.md) explains what to save and how to restore it.
 
 Wanderlust is a free-roaming California road trip. The player chooses when to drive, get out, sit, eat, sleep or turn back. The northbound destination gives the trip direction. The coast and the ordinary moments along the way are the main experience. Keep the game enjoyable on everyday laptops. Stay with free, licensed assets and browser-native Three.js first. Keep measured world data and simulation portable for later renderer experiments.
