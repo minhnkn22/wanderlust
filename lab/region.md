@@ -57,9 +57,19 @@ Honest reading: visible as soft mottling when you look for it; it does not trans
 
 Two attempts to add a wrack line, damp band and trodden sand had no visible effect at topanga and were reverted. A debug tint showed the shore branch in `src/strandScene.js` does not run on that beach, and the same terms in `src/terrainRelief.js` did not show either, so which values shade that sand is still unknown. Guessing at shader inputs from captures has now failed four times out of five. Before more ground work, add a lab probe that reports the material and the shader's zone values under a chosen pixel.
 
+## Step six: ground probe and sand variation
+
+`PROBE=ground` on `lab/benchmarks/capture.mjs` (or `&probe=ground` in the game URL) repaints terrain with its zone values: red sand weight, green height in 2 m bands, blue shore zone. It showed why the beach attempts failed: at topanga the beach is a level sand shelf with full sand weight, no height fall toward the water and no shore zone, so there is nothing to place a tide line on. A wrack line there needs a distance-to-water value in the terrain data, which is a geometry change, not a shader tweak.
+
+With that known, dry sand now varies in drifts a few metres across with darker trodden hollows near the camera. No new assets, draw calls or triangles.
+
+![Before above, after below, topanga](region/sand-pair.webp)
+
+Honest reading: faint. The beach is still an empty flat shelf; it needs slope to the water, a tide line, and objects.
+
 ## Next, in order
 
-0. Build the ground probe described above.
+0. Give beach tiles a distance-to-water value and a fall toward the sea, then the tide line.
 1. Bring draw calls back down: the understory layers add about 17 calls a view.
 2. Beach detail: wrack line, footprints and sparse props through the sand shader and scatter.
 3. Plant cards: denser, lit cards or low-poly models near the camera.

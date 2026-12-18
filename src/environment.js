@@ -191,6 +191,11 @@ landscape.onBeforeCompile = (shader) => {
 const shadeTerrain = landscape.onBeforeCompile
 landscape.onBeforeCompile = (shader) => {
   shadeTerrain(shader)
+  if (
+    globalThis.location &&
+    new URLSearchParams(location.search).get('probe') === 'ground'
+  )
+    shader.fragmentShader = '#define GROUND_PROBE\n' + shader.fragmentShader
   shader.fragmentShader = shader.fragmentShader.replace(
     '#include <normal_fragment_maps>',
     '#include <normal_fragment_maps>\n' + terrainNormals,

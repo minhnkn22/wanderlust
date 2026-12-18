@@ -8,6 +8,10 @@ GitHub accepted the source and tag. Its separate release upload endpoint rejecte
 
 Added a procedural standing idle to the shared body: dwell-and-shift weight transfer, pelvis tilt with spine counter, continuous breathing, per-body clocks, and a Stand take in the Motion Lab. Corrected the Motion Lab check's seated ankle height to the measured figure (8.1 cm). Checks: `npm test` passes every step up to `lab/districts.mjs`, which stops on a blocked external image host as before; `node check.mjs`, `node lab/human.mjs`, `node lab/stride.mjs` and `npm run build` pass. Not captured motion; arms remain stiff. No frame rate measured on real hardware. [Note](lab/people.md).
 
+## People and region · rest pose, jacket back, ground probe
+
+Relaxed resting arms; jacket back hangs straight (side hump removed). Merged the fitted CC0 hair, garments and shoes. Inland verge and dry sand gained patch variation. Added a terrain zone probe (`&probe=ground`) after four failed blind shader attempts; it showed the Malibu beach shelf has no shore coordinate or fall, so a tide line needs terrain data. Checks: people, wardrobe, Motion Lab, stride, terrain checks, `node check.mjs` and build pass; full `npm test` last run before the wardrobe merge and stops at `lab/districts.mjs` on a blocked host. Body shapes are in progress in a separate session. [People](lab/people.md), [region](lab/region.md).
+
 ## Bush Street · baseline import
 
 This is the first Git snapshot of the working game. Earlier exports are preserved separately. The entries below summarize existing project evidence without inventing a prior commit timeline.
