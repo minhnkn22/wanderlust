@@ -12,6 +12,10 @@ Added a procedural standing idle to the shared body: dwell-and-shift weight tran
 
 Relaxed resting arms; jacket back hangs straight (side hump removed). Merged the fitted CC0 hair, garments and shoes. Inland verge and dry sand gained patch variation. Added a terrain zone probe (`&probe=ground`) after four failed blind shader attempts; it showed the Malibu beach shelf has no shore coordinate or fall, so a tide line needs terrain data. Checks: people, wardrobe, Motion Lab, stride, terrain checks, `node check.mjs` and build pass; full `npm test` last run before the wardrobe merge and stops at `lab/districts.mjs` on a blocked host. Body shapes are in progress in a separate session. [People](lab/people.md), [region](lab/region.md).
 
+## People · ready-made avatar trial
+
+Converted three Microsoft Rocketbox avatars (MIT) and four clips and compared them with the current figures at `?lab=rocketbox`. They are clearly better in body, clothing and motion at about 1 MB and 8.5k triangles each. Not yet used on the street. `node lab/rocketbox.test.mjs` added to `lab:check`; it, `node check.mjs` and the build pass. The body-shapes session was stopped as redundant. [Note](lab/people.md).
+
 ## Bush Street · baseline import
 
 This is the first Git snapshot of the working game. Earlier exports are preserved separately. The entries below summarize existing project evidence without inventing a prior commit timeline.

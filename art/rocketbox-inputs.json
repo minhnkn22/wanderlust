@@ -1,0 +1,19 @@
+{
+  "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "commit": "0943055db6ec570bcef9f2c8b41c9e5467c808f9",
+  "license": "MIT, Copyright (c) 2020 Microsoft (LICENSE.md in the source repository)",
+  "converter": "FBX2glTF, https://github.com/godotengine/FBX2glTF releases, linux x86_64",
+  "quality": 82,
+  "textures": { "body_color": 1024, "body_normal": 1024, "head_color": 1024, "head_normal": 512, "opacity_color": 1024 },
+  "avatars": {
+    "f01": { "group": "Adults", "name": "Female_Adult_01", "prefix": "f001" },
+    "m01": { "group": "Adults", "name": "Male_Adult_01", "prefix": "m002" },
+    "m05": { "group": "Adults", "name": "Male_Adult_05", "prefix": "m009" }
+  },
+  "clips": {
+    "f_idle": "all_animations_max_motextr_static/f_idle_neutral_01.max.fbx",
+    "m_idle": "all_animations_max_motextr_static/m_idle_neutral_01.max.fbx",
+    "f_walk": "all_animations_max_motextr_xy/f_walk_neutral_01.max.fbx",
+    "m_walk": "all_animations_max_motextr_xy/m_walk_neutral_01.max.fbx"
+  }
+}

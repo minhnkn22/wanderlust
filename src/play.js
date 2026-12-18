@@ -225,6 +225,8 @@ else if (new URLSearchParams(location.search).get('lab') === 'human')
   motionLab()
 else if (new URLSearchParams(location.search).get('lab') === 'wardrobe')
   wardrobeLab()
+else if (new URLSearchParams(location.search).get('lab') === 'rocketbox')
+  import('./rocketboxLab.js').then((m) => m.rocketboxLab())
 else if (new URLSearchParams(location.search).has('classic')) {
   classic()
   el('panel')

@@ -1,0 +1,68 @@
+{
+ "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+ "commit": "0943055db6ec570bcef9f2c8b41c9e5467c808f9",
+ "license": "MIT, Copyright (c) 2020 Microsoft (LICENSE.md in the source repository)",
+ "avatars": {
+  "f01": {
+   "name": "Female_Adult_01",
+   "prefix": "f001",
+   "fbx_sha256": "8cbaf86576004b96469bc80df123b97fef788f4a7bb3f3eaa616fcfaf55698a3",
+   "glb": 477932,
+   "textures": {
+    "body_color": 87476,
+    "body_normal": 79358,
+    "head_color": 77632,
+    "head_normal": 16690,
+    "opacity_color": 295700
+   }
+  },
+  "m01": {
+   "name": "Male_Adult_01",
+   "prefix": "m002",
+   "fbx_sha256": "8d1edb51b4dc3427ae2456f4407fc105532c145dd019e53cd42bab31cc948a29",
+   "glb": 341056,
+   "textures": {
+    "body_color": 84172,
+    "body_normal": 45324,
+    "head_color": 61170,
+    "head_normal": 9938,
+    "opacity_color": 324768
+   }
+  },
+  "m05": {
+   "name": "Male_Adult_05",
+   "prefix": "m009",
+   "fbx_sha256": "cd0e17505d7b4148cf3b19ccdec9a90f063671f841b60d193d3527a0980052d0",
+   "glb": 354168,
+   "textures": {
+    "body_color": 64854,
+    "body_normal": 110510,
+    "head_color": 96364,
+    "head_normal": 11566,
+    "opacity_color": 310414
+   }
+  }
+ },
+ "clips": {
+  "f_idle": {
+   "path": "all_animations_max_motextr_static/f_idle_neutral_01.max.fbx",
+   "fbx_sha256": "fd68b33ea9e290dc734ca8c3a71ef5842bb2dfe719853ff84f6336d06d39fdcb",
+   "glb": 978652
+  },
+  "m_idle": {
+   "path": "all_animations_max_motextr_static/m_idle_neutral_01.max.fbx",
+   "fbx_sha256": "818cc185af21390575f7fbfdeb3012ba2ce5969fbcb220ea725a2617b339a6e2",
+   "glb": 735228
+  },
+  "f_walk": {
+   "path": "all_animations_max_motextr_xy/f_walk_neutral_01.max.fbx",
+   "fbx_sha256": "20238709c689d46f5864aebaa58918cc1233cb9045b24aa4d58cf2752786a73b",
+   "glb": 116960
+  },
+  "m_walk": {
+   "path": "all_animations_max_motextr_xy/m_walk_neutral_01.max.fbx",
+   "fbx_sha256": "e6805ae6b6b49fe10f06c1b17b14ddde90d09b9fea689ac34793df252f44dcd0",
+   "glb": 111772
+  }
+ }
+}

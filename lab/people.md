@@ -138,3 +138,17 @@ At rest the upper arms now hang about seven degrees closer to the body with a sl
 ![Front and side at rest](people/rest-pose.webp)
 
 Still wrong: the jacket is boxy from the side, the hands are open and identical, and the hair is the old cap on the player.
+
+## Step six: trial of ready-made avatars (Microsoft Rocketbox, MIT)
+
+The body, posture and clothing built in steps one to five still read as awkward and ugly. Following the reuse rule, three complete avatars and four motion-captured clips from the Microsoft Rocketbox library were converted with `art/rocketbox.py` (inputs, commit and licence in `art/rocketbox-inputs.json`; sizes and checksums in `src/data/rocketbox.json`) and shown beside two current figures at `?lab=rocketbox`. Fixed views: `node lab/rocketboxView.mjs`.
+
+![Standing: two current figures left, three Rocketbox right](people/rocketbox-idle.webp)
+![Walking](people/rocketbox-walk.webp)
+![Heads](people/rocketbox-head.webp)
+
+Reading: the Rocketbox people are plainly better in proportion, clothing, skin texture and walk. They are still game characters of an older generation: low-detail hair cards, painted eyes, flat shading on skin.
+
+Measured: about 8,100 to 8,700 triangles and three draw calls per avatar; 0.87 to 1.03 MB each with 1024 px colour and normal maps as WebP; walk clips 0.11 MB, idle clips 0.74 and 0.98 MB uncompressed. The lab page loads them on demand, so the main game download is unchanged.
+
+Not done: nothing on the street uses them yet. The game's people run through `walker().pose()` with seating, doors, carrying and foot placement; these avatars only play clips in the lab. Facial shapes ship in separate `_facial.fbx` files and are not converted. No frame rate on real hardware.
