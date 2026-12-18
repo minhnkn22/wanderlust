@@ -190,3 +190,15 @@ Open: sliding is argued from the measured travel, not yet measured on screen. Tu
 In the bridged fallback the avatar's wrists and fingers now keep their own relaxed rest pose instead of copying the rig, which had bent them outward. Standing and seated poses read correctly. The cause of the bad copy is not found, and until it is, a bridged hand does not close around a cup, bag or door handle.
 
 ![Bridged pose: standing left, seated right](people/bridge-rest-hands.webp)
+
+### Seated clips, planted feet, guests, and a first in-world frame
+
+Sitting is now a clip layer: a captured seated idle blends in with the pose's `sit` weight, the avatar's pelvis rests where the rig's own solve put its hips on that seat, and a two-bone leg correction (`plant` in `src/cast.js`) brings each ankle to the floor because our seats are higher than the captured chair. Avatar size now comes from standing height; it had been measured from whatever pose the person was in when the avatar loaded, which shrank seated people. Café guests (`guest` flag) use avatars too.
+
+![Seated and walking: generated above, avatars below](people/street-sit-pair.webp)
+
+First frame from inside the game, outside Dune Café in Santa Monica: a passer-by on an avatar and captured walk at left, with the player and companion still on the generated figure.
+
+![In the world](people/in-world-passer.webp)
+
+Open: seated guests who are drinking or eating fall back to the bridged pose, with a visible switch and open hands around the cup. No in-world frame of a seated guest yet. Stools and benches of unusual height are untested. Staff keep the generated figure because the library has no café uniforms.
