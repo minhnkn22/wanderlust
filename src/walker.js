@@ -2,7 +2,7 @@ import { liftedCup } from './tableProps'
 import { drinkPose, weightShift } from './performanceClips'
 import { smokePose, gesture, ease } from './rituals'
 import { uniformRig } from './uniform'
-import { portraitRig } from './identity'
+import { portraitRig, persona } from './identity'
 import clips from './data/stride.json'
 import {
   ankle,
@@ -941,12 +941,12 @@ export function walker(
       }
   }
   pose(0, 0, 0)
-  // Passers-by wear a ready-made avatar and move on captured clips where
-  // they can; `?cast=off` keeps the generated figure for comparison.
-  let act = pose
+  // Passers-by and the player wear a ready-made avatar and move on
+  // captured clips where they can; `?cast=off` keeps the generated figure.
+  let act = pose,
+    resync
   if (
     measured &&
-    !player &&
     !uniform &&
     globalThis.document &&
     !globalThis.plainFigures &&
@@ -960,17 +960,39 @@ export function walker(
       hip: bones[0][3] * skin.scale.x,
       ankle: bones.find((b) => b[0] === 'LeftFoot')[3] * skin.scale.x,
     }
-    let drive
-    import('./cast.js')
-      .then((m) => {
-        const fit = m.castKeys.filter((k) => !presents || k[0] === presents)
-        return m.performer(rig, fit[(pick + (fixed ?? 0)) % fit.length])
+    let drive,
+      worn,
+      last = [0, 0, 0]
+    // `key` names an avatar, or a function choosing one from the cast.
+    const adopt = (key) => {
+      if (key === worn) return
+      worn = key
+      drive?.remove()
+      drive = null
+      if (!key || key === 'classic') return
+      import('./cast.js')
+        .then((m) => m.performer(rig, typeof key === 'function' ? key(m) : key))
+        .then((d) => {
+          if (worn !== key) return d.remove()
+          drive = d
+          drive(last)
+          globalThis.dispatchEvent?.(new Event('castready'))
+        })
+    }
+    if (player) {
+      persona.wearers.add(adopt)
+      adopt(persona.key)
+    } else
+      adopt((m) => {
+        const fit = m.castKeys.filter((k) => !presents || m.presents(k) === presents)
+        return fit[(pick + (fixed ?? 0)) % fit.length]
       })
-      .then((d) => (drive = d))
     act = (...a) => {
       pose(...a)
-      drive?.(a)
+      drive?.((last = a))
     }
+    // For callers that turn bones by hand after posing.
+    resync = () => drive?.sync()
   }
-  return { root, pose: act, bones: byName, grip: reach, skin }
+  return { root, pose: act, bones: byName, grip: reach, skin, sync: () => resync?.() }
 }

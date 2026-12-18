@@ -4,6 +4,10 @@
 
 GitHub accepted the source and tag. Its separate release upload endpoint rejected the attachments, so the preserved build and ZIP files have their own archive branch. Follow [the recovery instructions](BACKUP.md) to reconstruct and verify the originals. The checkpoint command only sends committed changes to the verified private repository.
 
+## People · the player becomes a chosen character
+
+The player now wears a ready-made avatar on the street's clips. Default `p08`: Female_Adult_08's body and clothes with Female_Adult_03's East Asian head and black hair, head skin colour matched to the fair body tone by a recorded converter step. The saved look gained `character`; old saves take the default and keep every other field. The creator opens on a Character row, with the generated figure and all its options under Custom figure. Three avatars added (f03 and f08 reserved for the player, f12 joins the street: seven street avatars). The clip test no longer treats the always-present pack and idle jump state as an action, and wading falls back to the bridge. Checks passing: `node lab/rocketbox.test.mjs` (9 avatars, 8.98 MB; 8 clips), figure, wardrobe, express, frames, creator (updated for the new default), opening, stride, Motion Lab, `node check.mjs`, `npm run build`. Full `npm test` not re-run. Not done: real-hardware play pass, companion, staff. [Images and open points](lab/people.md).
+
 ## People · standing idle
 
 Added a procedural standing idle to the shared body: dwell-and-shift weight transfer, pelvis tilt with spine counter, continuous breathing, per-body clocks, and a Stand take in the Motion Lab. Corrected the Motion Lab check's seated ankle height to the measured figure (8.1 cm). Checks: `npm test` passes every step up to `lab/districts.mjs`, which stops on a blocked external image host as before; `node check.mjs`, `node lab/human.mjs`, `node lab/stride.mjs` and `npm run build` pass. Not captured motion; arms remain stiff. No frame rate measured on real hardware. [Note](lab/people.md).

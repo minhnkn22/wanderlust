@@ -210,3 +210,27 @@ Correction: the first rule only converted people made without a fixed face, whic
 ![Bea outside Dune Café, beside the unchanged player](people/in-world-bea.webp)
 
 Open: only `src/people.js` passes the field; other callers (regulars, guests, crosswalks, beach and cliff life) pick from all six avatars. A person shows the generated figure for the first second or two.
+
+### The player: a chosen character
+
+The default player is now a ready-made character on the same clips as the street. The owner asked for Female_Adult_08 "adjusted to be Asian, fair skin, dark colouring". Recolouring cannot change a face's structure, and Female_Adult_03 in the same library has an East Asian face with black hair and brown eyes on an identical 80-joint skeleton. The variant `p08` in `art/rocketbox-inputs.json` therefore joins Female_Adult_08's body and clothes with Female_Adult_03's head and hair, and `art/rocketbox.py` moves the head's skin colour to the body avatar's fair tone (per-channel mean and spread of log colour, measured on each map's bare neck patch; hair, mouth and eye left alone). Below 1.385 m the body avatar keeps its own neckline skin so its collar closes. Both sources are reserved from the street cast so the player meets no twin.
+
+![Female_Adult_08, the player variant, Female_Adult_03](people/player-heads.webp)
+
+![Player standing and walking](people/player-walk.webp)
+
+`walker()` treats the player like a passer-by with one difference: the avatar comes from the saved look's `character`, applied through `persona` in `src/identity.js`, and can change at run time. Clips drive standing, walking and running; car entry and exit, sitting, eating, drinking, wading and jumping go through the bridge. The creator opens on a Character row: `p08`, the seven street avatars, and Custom figure, which is the generated figure with every earlier option. Saves without the field take the default; nothing else in a save changes. `?cast=off` still shows the generated figure everywhere.
+
+![Creator on first run](people/player-creator.webp)
+
+![Stepping out of the car in Malibu, bridged pose](people/player-in-world.webp)
+
+Open, stated plainly:
+
+- This is a 2010-era game character. Close up the face is flat and the hair is cards with hard alpha edges. It is not a photoreal person.
+- The face is Female_Adult_03's, not a reshaped Female_Adult_08. Her hair is the short cut that comes with that head; Female_Adult_08's long hair does not fit it.
+- A small notch of skin shows at one shoulder of the collar in some poses, where the two necklines meet.
+- With a ready-made character the barber and clothes shops have nothing to change; they say so and point to Custom figure. Bought items stay owned.
+- Courier pack, shore gear and held items are still attached to the hidden rig, whose proportions differ from the avatar's, so they can sit slightly off the body. Bridged hands stay open (fault above).
+- The companion and the driver seen through the windscreen are unchanged.
+- Walking in the world was checked in the lab view and stepping out of the car in the game; a long on-foot play pass on real hardware has not been done.

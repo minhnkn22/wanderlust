@@ -41,6 +41,23 @@
       "group": "Adults",
       "name": "Male_Adult_08",
       "prefix": "m014"
+    },
+    "f08": {
+      "group": "Adults",
+      "name": "Female_Adult_08",
+      "prefix": "f008",
+      "reserved": true
+    },
+    "f03": {
+      "group": "Adults",
+      "name": "Female_Adult_03",
+      "prefix": "f003",
+      "reserved": true
+    },
+    "f12": {
+      "group": "Adults",
+      "name": "Female_Adult_12",
+      "prefix": "f012"
     }
   },
   "clips": {
@@ -76,5 +93,28 @@
       "path": "all_animations_max_motextr_static/m_sit_table_idle_neutral_01.max.fbx",
       "rate": 8
     }
-  }
+  },
+  "variants": {
+    "p08": {
+      "body": "f08",
+      "head": "f03",
+      "keep": 1.385,
+      "back": 0.1,
+      "note": "Female_Adult_08 body and clothes with the Female_Adult_03 head and hair; head skin colour matched to the body avatar. Below keep metres and ahead of back metres the body avatar keeps its own neckline skin.",
+      "skin_sample": [
+        0.3,
+        0.56,
+        0.7,
+        0.72
+      ],
+      "protect": [
+        0,
+        0.6,
+        0.34,
+        1
+      ],
+      "label": "Traveller"
+    }
+  },
+  "player": "p08"
 }

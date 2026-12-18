@@ -2,9 +2,10 @@
 // ?lab=rocketbox&clip=idle|walk&t=1.5&yaw=0&shot=full|head|torso&only=1
 import * as T from 'three'
 import { walker } from './walker'
+import { dress } from './identity'
 import { wear, undress, outfits } from './garb'
 import facts from './data/rocketbox.json' with { type: 'json' }
-import { avatar, clip, applyClip, standIn, castKeys } from './cast.js'
+import { avatar, clip, applyClip, standIn, castKeys, presents } from './cast.js'
 
 export async function rocketboxLab() {
   const q = new URLSearchParams(location.search)
@@ -47,7 +48,7 @@ export async function rocketboxLab() {
   const yaw = (+(q.get('yaw') ?? 0) * Math.PI) / 180
   // The lab builds its own comparisons, so its figures stay generated.
   const row = []
-  globalThis.plainFigures = q.get('set') !== 'street'
+  globalThis.plainFigures = !/street|player/.test(q.get('set'))
   // &set=street: passers-by made exactly as the street makes them, three
   // standing and three walking. Add &cast=off for the generated figures.
   const street = []
@@ -58,6 +59,17 @@ export async function rocketboxLab() {
       row.push(rig.root)
       street.push(rig)
     }
+  // &set=player: the player's figure as the game makes it, standing and
+  // walking, wearing &as=<character> (default: the data's player choice).
+  if (q.get('set') === 'player') {
+    dress({ character: q.get('as') ?? facts.player })
+    for (const walking of [false, true]) {
+      const rig = walker()
+      rig.walking = walking
+      row.push(rig.root)
+      street.push(rig)
+    }
+  }
   globalThis.plainFigures = true
   const rigs = q.has('only') || street.length
     ? []
@@ -87,9 +99,11 @@ export async function rocketboxLab() {
     }
   }
   const mixers = []
-  for (const id of street.length ? [] : Object.keys(facts.avatars).slice(0, 3)) {
+  // &ids=f05,f08 picks which avatars the clip row shows.
+  const shown = q.get('ids')?.split(',') ?? Object.keys(facts.avatars).slice(0, 3)
+  for (const id of street.length ? [] : shown) {
     const model = await avatar(id)
-    mixers.push([model, await clip(id[0] + '_' + motion)])
+    mixers.push([model, await clip(presents(id) + '_' + motion)])
     row.push(model)
   }
   const gap = shot === 'head' ? 0.5 : 0.85
@@ -151,6 +165,7 @@ export async function rocketboxLab() {
     renderer.render(scene, camera)
     const dressed =
       q.get('cast') === 'off' ||
+      q.get('as') === 'classic' ||
       street.every((r) => r.root.getObjectByName('Bip01'))
     if (++frames > 20 && dressed) document.documentElement.dataset.ready = '1'
   })

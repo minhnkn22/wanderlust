@@ -10,6 +10,15 @@ import { paint } from './geometry'
 import './studio.css'
 
 import { accountKey } from './profiles'
+import cast from './data/rocketbox.json' with { type: 'json' }
+// Ready-made characters the player can choose, then the generated figure.
+const characters = [
+  ...Object.entries(cast.variants).map(([k, v]) => [k, v.label]),
+  ...Object.entries(cast.avatars)
+    .filter(([, a]) => !a.reserved)
+    .map(([k, a]) => [k, a.name.replace(/_Adult_/, ' ')]),
+  ['classic', 'Custom figure'],
+]
 const key = accountKey('coastline.style.v1')
 const travellers = {
   2: {
@@ -72,6 +81,9 @@ function normalize(input = {}) {
     )
       o[name] = input[name]
   if ([0, 1, 2, 3, 4].includes(input.body)) o.body = input.body
+  o.character = characters.some(([k]) => k === input.character)
+    ? input.character
+    : cast.player
   o.characterName =
     typeof input.characterName === 'string'
       ? input.characterName
@@ -511,9 +523,35 @@ export function studio(renderer, cars, modelIndex, finish, wallet) {
                   ) + group('Eyewear', 'shades', ['None', 'Sunglasses'])) +
               '<p id="fitStatus"></p>' +
               closet())
+    if (!car) {
+      // A ready-made character comes as one piece: its hair, face and
+      // clothes are not options. The generated figure keeps every option.
+      const fixed = draft.character !== 'classic'
+      if (fixed) {
+        tab = 0
+        for (const o of [...panel.children])
+          if (!/^(SMALL|H2)$/.test(o.tagName)) o.remove()
+      }
+      const note = shop
+        ? 'This character comes as one piece. Choose Custom figure in your profile to change hair or clothes here.'
+        : 'Hair, face and clothes come with this character. Choose Custom figure to build your own.'
+      if (!shop && (fixed || tab === 0))
+        (panel.querySelector('nav') ?? panel.querySelector('h2')).insertAdjacentHTML(
+          'afterend',
+          '<fieldset class="picker-character"><legend>Character</legend>' +
+            characters
+              .map(
+                ([k, label]) =>
+                  `<button data-character="${k}" aria-pressed="${draft.character === k}">${label}</button>`,
+              )
+              .join('') +
+            '</fieldset>',
+        )
+      if (fixed) panel.insertAdjacentHTML('beforeend', `<p id="fixedLook">${note}</p>`)
+    }
     el('naming').hidden = !!shop || car || tab !== 0
-    if (!car && !shop && tab === 0) {
-      const fit = panel.querySelectorAll('fieldset')[1]
+    if (!car && !shop && tab === 0 && draft.character === 'classic') {
+      const fit = panel.querySelector('.picker-body')
       fit.insertAdjacentHTML(
         'afterend',
         '<details id="proportions"><summary>Fine-tune proportions</summary><div class="sculpt">' +
@@ -604,6 +642,14 @@ export function studio(renderer, cars, modelIndex, finish, wallet) {
         draft.jacket = tint
       } else draft.denim = n
       refresh()
+      return
+    }
+    if (e.target.dataset.character) {
+      draft.character = e.target.dataset.character
+      dress(draft)
+      const oldYaw = yaw
+      select(false)
+      yaw = oldYaw
       return
     }
     if (e.target.dataset.styleTab != null) {
@@ -711,6 +757,9 @@ export function studio(renderer, cars, modelIndex, finish, wallet) {
     leave(false)
   }
   addEventListener('resize', () => {
+    if (dialog.open) invalidate()
+  })
+  addEventListener('castready', () => {
     if (dialog.open) invalidate()
   })
   function launch(v = null, setup = false) {

@@ -6,7 +6,8 @@ Reads art/rocketbox-inputs.json, converts each listed FBX to binary glTF
 with FBX2glTF, packs each clip (see `pack`), and writes the listed textures as WebP at the stated size
 into src/assets/rocketbox. Records byte sizes in src/data/rocketbox.json.
 """
-import hashlib, json, os, subprocess, sys
+import hashlib, json, os, struct, subprocess, sys, tempfile
+import numpy as np
 from PIL import Image
 
 root, tool = sys.argv[1], sys.argv[2]
@@ -38,9 +39,9 @@ for key, a in spec['avatars'].items():
         target = os.path.join(out, f'{key}_{part}.webp')
         image.save(target, quality=spec['quality'], method=6)
         entry['textures'][part] = os.path.getsize(target)
+    if a.get('reserved'):
+        entry['reserved'] = True
     report['avatars'][key] = entry
-import struct, tempfile
-import numpy as np
 
 
 def read_glb(path):
@@ -95,6 +96,38 @@ def pack(fbx, key, rate):
     return {'bytes': os.path.getsize(out_path), 'duration': round(duration, 4), 'frames': frames, 'travel': round(float(np.linalg.norm(travel)), 4), 'bones': names}
 
 
+def texture(key, part):
+    a = spec['avatars'][key]
+    return Image.open(os.path.join(root, 'Assets', 'Avatars', a['group'], a['name'], 'Textures', f"{a['prefix']}_{part}.tga"))
+
+
+def match_skin(v):
+    """The head avatar's colour map with its skin moved to the body avatar's
+    skin colour: per-channel mean and spread of log colour, measured on the
+    bare neck patch `skin_sample` of each map, applied where a pixel is
+    skin (lit, red over blue). `protect` (mouth and eye islands) and hair
+    are left as they are."""
+    size = spec['textures']['head_color']
+    src = np.asarray(texture(v['head'], 'head_color').convert('RGB').resize((size, size), Image.LANCZOS)).astype(np.float64)
+    ref = np.asarray(texture(v['body'], 'head_color').convert('RGB').resize((size, size), Image.LANCZOS)).astype(np.float64)
+    x0, y0, x1, y1 = (int(round(n * size)) for n in v['skin_sample'])
+    a, b = np.log(src[y0:y1, x0:x1] + 1).reshape(-1, 3), np.log(ref[y0:y1, x0:x1] + 1).reshape(-1, 3)
+    gain = np.clip(b.std(0) / a.std(0), 0.8, 1.25)
+    moved = np.exp((np.log(src + 1) - a.mean(0)) * gain + b.mean(0)) - 1
+    light = src @ np.array([0.299, 0.587, 0.114])
+    step = lambda x, lo, hi: np.clip((x - lo) / (hi - lo), 0, 1) ** 2 * (3 - 2 * np.clip((x - lo) / (hi - lo), 0, 1))
+    w = step(light, 60, 115) * step(src[..., 0] - src[..., 2], 8, 28)
+    x0, y0, x1, y1 = (int(round(n * size)) for n in v['protect'])
+    w[y0:y1, x0:x1] = 0
+    return Image.fromarray(np.clip(src + (moved - src) * w[..., None], 0, 255).astype(np.uint8))
+
+
+report['player'] = spec['player']
+report['variants'] = {}
+for key, v in spec.get('variants', {}).items():
+    target = os.path.join(out, f'{key}_head_color.webp')
+    match_skin(v).save(target, quality=spec['quality'], method=6)
+    report['variants'][key] = {k: v[k] for k in ('body', 'head', 'keep', 'back', 'label')} | {'head_color': os.path.getsize(target)}
 for key, c in spec['clips'].items():
     fbx = os.path.join(root, 'Assets', 'Animations', c['path'])
     report['clips'][key] = {'path': c['path'], 'fbx_sha256': sha(fbx), **pack(fbx, key, c['rate'])}

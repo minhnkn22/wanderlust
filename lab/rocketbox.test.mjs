@@ -29,6 +29,19 @@ for (const [key, a] of Object.entries(facts.avatars)) {
   }
   bytes += a.glb + Object.values(a.textures).reduce((x, y) => x + y, 0)
 }
+// Variants join two recorded avatars with one skeleton; the player's
+// default is a recorded character kept out of the street cast.
+const joints = (key) => json(key + '.glb').skins[0].joints.length
+for (const [key, v] of Object.entries(facts.variants)) {
+  assert(facts.avatars[v.body] && facts.avatars[v.head], key + ' sources')
+  assert(facts.avatars[v.body].reserved && facts.avatars[v.head].reserved, key + ' sources stay off the street')
+  assert.equal(v.body[0], v.head[0], key + ' sources share a skeleton family')
+  assert.equal(joints(v.body), joints(v.head), key + ' joints')
+  assert.equal(statSync(`${dir}${key}_head_color.webp`).size, v.head_color)
+  assert(v.keep > 1.3 && v.keep < 1.45 && v.label)
+  bytes += v.head_color
+}
+assert(facts.variants[facts.player] || facts.avatars[facts.player], 'player default exists')
 let motion = 0
 for (const [key, c] of Object.entries(facts.clips)) {
   const b = readFileSync(`${dir}clip_${key}.bin`)

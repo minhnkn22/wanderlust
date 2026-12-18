@@ -80,6 +80,47 @@
     "head_normal": 8856,
     "opacity_color": 330934
    }
+  },
+  "f08": {
+   "name": "Female_Adult_08",
+   "prefix": "f008",
+   "fbx_sha256": "cf857fe04595edee9174caaf3f0d18dd5d5cc4d0702c8851f2cc413dd8cfea9e",
+   "glb": 464148,
+   "textures": {
+    "body_color": 81924,
+    "body_normal": 91208,
+    "head_color": 64272,
+    "head_normal": 25870,
+    "opacity_color": 295524
+   },
+   "reserved": true
+  },
+  "f03": {
+   "name": "Female_Adult_03",
+   "prefix": "f003",
+   "fbx_sha256": "d8930ca41e72166310622c9ffacd752d93459518ca5e59c84a32b07a10acaebd",
+   "glb": 579676,
+   "textures": {
+    "body_color": 62416,
+    "body_normal": 75464,
+    "head_color": 56724,
+    "head_normal": 15260,
+    "opacity_color": 410430
+   },
+   "reserved": true
+  },
+  "f12": {
+   "name": "Female_Adult_12",
+   "prefix": "f012",
+   "fbx_sha256": "e7f1d9af57cfbac0be76c2c31c9c695aec2204e09e6616abda61df71bf4a7f67",
+   "glb": 482492,
+   "textures": {
+    "body_color": 61292,
+    "body_normal": 96080,
+    "head_color": 74174,
+    "head_normal": 11204,
+    "opacity_color": 281698
+   }
   }
  },
  "clips": {
@@ -571,6 +612,17 @@
     "Bip01 R Calf",
     "Bip01 R Foot"
    ]
+  }
+ },
+ "player": "p08",
+ "variants": {
+  "p08": {
+   "body": "f08",
+   "head": "f03",
+   "keep": 1.385,
+   "back": 0.1,
+   "label": "Traveller",
+   "head_color": 59860
   }
  }
 }

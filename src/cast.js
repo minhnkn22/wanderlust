@@ -24,6 +24,8 @@ async function map(key, part, color) {
 }
 // One avatar: its mesh, the three source materials rebuilt for the browser.
 export async function avatar(key) {
+  const mixed = facts.variants?.[key]
+  if (mixed) return compose(key, mixed)
   const gltf = await loader.loadAsync(await url(key + '.glb'))
   const [body, bodyN, head, headN, cut] = await Promise.all([
     map(key, 'body_color', true),
@@ -52,6 +54,48 @@ export async function avatar(key) {
     o.material.name = name
   })
   return gltf.scene
+}
+// A variant from art/rocketbox-inputs.json: one avatar's body with another's
+// head and hair on the same skeleton. Below `keep` metres the body avatar's
+// own neckline skin stays, so the collar it was modelled for still closes.
+async function compose(key, { body, head, keep, back }) {
+  const base = clone(await template(body)),
+    donor = clone(await template(head))
+  const bones = {}
+  base.traverse((o) => o.isBone && (bones[o.name] = o))
+  const part = (o) => o.isMesh && /head$|opacity$/.test(o.material.name)
+  const old = [],
+    add = []
+  base.traverse((o) => part(o) && old.push(o))
+  donor.traverse((o) => part(o) && add.push(o))
+  for (const o of old) {
+    if (!keep || !o.material.name.endsWith('head')) {
+      o.removeFromParent()
+      continue
+    }
+    const g = (o.geometry = o.geometry.clone()),
+      at = g.attributes.position,
+      index = [...g.index.array],
+      low = []
+    for (let i = 0; i < index.length; i += 3)
+      if (
+        Math.max(at.getZ(index[i]), at.getZ(index[i + 1]), at.getZ(index[i + 2])) < keep &&
+        Math.max(at.getY(index[i]), at.getY(index[i + 1]), at.getY(index[i + 2])) < back
+      )
+        low.push(index[i], index[i + 1], index[i + 2])
+    g.setIndex(low)
+  }
+  const host = old[0].parent,
+    tone = await map(key, 'head_color', true)
+  for (const o of add) {
+    if (o.material.name.endsWith('head')) {
+      o.material = o.material.clone()
+      o.material.map = tone
+    }
+    host.add(o)
+    o.bind(new T.Skeleton(o.skeleton.bones.map((b) => bones[b.name]), o.skeleton.boneInverses), o.bindMatrix)
+  }
+  return base
 }
 // A packed clip from art/rocketbox.py: per-frame bone rotations, a root
 // track with the forward travel removed, and that travel in metres.
@@ -89,7 +133,9 @@ function rootAt(source, at, out) {
 }
 
 
-export const castKeys = Object.keys(facts.avatars)
+export const castKeys = Object.keys(facts.avatars).filter((k) => !facts.avatars[k].reserved)
+// Which clip set an avatar or variant moves with.
+export const presents = (key) => (facts.variants?.[key]?.body ?? key)[0]
 // Walker joint → avatar bone, and the child that gives each its direction.
 const side = (ours, theirs) => [
   [ours + 'Shoulder', `Bip01_${theirs}_Clavicle`, null],
@@ -228,10 +274,11 @@ export async function standIn(rig, key) {
     base = new T.Quaternion(),
     parent = new T.Quaternion()
   root.add(model)
-  skin.material.visible = false
-  for (const o of skin.children) if (o.isMesh) o.visible = false
+  const hidden = skin.children.filter((o) => o.isMesh && o.visible)
   const face = bones.Head.getObjectByName('Driver')
-  if (face) face.visible = false
+  if (face?.visible) hidden.push(face)
+  skin.material.visible = false
+  for (const o of hidden) o.visible = false
   const feet = [
     [bones.LeftFoot, theirs.Bip01_L_Foot],
     [bones.RightFoot, theirs.Bip01_R_Foot],
@@ -263,6 +310,12 @@ export async function standIn(rig, key) {
     model.position.y = Math.abs(drop) < 0.3 ? drop : 0
   }
   rig.cast = { model, sync, key }
+  // Take the avatar off again and show the rig's own body.
+  sync.remove = () => {
+    root.remove(model)
+    skin.material.visible = true
+    for (const o of hidden) o.visible = true
+  }
   return sync
 }
 
@@ -329,7 +382,7 @@ export async function performer(rig, key) {
   const { model } = rig.cast
   const { root, bones } = rig
   const [idle, walk, run, seated] = await Promise.all(
-    ['idle', 'walk', 'run', 'sit'].map((n) => motion(key[0] + '_' + n)),
+    ['idle', 'walk', 'run', 'sit'].map((n) => motion(presents(key) + '_' + n)),
   )
   const theirs = {}
   model.traverse((o) => (theirs[o.name] = o))
@@ -355,11 +408,17 @@ export async function performer(rig, key) {
       bonesAtRest.push([o, o.position.clone(), o.quaternion.clone()])
   })
   const tau = Math.PI * 2
-  return function drive(a) {
-    const [t, phase, stride, , action, carry, smoking, flinch, sit, , , , , door, , , pack, boarding, , jump, moved] = a
+  drive.remove = sync.remove
+  drive.sync = sync
+  return drive
+  function drive(a) {
+    const [t, phase, stride, , action, carry, smoking, flinch, sit, water, , , , door, , , , boarding, , jump, moved] = a
+    // The pack only matters during an action; a jump state object is
+    // passed every frame and counts only while it is doing something.
+    const leaping = jump && (jump === true || jump.air || jump.load || jump.tuck || jump.perch)
     const plain =
       !action && !carry && !smoking && !flinch && !door &&
-      !boarding && !jump && !moved && !(pack && Object.keys(pack).length)
+      !boarding && !leaping && !moved && !(water > 0.05)
     if (!plain) return sync()
     for (const [o, p, r] of bonesAtRest) {
       o.position.copy(p)

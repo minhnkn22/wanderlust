@@ -491,7 +491,14 @@ const proportions = [
 export const fit = new T.Vector4(1, 1, 1, 1),
   cut = { value: 0 },
   wardrobe = []
+// Which ready-made character the player wears; 'classic' is the generated
+// figure with its own wardrobe. Player figures subscribe through `wearers`.
+export const persona = { key: null, wearers: new Set() }
 export function dress(o) {
+  if (o.character && o.character !== persona.key) {
+    persona.key = o.character
+    for (const wear of persona.wearers) wear(persona.key)
+  }
   fit.fromArray(proportions[o.body ?? 0])
   o.build?.forEach((v, i) =>
     fit.setComponent(

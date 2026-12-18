@@ -31,7 +31,8 @@ Add `?cast=off` to the game URL for the old passers-by. `?lab=rocketbox` is the 
 1. Bridged hands stay in the avatar's rest pose. Copying wrist and finger rotations from the rig bent them outward; cause not found. A bridged hand does not close on a cup, bag or handle.
 2. Guests switch visibly between the seated clip and the bridge when they start to drink.
 3. Foot sliding is argued from measured stride, not measured on screen. No foot placement on slopes for walking people (street callers pass no ground function).
-4. Six avatars only, so repeats show. Avatars load after the first frames; about 5.7 MB fetched on demand, not in the offline cache.
+4. Seven street avatars only, so repeats show. Avatars load after the first frames; about 9 MB in all, fetched on demand, not in the offline cache.
+9. With a ready-made player character the barber and clothes shops change nothing; held items, courier pack and shore gear still hang on the hidden rig and can sit off the avatar's body.
 5. Turn, start and stop clips are not used: the pose interface carries no intent.
 6. The library has no café or shop uniforms.
 8. Only `src/people.js` passes who a named person presents as (`presents` in the regional pack, values invented); other callers pick any avatar.
@@ -43,7 +44,7 @@ Add `?cast=off` to the game URL for the old passers-by. `?lab=rocketbox` is the 
 2. Pass `presents` from the other callers (regulars, guests, crosswalk, beach and cliff life).
 3. Staff: trial casual avatars with the shop's apron or cap attached, on one café.
 4. Convert more avatars (40 adults available) and add idle variety.
-5. Player last. Open question: Rocketbox is dated up close; MetaHuman is the candidate for player and companion but needs an Unreal export by the owner and heavy reduction. Its licence for non-Unreal use was not verified.
+5. Player: done as a chosen character (`character` in the saved look; default `p08`, a Female_Adult_08 body with the Female_Adult_03 head; Custom figure keeps the generated one). Companion next. Open question: Rocketbox is dated up close; MetaHuman is the candidate for player and companion but needs an Unreal export by the owner and heavy reduction. Its licence for non-Unreal use was not verified.
 6. Retire `?body=legacy`, the measured figure and wardrobe once nothing uses them.
 
 ## Reference region (Santa Monica and Malibu)
