@@ -28,9 +28,21 @@ Honest reading: slopes now carry plants with silhouettes on the ridgelines, and 
 
 Checks: `node lab/understory.test.mjs` (in `npm run lab:roadtrip`), `lab/coastBands.mjs`, `lab/woodland.test.mjs`, `lab/bluffs.mjs`, `lab/relief.mjs`, `lab/rangeGrid.mjs` and `lab/canopy.test.mjs` pass. Not verified: frame rate on real hardware, tile build time while driving, and the many views not captured.
 
+## Step two: rough verge cover
+
+`bluffs()` in `src/headlands.js` now takes a ground lookup from `src/coast.js` and scatters six grass and scrub card clumps per side on each 6 m slab, 7–20 m from the centre line, on the terrain surface. Spots that are built on, paved or well below the road are skipped. It also runs across surveyed scenic ground, where the older scatter is switched off because it assumes the road's height.
+
+| View | Pair | Draw calls | Triangles (both steps) |
+| --- | --- | --- | --- |
+| `bayRun` | ![](region/verge-bayRun.webp) | 185 → 204 | 932,253 → 966,239 |
+| `topanga` | ![](region/verge-topanga.webp) | 170 → 187 | 661,438 → 692,626 |
+| `lasTunas` | ![](region/verge-lasTunas.webp) | 146 → 161 | 481,733 → 510,893 |
+
+Honest reading: the change is subtle. Verges and the back of the beach are no longer empty, but the clumps are small and the dirt between them is still flat. Two attempts were dropped: the detailed tuft model added 10–20% triangles and could not be seen from the driving seat, and the small-rock model read as dark boulder piles at any useful size. Draw calls rose by about 10% across both steps, which matters more than triangles on integrated graphics and has not been measured on hardware.
+
 ## Next, in order
 
-1. Verge ground cover: grass tufts, pebbles and litter beyond the surveyed stretch, placed on the terrain surface.
+1. Verge ground itself: break up the flat dirt in the terrain shader, and merge the new scatter layers to bring draw calls back down.
 2. Beach detail: wrack line, footprints and sparse props through the sand shader and scatter.
 3. Plant cards: denser, lit cards or low-poly models near the camera.
 4. Café block and car park surfaces.

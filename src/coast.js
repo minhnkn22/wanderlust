@@ -591,7 +591,14 @@ function highway(i) {
     landmarks(group, start, chunk, along)
     furniture(group, start, along)
     if (Math.min(start, length - start) > 565)
-      bluffs(group, start, along, nearestPad)
+      bluffs(group, start, along, nearestPad, (x, z, at) => {
+        // Height above the road datum, or null where the spot is built on,
+        // paved, or well below the road toward the shore.
+        if (blockAt(x, z, 6) || branchAt(at, x, z, 6) || lotHit(x, z, 2, at))
+          return null
+        const y = sample(x, z, project(x, z, at, 600)) - ridge.height(at)
+        return y > -1.6 && y < 9 ? y : null
+      })
     else group.userData.lod = () => {}
     harbor(group, start, along)
     if (start === Math.floor(pierStation / chunk) * chunk) pier(group)

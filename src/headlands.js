@@ -154,13 +154,15 @@ for (const [type, asset] of [
   full.computeBoundingBox()
   swayShrub(models[type].mat, full.boundingBox.max.y, seconds, seaWind)
 }
-export function bluffs(group, start, along, stop) {
-  const r = rand(start + 97)
+export function bluffs(group, start, along, stop, ground) {
+  const r = rand(start + 97),
+    loose = rand(start + 5231)
   const props = new Map(),
     dummy = new T.Object3D(),
     col = new T.Color()
   const { palm, build } = palmGrove(group, r)
-  const seedlings = grove(group, rand(start + 283), true)
+  const seedlings = grove(group, rand(start + 283), true),
+    cover = grove(group, rand(start + 619), true)
   function add(type, s, x, y, z, angle, w, h, d, tone = 1) {
     const bucket = Math.floor(
       s /
@@ -178,8 +180,29 @@ export function bluffs(group, start, along, stop) {
     dummy.updateMatrix()
     props.get(key).list.push([dummy.matrix.clone(), tone])
   }
+  // Beyond the mown strip the verge carries rougher grass, set on the terrain
+  // so it follows cuts, banks and surveyed ground. Card clumps read from the
+  // driving seat for a few triangles each.
+  function rough(s, a, side, from) {
+    if (!ground) return
+    for (let n = 0; n < 6; n++) {
+      const w = side * (from + loose() * loose() * (19.8 - from)),
+        x = a.x + Math.cos(a.angle) * w,
+        z = a.z - Math.sin(a.angle) * w,
+        y = ground(x, z, s),
+        h = 0.32 + loose() * loose() * 0.9,
+        hue = 0.62 + loose() * 0.5,
+        kind = loose() < 0.8 ? 5 : 4
+      if (y !== null) cover.at(x, y + ridge.height(s) - 0.1 * h, z, h, hue, kind)
+    }
+  }
   for (let s = start; s < start + 288; s += 6) {
-    if (opening(s) || nearestVista(s, 34) || scenicGround(s)) continue
+    if (opening(s) || nearestVista(s, 34)) continue
+    if (scenicGround(s)) {
+      // Surveyed ground has its own datum, so only terrain-following cover runs.
+      for (const side of [-1, 1]) rough(s, along(s), side, 7.4)
+      continue
+    }
     const a = along(s),
       near = Math.abs(s - stop(s)) < 31
     const local = (w) => [
@@ -371,6 +394,7 @@ export function bluffs(group, start, along, stop) {
         add(5, s, x, -0.094, z, r() * tau, 2.7 * h, 1, 2.5 * h)
       }
       if (localPCH && s > 15480 && s < 18030) continue
+      rough(s, a, side, 8.8)
       for (let n = 0; n < 5; n++) {
         const [x, z] = local(side * (5.95 + r() * 2.95)),
           sc = 2.4 + r() * 3
@@ -391,6 +415,7 @@ export function bluffs(group, start, along, stop) {
   }
   build()
   seedlings.build()
+  cover.build()
   const batches = []
   for (const { s, type, list } of props.values()) {
     const { g, mat } = models[type],
