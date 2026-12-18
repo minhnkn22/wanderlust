@@ -1,0 +1,180 @@
+// The driver's seat seen from the driver's eyes, measured in the real game
+// 300 km from the world origin: the chosen character's own arms reach the
+// wheel, each palm and fingertip is on the rim through a turn, a wrist stays
+// near straight, a drink is held in a closed hand, nothing of the head is in
+// front of the eye and skin is exact to the millimetre. Run again with the
+// built body and three.js's world-space skinning, it must fail: the check
+// has teeth. REVIEW=<dir> also saves the views.
+import assert from 'node:assert/strict'
+import { mkdirSync } from 'node:fs'
+import { chromium } from 'playwright'
+import { createServer } from 'vite'
+const server = await createServer({
+  server: { hmr: false, port: 5085, host: '127.0.0.1' },
+  logLevel: 'error',
+})
+await server.listen()
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH || undefined,
+  args: ['--enable-unsafe-swiftshader', '--disable-dev-shm-usage'],
+})
+const review = process.env.REVIEW
+if (review) mkdirSync(review, { recursive: true })
+const deg = (x) => (x * 180) / Math.PI
+// Degrees and metres. A hand on a rim sits a little bent back; the arm may
+// be lengthened to reach this wheel from this seat, by a fifth at most.
+const limits = { bend: 40, deviation: 25, miss: 0.012, palm: 0.012, tip: 0.02, stretch: 1.2, skin: 5, slide: 0.04 }
+const errors = []
+// The game with its frame loop held, so a pose is the same on every run.
+// Nothing in src/play.js changes: the hooks are added to the served copy.
+async function game(query) {
+  const page = await browser.newPage({ viewport: { width: 1200, height: 760 } })
+  page.setDefaultTimeout(120000)
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.route('**/src/play.js*', async (route) => {
+    const res = await route.fetch()
+    await route.fulfill({
+      response: res,
+      body: (await res.text())
+        .replace(
+          'const wheelTurn = 1.28 * Math.tanh(roadAngle * 10)',
+          'const wheelTurn = window.labTurn ?? 1.28 * Math.tanh(roadAngle * 10)',
+        )
+        .replace(
+          'renderer.setAnimationLoop(frame)',
+          `window.labEval=(c)=>eval(c)
+           // Frames are stepped without drawing unless a view is wanted:
+           // the bones are what is measured, and software drawing is slow.
+           const draw=renderer.render.bind(renderer)
+           renderer.render=(s,c)=>window.labDraw?draw(s,c):s.updateMatrixWorld()
+           window.labStep=(n=1,ms=33)=>{for(let i=0;i<n;i++)frame(previous+ms)}
+           frame(previous+33)`,
+        ),
+    })
+  })
+  await page.goto(server.resolvedUrls.local[0] + query, { timeout: 120000 })
+  await page.waitForFunction(() => window.labEval, null, { timeout: 120000 })
+  await page.addStyleTag({ content: '#toast,.toast,#hint,#hints{display:none!important}' })
+  return page
+}
+const run = (page, code) => page.evaluate((c) => window.labEval(c), code)
+const step = (page, n = 1, ms = 33) => page.evaluate(([n, ms]) => window.labStep(n, ms), [n, ms])
+// Long enough for eased hands and eyes to arrive.
+const settle = (page) => step(page, 8, 100)
+const view = async (page, name) => {
+  await page.evaluate(() => ((window.labDraw = true), window.labStep(1, 0), (window.labDraw = false)))
+  await page.screenshot({ path: `${review}/${name}.png` })
+}
+const steer = (page, turn) => page.evaluate((t) => (window.labTurn = t), turn)
+const become = async (page, who, ready) => {
+  await run(page, `customize.restore({...customize.snapshot(),characterName:'Lab',character:'${who}'});0`)
+  if (ready)
+    await page.waitForFunction((who) => window.labEval('inside.figure.probe()')?.key === who, who)
+  await settle(page)
+}
+// The largest offset any bone of the walking player hands the GPU, with
+// the player standing where the car is.
+const footSkin = `(()=>{let most=0;avatar.root.position.copy(ride.root.position);avatar.root.updateMatrixWorld(true);avatar.worn()?.model.traverse((o)=>{if(!o.isSkinnedMesh)return;o.skeleton.update();const m=o.skeleton.boneMatrices;for(let i=12;i<m.length;i+=16)most=Math.max(most,Math.abs(m[i]),Math.abs(m[i+2]))});return most})()`
+function faults(m, drink) {
+  const out = []
+  if (!m) return ['the chosen character is not in the seat']
+  if (m.fit > limits.stretch + 1e-6) out.push(`arms lengthened ${m.fit.toFixed(2)} times`)
+  if (m.head > 0.01 || m.hair) out.push('head or hair in front of the eye')
+  if (m.skin > limits.skin) out.push(`skin offsets of ${m.skin.toFixed(0)} m reach the GPU`)
+  for (const side of ['L', 'R']) {
+    const r = m[side],
+      want = drink && side === 'R' ? 'prop' : drink === 'water' && side === 'L' ? 'lid' : 'wheel'
+    if (r.kind !== want) out.push(`${side} hand on ${r.kind}, not the ${want}`)
+    if (r.miss > limits.miss) out.push(`${side} hand ${(r.miss * 100).toFixed(1)} cm short of the ${want}`)
+    if (deg(r.bend) > limits.bend) out.push(`${side} wrist bent ${deg(r.bend).toFixed(0)}°`)
+    if (Math.abs(deg(r.deviation)) > limits.deviation)
+      out.push(`${side} wrist tilted sideways ${deg(r.deviation).toFixed(0)}°`)
+    if (want === 'lid') continue
+    if (Math.abs(r.palm) > limits.palm) out.push(`${side} palm ${(r.palm * 100).toFixed(1)} cm off the ${want}`)
+    // The four fingers close on it: none open, none through it.
+    const tips = r.tips.slice(1)
+    if (tips.some((t) => t > limits.tip + (drink ? 0.01 : 0) || t < -0.004))
+      out.push(`${side} fingertips ${tips.map((t) => (t * 100).toFixed(1)).join(' ')} cm from the ${want}`)
+    if (r.elbowRise > 0) out.push(`${side} elbow ${(r.elbowRise * 100).toFixed(0)} cm above the shoulder`)
+  }
+  return out
+}
+const row = (name, m) =>
+  `${name.padEnd(22)} ` +
+  ['L', 'R']
+    .map((s) => {
+      const r = m[s]
+      return `${s} ${String(r.kind).padEnd(5)} miss ${(r.miss * 100).toFixed(1)} bend ${deg(r.bend).toFixed(0).padStart(2)}° side ${deg(r.deviation).toFixed(0).padStart(3)}° turn ${deg(r.twist).toFixed(0).padStart(3)}° tips ${(r.tips ?? []).slice(1).map((t) => (t * 100).toFixed(1)).join(' ')}`
+    })
+    .join(' | ')
+try {
+  const failures = []
+  const note = (name, list) => list.forEach((f) => failures.push(`${name}: ${f}`))
+  const page = await game('?mile=314.55&hour=11&view=driver')
+  for (const who of ['pf', 'pm']) {
+    await become(page, who, true)
+    const measure = async (name, drink) => {
+      const m = await run(page, 'inside.figure.probe()')
+      if (review) await view(page, `cabin-${who}-${name.replace(' ', '-')}`)
+      if (m) console.log(row(`${who} ${name}`, m))
+      note(`${who} ${name}`, faults(m, drink))
+      return m
+    }
+    for (const [name, turn] of [['straight', 0], ['left', 0.75], ['right', -0.75]]) {
+      await steer(page, turn)
+      await settle(page)
+      await measure(name)
+    }
+    const first = await run(page, 'inside.figure.probe()')
+    console.log(`${who} arms ${first.L.reach.toFixed(3)} m, lengthened ${first.fit.toFixed(2)} times; largest skin offset ${first.skin.toFixed(2)} m`)
+    // Lock to lock: the hands stay on the rim and no elbow jumps.
+    let was = first,
+      slide = 0
+    for (let turn = -0.75; turn <= 0.9; turn += 0.075) {
+      await steer(page, turn)
+      await step(page, 1)
+      const m = await run(page, 'inside.figure.probe()')
+      for (const side of ['L', 'R']) {
+        slide = Math.max(slide, Math.hypot(...m[side].elbow.map((x, i) => x - was[side].elbow[i])))
+        if (m[side].miss > limits.miss) note(`${who} turning`, [`${side} hand ${(m[side].miss * 100).toFixed(1)} cm off the rim at ${turn.toFixed(2)}`])
+      }
+      was = m
+    }
+    console.log(`${who} lock to lock: an elbow moves at most ${(slide * 100).toFixed(1)} cm a frame`)
+    if (slide > limits.slide) note(`${who} turning`, [`an elbow jumps ${(slide * 100).toFixed(1)} cm in a frame`])
+    await steer(page, 0)
+    await settle(page)
+    for (const kind of ['coffee', 'water']) {
+      await run(page, `pack.${kind}=2;${kind === 'coffee' ? 'pack.sips=2' : 'pack.ml=375'};pack.held='${kind}';store.use('${kind}');0`)
+      for (const [name, pct] of [['hold', 0.16], ['sip', 0.52]]) {
+        for (let i = 0; i < 400 && (await run(page, 'store.action?.pct ?? 1')) < pct; i++) await step(page, 1, 100)
+        await measure(`${kind} ${name}`, kind)
+      }
+      for (let i = 0; i < 400 && (await run(page, '!!store.action')); i++) await step(page, 8, 100)
+      await settle(page)
+    }
+    const walking = await run(page, footSkin)
+    if (walking > limits.skin) note(`${who} on foot`, [`skin offsets of ${walking.toFixed(0)} m reach the GPU`])
+  }
+  await page.close()
+  // What this replaced: the built arms for every character, and avatars
+  // skinned in world space. The same questions must find fault.
+  const old = await game('?mile=314.55&hour=11&view=driver&cabin=classic&steady=off')
+  await become(old, 'pf', false)
+  await old.waitForFunction((code) => window.labEval(code) > 0, footSkin)
+  const before = [...faults(await run(old, 'inside.figure.probe()'))]
+  const walking = await run(old, footSkin)
+  if (walking > limits.skin) before.push(`on foot, skin offsets of ${walking.toFixed(0)} m reach the GPU`)
+  // The built body is still what an absent avatar leaves in the seat.
+  const built = await run(old, `(()=>{let n=0;inside.root.traverse((o)=>{if(o.morphTargetInfluences&&o.visible&&o.parent.visible)n++});return n})()`)
+  if (review) await view(old, 'cabin-built')
+  await old.close()
+  assert.deepEqual(errors, [])
+  assert.deepEqual(failures, [])
+  assert.equal(built, 2, 'without an avatar the built hands hold the wheel')
+  assert.equal(before.length, 2, `the replaced cabin should fail twice; it failed: ${before.join('; ')}`)
+  console.log(`Cabin hands passed; what they replaced fails: ${before.join('; ')}`)
+} finally {
+  await browser.close()
+  await server.close()
+}

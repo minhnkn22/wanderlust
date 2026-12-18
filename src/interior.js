@@ -233,7 +233,7 @@ export function interior(scene) {
   const wipe = washers(scene, root, shell, black)
   const head = driverHead()
   arms.add(head)
-  const hands = driver({ ...fixtures, wheel })
+  const hands = driver({ ...fixtures, wheel, rim: config.wheel })
   const plume = vapor(root)
   shell.traverse((o) => {
     if (
@@ -290,7 +290,9 @@ export function interior(scene) {
   ) {
     const parent = exterior || scene
     if (root.parent !== parent) parent.add(root)
-    head.visible = !!exterior
+    // A ready-made character sits in the seat whole; the built head is
+    // only for the built body.
+    head.visible = !!exterior && !hands.figure.ready
     root.visible =
       drive && (inside || !!exterior || t.roof || t.arm || t.smoking)
     shell.visible = inside
@@ -357,5 +359,5 @@ export function interior(scene) {
   }
   bind(screen, 'display', 'CarOS')
   const illuminate = glassLighting(scene, root, [shell, arms], screen)
-  return { update, refresh, root, screen, interactive, illuminate }
+  return { update, refresh, root, screen, interactive, illuminate, figure: hands.figure }
 }

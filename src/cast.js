@@ -172,6 +172,31 @@ export function applyClip(model, source, at) {
   })
   rootAt(source, at, model.getObjectByName('Bip01').position)
 }
+// Bone matrices reach the GPU as 32-bit floats. In world space they are good
+// to millimetres near the origin and to centimetres 300 km along the coast,
+// where skin tears into shards. Keep each copy's matrices relative to its own
+// mesh, worked out in double precision, so skinning is as exact anywhere.
+const near = new T.Matrix4(),
+  offset = new T.Matrix4()
+export function steady(model) {
+  // `?steady=off` leaves three.js's world-space matrices, for the checks.
+  if (new URLSearchParams(globalThis.location?.search).get('steady') === 'off') return model
+  model.traverse((mesh) => {
+    if (!mesh.isSkinnedMesh) return
+    mesh.bindMode = T.DetachedBindMode
+    mesh.skeleton.update = function () {
+      const { bones, boneInverses, boneMatrices, boneTexture } = this
+      near.copy(mesh.matrixWorld).invert().premultiply(mesh.bindMatrix)
+      for (let i = 0; i < bones.length; i++) {
+        if (bones[i]) offset.multiplyMatrices(near, bones[i].matrixWorld)
+        else offset.copy(near)
+        offset.multiply(boneInverses[i]).toArray(boneMatrices, i * 16)
+      }
+      if (boneTexture) boneTexture.needsUpdate = true
+    }
+  })
+  return model
+}
 const templates = new Map()
 // One template per avatar, shared by the lab and the street.
 export function template(key) {
@@ -214,7 +239,7 @@ async function aproned(material, key, color) {
   return aprons.get(id)
 }
 export async function standIn(rig, key, wear) {
-  const model = clone(await template(key))
+  const model = steady(clone(await template(key)))
   if (wear?.apron != null) {
     const bodies = []
     model.traverse((o) => o.isMesh && o.material.name.endsWith('body') && bodies.push(o))
@@ -357,7 +382,8 @@ const hipAt = new T.Vector3(),
   inv = new T.Quaternion(),
   world = new T.Quaternion(),
   above = new T.Quaternion()
-function turn(root, bone, by) {
+// Turn `bone` by `by`, a rotation in `root` space, where it is.
+export function turn(root, bone, by) {
   root.getWorldQuaternion(inv).invert()
   bone.getWorldQuaternion(world).premultiply(inv).premultiply(by)
   bone.parent.getWorldQuaternion(above).premultiply(inv).invert()

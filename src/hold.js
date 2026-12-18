@@ -58,6 +58,9 @@ export function limb(root, bones, side) {
     // Where a held surface meets the palm, in along / across / out-of-palm
     // coordinates from the wrist.
     palm: [0.74 * palmLength, 0, 0.017 * size],
+    // Between the first two fingertips of an easy hand, in the same
+    // coordinates: where something slim is held.
+    tips: [1.78 * palmLength, 0.012 * size, 0.03 * size],
     // Half a finger's thickness: bone lines stop this far off a surface.
     pad: 0.0085 * size,
     frame: basis(local(fwd.clone()), local(across.clone()), new T.Quaternion()),
@@ -153,25 +156,34 @@ function wrap(me, radius, spread = 1) {
   const turns = []
   for (const finger of me.fingers) {
     let turned = new T.Quaternion(),
-      joint = null
+      joint = null,
+      hinge = null
     const limits = finger.thumb ? [1.25, 0.8, 1.0] : [1.5, 1.75, 1.3]
     finger.steps.forEach((step, k) => {
       joint = joint ? joint : step.offset.clone()
       const base = turned.clone().multiply(step.rest)
       const dir = step.reach.clone().applyQuaternion(base)
-      const gap = (a, axis) => off(joint.clone().add(dir.clone().applyAxisAngle(axis, a))) - want
+      // A segment touches with its end or, on something slim, its middle.
+      const gap = (a, axis) => {
+        const to = dir.clone().applyAxisAngle(axis, a)
+        return (
+          Math.min(off(joint.clone().add(to)), finger.thumb ? Infinity : off(joint.clone().addScaledVector(to, 0.5))) - want
+        )
+      }
       // Toward the thing's axis, square to it.
       const inward = centre.clone().sub(joint)
       inward.addScaledVector(me.across, -inward.dot(me.across))
-      // Fingers hinge across the palm and close toward it. A thumb lying
-      // inside the thing first swings out of the palm to clear it; after
-      // that its joints close on whatever is there.
+      // Fingers hinge across the palm and close toward it, every joint
+      // about the line the first one turns on. A thumb lying inside the
+      // thing first swings out of the palm to clear it; after that its
+      // joints close on whatever is there.
       const within = gap(0, me.across) < 0
-      const axis =
-        finger.thumb && !(k === 0 && within)
-          ? vec().crossVectors(dir, inward)
-          : vec().crossVectors(dir, me.normal)
-      axis.normalize()
+      hinge ??= vec().crossVectors(dir, me.normal).normalize()
+      const axis = !finger.thumb
+        ? hinge
+        : k === 0 && within
+          ? vec().crossVectors(dir, me.normal).normalize()
+          : vec().crossVectors(dir, inward).normalize()
       // Open (or swing clear) while inside the surface, else close to touch.
       const way = within && !(finger.thumb && k === 0) ? -1 : 1
       const most = way < 0 ? 0.5 : limits[k]
@@ -233,13 +245,20 @@ const S = vec(),
 function candidate(me, target, theta, phi, lean, keep) {
   // The palm faces the axis from angle `theta` around it. The knuckles may
   // lie a little oblique to the axis (`lean`), as a real grasp does.
-  e.copy(b1).multiplyScalar(Math.cos(theta)).addScaledVector(b2, Math.sin(theta))
-  ac.copy(target.up)
-  if (lean) ac.multiplyScalar(Math.cos(lean)).addScaledVector(away.crossVectors(e, target.up), Math.sin(lean))
+  if (target.flat) {
+    // A hand laid on something: the palm faces `up`; `theta` turns the
+    // hand about that line.
+    e.copy(target.up)
+    ac.copy(b1).multiplyScalar(Math.cos(theta)).addScaledVector(b2, Math.sin(theta))
+  } else {
+    e.copy(b1).multiplyScalar(Math.cos(theta)).addScaledVector(b2, Math.sin(theta))
+    ac.copy(target.up)
+    if (lean) ac.multiplyScalar(Math.cos(lean)).addScaledVector(away.crossVectors(e, target.up), Math.sin(lean))
+  }
   if (me.sign > 0) fw.crossVectors(ac, e)
   else fw.crossVectors(e, ac)
-  const [pf, pa, pn] = me.palm
-  P.copy(target.at).addScaledVector(e, -target.radius)
+  const [pf, pa, pn] = target.tips ? me.tips : me.palm
+  P.copy(target.at).addScaledVector(e, target.flat ? 0 : -target.radius)
   W.copy(P).addScaledVector(fw, -pf).addScaledVector(ac, -pa).addScaledVector(e, -pn)
   D.copy(W).sub(S)
   const far = D.length(),
@@ -273,8 +292,13 @@ function candidate(me, target, theta, phi, lean, keep) {
     0.06 * phi * phi +
     0.8 * lean * lean +
     200 * Math.max(0, far - d) ** 2
-  // Elbows stay well below the shoulder and outside the ribs.
-  cost += 5 * Math.max(0, E.y - (S.y - 0.16)) ** 2 + 80 * Math.max(0, E.y - (S.y - 0.03)) ** 2
+  // Elbows stay well below the shoulder and outside the ribs, unless the
+  // caller says where this one rests (a sill, a roof edge).
+  if (target.elbow) cost += 40 * E.distanceToSquared(target.elbow)
+  else cost += 5 * Math.max(0, E.y - (S.y - 0.16)) ** 2 + 80 * Math.max(0, E.y - (S.y - 0.03)) ** 2
+  // A side the palm would rather face, for things gripped the same way
+  // every time (a wheel rim from outside).
+  if (target.face) cost += target.facing * (1 - e.dot(target.face))
   const inside = target.half - me.sign * (E.x - target.middle)
   if (inside > 0 && E.z < target.front) cost += 90 * inside * inside
   // The hand never sits between the thing and the mouth it is going to.
@@ -289,8 +313,9 @@ function candidate(me, target, theta, phi, lean, keep) {
 
 // Close `me` on `target`: { at, up, radius } in root space (a point on the
 // axis at grip height, the axis toward the thumb, the surface radius), with
-// optional { mouth, sip } and the body's { middle, half, front } to keep the
-// elbow clear of. `weight` blends from the pose the bones already hold.
+// optional { mouth, sip }, the body's { middle, half, front } to keep the
+// elbow clear of, and { swing } to hold the elbow near where it hangs.
+// `weight` blends from the pose the bones already hold.
 // Returns what was reached, for callers that move the thing to the hand.
 const Qc = new T.Quaternion(),
   Qu = new T.Quaternion(),
@@ -318,11 +343,16 @@ export function grasp(me, target, weight = 1, dt = 0) {
     theta = 0,
     phi = 0,
     lean = 0
-  const most = target.lean ?? 0.3
+  const most = target.flat ? 0 : target.lean ?? 0.3
+  // How far the elbow may swing from where it hangs: all the way for a
+  // thing carried about, little for one held in the same place for hours.
+  const [low, high] = target.swing ?? [-1.5, 1.5]
+  target.facing ??= 0.25
   const scan = (t0, t1, ts, p0, p1, ps) => {
     for (const l of most ? [-most, -most / 2, 0, most / 2, most] : [0])
       for (let t = t0; t <= t1 + 1e-6; t += ts)
         for (let p = p0; p <= p1 + 1e-6; p += ps) {
+          if (p < low - 1e-6 || p > high + 1e-6) continue
           const c = candidate(me, target, t, p, l)
           if (c < best) {
             best = c
@@ -332,7 +362,7 @@ export function grasp(me, target, weight = 1, dt = 0) {
           }
         }
   }
-  scan(-Math.PI, Math.PI - 0.01, Math.PI / 12, -1.5, 1.5, 0.25)
+  scan(-Math.PI, Math.PI - 0.01, Math.PI / 12, low, high, Math.min(0.25, (high - low) / 2))
   for (const [ts, ps] of [[Math.PI / 36, 0.08], [Math.PI / 108, 0.027]]) {
     const t = theta,
       p = phi
@@ -361,11 +391,13 @@ export function grasp(me, target, weight = 1, dt = 0) {
   upper.quaternion.slerp(Ql.copy(Qc).invert().multiply(Qu), weight)
   fore.quaternion.slerp(Ql.copy(Qu).invert().multiply(Qf), weight)
   hand.quaternion.slerp(Ql.copy(Qf).invert().multiply(Qh), weight)
-  for (const { bone, turn: q } of wrap(me, target.radius, target.spread ?? 1))
+  // A laid hand keeps its fingers easy, as if over something very wide.
+  for (const { bone, turn: q } of wrap(me, target.flat ? target.radius ?? 0.16 : target.radius, target.spread ?? 1))
     bone.quaternion.slerp(q, weight)
+  const [pf, pa, pn] = target.tips ? me.tips : me.palm
   return {
     // How far the thing must move for the palm to be on it.
-    miss: D.copy(W).addScaledVector(fw, me.palm[0]).addScaledVector(ac, me.palm[1]).addScaledVector(e, me.palm[2]).sub(P).clone(),
+    miss: D.copy(W).addScaledVector(fw, pf).addScaledVector(ac, pa).addScaledVector(e, pn).sub(P).clone(),
     ...angles,
     theta,
     phi,
