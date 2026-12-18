@@ -602,7 +602,7 @@ export function walker(
       arm.rotation.set(
         0.08 * (1 - stride) + stride * (swing - 0.066 * run),
         -dir * 0.036,
-        -dir * (1.31 + stride * (0.26 - flare) - 0.29 * flinch),
+        -dir * (1.31 + 0.13 * still + stride * (0.26 - flare) - 0.29 * flinch),
         'XYZ',
       )
       // Pump opposite the raised knee, open elbows to balance the landing.
@@ -617,7 +617,11 @@ export function walker(
       )
         .normalize()
         .applyQuaternion(armFrame.invert())
-      fore.rotation.set(0, -dir * (0.26 + 0.54 * flinch + 0.74 * tuck), 0)
+      fore.rotation.set(
+        0,
+        -dir * (0.26 + 0.54 * flinch + 0.74 * tuck),
+        dir * 0.1 * still,
+      )
       fore.quaternion.slerp(
         new T.Quaternion().setFromUnitVectors(
           byName[side + 'Hand'].position.clone().normalize(),

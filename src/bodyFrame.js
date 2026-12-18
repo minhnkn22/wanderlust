@@ -16,6 +16,7 @@ function seat(y) {
   }
   return out
 }
+const peak = Math.max(...figure.hips.map((r) => r[3]))
 const mix = (a, b, t) => a + (b - a) * t
 const smooth = (x, a, b) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
@@ -84,7 +85,13 @@ export function bodyFrame(gender, fit) {
       wide = s * (w + k * Math.max(0, hw + 0.014 - w))
       if (c > 0) z = Math.max(z, mix(z, (front + 0.014) * c, k))
       // The back drapes from the shoulder blades over the seat.
-      else z = Math.min(z, mix(z, (back + 0.026) * c, 1 - smooth(y, 1, 1.16)))
+      else z = Math.min(z, mix(z, (back + 0.016) * c, 1 - smooth(y, 1, 1.16)))
+    }
+    // A jacket back hangs straight from the shoulder blades to the seat
+    // instead of following the hollow of the waist.
+    if (measured && jacket && c < 0 && y < 1.27) {
+      const blades = section(1.27)[1] + ease
+      z = Math.min(z, mix(peak + 0.016, blades, smooth(y, 0.94, 1.27)) * c)
     }
     // Close the neckline under the actual head, including side view.
     const seam = smooth(y, 1.305, style === 5 ? 1.332 : 1.339)

@@ -130,3 +130,11 @@ Not verified:
 - Swimming, sitting and driving poses were not viewed for dressed passers-by. Beach walkers now get the same eight outfits, sweaters included.
 - Rain and wading darkening (`soak`) does not reach the new garments or shoes.
 - The standalone HTML was built but not opened.
+
+## Step five: resting arms and the jacket back
+
+At rest the upper arms now hang about seven degrees closer to the body with a slight forearm turn, blended out as soon as the person walks. The jacket back no longer follows the hollow of the waist and then balloons over the seat: it hangs straight from the shoulder blades to the seat, with less clearance. The side-view hump recorded as a regression in step one is gone.
+
+![Front and side at rest](people/rest-pose.webp)
+
+Still wrong: the jacket is boxy from the side, the hands are open and identical, and the hair is the old cap on the player.
