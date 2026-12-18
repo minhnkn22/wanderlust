@@ -29,15 +29,29 @@ export function elevation(
   )
   const tint = (colors) =>
     parseInt(colors[Math.floor(rng() * colors.length)].slice(1), 16)
-  return {
+  const style = {
     family,
     pitch: def.pitch * (0.91 + 0.18 * rng()),
     seed: 1 + Math.floor(rng() * 30000),
     wall: tint(def.walls),
     cap: tint(def.caps),
     awning: tint(def.awnings),
+    surface: def.surface,
+    roof: def.roof,
   }
+  // Drawn last, so packs without masonry keep every earlier choice.
+  const m = def.masonry
+  // The family colour stays on trim, returns and porches; face is the
+  // colour of the walls that carry the masonry surface.
+  if (m && rng() < m.share) {
+    style.face = tint(m.walls)
+    style.surface = m.surface
+  }
+  return style
 }
+// Roof planes carry the family's roof surface where the batch supports it.
+const cover = (shell, a, b, c, d, style) =>
+  shell.roof ? shell.roof(a, b, c, d, style) : shell.quad(a, b, c, d, style.cap)
 
 // Edge coordinates run from 0 to 1 along the wall, with height and outward
 // offset in metres. Detail above head height stays outside the walking plane.
@@ -95,12 +109,13 @@ export function streetTrim(shell, point, L, h, floors, style) {
   }
   if (family === 'tile') {
     // A short clay-tile apron above a deep plaster return.
-    shell.quad(
+    cover(
+      shell,
       point(0, h - 0.56, 0.54),
       point(1, h - 0.56, 0.54),
       point(1, h, 0.01),
       point(0, h, 0.01),
-      cap,
+      style,
     )
     band(0, 1, h - 0.7, h - 0.56, 0.55, 0x634536)
     for (const u of [0, 1])
@@ -160,7 +175,7 @@ export function gable(shell, points, style) {
     B = crest(b, c)
   shell.tri(a, d, A, style.wall)
   shell.tri(c, b, B, style.wall)
-  shell.quad(a, b, B, A, style.cap)
-  shell.quad(c, d, A, B, style.cap)
+  cover(shell, a, b, B, A, style)
+  cover(shell, c, d, A, B, style)
   return true
 }

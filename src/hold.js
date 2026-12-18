@@ -1,0 +1,451 @@
+// A hand closing on something round: a cup, a bottle, a steering-wheel rim.
+// Everything is solved on the wearer's own skeleton, from its own measured
+// arm, palm and finger lengths, so one description of the held thing serves
+// any avatar. Renderer-independent: bones are plain Object3Ds.
+//
+// A round thing leaves one freedom, the side the hand comes from. The solve
+// searches that angle together with the elbow's swing for the pose with the
+// straightest wrist, then closes each finger until it touches the surface.
+import * as T from 'three'
+
+const vec = () => new T.Vector3()
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x))
+// A right-handed rotation with X along `x` and Y as near `y` as it can be.
+const basis = (x, y, out) => {
+  const yy = vec().copy(y).addScaledVector(x, -y.dot(x)).normalize()
+  return out.setFromRotationMatrix(
+    new T.Matrix4().makeBasis(x, yy, vec().crossVectors(x, yy)),
+  )
+}
+
+// One arm's anatomy, measured once at rest in `root` space. `bones` maps
+// Biped names to bones; `side` is 'L' or 'R'. The model must be in its rest
+// pose and already at its worn scale.
+export function limb(root, bones, side) {
+  const part = (n) => bones[`Bip01_${side}_${n}`]
+  const upper = part('UpperArm'),
+    fore = part('Forearm'),
+    hand = part('Hand')
+  if (!upper || !fore || !hand || !part('Finger2')) return null
+  root.updateMatrixWorld(true)
+  const at = (o) => root.worldToLocal(o.getWorldPosition(vec()))
+  const sign = side === 'L' ? 1 : -1
+  // Joint offsets do not change with the pose, so lengths and the hand's
+  // own directions can be read from them whatever the arm is doing.
+  const scale = hand.getWorldScale(vec()).x / root.getWorldScale(vec()).x
+  const local = (v) => v
+  // The hand's own directions: along the palm, across it to the thumb side,
+  // and out of the palm.
+  const fwd = part('Finger2').position.clone()
+  const palmLength = fwd.length() * scale
+  fwd.normalize()
+  const across = part('Finger1').position.clone().sub(part('Finger4').position)
+  across.addScaledVector(fwd, -across.dot(fwd)).normalize()
+  const normal = sign > 0 ? vec().crossVectors(fwd, across) : vec().crossVectors(across, fwd)
+  const size = palmLength / 0.095
+  const me = {
+    side,
+    sign,
+    root,
+    upper,
+    fore,
+    hand,
+    scale,
+    a: fore.position.length() * scale,
+    b: hand.position.length() * scale,
+    size,
+    palmLength,
+    // Where a held surface meets the palm, in along / across / out-of-palm
+    // coordinates from the wrist.
+    palm: [0.74 * palmLength, 0, 0.017 * size],
+    // Between the first two fingertips of an easy hand, in the same
+    // coordinates: where something slim is held.
+    tips: [1.78 * palmLength, 0.012 * size, 0.03 * size],
+    // Half a finger's thickness: bone lines stop this far off a surface.
+    pad: 0.0085 * size,
+    frame: basis(local(fwd.clone()), local(across.clone()), new T.Quaternion()),
+    fwd: local(fwd.clone()),
+    across: local(across.clone()),
+    normal: local(normal.clone()),
+    fingers: [],
+    wraps: new Map(),
+    state: null,
+  }
+  // Finger chains in the hand's own space: where each joint sits and how it
+  // is turned at rest. The last bone has no child, so its tip is estimated.
+  for (let f = 0; f < 5; f++) {
+    const chain = ['', '1', '2'].map((n) => part(`Finger${f}${n}`))
+    if (chain.some((b) => !b)) continue
+    const steps = chain.map((b, i) => ({
+      bone: b,
+      rest: b.quaternion.clone(),
+      offset: b.position.clone(),
+      reach: i < 2 ? chain[i + 1].position.clone() : chain[2].position.clone().multiplyScalar(0.85),
+    }))
+    me.fingers.push({ thumb: f === 0, steps })
+  }
+  me.restTwist = twistAtRest(me, at)
+  return me
+}
+// How far the hand is turned about the forearm in the rest pose, where the
+// skin was bound: the forearm bone takes part of any turn away from this.
+function twistAtRest(me, at) {
+  const s = at(me.upper),
+    e = at(me.fore),
+    w = at(me.hand)
+  const u = e.clone().sub(s).normalize(),
+    f = w.clone().sub(e).normalize()
+  const h = vec().crossVectors(f, u).normalize()
+  const q = me.root
+    .getWorldQuaternion(new T.Quaternion())
+    .invert()
+    .multiply(me.hand.getWorldQuaternion(new T.Quaternion()))
+  return wristAngles(
+    f,
+    h,
+    me.fwd.clone().applyQuaternion(q),
+    me.across.clone().applyQuaternion(q),
+    me.sign,
+  ).twist
+}
+// The wrist as anatomy has it: turn about the forearm (0 with the thumb up
+// and the elbow bent ahead), bend toward the palm (flex, negative is back),
+// and tilt toward the thumb (deviation). `f` is the forearm's direction, `h`
+// the elbow's hinge, `fwd` and `across` the hand's own lines.
+const sw = vec(),
+  ar = vec(),
+  t0 = vec(),
+  tmp = vec()
+export function wristAngles(f, h, fwd, across, sign, out = {}) {
+  const c = clamp(f.dot(fwd), -1, 1),
+    bend = Math.acos(c)
+  sw.crossVectors(f, fwd)
+  const s = sw.length()
+  ar.copy(across)
+  if (s > 1e-6) {
+    sw.multiplyScalar(1 / s)
+    // The thumb line with the bend taken out, to read the turn alone.
+    ar.applyAxisAngle(sw, -bend)
+  } else sw.set(0, 0, 0)
+  t0.crossVectors(f, h)
+  out.twist = Math.atan2(tmp.crossVectors(t0, ar).dot(f), t0.dot(ar))
+  out.bend = bend
+  out.flex = sign * -bend * sw.dot(ar)
+  out.deviation = bend * sw.dot(tmp.crossVectors(f, ar))
+  return out
+}
+
+// Finger turns that close this hand on a round thing of `radius`, cached:
+// the hand always meets the surface the same way, whatever side it comes from.
+function wrap(me, radius, spread = 1) {
+  const id = Math.round(radius * 1000) + ':' + spread
+  if (me.wraps.has(id)) return me.wraps.get(id)
+  // Joint offsets are in the model's own units; bring the rest to them.
+  const k = 1 / me.scale
+  const [pf, pa, pn] = me.palm
+  // The round thing in the hand's space: its axis lies across the palm.
+  const centre = vec()
+    .addScaledVector(me.fwd, pf * k)
+    .addScaledVector(me.across, pa * k)
+    .addScaledVector(me.normal, (pn + radius) * k)
+  const want = (radius + me.pad) * k
+  const off = (p) => {
+    tmp.copy(p).sub(centre)
+    return tmp.addScaledVector(me.across, -tmp.dot(me.across)).length()
+  }
+  const turns = []
+  for (const finger of me.fingers) {
+    let turned = new T.Quaternion(),
+      joint = null,
+      hinge = null
+    const limits = finger.thumb ? [1.25, 0.8, 1.0] : [1.5, 1.75, 1.3]
+    finger.steps.forEach((step, k) => {
+      joint = joint ? joint : step.offset.clone()
+      const base = turned.clone().multiply(step.rest)
+      const dir = step.reach.clone().applyQuaternion(base)
+      // A segment touches with its end or, on something slim, its middle.
+      const gap = (a, axis) => {
+        const to = dir.clone().applyAxisAngle(axis, a)
+        return (
+          Math.min(off(joint.clone().add(to)), finger.thumb ? Infinity : off(joint.clone().addScaledVector(to, 0.5))) - want
+        )
+      }
+      // Toward the thing's axis, square to it.
+      const inward = centre.clone().sub(joint)
+      inward.addScaledVector(me.across, -inward.dot(me.across))
+      // Fingers hinge across the palm and close toward it, every joint
+      // about the line the first one turns on. A thumb lying inside the
+      // thing first swings out of the palm to clear it; after that its
+      // joints close on whatever is there.
+      const within = gap(0, me.across) < 0
+      hinge ??= vec().crossVectors(dir, me.normal).normalize()
+      const axis = !finger.thumb
+        ? hinge
+        : k === 0 && within
+          ? vec().crossVectors(dir, me.normal).normalize()
+          : vec().crossVectors(dir, inward).normalize()
+      // Open (or swing clear) while inside the surface, else close to touch.
+      const way = within && !(finger.thumb && k === 0) ? -1 : 1
+      const most = way < 0 ? 0.5 : limits[k]
+      const clear = (a) => (within ? gap(a, axis) >= 0 : gap(a, axis) <= 0)
+      let best = null
+      for (let a = 0.05; a <= most + 1e-6; a += 0.05) {
+        if (!clear(way * a)) continue
+        let lo = a - 0.05,
+          hi = a
+        for (let i = 0; i < 12; i++) {
+          const mid = (lo + hi) / 2
+          if (clear(way * mid)) hi = mid
+          else lo = mid
+        }
+        best = way * hi
+        break
+      }
+      if (best === null) {
+        // Nothing to touch within reach: stop where it comes nearest.
+        let near = Infinity
+        for (let a = 0; a <= most + 1e-6; a += 0.05) {
+          const d = Math.abs(gap(way * a, axis))
+          if (d < near) {
+            near = d
+            best = way * a
+          }
+        }
+      }
+      best *= spread
+      const now = new T.Quaternion().setFromAxisAngle(axis, best).multiply(base)
+      turns.push({ bone: step.bone, turn: turned.clone().invert().multiply(now) })
+      joint = joint.clone().add(dir.clone().applyAxisAngle(axis, best))
+      turned = now
+    })
+  }
+  me.wraps.set(id, turns)
+  return turns
+}
+
+// Per-candidate scratch.
+const S = vec(),
+  D = vec(),
+  Dn = vec(),
+  P = vec(),
+  W = vec(),
+  E = vec(),
+  pole = vec(),
+  side2 = vec(),
+  b1 = vec(),
+  b2 = vec(),
+  e = vec(),
+  fw = vec(),
+  ac = vec(),
+  u = vec(),
+  f = vec(),
+  h = vec(),
+  away = vec(),
+  angles = {}
+function candidate(me, target, theta, phi, lean, keep) {
+  // The palm faces the axis from angle `theta` around it. The knuckles may
+  // lie a little oblique to the axis (`lean`), as a real grasp does.
+  if (target.flat) {
+    // A hand laid on something: the palm faces `up`; `theta` turns the
+    // hand about that line.
+    e.copy(target.up)
+    ac.copy(b1).multiplyScalar(Math.cos(theta)).addScaledVector(b2, Math.sin(theta))
+  } else {
+    e.copy(b1).multiplyScalar(Math.cos(theta)).addScaledVector(b2, Math.sin(theta))
+    ac.copy(target.up)
+    if (lean) ac.multiplyScalar(Math.cos(lean)).addScaledVector(away.crossVectors(e, target.up), Math.sin(lean))
+  }
+  if (me.sign > 0) fw.crossVectors(ac, e)
+  else fw.crossVectors(e, ac)
+  const [pf, pa, pn] = target.tips ? me.tips : me.palm
+  P.copy(target.at).addScaledVector(e, target.flat ? 0 : -target.radius)
+  W.copy(P).addScaledVector(fw, -pf).addScaledVector(ac, -pa).addScaledVector(e, -pn)
+  D.copy(W).sub(S)
+  const far = D.length(),
+    d = clamp(far, Math.abs(me.a - me.b) + 0.004, me.a + me.b - 0.004)
+  Dn.copy(D).multiplyScalar(1 / Math.max(1e-6, far))
+  const along = (me.a * me.a + d * d - me.b * me.b) / (2 * d),
+    out = Math.sqrt(Math.max(1e-8, me.a * me.a - along * along))
+  // The elbow hangs down and a little out and back; `phi` swings it round.
+  pole.set(me.sign * 0.3, -1, -0.25)
+  pole.addScaledVector(Dn, -pole.dot(Dn)).normalize()
+  side2.crossVectors(Dn, pole)
+  E.copy(S)
+    .addScaledVector(Dn, along)
+    .addScaledVector(pole, out * Math.cos(phi))
+    .addScaledVector(side2, out * Math.sin(phi))
+  u.copy(E).sub(S).normalize()
+  // The wrist the arm can actually reach.
+  W.copy(S).addScaledVector(Dn, d)
+  f.copy(W).sub(E).normalize()
+  h.crossVectors(f, u).normalize()
+  wristAngles(f, h, fw, ac, me.sign, angles)
+  if (keep) return
+  const { flex, deviation, twist } = angles
+  // A relaxed grasp sits a little bent back; sideways tilt is the scarce one.
+  let cost =
+    (flex + 0.22) ** 2 +
+    0.6 * deviation ** 2 +
+    6 * Math.max(0, Math.abs(deviation) - 0.2) ** 2 +
+    0.1 * twist ** 2 +
+    30 * Math.max(0, Math.abs(twist) - 1.35) ** 2 +
+    0.06 * phi * phi +
+    0.8 * lean * lean +
+    200 * Math.max(0, far - d) ** 2
+  // Elbows stay well below the shoulder and outside the ribs, unless the
+  // caller says where this one rests (a sill, a roof edge).
+  if (target.elbow) cost += 40 * E.distanceToSquared(target.elbow)
+  else cost += 5 * Math.max(0, E.y - (S.y - 0.16)) ** 2 + 80 * Math.max(0, E.y - (S.y - 0.03)) ** 2
+  // A side the palm would rather face, for things gripped the same way
+  // every time (a wheel rim from outside).
+  if (target.face) cost += target.facing * (1 - e.dot(target.face))
+  const inside = target.half - me.sign * (E.x - target.middle)
+  if (inside > 0 && E.z < target.front) cost += 90 * inside * inside
+  // The hand never sits between the thing and the mouth it is going to.
+  if (target.mouth) {
+    away.copy(target.mouth).sub(target.at)
+    away.addScaledVector(ac, -away.dot(ac))
+    const span = away.length()
+    if (span > 1e-4) cost += 2.5 * target.sip * Math.max(0, -e.dot(away) / span) ** 2
+  }
+  return cost
+}
+
+// Close `me` on `target`: { at, up, radius } in root space (a point on the
+// axis at grip height, the axis toward the thumb, the surface radius), with
+// optional { mouth, sip }, the body's { middle, half, front } to keep the
+// elbow clear of, and { swing } to hold the elbow near where it hangs.
+// `weight` blends from the pose the bones already hold.
+// Returns what was reached, for callers that move the thing to the hand.
+const Qc = new T.Quaternion(),
+  Qu = new T.Quaternion(),
+  Qf = new T.Quaternion(),
+  Qh = new T.Quaternion(),
+  Ql = new T.Quaternion(),
+  inv = new T.Quaternion(),
+  m = vec()
+export function grasp(me, target, weight = 1, dt = 0) {
+  const { root, upper, fore, hand } = me
+  upper.updateWorldMatrix(true, false)
+  root.worldToLocal(upper.getWorldPosition(S))
+  root.getWorldQuaternion(inv).invert()
+  upper.parent.getWorldQuaternion(Qc).premultiply(inv)
+  target.middle ??= 0
+  target.half ??= 0.13 * me.size
+  target.front ??= 0.12
+  target.sip ??= 0
+  // Any two directions square to the axis.
+  b1.set(1, 0, 0)
+  if (Math.abs(target.up.x) > 0.9) b1.set(0, 0, 1)
+  b1.addScaledVector(target.up, -b1.dot(target.up)).normalize()
+  b2.crossVectors(target.up, b1)
+  let best = Infinity,
+    theta = 0,
+    phi = 0,
+    lean = 0
+  const most = target.flat ? 0 : target.lean ?? 0.3
+  // How far the elbow may swing from where it hangs: all the way for a
+  // thing carried about, little for one held in the same place for hours.
+  const [low, high] = target.swing ?? [-1.5, 1.5]
+  target.facing ??= 0.25
+  const scan = (t0, t1, ts, p0, p1, ps) => {
+    for (const l of most ? [-most, -most / 2, 0, most / 2, most] : [0])
+      for (let t = t0; t <= t1 + 1e-6; t += ts)
+        for (let p = p0; p <= p1 + 1e-6; p += ps) {
+          if (p < low - 1e-6 || p > high + 1e-6) continue
+          const c = candidate(me, target, t, p, l)
+          if (c < best) {
+            best = c
+            theta = t
+            phi = p
+            lean = l
+          }
+        }
+  }
+  scan(-Math.PI, Math.PI - 0.01, Math.PI / 12, low, high, Math.min(0.25, (high - low) / 2))
+  for (const [ts, ps] of [[Math.PI / 36, 0.08], [Math.PI / 108, 0.027]]) {
+    const t = theta,
+      p = phi
+    scan(t - 2 * ts, t + 2 * ts, ts, p - 2 * ps, p + 2 * ps, ps)
+  }
+  // Ease toward the answer so a change of best side is a move, not a cut.
+  const was = me.state
+  if (was && dt > 0 && weight > 0.02) {
+    const k = 1 - Math.exp(-10 * dt)
+    let turn = theta - was.theta
+    turn = Math.atan2(Math.sin(turn), Math.cos(turn))
+    theta = was.theta + turn * k
+    phi = was.phi + (phi - was.phi) * k
+    lean = was.lean + (lean - was.lean) * k
+  }
+  me.state = { theta, phi, lean }
+  candidate(me, target, theta, phi, lean, true)
+  // Biped bones run along X and hinge about Z.
+  basis(u, m.crossVectors(h, u), Qu)
+  basis(f, m.crossVectors(h, f), Qf)
+  // The forearm takes part of the hand's turn so the wrist skin does not wring.
+  let turn = angles.twist - me.restTwist
+  turn = Math.atan2(Math.sin(turn), Math.cos(turn))
+  Qf.multiply(Ql.setFromAxisAngle(m.set(1, 0, 0), 0.55 * turn))
+  basis(fw, ac, Qh).multiply(Ql.copy(me.frame).invert())
+  upper.quaternion.slerp(Ql.copy(Qc).invert().multiply(Qu), weight)
+  fore.quaternion.slerp(Ql.copy(Qu).invert().multiply(Qf), weight)
+  hand.quaternion.slerp(Ql.copy(Qf).invert().multiply(Qh), weight)
+  // A laid hand keeps its fingers easy, as if over something very wide.
+  for (const { bone, turn: q } of wrap(me, target.flat ? target.radius ?? 0.16 : target.radius, target.spread ?? 1))
+    bone.quaternion.slerp(q, weight)
+  const [pf, pa, pn] = target.tips ? me.tips : me.palm
+  return {
+    // How far the thing must move for the palm to be on it.
+    miss: D.copy(W).addScaledVector(fw, pf).addScaledVector(ac, pa).addScaledVector(e, pn).sub(P).clone(),
+    ...angles,
+    theta,
+    phi,
+  }
+}
+// Forget the eased side and swing, for when the hand lets go.
+export const release = (me) => me && (me.state = null)
+
+// Measured on the bones as they are now, for checks and the lab: the wrist's
+// angles, and how each fingertip and the palm sit on a round thing.
+export function reading(me, target) {
+  const { root } = me
+  root.updateMatrixWorld(true)
+  const at = (o) => root.worldToLocal(o.getWorldPosition(vec()))
+  const s = at(me.upper),
+    el = at(me.fore),
+    w = at(me.hand)
+  const uu = el.clone().sub(s).normalize(),
+    ff = w.clone().sub(el).normalize(),
+    hh = vec().crossVectors(ff, uu).normalize()
+  const q = root
+    .getWorldQuaternion(new T.Quaternion())
+    .invert()
+    .multiply(me.hand.getWorldQuaternion(new T.Quaternion()))
+  const out = wristAngles(
+    ff,
+    hh,
+    me.fwd.clone().applyQuaternion(q),
+    me.across.clone().applyQuaternion(q),
+    me.sign,
+    { shoulder: s, elbow: el, wrist: w },
+  )
+  if (!target) return out
+  const from = (p) => {
+    const r = p.clone().sub(target.at)
+    return r.addScaledVector(target.up, -r.dot(target.up)).length() - target.radius
+  }
+  const [pf, pa, pn] = me.palm
+  const palm = w
+    .clone()
+    .addScaledVector(me.fwd.clone().applyQuaternion(q), pf)
+    .addScaledVector(me.across.clone().applyQuaternion(q), pa)
+    .addScaledVector(me.normal.clone().applyQuaternion(q), pn)
+  out.palm = from(palm)
+  out.along = palm.clone().sub(target.at).dot(target.up)
+  out.tips = me.fingers.map(({ steps }) => {
+    const last = steps[2].bone
+    return from(root.worldToLocal(last.localToWorld(steps[2].reach.clone())))
+  })
+  return out
+}

@@ -27,6 +27,7 @@ try {
       ),
     })
   })
+  await p.addInitScript(() => addEventListener('castready', () => (window.castReady = true)))
   await p.goto(server.resolvedUrls.local[0], { waitUntil: 'commit' })
   await p.waitForFunction(() => !!window.check)
   await p.waitForTimeout(1300)
@@ -46,6 +47,18 @@ try {
       await p.locator('#styleCanvas').evaluate((c) => ({ ...c.dataset })),
     )
   }
+  // The default is a ready-made character with no hair, face or clothes
+  // options; the generated figure and its options are one choice away.
+  await p.waitForFunction(() => !!window.castReady)
+  await snap('character')
+  const start = await p.evaluate(() => ({
+    chosen: document.querySelector('[data-character][aria-pressed=true]')?.dataset.character,
+    options: document.querySelectorAll('#options [data-name]').length,
+    note: !!document.querySelector('#fixedLook'),
+  }))
+  if (start.chosen !== 'pf' || start.options || !start.note)
+    throw Error('Default character is not the ready-made traveller: ' + JSON.stringify(start))
+  await p.locator('[data-character=classic]').click()
   for (const [name, gender] of [
     ['man', 2],
     ['woman', 1],

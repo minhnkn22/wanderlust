@@ -49,7 +49,8 @@ for (const bearing of [0, 1.24, -2.78]) {
   assert(dist(p, path.at(-1)) < 0.17)
 }
 const sim = avenueFlow(spec.avenues, lines)
-assert.equal(sim.paths.length, 26)
+assert.equal(sim.paths.length, spec.avenues.routes.length * 2)
+assert.equal(sim.nodes.length, spec.avenues.intersections.length)
 for (const n of sim.nodes) {
   const focus = { ...n.world(2.3, 13), angle: n.bearing }
   const advance = (density) =>
@@ -78,5 +79,5 @@ for (const n of sim.nodes) {
   assert.equal(sim.fleet.length, 0)
 }
 console.log(
-  'Avenues · three rotated fixtures, four mapped junctions, signal holds, crossings, clearance and density passed',
+  `Avenues · three rotated fixtures, ${sim.nodes.length} mapped junctions, signal holds, crossings, clearance and density passed`,
 )

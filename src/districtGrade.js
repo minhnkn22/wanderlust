@@ -17,7 +17,7 @@ function cubic(row, i, u) {
       (c - a + u * (2 * a - 5 * b + 4 * c - d + u * (3 * (b - c) + d - a)))
   )
 }
-export function districtGrade({ grid, samples, rise, fade }, lots, roads = []) {
+export function districtGrade({ grid, samples, rise, fade }, lots, roads = [], runs = []) {
   const [x0, z0, w, h, step] = grid
   if (
     !grid.every(Number.isFinite) ||
@@ -93,15 +93,8 @@ export function districtGrade({ grid, samples, rise, fade }, lots, roads = []) {
   const pads = lots
     .filter((v) => surface(v.x, v.z) > 0)
     .map((v) => ({ ...v.footprint, y: datum(v) }))
-  const streets = lots
-    .filter((v) => v.terrace)
-    .map((v) => ({
-      x: v.x,
-      z: v.z,
-      base: datum(v),
-      ...v.terrace,
-    }))
-  function height(x, z) {
+  // The surveyed surface with levelled junctions, before pads and streets.
+  function level(x, z) {
     let y = surface(x, z)
     const nearby = bins.get(cell(x, z))
     if (nearby)
@@ -115,25 +108,64 @@ export function districtGrade({ grid, samples, rise, fade }, lots, roads = []) {
           y += correction * (1 - blend(Math.sqrt(d2), 4, 24))
         }
       }
+    return y
+  }
+  // A lot keeps its authored grade about the centre and a level lobby.
+  // A run without a grade spans its two end levels. An end that meets an
+  // earlier street on the same axis takes that street's level, so
+  // consecutive and facing runs form one continuous profile.
+  const streets = []
+  for (const v of [...lots.filter((v) => v.terrace), ...runs]) {
+    const facing = v.facing ?? 1,
+      axisX = v.x - facing * v.terrace.axis
+    const s = { ...v.terrace, id: v.id, x: v.x, z: v.z, facing, axisX, bench: !v.run }
+    if (Number.isFinite(s.grade)) s.base = surface(axisX, v.z)
+    else {
+      const [a, b] = [-1, 1].map((side) => {
+        const t = v.z + side * s.span
+        const met = streets.find(
+          (q) =>
+            Math.abs(q.axisX - axisX) < 1.5 &&
+            t > q.z - q.span - 0.5 &&
+            t < q.z + q.span + 0.5,
+        )
+        return met ? met.base + met.grade * (t - met.z) : level(axisX, t)
+      })
+      s.base = (a + b) / 2
+      s.grade = (b - a) / (2 * s.span)
+    }
+    streets.push(s)
+  }
+  const benches = streets.filter((s) => s.bench)
+  function height(x, z) {
+    let y = level(x, z)
     for (const p of pads) {
       const edge = Math.max(Math.abs(x - p.x) - p.w, Math.abs(z - p.z) - p.d)
       if (edge < 23) y = p.y + (y - p.y) * blend(edge, 1, 23)
     }
     // Maintain the street's longitudinal grade through the whole frontage.
     // Bench the lobby behind the threshold, never the street in front.
-    for (const s of streets) {
-      const u = s.x - x,
-        d = z - s.z,
-        a = Math.abs(d)
-      if (a >= s.span + 25 || u > 37 || u < -16) continue
-      const influence =
-        (1 - blend(a, s.span, s.span + 25)) *
-        (1 - blend(u, 18, 37)) *
-        blend(u, -16, -1)
-      const outside = Math.max(blend(u, 0, 1.1), blend(a, 8, 11))
-      y += (s.base + s.grade * d * outside - y) * influence
-    }
+    // Tapers first, then cores, so one run's extrapolation never tilts
+    // the surface inside a neighbour's own length.
+    // A lot's level lobby and threshold outrank any run across the street.
+    const sheltered = benches.some(
+      (q) => Math.abs(z - q.z) < q.span && (q.x - x) * q.facing < 1.1,
+    )
+    for (const core of [false, true])
+      for (const s of streets) {
+        if (sheltered && !s.bench) continue
+        const u = (s.x - x) * s.facing,
+          d = z - s.z,
+          a = Math.abs(d)
+        if (a >= s.span + 25 || u > 37 || u < -16 || a < s.span !== core) continue
+        const influence =
+          (1 - blend(a, s.span, s.span + 25)) *
+          (1 - blend(u, 18, 37)) *
+          blend(u, -16, -1)
+        const outside = s.bench ? Math.max(blend(u, 0, 1.1), blend(a, 8, 11)) : 1
+        y += (s.base + s.grade * d * outside - y) * influence
+      }
     return y
   }
-  return { near, height, grid }
+  return { near, height, grid, streets }
 }

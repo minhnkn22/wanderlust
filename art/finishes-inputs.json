@@ -1,0 +1,81 @@
+{
+ "note": "Inputs for art/finishes.py. Poly Haven publishes its whole library as CC0 1.0 (https://polyhaven.com/license). The API used here carries no licence field and the asset pages were not reachable from the workspace that pinned these files, so the per-asset statement was not re-read in that session.",
+ "license": "CC0-1.0",
+ "api": "https://api.polyhaven.com/",
+ "output": {
+  "side": {
+   "diff": 1024,
+   "nor_gl": 768
+  },
+  "quality": {
+   "diff": 78,
+   "nor_gl": 78
+  }
+ },
+ "scans": {
+  "white_stucco": {
+   "page": "https://polyhaven.com/a/white_stucco",
+   "maps": {
+    "diff": {
+     "source": "Diffuse",
+     "skip": true,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_stucco/white_stucco_diff_1k.jpg",
+     "bytes": 557550,
+     "sha256": "5f2d11f5675ffe679155d8e38ed8eaa9b9972126675641e4977c8a4f905f276b"
+    },
+    "nor_gl": {
+     "source": "nor_gl",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_stucco/white_stucco_nor_gl_1k.jpg",
+     "bytes": 932038,
+     "sha256": "f0d4f34b30093ceca5e58d5168fc06c2f0cd0b81289708aa3eac7d0801bd069d"
+    }
+   },
+   "authors": [
+    "Amal Kumar"
+   ],
+   "millimetres": 1998
+  },
+  "factory_brick": {
+   "page": "https://polyhaven.com/a/factory_brick",
+   "maps": {
+    "diff": {
+     "source": "Diffuse",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/factory_brick/factory_brick_diff_1k.jpg",
+     "bytes": 1018112,
+     "sha256": "3de1dbf92a786ce7785bac87447961f496404cb4f76dc80510f6e967e6577e6a"
+    },
+    "nor_gl": {
+     "source": "nor_gl",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/factory_brick/factory_brick_nor_gl_1k.jpg",
+     "bytes": 1057278,
+     "sha256": "7bb81d1b359f260094faa6afc31454602a912b3aa7d8c08842680459ed3029fc"
+    }
+   },
+   "authors": [
+    "Rob Tuytel"
+   ],
+   "millimetres": 1500
+  },
+  "clay_roof_tiles_02": {
+   "page": "https://polyhaven.com/a/clay_roof_tiles_02",
+   "maps": {
+    "diff": {
+     "source": "Diffuse",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_roof_tiles_02/clay_roof_tiles_02_diff_1k.jpg",
+     "bytes": 903929,
+     "sha256": "227a062b38b170e02c27eaa513dae45dc8bc893a62cbd8d0c08e2c32b381fc25"
+    },
+    "nor_gl": {
+     "source": "nor_gl",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_roof_tiles_02/clay_roof_tiles_02_nor_gl_1k.jpg",
+     "bytes": 990101,
+     "sha256": "1548d3ebce335a4590d9e421556c4189a7b63852c793a568c71b9e533f8b62d5"
+    }
+   },
+   "authors": [
+    "Amal Kumar"
+   ],
+   "millimetres": 2500
+  }
+ }
+}

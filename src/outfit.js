@@ -1,3 +1,4 @@
+import { measured } from './measured'
 import { tailored } from './tailoring'
 import { swatch } from './textiles'
 import { fabric, jeans, pigment, fit, cut, wardrobe } from './identity'
@@ -282,12 +283,12 @@ export function windbreaker(skin, bones, material, uniform = false) {
       trimmed.setAttribute(name, a)
     const a = base.index.array,
       v = base.attributes.position
-    for (let i = 0; i < a.length; i += 3) {
+    for (let i = 0; i < (measured ? 0 : a.length); i += 3) {
       const x = Math.abs(v.getX(a[i])),
         y = v.getY(a[i])
       if (y < 0.13 || (x > 0.48 && y > 1.15)) ids.push(a[i], a[i + 1], a[i + 2])
     }
-    trimmed.setIndex(ids)
+    trimmed.setIndex(measured ? base.index : ids)
     const blazer = tailored(skin, bones, false),
       sport = tailored(skin, bones, true)
     wardrobe.push([coat, crew, blazer, sport, skin, base, trimmed])
@@ -302,7 +303,77 @@ export function windbreaker(skin, bones, material, uniform = false) {
 
 // Use bind-space coordinates for wear, stitching and the water-darkened
 // fabric. This keeps the weave attached even with fully bent knees.
+// One material covers the measured figure. The part attribute selects skin,
+// knit, twill, shoe upper or sole. Coordinates stay in pattern space.
+export function attire(material, look) {
+  const soak = { value: 0 }
+  const color = (c) => (c?.isColor ? c : new T.Color(c ?? 0))
+  const uniforms = {
+    soak,
+    twillTex: { value: swatch('blue').map },
+    twillN: { value: swatch('blue').normalMap },
+    jeans: { value: color(look.dye) },
+    pigment: { value: color(look.skin) },
+    knit: { value: color(look.shirt) },
+    shoe: { value: color(look.shoe ?? 0xe9e6df) },
+    knitOn: { value: look.shirt == null ? 0 : 1 },
+    cutMode: look.fit ? cut : { value: 0 },
+  }
+  material.customProgramCacheKey = () => (look.fit ? 'figureFit' : 'figure')
+  material.onBeforeCompile = (s) => {
+    if (look.fit) tailor(s)
+    Object.assign(s.uniforms, uniforms)
+    s.vertexShader =
+      'attribute float part; varying float vPart; varying vec3 restCloth;\n' +
+      s.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\n restCloth=position; vPart=part;',
+      )
+    s.fragmentShader =
+      'varying float vPart; varying vec3 restCloth; uniform sampler2D twillTex,twillN; uniform float soak,knitOn,cutMode; uniform vec3 jeans,pigment,knit,shoe;\n' +
+      s.fragmentShader.replace(
+        '#include <color_fragment>',
+        `
+     vec3 p=restCloth;
+     float thread=sin((p.x+p.y)*1346.)*sin((p.z-p.y)*1201.);
+     if(vPart<.5){
+       if(p.y>.93 && p.y<1.338+.03*smoothstep(.04,.075,abs(p.x)) && abs(p.x)<.483)discard;
+       diffuseColor.rgb=pigment*vec3(1.1,1.,.95);
+     }else if(vPart<1.5){
+       if(knitOn<.5)discard;
+       float rib=.5+.5*sin(p.y*900.);
+       diffuseColor.rgb=knit*(.9+.05*thread+.05*rib);
+       diffuseColor.rgb*=1.-.1*exp(-abs(p.y-.955)*90.);
+     }else if(vPart<2.5){
+       // A worn top always covers the seat. Hiding it there stops a stride
+       // pushing trouser cloth through the back of a jacket.
+       if(knitOn<.5 && p.z<.01 && p.y>(cutMode>3.5&&cutMode<4.5?.872:.965))discard;
+       float crease=sin(94.*p.y+5.*sin(p.z*21.+p.y*6.))+.5*sin(p.y*133.+p.x*34.);
+       float welt=exp(-abs(p.z+.006)*410.)*smoothstep(.11,.15,abs(p.x));
+       vec3 twill=jeans*(.35+.68*.72)*(.96+.064*thread+.05*crease-.4*welt);
+       vec2 weave=vec2(abs(p.x)*2.54+.117,p.y*3.08+p.z*.29);
+       vec3 tint=texture2D(twillTex,weave).rgb;
+       vec2 nap=texture2D(twillN,weave).xy-.5;
+       twill*=clamp(.41+2.97*tint.g+dot(nap,vec2(.573,.346)),.48,1.72);
+       diffuseColor.rgb=twill;
+     }else if(vPart<3.5){
+       diffuseColor.rgb=shoe*(.93+.05*thread);
+     }else diffuseColor.rgb=vec3(.86,.85,.82);
+     if(vPart>.5)diffuseColor.rgb*=1.-.64*(1.-smoothstep(soak-.06,soak+.016,p.y));
+     #include <color_fragment>`,
+      )
+  }
+  return soak
+}
 export function denim(material, dye = jeans, complexion = pigment) {
+  if (material.userData.measured)
+    return attire(material, {
+      dye,
+      skin: complexion,
+      shirt: null,
+      fit: dye === jeans,
+      shoe: dye === jeans ? 0xe9e6df : 0x23242a,
+    })
   const soak = { value: 0 }
   material.customProgramCacheKey = () =>
     dye === jeans ? 'playerFit' : 'crewFit'

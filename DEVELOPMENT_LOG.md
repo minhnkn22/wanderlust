@@ -1,5 +1,48 @@
 # Wanderlust development log
 
+## Review · avatar changes, seated drinks and long frames on hills
+
+Late loads and the outgoing character could replace or clear the active mouth and carry height. Each load now owns its pose data until selected. The walking and cabin copies share `localRig` and release their own bone textures when removed. The final seated weight-shift sample now permits the drink solver. In focused Chromium checks the 17.3 cm gap after switching closed, and the seated woman's coffee sip measured 15° of wrist bend instead of 73°.
+
+At 54 m/s a 75 ms frame crossed the 3 m snap threshold and left the body up to 11.2 cm off the hill on following frames. Springs now follow the vertical movement shared by all tyres, bounded by the grades along and across the car. The extended hill and shoreline checks passed, including reverse travel, slides, a moving origin, partial verge contact and kerbs.
+
+## People · the chosen character drives, and skin holds together far from the origin
+
+The owner reported an unnatural wrist and arm around a held coffee or water, and a first-person cabin that looked off. Causes, with fixes:
+
+1. **Shards.** Rocketbox avatars were skinned from world-space bone matrices, which reach the GPU as 32-bit floats. At mile 314 the car is 310 km from the origin and a float is good to about 3 cm, so the mesh tore, hands worst. `steady()` in `src/cast.js` keeps each copy's matrices relative to its mesh (largest offset 310 904 m before, 1.6 m after). Applied to every worn avatar and to the new cabin body. The generated Custom figure was not affected.
+2. **Fingers.** In `src/hold.js` a finger joint took its hinge from its own segment; past a right angle the hinge flipped and later joints opened. All joints of a finger now turn on the first joint's line, and a segment may touch with its middle, so a hand closes on a rim or a bottle neck.
+3. **Cabin body.** `src/cabinBody.js` seats the chosen avatar at the wheel in place of the hand-built body in `src/grip.js`, which remains for the Custom figure, while an avatar loads and when it cannot be had. `grip.js` still decides where each hand is and what it holds; the avatar's arms are solved to that with the walking avatar's solver. Chest, shoulders and head are set for driving with the eyes 4 cm ahead of the camera; the head closes to a point from its own eyes. The seat is too far from the wheel for the default woman's arms, so arms are lengthened at the elbow and wrist until the elbow bends, by a fifth at most (1.19 woman, 1.10 man). The solver gained a palm laid flat (`flat`), a grip at the fingertips (`tips`), a preferred side (`face`) and a limit on the elbow's swing (`swing`), which stops a hand on the wheel drifting between two equal poses.
+4. The bridged holding pose was replaced in the previous entry.
+
+Decisions: the camera, seat and `src/play.js` were not touched; `california.test.mjs` now counts the avatar as the visible driver. Merged `claude/trusting-feynman-81sk4d` (hill camera, moon, late avatar): callers of `standIn` cover the rig themselves.
+
+Checks: `npm run lab:cabin-hands` (new, in `lab:check`) measures both defaults in the real game at mile 314 and fails on the built arms and on world-space skinning; it steps frames without drawing and takes about 12 s. Passing with it: `lab/hands.test.mjs`, `lab/rocketbox.test.mjs`, `lab/figure.test.mjs`, `lab/cabin.mjs`, `lab/firstLook.mjs`, `lab/hillRide.mjs`, `lab/frames.mjs`, `lab/opening.mjs`, `lab/creator.mjs`, `california.test.mjs`, `lab/districts.mjs`, `check.mjs`, `npm run build`. Before and after views and what still looks wrong are at the end of [lab/people.md](lab/people.md).
+
+## California Incline jitter and the second moon
+
+**Jitter.** On a hill the chase camera took its pitch from the road 3 m ahead minus the car's sprung height. The corner springs damped against world height, so a steady climb held them behind the road and, above roughly 30 m/s on the Incline, against their 11.3 cm stop. Each uneven frame knocked them on or off it and turned the camera by up to 0.037 rad (2.1 degrees): 26 reversals in one recorded descent on an Apple M2. The camera now compares road with road, and the dampers in `src/suspension.js` work against the climb of the road under the car, with the road moving through each sub-step. The same fix removes a smaller bob at town speed and applies to every graded district and highway verge. `npm run lab:hill` drives steady planes at 8, 24 and 54 m/s with uneven frames and keeps the body within 2 mm of them, and checks that a kerb is still absorbed; the old suspension fails it. All 118 commands of `npm test` pass on the result, run in parallel groups. The speed, not the hill alone, was needed to reproduce it, which is why the fixed views never showed it.
+
+**Moon.** The night photograph contains a moon, fixed to the sun's bearing, and the sky shader drew another at its own. `src/panorama.js` now owns one `moonDir`: the photograph turns so its glow sits behind the disc, and the water uses the same direction for its path. The photograph's overexposed core is rolled off so the disc reads.
+
+## People · hands that hold a drink, solved on the avatar's own arm
+
+Cause of the bent wrist: a held coffee or water took the whole avatar off its captured clips and onto the hidden rig's pose, with the cup placed for the rig's proportions. The avatars' shoulders sit 13 to 20 cm higher than the rig's, so the arm ran nearly straight down to a cup at the rig's waist with the hand cocked 57 to 66 degrees sideways to keep it upright, and a raised rim stopped 11 to 27 cm short of the avatar's mouth.
+
+`src/hold.js` closes a hand on a round thing from the wearer's own measured arm, palm and fingers. It searches the side the hand comes from and the elbow's swing for the straightest wrist, shares the hand's turn with the forearm, and closes each finger until it touches. `src/walker.js` records what each hand holds (`holds`) and asks a worn avatar for its mouth and its carry height; `performer` in `src/cast.js` keeps the body on its clips and solves only the holding arm. Measured after: wrist 12 to 17 degrees, palm on the surface, rim on the mouth. `npm run lab:hands` checks this for the default woman and man and fails on the replaced pose (`?hold=off`). See the end of [lab/people.md](lab/people.md).
+
+## First character screen · the generated figure no longer shows through
+
+Three faults drew the old body on the first screen. It stood in until the avatar downloaded; a first choice that arrived after a second one switched the body back on under the newer avatar; and every change of character took the worn avatar off before the next was ready. `dress()` and the avatar bridge also shared one `visible` flag. `covered()` in `src/walker.js` now decides whether the generated body is drawn, using layers, and `dress()` only picks garments. The player's body is hidden from the moment an avatar is chosen, a worn avatar stays until the next is ready, and the stage says "Loading character…" while empty. If an avatar cannot load, the generated figure returns. Passers-by still swap when their avatar is ready. An avatar that arrives after Custom figure was chosen is discarded without hiding it.
+
+`npm run lab:first-look` holds, reorders and fails the downloads in the real creator; it failed on the previous code in three cases and passes now, with `lab/creator.mjs` and `lab/rocketbox.test.mjs`.
+
+## Regression suite · ready-made player and tree cards
+
+Three checks broke when the baked trees and the ready-made player arrived. `src/treeCards.js` called Vite's `import.meta.glob` at import, which plain Node checks of the houses, trees and wharf cannot run; both calls stay literal for Vite behind an `import.meta.env` test, and the build still carries all four Jacaranda files. `california.test.mjs` expected face options on the default character; it now saves a ready-made choice, then the custom figure with a face, then resets to the default. `lab/districts.mjs` found a real dead end: the barber and clothes shops offered a fitting with nothing in it. The fitting now has **Use custom figure**, which opens that shop's own options; Cancel keeps the ready-made character. The district check covers this in both shopping streets.
+
+Merged `main` (Engine Lab) into the branch. On the merged code, all 117 distinct commands of `npm test` pass on an Apple M2 with Node 22, run four at a time rather than as one serial `npm test`. `npm run build` passes. `npm run test:compare` was not run to completion: it needs `npm run build:compare` and Godot first. No frame rate measured.
+
 ## Engine Lab · Golden Gate Hotel
 
 Built [a playable split view and sequential renderer test](lab/engines/README.md) in a separate optional export. The shared block uses the existing Bush Street terrace, hotel, parked cars, player Model Y, clothed skinned traveler and sampled gait. The test page supplies one camera and controller to Three.js and Godot Web. Both import the same glTF bytes. Vehicle cornering and tire grip reuse production code. Lobby contact, the finite street and driving speed are test approximations. The production route and save system are unchanged.
@@ -9,6 +52,61 @@ The lab exposed differences in material import, texture filtering, focus and ani
 ## Repository continuity
 
 GitHub accepted the source and tag. Its separate release upload endpoint rejected the attachments, so the preserved build and ZIP files have their own archive branch. Follow [the recovery instructions](BACKUP.md) to reconstruct and verify the originals. The checkpoint command only sends committed changes to the verified private repository.
+
+## Region pass · tree baker and Santa Monica Jacarandas
+
+`art/trees/bake.mjs` turns Poly Haven's 3.86 M-triangle Jacaranda into a 3,155-triangle tree (simplified wood, 300 leaf cards from seven reused cluster bakes with colour and normal atlases) plus a two-plate stand-in, 807 kB in all, from pinned inputs and reproducible byte for byte. `grove.at` now takes a species id from `src/builder/trees.json`; Santa Monica plants it on 70% of its street trees with two data keys. Form is clearly better from the driving seat; leaves under about 8 m are softer than the plates they replace, draw calls rise 8–14% in five views, and two of those views pay without showing a Jacaranda. No frame rate, no second region rendered, no palm. Checks passing: `lab/treeCards.test.mjs`, `lab/blockLandscape.mjs`, `node check.mjs`, `npm run build`; `lab/districts.mjs` fails as it did before. [Pairs, costs and limits](lab/region.md).
+
+## People · carried cup at the waist, cabin arms follow the character
+
+The bent wrist on a carried cup came from the shared pose, not the bridge: drinks were carried at hip height beside the thigh. The idle carry now sits at the waist in front (`src/walker.js`); seated and raised positions are unchanged. The avatar bridge gained an elbow swing (`relax`, `src/cast.js`) that makes little visible difference on the cup. In the cabin (`src/grip.js`, still the hand-built first-person body) the elbow now swings to suit the hand, the window hand follows its forearm, and sleeves, legs and skin follow the chosen default character through a `cabin` entry on each variant. No cabin before-captures were kept. Not looked at: walking with a cup, turned wheel, lean, roof reach, the default man in the cabin, any real hardware. Checks run are listed in the commit; [images and open points](lab/people.md).
+
+## People · bridged hands hold what the rig holds
+
+Found the bridged-hand fault: fingers had no rest-direction correction, and matching directions alone left the avatar's wrist away from the rig's. Fingers and the knuckle line are now corrected, a two-bone arm correction brings each wrist to the rig's wrist, and clip-to-bridge changes ease over a third of a second. Checks passing: rocketbox test, opening, frames, creator, stride, `node check.mjs`, `npm run build`. Checked on a carried cup in the lab only. [Images and open points](lab/people.md).
+
+## People · apron staff on avatars
+
+Staff with a shop colour and fixed face wear a street avatar with a painted apron in that colour, through a mask baked per avatar from mesh positions (`art/rocketbox.py`, `apron` in the inputs) and one tinted material in `src/cast.js`. Checks passing: rocketbox test, opening, frames, creator, `node check.mjs`, `npm run build`. Lab view only; not yet looked at behind a counter in the game. [Images and open points](lab/people.md).
+## City build-out · Bush Street blocks and two Santa Monica crossings
+
+Audited both cities: each already drives and walks end to end on generated streets and buildings from the map extract, so the gap was the detailed street layer near the showpieces. The terraced frontage kit became placeable by data (`streetRuns`, either facing, grade fitted to the relief), and `tools/streetRuns.mjs` generated eleven runs that extend the hotel's street to both sides of Bush from Powell to Taylor. Santa Monica gained signalled crossings at Walgrove × Rose and 23rd × Ocean Park and two traffic routes. Map, elevation and photo hosts were blocked, so nothing new was fetched or compared with references: frontage widths and storeys are from mapped footprints, grades from the 32 m grid, and front type, colours, trees, parked cars and the presence of both signals are invented or assumed.
+
+Passing: `node lab/streetRuns.mjs` (new; in `lab:check`), `node lab/builder.mjs`, `node lab/districtRelief.mjs`, `node lab/bakeLanes.mjs --check`, `node lab/avenues.mjs` (now six junctions), `node lab/cityBuildout.mjs` (new; eight walk probes on Bush Street, assisted drives through both new crossings, a crossing on foot, eleven fixed views), `BUSH=walk,auto node lab/north.mjs`, `APPROACH=1 node lab/north.mjs`, `node lab/opening.mjs`, `npm run lab:check` in full, `node check.mjs`, `npm run build`. Failing before and after this change, in this workspace: `BUSH=street node lab/north.mjs` (sole contact 11.2 and 10.4 mm against a 9 mm limit; tires within 1 mm) and `MORNING=1 node lab/north.mjs` (the drive, breakfast, payment and return complete, then the run stops on a console error from a blocked external host). The new routes and signal shift that deterministic drive's timing: it held at three signals with one local recovery before, and at one signal with none after. Full `npm test` not run.
+
+Cost: presented triangles in six fixed Bush Street views rose 34–79% and draw calls 22–142% under software WebGL; no frame rate measured. Standalone build 81,690,757 → 81,700,950 bytes. Open: real-GPU check, reference comparison, cross streets (the kit needs streets along Z), empty rear lots, no dropped kerb at the mapped drive, verifying the two signals. [Audit, evidence and limits](lab/cityBuildout.md).
+
+## People · two default characters
+
+On the owner's direction the default woman keeps the Female_Adult_03 face on her own body (tank top), with fair skin and the trousers repainted as jeans; a default man was added from Male_Adult_07 with a blue blazer, white shirt and beige trousers and darkened hair. Both are recorded repaint steps in `art/rocketbox.py`; the earlier head-on-another-body join was removed. Female_Adult_08 returned to the street (eight street avatars). Checks passing: `node lab/rocketbox.test.mjs` (10 avatars, 10.06 MB), creator, opening, frames, stride, `node check.mjs`, `npm run build`. The man's shirt is not a polo. [Images](lab/people.md).
+
+## Reference region · scanned finishes on the shared building shell
+
+- **Decision.** Put scanned finishes on the one material every generic building already uses, and choose them through façade family data, instead of texturing buildings one by one. `src/builder/finishes.json` registers plaster, brick, clay tile and plain; `src/builder/facades.json` families name a wall surface, a roof surface and an optional masonry share. The surface rides in the existing per-wall attribute, so draw calls and triangles do not change.
+- **Reused.** The shell material, `WallBatch`, the façade recipe, the White Stucco scan already in the game, the benchmark capture, and the hook pattern of the existing lab checks.
+- **Source and rights.** Poly Haven Factory Brick, Clay Roof Tiles 02 and the White Stucco relief map, CC0. Pinned by SHA-256 in `art/finishes-inputs.json`, rebuilt by `python3 art/finishes.py`. The per-asset licence statement could not be re-read: polyhaven.com pages were blocked in the workspace and the API has no licence field.
+- **Checks.** `node lab/finishes.test.mjs` (added to `npm run lab:benchmarks`), façade, road front, block face, house front, builder, frontage, window study, Monterey and Santa Cruz house, public wharf and plaza garden checks, `node check.mjs` and `npm run build` pass. Matched captures at 17 views show identical draw calls and triangles. The script bundle grows by 806,963 bytes. `npm test` was not run in full.
+- **Result and gaps.** Brick and clay tile read clearly at street distance in Santa Monica and Lompoc. Plaster relief is barely visible and Malibu is unchanged. Brick shares and colours are invented. Flat roofs, kerbs and trim on brick buildings are untouched. No CC0 palm exists on Poly Haven or ambientCG; CC0 trees exist only as 1–3.9 million triangle exports and none was adopted. No hardware frame rate. [Pairs and the full reading](lab/region.md).
+
+## People · the player becomes a chosen character
+
+The player now wears a ready-made avatar on the street's clips. Default `p08`: Female_Adult_08's body and clothes with Female_Adult_03's East Asian head and black hair, head skin colour matched to the fair body tone by a recorded converter step. The saved look gained `character`; old saves take the default and keep every other field. The creator opens on a Character row, with the generated figure and all its options under Custom figure. Three avatars added (f03 and f08 reserved for the player, f12 joins the street: seven street avatars). The clip test no longer treats the always-present pack and idle jump state as an action, and wading falls back to the bridge. Checks passing: `node lab/rocketbox.test.mjs` (9 avatars, 8.98 MB; 8 clips), figure, wardrobe, express, frames, creator (updated for the new default), opening, stride, Motion Lab, `node check.mjs`, `npm run build`. Full `npm test` not re-run. Not done: real-hardware play pass, companion, staff. [Images and open points](lab/people.md).
+
+## People · standing idle
+
+Added a procedural standing idle to the shared body: dwell-and-shift weight transfer, pelvis tilt with spine counter, continuous breathing, per-body clocks, and a Stand take in the Motion Lab. Corrected the Motion Lab check's seated ankle height to the measured figure (8.1 cm). Checks: `npm test` passes every step up to `lab/districts.mjs`, which stops on a blocked external image host as before; `node check.mjs`, `node lab/human.mjs`, `node lab/stride.mjs` and `npm run build` pass. Not captured motion; arms remain stiff. No frame rate measured on real hardware. [Note](lab/people.md).
+
+## People and region · rest pose, jacket back, ground probe
+
+Relaxed resting arms; jacket back hangs straight (side hump removed). Merged the fitted CC0 hair, garments and shoes. Inland verge and dry sand gained patch variation. Added a terrain zone probe (`&probe=ground`) after four failed blind shader attempts; it showed the Malibu beach shelf has no shore coordinate or fall, so a tide line needs terrain data. Checks: people, wardrobe, Motion Lab, stride, terrain checks, `node check.mjs` and build pass; full `npm test` last run before the wardrobe merge and stops at `lab/districts.mjs` on a blocked host. Body shapes are in progress in a separate session. [People](lab/people.md), [region](lab/region.md).
+
+## People · ready-made avatar trial
+
+Converted three Microsoft Rocketbox avatars (MIT) and four clips and compared them with the current figures at `?lab=rocketbox`. They are clearly better in body, clothing and motion at about 1 MB and 8.5k triangles each. Not yet used on the street. `node lab/rocketbox.test.mjs` added to `lab:check`; it, `node check.mjs` and the build pass. The body-shapes session was stopped as redundant. [Note](lab/people.md).
+
+## People · passers-by on avatars and clips
+
+Passers-by wear one of six Rocketbox avatars and move on captured walk and idle clips, with the old pose bridged for uncovered actions; `?cast=off` restores the generated figures. A read-only audit found the same hand-rolled pattern in lighting/post, buildings, palms and cars. Checks: rocketbox, figure, wardrobe, express, frames, creator, opening, stride, `node check.mjs` and build pass; full `npm test` not re-run. In-world capture, stride matching, slopes and real-hardware frame rate are open. [Note](lab/people.md).
 
 ## Bush Street · baseline import
 
@@ -25,6 +123,33 @@ This is the first Git snapshot of the working game. Earlier exports are preserve
 A clean source export installed with npm ci, passed the handling suite, built the game and ran the standalone Chromium drive and map without secondary network requests. The retained build includes the Bush Street source note added after the previous preview build. [Restore logs](records/runs/restore).
 
 The import preserves 232 existing run records including temporary test failures, 45 historical export manifests backed by 2,459 verified file hashes, 167 separate review exports and the editable vehicle masters. See the [archive index](records/archive/exports.txt) and [release checksums](records/archive/SHA256SUMS). Generated dependency directories, temporary experiments, private environment settings and retired duplicate builds are excluded.
+
+## People · measured figure
+
+First step of the people upgrade. One CC0 MakeHuman hm08 body now serves the player, pedestrians and staff at its own proportions.
+
+- **Decision.** Keep the earlier rig's joints as pattern space so existing garments, props and motion stay valid, and carry the measured proportions in the bind matrices. A new body shape becomes data from `art/figure.py`.
+- **Source and rights.** MakeHuman core assets at a pinned commit, CC0, hashes in `art/figure-inputs.json`. The Mixamo-derived body is no longer the default but is still shipped for `?body=legacy`.
+- **Checks.** `node lab/figure.test.mjs` added to `npm run lab:check`. `node lab/frames.mjs`, `node lab/creator.mjs` and the production build pass. `npm test` results and the one environment-dependent failure are in [the run logs](records/runs/people).
+- **Gaps.** Faces, eyes and hair are unchanged. Shoes are plainer than before. Trousers and pedestrian shirts are simple shells. The blazer back bulges in side view. No hardware frame rate. `lab/stride.mjs` was already failing and gait metrics were not re-measured. [Before and after pairs and the full list](lab/people.md).
+
+## People · eyes, brows and facial movement
+
+- **Decision.** Use MPFB expression units as per-head morph targets instead of shader bulges and scaled eyeballs. Paint brows and lashes in rest coordinates so they follow the skin.
+- **Source and rights.** MPFB expression targets and the MakeHuman iris texture, both CC0, hashed in `art/expression-inputs.json`.
+- **Checks.** `node lab/express.test.mjs` added to `npm run lab:check`. Figure, frames, creator, opening and build pass.
+- **Gaps.** Waxy skin, no teeth, unchanged hair, fixed catch light, one expression set for all face shapes. [Comparison and limits](lab/people.md).
+
+## Reference region · audit and understory
+
+Audited seven Santa Monica and Malibu views and ranked the weak points. Added a shared low-scrub layer on inland slopes, proven on Malibu, Gaviota and Point Mugu for 1–6% more triangles. Verges, beaches, plant cards and buildings are still open. Teeth, tongue and a skin sheen were added to faces. [Region note](lab/region.md) · [people note](lab/people.md).
+
+## People · fitted hair, garments and shoes
+
+- **Decision.** Take modelled pieces from MakeHuman packs instead of improving the generated shells. Fit each proxy through the figure's own pattern-space solve, merge an outfit into one skinned mesh, and keep outfits as data. Hair reuses the existing head cut path.
+- **Source and rights.** MakeHuman system assets, Shirts 01 and Pants 01, CC0. Each file's own header was checked, because several files in the CC0 packs state AGPL3; those, CC BY files and files with no licence line were skipped. Hashes in `art/wardrobe-inputs.json`, table in [DATA.md](DATA.md).
+- **Checks.** `node lab/wardrobe.test.mjs` added to `npm run lab:check`. Figure, expression, frames, creator, opening and the production build pass. `npm test` result is in [the run logs](records/runs/people).
+- **Gaps.** Crude T-shirt, one body shape for all garments, rigid long hair, no level of detail or hardware frame rate, player hair unchanged, teeth converted but not wired. [Pairs and the full list](lab/people.md).
 
 ### Future entries
 

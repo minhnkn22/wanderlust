@@ -19,7 +19,7 @@ const hooks = registerHooks({
       return source('export function palmAtlas() { return null }')
     if (id === './leafTint')
       return source('export function leafTint() { return 3 }')
-    if (id.startsWith('./') && !id.endsWith('.js'))
+    if (id.startsWith('./') && !id.endsWith('.js') && !id.endsWith('.json'))
       return next(id + '.js', context)
     return next(id, context)
   },

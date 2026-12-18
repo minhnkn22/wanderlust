@@ -1,0 +1,67 @@
+# Handoff · people and reference region
+
+Written 18 December 2026 at the end of a working session. Read AGENTS.md, PROJECT_STATE.md and the top of DEVELOPMENT_LOG.md first; this file says where the work stopped and what to do next.
+
+## Where the work is
+
+- Branch `claude/trusting-feynman-81sk4d`, open as draft pull request #1 on minhnkn22/wanderlust. `main` (Engine Lab, `ee0fa3d`) is merged into the branch. `npm run backup:github` was not run because it pushes `main`; merge the pull request (or run the backup) when you accept the work.
+- `claude/people-wardrobe` is already merged into the branch and can be deleted.
+- A separate session that was building male and female body shapes was stopped before it pushed anything. That approach is superseded.
+
+## Decision taken: ready-made people on captured motion
+
+The hand-built body, garments and pose formulas looked awkward. People are moving to Microsoft Rocketbox avatars (MIT) driven by its captured clips, with the old pose system kept only for actions no clip covers.
+
+| Who | Now |
+| --- | --- |
+| Passers-by | Rocketbox avatar; captured idle, walk, run, seated idle; bridged old pose for other actions |
+| Player | Chosen character: default `pf` (woman) or `pm` (man), any street avatar, or the generated Custom figure |
+| Apron staff with a fixed face | Street avatar with a painted apron in the shop colour |
+| Other staff, companion | Old generated figure, unchanged |
+| First-person cabin body | The chosen avatar, seated and solved onto the wheel (`src/cabinBody.js`); hand-built (`src/grip.js`) for the Custom figure, while loading and offline |
+
+Add `?cast=off` to the game URL for the old passers-by. `?lab=rocketbox` is the comparison page (`&set=street`, `&sit=1`, `&run=1`, `&bridge=idle|walk|sit`, `&cast=off`).
+
+## How it is built
+
+- `art/rocketbox.py` with `art/rocketbox-inputs.json` converts avatars (FBX to GLB, textures to WebP) and packs clips. It needs a checkout of github.com/microsoft/Microsoft-Rocketbox at the recorded commit and the FBX2glTF binary from the godotengine/FBX2glTF releases. Outputs: `src/assets/rocketbox/`, `src/data/rocketbox.json`.
+- `src/cast.js`: `avatar`, `clip` (loaders); `standIn` (bridge that copies the old rig's pose onto an avatar); `performer` (clip blend by gait and sit weight, stride matched to distance, pelvis matched to the seat); `plant` (two-bone leg correction).
+- `src/walker.js`, end of `walker()`: wraps `pose` so qualifying people call the performer after the old pose runs.
+- Checks: `node lab/rocketbox.test.mjs` (in `lab:check`), `node lab/rocketboxView.mjs <url> <dir>` for fixed views.
+
+## Known faults
+
+1. Held coffee and water are solved on the avatar's own arm (`src/hold.js`), on foot and in the driver's seat; `npm run lab:hands` and `npm run lab:cabin-hands` measure them. Door handles, bags, food and smoking on foot are still the bridged pose and were not looked at. In the cabin the chosen avatar now drives (`src/cabinBody.js`), but the seat is far from the wheel: arms are nearly straight and lengthened up to a fifth, the body sits about 25 cm ahead of the backrest, the window arm does not rest on the sill, the cigarette sits at the fingertips, a chip hovers over open fingers, and the watch is gone. Full list at the end of lab/people.md.
+10. Avatars are skinned relative to their own mesh (`steady()` in `src/cast.js`) because world-space bone matrices tore the skin 300 km from the origin. Any new skinned model placed along the route needs the same call; the generated figure does not.
+2. Guests ease over a third of a second between the seated clip and the bridged drinking pose; not yet captured in motion.
+3. Foot sliding is argued from measured stride, not measured on screen. No foot placement on slopes for walking people (street callers pass no ground function).
+4. Eight street avatars only, so repeats show. Avatars load after the first frames; about 10 MB in all, fetched on demand, not in the offline cache.
+9. A ready-made player character has no hair or clothes to change, so the barber and clothes shops offer a switch to the custom figure; held items, courier pack and shore gear still hang on the hidden rig and can sit off the avatar's body.
+5. Turn, start and stop clips are not used: the pose interface carries no intent.
+6. The library has no café or shop uniforms.
+8. Only `src/people.js` passes who a named person presents as (`presents` in the regional pack, values invented); other callers pick any avatar.
+7. First real-hardware pass measured on Apple M2 (Chrome ANGLE Metal, 1280×720, uncapped): Bush Street (454 m) **118.4 FPS** (303 calls, 2.40M tris), Santa Monica Jacarandas + Rocketbox **111.0 FPS** (435 calls, 1.82M tris; faster than legacy passers-by `cast=off` at 104.7 FPS / 469 calls), Santa Monica Rose Ave **106.8 FPS**, Highway 1 coast **71.1 FPS** (501 calls, p95 31.8 ms, CPU/draw-call bound). Still unmeasured on Windows/Intel integrated GPUs.
+
+## Next steps, in order
+
+1. Look at bridged hands on handles, bags, steering and eating in the game; capture the eased clip-to-bridge change in motion.
+2. Pass `presents` from the other callers (regulars, guests, crosswalk, beach and cliff life).
+3. Staff: apron staff now wear avatars with a painted apron (mask baked per avatar). Still to do: look at them in the game, staff without a fixed face, caps and name tags.
+4. Convert more avatars (40 adults available) and add idle variety.
+5. Player: done as a chosen character (`character` in the saved look; defaults `pf`, a repainted Female_Adult_03, and `pm`, a repainted Male_Adult_07; Custom figure keeps the generated one). Fixed `dress()` in `src/identity.js` re-enabling legacy garments (`coat`/`crew`/`blazer`/`sport`) over an already-loaded Rocketbox player avatar. **Owner decision taken for heroes:** port **Unreal MetaHumans (UE 5.6/5.7)** for the default woman (`pf`) and man (`pm`) player heroes first from owner-supplied reference photos (keeping Rocketbox MIT for crowds/staff and Light fallback; UE 5.6+ EULA allows Non-Engine export to Three.js with $0 UE royalties, proprietary Epic terms). Follow [art/metahuman/README.md](art/metahuman/README.md) once the owner provides reference photos / raw UE LOD2–LOD3 exports. Companion follows after the player pair.
+6. Retire `?body=legacy`, the measured figure and wardrobe once nothing uses them.
+
+## Reference region (Santa Monica and Malibu)
+
+See `lab/region.md`. Added: slope understory, verge grass clumps, patchy verge ground, sand variation, and a terrain probe (`PROBE=ground` on `lab/benchmarks/capture.mjs`, or `&probe=ground`). The Malibu beach is a level shelf with no shore coordinate, so a tide line needs terrain data. Understory adds about 17 draw calls a view.
+
+**Open decision for the owner: Santa Monica street trees.** 70% now use a baked Poly Haven Jacaranda (`art/trees/`, `src/treeCards.js`, step nine in `lab/region.md`). Form is clearly better; leaves are softer than the old ones up close, the green is deeper than its neighbours, no blossom, +8–14% draw calls and about 1.1 MB. Delete `species` and `speciesShare` under `streetTrees` in `src/builder/districts/sm.json` (and the matching asserts in `lab/treeCards.test.mjs`) to go back. No palm baked yet; other regions' roadside trees come from code with hardcoded plate numbers (`src/crossRoads.js`) and need moving to data before species can reach them.
+
+Scanned brick and clay tile now reach generic buildings through façade family data (`src/builder/finishes.json`, `src/finishes.js`; step seven in `lab/region.md`). Plaster relief is barely visible, Malibu is unchanged, and no CC0 palm or browser-ready tree was found (step eight).
+
+An audit of other hand-rolled visuals ranked the likely gains: (1) ambient occlusion, cascaded shadows and anti-aliasing from three.js addons, after confirming what `src/film.js` already does; (2) scanned façade, roof and paving materials on the existing building recipes; (3) real tree and palm models near the camera. No free realistic car set was found. Licences named in that audit were not verified except Poly Haven CC0.
+
+## Verification state
+
+- Passing at the last commits: `node lab/hands.test.mjs`, `node lab/cabinHands.test.mjs`, `node lab/hillRide.mjs`, `node lab/firstLook.mjs`, `node lab/rocketbox.test.mjs`, `lab/treeCards.test.mjs`, `lab/blockLandscape.mjs`, cabin, figure, wardrobe, express, frames, creator, opening, stride, outings, companion, Motion Lab, `node check.mjs`, `npm run build`.
+- Every command in `npm test` passes on the merged branch, including `california.test.mjs` and `lab/districts.mjs`, on an Apple M2 with normal network access. `npm run build` passes. In the cloud workspace `lab/districts.mjs` stopped on a blocked external image host.

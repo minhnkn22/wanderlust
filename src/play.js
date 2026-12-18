@@ -137,6 +137,7 @@ import { sleep } from './rest'
 import { landingSpray } from './landing'
 import { clearanceHit, arc, planReturn, manoeuvre } from './recovery'
 import { motionLab } from './motionLab'
+import { wardrobeLab } from './wardrobeLab'
 import {
   worldAt,
   landing,
@@ -187,6 +188,8 @@ import { kiosk, nearestStop } from './services'
 import { trackingRig, photograph } from './tracking'
 import { wheelSpray } from './spray'
 import { drivingLights } from './environment'
+import { scanDetail } from './finishes.js'
+import { treeDetail } from './treeCards.js'
 import './style.css'
 import { classic } from './main'
 import * as T from 'three'
@@ -222,6 +225,10 @@ import { dashboard, tripHUD, planner } from './tripUI'
 if (new URLSearchParams(location.search).get('lab') === 'tokyo') surveyLab()
 else if (new URLSearchParams(location.search).get('lab') === 'human')
   motionLab()
+else if (new URLSearchParams(location.search).get('lab') === 'wardrobe')
+  wardrobeLab()
+else if (new URLSearchParams(location.search).get('lab') === 'rocketbox')
+  import('./rocketboxLab.js').then((m) => m.rocketboxLab())
 else if (new URLSearchParams(location.search).has('classic')) {
   classic()
   el('panel')
@@ -2972,6 +2979,8 @@ function explore() {
     store.clear()
     close()
     if (area) scene.remove(area.group)
+    // A place first built on Light graphics keeps the cheap atlas plates.
+    treeDetail(trip.graphics !== 2)
     area = areas[id] ??=
       id === 'route'
         ? highwayWorld()
@@ -6286,7 +6295,7 @@ function explore() {
                     p.x - 3 * Math.sin(angle),
                     p.z - 3 * Math.cos(angle),
                   ) -
-                    roadLift) /
+                    area.height(p.x, p.z)) /
                     3,
                 )
               : Math.atan(slope * Math.cos(angle - gradeHeading))) +
@@ -6421,6 +6430,8 @@ function explore() {
   let sum = 0,
     count = 0
   function renderView() {
+    scanDetail(!(trip.graphics === 2 || (trip.graphics === 0 && economyMode)))
+    treeDetail(!(trip.graphics === 2 || (trip.graphics === 0 && economyMode)))
     present(
       scene,
       camera,

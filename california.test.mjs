@@ -128,8 +128,12 @@ try {
  window.cameraModeForTest=(v)=>{view=v;pitchView=orbit=intro=0;rig.reset()}
  window.occupant=()=>{
     const face=inside.root.getObjectByName('Driver')
-    return {visible:face.visible && inside.root.visible, seated:inside.root.parent===ride.body,walking:avatar.root.visible}
+    // The driver seen from outside: the chosen avatar once it has loaded, the built head until then.
+    return {visible:(face.visible || inside.figure.shown) && inside.root.visible, seated:inside.root.parent===ride.body,walking:avatar.root.visible}
  }
+ window.occupantSkinVisible=()=>avatar.skin.material.visible
+ window.occupantAvatar=()=>!!avatar.root.getObjectByName('Bip01')
+ window.legacyGarmentsVisible=()=>avatar.skin.children.filter(o=>o.isMesh&&o.visible&&o.layers.mask).length
  window.positionAt=(u,v,dir=Math.PI/2)=>{
   const a=along(nearestStop(p.s))
   p.x=a.x+u*Math.cos(a.angle)+v*Math.sin(a.angle)
@@ -459,18 +463,41 @@ try {
   await page.locator('#discardStyle').click()
   assert.equal((await step()).paint, first.paint)
   await key('8')
+  // Ready-made characters have no face options. The custom figure does.
+  assert.equal(
+    await page
+      .locator('#options [data-character][aria-pressed=true]')
+      .getAttribute('data-character'),
+    'pf',
+  )
+  assert.equal(await page.locator('#options [data-style-option]').count(), 0)
+  await page.locator('#options [data-character=pm]').click()
+  await page.locator('#saveStyle').click()
+  const savedStyle = () =>
+    page.evaluate(() => JSON.parse(localStorage.getItem('coastline.style.v1')))
+  assert.equal((await savedStyle()).character, 'pm')
+  // Wait for the Rocketbox avatar to mount, then save again so dress() runs
+  // with the same ready-made character; legacy garments must stay hidden.
+  await page.waitForFunction(() => window.occupantAvatar())
+  await key('8')
+  await page.locator('#saveStyle').click()
+  assert.equal(await page.evaluate(() => window.legacyGarmentsVisible()), 0)
+  await key('8')
+  await page.locator('#options [data-character=classic]').click()
   await page.locator('#options [title="Kai"]').click()
   await page.locator('#styleStudio[open] #editCar').click()
   await page.locator('#plateText').fill('pch 101')
   await page.locator('#saveStyle').click()
-  const style = await page.evaluate(() =>
-    JSON.parse(localStorage.getItem('coastline.style.v1')),
-  )
+  assert.equal(await page.evaluate(() => window.occupantSkinVisible()), true)
+  assert.equal(await page.evaluate(() => window.legacyGarmentsVisible()) > 0, true)
+  const style = await savedStyle()
+  assert.equal(style.character, 'classic')
   assert.equal(style.face, 3)
   assert.equal(style.plate, 'PCH 101')
   await key('8')
   await page.locator('#resetStyle').click()
   await page.locator('#saveStyle').click()
+  assert.equal((await savedStyle()).character, 'pf')
   console.log('Driver, plate and paint save, cancel and reset')
   console.log('Driver exits and returns to Model Y')
   await page.locator('#satellite').click()

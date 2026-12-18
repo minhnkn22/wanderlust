@@ -1,6 +1,9 @@
 // Independent sprung corner heights in world metres. Project their mean,
 // pitch and bank onto a rigid chassis. Each hub takes up the residual until
 // it hits its rebound or compression stop. Wheels are in the car frame.
+// Dampers work against the climb of the road under the car, not against world
+// height: otherwise a steady hill at speed holds every spring at its stop and
+// uneven frames knock it on and off.
 export function suspension(wheels) {
   const corners = wheels.map((wheel) => ({
     wheel,
@@ -18,10 +21,12 @@ export function suspension(wheels) {
       return null
     }
     const snap = lastX === undefined || Math.hypot(a.x - lastX, a.z - lastZ) > 3
-    lastX = a.x
-    lastZ = a.z
     const sn = Math.sin(a.angle),
       cs = Math.cos(a.angle)
+    const dx = snap ? 0 : a.x - lastX,
+      dz = snap ? 0 : a.z - lastZ
+    lastX = a.x
+    lastZ = a.z
     const n = Math.max(1, Math.ceil(dt * 120)),
       h = dt / n
     let y = 0,
@@ -31,14 +36,38 @@ export function suspension(wheels) {
       right = 0,
       width = 0,
       length = 0
+    // Move the spring frame by only the rise shared by all four tyres.
+    // Their sampled heights already include slides, verge blending and
+    // the route's moving vertical origin. A kerb under one axle stays
+    // suspension travel. Store velocity relative to this moving frame so
+    // a snap doesn't leave the body standing still on a climbing road.
+    let low = Infinity, high = -Infinity, along = 0, across = 0
     for (const k of corners) {
-      const target = (k.ground =
-        mix * terrain(a.x + k.x * cs + k.z * sn, a.z - k.x * sn + k.z * cs))
+      k.before = k.ground
+      k.ground =
+        mix * terrain(a.x + k.x * cs + k.z * sn, a.z - k.x * sn + k.z * cs)
       if (snap) {
-        k.y = target
+        k.y = k.before = k.ground
         k.v = 0
       }
+      low = Math.min(low, k.ground - k.before)
+      high = Math.max(high, k.ground - k.before)
+      along += Math.sign(k.z) * k.ground
+      across += Math.sign(k.x) * k.ground
+      width += Math.abs(k.x)
+      length += Math.abs(k.z)
+    }
+    // A long frame can cross a whole kerb. Only follow as much common
+    // movement as the longitudinal and lateral grades can account for.
+    const limit = Math.abs((dx * sn + dz * cs) * along / length) +
+      Math.abs((dx * cs - dz * sn) * across / width)
+    const rise = Math.max(-limit, Math.min(limit, Math.max(0, low) + Math.min(0, high)))
+    for (const k of corners) {
+      k.y += rise
+      k.before += rise
       for (let i = 0; i < n; i++) {
+        // The road passes under the wheel through the whole frame.
+        const target = k.before + ((k.ground - k.before) * (i + 1)) / n
         const compression = target - k.y
         k.v += (compression * 153 - k.v * (k.v > 0 ? 15 : 19)) * h
         k.y += k.v * h
@@ -52,8 +81,6 @@ export function suspension(wheels) {
       else rear += k.y
       if (k.x < 0) left += k.y
       else right += k.y
-      width += Math.abs(k.x)
-      length += Math.abs(k.z)
     }
     const pitch = Math.atan((front - rear) / length),
       bank = Math.atan((right - left) / width)

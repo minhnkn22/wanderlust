@@ -22,7 +22,7 @@ import dampURL from './assets/damp_beach_sand.webp?inline'
 import vergeURL from './assets/gravel_road.webp?inline'
 import patchURL from './assets/asphalt_06.webp?inline'
 import wornURL from './assets/worn_asphalt.webp?inline'
-import plasterURL from './assets/white_stucco.webp?inline'
+import { finishShell } from './finishes.js'
 import roadNURL from './assets/worn_asphalt_n.webp?inline'
 import sandNURL from './assets/coast_sand_02_n.webp?inline'
 import { forecast, wet, cover } from './weather'
@@ -55,7 +55,6 @@ const aerialTex = texture(aerialURL),
   vergeTex = texture(vergeURL),
   patchTex = texture(patchURL),
   wornTex = texture(wornURL),
-  plasterTex = texture(plasterURL),
   roadNTex = texture(roadNURL),
   shellFine = texture(shellN),
   shellTone = texture(shellA),
@@ -191,6 +190,11 @@ landscape.onBeforeCompile = (shader) => {
 const shadeTerrain = landscape.onBeforeCompile
 landscape.onBeforeCompile = (shader) => {
   shadeTerrain(shader)
+  if (
+    globalThis.location &&
+    new URLSearchParams(location.search).get('probe') === 'ground'
+  )
+    shader.fragmentShader = '#define GROUND_PROBE\n' + shader.fragmentShader
   shader.fragmentShader = shader.fragmentShader.replace(
     '#include <normal_fragment_maps>',
     '#include <normal_fragment_maps>\n' + terrainNormals,
@@ -221,26 +225,24 @@ export const buildings = new T.MeshLambertMaterial({
 })
 buildings.onBeforeCompile = (shader) => {
   shader.uniforms.night = nighttime
-  shader.uniforms.stucco = { value: plasterTex }
-  shader.vertexShader =
-    'varying vec3 facade;\n' +
-    shader.vertexShader.replace(
-      '#include <begin_vertex>',
-      '#include <begin_vertex>\n facade=position;',
-    )
+  // Plane frame, scanned relief and albedo share: see finishes.js.
+  finishShell(shader)
   shader.fragmentShader =
-    'uniform sampler2D stucco; varying vec3 facade; uniform float night;\n' +
+    'uniform float night;\n' +
     shader.fragmentShader.replace(
       '#include <opaque_fragment>',
       `
-   vec3 face=abs(normalize(cross(dFdx(facade),dFdy(facade))));
-   vec2 wall=vec2(facade.x*face.z+facade.z*face.x,facade.y);
+   vec2 wall=shellUV;
+   float upward=abs(shellN.y);
    float plaster=texture2D(stucco,wall*.376).r;
    float bleaching=texture2D(stucco,wall*.081).r;
-   float timber=step(.09,vColor.r-vColor.g)*step(vColor.b,.118);
+   bool scanned=shellScan&&shellCode>1.5&&shellCode<6.5;
+   float timber=scanned?0.:step(.09,vColor.r-vColor.g)*step(vColor.b,.118);
    float slat=smoothstep(.015,.042,abs(fract(wall.y*6.7)-.5));
    float occ=mix(.56,1.,smoothstep(-.12,.72,facade.y));
-   outgoingLight*=mix(1.,(.24+plaster*.78+bleaching*.36)*mix(1.,.72+.28*slat,timber)*occ,1.-face.y);
+   vec3 coat=vec3((.24+plaster*.78+bleaching*.36)*mix(1.,.72+.28*slat,timber)*occ);
+   if(scanned)coat=shellTone*(.82+.36*bleaching)*mix(occ,1.,upward);
+   outgoingLight*=mix(vec3(1.),coat,scanned?1.:1.-upward);
    if(distance(vColor.rgb,vec3(.708,.371,.178))<.025){
      outgoingLight+=vec3(1.,.58,.199)*night*1.18;
    }

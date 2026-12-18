@@ -149,7 +149,22 @@ export const terrainTone = /* glsl */ `
   // Fine bedding and darker recesses in the cliff at road scale.
   land*=1.+rockBand*rightOfWay*clamp(.52*(crust-.43)+.068*layer+.42*hollow-.26*seam,-.32,.32);
   land*=mix(vec3(1.),vec3(.69,.711,.76),landRain*(1.-wetShore)*.81);
+  // Stride-sized patches of dry thatch and darker fines on the inland verge.
+  float vergeNoise=.5+1.6*(texture2D(brushTex,fineXZ*47.).g-texture2D(brushTex,fineXZ*47.+vec2(.37,.61)).g)+.8*(texture2D(brushTex,fineXZ*211.).g-texture2D(brushTex,fineXZ*211.+vec2(.53,.29)).g);
+  float vergeZone=smoothstep(3.6,6.,district.x)*(1.-smoothstep(17.,26.,district.x))*smoothstep(.8,.97,grade)*(1.-sandWeight);
+  float thatch=vergeZone*smoothstep(.52,.7,vergeNoise)*smoothstep(5.,8.5,district.x);
+  land=mix(land,land*vec3(.7,.76,.42)+vec3(.01,.012,0.),thatch*.85);
+  land*=1.-vergeZone*.3*smoothstep(.46,.24,vergeNoise);
+  // Dry sand: wind-sorted drifts a few metres across and trodden hollows
+  // near the camera, so a flat beach shelf is not one even tone.
+  float drift=.5+1.7*(texture2D(brushTex,fineXZ*61.).g-texture2D(brushTex,fineXZ*61.+vec2(.41,.17)).g);
+  float tread=.5+2.2*(texture2D(brushTex,fineXZ*613.).g-texture2D(brushTex,fineXZ*613.+vec2(.31,.53)).g);
+  land*=1.+sandWeight*(.2*(smoothstep(.3,.7,drift)-.5)-.2*smoothstep(.56,.8,tread)*(1.-smoothstep(20.,75.,d)));
   diffuseColor.rgb*=max(vec3(.002),land);
+  #ifdef GROUND_PROBE
+  // Lab probe: red sand weight, green height in 2 m bands, blue sea side.
+  diffuseColor.rgb=vec3(sandWeight,fract(terrainP.y*.5),coastal.z);
+  #endif
 `
 
 // Reconstruct the surface gradient in the non-rotating world frame. Its

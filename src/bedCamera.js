@@ -32,6 +32,7 @@ export function bedCamera(action, frame, avatar, camera, time, lift = 0) {
     avatar.bones[side + 'ForeArm'].rotation.set(0, -sign * 0.12, 0)
   }
   avatar.bones.Spine.rotation.x -= 0.028 + 0.01 * Math.sin(1.7 * time)
+  avatar.sync?.()
   camera.position.set(eye.x, 2.38 + dy, eye.z)
   camera.lookAt(gaze.x, 1.03 + dy, gaze.z)
   camera.fov = 47

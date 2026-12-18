@@ -1,0 +1,14 @@
+{
+  "note": "Input for tools/streetRuns.mjs. District metres. Bush Street axis and the hotel-side frame repeat the 775 Bush Street lot. Block intervals are read from the mapped sidewalk lines and footprint ends in src/data/sf.json. Wall colours are invented.",
+  "walls": ["ac715f", "bd9b8e", "d3ac9a", "c9b79c", "8f9aa3", "b7a48a", "d8cdb8", "a3876f", "9c8f86"],
+  "streets": [
+    {
+      "id": "bush",
+      "axis": 2082.7,
+      "sides": [
+        {"facing": 1, "front": 2091.8, "curb": 3.35, "blocks": [["700", -390, -310], ["800", -244, -118]]},
+        {"facing": -1, "front": 2072.1, "curb": 4.85, "blocks": [["700", -390, -310], ["700w", -310, -268], ["800", -244, -118]]}
+      ]
+    }
+  ]
+}

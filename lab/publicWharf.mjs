@@ -25,7 +25,7 @@ const hooks = registerHooks({
           '; export const nighttime={value:0},buildings=new T.MeshLambertMaterial({side:T.DoubleSide})',
       )
     if (id === './weather') return stub('export const seaWind={value:0}')
-    if (id.startsWith('./') && !id.endsWith('.js'))
+    if (id.startsWith('./') && !id.endsWith('.js') && !id.endsWith('.json'))
       return next(id + '.js', context)
     return next(id, context)
   },

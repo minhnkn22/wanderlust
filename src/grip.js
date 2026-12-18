@@ -1,6 +1,6 @@
 import { swatch } from './textiles'
 import { gesture, smokePose, ease } from './rituals'
-import { fabric as customJacketTone, jeans, pigment } from './identity'
+import { fabric as customJacketTone, jeans, pigment, sleeves } from './identity'
 import { snackRack, taste, animateDrink } from './refreshments'
 import { skinMaterial } from './skin'
 import { cigarette, lighter } from './ember'
@@ -8,6 +8,7 @@ import * as T from 'three'
 import { unpack } from './meshkit'
 import rig from './assets/grip.bin?inline&url'
 import { paint } from './geometry'
+import { cabinBody } from './cabinBody'
 
 function poses() {
   const buf = unpack(rig).buffer,
@@ -81,8 +82,16 @@ export function driver({
   light,
   rubber,
   skin,
+  rim,
 }) {
   const palm = poses()
+  // The chosen ready-made character, when there is one. Everything below
+  // still decides where each hand is and what it holds; the figure's own
+  // arms are then solved to that, and the built arms stay hidden.
+  const figure = cabinBody(arms, wheel, rim)
+  const eye = vec(-0.394, 1.34, 0.252)
+  let bodyRoll = 0,
+    seatedOnce = false
 
   const cloth = new T.MeshStandardMaterial({ roughness: 0.91 })
   // Preserve the dye selected in the studio while carrying the weave
@@ -112,6 +121,9 @@ export function driver({
   dress(denim, 'blue', 2.1, 2.7, 0.58)
   denim.color.set(0x30415c)
   cloth.color = customJacketTone
+  const arm = new T.MeshStandardMaterial({ roughness: 0.62 })
+  arm.color = pigment
+  arm.userData.cabinOnly = true
   denim.color = jeans
   const face = paint(160, 160, (c) => {
     c.fillStyle = '#111923'
@@ -144,7 +156,9 @@ export function driver({
     arms.add(upper)
     const shape = (parent, mat, profile) =>
       item(sleeve(profile), mat, 0, 0, 0, parent)
-    shape(upper, cloth, [
+    const covers = []
+    const bareSkin = []
+    bareSkin.push(shape(upper, cloth, [
       [-0.12, 0.01],
       [0, 0.059],
       [0.09, 0.069],
@@ -154,8 +168,8 @@ export function driver({
       [0.83, 0.078],
       [1, 0.073],
       [1.1, 0.036],
-    ])
-    shape(fore, cloth, [
+    ]))
+    bareSkin.push(shape(fore, cloth, [
       [-0.13, 0.001],
       [-0.1, 0.046],
       [0.08, 0.061],
@@ -166,23 +180,49 @@ export function driver({
       [0.53, 0.052],
       [0.57, 0.048],
       [0.6, 0.045],
-    ])
-    shape(fore, black, [
+    ]))
+    covers.push(shape(fore, black, [
       [0.57, 0.049],
       [0.58, 0.05],
       [0.65, 0.046],
       [0.665, 0.046],
       [0.67, 0.039],
-    ])
+    ]))
     // Ribbing and the turned-back seam at the cuff.
     for (let i = 0; i < 5; i++)
-      shape(fore, i === 3 ? rubber : cloth, [
+      covers.push(shape(fore, i === 3 ? rubber : cloth, [
         [0.578 + i * 0.016, 0.048 - i * 0.0008],
         [0.584 + i * 0.016, 0.05 - i * 0.0008],
         [0.59 + i * 0.016, 0.048 - i * 0.0008],
-      ])
+      ]))
     const wrist = new T.Group()
     arms.add(wrist)
+    // Bare arms are their own smooth shapes, not thinned sleeves.
+    const bareArm = [
+      shape(upper, arm, [
+        [-0.1, 0.008],
+        [-0.03, 0.034],
+        [0.1, 0.038],
+        [0.45, 0.042],
+        [0.8, 0.046],
+        [1, 0.047],
+        [1.1, 0.03],
+      ]),
+      shape(fore, arm, [
+        [-0.1, 0.006],
+        [-0.04, 0.033],
+        [0.06, 0.04],
+        [0.2, 0.042],
+        [0.4, 0.036],
+        [0.58, 0.03],
+        [0.72, 0.027],
+      ]),
+    ]
+    sleeves.wearers.add((bare) => {
+      for (const o of covers) o.visible = !bare
+      for (const o of bareSkin) o.visible = !bare
+      for (const o of bareArm) o.visible = bare
+    })
     if (s < 0) {
       shape(wrist, black, [
         [-0.017, 0.035],
@@ -273,8 +313,9 @@ export function driver({
       0.047,
       leg,
     ).rotation.x = 0.23
-    return { s, hand, mesh, fore, upper, wrist, leg, axis }
+    return { s, hand, mesh, fore, upper, wrist, leg, axis, swing: 0 }
   })
+  for (const wear of sleeves.wearers) wear(sleeves.bare)
   // The shoulder line follows the player's head out of the window.
   const torso = new T.Group()
   arms.add(torso)
@@ -344,8 +385,10 @@ export function driver({
   let lift = 0,
     reach = 0,
     smoke = 0
-  return (t, inside, time, dt, look, action, exterior, detail) => {
-    torso.visible = inside
+  const frame = (t, inside, time, dt, look, action, exterior, detail) => {
+    const worn = figure.ready && (inside || !!t.roof)
+    figure.show(worn)
+    torso.visible = inside && !worn
     hood.visible = exterior || !!t.lean
     lean.set(t.lean ? -0.344 : 0, t.lean ? -0.058 : 0, t.lean ? -0.1 : 0)
     lean.x += (t.sway || 0) * 0.68
@@ -432,13 +475,50 @@ export function driver({
     const facing = T.MathUtils.smoothstep(Math.cos(look), 0.65, 0.95)
     const draw = smoke * facing * ignition.lift * (1 - 0.67 * ignition.light)
     lift += ((t.lean || t.roof ? 0 : draw) - lift) * relax(14)
-    for (const { s, hand, mesh, fore, upper, wrist, leg, axis } of pair) {
+    if (worn) {
+      // Eyes at the camera: seated, out of the window or up through the roof.
+      const to = t.roof
+        ? vec(-0.1, 2.126 + 0.258 * (t.hatch || 0), 0.236)
+        : t.lean && !exterior
+          ? vec(-1.145, 1.425, 0.132)
+          : vec(
+              -0.394 + (t.sway || 0),
+              1.34 + (t.eyeHeight || 0) + (t.bodyLift || 0),
+              0.252 + (t.surge || 0),
+            )
+      const ease = seatedOnce ? 1 - Math.exp(-12 * dt) : 1
+      seatedOnce = true
+      eye.lerp(to, ease)
+      bodyRoll += ((t.lean && !t.roof ? 0.6 : 0) - bodyRoll) * ease
+      const pedal = t.pedal || 0
+      figure.seat(
+        eye,
+        bodyRoll,
+        time,
+        !exterior,
+        t.roof
+          ? [vec(-0.2, 0.62, 0.25), vec(0, 0.62, 0.25)]
+          : [
+              vec(-0.539, 0.32, -0.47),
+              vec(
+                -0.251 - 0.017 * Math.max(0, -pedal),
+                0.32 - 0.009 * pedal,
+                -0.47 - 0.015 * Math.abs(pedal),
+              ),
+            ],
+        !!t.roof,
+        exterior ? 0.24 * wheel.rotation.z + 0.053 * Math.sin(0.84 * time) + (t.shoulderCheck || 0) : 0,
+        t.roof ? 0 : 0.16 * T.MathUtils.clamp(wheel.rotation.z, -0.75, 0.75),
+      )
+    }
+    for (const arm of pair) {
+      const { s, hand, mesh, fore, upper, wrist, leg, axis } = arm
       const left = s < 0,
         out = left ? reach : 0
       const visible = inside || t.roof || (left && t.arm)
       // In chase view the front seat and door hide the fingers and
       // controls. Skip these dense parts until the camera swings around.
-      leg.visible = inside && !exterior
+      leg.visible = inside && !exterior && !worn
       if (!left && leg.visible) {
         const pedal = t.pedal || 0
         leg.rotation.y = 0.082 * Math.max(0, -pedal)
@@ -447,9 +527,12 @@ export function driver({
         leg.position.z = -0.015 * Math.abs(pedal) + leg.rotation.y * -0.295
       }
       const close = visible && (!exterior || detail)
-      hand.visible = fore.visible = wrist.visible = close
-      upper.visible = close && !t.roof
-      if (!close) continue
+      // The cigarette hangs on the left hand's frame, so that stays.
+      hand.visible = close || worn
+      mesh.visible = !worn
+      fore.visible = wrist.visible = close && !worn
+      upper.visible = close && !t.roof && !worn
+      if (!close && !worn) continue
       // Slide the grip past the thumb pads at full lock instead of crossing wrists.
       const roll =
         T.MathUtils.clamp(wheel.rotation.z, -0.75, 0.75) +
@@ -552,15 +635,75 @@ export function driver({
       const pole = vec(s * 0.31, -1, 0.09)
       pole.addScaledVector(ray, -ray.dot(pole)).normalize()
       const along = (d * d + 0.348 ** 2 - 0.308 ** 2) / (2 * d)
+      const spread = Math.sqrt(Math.max(0.001, 0.348 ** 2 - along * along))
+      // The forearm leaves a relaxed hand along `home` (measured on the
+      // wheel). Swing the elbow around the shoulder-hand line to where the
+      // wrist bends least, held near its hanging position.
+      const home = vec(-s * 0.1, -0.75, 0.66).normalize().applyQuaternion(hand.quaternion)
+      const side = vec().crossVectors(ray, pole)
+      let best = 0,
+        least = Infinity
+      for (let a = -1.2; a <= 1.201; a += 0.2) {
+        const at = vec()
+          .addScaledVector(ray, along - d)
+          .addScaledVector(pole, spread * Math.cos(a))
+          .addScaledVector(side, spread * Math.sin(a))
+        const cost = home.angleTo(at) + 0.4 * Math.abs(a)
+        if (cost < least) {
+          least = cost
+          best = a
+        }
+      }
+      arm.swing += (best - arm.swing) * 0.15
       const elbow = shoulder
         .clone()
         .addScaledVector(ray, along)
-        .addScaledVector(
-          pole,
-          Math.sqrt(Math.max(0.001, 0.348 ** 2 - along * along)),
-        )
-      if (out) elbow.lerp(vec(-0.885, 1.084, 0.014), out)
+        .addScaledVector(pole, spread * Math.cos(arm.swing))
+        .addScaledVector(side, spread * Math.sin(arm.swing))
+      if (out) {
+        elbow.lerp(vec(-0.885, 1.084, 0.014), out)
+        // An empty hand out of the window follows its forearm: keep the
+        // wrist within 0.6 rad of straight.
+        const line = elbow.clone().sub(hand.position).normalize()
+        const bend = home.angleTo(line)
+        if (bend > 0.6)
+          hand.quaternion.premultiply(
+            new T.Quaternion().slerp(
+              new T.Quaternion().setFromUnitVectors(home, line),
+              (out * (bend - 0.6)) / bend,
+            ),
+          )
+      }
       if (t.roof) elbow.set(-0.09 + s * 0.24, 1.852, 0.138)
+      if (worn) {
+        const side = left ? 'L' : 'R',
+          down = vec(0, -1, 0)
+        // Leaning out of the window, the right hand goes over the top
+        // of the wheel to the near side.
+        figure.wheel(side, left ? Math.PI + roll : roll + 2.9 * bodyRoll, 1, dt)
+        if (out > 0) figure.rest(side, 'sill', hand.position, down, out, dt)
+        if (t.roof) figure.rest(side, 'roof', hand.position, down, 1, dt)
+        if (left && smoke > 0.001) {
+          // The cigarette passes between the first two fingers, filter on
+          // the palm's side, so the palm faces along it wherever it is held.
+          const at = vec(0.019, 0.0095, -0.146).applyQuaternion(hand.quaternion).add(hand.position)
+          const face = vec(1, 0, 0).applyQuaternion(hand.quaternion)
+          figure.rest(side, 'smoke', at, face, smoke, dt, null, true)
+        }
+        if (left && g.left && kind !== 'food' && prop)
+          // The cap turns on the bottle's neck; once off, it is just held.
+          figure.round(side, 'lid', lid, vec(0, 1, 0).applyQuaternion(prop.quaternion).lerp(vec(0, 1, 0), sip).normalize(), 0.016, g.left, dt)
+        if (!left && strike) figure.round(side, 'lighter', strike, vec(0, 1, 0), 0.011, ignition.light, dt)
+        if (!left && prop && inside) {
+          const up = vec(0, 1, 0).applyQuaternion(prop.quaternion)
+          const shape = prop.userData.hold
+          if (shape)
+            figure.round(side, 'prop', prop.position.clone().addScaledVector(up, shape.at), up, shape.radius, hold, dt, figure.mouth(vec()))
+          else if (kind === 'meal') figure.round(side, 'prop', prop.position, up, 0.06, hold, dt)
+          else figure.rest(side, 'prop', prop.position, vec(0, 0.3, 1).normalize(), hold, dt, null, true)
+        }
+        continue
+      }
       for (const [obj, a, b] of [
         [fore, elbow, hand.position],
         [upper, elbow, shoulder],
@@ -585,4 +728,6 @@ export function driver({
     }
     return cig ? tip : null
   }
+  frame.figure = figure
+  return frame
 }

@@ -85,7 +85,9 @@ try {
       ),
     })
   })
-  await page.goto(server.resolvedUrls.local[0] + '?coast=bixby')
+  await page.goto(server.resolvedUrls.local[0] + '?coast=bixby' + (process.env.PROBE ? '&probe=' + process.env.PROBE : '') +
+      // Extra game switches for a comparison, e.g. QUERY=scans=off.
+      (process.env.QUERY ? '&' + process.env.QUERY : ''))
   await page.waitForFunction(() => window.compose)
   if (await page.locator('#styleStudio.setup[open]').count()) {
     await page.fill('#characterName', 'Alex')

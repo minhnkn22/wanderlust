@@ -2,6 +2,7 @@ node_modules/
 dist/
 geodata/*.zip
 geodata/__pycache__/
+art/metahuman/source/
 
 .env
 .env.local

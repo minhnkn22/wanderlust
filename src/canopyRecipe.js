@@ -57,3 +57,16 @@ export function scrubCoverage(x, z, d) {
     0.39 * Math.sin(z * 0.202 - x * 0.116)
   return (0.31 - 0.21 * edge) * island
 }
+
+// Low scrub that closes the ground between larger plants on an inland slope.
+// Returns the chance of one plant per try at a world point `d` metres from
+// the road. Patches thin out with distance, where the terrain texture reads
+// as cover on its own.
+export function understory(x, z, d) {
+  const edge = Math.min(1, Math.max(0, (d - 110) / 90))
+  const island =
+    0.66 +
+    0.27 * Math.sin(x * 0.071 + z * 0.043) +
+    0.2 * Math.sin(z * 0.13 - x * 0.09)
+  return Math.max(0, (1 - edge) * island)
+}

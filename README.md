@@ -262,7 +262,7 @@ The opening 100 metres include a beach gateway on the left. Press **C** three ti
 
 ## Malibu • Personal edition
 
-Press **8** or choose **Customize driver & vehicle** from the pause menu. Drag the preview to rotate. Switch between portrait and full length to check your outfit. In Vehicle, change the current model's paint and zoom in on either California plate style. A single plate follows you between vehicles. Use up to seven letters, numbers or spaces. Empty plates revert to COAST. Press **Save look** to store the look in this browser. Press **Escape** to cancel. A saved trip restores the paint colors it recorded. New trip snapshots also include the plate and driver look.
+Press **8** or choose **Customize driver & vehicle** from the pause menu. Drag the preview to rotate. Switch between portrait and full length to check your outfit. In Vehicle, change the current model's paint and zoom in on either California plate style. A single plate follows you between vehicles. Use up to seven letters, numbers or spaces. Empty plates revert to COAST. Press **Save look** to store the look in this browser. Ready-made characters come with their own hair and clothes. To change those, choose **Custom figure**, or **Use custom figure** at a barber or clothes shop. Press **Escape** to cancel. A saved trip restores the paint colors it recorded. New trip snapshots also include the plate and driver look.
 
 Use **WASD** to move. Hold **arrow keys** or drag to pan continuously and tilt in any gameplay camera. **Home** resets the view. Looking around keeps highway assist engaged. Text fields and embedded apps can take keyboard focus. Click the scenery to return control to the game.
 
@@ -496,3 +496,12 @@ Use `/?mile=314.55&hour=19.067&view=driver` to test the north Big Sur evening tr
 Open Travel with **T**, then the highway mile picker. Choose **Gaviota to San Luis Obispo** in afternoon light or **San Luis Obispo to Gaviota** in the morning. Press **G** to take the wheel. For a short look at the tunnel approach, open `/?mile=116.34`. The complete drives are `/?coast=valleys` and `/?coast=ranches`. The offline document contains the same presets.
 
 Use `npm run lab:central` for the before-and-after gallery with regional photographs, `npm run test:central` for the two long simulations, and `npm run test:tunnel` for the rainy drive through Gaviota.
+
+Use `npm run lab:hill` after changing suspension, grades or the chase camera. It checks uneven frame times, reverse travel, sideways slides, a moving highway origin, streaming jumps and kerbs.
+
+Use `npm run lab:first-look` after changing characters, clothing or avatar loading. It delays, reorders and fails the avatar downloads on the first character screen, and checks that the generated figure is never drawn with a ready-made one.
+It also checks that the selected character can still bring coffee to their lips after a switch and that the previous skeleton releases its bone textures.
+
+Use `npm run lab:hands` after changing how a person holds something. It measures the default woman and man holding a coffee and a water bottle, standing, walking, seated and drinking: wrist angle, palm and fingertips on the surface, rim at the mouth and elbow height. It also measures the whole-body pose this replaced (`?hold=off`), which must fail the same limits. `REVIEW=<folder>` saves the views; `node lab/handsView.mjs <folder>` captures the same hands in the real game and the driver's seat. Set `EXTRA='&cabin=classic'`, `'&hold=off'` or `'&steady=off'` to capture what each change replaced.
+
+Use `npm run lab:cabin-hands` after changing the driver's seat. In the real game, 300 km from the world origin, it seats the default woman and man at the wheel and measures their own arms: hands on the rim straight ahead, through a turn and lock to lock, wrist angles, a coffee and a water bottle in a closed hand, nothing of the head in front of the eye, and skin offsets small enough for the GPU. It then loads the built arms and world-space skinning this replaced (`?cabin=classic&steady=off`), which must fail. Last, it blocks the avatar's download and expects the built body back in the seat. Frames are stepped without drawing, so it takes seconds; `REVIEW=<folder>` draws and saves each view. What still looks wrong is listed at the end of [the people notes](lab/people.md).

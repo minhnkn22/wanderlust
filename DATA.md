@@ -125,6 +125,57 @@ The sky in overcast weather uses [Approaching Storm](https://polyhaven.com/a/app
 
 The player and highway attendant use the Michelle example model from Adobe Mixamo, obtained from https://threejs.org/examples/models/gltf/Michelle.glb. The game embeds a converted, quantized mesh and texture with new procedural joint animation. Mixamo assets are subject to Adobe's terms, including restrictions on standalone distribution. See https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html. The source archive excludes the character data. Use art/driver.py for local game development.
 
+### Measured figure
+
+The default body for the player, pedestrians and staff is the [MakeHuman hm08 base mesh](https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data) with its default skeleton weights and young adult macro targets, at commit a8bc2d54. MakeHuman core assets are [CC0](https://static.makehumancommunity.org/about/license.html). `art/figure-inputs.json` lists the eleven input files and their SHA-256 hashes. Run `python3 art/figure.py /path/to/makehuman/makehuman/data` to rebuild `src/assets/figure.bin` and `src/data/figure.json`. NumPy, SciPy and Pillow are needed.
+
+Measured from the source: body surface, joint positions, skin weights and the `helper-tights` clothing shell. Inferred: the mapping from MakeHuman bones to the 65 joints in `art/pattern-rig.json`, a neck joint lowered by 55 mm, joints centred front to back in the trunk and legs, and a neutral shape that averages the female and male young adult targets. Invented: the straight trouser leg and level hem, the lofted shoes and 20 mm sole, the shirt and trouser colours and all fabric shading. See [the people note](lab/people.md).
+
+The Mixamo-derived body above remains only behind `?body=legacy` for comparison captures.
+
+### Fitted hair, garments and shoes
+
+Eight hair styles, three tops, four bottoms, three pairs of shoes and a teeth and tongue set come from MakeHuman asset packs. Every asset used is [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). No CC BY asset was taken, so no attribution is required; authors are credited here anyway.
+
+- [makehuman_system_assets_cc0.zip](https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip), listed on [system](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html), SHA-256 `b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107`
+- [shirts01_cc0.zip](https://files.makehumancommunity.org/asset_packs/shirts01/shirts01_cc0.zip), listed on [shirts01](https://static.makehumancommunity.org/assets/assetpacks/shirts01.html), SHA-256 `a5a723b0e84a109bb190fcfeac7f1de4138d875da3e30fe5b3340eac9f38bcd3`
+- [pants01_cc0.zip](https://files.makehumancommunity.org/asset_packs/pants01/pants01_cc0.zip), listed on [pants01](https://static.makehumancommunity.org/assets/assetpacks/pants01.html), SHA-256 `e4e0ec60db34f279be291a83cfd7b342a7c5cf09bb7676682a5f39f4f6ac4ad9`
+
+The pack label is not relied on. Each `.mhclo` proxy was read and must state CC0 in its own header, which `art/wardrobe.py` enforces. Several files inside the same "CC0" packs carry an AGPL3 header that contradicts the pack metadata (for example `frankyaye_mini_skirt_01`, `sonntag78_junglebook_hair`, `culturalibre_hair_01`); those and the CC BY `o4saken_long01` were skipped. Files with no licence line at all (`cortu_jeans_shorts`, `cortu_cargo_pants`) were skipped as unclear. System assets carry the statement "explicitly released as CC0 in september 2020" by Data Collection AB, Joel Palmius and Jonas Hauquier.
+
+| Game ID | Piece | Source asset and pack | Author | Asset page |
+| --- | --- | --- | --- | --- |
+| `short02` | Short, swept | `hair/short02` in system | Data Collection AB, Joel Palmius, Jonas Hauquier (MakeHuman) | http://www.makehumancommunity.org |
+| `short03` | Short, parted | `hair/short03` in system | Data Collection AB, Joel Palmius, Jonas Hauquier (MakeHuman) | http://www.makehumancommunity.org |
+| `short04` | Cropped | `hair/short04` in system | Data Collection AB, Joel Palmius, Jonas Hauquier (MakeHuman) | http://www.makehumancommunity.org |
+| `afro01` | Afro | `hair/afro01` in system | Data Collection AB, Joel Palmius, Jonas Hauquier (MakeHuman) | http://www.makehumancommunity.org |
+| `bob02` | Bob | `hair/bob02` in system | Data Collection AB, Joel Palmius, Jonas Hauquier (MakeHuman) | http://www.makehumancommunity.org |
+| `ponytail01` | Ponytail | `hair/ponytail01` in system | Data Collection AB, Joel Palmius, Jonas Hauquier (MakeHuman) | http://www.makehumancommunity.org |
+| `braid01` | Braid | `hair/braid01` in system | Data Collection AB, Joel Palmius, Jonas Hauquier (MakeHuman) | http://www.makehumancommunity.org |
+| `long01` | Long | `hair/long01` in system | Data Collection AB, Joel Palmius, Jonas Hauquier (MakeHuman) | http://www.makehumancommunity.org |
+| `teeth` | Teeth | `teeth/teeth_base` in system | Data Collection AB, Joel Palmius, Jonas Hauquier (MakeHuman) | http://www.makehumancommunity.org |
+| `tongue` | Tongue | `tongue/tongue01` in system | Data Collection AB, Joel Palmius, Jonas Hauquier (MakeHuman) | http://www.makehumancommunity.org |
+| `tee` | T-shirt | `clothes/elvs_crude_t-shirt_male` in shirts01 | Makehuman edited by Elvaerwyn | http://www.makehumancommunity.org/node/1416 |
+| `polo` | Polo shirt | `clothes/namuhekam_male_polo_shirt` in shirts01 | Namuhekam | http://www.makehumancommunity.org/node/2909 |
+| `sweater` | Fisherman sweater | `clothes/toigo_fisherman_sweater` in shirts01 | MRT | http://www.makehumancommunity.org/node/1187 |
+| `jeans` | Jeans | `clothes/male_casualsuit02` in system | Data Collection AB, Joel Palmius, Jonas Hauquier (MakeHuman) | http://www.makehumancommunity.org |
+| `slacks` | Wool trousers | `clothes/toigo_wool_pants` in pants01 | MRT | http://www.makehumancommunity.org/node/1194 |
+| `shorts` | Denim shorts | `clothes/female_casualsuit02` in system | Data Collection AB, Joel Palmius, Jonas Hauquier (MakeHuman) | http://www.makehumancommunity.org |
+| `skirt` | Pencil skirt | `clothes/female_elegantsuit01` in system | Data Collection AB, Joel Palmius, Jonas Hauquier (MakeHuman) | http://www.makehumancommunity.org |
+| `sneakers` | Sneakers | `clothes/shoes05` in system | Data Collection AB, Joel Palmius, Jonas Hauquier (MakeHuman) | http://www.makehumancommunity.org |
+| `loafers` | Loafers | `clothes/shoes01` in system | Data Collection AB, Joel Palmius, Jonas Hauquier (MakeHuman) | http://www.makehumancommunity.org |
+| `boots` | Boots | `clothes/shoes03` in system | Data Collection AB, Joel Palmius, Jonas Hauquier (MakeHuman) | http://www.makehumancommunity.org |
+
+`art/wardrobe-inputs.json` records the pack hashes and the SHA-256 of every `.mhclo`, `.obj` and texture that is read. Download the three zips into one directory and run `python3 art/wardrobe.py /path/to/makehuman/makehuman/data /path/to/packs` to rebuild `src/assets/wear/` and `src/data/wardrobe.json`. A second run reproduced all 40 files byte for byte. NumPy and Pillow are needed. The raw packs are not in the repository.
+
+Measured from the sources: garment, shoe and hair geometry, UVs and textures, and the binding of each vertex to three hm08 base vertices, from which skin weights are interpolated. Inferred: the same pattern-space solve as the figure; which body skin a short sleeve or hem exposes, found by casting rays from the body to the garment. Invented: 0.4 to 1 cm of ease and up to 1.4 cm of hem flare so tops hang outside trousers; the wool trousers cut off above the hip because every top covers the waistband; jeans, shorts and skirt separated from the tops they shipped with as whole outfits; shoes moved 1 to 19 mm so their soles meet the figure's ground; braid and long hair shortened below the jaw to 30 cm because a cut is rigid with the head; hair and tinted cloth textures reduced to grey so the game can colour them; the eight outfit combinations and all colours.
+
+### Eyes and facial movement
+
+The eye texture is cropped from `makehuman/data/eyes/materials/brown_eye.png` in the MakeHuman repository at the commit above (CC0 core asset), resampled to 256 px WebP as `src/assets/eye.webp`. Iris tinting, limbal ring and catch light are added in the shader.
+
+Facial movement uses thirteen [MPFB expression unit targets](https://github.com/makehumancommunity/mpfb2/tree/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/expression/units/caucasian) under the [MPFB asset license](https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.ASSETS.md) (CC0). `art/expression-inputs.json` lists them with SHA-256 hashes. Run `python3 art/expressions.py /path/to/makehuman/makehuman/data /path/to/mpfb2`. Left and right targets are summed into symmetric units. How strongly and when each unit plays is invented. Teeth and tongue are the `helper-upper-teeth`, `helper-lower-teeth` and `helper-tongue` groups of the same base.obj, converted by `python3 art/mouth.py /path/to/makehuman/makehuman/data /path/to/mpfb2`. Their colours are invented. Brow shape and the lash line are painted procedurally.
+
 The Model Y is a hand-built visual approximation. Tesla, Model Y and FSD are used descriptively. The route follower is a game mechanic with no connection to Tesla software or any real vehicle. All roadside chains and their graphics are fictional. No affiliation or endorsement is implied.
 
 The optional YouTube player uses the YouTube privacy-enhanced embed after a player submits a link. Playback requires internet access, an embeddable video, a supported site origin and access to YouTube media servers. The direct link opens the video on YouTube. No video content is packaged.
@@ -193,6 +244,7 @@ The USGS 3D Elevation Program [Los Angeles B23 LiDAR](https://s3-us-west-2.amazo
 © OpenStreetMap contributors via OpenFreeMap and OpenMapTiles. The local correction of the Pacific Coast Highway route, shoreline distance field, pier placement and the updated building records are offered under ODbL 1.0. The Malibu data link includes the revised road line and building records. Source and packed data include the shore field and processing scripts. Road grade, access, shop locations, façades, piers and foliage have been adapted for gameplay. Most physical materials are generic reference assets.
 
 Additional Poly Haven assets under [CC0](https://polyhaven.com/license), resampled, baked and compressed for browser use
+- https://polyhaven.com/a/factory_brick by Rob Tuytel and https://polyhaven.com/a/clay_roof_tiles_02 by Amal Kumar, with the relief map of https://polyhaven.com/a/white_stucco by Amal Kumar: building finishes, rebuilt by `python3 art/finishes.py`, hashes in `art/finishes-inputs.json`
 - https://polyhaven.com/a/shrub_03
 - https://polyhaven.com/a/shrub_04
 - https://polyhaven.com/a/coastal_cliff_04
@@ -365,7 +417,7 @@ Roadside connections, bridge intervals, woods and building outlines derive from 
 
 ## Scheduled residents and street detail
 
-Santa Monica uses the existing OpenFreeMap extract credited above. The street painter infers at-grade crossings from intersecting road lines. House elevations, fences, driveways, curb parking, crosswalks and paint are illustrative. The business hours, characters, conversations, schedules and purchases are fictional game data. No individual travel records or shop transaction data are used.
+Santa Monica uses the existing OpenFreeMap extract credited above. The street painter infers at-grade crossings from intersecting road lines. The `rose` and `ocean-park` crossings added on 18 December 2026 take their position, bearing and widths from that extract. That they are signal-controlled is an assumption that was not checked against any source. House elevations, fences, driveways, curb parking, crosswalks and paint are illustrative. The business hours, characters, conversations, schedules and purchases are fictional game data. No individual travel records or shop transaction data are used.
 
 ### Santa Monica courtyard study
 
@@ -629,6 +681,8 @@ The [northbound approach photograph](https://commons.wikimedia.org/wiki/File:Gav
 ## San Francisco grades, bridge setting and King City
 
 The district and bridge elevation samples in `src/builder/districts/sf.json` use [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/) in Terrarium format with [Mapzen / Tilezen source credits](https://github.com/tilezen/joerd/blob/master/docs/attribution.md), including the USGS. Run `python geodata/districtRelief.py sf` and then `python geodata/districtRelief.py sf --shore` in the project root with NumPy and Pillow. Local street axes follow extract.py. The street grid uses zoom 14 averaged onto 32 m spacing, in decimetres. The distant shore uses zoom 12 averaged onto 60 m spacing, in metres from the southern bridge origin, +Z along the span. Waterline taper, colours, junction rounding, waterfront transitions and level shop pads are rendering and gameplay decisions.
+
+**Bush Street runs.** The eleven `streetRuns` in `src/builder/districts/sf.json` are generated by `tools/streetRuns.mjs` from `geodata/streetRuns.sf.json` and the San Francisco extract (© OpenStreetMap contributors, ODbL). Frontage intervals, the building lines, the service drive gap and storey counts derive from mapped footprints and their mapped or estimated heights. Street levels derive from the Terrarium grid above. Front type, wall colours, kerb and sidewalk widths, street trees, meters and parked cars are invented. No photograph or street-level imagery was used, and none could be fetched when they were made. See [the build-out note](lab/cityBuildout.md).
 
 The [Golden Gate Hotel](https://goldengatehotel.com/) photos informed the 775 Bush Street bay windows, fire escape and sign. Neighbours and room plans are interpretations. Dimensions for the suspension span, approaches, tower and rail placement draw from the [Bridge District engineering statistics](https://www.goldengate.org/bridge/history-research/statistics-data/design-construction-stats/). The lookout uses the local OSM tower footprint and height, with details informed by [SF Recreation and Parks](https://www.sfrecpark.org/Facilities/Facility/Details/Coit-Tower-290). All these meshes were built here. [Hillbomb SF's map notes](https://github.com/Aarymanv/hillbomb-sf/tree/main/tools/map) informed the review of street-level transitions. No Hillbomb code, models, tiles, sounds or screenshots are bundled.
 

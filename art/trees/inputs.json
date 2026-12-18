@@ -1,0 +1,83 @@
+{
+  "note": "Pinned inputs for art/trees/bake.mjs. Sources are downloaded to a scratch directory outside the repository and are never committed.",
+  "trees": {
+    "jacaranda": {
+      "label": "Jacaranda",
+      "page": "https://polyhaven.com/a/jacaranda_tree",
+      "api": "https://api.polyhaven.com/info/jacaranda_tree",
+      "authors": "Rico Cilliers (all), Rob Tuytel (guidance)",
+      "license": "CC0 1.0 Universal",
+      "licenseEvidence": "Poly Haven publishes every asset under CC0 (https://polyhaven.com/license). The per-asset page was not opened in the baking session; the API record lists no other licence.",
+      "gltf": "jacaranda_tree_1k.gltf",
+      "alpha": "textures/jacaranda_tree_leaves_alpha_2k.jpg",
+      "bark": "textures/jacaranda_tree_trunk_diff_1k.jpg",
+      "roles": {
+        "trunk": "jacaranda_tree_trunk",
+        "branches": "jacaranda_tree_branches",
+        "leaves": "jacaranda_tree_leaves"
+      },
+      "files": [
+        {
+          "path": "jacaranda_tree_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/jacaranda_tree/jacaranda_tree_1k.gltf",
+          "bytes": 9526,
+          "sha256": "ba4aa8ab4c3e3741ce3699604d6ec1607cd6b126ae2d32abbcc0d98e8edb3be4"
+        },
+        {
+          "path": "jacaranda_tree.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/jacaranda_tree/jacaranda_tree.bin",
+          "bytes": 208307808,
+          "sha256": "4310d1e25db8ac63d6d345afc8154a1df7e85b301dfad228be66d85d6c52bbfc"
+        },
+        {
+          "path": "textures/jacaranda_tree_branches_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/jacaranda_tree/jacaranda_tree_branches_diff_1k.jpg",
+          "bytes": 531544,
+          "sha256": "5a4fe735f0c346cec83b6b444a0169fc14d2b31bbb7b26e26b1b6c726b6e06f6"
+        },
+        {
+          "path": "textures/jacaranda_tree_trunk_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/jacaranda_tree/jacaranda_tree_trunk_diff_1k.jpg",
+          "bytes": 896938,
+          "sha256": "e5582fba664a9255252d1ee8088f75ad557f07360aa7f4513f2b2f1577e90be9"
+        },
+        {
+          "path": "textures/jacaranda_tree_leaves_diff_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/jacaranda_tree/jacaranda_tree_leaves_diff_2k.jpg",
+          "bytes": 1608661,
+          "sha256": "8915643cdd8b4eb8abb3020bc3a3c2c239daccee0d4adbe3194935439f693d8e"
+        },
+        {
+          "path": "textures/jacaranda_tree_leaves_alpha_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/jacaranda_tree/jacaranda_tree_leaves_alpha_2k.jpg",
+          "bytes": 1392482,
+          "sha256": "b1b65d8697b01c16a22950a3644807dcaed24128d24038fe38bbc14e0d505321"
+        }
+      ],
+      "settings": {
+        "seed": 4127,
+        "clusters": 150,
+        "minLeaves": 400,
+        "textures": 7,
+        "cell": 512,
+        "grid": 4,
+        "barkCells": 2,
+        "supersample": 2,
+        "pad": 0.15,
+        "dilate": 24,
+        "shade": 0.3,
+        "farCell": 512,
+        "trunkTriangles": 1200,
+        "boughTriangles": 1500,
+        "normalScale": 0.5,
+        "quality": {
+          "colour": 78,
+          "normal": 72,
+          "far": 76
+        }
+      },
+      "leaves": "textures/jacaranda_tree_leaves_diff_2k.jpg",
+      "boughBark": "textures/jacaranda_tree_branches_diff_1k.jpg"
+    }
+  }
+}

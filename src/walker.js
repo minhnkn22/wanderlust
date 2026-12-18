@@ -2,7 +2,7 @@ import { liftedCup } from './tableProps'
 import { drinkPose, weightShift } from './performanceClips'
 import { smokePose, gesture, ease } from './rituals'
 import { uniformRig } from './uniform'
-import { portraitRig } from './identity'
+import { portraitRig, persona } from './identity'
 import clips from './data/stride.json'
 import {
   ankle,
@@ -11,19 +11,44 @@ import {
   supportFoot,
   sampleTrack,
 } from './gait'
-import { windbreaker, denim } from './outfit'
+import { windbreaker, denim, attire } from './outfit'
+import { skinTones } from './identity'
 import { vapor, cigarette as rolled, lighter } from './ember'
 import { snackRack, taste, animateDrink } from './refreshments'
 import * as T from 'three'
 import { drawProduct } from './stock'
 import { Batch, plane, paint } from './geometry'
 import { unpack } from './meshkit'
-import file from './assets/driver.bin?inline&url'
+import legacy from './assets/driver.bin?inline&url'
+import figure from './assets/figure.bin?inline&url'
+import { measured } from './measured'
+import { wear, outfitFor, shod, fitted } from './garb'
+import { hairStyles, wardrobe } from './identity'
+export { measured }
 
+// The hm08 figure keeps its garments in the pattern space of the earlier rig.
+// Each joint carries its pattern position, its position on the measured body
+// and the stretch between them, so every bound mesh takes the same proportions.
 function rig() {
-  const bytes = unpack(file)
+  const bytes = unpack(measured ? figure : legacy)
   const [len, num, indices] = new Uint32Array(bytes.buffer, 0, 3)
-  const bones = JSON.parse(new TextDecoder().decode(bytes.slice(12, 12 + len)))
+  const rows = JSON.parse(new TextDecoder().decode(bytes.slice(12, 12 + len)))
+  const bones = rows.map((r) =>
+    measured ? [r[0], r[1], r[5], r[6], r[7]] : r.slice(0, 5),
+  )
+  const fitting = measured
+    ? rows.map((r) => {
+        const m = new T.Matrix4()
+        // prettier-ignore
+        m.set(
+          r[8], r[9], r[10], 0,
+          r[11], r[12], r[13], 0,
+          r[14], r[15], r[16], 0,
+          0, 0, 0, 1,
+        )
+        return m.multiply(new T.Matrix4().makeTranslation(-r[2], -r[3], -r[4]))
+      })
+    : null
   const g = new T.BufferGeometry()
   let cursor = len + 12
   for (const [name, size, scale] of [
@@ -55,6 +80,18 @@ function rig() {
     new T.BufferAttribute(new Uint16Array(bytes.buffer, cursor, indices), 1),
   )
   cursor += 2 * indices
+  if (measured) {
+    // 0 skin, 1 shirt, 2 trousers, 3 shoe upper, 4 sole
+    cursor += -cursor & 3
+    g.setAttribute(
+      'part',
+      new T.BufferAttribute(
+        Float32Array.from(bytes.subarray(cursor, cursor + num)),
+        1,
+      ),
+    )
+    cursor += num + (-num & 3)
+  }
   const url = URL.createObjectURL(
     new Blob([bytes.subarray(cursor)], { type: 'image/webp' }),
   )
@@ -63,7 +100,7 @@ function rig() {
   map.colorSpace = T.SRGBColorSpace
   // Keep the side bunches clear of the head restraint and roof trim.
   const positions = g.attributes.position
-  for (let i = 0; i < num; i++) {
+  for (let i = 0; i < (measured ? 0 : num); i++) {
     const x = positions.getX(i),
       y = positions.getY(i),
       z = positions.getZ(i)
@@ -72,12 +109,16 @@ function rig() {
     positions.setXYZ(i, x * (1 - 0.27 * t), y - 0.043 * t, z + 0.014 * t)
   }
   g.userData.shared = true
-  return { g, map, bones }
+  return { g, map, bones, fitting }
 }
 let shared
+const shirts = [0xe7e2d6, 0x35506b, 0xa9483a, 0x4f6b52, 0xd9b45a, 0x2c2f38, 0x8a6f9c, 0xc9785a]
+const trousers = [0x304154, 0x23262d, 0x6d6352, 0x3f4a3c, 0x54657c]
+const hairTints = [0x35251d, 0x17120f, 0x5a3b26, 0x8a6a45, 0x241a17, 0xb9975f, 0x6f3a23, 0x8d8a86]
 export const driverHead = portraitRig
 let torso
 function headless(g) {
+  if (measured) return g
   const body = new T.BufferGeometry()
   for (const [name, attr] of Object.entries(g.attributes))
     body.setAttribute(name, attr)
@@ -93,17 +134,31 @@ function headless(g) {
 }
 let footShade
 import { localRig } from './localRig'
+// Draw, or stop drawing, the generated body, clothes, face and hair. Layers,
+// not `visible`: dress() keeps choosing garments under an avatar without
+// bringing them back on screen.
+function covered(skin, head, on) {
+  skin.material.visible = !on
+  const set = (o) => (on ? o.layers.disableAll() : o.layers.set(0))
+  for (const o of skin.children) if (o.isMesh) o.traverse(set)
+  for (const o of head.children) if (!o.isBone) o.traverse(set)
+}
 export function walker(
   tone = 0xffffff,
   uniform,
   guest = false,
   fixed = null,
   name = '',
+  // 'f' or 'm' from the person's regional data; any avatar when absent.
+  presents = '',
 ) {
-  const { g, map, bones } = (shared ??= rig()),
+  const { g, map, bones, fitting } = (shared ??= rig()),
     root = new T.Group(),
     byName = {}
   const player = tone === 0xffffff && !uniform
+  // Each body idles on its own clock so a queue never breathes in step.
+  let own = (tone % 977) * 0.071 + (fixed || 0) * 1.7
+  for (let i = 0; i < name.length; i++) own += name.charCodeAt(i) * 0.37
   const skin = new T.SkinnedMesh(
     player || fixed !== null ? (torso ??= headless(g)) : g,
     new T.MeshStandardMaterial({
@@ -114,6 +169,7 @@ export function walker(
     }),
   )
   skin.material.userData.local = true
+  skin.material.userData.measured = measured
   skin.castShadow = skin.receiveShadow = true
   skin.frustumCulled = false
   skin.normalizeSkinWeights()
@@ -129,21 +185,55 @@ export function walker(
   })
   skin.updateMatrixWorld(true)
   skin.bind(new T.Skeleton(parts))
+  if (fitting)
+    fitting.forEach((m, i) => skin.skeleton.boneInverses[i].copy(m))
   localRig(skin)
   skin.scale.setScalar(1.038)
   root.add(skin)
   let glance
   let soak
-  if (player || fixed !== null) {
-    const face = portraitRig(fixed)
+  // Every measured figure has a portrait. Passers-by take a stable look
+  // from their tint so the same person keeps the same face and clothes.
+  const pick = measured && !player ? tone % 251 : 0
+  const look = fixed ?? (measured && !player ? pick % 4 : null)
+  if (player || look !== null) {
+    const face = portraitRig(look)
     glance = face.userData.look
     byName.Head.add(face)
-    face.position.set(0, player ? 0.014 : -0.008, 0.012)
+    face.position.set(0, player || measured ? 0.014 : -0.008, 0.012)
+    if (measured && !player) face.scale.setScalar(0.925)
+    if (fixed === null && look !== null)
+      face.userData.cut(...(fitted ? [pick % hairStyles, hairTints[(pick >> 3) % hairTints.length]] : [pick % 3]))
     if (player) {
       windbreaker(skin, byName)
       soak = denim(skin.material)
+      if (measured) shod(skin, wardrobe.at(-1))
+    } else if (measured && !(uniform && fixed !== null)) {
+      const c = new T.Color(tone)
+      const dark = c.r + c.g + c.b < 1.5
+      skin.material.color.set(0xffffff)
+      attire(skin.material, {
+        skin: skinTones[look],
+        shirt: uniform
+          ? uniform
+          : dark
+            ? tone
+            : shirts[(pick >> 2) % shirts.length],
+        dye: dark ? tone : trousers[(pick >> 4) % trousers.length],
+        shoe: [0xe9e6df, 0x2b2c31, 0x7a5a43, 0x4a5f7a][pick % 4],
+      })
+      // Modelled shoes for everyone; a whole outfit for passers-by.
+      const worn = fixed === null && !uniform ? outfitFor(pick) : { shoes: 'sneakers' }
+      wear(skin, {
+        ...worn,
+        skin: skinTones[look],
+        shirt: dark ? tone : shirts[(pick >> 2) % shirts.length],
+        dye: dark ? tone : trousers[(pick >> 4) % trousers.length],
+      })
     }
   }
+  const hipRest = bones.find((b) => b[0] === 'LeftUpLeg')[3],
+    ankleRest = (0.098 / 0.11493) * bones.find((b) => b[0] === 'LeftFoot')[3]
   const locks = [supportFoot(), supportFoot()]
   const contacts = []
   if (uniform && fixed !== null) {
@@ -225,7 +315,14 @@ export function walker(
   }
   // Two-bone reach with the elbow biased down and away from the torso.
   const palms = []
-  function grip(item, side = 'Right', weight = 1, hold = false) {
+  // What each hand closes on this frame, in root space: the one description
+  // an avatar worn over this rig solves its own arm and fingers from.
+  const holds = []
+  // A worn avatar, once it has one: its mouth is where a rim or filter goes.
+  let dressed = null
+  function grip(item, side = 'Right', weight = 1, hold = false, round = null) {
+    if (round)
+      holds.push({ side, weight, at: round.at ?? item.clone(), ...round })
     const arm = byName[side + 'Arm'],
       fore = byName[side + 'ForeArm'],
       hand = byName[side + 'Hand']
@@ -323,11 +420,22 @@ export function walker(
     motion,
   ) {
     palms.length = 0
+    holds.length = 0
     if (soak) soak.value = Math.max(0, water, soak.value - 0.016 * dt)
     glance?.(t, lean, stride, phase, action, effort)
     const load = jump?.load || 0,
       tuck = jump?.tuck || 0
     const hips = byName.Hips
+    // Standing idle: settle on one leg, dwell, then shift to the other.
+    // The planted feet stay locked, so the legs absorb the transfer.
+    const still =
+      (1 - stride) * (1 - Math.min(1, sit)) * (jump || boarding || door ? 0 : 1)
+    const settle =
+      still *
+      Math.tanh(
+        2.6 * Math.sin(0.19 * t + own) + 1.5 * Math.sin(0.123 * t + 2.1 * own),
+      )
+    const inhale = Math.sin(1.5 * t + own)
     // CMU walk / jog loops sampled by distance, matched to right heel strike.
     const track = (i) =>
       T.MathUtils.lerp(
@@ -338,13 +446,14 @@ export function walker(
     const legs = []
     hips.position.x =
       (track(12) * 1.04 - (0.012 - 0.007 * run) * Math.sin(phase)) * stride +
-      0.019 * Math.sin(0.92 * t) * (1 - stride)
+      0.006 * Math.sin(0.92 * t + own) * (1 - stride) +
+      0.021 * settle
     const bend =
       (0.042 + track(27) * 0.62 + 0.119 * run + effort * 0.1) * stride
     hips.rotation.set(
       bend + load * 0.21 + tuck * 0.07,
       track(6) * stride,
-      track(7) * stride * 0.84,
+      track(7) * stride * 0.84 + 0.034 * settle,
       'YXZ',
     )
     const invScale = 1 / skin.scale.x
@@ -361,7 +470,7 @@ export function walker(
       0.036 * tuck +
       0.039 * flinch +
       (motion ? sit : ease(sit, 0.13, 1)) *
-        (0.938 - (seatHeight + 0.077) * invScale)
+        (hipRest - (seatHeight + 0.077) * invScale)
     for (const [side, dir] of [
       ['Left', 1],
       ['Right', -1],
@@ -443,7 +552,7 @@ export function walker(
       const hip = leg.position.clone().applyQuaternion(hips.quaternion)
       const delta = new T.Vector3(
         lateral * invScale - hips.position.x,
-        0.098 + (step.lift + grade) * invScale - bones[0][3],
+        ankleRest + (step.lift + grade) * invScale - bones[0][3],
         0.006 + step.z * invScale - hips.position.z,
       ).sub(hip)
       if (boarding)
@@ -464,13 +573,18 @@ export function walker(
       0.18 * flinch +
       0.009 * Math.sin(2.3 * t)
     byName.Spine.rotation.z =
-      (track(28) * 0.72 - lean * (0.11 + 0.15 * run)) * stride
+      (track(28) * 0.72 - lean * (0.11 + 0.15 * run)) * stride - 0.043 * settle
+    byName.Spine2.rotation.x = -(0.011 + 0.014 * effort) * inhale
     byName.Spine1.rotation.y = track(8) * stride * 0.39 + 0.114 * lean
     byName.Spine2.rotation.y =
       track(8) * stride * 0.61 + 0.024 * Math.sin(t * 1.85) + 0.096 * lean
     byName.Head.rotation.y =
       track(10) * stride +
-      0.073 * Math.sin(t * 1.2) +
+      0.026 * Math.sin(t * 1.2) +
+      still *
+        (0.07 * Math.sin(0.31 * t + own) +
+          0.04 * Math.sin(0.83 * t + 1.3 * own) -
+          0.05 * settle) +
       0.55 * flinch +
       0.43 * lean
     byName.Head.rotation.z =
@@ -502,11 +616,12 @@ export function walker(
       const flare = 0.185 + 0.32 * track(offset + 1) + 0.044 * run
       const shoulder = byName[side + 'Shoulder']
       shoulder.rotation.y = dir * swing * stride * 0.11
-      shoulder.rotation.z = dir * (0.012 + 0.018 * run) * stride
+      shoulder.rotation.z =
+        dir * ((0.012 + 0.018 * run) * stride + 0.014 * inhale)
       arm.rotation.set(
         0.08 * (1 - stride) + stride * (swing - 0.066 * run),
         -dir * 0.036,
-        -dir * (1.31 + stride * (0.26 - flare) - 0.29 * flinch),
+        -dir * (1.31 + 0.13 * still + stride * (0.26 - flare) - 0.29 * flinch),
         'XYZ',
       )
       // Pump opposite the raised knee, open elbows to balance the landing.
@@ -521,7 +636,11 @@ export function walker(
       )
         .normalize()
         .applyQuaternion(armFrame.invert())
-      fore.rotation.set(0, -dir * (0.26 + 0.54 * flinch + 0.74 * tuck), 0)
+      fore.rotation.set(
+        0,
+        -dir * (0.26 + 0.54 * flinch + 0.74 * tuck),
+        dir * 0.1 * still,
+      )
       fore.quaternion.slerp(
         new T.Quaternion().setFromUnitVectors(
           byName[side + 'Hand'].position.clone().normalize(),
@@ -636,6 +755,7 @@ export function walker(
       )
     }
     const lips = () =>
+      dressed?.mouth?.(new T.Vector3()) ??
       root.worldToLocal(
         byName.Head.localToWorld(new T.Vector3(0, 0.041, 0.121)),
       )
@@ -752,6 +872,10 @@ export function walker(
           'Right',
           ease(action.pct, 0, 0.15) * (1 - ease(action.pct, 0.9, 1)),
           'cup',
+          {
+            up: new T.Vector3(0, 1, 0).applyQuaternion(q),
+            radius: cup.userData.radius ?? 0.036,
+          },
         )
         continue
       }
@@ -766,19 +890,14 @@ export function walker(
         0,
         0.08 * (1 - sip) + (0.073 * lean + 0.026 * Math.cos(phase)) * sway,
       )
-      const height =
-        key === 'water'
-          ? 0.12
-          : key === 'coffee'
-            ? 0.09
-            : key === 'meal'
-              ? 0.013
-              : 0
+      // Rim height and lip edge come from the thing's own definition.
+      const shape = obj.userData.hold
+      const height = shape?.rim ?? (key === 'meal' ? 0.013 : 0)
       const contact = lips().sub(
         new T.Vector3(
           0,
           height,
-          key === 'meal' ? -0.045 : key === 'coffee' ? -0.026 : -0.006,
+          shape ? -shape.lip : key === 'meal' ? -0.045 : -0.006,
         ).applyQuaternion(obj.quaternion),
       )
       if (key === 'food') {
@@ -790,9 +909,10 @@ export function walker(
       } else {
         obj.position
           .set(
-            -0.242 + 0.116 * held,
-            0.97 - 0.2 * sit + held * (0.179 - 0.12 * sit),
-            0.225 + 0.121 * held,
+            // Carried at the waist with a bent elbow, not down at the hip.
+            -0.16 - 0.082 * sit + (0.034 + 0.082 * sit) * held,
+            (dressed?.carry ?? 1.06) - 0.29 * sit + held * (0.089 - 0.03 * sit),
+            0.265 - 0.04 * sit + (0.081 + 0.04 * sit) * held,
           )
           .lerp(contact, sip)
         obj.position.z +=
@@ -803,7 +923,7 @@ export function walker(
         if (key === 'meal')
           obj.scale.setScalar(0.61 + 0.13 * (action.initial - g.progress))
       }
-      grip(obj.position, 'Right', 1, drink ? 'cup' : 'small')
+      grip(obj.position, 'Right', 1, drink ? 'cup' : 'small', round(obj))
     }
     if (bites.water) {
       const at = animateDrink(
@@ -813,9 +933,24 @@ export function walker(
         new T.Vector3(0.146, 1.126 - 0.26 * sit, 0.299),
       )
       if (g.left && action.kind !== 'food' && !liftedCup(action))
-        grip(at, 'Left', g.left, 'small')
+        grip(at, 'Left', g.left, 'small', {
+          up: new T.Vector3(0, 1, 0).applyQuaternion(bites[action.kind].quaternion),
+          radius: 0.015,
+        })
     }
     settleHands()
+  }
+  // A held thing's round surface from its own definition, in root space.
+  function round(obj) {
+    const shape = obj.userData.hold
+    if (!shape) return null
+    const up = new T.Vector3(0, 1, 0).applyQuaternion(obj.quaternion)
+    return {
+      up,
+      radius: shape.radius,
+      at: obj.position.clone().addScaledVector(up, shape.at),
+      thing: obj,
+    }
   }
   function settleHands() {
     for (const { hand, rotation, weight } of palms)
@@ -839,5 +974,89 @@ export function walker(
       }
   }
   pose(0, 0, 0)
-  return { root, pose, bones: byName, grip: reach, skin }
+  // Passers-by, apron staff and the player wear a ready-made avatar and move on
+  // captured clips where they can; `?cast=off` keeps the generated figure.
+  const cover = (on) => covered(skin, byName.Head, on)
+  let act = pose,
+    resync,
+    waiting
+  if (
+    measured &&
+    (!uniform || fixed !== null) &&
+    globalThis.document &&
+    !globalThis.plainFigures &&
+    new URLSearchParams(location.search).get('cast') !== 'off'
+  ) {
+    // Standing heights in root space, whatever pose the rig is in now.
+    const rig = {
+      root,
+      bones: byName,
+      skin,
+      cover,
+      holds,
+      hip: bones[0][3] * skin.scale.x,
+      ankle: bones.find((b) => b[0] === 'LeftFoot')[3] * skin.scale.x,
+    }
+    let drive,
+      worn,
+      pending,
+      last = [0, 0, 0]
+    // `key` names an avatar, or a function choosing one from the cast.
+    const adopt = (key) => {
+      if (key === worn) return
+      worn = key
+      // Keep each load's model, mouth and carry height private until it wins.
+      // The bones and this frame's targets still belong to the same walker.
+      const next = (pending = { ...rig })
+      const plain = () => {
+        drive?.remove()
+        drive = dressed = pending = null
+        cover(false)
+      }
+      if (!key || key === 'classic') return plain()
+      // The player never appears as the generated figure while a chosen
+      // avatar loads; one already worn stays on until the next is ready.
+      if (player) cover(true)
+      import('./cast.js')
+        .then((m) =>
+          m.performer(
+            next,
+            typeof key === 'function' ? key(m) : key,
+            // Apron staff keep their shop colour over an avatar's own clothes.
+            uniform ? { apron: uniform } : null,
+          ),
+        )
+        .then((d) => {
+          if (pending !== next) return d.remove()
+          drive?.remove()
+          dressed = next
+          drive = d
+          cover(true)
+          drive(last)
+        })
+        .catch((e) => {
+          console.warn('Avatar unavailable, using the generated figure', e)
+          if (pending === next) plain(), (worn = null)
+        })
+        .then(() => globalThis.dispatchEvent?.(new Event('castready')))
+    }
+    if (player) {
+      persona.wearers.add(adopt)
+      adopt(persona.key)
+    } else
+      adopt((m) => {
+        const fit = m.castKeys.filter((k) => !presents || m.presents(k) === presents)
+        let own = 0
+        for (let i = 0; i < name.length; i++) own += name.charCodeAt(i)
+        return fit[(pick + (fixed ?? 0) + (uniform ? own + (uniform % 7) : 0)) % fit.length]
+      })
+    act = (...a) => {
+      pose(...a)
+      drive?.((last = a))
+    }
+    // For callers that turn bones by hand after posing.
+    resync = () => drive?.sync()
+    waiting = () => !skin.material.visible && !drive
+  }
+  return { root, pose: act, bones: byName, grip: reach, skin, cover, holds, held: bites, worn: () => dressed?.cast ?? null, sync: () => resync?.(), waiting: () => !!waiting?.() }
 }

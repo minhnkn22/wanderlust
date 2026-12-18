@@ -1,0 +1,44 @@
+{
+  "sf": {
+    "start": "?district=sf&stop=golden-gate",
+    "walks": [
+      {"name": "Bush roadway to the opposite sidewalk", "from": [2082.7, -330], "to": [2074.6, -330]},
+      {"name": "opposite front is solid", "from": [2074.6, -330], "to": [2067, -330], "blocked": 2},
+      {"name": "Bush roadway to the lower hotel-side sidewalk", "from": [2082.7, -370], "to": [2090.6, -370]},
+      {"name": "lower hotel-side front is solid", "from": [2090.6, -370], "to": [2098, -370], "blocked": 2},
+      {"name": "sidewalk from Powell up to the hotel door", "from": [2090.7, -388], "to": [2090.7, -292], "rise": 4, "max": 1600, "spot": "golden-gate"},
+      {"name": "parked car on the opposite kerb is solid", "from": [2082.7, -385.8], "to": [2078.3, -385.8], "blocked": 0.6},
+      {"name": "800 block roadway to the sidewalk", "from": [2082.7, -181], "to": [2090.6, -181]},
+      {"name": "800 block opposite sidewalk, Mason to Taylor", "from": [2074.4, -242], "to": [2074.4, -120], "rise": 2.5, "max": 2000}
+    ],
+    "views": [
+      {"name": "bush-down", "at": [2083, -270], "eye": [2086, 1.6, -262], "look": [2083, 1.2, -340], "fov": 60},
+      {"name": "bush-up", "at": [2083, -370], "eye": [2080, 1.6, -384], "look": [2083, 4, -300], "fov": 60},
+      {"name": "bush-opposite", "at": [2086, -300], "eye": [2089, 1.6, -300], "look": [2070, 6, -305], "fov": 70},
+      {"name": "bush-block", "at": [2083, -320], "eye": [2083, 70, -420], "look": [2083, 0, -320], "fov": 60},
+      {"name": "bush-800", "at": [2083, -235], "eye": [2080.5, 1.6, -248], "look": [2083, 5, -170], "fov": 60},
+      {"name": "bush-powell", "at": [2083, -395], "eye": [2086, 1.6, -398], "look": [2082, 6, -340], "fov": 66}
+    ]
+  },
+  "sm": {
+    "start": "?district=sm&stop=dewey",
+    "views": [
+      {"name": "dewey-west", "at": [2420, 2668], "eye": [2440, 1.6, 2674], "look": [2380, 1.5, 2652], "fov": 60, "hour": 9},
+      {"name": "dewey-block", "at": [2430, 2680], "eye": [2430, 120, 2800], "look": [2430, 0, 2670], "fov": 60, "hour": 9},
+      {"name": "rose-approach", "at": [2418.5, 2925], "eye": [2417.6, 1.5, 2934], "look": [2424, 1.4, 2890], "fov": 62, "hour": 8.6},
+      {"name": "rose-corner", "at": [2430, 2915], "eye": [2436, 1.6, 2918], "look": [2410, 1.2, 2896], "fov": 66, "hour": 8.6},
+      {"name": "ocean-park-approach", "at": [2503, 1908], "eye": [2501, 1.5, 1916], "look": [2510, 1.4, 1870], "fov": 62, "hour": 8.6}
+    ]
+  },
+  "sm-rose": {
+    "start": "?avenue=rose",
+    "drive": {"frames": 520, "advance": 45},
+    "walks": [
+      {"name": "Rose Avenue crossing on foot, sidewalk to sidewalk", "from": [2432.6, 2894.7], "to": [2429.4, 2910.3]}
+    ]
+  },
+  "sm-ocean-park": {
+    "start": "?avenue=ocean-park",
+    "drive": {"frames": 520, "advance": 45}
+  }
+}

@@ -59,11 +59,20 @@ These are representative props. Their dimensions, placements and appearance do n
 
 The personal edition also uses CC0 MakeHuman head geometry, four face textures and two hair meshes, plus walking and running data from Carnegie Mellon. See the [driver input register](art/driver-inputs.json) and [credits](DATA.md). The front doors and their trim are original additions to the existing approximate Model Y.
 
+## Fitted wardrobe
+
+`src/assets/wear/` holds the registered hair, garments and shoes for the measured figure. `src/data/wardrobe.json` is the catalog: ID, slot, which generated figure part a piece replaces, vertex and triangle counts, bytes and bounds. Provenance and licences are in [DATA.md](DATA.md) under "Fitted hair, garments and shoes"; inputs and hashes are in `art/wardrobe-inputs.json`; `python3 art/wardrobe.py` rebuilds everything.
+
+- **Scale and frame.** Garments are in pattern space (the units of `art/pattern-rig.json`, Y up, facing +Z, feet at Y 0) with the figure's 65-joint order, four weights per vertex. Hair, teeth and tongue are in head coordinates in the existing cut layout (`headGeometry` in `src/identity.js`).
+- **Use.** `wear(skin, { top, bottom, shoes, shirt, dye, skin })` in `src/garb.js` merges the chosen pieces into one skinned mesh and leaves out the figure's own part for each covered slot. `outfits` in the catalog is plain data. Hair is chosen with `userData.cut(style, tint)` on a head; styles 3 to 10 are the new cuts.
+- **Cost.** 1.41 MB on disk in 40 files, the largest 91 kB. The 36 files the game loads are 1.33 MB and are inlined like the other character assets, so the bundle grows by roughly 1.8 MB. An outfit is one extra draw call and 8,700 to 12,200 triangles per person; the figure it partly replaces is 16,856. A head carries ten hidden hair meshes and draws one. No level of detail yet.
+- **Not wired.** `teeth.bin`, `teeth.webp`, `tongue.bin` and `tongue.webp` are converted for the face work and are not imported by the game.
+
 ## Candidates for the next passes
 
 | Source | License checked | Test before adopting |
 | --- | --- | --- |
-| [MakeHuman and MPFB core assets](https://static.makehumancommunity.org/about/license.html) | CC0 for core art. Code and community add-ons have separate terms. | Evaluate full body shapes and a replacement body rig that could ship in the source archive. |
+| [MakeHuman and MPFB core assets](https://static.makehumancommunity.org/about/license.html) | CC0 for core art. Code and community add-ons have separate terms. | Body adopted as the measured figure. Hair, garments and shoes adopted from the system assets, Shirts 01 and Pants 01 packs; see the fitted wardrobe below. Next: community skins. Check each file's own header, because several files in the CC0 packs state AGPL3. |
 | [Clear Coat Car Paint](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ClearCoatCarPaint) | CC0, Eric Chadwick | Material reference for a grazing-angle sunset reflection test on the current Model Y. It supplies no vehicle geometry. |
 | [Water Bottle](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/WaterBottle) | CC0, Microsoft | Try the same mesh and material at the shelf, in a hand and in a cupholder. Measure scale and grip offset first. |
 | [Mandarin Orange](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/MandarinOrange) | CC BY 4.0, initial creation credited to zamdreamer and material to Wayfair / Eric Chadwick | Check close-up snack detail. Bundle attribution, source, license and modifications if adopted. |
@@ -71,7 +80,7 @@ The personal edition also uses CC0 MakeHuman head geometry, four face textures a
 | [Wood Floor Deck](https://polyhaven.com/a/wood_floor_deck) | CC0, Dimitrios Savva | Downloaded and reviewed for this pass. The warm varnished appearance better suits a sheltered terrace. |
 | [Beach Parking](https://polyhaven.com/a/beach_parking) | CC0 HDRI, Greg Zaal and Rico Cilliers | Compare overcast sky and reflections at the same hour. Keep distant scenery geographically consistent. |
 
-**Open gaps.** No verified free exact-year Model Y interior and exterior with browser redistribution rights has been selected. Retain the current original model. Vehicle entry and hand contacts still use procedural motion. The existing Mixamo character is subject to separate terms. Do not distribute the raw character in the source archive.
+**Open gaps.** No verified free exact-year Model Y interior and exterior with browser redistribution rights has been selected. Retain the current original model. Vehicle entry and hand contacts still use procedural motion. The default body is now the CC0 measured figure built by `art/figure.py`. The earlier Mixamo character remains behind `?body=legacy`, is subject to separate terms and should be removed once comparisons are finished. Do not distribute the raw character in the source archive. Faces, eyes, hair, shoes and modelled garments still need better free sources. See [the people note](lab/people.md).
 
 ## How to repeat this pass
 
@@ -256,3 +265,41 @@ Three additional reference photographs appear in the comparison gallery. WebP co
 - [Monarchs Overwintering in Pismo Beach](https://commons.wikimedia.org/wiki/File:Monarchs_Overwintering_in_Pismo_Beach_%2838429466036%29.jpg), Pacific Southwest Region USFWS, public domain, limited to 1024 pixels wide.
 
 The tunnel reuses the sandstone material from parkArt and the same scanned rock texture. Country verges share the chaparral atlas, arbor shapes and the existing road geometry batch. No additional external models, packages or runtime texture requests.
+
+## Microsoft Rocketbox avatars
+
+Ten adult avatars (Female_Adult_01, 02, 03, 05, 08, 12; Male_Adult_01, 05, 07, 08) and eight animation clips from https://github.com/microsoft/Microsoft-Rocketbox at commit 0943055db6ec570bcef9f2c8b41c9e5467c808f9, MIT License, Copyright (c) 2020 Microsoft; the licence text is kept at `src/assets/rocketbox/LICENSE.md`. Converted by `art/rocketbox.py` with FBX2glTF; textures resized to 1024 px (head normal 512 px) WebP. Metres, source rig and names unchanged. Used by passers-by, the player and `?lab=rocketbox`. Modified: the player variants `pf` (Female_Adult_03, skin colour lightened to match Female_Adult_08, trousers repainted as denim) and `pm` (Male_Adult_07, blazer, shirt and trousers repainted, hair darkened) use colour maps repainted by `art/rocketbox.py`; the `pf_*` and `pm_*` files are those maps. The `*_apron.webp` masks are generated by the same script from the avatars' mesh positions.
+
+Nine adult avatars (Female_Adult_01, 02, 03, 05, 08, 12; Male_Adult_01, 05, 08) and eight animation clips from https://github.com/microsoft/Microsoft-Rocketbox at commit 0943055db6ec570bcef9f2c8b41c9e5467c808f9, MIT License, Copyright (c) 2020 Microsoft; the licence text is kept at `src/assets/rocketbox/LICENSE.md`. Converted by `art/rocketbox.py` with FBX2glTF; textures resized to 1024 px (head normal 512 px) WebP. Metres, source rig and names unchanged. Used by passers-by, the player and `?lab=rocketbox`. Modified: the player variant `p08` joins the Female_Adult_08 body with the Female_Adult_03 head and hair, and `p08_head_color.webp` is that head's colour map with its skin colour matched to the body avatar by `art/rocketbox.py`.
+
+## Scanned building finishes
+
+One definition per finish in `src/builder/finishes.json`; the shared building shell (`buildings` in `src/environment.js`, patched by `src/finishes.js`) maps every wall and pitched roof in metres from its own plane. A façade family in `src/builder/facades.json` names a `surface` for walls, a `roof` for pitched roofs and an optional `masonry` share with its own wall colours. A second place gets these from its family data alone.
+
+| Surface | Scan and author | Real size | Maps shipped | Bytes |
+| --- | --- | --- | --- | --- |
+| `plaster` (default) | [White Stucco](https://polyhaven.com/a/white_stucco) by Amal Kumar | 2.0 m | existing 1K colour; new 768 px relief | 118,512 (existing) + 43,814 |
+| `brick` | [Factory Brick](https://polyhaven.com/a/factory_brick) by Rob Tuytel | 1.5 m | 1K colour, 768 px relief | 237,196 + 92,032 |
+| `clay` | [Clay Roof Tiles 02](https://polyhaven.com/a/clay_roof_tiles_02) by Amal Kumar | 2.5 m | 1K colour, 768 px relief | 136,502 + 91,756 |
+| `plain` | none: weatherboard and sheet-metal families keep their procedural grooves | | | 0 |
+
+- **Licence.** Poly Haven, CC0 1.0. The API that served the files has no licence field and polyhaven.com asset pages were blocked in the workspace that added them, so the per-asset statement was not re-read there; it rests on Poly Haven's library-wide CC0 policy already recorded above. Re-check the three pages from an open network.
+- **Rebuild.** `python3 art/finishes.py [cache]` verifies the six pinned downloads in `art/finishes-inputs.json` by size and SHA-256, converts them with Pillow and rewrites `src/data/finishScans.json` (measured size, bytes and mean albedo). `--pin` re-records the inputs. Originals stay in the cache.
+- **Scale, orientation, placement.** Metres, Y up. U runs level along the face, V up the wall or up the roof slope, so courses stay level on rotated parcels and tile runs follow the fall. The scan's mean albedo is divided out, so the regional palette sets the colour and the scan supplies mortar, tile and tone variation.
+- **Cost.** 601,300 bytes of new maps (five files), inlined like the other textures. No added draw calls or triangles. One relief read per shell fragment, plus one colour read on brick and clay. Five more textures on the GPU (about 21 MB with mipmaps, estimated, not measured). Light graphics and the adaptive economy state turn the scans off through `scanDetail()`; `?scans=off` forces that for comparisons.
+- **Not covered.** Flat roofs, kerbs, pavements other than the existing scanned sidewalk, landmark and study blocks that use `src/surfaces.js`, and walls drawn as plain quads on a brick building (trim, returns, porches keep the family colour as painted render).
+
+## Baked trees
+
+One definition per species in `src/builder/trees.json`, drawn by `src/treeCards.js` and placed through the existing `grove.at` call with a species id instead of a plate number. A region places one with data: `streetTrees.species` and `speciesShare` in a district pack (Santa Monica uses `jacaranda` at 0.7).
+
+| Species | Source and authors | Source size | Shipped | Bytes |
+| --- | --- | --- | --- | --- |
+| `jacaranda` | [Jacaranda Tree](https://polyhaven.com/a/jacaranda_tree) by Rico Cilliers, guidance Rob Tuytel | 3,863,832 triangles, 208 MB buffer, 19.4 m tall | 3,155-triangle card model (2,555 wood, 300 cards), 4-triangle stand-in, 2048 px colour atlas, 1024 px normal atlas, 1024 × 512 stand-in image | 807,329 |
+
+- **Licence.** Poly Haven, CC0 1.0. polyhaven.com was blocked in the workspace that baked it and the API record carries no licence field, so the per-asset statement was not read; it rests on Poly Haven's library-wide CC0 policy. Re-check the page from an open network.
+- **Rebuild.** `node art/trees/bake.mjs jacaranda` (npm dependencies, Chromium for Playwright, Python 3 with Pillow). Seven inputs are pinned in `art/trees/inputs.json` by URL, size and SHA-256 and fetched to a scratch directory that is removed afterwards; the source is never committed. Output hashes are recorded in `src/data/trees.json`; a second run from a fresh download reproduced them exactly. New dev dependency: `meshoptimizer` 1.3.0 (MIT), used only by the baker.
+- **Scale, orientation, placement.** Metres, Y up, trunk foot at the origin, as modelled. The game scales the 19.4 m model to a planted height of 8–11 m (invented, not surveyed) and derives the collision stem and crown reach from the baked record.
+- **Modified.** Wood simplified; leaf clusters re-rendered onto cards and reused across the crown, so the crown follows the source's cluster positions but not its exact leaves; boughs take an invented bark mapping; a darkening toward the crown's middle is baked in; no blossom.
+- **Cost.** Inlined like the other textures: `index-*.js` +1,085,081 bytes. About 28 MB of GPU texture with mipmaps (estimated). Per block of trees, one stand-in draw and one card-model draw in each pass; 30–67 more draw calls and 5–9% more triangles in five Santa Monica views (software-measured, see [the region note](lab/region.md)). A place first built on Light graphics plants the old plates instead.
+- **Not covered.** Palms (no CC0 source found), other species, planters that hardcode plate numbers, leaf sharpness under about 8 m.

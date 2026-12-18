@@ -1,5 +1,6 @@
 import { Int16BufferAttribute } from 'three'
 import { Batch } from './geometry.js'
+import { shellKind } from './finishCodes.js'
 
 // One coord per existing shell vertex. Integer bay counts keep a regular
 // opening rhythm on oblique survey edges and avoid world-space swimming.
@@ -13,15 +14,29 @@ export class WallBatch extends Batch {
   ranges = []
   wall(a, b, c, d, finish, n, floors, face, base = 0) {
     const first = this.p.length / 3
-    this.quad(a, b, c, d, finish.wall)
+    this.quad(a, b, c, d, finish.face ?? finish.wall)
     this.ranges.push({
       first,
       n,
       base,
       top: floors + base,
-      kind: families[finish.family],
+      kind: shellKind(families[finish.family], finish.surface),
       salt: (finish.seed + face * 353) % 30001,
     })
+  }
+  // A wall without openings that still carries the building's surface.
+  blank(a, b, c, d, finish) {
+    const first = this.p.length / 3
+    this.quad(a, b, c, d, finish.face ?? finish.wall)
+    const kind = shellKind(0, finish.surface)
+    if (kind) this.ranges.push({ first, n: 0, base: 0, top: 0, kind, salt: 0 })
+  }
+  // A pitched roof plane in the family's cap colour and roof surface.
+  roof(a, b, c, d, finish) {
+    const first = this.p.length / 3
+    this.quad(a, b, c, d, finish.cap)
+    const kind = shellKind(0, finish.roof)
+    if (kind) this.ranges.push({ first, n: 0, base: 0, top: 0, kind, salt: 0 })
   }
   mesh(group, material, cast = true) {
     if (!this.ranges.length) return super.mesh(group, material, cast)
@@ -39,13 +54,13 @@ export class WallBatch extends Batch {
             '#include <begin_vertex>\n bays=elevation;',
           )
         shader.fragmentShader =
-          'varying vec4 bays;\n' +
+          '#define SHELL_KIND bays.z\nvarying vec4 bays;\n' +
           shader.fragmentShader.replace('#include <opaque_fragment>', openings)
       }
       m.customProgramCacheKey = () =>
         material.customProgramCacheKey() +
         (furnish ? '-rooms-' : '-bays-') +
-        '2'
+        '4'
       cache.set(material, m)
     }
     const attr = new Int16Array((this.p.length / 3) * 4)
@@ -65,12 +80,15 @@ export class WallBatch extends Batch {
 }
 
 const openings = `
+#ifndef SHELL_FLAT
+#define SHELL_FLAT normal
+#endif
 vec2 blur=clamp(fwidth(bays.xy)*.55,vec2(.0025),vec2(.32));
-if (bays.z>.5) {
+float kind=mod(floor(bays.z+.5),8.);
+if (kind>.5) {
   vec2 cell=floor(bays.xy),st=fract(bays.xy);
   float salt=floor(bays.w+.5)*.011;
   float room=fract(52.982*fract(dot(cell,vec2(.06711,.00583))+salt));
-  float kind=floor(bays.z+.5);
   bool court=kind==1.,tile=kind==2.,sash=kind==3.,clap=kind==4.,shed=kind==5.;
   bool lobby=cell.y<.5 && (court||sash);
   bool door=cell.x==0. && cell.y==0. && !shed;
@@ -101,7 +119,7 @@ if (bays.z>.5) {
   plasterWall=mix(plasterWall,casing,cut);
   plasterWall=mix(plasterWall,outgoingLight*1.07,sill);
   vec2 glassMask=smoothstep(-blur,blur,edge);
-  float facing=abs(dot(normalize(vViewPosition),normal));
+  float facing=abs(dot(normalize(vViewPosition),SHELL_FLAT));
   float shade=smoothstep(.45,.48,room)*(1.-smoothstep(.28,.94,room));
   float curtain=1.-smoothstep(.32,.348,st.y-.58+shade*.54);
   float fold=.82+.16*cos(st.x*91.+room*23.)*(1.-smoothstep(.01,.06,blur.x));
@@ -121,7 +139,7 @@ if (bays.z>.5) {
     vec2 uv=vec2(.5+(st.x-.5)/(2.*w),(st.y-y0)/(y1-y0));
     if(gl_FrontFacing)uv.x=1.-uv.x;
     vec2 size=vec2((lobby?3.2:2.6)*2.*w,(y1-y0)*3.14);
-    vec3 furnished=streetWindow(uv,size,normalize(vViewPosition),normal,room,night,feather*2.,lobby||door||shed);
+    vec3 furnished=streetWindow(uv,size,normalize(vViewPosition),SHELL_FLAT,room,night,feather*2.,lobby||door||shed);
     glass=mix(furnished,glass,smoothstep(.038,.093,feather));
   }
   #endif

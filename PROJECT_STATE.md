@@ -11,6 +11,8 @@
 
 ## Start here
 
+A session ended on 18 December 2026 with people mid-transition to ready-made avatars. Read [HANDOFF.md](HANDOFF.md) for where it stopped and what comes next.
+
 Read [the vision](VISION.md), [engineering rules](AGENTS.md), [engine decision](ARCHITECTURE.md) and [world-building guide](WORLD_BUILDER.md). The [development log](DEVELOPMENT_LOG.md) links to evidence. [Backup and recovery](BACKUP.md) explains what to save and how to restore it.
 
 Wanderlust is a free-roaming California road trip. The player chooses when to drive, get out, sit, eat, sleep or turn back. The northbound destination gives the trip direction. The coast and the ordinary moments along the way are the main experience. Keep the game enjoyable on everyday laptops. Stay with free, licensed assets and browser-native Three.js first. Keep measured world data and simulation portable for later renderer experiments.
@@ -20,7 +22,11 @@ Wanderlust is a free-roaming California road trip. The player chooses when to dr
 - **Opening.** Character creation, Dewey Street, Bubuey's patio breakfast, Santa Monica and the highway. The default white Model Y has the FRANK plate. The character has a separate name.
 - **The drive.** Highway 1 toward Fort Point with regional scenery, optional excursions, traffic, manual handling presets and Autopilot. The guide, travel album and checkpoints invite detours. See [roadbook](lab/roadbook.md), [Central Coast](lab/central.md), [vehicle dynamics and King City](lab/roadDynamics.md).
 - **On foot.** Hotel and shop visits, meals, rest, activities, customization, personal needs and local profiles. Player progress lives in browser storage. No player's save, login or account credentials belong in this repository.
+- **People.** The player, pedestrians and staff share one CC0 body with measured adult proportions and a seamless neck. Heads blink and emote with measured expression shapes, with textured eyes and painted brows. Passers-by wear fitted CC0 MakeHuman tops, trousers, shorts, a skirt and shoes in eight outfits, with eleven hair styles; everyone has modelled shoes. Standing people shift weight and breathe on individual clocks; this is procedural, not captured. Skin, teeth, the T-shirt, player hair, one shared body shape and stiff resting arms are still weak. The earlier body remains behind `?body=legacy`. [Before and after, limits](lab/people.md).
+- **People, in transition.** Passers-by now use ready-made Microsoft Rocketbox avatars (MIT) on captured walk and idle clips; the player does too, as a chosen character (defaults: a fair-skinned Female_Adult_03 in tank top and jeans, and Male_Adult_07 in blue blazer, white shirt and beige trousers), with the generated figure kept as the Custom choice. Apron staff wear avatars with a painted apron; other staff and the companion still use the generated figure. The first-person driver is the chosen avatar, seated with its own arms solved onto the wheel and what it holds; the hand-built cabin body remains for the Custom figure, while an avatar loads and offline. Held coffee and water are solved on the avatar's own arm. The plan is to move every person to avatars and clips, keeping the old pose system only for bespoke actions. [Trial, pairs and gaps](lab/people.md).
+- **Region pass.** Inland slopes carry a shared understory layer of low scrub on every region. Generic buildings take scanned brick and clay tile through façade family data, with a flat fallback on Light graphics. Santa Monica street trees are 70% baked Jacarandas (trunk, boughs and leaf cards from a CC0 model through `art/trees/bake.mjs`), placed by data; better in form, softer in leaf up close, and 8–14% more draw calls in the measured views. [Audit, pairs and next steps](lab/region.md).
 - **Newest block.** At 775 Bush Street, feet and tires use the rendered district pavement. The hotel lobby stays level. The player can step up from the street and Autopilot can parallel park, check in and leave. [Evidence and limits](lab/bushStreet.md).
+- **City build-out.** Both cities already drive and walk end to end on generated streets and buildings from the map extract; the detailed street layer was thin. Bush Street now carries the hotel's kerb, parking lane, trees and fronts on both sides from Powell to Taylor (eleven data-only `streetRuns`, 454 m). Santa Monica gained signalled crossings at Walgrove × Rose and 23rd × Ocean Park and traffic on Walgrove and Rose (`/?avenue=rose`, `/?avenue=ocean-park`). Fronts, colours, trees and the two signals are invented or assumed; nothing was compared with a photograph. [Audit, evidence and limits](lab/cityBuildout.md).
 
 ## Run and check
 
@@ -28,13 +34,17 @@ Use Node 24 with npm. Run `npm ci`, then `npm run dev`. Use the development URL 
 
 Run `npm run test:handling`, `node lab/opening.mjs` and `npm run build`. The full regression command is `npm test`. Browser checks require Chromium, installed via `npx playwright install chromium` if absent. The static build is in `dist/`. The standalone game is `dist/Wanderlust.html`.
 
+The player checks cover drink contact after switching avatars (`npm run lab:first-look`) and the seated motion sample used in play (`npm run lab:hands`). The hill check (`npm run lab:hill`) includes long frames that cross the suspension reset distance.
+
 ## Where to continue
 
-1. Extend the measured SF street approach beyond the hotel. Compare the opposite frontage, block ends and crests to references. Test both manual and assisted departures and a second independent street pack.
+0. Continue the [reference region pass](lab/region.md): draw calls, beach detail, plant cards and the café block, then scale along the route.
+0. Continue the people upgrade from [the people note](lab/people.md): skin detail and teeth (a converted CC0 set waits unwired in `src/assets/wear/`), body shapes so garments fit men and women, a better T-shirt, the new hair in the creator, level of detail for dressed passers-by and a frame rate on real hardware, captured idles and a fixed pose set at noon and night. Remove the legacy body when comparisons are done.
+1. Continue the [city build-out](lab/cityBuildout.md). First measure Bush Street on a real integrated GPU: the new blocks add 34–79% presented triangles in fixed views, and the frontage kit has no reduced far mesh. Then compare the Bush Street fronts, block ends and crests to references (not possible in the session that built them), teach the kit streets that run along X so Powell, Mason and Taylor can be built, fill the rear of kit lots, and verify the two assumed Santa Monica signals. Test manual and assisted departures down the extended block.
 2. Revisit the complete Santa Monica departure and San Francisco arrival with matched dawn, noon, dusk and night views. Check both cockpit and on-foot cameras. Record cost on a representative integrated GPU.
 3. Use the [route comparisons](lab/benchmarks/README.md) to prioritize uncovered or weak miles, then apply the proven recipes to other places. Keep the California drive first. Tokyo, Seoul and the Gold Coast remain future destinations.
 
-**Fidelity limits.** Geographic coverage and polish vary. The 4.7% Bush Street grade is an estimate. Neighbors, interiors and car geometry include artistic reconstructions. The current game is a playable prototype. A full street-by-street survey, production photorealism, universal driving reliability and representative hardware performance remain open.
+**Fidelity limits.** Geographic coverage and polish vary. The 4.7% Bush Street grade is an estimate. Other Bush Street grades are fitted to a 32 m elevation grid. The Bush Street fronts beyond the hotel are invented on measured footprints. Neighbors, interiors and car geometry include artistic reconstructions. The current game is a playable prototype. A full street-by-street survey, production photorealism, universal driving reliability and representative hardware performance remain open.
 
 ## Maintenance
 
