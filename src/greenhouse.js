@@ -1,33 +1,36 @@
 // The exterior shares the cockpit's seat profiles, but omits hidden cushions,
 // individual stitches and powered controls. Batch these with the car shell.
 import { sportSeat } from './seat'
+import { driverSeat } from './cabinSystems.js'
 
 export function seating({ mat, box, mesh, curve, rim, trim, cabin }) {
   const leather = mat(0xb3afa8, 0, 0.59)
   const panel = mat(0x93908c, 0, 0.72)
   const thread = mat(0x675f56, 0, 0.77)
   for (const side of [-1, 1]) {
-    const x = side * 0.392
-    box(trim, x, 0.391, 0.149, 0.55, 0.139, 0.552, 0.064, cabin)
+    const x = side * 0.392,
+      // The driver's seat is set forward on its rails.
+      slide = side === Math.sign(driverSeat.eye[0]) ? driverSeat.slide : 0
+    box(trim, x, 0.391, 0.149 - slide, 0.55, 0.139, 0.552, 0.064, cabin)
     box(
       leather,
       x,
       0.473,
-      0.128,
+      0.128 - slide,
       0.534,
       0.104,
       0.489,
       0.049,
       cabin,
     ).rotation.x = 0.061
-    box(panel, x, 0.517, 0.112, 0.324, 0.029, 0.406, 0.014, cabin).rotation.x =
+    box(panel, x, 0.517, 0.112 - slide, 0.324, 0.029, 0.406, 0.014, cabin).rotation.x =
       0.062
     for (const s of [-1, 1]) {
       box(
         leather,
         x + s * 0.213,
         0.518,
-        0.132,
+        0.132 - slide,
         0.121,
         0.117,
         0.45,
@@ -36,12 +39,12 @@ export function seating({ mat, box, mesh, curve, rim, trim, cabin }) {
       ).rotation.x = 0.095
       box(trim, x + s * 0.173, 0.34, 0.105, 0.032, 0.041, 0.616, 0.009, cabin)
     }
-    box(rim, side * 0.673, 0.408, 0.044, 0.019, 0.02, 0.079, 0.009, cabin)
+    box(rim, side * 0.673, 0.408, 0.044 - slide, 0.019, 0.02, 0.079, 0.009, cabin)
     box(
       rim,
       side * 0.674,
       0.415,
-      0.123,
+      0.123 - slide,
       0.015,
       0.046,
       0.021,
@@ -51,7 +54,7 @@ export function seating({ mat, box, mesh, curve, rim, trim, cabin }) {
     box(trim, side * 0.717, 0.885, 0.327, 0.042, 0.609, 0.04, 0.015, cabin)
     box(trim, side * 0.708, 1.346, 0.313, 0.061, 0.118, 0.043, 0.015, cabin)
     box(rim, side * 0.701, 1.276, 0.309, 0.061, 0.019, 0.024, 0.008, cabin)
-    sportSeat(side * 0.392, 0.463, {
+    sportSeat(x, 0.463 - slide, {
       seats: leather,
       insert: panel,
       trim,

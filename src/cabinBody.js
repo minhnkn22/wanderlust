@@ -11,16 +11,16 @@ import { limb, grasp, reading } from './hold.js'
 import { removeRig } from './localRig.js'
 
 const vec = (...a) => new T.Vector3(...a)
-// How a driver sits to this wheel. Eye, wheel and pedals are the car's and
-// do not move, and the eye is the camera's. Shoulders hang behind the eyes,
-// so the nearest they come to the wheel is with the back eased into the seat
-// (`pitch`, radians ahead of upright, so negative), the head level, the shoulders rounded
-// forward (`shrug`) and the camera a little behind the eyes it stands for
-// (`ahead`, metres). Arms still too short for a bent elbow (`bend`, the most
-// of its length an arm is asked to span) are lengthened at the elbow and
-// wrist, to at most `stretch` times their own. A leg spans at most `legs`
-// of its length.
-const posture = { pitch: -0.25, shrug: 0.32, ahead: 0.04, bend: 0.96, stretch: 1.2, legs: 0.93 }
+// How a driver sits to this wheel. The eye is the camera's and the seat's
+// (`driverSeat` in cabinSystems.js), set close enough that arms reach the
+// rim at very nearly their own length. The back is a little eased into the
+// seat (`pitch`, radians ahead of upright, so negative), the head level, the
+// shoulders slightly forward (`shrug`) and the camera a little behind the
+// eyes it stands for (`ahead`, metres). Arms still too short for a bent
+// elbow (`bend`, the most of its length an arm is asked to span) are
+// lengthened at the elbow and wrist, to at most `stretch` times their own.
+// A leg spans at most `legs` of its length.
+const posture = { pitch: -0.1, shrug: 0.14, ahead: 0.04, bend: 0.95, stretch: 1.1, legs: 0.93 }
 const X = vec(1, 0, 0),
   Y = vec(0, 1, 0)
 export function cabinBody(parent, wheel, rim) {

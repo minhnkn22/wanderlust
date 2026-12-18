@@ -1,6 +1,12 @@
 // Vehicle-local metres, +X right, +Y up, -Z forward. Yaw and tilt in
 // degrees, positive yaw points a reflected ray toward the car's right.
 // Art fit against our original cabin mesh. These are not measured optics.
+
+// The driver's seat, set `slide` metres forward of where the seats are
+// modelled. The eye is the camera's. The seat, the body in it, the mirrors,
+// the glass lighting and getting in and out all follow from here.
+const slide = 0.12
+export const driverSeat = { slide, eye: [-0.394, 1.34, 0.252 - slide] }
 export const driverOptics = {
   mirrors: {
     left: {
@@ -46,9 +52,10 @@ export function mirrorLook(lens, offset, eyeHeight = 0) {
   // Sliders express changes to the reflected view, in degrees.
   // Higher eyes see more ground, proportional to eye-to-glass distance.
   const [x, y, z] = lens.center
+  const [eyeX, eyeY, eyeZ] = driverSeat.eye
   const offsetY = Math.atan2(
     eyeHeight,
-    Math.hypot(x + 0.394, y - 1.34, z - 0.252),
+    Math.hypot(x - eyeX, y - eyeY, z - eyeZ),
   )
   return {
     yaw: ((lens.yaw + (offset?.yaw || 0)) * Math.PI) / 180,

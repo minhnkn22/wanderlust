@@ -169,7 +169,7 @@ import {
   byCafe,
   pierStation,
 } from './pier'
-import { advanceBlades, directionGear, wiperModes } from './cabinSystems.js'
+import { advanceBlades, directionGear, driverSeat, wiperModes } from './cabinSystems.js'
 import { cabinMenu } from './cabinControls'
 import { interior } from './interior'
 import { ridge, highlandStart } from './highland'
@@ -2785,12 +2785,13 @@ function explore() {
       pitchView = orbit = 0
       if (mirror) {
         const [x, y, z] = mirror.center
-        orbit = Math.atan2(-0.394 - x, 0.252 - z)
+        const [eyeX, eyeY, eyeZ] = driverSeat.eye
+        orbit = Math.atan2(eyeX - x, eyeZ - z)
         pitchView =
           0.168 +
           Math.atan2(
-            y - 1.34 - trip.eyeHeight,
-            Math.hypot(x + 0.394, z - 0.252),
+            y - eyeY - trip.eyeHeight,
+            Math.hypot(x - eyeX, z - eyeZ),
           )
       }
     },
@@ -6011,7 +6012,8 @@ function explore() {
             return clamp(area.plan?.grade?.grid ? districtSole(u,v,g)-floor : g-gradeHeight,-0.34,0.34)
           }
         : null
-      avatar.pose(
+      // Getting in or out poses the character itself, in animateDoor.
+      if (!transfer) avatar.pose(
         time,
         seat ? 1.55 + seatApproach * Math.PI : phase,
         seat ? 0.45 * Math.sin(seatApproach * Math.PI) : stride,
@@ -6194,7 +6196,7 @@ function explore() {
         ? new T.Vector3(-1.145, 1.425, 0.132)
         : roof
           ? new T.Vector3(-0.1, 2.126 + 0.258 * trip.hatch, 0.236)
-          : new T.Vector3(-0.394, 1.34, 0.252)
+          : new T.Vector3(...driverSeat.eye)
       if (head) {
         // Turning back through the window brings the eye past the near shoulder.
         const inward = T.MathUtils.smoothstep(-Math.sin(orbit + 0.58), 0, 1)

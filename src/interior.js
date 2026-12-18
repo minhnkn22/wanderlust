@@ -1,4 +1,5 @@
 import { rearViews } from './mirrors'
+import { driverSeat } from './cabinSystems.js'
 import { parkingCamera } from './parkingCamera'
 import { glassLighting } from './cabinLight'
 import { fascia, config } from './fascia'
@@ -307,7 +308,7 @@ export function interior(scene) {
       head.position.set(
         -0.394 + (t.sway || 0),
         1.214 + nod + t.eyeHeight * 0.58,
-        0.251 + (t.surge || 0),
+        0.251 - driverSeat.slide + (t.surge || 0),
       )
       head.rotation.set(
         0.035 + 0.014 * Math.sin(1.75 * time),

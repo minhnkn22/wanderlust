@@ -31,7 +31,7 @@ Add `?cast=off` to the game URL for the old passers-by. `?lab=rocketbox` is the 
 
 ## Known faults
 
-1. Held coffee and water are solved on the avatar's own arm (`src/hold.js`), on foot and in the driver's seat; `npm run lab:hands` and `npm run lab:cabin-hands` measure them. Door handles, bags, food and smoking on foot are still the bridged pose and were not looked at. In the cabin the chosen avatar now drives (`src/cabinBody.js`), but the seat is far from the wheel: arms are nearly straight and lengthened up to a fifth, the body sits about 25 cm ahead of the backrest, the window arm does not rest on the sill, the cigarette sits at the fingertips, a chip hovers over open fingers, and the watch is gone. Full list at the end of lab/people.md.
+1. Held coffee and water are solved on the avatar's own arm (`src/hold.js`), on foot and in the driver's seat; `npm run lab:hands` and `npm run lab:cabin-hands` measure them. Door handles, bags, food and smoking on foot are still the bridged pose and were not looked at. In the cabin the chosen avatar now drives (`src/cabinBody.js`), from a seat set 12 cm closer to the wheel (`driverSeat` in `src/cabinSystems.js`): the window arm does not rest on the sill, the cigarette sits at the fingertips, a chip hovers over open fingers, and the watch is gone. Full list at the end of lab/people.md.
 10. Avatars are skinned relative to their own mesh (`steady()` in `src/cast.js`) because world-space bone matrices tore the skin 300 km from the origin. Any new skinned model placed along the route needs the same call; the generated figure does not.
 2. Guests ease over a third of a second between the seated clip and the bridged drinking pose; not yet captured in motion.
 3. Foot sliding is argued from measured stride, not measured on screen. No foot placement on slopes for walking people (street callers pass no ground function).
@@ -63,5 +63,5 @@ An audit of other hand-rolled visuals ranked the likely gains: (1) ambient occlu
 
 ## Verification state
 
-- Passing at the last commits: `node lab/hands.test.mjs`, `node lab/cabinHands.test.mjs`, `node lab/hillRide.mjs`, `node lab/firstLook.mjs`, `node lab/rocketbox.test.mjs`, `lab/treeCards.test.mjs`, `lab/blockLandscape.mjs`, cabin, figure, wardrobe, express, frames, creator, opening, stride, outings, companion, Motion Lab, `node check.mjs`, `npm run build`.
+- Passing at the last commits: `node lab/hands.test.mjs`, `node lab/cabinHands.test.mjs`, `node lab/getOut.mjs`, `node lab/hillRide.mjs`, `node lab/firstLook.mjs`, `node lab/rocketbox.test.mjs`, `lab/treeCards.test.mjs`, `lab/blockLandscape.mjs`, cabin, figure, wardrobe, express, frames, creator, opening, stride, outings, companion, Motion Lab, `node check.mjs`, `npm run build`.
 - Every command in `npm test` passes on the merged branch, including `california.test.mjs` and `lab/districts.mjs`, on an Apple M2 with normal network access. `npm run build` passes. In the cloud workspace `lab/districts.mjs` stopped on a blocked external image host.

@@ -1,5 +1,6 @@
 import {sportSeat} from './seat'
 import { finish } from './upholstery'
+import { driverSeat } from './cabinSystems.js'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { paint } from './geometry'
@@ -215,7 +216,8 @@ export function trim({
     // Two-part backrests with soft bolsters and inset perforated upholstery.
     for (const rear of [false, true]) {
       const x = s * (rear ? 0.511 : 0.392),
-        z = rear ? 1.341 : 0.463
+        // The driver's seat is set forward on its rails.
+        z = rear ? 1.341 : 0.463 - (s === Math.sign(driverSeat.eye[0]) ? driverSeat.slide : 0)
       B(black, x, 0.365, z - 0.217, 0.524, 0.253, 0.467, 0.052)
       B(seats, x, 0.497, z - 0.21, 0.576, 0.171, 0.579, 0.081)
       B(insert, x, 0.561, z - 0.259, 0.382, 0.049, 0.463, 0.023)

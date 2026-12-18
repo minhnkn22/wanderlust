@@ -1,5 +1,15 @@
 # Wanderlust development log
 
+## Driver's seat · 12 cm closer to the wheel, and getting out sitting down
+
+**Seat.** The eye was 64 cm behind the wheel, so the avatars' arms were lengthened (1.19 times for the default woman, 1.10 for the man) and nearly straight, with the body about 25 cm ahead of the backrest. `driverSeat` in `src/cabinSystems.js` is now the one definition of the eye and of the seat's travel; five files had their own copy of the old numbers. The seat (inside and as seen from outside), camera, both cabin bodies, mirrors, glass lighting, held drinks, smoking pose and the start of the door animation follow it. At 12 cm forward the posture in `src/cabinBody.js` could sit up: 1.03 times for the woman, 1.00 for the man, elbows bent, back near the seat. 14 cm was tried and folded the man's wrists to 30 degrees; 10 cm still lengthened the woman's arms. The wheel fills a little more of the view and the road view is unchanged. The passenger's seat did not move. `lab/cabinHands.test.mjs` now allows 1.05 times instead of 1.2.
+
+**Getting out.** Found while checking the seat, and present before it: a ready-made character got out standing, its head 19 to 31 cm through the roof. While a transfer ran, the frame posed the character twice, on foot and then in the door, and the avatar's easing between the two restarted each time, so it stayed at the first. The frame now poses it once, and an avatar unseen for a quarter of a second no longer eases from its old pose. `npm run lab:get-out` (new, in `lab:check`) fails on the old code and passes now.
+
+**A check that failed under load.** `lab/hands.test.mjs` once reported a cup 3.5 to 31 cm from the mouth. The lab page counted its 20 settling frames from page load, so an avatar that arrived later was measured on its first frame; the cup settles on the second. It now counts from the avatar's arrival.
+
+Checks: all 123 commands of `npm test` (the cabin check run as its three parts) pass on an Apple M2. `california.test.mjs` held the old eye position and now reads `driverSeat`. Views were taken in Chrome with ANGLE Metal, stepped by hand: wheel, turn, coffee, water, window, smoking, leaning out, looking down, sideways and back, from outside, and getting out. Not tested on other hardware.
+
 ## Review · avatar changes, seated drinks and long frames on hills
 
 Late loads and the outgoing character could replace or clear the active mouth and carry height. Each load now owns its pose data until selected. The walking and cabin copies share `localRig` and release their own bone textures when removed. The final seated weight-shift sample now permits the drink solver. In focused Chromium checks the 17.3 cm gap after switching closed, and the seated woman's coffee sip measured 15° of wrist bend instead of 73°.

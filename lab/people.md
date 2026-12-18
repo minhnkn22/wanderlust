@@ -330,8 +330,7 @@ This seat is far from this wheel: the eye is 64 cm behind the wheel's centre and
 
 Still wrong or not looked at:
 
-- **Straight, long arms.** The elbows are only slightly bent and the arms are a fifth longer than modelled on the woman; the stretch sits in the skin around the elbow and wrist (about 3 cm each), and her wristbands widen with it. Moving the seat forward would be the honest fix; the camera and the seat were left where they are.
-- **A gap behind the back.** To bring the shoulders within reach the body sits about 25 cm ahead of the backrest. It cannot be seen from the eye; it can from the passenger side or through the glass in a close orbit.
+- **Straight, long arms, and a gap behind the back.** Fixed afterwards by moving the seat; see the next section.
 - **Looking steeply down** shows the chest and collar, as it should, and at the very bottom the closed top of the neck.
 - **Window arm.** A loosely closed hand held out in the air beside the door, arm nearly straight, not an elbow resting on the sill. Leaning out, the left hand floats by the door and the right goes over the top of the wheel; both were looked at from one angle only.
 - **Smoking.** The cigarette is still placed by the built hand's frame and the avatar's fingertips are brought to it, so it sits at the first two fingertips rather than between the knuckles. The lighter hand was seen in one frame.
@@ -341,3 +340,15 @@ Still wrong or not looked at:
 - The roof view exists only on the Sierra and was captured by forcing that model in the harness.
 - On foot, only coffee and water use the new solver. Door handles, bags, food, the bottle cap hand and smoking on foot are still the bridged pose.
 - Frame cost: 10.1 ms a stepped frame with the avatar seated against 10.0 with the built body (Mac mini, Chrome ANGLE Metal, 1200 by 760, 200 frames). Not measured on other hardware.
+
+### The seat, closer to the wheel
+
+The driver's seat and camera moved 12 cm toward the wheel together (`driverSeat` in `src/cabinSystems.js`), which let the body sit up against the seat. The default woman's arms are 1.03 times their own length instead of 1.19, the man's 1.00 instead of 1.10, and the elbows bend. Wrists on the wheel are within 22 degrees; the limit is 25.
+
+![The view at the wheel, before and after, woman then man](people/seat-closer.webp)
+
+Checking it from outside showed a ready-made character getting out of the car standing, head through the roof. That was older than the seat and is fixed: see the development log.
+
+![The driver from the passenger side, and getting out: before and after](people/seat-getout.webp)
+
+Still open: the window arm is held out beside the door, not resting on the sill; leaning out, the hands float; looking straight back shows the inside of the collar.

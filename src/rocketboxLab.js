@@ -253,6 +253,9 @@ export async function rocketboxLab() {
       q.get('cast') === 'off' ||
       q.get('as') === 'classic' ||
       street.every((r) => r.root.getObjectByName('Bip01'))
-    if (++frames > 20 && dressed) document.documentElement.dataset.ready = '1'
+    // Counted from when the avatars are on: a raised cup takes a few frames
+    // to find the mouth of the one that has just arrived.
+    frames = dressed ? frames + 1 : 0
+    if (frames > 20) document.documentElement.dataset.ready = '1'
   })
 }
