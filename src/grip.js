@@ -1,6 +1,6 @@
 import { swatch } from './textiles'
 import { gesture, smokePose, ease } from './rituals'
-import { fabric as customJacketTone, jeans, pigment } from './identity'
+import { fabric as customJacketTone, jeans, pigment, sleeves } from './identity'
 import { snackRack, taste, animateDrink } from './refreshments'
 import { skinMaterial } from './skin'
 import { cigarette, lighter } from './ember'
@@ -112,6 +112,9 @@ export function driver({
   dress(denim, 'blue', 2.1, 2.7, 0.58)
   denim.color.set(0x30415c)
   cloth.color = customJacketTone
+  const arm = new T.MeshStandardMaterial({ roughness: 0.62 })
+  arm.color = pigment
+  arm.userData.cabinOnly = true
   denim.color = jeans
   const face = paint(160, 160, (c) => {
     c.fillStyle = '#111923'
@@ -144,7 +147,9 @@ export function driver({
     arms.add(upper)
     const shape = (parent, mat, profile) =>
       item(sleeve(profile), mat, 0, 0, 0, parent)
-    shape(upper, cloth, [
+    const covers = []
+    const bareSkin = []
+    bareSkin.push(shape(upper, cloth, [
       [-0.12, 0.01],
       [0, 0.059],
       [0.09, 0.069],
@@ -154,8 +159,8 @@ export function driver({
       [0.83, 0.078],
       [1, 0.073],
       [1.1, 0.036],
-    ])
-    shape(fore, cloth, [
+    ]))
+    bareSkin.push(shape(fore, cloth, [
       [-0.13, 0.001],
       [-0.1, 0.046],
       [0.08, 0.061],
@@ -166,23 +171,49 @@ export function driver({
       [0.53, 0.052],
       [0.57, 0.048],
       [0.6, 0.045],
-    ])
-    shape(fore, black, [
+    ]))
+    covers.push(shape(fore, black, [
       [0.57, 0.049],
       [0.58, 0.05],
       [0.65, 0.046],
       [0.665, 0.046],
       [0.67, 0.039],
-    ])
+    ]))
     // Ribbing and the turned-back seam at the cuff.
     for (let i = 0; i < 5; i++)
-      shape(fore, i === 3 ? rubber : cloth, [
+      covers.push(shape(fore, i === 3 ? rubber : cloth, [
         [0.578 + i * 0.016, 0.048 - i * 0.0008],
         [0.584 + i * 0.016, 0.05 - i * 0.0008],
         [0.59 + i * 0.016, 0.048 - i * 0.0008],
-      ])
+      ]))
     const wrist = new T.Group()
     arms.add(wrist)
+    // Bare arms are their own smooth shapes, not thinned sleeves.
+    const bareArm = [
+      shape(upper, arm, [
+        [-0.1, 0.008],
+        [-0.03, 0.034],
+        [0.1, 0.038],
+        [0.45, 0.042],
+        [0.8, 0.046],
+        [1, 0.047],
+        [1.1, 0.03],
+      ]),
+      shape(fore, arm, [
+        [-0.1, 0.006],
+        [-0.04, 0.033],
+        [0.06, 0.04],
+        [0.2, 0.042],
+        [0.4, 0.036],
+        [0.58, 0.03],
+        [0.72, 0.027],
+      ]),
+    ]
+    sleeves.wearers.add((bare) => {
+      for (const o of covers) o.visible = !bare
+      for (const o of bareSkin) o.visible = !bare
+      for (const o of bareArm) o.visible = bare
+    })
     if (s < 0) {
       shape(wrist, black, [
         [-0.017, 0.035],
@@ -273,8 +304,9 @@ export function driver({
       0.047,
       leg,
     ).rotation.x = 0.23
-    return { s, hand, mesh, fore, upper, wrist, leg, axis }
+    return { s, hand, mesh, fore, upper, wrist, leg, axis, swing: 0 }
   })
+  for (const wear of sleeves.wearers) wear(sleeves.bare)
   // The shoulder line follows the player's head out of the window.
   const torso = new T.Group()
   arms.add(torso)
@@ -432,7 +464,8 @@ export function driver({
     const facing = T.MathUtils.smoothstep(Math.cos(look), 0.65, 0.95)
     const draw = smoke * facing * ignition.lift * (1 - 0.67 * ignition.light)
     lift += ((t.lean || t.roof ? 0 : draw) - lift) * relax(14)
-    for (const { s, hand, mesh, fore, upper, wrist, leg, axis } of pair) {
+    for (const arm of pair) {
+      const { s, hand, mesh, fore, upper, wrist, leg, axis } = arm
       const left = s < 0,
         out = left ? reach : 0
       const visible = inside || t.roof || (left && t.arm)
@@ -552,14 +585,45 @@ export function driver({
       const pole = vec(s * 0.31, -1, 0.09)
       pole.addScaledVector(ray, -ray.dot(pole)).normalize()
       const along = (d * d + 0.348 ** 2 - 0.308 ** 2) / (2 * d)
+      const spread = Math.sqrt(Math.max(0.001, 0.348 ** 2 - along * along))
+      // The forearm leaves a relaxed hand along `home` (measured on the
+      // wheel). Swing the elbow around the shoulder-hand line to where the
+      // wrist bends least, held near its hanging position.
+      const home = vec(-s * 0.1, -0.75, 0.66).normalize().applyQuaternion(hand.quaternion)
+      const side = vec().crossVectors(ray, pole)
+      let best = 0,
+        least = Infinity
+      for (let a = -1.2; a <= 1.201; a += 0.2) {
+        const at = vec()
+          .addScaledVector(ray, along - d)
+          .addScaledVector(pole, spread * Math.cos(a))
+          .addScaledVector(side, spread * Math.sin(a))
+        const cost = home.angleTo(at) + 0.4 * Math.abs(a)
+        if (cost < least) {
+          least = cost
+          best = a
+        }
+      }
+      arm.swing += (best - arm.swing) * 0.15
       const elbow = shoulder
         .clone()
         .addScaledVector(ray, along)
-        .addScaledVector(
-          pole,
-          Math.sqrt(Math.max(0.001, 0.348 ** 2 - along * along)),
-        )
-      if (out) elbow.lerp(vec(-0.885, 1.084, 0.014), out)
+        .addScaledVector(pole, spread * Math.cos(arm.swing))
+        .addScaledVector(side, spread * Math.sin(arm.swing))
+      if (out) {
+        elbow.lerp(vec(-0.885, 1.084, 0.014), out)
+        // An empty hand out of the window follows its forearm: keep the
+        // wrist within 0.6 rad of straight.
+        const line = elbow.clone().sub(hand.position).normalize()
+        const bend = home.angleTo(line)
+        if (bend > 0.6)
+          hand.quaternion.premultiply(
+            new T.Quaternion().slerp(
+              new T.Quaternion().setFromUnitVectors(home, line),
+              (out * (bend - 0.6)) / bend,
+            ),
+          )
+      }
       if (t.roof) elbow.set(-0.09 + s * 0.24, 1.852, 0.138)
       for (const [obj, a, b] of [
         [fore, elbow, hand.position],

@@ -238,7 +238,7 @@ for key, entry in report['avatars'].items():
     entry['apron'], texels = apron(key)
     assert texels > 2000, (key, texels)
 report['player'] = spec['player']
-report['variants'] = {key: {'from': v['from'], 'label': v['label'], 'textures': variant(key, v)} for key, v in spec.get('variants', {}).items()}
+report['variants'] = {key: {'from': v['from'], 'label': v['label'], 'cabin': v['cabin'], 'textures': variant(key, v)} for key, v in spec.get('variants', {}).items()}
 for key, c in spec['clips'].items():
     fbx = os.path.join(root, 'Assets', 'Animations', c['path'])
     report['clips'][key] = {'path': c['path'], 'fbx_sha256': sha(fbx), **pack(fbx, key, c['rate'])}

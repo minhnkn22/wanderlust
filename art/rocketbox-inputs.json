@@ -142,7 +142,13 @@
             "#6d8db5"
           ]
         }
-      ]
+      ],
+      "cabin": {
+        "top": "#8c3a9c",
+        "legs": "#41608c",
+        "skin": "#e8c4ab",
+        "bare": true
+      }
     },
     "pm": {
       "from": "m07",
@@ -222,7 +228,13 @@
             "#ffffff"
           ]
         }
-      ]
+      ],
+      "cabin": {
+        "top": "#2c4a86",
+        "legs": "#cdbb99",
+        "skin": "#d7a98c",
+        "bare": false
+      }
     }
   },
   "player": "pf",

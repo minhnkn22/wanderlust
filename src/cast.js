@@ -320,14 +320,15 @@ export async function standIn(rig, key, wear) {
     // Different arm lengths and shoulder heights: bring each wrist to the
     // rig's wrist, where held things, handles and table edges are.
     model.updateMatrixWorld(true)
-    for (const [ours, side] of [['Left', 'L'], ['Right', 'R']])
-      reach(
-        root,
+    for (const [ours, side] of [['Left', 'L'], ['Right', 'R']]) {
+      const arm = [
         theirs[`Bip01_${side}_UpperArm`],
         theirs[`Bip01_${side}_Forearm`],
         theirs[`Bip01_${side}_Hand`],
-        inRoot(bones[ours + 'Hand'], w),
-      )
+      ]
+      reach(root, ...arm, inRoot(bones[ours + 'Hand'], w))
+      relax(root, ...arm, theirs[`Bip01_${side}_Finger2`])
+    }
   }
   rig.cast = { model, sync, key }
   // Take the avatar off again and show the rig's own body.
@@ -399,6 +400,42 @@ export function reach(root, thigh, calf, foot, to) {
   foot.parent.getWorldQuaternion(above).premultiply(inv).invert()
   foot.quaternion.copy(above.multiply(keep))
   foot.updateMatrixWorld(true)
+}
+
+// The wrist and the hand's attitude stay where the rig put them (they hold
+// the cup or the handle); the elbow swings around the shoulder-wrist line
+// to where the wrist bends least, held near where it was.
+const lineTo = new T.Vector3(),
+  palmTo = new T.Vector3(),
+  elbowTo = new T.Vector3(),
+  tryAt = new T.Vector3()
+export function relax(root, upper, lower, hand, knuckle, pull = 0.35, most = 1) {
+  if (!knuckle) return 0
+  const at = (o, out) => root.worldToLocal(o.getWorldPosition(out))
+  at(upper, hipAt)
+  at(lower, kneeAt)
+  at(hand, footAt)
+  at(knuckle, palmTo).sub(footAt).normalize()
+  lineTo.copy(footAt).sub(hipAt).normalize()
+  elbowTo.copy(kneeAt).sub(hipAt)
+  let best = 0,
+    least = Infinity
+  for (let a = -most; a <= most + 1e-3; a += 0.1) {
+    tryAt.copy(elbowTo).applyAxisAngle(lineTo, a).add(hipAt)
+    const cost = palmTo.angleTo(tryAt.subVectors(footAt, tryAt)) + pull * Math.abs(a)
+    if (cost < least) {
+      least = cost
+      best = a
+    }
+  }
+  if (!best) return 0
+  root.getWorldQuaternion(inv).invert()
+  hand.getWorldQuaternion(keep).premultiply(inv)
+  turn(root, upper, turnBy.setFromAxisAngle(lineTo, best))
+  hand.parent.getWorldQuaternion(above).premultiply(inv).invert()
+  hand.quaternion.copy(above.multiply(keep))
+  hand.updateMatrixWorld(true)
+  return best
 }
 
 // A passer-by: captured clips while simply walking or standing, the

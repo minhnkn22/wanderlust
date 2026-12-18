@@ -28,7 +28,7 @@ Add `?cast=off` to the game URL for the old passers-by. `?lab=rocketbox` is the 
 
 ## Known faults
 
-1. Bridged hands now copy the rig and each wrist is brought to the rig's wrist; checked on a carried cup only, not on handles, bags, steering or eating.
+1. Bridged hands now copy the rig and each wrist is brought to the rig's wrist; a carried cup is now held at the waist with a bent elbow. Checked standing and seated in the lab only, not walking, on handles, bags or eating. The cabin body (`src/grip.js`) is still hand-built: it now follows the default characters' colours and bare arms and its elbow and window wrist were corrected, but turned wheel, lean, roof reach and the default man were not looked at; see the end of lab/people.md.
 2. Guests ease over a third of a second between the seated clip and the bridged drinking pose; not yet captured in motion.
 3. Foot sliding is argued from measured stride, not measured on screen. No foot placement on slopes for walking people (street callers pass no ground function).
 4. Eight street avatars only, so repeats show. Avatars load after the first frames; about 10 MB in all, fetched on demand, not in the offline cache.

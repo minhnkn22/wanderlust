@@ -4,6 +4,10 @@
 
 GitHub accepted the source and tag. Its separate release upload endpoint rejected the attachments, so the preserved build and ZIP files have their own archive branch. Follow [the recovery instructions](BACKUP.md) to reconstruct and verify the originals. The checkpoint command only sends committed changes to the verified private repository.
 
+## People · carried cup at the waist, cabin arms follow the character
+
+The bent wrist on a carried cup came from the shared pose, not the bridge: drinks were carried at hip height beside the thigh. The idle carry now sits at the waist in front (`src/walker.js`); seated and raised positions are unchanged. The avatar bridge gained an elbow swing (`relax`, `src/cast.js`) that makes little visible difference on the cup. In the cabin (`src/grip.js`, still the hand-built first-person body) the elbow now swings to suit the hand, the window hand follows its forearm, and sleeves, legs and skin follow the chosen default character through a `cabin` entry on each variant. No cabin before-captures were kept. Not looked at: walking with a cup, turned wheel, lean, roof reach, the default man in the cabin, any real hardware. Checks run are listed in the commit; [images and open points](lab/people.md).
+
 ## People · bridged hands hold what the rig holds
 
 Found the bridged-hand fault: fingers had no rest-direction correction, and matching directions alone left the avatar's wrist away from the rig's. Fingers and the knuckle line are now corrected, a two-bone arm correction brings each wrist to the rig's wrist, and clip-to-bridge changes ease over a third of a second. Checks passing: rocketbox test, opening, frames, creator, stride, `node check.mjs`, `npm run build`. Checked on a carried cup in the lab only. [Images and open points](lab/people.md).

@@ -21,6 +21,7 @@ import face1 from './assets/face1.webp?inline'
 import face2 from './assets/face2.webp?inline'
 import face3 from './assets/face3.webp?inline'
 import { paint } from './geometry'
+import cast from './data/rocketbox.json' with { type: 'json' }
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 const maps = [face0, face1, face2, face3, face4, face5].map((f) => {
   const tex = new T.TextureLoader().load(f)
@@ -491,6 +492,8 @@ const proportions = [
 export const fit = new T.Vector4(1, 1, 1, 1),
   cut = { value: 0 },
   wardrobe = []
+// Whether the player's arms are bare, for the first-person cabin body.
+export const sleeves = { bare: false, wearers: new Set() }
 // Which ready-made character the player wears; 'classic' is the generated
 // figure with its own wardrobe. Player figures subscribe through `wearers`.
 export const persona = { key: null, wearers: new Set() }
@@ -543,6 +546,17 @@ export function dress(o) {
   jeans.set(o.denim)
   pigment.set(skinTones[o.face]).multiply(face.color)
   if (o.face === 5) pigment.multiply(new T.Color(0.87, 0.812, 0.724))
+  // A ready-made character brings the colours its first-person body shows.
+  const worn = cast.variants[o.character]?.cabin
+  if (worn) {
+    fabric.set(worn.top)
+    jeans.set(worn.legs)
+    pigment.set(worn.skin)
+  }
+  if (sleeves.bare !== !!worn?.bare) {
+    sleeves.bare = !!worn?.bare
+    for (const wear of sleeves.wearers) wear(sleeves.bare)
+  }
   cap.color.set(o.jacket)
   leather.color.set(o.hairColor)
 

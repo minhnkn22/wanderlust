@@ -269,3 +269,27 @@ The "wrist copy bends the hand" fault had two causes, neither in the wrist itsel
 A change between clip and bridged pose is now eased over a third of a second from the pose last shown.
 
 Open: the three leftmost figures in these views are made without the guest flag and carry no cup model; that is the walker's own behaviour, not the bridge. The grip was checked on a carried cup only: door handles, bags, steering and eating were not looked at. The eased change is not yet captured in motion. Seated guests still leave the seated clip for the bridged pose while they drink; they now ease into it and hold the cup.
+
+### Carried cup and cabin arms
+
+**Carried cup.** After the bridge fix the wrist still looked bent around a cup. The cause was not the bridge: the shared pose carried a drink at hip height beside the thigh, which forces a nearly straight arm with the hand cocked back to keep the cup upright. The idle carry position in `src/walker.js` now sits at the waist in front of the body, so the elbow bends and the forearm points at the cup. This is the one shared definition, so generated figures and avatars both change; the seated and raised positions are numerically the same as before. The bridge also gained `relax` in `src/cast.js`, which swings the avatar's elbow around the shoulder-wrist line to where the wrist bends least without moving the wrist or the hand; on the cup it makes only a small difference.
+
+![Carry before (top) and after, from the side](people/carry-cup.webp)
+
+![Carry after, three-quarter view](people/carry-cup-front.webp)
+
+**Cabin.** The first-person driver is a separate hand-built body (`src/grip.js`), not an avatar. Three changes:
+
+1. The elbow no longer sits on one fixed side of the shoulder-hand line. It swings (searched each frame, damped) to where the forearm leaves the hand along the line measured on the wheel, so a hand lifted to smoke is not met by a forearm from the wrong side.
+2. With the arm out of the window, the empty hand is turned toward its forearm when the wrist would bend more than 0.6 rad. It drooped about 74 degrees before.
+3. The cabin body follows the chosen character. Variants in `art/rocketbox-inputs.json` carry a `cabin` entry (top, legs, skin, bare arms); `dress()` in `src/identity.js` applies it. The default woman now has bare arms and blue jeans in the cabin, the default man a navy sleeve and beige legs.
+
+![Hands on the wheel](people/cabin-wheel.webp)
+
+![Arm out of the window](people/cabin-window.webp)
+
+![Smoking](people/cabin-smoking.webp)
+
+Open, cabin: no before captures were kept for these three views. Bare arms are smooth tubes with a visible seam and a tone step where they meet the hand mesh; there is no elbow or muscle shape. The watch and its strap stay on every character. The window hand rests in the air beside the door rather than on the sill. Stock street avatars chosen as the player have no `cabin` entry and keep the creator colours and a sleeve. The driver seen from outside is still the generated head and body. Checked: wheel straight, arm out, smoking raised hand. Not checked: wheel turned hard, leaning, roof reach, eating or drinking in the cabin, the default man.
+
+Open, cup: checked standing and seated in the lab only; walking with a cup, handles, bags and eating were still not looked at.

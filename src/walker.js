@@ -892,9 +892,10 @@ export function walker(
       } else {
         obj.position
           .set(
-            -0.242 + 0.116 * held,
-            0.97 - 0.2 * sit + held * (0.179 - 0.12 * sit),
-            0.225 + 0.121 * held,
+            // Carried at the waist with a bent elbow, not down at the hip.
+            -0.16 - 0.082 * sit + (0.034 + 0.082 * sit) * held,
+            1.06 - 0.29 * sit + held * (0.089 - 0.03 * sit),
+            0.265 - 0.04 * sit + (0.081 + 0.04 * sit) * held,
           )
           .lerp(contact, sip)
         obj.position.z +=

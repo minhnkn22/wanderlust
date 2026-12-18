@@ -642,6 +642,12 @@
   "pf": {
    "from": "f03",
    "label": "Default woman",
+   "cabin": {
+    "top": "#8c3a9c",
+    "legs": "#41608c",
+    "skin": "#e8c4ab",
+    "bare": true
+   },
    "textures": {
     "body_color": 87950,
     "head_color": 59860
@@ -650,6 +656,12 @@
   "pm": {
    "from": "m07",
    "label": "Default man",
+   "cabin": {
+    "top": "#2c4a86",
+    "legs": "#cdbb99",
+    "skin": "#d7a98c",
+    "bare": false
+   },
    "textures": {
     "body_color": 120996,
     "head_color": 53622,

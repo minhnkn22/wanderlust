@@ -1,5 +1,5 @@
 // Trial of Microsoft Rocketbox avatars (MIT) beside the current figures.
-// ?lab=rocketbox&clip=idle|walk&t=1.5&yaw=0&shot=full|head|torso&only=1
+// ?lab=rocketbox&clip=idle|walk&t=1.5&yaw=0&shot=full|head|torso|hand&only=1
 import * as T from 'three'
 import { walker } from './walker'
 import { dress } from './identity'
@@ -125,7 +125,7 @@ export async function rocketboxLab() {
     o.rotation.y = yaw
     scene.add(o)
   })
-  const frame = { full: [0.95, 2.25], head: [1.62, 0.55], torso: [1.2, 1.0] }[
+  const frame = { full: [0.95, 2.25], head: [1.62, 0.55], torso: [1.2, 1.0], hand: [1.0, 0.75] }[
     shot
   ]
   const width = (row.length - 1) * gap
