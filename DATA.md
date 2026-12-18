@@ -133,6 +133,12 @@ Measured from the source: body surface, joint positions, skin weights and the `h
 
 The Mixamo-derived body above remains only behind `?body=legacy` for comparison captures.
 
+### Eyes and facial movement
+
+The eye texture is cropped from `makehuman/data/eyes/materials/brown_eye.png` in the MakeHuman repository at the commit above (CC0 core asset), resampled to 256 px WebP as `src/assets/eye.webp`. Iris tinting, limbal ring and catch light are added in the shader.
+
+Facial movement uses thirteen [MPFB expression unit targets](https://github.com/makehumancommunity/mpfb2/tree/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/expression/units/caucasian) under the [MPFB asset license](https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.ASSETS.md) (CC0). `art/expression-inputs.json` lists them with SHA-256 hashes. Run `python3 art/expressions.py /path/to/makehuman/makehuman/data /path/to/mpfb2`. Left and right targets are summed into symmetric units. How strongly and when each unit plays is invented. Brow shape and the lash line are painted procedurally.
+
 The Model Y is a hand-built visual approximation. Tesla, Model Y and FSD are used descriptively. The route follower is a game mechanic with no connection to Tesla software or any real vehicle. All roadside chains and their graphics are fictional. No affiliation or endorsement is implied.
 
 The optional YouTube player uses the YouTube privacy-enhanced embed after a player submits a link. Playback requires internet access, an embeddable video, a supported site origin and access to YouTube media servers. The direct link opens the video on YouTube. No video content is packaged.

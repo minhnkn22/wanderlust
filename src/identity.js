@@ -8,9 +8,12 @@ import cutB from './assets/cut1.bin?inline&url'
 import dyeA from './assets/cut0.webp?inline'
 import dyeB from './assets/cut1.webp?inline'
 import * as T from 'three'
-import { sculpted, eyebrow } from './sculpt'
+import { sculpted } from './sculpt'
 import { unpack } from './meshkit'
 import file from './assets/portrait.bin?inline&url'
+import moves from './assets/express.bin?inline&url'
+import eyeImage from './assets/eye.webp?inline'
+import express from './data/express.json' with { type: 'json' }
 import face0 from './assets/face0.webp?inline'
 import face1 from './assets/face1.webp?inline'
 import face2 from './assets/face2.webp?inline'
@@ -33,15 +36,17 @@ const face = new T.MeshStandardMaterial({ map: maps[0], roughness: 0.64 })
 // The fourth atlas includes a painted black eye. Blend the unmarked
 // socket across the sagittal UV seam on this material only.
 const breeze = { value: new T.Vector3() }
-const expression = { value: new T.Vector2(0.18, 0) }
 function complexion(shader) {
   shader.vertexShader =
-    'varying vec3 headPoint;\n' +
+    'attribute vec3 rest; attribute float lid; varying vec3 headPoint,restPoint; varying float lidEdge;\n' +
     shader.vertexShader.replace(
       '#include <begin_vertex>',
-      '#include <begin_vertex>\nheadPoint=position;',
+      '#include <begin_vertex>\nheadPoint=position; restPoint=rest; lidEdge=lid;',
     )
-  shader.fragmentShader = 'varying vec3 headPoint;\n' + shader.fragmentShader
+  shader.fragmentShader =
+    'varying vec3 headPoint,restPoint; varying float lidEdge; uniform vec3 browTint;\n' +
+    shader.fragmentShader
+  shader.uniforms.browTint = { value: this.userData.brow ?? browHair.color }
 
   shader.uniforms.evenTone = { value: this.map === maps[3] ? 1 : 0 }
   this.userData.tone = shader.uniforms.evenTone
@@ -62,27 +67,22 @@ function complexion(shader) {
     vec2 chin=(faceUV-vec2(.0,.026))/vec2(.019,.005);
     diffuseColor.rgb*=1.+skinMask*(vec3(.061,-.056,-.046)*exp(-dot(blush,blush))
       + vec3(.045,-.148,-.097)*exp(-dot(lipTone,lipTone))-.23*exp(-dot(socketTone,socketTone))-.12*exp(-dot(chin,chin)));
+    // Brows and lash line are painted in the unsculpted head's coordinates,
+    // so they travel with the skin through sculpting and expressions.
+    vec2 b=vec2(abs(restPoint.x),restPoint.y);
+    float along=clamp((b.x-.0105)/.0445,0.,1.);
+    float ridge=.1212+.0068*sin(along*2.75)-.0012*along;
+    float girth=.0036*(1.-.5*along)*smoothstep(0.,.1,along);
+    float across=(b.y-ridge)/max(girth,1e-5);
+    float strand=.5+.5*sin(b.x*4300.-b.y*2600.+2.6*sin(b.y*1300.+b.x*700.));
+    float brow=exp(-across*across)*smoothstep(0.,.05,along)*(1.-smoothstep(.86,1.,along))
+      *step(.06,restPoint.z)*(.62+.38*strand);
+    diffuseColor.rgb=mix(diffuseColor.rgb,browTint,clamp(1.25*brow,0.,.93));
+    diffuseColor.rgb*=1.-.85*smoothstep(.5,.92,lidEdge);
     `,
     )
 }
-face.onBeforeCompile = function (shader) {
-  complexion.call(this, shader)
-  shader.uniforms.expression = expression
-  shader.vertexShader =
-    'uniform vec2 expression;\n' +
-    shader.vertexShader.replace(
-      '#include <begin_vertex>',
-      `
-  #include <begin_vertex>
-  vec2 mouth=(vec2(abs(position.x),position.y)-vec2(.021,.043))/vec2(.015,.014);
-  float corner=exp(-dot(mouth,mouth))*expression.x;
-  float jaw=expression.y*(1.-smoothstep(.039,.057,position.y));
-  float frontFace=smoothstep(.05,.091,position.z);
-  transformed.y+=frontFace*(.005*corner-.0037*jaw);
-  transformed.x+=frontFace*sign(position.x)*.002*corner;
-  transformed.z+=frontFace*.0012*jaw;`,
-    )
-}
+face.onBeforeCompile = complexion
 const shade = new T.MeshStandardMaterial({ color: 0x171617, roughness: 0.31 })
 const lens = new T.MeshStandardMaterial({
   color: 0x151d21,
@@ -95,28 +95,52 @@ const gold = new T.MeshStandardMaterial({
   metalness: 0.65,
   roughness: 0.22,
 })
-const eyes = new T.MeshStandardMaterial({ color: 0xf4e9de, roughness: 0.31 })
-const iris = new T.MeshStandardMaterial({ color: 0x241811, roughness: 0.23 })
-iris.onBeforeCompile = (shader) => {
-  shader.vertexShader =
-    'varying vec3 eyeP;\n' +
-    shader.vertexShader.replace(
-      '#include <begin_vertex>',
-      '#include <begin_vertex>\n eyeP=position;',
-    )
-  shader.fragmentShader =
-    'varying vec3 eyeP;\n' +
-    shader.fragmentShader.replace(
-      '#include <color_fragment>',
-      `
-    #include <color_fragment>
-    float a=atan(eyeP.y,eyeP.x), r=length(eyeP.xy);
-    float fibers=.16*sin(83.*a+r*11.)+.09*cos(51.*a-r*6.);
-    diffuseColor.rgb*=(1.12+fibers-.33*eyeP.y)*(1.-.84*smoothstep(.78,.96,r));
-  `,
-    )
+const eyeMap = new T.TextureLoader().load(eyeImage)
+eyeMap.colorSpace = T.SRGBColorSpace
+// One textured globe per eye. The iris keeps the photographed fibres and
+// takes the chosen colour; the cornea carries a small fixed catch light.
+function globe(tint) {
+  const m = new T.MeshStandardMaterial({ map: eyeMap, roughness: 0.16 })
+  m.customProgramCacheKey = () => 'globe'
+  m.onBeforeCompile = (shader) => {
+    shader.uniforms.irisTint = { value: tint }
+    shader.vertexShader =
+      'varying vec3 eyeP;\n' +
+      shader.vertexShader
+        .replace('#include <uv_vertex>', '#include <uv_vertex>\n vMapUv=position.xy*.5+.5;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n eyeP=position;')
+    shader.fragmentShader =
+      'varying vec3 eyeP; uniform vec3 irisTint;\n' +
+      shader.fragmentShader
+        .replace(
+          '#include <color_fragment>',
+          `
+      #include <color_fragment>
+      float r=length(eyeP.xy);
+      if(eyeP.z<0.)diffuseColor.rgb=vec3(.86,.8,.77);
+      float ring=(1.-smoothstep(.36,.425,r))*smoothstep(.1,.15,r)*step(0.,eyeP.z);
+      float fibre=dot(diffuseColor.rgb,vec3(.6,.3,.1));
+      diffuseColor.rgb=mix(diffuseColor.rgb,irisTint*(.9+9.*fibre),ring);
+      diffuseColor.rgb*=1.-.45*smoothstep(.33,.42,r)*(1.-smoothstep(.42,.46,r));
+      // The lids shade the top of the globe.
+      diffuseColor.rgb*=1.-.3*smoothstep(.1,.75,eyeP.y);`,
+        )
+        .replace(
+          '#include <emissivemap_fragment>',
+          `
+      #include <emissivemap_fragment>
+      vec2 glint=(eyeP.xy-vec2(.13,.17))/vec2(.05,.04);
+      totalEmissiveRadiance+=vec3(1.,.96,.88)*.85*exp(-dot(glint,glint))*step(0.,eyeP.z);`,
+        )
+  }
+  return m
 }
-const staffIris = iris.clone()
+const iris = { color: new T.Color(0x241811) },
+  staffIris = { color: new T.Color(0x241811) }
+const playerEye = globe(iris.color),
+  staffEye = globe(staffIris.color)
+const units = new Int16Array(unpack(moves).buffer)
+export const expressions = Object.fromEntries(express.units.map((k, i) => [k, i]))
 let portrait
 function headGeometry(source = file) {
   const a = unpack(source)
@@ -133,6 +157,28 @@ function headGeometry(source = file) {
   g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
   g.setIndex(new T.BufferAttribute(new Uint16Array(a.buffer, 8 + n * 10, k), 1))
   g.computeVertexNormals()
+  if (n === express.vertices) {
+    // Shared facial movement from art/expressions.py, in the same vertex order.
+    g.morphAttributes.position = express.units.map((_, u) => {
+      const a = new Float32Array(n * 3)
+      for (let i = 0; i < n * 3; i++) a[i] = units[u * n * 3 + i] / 1e5
+      return new T.BufferAttribute(a, 3)
+    })
+    g.morphTargetsRelative = true
+    const own = source === file
+    g.setAttribute(
+      'rest',
+      own
+        ? new T.Float32BufferAttribute(p, 3)
+        : (portrait ??= headGeometry()).attributes.rest,
+    )
+    // How far the blink moves each vertex marks the lash line.
+    const lid = new Float32Array(n),
+      blink = g.morphAttributes.position[0].array
+    for (let i = 0; i < n; i++)
+      lid[i] = Math.hypot(blink[i * 3], blink[i * 3 + 1], blink[i * 3 + 2]) / 0.0105
+    g.setAttribute('lid', new T.BufferAttribute(lid, 1))
+  }
   return g
 }
 const shapes = [headGeometry(head4), headGeometry(head5)]
@@ -170,12 +216,8 @@ gloss.onBeforeCompile = (shader) => {
   transformed.z-=strand*(.008+.033*breeze.y*(.68+.32*cos(2.*sway))); `,
     )
 }
-const browHair = new T.MeshStandardMaterial({
-  side: T.DoubleSide,
-  roughness: 0.84,
-})
+const browHair = { color: new T.Color(0x2a1d18) }
 const people = []
-const catchLight = new T.MeshBasicMaterial({ color: 0xfff4db })
 const brows = new T.MeshStandardMaterial({ color: 0x4a342d, roughness: 0.88 })
 export function portraitRig(fixed = null) {
   const joint = new T.Group()
@@ -211,66 +253,13 @@ export function portraitRig(fixed = null) {
   joint.add(glasses, hat)
   const eyePairs = []
   for (const d of [-1, 1]) {
-    // Follow the brow ridge even with a wider skull.
-    const points = []
-    for (let i = 0; i <= 10; i++) {
-      const u = i / 10
-      const ray = new T.Raycaster(
-        new T.Vector3(
-          d * (0.013 + 0.039 * u),
-          0.122 + 0.005 * Math.sin(u * 3.9),
-          0.2,
-        ),
-        new T.Vector3(0, 0, -1),
-      )
-      const hit = ray.intersectObject(skull, false)[0]
-      if (hit) points.push(hit.point)
-    }
-    if (points.length > 2) {
-      const line = part(
-        joint,
-        fixed === null ? leather : brows,
-        new T.TubeGeometry(new T.CatmullRomCurve3(points), 14, 0.00235, 6),
-        0,
-        0,
-        0.00035,
-      )
-      line.name = 'Brow'
-    }
     const socket = new T.Group()
     joint.add(socket)
     socket.position.set(d * 0.0317, 0.1075, 0.0768)
-    ball(socket, eyes, 0, 0, 0, 0.0136, 0.01355, 0.0135)
     const gaze = new T.Group()
     socket.add(gaze)
-    ball(
-      gaze,
-      fixed === null ? iris : staffIris,
-      0,
-      0,
-      0.01248,
-      0.00642,
-      0.00642,
-      0.0024,
-    )
-    ball(gaze, shade, 0, 0, 0.01457, 0.00275, 0.00275, 0.00064)
-    ball(gaze, catchLight, 0.0018, 0.0021, 0.01518, 0.00072, 0.00072, 0.00045)
-    const lid = new T.MeshStandardMaterial({ roughness: 0.73 })
-    if (fixed !== null) {
-      lid.color.set(skinTones[fixed])
-      lid.userData.local = true
-    } else lid.color = pigment
-    const upper = ball(
-      joint,
-      lid,
-      d * 0.0317,
-      0.1151,
-      0.0881,
-      0.013,
-      0.004,
-      0.002,
-    )
-    eyePairs.push({ socket, gaze, upper, d })
+    ball(gaze, fixed === null ? playerEye : staffEye, 0, 0, -0.0006, 0.0129, 0.0129, 0.0129)
+    eyePairs.push({ socket, gaze, d })
     const frame = part(
       glasses,
       shade,
@@ -321,6 +310,7 @@ export function portraitRig(fixed = null) {
     part(joint, m, g, 0, 0, 0),
   )
   // Quick saccades, longer fixations and a paired eyelid closure.
+  const mood = [0.18, 0, 0]
   joint.userData.look = (t, turn, stride, step, action, effort = 0) => {
     if (fixed === null) {
       breeze.value.set(step, stride, turn)
@@ -328,25 +318,30 @@ export function portraitRig(fixed = null) {
       const eat = bite
         ? Math.max(0, Math.sin((action.pct - 0.24) * Math.PI * 1.2))
         : 0
-      expression.value.set(
-        0.18 + 0.11 * Math.sin(t * 0.95) - 0.21 * stride,
-        eat * (0.55 + 0.45 * Math.sin(t * 16)) + 0.35 * effort,
-      )
+      mood[0] = 0.1 + 0.07 * Math.sin(t * 0.95) - 0.1 * stride
+      mood[1] = 0.22 * eat * (0.55 + 0.45 * Math.sin(t * 16))
+      mood[2] = 0.5 * effort
     } else t += fixed * 0.74
     const phase = (t + 0.36 * Math.sin(0.91 * t)) % 3.89
     const blink =
       1 - T.MathUtils.smoothstep(Math.abs(phase - 0.54), 0.022, 0.107)
     const look = 0.043 * Math.tanh(5 * Math.sin(1.78 * t)) + 0.12 * turn
-    for (const { socket, gaze, upper, d } of eyePairs) {
+    for (const { gaze, d } of eyePairs)
       gaze.rotation.set(
         -0.013 + 0.017 * Math.sin(0.94 * t),
         look - d * 0.018,
         0,
       )
-      socket.scale.y = 1 - 0.94 * blink
-      upper.position.y = 0.1162 - 0.009 * blink
-      upper.scale.y = 0.0038 + 0.003 * blink
-      upper.visible = socket.visible && blink > 0.07
+    const f = skull.morphTargetInfluences
+    if (f) {
+      const warm = joint.userData.smile?.value ?? 0
+      f[expressions.blink] = blink
+      f[expressions.smile] = fixed === null ? mood[0] : 0.06 + 0.4 * warm
+      f[expressions.jaw] = mood[1]
+      f[expressions.squint] = 0.5 * mood[2] + 0.25 * (fixed === null ? 0 : warm)
+      f[expressions.browDown] = 0.6 * mood[2]
+      // Brows drift a little between fixations.
+      f[expressions.browUp] = Math.max(0, 0.16 * Math.sin(0.37 * t + 1.3 * Math.sin(0.11 * t)))
     }
   }
   if (fixed === null)
@@ -364,23 +359,8 @@ export function portraitRig(fixed = null) {
     skull.material = face.clone()
     skull.material.map = skull.material.bumpMap = maps[fixed]
     const smile = (joint.userData.smile = { value: 0 })
-    skull.material.onBeforeCompile = function (shader) {
-      complexion.call(this, shader)
-      shader.uniforms.smile = smile
-      // Lift the corners of the lips and cheek pads in head-local metres.
-      shader.vertexShader =
-        'uniform float smile;\n' +
-        shader.vertexShader.replace(
-          '#include <begin_vertex>',
-          `
-        #include <begin_vertex>
-        vec2 lip=(vec2(abs(position.x),position.y)-vec2(.024,.043))/vec2(.016,.019);
-        vec2 cheek=(vec2(abs(position.x),position.y)-vec2(.038,.068))/vec2(.023,.023);
-        float lift=smile*smoothstep(.048,.091,position.z);
-        transformed.y+=lift*(.0062*exp(-dot(lip,lip))+.0027*exp(-dot(cheek,cheek)));
-        transformed.x+=lift*sign(position.x)*.0022*exp(-dot(lip,lip));`,
-        )
-    }
+    skull.material.userData.brow = brows.color
+    skull.material.onBeforeCompile = complexion
     skull.material.bumpScale = 0.00024
     skull.material.userData.local = true
     // Simulate diffuse bounce under the brow in shaded interiors.
@@ -389,13 +369,7 @@ export function portraitRig(fixed = null) {
     skull.material.emissiveIntensity = 0.085
     crop.material = brows
     joint.userData.detail = (level) => {
-      for (const { socket, upper, gaze } of eyePairs) {
-        socket.visible = level < 2
-        upper.visible = false
-        gaze.children[1].visible = gaze.children[2].visible = !level
-      }
-      for (const o of joint.children)
-        if (o.name === 'Brow') o.visible = level < 2
+      for (const { socket } of eyePairs) socket.visible = level < 2
     }
     skull.geometry.userData.shared = true
     for (const item of cuts) {
@@ -497,16 +471,9 @@ export function dress(o) {
       o.face >= 4
         ? 1
         : (o.face % 2 ? 1.055 : 0.99) * [1, 0.965, 1.04, 1][o.gender ?? 0]
-    for (const { socket, upper, d } of eyePairs)
-      socket.position.x = upper.position.x = d * 0.0317 * skull.scale.x
+    for (const { socket, d } of eyePairs)
+      socket.position.x = d * 0.0317 * skull.scale.x
     browHair.color.copy(leather.color).lerp(brows.color, 0.35)
-    const pair = skull.parent.children.filter((child) => child.name === 'Brow')
-    pair.forEach((b, i) => {
-      b.scale.x = skull.scale.x
-      if (b.material !== browHair) b.geometry.dispose()
-      b.material = browHair
-      b.geometry = eyebrow(skull.geometry, i ? 1 : -1, o)
-    })
     glasses.visible = o.shades
     crop.visible = false
     coiffure.scale.set(Math.max(1, skull.scale.x), 1, o.face < 4 ? 1.055 : 1)

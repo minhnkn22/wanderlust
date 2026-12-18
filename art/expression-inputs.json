@@ -1,0 +1,21 @@
+{
+ "repo": "https://github.com/makehumancommunity/mpfb2",
+ "commit": "232321450cb8f1090efb30dd70465c6749dc94d6",
+ "path": "src/mpfb/data/targets/expression/units/caucasian",
+ "license": "MPFB asset licence (CC0), LICENSE.ASSETS.md",
+ "files": {
+  "eye-left-closure": "ff0d21ceb6da55fe51e03b48a7562a650924fea9bef0c686fcd7aa44d16422ed",
+  "eye-right-closure": "2b7be6bc65845d77e5f83b7bf852090854747e448644997795fa59b6cf76122d",
+  "mouth-corner-puller": "d881bb8feda2637bdaef2c7d7c6bed12f0be5914949e5a2cb9b06a583af412c0",
+  "mouth-open": "dc1260a8728d93a9c52d6b35b5f55ad39ab8096090acd5ccad7f973c26e28818",
+  "eyebrows-left-up": "e0be77b6846c62ecc54d589ad1430a2b1a145e8ec067507fae181bd7e6a4eb54",
+  "eyebrows-right-up": "66060c97949f4fb414fb1b731379f9ca5bcc000e4184ee1f7d527d94b70b14e8",
+  "eyebrows-left-down": "f0cabdd8a225779806b8faabb1afcc4ee830a3eb3c6b1abe045d797328cff323",
+  "eyebrows-right-down": "ac4ad201d160f1eb7dc076e012bccd41e191d2886fc1b327c8409d8b77d63082",
+  "eyebrows-left-inner-up": "bcbc99d31303df7855734d74dde0c1625e3a301dcdd9392d6b407616fd7679a8",
+  "eyebrows-right-inner-up": "b5da946cba48308969c3f63a5d590e1ad5c0c47975b92f485b63526d42c2df92",
+  "eye-left-slit": "6dc3efbda318d639b8ca0d65e36aefd43b97db1f118b9272629598843479a9bb",
+  "eye-right-slit": "f6fd9c311c0537db93e745bce83f4ce3204431b2c3e4b39d4831213b05e1aa98",
+  "mouth-compression": "c1dad4335810949a4591794023de4cf502a677c0aa59d40f7e70b99d4aac20c1"
+ }
+}

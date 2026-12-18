@@ -29,6 +29,13 @@ First step of the people upgrade. One CC0 MakeHuman hm08 body now serves the pla
 - **Checks.** `node lab/figure.test.mjs` added to `npm run lab:check`. `node lab/frames.mjs`, `node lab/creator.mjs` and the production build pass. `npm test` results and the one environment-dependent failure are in [the run logs](records/runs/people).
 - **Gaps.** Faces, eyes and hair are unchanged. Shoes are plainer than before. Trousers and pedestrian shirts are simple shells. The blazer back bulges in side view. No hardware frame rate. `lab/stride.mjs` was already failing and gait metrics were not re-measured. [Before and after pairs and the full list](lab/people.md).
 
+## People · eyes, brows and facial movement
+
+- **Decision.** Use MPFB expression units as per-head morph targets instead of shader bulges and scaled eyeballs. Paint brows and lashes in rest coordinates so they follow the skin.
+- **Source and rights.** MPFB expression targets and the MakeHuman iris texture, both CC0, hashed in `art/expression-inputs.json`.
+- **Checks.** `node lab/express.test.mjs` added to `npm run lab:check`. Figure, frames, creator, opening and build pass.
+- **Gaps.** Waxy skin, no teeth, unchanged hair, fixed catch light, one expression set for all face shapes. [Comparison and limits](lab/people.md).
+
 ### Future entries
 
 Add the milestone, implementation decisions, source and rights notes, repeatable checks, remaining gaps and release tag when applicable. Keep original evidence intact. A failing run documents an iteration, and the milestone entry should identify the final result.
