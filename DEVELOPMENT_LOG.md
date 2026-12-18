@@ -1,10 +1,24 @@
 # Wanderlust development log
 
+## People · the chosen character drives, and skin holds together far from the origin
+
+The owner reported an unnatural wrist and arm around a held coffee or water, and a first-person cabin that looked off. Causes, with fixes:
+
+1. **Shards.** Rocketbox avatars were skinned from world-space bone matrices, which reach the GPU as 32-bit floats. At mile 314 the car is 310 km from the origin and a float is good to about 3 cm, so the mesh tore, hands worst. `steady()` in `src/cast.js` keeps each copy's matrices relative to its mesh (largest offset 310 904 m before, 1.6 m after). Applied to every worn avatar and to the new cabin body. The generated Custom figure was not affected.
+2. **Fingers.** In `src/hold.js` a finger joint took its hinge from its own segment; past a right angle the hinge flipped and later joints opened. All joints of a finger now turn on the first joint's line, and a segment may touch with its middle, so a hand closes on a rim or a bottle neck.
+3. **Cabin body.** `src/cabinBody.js` seats the chosen avatar at the wheel in place of the hand-built body in `src/grip.js`, which remains for the Custom figure, while an avatar loads and when it cannot be had. `grip.js` still decides where each hand is and what it holds; the avatar's arms are solved to that with the walking avatar's solver. Chest, shoulders and head are set for driving with the eyes 4 cm ahead of the camera; the head closes to a point from its own eyes. The seat is too far from the wheel for the default woman's arms, so arms are lengthened at the elbow and wrist until the elbow bends, by a fifth at most (1.19 woman, 1.10 man). The solver gained a palm laid flat (`flat`), a grip at the fingertips (`tips`), a preferred side (`face`) and a limit on the elbow's swing (`swing`), which stops a hand on the wheel drifting between two equal poses.
+4. The bridged holding pose was replaced in the previous entry.
+
+Decisions: the camera, seat and `src/play.js` were not touched; `california.test.mjs` now counts the avatar as the visible driver. Merged `claude/trusting-feynman-81sk4d` (hill camera, moon, late avatar): callers of `standIn` cover the rig themselves.
+
+Checks: `npm run lab:cabin-hands` (new, in `lab:check`) measures both defaults in the real game at mile 314 and fails on the built arms and on world-space skinning; it steps frames without drawing and takes about 12 s. Passing with it: `lab/hands.test.mjs`, `lab/rocketbox.test.mjs`, `lab/figure.test.mjs`, `lab/cabin.mjs`, `lab/firstLook.mjs`, `lab/hillRide.mjs`, `lab/frames.mjs`, `lab/opening.mjs`, `lab/creator.mjs`, `california.test.mjs`, `lab/districts.mjs`, `check.mjs`, `npm run build`. Before and after views and what still looks wrong are at the end of [lab/people.md](lab/people.md).
+
 ## California Incline jitter and the second moon
 
 **Jitter.** On a hill the chase camera took its pitch from the road 3 m ahead minus the car's sprung height. The corner springs damped against world height, so a steady climb held them behind the road and, above roughly 30 m/s on the Incline, against their 11.3 cm stop. Each uneven frame knocked them on or off it and turned the camera by up to 0.037 rad (2.1 degrees): 26 reversals in one recorded descent on an Apple M2. The camera now compares road with road, and the dampers in `src/suspension.js` work against the climb of the road under the car, with the road moving through each sub-step. The same fix removes a smaller bob at town speed and applies to every graded district and highway verge. `npm run lab:hill` drives steady planes at 8, 24 and 54 m/s with uneven frames and keeps the body within 2 mm of them, and checks that a kerb is still absorbed; the old suspension fails it. All 118 commands of `npm test` pass on the result, run in parallel groups. The speed, not the hill alone, was needed to reproduce it, which is why the fixed views never showed it.
 
 **Moon.** The night photograph contains a moon, fixed to the sun's bearing, and the sky shader drew another at its own. `src/panorama.js` now owns one `moonDir`: the photograph turns so its glow sits behind the disc, and the water uses the same direction for its path. The photograph's overexposed core is rolled off so the disc reads.
+
 ## People · hands that hold a drink, solved on the avatar's own arm
 
 Cause of the bent wrist: a held coffee or water took the whole avatar off its captured clips and onto the hidden rig's pose, with the cup placed for the rig's proportions. The avatars' shoulders sit 13 to 20 cm higher than the rig's, so the arm ran nearly straight down to a cup at the rig's waist with the hand cocked 57 to 66 degrees sideways to keep it upright, and a raised rim stopped 11 to 27 cm short of the avatar's mouth.

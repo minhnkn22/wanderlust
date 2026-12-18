@@ -4,7 +4,8 @@
 // near straight, a drink is held in a closed hand, nothing of the head is in
 // front of the eye and skin is exact to the millimetre. Run again with the
 // built body and three.js's world-space skinning, it must fail: the check
-// has teeth. REVIEW=<dir> also saves the views.
+// has teeth. An avatar that cannot load must leave the built body in the
+// seat. REVIEW=<dir> also saves the views.
 import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
 import { chromium } from 'playwright'
@@ -27,7 +28,7 @@ const limits = { bend: 40, deviation: 25, miss: 0.012, palm: 0.012, tip: 0.02, s
 const errors = []
 // The game with its frame loop held, so a pose is the same on every run.
 // Nothing in src/play.js changes: the hooks are added to the served copy.
-async function game(query) {
+async function game(query, lost = false) {
   const page = await browser.newPage({ viewport: { width: 1200, height: 760 } })
   page.setDefaultTimeout(120000)
   page.on('pageerror', (e) => errors.push(e.message))
@@ -52,6 +53,8 @@ async function game(query) {
         ),
     })
   })
+  // An avatar that never arrives: offline, or a failed download.
+  if (lost) await page.route(/rocketbox\/[^/]+\.glb(\?|$)/, (route) => route.abort())
   await page.goto(server.resolvedUrls.local[0] + query, { timeout: 120000 })
   await page.waitForFunction(() => window.labEval, null, { timeout: 120000 })
   await page.addStyleTag({ content: '#toast,.toast,#hint,#hints{display:none!important}' })
@@ -169,9 +172,18 @@ try {
   const built = await run(old, `(()=>{let n=0;inside.root.traverse((o)=>{if(o.morphTargetInfluences&&o.visible&&o.parent.visible)n++});return n})()`)
   if (review) await view(old, 'cabin-built')
   await old.close()
+  // And when the avatar cannot be had at all: the built body again, no errors.
+  const lost = await game('?mile=314.55&hour=11&view=driver', true)
+  await become(lost, 'pm', false)
+  await lost.waitForTimeout(1500)
+  await settle(lost)
+  const without = await run(lost, `(()=>{let n=0;inside.root.traverse((o)=>{if(o.morphTargetInfluences&&o.visible&&o.parent.visible)n++});return [n,inside.figure.ready]})()`)
+  if (review) await view(lost, 'cabin-lost')
+  await lost.close()
   assert.deepEqual(errors, [])
   assert.deepEqual(failures, [])
   assert.equal(built, 2, 'without an avatar the built hands hold the wheel')
+  assert.deepEqual(without, [2, false], 'an avatar that fails to load leaves the built hands on the wheel')
   assert.equal(before.length, 2, `the replaced cabin should fail twice; it failed: ${before.join('; ')}`)
   console.log(`Cabin hands passed; what they replaced fails: ${before.join('; ')}`)
 } finally {

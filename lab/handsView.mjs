@@ -1,6 +1,8 @@
 // node lab/handsView.mjs <out dir> [cabin|foot] [pf|pm] : fixed views of the
 // player's arms and hands from the real game, for each default character.
 // Images are evidence for lab/people.md, not a test; lab/hands.test.mjs is.
+// EXTRA='&cabin=classic' (the built cabin body), '&hold=off' (the bridged
+// holding pose) or '&steady=off' (world-space skinning) shows what each replaced.
 import { mkdirSync } from 'node:fs'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
@@ -51,7 +53,7 @@ async function game(query, who) {
         ),
     })
   })
-  await page.goto(base + query, { timeout: 120000 })
+  await page.goto(base + query + (process.env.EXTRA || ''), { timeout: 120000 })
   await page.waitForFunction(() => window.labEval, null, { timeout: 120000 })
   await page.evaluate(
     (who) =>

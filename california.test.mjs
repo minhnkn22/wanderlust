@@ -128,7 +128,8 @@ try {
  window.cameraModeForTest=(v)=>{view=v;pitchView=orbit=intro=0;rig.reset()}
  window.occupant=()=>{
     const face=inside.root.getObjectByName('Driver')
-    return {visible:face.visible && inside.root.visible, seated:inside.root.parent===ride.body,walking:avatar.root.visible}
+    // The driver seen from outside: the chosen avatar once it has loaded, the built head until then.
+    return {visible:(face.visible || inside.figure.shown) && inside.root.visible, seated:inside.root.parent===ride.body,walking:avatar.root.visible}
  }
  window.occupantSkinVisible=()=>avatar.skin.material.visible
  window.occupantAvatar=()=>!!avatar.root.getObjectByName('Bip01')

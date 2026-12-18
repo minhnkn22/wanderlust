@@ -141,6 +141,9 @@ export function cabinBody(parent, wheel, rim) {
     show(on) {
       body.visible = on && !!worn
     },
+    get shown() {
+      return body.visible
+    },
     // Seat the body with its eyes at `eye` (cabin space), rolled `lean`
     // toward the door, feet toward `feet`; `standing` is up through the
     // roof. From its own eyes the head is hidden.

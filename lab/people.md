@@ -293,3 +293,51 @@ Open: the three leftmost figures in these views are made without the guest flag 
 Open, cabin: no before captures were kept for these three views. Bare arms are smooth tubes with a visible seam and a tone step where they meet the hand mesh; there is no elbow or muscle shape. The watch and its strap stay on every character. The window hand rests in the air beside the door rather than on the sill. Stock street avatars chosen as the player have no `cabin` entry and keep the creator colours and a sleeve. The driver seen from outside is still the generated head and body. Checked: wheel straight, arm out, smoking raised hand. Not checked: wheel turned hard, leaning, roof reach, eating or drinking in the cabin, the default man.
 
 Open, cup: checked standing and seated in the lab only; walking with a cup, handles, bags and eating were still not looked at.
+
+### Held drinks and the driver's seat, on the avatar's own arms
+
+The owner reported two things: on foot, "when character holds coffee or water bottle, wrist and arm look very unnatural"; in the car, "cabin view looks very off". Four causes were found, three of them shared.
+
+**1. Skin tore into shards away from the world origin (on foot and in the seat).** three.js hands the GPU each bone's matrix in world space as 32-bit floats. The coast road runs to about 300 km from the origin, where a float is good to about 3 cm, so every vertex of a Rocketbox avatar landed up to a few centimetres off, each bone differently. Hands are the smallest parts, so a hand around a cup suffered most. Near the origin (Santa Monica, about 4 km) the error is a fraction of a millimetre, which is why the lab and the district captures above never showed it. `steady()` in `src/cast.js` keeps each avatar copy's bone matrices relative to its own mesh, worked out in double precision; the largest offset sent to the GPU drops from 310 904 m to 1.6 m. The generated Custom figure was never affected.
+
+![On foot at mile 314, coffee in hand: world-space skinning (left pair) and mesh-relative (right pair)](people/hold-far.webp)
+
+**2. A held drink put the whole avatar on the hidden rig's pose.** The cup was placed for the rig's proportions; the avatars' shoulders sit 13 to 20 cm higher, so the arm ran nearly straight down with the hand cocked 57 to 66 degrees sideways and a raised rim stopped 11 to 27 cm from the mouth. `src/hold.js` now solves the holding arm on the avatar's own skeleton over its captured clip: the side the hand comes from and the elbow's swing are searched for the straightest wrist, the forearm shares the hand's turn, and each finger closes until it touches. Measured after: wrist 12 to 17 degrees, palm on the surface, rim on the mouth.
+
+![Default woman on foot, before and after, coffee then water: carried, close, walking, raised, at the mouth](people/hold-woman.webp)
+
+![Default man, the same views](people/hold-man.webp)
+
+![Seated at a patio table in the game, both defaults: resting and drinking, coffee then water](people/hold-seated.webp)
+
+**3. Fingers past a right angle hinged backwards.** Each finger joint took its hinge from its own segment's direction. Once the first joint had turned about 90 degrees, the next joints' hinge flipped and they opened instead of closing, so fingers stayed open on anything slim (a wheel rim, a bottle neck) and one or two stood off a cup. Every joint of a finger now turns on the first joint's line, and a segment may touch with its middle as well as its end.
+
+**4. The first-person driver was one hand-built body for everyone.** Smooth tube arms 66 cm long with a seam at the wrist, the same hands and watch for every character. `src/cabinBody.js` now seats the chosen avatar: hips and legs from its seated clip, chest eased back and head level with the eyes at the camera, shoulders rounded forward, both arms solved by the same solver onto the rim, the window, the roof edge, a cigarette, a bottle cap and a held drink. From its own eyes the head is drawn in to a point at the top of the neck and the hair is hidden. The hand-built body remains for the Custom figure, while an avatar downloads, and when one cannot be had (offline).
+
+This seat is far from this wheel: the eye is 64 cm behind the wheel's centre and shoulders hang behind the eyes, so the default woman's 49 cm arms could not reach it from any posture. Arms are therefore lengthened at the elbow and wrist until a hand a little above a quarter to three leaves the elbow bent and a hand carried to the top of a turning wheel is still on it, by a fifth at most: 1.19 times for the default woman, 1.10 for the man.
+
+![Hands on the wheel: straight, turning left, full right lock. Before and after, woman then man](people/seat-wheel.webp)
+
+![Looking down, looking left along the arm, arm out of the window](people/seat-look.webp)
+
+![Coffee in hand, a sip seen from the side, opening the water](people/seat-drinks.webp)
+
+![Smoking, leaning out and looking back, standing through the roof (Sierra), and a view from a camera outside the door with the first-person body still drawn](people/seat-other.webp)
+
+![The driver seen in chase view: the built shoulders before, the chosen character after](people/seat-outside.webp)
+
+`npm run lab:hands` measures the held drinks in the lab; `npm run lab:cabin-hands` measures the seat in the real game and fails on the built arms and on world-space skinning. The views were taken in the real game on Chrome with ANGLE Metal, frames stepped by hand, with the hooks `lab/handsView.mjs` uses. That script reproduces the wheel, look, window and drink views, and its `EXTRA` variable (`&cabin=classic`, `&hold=off`, `&steady=off`) shows what each change replaced. The smoking, leaning, roof, outside, seated and mile-314 views were one-off captures from a session script that was not kept.
+
+Still wrong or not looked at:
+
+- **Straight, long arms.** The elbows are only slightly bent and the arms are a fifth longer than modelled on the woman; the stretch sits in the skin around the elbow and wrist (about 3 cm each), and her wristbands widen with it. Moving the seat forward would be the honest fix; the camera and the seat were left where they are.
+- **A gap behind the back.** To bring the shoulders within reach the body sits about 25 cm ahead of the backrest. It cannot be seen from the eye; it can from the passenger side or through the glass in a close orbit.
+- **Looking steeply down** shows the chest and collar, as it should, and at the very bottom the closed top of the neck.
+- **Window arm.** A loosely closed hand held out in the air beside the door, arm nearly straight, not an elbow resting on the sill. Leaning out, the left hand floats by the door and the right goes over the top of the wheel; both were looked at from one angle only.
+- **Smoking.** The cigarette is still placed by the built hand's frame and the avatar's fingertips are brought to it, so it sits at the first two fingertips rather than between the knuckles. The lighter hand was seen in one frame.
+- **Drinking in the cabin.** At the sip the cup fills the view, as before. The rim still goes to where the built body's mouth was, about 4 cm from the avatar's; not visible from the eye, not measured. A meal and finger food in the cabin were not looked at.
+- **Lock to lock** the rising forearm turns up to 70 degrees on the man. An elbow moves at most 2.7 cm a frame at 30 frames a second in the check; no pop was seen, but it was not filmed.
+- The watch belonged to the built wrist and is gone for ready-made characters. The pedal foot stops short of the pedals on short legs (under the dash, not visible). The passenger and companion are unchanged.
+- The roof view exists only on the Sierra and was captured by forcing that model in the harness.
+- On foot, only coffee and water use the new solver. Door handles, bags, food, the bottle cap hand and smoking on foot are still the bridged pose.
+- Frame cost: 10.1 ms a stepped frame with the avatar seated against 10.0 with the built body (Mac mini, Chrome ANGLE Metal, 1200 by 760, 200 frames). Not measured on other hardware.

@@ -18,7 +18,7 @@ The hand-built body, garments and pose formulas looked awkward. People are movin
 | Player | Chosen character: default `pf` (woman) or `pm` (man), any street avatar, or the generated Custom figure |
 | Apron staff with a fixed face | Street avatar with a painted apron in the shop colour |
 | Other staff, companion | Old generated figure, unchanged |
-| First-person cabin body | Hand-built (`src/grip.js`); takes the default characters' colours and bare arms |
+| First-person cabin body | The chosen avatar, seated and solved onto the wheel (`src/cabinBody.js`); hand-built (`src/grip.js`) for the Custom figure, while loading and offline |
 
 Add `?cast=off` to the game URL for the old passers-by. `?lab=rocketbox` is the comparison page (`&set=street`, `&sit=1`, `&run=1`, `&bridge=idle|walk|sit`, `&cast=off`).
 
@@ -31,7 +31,8 @@ Add `?cast=off` to the game URL for the old passers-by. `?lab=rocketbox` is the 
 
 ## Known faults
 
-1. Bridged hands now copy the rig and each wrist is brought to the rig's wrist; a carried cup is now held at the waist with a bent elbow. Checked standing and seated in the lab only, not walking, on handles, bags or eating. The cabin body (`src/grip.js`) is still hand-built: it now follows the default characters' colours and bare arms and its elbow and window wrist were corrected, but turned wheel, lean, roof reach and the default man were not looked at; see the end of lab/people.md.
+1. Held coffee and water are solved on the avatar's own arm (`src/hold.js`), on foot and in the driver's seat; `npm run lab:hands` and `npm run lab:cabin-hands` measure them. Door handles, bags, food and smoking on foot are still the bridged pose and were not looked at. In the cabin the chosen avatar now drives (`src/cabinBody.js`), but the seat is far from the wheel: arms are nearly straight and lengthened up to a fifth, the body sits about 25 cm ahead of the backrest, the window arm does not rest on the sill, the cigarette sits at the fingertips, and the watch is gone. Full list at the end of lab/people.md.
+10. Avatars are skinned relative to their own mesh (`steady()` in `src/cast.js`) because world-space bone matrices tore the skin 300 km from the origin. Any new skinned model placed along the route needs the same call; the generated figure does not.
 2. Guests ease over a third of a second between the seated clip and the bridged drinking pose; not yet captured in motion.
 3. Foot sliding is argued from measured stride, not measured on screen. No foot placement on slopes for walking people (street callers pass no ground function).
 4. Eight street avatars only, so repeats show. Avatars load after the first frames; about 10 MB in all, fetched on demand, not in the offline cache.
@@ -62,5 +63,5 @@ An audit of other hand-rolled visuals ranked the likely gains: (1) ambient occlu
 
 ## Verification state
 
-- Passing at the last commits: `node lab/rocketbox.test.mjs`, `lab/treeCards.test.mjs`, `lab/blockLandscape.mjs`, cabin, figure, wardrobe, express, frames, creator, opening, stride, outings, companion, Motion Lab, `node check.mjs`, `npm run build`.
+- Passing at the last commits: `node lab/hands.test.mjs`, `node lab/cabinHands.test.mjs`, `node lab/hillRide.mjs`, `node lab/firstLook.mjs`, `node lab/rocketbox.test.mjs`, `lab/treeCards.test.mjs`, `lab/blockLandscape.mjs`, cabin, figure, wardrobe, express, frames, creator, opening, stride, outings, companion, Motion Lab, `node check.mjs`, `npm run build`.
 - Every command in `npm test` passes on the merged branch, including `california.test.mjs` and `lab/districts.mjs`, on an Apple M2 with normal network access. `npm run build` passes. In the cloud workspace `lab/districts.mjs` stopped on a blocked external image host.
