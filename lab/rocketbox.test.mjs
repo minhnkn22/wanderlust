@@ -37,7 +37,7 @@ for (const [key, c] of Object.entries(facts.clips)) {
   assert.equal(b.readUInt32LE(4), c.bones.length)
   assert.equal(b.length, 8 + c.frames * 12 + c.frames * c.bones.length * 8)
   // Gaits travel a plausible stride per cycle; idles stay put.
-  if (key.endsWith('idle')) assert(c.travel < 0.05)
+  if (/idle|sit/.test(key)) assert(c.travel < 0.05)
   else assert(c.travel > 1 && c.travel < 2.6, `${key} travel ${c.travel}`)
   // The root track is in place: it ends where it started.
   const end = 8 + (c.frames - 1) * 12

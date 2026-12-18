@@ -173,10 +173,11 @@ export async function standIn(rig, key) {
   skin.updateMatrixWorld(true)
   root.updateMatrixWorld(true)
   const inRoot = (o, out) => root.worldToLocal(o.getWorldPosition(out))
-  const scale = inRoot(bones.Hips, v).y / rise
+  const scale = (rig.hip ?? inRoot(bones.Hips, v).y) / rise
   model.scale.setScalar(scale)
   const ankle =
-    inRoot(bones.LeftFoot, v).y - height(theirs.Bip01_L_Foot) * scale
+    (rig.ankle ?? inRoot(bones.LeftFoot, v).y) -
+    height(theirs.Bip01_L_Foot) * scale
   // Rest frames: the walker's bind pose has no rotations, so a joint's
   // world rotation is already its change from rest.
   const dir = (a, b, out) => out.copy(b).sub(a).normalize()
@@ -265,20 +266,76 @@ export async function standIn(rig, key) {
   return sync
 }
 
+// Two-bone leg correction in `root` space: bend the knee and swing the
+// thigh so the ankle lands at height `y`, keeping the foot's own attitude.
+const hipAt = new T.Vector3(),
+  kneeAt = new T.Vector3(),
+  footAt = new T.Vector3(),
+  aim = new T.Vector3(),
+  axis = new T.Vector3(),
+  turnBy = new T.Quaternion(),
+  keep = new T.Quaternion(),
+  inv = new T.Quaternion(),
+  world = new T.Quaternion(),
+  above = new T.Quaternion()
+function turn(root, bone, by) {
+  root.getWorldQuaternion(inv).invert()
+  bone.getWorldQuaternion(world).premultiply(inv).premultiply(by)
+  bone.parent.getWorldQuaternion(above).premultiply(inv).invert()
+  bone.quaternion.copy(above.multiply(world))
+  bone.updateMatrixWorld(true)
+}
+export function plant(root, thigh, calf, foot, y) {
+  const at = (o, out) => root.worldToLocal(o.getWorldPosition(out))
+  at(thigh, hipAt)
+  at(calf, kneeAt)
+  at(foot, footAt)
+  root.getWorldQuaternion(inv).invert()
+  foot.getWorldQuaternion(keep).premultiply(inv)
+  aim.copy(footAt).setY(y)
+  const a = kneeAt.distanceTo(hipAt),
+    b = footAt.distanceTo(kneeAt),
+    d = Math.min(aim.distanceTo(hipAt), a + b - 1e-3)
+  const up = hipAt.clone().sub(kneeAt),
+    down = footAt.clone().sub(kneeAt)
+  const now = up.angleTo(down),
+    want = Math.acos(
+      Math.min(1, Math.max(-1, (a * a + b * b - d * d) / (2 * a * b))),
+    )
+  axis.crossVectors(down, up)
+  if (axis.lengthSq() > 1e-10) {
+    turn(root, calf, turnBy.setFromAxisAngle(axis.normalize(), now - want))
+    at(foot, footAt)
+  }
+  turn(
+    root,
+    thigh,
+    turnBy.setFromUnitVectors(
+      footAt.sub(hipAt).normalize(),
+      aim.sub(hipAt).normalize(),
+    ),
+  )
+  // Put the foot back in the attitude the clip gave it.
+  foot.parent.getWorldQuaternion(above).premultiply(inv).invert()
+  foot.quaternion.copy(above.multiply(keep))
+  foot.updateMatrixWorld(true)
+}
+
 // A passer-by: captured clips while simply walking or standing, the
 // bridged pose for anything the clips do not cover. Returns the per-frame
 // driver, called with the arguments the rig's own pose() just received.
 export async function performer(rig, key) {
   const sync = await standIn(rig, key)
   const { model } = rig.cast
-  const [idle, walk, run] = await Promise.all(
-    ['idle', 'walk', 'run'].map((n) => motion(key[0] + '_' + n)),
+  const { root, bones } = rig
+  const [idle, walk, run, seated] = await Promise.all(
+    ['idle', 'walk', 'run', 'sit'].map((n) => motion(key[0] + '_' + n)),
   )
   const theirs = {}
   model.traverse((o) => (theirs[o.name] = o))
   // Every bone any clip turns, with its column in each clip.
   const driven = new Map()
-  for (const source of [idle, walk, run])
+  for (const source of [idle, walk, run, seated])
     source.bones.forEach((name, index) => {
       if (!theirs[name]) return
       if (!driven.has(name)) driven.set(name, { bone: theirs[name], at: new Map() })
@@ -289,6 +346,9 @@ export async function performer(rig, key) {
     place = new T.Vector3(),
     step = new T.Vector3()
   const reach = model.scale.x
+  // Ankle height above the floor when this avatar stands.
+  model.updateMatrixWorld(true)
+  const floor = root.worldToLocal(theirs.Bip01_L_Foot.getWorldPosition(new T.Vector3())).y
   const bonesAtRest = []
   model.traverse((o) => {
     if (o !== model && !o.isMesh)
@@ -298,7 +358,7 @@ export async function performer(rig, key) {
   return function drive(a) {
     const [t, phase, stride, , action, carry, smoking, flinch, sit, , , , , door, , , pack, boarding, , jump, moved] = a
     const plain =
-      !action && !carry && !smoking && !flinch && !sit && !door &&
+      !action && !carry && !smoking && !flinch && !door &&
       !boarding && !jump && !moved && !(pack && Object.keys(pack).length)
     if (!plain) return sync()
     for (const [o, p, r] of bonesAtRest) {
@@ -312,8 +372,10 @@ export async function performer(rig, key) {
     // The game advances `phase` by distance; play each gait by the same
     // distance over its own measured stride so the feet do not slide.
     const metres = phase / phaseRate(fast)
+    const down = Math.min(1, Math.max(0, sit || 0))
     const layers = [
-      [idle, 1 - k, wrap(t / idle.duration)],
+      [idle, (1 - k) * (1 - down), wrap(t / idle.duration)],
+      [seated, (1 - k) * down, wrap(t / seated.duration)],
       [walk, k * (1 - fast), wrap(metres / (walk.travel * reach))],
       [run, k * fast, wrap(metres / (run.travel * reach))],
     ].filter((l) => l[1] > 0.001)
@@ -333,5 +395,26 @@ export async function performer(rig, key) {
     for (const [source, weight, time] of layers)
       place.addScaledVector(rootAt(source, time, step), weight)
     theirs.Bip01.position.copy(place)
+    // Seats differ in height and depth: rest the avatar's pelvis where
+    // the rig's own solve put its hips on this seat.
+    if (down > 0.001) {
+      model.updateMatrixWorld(true)
+      root.worldToLocal(bones.Hips.getWorldPosition(place))
+      root.worldToLocal(theirs.Bip01_Pelvis.getWorldPosition(step))
+      model.position.addScaledVector(place.sub(step), down)
+      // The captured chair and this seat differ in height: reach the floor.
+      model.updateMatrixWorld(true)
+      for (const side of ['L', 'R']) {
+        const foot = theirs[`Bip01_${side}_Foot`]
+        const y = root.worldToLocal(foot.getWorldPosition(step)).y
+        plant(
+          root,
+          theirs[`Bip01_${side}_Thigh`],
+          theirs[`Bip01_${side}_Calf`],
+          foot,
+          y + (floor - y) * down,
+        )
+      }
+    }
   }
 }

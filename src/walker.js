@@ -946,15 +946,22 @@ export function walker(
     measured &&
     !player &&
     !uniform &&
-    fixed === null &&
+    (fixed === null || guest) &&
     globalThis.document &&
     !globalThis.plainFigures &&
     new URLSearchParams(location.search).get('cast') !== 'off'
   ) {
-    const rig = { root, bones: byName, skin }
+    // Standing heights in root space, whatever pose the rig is in now.
+    const rig = {
+      root,
+      bones: byName,
+      skin,
+      hip: bones[0][3] * skin.scale.x,
+      ankle: bones.find((b) => b[0] === 'LeftFoot')[3] * skin.scale.x,
+    }
     let drive
     import('./cast.js')
-      .then((m) => m.performer(rig, m.castKeys[pick % m.castKeys.length]))
+      .then((m) => m.performer(rig, m.castKeys[(pick + (fixed ?? 0)) % m.castKeys.length]))
       .then((d) => (drive = d))
     act = (...a) => {
       pose(...a)

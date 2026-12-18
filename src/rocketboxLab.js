@@ -114,6 +114,11 @@ export async function rocketboxLab() {
         rig.walking ? (time + live) * 5 : 0,
         rig.walking ? 1 : 0,
         rig.walking ? +(q.get('run') ?? 0) : 0,
+        null,
+        null,
+        false,
+        0,
+        rig.walking ? 0 : +(q.get('sit') ?? 0),
       )
     const act = q.get('bridge')
     for (const [rig, sync] of worn) {
