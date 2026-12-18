@@ -109,6 +109,7 @@ export async function rocketboxLab() {
       row.push(rig.root)
       rig.root.updateMatrixWorld(true)
       worn.push([rig, await standIn(rig, id)])
+      rig.cover(true)
     }
   }
   const mixers = []

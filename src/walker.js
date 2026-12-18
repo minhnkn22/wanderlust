@@ -1002,6 +1002,7 @@ export function walker(
           if (worn !== key) return d.remove()
           drive?.remove()
           drive = d
+          cover(true)
           drive(last)
         })
         .catch((e) => {

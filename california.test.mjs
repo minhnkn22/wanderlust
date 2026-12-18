@@ -131,6 +131,7 @@ try {
     return {visible:face.visible && inside.root.visible, seated:inside.root.parent===ride.body,walking:avatar.root.visible}
  }
  window.occupantSkinVisible=()=>avatar.skin.material.visible
+ window.occupantAvatar=()=>!!avatar.root.getObjectByName('Bip01')
  window.legacyGarmentsVisible=()=>avatar.skin.children.filter(o=>o.isMesh&&o.visible&&o.layers.mask).length
  window.positionAt=(u,v,dir=Math.PI/2)=>{
   const a=along(nearestStop(p.s))
@@ -476,7 +477,7 @@ try {
   assert.equal((await savedStyle()).character, 'pm')
   // Wait for the Rocketbox avatar to mount, then save again so dress() runs
   // with the same ready-made character; legacy garments must stay hidden.
-  await page.waitForFunction(() => !window.occupantSkinVisible())
+  await page.waitForFunction(() => window.occupantAvatar())
   await key('8')
   await page.locator('#saveStyle').click()
   assert.equal(await page.evaluate(() => window.legacyGarmentsVisible()), 0)

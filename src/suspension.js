@@ -1,6 +1,9 @@
 // Independent sprung corner heights in world metres. Project their mean,
 // pitch and bank onto a rigid chassis. Each hub takes up the residual until
 // it hits its rebound or compression stop. Wheels are in the car frame.
+// Dampers work against the climb of the road under the car, not against world
+// height: otherwise a steady hill at speed holds every spring at its stop and
+// uneven frames knock it on and off.
 export function suspension(wheels) {
   const corners = wheels.map((wheel) => ({
     wheel,
@@ -18,10 +21,12 @@ export function suspension(wheels) {
       return null
     }
     const snap = lastX === undefined || Math.hypot(a.x - lastX, a.z - lastZ) > 3
-    lastX = a.x
-    lastZ = a.z
     const sn = Math.sin(a.angle),
       cs = Math.cos(a.angle)
+    const ahead =
+      snap || !dt ? 0 : -((a.x - lastX) * sn + (a.z - lastZ) * cs) / dt
+    lastX = a.x
+    lastZ = a.z
     const n = Math.max(1, Math.ceil(dt * 120)),
       h = dt / n
     let y = 0,
@@ -31,20 +36,30 @@ export function suspension(wheels) {
       right = 0,
       width = 0,
       length = 0
+    let rise = 0
     for (const k of corners) {
-      const target = (k.ground =
-        mix * terrain(a.x + k.x * cs + k.z * sn, a.z - k.x * sn + k.z * cs))
+      k.before = k.ground
+      k.ground =
+        mix * terrain(a.x + k.x * cs + k.z * sn, a.z - k.x * sn + k.z * cs)
+      rise -= Math.sign(k.z) * k.ground
+      length += Math.abs(k.z)
+    }
+    const climb = (ahead * rise) / length
+    for (const k of corners) {
       if (snap) {
-        k.y = target
-        k.v = 0
+        k.y = k.before = k.ground
+        k.v = climb
       }
       for (let i = 0; i < n; i++) {
-        const compression = target - k.y
-        k.v += (compression * 153 - k.v * (k.v > 0 ? 15 : 19)) * h
+        // The road passes under the wheel through the whole frame.
+        const target = k.before + ((k.ground - k.before) * (i + 1)) / n
+        const compression = target - (k.y + climb * h),
+          slip = k.v - climb
+        k.v += (compression * 153 - slip * (slip > 0 ? 15 : 19)) * h
         k.y += k.v * h
         if (Math.abs(k.y - target) > 0.113) {
           k.y = target + 0.113 * Math.sign(k.y - target)
-          k.v = 0
+          k.v = climb
         }
       }
       y += k.y * 0.25
@@ -53,7 +68,6 @@ export function suspension(wheels) {
       if (k.x < 0) left += k.y
       else right += k.y
       width += Math.abs(k.x)
-      length += Math.abs(k.z)
     }
     const pitch = Math.atan((front - rear) / length),
       bank = Math.atan((right - left) / width)

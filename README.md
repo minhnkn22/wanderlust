@@ -497,4 +497,6 @@ Open Travel with **T**, then the highway mile picker. Choose **Gaviota to San Lu
 
 Use `npm run lab:central` for the before-and-after gallery with regional photographs, `npm run test:central` for the two long simulations, and `npm run test:tunnel` for the rainy drive through Gaviota.
 
+Use `npm run lab:hill` after changing suspension, grades or the chase camera. It drives steady hills with uneven frame times and checks that the car follows the road.
+
 Use `npm run lab:first-look` after changing characters, clothing or avatar loading. It delays, reorders and fails the avatar downloads on the first character screen, and checks that the generated figure is never drawn with a ready-made one.

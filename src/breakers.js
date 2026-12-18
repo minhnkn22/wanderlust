@@ -128,7 +128,7 @@ export function breakers(material) {
    float glancing=pow(1.-clamp(dot(eye,n),0.,1.),4.);
    float yaw=atan(r.x,r.z)-atan(sun.x,sun.z);
    float lift=asin(clamp(r.y,.0,1.));
-   vec3 skyColor=min(vec3(2.5),panorama(yaw,lift,sun.y,dusk,day));
+   vec3 skyColor=min(vec3(2.5),panorama(yaw,lift,sun.y,dusk,day,moonYaw(r)));
    skyColor=mix(skyColor,vec3(.32,.419,.52),cover);
    float waveFace=smoothstep(-.26,.4,crestHeight);
    float shallow=belt*(1.-smoothstep(3.,48.,coastQ));
@@ -239,8 +239,7 @@ export function breakers(material) {
      float post=abs(mod(pier.y-toward.y*run+.5+(b-.5)*(.16+abs(run)*.52),5.)-2.5);
      col*=1.-.34*(1.-smoothstep(.075,.32,post))*(1.-smoothstep(.5,10.,abs(run)));
    }
-   vec3 moon=normalize(vec3(-.84,.37,.38));
-   float path=pow(max(0.,dot(r,moon)),69.);
+   float path=pow(max(0.,dot(r,moonDir)),69.);
    vec3 night=col*vec3(.026,.049,.082)+vec3(.001,.004,.013);
    night+=vec3(.29,.44,.64)*path*(1.-cover);
    col=mix(night,col,day);

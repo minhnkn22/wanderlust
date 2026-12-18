@@ -6295,7 +6295,7 @@ function explore() {
                     p.x - 3 * Math.sin(angle),
                     p.z - 3 * Math.cos(angle),
                   ) -
-                    roadLift) /
+                    area.height(p.x, p.z)) /
                     3,
                 )
               : Math.atan(slope * Math.cos(angle - gradeHeading))) +
