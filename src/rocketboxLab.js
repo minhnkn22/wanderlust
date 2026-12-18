@@ -119,6 +119,17 @@ export async function rocketboxLab() {
         row.push(rig.root)
         return rig
       })
+  // &cast=sit|walk|idle: current figures wearing an avatar over their own pose.
+  const worn = []
+  if (q.has('cast')) {
+    const { standIn, castKeys } = await import('./cast.js')
+    for (const [i, id] of castKeys.entries()) {
+      const rig = walker([0xe7e2d6, 0x35506b, 0xa9483a][i])
+      row.push(rig.root)
+      rig.root.updateMatrixWorld(true)
+      worn.push([rig, await standIn(rig, id)])
+    }
+  }
   const mixers = []
   for (const id of Object.keys(facts.avatars)) {
     const model = await avatar(id)
@@ -143,6 +154,21 @@ export async function rocketboxLab() {
   renderer.setAnimationLoop(() => {
     const live = q.has('play') ? clock.getElapsedTime() : 0
     for (const m of mixers) m.setTime(time + live)
+    const act = q.get('cast')
+    for (const [rig, sync] of worn) {
+      rig.pose(
+        time + live,
+        act === 'walk' ? (time + live) * 5 : 1.55,
+        act === 'walk' ? 1 : 0,
+        0,
+        null,
+        null,
+        false,
+        0,
+        act === 'sit' ? 1 : 0,
+      )
+      sync()
+    }
     for (const rig of rigs)
       rig.pose(time + live, motion === 'walk' ? (time + live) * 5 : 1.55, motion === 'walk' ? 1 : 0)
     const aspect = innerWidth / innerHeight

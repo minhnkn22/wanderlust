@@ -152,3 +152,7 @@ Reading: the Rocketbox people are plainly better in proportion, clothing, skin t
 Measured: about 8,100 to 8,700 triangles and three draw calls per avatar; 0.87 to 1.03 MB each with 1024 px colour and normal maps as WebP; walk clips 0.11 MB, idle clips 0.74 and 0.98 MB uncompressed. The lab page loads them on demand, so the main game download is unchanged.
 
 Not done: nothing on the street uses them yet. The game's people run through `walker().pose()` with seating, doors, carrying and foot placement; these avatars only play clips in the lab. Facial shapes ship in separate `_facial.fbx` files and are not converted. No frame rate on real hardware.
+
+### Bridge from the existing pose system (work in progress)
+
+`src/cast.js` dresses a `walker()` rig as an avatar and copies its solved pose onto the avatar's bones each frame (`?lab=rocketbox&only=1&cast=idle|walk|sit`). Arms, legs and trunk follow correctly. Hands still bend outward and fingers over-curl, so it is not used on the street. Driven this way the avatars look stiffer than with their own captured clips, which points at the pose system, not the bodies.
