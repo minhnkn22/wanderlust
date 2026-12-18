@@ -54,3 +54,21 @@ assert.ok(far(units.indexOf('jaw'), 1, -1) > 0.02)
 assert.ok(far(units.indexOf('smile'), 1, 1) > 0.004)
 assert.ok(far(units.indexOf('browUp'), 1, 1) > 0.003)
 console.log(`Facial movement passed: ${units.length} units on ${count} vertices, lid travel ${(drop * 1000).toFixed(1)} mm`)
+
+// Teeth and tongue from art/mouth.py sit behind the lips and open with the jaw.
+{
+  const m = inflateSync(readFileSync(here('../src/assets/mouth.bin')))
+  const n = m.readUInt32LE(0),
+    k = m.readUInt32LE(4)
+  const d = new Int16Array(m.buffer.slice(m.byteOffset + 8, m.byteOffset + 8 + n * 12))
+  let front = -1,
+    open = 0
+  for (let i = 0; i < n; i++) {
+    front = Math.max(front, d[i * 6 + 2] / 1e5)
+    open = Math.max(open, -d[i * 6 + 4] / 1e5)
+  }
+  assert.equal(m.length, 8 + n * 12 + ((n + 3) & ~3) + k * 2)
+  assert.ok(front < 0.1135, `teeth behind the lips at ${front}`)
+  assert.ok(open > 0.02, `lower teeth follow the jaw by ${open}`)
+  console.log(`Mouth passed: ${n} vertices, ${k / 3} triangles`)
+}

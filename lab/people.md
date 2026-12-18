@@ -67,3 +67,9 @@ Left to right: before, then the new face at rest, blinking, smiling and frowning
 Honest reading: brows and eyes now read as features of the face and the lids move properly. Skin is still smooth and waxy with no pore detail or light scatter. There are no teeth or tongue, so an open mouth shows a plain interior and jaw movement is kept small. A strong smile makes a V at the mouth corners, so the resting and staff smiles are capped low. The expression shapes come from one MPFB set and are applied to every face shape. The catch light is fixed to the eye and ignores the real light. Hair is unchanged. The creator pauses facial animation, so blinks are only seen in the world.
 
 Checks: `node lab/express.test.mjs` (in `npm run lab:check`) covers vertex order, balance, lid travel of 10.5 mm and movement direction. `node lab/frames.mjs`, `node lab/creator.mjs`, `node lab/opening.mjs` and the production build pass. Viewed in the creator, the café seat and the Motion Lab. Pedestrian faces at street distance were not inspected closely.
+
+### Teeth and tongue
+
+![](people/teeth.webp)
+
+`art/mouth.py` takes the base mesh's own teeth and tongue helper groups (362 vertices, 4,782 bytes) and the jaw unit's offsets, so the lower set opens with the mouth. Roots above the gum line are clipped in the shader. The teeth read as a plain band with no gaps between them, and they are not refitted when a face is sculpted or uses the two alternative head shapes. `node lab/express.test.mjs` checks that they sit behind the lips and follow the jaw.

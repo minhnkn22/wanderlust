@@ -12,6 +12,7 @@ import { sculpted } from './sculpt'
 import { unpack } from './meshkit'
 import file from './assets/portrait.bin?inline&url'
 import moves from './assets/express.bin?inline&url'
+import mouthFile from './assets/mouth.bin?inline&url'
 import eyeImage from './assets/eye.webp?inline'
 import express from './data/express.json' with { type: 'json' }
 import face0 from './assets/face0.webp?inline'
@@ -139,6 +140,56 @@ const iris = { color: new T.Color(0x241811) },
   staffIris = { color: new T.Color(0x241811) }
 const playerEye = globe(iris.color),
   staffEye = globe(staffIris.color)
+// Teeth and tongue from art/mouth.py. The lower set follows the jaw unit.
+const enamel = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.38 })
+// The helper's root blocks sit above the gum line and would show at the nostrils.
+enamel.onBeforeCompile = (shader) => {
+  shader.vertexShader =
+    'varying float gum;\n' +
+    shader.vertexShader.replace(
+      '#include <begin_vertex>',
+      '#include <begin_vertex>\n gum=position.y; transformed.z-=.0015;',
+    )
+  shader.fragmentShader =
+    'varying float gum;\n' +
+    shader.fragmentShader.replace(
+      '#include <color_fragment>',
+      'if(gum>.0515)discard;\n#include <color_fragment>',
+    )
+}
+let mouthShape
+function mouthGeometry() {
+  if (mouthShape) return mouthShape
+  const a = unpack(mouthFile),
+    [n, k] = new Uint32Array(a.buffer, 0, 2),
+    data = new Int16Array(a.buffer, 8, n * 6),
+    part = new Uint8Array(a.buffer, 8 + n * 12, n),
+    p = new Float32Array(n * 3),
+    move = new Float32Array(n * 3),
+    tint = new Float32Array(n * 3)
+  for (let i = 0; i < n; i++) {
+    for (let c = 0; c < 3; c++) {
+      p[i * 3 + c] = data[i * 6 + c] / 1e5
+      move[i * 3 + c] = data[i * 6 + 3 + c] / 1e5
+    }
+    // Shaded as the inside of a mouth, which room light barely reaches.
+    tint.set(part[i] ? [0.4, 0.17, 0.17] : [0.62, 0.58, 0.5], i * 3)
+  }
+  const g = (mouthShape = new T.BufferGeometry())
+  g.setAttribute('position', new T.BufferAttribute(p, 3))
+  g.setAttribute('color', new T.BufferAttribute(tint, 3))
+  g.morphAttributes.position = [new T.BufferAttribute(move, 3)]
+  g.morphTargetsRelative = true
+  g.setIndex(
+    new T.BufferAttribute(
+      new Uint16Array(a.buffer, 8 + n * 12 + ((n + 3) & ~3), k),
+      1,
+    ),
+  )
+  g.computeVertexNormals()
+  g.userData.shared = true
+  return g
+}
 const units = new Int16Array(unpack(moves).buffer)
 export const expressions = Object.fromEntries(express.units.map((k, i) => [k, i]))
 let portrait
@@ -247,6 +298,7 @@ export function portraitRig(fixed = null) {
   }
   const skull = part(joint, face, (portrait ??= headGeometry()), 0, 0, 0)
   skull.name = 'Portrait'
+  const teeth = part(joint, enamel, mouthGeometry(), 0, 0, 0)
   skull.castShadow = true
   const glasses = new T.Group(),
     hat = new T.Group()
@@ -337,7 +389,7 @@ export function portraitRig(fixed = null) {
       const warm = joint.userData.smile?.value ?? 0
       f[expressions.blink] = blink
       f[expressions.smile] = fixed === null ? mood[0] : 0.06 + 0.4 * warm
-      f[expressions.jaw] = mood[1]
+      f[expressions.jaw] = teeth.morphTargetInfluences[0] = mood[1]
       f[expressions.squint] = 0.5 * mood[2] + 0.25 * (fixed === null ? 0 : warm)
       f[expressions.browDown] = 0.6 * mood[2]
       // Brows drift a little between fixations.
@@ -370,6 +422,7 @@ export function portraitRig(fixed = null) {
     crop.material = brows
     joint.userData.detail = (level) => {
       for (const { socket } of eyePairs) socket.visible = level < 2
+      teeth.visible = !level
     }
     skull.geometry.userData.shared = true
     for (const item of cuts) {
