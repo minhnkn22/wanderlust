@@ -39,7 +39,7 @@ Add `?cast=off` to the game URL for the old passers-by. `?lab=rocketbox` is the 
 5. Turn, start and stop clips are not used: the pose interface carries no intent.
 6. The library has no café or shop uniforms.
 8. Only `src/people.js` passes who a named person presents as (`presents` in the regional pack, values invented); other callers pick any avatar.
-7. No frame rate measured on real hardware; all captures are software-rendered.
+7. First real-hardware pass measured on Apple M2 (Chrome ANGLE Metal, 1280×720, uncapped): Bush Street (454 m) **118.4 FPS** (303 calls, 2.40M tris), Santa Monica Jacarandas + Rocketbox **111.0 FPS** (435 calls, 1.82M tris; faster than legacy passers-by `cast=off` at 104.7 FPS / 469 calls), Santa Monica Rose Ave **106.8 FPS**, Highway 1 coast **71.1 FPS** (501 calls, p95 31.8 ms, CPU/draw-call bound). Still unmeasured on Windows/Intel integrated GPUs.
 
 ## Next steps, in order
 
@@ -47,7 +47,7 @@ Add `?cast=off` to the game URL for the old passers-by. `?lab=rocketbox` is the 
 2. Pass `presents` from the other callers (regulars, guests, crosswalk, beach and cliff life).
 3. Staff: apron staff now wear avatars with a painted apron (mask baked per avatar). Still to do: look at them in the game, staff without a fixed face, caps and name tags.
 4. Convert more avatars (40 adults available) and add idle variety.
-5. Player: done as a chosen character (`character` in the saved look; defaults `pf`, a repainted Female_Adult_03, and `pm`, a repainted Male_Adult_07; Custom figure keeps the generated one). Companion next. Open question: Rocketbox is dated up close; MetaHuman is the candidate for player and companion but needs an Unreal export by the owner and heavy reduction. Its licence for non-Unreal use was not verified.
+5. Player: done as a chosen character (`character` in the saved look; defaults `pf`, a repainted Female_Adult_03, and `pm`, a repainted Male_Adult_07; Custom figure keeps the generated one). Fixed `dress()` in `src/identity.js` re-enabling legacy garments (`coat`/`crew`/`blazer`/`sport`) over an already-loaded Rocketbox player avatar. **Owner decision taken for heroes:** port **Unreal MetaHumans (UE 5.6/5.7)** for the default woman (`pf`) and man (`pm`) player heroes first from owner-supplied reference photos (keeping Rocketbox MIT for crowds/staff and Light fallback; UE 5.6+ EULA allows Non-Engine export to Three.js with $0 UE royalties, proprietary Epic terms). Follow [art/metahuman/README.md](art/metahuman/README.md) once the owner provides reference photos / raw UE LOD2–LOD3 exports. Companion follows after the player pair.
 6. Retire `?body=legacy`, the measured figure and wardrobe once nothing uses them.
 
 ## Reference region (Santa Monica and Malibu)

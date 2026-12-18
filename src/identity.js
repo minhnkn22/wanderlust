@@ -514,10 +514,13 @@ export function dress(o) {
   if (o.gender === 2) fit.multiply(new T.Vector4(1.01, 1.105, 1.01, 1.01))
   const frame = bodyFrame(o.gender, fit)
   for (const [coat, crew, blazer, sport, skin, base, trimmed] of wardrobe) {
-    coat.visible = !cut.value
-    crew.visible = cut.value > 0 && cut.value < 4
-    blazer.visible = cut.value === 4
-    sport.visible = cut.value === 5
+    // Ready-made avatars hide the legacy figure's skin material; keep its
+    // garments hidden too when dress() runs again after the avatar loads.
+    const shown = skin.material.visible
+    coat.visible = shown && !cut.value
+    crew.visible = shown && cut.value > 0 && cut.value < 4
+    blazer.visible = shown && cut.value === 4
+    sport.visible = shown && cut.value === 5
     const garment =
       cut.value === 4
         ? blazer

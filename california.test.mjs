@@ -130,6 +130,8 @@ try {
     const face=inside.root.getObjectByName('Driver')
     return {visible:face.visible && inside.root.visible, seated:inside.root.parent===ride.body,walking:avatar.root.visible}
  }
+ window.occupantSkinVisible=()=>avatar.skin.material.visible
+ window.legacyGarmentsVisible=()=>avatar.skin.children.filter(o=>o.isMesh&&o.visible).length
  window.positionAt=(u,v,dir=Math.PI/2)=>{
   const a=along(nearestStop(p.s))
   p.x=a.x+u*Math.cos(a.angle)+v*Math.sin(a.angle)
@@ -472,12 +474,20 @@ try {
   const savedStyle = () =>
     page.evaluate(() => JSON.parse(localStorage.getItem('coastline.style.v1')))
   assert.equal((await savedStyle()).character, 'pm')
+  // Wait for the Rocketbox avatar to mount, then save again so dress() runs
+  // with the same ready-made character; legacy garments must stay hidden.
+  await page.waitForFunction(() => !window.occupantSkinVisible())
+  await key('8')
+  await page.locator('#saveStyle').click()
+  assert.equal(await page.evaluate(() => window.legacyGarmentsVisible()), 0)
   await key('8')
   await page.locator('#options [data-character=classic]').click()
   await page.locator('#options [title="Kai"]').click()
   await page.locator('#styleStudio[open] #editCar').click()
   await page.locator('#plateText').fill('pch 101')
   await page.locator('#saveStyle').click()
+  assert.equal(await page.evaluate(() => window.occupantSkinVisible()), true)
+  assert.equal(await page.evaluate(() => window.legacyGarmentsVisible()) > 0, true)
   const style = await savedStyle()
   assert.equal(style.character, 'classic')
   assert.equal(style.face, 3)
