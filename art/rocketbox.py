@@ -44,12 +44,6 @@ for key, a in spec['avatars'].items():
     report['avatars'][key] = entry
 
 
-def read_glb(path):
-    b = open(path, 'rb').read()
-    n = struct.unpack('<I', b[12:16])[0]
-    return json.loads(b[20:20 + n]), b[20 + n + 8:]
-
-
 def accessor(g, blob, i):
     a = g['accessors'][i]
     v = g['bufferViews'][a['bufferView']]
@@ -99,6 +93,65 @@ def pack(fbx, key, rate):
 def texture(key, part):
     a = spec['avatars'][key]
     return Image.open(os.path.join(root, 'Assets', 'Avatars', a['group'], a['name'], 'Textures', f"{a['prefix']}_{part}.tga"))
+
+
+def read_glb(path):
+    b = open(path, 'rb').read()
+    n = struct.unpack('<I', b[12:16])[0]
+    return json.loads(b[20:20 + n]), b[20 + n + 8:]
+
+
+def read(g, blob, i):
+    a = g['accessors'][i]
+    v = g['bufferViews'][a['bufferView']]
+    kind = {5123: np.uint16, 5125: np.uint32, 5126: np.float32}[a['componentType']]
+    n = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}[a['type']]
+    start = v.get('byteOffset', 0) + a.get('byteOffset', 0)
+    stride = v.get('byteStride') or np.dtype(kind).itemsize * n
+    raw = np.frombuffer(blob, dtype=np.uint8, count=stride * (a['count'] - 1) + np.dtype(kind).itemsize * n, offset=start)
+    rows = np.lib.stride_tricks.as_strided(raw, (a['count'], np.dtype(kind).itemsize * n), (stride, 1))
+    return np.ascontiguousarray(rows).view(kind).reshape(a['count'], n)
+
+
+def apron(key):
+    """A staff apron as a mask over the body colour map: every texel of the
+    body mesh takes its 3D rest position, and the mask is set where that
+    position lies on the bib, waist band or straps described in the inputs."""
+    k = spec['apron']
+    size = k['size']
+    g, blob = read_glb(os.path.join(out, key + '.glb'))
+    scale = next(n for n in g['nodes'] if n['name'] == 'Bip01')['translation'][1] / 0.923
+    mask = np.zeros((size, size), np.uint8)
+    for prim in g['meshes'][0]['primitives']:
+        if not g['materials'][prim['material']]['name'].endswith('body'):
+            continue
+        at = prim['attributes']
+        pos, nor, uv = read(g, blob, at['POSITION']) / scale, read(g, blob, at['NORMAL']), read(g, blob, at['TEXCOORD_0']) * size
+        for tri in read(g, blob, prim['indices']).reshape(-1, 3):
+            p, q = uv[tri], pos[tri]
+            x0, y0 = np.floor(p.min(0)).astype(int)
+            x1, y1 = np.ceil(p.max(0)).astype(int) + 1
+            xs, ys = np.meshgrid(np.arange(x0, x1) + 0.5, np.arange(y0, y1) + 0.5)
+            d = (p[1, 1] - p[2, 1]) * (p[0, 0] - p[2, 0]) + (p[2, 0] - p[1, 0]) * (p[0, 1] - p[2, 1])
+            if abs(d) < 1e-9:
+                continue
+            u = ((p[1, 1] - p[2, 1]) * (xs - p[2, 0]) + (p[2, 0] - p[1, 0]) * (ys - p[2, 1])) / d
+            v = ((p[2, 1] - p[0, 1]) * (xs - p[2, 0]) + (p[0, 0] - p[2, 0]) * (ys - p[2, 1])) / d
+            w = 1 - u - v
+            inside = (u >= -0.02) & (v >= -0.02) & (w >= -0.02)
+            x, z = (u * q[0, i] + v * q[1, i] + w * q[2, i] for i in (0, 2))
+            front = (u * nor[tri[0], 1] + v * nor[tri[1], 1] + w * nor[tri[2], 1])
+            wide = np.interp(z, [1.0, k['bib'][1]], k['half_width'])
+            side = np.abs(x)
+            on = (front < -0.2) & (z > k['bib'][0]) & (z < k['bib'][1]) & (side < wide)
+            on |= (z > k['band'][0]) & (z < k['band'][1]) & (side < 0.26)
+            strap = (side > k['straps'][0]) & (side < k['straps'][1]) & (z < k['strap_top'])
+            on |= strap & ((z >= k['bib'][1]) | ((front > 0.2) & (z > k['band'][1])))
+            ys_i, xs_i = (ys - 0.5).astype(int) % size, (xs - 0.5).astype(int) % size
+            mask[ys_i[inside & on], xs_i[inside & on]] = 255
+    target = os.path.join(out, f'{key}_apron.webp')
+    Image.fromarray(mask).save(target, lossless=True)
+    return os.path.getsize(target), int((mask > 0).sum())
 
 
 def step(x, lo, hi):
@@ -181,6 +234,9 @@ def variant(key, v):
     return made
 
 
+for key, entry in report['avatars'].items():
+    entry['apron'], texels = apron(key)
+    assert texels > 2000, (key, texels)
 report['player'] = spec['player']
 report['variants'] = {key: {'from': v['from'], 'label': v['label'], 'textures': variant(key, v)} for key, v in spec.get('variants', {}).items()}
 for key, c in spec['clips'].items():

@@ -240,3 +240,15 @@ Open, stated plainly:
 - Courier pack, shore gear and held items are still attached to the hidden rig, whose proportions differ from the avatar's, so they can sit slightly off the body. Bridged hands stay open (fault above).
 - The companion and the driver seen through the windscreen are unchanged.
 - Checked in the lab view and the creator, and stepping out of the car in the game with the earlier variant; a long on-foot play pass on real hardware has not been done.
+
+### Apron staff
+
+Staff made with a shop colour and a fixed face (baristas, table service, counter staff) now wear a street avatar with an apron in that colour. The apron is not a mesh: `art/rocketbox.py` bakes one small mask per avatar (`<key>_apron.webp`, under 2 kB each) by giving every texel of the body map its 3D rest position and marking the bib, waist band and straps from heights in `art/rocketbox-inputs.json`. `src/cast.js` tints the body map through the mask, so any shop colour works on any avatar with no new asset. The generated cap, face and neck on the head bone are hidden with the rest of the old body.
+
+![Generated staff before](people/staff-before.webp)
+
+![Apron staff on avatars](people/staff-aprons.webp)
+
+![From behind](people/staff-aprons-back.webp)
+
+Open: the apron is paint on the clothes, flat, with a rough lower edge where shirt hems overlap trousers, and it stops at the hips because the legs are separate surfaces. No cap and no name tag. Staff who only had a plain coloured shirt and no fixed face (attendants, clerks, vendors without a face) keep the generated figure. Which avatar a staff member gets is arbitrary, not regional data. Checked in the lab view only, not behind a counter in the game; bridged hands stay open while serving.

@@ -186,8 +186,39 @@ const q = new T.Quaternion(),
   w = new T.Vector3()
 // Dress `rig` (from walker()) as avatar `key`. Returns a promise of the
 // per-frame sync; the rig's own body is hidden once the avatar is ready.
-export async function standIn(rig, key) {
+// Body materials with a shop-colour apron painted through the baked mask.
+const aprons = new Map()
+async function aproned(material, key, color) {
+  const source = facts.variants?.[key]?.from ?? key,
+    id = key + '/' + color
+  if (!aprons.has(id)) {
+    const mask = await map(source, 'apron')
+    const m = material.clone()
+    m.name = material.name
+    m.onBeforeCompile = (shader) => {
+      shader.uniforms.apronMask = { value: mask }
+      shader.uniforms.apronTint = { value: new T.Color(color) }
+      shader.fragmentShader =
+        'uniform sampler2D apronMask; uniform vec3 apronTint;\n' +
+        shader.fragmentShader.replace(
+          '#include <map_fragment>',
+          `#include <map_fragment>
+          float apronShade=clamp(dot(diffuseColor.rgb,vec3(.3,.59,.11))*.3+.8,.78,1.06);
+          diffuseColor.rgb=mix(diffuseColor.rgb,apronTint*apronShade,texture2D(apronMask,vMapUv).r);`,
+        )
+    }
+    m.customProgramCacheKey = () => 'apron'
+    aprons.set(id, m)
+  }
+  return aprons.get(id)
+}
+export async function standIn(rig, key, wear) {
   const model = clone(await template(key))
+  if (wear?.apron != null) {
+    const bodies = []
+    model.traverse((o) => o.isMesh && o.material.name.endsWith('body') && bodies.push(o))
+    for (const o of bodies) o.material = await aproned(o.material, key, wear.apron)
+  }
   const { root, bones, skin } = rig
   const theirs = {}
   model.traverse((o) => (theirs[o.name] = o))
@@ -253,8 +284,8 @@ export async function standIn(rig, key) {
     parent = new T.Quaternion()
   root.add(model)
   const hidden = skin.children.filter((o) => o.isMesh && o.visible)
-  const face = bones.Head.getObjectByName('Driver')
-  if (face?.visible) hidden.push(face)
+  // The generated face, cap and neck hang from the head bone.
+  for (const o of bones.Head.children) if (!o.isBone && o.visible) hidden.push(o)
   skin.material.visible = false
   for (const o of hidden) o.visible = false
   const feet = [
@@ -355,8 +386,8 @@ export function plant(root, thigh, calf, foot, y) {
 // A passer-by: captured clips while simply walking or standing, the
 // bridged pose for anything the clips do not cover. Returns the per-frame
 // driver, called with the arguments the rig's own pose() just received.
-export async function performer(rig, key) {
-  const sync = await standIn(rig, key)
+export async function performer(rig, key, wear) {
+  const sync = await standIn(rig, key, wear)
   const { model } = rig.cast
   const { root, bones } = rig
   const [idle, walk, run, seated] = await Promise.all(

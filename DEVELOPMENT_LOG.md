@@ -4,6 +4,10 @@
 
 GitHub accepted the source and tag. Its separate release upload endpoint rejected the attachments, so the preserved build and ZIP files have their own archive branch. Follow [the recovery instructions](BACKUP.md) to reconstruct and verify the originals. The checkpoint command only sends committed changes to the verified private repository.
 
+## People · apron staff on avatars
+
+Staff with a shop colour and fixed face wear a street avatar with a painted apron in that colour, through a mask baked per avatar from mesh positions (`art/rocketbox.py`, `apron` in the inputs) and one tinted material in `src/cast.js`. Checks passing: rocketbox test, opening, frames, creator, `node check.mjs`, `npm run build`. Lab view only; not yet looked at behind a counter in the game. [Images and open points](lab/people.md).
+
 ## People · two default characters
 
 On the owner's direction the default woman keeps the Female_Adult_03 face on her own body (tank top), with fair skin and the trousers repainted as jeans; a default man was added from Male_Adult_07 with a blue blazer, white shirt and beige trousers and darkened hair. Both are recorded repaint steps in `art/rocketbox.py`; the earlier head-on-another-body join was removed. Female_Adult_08 returned to the street (eight street avatars). Checks passing: `node lab/rocketbox.test.mjs` (10 avatars, 10.06 MB), creator, opening, frames, stride, `node check.mjs`, `npm run build`. The man's shirt is not a polo. [Images](lab/people.md).

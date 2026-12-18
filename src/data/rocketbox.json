@@ -14,7 +14,8 @@
     "head_color": 77632,
     "head_normal": 16690,
     "opacity_color": 295700
-   }
+   },
+   "apron": 728
   },
   "m01": {
    "name": "Male_Adult_01",
@@ -27,7 +28,8 @@
     "head_color": 61170,
     "head_normal": 9938,
     "opacity_color": 324768
-   }
+   },
+   "apron": 442
   },
   "m05": {
    "name": "Male_Adult_05",
@@ -40,7 +42,8 @@
     "head_color": 96364,
     "head_normal": 11566,
     "opacity_color": 310414
-   }
+   },
+   "apron": 920
   },
   "f02": {
    "name": "Female_Adult_02",
@@ -53,7 +56,8 @@
     "head_color": 86776,
     "head_normal": 11734,
     "opacity_color": 240518
-   }
+   },
+   "apron": 834
   },
   "f05": {
    "name": "Female_Adult_05",
@@ -66,7 +70,8 @@
     "head_color": 53528,
     "head_normal": 6916,
     "opacity_color": 252102
-   }
+   },
+   "apron": 1226
   },
   "m08": {
    "name": "Male_Adult_08",
@@ -79,7 +84,8 @@
     "head_color": 71922,
     "head_normal": 8856,
     "opacity_color": 330934
-   }
+   },
+   "apron": 640
   },
   "f08": {
    "name": "Female_Adult_08",
@@ -92,7 +98,8 @@
     "head_color": 64272,
     "head_normal": 25870,
     "opacity_color": 295524
-   }
+   },
+   "apron": 628
   },
   "f03": {
    "name": "Female_Adult_03",
@@ -106,7 +113,8 @@
     "head_normal": 15260,
     "opacity_color": 410430
    },
-   "reserved": true
+   "reserved": true,
+   "apron": 794
   },
   "f12": {
    "name": "Female_Adult_12",
@@ -119,7 +127,8 @@
     "head_color": 74174,
     "head_normal": 11204,
     "opacity_color": 281698
-   }
+   },
+   "apron": 1046
   },
   "m07": {
    "name": "Male_Adult_07",
@@ -133,7 +142,8 @@
     "head_normal": 9898,
     "opacity_color": 108872
    },
-   "reserved": true
+   "reserved": true,
+   "apron": 874
   }
  },
  "clips": {

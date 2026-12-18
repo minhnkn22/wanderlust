@@ -27,7 +27,8 @@ for (const [key, a] of Object.entries(facts.avatars)) {
     const shared = c.bones.filter((n) => bones.has(n)).length
     assert(shared > 20, `${key} ${gait} shares ${shared} driven bones`)
   }
-  bytes += a.glb + Object.values(a.textures).reduce((x, y) => x + y, 0)
+  assert.equal(statSync(`${dir}${key}_apron.webp`).size, a.apron)
+  bytes += a.apron + a.glb + Object.values(a.textures).reduce((x, y) => x + y, 0)
 }
 // A variant repaints a recorded avatar kept out of the street cast, so
 // the player meets no twin; the player's default is one of them.

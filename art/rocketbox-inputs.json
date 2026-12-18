@@ -225,5 +225,26 @@
       ]
     }
   },
-  "player": "pf"
+  "player": "pf",
+  "apron": {
+    "size": 512,
+    "note": "Staff apron as a painted mask on the body map, baked from mesh positions: heights are metres on a 0.923 m pelvis and scale with the avatar pelvis height.",
+    "bib": [
+      0.84,
+      1.3
+    ],
+    "half_width": [
+      0.17,
+      0.1
+    ],
+    "band": [
+      0.99,
+      1.035
+    ],
+    "straps": [
+      0.055,
+      0.09
+    ],
+    "strap_top": 1.52
+  }
 }

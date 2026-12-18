@@ -941,13 +941,13 @@ export function walker(
       }
   }
   pose(0, 0, 0)
-  // Passers-by and the player wear a ready-made avatar and move on
+  // Passers-by, apron staff and the player wear a ready-made avatar and move on
   // captured clips where they can; `?cast=off` keeps the generated figure.
   let act = pose,
     resync
   if (
     measured &&
-    !uniform &&
+    (!uniform || fixed !== null) &&
     globalThis.document &&
     !globalThis.plainFigures &&
     new URLSearchParams(location.search).get('cast') !== 'off'
@@ -971,7 +971,14 @@ export function walker(
       drive = null
       if (!key || key === 'classic') return
       import('./cast.js')
-        .then((m) => m.performer(rig, typeof key === 'function' ? key(m) : key))
+        .then((m) =>
+          m.performer(
+            rig,
+            typeof key === 'function' ? key(m) : key,
+            // Apron staff keep their shop colour over an avatar's own clothes.
+            uniform ? { apron: uniform } : null,
+          ),
+        )
         .then((d) => {
           if (worn !== key) return d.remove()
           drive = d
@@ -985,7 +992,9 @@ export function walker(
     } else
       adopt((m) => {
         const fit = m.castKeys.filter((k) => !presents || m.presents(k) === presents)
-        return fit[(pick + (fixed ?? 0)) % fit.length]
+        let own = 0
+        for (let i = 0; i < name.length; i++) own += name.charCodeAt(i)
+        return fit[(pick + (fixed ?? 0) + (uniform ? own + (uniform % 7) : 0)) % fit.length]
       })
     act = (...a) => {
       pose(...a)

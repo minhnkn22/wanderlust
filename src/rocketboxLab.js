@@ -48,13 +48,26 @@ export async function rocketboxLab() {
   const yaw = (+(q.get('yaw') ?? 0) * Math.PI) / 180
   // The lab builds its own comparisons, so its figures stay generated.
   const row = []
-  globalThis.plainFigures = !/street|player/.test(q.get('set'))
+  globalThis.plainFigures = !/street|player|staff/.test(q.get('set'))
   // &set=street: passers-by made exactly as the street makes them, three
   // standing and three walking. Add &cast=off for the generated figures.
   const street = []
   if (q.get('set') === 'street')
     for (const [i, tone] of [0x98c9c6, 0xffd4a2, 0xedb6bb, 0xafc4fa, 0xf6efce, 0xc4d488].entries()) {
       const rig = walker(tone)
+      rig.walking = i > 2
+      row.push(rig.root)
+      street.push(rig)
+    }
+  // &set=staff: apron staff made as two cafes make them.
+  if (q.get('set') === 'staff')
+    for (const [i, [tone, color, face, name]] of [
+      [0xffebdb, 0x224540, 2, 'Barista'],
+      [0xffebdb, 0x20534c, 2, 'Table service'],
+      [0xffeccf, 0x7a2f2a, 1, 'Counter'],
+      [0xffeccf, 0x2c3f6b, 3, ''],
+    ].entries()) {
+      const rig = walker(tone, color, false, face, name)
       rig.walking = i > 2
       row.push(rig.root)
       street.push(rig)

@@ -42,7 +42,7 @@ Add `?cast=off` to the game URL for the old passers-by. `?lab=rocketbox` is the 
 
 1. Hand reach on top of clips (cup while seated), so guests stay on clips. Then find the wrist copy fault.
 2. Pass `presents` from the other callers (regulars, guests, crosswalk, beach and cliff life).
-3. Staff: trial casual avatars with the shop's apron or cap attached, on one café.
+3. Staff: apron staff now wear avatars with a painted apron (mask baked per avatar). Still to do: look at them in the game, staff without a fixed face, caps and name tags.
 4. Convert more avatars (40 adults available) and add idle variety.
 5. Player: done as a chosen character (`character` in the saved look; defaults `pf`, a repainted Female_Adult_03, and `pm`, a repainted Male_Adult_07; Custom figure keeps the generated one). Companion next. Open question: Rocketbox is dated up close; MetaHuman is the candidate for player and companion but needs an Unreal export by the owner and heavy reduction. Its licence for non-Unreal use was not verified.
 6. Retire `?body=legacy`, the measured figure and wardrobe once nothing uses them.
