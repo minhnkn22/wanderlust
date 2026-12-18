@@ -4,6 +4,10 @@
 
 GitHub accepted the source and tag. Its separate release upload endpoint rejected the attachments, so the preserved build and ZIP files have their own archive branch. Follow [the recovery instructions](BACKUP.md) to reconstruct and verify the originals. The checkpoint command only sends committed changes to the verified private repository.
 
+## People · standing idle
+
+Added a procedural standing idle to the shared body: dwell-and-shift weight transfer, pelvis tilt with spine counter, continuous breathing, per-body clocks, and a Stand take in the Motion Lab. Corrected the Motion Lab check's seated ankle height to the measured figure (8.1 cm). Checks: `npm test` passes every step up to `lab/districts.mjs`, which stops on a blocked external image host as before; `node check.mjs`, `node lab/human.mjs`, `node lab/stride.mjs` and `npm run build` pass. Not captured motion; arms remain stiff. No frame rate measured on real hardware. [Note](lab/people.md).
+
 ## Bush Street · baseline import
 
 This is the first Git snapshot of the working game. Earlier exports are preserved separately. The entries below summarize existing project evidence without inventing a prior commit timeline.

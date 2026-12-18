@@ -77,3 +77,13 @@ Checks: `node lab/express.test.mjs` (in `npm run lab:check`) covers vertex order
 ### Skin
 
 The skin shader now lowers roughness on the forehead, nose and cheekbones and adds a fine procedural pore normal that fades with distance. In the creator's soft light the difference is barely visible in captures, so treat this as unproven until it is seen under hard sun on real hardware.
+
+## Step three: standing idle
+
+Standing people used to hold one pose with a small metronomic sway and head shake. The shared `pose()` in `src/walker.js` now settles the weight on one leg, dwells, then shifts to the other; the pelvis tilts, the spine counters it and the planted feet stay locked through the existing leg solve. The chest and shoulders breathe continuously, harder under effort. Every body runs on its own clock, derived from its tone, slot and name, so a queue does not move in step. The Motion Lab has a seventh take, Stand, to inspect it.
+
+![Five moments of the standing idle](people/standing-idle.webp)
+
+This is procedural, not captured motion. The free CMU captures could not be downloaded in this workspace. The shift is deliberately small and the arms still hang stiffly away from the body, which is now the most visible weakness of a standing person. Fingers do not move.
+
+`lab/human.mjs` checks the seated ankle height. It still expected 10.2 cm from the earlier body and had been failing since the measured figure arrived; the measured ankle centre is 8.1 cm and the check now says so.

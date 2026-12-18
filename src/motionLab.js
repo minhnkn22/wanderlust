@@ -41,6 +41,12 @@ const takes = [
     'Driver’s door',
     'Inspect the turn, hand placement and final seated pose.',
   ],
+  [
+    'Stand',
+    48,
+    'Standing idle',
+    'Weight settles on one leg, dwells and shifts while the chest breathes.',
+  ],
 ]
 export function motionLab() {
   document.title = 'Motion Lab · Wanderlust'
@@ -196,19 +202,19 @@ export function motionLab() {
     )
   const view = (i) => {
     yaw = [
-      take >= 4 ? -1.12 : 0.85,
-      take >= 4 ? -Math.PI / 2 : Math.PI / 2,
+      take === 4 || take === 5 ? -1.12 : 0.85,
+      take === 4 || take === 5 ? -Math.PI / 2 : Math.PI / 2,
       0,
       Math.PI,
     ][i]
     pitch = i === 0 ? 0.128 : 0.028
-    distance = take >= 4 ? 5.9 : 4.05
+    distance = take === 4 || take === 5 ? 5.9 : 4.05
     active('#mlviews', i)
   }
   function pose(k) {
     const t = k * duration(),
       phase = k * Math.PI * 2
-    const transfer = take >= 4,
+    const transfer = take === 4 || take === 5,
       move = take < 2,
       seat = take === 2
     const sit = seat ? ease(k, 0, 0.12) * (1 - ease(k, 0.88, 1)) : 0
@@ -261,7 +267,7 @@ export function motionLab() {
     $('p').textContent = takes[i][3]
     $('#mlseat').hidden = i !== 2
     $('#mlcompare').hidden = i >= 2
-    auto.root.visible = i >= 4
+    auto.root.visible = i === 4 || i === 5
     stool.visible = i === 2
     for (const el of document.querySelectorAll('.mlplant')) el.hidden = i >= 2
     if (i < 2) {
@@ -390,7 +396,7 @@ export function motionLab() {
     lastFrame = state
     pose(u)
     const center = new T.Vector3(
-      take >= 4 ? -1.12 : 0,
+      take === 4 || take === 5 ? -1.12 : 0,
       0.97 +
         (take === 3 ? 0.32 : 0) * T.MathUtils.smoothstep(4 - distance, 0, 2),
       0,

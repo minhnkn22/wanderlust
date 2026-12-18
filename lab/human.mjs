@@ -49,7 +49,7 @@ try {
     assert.deepEqual(errors, [])
     assert(values.every(Number.isFinite))
     if (i === 3)
-      for (const h of values.slice(0, 2)) assert(Math.abs(h - 10.2) < 0.2)
+      for (const h of values.slice(0, 2)) assert(Math.abs(h - 8.1) < 0.2)
     if (i < 3) assert(values.slice(4).every((d) => d < 4))
     if (pct !== 5050) await page.screenshot({ path: out + '/lab' + i + '.png' })
   }
