@@ -744,6 +744,18 @@
         -53,
         2084,
         248
+      ],
+      [
+        2456,
+        2716,
+        2366,
+        3180
+      ],
+      [
+        2070,
+        2831,
+        2900,
+        3085
       ]
     ],
     "intersections": [
@@ -814,6 +826,42 @@
           14
         ],
         "offset": 15
+      },
+      {
+        "id": "rose",
+        "roads": [
+          "Walgrove Ave",
+          "Rose Ave"
+        ],
+        "center": [
+          2422.4,
+          2900.8
+        ],
+        "bearing": -0.204,
+        "widths": [
+          12,
+          12
+        ],
+        "offset": 21,
+        "evidence": "Crossing geometry and widths from the map extract. Signal control assumed, not verified."
+      },
+      {
+        "id": "ocean-park",
+        "roads": [
+          "23rd St",
+          "Ocean Park Blvd"
+        ],
+        "center": [
+          2506.8,
+          1880.6
+        ],
+        "bearing": -0.15,
+        "widths": [
+          10,
+          12
+        ],
+        "offset": 8,
+        "evidence": "Crossing geometry from the map extract. 23rd Street is mapped 9 m wide north and 12 m south of the crossing. Signal control assumed, not verified."
       }
     ]
   },
