@@ -22,6 +22,9 @@ export function skyCapture(material) {
   material.fragmentShader =
     `
     uniform sampler2D skyDay,skyGold,skyMoon,skyDusk;
+    // The one moon: its disc, the photographed glow and the path on the water.
+    const vec3 moonDir=vec3(-.8457,.3725,.3826);
+    float moonYaw(vec3 d){return atan(d.x,d.z)-atan(moonDir.x,moonDir.z);}
     // Reconstruct scene-linear radiance from the bounded HDR exports.
     vec3 radiance(vec3 v){return v/max(1.-v,vec3(.025));}
     // A monotonic vertical remap anchors the photographed sun to its
@@ -32,7 +35,7 @@ export function skyCapture(material) {
       float above=measured+(h-a)*(1.571-measured)/(1.571-a);
       return mix(h,h<a?below:above,focus);
     }
-    vec3 panorama(float yaw,float height,float altitude,float dusk,float day){
+    vec3 panorama(float yaw,float height,float altitude,float dusk,float day,float lunar){
       float a=asin(clamp(altitude,-1.,1.));
       float focus=pow(max(0.,cos(yaw)),3.);
       float u=-yaw/6.283185;
@@ -41,7 +44,12 @@ export function skyCapture(material) {
       vec3 warm=radiance(textureLod(skyGold,vec2(.59961+u,.00775+.6317*sunset),0.).rgb);
       vec3 late=radiance(textureLod(skyDusk,vec2(.6001+u,.01538+.6268*height),0.).rgb);
       vec3 daylit=radiance(textureLod(skyDay,vec2(.59497+u,.00775+.6317*noon),0.).rgb);
-      vec3 night=radiance(textureLod(skyMoon,vec2(.5986+u,.015+.626*height),0.).rgb);
+      // Turn the night photograph so its moon stands behind the drawn disc,
+      // and roll off its overexposed core so the disc still reads.
+      float facing=pow(max(0.,cos(lunar)),3.);
+      float moonrise=skyPitch(height,asin(moonDir.y),.305,facing);
+      vec3 night=radiance(textureLod(skyMoon,vec2(.5986-lunar/6.283185,.015+.626*moonrise),0.).rgb);
+      night/=1.+.75*facing*max(night.r,max(night.g,night.b));
       float belt=smoothstep(.0,.49,height);
       vec3 evening=warm*mix(vec3(1.51,.69,.36),vec3(.63,.80,1.17),belt);
       evening+=vec3(.54,.132,.056)*exp(-height*8.)*(.35+focus);

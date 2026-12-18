@@ -97,6 +97,12 @@ try {
   await expect(p, 'switched', { body: false, avatars: 1 })
   await p.click('[data-character=classic]')
   await expect(p, 'custom', { body: true, avatars: 0 })
+  // An avatar that arrives after the custom figure was chosen stays away.
+  await p.click('[data-character=m08]')
+  await p.waitForTimeout(300)
+  await p.click('[data-character=classic]')
+  await release('m08')
+  await expect(p, 'custom-kept', { body: true, avatars: 0 })
   await p.click('[data-character=pf]')
   await p.waitForTimeout(1500)
   await expect(p, 'back', { body: false, avatars: 1 })

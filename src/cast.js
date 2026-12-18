@@ -211,7 +211,7 @@ const q = new T.Quaternion(),
   v = new T.Vector3(),
   w = new T.Vector3()
 // Dress `rig` (from walker()) as avatar `key`. Returns a promise of the
-// per-frame sync; the rig's own body is hidden once the avatar is ready.
+// per-frame sync; the caller hides the rig's own body with `rig.cover(true)`.
 // Body materials with a shop-colour apron painted through the baked mask.
 const aprons = new Map()
 async function aproned(material, key, color) {
@@ -309,7 +309,6 @@ export async function standIn(rig, key, wear) {
     base = new T.Quaternion(),
     parent = new T.Quaternion()
   root.add(model)
-  rig.cover(true)
   const feet = [
     [bones.LeftFoot, theirs.Bip01_L_Foot],
     [bones.RightFoot, theirs.Bip01_R_Foot],

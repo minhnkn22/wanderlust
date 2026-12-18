@@ -7,7 +7,7 @@ export const skyRadiance = `
    vec2 uv=vec2(.5-yaw/6.283185,lift);
    float phase=max(0.,dot(d,sun));
    float glow=exp(-dist*9.);
-   vec3 capture=panorama(yaw,max(lift,0.),sun.y,dusk,day);
+   vec3 capture=panorama(yaw,max(lift,0.),sun.y,dusk,day,moonYaw(d));
    // Thin aerosol layer. Keep the antisolar arch cooler than the lit west.
    float horizon=exp(-max(0.,lift)*8.);
    float forward=pow(phase,5.);
@@ -20,7 +20,6 @@ export const skyRadiance = `
    float disk=1.-smoothstep(.0037,.0057,dist);
    capture+=mix(vec3(1.,.92,.797),vec3(1.,.636,.32),dusk)*solar*
      (disk*19.+1.3*exp(-dist*27.)+.285*glow+.08*forward);
-   vec3 moonDir=normalize(vec3(-.84,.37,.38));
    float md=distance(d,moonDir);
    capture+=vec3(.49,.65,.91)*smoothstep(.01,.08,d.y)*(1.-day)*
      (1.-smoothstep(.005,.0063,md)+exp(-md*13.)*.15);
