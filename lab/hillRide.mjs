@@ -34,6 +34,28 @@ for (const [gx, gz] of [
       assert(worst < 0.002, `body leaves a steady hill by ${worst} m at ${speed} m/s`)
       assert(pitch < 0.001, `body pitches ${pitch} rad on a steady hill at ${speed} m/s`)
     }
+// On the route the world drops by the ridge height under the driver. A
+// verge can contribute just part of its height. A long frame at speed can
+// also exceed the same three metres as a streaming snap.
+for (const [name, vx, vz, mix, moving] of [
+  ['long frame', 0, -54, 1, false],
+  ['reverse', 0, 15, 1, false],
+  ['slide', 18, -22, 1, false],
+  ['verge', 0, -38, 0.65, true],
+]) {
+  const settle = suspension(wheels())
+  let x = 0, z = 0, worst = 0
+  for (let i = 0; i < 180; i++) {
+    const dt = i % 23 === 0 ? 0.075 : i % 5 ? 1 / 60 : 1 / 30
+    x += vx * dt
+    z += vz * dt
+    if (i === 90) z += 300000
+    const road = (u, v) => 0.065 * u + 0.08 * (v - (moving ? z : 0))
+    const body = settle({ x, z, angle: 0 }, road, mix, dt)
+    worst = Math.max(worst, Math.abs(body.y - mix * road(x, z)))
+  }
+  assert(worst < 0.002, name + ' leaves the road by ' + worst + ' m')
+}
 // A kerb is still taken up by the springs, not passed straight to the body.
 {
   const settle = suspension(wheels())
@@ -48,5 +70,9 @@ for (const [gx, gz] of [
   assert(Math.max(...steps) < 0.02, 'kerb reaches the body in one frame')
   assert(Math.max(...trace) < 0.125, 'body overshoots the kerb')
   assert(Math.abs(trace.at(-1) - 0.1) < 0.002, 'body does not settle on the kerb')
+  const fast = suspension(wheels())
+  const cross = (z) => fast({ x: 0, z, angle: 0 }, (_, v) => (v < 0 ? 0.1 : 0), 1, 2.94 / 54)
+  cross(1.47)
+  assert(cross(-1.47).y < 0.02, 'both axles cross a kerb in a single frame')
 }
 console.log('Hill ride passed')

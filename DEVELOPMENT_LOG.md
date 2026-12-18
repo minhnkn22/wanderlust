@@ -1,5 +1,11 @@
 # Wanderlust development log
 
+## Review · avatar changes, seated drinks and long frames on hills
+
+Late loads and the outgoing character could replace or clear the active mouth and carry height. Each load now owns its pose data until selected. The walking and cabin copies share `localRig` and release their own bone textures when removed. The final seated weight-shift sample now permits the drink solver. In focused Chromium checks the 17.3 cm gap after switching closed, and the seated woman's coffee sip measured 15° of wrist bend instead of 73°.
+
+At 54 m/s a 75 ms frame crossed the 3 m snap threshold and left the body up to 11.2 cm off the hill on following frames. Springs now follow the vertical movement shared by all tyres, bounded by the grades along and across the car. The extended hill and shoreline checks passed, including reverse travel, slides, a moving origin, partial verge contact and kerbs.
+
 ## People · the chosen character drives, and skin holds together far from the origin
 
 The owner reported an unnatural wrist and arm around a held coffee or water, and a first-person cabin that looked off. Causes, with fixes:

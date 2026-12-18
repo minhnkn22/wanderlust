@@ -7,6 +7,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import facts from './data/rocketbox.json' with { type: 'json' }
 import { phaseRate } from './gait.js'
 import { limb, grasp, release } from './hold.js'
+import { localRig, removeRig } from './localRig.js'
 
 const files = import.meta.glob('./assets/rocketbox/*', {
   query: '?url',
@@ -176,24 +177,11 @@ export function applyClip(model, source, at) {
 // to millimetres near the origin and to centimetres 300 km along the coast,
 // where skin tears into shards. Keep each copy's matrices relative to its own
 // mesh, worked out in double precision, so skinning is as exact anywhere.
-const near = new T.Matrix4(),
-  offset = new T.Matrix4()
 export function steady(model) {
   // `?steady=off` leaves three.js's world-space matrices, for the checks.
   if (new URLSearchParams(globalThis.location?.search).get('steady') === 'off') return model
   model.traverse((mesh) => {
-    if (!mesh.isSkinnedMesh) return
-    mesh.bindMode = T.DetachedBindMode
-    mesh.skeleton.update = function () {
-      const { bones, boneInverses, boneMatrices, boneTexture } = this
-      near.copy(mesh.matrixWorld).invert().premultiply(mesh.bindMatrix)
-      for (let i = 0; i < bones.length; i++) {
-        if (bones[i]) offset.multiplyMatrices(near, bones[i].matrixWorld)
-        else offset.copy(near)
-        offset.multiply(boneInverses[i]).toArray(boneMatrices, i * 16)
-      }
-      if (boneTexture) boneTexture.needsUpdate = true
-    }
+    if (mesh.isSkinnedMesh) localRig(mesh)
   })
   return model
 }
@@ -353,7 +341,7 @@ export async function standIn(rig, key, wear) {
   }
   rig.cast = { model, sync, key }
   // Take the avatar off; whoever wears it decides what shows instead.
-  sync.remove = () => root.remove(model)
+  sync.remove = () => removeRig(model)
   // Only the head and neck, part way: for a clip-driven body whose head
   // should still do what the rig's head is doing (tipping back to drink).
   const heads = links.filter(({ bone }) => /_(Neck|Head)$/.test(bone.name))
@@ -560,11 +548,7 @@ export async function performer(rig, key, wear) {
     bones.forEach((b, i) => b.quaternion.slerp(arm.last[i], smooth(arm.fade)))
   }
   const tau = Math.PI * 2
-  pose.remove = () => {
-    delete rig.mouth
-    delete rig.carry
-    sync.remove()
-  }
+  pose.remove = sync.remove
   pose.sync = sync
   // Clips and the bridged pose differ, so a change of mode is eased over
   // a third of a second from the pose last shown, not cut.
@@ -604,7 +588,8 @@ export async function performer(rig, key, wear) {
     const holding = overlay && (action ? drinks(action.kind) : drinks(carry))
     const plain =
       (holding || (!action && !carry)) && !smoking && !flinch && !door &&
-      !boarding && !leaping && !moved && !(water > 0.05)
+      // The game keeps passing the final weight-shift sample while seated.
+      !boarding && !leaping && (!moved || (holding && sit === 1)) && !(water > 0.05)
     if (!plain) {
       for (const arm of Object.values(arms)) if (arm) release(arm), (arm.fade = 0)
       return void sync()

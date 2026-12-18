@@ -988,7 +988,7 @@ export function walker(
     new URLSearchParams(location.search).get('cast') !== 'off'
   ) {
     // Standing heights in root space, whatever pose the rig is in now.
-    const rig = (dressed = {
+    const rig = {
       root,
       bones: byName,
       skin,
@@ -996,17 +996,21 @@ export function walker(
       holds,
       hip: bones[0][3] * skin.scale.x,
       ankle: bones.find((b) => b[0] === 'LeftFoot')[3] * skin.scale.x,
-    })
+    }
     let drive,
       worn,
+      pending,
       last = [0, 0, 0]
     // `key` names an avatar, or a function choosing one from the cast.
     const adopt = (key) => {
       if (key === worn) return
       worn = key
+      // Keep each load's model, mouth and carry height private until it wins.
+      // The bones and this frame's targets still belong to the same walker.
+      const next = (pending = { ...rig })
       const plain = () => {
         drive?.remove()
-        drive = null
+        drive = dressed = pending = null
         cover(false)
       }
       if (!key || key === 'classic') return plain()
@@ -1016,22 +1020,23 @@ export function walker(
       import('./cast.js')
         .then((m) =>
           m.performer(
-            rig,
+            next,
             typeof key === 'function' ? key(m) : key,
             // Apron staff keep their shop colour over an avatar's own clothes.
             uniform ? { apron: uniform } : null,
           ),
         )
         .then((d) => {
-          if (worn !== key) return d.remove()
+          if (pending !== next) return d.remove()
           drive?.remove()
+          dressed = next
           drive = d
           cover(true)
           drive(last)
         })
         .catch((e) => {
           console.warn('Avatar unavailable, using the generated figure', e)
-          if (worn === key) plain(), (worn = null)
+          if (pending === next) plain(), (worn = null)
         })
         .then(() => globalThis.dispatchEvent?.(new Event('castready')))
     }

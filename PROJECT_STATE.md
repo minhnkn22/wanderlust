@@ -34,6 +34,8 @@ Use Node 24 with npm. Run `npm ci`, then `npm run dev`. Use the development URL 
 
 Run `npm run test:handling`, `node lab/opening.mjs` and `npm run build`. The full regression command is `npm test`. Browser checks require Chromium, installed via `npx playwright install chromium` if absent. The static build is in `dist/`. The standalone game is `dist/Wanderlust.html`.
 
+The player checks cover drink contact after switching avatars (`npm run lab:first-look`) and the seated motion sample used in play (`npm run lab:hands`). The hill check (`npm run lab:hill`) includes long frames that cross the suspension reset distance.
+
 ## Where to continue
 
 0. Continue the [reference region pass](lab/region.md): draw calls, beach detail, plant cards and the café block, then scale along the route.

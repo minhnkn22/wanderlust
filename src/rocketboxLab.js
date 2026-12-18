@@ -7,6 +7,7 @@ import { wear, undress, outfits } from './garb'
 import facts from './data/rocketbox.json' with { type: 'json' }
 import { avatar, clip, applyClip, standIn, castKeys, presents } from './cast.js'
 import { limb, reading } from './hold.js'
+import { weightShift } from './performanceClips'
 
 export async function rocketboxLab() {
   const q = new URLSearchParams(location.search)
@@ -210,6 +211,10 @@ export async function rocketboxLab() {
         null,
         0,
         { sips: 2, ml: 375 },
+        null,
+        0.5,
+        null,
+        !rig.walking && q.get('sit') === '1' ? weightShift(1, false) : null,
       )
     const act = q.get('bridge')
     for (const [rig, sync] of worn) {

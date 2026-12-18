@@ -51,6 +51,27 @@ const shot = async (p, name) => {
     await p.screenshot({ path: process.env.REVIEW + '/' + name + '.png' })
 }
 const failures = []
+// Check the actual model on screen, even when a late download has just
+// resolved. The selected wearer's own mouth must still guide the cup.
+async function sip(page, key) {
+  const got = await page.evaluate(() => {
+    const rig = window.creatorFigure()
+    const model = rig.root.children.find((o) => o.getObjectByName('Bip01'))
+    const action = { kind: 'coffee', prop: 'coffee', pct: 0.52, initial: 2 }
+    for (let i = 0; i < 3; i++) rig.pose(2, 0, 0, 0, action)
+    const cup = rig.held.coffee
+    const point = () => cup.position.clone()
+    const lip = (name) => rig.root.worldToLocal(model.getObjectByName('Bip01_M' + name + 'Lip').getWorldPosition(point()))
+    const mouth = lip('Upper').lerp(lip('Bottom'), 0.5)
+    const { rim, lip: edge } = cup.userData.hold
+    const gap = mouth.distanceTo(point().set(0, rim, -edge).applyQuaternion(cup.quaternion).add(cup.position))
+    rig.pose(1, 0, 0)
+    return { active: rig.worn()?.key, attached: rig.worn()?.model === model, gap }
+  })
+  console.log('sip', key, got)
+  if (got.active !== key || !got.attached || !(got.gap < 0.03))
+    failures.push('sip ' + key + ' ' + JSON.stringify(got))
+}
 const expect = async (p, name, want) => {
   await shot(p, name)
   const got = await state(p)
@@ -90,11 +111,23 @@ try {
   await expect(p, 'second-first', { body: false, avatars: 1 })
   await release('f03')
   await expect(p, 'late-first', { body: false, avatars: 1 })
+  await sip(p, 'pm')
+  const retired = await p.evaluateHandle(() => {
+    const bones = []
+    window.creatorFigure().worn().model.traverse((o) => {
+      if (o.isSkinnedMesh && o.skeleton.boneTexture) bones.push(o.skeleton)
+    })
+    return bones
+  })
   // The worn avatar stays until the next is ready.
   await p.click('[data-character=m05]')
   await expect(p, 'switching', { body: false, avatars: 1 })
   await release('m05')
   await expect(p, 'switched', { body: false, avatars: 1 })
+  await sip(p, 'm05')
+  assert(await retired.evaluate((bones) => bones.length && bones.every((s) => !s.boneTexture)),
+    'the previous avatar releases its bone textures')
+  await retired.dispose()
   await p.click('[data-character=classic]')
   await expect(p, 'custom', { body: true, avatars: 0 })
   // An avatar that arrives after the custom figure was chosen stays away.
@@ -103,6 +136,7 @@ try {
   await p.click('[data-character=classic]')
   await release('m08')
   await expect(p, 'custom-kept', { body: true, avatars: 0 })
+  if (await p.evaluate(() => !!window.creatorFigure().worn())) failures.push('Custom still has a wearer')
   await p.click('[data-character=pf]')
   await p.waitForTimeout(1500)
   await expect(p, 'back', { body: false, avatars: 1 })

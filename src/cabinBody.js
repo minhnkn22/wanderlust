@@ -8,6 +8,7 @@ import * as T from 'three'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { persona } from './identity'
 import { limb, grasp, reading } from './hold.js'
+import { removeRig } from './localRig.js'
 
 const vec = (...a) => new T.Vector3(...a)
 // How a driver sits to this wheel. Eye, wheel and pedals are the car's and
@@ -41,7 +42,7 @@ export function cabinBody(parent, wheel, rim) {
     if (key === wanted) return
     wanted = key
     const drop = () => {
-      if (worn) body.remove(worn.model)
+      if (worn) removeRig(worn.model)
       worn = null
     }
     if (off || !key || key === 'classic') return drop()
