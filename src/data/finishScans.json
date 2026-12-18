@@ -1,0 +1,54 @@
+{
+ "version": 1,
+ "side": {
+  "diff": 1024,
+  "nor_gl": 768
+ },
+ "scans": {
+  "white_stucco": {
+   "metres": 1.998,
+   "maps": {
+    "nor_gl": {
+     "file": "white_stucco_nor_gl.webp",
+     "bytes": 43814
+    }
+   }
+  },
+  "factory_brick": {
+   "metres": 1.5,
+   "maps": {
+    "diff": {
+     "file": "factory_brick_diff.webp",
+     "bytes": 237196
+    },
+    "nor_gl": {
+     "file": "factory_brick_nor_gl.webp",
+     "bytes": 92032
+    }
+   },
+   "mean": [
+    0.2441,
+    0.1539,
+    0.0956
+   ]
+  },
+  "clay_roof_tiles_02": {
+   "metres": 2.5,
+   "maps": {
+    "diff": {
+     "file": "clay_roof_tiles_02_diff.webp",
+     "bytes": 136502
+    },
+    "nor_gl": {
+     "file": "clay_roof_tiles_02_nor_gl.webp",
+     "bytes": 91756
+    }
+   },
+   "mean": [
+    0.2989,
+    0.0828,
+    0.0253
+   ]
+  }
+ }
+}

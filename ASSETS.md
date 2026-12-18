@@ -269,3 +269,20 @@ The tunnel reuses the sandstone material from parkArt and the same scanned rock 
 ## Microsoft Rocketbox avatars
 
 Nine adult avatars (Female_Adult_01, 02, 03, 05, 08, 12; Male_Adult_01, 05, 08) and eight animation clips from https://github.com/microsoft/Microsoft-Rocketbox at commit 0943055db6ec570bcef9f2c8b41c9e5467c808f9, MIT License, Copyright (c) 2020 Microsoft; the licence text is kept at `src/assets/rocketbox/LICENSE.md`. Converted by `art/rocketbox.py` with FBX2glTF; textures resized to 1024 px (head normal 512 px) WebP. Metres, source rig and names unchanged. Used by passers-by, the player and `?lab=rocketbox`. Modified: the player variant `p08` joins the Female_Adult_08 body with the Female_Adult_03 head and hair, and `p08_head_color.webp` is that head's colour map with its skin colour matched to the body avatar by `art/rocketbox.py`.
+
+## Scanned building finishes
+
+One definition per finish in `src/builder/finishes.json`; the shared building shell (`buildings` in `src/environment.js`, patched by `src/finishes.js`) maps every wall and pitched roof in metres from its own plane. A façade family in `src/builder/facades.json` names a `surface` for walls, a `roof` for pitched roofs and an optional `masonry` share with its own wall colours. A second place gets these from its family data alone.
+
+| Surface | Scan and author | Real size | Maps shipped | Bytes |
+| --- | --- | --- | --- | --- |
+| `plaster` (default) | [White Stucco](https://polyhaven.com/a/white_stucco) by Amal Kumar | 2.0 m | existing 1K colour; new 768 px relief | 118,512 (existing) + 43,814 |
+| `brick` | [Factory Brick](https://polyhaven.com/a/factory_brick) by Rob Tuytel | 1.5 m | 1K colour, 768 px relief | 237,196 + 92,032 |
+| `clay` | [Clay Roof Tiles 02](https://polyhaven.com/a/clay_roof_tiles_02) by Amal Kumar | 2.5 m | 1K colour, 768 px relief | 136,502 + 91,756 |
+| `plain` | none: weatherboard and sheet-metal families keep their procedural grooves | | | 0 |
+
+- **Licence.** Poly Haven, CC0 1.0. The API that served the files has no licence field and polyhaven.com asset pages were blocked in the workspace that added them, so the per-asset statement was not re-read there; it rests on Poly Haven's library-wide CC0 policy already recorded above. Re-check the three pages from an open network.
+- **Rebuild.** `python3 art/finishes.py [cache]` verifies the six pinned downloads in `art/finishes-inputs.json` by size and SHA-256, converts them with Pillow and rewrites `src/data/finishScans.json` (measured size, bytes and mean albedo). `--pin` re-records the inputs. Originals stay in the cache.
+- **Scale, orientation, placement.** Metres, Y up. U runs level along the face, V up the wall or up the roof slope, so courses stay level on rotated parcels and tile runs follow the fall. The scan's mean albedo is divided out, so the regional palette sets the colour and the scan supplies mortar, tile and tone variation.
+- **Cost.** 601,300 bytes of new maps (five files), inlined like the other textures. No added draw calls or triangles. One relief read per shell fragment, plus one colour read on brick and clay. Five more textures on the GPU (about 21 MB with mipmaps, estimated, not measured). Light graphics and the adaptive economy state turn the scans off through `scanDetail()`; `?scans=off` forces that for comparisons.
+- **Not covered.** Flat roofs, kerbs, pavements other than the existing scanned sidewalk, landmark and study blocks that use `src/surfaces.js`, and walls drawn as plain quads on a brick building (trim, returns, porches keep the family colour as painted render).

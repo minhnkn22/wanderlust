@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "units": "metres",
+  "note": "One definition per scanned building finish. A facade family names a surface for its walls and one for its pitched roofs; the shared shell material does the rest. Codes are stored per wall in the shell's elevation attribute, so they must stay stable and below 8. Relief scales the scan's normal map. Repeat overrides the scan's measured size.",
+  "surfaces": {
+    "plaster": { "code": 1, "scan": "white_stucco", "relief": 0.85 },
+    "brick": { "code": 2, "scan": "factory_brick", "relief": 1 },
+    "clay": { "code": 3, "scan": "clay_roof_tiles_02", "relief": 1 },
+    "plain": { "code": 7 }
+  }
+}

@@ -51,6 +51,8 @@ Add `?cast=off` to the game URL for the old passers-by. `?lab=rocketbox` is the 
 
 See `lab/region.md`. Added: slope understory, verge grass clumps, patchy verge ground, sand variation, and a terrain probe (`PROBE=ground` on `lab/benchmarks/capture.mjs`, or `&probe=ground`). The Malibu beach is a level shelf with no shore coordinate, so a tide line needs terrain data. Understory adds about 17 draw calls a view.
 
+Scanned brick and clay tile now reach generic buildings through façade family data (`src/builder/finishes.json`, `src/finishes.js`; step seven in `lab/region.md`). Plaster relief is barely visible, Malibu is unchanged, and no CC0 palm or browser-ready tree was found (step eight).
+
 An audit of other hand-rolled visuals ranked the likely gains: (1) ambient occlusion, cascaded shadows and anti-aliasing from three.js addons, after confirming what `src/film.js` already does; (2) scanned façade, roof and paving materials on the existing building recipes; (3) real tree and palm models near the camera. No free realistic car set was found. Licences named in that audit were not verified except Poly Haven CC0.
 
 ## Verification state
