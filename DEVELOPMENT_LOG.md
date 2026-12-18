@@ -1,5 +1,11 @@
 # Wanderlust development log
 
+## First character screen · the generated figure no longer shows through
+
+Three faults drew the old body on the first screen. It stood in until the avatar downloaded; a first choice that arrived after a second one switched the body back on under the newer avatar; and every change of character took the worn avatar off before the next was ready. `dress()` and the avatar bridge also shared one `visible` flag. `covered()` in `src/walker.js` now decides whether the generated body is drawn, using layers, and `dress()` only picks garments. The player's body is hidden from the moment an avatar is chosen, a worn avatar stays until the next is ready, and the stage says "Loading character…" while empty. If an avatar cannot load, the generated figure returns. Passers-by still swap when their avatar is ready.
+
+`npm run lab:first-look` holds, reorders and fails the downloads in the real creator; it failed on the previous code in three cases and passes now, with `lab/creator.mjs` and `lab/rocketbox.test.mjs`.
+
 ## Regression suite · ready-made player and tree cards
 
 Three checks broke when the baked trees and the ready-made player arrived. `src/treeCards.js` called Vite's `import.meta.glob` at import, which plain Node checks of the houses, trees and wharf cannot run; both calls stay literal for Vite behind an `import.meta.env` test, and the build still carries all four Jacaranda files. `california.test.mjs` expected face options on the default character; it now saves a ready-made choice, then the custom figure with a face, then resets to the default. `lab/districts.mjs` found a real dead end: the barber and clothes shops offered a fitting with nothing in it. The fitting now has **Use custom figure**, which opens that shop's own options; Cancel keeps the ready-made character. The district check covers this in both shopping streets.

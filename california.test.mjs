@@ -131,7 +131,7 @@ try {
     return {visible:face.visible && inside.root.visible, seated:inside.root.parent===ride.body,walking:avatar.root.visible}
  }
  window.occupantSkinVisible=()=>avatar.skin.material.visible
- window.legacyGarmentsVisible=()=>avatar.skin.children.filter(o=>o.isMesh&&o.visible).length
+ window.legacyGarmentsVisible=()=>avatar.skin.children.filter(o=>o.isMesh&&o.visible&&o.layers.mask).length
  window.positionAt=(u,v,dir=Math.PI/2)=>{
   const a=along(nearestStop(p.s))
   p.x=a.x+u*Math.cos(a.angle)+v*Math.sin(a.angle)

@@ -18,6 +18,7 @@
     "lab:lanes": "node lab/bakeLanes.mjs",
     "lab:chapter": "CHAPTER=1 MORNING=1 node lab/north.mjs",
     "lab:creator": "node lab/creator.mjs",
+    "lab:first-look": "node lab/firstLook.mjs",
     "lab:guide": "GUIDE=1 PATIO=1 node lab/north.mjs",
     "lab:pacific": "node lab/pacificDream.mjs && PACIFIC=1 node lab/north.mjs && SUPPER=1 node lab/north.mjs",
     "lab:parks": "node lab/parks.mjs && GOLD=zuma LINK=1 node lab/north.mjs && GOLD=matador,zuma,mugu,ventura,dume node lab/north.mjs && BAYS=1 GOLD=dume,zuma,matador,mugu,ventura node lab/north.mjs",

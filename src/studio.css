@@ -118,6 +118,19 @@
 #styleStudio #zoomStyle {
   right: 20px;
 }
+#styleStudio section[data-loading]::after {
+  content: 'Loading character…';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #fff;
+  background: #13192299;
+  border-radius: 22px;
+  font-size: 13px;
+  padding: 10px 16px;
+  pointer-events: none;
+}
 #options {
   padding: 26px 28px 18px;
   overflow: auto;

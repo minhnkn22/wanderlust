@@ -283,11 +283,7 @@ export async function standIn(rig, key, wear) {
     base = new T.Quaternion(),
     parent = new T.Quaternion()
   root.add(model)
-  const hidden = skin.children.filter((o) => o.isMesh && o.visible)
-  // The generated face, cap and neck hang from the head bone.
-  for (const o of bones.Head.children) if (!o.isBone && o.visible) hidden.push(o)
-  skin.material.visible = false
-  for (const o of hidden) o.visible = false
+  rig.cover(true)
   const feet = [
     [bones.LeftFoot, theirs.Bip01_L_Foot],
     [bones.RightFoot, theirs.Bip01_R_Foot],
@@ -331,12 +327,8 @@ export async function standIn(rig, key, wear) {
     }
   }
   rig.cast = { model, sync, key }
-  // Take the avatar off again and show the rig's own body.
-  sync.remove = () => {
-    root.remove(model)
-    skin.material.visible = true
-    for (const o of hidden) o.visible = true
-  }
+  // Take the avatar off; whoever wears it decides what shows instead.
+  sync.remove = () => root.remove(model)
   return sync
 }
 
@@ -442,12 +434,13 @@ export function relax(root, upper, lower, hand, knuckle, pull = 0.35, most = 1) 
 // bridged pose for anything the clips do not cover. Returns the per-frame
 // driver, called with the arguments the rig's own pose() just received.
 export async function performer(rig, key, wear) {
-  const sync = await standIn(rig, key, wear)
-  const { model } = rig.cast
-  const { root, bones } = rig
+  // Clips first, so the avatar never stands in its rest pose waiting for them.
   const [idle, walk, run, seated] = await Promise.all(
     ['idle', 'walk', 'run', 'sit'].map((n) => motion(presents(key) + '_' + n)),
   )
+  const sync = await standIn(rig, key, wear)
+  const { model } = rig.cast
+  const { root, bones } = rig
   const theirs = {}
   model.traverse((o) => (theirs[o.name] = o))
   // Every bone any clip turns, with its column in each clip.

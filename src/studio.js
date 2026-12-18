@@ -214,6 +214,7 @@ export function studio(renderer, cars, modelIndex, finish, wallet) {
       z + Math.cos(yaw) * radius,
     )
     cam.lookAt(0, target, z)
+    canvas.parentElement.toggleAttribute('data-loading', !car && actor.waiting())
     const obj = car ? cars[model].root : actor.root
     const parent = obj.parent,
       vis = obj.visible

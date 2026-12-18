@@ -134,6 +134,15 @@ function headless(g) {
 }
 let footShade
 import { localRig } from './localRig'
+// Draw, or stop drawing, the generated body, clothes, face and hair. Layers,
+// not `visible`: dress() keeps choosing garments under an avatar without
+// bringing them back on screen.
+function covered(skin, head, on) {
+  skin.material.visible = !on
+  const set = (o) => (on ? o.layers.disableAll() : o.layers.set(0))
+  for (const o of skin.children) if (o.isMesh) o.traverse(set)
+  for (const o of head.children) if (!o.isBone) o.traverse(set)
+}
 export function walker(
   tone = 0xffffff,
   uniform,
@@ -944,8 +953,10 @@ export function walker(
   pose(0, 0, 0)
   // Passers-by, apron staff and the player wear a ready-made avatar and move on
   // captured clips where they can; `?cast=off` keeps the generated figure.
+  const cover = (on) => covered(skin, byName.Head, on)
   let act = pose,
-    resync
+    resync,
+    waiting
   if (
     measured &&
     (!uniform || fixed !== null) &&
@@ -958,6 +969,7 @@ export function walker(
       root,
       bones: byName,
       skin,
+      cover,
       hip: bones[0][3] * skin.scale.x,
       ankle: bones.find((b) => b[0] === 'LeftFoot')[3] * skin.scale.x,
     }
@@ -968,9 +980,15 @@ export function walker(
     const adopt = (key) => {
       if (key === worn) return
       worn = key
-      drive?.remove()
-      drive = null
-      if (!key || key === 'classic') return
+      const plain = () => {
+        drive?.remove()
+        drive = null
+        cover(false)
+      }
+      if (!key || key === 'classic') return plain()
+      // The player never appears as the generated figure while a chosen
+      // avatar loads; one already worn stays on until the next is ready.
+      if (player) cover(true)
       import('./cast.js')
         .then((m) =>
           m.performer(
@@ -982,10 +1000,15 @@ export function walker(
         )
         .then((d) => {
           if (worn !== key) return d.remove()
+          drive?.remove()
           drive = d
           drive(last)
-          globalThis.dispatchEvent?.(new Event('castready'))
         })
+        .catch((e) => {
+          console.warn('Avatar unavailable, using the generated figure', e)
+          if (worn === key) plain(), (worn = null)
+        })
+        .then(() => globalThis.dispatchEvent?.(new Event('castready')))
     }
     if (player) {
       persona.wearers.add(adopt)
@@ -1003,6 +1026,7 @@ export function walker(
     }
     // For callers that turn bones by hand after posing.
     resync = () => drive?.sync()
+    waiting = () => !skin.material.visible && !drive
   }
-  return { root, pose: act, bones: byName, grip: reach, skin, sync: () => resync?.() }
+  return { root, pose: act, bones: byName, grip: reach, skin, cover, sync: () => resync?.(), waiting: () => !!waiting?.() }
 }

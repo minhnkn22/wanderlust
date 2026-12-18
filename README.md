@@ -496,3 +496,5 @@ Use `/?mile=314.55&hour=19.067&view=driver` to test the north Big Sur evening tr
 Open Travel with **T**, then the highway mile picker. Choose **Gaviota to San Luis Obispo** in afternoon light or **San Luis Obispo to Gaviota** in the morning. Press **G** to take the wheel. For a short look at the tunnel approach, open `/?mile=116.34`. The complete drives are `/?coast=valleys` and `/?coast=ranches`. The offline document contains the same presets.
 
 Use `npm run lab:central` for the before-and-after gallery with regional photographs, `npm run test:central` for the two long simulations, and `npm run test:tunnel` for the rainy drive through Gaviota.
+
+Use `npm run lab:first-look` after changing characters, clothing or avatar loading. It delays, reorders and fails the avatar downloads on the first character screen, and checks that the generated figure is never drawn with a ready-made one.
