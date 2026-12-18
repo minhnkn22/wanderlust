@@ -92,8 +92,7 @@
     "head_color": 64272,
     "head_normal": 25870,
     "opacity_color": 295524
-   },
-   "reserved": true
+   }
   },
   "f03": {
    "name": "Female_Adult_03",
@@ -121,6 +120,20 @@
     "head_normal": 11204,
     "opacity_color": 281698
    }
+  },
+  "m07": {
+   "name": "Male_Adult_07",
+   "prefix": "m013",
+   "fbx_sha256": "acad3095ae886a583ec5f30878123b933f2cd5f24030c4bcddc000113a75c0cb",
+   "glb": 339000,
+   "textures": {
+    "body_color": 85804,
+    "body_normal": 124462,
+    "head_color": 63538,
+    "head_normal": 9898,
+    "opacity_color": 108872
+   },
+   "reserved": true
   }
  },
  "clips": {
@@ -614,15 +627,24 @@
    ]
   }
  },
- "player": "p08",
+ "player": "pf",
  "variants": {
-  "p08": {
-   "body": "f08",
-   "head": "f03",
-   "keep": 1.385,
-   "back": 0.1,
-   "label": "Traveller",
-   "head_color": 59860
+  "pf": {
+   "from": "f03",
+   "label": "Default woman",
+   "textures": {
+    "body_color": 87950,
+    "head_color": 59860
+   }
+  },
+  "pm": {
+   "from": "m07",
+   "label": "Default man",
+   "textures": {
+    "body_color": 120996,
+    "head_color": 53622,
+    "opacity_color": 85476
+   }
   }
  }
 }

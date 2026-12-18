@@ -55,47 +55,25 @@ export async function avatar(key) {
   })
   return gltf.scene
 }
-// A variant from art/rocketbox-inputs.json: one avatar's body with another's
-// head and hair on the same skeleton. Below `keep` metres the body avatar's
-// own neckline skin stays, so the collar it was modelled for still closes.
-async function compose(key, { body, head, keep, back }) {
-  const base = clone(await template(body)),
-    donor = clone(await template(head))
-  const bones = {}
-  base.traverse((o) => o.isBone && (bones[o.name] = o))
-  const part = (o) => o.isMesh && /head$|opacity$/.test(o.material.name)
-  const old = [],
-    add = []
-  base.traverse((o) => part(o) && old.push(o))
-  donor.traverse((o) => part(o) && add.push(o))
-  for (const o of old) {
-    if (!keep || !o.material.name.endsWith('head')) {
-      o.removeFromParent()
-      continue
-    }
-    const g = (o.geometry = o.geometry.clone()),
-      at = g.attributes.position,
-      index = [...g.index.array],
-      low = []
-    for (let i = 0; i < index.length; i += 3)
-      if (
-        Math.max(at.getZ(index[i]), at.getZ(index[i + 1]), at.getZ(index[i + 2])) < keep &&
-        Math.max(at.getY(index[i]), at.getY(index[i + 1]), at.getY(index[i + 2])) < back
-      )
-        low.push(index[i], index[i + 1], index[i + 2])
-    g.setIndex(low)
-  }
-  const host = old[0].parent,
-    tone = await map(key, 'head_color', true)
-  for (const o of add) {
-    if (o.material.name.endsWith('head')) {
-      o.material = o.material.clone()
-      o.material.map = tone
-    }
-    host.add(o)
-    o.bind(new T.Skeleton(o.skeleton.bones.map((b) => bones[b.name]), o.skeleton.boneInverses), o.bindMatrix)
-  }
-  return base
+// A variant from art/rocketbox-inputs.json: a recorded avatar with some of
+// its colour maps repainted by art/rocketbox.py. Mesh and normals are shared.
+async function compose(key, v) {
+  const model = clone(await template(v.from))
+  const [body, head, cut] = await Promise.all(
+    ['body_color', 'head_color', 'opacity_color'].map(
+      (part) => v.textures[part] && map(key, part, true),
+    ),
+  )
+  model.traverse((o) => {
+    if (!o.isMesh) return
+    const name = o.material.name,
+      swap = name.endsWith('opacity') ? cut : name.endsWith('head') ? head : body
+    if (!swap) return
+    o.material = o.material.clone()
+    o.material.map = swap
+    o.material.name = name
+  })
+  return model
 }
 // A packed clip from art/rocketbox.py: per-frame bone rotations, a root
 // track with the forward travel removed, and that travel in metres.
@@ -135,7 +113,7 @@ function rootAt(source, at, out) {
 
 export const castKeys = Object.keys(facts.avatars).filter((k) => !facts.avatars[k].reserved)
 // Which clip set an avatar or variant moves with.
-export const presents = (key) => (facts.variants?.[key]?.body ?? key)[0]
+export const presents = (key) => (facts.variants?.[key]?.from ?? key)[0]
 // Walker joint → avatar bone, and the child that gives each its direction.
 const side = (ours, theirs) => [
   [ours + 'Shoulder', `Bip01_${theirs}_Clavicle`, null],

@@ -45,8 +45,7 @@
     "f08": {
       "group": "Adults",
       "name": "Female_Adult_08",
-      "prefix": "f008",
-      "reserved": true
+      "prefix": "f008"
     },
     "f03": {
       "group": "Adults",
@@ -58,6 +57,12 @@
       "group": "Adults",
       "name": "Female_Adult_12",
       "prefix": "f012"
+    },
+    "m07": {
+      "group": "Adults",
+      "name": "Male_Adult_07",
+      "prefix": "m013",
+      "reserved": true
     }
   },
   "clips": {
@@ -95,26 +100,130 @@
     }
   },
   "variants": {
-    "p08": {
-      "body": "f08",
-      "head": "f03",
-      "keep": 1.385,
-      "back": 0.1,
-      "note": "Female_Adult_08 body and clothes with the Female_Adult_03 head and hair; head skin colour matched to the body avatar. Below keep metres and ahead of back metres the body avatar keeps its own neckline skin.",
-      "skin_sample": [
-        0.3,
-        0.56,
-        0.7,
-        0.72
-      ],
-      "protect": [
-        0,
-        0.6,
-        0.34,
-        1
-      ],
-      "label": "Traveller"
+    "pf": {
+      "from": "f03",
+      "label": "Default woman",
+      "note": "Female_Adult_03 with skin colour moved to the fair tone of Female_Adult_08 and the black trousers repainted as blue denim. Tank top, hair and face unchanged.",
+      "skin": {
+        "like": "f08",
+        "sample": [
+          0.3,
+          0.56,
+          0.7,
+          0.72
+        ],
+        "protect": [
+          0,
+          0.6,
+          0.34,
+          1
+        ]
+      },
+      "paint": [
+        {
+          "part": "body_color",
+          "pick": "dark",
+          "rects": [
+            [
+              0,
+              0.57,
+              0.34,
+              1
+            ],
+            [
+              0.67,
+              0.57,
+              1,
+              1
+            ]
+          ],
+          "ramp": [
+            "#16223a",
+            "#6d8db5"
+          ]
+        }
+      ]
+    },
+    "pm": {
+      "from": "m07",
+      "label": "Default man",
+      "note": "Male_Adult_07 with the grey blazer repainted navy blue, the rust shirt white, the jeans beige, and hair and brows darkened. Skin and face unchanged.",
+      "hair": 0.45,
+      "paint": [
+        {
+          "part": "body_color",
+          "pick": "blue",
+          "rects": [
+            [
+              0,
+              0,
+              0.3,
+              0.44
+            ],
+            [
+              0.7,
+              0,
+              1,
+              0.44
+            ]
+          ],
+          "ramp": [
+            "#7a684d",
+            "#e6d4b3"
+          ]
+        },
+        {
+          "part": "body_color",
+          "pick": "grey",
+          "rects": [
+            [
+              0.3,
+              0,
+              0.7,
+              0.8
+            ],
+            [
+              0,
+              0.43,
+              0.3,
+              0.85
+            ],
+            [
+              0.7,
+              0.43,
+              1,
+              0.85
+            ]
+          ],
+          "ramp": [
+            "#0d1830",
+            "#3c5d98"
+          ]
+        },
+        {
+          "part": "body_color",
+          "pick": "red",
+          "rects": [
+            [
+              0.25,
+              0,
+              0.75,
+              0.69
+            ],
+            [
+              0.33,
+              0.69,
+              0.67,
+              0.88
+            ]
+          ],
+          "ramp": [
+            "#8a8d94",
+            "#ffffff"
+          ]
+        }
+      ]
     }
   },
-  "player": "p08"
+  "player": "pf"
 }

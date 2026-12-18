@@ -56,7 +56,7 @@ try {
     options: document.querySelectorAll('#options [data-name]').length,
     note: !!document.querySelector('#fixedLook'),
   }))
-  if (start.chosen !== 'p08' || start.options || !start.note)
+  if (start.chosen !== 'pf' || start.options || !start.note)
     throw Error('Default character is not the ready-made traveller: ' + JSON.stringify(start))
   await p.locator('[data-character=classic]').click()
   for (const [name, gender] of [

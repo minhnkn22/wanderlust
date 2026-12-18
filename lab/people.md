@@ -213,24 +213,30 @@ Open: only `src/people.js` passes the field; other callers (regulars, guests, cr
 
 ### The player: a chosen character
 
-The default player is now a ready-made character on the same clips as the street. The owner asked for Female_Adult_08 "adjusted to be Asian, fair skin, dark colouring". Recolouring cannot change a face's structure, and Female_Adult_03 in the same library has an East Asian face with black hair and brown eyes on an identical 80-joint skeleton. The variant `p08` in `art/rocketbox-inputs.json` therefore joins Female_Adult_08's body and clothes with Female_Adult_03's head and hair, and `art/rocketbox.py` moves the head's skin colour to the body avatar's fair tone (per-channel mean and spread of log colour, measured on each map's bare neck patch; hair, mouth and eye left alone). Below 1.385 m the body avatar keeps its own neckline skin so its collar closes. Both sources are reserved from the street cast so the player meets no twin.
+The player is a ready-made character on the same clips as the street. Two defaults, both recorded variants in `art/rocketbox-inputs.json` and repainted by `art/rocketbox.py`; mesh, normals and skeleton are the source's.
 
-![Female_Adult_08, the player variant, Female_Adult_03](people/player-heads.webp)
+- `pf`, the default: Female_Adult_03 (East Asian face, black hair, brown eyes, tank top). Skin colour on head and body is moved to the fair tone of Female_Adult_08 (per-channel mean and spread of log colour measured on each head map's bare neck patch). The black trousers are repainted as blue denim by brightness, so the folds stay.
+- `pm`: Male_Adult_07. Grey blazer repainted blue, rust shirt white, jeans beige, hair and brows darkened. Skin and face unchanged.
 
-![Player standing and walking](people/player-walk.webp)
+A first attempt joined Female_Adult_08's body to this head; the owner then chose the Female_Adult_03 body, and that join was removed.
 
-`walker()` treats the player like a passer-by with one difference: the avatar comes from the saved look's `character`, applied through `persona` in `src/identity.js`, and can change at run time. Clips drive standing, walking and running; car entry and exit, sitting, eating, drinking, wading and jumping go through the bridge. The creator opens on a Character row: `p08`, the seven street avatars, and Custom figure, which is the generated figure with every earlier option. Saves without the field take the default; nothing else in a save changes. `?cast=off` still shows the generated figure everywhere.
+![Sources at the ends, the two defaults in the middle](people/player-defaults.webp)
+
+![Heads](people/player-heads.webp)
+
+![Default player standing and walking](people/player-walk.webp)
+
+`walker()` treats the player like a passer-by with one difference: the avatar comes from the saved look's `character`, applied through `persona` in `src/identity.js`, and can change at run time. Clips drive standing, walking and running; car entry and exit, sitting, eating, drinking, wading and jumping go through the bridge. The creator opens on a Character row: the two defaults, the street avatars, and Custom figure, which is the generated figure with every earlier option. Saves without the field take the default; nothing else in a save changes. `?cast=off` still shows the generated figure everywhere. Female_Adult_03 and Male_Adult_07 are reserved from the street so the player meets no twin.
 
 ![Creator on first run](people/player-creator.webp)
 
-![Stepping out of the car in Malibu, bridged pose](people/player-in-world.webp)
+![Stepping out of the car in Malibu, bridged pose (earlier variant)](people/player-in-world.webp)
 
 Open, stated plainly:
 
-- This is a 2010-era game character. Close up the face is flat and the hair is cards with hard alpha edges. It is not a photoreal person.
-- The face is Female_Adult_03's, not a reshaped Female_Adult_08. Her hair is the short cut that comes with that head; Female_Adult_08's long hair does not fit it.
-- A small notch of skin shows at one shoulder of the collar in some poses, where the two necklines meet.
+- These are 2010-era game characters. Close up the faces are flat and the hair is cards with hard alpha edges. Not photoreal.
+- The man's shirt is a buttoned collar shirt painted white, not a polo; the mesh has no polo. The repainted denim and beige are the source cloth's folds in a new colour, not a new fabric scan. The tank top stays purple and the tattoo and wristband stay.
 - With a ready-made character the barber and clothes shops have nothing to change; they say so and point to Custom figure. Bought items stay owned.
 - Courier pack, shore gear and held items are still attached to the hidden rig, whose proportions differ from the avatar's, so they can sit slightly off the body. Bridged hands stay open (fault above).
 - The companion and the driver seen through the windscreen are unchanged.
-- Walking in the world was checked in the lab view and stepping out of the car in the game; a long on-foot play pass on real hardware has not been done.
+- Checked in the lab view and the creator, and stepping out of the car in the game with the earlier variant; a long on-foot play pass on real hardware has not been done.

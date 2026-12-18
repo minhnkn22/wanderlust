@@ -101,33 +101,88 @@ def texture(key, part):
     return Image.open(os.path.join(root, 'Assets', 'Avatars', a['group'], a['name'], 'Textures', f"{a['prefix']}_{part}.tga"))
 
 
-def match_skin(v):
-    """The head avatar's colour map with its skin moved to the body avatar's
-    skin colour: per-channel mean and spread of log colour, measured on the
-    bare neck patch `skin_sample` of each map, applied where a pixel is
-    skin (lit, red over blue). `protect` (mouth and eye islands) and hair
-    are left as they are."""
-    size = spec['textures']['head_color']
-    src = np.asarray(texture(v['head'], 'head_color').convert('RGB').resize((size, size), Image.LANCZOS)).astype(np.float64)
-    ref = np.asarray(texture(v['body'], 'head_color').convert('RGB').resize((size, size), Image.LANCZOS)).astype(np.float64)
-    x0, y0, x1, y1 = (int(round(n * size)) for n in v['skin_sample'])
-    a, b = np.log(src[y0:y1, x0:x1] + 1).reshape(-1, 3), np.log(ref[y0:y1, x0:x1] + 1).reshape(-1, 3)
-    gain = np.clip(b.std(0) / a.std(0), 0.8, 1.25)
-    moved = np.exp((np.log(src + 1) - a.mean(0)) * gain + b.mean(0)) - 1
-    light = src @ np.array([0.299, 0.587, 0.114])
-    step = lambda x, lo, hi: np.clip((x - lo) / (hi - lo), 0, 1) ** 2 * (3 - 2 * np.clip((x - lo) / (hi - lo), 0, 1))
-    w = step(light, 60, 115) * step(src[..., 0] - src[..., 2], 8, 28)
-    x0, y0, x1, y1 = (int(round(n * size)) for n in v['protect'])
-    w[y0:y1, x0:x1] = 0
-    return Image.fromarray(np.clip(src + (moved - src) * w[..., None], 0, 255).astype(np.uint8))
+def step(x, lo, hi):
+    u = np.clip((x - lo) / (hi - lo), 0, 1)
+    return u * u * (3 - 2 * u)
+
+
+LUMA = np.array([0.299, 0.587, 0.114])
+
+
+def source(key, part):
+    size = spec['textures'][part]
+    return np.asarray(texture(key, part).convert('RGBA').resize((size, size), Image.LANCZOS)).astype(np.float64)
+
+
+def variant(key, v):
+    """Colour maps for a recorded variant of one avatar. Geometry, normals
+    and skeleton are the source's. Three optional steps, in this order:
+    skin  move skin colour to another avatar's: per-channel mean and spread
+          of log colour, measured on the bare neck patch `sample` of each
+          head map, applied to head and body where a pixel is skin (lit,
+          red well over blue). `protect` (mouth and eye islands) is kept.
+    hair  scale dark hair and brow pixels of the head and hair-card maps.
+    paint repaint a garment: pixels of one kind (`pick`) inside `rects`
+          take a two-colour ramp by their own brightness, so folds stay."""
+    maps = {part: source(v['from'], part) for part in ('body_color', 'head_color', 'opacity_color')}
+    changed = set()
+    if 'skin' in v:
+        k = v['skin']
+        size = maps['head_color'].shape[0]
+        x0, y0, x1, y1 = (int(round(n * size)) for n in k['sample'])
+        a = np.log(maps['head_color'][y0:y1, x0:x1, :3] + 1).reshape(-1, 3)
+        b = np.log(source(k['like'], 'head_color')[y0:y1, x0:x1, :3] + 1).reshape(-1, 3)
+        gain = np.clip(b.std(0) / a.std(0), 0.8, 1.25)
+        for part in ('head_color', 'body_color'):
+            rgb = maps[part][..., :3]
+            moved = np.exp((np.log(rgb + 1) - a.mean(0)) * gain + b.mean(0)) - 1
+            w = step(rgb @ LUMA, 60, 115) * step(rgb[..., 0] - rgb[..., 2], 8, 28)
+            if part == 'head_color':
+                x0, y0, x1, y1 = (int(round(n * size)) for n in k['protect'])
+                w[y0:y1, x0:x1] = 0
+            maps[part][..., :3] = rgb + (moved - rgb) * w[..., None]
+            changed.add(part)
+    if 'hair' in v:
+        for part in ('head_color', 'opacity_color'):
+            rgb = maps[part][..., :3]
+            w = 1 - step(rgb @ LUMA, 70, 120)
+            if part == 'head_color':
+                # Mouth and eye islands sit bottom left on every head map.
+                n = rgb.shape[0]
+                w[int(n * 0.6):, :int(n * 0.36)] = 0
+            maps[part][..., :3] = rgb * (1 - w[..., None] * (1 - v['hair']))
+            changed.add(part)
+    for job in v.get('paint', []):
+        rgb = maps[job['part']][..., :3]
+        n = rgb.shape[0]
+        light, top, low = rgb @ LUMA, rgb.max(-1), rgb.min(-1)
+        r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+        pick = {
+            'dark': (light > 6) & (light < 100) & (top - low < 28),
+            'grey': (light > 12) & (top - low < 34),
+            'blue': (b > r + 4) & (light > 10),
+            'red': (r > g * 1.25) & (r > b + 20) & (light > 14),
+        }[job['pick']]
+        area = np.zeros_like(pick)
+        for x0, y0, x1, y1 in job['rects']:
+            area[int(round(y0 * n)):int(round(y1 * n)), int(round(x0 * n)):int(round(x1 * n))] = True
+        pick &= area
+        lo, hi = np.percentile(light[pick], [1, 99])
+        u = np.clip((light - lo) / (hi - lo), 0, 1)[..., None]
+        c0, c1 = (np.array([int(c[i:i + 2], 16) for i in (1, 3, 5)], float) for c in job['ramp'])
+        rgb[pick] = (c0 + (c1 - c0) * u)[pick]
+        changed.add(job['part'])
+    made = {}
+    for part in sorted(changed):
+        target = os.path.join(out, f'{key}_{part}.webp')
+        image = Image.fromarray(np.clip(maps[part], 0, 255).astype(np.uint8))
+        (image if part.startswith('opacity') else image.convert('RGB')).save(target, quality=spec['quality'], method=6)
+        made[part] = os.path.getsize(target)
+    return made
 
 
 report['player'] = spec['player']
-report['variants'] = {}
-for key, v in spec.get('variants', {}).items():
-    target = os.path.join(out, f'{key}_head_color.webp')
-    match_skin(v).save(target, quality=spec['quality'], method=6)
-    report['variants'][key] = {k: v[k] for k in ('body', 'head', 'keep', 'back', 'label')} | {'head_color': os.path.getsize(target)}
+report['variants'] = {key: {'from': v['from'], 'label': v['label'], 'textures': variant(key, v)} for key, v in spec.get('variants', {}).items()}
 for key, c in spec['clips'].items():
     fbx = os.path.join(root, 'Assets', 'Animations', c['path'])
     report['clips'][key] = {'path': c['path'], 'fbx_sha256': sha(fbx), **pack(fbx, key, c['rate'])}
