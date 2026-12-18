@@ -1,0 +1,27 @@
+== node lab/figure.test.mjs
+Measured figure passed: 65 joints, 9329 vertices, 16856 triangles, parts 6419,1228,1070,468,144, body top 1.364
+exit 0
+== node lab/express.test.mjs
+Facial movement passed: 8 units on 4515 vertices, lid travel 10.5 mm
+exit 0
+== node lab/wardrobe.test.mjs
+wardrobe: 8 hair, 10 garments, 8 outfits, 1408013 bytes
+exit 0
+== node lab/frames.mjs
+All six cuts, frame silhouettes and 84 zero-balance creator combinations passed
+Shared cap, fringe coverage, lengths and geometry checks passed
+exit 0
+== node lab/creator.mjs
+sculpt { calls: '8', triangles: '125162' }
+Created Mira, preserved FRANK
+guide { calls: '8', triangles: '125162' }
+Resume and sound passed
+exit 0
+== node lab/opening.mjs
+Local players, trip stamps, 3 rotated parking courts and 18 vehicle contacts passed
+Parked vehicles, collision proxies and spatial cell changes passed
+exit 0
+  info: { frame: 10, calls: 83, triangles: 487363, points: 0, lines: 0 }
+}
+Checks passed
+check.mjs exit 0

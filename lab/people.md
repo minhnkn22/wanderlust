@@ -87,3 +87,46 @@ Standing people used to hold one pose with a small metronomic sway and head shak
 This is procedural, not captured motion. The free CMU captures could not be downloaded in this workspace. The shift is deliberately small and the arms still hang stiffly away from the body, which is now the most visible weakness of a standing person. Fingers do not move.
 
 `lab/human.mjs` checks the seated ankle height. It still expected 10.2 cm from the earlier body and had been failing since the measured figure arrived; the measured ankle centre is 8.1 cm and the check now says so.
+
+## Step four: fitted hair, garments and shoes
+
+Each pair shows the same view with `&wear=off` above and the new wardrobe below. Software rendering, `?lab=wardrobe`.
+
+| View | Pair |
+| --- | --- |
+| Eight outfits, front | ![](people/wardrobe-outfits.webp) |
+| Mid-stride | ![](people/wardrobe-stride.webp) |
+| Back | ![](people/wardrobe-back.webp) |
+| Shoes | ![](people/wardrobe-feet.webp) |
+| Hair, front (three styles before, eleven after) | ![](people/wardrobe-hair.webp) |
+| Hair, back | ![](people/wardrobe-hair-back.webp) |
+| One piece at a time over the generated clothes | ![](people/wardrobe-pieces.webp) |
+| Player in the Motion Lab (shoes only) | ![](people/wardrobe-player.webp) |
+
+- **What it is.** `art/wardrobe.py` fits CC0 MakeHuman proxies to the figure: eight hair styles, a T-shirt, polo and sweater, jeans, wool trousers, denim shorts and a pencil skirt, sneakers, loafers and boots. A proxy vertex is a weighted sum of three hm08 vertices, so it takes the figure's shape and skin weights and goes through the same pattern-space solve as the generated shirt. Sources, per-file licence checks and hashes are in [DATA.md](../DATA.md) and `art/wardrobe-inputs.json`.
+- **Runtime.** `src/garb.js` merges a top, bottom and shoes into one skinned mesh per person and drops the figure's generated part for each covered slot. Short sleeves, shorts and the skirt carry the arm or leg skin the default figure leaves out. Passers-by get one of eight outfits, a hair style out of eleven and one of eight hair colours from the number that already picks their face. Staff, locals and the player keep their clothes and get modelled sneakers. Hair reuses the existing `cut` path in `src/identity.js`.
+- **Reuse.** Reused: the figure solve in `art/figure.py`, the cut format and `headGeometry`, the walker skeleton, existing shirt and trouser palettes. New: the converter, `garb.js`, `wearData.js`, `hairSet.js` and the wardrobe lab page. Not built from scratch: any garment, shoe or hair mesh.
+
+Honest reading:
+
+- Shoes are the clearest gain. They have soles, laces and stitching and replace one-colour lofted shapes. Jeans, the sweater and the polo read as real clothes. Hair variety went from three styles in one brown to eleven in eight colours.
+- **The T-shirt is weak.** It is MakeHuman's "crude" shirt: a low-poly square neckline with a ragged edge, and its hem shows faint specks over the wool trousers from behind. The better-modelled tucked T-shirt in the same pack ends at the waist and left a bare midriff over every bottom, so it was not used.
+- **Every body is still the one averaged shape.** The polo and sweater were modelled for a male chest and the shorts and skirt for female hips; all are stretched over the same neutral figure, which shows as a bust under the polo and a boxy skirt.
+- Skin shown by short sleeves and hems uses a copy of the figure's skin colour formula in `garb.js`. If the figure's skin shader changes, bare arms and legs will not match until that copy is pointed at the same code. No mismatch is visible now.
+- Sock tops sit mid-calf with shorts and the skirt and look dated. A few sock pixels show through the wool trousers at the calf from behind.
+- The skirt hem has a notch from the source mesh and the skirt splits between the legs in a long stride. Sitting in a skirt was not viewed.
+- Braid and long hair are rigid with the head and were shortened to 30 cm below the jaw. They will cut into the shoulders when the head turns far. The ponytail and braid do not swing.
+- Hair cards are alpha-tested with no sorting or anisotropic highlight; the afro and cropped styles look flat at portrait distance. Style 0, the older cropped cap, still looks like a painted skull cap.
+- Wool trousers turn almost black with the darker trouser colours. No normal maps are shipped, so denim seams and knit ribs are painted only.
+- The player keeps procedural hair and tailored clothes. The new cuts are not offered in the creator: the player head is sculpted and tinted through different code, and adding them means editing the face code that is being changed in parallel.
+- Teeth and tongue are converted (`teeth.bin`, `tongue.bin`, 66 kB and 4 kB) in head coordinates but nothing loads them. Whether they sit correctly behind the lips of the sculpted heads is unknown.
+
+Checks: `node lab/wardrobe.test.mjs` (in `npm run lab:check`) covers licences and hashes in the inputs, file sizes under 150 kB, weights and joint indices against the figure's joint table, shoe soles within 5 mm of the ground after the stored fit, each piece's place on the body, left and right balance, hair crown height and length, and that any top, bottom and shoe combination, in any order, merges into one mesh. `node lab/wardrobeView.mjs` writes the pairs above. `node lab/figure.test.mjs`, `node lab/express.test.mjs`, `node lab/frames.mjs`, `node lab/creator.mjs`, `node lab/opening.mjs` and `npm run build` pass. Logs are in `records/runs/people/wardrobe-*.log`.
+
+Not verified:
+
+- No frame rate on real hardware. Each dressed passer-by is one more draw call and 8,700 to 12,200 more triangles, with no level of detail. On a crowded pier this could matter and was not measured.
+- Passers-by were inspected up close only in the wardrobe lab, which builds them with the same `walker()` call the world uses. In the game, Bush Street and Santa Monica Pier loaded and ran with no page errors, but no passer-by was near the camera: none at the hotel door and one far down the pier.
+- Swimming, sitting and driving poses were not viewed for dressed passers-by. Beach walkers now get the same eight outfits, sweaters included.
+- Rain and wading darkening (`soak`) does not reach the new garments or shoes.
+- The standalone HTML was built but not opened.

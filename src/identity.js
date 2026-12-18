@@ -7,6 +7,7 @@ import cutA from './assets/cut0.bin?inline&url'
 import cutB from './assets/cut1.bin?inline&url'
 import dyeA from './assets/cut0.webp?inline'
 import dyeB from './assets/cut1.webp?inline'
+import { hairSet } from './hairSet'
 import * as T from 'three'
 import { sculpted } from './sculpt'
 import { unpack } from './meshkit'
@@ -259,8 +260,10 @@ function headGeometry(source = file) {
   return g
 }
 const shapes = [headGeometry(head4), headGeometry(head5)]
-const hair = [cutA, cutB].map((source, i) => {
-  const map = new T.TextureLoader().load([dyeA, dyeB][i])
+// Style 0 is the cropped cap; the rest are fitted cuts.
+export const hairStyles = 3 + hairSet.length
+const hair = [[cutA, dyeA], [cutB, dyeB], ...hairSet].map(([source, dye]) => {
+  const map = new T.TextureLoader().load(dye)
   return [
     headGeometry(source),
     new T.MeshStandardMaterial({
@@ -455,9 +458,15 @@ export function portraitRig(fixed = null) {
       item.geometry.userData.shared = true
       item.visible = false
     }
-    joint.userData.cut = (style) => {
+    joint.userData.cut = (style, tint) => {
       crop.visible = style === 0
       cuts.forEach((mesh, i) => (mesh.visible = style === i + 1))
+      const worn = cuts[style - 1]
+      if (worn && tint != null) {
+        // A person's own hair colour, without touching the shared material.
+        if (worn.material === hair[style - 1][1]) worn.material = worn.material.clone()
+        worn.material.color.set(tint)
+      }
     }
     crop.visible = false
     for (const extra of [glasses, hat]) {

@@ -133,6 +133,43 @@ Measured from the source: body surface, joint positions, skin weights and the `h
 
 The Mixamo-derived body above remains only behind `?body=legacy` for comparison captures.
 
+### Fitted hair, garments and shoes
+
+Eight hair styles, three tops, four bottoms, three pairs of shoes and a teeth and tongue set come from MakeHuman asset packs. Every asset used is [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). No CC BY asset was taken, so no attribution is required; authors are credited here anyway.
+
+- [makehuman_system_assets_cc0.zip](https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip), listed on [system](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html), SHA-256 `b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107`
+- [shirts01_cc0.zip](https://files.makehumancommunity.org/asset_packs/shirts01/shirts01_cc0.zip), listed on [shirts01](https://static.makehumancommunity.org/assets/assetpacks/shirts01.html), SHA-256 `a5a723b0e84a109bb190fcfeac7f1de4138d875da3e30fe5b3340eac9f38bcd3`
+- [pants01_cc0.zip](https://files.makehumancommunity.org/asset_packs/pants01/pants01_cc0.zip), listed on [pants01](https://static.makehumancommunity.org/assets/assetpacks/pants01.html), SHA-256 `e4e0ec60db34f279be291a83cfd7b342a7c5cf09bb7676682a5f39f4f6ac4ad9`
+
+The pack label is not relied on. Each `.mhclo` proxy was read and must state CC0 in its own header, which `art/wardrobe.py` enforces. Several files inside the same "CC0" packs carry an AGPL3 header that contradicts the pack metadata (for example `frankyaye_mini_skirt_01`, `sonntag78_junglebook_hair`, `culturalibre_hair_01`); those and the CC BY `o4saken_long01` were skipped. Files with no licence line at all (`cortu_jeans_shorts`, `cortu_cargo_pants`) were skipped as unclear. System assets carry the statement "explicitly released as CC0 in september 2020" by Data Collection AB, Joel Palmius and Jonas Hauquier.
+
+| Game ID | Piece | Source asset and pack | Author | Asset page |
+| --- | --- | --- | --- | --- |
+| `short02` | Short, swept | `hair/short02` in system | Data Collection AB, Joel Palmius, Jonas Hauquier (MakeHuman) | http://www.makehumancommunity.org |
+| `short03` | Short, parted | `hair/short03` in system | Data Collection AB, Joel Palmius, Jonas Hauquier (MakeHuman) | http://www.makehumancommunity.org |
+| `short04` | Cropped | `hair/short04` in system | Data Collection AB, Joel Palmius, Jonas Hauquier (MakeHuman) | http://www.makehumancommunity.org |
+| `afro01` | Afro | `hair/afro01` in system | Data Collection AB, Joel Palmius, Jonas Hauquier (MakeHuman) | http://www.makehumancommunity.org |
+| `bob02` | Bob | `hair/bob02` in system | Data Collection AB, Joel Palmius, Jonas Hauquier (MakeHuman) | http://www.makehumancommunity.org |
+| `ponytail01` | Ponytail | `hair/ponytail01` in system | Data Collection AB, Joel Palmius, Jonas Hauquier (MakeHuman) | http://www.makehumancommunity.org |
+| `braid01` | Braid | `hair/braid01` in system | Data Collection AB, Joel Palmius, Jonas Hauquier (MakeHuman) | http://www.makehumancommunity.org |
+| `long01` | Long | `hair/long01` in system | Data Collection AB, Joel Palmius, Jonas Hauquier (MakeHuman) | http://www.makehumancommunity.org |
+| `teeth` | Teeth | `teeth/teeth_base` in system | Data Collection AB, Joel Palmius, Jonas Hauquier (MakeHuman) | http://www.makehumancommunity.org |
+| `tongue` | Tongue | `tongue/tongue01` in system | Data Collection AB, Joel Palmius, Jonas Hauquier (MakeHuman) | http://www.makehumancommunity.org |
+| `tee` | T-shirt | `clothes/elvs_crude_t-shirt_male` in shirts01 | Makehuman edited by Elvaerwyn | http://www.makehumancommunity.org/node/1416 |
+| `polo` | Polo shirt | `clothes/namuhekam_male_polo_shirt` in shirts01 | Namuhekam | http://www.makehumancommunity.org/node/2909 |
+| `sweater` | Fisherman sweater | `clothes/toigo_fisherman_sweater` in shirts01 | MRT | http://www.makehumancommunity.org/node/1187 |
+| `jeans` | Jeans | `clothes/male_casualsuit02` in system | Data Collection AB, Joel Palmius, Jonas Hauquier (MakeHuman) | http://www.makehumancommunity.org |
+| `slacks` | Wool trousers | `clothes/toigo_wool_pants` in pants01 | MRT | http://www.makehumancommunity.org/node/1194 |
+| `shorts` | Denim shorts | `clothes/female_casualsuit02` in system | Data Collection AB, Joel Palmius, Jonas Hauquier (MakeHuman) | http://www.makehumancommunity.org |
+| `skirt` | Pencil skirt | `clothes/female_elegantsuit01` in system | Data Collection AB, Joel Palmius, Jonas Hauquier (MakeHuman) | http://www.makehumancommunity.org |
+| `sneakers` | Sneakers | `clothes/shoes05` in system | Data Collection AB, Joel Palmius, Jonas Hauquier (MakeHuman) | http://www.makehumancommunity.org |
+| `loafers` | Loafers | `clothes/shoes01` in system | Data Collection AB, Joel Palmius, Jonas Hauquier (MakeHuman) | http://www.makehumancommunity.org |
+| `boots` | Boots | `clothes/shoes03` in system | Data Collection AB, Joel Palmius, Jonas Hauquier (MakeHuman) | http://www.makehumancommunity.org |
+
+`art/wardrobe-inputs.json` records the pack hashes and the SHA-256 of every `.mhclo`, `.obj` and texture that is read. Download the three zips into one directory and run `python3 art/wardrobe.py /path/to/makehuman/makehuman/data /path/to/packs` to rebuild `src/assets/wear/` and `src/data/wardrobe.json`. A second run reproduced all 40 files byte for byte. NumPy and Pillow are needed. The raw packs are not in the repository.
+
+Measured from the sources: garment, shoe and hair geometry, UVs and textures, and the binding of each vertex to three hm08 base vertices, from which skin weights are interpolated. Inferred: the same pattern-space solve as the figure; which body skin a short sleeve or hem exposes, found by casting rays from the body to the garment. Invented: 0.4 to 1 cm of ease and up to 1.4 cm of hem flare so tops hang outside trousers; the wool trousers cut off above the hip because every top covers the waistband; jeans, shorts and skirt separated from the tops they shipped with as whole outfits; shoes moved 1 to 19 mm so their soles meet the figure's ground; braid and long hair shortened below the jaw to 30 cm because a cut is rigid with the head; hair and tinted cloth textures reduced to grey so the game can colour them; the eight outfit combinations and all colours.
+
 ### Eyes and facial movement
 
 The eye texture is cropped from `makehuman/data/eyes/materials/brown_eye.png` in the MakeHuman repository at the commit above (CC0 core asset), resampled to 256 px WebP as `src/assets/eye.webp`. Iris tinting, limbal ring and catch light are added in the shader.

@@ -59,11 +59,20 @@ These are representative props. Their dimensions, placements and appearance do n
 
 The personal edition also uses CC0 MakeHuman head geometry, four face textures and two hair meshes, plus walking and running data from Carnegie Mellon. See the [driver input register](art/driver-inputs.json) and [credits](DATA.md). The front doors and their trim are original additions to the existing approximate Model Y.
 
+## Fitted wardrobe
+
+`src/assets/wear/` holds the registered hair, garments and shoes for the measured figure. `src/data/wardrobe.json` is the catalog: ID, slot, which generated figure part a piece replaces, vertex and triangle counts, bytes and bounds. Provenance and licences are in [DATA.md](DATA.md) under "Fitted hair, garments and shoes"; inputs and hashes are in `art/wardrobe-inputs.json`; `python3 art/wardrobe.py` rebuilds everything.
+
+- **Scale and frame.** Garments are in pattern space (the units of `art/pattern-rig.json`, Y up, facing +Z, feet at Y 0) with the figure's 65-joint order, four weights per vertex. Hair, teeth and tongue are in head coordinates in the existing cut layout (`headGeometry` in `src/identity.js`).
+- **Use.** `wear(skin, { top, bottom, shoes, shirt, dye, skin })` in `src/garb.js` merges the chosen pieces into one skinned mesh and leaves out the figure's own part for each covered slot. `outfits` in the catalog is plain data. Hair is chosen with `userData.cut(style, tint)` on a head; styles 3 to 10 are the new cuts.
+- **Cost.** 1.41 MB on disk in 40 files, the largest 91 kB. The 36 files the game loads are 1.33 MB and are inlined like the other character assets, so the bundle grows by roughly 1.8 MB. An outfit is one extra draw call and 8,700 to 12,200 triangles per person; the figure it partly replaces is 16,856. A head carries ten hidden hair meshes and draws one. No level of detail yet.
+- **Not wired.** `teeth.bin`, `teeth.webp`, `tongue.bin` and `tongue.webp` are converted for the face work and are not imported by the game.
+
 ## Candidates for the next passes
 
 | Source | License checked | Test before adopting |
 | --- | --- | --- |
-| [MakeHuman and MPFB core assets](https://static.makehumancommunity.org/about/license.html) | CC0 for core art. Code and community add-ons have separate terms. | Body adopted as the measured figure. Next: community skins, hair, clothes and shoes, each with its own licence check. |
+| [MakeHuman and MPFB core assets](https://static.makehumancommunity.org/about/license.html) | CC0 for core art. Code and community add-ons have separate terms. | Body adopted as the measured figure. Hair, garments and shoes adopted from the system assets, Shirts 01 and Pants 01 packs; see the fitted wardrobe below. Next: community skins. Check each file's own header, because several files in the CC0 packs state AGPL3. |
 | [Clear Coat Car Paint](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ClearCoatCarPaint) | CC0, Eric Chadwick | Material reference for a grazing-angle sunset reflection test on the current Model Y. It supplies no vehicle geometry. |
 | [Water Bottle](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/WaterBottle) | CC0, Microsoft | Try the same mesh and material at the shelf, in a hand and in a cupholder. Measure scale and grip offset first. |
 | [Mandarin Orange](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/MandarinOrange) | CC BY 4.0, initial creation credited to zamdreamer and material to Wayfair / Eric Chadwick | Check close-up snack detail. Bundle attribution, source, license and modifications if adopted. |

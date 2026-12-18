@@ -22,6 +22,8 @@ import { unpack } from './meshkit'
 import legacy from './assets/driver.bin?inline&url'
 import figure from './assets/figure.bin?inline&url'
 import { measured } from './measured'
+import { wear, outfitFor, shod, fitted } from './garb'
+import { hairStyles, wardrobe } from './identity'
 export { measured }
 
 // The hm08 figure keeps its garments in the pattern space of the earlier rig.
@@ -112,6 +114,7 @@ function rig() {
 let shared
 const shirts = [0xe7e2d6, 0x35506b, 0xa9483a, 0x4f6b52, 0xd9b45a, 0x2c2f38, 0x8a6f9c, 0xc9785a]
 const trousers = [0x304154, 0x23262d, 0x6d6352, 0x3f4a3c, 0x54657c]
+const hairTints = [0x35251d, 0x17120f, 0x5a3b26, 0x8a6a45, 0x241a17, 0xb9975f, 0x6f3a23, 0x8d8a86]
 export const driverHead = portraitRig
 let torso
 function headless(g) {
@@ -188,10 +191,12 @@ export function walker(
     byName.Head.add(face)
     face.position.set(0, player || measured ? 0.014 : -0.008, 0.012)
     if (measured && !player) face.scale.setScalar(0.925)
-    if (fixed === null && look !== null) face.userData.cut(pick % 3)
+    if (fixed === null && look !== null)
+      face.userData.cut(...(fitted ? [pick % hairStyles, hairTints[(pick >> 3) % hairTints.length]] : [pick % 3]))
     if (player) {
       windbreaker(skin, byName)
       soak = denim(skin.material)
+      if (measured) shod(skin, wardrobe.at(-1))
     } else if (measured && !(uniform && fixed !== null)) {
       const c = new T.Color(tone)
       const dark = c.r + c.g + c.b < 1.5
@@ -205,6 +210,14 @@ export function walker(
             : shirts[(pick >> 2) % shirts.length],
         dye: dark ? tone : trousers[(pick >> 4) % trousers.length],
         shoe: [0xe9e6df, 0x2b2c31, 0x7a5a43, 0x4a5f7a][pick % 4],
+      })
+      // Modelled shoes for everyone; a whole outfit for passers-by.
+      const worn = fixed === null && !uniform ? outfitFor(pick) : { shoes: 'sneakers' }
+      wear(skin, {
+        ...worn,
+        skin: skinTones[look],
+        shirt: dark ? tone : shirts[(pick >> 2) % shirts.length],
+        dye: dark ? tone : trousers[(pick >> 4) % trousers.length],
       })
     }
   }

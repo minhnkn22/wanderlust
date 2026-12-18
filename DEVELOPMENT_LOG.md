@@ -44,6 +44,13 @@ First step of the people upgrade. One CC0 MakeHuman hm08 body now serves the pla
 
 Audited seven Santa Monica and Malibu views and ranked the weak points. Added a shared low-scrub layer on inland slopes, proven on Malibu, Gaviota and Point Mugu for 1–6% more triangles. Verges, beaches, plant cards and buildings are still open. Teeth, tongue and a skin sheen were added to faces. [Region note](lab/region.md) · [people note](lab/people.md).
 
+## People · fitted hair, garments and shoes
+
+- **Decision.** Take modelled pieces from MakeHuman packs instead of improving the generated shells. Fit each proxy through the figure's own pattern-space solve, merge an outfit into one skinned mesh, and keep outfits as data. Hair reuses the existing head cut path.
+- **Source and rights.** MakeHuman system assets, Shirts 01 and Pants 01, CC0. Each file's own header was checked, because several files in the CC0 packs state AGPL3; those, CC BY files and files with no licence line were skipped. Hashes in `art/wardrobe-inputs.json`, table in [DATA.md](DATA.md).
+- **Checks.** `node lab/wardrobe.test.mjs` added to `npm run lab:check`. Figure, expression, frames, creator, opening and the production build pass. `npm test` result is in [the run logs](records/runs/people).
+- **Gaps.** Crude T-shirt, one body shape for all garments, rigid long hair, no level of detail or hardware frame rate, player hair unchanged, teeth converted but not wired. [Pairs and the full list](lab/people.md).
+
 ### Future entries
 
 Add the milestone, implementation decisions, source and rights notes, repeatable checks, remaining gaps and release tag when applicable. Keep original evidence intact. A failing run documents an iteration, and the milestone entry should identify the final result.
