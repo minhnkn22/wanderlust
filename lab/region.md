@@ -53,8 +53,13 @@ The final colour write in `src/terrainRelief.js` now breaks the inland verge, fr
 
 Honest reading: visible as soft mottling when you look for it; it does not transform the verge. The sea-side verge and the beach are untouched. The before and after frames are a few metres apart because the capture is not frame-exact.
 
+## Step five: beach detail, not achieved
+
+Two attempts to add a wrack line, damp band and trodden sand had no visible effect at topanga and were reverted. A debug tint showed the shore branch in `src/strandScene.js` does not run on that beach, and the same terms in `src/terrainRelief.js` did not show either, so which values shade that sand is still unknown. Guessing at shader inputs from captures has now failed four times out of five. Before more ground work, add a lab probe that reports the material and the shader's zone values under a chosen pixel.
+
 ## Next, in order
 
+0. Build the ground probe described above.
 1. Bring draw calls back down: the understory layers add about 17 calls a view.
 2. Beach detail: wrack line, footprints and sparse props through the sand shader and scatter.
 3. Plant cards: denser, lit cards or low-poly models near the camera.
