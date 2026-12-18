@@ -4,7 +4,7 @@ Written 18 December 2026 at the end of a working session. Read AGENTS.md, PROJEC
 
 ## Where the work is
 
-- Branch `claude/trusting-feynman-81sk4d`, 35 commits ahead of `main`, open as draft pull request #1 on minhnkn22/wanderlust. `main` is unchanged. `npm run backup:github` was not run because it pushes `main`; merge the pull request (or run the backup) when you accept the work.
+- Branch `claude/trusting-feynman-81sk4d`, open as draft pull request #1 on minhnkn22/wanderlust. `main` (Engine Lab, `ee0fa3d`) is merged into the branch. `npm run backup:github` was not run because it pushes `main`; merge the pull request (or run the backup) when you accept the work.
 - `claude/people-wardrobe` is already merged into the branch and can be deleted.
 - A separate session that was building male and female body shapes was stopped before it pushed anything. That approach is superseded.
 
@@ -63,4 +63,4 @@ An audit of other hand-rolled visuals ranked the likely gains: (1) ambient occlu
 ## Verification state
 
 - Passing at the last commits: `node lab/rocketbox.test.mjs`, `lab/treeCards.test.mjs`, `lab/blockLandscape.mjs`, cabin, figure, wardrobe, express, frames, creator, opening, stride, outings, companion, Motion Lab, `node check.mjs`, `npm run build`.
-- `npm test` was last run in full before the wardrobe merge. It stops at `node lab/districts.mjs` on a console error from a blocked external image host in the cloud workspace; this also happens on untouched `main` there. Re-run it on a machine with normal network access.
+- Every command in `npm test` passes on the merged branch, including `california.test.mjs` and `lab/districts.mjs`, on an Apple M2 with normal network access. `npm run build` passes. In the cloud workspace `lab/districts.mjs` stopped on a blocked external image host.

@@ -56,7 +56,10 @@
     "test:channel": "COASTRUN=homeward node lab/north.mjs && COASTRUN=channel node lab/north.mjs",
     "test:coast": "COASTRUN=north node lab/north.mjs && COASTRUN=south node lab/north.mjs",
     "lab:gold": "node lab/benchmarks/gallery.mjs dist/gold.html deweyGate berkeley grant columbus crooked bush palisades westSand venturaTown channelCity purisima esteroRock esteroCoast rookery raggedRoad juliaGrove sanMateo pumpkin slide daly",
-    "lab:album": "node lab/albumTrip.mjs"
+    "lab:album": "node lab/albumTrip.mjs",
+    "build:compare": "node lab/engines/build.mjs",
+    "test:compare": "node lab/engines/motion.test.mjs",
+    "lab:compare": "RUN=1 node lab/engines/check.mjs"
   },
   "keywords": [],
   "author": "",

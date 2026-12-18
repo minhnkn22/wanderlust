@@ -4,6 +4,14 @@
 
 Three checks broke when the baked trees and the ready-made player arrived. `src/treeCards.js` called Vite's `import.meta.glob` at import, which plain Node checks of the houses, trees and wharf cannot run; both calls stay literal for Vite behind an `import.meta.env` test, and the build still carries all four Jacaranda files. `california.test.mjs` expected face options on the default character; it now saves a ready-made choice, then the custom figure with a face, then resets to the default. `lab/districts.mjs` found a real dead end: the barber and clothes shops offered a fitting with nothing in it. The fitting now has **Use custom figure**, which opens that shop's own options; Cancel keeps the ready-made character. The district check covers this in both shopping streets.
 
+Merged `main` (Engine Lab) into the branch. On the merged code, all 117 distinct commands of `npm test` pass on an Apple M2 with Node 22, run four at a time rather than as one serial `npm test`. `npm run build` passes. `npm run test:compare` was not run to completion: it needs `npm run build:compare` and Godot first. No frame rate measured.
+
+## Engine Lab · Golden Gate Hotel
+
+Built [a playable split view and sequential renderer test](lab/engines/README.md) in a separate optional export. The shared block uses the existing Bush Street terrace, hotel, parked cars, player Model Y, clothed skinned traveler and sampled gait. The test page supplies one camera and controller to Three.js and Godot Web. Both import the same glTF bytes. Vehicle cornering and tire grip reuse production code. Lobby contact, the finite street and driving speed are test approximations. The production route and save system are unchanged.
+
+The lab exposed differences in material import, texture filtering, focus and animation reset. Enabled vertex paint and mipmap generation in the Godot runtime adapter, kept input in the host page, baked the garment dye and restored the idle skeleton after movement. The build checks for invalid geometry bounds and compressed payloads. No engine migration decision follows from software-only measurements. See [test evidence](records/runs/engines/).
+
 ## Repository continuity
 
 GitHub accepted the source and tag. Its separate release upload endpoint rejected the attachments, so the preserved build and ZIP files have their own archive branch. Follow [the recovery instructions](BACKUP.md) to reconstruct and verify the originals. The checkpoint command only sends committed changes to the verified private repository.

@@ -1,0 +1,4 @@
+Chromium 156 software rendering only, 1280 x 560 per solo pass. No hardware acceleration. Warm scene.
+Renderer	Runtime	Ready	Solo FPS	Slow frames¹
+Three.js	0.63 MB	2.51 s	0.7	2045.9 ms
+Godot	39.81 MB	3.73 s	0.3	4208.0 ms

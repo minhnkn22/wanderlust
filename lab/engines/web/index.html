@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="data:," />
+    <title>Golden Gate Hotel · Wanderlust Engine Lab</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <svg style="display: none" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="chart" viewBox="0 0 24 24">
+        <path d="M4 19V9M11 19V4M18 19v-7" />
+      </symbol>
+      <symbol id="screen" viewBox="0 0 24 24">
+        <path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6" />
+      </symbol>
+      <symbol id="two" viewBox="0 0 24 24">
+        <rect x="2" y="4" width="20" height="16" rx="2" />
+        <path d="M12 4v16" />
+      </symbol>
+      <symbol id="sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4" />
+        <path
+          d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4L19 5"
+        />
+      </symbol>
+      <symbol id="pin" viewBox="0 0 24 24">
+        <path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 0 1 16 0z" />
+        <circle cx="12" cy="10" r="2.5" />
+      </symbol>
+      <symbol id="reset" viewBox="0 0 24 24">
+        <path d="M4 11a8 8 0 1 1 2 7M4 5v6h6" />
+      </symbol>
+    </svg>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 48 48" fill="none" style="width: 39px; height: 39px">
+          <circle cx="24" cy="24" r="18" stroke="#fff3d7" stroke-width="3" />
+          <path d="M24 3v8m0 26v8M3 24h8m26 0h8" stroke="#fff3d7" />
+          <path d="M44 2 29 29 19 19Z" fill="#ffd161" />
+          <path d="M4 46 29 29 19 19Z" fill="#ff6743" />
+          <circle cx="24" cy="24" r="4" fill="#101720" stroke="white" /></svg
+        >WANDERLUST <small>ENGINE LAB</small>
+      </div>
+      <nav id="mode" aria-label="Renderers">
+        <button data-mode="both">
+          <svg><use href="#two" /></svg>Split</button
+        ><button data-mode="three">Three.js</button
+        ><button data-mode="godot">Godot</button>
+      </nav>
+      <div class="tools">
+        <button id="report">
+          <svg><use href="#chart" /></svg><span>Benchmark</span></button
+        ><button id="full" aria-label="Fullscreen">
+          <svg><use href="#screen" /></svg>
+        </button>
+      </div>
+    </header>
+    <main id="panels">
+      <section id="three">
+        <div class="surface"></div>
+        <div class="badge"><i></i>Three.js <span>r187</span></div>
+        <output>Loading</output>
+        <div class="load">Preparing block</div>
+      </section>
+      <section id="godot">
+        <div class="surface"></div>
+        <div class="badge"><i></i>Godot <span>4.7.2</span></div>
+        <output>Loading</output>
+        <div class="load">Starting WebAssembly</div>
+      </section>
+      <div id="notice" hidden></div>
+    </main>
+    <footer>
+      <div class="bar">
+        <div class="place">
+          <svg><use href="#pin" /></svg>
+          <div>Golden Gate Hotel<small>775 Bush St · San Francisco</small></div>
+        </div>
+        <nav id="views" aria-label="Scenes">
+          <button data-view="0"><kbd>1</kbd>Hotel</button
+          ><button data-view="1"><kbd>2</kbd>Walk</button
+          ><button data-view="2"><kbd>3</kbd>Drive</button
+          ><button data-view="3"><kbd>4</kbd>Lobby</button
+          ><button data-view="4"><kbd>5</kbd>Hill</button>
+        </nav>
+        <div class="tools">
+          <button id="light" title="Change light (L)">
+            <svg><use href="#sun" /></svg><span>Golden hour</span></button
+          ><button id="reset" title="Reset view (R)" aria-label="Reset">
+            <svg><use href="#reset" /></svg>
+          </button>
+        </div>
+      </div>
+      <div class="help">
+        <b id="activity">Linked cameras</b><span><kbd>WASD</kbd> Move</span
+        ><span><kbd>↔ ↕</kbd> or drag to look</span
+        ><span><kbd>F</kbd> Enter / exit car</span
+        ><span><kbd>Space</kbd> Jump / brake</span
+        ><span><kbd>R</kbd> Reset</span
+        ><a href="/?district=sf&stop=golden-gate" target="_blank" rel="noopener"
+          >Full game ↗</a
+        >
+      </div>
+    </footer>
+    <dialog>
+      <form method="dialog"><button aria-label="Close">✕</button></form>
+      <small>WANDERLUST &nbsp; / &nbsp; ENGINE LAB</small>
+      <h2>Renderer benchmark</h2>
+      <p>
+        Compare a repeatable 15-second pass along Bush Street. Each engine runs
+        alone at the same viewport size. Keep this tab visible and leave the
+        window size unchanged.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Renderer</th>
+            <th>Runtime</th>
+            <th>Ready</th>
+            <th>Solo FPS</th>
+            <th>Slow frames¹</th>
+          </tr>
+        </thead>
+        <tbody id="results"></tbody>
+      </table>
+      <p id="size"></p>
+      <button id="run">Run both in sequence</button>
+      <p>
+        ¹ 95th percentile frame time. Lower is smoother. Ready time includes
+        scene loading and varies with cache. Runtime sizes are uncompressed.
+        Split mode shares the GPU and browser thread, so its live FPS counters
+        can converge.
+      </p>
+      <p>
+        Same glTF models, camera, animation and JavaScript controls. Each
+        renderer handles its own materials, lights and shadows. Simplified
+        glass, test street extensions and local collisions. This measures one
+        block, excluding the full world and native engine physics.
+      </p>
+      <a href="./GODOT.txt" target="_blank">Godot licenses</a> &nbsp;
+      <a href="./NOTICES.txt" target="_blank">Game credits</a>
+    </dialog>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
