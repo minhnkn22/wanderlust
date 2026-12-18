@@ -288,3 +288,18 @@ One definition per finish in `src/builder/finishes.json`; the shared building sh
 - **Scale, orientation, placement.** Metres, Y up. U runs level along the face, V up the wall or up the roof slope, so courses stay level on rotated parcels and tile runs follow the fall. The scan's mean albedo is divided out, so the regional palette sets the colour and the scan supplies mortar, tile and tone variation.
 - **Cost.** 601,300 bytes of new maps (five files), inlined like the other textures. No added draw calls or triangles. One relief read per shell fragment, plus one colour read on brick and clay. Five more textures on the GPU (about 21 MB with mipmaps, estimated, not measured). Light graphics and the adaptive economy state turn the scans off through `scanDetail()`; `?scans=off` forces that for comparisons.
 - **Not covered.** Flat roofs, kerbs, pavements other than the existing scanned sidewalk, landmark and study blocks that use `src/surfaces.js`, and walls drawn as plain quads on a brick building (trim, returns, porches keep the family colour as painted render).
+
+## Baked trees
+
+One definition per species in `src/builder/trees.json`, drawn by `src/treeCards.js` and placed through the existing `grove.at` call with a species id instead of a plate number. A region places one with data: `streetTrees.species` and `speciesShare` in a district pack (Santa Monica uses `jacaranda` at 0.7).
+
+| Species | Source and authors | Source size | Shipped | Bytes |
+| --- | --- | --- | --- | --- |
+| `jacaranda` | [Jacaranda Tree](https://polyhaven.com/a/jacaranda_tree) by Rico Cilliers, guidance Rob Tuytel | 3,863,832 triangles, 208 MB buffer, 19.4 m tall | 3,155-triangle card model (2,555 wood, 300 cards), 4-triangle stand-in, 2048 px colour atlas, 1024 px normal atlas, 1024 × 512 stand-in image | 807,329 |
+
+- **Licence.** Poly Haven, CC0 1.0. polyhaven.com was blocked in the workspace that baked it and the API record carries no licence field, so the per-asset statement was not read; it rests on Poly Haven's library-wide CC0 policy. Re-check the page from an open network.
+- **Rebuild.** `node art/trees/bake.mjs jacaranda` (npm dependencies, Chromium for Playwright, Python 3 with Pillow). Seven inputs are pinned in `art/trees/inputs.json` by URL, size and SHA-256 and fetched to a scratch directory that is removed afterwards; the source is never committed. Output hashes are recorded in `src/data/trees.json`; a second run from a fresh download reproduced them exactly. New dev dependency: `meshoptimizer` 1.3.0 (MIT), used only by the baker.
+- **Scale, orientation, placement.** Metres, Y up, trunk foot at the origin, as modelled. The game scales the 19.4 m model to a planted height of 8–11 m (invented, not surveyed) and derives the collision stem and crown reach from the baked record.
+- **Modified.** Wood simplified; leaf clusters re-rendered onto cards and reused across the crown, so the crown follows the source's cluster positions but not its exact leaves; boughs take an invented bark mapping; a darkening toward the crown's middle is baked in; no blossom.
+- **Cost.** Inlined like the other textures: `index-*.js` +1,085,081 bytes. About 28 MB of GPU texture with mipmaps (estimated). Per block of trees, one stand-in draw and one card-model draw in each pass; 30–67 more draw calls and 5–9% more triangles in five Santa Monica views (software-measured, see [the region note](lab/region.md)). A place first built on Light graphics plants the old plates instead.
+- **Not covered.** Palms (no CC0 source found), other species, planters that hardcode plate numbers, leaf sharpness under about 8 m.

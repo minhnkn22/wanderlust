@@ -417,7 +417,9 @@
   "streetTrees": {
     "inlandFrom": 890,
     "spacing": 17,
-    "palmFraction": 0.16
+    "palmFraction": 0.16,
+    "species": "jacaranda",
+    "speciesShare": 0.7
   },
   "locals": [
     {

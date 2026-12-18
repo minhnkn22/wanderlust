@@ -27,6 +27,7 @@ import { horizon } from './ridgeline'
 import { furnishBays, panes } from './glazing'
 import { palmGrove } from './headlands'
 import { grove } from './chaparral'
+import { streetTreeKind, treeSize } from './builder/trees.js'
 import { boulevard } from './boulevard'
 import { pruneFlowers } from './planting'
 import { buildings } from './environment'
@@ -1046,23 +1047,25 @@ export function district(id, water, alignment = []) {
             const near = plan.venues.some(
               (v) => Math.hypot(a - v.x, b - v.z) < 155,
             )
+            let stem = 0.16
             if (near && grow() < palmFraction) palms.palm(a, b, 10 + grow() * 8)
             else {
               const key = Math.floor(a / 285) + '/' + Math.floor(b / 285)
               if (!parks.has(key))
                 parks.set(key, grove(group, rand(plan.seed + k)))
-              parks
-                .get(key)
-                .at(
+              const h = 5 + grow() * 5,
+                hue = 0.52 + grow() * 0.42,
+                kind = streetTreeKind(
+                  plan.streetTrees,
                   a,
-                  -0.16,
                   b,
-                  5 + grow() * 5,
-                  0.52 + grow() * 0.42,
                   Math.floor(grow() * 4),
                 )
+              parks.get(key).at(a, -0.16, b, h, hue, kind)
+              // A baked species brings its own stem for collisions.
+              stem = treeSize(kind, h)?.stem ?? stem
             }
-            solids.push([a, b, 0.16, 0.16])
+            solids.push([a, b, stem, stem])
           }
         }
       }

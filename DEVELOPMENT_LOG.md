@@ -4,6 +4,10 @@
 
 GitHub accepted the source and tag. Its separate release upload endpoint rejected the attachments, so the preserved build and ZIP files have their own archive branch. Follow [the recovery instructions](BACKUP.md) to reconstruct and verify the originals. The checkpoint command only sends committed changes to the verified private repository.
 
+## Region pass · tree baker and Santa Monica Jacarandas
+
+`art/trees/bake.mjs` turns Poly Haven's 3.86 M-triangle Jacaranda into a 3,155-triangle tree (simplified wood, 300 leaf cards from seven reused cluster bakes with colour and normal atlases) plus a two-plate stand-in, 807 kB in all, from pinned inputs and reproducible byte for byte. `grove.at` now takes a species id from `src/builder/trees.json`; Santa Monica plants it on 70% of its street trees with two data keys. Form is clearly better from the driving seat; leaves under about 8 m are softer than the plates they replace, draw calls rise 8–14% in five views, and two of those views pay without showing a Jacaranda. No frame rate, no second region rendered, no palm. Checks passing: `lab/treeCards.test.mjs`, `lab/blockLandscape.mjs`, `node check.mjs`, `npm run build`; `lab/districts.mjs` fails as it did before. [Pairs, costs and limits](lab/region.md).
+
 ## People · carried cup at the waist, cabin arms follow the character
 
 The bent wrist on a carried cup came from the shared pose, not the bridge: drinks were carried at hip height beside the thigh. The idle carry now sits at the waist in front (`src/walker.js`); seated and raised positions are unchanged. The avatar bridge gained an elbow swing (`relax`, `src/cast.js`) that makes little visible difference on the cup. In the cabin (`src/grip.js`, still the hand-built first-person body) the elbow now swings to suit the hand, the window hand follows its forearm, and sleeves, legs and skin follow the chosen default character through a `cabin` entry on each variant. No cabin before-captures were kept. Not looked at: walking with a cup, turned wheel, lean, roof reach, the default man in the cabin, any real hardware. Checks run are listed in the commit; [images and open points](lab/people.md).

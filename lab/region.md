@@ -112,11 +112,70 @@ Today palms are generated meshes (`src/palms.js`, 704–832 triangles, a generat
 - **Trees.** Poly Haven has CC0 trees, but only as full-detail exports: Jacaranda Tree 3,863,832 triangles in a 208 MB buffer, Tree Small 02 2,062,487 triangles (95 MB), Island Tree 02 1,072,213 triangles (41 MB). Most of each is individual leaf and twig geometry (62% leaves on the Jacaranda, 94% on Tree Small 02). Plain decimation to a browser budget (10–15 thousand triangles) would leave a trunk with a few oversized leaves. A usable conversion has to bake leaf clusters onto cards, which needs a baking step (Blender, or an in-browser bake) that was not built in this pass. Nothing was downloaded beyond the 9 kB glTF headers, and nothing was adopted.
 - **If this is picked up.** Jacaranda is the best fit for Santa Monica streets. Bake its crown to four to six cluster cards plus a decimated trunk, behind the existing tree anchors, and compare against the current plates at `pierAve` and `main` before keeping it.
 
+## Step nine: a tree baker, and Jacarandas on Santa Monica streets
+
+**How trees were made before.** Every broadleaf tree is `grove.at(x, y, z, h, hue, type)` in `src/chaparral.js`: two or three crossed plates (4–12 triangles) cut from one of four tree pictures in the 1.9 MB chaparral atlas, merged with the shrubs of the same grove into one mesh, so a tree costs no draw call of its own. About forty modules plant through it. Palms are generated meshes (step eight). At the Santa Monica benchmark crossings (`pierAve`, `main`) a plate tree stands 8–10 m from the camera and reads as a large shrub: no trunk to speak of, no canopy overhead.
+
+**Baker choice (reuse check).** No ready-made open-source step turns a full-detail glTF tree into trunk plus leaf cards without an interactive tool. Checked: gltf-transform and gltfpack (simplify only, no card baking); meshoptimizer (MIT, simplification only: used for the wood); three.js impostor add-ons (whole-object billboards, a far level only); Blender (not installed; the `bpy` 5.3.1 wheel for this Python is on PyPI at 428 MB, so Blender could be scripted here, but it ships no card baker either and the script would be the same work with a heavier dependency). The baker is therefore a script on tools the project already has: Three.js in headless Chromium through Playwright, Pillow, plus `meshoptimizer` as a new dev dependency.
+
+**The baker.** `node art/trees/bake.mjs jacaranda` with inputs pinned in `art/trees/inputs.json` (URL, bytes, SHA-256, licence). It downloads the source to a scratch directory outside the repository, verifies it, and removes it afterwards.
+
+1. Wood: the trunk and the bough mesh are simplified with meshoptimizer (seams allowed to move, loose twigs pruned) to 1,114 and 1,441 triangles.
+2. Leaves: seeded k-means splits the 2.4 M leaf triangles into 150 clusters. Seven full clusters are rendered from two directions each, with their twigs, into 512 px cells: colour with straight alpha, and a tangent-space normal. Every cluster then gets two crossed cards that reuse the baked cluster closest to its own proportions. Reuse is what makes the leaves sharp: the first version gave each of 28 clusters its own 256 px cell and looked smeared at street distance.
+3. Far: two whole-tree side views (512 px each) become a two-plate stand-in.
+4. Output: one mesh-kit stream (`src/meshkit.js` layout: wood first, then cards; and the stand-in), a 2048 px colour atlas whose last two cells hold the bark, a 1024 px normal atlas, the stand-in image, and a record in `src/data/trees.json` with measured size, counts and output hashes.
+
+A second run from a fresh download reproduced every output byte for byte (37 s here, including the 208 MB download).
+
+| | Source | Baked |
+| --- | --- | --- |
+| Triangles | 3,863,832 | 3,155 (2,555 wood, 600 cards); stand-in 4 |
+| Download | 208 MB geometry + textures | 807,329 bytes: mesh 46,043, colour 562,940, normal 124,004, stand-in 74,342 |
+
+![Source render, colour atlas, stand-in view](region/tree-bake.webp)
+
+**One definition, placed by data.** `src/builder/trees.json` registers a species (`jacaranda`: model, planted height, card range, tone, the plate it replaces). `grove.at` accepts a species id where it took a plate number, so every existing planting path can place it. `src/treeCards.js` draws it: per block of trees, one instanced stand-in mesh, and one instanced card-model mesh holding only the trees within 45 m of the camera (at most 48). Scale, collision stem and crown reach come from the one baked record (`src/builder/trees.js`). Santa Monica places it with two keys in `src/builder/districts/sm.json`: `"species": "jacaranda", "speciesShare": 0.7` under `streetTrees`. That covers both planters that read the rule: the district's avenue trees and the streamed residential blocks.
+
+**Fallbacks.** A place first built on Light graphics plants the old plates: no cost, no change. If Light or the adaptive economy state comes on later, card models fall back to their stand-ins. `?trees=plates` and `?trees=off` force either for comparison.
+
+Before is `QUERY=trees=plates`, which matches the previous commit's counts exactly at `pierAve` (544 calls, 2,605,546 triangles). Left is before, right is after. All five views were captured in one run in the same order; `main` captured alone read 631 calls, so order matters and single runs are not comparable.
+
+| View | Pair | Draw calls | Triangles | Stand-ins only |
+| --- | --- | --- | --- | --- |
+| `pierAve` | ![](region/tree-pierAve.webp) | 544 → 611 | 2,605,546 → 2,784,882 | 599 calls |
+| `main` | ![](region/tree-main.webp) | 473 → 515 | 1,762,301 → 1,859,460 | 504 |
+| `main`, crop | ![](region/tree-main-crop.webp) | | | |
+| `smWalls` | ![](region/tree-smWalls.webp) | 296 → 338 | 1,772,789 → 1,925,787 | 330 |
+| `deweyGate` | no visible change | 254 → 289 | 767,433 → 802,687 | 286 |
+| `berkeley` | no visible change | 377 → 407 | 933,190 → 994,626 | 400 |
+| `main`, card model left, stand-in right | ![](region/tree-standin.webp) | | | |
+
+Build: `dist/assets/index-*.js` 66,428,245 → 67,513,326 bytes (+1,085,081). `dist/Wanderlust.html` is 83,595,252 bytes after; its before was not rebuilt.
+
+Honest reading:
+
+- **Better.** Form. At `pierAve` and `main` the street now has trees with a trunk, boughs and a canopy over the pavement, and their shadows fall on the road as dappled crowns. From the driving seat at 10–40 m this is the clearest gain of the region pass so far.
+- **Worse.** Leaves at close range. Under about 8 m (the `main` crop) the cards read as soft painted fronds; the plate it replaces has crisper leaf detail and more light-to-dark variation. On foot, directly under a crown, the old plate's leaves look better and the new tree's structure looks better.
+- **Different, not matched.** The Jacaranda is a deeper, more even green than the olive plates beside it (`smWalls`, far left). Its tone (×1.65) was set by eye. No blossom: the model has none.
+- **Cost for nothing.** `deweyGate` and `berkeley` show no Jacaranda and still gain 30–35 draw calls, because every streamed residential block that holds one adds a stand-in mesh, drawn in the colour and shadow passes. Draw calls rise 8–14% in all five views and triangles 5–9%. That is the wrong direction for the draw-call item below.
+- **Stand-in at close range is poor.** A 512 px picture of a whole tree, 5 m away, is a dark blur. It is only meant for beyond 45 m; a place switched to Light after loading shows it up close.
+- **Judgement.** Shipped at a 70% share because the form gain is visible in the two crossing views it was aimed at. It is one data key: delete `species` from `sm.json` and Santa Monica is exactly as before. If the draw calls matter more than the form on real hardware, do that.
+
+Second context: no second region was rendered. The proof beyond Santa Monica is by data: the street-planting profile fixture in `lab/blockLandscape.mjs` plants the species through `plantStreets`, moved, rotated and reordered, with identical wells, heights and stems; `lab/treeCards.test.mjs` applies a street-tree rule to a moved region. A rule that let a road district name its tree was written, did not show in the Oxnard and Santa Cruz views tried (their roadside trees come from other planters with hardcoded plate numbers), and was removed rather than shipped unseen.
+
+Checks: `node lab/treeCards.test.mjs` (pinned inputs, register, output hashes, byte and triangle budgets, the packed mesh, sizes, the placement rule, card selection), added to `npm run lab:benchmarks`; `lab/blockLandscape.mjs`, `lab/canopy.test.mjs`, `lab/woodland.test.mjs`, `lab/understory.test.mjs`, `lab/neighborhoods.mjs`, `lab/builder.mjs`, `lab/lotGardens.mjs`, `lab/townWalks.mjs`, `lab/finishes.test.mjs`, `node lab/validate.mjs check`, `node check.mjs` and `npm run build` pass. `lab/districts.mjs` fails on a missing menu button, the same on the previous commit.
+
+Not verified: any frame rate (software rendering only); GPU texture memory (about 28 MB with mipmaps for the three maps, estimated); the swap between card model and stand-in in motion; wind in motion; night and dusk; walking into the wider stems; the Light-at-load path in a browser (it takes the same code path as `?trees=plates`); the per-asset CC0 statement, because polyhaven.com was blocked again.
+
+**Palms.** No CC0 palm model was found (step eight), and none was fabricated. The baker would handle one with two caveats: it expects the source to separate trunk, branches and leaves by material, and fronds are long, thin and radial, so blob clustering would cut them across. A palm needs one card per frond along its length, which is a different clustering rule in `art/trees/page.js`, not a new tool.
+
+**More trees.** Tree Small 02 and Island Tree 02 should bake with a new entry in `inputs.json` if their materials split the same way; neither was tried.
+
 ## Next, in order
 
 0. Give beach tiles a distance-to-water value and a fall toward the sea, then the tide line.
-1. Bring draw calls back down: the understory layers add about 17 calls a view.
+1. Bring draw calls back down: the understory layers add about 17 calls a view, and baked trees add 30–67 in Santa Monica (step nine). Batch the residential blocks' stand-ins into one mesh per district, or drop their shadow pass.
 2. Beach detail: wrack line, footprints and sparse props through the sand shader and scatter.
-3. Plant cards: denser, lit cards or low-poly models near the camera. A baked Jacaranda is the candidate (step eight).
+3. Trees: sharper leaves under 8 m (a 4K leaf source or a third detail level), matched tone against the plates, a second species, and the other planters that still hardcode plate numbers (`src/crossRoads.js` and the boulevard verge). Shrub cards are untouched.
 4. Café block and car park surfaces; flat roofs, kerbs and brick on trim and returns (step seven).
 5. Re-capture all seven views at dawn, noon, dusk and night, then apply the recipes along the route.

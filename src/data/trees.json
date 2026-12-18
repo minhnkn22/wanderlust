@@ -1,0 +1,155 @@
+{
+ "jacaranda": {
+  "id": "jacaranda",
+  "version": 1,
+  "generator": "art/trees/bake.mjs",
+  "frame": "metres, +Y up, trunk foot at the origin, as modelled",
+  "license": "CC0 1.0 Universal",
+  "source": {
+   "page": "https://polyhaven.com/a/jacaranda_tree",
+   "authors": "Rico Cilliers (all), Rob Tuytel (guidance)",
+   "triangles": 3863832,
+   "parts": {
+    "branches": {
+     "triangles": 1231286,
+     "vertices": 919844,
+     "min": [
+      -12.889074325561523,
+      2.2754554748535156,
+      -9.659333229064941
+     ],
+     "max": [
+      11.28077507019043,
+      19.267589569091797,
+      9.080706596374512
+     ]
+    },
+    "trunk": {
+     "triangles": 230112,
+     "vertices": 121378,
+     "min": [
+      -3.486842155456543,
+      -0.146615132689476,
+      -3.8195481300354004
+     ],
+     "max": [
+      5.367859363555908,
+      10.20097827911377,
+      2.6690657138824463
+     ]
+    },
+    "leaves": {
+     "triangles": 2402434,
+     "vertices": 2639274,
+     "min": [
+      -12.92025089263916,
+      2.102717399597168,
+      -9.953813552856445
+     ],
+     "max": [
+      11.496798515319824,
+      19.3222599029541,
+      9.200760841369629
+     ]
+    }
+   }
+  },
+  "height": 19.439,
+  "bounds": {
+   "min": [
+    -13.002,
+    -0.03,
+    -9.577
+   ],
+   "max": [
+    11.415,
+    19.439,
+    9.577
+   ]
+  },
+  "crown": {
+   "centre": [
+    -0.793,
+    10.829,
+    0
+   ],
+   "radii": [
+    12.209,
+    8.61,
+    9.577
+   ]
+  },
+  "footRadius": 1.512,
+  "stemRadius": 0.836,
+  "wood": {
+   "triangles": 2555,
+   "vertices": 1537,
+   "trunk": 1114,
+   "boughs": 1441,
+   "trunkError": 0.00873,
+   "boughError": 0.00254
+  },
+  "cards": {
+   "count": 300,
+   "triangles": 600,
+   "clusters": 150,
+   "textures": 14,
+   "coverage": [
+    0.303,
+    0.164,
+    0.298,
+    0.184,
+    0.217,
+    0.117,
+    0.237,
+    0.156,
+    0.303,
+    0.292,
+    0.379,
+    0.283,
+    0.314,
+    0.254
+   ]
+  },
+  "far": {
+   "triangles": 4,
+   "coverage": [
+    0.316,
+    0.361
+   ]
+  },
+  "triangles": 3155,
+  "atlas": {
+   "colour": [
+    2048,
+    2048
+   ],
+   "normal": [
+    1024,
+    1024
+   ],
+   "far": [
+    1024,
+    512
+   ]
+  },
+  "outputs": {
+   "jacaranda.bin": {
+    "bytes": 46043,
+    "sha256": "2e6a5316723d0c1620ff4866ef1f1dcb400b612d68ba05aaf1f6bedf29c61b50"
+   },
+   "jacaranda.webp": {
+    "bytes": 562940,
+    "sha256": "8546337b7a9e9264bb4534b5f7698429ed3b56c9127abe34b1a762d325325ff6"
+   },
+   "jacaranda_n.webp": {
+    "bytes": 124004,
+    "sha256": "78d7164abc77fe30c78ea955ec567f76ebe816747be54c8268036c906b0f5acd"
+   },
+   "jacaranda_far.webp": {
+    "bytes": 74342,
+    "sha256": "124300c00289d181303275b64c5bca28f03d81555ff37a13d230d168ee9f5081"
+   }
+  }
+ }
+}

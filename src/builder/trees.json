@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "note": "Tree species any region can place by id through grove.at(x, y, z, h, hue, id), a streetTrees species or a street planting profile. `model` names a baked entry in src/data/trees.json (art/trees/bake.mjs). `heightFactor` and `height` turn the caller's plate height into the tree's height in metres. `near` is the distance in metres inside which the card model is drawn; beyond it, and on Light graphics, the tree is its two-plate stand-in. `plate` is the chaparral atlas tree it replaces when baked trees are switched off for comparison.",
+  "species": {
+    "jacaranda": {
+      "label": "Jacaranda",
+      "model": "jacaranda",
+      "heightFactor": 1.45,
+      "height": [8, 11],
+      "near": 45,
+      "tone": 1.65,
+      "plate": 0,
+      "evidence": "Form and leaf colour come from the Poly Haven model. Planted height, tone and the absence of blossom are invented; no Santa Monica street survey was used."
+    }
+  }
+}

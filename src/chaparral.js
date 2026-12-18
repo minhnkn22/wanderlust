@@ -5,6 +5,8 @@ import { leafTint } from './leafTint'
 import * as T from 'three'
 import { seconds, seaWind } from './weather'
 import atlas from './assets/chaparral.webp?inline'
+import { bakedTrees, specimens } from './treeCards'
+import { treeSpecies } from './builder/trees.js'
 
 const map = new T.TextureLoader().load(atlas)
 map.colorSpace = T.SRGBColorSpace
@@ -87,6 +89,7 @@ export function grove(group, r, near = false, ground) {
     color = [],
     normals = [],
     indices = []
+  let trees
   function layer(x, y, z, h, width, type, offset, warmth, tint, hue) {
     const tree = type < 4
     const dry = (3 - (tint & 7)) * 0.25
@@ -144,6 +147,20 @@ export function grove(group, r, near = false, ground) {
     const angle = r() * Math.PI,
       scale = 0.43 + 0.17 * r(),
       warmth = r()
+    // A species id places a baked tree. The three draws above are spent
+    // either way, so neighbouring plants keep their shapes.
+    if (typeof type === 'string') {
+      const species = treeSpecies(type)
+      if (!species) throw Error('Unknown tree species ' + type)
+      if (bakedTrees()) {
+        // Groves under one parent share a batch, so a district's street
+        // trees cost one stand-in draw however many groves planted them.
+        trees ??= group.userData.treeBatch ??= specimens(group)
+        trees.at(type, x, y, z, h, angle * 2, hue * (0.92 + 0.16 * warmth))
+        return
+      }
+      type = species.plate
+    }
     const tint = leafTint(x, z)
     if (ground && type === 5 && h > 2.23) type = 4
     const w = h * aspect[type] * scale
@@ -180,6 +197,7 @@ export function grove(group, r, near = false, ground) {
     }
   }
   function build() {
+    trees?.build()
     if (!positions.length) return
     const g = new T.BufferGeometry()
     for (const [name, a, n] of [
