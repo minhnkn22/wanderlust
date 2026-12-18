@@ -66,7 +66,7 @@ The personal edition also uses CC0 MakeHuman head geometry, four face textures a
 - **Scale and frame.** Garments are in pattern space (the units of `art/pattern-rig.json`, Y up, facing +Z, feet at Y 0) with the figure's 65-joint order, four weights per vertex. Hair, teeth and tongue are in head coordinates in the existing cut layout (`headGeometry` in `src/identity.js`).
 - **Use.** `wear(skin, { top, bottom, shoes, shirt, dye, skin })` in `src/garb.js` merges the chosen pieces into one skinned mesh and leaves out the figure's own part for each covered slot. `outfits` in the catalog is plain data. Hair is chosen with `userData.cut(style, tint)` on a head; styles 3 to 10 are the new cuts.
 - **Cost.** 1.41 MB on disk in 40 files, the largest 91 kB. The 36 files the game loads are 1.33 MB and are inlined like the other character assets, so the bundle grows by roughly 1.8 MB. An outfit is one extra draw call and 8,700 to 12,200 triangles per person; the figure it partly replaces is 16,856. A head carries ten hidden hair meshes and draws one. No level of detail yet.
-- **Not wired.** `teeth.bin`, `teeth.webp`, `tongue.bin` and `tongue.webp` are converted for the face work and are not imported by the game.
+- **Not wired.** `teeth.bin`, `teeth.webp`, `tongue.bin` and `tongue.webp` are a higher-detail alternative to the helper teeth from `art/mouth.py`. The game does not import them.
 
 ## Candidates for the next passes
 

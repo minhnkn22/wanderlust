@@ -68,7 +68,27 @@ Honest reading: brows and eyes now read as features of the face and the lids mov
 
 Checks: `node lab/express.test.mjs` (in `npm run lab:check`) covers vertex order, balance, lid travel of 10.5 mm and movement direction. `node lab/frames.mjs`, `node lab/creator.mjs`, `node lab/opening.mjs` and the production build pass. Viewed in the creator, the café seat and the Motion Lab. Pedestrian faces at street distance were not inspected closely.
 
-## Step three: fitted hair, garments and shoes
+### Teeth and tongue
+
+![](people/teeth.webp)
+
+`art/mouth.py` takes the base mesh's own teeth and tongue helper groups (362 vertices, 4,782 bytes) and the jaw unit's offsets, so the lower set opens with the mouth. Roots above the gum line are clipped in the shader. The teeth read as a plain band with no gaps between them, and they are not refitted when a face is sculpted or uses the two alternative head shapes. `node lab/express.test.mjs` checks that they sit behind the lips and follow the jaw.
+
+### Skin
+
+The skin shader now lowers roughness on the forehead, nose and cheekbones and adds a fine procedural pore normal that fades with distance. In the creator's soft light the difference is barely visible in captures, so treat this as unproven until it is seen under hard sun on real hardware.
+
+## Step three: standing idle
+
+Standing people used to hold one pose with a small metronomic sway and head shake. The shared `pose()` in `src/walker.js` now settles the weight on one leg, dwells, then shifts to the other; the pelvis tilts, the spine counters it and the planted feet stay locked through the existing leg solve. The chest and shoulders breathe continuously, harder under effort. Every body runs on its own clock, derived from its tone, slot and name, so a queue does not move in step. The Motion Lab has a seventh take, Stand, to inspect it.
+
+![Five moments of the standing idle](people/standing-idle.webp)
+
+This is procedural, not captured motion. The free CMU captures could not be downloaded in this workspace. The shift is deliberately small and the arms still hang stiffly away from the body, which is now the most visible weakness of a standing person. Fingers do not move.
+
+`lab/human.mjs` checks the seated ankle height. It still expected 10.2 cm from the earlier body and had been failing since the measured figure arrived; the measured ankle centre is 8.1 cm and the check now says so.
+
+## Step four: fitted hair, garments and shoes
 
 Each pair shows the same view with `&wear=off` above and the new wardrobe below. Software rendering, `?lab=wardrobe`.
 
@@ -99,7 +119,7 @@ Honest reading:
 - Hair cards are alpha-tested with no sorting or anisotropic highlight; the afro and cropped styles look flat at portrait distance. Style 0, the older cropped cap, still looks like a painted skull cap.
 - Wool trousers turn almost black with the darker trouser colours. No normal maps are shipped, so denim seams and knit ribs are painted only.
 - The player keeps procedural hair and tailored clothes. The new cuts are not offered in the creator: the player head is sculpted and tinted through different code, and adding them means editing the face code that is being changed in parallel.
-- Teeth and tongue are converted (`teeth.bin`, `tongue.bin`, 66 kB and 4 kB) in head coordinates but nothing loads them. Whether they sit correctly behind the lips of the sculpted heads is unknown.
+- The game's teeth come from `art/mouth.py` (base-mesh helpers, 4.8 kB). The modelled MakeHuman teeth and tongue are also converted here (`teeth.bin`, `tongue.bin`, 66 kB and 4 kB, with a texture) as a higher-detail alternative, but nothing loads them and their placement behind the lips was not checked. Delete them if they are not adopted.
 
 Checks: `node lab/wardrobe.test.mjs` (in `npm run lab:check`) covers licences and hashes in the inputs, file sizes under 150 kB, weights and joint indices against the figure's joint table, shoe soles within 5 mm of the ground after the stored fit, each piece's place on the body, left and right balance, hair crown height and length, and that any top, bottom and shoe combination, in any order, merges into one mesh. `node lab/wardrobeView.mjs` writes the pairs above. `node lab/figure.test.mjs`, `node lab/express.test.mjs`, `node lab/frames.mjs`, `node lab/creator.mjs`, `node lab/opening.mjs` and `npm run build` pass. Logs are in `records/runs/people/wardrobe-*.log`.
 

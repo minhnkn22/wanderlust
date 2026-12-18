@@ -145,6 +145,9 @@ export function walker(
     root = new T.Group(),
     byName = {}
   const player = tone === 0xffffff && !uniform
+  // Each body idles on its own clock so a queue never breathes in step.
+  let own = (tone % 977) * 0.071 + (fixed || 0) * 1.7
+  for (let i = 0; i < name.length; i++) own += name.charCodeAt(i) * 0.37
   const skin = new T.SkinnedMesh(
     player || fixed !== null ? (torso ??= headless(g)) : g,
     new T.MeshStandardMaterial({
@@ -404,6 +407,16 @@ export function walker(
     const load = jump?.load || 0,
       tuck = jump?.tuck || 0
     const hips = byName.Hips
+    // Standing idle: settle on one leg, dwell, then shift to the other.
+    // The planted feet stay locked, so the legs absorb the transfer.
+    const still =
+      (1 - stride) * (1 - Math.min(1, sit)) * (jump || boarding || door ? 0 : 1)
+    const settle =
+      still *
+      Math.tanh(
+        2.6 * Math.sin(0.19 * t + own) + 1.5 * Math.sin(0.123 * t + 2.1 * own),
+      )
+    const inhale = Math.sin(1.5 * t + own)
     // CMU walk / jog loops sampled by distance, matched to right heel strike.
     const track = (i) =>
       T.MathUtils.lerp(
@@ -414,13 +427,14 @@ export function walker(
     const legs = []
     hips.position.x =
       (track(12) * 1.04 - (0.012 - 0.007 * run) * Math.sin(phase)) * stride +
-      0.019 * Math.sin(0.92 * t) * (1 - stride)
+      0.006 * Math.sin(0.92 * t + own) * (1 - stride) +
+      0.021 * settle
     const bend =
       (0.042 + track(27) * 0.62 + 0.119 * run + effort * 0.1) * stride
     hips.rotation.set(
       bend + load * 0.21 + tuck * 0.07,
       track(6) * stride,
-      track(7) * stride * 0.84,
+      track(7) * stride * 0.84 + 0.034 * settle,
       'YXZ',
     )
     const invScale = 1 / skin.scale.x
@@ -540,13 +554,18 @@ export function walker(
       0.18 * flinch +
       0.009 * Math.sin(2.3 * t)
     byName.Spine.rotation.z =
-      (track(28) * 0.72 - lean * (0.11 + 0.15 * run)) * stride
+      (track(28) * 0.72 - lean * (0.11 + 0.15 * run)) * stride - 0.043 * settle
+    byName.Spine2.rotation.x = -(0.011 + 0.014 * effort) * inhale
     byName.Spine1.rotation.y = track(8) * stride * 0.39 + 0.114 * lean
     byName.Spine2.rotation.y =
       track(8) * stride * 0.61 + 0.024 * Math.sin(t * 1.85) + 0.096 * lean
     byName.Head.rotation.y =
       track(10) * stride +
-      0.073 * Math.sin(t * 1.2) +
+      0.026 * Math.sin(t * 1.2) +
+      still *
+        (0.07 * Math.sin(0.31 * t + own) +
+          0.04 * Math.sin(0.83 * t + 1.3 * own) -
+          0.05 * settle) +
       0.55 * flinch +
       0.43 * lean
     byName.Head.rotation.z =
@@ -578,7 +597,8 @@ export function walker(
       const flare = 0.185 + 0.32 * track(offset + 1) + 0.044 * run
       const shoulder = byName[side + 'Shoulder']
       shoulder.rotation.y = dir * swing * stride * 0.11
-      shoulder.rotation.z = dir * (0.012 + 0.018 * run) * stride
+      shoulder.rotation.z =
+        dir * ((0.012 + 0.018 * run) * stride + 0.014 * inhale)
       arm.rotation.set(
         0.08 * (1 - stride) + stride * (swing - 0.066 * run),
         -dir * 0.036,

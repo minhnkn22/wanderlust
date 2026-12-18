@@ -4,6 +4,10 @@
 
 GitHub accepted the source and tag. Its separate release upload endpoint rejected the attachments, so the preserved build and ZIP files have their own archive branch. Follow [the recovery instructions](BACKUP.md) to reconstruct and verify the originals. The checkpoint command only sends committed changes to the verified private repository.
 
+## People · standing idle
+
+Added a procedural standing idle to the shared body: dwell-and-shift weight transfer, pelvis tilt with spine counter, continuous breathing, per-body clocks, and a Stand take in the Motion Lab. Corrected the Motion Lab check's seated ankle height to the measured figure (8.1 cm). Checks: `npm test` passes every step up to `lab/districts.mjs`, which stops on a blocked external image host as before; `node check.mjs`, `node lab/human.mjs`, `node lab/stride.mjs` and `npm run build` pass. Not captured motion; arms remain stiff. No frame rate measured on real hardware. [Note](lab/people.md).
+
 ## Bush Street · baseline import
 
 This is the first Git snapshot of the working game. Earlier exports are preserved separately. The entries below summarize existing project evidence without inventing a prior commit timeline.
@@ -36,12 +40,16 @@ First step of the people upgrade. One CC0 MakeHuman hm08 body now serves the pla
 - **Checks.** `node lab/express.test.mjs` added to `npm run lab:check`. Figure, frames, creator, opening and build pass.
 - **Gaps.** Waxy skin, no teeth, unchanged hair, fixed catch light, one expression set for all face shapes. [Comparison and limits](lab/people.md).
 
+## Reference region · audit and understory
+
+Audited seven Santa Monica and Malibu views and ranked the weak points. Added a shared low-scrub layer on inland slopes, proven on Malibu, Gaviota and Point Mugu for 1–6% more triangles. Verges, beaches, plant cards and buildings are still open. Teeth, tongue and a skin sheen were added to faces. [Region note](lab/region.md) · [people note](lab/people.md).
+
 ## People · fitted hair, garments and shoes
 
 - **Decision.** Take modelled pieces from MakeHuman packs instead of improving the generated shells. Fit each proxy through the figure's own pattern-space solve, merge an outfit into one skinned mesh, and keep outfits as data. Hair reuses the existing head cut path.
 - **Source and rights.** MakeHuman system assets, Shirts 01 and Pants 01, CC0. Each file's own header was checked, because several files in the CC0 packs state AGPL3; those, CC BY files and files with no licence line were skipped. Hashes in `art/wardrobe-inputs.json`, table in [DATA.md](DATA.md).
 - **Checks.** `node lab/wardrobe.test.mjs` added to `npm run lab:check`. Figure, expression, frames, creator, opening and the production build pass. `npm test` result is in [the run logs](records/runs/people).
-- **Gaps.** Crude T-shirt, one body shape for all garments, rigid long hair, no level of detail or hardware frame rate, player hair unchanged, teeth converted but not wired. [Pairs and the full list](lab/people.md).
+- **Gaps.** Crude T-shirt, one body shape for all garments, rigid long hair, no level of detail or hardware frame rate, player hair unchanged, modelled teeth converted but not used. [Pairs and the full list](lab/people.md).
 
 ### Future entries
 
