@@ -236,7 +236,7 @@ Open, stated plainly:
 
 - These are 2010-era game characters. Close up the faces are flat and the hair is cards with hard alpha edges. Not photoreal.
 - The man's shirt is a buttoned collar shirt painted white, not a polo; the mesh has no polo. The repainted denim and beige are the source cloth's folds in a new colour, not a new fabric scan. The tank top stays purple and the tattoo and wristband stay.
-- With a ready-made character the barber and clothes shops have nothing to change; they say so and point to Custom figure. Bought items stay owned.
+- With a ready-made character the barber and clothes shops have nothing to change; they say so and offer **Use custom figure** in the fitting itself. Cancel keeps the ready-made character; saving keeps the custom figure. Bought items stay owned.
 - Courier pack, shore gear and held items are still attached to the hidden rig, whose proportions differ from the avatar's, so they can sit slightly off the body. Bridged hands stay open (fault above).
 - The companion and the driver seen through the windscreen are unchanged.
 - Checked in the lab view and the creator, and stepping out of the car in the game with the earlier variant; a long on-foot play pass on real hardware has not been done.

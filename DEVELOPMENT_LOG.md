@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## Regression suite · ready-made player and tree cards
+
+Three checks broke when the baked trees and the ready-made player arrived. `src/treeCards.js` called Vite's `import.meta.glob` at import, which plain Node checks of the houses, trees and wharf cannot run; both calls stay literal for Vite behind an `import.meta.env` test, and the build still carries all four Jacaranda files. `california.test.mjs` expected face options on the default character; it now saves a ready-made choice, then the custom figure with a face, then resets to the default. `lab/districts.mjs` found a real dead end: the barber and clothes shops offered a fitting with nothing in it. The fitting now has **Use custom figure**, which opens that shop's own options; Cancel keeps the ready-made character. The district check covers this in both shopping streets.
+
 ## Repository continuity
 
 GitHub accepted the source and tag. Its separate release upload endpoint rejected the attachments, so the preserved build and ZIP files have their own archive branch. Follow [the recovery instructions](BACKUP.md) to reconstruct and verify the originals. The checkpoint command only sends committed changes to the verified private repository.

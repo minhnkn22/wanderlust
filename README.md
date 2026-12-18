@@ -262,7 +262,7 @@ The opening 100 metres include a beach gateway on the left. Press **C** three ti
 
 ## Malibu • Personal edition
 
-Press **8** or choose **Customize driver & vehicle** from the pause menu. Drag the preview to rotate. Switch between portrait and full length to check your outfit. In Vehicle, change the current model's paint and zoom in on either California plate style. A single plate follows you between vehicles. Use up to seven letters, numbers or spaces. Empty plates revert to COAST. Press **Save look** to store the look in this browser. Press **Escape** to cancel. A saved trip restores the paint colors it recorded. New trip snapshots also include the plate and driver look.
+Press **8** or choose **Customize driver & vehicle** from the pause menu. Drag the preview to rotate. Switch between portrait and full length to check your outfit. In Vehicle, change the current model's paint and zoom in on either California plate style. A single plate follows you between vehicles. Use up to seven letters, numbers or spaces. Empty plates revert to COAST. Press **Save look** to store the look in this browser. Ready-made characters come with their own hair and clothes. To change those, choose **Custom figure**, or **Use custom figure** at a barber or clothes shop. Press **Escape** to cancel. A saved trip restores the paint colors it recorded. New trip snapshots also include the plate and driver look.
 
 Use **WASD** to move. Hold **arrow keys** or drag to pan continuously and tilt in any gameplay camera. **Home** resets the view. Looking around keeps highway assist engaged. Text fields and embedded apps can take keyboard focus. Click the scenery to return control to the game.
 

@@ -35,7 +35,7 @@ Add `?cast=off` to the game URL for the old passers-by. `?lab=rocketbox` is the 
 2. Guests ease over a third of a second between the seated clip and the bridged drinking pose; not yet captured in motion.
 3. Foot sliding is argued from measured stride, not measured on screen. No foot placement on slopes for walking people (street callers pass no ground function).
 4. Eight street avatars only, so repeats show. Avatars load after the first frames; about 10 MB in all, fetched on demand, not in the offline cache.
-9. With a ready-made player character the barber and clothes shops change nothing; held items, courier pack and shore gear still hang on the hidden rig and can sit off the avatar's body.
+9. A ready-made player character has no hair or clothes to change, so the barber and clothes shops offer a switch to the custom figure; held items, courier pack and shore gear still hang on the hidden rig and can sit off the avatar's body.
 5. Turn, start and stop clips are not used: the pose interface carries no intent.
 6. The library has no café or shop uniforms.
 8. Only `src/people.js` passes who a named person presents as (`presents` in the regional pack, values invented); other callers pick any avatar.

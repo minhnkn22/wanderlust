@@ -154,13 +154,27 @@ try {
         if(v.kind==='boutique')opt('top',customize.snapshot().owned.includes('top/2/'+customize.snapshot().jacket)?3:2)
         if(v.kind==='outlet')opt('denim',customize.snapshot().denim==='#ae8f66'?'#282936':'#ae8f66')
       }
-      tryOn();change();el('discardStyle').click()
-      checkShop(before===pack.cash,'cancel fitting')
-      tryOn();change()
+      // A ready-made character has no hair or clothes to change. The shop
+      // says so and offers the custom figure; leaving keeps the character.
+      // Start each street's first shop on the default character.
+      if(v===area.plan.shops[0])customize.restore({...customize.snapshot(),character:'pf'})
+      const look=customize.snapshot().character
+      const custom=()=>document.querySelector('#options [data-character=classic]')
+      const choices=()=>document.querySelectorAll('#options [data-style-option]').length
+      tryOn()
+      if(look!=='classic'){
+        checkShop(el('fixedLook')&&!choices()&&custom(),'ready-made fitting')
+        custom().click()
+      }
+      checkShop(!custom()&&choices(),'custom fitting')
+      change();el('discardStyle').click()
+      checkShop(before===pack.cash&&customize.snapshot().character===look,'cancel fitting')
+      tryOn();custom()?.click();change()
       const price=v.rates.hair||v.rates.top||v.rates.denim
       checkShop(!el('saveStyle').disabled,'available')
       el('saveStyle').click()
       checkShop(before-pack.cash===price,'price '+v.uid+' '+(before-pack.cash))
+      checkShop(customize.snapshot().character==='classic','keep custom figure')
       keys.add('KeyS')
       for(let j=0;j<120&&p.x<v.x+1.2;j++)advance(1)
       keys.delete('KeyS');advance(12)

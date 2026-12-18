@@ -528,12 +528,15 @@ export function studio(renderer, cars, modelIndex, finish, wallet) {
       // clothes are not options. The generated figure keeps every option.
       const fixed = draft.character !== 'classic'
       if (fixed) {
-        tab = 0
+        // A shop keeps its own tab for when the custom figure is tried on.
+        if (!shop) tab = 0
         for (const o of [...panel.children])
           if (!/^(SMALL|H2)$/.test(o.tagName)) o.remove()
       }
       const note = shop
-        ? 'This character comes as one piece. Choose Custom figure in your profile to change hair or clothes here.'
+        ? 'This character comes as one piece. Switch to your custom figure to change ' +
+          (shop.kind === 'barber' ? 'hair' : 'clothes') +
+          ' here.'
         : 'Hair, face and clothes come with this character. Choose Custom figure to build your own.'
       if (!shop && (fixed || tab === 0))
         (panel.querySelector('nav') ?? panel.querySelector('h2')).insertAdjacentHTML(
@@ -547,7 +550,14 @@ export function studio(renderer, cars, modelIndex, finish, wallet) {
               .join('') +
             '</fieldset>',
         )
-      if (fixed) panel.insertAdjacentHTML('beforeend', `<p id="fixedLook">${note}</p>`)
+      if (fixed)
+        panel.insertAdjacentHTML(
+          'beforeend',
+          `<p id="fixedLook">${note}</p>` +
+            (shop
+              ? '<button data-character="classic">Use custom figure</button>'
+              : ''),
+        )
     }
     el('naming').hidden = !!shop || car || tab !== 0
     if (!car && !shop && tab === 0 && draft.character === 'classic') {

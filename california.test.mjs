@@ -459,18 +459,33 @@ try {
   await page.locator('#discardStyle').click()
   assert.equal((await step()).paint, first.paint)
   await key('8')
+  // Ready-made characters have no face options. The custom figure does.
+  assert.equal(
+    await page
+      .locator('#options [data-character][aria-pressed=true]')
+      .getAttribute('data-character'),
+    'pf',
+  )
+  assert.equal(await page.locator('#options [data-style-option]').count(), 0)
+  await page.locator('#options [data-character=pm]').click()
+  await page.locator('#saveStyle').click()
+  const savedStyle = () =>
+    page.evaluate(() => JSON.parse(localStorage.getItem('coastline.style.v1')))
+  assert.equal((await savedStyle()).character, 'pm')
+  await key('8')
+  await page.locator('#options [data-character=classic]').click()
   await page.locator('#options [title="Kai"]').click()
   await page.locator('#styleStudio[open] #editCar').click()
   await page.locator('#plateText').fill('pch 101')
   await page.locator('#saveStyle').click()
-  const style = await page.evaluate(() =>
-    JSON.parse(localStorage.getItem('coastline.style.v1')),
-  )
+  const style = await savedStyle()
+  assert.equal(style.character, 'classic')
   assert.equal(style.face, 3)
   assert.equal(style.plate, 'PCH 101')
   await key('8')
   await page.locator('#resetStyle').click()
   await page.locator('#saveStyle').click()
+  assert.equal((await savedStyle()).character, 'pf')
   console.log('Driver, plate and paint save, cancel and reset')
   console.log('Driver exits and returns to Model Y')
   await page.locator('#satellite').click()

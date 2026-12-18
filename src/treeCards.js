@@ -14,16 +14,23 @@ import {
   treeSpecies,
 } from './builder/trees.js'
 
-const bins = import.meta.glob('./assets/trees/*.bin', {
-  query: '?inline&url',
-  import: 'default',
-  eager: true,
-})
-const images = import.meta.glob('./assets/trees/*.webp', {
-  query: '?inline',
-  import: 'default',
-  eager: true,
-})
+// Vite rewrites each glob call in place, so both must stay literal. Node's
+// geometry checks import this module through the grove without Vite, where
+// import.meta.env is absent; they never draw a baked tree.
+const bins = import.meta.env
+  ? import.meta.glob('./assets/trees/*.bin', {
+      query: '?inline&url',
+      import: 'default',
+      eager: true,
+    })
+  : {}
+const images = import.meta.env
+  ? import.meta.glob('./assets/trees/*.webp', {
+      query: '?inline',
+      import: 'default',
+      eager: true,
+    })
+  : {}
 
 // 1 draws card models near the camera. 0 (Light graphics, or the adaptive
 // setting's economy state) keeps trees already built on their stand-ins and
