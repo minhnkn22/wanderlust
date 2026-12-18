@@ -19,3 +19,5 @@ Blender bakes transformed normals, UVs and geometry in material batches. Positio
 Use `node art/compare.mjs overlook cockpit,,,3 daylight,15400,13` for selected Chromium renders in /tmp. Each argument is a filename stem followed by optional distance, hour, view and camera offset. Run with Chromium installed at /usr/bin/chromium.
 
 Run `sh art/pacific/build.sh` from the repository root after installing the npm dependencies to rebuild the sky crops and nursery atlas. This needs internet access, Blender 4.3, Python 3, ImageMagick and space for the intermediate files. The script prints its temporary working directory. The game loads the packaged WebP files directly.
+
+Run `python3 art/wardrobe.py /path/to/makehuman/makehuman/data /path/to/packs` to rebuild the fitted hair, garments and shoes in `src/assets/wear`. The packs and hashes are listed in `art/wardrobe-inputs.json`; see DATA.md.
