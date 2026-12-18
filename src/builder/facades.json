@@ -25,6 +25,12 @@
   "families": {
     "court": {
       "pitch": 3.62,
+      "surface": "plaster",
+      "masonry": {
+        "share": 0.16,
+        "surface": "brick",
+        "walls": ["#b47a66", "#a87466", "#bd8670", "#9c6f66"]
+      },
       "walls": [
         "#eddcca",
         "#e1ceac",
@@ -38,6 +44,8 @@
     },
     "tile": {
       "pitch": 3.08,
+      "surface": "plaster",
+      "roof": "clay",
       "walls": [
         "#e5b8a1",
         "#e8d3b5",
@@ -51,6 +59,12 @@
     },
     "sash": {
       "pitch": 2.77,
+      "surface": "plaster",
+      "masonry": {
+        "share": 0.2,
+        "surface": "brick",
+        "walls": ["#a87466", "#9c6f66", "#b47a66"]
+      },
       "walls": [
         "#96aaaa",
         "#e7dfce",
@@ -64,6 +78,7 @@
     },
     "board": {
       "pitch": 3.2,
+      "surface": "plain",
       "walls": [
         "#ac9280",
         "#b9c5c0",
@@ -77,6 +92,7 @@
     },
     "steel": {
       "pitch": 5.5,
+      "surface": "plain",
       "walls": ["#bdb7a7", "#b7bebc", "#b3a699", "#abc0c1", "#a89989"],
       "caps": ["#525a5d", "#665d50", "#4e5558"],
       "awnings": ["#4f5559"]

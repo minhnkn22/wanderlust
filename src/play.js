@@ -188,6 +188,7 @@ import { kiosk, nearestStop } from './services'
 import { trackingRig, photograph } from './tracking'
 import { wheelSpray } from './spray'
 import { drivingLights } from './environment'
+import { scanDetail } from './finishes.js'
 import './style.css'
 import { classic } from './main'
 import * as T from 'three'
@@ -6426,6 +6427,7 @@ function explore() {
   let sum = 0,
     count = 0
   function renderView() {
+    scanDetail(!(trip.graphics === 2 || (trip.graphics === 0 && economyMode)))
     present(
       scene,
       camera,

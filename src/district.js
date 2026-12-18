@@ -189,7 +189,9 @@ export function addBuilding(
         point(0, h),
         point(1, h),
         point(1, 0),
-        plot && plot.seed % 2 === 0 ? { ...finish, family: 'board' } : finish,
+        plot && plot.seed % 2 === 0
+          ? { ...finish, family: 'board', surface: 'plain' }
+          : finish,
         Math.max(1, Math.round(L / finish.pitch)),
         floors,
         j,
@@ -224,7 +226,9 @@ export function addBuilding(
       }
       continue
     }
-    m.quad(point(0, 0), point(0, h), point(1, h), point(1, 0), tone)
+    if (finish && m.blank)
+      m.blank(point(0, 0), point(0, h), point(1, h), point(1, 0), finish)
+    else m.quad(point(0, 0), point(0, h), point(1, h), point(1, 0), tone)
     if (L < 2.6 || !detail) continue
     if (plot?.face?.i === j) {
       porch(plot, m, windows)
