@@ -1,5 +1,11 @@
 # Wanderlust development log
 
+## Engine Lab · Golden Gate Hotel
+
+Built [a playable split view and sequential renderer test](lab/engines/README.md) in a separate optional export. The shared block uses the existing Bush Street terrace, hotel, parked cars, player Model Y, clothed skinned traveler and sampled gait. The test page supplies one camera and controller to Three.js and Godot Web. Both import the same glTF bytes. Vehicle cornering and tire grip reuse production code. Lobby contact, the finite street and driving speed are test approximations. The production route and save system are unchanged.
+
+The lab exposed differences in material import, texture filtering, focus and animation reset. Enabled vertex paint and mipmap generation in the Godot runtime adapter, kept input in the host page, baked the garment dye and restored the idle skeleton after movement. The build checks for invalid geometry bounds and compressed payloads. No engine migration decision follows from software-only measurements. See [test evidence](records/runs/engines/).
+
 ## Repository continuity
 
 GitHub accepted the source and tag. Its separate release upload endpoint rejected the attachments, so the preserved build and ZIP files have their own archive branch. Follow [the recovery instructions](BACKUP.md) to reconstruct and verify the originals. The checkpoint command only sends committed changes to the verified private repository.

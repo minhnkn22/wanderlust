@@ -5,6 +5,10 @@
 - **Historical files — [archive/bush-street-01](https://github.com/minhnkn22/wanderlust/tree/archive/bush-street-01)**
 - **Home — [minhnkn22/wanderlust](https://github.com/minhnkn22/wanderlust) · private**
 
+## Optional engine comparison
+
+[Engine Lab](lab/engines/README.md) serves the Golden Gate Hotel block at `/compare/`. Run `npm run build:compare` after the game build to include it. The optional toolchain uses Godot 4.7.2 with its Web release template and the project's existing Three.js 0.187. The playable comparison shares steering, camera, walking inputs and glTF data. It isolates renderer and integration differences. Keep the main game in Three.js pending measurements on laptop hardware and a separate native gameplay trial. [Run evidence](records/runs/engines/).
+
 ## Start here
 
 Read [the vision](VISION.md), [engineering rules](AGENTS.md), [engine decision](ARCHITECTURE.md) and [world-building guide](WORLD_BUILDER.md). The [development log](DEVELOPMENT_LOG.md) links to evidence. [Backup and recovery](BACKUP.md) explains what to save and how to restore it.
