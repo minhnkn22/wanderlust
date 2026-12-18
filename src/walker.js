@@ -315,7 +315,14 @@ export function walker(
   }
   // Two-bone reach with the elbow biased down and away from the torso.
   const palms = []
-  function grip(item, side = 'Right', weight = 1, hold = false) {
+  // What each hand closes on this frame, in root space: the one description
+  // an avatar worn over this rig solves its own arm and fingers from.
+  const holds = []
+  // A worn avatar, once it has one: its mouth is where a rim or filter goes.
+  let dressed = null
+  function grip(item, side = 'Right', weight = 1, hold = false, round = null) {
+    if (round)
+      holds.push({ side, weight, at: round.at ?? item.clone(), ...round })
     const arm = byName[side + 'Arm'],
       fore = byName[side + 'ForeArm'],
       hand = byName[side + 'Hand']
@@ -413,6 +420,7 @@ export function walker(
     motion,
   ) {
     palms.length = 0
+    holds.length = 0
     if (soak) soak.value = Math.max(0, water, soak.value - 0.016 * dt)
     glance?.(t, lean, stride, phase, action, effort)
     const load = jump?.load || 0,
@@ -747,6 +755,7 @@ export function walker(
       )
     }
     const lips = () =>
+      dressed?.mouth?.(new T.Vector3()) ??
       root.worldToLocal(
         byName.Head.localToWorld(new T.Vector3(0, 0.041, 0.121)),
       )
@@ -863,6 +872,10 @@ export function walker(
           'Right',
           ease(action.pct, 0, 0.15) * (1 - ease(action.pct, 0.9, 1)),
           'cup',
+          {
+            up: new T.Vector3(0, 1, 0).applyQuaternion(q),
+            radius: cup.userData.radius ?? 0.036,
+          },
         )
         continue
       }
@@ -877,19 +890,14 @@ export function walker(
         0,
         0.08 * (1 - sip) + (0.073 * lean + 0.026 * Math.cos(phase)) * sway,
       )
-      const height =
-        key === 'water'
-          ? 0.12
-          : key === 'coffee'
-            ? 0.09
-            : key === 'meal'
-              ? 0.013
-              : 0
+      // Rim height and lip edge come from the thing's own definition.
+      const shape = obj.userData.hold
+      const height = shape?.rim ?? (key === 'meal' ? 0.013 : 0)
       const contact = lips().sub(
         new T.Vector3(
           0,
           height,
-          key === 'meal' ? -0.045 : key === 'coffee' ? -0.026 : -0.006,
+          shape ? -shape.lip : key === 'meal' ? -0.045 : -0.006,
         ).applyQuaternion(obj.quaternion),
       )
       if (key === 'food') {
@@ -903,7 +911,7 @@ export function walker(
           .set(
             // Carried at the waist with a bent elbow, not down at the hip.
             -0.16 - 0.082 * sit + (0.034 + 0.082 * sit) * held,
-            1.06 - 0.29 * sit + held * (0.089 - 0.03 * sit),
+            (dressed?.carry ?? 1.06) - 0.29 * sit + held * (0.089 - 0.03 * sit),
             0.265 - 0.04 * sit + (0.081 + 0.04 * sit) * held,
           )
           .lerp(contact, sip)
@@ -915,7 +923,7 @@ export function walker(
         if (key === 'meal')
           obj.scale.setScalar(0.61 + 0.13 * (action.initial - g.progress))
       }
-      grip(obj.position, 'Right', 1, drink ? 'cup' : 'small')
+      grip(obj.position, 'Right', 1, drink ? 'cup' : 'small', round(obj))
     }
     if (bites.water) {
       const at = animateDrink(
@@ -925,9 +933,24 @@ export function walker(
         new T.Vector3(0.146, 1.126 - 0.26 * sit, 0.299),
       )
       if (g.left && action.kind !== 'food' && !liftedCup(action))
-        grip(at, 'Left', g.left, 'small')
+        grip(at, 'Left', g.left, 'small', {
+          up: new T.Vector3(0, 1, 0).applyQuaternion(bites[action.kind].quaternion),
+          radius: 0.015,
+        })
     }
     settleHands()
+  }
+  // A held thing's round surface from its own definition, in root space.
+  function round(obj) {
+    const shape = obj.userData.hold
+    if (!shape) return null
+    const up = new T.Vector3(0, 1, 0).applyQuaternion(obj.quaternion)
+    return {
+      up,
+      radius: shape.radius,
+      at: obj.position.clone().addScaledVector(up, shape.at),
+      thing: obj,
+    }
   }
   function settleHands() {
     for (const { hand, rotation, weight } of palms)
@@ -965,14 +988,15 @@ export function walker(
     new URLSearchParams(location.search).get('cast') !== 'off'
   ) {
     // Standing heights in root space, whatever pose the rig is in now.
-    const rig = {
+    const rig = (dressed = {
       root,
       bones: byName,
       skin,
       cover,
+      holds,
       hip: bones[0][3] * skin.scale.x,
       ankle: bones.find((b) => b[0] === 'LeftFoot')[3] * skin.scale.x,
-    }
+    })
     let drive,
       worn,
       last = [0, 0, 0]
@@ -1028,5 +1052,5 @@ export function walker(
     resync = () => drive?.sync()
     waiting = () => !skin.material.visible && !drive
   }
-  return { root, pose: act, bones: byName, grip: reach, skin, cover, sync: () => resync?.(), waiting: () => !!waiting?.() }
+  return { root, pose: act, bones: byName, grip: reach, skin, cover, holds, held: bites, worn: () => dressed?.cast ?? null, sync: () => resync?.(), waiting: () => !!waiting?.() }
 }

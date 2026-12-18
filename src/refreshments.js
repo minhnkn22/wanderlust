@@ -69,6 +69,8 @@ export function snackRack(parent) {
       tab.add(tail)
       o.userData.tab = tab
       ring(o, -0.074, 0.004, 0.033, 0.033, colors.paper)
+      // Where a hand closes on it and where lips meet it, in its own metres.
+      o.userData.hold = { radius: 0.039, at: -0.004, rim: 0.09, lip: 0.026 }
     } else if (kind === 'water') {
       const pet = new T.MeshPhysicalMaterial({
         color: 0xcbeafa,
@@ -112,7 +114,11 @@ export function snackRack(parent) {
         cap.add(rib)
       }
       ring(cap, 0.009, 0.001, 0.012, 0.012, 0x1b6cae)
-      Object.assign(o.userData, { liquid, cap })
+      Object.assign(o.userData, {
+        liquid,
+        cap,
+        hold: { radius: 0.036, at: -0.012, rim: 0.12, lip: 0.006 },
+      })
     } else if (kind === 'food') {
       const chip = new T.Mesh(
         new T.SphereGeometry(0.032, 20, 8),

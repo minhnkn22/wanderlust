@@ -1,5 +1,11 @@
 # Wanderlust development log
 
+## People · hands that hold a drink, solved on the avatar's own arm
+
+Cause of the bent wrist: a held coffee or water took the whole avatar off its captured clips and onto the hidden rig's pose, with the cup placed for the rig's proportions. The avatars' shoulders sit 13 to 20 cm higher than the rig's, so the arm ran nearly straight down to a cup at the rig's waist with the hand cocked 57 to 66 degrees sideways to keep it upright, and a raised rim stopped 11 to 27 cm short of the avatar's mouth.
+
+`src/hold.js` closes a hand on a round thing from the wearer's own measured arm, palm and fingers. It searches the side the hand comes from and the elbow's swing for the straightest wrist, shares the hand's turn with the forearm, and closes each finger until it touches. `src/walker.js` records what each hand holds (`holds`) and asks a worn avatar for its mouth and its carry height; `performer` in `src/cast.js` keeps the body on its clips and solves only the holding arm. Measured after: wrist 12 to 17 degrees, palm on the surface, rim on the mouth. `npm run lab:hands` checks this for the default woman and man and fails on the replaced pose (`?hold=off`). See the end of [lab/people.md](lab/people.md).
+
 ## First character screen · the generated figure no longer shows through
 
 Three faults drew the old body on the first screen. It stood in until the avatar downloaded; a first choice that arrived after a second one switched the body back on under the newer avatar; and every change of character took the worn avatar off before the next was ready. `dress()` and the avatar bridge also shared one `visible` flag. `covered()` in `src/walker.js` now decides whether the generated body is drawn, using layers, and `dress()` only picks garments. The player's body is hidden from the moment an avatar is chosen, a worn avatar stays until the next is ready, and the stage says "Loading character…" while empty. If an avatar cannot load, the generated figure returns. Passers-by still swap when their avatar is ready.

@@ -6,6 +6,7 @@ import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import facts from './data/rocketbox.json' with { type: 'json' }
 import { phaseRate } from './gait.js'
+import { limb, grasp, release } from './hold.js'
 
 const files = import.meta.glob('./assets/rocketbox/*', {
   query: '?url',
@@ -329,6 +330,18 @@ export async function standIn(rig, key, wear) {
   rig.cast = { model, sync, key }
   // Take the avatar off; whoever wears it decides what shows instead.
   sync.remove = () => root.remove(model)
+  // Only the head and neck, part way: for a clip-driven body whose head
+  // should still do what the rig's head is doing (tipping back to drink).
+  const heads = links.filter(({ bone }) => /_(Neck|Head)$/.test(bone.name))
+  sync.look = (k) => {
+    skin.updateMatrixWorld(true)
+    root.getWorldQuaternion(base).invert()
+    for (const { source, bone, rest } of heads) {
+      source.getWorldQuaternion(hold).premultiply(base).multiply(rest)
+      bone.parent.getWorldQuaternion(parent).premultiply(base).invert()
+      bone.quaternion.slerp(parent.multiply(hold), k)
+    }
+  }
   return sync
 }
 
@@ -464,8 +477,69 @@ export async function performer(rig, key, wear) {
     if (o !== model && !o.isMesh)
       bonesAtRest.push([o, o.position.clone(), o.quaternion.clone()])
   })
+  // Hands that hold a drink are solved on the avatar's own arm over the
+  // clip, so the body keeps its captured motion while it carries and sips.
+  const arms = { Left: limb(root, theirs, 'L'), Right: limb(root, theirs, 'R') }
+  for (const arm of Object.values(arms))
+    if (arm) Object.assign(arm, { fade: 0, last: null })
+  rig.cast.arms = arms
+  const lip = [theirs.Bip01_MUpperLip, theirs.Bip01_MBottomLip]
+  const mouthAt = new T.Vector3()
+  // Where a rim or a filter meets this face, in the rig's root space.
+  if (lip[0] && lip[1])
+    rig.mouth = (out) =>
+      root.worldToLocal(lip[0].getWorldPosition(out).add(lip[1].getWorldPosition(step)).multiplyScalar(0.5))
+  // A carried drink rides at this wearer's own elbow height, forearm level.
+  rig.carry = arms.Right
+    ? root.worldToLocal(arms.Right.upper.getWorldPosition(new T.Vector3())).y - arms.Right.a - 0.05 * arms.Right.size
+    : undefined
+  const drinks = (k) => k === 'coffee' || k === 'water'
+  // `?hold=off` shows the whole-body bridged pose this replaced, for
+  // comparison in the lab and to prove the hands check can fail.
+  const overlay = new URLSearchParams(globalThis.location?.search).get('hold') !== 'off'
+  if (!overlay) delete rig.mouth, delete rig.carry
+  const smooth = (x) => x * x * (3 - 2 * x)
+  function holdDrink(action, dt) {
+    // The head follows the rig's drinking head while the action runs.
+    const pct = action?.pct ?? 0
+    const tip = action ? smooth(Math.min(1, pct / 0.14, (1 - pct) / 0.12)) : 0
+    if (tip > 0.001) sync.look(tip)
+    rig.mouth?.(mouthAt)
+    for (const [name, arm] of Object.entries(arms)) {
+      if (!arm) continue
+      const hold = rig.holds?.find((h) => h.side === name && h.weight > 0.001 && h.radius)
+      const bones = [arm.upper, arm.fore, arm.hand, ...arm.fingers.flatMap((f) => f.steps.map((s) => s.bone))]
+      if (hold) {
+        arm.fade = dt > 0 ? Math.min(1, arm.fade + dt / 0.25) : 1
+        const near = 1 - Math.min(1, hold.at.distanceTo(mouthAt) / 0.3)
+        const got = grasp(
+          arm,
+          { at: hold.at, up: hold.up, radius: hold.radius, mouth: mouthAt, sip: near },
+          hold.weight * smooth(arm.fade),
+          dt,
+        )
+        // An arm too short for where the rig put it: the thing comes to the hand.
+        if (hold.thing && hold.weight === 1 && arm.fade === 1 && got.miss.lengthSq() > 1e-6)
+          hold.thing.position.add(got.miss)
+        arm.last ??= bones.map(() => new T.Quaternion())
+        bones.forEach((b, i) => arm.last[i].copy(b.quaternion))
+      } else letGo(arm, bones, dt)
+    }
+  }
+  // A hand that has just let go eases back to the clip.
+  function letGo(arm, bones, dt) {
+    if (!arm.fade || !arm.last) return
+    arm.fade = dt > 0 ? Math.max(0, arm.fade - dt / 0.25) : 0
+    if (!arm.fade) return release(arm)
+    bones ??= [arm.upper, arm.fore, arm.hand, ...arm.fingers.flatMap((f) => f.steps.map((s) => s.bone))]
+    bones.forEach((b, i) => b.quaternion.slerp(arm.last[i], smooth(arm.fade)))
+  }
   const tau = Math.PI * 2
-  pose.remove = sync.remove
+  pose.remove = () => {
+    delete rig.mouth
+    delete rig.carry
+    sync.remove()
+  }
   pose.sync = sync
   // Clips and the bridged pose differ, so a change of mode is eased over
   // a third of a second from the pose last shown, not cut.
@@ -500,10 +574,16 @@ export async function performer(rig, key, wear) {
     // The pack only matters during an action; a jump state object is
     // passed every frame and counts only while it is doing something.
     const leaping = jump && (jump === true || jump.air || jump.load || jump.tuck || jump.perch)
+    // A drink in the hand rides on the clips; anything else the clips do
+    // not cover takes the whole body to the bridged pose.
+    const holding = overlay && (action ? drinks(action.kind) : drinks(carry))
     const plain =
-      !action && !carry && !smoking && !flinch && !door &&
+      (holding || (!action && !carry)) && !smoking && !flinch && !door &&
       !boarding && !leaping && !moved && !(water > 0.05)
-    if (!plain) return void sync()
+    if (!plain) {
+      for (const arm of Object.values(arms)) if (arm) release(arm), (arm.fade = 0)
+      return void sync()
+    }
     for (const [o, p, r] of bonesAtRest) {
       o.position.copy(p)
       o.quaternion.copy(r)
@@ -559,6 +639,8 @@ export async function performer(rig, key, wear) {
         )
       }
     }
+    if (holding) holdDrink(action, a[10] || 0)
+    else for (const arm of Object.values(arms)) if (arm) letGo(arm, null, a[10] || 0)
     return true
   }
 }

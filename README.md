@@ -498,3 +498,5 @@ Open Travel with **T**, then the highway mile picker. Choose **Gaviota to San Lu
 Use `npm run lab:central` for the before-and-after gallery with regional photographs, `npm run test:central` for the two long simulations, and `npm run test:tunnel` for the rainy drive through Gaviota.
 
 Use `npm run lab:first-look` after changing characters, clothing or avatar loading. It delays, reorders and fails the avatar downloads on the first character screen, and checks that the generated figure is never drawn with a ready-made one.
+
+Use `npm run lab:hands` after changing how a person holds something. It measures the default woman and man holding a coffee and a water bottle, standing, walking, seated and drinking: wrist angle, palm and fingertips on the surface, rim at the mouth and elbow height. It also measures the whole-body pose this replaced (`?hold=off`), which must fail the same limits. `REVIEW=<folder>` saves the views; `node lab/handsView.mjs <folder>` captures the same hands in the real game and the driver's seat.

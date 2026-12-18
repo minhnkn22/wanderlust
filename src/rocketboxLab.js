@@ -6,6 +6,7 @@ import { dress } from './identity'
 import { wear, undress, outfits } from './garb'
 import facts from './data/rocketbox.json' with { type: 'json' }
 import { avatar, clip, applyClip, standIn, castKeys, presents } from './cast.js'
+import { limb, reading } from './hold.js'
 
 export async function rocketboxLab() {
   const q = new URLSearchParams(location.search)
@@ -74,9 +75,12 @@ export async function rocketboxLab() {
     }
   // &set=player: the player's figure as the game makes it, standing and
   // walking, wearing &as=<character> (default: the data's player choice).
+  // &carry=coffee|water puts a drink in the hand; &act=0..1 is how far
+  // through drinking it they are; &sit=1 seats the standing one; &one=1
+  // shows only the first figure; &phase= sets the walker's stride.
   if (q.get('set') === 'player') {
     dress({ character: q.get('as') ?? facts.player })
-    for (const walking of [false, true]) {
+    for (const walking of q.has('one') ? [q.has('walk')] : [false, true]) {
       const rig = walker()
       rig.walking = walking
       row.push(rig.root)
@@ -125,9 +129,56 @@ export async function rocketboxLab() {
     o.rotation.y = yaw
     scene.add(o)
   })
-  const frame = { full: [0.95, 2.25], head: [1.62, 0.55], torso: [1.2, 1.0], hand: [1.0, 0.75] }[
-    shot
-  ]
+  const frame = {
+    full: [0.95, 2.25],
+    head: [1.62, 0.55],
+    torso: [1.2, 1.0],
+    hand: [1.0, 0.75],
+    arm: [1.22, 0.62],
+    sip: [1.42, 0.62],
+  }[shot]
+  // &frame=height,span,across frames any part: centre height, metres
+  // shown top to bottom, and the centre's sideways offset.
+  const [aimY, span, aimX = 0] = q.get('frame')?.split(',').map(Number) ?? frame
+  // What the shown hands measure, for lab/hands.test.mjs: wrist angles,
+  // palm and fingertips against the drink, the rim against the mouth.
+  const up = new T.Vector3()
+  globalThis.handsProbe = () =>
+    street.map((rig) => {
+      const cast = rig.worn()
+      const model = cast?.model
+      if (!model) return null
+      const bones = {}
+      model.traverse((o) => (bones[o.name] = o))
+      const at = (o) => rig.root.worldToLocal(o.getWorldPosition(new T.Vector3()))
+      const [kind, thing] = Object.entries(rig.held).find(([, o]) => o.visible) ?? []
+      const shape = thing?.userData.hold
+      const out = { key: cast.key, kind }
+      for (const side of ['L', 'R']) {
+        const me = limb(rig.root, bones, side)
+        let target = null
+        if (side === 'R' && shape) {
+          up.set(0, 1, 0).applyQuaternion(thing.quaternion)
+          target = { at: thing.position.clone().addScaledVector(up, shape.at), up: up.clone(), radius: shape.radius }
+          const mouth = at(bones.Bip01_MUpperLip).add(at(bones.Bip01_MBottomLip)).multiplyScalar(0.5)
+          const rim = thing.position.clone().add(new T.Vector3(0, shape.rim, -shape.lip).applyQuaternion(thing.quaternion))
+          out.rim = rim.distanceTo(mouth)
+          out.tilt = Math.acos(Math.min(1, up.y))
+        }
+        const r = reading(me, target)
+        out[side] = {
+          bend: r.bend,
+          flex: r.flex,
+          deviation: r.deviation,
+          twist: r.twist,
+          elbowRise: r.elbow.y - r.shoulder.y,
+          palm: r.palm,
+          along: r.along,
+          tips: r.tips,
+        }
+      }
+      return out
+    })
   const width = (row.length - 1) * gap
   let frames = 0
   const clock = new T.Clock()
@@ -135,17 +186,29 @@ export async function rocketboxLab() {
     const live = q.has('play') ? clock.getElapsedTime() : 0
     for (const [model, source] of mixers)
       applyClip(model, source, ((time + live) / source.duration) % 1)
+    const drink = q.get('carry'),
+      pct = q.has('act') ? +q.get('act') : null
     for (const rig of street)
       rig.pose(
         time + live,
-        rig.walking ? (time + live) * 5 : 0,
+        rig.walking ? +(q.get('phase') ?? (time + live) * 5) : 0,
         rig.walking ? 1 : 0,
         rig.walking ? +(q.get('run') ?? 0) : 0,
-        null,
-        null,
+        drink && pct !== null
+          ? { kind: drink, prop: drink, pct, first: false, initial: drink === 'water' ? 375 : 2, name: 'Drinking' }
+          : null,
+        drink,
         false,
         0,
         rig.walking ? 0 : +(q.get('sit') ?? 0),
+        0,
+        0,
+        null,
+        0,
+        0,
+        null,
+        0,
+        { sips: 2, ml: 375 },
       )
     const act = q.get('bridge')
     for (const [rig, sync] of worn) {
@@ -173,11 +236,11 @@ export async function rocketboxLab() {
     camera.aspect = aspect
     const k = Math.tan((camera.fov * Math.PI) / 360)
     camera.position.set(
-      0,
-      frame[0],
-      Math.max(frame[1] / 2 / k, (width + 0.9) / 2 / k / aspect),
+      aimX,
+      aimY,
+      q.has('frame') ? span / 2 / k : Math.max(span / 2 / k, (width + 0.9) / 2 / k / aspect),
     )
-    camera.lookAt(0, frame[0], 0)
+    camera.lookAt(aimX, aimY, 0)
     camera.updateProjectionMatrix()
     renderer.render(scene, camera)
     const dressed =
