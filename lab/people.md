@@ -184,3 +184,9 @@ Not verified or not done:
 ![Walk above, run below](people/street-gaits.webp)
 
 Open: sliding is argued from the measured travel, not yet measured on screen. Turn, start and stop clips exist in the library but the pose interface gives no intent to choose them. Street passers-by are not given a ground function, so foot placement on slopes was not built yet.
+
+### Bridge hands, interim
+
+In the bridged fallback the avatar's wrists and fingers now keep their own relaxed rest pose instead of copying the rig, which had bent them outward. Standing and seated poses read correctly. The cause of the bad copy is not found, and until it is, a bridged hand does not close around a cup, bag or door handle.
+
+![Bridged pose: standing left, seated right](people/bridge-rest-hands.webp)

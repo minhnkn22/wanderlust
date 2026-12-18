@@ -180,8 +180,10 @@ export async function standIn(rig, key) {
   // Rest frames: the walker's bind pose has no rotations, so a joint's
   // world rotation is already its change from rest.
   const dir = (a, b, out) => out.copy(b).sub(a).normalize()
+  // Interim: wrists and fingers keep the avatar's own relaxed rest pose.
+  // Copying them from the rig bent the hands outward; cause not yet found.
   const links = pairs
-    .filter(([a, b]) => bones[a] && theirs[b])
+    .filter(([a, b]) => bones[a] && theirs[b] && !/Hand/.test(a))
     .map(([a, b, child]) => {
       const bone = theirs[b]
       const rest = bone.getWorldQuaternion(new T.Quaternion())
