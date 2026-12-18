@@ -140,6 +140,8 @@ export function walker(
   guest = false,
   fixed = null,
   name = '',
+  // 'f' or 'm' from the person's regional data; any avatar when absent.
+  presents = '',
 ) {
   const { g, map, bones, fitting } = (shared ??= rig()),
     root = new T.Group(),
@@ -946,7 +948,6 @@ export function walker(
     measured &&
     !player &&
     !uniform &&
-    (fixed === null || guest) &&
     globalThis.document &&
     !globalThis.plainFigures &&
     new URLSearchParams(location.search).get('cast') !== 'off'
@@ -961,7 +962,10 @@ export function walker(
     }
     let drive
     import('./cast.js')
-      .then((m) => m.performer(rig, m.castKeys[(pick + (fixed ?? 0)) % m.castKeys.length]))
+      .then((m) => {
+        const fit = m.castKeys.filter((k) => !presents || k[0] === presents)
+        return m.performer(rig, fit[(pick + (fixed ?? 0)) % fit.length])
+      })
       .then((d) => (drive = d))
     act = (...a) => {
       pose(...a)

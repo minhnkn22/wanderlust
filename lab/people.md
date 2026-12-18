@@ -202,3 +202,11 @@ First frame from inside the game, outside Dune Café in Santa Monica: a passer-b
 ![In the world](people/in-world-passer.webp)
 
 Open: seated guests who are drinking or eating fall back to the bridged pose, with a visible switch and open hands around the cup. No in-world frame of a seated guest yet. Stools and benches of unusual height are untested. Staff keep the generated figure because the library has no café uniforms.
+
+### Every non-uniform person, and who they present as
+
+Correction: the first rule only converted people made without a fixed face, which left out most street pedestrians, including named ones. Every person without a uniform, other than the player, now takes an avatar. The regional pack gained `presents` (name to `f` or `m`, validated in `src/builder/compile.js`) so a named pedestrian gets a matching avatar; `walker()` takes it as a sixth argument. The six values for California are invented, not sourced. People without the field take any avatar.
+
+![Bea outside Dune Café, beside the unchanged player](people/in-world-bea.webp)
+
+Open: only `src/people.js` passes the field; other callers (regulars, guests, crosswalks, beach and cliff life) pick from all six avatars. A person shows the generated figure for the first second or two.

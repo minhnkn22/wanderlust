@@ -66,6 +66,12 @@ export function compile(spec, region, data, length) {
   )
   check(region.names?.length && region.names.every(label), 'pedestrian names')
   check(
+    Object.entries(region.presents || {}).every(
+      ([name, as]) => region.names.includes(name) && (as === 'f' || as === 'm'),
+    ),
+    'pedestrian presentation',
+  )
+  check(
     (spec.gardenSites || []).every(
       (p) => p.length === 3 && p.every(Number.isFinite) && p[2] > 0,
     ),

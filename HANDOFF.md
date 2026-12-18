@@ -14,8 +14,7 @@ The hand-built body, garments and pose formulas looked awkward. People are movin
 
 | Who | Now |
 | --- | --- |
-| Passers-by | Rocketbox avatar; captured idle, walk, run, seated idle |
-| Café guests | Rocketbox avatar; fall back to the bridged old pose while eating or drinking |
+| Everyone without a uniform, except the player | Rocketbox avatar; captured idle, walk, run, seated idle; bridged old pose for other actions |
 | Staff, companion, player | Old generated figure, unchanged |
 
 Add `?cast=off` to the game URL for the old passers-by. `?lab=rocketbox` is the comparison page (`&set=street`, `&sit=1`, `&run=1`, `&bridge=idle|walk|sit`, `&cast=off`).
@@ -35,12 +34,13 @@ Add `?cast=off` to the game URL for the old passers-by. `?lab=rocketbox` is the 
 4. Six avatars only, so repeats show. Avatars load after the first frames; about 5.7 MB fetched on demand, not in the offline cache.
 5. Turn, start and stop clips are not used: the pose interface carries no intent.
 6. The library has no café or shop uniforms.
+8. Only `src/people.js` passes who a named person presents as (`presents` in the regional pack, values invented); other callers pick any avatar.
 7. No frame rate measured on real hardware; all captures are software-rendered.
 
 ## Next steps, in order
 
 1. Hand reach on top of clips (cup while seated), so guests stay on clips. Then find the wrist copy fault.
-2. Companion onto an avatar.
+2. Pass `presents` from the other callers (regulars, guests, crosswalk, beach and cliff life).
 3. Staff: trial casual avatars with the shop's apron or cap attached, on one café.
 4. Convert more avatars (40 adults available) and add idle variety.
 5. Player last. Open question: Rocketbox is dated up close; MetaHuman is the candidate for player and companion but needs an Unreal export by the owner and heavy reduction. Its licence for non-Unreal use was not verified.

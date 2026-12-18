@@ -199,6 +199,10 @@ export function residents(group, plan) {
         null,
         false,
         coat ? face : null,
+        '',
+        plan.region.presents?.[
+          plan.region.names[index % plan.region.names.length]
+        ],
       )
       const cloth = actor.skin.material
       const tint = [0x343a50, 0x7b694e, 0x435363, 0x475344, 0x724240, 0x95805b][

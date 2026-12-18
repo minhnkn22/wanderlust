@@ -103,6 +103,14 @@
     "Sam",
     "Ari"
   ],
+  "presents": {
+    "Tess": "f",
+    "Diego": "m",
+    "Noah": "m",
+    "Bea": "f",
+    "Sam": "m",
+    "Ari": "f"
+  },
   "cafeMenu": [
     {
       "id": "cold-brew",
