@@ -1,66 +1,10 @@
 // Trial of Microsoft Rocketbox avatars (MIT) beside the current figures.
 // ?lab=rocketbox&clip=idle|walk&t=1.5&yaw=0&shot=full|head|torso&only=1
 import * as T from 'three'
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { walker } from './walker'
 import { wear, undress, outfits } from './garb'
 import facts from './data/rocketbox.json' with { type: 'json' }
-
-const files = import.meta.glob('./assets/rocketbox/*', {
-  query: '?url',
-  import: 'default',
-})
-const url = (name) => files['./assets/rocketbox/' + name]()
-const loader = new GLTFLoader()
-const textures = new T.TextureLoader()
-async function map(key, part, color) {
-  const t = await textures.loadAsync(await url(`${key}_${part}.webp`))
-  t.flipY = false
-  t.colorSpace = color ? T.SRGBColorSpace : T.NoColorSpace
-  t.anisotropy = 8
-  return t
-}
-// One avatar: its mesh, the three source materials rebuilt for the browser.
-export async function avatar(key) {
-  const gltf = await loader.loadAsync(await url(key + '.glb'))
-  const [body, bodyN, head, headN, cut] = await Promise.all([
-    map(key, 'body_color', true),
-    map(key, 'body_normal'),
-    map(key, 'head_color', true),
-    map(key, 'head_normal'),
-    map(key, 'opacity_color', true),
-  ])
-  gltf.scene.traverse((o) => {
-    if (!o.isMesh) return
-    o.castShadow = o.receiveShadow = true
-    o.frustumCulled = false
-    const name = o.material.name
-    o.material = name.endsWith('opacity')
-      ? new T.MeshStandardMaterial({
-          map: cut,
-          alphaTest: 0.35,
-          side: T.DoubleSide,
-          roughness: 0.6,
-        })
-      : new T.MeshStandardMaterial({
-          map: name.endsWith('head') ? head : body,
-          normalMap: name.endsWith('head') ? headN : bodyN,
-          roughness: 0.72,
-        })
-    o.material.name = name
-  })
-  return gltf.scene
-}
-// Clips drive rotations and the pelvis only, so each avatar keeps its own
-// proportions and stays in place for the game to move.
-export async function clip(key) {
-  const gltf = await loader.loadAsync(await url('clip_' + key + '.glb'))
-  const source = gltf.animations[0]
-  source.tracks = source.tracks.filter(
-    (t) => t.name.endsWith('.quaternion') || t.name === 'Bip01_Pelvis.position',
-  )
-  return source
-}
+import { avatar, clip, standIn, castKeys } from './cast.js'
 
 export async function rocketboxLab() {
   const q = new URLSearchParams(location.search)
@@ -101,8 +45,21 @@ export async function rocketboxLab() {
   scene.add(floor)
 
   const yaw = (+(q.get('yaw') ?? 0) * Math.PI) / 180
+  // The lab builds its own comparisons, so its figures stay generated.
   const row = []
-  const rigs = q.has('only')
+  globalThis.plainFigures = q.get('set') !== 'street'
+  // &set=street: passers-by made exactly as the street makes them, three
+  // standing and three walking. Add &cast=off for the generated figures.
+  const street = []
+  if (q.get('set') === 'street')
+    for (const [i, tone] of [0x98c9c6, 0xffd4a2, 0xedb6bb, 0xafc4fa, 0xf6efce, 0xc4d488].entries()) {
+      const rig = walker(tone)
+      rig.walking = i > 2
+      row.push(rig.root)
+      street.push(rig)
+    }
+  globalThis.plainFigures = true
+  const rigs = q.has('only') || street.length
     ? []
     : [0, 3].map((n, i) => {
         const rig = walker([0xe7e2d6, 0x35506b][i])
@@ -119,10 +76,9 @@ export async function rocketboxLab() {
         row.push(rig.root)
         return rig
       })
-  // &cast=sit|walk|idle: current figures wearing an avatar over their own pose.
+  // &bridge=sit|walk|idle: current figures wearing an avatar over their own pose.
   const worn = []
-  if (q.has('cast')) {
-    const { standIn, castKeys } = await import('./cast.js')
+  if (q.has('bridge')) {
     for (const [i, id] of castKeys.entries()) {
       const rig = walker([0xe7e2d6, 0x35506b, 0xa9483a][i])
       row.push(rig.root)
@@ -131,7 +87,7 @@ export async function rocketboxLab() {
     }
   }
   const mixers = []
-  for (const id of Object.keys(facts.avatars)) {
+  for (const id of street.length ? [] : Object.keys(facts.avatars).slice(0, 3)) {
     const model = await avatar(id)
     const mixer = new T.AnimationMixer(model)
     mixer.clipAction(await clip(id[0] + '_' + motion)).play()
@@ -154,7 +110,9 @@ export async function rocketboxLab() {
   renderer.setAnimationLoop(() => {
     const live = q.has('play') ? clock.getElapsedTime() : 0
     for (const m of mixers) m.setTime(time + live)
-    const act = q.get('cast')
+    for (const rig of street)
+      rig.pose(time + live, rig.walking ? (time + live) * 5 : 0, rig.walking ? 1 : 0)
+    const act = q.get('bridge')
     for (const [rig, sync] of worn) {
       rig.pose(
         time + live,
@@ -183,6 +141,9 @@ export async function rocketboxLab() {
     camera.lookAt(0, frame[0], 0)
     camera.updateProjectionMatrix()
     renderer.render(scene, camera)
-    if (++frames > 20) document.documentElement.dataset.ready = '1'
+    const dressed =
+      q.get('cast') === 'off' ||
+      street.every((r) => r.root.getObjectByName('Bip01'))
+    if (++frames > 20 && dressed) document.documentElement.dataset.ready = '1'
   })
 }

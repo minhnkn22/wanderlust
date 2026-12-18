@@ -3,7 +3,66 @@
 // stand-in copies that pose onto the avatar's bones each frame.
 import * as T from 'three'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import facts from './data/rocketbox.json' with { type: 'json' }
+
+const files = import.meta.glob('./assets/rocketbox/*', {
+  query: '?url',
+  import: 'default',
+})
+const url = (name) => files['./assets/rocketbox/' + name]()
+const loader = new GLTFLoader()
+const textures = new T.TextureLoader()
+const clips = new Map()
+async function map(key, part, color) {
+  const t = await textures.loadAsync(await url(`${key}_${part}.webp`))
+  t.flipY = false
+  t.colorSpace = color ? T.SRGBColorSpace : T.NoColorSpace
+  t.anisotropy = 8
+  return t
+}
+// One avatar: its mesh, the three source materials rebuilt for the browser.
+export async function avatar(key) {
+  const gltf = await loader.loadAsync(await url(key + '.glb'))
+  const [body, bodyN, head, headN, cut] = await Promise.all([
+    map(key, 'body_color', true),
+    map(key, 'body_normal'),
+    map(key, 'head_color', true),
+    map(key, 'head_normal'),
+    map(key, 'opacity_color', true),
+  ])
+  gltf.scene.traverse((o) => {
+    if (!o.isMesh) return
+    o.castShadow = o.receiveShadow = true
+    o.frustumCulled = false
+    const name = o.material.name
+    o.material = name.endsWith('opacity')
+      ? new T.MeshStandardMaterial({
+          map: cut,
+          alphaTest: 0.35,
+          side: T.DoubleSide,
+          roughness: 0.6,
+        })
+      : new T.MeshStandardMaterial({
+          map: name.endsWith('head') ? head : body,
+          normalMap: name.endsWith('head') ? headN : bodyN,
+          roughness: 0.72,
+        })
+    o.material.name = name
+  })
+  return gltf.scene
+}
+// Clips drive rotations and the pelvis only, so each avatar keeps its own
+// proportions and stays in place for the game to move.
+export async function clip(key) {
+  const gltf = await loader.loadAsync(await url('clip_' + key + '.glb'))
+  const source = gltf.animations[0]
+  source.tracks = source.tracks.filter(
+    (t) => t.name.endsWith('.quaternion') || t.name === 'Bip01_Pelvis.position',
+  )
+  return source
+}
+
 
 export const castKeys = Object.keys(facts.avatars)
 // Walker joint → avatar bone, and the child that gives each its direction.
@@ -55,16 +114,15 @@ const next = (name) => {
   return steps[part] ? name.slice(0, -part.length) + steps[part] : name
 }
 
-let load
 const templates = new Map()
-// The lab and the street share one loader and one template per avatar.
+// One template per avatar, shared by the lab and the street.
 export function template(key) {
-  if (!templates.has(key))
-    templates.set(
-      key,
-      (load ??= import('./rocketboxLab.js')).then((m) => m.avatar(key)),
-    )
+  if (!templates.has(key)) templates.set(key, avatar(key))
   return templates.get(key)
+}
+const motion = (key) => {
+  if (!clips.has(key)) clips.set(key, clip(key))
+  return clips.get(key)
 }
 const q = new T.Quaternion(),
   v = new T.Vector3(),
@@ -170,4 +228,71 @@ export async function standIn(rig, key) {
   }
   rig.cast = { model, sync, key }
   return sync
+}
+
+// A passer-by: captured clips while simply walking or standing, the
+// bridged pose for anything the clips do not cover. Returns the per-frame
+// driver, called with the arguments the rig's own pose() just received.
+export async function performer(rig, key) {
+  const sync = await standIn(rig, key)
+  const { model } = rig.cast
+  const [idleClip, walkClip] = await Promise.all([
+    motion(key[0] + '_idle'),
+    motion(key[0] + '_walk'),
+  ])
+  // Sample the clips directly: one entry per driven bone, blended by gait.
+  const theirs = {}
+  model.traverse((o) => (theirs[o.name] = o))
+  const driven = new Map()
+  for (const [n, source] of [idleClip, walkClip].entries())
+    for (const track of source.tracks) {
+      const [name, path] = track.name.split('.')
+      if (!theirs[name]) continue
+      const id = track.name
+      if (!driven.has(id))
+        driven.set(id, { bone: theirs[name], path, read: [null, null] })
+      driven.get(id).read[n] = track.createInterpolant()
+    }
+  const a4 = new T.Quaternion(),
+    b4 = new T.Quaternion(),
+    a3 = new T.Vector3(),
+    b3 = new T.Vector3()
+  const bonesAtRest = []
+  model.traverse((o) => {
+    if (o !== model && !o.isMesh)
+      bonesAtRest.push([o, o.position.clone(), o.quaternion.clone()])
+  })
+  const tau = Math.PI * 2
+  return function drive(a) {
+    const [t, phase, stride, , action, carry, smoking, flinch, sit, , , , , door, , , pack, boarding, , jump, moved] = a
+    const plain =
+      !action && !carry && !smoking && !flinch && !sit && !door &&
+      !boarding && !jump && !moved && !(pack && Object.keys(pack).length)
+    if (!plain) return sync()
+    for (const [o, p, r] of bonesAtRest) {
+      o.position.copy(p)
+      o.quaternion.copy(r)
+    }
+    model.position.set(0, 0, 0)
+    const k = Math.min(1, Math.max(0, stride))
+    const wrap = (x, d) => ((x % d) + d) % d
+    const times = [
+      wrap(t, idleClip.duration),
+      wrap(phase / tau, 1) * walkClip.duration,
+    ]
+    for (const { bone, path, read } of driven.values()) {
+      const [i, w] = read
+      if (path === 'quaternion') {
+        if (i) a4.fromArray(i.evaluate(times[0]))
+        if (w) b4.fromArray(w.evaluate(times[1]))
+        bone.quaternion.copy(i ? a4 : b4)
+        if (i && w) bone.quaternion.slerp(b4, k)
+      } else {
+        if (i) a3.fromArray(i.evaluate(times[0]))
+        if (w) b3.fromArray(w.evaluate(times[1]))
+        bone.position.copy(i ? a3 : b3)
+        if (i && w) bone.position.lerp(b3, k)
+      }
+    }
+  }
 }

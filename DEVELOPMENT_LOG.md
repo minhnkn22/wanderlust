@@ -16,6 +16,10 @@ Relaxed resting arms; jacket back hangs straight (side hump removed). Merged the
 
 Converted three Microsoft Rocketbox avatars (MIT) and four clips and compared them with the current figures at `?lab=rocketbox`. They are clearly better in body, clothing and motion at about 1 MB and 8.5k triangles each. Not yet used on the street. `node lab/rocketbox.test.mjs` added to `lab:check`; it, `node check.mjs` and the build pass. The body-shapes session was stopped as redundant. [Note](lab/people.md).
 
+## People · passers-by on avatars and clips
+
+Passers-by wear one of six Rocketbox avatars and move on captured walk and idle clips, with the old pose bridged for uncovered actions; `?cast=off` restores the generated figures. A read-only audit found the same hand-rolled pattern in lighting/post, buildings, palms and cars. Checks: rocketbox, figure, wardrobe, express, frames, creator, opening, stride, `node check.mjs` and build pass; full `npm test` not re-run. In-world capture, stride matching, slopes and real-hardware frame rate are open. [Note](lab/people.md).
+
 ## Bush Street · baseline import
 
 This is the first Git snapshot of the working game. Earlier exports are preserved separately. The entries below summarize existing project evidence without inventing a prior commit timeline.

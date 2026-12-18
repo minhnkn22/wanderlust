@@ -939,5 +939,27 @@ export function walker(
       }
   }
   pose(0, 0, 0)
-  return { root, pose, bones: byName, grip: reach, skin }
+  // Passers-by wear a ready-made avatar and move on captured clips where
+  // they can; `?cast=off` keeps the generated figure for comparison.
+  let act = pose
+  if (
+    measured &&
+    !player &&
+    !uniform &&
+    fixed === null &&
+    globalThis.document &&
+    !globalThis.plainFigures &&
+    new URLSearchParams(location.search).get('cast') !== 'off'
+  ) {
+    const rig = { root, bones: byName, skin }
+    let drive
+    import('./cast.js')
+      .then((m) => m.performer(rig, m.castKeys[pick % m.castKeys.length]))
+      .then((d) => (drive = d))
+    act = (...a) => {
+      pose(...a)
+      drive?.(a)
+    }
+  }
+  return { root, pose: act, bones: byName, grip: reach, skin }
 }

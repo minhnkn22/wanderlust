@@ -16,6 +16,12 @@ for (const [name, query] of [
   ['idle-side', 'clip=idle&t=1.5&yaw=70'],
   ['walk', 'clip=walk&t=0.45&yaw=35'],
   ['head', 'clip=idle&t=1.5&shot=head&yaw=15'],
+  ['street-before', 'set=street&cast=off&t=2.2&yaw=25'],
+  ['street-after', 'set=street&t=2.2&yaw=25'],
+  ['street-before-side', 'set=street&cast=off&t=3.1&yaw=80'],
+  ['street-after-side', 'set=street&t=3.1&yaw=80'],
+  ['street-before-head', 'set=street&cast=off&t=2.2&yaw=15&shot=head'],
+  ['street-after-head', 'set=street&t=2.2&yaw=15&shot=head'],
 ]) {
   await page.goto(base + '?lab=rocketbox&' + query, { timeout: 90000 })
   await page.waitForFunction(() => document.documentElement.dataset.ready, null, { timeout: 120000 })

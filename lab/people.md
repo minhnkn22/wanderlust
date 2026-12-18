@@ -155,4 +155,24 @@ Not done: nothing on the street uses them yet. The game's people run through `wa
 
 ### Bridge from the existing pose system (work in progress)
 
-`src/cast.js` dresses a `walker()` rig as an avatar and copies its solved pose onto the avatar's bones each frame (`?lab=rocketbox&only=1&cast=idle|walk|sit`). Arms, legs and trunk follow correctly. Hands still bend outward and fingers over-curl, so it is not used on the street. Driven this way the avatars look stiffer than with their own captured clips, which points at the pose system, not the bodies.
+`src/cast.js` dresses a `walker()` rig as an avatar and copies its solved pose onto the avatar's bones each frame (`?lab=rocketbox&only=1&bridge=idle|walk|sit`). Arms, legs and trunk follow correctly. Hands still bend outward and fingers over-curl, so it is not used on the street. Driven this way the avatars look stiffer than with their own captured clips, which points at the pose system, not the bodies.
+
+## Step seven: passers-by on ready-made avatars and captured clips
+
+Passers-by (`walker(tone)` with no uniform and no fixed face) now wear one of six Rocketbox avatars, chosen from their tint, and move on captured walk and idle clips blended by gait (`performer` in `src/cast.js`). The old pose still runs underneath for its side effects; when a passer-by does anything the clips do not cover (an action, carrying, sitting, a door, a jump) the avatar falls back to the bridged pose. `?cast=off` shows the generated figures.
+
+Above: generated figures. Below: the same six passers-by through the same code with avatars and clips (`?lab=rocketbox&set=street`).
+
+![Street figures before and after](people/street-pair.webp)
+![Side](people/street-pair-side.webp)
+![Heads](people/street-pair-head.webp)
+
+Not verified or not done:
+
+- No capture inside the world yet; the pairs use the street's code on the lab backdrop.
+- Six avatars, so repeats appear in a crowd (two identical men above).
+- Clip stride length is not matched to the game's walking speed, so feet may slide; feet do not follow slopes or kerbs in clip mode.
+- No run clip; a running passer-by walks faster.
+- The bridged fallback still has the hand fault.
+- Staff, seated guests, the companion and the player are unchanged.
+- Avatars load after the first frames, so a passer-by shows the generated figure briefly. About 5.7 MB for six avatars, fetched on demand; no offline-cache entry was added. No frame rate on real hardware.

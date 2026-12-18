@@ -266,6 +266,6 @@ Three additional reference photographs appear in the comparison gallery. WebP co
 
 The tunnel reuses the sandstone material from parkArt and the same scanned rock texture. Country verges share the chaparral atlas, arbor shapes and the existing road geometry batch. No additional external models, packages or runtime texture requests.
 
-## Microsoft Rocketbox avatars (trial)
+## Microsoft Rocketbox avatars
 
-Three adult avatars and four animation clips from https://github.com/microsoft/Microsoft-Rocketbox at commit 0943055db6ec570bcef9f2c8b41c9e5467c808f9, MIT License, Copyright (c) 2020 Microsoft; the licence text is kept at `src/assets/rocketbox/LICENSE.md`. Converted by `art/rocketbox.py` with FBX2glTF; textures resized to 1024 px (head normal 512 px) WebP. Metres, source rig and names unchanged. Used only by `?lab=rocketbox`.
+Six adult avatars and four animation clips from https://github.com/microsoft/Microsoft-Rocketbox at commit 0943055db6ec570bcef9f2c8b41c9e5467c808f9, MIT License, Copyright (c) 2020 Microsoft; the licence text is kept at `src/assets/rocketbox/LICENSE.md`. Converted by `art/rocketbox.py` with FBX2glTF; textures resized to 1024 px (head normal 512 px) WebP. Metres, source rig and names unchanged. Used by passers-by and `?lab=rocketbox`.
