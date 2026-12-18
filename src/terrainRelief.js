@@ -149,6 +149,12 @@ export const terrainTone = /* glsl */ `
   // Fine bedding and darker recesses in the cliff at road scale.
   land*=1.+rockBand*rightOfWay*clamp(.52*(crust-.43)+.068*layer+.42*hollow-.26*seam,-.32,.32);
   land*=mix(vec3(1.),vec3(.69,.711,.76),landRain*(1.-wetShore)*.81);
+  // Stride-sized patches of dry thatch and darker fines on the inland verge.
+  float vergeNoise=.5+1.6*(texture2D(brushTex,fineXZ*47.).g-texture2D(brushTex,fineXZ*47.+vec2(.37,.61)).g)+.8*(texture2D(brushTex,fineXZ*211.).g-texture2D(brushTex,fineXZ*211.+vec2(.53,.29)).g);
+  float vergeZone=smoothstep(3.6,6.,district.x)*(1.-smoothstep(17.,26.,district.x))*smoothstep(.8,.97,grade)*(1.-sandWeight);
+  float thatch=vergeZone*smoothstep(.52,.7,vergeNoise)*smoothstep(5.,8.5,district.x);
+  land=mix(land,land*vec3(.7,.76,.42)+vec3(.01,.012,0.),thatch*.85);
+  land*=1.-vergeZone*.3*smoothstep(.46,.24,vergeNoise);
   diffuseColor.rgb*=max(vec3(.002),land);
 `
 

@@ -43,11 +43,19 @@ Honest reading: the change is subtle. Verges and the back of the beach are no lo
 ## Step three: what did not work
 
 - The verge clumps now share the existing seedling layer of each road chunk. This was meant to cut draw calls. Measured again at bayRun, topanga, corral and lasTunas, calls and triangles are identical to step two (204, 187, 189, 161 calls), so it saved nothing; the added calls come from the per-tile understory layers, which stay separate so the economy setting can hide them.
-- Two shader attempts to break up the flat dirt had no visible effect at bayRun and were reverted. A debug tint showed that neither the shoulder colour in `src/environment.js` nor the shoulder block in `src/terrainRelief.js` shades that verge. The surface that does is not yet identified.
+- Two shader attempts to break up the flat dirt had no visible effect at bayRun and were reverted. A debug tint showed that neither the shoulder colour in `src/environment.js` nor the shoulder block in `src/terrainRelief.js` shades that verge. That was wrong on one point: the terrain material does shade the verge, but the noise threshold in those attempts was never reached.
+
+## Step four: patchy verge ground
+
+The final colour write in `src/terrainRelief.js` now breaks the inland verge, from about 4 to 20 m off the road centre on near-level ground, into stride-sized patches: dry thatch tint away from the edge and darker fines elsewhere. The pattern is the difference of two offset samples of the existing brush texture, so it needs no new asset and is centred whatever the texture's mean. No extra draw calls or triangles (bayRun 204, lasTunas 161, topanga 187, corral 189 calls, unchanged).
+
+![Before left, after right: bayRun above, lasTunas below](region/ground-pairs.webp)
+
+Honest reading: visible as soft mottling when you look for it; it does not transform the verge. The sea-side verge and the beach are untouched. The before and after frames are a few metres apart because the capture is not frame-exact.
 
 ## Next, in order
 
-1. Verge ground itself: break up the flat dirt in the terrain shader, and merge the new scatter layers to bring draw calls back down.
+1. Bring draw calls back down: the understory layers add about 17 calls a view.
 2. Beach detail: wrack line, footprints and sparse props through the sand shader and scatter.
 3. Plant cards: denser, lit cards or low-poly models near the camera.
 4. Café block and car park surfaces.
