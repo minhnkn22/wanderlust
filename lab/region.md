@@ -40,6 +40,11 @@ Checks: `node lab/understory.test.mjs` (in `npm run lab:roadtrip`), `lab/coastBa
 
 Honest reading: the change is subtle. Verges and the back of the beach are no longer empty, but the clumps are small and the dirt between them is still flat. Two attempts were dropped: the detailed tuft model added 10–20% triangles and could not be seen from the driving seat, and the small-rock model read as dark boulder piles at any useful size. Draw calls rose by about 10% across both steps, which matters more than triangles on integrated graphics and has not been measured on hardware.
 
+## Step three: what did not work
+
+- The verge clumps now share the existing seedling layer of each road chunk. This was meant to cut draw calls. Measured again at bayRun, topanga, corral and lasTunas, calls and triangles are identical to step two (204, 187, 189, 161 calls), so it saved nothing; the added calls come from the per-tile understory layers, which stay separate so the economy setting can hide them.
+- Two shader attempts to break up the flat dirt had no visible effect at bayRun and were reverted. A debug tint showed that neither the shoulder colour in `src/environment.js` nor the shoulder block in `src/terrainRelief.js` shades that verge. The surface that does is not yet identified.
+
 ## Next, in order
 
 1. Verge ground itself: break up the flat dirt in the terrain shader, and merge the new scatter layers to bring draw calls back down.

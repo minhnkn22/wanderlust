@@ -161,8 +161,7 @@ export function bluffs(group, start, along, stop, ground) {
     dummy = new T.Object3D(),
     col = new T.Color()
   const { palm, build } = palmGrove(group, r)
-  const seedlings = grove(group, rand(start + 283), true),
-    cover = grove(group, rand(start + 619), true)
+  const seedlings = grove(group, rand(start + 283), true)
   function add(type, s, x, y, z, angle, w, h, d, tone = 1) {
     const bucket = Math.floor(
       s /
@@ -193,7 +192,7 @@ export function bluffs(group, start, along, stop, ground) {
         h = 0.32 + loose() * loose() * 0.9,
         hue = 0.62 + loose() * 0.5,
         kind = loose() < 0.8 ? 5 : 4
-      if (y !== null) cover.at(x, y + ridge.height(s) - 0.1 * h, z, h, hue, kind)
+      if (y !== null) seedlings.at(x, y + ridge.height(s) - 0.1 * h, z, h, hue, kind)
     }
   }
   for (let s = start; s < start + 288; s += 6) {
@@ -415,7 +414,6 @@ export function bluffs(group, start, along, stop, ground) {
   }
   build()
   seedlings.build()
-  cover.build()
   const batches = []
   for (const { s, type, list } of props.values()) {
     const { g, mat } = models[type],
