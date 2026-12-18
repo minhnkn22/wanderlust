@@ -36,6 +36,10 @@ First step of the people upgrade. One CC0 MakeHuman hm08 body now serves the pla
 - **Checks.** `node lab/express.test.mjs` added to `npm run lab:check`. Figure, frames, creator, opening and build pass.
 - **Gaps.** Waxy skin, no teeth, unchanged hair, fixed catch light, one expression set for all face shapes. [Comparison and limits](lab/people.md).
 
+## Reference region · audit and understory
+
+Audited seven Santa Monica and Malibu views and ranked the weak points. Added a shared low-scrub layer on inland slopes, proven on Malibu, Gaviota and Point Mugu for 1–6% more triangles. Verges, beaches, plant cards and buildings are still open. Teeth, tongue and a skin sheen were added to faces. [Region note](lab/region.md) · [people note](lab/people.md).
+
 ### Future entries
 
 Add the milestone, implementation decisions, source and rights notes, repeatable checks, remaining gaps and release tag when applicable. Keep original evidence intact. A failing run documents an iteration, and the milestone entry should identify the final result.

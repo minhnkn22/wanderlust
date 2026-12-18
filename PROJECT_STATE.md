@@ -17,6 +17,7 @@ Wanderlust is a free-roaming California road trip. The player chooses when to dr
 - **The drive.** Highway 1 toward Fort Point with regional scenery, optional excursions, traffic, manual handling presets and Autopilot. The guide, travel album and checkpoints invite detours. See [roadbook](lab/roadbook.md), [Central Coast](lab/central.md), [vehicle dynamics and King City](lab/roadDynamics.md).
 - **On foot.** Hotel and shop visits, meals, rest, activities, customization, personal needs and local profiles. Player progress lives in browser storage. No player's save, login or account credentials belong in this repository.
 - **People.** The player, pedestrians and staff share one CC0 body with measured adult proportions, generated shirts, trousers and shoes, and a seamless neck. Heads blink and emote with measured expression shapes, with textured eyes and painted brows. Skin, teeth, hair, shoe detail and garment fit are still weak. The earlier body remains behind `?body=legacy`. [Before and after, limits](lab/people.md).
+- **Region pass.** Inland slopes carry a shared understory layer of low scrub on every region. [Audit, pairs and next steps](lab/region.md).
 - **Newest block.** At 775 Bush Street, feet and tires use the rendered district pavement. The hotel lobby stays level. The player can step up from the street and Autopilot can parallel park, check in and leave. [Evidence and limits](lab/bushStreet.md).
 
 ## Run and check
@@ -27,6 +28,7 @@ Run `npm run test:handling`, `node lab/opening.mjs` and `npm run build`. The ful
 
 ## Where to continue
 
+0. Continue the [reference region pass](lab/region.md): verge cover, beach detail, plant cards and the café block, then scale along the route.
 0. Continue the people upgrade from [the people note](lab/people.md): skin detail, teeth and hair first, then real garments and shoes, captured idles and a fixed pose set at noon and night. Remove the legacy body when comparisons are done.
 1. Extend the measured SF street approach beyond the hotel. Compare the opposite frontage, block ends and crests to references. Test both manual and assisted departures and a second independent street pack.
 2. Revisit the complete Santa Monica departure and San Francisco arrival with matched dawn, noon, dusk and night views. Check both cockpit and on-foot cameras. Record cost on a representative integrated GPU.

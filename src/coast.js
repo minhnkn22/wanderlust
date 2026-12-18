@@ -79,7 +79,7 @@ import { streetLights } from './illumination'
 import { grove } from './chaparral'
 import { woodland, growStand } from './woodland'
 import { leafTint } from './leafTint'
-import { scrubCoverage } from './canopyRecipe'
+import { scrubCoverage, understory } from './canopyRecipe'
 import { furniture } from './roadFurniture'
 import { surf, coastDrop, bedAt } from './tide'
 import { gateAt, beachReach } from './swell'
@@ -812,6 +812,7 @@ function hills(i, j, s) {
     ? grove(group, native, false, naturalHeight)
     : branches(group, s > 210000)
   const canopy = grove(group, native, false, naturalHeight)
+  const lowCover = []
   const reserve = reserveAt(x0 + 80, z0 + 80)
   const littoral = shoreFor(x0 + 80, z0 + 80, 115)
   const scan = ridge.survey.detailed(i, j)
@@ -910,6 +911,18 @@ function hills(i, j, s) {
       if (coastSite || bluffCover) continue
       // Keep planting density independent of the contact mesh resolution.
       if (detailed && (k % plantingStride || l % plantingStride)) continue
+      if (
+        k < n &&
+        l < n &&
+        p.side > 0 &&
+        p.d > 26 &&
+        p.d < 200 &&
+        y > 0.6 &&
+        !hinterland &&
+        !nearestVista(p.s, 105) &&
+        !(p.d < 45 && Math.abs(p.s - nearestPad(p.s)) < 42)
+      )
+        lowCover.push(x, z, p.d)
       if (hinterland && y > 1 && k < n && l < n) {
         // The estuary's outer bank and the gaps between streets support
         // low wind-trained trees. Keep the active terraces and lanes open.
@@ -1103,6 +1116,36 @@ function hills(i, j, s) {
   if (detailed) ridge.survey.stitch(xyz, i, j, standard)
   const tile = terrainTile(x0, z0, n, xyz, weight, banks)
   group.userData.height = tile.height
+  if (lowCover.length) {
+    // Placed on the finished triangles, with its own seed so the larger
+    // plants keep their positions.
+    const fill = rand(4441 + i * 131 + j * 977),
+      layer = (group.userData.lowCover = new T.Group()),
+      under = grove(layer, fill),
+      cell = plantingStep
+    for (let q = 0; q < lowCover.length; q += 3) {
+      const chance = understory(lowCover[q], lowCover[q + 1], lowCover[q + 2])
+      for (let t = 0; t < 4; t++) {
+        const u = lowCover[q] + fill() * cell * 0.999,
+          v = lowCover[q + 1] + fill() * cell * 0.999,
+          h = 0.7 + fill() * fill() * 2.1,
+          hue = 0.4 + fill() * 0.45,
+          kind = fill() < 0.25 ? 5 : 4
+        if (fill() >= chance) continue
+        // Scrub thins out on faces too steep to hold soil.
+        const ground = tile.height(u, v),
+          rise = Math.max(
+            Math.abs(tile.height(Math.min(u + 1.2, x0 + 159.9), v) - ground),
+            Math.abs(tile.height(u, Math.min(v + 1.2, z0 + 159.9)) - ground),
+          )
+        if (rise < 1.5 || fill() < 0.1)
+          under.at(u, ground - 0.16 * h, v, h, hue, kind)
+      }
+    }
+    under.build()
+    layer.traverse((o) => (o.castShadow = false))
+    group.add(layer)
+  }
   if (!reserve && !dense) {
     const centre = project(x0 + 80, z0 + 80, s, 2200)
     if (
@@ -1244,6 +1287,8 @@ export function highwayWorld() {
         const key = i + ':' + j
         load(key, () => hills(i, j, s))
         cache.get(key).userData.updateFields?.(x, z, economy)
+        const lowCover = cache.get(key).userData.lowCover
+        if (lowCover) lowCover.visible = !economy
       }
     }
     const ix = Math.round(x / 320),

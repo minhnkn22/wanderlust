@@ -36,7 +36,7 @@
     "lab:stops": "node lab/restStops.mjs && node lab/lodges.mjs && node lab/breaks.mjs",
     "lab:vehicle": "node lab/vehiclePackage.mjs && node lab/cabin.mjs && node lab/hero.mjs && node lab/cabinRun.mjs",
     "lab:gallery": "node lab/benchmarks/gallery.mjs",
-    "lab:roadtrip": "node lab/rangeGrid.mjs && node lab/bluffs.mjs && node lab/woodland.test.mjs && node lab/roadFinish.mjs && node lab/roadFronts.mjs && node lab/farmBeds.mjs && npm run lab:blocks",
+    "lab:roadtrip": "node lab/rangeGrid.mjs && node lab/bluffs.mjs && node lab/woodland.test.mjs && node lab/understory.test.mjs && node lab/roadFinish.mjs && node lab/roadFronts.mjs && node lab/farmBeds.mjs && npm run lab:blocks",
     "lab:blocks": "node lab/townStreets.mjs && node lab/townLots.mjs && node lab/blockFaces.mjs && node lab/townWalks.mjs && node lab/junctionCycle.mjs && node lab/signalDrive.mjs && node lab/townChart.mjs && node lab/blocks.mjs && node lab/sideReturn.mjs && node lab/blockSurvey.mjs && node lab/blockLandscape.mjs && node lab/blockReturn.mjs && node lab/blockCues.mjs && node lab/neighborhoods.mjs && node lab/lotGardens.mjs && node lab/houseFront.mjs && node lab/windowStudy.mjs && node lab/coffeehouses.mjs && node lab/coffeeSound.mjs",
     "lab:neighborhoods": "npm run lab:blocks && node lab/streetTrip.mjs && node lab/neighborhoodTrip.mjs && node lab/coffeeTrip.mjs",
     "lab:bay": "node lab/bayDrive.mjs && node lab/bayMarkings.mjs && node lab/bayPark.mjs && node lab/bayWalk.mjs && node lab/bayHouses.mjs && node lab/bayTrees.mjs && node lab/bayLandmarks.mjs && node lab/bayLife.mjs && node lab/bayCoast.mjs",

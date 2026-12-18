@@ -82,6 +82,32 @@ function complexion(shader) {
     diffuseColor.rgb*=1.-.85*smoothstep(.5,.92,lidEdge);
     `,
     )
+    // Skin is glossier on the forehead, nose and cheekbones, and its surface
+    // carries fine pores that break up the highlight.
+    .replace(
+      '#include <roughnessmap_fragment>',
+      `
+    #include <roughnessmap_fragment>
+    vec2 zone=(vec2(abs(restPoint.x),restPoint.y)-vec2(0.,.1))/vec2(.03,.065);
+    float oil=skinMask*exp(-dot(zone,zone));
+    roughnessFactor=mix(roughnessFactor,.4,.62*oil);
+    `,
+    )
+    .replace(
+      '#include <normal_fragment_maps>',
+      `
+    #include <normal_fragment_maps>
+    {
+      vec3 q=restPoint*2600.;
+      float pore=sin(q.x+1.7*sin(q.y*.61))*sin(q.y+1.3*sin(q.z*.53))*sin(q.z+1.9*sin(q.x*.47));
+      float fine=sin(q.x*2.9+q.z)*sin(q.y*3.1-q.x);
+      float h=.6*pore+.4*fine;
+      vec3 bump=vec3(dFdx(h),dFdy(h),0.);
+      float fade=1.-smoothstep(.0002,.0009,length(fwidth(restPoint)));
+      normal=normalize(normal-.055*fade*bump*smoothstep(.02,.07,restPoint.z));
+    }
+    `,
+    )
 }
 face.onBeforeCompile = complexion
 const shade = new T.MeshStandardMaterial({ color: 0x171617, roughness: 0.31 })

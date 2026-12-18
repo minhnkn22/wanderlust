@@ -73,3 +73,7 @@ Checks: `node lab/express.test.mjs` (in `npm run lab:check`) covers vertex order
 ![](people/teeth.webp)
 
 `art/mouth.py` takes the base mesh's own teeth and tongue helper groups (362 vertices, 4,782 bytes) and the jaw unit's offsets, so the lower set opens with the mouth. Roots above the gum line are clipped in the shader. The teeth read as a plain band with no gaps between them, and they are not refitted when a face is sculpted or uses the two alternative head shapes. `node lab/express.test.mjs` checks that they sit behind the lips and follow the jaw.
+
+### Skin
+
+The skin shader now lowers roughness on the forehead, nose and cheekbones and adds a fine procedural pore normal that fades with distance. In the creator's soft light the difference is barely visible in captures, so treat this as unproven until it is seen under hard sun on real hardware.
