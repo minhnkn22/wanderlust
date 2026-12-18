@@ -4,6 +4,10 @@
 
 GitHub accepted the source and tag. Its separate release upload endpoint rejected the attachments, so the preserved build and ZIP files have their own archive branch. Follow [the recovery instructions](BACKUP.md) to reconstruct and verify the originals. The checkpoint command only sends committed changes to the verified private repository.
 
+## People · bridged hands hold what the rig holds
+
+Found the bridged-hand fault: fingers had no rest-direction correction, and matching directions alone left the avatar's wrist away from the rig's. Fingers and the knuckle line are now corrected, a two-bone arm correction brings each wrist to the rig's wrist, and clip-to-bridge changes ease over a third of a second. Checks passing: rocketbox test, opening, frames, creator, stride, `node check.mjs`, `npm run build`. Checked on a carried cup in the lab only. [Images and open points](lab/people.md).
+
 ## People · apron staff on avatars
 
 Staff with a shop colour and fixed face wear a street avatar with a painted apron in that colour, through a mask baked per avatar from mesh positions (`art/rocketbox.py`, `apron` in the inputs) and one tinted material in `src/cast.js`. Checks passing: rocketbox test, opening, frames, creator, `node check.mjs`, `npm run build`. Lab view only; not yet looked at behind a counter in the game. [Images and open points](lab/people.md).

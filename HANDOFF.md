@@ -28,8 +28,8 @@ Add `?cast=off` to the game URL for the old passers-by. `?lab=rocketbox` is the 
 
 ## Known faults
 
-1. Bridged hands stay in the avatar's rest pose. Copying wrist and finger rotations from the rig bent them outward; cause not found. A bridged hand does not close on a cup, bag or handle.
-2. Guests switch visibly between the seated clip and the bridge when they start to drink.
+1. Bridged hands now copy the rig and each wrist is brought to the rig's wrist; checked on a carried cup only, not on handles, bags, steering or eating.
+2. Guests ease over a third of a second between the seated clip and the bridged drinking pose; not yet captured in motion.
 3. Foot sliding is argued from measured stride, not measured on screen. No foot placement on slopes for walking people (street callers pass no ground function).
 4. Eight street avatars only, so repeats show. Avatars load after the first frames; about 10 MB in all, fetched on demand, not in the offline cache.
 9. With a ready-made player character the barber and clothes shops change nothing; held items, courier pack and shore gear still hang on the hidden rig and can sit off the avatar's body.
@@ -40,7 +40,7 @@ Add `?cast=off` to the game URL for the old passers-by. `?lab=rocketbox` is the 
 
 ## Next steps, in order
 
-1. Hand reach on top of clips (cup while seated), so guests stay on clips. Then find the wrist copy fault.
+1. Look at bridged hands on handles, bags, steering and eating in the game; capture the eased clip-to-bridge change in motion.
 2. Pass `presents` from the other callers (regulars, guests, crosswalk, beach and cliff life).
 3. Staff: apron staff now wear avatars with a painted apron (mask baked per avatar). Still to do: look at them in the game, staff without a fixed face, caps and name tags.
 4. Convert more avatars (40 adults available) and add idle variety.

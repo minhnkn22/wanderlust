@@ -252,3 +252,20 @@ Staff made with a shop colour and a fixed face (baristas, table service, counter
 ![From behind](people/staff-aprons-back.webp)
 
 Open: the apron is paint on the clothes, flat, with a rough lower edge where shirt hems overlap trousers, and it stops at the hips because the legs are separate surfaces. No cap and no name tag. Staff who only had a plain coloured shirt and no fixed face (attendants, clerks, vendors without a face) keep the generated figure. Which avatar a staff member gets is arbitrary, not regional data. Checked in the lab view only, not behind a counter in the game; bridged hands stay open while serving.
+
+### Bridged hands: cause found, hands meet what they hold
+
+The "wrist copy bends the hand" fault had two causes, neither in the wrist itself.
+
+1. Finger bones never received a rest-direction correction: the lookup for the joint that gives a bone its line fell back to the bone itself for every finger, so fingers were posed from the avatar's A-pose frame. Fingers now take their first child's line (a fingertip continues the segment before it), and the hand also matches the line across the knuckles. Measured in the lab on a carried cup: upper arm, forearm, hand, knuckle line and index segments of rig and avatar agree to two decimals.
+2. Matching every bone direction still left the avatar's wrist about a hand's height from the rig's, because arm lengths and shoulder heights differ, so the cup hung in the air. The bridge now ends with a two-bone arm correction (`reach` in `src/cast.js`, the leg correction generalised to a point) that brings each wrist to the rig's wrist and keeps the hand's attitude.
+
+![Before: the hidden rig holds the cup, the avatar's hand is elsewhere](people/bridge-cup-before.webp)
+
+![After, standing](people/bridge-cup.webp)
+
+![After, seated](people/bridge-cup-seated.webp)
+
+A change between clip and bridged pose is now eased over a third of a second from the pose last shown.
+
+Open: the three leftmost figures in these views are made without the guest flag and carry no cup model; that is the walker's own behaviour, not the bridge. The grip was checked on a carried cup only: door handles, bags, steering and eating were not looked at. The eased change is not yet captured in motion. Seated guests still leave the seated clip for the bridged pose while they drink; they now ease into it and hold the cup.

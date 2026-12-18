@@ -236,27 +236,27 @@ export async function standIn(rig, key, wear) {
   // Rest frames: the walker's bind pose has no rotations, so a joint's
   // world rotation is already its change from rest.
   const dir = (a, b, out) => out.copy(b).sub(a).normalize()
-  // Interim: wrists and fingers keep the avatar's own relaxed rest pose.
-  // Copying them from the rig bent the hands outward; cause not yet found.
   const links = pairs
-    .filter(([a, b]) => bones[a] && theirs[b] && !/Hand/.test(a))
+    .filter(([a, b]) => bones[a] && theirs[b])
     .map(([a, b, child]) => {
       const bone = theirs[b]
       const rest = bone.getWorldQuaternion(new T.Quaternion())
       const fix = new T.Quaternion()
-      const far = theirs[next(b)]
-      if (child && bones[child] && far && far !== bone) {
-        const from = dir(
-          bone.getWorldPosition(new T.Vector3()),
-          far.getWorldPosition(new T.Vector3()),
-          new T.Vector3(),
-        )
+      // The joint that gives this bone its line at rest: the table's, else
+      // its first child; a fingertip continues the segment before it.
+      const named = theirs[next(b)]
+      const far = named && named !== bone ? named : bone.children.find((c) => c.isBone)
+      if (child && bones[child]) {
+        const here = bone.getWorldPosition(new T.Vector3())
+        const from = far
+          ? dir(here, far.getWorldPosition(new T.Vector3()), new T.Vector3())
+          : dir(bone.parent.getWorldPosition(new T.Vector3()), here, new T.Vector3())
         // Our rest direction in bind space: child offset with no rotation.
         const to = bones[child].position.clone().normalize()
         fix.setFromUnitVectors(from, to)
         // Hands also match the line across the knuckles, so the palm
         // faces the same way and the wrist carries no stray roll.
-        const hand = globalThis.castKnuckles && /^(Left|Right)Hand$/.exec(a)
+        const hand = /^(Left|Right)Hand$/.exec(a)
         if (hand) {
           const s = b.replace('Hand', '')
           const across = dir(
@@ -317,6 +317,17 @@ export async function standIn(rig, key, wear) {
         inRoot(a, v).y - (inRoot(b, w).y + ankle),
       )
     model.position.y = Math.abs(drop) < 0.3 ? drop : 0
+    // Different arm lengths and shoulder heights: bring each wrist to the
+    // rig's wrist, where held things, handles and table edges are.
+    model.updateMatrixWorld(true)
+    for (const [ours, side] of [['Left', 'L'], ['Right', 'R']])
+      reach(
+        root,
+        theirs[`Bip01_${side}_UpperArm`],
+        theirs[`Bip01_${side}_Forearm`],
+        theirs[`Bip01_${side}_Hand`],
+        inRoot(bones[ours + 'Hand'], w),
+      )
   }
   rig.cast = { model, sync, key }
   // Take the avatar off again and show the rig's own body.
@@ -348,13 +359,20 @@ function turn(root, bone, by) {
   bone.updateMatrixWorld(true)
 }
 export function plant(root, thigh, calf, foot, y) {
+  root.worldToLocal(foot.getWorldPosition(goal)).setY(y)
+  reach(root, thigh, calf, foot, goal)
+}
+// The same correction to a point in `root` space: used for legs above and
+// for arms, so a hand meets the prop or handle the rig's own hand holds.
+const goal = new T.Vector3()
+export function reach(root, thigh, calf, foot, to) {
   const at = (o, out) => root.worldToLocal(o.getWorldPosition(out))
   at(thigh, hipAt)
   at(calf, kneeAt)
   at(foot, footAt)
   root.getWorldQuaternion(inv).invert()
   foot.getWorldQuaternion(keep).premultiply(inv)
-  aim.copy(footAt).setY(y)
+  aim.copy(to)
   const a = kneeAt.distanceTo(hipAt),
     b = footAt.distanceTo(kneeAt),
     d = Math.min(aim.distanceTo(hipAt), a + b - 1e-3)
@@ -417,9 +435,36 @@ export async function performer(rig, key, wear) {
       bonesAtRest.push([o, o.position.clone(), o.quaternion.clone()])
   })
   const tau = Math.PI * 2
-  drive.remove = sync.remove
-  drive.sync = sync
-  return drive
+  pose.remove = sync.remove
+  pose.sync = sync
+  // Clips and the bridged pose differ, so a change of mode is eased over
+  // a third of a second from the pose last shown, not cut.
+  const shown = bonesAtRest.map(([o]) => [o, o.position.clone(), o.quaternion.clone()])
+  const spot = new T.Vector3()
+  let mode = null,
+    since = -1
+  return pose
+  function pose(a) {
+    const was = drive(a) ? 'clip' : 'bridge',
+      now = a[0] ?? 0
+    if (mode && was !== mode) since = now
+    mode = was
+    const k = since < 0 ? 1 : Math.min(1, Math.max(0, (now - since) / 0.33))
+    if (k < 1) {
+      const e = k * k * (3 - 2 * k)
+      for (const [o, p, r] of shown) {
+        o.position.copy(p.lerp(o.position, e))
+        o.quaternion.copy(r.slerp(o.quaternion, e))
+      }
+      model.position.copy(spot.lerp(model.position, e))
+    } else {
+      for (const [o, p, r] of shown) {
+        p.copy(o.position)
+        r.copy(o.quaternion)
+      }
+      spot.copy(model.position)
+    }
+  }
   function drive(a) {
     const [t, phase, stride, , action, carry, smoking, flinch, sit, water, , , , door, , , , boarding, , jump, moved] = a
     // The pack only matters during an action; a jump state object is
@@ -428,7 +473,7 @@ export async function performer(rig, key, wear) {
     const plain =
       !action && !carry && !smoking && !flinch && !door &&
       !boarding && !leaping && !moved && !(water > 0.05)
-    if (!plain) return sync()
+    if (!plain) return void sync()
     for (const [o, p, r] of bonesAtRest) {
       o.position.copy(p)
       o.quaternion.copy(r)
@@ -484,5 +529,6 @@ export async function performer(rig, key, wear) {
         )
       }
     }
+    return true
   }
 }

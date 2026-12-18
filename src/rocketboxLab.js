@@ -101,7 +101,7 @@ export async function rocketboxLab() {
         row.push(rig.root)
         return rig
       })
-  // &bridge=sit|walk|idle: current figures wearing an avatar over their own pose.
+  // &bridge=sit|walk|idle|cup|cupsit: current figures wearing an avatar over their own pose.
   const worn = []
   if (q.has('bridge')) {
     for (const [i, id] of castKeys.entries()) {
@@ -155,12 +155,16 @@ export async function rocketboxLab() {
         act === 'walk' ? 1 : 0,
         0,
         null,
-        null,
+        /cup/.test(act) ? 'coffee' : null,
         false,
         0,
-        act === 'sit' ? 1 : 0,
+        /sit/.test(act) ? 1 : 0,
+        0,
+        1 / 60,
       )
       sync()
+      // &ghost=1 shows the hidden rig through the avatar.
+      if (q.has('ghost')) rig.skin.material.visible = true
     }
     for (const rig of rigs)
       rig.pose(time + live, motion === 'walk' ? (time + live) * 5 : 1.55, motion === 'walk' ? 1 : 0)
