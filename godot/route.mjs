@@ -12,7 +12,7 @@ import {
   apronHalfLength,
 } from '../src/serviceLayout.js'
 import { landing } from '../src/boarding.js'
-import { driverSeat } from '../src/cabinSystems.js'
+import { driverOptics, driverSeat } from '../src/cabinSystems.js'
 import { models } from '../src/vehicles.js'
 import { performanceRange, mph } from '../src/powertrain.js'
 import { authority } from '../src/tireForces.js'
@@ -166,6 +166,7 @@ const route = {
       juniper.dimensions.wheelbase / 2 + juniper.dimensions.rearOverhang + 0.33,
     landing,
     eye: driverSeat.eye,
+    parking: driverOptics.parking,
     range: performanceRange,
     authority: authority(model),
   },

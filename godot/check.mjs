@@ -44,7 +44,7 @@ try {
     join(run, 'project.godot'),
     '[application]\nconfig/name="Malibu test ' + process.pid + '"\n',
   )
-  for (const name of ['handling', 'traffic', 'wipers']) {
+  for (const name of ['handling', 'traffic', 'wipers', 'parking']) {
     execFileSync(process.execPath, [
       'godot/tests/' + name + '.mjs',
       join(run, 'data', name + '.json'),
@@ -61,6 +61,7 @@ try {
     ['boarding'],
     ['window'],
     ['wipers'],
+    ['parking', '--capture-trial'],
   ]) {
     const result = spawnSync(
       exe,

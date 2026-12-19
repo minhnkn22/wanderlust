@@ -81,7 +81,8 @@ func _process(delta):
 
 func sync_world(dt,instant):
 	var eye = game.camera.global_position
-	scenery.stream(eye,instant or eye.distance_to(last_eye)>150.)
+	var cut: bool = instant or eye.distance_to(last_eye)>150.
+	scenery.stream(eye,cut)
 	last_eye = eye
 	# F commits the destination immediately, but the camera stays at
 	# the driver's eye while the arm comes back through the window.
@@ -92,7 +93,7 @@ func sync_world(dt,instant):
 	if cabin.visible: windshield.sync(game.wipers, game.rain, game.speed)
 	update_lamps(dt)
 	lead.update_lead(game)
-	if cabin.visible and panel: panel.update_panel(game)
+	if panel: panel.update_panel(game, cabin.visible, dt, cut)
 	update_mirrors()
 	pacific.sound.cabin = cabin.visible
 	pacific.sound.speed = abs(game.speed)

@@ -55,6 +55,8 @@ var cupholder: bool:
 var capture := false
 var gait := 0.0
 var speed := 0.0
+# Transient indication only. The pedals still control the motor directly.
+var gear := "P"
 var heading := 0.0
 var steer := 0.0
 var wheel_angle := 0.0
@@ -155,6 +157,7 @@ func preset(index: int):
 	station = stop.s if index != 3 else (shop.s + pier.s) * 0.5
 	car.transform = road.pose(station, stop.x if index != 3 else route.mainLane)
 	speed = 0
+	gear = "P"
 	steer = 0
 	wheel_angle = 0
 	heading = car.rotation.y
@@ -297,6 +300,7 @@ func board():
 		pitch = 0
 		notify("Driving")
 	boarding = motion
+	gear = "P"
 	if boarding:
 		boarding.advance(self, 0)
 	walking = false
@@ -502,6 +506,19 @@ func pilot():
 	notify("Assist · " + route.destinations[destination].name)
 
 
+# cabinSystems.directionGear. Native assist always drives nose first,
+# including when the destination lies behind the car.
+func update_gear(pedal: float):
+	if pedestrian or charging:
+		gear = "P"
+	elif speed < -0.05:
+		gear = "R"
+	elif speed > 0.05 or assist:
+		gear = "D"
+	elif pedal:
+		gear = "R" if pedal < 0 else "D"
+
+
 func drive(dt: float, pedal: float, turn: float, hand: bool, cap: float):
 	if pedal or turn or hand or battery <= 0:
 		assist = false
@@ -631,6 +648,7 @@ func step(dt: float, forward := 0.0, right := 0.0, fast := false, brake := false
 			foot_s = road.project(contact, station)
 	elif driving:
 		drive(dt, forward, -right, brake, cap)
+		update_gear(forward)
 	elif pickup_time > 0:
 		collect(dt)
 	else:
@@ -811,6 +829,19 @@ func press(code: int, shift := false):
 				board()
 			KEY_G:
 				pilot()
+			KEY_X:
+				if not pedestrian and not charging and absf(speed) <= 0.05:
+					assist = false
+					speed = 0
+					gear = "D" if gear == "R" else "R"
+					if gear == "R":
+						view = 1
+						yaw = 0
+						pitch = 0
+						rest = Rest.WHEEL
+						notify("Reverse · S to back up · W to drive")
+					else:
+						notify("Drive")
 			KEY_SPACE:
 				if not driving and not seated and lift == 0 and pickup_time == 0:
 					vertical = 3.8
@@ -855,6 +886,7 @@ func press(code: int, shift := false):
 						car.transform = at
 						station = road.project(at.origin, station)
 						speed = 0
+						gear = "P"
 						assist = false
 						heading = car.rotation.y
 						yaw = 0
@@ -995,6 +1027,8 @@ func load_trip(slot := "manual") -> bool:
 		vertical = 0.0
 		lift = 0.0
 	car.transform = state.car
+	gear = "P"
+	update_gear(0)
 	wipers = Wipers.new()
 	var selection = state.get("wipers")
 	wiper_mode = selection if selection is int and selection >= 0 and selection < Wipers.MODES.size() else 0
