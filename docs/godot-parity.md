@@ -39,4 +39,4 @@ export MAC_TEMPLATE="$ROOT/tools/macos.zip"
 export MALIBU_CACHE="$ROOT/next-681828e/scenery"
 ```
 
-The new comparison must include the browser's side mirror dip and return while the centre mirror stays level. Check the opt-out, both pedal directions, camera changes, pause and navigation restoration alongside the moving and low-light checks above. Keep the same display and mirror refresh budgets. Results are pending.
+The new comparison must include the browser's side mirror dip and return while the centre mirror stays level. Check the opt-out, both pedal directions, camera changes, pause and navigation restoration alongside the moving and low-light checks above. Keep the same display and mirror refresh budgets. The [combined measurements](godot-parking-motion.md) passed with remaining contrast and frame-pacing gaps.

@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 20 December · Reverse visibility package
+
+Integrated 5b72832 with 7166707. Opus cleared 9e52bd1. The [combined replay](docs/godot-parking-motion.md) passed all four moving trials and two exterior camera cuts. The signed app launched with 15 views. An earlier 635 ms activation pause did not recur and remains unexplained. No browser or save format changes.
+
 ## 20 December · Side mirror preference
 
 Integrated 71862e9 and registered mirror tilt in the native suite. [Headless verification](docs/godot-mirror-dip.md#integration) passed, including separate process persistence and capture isolation. The shipped display settings reproduce eight updates per 12 moving frames. No browser or package change.

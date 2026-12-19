@@ -61,3 +61,22 @@ done
 ```
 
 The [retained results](../records/runs/engines/parking-motion/) include raw panel sample values and selected JPEGs. The script emits all poses. Capture mode suppresses profile loading and saving. No packaged launch or browser run was part of this check.
+
+## Combined reverse visibility · 9e52bd1
+
+The [moving replay](../records/runs/engines/reverse-visibility/motion.json) ran on the assembled project with [side mirror tilt](godot-mirror-dip.md) on. Each fresh process backed 2.57 m using simulated pedal inputs, showed the feed on the first reverse draw, checked both steering directions and restored the map in drive. The editor used Metal on the M2 at 1280 × 720 with Dummy audio.
+
+| Location | First reverse draw | Moving p95 | Added feed calls |
+| --- | ---: | ---: | ---: |
+| Moonbucks day | 18.09 ms | 20.29 ms | 1,582 |
+| Moonbucks rainy night | 92.83 ms | 11.14 ms | 910 |
+| Pier day | 27.34 ms | 18.56 ms | 852 |
+| Pier rainy night | 21.51 ms | 12.79 ms | 490 |
+
+At the pier, the standard deviation of pavement brightness rose from 1.05 to 2.96 ([neutral](../records/runs/engines/reverse-visibility/pier-rain-neutral.jpg), [revised](../records/runs/engines/reverse-visibility/pier-rain-near.jpg)). At the brighter shop it fell from 7.49 to 6.33 ([neutral](../records/runs/engines/reverse-visibility/shop-rain-neutral.jpg), [revised](../records/runs/engines/reverse-visibility/shop-rain-near.jpg)). Daylight comparison and instrument and guide checks passed.
+
+Run [reverse_cut.gd](../godot/tests/reverse_cut.gd) in the same staged project with -- --capture-trial shop or -- --capture-trial pier. In separate launches X from exterior to reverse took [54.33 ms](../records/runs/engines/reverse-visibility/cut-shop.log) and [61.79 ms](../records/runs/engines/reverse-visibility/cut-pier.log) through the first draw. The earlier 634.68 ms hitch remains unexplained. These are single samples with programmatic input, not physical keyboard or end-to-end display latency.
+
+The [mirror measurements](../records/runs/engines/reverse-visibility/mirrors.json) show both sides at −0.215 radians and the centre unchanged. Compare the [parked](../records/runs/engines/reverse-visibility/shop-park.jpg) and [reverse](../records/runs/engines/reverse-visibility/shop-reverse.jpg) strips. Both sites requested eight mirror updates in 12 backing frames and zero outside the cockpit. A partly visible mirror can still show an old frame when its centre is outside the view.
+
+Opus cleared the runtime at 9e52bd1, including a reversing trip from 2cdfc10. The [headless suite](../records/runs/engines/reverse-visibility/checks.log) passed. The [archive](../records/runs/engines/reverse-visibility/SHA256.txt) was extracted and the signed app passed strict verification and launched for 15 standard captures. The dedicated moving and mirror checks used the staged editor project. Browser cabin checks passed. No browser source changed, and the full browser suite and publication were skipped.

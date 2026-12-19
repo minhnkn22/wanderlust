@@ -7,9 +7,7 @@
 
 ## Native Malibu One trial
 
-[Automatic side mirror tilt](docs/godot-mirror-dip.md) is integrated on the reverse visibility branch. The I preference survived a restart without altering trip snapshots. Assembled rendering and review remain open.
-
-The latest local package is ab80f37 with a [live reverse view](docs/godot-parking.md). Both sites passed the map and guide checks. Reverse increased p95 in short parked samples. Moving performance and visual parity remain open.
+The latest local Mac comparison is 9e52bd1. [Mirror tilt](docs/godot-mirror-dip.md) and [low-light reversing](docs/godot-parking-motion.md) passed combined Metal checks. I toggles tilt independently of trip saves. The pier gained contrast while the lit apron lost some. Occasional first-use stalls and partial mirror visibility remain open.
 
 [Matched drive timings](docs/godot-wipers.md#matched-pause-probe) show intermittent stalls in dry and wet conditions. The original 667 ms pause remains unattributed.
 

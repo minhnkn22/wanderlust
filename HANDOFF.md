@@ -2,7 +2,7 @@
 
 ## Owner backlog · 20 December 2026
 
-**Reverse visibility · 20 December · In progress.** Two isolated Astra tasks started from 2cdfc10. The moving camera task has exclusive Metal access for daylight and rainy night. The [mirror change](docs/godot-mirror-dip.md) is integrated. Headless and three-process preference checks passed. Metal and combined review remain pending. Integrate both on feat/native-reverse-visibility, rerun both sites and the native suite, obtain one independent review and package separately. Keep the previous app and browser intact.
+**Reverse visibility · 20 December · Packaged locally.** The [assembled camera and mirrors](docs/godot-parking-motion.md#combined-reverse-visibility--9e52bd1) passed four moving trials, two exterior cuts, the native suite and independent review. Signed app, ZIP and Compare.html are in /Volumes/AtumRelease57/Wanderlust-Malibu/Native-9e52bd1. First-use stalls, shop contrast loss and stale mirror edges remain open. Browser and prior native builds are intact.
 
 **Reversing camera · 19 December · Packaged locally.** The [reverse view](docs/godot-parking.md) passed the native suite and independent review at ab80f37. The signed app and ZIP are in /Volumes/AtumRelease57/Wanderlust-Malibu/Native-ab80f37. S backs up, W drives forward, X toggles the selector at rest. The parked test found higher reverse p95 at both sites. Night scenery is dark and the guides assume level ground. Stationary saves resume in Park. Compare moving and low-light views before claiming parity.
 
@@ -37,10 +37,10 @@ T3 coordination sweep `scheduled-task:command:mcp:18303fd1-ced2-4257-912c-3d0fa5
 
 After the mini reboot, the release disk was detached and the private site returned 502. [Restoration notes](docs/godot-parity.md#restart-recovery) include the checks and remaining setup for future builds. No new runtime or release was created.
 
-The [parking camera](docs/godot-parking.md) is built locally. Opus cleared ab80f37. The staged code still matches the reviewed runtime. The ZIP digest, strict extracted app signature, 15-view inventory and browser cabin lab passed again. The private browser entry matches dist. The [native checks](records/runs/engines/parking/checks.log) and [parked timings](records/runs/engines/parking/metal.log) are retained from the build. All previous builders and reviewers returned. The new work above has no review yet.
+The [parking camera](docs/godot-parking.md) is built locally. Opus cleared ab80f37. The staged code still matches the reviewed runtime. The ZIP digest, strict extracted app signature, 15-view inventory and browser cabin lab passed again. The private browser entry matches dist. The [native checks](records/runs/engines/parking/checks.log) and [parked timings](records/runs/engines/parking/metal.log) are retained from the build. All previous builders and reviewers returned. Opus subsequently cleared 9e52bd1.
 
 - PRs #5–17 remain open. Before this log update their heads were 332936a, 1eb1ac4, 3a5f530, a9522ae, 06385e2, bfde4bf, 95a07e9, 0eacabf, 819649c, b76d990, 110f8e2, 105dcdc and 2cdfc10. No hosted checks or unresolved review threads. Only #5 conflicts with main 22c3e14, in DEVELOPMENT_LOG.md. No merge or public release approved.
-- Native parity remains partial. Moving reverse performance and low-light visibility are in progress. No movement on glass refraction, exterior blades, contact, dashboard media, extra activities or save interoperability. Keep profiles independent. The intermittent pauses remain unexplained. Living town and full real-time browser travel remain deferred under the native priority.
+- Native parity remains partial. Moving and low-light checks passed with the limits above. No movement on glass refraction, exterior blades, contact, dashboard media, extra activities or save interoperability. Keep profiles independent. The intermittent pauses remain unexplained. Living town and full real-time browser travel remain deferred under the native priority.
 - Fresh subscription telemetry confirmed renewed Astra capacity. Do not use paid credits. Mini internal storage 36 GiB free, release volume 23 GiB, Air 5.1 GiB. The sweep remains active.
 
 ## Historical handoff
