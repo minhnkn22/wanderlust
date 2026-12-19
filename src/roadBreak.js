@@ -1,6 +1,6 @@
 // Trip policy, independent of the walking controller and the renderer.
 // Route stations increase northbound, all offsets are in the frontage frame.
-import { nextStop, spacing } from './serviceLayout.js'
+import { nextStop, spacing, chargerZ, pumpZ } from './serviceLayout.js'
 import { lodges, lodgePlan } from './lodges.js'
 import { goods } from './goods.js'
 import { fatigue, sleepWater } from './rest.js'
@@ -168,8 +168,8 @@ export function nextPortion(t, pack, lodge) {
   if (t.energy < 25 && pack.coffee) return 'coffee'
 }
 export const stationPoints = {
-  pump: [9.87, 3.05],
-  fuel: [9.92, 5.8],
+  pump: [9.87, chargerZ],
+  fuel: [9.92, pumpZ],
   entrance: [14, 0],
   aisle: [17.26, 0],
   water: [17.77, 4.1],

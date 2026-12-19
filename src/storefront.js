@@ -527,7 +527,43 @@ export function buildBranch(shop, brand, m, b) {
   m.box(14.052, 3.806, 0, 1.65, 0.144, 14.24, steel)
   m.box(14.052, 2.737, 0, 1.65, 0.094, 14.24, steel)
   b.box(13.293, 2.689, 0, 0.076, 0.03, 13.95, k === 1 ? 0xffae23 : 0xffd397)
+  // Recessed entrance lights, ribbed walk-off mat and brushed threshold.
+  // Leave both sliding leaves free to travel behind the trim.
+  m.box(13.85, 0.01, 0, 1.28, 0.012, 2.62, 0x29292a)
+  for (let j = -7; j <= 7; j++) {
+    const x = 13.83 + j * 0.076
+    m.quad(
+      [x, 0.019, -1.23],
+      [x, 0.019, 1.23],
+      [x + 0.039, 0.019, 1.23],
+      [x + 0.039, 0.019, -1.23],
+      0x514d45,
+    )
+  }
+  m.box(14.61, 0.028, 0, 0.28, 0.046, 2.7, 0x91877b)
+  m.box(14.36, 2.63, 0, 0.27, 0.112, 3.03, steel)
+  m.box(14.21, 2.63, 0, 0.08, 0.079, 0.26, 0x141619)
+  // The approach-side end wall is exposed above the asphalt return.
+  // Wrap the shop colours and carry its existing window badge around.
+  m.box(18, 0.29, 7.004, 6.49, 0.48, 0.03, fascia)
+  m.box(18, 3.13, 7.004, 6.49, 0.36, 0.03, fascia)
+  m.box(18, 2.922, 7.008, 6.49, 0.056, 0.03, bronze)
+  for (let j = 0; j < 12; j++)
+    m.box(
+      14.87 + j * 0.139,
+      1.74,
+      7.011,
+      0.085,
+      2.39,
+      0.056,
+      coffee ? wood : deep,
+    )
+  plane(shop, mark(k, brand), 18.85, 1.79, 7.017, 1.66, 1.66)
   for (const s of [-1, 1]) {
+    m.box(14.38, 1.33, s * 1.455, 0.085, 2.62, 0.11, bronze)
+    b.box(14.33, 1.59, s * 1.455, 0.017, 1.88, 0.029, 0xffcf90)
+    m.box(13.72, 2.679, s * 0.96, 0.32, 0.061, 0.32, steel)
+    b.box(13.72, 2.645, s * 0.96, 0.228, 0.015, 0.228, 0xffe3b5)
     for (let j = 0; j < 10; j++) {
       const z = s * (5.57 + j * 0.141)
       m.box(

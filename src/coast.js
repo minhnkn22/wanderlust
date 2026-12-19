@@ -99,6 +99,7 @@ import { terrainSample, reserveAt } from './parkGround'
 import { furnishPark } from './parkArt'
 import { landscape, highwayAsphalt, striping } from './environment'
 import { station, nearestStop } from './services'
+import { apronHalfLength } from './serviceLayout.js'
 import { nearestPad, nearestLodge, lodgeFloor } from './lodges'
 import { motorLodge } from './motorLodge'
 import * as T from 'three'
@@ -248,7 +249,9 @@ function* highway(i, group = new T.Group()) {
     for (let side of [-1, 1]) {
       if (crossing) continue
       line(paint, 0.17 * side - 0.065, 0.17 * side + 0.065, 0.022, marks.center)
-      const access = ridge.entrance(s + 3, side)
+      const access =
+        ridge.entrance(s + 3, side) ||
+        (side > 0 && Math.abs(s + 3 - nearestStop(s + 3)) < apronHalfLength)
       if (!access) {
         line(paint, 5.83 * side, 5.96 * side, 0.021, marks.outer)
         if (s % marks.reflector === 0 && !near && (freeway || ridge.active(s)))

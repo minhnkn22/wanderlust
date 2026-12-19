@@ -6,6 +6,8 @@ import { walker } from './walker'
 import { brand, marquee } from './roadside'
 import { Batch, plane } from './geometry'
 import { sign } from './world'
+import { chargerZ, pumpZ } from './serviceLayout.js'
+import { apron, stationFinish, lampX, pumpLampX } from './forecourt'
 
 export {
   spacing,
@@ -26,25 +28,33 @@ export function station(group, position, angle, y = 0) {
     cream = 0xfcebd3,
     orange = 0xe96629,
     steel = 0x383945
-  m.box(11, -0.071, 0, 11.4, 0.15, 29, 0x646264)
+  apron(shop, position.s)
   m.box(11.75, 4.28, 0, 9, 0.46, 19, cream)
   m.box(11.75, 4.44, 0, 9.15, 0.26, 19.14, blue)
   bulbs.box(11.75, 4.21, 0, 9.2, 0.08, 19.21, 0xffab4b)
-  for (const z of [-5.8, 5.8]) {
+  m.box(lampX, 3.97, 0, 0.53, 0.13, 2.49, steel)
+  bulbs.box(lampX, 3.9, 0, 0.4, 0.04, 2.36, 0xfff1db)
+  group.userData.canopyLamp = new T.Vector3(lampX, 3.68, 0)
+    .applyQuaternion(shop.quaternion)
+    .add(shop.position)
+  for (const z of [-pumpZ, pumpZ]) {
     m.box(11.5, 1.98, z, 0.4, 4.25, 0.51, blue)
     m.box(11.25, 0.12, z, 1.7, 0.22, 3.65, cream)
+    m.box(11.25, 0.094, z, 1.716, 0.159, 3.67, 0xc08a3a)
+    m.box(10.97, 0.312, z, 0.802, 0.164, 1.134, steel)
+    m.box(10.585, 0.97, z, 0.05, 0.44, 0.76, 0xb64921)
+    for (let j = 0; j < 5; j++)
+      m.box(10.58, 0.51 + j * 0.035, z, 0.046, 0.014, 0.58, steel)
     m.box(10.97, 1.04, z, 0.74, 1.9, 1.06, orange)
     m.box(10.97, 1.62, z, 0.79, 0.78, 1.12, cream)
     m.box(10.53, 1.72, z, 0.15, 0.38, 0.78, steel)
     bulbs.box(10.45, 1.72, z, 0.025, 0.26, 0.59, 0x80e8cf)
     for (let s of [-1, 1]) {
-      m.pole(
-        [10.97, 0.2, z + s * 1.45],
-        [10.97, 1.06, z + s * 1.45],
-        0.08,
-        0.08,
-        0xffb642,
-      )
+      const post = z + s * 1.45
+      for (const h of [0.78, 0.92])
+        m.pole([10.97, h, post], [10.97, h + 0.072, post], 0.084, 0.084, steel)
+      m.pole([10.97, 1.06, post], [10.97, 1.088, post], 0.08, 0, 0xffc14c)
+      m.pole([10.97, 0.2, post], [10.97, 1.06, post], 0.08, 0.08, 0xffb642)
       m.pole(
         [10.9, 1.8, z + s * 0.49],
         [10.79, 0.57, z + s * 0.86],
@@ -60,7 +70,8 @@ export function station(group, position, angle, y = 0) {
         steel,
       )
     }
-    bulbs.box(9.38, 4, z, 0.32, 0.13, 4.8, 0xffe4ac)
+    m.box(pumpLampX, 3.97, z, 0.5, 0.123, 4.98, steel)
+    bulbs.box(pumpLampX, 3.91, z, 0.34, 0.042, 4.8, 0xfff1db)
   }
   // Roadside coffee shop. Local +X points inland, Z runs along the frontage.
   const wood = 0xb67042,
@@ -170,12 +181,11 @@ export function station(group, position, angle, y = 0) {
   windowMat.userData.local = true
   for (const side of [-1, 1])
     plane(shop, windowMat, 14.8, 1.72, side * 4.14, 5.53, 1.73, -Math.PI / 2)
-  for (const z of [-5.8, 5.8]) {
+  for (const z of [-pumpZ, pumpZ]) {
     sign(shop, '87   89   91', 10.41, 1.32, z, 0.78, 0.18, '#fcc045', '#192632')
     sign(shop, '$  4.79', 10.414, 1.73, z, 0.63, 0.229, '#192632', '#a1fcda')
   }
   for (let j = -3; j < 4; j++) {
-    m.box(10, 0.008, j * 3.9, 8.58, 0.006, 0.012, 0x4c5055)
     m.box(11.76, 4.034, j * 2.66, 8.62, 0.063, 0.122, steel)
   }
   let guest
@@ -248,7 +258,7 @@ export function station(group, position, angle, y = 0) {
       side > 0 ? 0 : Math.PI,
     )
   }
-  m.mesh(shop)
+  m.mesh(shop, stationFinish)
   bulbs.mesh(shop, new T.MeshBasicMaterial({ vertexColors: true }), false)
 }
 
@@ -258,9 +268,9 @@ export function kiosk(x, z, a, r) {
   const u = dx * Math.cos(a.angle) - dz * Math.sin(a.angle)
   const v = Math.abs(dz * Math.cos(a.angle) + dx * Math.sin(a.angle))
   if (u < 6 || v > 16) return false
-  if (Math.abs(u - 10.89) < 0.48 + r && Math.abs(v - 3.05) < 0.69 + r)
+  if (Math.abs(u - 10.89) < 0.48 + r && Math.abs(v - chargerZ) < 0.69 + r)
     return true
-  if (Math.abs(u - 11.24) < 0.74 + r && Math.abs(v - 5.8) < 1.84 + r)
+  if (Math.abs(u - 11.24) < 0.74 + r && Math.abs(v - pumpZ) < 1.84 + r)
     return true
   if (Math.abs(u - 9) < 0.15 + r && Math.abs(v - 12) < 0.15 + r) return true
   if (r > 0.5) return u > 13.1 && v < 14.6

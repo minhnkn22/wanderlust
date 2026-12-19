@@ -1,0 +1,25 @@
+wanderlust-bay-1797682391-4318
+[ 15444, 1, 'fuel' ] true Beyond the stop 8775 91.45178804913942 141.2362468682768
+{
+  bay: [ 8.01904849102604, 0.45260219945475444 ],
+  coupled: true,
+  counter: true,
+  mergeFrames: 0
+}
+[ 20244, -1, 'fuel' ] true Beyond the stop 8775 91.4019230144867 141.13795698039758
+{
+  bay: [ 8.01735277397705, -0.48240049249883266 ],
+  coupled: true,
+  counter: true,
+  mergeFrames: 76
+}
+[ 15444, 1, 'coffee' ] true Beyond the stop 8425 24.816937571354387 138.00159626190907
+[ 27456, 1, 'inn' ] true Beyond the stop 4600 99.27246870436838 141.09105835767696
+[ 65844, -1, 'nap' ] true Beyond the stop 8200 57.900352566617585 141.14426615946286
+[ 25044, -1, 'fuel', 2 ] true Beyond the stop 8775 91.4006816399314 140.98307815098815
+{
+  bay: [ 8.01853989355208, -0.4670186993073149 ],
+  coupled: true,
+  counter: true,
+  mergeFrames: 76
+}

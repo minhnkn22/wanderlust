@@ -17,6 +17,10 @@ Read [the vision](VISION.md), [engineering rules](AGENTS.md), [engine decision](
 
 Wanderlust is a free-roaming California road trip. The player chooses when to drive, get out, sit, eat, sleep or turn back. The northbound destination gives the trip direction. The coast and the ordinary moments along the way are the main experience. Keep the game enjoyable on everyday laptops. Stay with free, licensed assets and browser-native Three.js first. Keep measured world data and simulation portable for later renderer experiments.
 
+## Local candidate · 19 December 2026
+
+[Roadside stations](docs/malibu-roadside.md) have a painted pull-through bay, worn concrete, asphalt transitions, approach signs and lit entrances. Moonbucks and Tide Basket passed opposite-direction visits. The five-launch coffee trip and inline streaming passed. Day, evening and night comparisons added 2–3 calls and kept the peak at 16 samplers. Review, full regression, production build and release remain with integration.
+
 ## Live on the private game link · 19 December 2026
 
 [Terrain and planting](docs/malibu-terrain.md) and the changes below shipped in b14eef8. Browser streaming, full regression, production build and both online and standalone driving passed on the Mac mini. These results cover the Malibu segment. The last full 461-mile run predates this release.
@@ -65,7 +69,7 @@ The separate `npm run lab:pier` check verifies getting up after restoring a seat
 
 ## Where to continue
 
-0. Continue the [reference region pass](lab/region.md): draw calls, beach detail, plant cards and the café block, then scale along the route.
+0. Continue the [reference region pass](lab/region.md) with draw calls, beach detail, plant cards and a moving review of roadside lighting in rain.
 0. Continue the people upgrade from [the people note](lab/people.md): skin detail and teeth (a converted CC0 set waits unwired in `src/assets/wear/`), body shapes so garments fit men and women, a better T-shirt, the new hair in the creator, level of detail for dressed passers-by and a frame rate on real hardware, captured idles and a fixed pose set at noon and night. Remove the legacy body when comparisons are done.
 1. Continue the [city build-out](lab/cityBuildout.md). First measure Bush Street on a real integrated GPU: the new blocks add 34–79% presented triangles in fixed views, and the frontage kit has no reduced far mesh. Then compare the Bush Street fronts, block ends and crests to references (not possible in the session that built them), teach the kit streets that run along X so Powell, Mason and Taylor can be built, fill the rear of kit lots, and verify the two assumed Santa Monica signals. Test manual and assisted departures down the extended block.
 2. Revisit the complete Santa Monica departure and San Francisco arrival with matched dawn, noon, dusk and night views. Check both cockpit and on-foot cameras. Record cost on a representative integrated GPU.

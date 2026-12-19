@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 19 December 2026 · Station approaches and forecourts
+
+Compared [Moonbucks and Tide Basket](docs/malibu-roadside.md) at bfde4bf, then reused the station frame, street lighting, signs and two bundled scans. Shared the existing steering, pump and charger offsets with paint, contacts and service. Twelve matched views covered Normal day and night and Light at dusk. The initial light pools left the player dark, so the centre strip now borrows the nearest street light. The first cable probe skipped the vehicle pose in hidden frames. Updating that pose during charging proved coupling on both approaches and in a third traffic run. The [visit log](records/runs/malibu/roadside/access.log), [coffee restart](records/runs/malibu/roadside/resume.log) and [inline sector run](records/runs/malibu/roadside/stream.log) passed. Focused Node checks passed. Local checkpoint only, pending coordinator review, full regression, build and release.
+
 ## 19 December 2026 · Queue release after independent review
 
 Opus reviewed 06385e2..5812c02 and fixed one release blocker. A car that had waited in a queue for more than about 3.2 seconds requested recovery as traffic pulled away, because the queue time was charged against the shorter free-road timeout. [Separate clocks](docs/malibu-traffic.md#releasing-the-queue) now cover being held and pulling away. The new releases use the real cruise controller in both directions and fail with the old timer. Focused Node checks passed. No save, asset or dependency changes. The first suite was stopped when the reviewer changed the timer. On b14eef8 the streaming check, five-launch audio and save trip, npm test and production build passed. Both default drivers accelerated on the live site. The offline game accelerated and its Web Audio master measured nonzero, silent and nonzero when toggled twice. See the [release record](records/runs/malibu/coast-release.log).

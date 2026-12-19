@@ -2,6 +2,8 @@ import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { createServer } from 'vite'
+import { kitchenPins, specials } from '../src/goldenRoute.js'
+import { bayX, chargerZ, pumpZ } from '../src/serviceLayout.js'
 const server = await createServer({
   server: { hmr: false, host: '127.0.0.1', port: 5369 },
   logLevel: 'error',
@@ -70,16 +72,49 @@ try {
     if(kind==='fuel'||kind==='coffee')Object.assign(trip,{food:9,water:9,comfort:9,tanks:[80,80,80,14]})
     Object.assign(pack,{water:0,meal:0,food:0,coffee:0,ml:0,bites:0,cash:10000,roomKey:null})
     choose({id:'route',s:s+5000*dir,name:'Beyond the stop'},true)
-    const seen=[],samples=[]
+    const seen=[],samples=[],a=along(s)
+    let bay, coupled=false, counter=false, mergeFrames=0
+    if(kind==='fuel'){
+      const blocked=(u,v)=>{
+        const {x,z}=worldAt(a,u,v)
+        return kiosk(x,z,a,.245)
+      }
+      for(const side of [-1,1]){
+        if(!blocked(10.89,side*${chargerZ}) || !blocked(11.24,side*${pumpZ}) ||
+           !blocked(14.8,side*4) || blocked(9.87,side*${chargerZ}))
+          throw Error('Station island or window contact at '+s)
+      }
+      for(let u=9.7;u<18;u+=.05)
+        if(blocked(u,0))throw Error('Station entrance at '+s)
+    }
     for(let i=0;i<1650;i++){
-      frame(previous+100,true)
+      // Hidden frames skip the vehicle pose and the physical cable.
+      frame(previous+100,!(kind==='fuel' && (trip.charging || ride.root.userData.port?.coupled)))
+      if(kind==='fuel' && recovery){
+        // A southbound car parks on the opposite shoulder. Re-engaging
+        // steers it back across the road. Never accept a fade/relocation.
+        if(dir>0 || !bay || recovery.reason!=='engagement' || recovery.fade!=null)
+          throw Error('Unexpected recovery at '+s+': '+recovery.reason)
+        mergeFrames++
+      }
+      if(parked && kind==='fuel'){
+        if(!bay){
+          bay=localAt(a,parked)
+          if(!bodyClear(parked))throw Error('Car intersects station at '+s)
+        }
+        const [u,v]=localAt(a,p)
+        coupled ||= !!trip.charging && !!ride.root.userData.port?.coupled
+        counter ||= u>17 && Math.abs(v)<.6 && !!trip.charging
+      }
       const status=[trip.footAssist,store.action?.name,!!trip.charging,!!transfer,trip.auto].join('|')
       if(status!==seen.at(-1))seen.push(status)
       if(i%50===0)samples.push([i,...localAt(along(s),p).map(x=>+x.toFixed(2)),p.speed,footPilot?.retries,footPilot?.stalled])
       if((p.s-s)*dir>138)break
       if(!footPilot&&!transfer&&!trip.auto)break
     }
-    return {seen,samples,caffeine:trip.caffeine,pose:localAt(along(s),p),energy:trip.energy,food:trip.food,water:trip.water,wc:trip.comfort,battery:trip.tanks[model],auto:trip.auto,goal:trip.destination?.name,hour:trip.hour,cash:pack.cash,driven:(p.s-s)*dir,receipt:pack.receipt}
+    if(kind==='fuel' && (ride.root.userData.port?.coupled || trip.charging))
+      throw Error('Departed with cable at '+s)
+    return {bay,coupled,counter,mergeFrames,seen,samples,caffeine:trip.caffeine,pose:localAt(along(s),p),energy:trip.energy,food:trip.food,water:trip.water,wc:trip.comfort,battery:trip.tanks[model],auto:trip.auto,goal:trip.destination?.name,hour:trip.hour,cash:pack.cash,driven:(p.s-s)*dir,receipt:pack.receipt}
  }
  `,
       ),
@@ -106,6 +141,7 @@ try {
   assert.ok(energy > 24 && energy <= 25)
   for (const args of [
     [15444, 1, 'fuel'],
+    [kitchenPins.find((site) => site.kitchen === 'net').s, -1, 'fuel'],
     [15444, 1, 'coffee'],
     [27456, 1, 'inn'],
     [65844, -1, 'nap'],
@@ -125,6 +161,12 @@ try {
       result.auto && result.driven >= 138 && result.goal === 'Beyond the stop',
     )
     const coffee = args[2] === 'coffee'
+    if (args[2] === 'fuel') {
+      const { bay, coupled, counter, mergeFrames } = result
+      console.log({ bay, coupled, counter, mergeFrames })
+      assert(Math.abs(bay[0] - bayX) < 0.5 && Math.abs(bay[1]) < 1)
+      assert(coupled && counter)
+    }
     if (coffee || args[2] === 'fuel') {
       assert.ok(
         result.food > 68 &&
@@ -141,7 +183,7 @@ try {
         'Connecting cable',
         'Picking up Spring water',
         'Preparing your order',
-        'Eating lunch',
+        'Eating ' + (specials.get(args[0])?.[6].meal ?? 'lunch'),
         'Drinking water',
         'Restroom break',
         'Returning the cable',

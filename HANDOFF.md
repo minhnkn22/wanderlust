@@ -9,7 +9,8 @@
 **Malibu One · “Go” · 19 December 2026.** Continue the approved milestone on Astra. Keep the following rows open until verified in play.
 
 - Road and contact fixes live. [Real-time streaming](docs/malibu-performance.md) live at 29ba04d. The independent M2 repeat peaked at 154.6 ms with five gaps over 100 ms. Ordinary M2 replay went from six gaps above 100 ms to two, with a 131.8 ms maximum at 16,704 m. [Terrain preparation](docs/malibu-terrain.md), the queue release fix and [overnight water planning](docs/malibu-overnight.md) are live at b14eef8. The two modeled trips pass with 38.22 water. Profile the separate 675.5 ms pause before attributing it to terrain. A full real-time drive remains open and requires uninterrupted browser capacity.
-- Shoreline pass live. Slope planting and [directional sound](docs/malibu-spatial-sound.md) are live. Next compare Moonbucks and its surroundings from the road and on foot, including nighttime lighting and surface wear.
+- Shoreline pass live. Slope planting and [directional sound](docs/malibu-spatial-sound.md) are live.
+- [Roadside surfaces and light](docs/malibu-roadside.md) verified locally on feat/malibu-roadside-detail. Twelve matched pairs at Moonbucks and Tide Basket, charging, shop access, return to traffic, inline streaming and the five-launch coffee trip passed. Awaiting coordinator review, full suite, build and release. Check continuous performance and rain separately.
 - Living town work remains open. Improve routines, recognition, interactions, motion and continuity, then replay the waterfront hotel to Moonbucks and pier trip across a restart.
 
 T3 coordination sweep `scheduled-task:command:mcp:18303fd1-ced2-4257-912c-3d0fa5294456:schedule-task:wanderlust-malibu-one-sweep-20261219` last checked at 18:30 ICT (11:30 UTC), next 20:00 ICT (13:00 UTC). Disable on completion or cancellation.
