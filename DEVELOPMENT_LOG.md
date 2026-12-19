@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 19 December · Owner requests at 23:00 ICT
+
+The zero-loss Godot port is partly built. The [window](docs/godot-window.md) and [windshield](docs/godot-wipers.md) are packaged locally and the isolated performance checks ended without a confirmed cause. The [reverse display](docs/godot-parity.md) is in progress. Other cockpit controls, activity coverage, exact visuals and save interoperability remain open. The browser is live and unchanged. See the [backlog](HANDOFF.md) for deferred rows and the PR stack.
+
 ## 19 December · Native thread sample
 
 The [final wet drive](docs/godot-wipers.md#thread-sample) reached the pier without reproducing the pause in the sampled stretch. No evidence supports a location-specific fix. This closes the diagnostic pass with intermittent stalls still open.

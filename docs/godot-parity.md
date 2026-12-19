@@ -12,4 +12,8 @@ The three original checks passed the focused checks in the [second native compar
 
 ## Driver controls · 19 December
 
-[Boarding](godot-boarding.md) is in the third comparison. [Window contact](godot-window.md) is packaged pending review. For the next candidate compare the native sweep with src/cabinSystems.js across dry, wet, intermittent and parked states. Check clearance, side glass, lean, coffee, manual takeover, pause and existing saves together. Preserve the browser and previous native app.
+[Boarding](godot-boarding.md), [window contact](godot-window.md) and [windshield rain](godot-wipers.md) are packaged in the latest local comparison at fbb6987. The runtime passed independent review and a packaged launch. Pauses, arm contact, glass refraction and exterior blade animation remain open.
+
+## Reverse view · in progress
+
+Use the browser [tailgate camera](../src/parkingCamera.js) and shared vehicle optics as reference. Check reverse entry from rest, steering in both directions, a visible rear object on the correct side and the return to navigation. Retain speed and gear. Verify at the café and pier, and confirm that driving forward incurs no extra camera draws. Keep earlier native and browser saves independent. Record matched images and render cost before accepting the feature.

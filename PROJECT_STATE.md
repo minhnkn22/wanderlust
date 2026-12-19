@@ -7,6 +7,8 @@
 
 ## Native Malibu One trial
 
+The latest local package remains fbb6987. The [reverse view](docs/godot-parity.md) is in development. Its controls and appearance have not been accepted yet.
+
 [Matched drive timings](docs/godot-wipers.md#matched-pause-probe) show intermittent stalls in dry and wet conditions. The original 667 ms pause remains unattributed.
 
 [Two instrumented wet drives](docs/godot-wipers.md#wet-update-timing) both paused near 15,740 m mostly outside the game callbacks. Separate long frames spent 190 ms in people and 183 ms in scenery streaming. A third drive crossed that stretch in 184 frames with a maximum gap of 12.921 ms. All six gaps over 100 ms fell outside the thread sample. The underlying waits remain open.
