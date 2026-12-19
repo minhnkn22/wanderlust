@@ -227,7 +227,34 @@ export function photography(renderer) {
    #include <colorspace_fragment>
  }`,
   )
-  return (scene, eye, mode) => {
+  // Start linking while the detached scenery is still outside the active
+  // ring. Compile against the actual lighting and render target, then let
+  // Three upload one ready image per frame without waiting for a draw.
+  let preparing
+  const uploads = new Set()
+  function warm(root, scene, eye) {
+    if (root !== preparing) {
+      preparing = root
+      uploads.clear()
+      if (!root) return
+      const materials = renderer.compile(root, eye, scene)
+      for (const material of materials)
+        for (const map of [
+          material.map,
+          material.normalMap,
+          material.roughnessMap,
+        ])
+          if (map) uploads.add(map)
+      return
+    }
+    for (const map of uploads) {
+      if (!map.image?.width || !map.version) continue
+      uploads.delete(map)
+      renderer.initTexture(map)
+      break
+    }
+  }
+  return (scene, eye, mode, upcoming) => {
     scene.userData.selectSun?.(mode)
     scene.userData.capture?.(scene, eye, mode)
     scene.userData.mirror?.(renderer, scene.userData.time, eye, mode)
@@ -301,6 +328,7 @@ export function photography(renderer) {
     if (mode === 2) reading = false
     if (mode === 2 && uniforms.rain.value <= 0.025) {
       renderer.render(scene, eye)
+      warm(upcoming, scene, eye)
       return
     }
     renderer.getDrawingBufferSize(size)
@@ -312,6 +340,7 @@ export function photography(renderer) {
     uniforms.optics.value.set(eye.near, eye.far)
     renderer.setRenderTarget(frame)
     renderer.render(scene, eye)
+    warm(upcoming, scene, eye)
     if (mode === 2) {
       renderer.setRenderTarget(null)
       quad.material = lightRain

@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 19 December 2026 · Malibu streaming and first draw
+
+[Measured the ordinary Moonbucks to pier drive](docs/malibu-performance.md) from a9522ae. Building section 61, waiting on WebGL and constructing housing in fetch callbacks all contributed. The existing generators now prepare detached scenery on approach and finish at the original boundary, including on jumps. Three.js starts linking programs and uploading images ahead of first use. No new assets, packages or save changes. The fresh M2 comparison reduced the maximum gap from 534.5 to 131.8 ms, with p95 moving from 25.0 to 25.7 ms. The local result still needs release checks and further work on long frames.
+
 ## 19 December 2026 · Malibu One road fundamentals
 
 **Malibu One · 19 December.** [Road replay and timing](docs/malibu-traffic.md) reached Fort Point with no recoveries and positive needs throughout. A real-time Moonbucks to pier run completed with 12 stalls over 100 ms on M2. [Counter and camera](docs/malibu-contact.md) passed in the assembled game. Opus cleared the assembled 3abb9b6 after reconnection. Full npm test, the five-launch restart, the beach walk, five shore views, production build and both live drivers plus offline acceleration passed on the Mac mini. Published to the private game link.

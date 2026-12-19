@@ -1,0 +1,49 @@
+{
+  "baseline": "a9522ae",
+  "lab": "lab/pierStudy.mjs",
+  "byteIdentical": true,
+  "views": {
+    "entry": {
+      "err": 0,
+      "calls": 46,
+      "tris": 220274,
+      "bytes": 104349,
+      "sha256": "bdda499fdf2e5e6f5ac91d1f89a3e8fe93ede13c137f55afafc8e249b28c635f"
+    },
+    "pier": {
+      "err": 0,
+      "calls": 75,
+      "tris": 320918,
+      "bytes": 99074,
+      "sha256": "88603717561cffee6ada50058fdd6f301bec15e87aa4609c5b7d663cd949434a"
+    },
+    "towers": {
+      "err": 0,
+      "calls": 131,
+      "tris": 453740,
+      "bytes": 103720,
+      "sha256": "4857772023f2f5451b02cc36524cf340aeafd5e21c9683a2c1fd2dbe52096913"
+    },
+    "facade": {
+      "err": 0,
+      "calls": 104,
+      "tris": 370208,
+      "bytes": 147138,
+      "sha256": "d41ca1da1f1adc240768ec5fa181da601ad528bcceea0dad9797d8aaf941064e"
+    },
+    "store": {
+      "err": 0,
+      "calls": 40,
+      "tris": 220262,
+      "bytes": 118536,
+      "sha256": "2a89b2d19a0cf98df0bd183f0c4b4b06f4d0c5df1971c064c0ca62e5c2b55e95"
+    },
+    "night": {
+      "err": 0,
+      "calls": 46,
+      "tris": 220274,
+      "bytes": 92800,
+      "sha256": "7461fdda0e1f57f1a55fdf9adc53e0802294d96b13c4b8cb2c798710f92db623"
+    }
+  }
+}

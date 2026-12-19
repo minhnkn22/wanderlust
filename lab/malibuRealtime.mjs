@@ -3,6 +3,13 @@ import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 
+// Lab-only boundaries. Keep the ordinary drive and the post-frame clock.
+const profile = process.env.PROFILE === '1'
+function instrument(source, needle, replacement) {
+  assert.equal(source.split(needle).length, 2, needle)
+  return source.replace(needle, replacement)
+}
+
 const server = await createServer({
   server: { host: '127.0.0.1', port: 5781, hmr: false },
   logLevel: 'error',
@@ -24,9 +31,53 @@ try {
   })
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
+  if (profile) {
+    await page.route('**/src/architecture.js*', async (route) => {
+      const response = await route.fetch()
+      const source = await response.text()
+      // Also run against the original synchronous sector builder.
+      const staged = source.includes('function advanceSector(slot)')
+      const work = staged
+        ? 'const { node, bounds, rows } = advanceBuild(slot, true)'
+        : 'slot.node = add(rows, k)'
+      const body = instrument(
+        source,
+        work,
+        `const start = performance.now()
+        ${work}
+        window.sectors?.push([${staged ? 'slot.index' : 'k'}, performance.now() - start])`,
+      )
+      await route.fulfill({ response, body })
+    })
+    await page.route('**/src/coast.js*', async (route) => {
+      const response = await route.fetch()
+      const body = instrument(
+        await response.text(),
+        'const g = create()',
+        `const start = performance.now()
+        const g = create()
+        window.sampleFrame?.loads.push([key, performance.now() - start])`,
+      )
+      await route.fulfill({ response, body })
+    })
+  }
   await page.route('**/src/play.js*', async (route) => {
     const response = await route.fetch()
-    const source = await response.text()
+    let source = await response.text()
+    if (profile) {
+      for (const [key, boundary] of [
+        ['update', 'if (hidden && !transfer) return'],
+        ['updated', '    overlap()\n    pedestrian ='],
+        ['render', '    renderView()'],
+      ]) {
+        source = instrument(
+          source,
+          boundary,
+          `if (window.sampleFrame) window.sampleFrame.${key} = performance.now()
+          ${boundary}`,
+        )
+      }
+    }
     const loop = 'renderer.setAnimationLoop(frame)'
     assert.equal(source.split(loop).length, 2)
     await route.fulfill({
@@ -44,7 +95,18 @@ try {
         width:canvas.width, height:canvas.height, time,
         lost:renderer.getContext().isContextLost()
       })
+      if (${profile}) for (const name of ['getProgramParameter','getProgramInfoLog','getShaderInfoLog','bufferData','texImage2D','texSubImage2D','generateMipmap','getActiveUniform','linkProgram']) {
+        const original = context[name]
+        context[name] = function(...args) {
+          const t0 = performance.now()
+          const result = original.apply(this,args)
+          const ms = performance.now()-t0
+          if(ms>3) window.sampleFrame?.loads.push([name,ms])
+          return result
+        }
+      }
       renderer.setAnimationLoop(now => {
+        ${profile ? 'window.sampleFrame = { start:performance.now(), loads:[] }' : ''}
         frame(now)
         window.onDriveFrame?.()
       })`,
@@ -87,6 +149,8 @@ try {
         const start = window.readDrive()
         const deltas = []
         const stalls = []
+        const samples = []
+        if (window.sampleFrame) window.sectors = []
         let last = start,
           previous = performance.now(),
           began = previous,
@@ -110,6 +174,28 @@ try {
           if (next.traffic) active++
           if (next.frame !== last.frame) {
             deltas.push(now - previous)
+            if (window.sampleFrame) {
+              const { start, update, updated, render, loads } =
+                window.sampleFrame
+              const sectors = window.sectors.splice(0)
+              if (
+                now - previous > 75 ||
+                sectors.length ||
+                loads.some(([k]) => /^r\d+$/.test(k))
+              ) {
+                samples.push({
+                  station: next.station,
+                  ms: now - previous,
+                  outside: start - previous,
+                  simulation: update - start,
+                  update: updated - update,
+                  animation: render - updated,
+                  render: now - render,
+                  loads,
+                  sectors,
+                })
+              }
+            }
             if (now - previous > 100)
               stalls.push({ station: next.station, ms: now - previous })
             previous = now
@@ -130,12 +216,19 @@ try {
             maxMs: deltas.at(-1),
             stallsOver100ms: stalls.length,
             slowest: stalls.sort((a, b) => b.ms - a.ms).slice(0, 5),
+            ...(window.sampleFrame && { samples }),
           })
         }
       }),
   )
   console.log(JSON.stringify({ browser: browser.version(), ...report }))
   assert(report.frames > 100 && report.active > 0)
+  if (profile) {
+    assert(
+      report.samples.some((row) => row.loads.some(([key]) => key === 'r61')),
+    )
+    assert(report.samples.some((row) => row.sectors.length))
+  }
   assert(report.end.mileage - report.start.mileage > 2200)
   assert(Math.abs(report.end.station - 17698) < 1 && !report.end.speed)
   assert.deepEqual(errors, [])

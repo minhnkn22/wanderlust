@@ -773,7 +773,7 @@ export function pennant(dock, at) {
     cloth.computeVertexNormals()
   }
 }
-export function buildPierFronts(dock, m, glass) {
+export function* buildPierFronts(dock, m, glass) {
   entry(m, dock, entrance, gatePosts)
   const kit = {
     gable: restaurant,
@@ -781,8 +781,10 @@ export function buildPierFronts(dock, m, glass) {
     pergola: (_, m, g, a) => court(m, g, a),
     pavilion: (_, m, g, a) => pavilion(m, g, a),
   }
-  for (const house of [...shore, ...offshore])
+  for (const house of [...shore, ...offshore]) {
+    yield
     kit[house.type](dock, m, glass, house)
+  }
   for (const setting of picnic) picnicTable(m, setting)
   return pennant(dock, gallery(m, ...offshore))
 }

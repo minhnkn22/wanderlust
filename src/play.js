@@ -6460,6 +6460,7 @@ function explore() {
       scene,
       camera,
       trip.graphics === 0 && economyMode ? 2 : trip.graphics,
+      area.preparing,
     )
     return renderer.domElement
   }

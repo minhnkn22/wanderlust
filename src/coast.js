@@ -83,7 +83,8 @@ import { scrubCoverage, understory } from './canopyRecipe'
 import { furniture } from './roadFurniture'
 import { surf, coastDrop, bedAt } from './tide'
 import { gateAt, beachReach } from './swell'
-import { approach, pier, pierStation } from './pier'
+import { approach, buildPier, pierStation } from './pier'
+import { approaching, advanceBuild } from './streaming.js'
 import { coverage, absoluteRise, rise, crowns } from './survey'
 import { strand } from './strand'
 import { hillsides } from './architecture'
@@ -129,9 +130,8 @@ function insideCorner(n, side) {
     side === Math.sign(Math.sin(n.entries[1].angle - n.entries[0].angle))
   )
 }
-function highway(i) {
+function* highway(i, group = new T.Group()) {
   const start = i * chunk,
-    group = new T.Group(),
     m = new Batch(),
     surface = new Batch()
   const r = rand(i * 197 + 34),
@@ -171,6 +171,7 @@ function highway(i) {
         Math.abs(s - nearestPad(s)) > 53),
   )
   for (let s = start; s < start + chunk; s += 6) {
+    if (s % 24 === 0) yield
     if (s < -6 || s > length) continue
     const tube = routeSites.tunnel(s)
     if (tube) gorge.slice(m, tube, s, row, shrubs)
@@ -578,9 +579,11 @@ function highway(i) {
   }
 
   const canopyStart = group.children.length
+  yield
   palms.build()
   const streetPalms = group.children.slice(canopyStart)
   crossRoads(group, m, start, start + chunk, shrubs)
+  yield
   lookouts(group, start, along)
   gorge.flush(group, sandstone, amber)
   rail.flush(group)
@@ -601,7 +604,9 @@ function highway(i) {
       })
     else group.userData.lod = () => {}
     harbor(group, start, along)
-    if (start === Math.floor(pierStation / chunk) * chunk) pier(group)
+    yield
+    if (start === Math.floor(pierStation / chunk) * chunk)
+      yield* buildPier(group)
     else if (start !== 16416) strand(group, start, along)
     if (malibu) dunes(start, along, m, shrubs)
   }
@@ -613,6 +618,7 @@ function highway(i) {
         mesh.castShadow = !low && Math.abs(at - start - chunk * 0.5) < chunk
     }
   }
+  yield
   shrubs.build()
   if (surface.p.length) {
     const road = paving(surface, group, highwayAsphalt)
@@ -1256,6 +1262,12 @@ export function highwayWorld() {
   let lodging = null,
     activeStation = 0
   const sandLife = strandScene(group)
+  let previous, pending
+  function road(i) {
+    const slot = pending?.i === i ? pending : { build: highway(i) }
+    if (slot === pending) pending = null
+    return advanceBuild(slot, true)
+  }
   let actor
   const update = (p, economy = false) => {
     const { x, z, s } = p
@@ -1285,7 +1297,7 @@ export function highwayWorld() {
       i <= center + 3 && i * chunk < length;
       i++
     ) {
-      load('r' + i, () => highway(i))
+      load('r' + i, () => road(i))
       cache.get('r' + i).userData.lod(s, economy)
       pruneFlowers(cache.get('r' + i), x, z, economy)
     }
@@ -1312,22 +1324,40 @@ export function highwayWorld() {
         v = Math.floor(z / 160)
       load('outer' + u + ':' + v, () => farCoast(u, v))
     }
+    const next = approaching(s, previous, chunk, 3)
+    previous = s
+    if (
+      pending &&
+      (Math.abs(pending.i - center) !== 4 ||
+        (next != null && pending.i !== next))
+    ) {
+      dispose(pending.group)
+      pending = null
+    }
+    if (!pending && next >= 0 && next * chunk < length) {
+      const group = new T.Group()
+      pending = { i: next, group, build: highway(next, group) }
+    }
+    if (pending) advanceBuild(pending)
     for (const [key, g] of cache)
       if (!desired.has(key)) {
         group.remove(g)
-        g.userData.dismount?.()
-        g.traverse((n) => {
-          if (n.isInstancedMesh) n.dispose()
-          if (n.isSkinnedMesh) n.skeleton.dispose()
-          if (!n.geometry?.userData.shared) n.geometry?.dispose()
-          if (
-            n.material?.userData?.local ||
-            (n.material?.vertexColors && n.material.isMeshBasicMaterial)
-          )
-            n.material.dispose()
-        })
+        dispose(g)
         cache.delete(key)
       }
+  }
+  function dispose(g) {
+    g.userData.dismount?.()
+    g.traverse((n) => {
+      if (n.isInstancedMesh) n.dispose()
+      if (n.isSkinnedMesh) n.skeleton.dispose()
+      if (!n.geometry?.userData.shared) n.geometry?.dispose()
+      if (
+        n.material?.userData?.local ||
+        (n.material?.vertexColors && n.material.isMeshBasicMaterial)
+      )
+        n.material.dispose()
+    })
   }
   const hulls = []
   const deck = new T.Group()
@@ -1502,6 +1532,9 @@ export function highwayWorld() {
   }
   return {
     id: 'route',
+    get preparing() {
+      return pending?.ready
+    },
     group,
     coffee: coffeeScene(group),
     waterfront: waterfrontScene(group),
