@@ -25,7 +25,8 @@ func update_panel(g, in_cabin: bool, dt: float, cut: bool):
 	game = g
 	var key = [
 		roundi(abs(g.speed) / g.route.mph), roundi(g.battery), g.assist, g.destination,
-		int(g.station / 3.), int(g.hour * 60), g.charging, g.cruise_mph, g.gear
+		int(g.station / 3.), int(g.hour * 60), g.charging, g.cruise_mph, g.gear,
+		g.music_track, g.music_volume, g.music_paused or g.paused, g.muted
 	]
 	if key != last_key:
 		last_key = key
@@ -36,6 +37,26 @@ func update_panel(g, in_cabin: bool, dt: float, cut: bool):
 
 func text_at(s,x,y,size,color):
 	draw_string(ThemeDB.fallback_font,Vector2(x,y),s,HORIZONTAL_ALIGNMENT_LEFT,-1,size,color)
+
+func draw_music():
+	# The footer stays clear of both the map and the live parking feed.
+	var mint := Color("85ebd3")
+	if not game.music_track:
+		text_at("Y   " + game.MUSIC[0], 300, 449, 23, Color("bbcbd8"))
+		return
+	var paused: bool = game.music_paused or game.paused
+	if paused:
+		for x in [184, 196]:
+			draw_rect(Rect2(x, 428, 7, 24), mint)
+	else:
+		draw_colored_polygon(PackedVector2Array([Vector2(184,427),Vector2(205,440),Vector2(184,453)]), mint)
+	text_at(game.MUSIC[game.music_track], 222, 451, 32, Color.WHITE)
+	var level := "%d%%" % roundi(game.music_volume * 100)
+	var status := "Muted" if game.muted else "Paused" if paused else level
+	text_at(status, 434, 448, 22, mint)
+	draw_rect(Rect2(530, 436, 78, 7), Color("405466"))
+	if not game.muted:
+		draw_rect(Rect2(530, 436, 78 * game.music_volume, 7), mint)
 
 func draw_map(dark: bool):
 	draw_rect(Rect2(270,0,498,409),Color("313e40") if dark else Color("dae5d8"))
@@ -81,5 +102,6 @@ func _draw():
 	draw_rect(Rect2(115,297,40,66),Color.WHITE)
 	draw_rect(Rect2(118,307,34,30),muted)
 	draw_rect(Rect2(0,409,768,61),Color("131b24"))
+	draw_music()
 	text_at("CHARGING" if game.charging else "REVERSE" if reverse else "DRIVE" if game.gear == "D" else "PARK",30,449,20,Color.WHITE)
 	text_at("%d m"%abs(game.route.destinations[game.destination].s-game.station),639,449,20,Color.WHITE)

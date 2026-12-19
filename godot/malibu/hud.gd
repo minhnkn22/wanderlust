@@ -64,6 +64,14 @@ func display(g):
 		"%s   ·   %s   ·   $%.2f\n%s   ·   %.0f m"
 		% [mode, time, g.cash / 100.0, target.name, absf(target.s - g.station)]
 	)
+	if g.music_track or g.paused or g.music_hint_time > 0:
+		trip.text += "\n%s   ·   %d%%" % [g.MUSIC[g.music_track], roundi(g.music_volume * 100)]
+		if g.music_paused:
+			trip.text += "   ·   Paused"
+		if g.music_hint_time > 0 and not g.paused:
+			trip.text += "\nU Pause / resume   ·   [ ] Volume" if g.music_track else "\nY Choose music"
+	if g.muted:
+		trip.text += "\nAudio muted   ·   M Unmute"
 	var speed := "%d mph   ·   " % roundi(absf(g.speed) / g.route.mph) if g.driving else ""
 	var battery := "Charging %ds" % ceili(g.charge_left) if g.charging else "Battery"
 	stats.text = (
@@ -100,6 +108,7 @@ func display(g):
 		controls = "Paused   ·   Esc Resume   ·   F5 Save trip   ·   F9 Load trip"
 		info = "1 Driver   2 Moonbucks   3 Coast   Shift+4 Pier   5 Bench   H Hide HUD\nF6 Character   L Time   V Rain   / Wipers   N Traffic   M Audio\nJ Window   K Arm on sill   Shift+L Lean out   X R/D when stopped"
 		info += "\nI   Tilt side mirrors in reverse · " + ("On" if g.mirror_dip else "Off")
+		info += "\nY Next track / off   U Pause / resume music   [ ] Music volume"
 	hint.text = (
 		(g.toast + "\n" if g.notice_time > 0 else "") + (info + "\n" if info else "") + controls
 	)
