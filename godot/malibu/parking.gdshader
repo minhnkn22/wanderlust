@@ -5,9 +5,14 @@ render_mode unshaded;
 // then intersect each displayed ray with the flat ground in car metres.
 uniform vec4 optics;
 uniform float curvature;
+uniform float night;
 
 void fragment() {
 	vec3 image = texture(TEXTURE, vec2(1.0 - UV.x, UV.y)).rgb;
+	// Lift tailgate shadows before drawing guides. Scale RGB together and
+	// taper gain to unity at white so bright signs and lamps retain colour.
+	float peak = max(image.r, max(image.g, image.b));
+	float gain = night * 4.0 * (1.0 - peak) / (1.0 + 12.0 * peak);
 	vec2 ray = (UV * 2.0 - 1.0) * optics.x * vec2(1.5, -1.0);
 	float down = optics.y - ray.y * optics.z;
 	vec2 p = vec2(ray.x, optics.z + ray.y * optics.y) * optics.w / max(0.001, down);
@@ -18,6 +23,7 @@ void fragment() {
 	float path = min(rail, max(rung, abs(abs(x) - 0.85) - 0.14));
 	float line = 1.0 - smoothstep(0.026, 0.046 + max(0.0, p.y) * 0.004, path);
 	float mask = smoothstep(0.48, 0.61, p.y) * (1.0 - smoothstep(3.7, 4.0, p.y));
+	image *= 1.0 + gain * (1.0 - line * mask);
 	vec3 dye = p.y < 1.12 ? vec3(1.0, 0.08, 0.04) : vec3(1.0, 0.94, 0.79);
 	// Preserve contrast on the sunlit concrete apron at cockpit scale.
 	float edge = 1.0 - smoothstep(0.046, 0.062 + max(0.0, p.y) * 0.008, path);
