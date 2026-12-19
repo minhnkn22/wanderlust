@@ -15,6 +15,7 @@
     "lab:kinetics": "node lab/kinetics.mjs",
     "lab:pier": "node lab/pier.mjs",
     "lab:malibu-trip": "node lab/malibuTrip.mjs",
+    "lab:california-trip": "node lab/californiaTrip.mjs",
     "lab:afternoon": "node lab/studs.mjs && node lab/afternoon.mjs",
     "lab:lanes": "node lab/bakeLanes.mjs",
     "lab:chapter": "CHAPTER=1 MORNING=1 node lab/north.mjs",

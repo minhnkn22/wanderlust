@@ -6,7 +6,31 @@
 ![The roadbook with Ragged Point selected](north/roadbook.webp)
 ![Fort Point in the evening after the accelerated route test](north/gate.webp)
 
-## What the route test covers
+## One continuous California Morning · 19 December 2026
+
+**Partial result.** The [one-hour record](../records/runs/california/assisted.jsonl) starts at 06:45:59 UTC on 19 December. One G press carried Alex from Dewey through breakfast, two automatic service visits and a full charge. At frame 36,000 the car was moving at 30.23 m/s with Fort Point pinned. The odometer read 90,659.26 m and the highway station was 81,729.71 of 727,158.40 m. Traffic was active on all 27,295 highway frames. The three extended stops were signal waits. There was no observed recovery or relocation. [Event timings](../DEVELOPMENT_LOG.md#19-december-2026--continuous-assisted-drive-from-dewey) include the charger and return.
+
+The run took 256.73 wall seconds after creation, 14.02× simulation speed, with five WebGL samples at 528 × 330 and zero reported GL errors. The 960 × 600 browser viewport used adaptive graphics. The configured time limit ended the run with exit 2. At the measured highway pace alone the remaining road would take about 22 more wall minutes, before the SF approach. Host load, service, terrain and traffic can change that estimate. The later coast, lodging and uninterrupted arrival remain unverified.
+
+Run the [single trip](californiaTrip.mjs) from the repository root after `npm ci` and Chromium setup. Keep a new log for each attempt.
+
+```sh
+dev-server run --name wanderlust-california -- nice -n 10 npm run --silent lab:california-trip
+# To reproduce just the recorded budget, expect exit 2 if still driving
+TRIP_SECONDS=3600 dev-server run --name wanderlust-hour -- nice -n 10 npm run --silent lab:california-trip
+```
+
+Playwright creates one disposable browser context and opens the normal URL. It names Alex in the creator and presses G once at 0.8 simulated seconds. Reduced motion omits the opening film. The game chooses breakfast and the onward pin from [the roadbook](../src/builder/pacific.json). Services use the traveler's actual wallet. Only the loopback test page receives instrumentation.
+
+As in [the Malibu lab](malibuTrip.mjs), the lab advances [frame](../src/play.js) by 100 ms at a time. The game substeps motion at up to 25 ms. Traffic, collision response, streaming, character and camera updates, the HUD, needs, payments and autosaves all run. No hidden-tab stepping or simulated service fixture. The presentation hook submits WebGL frames at patio seating, area changes, every 1,000 simulation seconds and arrival. It checks GL errors and counts all passes. Adaptive graphics still respond to the long step. This samples rendering and cannot establish smooth real-time driving, frame rate, audio timing, or visual quality. The clock is deterministic. Async asset loading and browser scheduling can vary.
+
+JSON lines include simulation seconds, decimal game hour, area-local metres, route station and odometer in metres, speed in m/s, cash in cents, battery percentage and needs in food, water, comfort, energy order. Wall seconds are measured in Chromium at each event from the first step after the creator. Batches of up to 250 frames return to Playwright. Progress appears every 300 simulated seconds. `trafficFrames` counts highway frames with at least one enabled traffic vehicle.
+
+Stops below 0.22 m/s lasting at least 3.2 seconds outside transfers are logged separately from recovery, including normal signal waits. An active recovery can steer back without relocating. The lab fails on a clear-lane restore, roadside relocation, reset, jump, non-gateway scene change, lost assistance or less than 10 m driven over 300 seconds. It also flags a car displacement above 5 m within one coordinate frame or a driven station change over 6 m in one step. Inspect the underlying geometry and event before diagnosing any flag as a game fault.
+
+Exit 0 requires arrival in SF within 45 m of Fort Point, breakfast, the opening stamps, highway traffic, service and sampled renders. Exit 1 indicates a failed check or execution error. Exit 2 means the simulation budget expired. `TRIP_SECONDS` sets that budget (default 54,000). For a longer run, start again at Dewey with the full budget and a server lease covering the expected wall time. A resume, stitched legs or `SPINE=1` cannot complete this record.
+
+## What the segmented route test covers
 
 Run `SPINE=1 npm run lab:north` with Chromium installed. To collect renders, set REVIEW to an existing directory. Run `VIEWS=1 REVIEW=/tmp npm run lab:north` to check the arrival shortcut, a San Simeon night and the Chūō lab. Run `npm run lab:coast` to check existing lookouts and districts. The test uses game code and advances the frame clock directly. No extra control API is present in the build.
 
