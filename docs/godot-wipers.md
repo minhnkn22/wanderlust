@@ -114,3 +114,9 @@ All five gaps above 100 ms are shown below. Sync is included in main. All times 
 - At the earlier pause location near 17,593 m, run 1 localized the delay to people. On run 2 Nico became visible at 17,593.33 m in an 18.984 ms frame with 12.078 ms in people, followed by Val in a 13.761 ms frame. Run 1 lacks actor events. No specific actor or animation is established as the cause. Neither run recorded a gap above 50 ms near 17,665 m.
 - Of seven gaps above 50 ms, only the r61 frame changed section IDs. All 175 sections were prepared before departure. The stream timer includes selection and visibility changes together. No slow frame incremented the draw compilation counter. Across both runs wiper simulation peaked at 0.045 ms per frame and windshield synchronization at 0.474 ms. Their direct CPU-side calls do not account for the long pauses. Shader cost and the original 666.991 ms event remain unresolved.
 - Both processes exited successfully. The fixture and native profile retained matching path, size and modification-time inventories. No trial slots appeared. The staged scripts passed headless syntax checks. No hosted workflow is configured. These targeted drives omit the full regression suite, packaging and browser comparison.
+
+### Thread sample
+
+The tester reported one final wet M2 drive at f902463. It reached the pier with 72 Auto cycles, 7,608 frames and a 12.549 ms 95th percentile. Across the 184 frames from 15,710 to 15,770 m the worst gap was 12.921 ms. All six gaps over 100 ms occurred outside the thread sampling window. No raw thread samples are included. Fixture and player inventories were unchanged.
+
+This run did not establish a repeatable geographic trigger or identify a thread responsible for a pause. If investigating again, correlate thread activity with long frames across the entire drive. No change to gameplay or the packaged build followed this test.

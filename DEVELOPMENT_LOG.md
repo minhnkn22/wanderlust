@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 19 December · Native thread sample
+
+The [final wet drive](docs/godot-wipers.md#thread-sample) reached the pier without reproducing the pause in the sampled stretch. No evidence supports a location-specific fix. This closes the diagnostic pass with intermittent stalls still open.
+
 ## 19 December · Native update timing
 
 The [staged probe](docs/godot-wipers.md#wet-update-timing) measured five gaps over 100 ms in two wet M2 drives. Three spent most of their time outside scene and game updates, one inside people and one inside streaming while adding r61. Both trips reached the pier. No runtime or player data changes.
