@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 19 December · Native tailgate camera
+
+[Reverse display](docs/godot-parking.md) at ab80f37 passed 252 selector comparisons, independent Opus review, the native suite, a signed Mac launch and 15 standard captures. Two stationary timing checks also cover a dark rainy pier. No changes to browser gameplay, save format or release. The local archive is separate from the previous builds.
+
 ## 19 December · Owner requests at 23:00 ICT
 
 The zero-loss Godot port is partly built. The [window](docs/godot-window.md) and [windshield](docs/godot-wipers.md) are packaged locally and the isolated performance checks ended without a confirmed cause. The [reverse display](docs/godot-parity.md) is in progress. Other cockpit controls, activity coverage, exact visuals and save interoperability remain open. The browser is live and unchanged. See the [backlog](HANDOFF.md) for deferred rows and the PR stack.

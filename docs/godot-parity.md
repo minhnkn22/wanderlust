@@ -14,6 +14,6 @@ The three original checks passed the focused checks in the [second native compar
 
 [Boarding](godot-boarding.md), [window contact](godot-window.md) and [windshield rain](godot-wipers.md) are packaged in the latest local comparison at fbb6987. The runtime passed independent review and a packaged launch. Pauses, arm contact, glass refraction and exterior blade animation remain open.
 
-## Reverse view · in progress
+## Reverse view · local comparison
 
-Use the browser [tailgate camera](../src/parkingCamera.js) and shared vehicle optics as reference. Check reverse entry from rest, steering in both directions, a visible rear object on the correct side and the return to navigation. Retain speed and gear. Verify at the café and pier, and confirm that driving forward incurs no extra camera draws. Keep earlier native and browser saves independent. Record matched images and render cost before accepting the feature.
+The [native tailgate view](godot-parking.md) at ab80f37 passed manual selection, pedal control, mirrored projection, both steering directions, map restoration and idle camera checks at the café and pier. A stationary M2 sample showed higher reverse p95 at both locations. Low-light detail and moving performance need further comparison. The windshield application remains separately available.

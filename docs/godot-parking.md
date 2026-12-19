@@ -53,3 +53,16 @@ node godot/tests/parking.mjs "$project/data/parking.json"
 ```
 
 The [standard native runner](../godot/check.mjs) generates the selector vectors in a temporary project. The [Metal test](../godot/tests/parking_views.gd) needs the full scene. Both parking checks require capture mode, which disables trip loads and saves. The focused run did not exercise a packaged build, rain, night, browser rendering or the full regression suite.
+
+## Assembled comparison · ab80f37
+
+Opus cleared the runtime after checking save interchange with 105dcdc, randomized controls and 33 reverse entries. Reverse motion loads in R. Saving at rest in R reloads in Park. The [native suite](../records/runs/engines/parking/checks.log) passed. The extracted [Mac archive](../records/runs/engines/parking/SHA256.txt) passed strict signature verification and the app rendered the 15 standard views. Direct panel captures use the staged project. The browser cabin lab passed. Browser sources were unchanged and the browser suite and deployment were not rerun.
+
+Run [parking_timing.gd](../godot/tests/parking_timing.gd) in place of parking_views.gd above with an empty output folder. Each [stationary sample](../records/runs/engines/parking/metal.log) measured 240 post-draw intervals after 45 warm-up frames on M2 Metal at 1280 × 720. The simulation was held still, with normal mirror scheduling and real display time.
+
+| Site | Park p95 | Reverse p95 | Drive p95 |
+| --- | ---: | ---: | ---: |
+| [Shop, dry daylight](../records/runs/engines/parking/shop-reverse.jpg) | 14.53 ms | 18.67 ms | 14.11 ms |
+| [Pier, rain at 22:00](../records/runs/engines/parking/pier-night-rain-reverse.jpg) | 9.68 ms | 12.45 ms | 10.33 ms |
+
+The guides remained legible at night but the pavement and post are dark. Reverse increased the upper frame times at both sites. One 260 ms pause occurred in Park before first use. These short samples do not isolate GPU time, first activation, or reversing in motion.
