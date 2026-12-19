@@ -1,0 +1,182 @@
+// Offline adapter for Malibu One. Keep the production shader functions in
+// charge of phase, swash, reflection and colour, including the pier shadows.
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { inflateSync } from 'node:zlib'
+import { along } from '../src/drivePath.js'
+import { seaPhase, limitedWave, ramp } from '../src/swell.js'
+import { marineClimate } from '../src/seaField.js'
+import profile from '../src/builder/pacificWater.json' with { type: 'json' }
+import region from '../src/builder/bigSur.json' with { type: 'json' }
+
+const out = process.argv[2]
+if (!out) throw Error('Usage: node godot/pacific.mjs <fixture directory>')
+
+// Three modules also create DOM textures on import. Read their static GLSL
+// verbatim without starting a browser, evaluating JS or modifying the web game.
+function section(name, start, end = '`') {
+  const src = readFileSync(`src/${name}.js`, 'utf8')
+  const first = src.indexOf(start)
+  const from = first + start.length
+  const to = src.indexOf(end, from)
+  if (first < 0 || to < 0 || src.slice(from, to).includes('${'))
+    throw Error(`Check Pacific shader boundary in ${name} after ${start}`)
+  return src.slice(from, to)
+}
+function godotShader(src) {
+  return src
+    .replaceAll('texture2D(', 'texture(')
+    .replace(
+      /mat2\(([-.\d]+,[-.\d]+),([-.\d]+,[-.\d]+)\)/g,
+      'mat2(vec2($1),vec2($2))',
+    )
+    .replaceAll('1.e-18', '1.0e-18')
+}
+
+const atmosphere = `
+uniform float cover;
+uniform float oceanTime;
+uniform sampler2D ripples : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D skyDay : source_color, filter_linear, repeat_enable;
+uniform sampler2D skyGold : source_color, filter_linear, repeat_enable;
+uniform sampler2D skyMoon : source_color, filter_linear, repeat_enable;
+uniform sampler2D skyDusk : source_color, filter_linear, repeat_enable;
+${section('panorama', 'uniform sampler2D skyDay,skyGold,skyMoon,skyDusk;')}
+${section('environment', 'uniform sampler2D ripples;')}
+uniform vec3 sun;
+uniform float day;
+uniform float dusk;
+`
+
+const sky = godotShader(`
+shader_type sky;
+render_mode disable_fog;
+${atmosphere}
+uniform sampler2D storm : source_color, filter_linear, repeat_enable;
+uniform sampler2D skyline : filter_linear, repeat_enable;
+uniform float ridgeRow;
+void sky() {
+   vec3 d = EYEDIR;
+   vec3 c;
+   float dist = distance(d, sun);
+   float altitude = 1.0;
+   float skyVisibility = 1.0;
+   ${section('coastSky', 'const skyRadiance = `', 'gl_FragColor=')}
+   float mist = cover * .32;
+   float seconds = oceanTime;
+   vec3 bank=${section('weather', 'vec3 bank=', 'vec3 skyOnly=c;')}
+   // Each channel is the highest observed elevation in one distance band.
+   vec4 peaks = textureLod(skyline, vec2(.5+atan(d.x,d.z)/TAU, ridgeRow), 0.).rgba * .408;
+   float warm = dusk*smoothstep(-.112,.042,sun.y);
+   for (int i=3; i>=0; i--) {
+      float mask = smoothstep(0.,.005,peaks[i]) * (1.-smoothstep(peaks[i]-.001,peaks[i]+.0017,lift));
+      vec3 rock = mix(vec3(.134,.20,.269), vec3(.26,.147,.123),warm);
+      vec3 haze = mix(vec3(.26,.413,.59),vec3(.63,.39,.31),warm);
+      vec3 tint = mix(rock, haze, .24+.19*float(i));
+      tint = mix(tint,vec3(.265,.34,.398), cover*.79);
+      c = mix(c,tint*(.048+.952*day),mask*smoothstep(-.007,.0,lift));
+   }
+   COLOR = c;
+}
+`)
+
+const water = godotShader(`
+shader_type spatial;
+render_mode unshaded, cull_disabled, fog_disabled;
+${atmosphere}
+uniform sampler2D bottom : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D tidalMap : filter_linear, repeat_disable;
+uniform sampler2D beachMap : filter_nearest, repeat_disable;
+uniform vec4 seaState;
+uniform vec3 origin;
+uniform float time;
+uniform float seaWind;
+const float fineWater = 1.;
+// No inland districts or alternate shelf sources in this survey.
+const vec4 shore = vec4(0.,0.,0.,1.);
+const vec4 wader = vec4(0.);
+float beachWeight(vec2 p) { return 0.; }
+${section('tide', 'uniform sampler2D tidalMap;')}
+${section('tide', 'uniform sampler2D beachMap;')}
+${seaPhase}
+${limitedWave}
+${section('breakers', 'const swashShader = `')}
+
+float shoreline(vec2 p, float unused) {
+   // At the edges of the finite survey continue the last measured distance.
+   return textureLod(tidalMap, ((p+vec2(19000.,3980.))*.25+.5)/vec2(1621.,471.), 0.).r*255.-127.;
+}
+varying vec3 w;
+varying vec3 waterLocal;
+varying float crestHeight;
+void vertex() {
+   // 0.5 m near cells. Gradually relax sampling outside the breaker zone.
+   vec2 edge = max(vec2(0.), abs(VERTEX.xz)-30.);
+   VERTEX.xz += sign(VERTEX.xz)*.00016*edge*edge*edge*edge;
+   w = (MODEL_MATRIX * vec4(VERTEX,1.)).xyz + origin;
+   float q = shoreline(w.xz,0.);
+   crestHeight = smoothstep(-10.,-4.,q)*safeSurge(w.y, waveHeight(w.xz,q,time,seaWind));
+   VERTEX.y += crestHeight;
+   w.y += crestHeight;
+   waterLocal = VERTEX;
+}
+void fragment() {
+   vec3 cameraPosition = CAMERA_POSITION_WORLD + origin;
+   if (shoreline(w.xz,0.) < -10.) discard;
+   ${section('breakers', 'uniform float day,dusk,time,seaWind;\n void main(){', '// Project the reflected hull')}
+   vec2 pier=${section('breakers', 'vec2 pier=', 'gl_FragColor=')}
+   ALBEDO = col;
+}
+`)
+
+function field(name, size) {
+  const bytes = inflateSync(readFileSync('src/assets/' + name + '.bin'))
+  if (bytes.length !== size) throw Error('Unexpected dimensions for ' + name)
+  return bytes
+}
+const tide = field('tide', 1621 * 471)
+const horizon = field('horizon', 1536 * 71 * 4)
+// Byte-for-byte quantisation and diagonal convention from src/tide.js.
+const bed = tide.map((value, n) => {
+  const x = (n % 1621) * 4 - 19000
+  const z = Math.floor(n / 1621) * 4 - 3980
+  const q = value - 127 + 0.62 * Math.cos(z * 0.52 + x * 0.45)
+  return Math.round(255 * ramp(-16, 10, q))
+})
+
+const climate = marineClimate(profile)
+const stations = Array.from({ length: 71 }, (_, i) => {
+  const s = 13700 + i * 100
+  const { x } = along(s)
+  return [x, ...climate(s, [])]
+})
+if (stations.some(([x], i) => i && x >= stations[i - 1][0]))
+  throw Error('Malibu shoreline is no longer monotone in X')
+
+const chunks = [Buffer.from('PAC1')]
+function append(bytes) {
+  const size = Buffer.alloc(4)
+  size.writeUInt32LE(bytes.length)
+  chunks.push(size, bytes)
+}
+append(Buffer.from(JSON.stringify({ latitude: region.tie[1], stations })))
+append(Buffer.from(sky))
+append(Buffer.from(water))
+append(tide)
+append(bed)
+append(horizon)
+for (const image of [
+  'kloofendal_48d_partly_cloudy_puresky',
+  'wasteland_clouds_puresky',
+  'kloppenheim_02_puresky',
+  'belfast_sunset_puresky',
+  'kloofendal_overcast_puresky',
+  'spindrift',
+  'damp_beach_sand',
+])
+  append(readFileSync(`src/assets/${image}.webp`))
+
+const pack = Buffer.concat(chunks)
+mkdirSync(out, { recursive: true })
+writeFileSync(join(out, 'pacific.bin'), pack)
+console.log('Pacific compiled', pack.length, 'bytes')
