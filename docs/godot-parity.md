@@ -40,3 +40,9 @@ export MALIBU_CACHE="$ROOT/next-681828e/scenery"
 ```
 
 The new comparison must include the browser's side mirror dip and return while the centre mirror stays level. Check the opt-out, both pedal directions, camera changes, pause and navigation restoration alongside the moving and low-light checks above. Keep the same display and mirror refresh budgets. The [combined measurements](godot-parking-motion.md) passed with remaining contrast and frame-pacing gaps.
+
+## Offline cabin music
+
+The [vision](../VISION.md) lets the driver choose music before leaving. Reuse the [browser score](../src/sound.js) and [transport](../src/media.js) for Sunset Keys and Night Drive. The native N key already controls traffic. Use Y for the two originals and Off, with music initially silent. Live streams, personal files and video remain separate gaps.
+
+Check audible stereo output against note timing, switching, stop, transport pause, game pause, mute and volume. Confirm that traffic density, manual driving, assist, mirror tilt, reversing and trip snapshots remain independent. Check the display at Moonbucks and the pier, including night and reverse. Verify that neither navigation nor gear information is obscured. Measure package growth and frame cost. Do not write into either player profile during the checks. An assembled test with real playback must follow any visual rehearsal using a stand-in.

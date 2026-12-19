@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 20 December · Owner requests at 06:30 ICT
+
+The zero-loss port remains partial. The reverse visibility work is built locally and reviewed. The [original music](docs/godot-parity.md#offline-cabin-music) is next in the opening trip. Audio and controls are underway. The [remaining gaps](HANDOFF.md) are unchanged. The previous app and browser release remain independent.
+
 ## 20 December · Reverse visibility package
 
 Integrated 5b72832 with 7166707. Opus cleared 9e52bd1. The [combined replay](docs/godot-parking-motion.md) passed all four moving trials and two exterior camera cuts. The signed app launched with 15 views. An earlier 635 ms activation pause did not recur and remains unexplained. No browser or save format changes.

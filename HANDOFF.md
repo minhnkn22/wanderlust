@@ -2,6 +2,8 @@
 
 ## Owner backlog · 20 December 2026
 
+**Cabin music · 20 December · In progress.** On feat/native-cabin-music the next [acceptance checks](docs/godot-parity.md#offline-cabin-music) cover Sunset Keys and Night Drive. Separate Astra tasks own audio and controls. Only the controls task uses Metal. Assemble both before a single cross-family review. Keep the signed 9e52bd1 app and the independent browser profile intact.
+
 **Reverse visibility · 20 December · Packaged locally.** The [assembled camera and mirrors](docs/godot-parking-motion.md#combined-reverse-visibility--9e52bd1) passed four moving trials, two exterior cuts, the native suite and independent review. Signed app, ZIP and Compare.html are in /Volumes/AtumRelease57/Wanderlust-Malibu/Native-9e52bd1. First-use stalls, shop contrast loss and stale mirror edges remain open. Browser and prior native builds are intact.
 
 **Reversing camera · 19 December · Packaged locally.** The [reverse view](docs/godot-parking.md) passed the native suite and independent review at ab80f37. The signed app and ZIP are in /Volumes/AtumRelease57/Wanderlust-Malibu/Native-ab80f37. S backs up, W drives forward, X toggles the selector at rest. The parked test found higher reverse p95 at both sites. Night scenery is dark and the guides assume level ground. Stationary saves resume in Park. Compare moving and low-light views before claiming parity.
@@ -25,7 +27,7 @@
 - [Roadside surfaces and light](docs/malibu-roadside.md) are in PR #11 and the native experiment. Opus cleared 95a07e9. Browser regression and isolated build and standalone drive passed. The existing browser deployment was left intact while evaluating Godot.
 - Living town work remains open. Improve routines, recognition, interactions, motion and continuity, then replay the waterfront hotel to Moonbucks and pier trip across a restart.
 
-T3 coordination sweep `scheduled-task:command:mcp:18303fd1-ced2-4257-912c-3d0fa5294456:schedule-task:wanderlust-malibu-one-sweep-20261219` last checked 20 December at 05:00 ICT (19 December 22:00 UTC). Disable on completion or cancellation.
+T3 coordination sweep `scheduled-task:command:mcp:18303fd1-ced2-4257-912c-3d0fa5294456:schedule-task:wanderlust-malibu-one-sweep-20261219` last checked 20 December at 06:30 ICT (19 December 23:30 UTC). Disable on completion or cancellation.
 
 - **California Morning · 19 December 2026 · Verified in accelerated Chromium.** [One continuous drive](records/runs/california/fort-point.jsonl) reached Fort Point at 461 miles with one press of G. Two steered recoveries, no relocation. The later Malibu One run above supersedes these baseline faults.
 
@@ -33,15 +35,13 @@ T3 coordination sweep `scheduled-task:command:mcp:18303fd1-ced2-4257-912c-3d0fa5
 
 “yes. And lets get Astra on the rest” — PR #4 merged at `4e439dc`. PR #5 at `332936a` passed review, npm test, release build, live driving with both defaults and offline driving. [Hand evidence](lab/people.md#19-december-2026--food-and-shore-gear-after-pr-4) covers the driver's view, thumb contact on both defaults, Pismo promenade and fishing station, Pacific Grove paddle and both player casts. The later Malibu One set-down fixed the 12 cm reach gap in the sampled handoff.
 
-## Coordination · 20 December 2026, 05:00 ICT
+## Coordination · 20 December 2026, 06:30 ICT
 
-After the mini reboot, the release disk was detached and the private site returned 502. [Restoration notes](docs/godot-parity.md#restart-recovery) include the checks and remaining setup for future builds. No new runtime or release was created.
+Opus cleared 9e52bd1. The [retained checks](records/runs/engines/reverse-visibility/checks.log) and [moving trials](records/runs/engines/reverse-visibility/motion.json) cover both reverse sites and weather conditions. The ZIP digest, strict signature check on a fresh local extraction and 15-view inventory passed. Direct verification on the external disk was slow. The private entry, CSS, JS and icon match dist. Browser cabin checks passed. Both previous builders and their reviewer returned. No new runtime or release this sweep.
 
-The [parking camera](docs/godot-parking.md) is built locally. Opus cleared ab80f37. The staged code still matches the reviewed runtime. The ZIP digest, strict extracted app signature, 15-view inventory and browser cabin lab passed again. The private browser entry matches dist. The [native checks](records/runs/engines/parking/checks.log) and [parked timings](records/runs/engines/parking/metal.log) are retained from the build. All previous builders and reviewers returned. Opus subsequently cleared 9e52bd1.
-
-- PRs #5–17 remain open. Before this log update their heads were 332936a, 1eb1ac4, 3a5f530, a9522ae, 06385e2, bfde4bf, 95a07e9, 0eacabf, 819649c, b76d990, 110f8e2, 105dcdc and 2cdfc10. No hosted checks or unresolved review threads. Only #5 conflicts with main 22c3e14, in DEVELOPMENT_LOG.md. No merge or public release approved.
-- Native parity remains partial. Moving and low-light checks passed with the limits above. No movement on glass refraction, exterior blades, contact, dashboard media, extra activities or save interoperability. Keep profiles independent. The intermittent pauses remain unexplained. Living town and full real-time browser travel remain deferred under the native priority.
-- Fresh subscription telemetry confirmed renewed Astra capacity. Do not use paid credits. Mini internal storage 36 GiB free, release volume 23 GiB, Air 5.1 GiB. The sweep remains active.
+- PRs #5–18 remain open at 332936a, 1eb1ac4, 3a5f530, a9522ae, 06385e2, bfde4bf, 95a07e9, 0eacabf, 819649c, b76d990, 110f8e2, 105dcdc, 2cdfc10 and f6a1bc8. No hosted checks or unresolved review threads. Only #5 conflicts with main 22c3e14 in DEVELOPMENT_LOG.md. No merge or public release approved.
+- Music is in progress. Stalls, shop contrast loss and stale mirror edges remain open. Glass refraction, exterior blades, character contact, further CarOS functions and activities remain stalled behind the shared cockpit and GPU work. Keep saves independent. Living town and full real-time browser travel remain deferred under the native priority.
+- Two subscription builders, one Metal session reserved. Mini internal disk 41 GiB free, release volume 17 GiB, Air 5.8 GiB. No paid capacity. The sweep remains active.
 
 ## Historical handoff
 
