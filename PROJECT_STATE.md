@@ -7,7 +7,7 @@
 
 ## Native Malibu One trial
 
-[Driver window](docs/godot-window.md) is verified in a disposable project on M2. J controls the glass and audio, K rests the arm and Shift+L leans out. Refresh people data and include the shader before packaging. The previous builds remain unchanged.
+[Driver window](docs/godot-window.md) is in the separate Mac package at 718e0bf. J controls the glass and cabin audio, K rests the arm and Shift+L leans outside. L cycles time. Previous builds and the browser edition are unchanged.
 
 [Boarding](docs/godot-boarding.md) is in the separate native Mac build at eba33f5. Both drivers passed the shop and pier checks with regenerated clips. Earlier saves parked in tight spaces retain immediate entry if the handle is reachable. Saving during an animation resumes at the destination.
 

@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 19 December · Window package
+
+[Native checks](records/runs/engines/window/release-checks.log) passed with regenerated people clips. The signed 718e0bf Mac comparison launched on Metal and saved 15 views. The browser cabin check passed against unchanged Three.js sources. No public release.
+
 ## 19 December · Window review and exit camera
 
 Opus cleared 4b9f53b with two visual concerns. The exit test reproduced a premature switch to the exterior car. [The corrected scene](docs/godot-window.md#exit-from-the-window-poses) now keeps the cockpit and mirrors through arm withdrawal and fixes pane tint crossing the pillar. Both drivers passed the four withdrawal cases and the 22 camera checks. No gameplay, save or web change in this follow-up.

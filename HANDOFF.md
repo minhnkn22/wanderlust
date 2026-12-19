@@ -2,9 +2,9 @@
 
 ## Owner backlog · 19 December 2026
 
-**Native driver window · 19 December · Verified locally, repackaging.** The [window candidate](docs/godot-window.md) at 4b9f53b plus test-only commit 64f231e passed the full native suite, 22 pose captures and packaged launch. The isolated archive and Window.mp4 are in /Volumes/AtumRelease57/Wanderlust-Malibu/Window-4b9f53b. The 74.58 s drive had two gaps over 100 ms. Shoulder deformation and up to 8.19 mm of sampled overlap remain. Independent review cleared the runtime and highlighted two visible issues. Follow-up Metal checks passed for both. Use the repackaged app after verification.
+**Native driver window · 19 December · Packaged locally.** [Glass and arm motion](docs/godot-window.md) at 718e0bf. The isolated Mac app, archive and preview are in /Volumes/AtumRelease57/Wanderlust-Malibu/Native-718e0bf. Opus cleared the window implementation. The two follow-up camera and tint fixes passed Metal checks. The full native suite, signature verification and packaged launch passed. The earlier clip demonstrates the same exterior motion. Shoulder deformation and up to 8.19 mm of sampled overlap remain.
 
-**Rain and wipers · 19 December · In progress.** Astra is restoring windshield rain, sweep timing, slash controls and clearing from the existing browser sources in a separate checkout from 64f231e. Merge any window fixes into the candidate before checking the two together. Only headless and Node work is running. No browser or GPU job should compete with assembly.
+**Rain and wipers · 19 December · In progress.** Astra completed da1c6bb locally for windshield rain, sweep timing, slash controls and clearing from the existing browser sources in a separate checkout from 64f231e. Integrate with 718e0bf and verify the rain on Metal before review. No browser or GPU job should compete with assembly.
 
 **Native boarding · 19 December · Packaged locally.** [Synchronized driver, door, camera and cup](docs/godot-boarding.md) at eba33f5. The Mac app, archive and 17.6 s Boarding.mp4 are in /Volumes/AtumRelease57/Wanderlust-Malibu/Native-eba33f5. Native checks and packaged capture passed. The browser and prior builds remain intact. Close-contact detail and continuous clearance remain open.
 
