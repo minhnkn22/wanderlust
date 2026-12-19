@@ -1,3 +1,5 @@
+import { MathUtils } from 'three'
+
 // Vehicle-local metres, +X right, +Y up, -Z forward. Yaw and tilt in
 // degrees, positive yaw points a reflected ray toward the car's right.
 // Art fit against our original cabin mesh. These are not measured optics.
@@ -6,7 +8,20 @@
 // modelled. The eye is the camera's. The seat, the body in it, the mirrors,
 // the glass lighting and getting in and out all follow from here.
 const slide = 0.12
-export const driverSeat = { slide, eye: [-0.394, 1.34, 0.252 - slide] }
+export const driverSeat = {
+  slide,
+  eye: [-0.394, 1.34, 0.252 - slide],
+  // Looking left, keep the eye above the near shoulder until the gaze
+  // clears the collar. Both directions finish between the headrests.
+  lookBack(seat, orbit) {
+    const back = (1 - Math.cos(orbit)) * 0.5
+    const left = Math.sin(orbit)
+    const over = MathUtils.smoothstep(back, 0.25, 0.75) * MathUtils.smoothstep(left, 0, 0.32)
+    seat.x += back * 0.376 - 0.09 * left - 0.58 * over * left * back
+    seat.z += 0.12 * over - back * 0.061
+    seat.y += 0.115 * over
+  },
+}
 export const driverOptics = {
   mirrors: {
     left: {
