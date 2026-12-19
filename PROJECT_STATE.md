@@ -9,6 +9,8 @@
 
 [Matched drive timings](docs/godot-wipers.md#matched-pause-probe) show intermittent stalls in dry and wet conditions. The original 667 ms pause remains unattributed.
 
+[Two instrumented wet drives](docs/godot-wipers.md#wet-update-timing) both paused near 15,740 m mostly outside the game callbacks. Separate long frames spent 190 ms in people and 183 ms in scenery streaming. The underlying waits remain open.
+
 [Windshield rain](docs/godot-wipers.md) is in the separate fbb6987 Mac build. The driver can switch between automatic, off, intermittent and continuous sweeps. The native save remembers this choice and older saves default to Auto. No browser profile changes. Visual parity is still open, including refraction, exterior motion, contact and cockpit features.
 
 [Driver window](docs/godot-window.md) is in the separate Mac package at 718e0bf. J controls the glass and cabin audio, K rests the arm and Shift+L leans outside. L cycles time. Previous builds and the browser edition are unchanged.

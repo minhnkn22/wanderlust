@@ -83,3 +83,34 @@ The three timing columns partition consecutive post-draw callbacks at `process_f
 All reached the pier. Both wet drives completed 72 cycles. The original 666.991 ms gap remains unexplained. Neither wet drive repeated the other’s long-frame locations. Three of four dry gaps over 100 ms spent most of their time before process. The two wet gaps over 100 ms spent 255.709 and 223.976 ms between process and pre-draw near 17,593 and 17,665 m. Profile scene updates and thread waits there if the pause returns. Rain changes lighting and fog too, so this comparison cannot isolate blade cost.
 
 All 175 sections were prepared before departure. Each trip recorded 13 draw pipeline compilations. No interval above 50 ms showed a draw counter increase or net section count change. Equal counts can hide section swaps. Capture skipped resume, autosave and manual save keys were disabled, and no trial slots appeared. The fixture and native player directory retained identical path, size and modification-time inventories. No native CI workflow is configured.
+
+## Wet update timing
+
+The [staging script](../godot/tests/frame_probe.mjs) copies the generated project into a temporary directory, assigns a fresh custom profile and instruments the copy of the 8969b19 drive. From the repository root with Node 24 and GODOT set, run once per trip. Append `--check-only` for a headless syntax check without driving.
+
+```sh
+node godot/tests/frame_probe.mjs "$ROOT/Native-fbb6987/MalibuOne"
+```
+
+The [probe](../godot/tests/frame_probe.gd) resets after warm-up and then at each post-draw. The log reports inclusive wall times in microseconds. Sum only `physics`, `main` and `outside` to recover the frame gap. Physics includes every game physics callback in the interval, with `step` and `refresh` timed separately. Missing physics timings mean zero calls. Main includes the mute check and `sync` (the unpaused sync_world call), which includes streaming, animation, windshield, lamps, lead, panel, mirrors, Pacific and people. Maxima are independent across frames. Section IDs come from the actual insertions and removals in scenery.stream. The probe checks their net count each frame and prints details only after arrival.
+
+These clocks include waits and any preemption inside a call. Time outside the callbacks includes the observer, other engine activity and waits. Deferred work initiated by an update can execute there. The measurements cannot separate CPU execution, thread scheduling, GPU work or presentation waits.
+
+### Two serial M2 trips on 19 December
+
+[Raw timings](../records/runs/engines/wipers/update-timing.log) cover the fbb6987 fixture on Godot 4.7.2 Metal Forward+ at 1280 × 720 with Dummy audio, `--capture-trial --rain-test` and 30 warm-up draws. Run 2 added `--people` to record crew visibility transitions even on short frames and to time the player, crew, visibility assignment and animation play and advance calls. Both drives reached the pier with 72 Auto cycles. The first recorded 7,527 frames at 12.578 ms p95, the second 7,649 at 12.583 ms p95.
+
+All five gaps above 100 ms are shown below. Sync is included in main. All times are milliseconds.
+
+| Run / frame | End station (m) | Gap | Physics | Main | Sync | Outside | Largest measured interval |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 1 / 1458 | 15,742.89 | 1,028.305 | 4.677 | 0.836 | 0.831 | 1,022.792 | 1,013.737 before process excluding physics |
+| 1 / 5442 | 17,269.38 | 127.888 | 0.731 | 0.596 | 0.591 | 126.561 | 106.921 between process and pre-draw excluding main |
+| 1 / 6449 | 17,593.09 | 202.309 | 0.734 | 190.574 | 190.567 | 11.001 | 190.086 in update_people |
+| 2 / 1532 | 15,740.59 | 271.223 | 4.211 | 0.561 | 0.556 | 266.451 | 260.520 before process excluding physics |
+| 2 / 4656 | 16,942.18 | 212.720 | 0.588 | 184.554 | 184.550 | 27.578 | 183.138 in stream, added r61 |
+
+- The two worst frames crossed the same stretch near 15,740 m. Each ran eight physics callbacks totaling under 5 ms. A system trace of the main and render threads there would distinguish CPU activity from waits. Station alone cannot establish a geographic trigger.
+- At the earlier pause location near 17,593 m, run 1 localized the delay to people. On run 2 Nico became visible at 17,593.33 m in an 18.984 ms frame with 12.078 ms in people, followed by Val in a 13.761 ms frame. Run 1 lacks actor events. No specific actor or animation is established as the cause. Neither run recorded a gap above 50 ms near 17,665 m.
+- Of seven gaps above 50 ms, only the r61 frame changed section IDs. All 175 sections were prepared before departure. The stream timer includes selection and visibility changes together. No slow frame incremented the draw compilation counter. Across both runs wiper simulation peaked at 0.045 ms per frame and windshield synchronization at 0.474 ms. Their direct CPU-side calls do not account for the long pauses. Shader cost and the original 666.991 ms event remain unresolved.
+- Both processes exited successfully. The fixture and native profile retained matching path, size and modification-time inventories. No trial slots appeared. The staged scripts passed headless syntax checks. No hosted workflow is configured. These targeted drives omit the full regression suite, packaging and browser comparison.

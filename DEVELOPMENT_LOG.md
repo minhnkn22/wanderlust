@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 19 December · Native update timing
+
+The [staged probe](docs/godot-wipers.md#wet-update-timing) measured five gaps over 100 ms in two wet M2 drives. Three spent most of their time outside scene and game updates, one inside people and one inside streaming while adding r61. Both trips reached the pier. No runtime or player data changes.
+
 ## 19 December · Native drive timing
 
 The [pause probe](docs/godot-wipers.md#matched-pause-probe) now records station and frame timing across process and draw signals. Dry and two wet M2 trips reached the pier without reproducing the 667 ms gap. The wet repeat stalled twice near the pier, mostly between process and pre-draw. No runtime or player data changes.
