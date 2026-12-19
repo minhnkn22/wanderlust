@@ -2,23 +2,23 @@
 
 ## Owner backlog · 19 December 2026
 
-**Malibu One · 19 December.** [Road replay and timing](docs/malibu-traffic.md) reached Fort Point with no recoveries and positive needs throughout. A real-time Moonbucks to pier run completed with 12 stalls over 100 ms on M2. [Counter and camera](docs/malibu-contact.md) passed in the assembled game. Build remains off the live site pending review. Claude authentication failed before the reviewer could start.
+**Malibu One · 19 December.** [Road replay and timing](docs/malibu-traffic.md) reached Fort Point with no recoveries and positive needs throughout. A real-time Moonbucks to pier run completed with 12 stalls over 100 ms on M2. [Counter and camera](docs/malibu-contact.md) passed in the assembled game. Opus cleared the assembled 3abb9b6 after reconnection. Full npm test, the five-launch restart, the beach walk, five shore views, production build and both live drivers plus offline acceleration passed on the Mac mini. Published to the private game link.
 
-**Malibu shore · 19 December.** [Wet sand, foam and reflection study](docs/malibu-shore.md) on the existing tide field. The integrated beach walk passed after measuring the waterline crossing and waiting for the door. Terrain now uses 16 samplers at peak. Pending review and release.
+**Malibu shore · 19 December.** [Wet sand, foam and reflection study](docs/malibu-shore.md) on the existing tide field. The integrated beach walk passed after measuring the waterline crossing and waiting for the door. Terrain now uses 16 samplers at peak. Live with the road changes.
 
 **Malibu One · “Go” · 19 December 2026.** Continue the approved milestone on Astra. Keep the following rows open until verified in play.
 
-- Road trip fundamentals in progress. Diagnose depleted needs, the two steered recoveries, counter handoffs and rear-view collar clipping. Verify assisted play in real time separately from the accelerated drive.
-- Environmental realism pending. Work through the Malibu shoreline, terrain, storefronts, lighting, streets and spatial sound with matched views and measured cost.
+- Road and contact fixes live. Next investigate the 860 ms gap near station 16,704 m, queues beyond 115 m and low water before an overnight stay. A whole real-time California playthrough remains open.
+- Shoreline pass live. Next address terrain, storefronts, lighting, streets and spatial sound with matched views and measured cost.
 - Living town pending. Improve routines, recognition, interactions, motion and continuity, then replay the waterfront hotel to Moonbucks and pier trip across a restart.
 
 T3 coordination sweep `scheduled-task:command:mcp:18303fd1-ced2-4257-912c-3d0fa5294456:schedule-task:wanderlust-malibu-one-sweep-20261219` started at 17:00 ICT (10:00 UTC), next 18:29:59 ICT (11:29:59 UTC). Disable on completion or cancellation.
 
-- **California Morning · 19 December 2026 · Verified in accelerated Chromium.** [One continuous drive](records/runs/california/fort-point.jsonl) reached Fort Point at 461 miles with one press of G. Two steered recoveries, no relocation. Investigate arrival with hydration and restroom comfort at zero and check real-time play separately.
+- **California Morning · 19 December 2026 · Verified in accelerated Chromium.** [One continuous drive](records/runs/california/fort-point.jsonl) reached Fort Point at 461 miles with one press of G. Two steered recoveries, no relocation. The later Malibu One run above supersedes these baseline faults.
 
 - **Malibu continuity · 19 December 2026 · Live.** [Five Chromium launches](records/runs/malibu/continuity.log) covered both benches and both save paths. The published game kept the Surfrider pin after reopening. The sunset pier check passes after waiting for the player to stand.
 
-“yes. And lets get Astra on the rest” — PR #4 merged at `4e439dc`. PR #5 at `332936a` passed review, npm test, release build, live driving with both defaults and offline driving. [Hand evidence](lab/people.md#19-december-2026--food-and-shore-gear-after-pr-4) covers the driver's view, thumb contact on both defaults, Pismo promenade and fishing station, Pacific Grove paddle and both player casts. Counter staff can still fall about 12 cm short at release.
+“yes. And lets get Astra on the rest” — PR #4 merged at `4e439dc`. PR #5 at `332936a` passed review, npm test, release build, live driving with both defaults and offline driving. [Hand evidence](lab/people.md#19-december-2026--food-and-shore-gear-after-pr-4) covers the driver's view, thumb contact on both defaults, Pismo promenade and fishing station, Pacific Grove paddle and both player casts. The later Malibu One set-down fixed the 12 cm reach gap in the sampled handoff.
 
 ## Historical handoff
 

@@ -45,3 +45,5 @@ node lab/ocean.test.mjs
 ## Integrated beach test
 
 The older beach walk assumed the surf was a hard stop and pressed the accelerator two seconds into a door animation that takes at least 2.48 seconds. The test now measures the first crossing, requires further movement into the shallows and waits for each door transfer to complete within six seconds. The gate assertion, travel durations and foot clearance checks are unchanged. On the assembled branch the first crossing was +0.020 m, the walk ended at +2.386 m with no foot drop, and the car crossed the opening to −0.468 m. The on-foot exit reached −15.149 m. No walk or drive mechanics were changed for this check.
+
+The combined 3abb9b6 game passed a fresh five-view capture and comparison, the five-launch Malibu restart, full npm test and production build. Both default drivers accelerated on the private live site and the network-disabled standalone file ran on Apple M2. Storm surge and night views remain unverified.
