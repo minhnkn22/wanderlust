@@ -1,6 +1,56 @@
 // Tile data drives rendering and contact. The diagonal runs between the +Z
 // and +X corners. Sampling bilinearly would sag or float above this mesh.
 import { triangle } from './swell.js'
+
+// Look ahead in XZ, including walking across the road. On a diagonal
+// either row can enter first, followed by the shared corner.
+export function terrainFringe(x, z, previous) {
+  if (!previous) return []
+  const dx = x - previous.x,
+    dz = z - previous.z
+  const distance = Math.hypot(dx, dz)
+  if (!distance) return
+  if (distance > 80) return []
+  const i = Math.floor(x / 160),
+    j = Math.floor(z / 160)
+  const u = Math.floor((x + (64 * dx) / distance) / 160)
+  const v = Math.floor((z + (64 * dz) / distance) / 160)
+  const cells = []
+  const a = i + 4 * (u - i),
+    b = j + 4 * (v - j)
+  if (u !== i) for (let k = j - 3; k <= j + 3; k++) cells.push([a, k])
+  if (v !== j) for (let k = i - 3; k <= i + 3; k++) cells.push([k, b])
+  if (u !== i && v !== j) cells.push([a, b])
+  return cells
+}
+
+// project() searches a station window. On a winding road another arm
+// could enter or leave that window between preparation and activation.
+// Reject reuse if a changed segment could beat the shared reference point
+// anywhere in the cell (including offsets of secondary roots).
+export function sameTerrainWindow(i, j, from, to, points, reference) {
+  if (from === to) return true
+  const lo = Math.min(from, to),
+    hi = Math.max(from, to)
+  if (hi - lo >= 2200) return false
+  const x = 160 * i + 80,
+    z = 160 * j + 80
+  const reach = Math.hypot(reference[0] - x, reference[1] - z) + 2 * 120
+  for (let k = 1; k < points.length; k++) {
+    const a = points[k - 1],
+      b = points[k]
+    if (a[3] > hi + 2200) break
+    if (b[3] < lo - 2200 || (a[3] > hi - 2200 && b[3] < lo + 2200)) continue
+    if (
+      Math.max(a[0], b[0]) >= x - reach &&
+      Math.min(a[0], b[0]) <= x + reach &&
+      Math.max(a[1], b[1]) >= z - reach &&
+      Math.min(a[1], b[1]) <= z + reach
+    )
+      return false
+  }
+  return true
+}
 export function sandbanks(sites, along) {
   return sites.flatMap((site) =>
     (site.drifts || []).map(([at, d, length, width, h]) => {

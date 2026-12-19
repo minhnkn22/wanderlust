@@ -5,6 +5,7 @@ import { createServer } from 'vite'
 
 // Lab-only boundaries. Keep the ordinary drive and the post-frame clock.
 const profile = process.env.PROFILE === '1'
+const light = process.env.LIGHT === '1'
 function instrument(source, needle, replacement) {
   assert.equal(source.split(needle).length, 2, needle)
   return source.replace(needle, replacement)
@@ -51,13 +52,23 @@ try {
     })
     await page.route('**/src/coast.js*', async (route) => {
       const response = await route.fetch()
-      const body = instrument(
+      let body = instrument(
         await response.text(),
         'const g = create()',
         `const start = performance.now()
         const g = create()
         window.sampleFrame?.loads.push([key, performance.now() - start])`,
       )
+      if (body.includes('function prepareTerrain(')) {
+        body = instrument(
+          body,
+          'advanceBuild(slot)',
+          `
+          const began = performance.now()
+          advanceBuild(slot)
+          window.sampleFrame?.loads.push(['terrainPrep', performance.now() - began])`,
+        )
+      }
       await route.fulfill({ response, body })
     })
   }
@@ -88,7 +99,9 @@ try {
       const context = renderer.getContext()
       const debug = context.getExtension('WEBGL_debug_renderer_info')
       window.gpuName = debug && context.getParameter(debug.UNMASKED_RENDERER_WEBGL)
+      window.useLight = () => { trip.graphics = 2 }
       window.readDrive = () => ({
+        graphics:trip.graphics, economy:economyMode,
         x:p.x, z:p.z, station:p.s, mileage:trip.mileage, speed:p.speed, auto:trip.auto,
         traffic:traffic.filter(t=>t.enabled).length, parked:!!parked,
         recovering:!!recovery, frame:renderer.info.render.frame,
@@ -118,6 +131,7 @@ try {
   })
   await page.fill('#characterName', 'Alex')
   await page.click('#saveStyle')
+  if (light) await page.evaluate(() => window.useLight())
   async function travel(name, button) {
     await page.keyboard.press('t')
     await page.fill('#search', name)
@@ -150,6 +164,7 @@ try {
         const deltas = []
         const stalls = []
         const samples = []
+        const prep = []
         if (window.sampleFrame) window.sectors = []
         let last = start,
           previous = performance.now(),
@@ -178,10 +193,12 @@ try {
               const { start, update, updated, render, loads } =
                 window.sampleFrame
               const sectors = window.sectors.splice(0)
+              for (const [key, ms] of loads)
+                if (key === 'terrainPrep') prep.push(ms)
               if (
                 now - previous > 75 ||
                 sectors.length ||
-                loads.some(([k]) => /^r\d+$/.test(k))
+                loads.some(([k]) => /^r\d+$|^-?\d+:-?\d+$/.test(k))
               ) {
                 samples.push({
                   station: next.station,
@@ -204,6 +221,7 @@ try {
           if (next.auto) return
           window.onDriveFrame = null
           deltas.sort((a, b) => a - b)
+          prep.sort((a, b) => a - b)
           resolve({
             start,
             end: last,
@@ -217,12 +235,22 @@ try {
             stallsOver100ms: stalls.length,
             slowest: stalls.sort((a, b) => b.ms - a.ms).slice(0, 5),
             ...(window.sampleFrame && { samples }),
+            ...(prep.length && {
+              terrainPrep: {
+                slices: prep.length,
+                p95ms: prep[Math.floor(prep.length * 0.95)],
+                maxMs: prep.at(-1),
+                totalMs: prep.reduce((a, b) => a + b, 0),
+              },
+            }),
           })
         }
       }),
   )
   console.log(JSON.stringify({ browser: browser.version(), ...report }))
   assert(report.frames > 100 && report.active > 0)
+  assert.equal(report.start.graphics, light ? 2 : 0)
+  assert.equal(report.end.graphics, report.start.graphics)
   if (profile) {
     assert(
       report.samples.some((row) => row.loads.some(([key]) => key === 'r61')),

@@ -70,3 +70,21 @@ export function understory(x, z, d) {
     0.2 * Math.sin(z * 0.13 - x * 0.09)
   return Math.max(0, (1 - edge) * island)
 }
+
+// Fill the transition from the planted verge to mature scrub. The same
+// world-space patches continue up the bank, with short grass at the toe.
+export function bankPlant(x, z, d, seed, yaw, wind) {
+  if (d <= 13 || d >= 34) return
+  const taper = Math.min(1, (d - 13) / 5, (34 - d) / 9)
+  if (seed >= taper * understory(x, z, d)) return
+  const rise = Math.min(1, (d - 13) / 13)
+  const grass = yaw < 0.76 - 0.52 * rise
+  return {
+    form: grass ? 'grass' : 'sage',
+    height: (0.42 + 0.52 * seed + 0.76 * rise) * (grass ? 0.7 : 1),
+    dryness: 0.62 - 0.34 * rise,
+    seed,
+    wind,
+    yaw: yaw * Math.PI,
+  }
+}
