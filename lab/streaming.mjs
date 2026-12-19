@@ -22,7 +22,7 @@ try {
   page.on('request', (r) => {
     if (r.url().includes('/geo/')) errors.push(r.url())
   })
-  const inline = Array.from({ length: 9 }, (_, i) => i + 24)
+  const inline = Array.from({ length: 10 }, (_, i) => i + 23)
     .map(
       (k) =>
         `<script type="application/json" id="block-${k}">${readFileSync('public/geo/' + k + '.json', 'utf8')}</script>`,
@@ -31,6 +31,14 @@ try {
   await page.route('**/fixture', (r) =>
     r.fulfill({ body: inline, contentType: 'text/html' }),
   )
+  await page.route('**/src/coast.js*', async (route) => {
+    const response = await route.fetch()
+    const body = (await response.text()).replace(
+      'get preparing()',
+      'get terrainFringe(){return fringe}, get preparing()',
+    )
+    await route.fulfill({ response, body })
+  })
   await page.goto(server.resolvedUrls.local[0] + 'fixture')
   const result = await page.evaluate(async () => {
     const { highwayWorld, along } = await import('/src/coast.js')
@@ -93,7 +101,110 @@ try {
     step(15444)
     step(17698)
     piers.push(size(pier()))
-    return { runs, piers }
+    // Bring the same deformable dune into the ring from opposite sides.
+    // In the walking case, station stays fixed while the player moves.
+    const x = -14015.5,
+      z = -3008.5
+    const cells = () => world.group.children.filter((o) => o.userData.press)
+    const surface = (cell) => cell.getObjectByName('Terrain surface')
+    const dune = () =>
+      cells().find((cell) => {
+        const { position } = surface(cell)
+        return Math.abs(position.x - x) < 80 && Math.abs(position.z - z) < 80
+      })
+    step(15360)
+    const original = surface(dune()).geometry
+    const heights = dune().userData.height
+    const terrain = []
+    for (const [edge, s, dir, walking] of [
+      [-13440, 14780, -1, false],
+      [-14560, 15918, 1, true],
+    ]) {
+      const move = (d) =>
+        world.update(
+          { ...along(s), x: edge + d * dir, s: walking ? s : s + d },
+          walking,
+        )
+      move(-66)
+      move(-50)
+      const first = world.terrainFringe.get('-88:-19')
+      if (!first) throw Error('No approach row')
+      move(-51)
+      if (world.terrainFringe.size || first.group.parent)
+        throw Error('Stale row on reversal')
+      // Enter after just one preparation step. There must already be a
+      // complete, deformable surface on the crossing update.
+      move(-1)
+      move(1)
+      if (!dune()?.userData.press || cells().length !== 49)
+        throw Error('Partial terrain')
+      move(-60)
+      for (let n = 0; n < 120; n++) move(-59 + n * 0.45)
+      const ready = world.terrainFringe.get('-88:-19')?.ready
+      if (!ready || ready.parent || dune() || cells().length !== 49)
+        throw Error('Terrain staging')
+      let bytes = 0
+      for (const { group } of world.terrainFringe.values()) {
+        if (group.parent) throw Error('Future terrain visible')
+        group.traverse(({ geometry }) => {
+          if (!geometry) return
+          for (const attr of Object.values(geometry.attributes))
+            bytes += attr.array.byteLength
+          bytes += geometry.index?.array.byteLength || 0
+        })
+      }
+      move(1)
+      if (dune() !== ready || cells().length !== 49)
+        throw Error('Terrain rebuilt')
+      const g = surface(ready).geometry
+      for (const [name, attr] of Object.entries(original.attributes)) {
+        const other = g.attributes[name].array
+        if (
+          other.length !== attr.array.length ||
+          attr.array.some((v, i) => v !== other[i])
+        )
+          throw Error('Dune attribute mismatch: ' + name)
+      }
+      if (
+        g.index.count !== original.index.count ||
+        g.index.array.some((v, i) => v !== original.index.array[i])
+      )
+        throw Error('Dune index mismatch')
+      const rest = heights(x, z)
+      if (world.height(x, z) !== rest + world.group.position.y)
+        throw Error('Wrong contact')
+      const pos = g.attributes.position
+      const origin = surface(ready).position
+      const id =
+        pos.array.findIndex(
+          (v, i) =>
+            i % 3 === 0 &&
+            v === x - origin.x &&
+            pos.array[i + 2] === z - origin.z,
+        ) / 3
+      for (const tire of [false, true]) {
+        world.press(x, z, 0, tire)
+        const y = ready.userData.height(x, z)
+        if (
+          Math.abs(rest - y - (tire ? 0.032 : 0.014)) > 1e-5 ||
+          pos.getY(id) !== y ||
+          world.height(x, z) !== y + world.group.position.y
+        )
+          throw Error('Drawing and contact diverged')
+      }
+      move(2)
+      move(1)
+      if (dune() !== ready || ready.userData.height(x, z) !== pos.getY(id))
+        throw Error('Lost pressure on reversal')
+      terrain.push({
+        walking,
+        preparedGeometryBytes: bytes,
+        vertices: pos.count,
+        rest,
+        pressed: pos.getY(id),
+      })
+    }
+    return { runs, piers, terrain }
   })
   assert.deepEqual(errors, [])
   assert.deepEqual(result.runs[0], result.runs[1])

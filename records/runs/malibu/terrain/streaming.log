@@ -1,0 +1,23 @@
+{
+  runs: [
+    { vertices: 518585, contacts: 40 },
+    { vertices: 518585, contacts: 40 }
+  ],
+  piers: [ 1121766, 1121766, 1121766, 1121766 ],
+  terrain: [
+    {
+      walking: false,
+      preparedGeometryBytes: 12676424,
+      vertices: 71186,
+      rest: 1.3482766151428223,
+      pressed: 1.3162766695022583
+    },
+    {
+      walking: true,
+      preparedGeometryBytes: 12676424,
+      vertices: 71186,
+      rest: 1.3482766151428223,
+      pressed: 1.3162766695022583
+    }
+  ]
+}
