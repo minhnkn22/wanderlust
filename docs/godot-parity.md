@@ -24,6 +24,19 @@ The 20 December checks at 00:30 and 02:00 ICT confirmed the ab80f37 archive dige
 
 ### Restart recovery
 
-On 20 December at 03:30 ICT the mini had restarted. Reattached the existing external disk image at `/Volumes/My Book/AtumRelease57/build.sparseimage` using `hdiutil attach -nobrowse -noautoopen`. The volume mounted at `/Volumes/AtumRelease57`. In `Wanderlust-Malibu/Native-ab80f37`, the ZIP matched SHA256.txt, strict deep signature verification passed and the metrics contained 15 views. No new GPU run. The temporary Godot editor and /tmp/malibu-env were gone. Before building again, restore Godot 4.7.2 and set ROOT, GODOT and the template path per the [build guide](../godot/README.md). The existing app is self-contained.
+On 20 December at 03:30 ICT the mini had restarted. Reattached the existing external disk image at `/Volumes/My Book/AtumRelease57/build.sparseimage` using `hdiutil attach -nobrowse -noautoopen`. The volume mounted at `/Volumes/AtumRelease57`. In `Wanderlust-Malibu/Native-ab80f37`, the ZIP matched SHA256.txt, strict deep signature verification passed and the metrics contained 15 views. No new GPU run. The temporary Godot editor and /tmp/malibu-env were gone. The editor was subsequently restored as described below. The existing app is self-contained.
 
 The private tailnet proxy on 8447 still targeted 127.0.0.1:4173 but had no listener. A session-scoped launchd job named `local.wanderlust.private-release` now serves the existing dist directory with Python http.server bound to loopback only. No login item or persistent startup configuration was added. Check the listener and volume again after logout or reboot. The private entry, icon, JavaScript and CSS matched local bytes. The origin and browser storage were unchanged.
+
+### Reverse visibility
+
+At 05:00 ICT on 20 December the existing browser entry and three linked assets still matched dist. The 4.7.2 [official editor archive](https://github.com/godotengine/godot-builds/releases/tag/4.7.2-stable) matched the release SHA-256 c58a24e31d720be9d62f60cb5627c4e695fb72f21b0cfe1bc9ccaa9a3b3ba63e. Strict signature verification passed. The binary reported 4.7.2.stable.official.ed1daf0bf. The editor now lives on the same volume as the template. Recreate the temporary shell settings after a reboot with these values.
+
+```sh
+export ROOT=/Volumes/AtumRelease57/Wanderlust-Malibu
+export GODOT="$ROOT/tools/godot-4.7.2/Godot.app/Contents/MacOS/Godot"
+export MAC_TEMPLATE="$ROOT/tools/macos.zip"
+export MALIBU_CACHE="$ROOT/next-681828e/scenery"
+```
+
+The new comparison must include the browser's side mirror dip and return while the centre mirror stays level. Check the opt-out, both pedal directions, camera changes, pause and navigation restoration alongside the moving and low-light checks above. Keep the same display and mirror refresh budgets. Results are pending.

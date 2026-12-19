@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 20 December · Owner requests at 05:00 ICT
+
+Astra capacity returned. Restored the signed editor to the release volume and resumed [reverse visibility](docs/godot-parity.md#reverse-visibility) with two isolated builders. The previous ZIP, app signature, 15-view inventory, browser files and cabin lab passed rechecks. The other [parity gaps](HANDOFF.md) remain stalled. No gameplay, save or public release change in this checkpoint.
+
 ## 20 December · Owner requests at 03:30 ICT
 
 Restored access to the existing [Mac and private web builds](docs/godot-parity.md#restart-recovery) after reboot. Verified the Mac signature, digest and retained view inventory, plus the live entry, JS, CSS and icon against dist. Browser cabin tests passed. No worker or review is pending. Native parity remains partial. New work on moving reverse, low light and the other [open items](HANDOFF.md) remains stalled while the Astra weekly allowance is exhausted.
