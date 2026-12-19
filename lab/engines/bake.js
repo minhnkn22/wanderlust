@@ -2,14 +2,14 @@ import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js'
 import { Batch, rand } from '../../src/geometry'
 import { panes } from '../../src/glazing'
 import asphalt from '../../src/assets/asphalt.webp?inline'
-import { fabric, jeans } from '../../src/identity'
+import { applyClip, avatar, clip } from '../../src/cast.js'
 import room from '../../src/assets/kiara_interior.webp?inline'
 
 const save = (file, body) => fetch('/bake/' + file, { method: 'POST', body })
 async function write(name, root, animations = []) {
   const bytes = await new GLTFExporter().parseAsync(root, {
     binary: true,
-    maxTextureSize: 1024,
+    maxTextureSize: ['guest', 'local'].includes(name) ? 512 : 1024,
     animations,
   })
   const len = new DataView(bytes).getUint32(12, true)
@@ -23,7 +23,7 @@ async function write(name, root, animations = []) {
   await save(name + '.glb', bytes)
 }
 
-export async function bake({ T, area, v, car, model, avatar }) {
+export async function bake({ T, area, v, car, model }) {
   const { curb, grade, axis, bays, trees, fronts } = v.terrace
   const local = new T.Matrix4().makeTranslation(
     -v.x,
@@ -225,72 +225,44 @@ export async function bake({ T, area, v, car, model, avatar }) {
   )
   await write('street', street)
   await write('vehicle', vehicle)
-  await actor(T, avatar, convert)
+  await actor(T, 'walker', 'pm', 'm')
+  await actor(T, 'guest', 'f01', 'f')
+  await actor(T, 'local', 'm05', 'm')
 }
 
-// Sample the production gait on its original skeleton into an engine-neutral clip.
-async function actor(T, avatar, convert) {
-  const root = avatar.root
-  root.position.set(0, 0, 0)
-  root.rotation.set(0, 0, 0)
-  const joints = []
-  root.traverseVisible((c) => {
-    if (c.isMesh) {
-      c.material = convert(c.material)
-      const { piece, position } = c.geometry.attributes
-      if (piece) {
-        // The game dyes the garment in a fragment shader. Bake its panel colors here.
-        const colors = []
-        for (let i = 0; i < position.count; i++) {
-          const part = piece.getX(i),
-            x = Math.abs(position.getX(i))
-          const tint =
-            part > 3.5 || (part === 1 && x > 0.503)
-              ? new T.Color(0xfff4e6)
-              : part < 1.5
-                ? fabric
-                : jeans
-          colors.push(...tint.toArray())
-        }
-        c.geometry.setAttribute(
-          'color',
-          new T.Float32BufferAttribute(colors, 3),
-        )
-        c.material.vertexColors = true
-      }
-    }
-    if (c.isBone) {
-      c.name = 'Joint' + joints.length
-      joints.push({ bone: c, rot: [], pos: [] })
-    }
-  })
-  console.log('bones', joints.length)
-  const times = []
-  for (let i = 0; i <= 24; i++) {
-    times.push(i / 24)
-    avatar.pose(
-      i / 24,
-      (i / 24) * Math.PI * 2,
-      1,
-      0,
-      null,
-      null,
-      false,
-      0,
-      0,
-      0,
-    )
-    root.updateMatrixWorld(true)
-    for (const { bone, rot, pos } of joints) {
-      rot.push(...bone.quaternion.toArray())
-      pos.push(...bone.position.toArray())
-    }
-  }
-  const tracks = joints.flatMap(({ bone, rot, pos }) => [
-    new T.QuaternionKeyframeTrack(bone.name + '.quaternion', times, rot),
-    new T.VectorKeyframeTrack(bone.name + '.position', times, pos),
+// Load one production avatar directly. The in-game player also contains its
+// hidden stand-in skeleton, which must not be multiplied across the crowd.
+async function actor(T, file, key, set) {
+  const [root, walk, idle] = await Promise.all([
+    avatar(key),
+    clip(set + '_walk'),
+    clip(set + '_idle'),
   ])
-  avatar.pose(0, 1.55, 0, 0, null, null, false, 0, 0, 0)
+  applyClip(root, idle, 0)
   root.updateMatrixWorld(true)
-  await write('walker', root, [new T.AnimationClip('Walk', 1, tracks)])
+  const tracks = []
+  const times = Array.from(
+    { length: walk.frames },
+    (_, i) => i / (walk.frames - 1),
+  )
+  for (const [j, name] of walk.bones.entries()) {
+    const bone = root.getObjectByName(name)
+    if (!bone?.isBone) continue
+    const keys = []
+    const q = new T.Quaternion(),
+      last = new T.Quaternion()
+    for (let i = 0; i < walk.frames; i++) {
+      q.fromArray(walk.turns, 4 * (i * walk.bones.length + j)).normalize()
+      if (last.dot(q) < 0) q.set(-q.x, -q.y, -q.z, -q.w)
+      keys.push(...q.toArray())
+      last.copy(q)
+    }
+    tracks.push(
+      new T.QuaternionKeyframeTrack(name + '.quaternion', times, keys),
+    )
+  }
+  if (tracks.length < 20) throw Error('Missing walk joints')
+  tracks.push(new T.VectorKeyframeTrack('Bip01.position', times, walk.root))
+  console.log('Motion tracks', tracks.length)
+  await write(file, root, [new T.AnimationClip('Walk', 1, tracks)])
 }

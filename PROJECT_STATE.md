@@ -7,7 +7,7 @@
 
 ## Optional engine comparison
 
-[Engine Lab](lab/engines/README.md) serves the Golden Gate Hotel block at `/compare/`. Run `npm run build:compare` after the game build to include it. The optional toolchain uses Godot 4.7.2 with its Web release template and the project's existing Three.js 0.187. The playable comparison shares steering, camera, walking inputs and glTF data. It isolates renderer and integration differences. Keep the main game in Three.js pending measurements on laptop hardware and a separate native gameplay trial. [Run evidence](records/runs/engines/).
+[Engine Lab](lab/engines/README.md) compares the Golden Gate Hotel block in Three.js r187, Godot Web and native Godot 4.7.2 Forward+. Use `NATIVE_OUT=../field MAC_EXPORT=1 npm run build:compare` after the production build and open `/compare/?engine=three&lab=1`. The native M key and browser M2 sweep replay matched scenes and export locally comparable reports. The native controller is experimental. Keep the main game in Three.js pending Mac measurements and a larger streaming and gameplay trial. [Run evidence](records/runs/engines/field/).
 
 ## Start here
 

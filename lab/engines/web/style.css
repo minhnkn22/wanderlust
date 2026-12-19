@@ -416,3 +416,133 @@ th {
     padding: 0 7px;
   }
 }
+
+#suite,
+#begin {
+  background: var(--gold);
+  color: #161d2b;
+  font-weight: 750;
+}
+#suite:hover,
+#begin:hover {
+  background: #ffeaaf;
+}
+#field {
+  width: min(660px, 95vw);
+  max-height: 88dvh;
+}
+#field h3 {
+  font-size: 15px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#field article {
+  background: #0c141e;
+  padding: 5px 18px 16px;
+  border-radius: 12px;
+  margin: 16px 0;
+}
+#field article span {
+  font-size: 12px;
+}
+#field .settings {
+  display: grid;
+  grid-template-columns: 1.55fr 1.2fr 1fr;
+  gap: 10px;
+}
+#field .settings label {
+  color: var(--grey);
+  font-size: 12px;
+}
+#field select {
+  color: white;
+  background: #0a1420;
+  display: block;
+  border: 1px solid #425065;
+  border-radius: 7px;
+  width: 100%;
+  padding: 10px 8px;
+  margin-top: 7px;
+  font: inherit;
+}
+#field .actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 20px 0 6px;
+}
+#field button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#field .pick,
+#save {
+  color: ivory;
+  border: 1px solid #455466;
+  font-weight: 620;
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0 13px;
+  height: 36px;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+#field .pick:focus-within {
+  outline: 2px solid var(--gold);
+}
+#field input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+}
+.ok {
+  color: #75e4c1;
+}
+.slow,
+#status {
+  color: var(--gold);
+}
+#progress {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #0b111deb;
+  color: white;
+  border-radius: 10px;
+  overflow: hidden;
+  padding: 14px 18px;
+  font-size: 13px;
+  width: min(520px, 90%);
+}
+#progress b {
+  float: right;
+  font-weight: 500;
+  color: #acbbd0;
+}
+#progress i {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: var(--gold);
+}
+@media (max-width: 1140px) {
+  .tools #report span {
+    display: none;
+  }
+}
+@media (max-width: 630px) {
+  #field .settings {
+    grid-template-columns: 1fr;
+  }
+  #progress b,
+  #full {
+    display: none;
+  }
+}

@@ -12,9 +12,15 @@ var textures := {}
 var car: Node3D
 var block: Node3D
 var light_index := -1
+var lights
+var crowd := []
+var templates := []
+
 
 func _ready():
-	host = JavaScriptBridge.get_interface("window").parent
+	if OS.has_feature("web"):
+		host = JavaScriptBridge.get_interface("window").parent
+		lights = host.lights
 	add_child(camera)
 	add_child(sun)
 	var lamp = OmniLight3D.new()
@@ -33,12 +39,15 @@ func _ready():
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	camera.environment = env
 
-func load_glb(bytes):
+
+func load_glb(bytes: PackedByteArray):
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
-	var error := doc.append_from_buffer(JavaScriptBridge.js_buffer_to_packed_byte_array(bytes), "", state)
+	var error := doc.append_from_buffer(bytes, "", state)
 	if error != OK:
-		host.fail("godot", "GLB import failed (%d)" % error)
+		if host:
+			host.fail("godot", "GLB import failed (%d)" % error)
+		push_error("GLB import failed (%d)" % error)
 		set_process(false)
 		return
 	var root := doc.generate_scene(state)
@@ -68,24 +77,61 @@ func load_glb(bytes):
 	add_child(root)
 	return root
 
+
 func _process(_delta):
 	if block == null:
 		if not host.assetsReady:
 			return
-		block = load_glb(host.streetBytes)
-		car = load_glb(host.vehicleBytes)
-		walker = load_glb(host.walkerBytes)
-		if not car or not block or not walker:
+		if not import_scene(
+			JavaScriptBridge.js_buffer_to_packed_byte_array(host.streetBytes),
+			JavaScriptBridge.js_buffer_to_packed_byte_array(host.vehicleBytes),
+			JavaScriptBridge.js_buffer_to_packed_byte_array(host.walkerBytes),
+			JavaScriptBridge.js_buffer_to_packed_byte_array(host.guestBytes),
+			JavaScriptBridge.js_buffer_to_packed_byte_array(host.localBytes)
+		):
 			return
-		var players = walker.find_children("*", "AnimationPlayer", true, false)
-		if not players.is_empty():
-			animation = players[0]
-			for rig in walker.find_children("*", "Skeleton3D", true, false):
-				var transforms = []
-				for bone in rig.get_bone_count():
-					transforms.append(rig.get_bone_pose(bone))
-				idle[rig] = transforms
-	var p = str(host.frameData).split_floats(",")
+	apply_pose(str(host.frameData).split_floats(","))
+	host.tick("godot", get_viewport().size.x, get_viewport().size.y)
+
+
+func import_scene(street_bytes, car_bytes, person_bytes, guest_bytes, local_bytes):
+	block = load_glb(street_bytes)
+	car = load_glb(car_bytes)
+	walker = load_glb(person_bytes)
+	var guest = load_glb(guest_bytes)
+	var local = load_glb(local_bytes)
+	if not car or not block or not walker or not guest or not local:
+		return false
+	guest.visible = false
+	local.visible = false
+	templates = [walker, guest, local, guest, walker, local, guest, local]
+	var players = walker.find_children("*", "AnimationPlayer", true, false)
+	if not players.is_empty():
+		animation = players[0]
+		for rig in walker.find_children("*", "Skeleton3D", true, false):
+			var transforms = []
+			for bone in rig.get_bone_count():
+				transforms.append(rig.get_bone_pose(bone))
+			idle[rig] = transforms
+	return animation != null
+
+
+func apply_pose(p):
+	var count = int((p.size() - 20) / 5.0)
+	while crowd.size() < count:
+		var actor = templates[crowd.size() % templates.size()].duplicate()
+		add_child(actor)
+		var player = actor.find_children("*", "AnimationPlayer", true, false)[0]
+		player.play("Walk", -1, 0)
+		crowd.append([actor, player])
+	for i in crowd.size():
+		var actor = crowd[i][0]
+		actor.visible = i < count
+		if i < count:
+			var k = 20 + i * 5
+			actor.position = Vector3(p[k], p[k + 1], p[k + 2])
+			actor.rotation.y = p[k + 3]
+			crowd[i][1].seek(p[k + 4], true)
 	camera.position = Vector3(p[0], p[1], p[2])
 	camera.look_at(Vector3(p[3], p[4], p[5]))
 	camera.fov = p[6]
@@ -106,8 +152,8 @@ func _process(_delta):
 					rig.set_bone_pose(bone, idle[rig][bone])
 	if light_index != int(p[13]):
 		light_index = int(p[13])
-		var lighting = host.lights[light_index]
-		sun.look_at(-Vector3(lighting.x,lighting.y,lighting.z))
+		var lighting = lights[light_index]
+		sun.look_at(-Vector3(lighting.x, lighting.y, lighting.z))
 		sun.light_color = Color.html(lighting.sun)
 		sun.light_energy = lighting.intensity * 0.72
 		env.ambient_light_color = Color.html(lighting.ambient)
@@ -116,4 +162,3 @@ func _process(_delta):
 		sky.sky_horizon_color = Color.html(lighting.horizon)
 		sky.sky_curve = 0.28
 		sky.ground_horizon_color = sky.sky_horizon_color
-	host.tick("godot", get_viewport().size.x, get_viewport().size.y)

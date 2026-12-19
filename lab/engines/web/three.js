@@ -1,3 +1,4 @@
+import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 export async function mount(canvas) {
@@ -45,14 +46,20 @@ export async function mount(canvas) {
   lamp.position.set(6, 3.2, 0)
   scene.add(sun, sun.target, fill, sky, lamp)
   const loader = new GLTFLoader()
-  const [street, vehicle, actor] = await Promise.all(
-    [window.streetBytes, window.vehicleBytes, window.walkerBytes].map((data) =>
-      loader.parseAsync(data.buffer, ''),
-    ),
+  const [street, vehicle, actor, guest, local] = await Promise.all(
+    [
+      window.streetBytes,
+      window.vehicleBytes,
+      window.walkerBytes,
+      window.guestBytes,
+      window.localBytes,
+    ].map((data) => loader.parseAsync(data.buffer, '')),
   )
   const car = vehicle.scene,
     walker = actor.scene
-  scene.add(street.scene, car, walker)
+  const templates = [actor, guest, local, guest, actor, local, guest, local]
+  guest.scene.visible = local.scene.visible = false
+  scene.add(street.scene, car, walker, guest.scene, local.scene)
   scene.traverse((c) => {
     if (c.isMesh && c !== sky) {
       c.castShadow = !c.material.transparent
@@ -61,6 +68,26 @@ export async function mount(canvas) {
   })
   const mixer = new T.AnimationMixer(walker),
     walk = mixer.clipAction(actor.animations[0])
+  const crowd = []
+  function extras(p) {
+    const count = (p.length - 20) / 5
+    while (crowd.length < count) {
+      const template = templates[crowd.length % templates.length]
+      const root = clone(template.scene)
+      const mixer = new T.AnimationMixer(root)
+      mixer.clipAction(template.animations[0]).play()
+      scene.add(root)
+      crowd.push({ root, mixer })
+    }
+    for (const [i, { root, mixer }] of crowd.entries()) {
+      root.visible = i < count
+      if (!root.visible) continue
+      const k = 20 + i * 5
+      root.position.fromArray(p, k)
+      root.rotation.y = p[k + 3]
+      mixer.setTime(p[k + 4])
+    }
+  }
   return {
     render(p) {
       const w = canvas.clientWidth,
@@ -95,6 +122,7 @@ export async function mount(canvas) {
       sky.position.copy(camera.position)
       sky.material.uniforms.topColor.value.set(l.top)
       sky.material.uniforms.horizon.value.set(l.horizon)
+      extras(p)
       renderer.render(scene, camera)
       window.tick('three', canvas.width, canvas.height)
     },

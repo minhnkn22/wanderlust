@@ -69,6 +69,11 @@ The burger now tips down from the near side of the bun. Its contact point and th
 Packets and boxes come closer to the knuckles. The last thumb joint stays behind the edge while the pad reaches the far face. The seated box tips toward the player. A tip-only prototype reached through the box, so the lab checks the joint as well. The thin pinch and cigarette slot keep their existing poses.
 
 In Pismo the surfer now takes the upper rail, the lead ends in a moving grip shared with scheduled walkers, and the angler stands close enough to rest on the cap and take the reel crank. The Gardens paddle needed no pose change. On Santa Monica Pier the player's cast now pivots on the lower hand. Across the six game views the largest palm-to-mesh gap was 6 mm. [Views and limits](lab/people.md#19-december-2026--food-and-shore-gear-after-pr-4) and [local checks](records/runs/people/remaining-hands.log). Full regression, release build and independent review stay with the coordinator.
+## Engine Lab · native and browser field test
+
+The optional [Bush Street lab](lab/engines/README.md) now runs a timed hotel sweep, lobby walk, downhill drive and animated crowd in Three.js, Godot Web and native Forward+. Its native controller supports a separate hands-on trial. The two M2 sweeps share the time-indexed camera, car, animation and lighting inputs. A native repeat checks sustained performance and the browser reads the resulting JSON. The main game remains in Three.js.
+
+The lab exports three existing Rocketbox characters directly to avoid duplicating the hidden stand-in rig, and reuses the hotel's district geometry and Model Y. [Verification and fixed views](records/runs/engines/field/) cover both WebGL paths and the native viewport through 1440p. Mac hardware results are pending. This finite block leaves world streaming, traffic and production driving physics for a future decision.
 
 ## Review · changing grips and loading at the wheel
 

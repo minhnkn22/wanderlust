@@ -2,6 +2,8 @@
 
 ## Owner backlog · 19 December 2026
 
+**Godot · 19 December.** “port Malibu one, with zero loss of gameplay or visual quality. See how it looks” in progress. Branch feat/godot-malibu-one combines the current coastal work and native engine lab from 22c3e14. Preserve the live browser edition. Measure native renders, controller behavior, missing features and save isolation before any migration decision.
+
 **Malibu One · 19 December.** [Road replay and timing](docs/malibu-traffic.md) reached Fort Point with no recoveries and positive needs throughout. A real-time Moonbucks to pier run completed with 12 stalls over 100 ms on M2. [Counter and camera](docs/malibu-contact.md) passed in the assembled game. Opus cleared the assembled 3abb9b6 after reconnection. Full npm test, the five-launch restart, the beach walk, five shore views, production build and both live drivers plus offline acceleration passed on the Mac mini. Published to the private game link.
 
 **Malibu shore · 19 December.** [Wet sand, foam and reflection study](docs/malibu-shore.md) on the existing tide field. The integrated beach walk passed after measuring the waterline crossing and waiting for the door. Terrain now uses 16 samplers at peak. Live with the road changes.
