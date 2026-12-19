@@ -1,0 +1,230 @@
+extends Node3D
+# Rocketbox faces +Z. The gameplay heading and car face -Z.
+var data_path := "res://data/people-"
+var catalog: Dictionary
+var actors := {}
+var textures := {}
+var crew: Array[Dictionary] = []
+var player: Dictionary
+var avatar_key: String
+var last_feet: Vector3
+var elapsed := 0.0
+var session
+
+func setup(game):
+	session = game
+	catalog = JSON.parse_string(FileAccess.get_file_as_string(data_path + "cast.json"))
+	assert(catalog.version == 1)
+	for id in catalog.frames:
+		var frame = catalog.frames[id]
+		var node := Node3D.new()
+		node.name = id
+		add_child(node)
+		node.transform = Transform3D(Basis(Vector3.UP, frame.yaw), _point(frame.origin))
+	for spec in catalog.crew:
+		var actor := _spawn(spec.key, get_node(spec.frame), spec)
+		actor.root.name = spec.name
+		actor.root.position = _point(spec.position)
+		actor.root.rotation.y = spec.yaw
+		actor.root.scale *= spec.get("scale", 1.0)
+		actor.wait = 0.0
+		actor.chat = 0.0
+		actor.spec = spec
+		crew.append(actor)
+	last_feet = game.feet
+	select_avatar(catalog.player)
+	update_people(game, 0.0)
+
+func _unhandled_key_input(event: InputEvent):
+	if not session or not event.is_pressed() or event.is_echo() or session.get("paused") == true or session.get("capture") == true:
+		return
+	if event.keycode == KEY_F6:
+		select_avatar(catalog.players[(catalog.players.find(avatar_key) + 1) % catalog.players.size()])
+		get_viewport().set_input_as_handled()
+	# Leave seats and shop interactions to the game.
+	elif event.keycode == KEY_E and not session.driving and session.has_method("action") and session.action().is_empty():
+		var nearby := nearest_local(session.feet)
+		if nearby and session.has_method("notify"):
+			nearby.chat = elapsed + 4.5
+			session.notify(nearby.spec.name + " · " + nearby.spec.tip)
+			get_viewport().set_input_as_handled()
+
+func nearest_local(point: Vector3) -> Dictionary:
+	var best := 2.25
+	var nearby := {}
+	for actor in crew:
+		if actor.spec.has("tip"):
+			var distance := point.distance_to(actor.root.global_position)
+			if distance < best:
+				nearby = actor
+				best = distance
+	return nearby
+
+func select_avatar(key: String):
+	if not key in catalog.players or key == avatar_key:
+		return
+	if player:
+		player.root.visible = false
+	avatar_key = key
+	if not actors.has(key):
+		actors[key] = _spawn(key, self, {})
+	player = actors[key]
+
+func _point(a: Array) -> Vector3:
+	return Vector3(a[0], a[1], a[2])
+
+func _texture(file: String) -> Texture2D:
+	if not textures.has(file):
+		var image := Image.new()
+		var error := image.load_webp_from_buffer(FileAccess.get_file_as_bytes(data_path + file))
+		assert(error == OK, file)
+		image.generate_mipmaps()
+		textures[file] = ImageTexture.create_from_image(image)
+	return textures[file]
+
+func _spawn(key: String, parent: Node3D, spec: Dictionary) -> Dictionary:
+	var doc := GLTFDocument.new()
+	var state := GLTFState.new()
+	var error := doc.append_from_buffer(FileAccess.get_file_as_bytes(data_path + key + ".bin"), "", state)
+	assert(error == OK, key)
+	# Keep constant tracks. A straight wheel and cup in its holder need to
+	# restore their local transforms after another pose has changed them.
+	var root := doc.generate_scene(state, 30, false, false) as Node3D
+	root.name = key
+	parent.add_child(root)
+	var info: Dictionary = catalog.actors[key]
+	root.scale = Vector3.ONE * info.scale
+	var head: Array[MeshInstance3D] = []
+	for mesh in root.find_children("*", "MeshInstance3D", true, false):
+		if not mesh.skin:
+			continue
+		var material: StandardMaterial3D = mesh.mesh.surface_get_material(0)
+		var part := material.resource_name.get_slice("_", 1)
+		var maps = info.materials[part]
+		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		material.albedo_texture = _texture(maps.map)
+		if maps.has("normalMap"):
+			material.normal_enabled = true
+			material.normal_texture = _texture(maps.normalMap)
+		if part == "opacity":
+			material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+			material.alpha_scissor_threshold = 0.35
+			material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		if part != "body":
+			head.append(mesh)
+		elif spec.has("apron"):
+			var tint := Image.create(1, 1, false, Image.FORMAT_RGB8)
+			tint.fill(Color.html(spec.color))
+			material.detail_enabled = true
+			material.detail_mask = _texture(spec.apron)
+			material.detail_albedo = ImageTexture.create_from_image(tint)
+	assert(head.size() == 2)
+	var anim := root.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	for action in anim.get_animation_list():
+		if not action.begins_with("Drive") and not action.ends_with("Sip"):
+			anim.get_animation(action).loop_mode = Animation.LOOP_LINEAR
+	var cup := root.find_child("Coffee", true, false) as Node3D
+	if cup:
+		cup.visible = false
+	return {"root": root, "anim": anim, "head": head, "cup": cup, "info": info}
+
+# Normal loops advance in seconds. Gaits use the actual travelled metres,
+# and steering and sips seek directly to the gameplay sample.
+func _play(actor: Dictionary, action: String, dt: float, distance := 0.0, fraction := -1.0):
+	var anim: AnimationPlayer = actor.anim
+	if anim.current_animation != action:
+		var cut: bool = dt == 0 or fraction >= 0 or anim.current_animation.begins_with("Drive") or session.get("capture") == true
+		var blend := 0.0 if cut else 0.16
+		anim.play(action, blend)
+		if actor.has("spec") and action == "Idle":
+			anim.seek(fmod(elapsed + actor.root.get_index() * 1.7, anim.current_animation_length))
+	if fraction >= 0:
+		# Stay just inside the final sample so a held steering lock does
+		# not fire animation_finished and restart on every frame.
+		anim.seek(anim.current_animation_length * clampf(fraction, 0, 0.9999), true)
+	else:
+		var stride: float = actor.info.stride.get(action.trim_suffix("Cup"), 0.0)
+		if stride > 0:
+			dt = anim.current_animation_length * distance / stride
+		anim.advance(dt)
+
+func update_people(game, delta: float):
+	if game.get("paused") == true:
+		return
+	elapsed += delta
+	var feet: Vector3 = game.feet
+	var distance := Vector2(feet.x - last_feet.x, feet.z - last_feet.z).length()
+	last_feet = feet
+	var body: Node3D = player.root
+	var driving: bool = game.driving
+	var first: bool = game.driver_view if driving else game.get("first_person") == true
+	var drinking: bool = "sip_time" in game and game.sip_time > 0
+	var coffee: bool = game.sips > 0 or drinking
+	player.cup.visible = coffee
+	body.visible = true
+	for mesh in player.head:
+		mesh.visible = not first
+	var action: String
+	var fraction := -1.0
+	if driving:
+		body.global_transform = game.car.global_transform * Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
+		action = "Drive"
+		var turn: float = 1.28 * tanh(game.wheel_angle * 10) if "wheel_angle" in game else 0.75 * game.steer if "steer" in game else 0.0
+		fraction = 0.5 + clampf(turn, -0.75, 0.75) / 1.5
+	else:
+		body.global_transform = Transform3D(Basis(Vector3.UP, game.facing + PI).scaled(Vector3.ONE * player.info.scale), feet)
+		action = "Sit" if game.seated else "Idle"
+		if game.walking and not game.seated and distance < 2.0:
+			action = "Run" if delta > 0 and distance / delta > 2.65 else "Walk"
+			if distance < 0.0001 and player.anim.current_animation.begins_with("Run"):
+				action = "Run"
+		if coffee:
+			action += "Cup"
+	if drinking:
+		action = "DriveSip" if driving else ("SitSip" if game.seated else "IdleSip")
+		fraction = 1.0 - game.sip_time / catalog.sipSeconds
+	_play(player, action, delta, distance, fraction)
+	for actor in crew:
+		_update_crew(actor, game.camera.global_position, feet, delta)
+
+func _update_crew(actor: Dictionary, eye: Vector3, feet: Vector3, dt: float):
+	var node: Node3D = actor.root
+	var spec: Dictionary = actor.spec
+	var walk: Dictionary = catalog.walk
+	node.visible = node.global_position.distance_to(eye) < walk.range
+	if spec.has("lane"):
+		var local := (node.get_parent() as Node3D).to_local(feet)
+		var before := node.position
+		actor.wait = maxf(0, actor.wait - dt)
+		var angle: float = 0 if before.z > 90 else signf(before.x) * 1.44
+		var talking: bool = elapsed < actor.chat and before.distance_to(local) < 3.0
+		if talking:
+			angle = atan2(local.x - before.x, local.z - before.z)
+		elif actor.wait <= 0 and dt > 0:
+			var lane: float = spec.lane * spec.dir
+			if absf(local.x - lane) < 0.86:
+				var side := signf(lane - local.x) if lane != local.x else float(spec.dir)
+				lane += side * smoothstep(0, 2.5, 3 - absf(local.z - before.z)) * 1.02
+			var pace: float = spec.pace * dt
+			var dx := clampf(lane - before.x, -pace, pace)
+			var dz: float = spec.dir * sqrt(maxf(0, pace * pace - dx * dx))
+			node.position.x += dx
+			node.position.z = clampf(before.z + dz, walk.min, walk.max)
+			angle = atan2(dx, dz)
+			if node.position.z == walk.min or node.position.z == walk.max:
+				spec.dir *= -1
+				actor.wait = spec.pause
+		node.rotation.y = lerp_angle(node.rotation.y, angle, 1 - exp(-6 * dt))
+		if node.visible:
+			_play(actor, "Idle" if talking or actor.wait > 0 else "Walk", dt, before.distance_to(node.position) / spec.scale)
+	elif node.visible:
+		if spec.has("period"):
+			actor.cup.visible = true
+			var pct: float = fmod(elapsed + 1.4, spec.period) / catalog.sipSeconds
+			if pct < 1:
+				_play(actor, "SitSip", dt, 0, pct)
+			else:
+				_play(actor, "SitCup", dt)
+		else:
+			_play(actor, "Idle", dt)
