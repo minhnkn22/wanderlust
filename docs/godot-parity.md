@@ -17,3 +17,7 @@ The three original checks passed the focused checks in the [second native compar
 ## Reverse view · local comparison
 
 The [native tailgate view](godot-parking.md) at ab80f37 passed manual selection, pedal control, mirrored projection, both steering directions, map restoration and idle camera checks at the café and pier. A stationary M2 sample showed higher reverse p95 at both locations. Low-light detail and moving performance need further comparison. The windshield application remains separately available.
+
+### Next reverse check
+
+The 20 December 00:30 ICT recheck confirmed the ab80f37 archive digest, extracted signature and 15 standard view records. The retained timings hold the car still. For the next comparison, use the same approach path in daylight and rain at night. Record first activation, frame intervals while backing, guide alignment against a fixed post and map restoration when driving forward. Use an isolated trip and keep both existing profiles untouched.

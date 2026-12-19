@@ -1,6 +1,6 @@
 # Handoff · people and reference region
 
-## Owner backlog · 19 December 2026
+## Owner backlog · 20 December 2026
 
 **Reversing camera · 19 December · Packaged locally.** The [reverse view](docs/godot-parking.md) passed the native suite and independent review at ab80f37. The signed app and ZIP are in /Volumes/AtumRelease57/Wanderlust-Malibu/Native-ab80f37. S backs up, W drives forward, X toggles the selector at rest. The parked test found higher reverse p95 at both sites. Night scenery is dark and the guides assume level ground. Stationary saves resume in Park. Compare moving and low-light views before claiming parity.
 
@@ -23,7 +23,7 @@
 - [Roadside surfaces and light](docs/malibu-roadside.md) are in PR #11 and the native experiment. Opus cleared 95a07e9. Browser regression and isolated build and standalone drive passed. The existing browser deployment was left intact while evaluating Godot.
 - Living town work remains open. Improve routines, recognition, interactions, motion and continuity, then replay the waterfront hotel to Moonbucks and pier trip across a restart.
 
-T3 coordination sweep `scheduled-task:command:mcp:18303fd1-ced2-4257-912c-3d0fa5294456:schedule-task:wanderlust-malibu-one-sweep-20261219` last checked at 23:00 ICT (16:00 UTC). Disable on completion or cancellation.
+T3 coordination sweep `scheduled-task:command:mcp:18303fd1-ced2-4257-912c-3d0fa5294456:schedule-task:wanderlust-malibu-one-sweep-20261219` last checked 20 December at 00:30 ICT (19 December 17:30 UTC). Disable on completion or cancellation.
 
 - **California Morning · 19 December 2026 · Verified in accelerated Chromium.** [One continuous drive](records/runs/california/fort-point.jsonl) reached Fort Point at 461 miles with one press of G. Two steered recoveries, no relocation. The later Malibu One run above supersedes these baseline faults.
 
@@ -31,13 +31,13 @@ T3 coordination sweep `scheduled-task:command:mcp:18303fd1-ced2-4257-912c-3d0fa5
 
 “yes. And lets get Astra on the rest” — PR #4 merged at `4e439dc`. PR #5 at `332936a` passed review, npm test, release build, live driving with both defaults and offline driving. [Hand evidence](lab/people.md#19-december-2026--food-and-shore-gear-after-pr-4) covers the driver's view, thumb contact on both defaults, Pismo promenade and fishing station, Pacific Grove paddle and both player casts. The later Malibu One set-down fixed the 12 cm reach gap in the sampled handoff.
 
-## Coordination · 19 December 2026, 23:00 ICT
+## Coordination · 20 December 2026, 00:30 ICT
 
-At sweep start the local comparison was Native-fbb6987. The archive digest, strict app signature and 15-view inventory passed again. Opus cleared the runtime. Profiling changed tests and documentation only. The private browser entry still matches dist. The browser cabin lab passed for rotated optics, reverse selection and wiper park. Earlier builders and reviewers returned. Only the parking task owns Metal.
+The [parking camera](docs/godot-parking.md) is built locally. Opus cleared ab80f37. The staged code still matches the reviewed runtime. The ZIP digest, strict extracted app signature, 15-view inventory and browser cabin lab passed again. The private browser entry matches dist. The [native checks](records/runs/engines/parking/checks.log) and [parked timings](records/runs/engines/parking/metal.log) are retained from the build. All builders and reviewers returned. No GPU job is running.
 
-- PRs #5–16 remain open at 332936a, 1eb1ac4, 3a5f530, a9522ae, 06385e2, bfde4bf, 95a07e9, 0eacabf, 819649c, b76d990, 110f8e2 and 105dcdc. No hosted checks or unresolved review threads. Only #5 conflicts with main 22c3e14, in DEVELOPMENT_LOG.md. No merge or public release approved.
-- Surf, traffic, pickup, boarding, window and windshield are built locally. Performance diagnosis closed inconclusively. Further visual checks share the single GPU slot. Additional activities, CarOS/media and save interoperability remain stalled behind the native cockpit work and limited engineering quota. Keep profiles independent. Living town and full real-time browser travel remain deferred under the native priority.
-- One Astra builder, no concurrent reviewer. Mini internal storage 4.9 GiB free, release volume 25 GiB, Air 5.3 GiB. Use the release volume for native staging. No paid capacity added.
+- PRs #5–17 remain open. Before this log update their heads were 332936a, 1eb1ac4, 3a5f530, a9522ae, 06385e2, bfde4bf, 95a07e9, 0eacabf, 819649c, b76d990, 110f8e2, 105dcdc and 2cd8667. No hosted checks or unresolved review threads. Only #5 conflicts with main 22c3e14, in DEVELOPMENT_LOG.md. No merge or public release approved.
+- Native parity remains partial. Moving reverse performance and low-light visibility are next. No movement on glass refraction, exterior blades, contact, dashboard media, extra activities or save interoperability. Keep profiles independent. The intermittent pauses remain unexplained. Living town and full real-time browser travel remain deferred under the native priority.
+- New Astra work is held at the subscription threshold. Recheck live allowance before resuming. Do not use paid credits. Mini internal storage 5.6 GiB free, release volume 23 GiB, Air 6.1 GiB. The sweep remains active.
 
 ## Historical handoff
 

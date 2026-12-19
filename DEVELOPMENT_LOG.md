@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 20 December · Owner requests at 00:30 ICT
+
+The native port remains partly built. The [rear camera](docs/godot-parking.md) is available locally. Rechecked the archive, signature, 15-view inventory, browser entry and cabin lab. No pending worker or review. The next moving and low-light checks are stalled at the Astra subscription threshold alongside the remaining cockpit, visual, activity and save gaps in the [backlog](HANDOFF.md). No new runtime, player data or deployment changes.
+
 ## 19 December · Native tailgate camera
 
 [Reverse display](docs/godot-parking.md) at ab80f37 passed 252 selector comparisons, independent Opus review, the native suite, a signed Mac launch and 15 standard captures. Two stationary timing checks also cover a dark rainy pier. No changes to browser gameplay, save format or release. The local archive is separate from the previous builds.
