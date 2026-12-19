@@ -1,0 +1,24 @@
+shader_type spatial;
+render_mode cull_disabled, depth_draw_never;
+
+// Juniper's solarGlass edge, in the baked car frame before the hinge turns.
+uniform float aperture;
+uniform vec3 tint : source_color;
+uniform float opacity;
+uniform float metal;
+uniform float rough;
+varying vec3 pane;
+
+void vertex() {
+	pane = VERTEX;
+}
+
+void fragment() {
+	float edge = 1.675 - aperture * 0.722 - 0.045 * pane.z;
+	if (pane.y > edge) discard;
+	float rim = smoothstep(edge - 0.006, edge - 0.002, pane.y);
+	ALBEDO = mix(tint, vec3(0.34, 0.52, 0.56), rim);
+	ALPHA = mix(opacity, 0.86, rim);
+	METALLIC = metal;
+	ROUGHNESS = rough;
+}

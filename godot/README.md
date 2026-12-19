@@ -8,7 +8,8 @@ Use the locally built Mac app or launch the generated project in Godot 4.7.2. On
 
 - C changes camera. Drag or use the arrow keys to look. Shift runs. Space jumps or brakes.
 - T cycles destinations. G starts or cancels assist. Minus and equals set cruise speed. N changes traffic density.
-- L cycles the time of day. V changes rain. M toggles sound. J changes cabin audio exposure. H hides the HUD.
+- L cycles the time of day. V changes rain. M toggles sound. H hides the HUD.
+- J moves the driver glass and changes cabin sound. K rests the arm on the sill. Shift+L leans out. [Window controls and checks](../docs/godot-window.md) require refreshed people data and the window shader.
 - F6 switches between the two default drivers. B opens the bag. Esc pauses. F5 saves a manual slot and F9 loads it. Some keyboards require Fn with the function keys.
 - Number shortcuts start fresh scenes. Save manually first. 1 starts in the car, 2 by the shop door, 3 on the road, Shift+4 on the pier and 5 on a bench.
 

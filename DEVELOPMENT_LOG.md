@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 19 December 2026 · Native window and driver contact
+
+[Driver window and matched frames](docs/godot-window.md) cover the moving glass, sill and cross-wheel grips, camera and v1 continuity. Reused the cabin solver and cached door. Full native checks, the M2 pass and eight earlier saves passed. The largest sampled hand-to-rim gap was 1.49 mm. During withdrawal skin reached 8.19 mm below the trim top. Shoulder deformation remains visible. Coordinator owns review and packaging.
+
 ## 19 December 2026 · Native boarding package
 
 [Release checks](docs/godot-boarding.md#release-verification) cover the regenerated character data and packaged Metal views. Opus fixed the rail-side entry case. A separate previous-version save confirmed stale jump velocity also locked the driver in. The loader now clears that velocity only for a driving save. The full native suite and targeted browser door regression passed. This is a local Mac comparison only. No change to the private web game or earlier packages.

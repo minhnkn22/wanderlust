@@ -2,6 +2,8 @@
 
 ## Owner backlog · 19 December 2026
 
+**Native driver window · 19 December · Verified locally.** [Glass, arm, lean and contacts](docs/godot-window.md) on feat/native-window-contact from b76d990. Native checks and earlier saves passed. Matched M2 views are recorded. Rebuild people and include the shader. Coordinator owns review and release.
+
 **Native boarding · 19 December · Packaged locally.** [Synchronized driver, door, camera and cup](docs/godot-boarding.md) at eba33f5. The Mac app, archive and 17.6 s Boarding.mp4 are in /Volumes/AtumRelease57/Wanderlust-Malibu/Native-eba33f5. Native checks and packaged capture passed. The browser and prior builds remain intact. Close-contact detail and continuous clearance remain open.
 
 **Godot · 19 December.** “port Malibu one, with zero loss of gameplay or visual quality. See how it looks” is partially delivered. The [second native package](records/runs/engines/native-parity/README.md) is available locally at /Volumes/AtumRelease57/Wanderlust-Malibu/Native-52fbec8. The original Mac comparison remains available with [15 captures and run evidence](records/runs/engines/malibu/README.md). On this mini the app and comparison are in /Volumes/AtumRelease57/Wanderlust-Malibu/release/Play. Rebuild elsewhere from [the guide](godot/README.md). The live browser edition remains the reference. Next close visible material, traffic, contact, interactivity and save gaps. Neither switching engines nor merging the stack is approved.

@@ -323,6 +323,96 @@ async function driving(key, cup) {
     capture('Drive', model, cup, 31, 1, (t) => pose((t - 0.5) * 1.5, 0)),
     capture('DriveSip', model, cup, 61, sipSeconds, (t) => pose(0, t)),
   ]
+  // Reuse the seated solver and fitted limb lengths. Each pose spans the
+  // steering rack, including the two waypoints used only during a reach.
+  const down = vec(0, -1, 0)
+  const inverse = new T.Quaternion().setFromAxisAngle(vec(0, 1, 0), -Math.PI)
+  // The two skins have different palm thicknesses. Fit the actual
+  // underside to the 1.060 m pad, checked on import in tests/window.gd.
+  const palm = { pf: 1.0775, pm: 1.0945 }[key]
+  const errors = { wheel: 0, rest: 0, bend: 0, deviation: 0 }
+  for (const stage of ['Lift', 'Sill', 'Reach', 'Lean']) {
+    const lean = stage === 'Lean'
+    const crossing = stage === 'Reach'
+    const lift = stage === 'Lift'
+    const roll = lean ? 0.735 : crossing ? 0.39 : 0
+    result.push(
+      capture('Drive' + stage, model, cup, 31, 1, (t) => {
+        const turn = (t - 0.5) * 1.5
+        driver.seat(
+          lean
+            ? vec(-0.956, 1.38, 0.005)
+            : crossing
+              ? vec(-0.68, 1.392, 0.05)
+              : vec(...driverSeat.eye),
+          roll,
+          0,
+          false,
+          feet,
+          false,
+          lean ? 0.85 : crossing ? 0.45 : turn * 0.24,
+          lean ? 1.5 : crossing ? 1.08 : turn * 0.16,
+          roll * 0.75,
+        )
+        // Come off the rim before moving left, then brace on the padded
+        // ledge. The far hand crosses above the hub to the near side.
+        const rest = driver.rest(
+          'L',
+          lean ? 'ledge' : 'sill',
+          lift
+            ? vec(-0.69, 1.236, -0.255)
+            : vec(
+                -0.881,
+                crossing ? 1.21 : palm,
+                lean ? -0.345 : crossing ? -0.36 : -0.255,
+              ),
+          down,
+          1,
+          0,
+          lean || crossing
+            ? vec(-1.12, 1.425, 0.07)
+            : vec(-0.845, lift ? 1.255 : 1.17, 0.055),
+          vec(lean ? -0.4 : -0.3, 0, -1),
+        )
+        const angle = turn + 0.273
+        let grip = driver.wheel(
+          'R',
+          lean ? 2.89 + 0.32 * angle : crossing ? 1.48 + 0.36 * turn : angle,
+          1,
+          0,
+          lean,
+        )
+        // Allow the same 0.021 rad of slip as the browser grip.
+        if (stage === 'Sill' && Math.abs(grip.deviation) > 0.436) {
+          for (const slip of [0.021, -0.021, 0.01, -0.01]) {
+            grip = driver.wheel('R', angle + slip, 1, 0)
+            if (Math.abs(grip.deviation) <= 0.436) break
+          }
+        }
+        if (!crossing && !lift) {
+          errors.wheel = Math.max(errors.wheel, grip.miss.length())
+          errors.rest = Math.max(errors.rest, rest.miss.length())
+          for (const pose of [grip, rest]) {
+            errors.bend = Math.max(errors.bend, Math.abs(pose.bend))
+            errors.deviation = Math.max(
+              errors.deviation,
+              Math.abs(pose.deviation),
+            )
+          }
+        }
+        // Fold the body's roll into the skeleton only. The cup stays in
+        // the car-space holder, as in Drive at zero sip.
+        const q = inverse.clone().multiply(body.quaternion)
+        root.position
+          .applyQuaternion(q)
+          .add(body.position.clone().applyQuaternion(inverse))
+        root.quaternion.premultiply(q)
+      }),
+    )
+  }
+  console.log(key, 'window contact (m, radians)', errors)
+  assert(errors.wheel < 0.012 && errors.rest < 0.012)
+  assert(errors.bend < 0.7 && errors.deviation < 0.437)
   console.log(key, 'max steering target error (m)', miss)
   assert(miss < 0.02)
   return result

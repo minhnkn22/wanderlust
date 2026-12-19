@@ -120,6 +120,49 @@ func stream(eye: Vector3, instant=false):
 		loaded[item[1]] = node
 		if not instant: break
 
+# The cache stores all driver-door meshes in the hinge group. The side
+# pane is its only transparent surface. The cockpit shader pane was omitted
+# by bake.js, so use the same curved mesh there with the cabin tint.
+var panes: Array[MeshInstance3D] = []
+
+
+func setup_window(vehicle: Node3D, cabin: Node3D):
+	for key in motion:
+		var part = world.rig[key]
+		if part.role != "door" or part.angle >= 0:
+			continue
+		for node in motion[key]:
+			var mat = node.get_active_material(0)
+			if mat.transparency != BaseMaterial3D.TRANSPARENCY_ALPHA:
+				continue
+			var inside := node.duplicate() as MeshInstance3D
+			cabin.add_child(inside)
+			for pane in [node, inside]:
+				var glass := ShaderMaterial.new()
+				glass.shader = load("res://window.gdshader")
+				glass.set_shader_parameter("tint", Color("75a3b2") if pane == inside else mat.albedo_color)
+				glass.set_shader_parameter("opacity", 0.18 if pane == inside else mat.albedo_color.a)
+				glass.set_shader_parameter("metal", mat.metallic)
+				glass.set_shader_parameter("rough", mat.roughness)
+				pane.material_override = glass
+				panes.append(pane)
+		# Reuse the padded sill from interior.js on the simplified exterior
+		# door. Extend its underside to meet the lower outer weather strip.
+		for trim in cabin.find_children("*", "MeshInstance3D", true, false):
+			var bounds: AABB = trim.get_aabb()
+			if bounds.get_center().distance_to(Vector3(-0.881, 1.044, -0.196)) > 0.001:
+				continue
+			var pad := trim.duplicate() as MeshInstance3D
+			var hinge := Node3D.new()
+			vehicle.add_child(hinge)
+			hinge.add_child(pad)
+			pad.scale.y = 3.0
+			pad.position.y = -2.0 * bounds.end.y
+			motion[key].append(hinge)
+			break
+	assert(panes.size() == 2, "Expected one transparent driver pane")
+
+
 var motion := {}
 var wheel_angle := 0.0
 var lamps := []
@@ -150,6 +193,9 @@ func vector(a):
 	return Vector3(a[0],a[1],a[2])
 
 func animate(game,dt):
+	for pane in panes:
+		pane.visible = game.aperture < 1.0
+		pane.material_override.set_shader_parameter("aperture", game.aperture)
 	apron.set_shader_parameter("rain",game.rain)
 	wheel_angle = fmod(wheel_angle-game.speed*dt/.356, TAU)
 	for lamp in lamps:

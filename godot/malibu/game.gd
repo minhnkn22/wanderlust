@@ -24,7 +24,16 @@ var camera := Camera3D.new()
 var traffic: Array[Node3D] = []
 var feet := Vector3.ZERO
 var facing := 0.0
+# Persist the requested endpoints. Glass travel, arm and camera share the
+# simulation clock and can reverse without resetting the driver's pose.
+enum Rest { WHEEL, SILL, LEAN }
+var window_down := false
 var aperture := 0.0
+var rest := Rest.WHEEL
+var reach := 0.0
+var lean: float:
+	get:
+		return smoothstep(1.0, 2.0, reach)
 var driving := true
 var walking := false
 var seated := false
@@ -133,6 +142,10 @@ func preset(index: int):
 	if index < 1 or index > 5:
 		return
 	boarding = null
+	window_down = false
+	aperture = 0
+	rest = Rest.WHEEL
+	reach = 0
 	var shop: Dictionary = route.destinations.shop
 	var pier: Dictionary = route.destinations.pier
 	var stop: Dictionary = shop if index <= 2 else pier
@@ -245,6 +258,7 @@ func board():
 			notify("Driver’s door blocked · leave more space on the left")
 			return
 		assist = false
+		rest = Rest.WHEEL
 		speed = 0
 		feet = landing
 		feet.y = road.floor_y(feet, station)
@@ -425,7 +439,7 @@ func sip():
 
 func tick(dt: float):
 	serve_time = maxf(0, serve_time - dt)
-	if sip_time > 0:
+	if sip_time > 0 and reach == 0:
 		sip_time = maxf(0, sip_time - dt)
 		if sip_time == 0:
 			sips -= 1
@@ -565,15 +579,48 @@ func collect(dt: float):
 			notify("Cold brew · 3 sips")
 
 
+func window_key(code: int):
+	if not driving or boarding:
+		return
+	if code == KEY_J:
+		window_down = not window_down
+		if not window_down:
+			rest = Rest.WHEEL
+		notify("Window down" if window_down else "Window up")
+		return
+	window_down = true
+	if code == KEY_K:
+		rest = Rest.SILL if rest == Rest.WHEEL else Rest.WHEEL
+		notify("Arm on sill" if rest == Rest.SILL else "Arm in")
+	else:
+		rest = Rest.SILL if rest == Rest.LEAN else Rest.LEAN
+		notify("Looking outside · Drag to look" if rest == Rest.LEAN else "Driver seat")
+	if rest != Rest.WHEEL and (view != 1 or code == KEY_L):
+		view = 1
+		yaw = 0
+		pitch = 0
+
+
+func move_window(dt: float):
+	# Withdraw before closing, opening the door or reaching for coffee.
+	if not driving and not boarding:
+		reach = 0
+	if window_down or reach == 0:
+		aperture = move_toward(aperture, float(window_down), dt / 0.64)
+	var target := float(rest) if aperture == 1 and sip_time == 0 else 0.0
+	reach = move_toward(reach, target, dt / 0.58)
+
+
 func step(dt: float, forward := 0.0, right := 0.0, fast := false, brake := false):
 	if paused or dt <= 0:
 		return
 	notice_time = maxf(0, notice_time - dt)
 	if boarding and (forward or right or brake):
 		boarding = null
+	move_window(dt)
 	var cap := flow.update(self, dt)
 	if boarding:
-		if boarding.advance(self, dt):
+		if reach == 0 and boarding.advance(self, dt):
 			boarding = null
 		else:
 			foot_s = road.project(contact, station)
@@ -606,8 +653,14 @@ func refresh():
 			0.115 * over,
 			0.12 * over - back * 0.061
 		)
+		if lean > 0:
+			var inward := smoothstep(0, 1, -sin(yaw + 0.58))
+			var outside := Vector3(-1.145, 1.425, 0.132) + Vector3(0.039, 0.043, -0.162) * inward
+			at = at.lerp(outside, lean)
+			at.y -= 0.115 * sin(PI * lean)
+			angle += 0.58 * lean
 		eye = car.transform * at
-		tilt -= 0.168
+		tilt -= lerpf(0.168, 0.145, lean)
 	elif driving:
 		var distance := 7.6 + minf(0.78, absf(speed) * 0.019)
 		var height := 2.91
@@ -721,6 +774,8 @@ func press(code: int, shift := false):
 		notify("Saved on this device" if save_trip() else "Could not save trip")
 	elif code == KEY_F9:
 		notify("Trip resumed" if load_trip() else "No saved trip")
+	elif code == KEY_L and not shift:
+		hour = 12. if hour < 10 else 17.5 if hour < 16 else 21. if hour < 19 else 8.
 	elif not paused:
 		if boarding and code in [KEY_F, KEY_E, KEY_C, KEY_R]:
 			return
@@ -734,10 +789,8 @@ func press(code: int, shift := false):
 					sip()
 				else:
 					preset(code - KEY_1 + 1)
-			KEY_J:
-				if driving:
-					aperture = 1.0 - aperture
-					notify("Window down" if aperture else "Window up")
+			KEY_J, KEY_K, KEY_L:
+				window_key(code)
 			KEY_B:
 				bag = not bag
 			KEY_E:
@@ -864,7 +917,8 @@ func snapshot() -> Dictionary:
 		"car": car.transform,
 		"actors": flow.actors.duplicate(true),
 		"driver": flow.driver.duplicate(),
-		"aperture": aperture,
+		"aperture": float(window_down),
+		"window_rest": rest,
 		"character": character,
 		"density": flow.density
 	}
@@ -928,7 +982,12 @@ func load_trip(slot := "manual") -> bool:
 		vertical = 0.0
 		lift = 0.0
 	car.transform = state.car
-	aperture = 1. if state.get("aperture") == 1. else 0.
+	window_down = state.get("aperture") == 1.0
+	aperture = float(window_down)
+	rest = Rest.WHEEL
+	if driving and window_down and state.get("window_rest") in [Rest.SILL, Rest.LEAN]:
+		rest = state.window_rest
+	reach = float(rest) if sip_time == 0 else 0.0
 	character = "pm" if state.get("character") == "pm" else "pf"
 	flow.actors = state.actors
 	flow.driver = state.get("driver", {})

@@ -18,6 +18,8 @@ try {
       p.endsWith('route.json') ||
       p.endsWith('world.json') ||
       p.endsWith('vehicle.glb.bin') ||
+      p.endsWith('cockpit.glb.bin') ||
+      p.endsWith('cabin.json') ||
       p.includes('/beach') ||
       p.includes('people-'),
   })
@@ -34,6 +36,7 @@ try {
     'scenery',
   ])
     cpSync('godot/malibu/' + module + '.gd', join(run, module + '.gd'))
+  cpSync('godot/malibu/window.gdshader', join(run, 'window.gdshader'))
   writeFileSync(
     join(run, 'project.godot'),
     '[application]\nconfig/name="Malibu test ' + process.pid + '"\n',
@@ -53,6 +56,7 @@ try {
     ['check_people'],
     ['counter'],
     ['boarding'],
+    ['window'],
   ]) {
     const result = spawnSync(
       exe,

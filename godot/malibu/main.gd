@@ -36,6 +36,7 @@ func _ready():
 	game.car.add_child(car_model)
 	cabin = scenery.model("cockpit")
 	game.car.add_child(cabin)
+	scenery.setup_window(car_model, cabin)
 	for part in cabin.find_children("*","MeshInstance3D",true,false):
 		part.layers = 2
 	setup_mirrors()
@@ -66,8 +67,6 @@ func _unhandled_key_input(event):
 		KEY_M:
 			muted = not muted
 			pacific.set_muted(muted)
-		KEY_L:
-			game.hour = 12. if game.hour < 10 else 17.5 if game.hour < 16 else 21. if game.hour < 19 else 8.
 		KEY_V:
 			game.rain = 1. - game.rain
 		KEY_N:

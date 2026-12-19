@@ -154,12 +154,36 @@ func _play(actor: Dictionary, action: String, dt: float, distance := 0.0, fracti
 			dt = anim.current_animation_length * distance / stride
 		anim.advance(dt)
 
+# Adjacent clips are sampled at the same live wheel angle. Blend in
+# skeleton space only while moving between grips. The holder stays fixed.
+const GRIPS := ["Drive", "DriveLift", "DriveSill", "DriveReach", "DriveLean"]
+
+
+func _window_pose(fraction: float, progress: float):
+	var index := floori(progress)
+	_play(player, GRIPS[index], 0, 0, fraction)
+	var weight := progress - index
+	if weight <= 0:
+		return
+	var rig := player.root.find_child("Skeleton3D", true, false) as Skeleton3D
+	var hips := player.root.find_child("Bip01", true, false) as Node3D
+	var prior := hips.transform
+	var before: Array[Transform3D] = []
+	for i in rig.get_bone_count():
+		before.append(rig.get_bone_pose(i))
+	_play(player, GRIPS[index+1], 0, 0, fraction)
+	hips.transform = prior.interpolate_with(hips.transform, weight)
+	for i in before.size():
+		rig.set_bone_pose(i, before[i].interpolate_with(rig.get_bone_pose(i), weight))
+
+
 func update_people(game, delta: float):
 	if game.get("paused") == true:
 		return
 	if "character" in game and game.character != avatar_key: select_avatar(game.character)
 	elapsed += delta
 	var motion = game.get("boarding")
+	var reach: float = game.get("reach") if "reach" in game and (game.driving or motion) else 0.0
 	var feet: Vector3 = motion.point if motion else game.feet
 	var distance := Vector2(feet.x - last_feet.x, feet.z - last_feet.z).length()
 	last_feet = feet
@@ -177,7 +201,7 @@ func update_people(game, delta: float):
 		mesh.visible = not first
 	var action: String
 	var fraction := -1.0
-	if motion:
+	if motion and reach == 0:
 		var scale_at_pose := lerpf(1,player.info.scale,motion.stand)
 		var basis := Basis(Vector3.UP, game.car.rotation.y + PI + motion.yaw)
 		body.global_transform = Transform3D(basis.scaled(Vector3.ONE * scale_at_pose), motion.point)
@@ -190,7 +214,7 @@ func update_people(game, delta: float):
 			fraction = -1
 		if coffee:
 			action += "Cup"
-	elif driving:
+	elif driving or reach > 0:
 		body.global_transform = game.car.global_transform * Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
 		action = "Drive"
 		var turn: float = 1.28 * tanh(game.wheel_angle * 10) if "wheel_angle" in game else 0.75 * game.steer if "steer" in game else 0.0
@@ -207,10 +231,14 @@ func update_people(game, delta: float):
 	if collecting:
 		action = "Pickup"
 		fraction = 1.0 - game.pickup_time / game.counter.pickup
-	elif drinking:
+	elif drinking and reach == 0:
 		action = "DriveSip" if driving else ("SitSip" if game.seated else "IdleSip")
 		fraction = 1.0 - game.sip_time / catalog.sipSeconds
-	_play(player, action, delta, distance, fraction)
+	if reach > 0:
+		var phase: float = smoothstep(0, 1, reach) + game.lean
+		_window_pose(fraction, 2.0 * phase)
+	else:
+		_play(player, action, delta, distance, fraction)
 	for actor in crew:
 		_update_crew(actor, game.camera.global_position, feet, delta)
 
