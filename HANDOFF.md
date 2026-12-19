@@ -2,7 +2,7 @@
 
 ## Owner backlog · 20 December 2026
 
-**Reverse visibility · 20 December · In progress.** Two isolated Astra tasks started from 2cdfc10. The moving camera task has exclusive Metal access for daylight and rainy night. Side mirror tilt is headless until assembly. Integrate both on feat/native-reverse-visibility, rerun both sites and the native suite, obtain one independent review and package separately. Keep the previous app and browser intact.
+**Reverse visibility · 20 December · In progress.** Two isolated Astra tasks started from 2cdfc10. The moving camera task has exclusive Metal access for daylight and rainy night. The [mirror change](docs/godot-mirror-dip.md) is integrated. Headless and three-process preference checks passed. Metal and combined review remain pending. Integrate both on feat/native-reverse-visibility, rerun both sites and the native suite, obtain one independent review and package separately. Keep the previous app and browser intact.
 
 **Reversing camera · 19 December · Packaged locally.** The [reverse view](docs/godot-parking.md) passed the native suite and independent review at ab80f37. The signed app and ZIP are in /Volumes/AtumRelease57/Wanderlust-Malibu/Native-ab80f37. S backs up, W drives forward, X toggles the selector at rest. The parked test found higher reverse p95 at both sites. Night scenery is dark and the guides assume level ground. Stationary saves resume in Park. Compare moving and low-light views before claiming parity.
 

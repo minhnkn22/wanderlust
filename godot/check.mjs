@@ -27,6 +27,7 @@ try {
   // generated data directory was reused from a previous local build.
   for (const module of [
     'game',
+    'mirrors',
     'wipers',
     'windshield',
     'flow',
@@ -62,6 +63,10 @@ try {
     ['window'],
     ['wipers'],
     ['parking', '--capture-trial'],
+    ['mirror_dip', '--capture-trial'],
+    ['mirror_prefs', 'write'],
+    ['mirror_prefs', '--capture-trial'],
+    ['mirror_prefs', 'read'],
   ]) {
     const result = spawnSync(
       exe,

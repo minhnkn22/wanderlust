@@ -99,6 +99,7 @@ func display(g):
 	if g.paused:
 		controls = "Paused   ·   Esc Resume   ·   F5 Save trip   ·   F9 Load trip"
 		info = "1 Driver   2 Moonbucks   3 Coast   Shift+4 Pier   5 Bench   H Hide HUD\nF6 Character   L Time   V Rain   / Wipers   N Traffic   M Audio\nJ Window   K Arm on sill   Shift+L Lean out   X R/D when stopped"
+		info += "\nI   Tilt side mirrors in reverse · " + ("On" if g.mirror_dip else "Off")
 	hint.text = (
 		(g.toast + "\n" if g.notice_time > 0 else "") + (info + "\n" if info else "") + controls
 	)

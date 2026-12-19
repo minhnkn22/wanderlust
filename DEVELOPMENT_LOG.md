@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 20 December · Side mirror preference
+
+Integrated 71862e9 and registered mirror tilt in the native suite. [Headless verification](docs/godot-mirror-dip.md#integration) passed, including separate process persistence and capture isolation. The shipped display settings reproduce eight updates per 12 moving frames. No browser or package change.
+
 ## 20 December · Owner requests at 05:00 ICT
 
 Astra capacity returned. Restored the signed editor to the release volume and resumed [reverse visibility](docs/godot-parity.md#reverse-visibility) with two isolated builders. The previous ZIP, app signature, 15-view inventory, browser files and cabin lab passed rechecks. The other [parity gaps](HANDOFF.md) remain stalled. No gameplay, save or public release change in this checkpoint.
