@@ -19,7 +19,7 @@ Wanderlust is a free-roaming California road trip. The player chooses when to dr
 
 ## What runs
 
-**Malibu real-time play · 19 December · Local only.** [Frame measurements](docs/malibu-performance.md) reproduced the stall at 16,704 m. The road and building streams now prepare one neighbour each before activation. The ordinary M2 replay saw a 131.8 ms maximum and 25.7 ms p95, compared with 534.5 and 25.0 ms before. Two gaps exceeded 100 ms. Full regression, build, review and release belong to the coordinator.
+**Malibu real-time play · 19 December · Live.** [Frame measurements](docs/malibu-performance.md) reproduced the stall at 16,704 m. The road and building streams now prepare one neighbour each before activation. The ordinary M2 replay saw a 131.8 ms maximum and 25.7 ms p95, compared with 534.5 and 25.0 ms before. Two gaps exceeded 100 ms. A repeat peaked at 154.6 ms with five gaps over 100 ms. Opus cleared the change, npm test and production build passed and both live and standalone driving passed.
 
 **Malibu One · 19 December.** [Road replay and timing](docs/malibu-traffic.md) reached Fort Point with no recoveries and positive needs throughout. A real-time Moonbucks to pier run completed with 12 stalls over 100 ms on M2. [Counter and camera](docs/malibu-contact.md) passed in the assembled game. Opus cleared the assembled 3abb9b6 after reconnection. Full npm test, the five-launch restart, the beach walk, five shore views, production build and both live drivers plus offline acceleration passed on the Mac mini. Published to the private game link.
 

@@ -8,7 +8,7 @@
 
 **Malibu One · “Go” · 19 December 2026.** Continue the approved milestone on Astra. Keep the following rows open until verified in play.
 
-- Road and contact fixes live. [Real-time streaming](docs/malibu-performance.md) built locally, awaiting coordinator verification and release. Ordinary M2 replay went from six gaps above 100 ms to two, with a 131.8 ms maximum at 16,704 m. Further profile the first pier draw and terrain rows. Queues beyond 115 m, low water before an overnight stay and a whole real-time California playthrough remain open.
+- Road and contact fixes live. [Real-time streaming](docs/malibu-performance.md) live at 29ba04d. The independent M2 repeat peaked at 154.6 ms with five gaps over 100 ms. Ordinary M2 replay went from six gaps above 100 ms to two, with a 131.8 ms maximum at 16,704 m. Further profile the first pier draw and terrain rows. Queues beyond 115 m, low water before an overnight stay and a whole real-time California playthrough remain open.
 - Shoreline pass live. Next address terrain, storefronts, lighting, streets and spatial sound with matched views and measured cost.
 - Living town pending. Improve routines, recognition, interactions, motion and continuity, then replay the waterfront hotel to Moonbucks and pier trip across a restart.
 

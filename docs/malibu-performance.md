@@ -123,5 +123,8 @@ durations can round to zero. All intervals still count in the summary.
   equivalence and standalone packaging were outside this check.
 - Passed `node lab/pierLayout.mjs`, `node villas.test.mjs`,
   `node lab/coastBands.mjs`, `node vehicle.test.mjs`,
-  `node lab/validate.mjs check` and `git diff --check`. Full regression,
-  production build, review and release remain with the coordinator.
+  `node lab/validate.mjs check` and `git diff --check`. The full regression suite and production build passed on 29ba04d.
+
+## Release verification
+
+Opus cleared 29ba04d. After npm test ended, the [separate repeat](../records/runs/california/malibu-frames-confirm.json) recorded 4,236 rendered callbacks in 80.41 seconds with active traffic and zero recoveries. The largest gap was 154.6 ms at 16,704 m. Five exceeded 100 ms and p95 was 28.1 ms. The large reduction in the peak held, but typical frame times did not improve. The published game accelerated with both defaults, and the standalone file accelerated with networking disabled. These checks do not cover other hardware or an entire real-time California trip.
