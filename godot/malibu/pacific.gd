@@ -1,0 +1,246 @@
+extends Node3D
+
+# All rendering is in the rebased scene. Restore survey coordinates only
+# for sampling the coast, phase functions, panorama, and acoustic field.
+const ORIGIN := Vector3(-15000.0, 0.0, -3000.0)
+const DATUM := -2.4
+const GRID := 352
+var data_path := "res://data/pacific.bin"
+var ocean := MeshInstance3D.new()
+var drops := MeshInstance3D.new()
+var env := Environment.new()
+var sun := DirectionalLight3D.new()
+var sound := preload("pacific_sound.gd").new()
+var sky := ShaderMaterial.new()
+var water := ShaderMaterial.new()
+var rain_material := ShaderMaterial.new()
+var clock := 0.0
+var stations: Array
+var latitude: float
+var ridges: PackedByteArray
+var sky_stamp := Vector4(-1.0, -1.0, -1.0, -1.0)
+
+
+func _chunk(file: FileAccess) -> PackedByteArray:
+	return file.get_buffer(file.get_32())
+
+
+func _maps() -> bool:
+	var file := FileAccess.open(data_path, FileAccess.READ)
+	if not file or file.get_buffer(4).get_string_from_ascii() != "PAC1":
+		push_error("Regenerate %s with node godot/pacific.mjs" % data_path)
+		return false
+	var metadata: Dictionary = JSON.parse_string(_chunk(file).get_string_from_utf8())
+	latitude = metadata.latitude
+	stations = metadata.stations
+	for material in [sky, water]:
+		var shader := Shader.new()
+		shader.code = _chunk(file).get_string_from_utf8()
+		material.shader = shader
+	var tide := _chunk(file)
+	var field := Image.create_from_data(1621, 471, false, Image.FORMAT_R8, tide)
+	var bed := Image.create_from_data(1621, 471, false, Image.FORMAT_R8, _chunk(file))
+	ridges = _chunk(file)
+	var horizon := Image.create_from_data(1536, 71, false, Image.FORMAT_RGBA8, ridges)
+	water.set_shader_parameter("origin", ORIGIN)
+	water.set_shader_parameter("tidalMap", ImageTexture.create_from_image(field))
+	water.set_shader_parameter("beachMap", ImageTexture.create_from_image(bed))
+	sky.set_shader_parameter("skyline", ImageTexture.create_from_image(horizon))
+	for key in ["skyDay", "skyGold", "skyMoon", "skyDusk", "storm", "ripples", "bottom"]:
+		var image := Image.new()
+		if image.load_webp_from_buffer(_chunk(file)) != OK:
+			push_error("Invalid Pacific texture %s" % key)
+			return false
+		# TextureLoader flips WebP rows. DataTexture preserves survey row order.
+		image.flip_y()
+		if key == "ripples" or key == "bottom":
+			image.generate_mipmaps()
+		var texture := ImageTexture.create_from_image(image)
+		if key != "bottom":
+			sky.set_shader_parameter(key, texture)
+		if key != "storm":
+			water.set_shader_parameter(key, texture)
+	add_child(sound)
+	sound.setup(tide)
+	return true
+
+
+func setup() -> void:
+	if not _maps():
+		return
+	var grid := PlaneMesh.new()
+	grid.size = Vector2.ONE * GRID * 0.5
+	grid.subdivide_width = GRID - 1
+	grid.subdivide_depth = GRID - 1
+	ocean.mesh = grid
+	ocean.material_override = water
+	ocean.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ocean.custom_aabb = AABB(Vector3(-2000, -1.1, -2000), Vector3(4000, 2.2, 4000))
+	add_child(ocean)
+	_rain()
+	add_child(sun)
+	sun.shadow_enabled = true
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	sun.directional_shadow_blend_splits = true
+	sun.directional_shadow_max_distance = 140.0
+	sun.shadow_normal_bias = 1.15
+	sun.shadow_bias = 0.08
+	env.background_mode = Environment.BG_SKY
+	env.sky = Sky.new()
+	env.sky.process_mode = Sky.PROCESS_MODE_REALTIME
+	env.sky.sky_material = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.tonemap_white = 5.0
+	env.fog_enabled = true
+	env.fog_sky_affect = 0.0
+	env.fog_sun_scatter = 0.08
+	env.ssao_enabled = true
+	env.ssao_radius = 0.94
+	env.ssao_intensity = 1.45
+	env.glow_enabled = true
+	env.glow_intensity = 0.4
+	env.glow_strength = 0.78
+	env.glow_hdr_threshold = 1.05
+	var world := WorldEnvironment.new()
+	world.environment = env
+	add_child(world)
+
+
+func set_muted(value: bool) -> void:
+	sound.set_muted(value)
+
+
+# A station every 100 m. X decreases monotonically along the Malibu highway.
+func _row(x: float) -> float:
+	for i in range(1, stations.size()):
+		if x >= stations[i][0]:
+			return i - 1 + clampf(inverse_lerp(stations[i-1][0], stations[i][0], x), 0, 1)
+	return stations.size() - 1
+
+
+func _climate(i: int) -> Vector4:
+	var s: Array = stations[i]
+	return Vector4(s[1], s[2], s[3], s[4])
+
+
+func _ridge(row: float, dir: Vector3) -> float:
+	var u := (0.5 + atan2(dir.x, dir.z) / TAU) * 1536.0 - 0.5
+	var lo := posmod(floori(u), 1536)
+	var hi := (lo + 1) % 1536
+	var j := mini(int(row), 69)
+	var peak := 0.0
+	for band in 4:
+		var k := (j*1536 + lo)*4 + band
+		var l := (j*1536 + hi)*4 + band
+		var a := lerpf(ridges[k], ridges[l], u - floor(u))
+		var b := lerpf(ridges[k+6144], ridges[l+6144], u - floor(u))
+		peak = maxf(peak, lerpf(a, b, row - j))
+	return peak / 625.0
+
+
+func update_world(camera: Camera3D, hour: float, rain: float) -> void:
+	if not ocean.is_inside_tree():
+		return
+	var delta := get_process_delta_time()
+	clock += delta
+	var eye := camera.global_position
+	var p := eye + ORIGIN
+	ocean.global_position = Vector3(snappedf(eye.x, 0.5), DATUM, snappedf(eye.z, 0.5))
+	var row := _row(p.x)
+	var i := mini(int(row), 69)
+	var h := (hour - 12.0) * PI / 12.0
+	var lat := deg_to_rad(latitude - p.z / 110980.0)
+	var dir := Vector3(-sin(h), cos(lat)*cos(h), sin(lat)*cos(h))
+	var day := smoothstep(-0.188, 0.086, dir.y)
+	var dusk := 1.0 - smoothstep(0.072, 0.46, dir.y)
+	_light(dir, day, dusk, rain, _ridge(row, dir))
+	water.set_shader_parameter("seaState", _climate(i).lerp(_climate(i + 1), row - i))
+	water.set_shader_parameter("time", clock)
+	water.set_shader_parameter("seaWind", rain)
+	_conditions(water, dir, day, dusk, rain)
+	# Updating sky uniforms also refreshes the reflection cubemap. Skip
+	# sub-pixel changes while the camera is stationary or slowly moving.
+	if (absf(hour - sky_stamp.x) > 0.003 or absf(row - sky_stamp.y) > 0.01
+			or absf(rain - sky_stamp.z) > 0.005 or (rain > 0.0 and clock - sky_stamp.w > 0.2)):
+		sky_stamp = Vector4(hour, row, rain, clock)
+		_conditions(sky, dir, day, dusk, rain)
+		sky.set_shader_parameter("ridgeRow", (row + 0.5) / 71.0)
+	drops.visible = rain > 0.015
+	if drops.visible:
+		drops.global_position = eye
+		rain_material.set_shader_parameter("seconds", clock)
+		rain_material.set_shader_parameter("amount", rain * (0.22 + 0.78*day))
+	sound.global_position = eye
+	sound.mix_at(p, clock, rain, delta)
+
+
+func _conditions(mat: ShaderMaterial, dir: Vector3, day: float, dusk: float, rain: float) -> void:
+	mat.set_shader_parameter("sun", dir)
+	mat.set_shader_parameter("day", day)
+	mat.set_shader_parameter("dusk", dusk)
+	mat.set_shader_parameter("cover", rain)
+	mat.set_shader_parameter("oceanTime", clock)
+
+
+func _light(dir: Vector3, day: float, dusk: float, rain: float, peak: float) -> void:
+	# dayArc.js ridgeLight and sunlight.js solarLight, with native fill and tone mapping.
+	var elevation := asin(dir.y)
+	var visibility := 1.0 - smoothstep(0, 0.038, peak) * (1.0 - smoothstep(peak-0.036, peak+0.032, elevation))
+	var altitude := maxf(0.0, rad_to_deg(elevation))
+	var air := 1.0 / (maxf(dir.y, 0.0) + 0.50572 * pow(altitude + 6.07995, -1.6364))
+	var optical := minf(19.0, air - 1.0)
+	var direct := smoothstep(-0.019, 0.055, dir.y) * (1.0 - rain) * (1.0 - rain) * visibility
+	sun.look_at(sun.global_position - Vector3(dir.x, maxf(dir.y, 0.105), dir.z))
+	sun.light_color = Color(1, 0.965*exp(-0.067*optical), 0.928*exp(-0.174*optical)).linear_to_srgb()
+	sun.light_energy = direct * 5.24 * exp(-0.046 * optical)
+	sun.visible = direct > 0.001
+	var fill := Color("c2dbff").lerp(Color("abbfee"), dusk).lerp(Color("bad2ec"), rain)
+	env.ambient_light_color = Color("89acf5").lerp(fill, day)
+	env.ambient_light_energy = 0.092 + day * (0.44 - 0.12*dusk + 0.37*rain)
+	env.tonemap_exposure = 1.22 - 0.24*day
+	var air_color := Color("799dbe").lerp(Color("d99b82"), dusk).lerp(Color("9db2c4"), rain)
+	env.fog_light_color = Color("101d34").lerp(air_color, day)
+	env.fog_density = 0.0011 + 0.0018*(1.0 - day) + 0.0055*rain
+
+
+func _rain() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1234
+	var points := PackedVector3Array()
+	for i in 1850:
+		var p := Vector3(rng.randf_range(-19, 19), rng.randf()*18, rng.randf_range(-19, 19))
+		points.append(p)
+		points.append(p + Vector3(-0.043, 0.25, 0.014))
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_LINES, arrays)
+	rain_material.shader = Shader.new()
+	rain_material.shader.code = """
+shader_type spatial;
+render_mode unshaded, depth_draw_never;
+uniform float seconds;
+uniform float amount;
+varying float opacity;
+void vertex() {
+	vec3 p = VERTEX;
+	float tip = float(VERTEX_ID % 2) * .25;
+	p.y = mod(p.y - tip - 12.*seconds, 18.) - 3. + tip;
+	p.x += sin(.62*seconds)*.4 - p.y*.092;
+	opacity = smoothstep(2.2,3.1,length(p.xz))*clamp(1.-length(p.xz)/20.,0.,1.)*smoothstep(-2.,-.7,p.y);
+	VERTEX = p;
+}
+void fragment() {
+	ALBEDO = vec3(.85,.9,.98);
+	ALPHA = .32*opacity*amount;
+}
+"""
+	drops.mesh = mesh
+	drops.material_override = rain_material
+	drops.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	drops.extra_cull_margin = 4.0
+	drops.visible = false
+	add_child(drops)
