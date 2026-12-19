@@ -4,6 +4,7 @@ const Road = preload("road.gd")
 const Motor = preload("motor.gd")
 const Flow = preload("flow.gd")
 const Hud = preload("hud.gd")
+const Wipers = preload("wipers.gd")
 
 var boarding: Boarding
 var board_clip: Dictionary
@@ -40,6 +41,8 @@ var seated := false
 var sips := 0
 var hour := 8.0
 var rain := 0.0
+var wiper_mode := 0
+var wipers := Wipers.new()
 var driver_view: bool:
 	get:
 		return driving and view == 1
@@ -173,6 +176,8 @@ func preset(index: int):
 	facing = heading
 	hour = 8.0
 	rain = 0
+	wiper_mode = 0
+	wipers = Wipers.new()
 	mileage = 0
 	battery = 78
 	food = 78
@@ -630,6 +635,7 @@ func step(dt: float, forward := 0.0, right := 0.0, fast := false, brake := false
 		collect(dt)
 	else:
 		walk(dt, forward, right, fast)
+	wipers.advance(dt, Wipers.OFF if pedestrian else wiper_mode, rain, speed)
 	tick(dt)
 
 
@@ -791,6 +797,12 @@ func press(code: int, shift := false):
 					preset(code - KEY_1 + 1)
 			KEY_J, KEY_K, KEY_L:
 				window_key(code)
+			KEY_V:
+				rain = 1.0 - rain
+			KEY_SLASH:
+				if not pedestrian and not shift:
+					wiper_mode = (wiper_mode + 1) % Wipers.MODES.size()
+					notify("Wipers · " + Wipers.MODES[wiper_mode])
 			KEY_B:
 				bag = not bag
 			KEY_E:
@@ -919,6 +931,7 @@ func snapshot() -> Dictionary:
 		"driver": flow.driver.duplicate(),
 		"aperture": float(window_down),
 		"window_rest": rest,
+		"wipers": wiper_mode,
 		"character": character,
 		"density": flow.density
 	}
@@ -982,6 +995,9 @@ func load_trip(slot := "manual") -> bool:
 		vertical = 0.0
 		lift = 0.0
 	car.transform = state.car
+	wipers = Wipers.new()
+	var selection = state.get("wipers")
+	wiper_mode = selection if selection is int and selection >= 0 and selection < Wipers.MODES.size() else 0
 	window_down = state.get("aperture") == 1.0
 	aperture = float(window_down)
 	rest = Rest.WHEEL
