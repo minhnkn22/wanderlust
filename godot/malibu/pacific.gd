@@ -13,6 +13,7 @@ var sun := DirectionalLight3D.new()
 var sound := preload("pacific_sound.gd").new()
 var sky := ShaderMaterial.new()
 var water := ShaderMaterial.new()
+var terrain: ShaderMaterial
 var rain_material := ShaderMaterial.new()
 var clock := 0.0
 var stations: Array
@@ -68,6 +69,14 @@ func _maps() -> bool:
 func setup() -> void:
 	if not _maps():
 		return
+	# The isolated ocean lab has no scenery. In Malibu the terrain material
+	# already exists before any sections stream in.
+	var scenery = get_parent().get("scenery")
+	if scenery:
+		terrain = scenery.terrain
+		terrain.set_shader_parameter("origin", ORIGIN)
+		terrain.set_shader_parameter("tidalMap", water.get_shader_parameter("tidalMap"))
+		terrain.set_shader_parameter("damp", water.get_shader_parameter("bottom"))
 	var grid := PlaneMesh.new()
 	grid.size = Vector2.ONE * GRID * 0.5
 	grid.subdivide_width = GRID - 1
@@ -159,6 +168,18 @@ func update_world(camera: Camera3D, hour: float, rain: float) -> void:
 	water.set_shader_parameter("seaState", _climate(i).lerp(_climate(i + 1), row - i))
 	water.set_shader_parameter("time", clock)
 	water.set_shader_parameter("seaWind", rain)
+	# Compensate the clear-water response of native ACES once, on both
+	# sides of the waterline. Leave storm and moonlight radiance alone.
+	var gain := Vector3(.80, .81, .79).lerp(Vector3(.95, .96, .90), dusk)
+	gain = Vector3.ONE.lerp(gain, day * (1.0 - rain))
+	water.set_shader_parameter("coastGain", gain)
+	if terrain:
+		terrain.set_shader_parameter("coastGain", gain)
+		terrain.set_shader_parameter("shoreClock", clock)
+		terrain.set_shader_parameter("shoreDay", day)
+		terrain.set_shader_parameter("shoreWind", rain)
+		terrain.set_shader_parameter("shoreCloud", rain)
+		terrain.set_shader_parameter("shoreSun", dir)
 	_conditions(water, dir, day, dusk, rain)
 	# Updating sky uniforms also refreshes the reflection cubemap. Skip
 	# sub-pixel changes while the camera is stationary or slowly moving.

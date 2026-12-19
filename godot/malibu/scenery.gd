@@ -12,15 +12,17 @@ var total_vertices := 0
 var terrain := ShaderMaterial.new()
 var apron := ShaderMaterial.new()
 
-func texture(file: String) -> ImageTexture:
-	if not textures.has(file):
+func texture(file: String, flip_y := false) -> ImageTexture:
+	var key := file + "#flip" if flip_y else file
+	if not textures.has(key):
 		var image = Image.new()
 		var bytes = FileAccess.get_file_as_bytes(DATA+file+".bin")
 		var status = image.load_png_from_buffer(bytes) if file.ends_with(".png") else image.load_webp_from_buffer(bytes)
 		assert(status == OK, file)
+		if flip_y: image.flip_y()
 		image.generate_mipmaps()
-		textures[file] = ImageTexture.create_from_image(image)
-	return textures[file]
+		textures[key] = ImageTexture.create_from_image(image)
+	return textures[key]
 
 func setup():
 	world = JSON.parse_string(FileAccess.get_file_as_string(DATA+"world.json"))
@@ -29,7 +31,12 @@ func setup():
 	world.rig.merge(cabin.rig)
 	world.specs.merge(cabin.specs)
 	terrain.shader = load("res://ground.gdshader")
-	terrain.set_shader_parameter("sand",texture("coast_sand_02.webp"))
+	# Browser TextureLoader flips the scan rows before upload.
+	terrain.set_shader_parameter("beach",texture("coast_sand_02.webp", true))
+	terrain.set_shader_parameter("beachN",texture("coast_sand_02_n.webp", true))
+	terrain.set_shader_parameter("shellTone",texture("coast_sand_04_diff.webp", true))
+	terrain.set_shader_parameter("shellFine",texture("coast_sand_04_nor_gl.webp", true))
+	terrain.set_shader_parameter("groundTex",texture("grass_path_3.webp", true))
 	terrain.set_shader_parameter("stone",texture("aerial_rocks_02.webp"))
 	terrain.set_shader_parameter("grass",texture("rocky_terrain_02.webp"))
 	apron.shader = load("res://apron.gdshader")

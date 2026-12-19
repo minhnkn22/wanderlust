@@ -1,6 +1,6 @@
 // Offline adapter for Malibu One. Keep the production shader functions in
 // charge of phase, swash, reflection and colour, including the pier shadows.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { inflateSync } from 'node:zlib'
 import { along } from '../src/drivePath.js'
@@ -91,6 +91,7 @@ uniform vec4 seaState;
 uniform vec3 origin;
 uniform float time;
 uniform float seaWind;
+uniform vec3 coastGain;
 const float fineWater = 1.;
 // No inland districts or alternate shelf sources in this survey.
 const vec4 shore = vec4(0.,0.,0.,1.);
@@ -125,7 +126,7 @@ void fragment() {
    if (shoreline(w.xz,0.) < -10.) discard;
    ${section('breakers', 'uniform float day,dusk,time,seaWind;\n void main(){', '// Project the reflected hull')}
    vec2 pier=${section('breakers', 'vec2 pier=', 'gl_FragColor=')}
-   ALBEDO = col;
+   ALBEDO = col*mix(coastGain,vec3(1.),haze);
 }
 `)
 
@@ -180,3 +181,56 @@ const pack = Buffer.concat(chunks)
 mkdirSync(out, { recursive: true })
 writeFileSync(join(out, 'pacific.bin'), pack)
 console.log('Pacific compiled', pack.length, 'bytes')
+
+// The standalone ocean needs only PAC1. In a full project bake the ground
+// template alongside the apron. Both materials read the same tide and damp
+// textures at runtime. Split swash into colour and coverage for native light.
+const project = process.argv[3]
+if (project) {
+  const block = (name, start, end) => start + section(name, start, end)
+  const swash = section('breakers', 'const swashShader = `')
+    .replace(
+      'vec3 swashEdge(sampler2D sand,vec3 base,',
+      'vec4 swashEdge(sampler2D sand,',
+    )
+    .replace('return mix(wash,base,', 'return vec4(wash,1.-')
+  const parts = {
+    WAVES: [
+      section('tide', 'uniform sampler2D tidalMap;'),
+      seaPhase,
+      limitedWave,
+      swash,
+    ].join('\n'),
+    STRAND:
+      block('terrainRelief', 'vec3 variation=', 'vec3 gravel=') +
+      block('environment', 'vec2 sandUV=', 'float edge=abs(district.x)'),
+    BACKWASH: block(
+      'environment',
+      'float beachBand=',
+      'if(terrainClass.x>.001)',
+    ).replaceAll('damp', 'dampGap'),
+    REFLECTION: block(
+      'environment',
+      'vec2 ripple=beachBand',
+      'outgoingLight=mix(outgoingLight,bank',
+    ),
+    MOONLIGHT: block('breakers', 'vec3 night=col', 'night+=').replace(
+      '=col',
+      '=wash.rgb',
+    ),
+  }
+  let ground = readFileSync('godot/malibu/ground.gdshader', 'utf8')
+  for (const [name, code] of Object.entries(parts)) {
+    if (!ground.includes('// ' + name))
+      throw Error('Missing ground section ' + name)
+    ground = ground.replace('// ' + name, godotShader(code))
+  }
+  writeFileSync(join(project, 'ground.gdshader'), ground)
+  for (const scan of [
+    'coast_sand_02_n',
+    'coast_sand_04_diff',
+    'coast_sand_04_nor_gl',
+    'grass_path_3',
+  ])
+    copyFileSync(`src/assets/${scan}.webp`, join(out, scan + '.webp.bin'))
+}

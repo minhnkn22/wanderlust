@@ -96,7 +96,7 @@ execFileSync(
 )
 run('apron', out)
 run('views', data)
-run('pacific', data)
+run('pacific', data, out)
 run('route', join(data, 'route.json'))
 run('people', data)
 const notices = [
