@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 20 December · Owner requests at 03:30 ICT
+
+Restored access to the existing [Mac and private web builds](docs/godot-parity.md#restart-recovery) after reboot. Verified the Mac signature, digest and retained view inventory, plus the live entry, JS, CSS and icon against dist. Browser cabin tests passed. No worker or review is pending. Native parity remains partial. New work on moving reverse, low light and the other [open items](HANDOFF.md) remains stalled while the Astra weekly allowance is exhausted.
+
 ## 20 December · Owner requests at 00:30 and 02:00 ICT
 
 The native port remains partly built. The [rear camera](docs/godot-parking.md) is available locally. Rechecked the archive, signature, 15-view inventory, browser entry and cabin lab. No pending worker or review. The next moving and low-light checks are stalled with no weekly Astra allowance remaining alongside the remaining cockpit, visual, activity and save gaps in the [backlog](HANDOFF.md). No new runtime, player data or deployment changes.

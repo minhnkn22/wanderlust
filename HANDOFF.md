@@ -23,7 +23,7 @@
 - [Roadside surfaces and light](docs/malibu-roadside.md) are in PR #11 and the native experiment. Opus cleared 95a07e9. Browser regression and isolated build and standalone drive passed. The existing browser deployment was left intact while evaluating Godot.
 - Living town work remains open. Improve routines, recognition, interactions, motion and continuity, then replay the waterfront hotel to Moonbucks and pier trip across a restart.
 
-T3 coordination sweep `scheduled-task:command:mcp:18303fd1-ced2-4257-912c-3d0fa5294456:schedule-task:wanderlust-malibu-one-sweep-20261219` last checked 20 December at 02:00 ICT (19 December 19:00 UTC). Disable on completion or cancellation.
+T3 coordination sweep `scheduled-task:command:mcp:18303fd1-ced2-4257-912c-3d0fa5294456:schedule-task:wanderlust-malibu-one-sweep-20261219` last checked 20 December at 03:30 ICT (19 December 20:30 UTC). Disable on completion or cancellation.
 
 - **California Morning · 19 December 2026 · Verified in accelerated Chromium.** [One continuous drive](records/runs/california/fort-point.jsonl) reached Fort Point at 461 miles with one press of G. Two steered recoveries, no relocation. The later Malibu One run above supersedes these baseline faults.
 
@@ -31,13 +31,15 @@ T3 coordination sweep `scheduled-task:command:mcp:18303fd1-ced2-4257-912c-3d0fa5
 
 “yes. And lets get Astra on the rest” — PR #4 merged at `4e439dc`. PR #5 at `332936a` passed review, npm test, release build, live driving with both defaults and offline driving. [Hand evidence](lab/people.md#19-december-2026--food-and-shore-gear-after-pr-4) covers the driver's view, thumb contact on both defaults, Pismo promenade and fishing station, Pacific Grove paddle and both player casts. The later Malibu One set-down fixed the 12 cm reach gap in the sampled handoff.
 
-## Coordination · 20 December 2026, 02:00 ICT
+## Coordination · 20 December 2026, 03:30 ICT
+
+After the mini reboot, the release disk was detached and the private site returned 502. [Restoration notes](docs/godot-parity.md#restart-recovery) include the checks and remaining setup for future builds. No new runtime or release was created.
 
 The [parking camera](docs/godot-parking.md) is built locally. Opus cleared ab80f37. The staged code still matches the reviewed runtime. The ZIP digest, strict extracted app signature, 15-view inventory and browser cabin lab passed again. The private browser entry matches dist. The [native checks](records/runs/engines/parking/checks.log) and [parked timings](records/runs/engines/parking/metal.log) are retained from the build. All builders and reviewers returned. No GPU job is running.
 
-- PRs #5–17 remain open. Before this log update their heads were 332936a, 1eb1ac4, 3a5f530, a9522ae, 06385e2, bfde4bf, 95a07e9, 0eacabf, 819649c, b76d990, 110f8e2, 105dcdc and b4ac4af. No hosted checks or unresolved review threads. Only #5 conflicts with main 22c3e14, in DEVELOPMENT_LOG.md. No merge or public release approved.
+- PRs #5–17 remain open. Before this log update their heads were 332936a, 1eb1ac4, 3a5f530, a9522ae, 06385e2, bfde4bf, 95a07e9, 0eacabf, 819649c, b76d990, 110f8e2, 105dcdc and 8617f74. No hosted checks or unresolved review threads. Only #5 conflicts with main 22c3e14, in DEVELOPMENT_LOG.md. No merge or public release approved.
 - Native parity remains partial. Moving reverse performance and low-light visibility are next. No movement on glass refraction, exterior blades, contact, dashboard media, extra activities or save interoperability. Keep profiles independent. The intermittent pauses remain unexplained. Living town and full real-time browser travel remain deferred under the native priority.
-- Astra weekly allowance is exhausted. The expected reset is 22 December at 04:52 ICT. Recheck live allowance before resuming. Do not use paid credits. Mini internal storage 5.6 GiB free, release volume 23 GiB, Air 6.0 GiB. The sweep remains active.
+- Astra weekly allowance is exhausted. The expected reset is 22 December at 04:52 ICT. Recheck live allowance before resuming. Do not use paid credits. Mini internal storage 5.6 GiB free, release volume 23 GiB, Air 5.0 GiB. The sweep remains active.
 
 ## Historical handoff
 

@@ -21,3 +21,9 @@ The [native tailgate view](godot-parking.md) at ab80f37 passed manual selection,
 ### Next reverse check
 
 The 20 December checks at 00:30 and 02:00 ICT confirmed the ab80f37 archive digest, extracted signature and 15 standard view records. The retained timings hold the car still. For the next comparison, use the same approach path in daylight and rain at night. Record first activation, frame intervals while backing, guide alignment against a fixed post and map restoration when driving forward. Use an isolated trip and keep both existing profiles untouched.
+
+### Restart recovery
+
+On 20 December at 03:30 ICT the mini had restarted. Reattached the existing external disk image at `/Volumes/My Book/AtumRelease57/build.sparseimage` using `hdiutil attach -nobrowse -noautoopen`. The volume mounted at `/Volumes/AtumRelease57`. In `Wanderlust-Malibu/Native-ab80f37`, the ZIP matched SHA256.txt, strict deep signature verification passed and the metrics contained 15 views. No new GPU run. The temporary Godot editor and /tmp/malibu-env were gone. Before building again, restore Godot 4.7.2 and set ROOT, GODOT and the template path per the [build guide](../godot/README.md). The existing app is self-contained.
+
+The private tailnet proxy on 8447 still targeted 127.0.0.1:4173 but had no listener. A session-scoped launchd job named `local.wanderlust.private-release` now serves the existing dist directory with Python http.server bound to loopback only. No login item or persistent startup configuration was added. Check the listener and volume again after logout or reboot. The private entry, icon, JavaScript and CSS matched local bytes. The origin and browser storage were unchanged.
