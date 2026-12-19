@@ -2,15 +2,15 @@
 
 ## 19 December 2026 · Queue release after independent review
 
-Opus reviewed 06385e2..5812c02 and fixed one release blocker. A car that had waited in a queue for more than about 3.2 seconds requested recovery as traffic pulled away, because the queue time was charged against the shorter free-road timeout. [Separate clocks](docs/malibu-traffic.md#releasing-the-queue) now cover being held and pulling away. The new releases use the real cruise controller in both directions and fail with the old timer. Focused Node checks passed. No save, asset or dependency changes. Streaming, restart, audio, full regression and build remain with the coordinator.
+Opus reviewed 06385e2..5812c02 and fixed one release blocker. A car that had waited in a queue for more than about 3.2 seconds requested recovery as traffic pulled away, because the queue time was charged against the shorter free-road timeout. [Separate clocks](docs/malibu-traffic.md#releasing-the-queue) now cover being held and pulling away. The new releases use the real cruise controller in both directions and fail with the old timer. Focused Node checks passed. No save, asset or dependency changes. The first suite was stopped when the reviewer changed the timer. On b14eef8 the streaming check, five-launch audio and save trip, npm test and production build passed. Both default drivers accelerated on the live site. The offline game accelerated and its Web Audio master measured nonzero, silent and nonzero when toggled twice. See the [release record](records/runs/malibu/coast-release.log).
 
 ## 19 December 2026 · Assisted overnight stops
 
-Integrated f319c18 and shared the route clock between the forecast and simulation. The [two-way regression](docs/malibu-overnight.md) also completes the exact-budget stay. Rest stops, lodging, the morning opening and integrated Node tests passed. Browser testing and independent review remain with the combined batch.
+Integrated f319c18 and shared the route clock between the forecast and simulation. The [two-way regression](docs/malibu-overnight.md) also completes the exact-budget stay. Rest stops, lodging, the morning opening and integrated Node tests passed. The assembled release passed review. Overnight results use modeled travel time.
 
 ## 19 December 2026 · Shore direction and pier sound
 
-Integrated 06b685b and added a [browser channel check](docs/malibu-spatial-sound.md) for the actual foam bus at opposite benches. Node spatial, wharf, café and midway sound tests passed. Browser, build and review pending the combined batch.
+Integrated 06b685b and added a [browser channel check](docs/malibu-spatial-sound.md) for the actual foam bus at opposite benches. Node spatial, wharf, café and midway sound tests passed. The combined browser test passed after review.
 
 ## 19 December 2026 · Malibu One owner requests at 18:30 ICT
 

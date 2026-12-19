@@ -1,6 +1,6 @@
 # Wanderlust · Project state
 
-- **Current playable milestone — Bush Street, San Francisco**
+- **Current playable milestone — Malibu One in progress**
 - **Baseline tag — `bush-street-01`**
 - **Historical files — [archive/bush-street-01](https://github.com/minhnkn22/wanderlust/tree/archive/bush-street-01)**
 - **Home — [minhnkn22/wanderlust](https://github.com/minhnkn22/wanderlust) · private**
@@ -17,13 +17,15 @@ Read [the vision](VISION.md), [engineering rules](AGENTS.md), [engine decision](
 
 Wanderlust is a free-roaming California road trip. The player chooses when to drive, get out, sit, eat, sleep or turn back. The northbound destination gives the trip direction. The coast and the ordinary moments along the way are the main experience. Keep the game enjoyable on everyday laptops. Stay with free, licensed assets and browser-native Three.js first. Keep measured world data and simulation portable for later renderer experiments.
 
-## Pending integration
+## Live on the private game link · 19 December 2026
+
+[Terrain and planting](docs/malibu-terrain.md) and the changes below shipped in b14eef8. Browser streaming, full regression, production build and both online and standalone driving passed on the Mac mini. These results cover the Malibu segment. The last full 461-mile run predates this release.
 
 [Overnight assistance](docs/malibu-overnight.md) anticipates a stay before the last shop. Representative two-way service and payment regressions pass locally.
 
-[Directional shore sound](docs/malibu-spatial-sound.md) uses the signed tide field on the Malibu deck. The mixer tests pass. Browser checks and release remain open.
+[Directional shore sound](docs/malibu-spatial-sound.md) uses the signed tide field on the Malibu deck. The mixer tests pass. The browser foam channels reversed on the opposite bench and the offline master muted and resumed.
 
-The [long exit queue check](docs/malibu-traffic.md) now passes locally. Review also corrected a recovery request as the queue pulled away. This change is separate from the currently published streaming build.
+The [long exit queue check](docs/malibu-traffic.md) now passes locally. Review also corrected a recovery request as the queue pulled away. Fourteen queue releases passed with the real cruise controller.
 
 ## What runs
 

@@ -25,7 +25,7 @@ At Surfrider the sampled direction differs from the road normal by about 21°. T
 
 The [existing audio review](../lab/wharfSound.md) covers Web Audio, Three.js point sources, Howler and free sound assets. This gap was in the listener inputs. The game already has the noise, stereo panners, gain ramps, crest scheduler and capture bus. It adds no dependency, recording, persistent audio node, buffer, network request or save field. The survey path takes five scalar samples per update, including the centre. Runtime source grew by 1,145 bytes, or 609 bytes with each file gzipped separately using Node 24 against `06385e2`.
 
-The smoothing distances and exposure curve are listening estimates. The game still uses the player position during sitting and third-person views. It has horizontal stereo cues only, with no head tracking, building occlusion or measured pier acoustics. The tests measure parameter targets. Perceived loudness, channel balance, frame cost, browser playback, the assembled build and offline playback remain for integration.
+The smoothing distances and exposure curve are listening estimates. The game still uses the player position during sitting and third-person views. It has horizontal stereo cues only, with no head tracking, building occlusion or measured pier acoustics. The tests measure parameter targets. The [integrated run](../records/runs/malibu/coast-release.log) verified channel balance and the offline master. Perceived loudness and audio-specific frame cost remain unmeasured.
 
 ## Verification
 

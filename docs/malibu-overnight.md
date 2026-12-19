@@ -59,8 +59,7 @@ Both passed on Node 24.18.0, including the $19.75 nap and bottle, empty
 wallet, serialized key with one open sip, manual turn-in, shorter route,
 slow cruise, dusk, caffeine and moved lodges. The lodges, Golden Journey,
 living, guide, California Morning and opening Node checks also passed.
-Full regression, browser driving and production build remain with the
-coordinator.
+Full regression, browser driving and production build passed in the combined release. The original 4,000 generated cases were not available.
 
 ## Integration
 

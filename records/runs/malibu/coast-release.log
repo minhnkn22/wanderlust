@@ -1,0 +1,37 @@
+Mac mini M2, Node 24, Chromium, 19 December 2026, b14eef8
+Browser streaming
+{
+  runs: [
+    { vertices: 518585, contacts: 40 },
+    { vertices: 518585, contacts: 40 }
+  ],
+  piers: [ 1121766, 1121766, 1121766, 1121766 ],
+  terrain: [
+    {
+      walking: false,
+      preparedGeometryBytes: 12676424,
+      vertices: 71186,
+      rest: 1.3482766151428223,
+      pressed: 1.3162766695022583
+    },
+    {
+      walking: true,
+      preparedGeometryBytes: 12676424,
+      vertices: 71186,
+      rest: 1.3482766151428223,
+      pressed: 1.3162766695022583
+    }
+  ]
+}
+SOUND=1 npm run lab:malibu-trip
+Foam L/R RMS left [ 0.015363738414572871, 0.007263704126640478 ]
+Foam L/R RMS right [ 0.003911972573143745, 0.008387644362490858 ]
+after auto opposite bench and drive to Surfrider 17964.526848571037 2636.9346131368743 2 4650
+Foam L/R RMS right [ 0.0038298604270119007, 0.008233184352316401 ]
+after manual opposite bench and drive to Surfrider 17964.526848571037 2636.9346131368743 2 4650
+Malibu continuity passed
+npm test (exit 0)
+Checks passed
+Published Wanderlust. Rotated rollback: true Retired chunks: 1
+Live speed mph 58 to 73 for each default. Offline 57 to 73. Zero page errors.
+Network-disabled standalone at ?dream, master RMS enabled 0.022018 muted 0 re-enabled 0.018800.
