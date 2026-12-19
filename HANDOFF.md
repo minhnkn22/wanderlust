@@ -15,7 +15,7 @@
 - [Roadside surfaces and light](docs/malibu-roadside.md) are in PR #11 and the native experiment. Opus cleared 95a07e9. Browser regression and isolated build and standalone drive passed. The existing browser deployment was left intact while evaluating Godot.
 - Living town work remains open. Improve routines, recognition, interactions, motion and continuity, then replay the waterfront hotel to Moonbucks and pier trip across a restart.
 
-T3 coordination sweep `scheduled-task:command:mcp:18303fd1-ced2-4257-912c-3d0fa5294456:schedule-task:wanderlust-malibu-one-sweep-20261219` last checked at 18:30 ICT (11:30 UTC), next 20:00 ICT (13:00 UTC). Disable on completion or cancellation.
+T3 coordination sweep `scheduled-task:command:mcp:18303fd1-ced2-4257-912c-3d0fa5294456:schedule-task:wanderlust-malibu-one-sweep-20261219` last checked at 20:05 ICT (13:05 UTC), next 21:30 ICT (14:30 UTC). Disable on completion or cancellation.
 
 - **California Morning · 19 December 2026 · Verified in accelerated Chromium.** [One continuous drive](records/runs/california/fort-point.jsonl) reached Fort Point at 461 miles with one press of G. Two steered recoveries, no relocation. The later Malibu One run above supersedes these baseline faults.
 
@@ -23,11 +23,15 @@ T3 coordination sweep `scheduled-task:command:mcp:18303fd1-ced2-4257-912c-3d0fa5
 
 “yes. And lets get Astra on the rest” — PR #4 merged at `4e439dc`. PR #5 at `332936a` passed review, npm test, release build, live driving with both defaults and offline driving. [Hand evidence](lab/people.md#19-december-2026--food-and-shore-gear-after-pr-4) covers the driver's view, thumb contact on both defaults, Pismo promenade and fishing station, Pacific Grove paddle and both player casts. The later Malibu One set-down fixed the 12 cm reach gap in the sampled handoff.
 
-## Coordination · 19 December 2026, 18:30 ICT
+## Native parity work · 19 December 2026, 20:05 ICT
 
-The private site matches dist. PRs #5–9 remain open, mergeable and unmerged at 332936a, 1eb1ac4, 3a5f530, a9522ae and 06385e2 respectively. No hosted workflows. Main is 4e439dc. No pending release or review from the previous batch.
+The 0eacabf comparison archive matches its digest. The browser page matches dist. No native replacement, merge or release is authorized. The eight open PRs #5–12 have heads 332936a, 1eb1ac4, 3a5f530, a9522ae, 06385e2, bfde4bf, 95a07e9 and 0eacabf. No hosted checks or unresolved review threads. Only #5 conflicts with main 22c3e14, in DEVELOPMENT_LOG.md. The native branch already contains both histories.
 
-Three Astra tasks completed from 06385e2. Task suffixes are malibu-terrain-20261219-1830, malibu-spatial-audio-20261219-1830 and malibu-overnight-20261219-1830. The assembled Opus review fixed the queue timer. Tests and [release verification](records/runs/malibu/coast-release.log) passed on b14eef8. No merges authorized.
+- In progress on Astra, shoreline work. Compare the wet edge and graded sand with the retained browser frames. This lane alone uses Metal.
+- In progress on Astra, native traffic. Match lane choice and passing with software-only replay. Retain the reviewed braking and traffic reactivation fixes.
+- In progress on Astra, native café handoff. Preserve payment and native save continuity. Use headless pose checks until the GPU is available.
+- Waiting on shared control files and the one GPU slot: additional activities, cabin controls, detailed boarding and native save interoperability. Preserve independent profiles. Browser follow-ups above are deferred behind native parity.
+- Assemble on feat/native-malibu-parity and run one independent Opus review before packaging a separate candidate. Worker task suffixes use godot-shore, godot-traffic and godot-counter with -20261219-2005.
 
 ## Historical handoff
 

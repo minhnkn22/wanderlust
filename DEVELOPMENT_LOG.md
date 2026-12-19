@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 19 December 2026 · Owner requests at 20:05 ICT
+
+The owner’s zero-loss Malibu One port request remains open. The native comparison was verified locally on M2, and the web deployment was preserved. The new batch targets the wet-sand mismatch, traffic passing and the café handoff. The [backlog](HANDOFF.md) records open gameplay, performance, visual and profile limitations, the inactive merge stack and the next verification gate. No public deployment or new spending.
+
 ## 19 December 2026 · Native Mac comparison delivered
 
 The [comparison record](records/runs/engines/malibu/README.md) captures the universal Mac app on Apple M2 after review. The final package includes the assisted turn fix, a regression for toggling traffic around the player, a compass icon from the existing browser asset and startup preparation of all 175 static sections. The timing trial took 8.95 s for section preparation, and the release capture took 11.31 s. Peak memory footprint in the timing trial was 1.57 GB. No paid assets, hosting or new npm dependencies. Native controller, avatar, beach, payment and save tests passed. The packaged application launched through Metal, generated 15 frames and passed signature verification. Only the arm64 binary was exercised.
