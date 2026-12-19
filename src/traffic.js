@@ -4,14 +4,32 @@ export const mainLane = 4.37,
 
 // The tail of a queue can still be stopped several seconds into green.
 // Allow one green phase for it to clear, then retain the recovery path.
+const startTimeout = 3.2
 export function stallTimeout(driver) {
-  if (!driver.junction || !(driver.cap < 0.22)) return 3.2
+  if (!driver.junction || !(driver.cap < 0.22)) return startTimeout
   if (driver.junction.distance < 115) return 12
   // Outside the stop-line hold, a driver waiting to merge can spend
   // both red and green at the tail of the queue. Bound it to one cycle.
   return driver.exit && driver.lane !== mainLane
-    ? (driver.junction.period ?? 3.2)
-    : 3.2
+    ? (driver.junction.period ?? startTimeout)
+    : startTimeout
+}
+// The cap lifts shortly before a released car reaches walking pace. Do not
+// charge its queue time against the shorter allowance for pulling away.
+// Neither clock restarts until the car moves, so a flickering cap is bounded.
+export function stallClock() {
+  let queued = 0,
+    idle = 0
+  return {
+    reset() {
+      queued = idle = 0
+    },
+    step(driver, dt) {
+      const limit = stallTimeout(driver)
+      if (limit > startTimeout) return (queued += dt) > limit
+      return (idle += dt) > limit
+    },
+  }
 }
 export function resetFlow(a, s, speed = 0) {
   Object.assign(a, {

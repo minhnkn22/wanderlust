@@ -23,7 +23,7 @@ Wanderlust is a free-roaming California road trip. The player chooses when to dr
 
 [Directional shore sound](docs/malibu-spatial-sound.md) uses the signed tide field on the Malibu deck. The mixer tests pass. Browser checks and release remain open.
 
-The [long exit queue check](docs/malibu-traffic.md) now passes locally. This change is separate from the currently published streaming build.
+The [long exit queue check](docs/malibu-traffic.md) now passes locally. Review also corrected a recovery request as the queue pulled away. This change is separate from the currently published streaming build.
 
 ## What runs
 

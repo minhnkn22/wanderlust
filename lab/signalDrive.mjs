@@ -11,7 +11,13 @@ import {
 } from '../src/junctionCycle.js'
 import { project, along } from '../src/drivePath.js'
 import { performanceTop } from '../src/powertrain.js'
-import { resetFlow, trafficStep } from '../src/traffic.js'
+import {
+  mainLane,
+  passingLane,
+  resetFlow,
+  stallClock,
+  trafficStep,
+} from '../src/traffic.js'
 
 const journey = new URL('../src/journey.js', import.meta.url)
 const hooks = registerHooks({
@@ -100,6 +106,64 @@ for (const id of [
 }
 assert(stops > 0 && passes > 0)
 console.log({ stops, passes })
+
+// Release a stopped queue and follow it with the real throttle response. The
+// traffic cap clears while the car is still below the stall speed.
+let released = 0
+const queue = townNodes.find((n) => n.id === 'cross-220813')
+for (const [reach, lane, waits] of [
+  [155, passingLane, [2, 6, 20, 30]],
+  [60, mainLane, [2, 6, 10]],
+])
+  for (const dir of [1, -1])
+    for (const wait of waits) {
+      const dt = 1 / 60,
+        exit = reach > 115
+      const s = queue.s - reach * dir,
+        pt = along(s),
+        angle = pt.angle + (dir < 0 ? Math.PI : 0)
+      const p = {
+        s,
+        x: pt.x + Math.cos(angle) * lane,
+        z: pt.z - Math.sin(angle) * lane,
+        angle,
+        speed: 0,
+      }
+      const t = newTrip()
+      t.destination = { s: s + dir * (exit ? 120 : 2000), service: exit }
+      engage(t, p)
+      const actor = { sign: dir, player: true, desired: 38, exit },
+        lead = { sign: dir, manual: true }
+      resetFlow(actor, s)
+      resetFlow(lead, s + 8.2 * dir)
+      actor.lane = actor.target = lane
+      const lamp = (time) => signals({ d: s, sign: dir, speed: 0 }, time).lamp
+      let start = 0
+      while (lamp(start) === 2) start += dt
+      while (lamp(start) !== 2) start += dt
+      const stall = stallClock()
+      let time = 0
+      for (; time < wait + 6 && p.speed < 1; time += dt) {
+        if (time > wait) {
+          lead.speed = Math.min(12, lead.speed + 2.2 * dt)
+          lead.d += lead.speed * dir * dt
+        }
+        Object.assign(actor, { d: p.s, speed: p.speed })
+        actor.junction = signals(actor, start + time)
+        trafficStep([actor, lead], dt, 0)
+        cruise(t, p, dt, 3, actor)
+        const { hold, distance } = actor.junction
+        if (p.speed < 0.22 && !(hold && distance < 115))
+          assert(
+            !stall.step(actor, dt),
+            JSON.stringify({ reach, dir, wait, time, cap: actor.cap }),
+          )
+        else stall.reset()
+      }
+      assert(time > wait && p.speed >= 1, 'queue did not pull away')
+      released++
+    }
+console.log(released, 'released queues passed')
 
 // A cross-road pump exit used to carry the car beyond the far fog
 // line once the steering controller released the throttle restriction.

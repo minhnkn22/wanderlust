@@ -174,7 +174,7 @@ import { advanceBlades, directionGear, driverSeat, wiperModes } from './cabinSys
 import { cabinMenu } from './cabinControls'
 import { interior } from './interior'
 import { ridge, highlandStart } from './highland'
-import { trafficStep, resetFlow, mainLane, passingLane, stallTimeout } from './traffic'
+import { trafficStep, resetFlow, mainLane, passingLane, stallClock } from './traffic'
 import { townNodes, branchAt } from './townNetwork.js'
 import { roadControls } from './junctionCycle'
 import { reduced } from './crowdDetail'
@@ -948,10 +948,10 @@ function explore() {
   let dockDrive = null,
     activeRide = null,
     walkPortAfterExit = null
-  let recovery = null,
-    stalled = 0
+  let recovery = null
+  const stall = stallClock()
   function cancelReturn() {
-    stalled = 0
+    stall.reset()
     recovery = null
     renderer.domElement.style.opacity = ''
   }
@@ -963,7 +963,7 @@ function explore() {
     trip.thrust = trip.yawRate = 0
     trip.signal = 2
     driver.following = false
-    stalled = 0
+    stall.reset()
   }
   const bumper = (v) => ({
     x: v.root.position.x,
@@ -6669,9 +6669,8 @@ function explore() {
           !(driver.junction?.hold && driver.junction.distance < 115) &&
           trip.limit > 0
         ) {
-          stalled += dt
-          if (stalled > stallTimeout(driver)) recover('stalled')
-        } else stalled = 0
+          if (stall.step(driver, dt)) recover('stalled')
+        } else stall.reset()
         // Cruise must obey the same barriers as a manually driven car.
         // Stop at the last clear pose if a merge is physically blocked.
         if (
