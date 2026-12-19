@@ -1,5 +1,11 @@
 # Wanderlust development log
 
+## Review · changing grips and loading at the wheel
+
+Changing straight from coffee to a packet let the round grip's tilt shrink the next grip's palm normal. After 60 frames the default woman's hand was 16.8 cm off the packet. Only round grips now blend that angle. The first-look check measures a unit wrist rotation and less than a millimetre of error after the same switch.
+
+An avatar arriving during a bite could stop the game because food placement read the lips before the first seated pose. The driver now sits before placing food and uses the cabin target if the model has no lip joints. The cabin check starts chips on Custom and switches to each default character mid-action. Both passed, along with the missing-avatar fallback.
+
 ## Hands · everything else a person holds
 
 Held coffee and water were solved on the avatar's own arm; everything else still went through the hidden rig. A carried packet was pierced by the hand, a lunch box poked from above, a chip and a cigarette covered the face with an open palm, and whatever was gripped after the pose (handlebar, board, rod, tray, phone, paddle) never reached the visible arms.

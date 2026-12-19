@@ -168,7 +168,16 @@ try {
         await settle(page)
       }
       for (const [kind, steps] of [['food', [['chip', 0.3]]], ['meal', [['burger', 0.17], ['bite', 0.49]]]]) {
+        // Start eating on the built body, then let the avatar arrive mid-action.
+        // Its first seated frame must place the food before another frame runs.
+        if (kind === 'food') await become(page, 'classic', false)
         await run(page, `pack.${kind}=2;store.use('${kind}');0`)
+        if (kind === 'food') {
+          await step(page)
+          assert.equal(await run(page, 'inside.figure.ready'), false)
+          assert.equal(await run(page, 'store.action?.kind'), kind)
+          await become(page, who, true)
+        }
         for (const [name, pct] of steps) {
           for (let i = 0; i < 400 && (await run(page, 'store.action?.pct ?? 1')) < pct; i++) await step(page, 1, 100)
           await measure(name, kind)

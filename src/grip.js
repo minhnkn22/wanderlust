@@ -434,40 +434,6 @@ export function driver({
       drinks.water.position.set(0, 0.803, -0.043)
       drinks.water.rotation.x = 0
     }
-    if (prop && inside) {
-      const height = kind === 'water' ? 0.12 : kind === 'coffee' ? 0.092 : 0.015
-      // A real hand turns food up toward the face, its edge to the mouth.
-      const food = worn && prop.userData.hold.tilt
-      if (food) prop.rotation.set(-food[0] - food[1] * sip, Math.PI, 0)
-      else prop.rotation.set(angle, 0, 0)
-      const end = food
-        ? figure.mouth(vec()).sub(vec(0, prop.userData.hold.high ?? 0, -prop.userData.hold.bite).applyQuaternion(prop.quaternion))
-        : vec(-0.369, 1.24 + t.eyeHeight, 0.169 - slide).sub(
-            vec(0, height, kind === 'coffee' ? 0.026 : 0.007).applyQuaternion(prop.quaternion),
-          )
-      prop.position
-        .set(
-          -0.252 * hold,
-          0.798 + 0.284 * hold,
-          (kind === 'water' ? -0.043 : -0.204) * (1 - hold) - (0.144 + slide) * hold,
-        )
-        .lerp(end, sip)
-      prop.position.z -= 0.061 * Math.sin(Math.PI * sip)
-      prop.scale.setScalar(
-        kind === 'food'
-          ? ease(sip, 0.01, 0.34) *
-              (1 - ease(progress - 0.24 * g.bite, 0.314, 0.345))
-          : kind === 'meal'
-            ? 0.61 + 0.13 * (action.initial - g.progress)
-            : 1,
-      )
-    }
-    const lid = animateDrink(
-      drinks,
-      action,
-      { ml: t.ml, sips: t.coffeeLeft },
-      vec(-0.55, 1.115, -0.136 - slide),
-    )
     let tip = null,
       strike = null
     pointers.forEach((pointer, i) => {
@@ -522,6 +488,42 @@ export function driver({
         t.roof ? 0 : 0.75 * bodyRoll,
       )
     }
+    // Seat the avatar before aiming food at this frame’s lips, including on first load.
+    if (prop && inside) {
+      const height = kind === 'water' ? 0.12 : kind === 'coffee' ? 0.092 : 0.015
+      // A real hand turns food up toward the face, its edge to the mouth.
+      const food = worn && prop.userData.hold.tilt
+      if (food) prop.rotation.set(-food[0] - food[1] * sip, Math.PI, 0)
+      else prop.rotation.set(angle, 0, 0)
+      const mouth = food && figure.mouth(vec())
+      const end = mouth
+        ? mouth.sub(vec(0, prop.userData.hold.high ?? 0, -prop.userData.hold.bite).applyQuaternion(prop.quaternion))
+        : vec(-0.369, 1.24 + t.eyeHeight, 0.169 - slide).sub(
+            vec(0, height, kind === 'coffee' ? 0.026 : 0.007).applyQuaternion(prop.quaternion),
+          )
+      prop.position
+        .set(
+          -0.252 * hold,
+          0.798 + 0.284 * hold,
+          (kind === 'water' ? -0.043 : -0.204) * (1 - hold) - (0.144 + slide) * hold,
+        )
+        .lerp(end, sip)
+      prop.position.z -= 0.061 * Math.sin(Math.PI * sip)
+      prop.scale.setScalar(
+        kind === 'food'
+          ? ease(sip, 0.01, 0.34) *
+              (1 - ease(progress - 0.24 * g.bite, 0.314, 0.345))
+          : kind === 'meal'
+            ? 0.61 + 0.13 * (action.initial - g.progress)
+            : 1,
+      )
+    }
+    const lid = animateDrink(
+      drinks,
+      action,
+      { ml: t.ml, sips: t.coffeeLeft },
+      vec(-0.55, 1.115, -0.136 - slide),
+    )
     for (const arm of pair) {
       const { s, hand, mesh, fore, upper, wrist, leg, axis } = arm
       const left = s < 0,

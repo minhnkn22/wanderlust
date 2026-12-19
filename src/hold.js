@@ -544,7 +544,9 @@ export function grasp(me, target, weight = 1, dt = 0) {
     turn = Math.atan2(Math.sin(turn), Math.cos(turn))
     theta = was.theta + turn * k
     phi = was.phi + (phi - was.phi) * k
-    if (!target.flip) lean = was.lean + (lean - was.lean) * k
+    // On a flat target lean selects a side. Blending in a round grip's
+    // angle would shrink the palm normal and break the wrist rotation.
+    if (!target.flat) lean = was.lean + (lean - was.lean) * k
   }
   me.state = { theta, phi, lean }
   candidate(me, target, theta, phi, lean, true)

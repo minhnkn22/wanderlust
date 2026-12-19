@@ -140,6 +140,18 @@ try {
   await p.click('[data-character=pf]')
   await p.waitForTimeout(1500)
   await expect(p, 'back', { body: false, avatars: 1 })
+  // Picking a packet while carrying a cup changes grip without an empty frame.
+  const packet = await p.evaluate(async () => {
+    const { reading } = await import('/src/hold.js')
+    const rig = window.creatorFigure()
+    rig.pose(2, 0, 0, 0, null, 'coffee')
+    const arm = rig.worn().arms.Right
+    for (let i = 1; i <= 60; i++)
+      rig.pose(2 + i / 60, 0, 0, 0, null, 'food', false, 0, 0, 0, 1 / 60)
+    return { rotation: arm.hand.quaternion.length(), gap: reading(arm, arm.held).off }
+  })
+  console.log('cup to packet', packet)
+  assert(Math.abs(packet.rotation - 1) < 1e-5 && packet.gap < 0.012)
   await p.close()
   // Without the avatar there must still be someone on screen.
   const q = await open((r) => r.abort())
