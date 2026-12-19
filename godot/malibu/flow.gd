@@ -24,6 +24,16 @@ func place(g):
 		var a: Dictionary = actors[i]
 		g.traffic[i].visible = density > 0 and (density > 1 or i % 4 < 2)
 		g.traffic[i].transform = g.road.pose(a.s, a.lane, a.dir)
+		# A hidden car can be frozen where the player has since parked.
+		# Bring it back at the route entrance instead of trapping the player.
+		if g.traffic[i].visible and obstructed(g, g.traffic[i].transform):
+			a.s = g.route.start if a.dir > 0 else g.route.end
+			g.traffic[i].transform = g.road.pose(a.s, a.lane, a.dir)
+			g.traffic[i].visible = not obstructed(g, g.traffic[i].transform)
+
+
+static func obstructed(g, pose: Transform3D) -> bool:
+	return overlaps(pose, g.car.transform) or (not g.driving and contains(pose, g.feet))
 
 
 static func headway(v: float, other: float, gap: float, wet: float, player: bool) -> float:
@@ -78,7 +88,7 @@ func update(g, dt: float) -> float:
 		if s > g.route.end or s < g.route.start:
 			s = g.route.start if a.dir > 0 else g.route.end
 		var next: Transform3D = g.road.pose(s, a.lane, a.dir)
-		if overlaps(next, g.car.transform) or (not g.driving and contains(next, g.feet)):
+		if obstructed(g, next):
 			a.v = 0.0
 			continue
 		var busy := false

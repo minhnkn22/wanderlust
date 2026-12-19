@@ -1,5 +1,12 @@
 # Wanderlust development log
 
+## 19 December 2026 · Native Mac comparison delivered
+
+The [comparison record](records/runs/engines/malibu/README.md) captures the universal Mac app on Apple M2 after review. The final package includes the assisted turn fix, a regression for toggling traffic around the player, a compass icon from the existing browser asset and startup preparation of all 175 static sections. The timing trial took 8.95 s for section preparation, and the release capture took 11.31 s. Peak memory footprint in the timing trial was 1.57 GB. No paid assets, hosting or new npm dependencies. Native controller, avatar, beach, payment and save tests passed. The packaged application launched through Metal, generated 15 frames and passed signature verification. Only the arm64 binary was exercised.
+
+The unchanged browser source at 95a07e9 passed npm test, isolated Vite production build and network-disabled standalone driving. Bush Street tests initially lacked generated fixtures. Re-extraction and course generation in a separate output directory let both motion and course checks pass. The live browser build was not replaced. Remaining differences are listed in the native guide.
+
+
 ## 19 December 2026 · Native Malibu One review fix
 
 Independent review of 0e01374..d317b8f found that T then G for a stop behind the car steered into the rail at speed. The assist began its U-turn before slowing, and the port's wider rejoining rule then straightened too early. 24 of 80 headless cases ended in "Path blocked". The native [assist](godot/malibu/motor.gd) now brakes in its lane and holds the arc until it can straighten without crossing the lane. All 80 cases arrive, across both directions, four stops, five starting speeds and traffic on or off. The [gameplay check](godot/tests/gameplay.gd) repeats one turn each way at cruise speed. The browser assist is unchanged.

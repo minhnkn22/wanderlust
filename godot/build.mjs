@@ -82,6 +82,18 @@ for (const file of readdirSync(cache)) {
     join(data, file.endsWith('.json') ? file : file + '.bin'),
   )
 }
+execFileSync(
+  exe,
+  [
+    '--headless',
+    '--script',
+    resolve('godot/icon.gd'),
+    '--',
+    resolve('src/assets/compass.svg'),
+    out,
+  ],
+  { stdio: 'inherit' },
+)
 run('apron', out)
 run('views', data)
 run('pacific', data)

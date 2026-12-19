@@ -2,6 +2,10 @@ config_version=5
 [application]
 config/name="Wanderlust · Malibu One"
 run/main_scene="res://main.tscn"
+config/icon="res://compass.png"
+boot_splash/image="res://splash.png"
+boot_splash/fullsize=false
+boot_splash/bg_color=Color(0.065,0.126,0.18,1)
 config/use_custom_user_dir=true
 config/custom_user_dir_name="Wanderlust-Malibu-Native"
 [display]

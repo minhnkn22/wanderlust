@@ -82,6 +82,14 @@ func drive_to(name: String):
 func test():
 	data = JSON.parse_string(FileAccess.get_file_as_string("res://data/route.json"))
 	fresh()
+	g.flow.density = 0
+	g.flow.place(g)
+	g.car.transform = g.traffic[0].transform
+	g.station = g.flow.actors[0].s
+	g.flow.density = 2
+	g.flow.place(g)
+	for other in g.traffic:
+		check(not other.visible or not g.Flow.overlaps(other.transform, g.car.transform), "traffic reactivation")
 	for index in range(1, 6):
 		g.preset(index)
 		check(g.driving == (index in [1, 3]) and g.seated == (index == 5), "preset")

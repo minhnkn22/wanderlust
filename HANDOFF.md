@@ -2,7 +2,7 @@
 
 ## Owner backlog · 19 December 2026
 
-**Godot · 19 December.** “port Malibu one, with zero loss of gameplay or visual quality. See how it looks” in progress. Branch feat/godot-malibu-one combines the current coastal work and native engine lab from 22c3e14. Preserve the live browser edition. Measure native renders, controller behavior, missing features and save isolation before any migration decision.
+**Godot · 19 December.** “port Malibu one, with zero loss of gameplay or visual quality. See how it looks” is partially delivered. The separate native Mac comparison is built and tested, with [15 captures and run evidence](records/runs/engines/malibu/README.md). On this mini the app and comparison are in /Volumes/AtumRelease57/Wanderlust-Malibu/release/Play. Rebuild elsewhere from [the guide](godot/README.md). The live browser edition remains the reference. Next close visible material, traffic, contact, interactivity and save gaps. Neither switching engines nor merging the stack is approved.
 
 **Malibu One · 19 December.** [Road replay and timing](docs/malibu-traffic.md) reached Fort Point with no recoveries and positive needs throughout. A real-time Moonbucks to pier run completed with 12 stalls over 100 ms on M2. [Counter and camera](docs/malibu-contact.md) passed in the assembled game. Opus cleared the assembled 3abb9b6 after reconnection. Full npm test, the five-launch restart, the beach walk, five shore views, production build and both live drivers plus offline acceleration passed on the Mac mini. Published to the private game link.
 
@@ -12,7 +12,7 @@
 
 - Road and contact fixes live. [Real-time streaming](docs/malibu-performance.md) live at 29ba04d. The independent M2 repeat peaked at 154.6 ms with five gaps over 100 ms. Ordinary M2 replay went from six gaps above 100 ms to two, with a 131.8 ms maximum at 16,704 m. [Terrain preparation](docs/malibu-terrain.md), the queue release fix and [overnight water planning](docs/malibu-overnight.md) are live at b14eef8. The two modeled trips pass with 38.22 water. Profile the separate 675.5 ms pause before attributing it to terrain. A full real-time drive remains open and requires uninterrupted browser capacity.
 - Shoreline pass live. Slope planting and [directional sound](docs/malibu-spatial-sound.md) are live.
-- [Roadside surfaces and light](docs/malibu-roadside.md) verified locally on feat/malibu-roadside-detail. Twelve matched pairs at Moonbucks and Tide Basket, charging, shop access, return to traffic, inline streaming and the five-launch coffee trip passed. Awaiting coordinator review, full suite, build and release. Check continuous performance and rain separately.
+- [Roadside surfaces and light](docs/malibu-roadside.md) are in PR #11 and the native experiment. Opus cleared 95a07e9. Browser regression and isolated build and standalone drive passed. The existing browser deployment was left intact while evaluating Godot.
 - Living town work remains open. Improve routines, recognition, interactions, motion and continuity, then replay the waterfront hotel to Moonbucks and pier trip across a restart.
 
 T3 coordination sweep `scheduled-task:command:mcp:18303fd1-ced2-4257-912c-3d0fa5294456:schedule-task:wanderlust-malibu-one-sweep-20261219` last checked at 18:30 ICT (11:30 UTC), next 20:00 ICT (13:00 UTC). Disable on completion or cancellation.
