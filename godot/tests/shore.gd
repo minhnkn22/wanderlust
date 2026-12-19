@@ -39,6 +39,11 @@ func run():
 	coast.add_child(sea)
 	sea.set_muted(true)
 	sea.setup()
+	for channel in sea.sound.get_children():
+		if channel.playing:
+			push_error("Muted test started an audio stream")
+			quit(1)
+			return
 	var camera = Camera3D.new()
 	coast.add_child(camera)
 	camera.near = .035
@@ -89,11 +94,11 @@ func run():
 			passed = passed and metrics[key] < 12.
 		metrics.motion = error_rgb(frames[0],frames[1],patches.edge)
 		passed = passed and metrics.motion > 15. and metrics.motion < 50.
-		if v.id == "carbon":
-			var later = Image.load_from_file(args[2].path_join("return.webp"))
-			metrics.browser_motion = error_rgb(ref,later,patches.edge)
-			metrics.return_edge = error_rgb(frames[1],later,patches.edge)
-			passed = passed and metrics.return_edge < 12. and absf(metrics.browser_motion-metrics.motion) < 8.
+		var second = "return.webp" if v.id == "carbon" else "pier-return.webp"
+		var later = Image.load_from_file(args[2].path_join(second))
+		metrics.browser_motion = error_rgb(ref,later,patches.edge)
+		metrics.return_edge = error_rgb(frames[1],later,patches.edge)
+		passed = passed and metrics.return_edge < 12. and absf(metrics.browser_motion-metrics.motion) < 8.
 		print(v.id, " ", report[v.id])
 	FileAccess.open(args[1].path_join("metrics.json"),FileAccess.WRITE).store_string(JSON.stringify(report,"  "))
 	if not passed:

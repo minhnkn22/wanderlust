@@ -27,8 +27,8 @@ T3 coordination sweep `scheduled-task:command:mcp:18303fd1-ced2-4257-912c-3d0fa5
 
 The 0eacabf comparison archive matches its digest. The browser page matches dist. No native replacement, merge or release is authorized. The eight open PRs #5–12 have heads 332936a, 1eb1ac4, 3a5f530, a9522ae, 06385e2, bfde4bf, 95a07e9 and 0eacabf. No hosted checks or unresolved review threads. Only #5 conflicts with main 22c3e14, in DEVELOPMENT_LOG.md. The native branch already contains both histories.
 
-- In progress on Astra, shoreline work. Compare the wet edge and graded sand with the retained browser frames. This lane alone uses Metal.
-- Traffic integrated from 6b597e9. Headless two-way passing, 80 approaches, mid-pass restore and legacy saves pass. Indicator and brake shader implemented. Rebuild the scenery cache and check godot/tests/lamps.gd after the shore lane releases Metal. The retained app still uses fixed lanes.
+- [Native shoreline](docs/godot-shore.md) integrated from bc13c8e. The two-phase comparison passed at Carbon and the pier. Extra texture memory is 15.24 MB. Pending combined review and packaging.
+- Traffic integrated from 6b597e9. Headless two-way passing, 80 approaches, mid-pass restore and legacy saves pass. Indicator and brake checks passed on the fresh Metal project at /Volumes/AtumRelease57/Wanderlust-Malibu/next-681828e. Reuse its scenery folder for this revision. The retained app still uses fixed lanes.
 - In progress on Astra, native café handoff. Preserve payment and native save continuity. Use headless pose checks until the GPU is available.
 - Waiting on shared control files and the one GPU slot: additional activities, cabin controls, detailed boarding and native save interoperability. Preserve independent profiles. Browser follow-ups above are deferred behind native parity.
 - Assemble on feat/native-malibu-parity and run one independent Opus review before packaging a separate candidate. Worker task suffixes use godot-shore, godot-traffic and godot-counter with -20261219-2005.

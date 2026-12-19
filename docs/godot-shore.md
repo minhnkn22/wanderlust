@@ -17,7 +17,7 @@ The [existing asset notices](../DATA.md) cover Coast Sand 02, Damp Beach Sand, C
 | Carbon at 11 h | [2 s](../records/runs/malibu-shore/after/carbon.webp) | [Day](../records/runs/engines/malibu/carbon.webp) | [2 s](../records/runs/engines/shore/carbon.webp) | [Native](../records/runs/engines/shore/carbon-later.webp) · [Browser](../records/runs/malibu-shore/after/return.webp) |
 | Pier at 17.5 h | [9 s](../records/runs/malibu-shore/after/pier.webp) | [Evening](../records/runs/engines/malibu/pier.webp) | [9 s](../records/runs/engines/shore/pier.webp) | [Native](../records/runs/engines/shore/pier-later.webp) |
 
-The updated images are whole frames from the full scene in an isolated copy of the generated project, encoded at 800 × 450 WebP quality 87. The normal capture path advances the clock once after setting the nominal time. [Carbon rain](../records/runs/engines/shore/carbon-rain.webp) and [pier at 21 h](../records/runs/engines/shore/pier-night.webp) are visual checks only. The pier foreground, scenery, actors, hull reflections and exposure still differ. There is no second browser evening frame for pier motion.
+The updated images are whole frames from the full scene in an isolated copy of the generated project, encoded at 800 × 450 WebP quality 87. The normal capture path advances the clock once after setting the nominal time. [Carbon rain](../records/runs/engines/shore/carbon-rain.webp) and [pier at 21 h](../records/runs/engines/shore/pier-night.webp) are visual checks only. The pier foreground, scenery, actors, hull reflections and exposure still differ. The first trial lacked a second evening frame. The integration check below adds that comparison.
 
 The [focused test](../godot/tests/shore.gd) loads the static sections and Pacific without players or saves. It compensates for the clock increment, samples both phases, and resizes the raw framebuffer with Lanczos to the [reference](../records/runs/malibu-shore/after/views.json) resolution. Each error is the mean absolute difference across RGB channels on a 0–255 scale in the fixed rectangles defined in the test. Motion measures the same statistic between instants in the edge rectangle. The two poses informed colour tuning and are regression checks, not independent validation of all lighting.
 
@@ -27,6 +27,12 @@ The [focused test](../godot/tests/shore.gd) loads the static sections and Pacifi
 | Pier | 34.88 → 4.52 | 18.91 → 2.94 | 6.40 → 4.01 | 30.72 → 34.29 | Unknown |
 
 Carbon return error fell from 30.63 to 5.17. The unchanged baseline failed the image tolerances as expected. Two ObjectDB instances were reported at shutdown in that control run. The final candidate and six full-scene captures completed without warnings or errors.
+
+## Integrated two-phase check
+
+A [fresh browser reference](../records/runs/engines/shore/reference/views.json) adds the second pier view at 11.6 seconds at the same evening hour. The [integrated Metal run](../records/runs/engines/shore/integrated.json) compares the edge after 2.6 seconds at both sites. Pier error was 4.31 then 4.33. Mean absolute change between pier frames measured 31.95 in Chromium and 34.29 in Godot. Carbon error was 4.17 then 5.18. These are patch metrics on two selected views, not full-scene parity.
+
+The first run passed its image checks but reported two ObjectDB instances at shutdown. The verbose repeat did not reproduce that warning. The motor loop still started during muted setup, so it now honours the same initial mute as the other streams. The test asserts no playback on initialization. The final pass had no warnings or errors. The link between the original warning and the motor is unconfirmed.
 
 ## Cost and reproduction
 
@@ -46,5 +52,5 @@ node shoreline.test.mjs
 node lab/ocean.test.mjs
 cp godot/malibu/pacific.gd godot/malibu/scenery.gd "$PROJECT/"
 node godot/pacific.mjs "$PROJECT/data" "$PROJECT"
-"$GODOT" --path "$PROJECT" --audio-driver Dummy --script "$PWD/godot/tests/shore.gd" -- --capture "$SHOTS" "$PWD/records/runs/malibu-shore/after"
+"$GODOT" --path "$PROJECT" --audio-driver Dummy --script "$PWD/godot/tests/shore.gd" -- --capture "$SHOTS" "$PWD/records/runs/engines/shore/reference"
 ```

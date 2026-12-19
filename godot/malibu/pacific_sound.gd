@@ -144,4 +144,5 @@ func vehicle_audio():
 	clip.loop_end = RATE
 	motor.stream = clip
 	motor.volume_db = -80.
-	motor.play()
+	if not muted:
+		motor.play()

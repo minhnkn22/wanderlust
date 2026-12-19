@@ -115,6 +115,7 @@ async function capture(page) {
     ['return', false, 11, 1, 4.6],
     ['light', false, 17.5, 2, 7],
     ['pier', true, 17.5, 1, 9],
+    ['pier-return', true, 17.5, 1, 11.6],
     ['deck', true, 11, 2, 11],
   ]) {
     await page.evaluate((v) => window.shoreView(v), { deck, hour, mode, at })
@@ -156,6 +157,15 @@ async function verify(page) {
   assert.deepEqual(stats.carbon.aim, stats.return.aim)
   assert.equal(stats.carbon.hour, stats.return.hour)
   assert.ok(stats.return.line - stats.carbon.line > 0.8)
+  if (stats['pier-return']) {
+    const later = stats['pier-return']
+    assert.deepEqual(later.eye, stats.pier.eye)
+    assert.deepEqual(later.aim, stats.pier.aim)
+    assert.equal(later.hour, stats.pier.hour)
+    assert.equal(later.error, 0)
+    assert.ok(later.walk && later.fine === 1 && later.bedError < 0.005)
+    assert.ok(Math.abs(later.time - stats.pier.time - 2.6) < 1e-5)
+  }
   const frames = ['carbon', 'return'].map(
     (name) =>
       'data:image/webp;base64,' +

@@ -1,0 +1,23 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 (Apple8)
+
+Prepared 175 sections in 7236 ms
+Real time Moonbucks to pier: frames 4539 elapsed 74.498559 p95 19.221 worst 59.472 over 100ms 0 end 17697.4527198338
+       89.60 real        74.29 user        28.04 sys
+           704593920  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              176337  page reclaims
+               12599  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   2  messages sent
+                   0  messages received
+                   0  signals received
+                3866  voluntary context switches
+              310179  involuntary context switches
+        790220635544  instructions retired
+        332336100238  cycles elapsed
+          1843480304  peak memory footprint

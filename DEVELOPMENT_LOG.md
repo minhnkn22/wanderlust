@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 19 December · Native shore and traffic integration
+
+[Both wave phases](docs/godot-shore.md) now have matching browser inputs for the pier and Carbon Beach. The rebuilt project passed lamp direction, braking and a rendered 2,260 m drive to the pier. These are local checks before the combined review. The prior application and browser edition remain intact.
+
 ## 19 December · Native traffic integration
 
 Integrated the [native passing planner](docs/godot-traffic.md) and added it to the standard native check. All 4,000 traffic vectors, 80 arrivals and 954 manual handling vectors passed. Native restart, old saves, avatar and beach checks passed on a separate test profile. The new signal material still needs a fresh export and Metal verification with the other parity work. No changes to the browser game or existing native app.
