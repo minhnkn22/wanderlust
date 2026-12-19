@@ -167,7 +167,7 @@ export function cruise(t, p, dt, model, driver) {
   }
   const dir = t.dir,
     here = along(p.s)
-  t.breakAt ??= breakAhead(
+  t.breakAt = breakAhead(
     t,
     p.s,
     model,

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {
   breakAhead,
   checkIn,
+  lastShop,
   nextPortion,
   roomRate,
   shopping,
@@ -10,6 +11,8 @@ import {
   visitPlan,
 } from '../src/roadBreak.js'
 import { lodges } from '../src/lodges.js'
+import { nextStop, spacing } from '../src/serviceLayout.js'
+import { goods } from '../src/goods.js'
 import { consume } from '../src/rituals.js'
 import { caffeine, fatigue, sleep } from '../src/rest.js'
 
@@ -49,6 +52,88 @@ for (const dir of [-1, 1]) {
 }
 assert.ok(!checkIn({ cash: 2 }, lodges[0], 8))
 const empty = { cash: 5000, food: 0, meal: 0, coffee: 0, water: 0 }
+for (const dir of [-1, 1]) {
+  const site = lodges[dir > 0 ? 10 : 12]
+  const pump = nextStop(site.s, -dir)
+  const s = pump - dir * 1000
+  const end = site.s + dir * 10000
+  const t = { ...start, dir, destination: { id: 'route', s: end } }
+  // A distant room was selected while needs were high. Reconsider while
+  // the earlier pump is reachable, including when sleep alone would drain us.
+  t.breakAt = breakAhead(t, s - dir * spacing * 3, 3, end)
+  assert.equal(t.breakAt, site.s)
+  const earlier = s - dir * spacing * 2
+  assert.equal(breakAhead(t, earlier, 3, end), site.s)
+  assert.equal(
+    breakAhead({ ...t, water: 27 }, earlier, 3, end),
+    pump - dir * spacing * 2,
+  )
+  for (const low of [{ comfort: 26 }, { water: 39 }, { food: 31 }]) {
+    assert.equal(breakAhead({ ...t, ...low }, s, 3, end), pump)
+  }
+  assert.equal(breakAhead(t, s, 3, end), site.s)
+  assert.equal(breakAhead(t, s, 3, s + dir * 200), null)
+  assert.equal(
+    breakAhead({ ...t, breakAt: pump }, pump - dir * 50, 3, end),
+    pump,
+  )
+  assert.equal(
+    breakAhead({ ...t, water: 19 }, site.s - dir * 30, 3, end),
+    site.s,
+  )
+
+  const goal = { id: 'district', s: pump + dir * 2200 }
+  const approach = { ...start, dir, destination: goal, energy: 64, water: 68 }
+  assert.equal(lastShop(approach, pump - dir * spacing), false)
+  assert.equal(lastShop(approach, pump), true)
+  assert.equal(breakAhead(approach, s, 0, goal.s), pump)
+  assert.equal(
+    breakAhead(
+      { ...approach, destination: { ...goal, id: 'route' } },
+      s,
+      0,
+      goal.s,
+    ),
+    null,
+  )
+  assert.equal(
+    breakAhead({ ...approach, water: 98, comfort: 92 }, s, 0, goal.s),
+    null,
+  )
+  const steps = visitPlan(approach, empty, 0, null, false, false, true)
+  assert.ok(steps.some((q) => q.task === 'wc'))
+  assert.ok(steps.some((q) => q.task === 'water'))
+  assert.equal(approach.destination, goal)
+}
+
+const hungry = { ...start, water: 12, food: 16, comfort: 45, energy: 70 }
+const broke = visitPlan(hungry, { ...empty, cash: 0 }, 3, null)
+assert.ok(broke.some((q) => q.task === 'wc'))
+assert.ok(!broke.some((q) => q.task?.order))
+for (const [cash, expected] of [
+  [0, []],
+  [174, []],
+  [175, ['water']],
+  [350, ['water', 'water']],
+  [400, ['water', 'food']],
+  [1400, ['water', 'water', 'water', 'meal']],
+]) {
+  const bag = { ...empty, cash }
+  const list = shopping(hungry, bag, false, true)
+  assert.deepEqual(list, expected)
+  assert.ok(list.reduce((sum, k) => sum + goods[k][1], 0) <= cash)
+  assert.deepEqual(bag, { ...empty, cash })
+  assert.equal(nextPortion(hungry, bag), undefined)
+}
+const open = { ...empty, water: 2, ml: 125, meal: 1, bites: 1 }
+assert.deepEqual(
+  shopping({ ...hungry, water: 55, food: 47 }, open, false, true),
+  [],
+)
+assert.deepEqual(
+  shopping({ ...hungry, water: 54, food: 45 }, open, false, true),
+  ['water', 'meal'],
+)
 for (const model of [0, 3]) {
   const t = {
     ...start,

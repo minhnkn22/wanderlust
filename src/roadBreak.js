@@ -1,6 +1,6 @@
 // Trip policy, independent of the walking controller and the renderer.
 // Route stations increase northbound, all offsets are in the frontage frame.
-import { nextStop } from './serviceLayout.js'
+import { nextStop, spacing } from './serviceLayout.js'
 import { lodges, lodgePlan } from './lodges.js'
 import { goods } from './goods.js'
 
@@ -8,13 +8,33 @@ export function nextInn(s, dir, sites = lodges) {
   return dir > 0 ? sites.find((v) => v.s >= s) : sites.findLast((v) => v.s <= s)
 }
 
+// In town the clock runs at full speed, even on a clear road. Budget about
+// ten minutes of driving plus the approach before leaving the service grid.
+const townReserve = { water: 88, food: 60, comfort: 80 }
+export function lastShop(t, station) {
+  const dest = t.destination
+  if (!dest?.id || dest.id === 'route') return false
+  const gap = (dest.s - station) * t.dir
+  return gap > 60 && gap <= spacing + 60
+}
+
 export function breakAhead(t, s, model, end, sites = lodges) {
   const dir = t.dir,
     ahead = s + dir * Math.max(360, (t.limit * 0.44704) ** 2 / 4 + 65)
   const beforeEnd = (q) => q != null && (end - q) * dir > 60
   const pump = nextStop(ahead, dir)
+  // Keep the approach locked once there is no earlier reachable shop.
+  if (beforeEnd(t.breakAt) && (t.breakAt - pump) * dir <= 0) return t.breakAt
   const inn = t.energy < 34 ? nextInn(ahead, dir, sites) : null
-  const supplies = Math.min(t.water, t.food, t.comfort, t.tanks[model]) < 22
+  // Allow for walking, checkout and a full night's food and water debit
+  // when passing the last shop before a planned stay.
+  const overnight = beforeEnd(inn?.s) && (inn.s - pump) * dir < spacing
+  const town = lastShop(t, pump)
+  const supplies =
+    t.tanks[model] < 22 ||
+    t.water < (town ? townReserve.water : overnight ? 48 : 30) ||
+    t.food < (town ? townReserve.food : overnight ? 36 : 22) ||
+    t.comfort < (town ? townReserve.comfort : 30)
   if (beforeEnd(pump) && (supplies || (t.energy < 12 && !beforeEnd(inn?.s)))) {
     if (!beforeEnd(inn?.s) || (inn.s - pump) * dir > 0) return pump
   }
@@ -46,7 +66,7 @@ export function takeKey(pack, place) {
 }
 
 // Shop for whole containers. Count an open bottle or meal only once.
-export function shopping(t, pack, taste = false) {
+export function shopping(t, pack, taste = false, town = false) {
   let budget = pack.cash
   const list = []
   const add = (k) => {
@@ -56,9 +76,22 @@ export function shopping(t, pack, taste = false) {
     return true
   }
   if (taste) add('meal')
-  if (t.water < 55) {
+  if (t.water < (town ? townReserve.water : 55)) {
     const stock = 4 * pack.water - (pack.ml ? 4 - pack.ml / 125 : 0)
-    for (let n = stock; n < Math.ceil((91 - t.water) / 11); n += 4) add('water')
+    const target = town ? 110 : 91
+    for (let n = stock; n < Math.ceil((target - t.water) / 11); n += 4) {
+      // Keep enough for a snack before buying a second bottle on a tight budget.
+      if (
+        n >= 4 &&
+        t.food < 32 &&
+        !pack.food &&
+        !pack.meal &&
+        budget >= goods.food[1] &&
+        budget < goods.food[1] + goods.water[1]
+      )
+        break
+      if (!add('water')) break
+    }
   }
   if (t.food < 60) {
     let gain =
@@ -94,6 +127,7 @@ export function visitPlan(
   lodge,
   checkOnly = false,
   taste = false,
+  town = false,
 ) {
   const steps = []
   const step = (at, label, task) => steps.push({ at, label, task })
@@ -117,12 +151,13 @@ export function visitPlan(
         ev ? 'Walking to the charger' : 'Walking to the pump',
         'fuel',
       )
-    const list = shopping(t, pack, taste)
+    const list = shopping(t, pack, taste, town)
+    const restroom = t.comfort < (town ? townReserve.comfort : 60)
     const inside =
       list.length ||
-      t.comfort < 60 ||
+      restroom ||
       t.food < 60 ||
-      t.water < 55 ||
+      t.water < (town ? townReserve.water : 55) ||
       t.energy < 24
     if (inside) {
       step(pt.entrance, 'Entering the shop')
@@ -135,7 +170,7 @@ export function visitPlan(
           order: list.filter((k) => k !== 'water' && k !== 'food'),
         })
       step(pt.aisle, 'Taking a break', 'eat')
-      if (t.comfort < 60) step(pt.wc, 'Walking to the restroom', 'wc')
+      if (restroom) step(pt.wc, 'Walking to the restroom', 'wc')
       step(pt.aisle, 'Leaving the shop')
       step(pt.entrance, 'Heading outside')
     }

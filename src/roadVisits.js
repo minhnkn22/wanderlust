@@ -5,6 +5,7 @@ import {
   checkIn,
   takeKey,
   sleepLength,
+  lastShop,
   visitPlan,
   nextPortion,
 } from './roadBreak'
@@ -139,7 +140,15 @@ export function roadVisits(
     const lodge = v.s === s ? v : null,
       frame = along(s)
     const checkOnly = explicit && lodge && t.energy >= 34
-    const steps = visitPlan(t, pack, model, lodge, checkOnly, taste)
+    const steps = visitPlan(
+      t,
+      pack,
+      model,
+      lodge,
+      checkOnly,
+      taste,
+      lastShop(t, s),
+    )
     return {
       lodge,
       frame,

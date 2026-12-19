@@ -169,6 +169,9 @@ try {
  window.morning=(n)=>{
  for(let k=0;k<n;k++){
  step()
+ window.driving.needs=[trip.food,trip.water,trip.comfort,trip.energy]
+ if(store.action?.kind==='rest' && area.plan?.locate(p.x,p.z)?.counter)
+   window.driving.restroom=area.plan.locate(p.x,p.z).venue.uid
  if(town?.slot)window.driving[town.reverse?'reverse':'parking']=true
  if(parked&&footPilot?.meal&&parkedIn(footPilot.meal,parked))window.driving.guest=true
  if(town)window.driving.maxTown=Math.max(window.driving.maxTown,p.speed/.44704)
@@ -184,6 +187,23 @@ try {
  if(area.id==='route'||(seat&&seated>.99&&store.action?.delivery&&!window.sitting)){if(area.id!=='route'&&!seat?.patio)throw Error('Breakfast should be outdoors');window.sitting=true;break}
  }
  return [area.id,Math.round(p.x*10)/10,Math.round(p.z*10)/10,trip.destination?.name,trip.footAssist,!!parked,trip.auto,!!seat,store.action?.kind,pack.cash,town?.status,town?.reroutes,!!transfer,pack.receipt,footPilot?.retries]
+ }
+ // A separate, bounded replay of the last shop and the full-speed town clock.
+ window.townNeeds=()=>{
+   jump('route',length-3500)
+   Object.assign(trip,{food:41,water:28,comfort:47,energy:33})
+   Object.assign(pack,{food:0,water:0,ml:0,meal:0,bites:0,coffee:0,sips:0,cash:1500})
+   const credit=pack.roadPay||0, seen=new Set()
+   choose(journeyEnd,true)
+   const needs=()=>[trip.food,trip.water,trip.comfort,trip.energy]
+   let min=100
+   for(let i=0;i<10000&&!pack.tripEnd;i++){
+     step()
+     min=Math.min(min,...needs())
+     if(store.action)seen.add(store.action.kind)
+     if(!pack.tripEnd&&trip.destination!==journeyEnd)throw Error('Lost the onward pin')
+   }
+   return {arrived:!!pack.tripEnd,needs:needs(),min,seen:[...seen],paid:1500+(pack.roadPay||0)-credit-pack.cash}
  }
  window.previewLot=()=>{jump('sm',0,false,false,itinerary.firstStop.venue);p.x+=2.9;pitch=.08;step(20)}
  window.returnVisit=()=>{
@@ -1419,6 +1439,8 @@ try {
       }else if (!process.env.REVIEW && !process.env.STREETS) {
         assert.equal(drive.restored, 0)
         assert.ok(drive.parking && drive.reverse && drive.guest)
+        assert.equal(drive.restroom, 'sm/bubueys')
+        assert.ok(Math.min(...drive.needs) > 0)
         const saved = await page.evaluate(() => window.readStamps())
         assert.ok(
           ['dewey', 'berkeley', 'incline', 'pch'].every((id) =>
@@ -1431,6 +1453,14 @@ try {
         console.log('Returned to guest space with saved balance', visit)
         assert.ok(visit.pushed)
         assert(Object.values(drive.waits).some((samples) => samples >= 10))
+        if (process.env.NEEDS) {
+          const town = await page.evaluate(() => window.townNeeds())
+          console.log('Town approach', town)
+          assert.ok(town.arrived && town.min > 0)
+          for (const action of ['pay', 'meal', 'water', 'rest'])
+            assert.ok(town.seen.includes(action))
+          assert.equal(town.paid, 1225)
+        }
       }
       if(!process.env.PIER_BREAKFAST)assert.equal(a[0], 'route')
       assert.ok(

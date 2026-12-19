@@ -1775,6 +1775,17 @@ function explore() {
       return
     }
     assistWalk()
+    // Patio guests can reach the car without ever entering the café. Route
+    // through its counter before a through drive while the WC is available.
+    if (
+      trip.destination &&
+      trip.destination.id !== area.id &&
+      trip.comfort < 65 &&
+      v.choices.some((a) => a.type === 'restroom')
+    ) {
+      footPilot.stops = [{ ...placed(v, 5.9, 0), restroom: v }]
+      trip.footAssist = 'Walking to the restroom'
+    }
     toast(
       'Leftovers packed · Heading to ' +
         (trip.destination?.name ?? journeyEnd.name),
@@ -1810,12 +1821,18 @@ function explore() {
     }
     if (seat || spring.state !== 'ready' || store.action) return
     const spot = area.plan?.locate(p.x, p.z)
+    const restroom = g.stops?.[0]?.restroom
     if (
       !g.hotel &&
       spot?.inside &&
-      trip.comfort < 22 &&
+      (restroom ? spot.venue === restroom && spot.counter : trip.comfort < 22) &&
       spot.venue.choices.some((a) => a.type === 'restroom')
     ) {
+      if (restroom) {
+        g.stops.shift()
+        g.path = []
+        trip.footAssist = 'Walking to the car'
+      }
       store.start('Restroom break', 'rest', 3.4, () =>
         service(trip, model, 'comfort'),
       )
