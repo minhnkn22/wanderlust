@@ -1,4 +1,6 @@
 // Hours are game time. Only a completed rest credits sleep.
+export const sleepWater = (hours) => hours * 2.5
+
 export function sleep(t, hours, { hotel = false, breakfast = false } = {}) {
   if (t.caffeine) {
     t.energy = Math.max(0, t.energy - t.caffeine)
@@ -9,7 +11,7 @@ export function sleep(t, hours, { hotel = false, breakfast = false } = {}) {
   t.comfort = hotel ? 100 : Math.max(0, t.comfort - hours * 1.25)
   const meal = breakfast && t.hour >= 6 && t.hour < 11
   t.food = meal ? 100 : Math.max(0, t.food - hours * 2)
-  t.water = meal ? 100 : Math.max(0, t.water - hours * 2.5)
+  t.water = meal ? 100 : Math.max(0, t.water - sleepWater(hours))
   return meal
 }
 export function fatigue(t, dt, walk, speed) {
