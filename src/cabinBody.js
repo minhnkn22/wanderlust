@@ -268,7 +268,7 @@ export function cabinBody(parent, wheel, rim) {
           // Palms on the outside of the rim, facing the hub.
           face: line(hub),
           facing: 0.6,
-          lean: 0.32,
+          lean: 0.36,
           swing: [-0.3, 0.3],
           half: 0.1,
           front: 0.05,

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { Batch, rand } from './geometry.js'
-import { wharfWidth, wharfSections, wharfOffset } from './builder/wharf.js'
+import { railCap, crank, wharfWidth, wharfSections, wharfOffset } from './builder/wharf.js'
 import { surface } from './coastProps.js'
 import { buildBents, pierPaint } from './pierKit.js'
 import { pennant } from './plazaLamps.js'
@@ -226,7 +226,7 @@ function rail(m, ax, az, bx, bz, low, end = false) {
     m.box(x, h, z, w, H, length + 0.018, color, angle)
   bar(0.093, 0.169, 0.18, 0x746252)
   for (const y of [0.302, 0.507, 0.714, 0.922]) bar(y, 0.069, 0.09, cedar)
-  bar(1.033, 0.219, 0.073, salt)
+  bar(railCap.y, 0.219, railCap.height, salt)
   if (!low) bar(0.987, 0.151, 0.031, 0x634e3c)
   const count = Math.ceil(length / 2.45)
   for (let i = 0; i < count + (end ? 1 : 0); i++) {
@@ -449,15 +449,15 @@ function fishingGear(m, spec, { side, z }, low) {
     )
     m.pole(
       pt(-0.107, 1.189, 0.094),
-      pt(-0.18, 1.236, 0.094),
+      pt(-crank.inset, crank.y, crank.start),
       0.012,
       0.012,
       iron,
       5,
     )
     m.pole(
-      pt(-0.18, 1.236, 0.094),
-      pt(-0.18, 1.236, 0.144),
+      pt(-crank.inset, crank.y, crank.start),
+      pt(-crank.inset, crank.y, crank.end),
       0.018,
       0.016,
       cork,
@@ -654,9 +654,9 @@ export function publicWharf(group, spec, low = spec.low ?? false) {
         b = sections[i]
       rail(
         m,
-        side * (a.width * 0.5 - 0.103),
+        side * (a.width * 0.5 - railCap.inset),
         a.z,
-        side * (b.width * 0.5 - 0.103),
+        side * (b.width * 0.5 - railCap.inset),
         b.z,
         low,
       )

@@ -1,5 +1,11 @@
 # Handoff · people and reference region
 
+## Owner backlog · 19 December 2026
+
+“yes. And lets get Astra on the rest” — PR #4 merged at `4e439dc`. Built locally on `fix/remaining-hand-poses`, awaiting review and integration. [Hand evidence](lab/people.md#19-december-2026--food-and-shore-gear-after-pr-4) covers the driver's view, thumb contact on both defaults, Pismo promenade and fishing station, Pacific Grove paddle and both player casts. Full regression, production build and release remain with the coordinator.
+
+## Historical handoff
+
 Written 18 December 2026 at the end of a working session. Read AGENTS.md, PROJECT_STATE.md and the top of DEVELOPMENT_LOG.md first; this file says where the work stopped and what to do next.
 
 ## Where the work is
@@ -44,7 +50,7 @@ Add `?cast=off` to the game URL for the old passers-by. `?lab=rocketbox` is the 
 
 ## Next steps, in order
 
-1. Look at the kayak paddle, surfboard carry and pier rail in place; capture the eased clip-to-bridge change in motion.
+1. Capture the eased clip-to-bridge change in motion.
 2. Pass `presents` from the other callers (regulars, guests, crosswalk, beach and cliff life).
 3. Staff: apron staff now wear avatars with a painted apron (mask baked per avatar). Still to do: look at them in the game, staff without a fixed face, caps and name tags.
 4. Convert more avatars (40 adults available) and add idle variety.

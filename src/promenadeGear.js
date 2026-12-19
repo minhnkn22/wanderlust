@@ -66,25 +66,26 @@ export function promenadeGear(a) {
     return (pace) => {
       board.rotation.x = -0.07 + 0.018 * Math.sin(a.phase) * pace
       board.position.set(
-        -0.363,
-        1.044 + 0.011 * Math.cos(2 * a.phase) * pace,
+        -0.34,
+        0.675 + 0.011 * Math.cos(2 * a.phase) * pace,
         0.055,
       )
-      hand.set(-0.295, board.position.y - 0.265, 0.077)
-      // Fingers under the lower rail.
+      // Carry by the top rail so the shoulder and elbow clear the deck.
+      const { centre, radius } = board.userData.rail
+      hand.fromArray(centre).applyQuaternion(board.quaternion).add(board.position)
       actor.grip(hand, 'Right', 1, 'small', {
-        at: new T.Vector3(board.position.x, hand.y, hand.z),
-        up: new T.Vector3(0, 0, 1),
-        radius: 0.035,
+        up: new T.Vector3(0, 0, 1).applyQuaternion(board.quaternion),
+        face: new T.Vector3(0, -1, 0),
+        facing: 1,
+        radius,
       })
     }
   }
   if (kind === 'dog') {
     const dog = dogWalk(actor.root)
     return (pace, t) => {
-      dog(true, a.distance, pace, t)
-      hand.set(-0.202, 0.87, 0.08)
-      actor.grip(hand, 'Right', 1, 'small')
+      const grip = dog(true, a.distance, pace, t)
+      actor.grip(grip.at, 'Right', 1, 'small', grip)
     }
   }
 }

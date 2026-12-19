@@ -139,6 +139,7 @@ export async function rocketboxLab() {
     torso: [1.2, 1.0],
     hand: [1.0, 0.75],
     arm: [1.22, 0.62],
+    thumb: [1.05, 0.4],
     sip: [1.42, 0.62],
   }[shot]
   // &frame=height,span,across frames any part: centre height, metres
@@ -181,6 +182,9 @@ export async function rocketboxLab() {
           palm: r.palm,
           along: r.along,
           off: r.off,
+          thumb: r.thumb,
+          depth: r.depth,
+          joint: r.joint,
           held: !!target,
           slot: !!target?.slot,
           tips: r.tips,
@@ -264,6 +268,15 @@ export async function rocketboxLab() {
     )
     camera.lookAt(aimX, aimY, 0)
     camera.updateProjectionMatrix()
+    // A close view from the thumb side, looking back along the package.
+    const grip = shot === 'thumb' && street[0]?.worn()?.arms.Right.held
+    if (grip?.pinch && grip.face) {
+      const root = street[0].root
+      const back = Math.abs(grip.up.y) > 0.5 ? -0.48 : 0.14
+      const eye = grip.at.clone().addScaledVector(grip.up, 0.63).addScaledVector(grip.face, back)
+      camera.position.copy(root.localToWorld(eye))
+      camera.lookAt(root.localToWorld(grip.at.clone().addScaledVector(grip.face, -0.042)))
+    }
     renderer.render(scene, camera)
     const dressed =
       q.get('cast') === 'off' ||

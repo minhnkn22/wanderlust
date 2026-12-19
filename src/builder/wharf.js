@@ -10,6 +10,10 @@ function measure(profile, z, column) {
   }
   return profile.at(-1)[column]
 }
+// Metres from the deck edge, shared by the timber, the reel and the angler.
+export const railCap = { inset: 0.103, y: 1.033, height: 0.073 }
+export const crank = { inset: 0.18, y: 1.236, start: 0.094, end: 0.144 }
+
 export function wharfOffset(spec, z) {
   return spec.profile ? measure(spec.profile, z, 2) : 0
 }

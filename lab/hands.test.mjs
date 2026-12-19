@@ -94,7 +94,7 @@ async function measure(who, kind, name, query, off) {
 }
 async function grip(who, name, query, both) {
   await page.goto(
-    `${server.resolvedUrls.local[0]}?lab=rocketbox&set=player&one=1&as=${who}&${query}&t=2.2&yaw=${process.env.YAW ?? -40}&shot=${/bite|chip|draw|light/.test(name) ? 'sip' : 'arm'}`,
+    `${server.resolvedUrls.local[0]}?lab=rocketbox&set=player&one=1&as=${who}&${query}&t=2.2&yaw=${process.env.YAW ?? -40}&shot=${/bite|chip|draw|light/.test(name) ? 'sip' : /^(packet|box)$/.test(name) ? 'thumb' : 'arm'}`,
   )
   await page.waitForFunction(() => document.documentElement.dataset.ready)
   if (review) await page.screenshot({ path: `${review}/after-${who}-${name}.png` })
@@ -113,6 +113,13 @@ async function grip(who, name, query, both) {
     if (deg(r.bend) > limits.bend) faults.push(`${side} wrist bent ${deg(r.bend).toFixed(0)}°`)
     if (Math.abs(deg(r.deviation)) > limits.deviation) faults.push(`${side} wrist tilted sideways ${deg(r.deviation).toFixed(0)}°`)
     if (off > limits.palm) faults.push(`${side} hand ${(off * 100).toFixed(1)} cm off`)
+    // The thumb must oppose the fingers and land past the back edge.
+    // Unsigned distance alone also passes on the fingers' side.
+    if (/packet|box/.test(name) || (name.startsWith('chip') && side === 'L')) {
+      rows.push(`thumb ${Math.round(r.thumb * 1000)} mm at ${Math.round(r.depth * 1000)} mm`)
+      if (!(Math.abs(r.thumb) < 0.005 && Math.abs(r.depth) < 0.067 && r.depth - r.joint > 0.016))
+        faults.push(`${side} thumb misses the far face (${r.thumb}, depth ${r.depth}, joint ${r.joint})`)
+    }
     // Beside a cigarette the fingertips pass it.
     if (!r.slot && r.tips.slice(1, 3).some((t) => t > limits.tip || t < -0.006))
       faults.push(`${side} fingertips ${r.tips.slice(1, 3).map((t) => (t * 100).toFixed(1)).join(' ')} cm from it`)

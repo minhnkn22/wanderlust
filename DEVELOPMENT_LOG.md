@@ -1,5 +1,13 @@
 # Wanderlust development log
 
+## 19 December 2026 · Hands after PR #4
+
+The burger now tips down from the near side of the bun. Its contact point and the diagonal grip scale with the portion. Both default players' wrists bent 20° at the first bite, with a 1.9 mm mouth gap. The top of the burger was 74–75% down the driver view. The previous pm wheel pose could exceed 25° sideways with the other arm on the door. A slightly wider range of wheel grip angles brought that sample to 23°.
+
+Packets and boxes come closer to the knuckles. The last thumb joint stays behind the edge while the pad reaches the far face. The seated box tips toward the player. A tip-only prototype reached through the box, so the lab checks the joint as well. The thin pinch and cigarette slot keep their existing poses.
+
+In Pismo the surfer now takes the upper rail, the lead ends in a moving grip shared with scheduled walkers, and the angler stands close enough to rest on the cap and take the reel crank. The Gardens paddle needed no pose change. On Santa Monica Pier the player's cast now pivots on the lower hand. Across the six game views the largest palm-to-mesh gap was 6 mm. [Views and limits](lab/people.md#19-december-2026--food-and-shore-gear-after-pr-4) and [local checks](records/runs/people/remaining-hands.log). Full regression, release build and independent review stay with the coordinator.
+
 ## Review · changing grips and loading at the wheel
 
 Changing straight from coffee to a packet let the round grip's tilt shrink the next grip's palm normal. After 60 frames the default woman's hand was 16.8 cm off the packet. Only round grips now blend that angle. The first-look check measures a unit wrist rotation and less than a millimetre of error after the same switch.

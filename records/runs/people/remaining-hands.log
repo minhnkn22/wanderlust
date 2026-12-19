@@ -1,0 +1,243 @@
+2026-12-19 | fix/remaining-hand-poses | base 4e439dc | Node 24.18.0 | M2 | Chrome headless
+Focused local checks only. npm test, production build and review belong to the coordinator.
+Measurements and capture notes in lab/people.md.
+
+node lab/hands.test.mjs (REVIEW enabled)
+after  pf coffee carry      bend  13° side    1° turn   12° palm  -0.0 cm tips 0.9 0.9 0.9 1.0 rim 46.0 elbow -26
+before pf coffee carry      bend  63° side   61° turn   16° palm  -0.7 cm tips 1.4 2.2 2.2 1.2 rim 50.4 elbow -25
+after  pf coffee walk       bend  13° side   -2° turn   11° palm  -0.0 cm tips 0.9 0.9 0.9 1.0 rim 43.6 elbow -26
+after  pf coffee walk-b     bend  14° side    7° turn    8° palm  -0.0 cm tips 0.9 0.9 0.9 1.0 rim 42.8 elbow -26
+after  pf coffee raise      bend  13° side   -5° turn    7° palm  -0.0 cm tips 1.0 0.9 0.9 0.9 rim 24.7 elbow -23
+after  pf coffee sip        bend  16° side  -12° turn  -17° palm  -0.0 cm tips 1.0 0.9 0.9 0.9 rim 0.0 elbow -12
+before pf coffee sip        bend  53° side  -39° turn   23° palm  -0.6 cm tips 2.1 1.4 -0.4 -0.9 rim 15.3 elbow -19
+after  pf coffee seated     bend  14° side    6° turn   14° palm  -0.0 cm tips 0.9 0.9 0.9 1.0 rim 41.8 elbow -23
+after  pf coffee seated-sip bend  15° side  -10° turn  -17° palm  -0.0 cm tips 1.0 0.9 0.9 0.9 rim 0.0 elbow -12
+after  pf water  carry      bend  13° side    3° turn    9° palm  -0.0 cm tips 0.9 0.9 0.9 1.0 rim 44.3 elbow -26
+before pf water  carry      bend  63° side   61° turn   16° palm  -0.4 cm tips 1.7 2.5 2.5 1.5 rim 48.5 elbow -25
+after  pf water  walk       bend  12° side    0° turn   12° palm  -0.0 cm tips 0.9 0.9 0.9 1.0 rim 42.2 elbow -26
+after  pf water  walk-b     bend  16° side    9° turn    8° palm  -0.0 cm tips 0.9 0.9 0.9 1.0 rim 40.9 elbow -26
+after  pf water  raise      bend  14° side   -4° turn   10° palm  -0.0 cm tips 0.9 0.9 0.9 1.0 rim 39.4 elbow -25
+after  pf water  sip        bend  13° side    3° turn  -13° palm  -0.0 cm tips 0.9 0.9 0.9 1.0 rim 0.0 elbow -10
+before pf water  sip        bend  52° side  -39° turn   28° palm  -0.3 cm tips 1.9 1.2 0.0 0.8 rim 15.3 elbow -17
+after  pf water  seated     bend  14° side    7° turn   12° palm  -0.0 cm tips 0.9 0.9 0.9 1.0 rim 39.7 elbow -23
+after  pf water  seated-sip bend  13° side    5° turn  -12° palm  -0.0 cm tips 0.9 0.9 0.9 1.0 rim 0.0 elbow -10
+after  pf packet           R bend  10° side    4° turn   16° off 0.0 cm tips 0.0 -0.0 -0.0 -0.0 -0.0 elbow -25 | thumb 0 mm at -42 mm
+after  pf packet-walk      R bend   9° side    1° turn   23° off 0.0 cm tips 0.0 -0.0 -0.0 -0.0 -0.0 elbow -23 | thumb 0 mm at -44 mm
+after  pf box              R bend  16° side  -11° turn   77° off 0.0 cm tips 0.0 -0.0 -0.0 -0.0 -0.0 elbow -26 | thumb 0 mm at -53 mm
+after  pf box-seated       R bend  22° side  -13° turn   79° off 0.0 cm tips 0.0 -0.0 -0.0 -0.0 -0.0 elbow -24 | thumb 0 mm at -53 mm
+after  pf chip             R bend  10° side   10° turn   58° off 0.0 cm tips -1.0 -0.0 -0.0 0.9 0.0 elbow -16 | L bend  11° side   -0° turn  -15° off 0.0 cm tips 0.0 -0.0 -0.0 -0.0 -0.0 elbow -25 | thumb 0 mm at -46 mm
+after  pf chip-seated      R bend  15° side   11° turn   62° off 0.0 cm tips -1.0 -0.0 -0.0 0.9 0.0 elbow -16 | L bend  11° side    1° turn  -16° off 0.0 cm tips 0.0 -0.0 -0.0 -0.0 -0.0 elbow -24 | thumb 0 mm at -46 mm
+after  pf burger           R bend  13° side   -0° turn    9° off 0.0 cm tips 0.9 0.9 0.9 0.9 0.9 elbow -26
+after  pf burger-bite      R bend  19° side  -11° turn   72° off 0.0 cm tips 0.9 1.1 0.9 0.9 0.9 elbow -15
+after  pf burger-seated    R bend  18° side  -11° turn   71° off 0.0 cm tips 0.9 1.1 0.9 0.9 0.9 elbow -15
+after  pf light            R bend   7° side    3° turn   70° off 0.0 cm tips 4.1 1.9 3.1 5.5 8.6 elbow -21 | L bend  33° side  -21° turn  -79° off 0.0 cm tips 1.7 1.3 1.0 1.0 0.9 elbow -5
+after  pf cigarette        R bend   5° side   -1° turn   63° off 0.0 cm tips 4.1 1.9 3.1 5.5 8.6 elbow -14
+after  pf cigarette-walk   R bend   6° side   -0° turn   67° off 0.0 cm tips 5.6 1.9 3.1 5.5 8.6 elbow -14
+after  pf cigarette-seated R bend   5° side    2° turn   61° off 0.0 cm tips 4.6 1.9 3.1 5.5 8.6 elbow -12
+after  pf draw             R bend  29° side   -0° turn   26° off 0.0 cm tips 4.1 1.9 3.1 5.5 8.6 elbow -21
+after  pf bike             R bend  14° side   -7° turn  -39° off 0.0 cm tips 1.5 0.9 0.9 0.9 1.0 elbow -19 | L bend  12° side   -6° turn   38° off 0.0 cm tips 1.3 1.1 0.9 0.9 0.9 elbow -19
+after  pf rod              R bend  15° side   -9° turn   23° off 0.0 cm tips 1.3 1.1 0.9 0.9 0.9 elbow -25 | L bend  18° side  -14° turn  -65° off 0.0 cm tips 0.9 1.2 0.9 0.9 0.9 elbow -18
+after  pm coffee carry      bend  13° side    4° turn   11° palm  -0.0 cm tips 0.9 0.9 0.9 1.0 rim 49.4 elbow -30
+before pm coffee carry      bend  67° side   66° turn   10° palm  -1.0 cm tips 1.5 2.7 2.7 1.5 rim 62.0 elbow -29
+after  pm coffee walk       bend  14° side    7° turn    7° palm  -0.0 cm tips 0.9 0.9 0.9 0.9 rim 46.8 elbow -30
+after  pm coffee walk-b     bend  17° side   13° turn   11° palm  -0.0 cm tips 0.9 0.9 0.9 1.0 rim 46.5 elbow -23
+after  pm coffee raise      bend  16° side  -10° turn    1° palm  -0.0 cm tips 0.9 0.9 0.9 0.9 rim 25.9 elbow -29
+after  pm coffee sip        bend  14° side  -13° turn  -28° palm  -0.0 cm tips 0.9 0.9 0.9 0.9 rim 0.0 elbow -15
+before pm coffee sip        bend  26° side  -25° turn   -7° palm  -0.9 cm tips 2.5 1.7 -0.0 -1.0 rim 27.2 elbow -30
+after  pm coffee seated     bend  15° side    9° turn   10° palm  -0.0 cm tips 0.9 0.9 0.9 0.9 rim 52.4 elbow -29
+after  pm coffee seated-sip bend  16° side  -11° turn  -26° palm  -0.0 cm tips 0.9 0.9 0.9 0.9 rim 0.0 elbow -16
+after  pm water  carry      bend  14° side    5° turn   11° palm  -0.0 cm tips 0.9 0.9 0.9 1.0 rim 47.1 elbow -30
+before pm water  carry      bend  66° side   65° turn    9° palm  -0.7 cm tips 1.8 3.0 3.0 1.8 rim 59.0 elbow -30
+after  pm water  walk       bend  15° side    8° turn    8° palm  -0.0 cm tips 0.9 0.9 0.9 0.9 rim 44.8 elbow -30
+after  pm water  walk-b     bend  17° side   14° turn   10° palm  -0.0 cm tips 0.9 0.9 0.9 1.0 rim 43.7 elbow -24
+after  pm water  raise      bend  13° side   -4° turn   10° palm  -0.0 cm tips 0.9 0.9 0.9 0.9 rim 41.8 elbow -31
+after  pm water  sip        bend  13° side   -1° turn  -20° palm  -0.0 cm tips 0.9 0.9 0.9 0.9 rim 0.0 elbow -12
+before pm water  sip        bend  30° side  -28° turn   -1° palm  -0.5 cm tips 2.3 1.5 0.4 0.8 rim 27.3 elbow -29
+after  pm water  seated     bend  13° side    0° turn   14° palm  -0.0 cm tips 0.9 0.9 0.9 1.0 rim 50.4 elbow -29
+after  pm water  seated-sip bend  12° side    0° turn  -19° palm  -0.0 cm tips 0.9 0.9 0.9 0.9 rim 0.0 elbow -13
+after  pm packet           R bend  13° side    5° turn    7° off 0.0 cm tips -0.0 -0.0 -0.0 -0.0 -0.0 elbow -29 | thumb 0 mm at -48 mm
+after  pm packet-walk      R bend  13° side    5° turn    8° off 0.0 cm tips -0.0 -0.0 -0.0 -0.0 -0.0 elbow -28 | thumb 0 mm at -49 mm
+after  pm box              R bend  14° side  -11° turn   78° off 0.0 cm tips -0.1 -0.0 -0.0 -0.0 -0.0 elbow -29 | thumb -1 mm at -58 mm
+after  pm box-seated       R bend  16° side  -12° turn   79° off 0.0 cm tips -0.1 -0.0 -0.0 -0.0 -0.0 elbow -29 | thumb -1 mm at -58 mm
+after  pm chip             R bend   9° side    9° turn   57° off 0.0 cm tips -0.7 -0.0 -0.0 1.1 -0.5 elbow -18 | L bend  13° side    1° turn   -1° off 0.0 cm tips -0.0 -0.0 -0.0 -0.0 -0.0 elbow -29 | thumb 0 mm at -51 mm
+after  pm chip-seated      R bend   8° side    8° turn   53° off 0.0 cm tips -0.7 -0.0 -0.0 1.1 -0.5 elbow -19 | L bend  13° side    0° turn    2° off 0.0 cm tips -0.0 -0.0 -0.0 -0.0 -0.0 elbow -30 | thumb 0 mm at -53 mm
+after  pm burger           R bend  12° side    0° turn    7° off 0.0 cm tips 0.9 0.9 0.9 0.9 0.9 elbow -31
+after  pm burger-bite      R bend  19° side  -12° turn   72° off 0.0 cm tips 0.9 1.0 1.0 0.9 0.9 elbow -17
+after  pm burger-seated    R bend  19° side  -12° turn   72° off 0.0 cm tips 0.9 1.0 1.0 0.9 0.9 elbow -17
+after  pm light            R bend   3° side    1° turn   66° off 0.0 cm tips 4.7 2.0 3.2 6.3 9.2 elbow -24 | L bend  30° side  -20° turn  -79° off 0.0 cm tips 0.9 1.0 1.4 1.3 0.9 elbow -6
+after  pm cigarette        R bend   3° side    1° turn   53° off 0.0 cm tips 4.7 2.0 3.2 6.3 9.2 elbow -19
+after  pm cigarette-walk   R bend   4° side    2° turn   46° off 0.0 cm tips 6.3 2.0 3.2 6.3 9.2 elbow -14
+after  pm cigarette-seated R bend   1° side    1° turn   57° off 0.0 cm tips 6.0 2.0 3.2 6.3 9.2 elbow -18
+after  pm draw             R bend  20° side   -3° turn   27° off 0.0 cm tips 4.7 2.0 3.2 6.3 9.2 elbow -25
+after  pm bike             R bend  14° side   -7° turn  -42° off 0.0 cm tips 0.9 0.9 0.9 0.9 0.9 elbow -25 | L bend  16° side  -11° turn   51° off 0.0 cm tips 0.9 0.9 0.9 0.9 0.9 elbow -27
+after  pm rod              R bend  13° side   -1° turn   15° off 0.0 cm tips 0.9 0.9 0.9 0.9 0.9 elbow -30 | L bend  17° side  -12° turn  -49° off 0.0 cm tips 0.9 0.9 0.9 0.9 0.9 elbow -28
+Hands passed; the replaced pose fails 20 of the same limits
+
+node lab/cabinHands.test.mjs
+pf straight            L wheel miss 0.0 bend 11° side  -7° turn  -1° tips 1.1 0.8 0.8 0.9 | R wheel miss 0.0 bend 12° side  -7° turn   0° tips 1.1 0.8 0.8 0.9
+pf left                L wheel miss 0.0 bend 12° side  -2° turn -24° tips 1.1 0.8 0.8 0.9 | R wheel miss 0.0 bend 11° side  -8° turn -36° tips 1.1 0.8 0.8 0.9
+pf right               L wheel miss 0.0 bend 11° side  -8° turn  37° tips 1.1 0.8 0.8 0.9 | R wheel miss 0.0 bend 14° side -10° turn  28° tips 0.8 0.8 0.8 1.0
+pf arms 0.493 m, lengthened 1.03 times; largest skin offset 1.46 m
+pf lock to lock: an elbow moves at most 1.3 cm a frame
+pf coffee hold         L wheel miss 0.0 bend 12° side  -8° turn  -2° tips 1.1 0.8 0.8 0.9 | R prop  miss 0.0 bend 20° side -14° turn  32° tips 1.1 0.9 0.8 0.8
+pf coffee sip          L wheel miss 0.0 bend 15° side -11° turn  -5° tips 1.1 0.8 0.8 0.9 | R prop  miss 0.0 bend 14° side  -7° turn -31° tips 0.9 0.8 0.9 0.9
+pf water hold          L lid   miss 0.0 bend 17° side -15° turn -32° tips 1.2 0.8 0.8 0.8 | R prop  miss 0.0 bend 23° side -16° turn  29° tips 1.0 0.8 0.9 0.9
+pf water sip           L lid   miss 0.0 bend 18° side -13° turn -49° tips 1.2 0.8 0.8 0.8 | R prop  miss 0.0 bend 12° side  -1° turn -19° tips 0.8 0.8 0.9 1.0
+pf chip                L wheel miss 0.0 bend 16° side -15° turn -18° tips 1.1 0.8 0.8 0.9 | R prop  miss 0.0 bend  7° side   7° turn  61° tips -0.0 -0.0 0.8 0.0
+pf burger              L wheel miss 0.0 bend 17° side -16° turn -16° tips 1.1 0.8 0.8 0.9 | R prop  miss 0.0 bend 17° side -11° turn  25° tips 0.9 0.8 0.9 0.9
+pf bite                L wheel miss 0.0 bend 16° side -15° turn -15° tips 1.1 0.8 0.8 0.9 | R prop  miss 0.0 bend 20° side -11° turn  77° tips 1.0 0.9 0.9 0.8
+pf bite {
+  top: 0.7395081184011156,
+  gap: 0.0018644150543669696,
+  scale: 0.9672300220485512
+}
+pf arm on door         L sill  miss 0.0 bend  4° side   1° turn   2° tips  | R wheel miss 0.0 bend 16° side -14° turn  19° tips 1.1 0.8 0.8 0.9
+pf lighting            L smoke miss 0.0 bend 26° side -14° turn -86° tips 1.8 3.0 5.2 8.2 | R lighter miss 0.0 bend 18° side -12° turn  41° tips 1.2 1.0 1.0 0.8
+pf cigarette           L smoke miss 0.0 bend  7° side   6° turn -29° tips 1.8 3.0 5.2 8.2 | R wheel miss 0.0 bend 14° side -11° turn   5° tips 1.1 0.8 0.8 0.9
+pf drawing             L smoke miss 0.0 bend  7° side   1° turn -50° tips 1.8 3.0 5.2 8.2 | R wheel miss 0.0 bend 14° side -12° turn  11° tips 1.1 0.8 0.8 0.9
+pf leaning out         L ledge miss 0.0 bend 14° side -12° turn  32° tips  | R across miss 0.4 bend 27° side  -1° turn  31° tips 1.0 0.8 0.7 0.5
+pf back inside         L wheel miss 0.0 bend 14° side -12° turn  -8° tips 1.1 0.8 0.8 0.9 | R wheel miss 0.0 bend 16° side -15° turn  16° tips 1.1 0.8 0.8 0.9
+pm straight            L wheel miss 0.0 bend 21° side -21° turn -19° tips 0.8 0.9 0.9 0.9 | R wheel miss 0.0 bend 21° side -21° turn  22° tips 0.8 0.9 0.9 0.9
+pm left                L wheel miss 0.0 bend 18° side -12° turn -32° tips 0.9 0.9 0.8 0.8 | R wheel miss 0.0 bend 14° side -14° turn -72° tips 0.8 0.9 0.9 0.9
+pm right               L wheel miss 0.0 bend 14° side -14° turn  70° tips 0.8 0.9 0.9 0.9 | R wheel miss 0.0 bend 18° side -12° turn  27° tips 0.9 0.9 0.8 0.8
+pm arms 0.557 m, lengthened 1.00 times; largest skin offset 1.34 m
+pm lock to lock: an elbow moves at most 3.0 cm a frame
+pm coffee hold         L wheel miss 0.0 bend 21° side -21° turn -22° tips 0.8 0.9 0.9 0.9 | R prop  miss 0.0 bend 21° side -15° turn  46° tips 0.9 0.9 0.8 0.8
+pm coffee sip          L wheel miss 0.0 bend 21° side -21° turn -22° tips 0.8 0.9 0.9 0.9 | R prop  miss 0.0 bend 15° side -10° turn -37° tips 0.8 0.9 0.9 0.9
+pm water hold          L lid   miss 0.0 bend 17° side -15° turn -35° tips 0.9 0.9 0.9 0.9 | R prop  miss 0.0 bend 22° side -16° turn  44° tips 0.8 0.8 0.9 0.9
+pm water sip           L lid   miss 0.0 bend 18° side -13° turn -56° tips 0.9 0.9 0.9 0.9 | R prop  miss 0.0 bend 12° side  -2° turn -25° tips 0.8 0.9 0.9 1.0
+pm chip                L wheel miss 0.0 bend 19° side -19° turn -20° tips 0.8 0.9 0.9 0.9 | R prop  miss 0.0 bend  6° side   1° turn  51° tips -0.0 -0.0 1.0 -0.5
+pm burger              L wheel miss 0.0 bend 23° side -23° turn -21° tips 0.8 0.9 0.9 0.9 | R prop  miss 0.0 bend 18° side -12° turn  40° tips 0.8 0.8 0.9 0.9
+pm bite                L wheel miss 0.0 bend 23° side -23° turn -22° tips 0.8 0.9 0.9 0.9 | R prop  miss 0.0 bend 20° side -12° turn  77° tips 0.9 0.9 0.9 0.8
+pm bite {
+  top: 0.7518078154857442,
+  gap: 0.001864415073135983,
+  scale: 0.9672300220485512
+}
+pm arm on door         L sill  miss 0.0 bend  6° side  -4° turn  -8° tips  | R wheel miss 0.0 bend 23° side -23° turn  25° tips 0.8 0.9 0.9 0.9
+pm lighting            L smoke miss 0.0 bend 25° side -15° turn -84° tips 1.9 3.0 5.8 8.5 | R lighter miss 0.0 bend 17° side -12° turn  51° tips 0.9 1.2 1.1 0.9
+pm cigarette           L smoke miss 0.0 bend  7° side   7° turn -28° tips 1.9 3.0 5.8 8.5 | R wheel miss 0.0 bend 18° side -18° turn  19° tips 0.8 0.9 0.9 0.9
+pm drawing             L smoke miss 0.0 bend  7° side   0° turn -52° tips 1.9 3.0 5.8 8.5 | R wheel miss 0.0 bend 19° side -19° turn  20° tips 0.8 0.9 0.9 0.9
+pm leaning out         L ledge miss 0.0 bend 14° side -12° turn  36° tips  | R across miss 0.0 bend 27° side -13° turn  32° tips 0.9 0.9 0.8 0.8
+pm back inside         L wheel miss 0.0 bend 22° side -22° turn -21° tips 0.8 0.9 0.9 0.9 | R wheel miss 0.0 bend 21° side -21° turn  22° tips 0.8 0.9 0.9 0.9
+What the cabin hands replaced fails: the chosen character is not in the seat; on foot, skin offsets of 310904 m reach the GPU
+Cabin hands passed
+
+node lab/gearHands.mjs (REVIEW enabled, also passed via npm run lab:gear-hands with bundled Chromium)
+surf {
+  key: 'f01',
+  miss: 2.2887833992611187e-16,
+  surface: 0.004191112574744544,
+  bend: 22.25180205103903,
+  side: 17.708944578559702
+}
+surf { calls: 555, triangles: 1504347 }
+dog {
+  key: 'm05',
+  miss: 2.237726045655905e-16,
+  surface: 0.004249718080164465,
+  bend: 18.421253807931507,
+  side: 12.766432012911112
+}
+dog { calls: 675, triangles: 1758297 }
+angler {
+  key: 'f02',
+  miss: 1.1188630228279524e-16,
+  surface: 0.0059527356510424845,
+  bend: 36.24316896336959,
+  side: 12.39959078643007
+}
+angler { calls: 361, triangles: 1071786 }
+paddle {
+  key: 'f05',
+  miss: 1.1102230246251565e-16,
+  surface: 0.0015824686880766482,
+  bend: 15.188598845096838,
+  side: 12.839503132049705
+}
+paddle { calls: 131, triangles: 497218 }
+rod-pf {
+  key: 'pf',
+  miss: 2.2228841655759984e-16,
+  surface: 0.0022616173546064293,
+  bend: 18.26441502091475,
+  side: 12.98798997236126
+}
+rod-pf { calls: 66, triangles: 710176 }
+rod-pm {
+  key: 'pm',
+  miss: 5.721958498152797e-17,
+  surface: 0.0022615338566286517,
+  bend: 17.94331274083376,
+  side: 12.448294339778505
+}
+rod-pm { calls: 66, triangles: 705316 }
+
+node lab/firstLook.mjs
+loading { body: 0, avatars: 0 }
+second-first { body: 0, avatars: 1 }
+late-first { body: 0, avatars: 1 }
+sip pm { active: 'pm', attached: true, gap: 6.938893903907228e-18 }
+switching { body: 0, avatars: 1 }
+switched { body: 0, avatars: 1 }
+sip m05 { active: 'm05', attached: true, gap: 0 }
+custom { body: 8, avatars: 0 }
+custom-kept { body: 8, avatars: 0 }
+back { body: 0, avatars: 1 }
+cup to packet { rotation: 0.9999999999999999, gap: 0 }
+failed { body: 8, avatars: 0 }
+First look passed
+
+node lab/getOut.mjs
+pm highway out: 2.9 cm headroom, hips at -0.39,0.57,0.08, largest step 6.6 cm in 75 frames
+  a hand on the door for 4 frames of the first half and 14 of the second
+pf highway out: 18.9 cm headroom, hips at -0.39,0.55,0.08, largest step 6.4 cm in 75 frames
+  a hand on the door for 3 frames of the first half and 7 of the second
+pm highway in: 2.7 cm headroom, hips at -0.39,0.58,0.08, largest step 6.5 cm in 75 frames
+  a hand on the door for 8 frames of the first half and 4 of the second
+pf highway in: 18.7 cm headroom, hips at -0.39,0.55,0.08, largest step 6.3 cm in 75 frames
+  a hand on the door for 8 frames of the first half and 3 of the second
+pm sand out: 2.4 cm headroom, hips at -0.39,0.58,0.08, largest step 7.9 cm in 75 frames
+  a hand on the door for 4 frames of the first half and 18 of the second
+pf sand out: 18.4 cm headroom, hips at -0.39,0.56,0.08, largest step 7.2 cm in 75 frames
+  a hand on the door for 3 frames of the first half and 18 of the second
+pm sand in: 2.6 cm headroom, hips at -0.39,0.58,0.08, largest step 7.6 cm in 75 frames
+  a hand on the door for 15 frames of the first half and 4 of the second
+pf sand in: 18.5 cm headroom, hips at -0.39,0.55,0.08, largest step 6.9 cm in 75 frames
+  a hand on the door for 15 frames of the first half and 3 of the second
+pf district out: 18.9 cm headroom, hips at -0.39,0.55,0.08, largest step 6.4 cm in 75 frames
+  a hand on the door for 3 frames of the first half and 9 of the second
+pm district out: 3.0 cm headroom, hips at -0.39,0.57,0.08, largest step 6.6 cm in 75 frames
+  a hand on the door for 4 frames of the first half and 14 of the second
+pm district in: 2.7 cm headroom, hips at -0.40,0.58,0.08, largest step 6.5 cm in 75 frames
+  a hand on the door for 9 frames of the first half and 5 of the second
+pf district in: 18.6 cm headroom, hips at -0.40,0.55,0.08, largest step 6.2 cm in 75 frames
+  a hand on the door for 8 frames of the first half and 3 of the second
+Getting out and in passed
+
+node lab/rocketbox.test.mjs
+Rocketbox passed: 10 avatars, 10065882 bytes; 8 clips, 528884 bytes
+
+node lab/community.mjs
+54 locals, 23293 clearance stations, 108 conversations and saved outings, transformed walk fixture passed
+
+node lab/publicWharf.mjs
+{ length: 360.7, low: false, triangles: 44806 }
+{ length: 360.7, low: true, triangles: 17992 }
+{ length: 52, low: false, triangles: 7816 }
+{ length: 52, low: true, triangles: 3482 }
+{ low: false, trianglesPerLamp: 854 }
+{ low: true, trianglesPerLamp: 408 }
+
+node lab/bayLife.mjs
+{ low: false, actors: 57, step: 1.0426640047990232 }
+{ low: true, actors: 46, step: 1.0426640047990232 }
+Monterey inlet and shifted layout {
+  shore: 32.687477332453014,
+  terrain: 38.08462419402327,
+  pair: 4.988574736192287,
+  speed: 2.240707930965866
+}
+
+node lab/outings.mjs
+Portrait topology, reverse steps, excursions, fishing and swell checks passed

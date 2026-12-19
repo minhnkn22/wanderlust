@@ -69,8 +69,36 @@ const step = (page, n = 1, ms = 33) => page.evaluate(([n, ms]) => window.labStep
 // Long enough for eased hands and eyes to arrive.
 const settle = (page) => step(page, 8, 100)
 const view = async (page, name) => {
-  await page.evaluate(() => ((window.labDraw = true), window.labStep(1, 0), (window.labDraw = false)))
+  await page.evaluate(() => ((window.labDraw = true), window.labEval('renderView();0'), (window.labDraw = false)))
   await page.screenshot({ path: `${review}/${name}.png` })
+}
+// Project the visible bun and fillings through the driver's actual camera.
+// Measure the nearest mesh vertex to the lips independently of the grip target.
+async function bite(page, who) {
+  const { top, gap, scale } = await run(page, `(() => {
+    let burger
+    inside.root.traverse(o => { if (o.visible && o.userData.hold?.high) burger = o })
+    const lips = inside.figure.mouth(new T.Vector3())
+    burger.updateWorldMatrix(true, true)
+    camera.updateMatrixWorld()
+    const p = new T.Vector3()
+    burger.parent.localToWorld(lips)
+    let top = 1, gap = Infinity
+    burger.traverse(o => {
+      if (!o.isMesh) return
+      const pos = o.geometry.attributes.position
+      for (let i = 0; i < pos.count; i++) {
+        p.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld)
+        gap = Math.min(gap, p.distanceTo(lips))
+        p.project(camera)
+        if (Math.abs(p.z) < 1 && Math.abs(p.x) < 1) top = Math.min(top, (1 - p.y) / 2)
+      }
+    })
+    return { top, gap, scale: burger.scale.x }
+  })()`)
+  console.log(who, 'bite', { top, gap, scale })
+  assert(top > 0.66 && top < 0.95 && scale > 0.9, 'a full burger stays visible below the dashboard')
+  assert(gap < 0.01, 'the bun meets the lips')
 }
 const steer = (page, turn) => page.evaluate((t) => (window.labTurn = t), turn)
 const become = async (page, who, ready) => {
@@ -174,6 +202,7 @@ try {
         // Start eating on the built body, then let the avatar arrive mid-action.
         // Its first seated frame must place the food before another frame runs.
         if (kind === 'food') await become(page, 'classic', false)
+        if (kind === 'meal') await run(page, 'pack.bites=0')
         await run(page, `pack.${kind}=2;store.use('${kind}');0`)
         if (kind === 'food') {
           await step(page)
@@ -184,6 +213,7 @@ try {
         for (const [name, pct] of steps) {
           for (let i = 0; i < 400 && (await run(page, 'store.action?.pct ?? 1')) < pct; i++) await step(page, 1, 100)
           await measure(name, kind)
+          if (name === 'bite') await bite(page, who)
         }
         for (let i = 0; i < 400 && (await run(page, '!!store.action')); i++) await step(page, 8, 100)
         await settle(page)
