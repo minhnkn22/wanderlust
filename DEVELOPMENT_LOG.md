@@ -4,6 +4,8 @@
 
 **Malibu One · 19 December.** [Road replay and timing](docs/malibu-traffic.md) reached Fort Point with no recoveries and positive needs throughout. A real-time Moonbucks to pier run completed with 12 stalls over 100 ms on M2. [Counter and camera](docs/malibu-contact.md) passed in the assembled game. Build remains off the live site pending review. Claude authentication failed before the reviewer could start.
 
+**Malibu shore · 19 December.** [Wet sand, foam and reflection study](docs/malibu-shore.md) on the existing tide field. The integrated beach walk passed after measuring the waterline crossing and waiting for the door. Terrain now uses 16 samplers at peak. Pending review and release.
+
 Wired the shared driver seat eye path into the first-person camera and integrated the clerk’s reach and release from b235cbd. The assembled cabin test passed both 121-angle sweeps, exterior return, wheel and drink checks, fallback and the two-item order with a single charge. [Views and limits](docs/malibu-contact.md).
 
 [Long-drive service planning](docs/malibu-needs.md) uses the café restroom and revisits shopping plans. The [recovery trace](docs/malibu-traffic.md) identifies the original contact during a motel exit and a queued green light. Both changes reuse the existing driver, inventory and traffic models. The first replay passed both original stations without a recovery. A separate real-time Malibu lab retains the ordinary renderer and clock. Full-trip results and release status follow verification.
