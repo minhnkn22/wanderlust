@@ -123,7 +123,11 @@ func _spawn(key: String, parent: Node3D, spec: Dictionary) -> Dictionary:
 	var anim := root.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	for action in anim.get_animation_list():
-		if not action.begins_with("Drive") and not action.ends_with("Sip"):
+		if (
+			action not in ["Serve", "Pickup"]
+			and not action.begins_with("Drive")
+			and not action.ends_with("Sip")
+		):
 			anim.get_animation(action).loop_mode = Animation.LOOP_LINEAR
 	var cup := root.find_child("Coffee", true, false) as Node3D
 	if cup:
@@ -162,8 +166,9 @@ func update_people(game, delta: float):
 	var driving: bool = game.driving
 	var first: bool = game.driver_view if driving else game.get("first_person") == true
 	var drinking: bool = "sip_time" in game and game.sip_time > 0
-	var coffee: bool = game.sips > 0 or drinking
-	player.cup.visible = coffee
+	var collecting: bool = game.get("taking_cup") == true
+	var coffee: bool = (game.sips > 0 or drinking) and not game.get("pickup_time")
+	player.cup.visible = coffee or collecting
 	body.visible = true
 	for mesh in player.head:
 		mesh.visible = not first
@@ -183,7 +188,10 @@ func update_people(game, delta: float):
 				action = "Run"
 		if coffee:
 			action += "Cup"
-	if drinking:
+	if collecting:
+		action = "Pickup"
+		fraction = 1.0 - game.pickup_time / game.counter.pickup
+	elif drinking:
 		action = "DriveSip" if driving else ("SitSip" if game.seated else "IdleSip")
 		fraction = 1.0 - game.sip_time / catalog.sipSeconds
 	_play(player, action, delta, distance, fraction)
@@ -221,7 +229,21 @@ func _update_crew(actor: Dictionary, eye: Vector3, feet: Vector3, dt: float):
 		if node.visible:
 			_play(actor, "Idle" if talking or actor.wait > 0 else "Walk", dt, before.distance_to(node.position) / spec.scale)
 	elif node.visible:
-		if spec.has("period"):
+		if spec.get("serve", false) and "counter" in session:
+			actor.cup.visible = session.order == "paid" or (
+				session.pickup_time > 0 and not session.taking_cup
+			)
+			if session.serve_time > 0:
+				_play(actor, "Serve", dt, 0, 1.0 - session.serve_time / session.counter.serve)
+			else:
+				_play(actor, "Idle", dt)
+				# Stay put even on a fresh load with no previous animation.
+				if actor.cup.visible:
+					var rest := Transform3D(
+						Basis(Vector3.UP, session.counter.yaw), _point(session.counter.rest)
+					)
+					actor.cup.global_transform = session.road.shop * rest
+		elif spec.has("period"):
 			actor.cup.visible = true
 			var pct: float = fmod(elapsed + 1.4, spec.period) / catalog.sipSeconds
 			if pct < 1:

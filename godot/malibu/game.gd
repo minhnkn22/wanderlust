@@ -57,6 +57,12 @@ var bag := false
 var running := false
 var receipt := ""
 var order := ""
+var counter: Dictionary
+var serve_time := 0.0
+var pickup_time := 0.0
+var taking_cup: bool:
+	get:
+		return pickup_time > 0 and pickup_time < counter.pickup
 var sip_time := 0.0
 var charging := false
 var charge_from := 0.0
@@ -84,6 +90,7 @@ func setup(layout: Dictionary):
 	route = layout
 	assert(route.version == 1 and route.samples.size() == route.end - route.start + 1)
 	road = Road.new(route)
+	counter = JSON.parse_string(FileAccess.get_file_as_string("res://data/people-counter.json"))
 	add_child(car)
 	add_child(camera)
 	camera.near = 0.04
@@ -150,6 +157,8 @@ func preset(index: int):
 	snacks = 2
 	quarters = 12
 	order = ""
+	serve_time = 0
+	pickup_time = 0
 	receipt = ""
 	sips = 0
 	sip_time = 0
@@ -192,6 +201,8 @@ func clear_foot(p: Vector3) -> bool:
 
 
 func board():
+	if pickup_time > 0:
+		return
 	if charging:
 		notify("Charging · E to unplug")
 		return
@@ -260,7 +271,7 @@ func sit(seat: Dictionary):
 
 
 func interaction() -> String:
-	if driving or lift > 0:
+	if driving or lift > 0 or pickup_time > 0:
 		return ""
 	if seated:
 		return "stand"
@@ -302,14 +313,20 @@ func interact():
 			return
 		cash -= cost
 		order = "paid"
+		serve_time = counter.serve
 		receipt = (
 			"%s · %s · $%.2f" % [route.destinations.shop.name, route.goods.coffee[0], cost / 100.0]
 		)
 		notify(receipt)
 	elif choice == "pickup":
+		if not clear_path(road.shop * Road.vector(counter.position)):
+			return
+		# The third E owns the single transfer, even if the clerk is
+		# still serving. The pose can resume without replaying a sale.
 		order = ""
 		sips = 3
-		notify("Cold brew · 3 sips")
+		pickup_time = counter.pickup
+		vertical = 0
 	elif choice == "plug":
 		charge_from = battery
 		charge_duration = ceil(3 + (100 - battery) * 0.36)
@@ -365,13 +382,14 @@ func use_supply(code: int):
 
 
 func sip():
-	if sips <= 0 or sip_time > 0:
+	if sips <= 0 or sip_time > 0 or pickup_time > 0:
 		return
 	sip_time = route.goods.coffee[3]
 	notify(route.goods.coffee[2])
 
 
 func tick(dt: float):
+	serve_time = maxf(0, serve_time - dt)
 	if sip_time > 0:
 		sip_time = maxf(0, sip_time - dt)
 		if sip_time == 0:
@@ -493,6 +511,25 @@ func walk(dt: float, f: float, right: float, run: bool):
 	feet.y = road.floor_y(feet, foot_s) + lift
 
 
+# Walk the last step into the same pose used to solve the receiving arm.
+# Until pickup is requested the player can leave and return freely.
+func collect(dt: float):
+	var target: Vector3 = road.shop * Road.vector(counter.position)
+	var before := feet
+	feet = feet.move_toward(target, dt * 1.48)
+	walking = before != feet
+	running = false
+	if walking:
+		foot_s = road.project(feet, foot_s)
+	var heading_at_counter: float = road.shop.basis.get_euler().y + counter.yaw - PI
+	facing = rotate_toward(facing, heading_at_counter, dt * 10)
+	var ready: bool = serve_time <= counter.serve * (1.0 - counter.settled)
+	if feet == target and ready and absf(angle_difference(facing, heading_at_counter)) < 0.0001:
+		pickup_time = maxf(0, pickup_time - dt)
+		if pickup_time == 0:
+			notify("Cold brew · 3 sips")
+
+
 func step(dt: float, forward := 0.0, right := 0.0, fast := false, brake := false):
 	if paused or dt <= 0:
 		return
@@ -500,6 +537,8 @@ func step(dt: float, forward := 0.0, right := 0.0, fast := false, brake := false
 	var cap := flow.update(self, dt)
 	if driving:
 		drive(dt, forward, -right, brake, cap)
+	elif pickup_time > 0:
+		collect(dt)
 	else:
 		walk(dt, forward, right, fast)
 	tick(dt)
@@ -570,6 +609,18 @@ func refresh():
 		eye.y = maxf(feet.y + 0.32, eye.y)
 	camera.position = eye
 	camera.rotation = Vector3(tilt, angle, 0)
+	if not driving and not seated and not first_person and absf(foot_s - road.shop_s) < 5:
+		# Ease past the receiving shoulder on approach. Turning away
+		# hands the entire view back to the normal walking boom.
+		var till := Road.local_point(road.shop, route.shop.counter)
+		var close := 1.0 - smoothstep(0.55, 1.7, feet.distance_to(till))
+		var turn := angle_difference(road.shop.basis.get_euler().y - PI / 2, angle)
+		var weight := close * (1.0 - smoothstep(0.0, 1.3, absf(turn)))
+		if weight > 0:
+			var side := Transform3D(Basis.IDENTITY, Road.vector(counter.eye))
+			side = side.looking_at(Road.vector(counter.rest) + Vector3.UP * 0.15)
+			side.basis = Basis(Vector3.UP, turn) * side.basis * Basis(Vector3.RIGHT, pitch + 0.11)
+			camera.transform = camera.transform.interpolate_with(road.shop * side, weight)
 	hud.visible = not capture
 	if hud.visible:
 		hud.display(self)
@@ -622,7 +673,7 @@ func press(code: int, shift := false):
 			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5:
 				if bag:
 					use_supply(code)
-				elif code == KEY_4 and sips and not shift:
+				elif code == KEY_4 and (sips or order == "paid") and not shift:
 					sip()
 				else:
 					preset(code - KEY_1 + 1)
@@ -639,7 +690,7 @@ func press(code: int, shift := false):
 			KEY_G:
 				pilot()
 			KEY_SPACE:
-				if not driving and not seated and lift == 0:
+				if not driving and not seated and lift == 0 and pickup_time == 0:
 					vertical = 3.8
 			KEY_C:
 				view = [2, 0, 3, 1][view] if driving else 1 - view
@@ -657,7 +708,7 @@ func press(code: int, shift := false):
 				assist = false
 				notify(route.destinations[destination].name + " · G to drive")
 			KEY_R:
-				if not driving and not seated and not charging:
+				if not driving and not seated and not charging and pickup_time == 0:
 					var landing := Road.local_point(car.transform, route.vehicle.landing)
 					if clear_foot(landing):
 						feet = landing
@@ -734,6 +785,8 @@ const FIELDS = [
 	"cash",
 	"receipt",
 	"order",
+	"serve_time",
+	"pickup_time",
 	"sip_time",
 	"charging",
 	"charge_from",
@@ -787,6 +840,9 @@ func load_trip(slot := "manual") -> bool:
 	file.close()
 	if not state is Dictionary or state.get("version") != 1 or not state.get("car") is Transform3D:
 		return false
+	# In the original v1 format a paid drink was already waiting and a
+	# collected one was already held. Neither needs a replay.
+	state.merge({"serve_time": 0.0, "pickup_time": 0.0})
 	for field in FIELDS:
 		if not state.has(field) or typeof(state[field]) != typeof(get(field)):
 			return false
