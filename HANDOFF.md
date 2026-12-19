@@ -2,6 +2,8 @@
 
 ## Owner backlog · 19 December 2026
 
+**Malibu One · 19 December.** [Road replay and timing](docs/malibu-traffic.md) reached Fort Point with no recoveries and positive needs throughout. A real-time Moonbucks to pier run completed with 12 stalls over 100 ms on M2. [Counter and camera](docs/malibu-contact.md) passed in the assembled game. Build remains off the live site pending review. Claude authentication failed before the reviewer could start.
+
 **Malibu One · “Go” · 19 December 2026.** Continue the approved milestone on Astra. Keep the following rows open until verified in play.
 
 - Road trip fundamentals in progress. Diagnose depleted needs, the two steered recoveries, counter handoffs and rear-view collar clipping. Verify assisted play in real time separately from the accelerated drive.

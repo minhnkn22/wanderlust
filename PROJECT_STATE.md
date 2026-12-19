@@ -19,6 +19,8 @@ Wanderlust is a free-roaming California road trip. The player chooses when to dr
 
 ## What runs
 
+**Malibu One · 19 December.** [Road replay and timing](docs/malibu-traffic.md) reached Fort Point with no recoveries and positive needs throughout. A real-time Moonbucks to pier run completed with 12 stalls over 100 ms on M2. [Counter and camera](docs/malibu-contact.md) passed in the assembled game. Build remains off the live site pending review. Claude authentication failed before the reviewer could start.
+
 - **Opening.** Character creation, Dewey Street, Bubuey's patio breakfast, Santa Monica and the highway. The default white Model Y has the FRANK plate. The character has a separate name.
 - **The drive.** Highway 1 toward Fort Point with regional scenery, optional excursions, traffic, manual handling presets and Autopilot. The guide, travel album and checkpoints invite detours. See [roadbook](lab/roadbook.md), [Central Coast](lab/central.md), [vehicle dynamics and King City](lab/roadDynamics.md).
 - **On foot.** Hotel and shop visits, meals, rest, activities, customization, personal needs and local profiles. Player progress lives in browser storage. No player's save, login or account credentials belong in this repository.
