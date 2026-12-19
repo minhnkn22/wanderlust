@@ -181,7 +181,7 @@ Try [Dune Café](/?district=sm&light=evening) and [Fog Bell Coffee](/?district=s
 
 * Walk forward with **W**. At the counter press **E** and pick the delivery. Follow the map to the named business, cross at the signal and press **E** at the receiving counter to hand over the package for **$12.50**. You can take a return parcel. There is no time limit. Press **B** for earnings, directions to the active delivery or cancellation.
 * Press **T** and search **mall**. Choose a storefront and use Directions or Fast travel. [Canyon Court in Malibu](/?district=creek&stop=barber) and [Ocean Arcade in Santa Monica](/?district=sm&stop=boutique) each have three open shops. Haircuts cost $12, color $9, tops $24, jeans $16 and sunglasses $8. Select **Pay** to commit a change. Press **8 → Wardrobe → My wardrobe** to wear a piece you own. Each colorway is a separate item.
-* A new trip starts with $50 in game currency. **Esc → Save trip** records your wallet, delivery, wardrobe and driver alongside the existing trip data. **Load trip** returns to that snapshot. Reloading the page starts a fresh trip with the latest saved driver look. Prior saves without a driver keep the current profile.
+* A new trip starts with $50 in game currency. **Esc → Save trip** records your wallet, delivery, wardrobe and driver alongside the existing trip data. **Load trip** returns to that snapshot. Reopening the main game resumes the latest stable autosave. Prior saves without a driver keep the current profile.
 * [Realism Lab results](lab/boardwalk.md) cover the captures, authoring constraints and limits of the prototype.
 
 ## Malibu at golden hour
@@ -268,7 +268,9 @@ Use **WASD** to move. Hold **arrow keys** or drag to pan continuously and tilt i
 
 On the Model Y, **F** swings a front door and animates the driver stepping through it. Near services the game favors the curb side. Elsewhere on the highway it tries the left side first. Movement or free look skips the transition. Door and limb contact is approximate. Other vehicles keep the quick transition.
 
-At Moonbucks, order a cold brew at the counter and pay. Press **4** for each of three sips. Walk with the cup, get in and look down toward the front cupholder, or take it to a pier bench. The travel bag shows remaining sips. Saving the trip keeps a partial drink. Loading resumes in the car. On Malibu Pier, use **E** near a visitor to talk or beside a bench to sit.
+At Moonbucks, order a cold brew at the counter and pay. Press **4** for each of three sips. The travel bag shows how many are left. Return to the car and look down toward the front cupholder. Malibu Pier is about 2.25 km up the road. Park, walk out onto the pier and press **E** near a visitor to talk or beside a bench to sit. Press **E** again to stand.
+
+Use **Esc → Save trip** while seated to keep your place, parked car, remaining coffee and next destination. In a normal game, saving a stable trip also refreshes automatic resume. Reopen the main game in the same browser profile to continue. If you travel farther, **Esc → Load trip** still returns to your manual save.
 
 To reproduce the customized in-game captures, run `CUSTOM_DRIVER=1 node art/light-view.mjs dist/personal stepping coldBrew tail driver passenger`. See [DATA.md](DATA.md) for the MakeHuman and Carnegie Mellon sources.
 

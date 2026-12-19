@@ -654,6 +654,9 @@ function explore() {
       localStorage.setItem(saveKey, JSON.stringify(snapshot))
       el('loadTrip').disabled = false
       el('saveTrip').textContent = 'Saved on this device'
+      // A browser quit can skip pagehide. Keep normal resume current even
+      // when the player quits from this menu before the next timed save.
+      autosave()
     } catch {
       el('saveTrip').textContent = 'Storage unavailable'
     }

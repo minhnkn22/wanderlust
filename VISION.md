@@ -15,7 +15,7 @@ Build the Los Angeles to San Francisco coastal drive first. Protect the view, so
 
 Morning fog hangs over Malibu. Walk from a waterfront hotel to your white Model Y, open the door, settle into the seat and choose music. Set a destination along the coast. Take the wheel or let the car cruise. Pull in at Moonbucks, plug in, hear the door chime, order coffee and carry it to the pier. Sit down. Let the traffic recede behind the surf. Return to the car, put the half-full cup in the holder, lower the window and continue north. When you come back tomorrow, the car, cup and trip should be where you left them.
 
-That is an acceptance scenario for the future. The personal edition carries a three-sip cold brew from checkout to a bench or the front cupholder, saves remaining sips and animates Model Y entry and exit. A continuous walk from a Malibu hotel, exact saved player and prop locations, and full physical contact on every vehicle remain open work.
+The [morning coffee trip](lab/malibuTrip.mjs) now covers part of that scene. Drive from Moonbucks to Malibu Pier, walk to a bench and sip. A browser restart preserves the seat, parked Model Y, two remaining sips, wallet and onward pin. The continuous walk from a Malibu hotel, arbitrary prop placement and full physical contact on every vehicle remain open work.
 
 ### What to protect
 

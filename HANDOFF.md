@@ -2,6 +2,8 @@
 
 ## Owner backlog · 19 December 2026
 
+- **Malibu continuity · 19 December 2026 · Verified locally, awaiting integration and review.** [Five Chromium launches](records/runs/malibu/continuity.log) covered Moonbucks, both sides of Malibu Pier, manual and automatic resume, preview isolation and the return drive. Full regression, build and release remain with the coordinator.
+
 “yes. And lets get Astra on the rest” — PR #4 merged at `4e439dc`. Built locally on `fix/remaining-hand-poses`, awaiting review and integration. [Hand evidence](lab/people.md#19-december-2026--food-and-shore-gear-after-pr-4) covers the driver's view, thumb contact on both defaults, Pismo promenade and fishing station, Pacific Grove paddle and both player casts. Full regression, production build and release remain with the coordinator.
 
 ## Historical handoff
