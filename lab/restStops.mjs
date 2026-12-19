@@ -170,3 +170,4 @@ assert.equal(tired.caffeine, 0)
 console.log(
   'Passed stop selection, arrival budgets, room keys, time, portions, and caffeine decay',
 )
+await import('./overnight.mjs')

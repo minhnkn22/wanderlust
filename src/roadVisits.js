@@ -6,6 +6,7 @@ import {
   takeKey,
   sleepLength,
   lastShop,
+  stayAfterShop,
   visitPlan,
   nextPortion,
 } from './roadBreak'
@@ -148,6 +149,7 @@ export function roadVisits(
       checkOnly,
       taste,
       lastShop(t, s),
+      !explicit && !lodge ? stayAfterShop(t, s) : undefined,
     )
     return {
       lodge,
@@ -173,13 +175,13 @@ export function roadVisits(
       if (task === 'reception') return 'desk'
       return 'manual'
     }
-    if (task === 'sleep') return turnIn(lodge) ? 'done' : 'manual'
-    if (task === 'eat') {
-      const k = nextPortion(t, pack)
+    if (task === 'eat' || task === 'sleep') {
+      const k = nextPortion(t, pack, lodge)
       if (k) {
         store.use(k)
         return 'wait'
       }
+      if (task === 'sleep') return turnIn(lodge) ? 'done' : 'manual'
       return 'done'
     }
     if (task === 'unplug') {
