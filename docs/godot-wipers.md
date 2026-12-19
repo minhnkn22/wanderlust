@@ -63,3 +63,23 @@ The [reel](../godot/tests/wiper_reel.gd) uses the same command as wiper_views wi
 Open checks include nighttime glass and sorting against transparent façades. Speed changes can jump the droplet pattern on long drives because both engines scale elapsed time by current drift. The slash shortcut appears in the guide and mode notices but is absent from the short HUD help.
 
 The [wet drive](../records/runs/engines/wipers/rain-trip.log) reached Malibu Pier at station 17,697.48 m. Auto completed 72 cycles during 7,502 rendered frames in 76.18 seconds on M2. The 95th percentile was 12.66 ms. One gap exceeded 100 ms, reaching 666.991 ms. There was no paired dry run or frame trace to establish cause. Profile that pause before claiming smooth playback.
+
+## Matched pause probe
+
+On 19 December, [play.gd](../godot/tests/play.gd) traced the assisted trip from 15,444 m after 30 warm-up draws. The [trace](../records/runs/engines/wipers/pause.log) uses the 673c07a test with the fbb6987 generated project on M2 Metal Forward+ at 1280 × 720. Run the command below serially on a disposable copy with a fresh `config/custom_user_dir_name` per drive. Append `--rain-test` for wet Auto.
+
+```sh
+"$GODOT" --path "$P" --audio-driver Dummy --script "$PWD/godot/tests/play.gd" -- --capture-trial
+```
+
+The three timing columns partition consecutive post-draw callbacks at `process_frame` and `frame_pre_draw`. The first includes waits and physics, the second includes scene updates and the third covers the draw signals’ interval. These measure wall time. They cannot isolate GPU execution or scheduling. The probe prints intervals above 50 ms after arrival, or the longest if none qualify.
+
+| Drive | Frames | p95 ms | Worst ms | End of worst interval (m) | Over 100 ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Dry | 4,271 | 21.294 | 212.625 | 16,034.15 | 4 |
+| Wet Auto | 7,644 | 12.541 | 81.429 | 16,918.83 | 0 |
+| Wet Auto repeat | 7,673 | 12.511 | 291.191 | 17,665.00 | 2 |
+
+All reached the pier. Both wet drives completed 72 cycles. The original 666.991 ms gap remains unexplained. Neither wet drive repeated the other’s long-frame locations. Three of four dry gaps over 100 ms spent most of their time before process. The two wet gaps over 100 ms spent 255.709 and 223.976 ms between process and pre-draw near 17,593 and 17,665 m. Profile scene updates and thread waits there if the pause returns. Rain changes lighting and fog too, so this comparison cannot isolate blade cost.
+
+All 175 sections were prepared before departure. Each trip recorded 13 draw pipeline compilations. No interval above 50 ms showed a draw counter increase or net section count change. Equal counts can hide section swaps. Capture skipped resume, autosave and manual save keys were disabled, and no trial slots appeared. The fixture and native player directory retained identical path, size and modification-time inventories. No native CI workflow is configured.

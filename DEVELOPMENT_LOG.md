@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 19 December · Native drive timing
+
+The [pause probe](docs/godot-wipers.md#matched-pause-probe) now records station and frame timing across process and draw signals. Dry and two wet M2 trips reached the pier without reproducing the 667 ms gap. The wet repeat stalled twice near the pier, mostly between process and pre-draw. No runtime or player data changes.
+
 ## 19 December · Windshield package
 
 Integrated da1c6bb over the window fixes and kept the rain and blades live through both arm withdrawal poses. The [verification notes](docs/godot-wipers.md) cover the 46 reused cockpit parts, browser timing vectors, saves, matched Metal frames and independent review. The signed Mac comparison launched from the extracted archive and captured 15 views. No browser code, release or save changes.
