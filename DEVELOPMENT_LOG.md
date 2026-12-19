@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 19 December · Native traffic integration
+
+Integrated the [native passing planner](docs/godot-traffic.md) and added it to the standard native check. All 4,000 traffic vectors, 80 arrivals and 954 manual handling vectors passed. Native restart, old saves, avatar and beach checks passed on a separate test profile. The new signal material still needs a fresh export and Metal verification with the other parity work. No changes to the browser game or existing native app.
+
 ## 19 December 2026 · Owner requests at 20:05 ICT
 
 The owner’s zero-loss Malibu One port request remains open. The native comparison was verified locally on M2, and the web deployment was preserved. The new batch targets the wet-sand mismatch, traffic passing and the café handoff. The [backlog](HANDOFF.md) records open gameplay, performance, visual and profile limitations, the inactive merge stack and the next verification gate. No public deployment or new spending.

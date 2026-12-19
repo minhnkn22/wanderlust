@@ -7,6 +7,8 @@
 
 ## Native Malibu One trial
 
+The next native branch includes [passing and exit planning](docs/godot-traffic.md) with separate traffic regression vectors. Headless tests passed. The existing comparison download predates this work.
+
 [Godot 4.7.2 Forward+](godot/README.md) runs the 2.9 km station and pier corridor locally with its own controls, people, sound and saves. The browser version is still authoritative. [Fifteen views from the signed local Mac comparison](records/runs/engines/malibu/README.md) show the cockpit, road, rain, station and water. Visual and gameplay parity have not been established.
 
 ## Optional engine comparison

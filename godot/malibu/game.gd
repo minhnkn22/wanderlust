@@ -418,6 +418,7 @@ func pilot():
 	if absf(route.destinations[destination].s - station) < 3:
 		destination = "shop" if destination == "pier" else "pier"
 	direction = 1 if route.destinations[destination].s > station else -1
+	flow.driver.clear()
 	turn_side = 0
 	thrust = 0
 	yaw_rate = 0
@@ -752,6 +753,7 @@ func snapshot() -> Dictionary:
 		"version": 1,
 		"car": car.transform,
 		"actors": flow.actors.duplicate(true),
+		"driver": flow.driver.duplicate(),
 		"aperture": aperture,
 		"character": character,
 		"density": flow.density
@@ -790,6 +792,7 @@ func load_trip(slot := "manual") -> bool:
 			return false
 	if (
 		not state.get("actors") is Array
+		or not state.get("driver", {}) is Dictionary
 		or state.actors.size() != traffic.size()
 		or not state.has("density")
 	):
@@ -809,6 +812,7 @@ func load_trip(slot := "manual") -> bool:
 	aperture = 1. if state.get("aperture") == 1. else 0.
 	character = "pm" if state.get("character") == "pm" else "pf"
 	flow.actors = state.actors
+	flow.driver = state.get("driver", {})
 	flow.density = state.density
 	flow.place(self)
 	save_timer = 0

@@ -12,13 +12,9 @@ Local controller checkpoint against 0eacabf, 19 December 2026. The coordinator o
 
 ## Assembly
 
-The following three additions to [game.gd](../godot/malibu/game.gd) were tested in a disposable copy. They belong in the coordinator's integration. The existing `flow.update` and `Motor.cruise` signatures are unchanged.
+Integrated into the coordinator branch on 19 December. Starting assist clears the prior manoeuvre. Version 1 snapshots now include a copy of the driver's lane plan. Older snapshots default to no active plan and their traffic cars acquire the missing fields on placement. [The check runner](../godot/check.mjs) generates the traffic vectors alongside handling and runs the full approach matrix in a temporary project.
 
-1. In `pilot()`, just after setting the new direction, add `flow.driver.clear()` to reset a cancelled manoeuvre even if no manual tick intervenes.
-2. In `snapshot()`, after the actors entry, add `"driver": flow.driver.duplicate(),`.
-3. In `load_trip()`, after `flow.actors = state.actors`, add `flow.driver = state.get("driver", {})`. Version 1 remains valid. Old actor records acquire a goal matching their saved lane, zero steering and no active signal in `place()`.
-
-For the coordinator's [native check runner](../godot/check.mjs), generate `data/traffic.json` with `godot/tests/traffic.mjs` in the same way as the handling vectors, then include `['traffic']`. Pass `--matrix` as a user argument for the longer approach sweep. No test vectors belong in the release.
+The native traffic body now receives the existing fleet surface ID and travel-relative side in its unused UV channel. [The shader](../godot/malibu/fleet.gdshader) lights the corresponding indicator during the same 0.425 s of a 0.78 s cycle as src/fleet.js. The traffic cars share one material with separate instance parameters. A speed drop over 1.12 m/s² holds brake lights for 0.29 seconds. Rebuild the scenery cache before rendering. The old cache has no part IDs. [The lamp check](../godot/tests/lamps.gd) compares four rear views without accessing player progress. The headless syntax and simulation checks passed. Rendered lamp verification awaits the shared GPU slot.
 
 ## Reproduction
 

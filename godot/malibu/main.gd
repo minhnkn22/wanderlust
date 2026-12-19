@@ -12,6 +12,8 @@ var car_model
 var last_eye: Vector3
 var panel
 var traffic_mesh
+var lamps := []
+var blink_clock := 0.0
 
 func _ready():
 	var args = OS.get_cmdline_user_args()
@@ -38,8 +40,16 @@ func _ready():
 		part.layers = 2
 	setup_mirrors()
 	traffic_mesh = scenery.model("traffic")
-	for vehicle in game.traffic:
-		vehicle.add_child(traffic_mesh.duplicate())
+	var fleet = ShaderMaterial.new()
+	fleet.shader = preload("res://fleet.gdshader")
+	for i in game.traffic.size():
+		var vehicle = game.traffic[i]
+		var model = traffic_mesh.duplicate()
+		vehicle.add_child(model)
+		var body = model.find_child("FleetBody",true,false)
+		if body:
+			body.material_override = fleet
+			lamps.append({"node":body, "slot":i, "previous":0., "hold":0.})
 	traffic_mesh.free()
 	if ResourceLoader.exists("res://people.gd"):
 		people = load("res://people.gd").new()
@@ -76,6 +86,7 @@ func sync_world(dt,instant):
 	cabin.visible = game.driver_view
 	car_model.visible = not game.driver_view
 	scenery.animate(game,dt)
+	update_lamps(dt)
 	lead.update_lead(game)
 	if game.driver_view and panel: panel.update_panel(game)
 	update_mirrors()
@@ -84,6 +95,18 @@ func sync_world(dt,instant):
 	pacific.sound.aperture = game.aperture
 	pacific.update_world(game.camera,game.hour,game.rain)
 	if people: people.update_people(game,dt)
+
+func update_lamps(dt):
+	blink_clock = fmod(blink_clock+dt,0.78)
+	var night = 1.-smoothstep(0.,.22,sin((game.hour-6.)*PI/12.))
+	var visibility = maxf(game.rain*.57,night)
+	for lamp in lamps:
+		var actor = game.flow.actors[lamp.slot]
+		var braking = lamp.previous-actor.v > dt*1.12
+		lamp.previous = actor.v
+		lamp.hold = .29 if braking else maxf(0.,lamp.hold-dt)
+		var direction = actor.blink if blink_clock < .425 else 0
+		lamp.node.set_instance_shader_parameter("lights",Vector3(direction,float(lamp.hold>0),visibility))
 
 func capture_all(dir):
 	var views = JSON.parse_string(FileAccess.get_file_as_string(DATA+"views.json"))

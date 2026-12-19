@@ -24,12 +24,15 @@ try {
     join(run, 'project.godot'),
     '[application]\nconfig/name="Malibu test ' + process.pid + '"\n',
   )
-  execFileSync(process.execPath, [
-    'godot/tests/handling.mjs',
-    join(run, 'data/handling.json'),
-  ])
+  for (const name of ['handling', 'traffic']) {
+    execFileSync(process.execPath, [
+      'godot/tests/' + name + '.mjs',
+      join(run, 'data', name + '.json'),
+    ])
+  }
   for (const [test, ...args] of [
     ['handling'],
+    ['traffic', '--matrix'],
     ['gameplay'],
     ['resume', 'write'],
     ['resume', 'read'],

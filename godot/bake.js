@@ -122,7 +122,17 @@ async function exportGroup(id, source, base, vehicle = false) {
           geo.setAttribute(attr, g.attributes[attr].clone())
       }
       if (g.index) geo.setIndex(g.index.clone())
-      if (kind === 'terrain') {
+      const fleet = id === 'traffic' && g.attributes.part
+      if (fleet) {
+        // The untextured fleet body stores the production part ID and
+        // travel-relative side in its unused UV channel. Keep a single draw.
+        const uv = new Float32Array(fleet.count * 2)
+        for (let k = 0; k < fleet.count; k++) {
+          uv[2 * k] = fleet.getX(k)
+          uv[2 * k + 1] = Math.sign(g.attributes.position.getX(k))
+        }
+        geo.setAttribute('uv', new T.BufferAttribute(uv, 2))
+      } else if (kind === 'terrain') {
         // In the terrain shader UV.x is signed distance to the road, UV.y to the surf.
         const p = g.attributes.position,
           reg = g.attributes.region,
@@ -165,7 +175,7 @@ async function exportGroup(id, source, base, vehicle = false) {
       if (!geo.attributes.normal) geo.computeVertexNormals()
       vertices += geo.attributes.position.count
       const node = new T.Mesh(geo, mat)
-      node.name = o.name || mat.name
+      node.name = fleet ? 'FleetBody' : o.name || mat.name
       for (let ancestor = o; ancestor; ancestor = ancestor.parent) {
         const tag = partsByName.get(ancestor)
         if (tag) {
