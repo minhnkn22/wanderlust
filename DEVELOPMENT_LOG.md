@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 20 December · Offline music package
+
+Integrated 7b69ff4 with the controls and registered the music bake and tests. Opus cleared 6f45de0. [Mac verification](docs/godot-music-controls.md#mac-comparison-at-6f45de0) includes the full native suite, exported pack stereo checks and the repeat gallery. Three black first-run captures, Metal fence timeouts and stalls remain unresolved. The web release and trip format are unchanged.
+
 ## 20 December · Cabin controls checkpoint
 
 Integrated the input and dashboard portion of 6433503. The key-event and mirror tests passed at both sites. [Playback verification](docs/godot-music-controls.md#integration-checkpoint) awaits the audio node. No browser or release changes.

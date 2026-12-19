@@ -1,0 +1,22 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 (Apple8)
+
+Prepared 175 sections in 4372 ms
+site=1 track=0 median_ms=13.878 p95_ms=15.79 max_ms=254.05
+site=1 track=1 median_ms=13.865 p95_ms=15.559 max_ms=20.83
+track=1 peak=0.27367341518402 frames=441000
+site=1 track=0 median_ms=16.784 p95_ms=46.153 max_ms=619.116
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+site=4 track=0 median_ms=9.972 p95_ms=19.156 max_ms=938.84
+site=4 track=2 median_ms=9.328 p95_ms=14.464 max_ms=22.705
+track=2 peak=0.30051183700562 frames=441000
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+site=4 track=0 median_ms=9.689 p95_ms=18.487 max_ms=57.07

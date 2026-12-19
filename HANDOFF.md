@@ -2,7 +2,7 @@
 
 ## Owner backlog · 20 December 2026
 
-**Cabin music · 20 December · In progress.** On feat/native-cabin-music the next [acceptance checks](docs/godot-parity.md#offline-cabin-music) cover Sunset Keys and Night Drive. The [controls](docs/godot-music-controls.md) passed isolated input and display checks. Metal is free. Audio implementation is pending. Restore the three music lines from 6433503 in main.gd once music.gd is available and run the playback and display checks with real audio. Assemble both before a single cross-family review. Keep the signed 9e52bd1 app and the independent browser profile intact.
+**Cabin music · 20 December · Packaged locally.** [Both originals and controls](docs/godot-music-controls.md#mac-comparison-at-6f45de0) passed native, stereo, save and independent checks. The signed Mac app, archive, gallery and two audio previews are under ~/Wanderlust-native/Native-6f45de0 on the internal disk. Y cycles tracks, U pauses and brackets adjust volume. Keep the earlier release-volume app. Investigate intermittent black captures and Metal timeouts before claiming parity.
 
 **Reverse visibility · 20 December · Packaged locally.** The [assembled camera and mirrors](docs/godot-parking-motion.md#combined-reverse-visibility--9e52bd1) passed four moving trials, two exterior cuts, the native suite and independent review. Signed app, ZIP and Compare.html are in /Volumes/AtumRelease57/Wanderlust-Malibu/Native-9e52bd1. First-use stalls, shop contrast loss and stale mirror edges remain open. Browser and prior native builds are intact.
 
@@ -40,8 +40,8 @@ T3 coordination sweep `scheduled-task:command:mcp:18303fd1-ced2-4257-912c-3d0fa5
 Opus cleared 9e52bd1. The [retained checks](records/runs/engines/reverse-visibility/checks.log) and [moving trials](records/runs/engines/reverse-visibility/motion.json) cover both reverse sites and weather conditions. The ZIP digest, strict signature check on a fresh local extraction and 15-view inventory passed. Direct verification on the external disk was slow. The private entry, CSS, JS and icon match dist. Browser cabin checks passed. Both previous builders and their reviewer returned. No new runtime or release this sweep.
 
 - PRs #5–18 remain open at 332936a, 1eb1ac4, 3a5f530, a9522ae, 06385e2, bfde4bf, 95a07e9, 0eacabf, 819649c, b76d990, 110f8e2, 105dcdc, 2cdfc10 and f6a1bc8. No hosted checks or unresolved review threads. Only #5 conflicts with main 22c3e14 in DEVELOPMENT_LOG.md. No merge or public release approved.
-- Music is in progress. Stalls, shop contrast loss and stale mirror edges remain open. Glass refraction, exterior blades, character contact, further CarOS functions and activities remain stalled behind the shared cockpit and GPU work. Keep saves independent. Living town and full real-time browser travel remain deferred under the native priority.
-- Two subscription builders, one Metal session reserved. Mini internal disk 41 GiB free, release volume 17 GiB, Air 5.8 GiB. No paid capacity. The sweep remains active.
+- Offline originals are packaged. Stalls, shop contrast loss and stale mirror edges remain open. Glass refraction, exterior blades, character contact, further CarOS functions and activities remain stalled behind the shared cockpit and GPU work. Keep saves independent. Living town and full real-time browser travel remain deferred under the native priority.
+- Both builders and the independent reviewer returned. Mini internal disk 41 GiB free, release volume 17 GiB, Air 5.8 GiB. No paid capacity. The sweep remains active.
 
 ## Historical handoff
 

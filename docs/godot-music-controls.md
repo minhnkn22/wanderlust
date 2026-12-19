@@ -26,8 +26,18 @@ For a rerun, use a disposable generated project with a unique custom user direct
 "$GODOT" --rendering-driver metal --audio-driver Dummy --path "$PROJECT" --script "$PWD/godot/tests/music_controls_views.gd" -- --capture-trial "$VIEWS"
 ```
 
-The [controls test](../godot/tests/music_controls.gd) needs only the existing game test fixture. The [visual trial](../godot/tests/music_controls_views.gd) requires the full project. This controls checkpoint needs the separate audio implementation before launch. Actual playback, the assembled regression run and packaging remain with integration.
+The [controls test](../godot/tests/music_controls.gd) needs only the existing game test fixture. The [visual trial](../godot/tests/music_controls_views.gd) requires the full project. The original controls trial used a recording stand-in. The following checks used the real music player.
 
-## Integration
+## Integration checkpoint
 
 The native runner includes both the controls and the [audio checks](godot-music-audio.md). The full scene uses the real music node. Run [music_playback.gd](../godot/tests/music_playback.gd) with the headless command above in place of music_controls.gd. The test silences only the environmental players in the test mixer to avoid false positives. It measures stereo output after actual viewport key events without using the system speakers or a player profile. The assembled rehearsal passed at both tracks, with silence for startup, manual pause, game pause, mute and Off.
+
+## Mac comparison at 6f45de0
+
+Opus cleared the runtime including separate 44.1 and 48 kHz runs, entry and exit, rapid switching and v1 save restoration. The [native suite](../records/runs/engines/cabin-music/checks.log) passed. The [signed archive](../records/runs/engines/cabin-music/SHA256.txt) grew from 231,752,325 to 245,625,318 bytes. Both tracks load locally. No browser build, network station, personal file or video integration was added.
+
+The [scene test](../records/runs/engines/cabin-music/playback.log) and [exported pack test](../records/runs/engines/cabin-music/pack-test.log) reported stereo output for both tracks and exact silence when stopped, paused or muted. For the latter use the 4.7.2 editor with --headless --audio-driver Dummy --main-pack pointing to the extracted app's .pck and the music_playback.gd command above. Passing the test script directly to the release executable did not produce results and that process was stopped. The [six Metal views](../records/runs/engines/cabin-music/metrics.json) retained the [map](../records/runs/engines/cabin-music/shop-sunset-panel.png) and [rear view](../records/runs/engines/cabin-music/pier-reverse-panel.png). The packaged launch produced black frames at the boardwalk, bench and rain views on the first run. A fresh launch of the identical signed binary produced all 15 nonblank frames used for Compare.html. Cause unknown.
+
+Run [music_mix.gd](../godot/tests/music_mix.gd) with the Metal command above and an empty output directory. It captures 10 seconds of the complete stereo mix at each stop and times 240 post-draw intervals per state after 45 warm-up frames. The [first recording](../records/runs/engines/cabin-music/mix.log) included five Metal fence timeouts. The [internal-disk repeat](../records/runs/engines/cabin-music/mix-repeat.log) measured p95 of 17.82 ms with Sunset Keys at the shop and 14.89 ms with Night Drive at the wet pier. Maximum intervals reached 256 ms during playback and 401 ms with music off. The results do not establish a causal effect or smooth performance. Samples are from the Dummy mixer with short fades for preview. No hardware listening comparison was performed.
+
+The repeat recorded both files and all six timing windows but did not exit promptly after recording. It was terminated during teardown. Treat the figures as observations only. The first run exited normally with the Metal errors above. Both signed app capture runs exited normally.
