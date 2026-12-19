@@ -1,5 +1,11 @@
 # Wanderlust development log
 
+## Engine Lab · native and browser field test
+
+The optional [Bush Street lab](lab/engines/README.md) now runs a timed hotel sweep, lobby walk, downhill drive and animated crowd in Three.js, Godot Web and native Forward+. Its native controller supports a separate hands-on trial. The two M2 sweeps share the time-indexed camera, car, animation and lighting inputs. A native repeat checks sustained performance and the browser reads the resulting JSON. The main game remains in Three.js.
+
+The lab exports three existing Rocketbox characters directly to avoid duplicating the hidden stand-in rig, and reuses the hotel's district geometry and Model Y. [Verification and fixed views](records/runs/engines/field/) cover both WebGL paths and the native viewport through 1440p. Mac hardware results are pending. This finite block leaves world streaming, traffic and production driving physics for a future decision.
+
 ## Review · changing grips and loading at the wheel
 
 Changing straight from coffee to a packet let the round grip's tilt shrink the next grip's palm normal. After 60 frames the default woman's hand was 16.8 cm off the packet. Only round grips now blend that angle. The first-look check measures a unit wrist rotation and less than a millimetre of error after the same switch.

@@ -1,0 +1,14 @@
+
+> wanderlust@1.0.0 test:compare
+> node lab/engines/motion.test.mjs && node lab/engines/course.test.mjs
+
+Block, lobby, boarding, road grade and bounds OK 0.047
+Block, lobby, boarding, road grade and bounds OK -0.11
+sf/golden-gate 4 routes, camera and grade verified
+reverse-hill 4 routes, camera and grade verified
+Frame statistics and report rejection checks passed
+sf/golden-gate 4 routes, camera and grade verified
+reverse-hill 4 routes, camera and grade verified
+Accepted native smoke-test file
+Frame statistics and report rejection checks passed
+Synthetic browser check passed. Both orders and sweep, 720p through 1440p, 24 and 48 walkers, report import, rejection, download and cancellation.

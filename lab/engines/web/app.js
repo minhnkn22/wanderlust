@@ -1,3 +1,4 @@
+import * as suite from './suite.js'
 import { createMotion } from './motion.js'
 const $ = (s) => document.querySelector(s)
 const engines = ['three', 'godot'],
@@ -16,44 +17,8 @@ let mode,
   epoch = 0,
   prev = 0,
   sizes
-window.lights = [
-  {
-    name: 'Golden hour',
-    x: -0.67,
-    y: 0.89,
-    z: 0.58,
-    top: '#629bd6',
-    horizon: '#ffe6c9',
-    sun: '#ffdab1',
-    ambient: '#c2d5fa',
-    intensity: 1.08,
-    fill: 0.66,
-  },
-  {
-    name: 'Daylight',
-    x: -0.48,
-    y: 0.97,
-    z: -0.53,
-    top: '#437fcb',
-    horizon: '#e0f4ff',
-    sun: '#fff3df',
-    ambient: '#d9e5ff',
-    intensity: 1.22,
-    fill: 0.68,
-  },
-  {
-    name: 'Blue hour',
-    x: -1,
-    y: 0.32,
-    z: -0.35,
-    top: '#273964',
-    horizon: '#ec9c87',
-    sun: '#ff9d75',
-    ambient: '#9eb7ed',
-    intensity: 0.65,
-    fill: 0.5,
-  },
-]
+import { lights } from '../lighting.mjs'
+window.lights = lights
 function message(text, delay = 2300) {
   clearTimeout(notice)
   $('#notice').textContent = text
@@ -68,6 +33,7 @@ window.fail = (e, error) => {
   $('#' + e + ' output').textContent = 'Unavailable'
   data[e].error = true
   if (sequence) finish('Test interrupted')
+  suite.stop('Test interrupted. ' + error)
 }
 window.tick = (e, w, h) => {
   const a = data[e],
@@ -84,6 +50,7 @@ window.tick = (e, w, h) => {
     if (sequence && sequence.start && e === mode && a.last >= sequence.start)
       sequence.frames.push(dt)
   }
+  suite.tick(e, w, h, now)
   a.last = now
   a.pixels = w + ' × ' + h
   if (!a.shown || now - a.shown > 400) {
@@ -258,7 +225,7 @@ function animate(now) {
   if (!motion) return
   let remaining = Math.min(0.2, (now - prev) / 1000)
   prev = now
-  if (!sequence && !dialog.open)
+  if (!sequence && !suite.testing() && !document.querySelector('dialog[open]'))
     while (remaining > 0) {
       const dt = Math.min(remaining, 1 / 90)
       const hint = motion.tick(dt, keys)
@@ -269,22 +236,23 @@ function animate(now) {
     view = motion.player.view
     markView(view)
   }
-  const p = motion.frame(light)
+  const p = suite.pose(now) ?? motion.frame(light)
   if (sequence) sample(now, p)
   window.frameData = p.join(',')
   three?.render(p)
-  $('#activity').textContent = sequence
-    ? 'Test in progress'
-    : motion.player.drive
-      ? Math.round(Math.abs(motion.car.speed) * 2.237) + ' mph · Model Y'
-      : motion.nearby()
-        ? 'F · Enter Model Y'
-        : mode === 'both'
-          ? 'Linked cameras'
-          : 'Single renderer'
+  $('#activity').textContent =
+    sequence || suite.testing()
+      ? 'Test in progress'
+      : motion.player.drive
+        ? Math.round(Math.abs(motion.car.speed) * 2.237) + ' mph · Model Y'
+        : motion.nearby()
+          ? 'F · Enter Model Y'
+          : mode === 'both'
+            ? 'Linked cameras'
+            : 'Single renderer'
 }
 const assets = Promise.all(
-  ['street', 'vehicle', 'walker', 'layout'].map(async (k) => {
+  ['street', 'vehicle', 'walker', 'guest', 'local', 'layout'].map(async (k) => {
     const zipped = k !== 'layout' && window.DecompressionStream
     const res = await fetch(
       './' + k + (k === 'layout' ? '.json' : zipped ? '.glb.bin' : '.glb'),
@@ -308,8 +276,14 @@ const assets = Promise.all(
       )
   }),
 )
-  .then(() => (window.assetsReady = true))
+  .then(() => {
+    window.assetsReady = true
+    $('#begin').disabled = false
+    $('#begin').textContent = 'Start test'
+  })
   .catch((error) => {
+    $('#status').textContent =
+      'Could not load the scene. Reload this page to retry.'
     for (const e of engines) window.fail(e, error)
   })
 fetch('./sizes.json')
@@ -317,6 +291,14 @@ fetch('./sizes.json')
   .then((s) => (sizes = s))
 document.addEventListener('keydown', (e) => {
   const k = e.code
+  if (suite.testing()) {
+    if (k === 'Escape') {
+      e.preventDefault()
+      suite.stop('Canceled.')
+    }
+    return
+  }
+  if ($('#field').open) return
   if (sequence) {
     if (k === 'Escape') finish('Test canceled')
     return
@@ -341,6 +323,7 @@ window.addEventListener('keyup', (e) => keys.delete(e.code))
 window.addEventListener('blur', () => keys.clear())
 for (const type of ['resize', 'visibilitychange'])
   window.addEventListener(type, () => {
+    suite.stop('Test stopped. Keep the tab visible and the window unchanged.')
     if (sequence) finish('Test stopped · keep the window visible and unchanged')
   })
 $('main').onpointerdown = (e) => {
@@ -348,12 +331,20 @@ $('main').onpointerdown = (e) => {
   document.activeElement?.blur()
 }
 $('main').onpointermove = (e) => {
-  if (!sequence && e.currentTarget.hasPointerCapture(e.pointerId))
+  if (
+    !suite.testing() &&
+    !sequence &&
+    e.currentTarget.hasPointerCapture(e.pointerId)
+  )
     motion?.look(-e.movementX * 0.004, -e.movementY * 0.004)
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button')
-  if (!b) return
+  if (!b || b.closest('#field')) return
+  if (suite.testing()) {
+    suite.stop('Canceled.')
+    return
+  }
   if (sequence) {
     finish('Test canceled')
     return
@@ -384,3 +375,19 @@ document.addEventListener('click', (e) => {
 select(Math.max(0, Math.min(4, (parseInt(query.get('view')) || 1) - 1)))
 activate(engines.includes(query.get('engine')) ? query.get('engine') : 'both')
 requestAnimationFrame(animate)
+
+let previousMode
+suite.setup({
+  ready: () => window.assetsReady,
+  activate: (name, force) => {
+    previousMode ??= mode
+    keys.clear()
+    activate(name, force)
+  },
+  restore: () => {
+    window.frameData = motion.frame(light).join(',')
+    activate(previousMode, true)
+    previousMode = null
+  },
+})
+if (query.has('lab')) $('#suite').click()
