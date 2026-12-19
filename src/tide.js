@@ -16,6 +16,9 @@ export const coastDrop = (x) =>
   2.08 * T.MathUtils.smoothstep(Math.min(x + 19000, -12520 - x), 0, 330)
 export const tideShader = `
  uniform sampler2D tidalMap;
+ float coastDrop(float x){
+   return 2.08*smoothstep(0.,330.,min(x+19000.,-12520.-x));
+ }
  float coastRange(vec2 p){
    vec2 edge=min(p+vec2(19000.,3980.),vec2(-12520.,-2100.)-p);
    return smoothstep(0.,135.,min(edge.x,edge.y));
@@ -70,5 +73,5 @@ export const beachShader = `
    float c=texelFetch(beachMap,k+ivec2(0,1),0).x;
    float d=texelFetch(beachMap,k+ivec2(1,1),0).x;
    float h=f.x+f.y<1.?a+f.x*(b-a)+f.y*(c-a):d+(1.-f.x)*(c-d)+(1.-f.y)*(b-d);
-   return -.11-(1.73+2.08*smoothstep(0.,330.,min(p.x+19000.,-12520.-p.x)))*h;
+   return -.11-(1.73+coastDrop(p.x))*h;
  }`

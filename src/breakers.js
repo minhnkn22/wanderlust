@@ -14,6 +14,26 @@ function repeating(file) {
 const ripples = repeating(lace),
   bottom = repeating(sand)
 bottom.colorSpace = T.SRGBColorSpace
+
+// Both opaque surfaces shade the last few centimetres of water alike.
+// Both already bind the same damp sand scan. Advect its fine mottling with
+// the wash without adding another sampler to the terrain material.
+export const swashShader = `
+ vec3 swashEdge(sampler2D sand,vec3 base,vec2 p,float depth,float phase,float t,vec3 light,
+                float cloud,vec3 eye,vec2 dx,vec2 dy){
+   vec2 uv=p*.19+vec2(-.009,.046)*t+vec2(.02,.06)*sin(phase);
+   float grain=textureGrad(sand,uv,dx*.19,dy*.19).r;
+   float froth=smoothstep(.124,.177,grain);
+   float incoming=smoothstep(-.8,.55,-sin(phase));
+   float front=depth+.115*(froth-.42);
+   float bubbles=froth*(.37+.55*incoming)*smoothstep(-.085,.035,front);
+   float sunset=1.-smoothstep(.07,.46,light.y);
+   vec3 sky=mix(vec3(.39,.59,.85),vec3(.99,.57,.28),sunset);
+   vec3 film=mix(vec3(.14,.119,.095),sky,.17+.34*pow(1.-clamp(eye.y,0.,1.),4.));
+   vec3 white=mix(vec3(.86,.94,1.),vec3(1.,.82,.64),sunset);
+   vec3 wash=mix(film,white,bubbles)*mix(vec3(1.),vec3(.52,.64,.78),cloud);
+   return mix(wash,base,smoothstep(.008,.13,abs(front)));
+ }`
 export function breakers(material) {
   Object.assign(material.uniforms, {
     wader: { value: new T.Vector4() },
@@ -37,7 +57,7 @@ export function breakers(material) {
    w=(modelMatrix*vec4(position,1.)).xyz;
    float datum=w.y;
    float q=shoreline(w.xz,dot(shore.xy-w.xz,shore.zw));
-   w.y-=2.08*smoothstep(0.,330.,min(w.x+19000.,-12520.-w.x));
+   w.y-=coastDrop(w.x);
    // District water polygons have a separate datum and zero shore vector.
    float waterMask = length(shore.zw)*smoothstep(-10.,-4.,q);
    // Limit waves to the existing road-safe envelope. The shoe and board
@@ -57,6 +77,7 @@ export function breakers(material) {
     oceanShader +
     beachShader +
     seaPhase +
+    swashShader +
     `
  varying vec3 w, waterLocal;
  varying float crestHeight;
@@ -70,7 +91,8 @@ export function breakers(material) {
    float viewDist=distance(cameraPosition,w);
    vec3 eye=normalize(cameraPosition-w);
    float q=shoreline(p,dot(shore.xy-p,shore.zw));
-   float local=coastRange(p)*length(shore.zw);
+   float tidal=coastRange(p)*length(shore.zw);
+   float local=tidal;
    float depth=mix(3.,max(0.,w.y-beachFloor(p)),local);
    float beachFactor=beachWeight(p);
    depth=mix(depth,clamp(.093*q+1.12*smoothstep(0.,7.,q)+crestHeight,.01,3.68),beachFactor);
@@ -206,9 +228,20 @@ export function breakers(material) {
 
    vec3 white=mix(vec3(.72,.89,.94),vec3(1.23,1.24,1.16),small.b);
    white*=mix(vec3(1.),vec3(1.,.817,.635),dusk)*mix(vec3(1.),vec3(.52,.64,.78),cover);
+   // A crest runs up the beach as a broken sheet. Leave islands of bubbles
+   // on the return, opening windows onto the sand and reflected sky.
+   float swash=tidal*(1.-smoothstep(.23,.95,depth));
+   if(swash>0.){
+     float incoming=smoothstep(-.8,.55,-sin(phase));
+     float frothy=smoothstep(.39,.83,noise+.74*cells+.11*incoming);
+     foam*=mix(1.,(.12+.74*frothy)*(.42+.58*incoming),swash);
+   }
    col=mix(col,white*(.69+.38*lace.r),min(foam,1.));
    // A thin, less opaque leading edge dissolves into wet sand.
    col=mix(seabed*.55+col*.21,col,mix(1.,smoothstep(.002,.041+.035*noise,depth),local));
+   vec2 dx=dFdx(waterLocal.xz),dy=dFdy(waterLocal.xz);
+   if(tidal>0. && depth<.24)
+     col=mix(col,swashEdge(bottom,col,p,depth,phase,time,sun,cover,eye,dx,dy),tidal);
    col*=1.-.67*wake*(1.-smoothstep(.12,.54,length(feet)));
    // Project the reflected hull and sails into the rippled surface. The
    // direction is relative to the eye so the highlight follows an orbit.

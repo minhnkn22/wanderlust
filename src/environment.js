@@ -9,11 +9,11 @@ import { roadSurface } from './roadSurface'
 import { solarLight, followSun } from './sunlight'
 import { lampPattern } from './illumination'
 import { skyCapture } from './panorama'
-import { breakers } from './breakers'
+import { breakers, swashShader } from './breakers'
 import { coastalOptics } from './ocean'
 import { seconds, seaWind } from './weather'
-import { seaPhase } from './swell'
-import { tidalMap } from './tide'
+import { seaPhase, limitedWave } from './swell'
+import { tidalMap, tideShader } from './tide'
 import aerialRoute from './assets/coastal.webp?inline'
 import ridgeURL from './assets/highland.webp?inline'
 import aerialURL from './assets/pch.webp?inline'
@@ -80,6 +80,7 @@ landscape.onBeforeCompile = (shader) => {
     shoreClock: seconds,
     shoreCloud: cover,
     shoreWind: seaWind,
+    tidalMap: { value: tidalMap },
     landRain: wet,
     groundTex: { value: earth },
     aerial: { value: aerialTex },
@@ -101,7 +102,10 @@ landscape.onBeforeCompile = (shader) => {
       '#include <begin_vertex>\n valley=skySlope;terrainClass=mapping;coastal=park;terrainP=position+vec3(modelMatrix[3].x,0.,modelMatrix[3].z);eyeOffset=terrainP-cameraPosition; district=region;aerialUV=uv;ridgeUV=localAtlas;',
     )
   shader.fragmentShader =
+    tideShader +
+    limitedWave +
     seaPhase +
+    swashShader +
     'uniform vec3 shoreSun; uniform float shoreClock,shoreCloud,shoreWind,landRain;\n' +
     'uniform sampler2D surveyTex; varying vec4 terrainClass,valley; varying vec3 coastal,eyeOffset; uniform sampler2D shellTone,shellFine,groundTex,stoneTex,brushTex,aerial,beach,damp,verge,beachN,highland; varying vec2 aerialUV,ridgeUV,district; varying vec3 terrainP;\n' +
     shader.fragmentShader.replace(
@@ -141,13 +145,26 @@ landscape.onBeforeCompile = (shader) => {
   land=mix(land,hills, smoothstep(3.,36.,-terrainP.y));
   land*=mix(.47,1.,smoothstep(6.,8.7,edge));
   float beachBand=max(district.y,0.)*smoothstep(13.,24.,-district.x);
-  float surface=terrainP.y+2.40;
-  float wetShore=beachBand*(1.-smoothstep(.24,.91,surface+.15*(variation.r-.3)));
+  float level=-.32-coastDrop(terrainP.x);
+  float surface=terrainP.y-level;
+  float wetShore=0.;
   float waterFilm=0.;
-  if(wetShore>.001){
-    float pulse=waveHeight(terrainP.xz,-1.4,shoreClock-.87,shoreWind);
-    waterFilm=wetShore*(1.-smoothstep(.09,.49,surface-.48*pulse+.19*(ridges-.5)));
-    land*=mix(vec3(1.),vec3(.43,.445,.47),wetShore);
+  float washDepth=-1.,washPhase=0.;
+  if(beachBand>.001 && surface<1.1 && terrainP.y<-.19){
+    // terrainP.y is the actual interpolated bed. Compare it to the sea
+    // vertex equation here and a second ago, so only backwash lingers.
+    float q=surfDepth(terrainP.xz,-16.);
+    float reach=beachBand*smoothstep(-9.,-4.,q);
+    float now=safeSurge(level,waveHeight(terrainP.xz,q,shoreClock,shoreWind));
+    float prior=safeSurge(level,waveHeight(terrainP.xz,q,shoreClock-1.15,shoreWind));
+    washDepth=now-surface;
+    washPhase=surgePhase(terrainP.xz,q,shoreClock);
+    float grain=.12*(ridges-.5)+.14*(variation.g-.15)+.1*relief.x;
+    float gap=surface+grain-now;
+    float damp=surface+grain-max(now,prior);
+    wetShore=reach*(1.-smoothstep(.18,.89,damp));
+    waterFilm=reach*max(1.-smoothstep(.005,.15,gap),.78*(1.-smoothstep(.01,.2,damp)));
+    land*=mix(vec3(1.),vec3(.36,.34,.32),wetShore);
   }
   if(terrainClass.x>.001){
     vec3 tone=texture2D(surveyTex,aerialUV).rgb;
@@ -205,15 +222,22 @@ landscape.onBeforeCompile = (shader) => {
  ${terrainShade}
  if(wetShore>.001){
    vec3 toEye=normalize(cameraPosition-terrainP);
-   vec3 reflected=reflect(-toEye,normalize(vec3(.068*(ridges-.5),1.,.082)));
+   vec2 ripple=beachBand>0. ? .19*(sandNormal-.5)+.084*relief : vec2(.068*(ridges-.5),.082);
+   vec3 reflected=reflect(-toEye,normalize(vec3(ripple.x,1.,ripple.y)));
    float f=pow(1.-clamp(toEye.y,.0,1.),4.);
    float shiny=max(0.,dot(reflected,shoreSun));
    float light=smoothstep(-.15,.09,shoreSun.y);
    vec3 bank=mix(vec3(.99,.57,.28),vec3(.39,.59,.85),smoothstep(.1,.45,shoreSun.y));
    bank=mix(bank,vec3(.37,.48,.62),shoreCloud);
    float gloss=.15*wetShore+.85*waterFilm;
-   outgoingLight=mix(outgoingLight,bank*(.028+light*.7),gloss*(.048+f*.47));
+   float reflection=beachBand>0. ? .14+f*.63 : .048+f*.47;
+   outgoingLight=mix(outgoingLight,bank*(.028+light*.7),gloss*reflection);
    outgoingLight+=gloss*light*(1.-shoreCloud)*vec3(1.,.77,.44)*(.27*pow(shiny,36.)+.35*pow(shiny,196.));
+   if(washDepth>-.24){
+     vec3 wash=swashEdge(damp,outgoingLight,terrainP.xz,washDepth,washPhase,shoreClock,
+                         shoreSun,shoreCloud,toEye,groundDx.xz,groundDy.xz);
+     outgoingLight=mix(outgoingLight,wash,wetShore*light);
+   }
  }
  #include <opaque_fragment>`,
   )
