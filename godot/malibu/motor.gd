@@ -90,7 +90,9 @@ static func cruise(g, dt: float, traffic_cap: float) -> Transform3D:
 	var yaw: float = g.car.rotation.y
 	var error := angle_difference(yaw, here.basis.get_euler().y + (PI if dir < 0 else 0))
 	var lateral: float = (g.car.position * here).x
-	var lane: float = dir * g.route.mainLane
+	var driver: Dictionary = g.flow.driver
+	var inner: float = g.route.passingLane + 0.19 * clampf((16 - cap) / 9, 0, 1)
+	var lane: float = dir * (g.route.mainLane if driver.preparing else maxf(driver.lane * dir, inner))
 	var pullout: bool = absf(dest.x) > g.route.mainLane
 	var goal := lerpf(lane, dest.x, 1 - smoothstep(5, 31, remain)) if pullout else lane
 	if g.rejoining and (remain < 31 or (absf(goal - lateral) < 0.35 and absf(error) < 0.12)):
@@ -108,8 +110,9 @@ static func cruise(g, dt: float, traffic_cap: float) -> Transform3D:
 	elif pullout and (dest.x < 0 or dir < 0) and remain < 31:
 		cap = minf(cap, 5.8)
 	var accel := minf(4.2, 140 / maxf(g.speed, 1))
-	var request := clampf((cap - g.speed) * 2, -6, accel)
-	g.thrust = move_toward(g.thrust, request, dt * (20 if cap < g.speed - 2 else 5))
+	var request := clampf((cap - g.speed) * 2, -9 if driver.urgent else -6, accel)
+	var jerk := 64 if driver.urgent else (20 if cap < g.speed - 2 else 5)
+	g.thrust = move_toward(g.thrust, request, dt * jerk)
 	if remain < 3 and g.speed > 2:
 		g.thrust = minf(g.thrust, -0.45 * g.speed)
 	var before: float = g.speed
@@ -120,14 +123,18 @@ static func cruise(g, dt: float, traffic_cap: float) -> Transform3D:
 	var ds: float = (before + g.speed) * 0.5 * dt
 	var speed := absf(g.speed)
 	var lead := clampf(speed * 0.62, 7.5 if g.rejoining else 4.15, 32)
-	var aim: Vector3 = road.pose(g.station + dir * lead, goal).origin - g.car.position
+	var preview: float = driver.dir * tan(driver.steering) * minf(lead, speed * 0.32)
+	var offset := goal - preview
+	var aim: Vector3 = road.pose(g.station + dir * lead, offset).origin - g.car.position
 	var curvature: float = -2 * aim.dot(g.car.basis.x) / maxf(1, aim.length_squared())
 	var yaw_cap := minf(speed / 4.4, 7.4 / maxf(speed, 0.1))
 	var angular := clampf(curvature * speed, -yaw_cap, yaw_cap)
-	if turn and not g.turn_side and absf(error) > PI / 2 and speed > 4.45:
+	var returning: bool = driver.preparing and absf(lateral + lane) > 0.35
+	if turn and not g.turn_side and absf(error) > PI / 2 and (speed > 4.45 or returning):
 		# Still travelling away from the stop. Brake along the present lane
 		# first, since the turn only fits the road at its 4.4 m radius.
-		aim = road.pose(g.station - dir * lead, -lane).origin - g.car.position
+		var entry: float = driver.lane - preview if driver.preparing else -lane
+		aim = road.pose(g.station - dir * lead, entry).origin - g.car.position
 		curvature = -2 * aim.dot(g.car.basis.x) / maxf(1, aim.length_squared())
 		angular = clampf(curvature * speed, -yaw_cap, yaw_cap)
 	elif turn:
