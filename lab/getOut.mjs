@@ -1,6 +1,7 @@
 // Getting out of the car and back in, in the real game, for each default
 // character: the head stays under the roof until the body is clear of it,
-// the hips start on the driver's seat, and nothing jumps between frames.
+// the hips start on the driver's seat, nothing jumps between frames, and a
+// hand is on the door as it opens and as it closes.
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
@@ -38,7 +39,10 @@ async function ride(who) {
            avatar.worn().model.traverse((o)=>{if(/^Bip01_(Head|Pelvis)$/.test(o.name))bones[o.name.slice(6)]=o})
            const at=o=>ride.body.worldToLocal(o.getWorldPosition(new T.Vector3())).toArray()
            const head=at(bones.Head), hips=at(bones.Pelvis)
-           if(Math.abs(head[0])>=0.7)return {head,hips}
+           // How far a hand wholly on the door is from its place there.
+           const on=Object.values(avatar.worn().arms).filter((a)=>a.held?.flat&&a.held.weight>0.9).map((a)=>a.miss)
+           const hand=on.length?Math.max(...on):null
+           if(Math.abs(head[0])>=0.7)return {head,hips,hand}
            // Measure the highest skinned vertex against the glass above it.
            // Undo the CPU skinning bind inverse to get world coordinates.
            const crown=new T.Vector3(0,-Infinity,0), v=new T.Vector3()
@@ -54,7 +58,7 @@ async function ride(who) {
            const origin=ride.body.localToWorld(crown.clone().setY(3))
            const down=new T.Vector3(0,-1,0).transformDirection(ride.body.matrixWorld)
            const hit=new T.Raycaster(origin,down).intersectObject(ride.body.getObjectByName('roof'))[0]
-           return {head,hips,clearance:hit && 3-hit.distance-crown.y}
+           return {head,hips,hand,clearance:hit && 3-hit.distance-crown.y}
          }
          frame(previous+33)`,
       ),
@@ -105,6 +109,13 @@ async function ride(who) {
       else if (clearance < 0) note(`the head is ${(-clearance * 100).toFixed(1)} cm through the roof`)
       if (seated[1] < 0.52 || seated[1] > 0.68) note(`hip height ${seated[1].toFixed(2)} m is off the cushion`)
       if (Math.abs(seated[2] - (0.203 - driverSeat.slide)) > 0.05) note(`the hips are at ${seated[2].toFixed(2)}, off the seat`)
+      // A hand on the door as it opens and again as it closes. Between, the
+      // door swings out of an arm's reach and is let go.
+      const touch = [0, 1].map(
+        (half) => frames.filter((f, i) => Math.floor((2 * i) / frames.length) === half && f.hand != null && f.hand < 0.02).length,
+      )
+      console.log(`  a hand on the door for ${touch[0]} frames of the first half and ${touch[1]} of the second`)
+      if (touch.some((n) => n < 3)) note(`a hand is on the door for only ${touch.join(' and ')} frames`)
       if (jump > 0.15) note(`the body jumps ${(jump * 100).toFixed(0)} cm in a frame`)
     }
   }

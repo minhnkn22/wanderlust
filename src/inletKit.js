@@ -170,13 +170,18 @@ export function touringKayak(parent, index) {
       jacket.rotation.set(0.04, 0.22 * c, 0.037 * s)
       shaft.position.set(0, 0.526 - 0.028 * s * s, 0.035 + 0.032 * c * c)
       shaft.rotation.set(0, 0.396 * c, 0.68 * s, 'YXZ')
+      actor.sync?.()
       for (const dir of [-1, 1]) {
         target
           .set(dir * 0.293, 0, 0)
           .applyQuaternion(shaft.quaternion)
           .add(shaft.position)
           .sub(root.position)
-        actor.grip(target, dir > 0 ? 'Left' : 'Right', 1, 'small')
+        // Round the shaft, thumbs inward.
+        actor.grip(target, dir > 0 ? 'Left' : 'Right', 1, 'small', {
+          up: new T.Vector3(-dir, 0, 0).applyQuaternion(shaft.quaternion),
+          radius: 0.016,
+        })
       }
     },
   }

@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { Batch } from './geometry'
-import { drawProduct } from './stock'
+import { drawProduct, holds } from './stock'
+import { holdOf } from './hold.js'
 
 // Pickup props share the till's timeline. Only the transaction can debit
 // the player or put the product in the bag.
@@ -25,6 +26,13 @@ export function serviceTray(group, actor, venue) {
       new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }),
     )
     if (choice.item === 'coffee') mesh.scale.setScalar(0.82)
+    // Drawn from its base here, not 87 mm down as it is in a hand.
+    const own = holds[choice.item]
+    const [x, y, z] = own?.centre ?? [0, 0, 0]
+    const size = mesh.scale.x
+    mesh.userData.hold = own && (own.pinch
+      ? { ...own, centre: [x, y + 0.087, z] }
+      : { radius: own.radius * size, at: (own.at + 0.087) * size })
     mesh.name = 'Pickup/' + venue.uid + '/' + choice.item
     mesh.visible = false
     items.set(choice.item, mesh)
@@ -56,7 +64,17 @@ export function serviceTray(group, actor, venue) {
     // The target is in the shop frame. Transform once to actor space for IK.
     const target = prop.position.clone().sub(actor.root.position)
     target.y += action.prop === 'meal' ? 0.06 : 0.118
-    target.applyQuaternion(actor.root.quaternion.clone().invert())
-    actor.grip(target, 'Right', weight, 'cup')
+    const turned = actor.root.quaternion.clone().invert()
+    target.applyQuaternion(turned)
+    const shape = holdOf(prop)
+    if (shape) {
+      // The product stays square to the counter; the hand comes from the
+      // till's side, with either broad side of a packet toward the palm.
+      shape.at.sub(actor.root.position).applyQuaternion(turned)
+      shape.up.applyQuaternion(turned)
+      shape.flip = !!shape.pinch && Math.abs(shape.up.y) < 0.5
+      if (shape.face?.applyQuaternion(turned).z < 0) shape.face.negate()
+    }
+    actor.grip(target, 'Right', weight, 'cup', shape ?? undefined)
   }
 }

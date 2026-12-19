@@ -351,4 +351,20 @@ Checking it from outside showed a ready-made character getting out of the car st
 
 ![The driver from the passenger side, and getting out: before and after](people/seat-getout.webp)
 
-Still open: the window arm is held out beside the door, not resting on the sill; leaning out, the hands float; looking straight back shows the inside of the collar.
+Still open then: the window arm beside the door and the floating hands when leaning out (both fixed below); looking straight back shows the inside of the collar.
+
+### Everything else a hand holds
+
+The same solver now holds packets, boxes, chips, burgers, cigarettes, the lighter, the car door, a handlebar, a fishing rod and whatever a caller describes. A thing states its shape once and both the walking figure and the driver use it.
+
+![Default woman: packet, lunch box, chip, burger held, burger bitten, cigarette. Before above, after below](people/hold-things-pf.webp)
+
+![Default man, the same](people/hold-things-pm.webp)
+
+![Handlebar, surfboard and fishing rod, woman then man](people/hold-gear.webp)
+
+![In the car: arm along the door, cigarette, burger, leaning out](people/seat-hands.webp)
+
+Measured on both defaults: wrists within 40 degrees of straight and 25 sideways, the hand within 1.2 cm of its place, elbows below the shoulder. A burger at the mouth is the tightest (35 to 37 degrees in the car).
+
+Still wrong or not looked at: the thumb does not reach round to the far side of a packet or box and rests on its edge; a burger at the mouth fills the lower half of the driver's view; the surfboard carry, kayak paddle, dog lead and pier rail were not looked at in place. At Bubuey's these were: regulars with hands on the table and a cup held and raised, a box and a cup handed over the counter, and a server carrying a tray from underneath with both hands. Looking straight back still shows the inside of the collar.

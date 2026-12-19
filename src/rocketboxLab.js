@@ -7,6 +7,7 @@ import { wear, undress, outfits } from './garb'
 import facts from './data/rocketbox.json' with { type: 'json' }
 import { avatar, clip, applyClip, standIn, castKeys, presents } from './cast.js'
 import { limb, reading } from './hold.js'
+import { shoreGear } from './shoreGear'
 import { weightShift } from './performanceClips'
 
 export async function rocketboxLab() {
@@ -76,9 +77,10 @@ export async function rocketboxLab() {
     }
   // &set=player: the player's figure as the game makes it, standing and
   // walking, wearing &as=<character> (default: the data's player choice).
-  // &carry=coffee|water puts a drink in the hand; &act=0..1 is how far
-  // through drinking it they are; &sit=1 seats the standing one; &one=1
-  // shows only the first figure; &phase= sets the walker's stride.
+  // &carry=coffee|water|food|meal puts it in the hand; &act=0..1 is how far
+  // through having it they are; &smoke= is a lit cigarette's age in seconds; &sit=1 seats the standing one; &one=1
+  // shows only the first figure; &phase= sets the walker's stride;
+  // &gear=bike|board|rod|swim is what the shore puts in its hands.
   if (q.get('set') === 'player') {
     dress({ character: q.get('as') ?? facts.player })
     for (const walking of q.has('one') ? [q.has('walk')] : [false, true]) {
@@ -156,10 +158,12 @@ export async function rocketboxLab() {
       const [kind, thing] = Object.entries(rig.held).find(([, o]) => o.visible) ?? []
       const shape = thing?.userData.hold
       const out = { key: cast.key, kind }
+      const drink = shape?.rim && !shape.pinch
       for (const side of ['L', 'R']) {
         const me = limb(rig.root, bones, side)
         let target = null
-        if (side === 'R' && shape) {
+        if (!drink) target = cast.arms[side === 'L' ? 'Left' : 'Right'].held
+        else if (side === 'R') {
           up.set(0, 1, 0).applyQuaternion(thing.quaternion)
           target = { at: thing.position.clone().addScaledVector(up, shape.at), up: up.clone(), radius: shape.radius }
           const mouth = at(bones.Bip01_MUpperLip).add(at(bones.Bip01_MBottomLip)).multiplyScalar(0.5)
@@ -176,6 +180,9 @@ export async function rocketboxLab() {
           elbowRise: r.elbow.y - r.shoulder.y,
           palm: r.palm,
           along: r.along,
+          off: r.off,
+          held: !!target,
+          slot: !!target?.slot,
           tips: r.tips,
         }
       }
@@ -197,10 +204,10 @@ export async function rocketboxLab() {
         rig.walking ? 1 : 0,
         rig.walking ? +(q.get('run') ?? 0) : 0,
         drink && pct !== null
-          ? { kind: drink, prop: drink, pct, first: false, initial: drink === 'water' ? 375 : 2, name: 'Drinking' }
+          ? { kind: drink, prop: drink, pct, first: false, initial: drink === 'water' ? 375 : drink === 'meal' ? 3 : 2, name: 'Drinking' }
           : null,
-        drink,
-        false,
+        q.has('smoke') ? null : drink,
+        q.has('smoke') ? { age: +q.get('smoke'), burn: 0.2, end: 0 } : false,
         0,
         rig.walking ? 0 : +(q.get('sit') ?? 0),
         0,
@@ -216,6 +223,15 @@ export async function rocketboxLab() {
         null,
         !rig.walking && q.get('sit') === '1' ? weightShift(1, false) : null,
       )
+    const out = q.get('gear')
+    for (const rig of out ? street : []) {
+      rig.gear ??= shoreGear(rig)
+      const at = time + live
+      rig.gear(
+        { ride: /bike|board/.test(out) ? out : null, cast: out === 'rod' ? { time: at - 5, delay: 100, window: 1 } : null },
+        at, 1, 0, { swim: out === 'swim' }, 0,
+      )
+    }
     const act = q.get('bridge')
     for (const [rig, sync] of worn) {
       rig.pose(

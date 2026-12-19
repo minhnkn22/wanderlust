@@ -127,6 +127,8 @@ export function snackRack(parent) {
       chip.scale.set(1, 0.13, 0.71)
       chip.rotation.z = 0.28
       o.add(chip)
+      // Pinched by its edge, thumb under it.
+      o.userData.hold = { pinch: 0.009, normal: [0.276, -0.961, 0], into: [0.5, 0, -0.85], rim: 0.02, bite: 0.03, tilt: [1.15, 0.15] }
     } else {
       for (const [y, h, r, c] of [
         [-0.034, 0.024, 0.061, 0xc57834],
@@ -158,6 +160,8 @@ export function snackRack(parent) {
         seed.scale.z = 1.75
         o.add(seed)
       }
+      // Held round its lower half, like a wide cup.
+      o.userData.hold = { radius: 0.06, at: -0.03, bite: 0.054, high: 0.03, tilt: [0, -0.12] }
     }
   }
   return items

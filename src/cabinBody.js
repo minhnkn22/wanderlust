@@ -101,6 +101,7 @@ export function cabinBody(parent, wheel, rim) {
           leg: span('Bip01_L_Thigh', 'Bip01_L_Calf') + span('Bip01_L_Calf', 'Bip01_L_Foot'),
           fit: 0,
           memo: { L: {}, R: {} },
+          stretch: vec(),
           last: {},
         }
       })
@@ -129,6 +130,8 @@ export function cabinBody(parent, wheel, rim) {
     arm.state = memo[kind] ?? null
     const got = grasp(arm, target, weight, dt)
     memo[kind] = arm.state
+    if (kind === 'across')
+      worn.stretch.multiplyScalar(0.97).sub(got.miss.clone().applyQuaternion(body.quaternion).multiplyScalar(0.4)).clampLength(0, 0.09)
     if (weight > 0.999) worn.last[side] = { kind, target, miss: got.miss.length() }
     return got
   }
@@ -147,8 +150,9 @@ export function cabinBody(parent, wheel, rim) {
     },
     // Seat the body with its eyes at `eye` (cabin space), rolled `lean`
     // toward the door, feet toward `feet`; `standing` is up through the
-    // roof. From its own eyes the head is hidden.
-    seat(eye, lean, time, firstPerson, feet, standing = false, gaze = 0, twist = 0) {
+    // roof. `far` brings the right shoulder forward for a long reach. From its
+    // own eyes the head is hidden.
+    seat(eye, lean, time, firstPerson, feet, standing = false, gaze = 0, twist = 0, far = 0) {
       const { model, bones, head, seated, play, reach, rest } = worn
       for (const o of head) o.visible = !firstPerson
       bones.Bip01_Head.scale.setScalar(1)
@@ -178,7 +182,7 @@ export function cabinBody(parent, wheel, rim) {
       for (const [side, way] of [['L', -1], ['R', 1]])
         set(
           side + '_Clavicle',
-          spin.setFromAxisAngle(Y, standing ? 0 : way * posture.shrug).premultiply(tilt).multiply(rest[side + '_Clavicle']),
+          spin.setFromAxisAngle(Y, standing ? 0 : way * posture.shrug + (way > 0 ? far : 0)).premultiply(tilt).multiply(rest[side + '_Clavicle']),
         )
       body.updateMatrixWorld(true)
       // Where the eyes are now, in the cabin; then move them to `eye`.
@@ -186,6 +190,9 @@ export function cabinBody(parent, wheel, rim) {
       parent.worldToLocal(bones.Bip01_REye.getWorldPosition(other))
       body.position.copy(eye).sub(eyes.add(other).multiplyScalar(0.5))
       if (!standing) body.position.z -= posture.ahead
+      // What a long reach is still short by, the body leans in to make up.
+      if (far > 0.01) body.position.addScaledVector(worn.stretch, Math.min(1, far / 0.45))
+      else worn.stretch.set(0, 0, 0)
       body.updateMatrix()
       inverse.copy(body.matrix).invert()
       body.updateMatrixWorld(true)
@@ -242,8 +249,9 @@ export function cabinBody(parent, wheel, rim) {
     },
     // A hand on the rim at `angle` round the wheel (0 at three o'clock),
     // thumb toward twelve.
-    wheel(side, angle, weight, dt) {
-      const s = side === 'R' ? 1 : -1
+    // thumb toward twelve; `across`, reaching over from the other side.
+    wheel(side, angle, weight, dt, across = false) {
+      const s = (side === 'R') === !across ? 1 : -1
       const r = rim.radius - rim.section
       // The wheel's tilt only: its turn is already in `angle`.
       spin.setFromAxisAngle(hub.set(1, 0, 0), wheel.rotation.x)
@@ -252,7 +260,7 @@ export function cabinBody(parent, wheel, rim) {
       hub.copy(wheel.position).sub(rimAt).normalize()
       return hold(
         side,
-        'wheel',
+        across ? 'across' : 'wheel',
         {
           at: point(rimAt.clone()),
           up: line(rimUp.clone()),
@@ -260,7 +268,7 @@ export function cabinBody(parent, wheel, rim) {
           // Palms on the outside of the rim, facing the hub.
           face: line(hub),
           facing: 0.6,
-          lean: 0.25,
+          lean: 0.32,
           swing: [-0.3, 0.3],
           half: 0.1,
           front: 0.05,
@@ -269,16 +277,17 @@ export function cabinBody(parent, wheel, rim) {
         dt,
       )
     },
-    // A hand closed on something round: `at` on its axis, `up` along it
-    // toward the thumb, in cabin space.
-    round(side, kind, at, up, radius, weight, dt, mouth) {
+    // A hand closed on something, as hold.js describes it (round, pinched or
+    // between two fingers) but in cabin space.
+    take(side, kind, shape, weight, dt, mouth) {
       return hold(
         side,
         kind,
         {
-          at: point(at.clone()),
-          up: line(up.clone()).normalize(),
-          radius,
+          ...shape,
+          at: point(shape.at.clone()),
+          up: line(shape.up.clone()).normalize(),
+          face: shape.face ? line(shape.face.clone()).normalize() : null,
           mouth: mouth ? point(mouth.clone()) : null,
           sip: mouth ? 1 : 0,
           half: 0.1,
@@ -288,15 +297,16 @@ export function cabinBody(parent, wheel, rim) {
         dt,
       )
     },
-    // A hand laid palm-toward `facing` at `at`, the elbow resting at `elbow`.
-    rest(side, kind, at, facing, weight, dt, elbow, tips = false) {
+    // A hand laid palm-toward `facing` at `at`, the elbow resting at `elbow`
+    // and the fingers pointing along `ahead`.
+    rest(side, kind, at, facing, weight, dt, elbow, ahead) {
       const arm = worn?.arms[side]
       if (!arm) return null
       // No farther than the arm comfortably goes.
       at = point(at.clone())
       body.worldToLocal(arm.upper.getWorldPosition(other))
       const far = at.distanceTo(other),
-        most = 0.93 * (arm.a + arm.b) + (tips ? arm.tips[0] : arm.palm[0])
+        most = 0.93 * (arm.a + arm.b) + arm.palm[0]
       if (far > most) at.sub(other).multiplyScalar(most / far).add(other)
       return hold(
         side,
@@ -305,7 +315,8 @@ export function cabinBody(parent, wheel, rim) {
           at,
           up: line(facing.clone()).normalize(),
           flat: true,
-          tips,
+          face: ahead ? line(ahead.clone()).normalize() : null,
+          facing: 0.6,
           elbow: elbow ? point(elbow.clone()) : null,
           half: 0.1,
           front: 0.05,
@@ -333,7 +344,7 @@ export function cabinBody(parent, wheel, rim) {
       })
       for (const side of ['L', 'R']) {
         const last = worn.last[side]
-        const r = reading(limb(body, bones, side), last && !last.target.flat ? last.target : null)
+        const r = reading(limb(body, bones, side), last && (!last.target.flat || last.target.way) ? last.target : null)
         out[side] = {
           kind: last?.kind,
           miss: last?.miss,
@@ -342,6 +353,7 @@ export function cabinBody(parent, wheel, rim) {
           twist: r.twist,
           palm: r.palm,
           tips: r.tips,
+          off: r.off,
           elbowRise: r.elbow.y - r.shoulder.y,
           elbow: r.elbow.clone().applyMatrix4(body.matrix).toArray(),
           reach: (worn.arms[side].a + worn.arms[side].b) / worn.fit,

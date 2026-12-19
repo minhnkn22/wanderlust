@@ -1,5 +1,25 @@
 # Wanderlust development log
 
+## Review · changing grips and loading at the wheel
+
+Changing straight from coffee to a packet let the round grip's tilt shrink the next grip's palm normal. After 60 frames the default woman's hand was 16.8 cm off the packet. Only round grips now blend that angle. The first-look check measures a unit wrist rotation and less than a millimetre of error after the same switch.
+
+An avatar arriving during a bite could stop the game because food placement read the lips before the first seated pose. The driver now sits before placing food and uses the cabin target if the model has no lip joints. The cabin check starts chips on Custom and switches to each default character mid-action. Both passed, along with the missing-avatar fallback.
+
+## Hands · everything else a person holds
+
+Held coffee and water were solved on the avatar's own arm; everything else still went through the hidden rig. A carried packet was pierced by the hand, a lunch box poked from above, a chip and a cigarette covered the face with an open palm, and whatever was gripped after the pose (handlebar, board, rod, tray, phone, paddle) never reached the visible arms.
+
+**Two more grips.** `src/hold.js` gained a pinch (thumb against fingers, worked out from each avatar's own finger lengths for any thickness) and a slot (a cigarette between the first two fingers). With the round grip and the flat hand these cover every held thing. Each thing states its shape once, in `userData.hold` or `holds` in `src/stock.js`; `holdOf` turns that into what a hand closes on, on foot and in the driver's seat alike.
+
+**On foot.** Packets, boxes, chips, burgers, cigarettes and the lighter ride on the captured clips, the way drinks did. Grips made after the pose take an optional shape (`actor.grip(point, side, weight, hold, shape)`) and bring the avatar's arm along. The bike, surfboard, swimming and kayak poses now reach the avatar, which had stood upright through them. The fishing rod moved from the left hip to the middle of the body and up 10 cm, because the right hand could not reach it.
+
+**Car door.** The hand pushes the door from inside, lets go when it swings out of reach, takes it again standing, goes round its back edge and closes it by the outer handle. It used to stay on the inside of a closing door. `edge` in the vehicle's door data is how far back the hand goes round.
+
+**Driver's seat.** The window arm lies along the top of the door. Leaning out, the left hand bears on the door and the right holds the near side of the wheel, with the far shoulder turned in and up to 9 cm of lean for a shorter arm. The wheel grip tilts slightly more across the rim, which keeps the man's wrist under 25 degrees while the car accelerates (28 before).
+
+Checks: `lab/hands.test.mjs` measures 16 more poses per character and runs in four parts (`PART=`). `lab/cabinHands.test.mjs` adds chip, burger, window, cigarette, lighter and leaning out. `lab/getOut.mjs` counts frames with a hand on the door as it opens and closes. One solved hand costs about 0.1 to 0.6 ms on an Apple M2. The surfboard carry, phone, paddle and rail use the same code with their own shapes and were not looked at in place (the phone only on the player). After review the server's hands moved up to the tray, 10 cm above where they had been, the shop handover takes each product's own shape, and the cabin check measures the fingers on the chip and cigarette. Views at the end of [lab/people.md](lab/people.md).
+
 ## Review · headroom during entry and exit
 
 The head joint plus 20 cm missed the top of the default man's mesh. Against the curved glass he came through by up to 2.9 cm on the highway, 6 cm on sloping sand and 10.2 cm in Santa Monica. On sand both drivers' hips were about 18 cm ahead of the seat. The transfer used level ground and a fixed district height while the seat moved with the car.

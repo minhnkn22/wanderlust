@@ -31,12 +31,12 @@ Add `?cast=off` to the game URL for the old passers-by. `?lab=rocketbox` is the 
 
 ## Known faults
 
-1. Held coffee and water are solved on the avatar's own arm (`src/hold.js`), on foot and in the driver's seat; `npm run lab:hands` and `npm run lab:cabin-hands` measure them. Door handles, bags, food and smoking on foot are still the bridged pose and were not looked at. In the cabin the chosen avatar now drives (`src/cabinBody.js`), from a seat set 12 cm closer to the wheel (`driverSeat` in `src/cabinSystems.js`): the window arm does not rest on the sill, the cigarette sits at the fingertips, a chip hovers over open fingers, and the watch is gone. Full list at the end of lab/people.md.
+1. Everything held is solved on the avatar's own arm (`src/hold.js`) from one shape per thing (`userData.hold`, `holds` in `src/stock.js`), on foot and in the driver's seat; `npm run lab:hands`, `npm run lab:cabin-hands` and `npm run lab:get-out` measure it. In the cabin the chosen avatar now drives (`src/cabinBody.js`), from a seat set 12 cm closer to the wheel (`driverSeat` in `src/cabinSystems.js`): the watch is gone and looking straight back shows the inside of the collar. Full list at the end of lab/people.md.
 10. Avatars are skinned relative to their own mesh (`steady()` in `src/cast.js`) because world-space bone matrices tore the skin 300 km from the origin. Any new skinned model placed along the route needs the same call; the generated figure does not.
 2. Guests ease over a third of a second between the seated clip and the bridged drinking pose; not yet captured in motion.
 3. Foot sliding is argued from measured stride, not measured on screen. No foot placement on slopes for walking people (street callers pass no ground function).
 4. Eight street avatars only, so repeats show. Avatars load after the first frames; about 10 MB in all, fetched on demand, not in the offline cache.
-9. A ready-made player character has no hair or clothes to change, so the barber and clothes shops offer a switch to the custom figure; held items, courier pack and shore gear still hang on the hidden rig and can sit off the avatar's body.
+9. A ready-made player character has no hair or clothes to change, so the barber and clothes shops offer a switch to the custom figure; the courier pack still hangs on the hidden rig and can sit off the avatar's body.
 5. Turn, start and stop clips are not used: the pose interface carries no intent.
 6. The library has no café or shop uniforms.
 8. Only `src/people.js` passes who a named person presents as (`presents` in the regional pack, values invented); other callers pick any avatar.
@@ -44,7 +44,7 @@ Add `?cast=off` to the game URL for the old passers-by. `?lab=rocketbox` is the 
 
 ## Next steps, in order
 
-1. Look at bridged hands on handles, bags, steering and eating in the game; capture the eased clip-to-bridge change in motion.
+1. Look at the kayak paddle, surfboard carry and pier rail in place; capture the eased clip-to-bridge change in motion.
 2. Pass `presents` from the other callers (regulars, guests, crosswalk, beach and cliff life).
 3. Staff: apron staff now wear avatars with a painted apron (mask baked per avatar). Still to do: look at them in the game, staff without a fixed face, caps and name tags.
 4. Convert more avatars (40 adults available) and add idle variety.

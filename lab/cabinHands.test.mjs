@@ -82,7 +82,7 @@ const become = async (page, who, ready) => {
 // The largest offset any bone of the walking player hands the GPU, with
 // the player standing where the car is.
 const footSkin = `(()=>{let most=0;avatar.root.position.copy(ride.root.position);avatar.root.updateMatrixWorld(true);avatar.worn()?.model.traverse((o)=>{if(!o.isSkinnedMesh)return;o.skeleton.update();const m=o.skeleton.boneMatrices;for(let i=12;i<m.length;i+=16)most=Math.max(most,Math.abs(m[i]),Math.abs(m[i+2]))});return most})()`
-function faults(m, drink) {
+function faults(m, drink, hands) {
   const out = []
   if (!m) return ['the chosen character is not in the seat']
   if (m.fit > limits.stretch + 1e-6) out.push(`arms lengthened ${m.fit.toFixed(2)} times`)
@@ -90,13 +90,22 @@ function faults(m, drink) {
   if (m.skin > limits.skin) out.push(`skin offsets of ${m.skin.toFixed(0)} m reach the GPU`)
   for (const side of ['L', 'R']) {
     const r = m[side],
-      want = drink && side === 'R' ? 'prop' : drink === 'water' && side === 'L' ? 'lid' : 'wheel'
+      want = hands?.[side] ?? (drink && side === 'R' ? 'prop' : drink === 'water' && side === 'L' ? 'lid' : 'wheel')
     if (r.kind !== want) out.push(`${side} hand on ${r.kind}, not the ${want}`)
     if (r.miss > limits.miss) out.push(`${side} hand ${(r.miss * 100).toFixed(1)} cm short of the ${want}`)
     if (deg(r.bend) > limits.bend) out.push(`${side} wrist bent ${deg(r.bend).toFixed(0)}°`)
     if (Math.abs(deg(r.deviation)) > limits.deviation)
       out.push(`${side} wrist tilted sideways ${deg(r.deviation).toFixed(0)}°`)
     if (want === 'lid') continue
+    if (r.off > limits.palm) out.push(`${side} hand ${(r.off * 100).toFixed(1)} cm off the ${want}`)
+    // Read on the palm only where it closes round something.
+    if (r.off != null || r.palm == null) {
+      if (['smoke', 'prop'].includes(want) && r.off == null) out.push(`${side} hand on the ${want} was not measured`)
+      if (want === 'prop' && r.tips.slice(1, 3).some((t) => t > limits.tip || t < -0.006))
+        out.push(`${side} fingertips ${r.tips.slice(1, 3).map((t) => (t * 100).toFixed(1)).join(' ')} cm from the ${want}`)
+      if (want !== 'sill' && r.elbowRise > 0) out.push(`${side} elbow ${(r.elbowRise * 100).toFixed(0)} cm above the shoulder`)
+      continue
+    }
     if (Math.abs(r.palm) > limits.palm) out.push(`${side} palm ${(r.palm * 100).toFixed(1)} cm off the ${want}`)
     // The four fingers close on it: none open, none through it.
     const tips = r.tips.slice(1)
@@ -121,11 +130,11 @@ try {
     const page = await game('?mile=314.55&hour=11&view=driver')
     for (const who of part ? [part] : ['pf', 'pm']) {
       await become(page, who, true)
-      const measure = async (name, drink) => {
+      const measure = async (name, drink, hands) => {
         const m = await run(page, 'inside.figure.probe()')
         if (review) await view(page, `cabin-${who}-${name.replace(' ', '-')}`)
         if (m) console.log(row(`${who} ${name}`, m))
-        note(`${who} ${name}`, faults(m, drink))
+        note(`${who} ${name}`, faults(m, drink, hands))
         return m
       }
       for (const [name, turn] of [['straight', 0], ['left', 0.75], ['right', -0.75]]) {
@@ -161,6 +170,41 @@ try {
         for (let i = 0; i < 400 && (await run(page, '!!store.action')); i++) await step(page, 8, 100)
         await settle(page)
       }
+      for (const [kind, steps] of [['food', [['chip', 0.3]]], ['meal', [['burger', 0.17], ['bite', 0.49]]]]) {
+        // Start eating on the built body, then let the avatar arrive mid-action.
+        // Its first seated frame must place the food before another frame runs.
+        if (kind === 'food') await become(page, 'classic', false)
+        await run(page, `pack.${kind}=2;store.use('${kind}');0`)
+        if (kind === 'food') {
+          await step(page)
+          assert.equal(await run(page, 'inside.figure.ready'), false)
+          assert.equal(await run(page, 'store.action?.kind'), kind)
+          await become(page, who, true)
+        }
+        for (const [name, pct] of steps) {
+          for (let i = 0; i < 400 && (await run(page, 'store.action?.pct ?? 1')) < pct; i++) await step(page, 1, 100)
+          await measure(name, kind)
+        }
+        for (let i = 0; i < 400 && (await run(page, '!!store.action')); i++) await step(page, 8, 100)
+        await settle(page)
+      }
+      // The arm along the door, a cigarette, and leaning out of the window.
+      await run(page, 'orbit=0.4;trip.windowOpen=true;trip.arm=true;0')
+      await step(page, 40, 100)
+      await measure('arm on door', null, { L: 'sill' })
+      await run(page, 'trip.arm=false;orbit=0;0')
+      await step(page, 20, 100)
+      await run(page, 'trip.lighters=3;cabinControl(4);0')
+      for (const [name, age, hands] of [['lighting', 1.15, { L: 'smoke', R: 'lighter' }], ['cigarette', 3.6, { L: 'smoke' }], ['drawing', 11.5, { L: 'smoke' }]]) {
+        for (let i = 0; i < 400 && (await run(page, 'trip.cig?.age ?? 99')) < age; i++) await step(page, 1, 50)
+        await measure(name, null, hands)
+      }
+      await run(page, 'if(trip.smoking)cabinControl(4);trip.lean=true;0')
+      await step(page, 40, 100)
+      await measure('leaning out', null, { L: 'ledge', R: 'across' })
+      await run(page, 'trip.lean=trip.windowOpen=false;0')
+      await step(page, 30, 100)
+      await measure('back inside')
       const walking = await run(page, footSkin)
       if (walking > limits.skin) note(`${who} on foot`, [`skin offsets of ${walking.toFixed(0)} m reach the GPU`])
     }
