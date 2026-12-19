@@ -1,6 +1,6 @@
 # Native driver windshield
 
-19 December 2026 · Local implementation based on 64f231e. Metal acceptance and packaging remain with the coordinator.
+19 December 2026 · Native Mac comparison at fbb6987, based on the window build.
 
 ## Driving
 
@@ -31,11 +31,11 @@ node godot/check.mjs "$BASE"
 | Godot 4.7.2 headless | 1,390 steps at 60 Hz matched the browser with zero reported maximum error in phase, angle, rate, wait, previous rate and parked age. Includes threshold rain, reverse, speed saturation, intermittent restart, dry manual and switching off mid-cycle. |
 | Geometry and controls | Five poses × 46 parts, maximum sampled centre or endpoint error 0.000000537 m rounded up. Pause, V, slash, J, K, Shift+L, assist, exit, reentry, independent slots and simulated legacy/malformed fields passed. Focused rerun also verified exact dry return to identity after the final pane adjustment. |
 | Existing native suite | 954 handling and 4,000 traffic comparisons, 80 arrivals, gameplay, cross-process resume, people, counter, boarding and window passed. |
-| Omitted | Headless verifies mesh and shader inputs only. No rendered pixels, shader compilation on Metal, frame timings, browser jobs, full npm suite, release build, packaging, CI or deployment. |
+| Initial headless run only | Headless verifies mesh and shader inputs only. No rendered pixels, shader compilation on Metal, frame timings, browser jobs, full npm suite, release build, packaging, CI or deployment. |
 
 ## Coordinator's matched Metal check
 
-Use a new disposable folder on the build volume. Keep the generated ground and apron shaders. Copy the current game scripts and both cabin shaders. The [capture script](../godot/tests/wiper_views.gd) additionally requires the save-isolating capture flag. It passed a headless script parse only.
+Use a new disposable folder on the build volume. Keep the generated ground and apron shaders. Copy the current game scripts and both cabin shaders. The [capture script](../godot/tests/wiper_views.gd) additionally requires the save-isolating capture flag. The assembled test produced eight views on Apple M2.
 
 ```sh
 WORK=$(mktemp -d /Volumes/AtumRelease57/Wanderlust-Malibu/Wipers.XXXXXX)
@@ -51,3 +51,15 @@ sed -i '' "s|^config/custom_user_dir_name=.*|config/custom_user_dir_name=\"$(bas
 Inspect all eight PNGs and `wipers.json` for matched camera, angle, dwell, calls and primitives. Compare `off` against `out` at step 31 and `off-park` against `park` at step 91. Water should remain beyond the two arcs, disappear behind each moving rubber strip, and refill by step 180. Check for an unobscured dry road, no stationary duplicate blade, and no droplets on the dashboard. A fixed capture cannot establish real-time frame cost.
 
 The windshield follows cabin visibility through arm withdrawal. The Metal window_exit test switches rain on at F and compares the displayed angle with the simulation every frame. Both drivers passed for 35 frames from the sill and 70 from a lean.
+
+## Assembled Mac comparison
+
+Opus cleared fbb6987 after a separate 60,000-step comparison and two-way save check with 110f8e2. The [full native suite](../records/runs/engines/wipers/checks.log) passed. The [local Mac archive](../records/runs/engines/wipers/SHA256.txt) passed strict ad hoc signature verification after extraction and its app captured all 15 standard views on Metal. The browser sources and profile remain independent. No hosted workflow runs for this repository.
+
+The [fixed camera report](../records/runs/engines/wipers/wipers.json) records 1,494 calls and 1,473,077 primitives in both [Off](../records/runs/engines/wipers/off.webp) and [I](../records/runs/engines/wipers/out.webp) at step 31. The [return](../records/runs/engines/wipers/return.webp), [park](../records/runs/engines/wipers/park.webp) and [refill](../records/runs/engines/wipers/refill.webp) show the wet field clearing within the blade arcs and returning during dwell. Dry weather changes visibility and scene cost, so comparing dry and wet counts cannot isolate the cost of the windshield.
+
+The [reel](../godot/tests/wiper_reel.gd) uses the same command as wiper_views with a fresh output folder and --quit-after 500. It advances two simulation ticks per frame and records silent JPEGs for 30 fps playback. For real time use [play.gd](../godot/tests/play.gd) with -- --capture-trial --rain-test and omit --quit-after. Both use the generated project.
+
+Open checks include nighttime glass and sorting against transparent façades. Speed changes can jump the droplet pattern on long drives because both engines scale elapsed time by current drift. The slash shortcut appears in the guide and mode notices but is absent from the short HUD help.
+
+The [wet drive](../records/runs/engines/wipers/rain-trip.log) reached Malibu Pier at station 17,697.48 m. Auto completed 72 cycles during 7,502 rendered frames in 76.18 seconds on M2. The 95th percentile was 12.66 ms. One gap exceeded 100 ms, reaching 666.991 ms. There was no paired dry run or frame trace to establish cause. Profile that pause before claiming smooth playback.

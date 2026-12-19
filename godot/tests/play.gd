@@ -15,6 +15,10 @@ func run():
 	game.autosave=false
 	game.capture=false
 	game.preset(1)
+	var wet = OS.get_cmdline_user_args().has("--rain-test")
+	if wet: game.press(KEY_V)
+	var strokes = 0
+	var phase = 0.
 	for i in 30: await RenderingServer.frame_post_draw
 	game.press(KEY_G)
 	var start=Time.get_ticks_usec()
@@ -25,6 +29,13 @@ func run():
 	while game.assist:
 		await RenderingServer.frame_post_draw
 		var now=Time.get_ticks_usec()
+		if wet:
+			if not scene.windshield.visible or not scene.cabin.visible:
+				push_error("Rain lost during approach")
+				quit(1)
+				return
+			if game.wipers.phase < phase: strokes += 1
+			phase = game.wipers.phase
 		if window:
 			var seconds = (now-start)/1000000.
 			if stage==0 and seconds>2:
@@ -46,6 +57,11 @@ func run():
 		last=now
 		if now-start>260000000:
 			push_error("Timeout on approach")
+			quit(1)
+			return
+	if wet:
+		print("Auto completed ", strokes, " wet cycles")
+		if strokes == 0:
 			quit(1)
 			return
 	intervals.sort()

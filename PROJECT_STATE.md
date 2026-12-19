@@ -7,6 +7,8 @@
 
 ## Native Malibu One trial
 
+[Windshield rain](docs/godot-wipers.md) is in the separate fbb6987 Mac build. The driver can switch between automatic, off, intermittent and continuous sweeps. The native save remembers this choice and older saves default to Auto. No browser profile changes. Visual parity is still open, including refraction, exterior motion, contact and cockpit features.
+
 [Driver window](docs/godot-window.md) is in the separate Mac package at 718e0bf. J controls the glass and cabin audio, K rests the arm and Shift+L leans outside. L cycles time. Previous builds and the browser edition are unchanged.
 
 [Boarding](docs/godot-boarding.md) is in the separate native Mac build at eba33f5. Both drivers passed the shop and pier checks with regenerated clips. Earlier saves parked in tight spaces retain immediate entry if the handle is reachable. Saving during an animation resumes at the destination.

@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 19 December · Windshield package
+
+Integrated da1c6bb over the window fixes and kept the rain and blades live through both arm withdrawal poses. The [verification notes](docs/godot-wipers.md) cover the 46 reused cockpit parts, browser timing vectors, saves, matched Metal frames and independent review. The signed Mac comparison launched from the extracted archive and captured 15 views. No browser code, release or save changes.
+
 ## 19 December · Window package
 
 [Native checks](records/runs/engines/window/release-checks.log) passed with regenerated people clips. The signed 718e0bf Mac comparison launched on Metal and saved 15 views. The browser cabin check passed against unchanged Three.js sources. No public release.
