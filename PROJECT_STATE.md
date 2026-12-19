@@ -7,7 +7,7 @@
 
 ## Native Malibu One trial
 
-[Boarding](docs/godot-boarding.md) is verified in an isolated native project. The shared approach, avatar, cup, camera and door passed both default drivers at the shop and pier. The packaged comparisons below predate this change. Review and packaging remain open.
+[Boarding](docs/godot-boarding.md) is in the separate native Mac build at eba33f5. Both drivers passed the shop and pier checks with regenerated clips. Earlier saves parked in tight spaces retain immediate entry if the handle is reachable. Saving during an animation resumes at the destination.
 
 The [second Mac comparison](records/runs/engines/native-parity/README.md) includes the [café handover](docs/godot-counter.md) and [passing and exit planning](docs/godot-traffic.md) with separate traffic regression vectors. Headless tests, Metal lamps and the [mapped wash comparison](docs/godot-shore.md) passed. The new app was tested separately on M2 and leaves the first package available.
 

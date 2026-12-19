@@ -1,6 +1,6 @@
 # Native Malibu boarding
 
-19 December 2026 · Built locally on `819649c`. Independent review and packaging remain open. The browser game, installed Mac comparison and existing save files were left alone.
+19 December 2026 · Native Mac comparison built on 819649c and verified at eba33f5. The browser game and older packages were preserved.
 
 ## Play
 
@@ -63,3 +63,11 @@ To reproduce the silent 17.6-second preview set P to the built project, GODOT to
 "$GODOT" --path "$P" --audio-driver Dummy --script "$PWD/godot/tests/boarding_reel.gd" --quit-after 900 -- --capture-trial "$OUT"
 ffmpeg -framerate 30 -i "$OUT/%04d.jpg" -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart "$OUT/Boarding.mp4"
 ```
+
+## Release verification
+
+The local Mac package uses eba33f5, including the ecec189 review fix and the subsequent jump-state normalization. The browser runtime, package manifest and browser tests match 819649c. The full browser regression was already green on that source. The focused [browser door comparison](../records/runs/engines/boarding/browser.log) was repeated using an explicit Chromium executable because the default headless shell was absent.
+
+The regenerated [native suite](../records/runs/engines/boarding/release-checks.log) includes 954 handling comparisons, 4,000 traffic comparisons, 80 approaches, native gameplay, restart, crew, café and boarding. A separate test used a save created by the earlier native scripts with Space and F in a single tick. The final generated project allowed exit without removing the save. The older rail fixture is in the automated suite. Neither check used a player profile.
+
+The universal Mac archive passed codesign verification. Its unpacked arm64 application launched with Metal and produced [15 views](../records/runs/engines/boarding/release-views.json) without logged engine errors. [The digest](../records/runs/engines/boarding/SHA256.txt) identifies the local archive. The [528-frame preview](../records/runs/engines/boarding/preview.log) ran against that same generated project through the Godot editor. Intel hardware and exact clearance between frames remain untested. A late obstruction can still appear on a path that was clear when the driver started walking.

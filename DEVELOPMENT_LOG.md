@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 19 December 2026 · Native boarding package
+
+[Release checks](docs/godot-boarding.md#release-verification) cover the regenerated character data and packaged Metal views. Opus fixed the rail-side entry case. A separate previous-version save confirmed stale jump velocity also locked the driver in. The loader now clears that velocity only for a driving save. The full native suite and targeted browser door regression passed. This is a local Mac comparison only. No change to the private web game or earlier packages.
+
 ## 19 December 2026 · Native boarding review
 
 Review of 0980ac4 found that an earlier v1 save on foot beside a rail could not get back into the car, because the new door swing check also applied to entry. [Boarding](docs/godot-boarding.md) now keeps the original immediate entry when the handle is reachable but the door cannot open. The save written by the earlier scripts and a new headless case cover it. Sampled live traffic and 16 assisted arrivals showed no other blocking fault. Rendered comparison and packaging remain with the coordinating session.
