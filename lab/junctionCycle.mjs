@@ -10,7 +10,7 @@ import {
   controlIndex,
 } from '../src/junctionCycle.js'
 import { project } from '../src/drivePath.js'
-import { resetFlow, trafficStep } from '../src/traffic.js'
+import { passingLane, resetFlow, stallTimeout, trafficStep } from '../src/traffic.js'
 import { mountSignals } from '../src/cornerSignals.js'
 import pack from '../src/builder/cornerSignals.json' with { type: 'json' }
 
@@ -70,6 +70,25 @@ assert.equal(
 const turn = active.find((n) => n.id === 'cross-220813')
 assert(turn)
 const site = controlFrame(turn)
+// A stopped main-lane queue can extend beyond the 115 m signal hold.
+// Match the late exit approach in both directions, then let traffic move.
+for (const sign of [1, -1]) {
+  const driver = { sign, player: true, desired: 38, exit: true }
+  const lead = { sign, manual: true }
+  resetFlow(driver, turn.s - 155 * sign)
+  resetFlow(lead, driver.d + 8 * sign)
+  driver.lane = driver.target = passingLane
+  for (let tick = 0; tick < 800; tick++) {
+    driver.junction = signals(driver, tick * 0.025)
+    trafficStep([driver, lead], 0.025, 0)
+    assert(driver.junction.distance > 115 && driver.cap === 0)
+    assert(tick * 0.025 < stallTimeout(driver), 'early exit queue recovery')
+  }
+  assert(stallTimeout(driver) <= 34, 'blocked exit must still time out')
+  lead.d += sign * 40
+  trafficStep([driver, lead], 0.025, 0)
+  assert(driver.cap > 0 && stallTimeout(driver) === 3.2)
+}
 assert.deepEqual(
   site.inbound.map((e) => e.axis),
   [0, 1],

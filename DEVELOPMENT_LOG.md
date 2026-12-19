@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 19 December 2026 · Malibu One owner requests at 18:30 ICT
+
+The owner’s “Go” remains open. Driving, contact, saves, mapped shore and streaming are live through 29ba04d. A [queue regression](docs/malibu-traffic.md) now passes locally in both directions. The next batch covers terrain and planting, directional sound and overnight hydration. Storefronts, lighting, street detail, the living town and hotel restart scenario still need work. Full real-time California playback must be isolated from other browser work. See the [backlog](HANDOFF.md) for integration status.
+
 ## 19 December 2026 · Malibu streaming and first draw
 
 [Measured the ordinary Moonbucks to pier drive](docs/malibu-performance.md) from a9522ae. Building section 61, waiting on WebGL and constructing housing in fetch callbacks all contributed. The existing generators now prepare detached scenery on approach and finish at the original boundary, including on jumps. Three.js starts linking programs and uploading images ahead of first use. No new assets, packages or save changes. The fresh M2 comparison reduced the maximum gap from 534.5 to 131.8 ms, with p95 moving from 25.0 to 25.7 ms. Opus cleared 29ba04d. The separate streaming check and full npm test exited 0. The isolated repeat peaked at 154.6 ms with 28.1 ms p95. Production build, both live drivers and offline acceleration passed. Remaining work includes terrain swaps and the first pier draw.

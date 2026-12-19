@@ -8,17 +8,23 @@
 
 **Malibu One · “Go” · 19 December 2026.** Continue the approved milestone on Astra. Keep the following rows open until verified in play.
 
-- Road and contact fixes live. [Real-time streaming](docs/malibu-performance.md) live at 29ba04d. The independent M2 repeat peaked at 154.6 ms with five gaps over 100 ms. Ordinary M2 replay went from six gaps above 100 ms to two, with a 131.8 ms maximum at 16,704 m. Further profile the first pier draw and terrain rows. Queues beyond 115 m, low water before an overnight stay and a whole real-time California playthrough remain open.
-- Shoreline pass live. Next address terrain, storefronts, lighting, streets and spatial sound with matched views and measured cost.
-- Living town pending. Improve routines, recognition, interactions, motion and continuity, then replay the waterfront hotel to Moonbucks and pier trip across a restart.
+- Road and contact fixes live. [Real-time streaming](docs/malibu-performance.md) live at 29ba04d. The independent M2 repeat peaked at 154.6 ms with five gaps over 100 ms. Ordinary M2 replay went from six gaps above 100 ms to two, with a 131.8 ms maximum at 16,704 m. Terrain profiling is active. A queued exit 138.7 m before a signal now passes a local two-way test. Overnight water planning is in progress. A full real-time drive remains open and requires uninterrupted browser capacity.
+- Shoreline pass live. Astra is working on terrain and planting plus spatial sound. Storefronts, lighting and streets await the single browser slot for matched comparisons.
+- Living town pending behind terrain and sound integration and browser capacity. Improve routines, recognition, interactions, motion and continuity, then replay the waterfront hotel to Moonbucks and pier trip across a restart.
 
-T3 coordination sweep `scheduled-task:command:mcp:18303fd1-ced2-4257-912c-3d0fa5294456:schedule-task:wanderlust-malibu-one-sweep-20261219` started at 17:00 ICT (10:00 UTC), next 18:29:59 ICT (11:29:59 UTC). Disable on completion or cancellation.
+T3 coordination sweep `scheduled-task:command:mcp:18303fd1-ced2-4257-912c-3d0fa5294456:schedule-task:wanderlust-malibu-one-sweep-20261219` last checked at 18:30 ICT (11:30 UTC), next 20:00 ICT (13:00 UTC). Disable on completion or cancellation.
 
 - **California Morning · 19 December 2026 · Verified in accelerated Chromium.** [One continuous drive](records/runs/california/fort-point.jsonl) reached Fort Point at 461 miles with one press of G. Two steered recoveries, no relocation. The later Malibu One run above supersedes these baseline faults.
 
 - **Malibu continuity · 19 December 2026 · Live.** [Five Chromium launches](records/runs/malibu/continuity.log) covered both benches and both save paths. The published game kept the Surfrider pin after reopening. The sunset pier check passes after waiting for the player to stand.
 
 “yes. And lets get Astra on the rest” — PR #4 merged at `4e439dc`. PR #5 at `332936a` passed review, npm test, release build, live driving with both defaults and offline driving. [Hand evidence](lab/people.md#19-december-2026--food-and-shore-gear-after-pr-4) covers the driver's view, thumb contact on both defaults, Pismo promenade and fishing station, Pacific Grove paddle and both player casts. The later Malibu One set-down fixed the 12 cm reach gap in the sampled handoff.
+
+## Coordination · 19 December 2026, 18:30 ICT
+
+The private site matches dist. PRs #5–9 remain open, mergeable and unmerged at 332936a, 1eb1ac4, 3a5f530, a9522ae and 06385e2 respectively. No hosted workflows. Main is 4e439dc. No pending release or review from the previous batch.
+
+Three Astra tasks start from 06385e2. Task suffixes are malibu-terrain-20261219-1830, malibu-spatial-audio-20261219-1830 and malibu-overnight-20261219-1830. Only terrain owns browser time. Integrate the workers on feat/malibu-coast-presence with the queue change and request one Opus review after focused checks. No merges authorized.
 
 ## Historical handoff
 

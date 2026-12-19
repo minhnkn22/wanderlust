@@ -17,6 +17,10 @@ Read [the vision](VISION.md), [engineering rules](AGENTS.md), [engine decision](
 
 Wanderlust is a free-roaming California road trip. The player chooses when to drive, get out, sit, eat, sleep or turn back. The northbound destination gives the trip direction. The coast and the ordinary moments along the way are the main experience. Keep the game enjoyable on everyday laptops. Stay with free, licensed assets and browser-native Three.js first. Keep measured world data and simulation portable for later renderer experiments.
 
+## Pending integration
+
+The [long exit queue check](docs/malibu-traffic.md) now passes locally. This change is separate from the currently published streaming build.
+
 ## What runs
 
 **Malibu real-time play · 19 December · Live.** [Frame measurements](docs/malibu-performance.md) reproduced the stall at 16,704 m. The road and building streams now prepare one neighbour each before activation. The ordinary M2 replay saw a 131.8 ms maximum and 25.7 ms p95, compared with 534.5 and 25.0 ms before. Two gaps exceeded 100 ms. A repeat peaked at 154.6 ms with five gaps over 100 ms. Opus cleared the change, npm test and production build passed and both live and standalone driving passed.

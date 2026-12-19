@@ -5,7 +5,13 @@ export const mainLane = 4.37,
 // The tail of a queue can still be stopped several seconds into green.
 // Allow one green phase for it to clear, then retain the recovery path.
 export function stallTimeout(driver) {
-  return driver.junction?.distance < 115 && driver.cap < 0.22 ? 12 : 3.2
+  if (!driver.junction || !(driver.cap < 0.22)) return 3.2
+  if (driver.junction.distance < 115) return 12
+  // Outside the stop-line hold, a driver waiting to merge can spend
+  // both red and green at the tail of the queue. Bound it to one cycle.
+  return driver.exit && driver.lane !== mainLane
+    ? (driver.junction.period ?? 3.2)
+    : 3.2
 }
 export function resetFlow(a, s, speed = 0) {
   Object.assign(a, {
