@@ -1,8 +1,8 @@
 # Wanderlust development log
 
-## 20 December · Owner requests at 00:30 ICT
+## 20 December · Owner requests at 00:30 and 02:00 ICT
 
-The native port remains partly built. The [rear camera](docs/godot-parking.md) is available locally. Rechecked the archive, signature, 15-view inventory, browser entry and cabin lab. No pending worker or review. The next moving and low-light checks are stalled at the Astra subscription threshold alongside the remaining cockpit, visual, activity and save gaps in the [backlog](HANDOFF.md). No new runtime, player data or deployment changes.
+The native port remains partly built. The [rear camera](docs/godot-parking.md) is available locally. Rechecked the archive, signature, 15-view inventory, browser entry and cabin lab. No pending worker or review. The next moving and low-light checks are stalled with no weekly Astra allowance remaining alongside the remaining cockpit, visual, activity and save gaps in the [backlog](HANDOFF.md). No new runtime, player data or deployment changes.
 
 ## 19 December · Native tailgate camera
 
