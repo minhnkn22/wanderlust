@@ -2,9 +2,9 @@
 
 ## Owner backlog · 19 December 2026
 
-- **Malibu continuity · 19 December 2026 · Verified locally, awaiting integration and review.** [Five Chromium launches](records/runs/malibu/continuity.log) covered Moonbucks, both sides of Malibu Pier, manual and automatic resume, preview isolation and the return drive. Full regression, build and release remain with the coordinator.
+- **Malibu continuity · 19 December 2026 · Independently reviewed at 340b348.** [Five Chromium launches](records/runs/malibu/continuity.log) covered Moonbucks, both sides of Malibu Pier, manual and automatic resume, preview isolation and the return drive. The sunset pier check also passes after waiting for the standing animation. See the pull request for release verification.
 
-“yes. And lets get Astra on the rest” — PR #4 merged at `4e439dc`. Built locally on `fix/remaining-hand-poses`, awaiting review and integration. [Hand evidence](lab/people.md#19-december-2026--food-and-shore-gear-after-pr-4) covers the driver's view, thumb contact on both defaults, Pismo promenade and fishing station, Pacific Grove paddle and both player casts. Full regression, production build and release remain with the coordinator.
+“yes. And lets get Astra on the rest” — PR #4 merged at `4e439dc`. PR #5 at `332936a` passed review, npm test, release build, live driving with both defaults and offline driving. [Hand evidence](lab/people.md#19-december-2026--food-and-shore-gear-after-pr-4) covers the driver's view, thumb contact on both defaults, Pismo promenade and fishing station, Pacific Grove paddle and both player casts. Counter staff can still fall about 12 cm short at release.
 
 ## Historical handoff
 

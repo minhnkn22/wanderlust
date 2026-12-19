@@ -41,6 +41,8 @@ The player checks cover drink contact after switching avatars and picking up a p
 
 Run `dev-server run --name wanderlust-malibu -- npm run lab:malibu-trip` for the separate restart regression. The script owns its loopback Vite server and launches one Chromium process at a time with the same disposable profile. See [the development log](DEVELOPMENT_LOG.md#19-december-2026--morning-coffee-across-browser-restarts) for the playable route.
 
+The separate `npm run lab:pier` check verifies getting up after restoring a seat before testing boarding at the door. The restart regression covers the actual walk back.
+
 ## Where to continue
 
 0. Continue the [reference region pass](lab/region.md): draw calls, beach detail, plant cards and the café block, then scale along the route.

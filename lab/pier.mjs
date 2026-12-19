@@ -98,7 +98,8 @@ try {
   assert.equal((await step()).view, 42)
   await key('6')
   await key('e')
-  await step(20)
+  // A restored seat starts fully seated. Finish standing before moving to the car.
+  assert.equal((await step(50)).seat, undefined, 'still seated after standing')
   assert.deepEqual(await page.evaluate(() => window.testCar()), {
     car: true,
     foot: true,
