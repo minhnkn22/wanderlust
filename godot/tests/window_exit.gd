@@ -22,6 +22,7 @@ func run():
 			g.refresh()
 			scene.sync_world(1./60,true)
 			var start=g.camera.transform
+			g.press(KEY_V)
 			g.press(KEY_F)
 			var held=0
 			while g.reach>0 and held<90:
@@ -29,6 +30,10 @@ func run():
 				scene.sync_world(1./60,false)
 				if not scene.cabin.visible or scene.car_model.visible or not scene.pacific.sound.cabin or not g.camera.transform.is_equal_approx(start):
 					push_error("Cabin changed before arm withdrawal: "+key)
+					quit(1)
+					return
+				if not scene.windshield.visible or scene.windshield.drawn != g.wipers.angle:
+					push_error("Windshield stopped during arm withdrawal: "+key)
 					quit(1)
 					return
 				if held==10:

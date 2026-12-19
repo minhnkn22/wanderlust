@@ -89,7 +89,7 @@ func sync_world(dt,instant):
 	cabin.visible = game.driver_view or withdrawing
 	car_model.visible = not cabin.visible
 	scenery.animate(game,dt)
-	if game.driver_view: windshield.sync(game.wipers, game.rain, game.speed)
+	if cabin.visible: windshield.sync(game.wipers, game.rain, game.speed)
 	update_lamps(dt)
 	lead.update_lead(game)
 	if cabin.visible and panel: panel.update_panel(game)

@@ -49,3 +49,5 @@ sed -i '' "s|^config/custom_user_dir_name=.*|config/custom_user_dir_name=\"$(bas
 ```
 
 Inspect all eight PNGs and `wipers.json` for matched camera, angle, dwell, calls and primitives. Compare `off` against `out` at step 31 and `off-park` against `park` at step 91. Water should remain beyond the two arcs, disappear behind each moving rubber strip, and refill by step 180. Check for an unobscured dry road, no stationary duplicate blade, and no droplets on the dashboard. A fixed capture cannot establish real-time frame cost.
+
+The windshield follows cabin visibility through arm withdrawal. The Metal window_exit test switches rain on at F and compares the displayed angle with the simulation every frame. Both drivers passed for 35 frames from the sill and 70 from a lean.
