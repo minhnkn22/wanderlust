@@ -476,6 +476,8 @@ The supplied build uses no Google project credentials. Signed-in browsing takes 
 
 ## Develop
 
+Run `dev-server run --name wanderlust-malibu-clock -- node lab/malibuRealtime.mjs` to drive Moonbucks to the pier with the normal animation loop. The lab fast travels to the approach before measurement.
+
 Run `npm run lab:pier` for the sunset deck, restored bench, camera and car door. Run `npm run lab:malibu-trip` for the full walk back and the five-launch coffee and save regression. Both use disposable browser data.
 
 Use Node.js 22.12 or later. The downloadable source omits the Mixamo mesh. From the project directory use a Python environment with NumPy and Pillow to prepare the local game asset once. The script fetches the Michelle example from threejs.org, verifies its checksum and converts it for the game. An optional local input is supported with `python3 art/driver.py /path/to/Michelle.glb`. See DATA.md for usage terms.

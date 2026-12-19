@@ -2,6 +2,14 @@
 
 ## Owner backlog · 19 December 2026
 
+**Malibu One · “Go” · 19 December 2026.** Continue the approved milestone on Astra. Keep the following rows open until verified in play.
+
+- Road trip fundamentals in progress. Diagnose depleted needs, the two steered recoveries, counter handoffs and rear-view collar clipping. Verify assisted play in real time separately from the accelerated drive.
+- Environmental realism pending. Work through the Malibu shoreline, terrain, storefronts, lighting, streets and spatial sound with matched views and measured cost.
+- Living town pending. Improve routines, recognition, interactions, motion and continuity, then replay the waterfront hotel to Moonbucks and pier trip across a restart.
+
+T3 coordination sweep `scheduled-task:command:mcp:18303fd1-ced2-4257-912c-3d0fa5294456:schedule-task:wanderlust-malibu-one-sweep-20261219` started at 17:00 ICT (10:00 UTC), next 18:29:59 ICT (11:29:59 UTC). Disable on completion or cancellation.
+
 - **California Morning · 19 December 2026 · Verified in accelerated Chromium.** [One continuous drive](records/runs/california/fort-point.jsonl) reached Fort Point at 461 miles with one press of G. Two steered recoveries, no relocation. Investigate arrival with hydration and restroom comfort at zero and check real-time play separately.
 
 - **Malibu continuity · 19 December 2026 · Live.** [Five Chromium launches](records/runs/malibu/continuity.log) covered both benches and both save paths. The published game kept the Surfrider pin after reopening. The sunset pier check passes after waiting for the player to stand.

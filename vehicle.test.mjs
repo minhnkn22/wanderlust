@@ -17,7 +17,13 @@ for (let dt of [1 / 120, 1 / 75]) {
   assert.equal(v / mph, 155)
   console.log({ sixty, rollout: sixty - r, top: v / mph, t })
 }
-import { trafficStep, mainLane, resetFlow } from './src/traffic.js'
+import {
+  trafficStep,
+  mainLane,
+  resetFlow,
+  passingLane,
+  stallTimeout,
+} from './src/traffic.js'
 for (let speed of [10, 23, 38, 69]) {
   const cars = [0, 72, -94, 230, 420, -260].map((s, i) => {
     const c = { player: !i, sign: 1, desired: [speed, 20, 30, 27, 26, 28][i] }
@@ -76,3 +82,30 @@ for (const sign of [1, -1]) {
   assert((rear.d - lead.d) * sign > 80)
   console.log('Rear traffic passes and clears manual driver', { sign, nearest })
 }
+
+// Approaching an exit side by side. Even while signalling is delayed by
+// insufficient room, build headway without snapping either car to a stop.
+for (const sign of [1, -1]) {
+  for (const gap of [6, -4]) {
+    const driver = { sign, player: true, desired: 38, exit: true }
+    const other = { sign, desired: 27 }
+    resetFlow(driver, 0, 32)
+    resetFlow(other, sign * gap, 27)
+    driver.lane = driver.target = passingLane
+    trafficStep([driver, other], 0.025, 0)
+    if (gap < 0) {
+      assert(other.cap < 27)
+      assert(other.speed >= 27 - 6.4 * 0.025)
+    } else assert(driver.cap < other.speed)
+    assert.equal(driver.lane, passingLane)
+  }
+}
+// The road controller can legitimately hold at zero while a green queue
+// pulls away. A free lane or a remote junction should not mask a real stall.
+assert.equal(
+  stallTimeout({ junction: { distance: 37.61, hold: false }, cap: 0 }),
+  12,
+)
+assert.equal(stallTimeout({ junction: { distance: 37.61 }, cap: 17 }), 3.2)
+assert.equal(stallTimeout({ junction: { distance: 160 }, cap: 0 }), 3.2)
+assert.equal(stallTimeout({ cap: 0 }), 3.2)

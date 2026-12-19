@@ -173,7 +173,7 @@ import { advanceBlades, directionGear, driverSeat, wiperModes } from './cabinSys
 import { cabinMenu } from './cabinControls'
 import { interior } from './interior'
 import { ridge, highlandStart } from './highland'
-import { trafficStep, resetFlow, mainLane, passingLane } from './traffic'
+import { trafficStep, resetFlow, mainLane, passingLane, stallTimeout } from './traffic'
 import { townNodes, branchAt } from './townNetwork.js'
 import { roadControls } from './junctionCycle'
 import { reduced } from './crowdDetail'
@@ -954,8 +954,8 @@ function explore() {
     recovery = null
     renderer.domElement.style.opacity = ''
   }
-  function recover() {
-    if (!recovery) recovery = { elapsed: 0, delay: 0.22, tries: 0 }
+  function recover(reason) {
+    if (!recovery) recovery = { reason, elapsed: 0, delay: 0.22, tries: 0 }
     recovery.path = null
     recovery.plan = null
     recovery.approach = recovery.waiting = false
@@ -1188,7 +1188,7 @@ function explore() {
         lateral > 5.55 ||
         Math.cos(p.angle - here.angle) * dir < 0.87
       )
-        recover()
+        recover('return alignment')
       else finishReturn(r.lane)
     }
   }
@@ -2292,7 +2292,7 @@ function explore() {
       Math.abs(Math.sin(p.angle - road.angle) * p.speed) > 3.8 ||
       (p.speed < 3 && [2, 4, 6].some((d) => blockedByCar(arc(p, 0, d))))
     ) {
-      recover()
+      recover('engagement')
       toast('Finding a clear lane · G to cancel')
       return
     }
@@ -5199,7 +5199,7 @@ function explore() {
           nextImpact = time + 1.1
         }
         if (!parked && trip.auto && !trip.breakTime && !town) {
-          recover()
+          recover('vehicle contact')
           recovery.delay = 0.34
         }
       }
@@ -6634,7 +6634,7 @@ function explore() {
         if (event === 'rejoin') {
           p.s = bywayFor(detour.id).gate.approach.n.s
           detour = null
-          recover()
+          recover('byway rejoin')
           return
         }
         if (event === 'blocked' && detour) {
@@ -6673,7 +6673,7 @@ function explore() {
           trip.limit > 0
         ) {
           stalled += dt
-          if (stalled > 3.2) recover()
+          if (stalled > stallTimeout(driver)) recover('stalled')
         } else stalled = 0
         // Cruise must obey the same barriers as a manually driven car.
         // Stop at the last clear pose if a merge is physically blocked.
@@ -6684,7 +6684,7 @@ function explore() {
         ) {
           Object.assign(p, before, { speed: 0 })
           trip.thrust = 0
-          recover()
+          recover('blocked road edge')
           moveTraffic(dt)
           return
         }

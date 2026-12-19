@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 19 December 2026 · Malibu One road fundamentals
+
+[Long-drive service planning](docs/malibu-needs.md) uses the café restroom and revisits shopping plans. The [recovery trace](docs/malibu-traffic.md) identifies the original contact during a motel exit and a queued green light. Both changes reuse the existing driver, inventory and traffic models. The first replay passed both original stations without a recovery. A separate real-time Malibu lab retains the ordinary renderer and clock. Full-trip results and release status follow verification.
+
 ## 19 December 2026 · Continuous assisted drive from Dewey
 
 **Full run and release.** [Evidence](records/runs/california/fort-point.jsonl) and [method](lab/north.md#one-continuous-california-morning--19-december-2026). The independently reviewed test reached Fort Point in one session over 461 miles with two steered recoveries. The next gameplay question is how to keep the last city leg from draining hydration and restroom comfort. WebGL was sampled throughout.

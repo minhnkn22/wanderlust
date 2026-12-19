@@ -20,6 +20,8 @@ function observe(limit) {
     recovering = false,
     stopped = 0,
     high = 0
+  const minimum = { food: 100, water: 100, comfort: 100, energy: 100 }
+  const needs = Object.keys(minimum)
   let minTank = trip.tanks[model],
     started
   const events = []
@@ -145,6 +147,7 @@ function observe(limit) {
         if (!departure && !arrival) stop('unexpected gateway')
       }
       if (area.id === 'route' && traffic.some((t) => t.enabled)) trafficFrames++
+      for (const key of needs) minimum[key] = Math.min(minimum[key], trip[key])
       minTank = Math.min(minTank, trip.tanks[model])
       if (
         !patio &&
@@ -173,7 +176,9 @@ function observe(limit) {
       if (charging !== !!trip.charging) record(charging ? 'unplug' : 'plug')
       const active = !!(recovery || town?.rescue)
       if (active !== recovering)
-        record(active ? 'recovering' : 'recovery ended')
+        record(active ? 'recovering' : 'recovery ended', {
+          reason: recovery?.reason,
+        })
       recovering = active
       if (area.id === 'route' && !parked) {
         if (before === area.id && Math.abs(p.s - s) > 6)
@@ -219,6 +224,7 @@ function observe(limit) {
         trafficFrames,
         renders,
         minTank: round(minTank),
+        minimum,
       })
     }
     return { events: events.splice(0), frames, done, block, paid }

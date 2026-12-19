@@ -1,6 +1,12 @@
 // Positions are in road metres. Lane offsets are positive to the right of travel.
 export const mainLane = 4.37,
   passingLane = 1.56
+
+// The tail of a queue can still be stopped several seconds into green.
+// Allow one green phase for it to clear, then retain the recovery path.
+export function stallTimeout(driver) {
+  return driver.junction?.distance < 115 && driver.cap < 0.22 ? 12 : 3.2
+}
 export function resetFlow(a, s, speed = 0) {
   Object.assign(a, {
     d: s,
@@ -101,9 +107,16 @@ export function trafficStep(actors, dt, wet) {
     a.urgent = false
     for (const b of vehicles) {
       const gap = dist(b)
+      // Plan headway in the exit lane before the turn starts. A passing
+      // driver may have to fall in behind a car or let a follower yield.
+      // Only actual lane overlap warrants the hard distance clamp below.
+      const merging =
+        (a.exit && !a.manual && occupies(b, mainLane)) ||
+        (b.exit && !b.manual && (a.lane === mainLane || a.target === mainLane))
       if (
         gap <= 0 ||
         !(
+          merging ||
           occupies(b, a.lane) ||
           occupies(b, a.target) ||
           occupies(b, a.physical ?? a.lane)
