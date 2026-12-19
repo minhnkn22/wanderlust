@@ -157,6 +157,7 @@ import { reflections } from './reflections'
 import { coverage } from './survey'
 import { slopePace } from './terrain'
 import { surf } from './tide'
+import { surveySound } from './surfSound.js'
 import { beachReach, throughGate, swellAt, surfMix } from './swell'
 import { footprints } from './footprints'
 import { approachPlan, canEnter, exitPlan } from './sideReturn.js'
@@ -7040,14 +7041,23 @@ function explore() {
         trip.rain || 0,
         camera.rotation.y,
       )
+    const routeDeck = !!parked && !area.plan && onPier(p.x, p.z, 0) === true
+    const survey =
+      !seaside && coastFrame &&
+      surveySound(
+        p,
+        camera.rotation.y,
+        coastFrame.angle,
+        coverage(p.x, p.z),
+        surf,
+        routeDeck,
+      )
     const shore = seaside
       ? seaside.distance
       : shoreFoot
         ? Math.max(0, -shoreFoot.offset)
         : area.id === 'route'
-          ? coverage(p.x, p.z) > 0.65
-            ? Math.max(-surf(p.x, p.z), 0)
-            : (coastFrame.beach ?? coastFrame.coast)
+          ? (survey?.distance ?? coastFrame.beach ?? coastFrame.coast)
           : Math.abs(p.x + area.plan.style.shore)
     const wharf = atPort()
     const cafeEntry = parked && area.id === 'route' && coffeeAt(p.x, p.z, 4)
@@ -7061,7 +7071,7 @@ function explore() {
       !!parked,
       {
         room,
-        wharf: wharf?.volume || 0,
+        wharf: wharf?.volume ?? survey?.wharf ?? 0,
         rideId: activeRide?.id,
         rideSpeed: activeRide?.speed || 0,
         rideAge: activeRide?.age,
@@ -7083,9 +7093,7 @@ function explore() {
               1,
             )
           : 0,
-        deck:
-          !!onTownDeck ||
-          (!!parked && !area.plan && onPier(p.x, p.z, 0) === true),
+        deck: !!onTownDeck || (routeDeck && !survey),
         cafe: openPatio || room === 'cafe',
         inland:
           !!area.plan?.streetTrees && p.x >= area.plan.streetTrees.inlandFrom,
@@ -7098,11 +7106,10 @@ function explore() {
         sand: !!shoreFoot || (parked && coastFrame?.beach < 17),
         wading: shoreFoot?.depth > 0,
         surf: seaside?.surf ?? surfMix(p.x, p.z, time, trip.rain || 0, shore),
-        seaPan: seaside
-          ? seaside.seaPan
-          : area.id === 'route'
-            ? -Math.cos(camera.rotation.y - coastFrame.angle)
-            : -Math.cos(camera.rotation.y),
+        seaPan:
+          seaside?.seaPan ??
+          survey?.seaPan ??
+          -Math.cos(camera.rotation.y - (coastFrame?.angle ?? 0)),
         inside: view === 3,
         aperture: view === 4 || view === 5 ? 1 : trip.aperture,
         gravel: trip.gravel,

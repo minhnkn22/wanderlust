@@ -58,3 +58,4 @@ assert.equal(calls.length, 2)
 console.log(
   'Pier sound passed for two minutes per fixture, wet and dry waves, pan, mute and cooldown',
 )
+await import('./spatialSound.mjs')
