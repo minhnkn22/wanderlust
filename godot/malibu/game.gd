@@ -1,0 +1,817 @@
+extends Node3D
+const Road = preload("road.gd")
+const Motor = preload("motor.gd")
+const Flow = preload("flow.gd")
+const Hud = preload("hud.gd")
+
+var car := Node3D.new()
+var camera := Camera3D.new()
+var traffic: Array[Node3D] = []
+var feet := Vector3.ZERO
+var facing := 0.0
+var driving := true
+var walking := false
+var seated := false
+var sips := 0
+var hour := 8.0
+var rain := 0.0
+var driver_view: bool:
+	get:
+		return driving and view == 1
+var first_person: bool:
+	get:
+		return not driving and view == 1
+var cupholder: bool:
+	get:
+		return driving and sips > 0
+var capture := false
+var gait := 0.0
+var speed := 0.0
+var heading := 0.0
+var steer := 0.0
+var wheel_angle := 0.0
+var slide := 0.0
+var station := 0.0
+var foot_s := 0.0
+var assist := false
+var direction := 1
+var turn_side := 0.0
+var rejoining := false
+var thrust := 0.0
+var yaw_rate := 0.0
+var cruise_mph := 85.0
+var destination := "pier"
+var mileage := 0.0
+var food := 78.0
+var water := 68.0
+var comfort := 90.0
+var energy := 95.0
+var caffeine := 0.0
+var battery := 78.0
+var cash := 5000
+var snacks := 2
+var quarters := 12
+var bag := false
+var running := false
+var receipt := ""
+var order := ""
+var sip_time := 0.0
+var charging := false
+var charge_from := 0.0
+var charge_left := 0.0
+var charge_duration := 0.0
+var yaw := 0.0
+var pitch := 0.0
+var view := 0
+var stand_at := Vector3.ZERO
+var lift := 0.0
+var vertical := 0.0
+var route: Dictionary
+var road: Road
+var flow := Flow.new()
+var hud := Hud.new()
+var paused := false
+var toast := ""
+var notice_time := 0.0
+var save_timer := 0.0
+var save_base := "user://malibu-one-v1"
+var autosave := true
+
+
+func setup(layout: Dictionary):
+	route = layout
+	assert(route.version == 1 and route.samples.size() == route.end - route.start + 1)
+	road = Road.new(route)
+	add_child(car)
+	add_child(camera)
+	camera.near = 0.04
+	camera.far = 5000
+	camera.current = true
+	for i in 12:
+		var actor := Node3D.new()
+		add_child(actor)
+		traffic.append(actor)
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--capture"):
+			capture = true
+	add_child(hud)
+	hud.visible = not capture
+	preset(1)
+	if not capture and autosave and FileAccess.file_exists(save_base + ".auto"):
+		if load_trip("auto"):
+			notify("Trip resumed")
+		else:
+			autosave = false
+			notify("Could not load trip · Auto-save off")
+
+
+func preset(index: int):
+	if index < 1 or index > 5:
+		return
+	var shop: Dictionary = route.destinations.shop
+	var pier: Dictionary = route.destinations.pier
+	var stop: Dictionary = shop if index <= 2 else pier
+	station = stop.s if index != 3 else (shop.s + pier.s) * 0.5
+	car.transform = road.pose(station, stop.x if index != 3 else route.mainLane)
+	speed = 0
+	steer = 0
+	wheel_angle = 0
+	heading = car.rotation.y
+	slide = 0
+	assist = false
+	paused = false
+	direction = 1
+	destination = "pier" if index <= 3 else "shop"
+	driving = index == 1 or index == 3
+	walking = false
+	seated = false
+	gait = 0
+	lift = 0
+	vertical = 0
+	feet = Road.local_point(car.transform, route.vehicle.landing)
+	yaw = 0
+	pitch = 0
+	view = 1 if index == 1 else 0
+	facing = heading
+	hour = 8.0
+	rain = 0
+	mileage = 0
+	battery = 78
+	food = 78
+	water = 68
+	energy = 95
+	comfort = 90
+	caffeine = 0
+	cash = 5000
+	bag = false
+	running = false
+	snacks = 2
+	quarters = 12
+	order = ""
+	receipt = ""
+	sips = 0
+	sip_time = 0
+	charging = false
+	charge_left = 0
+	notice_time = 0
+	if index == 2:
+		feet = road.shop * Vector3(12.75, 0, 0)
+		yaw = heading - PI / 2
+		pitch = -0.11
+		facing = yaw
+	elif index >= 4:
+		feet = Road.local_point(road.deck, route.deck.gate)
+		yaw = route.deck.yaw + PI
+		facing = yaw
+		if index == 5:
+			feet = road.deck * Vector3(3.8, 0, route.deck.rows[1])
+			feet.y = 0.019
+			sit(road.seat_at(feet))
+			hour = 17.22
+	foot_s = road.project(feet, station)
+	if not seated:
+		feet.y = road.floor_y(feet, foot_s)
+	flow.reset(self)
+	refresh()
+
+
+func notify(message: String):
+	toast = message
+	notice_time = 3.0
+
+
+func clear_foot(p: Vector3) -> bool:
+	if road.blocked(p, 0.245, foot_s) or Flow.contains(car.transform, p):
+		return false
+	for actor in traffic:
+		if actor.visible and Flow.contains(actor.transform, p):
+			return false
+	return true
+
+
+func board():
+	if charging:
+		notify("Charging · E to unplug")
+		return
+	if seated or lift > 0:
+		return
+	if driving:
+		if absf(speed) > 0.8:
+			notify("Stop the car first")
+			return
+		foot_s = station
+		var landing := Road.local_point(car.transform, route.vehicle.landing)
+		if not clear_foot(landing):
+			notify("Driver’s door blocked · leave more space on the left")
+			return
+		assist = false
+		speed = 0
+		feet = landing
+		feet.y = road.floor_y(feet, station)
+		yaw = car.rotation.y
+		if absf(station - road.pier_s) < 22:
+			var to := Road.local_point(road.deck, route.deck.gate) - feet
+			yaw = atan2(-to.x, -to.z)
+		facing = yaw
+		pitch = -0.134
+		view = 0
+		driving = false
+		notify(
+			(
+				"Walk around the car to reach the chargers and shop"
+				if absf(station - road.shop_s) < 14
+				else "On foot · drag or use arrows to look around"
+			)
+		)
+	else:
+		var door := Road.local_point(car.transform, route.vehicle.landing)
+		if feet.distance_to(car.position) > 4 or not clear_path(door):
+			notify("Approach the driver’s door")
+			return
+		driving = true
+		view = 0
+		yaw = 0
+		pitch = 0
+		walking = false
+		notify("Driving")
+	refresh()
+
+
+func clear_path(to: Vector3) -> bool:
+	var count := ceili(feet.distance_to(to) / 0.16)
+	for i in range(1, count + 1):
+		if not clear_foot(feet.lerp(to, float(i) / count)):
+			return false
+	return true
+
+
+func sit(seat: Dictionary):
+	if seat.is_empty():
+		return
+	stand_at = feet
+	feet = seat.at
+	facing = seat.facing
+	yaw = seat.cam
+	pitch = -0.15
+	walking = false
+	seated = true
+
+
+func interaction() -> String:
+	if driving or lift > 0:
+		return ""
+	if seated:
+		return "stand"
+	var q := feet * road.shop
+	var bay := car.position * road.shop
+	var pump: Array = route.shop.pump
+	if Vector2(q.x - pump[0], absf(q.z) - pump[1]).length() < 1.2 and q.x < 10.6:
+		if charging:
+			return "unplug"
+		if absf(bay.x - route.destinations.shop.x) > 1.7 or absf(bay.z) > 4.2:
+			return "park"
+		return "full" if battery >= 99.99 else "plug"
+	if feet.distance_to(Road.local_point(road.shop, route.shop.counter)) < 1.14:
+		if order == "paid":
+			return "pickup"
+		if sips:
+			return "finish"
+		if order == "cart":
+			return "pay"
+		return "order"
+	for item in ["food", "water"]:
+		if feet.distance_to(Road.local_point(road.shop, route.shop[item])) < 0.86:
+			return item
+	if feet.distance_to(Road.local_point(road.shop, route.shop.wc)) < 0.95:
+		return "wc"
+	if not road.seat_at(feet).is_empty():
+		return "sit"
+	return ""
+
+
+func interact():
+	var choice := interaction()
+	if choice == "order":
+		order = "cart"
+	elif choice == "pay":
+		var cost := int(route.goods.coffee[1])
+		if cash < cost:
+			notify("Need $%.2f more" % ((cost - cash) / 100.0))
+			return
+		cash -= cost
+		order = "paid"
+		receipt = (
+			"%s · %s · $%.2f" % [route.destinations.shop.name, route.goods.coffee[0], cost / 100.0]
+		)
+		notify(receipt)
+	elif choice == "pickup":
+		order = ""
+		sips = 3
+		notify("Cold brew · 3 sips")
+	elif choice == "plug":
+		charge_from = battery
+		charge_duration = ceil(3 + (100 - battery) * 0.36)
+		charge_left = charge_duration
+		charging = true
+	elif choice == "unplug":
+		charging = false
+		charge_left = 0
+	elif choice in ["food", "water"]:
+		var item := choice
+		var cost := int(route.goods[item][1])
+		if cash < cost:
+			notify("Need $%.2f more" % ((cost - cash) / 100.0))
+			return
+		cash -= cost
+		if item == "food":
+			snacks += 1
+		else:
+			quarters += 4
+		notify(route.goods[item][0] + " · B for your bag")
+	elif choice == "wc":
+		comfort = 100
+		hour = fposmod(hour + 0.08, 24)
+	elif choice == "sit":
+		sit(road.seat_at(feet))
+	elif choice == "stand":
+		if clear_foot(stand_at):
+			feet = stand_at
+			seated = false
+			pitch = -0.134
+			facing = yaw
+	elif driving:
+		notify("Park and press F to get out at the station")
+	elif choice:
+		notify(hud.prompt(self, choice))
+	refresh()
+
+
+func use_supply(code: int):
+	bag = false
+	if code == KEY_1 and snacks > 0:
+		snacks -= 1
+		food = minf(100, food + 32)
+		water = maxf(0, water - 3)
+		notify(route.goods.food[2])
+	elif code == KEY_2 and quarters > 0:
+		quarters -= 1
+		water = minf(100, water + 11)
+		comfort = maxf(0, comfort - 1.75)
+		notify(route.goods.water[2])
+	elif code == KEY_4:
+		sip()
+
+
+func sip():
+	if sips <= 0 or sip_time > 0:
+		return
+	sip_time = route.goods.coffee[3]
+	notify(route.goods.coffee[2])
+
+
+func tick(dt: float):
+	if sip_time > 0:
+		sip_time = maxf(0, sip_time - dt)
+		if sip_time == 0:
+			sips -= 1
+			water = minf(100, water + 6)
+			comfort = maxf(0, comfort - 13.0 / 3)
+			var dose := clampf(minf(100 - energy, 18 - caffeine), 0, 6)
+			caffeine += dose
+			energy += dose
+	if charging and charge_left > 0:
+		charge_left = maxf(0, charge_left - dt)
+		battery = 100 - (100 - charge_from) * pow(charge_left / charge_duration, 1.43)
+		hour += dt / 60
+		if charge_left == 0:
+			notify("Charging complete · 100%")
+	if driving:
+		var distance := absf(speed) * dt
+		battery = maxf(
+			0,
+			battery - distance * 100 / route.vehicle.range * (1 + maxf(0, absf(speed) - 30) * 0.018)
+		)
+		cash += 600 * (floori((mileage + distance) / 16093.44) - floori(mileage / 16093.44))
+		mileage += distance
+		dt *= 1 - 0.8 * smoothstep(3, 14, absf(speed))
+	hour = fposmod(hour + dt / 180, 24)
+	var effort := 1.0 if driving else 1.3
+	food = maxf(0, food - effort * dt / 14.4)
+	water = maxf(0, water - effort * dt / 8.1)
+	comfort = maxf(0, comfort - dt / 10.8)
+	var fading := minf(caffeine, dt / 24)
+	caffeine -= fading
+	var load_factor := 1.0 if driving else (2.3 if running else (1.3 if walking else 0.82))
+	energy = maxf(0, energy - dt * load_factor / 28.8 - fading)
+
+
+func pilot():
+	if not driving:
+		notify("F by the car")
+		return
+	if assist:
+		assist = false
+		notify("Manual driving")
+		return
+	if absf(route.destinations[destination].s - station) < 3:
+		destination = "shop" if destination == "pier" else "pier"
+	direction = 1 if route.destinations[destination].s > station else -1
+	turn_side = 0
+	thrust = 0
+	yaw_rate = 0
+	rejoining = (
+		absf((car.position * road.frame(station)).x) > 5.6
+		or cos(car.rotation.y - road.frame(station).basis.get_euler().y) * direction < 0.6
+	)
+	assist = true
+	notify("Assist · " + route.destinations[destination].name)
+
+
+func drive(dt: float, pedal: float, turn: float, hand: bool, cap: float):
+	if pedal or turn or hand or battery <= 0:
+		assist = false
+	var proposed := (
+		Motor.cruise(self, dt, cap) if assist else Motor.manual(self, dt, pedal, turn, hand)
+	)
+	if not road.body_clear(proposed, station):
+		speed = 0
+		assist = false
+		heading = car.rotation.y
+		notify("Path blocked · R to reset")
+		return
+	for actor in traffic:
+		if actor.visible and Flow.overlaps(actor.transform, proposed):
+			speed = 0
+			heading = car.rotation.y
+			thrust = 0
+			return
+	car.transform = proposed
+	station = road.project(car.position, station)
+	if assist and (route.destinations[destination].s - station) * direction < 0.55:
+		speed = 0
+		assist = false
+		notify(route.destinations[destination].name + " · F to get out")
+		destination = "shop" if destination == "pier" else "pier"
+
+
+func walk(dt: float, f: float, right: float, run: bool):
+	walking = false
+	running = false
+	if seated:
+		return
+	if lift > 0 or vertical > 0:
+		vertical -= 9.81 * dt
+		lift = maxf(0, lift + vertical * dt)
+		if lift == 0:
+			vertical = 0
+	var pace := 1.14 if energy < 8 else 1.48
+	if run and food > 0 and water > 0 and energy > 7:
+		pace = 4.38
+	var motion := Vector3(right, 0, -f).normalized().rotated(Vector3.UP, yaw) * dt * pace
+	var start := feet
+	if clear_foot(feet + motion):
+		feet += motion
+	elif not motion.is_zero_approx():
+		# Slide in the local building/deck frame at a diagonal obstruction.
+		var axis := road.frame(foot_s).basis.x
+		if (feet * road.deck).z > -7:
+			axis = road.deck.basis.x
+		var across := axis * axis.dot(motion)
+		for part in [across, motion - across]:
+			if clear_foot(feet + part):
+				feet += part
+	var delta := feet - start
+	if delta.length_squared() > 0.00000001:
+		walking = true
+		running = pace > 2.6
+		gait = fposmod(gait + delta.length() / (3.02 if running else 1.47), 1)
+		facing = atan2(-delta.x, -delta.z)
+		foot_s = road.project(feet, foot_s)
+	feet.y = road.floor_y(feet, foot_s) + lift
+
+
+func step(dt: float, forward := 0.0, right := 0.0, fast := false, brake := false):
+	if paused or dt <= 0:
+		return
+	notice_time = maxf(0, notice_time - dt)
+	var cap := flow.update(self, dt)
+	if driving:
+		drive(dt, forward, -right, brake, cap)
+	else:
+		walk(dt, forward, right, fast)
+	tick(dt)
+
+
+func look(dx: float, dy: float):
+	yaw = wrapf(yaw - dx, -PI, PI)
+	pitch = clampf(pitch - dy, -1.25, 1.25)
+
+
+func refresh():
+	var angle := yaw + (car.rotation.y if driving else 0.0)
+	var eye := feet + Vector3.UP * (1.14 if seated else 1.615)
+	var tilt := pitch
+	camera.fov = 66
+	if driver_view:
+		var at := Road.vector(route.vehicle.eye)
+		var back := (1 - cos(yaw)) * 0.5
+		var left := sin(yaw)
+		var over := smoothstep(0.25, 0.75, back) * smoothstep(0, 0.32, left)
+		at += Vector3(
+			back * 0.376 - 0.09 * left - 0.58 * over * left * back,
+			0.115 * over,
+			0.12 * over - back * 0.061
+		)
+		eye = car.transform * at
+		tilt -= 0.168
+	elif driving:
+		var distance := 7.6 + minf(0.78, absf(speed) * 0.019)
+		var height := 2.91
+		tilt -= 0.127
+		if view == 2:
+			distance = 10.0
+			height = 4.6
+			tilt = pitch - 0.245
+		elif view == 3:
+			distance = -0.56
+			height = 1.76
+			tilt = pitch - 0.117
+		var orbit := clampf(pitch, -1.39, 0.36) if view != 3 else 0.0
+		eye = car.position - Motor.forward(angle) * distance * cos(orbit)
+		eye.y = maxf(0.26, height - distance * sin(orbit))
+		camera.fov = 61
+	elif not first_person:
+		camera.fov = 59
+		var focus := feet + Vector3.UP * (0.91 if seated else 1.18)
+		var reach := 1.99 if seated else 3.28
+		tilt = clampf(pitch - 0.25, -1.36, 0.17)
+		var ray := Vector3.BACK.rotated(Vector3.RIGHT, tilt).rotated(Vector3.UP, angle)
+		# Shorten the walking boom at walls and the rear of the parked car.
+		# A seated camera can look over the railing and past its own bench.
+		if not seated:
+			for i in range(1, 17):
+				var q := focus + ray * (reach * i / 16)
+				if road.blocked(q, 0.1, foot_s) or Flow.contains(car.transform, q):
+					reach = maxf(0.48, reach * (i - 1) / 16.0)
+					break
+		var bias := Vector3.RIGHT.rotated(Vector3.UP, angle) * (0.18 if seated else 0.47)
+		eye = focus + ray * reach
+		if (
+			seated
+			or (
+				not road.blocked(eye + bias, 0.12, foot_s)
+				and not Flow.contains(car.transform, eye + bias)
+			)
+		):
+			eye += bias
+		eye.y = maxf(0.35, eye.y)
+	camera.position = eye
+	camera.rotation = Vector3(tilt, angle, 0)
+	hud.visible = not capture
+	if hud.visible:
+		hud.display(self)
+
+
+func _physics_process(dt: float):
+	if not road or paused or capture:
+		return
+	var key := Input.is_physical_key_pressed
+	look(
+		(int(key.call(KEY_RIGHT)) - int(key.call(KEY_LEFT))) * dt * 1.85,
+		(int(key.call(KEY_DOWN)) - int(key.call(KEY_UP))) * dt * 1.25
+	)
+	var f := float(key.call(KEY_W)) - float(key.call(KEY_S))
+	var side := float(key.call(KEY_D)) - float(key.call(KEY_A))
+	var n := maxi(1, ceili(dt * 60 - 0.0001))
+	for i in n:
+		step(dt / n, f, side, Input.is_key_pressed(KEY_SHIFT), key.call(KEY_SPACE))
+	refresh()
+	save_timer += dt
+	if autosave and save_timer >= 12:
+		save_timer = 0
+		if not save_trip("auto"):
+			notify("Could not save trip")
+
+
+func _unhandled_input(event: InputEvent):
+	if not road or capture:
+		return
+	if (
+		event is InputEventMouseMotion
+		and event.button_mask & (MOUSE_BUTTON_MASK_LEFT | MOUSE_BUTTON_MASK_RIGHT)
+		and not paused
+	):
+		look(event.relative.x * 0.004, event.relative.y * 0.004)
+	if event is InputEventKey and event.pressed and not event.echo:
+		press(event.keycode if event.keycode else event.physical_keycode, event.shift_pressed)
+
+
+func press(code: int, shift := false):
+	if code == KEY_ESCAPE:
+		bag = false
+		paused = not paused
+	elif code == KEY_F5:
+		notify("Saved on this device" if save_trip() else "Could not save trip")
+	elif code == KEY_F9:
+		notify("Trip resumed" if load_trip() else "No saved trip")
+	elif not paused:
+		match code:
+			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5:
+				if bag:
+					use_supply(code)
+				elif code == KEY_4 and sips and not shift:
+					sip()
+				else:
+					preset(code - KEY_1 + 1)
+			KEY_B:
+				bag = not bag
+			KEY_E:
+				interact()
+			KEY_F:
+				board()
+			KEY_G:
+				pilot()
+			KEY_SPACE:
+				if not driving and not seated and lift == 0:
+					vertical = 3.8
+			KEY_C:
+				view = [2, 0, 3, 1][view] if driving else 1 - view
+				if driving:
+					yaw = 0
+				pitch = 0
+			KEY_MINUS, KEY_EQUAL, KEY_KP_ADD, KEY_KP_SUBTRACT:
+				cruise_mph = clampf(
+					cruise_mph + (5 if code in [KEY_EQUAL, KEY_KP_ADD] else -5), 20, 155
+				)
+				notify("Cruise set to %d mph" % cruise_mph)
+			KEY_T:
+				var ids := ["shop", "pier", "point", "dunes"]
+				destination = ids[(ids.find(destination) + 1) % ids.size()]
+				assist = false
+				notify(route.destinations[destination].name + " · G to drive")
+			KEY_R:
+				if not driving and not seated and not charging:
+					var landing := Road.local_point(car.transform, route.vehicle.landing)
+					if clear_foot(landing):
+						feet = landing
+						foot_s = station
+						feet.y = road.floor_y(feet, station)
+						yaw = car.rotation.y
+						facing = yaw
+						lift = 0
+						vertical = 0
+				elif driving:
+					var dir := (
+						1
+						if cos(car.rotation.y - road.frame(station).basis.get_euler().y) > 0
+						else -1
+					)
+					var at := road.pose(
+						clampf(station, route.start + 5, route.end - 5), dir * route.mainLane, dir
+					)
+					if traffic.all(
+						func(t): return not t.visible or not Flow.overlaps(at, t.transform)
+					):
+						car.transform = at
+						station = road.project(at.origin, station)
+						speed = 0
+						assist = false
+						heading = car.rotation.y
+						yaw = 0
+						if battery <= 0:
+							battery = 8
+							hour = fposmod(hour + 0.5, 24)
+			KEY_H:
+				hud.hidden = not hud.hidden
+	refresh()
+
+
+# No object loading. Binary Variants preserve doubles, Vector3s and bases
+# without changing a pose to rounded JSON or reconstructing it from station.
+const FIELDS = [
+	"feet",
+	"facing",
+	"driving",
+	"walking",
+	"seated",
+	"sips",
+	"hour",
+	"rain",
+	"gait",
+	"speed",
+	"heading",
+	"quarters",
+	"snacks",
+	"bag",
+	"running",
+	"steer",
+	"wheel_angle",
+	"slide",
+	"station",
+	"foot_s",
+	"assist",
+	"direction",
+	"turn_side",
+	"rejoining",
+	"thrust",
+	"yaw_rate",
+	"cruise_mph",
+	"destination",
+	"mileage",
+	"food",
+	"water",
+	"comfort",
+	"energy",
+	"caffeine",
+	"battery",
+	"cash",
+	"receipt",
+	"order",
+	"sip_time",
+	"charging",
+	"charge_from",
+	"charge_left",
+	"charge_duration",
+	"yaw",
+	"pitch",
+	"view",
+	"stand_at",
+	"lift",
+	"vertical"
+]
+
+
+func snapshot() -> Dictionary:
+	var state := {
+		"version": 1,
+		"car": car.transform,
+		"actors": flow.actors.duplicate(true),
+		"density": flow.density
+	}
+	for field in FIELDS:
+		state[field] = get(field)
+	return state
+
+
+func save_trip(slot := "manual") -> bool:
+	if capture:
+		return false
+	var path := save_base + "." + slot
+	var file := FileAccess.open(path + ".tmp", FileAccess.WRITE)
+	if not file:
+		return false
+	file.store_var(snapshot())
+	file.flush()
+	var success := file.get_error() == OK
+	file.close()
+	return success and DirAccess.rename_absolute(path + ".tmp", path) == OK
+
+
+func load_trip(slot := "manual") -> bool:
+	if capture:
+		return false
+	var file := FileAccess.open(save_base + "." + slot, FileAccess.READ)
+	if not file:
+		return false
+	var state = file.get_var(false)
+	file.close()
+	if not state is Dictionary or state.get("version") != 1 or not state.get("car") is Transform3D:
+		return false
+	for field in FIELDS:
+		if not state.has(field) or typeof(state[field]) != typeof(get(field)):
+			return false
+	if (
+		not state.get("actors") is Array
+		or state.actors.size() != traffic.size()
+		or not state.has("density")
+	):
+		return false
+	for a in state.actors:
+		if not a is Dictionary or not a.has_all(["s", "v", "lane", "dir", "target"]):
+			return false
+	if (
+		not route.destinations.has(state.destination)
+		or state.station < route.start
+		or state.station > route.end
+	):
+		return false
+	for field in FIELDS:
+		set(field, state[field])
+	car.transform = state.car
+	flow.actors = state.actors
+	flow.density = state.density
+	flow.place(self)
+	save_timer = 0
+	paused = false
+	refresh()
+	return true
+
+
+func _notification(what: int):
+	if (
+		what in [NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_PAUSED]
+		and road
+		and autosave
+		and not capture
+	):
+		save_trip("auto")

@@ -1,0 +1,134 @@
+extends RefCounted
+
+
+# Native translation of the Model Y path in powertrain, tireForces, handling
+# and journey. The controller proposes a continuous pose. Game checks contact.
+static func forward(yaw: float) -> Vector3:
+	return Vector3(-sin(yaw), 0, -cos(yaw))
+
+
+static func manual(g, dt: float, pedal: float, key: float, hand: bool) -> Transform3D:
+	var car: Dictionary = g.route.vehicle
+	var rate := 20 if not key else (14 if g.steer * key < 0 else 8)
+	g.steer = key + (g.steer - key) * exp(-rate * dt)
+	if g.battery <= 0:
+		pedal = 0
+	var v := absf(g.speed)
+	var grip: float = 1.0 - 0.24 * g.rain
+	var limit: float = 15 if minf(g.food, minf(g.water, g.comfort)) <= 0 else car.top
+	var brake := 0.127 + 0.000162 * v * v + (8 if v > limit else 0)
+	var drive := 0.0
+	if hand:
+		brake += 11.2 * grip
+	elif pedal * g.speed < 0:
+		brake += 10.1 * grip
+	elif pedal == 0:
+		brake += minf(v * 2, 1.88)
+	else:
+		drive = pedal * (minf(7.76 * grip, 177 / maxf(v, 1)) if pedal > 0 else 4.4)
+	var speed := clampf(move_toward(g.speed, 0, dt * brake) + dt * drive, -10, car.top)
+	var acceleration: float = (speed - g.speed) / dt
+	var carry: bool = g.slide * g.steer > 0 and pedal > 0
+	var target := 0.0
+	if hand or carry:
+		target = (
+			signf(g.steer)
+			* clampf((absf(g.steer) - 0.16) / 0.42, 0, 1)
+			* clampf((g.speed - 4) / 5, 0, 1)
+		)
+	rate = 12 if hand else (5 if carry else (16 if g.slide * g.steer < 0 else 8))
+	g.slide = target + (g.slide - target) * exp(-rate * dt)
+	if absf(g.slide) < 0.012:
+		g.slide = 0.0
+	var slide := absf(g.slide)
+	v = absf(speed)
+	var lock := tan(car.turn)
+	var ratio: float = v * v * lock / (car.authority * car.axle)
+	g.wheel_angle = g.steer * atan(lock / sqrt(1 + ratio * ratio))
+	var capacity: float = car.authority * (1.0 - 0.21 * g.rain)
+	var front: float = (
+		capacity * (0.5 - clampf(acceleration * car.chassis.lever / (9.81 * car.axle), -0.27, 0.27))
+	)
+	var rear := capacity - front
+	var share: float = 0.37 if hand else (0.68 if acceleration * speed < 0 else car.frontDrive)
+	var a := minf(front, absf(acceleration) * share)
+	var b := minf(rear, absf(acceleration) * (1 - share))
+	var lateral := (
+		sqrt(maxf(0, front * front - a * a))
+		+ sqrt(maxf(0, rear * rear - b * b)) * (0.12 if hand else 1 - 0.82 * slide)
+	)
+	var available := maxf(capacity * 0.48, lateral)
+	var cap := (capacity * 1.55 if hand else available + capacity * 0.76 * slide) / maxf(5, v)
+	var omega: float = speed * tan(g.wheel_angle) / car.axle
+	var yaw: float = (
+		g.car.rotation.y + clampf(omega * (1.65 if hand else 1 + 0.48 * slide), -cap, cap) * dt
+	)
+	var slip := angle_difference(g.heading, yaw)
+	if not hand and absf(slip) > 0.045:
+		var correction := (
+			(slip - clampf(slip, -0.045, 0.045)) * (1 - exp(-4.5 * (1 - absf(g.steer)) * dt))
+		)
+		yaw -= correction
+		slip -= correction
+	var response: float = 3.0 if hand else (10 + car.grip) * (1 - 0.22 * g.rain)
+	var follow: float = (slip - (0.0 if hand else g.slide * 0.265)) * (1 - exp(-response * dt))
+	var step := (capacity * 0.43 if hand else available * 1.55) * dt / maxf(3, v)
+	g.heading += slip - clampf(slip - clampf(follow, -step, step), -0.38, 0.38)
+	speed += (signf(acceleration) * (a + b) - acceleration) * dt
+	g.speed = speed * exp(-absf(sin(slip)) * dt * (1.2 if hand else 0.38 - 0.17 * slide))
+	return Transform3D(Basis(Vector3.UP, yaw), g.car.position + forward(g.heading) * g.speed * dt)
+
+
+static func cruise(g, dt: float, traffic_cap: float) -> Transform3D:
+	var dir: int = g.direction
+	var road = g.road
+	var here: Transform3D = road.frame(g.station)
+	var dest: Dictionary = g.route.destinations[g.destination]
+	var remain: float = (dest.s - g.station) * dir
+	var cap := minf(g.cruise_mph * g.route.mph, road.limit(g.station, dir, g.rain))
+	cap = minf(cap, minf(traffic_cap, sqrt(4.25 * maxf(0, remain - 0.42))))
+	var yaw: float = g.car.rotation.y
+	var error := angle_difference(yaw, here.basis.get_euler().y + (PI if dir < 0 else 0))
+	var lateral: float = (g.car.position * here).x
+	var lane: float = dir * g.route.mainLane
+	var pullout: bool = absf(dest.x) > g.route.mainLane
+	var goal := lerpf(lane, dest.x, 1 - smoothstep(5, 31, remain)) if pullout else lane
+	if g.rejoining and (remain < 31 or (absf(goal - lateral) < 0.35 and absf(error) < 0.12)):
+		g.rejoining = false
+	var turn := absf(error) > 1.18
+	if turn:
+		cap = minf(cap, 4.4)
+	elif g.rejoining:
+		cap = minf(cap, 6.4)
+	elif pullout and (dest.x < 0 or dir < 0) and remain < 31:
+		cap = minf(cap, 5.8)
+	var accel := minf(4.2, 140 / maxf(g.speed, 1))
+	var request := clampf((cap - g.speed) * 2, -6, accel)
+	g.thrust = move_toward(g.thrust, request, dt * (20 if cap < g.speed - 2 else 5))
+	if remain < 3 and g.speed > 2:
+		g.thrust = minf(g.thrust, -0.45 * g.speed)
+	var before: float = g.speed
+	g.speed += g.thrust * dt
+	if (before - cap) * (g.speed - cap) <= 0:
+		g.speed = cap
+		g.thrust = 0.0
+	var ds: float = (before + g.speed) * 0.5 * dt
+	var speed := absf(g.speed)
+	var lead := clampf(speed * 0.62, 7.5 if g.rejoining else 4.15, 32)
+	var aim: Vector3 = road.pose(g.station + dir * lead, goal).origin - g.car.position
+	var curvature: float = -2 * aim.dot(g.car.basis.x) / maxf(1, aim.length_squared())
+	var yaw_cap := minf(speed / 4.4, 7.4 / maxf(speed, 0.1))
+	var angular := clampf(curvature * speed, -yaw_cap, yaw_cap)
+	if turn:
+		# Choose the inward arc at an ambiguous 180-degree departure.
+		if not g.turn_side:
+			g.turn_side = signf(error) if absf(error) < 2.6 else signf(-dir * lateral)
+			if not g.turn_side:
+				g.turn_side = 1.0
+		angular = g.turn_side * yaw_cap
+	g.yaw_rate += (angular - g.yaw_rate) * (1 - exp(-17 * dt))
+	var mid: float = yaw + g.yaw_rate * dt * 0.5
+	g.heading = yaw + g.yaw_rate * dt
+	g.wheel_angle = atan(g.yaw_rate * g.route.vehicle.axle / maxf(speed, 0.1))
+	g.steer = clampf(g.wheel_angle / g.route.vehicle.turn, -1, 1)
+	return Transform3D(Basis(Vector3.UP, g.heading), g.car.position + forward(mid) * ds)
