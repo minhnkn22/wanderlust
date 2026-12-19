@@ -130,7 +130,7 @@ Switching tabs leaves the simulation running. Hidden tabs skip most drawing and 
 
 [Hotel](/?hotel) · [Start driving](/?north) · [Bridge approach](/?gate) · [Malibu start](/?malibu) · [Chūō data lab](/?lab=tokyo) · [Northbound test notes](lab/north.md) · [Companion review](lab/companion.md)
 
-Run `dev-server run --name wanderlust-california -- npm run lab:california-trip` to test a fresh assisted journey in one browser session. The [first hour](lab/north.md#one-continuous-california-morning--19-december-2026) covers breakfast, two service stops and charging. The full drive to Fort Point remains unverified.
+Run `dev-server run --name wanderlust-california -- npm run lab:california-trip` to test a fresh assisted journey in one browser session. The [first hour](lab/north.md#one-continuous-california-morning--19-december-2026) covers breakfast, two service stops and charging. The [full drive](records/runs/california/fort-point.jsonl) reached Fort Point in 461 miles including city streets. It uses accelerated game frames and samples rendering.
 
 
 ## Ocean Avenue to the Pacific

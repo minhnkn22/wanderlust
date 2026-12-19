@@ -2,13 +2,19 @@
 
 ## 19 December 2026 · Continuous assisted drive from Dewey
 
+**Full run and release.** [Evidence](records/runs/california/fort-point.jsonl) and [method](lab/north.md#one-continuous-california-morning--19-december-2026). The independently reviewed test reached Fort Point in one session over 461 miles with two steered recoveries. The next gameplay question is how to keep the last city leg from draining hydration and restroom comfort. WebGL was sampled throughout.
+
+Every regression command passed on the 3328fcb game. Chromium failed capturing the roofline during npm test. The complete California test including screenshots and both remaining commands passed on Playwright’s default headless browser. The separate pier and Malibu restart labs passed. Production build, live acceleration with both defaults, a network-disabled standalone drive and a live Surfrider pin save and reopen passed. Later changes only add the optional California lab, its command, records and documentation.
+
+### Earlier one-hour trial
+
 The [new browser check](lab/californiaTrip.mjs) starts the ordinary first-run creator, then presses G once. It reuses the fixed-frame approach in the Malibu trip, the normal morning route, the game's checkpoint ledger and the terminal destination. The previous northbound checks isolate the controller with synthetic service and start the final approach separately. They remain useful for those narrower cases. No game, assets, dependencies, defaults or saves changed.
 
 **Replay.** Use the [northbound commands and limits](lab/north.md#one-continuous-california-morning--19-december-2026). The [record](records/runs/california/assisted.jsonl) is from a single empty Chromium profile on the 3328fcb game. It omits the wrapper's lease ID. The earlier timing trial stopped after sampling route metre 34,321. Its first draw reported only the final film pass. The retained run counts all render passes and timestamps each event in the page. Both runs used the same 100 ms simulation step.
 
 **Opening.** From 55.0 to 69.1 seconds the car waited at Pier Avenue. The traveler took a patio seat at 345.1 seconds and paid $20.13 at 362.8 seconds. The game pinned Fort Point and crossed the gateway at 870.6 seconds with 9,019.7 m driven. Comfort was already at zero. The car pulled in at station 1,043.57 m. The on-foot visit ran from 906.8 to 962.7 seconds and raised comfort to 98.71. By 1,000 seconds the car was driving at 38 m/s.
 
-**Highway.** Two junction holds lasted 12.2 seconds at 73,712.75 m and 14.2 seconds at 76,086.75 m. At 3,400.6 seconds the traveler began the second visit at 77,843.53 m, plugged in at 3,410.2 and unplugged at 3,465.2. Charge rose from 58.99% to 100% and the wallet went from $59.87 to $56.37 during the visit. Boarding began at 3,470.3 seconds. No recovery, relocation or unplanned intervention was recorded. The 3,600-second budget expired while driving. Fort Point remains open.
+**Highway.** Two junction holds lasted 12.2 seconds at 73,712.75 m and 14.2 seconds at 76,086.75 m. At 3,400.6 seconds the traveler began the second visit at 77,843.53 m, plugged in at 3,410.2 and unplugged at 3,465.2. Charge rose from 58.99% to 100% and the wallet went from $59.87 to $56.37 during the visit. Boarding began at 3,470.3 seconds. No recovery, relocation or unplanned intervention was recorded. The 3,600-second budget expired while driving. The subsequent full run above reached Fort Point.
 
 **Focused checks.** `node lab/californiaMorning.mjs`, `node lab/opening.mjs` and `node lab/restStops.mjs` passed. The timing trial and retained leg agreed at 11 events through 1,800 seconds on frame, station, mileage, battery, cash, needs and destination. The coordinator owns full regression, production build and review.
 

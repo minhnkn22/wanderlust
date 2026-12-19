@@ -2,9 +2,9 @@
 
 ## Owner backlog · 19 December 2026
 
-- **California Morning · 19 December 2026 · Partial.** A [continuous run](records/runs/california/assisted.jsonl) from Dewey via Bubuey's drove 90.66 km, including two services and a charge. It hit the one-hour simulation limit with G still engaged. Run [the full command](lab/north.md#one-continuous-california-morning--19-december-2026) fresh for Fort Point. Later stops, SF arrival and real-time play remain open.
+- **California Morning · 19 December 2026 · Verified in accelerated Chromium.** [One continuous drive](records/runs/california/fort-point.jsonl) reached Fort Point at 461 miles with one press of G. Two steered recoveries, no relocation. Investigate arrival with hydration and restroom comfort at zero and check real-time play separately.
 
-- **Malibu continuity · 19 December 2026 · Independently reviewed at 340b348.** [Five Chromium launches](records/runs/malibu/continuity.log) covered Moonbucks, both sides of Malibu Pier, manual and automatic resume, preview isolation and the return drive. The sunset pier check also passes after waiting for the standing animation. See the pull request for release verification.
+- **Malibu continuity · 19 December 2026 · Live.** [Five Chromium launches](records/runs/malibu/continuity.log) covered both benches and both save paths. The published game kept the Surfrider pin after reopening. The sunset pier check passes after waiting for the player to stand.
 
 “yes. And lets get Astra on the rest” — PR #4 merged at `4e439dc`. PR #5 at `332936a` passed review, npm test, release build, live driving with both defaults and offline driving. [Hand evidence](lab/people.md#19-december-2026--food-and-shore-gear-after-pr-4) covers the driver's view, thumb contact on both defaults, Pismo promenade and fishing station, Pacific Grove paddle and both player casts. Counter staff can still fall about 12 cm short at release.
 

@@ -33,7 +33,7 @@ Wanderlust is a free-roaming California road trip. The player chooses when to dr
 
 ## Run and check
 
-The [assisted California check](lab/north.md#one-continuous-california-morning--19-december-2026) covers a fresh Dewey start, paid breakfast and the first 81.73 km of Highway 1 with normal traffic, service and charging. [Evidence](records/runs/california/assisted.jsonl) stops at the configured simulation limit. An uninterrupted arrival at Fort Point is still unverified.
+The [assisted California check](lab/north.md#one-continuous-california-morning--19-december-2026) completed a fresh Dewey start, paid breakfast, 12 service stops and Fort Point in one accelerated session with traffic and collisions. [Full record](records/runs/california/fort-point.jsonl). The driver arrived with hydration and restroom comfort depleted. Sampled rendering leaves real-time performance open.
 
 Use Node 24 with npm. Run `npm ci`, then `npm run dev`. Use the development URL printed by Vite. Append `?district=sf&stop=golden-gate` for the hotel or `?mile=116.34&view=driver` for the highway. Press **G** for assistance and **T** to explore.
 
