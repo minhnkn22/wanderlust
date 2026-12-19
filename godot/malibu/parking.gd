@@ -35,7 +35,7 @@ func setup(world: World3D, optics: Dictionary):
 	material = guide
 
 
-func refresh(car: Transform3D, angle: float, dt: float, cut: bool) -> bool:
+func refresh(car: Transform3D, angle: float, hour: float, dt: float, cut: bool) -> bool:
 	elapsed += dt
 	if visible and not cut and elapsed < INTERVAL:
 		return false
@@ -43,5 +43,7 @@ func refresh(car: Transform3D, angle: float, dt: float, cut: bool) -> bool:
 	elapsed = 0
 	lens.global_transform = car * mount
 	material.set_shader_parameter("curvature", tan(angle) / wheelbase)
+	# Fade with the native traffic lights' solar elevation proxy (main.gd).
+	material.set_shader_parameter("night", 1.0 - smoothstep(0.0, 0.22, sin((hour - 6.0) * PI / 12.0)))
 	feed.render_target_update_mode = SubViewport.UPDATE_ONCE
 	return true

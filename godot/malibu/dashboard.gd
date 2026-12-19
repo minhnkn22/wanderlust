@@ -18,7 +18,7 @@ func update_panel(g, in_cabin: bool, dt: float, cut: bool):
 			parking = Parking.new()
 			add_child(parking)
 			parking.setup(g.get_world_3d(), g.route.vehicle.parking)
-		sampled = parking.refresh(g.car.global_transform, g.wheel_angle, dt, cut)
+		sampled = parking.refresh(g.car.global_transform, g.wheel_angle, g.hour, dt, cut)
 	elif parking:
 		parking.hide()
 	if not in_cabin: return
