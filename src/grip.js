@@ -10,6 +10,7 @@ import rig from './assets/grip.bin?inline&url'
 import { paint } from './geometry'
 import { cabinBody } from './cabinBody'
 import { driverSeat } from './cabinSystems.js'
+import { holdOf } from './hold.js'
 
 function poses() {
   const buf = unpack(rig).buffer,
@@ -435,12 +436,15 @@ export function driver({
     }
     if (prop && inside) {
       const height = kind === 'water' ? 0.12 : kind === 'coffee' ? 0.092 : 0.015
-      prop.rotation.x = angle
-      const end = vec(-0.369, 1.24 + t.eyeHeight, 0.169 - slide).sub(
-        vec(0, height, kind === 'coffee' ? 0.026 : 0.007).applyQuaternion(
-          prop.quaternion,
-        ),
-      )
+      // A real hand turns food up toward the face, its edge to the mouth.
+      const food = worn && prop.userData.hold.tilt
+      if (food) prop.rotation.set(-food[0] - food[1] * sip, Math.PI, 0)
+      else prop.rotation.set(angle, 0, 0)
+      const end = food
+        ? figure.mouth(vec()).sub(vec(0, prop.userData.hold.high ?? 0, -prop.userData.hold.bite).applyQuaternion(prop.quaternion))
+        : vec(-0.369, 1.24 + t.eyeHeight, 0.169 - slide).sub(
+            vec(0, height, kind === 'coffee' ? 0.026 : 0.007).applyQuaternion(prop.quaternion),
+          )
       prop.position
         .set(
           -0.252 * hold,
@@ -510,7 +514,12 @@ export function driver({
             ],
         !!t.roof,
         exterior ? 0.24 * wheel.rotation.z + 0.053 * Math.sin(0.84 * time) + (t.shoulderCheck || 0) : 0,
-        t.roof ? 0 : 0.16 * T.MathUtils.clamp(wheel.rotation.z, -0.75, 0.75),
+        t.roof
+          ? 0
+          : 0.16 * T.MathUtils.clamp(wheel.rotation.z, -0.75, 0.75) +
+              // Out of the window, the far shoulder turns in after the wheel.
+              1.7 * bodyRoll,
+        t.roof ? 0 : 0.75 * bodyRoll,
       )
     }
     for (const arm of pair) {
@@ -548,7 +557,9 @@ export function driver({
       const float = out * (1 - out)
       if (out > 0) {
         hand.position.lerp(
-          vec(-1.047, 1.09 + 0.009 * Math.sin(time * 3), -0.25),
+          worn
+            ? vec(-0.905, 1.068, -0.255)
+            : vec(-1.047, 1.09 + 0.009 * Math.sin(time * 3), -0.25),
           out,
         )
         hand.position.y += float * 0.61
@@ -680,30 +691,31 @@ export function driver({
       if (worn) {
         const side = left ? 'L' : 'R',
           down = vec(0, -1, 0)
-        // Leaning out of the window, the right hand goes over the top
-        // of the wheel to the near side.
-        figure.wheel(side, left ? Math.PI + roll : roll + 2.9 * bodyRoll, 1, dt)
-        if (out > 0) figure.rest(side, 'sill', hand.position, down, out, dt)
+        // Leaning out of the window, the right hand lets go and takes the
+        // wheel over its near side.
+        const gone = t.roof ? 0 : bodyRoll / 0.6
+        figure.wheel(side, left ? Math.PI + roll : roll, 1, dt)
+        if (!left && gone > 0.01) figure.wheel(side, 2.8 + 0.4 * roll, gone, dt, true)
+        // The forearm lies along the top of the door, the hand over its edge.
+        if (out > 0)
+          figure.rest(side, 'sill', hand.position, down, out, dt, vec(-0.845, 1.1, 0.055), vec(-0.3, 0, -1))
+        // Leaning out, the body's weight is on a hand on the same edge.
+        if (left && gone > 0.01)
+          figure.rest(side, 'ledge', vec(-0.905, 1.068, -0.2), down, gone, dt, null, vec(-0.8, 0, -1))
         if (t.roof) figure.rest(side, 'roof', hand.position, down, 1, dt)
         if (left && smoke > 0.001) {
           // The cigarette passes between the first two fingers, filter on
           // the palm's side, so the palm faces along it wherever it is held.
           const at = vec(0.019, 0.0095, -0.146).applyQuaternion(hand.quaternion).add(hand.position)
           const face = vec(1, 0, 0).applyQuaternion(hand.quaternion)
-          figure.rest(side, 'smoke', at, face, smoke, dt, null, true)
+          figure.take(side, 'smoke', { at, up: face, slot: true }, smoke, dt, figure.mouth(vec()))
         }
         if (left && g.left && kind !== 'food' && prop)
           // The cap turns on the bottle's neck; once off, it is just held.
-          figure.round(side, 'lid', lid, vec(0, 1, 0).applyQuaternion(prop.quaternion).lerp(vec(0, 1, 0), sip).normalize(), 0.016, g.left, dt)
-        if (!left && strike) figure.round(side, 'lighter', strike, vec(0, 1, 0), 0.011, ignition.light, dt)
-        if (!left && prop && inside) {
-          const up = vec(0, 1, 0).applyQuaternion(prop.quaternion)
-          const shape = prop.userData.hold
-          if (shape)
-            figure.round(side, 'prop', prop.position.clone().addScaledVector(up, shape.at), up, shape.radius, hold, dt, figure.mouth(vec()))
-          else if (kind === 'meal') figure.round(side, 'prop', prop.position, up, 0.06, hold, dt)
-          else figure.rest(side, 'prop', prop.position, vec(0, 0.3, 1).normalize(), hold, dt, null, true)
-        }
+          figure.take(side, 'lid', { at: lid, up: vec(0, 1, 0).applyQuaternion(prop.quaternion).lerp(vec(0, 1, 0), sip).normalize(), radius: 0.016 }, g.left, dt)
+        if (!left && strike) figure.take(side, 'lighter', { at: strike, up: vec(0, 1, 0), radius: 0.011 }, ignition.light, dt)
+        if (!left && prop && inside)
+          figure.take(side, 'prop', holdOf(prop, kind === 'meal' ? { scale: prop.scale.x } : null), hold, dt, figure.mouth(vec()))
         continue
       }
       for (const [obj, a, b] of [

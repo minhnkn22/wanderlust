@@ -16,7 +16,8 @@ import { skinTones } from './identity'
 import { vapor, cigarette as rolled, lighter } from './ember'
 import { snackRack, taste, animateDrink } from './refreshments'
 import * as T from 'three'
-import { drawProduct } from './stock'
+import { drawProduct, holds as heldAs } from './stock'
+import { holdOf } from './hold.js'
 import { Batch, plane, paint } from './geometry'
 import { unpack } from './meshkit'
 import legacy from './assets/driver.bin?inline&url'
@@ -301,6 +302,7 @@ export function walker(
       drawProduct(batch, kind, 0, -0.087, 0)
       props[kind] = batch.mesh(root)
       props[kind].visible = false
+      props[kind].userData.hold = heldAs[kind]
     }
   }
   const bites = tone === 0xffffff || guest ? snackRack(root) : {}
@@ -716,9 +718,20 @@ export function walker(
       const turn = boarding
         ? T.MathUtils.smoothstep(boarding.stand, 0.22, 0.89)
         : T.MathUtils.smoothstep(1 - sit, 0.04, 0.45)
+      const bar = handle.palm && { up: inside(handle.palm), flat: true, tips: true }
       const point = root.worldToLocal(handle)
-      if (turn < 1) grip(point, near, Math.abs(door) * (1 - turn))
-      if (turn > 0) grip(point, far, Math.abs(door) * turn)
+      // A door that swings out of an arm's reach is let go, not followed.
+      const within = (side) => {
+        const own = dressed?.cast?.arms?.[side]
+        const from = root.worldToLocal(
+          (own?.upper ?? byName[side + 'Arm']).getWorldPosition(new T.Vector3()),
+        )
+        const span = own ? own.a + own.b + own.tips[0] : 0.68
+        return 1 - T.MathUtils.smoothstep(from.distanceTo(point) - span, -0.02, 0.1)
+      }
+      const brace = Math.abs(door)
+      if (turn < 1) grip(point, near, brace * (1 - turn) * within(near), false, bar)
+      if (turn > 0) grip(point, far, brace * turn * within(far), false, bar)
     }
     const kind = action?.prop || (!smoking && carry)
     const moving = action ? Math.min(1, Math.sin(action.pct * Math.PI) * 2) : 0
@@ -761,8 +774,9 @@ export function walker(
     if (cigarette) {
       cigarette.visible = !!puff
       const at = lips()
+      const low = dressed?.carry
       cigarette.position
-        .set(-0.253, 0.939 - 0.18 * sit, 0.212)
+        .set(...(low ? [-0.2, low - 0.29 * sit, 0.27] : [-0.253, 0.939 - 0.18 * sit, 0.212]))
         .lerp(
           at.clone().add(new T.Vector3(-0.007, -0.003, 0.022 + 0.048 * light)),
           lift,
@@ -776,8 +790,13 @@ export function walker(
         .applyQuaternion(cigarette.quaternion)
         .add(cigarette.position)
       const strike = flint(puff, tip)
-      if (strike) grip(strike, 'Left', light, 'small')
-      if (puff) grip(cigarette.position, 'Right', 1, 'small')
+      if (strike)
+        grip(strike, 'Left', light, 'small', { up: new T.Vector3(0, 1, 0), radius: 0.0115 })
+      if (puff)
+        grip(cigarette.position, 'Right', 1, 'small', {
+          up: new T.Vector3(0, 0, -1).applyQuaternion(cigarette.quaternion),
+          slot: true,
+        })
       plume({ smoking: !!ember, opacity: ember, aperture: 0.45 }, t, tip)
       breath(
         { smoking: !!exhale, opacity: exhale * 1.39, aperture: 0.19 },
@@ -812,6 +831,8 @@ export function walker(
             -dir * (busy ? (kind ? 0.48 : 0.23) : rest)
         }
     }
+    // How much higher an avatar carries things than the rig under it.
+    const higher = dressed?.carry ? dressed.carry - 1.06 : 0
     for (const [key, obj] of Object.entries(props)) {
       obj.visible =
         (key === kind &&
@@ -819,22 +840,25 @@ export function walker(
           (action || !['coffee', 'water'].includes(key))) ||
         (key === 'food' && action?.kind === 'food')
       if (key === 'food' && action?.kind === 'food') {
-        obj.position.set(0.155, 1.102 - 0.28 * sit, 0.292)
-        obj.rotation.set(-0.08, -1.57, 0.05)
-        grip(obj.position, 'Left', g.held)
+        // Held by its back edge, its open top toward the eater's other hand.
+        obj.position.set(0.13, 1.102 - 0.28 * sit + higher, 0.292)
+        obj.rotation.set(-0.08, dressed ? -0.5 : -1.57, 0.05)
+        grip(obj.position, 'Left', g.held, false, holdOf(obj, { normal: [-1, 0, 0] }))
         continue
       }
       if (!obj.visible) continue
       // Blend to the mouth on sip or bite and back to the hip.
       const k = 1 - Math.cos(sip * 1.57)
+      const avatar = dressed?.carry !== undefined
       obj.position.set(
-        -0.24 + 0.19 * k,
-        0.922 + 0.495 * k + 0.295 * reach - 0.182 * sit,
-        0.176 + 0.037 * k + 0.253 * reach,
+        -0.24 + 0.19 * k + (avatar ? 0.03 : 0),
+        (avatar ? dressed.carry + (key === 'meal' ? 0.03 : -0.05) : 0.922) + 0.495 * k + (avatar ? 0.16 : 0.295) * reach - 0.182 * sit,
+        (avatar ? 0.3 : 0.176) + 0.037 * k + (avatar ? 0.16 : 0.253) * reach,
       )
       obj.rotation.x = -k * 1.15
-      obj.rotation.y = -1.57
-      grip(obj.position)
+      // An avatar's own hand holds it by the back edge; the rig's, across it.
+      obj.rotation.y = avatar ? 0.35 : -1.57
+      grip(obj.position, 'Right', 1, false, holdOf(obj))
     }
     for (const [key, obj] of Object.entries(bites)) {
       const drink = key === 'water' || key === 'coffee'
@@ -890,17 +914,18 @@ export function walker(
         0.08 * (1 - sip) + (0.073 * lean + 0.026 * Math.cos(phase)) * sway,
       )
       // Rim height and lip edge come from the thing's own definition.
-      const shape = obj.userData.hold
-      const height = shape?.rim ?? (key === 'meal' ? 0.013 : 0)
+      // Food is tipped up toward the mouth, so the hand stays below the face.
+      const own = obj.userData.hold
+      if (!drink && dressed?.mouth) obj.rotation.x = own.tilt[0] + own.tilt[1] * sip
       const contact = lips().sub(
         new T.Vector3(
           0,
-          height,
-          shape ? -shape.lip : key === 'meal' ? -0.045 : -0.006,
+          drink ? own.rim : dressed?.mouth ? own.high ?? 0 : 0,
+          drink ? -own.lip : dressed?.mouth ? -own.bite : key === 'meal' ? -0.045 : -0.006,
         ).applyQuaternion(obj.quaternion),
       )
       if (key === 'food') {
-        obj.position.set(0.09, 1.196 - 0.28 * sit, 0.298).lerp(contact, sip)
+        obj.position.set(0.09, 1.196 - 0.28 * sit + higher, 0.298).lerp(contact, sip)
         obj.scale.setScalar(
           ease(sip, 0.01, 0.34) *
             (1 - ease(action.pct - 0.24 * g.bite, 0.314, 0.345)),
@@ -922,7 +947,13 @@ export function walker(
         if (key === 'meal')
           obj.scale.setScalar(0.61 + 0.13 * (action.initial - g.progress))
       }
-      grip(obj.position, 'Right', 1, drink ? 'cup' : 'small', round(obj))
+      grip(
+        obj.position,
+        'Right',
+        key === 'food' && dressed ? g.held : 1,
+        drink ? 'cup' : 'small',
+        holdOf(obj, key === 'meal' ? { scale: obj.scale.x } : null),
+      )
     }
     if (bites.water) {
       const at = animateDrink(
@@ -939,18 +970,9 @@ export function walker(
     }
     settleHands()
   }
-  // A held thing's round surface from its own definition, in root space.
-  function round(obj) {
-    const shape = obj.userData.hold
-    if (!shape) return null
-    const up = new T.Vector3(0, 1, 0).applyQuaternion(obj.quaternion)
-    return {
-      up,
-      radius: shape.radius,
-      at: obj.position.clone().addScaledVector(up, shape.at),
-      thing: obj,
-    }
-  }
+  // A world direction, in root space.
+  const inside = (d) =>
+    d.clone().applyQuaternion(root.getWorldQuaternion(new T.Quaternion()).invert())
   function settleHands() {
     for (const { hand, rotation, weight } of palms)
       hand.quaternion.slerp(rotation, weight)
@@ -958,9 +980,13 @@ export function walker(
   }
   // Calls made after pose() also need the final palm orientation. There
   // is no later hand-swing pass to consume their queued wrist rotations.
-  function reach(item, side, weight, hold) {
+  // `shape` is what the hand closes on there, for an avatar worn over this
+  // rig, as hold.js describes it; its `at` is `item` unless it says.
+  function reach(item, side, weight, hold, shape) {
     grip(item, side, weight, hold)
     settleHands()
+    const own = shape ?? (hold ? { up: upright, radius: hold === 'cup' ? 0.037 : 0.012 } : null)
+    handOver?.(side, weight, own && { at: item.clone(), ...own })
     if (!hold) return
     for (const finger of ['Index', 'Middle', 'Ring', 'Pinky'])
       for (let j = 1; j <= 3; j++) {
@@ -976,8 +1002,10 @@ export function walker(
   // Passers-by, apron staff and the player wear a ready-made avatar and move on
   // captured clips where they can; `?cast=off` keeps the generated figure.
   const cover = (on) => covered(skin, byName.Head, on)
+  const upright = new T.Vector3(0, 1, 0)
   let act = pose,
     resync,
+    handOver,
     waiting
   if (
     measured &&
@@ -1055,6 +1083,7 @@ export function walker(
     }
     // For callers that turn bones by hand after posing.
     resync = () => drive?.sync()
+    handOver = (...a) => drive?.reach(...a)
     waiting = () => !skin.material.visible && !drive
   }
   return { root, pose: act, bones: byName, grip: reach, skin, cover, holds, held: bites, worn: () => dressed?.cast ?? null, sync: () => resync?.(), waiting: () => !!waiting?.() }

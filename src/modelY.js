@@ -201,7 +201,22 @@ export function crossover(color, shadow, plate, spec = juniper) {
       panels[s].parent.rotation.y = a.yaw
       panes[s].position.y = -a.drop
       handles[s].rotation.y = a.handle
-      if (active) anchor = panels[s].localToWorld(new T.Vector3(...part.pull))
+      if (!active) continue
+      // The hand is on the inside of the door until its owner is clear of it,
+      // then goes round the back edge to the outer handle.
+      const round = T.MathUtils.smoothstep(phase ?? 0, 0.7, 0.8)
+      const inner = new T.Vector3(...part.pull)
+      panels[s].updateWorldMatrix(true, true)
+      const outer = panels[s].worldToLocal(
+        handles[s].children[0].getWorldPosition(new T.Vector3()),
+      )
+      const edge = new T.Vector3((inner.x + outer.x) / 2, inner.y, part.edge)
+      anchor = panels[s].localToWorld(
+        new T.QuadraticBezierCurve3(inner, edge, outer).getPoint(round),
+      )
+      // The side of the door it lies on, out of the palm's way.
+      anchor.palm = new T.Vector3(s * Math.cos(Math.PI * round), 0, -Math.sin(Math.PI * round))
+        .transformDirection(panels[s].matrixWorld)
     }
     return anchor
   }

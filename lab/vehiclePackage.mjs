@@ -29,7 +29,7 @@ for (const dimensions of [spec, variant])
   }
 assert.equal(new Set(juniper.doors.map((d) => d.id)).size, 2)
 for (const d of juniper.doors) {
-  assert(Number.isFinite([...d.pivot, ...d.pull].reduce((a, b) => a + b)))
+  assert(Number.isFinite([...d.pivot, ...d.pull, d.edge].reduce((a, b) => a + b)))
   for (const phase of [0, 1, 0.035, 0.971, 0.35, 0.678]) {
     const pose = doorPose(phase, 0)
     const travel = doorTravel(d, pose.open, phase)

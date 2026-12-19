@@ -57,6 +57,6 @@ export function serviceTray(group, actor, venue) {
     const target = prop.position.clone().sub(actor.root.position)
     target.y += action.prop === 'meal' ? 0.06 : 0.118
     target.applyQuaternion(actor.root.quaternion.clone().invert())
-    actor.grip(target, 'Right', weight, 'cup')
+    actor.grip(target, 'Right', weight, 'cup', { up: new T.Vector3(0, 1, 0), radius: 0.056 })
   }
 }

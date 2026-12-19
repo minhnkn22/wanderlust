@@ -108,10 +108,10 @@ export function shoreGear(actor) {
   const board = longboard(group),
     { bike, wheels } = cycle(group)
   const m = new Batch()
-  m.pole([0.22, 0.88, 0.17], [0.22, 1.13, 0.54], 0.023, 0.023, 0xae7643)
-  m.pole([0.22, 1.13, 0.54], [0.22, 2.38, 2.75], 0.014, 0.004, 0x242738)
-  m.pole([0.22, 2.38, 2.75], [0.22, -2.39, 9.6], 0.0031, 0.002, 0xece3ce)
-  m.pole([0.22, -2.51, 9.6], [0.22, -2.31, 9.6], 0.053, 0.03, 0xff4311, 10)
+  m.pole([0.05, 0.98, 0.17], [0.05, 1.23, 0.54], 0.023, 0.023, 0xae7643)
+  m.pole([0.05, 1.23, 0.54], [0.05, 2.38, 2.75], 0.014, 0.004, 0x242738)
+  m.pole([0.05, 2.38, 2.75], [0.05, -2.39, 9.6], 0.0031, 0.002, 0xece3ce)
+  m.pole([0.05, -2.51, 9.6], [0.05, -2.31, 9.6], 0.053, 0.03, 0xff4311, 10)
   const rod = m.mesh(group)
   // The float and the lower end of the line share an endpoint. Work
   // backwards from sea level in the local frame of the animated rod.
@@ -133,8 +133,8 @@ export function shoreGear(actor) {
     if (!group.visible && !swim) return
     const bones = actor.bones,
       hips = bones.Hips
-    const reach = (side, x, y, z) =>
-      actor.grip(new T.Vector3(x, y, z), side, 1, 'cup')
+    const reach = (side, x, y, z, shape) =>
+      actor.grip(new T.Vector3(x, y, z), side, 1, 'cup', shape)
     if (cast) {
       rod.rotation.x =
         (lure(t, cast) === 'bite' ? 0.034 * Math.abs(Math.sin(t * 12)) : 0) -
@@ -149,8 +149,14 @@ export function shoreGear(actor) {
         for (const i of floatIndices) points.setY(i, rest[3 * i + 1] + drop)
         points.needsUpdate = true
       }
-      reach('Right', 0.22, 1.02, 0.36)
-      reach('Left', 0.17, 1.12, 0.51)
+      // Both hands round the cork, wherever the cast has swung it.
+      const cork = (z) => ({
+        at: new T.Vector3(0.05, 0.98 + (0.25 * (z - 0.17)) / 0.37, z).applyQuaternion(rod.quaternion),
+        up: new T.Vector3(0, 0.25, 0.37).normalize().applyQuaternion(rod.quaternion),
+        radius: 0.023,
+      })
+      reach('Right', 0.05, 1.04, 0.28, cork(0.22))
+      reach('Left', 0.05, 1.15, 0.44, cork(0.38))
       return
     }
     if (swim) {
@@ -165,6 +171,7 @@ export function shoreGear(actor) {
         bones[side + 'Arm'].rotation.set(u, 0.1, d * 0.86)
         bones[side + 'ForeArm'].rotation.y = -d * 0.43
       }
+      actor.sync?.()
       return
     }
     if (board.visible) {
@@ -177,8 +184,11 @@ export function shoreGear(actor) {
         const side = d > 0 ? 'Left' : 'Right'
         bones[side + 'UpLeg'].rotation.set(-0.31, 0, -d * 0.375)
         bones[side + 'Leg'].rotation.x = 0.55
-        reach(side, 0.65 * d, 1.24 + 0.095 * d * Math.sin(t * 3.4), 0.06)
       }
+      actor.sync?.()
+      // Open hands, out for balance.
+      for (const d of [-1, 1])
+        reach(d > 0 ? 'Left' : 'Right', 0.65 * d, 1.24 + 0.095 * d * Math.sin(t * 3.4), 0.06, false)
     } else {
       spin += (speed * dt) / 0.346
       for (const wheel of wheels) wheel.rotation.x = spin
@@ -195,8 +205,15 @@ export function shoreGear(actor) {
         )
         bones[side + 'Leg'].rotation.x =
           1.29 - 0.59 * Math.sin(a) - 0.29 * Math.cos(a)
-        reach(side, 0.265 * d, 1.05, 0.465)
       }
+      actor.sync?.()
+      // Round the grips of the bar, thumbs inward.
+      for (const d of [-1, 1])
+        reach(d > 0 ? 'Left' : 'Right', 0.265 * d, 1.05, 0.465, {
+          at: new T.Vector3(0.272 * d, 1.05, 0.345 + bike.position.z),
+          up: new T.Vector3(-d, 0, 0),
+          radius: 0.022,
+        })
     }
   }
 }

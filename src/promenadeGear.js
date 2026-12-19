@@ -71,7 +71,12 @@ export function promenadeGear(a) {
         0.055,
       )
       hand.set(-0.295, board.position.y - 0.265, 0.077)
-      actor.grip(hand, 'Right', 1, 'small')
+      // Fingers under the lower rail.
+      actor.grip(hand, 'Right', 1, 'small', {
+        at: new T.Vector3(board.position.x, hand.y, hand.z),
+        up: new T.Vector3(0, 0, 1),
+        radius: 0.035,
+      })
     }
   }
   if (kind === 'dog') {

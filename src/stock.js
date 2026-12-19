@@ -29,6 +29,15 @@ export function drawProduct(m, k, x, y, z, i = 0) {
     m.box(x - 0.047, y + 0.13, z, 0.006, 0.015, 0.081, bag)
   }
 }
+// Where a hand takes each product, about the point `drawProduct` is centred on
+// when it is drawn 87 mm down: cups round their sleeve, a packet by its back
+// edge with the thumb on the near side, a lunch box flat on the fingers.
+export const holds = {
+  water: { radius: 0.056, at: 0.005 },
+  coffee: { radius: 0.056, at: 0.005 },
+  food: { pinch: 0.081, normal: [1, 0, 0], into: [0, 0, 1], centre: [0, 0.03, 0], rim: 0.03 },
+  meal: { pinch: 0.084, normal: [0, 1, 0], into: [0, 0, 1], centre: [0, -0.042, 0], rim: 0.03 },
+}
 export function stockedShop(shop) {
   const m = new Batch()
   for (let side of [-1, 1]) {

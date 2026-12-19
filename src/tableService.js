@@ -403,6 +403,14 @@ export function diningRoom(parent) {
             side < 0 ? 'Right' : 'Left',
             1,
             'cup',
+            // Fingers under the tray's edge, thumb over it.
+            {
+              up: new T.Vector3(0, 1, 0),
+              pinch: 0.022,
+              rim: 0.01,
+              face: new T.Vector3(-side, 0, 0.9).normalize(),
+              facing: 0.8,
+            },
           )
       }
       if (!job && age < route.prep - 0.4) clearServer()

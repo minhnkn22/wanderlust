@@ -139,8 +139,16 @@ function poseForShot(a, lift) {
   const hand = a.phone.position
   hand.set(-0.029, 1.04 + 0.48 * lift, 0.27 + 0.19 * lift)
   a.phone.scale.setScalar(smoothstep(lift, 0, 0.34))
-  actor.grip(hand, 'Right', 1, 'small')
-  actor.grip(hand, 'Left', lift, 'small')
+  // By its two edges, thumbs on the near side.
+  for (const [side, d, weight] of [['Right', -1, 1], ['Left', 1, lift]])
+    actor.grip(hand, side, weight, 'small', {
+      up: new T.Vector3(0, 0, -1),
+      pinch: 0.016,
+      at: hand.clone().add(new T.Vector3(0.026 * d, -0.04, 0)),
+      rim: 0.004,
+      face: new T.Vector3(-d, 0.5, 0).normalize(),
+      facing: 0.6,
+    })
 }
 
 // Only assigned guest seats are used here. Reuse the café regulars' seated
@@ -192,7 +200,10 @@ function fish(a, time) {
   actor.bones.Head.rotation.y += 0.19 * Math.sin(time * 0.57)
   a.hand ??= new T.Vector3()
   a.hand.set(-side * 0.18, 1.086, 0.596)
-  actor.grip(a.hand, side === 1 ? 'Right' : 'Left', 1)
+  actor.grip(a.hand, side === 1 ? 'Right' : 'Left', 1, false, {
+    flat: true,
+    up: new T.Vector3(0, -1, 0),
+  })
   if (reach) {
     a.hand.set(
       side * 0.21,
