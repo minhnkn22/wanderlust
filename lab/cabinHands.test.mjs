@@ -100,6 +100,9 @@ function faults(m, drink, hands) {
     if (r.off > limits.palm) out.push(`${side} hand ${(r.off * 100).toFixed(1)} cm off the ${want}`)
     // Read on the palm only where it closes round something.
     if (r.off != null || r.palm == null) {
+      if (['smoke', 'prop'].includes(want) && r.off == null) out.push(`${side} hand on the ${want} was not measured`)
+      if (want === 'prop' && r.tips.slice(1, 3).some((t) => t > limits.tip || t < -0.006))
+        out.push(`${side} fingertips ${r.tips.slice(1, 3).map((t) => (t * 100).toFixed(1)).join(' ')} cm from the ${want}`)
       if (want !== 'sill' && r.elbowRise > 0) out.push(`${side} elbow ${(r.elbowRise * 100).toFixed(0)} cm above the shoulder`)
       continue
     }

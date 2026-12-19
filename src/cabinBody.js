@@ -344,7 +344,7 @@ export function cabinBody(parent, wheel, rim) {
       })
       for (const side of ['L', 'R']) {
         const last = worn.last[side]
-        const r = reading(limb(body, bones, side), last && !last.target.flat ? last.target : null)
+        const r = reading(limb(body, bones, side), last && (!last.target.flat || last.target.way) ? last.target : null)
         out[side] = {
           kind: last?.kind,
           miss: last?.miss,

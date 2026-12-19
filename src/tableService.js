@@ -405,6 +405,8 @@ export function diningRoom(parent) {
             'cup',
             // Fingers under the tray's edge, thumb over it.
             {
+              // Near its side, at the height it is drawn.
+              at: new T.Vector3(0.265 * side, 1.1 - 0.12 * place, 0.38),
               up: new T.Vector3(0, 1, 0),
               pinch: 0.022,
               rim: 0.01,

@@ -44,7 +44,7 @@ Add `?cast=off` to the game URL for the old passers-by. `?lab=rocketbox` is the 
 
 ## Next steps, in order
 
-1. Look at the shop handover, kayak paddle and pier rail in place; capture the eased clip-to-bridge change in motion.
+1. Look at the kayak paddle, surfboard carry and pier rail in place; capture the eased clip-to-bridge change in motion.
 2. Pass `presents` from the other callers (regulars, guests, crosswalk, beach and cliff life).
 3. Staff: apron staff now wear avatars with a painted apron (mask baked per avatar). Still to do: look at them in the game, staff without a fixed face, caps and name tags.
 4. Convert more avatars (40 adults available) and add idle variety.
