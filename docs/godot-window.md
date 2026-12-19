@@ -55,3 +55,15 @@ mkdir -p "$OUT"
 ```
 
 The [capture script](../godot/tests/window_views.gd) bypasses profile loading and saving. The local run used a clone of the generated eba33f5 project. No scenery extraction, browser suite, package build, hosted CI or release was run.
+
+## Integrated motion at 4b9f53b
+
+The [real-time run](../records/runs/engines/window/realtime.log) used a fresh native project with 14,515,867 bytes of regenerated people data on M2 Metal. The game itself advanced the clock. After starting assist the test requested K, Shift+L and J. It checked the pose at each stage, rejected any overlap between partly raised glass and an extended arm, and arrived at the pier. This run measured 4,232 post-draw callbacks in 74.58 s, p95 22.72 ms, worst 118.54 ms and two gaps above 100 ms. It exercised different inputs than the earlier drive and cannot attribute differences to the window update alone.
+
+The [exterior preview](../records/runs/engines/window/preview.log) uses the same native controls while fixing the camera for each driver. It samples 432 frames at 30 Hz, with a cut between the two drivers. Set P to the generated project and OUT to a new empty directory. The preview is silent and rendered independently of normal gameplay timing.
+
+```sh
+"$GODOT" --path "$P" --audio-driver Dummy --script "$PWD/godot/tests/play.gd" -- --capture-trial --window-test
+"$GODOT" --path "$P" --audio-driver Dummy --script "$PWD/godot/tests/window_reel.gd" --quit-after 900 -- --capture-trial "$OUT"
+ffmpeg -framerate 30 -i "$OUT/%04d.jpg" -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart "$OUT/Window.mp4"
+```
