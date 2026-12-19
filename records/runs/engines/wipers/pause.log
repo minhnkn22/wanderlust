@@ -1,0 +1,38 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 (Apple8)
+
+Prepared 175 sections in 2627 ms
+Drive rain=0.0 viewport=(1280, 720) start_m=15443.9999600669
+Draw pipeline compilations during drive: 13
+Over 50 ms frame=314 elapsed_s=5.726 station_m=15476.34->15478.07 gap_ms=142.487 to_process_ms=129.004 to_pre_draw_ms=1.045 to_post_draw_ms=12.438 tiles=57->57 draw_compiles_delta=0 phase_rad=0.000
+Over 50 ms frame=1231 elapsed_s=21.609 station_m=15998.06->15998.69 gap_ms=180.949 to_process_ms=162.360 to_pre_draw_ms=0.563 to_post_draw_ms=18.026 tiles=62->62 draw_compiles_delta=0 phase_rad=0.000
+Over 50 ms frame=1267 elapsed_s=22.407 station_m=16029.72->16031.61 gap_ms=54.598 to_process_ms=10.231 to_pre_draw_ms=2.861 to_post_draw_ms=41.506 tiles=63->63 draw_compiles_delta=0 phase_rad=0.000
+Over 50 ms frame=1268 elapsed_s=22.620 station_m=16031.61->16034.15 gap_ms=212.625 to_process_ms=80.548 to_pre_draw_ms=49.809 to_post_draw_ms=82.268 tiles=63->63 draw_compiles_delta=0 phase_rad=0.000
+Over 50 ms frame=1269 elapsed_s=22.687 station_m=16034.15->16039.21 gap_ms=67.178 to_process_ms=28.954 to_pre_draw_ms=2.660 to_post_draw_ms=35.564 tiles=63->63 draw_compiles_delta=0 phase_rad=0.000
+Over 50 ms frame=1270 elapsed_s=22.756 station_m=16039.21->16042.37 gap_ms=68.913 to_process_ms=28.719 to_pre_draw_ms=4.896 to_post_draw_ms=35.298 tiles=63->63 draw_compiles_delta=0 phase_rad=0.000
+Over 50 ms frame=1332 elapsed_s=24.275 station_m=16098.07->16098.70 gap_ms=110.394 to_process_ms=92.548 to_pre_draw_ms=0.835 to_post_draw_ms=17.011 tiles=62->62 draw_compiles_delta=0 phase_rad=0.000
+Over 50 ms frame=1846 elapsed_s=32.877 station_m=16426.59->16427.22 gap_ms=66.405 to_process_ms=1.812 to_pre_draw_ms=0.860 to_post_draw_ms=63.733 tiles=62->62 draw_compiles_delta=0 phase_rad=0.000
+Over 50 ms frame=3180 elapsed_s=56.575 station_m=17324.49->17325.11 gap_ms=56.589 to_process_ms=7.548 to_pre_draw_ms=2.624 to_post_draw_ms=46.417 tiles=63->63 draw_compiles_delta=0 phase_rad=0.000
+Over 50 ms frame=3481 elapsed_s=62.354 station_m=17523.06->17523.53 gap_ms=53.466 to_process_ms=3.153 to_pre_draw_ms=1.211 to_post_draw_ms=49.102 tiles=66->66 draw_compiles_delta=0 phase_rad=0.000
+Real time Moonbucks to pier: frames 4271 elapsed 74.735911 p95 21.294 worst 212.625 over 100ms 4 end 17697.4531263654
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 (Apple8)
+
+Prepared 175 sections in 2820 ms
+Drive rain=1.0 viewport=(1280, 720) start_m=15443.9999600669
+Draw pipeline compilations during drive: 13
+Over 50 ms frame=4638 elapsed_s=46.089 station_m=16917.62->16918.83 gap_ms=81.429 to_process_ms=38.365 to_pre_draw_ms=3.606 to_post_draw_ms=39.458 tiles=61->61 draw_compiles_delta=0 phase_rad=3.673
+Over 50 ms frame=4640 elapsed_s=46.174 station_m=16921.25->16922.46 gap_ms=68.241 to_process_ms=4.254 to_pre_draw_ms=58.792 to_post_draw_ms=5.195 tiles=61->61 draw_compiles_delta=0 phase_rad=4.288
+Auto completed 72 wet cycles
+Real time Moonbucks to pier: frames 7644 elapsed 75.546409 p95 12.541 worst 81.429 over 100ms 0 end 17697.4899299967
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 (Apple8)
+
+Prepared 175 sections in 2672 ms
+Drive rain=1.0 viewport=(1280, 720) start_m=15443.9999600669
+Draw pipeline compilations during drive: 13
+Over 50 ms frame=745 elapsed_s=7.024 station_m=15497.97->15498.90 gap_ms=70.412 to_process_ms=63.401 to_pre_draw_ms=0.969 to_post_draw_ms=6.042 tiles=60->60 draw_compiles_delta=0 phase_rad=3.166
+Over 50 ms frame=6648 elapsed_s=66.171 station_m=17592.97->17593.34 gap_ms=262.360 to_process_ms=1.582 to_pre_draw_ms=255.709 to_post_draw_ms=5.069 tiles=63->63 draw_compiles_delta=0 phase_rad=5.397
+Over 50 ms frame=7088 elapsed_s=70.421 station_m=17664.78->17665.00 gap_ms=291.191 to_process_ms=1.547 to_pre_draw_ms=223.976 to_post_draw_ms=65.668 tiles=67->67 draw_compiles_delta=0 phase_rad=3.393
+Auto completed 72 wet cycles
+Real time Moonbucks to pier: frames 7673 elapsed 75.831154 p95 12.511 worst 291.191 over 100ms 2 end 17697.4505732037

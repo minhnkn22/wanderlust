@@ -1,6 +1,9 @@
 extends SceneTree
 # Observe the game in real time from the unmodified main camera. No custom
 # frame clock. Keep this separate from player profiles.
+var process_us := 0
+var pre_draw_us := 0
+
 func _initialize():
 	run.call_deferred()
 
@@ -13,6 +16,7 @@ func run():
 	var game=scene.game
 	assert(game.capture)
 	game.autosave=false
+	game.set_process_unhandled_input(false) # Keep manual save/load keys out of the drive.
 	game.capture=false
 	game.preset(1)
 	var wet = OS.get_cmdline_user_args().has("--rain-test")
@@ -20,6 +24,18 @@ func run():
 	var strokes = 0
 	var phase = 0.
 	for i in 30: await RenderingServer.frame_post_draw
+	# Wall-clock markers only. The rendering signals do not measure GPU execution.
+	process_frame.connect(func(): process_us = Time.get_ticks_usec())
+	RenderingServer.frame_pre_draw.connect(func(): pre_draw_us = Time.get_ticks_usec())
+	var previous_station = game.station
+	var previous_tiles = scene.scenery.loaded.size()
+	var draw_counter = RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW
+	var initial_compiles = RenderingServer.get_rendering_info(draw_counter)
+	var previous_compiles = initial_compiles
+	var longest_us := 0
+	var longest := ""
+	var gaps: Array[String] = []
+	print("Drive rain=", game.rain, " viewport=", root.size, " start_m=", game.station)
 	game.press(KEY_G)
 	var start=Time.get_ticks_usec()
 	var last=start
@@ -29,6 +45,21 @@ func run():
 	while game.assist:
 		await RenderingServer.frame_post_draw
 		var now=Time.get_ticks_usec()
+		var gap_us = now-last
+		var tiles = scene.scenery.loaded.size()
+		var compiles = RenderingServer.get_rendering_info(draw_counter)
+		if gap_us > longest_us or gap_us > 50000:
+			var sample = "frame=%d elapsed_s=%.3f station_m=%.2f->%.2f gap_ms=%.3f to_process_ms=%.3f to_pre_draw_ms=%.3f to_post_draw_ms=%.3f tiles=%d->%d draw_compiles_delta=%d phase_rad=%.3f" % [
+				intervals.size()+1, (now-start)/1e6, previous_station, game.station, gap_us/1e3,
+				(process_us-last)/1e3, (pre_draw_us-process_us)/1e3, (now-pre_draw_us)/1e3,
+				previous_tiles, tiles, compiles-previous_compiles, game.wipers.phase]
+			if gap_us > longest_us:
+				longest_us = gap_us
+				longest = sample
+			if gap_us > 50000: gaps.append(sample)
+		previous_station = game.station
+		previous_tiles = tiles
+		previous_compiles = compiles
 		if wet:
 			if not scene.windshield.visible or not scene.cabin.visible:
 				push_error("Rain lost during approach")
@@ -59,6 +90,9 @@ func run():
 			push_error("Timeout on approach")
 			quit(1)
 			return
+	print("Draw pipeline compilations during drive: ", previous_compiles-initial_compiles)
+	if gaps.is_empty(): print("Longest ", longest)
+	for gap in gaps: print("Over 50 ms ", gap)
 	if wet:
 		print("Auto completed ", strokes, " wet cycles")
 		if strokes == 0:
