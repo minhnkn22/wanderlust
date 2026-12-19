@@ -16,6 +16,16 @@ const server = await createServer({
 const profile = await mkdtemp(join(tmpdir(), 'wanderlust-malibu-'))
 let context, page
 const errors = []
+// SOUND=1 taps the game's live foam bus without changing its output.
+// Use a real user gesture to unlock audio after each browser restart.
+async function checkFoam(side) {
+  if (!process.env.SOUND) return
+  const levels = await page.evaluate(() => window.foamLevels())
+  console.log('Foam L/R RMS', side, levels)
+  const [left, right] = levels
+  assert(left > 0 && right > 0)
+  assert(side === 'left' ? left > right : right > left)
+}
 async function restart(query = '') {
   await context?.close()
   context = await chromium.launchPersistentContext(profile, {
@@ -32,6 +42,37 @@ async function restart(query = '') {
     errors.push(e.message)
     console.error(e.stack)
   })
+  if (process.env.SOUND) {
+    await page.route('**/src/sound.js*', async (route) => {
+      const response = await route.fetch()
+      await route.fulfill({
+        response,
+        body: (await response.text()) + `
+          window.foamLevels = async () => {
+            if (ctx?.state !== 'running') throw Error('Audio is locked')
+            const splitter = ctx.createChannelSplitter(2)
+            sprayPan.connect(splitter)
+            const meters = [0,1].map(i => {
+              const meter = ctx.createAnalyser()
+              splitter.connect(meter, i)
+              return meter
+            })
+            try {
+              await new Promise(resolve => setTimeout(resolve, 900))
+              return meters.map(meter => {
+                const data = new Float32Array(meter.fftSize)
+                meter.getFloatTimeDomainData(data)
+                return Math.sqrt(data.reduce((sum, x) => sum + x*x, 0)/data.length)
+              })
+            } finally {
+              sprayPan.disconnect(splitter)
+              splitter.disconnect()
+            }
+          }
+        `,
+      })
+    })
+  }
   // The game owns all state and storage. As in lab/afternoon.mjs, replace
   // presentation with fixed frames and steer via the game's look and W inputs.
   await page.route('**/src/play.js*', async (route) => {
@@ -253,6 +294,7 @@ try {
   assert.equal(bench.cash, paid.cash)
   assert.equal(bench.held, 'coffee')
   assert.deepEqual(bench.parked, pier.p)
+  await checkFoam('left')
   console.log(
     'bench',
     bench.deck,
@@ -282,6 +324,7 @@ try {
         opposite.seat?.pier &&
         opposite.seat.x !== bench.seat.x,
     )
+    await checkFoam('right')
     await key('e')
     assert.equal((await step(22)).seat, null)
     await walk('deck', [0, 46], [0, -2])

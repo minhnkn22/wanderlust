@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 19 December 2026 · Shore direction and pier sound
+
+Integrated 06b685b and added a [browser channel check](docs/malibu-spatial-sound.md) for the actual foam bus at opposite benches. Node spatial, wharf, café and midway sound tests passed. Browser, build and review pending the combined batch.
+
 ## 19 December 2026 · Malibu One owner requests at 18:30 ICT
 
 The owner’s “Go” remains open. Driving, contact, saves, mapped shore and streaming are live through 29ba04d. A [queue regression](docs/malibu-traffic.md) now passes locally in both directions. The next batch covers terrain and planting, directional sound and overnight hydration. Storefronts, lighting, street detail, the living town and hotel restart scenario still need work. Full real-time California playback must be isolated from other browser work. See the [backlog](HANDOFF.md) for integration status.

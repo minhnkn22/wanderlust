@@ -9,7 +9,7 @@
 **Malibu One · “Go” · 19 December 2026.** Continue the approved milestone on Astra. Keep the following rows open until verified in play.
 
 - Road and contact fixes live. [Real-time streaming](docs/malibu-performance.md) live at 29ba04d. The independent M2 repeat peaked at 154.6 ms with five gaps over 100 ms. Ordinary M2 replay went from six gaps above 100 ms to two, with a 131.8 ms maximum at 16,704 m. Terrain profiling is active. A queued exit 138.7 m before a signal now passes a local two-way test. Overnight water planning is in progress. A full real-time drive remains open and requires uninterrupted browser capacity.
-- Shoreline pass live. Astra is working on terrain and planting plus spatial sound. Storefronts, lighting and streets await the single browser slot for matched comparisons.
+- Shoreline pass live. Astra is working on terrain and planting. Spatial sound 06b685b is integrated locally, with Node checks passing. Run the optional browser channel check after terrain timing. Storefronts, lighting and streets await the single browser slot for matched comparisons.
 - Living town pending behind terrain and sound integration and browser capacity. Improve routines, recognition, interactions, motion and continuity, then replay the waterfront hotel to Moonbucks and pier trip across a restart.
 
 T3 coordination sweep `scheduled-task:command:mcp:18303fd1-ced2-4257-912c-3d0fa5294456:schedule-task:wanderlust-malibu-one-sweep-20261219` last checked at 18:30 ICT (11:30 UTC), next 20:00 ICT (13:00 UTC). Disable on completion or cancellation.

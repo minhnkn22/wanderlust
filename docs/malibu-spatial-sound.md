@@ -37,3 +37,7 @@ With Node 24 and the project dependencies installed, run `node lab/wharfSound.mj
 2. Turn slowly through a full circle with the mouse. Hold each side for a wave cycle. Compare **J** closed and open, then repeat under **Drive → Rain**. The bright wash should be much quieter behind glass. Return to clear weather.
 3. Press **F** at a standstill. Walk from the entrance past the first benches to the second row around 46 m along the pier. Press **E** to sit. Face along the shoreline, then turn around. Listen for the brighter foam on the beach side and lower wash closer to centre. Try the opposite bench and the outer deck. Check that turning alone cannot trigger a burst of impacts.
 4. Toggle **M** twice, pause and resume with **P**, then walk back to the car. Confirm the window affects the cabin again. Repeat a turn at Surfrider Beach and on Pismo Beach Pier. Check the standalone game offline with the same controls.
+
+### Integrated channel check
+
+Run `SOUND=1 dev-server run --name wanderlust-foam -- npm run lab:malibu-trip` after the performance lab releases the browser. The optional probe connects a channel splitter and two analysers to the existing foam panner in the disposable browser only. It compares left and right RMS after the sound has settled on each side of the pier. This checks the actual Web Audio signal upstream of master volume, not perceived loudness. The original purchase, navigation, manual save, automatic resume and return drive assertions still run.
