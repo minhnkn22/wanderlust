@@ -11,8 +11,8 @@ import facts from '../src/data/rocketbox.json' with { type: 'json' }
 import chapter from '../src/builder/malibu.json' with { type: 'json' }
 import juniper from '../lab/vehicles/juniper.json' with { type: 'json' }
 import { driverSeat } from '../src/cabinSystems.js'
-import { limb, grasp, holdOf } from '../src/hold.js'
-import { gesture } from '../src/rituals.js'
+import { limb, grasp, holdOf, reading, release } from '../src/hold.js'
+import { ease, gesture, pulse } from '../src/rituals.js'
 import { goods } from '../src/goods.js'
 import { nearestStop } from '../src/serviceLayout.js'
 import { along } from '../src/drivePath.js'
@@ -77,8 +77,16 @@ registerHooks({
     return result
   },
 })
-const { template, applyClip, clip, presents, plant, castKeys } =
-  await import('../src/cast.js')
+const {
+  template,
+  applyClip,
+  clip,
+  presents,
+  plant,
+  turn,
+  reach: plantAt,
+  castKeys,
+} = await import('../src/cast.js')
 const { cabinBody } = await import('../src/cabinBody.js')
 const { persona } = await import(identity)
 const { snackRack } = await import('../src/refreshments.js')
@@ -129,7 +137,7 @@ function staff(name, frame, position, yaw, tone, face, color) {
   const key = castKeys[((tone % 251) + face + (color % 7)) % castKeys.length]
   const mask = key + '_apron.webp'
   save(mask + '.bin', readFileSync(source + mask))
-  data.crew.push({
+  const worker = {
     name,
     frame,
     key,
@@ -138,7 +146,9 @@ function staff(name, frame, position, yaw, tone, face, color) {
     apron: mask + '.bin',
     color: '#' + color.toString(16).padStart(6, '0'),
     scale: 1.09 / 1.038,
-  })
+  }
+  data.crew.push(worker)
+  return worker
 }
 staff(
   chapter.terrace.staff,
@@ -149,15 +159,29 @@ staff(
   2,
   0x124941,
 )
-staff(
+const server = staff(
   'Moonbucks',
   'shop',
-  [19.88, 0.084, 0.16],
+  [19.75, 0.084, 0.16],
   -Math.PI / 2,
   0xc1faff,
   0,
   0x046142,
 )
+server.serve = true
+// services.js: the slab spans X 18.44–19.48, top Y 1.18. Leave the
+// terminal (+Z) and stacked cups (-Z) clear. Both grips meet here.
+const slab = { front: 18.44, back: 19.48, top: 1.18 }
+const counter = {
+  position: [18.075, 0.066, -0.21],
+  yaw: Math.PI / 2,
+  serve: 1.2,
+  pickup: 0.8,
+  settled: 0.7,
+  rest: [18.895, slab.top + 0.076, -0.02],
+  eye: [17.22, 1.78, 1.46],
+}
+save('counter.json', Buffer.from(JSON.stringify(counter)))
 data.crew.push(
   {
     name: 'Terrace guest',
@@ -203,7 +227,12 @@ function capture(name, model, cup, frames, duration, sample) {
     if (/^Bip01$|_(Forearm|Hand)$/.test(o.name))
       channels.push([o, 'position', []])
   })
-  if (cup) channels.push([cup, 'position', []], [cup, 'quaternion', []])
+  if (cup)
+    channels.push(
+      [cup, 'position', []],
+      [cup, 'quaternion', []],
+      [cup, 'scale', []],
+    )
   const times = []
   for (let i = 0; i < frames; i++) {
     const t = i / (frames - 1)
@@ -232,7 +261,7 @@ function capture(name, model, cup, frames, duration, sample) {
   const tracks = channels.map(([o, kind, values]) => {
     assert(values.every(Number.isFinite), name + ' ' + o.name)
     const Track =
-      kind === 'position' ? T.VectorKeyframeTrack : T.QuaternionKeyframeTrack
+      kind === 'quaternion' ? T.QuaternionKeyframeTrack : T.VectorKeyframeTrack
     return new Track(o.name + '.' + kind, times, values).optimize()
   })
   return new T.AnimationClip(name, duration, tracks)
@@ -297,6 +326,121 @@ async function driving(key, cup) {
   return result
 }
 
+// Bake both sides in the actual shop frame, then convert to the local,
+// unscaled Rocketbox frame used by capture(). The same drink changes
+// parents between people with different heights.
+function exchange({
+  model,
+  bones,
+  arm,
+  cup,
+  idle,
+  scale,
+  carry,
+  serving,
+  body,
+  vertex,
+}) {
+  const actor = serving ? server : counter
+  const size = scale * (actor.scale ?? 1)
+  const up = vec(0, 1, 0)
+  const local = (p) =>
+    vec(...p)
+      .sub(vec(...actor.position))
+      .applyAxisAngle(up, -actor.yaw)
+      .divideScalar(size)
+  const rest = local(counter.rest)
+  const start = local([19.34, counter.rest[1], -0.12])
+  const edge = serving
+    ? actor.position[0] - slab.back
+    : slab.front - actor.position[0]
+  const lean = serving ? 0.67 : 0.65 - 1.5 * (size * (arm.a + arm.b) - 0.53)
+  const duration = serving ? counter.serve : counter.pickup
+  const name = serving ? 'Serve' : 'Pickup'
+  const frames = Math.round(duration * 60) + 1
+  const errors = { reach: 0, palm: 0, pad: 0, penetration: 0, step: 0 }
+  let previous
+  release(arm)
+  const animation = capture(name, model, cup, frames, duration, (t) => {
+    applyClip(model, idle, ((serving ? t : 1 - t) * duration) / idle.duration)
+    // handoff.js: wrap before lift, set down, open, then draw back.
+    const reach = serving
+      ? ease(t, 0.16, counter.settled)
+      : 1 - ease(t, 0.4, 0.93)
+    // Lead with the serving shoulder and shift weight over planted feet.
+    // The longer arm needs less lean to keep its elbow above the slab.
+    const bend =
+      lean * reach * (serving ? 1 - ease(t, 0.74, 0.93) : ease(t, 0.125, 0.36))
+    const shift = bend / 0.67
+    const rotate = (bone, x, y = 0) =>
+      turn(model, bone, new T.Quaternion().setFromEuler(new T.Euler(x, y, 0)))
+    rotate(bones.Bip01_Spine, bend)
+    rotate(bones.Bip01_R_Clavicle, 0, 0.33 * shift)
+    rotate(bones.Bip01_L_UpperArm, -bend * 0.38)
+    const feet = [at(bones.Bip01_L_Foot), at(bones.Bip01_R_Foot)]
+    bones.Bip01.position.addScaledVector(vec(0, -0.024, 0.107), shift)
+    for (const [i, side] of ['L', 'R'].entries()) {
+      const part = (name) => bones['Bip01_' + side + '_' + name]
+      plantAt(model, part('Thigh'), part('Calf'), part('Foot'), feet[i])
+    }
+    const lower = serving ? 0 : ease(t, 0.72, 1)
+    cup.scale.setScalar(T.MathUtils.lerp(1 / size, 1, lower))
+    cup.rotation.set(0, counter.yaw - actor.yaw, 0.08 * lower)
+    if (serving) {
+      cup.position.lerpVectors(start, rest, reach)
+      cup.position.y +=
+        (0.122 / size) * pulse(t, 0.16, 0.37, 0.54, counter.settled)
+    } else {
+      cup.position.lerpVectors(carry, rest, reach)
+      cup.position.y =
+        T.MathUtils.lerp(rest.y, carry.y, lower) +
+        (0.095 / size) * pulse(t, 0.4, 0.6, 0.72, 1)
+    }
+    const target = holdOf(cup, { scale: cup.scale.x })
+    const back = serving ? ease(t, 0.73, 0.91) : 1 - ease(t, 0.125, 0.36)
+    target.at.addScaledVector(vec(-0.065, 0.095, serving ? -0.64 : -0.56), back)
+    if (serving)
+      target.at.addScaledVector(vec(-0.05, 0.1, -0.19), 1 - ease(t, 0.08, 0.16))
+    target.closure = serving
+      ? pulse(t, 0.1, 0.16, counter.settled, 0.77)
+      : ease(t, 0.31, 0.4)
+    const weight = serving ? pulse(t, 0, 0.1, 0.9, 1) : ease(t, 0, 0.16)
+    const got = grasp(arm, target, weight, 1 / 60)
+    const read = reading(arm, target)
+    // Check the actual sleeve and fingers, including approach and release.
+    for (let i = 0; i < body.geometry.attributes.position.count; i++) {
+      const p = vertex(i).multiplyScalar(size)
+      if (p.z > edge)
+        errors.penetration = Math.max(
+          errors.penetration,
+          slab.top - actor.position[1] - p.y,
+        )
+    }
+    if (previous)
+      for (const joint of ['elbow', 'wrist'])
+        errors.step = Math.max(
+          errors.step,
+          previous[joint].distanceTo(read[joint]) * size,
+        )
+    previous = read
+    if (weight === 1 && target.closure === 1) {
+      errors.reach = Math.max(errors.reach, got.miss.length() * size)
+      errors.palm = Math.max(
+        errors.palm,
+        Math.hypot(read.palm, read.along) * size,
+      )
+      for (const tip of read.tips)
+        errors.pad = Math.max(errors.pad, Math.abs(tip - arm.pad) * size)
+    }
+  })
+  console.log(name, 'peak distances (m)', errors)
+  assert(errors.reach < 0.001 && errors.palm < 0.001 && errors.pad < 0.003)
+  assert(errors.penetration < 0.001 && errors.step < 0.1)
+  cup.scale.setScalar(1)
+  release(arm)
+  return animation
+}
+
 async function exportActor(key) {
   const isPlayer = playerKeys.includes(key)
   const model = clone(await template(key))
@@ -322,8 +466,8 @@ async function exportActor(key) {
   assert(shoes.L.length && shoes.R.length)
   const scale = hip / at(bones.Bip01_Pelvis).y
   const arm = limb(model, bones, 'R')
-  const carry = at(arm.upper).y - arm.a - 0.05 * arm.size
-  const cup = isPlayer || guests.has(key) ? drink() : null
+  const carry = vec(-0.16, at(arm.upper).y - arm.a - 0.05 * arm.size, 0.265)
+  const cup = isPlayer || guests.has(key) || server.key === key ? drink() : null
   if (cup) model.add(cup)
   const info = (data.actors[key] = { scale, stride: {}, materials: {} })
   const animations = []
@@ -352,9 +496,9 @@ async function exportActor(key) {
       const { held, contact, tipped } = gesture({ kind: 'coffee', pct })
       cup.rotation.set(-0.73 * contact - 0.43 * tipped, 0, 0.08 * (1 - contact))
       cup.position.set(
-        -0.16 - 0.082 * sit + (0.034 + 0.082 * sit) * held,
-        carry - 0.29 * sit + held * (0.089 - 0.03 * sit),
-        0.265 - 0.04 * sit + (0.081 + 0.04 * sit) * held,
+        carry.x - 0.082 * sit + (0.034 + 0.082 * sit) * held,
+        carry.y - 0.29 * sit + held * (0.089 - 0.03 * sit),
+        carry.z - 0.04 * sit + (0.081 + 0.04 * sit) * held,
       )
       const mouth = at(bones.Bip01_MUpperLip).lerp(
         at(bones.Bip01_MBottomLip),
@@ -385,6 +529,23 @@ async function exportActor(key) {
           sample((t * sipSeconds) / motion.duration, true, t),
         ),
       )
+  }
+  if (isPlayer || server.key === key) {
+    const idle = await clip(presents(key) + '_idle')
+    animations.push(
+      exchange({
+        model,
+        bones,
+        arm,
+        cup,
+        idle,
+        scale,
+        carry,
+        serving: server.key === key,
+        body,
+        vertex,
+      }),
+    )
   }
   if (isPlayer) animations.push(...(await driving(key, cup)))
   applyClip(model, await clip(presents(key) + '_idle'), 0)
