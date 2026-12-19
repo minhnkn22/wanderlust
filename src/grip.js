@@ -9,6 +9,7 @@ import { unpack } from './meshkit'
 import rig from './assets/grip.bin?inline&url'
 import { paint } from './geometry'
 import { cabinBody } from './cabinBody'
+import { driverSeat } from './cabinSystems.js'
 
 function poses() {
   const buf = unpack(rig).buffer,
@@ -89,7 +90,8 @@ export function driver({
   // still decides where each hand is and what it holds; the figure's own
   // arms are then solved to that, and the built arms stay hidden.
   const figure = cabinBody(arms, wheel, rim)
-  const eye = vec(-0.394, 1.34, 0.252)
+  const { slide } = driverSeat
+  const eye = vec(...driverSeat.eye)
   let bodyRoll = 0,
     seatedOnce = false
 
@@ -274,7 +276,7 @@ export function driver({
     const knee = [-0.394 + s * 0.148, 0.661, -0.335]
     const leg = new T.Group()
     arms.add(leg)
-    const hip = vec(-0.394 + s * 0.099, 0.566, 0.247)
+    const hip = vec(-0.394 + s * 0.099, 0.566, 0.247 - slide)
     const axisLeg = vec(...knee).sub(hip)
     const thighs = shape(leg, denim, [
       [-0.095, 0.091],
@@ -394,7 +396,7 @@ export function driver({
     lean.x += (t.sway || 0) * 0.68
     lean.z += (t.surge || 0) * 0.62
     lean.y += 0.003 * Math.sin(time * 1.73) + (t.bodyLift || 0) * 0.29
-    torso.position.set(-0.394, 0.563, 0.311)
+    torso.position.set(-0.394, 0.563, 0.311 - slide)
     torso.rotation.set(t.lean ? -0.177 : 0.059, 0, t.lean ? 0.674 : 0)
     torso.rotation.x += (t.surge || 0) * 1.14
     torso.rotation.z -= (t.sway || 0) * 1.18
@@ -434,7 +436,7 @@ export function driver({
     if (prop && inside) {
       const height = kind === 'water' ? 0.12 : kind === 'coffee' ? 0.092 : 0.015
       prop.rotation.x = angle
-      const end = vec(-0.369, 1.24 + t.eyeHeight, 0.169).sub(
+      const end = vec(-0.369, 1.24 + t.eyeHeight, 0.169 - slide).sub(
         vec(0, height, kind === 'coffee' ? 0.026 : 0.007).applyQuaternion(
           prop.quaternion,
         ),
@@ -443,7 +445,7 @@ export function driver({
         .set(
           -0.252 * hold,
           0.798 + 0.284 * hold,
-          (kind === 'water' ? -0.043 : -0.204) * (1 - hold) - 0.144 * hold,
+          (kind === 'water' ? -0.043 : -0.204) * (1 - hold) - (0.144 + slide) * hold,
         )
         .lerp(end, sip)
       prop.position.z -= 0.061 * Math.sin(Math.PI * sip)
@@ -460,7 +462,7 @@ export function driver({
       drinks,
       action,
       { ml: t.ml, sips: t.coffeeLeft },
-      vec(-0.55, 1.115, -0.136),
+      vec(-0.55, 1.115, -0.136 - slide),
     )
     let tip = null,
       strike = null
@@ -482,9 +484,9 @@ export function driver({
         : t.lean && !exterior
           ? vec(-1.145, 1.425, 0.132)
           : vec(
-              -0.394 + (t.sway || 0),
-              1.34 + (t.eyeHeight || 0) + (t.bodyLift || 0),
-              0.252 + (t.surge || 0),
+              driverSeat.eye[0] + (t.sway || 0),
+              driverSeat.eye[1] + (t.eyeHeight || 0) + (t.bodyLift || 0),
+              driverSeat.eye[2] + (t.surge || 0),
             )
       const ease = seatedOnce ? 1 - Math.exp(-12 * dt) : 1
       seatedOnce = true
@@ -560,14 +562,14 @@ export function driver({
       if (left && smoke > 0.001) {
         const high = lift + (1 - lift) * (1 - out) * smoke
         hand.position.lerp(
-          vec(-0.636, 1.14 + Math.sin(time * 1.8) * 0.006, -0.116),
+          vec(-0.636, 1.14 + Math.sin(time * 1.8) * 0.006, -0.116 - slide),
           high,
         )
         // Solve the end pose from the mouth end of the filter, accounting
         // for seat adjustment and the head turning away from the wheel.
         const sip = rot(0.11, -1.69, -0.17)
         const filter = vec(0.0404, 0.0074, -0.146).applyQuaternion(sip)
-        const mouth = vec(-0.394, 1.245 + t.eyeHeight, 0.194)
+        const mouth = vec(-0.394, 1.245 + t.eyeHeight, 0.194 - slide)
         hand.position.lerp(mouth.sub(filter), lift)
         hand.quaternion.slerp(rot(0.31, -0.38, -0.46), high)
         hand.quaternion.slerp(sip, lift)
@@ -577,7 +579,7 @@ export function driver({
             lightPose,
           )
           hand.position.lerp(
-            vec(-0.422, 1.143 + t.eyeHeight, -0.034).sub(filterEnd),
+            vec(-0.422, 1.143 + t.eyeHeight, -0.034 - slide).sub(filterEnd),
             ignition.light,
           )
           hand.quaternion.slerp(lightPose, ignition.light)
@@ -627,7 +629,7 @@ export function driver({
       const shoulder = vec(
         -0.394 + s * 0.181,
         1.063 + Math.sin(time * 1.6) * 0.003,
-        0.269,
+        0.269 - slide,
       ).add(lean)
       const ray = hand.position.clone().sub(shoulder)
       const d = Math.max(0.001, ray.length())

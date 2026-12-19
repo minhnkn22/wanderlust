@@ -1,4 +1,5 @@
 import { driveFixture } from './lab/driveFixture.mjs'
+import { driverSeat } from './src/cabinSystems.js'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
@@ -409,7 +410,9 @@ try {
   console.log('Cockpit to exterior alignment', directions)
   assert(
     directions.length === 6 &&
-      directions.every((d) => d.x < -0.3 && d.z > 0.17 && d.forward < -0.92),
+      directions.every(
+        (d) => d.x < -0.3 && Math.abs(d.z - driverSeat.eye[2]) < 0.08 && d.forward < -0.92,
+      ),
   )
   await key('m')
   await key('f')

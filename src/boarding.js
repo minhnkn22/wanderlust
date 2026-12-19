@@ -1,4 +1,5 @@
 // All positions are metres in the car frame (+z rear, -x driver's door).
+import { driverSeat } from './cabinSystems.js'
 import { ease, pulse } from './rituals.js'
 const mix = (a, b, k) => a + (b - a) * k
 const delta = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b))
@@ -86,7 +87,8 @@ export function doorPose(u, finalYaw) {
   const rise = ease(u, 0.382, 0.619)
   const step = ease(u, 0.61, 0.859)
   const x = -0.394 - 0.333 * swivel - 0.648 * rise - 0.405 * step
-  const z = 0.203 - 0.221 * swivel + 0.052 * rise + 0.326 * step
+  // From wherever the seat is set, out past the same point of the sill.
+  const z = 0.203 - driverSeat.slide * (1 - swivel) - 0.221 * swivel + 0.052 * rise + 0.326 * step
   const yaw = 1.55 * turn + delta(finalYaw, 1.55) * ease(u, 0.67, 1)
   // Each foot has its own sill clearance and support interval. The left
   // boot bears weight before the pelvis lifts. The right trails the turn.

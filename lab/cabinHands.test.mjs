@@ -5,13 +5,17 @@
 // front of the eye and skin is exact to the millimetre. Run again with the
 // built body and three.js's world-space skinning, it must fail: the check
 // has teeth. An avatar that cannot load must leave the built body in the
-// seat. REVIEW=<dir> also saves the views.
+// seat. REVIEW=<dir> also saves the views. PART=pf, pm or fallback runs one
+// third of it, so the three can run side by side.
 import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
+const parts = [undefined, 'pf', 'pm', 'fallback'],
+  part = process.env.PART || undefined
+assert(parts.includes(part), `PART is pf, pm or fallback, not ${part}`)
 const server = await createServer({
-  server: { hmr: false, port: 5085, host: '127.0.0.1' },
+  server: { hmr: false, port: 5085 + parts.indexOf(part) * 100, host: '127.0.0.1' },
   logLevel: 'error',
 })
 await server.listen()
@@ -22,9 +26,9 @@ const browser = await chromium.launch({
 const review = process.env.REVIEW
 if (review) mkdirSync(review, { recursive: true })
 const deg = (x) => (x * 180) / Math.PI
-// Degrees and metres. A hand on a rim sits a little bent back; the arm may
-// be lengthened to reach this wheel from this seat, by a fifth at most.
-const limits = { bend: 40, deviation: 25, miss: 0.012, palm: 0.012, tip: 0.02, stretch: 1.2, skin: 5, slide: 0.04 }
+// Degrees and metres. A hand on a rim sits a little bent back; the seat is
+// close enough that an arm is hardly lengthened to reach the wheel.
+const limits = { bend: 40, deviation: 25, miss: 0.012, palm: 0.012, tip: 0.02, stretch: 1.05, skin: 5, slide: 0.04 }
 const errors = []
 // The game with its frame loop held, so a pose is the same on every run.
 // Nothing in src/play.js changes: the hooks are added to the served copy.
@@ -113,79 +117,84 @@ const row = (name, m) =>
 try {
   const failures = []
   const note = (name, list) => list.forEach((f) => failures.push(`${name}: ${f}`))
-  const page = await game('?mile=314.55&hour=11&view=driver')
-  for (const who of ['pf', 'pm']) {
-    await become(page, who, true)
-    const measure = async (name, drink) => {
-      const m = await run(page, 'inside.figure.probe()')
-      if (review) await view(page, `cabin-${who}-${name.replace(' ', '-')}`)
-      if (m) console.log(row(`${who} ${name}`, m))
-      note(`${who} ${name}`, faults(m, drink))
-      return m
-    }
-    for (const [name, turn] of [['straight', 0], ['left', 0.75], ['right', -0.75]]) {
-      await steer(page, turn)
-      await settle(page)
-      await measure(name)
-    }
-    const first = await run(page, 'inside.figure.probe()')
-    console.log(`${who} arms ${first.L.reach.toFixed(3)} m, lengthened ${first.fit.toFixed(2)} times; largest skin offset ${first.skin.toFixed(2)} m`)
-    // Lock to lock: the hands stay on the rim and no elbow jumps.
-    let was = first,
-      slide = 0
-    for (let turn = -0.75; turn <= 0.9; turn += 0.075) {
-      await steer(page, turn)
-      await step(page, 1)
-      const m = await run(page, 'inside.figure.probe()')
-      for (const side of ['L', 'R']) {
-        slide = Math.max(slide, Math.hypot(...m[side].elbow.map((x, i) => x - was[side].elbow[i])))
-        if (m[side].miss > limits.miss) note(`${who} turning`, [`${side} hand ${(m[side].miss * 100).toFixed(1)} cm off the rim at ${turn.toFixed(2)}`])
+  if (part !== 'fallback') {
+    const page = await game('?mile=314.55&hour=11&view=driver')
+    for (const who of part ? [part] : ['pf', 'pm']) {
+      await become(page, who, true)
+      const measure = async (name, drink) => {
+        const m = await run(page, 'inside.figure.probe()')
+        if (review) await view(page, `cabin-${who}-${name.replace(' ', '-')}`)
+        if (m) console.log(row(`${who} ${name}`, m))
+        note(`${who} ${name}`, faults(m, drink))
+        return m
       }
-      was = m
-    }
-    console.log(`${who} lock to lock: an elbow moves at most ${(slide * 100).toFixed(1)} cm a frame`)
-    if (slide > limits.slide) note(`${who} turning`, [`an elbow jumps ${(slide * 100).toFixed(1)} cm in a frame`])
-    await steer(page, 0)
-    await settle(page)
-    for (const kind of ['coffee', 'water']) {
-      await run(page, `pack.${kind}=2;${kind === 'coffee' ? 'pack.sips=2' : 'pack.ml=375'};pack.held='${kind}';store.use('${kind}');0`)
-      for (const [name, pct] of [['hold', 0.16], ['sip', 0.52]]) {
-        for (let i = 0; i < 400 && (await run(page, 'store.action?.pct ?? 1')) < pct; i++) await step(page, 1, 100)
-        await measure(`${kind} ${name}`, kind)
+      for (const [name, turn] of [['straight', 0], ['left', 0.75], ['right', -0.75]]) {
+        await steer(page, turn)
+        await settle(page)
+        await measure(name)
       }
-      for (let i = 0; i < 400 && (await run(page, '!!store.action')); i++) await step(page, 8, 100)
+      const first = await run(page, 'inside.figure.probe()')
+      console.log(`${who} arms ${first.L.reach.toFixed(3)} m, lengthened ${first.fit.toFixed(2)} times; largest skin offset ${first.skin.toFixed(2)} m`)
+      // Lock to lock: the hands stay on the rim and no elbow jumps.
+      let was = first,
+        slide = 0
+      for (let turn = -0.75; turn <= 0.9; turn += 0.075) {
+        await steer(page, turn)
+        await step(page, 1)
+        const m = await run(page, 'inside.figure.probe()')
+        for (const side of ['L', 'R']) {
+          slide = Math.max(slide, Math.hypot(...m[side].elbow.map((x, i) => x - was[side].elbow[i])))
+          if (m[side].miss > limits.miss) note(`${who} turning`, [`${side} hand ${(m[side].miss * 100).toFixed(1)} cm off the rim at ${turn.toFixed(2)}`])
+        }
+        was = m
+      }
+      console.log(`${who} lock to lock: an elbow moves at most ${(slide * 100).toFixed(1)} cm a frame`)
+      if (slide > limits.slide) note(`${who} turning`, [`an elbow jumps ${(slide * 100).toFixed(1)} cm in a frame`])
+      await steer(page, 0)
       await settle(page)
+      for (const kind of ['coffee', 'water']) {
+        await run(page, `pack.${kind}=2;${kind === 'coffee' ? 'pack.sips=2' : 'pack.ml=375'};pack.held='${kind}';store.use('${kind}');0`)
+        for (const [name, pct] of [['hold', 0.16], ['sip', 0.52]]) {
+          for (let i = 0; i < 400 && (await run(page, 'store.action?.pct ?? 1')) < pct; i++) await step(page, 1, 100)
+          await measure(`${kind} ${name}`, kind)
+        }
+        for (let i = 0; i < 400 && (await run(page, '!!store.action')); i++) await step(page, 8, 100)
+        await settle(page)
+      }
+      const walking = await run(page, footSkin)
+      if (walking > limits.skin) note(`${who} on foot`, [`skin offsets of ${walking.toFixed(0)} m reach the GPU`])
     }
-    const walking = await run(page, footSkin)
-    if (walking > limits.skin) note(`${who} on foot`, [`skin offsets of ${walking.toFixed(0)} m reach the GPU`])
+    await page.close()
   }
-  await page.close()
-  // What this replaced: the built arms for every character, and avatars
-  // skinned in world space. The same questions must find fault.
-  const old = await game('?mile=314.55&hour=11&view=driver&cabin=classic&steady=off')
-  await become(old, 'pf', false)
-  await old.waitForFunction((code) => window.labEval(code) > 0, footSkin)
-  const before = [...faults(await run(old, 'inside.figure.probe()'))]
-  const walking = await run(old, footSkin)
-  if (walking > limits.skin) before.push(`on foot, skin offsets of ${walking.toFixed(0)} m reach the GPU`)
-  // The built body is still what an absent avatar leaves in the seat.
-  const built = await run(old, `(()=>{let n=0;inside.root.traverse((o)=>{if(o.morphTargetInfluences&&o.visible&&o.parent.visible)n++});return n})()`)
-  if (review) await view(old, 'cabin-built')
-  await old.close()
-  // And when the avatar cannot be had at all: the built body again, no errors.
-  const lost = await game('?mile=314.55&hour=11&view=driver', true)
-  await become(lost, 'pm', false)
-  await lost.waitForTimeout(1500)
-  await settle(lost)
-  const without = await run(lost, `(()=>{let n=0;inside.root.traverse((o)=>{if(o.morphTargetInfluences&&o.visible&&o.parent.visible)n++});return [n,inside.figure.ready]})()`)
-  if (review) await view(lost, 'cabin-lost')
-  await lost.close()
+  if (!part || part === 'fallback') {
+    // What this replaced: the built arms for every character, and avatars
+    // skinned in world space. The same questions must find fault.
+    const old = await game('?mile=314.55&hour=11&view=driver&cabin=classic&steady=off')
+    await become(old, 'pf', false)
+    await old.waitForFunction((code) => window.labEval(code) > 0, footSkin)
+    const before = [...faults(await run(old, 'inside.figure.probe()'))]
+    const walking = await run(old, footSkin)
+    if (walking > limits.skin) before.push(`on foot, skin offsets of ${walking.toFixed(0)} m reach the GPU`)
+    // The built body is still what an absent avatar leaves in the seat.
+    const built = await run(old, `(()=>{let n=0;inside.root.traverse((o)=>{if(o.morphTargetInfluences&&o.visible&&o.parent.visible)n++});return n})()`)
+    if (review) await view(old, 'cabin-built')
+    await old.close()
+    // And when the avatar cannot be had at all: the built body again, no errors.
+    const lost = await game('?mile=314.55&hour=11&view=driver', true)
+    await become(lost, 'pm', false)
+    await lost.waitForTimeout(1500)
+    await settle(lost)
+    const without = await run(lost, `(()=>{let n=0;inside.root.traverse((o)=>{if(o.morphTargetInfluences&&o.visible&&o.parent.visible)n++});return [n,inside.figure.ready]})()`)
+    if (review) await view(lost, 'cabin-lost')
+    await lost.close()
+    assert.equal(built, 2, 'without an avatar the built hands hold the wheel')
+    assert.deepEqual(without, [2, false], 'an avatar that fails to load leaves the built hands on the wheel')
+    assert.equal(before.length, 2, `the replaced cabin should fail twice; it failed: ${before.join('; ')}`)
+    console.log(`What the cabin hands replaced fails: ${before.join('; ')}`)
+  }
   assert.deepEqual(errors, [])
   assert.deepEqual(failures, [])
-  assert.equal(built, 2, 'without an avatar the built hands hold the wheel')
-  assert.deepEqual(without, [2, false], 'an avatar that fails to load leaves the built hands on the wheel')
-  assert.equal(before.length, 2, `the replaced cabin should fail twice; it failed: ${before.join('; ')}`)
-  console.log(`Cabin hands passed; what they replaced fails: ${before.join('; ')}`)
+  console.log(`Cabin hands passed${part ? `: ${part}` : ''}`)
 } finally {
   await browser.close()
   await server.close()

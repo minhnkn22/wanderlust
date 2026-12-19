@@ -555,12 +555,17 @@ export async function performer(rig, key, wear) {
   const shown = bonesAtRest.map(([o]) => [o, o.position.clone(), o.quaternion.clone()])
   const spot = new T.Vector3()
   let mode = null,
-    since = -1
+    since = -1,
+    last = -1
   return pose
   function pose(a) {
     const was = drive(a) ? 'clip' : 'bridge',
       now = a[0] ?? 0
-    if (mode && was !== mode) since = now
+    // Nothing to ease from when the pose last shown is an old one: the
+    // character has been out of sight, in the car for instance.
+    if (now - last > 0.25 || now < last) since = -1
+    else if (mode && was !== mode) since = now
+    last = now
     mode = was
     const k = since < 0 ? 1 : Math.min(1, Math.max(0, (now - since) / 0.33))
     if (k < 1) {

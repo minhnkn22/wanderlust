@@ -5,6 +5,7 @@ import {
   driverOptics,
   directionGear,
   advanceBlades,
+  driverSeat,
 } from '../src/cabinSystems.js'
 
 for (const spec of [
@@ -77,7 +78,7 @@ for (const yaw of [0, 2.36]) {
   const bindings = []
   const mirrors = rearViews(scene, root, (_, key) => bindings.push(key))
   const eye = new T.PerspectiveCamera(112, 2, 0.01, 120)
-  eye.position.set(-0.394, 1.34, 0.252)
+  eye.position.fromArray(driverSeat.eye)
   root.add(eye)
   const draws = []
   const sink = {

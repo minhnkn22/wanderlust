@@ -1,4 +1,5 @@
 import { cabinPane } from './cabinGlass.js'
+import { driverSeat } from './cabinSystems.js'
 import * as T from 'three'
 
 // Analytic sunlight through the raked windshield, two side windows and
@@ -150,7 +151,7 @@ export function glassLighting(scene, root, groups, screen) {
     if (sky) uniforms.lightCycle.value.set(sky.day, sky.sunset, sky.direct, 0)
     // Exterior poses use the world camera. The exact driver's eye is set
     // immediately before the cabin render, after travel and head movement.
-    uniforms.localEye.value.set(-0.394, 1.34, 0.252)
+    uniforms.localEye.value.fromArray(driverSeat.eye)
     uniforms.lightCycle.value.w = 0
   }
   tick.eye = (eye) => {
