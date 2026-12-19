@@ -3,6 +3,7 @@ render_mode cull_disabled, depth_draw_never;
 
 // Juniper's solarGlass edge, in the baked car frame before the hinge turns.
 uniform float aperture;
+uniform bool interior;
 uniform vec3 tint : source_color;
 uniform float opacity;
 uniform float metal;
@@ -11,6 +12,11 @@ varying vec3 pane;
 
 void vertex() {
 	pane = VERTEX;
+	// Reused exterior glass intersects the detailed front trim. Keep the
+	// projected silhouette, but depth-test behind the pillar in the cabin.
+	vec4 eye = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
+	if (interior) eye.xyz *= 1.22;
+	POSITION = PROJECTION_MATRIX * eye;
 }
 
 void fragment() {

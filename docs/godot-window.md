@@ -67,3 +67,9 @@ The [exterior preview](../records/runs/engines/window/preview.log) uses the same
 "$GODOT" --path "$P" --audio-driver Dummy --script "$PWD/godot/tests/window_reel.gd" --quit-after 900 -- --capture-trial "$OUT"
 ffmpeg -framerate 30 -i "$OUT/%04d.jpg" -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart "$OUT/Window.mp4"
 ```
+
+## Exit from the window poses
+
+Opus cleared the comparison runtime at 4b9f53b and reported that pressing F could replace the dashboard while the camera was still at the driver’s eye. The Metal test failed on that build. The cabin, dashboard, mirrors and interior sound now remain active until the arm is back. The destination and save behavior are unchanged. [Both drivers](../records/runs/engines/window/exit.log) retained the original camera for 35 steps from the sill and 70 from a lean at 60 Hz. Then the exterior took over. Reproduce with the window_views command above, substituting window_exit.gd and a new output directory.
+
+The cockpit copy of the pane now depth-tests behind the front trim while retaining its screen projection. Compare the [original](../records/runs/engines/window/before-trim.jpg) and [corrected](../records/runs/engines/window/after-trim.jpg) closed views. The exterior pane and door geometry are unchanged. The depth offset is an approximation for the current interior, not a change to physical glass. All 22 camera samples ran again without shader errors. The comparison retains the original profile format.

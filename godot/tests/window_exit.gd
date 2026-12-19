@@ -1,0 +1,45 @@
+extends SceneTree
+# Save-isolated regression for the pause before the door starts moving.
+func _initialize():
+	run.call_deferred()
+
+func run():
+	var args := OS.get_cmdline_user_args()
+	if args.size()!=2 or args[0]!="--capture-trial" or not DirAccess.dir_exists_absolute(args[1]):
+		quit(1)
+		return
+	var scene=load("res://main.tscn").instantiate()
+	root.add_child(scene)
+	scene.capture=true
+	var g=scene.game
+	assert(g.capture)
+	for key in ["pf","pm"]:
+		for lean in [false,true]:
+			g.character=key
+			g.preset(1)
+			g.press(KEY_L if lean else KEY_K,lean)
+			for i in 130: g.step(1./60)
+			g.refresh()
+			scene.sync_world(1./60,true)
+			var start=g.camera.transform
+			g.press(KEY_F)
+			var held=0
+			while g.reach>0 and held<90:
+				g.refresh()
+				scene.sync_world(1./60,false)
+				if not scene.cabin.visible or scene.car_model.visible or not scene.pacific.sound.cabin or not g.camera.transform.is_equal_approx(start):
+					push_error("Cabin changed before arm withdrawal: "+key)
+					quit(1)
+					return
+				if held==10:
+					await RenderingServer.frame_post_draw
+					root.get_texture().get_image().save_jpg(args[1].path_join("%s-%s.jpg"%[key,lean]),.94)
+				g.step(1./60)
+				held+=1
+			g.refresh()
+			scene.sync_world(1./60,false)
+			if held<30 or held>=90 or scene.cabin.visible or not scene.car_model.visible:
+				quit(1)
+				return
+			print(key," lean=",lean," cabin retained for ",held," frames")
+	quit()

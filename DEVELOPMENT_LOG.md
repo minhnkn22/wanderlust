@@ -1,5 +1,13 @@
 # Wanderlust development log
 
+## 19 December · Window review and exit camera
+
+Opus cleared 4b9f53b with two visual concerns. The exit test reproduced a premature switch to the exterior car. [The corrected scene](docs/godot-window.md#exit-from-the-window-poses) now keeps the cockpit and mirrors through arm withdrawal and fixes pane tint crossing the pillar. Both drivers passed the four withdrawal cases and the 22 camera checks. No gameplay, save or web change in this follow-up.
+
+## 19 December 2026 · Native parity at 21:38 ICT
+
+The owner’s zero-loss port request remains open. Boarding is packaged and the [window build](docs/godot-window.md) is tested but held for independent review. The next isolated task addresses windshield rain and wipers without touching browser gameplay or real saves. Additional activities, cockpit controls and portable saves remain open. See [handoff](HANDOFF.md) for the PR chain and deferred work.
+
 ## 19 December 2026 · Native window and driver contact
 
 [Driver window and matched frames](docs/godot-window.md) cover the moving glass, sill and cross-wheel grips, camera and v1 continuity. Reused the cabin solver and cached door. Full native checks, the M2 pass and eight earlier saves passed. The largest sampled hand-to-rim gap was 1.49 mm. During withdrawal skin reached 8.19 mm below the trim top. Shoulder deformation remains visible. Coordinator owns review and packaging.

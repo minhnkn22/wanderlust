@@ -2,7 +2,9 @@
 
 ## Owner backlog · 19 December 2026
 
-**Native driver window · 19 December · Verified locally.** [Glass, arm, lean and contacts](docs/godot-window.md) on feat/native-window-contact from b76d990. Native checks and earlier saves passed. Matched M2 views are recorded. Rebuild people and include the shader. Coordinator owns review and release.
+**Native driver window · 19 December · Verified locally, repackaging.** The [window candidate](docs/godot-window.md) at 4b9f53b plus test-only commit 64f231e passed the full native suite, 22 pose captures and packaged launch. The isolated archive and Window.mp4 are in /Volumes/AtumRelease57/Wanderlust-Malibu/Window-4b9f53b. The 74.58 s drive had two gaps over 100 ms. Shoulder deformation and up to 8.19 mm of sampled overlap remain. Independent review cleared the runtime and highlighted two visible issues. Follow-up Metal checks passed for both. Use the repackaged app after verification.
+
+**Rain and wipers · 19 December · In progress.** Astra is restoring windshield rain, sweep timing, slash controls and clearing from the existing browser sources in a separate checkout from 64f231e. Merge any window fixes into the candidate before checking the two together. Only headless and Node work is running. No browser or GPU job should compete with assembly.
 
 **Native boarding · 19 December · Packaged locally.** [Synchronized driver, door, camera and cup](docs/godot-boarding.md) at eba33f5. The Mac app, archive and 17.6 s Boarding.mp4 are in /Volumes/AtumRelease57/Wanderlust-Malibu/Native-eba33f5. Native checks and packaged capture passed. The browser and prior builds remain intact. Close-contact detail and continuous clearance remain open.
 
@@ -19,7 +21,7 @@
 - [Roadside surfaces and light](docs/malibu-roadside.md) are in PR #11 and the native experiment. Opus cleared 95a07e9. Browser regression and isolated build and standalone drive passed. The existing browser deployment was left intact while evaluating Godot.
 - Living town work remains open. Improve routines, recognition, interactions, motion and continuity, then replay the waterfront hotel to Moonbucks and pier trip across a restart.
 
-T3 coordination sweep `scheduled-task:command:mcp:18303fd1-ced2-4257-912c-3d0fa5294456:schedule-task:wanderlust-malibu-one-sweep-20261219` last checked at 20:05 ICT (13:05 UTC), next 21:30 ICT (14:30 UTC). Disable on completion or cancellation.
+T3 coordination sweep `scheduled-task:command:mcp:18303fd1-ced2-4257-912c-3d0fa5294456:schedule-task:wanderlust-malibu-one-sweep-20261219` last checked at 21:38 ICT (14:38 UTC), next 23:00 ICT (16:00 UTC). Disable on completion or cancellation.
 
 - **California Morning · 19 December 2026 · Verified in accelerated Chromium.** [One continuous drive](records/runs/california/fort-point.jsonl) reached Fort Point at 461 miles with one press of G. Two steered recoveries, no relocation. The later Malibu One run above supersedes these baseline faults.
 
@@ -27,15 +29,14 @@ T3 coordination sweep `scheduled-task:command:mcp:18303fd1-ced2-4257-912c-3d0fa5
 
 “yes. And lets get Astra on the rest” — PR #4 merged at `4e439dc`. PR #5 at `332936a` passed review, npm test, release build, live driving with both defaults and offline driving. [Hand evidence](lab/people.md#19-december-2026--food-and-shore-gear-after-pr-4) covers the driver's view, thumb contact on both defaults, Pismo promenade and fishing station, Pacific Grove paddle and both player casts. The later Malibu One set-down fixed the 12 cm reach gap in the sampled handoff.
 
-## Native parity work · 19 December 2026, 20:05 ICT
+## Coordination · 19 December 2026, 21:38 ICT
 
-The 0eacabf comparison archive matches its digest. The browser page matches dist. No native replacement, merge or release is authorized. The eight open PRs #5–12 have heads 332936a, 1eb1ac4, 3a5f530, a9522ae, 06385e2, bfde4bf, 95a07e9 and 0eacabf. No hosted checks or unresolved review threads. Only #5 conflicts with main 22c3e14, in DEVELOPMENT_LOG.md. The native branch already contains both histories.
+The browser page matches dist and the window ZIP matches its recorded digest. The boarding build remains the latest delivered app. The window reviewer (native-window-review-20261219-2128) cleared 4b9f53b. Coordinator fixed the dashboard swap and pillar tint and reran Metal checks. The isolated windshield builder (godot-wipers-20261219-2139) owns the next change. Keep one independent Opus review for the assembled next candidate.
 
-- [Native shoreline](docs/godot-shore.md) integrated from bc13c8e. The two-phase comparison passed at Carbon and the pier. Extra texture memory is 15.24 MB. Reviewed and packaged locally.
-- Traffic integrated from 6b597e9. Headless two-way passing, 80 approaches, mid-pass restore and legacy saves pass. Indicator and brake checks passed on the fresh Metal project at /Volumes/AtumRelease57/Wanderlust-Malibu/next-681828e. Reuse its scenery folder for this revision. The second native package uses the new planner. The first remains available as a control.
-- [Native café handoff](docs/godot-counter.md) from 901ff7d is packaged locally. Payment, resume, two avatars and 20 Metal frames passed. Detailed garment and facial animation remain open.
-- Waiting on shared control files and the one GPU slot: additional activities, cabin controls and native save interoperability. Preserve independent profiles. Browser follow-ups above are deferred behind native parity.
-- Assembled on feat/native-malibu-parity. Review native-malibu-integrated-opus-20261219-2005 cleared runtime 52fbec8. The new local candidate preserves the first package and the browser build. Worker task suffixes use godot-shore, godot-traffic and godot-counter with -20261219-2005.
+- PRs #5–14 remain open at 332936a, 1eb1ac4, 3a5f530, a9522ae, 06385e2, bfde4bf, 95a07e9, 0eacabf, 819649c and b76d990. No GitHub workflows or unresolved review threads. Only #5 conflicts with main 22c3e14, in DEVELOPMENT_LOG.md. No merges or public releases.
+- [Surf](docs/godot-shore.md), [passing](docs/godot-traffic.md), [counter pickup](docs/godot-counter.md) and [boarding](docs/godot-boarding.md) are in the delivered native comparison. Close-up fabric, individual fingertip contact, other devices and exact visual parity remain open.
+- Additional activities, cabin controls and save interoperability have not advanced this interval. They share the changing controller, input and persistence code. Keep both profiles independent. Browser-only performance and town follow-ups remain behind native parity.
+- One headless review and one isolated Astra implementation. Leave Metal for serial integrated checks. The Mac mini had 9.3 GiB free internally and 4.8 GiB on the release volume before archiving intermediate files. The Air had 5.7 GiB free. No paid machines or new spending were introduced for this programme.
 
 ## Historical handoff
 

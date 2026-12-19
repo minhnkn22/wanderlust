@@ -140,6 +140,7 @@ func setup_window(vehicle: Node3D, cabin: Node3D):
 			for pane in [node, inside]:
 				var glass := ShaderMaterial.new()
 				glass.shader = load("res://window.gdshader")
+				glass.set_shader_parameter("interior", pane == inside)
 				glass.set_shader_parameter("tint", Color("75a3b2") if pane == inside else mat.albedo_color)
 				glass.set_shader_parameter("opacity", 0.18 if pane == inside else mat.albedo_color.a)
 				glass.set_shader_parameter("metal", mat.metallic)

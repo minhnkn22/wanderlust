@@ -82,14 +82,17 @@ func sync_world(dt,instant):
 	var eye = game.camera.global_position
 	scenery.stream(eye,instant or eye.distance_to(last_eye)>150.)
 	last_eye = eye
-	cabin.visible = game.driver_view
-	car_model.visible = not game.driver_view
+	# F commits the destination immediately, but the camera stays at
+	# the driver's eye while the arm comes back through the window.
+	var withdrawing = game.boarding != null and game.boarding.cockpit and game.reach > 0
+	cabin.visible = game.driver_view or withdrawing
+	car_model.visible = not cabin.visible
 	scenery.animate(game,dt)
 	update_lamps(dt)
 	lead.update_lead(game)
-	if game.driver_view and panel: panel.update_panel(game)
+	if cabin.visible and panel: panel.update_panel(game)
 	update_mirrors()
-	pacific.sound.cabin = game.driver_view
+	pacific.sound.cabin = cabin.visible
 	pacific.sound.speed = abs(game.speed)
 	pacific.sound.aperture = game.aperture
 	pacific.update_world(game.camera,game.hour,game.rain)
@@ -181,7 +184,7 @@ func setup_mirrors():
 		mirrors.append([viewport,cam,lens,mirror])
 
 func update_mirrors():
-	if not game.driver_view: return
+	if not cabin.visible: return
 	for i in mirrors.size():
 		var m = mirrors[i]
 		var lens = m[2]
