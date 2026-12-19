@@ -1,0 +1,107 @@
+{
+  "15444-14-normal-driver": {
+    "calls": 2852,
+    "camera": "(924.5682, 1.342626, -54.20266)",
+    "fov": 67.0,
+    "primitives": 2920768,
+    "tiles": 58
+  },
+  "15444-14-normal-walk": {
+    "calls": 1137,
+    "camera": "(911.5574, 1.614802, -59.37698)",
+    "fov": 69.0,
+    "primitives": 2245729,
+    "tiles": 58
+  },
+  "15444-21-normal-driver": {
+    "calls": 1434,
+    "camera": "(924.5682, 1.342626, -54.20266)",
+    "fov": 67.0,
+    "primitives": 1500130,
+    "tiles": 58
+  },
+  "15444-21-normal-walk": {
+    "calls": 199,
+    "camera": "(911.5574, 1.614802, -59.37698)",
+    "fov": 69.0,
+    "primitives": 705636,
+    "tiles": 58
+  },
+  "bench": {
+    "calls": 1432,
+    "camera": "(-1257.211, 1.684942, 114.6383)",
+    "fov": 59.0,
+    "primitives": 3508758,
+    "tiles": 64
+  },
+  "boardwalk": {
+    "calls": 528,
+    "camera": "(-1284.544, 2.010485, 73.03385)",
+    "fov": 59.0,
+    "primitives": 1616045,
+    "tiles": 64
+  },
+  "carbon": {
+    "calls": 884,
+    "camera": "(980.3051, -0.014969, 12.8367)",
+    "fov": 54.0,
+    "primitives": 2274291,
+    "tiles": 59
+  },
+  "charger": {
+    "calls": 751,
+    "camera": "(915.5, 1.5, -65.8)",
+    "fov": 62.0,
+    "primitives": 2081668,
+    "tiles": 58
+  },
+  "coast": {
+    "calls": 1105,
+    "camera": "(-202.5674, 2.91, -189.8139)",
+    "fov": 61.0,
+    "primitives": 2789778,
+    "tiles": 60
+  },
+  "forecourt": {
+    "calls": 1458,
+    "camera": "(923.0, 2.45, -38.0)",
+    "fov": 60.0,
+    "primitives": 2913491,
+    "tiles": 58
+  },
+  "front": {
+    "calls": 2305,
+    "camera": "(921.0, 1.72, -57.0)",
+    "fov": 64.0,
+    "primitives": 4034023,
+    "tiles": 58
+  },
+  "inside": {
+    "calls": 336,
+    "camera": "(911.55, 1.58, -69.1)",
+    "fov": 68.0,
+    "primitives": 1395126,
+    "tiles": 58
+  },
+  "pier": {
+    "calls": 1545,
+    "camera": "(-1260.004, 1.67, 106.5233)",
+    "fov": 54.0,
+    "primitives": 3641452,
+    "tiles": 64
+  },
+  "rain": {
+    "calls": 662,
+    "camera": "(-202.5674, 2.91, -189.8139)",
+    "fov": 61.0,
+    "primitives": 1581389,
+    "tiles": 62
+  },
+  "wheel": {
+    "calls": 17008,
+    "camera": "(909.5877, 1.34, -60.82938)",
+    "fov": 66.0,
+    "primitives": 4636719,
+    "tiles": 58
+  }
+}

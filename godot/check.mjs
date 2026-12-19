@@ -19,7 +19,10 @@ try {
       p.includes('/beach') ||
       p.includes('people-'),
   })
-  cpSync(join(project, 'people.gd'), join(run, 'people.gd'))
+  // Exercise the same scripts as the current checkout even when the
+  // generated data directory was reused from a previous local build.
+  for (const module of ['game', 'flow', 'motor', 'road', 'hud', 'people'])
+    cpSync('godot/malibu/' + module + '.gd', join(run, module + '.gd'))
   writeFileSync(
     join(run, 'project.godot'),
     '[application]\nconfig/name="Malibu test ' + process.pid + '"\n',
@@ -37,6 +40,7 @@ try {
     ['resume', 'write'],
     ['resume', 'read'],
     ['check_people'],
+    ['counter'],
   ]) {
     const result = spawnSync(
       exe,

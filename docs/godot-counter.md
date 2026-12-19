@@ -18,7 +18,7 @@ The [station geometry](../src/services.js) has a 1.18 m worktop spanning X 18.44
 
 ## Integration and evidence
 
-Use Node 24, Godot 4.7.2 and a disposable generated project with the updated runtime scripts at its root. The focused test creates its own save name and disables production autosave. Run it separately from the standard suite.
+Use Node 24, Godot 4.7.2 and a disposable generated project with the updated runtime scripts at its root. The focused test creates its own save name and disables production autosave. The standard check runner now includes this test. The final command runs it alone.
 
 ```sh
 node godot/people.mjs "$project/data"
@@ -37,3 +37,15 @@ Require `Counter passed` and no script errors. The [test](../godot/tests/counter
 The exporter sampled at 60 Hz and found no body vertices below the slab top beyond its near edge. The largest measured elbow or wrist step was 83.2 mm. The headless lid checks sample every sixth step on the default approach. These tests omit continuous triangle clearance, arbitrary camera angles, shading, GPU cost and perceived motion quality.
 
 For assembled scene comparisons use `--capture-trial` to isolate saves. Set `scene.capture = true`, choose `game.character` (`pf` or `pm`), call `game.preset(2)`, and advance 205 steps of `game.step(1.0/60, 1)`. Press E twice, then again immediately for the overlapping exchange. Advance with `game.step(1.0/60)`, `game.refresh()` and `scene.sync_world(1.0/60, false)`. Capture after drawing at steps 33, 51, 68, 82 and 104 for worker carry, set-down, receiving hand, lift and carry. Repeat with the third E delayed beyond step 72 to see the unattended cup. The default side view uses the shop-local eye (17.22, 1.78, 1.46) aimed 15 cm above the rest point (18.895, 1.256, −0.02). Compare the same view with the original revision and record draw calls, triangles and frame times separately.
+
+## Assembled camera verification
+
+Run `node godot/check.mjs "$project"` for the standard native suite including the counter test. Use a regenerated project, including the new people-counter.json, traffic mesh and actor clips. For the Metal check create an output directory and run the following from the repository root.
+
+```sh
+"$GODOT" --path "$project" --audio-driver Dummy --script "$PWD/godot/tests/counter_views.gd" -- --capture-trial "$output"
+```
+
+The [20 rendered samples](../records/runs/engines/counter/) include both players from the side and the in-game camera. Steps 033, 051, 068, 082 and 104 show the worker's reach, set-down, player contact, lift and carry. The [headless measurement](../records/runs/engines/counter/wander-counter-integrated.log) found a maximum palm error of 0.501 mm. [Render samples](../records/runs/engines/counter/godot-counter-views.log) used a fixed simulation step, excluded screenshot readback and early frames and do not measure real-time play. The receiving lean is pronounced. Clothing and finger intersections cannot be ruled out between samples.
+
+Opus checked 434 pickup locations and interrupted the exchange at 220 simulation steps for each of four timings. The manual and auto slots maintained a single payment and the same three sips. The original browser till, inventory and save slots were untouched.

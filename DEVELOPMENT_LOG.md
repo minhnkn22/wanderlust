@@ -1,5 +1,10 @@
 # Wanderlust development log
 
+## 19 December 2026 · Second native Malibu comparison
+
+[Verification and fixed views](records/runs/engines/native-parity/README.md). Opus cleared 52fbec8. The packaged runtime combines native passing, brake lights, two-phase shoreline rendering and a paid Moonbucks handover. The browser suite and native checks passed. The separate Mac app launched through Metal. The real-time drive completed with no callback over 100 ms. The earlier app, private browser build and save formats remain available. No full-game parity claim.
+
+
 ## 19 December · Native shore and traffic integration
 
 [Both wave phases](docs/godot-shore.md) now have matching browser inputs for the pier and Carbon Beach. The rebuilt project passed lamp direction, braking and a rendered 2,260 m drive to the pier. These are local checks before the combined review. The prior application and browser edition remain intact.

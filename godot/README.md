@@ -44,7 +44,20 @@ The first drive test renders every half second of simulation and checks arrival.
 
 **Parity remains open.** The source game has richer UI, CarOS and media, interactions, traffic, activities, contacts, facial and hand animation, rain and atmospheric effects. The native highway ends at the corridor boundaries. No full California route, accounts or browser-save conversion. Beach walking is limited to sampled areas. The moving water, grading, reflections, sand, clouds, vegetation and light response differ from the browser. This is an evaluation build, not a replacement for the browser edition.
 
-## Native drive test on Apple M2
+## Native parity checks
+
+The next native candidate builds [turn indicators and passing](../docs/godot-traffic.md), [two-phase surf and backwash](../docs/godot-shore.md) and the [cold-brew pickup](../docs/godot-counter.md) on the same corridor. Rebuild older scenery caches to include the traffic body surface IDs. The native check runner now includes the 80-approach matrix and the counter save tests.
+
+Run the following with the generated project in OUT, one command at a time. Create the two screenshot folders first.
+
+```sh
+mkdir -p "$OUT/waves" "$OUT/counter"
+"$GODOT" --path "$OUT/MalibuOne" --audio-driver Dummy --script "$PWD/godot/tests/lamps.gd"
+"$GODOT" --path "$OUT/MalibuOne" --audio-driver Dummy --script "$PWD/godot/tests/shore.gd" -- --capture "$OUT/waves" "$PWD/records/runs/engines/shore/reference"
+"$GODOT" --path "$OUT/MalibuOne" --audio-driver Dummy --script "$PWD/godot/tests/counter_views.gd" -- --capture-trial "$OUT/counter"
+```
+
+## Original native drive test on Apple M2
 
 [Timing log](../records/runs/engines/malibu/driving.log) at 1280 × 720 on macOS, Godot 4.7.2 Forward+ and Metal. Both runs kept the default camera, actors, traffic, mirrors and visible HUD, with the dummy audio device and no persistent save. The same assisted 2.26 km drive starts after the camera is ready and ends at the pier stop. These are wall-clock intervals between post-draw callbacks. They are not GPU timestamps or proof on another machine.
 

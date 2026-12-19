@@ -8,4 +8,4 @@ Compare the next candidate to the [first native package](../records/runs/engines
 | Passing | Fixed lanes | Compare both directions to the production controller, including safe merge and return, takeover, wet braking, traffic reactivation and a saved drive. |
 | Coffee | Instant pickup | Verify visible contact during reach, set-down and release. Leave and return after paying. Check both characters and restore at each transaction boundary without a second charge or second drink. |
 
-All three are in progress as of 19 December 2026 at 20:05 ICT. Test the combined controller, native captures and packaged app after assembly. A successful result here would still leave the other [documented differences](../godot/README.md) open.
+All three passed the focused checks in the [second native comparison](../records/runs/engines/native-parity/README.md). This leaves the other [documented differences](../godot/README.md) open.

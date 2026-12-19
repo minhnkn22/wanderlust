@@ -26,7 +26,7 @@ mkdir "$stage/data" "$stage/tests" "$stage/malibu"
 printf '[application]\nconfig/name="Traffic test %s"\n' "$$" > "$stage/project.godot"
 cp godot/malibu/*.gd "$stage/malibu/"
 cp godot/tests/*.gd "$stage/tests/"
-cp "$FIX"/route.json "$FIX"/beach* "$stage/data/"
+cp "$FIX"/route.json "$FIX"/beach* "$FIX"/people-* "$stage/data/"
 node godot/tests/traffic.mjs "$stage/data/traffic.json"
 node godot/tests/handling.mjs "$stage/data/handling.json"
 "$GODOT" --headless --path "$stage" --script res://tests/traffic.gd -- --matrix

@@ -2,7 +2,7 @@
 
 ## Owner backlog · 19 December 2026
 
-**Godot · 19 December.** “port Malibu one, with zero loss of gameplay or visual quality. See how it looks” is partially delivered. The separate native Mac comparison is built and tested, with [15 captures and run evidence](records/runs/engines/malibu/README.md). On this mini the app and comparison are in /Volumes/AtumRelease57/Wanderlust-Malibu/release/Play. Rebuild elsewhere from [the guide](godot/README.md). The live browser edition remains the reference. Next close visible material, traffic, contact, interactivity and save gaps. Neither switching engines nor merging the stack is approved.
+**Godot · 19 December.** “port Malibu one, with zero loss of gameplay or visual quality. See how it looks” is partially delivered. The [second native package](records/runs/engines/native-parity/README.md) is available locally at /Volumes/AtumRelease57/Wanderlust-Malibu/Native-52fbec8. The original Mac comparison remains available with [15 captures and run evidence](records/runs/engines/malibu/README.md). On this mini the app and comparison are in /Volumes/AtumRelease57/Wanderlust-Malibu/release/Play. Rebuild elsewhere from [the guide](godot/README.md). The live browser edition remains the reference. Next close visible material, traffic, contact, interactivity and save gaps. Neither switching engines nor merging the stack is approved.
 
 **Malibu One · 19 December.** [Road replay and timing](docs/malibu-traffic.md) reached Fort Point with no recoveries and positive needs throughout. A real-time Moonbucks to pier run completed with 12 stalls over 100 ms on M2. [Counter and camera](docs/malibu-contact.md) passed in the assembled game. Opus cleared the assembled 3abb9b6 after reconnection. Full npm test, the five-launch restart, the beach walk, five shore views, production build and both live drivers plus offline acceleration passed on the Mac mini. Published to the private game link.
 
@@ -27,11 +27,11 @@ T3 coordination sweep `scheduled-task:command:mcp:18303fd1-ced2-4257-912c-3d0fa5
 
 The 0eacabf comparison archive matches its digest. The browser page matches dist. No native replacement, merge or release is authorized. The eight open PRs #5–12 have heads 332936a, 1eb1ac4, 3a5f530, a9522ae, 06385e2, bfde4bf, 95a07e9 and 0eacabf. No hosted checks or unresolved review threads. Only #5 conflicts with main 22c3e14, in DEVELOPMENT_LOG.md. The native branch already contains both histories.
 
-- [Native shoreline](docs/godot-shore.md) integrated from bc13c8e. The two-phase comparison passed at Carbon and the pier. Extra texture memory is 15.24 MB. Pending combined review and packaging.
-- Traffic integrated from 6b597e9. Headless two-way passing, 80 approaches, mid-pass restore and legacy saves pass. Indicator and brake checks passed on the fresh Metal project at /Volumes/AtumRelease57/Wanderlust-Malibu/next-681828e. Reuse its scenery folder for this revision. The retained app still uses fixed lanes.
-- In progress on Astra, native café handoff. Preserve payment and native save continuity. Use headless pose checks until the GPU is available.
+- [Native shoreline](docs/godot-shore.md) integrated from bc13c8e. The two-phase comparison passed at Carbon and the pier. Extra texture memory is 15.24 MB. Reviewed and packaged locally.
+- Traffic integrated from 6b597e9. Headless two-way passing, 80 approaches, mid-pass restore and legacy saves pass. Indicator and brake checks passed on the fresh Metal project at /Volumes/AtumRelease57/Wanderlust-Malibu/next-681828e. Reuse its scenery folder for this revision. The second native package uses the new planner. The first remains available as a control.
+- [Native café handoff](docs/godot-counter.md) from 901ff7d is packaged locally. Payment, resume, two avatars and 20 Metal frames passed. Detailed garment and facial animation remain open.
 - Waiting on shared control files and the one GPU slot: additional activities, cabin controls, detailed boarding and native save interoperability. Preserve independent profiles. Browser follow-ups above are deferred behind native parity.
-- Assemble on feat/native-malibu-parity and run one independent Opus review before packaging a separate candidate. Worker task suffixes use godot-shore, godot-traffic and godot-counter with -20261219-2005.
+- Assembled on feat/native-malibu-parity. Review native-malibu-integrated-opus-20261219-2005 cleared runtime 52fbec8. The new local candidate preserves the first package and the browser build. Worker task suffixes use godot-shore, godot-traffic and godot-counter with -20261219-2005.
 
 ## Historical handoff
 

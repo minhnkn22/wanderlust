@@ -70,6 +70,13 @@ for (const id of [...ids, 'vehicle', 'traffic', 'cockpit']) {
   const model = JSON.parse(
     bytes.toString('utf8', 20, 20 + bytes.readUInt32LE(12)),
   )
+  if (id === 'traffic') {
+    const body = model.nodes.find((node) => node.name === 'FleetBody')
+    assert(
+      body && model.meshes[body.mesh].primitives[0].attributes.TEXCOORD_0 != null,
+      'Scenery cache lacks traffic light IDs. Rebuild without MALIBU_CACHE.',
+    )
+  }
   for (const m of model.materials) assert(world.specs[m.name], m.name)
   for (const a of model.accessors)
     for (const n of [...(a.min ?? []), ...(a.max ?? [])])
