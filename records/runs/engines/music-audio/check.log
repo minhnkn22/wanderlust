@@ -1,0 +1,42 @@
+v24.18.0
+{
+  track: 1,
+  step: 0.36585365853658536,
+  cycle: 2065171,
+  intro: 258146,
+  voices: 368,
+  peak: 0.5513895750045776,
+  bytes: 9293280
+}
+{
+  track: 2,
+  step: 0.2542372881355932,
+  cycle: 1435119,
+  intro: 179390,
+  voices: 384,
+  peak: 0.5250791907310486,
+  bytes: 6458048
+}
+Two bakes identical
+7508b7d29b5d484516f92e18f3ee46cb70992c67f3246e7641b741030cc0cc95  music1.bin
+f20168695a3b5d3cd10da37d6bc8cfb9470edebd3cc3fc3f20c44e1cf4fe95a3  music2.bin
+{ track: 1, hits: 80, maxHitError: 0, worst: 0.000030204643757913985 }
+{ track: 2, hits: 80, maxHitError: 0, worst: 0.00003017315225729844 }
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+load both clips us 13621
+Dummy mix rate 44100.0
+track 1 first sync us 1012
+track 1 RMS (0.044491, 0.045214) L-R 0.02020585460565 transient errors (frames) [-1, -1, -1]
+track 2 first sync us 25
+track 2 RMS (0.045652, 0.046749) L-R 0.02071513795947 transient errors (frames) [-2, -2, -2]
+PASS stereo, timing, pause, mute, resume, volume, wrap, switch, stop
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+load both clips us 45750
+Dummy mix rate 44100.0
+track 1 first sync us 46
+track 1 RMS (0.044491, 0.045214) L-R 0.02020585460565 transient errors (frames) [-1, -1, -1]
+track 2 first sync us 46
+track 2 RMS (0.045652, 0.046749) L-R 0.02071513795947 transient errors (frames) [-2, -2, -2]
+PASS stereo, timing, pause, mute, resume, volume, wrap, switch, stop
