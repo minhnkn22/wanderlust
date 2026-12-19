@@ -265,16 +265,21 @@ func board():
 		)
 	else:
 		var door := Road.local_point(car.transform, route.vehicle.landing)
-		if feet.distance_to(car.position) > 4 or not door_clear(door) or not motion.plan(self, door):
+		if feet.distance_to(car.position) > 4 or not motion.plan(self, door):
 			notify("Approach the driver’s door")
 			return
+		# Earlier v1 trips can be parked where the door has no room to swing.
+		# Keep their immediate entry so the player is never locked out.
+		if not door_clear(door):
+			motion = null
 		driving = true
 		view = 0
 		yaw = 0
 		pitch = 0
 		notify("Driving")
 	boarding = motion
-	boarding.advance(self, 0)
+	if boarding:
+		boarding.advance(self, 0)
 	walking = false
 	running = false
 	refresh()

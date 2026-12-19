@@ -6,7 +6,7 @@
 
 Stop and press F. The camera comes through the side window, the driver ducks and swings both feet out, then turns away after closing the door. Return within four metres and press F from the side or near a bumper. If a path is clear the player walks to the handle and reverses the sequence. A fresh WASD or Space input skips to normal controls. G can queue departure while getting in. A manual input takes over. Esc freezes the motion. Charging, an unfinished pickup or sip, sitting, jumping, a moving car and an obstructed door prevent starting it.
 
-[Game](../godot/malibu/game.gd) commits the destination mode at F and holds the parked car while [Boarding](../godot/malibu/boarding.gd) advances. The existing v1 manual and auto slots therefore reload at the destination, with the same sips, money and vehicle, without replaying the transfer. A successful load or a preset clears the temporary motion. The HUD reflects the destination during the transition. Traffic keeps updating and checks the approaching walker or the reserved landing. The door, body, cup and camera sample one clock. Switching driving mode on load no longer starts a separate door swing.
+[Game](../godot/malibu/game.gd) commits the destination mode at F and holds the parked car while [Boarding](../godot/malibu/boarding.gd) advances. The existing v1 manual and auto slots therefore reload at the destination, with the same sips, money and vehicle, without replaying the transfer. A successful load or a preset clears the temporary motion. An earlier v1 trip can be on foot beside a rail where only the landing was checked and the new door swing does not fit. If the path to the handle is clear, F keeps the original immediate entry there with the door closed. The HUD reflects the destination during the transition. Traffic keeps updating and checks the approaching walker or the reserved landing. The door, body, cup and camera sample one clock. Switching driving mode on load no longer starts a separate door swing.
 
 ## Reuse and fitting
 
@@ -16,6 +16,8 @@ Stop and press F. The camera comes through the side window, the driver ducks and
 - Regenerate the people data together. Two exports matched all 48 files byte for byte. [People output](../records/runs/engines/boarding/people.log) totals 14,063,715 bytes, up 518,640 bytes including the 10,372 byte shared motion table. Existing scenery and texture data are reusable.
 
 ## Evidence
+
+Independent source review on 19 December found one blocking regression in `0980ac4`. A save written by the `819649c` scripts at station 15,110 m, car offset −5.25 m, loaded on foot and then refused both F and R followed by F. Only a preset, which resets the trip, gave the car back. A grid of 134,862 clear parked poses had 126,820 that the earlier exit accepted, of which 1,570 failed the new swing check. The fallback above restores entry at those poses. Getting out still requires room for the door. The regression includes this save case. The review used headless Godot only and repeated no rendered views.
 
 [Headless regression](../godot/tests/boarding.gd) and [full native log](../records/runs/engines/boarding/headless.log) cover pf and pm at Moonbucks and Malibu Pier. Each exit and diagonal return carried two sips. Both also exited empty-handed at Moonbucks. The approach started at car X −2.65 m, Z 1.73 m. A separate first-person approach from X +1.55 m, Z +0.6 m exercised a bumper route. Occupied door, charging, pause, repeated input, mid-motion saves, movement skips and G takeover passed.
 

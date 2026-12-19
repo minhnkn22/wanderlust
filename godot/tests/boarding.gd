@@ -245,3 +245,33 @@ func controls():
 	g.press(KEY_F)
 	g.preset(1)
 	check(not g.boarding and g.driver_view, "preset")
+	old_rail_save()
+
+
+# The earlier exit checked only the landing. At this rail the door swing
+# does not fit, but a v1 trip already on foot must still reach its car.
+func old_rail_save():
+	g.flow.density = 0
+	g.flow.place(g)
+	g.station = 15110.0
+	g.car.transform = g.road.pose(g.station, -5.25, 1)
+	g.heading = g.car.rotation.y
+	var landing: Vector3 = g.Road.local_point(g.car.transform, g.route.vehicle.landing)
+	check(g.clear_foot(landing) and not g.door_clear(landing), "rail fixture")
+	g.press(KEY_F)
+	check(g.driving and not g.boarding, "exit needs door room")
+	g.driving = false
+	g.feet = landing
+	g.foot_s = g.station
+	g.sips = 2
+	g.cash = 4321
+	check(g.save_trip() and g.load_trip(), "rail save")
+	DirAccess.remove_absolute(g.save_base + ".manual")
+	var parked := g.car.transform
+	g.press(KEY_F)
+	check(g.driving and not g.boarding, "old trip locked out")
+	check(g.car.transform == parked and g.sips == 2 and g.cash == 4321, "old trip changed")
+	g.feet = g.car.transform * Vector3(-6, 0, 0.36)
+	g.driving = false
+	g.press(KEY_F)
+	check(not g.driving and not g.boarding, "distant entry")

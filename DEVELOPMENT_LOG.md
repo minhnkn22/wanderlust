@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 19 December 2026 · Native boarding review
+
+Review of 0980ac4 found that an earlier v1 save on foot beside a rail could not get back into the car, because the new door swing check also applied to entry. [Boarding](docs/godot-boarding.md) now keeps the original immediate entry when the handle is reachable but the door cannot open. The save written by the earlier scripts and a new headless case cover it. Sampled live traffic and 16 assisted arrivals showed no other blocking fault. Rendered comparison and packaging remain with the coordinating session.
+
 ## 19 December 2026 · Native boarding
 
 [Measurements and matched frames](docs/godot-boarding.md). Reused browser door, seat, foot and grip data and both Rocketbox defaults for a reversible F transition. The native simulation holds the car through the approach and door swing. A mid-motion save restores the destination with the same cup. Native checks, the rendered Moonbucks to pier drive, repeat people export and Node handling passed locally. Minimum sampled roof clearance was 7.93 cm. Exact handle contact and continuous clearance remain open. The installed Mac comparisons and browser game are unchanged.
