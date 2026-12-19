@@ -94,7 +94,7 @@ func sync_world(dt,instant):
 	update_lamps(dt)
 	lead.update_lead(game)
 	if panel: panel.update_panel(game, cabin.visible, dt, cut)
-	update_mirrors()
+	mirrors.update(game, cabin.visible, dt, cut, capture)
 	pacific.sound.cabin = cabin.visible
 	pacific.sound.speed = abs(game.speed)
 	pacific.sound.aperture = game.aperture
@@ -147,8 +147,7 @@ func capture_all(dir):
 	FileAccess.open(dir.path_join("metrics.json"),FileAccess.WRITE).store_string(JSON.stringify(output,"  "))
 	get_tree().quit()
 
-var mirrors = []
-var mirror_index = 0
+var mirrors := preload("mirrors.gd").new()
 func setup_mirrors():
 	for key in scenery.motion:
 		var item = scenery.world.rig[key]
@@ -184,15 +183,4 @@ func setup_mirrors():
 		mat.uv1_scale.y = -1
 		mat.uv1_offset.y = 1
 		mirror.material_override = mat
-		mirrors.append([viewport,cam,lens,mirror])
-
-func update_mirrors():
-	if not cabin.visible: return
-	for i in mirrors.size():
-		var m = mirrors[i]
-		var lens = m[2]
-		var origin = scenery.vector(lens.center)
-		if not capture and (i != mirror_index or not game.camera.is_position_in_frustum(game.car.to_global(origin))): continue
-		m[1].global_transform = game.car.global_transform * Transform3D(Basis.from_euler(Vector3(deg_to_rad(lens.tilt),PI+deg_to_rad(lens.yaw),0)),origin)
-		m[0].render_target_update_mode = SubViewport.UPDATE_ONCE
-	mirror_index = (mirror_index + 1) % 3
+		mirrors.add(viewport, cam, lens)

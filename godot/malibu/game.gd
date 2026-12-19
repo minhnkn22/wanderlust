@@ -57,6 +57,8 @@ var gait := 0.0
 var speed := 0.0
 # Transient indication only. The pedals still control the motor directly.
 var gear := "P"
+const MIRROR_PREFS := "user://malibu-one-mirrors.cfg"
+var mirror_dip := true
 var heading := 0.0
 var steer := 0.0
 var wheel_angle := 0.0
@@ -132,6 +134,12 @@ func setup(layout: Dictionary):
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--capture"):
 			capture = true
+	# Like the browser's cabin settings, this preference belongs to the device.
+	if not capture:
+		var prefs := ConfigFile.new()
+		if prefs.load(MIRROR_PREFS) == OK:
+			var enabled = prefs.get_value("mirrors", "dip", true)
+			mirror_dip = enabled if enabled is bool else true
 	add_child(hud)
 	hud.visible = not capture
 	preset(1)
@@ -821,6 +829,15 @@ func press(code: int, shift := false):
 				if not pedestrian and not shift:
 					wiper_mode = (wiper_mode + 1) % Wipers.MODES.size()
 					notify("Wipers · " + Wipers.MODES[wiper_mode])
+			KEY_I:
+				if not pedestrian and not shift:
+					mirror_dip = not mirror_dip
+					notify("Reverse mirror tilt · " + ("On" if mirror_dip else "Off"))
+					if not capture:
+						var prefs := ConfigFile.new()
+						prefs.set_value("mirrors", "dip", mirror_dip)
+						if prefs.save(MIRROR_PREFS) != OK:
+							notify(toast + " · This session only")
 			KEY_B:
 				bag = not bag
 			KEY_E:
