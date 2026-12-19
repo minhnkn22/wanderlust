@@ -1,0 +1,45 @@
+# Malibu One in native Godot
+
+A separate, playable Mac experiment on the 2,900 m corridor from route metre 15,100 to 18,000. The browser game remains the reference. The native experiment has its own profile and does not read or overwrite browser saves. The Godot project is generated outside the checkout. Opening the template directory directly skips the required data export.
+
+## Play
+
+Use the locally built Mac app or launch the generated project in Godot 4.7.2. On a first visit you start parked in the white Model Y. Press G to ride to the pier, or take the wheel with WASD. F steps out when stopped. At Moonbucks, walk around the car to a charger, press E to connect and E again to disconnect. Walk through the sliding doors. E at the till orders a cold brew, confirms payment and picks it up in three separate presses. Walk back to the driver’s door, F to board and G to head to the pier. Walk through the entrance to a bench. E sits or stands. Press 4 to sip.
+
+- C changes camera. Drag or use the arrow keys to look. Shift runs. Space jumps or brakes.
+- T cycles destinations. G starts or cancels assist. Minus and equals set cruise speed. N changes traffic density.
+- L cycles the time of day. V changes rain. M toggles sound. J changes cabin audio exposure. H hides the HUD.
+- F6 switches between the two default drivers. B opens the bag. Esc pauses. F5 saves a manual slot and F9 loads it. Some keyboards require Fn with the function keys.
+- Number shortcuts start fresh scenes. Save manually first. 1 starts in the car, 2 by the shop door, 3 on the road, Shift+4 on the pier and 5 on a bench.
+
+## Rebuild
+
+Use Node 24, npm ci, Playwright Chromium and the official Godot 4.7.2 editor. On macOS use the signed Godot editor binary for GODOT. The optional release uses the macos.zip file inside the matching official export template pack. Leave MAC_EXPORT unset for just the project. Choose a new writable output directory. No export writes into the browser game.
+
+```sh
+export GODOT=/path/to/Godot.app/Contents/MacOS/Godot
+export OUT="$HOME/Wanderlust-native"
+dev-server run --name malibu-build -- node godot/build.mjs "$OUT"
+node godot/check.mjs "$OUT/MalibuOne"
+"$GODOT" --path "$OUT/MalibuOne"
+```
+
+To repackage without repeating browser extraction, set MALIBU_CACHE to the generated scenery folder only if the source content, scene exporter and dependencies have not changed. To export the app set MAC_TEMPLATE to the absolute path of the matching macos.zip. The app is ad hoc signed, without notarization. Use the editor on systems that block the app.
+
+```sh
+MAC_EXPORT=1 MALIBU_CACHE="$OUT/scenery" node godot/build.mjs "$OUT"
+mkdir -p "$OUT/shots"
+"$GODOT" --path "$OUT/MalibuOne" --audio-driver Dummy -- --capture "$OUT/shots"
+"$GODOT" --path "$OUT/MalibuOne" --audio-driver Dummy --script "$PWD/godot/tests/render.gd" -- --capture-trial
+"$GODOT" --path "$OUT/MalibuOne" --audio-driver Dummy --script "$PWD/godot/tests/play.gd" -- --capture-trial
+```
+
+The first drive test renders every half second of simulation and checks arrival. The second uses regular game timing with isolated saves. The game itself runs entirely in Godot. Chromium and Vite are only used to extract original assets and contact fields during preparation.
+
+## Shared data and limits
+
+[The browser extractor](export.mjs) uses the same Vite and Playwright technique as the [Bush Street fixture](../lab/engines/README.md). [The baker](bake.js) rebases the live geometry at (-15000, 0, -3000) metres and exports glTF 2.0 meshes with stable section names, material references, and moving-part roles. Textures are stored once per image and loaded from bytes in Godot. The native project uses GLTFDocument, the same axle, steering, door and mirror pivots, the two detailed and exterior vehicle levels, and the source forecourt paint recipe. Native runtime streaming is by distance to section bounds and currently imports GLBs synchronously. Generated assets, export templates and editor binaries stay out of git. [Source notices](../DATA.md), the Rocketbox, Three.js and Godot notices accompany the project.
+
+[Gameplay](../docs/godot-malibu-gameplay.md), [people](../docs/godot-malibu-people.md) and [Pacific](../docs/godot-malibu-pacific.md) cover the individual ports. The assembled build also samples the production walking mask and height over three beach strips on a half-metre grid and closes the deep-water edge. It animates the lead and shop doors, uses a live schematic dashboard and mirror cameras, stores driver identity and adds tyre and EV sound. No installed service, browser renderer or paid asset is needed to play.
+
+**Parity remains open.** The source game has richer UI, CarOS and media, interactions, traffic, activities, contacts, facial and hand animation, rain and atmospheric effects. The native highway ends at the corridor boundaries. No full California route, accounts or browser-save conversion. Beach walking is limited to sampled areas. The moving water, grading, reflections, sand, clouds, vegetation and light response differ from the browser. This is an evaluation build, not a replacement for the browser edition.

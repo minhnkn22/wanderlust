@@ -194,7 +194,7 @@ func _light(dir: Vector3, day: float, dusk: float, rain: float, peak: float) -> 
 	var direct := smoothstep(-0.019, 0.055, dir.y) * (1.0 - rain) * (1.0 - rain) * visibility
 	sun.look_at(sun.global_position - Vector3(dir.x, maxf(dir.y, 0.105), dir.z))
 	sun.light_color = Color(1, 0.965*exp(-0.067*optical), 0.928*exp(-0.174*optical)).linear_to_srgb()
-	sun.light_energy = direct * 5.24 * exp(-0.046 * optical)
+	sun.light_energy = direct * 3.25 * exp(-0.046 * optical)
 	sun.visible = direct > 0.001
 	var fill := Color("c2dbff").lerp(Color("abbfee"), dusk).lerp(Color("bad2ec"), rain)
 	env.ambient_light_color = Color("89acf5").lerp(fill, day)

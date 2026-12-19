@@ -32,7 +32,7 @@ func setup(game):
 		actor.spec = spec
 		crew.append(actor)
 	last_feet = game.feet
-	select_avatar(catalog.player)
+	select_avatar(game.get("character") if "character" in game else catalog.player)
 	update_people(game, 0.0)
 
 func _unhandled_key_input(event: InputEvent):
@@ -42,7 +42,7 @@ func _unhandled_key_input(event: InputEvent):
 		select_avatar(catalog.players[(catalog.players.find(avatar_key) + 1) % catalog.players.size()])
 		get_viewport().set_input_as_handled()
 	# Leave seats and shop interactions to the game.
-	elif event.keycode == KEY_E and not session.driving and session.has_method("action") and session.action().is_empty():
+	elif event.keycode == KEY_E and not session.driving and session.has_method("interaction") and session.interaction().is_empty():
 		var nearby := nearest_local(session.feet)
 		if nearby and session.has_method("notify"):
 			nearby.chat = elapsed + 4.5
@@ -66,6 +66,7 @@ func select_avatar(key: String):
 	if player:
 		player.root.visible = false
 	avatar_key = key
+	if "character" in session: session.character = key
 	if not actors.has(key):
 		actors[key] = _spawn(key, self, {})
 	player = actors[key]
@@ -152,6 +153,7 @@ func _play(actor: Dictionary, action: String, dt: float, distance := 0.0, fracti
 func update_people(game, delta: float):
 	if game.get("paused") == true:
 		return
+	if "character" in game and game.character != avatar_key: select_avatar(game.character)
 	elapsed += delta
 	var feet: Vector3 = game.feet
 	var distance := Vector2(feet.x - last_feet.x, feet.z - last_feet.z).length()

@@ -24,6 +24,7 @@ func setup(tide: PackedByteArray) -> void:
 	_start(breaker, 850.0, 220.0, 4)
 	_start(foam, 5100.0, 2100.0, 3)
 	_start(air, 295.0, 65.0, 5)
+	vehicle_audio()
 
 
 func _start(player, high: float, low: float, seconds: int) -> void:
@@ -105,10 +106,42 @@ func mix_at(p: Vector3, clock: float, rain: float, delta: float) -> void:
 	var fizz := smoothstep(-0.65, 0.91, cos(phase - 0.344 - 0.54))
 	var shore := 1.0 - smoothstep(5, 100, distance)
 	var ocean := (1.0 - smoothstep(8, 175, distance)) * (1.0 + 0.52 * rain)
+	var closed = 1.0-aperture if cabin else 0.0
+	ocean *= 1.-.82*closed
+	motor.pitch_scale = (92. + 8.*speed)/92.
+	motor.volume_linear = .042*minf(1.,speed/14.)
+	tire.pitch_scale = .8 + speed/44.
+	tire.volume_linear = minf(.38,speed*.012)*(1.-.73*closed)
 	var blend := 1.0 - exp(-delta * 7.0)
 	wash.volume_linear = lerpf(wash.volume_linear, ocean * (0.102 + 0.198*crash), blend)
 	breaker.volume_linear = lerpf(breaker.volume_linear, ocean * (0.046 + 0.192*crash), blend)
 	var bubbles := shore * (1.0 - 0.54 * offshore) * (0.007 + 0.048 * fizz)
-	foam.volume_linear = lerpf(foam.volume_linear, ocean * bubbles + 0.041 * rain, blend)
+	foam.volume_linear = lerpf(foam.volume_linear, (ocean * bubbles + 0.041 * rain)*(1.-.85*closed), blend)
 	var wind := (0.037 + 0.12*rain) * (1.0 + 0.29*sin(clock * 0.71) + 0.16*cos(clock * 1.11))
-	air.volume_linear = lerpf(air.volume_linear, wind, blend)
+	air.volume_linear = lerpf(air.volume_linear, wind*(1.-.9*closed), blend)
+
+# Use the browser's EV pitch curve and tyre/air attenuation. No streaming
+# buffers, generated media downloads or changes to the system audio bus.
+var tire := AudioStreamPlayer.new()
+var motor := AudioStreamPlayer.new()
+var cabin := false
+var speed := 0.0
+var aperture := 0.0
+
+func vehicle_audio():
+	add_child(tire)
+	add_child(motor)
+	_start(tire, 185., 52., 3)
+	var samples := PackedByteArray()
+	samples.resize(RATE*2)
+	for i in RATE:
+		samples.encode_s16(i*2, int(12000*sin(TAU*92.*i/RATE) + 1800*sin(TAU*184.*i/RATE)))
+	var clip := AudioStreamWAV.new()
+	clip.format = AudioStreamWAV.FORMAT_16_BITS
+	clip.mix_rate = RATE
+	clip.data = samples
+	clip.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	clip.loop_end = RATE
+	motor.stream = clip
+	motor.volume_db = -80.
+	motor.play()

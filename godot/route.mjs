@@ -146,6 +146,9 @@ const destinations = {
 }
 for (const d of Object.values(destinations))
   assert(d.s >= start && d.s <= end && Number.isFinite(d.x))
+const juniper = JSON.parse(
+  readFileSync(new URL('../lab/vehicles/juniper.json', import.meta.url)),
+)
 const route = {
   version: 1,
   origin,
@@ -158,6 +161,9 @@ const route = {
   shop: { ...stationPoints, chargerZ, pumpZ, apronHalfLength },
   vehicle: {
     ...model,
+    socket: juniper.chargePort.socket,
+    rear:
+      juniper.dimensions.wheelbase / 2 + juniper.dimensions.rearOverhang + 0.33,
     landing,
     eye: driverSeat.eye,
     range: performanceRange,

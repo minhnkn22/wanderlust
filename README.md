@@ -2,6 +2,10 @@
 
 [Current project state](PROJECT_STATE.md) · [Vision](VISION.md) · [Development log](DEVELOPMENT_LOG.md) · [Backup and recovery](BACKUP.md)
 
+## Native Malibu One experiment
+
+[Build and play the native Godot corridor](godot/README.md). It runs alongside the browser edition and uses separate saves. Matched views and gameplay checks are required before considering a switch.
+
 ## The Golden Journey
 
 **T → Explore the coast → The Golden Journey** opens the 27-stop travel album. From the roadbook, use **0 → Album** when away from an activity. Pick Bubuey’s and **Breakfast → Pier** for an optional morning detour. Choose any next destination after the pier. The normal **G** opening continues north after breakfast.

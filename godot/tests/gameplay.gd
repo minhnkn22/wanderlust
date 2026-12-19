@@ -207,6 +207,18 @@ func test():
 	g.press(KEY_R)
 	g.press(KEY_F)
 	drive_to("point")
+	# Traverse Carbon Beach from the actual highway entrance.
+	g.preset(1)
+	g.press(KEY_F)
+	var gate: float = data.destinations.dunes.s
+	g.feet = g.road.pose(gate,-5.).origin
+	g.foot_s = gate
+	g.yaw = g.road.frame(gate).basis.get_euler().y+PI*.5
+	for i in 1250:
+		g.step(DT,1.,0.,true)
+	check((g.feet*g.road.frame(g.foot_s)).x < -25., "Carbon beach access")
+	check(g.feet.y < -0.5, "Shore elevation")
+	print("Beach walk ",g.feet," station ",g.foot_s)
 	g.capture = true
 	g.preset(5)
 	check(not g.hud.visible and not g.save_trip(), "capture isolation")

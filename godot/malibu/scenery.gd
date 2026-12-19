@@ -1,0 +1,173 @@
+extends Node3D
+# Runtime glTF import follows lab/engines/godot/block.gd. Materials are
+# shared across tiles so large plant atlases are decoded only once.
+const DATA = "res://data/"
+var world: Dictionary
+var textures := {}
+var materials := {}
+var tiles := {}
+var loaded := {}
+var total_vertices := 0
+var terrain := ShaderMaterial.new()
+var apron := ShaderMaterial.new()
+
+func texture(file: String) -> ImageTexture:
+	if not textures.has(file):
+		var image = Image.new()
+		var bytes = FileAccess.get_file_as_bytes(DATA+file+".bin")
+		var status = image.load_png_from_buffer(bytes) if file.ends_with(".png") else image.load_webp_from_buffer(bytes)
+		assert(status == OK, file)
+		image.generate_mipmaps()
+		textures[file] = ImageTexture.create_from_image(image)
+	return textures[file]
+
+func setup():
+	world = JSON.parse_string(FileAccess.get_file_as_string(DATA+"world.json"))
+	assert(world.version == 1)
+	var cabin = JSON.parse_string(FileAccess.get_file_as_string(DATA+"cabin.json"))
+	world.rig.merge(cabin.rig)
+	world.specs.merge(cabin.specs)
+	terrain.shader = load("res://ground.gdshader")
+	terrain.set_shader_parameter("sand",texture("coast_sand_02.webp"))
+	terrain.set_shader_parameter("stone",texture("aerial_rocks_02.webp"))
+	terrain.set_shader_parameter("grass",texture("rocky_terrain_02.webp"))
+	apron.shader = load("res://apron.gdshader")
+	apron.set_shader_parameter("cement",texture("brushed_concrete_diff.webp"))
+	apron.set_shader_parameter("bitumen",texture("asphalt.webp"))
+	for row in world.parts:
+		tiles[row.id] = Rect2(row.min[0],row.min[2],row.max[0]-row.min[0],row.max[2]-row.min[2])
+		total_vertices += int(row.vertices)
+
+func surface(mat):
+	var key = mat.resource_name
+	if materials.has(key): return materials[key]
+	if not world.specs.has(key):
+		push_error("Unknown material "+key)
+		return mat
+	var spec = world.specs[key]
+	if spec.kind == "terrain": return terrain
+	if spec.kind == "apron": return apron
+	mat.vertex_color_use_as_albedo = spec.vertex
+	mat.vertex_color_is_srgb = false
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	if spec.map:
+		mat.albedo_texture = texture(spec.map)
+		mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	if spec.alpha > 0:
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		mat.alpha_scissor_threshold = spec.alpha
+	elif spec.transparent or spec.kind == "glass":
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		var color = mat.albedo_color
+		color.a = 0.52 if spec.kind == "glass" else spec.opacity
+		mat.albedo_color = color
+	if spec.unlit: mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	if spec.emission != "000000":
+		mat.emission_enabled = true
+		mat.emission = Color.html(spec.emission)
+		mat.emission_energy_multiplier = spec.power
+	materials[key] = mat
+	return mat
+
+func model(id: String) -> Node3D:
+	var doc = GLTFDocument.new()
+	var state = GLTFState.new()
+	var bytes = FileAccess.get_file_as_bytes(DATA+id+".glb.bin")
+	var err = doc.append_from_buffer(bytes, "", state)
+	assert(err == OK, id)
+	var root = doc.generate_scene(state)
+	root.name = id
+	for node in root.find_children("*","MeshInstance3D",true,false):
+		register_part(node)
+		for i in node.mesh.get_surface_count():
+			var mat = node.mesh.surface_get_material(i)
+			if mat:
+				node.set_surface_override_material(i, surface(mat))
+	return root
+
+func stream(eye: Vector3, instant=false):
+	var center = Vector2(eye.x,eye.z)
+	var next = []
+	for id in tiles:
+		var bounds = tiles[id]
+		var delta = center - center.clamp(bounds.position,bounds.end)
+		var dist = delta.length()
+		if dist > 710 and loaded.has(id):
+			loaded[id].queue_free()
+			loaded.erase(id)
+		elif dist < 590 and not loaded.has(id):
+			next.append([dist,id])
+	next.sort_custom(func(a,b):return a[0]<b[0])
+	for item in next:
+		var node = model(item[1])
+		add_child(node)
+		loaded[item[1]] = node
+		if not instant: break
+
+var motion := {}
+var wheel_angle := 0.0
+var door_elapsed := 10.0
+var driving_before = null
+var lamps := []
+var traffic_model
+
+func register_part(node):
+	var key = str(node.name).get_slice("_",0)
+	if not world.rig.has(key): return
+	if not motion.has(key): motion[key] = []
+	motion[key].append(node)
+
+func station_lighting():
+	for station in world.stations:
+		var anchor = Node3D.new()
+		add_child(anchor)
+		anchor.position = vector(station.position)
+		anchor.rotation.y = station.angle
+		for loc in [Vector3(9.1,3.8,0),Vector3(17.45,2.79,0)]:
+			var lamp = OmniLight3D.new()
+			anchor.add_child(lamp)
+			lamp.position = loc
+			lamp.omni_range = 12.0
+			lamp.light_color = Color("#ffdfa8")
+			lamp.light_energy = 0
+			lamps.append(lamp)
+
+func vector(a):
+	return Vector3(a[0],a[1],a[2])
+
+func animate(game,dt):
+	apron.set_shader_parameter("rain",game.rain)
+	wheel_angle = fmod(wheel_angle-game.speed*dt/.356, TAU)
+	if driving_before != null and driving_before != game.driving: door_elapsed = 0
+	driving_before = game.driving
+	door_elapsed += dt
+	for lamp in lamps:
+		lamp.light_energy = 3.4 * maxf(smoothstep(16.8,19.2,game.hour),1.-smoothstep(5.,7.4,game.hour))
+	for key in motion:
+		var part = world.rig[key]
+		var pivot = vector(part.pivot) if part.has("pivot") else Vector3.ZERO
+		var orientation = Basis.IDENTITY
+		var offset = Vector3.ZERO
+		match part.role:
+			"wheel":
+				var steer = -game.steer*.44 if pivot.z < 0 else 0.0
+				orientation = Basis(Vector3.UP,steer)*Basis(Vector3.RIGHT,wheel_angle)
+			"steering":
+				orientation = Basis(Vector3(0,.286,.958).normalized(),clampf(1.28*tanh(game.wheel_angle*10.),-.75,.75))
+			"door":
+				if part.angle < 0:
+					orientation = Basis(Vector3.UP,part.angle*sin(PI*clampf(door_elapsed/1.5,0,1)))
+			"slider":
+				var frame = Basis(Vector3.UP,part.angle)
+				var pt = frame.inverse()*(game.feet-vector(part.position))
+				var near = not game.driving and abs(pt.x-14.7)<3.88 and abs(pt.z-part.center)<2.26
+				if near: offset = frame*Vector3(0,0,part.side*part.width)
+		var nodes = motion[key]
+		for n in range(nodes.size()-1,-1,-1):
+			var item = nodes[n]
+			if not is_instance_valid(item):
+				nodes.remove_at(n)
+				continue
+			if part.role == "roof": item.visible = not game.driver_view
+			elif part.role == "slider": item.position = item.position.lerp(offset,1.-exp(-9.*dt))
+			else: item.transform = Transform3D(orientation,pivot-orientation*pivot)

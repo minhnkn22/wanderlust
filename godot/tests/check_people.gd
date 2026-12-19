@@ -16,7 +16,7 @@ var steer := 0.0
 var message := ""
 var people := preload("res://people.gd").new()
 
-func action() -> String:
+func interaction() -> String:
 	return ""
 
 func notify(value: String):

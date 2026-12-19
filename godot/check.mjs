@@ -1,0 +1,58 @@
+// Test profile is isolated even if a player is currently using the app.
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { execFileSync, spawnSync } from 'node:child_process'
+import assert from 'node:assert/strict'
+const project = resolve(process.argv[2])
+const run = mkdtempSync(join(tmpdir(), 'malibu-test-'))
+const exe = process.env.GODOT || 'godot'
+try {
+  mkdirSync(join(run, 'data'))
+  cpSync('godot/tests', join(run, 'tests'), { recursive: true })
+  cpSync('godot/malibu', join(run, 'malibu'), { recursive: true })
+  cpSync(join(project, 'data'), join(run, 'data'), {
+    recursive: true,
+    filter: (p) =>
+      p.endsWith('/data') ||
+      p.endsWith('route.json') ||
+      p.includes('/beach') ||
+      p.includes('people-'),
+  })
+  cpSync(join(project, 'people.gd'), join(run, 'people.gd'))
+  writeFileSync(
+    join(run, 'project.godot'),
+    '[application]\nconfig/name="Malibu test ' + process.pid + '"\n',
+  )
+  execFileSync(process.execPath, [
+    'godot/tests/handling.mjs',
+    join(run, 'data/handling.json'),
+  ])
+  for (const [test, ...args] of [
+    ['handling'],
+    ['gameplay'],
+    ['resume', 'write'],
+    ['resume', 'read'],
+    ['check_people'],
+  ]) {
+    const result = spawnSync(
+      exe,
+      [
+        '--headless',
+        '--path',
+        run,
+        '--script',
+        'res://tests/' + test + '.gd',
+        '--',
+        ...args,
+      ],
+      { encoding: 'utf8', timeout: 90000 },
+    )
+    console.log(test, ...args, result.stdout.trim())
+    if (result.stderr) console.error(result.stderr)
+    assert.equal(result.status, 0)
+    assert(!/(?:SCRIPT )?ERROR:/.test(result.stderr))
+  }
+} finally {
+  rmSync(run, { recursive: true, force: true })
+}

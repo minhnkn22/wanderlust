@@ -5,6 +5,10 @@
 - **Historical files — [archive/bush-street-01](https://github.com/minhnkn22/wanderlust/tree/archive/bush-street-01)**
 - **Home — [minhnkn22/wanderlust](https://github.com/minhnkn22/wanderlust) · private**
 
+## Native Malibu One trial
+
+[Godot 4.7.2 Forward+](godot/README.md) runs the 2.9 km station and pier corridor locally with its own controls, people, sound and saves. The browser version is still authoritative. Visual and gameplay parity have not been established.
+
 ## Optional engine comparison
 
 [Engine Lab](lab/engines/README.md) compares the Golden Gate Hotel block in Three.js r187, Godot Web and native Godot 4.7.2 Forward+. Use `NATIVE_OUT=../field MAC_EXPORT=1 npm run build:compare` after the production build and open `/compare/?engine=three&lab=1`. The native M key and browser M2 sweep replay matched scenes and export locally comparable reports. The native controller is experimental. Keep the main game in Three.js pending Mac measurements and a larger streaming and gameplay trial. [Run evidence](records/runs/engines/field/).

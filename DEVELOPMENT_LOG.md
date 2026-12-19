@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 19 December 2026 · Native Malibu One
+
+[Godot project and reproduction](godot/README.md). Ported the 15,100–18,000 m corridor from the roadside branch and integrated the native engine lab from main. Desktop-native GDScript consumes source-derived glTF, motion, weather, reach and route data offline. Early driver views revealed the exterior dashboard instead of the detailed cabin, an inverted map outline and overexposed lights. The native camera now uses the cockpit mesh with live lenses, dashboard and a separate night balance. The headless driving, coffee, bench, charge, restart, actor and beach checks passed. Remaining parity gaps are listed in the build guide.
+
 ## 19 December 2026 · Station approaches and forecourts
 
 Compared [Moonbucks and Tide Basket](docs/malibu-roadside.md) at bfde4bf, then reused the station frame, street lighting, signs and two bundled scans. Shared the existing steering, pump and charger offsets with paint, contacts and service. Twelve matched views covered Normal day and night and Light at dusk. The initial light pools left the player dark, so the centre strip now borrows the nearest street light. The first cable probe skipped the vehicle pose in hidden frames. Updating that pose during charging proved coupling on both approaches and in a third traffic run. The [visit log](records/runs/malibu/roadside/access.log), [coffee restart](records/runs/malibu/roadside/resume.log) and [inline sector run](records/runs/malibu/roadside/stream.log) passed. Focused Node checks passed. Local checkpoint only, pending coordinator review, full regression, build and release.

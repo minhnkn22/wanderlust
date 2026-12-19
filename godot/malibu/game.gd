@@ -4,11 +4,13 @@ const Motor = preload("motor.gd")
 const Flow = preload("flow.gd")
 const Hud = preload("hud.gd")
 
+var character := "pf"
 var car := Node3D.new()
 var camera := Camera3D.new()
 var traffic: Array[Node3D] = []
 var feet := Vector3.ZERO
 var facing := 0.0
+var aperture := 0.0
 var driving := true
 var walking := false
 var seated := false
@@ -564,7 +566,7 @@ func refresh():
 			)
 		):
 			eye += bias
-		eye.y = maxf(0.35, eye.y)
+		eye.y = maxf(feet.y + 0.32, eye.y)
 	camera.position = eye
 	camera.rotation = Vector3(tilt, angle, 0)
 	hud.visible = not capture
@@ -623,6 +625,10 @@ func press(code: int, shift := false):
 					sip()
 				else:
 					preset(code - KEY_1 + 1)
+			KEY_J:
+				if driving:
+					aperture = 1.0 - aperture
+					notify("Window down" if aperture else "Window up")
 			KEY_B:
 				bag = not bag
 			KEY_E:
@@ -746,6 +752,8 @@ func snapshot() -> Dictionary:
 		"version": 1,
 		"car": car.transform,
 		"actors": flow.actors.duplicate(true),
+		"aperture": aperture,
+		"character": character,
 		"density": flow.density
 	}
 	for field in FIELDS:
@@ -798,6 +806,8 @@ func load_trip(slot := "manual") -> bool:
 	for field in FIELDS:
 		set(field, state[field])
 	car.transform = state.car
+	aperture = 1. if state.get("aperture") == 1. else 0.
+	character = "pm" if state.get("character") == "pm" else "pf"
 	flow.actors = state.actors
 	flow.density = state.density
 	flow.place(self)

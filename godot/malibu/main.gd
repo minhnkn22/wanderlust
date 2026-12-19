@@ -1,0 +1,175 @@
+extends Node3D
+const DATA = "res://data/"
+var scenery = preload("res://scenery.gd").new()
+var lead = preload("res://lead.gd").new()
+var game
+var people
+var pacific
+var capture := false
+var muted := false
+var cabin
+var car_model
+var last_eye: Vector3
+var panel
+var traffic_mesh
+
+func _ready():
+	var args = OS.get_cmdline_user_args()
+	capture = args.has("--capture")
+	add_child(lead)
+	add_child(scenery)
+	scenery.setup()
+	game = load("res://game.gd").new()
+	add_child(game)
+	game.capture = capture
+	game.setup(JSON.parse_string(FileAccess.get_file_as_string(DATA+"route.json")))
+	game.camera.far = 2200.
+	game.camera.near = .035
+	pacific = load("res://pacific.gd").new()
+	add_child(pacific)
+	pacific.data_path = DATA+"pacific.bin"
+	pacific.setup()
+	scenery.station_lighting()
+	car_model = scenery.model("vehicle")
+	game.car.add_child(car_model)
+	cabin = scenery.model("cockpit")
+	game.car.add_child(cabin)
+	for part in cabin.find_children("*","MeshInstance3D",true,false):
+		part.layers = 2
+	setup_mirrors()
+	traffic_mesh = scenery.model("traffic")
+	for vehicle in game.traffic:
+		vehicle.add_child(traffic_mesh.duplicate())
+	traffic_mesh.free()
+	if ResourceLoader.exists("res://people.gd"):
+		people = load("res://people.gd").new()
+		add_child(people)
+		people.setup(game)
+	if capture:
+		await capture_all(args[args.find("--capture")+1])
+	else:
+		sync_world(.016,true)
+
+func _unhandled_key_input(event):
+	if capture or not event.pressed or event.echo: return
+	match event.keycode:
+		KEY_M:
+			muted = not muted
+			pacific.set_muted(muted)
+		KEY_L:
+			game.hour = 12. if game.hour < 10 else 17.5 if game.hour < 16 else 21. if game.hour < 19 else 8.
+		KEY_V:
+			game.rain = 1. - game.rain
+		KEY_N:
+			game.flow.density = (game.flow.density+1)%3
+			game.flow.place(game)
+
+func _process(delta):
+	if not capture and game != null:
+		pacific.set_muted(muted or game.paused)
+		if not game.paused: sync_world(delta,false)
+
+func sync_world(dt,instant):
+	var eye = game.camera.global_position
+	scenery.stream(eye,instant or eye.distance_to(last_eye)>150.)
+	last_eye = eye
+	cabin.visible = game.driver_view
+	car_model.visible = not game.driver_view
+	scenery.animate(game,dt)
+	lead.update_lead(game)
+	if game.driver_view and panel: panel.update_panel(game)
+	update_mirrors()
+	pacific.sound.cabin = game.driver_view
+	pacific.sound.speed = abs(game.speed)
+	pacific.sound.aperture = game.aperture
+	pacific.update_world(game.camera,game.hour,game.rain)
+	if people: people.update_people(game,dt)
+
+func capture_all(dir):
+	var views = JSON.parse_string(FileAccess.get_file_as_string(DATA+"views.json"))
+	var output = {}
+	var camera = game.camera
+	for v in views:
+		game.preset(v.preset)
+		game.hour = v.hour
+		game.rain = v.get("rain",0.)
+		game.charging = v.get("charging",false)
+		door_reset()
+		pacific.clock = v.get("time",4.)
+		if v.has("car"):
+			game.car.position = scenery.vector(v.car)
+			game.car.rotation.y = v.heading
+		if v.has("eye"):
+			camera.global_position = scenery.vector(v.eye)
+			if v.has("aim"): camera.look_at(scenery.vector(v.aim))
+			else: camera.rotation = scenery.vector(v.angle)
+			camera.fov = v.fov
+		sync_world(.016,true)
+		for i in 5:
+			await RenderingServer.frame_post_draw
+		var viewport = get_viewport()
+		var image = viewport.get_texture().get_image()
+		var file = dir.path_join(v.id+".png")
+		var result = image.save_png(file)
+		if result != OK:
+			push_error("Cannot save "+file)
+			get_tree().quit(1)
+			return
+		output[v.id] = {"camera":str(camera.global_position),"fov":camera.fov,"tiles":scenery.loaded.size(),"calls":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),"primitives":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)}
+		print("Captured ",file," ",output[v.id])
+	FileAccess.open(dir.path_join("metrics.json"),FileAccess.WRITE).store_string(JSON.stringify(output,"  "))
+	get_tree().quit()
+
+func door_reset():
+	scenery.driving_before = game.driving
+	scenery.door_elapsed = 10.
+
+var mirrors = []
+var mirror_index = 0
+func setup_mirrors():
+	for key in scenery.motion:
+		var item = scenery.world.rig[key]
+		if item.role == "display":
+			var display = SubViewport.new()
+			display.size = Vector2i(768,470)
+			display.disable_3d = true
+			add_child(display)
+			panel = preload("res://dashboard.gd").new()
+			display.add_child(panel)
+			var screen = StandardMaterial3D.new()
+			screen.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			screen.albedo_texture = display.get_texture()
+			screen.cull_mode = BaseMaterial3D.CULL_DISABLED
+			scenery.motion[key][0].material_override = screen
+		if item.role != "mirror": continue
+		var lens = item.lens
+		var viewport = SubViewport.new()
+		viewport.size = Vector2i(320,roundi(320.*lens.span[1]/lens.span[0]))
+		viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		viewport.world_3d = get_world_3d()
+		add_child(viewport)
+		var cam = Camera3D.new()
+		cam.cull_mask = 1
+		cam.fov = lens.fov
+		cam.far = 650
+		viewport.add_child(cam)
+		var mirror = scenery.motion[key][0]
+		var mat = StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mat.albedo_texture = viewport.get_texture()
+		mat.uv1_scale.y = -1
+		mat.uv1_offset.y = 1
+		mirror.material_override = mat
+		mirrors.append([viewport,cam,lens,mirror])
+
+func update_mirrors():
+	if not game.driver_view: return
+	for i in mirrors.size():
+		var m = mirrors[i]
+		var lens = m[2]
+		var origin = scenery.vector(lens.center)
+		if not capture and (i != mirror_index or not game.camera.is_position_in_frustum(game.car.to_global(origin))): continue
+		m[1].global_transform = game.car.global_transform * Transform3D(Basis.from_euler(Vector3(deg_to_rad(lens.tilt),PI+deg_to_rad(lens.yaw),0)),origin)
+		m[0].render_target_update_mode = SubViewport.UPDATE_ONCE
+	mirror_index = (mirror_index + 1) % 3

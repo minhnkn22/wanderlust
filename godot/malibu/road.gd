@@ -4,6 +4,7 @@ extends RefCounted
 var data: Dictionary
 var points := PackedVector3Array()
 var walls := {}
+var beaches := []
 var shop: Transform3D
 var deck: Transform3D
 var shop_s: float
@@ -12,6 +13,10 @@ var pier_s: float
 
 func _init(route: Dictionary):
 	data = route
+	if FileAccess.file_exists("res://data/beaches.json"):
+		beaches = JSON.parse_string(FileAccess.get_file_as_string("res://data/beaches.json"))
+		for band in beaches:
+			band.samples = FileAccess.get_file_as_bytes("res://data/" + band.file)
 	for row in data.samples:
 		points.append(Vector3(row[0], 0, row[1]))
 	shop_s = data.destinations.shop.s
@@ -146,6 +151,27 @@ func deck_blocked(p: Vector3, r: float) -> bool:
 	return false
 
 
+# Same half-metre coastal samples and exclusion mask as the browser export.
+# Interpolate only across valid ground. Keep masked footprints impassable.
+func beach_y(s: float, lateral: float) -> float:
+	for band in beaches:
+		if s < band.start or s > band.end: continue
+		var u: float = (s - band.start) * 2.0
+		var v := (-lateral - 7.0) * 2.0
+		if v < 0 or v >= band.width - 1: return INF
+		var w := int(band.width)
+		var row := mini(floori(u), int(band.end - band.start) * 2 - 1)
+		var col := floori(v)
+		var n := (row * w + col) * 2
+		var samples: PackedByteArray = band.samples
+		var a := samples.decode_s16(n)
+		var b := samples.decode_s16(n+2)
+		var c := samples.decode_s16(n+2*w)
+		var d := samples.decode_s16(n+2*w+2)
+		if mini(mini(a,b),mini(c,d)) == -32768: return INF
+		return lerpf(lerpf(a,b,v-col),lerpf(c,d,v-col),u-row)*0.001
+	return INF
+
 func blocked(p: Vector3, r: float, hint := 0.0) -> bool:
 	var local := p * deck
 	if local.z >= -7 and absf(local.x) < 19:
@@ -169,8 +195,9 @@ func blocked(p: Vector3, r: float, hint := 0.0) -> bool:
 			var q: Vector3 = p * wall[0]
 			if absf(q.x) < wall[1] + r and absf(q.z) < wall[2] + r:
 				return true
-	# The native slice ends at the surfaced verge except for the forecourt
-	# and pier access. Avoid walking out over an unsampled beach or hillside.
+	if r <= 0.5 and x < -7.0 and is_finite(beach_y(s,x)):
+		return false
+	# Keep the unsurveyed edges and the deep-water boundary closed.
 	return x > (23.0 if bay else 9.0) - r or x < -(14.0 if pier else 9.0) + r
 
 
@@ -182,6 +209,9 @@ func floor_y(p: Vector3, hint: float) -> float:
 	if absf(s - shop_s) < 16 and (p * shop).x > 14.7:
 		return 0.066
 	var x := (p * frame(s)).x
+	if x < -7.0:
+		var sand := beach_y(s,x)
+		if is_finite(sand): return sand
 	if s > 15480 and absf(x) > 6.45 and absf(x) < 9 and not (x < 0 and absf(s - pier_s) < 24):
 		return 0.071
 	return 0.019
