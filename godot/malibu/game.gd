@@ -1,8 +1,22 @@
 extends Node3D
+const Boarding = preload("boarding.gd")
 const Road = preload("road.gd")
 const Motor = preload("motor.gd")
 const Flow = preload("flow.gd")
 const Hud = preload("hud.gd")
+
+var boarding: Boarding
+var board_clip: Dictionary
+var pedestrian: bool:
+	get:
+		return not driving or boarding != null
+var contact: Vector3:
+	get:
+		if not boarding:
+			return feet
+		if boarding.approaching:
+			return boarding.point
+		return boarding.path[-1] if boarding.enter else feet
 
 var character := "pf"
 var car := Node3D.new()
@@ -90,6 +104,7 @@ func setup(layout: Dictionary):
 	route = layout
 	assert(route.version == 1 and route.samples.size() == route.end - route.start + 1)
 	road = Road.new(route)
+	board_clip = JSON.parse_string(FileAccess.get_file_as_string("res://data/people-boarding.json"))
 	counter = JSON.parse_string(FileAccess.get_file_as_string("res://data/people-counter.json"))
 	add_child(car)
 	add_child(camera)
@@ -117,6 +132,7 @@ func setup(layout: Dictionary):
 func preset(index: int):
 	if index < 1 or index > 5:
 		return
+	boarding = null
 	var shop: Dictionary = route.destinations.shop
 	var pier: Dictionary = route.destinations.pier
 	var stop: Dictionary = shop if index <= 2 else pier
@@ -200,21 +216,32 @@ func clear_foot(p: Vector3) -> bool:
 	return true
 
 
+# Same swing clearance samples as the browser exit, in car metres.
+func door_clear(landing: Vector3) -> bool:
+	if not clear_foot(landing):
+		return false
+	for pair in [[-1.4, -0.16], [-1.83, -0.56], [-1.39, -0.78]]:
+		if not clear_foot(Road.local_point(car.transform, pair)):
+			return false
+	return true
+
+
 func board():
-	if pickup_time > 0:
+	if boarding or pickup_time > 0 or sip_time > 0:
 		return
 	if charging:
 		notify("Charging · E to unplug")
 		return
-	if seated or lift > 0:
+	if seated or lift > 0 or vertical > 0:
 		return
+	var motion := Boarding.new(self, board_clip)
 	if driving:
 		if absf(speed) > 0.8:
 			notify("Stop the car first")
 			return
 		foot_s = station
 		var landing := Road.local_point(car.transform, route.vehicle.landing)
-		if not clear_foot(landing):
+		if not door_clear(landing):
 			notify("Driver’s door blocked · leave more space on the left")
 			return
 		assist = false
@@ -238,22 +265,25 @@ func board():
 		)
 	else:
 		var door := Road.local_point(car.transform, route.vehicle.landing)
-		if feet.distance_to(car.position) > 4 or not clear_path(door):
+		if feet.distance_to(car.position) > 4 or not door_clear(door) or not motion.plan(self, door):
 			notify("Approach the driver’s door")
 			return
 		driving = true
 		view = 0
 		yaw = 0
 		pitch = 0
-		walking = false
 		notify("Driving")
+	boarding = motion
+	boarding.advance(self, 0)
+	walking = false
+	running = false
 	refresh()
 
 
-func clear_path(to: Vector3) -> bool:
-	var count := ceili(feet.distance_to(to) / 0.16)
+func clear_path(to: Vector3, start := feet) -> bool:
+	var count := maxi(1, ceili(start.distance_to(to) / 0.16))
 	for i in range(1, count + 1):
-		if not clear_foot(feet.lerp(to, float(i) / count)):
+		if not clear_foot(start.lerp(to, float(i) / count)):
 			return false
 	return true
 
@@ -271,7 +301,7 @@ func sit(seat: Dictionary):
 
 
 func interaction() -> String:
-	if driving or lift > 0 or pickup_time > 0:
+	if boarding or driving or lift > 0 or pickup_time > 0:
 		return ""
 	if seated:
 		return "stand"
@@ -382,7 +412,7 @@ func use_supply(code: int):
 
 
 func sip():
-	if sips <= 0 or sip_time > 0 or pickup_time > 0:
+	if boarding or sips <= 0 or sip_time > 0 or pickup_time > 0:
 		return
 	sip_time = route.goods.coffee[3]
 	notify(route.goods.coffee[2])
@@ -534,8 +564,15 @@ func step(dt: float, forward := 0.0, right := 0.0, fast := false, brake := false
 	if paused or dt <= 0:
 		return
 	notice_time = maxf(0, notice_time - dt)
+	if boarding and (forward or right or brake):
+		boarding = null
 	var cap := flow.update(self, dt)
-	if driving:
+	if boarding:
+		if boarding.advance(self, dt):
+			boarding = null
+		else:
+			foot_s = road.project(contact, station)
+	elif driving:
 		drive(dt, forward, -right, brake, cap)
 	elif pickup_time > 0:
 		collect(dt)
@@ -621,9 +658,20 @@ func refresh():
 			side = side.looking_at(Road.vector(counter.rest) + Vector3.UP * 0.15)
 			side.basis = Basis(Vector3.UP, turn) * side.basis * Basis(Vector3.RIGHT, pitch + 0.11)
 			camera.transform = camera.transform.interpolate_with(road.shop * side, weight)
+	if boarding:
+		boarding.camera(self)
 	hud.visible = not capture
 	if hud.visible:
 		hud.display(self)
+
+
+func movement_key(code: Key) -> bool:
+	var down := Input.is_physical_key_pressed(code)
+	if boarding and boarding.held.has(code):
+		if not down:
+			boarding.held.erase(code)
+		return false
+	return down
 
 
 func _physics_process(dt: float):
@@ -634,11 +682,11 @@ func _physics_process(dt: float):
 		(int(key.call(KEY_RIGHT)) - int(key.call(KEY_LEFT))) * dt * 1.85,
 		(int(key.call(KEY_DOWN)) - int(key.call(KEY_UP))) * dt * 1.25
 	)
-	var f := float(key.call(KEY_W)) - float(key.call(KEY_S))
-	var side := float(key.call(KEY_D)) - float(key.call(KEY_A))
+	var f := float(movement_key(KEY_W)) - float(movement_key(KEY_S))
+	var side := float(movement_key(KEY_D)) - float(movement_key(KEY_A))
 	var n := maxi(1, ceili(dt * 60 - 0.0001))
 	for i in n:
-		step(dt / n, f, side, Input.is_key_pressed(KEY_SHIFT), key.call(KEY_SPACE))
+		step(dt / n, f, side, Input.is_key_pressed(KEY_SHIFT), movement_key(KEY_SPACE))
 	refresh()
 	save_timer += dt
 	if autosave and save_timer >= 12:
@@ -669,6 +717,10 @@ func press(code: int, shift := false):
 	elif code == KEY_F9:
 		notify("Trip resumed" if load_trip() else "No saved trip")
 	elif not paused:
+		if boarding and code in [KEY_F, KEY_E, KEY_C, KEY_R]:
+			return
+		if boarding and code in [KEY_W, KEY_S, KEY_A, KEY_D, KEY_SPACE]:
+			boarding = null
 		match code:
 			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5:
 				if bag:
@@ -862,6 +914,7 @@ func load_trip(slot := "manual") -> bool:
 		or state.station > route.end
 	):
 		return false
+	boarding = null
 	for field in FIELDS:
 		set(field, state[field])
 	car.transform = state.car

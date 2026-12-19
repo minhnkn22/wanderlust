@@ -7,6 +7,8 @@
 
 ## Native Malibu One trial
 
+[Boarding](docs/godot-boarding.md) is verified in an isolated native project. The shared approach, avatar, cup, camera and door passed both default drivers at the shop and pier. The packaged comparisons below predate this change. Review and packaging remain open.
+
 The [second Mac comparison](records/runs/engines/native-parity/README.md) includes the [café handover](docs/godot-counter.md) and [passing and exit planning](docs/godot-traffic.md) with separate traffic regression vectors. Headless tests, Metal lamps and the [mapped wash comparison](docs/godot-shore.md) passed. The new app was tested separately on M2 and leaves the first package available.
 
 [Godot 4.7.2 Forward+](godot/README.md) runs the 2.9 km station and pier corridor locally with its own controls, people, sound and saves. The browser version is still authoritative. [Fifteen views from the signed local Mac comparison](records/runs/engines/malibu/README.md) show the cockpit, road, rain, station and water. Visual and gameplay parity have not been established.

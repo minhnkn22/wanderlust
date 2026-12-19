@@ -42,7 +42,7 @@ func _unhandled_key_input(event: InputEvent):
 		select_avatar(catalog.players[(catalog.players.find(avatar_key) + 1) % catalog.players.size()])
 		get_viewport().set_input_as_handled()
 	# Leave seats and shop interactions to the game.
-	elif event.keycode == KEY_E and not session.driving and session.has_method("interaction") and session.interaction().is_empty():
+	elif event.keycode == KEY_E and not session.get("boarding") and not session.driving and session.has_method("interaction") and session.interaction().is_empty():
 		var nearby := nearest_local(session.feet)
 		if nearby and session.has_method("notify"):
 			nearby.chat = elapsed + 4.5
@@ -124,7 +124,7 @@ func _spawn(key: String, parent: Node3D, spec: Dictionary) -> Dictionary:
 	anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	for action in anim.get_animation_list():
 		if (
-			action not in ["Serve", "Pickup"]
+			action not in ["Serve", "Pickup", "Board", "BoardCup"]
 			and not action.begins_with("Drive")
 			and not action.ends_with("Sip")
 		):
@@ -139,7 +139,7 @@ func _spawn(key: String, parent: Node3D, spec: Dictionary) -> Dictionary:
 func _play(actor: Dictionary, action: String, dt: float, distance := 0.0, fraction := -1.0):
 	var anim: AnimationPlayer = actor.anim
 	if anim.current_animation != action:
-		var cut: bool = dt == 0 or fraction >= 0 or anim.current_animation.begins_with("Drive") or session.get("capture") == true
+		var cut: bool = dt == 0 or fraction >= 0 or anim.current_animation.begins_with("Drive") or anim.current_animation.begins_with("Board") or session.get("capture") == true
 		var blend := 0.0 if cut else 0.16
 		anim.play(action, blend)
 		if actor.has("spec") and action == "Idle":
@@ -159,12 +159,15 @@ func update_people(game, delta: float):
 		return
 	if "character" in game and game.character != avatar_key: select_avatar(game.character)
 	elapsed += delta
-	var feet: Vector3 = game.feet
+	var motion = game.get("boarding")
+	var feet: Vector3 = motion.point if motion else game.feet
 	var distance := Vector2(feet.x - last_feet.x, feet.z - last_feet.z).length()
 	last_feet = feet
 	var body: Node3D = player.root
 	var driving: bool = game.driving
 	var first: bool = game.driver_view if driving else game.get("first_person") == true
+	if motion and motion.first and motion.elapsed < 0.13:
+		first = true
 	var drinking: bool = "sip_time" in game and game.sip_time > 0
 	var collecting: bool = game.get("taking_cup") == true
 	var coffee: bool = (game.sips > 0 or drinking) and not game.get("pickup_time")
@@ -174,7 +177,20 @@ func update_people(game, delta: float):
 		mesh.visible = not first
 	var action: String
 	var fraction := -1.0
-	if driving:
+	if motion:
+		var scale_at_pose := lerpf(1,player.info.scale,motion.stand)
+		var basis := Basis(Vector3.UP, game.car.rotation.y + PI + motion.yaw)
+		body.global_transform = Transform3D(basis.scaled(Vector3.ONE * scale_at_pose), motion.point)
+		action = "Board"
+		fraction = motion.fraction
+		if motion.approaching:
+			# Blend both ends of the measured gait. The alignment phase
+			# that follows starts at the same idle pose as the clip.
+			action = "Walk" if motion.span - motion.elapsed > 0.18 and motion.length > 0.12 else "Idle"
+			fraction = -1
+		if coffee:
+			action += "Cup"
+	elif driving:
 		body.global_transform = game.car.global_transform * Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
 		action = "Drive"
 		var turn: float = 1.28 * tanh(game.wheel_angle * 10) if "wheel_angle" in game else 0.75 * game.steer if "steer" in game else 0.0

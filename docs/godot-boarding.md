@@ -1,0 +1,52 @@
+# Native Malibu boarding
+
+19 December 2026 · Built locally on `819649c`. Independent review and packaging remain open. The browser game, installed Mac comparison and existing save files were left alone.
+
+## Play
+
+Stop and press F. The camera comes through the side window, the driver ducks and swings both feet out, then turns away after closing the door. Return within four metres and press F from the side or near a bumper. If a path is clear the player walks to the handle and reverses the sequence. A fresh WASD or Space input skips to normal controls. G can queue departure while getting in. A manual input takes over. Esc freezes the motion. Charging, an unfinished pickup or sip, sitting, jumping, a moving car and an obstructed door prevent starting it.
+
+[Game](../godot/malibu/game.gd) commits the destination mode at F and holds the parked car while [Boarding](../godot/malibu/boarding.gd) advances. The existing v1 manual and auto slots therefore reload at the destination, with the same sips, money and vehicle, without replaying the transfer. A successful load or a preset clears the temporary motion. The HUD reflects the destination during the transition. Traffic keeps updating and checks the approaching walker or the reserved landing. The door, body, cup and camera sample one clock. Switching driving mode on load no longer starts a separate door swing.
+
+## Reuse and fitting
+
+- [Browser motion](../src/boarding.js) supplies the 150 samples of position, yaw, stance, foot placement, lean, brace and opening for the 2.48 s door movement. [Native approach](../godot/malibu/boarding.gd) translates its shorter clear route and walking ramp, retaining native collision extents. A 0.44 s turn joins the variable approach or departure heading to a common pose. The camera uses the [play.js](../src/play.js) side shot with clearance for the pillar and a curved approach.
+- [Exporter](../godot/boarding.mjs) bakes Board and BoardCup on both [existing MIT Rocketbox variants](../ASSETS.md#microsoft-rocketbox-avatars). It uses the fitted straight-wheel [cabin pose](../src/cabinBody.js), idle, two-bone legs and [hand solver](../src/hold.js). The left hand releases during the swing. The right carries the same coffee mesh from the holder. The [Juniper hinge](../lab/vehicles/juniper.json) turns the hand targets and the exported door. No new dependencies, asset sources, renderer extensions or license changes.
+- The torso bend, closing reach, grip offsets, turn and cup clearance are hand fitted. The whole actor blends uniformly between existing cabin and walking scales. The arm translation tracks stay within the existing Drive and Idle endpoints. The pf upper arm spans 0.25268–0.26802 m in model space, the pm upper arm 0.28580–0.28827 m. No extra limb extension for the door.
+- Regenerate the people data together. Two exports matched all 48 files byte for byte. [People output](../records/runs/engines/boarding/people.log) totals 14,063,715 bytes, up 518,640 bytes including the 10,372 byte shared motion table. Existing scenery and texture data are reusable.
+
+## Evidence
+
+[Headless regression](../godot/tests/boarding.gd) and [full native log](../records/runs/engines/boarding/headless.log) cover pf and pm at Moonbucks and Malibu Pier. Each exit and diagonal return carried two sips. Both also exited empty-handed at Moonbucks. The approach started at car X −2.65 m, Z 1.73 m. A separate first-person approach from X +1.55 m, Z +0.6 m exercised a bumper route. Occupied door, charging, pause, repeated input, mid-motion saves, movement skips and G takeover passed.
+
+At 60 simulation steps per second the harness skinned the imported meshes on the CPU. It compared overhead vertices with the exported roof and nearby triangle edges with the moving driver panel including glass. Ten vertical segments sampled the cup perimeter. No sampled door intersections. The measured minima and maxima include the angle changes and handoffs to the normal poses.
+
+| Driver | Minimum roof clearance | Largest head or hip step | Largest wrist step | Largest visible cup step |
+| --- | ---: | ---: | ---: | ---: |
+| pf | 13.20 cm | 4.12 cm | 10.66 cm | 5.30 cm |
+| pm | 7.93 cm | 4.34 cm | 11.13 cm | 5.47 cm |
+
+The camera retained its initial transform on F. The largest position step was 28.12 cm and rotation step 5.40°. The bake measured 9 and 7 samples for pf and 9 and 9 for pm within 2 cm of the fitted grip targets in the first and second halves. These are solver targets with clearance offsets. Exact visible fingertip contact, sole slip, other vehicle surfaces, arbitrary grades, every wheel angle and continuous collision between samples remain unverified.
+
+### Matched Metal views
+
+Godot 4.7.2 Forward+ on Apple M2, 1280 × 720 at 11 AM. Each pair shows the earlier 52fbec8 Mac project on the left and the new motion on the right. The side views use the same car-relative camera 74 ticks into the door sequence. The new return first walks and turns for 109 ticks. The earlier game starts its timer immediately. Camera transforms agreed to 0.000001 per printed component across 52 matched side views. [Before](../records/runs/engines/boarding/before.json) and [after](../records/runs/engines/boarding/after.json) include the changing gameplay camera as well. Matched side views ranged from 659–790 to 654–790 draw calls, with peak submitted primitives changing from 1,834,756 to 1,834,780. Traffic and framing affect workload. These samples do not establish a frame rate.
+
+| Location | Exit | Return | Gameplay camera, exit above return |
+| --- | --- | --- | --- |
+| Moonbucks, pf | [Pair](../records/runs/engines/boarding/pf-out.jpg) | [Pair](../records/runs/engines/boarding/pf-in.jpg) | [Sequence](../records/runs/engines/boarding/pf-play.jpg) |
+| Pier, pm | [Pair](../records/runs/engines/boarding/pm-out.jpg) | [Pair](../records/runs/engines/boarding/pm-in.jpg) | [Sequence](../records/runs/engines/boarding/pm-play.jpg) |
+
+### Repeat
+
+Use a disposable copy of the generated project and a unique custom user directory. Keep its generated shaders and scenery. Set P to the copy and GODOT to the 4.7.2 executable. From the repository root run the following, one renderer at a time.
+
+```sh
+cp godot/malibu/*.gd "$P/"
+node godot/people.mjs "$P/data"
+node godot/check.mjs "$P"
+mkdir -p "$P/../boarding-views"
+"$GODOT" --path "$P" --audio-driver Dummy --script "$PWD/godot/tests/boarding_views.gd" -- --capture-trial "$P/../boarding-views"
+```
+
+The [capture script](../godot/tests/boarding_views.gd) also runs against an unchanged disposable copy of the earlier project. It bypasses normal saves. The earlier project needs its own output directory. Node handling checks passed. A [rendered assisted drive](../records/runs/engines/boarding/drive.log) reached the pier in 150 samples over 2,260 m. No browser regression, release build, deployment or hosted CI was run for this local change.

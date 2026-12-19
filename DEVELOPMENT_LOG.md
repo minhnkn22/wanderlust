@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 19 December 2026 · Native boarding
+
+[Measurements and matched frames](docs/godot-boarding.md). Reused browser door, seat, foot and grip data and both Rocketbox defaults for a reversible F transition. The native simulation holds the car through the approach and door swing. A mid-motion save restores the destination with the same cup. Native checks, the rendered Moonbucks to pier drive, repeat people export and Node handling passed locally. Minimum sampled roof clearance was 7.93 cm. Exact handle contact and continuous clearance remain open. The installed Mac comparisons and browser game are unchanged.
+
 ## 19 December 2026 · Second native Malibu comparison
 
 [Verification and fixed views](records/runs/engines/native-parity/README.md). Opus cleared 52fbec8. The packaged runtime combines native passing, brake lights, two-phase shoreline rendering and a paid Moonbucks handover. The browser suite and native checks passed. The separate Mac app launched through Metal. The real-time drive completed with no callback over 100 ms. The earlier app, private browser build and save formats remain available. No full-game parity claim.

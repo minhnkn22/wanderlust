@@ -117,7 +117,6 @@ func capture_all(dir):
 		game.hour = v.hour
 		game.rain = v.get("rain",0.)
 		game.charging = v.get("charging",false)
-		door_reset()
 		pacific.clock = v.get("time",4.)
 		if v.has("car"):
 			game.car.position = scenery.vector(v.car)
@@ -142,10 +141,6 @@ func capture_all(dir):
 		print("Captured ",file," ",output[v.id])
 	FileAccess.open(dir.path_join("metrics.json"),FileAccess.WRITE).store_string(JSON.stringify(output,"  "))
 	get_tree().quit()
-
-func door_reset():
-	scenery.driving_before = game.driving
-	scenery.door_elapsed = 10.
 
 var mirrors = []
 var mirror_index = 0

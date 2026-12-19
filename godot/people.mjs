@@ -7,6 +7,7 @@ import { inflateSync } from 'node:zlib'
 import * as T from 'three'
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
+import { boarding, transfer } from './boarding.mjs'
 import facts from '../src/data/rocketbox.json' with { type: 'json' }
 import chapter from '../src/builder/malibu.json' with { type: 'json' }
 import juniper from '../lab/vehicles/juniper.json' with { type: 'json' }
@@ -25,6 +26,7 @@ function save(file, data) {
   writeFileSync(join(dir, 'people-' + file), data)
   bytes += data.byteLength
 }
+save('boarding.json', Buffer.from(JSON.stringify(boarding)))
 const source = 'src/assets/rocketbox/'
 save('LICENSE.txt', readFileSync(source + 'LICENSE.md'))
 
@@ -465,6 +467,7 @@ async function exportActor(key) {
   }
   assert(shoes.L.length && shoes.R.length)
   const scale = hip / at(bones.Bip01_Pelvis).y
+  const left = isPlayer && limb(model, bones, 'L')
   const arm = limb(model, bones, 'R')
   const carry = vec(-0.16, at(arm.upper).y - arm.a - 0.05 * arm.size, 0.265)
   const cup = isPlayer || guests.has(key) || server.key === key ? drink() : null
@@ -547,7 +550,27 @@ async function exportActor(key) {
       }),
     )
   }
-  if (isPlayer) animations.push(...(await driving(key, cup)))
+  if (isPlayer) {
+    const drive = await driving(key, cup)
+    animations.push(
+      ...drive,
+      ...transfer({
+        model,
+        bones,
+        idle: await clip(presents(key) + '_idle'),
+        drive: drive[0],
+        cup,
+        arms: { L: left, R: arm },
+        carry,
+        scale,
+        ankle,
+        capture,
+        applyClip,
+        turn,
+        reach: plantAt,
+      }),
+    )
+  }
   applyClip(model, await clip(presents(key) + '_idle'), 0)
   model.updateMatrixWorld(true)
   model.traverse((o) => {

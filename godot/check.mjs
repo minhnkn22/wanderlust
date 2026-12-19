@@ -16,12 +16,23 @@ try {
     filter: (p) =>
       p.endsWith('/data') ||
       p.endsWith('route.json') ||
+      p.endsWith('world.json') ||
+      p.endsWith('vehicle.glb.bin') ||
       p.includes('/beach') ||
       p.includes('people-'),
   })
   // Exercise the same scripts as the current checkout even when the
   // generated data directory was reused from a previous local build.
-  for (const module of ['game', 'flow', 'motor', 'road', 'hud', 'people'])
+  for (const module of [
+    'game',
+    'flow',
+    'motor',
+    'road',
+    'hud',
+    'people',
+    'boarding',
+    'scenery',
+  ])
     cpSync('godot/malibu/' + module + '.gd', join(run, module + '.gd'))
   writeFileSync(
     join(run, 'project.godot'),
@@ -41,6 +52,7 @@ try {
     ['resume', 'read'],
     ['check_people'],
     ['counter'],
+    ['boarding'],
   ]) {
     const result = spawnSync(
       exe,

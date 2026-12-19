@@ -47,7 +47,7 @@ func place(g):
 
 
 static func blocked(g, t: Transform3D, slot: int, count: int) -> bool:
-	if overlaps(t, g.car.transform) or (not g.driving and contains(t, g.feet)):
+	if overlaps(t, g.car.transform) or (g.pedestrian and contains(t, g.contact)):
 		return true
 	for j in count:
 		if j != slot and g.traffic[j].visible and overlaps(t, g.traffic[j].transform):
@@ -158,7 +158,7 @@ func yield_cap(g, a: Dictionary, foot_x: float) -> float:
 		var distance: float = (g.route.destinations[g.destination].s - a.s) * a.dir
 		if distance > 0:
 			cap = minf(cap, sqrt(8 * maxf(0, distance - 15)))
-	if not g.driving and (g.foot_s - a.s) * a.dir > 0:
+	if g.pedestrian and (g.foot_s - a.s) * a.dir > 0:
 		if minf(absf(foot_x - a.lane), absf(foot_x - a.goal)) <= 1.79:
 			cap = minf(cap, headway(a, 0, absf(g.foot_s - a.s), g.rain))
 	return minf(a.target, cap)
@@ -223,7 +223,7 @@ func update(g, dt: float) -> float:
 		driver.clear()
 		return INF
 	update_driver(g)
-	var foot_x: float = (g.feet * g.road.frame(g.foot_s)).x if not g.driving else INF
+	var foot_x: float = (g.contact * g.road.frame(g.foot_s)).x if g.pedestrian else INF
 	var streams := {1: [], -1: []}
 	streams[driver.dir].append(driver)
 	for a in actors:

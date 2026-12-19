@@ -122,8 +122,6 @@ func stream(eye: Vector3, instant=false):
 
 var motion := {}
 var wheel_angle := 0.0
-var door_elapsed := 10.0
-var driving_before = null
 var lamps := []
 var traffic_model
 
@@ -154,9 +152,6 @@ func vector(a):
 func animate(game,dt):
 	apron.set_shader_parameter("rain",game.rain)
 	wheel_angle = fmod(wheel_angle-game.speed*dt/.356, TAU)
-	if driving_before != null and driving_before != game.driving: door_elapsed = 0
-	driving_before = game.driving
-	door_elapsed += dt
 	for lamp in lamps:
 		lamp.light_energy = 3.4 * maxf(smoothstep(16.8,19.2,game.hour),1.-smoothstep(5.,7.4,game.hour))
 	for key in motion:
@@ -171,8 +166,8 @@ func animate(game,dt):
 			"steering":
 				orientation = Basis(Vector3(0,.286,.958).normalized(),clampf(1.28*tanh(game.wheel_angle*10.),-.75,.75))
 			"door":
-				if part.angle < 0:
-					orientation = Basis(Vector3.UP,part.angle*sin(PI*clampf(door_elapsed/1.5,0,1)))
+				if part.angle < 0 and game.boarding:
+					orientation = Basis(Vector3.UP,part.angle*game.boarding.opening)
 			"slider":
 				var frame = Basis(Vector3.UP,part.angle)
 				var pt = frame.inverse()*(game.feet-vector(part.position))

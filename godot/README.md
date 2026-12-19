@@ -4,7 +4,7 @@ A separate, playable Mac experiment on the 2,900 m corridor from route metre 15,
 
 ## Play
 
-Use the locally built Mac app or launch the generated project in Godot 4.7.2. On a first visit you start parked in the white Model Y. Press G to ride to the pier, or take the wheel with WASD. F steps out when stopped. At Moonbucks, walk around the car to a charger, press E to connect and E again to disconnect. Walk through the sliding doors. E at the till orders a cold brew, confirms payment and picks it up in three separate presses. Walk back to the driver’s door, F to board and G to head to the pier. Walk through the entrance to a bench. E sits or stands. Press 4 to sip.
+Use the locally built Mac app or launch the generated project in Godot 4.7.2. On a first visit you start parked in the white Model Y. Press G to ride to the pier, or take the wheel with WASD. F steps out when stopped. On return, F walks a clear path to the door before boarding. Press a movement key again to skip the motion. G can queue departure. At Moonbucks, walk around the car to a charger, press E to connect and E again to disconnect. Walk through the sliding doors. E at the till orders a cold brew, confirms payment and picks it up in three separate presses. Walk back to the driver’s door, F to board and G to head to the pier. Walk through the entrance to a bench. E sits or stands. Press 4 to sip.
 
 - C changes camera. Drag or use the arrow keys to look. Shift runs. Space jumps or brakes.
 - T cycles destinations. G starts or cancels assist. Minus and equals set cruise speed. N changes traffic density.
@@ -45,6 +45,8 @@ The first drive test renders every half second of simulation and checks arrival.
 **Parity remains open.** The source game has richer UI, CarOS and media, interactions, traffic, activities, contacts, facial and hand animation, rain and atmospheric effects. The native highway ends at the corridor boundaries. No full California route, accounts or browser-save conversion. Beach walking is limited to sampled areas. The moving water, grading, reflections, sand, clouds, vegetation and light response differ from the browser. This is an evaluation build, not a replacement for the browser edition.
 
 ## Native parity checks
+
+[Boarding checks and captures](../docs/godot-boarding.md) require regenerated people data, including people-boarding.json. The standard runner now checks the imported player skin against the moving door and roof at both stops.
 
 The next native candidate builds [turn indicators and passing](../docs/godot-traffic.md), [two-phase surf and backwash](../docs/godot-shore.md) and the [cold-brew pickup](../docs/godot-counter.md) on the same corridor. Rebuild older scenery caches to include the traffic body surface IDs. The native check runner now includes the 80-approach matrix and the counter save tests.
 
