@@ -38,8 +38,19 @@ The first drive test renders every half second of simulation and checks arrival.
 
 ## Shared data and limits
 
-[The browser extractor](export.mjs) uses the same Vite and Playwright technique as the [Bush Street fixture](../lab/engines/README.md). [The baker](bake.js) rebases the live geometry at (-15000, 0, -3000) metres and exports glTF 2.0 meshes with stable section names, material references, and moving-part roles. Textures are stored once per image and loaded from bytes in Godot. The native project uses GLTFDocument, the same axle, steering, door and mirror pivots, the two detailed and exterior vehicle levels, and the source forecourt paint recipe. Native runtime streaming is by distance to section bounds and currently imports GLBs synchronously. Generated assets, export templates and editor binaries stay out of git. [Source notices](../DATA.md), the Rocketbox, Three.js and Godot notices accompany the project.
+[The browser extractor](export.mjs) uses the same Vite and Playwright technique as the [Bush Street fixture](../lab/engines/README.md). [The baker](bake.js) rebases the live geometry at (-15000, 0, -3000) metres and exports glTF 2.0 meshes with stable section names, material references, and moving-part roles. Textures are stored once per image and loaded from bytes in Godot. The native project uses GLTFDocument, the same axle, steering, door and mirror pivots, the two detailed and exterior vehicle levels, and the source forecourt paint recipe. The limited native route imports GLBs during startup and switches their visibility by distance to section bounds. Generated assets, export templates and editor binaries stay out of git. [Source notices](../DATA.md), the Rocketbox, Three.js and Godot notices accompany the project.
 
 [Gameplay](../docs/godot-malibu-gameplay.md), [people](../docs/godot-malibu-people.md) and [Pacific](../docs/godot-malibu-pacific.md) cover the individual ports. The assembled build also samples the production walking mask and height over three beach strips on a half-metre grid and closes the deep-water edge. It animates the lead and shop doors, uses a live schematic dashboard and mirror cameras, stores driver identity and adds tyre and EV sound. No installed service, browser renderer or paid asset is needed to play.
 
 **Parity remains open.** The source game has richer UI, CarOS and media, interactions, traffic, activities, contacts, facial and hand animation, rain and atmospheric effects. The native highway ends at the corridor boundaries. No full California route, accounts or browser-save conversion. Beach walking is limited to sampled areas. The moving water, grading, reflections, sand, clouds, vegetation and light response differ from the browser. This is an evaluation build, not a replacement for the browser edition.
+
+## Native drive test on Apple M2
+
+[Timing log](../records/runs/engines/malibu/driving.log) at 1280 × 720 on macOS, Godot 4.7.2 Forward+ and Metal. Both runs kept the default camera, actors, traffic, mirrors and visible HUD, with the dummy audio device and no persistent save. The same assisted 2.26 km drive starts after the camera is ready and ends at the pier stop. These are wall-clock intervals between post-draw callbacks. They are not GPU timestamps or proof on another machine.
+
+| Section policy | Wall time | Rendered callbacks | p95 interval | Worst | Over 100 ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Import while driving | 126.63 s | 7,253 | 20.87 ms | 1,131 ms | 19 |
+| Prepare before driving | 123.72 s | 7,440 | 20.30 ms | 116 ms | 2 |
+
+The second run spent 8.95 seconds preparing the 175 sections before driving. The OS reported a peak memory footprint of 1,569,343,072 bytes. The playable edition uses that policy only for this finite stretch. It is not suitable for preloading California. The native assist follows traffic more conservatively and took longer than the prior browser run. Matching route length alone cannot establish parity. Earlier [rendered samples](../records/runs/engines/malibu/render.log) and [controller tests](../records/runs/engines/malibu/native-checks.log) are separate from the timing evidence.

@@ -7,6 +7,7 @@ var textures := {}
 var materials := {}
 var tiles := {}
 var loaded := {}
+var all_sections := {}
 var total_vertices := 0
 var terrain := ShaderMaterial.new()
 var apron := ShaderMaterial.new()
@@ -86,6 +87,14 @@ func model(id: String) -> Node3D:
 	return root
 
 func stream(eye: Vector3, instant=false):
+	if all_sections.is_empty():
+		var began = Time.get_ticks_msec()
+		for id in tiles:
+			var tile = model(id)
+			tile.visible = false
+			add_child(tile)
+			all_sections[id] = tile
+		print("Prepared ",all_sections.size()," sections in ",Time.get_ticks_msec()-began," ms")
 	var center = Vector2(eye.x,eye.z)
 	var next = []
 	for id in tiles:
@@ -93,14 +102,14 @@ func stream(eye: Vector3, instant=false):
 		var delta = center - center.clamp(bounds.position,bounds.end)
 		var dist = delta.length()
 		if dist > 710 and loaded.has(id):
-			loaded[id].queue_free()
+			loaded[id].visible = false
 			loaded.erase(id)
 		elif dist < 590 and not loaded.has(id):
 			next.append([dist,id])
 	next.sort_custom(func(a,b):return a[0]<b[0])
 	for item in next:
-		var node = model(item[1])
-		add_child(node)
+		var node = all_sections[item[1]]
+		node.visible = true
 		loaded[item[1]] = node
 		if not instant: break
 
