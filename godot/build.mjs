@@ -106,6 +106,7 @@ run('views', data)
 run('pacific', data, out)
 run('route', join(data, 'route.json'))
 run('people', data)
+run('music', data)
 const notices = [
   'DATA.md',
   'src/assets/rocketbox/LICENSE.md',

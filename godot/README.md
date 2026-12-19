@@ -6,6 +6,7 @@ A separate, playable Mac experiment on the 2,900 m corridor from route metre 15,
 
 Use the locally built Mac app or launch the generated project in Godot 4.7.2. On a first visit you start parked in the white Model Y. Press G to ride to the pier, or take the wheel with WASD. F steps out when stopped. On return, F walks a clear path to the door before boarding. Press a movement key again to skip the motion. G can queue departure. At Moonbucks, walk around the car to a charger, press E to connect and E again to disconnect. Walk through the sliding doors. E at the till orders a cold brew, confirms payment and picks it up in three separate presses. Walk back to the driver’s door, F to board and G to head to the pier. Walk through the entrance to a bench. E sits or stands. Press 4 to sip.
 
+- Y cycles Sunset Keys, Night Drive and Off. U pauses or resumes. The bracket keys adjust volume. Music starts off each launch. [Offline music](../docs/godot-music-controls.md) uses the original game score.
 - C changes camera. Drag or use the arrow keys to look. Shift runs. Space jumps or brakes.
 - S backs up. In the driver's seat the [rear camera](../docs/godot-parking.md) replaces navigation in reverse. W returns to drive. When stopped, X toggles reverse and drive without moving. R still resets the car on the road. I toggles [automatic side mirror tilt](../docs/godot-mirror-dip.md) in reverse. This preference stays separate from saved trips.
 - T cycles destinations. G starts or cancels assist. Minus and equals set cruise speed. N changes traffic density.

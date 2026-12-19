@@ -15,6 +15,7 @@ try {
     recursive: true,
     filter: (p) =>
       p.endsWith('/data') ||
+      /\/music[12]\.bin$/.test(p) ||
       p.endsWith('route.json') ||
       p.endsWith('world.json') ||
       p.endsWith('vehicle.glb.bin') ||
@@ -27,6 +28,7 @@ try {
   // generated data directory was reused from a previous local build.
   for (const module of [
     'game',
+    'music',
     'mirrors',
     'wipers',
     'windshield',
@@ -51,6 +53,9 @@ try {
       join(run, 'data', name + '.json'),
     ])
   }
+  execFileSync(process.execPath, ['godot/tests/music_audio.mjs', join(run, 'data')], {
+    stdio: 'inherit',
+  })
   for (const [test, ...args] of [
     ['handling'],
     ['traffic', '--matrix'],
@@ -64,6 +69,7 @@ try {
     ['wipers'],
     ['parking', '--capture-trial'],
     ['mirror_dip', '--capture-trial'],
+    ['music_audio'],
     ['music_controls', '--capture-trial'],
     ['mirror_prefs', 'write'],
     ['mirror_prefs', '--capture-trial'],

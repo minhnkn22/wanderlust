@@ -6,6 +6,7 @@ var game
 var people
 var pacific
 var capture := false
+var music := preload("music.gd").new()
 var cabin
 var windshield := preload("windshield.gd").new()
 var car_model
@@ -31,6 +32,7 @@ func _ready():
 	add_child(pacific)
 	pacific.data_path = DATA+"pacific.bin"
 	pacific.setup()
+	add_child(music)
 	scenery.station_lighting()
 	car_model = scenery.model("vehicle")
 	game.car.add_child(car_model)
@@ -73,6 +75,7 @@ func _unhandled_key_input(event):
 func _process(delta):
 	if not capture and game != null:
 		pacific.set_muted(game.muted or game.paused)
+		music.sync(game.music_track, game.music_volume, game.paused or game.music_paused, game.muted)
 		if not game.paused:
 			sync_world(delta,false)
 		elif panel and cabin.visible:

@@ -6,7 +6,7 @@ The controls work in the car, on foot and on the pause screen. Esc suspends play
 
 ## Integration
 
-[Game](../godot/malibu/game.gd) handles key presses through its existing input path. It keeps track, level, pause and mute in session memory through boarding, presets and trip loads. The v1 snapshot is unchanged. At assembly [Main](../godot/malibu/main.gd) attaches the separately supplied `music.gd` node and calls `sync(track, volume, paused, muted)` every gameplay frame, including while paused. IDs 0, 1 and 2 follow the order above starting with Off. Volume is normalized from 0 to 1. Pause combines Esc and U. M also drives the Pacific mixer. The dashboard receives a zero-time update while paused so that controls can redraw without advancing the world.
+[Game](../godot/malibu/game.gd) handles key presses through its existing input path. It keeps track, level, pause and mute in session memory through boarding, presets and trip loads. The v1 snapshot is unchanged. [Main](../godot/malibu/main.gd) attaches the separately supplied `music.gd` node and calls `sync(track, volume, paused, muted)` every gameplay frame, including while paused. IDs 0, 1 and 2 follow the order above starting with Off. Volume is normalized from 0 to 1. Pause combines Esc and U. M also drives the Pacific mixer. The dashboard receives a zero-time update while paused so that controls can redraw without advancing the world.
 
 The titles and starting volume follow [browser media](../src/media.js). [Browser N](../src/console.js) is occupied by traffic here. The native solution reuses the [HUD](../godot/malibu/hud.gd), fallback font and [dashboard](../godot/malibu/dashboard.gd) drawing and redraw cache. The play and pause marks and level bar use Godot primitives. The four scripts grew by 2,395 bytes combined. No new assets, dependencies, network sources, file imports or persistent preferences.
 
@@ -28,6 +28,6 @@ For a rerun, use a disposable generated project with a unique custom user direct
 
 The [controls test](../godot/tests/music_controls.gd) needs only the existing game test fixture. The [visual trial](../godot/tests/music_controls_views.gd) requires the full project. This controls checkpoint needs the separate audio implementation before launch. Actual playback, the assembled regression run and packaging remain with integration.
 
-## Integration checkpoint
+## Integration
 
-The coordinator reran the music and mirror input tests against 9e52bd1 data and added music_controls to the native runner. The controls-only checkpoint omits the music preload, add_child and sync lines from 6433503 until music.gd is present. No stand-in ships. The [full playback check](../godot/tests/music_playback.gd) is syntax-checked only. Run on the generated project with --headless --audio-driver Dummy --script and -- --capture-trial. It routes the Pacific players to a muted test bus and measures both output channels after key events. Verify it against the real music node before accepting playback.
+The native runner includes both the controls and the [audio checks](godot-music-audio.md). The full scene uses the real music node. Run [music_playback.gd](../godot/tests/music_playback.gd) with the headless command above in place of music_controls.gd. The test silences only the environmental players in the test mixer to avoid false positives. It measures stereo output after actual viewport key events without using the system speakers or a player profile. The assembled rehearsal passed at both tracks, with silence for startup, manual pause, game pause, mute and Off.
