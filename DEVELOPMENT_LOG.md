@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 19 December 2026 · Native Malibu One review fix
+
+Independent review of 0e01374..d317b8f found that T then G for a stop behind the car steered into the rail at speed. The assist began its U-turn before slowing, and the port's wider rejoining rule then straightened too early. 24 of 80 headless cases ended in "Path blocked". The native [assist](godot/malibu/motor.gd) now brakes in its lane and holds the arc until it can straighten without crossing the lane. All 80 cases arrive, across both directions, four stops, five starting speeds and traffic on or off. The [gameplay check](godot/tests/gameplay.gd) repeats one turn each way at cruise speed. The browser assist is unchanged.
+
 ## 19 December 2026 · Native Malibu One
 
 [Godot project and reproduction](godot/README.md). Ported the 15,100–18,000 m corridor from the roadside branch and integrated the native engine lab from main. Desktop-native GDScript consumes source-derived glTF, motion, weather, reach and route data offline. Early driver views revealed the exterior dashboard instead of the detailed cabin, an inverted map outline and overexposed lights. The native camera now uses the cockpit mesh with live lenses, dashboard and a separate night balance. The headless driving, coffee, bench, charge, restart, actor and beach checks passed. Remaining parity gaps are listed in the build guide.

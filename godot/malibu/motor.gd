@@ -96,6 +96,11 @@ static func cruise(g, dt: float, traffic_cap: float) -> Transform3D:
 	if g.rejoining and (remain < 31 or (absf(goal - lateral) < 0.35 and absf(error) < 0.12)):
 		g.rejoining = false
 	var turn := absf(error) > 1.18
+	if not turn and g.turn_side:
+		# Hold the arc while straightening now would carry past the lane.
+		turn = absf(error) > 0.1 and absf(goal - lateral) < 4.4 * (1 - cos(error)) + 0.3
+		if not turn:
+			g.turn_side = 0.0
 	if turn:
 		cap = minf(cap, 4.4)
 	elif g.rejoining:
@@ -119,7 +124,13 @@ static func cruise(g, dt: float, traffic_cap: float) -> Transform3D:
 	var curvature: float = -2 * aim.dot(g.car.basis.x) / maxf(1, aim.length_squared())
 	var yaw_cap := minf(speed / 4.4, 7.4 / maxf(speed, 0.1))
 	var angular := clampf(curvature * speed, -yaw_cap, yaw_cap)
-	if turn:
+	if turn and not g.turn_side and absf(error) > PI / 2 and speed > 4.45:
+		# Still travelling away from the stop. Brake along the present lane
+		# first, since the turn only fits the road at its 4.4 m radius.
+		aim = road.pose(g.station - dir * lead, -lane).origin - g.car.position
+		curvature = -2 * aim.dot(g.car.basis.x) / maxf(1, aim.length_squared())
+		angular = clampf(curvature * speed, -yaw_cap, yaw_cap)
+	elif turn:
 		# Choose the inward arc at an ambiguous 180-degree departure.
 		if not g.turn_side:
 			g.turn_side = signf(error) if absf(error) < 2.6 else signf(-dir * lateral)

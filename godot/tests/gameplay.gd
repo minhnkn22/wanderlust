@@ -207,6 +207,18 @@ func test():
 	g.press(KEY_R)
 	g.press(KEY_F)
 	drive_to("point")
+	# Choose a destination behind a car already at cruise speed.
+	for dir in [1, -1]:
+		g.preset(3)
+		g.car.transform = g.road.pose(g.station, dir * data.mainLane, dir)
+		g.heading = g.car.rotation.y
+		g.destination = "point" if dir > 0 else "dunes"
+		g.press(KEY_G)
+		for i in 540:
+			g.step(DT)
+		check(g.speed > 30, "cruise before turn")
+		g.press(KEY_G)
+		drive_to("shop" if dir > 0 else "pier")
 	# Traverse Carbon Beach from the actual highway entrance.
 	g.preset(1)
 	g.press(KEY_F)
