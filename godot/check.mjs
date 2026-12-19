@@ -27,6 +27,8 @@ try {
   // generated data directory was reused from a previous local build.
   for (const module of [
     'game',
+    'wipers',
+    'windshield',
     'flow',
     'motor',
     'road',
@@ -37,11 +39,12 @@ try {
   ])
     cpSync('godot/malibu/' + module + '.gd', join(run, module + '.gd'))
   cpSync('godot/malibu/window.gdshader', join(run, 'window.gdshader'))
+  cpSync('godot/malibu/windshield.gdshader', join(run, 'windshield.gdshader'))
   writeFileSync(
     join(run, 'project.godot'),
     '[application]\nconfig/name="Malibu test ' + process.pid + '"\n',
   )
-  for (const name of ['handling', 'traffic']) {
+  for (const name of ['handling', 'traffic', 'wipers']) {
     execFileSync(process.execPath, [
       'godot/tests/' + name + '.mjs',
       join(run, 'data', name + '.json'),
@@ -57,6 +60,7 @@ try {
     ['counter'],
     ['boarding'],
     ['window'],
+    ['wipers'],
   ]) {
     const result = spawnSync(
       exe,

@@ -8,6 +8,7 @@ var pacific
 var capture := false
 var muted := false
 var cabin
+var windshield := preload("windshield.gd").new()
 var car_model
 var last_eye: Vector3
 var panel
@@ -37,6 +38,8 @@ func _ready():
 	cabin = scenery.model("cockpit")
 	game.car.add_child(cabin)
 	scenery.setup_window(car_model, cabin)
+	cabin.add_child(windshield)
+	windshield.setup(cabin)
 	for part in cabin.find_children("*","MeshInstance3D",true,false):
 		part.layers = 2
 	setup_mirrors()
@@ -67,8 +70,6 @@ func _unhandled_key_input(event):
 		KEY_M:
 			muted = not muted
 			pacific.set_muted(muted)
-		KEY_V:
-			game.rain = 1. - game.rain
 		KEY_N:
 			game.flow.density = (game.flow.density+1)%3
 			game.flow.place(game)
@@ -88,6 +89,7 @@ func sync_world(dt,instant):
 	cabin.visible = game.driver_view or withdrawing
 	car_model.visible = not cabin.visible
 	scenery.animate(game,dt)
+	if game.driver_view: windshield.sync(game.wipers, game.rain, game.speed)
 	update_lamps(dt)
 	lead.update_lead(game)
 	if cabin.visible and panel: panel.update_panel(game)
