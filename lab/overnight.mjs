@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { registerHooks } from 'node:module'
 import { along } from '../src/drivePath.js'
-import { breakAhead } from '../src/roadBreak.js'
+import { breakAhead, routeClock } from '../src/roadBreak.js'
 import { lodges, compileLodges } from '../src/lodges.js'
 import content from '../src/builder/motorLodges.json' with { type: 'json' }
 import { nextStop, spacing } from '../src/serviceLayout.js'
@@ -81,6 +81,9 @@ function driver(t, pack) {
 }
 
 const empty = { water: 0, food: 0, meal: 0, coffee: 0 }
+assert.equal(routeClock(0), 1)
+assert.equal(routeClock(-8), routeClock(8))
+assert.ok(Math.abs(routeClock(14) - 0.2) < 1e-9)
 for (const dir of [1, -1]) {
   const site = lodges.find(
     (v) => v.uid === (dir === 1 ? 'lodge/solana' : 'lodge/sequoia'),
@@ -143,6 +146,13 @@ for (const dir of [1, -1]) {
       assert.deepEqual(actions, [])
       assert.equal(trip.water, t.water)
       assert.equal(bag.cash, cash)
+      if (cash === 5400) {
+        assert.deepEqual(visit(site.s), ['pay'])
+        assert.equal(bag.cash, 0)
+        assert.equal(bag.roomKey, undefined)
+        assert.equal(trip.energy, 100)
+        assert.equal(bag.water, 0)
+      }
     }
   }
 
@@ -150,7 +160,7 @@ for (const dir of [1, -1]) {
   // drivers skipped this pump and ran dry before reaching the next one.
   const pack = { ...empty, cash: 5575, visits: {} }
   const { visit } = driver(t, pack)
-  const travel = (metres) => tick(t, metres / 14, 14, 3, false, 0.2)
+  const travel = (metres) => tick(t, metres / 14, 14, 3, false, routeClock(14))
   travel(430)
   assert.deepEqual(visit(pump), [
     'reach',

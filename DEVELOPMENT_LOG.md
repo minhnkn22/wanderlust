@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 19 December 2026 · Assisted overnight stops
+
+Integrated f319c18 and shared the route clock between the forecast and simulation. The [two-way regression](docs/malibu-overnight.md) also completes the exact-budget stay. Rest stops, lodging, the morning opening and integrated Node tests passed. Browser testing and independent review remain with the combined batch.
+
 ## 19 December 2026 · Shore direction and pier sound
 
 Integrated 06b685b and added a [browser channel check](docs/malibu-spatial-sound.md) for the actual foam bus at opposite benches. Node spatial, wharf, café and midway sound tests passed. Browser, build and review pending the combined batch.

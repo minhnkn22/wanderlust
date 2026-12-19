@@ -53,7 +53,7 @@ import {
   lodgeInside,
   blockedLodge,
 } from './lodges'
-import { nextInn, sleepLength } from './roadBreak'
+import { nextInn, routeClock, sleepLength } from './roadBreak'
 import { roadVisits } from './roadVisits'
 import { requestDrive } from './mileMenu'
 import { spanView } from './viaduct'
@@ -6464,9 +6464,6 @@ function explore() {
       area.preparing,
     )
     return renderer.domElement
-  }
-  function routeClock(speed) {
-    return 1 - 0.8 * T.MathUtils.smoothstep(Math.abs(speed), 3, 14)
   }
   function frame(now, hidden = false) {
     if (creating) {

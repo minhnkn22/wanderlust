@@ -19,6 +19,8 @@ Wanderlust is a free-roaming California road trip. The player chooses when to dr
 
 ## Pending integration
 
+[Overnight assistance](docs/malibu-overnight.md) anticipates a stay before the last shop. Representative two-way service and payment regressions pass locally.
+
 [Directional shore sound](docs/malibu-spatial-sound.md) uses the signed tide field on the Malibu deck. The mixer tests pass. Browser checks and release remain open.
 
 The [long exit queue check](docs/malibu-traffic.md) now passes locally. This change is separate from the currently published streaming build.

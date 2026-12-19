@@ -23,6 +23,11 @@ export function lastShop(t, station) {
 
 const brakingDistance = (t) => Math.max(360, (t.limit * mph) ** 2 / 4 + 65)
 
+// The trip clock and the planner must agree even at low cruise speeds.
+export function routeClock(speed) {
+  return 1 - 0.8 * smoothstep(Math.abs(speed), 3, 14)
+}
+
 // Look only one shop ahead. The last safe braking points for the shop and
 // lodge are the same distance apart as their driveways. Energy can cross
 // the stay threshold between them, even when no room is selected yet.
@@ -34,7 +39,7 @@ export function stayAfterShop(t, pump, end = t.destination?.s, sites = lodges) {
   // Budget at the start of the fast highway clock or the lower cruise
   // setting. Match routeClock for slow drives, without predicting traffic.
   const speed = Math.min(14, t.limit * mph)
-  const secondsPerMetre = (1 - 0.8 * smoothstep(speed, 3, 14)) / speed
+  const secondsPerMetre = routeClock(speed) / speed
   const seconds = gap * secondsPerMetre
   const arrival = { energy: t.energy, caffeine: t.caffeine }
   fatigue(arrival, seconds, false, speed)

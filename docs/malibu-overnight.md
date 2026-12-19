@@ -61,3 +61,7 @@ slow cruise, dusk, caffeine and moved lodges. The lodges, Golden Journey,
 living, guide, California Morning and opening Node checks also passed.
 Full regression, browser driving and production build remain with the
 coordinator.
+
+## Integration
+
+The planner and game now share routeClock, including the lower-speed curve. The regression checks forward and reverse clock rates and completes desk payment and sleep in both directions with exactly $54. That case buys no water, finishes with zero cash and no outstanding key, and restores energy to 100. It cannot guarantee hydration without supplies. The two $55.75 examples still reach the following shop with 38.22 water. Node checks passed with the new sound and exit-queue changes in place.
