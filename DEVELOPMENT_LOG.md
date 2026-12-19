@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 20 December · Cabin controls checkpoint
+
+Integrated the input and dashboard portion of 6433503. The key-event and mirror tests passed at both sites. [Playback verification](docs/godot-music-controls.md#integration-checkpoint) awaits the audio node. No browser or release changes.
+
 ## 20 December · Owner requests at 06:30 ICT
 
 The zero-loss port remains partial. The reverse visibility work is built locally and reviewed. The [original music](docs/godot-parity.md#offline-cabin-music) is next in the opening trip. Audio and controls are underway. The [remaining gaps](HANDOFF.md) are unchanged. The previous app and browser release remain independent.

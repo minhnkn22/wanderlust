@@ -1,0 +1,18 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 (Apple8)
+
+Prepared 175 sections in 2617 ms
+sync [0, 0.72, false, false]
+shop-off { "gear": "P", "track": 0, "volume": 0.72, "paused": false, "transport": false, "muted": false, "calls": 3025, "primitives": 2678758 }
+sync [1, 0.72, false, false]
+shop-sunset { "gear": "P", "track": 1, "volume": 0.72, "paused": false, "transport": false, "muted": false, "calls": 3025, "primitives": 2678830 }
+sync [1, 0.68, true, false]
+shop-pause { "gear": "P", "track": 1, "volume": 0.68, "paused": true, "transport": false, "muted": false, "calls": 3025, "primitives": 2679172 }
+sync [1, 0.68, false, false]
+sync [2, 0.68, false, false]
+pier-night { "gear": "P", "track": 2, "volume": 0.68, "paused": false, "transport": false, "muted": false, "calls": 1886, "primitives": 2109932 }
+sync [2, 0.68, true, false]
+pier-reverse { "gear": "R", "track": 2, "volume": 0.68, "paused": false, "transport": true, "muted": false, "calls": 1886, "primitives": 2109998 }
+sync [2, 0.68, false, true]
+pier-muted { "gear": "R", "track": 2, "volume": 0.68, "paused": false, "transport": false, "muted": true, "calls": 1886, "primitives": 2110020 }
+sync [0, 0.68, false, true]

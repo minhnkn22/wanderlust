@@ -109,6 +109,13 @@ var road: Road
 var flow := Flow.new()
 var hud := Hud.new()
 var paused := false
+# Session controls stay independent of trip snapshots, presets and boarding.
+const MUSIC := ["Music off", "Sunset Keys", "Night Drive"]
+var music_track := 0
+var music_volume := 0.72
+var music_paused := false
+var music_hint_time := 0.0
+var muted := false
 var toast := ""
 var notice_time := 0.0
 var save_timer := 0.0
@@ -645,6 +652,7 @@ func step(dt: float, forward := 0.0, right := 0.0, fast := false, brake := false
 	if paused or dt <= 0:
 		return
 	notice_time = maxf(0, notice_time - dt)
+	music_hint_time = maxf(0, music_hint_time - dt)
 	if boarding and (forward or right or brake):
 		boarding = null
 	move_window(dt)
@@ -802,6 +810,21 @@ func press(code: int, shift := false):
 	if code == KEY_ESCAPE:
 		bag = false
 		paused = not paused
+	elif code == KEY_M:
+		muted = not muted
+	elif code in [KEY_Y, KEY_U, KEY_BRACKETLEFT, KEY_BRACKETRIGHT]:
+		# Keep driving prompts (especially reverse) visible during adjustments.
+		music_hint_time = 3.0
+		match code:
+			KEY_Y:
+				music_track = (music_track + 1) % MUSIC.size()
+				music_paused = false
+			KEY_U:
+				if music_track:
+					music_paused = not music_paused
+			KEY_BRACKETLEFT, KEY_BRACKETRIGHT:
+				var change := 0.04 if code == KEY_BRACKETRIGHT else -0.04
+				music_volume = clampf(snappedf(music_volume + change, 0.01), 0.0, 1.0)
 	elif code == KEY_F5:
 		notify("Saved on this device" if save_trip() else "Could not save trip")
 	elif code == KEY_F9:

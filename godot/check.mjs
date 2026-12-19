@@ -64,6 +64,7 @@ try {
     ['wipers'],
     ['parking', '--capture-trial'],
     ['mirror_dip', '--capture-trial'],
+    ['music_controls', '--capture-trial'],
     ['mirror_prefs', 'write'],
     ['mirror_prefs', '--capture-trial'],
     ['mirror_prefs', 'read'],

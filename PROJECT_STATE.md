@@ -7,6 +7,8 @@
 
 ## Native Malibu One trial
 
+The [music controls](docs/godot-music-controls.md) are staged on the feature branch. The last package has no music. Playback, combined review and export remain pending.
+
 The latest local Mac comparison is 9e52bd1. [Mirror tilt](docs/godot-mirror-dip.md) and [low-light reversing](docs/godot-parking-motion.md) passed combined Metal checks. I toggles tilt independently of trip saves. The pier gained contrast while the lit apron lost some. Occasional first-use stalls and partial mirror visibility remain open.
 
 [Matched drive timings](docs/godot-wipers.md#matched-pause-probe) show intermittent stalls in dry and wet conditions. The original 667 ms pause remains unattributed.

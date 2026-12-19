@@ -2,7 +2,7 @@
 
 ## Owner backlog · 20 December 2026
 
-**Cabin music · 20 December · In progress.** On feat/native-cabin-music the next [acceptance checks](docs/godot-parity.md#offline-cabin-music) cover Sunset Keys and Night Drive. Separate Astra tasks own audio and controls. Only the controls task uses Metal. Assemble both before a single cross-family review. Keep the signed 9e52bd1 app and the independent browser profile intact.
+**Cabin music · 20 December · In progress.** On feat/native-cabin-music the next [acceptance checks](docs/godot-parity.md#offline-cabin-music) cover Sunset Keys and Night Drive. The [controls](docs/godot-music-controls.md) passed isolated input and display checks. Metal is free. Audio implementation is pending. Restore the three music lines from 6433503 in main.gd once music.gd is available and run the playback and display checks with real audio. Assemble both before a single cross-family review. Keep the signed 9e52bd1 app and the independent browser profile intact.
 
 **Reverse visibility · 20 December · Packaged locally.** The [assembled camera and mirrors](docs/godot-parking-motion.md#combined-reverse-visibility--9e52bd1) passed four moving trials, two exterior cuts, the native suite and independent review. Signed app, ZIP and Compare.html are in /Volumes/AtumRelease57/Wanderlust-Malibu/Native-9e52bd1. First-use stalls, shop contrast loss and stale mirror edges remain open. Browser and prior native builds are intact.
 

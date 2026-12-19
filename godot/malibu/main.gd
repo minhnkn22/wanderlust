@@ -6,7 +6,6 @@ var game
 var people
 var pacific
 var capture := false
-var muted := false
 var cabin
 var windshield := preload("windshield.gd").new()
 var car_model
@@ -67,17 +66,17 @@ func _ready():
 func _unhandled_key_input(event):
 	if capture or not event.pressed or event.echo: return
 	match event.keycode:
-		KEY_M:
-			muted = not muted
-			pacific.set_muted(muted)
 		KEY_N:
 			game.flow.density = (game.flow.density+1)%3
 			game.flow.place(game)
 
 func _process(delta):
 	if not capture and game != null:
-		pacific.set_muted(muted or game.paused)
-		if not game.paused: sync_world(delta,false)
+		pacific.set_muted(game.muted or game.paused)
+		if not game.paused:
+			sync_world(delta,false)
+		elif panel and cabin.visible:
+			panel.update_panel(game, true, 0.0, false)
 
 func sync_world(dt,instant):
 	var eye = game.camera.global_position
