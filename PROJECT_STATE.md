@@ -45,7 +45,7 @@ Run `dev-server run --name wanderlust-malibu -- npm run lab:malibu-trip` for the
 
 The separate `npm run lab:pier` check verifies getting up after restoring a seat before testing boarding at the door. The restart regression covers the actual walk back.
 
-The Malibu One work in progress covers [needs and stops](docs/malibu-needs.md) and [traffic at merges and queues](docs/malibu-traffic.md). The original 461-mile result remains the baseline.
+[First-person shoulder checks and counter pickup](docs/malibu-contact.md) now pass in the integrated cabin lab. The Malibu One work in progress covers [needs and stops](docs/malibu-needs.md) and [traffic at merges and queues](docs/malibu-traffic.md). The original 461-mile result remains the baseline.
 
 ## Where to continue
 

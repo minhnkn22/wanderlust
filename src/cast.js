@@ -499,6 +499,10 @@ export async function performer(rig, key, wear) {
   for (const arm of Object.values(arms))
     if (arm) Object.assign(arm, { fade: 0, last: null })
   rig.cast.arms = arms
+  // A late reach can bend the captured idle over a counter. The clip
+  // restores the spine on the next pose, just as it does the reaching arm.
+  rig.cast.bendForward = (angle) =>
+    turn(root, theirs.Bip01_Spine, turnBy.setFromAxisAngle(axis.set(1, 0, 0), angle))
   const lip = [theirs.Bip01_MUpperLip, theirs.Bip01_MBottomLip]
   const mouthAt = new T.Vector3()
   // Where a rim or a filter meets this face, in the rig's root space.

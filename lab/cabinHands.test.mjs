@@ -11,6 +11,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
+import { lookAround, counterOrder } from './avatarContact.mjs'
 const parts = [undefined, 'pf', 'pm', 'fallback'],
   part = process.env.PART || undefined
 assert(parts.includes(part), `PART is pf, pm or fallback, not ${part}`)
@@ -36,6 +37,17 @@ async function game(query, lost = false) {
   const page = await browser.newPage({ viewport: { width: 1200, height: 760 } })
   page.setDefaultTimeout(120000)
   page.on('pageerror', (e) => errors.push(e.message))
+  if (query.includes('stop=bubueys'))
+    await page.route('**/src/handoff.js*', async (route) => {
+      const res = await route.fetch()
+      await route.fulfill({
+        response: res,
+        body: (await res.text()).replace(
+          'const items = new Map()',
+          "if (venue.uid === 'sm/bubueys') window.labClerk = actor; const items = new Map()",
+        ),
+      })
+    })
   await page.route('**/src/play.js*', async (route) => {
     const res = await route.fetch()
     await route.fulfill({
@@ -239,6 +251,22 @@ try {
       if (walking > limits.skin) note(`${who} on foot`, [`skin offsets of ${walking.toFixed(0)} m reach the GPU`])
     }
     await page.close()
+    // Keep the original grip samples at their fixed times in the seated clip.
+    const sweep = await game('?mile=314.55&hour=11&view=driver')
+    await steer(sweep, 0)
+    await run(sweep, 'trip.graphics=1;trip.density=0')
+    for (const who of part ? [part] : ['pf', 'pm']) {
+      await become(sweep, who, true)
+      await lookAround(sweep, who)
+      await settle(sweep)
+      note(who + ' after looking back', faults(await run(sweep, 'inside.figure.probe()')))
+    }
+    await sweep.close()
+    if (!part || part === 'pf') {
+      const shop = await game('?district=sm&stop=bubueys&light=morning')
+      await counterOrder(shop)
+      await shop.close()
+    }
   }
   if (!part || part === 'fallback') {
     // What this replaced: the built arms for every character, and avatars

@@ -372,6 +372,8 @@ The land, building-height estimates, canopy distribution and distant mountain pr
 
 ## Driver’s seat
 
+[Counter pickup and shoulder views](docs/malibu-contact.md) shows how the clerk sets down your order and how the driver turns to look behind the car.
+
 Press **Tab** and select **Driver**, or press **C** three times from the initial camera. Adjust your eye height and field of view in Cabin. These settings persist locally. Press **M** for road sounds and **U** for a clear view. Drag in any direction to look around. The view stays where you leave it. Double-click the scene or press **Home** to face forward. Press **Tab** even with the HUD hidden to access Cabin. Close an expanded CarOS screen first.
 
 Try the physical controls with the HUD visible. Hover to find the switches. Click the driver’s door switches for the window, a sun visor to flip it down, or an overhead light for reading lights. Hold the middle of the steering wheel to sound the horn. Click the left wheel button for music, or scroll on it for volume. The right wheel button switches cruise on and off, and scrolling it changes target speed.

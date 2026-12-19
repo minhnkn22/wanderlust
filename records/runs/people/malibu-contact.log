@@ -1,0 +1,100 @@
+Malibu avatar contacts | 19 Dec 2026 | Node 24.18.0, Chrome 159.0.8154.110, Apple M2
+Before | 1eb1ac4 with the lab probes only. Expected contact failures recorded.
+pf rear sweep {
+  seen: [
+     81,  84,  87,  90,  93,  96,  99,
+    102, 105, 108, 111, 114, 117, 120,
+    123, 126, 129, 132, 135, 138, 141,
+    144, 147, 150, 153, 156
+  ],
+  wrists: [ true, true ]
+}
+pf-shoulder { calls: 341, triangles: 954101 }
+pf-rear { calls: 296, triangles: 954505 }
+pf-down { calls: 367, triangles: 1038008 }
+pm rear sweep {
+  seen: [
+     81,  84,  87,  90,  93,  96,  99,
+    102, 105, 108, 111, 114, 117, 120,
+    123, 126, 129, 132, 135, 138, 141,
+    144, 147, 150, 153, 156
+  ],
+  wrists: [ true, true ]
+}
+pm-shoulder { calls: 307, triangles: 969244 }
+pm-rear { calls: 311, triangles: 989516 }
+pm-down { calls: 353, triangles: 1003300 }
+meal-down { calls: 382, triangles: 1293130 }
+meal-away { calls: 338, triangles: 1292370 }
+meal carrying miss 0.09505397201583468 released gap 0.27065241726634715
+coffee-down { calls: 337, triangles: 1292710 }
+coffee-away { calls: 336, triangles: 1289950 }
+coffee carrying miss 0.13146689504200418 released gap 0.311649226678629
+
+After | cabinHands.test.mjs with driverSeat.lookBack(seat, orbit) substituted for the two original offsets in the served game.
+pf straight            L wheel miss 0.0 bend 11° side  -7° turn  -1° tips 1.1 0.8 0.8 0.9 | R wheel miss 0.0 bend 12° side  -7° turn   0° tips 1.1 0.8 0.8 0.9
+pf left                L wheel miss 0.0 bend 12° side  -2° turn -24° tips 1.1 0.8 0.8 0.9 | R wheel miss 0.0 bend 11° side  -8° turn -36° tips 1.1 0.8 0.8 0.9
+pf right               L wheel miss 0.0 bend 11° side  -8° turn  37° tips 1.1 0.8 0.8 0.9 | R wheel miss 0.0 bend 14° side -10° turn  28° tips 0.8 0.8 0.8 1.0
+pf arms 0.493 m, lengthened 1.03 times; largest skin offset 1.46 m
+pf lock to lock: an elbow moves at most 1.3 cm a frame
+pf coffee hold         L wheel miss 0.0 bend 12° side  -8° turn  -2° tips 1.1 0.8 0.8 0.9 | R prop  miss 0.0 bend 20° side -14° turn  32° tips 1.1 0.9 0.8 0.8
+pf coffee sip          L wheel miss 0.0 bend 15° side -11° turn  -5° tips 1.1 0.8 0.8 0.9 | R prop  miss 0.0 bend 14° side  -7° turn -31° tips 0.9 0.8 0.9 0.9
+pf water hold          L lid   miss 0.0 bend 17° side -15° turn -32° tips 1.2 0.8 0.8 0.8 | R prop  miss 0.0 bend 23° side -16° turn  29° tips 1.0 0.8 0.9 0.9
+pf water sip           L lid   miss 0.0 bend 18° side -13° turn -49° tips 1.2 0.8 0.8 0.8 | R prop  miss 0.0 bend 12° side  -1° turn -19° tips 0.8 0.8 0.9 1.0
+pf chip                L wheel miss 0.0 bend 16° side -15° turn -18° tips 1.1 0.8 0.8 0.9 | R prop  miss 0.0 bend  7° side   7° turn  61° tips -0.0 -0.0 0.8 0.0
+pf burger              L wheel miss 0.0 bend 17° side -16° turn -16° tips 1.1 0.8 0.8 0.9 | R prop  miss 0.0 bend 17° side -11° turn  25° tips 0.9 0.8 0.9 0.9
+pf bite                L wheel miss 0.0 bend 16° side -15° turn -15° tips 1.1 0.8 0.8 0.9 | R prop  miss 0.0 bend 20° side -11° turn  77° tips 1.0 0.9 0.9 0.8
+pf bite {
+  top: 0.7395081184011156,
+  gap: 0.0018644150543669696,
+  scale: 0.9672300220485512
+}
+pf arm on door         L sill  miss 0.0 bend  4° side   1° turn   2° tips  | R wheel miss 0.0 bend 16° side -14° turn  19° tips 1.1 0.8 0.8 0.9
+pf lighting            L smoke miss 0.0 bend 26° side -14° turn -86° tips 1.8 3.0 5.2 8.2 | R lighter miss 0.0 bend 18° side -12° turn  41° tips 1.2 1.0 1.0 0.8
+pf cigarette           L smoke miss 0.0 bend  7° side   6° turn -29° tips 1.8 3.0 5.2 8.2 | R wheel miss 0.0 bend 14° side -11° turn   5° tips 1.1 0.8 0.8 0.9
+pf drawing             L smoke miss 0.0 bend  7° side   1° turn -50° tips 1.8 3.0 5.2 8.2 | R wheel miss 0.0 bend 14° side -12° turn  11° tips 1.1 0.8 0.8 0.9
+pf leaning out         L ledge miss 0.0 bend 14° side -12° turn  32° tips  | R across miss 0.4 bend 27° side  -1° turn  31° tips 1.0 0.8 0.7 0.5
+pf back inside         L wheel miss 0.0 bend 14° side -12° turn  -8° tips 1.1 0.8 0.8 0.9 | R wheel miss 0.0 bend 16° side -15° turn  16° tips 1.1 0.8 0.8 0.9
+pm straight            L wheel miss 0.0 bend 21° side -21° turn -19° tips 0.8 0.9 0.9 0.9 | R wheel miss 0.0 bend 21° side -21° turn  22° tips 0.8 0.9 0.9 0.9
+pm left                L wheel miss 0.0 bend 18° side -12° turn -32° tips 0.9 0.9 0.8 0.8 | R wheel miss 0.0 bend 14° side -14° turn -72° tips 0.8 0.9 0.9 0.9
+pm right               L wheel miss 0.0 bend 14° side -14° turn  70° tips 0.8 0.9 0.9 0.9 | R wheel miss 0.0 bend 18° side -12° turn  27° tips 0.9 0.9 0.8 0.8
+pm arms 0.557 m, lengthened 1.00 times; largest skin offset 1.34 m
+pm lock to lock: an elbow moves at most 3.0 cm a frame
+pm coffee hold         L wheel miss 0.0 bend 21° side -21° turn -22° tips 0.8 0.9 0.9 0.9 | R prop  miss 0.0 bend 21° side -15° turn  46° tips 0.9 0.9 0.8 0.8
+pm coffee sip          L wheel miss 0.0 bend 21° side -21° turn -22° tips 0.8 0.9 0.9 0.9 | R prop  miss 0.0 bend 15° side -10° turn -37° tips 0.8 0.9 0.9 0.9
+pm water hold          L lid   miss 0.0 bend 17° side -15° turn -35° tips 0.9 0.9 0.9 0.9 | R prop  miss 0.0 bend 22° side -16° turn  44° tips 0.8 0.8 0.9 0.9
+pm water sip           L lid   miss 0.0 bend 18° side -13° turn -56° tips 0.9 0.9 0.9 0.9 | R prop  miss 0.0 bend 12° side  -2° turn -25° tips 0.8 0.9 0.9 1.0
+pm chip                L wheel miss 0.0 bend 19° side -19° turn -20° tips 0.8 0.9 0.9 0.9 | R prop  miss 0.0 bend  6° side   1° turn  51° tips -0.0 -0.0 1.0 -0.5
+pm burger              L wheel miss 0.0 bend 23° side -23° turn -21° tips 0.8 0.9 0.9 0.9 | R prop  miss 0.0 bend 18° side -12° turn  40° tips 0.8 0.8 0.9 0.9
+pm bite                L wheel miss 0.0 bend 23° side -23° turn -22° tips 0.8 0.9 0.9 0.9 | R prop  miss 0.0 bend 20° side -12° turn  77° tips 0.9 0.9 0.9 0.8
+pm bite {
+  top: 0.7518078154857442,
+  gap: 0.001864415073135983,
+  scale: 0.9672300220485512
+}
+pm arm on door         L sill  miss 0.0 bend  6° side  -4° turn  -8° tips  | R wheel miss 0.0 bend 23° side -23° turn  25° tips 0.8 0.9 0.9 0.9
+pm lighting            L smoke miss 0.0 bend 25° side -15° turn -84° tips 1.9 3.0 5.8 8.5 | R lighter miss 0.0 bend 17° side -12° turn  51° tips 0.9 1.2 1.1 0.9
+pm cigarette           L smoke miss 0.0 bend  7° side   7° turn -28° tips 1.9 3.0 5.8 8.5 | R wheel miss 0.0 bend 18° side -18° turn  19° tips 0.8 0.9 0.9 0.9
+pm drawing             L smoke miss 0.0 bend  7° side   0° turn -52° tips 1.9 3.0 5.8 8.5 | R wheel miss 0.0 bend 19° side -19° turn  20° tips 0.8 0.9 0.9 0.9
+pm leaning out         L ledge miss 0.0 bend 14° side -12° turn  36° tips  | R across miss 0.0 bend 27° side -13° turn  32° tips 0.9 0.9 0.8 0.8
+pm back inside         L wheel miss 0.0 bend 22° side -22° turn -21° tips 0.8 0.9 0.9 0.9 | R wheel miss 0.0 bend 21° side -21° turn  22° tips 0.8 0.9 0.9 0.9
+pf rear sweep { seen: [], wrists: [ true, true ] }
+pf-shoulder { calls: 335, triangles: 949349 }
+pf-rear { calls: 296, triangles: 954505 }
+pf-down { calls: 367, triangles: 1038008 }
+pm rear sweep { seen: [], wrists: [ true, true ] }
+pm-shoulder { calls: 301, triangles: 964492 }
+pm-rear { calls: 311, triangles: 989516 }
+pm-down { calls: 353, triangles: 1003300 }
+meal-down { calls: 382, triangles: 1293130 }
+meal-away { calls: 338, triangles: 1292370 }
+meal carrying miss 1.1102230246251565e-16 released gap 0.20981907321952092
+coffee-down { calls: 337, triangles: 1292710 }
+coffee-away { calls: 336, triangles: 1289950 }
+coffee carrying miss 1.2435548081853635e-7 released gap 0.19627941293480194
+What the cabin hands replaced fails: the chosen character is not in the seat; on foot, skin offsets of 310904 m reach the GPU
+Cabin hands passed
+
+node lab/cabin.mjs
+Independent optics, reverse selection and wiper park passed
+Rotated optical fixtures, rearward cameras and isolated lens change passed

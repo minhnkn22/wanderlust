@@ -504,7 +504,8 @@ export function holdOf(obj, change) {
 // its near end out of the palm. `face` is then where the fingers point.
 // With optional { mouth, sip }, the body's { middle, half, front } to keep the
 // elbow clear of, and { swing } to hold the elbow near where it hangs.
-// `weight` blends from the pose the bones already hold.
+// `weight` blends from the pose the bones already hold. A smaller
+// `closure` lets the fingers relax while the wrist is still guided.
 // Returns what was reached, for callers that move the thing to the hand.
 const Qc = new T.Quaternion(),
   Qu = new T.Quaternion(),
@@ -587,7 +588,7 @@ export function grasp(me, target, weight = 1, dt = 0) {
   // A laid hand keeps its fingers easy, as if over something very wide.
   for (const { bone, turn: q } of target.way?.turns ??
     wrap(me, target.flat ? target.radius ?? 0.16 : target.radius, target.spread ?? 1, target.flat ? 0 : lean))
-    bone.quaternion.slerp(q, weight)
+    bone.quaternion.slerp(q, weight * (target.closure ?? 1))
   const [pf, pa, pn] = target.way?.point ?? (target.tips ? me.tips : me.palm)
   return {
     // How far the thing must move for the palm to be on it.

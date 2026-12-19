@@ -2,6 +2,8 @@
 
 ## 19 December 2026 · Malibu One road fundamentals
 
+Wired the shared driver seat eye path into the first-person camera and integrated the clerk’s reach and release from b235cbd. The assembled cabin test passed both 121-angle sweeps, exterior return, wheel and drink checks, fallback and the two-item order with a single charge. [Views and limits](docs/malibu-contact.md).
+
 [Long-drive service planning](docs/malibu-needs.md) uses the café restroom and revisits shopping plans. The [recovery trace](docs/malibu-traffic.md) identifies the original contact during a motel exit and a queued green light. Both changes reuse the existing driver, inventory and traffic models. The first replay passed both original stations without a recovery. A separate real-time Malibu lab retains the ordinary renderer and clock. Full-trip results and release status follow verification.
 
 ## 19 December 2026 · Continuous assisted drive from Dewey

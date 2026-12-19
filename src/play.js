@@ -6229,13 +6229,11 @@ function explore() {
         seat.y += 0.043 * inward
       }
       if (view === 3) {
-        const back = (1 - Math.cos(orbit)) * 0.5
         seat.y +=
           trip.eyeHeight + 0.0022 * Math.sin(time * 1.73) + trip.bodyLift - bounce * 0.71
         seat.x += trip.sway
         seat.z += trip.surge
-        seat.x += back * 0.376 - 0.09 * Math.sin(orbit)
-        seat.z -= back * 0.061
+        driverSeat.lookBack(seat, orbit)
       }
       seat.applyQuaternion(ride.body.quaternion)
       seat.y += bounce
