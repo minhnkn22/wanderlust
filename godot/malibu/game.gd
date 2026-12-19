@@ -922,6 +922,11 @@ func load_trip(slot := "manual") -> bool:
 	boarding = null
 	for field in FIELDS:
 		set(field, state[field])
+	# Before boarding was animated, Space then F in one tick could store
+	# an unconsumed foot jump in a seated save. Driving never advances it.
+	if driving:
+		vertical = 0.0
+		lift = 0.0
 	car.transform = state.car
 	aperture = 1. if state.get("aperture") == 1. else 0.
 	character = "pm" if state.get("character") == "pm" else "pf"

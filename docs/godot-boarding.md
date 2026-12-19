@@ -52,3 +52,14 @@ mkdir -p "$P/../boarding-views"
 ```
 
 The [capture script](../godot/tests/boarding_views.gd) also runs against an unchanged disposable copy of the earlier project. It bypasses normal saves. The earlier project needs its own output directory. Node handling checks passed. A [rendered assisted drive](../records/runs/engines/boarding/drive.log) reached the pier in 150 samples over 2,260 m. No browser regression, release build, deployment or hosted CI was run for this local change.
+
+## Compatibility and replay
+
+The old native build could accept Space and F within one simulation tick, saving a pending jump while driving. A test file created by the previous application scripts reproduced a vertical velocity of 3.8 m/s at zero lift, blocking exit indefinitely. The loader clears only the on-foot jump fields when the saved player is driving. The same old file then allowed F. The regression also exercises the rail-side exception above. No browser profile is read.
+
+To reproduce the silent 17.6-second preview set P to the built project, GODOT to the editor binary and OUT to a new empty directory. The capture uses two 60 Hz steps per image. The four shots use the actual gameplay camera with a cut to an angled approach between leaving and entering. Each driver retains two sips. This demonstrates the motion, not real-time performance.
+
+```sh
+"$GODOT" --path "$P" --audio-driver Dummy --script "$PWD/godot/tests/boarding_reel.gd" --quit-after 900 -- --capture-trial "$OUT"
+ffmpeg -framerate 30 -i "$OUT/%04d.jpg" -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart "$OUT/Boarding.mp4"
+```

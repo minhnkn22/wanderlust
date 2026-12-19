@@ -245,6 +245,13 @@ func controls():
 	g.press(KEY_F)
 	g.preset(1)
 	check(not g.boarding and g.driver_view, "preset")
+	# Original v1 could save the pending jump before the first walking tick.
+	g.vertical = 3.8
+	check(g.save_trip() and g.load_trip(), "old seated jump save")
+	check(g.vertical == 0 and g.lift == 0, "no jump while seated")
+	g.press(KEY_F)
+	check(not g.driving and g.boarding != null, "exit after old jump save")
+	g.preset(1)
 	old_rail_save()
 
 
