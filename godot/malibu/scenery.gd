@@ -5,6 +5,7 @@ const DATA = "res://data/"
 var world: Dictionary
 var textures := {}
 var materials := {}
+var reef_materials: Array[StandardMaterial3D] = []
 var tiles := {}
 var loaded := {}
 var all_sections := {}
@@ -42,15 +43,29 @@ func is_canopy(spec: Dictionary) -> bool:
 	return spec.kind == "canopy" or (spec.kind == "solid" and spec.vertex and
 		spec.alpha == 0.245 and not spec.unlit)
 
-func pack_canopies(state: GLTFState):
-	# GLTFDocument retains float colours until generate_scene packs them
-	# into RGBA8. Store the reciprocal multiplier in unused vertex alpha.
-	# Decode before interpolation. Coverage always comes from the atlas.
+func prepare_meshes(state: GLTFState):
 	for entry in state.get_meshes():
 		var mesh: ImporterMesh = entry.mesh
 		var mat := mesh.get_surface_material(0)
 		if not mat or not world.specs.has(mat.resource_name): continue
-		if not is_canopy(world.specs[mat.resource_name]): continue
+		var spec = world.specs[mat.resource_name]
+		if spec.kind == "coastalRock":
+			# Generate UV tangents on this scan alone, before generate_scene
+			# quantizes the geometry. ArrayMesh.regen_normal_maps packs twice.
+			assert(mesh.get_surface_count() == 1)
+			var rock := mesh.get_surface_arrays(0)
+			var flags := mesh.get_surface_format(0)
+			var tool := SurfaceTool.new()
+			tool.create_from_arrays(rock, Mesh.PRIMITIVE_TRIANGLES)
+			tool.generate_tangents()
+			rock[Mesh.ARRAY_TANGENT] = tool.commit_to_arrays()[Mesh.ARRAY_TANGENT]
+			mesh.clear()
+			mesh.add_surface(Mesh.PRIMITIVE_TRIANGLES, rock, [], {}, mat, "", flags)
+			continue
+		if not is_canopy(spec): continue
+		# GLTFDocument retains float colours until generate_scene packs them
+		# into RGBA8. Store the reciprocal multiplier in unused vertex alpha.
+		# Decode before interpolation. Coverage always comes from the atlas.
 		assert(mesh.get_surface_count() == 1)
 		var arrays := mesh.get_surface_arrays(0)
 		var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
@@ -119,6 +134,20 @@ func surface(mat):
 	mat.vertex_color_use_as_albedo = spec.vertex
 	mat.vertex_color_is_srgb = false
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	if spec.kind == "coastalRock":
+		# Three MeshStandardMaterial uses Lambert diffuse with GGX specular.
+		mat.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT
+		mat.texture_repeat = false
+		# Reduce direct glare and retain diffuse sky bounce in shaded facets.
+		# Reuse the occlusion-baked scan so cracks stay dark.
+		mat.metallic_specular = 0.12
+		mat.albedo_color = Color(0.83, 0.85, 0.88)
+		mat.emission_enabled = true
+		mat.emission_operator = BaseMaterial3D.EMISSION_OP_ADD
+		mat.emission_texture = texture(spec.map)
+		mat.emission = Color("93add4")
+		mat.emission_energy_multiplier = 0.0
+		reef_materials.append(mat)
 	if spec.map:
 		mat.albedo_texture = texture(spec.map)
 		mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
@@ -150,11 +179,13 @@ func model(id: String) -> Node3D:
 	var state = GLTFState.new()
 	var bytes = FileAccess.get_file_as_bytes(DATA+id+".glb.bin")
 	var flags := 0
-	if id == "cockpit" and world.specs.values().any(func(s): return s.map and s.get("normalMap")):
+	if id == "cockpit" and world.specs.values().any(
+		func(s): return s.kind == "solid" and s.map and s.get("normalMap")
+	):
 		flags = GLTFDocument.IMPORT_FLAG_GENERATE_TANGENT_ARRAYS
 	var err = doc.append_from_buffer(bytes, "", state, flags)
 	assert(err == OK, id)
-	pack_canopies(state)
+	prepare_meshes(state)
 	var root = doc.generate_scene(state)
 	root.name = id
 	for node in root.find_children("*","MeshInstance3D",true,false):
@@ -162,6 +193,10 @@ func model(id: String) -> Node3D:
 		for i in node.mesh.get_surface_count():
 			var mat = node.mesh.surface_get_material(i)
 			if mat:
+				var spec = world.specs.get(mat.resource_name)
+				if spec and spec.kind == "coastalRock":
+					# headlands.js receives shadows but casts none on this scan.
+					node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				node.set_surface_override_material(i, surface(mat))
 	return root
 
@@ -276,6 +311,12 @@ func station_lighting():
 func vector(a):
 	return Vector3(a[0],a[1],a[2])
 
+# Approximate diffuse sky and water bounce independently of nearby lamps.
+func update_rock_light(hour: float, rain: float):
+	var fill := smoothstep(5.0, 7.0, hour) * (1.0 - smoothstep(17.5, 19.0, hour))
+	for reef in reef_materials:
+		reef.emission_energy_multiplier = 0.03 * fill * (1.0 - 0.65 * rain)
+
 func animate(game,dt):
 	for pane in panes:
 		pane.visible = game.aperture < 1.0
@@ -283,6 +324,7 @@ func animate(game,dt):
 	apron.set_shader_parameter("rain",game.rain)
 	wheel_angle = fmod(wheel_angle-game.speed*dt/.356, TAU)
 	var night := maxf(smoothstep(16.8,19.2,game.hour),1.-smoothstep(5.,7.4,game.hour))
+	update_rock_light(game.hour, game.rain)
 	for lamp in lamps:
 		lamp.light_energy = (2.2 if lamp is SpotLight3D else 0.78) * night
 	for key in motion:

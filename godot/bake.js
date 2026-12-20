@@ -6,6 +6,7 @@ import { striping, highwayAsphalt, buildings } from '/src/environment.js'
 import { panes } from '/src/glazing.js'
 import { brush } from '/src/chaparral.js'
 import { surf } from '/src/tide.js'
+import reefNormal from '/src/assets/coast_rocks_02_n.webp?inline'
 const save = async (name, body) => {
   const r = await fetch('/bake/' + name, { method: 'POST', body })
   if (!r.ok) throw Error(name)
@@ -66,8 +67,14 @@ async function material(m, kind, vertex) {
   materials.set(key, mat)
   // The short-range clone shares the atlas and the rounded canopy normals.
   const canopy = vertex && m.map === brush.map
+  // The headlands reef has no vertex tint or custom UV transform. Identify
+  // the actual scan, independent of placement and material numbering.
+  const reef = kind === 'solid' && m.normalMap?.image?.src === reefNormal
+  if (reef) kind = 'coastalRock'
   const map =
-    kind === 'stripe' || kind === 'apron' ? null : await texture(m.map, canopy)
+    kind === 'stripe' || kind === 'apron'
+      ? null
+      : await texture(m.map, canopy || reef)
   specs[mat.name] = {
     kind: canopy ? 'canopy' : kind,
     map,
@@ -79,14 +86,14 @@ async function material(m, kind, vertex) {
     emission: m.emissive?.getHexString() || '000000',
     power: m.emissiveIntensity ?? 1,
   }
-  if (prefix === 'cab' && map && m.normalMap) {
-    // Upholstery and fascia use a single UV set for all three scans.
+  if ((prefix === 'cab' || reef) && map && m.normalMap) {
+    // Upholstery, fascia and the coastal rocks use a single UV set.
     // Flip V in geometry so Godot generates the binormal along Three’s +V.
     m.map.updateMatrix()
     for (const scan of [m.normalMap, m.roughnessMap].filter(Boolean)) {
       scan.updateMatrix()
       if (scan.flipY !== m.map.flipY || !scan.matrix.equals(m.map.matrix))
-        throw Error('Mismatched cabin UVs on ' + mat.name)
+        throw Error('Mismatched scan UVs on ' + mat.name)
     }
     Object.assign(specs[mat.name], {
       normalMap: await texture(m.normalMap, true),
@@ -94,6 +101,8 @@ async function material(m, kind, vertex) {
       roughnessMap: await texture(m.roughnessMap, true),
     })
   }
+  if (reef && (!map || !specs[mat.name].normalMap))
+    throw Error('Missing coastal rock scan on ' + mat.name)
   return mat
 }
 async function exportGroup(id, source, base, vehicle = false) {

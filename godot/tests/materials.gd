@@ -2,19 +2,57 @@ extends SceneTree
 # Compare glTF float inputs with actual ArrayMesh output before drawing.
 var scenery := preload("res://scenery.gd").new()
 var atlas: Texture2D
+var reef: StandardMaterial3D
 
 
 func _init():
 	quit(1)
 	scenery.world = JSON.parse_string(FileAccess.get_file_as_string("res://data/world.json"))
+	var rocks := OS.get_cmdline_user_args().has("--expect-rocks")
 	for spec in scenery.world.specs.values():
 		if spec.alpha == 0.31: assert(not scenery.is_canopy(spec), "palm")
+		if rocks and spec.kind == "coastalRock": continue
 		if not scenery.is_canopy(spec): spec.map = null
+	if rocks:
+		check_rocks("r53")
+		check_rocks("r61")
+		assert(scenery.reef_materials.size() == 1)
+		for hour in [12, 21]:
+			scenery.update_rock_light(hour, 0.0)
+			assert((reef.emission_energy_multiplier > 0) == (hour == 12))
 	check_cards("r53")
 	check_cards("-91_-21")
 	check_cabin()
 	scenery.free()
 	quit(0)
+
+
+func check_rocks(id: String):
+	var model := scenery.model(id)
+	var count := 0
+	var aligned := 0
+	for node in model.find_children("*", "MeshInstance3D", true, false):
+		var source = node.mesh.surface_get_material(0)
+		var mat = node.get_active_material(0)
+		if scenery.world.specs[source.resource_name].kind != "coastalRock":
+			assert(node.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
+			if mat is StandardMaterial3D: assert(not mat.normal_enabled)
+			continue
+		if not reef: reef = mat
+		assert(mat == reef and mat.normal_enabled and mat.normal_texture and mat.albedo_texture)
+		assert(mat.normal_scale == 1.0 and mat.roughness == 1.0 and mat.metallic == 0.0)
+		assert(mat.diffuse_mode == BaseMaterial3D.DIFFUSE_LAMBERT and not mat.texture_repeat)
+		assert(mat.cull_mode == BaseMaterial3D.CULL_DISABLED)
+		assert(mat.emission_texture == mat.albedo_texture and mat.emission_enabled)
+		assert(node.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		assert(not mat.disable_receive_shadows and not mat.next_pass)
+		assert(node.mesh.surface_get_array_len(0) == 3102)
+		assert(node.mesh.surface_get_array_index_len(0) == 3699 * 3)
+		aligned += check_binormal(node.mesh)
+		count += 1
+	assert(count > 0 and aligned > count * 500, "Missing scan or invalid tangents in " + id)
+	print(id, " coastal rocks ", count, ", aligned triangles ", aligned)
+	model.free()
 
 
 func check_cards(id: String):

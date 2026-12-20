@@ -58,7 +58,7 @@ CABIN_DETAIL = dict(dash=(60, 485, 260, 518), liner=(465, 60, 604, 95),
 # from bright buildings and the distant headland from open sky.
 COAST_DETAIL = {
     'pier': dict(near_slope=(215, 18, 427, 68), headland=(760, 98, 898, 129),
-                 jetty=(719, 204, 927, 222)),
+                 jetty=(719, 204, 927, 222), jetty_face=(1070, 219, 1160, 232)),
     'carbon': dict(headland=(869, 167, 946, 199), rock_face=(24, 277, 138, 380)),
 }
 

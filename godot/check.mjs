@@ -18,6 +18,8 @@ try {
       /\/music[12]\.bin$/.test(p) ||
       /\/(?:cab)?map\d+\.(?:webp|png)\.bin$/.test(p) ||
       p.endsWith('r53.glb.bin') ||
+      p.endsWith('r61.glb.bin') ||
+      /\/coast_rocks_02(_n)?\.webp\.bin$/.test(p) ||
       p.endsWith('-91_-21.glb.bin') ||
       p.endsWith('pacific.bin') ||
       p.endsWith('route.json') ||
@@ -72,7 +74,7 @@ try {
     ['vehicle_lights'],
     ['interior_light'],
     ['visual_light'],
-    ['materials', '--expect-scans'],
+    ['materials', '--expect-scans', '--expect-rocks'],
     ['handling'],
     ['traffic', '--matrix'],
     ['gameplay'],
