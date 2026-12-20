@@ -49,3 +49,7 @@ The [coordinator projection](../records/runs/engines/visual-parity/window-cleara
 ## Isolated Metal check
 
 Ran the [paired frame checks](../records/runs/engines/visual-parity/window-clearance/glass-only.json) on the c9d6259 pane with the previous camera before combining the lean revision. All 20 poses passed. The sampled forward mirror had zero changed pixels, and the tested strip had no tint or rain spill beyond the one-pixel MSAA fringe. The four open-window comparisons had no visible difference. The old [door edge](../records/runs/engines/visual-parity/window-clearance/shop-11-closed-door.webp) left a vertical band beside the pillar. The [fitted pane](../records/runs/engines/visual-parity/window-clearance/shop-11-closed-on.webp) carries rain through that band and clears it at [full opening](../records/runs/engines/visual-parity/window-clearance/shop-11-open-on.webp). Measurements use lossless source frames before WebP encoding.
+
+## Combined window check at 4d6fdc8
+
+Metal checks passed with the revised inward camera boxes and a one-pixel MSAA fringe around the projected new glass only. Independent review confirmed a painted pillar patch still fails. Steep downward exits can expose the collar briefly. The signed Mac comparison passed the rendered drive.

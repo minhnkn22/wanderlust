@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import sys
 
-from PIL import Image, ImageChops
+from PIL import Image, ImageChops, ImageFilter
 
 root = Path(sys.argv[1])
 
@@ -35,7 +35,9 @@ def outside_count(mask, pose, box):
         assert image.getbbox() == bounds, (pose, image.getbbox())
         assert image.histogram()[255] == (21498 if half else 67728)
         allowed = image.point(lambda v: 255 if v == 255 else 0)
-    remaining = ImageChops.subtract(mask, allowed)
+    # Match glass_clearance.py: a pixel-centre ray can miss a covered
+    # MSAA subsample on the silhouette. Restrict the fringe to one pixel.
+    remaining = ImageChops.subtract(mask, allowed.filter(ImageFilter.MaxFilter(3)))
     return remaining.histogram()[255] - remaining.crop(box).histogram()[255]
 
 
