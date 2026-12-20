@@ -81,7 +81,7 @@ async function material(m, kind, vertex) {
   }
   if (prefix === 'cab' && map && m.normalMap) {
     // Upholstery and fascia use a single UV set for all three scans.
-    // Flip image rows together, keeping the tangent frame in author UVs.
+    // Flip V in geometry so Godot generates the binormal along Three’s +V.
     m.map.updateMatrix()
     for (const scan of [m.normalMap, m.roughnessMap].filter(Boolean)) {
       scan.updateMatrix()
@@ -89,7 +89,6 @@ async function material(m, kind, vertex) {
         throw Error('Mismatched cabin UVs on ' + mat.name)
     }
     Object.assign(specs[mat.name], {
-      flipRows: m.map.flipY,
       normalMap: await texture(m.normalMap, true),
       normalScale: m.normalScale.x,
       roughnessMap: await texture(m.roughnessMap, true),
@@ -181,7 +180,7 @@ async function exportGroup(id, source, base, vehicle = false) {
         geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
       } else if (geo.attributes.uv && m.map) {
         const uv = geo.attributes.uv
-        const flip = m.map.flipY && !specs[mat.name].flipRows
+        const flip = m.map.flipY
         m.map.updateMatrix()
         for (let k = 0; k < uv.count; k++) {
           const v = new T.Vector2()

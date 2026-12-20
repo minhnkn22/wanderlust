@@ -34,7 +34,7 @@ manifest only transferred albedo. The [baker](../godot/bake.js) now retains
 the normal maps and scalar strengths from [upholstery](../src/upholstery.js)
 and [fascia](../src/fascia.js), plus the green roughness channel from packed
 leather and suede scans. All maps on one finish must share its UV transform.
-Flip rows together instead of reversing the tangent frame. Godot generates
+Flip V in the exported mesh and keep the original scan rows. Godot generates a binormal along decreasing V, so this preserves the source normal direction. Godot generates
 tangents only for a cockpit with normal maps. Original assets and [source
 notices](../DATA.md) are unchanged. No extra dependencies.
 
@@ -82,3 +82,5 @@ window lighting remain outside this transfer.
 ## Actual cabin refresh
 
 The CABIN_ONLY export ran against the browser source in a disposable Chrome profile. It produced eight normal-mapped material definitions. The assembled Godot import check found 26 meshes with normals and four using packed roughness, superseding the fixture counts. [Initial assembled comparison](../records/runs/engines/visual-parity/materials/report.json) uses the previous world cache with the updated cockpit, native canopy recovery, Pacific, vehicle lighting and terrain changes. All 15 captures were nonblank. The hillside region moved from a mean of 174.82 to 143.29 against 138.42 in Three.js. The visor and night mirrors still lack detail. The first render pass showed no change in the reported draw counts.
+
+Independent review identified inverted relief in the trial cache. The new export moves the vertical flip to mesh UVs. Regenerate cockpit.glb, cabin.json and all cabmap files together. The material test rejects intermediate flipRows metadata and checks binormal direction on well-aligned triangles. The refreshed export passed 35,172 triangle samples. The native runner now requires a refreshed cockpit cache.

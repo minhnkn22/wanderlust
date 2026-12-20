@@ -103,7 +103,7 @@ func sync_world(dt,instant):
 	pacific.sound.speed = abs(game.speed)
 	pacific.sound.aperture = game.aperture
 	pacific.update_world(game.camera,game.hour,game.rain)
-	vehicle_lights.update(game.driving, cabin.visible, pacific.daylight, game.rain)
+	vehicle_lights.update(game.driving or withdrawing, cabin.visible, pacific.daylight, game.rain)
 	if people: people.update_people(game,dt)
 
 func update_lamps(dt):

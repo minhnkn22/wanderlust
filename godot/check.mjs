@@ -16,6 +16,10 @@ try {
     filter: (p) =>
       p.endsWith('/data') ||
       /\/music[12]\.bin$/.test(p) ||
+      /\/(?:cab)?map\d+\.(?:webp|png)\.bin$/.test(p) ||
+      p.endsWith('r53.glb.bin') ||
+      p.endsWith('-91_-21.glb.bin') ||
+      p.endsWith('pacific.bin') ||
       p.endsWith('route.json') ||
       p.endsWith('world.json') ||
       p.endsWith('vehicle.glb.bin') ||
@@ -31,6 +35,8 @@ try {
     'music',
     'mirrors',
     'vehicle_lights',
+    'pacific',
+    'pacific_sound',
     'wipers',
     'windshield',
     'flow',
@@ -48,6 +54,7 @@ try {
     join(run, 'project.godot'),
     '[application]\nconfig/name="Malibu test ' + process.pid + '"\n',
   )
+  execFileSync(process.execPath, ['godot/tests/terrain.mjs'], { stdio: 'inherit' })
   for (const name of ['handling', 'traffic', 'wipers', 'parking']) {
     execFileSync(process.execPath, [
       'godot/tests/' + name + '.mjs',
@@ -59,6 +66,8 @@ try {
   })
   for (const [test, ...args] of [
     ['vehicle_lights'],
+    ['visual_light'],
+    ['materials', '--expect-scans'],
     ['handling'],
     ['traffic', '--matrix'],
     ['gameplay'],

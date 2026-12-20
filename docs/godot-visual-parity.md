@@ -30,3 +30,16 @@ A preliminary lighting trial left daylight paving near 214 against the browser's
 [Measurements](../records/runs/engines/visual-parity/lighting/report.json) cover the first combined pass before material import changes. The daylight hillside gain was raised from the isolated estimate of 0.53 to 0.65, moving the measured slope from 122 to 133 against 138 in the browser. The café slab gain remained at 0.65. Day and night paving measured 192 and 104 against 183 and 111. The sky and station checks passed. The [lighting-only trials](godot-visual-light.md) still showed a first reverse activation of 684 ms. Repeat performance checks on the final assembly.
 
 A six-level instrument light test on Metal put the wheel and door closest to their night references at energy 0.5. The final trial restricts interior bounce to the existing cabin layer, with a weaker cooler daylight fill. The [night view](../records/runs/engines/visual-parity/lighting/15444-21-normal-driver.webp) measures 19.5 on the wheel against 19.9 and 36.2 on the door against 37.8. The visor remains too dark at 5.5 against 19.9. The original mixed cabin box includes some road, so the comparison now also reports separate road, visor, wheel and door samples. All six broad RGB differences fell relative to 6f45de0. These are interim results. No overall visual or performance parity claim.
+
+## Combined timing
+
+On an Apple M2 with Godot 4.7.2 Forward+ Metal at 1280 × 720, run [visual_timing.gd](../godot/tests/visual_timing.gd) using --audio-driver Dummy and -- --capture-trial. Each fixed pose uses 45 warm-up draws and 240 timed post-draw intervals. Regular mirror scheduling remains active. There are no image readbacks in the timed interval. These are wall-clock samples from the generated project, not GPU timestamps or a driving benchmark.
+
+| Pose | [Previous p95, ms](../records/runs/engines/visual-parity/combined/baseline-timing.log) | [Combined p95, ms](../records/runs/engines/visual-parity/combined/candidate-timing.log) |
+| --- | ---: | ---: |
+| Driver at 14:00 | 15.63 | 16.68 |
+| Driver at 21:00 | 10.72 | 12.67 |
+| Pier | 15.50 | 14.75 |
+| Carbon Beach | 9.48 | 10.10 |
+
+The night driver run included one 133 ms maximum. One pass per build does not isolate the costs of light projection, shadows and additional terrain sampling. The existing stalls remain open. The [terrain changes](godot-visual-terrain.md) add dry-land samples. The [material changes](godot-visual-material.md) reuse existing meshes and the [lighting](godot-visual-light.md) uses the existing Pacific sky. No new assets or dependencies.

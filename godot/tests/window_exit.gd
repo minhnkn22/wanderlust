@@ -17,6 +17,7 @@ func run():
 		for lean in [false,true]:
 			g.character=key
 			g.preset(1)
+			g.hour = 21.0
 			g.press(KEY_L if lean else KEY_K,lean)
 			for i in 130: g.step(1./60)
 			g.refresh()
@@ -30,6 +31,10 @@ func run():
 				scene.sync_world(1./60,false)
 				if not scene.cabin.visible or scene.car_model.visible or not scene.pacific.sound.cabin or not g.camera.transform.is_equal_approx(start):
 					push_error("Cabin changed before arm withdrawal: "+key)
+					quit(1)
+					return
+				if not scene.vehicle_lights.bounce.visible or not scene.vehicle_lights.beam.visible:
+					push_error("Lights switched off during withdrawal")
 					quit(1)
 					return
 				if not scene.windshield.visible or scene.windshield.drawn != g.wipers.angle:

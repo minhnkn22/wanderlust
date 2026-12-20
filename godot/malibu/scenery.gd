@@ -120,15 +120,14 @@ func surface(mat):
 	mat.vertex_color_is_srgb = false
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	if spec.map:
-		var flip_rows: bool = spec.get("flipRows", false)
-		mat.albedo_texture = texture(spec.map, flip_rows)
+		mat.albedo_texture = texture(spec.map)
 		mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 		if spec.get("normalMap"):
 			mat.normal_enabled = true
-			mat.normal_texture = texture(spec.normalMap, flip_rows)
+			mat.normal_texture = texture(spec.normalMap)
 			mat.normal_scale = spec.normalScale
 		if spec.get("roughnessMap"):
-			mat.roughness_texture = texture(spec.roughnessMap, flip_rows)
+			mat.roughness_texture = texture(spec.roughnessMap)
 			mat.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
 	if spec.alpha > 0:
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR

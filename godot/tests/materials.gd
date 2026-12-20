@@ -59,6 +59,7 @@ func check_cabin():
 	var model := scenery.model("cockpit")
 	var normals := 0
 	var packed_maps := 0
+	var aligned := 0
 	for node in model.find_children("*", "MeshInstance3D", true, false):
 		var mat = node.get_active_material(0)
 		var spec = cabin.specs[mat.resource_name]
@@ -66,11 +67,41 @@ func check_cabin():
 		assert(mat.normal_enabled and mat.normal_texture and mat.albedo_texture)
 		assert(is_equal_approx(mat.normal_scale, spec.normalScale))
 		assert(node.mesh.surface_get_arrays(0)[Mesh.ARRAY_TANGENT] != null)
+		assert(not spec.get("flipRows", false), "Re-export cockpit with geometry UV flip")
+		aligned += check_binormal(node.mesh)
 		normals += 1
 		if spec.get("roughnessMap"):
 			assert(mat.roughness_texture and mat.roughness_texture_channel == BaseMaterial3D.TEXTURE_CHANNEL_GREEN)
 			packed_maps += 1
 	if OS.get_cmdline_user_args().has("--expect-scans"):
 		assert(normals > packed_maps and packed_maps >= 4, "refresh the cockpit")
+	if normals: assert(aligned > 0)
+	print("Aligned triangles ", aligned)
 	print("Cockpit meshes with normals ", normals, ", with roughness maps ", packed_maps)
 	model.free()
+
+
+# Godot generates the binormal along decreasing exported V. That must
+# correspond to increasing Three.js V for the original unflipped scans.
+func check_binormal(mesh: Mesh) -> int:
+	var arrays := mesh.surface_get_arrays(0)
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT]
+	var measured := 0
+	for k in range(0, indices.size(), 3):
+		var i := indices[k]
+		var j := indices[k+1]
+		var l := indices[k+2]
+		var a := uv[j] - uv[i]
+		var b := uv[l] - uv[i]
+		if absf(a.cross(b)) < 1e-9: continue
+		var source_v := ((points[j]-points[i])*b.x - (points[l]-points[i])*a.x) / a.cross(b)
+		var t := Vector3(tangents[4*i], tangents[4*i+1], tangents[4*i+2])
+		var alignment := normals[i].cross(t).dot(source_v.normalized()) * tangents[4*i+3]
+		if absf(alignment) < 0.99: continue
+		assert(alignment > 0.0, "Inverted normal map V")
+		measured += 1
+	return measured
