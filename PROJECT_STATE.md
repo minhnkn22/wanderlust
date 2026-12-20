@@ -7,6 +7,8 @@
 
 ## Native Malibu One trial
 
+The [coastal trial](docs/godot-coastal-depth.md) adds surveyed relief and directional haze. The previous game remains the latest package until combined visual, motion, cost and independent checks finish.
+
 [Character entry tests](docs/godot-crew-activation.md) now cover walking and waiting for all 12 residents. The early binding experiment left the long pauses unresolved and is excluded from the runtime.
 
 [One heavily traced wet drive](docs/godot-crew-activation.md#one-traced-wet-drive) linked Nico and Lou's slow entries to swap faults on the thread updating them. Two Metal fence timeouts limit the comparison with normal play.

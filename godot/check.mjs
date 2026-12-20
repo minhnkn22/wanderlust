@@ -55,6 +55,10 @@ try {
     '[application]\nconfig/name="Malibu test ' + process.pid + '"\n',
   )
   execFileSync(process.execPath, ['godot/tests/terrain.mjs'], { stdio: 'inherit' })
+  execFileSync(process.execPath, [
+    'godot/tests/coastal_depth.mjs',
+    join(run, 'data', 'pacific.bin'),
+  ], { stdio: 'inherit' })
   for (const name of ['handling', 'traffic', 'wipers', 'parking']) {
     execFileSync(process.execPath, [
       'godot/tests/' + name + '.mjs',

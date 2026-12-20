@@ -2,7 +2,7 @@
 
 ## Owner backlog · 20 December 2026
 
-**Coastal depth · 20 December · In progress.** The [next comparison](docs/godot-visual-parity.md#coastal-depth) uses 8fe2a3a. Astra owns the distant ridge and dusk haze pass with exclusive Metal access. A second headless task is investigating shoreline rock materials. Combine both on feat/native-coastal-depth, check surf motion, driving, cabin and cost, then obtain one independent review before a separate package.
+**Coastal depth · 20 December · In progress.** The [next comparison](docs/godot-visual-parity.md#coastal-depth) uses 8fe2a3a. The [ridge and haze changes](docs/godot-coastal-depth.md) are integrated. The GPU is free. The shoreline rock investigation is still open. Combine both on feat/native-coastal-depth, check surf motion, driving, cabin and cost, then obtain one independent review before a separate package.
 
 **Pier resident pauses · Trace complete, ordinary gameplay unresolved.** [Thread evidence](docs/godot-crew-activation.md#one-traced-wet-drive) links 99.3% of Nico’s update and 98.7% of Lou’s to swap faults in one heavily instrumented drive. All 22 file-backed faults were in Godot executable code. Two Metal timeouts and 54 long frames limit inference. Keep the controller unchanged. If investigating again, measure residency under normal load before proposing a runtime fix.
 

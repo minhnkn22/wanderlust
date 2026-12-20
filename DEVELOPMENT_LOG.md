@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 20 December · Ridge depth checkpoint
+
+Integrated af8918b and registered the Pacific survey check. The [coordinator rerun](docs/godot-coastal-depth.md#coordinator-rerun) reproduced both coastal improvements and surf motion. No package, browser or save changes.
+
 ## 20 December · Owner requests at 11:00 ICT
 
 Visual parity remains partial. The 8fe2a3a comparison and private web entry passed rechecks. Started [coastal depth](docs/godot-visual-parity.md#coastal-depth) with separate near and distant sample regions. Preserved the existing report output and verified all 15 baseline views. No runtime or player data changes. The [backlog](HANDOFF.md) tracks stalled work.
