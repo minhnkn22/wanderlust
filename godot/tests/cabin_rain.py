@@ -19,6 +19,26 @@ def delta(label, variant="base"):
     return ImageChops.lighter(r, ImageChops.lighter(g, b)).point(lambda x: 255 if x >= 4 else 0)
 
 
+def outside_count(mask, pose, box):
+    # Only the added glass inside the unobstructed ray mask is eligible.
+    # Keep the original test unchanged for old captures without these files.
+    outside = mask.histogram()[255] - mask.crop(box).histogram()[255]
+    if pose not in ("Driver", "half", "closed") or not outside:
+        return outside
+    half = pose == "half"
+    path = root / ("glass-half.png" if half else "glass-closed.png")
+    if not path.exists():
+        return outside
+    with Image.open(path) as image:
+        assert image.mode == "L" and image.size == mask.size
+        bounds = (393, 423, 492, 678) if half else (360, 38, 501, 678)
+        assert image.getbbox() == bounds, (pose, image.getbbox())
+        assert image.histogram()[255] == (21498 if half else 67728)
+        allowed = image.point(lambda v: 255 if v == 255 else 0)
+    remaining = ImageChops.subtract(mask, allowed)
+    return remaining.histogram()[255] - remaining.crop(box).histogram()[255]
+
+
 def compare(site):
     # Keep the fixed seat, B-pillar, roof trim and hatch headrests outside
     # these bounds. Looking down still shows a sliver of glass at top left.
@@ -40,7 +60,7 @@ def compare(site):
         label = f"{site}-{pose}"
         mask = delta(label)
         total = mask.histogram()[255]
-        outside = total - mask.crop(box).histogram()[255]
+        outside = outside_count(mask, pose, box)
         assert outside <= 5, (label, outside, mask.getbbox())
         assert total > 1000 or pose == "down", (label, total)
         counts[pose] = {"changed": total, "outside": outside}

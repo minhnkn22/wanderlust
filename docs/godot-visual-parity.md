@@ -119,3 +119,9 @@ The [headless checks](../records/runs/engines/visual-parity/cabin-rain/drift.log
 Use the [02d517f frames](../records/runs/engines/visual-parity/cabin-rain) and compare the actual opening when fully raised, midway, fully open and reversing direction. The old wet-driver box starts at x=465, excluding part of the missing glass. Before allowing any new wet pixels left of that line, require an independent same-pose glass silhouette, and keep negative checks on the pillar, headliner and open air. The camera pass must preserve reach, wheel, door and visibility checks for both drivers.
 
 The expanded [exit test](../godot/tests/window_exit.gd) uses --capture-trial followed by an existing output directory on Metal or --verify on a headless run. [Baseline](../records/runs/engines/visual-parity/window-clearance/baseline.log) at Moonbucks and the pier held the cabin for 35 ticks from the sill and 70 from a lean. The pier cases look toward the side window and back into the cabin. Glass remained lowered and the wet layer remained hidden through withdrawal. Headless checks cannot establish visual clearance.
+
+### Glass boundary check
+
+The cabin rain comparison keeps the old rectangle and five-pixel tolerance. For the driver-side closed and half-lowered views only, the new test subtracts fully white pixels from the independent unobstructed glass mask before counting out-of-bounds changes. It verifies the expected size, occupied bounds and white count. The full-open, lean, pillar and other controls are unchanged. Generate glass-closed.png and glass-half.png alongside the new frame pairs before running cabin_rain.py. Without masks, the original checks apply.
+
+Both old and revised scripts returned identical counts on the same pre-change PNGs. The shop dry count from this scratch set was zero versus one in the previously committed report. Both are below tolerance. Testing the new masked area awaits the integrated glass geometry.
