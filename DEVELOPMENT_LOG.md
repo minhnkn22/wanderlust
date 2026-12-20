@@ -477,3 +477,7 @@ Audited seven Santa Monica and Malibu views and ranked the weak points. Added a 
 ### Future entries
 
 Add the milestone, implementation decisions, source and rights notes, repeatable checks, remaining gaps and release tag when applicable. Keep original evidence intact. A failing run documents an iteration, and the milestone entry should identify the final result.
+
+### Coastal light comparison · ca4a8c9
+
+The signed Mac package, 15 matched captures, ten-pair comparison, fixed-step film and both wet arrivals are complete. The 27-entry native suite passed before the final sun correction. Both lighting modes were checked again after it. The [run record](docs/native-light.md) retains the rejected shadows and a Metal timeout. Do not promote as a performance release.

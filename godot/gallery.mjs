@@ -19,9 +19,12 @@ const scenes = [
   ['15444-21-normal-driver', 'Night drive'],
 ]
 const baseline = process.argv[4] || 'records/runs/engines/visual-parity/baseline'
+const nativePass = process.argv.includes('--native')
+if (nativePass)
+  scenes.unshift(['rain', 'Wet highway'], ['front', 'Golden hour'], ['coast', 'Coast road'], ['bench', 'Pier bench'])
 const images = scenes.map(([id, title]) => ({
   title,
-  before: original(id),
+  before: nativePass ? null : original(id),
   previous: asImage(join(baseline, id + '.webp')),
   after: asImage(join(process.argv[2], id + '.webp')),
 }))
@@ -32,7 +35,7 @@ nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}select,button{font:in
 </style>
 <nav aria-label="Choose a view"></nav>
 <figure><img id="native" alt="Native Godot rendering"><img id="web" alt="Three.js rendering"><div id="edge"></div></figure>
-<label><select aria-label="Left reference"><option value="before">Three.js</option><option value="previous">Previous Godot</option></select><input aria-label="Comparison divider" type="range" value="50" min="0" max="100">Current Godot</label>
+<label><select aria-label="Left reference">${nativePass ? '' : '<option value="before">Three.js</option>'}<option value="previous">Previous Godot</option></select><input aria-label="Comparison divider" type="range" value="50" min="0" max="100">Current Godot</label>
 <small>Move the divider right for the selected reference or left for Godot. Camera position, aim and field of view match. Actors, wave phase, display resolution and lighting can differ.</small>
 <script>
 const shots=${JSON.stringify(images)}
@@ -50,5 +53,6 @@ function choose(index){
 shots.forEach(({title},i)=>{const b=document.createElement('button');b.textContent=title;b.onclick=()=>choose(i);nav.append(b)})
 slider.oninput=()=>{document.getElementById('edge').style.left=slider.value+'%';document.getElementById('web').style.clipPath='inset(0 '+(100-slider.value)+'% 0 0)'}
 choose(0)
+slider.oninput()
 </script></html>`
 writeFileSync(process.argv[3], html)

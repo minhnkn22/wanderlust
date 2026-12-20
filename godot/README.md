@@ -76,3 +76,9 @@ mkdir -p "$OUT/waves" "$OUT/counter"
 | Prepare before driving | 123.72 s | 7,440 | 20.30 ms | 116 ms | 2 |
 
 The second run spent 8.95 seconds preparing the 175 sections before driving. The OS reported a peak memory footprint of 1,569,343,072 bytes. The playable edition uses that policy only for this finite stretch. It is not suitable for preloading California. The native assist follows traffic more conservatively and took longer than the prior browser run. Matching route length alone cannot establish parity. Earlier [rendered samples](../records/runs/engines/malibu/render.log) and [controller tests](../records/runs/engines/malibu/native-checks.log) are separate from the timing evidence.
+
+## Coastal lighting
+
+The native Forward+ build uses screen-space reflections and indirect lighting by default. On a slower Mac, quit the app and launch its executable with `-- --economy` to keep the same weather, surface textures, contact shading and sky reflections while skipping those two effects. This setting is per launch and leaves saved trips unchanged. See [the native art direction and measured costs](../docs/native-light.md).
+
+For a tour, use C to compare the cockpit and exterior, V for rain, L to change time and G for the pier trip. The comparison reel uses controlled camera motion at a fixed time step. It cannot show frame pacing.

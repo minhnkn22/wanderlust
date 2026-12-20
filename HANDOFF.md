@@ -1,5 +1,7 @@
 # Handoff · people and reference region
 
+The ca4a8c9 Mac comparison is in `~/Wanderlust-native/Light-ca4a8c9`. Both pier drives arrived but intermittent stalls and one Metal timeout remain unresolved. See [evidence](docs/native-light.md).
+
 ## Native art direction · 20 December
 
 The automation stays paused. Window clearance was packaged at 4d6fdc8 and cleared by review with the silhouette test correction in 4c1df3d. The next visual work follows [native art direction](docs/native-light.md). The prior pending assembly note below is historical.

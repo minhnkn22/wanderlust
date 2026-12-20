@@ -1,5 +1,7 @@
 # Wanderlust · Project state
 
+The ca4a8c9 Mac comparison is in `~/Wanderlust-native/Light-ca4a8c9`. Both pier drives arrived but intermittent stalls and one Metal timeout remain unresolved. See [evidence](docs/native-light.md).
+
 ## Native coastal lighting · 20 December
 
 Godot is the chosen foundation. The first material and light pass runs on the existing 2.9 km slice. See [art direction](docs/native-light.md). The California browser game remains separate.
