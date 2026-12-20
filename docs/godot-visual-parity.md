@@ -97,3 +97,5 @@ node godot/gallery.mjs "$VIEWS" "$VIEWS/Compare.html" "$base"
 ```
 
 The self-comparison matched every sampled region and all 15 draw and primitive counts. Omitting --coast still reproduces the previous night report byte for byte with the cabin baseline.
+
+The [fresh 8fe2a3a timing baseline](../records/runs/engines/visual-parity/coastal-depth/baseline.log) used a disposable copy of the generated project and the standard visual_timing.gd procedure. Pier and Carbon p95 were 14.55 and 9.17 ms. The two driver views measured 15.86 and 12.74 ms. Repeat the same four poses after assembly. These fixed-view samples do not establish frame pacing in motion.
