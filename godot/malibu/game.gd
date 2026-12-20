@@ -7,6 +7,8 @@ const Hud = preload("hud.gd")
 const Wipers = preload("wipers.gd")
 
 var boarding: Boarding
+var withdrawal_look := Vector2.ZERO
+var withdrawal_start := 0.0
 var board_clip: Dictionary
 var pedestrian: bool:
 	get:
@@ -280,6 +282,10 @@ func board():
 		if not door_clear(landing):
 			notify("Driver’s door blocked · leave more space on the left")
 			return
+		# An inward or downward gaze must come back with the shoulders.
+		# The normal outward view can stay fixed until the door opens.
+		withdrawal_look = Vector2(yaw, pitch)
+		withdrawal_start = reach if sin(yaw + 0.58 * lean) < 0 or pitch < -0.2 else 0.0
 		assist = false
 		rest = Rest.WHEEL
 		speed = 0
@@ -678,30 +684,51 @@ func look(dx: float, dy: float):
 	pitch = clampf(pitch - dy, -1.25, 1.25)
 
 
+# Car-local metres. As the driver turns in, lead with the chin before
+# drawing the eye back over the near shoulder. Keep the outside road view.
+func lean_eye(seat: Vector3, turn: float, tilt: float) -> Vector3:
+	var gaze := Motor.forward(turn)
+	var inward := smoothstep(-0.18, 0.85, gaze.x)
+	var outside := Vector3(-1.145, 1.425, 0.132)
+	var over := Vector3(-0.90, 1.47, -0.023 + 0.13 * gaze.z)
+	var target := outside.lerp(over, inward)
+	target.z = lerpf(outside.z, over.z, smoothstep(-0.52, 0.1, gaze.x))
+	var eye := seat.lerp(target, lean)
+	# Fit the shared collar arc from DriveSill through DriveReach to
+	# DriveLean. Looking down pivots around it, clear of the headrest.
+	var neck := Vector3(-0.394, 1.18, 0.18).lerp(Vector3(-0.798, 1.302, 0.022), lean)
+	neck.y += 0.019 * sin(PI * lean)
+	var down := smoothstep(0.0, 1.4, -tilt)
+	var orbit := neck + Vector3.UP * 0.15 + gaze * (0.125 + 0.125 * down)
+	orbit.z = minf(orbit.z, 0.22 + 0.09 * smoothstep(0.5, 0.8, lean))
+	var onset := lerpf(0.22, 0.09 - 0.16 * inward, lean)
+	return eye.lerp(orbit, smoothstep(0.0, 0.28, lean) * smoothstep(onset, 1.05, -tilt))
+
+
+func driver_camera(look: Vector2) -> Transform3D:
+	var turn := look.x + 0.58 * lean
+	var at := Road.vector(route.vehicle.eye)
+	var back := (1 - cos(look.x)) * 0.5
+	var left := sin(look.x)
+	var over := smoothstep(0.25, 0.75, back) * smoothstep(0, 0.32, left)
+	at += Vector3(
+		back * 0.376 - 0.09 * left - 0.58 * over * left * back,
+		0.115 * over,
+		0.12 * over - back * 0.061
+	)
+	var tilt := look.y - lerpf(0.168, 0.145, lean)
+	if lean > 0:
+		at = lean_eye(at, turn, tilt)
+	var angles := Vector3(tilt, car.rotation.y + turn, 0)
+	return Transform3D(Basis.from_euler(angles), car.transform * at)
+
+
 func refresh():
 	var angle := yaw + (car.rotation.y if driving else 0.0)
 	var eye := feet + Vector3.UP * (1.14 if seated else 1.615)
 	var tilt := pitch
 	camera.fov = 66
-	if driver_view:
-		var at := Road.vector(route.vehicle.eye)
-		var back := (1 - cos(yaw)) * 0.5
-		var left := sin(yaw)
-		var over := smoothstep(0.25, 0.75, back) * smoothstep(0, 0.32, left)
-		at += Vector3(
-			back * 0.376 - 0.09 * left - 0.58 * over * left * back,
-			0.115 * over,
-			0.12 * over - back * 0.061
-		)
-		if lean > 0:
-			var inward := smoothstep(0, 1, -sin(yaw + 0.58))
-			var outside := Vector3(-1.145, 1.425, 0.132) + Vector3(0.039, 0.043, -0.162) * inward
-			at = at.lerp(outside, lean)
-			at.y -= 0.115 * sin(PI * lean)
-			angle += 0.58 * lean
-		eye = car.transform * at
-		tilt -= lerpf(0.168, 0.145, lean)
-	elif driving:
+	if driving and not driver_view:
 		var distance := 7.6 + minf(0.78, absf(speed) * 0.019)
 		var height := 2.91
 		tilt -= 0.127
@@ -717,7 +744,7 @@ func refresh():
 		eye = car.position - Motor.forward(angle) * distance * cos(orbit)
 		eye.y = maxf(0.26, height - distance * sin(orbit))
 		camera.fov = 61
-	elif not first_person:
+	elif not driving and not first_person:
 		camera.fov = 59
 		var focus := feet + Vector3.UP * (0.91 if seated else 1.18)
 		var reach := 1.99 if seated else 3.28
@@ -742,8 +769,11 @@ func refresh():
 		):
 			eye += bias
 		eye.y = maxf(feet.y + 0.32, eye.y)
-	camera.position = eye
-	camera.rotation = Vector3(tilt, angle, 0)
+	if driver_view:
+		camera.transform = driver_camera(Vector2(yaw, pitch))
+	else:
+		camera.position = eye
+		camera.rotation = Vector3(tilt, angle, 0)
 	if not driving and not seated and not first_person and absf(foot_s - road.shop_s) < 5:
 		# Ease past the receiving shoulder on approach. Turning away
 		# hands the entire view back to the normal walking boom.
@@ -757,6 +787,9 @@ func refresh():
 			side.basis = Basis(Vector3.UP, turn) * side.basis * Basis(Vector3.RIGHT, pitch + 0.11)
 			camera.transform = camera.transform.interpolate_with(road.shop * side, weight)
 	if boarding:
+		if boarding.cockpit and withdrawal_start > 0 and reach > 0:
+			var remaining := smoothstep(0, withdrawal_start, reach)
+			boarding.from = driver_camera(Vector2(withdrawal_look.x, withdrawal_look.y * remaining))
 		boarding.camera(self)
 	hud.visible = not capture
 	if hud.visible:

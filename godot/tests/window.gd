@@ -171,9 +171,18 @@ func interactions():
 	check(g.reach == reached and g.window_down, "pause")
 	g.press(KEY_ESCAPE)
 	check(g.save_trip() and g.load_trip() and g.lean == 1, "lean restore")
+	# Mouse dx is subtracted. Check both sides of the rearward turn.
+	g.look(-2.5, 0.1)
+	sync()
+	var outward := g.car.transform.affine_inverse() * g.camera.transform
+	check(is_equal_approx(g.yaw, 2.5) and outward.basis.z.x > 0 and outward.basis.z.z < -0.95, "look out and back")
+	check(g.camera.transform.is_finite() and g.car.to_local(g.camera.position).x < -1.1, "outside eye")
+	g.look(2.5, -0.1)
 	g.look(2.5, 0.1)
 	sync()
-	check(g.camera.transform.is_finite() and g.car.to_local(g.camera.position).x < -1.1, "look back")
+	var inward := g.car.transform.affine_inverse() * g.camera.transform
+	check(is_equal_approx(g.yaw, -2.5) and inward.basis.z.x < -0.9 and inward.basis.z.z < -0.3, "look into cabin")
+	check(inward.is_finite() and inward.origin.x > -0.91 and inward.origin.x < -0.81 and inward.origin.y > 1.44, "eye over shoulder")
 	g.press(KEY_C)
 	sync()
 	check(not g.driver_view and people.player.head[0].visible, "external camera")

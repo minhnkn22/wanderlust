@@ -1,0 +1,28 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 (Apple8)
+
+Prepared 175 sections in 3798 ms
+shop-pf-out (-1.144989, 1.425, 0.132019) calls=88 primitives=765312
+shop-pf-turn (-0.779083, 1.453032, -0.141785) calls=739 primitives=605584
+shop-pf peak turn step=0.01247340533882
+shop-pf-in (-0.893311, 1.46947, -0.028259) calls=1968 primitives=846830
+shop-pf-down (-0.637939, 1.454374, 0.006409) calls=2063 primitives=658998
+shop-pf-withdraw (-0.049347, 1.342389, 0.085327) calls=1233 primitives=965304
+shop-pm-out (-1.144989, 1.425, 0.132019) calls=88 primitives=764266
+shop-pm-turn (-0.779083, 1.453032, -0.141785) calls=739 primitives=604538
+shop-pm peak turn step=0.01247340533882
+shop-pm-in (-0.893311, 1.46947, -0.028259) calls=1968 primitives=845784
+shop-pm-down (-0.637939, 1.454374, 0.006409) calls=2063 primitives=657952
+shop-pm-withdraw (-0.049347, 1.342389, 0.085327) calls=1233 primitives=964258
+pier-pf-out (-1.144897, 1.425, 0.131958) calls=232 primitives=791170
+pier-pf-turn (-0.779114, 1.453032, -0.141724) calls=733 primitives=618286
+pier-pf peak turn step=0.01254671253264
+pier-pf-in (-0.89325, 1.46947, -0.02832) calls=1871 primitives=803209
+pier-pf-down (-0.637878, 1.454374, 0.00647) calls=2068 primitives=669494
+pier-pf-withdraw (-0.049316, 1.342389, 0.085327) calls=1232 primitives=982367
+pier-pm-out (-1.144897, 1.425, 0.131958) calls=232 primitives=790124
+pier-pm-turn (-0.779114, 1.453032, -0.141724) calls=733 primitives=617240
+pier-pm peak turn step=0.01254671253264
+pier-pm-in (-0.89325, 1.46947, -0.02832) calls=1871 primitives=802163
+pier-pm-down (-0.637878, 1.454374, 0.00647) calls=2068 primitives=668448
+pier-pm-withdraw (-0.049316, 1.342389, 0.085327) calls=1232 primitives=981321
