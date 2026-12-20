@@ -2,6 +2,8 @@
 
 ## Owner backlog · 20 December 2026
 
+**Ridge visibility · 20 December · In progress.** [Compiled survey changes](docs/godot-coastal-depth.md#ridge-visibility-follow-up) remove unused vertices and supply signed road distance. Astra owns the shader and exclusive Metal slot on its isolated checkout. Integrate only rangeShader from the worker in coastalDepth.mjs alongside the coordinator's mesh changes. Rebuild Pacific, test moving road and mirrors, check all 15 views, surf and timing against 1306c08, and obtain one independent review before packaging.
+
 **Coastal depth · 20 December · Packaged locally.** [Measured comparison](docs/godot-coastal-depth.md#combined-coastal-package--1306c08) and [rock shading](docs/godot-coastal-rock.md) in ~/Wanderlust-native/Native-1306c08. Both builders returned and Opus cleared the runtime. Investigate distant road and mirror occlusion from compressed ridge depth, softened dark rock detail, and two pauses above 100 ms on the real-time replay. Keep the browser and previous packages available.
 
 **Pier resident pauses · Trace complete, ordinary gameplay unresolved.** [Thread evidence](docs/godot-crew-activation.md#one-traced-wet-drive) links 99.3% of Nico’s update and 98.7% of Lou’s to swap faults in one heavily instrumented drive. All 22 file-backed faults were in Godot executable code. Two Metal timeouts and 54 long frames limit inference. Keep the controller unchanged. If investigating again, measure residency under normal load before proposing a runtime fix.
@@ -37,7 +39,7 @@
 - [Roadside surfaces and light](docs/malibu-roadside.md) are in PR #11 and the native experiment. Opus cleared 95a07e9. Browser regression and isolated build and standalone drive passed. The existing browser deployment was left intact while evaluating Godot.
 - Living town work remains open. Improve routines, recognition, interactions, motion and continuity, then replay the waterfront hotel to Moonbucks and pier trip across a restart.
 
-T3 coordination sweep `scheduled-task:command:mcp:18303fd1-ced2-4257-912c-3d0fa5294456:schedule-task:wanderlust-malibu-one-sweep-20261219` last checked 20 December at 11:00 ICT (04:00 UTC). Disable on completion or cancellation.
+T3 coordination sweep `scheduled-task:command:mcp:18303fd1-ced2-4257-912c-3d0fa5294456:schedule-task:wanderlust-malibu-one-sweep-20261219` last checked 20 December at 12:30 ICT (05:30 UTC). Disable on completion or cancellation.
 
 - **California Morning · 19 December 2026 · Verified in accelerated Chromium.** [One continuous drive](records/runs/california/fort-point.jsonl) reached Fort Point at 461 miles with one press of G. Two steered recoveries, no relocation. The later Malibu One run above supersedes these baseline faults.
 
@@ -45,13 +47,13 @@ T3 coordination sweep `scheduled-task:command:mcp:18303fd1-ced2-4257-912c-3d0fa5
 
 “yes. And lets get Astra on the rest” — PR #4 merged at `4e439dc`. PR #5 at `332936a` passed review, npm test, release build, live driving with both defaults and offline driving. [Hand evidence](lab/people.md#19-december-2026--food-and-shore-gear-after-pr-4) covers the driver's view, thumb contact on both defaults, Pismo promenade and fishing station, Pacific Grove paddle and both player casts. The later Malibu One set-down fixed the 12 cm reach gap in the sampled handoff.
 
-## Coordination · 20 December 2026, 11:00 ICT
+## Coordination · 20 December 2026, 12:30 ICT
 
-All previous callbacks returned. Opus cleared 8fe2a3a. Rechecked local ZIP, app signature, browser cabin lab, private entry, JS, CSS and icon. The [night report](records/runs/engines/visual-parity/night/report.json) reproduced exactly from retained captures. The [expanded crew suite](records/runs/engines/visual-parity/crew/suite.log) passed after packaging with no runtime change. The [heavy trace](docs/godot-crew-activation.md#one-traced-wet-drive) cannot explain ordinary performance. No new GPU profiling run this sweep.
+All prior callbacks returned. Opus cleared 1306c08. Its ZIP, signature, browser cabin tests and live private entry, JS, CSS and icon passed rechecks. The [15-view report](records/runs/engines/visual-parity/coast/report.json) reproduced exactly. The [surf](records/runs/engines/visual-parity/coast/shore.json) and [drive](records/runs/engines/visual-parity/coast/drive.log) results belong to the last package. No new browser or release job this sweep.
 
-- PRs #5–22 remain open at 332936a, 1eb1ac4, 3a5f530, a9522ae, 06385e2, bfde4bf, 95a07e9, 0eacabf, 819649c, b76d990, 110f8e2, 105dcdc, 2cdfc10, f6a1bc8, 6ebc09a, 92bbf60, 98f70b1 and 63eaba1. No hosted checks or unresolved review threads. Only #5 conflicts with main 22c3e14 in DEVELOPMENT_LOG.md. No merge or public release approved.
-- Distant terrain and rock shading are packaged. Day pillar, glass refraction, exterior blades, contact and normal-load profiling remain stalled behind the shared renderer and single Metal slot. Media expansion, town activities and wider travel remain deferred under the visual priority. Keep saves independent.
-- Both builders returned. Mini internal disk 17 GiB free, release volume 19 GiB, Air 3.9 GiB. No paid capacity. The sweep remains active.
+- PRs #5–23 remain open at 332936a, 1eb1ac4, 3a5f530, a9522ae, 06385e2, bfde4bf, 95a07e9, 0eacabf, 819649c, b76d990, 110f8e2, 105dcdc, 2cdfc10, f6a1bc8, 6ebc09a, 92bbf60, 98f70b1, 63eaba1 and cb44624. No hosted checks or unresolved review threads. Only #5 conflicts with main 22c3e14 in DEVELOPMENT_LOG.md. No merge or public release approved.
+- Ridge clipping is active. Day pillar, rock shadow detail, glass refraction, exterior blades, contact and normal-load profiling remain stalled behind the shared renderer and single Metal slot. Media expansion, town activities and wider travel are deferred under the visual priority. Keep saves independent.
+- One isolated builder plus coordinator CPU checks. Mini internal disk 12 GiB free, release volume 19 GiB, Air 4.3 GiB. No paid capacity. The sweep remains active.
 
 ## Historical handoff
 

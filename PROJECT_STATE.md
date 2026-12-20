@@ -7,6 +7,8 @@
 
 ## Native Malibu One trial
 
+The [ridge visibility pass](docs/godot-coastal-depth.md#ridge-visibility-follow-up) is in progress. Mesh compaction and signed road samples passed initial checks. The moving-view correction and combined review are pending.
+
 The latest local Mac comparison is [1306c08](docs/godot-coastal-depth.md#combined-coastal-package--1306c08) with surveyed ridges, dusk haze and [rock detail](docs/godot-coastal-rock.md). Two pauses above 100 ms occurred on the real-time drive. Far-object visibility and rock shadow detail remain open.
 
 [Character entry tests](docs/godot-crew-activation.md) now cover walking and waiting for all 12 residents. The early binding experiment left the long pauses unresolved and is excluded from the runtime.

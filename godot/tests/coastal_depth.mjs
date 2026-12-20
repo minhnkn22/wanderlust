@@ -59,11 +59,13 @@ for (let i = 0; i < count; ++i) {
   const [x, y, z] = positions.subarray(3 * i, 3 * i + 3)
   points.set(x + ',' + z, i)
   assert(Number.isFinite(y) && Number.isFinite(uv[2 * i]))
+  assert(Math.abs(uv[2 * i + 1]) <= 128, 'Invalid road clearance')
   assert(Math.abs(Math.hypot(...normals.subarray(3 * i, 3 * i + 3)) - 1) < 1e-6)
   assert(normals[3 * i + 1] > 0)
 }
 assert.equal(points.size, count)
 const used = new Set(indices)
+assert.equal(used.size, count, 'Unused vertices in the baked ridge mesh')
 for (let k = 0; k < indices.length; k += 6) {
   const cell = indices.subarray(k, k + 6)
   assert(cell.every((i) => i >= 0 && i < count))
@@ -82,6 +84,25 @@ const local = roadGrid(
 )
 for (const s of [15444, 17698]) {
   const { x, z } = along(s)
+  // On the interior of a straight survey segment the cross product gives
+  // signed distance directly. Check both sides, avoiding the corner joins.
+  const station = Math.floor(s / 100) * 100
+  const a = along(station)
+  const b = along(station + 100)
+  const length = Math.hypot(b.x - a.x, b.z - a.z)
+  const east = (b.x - a.x) / length
+  const south = (b.z - a.z) / length
+  const sides = new Set()
+  for (let i = 0; i < count; ++i) {
+    const dx = positions[3 * i] - a.x
+    const dz = positions[3 * i + 2] - a.z
+    const alongM = east * dx + south * dz
+    const acrossM = east * dz - south * dx
+    if (alongM < 12 || alongM > length - 12 || Math.abs(acrossM) > 80) continue
+    assert(Math.abs(uv[2 * i + 1] - acrossM) < 0.00001, 'Road offset mismatch')
+    sides.add(Math.sign(acrossM))
+  }
+  assert(sides.has(1) && sides.has(-1), 'Check both sides of the road')
   const cx = Math.round(x / 320) * 320,
     cz = Math.round(z / 320) * 320
   for (const near of [true, false]) {

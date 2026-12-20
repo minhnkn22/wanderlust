@@ -7,6 +7,29 @@ import { roadGrid } from '../src/roadSurvey.js'
 import ranges from '../src/data/ranges.json' with { type: 'json' }
 import coast from '../src/data/coastal.json' with { type: 'json' }
 
+// Same XZ sign convention as drivePath.project: positive toward the
+// inland side on the northbound survey. Keep enough range for a full cell.
+function roadDistance(path, x, z) {
+  let best = Infinity
+  let side = 1
+  for (let i = 1; i < path.length; i++) {
+    const a = path[i - 1]
+    const dx = path[i].x - a.x
+    const dz = path[i].z - a.z
+    const length2 = dx * dx + dz * dz
+    if (!length2) continue
+    const u = x - a.x
+    const v = z - a.z
+    const t = Math.min(1, Math.max(0, (u * dx + v * dz) / length2))
+    const distance2 = (u - t * dx) ** 2 + (v - t * dz) ** 2
+    if (distance2 < best) {
+      best = distance2
+      side = v * dx < u * dz ? -1 : 1
+    }
+  }
+  return side * Math.min(128, Math.sqrt(best))
+}
+
 export function coastalDepth(path) {
   const field = (name) =>
     inflateSync(readFileSync('src/assets/' + name + '.bin'))
@@ -41,7 +64,7 @@ export function coastalDepth(path) {
         y = height(i, j)
       const k = vertices.length / 3
       vertices.push(x, y, z)
-      uv.push(local.shoreGround(x, z) ?? y, 0)
+      uv.push(local.shoreGround(x, z) ?? y, roadDistance(path, x, z))
       const dx = height(i - 1, j) - height(i + 1, j),
         dz = height(i, j - 1) - height(i, j + 1)
       const length = Math.hypot(dx, 2 * spacing, dz)
@@ -54,6 +77,24 @@ export function coastalDepth(path) {
         indices.push(a, c, b, c, k, b)
     }
   }
+  // Water-only cells have no triangles. Keep boundary vertices shared with
+  // land, but don't ship the rest of the submerged grid to the renderer.
+  // Compact in survey order after computing normals from the full field.
+  const remap = new Int32Array(vertices.length / 3).fill(-1)
+  for (const i of indices) remap[i] = 0
+  let count = 0
+  for (let i = 0; i < remap.length; i++) {
+    if (remap[i] < 0) continue
+    remap[i] = count
+    vertices.copyWithin(count * 3, i * 3, i * 3 + 3)
+    normals.copyWithin(count * 3, i * 3, i * 3 + 3)
+    uv.copyWithin(count * 2, i * 2, i * 2 + 2)
+    count++
+  }
+  vertices.length = normals.length = count * 3
+  uv.length = count * 2
+  for (let i = 0; i < indices.length; i++) indices[i] = remap[indices[i]]
+
   return [
     new Float32Array(vertices),
     new Float32Array(normals),

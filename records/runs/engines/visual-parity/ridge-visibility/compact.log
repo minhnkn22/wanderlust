@@ -1,0 +1,13 @@
+15444 foothills 862 matched vertices
+15444 ranges 16579 matched vertices
+17698 foothills 815 matched vertices
+17698 ranges 16151 matched vertices
+28617 vertices 56396 triangles
+{
+  stations: 453,
+  samples: 14192037,
+  rings: 9090,
+  seams: 1752,
+  wet: 136,
+  triangles: [ 39896, 69160, 35876, 38748, 45772, 39458 ]
+}

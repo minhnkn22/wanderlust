@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 20 December · Owner requests at 12:30 ICT
+
+The [ridge follow-up](docs/godot-coastal-depth.md#ridge-visibility-follow-up) preserves all indexed geometry and adds the road offset for visibility work. The current release is unchanged. See the [backlog](HANDOFF.md) for remaining parity gaps.
+
 ## 20 December · Coastal depth package
 
 Opus cleared 1306c08. The [native comparison](docs/godot-coastal-depth.md#combined-coastal-package--1306c08) passed 15 captures, both surf checks, native regression and pier arrival. The real-time run had a lower p95 but a higher worst frame than the previous build. Recorded the additive fill and possible far-object occlusion. No browser or save changes.
