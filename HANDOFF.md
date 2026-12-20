@@ -2,7 +2,7 @@
 
 ## Owner backlog · 20 December 2026
 
-**Rain glass · 20 December · In progress.** [Wet-weather comparison](docs/godot-visual-parity.md#wet-weather-comparison) uses 15ac1fa. Astra owns cockpit refraction with the only Metal slot. The exterior wiper task is headless. Assemble on feat/native-rain-glass, run the two-site timing sequence and moving rain checks, then request one independent review before packaging.
+**Rain glass · 20 December · In progress.** [Wet-weather comparison](docs/godot-visual-parity.md#wet-weather-comparison) uses 15ac1fa. The [refraction rerun](docs/godot-rain-glass.md#coordinator-rerun) passed. The Metal slot is free. Exterior wiper work remains separate and headless. Assemble on feat/native-rain-glass, run the two-site timing sequence and moving rain checks, then request one independent review before packaging.
 
 **Ridge visibility · 20 December · Packaged locally.** The [combined comparison](docs/godot-ridge-visibility.md#combined-mac-comparison--15ac1fa) is in ~/Wanderlust-native/Native-15ac1fa. Opus cleared the runtime. The four-site Metal test recovered road and car samples. Low roadside walls and sightlines beyond 600 m remain uncertain. Real-time dry p95 was 21.74 ms with a 540 ms maximum. No browser or save changes.
 

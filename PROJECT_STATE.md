@@ -7,6 +7,8 @@
 
 ## Native Malibu One trial
 
+[Windshield refraction](docs/godot-rain-glass.md) is integrated on the rain branch. Opaque road detail refracts through droplets. Transparent scenery is excluded from the screen copy. Combined verification awaits exterior blade motion.
+
 The latest local Mac package is [15ac1fa](docs/godot-ridge-visibility.md#combined-mac-comparison--15ac1fa). All tagged road and vehicle samples survived the 52 turn poses. Distant wall occlusion and intermittent frame stalls remain open.
 
 The preceding Mac comparison is [1306c08](docs/godot-coastal-depth.md#combined-coastal-package--1306c08) with surveyed ridges, dusk haze and [rock detail](docs/godot-coastal-rock.md). Two pauses above 100 ms occurred on the real-time drive. Far-object visibility and rock shadow detail remain open.

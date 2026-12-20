@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 20 December · Windshield refraction checkpoint
+
+Integrated c005d5a. The [repeated two-stop Metal checks](docs/godot-rain-glass.md#coordinator-rerun) passed. Median wet frame intervals increased by about 0.8 ms. Exterior motion and assembled validation remain open. No release or save changes.
+
 ## 20 December · Owner requests at 14:00 ICT
 
 Verified the signed 15ac1fa build and browser assets. Began the [wet-weather pass](docs/godot-visual-parity.md#wet-weather-comparison). The timing script passed syntax only. No new runtime, package or save changes. The [backlog](HANDOFF.md) tracks remaining gaps.
