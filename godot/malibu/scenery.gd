@@ -11,8 +11,58 @@ var all_sections := {}
 var total_vertices := 0
 var terrain := ShaderMaterial.new()
 var apron := ShaderMaterial.new()
+var canopy_shader := Shader.new()
 
-func texture(file: String, flip_y := false) -> ImageTexture:
+# src/chaparral.js uses rounded, upward-facing normals on BOTH faces of
+# each crossed card. Keep them independent of front/back raster winding.
+const CANOPY := """
+shader_type spatial;
+render_mode cull_disabled, diffuse_lambert, specular_disabled;
+uniform sampler2D atlas : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
+uniform float cutoff;
+varying vec3 crown_normal;
+void vertex() {
+	crown_normal = MODELVIEW_NORMAL_MATRIX * NORMAL;
+	COLOR.rgb *= round(1.0 / COLOR.a);
+}
+void fragment() {
+	float fade = smoothstep(30.0, 149.0, length(VERTEX));
+	vec4 leaf = texture(atlas, UV, mix(-0.51, 0.14, fade));
+	ALBEDO = leaf.rgb * COLOR.rgb;
+	NORMAL = normalize(crown_normal);
+	ALPHA = min(1.0, leaf.a * (1.0 + 0.24 * fade));
+	ALPHA_SCISSOR_THRESHOLD = cutoff;
+}
+"""
+
+func is_canopy(spec: Dictionary) -> bool:
+	# Original v1 caches labelled both brush variants as solid. Only these
+	# lit, vertex-painted cards used the 0.245 cutoff (palm fans use 0.31).
+	if spec.map == null: return false
+	return spec.kind == "canopy" or (spec.kind == "solid" and spec.vertex and
+		spec.alpha == 0.245 and not spec.unlit)
+
+func pack_canopies(state: GLTFState):
+	# GLTFDocument retains float colours until generate_scene packs them
+	# into RGBA8. Store the reciprocal multiplier in unused vertex alpha.
+	# Decode before interpolation. Coverage always comes from the atlas.
+	for entry in state.get_meshes():
+		var mesh: ImporterMesh = entry.mesh
+		var mat := mesh.get_surface_material(0)
+		if not mat or not world.specs.has(mat.resource_name): continue
+		if not is_canopy(world.specs[mat.resource_name]): continue
+		assert(mesh.get_surface_count() == 1)
+		var arrays := mesh.get_surface_arrays(0)
+		var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+		for i in colors.size():
+			var tint := colors[i]
+			if tint.v > 1.0:
+				colors[i] = tint / ceilf(tint.v)
+		arrays[Mesh.ARRAY_COLOR] = colors
+		mesh.clear()
+		mesh.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, mat)
+
+func texture(file: String, flip_y := false, canopy := false) -> ImageTexture:
 	var key := file + "#flip" if flip_y else file
 	if not textures.has(key):
 		var image = Image.new()
@@ -20,6 +70,9 @@ func texture(file: String, flip_y := false) -> ImageTexture:
 		var status = image.load_png_from_buffer(bytes) if file.ends_with(".png") else image.load_webp_from_buffer(bytes)
 		assert(status == OK, file)
 		if flip_y: image.flip_y()
+		# Old canvas PNGs lost the transparent border colours. Refill them
+		# before mip generation without changing the cutout silhouette.
+		if canopy and file.ends_with(".png"): image.fix_alpha_edges()
 		image.generate_mipmaps()
 		textures[key] = ImageTexture.create_from_image(image)
 	return textures[key]
@@ -55,12 +108,28 @@ func surface(mat):
 	var spec = world.specs[key]
 	if spec.kind == "terrain": return terrain
 	if spec.kind == "apron": return apron
+	if is_canopy(spec):
+		if canopy_shader.code.is_empty(): canopy_shader.code = CANOPY
+		var leaves := ShaderMaterial.new()
+		leaves.shader = canopy_shader
+		leaves.set_shader_parameter("atlas", texture(spec.map, false, true))
+		leaves.set_shader_parameter("cutoff", spec.alpha)
+		materials[key] = leaves
+		return leaves
 	mat.vertex_color_use_as_albedo = spec.vertex
 	mat.vertex_color_is_srgb = false
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	if spec.map:
-		mat.albedo_texture = texture(spec.map)
+		var flip_rows: bool = spec.get("flipRows", false)
+		mat.albedo_texture = texture(spec.map, flip_rows)
 		mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		if spec.get("normalMap"):
+			mat.normal_enabled = true
+			mat.normal_texture = texture(spec.normalMap, flip_rows)
+			mat.normal_scale = spec.normalScale
+		if spec.get("roughnessMap"):
+			mat.roughness_texture = texture(spec.roughnessMap, flip_rows)
+			mat.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
 	if spec.alpha > 0:
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 		mat.alpha_scissor_threshold = spec.alpha
@@ -81,8 +150,12 @@ func model(id: String) -> Node3D:
 	var doc = GLTFDocument.new()
 	var state = GLTFState.new()
 	var bytes = FileAccess.get_file_as_bytes(DATA+id+".glb.bin")
-	var err = doc.append_from_buffer(bytes, "", state)
+	var flags := 0
+	if id == "cockpit" and world.specs.values().any(func(s): return s.map and s.get("normalMap")):
+		flags = GLTFDocument.IMPORT_FLAG_GENERATE_TANGENT_ARRAYS
+	var err = doc.append_from_buffer(bytes, "", state, flags)
 	assert(err == OK, id)
+	pack_canopies(state)
 	var root = doc.generate_scene(state)
 	root.name = id
 	for node in root.find_children("*","MeshInstance3D",true,false):
