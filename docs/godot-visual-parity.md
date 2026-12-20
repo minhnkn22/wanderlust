@@ -99,3 +99,9 @@ node godot/gallery.mjs "$VIEWS" "$VIEWS/Compare.html" "$base"
 The self-comparison matched every sampled region and all 15 draw and primitive counts. Omitting --coast still reproduces the previous night report byte for byte with the cabin baseline.
 
 The [fresh 8fe2a3a timing baseline](../records/runs/engines/visual-parity/coastal-depth/baseline.log) used a disposable copy of the generated project and the standard visual_timing.gd procedure. Pier and Carbon p95 were 14.55 and 9.17 ms. The two driver views measured 15.86 and 12.74 ms. Repeat the same four poses after assembly. These fixed-view samples do not establish frame pacing in motion.
+
+## Wet-weather comparison
+
+The reference is the 15ac1fa [gallery](../records/runs/engines/visual-parity/ridge-visibility/package). Compare rain with the original [browser glass](../src/rain.js) and [exterior blades](../src/coachMechanisms.js). Retain the existing 1,390 timing comparisons. Check preservation of the unobstructed road between drops, the swept area and dry glass. Check the dash, pillar and mirror edges for foreground bleed. Switch cameras during a sweep, while parked and through boarding. Verify rain under daylight and at night.
+
+Run [rain_timing.gd](../godot/tests/rain_timing.gd) on isolated copies of both generated projects with --audio-driver Dummy and -- --capture-trial. It uses the regular renderer with one 1/60 s simulation step per draw and 45 warm-up frames before each 240-frame sample. It reports dry, wet, exterior, return and cleared intervals at the café and pier. These stationary samples exclude first activation and do not replace the real-time wet drive. Only the syntax check has run so far.

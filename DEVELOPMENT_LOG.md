@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 20 December · Owner requests at 14:00 ICT
+
+Verified the signed 15ac1fa build and browser assets. Began the [wet-weather pass](docs/godot-visual-parity.md#wet-weather-comparison). The timing script passed syntax only. No new runtime, package or save changes. The [backlog](HANDOFF.md) tracks remaining gaps.
+
 ## 20 December · Ridge visibility package
 
 Integrated the road clearance and per-fragment depth change. The [assembled evidence](docs/godot-ridge-visibility.md#combined-mac-comparison--15ac1fa) covers independent review, all 15 app views, ordinary and tagged turns, surf, and dry arrival. One 540 ms stall remains unexplained. No browser release or profile changes.
