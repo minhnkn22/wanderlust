@@ -1,0 +1,10 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+1390 browser steps, max error 0.0, 5 poses × 46 parts, max gap in metres 0.0000005364418
+Constant speed, reverse and ten-minute drift transitions checked
+Dry, wet, pause, assist, window, boarding and v1 wiper checks passed
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Wet Auto to pier station 17697.4583731271, cycles 71
+Wet Auto to shop station 15444.53204446, cycles 74
+Shop and pier × 290 steps × 24 parts × 46 vertices, peak rad 1.51173575026854, max gap m 0.00000818421086

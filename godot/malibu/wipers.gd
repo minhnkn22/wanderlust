@@ -12,6 +12,12 @@ var wait := 0.0
 var park_age := 20.0
 var last_rate := 1.0
 var seconds := 0.0
+# Integrate the speed-dependent part of src/rain.js once per simulation
+# step. Changing speed must not rescale the entire history of a droplet.
+var wind_seconds := 0.0
+var front_travel: float:
+	get:
+		return -0.74 * seconds + 2.10 * wind_seconds
 var angle: float:
 	get:
 		return PARK + THROW * (1.0 - cos(phase))
@@ -19,6 +25,7 @@ var angle: float:
 
 func advance(dt: float, requested: int, rain: float, speed: float):
 	seconds += dt
+	wind_seconds += dt * minf(1.0, absf(speed) * 0.041)
 	if mode != requested:
 		mode = requested
 		wait = 0.0

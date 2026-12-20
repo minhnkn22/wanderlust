@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 20 December · Owner requests at 15:30 ICT
+
+Verified the c38abf1 archive, signature, 15-view report and private release files. Started [cabin rain and motion](docs/godot-visual-parity.md#cabin-glass-in-motion). The travel calculation passed a ten-minute simulation and both wiper suites. Shader integration, Metal and review remain open. No new package or profile changes. See [remaining requests](HANDOFF.md).
+
 ## 20 December · Wet windshield package
 
 Integrated the exterior rig with the refracting pane. Opus cleared 6b606fb. Expanded depth protection to 8 cm and reran all native gates, including the [wet drive and pixel checks](docs/godot-rain-glass.md#combined-package--c38abf1). Both sites passed the exterior sweep and return comparisons. The 435 ms pause is unresolved. No browser release or save changes.

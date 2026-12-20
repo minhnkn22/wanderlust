@@ -46,6 +46,26 @@ func compare(ref: Dictionary):
 		" poses × ", glass.parts.size(), " parts, max gap in metres ", gap)
 
 
+func travel():
+	var state := g.Wipers.new()
+	for speed in [0.0, 10.0, -10.0, 32.0]:
+		var steady := g.Wipers.new()
+		for i in 600:
+			steady.advance(DT, g.Wipers.OFF, 1, speed)
+		var wind := minf(1.0, absf(speed) * 0.041)
+		check(absf(steady.front_travel - 10 * lerpf(-0.74, 1.36, wind)) < 0.000001, "Steady drift")
+		check(absf(steady.wind_seconds - 10 * wind) < 0.000001, "Steady roof travel")
+	for i in 36000: state.advance(DT, g.Wipers.OFF, 1, 0)
+	for speed in [30.0, -30.0, 8.0, 0.0]:
+		var before := state.front_travel
+		var roof := state.wind_seconds
+		state.advance(DT, g.Wipers.OFF, 1, speed)
+		var wind := minf(1.0, absf(speed) * 0.041)
+		check(absf(state.front_travel - before - DT * lerpf(-0.74, 1.36, wind)) < 0.000001, "Late speed change")
+		check(absf(state.wind_seconds - roof - DT * wind) < 0.000001, "Late roof drift")
+	print("Constant speed, reverse and ten-minute drift transitions checked")
+
+
 func controls():
 	g.preset(1)
 	glass.sync(g.wipers, g.rain, g.speed)
@@ -124,6 +144,7 @@ func run():
 	check(glass.parts.size() == 46, "Bind both cached blades")
 	check(glass.mesh.surface_get_array_len(0) == 615, "Curved pane")
 	compare(JSON.parse_string(FileAccess.get_file_as_string("res://data/wipers.json")))
+	travel()
 	controls()
 	for slot in ["manual", "auto", "legacy"]:
 		DirAccess.remove_absolute(g.save_base + "." + slot)

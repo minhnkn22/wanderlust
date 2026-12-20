@@ -2,6 +2,8 @@
 
 ## Owner backlog · 20 December 2026
 
+**Cabin rain · 20 December · In progress.** The [next pass](docs/godot-visual-parity.md#cabin-glass-in-motion) extends rain beyond the front windshield. Astra has sole Metal access for the pane geometry and shader. The coordinator added and tested integrated travel. At assembly wire front_travel and wind_seconds to front and roof displacement, keeping instantaneous velocity for droplet shape. Use the current c38abf1 fixture, compare both stops, run the native suite and wet drive and obtain one combined independent review.
+
 **Rain glass · 20 December · Packaged locally.** [Refraction](docs/godot-rain-glass.md#combined-package--c38abf1) and [exterior blades](docs/godot-exterior-wipers.md#combined-metal-verification) are in ~/Wanderlust-native/Native-c38abf1 with Rain.mp4. Opus cleared 6b606fb. The subsequent 8 cm depth margin passed the native suite, Metal and package checks. Transparent objects cannot refract in this snapshot. One wet-drive frame took 435 ms. Both workers and reviewer returned.
 
 **Ridge visibility · 20 December · Packaged locally.** The [combined comparison](docs/godot-ridge-visibility.md#combined-mac-comparison--15ac1fa) is in ~/Wanderlust-native/Native-15ac1fa. Opus cleared the runtime. The four-site Metal test recovered road and car samples. Low roadside walls and sightlines beyond 600 m remain uncertain. Real-time dry p95 was 21.74 ms with a 540 ms maximum. No browser or save changes.
@@ -41,7 +43,7 @@
 - [Roadside surfaces and light](docs/malibu-roadside.md) are in PR #11 and the native experiment. Opus cleared 95a07e9. Browser regression and isolated build and standalone drive passed. The existing browser deployment was left intact while evaluating Godot.
 - Living town work remains open. Improve routines, recognition, interactions, motion and continuity, then replay the waterfront hotel to Moonbucks and pier trip across a restart.
 
-T3 coordination sweep `scheduled-task:command:mcp:18303fd1-ced2-4257-912c-3d0fa5294456:schedule-task:wanderlust-malibu-one-sweep-20261219` last checked 20 December at 14:00 ICT (07:00 UTC). Disable on completion or cancellation.
+T3 coordination sweep `scheduled-task:command:mcp:18303fd1-ced2-4257-912c-3d0fa5294456:schedule-task:wanderlust-malibu-one-sweep-20261219` last checked 20 December at 15:30 ICT (08:30 UTC). Disable on completion or cancellation.
 
 - **California Morning · 19 December 2026 · Verified in accelerated Chromium.** [One continuous drive](records/runs/california/fort-point.jsonl) reached Fort Point at 461 miles with one press of G. Two steered recoveries, no relocation. The later Malibu One run above supersedes these baseline faults.
 
@@ -49,13 +51,13 @@ T3 coordination sweep `scheduled-task:command:mcp:18303fd1-ced2-4257-912c-3d0fa5
 
 “yes. And lets get Astra on the rest” — PR #4 merged at `4e439dc`. PR #5 at `332936a` passed review, npm test, release build, live driving with both defaults and offline driving. [Hand evidence](lab/people.md#19-december-2026--food-and-shore-gear-after-pr-4) covers the driver's view, thumb contact on both defaults, Pismo promenade and fishing station, Pacific Grove paddle and both player casts. The later Malibu One set-down fixed the 12 cm reach gap in the sampled handoff.
 
-## Coordination · 20 December 2026, 14:00 ICT
+## Coordination · 20 December 2026, 15:30 ICT
 
-All previous callbacks returned. Opus cleared 15ac1fa. The ZIP and strict app signature passed, and the [15-view report](records/runs/engines/visual-parity/ridge-visibility/package/report.json) reproduced exactly. The browser cabin lab passed and the private web entry, JS, CSS and icon match dist. The [turn test](records/runs/engines/visual-parity/ridge-visibility/package/ridge_visibility.log) and [continuous drive](records/runs/engines/visual-parity/ridge-visibility/package/drive.log) apply to the previous build. The latter still had one 540 ms gap.
+Previous workers and reviewer returned. Opus cleared 6b606fb, then the 8 cm guard passed [pixel and package checks](docs/godot-rain-glass.md#combined-package--c38abf1). Verified c38abf1 checksum, strict signature, [15-view comparison](records/runs/engines/visual-parity/rain-glass/report.json), live private entry, JS, CSS and icon. The browser cabin lab passed. One 435 ms gap in the retained wet drive remains unexplained.
 
-- PRs #5–24 remain open at 332936a, 1eb1ac4, 3a5f530, a9522ae, 06385e2, bfde4bf, 95a07e9, 0eacabf, 819649c, b76d990, 110f8e2, 105dcdc, 2cdfc10, f6a1bc8, 6ebc09a, 92bbf60, 98f70b1, 63eaba1, cb44624 and c5abae3. No hosted checks or unresolved review threads. Only #5 conflicts with main 22c3e14 in DEVELOPMENT_LOG.md. No merge or public release approved.
-- Rain refraction and exterior blades are packaged. The daylight pillar, rock shadow detail, remote wall occlusion, character contact and ordinary-load performance investigation are stalled behind the shared renderer and Metal slot. Media expansion, town activity and wider travel remain deferred under the visual priority. Keep saves independent.
-- No active builders. Mini internal disk 11 GiB free, release volume 19 GiB, Air 4.9 GiB. Three suspended trace processes were inactive. No paid capacity. The sweep remains active.
+- PRs #5–25 remain open at 332936a, 1eb1ac4, 3a5f530, a9522ae, 06385e2, bfde4bf, 95a07e9, 0eacabf, 819649c, b76d990, 110f8e2, 105dcdc, 2cdfc10, f6a1bc8, 6ebc09a, 92bbf60, 98f70b1, 63eaba1, cb44624, c5abae3 and 018c812. No hosted checks or unresolved review threads. Only #5 conflicts with main 22c3e14 in DEVELOPMENT_LOG.md. No merge or public release approved.
+- Cabin rain and motion are active. Daylight pillar, rock detail, distant wall occlusion, character contact and ordinary-load profiling are stalled behind the shared renderer and single Metal slot. Media expansion, town activity and wider travel remain deferred under the visual priority. Keep saves independent.
+- One Astra pane builder and coordinator timing work. Mini internal disk 6.6 GiB free, release volume 19 GiB, Air 3.6 GiB. Three suspended trace processes remain inactive. No paid capacity. The sweep remains active.
 
 ## Historical handoff
 
