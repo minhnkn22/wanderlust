@@ -6,6 +6,7 @@ import { inflateSync } from 'node:zlib'
 import { along } from '../src/drivePath.js'
 import { seaPhase, limitedWave, ramp } from '../src/swell.js'
 import { marineClimate } from '../src/seaField.js'
+import { terrainRelief } from './terrain.mjs'
 import profile from '../src/builder/pacificWater.json' with { type: 'json' }
 import region from '../src/builder/bigSur.json' with { type: 'json' }
 
@@ -195,6 +196,7 @@ if (project) {
     )
     .replace('return mix(wash,base,', 'return vec4(wash,1.-')
   const parts = {
+    TERRAIN: terrainRelief(section),
     WAVES: [
       section('tide', 'uniform sampler2D tidalMap;'),
       seaPhase,

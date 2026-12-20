@@ -20,46 +20,62 @@ uniform float shoreCloud;
 // WAVES
 varying vec3 world;
 varying vec3 up;
+
+// Scenery loads these two repeating scans with unflipped rows. GroundTex
+// already has the same orientation as the browser's TextureLoader.
+vec4 stoneScan(vec2 p){ return texture(stone,p*vec2(1.,-1.)); }
+vec4 brushScan(vec2 p){ return texture(grass,p*vec2(1.,-1.)); }
+
 void vertex(){
  world = (MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
  up = MODEL_NORMAL_MATRIX*NORMAL;
 }
 void fragment(){
- vec2 localXZ=world.xz;
- float shore = smoothstep(-25.,-10.,UV.x)*(1.-smoothstep(0.4,3.8,world.y));
  float beachMask = (1.-smoothstep(-16.,-7.,UV.x))*(1.-smoothstep(0.5,4.,world.y));
- vec3 rock=texture(stone,(localXZ+world.y*vec2(.28,.11))*.074).rgb;
- vec3 scrub=texture(grass,localXZ*.063).rgb*vec3(1.15,1.22,.95);
- float grade=smoothstep(.58,.96,abs(normalize(up).y));
- vec3 dirt=mix(rock*1.3,scrub,grade);
- dirt=mix(dirt,texture(beach,localXZ*vec2(.27,-.27)).rgb*vec3(1.29,1.32,1.37)*.73,shore*.62);
- ALBEDO=dirt;
- ROUGHNESS=.96;
-
- SPECULAR=.5;
+ // Integral periods keep the browser phase without differentiating large
+ // survey coordinates. Only the beach uses the absolute XZ position.
+ vec3 terrainP=world+origin;
+ vec3 fineGrid=(world+mod(origin,512.))/512.;
+ vec2 fineXZ=fineGrid.xz;
  vec3 groundDx=dFdx(world),groundDy=dFdy(world);
+ vec3 slopeAxis=normalize(up);
+ float d=distance(CAMERA_POSITION_WORLD,world);
+ vec2 district=vec2(UV.x,1.);
+ vec3 dirt=vec3(0.);
+ vec3 bump=vec3(0.);
+ ROUGHNESS=.96;
+ SPECULAR=0.;
+ if(beachMask<1.){
+   vec3 faceAxis=normalize(cross(groundDx,groundDy));
+   const float development=0., crop=0., greenBelt=0., openRock=0.;
+   const float sandWeight=0., wetShore=0.;
+   float landRain=shoreCloud;
+   // Match the mean tone of the road dust with the existing path scan.
+   vec3 dust=texture(groundTex,fineXZ*116.).rgb*vec3(.98,1.,1.15);
+   // TERRAIN
+   // Native ACES and fill compensation, separate from the wet-sand gain.
+   float gain=mix(1.,.53,smoothstep(.1,.45,shoreSun.y));
+   dirt=max(vec3(.002),land)*gain;
+   bump=-gradient*(1.-beachMask);
+ }
+ ALBEDO=dirt;
  if(beachMask>0.){
-   // Use local derivatives and integral texture periods to retain the phase
-   // of the browser scans without losing sub-centimetre precision.
-   vec3 terrainP=world+origin;
-   vec2 fineXZ=(world.xz+mod(origin.xz,512.))/512.;
-   float d=distance(CAMERA_POSITION_WORLD,world);
-   vec2 district=vec2(UV.x,1.);
+   vec3 rock=texture(stone,(world.xz+world.y*vec2(.28,.11))*.074).rgb;
+   float grade=smoothstep(.58,.96,abs(slopeAxis.y));
    // STRAND
    vec3 land=strand;
    // BACKWASH
    float sandWeight=beachMask*grade;
    vec2 duneGradient=sandNormal-.5+mat2(vec2(.82,-.573),vec2(.573,.82))*relief*bed;
    duneGradient+=vec2(.091,.038)*cos(wave)*fine;
-   vec3 bump=vec3(duneGradient.x,0.,duneGradient.y)*1.82*(1.-.68*waterFilm);
-   NORMAL=normalize(NORMAL+mat3(VIEW_MATRIX)*bump*sandWeight*(1.-smoothstep(158.,429.,d)));
+   bump+=vec3(duneGradient.x,0.,duneGradient.y)*1.82*(1.-.68*waterFilm)*sandWeight;
    land*=mix(vec3(1.),vec3(.69,.711,.76),shoreCloud*(1.-wetShore)*.81);
    // Native fill, shadow and ACES response differ from the browser Lambert pass.
    float sunset=1.-smoothstep(.1,.45,shoreSun.y);
    land*=mix(vec3(.44,.44,.425),vec3(1.04,1.29,1.44),sunset);
    land*=mix(vec3(1.),vec3(1.,1.06,1.17),wetShore);
    ALBEDO=mix(dirt,mix(rock,land,grade),beachMask);
-   SPECULAR=.5*(1.-sandWeight);
+   SPECULAR=.5*beachMask*(1.-grade);
    if(wetShore>.001){
      // Split the browser post-light mix between native diffuse and emission.
      vec3 toEye=normalize(CAMERA_POSITION_WORLD-world);
@@ -80,4 +96,5 @@ void fragment(){
      EMISSION*=coastGain;
    }
  }
+ NORMAL=normalize(NORMAL+mat3(VIEW_MATRIX)*bump*(1.-smoothstep(158.,429.,d)));
 }
