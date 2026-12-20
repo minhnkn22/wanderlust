@@ -277,8 +277,6 @@ func _light(dir: Vector3, day: float, dusk: float, rain: float, peak: float) -> 
 	env.ambient_light_sky_contribution = 0.08 + day * (0.53 - 0.46*dusk)
 	env.ambient_light_energy = 0.14 + day * (0.425 - 0.15*dusk + 0.38*rain)
 	env.tonemap_exposure = 1.22 - 0.29*day + .08*day*dusk
-	# Broaden the penumbra at low angles without blurring contact points.
-	sun.light_angular_distance = (.52 + .24*dusk) if env.ssil_enabled else 0.0
 	var air_color := Color("718fa9").lerp(Color("a48679"), dusk).lerp(Color("9db2c4"), rain)
 	env.fog_light_color = Color("293850").lerp(air_color, day)
 	env.fog_density = 0.0015 - 0.0006*dusk + 0.00195*(1.0 - day) + 0.0055*rain
