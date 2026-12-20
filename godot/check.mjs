@@ -75,6 +75,8 @@ try {
     ['resume', 'write'],
     ['resume', 'read'],
     ['check_people'],
+    ['crew_activation', '--capture-trial'],
+    ['crew_activation', '--capture-trial', '--waiting'],
     ['counter'],
     ['boarding'],
     ['window'],

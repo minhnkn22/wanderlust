@@ -2,6 +2,8 @@
 
 ## Owner backlog · 20 December 2026
 
+**Pier resident pauses · Investigation open.** [Three instrumented trips](docs/godot-crew-activation.md) reached the pier. Early binding did not prevent a 203 ms pause and was removed. A 258 ms Idle entry overlapped 19 process page-ins. Correlate a slow frame with thread and file evidence before changing animation scheduling. No replacement package.
+
 **Night detail · 20 December · Packaged locally.** The [combined build](docs/godot-driver-light.md#combined-mac-package--8fe2a3a) is in ~/Wanderlust-native/Native-8fe2a3a. Both builders and the independent reviewer returned. Residual differences include warm outer fingers, left glass brightness and dark paint saturation. Keep browser and native profiles independent. The wet replay recorded 144 and 452 ms frames just as Nico and Lou became visible. Investigate first-visible animation work. Distant terrain and the daylight pillar remain open.
 
 **Cabin shading and mirrors · 20 December · Packaged locally.** The [combined comparison](docs/godot-interior-light.md#combined-package--b42c824) is in ~/Wanderlust-native/Native-b42c824. Opus cleared the runtime. Both driver views improved. Remaining concerns include the dark night hand and glass, daylight pillar and a 391 ms night frame. Both workers and the reviewer returned. No change to the private web release or either save format.

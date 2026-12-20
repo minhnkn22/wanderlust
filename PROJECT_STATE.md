@@ -7,6 +7,8 @@
 
 ## Native Malibu One trial
 
+[Character entry tests](docs/godot-crew-activation.md) now cover walking and waiting for all 12 residents. The early binding experiment left the long pauses unresolved and is excluded from the runtime.
+
 The latest local package is [8fe2a3a](docs/godot-driver-light.md#combined-mac-package--8fe2a3a) with night hand lighting and [mirror shadow recovery](docs/godot-mirror-night.md#assembled-metal-checks). Left mirror brightness, skin tint and frame pacing still need work.
 
 The previous package is [b42c824](docs/godot-interior-light.md#combined-package--b42c824). The visor and door trim are closer to the browser and [partly visible mirrors](docs/godot-mirror-glass.md#combined-metal-checks) refresh while turning. The [previous visual pass](docs/godot-visual-parity.md#packaged-results) remains available. The daylight pillar remains darker than the reference.

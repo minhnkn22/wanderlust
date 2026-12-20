@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 20 December · Pier resident activation
+
+Retained [the investigation](docs/godot-crew-activation.md) and registered both entry scenarios. The expanded native suite passed with matching poses. Thread waits remain unattributed. The signed game, browser and saves are unchanged.
+
 ## 20 December · Night driver and mirror package
 
 Opus cleared 8fe2a3a. The [assembled comparison](docs/godot-driver-light.md#combined-mac-package--8fe2a3a) includes the signed app, native suite, 15 captures, both drivers and 12 mirror cases. Repaired outdated timing hooks. The wet run reached the pier with three pauses over 100 ms, two during crew updates. The browser and save formats are unchanged.
