@@ -6,6 +6,8 @@ const LOW_BEAM := 506.0 / PI
 const RAIN_BOOST := 128.0 / PI
 var beam := SpotLight3D.new()
 var bounce := OmniLight3D.new()
+var cabin_materials: Array[ShaderMaterial] = []
+var sun: DirectionalLight3D
 
 
 # src/illumination.js lampPattern, expressed in projector texture coordinates.
@@ -43,7 +45,15 @@ func _ready():
 	bounce.visible = false
 
 
-func update(driving: bool, cockpit: bool, daylight: float, rain: float):
+func update(driving: bool, cockpit: bool, daylight: float, rain: float, aperture := 0.0):
+	if driving and cockpit and sun:
+		var d := global_basis.inverse() * sun.global_basis.z
+		var direct := clampf(sun.light_energy / 2.5, 0., 1.) if sun.visible else 0.
+		var direction := Vector4(d.x, d.y, d.z, direct)
+		for mat in cabin_materials:
+			mat.set_shader_parameter("day", daylight)
+			mat.set_shader_parameter("sun", direction)
+			mat.set_shader_parameter("aperture", aperture)
 	var night := 1.0 - daylight
 	var power := LOW_BEAM * night + RAIN_BOOST * rain
 	beam.visible = driving and power > 0.001
@@ -54,3 +64,36 @@ func update(driving: bool, cockpit: bool, daylight: float, rain: float):
 		bounce.light_cull_mask = 2 if cockpit else 1
 		bounce.light_color = Color("ffd6bb").lerp(Color("d2e2ff"), daylight)
 		bounce.light_energy = lerpf(0.5, 0.12, daylight) if cockpit else 1.4 * night / PI
+
+
+# Run after the exterior sill copy and blade binding. Moving parts have
+# their own transforms and shader inputs, so keep their original materials.
+func setup_cabin(cabin: Node3D, source: DirectionalLight3D, motion: Dictionary, blades: Array):
+	sun = source
+	var moving := {}
+	for group in motion.values():
+		for part in group: moving[part] = true
+	for blade in blades: moving[blade.node] = true
+	var cache := {}
+	var shader := load("res://interior.gdshader") as Shader
+	for part in cabin.find_children("*", "MeshInstance3D", true, false):
+		if moving.has(part) or part.material_override: continue
+		for i in part.mesh.get_surface_count():
+			var mat := part.get_active_material(i) as StandardMaterial3D
+			if not mat or mat.transparency or mat.emission_enabled: continue
+			if mat.shading_mode != BaseMaterial3D.SHADING_MODE_PER_PIXEL: continue
+			if not cache.has(mat):
+				var trim := ShaderMaterial.new()
+				trim.shader = shader
+				trim.set_shader_parameter("tint", mat.albedo_color)
+				trim.set_shader_parameter("base_map", mat.albedo_texture)
+				trim.set_shader_parameter("painted", mat.vertex_color_use_as_albedo)
+				trim.set_shader_parameter("textured", mat.albedo_texture != null)
+				trim.set_shader_parameter("metal", mat.metallic)
+				trim.set_shader_parameter("rough", mat.roughness)
+				trim.set_shader_parameter("rough_map", mat.roughness_texture)
+				trim.set_shader_parameter("normal_map", mat.normal_texture)
+				trim.set_shader_parameter("relief", mat.normal_scale if mat.normal_enabled else 0.)
+				cache[mat] = trim
+				cabin_materials.append(trim)
+			part.set_surface_override_material(i, cache[mat])
