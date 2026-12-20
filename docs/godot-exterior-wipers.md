@@ -43,3 +43,9 @@ mkdir "$OUT"
 ```
 
 Compare off and peak at tick 45 from each side. Look for a stationary duplicate, clipping or missing rubber. Check out, return and park, then compare continuous at tick 32 with switch eight ticks into IV. Confirm the same fixed camera within each stop. Capture cost is separate from real-time driving.
+
+## Combined Metal verification
+
+The [14 rendered poses](../records/runs/engines/visual-parity/rain-glass/exterior_wipers.json) used the matching c38abf1 project and Dummy audio. The camera stayed fixed per stop. Each off and parked pair matched exactly in raw RGB. Peak differed from Off by at least four luma levels at 5,627 pixels at the shop and 6,559 at the pier. See [shop outward](../records/runs/engines/visual-parity/rain-glass/exterior-shop-out.webp), [shop peak](../records/runs/engines/visual-parity/rain-glass/exterior-shop-peak.webp) and [pier return](../records/runs/engines/visual-parity/rain-glass/exterior-pier-return.webp). No duplicate parked blade was apparent. The dark arms have low contrast over the dark dash.
+
+Set MALIBU_EXTERIOR_REEL=1 when running [wiper_reel.gd](../godot/tests/wiper_reel.gd) with --capture-trial and an empty output folder. The 300-frame silent demonstration advances twice per frame at 60 ticks per second and uses an inspection camera outside the vehicle for frames 90–191. The rendered angle matched the simulation on each camera change and the blades finished parked. The standard camera transition test also covered withdrawal, charging and reentry.

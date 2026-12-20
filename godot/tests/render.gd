@@ -12,6 +12,7 @@ func run():
 	var scene = load("res://main.tscn").instantiate()
 	root.add_child(scene)
 	scene.capture = true
+	scene.pacific.set_muted(true)
 	var g = scene.game
 	assert(g.capture)
 	g.preset(1)
@@ -39,4 +40,7 @@ func run():
 	scene.sync_world(.1,true)
 	await RenderingServer.frame_post_draw
 	assert(not g.driving and scene.people.player.root.visible and scene.car_model.visible)
+	scene.queue_free()
+	await process_frame
+	await process_frame
 	quit()

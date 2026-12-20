@@ -2,7 +2,7 @@
 
 ## Owner backlog · 20 December 2026
 
-**Rain glass · 20 December · In progress.** [Wet-weather comparison](docs/godot-visual-parity.md#wet-weather-comparison) uses 15ac1fa. The [refraction rerun](docs/godot-rain-glass.md#coordinator-rerun) passed. The Metal slot is free. Exterior wiper work remains separate and headless. Assemble on feat/native-rain-glass, run the two-site timing sequence and moving rain checks, then request one independent review before packaging.
+**Rain glass · 20 December · Packaged locally.** [Refraction](docs/godot-rain-glass.md#combined-package--c38abf1) and [exterior blades](docs/godot-exterior-wipers.md#combined-metal-verification) are in ~/Wanderlust-native/Native-c38abf1 with Rain.mp4. Opus cleared 6b606fb. The subsequent 8 cm depth margin passed the native suite, Metal and package checks. Transparent objects cannot refract in this snapshot. One wet-drive frame took 435 ms. Both workers and reviewer returned.
 
 **Ridge visibility · 20 December · Packaged locally.** The [combined comparison](docs/godot-ridge-visibility.md#combined-mac-comparison--15ac1fa) is in ~/Wanderlust-native/Native-15ac1fa. Opus cleared the runtime. The four-site Metal test recovered road and car samples. Low roadside walls and sightlines beyond 600 m remain uncertain. Real-time dry p95 was 21.74 ms with a 540 ms maximum. No browser or save changes.
 
@@ -54,8 +54,8 @@ T3 coordination sweep `scheduled-task:command:mcp:18303fd1-ced2-4257-912c-3d0fa5
 All previous callbacks returned. Opus cleared 15ac1fa. The ZIP and strict app signature passed, and the [15-view report](records/runs/engines/visual-parity/ridge-visibility/package/report.json) reproduced exactly. The browser cabin lab passed and the private web entry, JS, CSS and icon match dist. The [turn test](records/runs/engines/visual-parity/ridge-visibility/package/ridge_visibility.log) and [continuous drive](records/runs/engines/visual-parity/ridge-visibility/package/drive.log) apply to the previous build. The latter still had one 540 ms gap.
 
 - PRs #5–24 remain open at 332936a, 1eb1ac4, 3a5f530, a9522ae, 06385e2, bfde4bf, 95a07e9, 0eacabf, 819649c, b76d990, 110f8e2, 105dcdc, 2cdfc10, f6a1bc8, 6ebc09a, 92bbf60, 98f70b1, 63eaba1, cb44624 and c5abae3. No hosted checks or unresolved review threads. Only #5 conflicts with main 22c3e14 in DEVELOPMENT_LOG.md. No merge or public release approved.
-- Rain refraction and exterior blades are active. The daylight pillar, rock shadow detail, remote wall occlusion, character contact and ordinary-load performance investigation are stalled behind the shared renderer and Metal slot. Media expansion, town activity and wider travel remain deferred under the visual priority. Keep saves independent.
-- Two subscription builders. Mini internal disk 11 GiB free, release volume 19 GiB, Air 4.9 GiB. Three suspended trace processes were inactive. No paid capacity. The sweep remains active.
+- Rain refraction and exterior blades are packaged. The daylight pillar, rock shadow detail, remote wall occlusion, character contact and ordinary-load performance investigation are stalled behind the shared renderer and Metal slot. Media expansion, town activity and wider travel remain deferred under the visual priority. Keep saves independent.
+- No active builders. Mini internal disk 11 GiB free, release volume 19 GiB, Air 4.9 GiB. Three suspended trace processes were inactive. No paid capacity. The sweep remains active.
 
 ## Historical handoff
 

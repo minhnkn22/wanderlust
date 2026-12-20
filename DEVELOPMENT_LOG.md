@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 20 December · Wet windshield package
+
+Integrated the exterior rig with the refracting pane. Opus cleared 6b606fb. Expanded depth protection to 8 cm and reran all native gates, including the [wet drive and pixel checks](docs/godot-rain-glass.md#combined-package--c38abf1). Both sites passed the exterior sweep and return comparisons. The 435 ms pause is unresolved. No browser release or save changes.
+
 ## 20 December · Windshield refraction checkpoint
 
 Integrated c005d5a. The [repeated two-stop Metal checks](docs/godot-rain-glass.md#coordinator-rerun) passed. Median wet frame intervals increased by about 0.8 ms. Exterior motion and assembled validation remain open. No release or save changes.
