@@ -54,7 +54,16 @@ CABIN_DETAIL = dict(dash=(60, 485, 260, 518), liner=(465, 60, 604, 95),
                     strip=(683, 517, 781, 549))
 
 
-def compare(folder, baseline=BASE, cabin=False):
+# Keep the existing broad boxes. Narrower samples separate the near ridge
+# from bright buildings and the distant headland from open sky.
+COAST_DETAIL = {
+    'pier': dict(near_slope=(215, 18, 427, 68), headland=(760, 98, 898, 129),
+                 jetty=(719, 204, 927, 222)),
+    'carbon': dict(headland=(869, 167, 946, 199), rock_face=(24, 277, 138, 380)),
+}
+
+
+def compare(folder, baseline=BASE, cabin=False, coast=False):
     previous = json.loads((baseline / 'metrics.json').read_text())
     candidate = json.loads((folder / 'metrics.json').read_text())
     if candidate.keys() != previous.keys():
@@ -79,6 +88,8 @@ def compare(folder, baseline=BASE, cabin=False):
         regions = REGIONS[name]
         if cabin and name.endswith('-driver'):
             regions = {**regions, **CABIN_DETAIL}
+        if coast and name in COAST_DETAIL:
+            regions = {**regions, **COAST_DETAIL[name]}
         for label, box in regions.items():
             row[label] = {key: stats(im.crop(box)) for key, im in
                           zip(('browser', 'baseline', 'candidate'), (web, old, new))}
@@ -90,5 +101,6 @@ if __name__ == '__main__':
     parser.add_argument('folder', type=Path)
     parser.add_argument('--baseline', type=Path, default=BASE)
     parser.add_argument('--cabin', action='store_true', help='Measure additional driver trim regions')
+    parser.add_argument('--coast', action='store_true', help='Measure rocky shore and distant slopes')
     args = parser.parse_args()
-    print(json.dumps(compare(args.folder, args.baseline, args.cabin), indent=2))
+    print(json.dumps(compare(args.folder, args.baseline, args.cabin, args.coast), indent=2))

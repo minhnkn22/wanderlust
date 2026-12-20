@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 20 December · Owner requests at 11:00 ICT
+
+Visual parity remains partial. The 8fe2a3a comparison and private web entry passed rechecks. Started [coastal depth](docs/godot-visual-parity.md#coastal-depth) with separate near and distant sample regions. Preserved the existing report output and verified all 15 baseline views. No runtime or player data changes. The [backlog](HANDOFF.md) tracks stalled work.
+
 ## 20 December · Pier thread trace
 
 Matched [crew entry intervals and Godot stack samples](docs/godot-crew-activation.md#one-traced-wet-drive) to swap and file-backed faults on one thread. The single instrumented wet drive reached the pier with two Metal fence timeouts. Earlier pauses remain unattributed. No runtime or package change.
