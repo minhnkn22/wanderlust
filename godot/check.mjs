@@ -52,7 +52,7 @@ try {
   ])
     cpSync('godot/malibu/' + module + '.gd', join(run, module + '.gd'))
   // The tests load these shaders at res:// as well as res://malibu/.
-  // Relative includes must be beside the shader in both locations.
+  // Absolute res:// includes also need a copy at the project root.
   for (const file of readdirSync(join(run, 'malibu')))
     if (file.endsWith('.gdshaderinc'))
       cpSync(join(run, 'malibu', file), join(run, file))

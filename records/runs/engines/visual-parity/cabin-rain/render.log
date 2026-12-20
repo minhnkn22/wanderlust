@@ -1,0 +1,9 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 (Apple8)
+
+Prepared 175 sections in 3310 ms
+Drive 0 s=15444.1094349145 speed=0.64583333333333 tiles=57
+Drive 40 s=15961.1640349505 speed=37.9983791065603 tiles=63
+Drive 80 s=16720.3105242798 speed=37.9983999999999 tiles=62
+Drive 120 s=17470.4227235597 speed=32.1671692338132 tiles=64
+Rendered arrival 150 samples, 2259.96690719727 m, peak 67 tiles, 4684 wall ms

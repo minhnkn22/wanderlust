@@ -2,7 +2,7 @@
 
 ## Owner backlog · 20 December 2026
 
-**Cabin rain · 20 December · In progress.** The [next pass](docs/godot-visual-parity.md#cabin-glass-in-motion) extends rain beyond the front windshield. Astra has sole Metal access for the pane geometry and shader. The coordinator added and tested integrated travel. At assembly wire front_travel and wind_seconds to front and roof displacement, keeping instantaneous velocity for droplet shape. Use the current c38abf1 fixture, compare both stops, run the native suite and wet drive and obtain one combined independent review.
+**Cabin rain · 20 December · Packaged locally.** [Six new wet panes and accumulated travel](docs/godot-cabin-rain.md#assembled-cabin-rain--02d517f) in ~/Wanderlust-native/Native-02d517f with CabinRain.mp4. Opus cleared the runtime. Combined tests passed for lowered glass, outward lean, front sweep and speed changes. The driver-side B-pillar gap, inward lean clipping, transparent optics and sustained performance remain open. The wet run had three pauses above 100 ms, worst 584 ms.
 
 **Rain glass · 20 December · Packaged locally.** [Refraction](docs/godot-rain-glass.md#combined-package--c38abf1) and [exterior blades](docs/godot-exterior-wipers.md#combined-metal-verification) are in ~/Wanderlust-native/Native-c38abf1 with Rain.mp4. Opus cleared 6b606fb. The subsequent 8 cm depth margin passed the native suite, Metal and package checks. Transparent objects cannot refract in this snapshot. One wet-drive frame took 435 ms. Both workers and reviewer returned.
 
@@ -56,8 +56,8 @@ T3 coordination sweep `scheduled-task:command:mcp:18303fd1-ced2-4257-912c-3d0fa5
 Previous workers and reviewer returned. Opus cleared 6b606fb, then the 8 cm guard passed [pixel and package checks](docs/godot-rain-glass.md#combined-package--c38abf1). Verified c38abf1 checksum, strict signature, [15-view comparison](records/runs/engines/visual-parity/rain-glass/report.json), live private entry, JS, CSS and icon. The browser cabin lab passed. One 435 ms gap in the retained wet drive remains unexplained.
 
 - PRs #5–25 remain open at 332936a, 1eb1ac4, 3a5f530, a9522ae, 06385e2, bfde4bf, 95a07e9, 0eacabf, 819649c, b76d990, 110f8e2, 105dcdc, 2cdfc10, f6a1bc8, 6ebc09a, 92bbf60, 98f70b1, 63eaba1, cb44624, c5abae3 and 018c812. No hosted checks or unresolved review threads. Only #5 conflicts with main 22c3e14 in DEVELOPMENT_LOG.md. No merge or public release approved.
-- Cabin rain and motion are active. Daylight pillar, rock detail, distant wall occlusion, character contact and ordinary-load profiling are stalled behind the shared renderer and single Metal slot. Media expansion, town activity and wider travel remain deferred under the visual priority. Keep saves independent.
-- One Astra pane builder and coordinator timing work. Mini internal disk 6.6 GiB free, release volume 19 GiB, Air 3.6 GiB. Three suspended trace processes remain inactive. No paid capacity. The sweep remains active.
+- Cabin rain and motion are packaged. Daylight pillar, rock detail, distant wall occlusion, character contact and ordinary-load profiling are stalled behind the shared renderer and single Metal slot. Media expansion, town activity and wider travel remain deferred under the visual priority. Keep saves independent.
+- Both the pane builder and independent reviewer returned. Mini internal disk 6.6 GiB free, release volume 19 GiB, Air 3.6 GiB. Three suspended trace processes remain inactive. No paid capacity. The sweep remains active.
 
 ## Historical handoff
 

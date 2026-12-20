@@ -25,6 +25,7 @@ func run():
 	var scene = load("res://main.tscn").instantiate()
 	root.add_child(scene)
 	scene.capture = true
+	scene.pacific.set_muted(true)
 	var g = scene.game
 	if not g.capture or scene.windshield.parts.size() != 46:
 		quit(1)
@@ -53,4 +54,7 @@ func run():
 		}
 		print(id, " ", report[id])
 	FileAccess.open(args[1].path_join("wipers.json"), FileAccess.WRITE).store_string(JSON.stringify(report, "  "))
+	scene.queue_free()
+	await process_frame
+	await process_frame
 	quit()

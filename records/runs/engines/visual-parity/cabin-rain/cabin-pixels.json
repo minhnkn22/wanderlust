@@ -1,0 +1,212 @@
+{
+  "shop": {
+    "Driver": {
+      "changed": 43553,
+      "outside": 0,
+      "displaced": 7866
+    },
+    "Passenger": {
+      "changed": 17288,
+      "outside": 0,
+      "displaced": 8829
+    },
+    "RearLeft": {
+      "changed": 9612,
+      "outside": 0,
+      "displaced": 2110
+    },
+    "RearRight": {
+      "changed": 2715,
+      "outside": 0,
+      "displaced": 1266
+    },
+    "Roof": {
+      "changed": 52688,
+      "outside": 0,
+      "displaced": 4233
+    },
+    "Hatch": {
+      "changed": 6215,
+      "outside": 0,
+      "displaced": 2097
+    },
+    "half": {
+      "changed": 17972,
+      "outside": 0
+    },
+    "rear-open": {
+      "changed": 9407,
+      "outside": 0
+    },
+    "closed": {
+      "changed": 42258,
+      "outside": 0
+    },
+    "inward": {
+      "changed": 16188,
+      "outside": 0
+    },
+    "down": {
+      "changed": 450,
+      "outside": 0
+    },
+    "front": {
+      "changed": 0
+    },
+    "front-up": {
+      "changed": 0
+    },
+    "open": {
+      "changed": 0
+    },
+    "lean": {
+      "changed": 0
+    },
+    "outside": {
+      "changed": 5
+    },
+    "dry": {
+      "changed": 1
+    }
+  },
+  "pier": {
+    "Driver": {
+      "changed": 46751,
+      "outside": 0,
+      "displaced": 13293
+    },
+    "Passenger": {
+      "changed": 15646,
+      "outside": 0,
+      "displaced": 3705
+    },
+    "RearLeft": {
+      "changed": 9355,
+      "outside": 0,
+      "displaced": 2564
+    },
+    "RearRight": {
+      "changed": 2860,
+      "outside": 0,
+      "displaced": 896
+    },
+    "Roof": {
+      "changed": 53734,
+      "outside": 0,
+      "displaced": 254
+    },
+    "Hatch": {
+      "changed": 5983,
+      "outside": 0,
+      "displaced": 1682
+    },
+    "half": {
+      "changed": 17969,
+      "outside": 0
+    },
+    "rear-open": {
+      "changed": 8951,
+      "outside": 0
+    },
+    "closed": {
+      "changed": 46013,
+      "outside": 0
+    },
+    "inward": {
+      "changed": 16275,
+      "outside": 0
+    },
+    "down": {
+      "changed": 458,
+      "outside": 0
+    },
+    "front": {
+      "changed": 0
+    },
+    "front-up": {
+      "changed": 0
+    },
+    "open": {
+      "changed": 0
+    },
+    "lean": {
+      "changed": 0
+    },
+    "outside": {
+      "changed": 0
+    },
+    "dry": {
+      "changed": 0
+    }
+  },
+  "night": {
+    "Driver": {
+      "changed": 40959,
+      "outside": 0,
+      "displaced": 9162
+    },
+    "Passenger": {
+      "changed": 11937,
+      "outside": 0,
+      "displaced": 1942
+    },
+    "RearLeft": {
+      "changed": 5635,
+      "outside": 0,
+      "displaced": 1637
+    },
+    "RearRight": {
+      "changed": 2591,
+      "outside": 0,
+      "displaced": 554
+    },
+    "Roof": {
+      "changed": 25916,
+      "outside": 0,
+      "displaced": 0
+    },
+    "Hatch": {
+      "changed": 4231,
+      "outside": 0,
+      "displaced": 1221
+    },
+    "half": {
+      "changed": 14654,
+      "outside": 0
+    },
+    "rear-open": {
+      "changed": 5347,
+      "outside": 0
+    },
+    "closed": {
+      "changed": 41339,
+      "outside": 0
+    },
+    "inward": {
+      "changed": 13524,
+      "outside": 0
+    },
+    "down": {
+      "changed": 364,
+      "outside": 0
+    },
+    "front": {
+      "changed": 0
+    },
+    "front-up": {
+      "changed": 0
+    },
+    "open": {
+      "changed": 0
+    },
+    "lean": {
+      "changed": 0
+    },
+    "outside": {
+      "changed": 0
+    },
+    "dry": {
+      "changed": 0
+    }
+  }
+}

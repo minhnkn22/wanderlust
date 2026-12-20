@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 20 December · Cabin rain package
+
+Opus cleared 02d517f. The [combined tests](docs/godot-cabin-rain.md#assembled-cabin-rain--02d517f) covered all six additional panes, the front sweep, accumulated travel, 15 packaged captures and driver exits. The wet trip reached the pier with three gaps over 100 ms, worst 584 ms. No browser or save changes.
+
 ## 20 December · Owner requests at 15:30 ICT
 
 Verified the c38abf1 archive, signature, 15-view report and private release files. Started [cabin rain and motion](docs/godot-visual-parity.md#cabin-glass-in-motion). The travel calculation passed a ten-minute simulation and both wiper suites. Shader integration, Metal and review remain open. No new package or profile changes. See [remaining requests](HANDOFF.md).

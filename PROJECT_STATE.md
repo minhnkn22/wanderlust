@@ -7,9 +7,9 @@
 
 ## Native Malibu One trial
 
-[Additional cabin glass](docs/godot-visual-parity.md#cabin-glass-in-motion) is in development. The integrated wind travel calculation is tested in isolation and still needs to drive the rendered effect.
+The latest local Mac package is [02d517f](docs/godot-cabin-rain.md#assembled-cabin-rain--02d517f). All six additional panes use the same rain optics. Accumulated wind travel reduces jumps during speed changes. B-pillar coverage, driver clipping and transparent scenery remain incomplete.
 
-The latest local Mac package is c38abf1 with [wet glass](docs/godot-rain-glass.md#combined-package--c38abf1) and [exterior wipers](docs/godot-exterior-wipers.md). The wet drive passed with one 435 ms gap. Transparent scenery, other panes and sustained performance remain open.
+The previous Mac package is c38abf1 with [wet glass](docs/godot-rain-glass.md#combined-package--c38abf1) and [exterior wipers](docs/godot-exterior-wipers.md). The wet drive passed with one 435 ms gap. Transparent scenery, other panes and sustained performance remain open.
 
 The preceding Mac package is [15ac1fa](docs/godot-ridge-visibility.md#combined-mac-comparison--15ac1fa). All tagged road and vehicle samples survived the 52 turn poses. Distant wall occlusion and intermittent frame stalls remain open.
 
