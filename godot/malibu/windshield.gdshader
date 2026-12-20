@@ -9,6 +9,19 @@ uniform vec4 sweep; // phase, rate, age at park, previous return rate
 uniform float seconds;
 uniform float rain;
 uniform float drift;
+uniform sampler2D scene_color : hint_screen_texture, repeat_disable, filter_linear;
+uniform sampler2D scene_depth : hint_depth_texture, repeat_disable, filter_nearest;
+
+// Forward+ uses reversed Z. Reject the entire bilinear footprint if even
+// one texel belongs to the cockpit or to a blade just outside the pane.
+bool beyond_glass(vec2 uv, float limit) {
+	ivec2 size = textureSize(scene_depth, 0);
+	ivec2 p = ivec2(floor(uv * vec2(size) - 0.5));
+	if (any(lessThan(p, ivec2(0))) || any(greaterThanEqual(p + 1, size))) return false;
+	float a = max(texelFetch(scene_depth, p, 0).r, texelFetch(scene_depth, p + ivec2(1, 0), 0).r);
+	float b = max(texelFetch(scene_depth, p + ivec2(0, 1), 0).r, texelFetch(scene_depth, p + 1, 0).r);
+	return max(a, b) < limit;
+}
 
 float sweep_age(vec2 pos, vec4 pivot) {
 	vec2 d = pos - pivot.xy;
@@ -67,13 +80,32 @@ void fragment() {
 	float runnel = (0.53 * trail + 1.5 * head) * flow;
 	if (runnel > b.z) b = vec3(u * 13.0, head * 0.54, runnel);
 
-	// Alpha over the world retains transparent rain and needs no screen copy.
-	float glint = exp(-6.0 * length(b.xy - vec2(-0.18, -0.49)));
 	float water = clamp(b.z * rain, 0.0, 1.0);
-	float film = rain * 0.047 * exp(-age * 4.0);
-	float shade = water * clamp(0.23 + 0.3 * b.y, 0.04, 0.6);
-	float shine = water * (0.021 + glint * 1.06);
-	float opacity = min(1.0, shade + shine + film);
-	ALPHA = opacity;
-	ALBEDO = (vec3(0.82, 0.92, 1.0) * shine + vec3(0.53, 0.63, 0.68) * film) / max(opacity, 0.001);
+	float ring = floor(length(UV - left_pivot.xy) * 900.0);
+	float film = rain * 0.047 * exp(-age * 4.0) * (0.26 + water_hash(vec2(ring)).x);
+	if (water <= 0.015) water = 0.0;
+	if (water == 0.0 && film < 0.0001) discard;
+
+	vec4 guard = PROJECTION_MATRIX * vec4(0.0, 0.0, VERTEX.z - 0.06, 1.0);
+	float limit = guard.z / guard.w;
+	if (textureLod(scene_depth, SCREEN_UV, 0.0).r >= limit) discard;
+
+	vec3 here = textureLod(scene_color, SCREEN_UV, 0.0).rgb;
+	// Keep highlights and streaks dim on unlit sections of the road.
+	float light = mix(0.09, 1.0, smoothstep(0.0, 0.22, dot(here, vec3(0.21, 0.72, 0.07))));
+	vec3 lens = vec3(0.0);
+	if (water > 0.0) {
+		// Screen Y runs down in Godot, up in src/rain.js.
+		vec2 offset = clamp(b.xy, vec2(-1.0), vec2(1.0)) * vec2(-0.006, 0.012);
+		vec2 uv = SCREEN_UV + offset;
+		vec3 through = beyond_glass(uv, limit) ? textureLod(scene_color, uv, 0.0).rgb : here;
+		float glint = exp(-6.0 * length(b.xy - vec2(-0.18, -0.49)));
+		lens = through * clamp(0.77 - 0.3 * b.y, 0.0, 1.2)
+			+ vec3(0.82, 0.92, 1.0) * (0.021 + glint * 1.06) * light;
+	}
+	// Apply the residual film after the lens. Leave transparent scenery
+	// and falling rain underneath everywhere else.
+	float weight = water * (1.0 - film);
+	ALPHA = weight + film;
+	ALBEDO = (lens * weight + vec3(0.53, 0.63, 0.68) * light * film) / ALPHA;
 }
