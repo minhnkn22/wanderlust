@@ -113,6 +113,9 @@ func _spawn(key: String, parent: Node3D, spec: Dictionary) -> Dictionary:
 			material.cull_mode = BaseMaterial3D.CULL_DISABLED
 		if part != "body":
 			head.append(mesh)
+		elif parent == self:
+			# Keep the world layer for mirrors and the existing exterior lights.
+			mesh.layers |= preload("vehicle_lights.gd").DRIVER_MASK
 		elif spec.has("apron"):
 			var tint := Image.create(1, 1, false, Image.FORMAT_RGB8)
 			tint.fill(Color.html(spec.color))
