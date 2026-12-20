@@ -48,8 +48,8 @@ try {
     'scenery',
   ])
     cpSync('godot/malibu/' + module + '.gd', join(run, module + '.gd'))
-  cpSync('godot/malibu/window.gdshader', join(run, 'window.gdshader'))
-  cpSync('godot/malibu/windshield.gdshader', join(run, 'windshield.gdshader'))
+  for (const shader of ['window', 'windshield', 'interior'])
+    cpSync('godot/malibu/' + shader + '.gdshader', join(run, shader + '.gdshader'))
   writeFileSync(
     join(run, 'project.godot'),
     '[application]\nconfig/name="Malibu test ' + process.pid + '"\n',
@@ -66,6 +66,7 @@ try {
   })
   for (const [test, ...args] of [
     ['vehicle_lights'],
+    ['interior_light'],
     ['visual_light'],
     ['materials', '--expect-scans'],
     ['handling'],

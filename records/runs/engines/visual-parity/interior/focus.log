@@ -1,0 +1,20 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+28 trim materials, 23 normal-mapped and 3 roughness-mapped parts. Moving parts, two headings, aperture and night passed.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Automatic beam aim, cutoff, rain, cabin and on-foot checks passed
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+r53 HDR vertices 9687, max linear RGB error 0.01566731929779
+-91_-21 HDR vertices 13365, max linear RGB error 0.01176249980927
+Aligned triangles 35172
+Cockpit meshes with normals 26, with roughness maps 4
+Headless window_exit.gd with the frame wait and image readback omitted
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Prepared 175 sections in 2626 ms
+pf lean=false cabin retained for 35 frames
+pf lean=true cabin retained for 70 frames
+pm lean=false cabin retained for 35 frames
+pm lean=true cabin retained for 70 frames

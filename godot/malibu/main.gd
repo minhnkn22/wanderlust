@@ -43,6 +43,7 @@ func _ready():
 	scenery.setup_window(car_model, cabin)
 	cabin.add_child(windshield)
 	windshield.setup(cabin)
+	vehicle_lights.setup_cabin(cabin, pacific.sun, scenery.motion, windshield.parts)
 	for part in cabin.find_children("*","MeshInstance3D",true,false):
 		part.layers = 2
 	setup_mirrors()
@@ -103,7 +104,7 @@ func sync_world(dt,instant):
 	pacific.sound.speed = abs(game.speed)
 	pacific.sound.aperture = game.aperture
 	pacific.update_world(game.camera,game.hour,game.rain)
-	vehicle_lights.update(game.driving or withdrawing, cabin.visible, pacific.daylight, game.rain)
+	vehicle_lights.update(game.driving or withdrawing, cabin.visible, pacific.daylight, game.rain, game.aperture)
 	if people: people.update_people(game,dt)
 
 func update_lamps(dt):
