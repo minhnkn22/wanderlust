@@ -58,3 +58,22 @@ The long update appears dominated by waiting. These counters cannot identify a f
 Both scenarios now run in [the native runner](../godot/check.mjs). The [assembly suite](../records/runs/engines/visual-parity/crew/suite.log) passed on the 8fe2a3a data. Both 12-person digests matched the original controller in the five-pair runs. Tests check visibility and clip progression without asserting machine-dependent timing. No runtime code changed.
 
 A local File Activity recording of Godot --version succeeded with xctrace in launch mode. It exposed file call and disk latency tables. It was a capability check only and contains no evidence about the game pause.
+
+## One traced wet drive
+
+**Paging dominated all four measured entries in this recording.** On the thread running the crew update, Instruments recorded 1,600 ms of `Decompress Memory from Swap` during Nico's 1,612 ms call and 116 ms during Lou's 118 ms call. [Timing and stack samples](../records/runs/engines/visual-parity/crew/paging.log) show the same thread in `buf_biowait` and `apfs_pagein` during those faults. These are elapsed fault durations. The trace did not break them into CPU and wait time.
+
+| Entry | Update ms | Swap faults · ms | File-backed page-ins · ms |
+| --- | ---: | ---: | ---: |
+| Nico · Idle | 1,611.874 | 37 · 1,600.272 | 18 · 8.394 |
+| Val · Idle | 159.419 | 17 · 158.391 | 0 · 0 |
+| Sunny · Walk | 152.181 | 9 · 65.409 | 2 · 86.153 |
+| Lou · Walk | 117.579 | 7 · 116.069 | 2 · 1.083 |
+
+Subtracting each start timestamp from its end reproduces the four logged durations. Swap faults accounted for 99.3% of Nico’s update, 99.4% of Val’s, 43.0% of Sunny’s and 98.7% of Lou’s. Including file-backed page-ins, all four exceed 99% in this sample. These percentages apply to the individual update intervals, not the whole frames.
+
+All 22 file-backed faults fell within the arm64 Godot image's `__TEXT` segment. Sunny's longest took 85.714 ms and a sample there showed `throttle_lowpri_io`. No file syscall on the measured thread overlapped these updates. The trace cannot identify the contents of swapped pages or name the stripped Godot functions. There is no evidence here of a synchronous character asset read.
+
+The disposable 8fe2a3a clone matched the 55b31b4 scripts. The staged `--people` probe bracketed each actual `_update_crew` with monotonic microsecond timestamps. After 55 s it also timed a read-only open of the probe script every three seconds and once at the finish. All 16 marker groups appeared in order on one native thread. Requiring each group's first stat through final fcntl to fit inside its Godot open interval gave an 11 µs range for the clock offset, assuming constant rate. The counts and durations in the table hold across that range. Fault intervals on this thread were disjoint.
+
+This run was unusually disruptive. It had two Metal fence timeouts and 54 frame gaps over 100 ms, compared with two in the earlier sampled drive. Even the first marker open took 92 ms. Tracing may itself have increased memory pressure. This result cannot establish the cause of the earlier pauses or typical performance. Keep the controller unchanged. A lower-overhead comparison of memory residency near the pier would help test whether this behavior persists under ordinary load.

@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 20 December · Pier thread trace
+
+Matched [crew entry intervals and Godot stack samples](docs/godot-crew-activation.md#one-traced-wet-drive) to swap and file-backed faults on one thread. The single instrumented wet drive reached the pier with two Metal fence timeouts. Earlier pauses remain unattributed. No runtime or package change.
+
 ## 20 December · Pier resident activation
 
 Retained [the investigation](docs/godot-crew-activation.md) and registered both entry scenarios. The expanded native suite passed with matching poses. Thread waits remain unattributed. The signed game, browser and saves are unchanged.
