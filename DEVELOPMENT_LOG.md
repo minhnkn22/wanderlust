@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## Coastal architecture · 21 December 2026
+
+[Native preview bc8a80e](docs/native-architecture.md) adds continuous views through grouped window panes, curtains, glazing and stucco. Reused existing panoramas, scans and layouts. The [import change](docs/native-import-memory.md) cuts temporary allocations. The native suite and packaged captures passed. A 532 ms wet-drive stall remains. Local build in `~/Wanderlust-native/Architecture-bc8a80e`. Independent review pending Claude sign-in. Keep the sweep paused and the existing editions intact.
+
 ## 20 December · Native material and light pass
 
 Retained existing surveys, motion and saves. Added weather response to asphalt, paint and concrete, surface detail on walls, foliage transmission, wet strand highlights and indirect lighting. Rendered 15 Metal views and checked material bindings and both lighting modes. See [limits and reproduction](docs/native-light.md).

@@ -1,0 +1,86 @@
+{
+  "shops14": {
+    "calls": 1330,
+    "camera": "(-1273.0, 1.65, 87.0)",
+    "fov": 60.0,
+    "primitives": 1724920,
+    "tiles": 64
+  },
+  "shops17": {
+    "calls": 1590,
+    "camera": "(-1273.0, 1.65, 87.0)",
+    "fov": 60.0,
+    "primitives": 2238617,
+    "tiles": 64
+  },
+  "shops21": {
+    "calls": 933,
+    "camera": "(-1273.0, 1.65, 87.0)",
+    "fov": 60.0,
+    "primitives": 854704,
+    "tiles": 64
+  },
+  "sidewalk14": {
+    "calls": 502,
+    "camera": "(-204.0, 1.65, -171.0)",
+    "fov": 60.0,
+    "primitives": 2045928,
+    "tiles": 56
+  },
+  "sidewalk17": {
+    "calls": 786,
+    "camera": "(-204.0, 1.65, -171.0)",
+    "fov": 60.0,
+    "primitives": 2961828,
+    "tiles": 56
+  },
+  "sidewalk21": {
+    "calls": 311,
+    "camera": "(-204.0, 1.65, -171.0)",
+    "fov": 60.0,
+    "primitives": 1238385,
+    "tiles": 56
+  },
+  "villa14": {
+    "calls": 134,
+    "camera": "(-202.0, 1.68, -177.0)",
+    "fov": 60.0,
+    "primitives": 1000850,
+    "tiles": 56
+  },
+  "villa17": {
+    "calls": 156,
+    "camera": "(-202.0, 1.68, -177.0)",
+    "fov": 60.0,
+    "primitives": 1414432,
+    "tiles": 56
+  },
+  "villa21": {
+    "calls": 47,
+    "camera": "(-202.0, 1.68, -177.0)",
+    "fov": 60.0,
+    "primitives": 491886,
+    "tiles": 56
+  },
+  "wharf14": {
+    "calls": 1132,
+    "camera": "(-1273.0, 1.65, 87.0)",
+    "fov": 60.0,
+    "primitives": 1667633,
+    "tiles": 64
+  },
+  "wharf17": {
+    "calls": 1316,
+    "camera": "(-1273.0, 1.65, 87.0)",
+    "fov": 60.0,
+    "primitives": 2069255,
+    "tiles": 64
+  },
+  "wharf21": {
+    "calls": 818,
+    "camera": "(-1273.0, 1.65, 87.0)",
+    "fov": 60.0,
+    "primitives": 815554,
+    "tiles": 64
+  }
+}
