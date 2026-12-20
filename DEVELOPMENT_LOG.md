@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 20 December · Owner requests at 17:00 ICT
+
+The 02d517f local package and web assets passed verification. Started [driver window clearance](docs/godot-visual-parity.md#driver-window-clearance). The expanded baseline passed both drivers at two stops. No runtime or player data changes. See [remaining gaps](HANDOFF.md).
+
 ## 20 December · Cabin rain package
 
 Opus cleared 02d517f. The [combined tests](docs/godot-cabin-rain.md#assembled-cabin-rain--02d517f) covered all six additional panes, the front sweep, accumulated travel, 15 packaged captures and driver exits. The wet trip reached the pier with three gaps over 100 ms, worst 584 ms. No browser or save changes.
