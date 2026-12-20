@@ -1,0 +1,36 @@
+mirror_night.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Prepared 175 sections in 2625 ms
+shop-14-left night=0.0
+shop-21-left night=1.0
+shop-14-center night=0.0
+shop-21-center night=1.0
+shop-14-right night=0.0
+shop-21-right night=1.0
+pier-rain-14-left night=0.0
+pier-rain-21-left night=1.0
+pier-rain-14-center night=0.0
+pier-rain-21-center night=1.0
+pier-rain-14-right night=0.0
+pier-rain-21-right night=1.0
+Glass, UVs, partial visibility, motion, aim, opt-out, return and budget passed
+
+mirror_glass.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Prepared 175 sections in 2424 ms
+shop-left partial requests 5/12, motion m 0.0887
+shop-center partial requests 5/12, motion m 0.0788
+shop-right partial requests 5/12, motion m 0.0692
+pier-night-rain-left partial requests 5/12, motion m 0.0692
+pier-night-rain-center partial requests 5/12, motion m 0.0791
+pier-night-rain-right partial requests 5/12, motion m 0.0887
+Glass, UVs, partial visibility, motion, aim, opt-out, return and budget passed
+
+mirror_dip.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Site 1 · moving reverse requests 8/12 · assist direction 1
+Site 4 · moving reverse requests 8/12 · assist direction -1
+Side pitch, center, yaw, mounts, easing, cuts, gear, controls and budget passed
