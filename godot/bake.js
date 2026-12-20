@@ -4,6 +4,7 @@ import { highwayWorld, along } from '/src/coast.js'
 import { car, streetCar } from '/src/cars.js'
 import { striping, highwayAsphalt, buildings } from '/src/environment.js'
 import { panes } from '/src/glazing.js'
+import { brush } from '/src/chaparral.js'
 import { surf } from '/src/tide.js'
 const save = async (name, body) => {
   const r = await fetch('/bake/' + name, { method: 'POST', body })
@@ -24,13 +25,20 @@ function tag(source, role, meta) {
 }
 const local = new T.Matrix4().makeTranslation(15000, 0, 3000)
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
-async function texture(t) {
+async function texture(t, verbatim = false) {
   if (!t || t.isRenderTargetTexture || t.isDataTexture) return null
   const image = t.image
   if (!image) return null
   if (images.has(image)) return images.get(image)
   if (image.decode) await image.decode().catch(() => {})
   if (!image.width || !image.height) return null
+  // Canvas discards RGB under zero alpha and can colour-convert linear scans.
+  if (verbatim && image.src?.startsWith('data:image/webp;')) {
+    const name = prefix + 'map' + images.size + '.webp'
+    await save(name, await (await fetch(image.src)).blob())
+    images.set(image, name)
+    return name
+  }
   const c = document.createElement('canvas')
   c.width = image.width
   c.height = image.height
@@ -56,10 +64,12 @@ async function material(m, kind, vertex) {
   if (kind === 'road') mat.color.set(0xa1a4a5)
   mat.name = prefix + 'surface' + materials.size
   materials.set(key, mat)
+  // The short-range clone shares the atlas and the rounded canopy normals.
+  const canopy = vertex && m.map === brush.map
   const map =
-    kind === 'stripe' || kind === 'apron' ? null : await texture(m.map)
+    kind === 'stripe' || kind === 'apron' ? null : await texture(m.map, canopy)
   specs[mat.name] = {
-    kind,
+    kind: canopy ? 'canopy' : kind,
     map,
     alpha: m.alphaTest || 0,
     opacity: m.transparent ? m.opacity : 1,
@@ -68,6 +78,22 @@ async function material(m, kind, vertex) {
     unlit: !!m.isMeshBasicMaterial,
     emission: m.emissive?.getHexString() || '000000',
     power: m.emissiveIntensity ?? 1,
+  }
+  if (prefix === 'cab' && map && m.normalMap) {
+    // Upholstery and fascia use a single UV set for all three scans.
+    // Flip image rows together, keeping the tangent frame in author UVs.
+    m.map.updateMatrix()
+    for (const scan of [m.normalMap, m.roughnessMap].filter(Boolean)) {
+      scan.updateMatrix()
+      if (scan.flipY !== m.map.flipY || !scan.matrix.equals(m.map.matrix))
+        throw Error('Mismatched cabin UVs on ' + mat.name)
+    }
+    Object.assign(specs[mat.name], {
+      flipRows: m.map.flipY,
+      normalMap: await texture(m.normalMap, true),
+      normalScale: m.normalScale.x,
+      roughnessMap: await texture(m.roughnessMap, true),
+    })
   }
   return mat
 }
@@ -155,12 +181,13 @@ async function exportGroup(id, source, base, vehicle = false) {
         geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
       } else if (geo.attributes.uv && m.map) {
         const uv = geo.attributes.uv
+        const flip = m.map.flipY && !specs[mat.name].flipRows
         m.map.updateMatrix()
         for (let k = 0; k < uv.count; k++) {
           const v = new T.Vector2()
             .fromBufferAttribute(uv, k)
             .applyMatrix3(m.map.matrix)
-          uv.setXY(k, v.x, m.map.flipY ? 1 - v.y : v.y)
+          uv.setXY(k, v.x, flip ? 1 - v.y : v.y)
         }
       }
       geo.applyMatrix4(transform)
