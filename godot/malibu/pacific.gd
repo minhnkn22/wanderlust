@@ -13,6 +13,7 @@ var sun := DirectionalLight3D.new()
 var sound := preload("pacific_sound.gd").new()
 var sky := ShaderMaterial.new()
 var water := ShaderMaterial.new()
+var ranges := ShaderMaterial.new()
 var terrain: ShaderMaterial
 var rain_material := ShaderMaterial.new()
 var clock := 0.0
@@ -25,6 +26,31 @@ var sky_stamp := Vector4(-1.0, -1.0, -1.0, -1.0)
 
 func _chunk(file: FileAccess) -> PackedByteArray:
 	return file.get_buffer(file.get_32())
+
+
+func _array(file: FileAccess) -> PackedByteArray:
+	var size := file.get_32()
+	return _chunk(file).decompress(size, FileAccess.COMPRESSION_DEFLATE)
+
+
+func _ranges(file: FileAccess):
+	ranges.shader = Shader.new()
+	ranges.shader.code = _chunk(file).get_string_from_utf8()
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = _array(file).to_vector3_array()
+	arrays[Mesh.ARRAY_NORMAL] = _array(file).to_vector3_array()
+	arrays[Mesh.ARRAY_TEX_UV] = _array(file).to_vector2_array()
+	arrays[Mesh.ARRAY_INDEX] = _array(file).to_int32_array()
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var hills := MeshInstance3D.new()
+	hills.mesh = mesh
+	hills.position = -ORIGIN
+	hills.material_override = ranges
+	hills.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(hills)
+	sky.set_shader_parameter("fullRelief", true)
 
 
 func _maps() -> bool:
@@ -62,6 +88,9 @@ func _maps() -> bool:
 			sky.set_shader_parameter(key, texture)
 		if key != "storm":
 			water.set_shader_parameter(key, texture)
+	# Older PAC1 fixtures have only the economical four-band sky.
+	if file.get_position() < file.get_length():
+		_ranges(file)
 	add_child(sound)
 	sound.setup(tide)
 	return true
@@ -217,6 +246,18 @@ func _light(dir: Vector3, day: float, dusk: float, rain: float, peak: float) -> 
 	var air := 1.0 / (maxf(dir.y, 0.0) + 0.50572 * pow(altitude + 6.07995, -1.6364))
 	var optical := minf(19.0, air - 1.0)
 	var direct := smoothstep(-0.019, 0.055, dir.y) * (1.0 - rain) * (1.0 - rain) * visibility
+	if ranges.shader:
+		# environment.js local air in linear light, plus weather.js storm mix.
+		var haze := Color("799dbe").srgb_to_linear().lerp(Color("d99b82").srgb_to_linear(), dusk)
+		haze = Color("101d34").srgb_to_linear().lerp(haze, day)
+		var storm := Color("142132").srgb_to_linear().lerp(Color("9db2c4").srgb_to_linear(), day)
+		haze = haze.lerp(storm, rain)
+		var density := 0.00149 + 0.00166*(1.0-day) + 0.00015*dusk + 0.005488*rain
+		density *= 1.0 - 0.13*day*(1.0-rain)*(1.0-0.64*dusk)
+		ranges.set_shader_parameter("air", Vector3(haze.r, haze.g, haze.b))
+		ranges.set_shader_parameter("rangeSun", dir)
+		ranges.set_shader_parameter("climate", Vector4(day, dusk, rain, direct))
+		ranges.set_shader_parameter("extinction", density)
 	sun.look_at(sun.global_position - Vector3(dir.x, maxf(dir.y, 0.105), dir.z))
 	sun.light_color = Color(1, 0.965*exp(-0.067*optical), 0.928*exp(-0.174*optical)).linear_to_srgb()
 	sun.light_energy = direct * (2.65 + 0.25*dusk) * exp(-0.046 * optical)

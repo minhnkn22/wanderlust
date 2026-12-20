@@ -2,7 +2,8 @@
 // charge of phase, swash, reflection and colour, including the pier shadows.
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { inflateSync } from 'node:zlib'
+import { deflateSync, inflateSync } from 'node:zlib'
+import { coastalDepth, rangeShader } from './coastalDepth.mjs'
 import { along } from '../src/drivePath.js'
 import { seaPhase, limitedWave, ramp } from '../src/swell.js'
 import { marineClimate } from '../src/seaField.js'
@@ -56,6 +57,7 @@ ${atmosphere}
 uniform sampler2D storm : source_color, filter_linear, repeat_enable;
 uniform sampler2D skyline : filter_linear, repeat_enable;
 uniform float ridgeRow;
+uniform bool fullRelief = false;
 void sky() {
    vec3 d = EYEDIR;
    vec3 c;
@@ -66,16 +68,30 @@ void sky() {
    float mist = cover * .32;
    float seconds = oceanTime;
    vec3 bank=${section('weather', 'vec3 bank=', 'vec3 skyOnly=c;')}
-   // Each channel is the highest observed elevation in one distance band.
+   // Keep all four bands in reflection and ambient probes. In direct views
+   // only the outer silhouette lies beyond the relief mesh (weather.js).
+   if (!AT_CUBEMAP_PASS) {
+      // Keep the night skyline readable against the marine layer.
+      c += vec3(.013,.025,.046)*(1.-day)*(1.-cover)*exp(-max(lift,0.)*3.)
+           *smoothstep(.0,.008,lift);
+   }
    vec4 peaks = textureLod(skyline, vec2(.5+atan(d.x,d.z)/TAU, ridgeRow), 0.).rgba * .408;
    float warm = dusk*smoothstep(-.112,.042,sun.y);
    for (int i=3; i>=0; i--) {
+      if (fullRelief && !AT_CUBEMAP_PASS && i < 3) break;
       float mask = smoothstep(0.,.005,peaks[i]) * (1.-smoothstep(peaks[i]-.001,peaks[i]+.0017,lift));
       vec3 rock = mix(vec3(.134,.20,.269), vec3(.26,.147,.123),warm);
       vec3 haze = mix(vec3(.26,.413,.59),vec3(.63,.39,.31),warm);
       vec3 tint = mix(rock, haze, .24+.19*float(i));
       tint = mix(tint,vec3(.265,.34,.398), cover*.79);
       c = mix(c,tint*(.048+.952*day),mask*smoothstep(-.007,.0,lift));
+   }
+   if (!AT_CUBEMAP_PASS) {
+      // Match the clear sky just above the sea without retinting surf,
+      // daylight fill, clouds in rain or the bright solar core.
+      float rimGain = day*(1.-cover)*(1.-forward)*smoothstep(-.001,.005,lift)
+                      *(1.-smoothstep(.12,.4,lift));
+      c *= mix(vec3(1.),mix(vec3(.76,.79,.86),vec3(.84,.79,.75),warm),rimGain);
    }
    COLOR = c;
 }
@@ -147,11 +163,9 @@ const bed = tide.map((value, n) => {
 })
 
 const climate = marineClimate(profile)
-const stations = Array.from({ length: 71 }, (_, i) => {
-  const s = 13700 + i * 100
-  const { x } = along(s)
-  return [x, ...climate(s, [])]
-})
+const survey = Array.from({ length: 71 }, (_, i) => 13700 + i * 100)
+const path = survey.map((s) => along(s))
+const stations = path.map(({ x }, i) => [x, ...climate(survey[i], [])])
 if (stations.some(([x], i) => i && x >= stations[i - 1][0]))
   throw Error('Malibu shoreline is no longer monotone in X')
 
@@ -177,6 +191,15 @@ for (const image of [
   'damp_beach_sand',
 ])
   append(readFileSync(`src/assets/${image}.webp`))
+
+append(Buffer.from(godotShader(rangeShader(section))))
+for (const array of coastalDepth(path)) {
+  const bytes = Buffer.from(array.buffer)
+  const size = Buffer.alloc(4)
+  size.writeUInt32LE(bytes.length)
+  chunks.push(size)
+  append(deflateSync(bytes))
+}
 
 const pack = Buffer.concat(chunks)
 mkdirSync(out, { recursive: true })
