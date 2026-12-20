@@ -12,10 +12,10 @@ varying vec3 pane;
 
 void vertex() {
 	pane = VERTEX;
-	// Reused exterior glass intersects the detailed front trim. Keep the
-	// projected silhouette, but depth-test behind the pillar in the cabin.
+	// Scale homogeneous w instead of xyz so clip w stays at the actual
+	// pane depth. Perspective interpolation then matches the rain mesh.
 	vec4 eye = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
-	if (interior) eye.xyz *= CABIN_DEPTH;
+	if (interior) eye.w = cabin_depth_fraction(VERTEX, MODELVIEW_MATRIX);
 	POSITION = PROJECTION_MATRIX * eye;
 }
 

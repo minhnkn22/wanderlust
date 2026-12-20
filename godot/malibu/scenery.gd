@@ -234,6 +234,41 @@ var panes: Array[MeshInstance3D] = []
 var driver_window: MeshInstance3D
 
 
+# The modelY.js door stops at the exterior post. The detailed trim.js
+# B-pillar sits farther aft. Continue the six curved rows into that pillar
+# on the cabin copy only, keeping the original vertices at the join.
+func cabin_glass(door: Mesh) -> Mesh:
+	var source := door.surface_get_arrays(0)
+	var points: PackedVector3Array = source[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = source[Mesh.ARRAY_NORMAL]
+	var indices: PackedInt32Array = source[Mesh.ARRAY_INDEX]
+	# The cache splits triangle vertices. The penultimate column ends at
+	# z=0.164 m and the trailing edge runs from 0.211 to 0.269 m.
+	var edge := {}
+	for i in points.size():
+		if points[i].z > 0.19:
+			edge[points[i]] = i
+	var rows := edge.keys()
+	if rows.size() != 7: return door
+	rows.sort_custom(func(a, b): return a.y > b.y)
+	var tilt := Basis(Vector3.BACK, -0.132)
+	for i in rows.size():
+		var tip := points.size()
+		points.append(Vector3(-0.893, 1.317, 0.425) + tilt.y * (0.31 - 0.62 * i / 6.0))
+		normals.append(-tilt.x)
+		if i > 0:
+			indices.append_array([edge[rows[i - 1]], tip - 1, edge[rows[i]], edge[rows[i]], tip - 1, tip])
+	# Tint and rain use car coordinates directly. Drop unused attributes.
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var glass := ArrayMesh.new()
+	glass.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return glass
+
+
 func setup_window(vehicle: Node3D, cabin: Node3D):
 	for key in motion:
 		var part = world.rig[key]
@@ -244,6 +279,7 @@ func setup_window(vehicle: Node3D, cabin: Node3D):
 			if mat.transparency != BaseMaterial3D.TRANSPARENCY_ALPHA:
 				continue
 			var inside := node.duplicate() as MeshInstance3D
+			inside.mesh = cabin_glass(node.mesh)
 			cabin.add_child(inside)
 			driver_window = inside
 			for pane in [node, inside]:

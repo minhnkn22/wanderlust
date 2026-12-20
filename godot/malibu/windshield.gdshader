@@ -6,6 +6,7 @@ render_mode unshaded, cull_disabled, depth_draw_never, fog_disabled;
 // src/rain.js in glass metres and simulation time. Only the front is swept.
 uniform bool unswept = false;
 uniform bool driver = false;
+varying float depth_fraction;
 uniform bool side = false;
 uniform vec4 left_pivot;
 uniform vec4 right_pivot;
@@ -67,6 +68,7 @@ vec3 bead(vec2 pos, float density, float travel, float offset_y, float age, floa
 }
 
 void vertex() {
+	depth_fraction = driver ? cabin_depth_fraction(VERTEX, MODELVIEW_MATRIX) : 1.0;
 	if (driver) UV = VERTEX.zy;
 }
 
@@ -104,7 +106,7 @@ void fragment() {
 	if (water <= 0.015) water = 0.0;
 	if (water == 0.0 && film < 0.0001) discard;
 
-	vec4 guard = PROJECTION_MATRIX * vec4(0.0, 0.0, VERTEX.z * (driver ? CABIN_DEPTH : 1.0) - 0.08, 1.0);
+	vec4 guard = PROJECTION_MATRIX * vec4(0.0, 0.0, VERTEX.z / depth_fraction - 0.08, 1.0);
 	float limit = guard.z / guard.w;
 	if (textureLod(scene_depth, SCREEN_UV, 0.0).r >= limit) discard;
 
