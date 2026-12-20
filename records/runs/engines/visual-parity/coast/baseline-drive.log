@@ -1,0 +1,18 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 (Apple8)
+
+Prepared 175 sections in 2727 ms
+Drive rain=0.0 viewport=(1280, 720) start_m=15443.9999600669
+Draw pipeline compilations during drive: 12
+Over 50 ms frame=324 elapsed_s=6.419 station_m=15487.60->15487.87 gap_ms=64.635 to_process_ms=6.052 to_pre_draw_ms=29.652 to_post_draw_ms=28.931 tiles=59->59 draw_compiles_delta=0 phase_rad=0.000
+Over 50 ms frame=365 elapsed_s=7.287 station_m=15502.74->15504.05 gap_ms=76.739 to_process_ms=63.150 to_pre_draw_ms=1.378 to_post_draw_ms=12.211 tiles=60->60 draw_compiles_delta=0 phase_rad=0.000
+Over 50 ms frame=1623 elapsed_s=32.424 station_m=16414.50->16415.13 gap_ms=62.835 to_process_ms=7.137 to_pre_draw_ms=1.070 to_post_draw_ms=54.628 tiles=62->62 draw_compiles_delta=0 phase_rad=0.000
+Over 50 ms frame=1849 elapsed_s=36.901 station_m=16583.13->16583.76 gap_ms=68.075 to_process_ms=6.954 to_pre_draw_ms=5.571 to_post_draw_ms=55.550 tiles=60->60 draw_compiles_delta=0 phase_rad=0.000
+Over 50 ms frame=1850 elapsed_s=36.971 station_m=16583.76->16586.30 gap_ms=69.895 to_process_ms=24.023 to_pre_draw_ms=6.551 to_post_draw_ms=39.321 tiles=60->60 draw_compiles_delta=0 phase_rad=0.000
+Over 50 ms frame=2195 elapsed_s=44.225 station_m=16861.58->16862.84 gap_ms=59.211 to_process_ms=3.665 to_pre_draw_ms=2.084 to_post_draw_ms=53.462 tiles=62->62 draw_compiles_delta=0 phase_rad=0.000
+Over 50 ms frame=2280 elapsed_s=46.195 station_m=16936.29->16937.56 gap_ms=53.484 to_process_ms=8.552 to_pre_draw_ms=9.309 to_post_draw_ms=35.623 tiles=62->62 draw_compiles_delta=0 phase_rad=0.000
+Over 50 ms frame=2368 elapsed_s=48.273 station_m=17014.19->17015.45 gap_ms=76.875 to_process_ms=24.390 to_pre_draw_ms=6.647 to_post_draw_ms=45.838 tiles=62->62 draw_compiles_delta=0 phase_rad=0.000
+Over 50 ms frame=3183 elapsed_s=65.029 station_m=17592.92->17593.29 gap_ms=98.972 to_process_ms=1.634 to_pre_draw_ms=84.388 to_post_draw_ms=12.950 tiles=63->63 draw_compiles_delta=0 phase_rad=0.000
+Real time Moonbucks to pier: frames 3771 elapsed 74.622416 p95 24.466 worst 98.972 over 100ms 0 end 17697.4827335521
+WARNING: 12 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)

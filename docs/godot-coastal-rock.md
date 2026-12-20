@@ -81,3 +81,23 @@ checks passed. Assembly still needs Metal comparisons of the two boxes,
 the broader Carbon patch, shadowed gaps, adjoining sand and moving surf.
 Check startup, frame time, memory and shadow draws. The headless results
 establish the transfer only. They do not measure a change in rendered contrast.
+
+## Combined material calibration
+
+After restoring the browser material parameters the first Metal test still had a Carbon rock-face mean of 68.62 and standard deviation of 39.89, against 49.67 and 21.60 in the browser. A single darker tint made the pier underexposure worse. Comparing the same poses at multiple diffuse, specular and fill settings led to a separate native adjustment for this shared material.
+
+Keep the original maps and use a cooler albedo multiplier (0.83, 0.85, 0.88), specular level 0.12 and a low blue sky term through the built-in additive emission channel. This is a hand-tuned approximation to bounced light. Godot adds the diffuse texture to the fill color before scaling by energy. The constant accounts for roughly 86% of the mean fill. That lifts deep cracks as well as open facets. The fill falls to zero at night and weakens in rain. The rock is not a light source for other geometry. No location or camera checks are involved. The shoreline test now updates that term even when the car is absent.
+
+The [integrated import test](../records/runs/engines/visual-parity/coastal-rock/assembly.log) checked both sites, the shared texture, zero nighttime fill, tangent alignment, vegetation and cockpit maps. The standard native runner requires the upgraded cache. The runtime still accepts older material metadata.
+
+## Metal comparison with the surveyed ridges
+
+The packaged [15-view measurements](../records/runs/engines/visual-parity/coast/report.json) compare the native frames directly to [8fe2a3a](../records/runs/engines/visual-parity/night/report.json) and the browser. The two site-specific boxes were established independently by raycasting the source geometry. Pillow L mean and standard deviation are in display levels out of 255.
+
+| Patch | Browser | Previous | Combined |
+| --- | ---: | ---: | ---: |
+| Carbon exposed face | 49.67 ± 21.60 | 69.45 ± 41.17 | 49.49 ± 21.63 |
+| Carbon broader rocks | 46.65 ± 23.93 | 60.02 ± 41.89 | 46.43 ± 24.18 |
+| Pier jetty face | 38.46 ± 8.73 | 27.96 ± 6.07 | 33.43 ± 5.58 |
+
+Dark accents remain different. About 1.6% of the browser's wider rock sample was near black, versus zero in the new frame. The pier jetty remains darker and less varied than its browser reference. The [shore motion replay](../records/runs/engines/visual-parity/coast/shore.json) passed at both sites. Its reported texture memory rose from 437,942,912 to 441,154,176 bytes versus the [ridge-only trial](../records/runs/engines/visual-parity/coastal-depth/shore-rerun.json). Fewer shadow draws offset the additional distant draw in both coastal views. The combined pass still adds 30,503 reported primitives at Carbon and 37,901 at the pier.

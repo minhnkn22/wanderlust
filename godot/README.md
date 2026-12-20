@@ -17,7 +17,7 @@ Use the locally built Mac app or launch the generated project in Godot 4.7.2. On
 
 ## Visual comparison
 
-The [lighting and materials guide](../docs/godot-visual-parity.md) describes the 15-view capture check. Compare.html lets you switch the left reference between Three.js and the previous Godot build. Cached scenery predating the material change needs a [cockpit refresh](../docs/godot-visual-material.md#checks-and-assembly). The native suite now requires the normal and roughness maps.
+The [lighting and materials guide](../docs/godot-visual-parity.md) describes the 15-view capture check. Compare.html lets you switch the left reference between Three.js and the previous Godot build. Cached scenery predating the material change needs a [cockpit refresh](../docs/godot-visual-material.md#checks-and-assembly). The native suite requires those normal and roughness maps and the [coastal rock scans](../docs/godot-coastal-rock.md#assembly). When reusing the 8fe2a3a cache, upgrade a copy with godot/coastal-rock.mjs before building. Regenerate Pacific data to include the [distant ridges](../docs/godot-coastal-depth.md).
 
 ## Rebuild
 

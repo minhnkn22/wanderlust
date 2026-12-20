@@ -2,7 +2,7 @@
 
 ## Owner backlog · 20 December 2026
 
-**Coastal depth · 20 December · In progress.** The [next comparison](docs/godot-visual-parity.md#coastal-depth) uses 8fe2a3a. The [ridge and haze changes](docs/godot-coastal-depth.md) are integrated. The GPU is free. The shoreline rock investigation is still open. Combine both on feat/native-coastal-depth, check surf motion, driving, cabin and cost, then obtain one independent review before a separate package.
+**Coastal depth · 20 December · Packaged locally.** [Measured comparison](docs/godot-coastal-depth.md#combined-coastal-package--1306c08) and [rock shading](docs/godot-coastal-rock.md) in ~/Wanderlust-native/Native-1306c08. Both builders returned and Opus cleared the runtime. Investigate distant road and mirror occlusion from compressed ridge depth, softened dark rock detail, and two pauses above 100 ms on the real-time replay. Keep the browser and previous packages available.
 
 **Pier resident pauses · Trace complete, ordinary gameplay unresolved.** [Thread evidence](docs/godot-crew-activation.md#one-traced-wet-drive) links 99.3% of Nico’s update and 98.7% of Lou’s to swap faults in one heavily instrumented drive. All 22 file-backed faults were in Godot executable code. Two Metal timeouts and 54 long frames limit inference. Keep the controller unchanged. If investigating again, measure residency under normal load before proposing a runtime fix.
 
@@ -50,8 +50,8 @@ T3 coordination sweep `scheduled-task:command:mcp:18303fd1-ced2-4257-912c-3d0fa5
 All previous callbacks returned. Opus cleared 8fe2a3a. Rechecked local ZIP, app signature, browser cabin lab, private entry, JS, CSS and icon. The [night report](records/runs/engines/visual-parity/night/report.json) reproduced exactly from retained captures. The [expanded crew suite](records/runs/engines/visual-parity/crew/suite.log) passed after packaging with no runtime change. The [heavy trace](docs/godot-crew-activation.md#one-traced-wet-drive) cannot explain ordinary performance. No new GPU profiling run this sweep.
 
 - PRs #5–22 remain open at 332936a, 1eb1ac4, 3a5f530, a9522ae, 06385e2, bfde4bf, 95a07e9, 0eacabf, 819649c, b76d990, 110f8e2, 105dcdc, 2cdfc10, f6a1bc8, 6ebc09a, 92bbf60, 98f70b1 and 63eaba1. No hosted checks or unresolved review threads. Only #5 conflicts with main 22c3e14 in DEVELOPMENT_LOG.md. No merge or public release approved.
-- Distant terrain and rock shading are active. Day pillar, glass refraction, exterior blades, contact and normal-load profiling remain stalled behind the shared renderer and single Metal slot. Media expansion, town activities and wider travel remain deferred under the visual priority. Keep saves independent.
-- Two subscription builders. Mini internal disk 17 GiB free, release volume 19 GiB, Air 3.9 GiB. No paid capacity. The sweep remains active.
+- Distant terrain and rock shading are packaged. Day pillar, glass refraction, exterior blades, contact and normal-load profiling remain stalled behind the shared renderer and single Metal slot. Media expansion, town activities and wider travel remain deferred under the visual priority. Keep saves independent.
+- Both builders returned. Mini internal disk 17 GiB free, release volume 19 GiB, Air 3.9 GiB. No paid capacity. The sweep remains active.
 
 ## Historical handoff
 

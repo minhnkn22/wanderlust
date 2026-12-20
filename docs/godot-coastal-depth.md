@@ -49,3 +49,22 @@ The native ridges remain sharper and more angular. Nearby buildings obscure some
 Regenerated PAC1 on a private clone of the 8fe2a3a project. The survey comparison passed at both stations and is now part of godot/check.mjs. Rebuild the Pacific data before running that suite on an older project. The runtime still accepted the previous pack in a separate headless lighting test. The ground shader was byte-identical. Range grid, shoreline and ocean checks passed.
 
 The [15-view rerun](../records/runs/engines/visual-parity/coastal-depth/depth-rerun.json) reproduced 7.15 and 8.41 broad RGB errors at the pier and Carbon. The [second surf replay](../records/runs/engines/visual-parity/coastal-depth/shore-rerun.json) retained both motion values and returning-edge errors. These results cover the ridges alone, before shoreline material integration.
+
+## Combined coastal package · 1306c08
+
+The signed app's [archive](../records/runs/engines/visual-parity/coast/SHA256.txt) is 244,282,489 bytes, 1,529,916 fewer than 8fe2a3a. This comparison used the verified cache adapter plus a fresh Pacific bake. Full uncached browser extraction was not repeated. The app launched on Metal, generated 15 nonblank frames and passed strict ad hoc signature verification. The [native regression suite](../records/runs/engines/visual-parity/coast/checks.log) includes the survey, normal map, shadow and material tests. The [shore replay](../records/runs/engines/visual-parity/coast/shore.json) passed both 120-frame samples on the matching generated project. The [sampled drive](../records/runs/engines/visual-parity/coast/render.log) covered 2,260 m and parked at the pier.
+
+The [fixed-view measurements](../records/runs/engines/visual-parity/coast/report.json) compare the [new rock material](godot-coastal-rock.md#metal-comparison-with-the-surveyed-ridges) and ridges together with the previous package and the browser. Distant pier luma dropped to 120.40 against 121.74 in Three.js. The distant slope contrast is 22.12 against 13.60, leaving a sharper silhouette. The cabin gained a more accurate horizon while café error held at 9.62 and 17.56.
+
+| View | Previous RGB error | Combined RGB error | Previous p95 ms | Combined p95 ms |
+| --- | ---: | ---: | ---: | ---: |
+| [Carbon Beach](../records/runs/engines/visual-parity/coast/carbon.webp) | 11.85 | 6.70 | 9.17 | 9.16 |
+| [Pier at dusk](../records/runs/engines/visual-parity/coast/pier.webp) | 9.59 | 7.08 | 14.55 | 14.43 |
+| Driver, day | 14.07 | 13.57 | 15.86 | 15.98 |
+| Driver, night | 17.80 | 16.20 | 12.74 | 13.02 |
+
+[Baseline](../records/runs/engines/visual-parity/coastal-depth/baseline.log) and [combined](../records/runs/engines/visual-parity/coast/visual_timing.log) timing used 240 post-draw intervals after 45 warm-up frames in each fixed pose. The night frame maximum was 115 ms. Small differences between single runs do not establish equal frame pacing.
+
+[Previous](../records/runs/engines/visual-parity/coast/baseline-drive.log) and [combined](../records/runs/engines/visual-parity/coast/drive.log) dry runs on isolated projects both parked within a metre of Malibu Pier. The combined run took 74.67 seconds with 21.71 ms p95 and two intervals above 100 ms, worst 210.43 ms. The previous build took 74.62 seconds with 24.47 ms p95 and no intervals above 100 ms, worst 98.97 ms. The previous run warned about 12 live objects on shutdown. These single runs do not establish sustained performance or the cause of pauses.
+
+Opus cleared 1306c08 with nonblocking concerns. Compression can bring distant terrain ahead of buildings in mirrors beyond 487.5 m. The surveyed hills can also obscure distant parts of the simplified flat road from about 470 m. Fixed coast and rain views show a clear foreground, but the drive checks arrival rather than visual continuity of every distant object. Further checks are needed while turning. Browser release files and saves are unchanged. No hosted workflow runs for this project.

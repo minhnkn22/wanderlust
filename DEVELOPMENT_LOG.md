@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 20 December · Coastal depth package
+
+Opus cleared 1306c08. The [native comparison](docs/godot-coastal-depth.md#combined-coastal-package--1306c08) passed 15 captures, both surf checks, native regression and pier arrival. The real-time run had a lower p95 but a higher worst frame than the previous build. Recorded the additive fill and possible far-object occlusion. No browser or save changes.
+
 ## 20 December · Ridge depth checkpoint
 
 Integrated af8918b and registered the Pacific survey check. The [coordinator rerun](docs/godot-coastal-depth.md#coordinator-rerun) reproduced both coastal improvements and surf motion. No package, browser or save changes.

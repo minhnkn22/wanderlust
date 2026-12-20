@@ -139,7 +139,7 @@ func surface(mat):
 		mat.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT
 		mat.texture_repeat = false
 		# Reduce direct glare and retain diffuse sky bounce in shaded facets.
-		# Reuse the occlusion-baked scan so cracks stay dark.
+		# The additive fill is mostly constant with a smaller scan contribution.
 		mat.metallic_specular = 0.12
 		mat.albedo_color = Color(0.83, 0.85, 0.88)
 		mat.emission_enabled = true

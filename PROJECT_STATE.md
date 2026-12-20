@@ -7,13 +7,13 @@
 
 ## Native Malibu One trial
 
-The [coastal trial](docs/godot-coastal-depth.md) adds surveyed relief and directional haze. The previous game remains the latest package until combined visual, motion, cost and independent checks finish.
+The latest local Mac comparison is [1306c08](docs/godot-coastal-depth.md#combined-coastal-package--1306c08) with surveyed ridges, dusk haze and [rock detail](docs/godot-coastal-rock.md). Two pauses above 100 ms occurred on the real-time drive. Far-object visibility and rock shadow detail remain open.
 
 [Character entry tests](docs/godot-crew-activation.md) now cover walking and waiting for all 12 residents. The early binding experiment left the long pauses unresolved and is excluded from the runtime.
 
 [One heavily traced wet drive](docs/godot-crew-activation.md#one-traced-wet-drive) linked Nico and Lou's slow entries to swap faults on the thread updating them. Two Metal fence timeouts limit the comparison with normal play.
 
-The latest local package is [8fe2a3a](docs/godot-driver-light.md#combined-mac-package--8fe2a3a) with night hand lighting and [mirror shadow recovery](docs/godot-mirror-night.md#assembled-metal-checks). Left mirror brightness, skin tint and frame pacing still need work.
+The preceding package is [8fe2a3a](docs/godot-driver-light.md#combined-mac-package--8fe2a3a) with night hand lighting and [mirror shadow recovery](docs/godot-mirror-night.md#assembled-metal-checks). Left mirror brightness, skin tint and frame pacing still need work.
 
 The previous package is [b42c824](docs/godot-interior-light.md#combined-package--b42c824). The visor and door trim are closer to the browser and [partly visible mirrors](docs/godot-mirror-glass.md#combined-metal-checks) refresh while turning. The [previous visual pass](docs/godot-visual-parity.md#packaged-results) remains available. The daylight pillar remains darker than the reference.
 
