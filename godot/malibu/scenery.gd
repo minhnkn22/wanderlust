@@ -231,6 +231,7 @@ func stream(eye: Vector3, instant=false):
 # pane is its only transparent surface. The cockpit shader pane was omitted
 # by bake.js, so use the same curved mesh there with the cabin tint.
 var panes: Array[MeshInstance3D] = []
+var driver_window: MeshInstance3D
 
 
 func setup_window(vehicle: Node3D, cabin: Node3D):
@@ -244,6 +245,7 @@ func setup_window(vehicle: Node3D, cabin: Node3D):
 				continue
 			var inside := node.duplicate() as MeshInstance3D
 			cabin.add_child(inside)
+			driver_window = inside
 			for pane in [node, inside]:
 				var glass := ShaderMaterial.new()
 				glass.shader = load("res://window.gdshader")
