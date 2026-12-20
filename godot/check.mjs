@@ -1,5 +1,5 @@
 // Test profile is isolated even if a player is currently using the app.
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { execFileSync, spawnSync } from 'node:child_process'
@@ -51,6 +51,11 @@ try {
     'scenery',
   ])
     cpSync('godot/malibu/' + module + '.gd', join(run, module + '.gd'))
+  // The tests load these shaders at res:// as well as res://malibu/.
+  // Relative includes must be beside the shader in both locations.
+  for (const file of readdirSync(join(run, 'malibu')))
+    if (file.endsWith('.gdshaderinc'))
+      cpSync(join(run, 'malibu', file), join(run, file))
   for (const shader of ['window', 'windshield', 'interior'])
     cpSync('godot/malibu/' + shader + '.gdshader', join(run, shader + '.gdshader'))
   writeFileSync(

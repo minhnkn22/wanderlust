@@ -44,6 +44,7 @@ OUT="$WORK/views"
 mkdir "$P" "$OUT"
 cp -R "$BASE/." "$P/"
 cp godot/malibu/*.gd godot/malibu/window.gdshader godot/malibu/windshield.gdshader "$P/"
+find godot/malibu -maxdepth 1 -name '*.gdshaderinc' -exec cp {} "$P/" \;
 sed -i '' "s|^config/custom_user_dir_name=.*|config/custom_user_dir_name=\"$(basename "$WORK")\"|" "$P/project.godot"
 "$GODOT" --path "$P" --audio-driver Dummy --script "$PWD/godot/tests/wiper_views.gd" --quit-after 120 -- --capture-trial "$OUT"
 ```

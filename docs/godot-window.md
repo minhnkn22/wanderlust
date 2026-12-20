@@ -46,6 +46,7 @@ Use a disposable copy of the generated project with a unique custom user directo
 
 ```sh
 cp godot/malibu/*.gd godot/malibu/window.gdshader "$P/"
+find godot/malibu -maxdepth 1 -name '*.gdshaderinc' -exec cp {} "$P/" \;
 node godot/people.mjs "$P/data"
 node lab/vehiclePackage.mjs
 npm run test:handling

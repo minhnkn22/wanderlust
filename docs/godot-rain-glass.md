@@ -56,6 +56,7 @@ mkdir "$W/views"
 sed -i '' "s|^config/custom_user_dir_name=.*|config/custom_user_dir_name=\"$(basename "$W")\"|" "$P/project.godot"
 git show c5abae3:godot/malibu/windshield.gdshader > "$P/rain_glass_base.gdshader"
 cp godot/malibu/windshield.gdshader "$P/"
+find godot/malibu -maxdepth 1 -name '*.gdshaderinc' -exec cp {} "$P/" \;
 for test in wiper_views rain_glass window_exit; do
   "$GODOT" --path "$P" --audio-driver Dummy --rendering-driver metal \
     --script "$PWD/godot/tests/$test.gd" --quit-after 4000 -- --capture-trial "$W/views"
