@@ -9,6 +9,7 @@ var capture := false
 var music := preload("music.gd").new()
 var cabin
 var windshield := preload("windshield.gd").new()
+var exterior_wipers := preload("exterior_wipers.gd").new()
 var vehicle_lights := preload("vehicle_lights.gd").new()
 var car_model
 var last_eye: Vector3
@@ -37,6 +38,7 @@ func _ready():
 	scenery.station_lighting()
 	car_model = scenery.model("vehicle")
 	game.car.add_child(car_model)
+	exterior_wipers.setup(scenery)
 	game.car.add_child(vehicle_lights)
 	cabin = scenery.model("cockpit")
 	game.car.add_child(cabin)
@@ -96,6 +98,7 @@ func sync_world(dt,instant):
 	car_model.visible = not cabin.visible
 	scenery.animate(game,dt)
 	if cabin.visible: windshield.sync(game.wipers, game.rain, game.speed)
+	if car_model.visible: exterior_wipers.sync(game.wipers.angle)
 	update_lamps(dt)
 	lead.update_lead(game)
 	if panel: panel.update_panel(game, cabin.visible, dt, cut)
