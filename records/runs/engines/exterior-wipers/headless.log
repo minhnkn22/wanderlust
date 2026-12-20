@@ -1,0 +1,17 @@
+Base c5abae3, generated fixture 15ac1fa, isolated custom directory, --capture-trial
+Node v24.18.0, three 0.187.0
+10e234207729c5a0bf336653533a9ff84d2cf44fc1f62910d43d6839b482686e  vehicle.glb.bin
+Independent optics, reverse selection and wiper park passed
+Rotated optical fixtures, rearward cameras and isolated lens change passed
+exterior_wipers.gd --headless
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Wet Auto to pier station 17697.4583731271, cycles 71
+Wet Auto to shop station 15444.53204446, cycles 74
+Shop and pier × 290 steps × 24 parts × 46 vertices, peak rad 1.51173575026854, max gap m 0.00000818421086
+exterior_wiper_views.gd --headless --verify
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Prepared 175 sections in 3206 ms
+Visible and hidden rigs, first chase frame, pause, sill, exit park, charging and reentry passed
+Shop and pier exterior camera poses passed

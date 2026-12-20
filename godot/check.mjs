@@ -41,6 +41,7 @@ try {
     'pacific_sound',
     'wipers',
     'windshield',
+    'exterior_wipers',
     'flow',
     'motor',
     'road',
@@ -61,7 +62,7 @@ try {
     'godot/tests/coastal_depth.mjs',
     join(run, 'data', 'pacific.bin'),
   ], { stdio: 'inherit' })
-  for (const name of ['handling', 'traffic', 'wipers', 'parking']) {
+  for (const name of ['handling', 'traffic', 'wipers', 'exterior_wipers', 'parking']) {
     execFileSync(process.execPath, [
       'godot/tests/' + name + '.mjs',
       join(run, 'data', name + '.json'),
@@ -87,6 +88,7 @@ try {
     ['boarding'],
     ['window'],
     ['wipers'],
+    ['exterior_wipers', '--capture-trial'],
     ['parking', '--capture-trial'],
     ['mirror_dip', '--capture-trial'],
     ['music_audio'],

@@ -26,7 +26,9 @@ func sample(site: String, label: String, wet: bool, cockpit: bool):
 		if game.wipers.phase < phase: wraps += 1
 		if scene.cabin.visible != cockpit or scene.car_model.visible == cockpit or (game.rain > 0) != wet:
 			failed = true
-		if cockpit and not is_equal_approx(scene.windshield.drawn, game.wipers.angle):
+		var rig = scene.windshield if cockpit else scene.get("exterior_wipers")
+		# The 15ac1fa timing reference has only the cockpit rig.
+		if rig and not is_equal_approx(rig.drawn, game.wipers.angle):
 			failed = true
 	times.sort()
 	if wet and wraps == 0: failed = true
