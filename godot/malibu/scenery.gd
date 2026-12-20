@@ -181,12 +181,23 @@ func station_lighting():
 		add_child(anchor)
 		anchor.position = vector(station.position)
 		anchor.rotation.y = station.angle
-		for loc in [Vector3(9.1,3.8,0),Vector3(17.45,2.79,0)]:
-			var lamp = OmniLight3D.new()
-			anchor.add_child(lamp)
-			lamp.position = loc
-			lamp.omni_range = 12.0
-			lamp.light_color = Color("#ffdfa8")
+		# src/services.js hangs the canopy strips just above the light.
+		# Only the interior bulb spills upward onto the ceiling.
+		var canopy := SpotLight3D.new()
+		anchor.add_child(canopy)
+		canopy.position = Vector3(9.1, 3.68, 0)
+		canopy.rotation.x = -PI / 2
+		canopy.spot_angle = 84.0
+		canopy.spot_range = 12.0
+		canopy.spot_angle_attenuation = 0.55
+		canopy.light_color = Color("ffead2")
+		var interior := OmniLight3D.new()
+		anchor.add_child(interior)
+		interior.position = Vector3(17.45, 2.79, 0)
+		interior.omni_range = 10.0
+		interior.omni_attenuation = 0.75
+		interior.light_color = Color("ffdfa8")
+		for lamp in [canopy, interior]:
 			lamp.light_energy = 0
 			lamps.append(lamp)
 
@@ -199,8 +210,9 @@ func animate(game,dt):
 		pane.material_override.set_shader_parameter("aperture", game.aperture)
 	apron.set_shader_parameter("rain",game.rain)
 	wheel_angle = fmod(wheel_angle-game.speed*dt/.356, TAU)
+	var night := maxf(smoothstep(16.8,19.2,game.hour),1.-smoothstep(5.,7.4,game.hour))
 	for lamp in lamps:
-		lamp.light_energy = 3.4 * maxf(smoothstep(16.8,19.2,game.hour),1.-smoothstep(5.,7.4,game.hour))
+		lamp.light_energy = (2.2 if lamp is SpotLight3D else 0.78) * night
 	for key in motion:
 		var part = world.rig[key]
 		var pivot = vector(part.pivot) if part.has("pivot") else Vector3.ZERO

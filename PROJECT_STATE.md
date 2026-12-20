@@ -7,7 +7,7 @@
 
 ## Native Malibu One trial
 
-The [visual parity pass](docs/godot-visual-parity.md) is underway. The current package remains 6f45de0. The new vehicle lights have headless coverage, with interior tuning and assembled performance still open.
+The [visual parity pass](docs/godot-visual-parity.md) is underway. The current package remains 6f45de0. The first combined lighting and terrain trial improved all six broad RGB comparisons. Visor shadows and combined performance remain open.
 
 The latest local Mac build is 6f45de0 with [offline music controls](docs/godot-music-controls.md) and [both original tracks](docs/godot-music-audio.md). Audio hardware, browser listening parity and intermittent rendering stalls remain open.
 

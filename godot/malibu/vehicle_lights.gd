@@ -37,9 +37,9 @@ func _ready():
 	beam.visible = false
 	add_child(bounce)
 	bounce.position = Vector3(0, 1.28, 0)
-	bounce.light_color = Color("ffaf62")
-	bounce.omni_range = 19.0
-	bounce.omni_attenuation = 1.6
+	bounce.light_specular = 0.3
+	bounce.omni_range = 3.2
+	bounce.omni_attenuation = 1.0
 	bounce.visible = false
 
 
@@ -47,6 +47,10 @@ func update(driving: bool, cockpit: bool, daylight: float, rain: float):
 	var night := 1.0 - daylight
 	var power := LOW_BEAM * night + RAIN_BOOST * rain
 	beam.visible = driving and power > 0.001
-	bounce.visible = driving and night > 0.001
+	bounce.visible = driving and (cockpit or night > 0.001)
 	if beam.visible: beam.light_energy = power
-	if bounce.visible: bounce.light_energy = (0.285 if cockpit else 1.4) * night / PI
+	if bounce.visible:
+		# Keep the upholstery fill off the road and the driver's skin.
+		bounce.light_cull_mask = 2 if cockpit else 1
+		bounce.light_color = Color("ffd6bb").lerp(Color("d2e2ff"), daylight)
+		bounce.light_energy = lerpf(0.5, 0.12, daylight) if cockpit else 1.4 * night / PI

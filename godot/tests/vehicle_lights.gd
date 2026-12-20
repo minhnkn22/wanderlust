@@ -16,7 +16,7 @@ func run():
 		car.transform = Transform3D(Basis(Vector3.UP, yaw), Vector3(505, 2, -31))
 		var beam := rig.beam
 		rig.update(true, true, 1.0, 0.0)
-		assert(not beam.visible and not rig.bounce.visible)
+		assert(not beam.visible and rig.bounce.visible and rig.bounce.light_cull_mask == 2)
 		rig.update(true, true, 0.0, 0.0)
 		assert(beam.visible and rig.bounce.visible)
 		var target := car.to_global(Vector3(0, 0.21, -26))
@@ -24,9 +24,9 @@ func run():
 		var night := beam.light_energy
 		var interior := rig.bounce.light_energy
 		rig.update(true, false, 0.0, 1.0)
-		assert(beam.light_energy > night and rig.bounce.light_energy > interior)
+		assert(beam.light_energy > night and rig.bounce.light_cull_mask == 1)
 		rig.update(true, true, 1.0, 1.0)
-		assert(beam.visible and not rig.bounce.visible and beam.light_energy < night)
+		assert(beam.visible and rig.bounce.light_energy < interior and beam.light_energy < night)
 		rig.update(false, false, 0.0, 1.0)
 		assert(not beam.visible and not rig.bounce.visible)
 	print("Automatic beam aim, cutoff, rain, cabin and on-foot checks passed")

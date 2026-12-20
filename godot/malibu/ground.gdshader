@@ -54,7 +54,7 @@ void fragment(){
    vec3 dust=texture(groundTex,fineXZ*116.).rgb*vec3(.98,1.,1.15);
    // TERRAIN
    // Native ACES and fill compensation, separate from the wet-sand gain.
-   float gain=mix(1.,.53,smoothstep(.1,.45,shoreSun.y));
+   float gain=mix(1.,.65,smoothstep(.1,.45,shoreSun.y));
    dirt=max(vec3(.002),land)*gain;
    bump=-gradient*(1.-beachMask);
  }

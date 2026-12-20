@@ -2,7 +2,7 @@
 
 ## Owner backlog · 20 December 2026
 
-**Visual parity · Owner Go · In progress.** Prioritize visual richness over more features. [Baseline and checks](docs/godot-visual-parity.md). Three Astra tasks own lighting, terrain and materials. Only lighting uses Metal. The coordinator owns automatic vehicle lights, calibration, final matched captures and packaging. When integrating Pacific keep one daylight field and assignment. Run one combined independent review. No replacement of the browser or previous Mac app.
+**Visual parity · Owner Go · In progress.** Prioritize visual richness over more features. [Baseline and checks](docs/godot-visual-parity.md). Lighting and terrain integrated. [Initial matched views](docs/godot-visual-parity.md#lighting-and-terrain-trial) improved at all six sites and poses. Material conversion, combined performance and review remain pending. The coordinator owns automatic vehicle lights, calibration, final matched captures and packaging. When integrating Pacific keep one daylight field and assignment. Run one combined independent review. No replacement of the browser or previous Mac app.
 
 **Cabin music · 20 December · Packaged locally.** [Both originals and controls](docs/godot-music-controls.md#mac-comparison-at-6f45de0) passed native, stereo, save and independent checks. The signed Mac app, archive, gallery and two audio previews are under ~/Wanderlust-native/Native-6f45de0 on the internal disk. Y cycles tracks, U pauses and brackets adjust volume. Keep the earlier release-volume app. Investigate intermittent black captures and Metal timeouts before claiming parity.
 

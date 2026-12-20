@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 20 December · Native lighting and terrain
+
+Integrated browser terrain layers, lighting and vehicle lamps. [Metal comparison](docs/godot-visual-parity.md#lighting-and-terrain-trial) covers six fixed poses. The instrument light now follows day and night and only affects cabin geometry in driver view. Material integration and final performance checks remain open.
+
 ## 20 December · Visual parity baseline
 
 Retained all 15 nonblank pre-change frames, added a previous-native option to the comparison gallery and checked six browser pairs. Began porting the missing projected low beam and interior bounce. [Verification and remaining gaps](docs/godot-visual-parity.md) include the dark cabin and overly bright apron. This is a source checkpoint only.

@@ -10,10 +10,19 @@ BASE = RUNS / 'engines/visual-parity/baseline'
 # Fixed regions in the 1280 x 720 frame. Avoid animated people and the display.
 DRIVER = '15444-14-normal-driver'
 CAFE = '15444-14-normal-walk'
+# The original cabin box includes windshield and asphalt. Keep it for continuity,
+# but measure surfaces separately so a brighter road cannot hide crushed trim.
+INTERIOR = {
+    'cabin': (10, 490, 475, 659),
+    'road': (15, 390, 280, 445),
+    'visor': (230, 22, 415, 84),
+    'wheel': (35, 541, 278, 608),
+    'door': (965, 570, 1210, 670),
+}
 REGIONS = {
-    DRIVER: {'slope': (1040, 220, 1270, 395), 'cabin': (10, 490, 475, 659)},
+    DRIVER: {'slope': (1040, 220, 1270, 395), **INTERIOR},
     CAFE: {'canopy': (190, 8, 1070, 87), 'paving': (110, 520, 495, 700)},
-    DRIVER.replace('-14-', '-21-'): {'cabin': (10, 490, 475, 659)},
+    DRIVER.replace('-14-', '-21-'): INTERIOR,
     CAFE.replace('-14-', '-21-'): {'canopy': (190, 8, 1070, 87), 'paving': (110, 520, 495, 700)},
     'carbon': {'rock': (0, 230, 195, 485), 'sand': (988, 435, 1235, 670)},
     'pier': {'ridge': (20, 15, 447, 134), 'water': (40, 216, 460, 501)},

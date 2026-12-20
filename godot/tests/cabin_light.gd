@@ -11,6 +11,7 @@ func run():
 	var scene = load("res://main.tscn").instantiate()
 	root.add_child(scene)
 	scene.capture = true
+	scene.pacific.set_muted(true)
 	var g = scene.game
 	if not g.capture:
 		quit(1)
@@ -27,6 +28,10 @@ func run():
 		g.camera.fov = v.fov
 		scene.sync_world(0.016, true)
 		var lamp = scene.vehicle_lights.bounce
+		lamp.light_color = Color("ffcfaa")
+		lamp.omni_attenuation = 1.0
+		lamp.omni_range = 3.2
+		lamp.light_cull_mask = 2
 		for level in [0.09, 0.25, 0.5, 1.0, 2.0, 4.0]:
 			lamp.light_energy = level
 			for i in 5: await RenderingServer.frame_post_draw
@@ -34,6 +39,9 @@ func run():
 			if shot.save_png(args[1].path_join("bounce-%03d.png" % roundi(level*100))) != OK:
 				quit(1)
 				return
+		scene.queue_free()
+		await process_frame
+		await process_frame
 		quit()
 		return
 	quit(1)
