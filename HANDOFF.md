@@ -2,7 +2,7 @@
 
 ## Owner backlog · 20 December 2026
 
-**Cabin shading and mirrors · 20 December · In progress.** The next [matched comparison](docs/godot-visual-parity.md#cabin-follow-up) uses c31f636. Astra is working on visor, headliner and dashboard lighting with exclusive Metal access. The [mirror change](docs/godot-mirror-glass.md) is integrated. All three lenses refreshed on partial return at both stops in headless tests. Run Metal captures after lighting releases the GPU. Combine on feat/native-cabin-light before one independent review. Keep the browser reference and prior app intact.
+**Cabin shading and mirrors · 20 December · Packaged locally.** The [combined comparison](docs/godot-interior-light.md#combined-package--b42c824) is in ~/Wanderlust-native/Native-b42c824. Opus cleared the runtime. Both driver views improved. Remaining concerns include the dark night hand and glass, daylight pillar and a 391 ms night frame. Both workers and the reviewer returned. No change to the private web release or either save format.
 
 **Visual parity · 20 December · Packaged locally, partial.** The [combined pass](docs/godot-visual-parity.md#packaged-results) is in ~/Wanderlust-native/Native-c31f636 with Compare.html and the Mac archive. Both the browser reference and 6f45de0 remain available. All six broad RGB comparisons improved. All first-pass workers returned. Opus found no blockers at ef2b322. Fixed the normal direction, withdrawal lighting and test coverage afterwards. Keep visual quality ahead of gameplay expansion. Remaining concerns include visor and night mirror detail, distant landscape, intermittent pauses, moving frame cost and the separate browser and native profiles. No engine replacement or merge approved.
 

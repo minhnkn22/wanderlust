@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 20 December · Cabin lighting package
+
+Assembled mirror glass and cabin lighting at b42c824. [Comparison and timing](docs/godot-interior-light.md#combined-package--b42c824) cover the independent review, app signature, 15 views, rendered mirror and exit checks, two reverse runs and the sampled trip. The night maximum was 391 ms. The updated exit test cleaned up without the initial warning. No browser release or profile changes.
+
 ## 20 December · Partial mirror visibility
 
 Integrated 838d605 on the cabin lighting branch. The [isolated assembly rerun](records/runs/engines/mirror-glass/assembly.log) confirmed five updates over twelve frames for six partial views with at most one normal refresh each frame. The original cabin optics check passed. Combined Metal verification and review await the interior lighting change. No package or browser changes.

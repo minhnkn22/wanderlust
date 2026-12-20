@@ -43,3 +43,7 @@ Compare each seat PNG with its matching `-raw.png` rear texture. Check `edge` ag
 ## Assembly checkpoint
 
 The [coordinator rerun](../records/runs/engines/mirror-glass/assembly.log) used the actual c31f636 world, the integrated main script, mirror controller and glass shader in a separate 1280 × 720 project. All six edge cases issued five requests per twelve moving frames. Straight-ahead reversing still issued eight total per twelve frames across all lenses. These scenarios use different head angles. The browser cabin optics lab passed without opening a browser.
+
+## Combined Metal checks
+
+The [full-scene run](../records/runs/engines/visual-parity/cabin/mirror_glass.log) with the updated cabin verified five refreshes per twelve moving frames for every partial lens. The [frame report](../records/runs/engines/visual-parity/cabin/glass.json) records the offscreen centre and camera angles. See [daytime centre](../records/runs/engines/visual-parity/cabin/shop-center-reverse.webp), [left mirror](../records/runs/engines/visual-parity/cabin/shop-left-reverse.webp) and [rainy pier](../records/runs/engines/visual-parity/cabin/pier-night-rain-right-reverse.webp). The night reflections are still dark. This test does not measure mirror-specific GPU time.

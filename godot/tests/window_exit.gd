@@ -11,6 +11,7 @@ func run():
 	var scene=load("res://main.tscn").instantiate()
 	root.add_child(scene)
 	scene.capture=true
+	scene.pacific.set_muted(true)
 	var g=scene.game
 	assert(g.capture)
 	for key in ["pf","pm"]:
@@ -52,4 +53,7 @@ func run():
 				quit(1)
 				return
 			print(key," lean=",lean," cabin retained for ",held," frames")
+	scene.queue_free()
+	await process_frame
+	await process_frame
 	quit()

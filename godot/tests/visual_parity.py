@@ -48,7 +48,13 @@ def stats(image):
                 near_white_pct=round(100 * sum(histogram[247:]) / n, 2))
 
 
-def compare(folder, baseline=BASE):
+# Additional fixed boxes for the cabin pass. Opt in to keep prior reports reproducible.
+CABIN_DETAIL = dict(dash=(60, 485, 260, 518), liner=(465, 60, 604, 95),
+                    pillar=(744, 337, 775, 355), hand=(326, 654, 358, 699),
+                    strip=(683, 517, 781, 549))
+
+
+def compare(folder, baseline=BASE, cabin=False):
     previous = json.loads((baseline / 'metrics.json').read_text())
     candidate = json.loads((folder / 'metrics.json').read_text())
     if candidate.keys() != previous.keys():
@@ -70,7 +76,10 @@ def compare(folder, baseline=BASE):
         small = [im.resize((80, 45), Image.Resampling.BOX) for im in (web, old, new)]
         row['rgb_mae_vs_browser'] = [round(sum(ImageStat.Stat(
             ImageChops.difference(small[0], im)).mean) / 3, 2) for im in small[1:]]
-        for label, box in REGIONS[name].items():
+        regions = REGIONS[name]
+        if cabin and name.endswith('-driver'):
+            regions = {**regions, **CABIN_DETAIL}
+        for label, box in regions.items():
             row[label] = {key: stats(im.crop(box)) for key, im in
                           zip(('browser', 'baseline', 'candidate'), (web, old, new))}
     return result
@@ -80,5 +89,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('folder', type=Path)
     parser.add_argument('--baseline', type=Path, default=BASE)
+    parser.add_argument('--cabin', action='store_true', help='Measure additional driver trim regions')
     args = parser.parse_args()
-    print(json.dumps(compare(args.folder, args.baseline), indent=2))
+    print(json.dumps(compare(args.folder, args.baseline, args.cabin), indent=2))
