@@ -111,6 +111,7 @@ render_mode unshaded, cull_disabled, fog_disabled;
 varying vec3 slope;
 varying vec3 ray;
 varying vec3 geo;
+varying float roadSpan;
 uniform vec3 rangeSun;
 uniform vec3 air;
 uniform vec4 climate;
@@ -121,23 +122,27 @@ void vertex() {
     vec3 position = VERTEX;
     ${block('float edge=', 'slope=normal;')}
     slope = NORMAL;
+    roadSpan = abs(UV.y);
     geo = VERTEX + vec3(0.,heightOffset,0.);
     vec4 mv = vec4(mat3(VIEW_MATRIX)*ray,1.);
     POSITION = PROJECTION_MATRIX*mv;
-    // rangeScene reserves distant depth past 820 m. Scale its interval for
-    // shorter mirror frusta using Forward+ reverse-Z perspective coefficients.
-    float farPlane = PROJECTION_MATRIX[3][2] / PROJECTION_MATRIX[2][2];
-    float start = min(820., .75*farPlane);
-    if (-mv.z > start) {
-      float t = -mv.z-start;
-      mv.z = -start-start*.33*t/(t+540.);
-      vec4 depth = PROJECTION_MATRIX*mv;
-      POSITION.z = depth.z/depth.w*POSITION.w;
-    }
+    // Keep triangles crossing the far plane. Resolve their depth per pixel.
+    POSITION.z = max(0., POSITION.z);
 }
 ${block('float hash(', 'void main()')}
 void fragment() {
     ${block('float d=length(ray);', 'gl_FragColor=')}
+    // Low survey terrain overlaps the level road. Keep its silhouette,
+    // but depth-sort that strip behind streamed road sections. Check both
+    // signed and unsigned distance so a sign flip off the path can't cut in.
+    float verge = max(abs(UV.y), roadSpan-32.);
+    float road = (1.-smoothstep(18.,28.,verge))
+               * (1.-smoothstep(8.,18.,ray.y+CAMERA_POSITION_WORLD.y));
+    float adjusted = d + .85*road*max(0.,1200.-d);
+    // Forward+ reverse Z. Reserve only the last 0.001% of each frustum
+    // for out-of-range relief, still ordered by inverse distance.
+    float reciprocal = PROJECTION_MATRIX[3][2]*FRAGCOORD.w*(d/adjusted);
+    DEPTH = max(reciprocal-PROJECTION_MATRIX[2][2], reciprocal*.00001);
     // The browser film pass lifts low tones and adds directional aerosol
     // light. Match the ACES toe on relief only, leaving storms alone.
     float backlit = max(0.,dot(ray/d,rangeSun));
