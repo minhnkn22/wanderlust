@@ -2,7 +2,7 @@
 
 ## Owner backlog · 20 December 2026
 
-**Driver window clearance · 20 December · In progress.** [Clearance checks](docs/godot-visual-parity.md#driver-window-clearance) use the 02d517f package. Astra owns camera and driver clipping with exclusive Metal access. A second worker owns the cabin pane at the B-pillar, headless only. The coordinator owns the independent visible glass mask in cabin_rain.gd and cabin_rain.py at assembly. Preserve the open window and other negative controls. Rerun the two-site exit checks on Metal and obtain one combined review.
+**Driver window clearance · 20 December · In progress.** [Clearance checks](docs/godot-visual-parity.md#driver-window-clearance) use the 02d517f package. Astra owns camera and driver clipping with exclusive Metal access. The [cabin pane](docs/godot-glass-clearance.md) is integrated. Its three projected masks matched the retained evidence. The coordinator owns the independent visible glass mask in cabin_rain.gd and cabin_rain.py at assembly. Preserve the open window and other negative controls. Rerun the two-site exit checks on Metal and obtain one combined review.
 
 **Cabin rain · 20 December · Packaged locally.** [Six new wet panes and accumulated travel](docs/godot-cabin-rain.md#assembled-cabin-rain--02d517f) in ~/Wanderlust-native/Native-02d517f with CabinRain.mp4. Opus cleared the runtime. Combined tests passed for lowered glass, outward lean, front sweep and speed changes. The driver-side B-pillar gap, inward lean clipping, transparent optics and sustained performance remain open. The wet run had three pauses above 100 ms, worst 584 ms.
 

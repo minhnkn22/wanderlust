@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 20 December · Driver glass fit
+
+Integrated the cabin-only pane extension. The [geometry checks](docs/godot-glass-clearance.md#assembly-checkpoint) covered 67,728 projected pixels with zero predicted trim conflicts. Both window directions and eight withdrawal cases passed. Combined Metal and review remain open.
+
 ## 20 December · Owner requests at 17:00 ICT
 
 The 02d517f local package and web assets passed verification. Started [driver window clearance](docs/godot-visual-parity.md#driver-window-clearance). The expanded baseline passed both drivers at two stops. No runtime or player data changes. See [remaining gaps](HANDOFF.md).

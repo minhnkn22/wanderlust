@@ -92,6 +92,7 @@ try {
     ['counter'],
     ['boarding'],
     ['window'],
+    ['glass_clearance', '--capture-trial', run],
     ['wipers'],
     ['exterior_wipers', '--capture-trial'],
     ['parking', '--capture-trial'],

@@ -7,6 +7,8 @@
 
 ## Native Malibu One trial
 
+The [driver glass fit](docs/godot-glass-clearance.md) passed isolated geometry and travel checks. Rendered coverage and the new camera path remain to be verified together.
+
 The latest local Mac package is [02d517f](docs/godot-cabin-rain.md#assembled-cabin-rain--02d517f). All six additional panes use the same rain optics. Accumulated wind travel reduces jumps during speed changes. B-pillar coverage, driver clipping and transparent scenery remain incomplete.
 
 The previous Mac package is c38abf1 with [wet glass](docs/godot-rain-glass.md#combined-package--c38abf1) and [exterior wipers](docs/godot-exterior-wipers.md). The wet drive passed with one 435 ms gap. Transparent scenery, other panes and sustained performance remain open.
