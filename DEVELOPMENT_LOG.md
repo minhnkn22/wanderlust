@@ -1,5 +1,11 @@
 # Wanderlust development log
 
+## Public development CI · 21 December 2026
+
+The first GitHub Actions workflow uses a standard Ubuntu runner on pull requests, pushes to main and manual dispatch. It skips private repositories, uses a read-only token, persists no checkout credentials and uploads no artifacts. The pinned actions set up Node 24. Actionlint and a clean local run passed handling, actions, shoreline, ocean, game data validation and Vite compilation. This is a smoke suite. It does not exercise Metal, browser interaction or the offline release packager.
+
+The private backup script keeps its visibility check. Use feature branches during public development. Return visibility to private at the owner's launch decision. Copies already made can remain public. No license change is included.
+
 ## Engine Lab · native and browser field test
 
 The optional [Bush Street lab](lab/engines/README.md) now runs a timed hotel sweep, lobby walk, downhill drive and animated crowd in Three.js, Godot Web and native Forward+. Its native controller supports a separate hands-on trial. The two M2 sweeps share the time-indexed camera, car, animation and lighting inputs. A native repeat checks sustained performance and the browser reads the resulting JSON. The main game remains in Three.js.

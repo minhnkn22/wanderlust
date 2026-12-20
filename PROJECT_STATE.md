@@ -3,7 +3,7 @@
 - **Current playable milestone — Bush Street, San Francisco**
 - **Baseline tag — `bush-street-01`**
 - **Historical files — [archive/bush-street-01](https://github.com/minhnkn22/wanderlust/tree/archive/bush-street-01)**
-- **Home — [minhnkn22/wanderlust](https://github.com/minhnkn22/wanderlust) · private**
+- **Home — [minhnkn22/wanderlust](https://github.com/minhnkn22/wanderlust) · public during development**
 
 ## Optional engine comparison
 
