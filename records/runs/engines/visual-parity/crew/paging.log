@@ -1,0 +1,31 @@
+20 Dec 2026 · 55b31b4 · one private 8fe2a3a clone · M2 Metal Forward+ 1280x720
+Godot 4.7.2 ed1daf0bf arm64 UUID 5EF81F68-A5CB-3B0C-82FF-E288702E954D
+Staged frame_probe --people plus per-call timestamps and clock markers.
+Headless check-only passed for main, game, people and play before launch.
+Dummy audio, play.gd -- --capture-trial --rain-test, rain 1.0
+xctrace File Activity launch, Virtual Memory Trace, Time Profiler, --window 32s
+Single target, 5 ms nominal sampling, kernel stacks and waiting threads enabled.
+Exported FsSyscall, virtual-memory and time-profile. Raw recording excluded.
+72 wet cycles, 5075 frames, 98.904947 s, end 17697.46 m
+p95 18.654 ms, worst 7593.087 ms, 54 gaps >100 ms, 2 Metal fence timeouts
+
+16 marker opens on one thread. Trace minus engine time in us [-70289336.959,-70289326.292].
+Per-call ticks and summed fault durations in us. Only faults on the marker thread.
+swap = Decompress Memory from Swap. file = File Backed Page In.
+stack_hits = samples with lck_mtx_sleep, buf_biowait, cluster_pagein and apfs_pagein
+inside swap faults / all samples during call. Counts only. All exported states read Running.
+name clip frame station_m gap_ms start_us end_us call_us swap_n swap_us file_n file_us stack_hits
+Nico Idle 4378 17593.20 2070.126 108729776 110341650 1611874 37 1600272.002 18 8393.625 61/66
+Val Idle 4379 17596.13 540.061 110823864 110983283 159419 17 158390.749 0 0 8/8
+Sunny Walk 4425 17620.68 169.367 113179934 113332115 152181 9 65408.667 2 86153.083 5/6
+Lou Walk 4991 17692.79 132.837 120317543 120435122 117579 7 116069.167 2 1082.709 10/10
+
+Examples in ms from call start at midpoint offset. Godot frames are image-relative hex.
+APFS = lck_mtx_sleep ... buf_biowait ... cluster_pagein_ext ... cluster_pagein ... apfs_pagein ... apfs_vnop_pagein
+name type fault_start fault_duration sample_time kernel sampled_Godot_frames fault_Godot_frames
+Nico swap 0.034 54.024 54.040 APFS 4e26db4,4ac5aff,4ab71a7 4e26db5,4ac5aff,4ab71a7
+Val swap 0.213 34.725 34.919 APFS 390191c,384b78f,384b78f 390191d,384b78f,384b78f
+Sunny file 41.253 85.714 126.966 throttle_lowpri_io 4dccb60,2e86a33,384532b 4dccb61,2e86a33,384532b
+Lou swap 0.071 25.693 25.681 APFS 2e9c8b8,2e7e523,2e7e523 2e9c8b9,2e7e523,2e7e523
+22/22 file fault addresses within Godot __TEXT [0,0x9908000) relative to loaded arm64 base.
+21/22 on same 16 KiB page as fault leaf PC. No overlapping FsSyscall on this thread.
