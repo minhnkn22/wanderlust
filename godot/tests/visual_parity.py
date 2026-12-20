@@ -1,6 +1,6 @@
 """Compare captured images, without modifying the frames. Uses the lab's Pillow."""
 import json
-import sys
+import argparse
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageStat
@@ -48,8 +48,8 @@ def stats(image):
                 near_white_pct=round(100 * sum(histogram[247:]) / n, 2))
 
 
-def compare(folder):
-    previous = json.loads((BASE / 'metrics.json').read_text())
+def compare(folder, baseline=BASE):
+    previous = json.loads((baseline / 'metrics.json').read_text())
     candidate = json.loads((folder / 'metrics.json').read_text())
     if candidate.keys() != previous.keys():
         raise ValueError('Expected the same 15 camera IDs as the native baseline')
@@ -65,7 +65,7 @@ def compare(folder):
             continue
         source = 'malibu-shore' if name in ('carbon', 'pier') else 'malibu/roadside'
         web = frame(RUNS / source / 'after' / (name + '.webp'), False)
-        old = frame(BASE / (name + '.webp'))
+        old = frame(baseline / (name + '.webp'))
         # Compare broad color and tone, reducing sensitivity to subpixel edges.
         small = [im.resize((80, 45), Image.Resampling.BOX) for im in (web, old, new)]
         row['rgb_mae_vs_browser'] = [round(sum(ImageStat.Stat(
@@ -77,4 +77,8 @@ def compare(folder):
 
 
 if __name__ == '__main__':
-    print(json.dumps(compare(Path(sys.argv[1])), indent=2))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('folder', type=Path)
+    parser.add_argument('--baseline', type=Path, default=BASE)
+    args = parser.parse_args()
+    print(json.dumps(compare(args.folder, args.baseline), indent=2))

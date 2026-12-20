@@ -18,10 +18,11 @@ const scenes = [
   ['pier', 'Pier rail'],
   ['15444-21-normal-driver', 'Night drive'],
 ]
+const baseline = process.argv[4] || 'records/runs/engines/visual-parity/baseline'
 const images = scenes.map(([id, title]) => ({
   title,
   before: original(id),
-  previous: asImage(join('records/runs/engines/visual-parity/baseline', id + '.webp')),
+  previous: asImage(join(baseline, id + '.webp')),
   after: asImage(join(process.argv[2], id + '.webp')),
 }))
 const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Malibu One · Native comparison</title>
@@ -42,6 +43,7 @@ reference.onchange=()=>choose(active)
 function choose(index){
  active=index
  document.getElementById('web').src=shots[index][reference.value]
+ document.getElementById('web').alt=reference.selectedOptions[0].text+' · '+shots[index].title
  document.getElementById('native').src=shots[index].after
  Array.from(nav.children).forEach((button,i)=>button.setAttribute('aria-pressed',i===index))
 }

@@ -60,3 +60,15 @@ The [Mac archive](../records/runs/engines/visual-parity/combined/SHA256.txt) at 
 The [review corrections](godot-visual-material.md#actual-cabin-refresh) passed [direction checks](../records/runs/engines/visual-parity/combined/directions.log) and [night withdrawal](../records/runs/engines/visual-parity/combined/withdraw.log) for both drivers. The review covered ef2b322 before these fixes. The reviewer's first headless probes used the native app log folder and may have rotated older logs. No player save edits were reported. No hosted workflow is configured. Browser cabin, terrain, ocean and shoreline tests passed. The browser release and full browser regression were not rerun.
 
 The final [fixed-view rerun](../records/runs/engines/visual-parity/combined/visual_timing.log) after the UV and exit fixes measured p95 of 15.97 ms by day and 12.37 ms at night in the car, 14.02 ms at the pier and 10.99 ms at Carbon. The [assisted drive](../records/runs/engines/visual-parity/combined/render.log) parked at the pier after 2,260 m and let the driver out. It sampled rendering at 0.5 simulated second intervals and does not establish real-time smoothness.
+
+## Cabin follow-up
+
+The first visual package still has a visor region averaging 6.57 by day and 5.38 at night, against 28.46 and 19.90 in the browser. Preserve wheel and door detail while addressing the dark trim. Check the centre and both side mirrors through edge-of-view turns and reverse tilt, including return from exterior, while retaining at most one normal mirror update per frame. Recheck frame time and all 15 views before accepting the next build.
+
+Use the latest packaged reference for incremental comparisons. Omitting the optional baseline retains the original 6f45de0 comparison. At the start of this pass the original report reproduced exactly. Using c31f636 on both sides produced equal region statistics and zero count deltas across all views. The gallery embedded the same native frames on both sides for all six pairs in that self-check.
+
+```sh
+base=records/runs/engines/visual-parity/combined
+python3 godot/tests/visual_parity.py "$VIEWS" --baseline "$base" > "$VIEWS/comparison.json"
+node godot/gallery.mjs "$VIEWS" "$VIEWS/Compare.html" "$base"
+```

@@ -2,7 +2,9 @@
 
 ## Owner backlog · 20 December 2026
 
-**Visual parity · 20 December · Packaged locally, partial.** The [combined pass](docs/godot-visual-parity.md#packaged-results) is in ~/Wanderlust-native/Native-c31f636 with Compare.html and the Mac archive. Both the browser reference and 6f45de0 remain available. All six broad RGB comparisons improved. All workers returned. Opus found no blockers at ef2b322. Fixed the normal direction, withdrawal lighting and test coverage afterwards. Keep visual quality ahead of gameplay expansion. Remaining concerns include visor and night mirror detail, distant landscape, intermittent pauses, moving frame cost and the separate browser and native profiles. No engine replacement or merge approved.
+**Cabin shading and mirrors · 20 December · In progress.** The next [matched comparison](docs/godot-visual-parity.md#cabin-follow-up) uses c31f636. Astra is working on visor, headliner and dashboard lighting with exclusive Metal access. A separate headless task covers partially visible mirrors and glass shading. Combine on feat/native-cabin-light before one independent review. Keep the browser reference and prior app intact.
+
+**Visual parity · 20 December · Packaged locally, partial.** The [combined pass](docs/godot-visual-parity.md#packaged-results) is in ~/Wanderlust-native/Native-c31f636 with Compare.html and the Mac archive. Both the browser reference and 6f45de0 remain available. All six broad RGB comparisons improved. All first-pass workers returned. Opus found no blockers at ef2b322. Fixed the normal direction, withdrawal lighting and test coverage afterwards. Keep visual quality ahead of gameplay expansion. Remaining concerns include visor and night mirror detail, distant landscape, intermittent pauses, moving frame cost and the separate browser and native profiles. No engine replacement or merge approved.
 
 **Cabin music · 20 December · Packaged locally.** [Both originals and controls](docs/godot-music-controls.md#mac-comparison-at-6f45de0) passed native, stereo, save and independent checks. The signed Mac app, archive, gallery and two audio previews are under ~/Wanderlust-native/Native-6f45de0 on the internal disk. Y cycles tracks, U pauses and brackets adjust volume. Keep the earlier release-volume app. Investigate intermittent black captures and Metal timeouts before claiming parity.
 
@@ -29,7 +31,7 @@
 - [Roadside surfaces and light](docs/malibu-roadside.md) are in PR #11 and the native experiment. Opus cleared 95a07e9. Browser regression and isolated build and standalone drive passed. The existing browser deployment was left intact while evaluating Godot.
 - Living town work remains open. Improve routines, recognition, interactions, motion and continuity, then replay the waterfront hotel to Moonbucks and pier trip across a restart.
 
-T3 coordination sweep `scheduled-task:command:mcp:18303fd1-ced2-4257-912c-3d0fa5294456:schedule-task:wanderlust-malibu-one-sweep-20261219` last checked 20 December at 06:30 ICT (19 December 23:30 UTC). Disable on completion or cancellation.
+T3 coordination sweep `scheduled-task:command:mcp:18303fd1-ced2-4257-912c-3d0fa5294456:schedule-task:wanderlust-malibu-one-sweep-20261219` last checked 20 December at 08:00 ICT (01:00 UTC). Disable on completion or cancellation.
 
 - **California Morning · 19 December 2026 · Verified in accelerated Chromium.** [One continuous drive](records/runs/california/fort-point.jsonl) reached Fort Point at 461 miles with one press of G. Two steered recoveries, no relocation. The later Malibu One run above supersedes these baseline faults.
 
@@ -37,13 +39,13 @@ T3 coordination sweep `scheduled-task:command:mcp:18303fd1-ced2-4257-912c-3d0fa5
 
 “yes. And lets get Astra on the rest” — PR #4 merged at `4e439dc`. PR #5 at `332936a` passed review, npm test, release build, live driving with both defaults and offline driving. [Hand evidence](lab/people.md#19-december-2026--food-and-shore-gear-after-pr-4) covers the driver's view, thumb contact on both defaults, Pismo promenade and fishing station, Pacific Grove paddle and both player casts. The later Malibu One set-down fixed the 12 cm reach gap in the sampled handoff.
 
-## Coordination · 20 December 2026, 06:30 ICT
+## Coordination · 20 December 2026, 08:00 ICT
 
-Opus cleared 9e52bd1. The [retained checks](records/runs/engines/reverse-visibility/checks.log) and [moving trials](records/runs/engines/reverse-visibility/motion.json) cover both reverse sites and weather conditions. The ZIP digest, strict signature check on a fresh local extraction and 15-view inventory passed. Direct verification on the external disk was slow. The private entry, CSS, JS and icon match dist. Browser cabin checks passed. Both previous builders and their reviewer returned. No new runtime or release this sweep.
+The signed c31f636 comparison passed archive and app signature verification. Recomputing the [15-view report](records/runs/engines/visual-parity/combined/report.json) reproduced it byte for byte. The retained [timing](records/runs/engines/visual-parity/combined/visual_timing.log), [arrival](records/runs/engines/visual-parity/combined/render.log) and [reverse](records/runs/engines/visual-parity/combined/reverse.json) checks apply to the last package. No duplicate GPU or browser run. The live private web entry, JS, CSS and icon match dist. Browser cabin lab passed. The preceding review's UV, exit lighting and test fixes are in c31f636.
 
-- PRs #5–18 remain open at 332936a, 1eb1ac4, 3a5f530, a9522ae, 06385e2, bfde4bf, 95a07e9, 0eacabf, 819649c, b76d990, 110f8e2, 105dcdc, 2cdfc10 and f6a1bc8. No hosted checks or unresolved review threads. Only #5 conflicts with main 22c3e14 in DEVELOPMENT_LOG.md. No merge or public release approved.
-- Offline originals are packaged. Stalls, shop contrast loss and stale mirror edges remain open. Glass refraction, exterior blades, character contact, further CarOS functions and activities remain stalled behind the shared cockpit and GPU work. Keep saves independent. Living town and full real-time browser travel remain deferred under the native priority.
-- Both builders and the independent reviewer returned. Mini internal disk 41 GiB free, release volume 17 GiB, Air 5.8 GiB. No paid capacity. The sweep remains active.
+- PRs #5–20 remain open at 332936a, 1eb1ac4, 3a5f530, a9522ae, 06385e2, bfde4bf, 95a07e9, 0eacabf, 819649c, b76d990, 110f8e2, 105dcdc, 2cdfc10, f6a1bc8, 6ebc09a and 92bbf60. No hosted checks or unresolved review threads. Only #5 conflicts with main 22c3e14 in DEVELOPMENT_LOG.md. No merge or public release approved.
+- Cabin and mirror work is active. Distant landscape, glass refraction, exterior blades, contact and performance investigation remain stalled behind the shared renderer and single Metal slot. Further media, town activities and wider travel remain deferred under the visual priority. Keep saves independent.
+- Two subscription builders, one Metal slot. Mini internal disk 16 GiB free, release volume 20 GiB, Air 4.7 GiB. No paid capacity. The sweep remains active.
 
 ## Historical handoff
 

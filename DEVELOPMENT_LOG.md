@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 20 December · Owner requests at 08:00 ICT
+
+Visual parity is partial. Verified the signed c31f636 Mac build and private browser files. Started the [interior and mirror pass](docs/godot-visual-parity.md#cabin-follow-up) and added an explicit prior-build option to the gallery and measurement tool. The default report remains identical. No player data or runtime changes this sweep. See the [backlog](HANDOFF.md) for stalled work.
+
 ## 20 December · Visual comparison package
 
 Integrated the canopy and cockpit pass, then refreshed the actual source maps twice. Opus cleared ef2b322 with three nonblocking observations. Corrected V orientation, kept vehicle lights active during arm withdrawal and added the tests to the standard runner. The [final c31f636 comparison](docs/godot-visual-parity.md#packaged-results) includes all 15 native frames, six matched reference pairs and four moving reverse trials. The browser game and save formats are unchanged.
