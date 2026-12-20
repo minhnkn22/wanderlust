@@ -9,6 +9,7 @@ var capture := false
 var music := preload("music.gd").new()
 var cabin
 var windshield := preload("windshield.gd").new()
+var vehicle_lights := preload("vehicle_lights.gd").new()
 var car_model
 var last_eye: Vector3
 var panel
@@ -36,6 +37,7 @@ func _ready():
 	scenery.station_lighting()
 	car_model = scenery.model("vehicle")
 	game.car.add_child(car_model)
+	game.car.add_child(vehicle_lights)
 	cabin = scenery.model("cockpit")
 	game.car.add_child(cabin)
 	scenery.setup_window(car_model, cabin)
@@ -101,6 +103,7 @@ func sync_world(dt,instant):
 	pacific.sound.speed = abs(game.speed)
 	pacific.sound.aperture = game.aperture
 	pacific.update_world(game.camera,game.hour,game.rain)
+	vehicle_lights.update(game.driving, cabin.visible, pacific.daylight, game.rain)
 	if people: people.update_people(game,dt)
 
 func update_lamps(dt):

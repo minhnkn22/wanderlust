@@ -1,0 +1,71 @@
+"""Compare captured images, without modifying the frames. Uses the lab's Pillow."""
+import json
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageChops, ImageStat
+
+RUNS = Path(__file__).resolve().parents[2] / 'records/runs'
+BASE = RUNS / 'engines/visual-parity/baseline'
+# Fixed regions in the 1280 x 720 frame. Avoid animated people and the display.
+DRIVER = '15444-14-normal-driver'
+CAFE = '15444-14-normal-walk'
+REGIONS = {
+    DRIVER: {'slope': (1040, 220, 1270, 395), 'cabin': (10, 490, 475, 659)},
+    CAFE: {'canopy': (190, 8, 1070, 87), 'paving': (110, 520, 495, 700)},
+    DRIVER.replace('-14-', '-21-'): {'cabin': (10, 490, 475, 659)},
+    CAFE.replace('-14-', '-21-'): {'canopy': (190, 8, 1070, 87), 'paving': (110, 520, 495, 700)},
+    'carbon': {'rock': (0, 230, 195, 485), 'sand': (988, 435, 1235, 670)},
+    'pier': {'ridge': (20, 15, 447, 134), 'water': (40, 216, 460, 501)},
+}
+
+
+def frame(path, native=True):
+    with Image.open(path) as image:
+        if native and image.size != (1280, 720):
+            raise ValueError(f"Unexpected size in {path}: {image.size}")
+        if max(ImageStat.Stat(image.convert('RGB')).stddev) < 1:
+            raise ValueError(f"Blank or flat capture: {path}")
+        return image.convert('RGB').resize((1280, 720), Image.Resampling.BILINEAR)
+
+
+def stats(image):
+    luma = image.convert('L')
+    histogram = luma.histogram()
+    n = sum(histogram)
+    return dict(mean=round(ImageStat.Stat(luma).mean[0], 2),
+                contrast=round(ImageStat.Stat(luma).stddev[0], 2),
+                near_black_pct=round(100 * sum(histogram[:9]) / n, 2),
+                near_white_pct=round(100 * sum(histogram[247:]) / n, 2))
+
+
+def compare(folder):
+    previous = json.loads((BASE / 'metrics.json').read_text())
+    candidate = json.loads((folder / 'metrics.json').read_text())
+    if candidate.keys() != previous.keys():
+        raise ValueError('Expected the same 15 camera IDs as the native baseline')
+    result = {}
+    for name, ref in previous.items():
+        now = candidate[name]
+        for field in ('camera', 'fov'):
+            if ref[field] != now[field]:
+                raise ValueError(f"{name}: {field} changed")
+        new = frame(folder / (name + '.webp'))
+        row = result[name] = {key + '_delta': now[key] - ref[key] for key in ('calls', 'primitives')}
+        if name not in REGIONS:
+            continue
+        source = 'malibu-shore' if name in ('carbon', 'pier') else 'malibu/roadside'
+        web = frame(RUNS / source / 'after' / (name + '.webp'), False)
+        old = frame(BASE / (name + '.webp'))
+        # Compare broad color and tone, reducing sensitivity to subpixel edges.
+        small = [im.resize((80, 45), Image.Resampling.BOX) for im in (web, old, new)]
+        row['rgb_mae_vs_browser'] = [round(sum(ImageStat.Stat(
+            ImageChops.difference(small[0], im)).mean) / 3, 2) for im in small[1:]]
+        for label, box in REGIONS[name].items():
+            row[label] = {key: stats(im.crop(box)) for key, im in
+                          zip(('browser', 'baseline', 'candidate'), (web, old, new))}
+    return result
+
+
+if __name__ == '__main__':
+    print(json.dumps(compare(Path(sys.argv[1])), indent=2))

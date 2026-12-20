@@ -2,6 +2,8 @@
 
 ## Owner backlog · 20 December 2026
 
+**Visual parity · Owner Go · In progress.** Prioritize visual richness over more features. [Baseline and checks](docs/godot-visual-parity.md). Three Astra tasks own lighting, terrain and materials. Only lighting uses Metal. The coordinator owns automatic vehicle lights, calibration, final matched captures and packaging. When integrating Pacific keep one daylight field and assignment. Run one combined independent review. No replacement of the browser or previous Mac app.
+
 **Cabin music · 20 December · Packaged locally.** [Both originals and controls](docs/godot-music-controls.md#mac-comparison-at-6f45de0) passed native, stereo, save and independent checks. The signed Mac app, archive, gallery and two audio previews are under ~/Wanderlust-native/Native-6f45de0 on the internal disk. Y cycles tracks, U pauses and brackets adjust volume. Keep the earlier release-volume app. Investigate intermittent black captures and Metal timeouts before claiming parity.
 
 **Reverse visibility · 20 December · Packaged locally.** The [assembled camera and mirrors](docs/godot-parking-motion.md#combined-reverse-visibility--9e52bd1) passed four moving trials, two exterior cuts, the native suite and independent review. Signed app, ZIP and Compare.html are in /Volumes/AtumRelease57/Wanderlust-Malibu/Native-9e52bd1. First-use stalls, shop contrast loss and stale mirror edges remain open. Browser and prior native builds are intact.

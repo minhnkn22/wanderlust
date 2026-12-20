@@ -149,6 +149,9 @@ func _ridge(row: float, dir: Vector3) -> float:
 	return peak / 625.0
 
 
+var daylight := 1.0
+
+
 func update_world(camera: Camera3D, hour: float, rain: float) -> void:
 	if not ocean.is_inside_tree():
 		return
@@ -163,6 +166,7 @@ func update_world(camera: Camera3D, hour: float, rain: float) -> void:
 	var lat := deg_to_rad(latitude - p.z / 110980.0)
 	var dir := Vector3(-sin(h), cos(lat)*cos(h), sin(lat)*cos(h))
 	var day := smoothstep(-0.188, 0.086, dir.y)
+	daylight = day
 	var dusk := 1.0 - smoothstep(0.072, 0.46, dir.y)
 	_light(dir, day, dusk, rain, _ridge(row, dir))
 	water.set_shader_parameter("seaState", _climate(i).lerp(_climate(i + 1), row - i))

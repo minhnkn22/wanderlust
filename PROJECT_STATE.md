@@ -7,6 +7,8 @@
 
 ## Native Malibu One trial
 
+The [visual parity pass](docs/godot-visual-parity.md) is underway. The current package remains 6f45de0. The new vehicle lights have headless coverage, with interior tuning and assembled performance still open.
+
 The latest local Mac build is 6f45de0 with [offline music controls](docs/godot-music-controls.md) and [both original tracks](docs/godot-music-audio.md). Audio hardware, browser listening parity and intermittent rendering stalls remain open.
 
 The preceding local comparison was 9e52bd1. [Mirror tilt](docs/godot-mirror-dip.md) and [low-light reversing](docs/godot-parking-motion.md) passed combined Metal checks. I toggles tilt independently of trip saves. The pier gained contrast while the lit apron lost some. Occasional first-use stalls and partial mirror visibility remain open.

@@ -21,22 +21,27 @@ const scenes = [
 const images = scenes.map(([id, title]) => ({
   title,
   before: original(id),
+  previous: asImage(join('records/runs/engines/visual-parity/baseline', id + '.webp')),
   after: asImage(join(process.argv[2], id + '.webp')),
 }))
 const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Malibu One · Native comparison</title>
 <style>
 html{color-scheme:light dark}body{font:14px/1.45 var(--font-sans,system-ui);margin:0 auto;max-width:1280px}
-nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}button{font:inherit;border:1px solid color-mix(in srgb,currentColor 22%,transparent);padding:5px 11px;border-radius:30px;background:transparent;color:inherit;cursor:pointer}button[aria-pressed=true]{background:#12605e;color:white;border-color:transparent}figure{position:relative;aspect-ratio:16/9;margin:0;border-radius:9px;overflow:hidden;background:#182528}img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#web{clip-path:inset(0 50% 0 0)}#edge{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#fff;box-shadow:0 0 4px #0006}label{display:flex;gap:10px;align-items:center;margin:12px 0}input{flex:1;min-width:40px;accent-color:#388b85}small{display:block;opacity:.82}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}select,button{font:inherit;border:1px solid color-mix(in srgb,currentColor 22%,transparent);padding:5px 11px;border-radius:30px;background:transparent;color:inherit;cursor:pointer}button[aria-pressed=true]{background:#12605e;color:white;border-color:transparent}figure{position:relative;aspect-ratio:16/9;margin:0;border-radius:9px;overflow:hidden;background:#182528}img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#web{clip-path:inset(0 50% 0 0)}#edge{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#fff;box-shadow:0 0 4px #0006}label{display:flex;gap:10px;align-items:center;margin:12px 0}input{flex:1;min-width:40px;accent-color:#388b85}small{display:block;opacity:.82}
 </style>
 <nav aria-label="Choose a view"></nav>
 <figure><img id="native" alt="Native Godot rendering"><img id="web" alt="Three.js rendering"><div id="edge"></div></figure>
-<label>Three.js<input aria-label="Comparison divider" type="range" value="50" min="0" max="100">Godot</label>
-<small>Move the divider right for the browser scene or left for Godot. Camera position, aim and field of view match. Actors, wave phase, display resolution and lighting can differ.</small>
+<label><select aria-label="Left reference"><option value="before">Three.js</option><option value="previous">Previous Godot</option></select><input aria-label="Comparison divider" type="range" value="50" min="0" max="100">Current Godot</label>
+<small>Move the divider right for the selected reference or left for Godot. Camera position, aim and field of view match. Actors, wave phase, display resolution and lighting can differ.</small>
 <script>
 const shots=${JSON.stringify(images)}
 const nav=document.querySelector('nav'), slider=document.querySelector('input')
+const reference=document.querySelector('select')
+let active=0
+reference.onchange=()=>choose(active)
 function choose(index){
- document.getElementById('web').src=shots[index].before
+ active=index
+ document.getElementById('web').src=shots[index][reference.value]
  document.getElementById('native').src=shots[index].after
  Array.from(nav.children).forEach((button,i)=>button.setAttribute('aria-pressed',i===index))
 }

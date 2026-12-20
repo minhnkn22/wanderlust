@@ -1,0 +1,22 @@
+# Malibu One visual parity · 20 December 2026
+
+The browser remains the reference. The [baseline](../records/runs/engines/visual-parity/baseline/) is the second, nonblank 15-view launch of native 6f45de0, before lighting changes. The six browser counterparts in [the gallery](../godot/gallery.mjs) use the same authored camera poses. Actor position, wave phase, resolution, exposure and scene content still vary.
+
+## Compare a candidate
+
+Capture with the existing --capture command in the [native guide](../godot/README.md). Convert the PNGs with cwebp -q 90 as for the baseline, retaining metrics.json. From the repository root run
+
+```sh
+python3 godot/tests/visual_parity.py "$VIEWS" > "$VIEWS/comparison.json"
+node godot/gallery.mjs "$VIEWS" "$VIEWS/Compare.html"
+```
+
+The [measurement script](../godot/tests/visual_parity.py) uses the lab's Pillow installation. It checks view IDs, camera positions, field of view, resolution and blank frames. It records changes in draw calls and primitives, broad RGB error against the browser at 80 × 45, and brightness, contrast and clipping in fixed regions at 1280 × 720. The error pair lists previous then candidate. These diagnostics cannot replace inspection at full size and in motion. Head position, camera rotation and time still need to match the retained views.json.
+
+The unchanged baseline matched itself across the six comparisons. The first music build capture failed the blank-frame guard at the bench as expected. The six reference switches passed a script rehearsal. In the previous night driver frame the sampled interior averaged 9 on a 0–255 scale against 46 in Three.js. The night café paving was brighter at 152 against 111. A single global exposure adjustment would move those errors in opposite directions.
+
+## Vehicle lighting checkpoint
+
+[Vehicle lights](../godot/malibu/vehicle_lights.gd) use the original [low beam and interior light](../src/environment.js) and [asymmetric cutoff](../src/illumination.js). Godot's built-in SpotLight3D, projector and OmniLight3D attach to the existing vehicle transform. No extra assets, dependencies or trip fields. Rain substitutes for the browser cloud amount. Initial energy values are estimates. The automatic beam follows the car and is off on foot. Manual high beams are outside this pass.
+
+The [headless check](../godot/tests/vehicle_lights.gd) verified beam aim in two headings, the cutoff, day, rain, night, cockpit and walking. A preliminary lighting trial restored a visible pool on the road but left the cabin dark. Use [the calibration script](../godot/tests/cabin_light.gd) with --capture-trial and an empty output directory after the lighting worker releases Metal. Check the wheel, upholstery and hands against the same browser pose. Validate the combined materials, terrain, day/night transitions, reverse camera contrast, capture stability and frame cost before accepting a package.

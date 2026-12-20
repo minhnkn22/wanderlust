@@ -30,6 +30,7 @@ try {
     'game',
     'music',
     'mirrors',
+    'vehicle_lights',
     'wipers',
     'windshield',
     'flow',
@@ -57,6 +58,7 @@ try {
     stdio: 'inherit',
   })
   for (const [test, ...args] of [
+    ['vehicle_lights'],
     ['handling'],
     ['traffic', '--matrix'],
     ['gameplay'],

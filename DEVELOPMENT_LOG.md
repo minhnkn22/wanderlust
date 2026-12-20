@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 20 December · Visual parity baseline
+
+Retained all 15 nonblank pre-change frames, added a previous-native option to the comparison gallery and checked six browser pairs. Began porting the missing projected low beam and interior bounce. [Verification and remaining gaps](docs/godot-visual-parity.md) include the dark cabin and overly bright apron. This is a source checkpoint only.
+
 ## 20 December · Offline music package
 
 Integrated 7b69ff4 with the controls and registered the music bake and tests. Opus cleared 6f45de0. [Mac verification](docs/godot-music-controls.md#mac-comparison-at-6f45de0) includes the full native suite, exported pack stereo checks and the repeat gallery. Three black first-run captures, Metal fence timeouts and stalls remain unresolved. The web release and trip format are unchanged.
