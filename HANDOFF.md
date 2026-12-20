@@ -2,7 +2,7 @@
 
 ## Owner backlog · 20 December 2026
 
-**Ridge visibility · 20 December · In progress.** [Compiled survey changes](docs/godot-coastal-depth.md#ridge-visibility-follow-up) remove unused vertices and supply signed road distance. Astra owns the shader and exclusive Metal slot on its isolated checkout. Integrate only rangeShader from the worker in coastalDepth.mjs alongside the coordinator's mesh changes. Rebuild Pacific, test moving road and mirrors, check all 15 views, surf and timing against 1306c08, and obtain one independent review before packaging.
+**Ridge visibility · 20 December · Packaged locally.** The [combined comparison](docs/godot-ridge-visibility.md#combined-mac-comparison--15ac1fa) is in ~/Wanderlust-native/Native-15ac1fa. Opus cleared the runtime. The four-site Metal test recovered road and car samples. Low roadside walls and sightlines beyond 600 m remain uncertain. Real-time dry p95 was 21.74 ms with a 540 ms maximum. No browser or save changes.
 
 **Coastal depth · 20 December · Packaged locally.** [Measured comparison](docs/godot-coastal-depth.md#combined-coastal-package--1306c08) and [rock shading](docs/godot-coastal-rock.md) in ~/Wanderlust-native/Native-1306c08. Both builders returned and Opus cleared the runtime. Investigate distant road and mirror occlusion from compressed ridge depth, softened dark rock detail, and two pauses above 100 ms on the real-time replay. Keep the browser and previous packages available.
 
@@ -52,8 +52,8 @@ T3 coordination sweep `scheduled-task:command:mcp:18303fd1-ced2-4257-912c-3d0fa5
 All prior callbacks returned. Opus cleared 1306c08. Its ZIP, signature, browser cabin tests and live private entry, JS, CSS and icon passed rechecks. The [15-view report](records/runs/engines/visual-parity/coast/report.json) reproduced exactly. The [surf](records/runs/engines/visual-parity/coast/shore.json) and [drive](records/runs/engines/visual-parity/coast/drive.log) results belong to the last package. No new browser or release job this sweep.
 
 - PRs #5–23 remain open at 332936a, 1eb1ac4, 3a5f530, a9522ae, 06385e2, bfde4bf, 95a07e9, 0eacabf, 819649c, b76d990, 110f8e2, 105dcdc, 2cdfc10, f6a1bc8, 6ebc09a, 92bbf60, 98f70b1, 63eaba1 and cb44624. No hosted checks or unresolved review threads. Only #5 conflicts with main 22c3e14 in DEVELOPMENT_LOG.md. No merge or public release approved.
-- Ridge clipping is active. Day pillar, rock shadow detail, glass refraction, exterior blades, contact and normal-load profiling remain stalled behind the shared renderer and single Metal slot. Media expansion, town activities and wider travel are deferred under the visual priority. Keep saves independent.
-- One isolated builder plus coordinator CPU checks. Mini internal disk 12 GiB free, release volume 19 GiB, Air 4.3 GiB. No paid capacity. The sweep remains active.
+- Ridge clipping passed the sampled turns. Day pillar, rock shadow detail, glass refraction, exterior blades, contact and normal-load profiling remain stalled behind the shared renderer and single Metal slot. Media expansion, town activities and wider travel are deferred under the visual priority. Keep saves independent.
+- Both builder and reviewer returned. Mini internal disk 12 GiB free, release volume 19 GiB, Air 4.3 GiB. No paid capacity. The sweep remains active.
 
 ## Historical handoff
 

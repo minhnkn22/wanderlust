@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 20 December · Ridge visibility package
+
+Integrated the road clearance and per-fragment depth change. The [assembled evidence](docs/godot-ridge-visibility.md#combined-mac-comparison--15ac1fa) covers independent review, all 15 app views, ordinary and tagged turns, surf, and dry arrival. One 540 ms stall remains unexplained. No browser release or profile changes.
+
 ## 20 December · Owner requests at 12:30 ICT
 
 The [ridge follow-up](docs/godot-coastal-depth.md#ridge-visibility-follow-up) preserves all indexed geometry and adds the road offset for visibility work. The current release is unchanged. See the [backlog](HANDOFF.md) for remaining parity gaps.
