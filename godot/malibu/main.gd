@@ -99,11 +99,11 @@ func sync_world(dt,instant):
 	update_lamps(dt)
 	lead.update_lead(game)
 	if panel: panel.update_panel(game, cabin.visible, dt, cut)
-	mirrors.update(game, cabin.visible, dt, cut, capture)
 	pacific.sound.cabin = cabin.visible
 	pacific.sound.speed = abs(game.speed)
 	pacific.sound.aperture = game.aperture
 	pacific.update_world(game.camera,game.hour,game.rain)
+	mirrors.update(game, cabin.visible, dt, cut, capture, pacific.daylight)
 	vehicle_lights.update(game.driving or withdrawing, cabin.visible, pacific.daylight, game.rain, game.aperture)
 	if people: people.update_people(game,dt)
 
@@ -187,4 +187,4 @@ func setup_mirrors():
 		mat.set_shader_parameter("rear_view", viewport.get_texture())
 		mat.set_shader_parameter("curvature", 0.175 if lens.toe != 0 else 0.025)
 		mirror.material_override = mat
-		mirrors.add(viewport, cam, lens)
+		mirrors.add(viewport, cam, lens, mat)

@@ -7,11 +7,12 @@ var dip := 0.0
 var in_cabin := false
 
 
-func add(viewport: SubViewport, camera: Camera3D, lens: Dictionary):
+func add(viewport: SubViewport, camera: Camera3D, lens: Dictionary, glass: ShaderMaterial = null):
 	var angles := Vector3(deg_to_rad(lens.tilt), PI + deg_to_rad(lens.yaw), 0)
 	var mount := Transform3D(Basis.from_euler(angles), preload("road.gd").vector(lens.center))
 	# The glass toes inward independently of the rear camera's yaw.
 	views.append({
+		"glass": glass,
 		"viewport": viewport, "camera": camera, "mount": mount, "side": lens.toe != 0,
 		"across": Vector3.RIGHT.rotated(Vector3.UP, lens.toe) * (lens.span[0] * 0.5),
 		"up": Vector3.UP * (lens.span[1] * 0.5), "dirty": true,
@@ -31,16 +32,19 @@ func intersects(view: Dictionary, car: Transform3D, planes: Array[Plane]) -> boo
 	return true
 
 
-func refresh(view: Dictionary, car: Transform3D):
+func refresh(view: Dictionary, car: Transform3D, daylight: float):
 	var mount: Transform3D = view.mount
 	if view.side:
 		mount = mount.rotated_local(Vector3.RIGHT, -dip)
 	view.camera.global_transform = car * mount
+	# Keep the correction paired with the light at the last lens refresh.
+	if view.glass:
+		view.glass.set_shader_parameter("night", 1.0 - daylight)
 	view.viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	view.dirty = false
 
 
-func update(game, visible: bool, dt: float, cut: bool, capture: bool):
+func update(game, visible: bool, dt: float, cut: bool, capture: bool, daylight := 1.0):
 	var reset := cut or not in_cabin
 	in_cabin = visible
 	if not visible or views.is_empty():
@@ -50,7 +54,7 @@ func update(game, visible: bool, dt: float, cut: bool, capture: bool):
 	var car: Transform3D = game.car.global_transform
 	if capture or reset:
 		for view in views:
-			refresh(view, car)
+			refresh(view, car, daylight)
 	else:
 		# Preserve the stagger. A returning pane can take this frame's slot,
 		# including a slot that would otherwise be skipped.
@@ -66,5 +70,5 @@ func update(game, visible: bool, dt: float, cut: bool, capture: bool):
 			elif offset == 0:
 				selected = i
 		if selected >= 0:
-			refresh(views[selected], car)
+			refresh(views[selected], car, daylight)
 	index = (index + 1) % views.size()
