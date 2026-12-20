@@ -1,7 +1,12 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, fog_disabled;
 
-// Front pane of src/rain.js, with mesh UV in metres and simulation time.
+#include "res://window_edge.gdshaderinc"
+
+// src/rain.js in glass metres and simulation time. Only the front is swept.
+uniform bool unswept = false;
+uniform bool driver = false;
+uniform bool side = false;
 uniform vec4 left_pivot;
 uniform vec4 right_pivot;
 uniform vec2 arc;
@@ -9,6 +14,7 @@ uniform vec4 sweep; // phase, rate, age at park, previous return rate
 uniform float seconds;
 uniform float rain;
 uniform float drift;
+uniform float travel_phase;
 uniform sampler2D scene_color : hint_screen_texture, repeat_disable, filter_linear;
 uniform sampler2D scene_depth : hint_depth_texture, repeat_disable, filter_nearest;
 
@@ -41,9 +47,9 @@ vec3 water_hash(vec2 p) {
 	return fract((v.xxy + v.yzz) * v.zyx);
 }
 
-vec3 bead(vec2 pos, float density, float travel, float age, float strength) {
+vec3 bead(vec2 pos, float density, float travel, float offset_y, float age, float strength) {
 	vec2 cell = pos * density;
-	cell.y -= seconds * travel;
+	cell.y -= offset_y;
 	cell.x += 0.17 * sin(cell.y * 0.88 + cell.x * 0.21) * abs(travel);
 	vec3 rnd = water_hash(floor(cell));
 	vec2 d = fract(cell) - 0.5 - (rnd.yz - 0.5) * 0.69;
@@ -60,18 +66,30 @@ vec3 bead(vec2 pos, float density, float travel, float age, float strength) {
 	return vec3(d / max(0.047, radius), alpha);
 }
 
+void vertex() {
+	if (driver) UV = VERTEX.zy;
+}
+
 void fragment() {
-	float age = min(sweep_age(UV, left_pivot), sweep_age(UV, right_pivot));
-	vec3 b = bead(UV, 43.0, 0.0, age, 0.97);
-	vec3 c = bead(UV + 42.4, 93.0, 0.02, age, 0.68);
+	vec2 pos = UV;
+	// The rectangular passenger pane extends across the inclined A-pillar.
+	// Stop at its centreline (src/interior.js), leaving the windshield alone.
+	if (side && pos.x < -1.32 + (pos.y - 1.0) * (0.941 / 0.735)) discard;
+	if (driver) {
+		if (pos.y > window_edge(pos.x)) discard;
+		pos.y += window_drop();
+	}
+	float age = unswept ? 20.0 : min(sweep_age(pos, left_pivot), sweep_age(pos, right_pivot));
+	vec3 b = bead(pos, 43.0, 0.0, 0.0, age, 0.97);
+	vec3 c = bead(pos + 42.4, 93.0, 0.02, seconds * 0.02, age, 0.68);
 	if (c.z > b.z) b = c;
-	c = bead(UV + 18.0, 26.0, drift, age, 0.92);
+	c = bead(pos + 18.0, 26.0, drift, travel_phase, age, 0.92);
 	if (c.z > b.z) b = c;
 
-	vec3 seed = water_hash(vec2(floor(UV.x * 17.0), 41.7));
-	float u = fract(UV.x * 17.0) - 0.22 - 0.56 * seed.y
-		+ 0.031 * sin(UV.y * 53.0 + seed.z * 41.0) + 0.056 * sin(UV.y * 17.0);
-	float v = fract(UV.y * 2.86 - seconds * drift * (0.27 + seed.x * 0.43) + seed.z);
+	vec3 seed = water_hash(vec2(floor(pos.x * 17.0), 41.7));
+	float u = fract(pos.x * 17.0) - 0.22 - 0.56 * seed.y
+		+ 0.031 * sin(pos.y * 53.0 + seed.z * 41.0) + 0.056 * sin(pos.y * 17.0);
+	float v = fract(pos.y * 2.86 - travel_phase * (0.27 + seed.x * 0.43) + seed.z);
 	if (drift < 0.0) v = 1.0 - v;
 	float trail = exp(-abs(u) * 36.0) * smoothstep(0.58, 0.98, v);
 	float head = exp(-length(vec2(u * 15.0, (v - 0.977) * 57.0)));
@@ -81,12 +99,12 @@ void fragment() {
 	if (runnel > b.z) b = vec3(u * 13.0, head * 0.54, runnel);
 
 	float water = clamp(b.z * rain, 0.0, 1.0);
-	float ring = floor(length(UV - left_pivot.xy) * 900.0);
-	float film = rain * 0.047 * exp(-age * 4.0) * (0.26 + water_hash(vec2(ring)).x);
+	float ring = floor(length(pos - left_pivot.xy) * 900.0);
+	float film = unswept ? 0.0 : rain * 0.047 * exp(-age * 4.0) * (0.26 + water_hash(vec2(ring)).x);
 	if (water <= 0.015) water = 0.0;
 	if (water == 0.0 && film < 0.0001) discard;
 
-	vec4 guard = PROJECTION_MATRIX * vec4(0.0, 0.0, VERTEX.z - 0.08, 1.0);
+	vec4 guard = PROJECTION_MATRIX * vec4(0.0, 0.0, VERTEX.z * (driver ? CABIN_DEPTH : 1.0) - 0.08, 1.0);
 	float limit = guard.z / guard.w;
 	if (textureLod(scene_depth, SCREEN_UV, 0.0).r >= limit) discard;
 

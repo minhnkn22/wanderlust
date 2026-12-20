@@ -44,7 +44,7 @@ func _ready():
 	game.car.add_child(cabin)
 	scenery.setup_window(car_model, cabin)
 	cabin.add_child(windshield)
-	windshield.setup(cabin)
+	windshield.setup(cabin, scenery.driver_window)
 	vehicle_lights.setup_cabin(cabin, pacific.sun, scenery.motion, windshield.parts)
 	for part in cabin.find_children("*","MeshInstance3D",true,false):
 		part.layers = 2

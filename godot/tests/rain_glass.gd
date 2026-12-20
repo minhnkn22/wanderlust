@@ -32,7 +32,7 @@ func select_shader(key: String):
 	if key != "on":
 		material = ShaderMaterial.new()
 		material.shader = variants[key]
-		for param in ["left_pivot", "right_pivot", "arc", "sweep", "seconds", "rain", "drift"]:
+		for param in ["left_pivot", "right_pivot", "arc", "sweep", "seconds", "rain", "drift", "travel_phase"]:
 			material.set_shader_parameter(param, pane.water.get_shader_parameter(param))
 	pane.material_override = material
 
