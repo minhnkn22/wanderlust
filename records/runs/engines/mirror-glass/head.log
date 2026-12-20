@@ -1,0 +1,32 @@
+Control with 92bbf60 mirrors.gd, candidate material and c31f636 data (expected failure, excerpts)
+shop-left partial requests 0/12, motion m 0.0
+shop-center partial requests 0/12, motion m 0.0
+shop-right partial requests 0/12, motion m 0.0
+pier-night-rain-left partial requests 0/12, motion m 0.0
+pier-night-rain-center partial requests 0/12, motion m 0.0
+pier-night-rain-right partial requests 0/12, motion m 0.0
+
+Candidate with c31f636 data, mirror_glass.gd and mirror_dip.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Prepared 175 sections in 3114 ms
+shop-left partial requests 5/12, motion m 0.0887
+shop-center partial requests 5/12, motion m 0.0788
+shop-right partial requests 5/12, motion m 0.0692
+pier-night-rain-left partial requests 5/12, motion m 0.0692
+pier-night-rain-center partial requests 5/12, motion m 0.0791
+pier-night-rain-right partial requests 5/12, motion m 0.0887
+Glass, UVs, partial visibility, motion, aim, opt-out, return and budget passed
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Site 1 · moving reverse requests 8/12 · assist direction 1
+Site 4 · moving reverse requests 8/12 · assist direction -1
+Side pitch, center, yaw, mounts, easing, cuts, gear, controls and budget passed
+
+node godot/check.mjs on isolated minimal project, exit 0 (excerpts)
+252 browser selector comparisons
+Site 1 · moving reverse requests 4/12 · assist direction 1
+Site 4 · moving reverse requests 4/12 · assist direction -1
+Independent mirror preference and trip snapshot true
+Independent mirror preference and trip snapshot true
+Independent mirror preference and trip snapshot true

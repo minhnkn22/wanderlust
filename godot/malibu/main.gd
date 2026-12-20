@@ -181,11 +181,9 @@ func setup_mirrors():
 		cam.far = 650
 		viewport.add_child(cam)
 		var mirror = scenery.motion[key][0]
-		var mat = StandardMaterial3D.new()
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-		mat.albedo_texture = viewport.get_texture()
-		mat.uv1_scale.y = -1
-		mat.uv1_offset.y = 1
+		var mat = ShaderMaterial.new()
+		mat.shader = preload("res://mirror.gdshader")
+		mat.set_shader_parameter("rear_view", viewport.get_texture())
+		mat.set_shader_parameter("curvature", 0.175 if lens.toe != 0 else 0.025)
 		mirror.material_override = mat
 		mirrors.add(viewport, cam, lens)
