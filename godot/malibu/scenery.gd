@@ -199,16 +199,17 @@ func surface(mat):
 func model(id: String) -> Node3D:
 	var doc = GLTFDocument.new()
 	var state = GLTFState.new()
-	var bytes = FileAccess.get_file_as_bytes(DATA+id+".glb.bin")
 	var flags := 0
 	if id == "cockpit" and world.specs.values().any(
 		func(s): return s.kind == "solid" and s.map and s.get("normalMap")
 	):
 		flags = GLTFDocument.IMPORT_FLAG_GENERATE_TANGENT_ARRAYS
-	var err = doc.append_from_buffer(bytes, "", state, flags)
+	# Drop the source GLB before preparing and packing the decoded meshes.
+	var err = doc.append_from_buffer(FileAccess.get_file_as_bytes(DATA+id+".glb.bin"), "", state, flags)
 	assert(err == OK, id)
 	prepare_meshes(state)
 	var root = doc.generate_scene(state)
+	state = null # Release import arrays before decoding surface textures.
 	root.name = id
 	for node in root.find_children("*","MeshInstance3D",true,false):
 		register_part(node)
