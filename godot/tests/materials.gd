@@ -44,7 +44,12 @@ func check_rocks(id: String):
 		var mat = node.get_active_material(0)
 		if scenery.world.specs[source.resource_name].kind != "coastalRock":
 			assert(node.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
-			if mat is StandardMaterial3D: assert(not mat.normal_enabled)
+			if mat is StandardMaterial3D:
+				var plaster = scenery.world.specs[source.resource_name].kind == "wall"
+				assert(mat.normal_enabled == plaster)
+				if plaster:
+					assert(mat.uv1_world_triplanar and is_equal_approx(mat.normal_scale,.55))
+					assert(mat.normal_texture == scenery.texture("white_stucco_nor_gl.webp"))
 			continue
 		if not reef: reef = mat
 		assert(mat == reef and mat.normal_enabled and mat.normal_texture and mat.albedo_texture)

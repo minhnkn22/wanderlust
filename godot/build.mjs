@@ -102,6 +102,7 @@ execFileSync(
   { stdio: 'inherit' },
 )
 run('apron', out)
+run('facade', out)
 run('views', data)
 run('pacific', data, out)
 run('route', join(data, 'route.json'))

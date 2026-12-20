@@ -11,6 +11,7 @@ var loaded := {}
 var all_sections := {}
 var total_vertices := 0
 var terrain := ShaderMaterial.new()
+var facade := ShaderMaterial.new()
 var paving: Array[ShaderMaterial] = []
 var apron := ShaderMaterial.new()
 var canopy_shader := Shader.new()
@@ -52,6 +53,14 @@ func prepare_meshes(state: GLTFState):
 		var mat := mesh.get_surface_material(0)
 		if not mat or not world.specs.has(mat.resource_name): continue
 		var spec = world.specs[mat.resource_name]
+		if spec.kind == "glass" and facade.shader:
+			var faces := mesh.get_surface_arrays(0)
+			var seeds := PackedColorArray()
+			faces[Mesh.ARRAY_TEX_UV] = preload("res://openings.gd").layout(faces[Mesh.ARRAY_VERTEX], seeds)
+			faces[Mesh.ARRAY_COLOR] = seeds
+			mesh.clear()
+			mesh.add_surface(Mesh.PRIMITIVE_TRIANGLES, faces, [], {}, mat)
+			continue
 		if spec.kind == "coastalRock":
 			# Generate UV tangents on this scan alone, before generate_scene
 			# quantizes the geometry. ArrayMesh.regen_normal_maps packs twice.
@@ -110,6 +119,10 @@ func setup():
 	terrain.set_shader_parameter("groundTex",texture("grass_path_3.webp", true))
 	terrain.set_shader_parameter("stone",texture("aerial_rocks_02.webp"))
 	terrain.set_shader_parameter("grass",texture("rocky_terrain_02.webp"))
+	facade.shader = load("res://facade.gdshader")
+	facade.set_shader_parameter("roomA", texture("kiara_interior.webp", true))
+	facade.set_shader_parameter("roomB", texture("lythwood_lounge.webp", true))
+	facade.set_shader_parameter("surroundings", texture("illovo_beach_balcony.webp", true))
 	apron.shader = load("res://apron.gdshader")
 	apron.set_shader_parameter("cement",texture("brushed_concrete_diff.webp"))
 	apron.set_shader_parameter("bitumen",texture("asphalt.webp"))
@@ -126,6 +139,7 @@ func surface(mat):
 	var spec = world.specs[key]
 	if spec.kind == "terrain": return terrain
 	if spec.kind == "apron": return apron
+	if spec.kind == "glass" and facade.shader: return facade
 	if spec.kind in ["road", "stripe"]:
 		var finish := ShaderMaterial.new()
 		finish.shader = load("res://pavement.gdshader")
@@ -147,11 +161,14 @@ func surface(mat):
 	mat.vertex_color_is_srgb = false
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	if spec.kind == "wall":
-		mat.albedo_texture = texture("brushed_concrete_diff.webp")
+		mat.albedo_texture = texture("white_stucco.webp")
+		mat.normal_enabled = true
+		mat.normal_texture = texture("white_stucco_nor_gl.webp")
+		mat.normal_scale = .55
 		mat.uv1_triplanar = true
 		mat.uv1_world_triplanar = true
 		mat.uv1_scale = Vector3.ONE * .28
-		mat.albedo_color = Color(2.1,2.1,2.1)
+		mat.albedo_color = Color(1.15,1.15,1.15)
 		mat.roughness = .84
 	elif spec.kind == "glass":
 		mat.roughness = .095
@@ -199,16 +216,17 @@ func surface(mat):
 func model(id: String) -> Node3D:
 	var doc = GLTFDocument.new()
 	var state = GLTFState.new()
-	var bytes = FileAccess.get_file_as_bytes(DATA+id+".glb.bin")
 	var flags := 0
 	if id == "cockpit" and world.specs.values().any(
 		func(s): return s.kind == "solid" and s.map and s.get("normalMap")
 	):
 		flags = GLTFDocument.IMPORT_FLAG_GENERATE_TANGENT_ARRAYS
-	var err = doc.append_from_buffer(bytes, "", state, flags)
+	# Drop the source GLB before preparing and packing the decoded meshes.
+	var err = doc.append_from_buffer(FileAccess.get_file_as_bytes(DATA+id+".glb.bin"), "", state, flags)
 	assert(err == OK, id)
 	prepare_meshes(state)
 	var root = doc.generate_scene(state)
+	state = null # Release import arrays before decoding surface textures.
 	root.name = id
 	for node in root.find_children("*","MeshInstance3D",true,false):
 		register_part(node)

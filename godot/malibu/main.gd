@@ -106,6 +106,9 @@ func sync_world(dt,instant):
 	pacific.sound.speed = abs(game.speed)
 	pacific.sound.aperture = game.aperture
 	pacific.update_world(game.camera,game.hour,game.rain)
+	scenery.facade.set_shader_parameter("windowSun", pacific.sun.global_basis.z)
+	scenery.facade.set_shader_parameter("night", 1.0 - pacific.daylight)
+	scenery.facade.set_shader_parameter("rain", game.rain)
 	mirrors.update(game, cabin.visible, dt, cut, capture, pacific.daylight)
 	vehicle_lights.update(game.driving or withdrawing, cabin.visible, pacific.daylight, game.rain, game.aperture)
 	if people: people.update_people(game,dt)

@@ -21,6 +21,8 @@ try {
       p.endsWith('r61.glb.bin') ||
       /\/coast_rocks_02(_n)?\.webp\.bin$/.test(p) ||
       p.endsWith('-91_-21.glb.bin') ||
+      p.endsWith('white_stucco.webp.bin') ||
+      p.endsWith('white_stucco_nor_gl.webp.bin') ||
       p.endsWith('asphalt.webp.bin') ||
       p.endsWith('brushed_concrete_diff.webp.bin') ||
       p.endsWith('pacific.bin') ||
@@ -51,6 +53,7 @@ try {
     'people',
     'boarding',
     'scenery',
+    'openings',
   ])
     cpSync('godot/malibu/' + module + '.gd', join(run, module + '.gd'))
   // The tests load these shaders at res:// as well as res://malibu/.
@@ -64,6 +67,7 @@ try {
     join(run, 'project.godot'),
     '[application]\nconfig/name="Malibu test ' + process.pid + '"\n',
   )
+  execFileSync(process.execPath, ['godot/facade.mjs', run])
   execFileSync(process.execPath, ['godot/tests/terrain.mjs'], { stdio: 'inherit' })
   execFileSync(process.execPath, [
     'godot/tests/coastal_depth.mjs',
@@ -81,6 +85,7 @@ try {
   for (const [test, ...args] of [
     ['vehicle_lights'],
     ['interior_light'],
+    ['openings'],
     ['visual_light'],
     ['visual_light', '--economy'],
     ['materials', '--expect-scans', '--expect-rocks'],

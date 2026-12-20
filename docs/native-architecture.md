@@ -1,0 +1,11 @@
+# A view through the glass
+
+Native façade work, 21 December. The survey and road coordinates remain unchanged. These are plausible residential and pier interiors using existing CC0 reference panoramas, not measurements of the rooms at those addresses. They have no entrances, collisions or new playable floor area. The visitable café and the vehicle keep their own materials.
+
+The existing glTF cache holds 330,966 vertices in ten architectural glass surfaces. Preserve Batch.quad six-vertex layout. The importer projects neighbouring vertical faces onto the first horizontal edge, groups up to four matching openings within 7.8 m, and bakes their room offsets and a stable centre seed. The grouping handles a strip of adjacent quads or intact six-face boxes. Wide breaks, different floors, perpendicular faces and narrow returns stay separate. Changes to batching or vertex welding require revalidation. Openings are inferred and can split a larger living room.
+
+The Godot adapter consumes the original windowStudy.js ray-box intersection, furnishings, drapes, shades and glint. The actual geometry retains its old thickness. Inset and sash highlights are optical. Two room panoramas and a balcony reflection can repeat. They cannot show the actual local view or occupants. Sun direction and weather come from Pacific. Stucco replaces the generic concrete scan for the wall role. The existing five web assets add 326,486 bytes to native data. See DATA.md for credits. No new downloads or dependencies.
+
+Build as in godot/README.md. For an older scratch copy, copy the runtime scripts and run `node godot/facade.mjs <generated-project>`. Run `node godot/check.mjs <generated-project>`. For the [paired Metal captures](../records/runs/engines/architecture), copy views.json there into data/views.json in disposable projects only and run each with `-- --capture <empty-directory>`. Twelve views cover four angles at 14:00, 17:24 and 21:00. The previous project uses ca4a8c9. The candidate added zero primitives and 0–9 calls in these views. The previous normal-map assertion rejected every material except rock. It now requires the correct plaster normals on walls and preserves the other exclusions.
+
+See [import memory](native-import-memory.md) for separate early-release measurements. These do not establish lower steady-state memory or fewer driving stalls.
