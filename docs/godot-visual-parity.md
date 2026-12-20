@@ -72,3 +72,9 @@ base=records/runs/engines/visual-parity/combined
 python3 godot/tests/visual_parity.py "$VIEWS" --baseline "$base" > "$VIEWS/comparison.json"
 node godot/gallery.mjs "$VIEWS" "$VIEWS/Compare.html" "$base"
 ```
+
+## Night detail
+
+Use `records/runs/engines/visual-parity/cabin` as the next baseline with --cabin. These are the b42c824 package frames. The night hand patch averages 38.66 versus 60.66 in the browser. The daylight hand is already 209.84 versus 204.63. The patch includes nearby surfaces, so inspect skin and clothing with both drivers, across window and door transitions, before accepting a closer mean. Preserve daylight trim and check the already dark A-pillar separately.
+
+Compare raw and displayed reflections during head turns with the existing curved mirror controls. Verify that dark detail survives without lifting true blacks, changing the daylight tint or adding refresh passes. Keep the 391 ms night pause open. Measure the combined runtime before drawing performance conclusions.

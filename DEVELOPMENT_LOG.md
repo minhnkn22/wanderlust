@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 20 December · Owner requests at 09:30 ICT
+
+The visual port remains partial. Verified the b42c824 app and web release, retained the other 13 native frames and reproduced the report and gallery. [Night detail](docs/godot-visual-parity.md#night-detail) is next, targeting the hands and mirror reflections. The [backlog](HANDOFF.md) records the remaining visual and gameplay gaps. No release or profile change.
+
 ## 20 December · Cabin lighting package
 
 Assembled mirror glass and cabin lighting at b42c824. [Comparison and timing](docs/godot-interior-light.md#combined-package--b42c824) cover the independent review, app signature, 15 views, rendered mirror and exit checks, two reverse runs and the sampled trip. The night maximum was 391 ms. The updated exit test cleaned up without the initial warning. No browser release or profile changes.
