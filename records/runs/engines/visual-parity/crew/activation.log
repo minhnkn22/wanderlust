@@ -1,0 +1,77 @@
+Godot 4.7.2 headless with Dummy audio. base/idle original, changed/bound zero advance trial (removed)
+Normal entry
+base runs 5 setup_us [564661, 548126, 528543, 518757, 483228] pose_sha256 {'14ca693bec0e0c1c7a3f6c1d25c0b44eff5222bf2dceb5772fef8ea661a5b2a7'}
+actor,first,next,hidden,return (medians us)
+Maya 89 14 3 13
+Jon 94 13 3 12
+Paz 76 12 3 12
+Kim 74 13 2 12
+Lou 79 13 3 13
+Sunny 87 13 3 13
+Nico 78 12 3 13
+Val 73 12 3 12
+Rae 210 13 1 13
+Moonbucks 232 16 1 14
+Terrace guest 121 13 2 13
+Moonbucks guest 121 12 2 12
+pooled 88.5 13.0 3.0 13.0
+changed runs 5 setup_us [546442, 595533, 529971, 529501, 478399] pose_sha256 {'14ca693bec0e0c1c7a3f6c1d25c0b44eff5222bf2dceb5772fef8ea661a5b2a7'}
+actor,first,next,hidden,return (medians us)
+Maya 63 14 3 13
+Jon 52 13 3 13
+Paz 53 13 3 13
+Kim 53 13 3 13
+Lou 52 13 3 13
+Sunny 54 13 3 12
+Nico 50 13 3 13
+Val 50 13 3 13
+Rae 192 14 1 14
+Moonbucks 190 17 1 14
+Terrace guest 83 13 2 13
+Moonbucks guest 79 12 2 13
+pooled 56.0 13.0 3.0 13.0
+Turnaround --waiting
+idle runs 5 setup_us [497916, 472150, 472923, 483855, 484131] pose_sha256 {'5894bd5354739478e4ecad1ca3b9a229e8c965a74c997053d210c1be7fa973d9'}
+actor,first,next,hidden,return (medians us)
+Maya 176 15 2 13
+Jon 142 15 2 14
+Paz 181 14 2 15
+Kim 207 15 2 15
+Lou 187 14 1 14
+Sunny 190 14 2 14
+Nico 143 13 1 13
+Val 188 14 2 13
+Rae 167 12 1 12
+Moonbucks 181 15 1 13
+Terrace guest 109 12 2 12
+Moonbucks guest 104 11 2 12
+pooled 173.5 14.0 2.0 13.0
+bound runs 5 setup_us [505239, 474835, 475148, 471599, 537670] pose_sha256 {'5894bd5354739478e4ecad1ca3b9a229e8c965a74c997053d210c1be7fa973d9'}
+actor,first,next,hidden,return (medians us)
+Maya 117 16 2 14
+Jon 125 15 2 14
+Paz 141 15 2 15
+Kim 185 15 1 15
+Lou 180 15 2 14
+Sunny 168 14 2 13
+Nico 166 13 2 13
+Val 181 13 2 13
+Rae 166 12 1 13
+Moonbucks 154 14 1 13
+Terrace guest 81 12 1 13
+Moonbucks guest 62 11 1 12
+pooled 150.0 14.0 2.0 13.5
+Original check_people and staged counter
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+pf seated=false sip gap 0.0001230508351
+pf seated sole -0.00000042282045
+pf seated=true sip gap 0.00012422780856
+pm seated=false sip gap 0.00000814819668
+pm seated sole -0.00000032223761
+pm seated=true sip gap 0.00000810710844
+Passed both drivers, eight walking locals, pier conversation, two café counters and two guests
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Peak palm gap in metres { "Moonbucks": 0.00036955917352, "pf": 0.0005009603855, "pm": 0.00021683289378 }
+Counter passed

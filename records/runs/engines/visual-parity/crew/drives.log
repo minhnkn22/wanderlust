@@ -1,0 +1,89 @@
+before = original, after = zero advance trial (removed), trace = original with process sampling
+=== before ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 (Apple8)
+
+People setup us=554592 since engine start us=5007853
+Prepared 175 sections in 2676 ms
+Scene ready us=7687586
+First draw us=8101280
+Drive rain=1.0 viewport=(1280, 720) start_m=15443.9999600669
+Draw pipeline compilations during drive: 12
+frame station_end_m gap_ms crew_us play_us advance_us visibility_us outside_us events
+531 15491.45 70.662 202 0 142 3 67489 []
+753 15549.86 9.196 164 0 66 45 7348 [["Moonbucks guest",false]]
+763 15553.14 11.717 66 0 0 18 10161 [["Moonbucks",false]]
+5106 17539.24 350.370 120 0 0 7 337603 []
+5107 17542.82 280.632 62 0 0 6 250471 []
+5278 17593.37 53.447 39089 700 241 45 12670 [["Nico",true],["Val",true]]
+5387 17620.84 12.321 415 12 329 12 10452 [["Sunny",true]]
+5623 17664.59 369.318 249 0 189 6 366819 []
+6010 17693.18 14.880 7007 1050 5200 9 6342 [["Lou",true]]
+Auto completed 72 wet cycles
+Real time Moonbucks to pier: frames 6108 elapsed 76.193339 p95 14.843 worst 369.318 over 100ms 3 end 17697.4572963548
+=== after ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 (Apple8)
+
+Bindings us=594
+People setup us=540086 since engine start us=5212401
+Prepared 175 sections in 2630 ms
+Scene ready us=7846807
+First draw us=8241207
+Drive rain=1.0 viewport=(1280, 720) start_m=15443.9999600669
+Draw pipeline compilations during drive: 12
+frame station_end_m gap_ms crew_us play_us advance_us visibility_us outside_us events
+789 15549.86 10.458 245 0 131 53 8457 [["Moonbucks guest",false]]
+798 15553.14 10.733 73 0 0 18 8812 [["Moonbucks",false]]
+4028 17068.43 217.077 62 0 0 4 211559 []
+4809 17420.03 59.906 135 0 0 14 45366 []
+5318 17593.37 202.793 191574 64866 31046 64 9718 [["Nico",true],["Val",true]]
+5420 17620.84 14.000 307 16 222 7 12198 [["Sunny",true]]
+5929 17685.64 349.098 385 0 273 8 339240 []
+6067 17693.18 12.284 501 42 370 9 10123 [["Lou",true]]
+Auto completed 72 wet cycles
+Real time Moonbucks to pier: frames 6166 elapsed 76.012665 p95 14.865 worst 349.098 over 100ms 3 end 17697.4572963548
+=== trace ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 (Apple8)
+
+People setup us=555474 since engine start us=4988865
+Prepared 175 sections in 2747 ms
+Scene ready us=7743326
+First draw us=8142913
+Drive rain=1.0 viewport=(1280, 720) start_m=15443.9999600669
+Draw pipeline compilations during drive: 12
+frame station_end_m gap_ms crew_us play_us advance_us visibility_us outside_us events
+547 15489.77 62.045 213 0 147 5 59118 []
+764 15549.86 12.669 171 0 64 52 10945 [["Moonbucks guest",false]]
+774 15553.14 10.173 85 0 0 15 8243 [["Moonbucks",false]]
+4755 17421.92 381.167 119 0 0 9 366805 []
+5248 17593.08 270.404 257948 98242 306 23 9725 [["Nico",true]]
+5249 17596.02 17.796 557 2 90 6 11559 [["Val",true]]
+5354 17620.90 12.828 498 14 388 14 9984 [["Sunny",true]]
+6008 17693.13 11.371 467 7 377 6 9458 [["Lou",true]]
+Auto completed 72 wet cycles
+Entry name clip start_us end_us unix_end_us [["Nico","Idle",74875887,75133765,1797735264836671],["Val","Idle",75152372,75152809,1797735264855708],["Sunny","Walk",76360312,76360540,1797735266063313],["Lou","Walk",83553993,83554233,1797735273256442]]
+Real time Moonbucks to pier: frames 6108 elapsed 75.975232 p95 14.965 worst 381.167 over 100ms 2 end 17697.4721370248
+process samples 28510 timestamps ordered True
+Nico Idle interval_us 257878 bracket_us 259049 main_cpu_us 2917.0 inside_states {4: 16, 3: 72, 1: 1} faults 175 pageins 19 page_wait_us 0 read_bytes 491520 host_swapins 0 host_decomp 0
+Val Idle interval_us 437 bracket_us 3011 main_cpu_us 2519.0 inside_states {} faults 121 pageins 9 page_wait_us 0 read_bytes 184320 host_swapins 0 host_decomp 0
+Sunny Walk interval_us 228 bracket_us 3045 main_cpu_us 2842.0 inside_states {} faults 37 pageins 0 page_wait_us 0 read_bytes 0 host_swapins 0 host_decomp 0
+Lou Walk interval_us 240 bracket_us 3020 main_cpu_us 2862.0 inside_states {} faults 40 pageins 0 page_wait_us 0 read_bytes 0 host_swapins 0 host_decomp 0
+Nico bracket. Rows at either boundary and on change of state or page-ins. Relative us, cumulative CPU us, thread state (1 running, 3 waiting, 4 uninterruptible), process faults, page-ins, bytes read
+-1071 50012306 1 175800 6683 566001664
+1943 50013907 4 175807 6683 566018048
+4960 50013916 3 175807 6683 566034432
+35044 50013966 4 175809 6684 566038528
+57197 50013980 3 175809 6684 566054912
+87215 50014011 3 175810 6685 566071296
+100942 50014048 3 175812 6686 566104064
+132084 50014144 4 175819 6688 566108160
+152614 50014159 3 175819 6688 566124544
+183897 50014191 3 175822 6689 566140928
+204971 50014248 3 175825 6691 566173696
+234512 50014280 3 175828 6692 566190080
+243540 50014321 3 175829 6693 566206464
+248951 50014417 1 175832 6695 566325248
+251960 50015004 3 175967 6700 566472704
+257978 50015223 1 175975 6702 566493184
