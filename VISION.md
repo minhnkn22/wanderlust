@@ -1,4 +1,8 @@
 # Wanderlust
+
+## Native direction · 20 December 2026
+
+Godot is the foundation for new playable worlds. Aim for a place worth lingering in, with cinematic natural light and credible materials at walking and driving scales. Use the Three.js game as an artistic and gameplay reference. A better scene can differ from its pixels. Judge the whole journey in motion.
 ## A trip you can live in
 
 **Product direction agreed 15 December 2026.** Start with a free, browser-native game. Prove it in Malibu. Keep the assets and world data portable so future destinations can share the same simulation.

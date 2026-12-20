@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 20 December · Native material and light pass
+
+Retained existing surveys, motion and saves. Added weather response to asphalt, paint and concrete, surface detail on walls, foliage transmission, wet strand highlights and indirect lighting. Rendered 15 Metal views and checked material bindings and both lighting modes. See [limits and reproduction](docs/native-light.md).
+
 ## 20 December · Driver glass fit
 
 Integrated the cabin-only pane extension. The [geometry checks](docs/godot-glass-clearance.md#assembly-checkpoint) covered 67,728 projected pixels with zero predicted trim conflicts. Both window directions and eight withdrawal cases passed. Combined Metal and review remain open.

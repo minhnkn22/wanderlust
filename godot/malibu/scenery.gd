@@ -11,6 +11,7 @@ var loaded := {}
 var all_sections := {}
 var total_vertices := 0
 var terrain := ShaderMaterial.new()
+var paving: Array[ShaderMaterial] = []
 var apron := ShaderMaterial.new()
 var canopy_shader := Shader.new()
 
@@ -31,6 +32,8 @@ void fragment() {
 	vec4 leaf = texture(atlas, UV, mix(-0.51, 0.14, fade));
 	ALBEDO = leaf.rgb * COLOR.rgb;
 	NORMAL = normalize(crown_normal);
+	// Thin foliage transmits warm light through the blade edges.
+	BACKLIGHT = ALBEDO * vec3(.29,.34,.13) * (1.0 - .6*fade);
 	ALPHA = min(1.0, leaf.a * (1.0 + 0.24 * fade));
 	ALPHA_SCISSOR_THRESHOLD = cutoff;
 }
@@ -123,6 +126,15 @@ func surface(mat):
 	var spec = world.specs[key]
 	if spec.kind == "terrain": return terrain
 	if spec.kind == "apron": return apron
+	if spec.kind in ["road", "stripe"]:
+		var finish := ShaderMaterial.new()
+		finish.shader = load("res://pavement.gdshader")
+		finish.set_shader_parameter("paint", spec.kind == "stripe")
+		finish.set_shader_parameter("aggregate", texture(spec.map if spec.map else "asphalt.webp"))
+		finish.set_shader_parameter("binder", texture("asphalt.webp"))
+		paving.append(finish)
+		materials[key] = finish
+		return finish
 	if is_canopy(spec):
 		if canopy_shader.code.is_empty(): canopy_shader.code = CANOPY
 		var leaves := ShaderMaterial.new()
@@ -134,6 +146,16 @@ func surface(mat):
 	mat.vertex_color_use_as_albedo = spec.vertex
 	mat.vertex_color_is_srgb = false
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	if spec.kind == "wall":
+		mat.albedo_texture = texture("brushed_concrete_diff.webp")
+		mat.uv1_triplanar = true
+		mat.uv1_world_triplanar = true
+		mat.uv1_scale = Vector3.ONE * .28
+		mat.albedo_color = Color(2.1,2.1,2.1)
+		mat.roughness = .84
+	elif spec.kind == "glass":
+		mat.roughness = .095
+		mat.metallic_specular = .72
 	if spec.kind == "coastalRock":
 		# Three MeshStandardMaterial uses Lambert diffuse with GGX specular.
 		mat.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT
@@ -360,6 +382,8 @@ func animate(game,dt):
 		pane.visible = game.aperture < 1.0
 		pane.material_override.set_shader_parameter("aperture", game.aperture)
 	apron.set_shader_parameter("rain",game.rain)
+	for finish in paving:
+		finish.set_shader_parameter("rain", game.rain)
 	wheel_angle = fmod(wheel_angle-game.speed*dt/.356, TAU)
 	var night := maxf(smoothstep(16.8,19.2,game.hour),1.-smoothstep(5.,7.4,game.hour))
 	update_rock_light(game.hour, game.rain)

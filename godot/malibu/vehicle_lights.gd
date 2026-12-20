@@ -3,7 +3,7 @@ extends Node3D
 # The automatic low beam and instrument bounce from src/environment.js.
 # Convert Three's Lambert intensity to the native renderer's energy scale.
 const LOW_BEAM := 506.0 / PI
-const RAIN_BOOST := 128.0 / PI
+const RAIN_BOOST := 32.0 / PI
 const DRIVER_MASK := 1 << 2
 const INSTRUMENT_TINT := Color("ffd6bb")
 var beam := SpotLight3D.new()
@@ -36,7 +36,7 @@ func _ready():
 	beam.spot_range = 84.0
 	beam.spot_attenuation = 1.24
 	beam.spot_angle_attenuation = 2.0
-	beam.light_color = Color("fff6e6")
+	beam.light_color = Color("f4f8ff")
 	beam.light_projector = ImageTexture.create_from_image(pattern())
 	beam.shadow_enabled = true
 	beam.visible = false

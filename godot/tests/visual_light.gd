@@ -24,6 +24,8 @@ func run():
 	var camera := Camera3D.new()
 	root.add_child(camera)
 	var env: Environment = light.env
+	var high := not OS.get_cmdline_user_args().has("--economy")
+	check(env.ssr_enabled == high and env.ssil_enabled == high, "Lighting quality selection")
 	check(env.ambient_light_source == Environment.AMBIENT_SOURCE_SKY, "Missing directional sky")
 	for eye in [Vector3(924, 1.3, -54), Vector3(-1260, 1.67, 106)]:
 		camera.position = eye

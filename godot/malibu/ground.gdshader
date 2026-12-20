@@ -75,7 +75,10 @@ void fragment(){
    land*=mix(vec3(.44,.44,.425),vec3(1.04,1.29,1.44),sunset);
    land*=mix(vec3(1.),vec3(1.,1.06,1.17),wetShore);
    ALBEDO=mix(dirt,mix(rock,land,grade),beachMask);
-   SPECULAR=.5*beachMask*(1.-grade);
+   // Grazing reflection tightens as the water fills spaces between sand grains.
+   float film=sandWeight*clamp(waterFilm+.26*shoreCloud,0.,1.);
+   SPECULAR=beachMask*mix(.44,.14,grade)+.2*film;
+   ROUGHNESS=mix(.93,.26,film);
    if(wetShore>.001){
      // Split the browser post-light mix between native diffuse and emission.
      vec3 toEye=normalize(CAMERA_POSITION_WORLD-world);

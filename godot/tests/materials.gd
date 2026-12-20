@@ -12,7 +12,7 @@ func _init():
 	for spec in scenery.world.specs.values():
 		if spec.alpha == 0.31: assert(not scenery.is_canopy(spec), "palm")
 		if rocks and spec.kind == "coastalRock": continue
-		if not scenery.is_canopy(spec): spec.map = null
+		if spec.kind != "road" and not scenery.is_canopy(spec): spec.map = null
 	if rocks:
 		check_rocks("r53")
 		check_rocks("r61")
@@ -22,6 +22,14 @@ func _init():
 			assert((reef.emission_energy_multiplier > 0) == (hour == 12))
 	check_cards("r53")
 	check_cards("-91_-21")
+	assert(scenery.paving.size() == 2)
+	for wet in [0., 1., .25, 0.]:
+		scenery.animate({"speed":0, "rain":wet, "hour":14, "feet":Vector3.ZERO, "driving":true}, 0.)
+		for finish in scenery.paving:
+			assert(finish.get_shader_parameter("binder") != null)
+			assert(finish.get_shader_parameter("aggregate") != null)
+			assert(finish.get_shader_parameter("rain") == wet)
+	print("Asphalt and paint shared the rain cycle")
 	check_cabin()
 	scenery.free()
 	quit(0)

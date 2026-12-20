@@ -136,13 +136,21 @@ func setup() -> void:
 	env.tonemap_white = 5.0
 	env.fog_enabled = true
 	env.fog_sky_affect = 0.0
-	env.fog_sun_scatter = 0.08
+	env.fog_sun_scatter = 0.19
 	env.ssao_enabled = true
 	env.ssao_radius = 0.94
-	env.ssao_intensity = 1.05
+	env.ssao_intensity = 1.65
+	env.ssao_detail = .8
+	env.ssao_light_affect = .18
+	var indirect := not OS.get_cmdline_user_args().has("--economy")
+	env.ssil_enabled = indirect
+	env.ssil_radius = 2.6
+	env.ssil_intensity = 1.25
+	env.ssr_enabled = indirect
+	env.ssr_max_steps = 48
 	env.glow_enabled = true
 	env.glow_intensity = 0.4
-	env.glow_strength = 0.78
+	env.glow_strength = 0.91
 	env.glow_hdr_threshold = 1.05
 	var world := WorldEnvironment.new()
 	world.environment = env
@@ -268,7 +276,9 @@ func _light(dir: Vector3, day: float, dusk: float, rain: float, peak: float) -> 
 	env.ambient_light_color = Color("a5b7dc").lerp(fill, day)
 	env.ambient_light_sky_contribution = 0.08 + day * (0.53 - 0.46*dusk)
 	env.ambient_light_energy = 0.14 + day * (0.425 - 0.15*dusk + 0.38*rain)
-	env.tonemap_exposure = 1.22 - 0.24*day
+	env.tonemap_exposure = 1.22 - 0.29*day + .08*day*dusk
+	# Broaden the penumbra at low angles without blurring contact points.
+	sun.light_angular_distance = (.52 + .24*dusk) if env.ssil_enabled else 0.0
 	var air_color := Color("718fa9").lerp(Color("a48679"), dusk).lerp(Color("9db2c4"), rain)
 	env.fog_light_color = Color("293850").lerp(air_color, day)
 	env.fog_density = 0.0015 - 0.0006*dusk + 0.00195*(1.0 - day) + 0.0055*rain

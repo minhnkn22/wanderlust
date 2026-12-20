@@ -21,6 +21,8 @@ try {
       p.endsWith('r61.glb.bin') ||
       /\/coast_rocks_02(_n)?\.webp\.bin$/.test(p) ||
       p.endsWith('-91_-21.glb.bin') ||
+      p.endsWith('asphalt.webp.bin') ||
+      p.endsWith('brushed_concrete_diff.webp.bin') ||
       p.endsWith('pacific.bin') ||
       p.endsWith('route.json') ||
       p.endsWith('world.json') ||
@@ -56,7 +58,7 @@ try {
   for (const file of readdirSync(join(run, 'malibu')))
     if (file.endsWith('.gdshaderinc'))
       cpSync(join(run, 'malibu', file), join(run, file))
-  for (const shader of ['window', 'windshield', 'interior'])
+  for (const shader of ['window', 'windshield', 'interior', 'pavement'])
     cpSync('godot/malibu/' + shader + '.gdshader', join(run, shader + '.gdshader'))
   writeFileSync(
     join(run, 'project.godot'),
@@ -80,6 +82,7 @@ try {
     ['vehicle_lights'],
     ['interior_light'],
     ['visual_light'],
+    ['visual_light', '--economy'],
     ['materials', '--expect-scans', '--expect-rocks'],
     ['handling'],
     ['traffic', '--matrix'],

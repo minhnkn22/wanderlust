@@ -1,5 +1,9 @@
 # Handoff · people and reference region
 
+## Native art direction · 20 December
+
+The automation stays paused. Window clearance was packaged at 4d6fdc8 and cleared by review with the silhouette test correction in 4c1df3d. The next visual work follows [native art direction](docs/native-light.md). The prior pending assembly note below is historical.
+
 ## Owner backlog · 20 December 2026
 
 **Driver window clearance · 20 December · In progress.** [Clearance checks](docs/godot-visual-parity.md#driver-window-clearance) use the 02d517f package. Astra owns camera and driver clipping with exclusive Metal access. The [cabin pane](docs/godot-glass-clearance.md) is integrated. Its three projected masks matched the retained evidence. The coordinator owns the independent visible glass mask in cabin_rain.gd and cabin_rain.py at assembly. Preserve the open window and other negative controls. Rerun the two-site exit checks on Metal and obtain one combined review.

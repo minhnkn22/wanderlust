@@ -1,5 +1,9 @@
 # Wanderlust · Project state
 
+## Native coastal lighting · 20 December
+
+Godot is the chosen foundation. The first material and light pass runs on the existing 2.9 km slice. See [art direction](docs/native-light.md). The California browser game remains separate.
+
 - **Current playable milestone — Malibu One in progress**
 - **Baseline tag — `bush-street-01`**
 - **Historical files — [archive/bush-street-01](https://github.com/minhnkn22/wanderlust/tree/archive/bush-street-01)**

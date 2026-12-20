@@ -1,5 +1,9 @@
 # Wanderlust engine decision
 
+## Foundation decision · 20 December 2026
+
+Godot is the primary target for new development. The earlier browser-first decision below records the origin of the current shared data and recipes. Preserve that working edition and independent profiles. Keep time, weather, locations, actors and simulation separate from rendering. Bind surface finishes by material role and physical scale. Reuse those roles across locations and periods, with local assets and placement supplied by content. The current native bake still relies on browser recipes and the original survey. A general world authoring pipeline remains to be built.
+
 **Accepted on 15 December 2026 · Browser first · Malibu One**
 
 Use **Three.js with WebGL 2** and a custom JavaScript simulation. Continue shipping a static web build and a self-contained offline edition. Fund no cloud GPU service and buy no assets during this phase. Revisit the decision when we have comparable measurements of the same playable Malibu scene.
