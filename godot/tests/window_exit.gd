@@ -38,13 +38,27 @@ func run():
 				g.refresh()
 				scene.sync_world(1./60,true)
 				var start=g.camera.transform
+				var last: Transform3D = start
+				var inward: bool = site == 4 and lean
 				g.press(KEY_V)
 				g.press(KEY_F)
 				var held=0
 				while g.reach>0 and held<90:
 					g.refresh()
 					scene.sync_world(1./60,false)
-					if not scene.cabin.visible or scene.car_model.visible or not scene.pacific.sound.cabin or not g.camera.transform.is_equal_approx(start):
+					var eye: Transform3D = g.camera.transform
+					# The inward camera retracts with the shoulder. Outward views stay fixed.
+					if not inward or held == 0:
+						if not eye.is_equal_approx(start):
+							push_error("Camera cut during exit")
+							quit(1)
+							return
+					if not eye.is_finite() or eye.origin.distance_to(last.origin) > 0.04:
+						push_error("Discontinuous arm withdrawal")
+						quit(1)
+						return
+					last = eye
+					if not scene.cabin.visible or scene.car_model.visible or not scene.pacific.sound.cabin:
 						push_error("Cabin changed before arm withdrawal: "+key)
 						quit(1)
 						return
@@ -70,7 +84,11 @@ func run():
 					held+=1
 				g.refresh()
 				scene.sync_world(1./60,false)
-				if held<30 or held>=90 or scene.cabin.visible or not scene.car_model.visible:
+				if inward and last.origin.distance_to(start.origin) < 0.20:
+					push_error("Inward camera stayed behind during exit")
+					quit(1)
+					return
+				if held != (70 if lean else 35) or scene.cabin.visible or not scene.car_model.visible:
 					quit(1)
 					return
 				print(key," site=",site," lean=",lean," cabin retained for ",held," frames")

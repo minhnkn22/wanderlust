@@ -93,6 +93,7 @@ try {
     ['boarding'],
     ['window'],
     ['glass_clearance', '--capture-trial', run],
+    ['lean_clearance_skin', '--capture-trial'],
     ['wipers'],
     ['exterior_wipers', '--capture-trial'],
     ['parking', '--capture-trial'],

@@ -52,7 +52,8 @@ def compare(site):
         "half": (465, 375, 1280, 685),
         "rear-open": (350, 130, 710, 685),
         "closed": (465, 30, 1280, 685),
-        "inward": (390, 78, 1280, 470),
+        # Over-shoulder view includes the wet roof at the top edge.
+        "inward": (280, 0, 1280, 470),
         "down": (0, 0, 80, 110),
     }
     counts = {}
@@ -75,8 +76,8 @@ def compare(site):
             assert mask.crop((0, 320, 450, 720)).histogram()[255] <= 5, "Rear headrest"
         if pose == "inward":
             assert mask.crop((585, 265, 1040, 290)).histogram()[255] <= 5, "Headliner"
-            assert mask.crop((865, 370, 1150, 545)).histogram()[255] <= 5, "Front headrest"
-            assert mask.crop((780, 310, 813, 418)).histogram()[255] <= 5, "B-pillar"
+            assert mask.crop((990, 410, 1275, 585)).histogram()[255] <= 5, "Front headrest"
+            assert mask.crop((795, 310, 828, 418)).histogram()[255] <= 5, "B-pillar"
             assert mask.crop((0, 490, 1280, 720)).histogram()[255] <= 5, "Driver and display"
     assert counts["half"]["changed"] < counts["Driver"]["changed"] * 0.7
     for pose in ("front", "front-up", "open", "lean", "outside", "dry"):
