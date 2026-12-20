@@ -58,3 +58,15 @@ mkdir "$stage/night"
 ```
 
 Inspect the 14:00 and 21:00 shop and rainy pier triplets. Each has a rear PNG (`-raw`), the normal seat PNG and the same seat with correction disabled (`-control`). The rear bytes must remain identical. The test projects an inset 41 × 21 grid through the actual lens geometry and curved UVs, skipping the center stem. It checks daylight change ≤2 levels, night median gains between 2 and 18 for populated shadow bands, gain below 6 for near-black samples and at least half the source separation between populated shadow bands. Inspect lane markings, trees, lamps and the left window for color shifts. Also compare the normal fixed driver captures against b42c824 for daylight stability. Readbacks preclude timing claims.
+
+## Assembled Metal check
+
+On Apple M2, 1280 × 720, the [combined scene probe](../records/runs/engines/visual-parity/night/glass.json) passed all 12 cases with matched raw textures. The six daylight comparisons had zero maximum sampled change. At the rainy pier the centre shadow band measured 27.2 in the raw feed, 15.6 in the control and 28.6 after correction. The right mirror's corresponding medians were 30.9, 19.3 and 31.3. The left pane is also affected by the lit side window, so it reads brighter than the raw feed. At the pier its shadow band measured 22.8 raw, 22.1 control and 32.1 corrected. This is a remaining difference.
+
+The controls below disable the night correction on one mirror in the same frame. They are not captures of a separate build. Raw rear images precede the mirror flip and curvature.
+
+| Pose | Rear | Control | Corrected |
+| --- | --- | --- | --- |
+| Rainy pier, centre | [Raw](../records/runs/engines/visual-parity/night/pier-rain-21-center-raw.png) | [Off](../records/runs/engines/visual-parity/night/pier-rain-21-center-control.webp) | [On](../records/runs/engines/visual-parity/night/pier-rain-21-center.webp) |
+| Rainy pier, right | [Raw](../records/runs/engines/visual-parity/night/pier-rain-21-right-raw.png) | [Off](../records/runs/engines/visual-parity/night/pier-rain-21-right-control.webp) | [On](../records/runs/engines/visual-parity/night/pier-rain-21-right.webp) |
+| Moonbucks, left | [Raw](../records/runs/engines/visual-parity/night/shop-21-left-raw.png) | [Off](../records/runs/engines/visual-parity/night/shop-21-left-control.webp) | [On](../records/runs/engines/visual-parity/night/shop-21-left.webp) |

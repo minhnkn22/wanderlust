@@ -52,15 +52,16 @@ func probed${method}:`)
   time('game.gd', 'flow', 'var cap := flow.update(self, dt)')
   time('game.gd', 'drive', 'drive(dt, forward, -right, brake, cap)', '\t\t')
   time('game.gd', 'wipers', 'wipers.advance(dt, Wipers.OFF if pedestrian else wiper_mode, rain, speed)')
-  time('main.gd', 'sync', 'if not game.paused: sync_world(delta,false)', '\t\t')
+  time('main.gd', 'sync', 'sync_world(delta,false)', '\t\t\t')
   for (const [label, line] of Object.entries({
-    stream: 'scenery.stream(eye,instant or eye.distance_to(last_eye)>150.)',
+    stream: 'scenery.stream(eye,cut)',
     animate: 'scenery.animate(game,dt)',
     windshield: 'if cabin.visible: windshield.sync(game.wipers, game.rain, game.speed)',
     lamps: 'update_lamps(dt)',
     lead: 'lead.update_lead(game)',
-    panel: 'if cabin.visible and panel: panel.update_panel(game)',
-    mirrors: 'update_mirrors()',
+    panel: 'if panel: panel.update_panel(game, cabin.visible, dt, cut)',
+    mirrors: 'mirrors.update(game, cabin.visible, dt, cut, capture, pacific.daylight)',
+    vehicleLights: 'vehicle_lights.update(game.driving or withdrawing, cabin.visible, pacific.daylight, game.rain, game.aperture)',
     pacific: 'pacific.update_world(game.camera,game.hour,game.rain)',
     people: 'if people: people.update_people(game,dt)',
   })) time('main.gd', label, line)

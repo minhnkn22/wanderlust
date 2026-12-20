@@ -1,0 +1,17 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 (Apple8)
+
+Prepared 175 sections in 3128 ms
+shop-14-left { "light": { "count": 861, "raw": 143.0, "control": 150.2, "shown": 150.2, "gain": 0.0 } }
+shop-21-left { "shadow": { "count": 308, "raw": 26.1, "control": 30.7, "shown": 39.6, "gain": 8.7 }, "light": { "count": 76, "raw": 54.7, "control": 49.0, "shown": 53.5, "gain": 1.8 }, "dark": { "count": 249, "raw": 9.8, "control": 21.8, "shown": 29.4, "gain": 7.4 }, "black": { "count": 228, "raw": 3.2, "control": 19.5, "shown": 23.4, "gain": 3.9 } }
+shop-14-center { "light": { "count": 672, "raw": 146.7, "control": 164.5, "shown": 164.5, "gain": 0.0 }, "shadow": { "count": 17, "raw": 37.1, "control": 28.7, "shown": 28.7, "gain": 0.0 } }
+shop-21-center { "light": { "count": 31, "raw": 106.1, "control": 117.1, "shown": 117.1, "gain": 0.0 }, "shadow": { "count": 171, "raw": 24.7, "control": 12.4, "shown": 25.4, "gain": 13.0 }, "black": { "count": 149, "raw": 3.3, "control": 0.1, "shown": 3.1, "gain": 3.0 }, "dark": { "count": 341, "raw": 8.0, "control": 1.7, "shown": 11.4, "gain": 9.6 } }
+shop-14-right { "light": { "count": 763, "raw": 171.3, "control": 167.4, "shown": 167.4, "gain": 0.0 }, "shadow": { "count": 85, "raw": 32.7, "control": 23.0, "shown": 23.0, "gain": 0.0 }, "dark": { "count": 12, "raw": 8.9, "control": 54.5, "shown": 54.5, "gain": 0.0 } }
+shop-21-right { "dark": { "count": 190, "raw": 11.2, "control": 2.9, "shown": 14.6, "gain": 10.8 }, "shadow": { "count": 191, "raw": 29.5, "control": 17.4, "shown": 29.7, "gain": 11.9 }, "light": { "count": 472, "raw": 88.0, "control": 87.0, "shown": 87.8, "gain": 0.0 } }
+pier-rain-14-left { "light": { "count": 801, "raw": 65.6, "control": 62.6, "shown": 62.6, "gain": 0.0 }, "shadow": { "count": 60, "raw": 44.0, "control": 42.1, "shown": 42.1, "gain": 0.0 } }
+pier-rain-21-left { "light": { "count": 55, "raw": 49.7, "control": 45.2, "shown": 50.6, "gain": 5.3 }, "shadow": { "count": 512, "raw": 22.8, "control": 22.1, "shown": 32.1, "gain": 9.9 }, "dark": { "count": 240, "raw": 14.7, "control": 16.4, "shown": 26.0, "gain": 9.9 }, "black": { "count": 54, "raw": 3.1, "control": 12.4, "shown": 15.9, "gain": 3.4 } }
+pier-rain-14-center { "light": { "count": 692, "raw": 92.8, "control": 101.8, "shown": 101.8, "gain": 0.0 } }
+pier-rain-21-center { "shadow": { "count": 379, "raw": 27.2, "control": 15.6, "shown": 28.6, "gain": 12.9 }, "dark": { "count": 205, "raw": 12.6, "control": 3.6, "shown": 15.7, "gain": 11.9 }, "light": { "count": 98, "raw": 53.9, "control": 49.2, "shown": 53.7, "gain": 5.0 } }
+pier-rain-14-right { "light": { "count": 743, "raw": 136.8, "control": 154.1, "shown": 154.1, "gain": 0.0 }, "shadow": { "count": 118, "raw": 42.9, "control": 30.7, "shown": 30.7, "gain": 0.0 } }
+pier-rain-21-right { "shadow": { "count": 241, "raw": 30.9, "control": 19.3, "shown": 31.3, "gain": 11.8 }, "light": { "count": 326, "raw": 61.3, "control": 60.6, "shown": 62.5, "gain": 0.9 }, "black": { "count": 133, "raw": 3.2, "control": 0.1, "shown": 3.7, "gain": 3.4 }, "dark": { "count": 161, "raw": 9.9, "control": 3.0, "shown": 11.0, "gain": 9.0 } }
+Glass, UVs, partial visibility, motion, aim, opt-out, return and budget passed

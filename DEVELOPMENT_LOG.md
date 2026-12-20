@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 20 December · Night driver and mirror package
+
+Opus cleared 8fe2a3a. The [assembled comparison](docs/godot-driver-light.md#combined-mac-package--8fe2a3a) includes the signed app, native suite, 15 captures, both drivers and 12 mirror cases. Repaired outdated timing hooks. The wet run reached the pier with three pauses over 100 ms, two during crew updates. The browser and save formats are unchanged.
+
 ## 20 December · Driver lighting checkpoint
 
 Integrated ea02181 and added standard light and character layer checks. The [driver trial](docs/godot-driver-light.md) measured night hand brightness of 58.8 against 60.7 in the browser. Outer fingers remain warm. The previous package and browser remain unchanged until combined verification and review.
