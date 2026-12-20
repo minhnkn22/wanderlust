@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 20 December · Driver lighting checkpoint
+
+Integrated ea02181 and added standard light and character layer checks. The [driver trial](docs/godot-driver-light.md) measured night hand brightness of 58.8 against 60.7 in the browser. Outer fingers remain warm. The previous package and browser remain unchanged until combined verification and review.
+
 ## 20 December · Owner requests at 09:30 ICT
 
 The visual port remains partial. Verified the b42c824 app and web release, retained the other 13 native frames and reproduced the report and gallery. [Night detail](docs/godot-visual-parity.md#night-detail) is next, targeting the hands and mirror reflections. The [backlog](HANDOFF.md) records the remaining visual and gameplay gaps. No release or profile change.

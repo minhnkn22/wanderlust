@@ -1,0 +1,31 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Automatic beam aim, cutoff, rain, cabin and on-foot checks passed
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+28 trim materials, 23 normal-mapped and 3 roughness-mapped parts. Moving parts, two headings, aperture and night passed.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+pf seated=false sip gap 0.0001230508351
+pf seated sole -0.00000042282045
+pf seated=true sip gap 0.00012422780856
+pm seated=false sip gap 0.00000814819668
+pm seated sole -0.00000032223761
+pm seated=true sip gap 0.00000810710844
+Passed both drivers, eight walking locals, pier conversation, two café counters and two guests
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+pf sill steer -0.4 gaps (-0.000021, 0.000682) wrists (-0.868942, 1.094301, -0.186523) (-0.230652, 0.954551, -0.296692) hip (-0.404419, 0.66212, 0.041931) eye (-0.423523, 1.34, 0.08667)
+pf sill steer 0.0 gaps (-0.000021, 0.000655) wrists (-0.866943, 1.0943, -0.18689) (-0.205582, 1.077435, -0.335876) hip (-0.399445, 0.66212, 0.042725) eye (-0.423996, 1.34, 0.092041)
+pf sill steer 0.4 gaps (-0.000021, 0.000746) wrists (-0.863022, 1.0943, -0.187866) (-0.298553, 1.163239, -0.354431) hip (-0.39447, 0.66212, 0.04187) eye (-0.423523, 1.34, 0.097412)
+pf lean steer -0.4 gaps (0.001135, 0.000926) wrists (-0.894547, 1.095168, -0.273682) (-0.551086, 1.089501, -0.331909) hip (-0.525146, 0.855696, -0.038147) eye (-0.970703, 1.366723, -0.012451)
+pf lean steer 0.0 gaps (0.001135, 0.000284) wrists (-0.894547, 1.095168, -0.273682) (-0.557114, 1.066311, -0.321777) hip (-0.525146, 0.855696, -0.038147) eye (-0.970703, 1.366723, -0.012451)
+pf lean steer 0.4 gaps (0.001135, 0.001492) wrists (-0.894547, 1.095168, -0.273682) (-0.559525, 1.041669, -0.313416) hip (-0.525146, 0.855696, -0.038147) eye (-0.970703, 1.366723, -0.012451)
+pf peak wrist/eye step 0.03199689462781 lower skin -0.00818848609924
+pm sill steer -0.4 gaps (-0.000028, 0.001215) wrists (-0.876892, 1.111611, -0.184326) (-0.22345, 0.949808, -0.298706) hip (-0.400635, 0.56214, 0.058472) eye (-0.425415, 1.34, 0.086304)
+pm sill steer 0.0 gaps (-0.000261, 0.000453) wrists (-0.872742, 1.111611, -0.184814) (-0.194275, 1.078441, -0.342041) hip (-0.387634, 0.56214, 0.05957) eye (-0.425842, 1.34, 0.092041)
+pm sill steer 0.4 gaps (-0.000523, 0.000966) wrists (-0.870667, 1.111611, -0.185059) (-0.300659, 1.159201, -0.352661) hip (-0.374634, 0.56214, 0.05835) eye (-0.425354, 1.34, 0.097656)
+pm lean steer -0.4 gaps (-0.001288, 0.000886) wrists (-0.89209, 1.112711, -0.269775) (-0.557495, 1.092053, -0.331299) hip (-0.399963, 0.834056, -0.083374) eye (-0.971619, 1.365888, -0.011108)
+pm lean steer 0.0 gaps (-0.001288, 0.001028) wrists (-0.89209, 1.112711, -0.269775) (-0.541748, 1.063492, -0.321411) hip (-0.399963, 0.834056, -0.083374) eye (-0.971619, 1.365888, -0.011108)
+pm lean steer 0.4 gaps (-0.001288, 0.000764) wrists (-0.89209, 1.112711, -0.269775) (-0.543762, 1.042814, -0.313599) hip (-0.399963, 0.834056, -0.083374) eye (-0.971619, 1.365888, -0.011108)
+pm peak wrist/eye step 0.03598622232676 lower skin -0.00718641281128

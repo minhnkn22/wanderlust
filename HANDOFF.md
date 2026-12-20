@@ -2,7 +2,7 @@
 
 ## Owner backlog · 20 December 2026
 
-**Night detail · 20 December · In progress.** The [next comparison](docs/godot-visual-parity.md#night-detail) uses all 15 b42c824 captures. One Astra builder owns driver lighting and the only Metal slot. The second investigates mirror detail with headless checks. Assemble on feat/native-night-detail before one independent review. Keep the current app and browser release intact.
+**Night detail · 20 December · In progress.** The [next comparison](docs/godot-visual-parity.md#night-detail) uses all 15 b42c824 captures. The [driver light](docs/godot-driver-light.md) is integrated and its Metal slot is free. Both avatars passed the isolated headless rerun. Mirror detail is still in progress. Assemble on feat/native-night-detail before one independent review. Keep the current app and browser release intact.
 
 **Cabin shading and mirrors · 20 December · Packaged locally.** The [combined comparison](docs/godot-interior-light.md#combined-package--b42c824) is in ~/Wanderlust-native/Native-b42c824. Opus cleared the runtime. Both driver views improved. Remaining concerns include the dark night hand and glass, daylight pillar and a 391 ms night frame. Both workers and the reviewer returned. No change to the private web release or either save format.
 

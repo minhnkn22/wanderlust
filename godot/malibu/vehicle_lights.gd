@@ -4,8 +4,11 @@ extends Node3D
 # Convert Three's Lambert intensity to the native renderer's energy scale.
 const LOW_BEAM := 506.0 / PI
 const RAIN_BOOST := 128.0 / PI
+const DRIVER_MASK := 1 << 2
+const INSTRUMENT_TINT := Color("ffd6bb")
 var beam := SpotLight3D.new()
 var bounce := OmniLight3D.new()
+var driver_bounce := OmniLight3D.new()
 var cabin_materials: Array[ShaderMaterial] = []
 var sun: DirectionalLight3D
 
@@ -43,6 +46,16 @@ func _ready():
 	bounce.omni_range = 3.2
 	bounce.omni_attenuation = 1.0
 	bounce.visible = false
+	# The browser's point light reaches the driver too. Keep its original
+	# falloff separate from the stronger upholstery fill.
+	add_child(driver_bounce)
+	driver_bounce.position = bounce.position
+	driver_bounce.light_cull_mask = DRIVER_MASK
+	driver_bounce.light_color = INSTRUMENT_TINT
+	driver_bounce.light_specular = bounce.light_specular
+	driver_bounce.omni_range = bounce.omni_range
+	driver_bounce.omni_attenuation = 1.6
+	driver_bounce.visible = false
 
 
 func update(driving: bool, cockpit: bool, daylight: float, rain: float, aperture := 0.0):
@@ -58,11 +71,14 @@ func update(driving: bool, cockpit: bool, daylight: float, rain: float, aperture
 	var power := LOW_BEAM * night + RAIN_BOOST * rain
 	beam.visible = driving and power > 0.001
 	bounce.visible = driving and (cockpit or night > 0.001)
+	driver_bounce.visible = driving and cockpit and night > 0.0
+	if driver_bounce.visible:
+		driver_bounce.light_energy = 0.285 * night / PI
 	if beam.visible: beam.light_energy = power
 	if bounce.visible:
 		# Keep the upholstery fill off the road and the driver's skin.
 		bounce.light_cull_mask = 2 if cockpit else 1
-		bounce.light_color = Color("ffd6bb").lerp(Color("d2e2ff"), daylight)
+		bounce.light_color = INSTRUMENT_TINT.lerp(Color("d2e2ff"), daylight)
 		bounce.light_energy = lerpf(0.5, 0.12, daylight) if cockpit else 1.4 * night / PI
 
 

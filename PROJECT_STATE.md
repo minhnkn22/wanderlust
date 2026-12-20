@@ -7,7 +7,7 @@
 
 ## Native Malibu One trial
 
-The latest local package is [b42c824](docs/godot-interior-light.md#combined-package--b42c824). The visor and door trim are closer to the browser and [partly visible mirrors](docs/godot-mirror-glass.md#combined-metal-checks) refresh while turning. The [previous visual pass](docs/godot-visual-parity.md#packaged-results) remains available. Night hand lighting, the daylight pillar and frame pauses remain open.
+The latest local package is [b42c824](docs/godot-interior-light.md#combined-package--b42c824). The visor and door trim are closer to the browser and [partly visible mirrors](docs/godot-mirror-glass.md#combined-metal-checks) refresh while turning. The [previous visual pass](docs/godot-visual-parity.md#packaged-results) remains available. The [night driver trial](docs/godot-driver-light.md) improved hand brightness without changing the daylight sample. Combined mirror verification, the daylight pillar and frame pauses remain open.
 
 The previous local Mac build is 6f45de0 with [offline music controls](docs/godot-music-controls.md) and [both original tracks](docs/godot-music-audio.md). Audio hardware, browser listening parity and intermittent rendering stalls remain open.
 
