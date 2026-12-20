@@ -43,3 +43,20 @@ On an Apple M2 with Godot 4.7.2 Forward+ Metal at 1280 × 720, run [visual_timin
 | Carbon Beach | 9.48 | 10.10 |
 
 The night driver run included one 133 ms maximum. One pass per build does not isolate the costs of light projection, shadows and additional terrain sampling. The existing stalls remain open. The [terrain changes](godot-visual-terrain.md) add dry-land samples. The [material changes](godot-visual-material.md) reuse existing meshes and the [lighting](godot-visual-light.md) uses the existing Pacific sky. No new assets or dependencies.
+
+## Packaged results
+
+The [Mac archive](../records/runs/engines/visual-parity/combined/SHA256.txt) at c31f636 is 245,828,646 bytes, 203,328 bytes larger than 6f45de0. The ad hoc signed app passed strict verification, launched on Metal and produced 15 nonblank frames. All 15 retained the same reported draw and primitive counts. This does not account for more expensive shading or shadow work. [Full native checks](../records/runs/engines/visual-parity/combined/checks.log), the [shoreline replay](../records/runs/engines/visual-parity/combined/shore.json) and [all four reverse trials](../records/runs/engines/visual-parity/combined/reverse.json) passed. The latter two used the matching generated project. First reverse draws took 21–47 ms in this run. An isolated earlier lighting trial took 684 ms on one activation.
+
+| [Broad RGB error](../records/runs/engines/visual-parity/combined/report.json) vs Three.js | Previous | Updated |
+| --- | ---: | ---: |
+| Driver, day | 20.67 | 16.09 |
+| Driver, night | 28.70 | 19.38 |
+| Café, day | 20.96 | 9.61 |
+| Café, night | 25.86 | 17.56 |
+| Carbon Beach | 12.11 | 11.85 |
+| Pier | 11.20 | 9.55 |
+
+The [review corrections](godot-visual-material.md#actual-cabin-refresh) passed [direction checks](../records/runs/engines/visual-parity/combined/directions.log) and [night withdrawal](../records/runs/engines/visual-parity/combined/withdraw.log) for both drivers. The review covered ef2b322 before these fixes. The reviewer's first headless probes used the native app log folder and may have rotated older logs. No player save edits were reported. No hosted workflow is configured. Browser cabin, terrain, ocean and shoreline tests passed. The browser release and full browser regression were not rerun.
+
+The final [fixed-view rerun](../records/runs/engines/visual-parity/combined/visual_timing.log) after the UV and exit fixes measured p95 of 15.97 ms by day and 12.37 ms at night in the car, 14.02 ms at the pier and 10.99 ms at Carbon. The [assisted drive](../records/runs/engines/visual-parity/combined/render.log) parked at the pier after 2,260 m and let the driver out. It sampled rendering at 0.5 simulated second intervals and does not establish real-time smoothness.

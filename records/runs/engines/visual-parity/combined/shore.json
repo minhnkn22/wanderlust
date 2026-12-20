@@ -1,0 +1,34 @@
+{
+  "carbon": {
+    "browser_motion": 24.14,
+    "calls": 830,
+    "edge": 5.41,
+    "frames": 120,
+    "max_ms": 9.872,
+    "median_ms": 8.236,
+    "motion": 27.2,
+    "p95_ms": 9.288,
+    "primitives": 2129871,
+    "return_edge": 4.96,
+    "sand": 6.0,
+    "texture_bytes": 437942912,
+    "tiles": 59,
+    "water": 5.38
+  },
+  "pier": {
+    "browser_motion": 31.95,
+    "calls": 1234,
+    "edge": 4.68,
+    "frames": 120,
+    "max_ms": 14.484,
+    "median_ms": 12.826,
+    "motion": 34.61,
+    "p95_ms": 13.617,
+    "primitives": 2830626,
+    "return_edge": 4.47,
+    "sand": 3.23,
+    "texture_bytes": 437942912,
+    "tiles": 60,
+    "water": 4.15
+  }
+}

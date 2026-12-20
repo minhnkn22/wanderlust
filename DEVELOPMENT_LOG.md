@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 20 December · Visual comparison package
+
+Integrated the canopy and cockpit pass, then refreshed the actual source maps twice. Opus cleared ef2b322 with three nonblocking observations. Corrected V orientation, kept vehicle lights active during arm withdrawal and added the tests to the standard runner. The [final c31f636 comparison](docs/godot-visual-parity.md#packaged-results) includes all 15 native frames, six matched reference pairs and four moving reverse trials. The browser game and save formats are unchanged.
+
 ## 20 December · Native lighting and terrain
 
 Integrated browser terrain layers, lighting and vehicle lamps. [Metal comparison](docs/godot-visual-parity.md#lighting-and-terrain-trial) covers six fixed poses. The instrument light now follows day and night and only affects cabin geometry in driver view. Material integration and final performance checks remain open.

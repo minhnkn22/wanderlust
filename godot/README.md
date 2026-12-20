@@ -15,6 +15,10 @@ Use the locally built Mac app or launch the generated project in Godot 4.7.2. On
 - F6 switches between the two default drivers. B opens the bag. Esc pauses. F5 saves a manual slot and F9 loads it. Some keyboards require Fn with the function keys.
 - Number shortcuts start fresh scenes. Save manually first. 1 starts in the car, 2 by the shop door, 3 on the road, Shift+4 on the pier and 5 on a bench.
 
+## Visual comparison
+
+The [lighting and materials guide](../docs/godot-visual-parity.md) describes the 15-view capture check. Compare.html lets you switch the left reference between Three.js and the previous Godot build. Cached scenery predating the material change needs a [cockpit refresh](../docs/godot-visual-material.md#checks-and-assembly). The native suite now requires the normal and roughness maps.
+
 ## Rebuild
 
 Use Node 24, npm ci, Playwright Chromium and the official Godot 4.7.2 editor. On macOS use the signed Godot editor binary for GODOT. The optional release uses the macos.zip file inside the matching official export template pack. Leave MAC_EXPORT unset for just the project. Choose a new writable output directory. No export writes into the browser game.
