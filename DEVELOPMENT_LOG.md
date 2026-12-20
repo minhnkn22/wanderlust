@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 20 December · Partial mirror visibility
+
+Integrated 838d605 on the cabin lighting branch. The [isolated assembly rerun](records/runs/engines/mirror-glass/assembly.log) confirmed five updates over twelve frames for six partial views with at most one normal refresh each frame. The original cabin optics check passed. Combined Metal verification and review await the interior lighting change. No package or browser changes.
+
 ## 20 December · Owner requests at 08:00 ICT
 
 Visual parity is partial. Verified the signed c31f636 Mac build and private browser files. Started the [interior and mirror pass](docs/godot-visual-parity.md#cabin-follow-up) and added an explicit prior-build option to the gallery and measurement tool. The default report remains identical. No player data or runtime changes this sweep. See the [backlog](HANDOFF.md) for stalled work.

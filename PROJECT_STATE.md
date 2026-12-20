@@ -7,7 +7,7 @@
 
 ## Native Malibu One trial
 
-The current local package is c31f636. All six broad RGB comparisons improved in the [first pass](docs/godot-visual-parity.md#packaged-results). The [cabin follow-up](docs/godot-visual-parity.md#cabin-follow-up) targets dark trim and stale mirror edges. Performance and exact visual equivalence remain open.
+The current local package is c31f636. All six broad RGB comparisons improved in the [first pass](docs/godot-visual-parity.md#packaged-results). The [cabin follow-up](docs/godot-visual-parity.md#cabin-follow-up) targets dark trim and stale mirror edges. The [mirror update](docs/godot-mirror-glass.md) passed headless edge checks. Rendered appearance, performance and exact visual equivalence remain open.
 
 The previous local Mac build is 6f45de0 with [offline music controls](docs/godot-music-controls.md) and [both original tracks](docs/godot-music-audio.md). Audio hardware, browser listening parity and intermittent rendering stalls remain open.
 
