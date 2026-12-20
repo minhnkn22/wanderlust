@@ -15,7 +15,10 @@ const recipe = source
   .replaceAll('texture2D(', 'texture(')
   .replace('stationP.xz', 'UV')
   .replace('vColor.rg', 'vec2(0.37, 0.61)')
+  // Compensate the native diffuse response before blending in road and paint.
+  .replace('vec3 concrete=', 'vec3 concrete=concreteGain*')
   .replace('diffuseColor.rgb=base;', 'ALBEDO=base;')
+if (!recipe.includes('concreteGain*')) throw Error('Check native slab calibration')
 const folder = process.argv[2]
 const template = readFileSync('godot/malibu/apron.gdshader', 'utf8')
 writeFileSync(
