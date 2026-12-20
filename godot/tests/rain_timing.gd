@@ -14,6 +14,7 @@ func _initialize():
 func sample(site: String, label: String, wet: bool, cockpit: bool):
 	var times := []
 	var wraps := 0
+	var first_ms := 0.0
 	var last := Time.get_ticks_usec()
 	for i in 285:
 		var phase: float = game.wipers.phase
@@ -21,6 +22,7 @@ func sample(site: String, label: String, wet: bool, cockpit: bool):
 		game.refresh()
 		await RenderingServer.frame_post_draw
 		var now := Time.get_ticks_usec()
+		if i == 0: first_ms = (now - last) / 1000.0
 		if i >= 45: times.append((now - last) / 1000.0)
 		last = now
 		if game.wipers.phase < phase: wraps += 1
@@ -33,7 +35,7 @@ func sample(site: String, label: String, wet: bool, cockpit: bool):
 	times.sort()
 	if wet and wraps == 0: failed = true
 	if not wet and not is_equal_approx(game.wipers.angle, game.Wipers.PARK): failed = true
-	print(site, " ", label, " cycles=", wraps, " median_ms=", times[119],
+	print(site, " ", label, " cycles=", wraps, " first_ms=", first_ms, " median_ms=", times[119],
 		" p95_ms=", times[227], " max_ms=", times.back())
 
 

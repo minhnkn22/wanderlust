@@ -86,7 +86,7 @@ void fragment() {
 	if (water <= 0.015) water = 0.0;
 	if (water == 0.0 && film < 0.0001) discard;
 
-	vec4 guard = PROJECTION_MATRIX * vec4(0.0, 0.0, VERTEX.z - 0.06, 1.0);
+	vec4 guard = PROJECTION_MATRIX * vec4(0.0, 0.0, VERTEX.z - 0.08, 1.0);
 	float limit = guard.z / guard.w;
 	if (textureLod(scene_depth, SCREEN_UV, 0.0).r >= limit) discard;
 
