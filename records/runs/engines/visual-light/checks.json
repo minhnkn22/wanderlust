@@ -1,0 +1,146 @@
+{
+  "before": {
+    "carbon": {
+      "browser_motion": 24.14,
+      "calls": 830,
+      "edge": 4.17,
+      "frames": 120,
+      "max_ms": 9.173,
+      "median_ms": 8.18,
+      "motion": 26.73,
+      "p95_ms": 9.015,
+      "primitives": 2129871,
+      "return_edge": 5.18,
+      "sand": 4.83,
+      "texture_bytes": 437942912,
+      "tiles": 59,
+      "water": 5.56
+    },
+    "pier": {
+      "browser_motion": 31.95,
+      "calls": 1234,
+      "edge": 4.31,
+      "frames": 120,
+      "max_ms": 13.713,
+      "median_ms": 12.915,
+      "motion": 34.29,
+      "p95_ms": 13.495,
+      "primitives": 2830626,
+      "return_edge": 4.33,
+      "sand": 2.94,
+      "texture_bytes": 437942912,
+      "tiles": 60,
+      "water": 4.15
+    }
+  },
+  "after": {
+    "carbon": {
+      "browser_motion": 24.14,
+      "calls": 830,
+      "edge": 5.41,
+      "frames": 120,
+      "max_ms": 12.265,
+      "median_ms": 8.182,
+      "motion": 27.2,
+      "p95_ms": 8.995,
+      "primitives": 2129871,
+      "return_edge": 4.96,
+      "sand": 6,
+      "texture_bytes": 437942912,
+      "tiles": 59,
+      "water": 5.38
+    },
+    "pier": {
+      "browser_motion": 31.95,
+      "calls": 1234,
+      "edge": 4.68,
+      "frames": 120,
+      "max_ms": 14.524,
+      "median_ms": 13.227,
+      "motion": 34.61,
+      "p95_ms": 13.803,
+      "primitives": 2830626,
+      "return_edge": 4.47,
+      "sand": 3.23,
+      "texture_bytes": 437942912,
+      "tiles": 60,
+      "water": 4.15
+    }
+  },
+  "reverse": {
+    "pier-rain": {
+      "passed": true,
+      "activation_ms": 684.377,
+      "activation_draw_compiles": 0,
+      "moving_ms": {
+        "max": 17.499,
+        "median": 9.053,
+        "n": 254,
+        "p95": 13.055
+      },
+      "refreshes": 39,
+      "map_tick": 156,
+      "neutral": {
+        "ground": {
+          "mean": 11.563993876216,
+          "sd": 1.92396726095353
+        },
+        "post_rgb": "131923"
+      },
+      "ground": {
+        "mean": 39.4945952431373,
+        "sd": 4.62389543576722
+      }
+    },
+    "pier-day": {
+      "passed": true,
+      "activation_ms": 19.696,
+      "activation_draw_compiles": 0,
+      "moving_ms": {
+        "max": 25.525,
+        "median": 12.822,
+        "n": 179,
+        "p95": 19.342
+      },
+      "refreshes": 39,
+      "map_tick": 154
+    },
+    "shop-rain": {
+      "passed": true,
+      "activation_ms": 18.695,
+      "activation_draw_compiles": 0,
+      "moving_ms": {
+        "max": 12.579,
+        "median": 9.891,
+        "n": 246,
+        "p95": 11.481
+      },
+      "refreshes": 39,
+      "map_tick": 156,
+      "neutral": {
+        "ground": {
+          "mean": 58.8998669447377,
+          "sd": 6.2752819155061
+        },
+        "post_rgb": "6f4614"
+      },
+      "ground": {
+        "mean": 101.327954197794,
+        "sd": 5.7843254425094
+      }
+    },
+    "shop-day": {
+      "passed": true,
+      "activation_ms": 28.982,
+      "activation_draw_compiles": 0,
+      "moving_ms": {
+        "max": 20.841,
+        "median": 14.401,
+        "n": 159,
+        "p95": 20.654
+      },
+      "refreshes": 39,
+      "map_tick": 154
+    }
+  }
+}

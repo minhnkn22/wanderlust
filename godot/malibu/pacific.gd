@@ -16,6 +16,7 @@ var water := ShaderMaterial.new()
 var terrain: ShaderMaterial
 var rain_material := ShaderMaterial.new()
 var clock := 0.0
+var daylight := 1.0
 var stations: Array
 var latitude: float
 var ridges: PackedByteArray
@@ -94,11 +95,13 @@ func setup() -> void:
 	sun.directional_shadow_max_distance = 140.0
 	sun.shadow_normal_bias = 1.15
 	sun.shadow_bias = 0.08
+	sun.shadow_blur = 1.45
 	env.background_mode = Environment.BG_SKY
 	env.sky = Sky.new()
 	env.sky.process_mode = Sky.PROCESS_MODE_REALTIME
 	env.sky.sky_material = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	# Diffuse and specular both sample the existing Pacific radiance map.
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_white = 5.0
@@ -107,7 +110,7 @@ func setup() -> void:
 	env.fog_sun_scatter = 0.08
 	env.ssao_enabled = true
 	env.ssao_radius = 0.94
-	env.ssao_intensity = 1.45
+	env.ssao_intensity = 1.05
 	env.glow_enabled = true
 	env.glow_intensity = 0.4
 	env.glow_strength = 0.78
@@ -163,6 +166,7 @@ func update_world(camera: Camera3D, hour: float, rain: float) -> void:
 	var lat := deg_to_rad(latitude - p.z / 110980.0)
 	var dir := Vector3(-sin(h), cos(lat)*cos(h), sin(lat)*cos(h))
 	var day := smoothstep(-0.188, 0.086, dir.y)
+	daylight = day
 	var dusk := 1.0 - smoothstep(0.072, 0.46, dir.y)
 	_light(dir, day, dusk, rain, _ridge(row, dir))
 	water.set_shader_parameter("seaState", _climate(i).lerp(_climate(i + 1), row - i))
@@ -215,15 +219,18 @@ func _light(dir: Vector3, day: float, dusk: float, rain: float, peak: float) -> 
 	var direct := smoothstep(-0.019, 0.055, dir.y) * (1.0 - rain) * (1.0 - rain) * visibility
 	sun.look_at(sun.global_position - Vector3(dir.x, maxf(dir.y, 0.105), dir.z))
 	sun.light_color = Color(1, 0.965*exp(-0.067*optical), 0.928*exp(-0.174*optical)).linear_to_srgb()
-	sun.light_energy = direct * 3.25 * exp(-0.046 * optical)
+	sun.light_energy = direct * (2.65 + 0.25*dusk) * exp(-0.046 * optical)
 	sun.visible = direct > 0.001
-	var fill := Color("c2dbff").lerp(Color("abbfee"), dusk).lerp(Color("bad2ec"), rain)
-	env.ambient_light_color = Color("89acf5").lerp(fill, day)
-	env.ambient_light_energy = 0.092 + day * (0.44 - 0.12*dusk + 0.37*rain)
+	# Blend the directional sky with a warm ground term. Back off the sky
+	# toward sunset so the bright horizon does not wash out shaded sand.
+	var fill := Color("eeca9e").lerp(Color("b3c5eb"), dusk).lerp(Color("bad2ec"), rain)
+	env.ambient_light_color = Color("a5b7dc").lerp(fill, day)
+	env.ambient_light_sky_contribution = 0.08 + day * (0.53 - 0.46*dusk)
+	env.ambient_light_energy = 0.14 + day * (0.425 - 0.15*dusk + 0.38*rain)
 	env.tonemap_exposure = 1.22 - 0.24*day
-	var air_color := Color("799dbe").lerp(Color("d99b82"), dusk).lerp(Color("9db2c4"), rain)
-	env.fog_light_color = Color("101d34").lerp(air_color, day)
-	env.fog_density = 0.0011 + 0.0018*(1.0 - day) + 0.0055*rain
+	var air_color := Color("718fa9").lerp(Color("a48679"), dusk).lerp(Color("9db2c4"), rain)
+	env.fog_light_color = Color("293850").lerp(air_color, day)
+	env.fog_density = 0.0015 - 0.0006*dusk + 0.00195*(1.0 - day) + 0.0055*rain
 
 
 func _rain() -> void:
