@@ -2,7 +2,7 @@
 
 ## M3 · Malibu environment · 21 December 2026
 
-[Lighting and landscape](docs/godot-environment-art.md) integrates Anka World 1480c48 and the [six-location study](docs/m3-environment-study.md) on top of the crossing fix. The signed Mac app passed all 15 standard captures offscreen. Shrubs and hills are the biggest change. Beach detail, thin walls, contact for people and moving transitions remain open. No map expansion.
+[Lighting and landscape](docs/godot-environment-art.md) integrates Anka World 1480c48 and the [six-location study](docs/m3-environment-study.md) on top of the crossing fix. The signed Mac app passed all 15 standard captures offscreen. 48 native checks, 18 matched views, 18 balanced samples and the rendered pier stop passed. Shrubs and hills are the biggest change. Beach detail, thin walls, contact for people and moving transitions remain open. No map expansion.
 
 ## Crossing contact · 21 December 2026
 

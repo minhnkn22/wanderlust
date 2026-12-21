@@ -155,10 +155,8 @@ Checks run on the candidate build:
 | Full game scene on Metal for 45 frames with an isolated profile | no errors |
 | Converted materials with the field unbound against M2 (`--no-field`) | wall view: 0.08% of pixels differ by more than 12 levels of 255, none by more than 30 |
 
-Not run: `godot/check.mjs`, `godot/build.mjs`, the full regression suite, the
-Mac package, and `godot/tests/verify_views.py`. The last needs the standard
-`--capture` run, which draws in the window; a locked Mac gives a window no
-drawable.
+The initial art study preceded the assembled native and Mac checks.
+See the integrated results below.
 
 ### Cost
 

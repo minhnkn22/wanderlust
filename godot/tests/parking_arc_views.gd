@@ -4,15 +4,20 @@ func _initialize():
 
 func run():
 	var args:=OS.get_cmdline_user_args()
-	if args.size()!=2 or args[0]!="--capture-trial":
+	if args.size()<2 or args[0]!="--capture-trial":
 		quit(1)
 		return
+	var stage: Viewport=root
+	var lab
+	if args.has("--offscreen"):
+		lab=load("res://addons/anka_world/lab/capture.gd")
+		stage=lab.attach(root)
 	var scene=load("res://main.tscn").instantiate()
-	root.add_child(scene)
+	stage.add_child(scene)
 	var g=scene.game
 	assert(g.capture)
 	var cam:=Camera3D.new()
-	root.add_child(cam)
+	stage.add_child(cam)
 	cam.current=true
 	cam.fov=53
 	for site in [1,4]:
@@ -32,11 +37,18 @@ func run():
 		for i in 71:
 			if i>=11: g.drive(1./60.,dir*.24,dir,false,100.)
 			scene.sync_world(1./60.,i==0)
-			await RenderingServer.frame_post_draw
+			if scene.scenery.has_method("environment_settling") and i==0:
+				for j in 90:
+					scene.scenery.environment_sync(cam,scene.pacific.rig)
+					if not scene.scenery.environment_settling(): break
+					if lab: await lab.draw(self)
+					else: await RenderingServer.frame_post_draw
+			if lab: await lab.draw(self)
+			else: await RenderingServer.frame_post_draw
 			if i in [10,40,70]:
 				var label:="%d_%d"%[site,i]
 				print(label," car ",g.car.position*start," speed ",g.speed)
-				if root.get_texture().get_image().save_png(args[1].path_join(label+".png"))!=OK:
+				if stage.get_texture().get_image().save_png(args[1].path_join(label+".png"))!=OK:
 					quit(1)
 					return
 		if site==4 and not g.road.posts.is_empty():

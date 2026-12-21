@@ -115,3 +115,21 @@ Standalone setup and an isolated headless probe of the game passed with
 the game camera attached to the new viewport and five manual draw calls.
 The probe returned before pixel readback. The 18 headless pose samples
 still pass. Window and forced Metal draws must be compared after handoff.
+
+## Integrated field check
+
+Use the hillside viewpoint at station 15530. At 16872 a fence obscured
+the near hillside. Both cinematic builds repeated the new pose. The
+[recorded metrics](../records/runs/engines/environment-study/change.json)
+combine the five unchanged sequences with that rerun. All 18 camera
+records matched in Anka World, and both runs passed the PNG checks.
+The old/new WebP pairs are tick 60. Balanced also passed all 18 M3
+samples. Reference was tested on just the three hillside samples.
+
+The [integration log](../records/runs/engines/environment-study/verification.log)
+includes the 48-entry suite, the signed Mac app and the rendered parking
+replay. The vehicle stops at the signpost. The shadow field is allowed
+to settle before a fixed capture. The subsequent movement uses normal
+updates. This study does not measure presented frame rate. Fable's
+midday survey in [the art study](godot-environment-art.md) includes
+closer vegetation and more extreme light angles.
