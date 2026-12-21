@@ -54,3 +54,14 @@ reports true on both 52de23a and fb3b908. The final two log rows are in that
 order. Parking geometry does not itself supply missing obstacle data. Next
 derive collision for thin street fixtures from their source placement and
 check boarding, reverse, walking and assist against those same obstacles.
+
+## Stop follow-up
+
+Independent review cleared the parking geometry through bd74750. A later
+stop test found an exception to the stationary assumption. After braking
+in a turn from 5 and 10 m/s, releasing the handbrake caused 8.7 and 15.9 mm
+of translation as the slip correction continued rotating the parked car.
+At zero speed, let the heading settle without correcting body yaw. The added
+stop tests held both orientation and position for two seconds after release.
+Test the blend into ordinary driving at 15–27 km/h and handbrake changes
+during the next owner playtest. These remain tuning questions.

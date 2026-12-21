@@ -34,5 +34,20 @@ func run():
 					g.car.transform = after
 				print("side=",side," direction=",direction," Hz=",hz," rear travel=",total," lateral sum=",drift," peak=",peak)
 				if total<1.9 or drift>.001 or peak>.0001: failed=true
+	# Residual slip after a turning handbrake stop must not move the car.
+	for initial in [5.,10.]:
+		g.preset(3)
+		g.car.transform=Transform3D.IDENTITY
+		g.heading=0.
+		g.speed=initial
+		g.steer=1.
+		for i in 180:
+			g.car.transform=Game.Motor.manual(g,1./60.,0.,1.,true)
+			if not g.speed: break
+		var parked:=g.car.transform
+		for i in 120:
+			g.car.transform=Game.Motor.manual(g,1./60.,0.,0.,false)
+		if g.speed!=0 or not parked.is_equal_approx(g.car.transform): failed=true
+		print("Handbrake stop from ",initial," residual m ",g.car.position.distance_to(parked.origin))
 	g.free()
 	quit(1 if failed else 0)

@@ -70,7 +70,8 @@ static func manual(g, dt: float, pedal: float, key: float, hand: bool) -> Transf
 		g.car.rotation.y + clampf(omega * (1.65 if hand else 1 + 0.48 * slide), -cap, cap) * dt
 	)
 	var slip := angle_difference(g.heading, yaw)
-	if not hand and absf(slip) > 0.045:
+	# Once stopped, relax the slip heading without rotating the parked car.
+	if not hand and speed != 0.0 and absf(slip) > 0.045:
 		var correction := (
 			(slip - clampf(slip, -0.045, 0.045)) * (1 - exp(-4.5 * (1 - absf(g.steer)) * dt))
 		)
