@@ -5,12 +5,15 @@ extends SceneTree
 #
 #   godot --path PROJECT --audio-driver Dummy --script environment_views.gd \
 #     -- --capture-trial OUT [--economy] [--only id,id] [--field] [--no-field] [--pace]
+#        [--no-flora] [--no-kits] [--no-cover] [--mask]
 #
 # OUT must exist and hold poses.json. A pose is an eye and an aim in road
 # coordinates at a station (x to the inland side, y up, z back along the
 # road) or, without a station, in scene metres. A pose with "to" is a pass:
 # "frames" pictures from station to "to" at a fixed step, for motion review.
 # --field also saves the near level of the environment field for each pose.
+# --no-flora draws the card plants alone, --no-kits and --no-cover one half
+# of the vegetation pass without the other, --mask saves the cover mask.
 # --pace times 90 more frames of each fixed view, and of each pass a
 # second run of its frames without saving: milliseconds per unpresented
 # frame, for comparing two builds on one machine and not as a frame rate.
@@ -155,6 +158,8 @@ func run():
 				print(id, " frame ms ", report[id]["frame_ms"])
 			if native and args.has("--field"):
 				scene.landscape.field.read(0).save_png(out.path_join(id + "-field.png"))
+			if args.has("--mask") and scene.get("flora") != null and scene.flora.cover != null:
+				scene.flora.cover.read().save_png(out.path_join(id + "-mask.png"))
 			print(id, " ", report[id])
 			if high - low < 8:
 				push_error("Flat or blank frame " + id)
@@ -166,7 +171,8 @@ func run():
 		for pose in poses:
 			var frames: int = pose.get("frames", 1)
 			if frames == 1 or (not only.is_empty() and not only.has(pose.id)): continue
-			var steps := frames * 12
+			var steps: int = pose.get("pace_steps", frames * 12)
+			assert(steps >= 2)
 			var began := Time.get_ticks_usec()
 			for f in steps:
 				var t: Transform3D = road.frame(lerpf(pose.station, pose.to, float(f) / (steps - 1)))
@@ -186,6 +192,10 @@ func run():
 			"grounded_materials": land.grounded_count, "captures": land.field.captures, "resolves": land.field.resolves,
 		}
 		print("landscape ", report["landscape"])
+		# Kits and ground cover, where the build has them (flora.gd).
+		if scene.get("flora") != null:
+			report["flora"] = scene.flora.counts()
+			print("flora ", report["flora"])
 	FileAccess.open(out.path_join("report.json"), FileAccess.WRITE).store_string(JSON.stringify(report, "  "))
 	site.queue_free()
 	await process_frame

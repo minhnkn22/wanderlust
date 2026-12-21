@@ -218,6 +218,8 @@ func capture_all(dir):
 				"registered": landscape.field.count(),
 				"captures": landscape.field.captures,
 			}
+		if scenery.flora:
+			output[v.id]["flora"] = scenery.flora.counts()
 		output[v.id]["lab"] = FrameLab.camera_record(camera,image)
 		output[v.id]["hour"] = game.hour
 		output[v.id]["rain"] = game.rain

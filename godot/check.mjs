@@ -62,6 +62,7 @@ try {
     'boarding',
     'scenery',
     'landscape',
+    'flora',
     'openings',
     'sand_tracks',
     'stride',
@@ -109,6 +110,8 @@ try {
     ['coast_access'],
     ['world_study', '--capture-trial', resolve('godot/regions/malibu_study.json'), '--verify'],
     ['anka_environment'],
+    ['anka_vegetation'],
+    ['flora'],
     ['landscape'],
     ['anka_lighting'],
     ['visual_light'],
@@ -161,6 +164,21 @@ try {
     assert.equal(result.status, 0)
     if (test === 'world_study') assert.match(result.stdout, /^Study passed 18 samples$/m)
     assert(!/(?:SCRIPT )?ERROR:/.test(result.stderr))
+  }
+  // Opt in on a graphics host. Keep ordinary CI headless.
+  if (process.argv.includes('--metal')) {
+    const shots = join(run, 'vegetation')
+    mkdirSync(shots)
+    const result = spawnSync(exe, [
+      '--audio-driver', 'Dummy', '--path', run, '--quit-after', '1200',
+      '--script', 'res://tests/anka_vegetation_views.gd', '--', shots,
+      '-NSAppSleepDisabled', 'YES',
+    ], { encoding: 'utf8', timeout: 180000 })
+    console.log(result.stdout)
+    if (result.stderr) console.error(result.stderr)
+    assert.equal(result.status, 0)
+    assert(!result.stderr.includes('ERROR:'))
+    assert.match(result.stdout, /ANKA VEGETATION VIEWS OK/)
   }
 } finally {
   rmSync(run, { recursive: true, force: true })

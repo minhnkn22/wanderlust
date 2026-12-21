@@ -24,6 +24,9 @@ var glow_level := -1.0
 # Sky visibility and canopy shade around the camera (landscape.gd). Absent
 # in fixtures that stage scenery without it; everything then reads as open.
 var landscape
+# Kits and ground cover near the eye (flora.gd). Absent with the landscape,
+# with --no-flora and in fixtures without it; the cards then draw everywhere.
+var flora
 var _section := false
 const GLOW_OPACITY := 0.083
 
@@ -50,6 +53,7 @@ func breeze(seconds: float, storm: float):
 	for leaves in wind_materials:
 		leaves.set_shader_parameter("seconds",seconds)
 		leaves.set_shader_parameter("storm",storm)
+	if flora: flora.wind(seconds, storm)
 
 
 # src/chaparral.js uses rounded, upward-facing normals on BOTH faces of
@@ -58,6 +62,7 @@ const CANOPY := """
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert, specular_disabled;
 #include "res://addons/anka_world/environment/foliage.gdshaderinc"
+// NEAR RING
 uniform sampler2D atlas : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform float cutoff;
 uniform bool palm;
@@ -67,6 +72,7 @@ varying vec3 crown_normal;
 varying vec3 place;
 varying float stem;
 varying float straw;
+varying float kit;
 void vertex() {
 	crown_normal = MODELVIEW_NORMAL_MATRIX * NORMAL;
 	// The baked vertices already use the rebased world axes. Restore
@@ -76,6 +82,7 @@ void vertex() {
 	float v = 1.-UV.y;
 	stem = 1.;
 	straw = 0.;
+	kit = 0.;
 	if(palm){
 		float gust=sin(.74*seconds+dot(p,vec2(.043,-.027)));
 		float tip=v*v;
@@ -93,12 +100,15 @@ void vertex() {
 		VERTEX.z+=tip*(.037*gust+.011*flutter);
 		float grass=step(.667,UV.x)*(1.-step(.5,v));
 		straw = grass;
+		// The shrub fan and the grass become kits close to the eye.
+		kit = step(.3334,UV.x)*(1.-step(.5,v));
 		float bend=sin(seconds*.87-dot(p,vec2(.12,.054)));
 		VERTEX.xz+=grass*tip*vec2(.073,.026)*bend;
 		VERTEX.y-=grass*tip*.018*bend*bend;
 	}
 }
 void fragment() {
+	// NEAR FADE
 	float fade = smoothstep(30.0, 149.0, length(VERTEX));
 	vec4 leaf = texture(atlas, UV, mix(-0.51, 0.14, fade));
 	ALBEDO = leaf.rgb * COLOR.rgb;
@@ -177,6 +187,7 @@ func prepare_meshes(state: GLTFState):
 				colors[i] = tint / ceilf(tint.v)
 		arrays[Mesh.ARRAY_COLOR] = colors
 		if landscape and _section: landscape.add_cards(arrays)
+		if flora and _section: flora.add_cards(arrays)
 		mesh.clear()
 		mesh.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, mat)
 
@@ -210,6 +221,11 @@ func setup():
 		landscape.setup(OS.get_cmdline_user_args().has("--economy"))
 		landscape.bind(terrain)
 		landscape.bind(apron)
+		var args := OS.get_cmdline_user_args()
+		if ResourceLoader.exists("res://flora.gd") and not args.has("--no-flora"):
+			flora = load("res://flora.gd").new()
+			add_child(flora)
+			flora.setup(self, landscape, args.has("--economy"))
 	# Browser TextureLoader flips the scan rows before upload.
 	terrain.set_shader_parameter("beach",texture("coast_sand_02.webp", true))
 	terrain.set_shader_parameter("beachN",texture("coast_sand_02_n.webp", true))
@@ -250,12 +266,19 @@ func surface(mat):
 		return finish
 	var palm: bool = spec.map != null and spec.vertex and spec.alpha == .31 and not spec.unlit
 	if palm or is_canopy(spec):
-		if canopy_shader.code.is_empty(): canopy_shader.code = CANOPY
+		if canopy_shader.code.is_empty():
+			var code := CANOPY
+			if flora and flora.stand:
+				# Cards hand their plant to a kit inside the near ring.
+				code = code.replace("// NEAR RING", '#include "res://addons/anka_world/vegetation/vegetation.gdshaderinc"')
+				code = code.replace("// NEAR FADE", "if(kit > .5 && !anka_stand_far_keeps(place.xz, FRAGCOORD.xy)) discard;")
+			canopy_shader.code = code
 		var leaves := ShaderMaterial.new()
 		leaves.shader = canopy_shader
 		leaves.set_shader_parameter("palm",palm)
 		wind_materials.append(leaves)
 		if landscape: landscape.bind(leaves)
+		if flora and not palm: flora.bind_far(leaves)
 		leaves.set_shader_parameter("atlas", texture(spec.map, false, true))
 		leaves.set_shader_parameter("cutoff", spec.alpha)
 		materials[key] = leaves
@@ -386,15 +409,18 @@ func survey(root: Node3D, node: MeshInstance3D):
 	while parent != root:
 		at = parent.transform * at
 		parent = parent.get_parent()
-	landscape.add_mesh(node.mesh, at, landscape.role(spec, is_canopy(spec)))
+	var kind: int = landscape.role(spec, is_canopy(spec))
+	landscape.add_mesh(node.mesh, at, kind)
+	if flora: flora.add_mesh(node.mesh, at, kind, spec.kind == "terrain")
 
 func environment_sync(camera: Camera3D, light):
 	# The same share of the solar disc the light rig gives its sun.
 	var open: float = (1.0 - light.cover) * (1.0 - light.cover)
 	if landscape: landscape.sync(camera, light.sun_direction, open)
+	if flora: flora.sync(camera)
 
 func environment_settling() -> bool:
-	return landscape != null and landscape.settling()
+	return (landscape != null and landscape.settling()) or (flora != null and flora.settling())
 
 func stream(eye: Vector3, instant=false):
 	if all_sections.is_empty():

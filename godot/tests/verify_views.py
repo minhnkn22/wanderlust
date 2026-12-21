@@ -37,7 +37,7 @@ def verify_view(image, lab, name):
         raise ValueError(f"{name} image does not match recorded luma")
 
 
-def verify(manifest, folder, tier=None, require_landscape=False):
+def verify(manifest, folder, tier=None, require_landscape=False, require_flora=False):
     views = json.loads(manifest.read_text())
     report = json.loads((folder / "metrics.json").read_text())
     suffixes = ("-000", "-060", "-150") if tier else ("",)
@@ -54,6 +54,12 @@ def verify(manifest, folder, tier=None, require_landscape=False):
                     value = record.get("landscape", {}).get(field)
                     if type(value) is not int or value <= 0:
                         raise ValueError(f"{name} missing landscape measurement: {field}")
+            if require_flora:
+                for field in ("plants", "plant_cells", "plant_draws", "cover_layers",
+                              "cover_slots", "mask_surfaces", "mask_captures"):
+                    value = record.get("flora", {}).get(field)
+                    if type(value) is not int or value <= 0:
+                        raise ValueError(f"{name} missing vegetation measurement: {field}")
             if tier and (record["tier"] != tier or record["hour"] != view["hour"]
                          or record["rain"] != view.get("rain", 0)):
                 raise ValueError(f"{name} unexpected tier, hour or rain")
@@ -72,9 +78,10 @@ if __name__ == "__main__":
     parser.add_argument("folder", type=Path)
     parser.add_argument("--tier", choices=["cinematic", "reference", "balanced"])
     parser.add_argument("--require-landscape", action="store_true")
+    parser.add_argument("--require-flora", action="store_true")
     args = parser.parse_args()
     try:
-        count = verify(args.manifest, args.folder, args.tier, args.require_landscape)
+        count = verify(args.manifest, args.folder, args.tier, args.require_landscape, args.require_flora)
     except (ValueError, OSError, KeyError) as error:
         parser.error(str(error))
     print(f"{count} nonblank views matched their recorded pixels")
