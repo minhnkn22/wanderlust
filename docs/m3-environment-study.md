@@ -101,7 +101,7 @@ configuration checks as pixel evidence.
 ```sh
 mkdir "$OUT/standard"
 "$APP" --audio-driver Dummy -- --capture "$OUT/standard" --offscreen -NSAppSleepDisabled YES
-python3 godot/tests/verify_views.py "$PROJECT/data/views.json" "$OUT/standard"
+python3 godot/tests/verify_views.py "$PROJECT/data/views.json" "$OUT/standard" --require-landscape
 OFFSCREEN=1 godot/tests/world_study.sh "$PROJECT" "$OUT/hero" cinematic
 ```
 

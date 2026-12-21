@@ -203,7 +203,8 @@ func setup():
 	world.specs.merge(cabin.specs)
 	terrain.shader = load("res://ground.gdshader")
 	apron.shader = load("res://apron.gdshader")
-	if ResourceLoader.exists("res://landscape.gd"):
+	# Field targets and point sprites have only been validated on Forward+.
+	if RenderingServer.get_current_rendering_method() == "forward_plus" and ResourceLoader.exists("res://landscape.gd"):
 		landscape = load("res://landscape.gd").new()
 		add_child(landscape)
 		landscape.setup(OS.get_cmdline_user_args().has("--economy"))

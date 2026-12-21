@@ -8,7 +8,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0,
-        "mean_y": 87.0691840277778,
+        "mean_y": 87.0688194444444,
         "p50_y": 83,
         "p5_y": 16,
         "p95_y": 193,
@@ -34,6 +34,12 @@
         0.999928057193756,
         0.00892472174018621
       ]
+    },
+    "landscape": {
+      "captures": 3,
+      "crowns": 136425,
+      "materials": 62,
+      "registered": 2007
     },
     "primitives": 2953144,
     "rain": 0.0,
@@ -75,6 +81,12 @@
         -0.143479824066162
       ]
     },
+    "landscape": {
+      "captures": 3,
+      "crowns": 136425,
+      "materials": 62,
+      "registered": 2007
+    },
     "primitives": 2269319,
     "rain": 0.0,
     "tiles": 58
@@ -114,6 +126,12 @@
         0.999928057193756,
         0.00892472174018621
       ]
+    },
+    "landscape": {
+      "captures": 3,
+      "crowns": 136425,
+      "materials": 62,
+      "registered": 2007
     },
     "primitives": 1548420,
     "rain": 0.0,
@@ -155,6 +173,12 @@
         -0.143479824066162
       ]
     },
+    "landscape": {
+      "captures": 3,
+      "crowns": 136425,
+      "materials": 62,
+      "registered": 2007
+    },
     "primitives": 753926,
     "rain": 0.0,
     "tiles": 58
@@ -168,7 +192,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0,
-        "mean_y": 85.9082291666667,
+        "mean_y": 85.9078472222222,
         "p50_y": 77,
         "p5_y": 7,
         "p95_y": 193,
@@ -195,6 +219,12 @@
         0.0491044037044048
       ]
     },
+    "landscape": {
+      "captures": 13,
+      "crowns": 136425,
+      "materials": 62,
+      "registered": 2007
+    },
     "primitives": 3448422,
     "rain": 0.0,
     "tiles": 64
@@ -208,7 +238,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0,
-        "mean_y": 93.0218402777778,
+        "mean_y": 93.0217013888889,
         "p50_y": 64,
         "p5_y": 33,
         "p95_y": 226,
@@ -235,6 +265,12 @@
         0.216597840189934
       ]
     },
+    "landscape": {
+      "captures": 12,
+      "crowns": 136425,
+      "materials": 62,
+      "registered": 2007
+    },
     "primitives": 1550137,
     "rain": 0.0,
     "tiles": 64
@@ -248,7 +284,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0,
-        "mean_y": 131.7753125,
+        "mean_y": 131.768472222222,
         "p50_y": 140,
         "p5_y": 42,
         "p95_y": 181,
@@ -275,6 +311,12 @@
         0.0483301877975464
       ]
     },
+    "landscape": {
+      "captures": 19,
+      "crowns": 136425,
+      "materials": 62,
+      "registered": 2007
+    },
     "primitives": 2304746,
     "rain": 0.0,
     "tiles": 59
@@ -288,7 +330,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0,
-        "mean_y": 106.729079861111,
+        "mean_y": 106.729618055556,
         "p50_y": 100,
         "p5_y": 15,
         "p95_y": 226,
@@ -315,6 +357,12 @@
         0.0738014876842499
       ]
     },
+    "landscape": {
+      "captures": 6,
+      "crowns": 136425,
+      "materials": 62,
+      "registered": 2007
+    },
     "primitives": 2117596,
     "rain": 0.0,
     "tiles": 58
@@ -328,7 +376,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0,
-        "mean_y": 130.685434027778,
+        "mean_y": 130.685659722222,
         "p50_y": 127,
         "p5_y": 43,
         "p95_y": 214,
@@ -355,6 +403,12 @@
         0.00214340584352612
       ]
     },
+    "landscape": {
+      "captures": 10,
+      "crowns": 136425,
+      "materials": 62,
+      "registered": 2007
+    },
     "primitives": 2840444,
     "rain": 0.0,
     "tiles": 60
@@ -368,7 +422,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0,
-        "mean_y": 124.676597222222,
+        "mean_y": 124.679010416667,
         "p50_y": 125,
         "p5_y": 69,
         "p95_y": 181,
@@ -395,6 +449,12 @@
         -0.0220311526209116
       ]
     },
+    "landscape": {
+      "captures": 2,
+      "crowns": 136425,
+      "materials": 62,
+      "registered": 2007
+    },
     "primitives": 2947863,
     "rain": 0.0,
     "tiles": 58
@@ -408,7 +468,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0000868055555555556,
-        "mean_y": 80.2709027777778,
+        "mean_y": 80.2705208333333,
         "p50_y": 63,
         "p5_y": 21,
         "p95_y": 217,
@@ -434,6 +494,12 @@
         0.999964356422424,
         -0.00653442135080695
       ]
+    },
+    "landscape": {
+      "captures": 3,
+      "crowns": 136425,
+      "materials": 62,
+      "registered": 2007
     },
     "primitives": 4055393,
     "rain": 0.0,
@@ -475,6 +541,12 @@
         -0.0520703606307507
       ]
     },
+    "landscape": {
+      "captures": 8,
+      "crowns": 136425,
+      "materials": 62,
+      "registered": 2007
+    },
     "primitives": 1440076,
     "rain": 0.0,
     "tiles": 58
@@ -488,7 +560,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0,
-        "mean_y": 115.075572916667,
+        "mean_y": 115.074670138889,
         "p50_y": 104,
         "p5_y": 57,
         "p95_y": 169,
@@ -515,6 +587,12 @@
         -0.141304031014442
       ]
     },
+    "landscape": {
+      "captures": 17,
+      "crowns": 136425,
+      "materials": 62,
+      "registered": 2007
+    },
     "primitives": 3604743,
     "rain": 0.0,
     "tiles": 64
@@ -528,7 +606,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0,
-        "mean_y": 92.0822916666667,
+        "mean_y": 92.0872916666667,
         "p50_y": 81,
         "p5_y": 28,
         "p95_y": 181,
@@ -555,6 +633,12 @@
         0.00214340584352612
       ]
     },
+    "landscape": {
+      "captures": 15,
+      "crowns": 136425,
+      "materials": 62,
+      "registered": 2007
+    },
     "primitives": 1638309,
     "rain": 1.0,
     "tiles": 62
@@ -568,7 +652,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0,
-        "mean_y": 82.0009375,
+        "mean_y": 82.0011979166667,
         "p50_y": 69,
         "p5_y": 16,
         "p95_y": 191,
@@ -594,6 +678,12 @@
         0.985921204090118,
         -0.0330086387693882
       ]
+    },
+    "landscape": {
+      "captures": 4,
+      "crowns": 136425,
+      "materials": 62,
+      "registered": 2007
     },
     "primitives": 4668997,
     "rain": 0.0,

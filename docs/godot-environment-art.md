@@ -1,9 +1,9 @@
 # Native Malibu environment art, first pass (M3)
 
-Status on 2026-12-21: implemented and tested on the branch
-`t3/m3-malibu-environment-art`, based on `e554130`. Not upstreamed to Anka
-World, not pinned, not packaged, not pushed. The coordinating session owns
-those steps and the changes to `godot/check.mjs` listed at the end.
+Integrated on 21 December 2026 in Wanderlust PR #45 and Anka World
+PR #3 (engine revision 1480c48). The initial integrated native suite
+passed 48 entries. The signed Mac package and field validation are
+described below. Both draft branches remain unmerged.
 
 This pass makes native Malibu's landscape, vegetation and indirect light read
 as one place at walking and driving scale: plants darker than the soil they
@@ -287,20 +287,6 @@ earlier on-screen captures of the same poses exactly.
 8. Move the standard `--capture` path to forced frames, so `verify_views.py`
    evidence can be produced on a locked or headless-display machine.
 
-## Initial integration notes (superseded below)
-
-- `godot/check.mjs`: add `landscape` to the list of root modules it stages,
-  and `anka_environment` and `landscape` to its headless test list. Without
-  the first, the suite still passes, because `scenery.gd` loads the adapter
-  only if it is present, but it does not exercise it. With it, headless runs
-  keep every standard material (`landscape.grounded` skips conversion under
-  the headless display server), so existing material assertions are unchanged.
-- `godot/anka-world.lock.json` and the engine verification will not match
-  until `environment/` is upstreamed to Anka World and the pin refreshed.
-- `godot/build.mjs` needs nothing new: the adapter is a root script, the
-  shaders it adds are inside the addon or are existing templates.
-- `godot/tests/terrain.mjs` passes unchanged.
-
 ## Integrated M3 build
 
 Anka World 1480c48 supplies the environment field, offscreen capture and
@@ -312,3 +298,23 @@ session with offscreen rendering. See [packaged measurements](../records/runs/en
 These forced draws are not a presented frame rate. The camera waits for
 both field levels after each fixed cut. Ordinary gameplay remains live
 and can still show the initial delay described above.
+
+
+## Integration review
+
+Inspected the charger, afternoon and night café walk, low-sun forecourt
+and counter against M2. The largest reduction is under the pump canopy.
+The lit pavement beyond it, signs, menu, counter and pump faces remain
+readable. The night apron is also darker. The field can attenuate lamp
+light as well as sky light, so this still needs a live night playtest.
+
+The field is enabled only on Forward+. Other rendering methods use
+the unbound fallback and have not been tested on hardware. The standard
+Forward+ capture now fails if the adapter is absent, no crowns or converted
+materials were registered, or no captures ran. Use verify_views.py with
+--require-landscape for this build. Earlier captures lack these counters.
+
+The engine pin is a draft. Before merging, verify ancestry on engine main
+and refresh the pin if the upstream commit changes. See docs/anka-world.md.
+
+The checked Mac export passed all 15 captures with 136,425 crowns, 2,007 registered objects and 62 converted materials. The additional m2 and m3 café pairs are retained in records/runs/engines/environment-art. The older metrics file without field evidence fails the stricter validator.

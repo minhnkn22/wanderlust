@@ -206,6 +206,18 @@ func capture_all(dir):
 			get_tree().quit(1)
 			return
 		output[v.id] = {"camera":str(camera.global_position),"fov":camera.fov,"tiles":scenery.loaded.size(),"calls":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),"primitives":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)}
+		var landscape = scenery.landscape
+		if RenderingServer.get_current_rendering_method() == "forward_plus":
+			if not landscape or landscape.crown_count <= 0 or landscape.grounded_count <= 0 or landscape.field.count() <= 0 or landscape.field.captures <= 0:
+				push_error("Missing landscape or inactive environment field at "+v.id)
+				get_tree().quit(1)
+				return
+			output[v.id]["landscape"] = {
+				"crowns": landscape.crown_count,
+				"materials": landscape.grounded_count,
+				"registered": landscape.field.count(),
+				"captures": landscape.field.captures,
+			}
 		output[v.id]["lab"] = FrameLab.camera_record(camera,image)
 		output[v.id]["hour"] = game.hour
 		output[v.id]["rain"] = game.rain
