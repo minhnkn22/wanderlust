@@ -31,6 +31,7 @@ func setup(game):
 		actor.chat = 0.0
 		actor.spec = spec
 		crew.append(actor)
+		if "residents" in game: game.residents.append(actor.root)
 	last_feet = game.feet
 	select_avatar(game.get("character") if "character" in game else catalog.player)
 	update_people(game, 0.0)
@@ -158,7 +159,7 @@ func _play(actor: Dictionary, action: String, dt: float, distance := 0.0, fracti
 		var cut: bool = dt == 0 or fraction >= 0 or anim.current_animation.begins_with("Drive") or anim.current_animation.begins_with("Board") or session.get("capture") == true
 		# A change of gait needs longer than settling into or out of a stand.
 		var gaits: bool = action.begins_with("Run") or anim.current_animation.begins_with("Run")
-		var blend := 0.0 if cut else (0.24 if gaits else 0.16)
+		var blend := 0.0 if cut else (.065 if action.begins_with("Idle") else (.18 if gaits else .12))
 		anim.play(action, blend)
 		if actor.has("spec") and action == "Idle":
 			anim.seek(fmod(elapsed + actor.root.get_index() * 1.7, anim.current_animation_length))
@@ -331,9 +332,28 @@ func _update_crew(actor: Dictionary, eye: Vector3, feet: Vector3, dt: float):
 			var pace: float = spec.pace * dt
 			var dx := clampf(lane - before.x, -pace, pace)
 			var dz: float = spec.dir * sqrt(maxf(0, pace * pace - dx * dx))
-			node.position.x += dx
-			node.position.z = clampf(before.z + dz, walk.min, walk.max)
-			angle = atan2(dx, dz)
+			var next:=before+Vector3(dx,0,dz)
+			next.z=clampf(next.z,walk.min,walk.max)
+			var radius:float=session.SPACE_RADIUS if "residents" in session else .63
+			var separation:=Vector2(next.x-local.x,next.z-local.z)
+			if separation.length()<radius and absf(local.y-before.y)<1.55:
+				var side:=1. if before.x>=local.x else -1.
+				next=before+Vector3(side*pace,0,0)
+				if absf(next.x)>3.42: next=before
+			# Reserve space between walkers too. Step sideways before
+			# meeting, rather than letting two rigs pass through each other.
+			for other in crew:
+				if other==actor or not other.spec.has("lane") or other.root.get_parent()!=node.get_parent(): continue
+				var pos: Vector3=other.root.position
+				if next.distance_squared_to(pos)>=radius*radius: continue
+				var sign_x:=signf(before.x-pos.x)
+				if sign_x==0.: sign_x=signf(spec.dir)
+				var detour:=before+Vector3(sign_x*pace,0,0)
+				if absf(detour.x)<=3.42 and detour.distance_to(local)>=radius and detour.distance_to(pos)>before.distance_to(pos):
+					next=detour
+				else: next=before
+			node.position=next
+			angle = atan2(next.x-before.x, next.z-before.z)
 			if node.position.z == walk.min or node.position.z == walk.max:
 				spec.dir *= -1
 				actor.wait = spec.pause

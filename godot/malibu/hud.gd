@@ -48,6 +48,7 @@ func prompt(g, id: String) -> String:
 
 
 func display(g):
+	update_light(g)
 	visible = not hidden or g.paused
 	if not visible:
 		return
@@ -81,9 +82,9 @@ func display(g):
 		% [speed, battery, g.battery, g.water, g.food, g.energy, g.comfort]
 	)
 	var controls := (
-		"WASD Drive   Space Brake   G Assist   F Get out   C Camera   T Travel   B Bag"
+		"WASD Drive   Space Brake   G Assist   F Get out   C Camera   T Travel   B Bag   O Light"
 		if g.driving
-		else "WASD Walk   Shift Run   Drag or arrows to look   F Get in   C Camera   B Bag"
+		else "WASD Walk   Shift Run   Drag or arrows to look   F Get in   C Camera   B Bag   O Light"
 	)
 	var action := prompt(g, g.interaction())
 	var info := "E   " + action if action else ""
@@ -108,7 +109,7 @@ func display(g):
 		controls = "B   Back"
 	if g.paused:
 		controls = "Paused   ·   Esc Resume   ·   F5 Save trip   ·   F9 Load trip"
-		info = "1 Driver   2 Moonbucks   3 Coast   Shift+4 Pier   5 Bench   6 Home   H Hide HUD\nF6 Character   L Time   V Rain   / Wipers   N Traffic   M Audio\nJ Window   K Arm on sill   Shift+L Lean out   X R/D when stopped"
+		info = "1 Driver   2 Moonbucks   3 Coast   Shift+4 Pier   5 Bench   6 Home   H Hide HUD\nF6 Character   O Lighting   L Time   V Rain   / Wipers   N Traffic   M Audio\nJ Window   K Arm on sill   Shift+L Lean out   X R/D when stopped"
 		info += "\nI   Tilt side mirrors in reverse · " + ("On" if g.mirror_dip else "Off")
 		info += "\nY Next track / off   U Pause / resume music   [ ] Music volume"
 	hint.text = (
@@ -124,3 +125,65 @@ func display(g):
 	hint.position = Vector2(
 		(size.x - hint.size.x * scale_factor) * 0.5, size.y - hint.size.y * scale_factor - 20
 	)
+
+var light_panel: PanelContainer
+var clock_slider: HSlider
+var rain_slider: HSlider
+var hold: CheckButton
+var readout: Label
+
+func toggle_light(g):
+	if not light_panel:
+		light_panel=PanelContainer.new()
+		clock_slider=HSlider.new()
+		rain_slider=HSlider.new()
+		hold=CheckButton.new()
+		readout=Label.new()
+		add_child(light_panel)
+		light_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
+		light_panel.offset_left=-170
+		light_panel.offset_top=14
+		light_panel.offset_right=170
+		var panel:=StyleBoxFlat.new()
+		panel.bg_color=Color(.035,.06,.08,.94)
+		panel.set_corner_radius_all(12)
+		panel.content_margin_left=18
+		panel.content_margin_right=18
+		panel.content_margin_top=12
+		panel.content_margin_bottom=10
+		light_panel.add_theme_stylebox_override("panel",panel)
+		var stack:=VBoxContainer.new()
+		light_panel.add_child(stack)
+		stack.add_theme_constant_override("separation",7)
+		stack.add_child(readout)
+		for slider in [clock_slider,rain_slider]:
+			slider.max_value=1439 if slider==clock_slider else 100
+			slider.step=1
+			slider.focus_mode=Control.FOCUS_NONE
+			slider.custom_minimum_size.y=22
+			stack.add_child(slider)
+			if slider==clock_slider:
+				var weather:=Label.new()
+				weather.text="Clear                                             Rain"
+				stack.add_child(weather)
+		hold.text="Hold time"
+		hold.focus_mode=Control.FOCUS_NONE
+		stack.add_child(hold)
+		clock_slider.value_changed.connect(func(v):
+			g.hour=v/60.
+			g.freeze_clock=true
+			update_light(g))
+		rain_slider.value_changed.connect(func(v): g.rain=v/100.)
+		hold.toggled.connect(func(on): g.freeze_clock=on)
+		light_panel.visible=false
+	hidden=false
+	light_panel.visible=not light_panel.visible
+	update_light(g)
+
+func update_light(g):
+	if not light_panel or not light_panel.visible: return
+	var minutes:=roundi(g.hour*60.)%1440
+	clock_slider.set_value_no_signal(minutes)
+	rain_slider.set_value_no_signal(g.rain*100.)
+	hold.set_pressed_no_signal(g.freeze_clock)
+	readout.text="Time   %02d:%02d                O   Close"%[minutes/60,minutes%60]

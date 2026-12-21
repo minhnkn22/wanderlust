@@ -165,6 +165,7 @@ const route = {
   shop: { ...stationPoints, chargerZ, pumpZ, apronHalfLength },
   vehicle: {
     ...model,
+    roof: juniper.dimensions.height,
     socket: juniper.chargePort.socket,
     rear:
       juniper.dimensions.wheelbase / 2 + juniper.dimensions.rearOverhang + 0.33,

@@ -59,6 +59,7 @@ try {
     'openings',
     'sand_tracks',
     'stride',
+    'traversal',
     'chassis',
   ])
     cpSync('godot/malibu/' + module + '.gd', join(run, module + '.gd'))
@@ -94,6 +95,7 @@ try {
     ['openings'],
     ['sand_tracks'],
     ['locomotion'],
+    ['contact'],
     ['avatars'],
     ['lamp_glow'],
     ['footing'],

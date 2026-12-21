@@ -181,7 +181,13 @@ func beach_y(s: float, lateral: float) -> float:
 		return lerpf(lerpf(a,b,v-col),lerpf(c,d,v-col),u-row)*0.001
 	return INF
 
-func blocked(p: Vector3, r: float, hint := 0.0) -> bool:
+const RAIL_OFFSET := 6.58
+
+func rail_at(p: Vector3,hint: float) -> bool:
+	var s:=project(p,hint)
+	return absf((p*frame(s)).x+RAIL_OFFSET)<.14 and bool(data.samples[floori(s-data.start)][5]) and not on_deck(p)
+
+func blocked(p: Vector3, r: float, hint := 0.0, over_rail := false) -> bool:
 	if home.blocked(p,r): return true
 	var local := p * deck
 	if local.z >= -7 and absf(local.x) < 19:
@@ -196,7 +202,7 @@ func blocked(p: Vector3, r: float, hint := 0.0) -> bool:
 	var pier := absf(s - pier_s) < 24
 	if x < -6.58 - r and pier and local.x > -14:
 		return false
-	if absf(x + 6.58) < r + 0.11 and data.samples[floori(s - data.start)][5]:
+	if not over_rail and absf(x + RAIL_OFFSET) < r + 0.11 and data.samples[floori(s - data.start)][5]:
 		return true
 	if absf(x) > 6:
 		if bay and kiosk(p * shop, r):

@@ -114,6 +114,22 @@ var vertical := 0.0
 # Momentum, body motion and camera lag are transient. They restart at
 # rest on a preset or a loaded trip and never enter the v1 save.
 var foot := Stride.new()
+var traversal := preload("traversal.gd").new()
+var residents: Array[Node3D] = []
+var camera_ground := NAN
+var freeze_clock := false
+const SPACE_RADIUS := .63
+
+func clear_people(p: Vector3) -> bool:
+	for node in residents:
+		if not is_instance_valid(node): continue
+		var pos := node.global_position
+		if absf(pos.y-p.y)>1.55: continue
+		var d := Vector2(p.x-pos.x,p.z-pos.z).length_squared()
+		if d<SPACE_RADIUS*SPACE_RADIUS and d<=Vector2(feet.x-pos.x,feet.z-pos.z).length_squared()+.000001:
+			return false
+	return true
+
 var chassis := Chassis.new()
 var trail := 0.0
 var route: Dictionary
@@ -205,6 +221,8 @@ func preset(index: int):
 	lift = 0
 	vertical = 0
 	foot.reset()
+	traversal.reset()
+	camera_ground=NAN
 	chassis.reset()
 	trail = 0
 	feet = Road.local_point(car.transform, route.vehicle.landing)
@@ -274,7 +292,7 @@ func notify(message: String):
 
 
 func clear_foot(p: Vector3) -> bool:
-	if road.blocked(p, 0.245, foot_s) or Flow.contains(car.transform, p):
+	if road.blocked(p, 0.245, foot_s) or Flow.contains(car.transform, p) or not clear_people(p):
 		return false
 	for actor in traffic:
 		if actor.visible and Flow.contains(actor.transform, p):
@@ -293,6 +311,7 @@ func door_clear(landing: Vector3) -> bool:
 
 
 func board():
+	if traversal.roof or traversal.active: return
 	if boarding or pickup_time > 0 or sip_time > 0:
 		return
 	if charging:
@@ -380,6 +399,7 @@ func sit(seat: Dictionary):
 
 
 func interaction() -> String:
+	if traversal.roof or traversal.active: return ""
 	if boarding or driving or lift > 0 or pickup_time > 0:
 		return ""
 	if seated:
@@ -527,7 +547,7 @@ func tick(dt: float):
 		cash += 600 * (floori((mileage + distance) / 16093.44) - floori(mileage / 16093.44))
 		mileage += distance
 		dt *= 1 - 0.8 * smoothstep(3, 14, absf(speed))
-	hour = fposmod(hour + dt / 180, 24)
+	if not freeze_clock: hour = fposmod(hour + dt / 180, 24)
 	var effort := 1.0 if driving else 1.3
 	food = maxf(0, food - effort * dt / 14.4)
 	water = maxf(0, water - effort * dt / 8.1)
@@ -660,6 +680,31 @@ func walk(dt: float, f: float, right: float, run: bool):
 	var pace := 1.14 if energy < 8 else 1.48
 	if run and food > 0 and water > 0 and energy > 7:
 		pace = 4.38
+	if traversal.active:
+		traversal.advance(self,dt)
+		return
+	if foot.state==Stride.GATHER and foot.age==0:
+		var direction:=Vector3(right,0,-f).rotated(Vector3.UP,yaw)
+		if traversal.plan(self,direction,run):
+			foot.reset()
+			foot.state=Stride.FLIGHT
+			traversal.advance(self,dt)
+			return
+	if traversal.roof:
+		if foot.state==Stride.GATHER:
+			foot.reset()
+			notify("Blocked landing · face another side")
+		foot.leap(0.,0.,dt)
+		var offset:=feet*car.transform
+		var move:=foot.move(yaw,f,right,1.48,dt)
+		var next: Vector3=(feet+move)*car.transform
+		next.x=clampf(next.x,-.57,.57)
+		next.z=clampf(next.z,-.47,.91)
+		feet=car.transform*next
+		walking=offset.distance_to(next)>.0001
+		running=false
+		if walking: facing=foot.turn(facing,move,dt)
+		return
 	var motion := foot.move(yaw, f, right, pace * (1.0 - 0.2 * minf(1.0, foot.load)), dt)
 	var start := feet
 	var ground := road.floor_y(feet, foot_s)
@@ -828,7 +873,10 @@ func driver_camera(look: Vector2) -> Transform3D:
 
 func refresh():
 	var angle := yaw + (car.rotation.y if driving else 0.0)
-	var eye := feet + Vector3.UP * (1.14 if seated else 1.615)
+	var anchor:=feet
+	if not driving and not seated and not boarding and is_finite(camera_ground) and absf(camera_ground-feet.y)<.4:
+		anchor.y=camera_ground
+	var eye := anchor + Vector3.UP * (1.14 if seated else 1.615)
 	var tilt := pitch
 	camera.fov = 66
 	if driving and not driver_view:
@@ -852,7 +900,7 @@ func refresh():
 	elif not driving and not first_person:
 		camera.fov = 59
 		# The boom follows most of a jump and dips with the knees.
-		var focus := feet + Vector3.UP * ((0.91 if seated else 1.18) - 0.18 * lift - 0.057 * foot.load - foot.step_offset)
+		var focus := anchor + Vector3.UP * ((0.91 if seated else 1.18) - 0.18 * lift - 0.057 * foot.load)
 		var reach := 1.99 if seated else 3.28
 		tilt = clampf(pitch - 0.25, -1.36, 0.17)
 		var ray := Vector3.BACK.rotated(Vector3.RIGHT, tilt).rotated(Vector3.UP, angle)
@@ -861,7 +909,7 @@ func refresh():
 		if not seated:
 			for i in range(1, 17):
 				var q := focus + ray * (reach * i / 16)
-				if road.blocked(q, 0.1, foot_s) or Flow.contains(car.transform, q):
+				if road.blocked(q, 0.1, foot_s, q.y>1.1) or (q.y<route.vehicle.roof and Flow.contains(car.transform, q)):
 					reach = maxf(0.48, reach * (i - 1) / 16.0)
 					break
 		var bias := Vector3.RIGHT.rotated(Vector3.UP, angle) * (0.18 if seated else 0.47)
@@ -869,8 +917,8 @@ func refresh():
 		if (
 			seated
 			or (
-				not road.blocked(eye + bias, 0.12, foot_s)
-				and not Flow.contains(car.transform, eye + bias)
+				not road.blocked(eye + bias, 0.12, foot_s, eye.y>1.1)
+				and (eye.y>=route.vehicle.roof or not Flow.contains(car.transform, eye + bias))
 			)
 		):
 			eye += bias
@@ -919,6 +967,12 @@ func advance(dt: float, forward := 0.0, right := 0.0, fast := false, brake := fa
 	var n := maxi(1, ceili(dt * 60 - 0.0001))
 	for i in n:
 		step(dt / n, forward, right, fast, brake)
+		if driving or boarding or seated or foot.air or traversal.roof:
+			camera_ground=NAN
+		elif not is_finite(camera_ground) or absf(feet.y-camera_ground)>.38:
+			camera_ground=feet.y
+		else:
+			camera_ground=lerpf(camera_ground,feet.y,1.-exp(-17.*dt/n))
 	refresh()
 
 
@@ -976,6 +1030,12 @@ func press(code: int, shift := false):
 		notify("Saved on this device" if save_trip() else "Could not save trip")
 	elif code == KEY_F9:
 		notify("Trip resumed" if load_trip() else "No saved trip")
+	elif code in [KEY_COMMA,KEY_PERIOD]:
+		hour=fposmod(round(hour*60.)+(-1 if code==KEY_COMMA else 1)*(15 if shift else 1),1440.)/60.
+		freeze_clock=true
+		notify("Time held · O for lighting")
+	elif code == KEY_O:
+		hud.toggle_light(self)
 	elif code == KEY_L and not shift:
 		# Leave enough time to press L again as the simulation clock advances.
 		var next_hour := 6.43
@@ -1000,7 +1060,7 @@ func press(code: int, shift := false):
 			KEY_J, KEY_K, KEY_L:
 				window_key(code)
 			KEY_V:
-				rain = 1.0 - rain
+				rain = 0.0 if rain>=.5 else 1.0
 			KEY_SLASH:
 				if not pedestrian and not shift:
 					wiper_mode = (wiper_mode + 1) % Wipers.MODES.size()
@@ -1057,10 +1117,12 @@ func press(code: int, shift := false):
 				assist = false
 				notify(route.destinations[destination].name + " · G to drive")
 			KEY_R:
-				if not driving and not seated and not charging and pickup_time == 0:
+				if not driving and not seated and not charging and pickup_time == 0 and not traversal.active:
 					var landing := Road.local_point(car.transform, route.vehicle.landing)
 					if clear_foot(landing):
 						feet = landing
+						traversal.reset()
+						camera_ground=NAN
 						foot_s = station
 						feet.y = road.floor_y(feet, station)
 						yaw = car.rotation.y
@@ -1167,6 +1229,11 @@ func snapshot() -> Dictionary:
 	}
 	for field in FIELDS:
 		state[field] = get(field)
+	if traversal.active:
+		state.feet=traversal.start
+		state.foot_s=road.project(traversal.start,foot_s)
+		state.lift=0.
+		state.vertical=0.
 	return state
 
 
@@ -1218,6 +1285,8 @@ func load_trip(slot := "manual") -> bool:
 		return false
 	boarding = null
 	foot.reset()
+	traversal.reset()
+	camera_ground=NAN
 	chassis.reset()
 	trail = 0
 	for field in FIELDS:
@@ -1238,6 +1307,8 @@ func load_trip(slot := "manual") -> bool:
 			foot_s = road.project(feet,foot_s)
 		feet.y = road.floor_y(feet,foot_s)+lift
 	car.transform = state.car
+	var local_feet:=feet*car.transform
+	traversal.roof=not driving and absf(local_feet.y-route.vehicle.roof)<.01 and absf(local_feet.x)<.6 and absf(local_feet.z)<1.
 	gear = "P"
 	update_gear(0)
 	wipers = Wipers.new()

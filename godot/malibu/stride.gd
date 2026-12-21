@@ -47,9 +47,9 @@ func ground():
 func move(yaw: float, forward: float, right: float, pace: float, dt: float) -> Vector3:
 	var held := forward != 0 or right != 0
 	var want := Vector3(right, 0, -forward).normalized().rotated(Vector3.UP, yaw) * pace
-	var rate := (0.93 if held else 0.095) if air else (14.0 if held else 19.0)
+	var rate := (0.93 if held else 0.095) if air else (14.0 if held else 57.0)
 	velocity += (want - velocity) * (1.0 - exp(-rate * dt))
-	if not held and velocity.length() < 0.024:
+	if not held and not air and velocity.length() < 0.12:
 		velocity = Vector3.ZERO
 	return velocity * dt
 
