@@ -38,3 +38,9 @@ drive had two long frames with CPU tests running and one 148 ms gap on a
 solo repeat. The latter test script reported 12 objects at shutdown. No
 causal attribution or frame-rate improvement is claimed. See the
 [replay log](../records/runs/engines/tyres/verification.log).
+
+Review found that residual yaw at very low assisted speed can request a
+turn past the physical steering limit. Clamp only the displayed central
+angle before solving the two wheel angles. Both directions held the model
+limit with 1.28 and 1.55 rad inputs in the focused test. The assist path
+and motion simulation are unchanged.

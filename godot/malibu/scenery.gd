@@ -512,7 +512,9 @@ func animate(game,dt):
 				# Same axle geometry as play.js. +Y yaw points the nose toward -X.
 				var steer := 0.0
 				if pivot.z < 0:
-					var tangent := tan(float(game.wheel_angle))
+					# At an assisted stop the yaw filter can outlast forward motion.
+					var lock: float = game.route.vehicle.turn
+					var tangent := tan(clampf(game.wheel_angle, -lock, lock))
 					steer = atan(tangent / (1.0 + pivot.x * tangent / game.route.vehicle.axle))
 				var spin := fmod(wheel_spin.get(key,0.0) - game.speed*dt/part.radius, TAU)
 				wheel_spin[key] = spin

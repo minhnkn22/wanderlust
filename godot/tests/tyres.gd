@@ -47,6 +47,22 @@ func run():
 					count+=1
 			assert(wheels==4)
 	print("Wheel transforms ",count,". Both locks, straight, shallow, forward, reverse, stopped and five suspension-independent patches passed")
+	# Simulate residual assist yaw on abrupt stops. Both front wheels must
+	# remain at their own lock, without crossing the turn-centre singularity.
+	g.speed=0
+	for side in [-1.,1.]:
+		var locked:={}
+		for angle in [g.route.vehicle.turn,1.28,1.55]:
+			g.wheel_angle=side*angle
+			scenery.animate(g,.025)
+			for key in scenery.motion:
+				var spec=scenery.world.rig[key]
+				if spec.role!="wheel" or spec.pivot[2]>=0: continue
+				var axle:Vector3=(body.transform*scenery.motion[key][0].transform).basis.x
+				if not locked.has(key): locked[key]=axle
+				assert(axle.z*side<0 and axle.is_equal_approx(locked[key]))
+		assert(locked.size()==2)
+	print("Assisted stop lock held in both directions")
 	# A moving manual turn must yaw toward the rendered tread on both sides.
 	for side in [-1.,1.]:
 		g.preset(3)
