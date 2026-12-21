@@ -4,7 +4,7 @@
 
 The owner resumed the 90-minute T3 sweep at 11:06 ICT. This supersedes the earlier pause notes. Follow [the golden slice brief](docs/golden-slice.md) until Malibu is ready for owner evaluation. Prove reusable foundation changes in real play. Preserve the browser edition and separate saves. No automatic expansion, merge or public deployment.
 
-[Human Presence](docs/human-presence.md) at 27ab494 removes frozen portrait fragments, adds near-field expressions and reuses the existing actor assets. The Mac package, comparison gallery and fixed-step film are in `~/Wanderlust-native/Presence-27ab494`. Rebuild old scenery caches. The 31 native checks passed. Continue with human motion, framing and performance in ordinary gameplay. The remaining notes below are historical.
+[Human Presence](docs/human-presence.md) at 27ab494 removes frozen portrait fragments, adds near-field expressions and reuses the existing actor assets. The Mac package, comparison gallery and fixed-step film are in `~/Wanderlust-native/Presence-27ab494`. Rebuild old scenery caches. The 31 native checks passed. Opus approved the runtime. The follow-up narrows the scenery filter. See the [off-axis gaze limits](docs/human-presence.md#independent-review--21-december). Continue with human motion, framing and performance in ordinary gameplay. The remaining notes below are historical.
 
 ## California Light · 21 December 2026
 

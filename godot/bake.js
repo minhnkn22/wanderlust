@@ -126,10 +126,15 @@ async function exportGroup(id, source, base, vehicle = false) {
     // portraitRig carries unskinned teeth, eyes and hair below Driver.
     // Animated residents are imported separately, never into fixed scenery.
     if (!vehicle) {
-      let parent = o.parent
-      while (parent && parent !== source && parent.name !== 'Driver')
-        parent = parent.parent
-      if (parent?.name === 'Driver') continue
+      let portrait = false
+      for (let parent = o.parent; parent; parent = parent.parent) {
+        if (parent.name === 'Driver' && typeof parent.userData.look === 'function') {
+          portrait = true
+          break
+        }
+        if (parent === source) break
+      }
+      if (portrait) continue
     }
     if (!g.attributes.position.count || o.parent?.isBone || m.isShaderMaterial)
       continue

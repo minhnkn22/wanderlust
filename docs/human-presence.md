@@ -9,3 +9,11 @@ Use godot/check.mjs on a newly generated project. The expression test challenges
 ## Preview verification
 
 The [retained captures and logs](../records/runs/engines/human-presence/) include four controlled daylight views and the diagnostic with all live actors hidden. The working bake retained all 175 sections, vehicle rig, station anchors, cast data and route. The solo rig test measured 0.86° maximum eye-axis error across 12 identities after settling. It exercises the controller independently of the gameplay eligibility check. The 31 native checks passed. The signed app rendered 15 standard views, and both low-sun contrasts passed. The generated project reached the pier in rain after 76.50 seconds with 72 wiper cycles, 20.25 ms p95, and four gaps over 100 ms, worst 667 ms. Other jobs were active on the Mac. No causal attribution. The film is silent and uses 480 fixed steps.
+
+## Independent review · 21 December
+
+Opus approved the runtime in 27ab494. The 0.86° result above is one near-centre target after 65 frames. In a 25-second idle loop, head and eye rotation limits let the gaze drift by up to 7.5° for a straight-ahead target and roughly 23–30° for some actors when the target is 0.6 m to one side at 1.5 m distance. The live controller targets the player rig's eyes, which can differ from the first-person camera. The ten standing residents acknowledge conversations or approaching customers. The two seated guests remain focused on their drinks. Improving off-axis attention without losing natural head turns is still open.
+
+The reviewer verified that every current clip supplies absolute head and eye rotations, and checked rest restoration, counter handoffs, saves and the retained Metal portraits. Preserve those rotation tracks when importing new rigs. The exporter now requires both the Driver name and the portrait rig's look function before excluding an ancestor. A scenery object named Driver alone should remain visible.
+
+A clean Playwright export with the narrower filter matched the prior world manifest and all 178 GLB files byte for byte, including 175 scenery sections, the car, traffic and cockpit.
