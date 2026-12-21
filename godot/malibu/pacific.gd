@@ -482,6 +482,8 @@ func _rain() -> void:
 	rain_material.shader.code = """
 shader_type spatial;
 render_mode unshaded, depth_draw_never;
+#include "res://addons/anka_world/weather/shelter.gdshaderinc"
+varying vec3 rain_position;
 uniform float seconds;
 uniform float amount;
 varying float opacity;
@@ -491,9 +493,11 @@ void vertex() {
 	p.y = mod(p.y - tip - 12.*seconds, 18.) - 3. + tip;
 	p.x += sin(.62*seconds)*.4 - p.y*.092;
 	opacity = smoothstep(2.2,3.1,length(p.xz))*clamp(1.-length(p.xz)/20.,0.,1.)*smoothstep(-2.,-.7,p.y);
+	rain_position = (MODEL_MATRIX * vec4(p,1.)).xyz;
 	VERTEX = p;
 }
 void fragment() {
+	if (anka_sheltered(rain_position)) discard;
 	ALBEDO = vec3(.85,.9,.98);
 	ALPHA = .32*opacity*amount;
 }

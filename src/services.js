@@ -6,7 +6,7 @@ import { walker } from './walker'
 import { brand, marquee } from './roadside'
 import { Batch, plane } from './geometry'
 import { sign } from './world'
-import { chargerZ, pumpZ } from './serviceLayout.js'
+import { chargerZ, pumpZ, stationRoofs } from './serviceLayout.js'
 import { apron, stationFinish, lampX, pumpLampX } from './forecourt'
 
 export {
@@ -29,7 +29,7 @@ export function station(group, position, angle, y = 0) {
     orange = 0xe96629,
     steel = 0x383945
   apron(shop, position.s)
-  m.box(11.75, 4.28, 0, 9, 0.46, 19, cream)
+  m.box(...stationRoofs.canopy.box, cream)
   m.box(11.75, 4.44, 0, 9.15, 0.26, 19.14, blue)
   bulbs.box(11.75, 4.21, 0, 9.2, 0.08, 19.21, 0xffab4b)
   m.box(lampX, 3.97, 0, 0.53, 0.13, 2.49, steel)
@@ -79,7 +79,7 @@ export function station(group, position, angle, y = 0) {
     chalk = 0x142e35
   m.box(18, 0.014, 0, 6.6, 0.09, 14, 0x946849)
   m.box(21.17, 1.8, 0, 0.18, 3.65, 14, blue)
-  m.box(18, 3.65, 0, 6.88, 0.23, 14.55, cream)
+  m.box(...stationRoofs.cafe.box, cream)
   m.box(18, 3.41, 0, 6.92, 0.198, 14.45, oak)
   for (const side of [-1, 1]) {
     m.box(18, 1.7, side * 6.9, 6.5, 3.56, 0.19, cream)

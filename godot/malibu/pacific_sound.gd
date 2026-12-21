@@ -10,6 +10,7 @@ var air := AudioStreamPlayer.new()
 var breaker := AudioStreamPlayer3D.new()
 var field: PackedByteArray
 var muted := false
+var shelter := 0.0
 
 
 func setup(tide: PackedByteArray) -> void:
@@ -107,7 +108,7 @@ func mix_at(p: Vector3, clock: float, rain: float, delta: float) -> void:
 	var shore := 1.0 - smoothstep(5, 100, distance)
 	var ocean := (1.0 - smoothstep(8, 175, distance)) * (1.0 + 0.52 * rain)
 	var closed = 1.0-aperture if cabin else 0.0
-	ocean *= 1.-.82*closed
+	ocean *= (1.-.82*closed)*(1.-.62*shelter)
 	motor.pitch_scale = (92. + 8.*speed)/92.
 	motor.volume_linear = .042*minf(1.,speed/14.)
 	tire.pitch_scale = .8 + speed/44.
@@ -116,9 +117,9 @@ func mix_at(p: Vector3, clock: float, rain: float, delta: float) -> void:
 	wash.volume_linear = lerpf(wash.volume_linear, ocean * (0.102 + 0.198*crash), blend)
 	breaker.volume_linear = lerpf(breaker.volume_linear, ocean * (0.046 + 0.192*crash), blend)
 	var bubbles := shore * (1.0 - 0.54 * offshore) * (0.007 + 0.048 * fizz)
-	foam.volume_linear = lerpf(foam.volume_linear, (ocean * bubbles + 0.041 * rain)*(1.-.85*closed), blend)
+	foam.volume_linear = lerpf(foam.volume_linear, (ocean * bubbles + 0.041 * rain * (1.-.85*shelter))*(1.-.85*closed), blend)
 	var wind := (0.037 + 0.12*rain) * (1.0 + 0.29*sin(clock * 0.71) + 0.16*cos(clock * 1.11))
-	air.volume_linear = lerpf(air.volume_linear, wind*(1.-.9*closed), blend)
+	air.volume_linear = lerpf(air.volume_linear, wind*(1.-.9*closed)*(1.-.91*shelter), blend)
 
 # Use the browser's EV pitch curve and tyre/air attenuation. No streaming
 # buffers, generated media downloads or changes to the system audio bus.

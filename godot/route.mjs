@@ -11,6 +11,7 @@ import {
   chargerZ,
   pumpZ,
   apronHalfLength,
+  stationRoofs,
 } from '../src/serviceLayout.js'
 import { landing } from '../src/boarding.js'
 import { driverOptics, driverSeat } from '../src/cabinSystems.js'
@@ -173,7 +174,7 @@ const route = {
     id: 'carbon-studio', name: 'Carbon Beach Studio', parking: 'dunes',
     s: dunes.station - 21, offset: -19, angle: Math.PI / 2, floor: 0.04,
   },
-  shop: { ...stationPoints, chargerZ, pumpZ, apronHalfLength },
+  shop: { ...stationPoints, chargerZ, pumpZ, apronHalfLength, roofs: stationRoofs },
   vehicle: {
     ...model,
     roof: juniper.dimensions.height,

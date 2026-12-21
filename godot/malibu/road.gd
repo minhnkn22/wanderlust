@@ -11,6 +11,7 @@ var beaches := []
 var footing := {}
 const SOLE := 0.019 # shoe clearance above the surface it stands on
 const FOOTING_TOLERANCE := 0.02 # paint and plates thinner than this keep the rule
+var shelter := preload("res://addons/anka_world/weather/shelter.gd").new()
 var shop: Transform3D
 var deck: Transform3D
 var shop_s: float
@@ -35,6 +36,11 @@ func _init(route: Dictionary):
 	pier_s = data.destinations.pier.s
 	home = Home.new(self,route.home)
 	shop = frame(shop_s)
+	for roof in data.shop.get("roofs",{}).values():
+		var box: Array = roof.box
+		var base := shop.translated_local(Vector3(box[0],0.,box[2]))
+		shelter.add(base, Vector2(box[3],box[5]), box[1]-box[4]*.5, roof.strength)
+	shelter.add(home.frame,Vector2(home.ROOF.x,home.ROOF.z),home.ROOF_Y-home.ROOF.y*.5,.92)
 	deck = Transform3D(Basis(Vector3.UP, data.deck.yaw), vector(data.deck.origin))
 	for wall in data.walls:
 		var p := vector(wall[0])

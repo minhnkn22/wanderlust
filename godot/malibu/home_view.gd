@@ -158,7 +158,7 @@ func setup(layout):
 			box(b.finish,b.at.x,b.at.y,b.at.z,b.size.x,b.size.y,b.size.z)
 	box("oak",0,-.14,0,10.13,.28,8.2)
 	box("wood",0,-.145,-5.16,10.13,.28,2.19)
-	box("plaster",0,3.18,0,10.8,.27,9.48)
+	box("plaster",0,home.ROOF_Y,0,home.ROOF.x,home.ROOF.y,home.ROOF.z)
 	box("iron",0,3.33,0,10.88,.06,9.55)
 	box("wood",0,2.77,4,2,.57,.16)
 	box("wood",0,2.99,-4,10,.19,.22)

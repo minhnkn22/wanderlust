@@ -1,0 +1,36 @@
+# Weather at doorways
+
+Rain used to follow the camera through the café roof and disappear across
+the entire view when the camera entered the studio. Now a world-space
+test discards the rain fragments below each registered roof. Rain outside
+the studio remains enabled even when the camera is inside. The weather mix
+uses the listener's position and a one-metre transition at the roof edge.
+
+The shared Anka World weather module accepts rigid, yaw-only floor frames
+and rectangular roof dimensions in metres. The three current volumes use
+the original game geometry. The station mesh and the native route compiler
+read the same canopy and café boxes from src/serviceLayout.js. The studio
+mesh and its shelter read the same dimensions from home.gd. No new
+photographs, assets, dependencies or changes to save fields. Recompile
+route.json for the station volumes. Older route data still loads with
+only studio shelter.
+
+## Verification
+
+Anka World's standalone headless test covers translated and rotated
+overlapping roofs, edge falloff and vertical bounds. With Godot 4.7.2
+and Dummy audio, the [game checks](../records/runs/engines/street-shelter/levels.log)
+measure wind at the counter, under the canopy, in the studio, on the
+terrace, above the roof and on the highway. The same test samples 81
+points through the entrance, checks surf gain where audible, and checks
+open and closed cabin levels. The focused home, window, daytime and
+economy light, beach-step and gameplay checks passed. An in-memory Vite
+production build passed with identical original station box values.
+
+The acoustic weights are artistic estimates. This is a weather mix, not
+room acoustics. It does not simulate sound diffraction, surface drying or
+opened doors. Only the three registered roofs occlude streaks. Test rain
+from inside and outside the storefront and from the studio facing the
+terrace on Metal once the visual worker releases the renderer. Confirm
+exterior rainfall remains visible through openings. No GPU or hardware
+listening claim is made from the headless tests.

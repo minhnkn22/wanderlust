@@ -3,6 +3,8 @@ extends RefCounted
 # Local -Z faces the view. The approach and terrace share the centre aisle.
 var frame: Transform3D
 var site: Dictionary
+const ROOF := Vector3(10.8,.27,9.48)
+const ROOF_Y := 3.18
 var lit := false
 var shades := false
 var blocks := {}

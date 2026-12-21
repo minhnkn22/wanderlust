@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## M3 street architecture · 22 December 2026
+
+The beach implementation passed its signed checks. Fable owns street-facing architecture on a separate checkout. The [weather shelter](docs/street-shelter.md) integration is staged on feat/street-shelter with Anka World 5bab6bd. Preserve the shared roof definitions when assembling the frontage. Regenerate route data, verify rain on Metal, and review the combined outcome before packaging.
+
 ## Beach surface · 22 December 2026
 
 [Beach pass](docs/godot-beach.md) integrates Anka World 7348f33 with the two beach approaches, tide deposits and pose-driven footprints. The new texture relief affects light, not collision geometry. Review the low-sun grade and motion in play.

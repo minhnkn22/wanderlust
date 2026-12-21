@@ -47,6 +47,7 @@ func _ready():
 	add_child(pacific)
 	pacific.data_path = DATA+"pacific.bin"
 	pacific.setup()
+	game.road.shelter.bind(pacific.rain_material)
 	add_child(music)
 	scenery.station_lighting()
 	add_child(apartment)
@@ -122,6 +123,7 @@ func sync_world(dt,instant):
 	update_lamps(dt)
 	lead.update_lead(game)
 	if panel: panel.update_panel(game, cabin.visible, dt, cut)
+	pacific.sound.shelter = game.road.shelter.amount(eye)
 	pacific.sound.cabin = cabin.visible
 	pacific.sound.speed = abs(game.speed)
 	pacific.sound.aperture = game.aperture
@@ -129,7 +131,6 @@ func sync_world(dt,instant):
 	scenery.environment_sync(game.camera, pacific.rig)
 	coachwork.weather(pacific.daylight, game.rain)
 	scenery.breeze(pacific.clock,game.rain)
-	if game.road.home.indoors(eye): pacific.drops.visible=false
 	scenery.facade.set_shader_parameter("windowSun", pacific.sun.global_basis.z)
 	scenery.facade.set_shader_parameter("night", 1.0 - pacific.daylight)
 	scenery.facade.set_shader_parameter("rain", game.rain)

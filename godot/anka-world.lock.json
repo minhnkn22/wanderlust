@@ -1,7 +1,7 @@
 {
   "version": 1,
   "repository": "https://github.com/anka-ventures-labs/anka-world",
-  "commit": "7348f33b81c180386c542b3a74cda9b948fa95f4",
+  "commit": "5bab6bdc95c81855c4c4fc06a96e07212af580c4",
   "files": {
     "LICENSE": "54f80196c327a7ac3162e2c55c8a5d6d49385ddfccafdb9689305f6eb4a838d5",
     "environment/README.md": "418e38c47d3a0e3cdb09dbe2bf31b44e87950965d19478d444f66b692ee80b08",
@@ -43,6 +43,8 @@
     "vegetation/plant.gdshader": "d8bd885c59d928503c64747685302240fc5bba5d646a20975373566c5e5042b6",
     "vegetation/stand.gd": "ee1d0303e8040071231bf09567fe4313de30ceb9bac6c2f4a61c2ccbafa2623f",
     "vegetation/vegetation.gdshaderinc": "6d05a26119d9e2494c43b0e65a77b2472614abfa302b7c7309a7b31dc5c30b87",
-    "vehicles/chassis.gd": "73998947582ca84c52be6e7ad0547f5a05141a66040a759057d8f5d81b76c9ae"
+    "vehicles/chassis.gd": "73998947582ca84c52be6e7ad0547f5a05141a66040a759057d8f5d81b76c9ae",
+    "weather/shelter.gd": "07a41dabc97b4f16e05e101859cb92e866e765b353434e097bf55b3cf2c91fb4",
+    "weather/shelter.gdshaderinc": "209949a13d126979eafa7639291c489e328ce14ba1f1719112f3fecdc5f28787"
   }
 }
