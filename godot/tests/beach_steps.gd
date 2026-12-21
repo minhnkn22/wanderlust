@@ -1,0 +1,46 @@
+extends SceneTree
+
+func _initialize():
+	run.call_deferred()
+
+func run():
+	var g=load("res://game.gd").new()
+	g.capture=true
+	root.add_child(g)
+	g.setup(JSON.parse_string(FileAccess.get_file_as_string("res://data/route.json")))
+	var failed:=false
+	for s in [15339.,17865.]:
+		for hz in [30.,60.,120.]:
+			for fast in [false,true]:
+				for sign_x in [-1.,1.]:
+					g.preset(2)
+					g.flow.density=0
+					g.flow.place(g)
+					var frame:Transform3D=g.road.frame(s)
+					g.feet=frame*Vector3(-5.6 if sign_x<0 else -13.,0,0)
+					g.foot_s=s
+					g.feet.y=g.road.floor_y(g.feet,s)
+					g.facing=frame.basis.get_euler().y-sign_x*PI*.5
+					g.yaw=g.facing
+					g.view=1
+					g.refresh()
+					var peak:=0.
+					var step:=0.
+					var last:float=g.camera.position.y
+					var ground:float=g.feet.y
+					for i in int(hz*7):
+						g.advance(1./hz,1.,0.,fast)
+						var y:float=g.road.floor_y(g.feet,g.foot_s)
+						var x:float=(g.feet*frame).x
+						peak=maxf(peak,absf(g.camera.position.y-last)*hz)
+						step=maxf(step,absf(ground-y))
+						ground=y
+						last=g.camera.position.y
+						if (sign_x<0 and x < -13.) or (sign_x>0 and x > -5.6):break
+					var end:float=(g.feet*frame).x
+					for i in int(hz*.6): g.advance(1./hz)
+					var settled:float=absf(g.camera.position.y-g.feet.y-1.615)
+					print(s," hz=",hz," run=",fast," side=",sign_x," end=",snappedf(end,.01)," peak=",snappedf(peak,.001)," step=",snappedf(step,.001)," settled=",snappedf(settled,.001))
+					if (sign_x<0 and end> -13.) or (sign_x>0 and end< -5.6) or peak>1.05 or settled>.005 or step<.08: failed=true
+	g.free()
+	quit(1 if failed else 0)

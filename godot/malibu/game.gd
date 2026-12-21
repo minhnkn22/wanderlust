@@ -10,6 +10,7 @@ const Chassis = preload("res://addons/anka_world/vehicles/chassis.gd")
 # A long frame advances this much at most. The rest of a stall is dropped
 # so traffic, needs and the car never jump ahead of what was drawn.
 const MAX_FRAME := 0.1
+const STEP_EYE_SPEED := 1.0 # vertical metres per second while climbing a step
 
 var boarding: Boarding
 var withdrawal_look := Vector2.ZERO
@@ -977,7 +978,11 @@ func advance(dt: float, forward := 0.0, right := 0.0, fast := false, brake := fa
 		elif not is_finite(camera_ground) or absf(feet.y-camera_ground)>.38:
 			camera_ground=feet.y
 		else:
-			camera_ground=lerpf(camera_ground,feet.y,1.-exp(-17.*dt/n))
+			var h := dt / n
+			var follow := lerpf(camera_ground, feet.y, 1. - exp(-17. * h))
+			# Limit the eye's step response while the planted body takes up a
+			# ledge. Ordinary slopes keep their full vertical tracking speed.
+			camera_ground = move_toward(camera_ground, follow, STEP_EYE_SPEED * h) if absf(foot.step_offset) > .001 else follow
 	refresh()
 
 

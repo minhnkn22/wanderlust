@@ -108,6 +108,7 @@ try {
     ['lamp_glow'],
     ['footing'],
     ['coast_access'],
+    ['beach_steps', '--capture-trial'],
     ['world_study', '--capture-trial', resolve('godot/regions/malibu_study.json'), '--verify'],
     ['anka_environment'],
     ['anka_vegetation'],

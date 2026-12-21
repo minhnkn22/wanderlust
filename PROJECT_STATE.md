@@ -1,5 +1,9 @@
 # Wanderlust · Project state
 
+## M3 beach approaches · 22 December 2026
+
+[Beach step camera](docs/beach-steps.md) is staged on feat/beach-ground. Fable leads the separate beach visual pass with exclusive GPU access. Integrate after handoff, pin the shared shore code and verify the combined package. The 24 camera paths and five adjacent focused checks passed headlessly.
+
 ## M3 near vegetation · 22 December 2026
 
 [Vegetation pass](docs/godot-vegetation.md) uses Anka World 0abf186 after the slope culling correction. The signed export passed all 15 captures with plant and exclusion mask counts. Both study tiers passed 18 samples. The first build at a 0.5 m step on the driving pass cost 2.33 ms extra per unpresented frame. The main open issues are the transition to distant cards, cost in motion and lack of interaction with feet or tyres. No expansion.
