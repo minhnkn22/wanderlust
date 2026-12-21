@@ -14,6 +14,7 @@ uniform vec3 shoreSun;
 uniform vec3 coastGain;
 uniform float shoreClock;
 uniform float shoreDay;
+uniform float sunAccess;
 uniform float shoreWind;
 uniform float shoreCloud;
 
@@ -98,7 +99,7 @@ void fragment(){
      float fade=gloss*reflection;
      ALBEDO*=1.-fade;
      EMISSION=bank*(.028+light*.7)*fade;
-     EMISSION+=gloss*light*(1.-shoreCloud)*vec3(1.,.77,.44)*(.27*pow(shiny,36.)+.35*pow(shiny,196.));
+     EMISSION+=gloss*light*sunAccess*(1.-shoreCloud)*vec3(1.,.77,.44)*(.27*pow(shiny,36.)+.35*pow(shiny,196.));
      if(washDepth>-.24){
        vec4 wash=swashEdge(damp,terrainP.xz,washDepth,washPhase,shoreClock,
                            shoreSun,shoreCloud,toEye,groundDx.xz,groundDy.xz);

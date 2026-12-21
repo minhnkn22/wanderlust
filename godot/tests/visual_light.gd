@@ -36,14 +36,21 @@ func run():
 		check(light.sun.visible and light.daylight == 1.0, "Clear afternoon")
 		check(sky > 0 and sky < 1 and env.ambient_light_color.r > env.ambient_light_color.b,
 			"Expected both sky and warm ground bounce")
+		light.update_world(camera, 6.43, 0)
+		check(light.marine>.8 and env.fog_density>clear,"Expected morning sea mist")
+		var morning: float = light.marine
+		light.update_world(camera, 8., 0)
+		check(light.marine>0 and light.marine<morning,"Morning mist did not lift")
 		light.update_world(camera, 17.5, 0)
+		check(light.marine==0 and light.sun_access>=0 and light.sun_access<=1,"Sun direction")
+		check(light.water.get_shader_parameter("sunAccess")==light.sky.get_shader_parameter("sunAccess"),"Water and sky occlusion")
 		check(env.ambient_light_sky_contribution < sky, "Expected reduced sky contribution at dusk")
 		light.update_world(camera, 21, 0)
 		check(not light.sun.visible and light.daylight == 0.0, "Sun after dark")
 		check(env.ambient_light_color.b > env.ambient_light_color.r, "Moonlit ground")
 		check(env.ambient_light_energy > 0 and env.ambient_light_energy < energy, "Night fill")
 		light.update_world(camera, 14, 1)
-		check(light.daylight == 1.0 and not light.sun.visible, "Clouds confused with night")
+		check(light.marine == 0 and light.daylight == 1.0 and not light.sun.visible, "Clouds confused with night")
 		check(env.fog_density > clear and env.ambient_light_energy > energy, "Overcast scattering")
 
 	var scenery = preload("res://scenery.gd").new()

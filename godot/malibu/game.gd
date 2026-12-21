@@ -863,7 +863,13 @@ func press(code: int, shift := false):
 	elif code == KEY_F9:
 		notify("Trip resumed" if load_trip() else "No saved trip")
 	elif code == KEY_L and not shift:
-		hour = 12. if hour < 10 else 17.5 if hour < 16 else 21. if hour < 19 else 8.
+		# Leave enough time to press L again as the simulation clock advances.
+		var next_hour := 6.43
+		for moment in [6.43, 8., 12., 17.5, 17.85, 18.35, 21.]:
+			if hour < moment:
+				next_hour = moment
+				break
+		hour = next_hour
 	elif not paused:
 		if boarding and code in [KEY_F, KEY_E, KEY_C, KEY_R]:
 			return

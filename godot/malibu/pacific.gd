@@ -18,6 +18,9 @@ var terrain: ShaderMaterial
 var rain_material := ShaderMaterial.new()
 var clock := 0.0
 var daylight := 1.0
+var marine := 0.0
+var sun_access := 1.0
+const MORNING_HAZE := Color("a9bdce")
 var stations: Array
 var latitude: float
 var ridges: PackedByteArray
@@ -213,11 +216,15 @@ func update_world(camera: Camera3D, hour: float, rain: float) -> void:
 	# sides of the waterline. Leave storm and moonlight radiance alone.
 	var gain := Vector3(.80, .81, .79).lerp(Vector3(.95, .96, .90), dusk)
 	gain = Vector3.ONE.lerp(gain, day * (1.0 - rain))
+	# Twilight cools the shaded breakers before the night shader takes over.
+	var twilight := (1.-smoothstep(.012,.125,dir.y))*day*(1.-rain)
+	gain *= Vector3.ONE.lerp(Vector3(.69,.43,.50),twilight)
 	water.set_shader_parameter("coastGain", gain)
 	if terrain:
 		terrain.set_shader_parameter("coastGain", gain)
 		terrain.set_shader_parameter("shoreClock", clock)
 		terrain.set_shader_parameter("shoreDay", day)
+		terrain.set_shader_parameter("sunAccess", sun_access)
 		terrain.set_shader_parameter("shoreWind", rain)
 		terrain.set_shader_parameter("shoreCloud", rain)
 		terrain.set_shader_parameter("shoreSun", dir)
@@ -225,7 +232,7 @@ func update_world(camera: Camera3D, hour: float, rain: float) -> void:
 	# Updating sky uniforms also refreshes the reflection cubemap. Skip
 	# sub-pixel changes while the camera is stationary or slowly moving.
 	if (absf(hour - sky_stamp.x) > 0.003 or absf(row - sky_stamp.y) > 0.01
-			or absf(rain - sky_stamp.z) > 0.005 or (rain > 0.0 and clock - sky_stamp.w > 0.2)):
+			or absf(rain - sky_stamp.z) > 0.005 or ((rain > 0.0 or day > 0.0) and absf(clock - sky_stamp.w) > 0.2)):
 		sky_stamp = Vector4(hour, row, rain, clock)
 		_conditions(sky, dir, day, dusk, rain)
 		sky.set_shader_parameter("ridgeRow", (row + 0.5) / 71.0)
@@ -239,6 +246,8 @@ func update_world(camera: Camera3D, hour: float, rain: float) -> void:
 
 
 func _conditions(mat: ShaderMaterial, dir: Vector3, day: float, dusk: float, rain: float) -> void:
+	mat.set_shader_parameter("marine",marine)
+	mat.set_shader_parameter("sunAccess",sun_access)
 	mat.set_shader_parameter("sun", dir)
 	mat.set_shader_parameter("day", day)
 	mat.set_shader_parameter("dusk", dusk)
@@ -253,19 +262,23 @@ func _light(dir: Vector3, day: float, dusk: float, rain: float, peak: float) -> 
 	var altitude := maxf(0.0, rad_to_deg(elevation))
 	var air := 1.0 / (maxf(dir.y, 0.0) + 0.50572 * pow(altitude + 6.07995, -1.6364))
 	var optical := minf(19.0, air - 1.0)
-	var direct := smoothstep(-0.019, 0.055, dir.y) * (1.0 - rain) * (1.0 - rain) * visibility
+	# Morning marine layer lifts as the sun climbs. Rain owns its own haze.
+	marine = smoothstep(0.0, .28, dir.x) * (1.0-smoothstep(.19,.71,dir.y)) * day * (1.-rain)
+	sun_access = visibility * (1.-.38*marine)
+	var direct := smoothstep(-0.019, 0.055, dir.y) * (1.0 - rain) * (1.0 - rain) * sun_access
 	if ranges.shader:
 		# environment.js local air in linear light, plus weather.js storm mix.
 		var haze := Color("799dbe").srgb_to_linear().lerp(Color("d99b82").srgb_to_linear(), dusk)
 		haze = Color("101d34").srgb_to_linear().lerp(haze, day)
 		var storm := Color("142132").srgb_to_linear().lerp(Color("9db2c4").srgb_to_linear(), day)
 		haze = haze.lerp(storm, rain)
+		haze = haze.lerp(MORNING_HAZE.srgb_to_linear(), .72*marine)
 		var density := 0.00149 + 0.00166*(1.0-day) + 0.00015*dusk + 0.005488*rain
 		density *= 1.0 - 0.13*day*(1.0-rain)*(1.0-0.64*dusk)
 		ranges.set_shader_parameter("air", Vector3(haze.r, haze.g, haze.b))
 		ranges.set_shader_parameter("rangeSun", dir)
 		ranges.set_shader_parameter("climate", Vector4(day, dusk, rain, direct))
-		ranges.set_shader_parameter("extinction", density)
+		ranges.set_shader_parameter("extinction", density+.00185*marine)
 	sun.look_at(sun.global_position - Vector3(dir.x, maxf(dir.y, 0.105), dir.z))
 	sun.light_color = Color(1, 0.965*exp(-0.067*optical), 0.928*exp(-0.174*optical)).linear_to_srgb()
 	sun.light_energy = direct * (2.65 + 0.25*dusk) * exp(-0.046 * optical)
@@ -278,8 +291,10 @@ func _light(dir: Vector3, day: float, dusk: float, rain: float, peak: float) -> 
 	env.ambient_light_energy = 0.14 + day * (0.425 - 0.15*dusk + 0.38*rain)
 	env.tonemap_exposure = 1.22 - 0.29*day + .08*day*dusk
 	var air_color := Color("718fa9").lerp(Color("a48679"), dusk).lerp(Color("9db2c4"), rain)
-	env.fog_light_color = Color("293850").lerp(air_color, day)
-	env.fog_density = 0.0015 - 0.0006*dusk + 0.00195*(1.0 - day) + 0.0055*rain
+	env.fog_light_color = Color("293850").lerp(air_color, day).lerp(MORNING_HAZE,.42*marine)
+	env.fog_sun_scatter = .19 + .08*dusk*day*(1.-rain)
+	env.glow_intensity = .4 + .09*day*dusk*(1.-rain)
+	env.fog_density = .00185*marine + 0.0015 - 0.0006*dusk + 0.00195*(1.0 - day) + 0.0055*rain
 
 
 func _rain() -> void:

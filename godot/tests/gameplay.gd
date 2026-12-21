@@ -82,6 +82,10 @@ func drive_to(name: String):
 func test():
 	data = JSON.parse_string(FileAccess.get_file_as_string("res://data/route.json"))
 	fresh()
+	g.hour=8.
+	for target in [12.,17.5,17.85,18.35,21.,6.43,8.]:
+		g.press(KEY_L)
+		check(is_equal_approx(g.hour,target),"Time cycle at "+str(target))
 	g.flow.density = 0
 	g.flow.place(g)
 	g.car.transform = g.traffic[0].transform

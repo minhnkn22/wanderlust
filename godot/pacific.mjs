@@ -3,6 +3,7 @@
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { deflateSync, inflateSync } from 'node:zlib'
+import { coastalSky } from './coastalSky.mjs'
 import { coastalDepth, rangeShader } from './coastalDepth.mjs'
 import { along } from '../src/drivePath.js'
 import { seaPhase, limitedWave, ramp } from '../src/swell.js'
@@ -37,14 +38,21 @@ function godotShader(src) {
 
 const atmosphere = `
 uniform float cover;
+uniform float marine;
+uniform float sunAccess;
 uniform float oceanTime;
 uniform sampler2D ripples : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D skyDay : source_color, filter_linear, repeat_enable;
 uniform sampler2D skyGold : source_color, filter_linear, repeat_enable;
 uniform sampler2D skyMoon : source_color, filter_linear, repeat_enable;
 uniform sampler2D skyDusk : source_color, filter_linear, repeat_enable;
-${section('panorama', 'uniform sampler2D skyDay,skyGold,skyMoon,skyDusk;')}
-${section('environment', 'uniform sampler2D ripples;')}
+${coastalSky(section('panorama', 'uniform sampler2D skyDay,skyGold,skyMoon,skyDusk;'))}
+${section('environment', 'uniform sampler2D ripples;')
+  .replace('path*visible', 'path*sunAccess*visible')
+  .replace(
+    'return mix(dark,water,daylight)',
+    'water=mix(water,vec3(.43,.53,.61),marine*haze*.68); return mix(dark,water,daylight)',
+  )}
 uniform vec3 sun;
 uniform float day;
 uniform float dusk;
@@ -63,8 +71,19 @@ void sky() {
    vec3 c;
    float dist = distance(d, sun);
    float altitude = 1.0;
-   float skyVisibility = 1.0;
+   float skyVisibility = sunAccess;
    ${section('coastSky', 'const skyRadiance = `', 'gl_FragColor=')}
+   // Warm forward scattering in sea air and a cool bank looking away.
+   float seaAir=exp(-max(lift,0.)*10.)*smoothstep(-.002,.008,lift);
+   float lowSun=day*(1.-smoothstep(.07,.35,sun.y))*(1.-cover);
+   c=mix(c,vec3(.57,.68,.76),marine*seaAir*.59);
+   c+=vec3(.49,.121,.029)*forward*lowSun*seaAir;
+   // A higher, slower band catches the last light above the shaded coast.
+   float veil=textureLod(storm,vec2(uv.x-.09+oceanTime*.00019,.19+.47*max(lift,0.)),0.).g;
+   float fibers=smoothstep(.11,.46,veil)*(1.-smoothstep(.36,.93,lift))*smoothstep(.012,.16,lift);
+   c=mix(c,c*vec3(.76,.72,.85)+vec3(.23,.079,.043)*(.4+forward),
+         fibers*lowSun*(1.-glow)*.55);
+   c+=vec3(.63,.16,.032)*exp(-dist*14.)*lowSun*skyVisibility;
    float mist = cover * .32;
    float seconds = oceanTime;
    vec3 bank=${section('weather', 'vec3 bank=', 'vec3 skyOnly=c;')}
@@ -141,11 +160,29 @@ void vertex() {
 void fragment() {
    vec3 cameraPosition = CAMERA_POSITION_WORLD + origin;
    if (shoreline(w.xz,0.) < -10.) discard;
-   ${section('breakers', 'uniform float day,dusk,time,seaWind;\n void main(){', '// Project the reflected hull')}
+   ${section(
+     'breakers',
+     'uniform float day,dusk,time,seaWind;\n void main(){',
+     '// Project the reflected hull',
+   ).replace('float direct=pow(', 'float direct=sunAccess*pow(')}
    vec2 pier=${section('breakers', 'vec2 pier=', 'gl_FragColor=')}
+   float bankWeight=marine*smoothstep(36.,340.,viewDist)*(1.-haze);
+   col=mix(col,distanceWater,bankWeight*.72);
    ALBEDO = col*mix(coastGain,vec3(1.),haze);
 }
 `)
+
+for (const shader of [sky, water]) {
+  for (const term of [
+    'path*sunAccess*visible',
+    'marine*haze',
+    'vec3 domeSample(',
+  ])
+    if (!shader.includes(term))
+      throw Error('Missing Pacific lighting adapter: ' + term)
+}
+if (!water.includes('float direct=sunAccess*pow('))
+  throw Error('Missing directional water glint')
 
 function field(name, size) {
   const bytes = inflateSync(readFileSync('src/assets/' + name + '.bin'))
