@@ -31,3 +31,7 @@ End (-47.49876, -2.977215, -0.785093) count 24
 144 kerb vertical speed 0.70061874389648 stop distance 0.06081142649055
 Locomotion passed
 Study passed 18 samples
+Sustained grade 60 Hz direction -1.0 peak 2.80000000000001 lag 0.19569388303169
+Sustained grade 60 Hz direction 1.0 peak 2.80000000000001 lag 0.19569388303169
+Sustained grade 120 Hz direction -1.0 peak 2.80000000000001 lag 0.21475048811203
+Sustained grade 120 Hz direction 1.0 peak 2.80000000000001 lag 0.21475048811203

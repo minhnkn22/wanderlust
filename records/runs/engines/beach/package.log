@@ -26,3 +26,14 @@ station-17865 10.5 h { "damp_over_dry": 0.61118882512004, "damp_over_dry_plain":
 station-17865 17.3 h { "damp_over_dry": 0.37589539013826, "damp_over_dry_plain": 0.70009119139189, "dry": { "luminance": 0.19502977181375, "r_g": 1.46820912763646, "b_g": 0.78632352120173, "spread": 0.06606340863601 }, "damp": { "luminance": 0.0733107921645, "r_g": 1.50159480041668, "b_g": 0.61491789390079, "spread": 0.07428853025587 }, "dry_plain": { "luminance": 0.14126261674613, "r_g": 1.58045847549578, "b_g": 0.67079126264383, "spread": 0.08380738251395 }, "damp_plain": { "luminance": 0.09889671365693, "r_g": 1.43523117422911, "b_g": 0.6471594205485, "spread": 0.07086459237078 } }
 COAST VIEWS OK
 54 headless entries and three Metal checks passed.
+Final post-review package. All three image gates passed.
+878ab058a5f7394ec670ee06f99db6d47ef2eb5b6b67d5ae0a7568c2244f1fc7  MalibuOne.zip
+pier sand: mean RGB change 11.016, pixels changing by >=3 codes 94.5%
+carbon sand: mean RGB change 10.571, pixels changing by >=3 codes 99.1%
+Sustained grade 60 Hz direction -1.0 peak 2.80000000000001 lag 0.19569388303169
+Sustained grade 60 Hz direction 1.0 peak 2.80000000000001 lag 0.19569388303169
+Sustained grade 120 Hz direction -1.0 peak 2.80000000000001 lag 0.21475048811203
+Sustained grade 120 Hz direction 1.0 peak 2.80000000000001 lag 0.21475048811203
+Shoe contacts passed 188
+Locomotion passed
+Study passed 18 samples

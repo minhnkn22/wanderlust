@@ -9,7 +9,7 @@
       "mask_surfaces": 1809,
       "plant_cells": 1378,
       "plant_draws": 5700,
-      "plant_ms": 299.081,
+      "plant_ms": 294.938,
       "plants": 136421
     },
     "fov": 67.0,
@@ -18,7 +18,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0,
-        "mean_y": 86.4887847222222,
+        "mean_y": 86.48765625,
         "p50_y": 81,
         "p5_y": 16,
         "p95_y": 193,
@@ -65,7 +65,7 @@
       "mask_surfaces": 1809,
       "plant_cells": 1378,
       "plant_draws": 5700,
-      "plant_ms": 299.081,
+      "plant_ms": 294.938,
       "plants": 136421
     },
     "fov": 69.0,
@@ -74,7 +74,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0,
-        "mean_y": 91.1061458333333,
+        "mean_y": 91.1064409722222,
         "p50_y": 84,
         "p5_y": 21,
         "p95_y": 165,
@@ -121,7 +121,7 @@
       "mask_surfaces": 1809,
       "plant_cells": 1378,
       "plant_draws": 5700,
-      "plant_ms": 299.081,
+      "plant_ms": 294.938,
       "plants": 136421
     },
     "fov": 67.0,
@@ -130,7 +130,7 @@
       "display": {
         "black_fraction": 0.00168402777777778,
         "channel_clip_fraction": 0.0,
-        "mean_y": 24.3915104166667,
+        "mean_y": 24.3915451388889,
         "p50_y": 15,
         "p5_y": 2,
         "p95_y": 76,
@@ -177,7 +177,7 @@
       "mask_surfaces": 1809,
       "plant_cells": 1378,
       "plant_draws": 5700,
-      "plant_ms": 299.081,
+      "plant_ms": 294.938,
       "plants": 136421
     },
     "fov": 69.0,
@@ -233,7 +233,7 @@
       "mask_surfaces": 1809,
       "plant_cells": 1378,
       "plant_draws": 5700,
-      "plant_ms": 299.081,
+      "plant_ms": 294.938,
       "plants": 136421
     },
     "fov": 59.0,
@@ -242,7 +242,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0,
-        "mean_y": 85.9052256944444,
+        "mean_y": 85.9077430555556,
         "p50_y": 77,
         "p5_y": 7,
         "p95_y": 193,
@@ -289,7 +289,7 @@
       "mask_surfaces": 1809,
       "plant_cells": 1378,
       "plant_draws": 5700,
-      "plant_ms": 299.081,
+      "plant_ms": 294.938,
       "plants": 136421
     },
     "fov": 59.0,
@@ -298,7 +298,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0,
-        "mean_y": 93.0235243055556,
+        "mean_y": 93.0216493055556,
         "p50_y": 64,
         "p5_y": 33,
         "p95_y": 226,
@@ -345,7 +345,7 @@
       "mask_surfaces": 1809,
       "plant_cells": 1378,
       "plant_draws": 5700,
-      "plant_ms": 299.081,
+      "plant_ms": 294.938,
       "plants": 136421
     },
     "fov": 54.0,
@@ -401,7 +401,7 @@
       "mask_surfaces": 1809,
       "plant_cells": 1378,
       "plant_draws": 5700,
-      "plant_ms": 299.081,
+      "plant_ms": 294.938,
       "plants": 136421
     },
     "fov": 62.0,
@@ -410,7 +410,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0,
-        "mean_y": 106.648888888889,
+        "mean_y": 106.648871527778,
         "p50_y": 100,
         "p5_y": 15,
         "p95_y": 226,
@@ -457,7 +457,7 @@
       "mask_surfaces": 1809,
       "plant_cells": 1378,
       "plant_draws": 5700,
-      "plant_ms": 299.081,
+      "plant_ms": 294.938,
       "plants": 136421
     },
     "fov": 61.0,
@@ -466,7 +466,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0,
-        "mean_y": 129.782916666667,
+        "mean_y": 129.784774305556,
         "p50_y": 126,
         "p5_y": 40,
         "p95_y": 214,
@@ -513,7 +513,7 @@
       "mask_surfaces": 1809,
       "plant_cells": 1378,
       "plant_draws": 5700,
-      "plant_ms": 299.081,
+      "plant_ms": 294.938,
       "plants": 136421
     },
     "fov": 60.0,
@@ -522,7 +522,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0,
-        "mean_y": 124.028541666667,
+        "mean_y": 124.028802083333,
         "p50_y": 124,
         "p5_y": 64,
         "p95_y": 181,
@@ -569,7 +569,7 @@
       "mask_surfaces": 1809,
       "plant_cells": 1378,
       "plant_draws": 5700,
-      "plant_ms": 299.081,
+      "plant_ms": 294.938,
       "plants": 136421
     },
     "fov": 64.0,
@@ -578,7 +578,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0000868055555555556,
-        "mean_y": 79.9407986111111,
+        "mean_y": 79.9400173611111,
         "p50_y": 62,
         "p5_y": 21,
         "p95_y": 217,
@@ -625,7 +625,7 @@
       "mask_surfaces": 1809,
       "plant_cells": 1378,
       "plant_draws": 5700,
-      "plant_ms": 299.081,
+      "plant_ms": 294.938,
       "plants": 136421
     },
     "fov": 68.0,
@@ -634,7 +634,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0,
-        "mean_y": 50.5827951388889,
+        "mean_y": 50.5828298611111,
         "p50_y": 34,
         "p5_y": 16,
         "p95_y": 150,
@@ -681,7 +681,7 @@
       "mask_surfaces": 1809,
       "plant_cells": 1378,
       "plant_draws": 5700,
-      "plant_ms": 299.081,
+      "plant_ms": 294.938,
       "plants": 136421
     },
     "fov": 54.0,
@@ -737,7 +737,7 @@
       "mask_surfaces": 1809,
       "plant_cells": 1378,
       "plant_draws": 5700,
-      "plant_ms": 299.081,
+      "plant_ms": 294.938,
       "plants": 136421
     },
     "fov": 61.0,
@@ -746,7 +746,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0,
-        "mean_y": 91.8905034722222,
+        "mean_y": 91.8892013888889,
         "p50_y": 81,
         "p5_y": 27,
         "p95_y": 181,
@@ -793,7 +793,7 @@
       "mask_surfaces": 1809,
       "plant_cells": 1378,
       "plant_draws": 5700,
-      "plant_ms": 299.081,
+      "plant_ms": 294.938,
       "plants": 136421
     },
     "fov": 66.0,
@@ -802,7 +802,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0,
-        "mean_y": 81.9841493055556,
+        "mean_y": 81.9840451388889,
         "p50_y": 68,
         "p5_y": 16,
         "p95_y": 191,

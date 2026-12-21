@@ -975,15 +975,20 @@ func advance(dt: float, forward := 0.0, right := 0.0, fast := false, brake := fa
 		step(dt / n, forward, right, fast, brake)
 		if driving or boarding or seated or foot.air or traversal.roof:
 			camera_ground=NAN
-		elif not is_finite(camera_ground) or absf(feet.y-camera_ground)>.38:
-			camera_ground=feet.y
 		else:
-			var h := dt / n
-			var follow := lerpf(camera_ground, feet.y, 1. - exp(-17. * h))
-			# Limit the eye's step response while the planted body takes up a
-			# ledge. Ordinary slopes keep their full vertical tracking speed.
-			camera_ground = move_toward(camera_ground, follow, STEP_EYE_SPEED * h) if absf(foot.step_offset) > .001 else follow
+			camera_ground = follow_ground(camera_ground, feet.y, foot.step_offset, dt/n)
 	refresh()
+
+
+# A long grade can keep the step spring active. Release the rate limit
+# progressively so it cannot accumulate enough lag to trigger a camera cut.
+static func follow_ground(current: float, height: float, offset: float, dt: float) -> float:
+	var lag := absf(height-current)
+	if not is_finite(current) or lag>.38: return height
+	var follow := lerpf(current, height, 1. - exp(-17. * dt))
+	if absf(offset)<=.001: return follow
+	var limited := move_toward(current, follow, STEP_EYE_SPEED * dt)
+	return lerpf(limited, follow, smoothstep(.16,.29,lag))
 
 
 func _process(dt: float):

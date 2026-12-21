@@ -74,7 +74,7 @@ What they show and this pass acts on:
 | Tessellated or displaced sand | Not used. The terrain is a streamed mesh sampled every half metre, the collision and the footing tests are measured on it, and displacement would move the ground under grounded feet. |
 
 No asset was added. The download does not grow: the relief and the wrack are
-drawn on the graphics card when the scene loads (17 to 20 ms once, measured)
+drawn on the graphics card when the scene loads (17 to 20 ms once in isolated runs, 57.5 ms in the first signed contact build)
 and held in memory.
 
 ## What changed
@@ -228,9 +228,10 @@ passes, same run order in both builds: 7.86 → 8.13, 11.38 → 12.89 and 8.06 �
 ms in the shorter one. The two orders differ in what was already streamed,
 so compare within an order only.
 
-Each frame draws 7 more calls, 4 more shadow calls and 184,996 more
-primitives (49,764 in economy): every deposit slot is submitted and an empty
-one collapses to a point. The shore gate's median frame, same session: 17.57
+The main pass submits 184,996 extra triangles across seven layers
+(49,764 in economy). Including shadow draws, the signed contact build
+reported 284,284 extra primitives in the Carbon view. Each empty
+slot collapses to a point. The shore gate's median frame, same session: 17.57
 → 18.65 ms at the pier and 12.72 → 14.01 ms at Carbon.
 
 What the cost is made of, from ablations at `carbon-near` during the work:
@@ -268,12 +269,10 @@ cp records/runs/engines/beach/poses.json "$OUT/poses.json"
 
 ## Limits
 
-- **The shore gate's sand figure is at 11.1 and 10.6 of 12.** That gate
-  compares the native beach with a browser picture, and the browser's dry
-  sand is the darker, redder sand this pass moves away from. Any further
-  paling will cross the limit. The gate was not changed. Whether its sand
-  region should keep following the browser is the coordinator's and the
-  owner's decision.
+- The sand error is 11.1 and 10.6 of the 12-code drift budget against
+  the pre-beach native AgX captures. This baseline is historical evidence.
+  Evaluate future tone changes against registered photographs before
+  deliberately updating it. No threshold or reference changed here.
 - **Economy pays nearly as much as the standard profile**, 1.0 to 1.8 ms.
   Its saving is in memory and deposits, not in the ground shader, whose
   lookups remain. A cheaper economy path would use one copy of the square
@@ -333,3 +332,5 @@ The legacy brush control failure remains separate from these measurements.
 5. Foam left on the damp face by the last wave, tied to the sea's own surge.
 
 Final regression passed 54 headless entries and the vegetation, shore and Malibu coast Metal labs on the assembled project. No live frame-rate claim.
+
+Review follow-up: the camera grade guard passed seven focused suites after the full run. The rebuilt app passed all three 15-view checks. The final bake took 51.9 ms. See the final section of package.log.

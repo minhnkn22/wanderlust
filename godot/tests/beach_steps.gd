@@ -42,5 +42,20 @@ func run():
 					var settled:float=absf(g.camera.position.y-g.feet.y-1.615)
 					print(s," hz=",hz," run=",fast," side=",sign_x," end=",snappedf(end,.01)," peak=",snappedf(peak,.001)," step=",snappedf(step,.001)," settled=",snappedf(settled,.001))
 					if (sign_x<0 and end> -13.) or (sign_x>0 and end< -5.6) or peak>1.05 or settled>.005 or step<.08: failed=true
+	# A synthetic sustained slope forces the spring to stay engaged long
+	# enough for an uncapped lag to reach the 38 cm reset threshold.
+	for hz in [60,120]:
+		for direction in [-1.,1.]:
+			var eye:=0.
+			var lag:=0.
+			var peak:=0.
+			for i in range(1,3*hz+1):
+				var level:float=direction*2.8*i/hz
+				var moved:float=g.follow_ground(eye,level,.08,1./hz)
+				lag=maxf(lag,absf(level-moved))
+				peak=maxf(peak,absf(moved-eye)*hz)
+				eye=moved
+			print("Sustained grade ",hz," Hz direction ",direction," peak ",peak," lag ",lag)
+			if lag>.30 or peak>3.0: failed=true
 	g.free()
 	quit(1 if failed else 0)

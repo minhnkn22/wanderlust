@@ -55,3 +55,13 @@ rigs, not a pressure model. The footprint shape and facing approximation
 are unchanged. Controller-only tests keep their gait fallback.
 The [contact regression](../records/runs/engines/beach/shoes.log) found
 188 alternating contacts over 16 walks and runs across both beaches.
+
+## Review follow-up
+
+A sustained steep grade could repeatedly trigger the old camera reset
+if the stride spring remained active. Neither approach reproduced the
+reset. The filter now eases out of the step cap over 16–29 cm of lag.
+An added three-second climb and descent at 2.8 vertical m/s tracked at
+both 60 and 120 Hz, with a maximum lag of 21.5 cm, below the 38 cm cut
+threshold. The original 24 approach cases passed again. The 233 mm step
+still peaks at 1 m/s. Actual shoe pressure on slopes remains unmeasured.
