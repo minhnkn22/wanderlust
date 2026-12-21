@@ -1,5 +1,8 @@
 # Wanderlust · Project state
 
+## Beach surface · 22 December 2026
+
+[Beach pass](docs/godot-beach.md) integrates Anka World 7348f33 with the two beach approaches, tide deposits and pose-driven footprints. The new texture relief affects light, not collision geometry. Review the low-sun grade and motion in play.
 ## M3 beach approaches · 22 December 2026
 
 [Beach step camera](docs/beach-steps.md) is staged on feat/beach-ground. Fable leads the separate beach visual pass with exclusive GPU access. Integrate after handoff, pin the shared shore code and verify the combined package. The 24 camera paths and five adjacent focused checks passed headlessly.

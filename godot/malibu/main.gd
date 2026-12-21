@@ -130,7 +130,6 @@ func sync_world(dt,instant):
 	coachwork.weather(pacific.daylight, game.rain)
 	scenery.breeze(pacific.clock,game.rain)
 	if game.road.home.indoors(eye): pacific.drops.visible=false
-	tracks.update(game,scenery.terrain,dt)
 	scenery.facade.set_shader_parameter("windowSun", pacific.sun.global_basis.z)
 	scenery.facade.set_shader_parameter("night", 1.0 - pacific.daylight)
 	scenery.facade.set_shader_parameter("rain", game.rain)
@@ -144,6 +143,9 @@ func sync_world(dt,instant):
 		for part in people.player.head:
 			part.layers=8 if home_view else 1
 			if home_view: part.visible=true
+
+	# Sample the planted foot only after animation and leg adjustment.
+	tracks.update(game,scenery.terrain,dt,people)
 
 func update_lamps(dt):
 	blink_clock = fmod(blink_clock+dt,0.78)
@@ -218,6 +220,8 @@ func capture_all(dir):
 				"registered": landscape.field.count(),
 				"captures": landscape.field.captures,
 			}
+		if scenery.coast:
+			output[v.id]["shore"] = scenery.coast.counts()
 		if scenery.flora:
 			output[v.id]["flora"] = scenery.flora.counts()
 		output[v.id]["lab"] = FrameLab.camera_record(camera,image)

@@ -42,3 +42,16 @@ Both failed the sand gate as intended, as did identical inputs. A local
 synthetic ten-code perturbation inside each crop passed. Altering only
 the recorded hour or rain was rejected. Actual beach results still
 require the signed candidate and its --no-shore control.
+
+## Footfall placement
+
+The fixed gait clock assumes cycles of 1.47 and 3.02 m. The two rigs
+actually walk in cycles of 1.52 and 1.31 m and run in 2.22 and 2.28 m.
+The former marks could belong to the raised foot. The integrated renderer
+samples the supporting shoe after animation, 45% along the ankle-to-toe
+segment. An 85 mm vertical threshold and a 12 mm height difference avoid
+marking during ambiguous swing. These are fitted tolerances for the two
+rigs, not a pressure model. The footprint shape and facing approximation
+are unchanged. Controller-only tests keep their gait fallback.
+The [contact regression](../records/runs/engines/beach/shoes.log) found
+188 alternating contacts over 16 walks and runs across both beaches.

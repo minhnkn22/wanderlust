@@ -63,6 +63,7 @@ try {
     'scenery',
     'landscape',
     'flora',
+    'coast',
     'openings',
     'sand_tracks',
     'stride',
@@ -100,6 +101,7 @@ try {
     ['interior_light'],
     ['openings'],
     ['sand_tracks'],
+    ['shoe_tracks', '--capture-trial'],
     ['locomotion'],
     ['contact'],
     ['circulation'],
@@ -113,6 +115,8 @@ try {
     ['anka_environment'],
     ['anka_vegetation'],
     ['flora'],
+    ['anka_shore'],
+    ['coast'],
     ['landscape'],
     ['anka_lighting'],
     ['visual_light'],
@@ -167,19 +171,19 @@ try {
     assert(!/(?:SCRIPT )?ERROR:/.test(result.stderr))
   }
   // Opt in on a graphics host. Keep ordinary CI headless.
-  if (process.argv.includes('--metal')) {
-    const shots = join(run, 'vegetation')
+  if (process.argv.includes('--metal')) for (const lab of ['vegetation', 'shore', 'coast']) {
+    const shots = join(run, lab)
     mkdirSync(shots)
     const result = spawnSync(exe, [
-      '--audio-driver', 'Dummy', '--path', run, '--quit-after', '1200',
-      '--script', 'res://tests/anka_vegetation_views.gd', '--', shots,
+      '--audio-driver', 'Dummy', '--path', lab === 'coast' ? project : run, '--quit-after', '1200',
+      '--script', lab === 'coast' ? resolve('godot/tests/coast_views.gd') : `res://tests/anka_${lab}_views.gd`, '--', shots,
       '-NSAppSleepDisabled', 'YES',
     ], { encoding: 'utf8', timeout: 180000 })
     console.log(result.stdout)
     if (result.stderr) console.error(result.stderr)
     assert.equal(result.status, 0)
     assert(!result.stderr.includes('ERROR:'))
-    assert.match(result.stdout, /ANKA VEGETATION VIEWS OK/)
+    assert(result.stdout.includes(lab === 'coast' ? 'COAST VIEWS OK' : `ANKA ${lab.toUpperCase()} VIEWS OK`))
   }
 } finally {
   rmSync(run, { recursive: true, force: true })

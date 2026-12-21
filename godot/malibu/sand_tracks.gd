@@ -12,7 +12,7 @@ var latest := -100.0
 func _init():
 	marks.resize(LIMIT)
 
-func update(game, material: ShaderMaterial, dt: float):
+func update(game, material: ShaderMaterial, dt: float, people = null):
 	if game.paused: return
 	age += dt * (1.0 + 2.0*game.rain)
 	# Avoid spanning separate beaches with a single bounding box.
@@ -24,14 +24,26 @@ func update(game, material: ShaderMaterial, dt: float):
 	if game.driving or game.seated or game.boarding or game.lift>0:
 		previous=-1
 		return
-	var phase := int(game.gait*2.)
-	var changed := previous>=0 and previous!=phase and last.distance_to(game.feet)<1.
-	previous=phase
+	var continuous := last.distance_to(game.feet)<1.
 	last=game.feet
+	var road = game.road
+	var phase := int(game.gait*2.)
+	var position: Vector3
+	if people != null:
+		if not game.walking or not is_finite(road.beach_y(game.foot_s,(game.feet*road.frame(game.foot_s)).x)):
+			previous=-1
+			return
+		var shoe: Vector4 = people.planted_shoe(game.feet)
+		if shoe.w == 0.: return
+		phase = 0 if shoe.w > 0. else 1
+		position = Vector3(shoe.x,shoe.y,shoe.z)
+	else:
+		# Controller-only fixtures have no rendered skeleton.
+		position = game.feet + Vector3(.093 if phase==0 else -.093,0,-.19).rotated(Vector3.UP,game.facing)
+	var changed := previous>=0 and previous!=phase and continuous
+	previous=phase
 	if not changed or not game.walking: return
 	var side := 1. if phase==0 else -1.
-	var position: Vector3 = game.feet + Vector3(.093*side,0,-.19).rotated(Vector3.UP,game.facing)
-	var road = game.road
 	var s: float = road.project(position,game.foot_s)
 	var lateral: float = (position*road.frame(s)).x
 	var height: float = road.beach_y(s,lateral)

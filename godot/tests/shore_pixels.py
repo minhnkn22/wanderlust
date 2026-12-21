@@ -16,6 +16,13 @@ def check(enabled, control):
     failures = []
     for name, region in SAND.items():
         a, b = (report[name] for report in reports)
+        counts = a.get("shore", {})
+        if not counts.get("baked") or "shore" in b:
+            raise ValueError(f"{name} missing sand bake or invalid control")
+        for field in ("tread_relief_m", "ripple_relief_m", "deposit_layers",
+                      "deposit_slots", "deposit_plates"):
+            if not counts.get(field, 0) > 0:
+                raise ValueError(f"{name} missing {field}")
         for key in ("hour", "rain"):
             if a[key] != b[key]:
                 raise ValueError(f"{name} unmatched {key}")

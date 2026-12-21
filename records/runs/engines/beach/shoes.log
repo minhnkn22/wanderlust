@@ -1,0 +1,19 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+pf 15360.0 run=false hz=30 prints=8 expected=7.6
+pf 15360.0 run=false hz=60 prints=8 expected=7.6
+pf 15360.0 run=true hz=30 prints=15 expected=15.5
+pf 15360.0 run=true hz=60 prints=15 expected=15.5
+pf 17830.0 run=false hz=30 prints=8 expected=7.6
+pf 17830.0 run=false hz=60 prints=8 expected=7.6
+pf 17830.0 run=true hz=30 prints=15 expected=15.5
+pf 17830.0 run=true hz=60 prints=15 expected=15.5
+pm 15360.0 run=false hz=30 prints=9 expected=8.9
+pm 15360.0 run=false hz=60 prints=9 expected=8.9
+pm 15360.0 run=true hz=30 prints=15 expected=15.1
+pm 15360.0 run=true hz=60 prints=15 expected=15.1
+pm 17830.0 run=false hz=30 prints=9 expected=8.8
+pm 17830.0 run=false hz=60 prints=9 expected=8.8
+pm 17830.0 run=true hz=30 prints=15 expected=15.1
+pm 17830.0 run=true hz=60 prints=15 expected=15.1
+Shoe contacts passed 188

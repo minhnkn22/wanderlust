@@ -430,3 +430,19 @@ func transfer_pose(actor: Dictionary,motion):
 		var names: Array=LEGS[i]
 		var chain: Array=[rig.find_bone(names[0]),rig.find_bone(names[1]),rig.find_bone(names[2]),frame.z]
 		preload("plant_feet.gd").plant(rig,chain,.068*weight*pow(sin(PI*u),2))
+
+
+# Return the supporting shoe's centre on the ground plane and its side.
+# A zero side means a swing phase with no unambiguous contact.
+func planted_shoe(feet: Vector3) -> Vector4:
+	var rig: Skeleton3D = player.face.rig
+	var soles: Array[Vector3] = []
+	for leg in LEGS:
+		var ankle := rig.get_bone_global_pose(rig.find_bone(leg[2])).origin
+		var toe := rig.get_bone_global_pose(rig.find_bone(leg[2].replace("Foot","Toe0"))).origin
+		soles.append(rig.to_global(ankle.lerp(toe,.45)))
+	var lower := 0 if soles[0].y < soles[1].y else 1
+	var sole := soles[lower]
+	if sole.y > feet.y + .085 or absf(soles[0].y-soles[1].y)<.012:
+		return Vector4.ZERO
+	return Vector4(sole.x,feet.y,sole.z,-1. if lower==0 else 1.)
