@@ -96,6 +96,8 @@ try {
     ['sand_tracks'],
     ['locomotion'],
     ['contact'],
+    ['circulation'],
+    ['circulation', '--sixty'],
     ['avatars'],
     ['lamp_glow'],
     ['footing'],

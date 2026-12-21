@@ -15,3 +15,9 @@ O opens the lighting panel. Drag time to hold it and use the switch to resume. C
 The first stop test ended next to the pavement boundary. After the full suite, the test was corrected to sprint along the open road at station 16400, and rerun on the same runtime. In kerb.log the first three lines of measurements are c6889d3 and the last three are this preview. In the first 100 ms of release, travel fell from 16.7–18.6 cm to 4.3–6.1 cm. At 30, 60 and 144 fps the maximum absolute vertical camera speed over the kerb at 16872 dropped from 3.57, 7.14 and 17.14 m/s to 0.72 m/s each. These measurements describe one crossing and do not rule out camera cuts near walls or the studio.
 
 The avatar can stay on the parked roof after loading and must jump off before boarding. The pier interaction maintained 0.63 m horizontal spacing. No private screenshot is included.
+
+## Pier circulation regression
+
+Independent review found the short conversation check missed permanent gridlock. The original 30-minute replay on 05a82d5 left four walkers with zero turns and another reversing 338 times on one spot. See before-crowd.log. Walkers now reverse on arrival instead of repeatedly reversing as they walk sideways, reserve lateral room ahead and check the entire nearby group before taking a detour. A blocked walker keeps heading and idles.
+
+Run tests/circulation.gd against an isolated generated project. The 30 Hz run leaves the player away from the pier. The --sixty case puts the player in the path. Both simulate 1,800 seconds of the regular pier controller with a distant camera, excluding skinning. Each of the eight walkers turned 11–13 times, the minimum pair gap was 0.82 m and no 10 cm progress interval exceeded the normal pause by more than 0.40 seconds. These are controlled cases and do not cover arbitrary crowd layouts. Also reject out-of-bounds roof launches, show clock hold in the HUD and explain how to dismount before boarding.

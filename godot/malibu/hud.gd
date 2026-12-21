@@ -67,6 +67,7 @@ func display(g):
 		"%s   ·   %s   ·   $%.2f\n%s   ·   %.0f m"
 		% [mode, time, g.cash / 100.0, target.name, absf(target.s - g.station)]
 	)
+	if g.freeze_clock: trip.text += "   ·   Time held (O)"
 	if g.music_track or g.paused or g.music_hint_time > 0:
 		trip.text += "\n%s   ·   %d%%" % [g.MUSIC[g.music_track], roundi(g.music_volume * 100)]
 		if g.music_paused:

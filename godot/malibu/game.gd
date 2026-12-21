@@ -311,7 +311,9 @@ func door_clear(landing: Vector3) -> bool:
 
 
 func board():
-	if traversal.roof or traversal.active: return
+	if traversal.roof or traversal.active:
+		notify("Jump down before boarding · Move + Space")
+		return
 	if boarding or pickup_time > 0 or sip_time > 0:
 		return
 	if charging:

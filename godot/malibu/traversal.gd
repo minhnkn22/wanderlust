@@ -39,6 +39,7 @@ func plan(g, direction: Vector3, running: bool) -> bool:
 					hit=true
 					break
 		if hit:
+			if end.y<=at.y or end.y-at.y>2.22: return false
 			if not clear_span(g,at,end,false): return false
 			crest=end.y+.34
 			to_roof=true

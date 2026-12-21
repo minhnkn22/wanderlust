@@ -325,41 +325,46 @@ func _update_crew(actor: Dictionary, eye: Vector3, feet: Vector3, dt: float):
 		if talking:
 			angle = atan2(local.x - before.x, local.z - before.z)
 		elif actor.wait <= 0 and dt > 0:
-			var lane: float = spec.lane * spec.dir
-			if absf(local.x - lane) < 0.86:
-				var side := signf(lane - local.x) if lane != local.x else float(spec.dir)
-				lane += side * smoothstep(0, 2.5, 3 - absf(local.z - before.z)) * 1.02
-			var pace: float = spec.pace * dt
-			var dx := clampf(lane - before.x, -pace, pace)
-			var dz: float = spec.dir * sqrt(maxf(0, pace * pace - dx * dx))
+			var radius:float=session.SPACE_RADIUS if "residents" in session else .63
+			var lane:float=spec.lane*spec.dir
+			var nearby:Array[Vector3]=[]
+			if absf(local.y-before.y)<1.55 and absf(local.z-before.z)<3.:
+				nearby.append(Vector3(local.x,before.y,local.z))
+			for other in crew:
+				if other.root==node or other.root.get_parent()!=node.get_parent(): continue
+				var pos:Vector3=other.root.position
+				if absf(before.z-pos.z)<3.: nearby.append(pos)
+			var pace:float=spec.pace*dt
+			var closest:=INF
+			for pos in nearby:
+				var gap:float=absf(pos.z-before.z)
+				if gap>=closest or minf(absf(pos.x-lane),absf(pos.x-before.x))>.9: continue
+				closest=gap
+				var side:=signf(before.x-pos.x)
+				if side==0.: side=spec.dir
+				lane=lerpf(spec.lane*spec.dir,pos.x+side*(radius+.19),1.-smoothstep(.8,2.8,gap))
+			var limit:float=walk.get("halfWidth",3.42)
+			var dx:=clampf(clampf(lane,-limit,limit)-before.x,-pace*.86,pace*.86)
+			var dz:float=spec.dir*sqrt(maxf(0,pace*pace-dx*dx))
 			var next:=before+Vector3(dx,0,dz)
 			next.z=clampf(next.z,walk.min,walk.max)
-			var radius:float=session.SPACE_RADIUS if "residents" in session else .63
-			var separation:=Vector2(next.x-local.x,next.z-local.z)
-			if separation.length()<radius and absf(local.y-before.y)<1.55:
-				var side:=1. if before.x>=local.x else -1.
-				next=before+Vector3(side*pace,0,0)
-				if absf(next.x)>3.42: next=before
-			# Reserve space between walkers too. Step sideways before
-			# meeting, rather than letting two rigs pass through each other.
-			for other in crew:
-				if other==actor or not other.spec.has("lane") or other.root.get_parent()!=node.get_parent(): continue
-				var pos: Vector3=other.root.position
-				if next.distance_squared_to(pos)>=radius*radius: continue
-				var sign_x:=signf(before.x-pos.x)
-				if sign_x==0.: sign_x=signf(spec.dir)
-				var detour:=before+Vector3(sign_x*pace,0,0)
-				if absf(detour.x)<=3.42 and detour.distance_to(local)>=radius and detour.distance_to(pos)>before.distance_to(pos):
-					next=detour
-				else: next=before
+			if not clear_step(next,nearby,radius):
+				# Never accept a sidestep without checking the entire group.
+				var side:=signf(dx) if dx!=0 else float(spec.dir)
+				next=before
+				for sign_x in [side,-side]:
+					var detour:=before+Vector3(sign_x*pace,0,0)
+					if absf(detour.x)<=limit and clear_step(detour,nearby,radius):
+						next=detour
+						break
 			node.position=next
-			angle = atan2(next.x-before.x, next.z-before.z)
-			if node.position.z == walk.min or node.position.z == walk.max:
+			angle=node.rotation.y if next==before else atan2(next.x-before.x,next.z-before.z)
+			if (before.z<walk.max and next.z>=walk.max) or (before.z>walk.min and next.z<=walk.min):
 				spec.dir *= -1
 				actor.wait = spec.pause
 		node.rotation.y = lerp_angle(node.rotation.y, angle, 1 - exp(-6 * dt))
 		if node.visible:
-			_play(actor, "Idle" if talking or actor.wait > 0 else "Walk", dt, before.distance_to(node.position) / spec.scale)
+			_play(actor, "Idle" if talking or actor.wait > 0 or (dt>0 and node.position==before) else "Walk", dt, before.distance_to(node.position) / spec.scale)
 	elif node.visible:
 		if spec.get("serve", false) and "counter" in session:
 			actor.cup.visible = session.order == "paid" or (
@@ -393,3 +398,8 @@ func _update_crew(actor: Dictionary, eye: Vector3, feet: Vector3, dt: float):
 		var engage := available and (chatting or greeting)
 		var target: Vector3 = player.face.eye_center() if nearby and engage else feet
 		actor.face.sample(node,elapsed,dt,nearby,target,engage,chatting)
+
+func clear_step(point: Vector3, neighbours: Array[Vector3], radius: float) -> bool:
+	for other in neighbours:
+		if point.distance_squared_to(other)<radius*radius: return false
+	return true
