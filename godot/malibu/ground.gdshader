@@ -21,6 +21,7 @@ uniform float shoreCloud;
 #include "res://tracks.gdshaderinc"
 #include "res://relief.gdshaderinc"
 #include "res://addons/anka_world/lighting/sky.gdshaderinc"
+#include "res://addons/anka_world/environment/field.gdshaderinc"
 uniform vec3 coastSun;
 // ORTHOPHOTO
 // WAVES
@@ -38,6 +39,8 @@ void vertex(){
 }
 void fragment(){
  float stamp=0.;
+ // Sky share, canopy sun share, canopy height and ground height here.
+ vec4 env=anka_field(world);
  float beachMask = (1.-smoothstep(-16.,-7.,UV.x))*(1.-smoothstep(0.5,4.,world.y));
  // Integral periods keep the browser phase without differentiating large
  // survey coordinates. Only the beach uses the absolute XZ position.
@@ -60,6 +63,18 @@ void fragment(){
    // Match the mean tone of the road dust with the existing path scan.
    vec3 dust=texture(groundTex,fineXZ*116.).rgb*vec3(.98,1.,1.15);
    // TERRAIN
+   // Dry coastal soil is paler and less red than the path scan, bleached
+   // most where it is driven and walked on, and never one tone for long.
+   float soil=(1.-.8*exposedRock)*(1.-.7*chaparral);
+   float soilTone=dot(land,vec3(.3,.59,.11));
+   vec3 bleached=mix(vec3(soilTone),land,.6)*vec3(1.12,1.07,.98);
+   land=mix(land,bleached,soil*(.5+.4*shoulderZone));
+   // Drifts of fines and darker damp-season crust a few metres across.
+   float drift=textureLod(groundTex,fineXZ*31.,5.).g-textureLod(groundTex,fineXZ.yx*7.3+.37,4.).g;
+   land*=1.+soil*clamp(2.6*drift,-.2,.24);
+   // Leaf litter and stained soil collect under anything that shades it.
+   float litter=soil*(1.-smoothstep(.42,.92,env.x));
+   land*=mix(vec3(1.),vec3(.66,.64,.6),litter);
    // Dry ground scatters a low sun back toward the viewer a little more.
    float gain=mix(.8,.65,smoothstep(.1,.45,shoreSun.y));
    dirt=max(vec3(.002),land)*gain;
@@ -104,6 +119,8 @@ void fragment(){
      // Wet sand mirrors the sky overhead and the sun's own colour. Both
      // are already in display units, so coastGain leaves them alone.
      vec3 mirror=min(anka_sky(reflected,true),vec3(4.))*.72*fade;
+     // Under a pier or a bluff the film has less sky to mirror.
+     mirror*=.3+.7*env.x;
      mirror+=gloss*sunAccess*coastSun*(.1*pow(shiny,36.)+.13*pow(shiny,196.));
      if(washDepth>-.24){
        vec4 wash=swashEdge(damp,terrainP.xz,washDepth,washPhase,shoreClock,
@@ -120,4 +137,7 @@ void fragment(){
  }
  NORMAL=normalize(NORMAL+mat3(VIEW_MATRIX)*bump*(1.-smoothstep(158.,429.,d)));
  if(step_count>0) NORMAL=grain_normal(VERTEX,NORMAL,-.016*stamp);
+ vec2 cover=anka_field_occlusion(env.x,env.y);
+ AO=cover.x;
+ AO_LIGHT_AFFECT=cover.y;
 }

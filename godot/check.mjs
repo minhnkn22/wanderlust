@@ -61,6 +61,7 @@ try {
     'expression',
     'boarding',
     'scenery',
+    'landscape',
     'openings',
     'sand_tracks',
     'stride',
@@ -106,6 +107,9 @@ try {
     ['lamp_glow'],
     ['footing'],
     ['coast_access'],
+    ['world_study', '--capture-trial', resolve('godot/regions/malibu_study.json'), '--verify'],
+    ['anka_environment'],
+    ['landscape'],
     ['anka_lighting'],
     ['visual_light'],
     ['visual_light', '--economy'],
@@ -155,6 +159,7 @@ try {
     console.log(test, ...args, result.stdout.trim())
     if (result.stderr) console.error(result.stderr)
     assert.equal(result.status, 0)
+    if (test === 'world_study') assert.match(result.stdout, /^Study passed 18 samples$/m)
     assert(!/(?:SCRIPT )?ERROR:/.test(result.stderr))
   }
 } finally {

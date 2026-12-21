@@ -21,6 +21,10 @@ var wind_materials: Array[ShaderMaterial] = []
 var glow_materials: Array[StandardMaterial3D] = []
 var glow_nodes: Array[MeshInstance3D] = []
 var glow_level := -1.0
+# Sky visibility and canopy shade around the camera (landscape.gd). Absent
+# in fixtures that stage scenery without it; everything then reads as open.
+var landscape
+var _section := false
 const GLOW_OPACITY := 0.083
 
 # Caches exported before bake.js recorded `additive` list the pools as
@@ -53,18 +57,25 @@ func breeze(seconds: float, storm: float):
 const CANOPY := """
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert, specular_disabled;
+#include "res://addons/anka_world/environment/foliage.gdshaderinc"
 uniform sampler2D atlas : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform float cutoff;
 uniform bool palm;
 uniform float seconds;
 uniform float storm;
 varying vec3 crown_normal;
+varying vec3 place;
+varying float stem;
+varying float straw;
 void vertex() {
 	crown_normal = MODELVIEW_NORMAL_MATRIX * NORMAL;
 	// The baked vertices already use the rebased world axes. Restore
 	// the browser atlas V before weighting each blade from root to tip.
-	vec2 p = (MODEL_MATRIX * vec4(VERTEX,1.)).xz;
+	place = (MODEL_MATRIX * vec4(VERTEX,1.)).xyz;
+	vec2 p = place.xz;
 	float v = 1.-UV.y;
+	stem = 1.;
+	straw = 0.;
 	if(palm){
 		float gust=sin(.74*seconds+dot(p,vec2(.043,-.027)));
 		float tip=v*v;
@@ -74,12 +85,14 @@ void vertex() {
 	}else{
 		COLOR.rgb *= round(1.0 / COLOR.a);
 		float h=clamp((fract(v*2.)-.008)/.984,0.,1.);
+		stem = h;
 		float gust=sin(seconds*1.36+dot(p,vec2(.24,.39)));
 		float flutter=sin(seconds*3.7+dot(p,vec2(1.14,.66)));
 		float tip=h*h*(1.+storm*2.61);
 		VERTEX.x+=tip*(.055*gust+.021*sin(seconds*3.48+p.y));
 		VERTEX.z+=tip*(.037*gust+.011*flutter);
 		float grass=step(.667,UV.x)*(1.-step(.5,v));
+		straw = grass;
 		float bend=sin(seconds*.87-dot(p,vec2(.12,.054)));
 		VERTEX.xz+=grass*tip*vec2(.073,.026)*bend;
 		VERTEX.y-=grass*tip*.018*bend*bend;
@@ -89,11 +102,31 @@ void fragment() {
 	float fade = smoothstep(30.0, 149.0, length(VERTEX));
 	vec4 leaf = texture(atlas, UV, mix(-0.51, 0.14, fade));
 	ALBEDO = leaf.rgb * COLOR.rgb;
+	if(!palm){
+		// Chaparral leaves are darker and more saturated in the sun than
+		// the plates, which were lit flat for the browser. Tips catch more
+		// light than the wood below them. Cured grass stays pale straw.
+		vec3 leafy = pow(ALBEDO, vec3(1.22)) * vec3(.9,.94,.82) * (.88 + .3*stem);
+		vec3 cured = ALBEDO * vec3(1.08,1.,.8) * (.8 + .25*stem);
+		ALBEDO = mix(leafy, cured, straw);
+	}
 	if(!palm) NORMAL = normalize(crown_normal);
 	// Thin foliage transmits warm light through the blade edges.
 	BACKLIGHT = ALBEDO * vec3(.29,.34,.13) * (1.0 - .6*fade);
 	ALPHA = min(1.0, leaf.a * (1.0 + 0.24 * fade));
 	ALPHA_SCISSOR_THRESHOLD = cutoff;
+	// Cards cannot shade themselves. The environment field knows how deep
+	// under the canopy this leaf sits and how much sun reaches that far.
+	vec2 light = anka_foliage_light(place, stem, .55);
+	if(!palm){
+		// The cards cross at the stem, where a real shrub is densest.
+		float core = 1. - abs(2.*fract(UV.x*3.) - 1.);
+		light.y *= 1. - .5*core*core*(1. - .6*stem)*(1. - .6*straw);
+		light.x *= 1. - .35*core*(1. - stem);
+	}
+	vec2 cover = anka_field_occlusion(light.x, light.y);
+	AO = cover.x;
+	AO_LIGHT_AFFECT = cover.y;
 }
 """
 
@@ -143,6 +176,7 @@ func prepare_meshes(state: GLTFState):
 			if tint.v > 1.0:
 				colors[i] = tint / ceilf(tint.v)
 		arrays[Mesh.ARRAY_COLOR] = colors
+		if landscape and _section: landscape.add_cards(arrays)
 		mesh.clear()
 		mesh.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, mat)
 
@@ -168,6 +202,13 @@ func setup():
 	world.rig.merge(cabin.rig)
 	world.specs.merge(cabin.specs)
 	terrain.shader = load("res://ground.gdshader")
+	apron.shader = load("res://apron.gdshader")
+	if ResourceLoader.exists("res://landscape.gd"):
+		landscape = load("res://landscape.gd").new()
+		add_child(landscape)
+		landscape.setup(OS.get_cmdline_user_args().has("--economy"))
+		landscape.bind(terrain)
+		landscape.bind(apron)
 	# Browser TextureLoader flips the scan rows before upload.
 	terrain.set_shader_parameter("beach",texture("coast_sand_02.webp", true))
 	terrain.set_shader_parameter("beachN",texture("coast_sand_02_n.webp", true))
@@ -180,7 +221,6 @@ func setup():
 	facade.set_shader_parameter("roomA", texture("kiara_interior.webp", true))
 	facade.set_shader_parameter("roomB", texture("lythwood_lounge.webp", true))
 	facade.set_shader_parameter("surroundings", texture("illovo_beach_balcony.webp", true))
-	apron.shader = load("res://apron.gdshader")
 	apron.set_shader_parameter("cement",texture("brushed_concrete_diff.webp"))
 	apron.set_shader_parameter("bitumen",texture("asphalt.webp"))
 	for row in world.parts:
@@ -204,6 +244,7 @@ func surface(mat):
 		finish.set_shader_parameter("aggregate", texture(spec.map if spec.map else "asphalt.webp"))
 		finish.set_shader_parameter("binder", texture("asphalt.webp"))
 		paving.append(finish)
+		if landscape: landscape.bind(finish)
 		materials[key] = finish
 		return finish
 	var palm: bool = spec.map != null and spec.vertex and spec.alpha == .31 and not spec.unlit
@@ -213,6 +254,7 @@ func surface(mat):
 		leaves.shader = canopy_shader
 		leaves.set_shader_parameter("palm",palm)
 		wind_materials.append(leaves)
+		if landscape: landscape.bind(leaves)
 		leaves.set_shader_parameter("atlas", texture(spec.map, false, true))
 		leaves.set_shader_parameter("cutoff", spec.alpha)
 		materials[key] = leaves
@@ -284,7 +326,11 @@ func surface(mat):
 		mat.emission = Color.html(spec.emission)
 		mat.emission_energy_multiplier = spec.power
 	materials[key] = mat
-	return mat
+	# Opaque parts of the place itself stand in its sky and canopy shade.
+	# The reef scan is relit every frame through its standard material.
+	if landscape and _section and spec.kind in ["solid", "wall"] and not spec.unlit and not spec.transparent:
+		materials[key] = landscape.grounded(mat)
+	return materials[key]
 
 func model(id: String) -> Node3D:
 	var doc = GLTFDocument.new()
@@ -297,12 +343,14 @@ func model(id: String) -> Node3D:
 	# Drop the source GLB before preparing and packing the decoded meshes.
 	var err = doc.append_from_buffer(FileAccess.get_file_as_bytes(DATA+id+".glb.bin"), "", state, flags)
 	assert(err == OK, id)
+	_section = tiles.has(id)
 	prepare_meshes(state)
 	var root = doc.generate_scene(state)
 	state = null # Release import arrays before decoding surface textures.
 	root.name = id
 	for node in root.find_children("*","MeshInstance3D",true,false):
 		register_part(node)
+		if landscape and _section: survey(root, node)
 		for i in node.mesh.get_surface_count():
 			var mat = node.mesh.surface_get_material(i)
 			if mat:
@@ -325,6 +373,27 @@ func model(id: String) -> Node3D:
 					glow_nodes.append(node)
 					glow_level = -1.0
 	return root
+
+# Tell the environment field what this baked mesh is. Sections sit at the
+# scene origin, so a node's place under its section root is its world place.
+func survey(root: Node3D, node: MeshInstance3D):
+	var mat = node.mesh.surface_get_material(0)
+	var spec = world.specs.get(mat.resource_name) if mat else null
+	if not spec: return
+	var at := node.transform
+	var parent := node.get_parent()
+	while parent != root:
+		at = parent.transform * at
+		parent = parent.get_parent()
+	landscape.add_mesh(node.mesh, at, landscape.role(spec, is_canopy(spec)))
+
+func environment_sync(camera: Camera3D, light):
+	# The same share of the solar disc the light rig gives its sun.
+	var open: float = (1.0 - light.cover) * (1.0 - light.cover)
+	if landscape: landscape.sync(camera, light.sun_direction, open)
+
+func environment_settling() -> bool:
+	return landscape != null and landscape.settling()
 
 func stream(eye: Vector3, instant=false):
 	if all_sections.is_empty():

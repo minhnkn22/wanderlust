@@ -1,0 +1,13 @@
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 (Apple8)
+
+plain settled in 18 frames
+plain wall [0.52978515625, 0.603515625, 0.7099609375, 0.82177734375, 0.9130859375] inside 0.100 roofed 0.644 wire 1.000 shrub 0.300 lee 0.425 lit 1.000 tree 0.559 thicket 0.300/0.279
+plain re-centred wall [0.52978515625, 0.603515625, 0.7099609375, 0.82177734375, 0.9130859375] inside 0.100 roofed 0.644 wire 1.000 shrub 0.300 lee 0.425 lit 1.000 tree 0.559 thicket 0.300/0.279
+plain level 0, 1024 texels at 0.188 m, ms per pass (24 copies over 1.28 idle): { "ground": 0.43, "top": 0.45, "under": 0.46, "joined": 0.43, "resolved": 5.05 }
+plain level 1, 512 texels at 2.000 m, ms per pass (24 copies over 1.28 idle): { "ground": 0.22, "top": 0.22, "under": 0.21, "joined": 0.11, "resolved": 0.71 }
+terrace settled in 13 frames
+terrace wall [0.59423828125, 0.61572265625, 0.65576171875, 0.8115234375, 0.923828125] inside 0.100 roofed 0.538 wire 0.999 shrub 0.300 lee 0.324 lit 1.000 tree 0.677 thicket 0.300/0.198
+terrace re-centred wall [0.59423828125, 0.61572265625, 0.65576171875, 0.8115234375, 0.923828125] inside 0.100 roofed 0.538 wire 0.999 shrub 0.300 lee 0.324 lit 1.000 tree 0.677 thicket 0.300/0.198
+terrace level 0, 512 texels at 0.250 m, ms per pass (24 copies over 1.32 idle): { "ground": 0.23, "top": 0.22, "under": 0.21, "joined": 0.12, "resolved": 1.32 }
+terrace level 1, 256 texels at 3.000 m, ms per pass (24 copies over 1.32 idle): { "ground": 0.19, "top": 0.19, "under": 0.19, "joined": 0.06, "resolved": 0.36 }
+anka environment views passed

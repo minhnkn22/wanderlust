@@ -1,4 +1,6 @@
 extends Node3D
+const CaptureLab = preload("res://addons/anka_world/lab/capture.gd")
+var offscreen_capture := false
 const FrameLab = preload("res://addons/anka_world/lab/frame.gd")
 const DATA = "res://data/"
 var scenery = preload("res://scenery.gd").new()
@@ -25,6 +27,12 @@ var blink_clock := 0.0
 func _ready():
 	var args = OS.get_cmdline_user_args()
 	capture = args.has("--capture")
+	offscreen_capture = capture and args.has("--offscreen")
+	if offscreen_capture:
+		# Wait until the scene tree is ready before changing viewport.
+		await get_tree().process_frame
+		var target := CaptureLab.attach(get_tree().root)
+		reparent(target, false)
 	add_child(lead)
 	add_child(scenery)
 	scenery.setup()
@@ -118,6 +126,7 @@ func sync_world(dt,instant):
 	pacific.sound.speed = abs(game.speed)
 	pacific.sound.aperture = game.aperture
 	pacific.update_world(game.camera,game.hour,game.rain)
+	scenery.environment_sync(game.camera, pacific.rig)
 	coachwork.weather(pacific.daylight, game.rain)
 	scenery.breeze(pacific.clock,game.rain)
 	if game.road.home.indoors(eye): pacific.drops.visible=false
@@ -167,10 +176,29 @@ func capture_all(dir):
 			else: camera.rotation = scenery.vector(v.angle)
 			camera.fov = v.fov
 		sync_world(.016,true)
+		# Resolve the canopy field before reading a fixed pose.
+		for i in 90:
+			if not scenery.environment_settling(): break
+			if offscreen_capture:
+				await CaptureLab.draw(get_tree())
+			else:
+				await RenderingServer.frame_post_draw
+			scenery.environment_sync(camera, pacific.rig)
+		if scenery.environment_settling():
+			push_error("Unresolved environment at "+v.id)
+			get_tree().quit(1)
+			return
 		for i in 5:
-			await RenderingServer.frame_post_draw
+			if offscreen_capture:
+				await CaptureLab.draw(get_tree())
+			else:
+				await RenderingServer.frame_post_draw
 		var viewport = get_viewport()
 		var image = viewport.get_texture().get_image()
+		if image == null or image.is_empty():
+			push_error("Missing render for "+v.id)
+			get_tree().quit(1)
+			return
 		var file = dir.path_join(v.id+".png")
 		var result = image.save_png(file)
 		if result != OK:
