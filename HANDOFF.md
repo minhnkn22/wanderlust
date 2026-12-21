@@ -2,7 +2,7 @@
 
 ## Road wheels · 21 December 2026
 
-[Wheel rendering](docs/godot-tyres.md) follows the simulated turn, uses both rolling radii and keeps tyre shadows on the ground. Six Metal views and 192 component transforms checked. Manual driving feel still requires owner assessment.
+[Wheel rendering](docs/godot-tyres.md) follows the simulated turn, uses both rolling radii and keeps tyre shadows on the ground. Runtime 8017dbc passed 41 native entries, six wheel views, the assisted pier arrival and 15 packaged views. Independent review prompted a steering limit at assisted stops. Manual driving feel still requires owner assessment.
 
 ## Third playtest · 21 December 2026
 

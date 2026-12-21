@@ -44,3 +44,12 @@ turn past the physical steering limit. Clamp only the displayed central
 angle before solving the two wheel angles. Both directions held the model
 limit with 1.28 and 1.55 rad inputs in the focused test. The assist path
 and motion simulation are unchanged.
+
+## Final runtime 8017dbc
+
+Rebuilt the signed macOS app after bounding assist. Repeated the 15 packaged
+views, six wheel captures and assisted approach to a full stop at the pier.
+The additional sine check verifies spin direction as well as magnitude.
+The browser's arcade handbrake and slide effects are out of scope. Parking
+still needs a separate comparison of actual tyre paths with the displayed
+steering geometry because the controller rotates around mid-wheelbase.

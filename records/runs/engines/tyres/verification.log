@@ -29,3 +29,21 @@ Solo repeat
 SUMMARY {"body_pitch_rad":{"cv":5.0851,"max":0.0217,"mean":0.0033,"min":-0.0231,"n":459},"body_roll_rad":{"cv":26.1757,"max":0.0619,"mean":-0.0007,"min":-0.0529,"n":459},"car_yaw_vs_camera_rad":{"cv":13.5879,"max":0.0702,"mean":0.0018,"min":-0.1123,"n":459},"end_speed":13.57,"fov":{"cv":0.0256,"max":66.7468,"mean":64.2404,"min":61.0,"n":459},"fps_cap":40,"frame_ms":{"max":148.33,"p50":25.0,"p95":26.67},"frame_travel_over_speed":{"cv":0.0012,"max":0.9984,"mean":0.9969,"min":0.9939,"n":96},"frames":459,"mode":"drive","over_50ms":[[6.16,148.3]],"top_speed":41.05,"who":"pf"}
 WARNING: 12 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2536)
+Final runtime 8017dbc, signed spin check run separately
+494e679329959552ca27fb92cdac9c46a5a06d21cddf8b017622deb794e6211b  MalibuOne.zip
+Wheel transforms 192. Both locks, straight, shallow, forward, reverse, stopped and five suspension-independent patches passed
+Assisted stop lock held in both directions
+Manual turn input -1.0 yaw 0.16861486434937
+Manual turn input 1.0 yaw -0.16861486434937
+1_0 calls 1898
+1_1 calls 1898
+1_-1 calls 1898
+4_0 calls 1192
+4_1 calls 1194
+4_-1 calls 1195
+15800 station=15809.2066165541 yaw=1.45520055294037
+16100 station=16113.1073107721 yaw=1.45702302455902
+16600 station=16606.486845957 yaw=1.60013103485107
+16800 station=16815.2868165166 yaw=1.68295121192932
+bench local contrast 100.2
+front local contrast 60.5

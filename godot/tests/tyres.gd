@@ -44,6 +44,7 @@ func run():
 						assert(absf(centre+g.route.vehicle.axle/tan(angle))<.001)
 					else: assert(axle.is_equal_approx(Vector3.RIGHT))
 					assert(absf(local.basis.y.y-cos(distance/spec.radius))<.00001)
+					assert(absf(local.basis.z.y-sin(distance/spec.radius))<.00001)
 					count+=1
 			assert(wheels==4)
 	print("Wheel transforms ",count,". Both locks, straight, shallow, forward, reverse, stopped and five suspension-independent patches passed")
