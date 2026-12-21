@@ -4,6 +4,8 @@
 
 Branch `fix/golden-slice-playtest`, not pushed, no package yet. A MacBook Air M2 playtest of Studio-627598e reported 2000s driving feel, sunk feet, limping, broken running and jumping and an orange pool on the road near station 16872. [All four causes were reproduced on Metal and fixed](docs/godot-motion-feel.md): lamp washes drawn opaque by day, one sidewalk height against a slab drawn at three, a 60 Hz step drawn at display rate, and instant walking, turning and jumping. The car body now pitches and rolls, the chase camera trails, and a kerb touch scrapes instead of stopping. The build bakes a footing grid from the section meshes. The native suite passed in full with four new checks. Browser edition and version 1 saves unchanged.
 
+The review also caught a parallel kerb impact that could make speed and suspension non-finite. The corrected calculation passes the headless locomotion regression.
+
 Open: the car still ignores drawn ground height on the sidewalk and the pier lot, low drawn objects have no collision, one 110 to 147 ms frame follows every launch, and asphalt is about 2.4 times darker than a midday reference photograph. No matched browser capture or video was reviewed in this pass. Next step: four wheel samples from the footing grid into `chassis.gd`.
 
 ## A Day in Malibu · Carbon Beach Studio · 21 December

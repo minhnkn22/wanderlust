@@ -39,7 +39,9 @@ Reusable modules. None holds a place name, station or array index.
   widens up to 6° with speed, as in `play.js`.
 - `Game.glance`: a shallow touch on the kerb line or rail slides the car
   along the road. The whole turn costs cos(a)·(1 − 0.45·sin(a)) of the
-  speed once, at any frame rate. A post standing in from the edge shoves the
+  speed once, at any frame rate. Clamp the forward dot to [−1, 1] before
+  deriving the angle because rounding on a parallel scrape can otherwise
+  invalidate both speed and suspension. A post standing in from the edge shoves the
   car up to 0.3 m toward the road at a further cost. A square hit, a crawl
   and the assisted driver still stop.
 - `godot/footing.gd` (build tool) and `Road.footing_y`: the build decodes

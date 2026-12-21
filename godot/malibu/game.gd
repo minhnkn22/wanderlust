@@ -611,7 +611,8 @@ func glance(dt: float) -> Transform3D:
 	if assist or absf(speed) < 1.5:
 		return car.transform
 	var tangent := -road.frame(station).basis.z
-	var along := (Motor.forward(heading) * signf(speed)).dot(tangent)
+	# Parallel unit vectors can round just beyond the domain of the square root.
+	var along := clampf((Motor.forward(heading) * signf(speed)).dot(tangent), -1.0, 1.0)
 	if absf(along) < 0.5:
 		return car.transform
 	var bite := sqrt(1.0 - along * along)

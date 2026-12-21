@@ -385,6 +385,19 @@ func strike(angle: float) -> Dictionary:
 
 
 func contact():
+	# Exactly parallel contact can round the forward dot above one on
+	# single-precision builds, poisoning speed and both springs.
+	g.preset(3)
+	for actor in g.traffic:
+		actor.visible = false
+	g.station = 15120.1
+	g.car.transform = g.road.pose(g.station, 7.98)
+	g.heading = g.car.rotation.y
+	g.speed = 24.0
+	g.drive(1.0 / 60, 1.0, 0.0, false, 40.0)
+	check(is_finite(g.speed) and is_finite(g.chassis.roll_rate) and is_finite(g.chassis.pitch_rate),
+		"parallel kerb contact corrupted speed or suspension")
+
 	var graze := strike(0.12)
 	# This run also meets a post standing in from the edge near 16430.
 	check(graze.struck >= 3, "the car never touched the edge")
