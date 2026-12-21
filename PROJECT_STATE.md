@@ -2,7 +2,7 @@
 
 ## Atmospheric lighting · 21 December 2026
 
-[M2](docs/godot-photoreal-light.md) adopts the Anka World atmosphere candidate, native AgX, shared sky and water lighting and relit cloud panoramas. Keep the engine and game draft stack in dependency order. Browser appearance is historical only. Low-sun shadows and distant wall visibility require follow-up.
+[M2](docs/godot-photoreal-light.md) adopts the Anka World atmosphere candidate, native AgX, shared sky and water lighting and relit cloud panoramas. Keep the engine and game draft stack in dependency order. Browser appearance is historical only. 44 native checks, 15 packaged views, sampled drive and the direct shadow control passed. Historical bench contrast and ridge visibility checks remain open.
 
 ## Engine landing order · 21 December 2026
 

@@ -121,3 +121,27 @@ not absolute fidelity. The old low_sun.py rail contrast check still fails
 (19.8 vs 45 minimum). Forecourt contrast is 36.3 vs 30 minimum. The bench
 needs a physical shadow study. A flat band across the bottom of the pier
 study and the small ridge visibility losses are present on both builds.
+
+## Final checks and interpretation
+
+44 headless entries passed, including the two-region atmosphere test,
+both graphics modes and old-save restoration. The sampled Metal drive
+reached the pier and stopped. See [integrated results](../records/runs/engines/photoreal-light/integration.log).
+The second shoreline run passed all existing colour and motion thresholds
+against the native frames. Neither this nor still captures establish smooth
+performance. The separate ridge visibility check is still open.
+
+For the low-sun study, run godot/tests/sun_occlusion.gd with --capture-trial
+and an existing output directory after the Godot argument separator.
+Run python3 godot/tests/sun_occlusion.py with the packaged views and
+the control directory. It switches only the sun shadow map on, off and on.
+The bench's shaded patch darkened by 67.1 display levels versus 13.0 in
+the adjacent patch. Forecourt values were 22.5 and 4.5. Both frames
+repeated exactly in the measured regions. A deliberately identical
+on/off pair failed. This isolates actual shadowing while preserving the
+old low-sun contrast failure for further evaluation.
+
+The post-handoff check against [Hillaire's Earth setup](https://github.com/sebh/UnrealEngineSkyAtmosphere/blob/183ead5bdacc701b3b626347a680a2f3cd3d4fbd/Application/SkyAtmosphereCommon.cpp#L17-L47)
+confirmed the Rayleigh and ozone RGB coefficients, planet radius and
+Rayleigh and Mie scale heights. These are Earth model defaults, not
+local atmospheric observations. No external implementation was imported.

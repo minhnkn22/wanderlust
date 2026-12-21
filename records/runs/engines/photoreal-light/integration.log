@@ -1,0 +1,15 @@
+Signed integrated 8ac3f69 engine, 15 views. 44 native checks passed.
+0b5059e2ace924bd781e98d032bcbe2f39f31cbd21048d5b2c99c7ae5c30fade  MalibuOne.zip
+anka lighting ok
+80 arrivals including changes of direction
+Cross-process auto true · manual true
+front shadows=true direction=(-0.992775, 0.104816, 0.058409) energy=1.74744153022766
+bench shadows=true direction=(-0.991445, 0.108162, 0.073062) energy=1.92523860931396
+bench shadow reduction in display codes: lit 13.0, shaded 67.1
+front shadow reduction in display codes: lit 4.5, shaded 22.5
+pier { "frames": 120, "median_ms": 16.274, "p95_ms": 17.75, "max_ms": 18.994, "tiles": 60, "calls": 1145, "primitives": 2792719, "texture_bytes": 434846464, "edge": 1.97, "water": 1.99, "sand": 1.28, &"motion": 24.48, &"reference_motion": 24.18, &"return_edge": 1.8 }
+carbon { "frames": 120, "median_ms": 11.762, "p95_ms": 13.138, "max_ms": 34.592, "tiles": 59, "calls": 807, "primitives": 2160326, "texture_bytes": 434846464, "edge": 1.74, "water": 2.55, "sand": 1.6, &"motion": 22.04, &"reference_motion": 21.78, &"return_edge": 1.72 }
+15800 station=15809.2066165541 yaw=1.45520055294037
+16100 station=16113.1073107721 yaw=1.45702302455902
+16600 station=16606.486845957 yaw=1.60013103485107
+16800 station=16815.2868165166 yaw=1.68295121192932
