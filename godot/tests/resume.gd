@@ -25,7 +25,7 @@ func test():
 		g.rain = 0.35
 		g.press(KEY_G)
 		for i in 730:
-			g._physics_process(DT)
+			g._process(DT)
 			if g.save_timer == 0:
 				break
 		if g.save_timer != 0:

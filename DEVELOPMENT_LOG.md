@@ -1,5 +1,13 @@
 # Wanderlust development log
 
+## Golden slice playtest · motion, contact and light · 21 December 2026
+
+A hands-on pass after the MacBook Air report on Studio-627598e. Reproduced on the Mac mini M2 with real key events at capped frame rates rather than fixed 60 Hz samples: 20 clip changes in 1.9 s of steady walking at 55 fps, run speed between 3.98 and 8.03 m/s frame to frame, a 3.14 rad turn in one frame, and a rigid car that stopped dead from 34 m/s on the kerb line. The orange pool was 86 additive lamp washes exported without a blend mode. The sunk feet were a 7.1 cm rule under a 10.4 cm slab, and up to 21 cm on the ocean sidewalk.
+
+Fixed in shared modules: `stride.gd` and `chassis.gd` port the browser's own constants, `Game.advance` replaces the physics tick, `godot/footing.gd` bakes the drawn walking surface at build time, and lamp washes are additive and night-only. After: no clip change in steady walking, run spread 0.0003, 0.133 rad a frame, jump 0.41 m standing and 0.52 m running with a crouch and tuck, a 7° kerb graze costs about 6% of speed. 1,500 probed foot positions: none under the drawn surface. `node godot/check.mjs` passed in full with `locomotion`, `avatars`, `lamp_glow` and `footing` added. Decisions, limits, real-photo proxies and unresolved items are in [the pass notes](docs/godot-motion-feel.md); evidence in `records/runs/engines/golden-slice-motion`.
+
+Not done: car ride height on drawn ground, collision for low objects, the launch hitch, a matched browser capture, any review of driving footage. Not pushed, at the coordinator's instruction.
+
 ## A Day in Malibu · Carbon Beach Studio · 21 December
 
 [Home preview 627598e](docs/beachfront-home.md) lives in `~/Wanderlust-native/Studio-627598e`. Use 6 for a fresh morning or park at The dune trail and walk in. The furnished apartment uses real connected terrain, a working bathroom mirror, automatic entry, switches and two usable seats. Kitchen, shower, WC and sleep actions update state immediately. The native suite and cross-process home saves passed. Opus cleared the runtime. There was a Metal timeout on the wet drive. Prioritize continuous frame pacing, smoother entry and physical routines. Continue the active 90-minute sweep against the [golden slice brief](docs/golden-slice.md), preserving the working browser edition.

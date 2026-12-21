@@ -23,6 +23,7 @@ var yaw: float
 var stand: float
 var opening: float
 var approaching := false
+var ground := NAN
 
 
 func _init(game, data: Dictionary):
@@ -89,7 +90,14 @@ func walk_in(game, time: float) -> void:
 		yaw = lerp_angle(yaw, angle, weight)
 		point += delta * clampf((distance - s) / maxf(0.001, meters), 0, 1)
 		s += meters
-	point.y = game.road.floor_y(point, game.station)
+
+
+# The floor under the body, eased across a kerb or a road edge so the door
+# step never reads as a jump. The landing often straddles such an edge.
+func floor_under(game, dt: float) -> float:
+	var target: float = game.road.floor_y(point, game.station)
+	ground = target if is_nan(ground) or dt <= 0 else lerpf(ground, target, 1.0 - exp(-12.0 * dt))
+	return ground
 
 
 func advance(game, dt: float) -> bool:
@@ -106,7 +114,7 @@ func advance(game, dt: float) -> bool:
 	yaw = lerpf(a[2], b[2], t)
 	stand = lerpf(a[3], b[3], t)
 	opening = lerpf(a[4], b[4], t)
-	point.y = lerpf(point.y, game.road.floor_y(point, game.station), stand)
+	var seat := point.y
 	approaching = elapsed < span
 	if enter and elapsed < pre:
 		var target := yaw
@@ -116,6 +124,7 @@ func advance(game, dt: float) -> bool:
 		yaw = lerp_angle(yaw, target, smoothstep(span, pre, elapsed))
 	elif not enter and step == 1:
 		yaw = lerp_angle(yaw, game.facing-game.car.rotation.y, smoothstep(clip.duration, clip.duration+ALIGN, elapsed))
+	point.y = lerpf(seat, floor_under(game, dt), stand)
 	return elapsed >= span + ALIGN + clip.duration
 
 

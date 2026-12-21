@@ -42,7 +42,7 @@ func reset():
 	tick = 0
 
 
-# Same signed S/W and A/D inputs as game._physics_process. Coast between taps.
+# Same signed S/W and A/D inputs as game._process. Coast between taps.
 func drive():
 	tick += 1
 	var pedal := -1 if tick <= 15 or tick % 3 == 0 else 0

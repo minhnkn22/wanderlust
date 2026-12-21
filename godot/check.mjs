@@ -32,6 +32,7 @@ try {
       p.endsWith('cockpit.glb.bin') ||
       p.endsWith('cabin.json') ||
       p.includes('/beach') ||
+      p.includes('/footing') ||
       p.includes('people-'),
   })
   // Exercise the same scripts as the current checkout even when the
@@ -57,6 +58,8 @@ try {
     'scenery',
     'openings',
     'sand_tracks',
+    'stride',
+    'chassis',
   ])
     cpSync('godot/malibu/' + module + '.gd', join(run, module + '.gd'))
   // The tests load these shaders at res:// as well as res://malibu/.
@@ -90,6 +93,10 @@ try {
     ['interior_light'],
     ['openings'],
     ['sand_tracks'],
+    ['locomotion'],
+    ['avatars'],
+    ['lamp_glow'],
+    ['footing'],
     ['coast_access'],
     ['visual_light'],
     ['visual_light', '--economy'],

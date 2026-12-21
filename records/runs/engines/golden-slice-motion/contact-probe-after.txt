@@ -1,0 +1,25 @@
+{  }
+0 multimeshes
+1369 candidate meshes
+1500 samples · sunk below visible surface 0 · floating over 6 cm 0
+apron/surface42 x=6.0 worst gap [0.015, 15444]
+apron/surface42 x=6.9 worst gap [0.015, 15444]
+apron/surface42 x=7.6 worst gap [0.015, 15444]
+apron/surface42 x=8.6 worst gap [0.015, 15444]
+road/surface35 x=-1.5 worst gap [0.019, 17974]
+road/surface35 x=-4.4 worst gap [0.019, 17974]
+road/surface35 x=-6.0 worst gap [0.019, 17974]
+road/surface35 x=0.0 worst gap [0.019, 17974]
+road/surface35 x=1.5 worst gap [0.019, 17974]
+road/surface35 x=4.4 worst gap [0.019, 17974]
+road/surface35 x=6.0 worst gap [0.019, 17974]
+solid/surface92 x=-7.4 worst gap [0.034, 17491]
+solid/surface92 x=-8.6 worst gap [0.034, 17491]
+solid/surface92 x=6.9 worst gap [0.034, 17491]
+solid/surface92 x=7.6 worst gap [0.034, 17491]
+solid/surface92 x=8.6 worst gap [0.034, 17491]
+terrain/surface106 x=-7.4 worst gap [0.0, 15283]
+terrain/surface106 x=-8.6 worst gap [0.0, 15283]
+terrain/surface106 x=6.9 worst gap [0.019, 15467]
+terrain/surface106 x=7.6 worst gap [0.019, 15467]
+terrain/surface106 x=8.6 worst gap [0.019, 15467]

@@ -5,6 +5,11 @@ const Motor = preload("motor.gd")
 const Flow = preload("flow.gd")
 const Hud = preload("hud.gd")
 const Wipers = preload("wipers.gd")
+const Stride = preload("stride.gd")
+const Chassis = preload("chassis.gd")
+# A long frame advances this much at most. The rest of a stall is dropped
+# so traffic, needs and the car never jump ahead of what was drawn.
+const MAX_FRAME := 0.1
 
 var boarding: Boarding
 var withdrawal_look := Vector2.ZERO
@@ -106,6 +111,11 @@ var view := 0
 var stand_at := Vector3.ZERO
 var lift := 0.0
 var vertical := 0.0
+# Momentum, body motion and camera lag are transient. They restart at
+# rest on a preset or a loaded trip and never enter the v1 save.
+var foot := Stride.new()
+var chassis := Chassis.new()
+var trail := 0.0
 var route: Dictionary
 var road: Road
 var flow := Flow.new()
@@ -131,6 +141,8 @@ func setup(layout: Dictionary):
 	road = Road.new(route)
 	board_clip = JSON.parse_string(FileAccess.get_file_as_string("res://data/people-boarding.json"))
 	counter = JSON.parse_string(FileAccess.get_file_as_string("res://data/people-counter.json"))
+	# Simulate before main.gd poses the world for the same frame.
+	process_priority = -10
 	add_child(car)
 	add_child(camera)
 	camera.near = 0.04
@@ -192,6 +204,9 @@ func preset(index: int):
 	gait = 0
 	lift = 0
 	vertical = 0
+	foot.reset()
+	chassis.reset()
+	trail = 0
 	feet = Road.local_point(car.transform, route.vehicle.landing)
 	yaw = 0
 	pitch = 0
@@ -283,8 +298,9 @@ func board():
 	if charging:
 		notify("Charging · E to unplug")
 		return
-	if seated or lift > 0 or vertical > 0:
+	if seated or lift > 0 or vertical > 0 or foot.state != Stride.READY:
 		return
+	foot.reset()
 	var motion := Boarding.new(self, board_clip)
 	if driving:
 		if absf(speed) > 0.8:
@@ -360,6 +376,7 @@ func sit(seat: Dictionary):
 	pitch = -0.15
 	walking = false
 	seated = true
+	foot.reset()
 
 
 func interaction() -> String:
@@ -564,11 +581,14 @@ func drive(dt: float, pedal: float, turn: float, hand: bool, cap: float):
 		Motor.cruise(self, dt, cap) if assist else Motor.manual(self, dt, pedal, turn, hand)
 	)
 	if not road.body_clear(proposed, station):
-		speed = 0
-		assist = false
-		heading = car.rotation.y
-		notify("Path blocked · R to reset")
-		return
+		proposed = glance(dt)
+		if proposed == car.transform:
+			speed = 0
+			assist = false
+			heading = car.rotation.y
+			thrust = 0
+			notify("Path blocked · R to reset")
+			return
 	for actor in traffic:
 		if actor.visible and Flow.overlaps(actor.transform, proposed):
 			speed = 0
@@ -584,21 +604,64 @@ func drive(dt: float, pedal: float, turn: float, hand: bool, cap: float):
 		destination = "shop" if destination == "pier" else "pier"
 
 
+# A shallow touch on the kerb line or rail deflects the car along the road
+# and costs speed in proportion to the angle. Only a square hit, a crawl or
+# the assisted driver stops dead. Returns the present pose when it cannot slide.
+func glance(dt: float) -> Transform3D:
+	if assist or absf(speed) < 1.5:
+		return car.transform
+	var tangent := -road.frame(station).basis.z
+	var along := (Motor.forward(heading) * signf(speed)).dot(tangent)
+	if absf(along) < 0.5:
+		return car.transform
+	var bite := sqrt(1.0 - along * along)
+	# Speed is lost as the nose comes round, in proportion to the angle
+	# removed this step. The whole turn costs cos(a) * (1 - 0.45 sin(a))
+	# once, at any frame rate, instead of that much on every frame of contact.
+	var angle := asin(bite)
+	var eased := maxf(0.0, angle - 2.4 * dt)
+	var cost := (cos(angle) * (1.0 - 0.45 * bite)) / (cos(eased) * (1.0 - 0.45 * sin(eased)))
+	var way := tangent * signf(along)
+	var aim := atan2(-way.x, -way.z) + (PI if speed < 0 else 0.0)
+	var yaw := car.rotation.y
+	var origin := car.position + way * absf(speed * along) * dt
+	var here := road.frame(station)
+	var inward := -here.basis.x * signf((car.position * here).x)
+	# A post or wall end standing in from the edge shoves the car toward
+	# the road and costs more speed. Nothing clear within 0.3 m is a crash.
+	for shove in [0.0, 0.12, 0.3]:
+		for turn in [yaw + clampf(angle_difference(yaw, aim), -2.4 * dt, 2.4 * dt), yaw]:
+			var slide := Transform3D(Basis(Vector3.UP, turn), origin + inward * shove)
+			if road.body_clear(slide, station):
+				# The outside springs take the blow and the nose dips. A body
+				# that cannot turn yet scrapes instead.
+				var kept := cost if turn != yaw else 1.0 - 1.5 * bite * dt
+				bite = minf(1.0, bite + 2.0 * shove)
+				chassis.roll_rate += signf(angle_difference(aim, yaw) + 0.0001 * inward.dot(here.basis.x)) * bite * 66.0 * dt
+				chassis.pitch_rate -= bite * 30.0 * dt
+				speed *= kept * (1.0 - 1.2 * shove)
+				heading = turn
+				slide_reset()
+				return slide
+	return car.transform
+
+
+func slide_reset():
+	slide = 0.0
+	thrust = 0.0
+
+
 func walk(dt: float, f: float, right: float, run: bool):
 	walking = false
-	running = false
 	if seated:
+		running = false
 		return
-	if lift > 0 or vertical > 0:
-		vertical -= 9.81 * dt
-		lift = maxf(0, lift + vertical * dt)
-		if lift == 0:
-			vertical = 0
 	var pace := 1.14 if energy < 8 else 1.48
 	if run and food > 0 and water > 0 and energy > 7:
 		pace = 4.38
-	var motion := Vector3(right, 0, -f).normalized().rotated(Vector3.UP, yaw) * dt * pace
+	var motion := foot.move(yaw, f, right, pace * (1.0 - 0.2 * minf(1.0, foot.load)), dt)
 	var start := feet
+	var ground := road.floor_y(feet, foot_s)
 	if clear_foot(feet + motion):
 		feet += motion
 	elif not motion.is_zero_approx():
@@ -611,13 +674,24 @@ func walk(dt: float, f: float, right: float, run: bool):
 			if clear_foot(feet + part):
 				feet += part
 	var delta := feet - start
+	delta.y = 0
+	foot.moved(delta, dt)
+	running = foot.jogging
 	if delta.length_squared() > 0.00000001:
 		walking = true
-		running = pace > 2.6
-		gait = fposmod(gait + delta.length() / (3.02 if running else 1.47), 1)
-		facing = atan2(-delta.x, -delta.z)
+		# Legs hold their pose in the air. Only ground contact advances a step.
+		if not foot.air:
+			gait = fposmod(gait + delta.length() / (3.02 if running else 1.47), 1)
+		facing = foot.turn(facing, delta, dt)
 		foot_s = road.project(feet, foot_s)
-	feet.y = road.floor_y(feet, foot_s) + lift
+	var floor := road.floor_y(feet, foot_s)
+	# Height is stored above the ground. Keep the arc when the ground steps.
+	if foot.air:
+		lift = maxf(0, lift - (floor - ground))
+	var hop := foot.leap(lift, vertical, dt)
+	lift = hop.x
+	vertical = hop.y
+	feet.y = floor + lift + foot.climb(floor - ground, dt)
 
 
 # Walk the last step into the same pose used to solve the receiving arm.
@@ -625,6 +699,7 @@ func walk(dt: float, f: float, right: float, run: bool):
 func collect(dt: float):
 	var target: Vector3 = road.shop * Road.vector(counter.position)
 	var before := feet
+	foot.reset()
 	feet = feet.move_toward(target, dt * 1.48)
 	walking = before != feet
 	running = false
@@ -686,12 +761,18 @@ func step(dt: float, forward := 0.0, right := 0.0, fast := false, brake := false
 		else:
 			foot_s = road.project(contact, station)
 	elif driving:
+		var before := car.rotation.y
 		drive(dt, forward, -right, brake, cap)
 		update_gear(forward)
+		# The chase camera swings behind the car instead of being bolted to it.
+		trail = clampf(trail + angle_difference(before, car.rotation.y), -0.7, 0.7) * exp(-6 * dt)
 	elif pickup_time > 0:
 		collect(dt)
 	else:
 		walk(dt, forward, right, fast)
+	chassis.update(dt, speed, car.rotation.y, route.vehicle.chassis.lever, pedestrian)
+	if pedestrian:
+		trail = 0
 	wipers.advance(dt, Wipers.OFF if pedestrian else wiper_mode, rain, speed)
 	tick(dt)
 
@@ -736,7 +817,11 @@ func driver_camera(look: Vector2) -> Transform3D:
 	var tilt := look.y - lerpf(0.168, 0.145, lean)
 	if lean > 0:
 		at = lean_eye(at, turn, tilt)
-	var angles := Vector3(tilt, car.rotation.y + turn, 0)
+	# The eye rides the sprung body. The neck takes half of the pitch.
+	at = chassis.body() * (at + Vector3(chassis.sway, 0, chassis.surge))
+	var angles := Vector3(
+		tilt + chassis.pitch * 0.5, car.rotation.y + turn, chassis.roll * 0.41 + chassis.heave * 0.14
+	)
 	return Transform3D(Basis.from_euler(angles), car.transform * at)
 
 
@@ -758,12 +843,15 @@ func refresh():
 			height = 1.76
 			tilt = pitch - 0.117
 		var orbit := clampf(pitch, -1.39, 0.36) if view != 3 else 0.0
+		if view != 3:
+			angle -= trail
 		eye = car.position - Motor.forward(angle) * distance * cos(orbit)
 		eye.y = maxf(0.26, height - distance * sin(orbit))
-		camera.fov = 61
+		camera.fov = 61 + minf(6.0, absf(speed) * 0.14)
 	elif not driving and not first_person:
 		camera.fov = 59
-		var focus := feet + Vector3.UP * (0.91 if seated else 1.18)
+		# The boom follows most of a jump and dips with the knees.
+		var focus := feet + Vector3.UP * ((0.91 if seated else 1.18) - 0.18 * lift - 0.057 * foot.load - foot.step_offset)
 		var reach := 1.99 if seated else 3.28
 		tilt = clampf(pitch - 0.25, -1.36, 0.17)
 		var ray := Vector3.BACK.rotated(Vector3.RIGHT, tilt).rotated(Vector3.UP, angle)
@@ -822,7 +910,18 @@ func movement_key(code: Key) -> bool:
 	return down
 
 
-func _physics_process(dt: float):
+# One rendered frame. Substeps stay at or under the 60 Hz interval the
+# handling was calibrated at. The fixed physics tick is not used: it runs
+# zero, one or two times per drawn frame and showed as judder in every view.
+func advance(dt: float, forward := 0.0, right := 0.0, fast := false, brake := false):
+	dt = minf(dt, MAX_FRAME)
+	var n := maxi(1, ceili(dt * 60 - 0.0001))
+	for i in n:
+		step(dt / n, forward, right, fast, brake)
+	refresh()
+
+
+func _process(dt: float):
 	if not road or paused or capture:
 		return
 	var key := Input.is_physical_key_pressed
@@ -832,10 +931,7 @@ func _physics_process(dt: float):
 	)
 	var f := float(movement_key(KEY_W)) - float(movement_key(KEY_S))
 	var side := float(movement_key(KEY_D)) - float(movement_key(KEY_A))
-	var n := maxi(1, ceili(dt * 60 - 0.0001))
-	for i in n:
-		step(dt / n, f, side, Input.is_key_pressed(KEY_SHIFT), movement_key(KEY_SPACE))
-	refresh()
+	advance(dt, f, side, Input.is_key_pressed(KEY_SHIFT), movement_key(KEY_SPACE))
 	save_timer += dt
 	if autosave and save_timer >= 12:
 		save_timer = 0
@@ -939,8 +1035,8 @@ func press(code: int, shift := false):
 					else:
 						notify("Drive")
 			KEY_SPACE:
-				if not driving and not seated and lift == 0 and pickup_time == 0 and not road.home.indoors(feet):
-					vertical = 3.8
+				if not driving and not seated and pickup_time == 0 and not road.home.indoors(feet):
+					foot.press()
 			KEY_C:
 				if not driving and road.home.close_camera(feet):
 					notify("First person inside the studio")
@@ -970,6 +1066,7 @@ func press(code: int, shift := false):
 						facing = yaw
 						lift = 0
 						vertical = 0
+						foot.reset()
 				elif driving:
 					var dir := (
 						1
@@ -1119,6 +1216,9 @@ func load_trip(slot := "manual") -> bool:
 	):
 		return false
 	boarding = null
+	foot.reset()
+	chassis.reset()
+	trail = 0
 	for field in FIELDS:
 		set(field, state[field])
 	# Before boarding was animated, Space then F in one tick could store

@@ -156,7 +156,9 @@ func _play(actor: Dictionary, action: String, dt: float, distance := 0.0, fracti
 	var anim: AnimationPlayer = actor.anim
 	if anim.current_animation != action:
 		var cut: bool = dt == 0 or fraction >= 0 or anim.current_animation.begins_with("Drive") or anim.current_animation.begins_with("Board") or session.get("capture") == true
-		var blend := 0.0 if cut else 0.16
+		# A change of gait needs longer than settling into or out of a stand.
+		var gaits: bool = action.begins_with("Run") or anim.current_animation.begins_with("Run")
+		var blend := 0.0 if cut else (0.24 if gaits else 0.16)
 		anim.play(action, blend)
 		if actor.has("spec") and action == "Idle":
 			anim.seek(fmod(elapsed + actor.root.get_index() * 1.7, anim.current_animation_length))
@@ -191,6 +193,45 @@ func _window_pose(fraction: float, progress: float):
 	hips.transform = prior.interpolate_with(hips.transform, weight)
 	for i in before.size():
 		rig.set_bone_pose(i, before[i].interpolate_with(rig.get_bone_pose(i), weight))
+
+
+# Knees, hips and trunk for the take-off crouch, the tuck and the landing.
+# Rotations are applied in actor space after the clip, so any rig whose
+# thigh, calf and foot bones are named in `legs` gets the same motion.
+const LEGS := [["Bip01_L_Thigh", "Bip01_L_Calf", "Bip01_L_Foot"], ["Bip01_R_Thigh", "Bip01_R_Calf", "Bip01_R_Foot"]]
+
+
+func _leap_pose(actor: Dictionary, stride):
+	var bend: float = 0.42 * minf(1.3, stride.load) + 0.4 * stride.tuck
+	if bend < 0.002:
+		return
+	var rig := actor.root.find_child("Skeleton3D", true, false) as Skeleton3D
+	var body: Node3D = actor.root
+	# Actor +X is its lateral axis and +Z its front, in skeleton space here.
+	var frame := (rig.global_basis.orthonormalized().inverse() * body.global_basis.orthonormalized())
+	var lateral := frame.x.normalized()
+	var drop := 0.0
+	for names in LEGS:
+		var thigh := rig.find_bone(names[0])
+		var calf := rig.find_bone(names[1])
+		var sole := rig.find_bone(names[2])
+		if thigh < 0 or calf < 0 or sole < 0:
+			return
+		var upper := rig.get_bone_global_rest(calf).origin.distance_to(rig.get_bone_global_rest(thigh).origin)
+		var lower := rig.get_bone_global_rest(sole).origin.distance_to(rig.get_bone_global_rest(calf).origin)
+		drop = (upper + lower) * (1.0 - cos(bend)) * rig.global_basis.get_scale().y
+		for turn in [[thigh, -bend], [calf, 2.0 * bend], [sole, -bend]]:
+			var pose := rig.get_bone_global_pose(turn[0])
+			pose.basis = Basis(lateral, turn[1]) * pose.basis
+			rig.set_bone_global_pose(turn[0], pose)
+	var spine := rig.find_bone("Bip01_Spine")
+	if spine >= 0:
+		var lean := rig.get_bone_global_pose(spine)
+		lean.basis = Basis(lateral, 0.3 * minf(1.3, stride.load) + 0.12 * stride.tuck) * lean.basis
+		rig.set_bone_global_pose(spine, lean)
+	# Bent knees shorten the leg. On the ground the hips come down to keep
+	# both soles planted. In the air the feet come up instead.
+	body.global_position.y -= drop * (1.0 - stride.tuck) * float(not stride.air)
 
 
 func update_people(game, delta: float):
@@ -231,17 +272,25 @@ func update_people(game, delta: float):
 		if coffee:
 			action += "Cup"
 	elif driving or reach > 0:
-		body.global_transform = game.car.global_transform * Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
+		var sprung: Transform3D = game.chassis.body() if "chassis" in game else Transform3D.IDENTITY
+		body.global_transform = game.car.global_transform * sprung * Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
 		action = "Drive"
 		var turn: float = 1.28 * tanh(game.wheel_angle * 10) if "wheel_angle" in game else 0.75 * game.steer if "steer" in game else 0.0
 		fraction = 0.5 + clampf(turn, -0.75, 0.75) / 1.5
 	else:
 		body.global_transform = Transform3D(Basis(Vector3.UP, game.facing + PI).scaled(Vector3.ONE * player.info.scale), feet)
 		action = "Sit" if game.seated else "Idle"
+		var stride = game.get("foot")
 		if game.walking and not game.seated and distance < 2.0:
-			action = "Run" if delta > 0 and distance / delta > 2.65 else "Walk"
-			if distance < 0.0001 and player.anim.current_animation.begins_with("Run"):
-				action = "Run"
+			if stride:
+				# The controller decides the gait once, with hysteresis. Measuring
+				# it again from one drawn frame flipped clips on every long frame.
+				action = "Run" if stride.jogging else "Walk"
+				if stride.air: distance = 0.0
+			else:
+				action = "Run" if delta > 0 and distance / delta > 2.65 else "Walk"
+				if distance < 0.0001 and player.anim.current_animation.begins_with("Run"):
+					action = "Run"
 		if coffee:
 			action += "Cup"
 	if collecting:
@@ -255,6 +304,8 @@ func update_people(game, delta: float):
 		_window_pose(fraction, 2.0 * phase)
 	else:
 		_play(player, action, delta, distance, fraction)
+	if "foot" in game and not driving and not motion and not game.seated:
+		_leap_pose(player, game.foot)
 	player.face.sample(body,elapsed,delta,not first and not motion and not driving,feet,false,false)
 	for actor in crew:
 		_update_crew(actor, game.camera.global_position, feet, delta)

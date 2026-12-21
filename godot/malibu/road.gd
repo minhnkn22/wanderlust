@@ -7,6 +7,9 @@ var data: Dictionary
 var points := PackedVector3Array()
 var walls := {}
 var beaches := []
+var footing := {}
+const SOLE := 0.019 # shoe clearance above the surface it stands on
+const FOOTING_TOLERANCE := 0.02 # paint and plates thinner than this keep the rule
 var shop: Transform3D
 var deck: Transform3D
 var shop_s: float
@@ -19,6 +22,9 @@ func _init(route: Dictionary):
 		beaches = JSON.parse_string(FileAccess.get_file_as_string("res://data/beaches.json"))
 		for band in beaches:
 			band.samples = FileAccess.get_file_as_bytes("res://data/" + band.file)
+	if FileAccess.file_exists("res://data/footing.json"):
+		footing = JSON.parse_string(FileAccess.get_file_as_string("res://data/footing.json"))
+		footing.samples = FileAccess.get_file_as_bytes("res://data/" + footing.file)
 	for row in data.samples:
 		points.append(Vector3(row[0], 0, row[1]))
 	shop_s = data.destinations.shop.s
@@ -210,6 +216,17 @@ func on_deck(p: Vector3) -> bool:
 	return q.z >= -7 and absf(q.x) <= 19
 
 
+# The highest drawn surface under a corridor point, baked from the section
+# meshes by godot/footing.gd. NAN outside the grid or in a build without it.
+func footing_y(s: float, lateral: float) -> float:
+	if footing.is_empty(): return NAN
+	var row := roundi((s - footing.start) / footing.step)
+	var col := roundi((lateral - footing.lateral) / footing.pitch)
+	if row < 0 or row >= footing.rows or col < 0 or col >= footing.width: return NAN
+	var mm: int = footing.samples.decode_s16((row * int(footing.width) + col) * 2)
+	return NAN if mm == -32768 else mm * 0.001
+
+
 func floor_y(p: Vector3, hint: float) -> float:
 	if home.floor_at(p): return home.frame.origin.y
 	if on_deck(p):
@@ -218,12 +235,17 @@ func floor_y(p: Vector3, hint: float) -> float:
 	if absf(s - shop_s) < 16 and (p * shop).x > 14.7:
 		return 0.066
 	var x := (p * frame(s)).x
+	# Stand on the slab, kerb or shoulder that is drawn. The browser rules
+	# below remain the answer wherever they agree with it, and wherever no
+	# footing was baked. Comparisons with NAN are false, so they fall through.
+	var drawn := footing_y(s, x) + SOLE
 	if x < -7.0:
 		var sand := beach_y(s,x)
-		if is_finite(sand): return sand
+		if is_finite(sand): return drawn if drawn > sand + FOOTING_TOLERANCE else sand
+	var rule := 0.019
 	if s > 15480 and absf(x) > 6.45 and absf(x) < 9 and not (x < 0 and absf(s - pier_s) < 24):
-		return 0.071
-	return 0.019
+		rule = 0.071
+	return drawn if absf(drawn - rule) > FOOTING_TOLERANCE else rule
 
 
 func body_clear(car: Transform3D, s: float) -> bool:

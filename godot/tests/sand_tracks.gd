@@ -20,7 +20,8 @@ func run():
 		g.foot_s=s
 		g.feet.y=g.road.floor_y(g.feet,s)
 		g.yaw=t.basis.get_euler().y
-		for i in 240:
+		# Six extra frames cover the distance lost while reaching walking pace.
+		for i in 246:
 			g.walk(1./60.,1.,0.,false)
 			history.update(g,mat,1./60.)
 		assert(history.count==8)

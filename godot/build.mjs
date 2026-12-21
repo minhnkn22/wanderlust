@@ -129,6 +129,13 @@ run('facade', out)
 run('views', data)
 run('pacific', data, out)
 run('route', join(data, 'route.json'))
+// Walkers stand on the drawn slab, kerb and shoulder. See godot/footing.gd.
+execFileSync(
+  exe,
+  ['--headless', '--path', out, '--script', resolve('godot/footing.gd'), '--', data],
+  { stdio: 'inherit' },
+)
+assert(existsSync(join(data, 'footing.bin')), 'Footing bake failed')
 run('people', data)
 run('music', data)
 const notices = [

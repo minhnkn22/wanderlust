@@ -43,14 +43,17 @@ func restart(slot: String):
 
 func walk_to(frame_at: Transform3D, point: Array):
 	var target := g.Road.local_point(frame_at, point)
-	var steps := ceili((target - g.feet).length() * 60) + 40
+	var steps := ceili((target - g.feet).length() * 60) + 160
 	for i in steps:
 		var delta := target - g.feet
-		if Vector2(delta.x, delta.z).length() < 0.045:
+		var left := Vector2(delta.x, delta.z).length()
+		var pace: float = g.foot.velocity.length()
+		if left < 0.045 and pace < 0.05:
 			g.step(DT)
 			return
 		g.yaw = atan2(-delta.x, -delta.z)
-		g.step(DT, 1)
+		# Release the key a stopping distance early, as a player would.
+		g.step(DT, 0.0 if left < maxf(0.045, pace / 19.0 + 0.004) else 1.0)
 	check(false, "blocked walk to " + str(point) + " at " + str(g.feet * frame_at))
 
 
@@ -108,7 +111,7 @@ func test():
 	g.look(0.4, 0.2)
 	g.refresh()
 	check(g.camera.position.is_finite(), "look")
-	g._physics_process(DT)
+	g._process(DT)
 	g.press(KEY_B)
 	g.press(KEY_1)
 	check(g.snacks == 1 and g.food == 100 and not g.bag, "snack")

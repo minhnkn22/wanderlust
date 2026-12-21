@@ -27,7 +27,7 @@ func run():
 		g.press(KEY_E)
 		assert(g.seated)
 		g.save_timer=11.999
-		g._physics_process(.016)
+		g._process(.016)
 		assert(g.save_timer==0)
 		var file:=FileAccess.open(BASE+".reference",FileAccess.WRITE)
 		file.store_var([manual,g.snapshot()])

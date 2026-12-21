@@ -16,6 +16,31 @@ var paving: Array[ShaderMaterial] = []
 var apron := ShaderMaterial.new()
 var canopy_shader := Shader.new()
 var wind_materials: Array[ShaderMaterial] = []
+# Additive light spill baked from the browser (street lamp pools). These
+# are lit only after dark and never write depth or cover what stands on them.
+var glow_materials: Array[StandardMaterial3D] = []
+var glow_nodes: Array[MeshInstance3D] = []
+var glow_level := -1.0
+const GLOW_OPACITY := 0.083
+
+# Caches exported before bake.js recorded `additive` list the pools as
+# opaque. There, the only tinted, unlit, fully opaque transparent planes
+# with a map are the illumination.js washes.
+func is_glow(spec: Dictionary, mat: BaseMaterial3D) -> bool:
+	if spec.has("additive"): return spec.additive
+	var tint := mat.albedo_color
+	return spec.kind == "solid" and spec.unlit and spec.transparent and spec.map != null \
+		and spec.alpha == 0 and spec.opacity == 1 and minf(tint.r,minf(tint.g,tint.b)) < .98
+
+func update_glow(night: float):
+	var level := snappedf(night, .01)
+	if level == glow_level: return
+	glow_level = level
+	for mat in glow_materials:
+		mat.albedo_color.a = GLOW_OPACITY * level
+	for i in range(glow_nodes.size()-1,-1,-1):
+		if is_instance_valid(glow_nodes[i]): glow_nodes[i].visible = level > .01
+		else: glow_nodes.remove_at(i)
 
 func breeze(seconds: float, storm: float):
 	for leaves in wind_materials:
@@ -192,6 +217,19 @@ func surface(mat):
 		leaves.set_shader_parameter("cutoff", spec.alpha)
 		materials[key] = leaves
 		return leaves
+	if is_glow(spec, mat):
+		mat.albedo_texture = texture(spec.map)
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+		mat.disable_fog = true
+		mat.albedo_color.a = 0.0
+		mat.set_meta("glow", true)
+		glow_materials.append(mat)
+		glow_level = -1.0
+		materials[key] = mat
+		return mat
 	mat.vertex_color_use_as_albedo = spec.vertex
 	mat.vertex_color_is_srgb = false
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -272,7 +310,13 @@ func model(id: String) -> Node3D:
 				if spec and spec.kind == "coastalRock":
 					# headlands.js receives shadows but casts none on this scan.
 					node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				node.set_surface_override_material(i, surface(mat))
+				var finish = surface(mat)
+				node.set_surface_override_material(i, finish)
+				if finish is StandardMaterial3D and finish.has_meta("glow"):
+					node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					node.visible = false
+					glow_nodes.append(node)
+					glow_level = -1.0
 	return root
 
 func stream(eye: Vector3, instant=false):
@@ -443,7 +487,10 @@ func animate(game,dt):
 		finish.set_shader_parameter("rain", game.rain)
 	wheel_angle = fmod(wheel_angle-game.speed*dt/.356, TAU)
 	var night := maxf(smoothstep(16.8,19.2,game.hour),1.-smoothstep(5.,7.4,game.hour))
+	update_glow(night)
 	update_rock_light(game.hour, game.rain)
+	var sprung: Transform3D = game.chassis.body() if "chassis" in game else Transform3D.IDENTITY
+	var planted := sprung.affine_inverse()
 	for lamp in lamps:
 		lamp.light_energy = (2.2 if lamp is SpotLight3D else 0.78) * night
 	for key in motion:
@@ -473,4 +520,5 @@ func animate(game,dt):
 				continue
 			if part.role == "roof": item.visible = not game.driver_view
 			elif part.role == "slider": item.position = item.position.lerp(offset,1.-exp(-9.*dt))
+			elif part.role == "wheel": item.transform = planted*Transform3D(orientation,pivot-orientation*pivot)
 			else: item.transform = Transform3D(orientation,pivot-orientation*pivot)

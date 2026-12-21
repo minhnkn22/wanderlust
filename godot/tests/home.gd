@@ -16,11 +16,13 @@ func walk(x,z):
 	for i in 1800:
 		var d:=goal-g.feet
 		d.y=0.
-		if d.length()<.024:
+		var pace: float=g.foot.velocity.length()
+		if d.length()<.024 and pace<.05:
 			g.step(1./60.)
 			return
 		g.yaw=atan2(-d.x,-d.z)
-		g.step(1./60.,1.)
+		# Release the key a stopping distance early, as a player would.
+		g.step(1./60.,0. if d.length()<maxf(.024,pace/19.+.004) else 1.)
 	check(false,str("Blocked toward ",x," ",z))
 
 func via(site: Transform3D,x,z):

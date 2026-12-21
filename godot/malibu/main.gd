@@ -102,6 +102,9 @@ func sync_world(dt,instant):
 	var withdrawing = game.boarding != null and game.boarding.cockpit and game.reach > 0
 	cabin.visible = game.driver_view or withdrawing
 	car_model.visible = not cabin.visible
+	# Body and cabin ride the same springs. scenery.animate keeps the wheels down.
+	car_model.transform = game.chassis.body()
+	cabin.transform = car_model.transform
 	scenery.animate(game,dt)
 	if cabin.visible: windshield.sync(game.wipers, game.rain, game.speed)
 	if car_model.visible: exterior_wipers.sync(game.wipers.angle)

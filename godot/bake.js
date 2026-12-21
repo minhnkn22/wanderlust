@@ -83,6 +83,8 @@ async function material(m, kind, vertex) {
     vertex,
     transparent: !!m.transparent,
     unlit: !!m.isMeshBasicMaterial,
+    // glTF has no blend mode. Night-only light spill must not import as paint.
+    additive: m.blending === T.AdditiveBlending,
     emission: m.emissive?.getHexString() || '000000',
     power: m.emissiveIntensity ?? 1,
   }
