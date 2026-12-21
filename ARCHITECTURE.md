@@ -1,5 +1,9 @@
 # Wanderlust engine decision
 
+## Shared foundation · 21 December 2026
+
+Apply the [golden slice brief](docs/golden-slice.md) to new work. For the first social interaction pass, the simulation supplies conversational intent and the avatar's live eye position. The face controller handles the current skeleton conventions independently of place. The scenery exporter omits portrait descendants. Reuse in another period or setting should require a different cast, activity data and art. Another skeleton still requires an adapter.
+
 ## Foundation decision · 20 December 2026
 
 Godot is the primary target for new development. The earlier browser-first decision below records the origin of the current shared data and recipes. Preserve that working edition and independent profiles. Keep time, weather, locations, actors and simulation separate from rendering. Bind surface finishes by material role and physical scale. Reuse those roles across locations and periods, with local assets and placement supplied by content. The current native bake still relies on browser recipes and the original survey. A general world authoring pipeline remains to be built.
