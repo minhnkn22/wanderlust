@@ -1,0 +1,8 @@
+verge.png over4 73.13% over12 55.55% over30 30.14% mean 20.15
+agave.png over4 70.19% over12 45.20% over30 15.52% mean 14.59
+hill.png over4 54.54% over12 43.18% over30 22.30% mean 15.21
+wall.png over4 41.87% over12 26.10% over30 10.00% mean 9.32
+drive.png over4 14.63% over12 12.10% over30 5.01% mean 3.94
+beach.png over4 6.98% over12 4.00% over30 1.21% mean 1.92
+verge-17h.png over4 70.61% over12 46.20% over30 9.60% mean 13.35
+hill-9h.png over4 54.58% over12 43.77% over30 16.95% mean 13.57

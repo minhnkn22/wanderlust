@@ -118,6 +118,7 @@ func sync_world(dt,instant):
 	pacific.sound.speed = abs(game.speed)
 	pacific.sound.aperture = game.aperture
 	pacific.update_world(game.camera,game.hour,game.rain)
+	scenery.environment_sync(game.camera, pacific.rig)
 	coachwork.weather(pacific.daylight, game.rain)
 	scenery.breeze(pacific.clock,game.rain)
 	if game.road.home.indoors(eye): pacific.drops.visible=false
@@ -167,6 +168,11 @@ func capture_all(dir):
 			else: camera.rotation = scenery.vector(v.angle)
 			camera.fov = v.fov
 		sync_world(.016,true)
+		# The environment field redraws one pass a frame after a cut.
+		for i in 90:
+			if not scenery.environment_settling(): break
+			await RenderingServer.frame_post_draw
+			scenery.environment_sync(camera, pacific.rig)
 		for i in 5:
 			await RenderingServer.frame_post_draw
 		var viewport = get_viewport()
