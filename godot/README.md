@@ -82,3 +82,7 @@ The second run spent 8.95 seconds preparing the 175 sections before driving. The
 The native Forward+ build uses screen-space reflections and indirect lighting by default. On a slower Mac, quit the app and launch its executable with `-- --economy` to keep the same weather, surface textures, contact shading and sky reflections while skipping those two effects. This setting is per launch and leaves saved trips unchanged. See [the native art direction and measured costs](../docs/native-light.md).
 
 For a tour, use C to compare the cockpit and exterior, V for rain, L to change time and G for the pier trip. The comparison reel uses controlled camera motion at a fixed time step. It cannot show frame pacing.
+
+## Living Coast
+
+From Moonbucks, use T to select The dune trail and G for assistance. Once parked, press F. Go around the parked car and cross through the opening in the rail toward the ocean. At Surfrider Beach, the opening is about 100 metres back toward the pier on the ocean side. Watch for passing traffic. Look back along the sand to see your last steps. V changes the weather. See [Living Coast](../docs/living-coast.md) for the controlled film and both walking routes.
