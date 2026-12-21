@@ -16,6 +16,7 @@ const images = new Map(),
   materials = new Map(),
   specs = {},
   parts = []
+const vehiclePaint = new WeakSet()
 const rig = {},
   stations = [],
   partsByName = new Map()
@@ -157,6 +158,12 @@ async function exportGroup(id, source, base, vehicle = false) {
                   : 'solid'
     const vertex = !!(m.vertexColors && g.attributes.color) && kind !== 'apron'
     const mat = await material(m, kind, vertex)
+    if (id === 'vehicle') {
+      // The glTF core cannot preserve the custom optical shaders.
+      const key = m.customProgramCacheKey()
+      specs[mat.name].coachwork =
+        vehiclePaint.has(m) ? 'lacquer' : ['windscreen', 'sideGlass'].includes(key) ? key : ''
+    }
     for (let j = 0; j < (o.isInstancedMesh ? o.count : 1); j++) {
       const transform = new T.Matrix4().multiplyMatrices(base, o.matrixWorld)
       if (o.isInstancedMesh) {
@@ -253,6 +260,7 @@ export async function bake() {
   const world = highwayWorld()
   const seen = new Set()
   const player = car(3, 0xf6f7f8)
+  vehiclePaint.add(player.coat)
   player.update(false, 0, 0, {
     driveGear: 'P',
     tanks: [0, 0, 0, 78],

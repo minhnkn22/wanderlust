@@ -39,6 +39,7 @@ try {
   // generated data directory was reused from a previous local build.
   for (const module of [
     'game',
+    'coachwork',
     'music',
     'mirrors',
     'vehicle_lights',
@@ -69,7 +70,7 @@ try {
   for (const file of readdirSync(join(run, 'malibu')))
     if (file.endsWith('.gdshaderinc'))
       cpSync(join(run, 'malibu', file), join(run, file))
-  for (const shader of ['window', 'windshield', 'interior', 'pavement'])
+  for (const shader of ['window', 'windshield', 'interior', 'pavement', 'solar', 'lacquer'])
     cpSync('godot/malibu/' + shader + '.gdshader', join(run, shader + '.gdshader'))
   writeFileSync(
     join(run, 'project.godot'),
@@ -108,6 +109,7 @@ try {
     ['materials', '--expect-scans', '--expect-rocks'],
     ['handling'],
     ['tyres'],
+    ['coachwork', '--capture-trial'],
     ['parking_arc', '--capture-trial'],
     ['traffic', '--matrix'],
     ['gameplay'],

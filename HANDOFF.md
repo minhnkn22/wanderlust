@@ -1,5 +1,9 @@
 # Handoff · people and reference region
 
+## Exterior optics · 21 December 2026
+
+[Vehicle finish](docs/godot-coachwork.md) restores the roof, rear tint, moving door optics and paint. Matched Metal captures cover seven poses. Local reflections and the recorded pier lamp collision remain open.
+
 ## Parking geometry · 21 December 2026
 
 [Manual arcs](docs/godot-parking-arc.md) anchor low-speed turns at the rear axle and roll tyres along separate paths. Runtime 738d32c also fixes handbrake stop creep and passed 15 exported views. Both baseline and candidate drive through the pier lamp on a tight reverse. The next step is street fixture collision from shared placement data. Compare parking feel on hardware before expanding.

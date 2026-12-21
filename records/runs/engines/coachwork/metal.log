@@ -1,0 +1,37 @@
+before
+shop calls 1922 median_us 12796 max_us 16381
+open calls 1921 median_us 12940 max_us 15287
+dusk calls 655 median_us 18062 max_us 20377
+roof calls 664 median_us 10823 max_us 13296
+wet calls 696 median_us 11332 max_us 13810
+night calls 526 median_us 11230 max_us 13548
+street calls 1081 median_us 12801 max_us 14927
+v3
+shop calls 1922 median_us 14043 max_us 16813
+open calls 1921 median_us 14011 max_us 16340
+dusk calls 655 median_us 19960 max_us 22280
+roof calls 664 median_us 12223 max_us 15163
+wet calls 696 median_us 12205 max_us 16096
+night calls 526 median_us 12306 max_us 14650
+street calls 1081 median_us 14256 max_us 16757
+WARNING: 7 RIDs of type "Texture" were leaked.
+   at: finalize (servers/rendering/rendering_device.cpp:8900)
+v4
+shop calls 1922 median_us 13311 max_us 2121576
+open calls 1921 median_us 13340 max_us 15918
+dusk calls 655 median_us 18592 max_us 21396
+roof calls 664 median_us 10956 max_us 13485
+wet calls 696 median_us 12100 max_us 77476
+night calls 526 median_us 12289 max_us 14465
+street calls 1081 median_us 13127 max_us 15550
+matched
+shop calls 1922 median_us 13630 max_us 16179
+open calls 1921 median_us 13841 max_us 15677
+dusk calls 655 median_us 19366 max_us 22563
+roof calls 664 median_us 10925 max_us 15249
+wet calls 696 median_us 11950 max_us 13634
+night calls 526 median_us 11906 max_us 13672
+street calls 1081 median_us 13448 max_us 15870
+Car finishes { "moving": 1, "lacquer": 4, "sideGlass": 2, "windscreen": 1 }
+Weather, cabin isolation and moving glass passed
+SUMMARY {"body_pitch_rad":{"cv":4.8779,"max":0.0216,"mean":0.0035,"min":-0.0289,"n":635},"body_roll_rad":{"cv":22.4658,"max":0.0652,"mean":-0.0009,"min":-0.0527,"n":635},"car_yaw_vs_camera_rad":{"cv":14.1629,"max":0.0819,"mean":0.0019,"min":-0.123,"n":635},"end_speed":10.8,"fov":{"cv":0.0262,"max":66.7352,"mean":64.1863,"min":61.0,"n":635},"fps_cap":55,"frame_ms":{"max":104.58,"p50":18.18,"p95":18.33},"frame_travel_over_speed":{"cv":0.0009,"max":0.9988,"mean":0.9977,"min":0.9955,"n":132},"frames":635,"mode":"drive","over_50ms":[[5.6,104.6]],"top_speed":40.97,"who":"pf"}

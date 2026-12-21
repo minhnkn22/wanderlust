@@ -12,6 +12,7 @@ var windshield := preload("windshield.gd").new()
 var exterior_wipers := preload("exterior_wipers.gd").new()
 var vehicle_lights := preload("vehicle_lights.gd").new()
 var car_model
+var coachwork = preload("coachwork.gd").new()
 var apartment := preload("home_view.gd").new()
 var tracks := preload("sand_tracks.gd").new()
 var last_eye: Vector3
@@ -48,6 +49,7 @@ func _ready():
 	cabin = scenery.model("cockpit")
 	game.car.add_child(cabin)
 	scenery.setup_window(car_model, cabin)
+	coachwork.setup(car_model, scenery)
 	cabin.add_child(windshield)
 	windshield.setup(cabin, scenery.driver_window)
 	vehicle_lights.setup_cabin(cabin, pacific.sun, scenery.motion, windshield.parts)
@@ -115,6 +117,7 @@ func sync_world(dt,instant):
 	pacific.sound.speed = abs(game.speed)
 	pacific.sound.aperture = game.aperture
 	pacific.update_world(game.camera,game.hour,game.rain)
+	coachwork.weather(pacific.daylight, game.rain)
 	scenery.breeze(pacific.clock,game.rain)
 	if game.road.home.indoors(eye): pacific.drops.visible=false
 	tracks.update(game,scenery.terrain,dt)
