@@ -88,7 +88,7 @@
       "display": {
         "black_fraction": 0.000121527777777778,
         "channel_clip_fraction": 0.0,
-        "mean_y": 25.1806770833333,
+        "mean_y": 25.1803819444444,
         "p50_y": 16,
         "p5_y": 3,
         "p95_y": 79,
@@ -168,7 +168,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0,
-        "mean_y": 85.9596701388889,
+        "mean_y": 85.9603819444444,
         "p50_y": 77,
         "p5_y": 7,
         "p95_y": 193,
@@ -208,7 +208,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0,
-        "mean_y": 97.0635416666667,
+        "mean_y": 97.0673611111111,
         "p50_y": 68,
         "p5_y": 34,
         "p95_y": 227,
@@ -248,7 +248,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0,
-        "mean_y": 132.012482638889,
+        "mean_y": 132.023958333333,
         "p50_y": 140,
         "p5_y": 42,
         "p95_y": 182,
@@ -288,7 +288,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0,
-        "mean_y": 124.981354166667,
+        "mean_y": 124.982274305556,
         "p50_y": 115,
         "p5_y": 29,
         "p95_y": 226,
@@ -326,12 +326,12 @@
     "hour": 14.4,
     "lab": {
       "display": {
-        "black_fraction": 1.0,
+        "black_fraction": 0.0,
         "channel_clip_fraction": 0.0,
-        "mean_y": 0.0,
-        "p50_y": 0,
-        "p5_y": 0,
-        "p95_y": 0,
+        "mean_y": 134.234479166667,
+        "p50_y": 130,
+        "p5_y": 46,
+        "p95_y": 214,
         "samples": 57600
       },
       "eye_m": [
@@ -408,7 +408,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0000868055555555556,
-        "mean_y": 86.8590104166667,
+        "mean_y": 86.8588888888889,
         "p50_y": 78,
         "p5_y": 25,
         "p95_y": 217,
@@ -448,7 +448,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0,
-        "mean_y": 56.8452256944444,
+        "mean_y": 56.8450694444444,
         "p50_y": 41,
         "p5_y": 16,
         "p95_y": 153,
@@ -488,7 +488,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0,
-        "mean_y": 115.67171875,
+        "mean_y": 115.668385416667,
         "p50_y": 105,
         "p5_y": 60,
         "p95_y": 169,
@@ -568,7 +568,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0,
-        "mean_y": 84.5203993055556,
+        "mean_y": 84.5201215277778,
         "p50_y": 74,
         "p5_y": 16,
         "p95_y": 194,

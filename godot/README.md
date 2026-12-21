@@ -41,6 +41,7 @@ To repackage without repeating browser extraction, set MALIBU_CACHE to the gener
 MAC_EXPORT=1 MALIBU_CACHE="$OUT/scenery" node godot/build.mjs "$OUT"
 mkdir -p "$OUT/shots"
 "$GODOT" --path "$OUT/MalibuOne" --audio-driver Dummy -- --capture "$OUT/shots"
+python3 godot/tests/verify_views.py "$OUT/MalibuOne/data/views.json" "$OUT/shots"
 "$GODOT" --path "$OUT/MalibuOne" --audio-driver Dummy --script "$PWD/godot/tests/render.gd" -- --capture-trial
 "$GODOT" --path "$OUT/MalibuOne" --audio-driver Dummy --script "$PWD/godot/tests/play.gd" -- --capture-trial
 ```
@@ -68,7 +69,7 @@ Run the following with the generated project in OUT, one command at a time. Crea
 ```sh
 mkdir -p "$OUT/waves" "$OUT/counter"
 "$GODOT" --path "$OUT/MalibuOne" --audio-driver Dummy --script "$PWD/godot/tests/lamps.gd"
-"$GODOT" --path "$OUT/MalibuOne" --audio-driver Dummy --script "$PWD/godot/tests/shore.gd" -- --capture "$OUT/waves" "$PWD/records/runs/engines/shore/reference"
+"$GODOT" --path "$OUT/MalibuOne" --audio-driver Dummy --script "$PWD/godot/tests/shore.gd" -- --capture "$OUT/waves" "$PWD/records/runs/engines/photoreal-light/shore-native"
 "$GODOT" --path "$OUT/MalibuOne" --audio-driver Dummy --script "$PWD/godot/tests/counter_views.gd" -- --capture-trial "$OUT/counter"
 ```
 

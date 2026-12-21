@@ -68,9 +68,9 @@ Evidence is in [records/runs/engines/photoreal-light](../records/runs/engines/ph
 | `vehicle_lights`, `interior_light`, `lamp_glow`, `coast_access`, `gameplay`, `home`, `resume write` and `read`, `materials` | Pass, headless. [Log](../records/runs/engines/photoreal-light/checks.log) |
 | `driver_light.gd`, Metal | Pass |
 | `ridge_visibility.gd`, Metal | Exits 1 on the candidate and on the untouched baseline project with the same counts in the failing columns. Not caused by this change and not investigated further |
-| `shore.gd`, Metal | Fails its colour tolerance against the browser frames, as expected: 16 to 56 against a limit of 12. Motion checks hold. Draw calls and primitives are unchanged. [Log](../records/runs/engines/photoreal-light/shore.log) |
+| `shore.gd`, Metal | Historical comparison only. Native replay passed. The initial browser comparison failed: 16 to 56 against a limit of 12. Motion checks hold. Draw calls and primitives are unchanged. [Log](../records/runs/engines/photoreal-light/shore.log) |
 
-Not run here: `node godot/check.mjs`, the production build, the Mac export and the full regression suite. They belong to the coordinating task.
+The initial study preceded the native build and 44-entry regression run. See the integrated results below.
 
 ### Frame intervals
 
@@ -109,8 +109,7 @@ The first candidate cost 3.5 ms more in the driver's seat. Its sky shader read `
 Anka World 8ac3f69 supplies the native lighting addon. Both standalone
 fixtures passed. The isolated terrain compiler also needs its own copy
 of the addon. The first run reported a missing include, now staged.
-The signed Mac app rendered 15 views with camera and display measurements
-in packaged.json. The first two warnings in the headless visual tests
+The first signed Mac capture saved 15 files but only 14 valid images. The coast frame was entirely black. The first successful repeat supplies packaged.json and the replacement coast image. The first two warnings in the headless visual tests
 deliberately exercise a legacy pack. No pack fallback was seen on launch.
 
 The original browser colour errors are retained in shore.log. The new
@@ -118,8 +117,7 @@ shore-native directory records the two AgX poses and later wave phases
 from the integrated render for future regression checks. The numerical
 tolerances and wave motion bounds are unchanged. This tests repeatability,
 not absolute fidelity. The old low_sun.py rail contrast check still fails
-(19.8 vs 45 minimum). Forecourt contrast is 36.3 vs 30 minimum. The bench
-needs a physical shadow study. A flat band across the bottom of the pier
+(19.8 vs 45 minimum). Forecourt contrast is 36.3 vs 30 minimum. The direct shadow control below separates actual occlusion from the final grade. A flat band across the bottom of the pier
 study and the small ridge visibility losses are present on both builds.
 
 ## Final checks and interpretation
@@ -145,3 +143,21 @@ The post-handoff check against [Hillaire's Earth setup](https://github.com/sebh/
 confirmed the Rayleigh and ozone RGB coefficients, planet radius and
 Rayleigh and Mie scale heights. These are Earth model defaults, not
 local atmospheric observations. No external implementation was imported.
+
+## Packaged coast review
+
+The first export run produced a black 14.4 h coast frame despite 1,089
+draw calls. [Initial measurements](../records/runs/engines/photoreal-light/initial-failed.json)
+are retained. Three new processes running the same signed app returned
+45 valid images. The first repeat supplied the corrected coast frame.
+The remaining comparison images are unchanged. The same native project
+then drew the interior to coast transition at 14.3, 14.4 and 14.5 hours,
+with glow enabled and disabled. All 120 sampled coast draws were nonblank.
+[Recheck log](../records/runs/engines/photoreal-light/coast-recheck.log).
+
+The original event remains unexplained. This corrects the evidence and
+adds a detection check, without claiming a renderer fix. Run
+`python3 godot/tests/verify_views.py "$PROJECT/data/views.json" "$SHOTS"`
+after every capture. It rejects the failed run using both PNG data and
+recorded metrics. Run coast_exposure.gd with --capture-trial in the
+generated project to repeat the six lighting sequences.
