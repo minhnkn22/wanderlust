@@ -107,7 +107,17 @@ func _spawn(key: String, parent: Node3D, spec: Dictionary) -> Dictionary:
 		if maps.has("normalMap"):
 			material.normal_enabled = true
 			material.normal_texture = _texture(maps.normalMap)
+		if part == "head":
+			material.diffuse_mode = BaseMaterial3D.DIFFUSE_BURLEY
+			material.roughness = .57
+			material.normal_scale = .68
+			material.metallic_specular = .28
+		if part == "body":
+			material.roughness = .81
+			material.metallic_specular = .27
 		if part == "opacity":
+			material.roughness = .72
+			material.metallic_specular = .24
 			material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 			material.alpha_scissor_threshold = 0.35
 			material.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -135,7 +145,8 @@ func _spawn(key: String, parent: Node3D, spec: Dictionary) -> Dictionary:
 	var cup := root.find_child("Coffee", true, false) as Node3D
 	if cup:
 		cup.visible = false
-	return {"root": root, "anim": anim, "head": head, "cup": cup, "info": info}
+	var face = preload("res://expression.gd").new(root,spec.get("name",key))
+	return {"face": face, "root": root, "anim": anim, "head": head, "cup": cup, "info": info}
 
 # Normal loops advance in seconds. Gaits use the actual travelled metres,
 # and steering and sips seek directly to the gameplay sample.
@@ -242,6 +253,7 @@ func update_people(game, delta: float):
 		_window_pose(fraction, 2.0 * phase)
 	else:
 		_play(player, action, delta, distance, fraction)
+	player.face.sample(body,elapsed,delta,not first and not motion and not driving,feet,false,false)
 	for actor in crew:
 		_update_crew(actor, game.camera.global_position, feet, delta)
 
@@ -299,3 +311,12 @@ func _update_crew(actor: Dictionary, eye: Vector3, feet: Vector3, dt: float):
 				_play(actor, "SitCup", dt)
 		else:
 			_play(actor, "Idle", dt)
+
+	if node.visible:
+		var nearby := node.global_position.distance_squared_to(eye)<144.
+		var chatting: bool = not session.driving and actor.chat>elapsed and node.global_position.distance_to(feet)<3.
+		var greeting: bool = spec.has("apron") and node.global_position.distance_to(feet)<3.6 and not session.driving
+		var available: bool = actor.anim.current_animation=="Idle"
+		var engage := available and (chatting or greeting)
+		var target: Vector3 = player.face.eye_center() if nearby and engage else feet
+		actor.face.sample(node,elapsed,dt,nearby,target,engage,chatting)

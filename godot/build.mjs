@@ -54,6 +54,7 @@ for (const row of JSON.parse(readFileSync(join(cache, 'beaches.json')))) {
   copyFileSync(join(cache, row.file), join(data, row.file))
 }
 const world = JSON.parse(readFileSync(join(cache, 'world.json')))
+assert(world.excludesPortraits, 'Rebuild scenery without MALIBU_CACHE to remove static portrait parts')
 assert.deepEqual(world.origin, [-15000, 0, -3000])
 const ids = new Set(world.parts.map((p) => p.id))
 assert.equal(ids.size, world.parts.length)

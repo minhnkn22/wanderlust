@@ -123,6 +123,14 @@ async function exportGroup(id, source, base, vehicle = false) {
   for (const o of items) {
     const g = o.geometry,
       m = o.material
+    // portraitRig carries unskinned teeth, eyes and hair below Driver.
+    // Animated residents are imported separately, never into fixed scenery.
+    if (!vehicle) {
+      let parent = o.parent
+      while (parent && parent !== source && parent.name !== 'Driver')
+        parent = parent.parent
+      if (parent?.name === 'Driver') continue
+    }
     if (!g.attributes.position.count || o.parent?.isBone || m.isShaderMaterial)
       continue
     const kind =
@@ -306,6 +314,7 @@ export async function bake() {
       'world.json',
       JSON.stringify({
         version: 1,
+        excludesPortraits: true,
         origin: [-15000, 0, -3000],
         parts,
         specs,
