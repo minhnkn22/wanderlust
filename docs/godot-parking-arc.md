@@ -38,3 +38,19 @@ the far bollard at the shop left-turn sample. The camera check now uses a
 point 4 cm toward image left on that pose, inside the 8 cm yellow shaft in
 src/services.js. The colour threshold is unchanged. The revised shop day
 and existing rainy pier replay pass.
+
+## Package and remaining collision issue
+
+[Final checks](../records/runs/engines/parking-arc/checks.log) include all 42
+native entries, 954 browser comparisons of yaw, heading, speed and steering
+(not position), signed macOS export, 15 views and low-sun contrast. First
+reverse activation reached 564 ms during the initial shop run, 44 ms on
+repeat. A sustained frame rate was not established.
+
+Both render trials expose an existing collision omission. Run the pier leg
+of parking_arc_views.gd and transform the [measured post](godot-parking-motion.md)
+at preset-local (1.023, .65, 3.985) into final car coordinates. Flow.contains
+reports true on both 52de23a and fb3b908. The final two log rows are in that
+order. Parking geometry does not itself supply missing obstacle data. Next
+derive collision for thin street fixtures from their source placement and
+check boarding, reverse, walking and assist against those same obstacles.
