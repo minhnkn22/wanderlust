@@ -7,6 +7,12 @@ static func forward(yaw: float) -> Vector3:
 	return Vector3(-sin(yaw), 0, -cos(yaw))
 
 
+# Below parking speed the rear tyres roll along the car's centreline.
+# Fade to the existing dynamic slip model between 15 and 27 km/h.
+static func parking_weight(speed: float) -> float:
+	return 1.0 - smoothstep(4.2, 7.5, absf(speed))
+
+
 static func manual(g, dt: float, pedal: float, key: float, hand: bool) -> Transform3D:
 	var car: Dictionary = g.route.vehicle
 	var rate := 20 if not key else (14 if g.steer * key < 0 else 8)
@@ -76,7 +82,19 @@ static func manual(g, dt: float, pedal: float, key: float, hand: bool) -> Transf
 	g.heading += slip - clampf(slip - clampf(follow, -step, step), -0.38, 0.38)
 	speed += (signf(acceleration) * (a + b) - acceleration) * dt
 	g.speed = speed * exp(-absf(sin(slip)) * dt * (1.2 if hand else 0.38 - 0.17 * slide))
-	return Transform3D(Basis(Vector3.UP, yaw), g.car.position + forward(g.heading) * g.speed * dt)
+	var travel: float = g.speed * dt
+	var motion := forward(g.heading) * travel
+	var weight := parking_weight(g.speed) * (1.0 - slide)
+	if weight > 0.0 and not hand:
+		# Integrate at the rear axle, then return to the centre used by
+		# body collision, camera and saves. Midpoint avoids radius division.
+		var start: float = g.car.rotation.y
+		var half_turn := (yaw - start) * .5
+		var chord := sin(half_turn) / half_turn if absf(half_turn) > .00001 else 1.0
+		var axle_motion := forward(start + half_turn) * travel * chord
+		var shift: Vector3 = (forward(yaw) - forward(start)) * (car.axle * .5)
+		motion = motion.lerp(axle_motion + shift, weight)
+	return Transform3D(Basis(Vector3.UP, yaw), g.car.position + motion)
 
 
 static func cruise(g, dt: float, traffic_cap: float) -> Transform3D:

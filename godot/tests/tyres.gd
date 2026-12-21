@@ -14,7 +14,7 @@ func run():
 	var body=scenery.model("vehicle")
 	g.car.add_child(body)
 	assert(scenery.contact_patches.size()==5)
-	var distance:=0.
+	var paths:={}
 	var count:=0
 	for speed in [4.,-2.,0.,25.]:
 		g.speed=speed
@@ -25,7 +25,6 @@ func run():
 			g.chassis.pitch=-absf(angle)*.04
 			body.transform=g.chassis.body()
 			scenery.animate(g,.025)
-			distance+=speed*.025
 			for patch in scenery.contact_patches:
 				assert((body.transform*patch.transform).is_equal_approx(Transform3D.IDENTITY))
 			var wheels:=0
@@ -34,6 +33,13 @@ func run():
 				if spec.role!="wheel": continue
 				wheels+=1
 				var pivot:Vector3=scenery.vector(spec.pivot)
+				var length:float=speed*.025
+				if absf(speed)<=4.2 and angle!=0:
+					var radius:float=g.route.vehicle.axle/tan(angle)
+					var centre:=Vector3(-radius,0,g.route.vehicle.axle*.5)
+					length*=Vector3(pivot.x,0,pivot.z).distance_to(centre)/absf(radius)
+				var distance:float=paths.get(key,0.)+length
+				paths[key]=distance
 				for mesh in scenery.motion[key]:
 					var local:Transform3D=body.transform*mesh.transform
 					assert((local*pivot).distance_to(pivot)<.00001)

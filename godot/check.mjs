@@ -108,6 +108,7 @@ try {
     ['materials', '--expect-scans', '--expect-rocks'],
     ['handling'],
     ['tyres'],
+    ['parking_arc', '--capture-trial'],
     ['traffic', '--matrix'],
     ['gameplay'],
     ['home'],

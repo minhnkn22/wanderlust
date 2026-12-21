@@ -510,13 +510,18 @@ func animate(game,dt):
 		match part.role:
 			"wheel":
 				# Same axle geometry as play.js. +Y yaw points the nose toward -X.
-				var steer := 0.0
-				if pivot.z < 0:
-					# At an assisted stop the yaw filter can outlast forward motion.
-					var lock: float = game.route.vehicle.turn
-					var tangent := tan(clampf(game.wheel_angle, -lock, lock))
-					steer = atan(tangent / (1.0 + pivot.x * tangent / game.route.vehicle.axle))
-				var spin := fmod(wheel_spin.get(key,0.0) - game.speed*dt/part.radius, TAU)
+				# At an assisted stop the yaw filter can outlast forward motion.
+				var lock: float = game.route.vehicle.turn
+				var tangent := tan(clampf(game.wheel_angle, -lock, lock))
+				var along: float = 1.0 + pivot.x * tangent / game.route.vehicle.axle
+				var across := tangent if pivot.z < 0 else 0.0
+				var steer := atan2(across, along)
+				# Each tyre travels a different arc around the rear turn centre.
+				var travel: float = game.speed * dt
+				if not game.assist:
+					var weight: float = game.Motor.parking_weight(game.speed) * (1.0 - absf(game.slide))
+					travel *= lerpf(1.0, Vector2(along, across).length(), weight)
+				var spin := fmod(wheel_spin.get(key,0.0) - travel/part.radius, TAU)
 				wheel_spin[key] = spin
 				orientation = Basis(Vector3.UP,steer)*Basis(Vector3.RIGHT,spin)
 			"steering":
