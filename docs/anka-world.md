@@ -57,3 +57,28 @@ The M1 export used the retained local scene cache and rebuilt the native
 project with Node 24 and Godot 4.7.2. The signed macOS package contains
 both compiled addon scripts. The checksum and isolated headless launch
 passed with all 175 sections. This verifies packaging, not the new sky.
+
+## Candidate pins and landing order
+
+Engine PR #1 and game PR #42 are drafts. Use a published branch for
+integration before landing, with the full commit hash and remote branch
+name. The offline verification and the fixture test run at the start of
+npm test. The importer reads local remote-tracking refs, so fetch first.
+
+```sh
+git -C ../anka-world fetch origin --prune
+node godot/engine.mjs candidate ../anka-world REV feat/native-foundation
+node godot/tests/engine.mjs
+```
+
+After the engine is merged, fetch again and run
+`node godot/engine.mjs landed ../anka-world` before merging the game.
+It must succeed for the actual pin. If a squash or rebase replaced the
+revision, use the normal update command with the landed SHA, inspect the
+diff and repeat verification. The normal updater only accepts commits
+reachable from origin/main. Neither a passing digest check nor an open
+engine PR proves that a revision has landed.
+
+The review follow-up also added a CLI chart check to the engine smoke
+suite. Engine 042fab2 passed hosted CI. Its only change to the vendored
+runtime tree since the packaged M1 trial is the labelled license notice.

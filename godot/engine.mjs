@@ -37,6 +37,7 @@ function snapshot() {
 }
 export function verifyEngine() {
   const pin = JSON.parse(readFileSync(lock))
+  assert.equal(pin.version, 1)
   assert.equal(pin.repository, repository)
   assert.match(pin.commit, /^[a-f0-9]{40}$/)
   assert.deepEqual(
@@ -46,10 +47,8 @@ export function verifyEngine() {
   )
   return pin.commit
 }
-function update(path, commit) {
+function engineGit(path, commit, branch = 'main') {
   assert.match(commit, /^[a-f0-9]{40}$/)
-  if (existsSync(lock)) verifyEngine()
-  else assert(!existsSync(root), 'Unexpected unpinned engine tree')
   const git = (...args) =>
     execFileSync('git', ['-C', path, ...args], { maxBuffer: 64 * 1024 * 1024 })
   const url = git('remote', 'get-url', 'origin')
@@ -58,6 +57,23 @@ function update(path, commit) {
     .replace(/\.git$/, '')
     .replace('git@github.com:', 'https://github.com/')
   assert.equal(url, repository)
+  git('check-ref-format', 'refs/heads/' + branch)
+  const ref = 'refs/remotes/origin/' + branch
+  try {
+    git('merge-base', '--is-ancestor', commit, ref)
+  } catch {
+    throw Error(
+      'Engine commit is not on origin/' +
+        branch +
+        '. Fetch origin before checking the pin.',
+    )
+  }
+  return git
+}
+function update(path, commit, branch) {
+  if (existsSync(lock)) verifyEngine()
+  else assert(!existsSync(root), 'Unexpected unpinned engine tree')
+  const git = engineGit(path, commit, branch)
   const tree = commit + ':addons/anka_world'
   const files = Object.create(null)
   const entries = git('ls-tree', '-rz', tree)
@@ -86,13 +102,26 @@ function update(path, commit) {
   )
   writeFileSync(
     lock,
-    JSON.stringify({ repository, commit, files: digests }, null, 2) + '\n',
+    JSON.stringify(
+      { version: 1, repository, commit, files: digests },
+      null,
+      2,
+    ) + '\n',
   )
 }
 if (
   process.argv[1] &&
   realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {
-  if (process.argv[2] === 'update') update(process.argv[3], process.argv[4])
+  const args = process.argv.slice(2)
+  if (args[0] === 'update' && args.length === 3) update(args[1], args[2])
+  else if (args[0] === 'candidate' && args.length === 4)
+    update(args[1], args[2], args[3])
+  else if (args[0] === 'landed' && args.length === 2)
+    engineGit(args[1], verifyEngine())
+  else if (args.length)
+    throw Error(
+      'Usage: engine.mjs [update PATH SHA | candidate PATH SHA BRANCH | landed PATH]',
+    )
   console.log('Verified Anka World', verifyEngine())
 }

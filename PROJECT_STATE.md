@@ -1,5 +1,9 @@
 # Wanderlust · Project state
 
+## Engine landing order · 21 December 2026
+
+[Integration guide](docs/anka-world.md#candidate-pins-and-landing-order). Anka World is a published candidate. Land the engine before integrating the game into main. Verify ancestry after fetch and refresh the game pin after a squash or rebase. The existing signed M1 trial predates the license heading change.
+
 ## Native foundation · 21 December 2026
 
 [Anka World](docs/anka-world.md) is the shared Godot engine. Develop reusable systems upstream and pin tested revisions in each game. Malibu is the proving ground. Target AAA photorealism against reality in motion. Preserve Three.js as historical work and an independent playable edition. Its appearance and implementation are not acceptance criteria.

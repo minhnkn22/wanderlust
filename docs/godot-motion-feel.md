@@ -29,7 +29,7 @@ Reusable modules. None holds a place name, station or array index.
   19/s to stop, 0.93 and 0.095 in the air, turn limit 7.3 − 1.9·run rad/s,
   gather 0.16 − 0.052·run s, launch 2.83 + 0.36·run m/s, 0.25 s landing,
   0.16 s press buffer.
-- `godot/malibu/chassis.gd`: sprung body over planted wheels with the
+- `godot/malibu/addons/anka_world/vehicles/chassis.gd`: sprung body over planted wheels with the
   browser's lightweight response from `src/play.js` (pitch 118/14.6,
   roll 93/12.8 through the vehicle's own `chassis.lever`, clamps 0.074 and
   0.095 rad, occupant sway and surge).
