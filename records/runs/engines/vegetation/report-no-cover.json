@@ -1,0 +1,112 @@
+{
+  "agave": {
+    "calls": 1432,
+    "eye": [
+      1007.27209472656,
+      1.60000002384186,
+      -40.0304832458496
+    ],
+    "field_frames": 17,
+    "fov": 58.0,
+    "frame_ms": 16.3535444444444,
+    "high": 228,
+    "hour": 13.0,
+    "low": 12,
+    "mean": 115.20703125,
+    "native": true,
+    "primitives": 1656720,
+    "shadow_calls": 950,
+    "sky_table": [
+      0.036285400390625,
+      0.06866455078125,
+      0.161865234375
+    ]
+  },
+  "flora": {
+    "cover_layers": 0,
+    "cover_slots": 0,
+    "mask_captures": 0,
+    "mask_surfaces": 0,
+    "plant_cells": 1378,
+    "plant_draws": 5700,
+    "plant_ms": 361.091,
+    "plants": 136421
+  },
+  "hill": {
+    "calls": 219,
+    "eye": [
+      824.241333007812,
+      1.60000002384186,
+      -73.3171005249023
+    ],
+    "field_frames": 17,
+    "fov": 50.0,
+    "frame_ms": 12.1050111111111,
+    "high": 217,
+    "hour": 13.0,
+    "low": 15,
+    "mean": 109.920572916667,
+    "native": true,
+    "primitives": 786310,
+    "shadow_calls": 343,
+    "sky_table": [
+      0.036285400390625,
+      0.06866455078125,
+      0.161865234375
+    ]
+  },
+  "landscape": {
+    "captures": 8,
+    "crown_ms": 205.931,
+    "crowns": 136425,
+    "grounded_materials": 62,
+    "registered": 2007,
+    "resolves": 8
+  },
+  "s168": {
+    "calls": 140,
+    "eye": [
+      -439.165557861328,
+      1.60000002384186,
+      -179.610397338867
+    ],
+    "field_frames": 17,
+    "fov": 58.0,
+    "frame_ms": 13.1363,
+    "high": 217,
+    "hour": 13.0,
+    "low": 7,
+    "mean": 124.072916666667,
+    "native": true,
+    "primitives": 906412,
+    "shadow_calls": 287,
+    "sky_table": [
+      0.036285400390625,
+      0.06866455078125,
+      0.161865234375
+    ]
+  },
+  "verge": {
+    "calls": 1788,
+    "eye": [
+      1196.97619628906,
+      1.60000002384186,
+      -9.78796577453613
+    ],
+    "field_frames": 21,
+    "fov": 58.0,
+    "frame_ms": 15.0694777777778,
+    "high": 221,
+    "hour": 13.0,
+    "low": 7,
+    "mean": 108.387152777778,
+    "native": true,
+    "primitives": 1581841,
+    "shadow_calls": 317,
+    "sky_table": [
+      0.036285400390625,
+      0.06866455078125,
+      0.161865234375
+    ]
+  }
+}

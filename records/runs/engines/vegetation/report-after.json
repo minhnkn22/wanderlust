@@ -1,0 +1,930 @@
+{
+  "above": {
+    "calls": 1826,
+    "eye": [
+      1198.93908691406,
+      4.59999990463257,
+      -11.8243913650513
+    ],
+    "field_frames": 19,
+    "fov": 58.0,
+    "frame_ms": 17.166,
+    "high": 229,
+    "hour": 13.0,
+    "low": 8,
+    "mean": 95.5598958333333,
+    "native": true,
+    "primitives": 2046961,
+    "shadow_calls": 319,
+    "sky_table": [
+      0.036285400390625,
+      0.06866455078125,
+      0.161865234375
+    ]
+  },
+  "agave": {
+    "calls": 1438,
+    "eye": [
+      1007.27209472656,
+      1.60000002384186,
+      -40.0304832458496
+    ],
+    "field_frames": 17,
+    "fov": 58.0,
+    "frame_ms": 17.3746333333333,
+    "high": 228,
+    "hour": 13.0,
+    "low": 12,
+    "mean": 114.955729166667,
+    "native": true,
+    "primitives": 1894568,
+    "shadow_calls": 954,
+    "sky_table": [
+      0.036285400390625,
+      0.06866455078125,
+      0.161865234375
+    ]
+  },
+  "drive": {
+    "calls": 1833,
+    "eye": [
+      1097.62585449219,
+      1.25,
+      -12.5532779693604
+    ],
+    "field_frames": 17,
+    "fov": 62.0,
+    "frame_ms": 15.4531666666667,
+    "high": 230,
+    "hour": 13.0,
+    "low": 23,
+    "mean": 136.615885416667,
+    "native": true,
+    "primitives": 2083936,
+    "shadow_calls": 600,
+    "sky_table": [
+      0.036285400390625,
+      0.06866455078125,
+      0.161865234375
+    ]
+  },
+  "drivepass-00": {
+    "calls": 1839,
+    "eye": [
+      1247.22265625,
+      1.25,
+      -5.55231332778931
+    ],
+    "field_frames": 17,
+    "fov": 62.0,
+    "high": 231,
+    "hour": 13.0,
+    "low": 25,
+    "mean": 125.638888888889,
+    "native": true,
+    "primitives": 2056430,
+    "shadow_calls": 234,
+    "sky_table": [
+      0.036285400390625,
+      0.06866455078125,
+      0.161865234375
+    ]
+  },
+  "drivepass-01": {
+    "calls": 1840,
+    "eye": [
+      1217.2998046875,
+      1.25,
+      -1.26155853271484
+    ],
+    "field_frames": 0,
+    "fov": 62.0,
+    "high": 233,
+    "hour": 13.0,
+    "low": 20,
+    "mean": 122.336805555556,
+    "native": true,
+    "primitives": 2052918,
+    "shadow_calls": 266
+  },
+  "drivepass-02": {
+    "calls": 1836,
+    "eye": [
+      1187.06958007812,
+      1.25,
+      -0.192920923233032
+    ],
+    "field_frames": 0,
+    "fov": 62.0,
+    "high": 231,
+    "hour": 13.0,
+    "low": 26,
+    "mean": 139.286024305556,
+    "native": true,
+    "primitives": 2033623,
+    "shadow_calls": 311
+  },
+  "drivepass-03": {
+    "calls": 1832,
+    "eye": [
+      1156.88745117188,
+      1.25,
+      -2.03401708602905
+    ],
+    "field_frames": 0,
+    "fov": 62.0,
+    "high": 233,
+    "hour": 13.0,
+    "low": 30,
+    "mean": 138.258680555556,
+    "native": true,
+    "primitives": 2028261,
+    "shadow_calls": 361
+  },
+  "drivepass-04": {
+    "calls": 1832,
+    "eye": [
+      1127.11999511719,
+      1.25,
+      -6.81913089752197
+    ],
+    "field_frames": 0,
+    "fov": 62.0,
+    "high": 230,
+    "hour": 13.0,
+    "low": 30,
+    "mean": 135.566840277778,
+    "native": true,
+    "primitives": 2043678,
+    "shadow_calls": 434
+  },
+  "drivepass-05": {
+    "calls": 1821,
+    "eye": [
+      1097.62585449219,
+      1.25,
+      -12.5532779693604
+    ],
+    "field_frames": 0,
+    "fov": 62.0,
+    "high": 230,
+    "hour": 13.0,
+    "low": 31,
+    "mean": 136.444444444444,
+    "native": true,
+    "primitives": 2035924,
+    "shadow_calls": 600
+  },
+  "drivepass-06": {
+    "calls": 1749,
+    "eye": [
+      1068.21618652344,
+      1.25,
+      -18.4754943847656
+    ],
+    "field_frames": 0,
+    "fov": 62.0,
+    "high": 230,
+    "hour": 13.0,
+    "low": 23,
+    "mean": 135.294270833333,
+    "native": true,
+    "primitives": 2021028,
+    "shadow_calls": 744
+  },
+  "drivepass-07": {
+    "calls": 1592,
+    "eye": [
+      1038.80651855469,
+      1.25,
+      -24.3977108001709
+    ],
+    "field_frames": 0,
+    "fov": 62.0,
+    "high": 230,
+    "hour": 13.0,
+    "low": 31,
+    "mean": 136.020833333333,
+    "native": true,
+    "primitives": 1980230,
+    "shadow_calls": 788
+  },
+  "drivepass-08": {
+    "calls": 1433,
+    "eye": [
+      1009.39697265625,
+      1.25,
+      -30.3199272155762
+    ],
+    "field_frames": 0,
+    "fov": 62.0,
+    "high": 230,
+    "hour": 13.0,
+    "low": 25,
+    "mean": 131.016059027778,
+    "native": true,
+    "primitives": 1917726,
+    "shadow_calls": 806
+  },
+  "drivepass-09": {
+    "calls": 1258,
+    "eye": [
+      979.9873046875,
+      1.25,
+      -36.2421455383301
+    ],
+    "field_frames": 0,
+    "fov": 62.0,
+    "high": 230,
+    "hour": 13.0,
+    "low": 28,
+    "mean": 134.705295138889,
+    "native": true,
+    "primitives": 1854526,
+    "shadow_calls": 768
+  },
+  "drivepass-10": {
+    "calls": 1062,
+    "eye": [
+      950.577697753906,
+      1.25,
+      -42.1643600463867
+    ],
+    "field_frames": 0,
+    "fov": 62.0,
+    "high": 230,
+    "hour": 13.0,
+    "low": 18,
+    "mean": 134.971354166667,
+    "native": true,
+    "primitives": 1727432,
+    "shadow_calls": 596
+  },
+  "drivepass-moving": {
+    "frame_ms": 17.2703333333333,
+    "frames": 132
+  },
+  "drivepass2-00": {
+    "calls": 1836,
+    "eye": [
+      1247.22265625,
+      1.25,
+      -5.55231332778931
+    ],
+    "field_frames": 17,
+    "fov": 62.0,
+    "high": 231,
+    "hour": 13.0,
+    "low": 25,
+    "mean": 125.638888888889,
+    "native": true,
+    "primitives": 2048022,
+    "shadow_calls": 234,
+    "sky_table": [
+      0.036285400390625,
+      0.06866455078125,
+      0.161865234375
+    ]
+  },
+  "drivepass2-01": {
+    "calls": 1837,
+    "eye": [
+      1217.2998046875,
+      1.25,
+      -1.26155853271484
+    ],
+    "field_frames": 0,
+    "fov": 62.0,
+    "high": 233,
+    "hour": 13.0,
+    "low": 20,
+    "mean": 122.336805555556,
+    "native": true,
+    "primitives": 2046134,
+    "shadow_calls": 266
+  },
+  "drivepass2-02": {
+    "calls": 1833,
+    "eye": [
+      1187.06958007812,
+      1.25,
+      -0.192920923233032
+    ],
+    "field_frames": 0,
+    "fov": 62.0,
+    "high": 231,
+    "hour": 13.0,
+    "low": 26,
+    "mean": 139.286024305556,
+    "native": true,
+    "primitives": 2026839,
+    "shadow_calls": 311
+  },
+  "drivepass2-03": {
+    "calls": 1829,
+    "eye": [
+      1156.88745117188,
+      1.25,
+      -2.03401708602905
+    ],
+    "field_frames": 0,
+    "fov": 62.0,
+    "high": 233,
+    "hour": 13.0,
+    "low": 30,
+    "mean": 138.258680555556,
+    "native": true,
+    "primitives": 2021477,
+    "shadow_calls": 361
+  },
+  "drivepass2-04": {
+    "calls": 1829,
+    "eye": [
+      1127.11999511719,
+      1.25,
+      -6.81913089752197
+    ],
+    "field_frames": 0,
+    "fov": 62.0,
+    "high": 230,
+    "hour": 13.0,
+    "low": 30,
+    "mean": 135.566840277778,
+    "native": true,
+    "primitives": 2036894,
+    "shadow_calls": 434
+  },
+  "drivepass2-05": {
+    "calls": 1819,
+    "eye": [
+      1097.62585449219,
+      1.25,
+      -12.5532779693604
+    ],
+    "field_frames": 0,
+    "fov": 62.0,
+    "high": 230,
+    "hour": 13.0,
+    "low": 31,
+    "mean": 136.444444444444,
+    "native": true,
+    "primitives": 2032340,
+    "shadow_calls": 600
+  },
+  "drivepass2-06": {
+    "calls": 1749,
+    "eye": [
+      1068.21618652344,
+      1.25,
+      -18.4754943847656
+    ],
+    "field_frames": 0,
+    "fov": 62.0,
+    "high": 230,
+    "hour": 13.0,
+    "low": 23,
+    "mean": 135.294270833333,
+    "native": true,
+    "primitives": 2021028,
+    "shadow_calls": 744
+  },
+  "drivepass2-07": {
+    "calls": 1592,
+    "eye": [
+      1038.80651855469,
+      1.25,
+      -24.3977108001709
+    ],
+    "field_frames": 0,
+    "fov": 62.0,
+    "high": 230,
+    "hour": 13.0,
+    "low": 31,
+    "mean": 136.020833333333,
+    "native": true,
+    "primitives": 1980230,
+    "shadow_calls": 788
+  },
+  "drivepass2-08": {
+    "calls": 1433,
+    "eye": [
+      1009.39697265625,
+      1.25,
+      -30.3199272155762
+    ],
+    "field_frames": 0,
+    "fov": 62.0,
+    "high": 230,
+    "hour": 13.0,
+    "low": 25,
+    "mean": 131.016059027778,
+    "native": true,
+    "primitives": 1917726,
+    "shadow_calls": 806
+  },
+  "drivepass2-09": {
+    "calls": 1258,
+    "eye": [
+      979.9873046875,
+      1.25,
+      -36.2421455383301
+    ],
+    "field_frames": 0,
+    "fov": 62.0,
+    "high": 230,
+    "hour": 13.0,
+    "low": 28,
+    "mean": 134.705295138889,
+    "native": true,
+    "primitives": 1854526,
+    "shadow_calls": 768
+  },
+  "drivepass2-10": {
+    "calls": 1062,
+    "eye": [
+      950.577697753906,
+      1.25,
+      -42.1643600463867
+    ],
+    "field_frames": 0,
+    "fov": 62.0,
+    "high": 230,
+    "hour": 13.0,
+    "low": 18,
+    "mean": 134.971354166667,
+    "native": true,
+    "primitives": 1727432,
+    "shadow_calls": 596
+  },
+  "drivepass2-moving": {
+    "frame_ms": 16.6748257575758,
+    "frames": 132
+  },
+  "flora": {
+    "cover_layers": 6,
+    "cover_slots": 14078,
+    "mask_captures": 60,
+    "mask_surfaces": 1809,
+    "plant_cells": 1378,
+    "plant_draws": 5700,
+    "plant_ms": 374.068,
+    "plants": 136421
+  },
+  "hill": {
+    "calls": 229,
+    "eye": [
+      824.241333007812,
+      1.60000002384186,
+      -73.3171005249023
+    ],
+    "field_frames": 17,
+    "fov": 50.0,
+    "frame_ms": 13.3232111111111,
+    "high": 217,
+    "hour": 13.0,
+    "low": 15,
+    "mean": 110.122829861111,
+    "native": true,
+    "primitives": 1033304,
+    "shadow_calls": 347,
+    "sky_table": [
+      0.036285400390625,
+      0.06866455078125,
+      0.161865234375
+    ]
+  },
+  "hill-9h": {
+    "calls": 225,
+    "eye": [
+      824.241333007812,
+      1.60000002384186,
+      -73.3171005249023
+    ],
+    "field_frames": 17,
+    "fov": 50.0,
+    "frame_ms": 13.4293111111111,
+    "high": 217,
+    "hour": 9.0,
+    "low": 16,
+    "mean": 106.178819444444,
+    "native": true,
+    "primitives": 1024158,
+    "shadow_calls": 381,
+    "sky_table": [
+      0.03424072265625,
+      0.06427001953125,
+      0.15185546875
+    ]
+  },
+  "kerb": {
+    "calls": 1459,
+    "eye": [
+      1010.73931884766,
+      1.5,
+      -36.9861145019531
+    ],
+    "field_frames": 17,
+    "fov": 58.0,
+    "frame_ms": 16.1500111111111,
+    "high": 228,
+    "hour": 13.0,
+    "low": 13,
+    "mean": 117.921006944444,
+    "native": true,
+    "primitives": 1895123,
+    "shadow_calls": 938,
+    "sky_table": [
+      0.036285400390625,
+      0.06866455078125,
+      0.161865234375
+    ]
+  },
+  "landscape": {
+    "captures": 63,
+    "crown_ms": 215.144,
+    "crowns": 136425,
+    "grounded_materials": 62,
+    "registered": 2007,
+    "resolves": 63
+  },
+  "s164": {
+    "calls": 472,
+    "eye": [
+      -38.6626358032227,
+      1.60000002384186,
+      -185.551177978516
+    ],
+    "field_frames": 17,
+    "fov": 58.0,
+    "frame_ms": 15.5750111111111,
+    "high": 218,
+    "hour": 13.0,
+    "low": 15,
+    "mean": 119.567708333333,
+    "native": true,
+    "primitives": 1282267,
+    "shadow_calls": 674,
+    "sky_table": [
+      0.036285400390625,
+      0.06866455078125,
+      0.161865234375
+    ]
+  },
+  "s164h": {
+    "calls": 180,
+    "eye": [
+      -39.039134979248,
+      1.60000002384186,
+      -181.568939208984
+    ],
+    "field_frames": 17,
+    "fov": 50.0,
+    "frame_ms": 13.7467,
+    "high": 218,
+    "hour": 13.0,
+    "low": 11,
+    "mean": 105.024305555556,
+    "native": true,
+    "primitives": 1077931,
+    "shadow_calls": 357,
+    "sky_table": [
+      0.036285400390625,
+      0.06866455078125,
+      0.161865234375
+    ]
+  },
+  "s168": {
+    "calls": 146,
+    "eye": [
+      -439.165557861328,
+      1.60000002384186,
+      -179.610397338867
+    ],
+    "field_frames": 17,
+    "fov": 58.0,
+    "frame_ms": 14.5437888888889,
+    "high": 217,
+    "hour": 13.0,
+    "low": 8,
+    "mean": 124.233940972222,
+    "native": true,
+    "primitives": 1144260,
+    "shadow_calls": 291,
+    "sky_table": [
+      0.036285400390625,
+      0.06866455078125,
+      0.161865234375
+    ]
+  },
+  "s176": {
+    "calls": 344,
+    "eye": [
+      -1209.80688476562,
+      1.60000002384186,
+      6.97171258926392
+    ],
+    "field_frames": 17,
+    "fov": 58.0,
+    "frame_ms": 13.6430444444444,
+    "high": 218,
+    "hour": 13.0,
+    "low": 7,
+    "mean": 112.150607638889,
+    "native": true,
+    "primitives": 1009789,
+    "shadow_calls": 584,
+    "sky_table": [
+      0.036285400390625,
+      0.06866455078125,
+      0.161865234375
+    ]
+  },
+  "verge": {
+    "calls": 1794,
+    "eye": [
+      1196.97619628906,
+      1.60000002384186,
+      -9.78796577453613
+    ],
+    "field_frames": 21,
+    "fov": 58.0,
+    "frame_ms": 16.3287111111111,
+    "high": 221,
+    "hour": 13.0,
+    "low": 7,
+    "mean": 107.459201388889,
+    "native": true,
+    "primitives": 1819689,
+    "shadow_calls": 321,
+    "sky_table": [
+      0.036285400390625,
+      0.06866455078125,
+      0.161865234375
+    ]
+  },
+  "verge-17h": {
+    "calls": 1829,
+    "eye": [
+      1196.97619628906,
+      1.60000002384186,
+      -9.78796577453613
+    ],
+    "field_frames": 17,
+    "fov": 58.0,
+    "frame_ms": 18.1561666666667,
+    "high": 249,
+    "hour": 17.2,
+    "low": 4,
+    "mean": 82.9791666666667,
+    "native": true,
+    "primitives": 2049156,
+    "shadow_calls": 1319,
+    "sky_table": [
+      0.02532958984375,
+      0.0457763671875,
+      0.11358642578125
+    ]
+  },
+  "verge-rain": {
+    "calls": 1830,
+    "eye": [
+      1196.97619628906,
+      1.60000002384186,
+      -9.78796577453613
+    ],
+    "field_frames": 17,
+    "fov": 58.0,
+    "frame_ms": 13.4356666666667,
+    "high": 187,
+    "hour": 13.0,
+    "low": 8,
+    "mean": 77.3537326388889,
+    "native": true,
+    "primitives": 2051006,
+    "shadow_calls": 0,
+    "sky_table": [
+      0.036285400390625,
+      0.06866455078125,
+      0.161865234375
+    ]
+  },
+  "walkpass-00": {
+    "calls": 1853,
+    "eye": [
+      1206.72863769531,
+      1.60000002384186,
+      -10.1380739212036
+    ],
+    "field_frames": 18,
+    "fov": 58.0,
+    "high": 231,
+    "hour": 13.0,
+    "low": 13,
+    "mean": 123.403645833333,
+    "native": true,
+    "primitives": 2096951,
+    "shadow_calls": 265,
+    "sky_table": [
+      0.036285400390625,
+      0.06866455078125,
+      0.161865234375
+    ]
+  },
+  "walkpass-01": {
+    "calls": 1849,
+    "eye": [
+      1204.29064941406,
+      1.60000002384186,
+      -10.0251693725586
+    ],
+    "field_frames": 0,
+    "fov": 58.0,
+    "high": 233,
+    "hour": 13.0,
+    "low": 11,
+    "mean": 126.289930555556,
+    "native": true,
+    "primitives": 2081404,
+    "shadow_calls": 255
+  },
+  "walkpass-02": {
+    "calls": 1848,
+    "eye": [
+      1201.85144042969,
+      1.60000002384186,
+      -9.9233570098877
+    ],
+    "field_frames": 0,
+    "fov": 58.0,
+    "high": 233,
+    "hour": 13.0,
+    "low": 3,
+    "mean": 118.25390625,
+    "native": true,
+    "primitives": 2080208,
+    "shadow_calls": 247
+  },
+  "walkpass-03": {
+    "calls": 1845,
+    "eye": [
+      1199.41088867188,
+      1.60000002384186,
+      -9.84461402893066
+    ],
+    "field_frames": 0,
+    "fov": 58.0,
+    "high": 232,
+    "hour": 13.0,
+    "low": 10,
+    "mean": 121.364583333333,
+    "native": true,
+    "primitives": 2074008,
+    "shadow_calls": 244
+  },
+  "walkpass-04": {
+    "calls": 1848,
+    "eye": [
+      1196.97619628906,
+      1.60000002384186,
+      -9.78796577453613
+    ],
+    "field_frames": 0,
+    "fov": 58.0,
+    "high": 232,
+    "hour": 13.0,
+    "low": 9,
+    "mean": 116.817274305556,
+    "native": true,
+    "primitives": 2074648,
+    "shadow_calls": 258
+  },
+  "walkpass-05": {
+    "calls": 1848,
+    "eye": [
+      1194.54333496094,
+      1.60000002384186,
+      -9.75510215759277
+    ],
+    "field_frames": 0,
+    "fov": 58.0,
+    "high": 233,
+    "hour": 13.0,
+    "low": 10,
+    "mean": 121.797743055556,
+    "native": true,
+    "primitives": 2075108,
+    "shadow_calls": 268
+  },
+  "walkpass-06": {
+    "calls": 1848,
+    "eye": [
+      1192.11047363281,
+      1.60000002384186,
+      -9.74408340454102
+    ],
+    "field_frames": 0,
+    "fov": 58.0,
+    "high": 233,
+    "hour": 13.0,
+    "low": 12,
+    "mean": 124.776041666667,
+    "native": true,
+    "primitives": 2075028,
+    "shadow_calls": 276
+  },
+  "walkpass-07": {
+    "calls": 1850,
+    "eye": [
+      1189.67163085938,
+      1.60000002384186,
+      -9.75683403015137
+    ],
+    "field_frames": 0,
+    "fov": 58.0,
+    "high": 232,
+    "hour": 13.0,
+    "low": 6,
+    "mean": 117.814670138889,
+    "native": true,
+    "primitives": 2077504,
+    "shadow_calls": 284
+  },
+  "walkpass-08": {
+    "calls": 1850,
+    "eye": [
+      1187.2197265625,
+      1.60000002384186,
+      -9.79174613952637
+    ],
+    "field_frames": 0,
+    "fov": 58.0,
+    "high": 232,
+    "hour": 13.0,
+    "low": 13,
+    "mean": 124.742621527778,
+    "native": true,
+    "primitives": 2086928,
+    "shadow_calls": 287
+  },
+  "walkpass-09": {
+    "calls": 1849,
+    "eye": [
+      1184.75415039062,
+      1.60000002384186,
+      -9.84787178039551
+    ],
+    "field_frames": 0,
+    "fov": 58.0,
+    "high": 232,
+    "hour": 13.0,
+    "low": 18,
+    "mean": 124.155815972222,
+    "native": true,
+    "primitives": 2083728,
+    "shadow_calls": 289
+  },
+  "walkpass-10": {
+    "calls": 1848,
+    "eye": [
+      1182.287109375,
+      1.60000002384186,
+      -9.90712356567383
+    ],
+    "field_frames": 0,
+    "fov": 58.0,
+    "high": 232,
+    "hour": 13.0,
+    "low": 15,
+    "mean": 127.392361111111,
+    "native": true,
+    "primitives": 2078148,
+    "shadow_calls": 300
+  },
+  "walkpass-moving": {
+    "frame_ms": 14.3443712121212,
+    "frames": 132
+  },
+  "wall": {
+    "calls": 371,
+    "eye": [
+      637.065124511719,
+      1.60000002384186,
+      -107.910736083984
+    ],
+    "field_frames": 17,
+    "fov": 58.0,
+    "frame_ms": 13.9188222222222,
+    "high": 228,
+    "hour": 13.0,
+    "low": 6,
+    "mean": 129.487413194444,
+    "native": true,
+    "primitives": 1505746,
+    "shadow_calls": 279,
+    "sky_table": [
+      0.036285400390625,
+      0.06866455078125,
+      0.161865234375
+    ]
+  }
+}

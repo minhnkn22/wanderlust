@@ -1,0 +1,28 @@
+Share of pixels whose largest channel difference exceeds 4, 12 and 30 levels of 255, and the mean difference.
+
+Before against after (full pass):
+verge        0.4187 0.3668 0.2369  mean 18.52
+agave        0.2660 0.2221 0.1425  mean 11.18
+hill         0.2496 0.2117 0.1145  mean 9.01
+above        0.5390 0.4622 0.2960  mean 22.99
+drive        0.0388 0.0339 0.0226  mean 1.78
+wall         0.1118 0.0948 0.0583  mean 4.89
+kerb         0.1261 0.1079 0.0685  mean 5.32
+s164         0.3311 0.2879 0.1690  mean 13.16
+s168         0.1621 0.1384 0.0820  mean 6.48
+s176         0.0944 0.0812 0.0477  mean 3.66
+s164h        0.2611 0.2231 0.1234  mean 9.87
+verge-17h    0.4269 0.2942 0.1317  mean 11.80
+hill-9h      0.2519 0.1945 0.0903  mean 7.71
+verge-rain   0.3702 0.1858 0.0344  mean 6.24
+
+Before against after with --no-flora (the pass switched off):
+verge        0.0000 0.0000 0.0000  mean 0.00
+agave        0.0000 0.0000 0.0000  mean 0.00
+hill         0.0000 0.0000 0.0000  mean 0.00
+drive        0.0000 0.0000 0.0000  mean 0.00
+s168         0.0000 0.0000 0.0000  mean 0.00
+
+After against after, the same view reached by a different route in a second run:
+hill         0.0000 0.0000 0.0000  mean 0.00
+s168         0.0000 0.0000 0.0000  mean 0.00
