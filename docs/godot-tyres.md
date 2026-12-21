@@ -27,3 +27,14 @@ shop and wet pier. Draw counts matched for all six poses. This says nothing
 about sustained performance or the driver's perception of handling.
 
 The isolated tyre test loads vehicle metadata only. Full scenery setup needs terrain shaders omitted by the small headless fixture. The focused fixture passed after removing that unrelated dependency.
+
+## Verification on b8cc996
+
+The generated project passed all 41 native entries. An additional isolated
+manual-input check then passed both directions over 15 updates per turn.
+The sampled assisted replay stopped at the pier. The signed macOS export
+rendered all 15 fixed views and passed low-sun checks. The 40 fps capped
+drive had two long frames with CPU tests running and one 148 ms gap on a
+solo repeat. The latter test script reported 12 objects at shutdown. No
+causal attribution or frame-rate improvement is claimed. See the
+[replay log](../records/runs/engines/tyres/verification.log).

@@ -47,6 +47,25 @@ func run():
 					count+=1
 			assert(wheels==4)
 	print("Wheel transforms ",count,". Both locks, straight, shallow, forward, reverse, stopped and five suspension-independent patches passed")
+	# A moving manual turn must yaw toward the rendered tread on both sides.
+	for side in [-1.,1.]:
+		g.preset(3)
+		g.flow.density=0
+		g.flow.place(g)
+		for i in 75: g.advance(1./60.,1.)
+		var start:float=g.car.rotation.y
+		for i in 15:
+			g.advance(1./60.,0.,side)
+			body.transform=g.chassis.body()
+			scenery.animate(g,1./60.)
+			var yaw:=angle_difference(start,g.car.rotation.y)
+			assert(absf(yaw)>.00001)
+			for key in scenery.motion:
+				var spec=scenery.world.rig[key]
+				if spec.role!="wheel" or spec.pivot[2]>=0: continue
+				var axle:Vector3=(body.transform*scenery.motion[key][0].transform).basis.x
+				assert(axle.z*yaw<0)
+		print("Manual turn input ",side," yaw ",angle_difference(start,g.car.rotation.y))
 	g.free()
 	scenery.free()
 	quit()
