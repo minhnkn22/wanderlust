@@ -24,3 +24,20 @@ now expects to stop. This is discrete collision detection with a constant
 radius, not a tapered or swept mesh. Decorative street furniture outside
 this crossing is unchanged. Recheck in motion and on Metal after the
 M3 visual handoff.
+
+## Assisted entry
+
+The former approach cut across the support. The first integrated matrix
+stopped short on 20 of 80 approaches. The route now provides optional
+approach geometry for one direction. Enter the bay 36 m out, align 14 m
+out and return from a 42 cm seaward offset over the final 8 m. These are
+fitted manoeuvre parameters. The original stop and other direction stay
+unchanged. In the isolated approach from 80 m at 15 m/s, both 30 and
+60 Hz trials kept at least 41 cm of body clearance. The gameplay trip
+then boarded, bought coffee, visited both benches and returned. Normal
+reverse-camera inputs backed 2.57 m in both dry and wet conditions in
+the headless probe. These are controller results, not rendered evidence.
+
+An in-memory Vite production bundle included the shared crossing data
+without replacing the browser release. The prior retained native fixture
+can run the new tests after regenerating data/route.json.

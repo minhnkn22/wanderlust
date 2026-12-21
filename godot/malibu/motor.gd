@@ -114,6 +114,10 @@ static func cruise(g, dt: float, traffic_cap: float) -> Transform3D:
 	var lane: float = dir * (g.route.mainLane if driver.preparing else maxf(driver.lane * dir, inner))
 	var pullout: bool = absf(dest.x) > g.route.mainLane
 	var goal := lerpf(lane, dest.x, 1 - smoothstep(5, 31, remain)) if pullout else lane
+	if pullout and dest.has("approach") and dir == dest.approach.direction:
+		var path: Dictionary = dest.approach
+		var entry: float = dest.x + path.offset * smoothstep(0., path.settle, remain)
+		goal = lerpf(entry, lane, smoothstep(path.align, path.begin, remain))
 	if g.rejoining and (remain < 31 or (absf(goal - lateral) < 0.35 and absf(error) < 0.12)):
 		g.rejoining = false
 	var turn := absf(error) > 1.18

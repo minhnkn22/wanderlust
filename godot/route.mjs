@@ -141,7 +141,11 @@ assert(
 )
 const destinations = {
   shop: { s: shop, x: bayX, name: 'Moonbucks' },
-  pier: { s: pier.station, x: pier.pullout, name: pier.name },
+  pier: {
+    s: pier.station, x: pier.pullout, name: pier.name,
+    // Enter the turnout beyond the sign shaft before aligning at the stop.
+    approach: { direction: 1, begin: 36, align: 14, settle: 8, offset: -0.42 },
+  },
   point: { s: point.station, x: mainLane, name: point.name },
   dunes: { s: dunes.station, x: mainLane, name: dunes.name },
 }

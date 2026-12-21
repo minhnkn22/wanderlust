@@ -4,3 +4,9 @@ Pier shaft alignment m 0.0043264250271
 Reverse travel 1.78409469127655 clearance 0.00018127262592 speed 0.0
 Running clearance to shaft center 0.35437789559364
 Post contact passed
+1 0.0166667 17697.4884617141 x=-8.39013385772705 gap 0.41415188461542 Malibu Pier · F to get out
+1 0.0333333 17697.4885320524 x=-8.39005374908447 gap 0.41413936764002 Malibu Pier · F to get out
+-1 0.0166667 17698.5172069462 x=-8.109787940979 gap 1.98537967354059 Malibu Pier · F to get out
+-1 0.0333333 17698.5172069462 x=-8.109787940979 gap 1.98537967354059 Malibu Pier · F to get out
+Normal parking rain 0.0 reversed m 2.56874895095825
+Normal parking rain 1.0 reversed m 2.56859278678894
