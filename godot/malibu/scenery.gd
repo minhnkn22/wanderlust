@@ -27,6 +27,10 @@ var landscape
 # Kits and ground cover near the eye (flora.gd). Absent with the landscape,
 # with --no-flora and in fixtures without it; the cards then draw everywhere.
 var flora
+# Loose sand, the tide line and what the sea left on it (coast.gd). Absent
+# with the landscape, with --no-shore and in fixtures without it; the beach
+# then draws as it did before.
+var coast
 var _section := false
 const GLOW_OPACITY := 0.083
 
@@ -54,6 +58,7 @@ func breeze(seconds: float, storm: float):
 		leaves.set_shader_parameter("seconds",seconds)
 		leaves.set_shader_parameter("storm",storm)
 	if flora: flora.wind(seconds, storm)
+	if coast: coast.weather(seconds, storm)
 
 
 # src/chaparral.js uses rounded, upward-facing normals on BOTH faces of
@@ -226,6 +231,10 @@ func setup():
 			flora = load("res://flora.gd").new()
 			add_child(flora)
 			flora.setup(self, landscape, args.has("--economy"))
+		if ResourceLoader.exists("res://coast.gd") and not args.has("--no-shore"):
+			coast = load("res://coast.gd").new()
+			add_child(coast)
+			coast.setup(self, landscape, args.has("--economy"))
 	# Browser TextureLoader flips the scan rows before upload.
 	terrain.set_shader_parameter("beach",texture("coast_sand_02.webp", true))
 	terrain.set_shader_parameter("beachN",texture("coast_sand_02_n.webp", true))
@@ -418,9 +427,11 @@ func environment_sync(camera: Camera3D, light):
 	var open: float = (1.0 - light.cover) * (1.0 - light.cover)
 	if landscape: landscape.sync(camera, light.sun_direction, open)
 	if flora: flora.sync(camera)
+	if coast: coast.sync(camera)
 
 func environment_settling() -> bool:
-	return (landscape != null and landscape.settling()) or (flora != null and flora.settling())
+	return (landscape != null and landscape.settling()) or (flora != null and flora.settling()) \
+		or (coast != null and coast.settling())
 
 func stream(eye: Vector3, instant=false):
 	if all_sections.is_empty():

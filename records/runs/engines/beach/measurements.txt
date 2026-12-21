@@ -1,0 +1,62 @@
+# Pace, steadiness, identity and gates. Apple M2, Godot 4.7.2 Forward+ Metal, 1280 x 720, 22 December 2026.
+
+## environment_views.gd --pace (ms per forced frame)
+| View | Before | After | Without deposits | Economy before | Economy after |
+| --- | --- | --- | --- | --- | --- |
+| carbon-walk | 14.57 | 16.51 | 15.92 | 11.52 | 12.96 |
+| carbon-near | 10.96 | 13.29 | 12.79 | 8.20 | 9.99 |
+| carbon-low | 12.65 | 14.32 | 13.60 | 9.64 | 10.75 |
+| carbon-line | 14.07 | 15.63 | 15.16 | 11.25 | 12.64 |
+| carbon-wrack | 11.46 | 13.23 | 12.69 | 9.01 | 10.27 |
+| pier-walk | 9.51 | 10.60 | 10.09 | 6.85 | 7.83 |
+| pier-near | 9.18 | 10.68 | 10.25 | 6.44 | 7.65 |
+| pier-low | 11.03 | 12.09 | 11.68 | 8.54 | 9.69 |
+| pier-line | 9.72 | 10.82 | 10.61 | 7.05 | 8.47 |
+| pier-wrack | 9.93 | 11.55 | 10.94 | 7.19 | 8.72 |
+| carbon-stroll-moving | 11.63 | 12.59 | 15.85 | 11.80 | 13.68 |
+| pier-stroll-moving | 11.17 | 12.11 | 10.94 | 7.77 | 8.18 |
+| carbon-line-stroll-moving | 11.29 | 12.20 | 15.29 | 11.49 | 13.00 |
+
+runs:  {'fb': {'carbon-walk': 14.44, 'carbon-near': 10.82, 'carbon-low': 12.47, 'carbon-line': 13.87, 'carbon-wrack': 11.29, 'pier-walk': 9.35, 'pier-near': 9.01, 'pier-low': 10.8, 'pier-line': 9.42, 'pier-wrack': 9.71, 'carbon-stroll-moving': 7.86, 'pier-stroll-moving': 11.38, 'carbon-line-stroll-moving': 8.06}, 'fb2': {'carbon-walk': 14.71, 'carbon-near': 11.1, 'carbon-low': 12.83, 'carbon-line': 14.26, 'carbon-wrack': 11.62, 'pier-walk': 9.66, 'pier-near': 9.34, 'pier-low': 11.27, 'pier-line': 10.02, 'pier-wrack': 10.14, 'carbon-stroll-moving': 15.41, 'pier-stroll-moving': 10.96, 'carbon-line-stroll-moving': 14.53}, 'fw': {'carbon-walk': 16.33, 'carbon-near': 13.11, 'carbon-low': 14.22, 'carbon-line': 15.45, 'carbon-wrack': 13.06, 'pier-walk': 10.44, 'pier-near': 10.55, 'pier-low': 11.87, 'pier-line': 10.67, 'pier-wrack': 11.29, 'carbon-stroll-moving': 8.13, 'pier-stroll-moving': 12.89, 'carbon-line-stroll-moving': 8.26}, 'fw2': {'carbon-walk': 16.69, 'carbon-near': 13.47, 'carbon-low': 14.43, 'carbon-line': 15.81, 'carbon-wrack': 13.41, 'pier-walk': 10.75, 'pier-near': 10.82, 'pier-low': 12.31, 'pier-line': 10.98, 'pier-wrack': 11.81, 'carbon-stroll-moving': 17.05, 'pier-stroll-moving': 11.32, 'carbon-line-stroll-moving': 16.15}}
+
+carbon-walk calls 1123 -> 1130 primitives 1760080 -> 1945076 shadow calls 435 -> 439
+carbon-line calls 1094 -> 1101 primitives 1724669 -> 1909665 shadow calls 349 -> 353
+pier-walk calls 428 -> 435 primitives 805654 -> 990650 shadow calls 129 -> 133
+pier-line calls 439 -> 446 primitives 807352 -> 992348 shadow calls 119 -> 123
+coast {"access": 2, "bake_ms": 19.667, "baked": true, "berm_m": 2.2, "deposit_each": {"cobbles": [797, 25504], "driftwood": [197, 24822], "fines": [1129, 9032], "old_wrack": [441, 28224], "pebbles": [1961, 15688], "shells": [253, 13662], "wrack": [709, 68064]}, "deposit_layers": 7, "deposit_plate_texels": 524288, "deposit_plates": 2, "deposit_slot_triangles": 184996, "deposit_slots": 5487, "detail": 1.0, "ripple_relief_m": 0.00767333984375, "ripple_size": 512, "ripple_tile": 2.4, "tide_line_m": 1.6, "tread_mean_slope": [-0.000363660394214094, -0.000359136261977255], "tread_relief_m": 0.0614981079101563, "tread_size": 1024, "tread_steepest": 0.617234230041504, "tread_tile": 9.6}
+coast economy {"access": 2, "bake_ms": 9.01, "baked": true, "berm_m": 2.2, "deposit_each": {"cobbles": [197, 6304], "driftwood": [49, 6174], "fines": [317, 2536], "old_wrack": [113, 7232], "pebbles": [529, 4232], "shells": [81, 4374], "wrack": [197, 18912]}, "deposit_layers": 7, "deposit_plate_texels": 524288, "deposit_plates": 2, "deposit_slot_triangles": 49764, "deposit_slots": 1483, "detail": 0.0, "ripple_relief_m": 0.0078515625, "ripple_size": 256, "ripple_tile": 2.4, "tide_line_m": 1.6, "tread_mean_slope": [-0.000373238464817405, -0.000369186163879931], "tread_relief_m": 0.06176513671875, "tread_size": 512, "tread_steepest": 0.631111145019531, "tread_tile": 9.6}
+carbon-creep frame to frame, before (17.559656304253473, 17.623194444444444) after (10.259418131510417, 10.336022135416666)
+pier-creep frame to frame, before (7.455155164930556, 7.626124131944445) after (5.246861979166667, 5.394168836805555)
+carbon-stroll frame to frame, before (16.495562608506944, 17.212703993055555) after (15.312692599826388, 17.028676215277777)
+pier-stroll frame to frame, before (13.10627956814236, 13.293621961805556) after (8.931930609809028, 9.277196180555556)
+carbon-line-stroll frame to frame, before (8.68327907986111, 8.992983940972222) after (7.204429796006944, 7.480833333333333)
+no-shore carbon-back.png differing pixels 5 greatest 1
+no-shore carbon-low.png differing pixels 9 greatest 1
+no-shore carbon-near.png differing pixels 1 greatest 1
+no-shore carbon-tide.png differing pixels 0 greatest 0
+no-shore carbon-walk.png differing pixels 1 greatest 1
+no-shore pier-back.png differing pixels 5 greatest 1
+no-shore pier-low.png differing pixels 6 greatest 1
+no-shore pier-near.png differing pixels 0 greatest 0
+no-shore pier-tide.png differing pixels 0 greatest 0
+no-shore pier-walk.png differing pixels 3 greatest 1
+
+## tests/shore.gd against records/runs/engines/photoreal-light/shore-native, same session
+# unchanged build 188d5a0
+pier { "frames": 120, "median_ms": 17.57, "p95_ms": 19.053, "max_ms": 19.878, "tiles": 60, "calls": 1155, "primitives": 3260071, "texture_bytes": 177289984, "edge": 1.97, "water": 1.99, "sand": 1.28, &"motion": 24.48, &"reference_motion": 24.18, &"return_edge": 1.8 }
+carbon { "frames": 120, "median_ms": 12.722, "p95_ms": 13.911, "max_ms": 14.805, "tiles": 59, "calls": 817, "primitives": 2627678, "texture_bytes": 177289984, "edge": 1.74, "water": 2.55, "sand": 1.6, &"motion": 22.04, &"reference_motion": 21.78, &"return_edge": 1.72 }
+# candidate
+pier { "frames": 120, "median_ms": 18.649, "p95_ms": 19.945, "max_ms": 21.69, "tiles": 60, "calls": 1166, "primitives": 3544355, "texture_bytes": 112803584, "edge": 2.5, "water": 1.99, "sand": 11.1, &"motion": 23.37, &"reference_motion": 24.18, &"return_edge": 3.61 }
+carbon { "frames": 120, "median_ms": 14.014, "p95_ms": 15.333, "max_ms": 16.37, "tiles": 59, "calls": 828, "primitives": 2911962, "texture_bytes": 112803584, "edge": 2.18, "water": 2.55, "sand": 10.64, &"motion": 20.32, &"reference_motion": 21.78, &"return_edge": 3.69 }
+
+## tests/living_coast.gd + living_coast.py figures (changed pixels with footprints on against off; brush and palm compare two times)
+unchanged: brush changed 0 control 607, palm changed 1601 control 1298, pier changed 6100 control 0, carbon changed 6178 control 0
+candidate: brush changed 8 control 607, palm changed 1601 control 1298, pier changed 5919 control 0, carbon changed 6138 control 0
+
+## tests/coast_views.gd
+station-15339 10.5 h { "damp_over_dry": 0.58498832084457, "damp_over_dry_plain": 0.86187064978038, "dry": { "luminance": 0.47490059984922, "r_g": 1.16332770410394, "b_g": 0.79548832967553, "spread": 0.03579193766916 }, "damp": { "luminance": 0.27781130447388, "r_g": 1.1962956698425, "b_g": 0.62442239568946, "spread": 0.03377156838404 }, "dry_plain": { "luminance": 0.38861535122991, "r_g": 1.22170480955877, "b_g": 0.67701586211353, "spread": 0.05520426737086 }, "damp_plain": { "luminance": 0.33493616527915, "r_g": 1.14865041752978, "b_g": 0.67715411355902, "spread": 0.02940919611157 } }
+station-15339 17.3 h { "damp_over_dry": 0.64444842520785, "damp_over_dry_plain": 1.13173191872282, "dry": { "luminance": 0.2155141094178, "r_g": 1.49270019635583, "b_g": 0.71728546119629, "spread": 0.11461217733942 }, "damp": { "luminance": 0.13888772842437, "r_g": 1.64143379368474, "b_g": 0.46619101497332, "spread": 0.08984485675237 }, "dry_plain": { "luminance": 0.16004123191983, "r_g": 1.61955711749834, "b_g": 0.56675112769821, "spread": 0.11896645548656 }, "damp_plain": { "luminance": 0.18112377047539, "r_g": 1.53305003704132, "b_g": 0.50750362765557, "spread": 0.07619549409095 } }
+station-17865 10.5 h { "damp_over_dry": 0.61118882512004, "damp_over_dry_plain": 0.87679403176674, "dry": { "luminance": 0.48985416080952, "r_g": 1.15411244141577, "b_g": 0.81337538377373, "spread": 0.03839535643445 }, "damp": { "luminance": 0.29939338902533, "r_g": 1.18600651988355, "b_g": 0.63712368391375, "spread": 0.04285037450053 }, "dry_plain": { "luminance": 0.40588325270414, "r_g": 1.21206798492143, "b_g": 0.71791062485794, "spread": 0.04730270544996 }, "damp_plain": { "luminance": 0.35587601356506, "r_g": 1.1415357568995, "b_g": 0.68615393778813, "spread": 0.03816906245713 } }
+station-17865 17.3 h { "damp_over_dry": 0.37589539013826, "damp_over_dry_plain": 0.70009119139189, "dry": { "luminance": 0.19502977181375, "r_g": 1.46820912763646, "b_g": 0.78632352120173, "spread": 0.06606340863601 }, "damp": { "luminance": 0.0733107921645, "r_g": 1.50159480041668, "b_g": 0.61491789390079, "spread": 0.07428853025587 }, "dry_plain": { "luminance": 0.14126261674613, "r_g": 1.58045847549578, "b_g": 0.67079126264383, "spread": 0.08380738251395 }, "damp_plain": { "luminance": 0.09889671365693, "r_g": 1.43523117422911, "b_g": 0.6471594205485, "spread": 0.07086459237078 } }
+coast { "baked": true, "bake_ms": 19.123, "tread_size": 1024, "ripple_size": 512, "tread_tile": 9.6, "ripple_tile": 2.4, "detail": 1.0, "access": 2, "tide_line_m": 1.6, "berm_m": 2.2, "tread_relief_m": 0.06149810791016, "tread_steepest": 0.6172342300415, "tread_mean_slope": [-0.00036366039421, -0.00035913626198], "ripple_relief_m": 0.00767333984375, "deposit_layers": 7, "deposit_slots": 5487, "deposit_slot_triangles": 184996, "deposit_each": { "wrack": [709, 68064], "old_wrack": [441, 28224], "fines": [1129, 9032], "pebbles": [1961, 15688], "cobbles": [797, 25504], "shells": [253, 13662], "driftwood": [197, 24822] }, "deposit_plates": 2, "deposit_plate_texels": 524288 }
+COAST VIEWS OK

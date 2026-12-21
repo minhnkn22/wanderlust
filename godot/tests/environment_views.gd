@@ -5,7 +5,7 @@ extends SceneTree
 #
 #   godot --path PROJECT --audio-driver Dummy --script environment_views.gd \
 #     -- --capture-trial OUT [--economy] [--only id,id] [--field] [--no-field] [--pace]
-#        [--no-flora] [--no-kits] [--no-cover] [--mask]
+#        [--no-flora] [--no-kits] [--no-cover] [--mask] [--no-shore] [--no-deposits]
 #
 # OUT must exist and hold poses.json. A pose is an eye and an aim in road
 # coordinates at a station (x to the inland side, y up, z back along the
@@ -196,6 +196,10 @@ func run():
 		if scene.get("flora") != null:
 			report["flora"] = scene.flora.counts()
 			print("flora ", report["flora"])
+		# Sand relief and what the sea left (coast.gd). --no-shore leaves it out.
+		if scene.get("coast") != null:
+			report["coast"] = scene.coast.counts()
+			print("coast ", report["coast"])
 	FileAccess.open(out.path_join("report.json"), FileAccess.WRITE).store_string(JSON.stringify(report, "  "))
 	site.queue_free()
 	await process_frame
