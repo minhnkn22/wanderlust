@@ -1,0 +1,44 @@
+Godot 4.7.2 M2 Metal, runtime 5ebb092
+77b887e91c3392774f51ae517ad9639237185afde93ca3fd87cf8ef0d848e879  MalibuOne.zip
+node godot/check.mjs on rebuilt project exited 0, 40 entries
+Shift held at 3.35 m/s with zero water and depleted supplies
+Locomotion passed
+pf 17740.0 turn 0.0 ankles 0.22563689947128 0.22999864816666
+pf 17740.0 turn 1.5707963267949 ankles 0.22534668445587 0.01595294475555
+pf 17830.0 turn 0.0 ankles 0.22600477933884 0.22977179288864
+pf 17830.0 turn 1.5707963267949 ankles 0.22590231895447 -0.0034504532814
+pm 17740.0 turn 0.0 ankles 0.23385113477707 0.23514008522034
+pm 17740.0 turn 1.5707963267949 ankles 0.2325422167778 0.02119237184525
+pm 17830.0 turn 0.0 ankles 0.23245161771774 0.23513251543045
+pm 17830.0 turn 1.5707963267949 ankles 0.23024815320969 0.00215715169907
+2554 foot positions in ["r53", "r61"]: none under the drawn surface, at most 0.03 m above a slab, kerb or road. 1 unblocked positions stand inside a drawn object taller than a step
+80 arrivals including changes of direction
+pf 15444.0 enter true frames 260 peak 0.04091985523701 boom 0.2526133954525 cup 0.0353020876646 roof 0.13204562664032 wrist 0.10510537028313 rotation 0.03993737325072
+pm 17698.0 enter true frames 260 peak 0.04320441186428 boom 0.25259992480278 cup 0.03530134633183 roof 0.08188164234161 wrist 0.10899975150824 rotation 0.03994334489107
+pf peak wrist/eye step 0.03199689462781 lower skin -0.00818848609924
+pm peak wrist/eye step 0.03598622232676 lower skin -0.00718641281128
+Additional avatars.gd checks after suite, 60 Hz displacement in metres relative to start
+pf kerb 1.5707963267949 root 0.01899999938905
+pf kerb -1.5707963267949 root 0.01899999938905
+pf 17830 -1.0 run=false max_dy=0.038 end_x=-0.88
+pf 17830 -1.0 run=true max_dy=0.038 end_x=-0.94
+pf 17830 1.0 run=false max_dy=0.038 end_x=0.88
+pf 17830 1.0 run=true max_dy=0.038 end_x=0.94
+pm kerb 1.5707963267949 root 0.01899999938905
+pm kerb -1.5707963267949 root 0.01899999938905
+pm 17830 -1.0 run=false max_dy=0.038 end_x=-0.88
+pm 17830 -1.0 run=true max_dy=0.038 end_x=-0.94
+pm 17830 1.0 run=false max_dy=0.038 end_x=0.88
+pm 17830 1.0 run=true max_dy=0.038 end_x=0.94
+pier { "frames": 120, "median_ms": 15.368, "p95_ms": 16.937, "max_ms": 17.74, "tiles": 60, "calls": 1145, "primitives": 2792719, "texture_bytes": 494123648, "edge": 4.87, "water": 4.1, "sand": 3.25, &"motion": 35.06, &"browser_motion": 31.95, &"return_edge": 4.35 }
+carbon { "frames": 120, "median_ms": 10.397, "p95_ms": 11.902, "max_ms": 12.254, "tiles": 59, "calls": 807, "primitives": 2160326, "texture_bytes": 494123648, "edge": 7.73, "water": 6.02, "sand": 8.69, &"motion": 27.74, &"browser_motion": 24.14, &"return_edge": 6.0 }
+bench local contrast 100.1
+front local contrast 60.5
+pf exit frame 111
+pf enter frame 264
+pm exit frame 375
+pm enter frame 528
+motion_trial.gd in generated project, no traffic, Dummy audio. pm variant sets g.water=0 after setting pitch. CPU tests ran concurrently with pf.
+SUMMARY {"clip_changes_steady_run":0,"clip_changes_steady_walk":0,"clip_changes_total":11,"fps_cap":55,"frame_ms":{"max":79.38,"p50":18.18,"p95":18.33},"frames":934,"jump_air_s":[0.564,0.564,0.655],"jump_apex_m":[0.408,0.408,0.519],"max_turn_per_frame_rad":0.133,"mode":"foot","over_50ms":[[4.74,79.4]],"run_speed":{"cv":0.0007,"max":4.3805,"mean":4.3759,"min":4.367,"n":102},"walk_speed":{"cv":0.0,"max":1.4737,"mean":1.4737,"min":1.4737,"n":105},"who":"pf"}
+SUMMARY {"body_pitch_rad":{"cv":4.6054,"max":0.0217,"mean":0.0036,"min":-0.0231,"n":463},"body_roll_rad":{"cv":50.9266,"max":0.079,"mean":-0.0004,"min":-0.0529,"n":463},"car_yaw_vs_camera_rad":{"cv":641.6536,"max":0.064,"mean":0.0,"min":-0.1298,"n":463},"end_speed":14.22,"fov":{"cv":0.025,"max":66.6291,"mean":64.2104,"min":61.0,"n":463},"fps_cap":40,"frame_ms":{"max":112.02,"p50":25.0,"p95":25.0},"frame_travel_over_speed":{"cv":0.0012,"max":0.9983,"mean":0.9968,"min":0.9938,"n":96},"frames":463,"mode":"drive","over_50ms":[[4.96,112.0]],"top_speed":40.21,"who":"pf"}
+SUMMARY {"clip_changes_steady_run":0,"clip_changes_steady_walk":0,"clip_changes_total":11,"fps_cap":55,"frame_ms":{"max":80.56,"p50":18.18,"p95":18.33},"frames":934,"jump_air_s":[0.564,0.564,0.618],"jump_apex_m":[0.408,0.408,0.493],"max_turn_per_frame_rad":0.133,"mode":"foot","over_50ms":[[6.06,80.6]],"run_speed":{"cv":0.0012,"max":3.3498,"mean":3.3393,"min":3.3374,"n":102},"walk_speed":{"cv":0.0,"max":1.4669,"mean":1.4669,"min":1.4669,"n":104},"who":"pm"}

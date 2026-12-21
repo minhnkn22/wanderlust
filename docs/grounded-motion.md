@@ -48,3 +48,20 @@ the lift and settling picks it up gradually. Reset the pivot lift at the
 end of alignment so a slow frame cannot hold the foot up through entry.
 These are discrete pose checks. Toes may still intersect a vertical face
 when looking straight into a step.
+
+## Playable comparison 5ebb092
+
+The [retained measurements](../records/runs/engines/grounded-motion/results.log)
+and [15 view costs](../records/runs/engines/grounded-motion/render-cost.json)
+come from the M2 mini. The exported app passed signature verification and
+rendered all 15 views. The generated project passed 40 native checks. The
+additional avatars test crossed station 17830 walking and running, both ways
+on both rigs, with at most 38 mm of root height change per 60 Hz update.
+Station 17740 is a standing test only because lateral travel is obstructed.
+The moving trials used simulated key events in a Metal window. Dry asphalt
+mean luma at (80,600)–(410,705) in the 1280×720 road frame went from 83
+to 116. The 528-frame boarding replay completed on the generated project.
+Worst frame intervals reached 81 ms on foot and 112 ms driving. These are
+short capped runs, not sustained performance estimates. The laptop copy was
+verified by code signature and package data hash, not launched remotely.
+The on-device playtest is still needed. No browser files or saves changed.

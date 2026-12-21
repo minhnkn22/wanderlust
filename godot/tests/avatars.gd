@@ -135,6 +135,30 @@ func test():
 			for i in 24: people.update_people(g,1./60.)
 			print(key," kerb ",turn," root ",people.player.root.global_position.y)
 			check(absf(people.player.root.global_position.y-g.feet.y)<.002,"hover at base of kerb")
+		# Traverse an unobstructed lip in both directions. The rail at
+		# 17740 is useful for standing poses only.
+		for direction in [-1.,1.]:
+			for fast in [false,true]:
+				g.preset(2)
+				var at:=g.road.pose(17830.,-8.94-direction*.42)
+				g.feet=at.origin
+				g.foot_s=17830.
+				g.feet.y=g.road.floor_y(g.feet,g.foot_s)
+				g.facing=at.basis.get_euler().y-direction*PI/2
+				g.yaw=g.facing
+				g.foot.reset()
+				var last:=0.
+				var peak:=0.
+				for i in 105:
+					var held:=i>=35 and i<35+(16 if fast else 39)
+					g.advance(1./60.,float(held),0.,fast)
+					people.update_people(g,1./60.)
+					var h:float=people.player.root.global_position.y
+					if i>=35: peak=maxf(peak,absf(last-h))
+					last=h
+				print(key," 17830 ",direction," run=",fast," max_dy=",snappedf(peak,.001)," end_x=",snappedf((g.feet*at).x,.01))
+				check((g.feet*at).x*direction>.8,"failed to cross the lip")
+				check(peak<.039,"root snapped over the lip")
 	if not failed:
 		print("Both avatars keep one clip per gait and jump with a crouch and tuck")
 		quit(0)

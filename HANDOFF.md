@@ -2,7 +2,7 @@
 
 ## Third playtest · 21 December 2026
 
-[Grounded motion](docs/grounded-motion.md) covers the slab edge, separate leg support, depleted Shift, door movement and daylight street shading. Both avatars passed static ankle and door checks. Keep the previous app for comparison. Continuous contact and final motion quality still need playtesting.
+[Grounded motion](docs/grounded-motion.md) covers the slab edge, separate leg support, depleted Shift, door movement and daylight street shading. Runtime 5ebb092 passed 40 native checks, eight crossing trials and 15 packaged views. The reviewed heel hover was corrected and the replacement app verified on the laptop. Keep the previous app for comparison. Continuous contact and final motion quality still need playtesting.
 
 ## Second playtest follow-up · 21 December 2026
 
