@@ -9,16 +9,23 @@ codesign --verify --deep --strict "$app"
 mkdir "$out"
 profile=$(mktemp -d)
 trap 'rm -rf "$profile"' EXIT
-for mode in enabled control; do
+shore=${3:-}
+case "$shore" in
+  "") modes="enabled control" ;;
+  --shore) modes="enabled control no-shore" ;;
+  *) echo "Expected optional --shore" >&2; exit 1 ;;
+esac
+for mode in $modes; do
   mkdir "$out/$mode"
   set --
   if [ "$mode" = control ]; then set -- --no-flora; fi
+  if [ "$mode" = no-shore ]; then set -- --no-shore; fi
   log="$out/$mode.log"
   HOME="$profile" "$app/Contents/MacOS/Wanderlust · Malibu One" --audio-driver Dummy --quit-after 2200 \
     -- --capture "$out/$mode" --offscreen "$@" -NSAppSleepDisabled YES >"$log" 2>&1
   if grep -E 'ERROR:|[Ff]ailed to compile|[Tt]imeout waiting for fence' "$log"; then exit 1; fi
   set --
-  if [ "$mode" = enabled ]; then set -- --require-flora; fi
+  if [ "$mode" != control ]; then set -- --require-flora; fi
   python3 godot/tests/verify_views.py "$build/MalibuOne/data/views.json" "$out/$mode" --require-landscape "$@"
 done
 python3 - "$out" <<'PY'
@@ -38,3 +45,6 @@ for name in ("coast", "carbon"):
     if extra <= 0 or delta < .05:
         sys.exit("Missing rendered vegetation response in " + name)
 PY
+if [ "$shore" = --shore ]; then
+  python3 godot/tests/shore_pixels.py "$out/enabled" "$out/no-shore"
+fi
