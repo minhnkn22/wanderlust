@@ -37,6 +37,22 @@ func run():
 	assert(g.speed==0 and start.distance_to(g.car.position)>.5)
 	for i in 30: g.drive(1./60.,1.,0.,false,100.)
 	assert(g.speed>1. and g.road.post_gap(g.car.transform,post)>.3)
+	# Earlier versions could save the car just inside the post after
+	# reversing straight back. Escape through the normal throttle path.
+	for hz in [30,60]:
+		g.preset(4)
+		g.flow.density=0
+		g.flow.place(g)
+		g.driving=true
+		g.car.translate_object_local(Vector3.BACK*2.5)
+		g.station=g.road.project(g.car.position,g.station)
+		g.heading=g.car.rotation.y
+		var initial:float=g.road.post_gap(g.car.transform,post)
+		assert(initial<-.08 and initial>-.12)
+		for i in hz: g.drive(1./hz,1.,0.,false,100.)
+		var final:float=g.road.post_gap(g.car.transform,post)
+		print("Flank escape Hz ",hz," initial ",initial," final ",final)
+		assert(final>0. and g.speed>1.)
 	var moved=route.duplicate(true)
 	moved.posts=[{"station":16800.0,"offset":4.5,"radius":.14,"top":5.}]
 	var other=g.Road.new(moved)

@@ -43,3 +43,14 @@ without replacing the browser release. The prior retained native fixture
 can run the new tests after regenerating data/route.json.
 
 Final native regression on 2db657b passed all 45 entries including 80 assisted approaches, manual and automatic resume, vehicle handling and on-foot checks.
+
+## Review follow-up
+
+The first overlap rule depended on exact equality along a flank. On the
+old straight reverse pose (2.5 m back from the preset), one second of
+throttle at 30 Hz left 100 mm penetration unchanged. For a car already
+overlapping, allow up to 0.3 mm per update of numeric drift only while
+the centre moves farther from the shaft. Entry from a clear pose still
+has zero allowance. The same pose cleared with normal forward throttle
+at 30 and 60 Hz. The contact and gameplay tests passed on this correction.
+The earlier full 45-entry suite ran before the tolerance adjustment.

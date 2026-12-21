@@ -291,7 +291,8 @@ func hits_post(car: Transform3D, previous = null) -> bool:
 		var old_gap := post_gap(previous,post)
 		if gap > old_gap: continue
 		var base := Vector3(post.x,0,post.y)
-		if gap == old_gap and car.origin.distance_squared_to(base) > previous.origin.distance_squared_to(base):
+		# Allow sub-millimetre roundoff along a flank only for an existing overlap.
+		if old_gap < 0. and gap >= old_gap - .0003 and car.origin.distance_squared_to(base) > previous.origin.distance_squared_to(base):
 			continue
 		return true
 	return false
