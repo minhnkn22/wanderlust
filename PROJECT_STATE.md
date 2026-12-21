@@ -2,7 +2,7 @@
 
 ## Second playtest follow-up · 21 December 2026
 
-[Player contact](docs/player-contact.md) covers personal space, short stopping distance, kerb camera smoothing, assisted roadside guardrail and parked-car jumps, and precise lighting control. The signed build and film are in `~/Wanderlust-native/Contact-05a82d5`. O opens the clock and rain panel. The laptop was offline during assembly. Keep the 90-minute sweep focused on the current slice. Further work includes authored vault poses, traffic-aware landing rechecks, wheel contact, visual depth and eliminating stalls.
+[Player contact](docs/player-contact.md) covers personal space, short stopping distance, kerb camera smoothing, assisted roadside guardrail and parked-car jumps, and precise lighting control. The signed build and film are in `~/Wanderlust-native/Contact-171b3ca`. O opens the clock and rain panel. The separate 171b3ca app and its game data were verified on the MacBook Air. Fable identified pier gridlock on extended play. The correction passed 30 minutes at both 30 and 60 Hz, with eight walkers making 11 to 13 turns each. Ask the owner for a hands-on retest. Keep the 90-minute sweep focused on the current slice. Further work includes authored vault poses, traffic-aware landing rechecks, wheel contact, visual depth and eliminating stalls.
 
 ## MacBook playtest follow-up · 21 December 2026
 

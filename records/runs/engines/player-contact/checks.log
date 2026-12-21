@@ -37,16 +37,40 @@ Kerb graze keeps 24.1 m/s, a 29 degree hit 19.2 m/s, a square hit stops
 Locomotion passed
 contact Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
-30 kerb vertical speed 0.71837425231934 stop distance 0.01659620366991
+30 kerb vertical speed 0.71837425231934 stop distance 0.04336654022336
 rail (-7.869963, -0.11, 0.000808)
 roof (0.126952, 1.611, 0.000002)
-60 kerb vertical speed 0.72295188903809 stop distance 0.01659620366991
+60 kerb vertical speed 0.72295188903809 stop distance 0.04336654022336
 rail (-7.845954, -0.11, 0.000768)
 roof (0.102322, 1.611, 0.000001)
-144 kerb vertical speed 0.72221374511719 stop distance 0.00868048053235
+144 kerb vertical speed 0.72221374511719 stop distance 0.06081142649055
 rail (-7.852479, -0.11, 0.004447)
 roof (0.107809, 1.611, 0.000003)
 Pier conversation spacing 0.63026934862137
+circulation Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Walking at 30 Hz
+Maya turns 11 final (-1.36, 0.019, 177.031)
+Jon turns 11 final (-1.68, 0.019, 32.3224)
+Paz turns 12 final (2.0, 0.019, 120.2176)
+Kim turns 13 final (-1.36, 0.019, 132.5226)
+Lou turns 11 final (-1.68, 0.019, 9.0)
+Sunny turns 11 final (2.0, 0.019, 146.3271)
+Nico turns 12 final (-1.36, 0.019, 108.8524)
+Val turns 13 final (1.68, 0.019, 35.2279)
+Minimum gap 0.82000005245209 longest delay beyond pause 0.39333333333332
+circulation --sixty Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Walking at 60 Hz
+Maya turns 11 final (-1.36, 0.019, 178.5004)
+Jon turns 11 final (-1.68, 0.019, 34.01136)
+Paz turns 12 final (2.0, 0.019, 119.7793)
+Kim turns 13 final (-1.36, 0.019, 134.3141)
+Lou turns 11 final (-1.68, 0.019, 9.0)
+Sunny turns 11 final (2.0, 0.019, 145.9508)
+Nico turns 12 final (-1.36, 0.019, 111.1412)
+Val turns 13 final (1.68, 0.019, 33.99698)
+Minimum gap 0.82000005245209 longest delay beyond pause 0.38333333333332
 avatars Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 pf crouch 0.073 m, tucked ankle 0.181 m, 4 clip changes
@@ -123,35 +147,35 @@ expression --capture-trial Godot Engine v4.7.2.stable.official.ed1daf0bf - https
 Crew 12 blink, gaze, head drift, reset passed. Largest eye error degrees 0.85812010116296
 crew_activation --capture-trial Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
-setup_us=523483
-Maya Walk first/next/hidden/return_us=[111, 22, 9, 18]
-Jon Walk first/next/hidden/return_us=[108, 19, 8, 18]
-Paz Walk first/next/hidden/return_us=[86, 18, 8, 18]
-Kim Walk first/next/hidden/return_us=[86, 19, 8, 18]
-Lou Walk first/next/hidden/return_us=[88, 18, 8, 38]
-Sunny Walk first/next/hidden/return_us=[129, 21, 8, 19]
-Nico Walk first/next/hidden/return_us=[99, 20, 8, 19]
-Val Walk first/next/hidden/return_us=[93, 20, 8, 19]
-Rae Idle first/next/hidden/return_us=[254, 16, 2, 16]
-Moonbucks Idle first/next/hidden/return_us=[303, 27, 3, 18]
-Terrace guest SitSip first/next/hidden/return_us=[159, 15, 2, 16]
-Moonbucks guest SitSip first/next/hidden/return_us=[167, 14, 2, 15]
+setup_us=543274
+Maya Walk first/next/hidden/return_us=[139, 23, 8, 19]
+Jon Walk first/next/hidden/return_us=[118, 19, 8, 19]
+Paz Walk first/next/hidden/return_us=[92, 19, 8, 19]
+Kim Walk first/next/hidden/return_us=[83, 19, 8, 18]
+Lou Walk first/next/hidden/return_us=[102, 19, 7, 18]
+Sunny Walk first/next/hidden/return_us=[109, 19, 8, 19]
+Nico Walk first/next/hidden/return_us=[84, 19, 8, 18]
+Val Walk first/next/hidden/return_us=[82, 19, 8, 19]
+Rae Idle first/next/hidden/return_us=[231, 16, 2, 15]
+Moonbucks Idle first/next/hidden/return_us=[244, 19, 2, 16]
+Terrace guest SitSip first/next/hidden/return_us=[133, 14, 3, 16]
+Moonbucks guest SitSip first/next/hidden/return_us=[127, 14, 3, 14]
 crew=12 pose_sha256=a9fe7adab9aa999f7e09a9a2c40499efa8d4bfa5bc83a90aee6be97538203361
 crew_activation --capture-trial --waiting Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
-setup_us=525487
-Maya Idle first/next/hidden/return_us=[375, 19, 2, 16]
-Jon Idle first/next/hidden/return_us=[219, 18, 2, 19]
-Paz Idle first/next/hidden/return_us=[222, 17, 2, 17]
-Kim Idle first/next/hidden/return_us=[241, 18, 2, 17]
-Lou Idle first/next/hidden/return_us=[230, 17, 2, 15]
-Sunny Idle first/next/hidden/return_us=[213, 16, 1, 16]
-Nico Idle first/next/hidden/return_us=[206, 16, 2, 16]
-Val Idle first/next/hidden/return_us=[239, 16, 2, 16]
-Rae Idle first/next/hidden/return_us=[197, 14, 1, 14]
-Moonbucks Idle first/next/hidden/return_us=[231, 18, 1, 15]
-Terrace guest SitSip first/next/hidden/return_us=[121, 15, 1, 14]
-Moonbucks guest SitSip first/next/hidden/return_us=[117, 14, 2, 15]
+setup_us=545438
+Maya Idle first/next/hidden/return_us=[590, 24, 3, 17]
+Jon Idle first/next/hidden/return_us=[516, 18, 2, 17]
+Paz Idle first/next/hidden/return_us=[434, 19, 2, 17]
+Kim Idle first/next/hidden/return_us=[337, 23, 3, 19]
+Lou Idle first/next/hidden/return_us=[243, 25, 2, 18]
+Sunny Idle first/next/hidden/return_us=[246, 17, 3, 16]
+Nico Idle first/next/hidden/return_us=[322, 18, 3, 20]
+Val Idle first/next/hidden/return_us=[295, 16, 2, 15]
+Rae Idle first/next/hidden/return_us=[241, 20, 2, 17]
+Moonbucks Idle first/next/hidden/return_us=[232, 18, 2, 20]
+Terrace guest SitSip first/next/hidden/return_us=[142, 15, 2, 15]
+Moonbucks guest SitSip first/next/hidden/return_us=[118, 35, 3, 18]
 crew=12 pose_sha256=5894bd5354739478e4ecad1ca3b9a229e8c965a74c997053d210c1be7fa973d9
 counter Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
@@ -187,7 +211,7 @@ pm lean steer 0.0 gaps (-0.001288, 0.001028) wrists (-0.89209, 1.112711, -0.2697
 pm lean steer 0.4 gaps (-0.001288, 0.000764) wrists (-0.89209, 1.112711, -0.269775) (-0.543762, 1.042814, -0.313599) hip (-0.399963, 0.834056, -0.083374) eye (-0.971619, 1.365888, -0.011108)
 pm peak wrist/eye step 0.03598622232676 lower skin -0.00718641281128
 pm window, pause, legacy saves, cup, boarding and manual takeover at 6.79777233233327 m/s
-glass_clearance --capture-trial /var/folders/wq/dsd2zx_528z4x835k7tdj3vm0000gn/T/malibu-test-eUyeNA Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+glass_clearance --capture-trial /var/folders/wq/dsd2zx_528z4x835k7tdj3vm0000gn/T/malibu-test-K61GNE Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 Exterior [P: (-0.89474, 0.959167, -0.952882), S: (0.15995, 0.608174, 1.222021)] cabin [P: (-0.933801, 0.959167, -0.952882), S: (0.199012, 0.665136, 1.377882)]
 Newly covered 67728/67728 half 21498 trim depth conflicts 4494 -> 0
@@ -222,11 +246,11 @@ Site 4 · moving reverse requests 4/12 · assist direction -1
 Side pitch, center, yaw, mounts, easing, cuts, gear, controls and budget passed
 music_audio Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
-load both clips us 57416
+load both clips us 67523
 Dummy mix rate 44100.0
-track 1 first sync us 380
+track 1 first sync us 245
 track 1 RMS (0.044491, 0.045214) L-R 0.02020585460565 transient errors (frames) [-1, -1, -1]
-track 2 first sync us 67
+track 2 first sync us 38
 track 2 RMS (0.045652, 0.046749) L-R 0.02071513795947 transient errors (frames) [-2, -2, -2]
 PASS stereo, timing, pause, mute, resume, volume, wrap, switch, stop
 music_controls --capture-trial Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
