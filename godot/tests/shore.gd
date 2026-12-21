@@ -27,7 +27,7 @@ func _initialize():
 func run():
 	var args = OS.get_cmdline_user_args()
 	if args.size() != 3 or args[0] != "--capture" or not DirAccess.dir_exists_absolute(args[1]):
-		push_error("Use -- --capture <existing output directory> <browser reference directory>")
+		push_error("Use -- --capture <existing output directory> <native reference directory>")
 		quit(1)
 		return
 	var coast = Coast.new()
@@ -97,9 +97,9 @@ func run():
 		passed = passed and metrics.motion > 15. and metrics.motion < 50.
 		var second = "return.webp" if v.id == "carbon" else "pier-return.webp"
 		var later = Image.load_from_file(args[2].path_join(second))
-		metrics.browser_motion = error_rgb(ref,later,patches.edge)
+		metrics.reference_motion = error_rgb(ref,later,patches.edge)
 		metrics.return_edge = error_rgb(frames[1],later,patches.edge)
-		passed = passed and metrics.return_edge < 12. and absf(metrics.browser_motion-metrics.motion) < 8.
+		passed = passed and metrics.return_edge < 12. and absf(metrics.reference_motion-metrics.motion) < 8.
 		print(v.id, " ", report[v.id])
 	FileAccess.open(args[1].path_join("metrics.json"),FileAccess.WRITE).store_string(JSON.stringify(report,"  "))
 	if not passed:

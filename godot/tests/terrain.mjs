@@ -2,7 +2,7 @@
 // material parser run here, never the game or the user's project.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import {
@@ -13,6 +13,7 @@ import {
 
 const project = mkdtempSync(join(tmpdir(), 'malibu-terrain-'))
 try {
+  cpSync('godot/malibu/addons', join(project, 'addons'), { recursive: true })
   writeFileSync(
     join(project, 'project.godot'),
     '[application]\nconfig/name="Terrain check"\n',

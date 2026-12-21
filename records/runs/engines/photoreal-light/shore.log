@@ -1,0 +1,7 @@
+== shore.gd, candidate
+pier { "frames": 120, "median_ms": 16.134, "p95_ms": 17.889, "max_ms": 18.607, "tiles": 60, "calls": 1145, "primitives": 2792719, "texture_bytes": 489372416, "edge": 32.06, "water": 56.27, "sand": 19.4, &"motion": 24.48, &"browser_motion": 31.95, &"return_edge": 33.12 }
+carbon { "frames": 120, "median_ms": 11.507, "p95_ms": 12.865, "max_ms": 13.857, "tiles": 59, "calls": 807, "primitives": 2160326, "texture_bytes": 489372416, "edge": 16.2, "water": 20.77, "sand": 20.76, &"motion": 22.04, &"browser_motion": 24.14, &"return_edge": 14.61 }
+Shore colour or motion fell outside the reference tolerances.
+== shore.gd, baseline project
+pier { "frames": 120, "median_ms": 16.05, "p95_ms": 17.821, "max_ms": 19.56, "tiles": 60, "calls": 1145, "primitives": 2792719, "texture_bytes": 494123648, "edge": 4.87, "water": 4.1, "sand": 3.25, &"motion": 35.06, &"browser_motion": 31.95, &"return_edge": 4.35 }
+carbon { "frames": 120, "median_ms": 11.532, "p95_ms": 13.31, "max_ms": 13.773, "tiles": 59, "calls": 807, "primitives": 2160326, "texture_bytes": 494123648, "edge": 7.73, "water": 6.02, "sand": 8.69, &"motion": 27.74, &"browser_motion": 24.14, &"return_edge": 6.0 }

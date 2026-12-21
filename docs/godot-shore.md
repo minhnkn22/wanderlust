@@ -30,7 +30,7 @@ Carbon return error fell from 30.63 to 5.17. The unchanged baseline failed the i
 
 ## Integrated two-phase check
 
-A [fresh browser reference](../records/runs/engines/shore/reference/views.json) adds the second pier view at 11.6 seconds at the same evening hour. The [integrated Metal run](../records/runs/engines/shore/integrated.json) compares the edge after 2.6 seconds at both sites. Pier error was 4.31 then 4.33. Mean absolute change between pier frames measured 31.95 in Chromium and 34.29 in Godot. Carbon error was 4.17 then 5.18. These are patch metrics on two selected views, not full-scene parity.
+A [fresh browser reference](../records/runs/engines/photoreal-light/shore-native/views.json) adds the second pier view at 11.6 seconds at the same evening hour. The [integrated Metal run](../records/runs/engines/shore/integrated.json) compares the edge after 2.6 seconds at both sites. Pier error was 4.31 then 4.33. Mean absolute change between pier frames measured 31.95 in Chromium and 34.29 in Godot. Carbon error was 4.17 then 5.18. These are patch metrics on two selected views, not full-scene parity.
 
 The first run passed its image checks but reported two ObjectDB instances at shutdown. The verbose repeat did not reproduce that warning. The motor loop still started during muted setup, so it now honours the same initial mute as the other streams. The test asserts no playback on initialization. The final pass had no warnings or errors. The link between the original warning and the motor is unconfirmed.
 
@@ -52,5 +52,5 @@ node shoreline.test.mjs
 node lab/ocean.test.mjs
 cp godot/malibu/pacific.gd godot/malibu/scenery.gd "$PROJECT/"
 node godot/pacific.mjs "$PROJECT/data" "$PROJECT"
-"$GODOT" --path "$PROJECT" --audio-driver Dummy --script "$PWD/godot/tests/shore.gd" -- --capture "$SHOTS" "$PWD/records/runs/engines/shore/reference"
+"$GODOT" --path "$PROJECT" --audio-driver Dummy --script "$PWD/godot/tests/shore.gd" -- --capture "$SHOTS" "$PWD/records/runs/engines/photoreal-light/shore-native"
 ```

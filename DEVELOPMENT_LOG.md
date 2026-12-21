@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## Atmospheric lighting · 21 December 2026
+
+[M2](docs/godot-photoreal-light.md) adopts the Anka World atmosphere candidate, native AgX, shared sky and water lighting and relit cloud panoramas. Keep the engine and game draft stack in dependency order. Browser appearance is historical only. Low-sun shadows and distant wall visibility require follow-up.
+
 ## Engine landing order · 21 December 2026
 
 [Integration guide](docs/anka-world.md#candidate-pins-and-landing-order). Anka World is a published candidate. Land the engine before integrating the game into main. Verify ancestry after fetch and refresh the game pin after a squash or rebase. The existing signed M1 trial predates the license heading change.

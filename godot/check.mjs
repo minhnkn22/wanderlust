@@ -106,6 +106,7 @@ try {
     ['lamp_glow'],
     ['footing'],
     ['coast_access'],
+    ['anka_lighting'],
     ['visual_light'],
     ['visual_light', '--economy'],
     ['materials', '--expect-scans', '--expect-rocks'],
