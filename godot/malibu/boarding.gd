@@ -128,6 +128,7 @@ func advance(game, dt: float) -> bool:
 	stand = lerpf(a[3], b[3], t)
 	opening = lerpf(a[4], b[4], t)
 	var seat := point.y
+	pivot_phase=1.0
 	approaching = elapsed < span
 	if enter and elapsed < pre:
 		var target := yaw

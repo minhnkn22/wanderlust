@@ -126,6 +126,15 @@ func test():
 				check(maxf(left,right)>g.feet.y+.03,"both feet cut into kerb")
 				if turn==0.: check(minf(left,right)>g.feet.y+.03,"heel cut into kerb")
 				else: check(absf(left-right)>.15,"lower shoe floating")
+		var kerb:=g.road.pose(16872.,6.33)
+		g.feet=kerb.origin
+		g.foot_s=16872.
+		g.feet.y=g.road.floor_y(g.feet,g.foot_s)
+		for turn in [PI/2,-PI/2]:
+			g.facing=kerb.basis.get_euler().y+turn
+			for i in 24: people.update_people(g,1./60.)
+			print(key," kerb ",turn," root ",people.player.root.global_position.y)
+			check(absf(people.player.root.global_position.y-g.feet.y)<.002,"hover at base of kerb")
 	if not failed:
 		print("Both avatars keep one clip per gait and jump with a crouch and tuck")
 		quit(0)

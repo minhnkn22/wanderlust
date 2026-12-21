@@ -61,4 +61,7 @@ func run():
 				quit(1)
 				return
 			print(who, " ", "enter" if enter else "exit", " frame ", n)
+	scene.queue_free()
+	await process_frame
+	await process_frame
 	quit()

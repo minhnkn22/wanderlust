@@ -38,7 +38,6 @@ static func apply(actor: Dictionary,game,legs: Array,dt: float):
 		return
 	var rig:Skeleton3D=actor.face.rig
 	var forward:=root.global_basis.z.normalized()
-	var right:=root.global_basis.x.normalized()
 	var bend:=rig.global_basis.inverse()*forward
 	var chains:=[]
 	var heights:=[]
@@ -47,23 +46,27 @@ static func apply(actor: Dictionary,game,legs: Array,dt: float):
 		var toe:=rig.find_bone(names[2].replace("Foot","Toe0"))
 		var heel:=rig.to_global(rig.get_bone_global_pose(foot).origin)
 		var tip:=rig.to_global(rig.get_bone_global_pose(toe).origin)
-		var support:float=-INF
-		for sample in [heel-forward*.064,heel,tip,tip+forward*.049]:
-			for side in [-.05,.05]:
-				support=maxf(support,road.floor_y(sample+right*side,s))
-		heights.append(support)
+		# The outer rim can overhang a kerb without carrying any weight.
+		var support:float=maxf(road.floor_y(heel,s),road.floor_y(heel.lerp(tip,.35),s))
+		# Retain the standing level while the heel rolls off it. A rim
+		# behind the ankle alone must never pull a walker up a step.
+		var rim:float=road.floor_y(heel-forward*.045,s)
+		heights.append(maxf(support,minf(game.feet.y,rim)))
 		chains.append([rig.find_bone(names[0]),rig.find_bone(names[1]),foot,bend])
 	var low:=minf(heights[0],heights[1])
 	var high:=maxf(heights[0],heights[1])
 	# Keep the calibrated flat gait, and limit the vertical speed as a heel
 	# rolls off an edge. Reset history across teleports and jump transitions.
-	if high-low>.31 or maxf(absf(high-game.feet.y),absf(low-game.feet.y))<.036:
+	if game.foot.state==game.Stride.GATHER or high-low>.31 or maxf(absf(high-game.feet.y),absf(low-game.feet.y))<.036:
 		heights=[game.feet.y,game.feet.y]
+	if game.foot.state==game.Stride.SETTLE and not actor.has("supports"):
+		actor.supports=[game.feet.y,game.feet.y]
+		actor.support_at=game.feet
 	if actor.has("supports") and game.feet.distance_to(actor.support_at)<.55:
 		for i in 2:
 			heights[i]=move_toward(actor.supports[i],heights[i],dt*2.25)
 	actor.supports=heights
 	actor.support_at=game.feet
 	low=minf(heights[0],heights[1])
-	root.global_position.y=low
+	root.global_position.y+=low-game.feet.y
 	for i in 2: plant(rig,chains[i],heights[i]-low)

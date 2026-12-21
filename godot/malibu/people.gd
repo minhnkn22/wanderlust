@@ -309,7 +309,7 @@ func update_people(game, delta: float):
 		transfer_pose(player,motion)
 	if "foot" in game and not driving and not motion and not game.seated:
 		_leap_pose(player, game.foot)
-		if game.foot.state==game.Stride.READY and not game.traversal.roof:
+		if not game.foot.air and not game.traversal.roof and not game.traversal.active:
 			preload("plant_feet.gd").apply(player,game,LEGS,delta)
 		else:
 			player.erase("supports")
