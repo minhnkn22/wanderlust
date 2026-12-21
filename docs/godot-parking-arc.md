@@ -32,3 +32,9 @@ The fixed camera follows neither the car nor the driver. Traffic is disabled
 in these poses. The shop roof glass looks unusually clear from above in
 both versions. Optical appearance and the underlying driver feel need a
 human playtest.
+
+With the revised reverse trajectory the pump masks the projected centre of
+the far bollard at the shop left-turn sample. The camera check now uses a
+point 4 cm toward image left on that pose, inside the 8 cm yellow shaft in
+src/services.js. The colour threshold is unchanged. The revised shop day
+and existing rainy pier replay pass.

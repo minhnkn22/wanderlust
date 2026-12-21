@@ -197,7 +197,12 @@ func inspect_frame(id: String):
 			var dye := Color(1,.08,.04) if distance == 1 else Color(1,.94,.79)
 			check(absf(c.r-dye.r)<.12 and absf(c.g-dye.g)<.12 and absf(c.b-dye.b)<.12, id+" rung")
 			colors.append(c.to_html(false))
-	var at := project(post)
+	# On the left lock the pump masks the bollard centre. Sample 4 cm
+	# toward image left on the mirrored feed, halfway inside its 8 cm radius.
+	var probe: Vector3 = post
+	if not pier and id == "left":
+		probe += p.lens.global_basis.x * .04
+	var at := project(probe)
 	var c := panel.get_pixelv(at)
 	report[id] = {"tick":tick, "mps":g.speed, "station":g.station, "angle":g.wheel_angle,
 		"post_px":[at.x,at.y], "post_rgb":c.to_html(false), "rungs":colors, "cost":cost()}
