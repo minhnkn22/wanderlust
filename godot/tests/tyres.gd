@@ -10,7 +10,7 @@ func run():
 	root.add_child(g)
 	g.setup(JSON.parse_string(FileAccess.get_file_as_string("res://data/route.json")))
 	root.add_child(scenery)
-	scenery.setup()
+	scenery.world=JSON.parse_string(FileAccess.get_file_as_string("res://data/world.json"))
 	var body=scenery.model("vehicle")
 	g.car.add_child(body)
 	assert(scenery.contact_patches.size()==5)

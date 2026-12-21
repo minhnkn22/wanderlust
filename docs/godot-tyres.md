@@ -25,3 +25,5 @@ The fixed poses exaggerate body roll to isolate suspension from the road.
 [Matched views](../records/runs/engines/tyres) show opposite locks at a dry
 shop and wet pier. Draw counts matched for all six poses. This says nothing
 about sustained performance or the driver's perception of handling.
+
+The isolated tyre test loads vehicle metadata only. Full scenery setup needs terrain shaders omitted by the small headless fixture. The focused fixture passed after removing that unrelated dependency.
