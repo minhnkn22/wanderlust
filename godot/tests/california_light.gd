@@ -26,7 +26,7 @@ func run():
 		var start: Vector3=scene.scenery.vector(v.eye)
 		var target: Vector3=scene.scenery.vector(v.aim)
 		for i in shot[3]:
-			var fraction:=float(i)/(shot[3]-1.)
+			var fraction: float=float(i)/(shot[3]-1.)
 			g.hour=lerpf(shot[1],shot[2],fraction)
 			g.camera.global_position=start.lerp(target,.045*fraction)
 			g.camera.look_at(target)

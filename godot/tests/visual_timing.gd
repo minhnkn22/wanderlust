@@ -31,14 +31,19 @@ func run():
 		scene.sync_world(0.016, true)
 		for i in 45: await RenderingServer.frame_post_draw
 		var times := []
+		var refreshes := 0
+		var stamp: float = scene.pacific.sky_stamp.w
 		var last := Time.get_ticks_usec()
 		for i in 240:
 			await RenderingServer.frame_post_draw
 			var now := Time.get_ticks_usec()
 			times.append((now - last) / 1000.0)
 			last = now
+			if stamp != scene.pacific.sky_stamp.w:
+				refreshes += 1
+				stamp = scene.pacific.sky_stamp.w
 		times.sort()
-		print(v.id, " median_ms=", times[119], " p95_ms=", times[227], " max_ms=", times.back())
+		print(v.id, " median_ms=", times[119], " p95_ms=", times[227], " max_ms=", times.back(), " sky_updates=",refreshes)
 	scene.queue_free()
 	await process_frame
 	await process_frame
