@@ -1,0 +1,27 @@
+# Road wheel contact in Godot
+
+The original Model Y rig already carries the front and rear rolling radii
+(355.95 and 362.95 mm), lateral pivots and a 2.89 m wheelbase. See the
+[vehicle calibration](../lab/vehicles/README.md) for the distinction between
+manufacturer references and fitted details. No new source art is used.
+
+The native renderer negated steering input and applied a fixed 0.44 rad
+lock to both front wheels. The car actually turns about positive Y for
+positive steering, with a speed-dependent limit. Now the wheel extensions
+meet at the rear axle's instantaneous turn centre as in src/play.js. Each
+wheel rolls by speed times elapsed seconds divided by its own radius. The
+five unlit contact planes from src/modelY.js cancel suspension motion like
+the wheels. Detection assumes isolated horizontal mapped transparent meshes
+within 8 cm of road level in the player export. Check this on a new rig.
+The implementation assumes front steering and a centred two-axle frame.
+No independent tyre slip, bank deformation or moving ground is simulated.
+Handling inputs, game state, profiles and browser code are unchanged.
+
+Run node godot/check.mjs against a generated project. The tyres case checks
+192 component transforms across 16 steering and speed combinations. For
+Metal comparisons run godot/tests/tyre_views.gd with --path pointing to a
+scratch build and -- --capture-trial followed by an existing directory.
+The fixed poses exaggerate body roll to isolate suspension from the road.
+[Matched views](../records/runs/engines/tyres) show opposite locks at a dry
+shop and wet pier. Draw counts matched for all six poses. This says nothing
+about sustained performance or the driver's perception of handling.

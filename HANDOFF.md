@@ -1,5 +1,9 @@
 # Handoff · people and reference region
 
+## Road wheels · 21 December 2026
+
+[Wheel rendering](docs/godot-tyres.md) follows the simulated turn, uses both rolling radii and keeps tyre shadows on the ground. Six Metal views and 192 component transforms checked. Manual driving feel still requires owner assessment.
+
 ## Third playtest · 21 December 2026
 
 [Grounded motion](docs/grounded-motion.md) covers the slab edge, separate leg support, depleted Shift, door movement and daylight street shading. Runtime 5ebb092 passed 40 native checks, eight crossing trials and 15 packaged views. The reviewed heel hover was corrected and the replacement app verified on the laptop. Keep the previous app for comparison. Continuous contact and final motion quality still need playtesting.

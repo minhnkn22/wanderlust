@@ -1,0 +1,52 @@
+extends SceneTree
+
+func _initialize():
+	run.call_deferred()
+
+func run():
+	var scenery=preload("res://scenery.gd").new()
+	var g=preload("res://game.gd").new()
+	g.capture=true
+	root.add_child(g)
+	g.setup(JSON.parse_string(FileAccess.get_file_as_string("res://data/route.json")))
+	root.add_child(scenery)
+	scenery.setup()
+	var body=scenery.model("vehicle")
+	g.car.add_child(body)
+	assert(scenery.contact_patches.size()==5)
+	var distance:=0.
+	var count:=0
+	for speed in [4.,-2.,0.,25.]:
+		g.speed=speed
+		for angle in [.49,-.49,0.,.028]:
+			g.wheel_angle=angle
+			g.steer=signf(angle)
+			g.chassis.roll=angle*.12
+			g.chassis.pitch=-absf(angle)*.04
+			body.transform=g.chassis.body()
+			scenery.animate(g,.025)
+			distance+=speed*.025
+			for patch in scenery.contact_patches:
+				assert((body.transform*patch.transform).is_equal_approx(Transform3D.IDENTITY))
+			var wheels:=0
+			for key in scenery.motion:
+				var spec=scenery.world.rig[key]
+				if spec.role!="wheel": continue
+				wheels+=1
+				var pivot:Vector3=scenery.vector(spec.pivot)
+				for mesh in scenery.motion[key]:
+					var local:Transform3D=body.transform*mesh.transform
+					assert((local*pivot).distance_to(pivot)<.00001)
+					var axle:=local.basis.x
+					# Front axle extensions must meet on the rear axle line.
+					if pivot.z<0 and angle!=0:
+						var centre:float=pivot.x+g.route.vehicle.axle*axle.x/axle.z
+						assert(absf(centre+g.route.vehicle.axle/tan(angle))<.001)
+					else: assert(axle.is_equal_approx(Vector3.RIGHT))
+					assert(absf(local.basis.y.y-cos(distance/spec.radius))<.00001)
+					count+=1
+			assert(wheels==4)
+	print("Wheel transforms ",count,". Both locks, straight, shallow, forward, reverse, stopped and five suspension-independent patches passed")
+	g.free()
+	scenery.free()
+	quit()

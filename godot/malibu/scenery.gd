@@ -307,6 +307,13 @@ func model(id: String) -> Node3D:
 			var mat = node.mesh.surface_get_material(i)
 			if mat:
 				var spec = world.specs.get(mat.resource_name)
+				# The exported car includes horizontal, unlit contact planes.
+				# Keep these on the road with the tyres, independent of suspension.
+				if id == "vehicle" and spec and spec.transparent and spec.unlit and spec.map:
+					var box: AABB = node.mesh.get_aabb()
+					if box.size.y < .001 and absf(box.position.y) < .08:
+						contact_patches.append(node)
+						node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				if spec and spec.kind == "coastalRock":
 					# headlands.js receives shadows but casts none on this scan.
 					node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -429,7 +436,8 @@ func setup_window(vehicle: Node3D, cabin: Node3D):
 
 
 var motion := {}
-var wheel_angle := 0.0
+var wheel_spin := {}
+var contact_patches: Array[MeshInstance3D] = []
 var lamps := []
 var traffic_model
 
@@ -485,12 +493,13 @@ func animate(game,dt):
 	apron.set_shader_parameter("rain",game.rain)
 	for finish in paving:
 		finish.set_shader_parameter("rain", game.rain)
-	wheel_angle = fmod(wheel_angle-game.speed*dt/.356, TAU)
 	var night := maxf(smoothstep(16.8,19.2,game.hour),1.-smoothstep(5.,7.4,game.hour))
 	update_glow(night)
 	update_rock_light(game.hour, game.rain)
 	var sprung: Transform3D = game.chassis.body() if "chassis" in game else Transform3D.IDENTITY
 	var planted := sprung.affine_inverse()
+	for patch in contact_patches:
+		patch.transform = planted
 	for lamp in lamps:
 		lamp.light_energy = (2.2 if lamp is SpotLight3D else 0.78) * night
 	for key in motion:
@@ -500,8 +509,14 @@ func animate(game,dt):
 		var offset = Vector3.ZERO
 		match part.role:
 			"wheel":
-				var steer = -game.steer*.44 if pivot.z < 0 else 0.0
-				orientation = Basis(Vector3.UP,steer)*Basis(Vector3.RIGHT,wheel_angle)
+				# Same axle geometry as play.js. +Y yaw points the nose toward -X.
+				var steer := 0.0
+				if pivot.z < 0:
+					var tangent := tan(float(game.wheel_angle))
+					steer = atan(tangent / (1.0 + pivot.x * tangent / game.route.vehicle.axle))
+				var spin := fmod(wheel_spin.get(key,0.0) - game.speed*dt/part.radius, TAU)
+				wheel_spin[key] = spin
+				orientation = Basis(Vector3.UP,steer)*Basis(Vector3.RIGHT,spin)
 			"steering":
 				orientation = Basis(Vector3(0,.286,.958).normalized(),clampf(1.28*tanh(game.wheel_angle*10.),-.75,.75))
 			"door":

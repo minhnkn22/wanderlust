@@ -107,6 +107,7 @@ try {
     ['visual_light', '--economy'],
     ['materials', '--expect-scans', '--expect-rocks'],
     ['handling'],
+    ['tyres'],
     ['traffic', '--matrix'],
     ['gameplay'],
     ['home'],
