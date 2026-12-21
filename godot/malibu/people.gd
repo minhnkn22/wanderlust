@@ -305,8 +305,16 @@ func update_people(game, delta: float):
 		_window_pose(fraction, 2.0 * phase)
 	else:
 		_play(player, action, delta, distance, fraction)
+	if motion and not motion.approaching and reach==0:
+		transfer_pose(player,motion)
 	if "foot" in game and not driving and not motion and not game.seated:
 		_leap_pose(player, game.foot)
+		if game.foot.state==game.Stride.READY and not game.traversal.roof:
+			preload("plant_feet.gd").apply(player,game,LEGS,delta)
+		else:
+			player.erase("supports")
+	else:
+		player.erase("supports")
 	player.face.sample(body,elapsed,delta,not first and not motion and not driving,feet,false,false)
 	for actor in crew:
 		_update_crew(actor, game.camera.global_position, feet, delta)
@@ -403,3 +411,22 @@ func clear_step(point: Vector3, neighbours: Array[Vector3], radius: float) -> bo
 	for other in neighbours:
 		if point.distance_squared_to(other)<radius*radius: return false
 	return true
+
+# Look to the opening before moving the hips. During the final alignment
+# step lift the trailing foot instead of turning both shoes flat on the spot.
+func transfer_pose(actor: Dictionary,motion):
+	var rig: Skeleton3D=actor.face.rig
+	var t: float=motion.fraction
+	var glance:=smoothstep(.02,.19,t)*(1.-smoothstep(.36,.67,t))
+	var head: int=actor.face.ids.Head
+	var lead:=.34 if not motion.enter else .19
+	rig.set_bone_pose_rotation(head,rig.get_bone_pose_rotation(head)*Quaternion(Vector3.RIGHT,-lead*glance)*Quaternion(Vector3.BACK,.135*glance))
+	if motion.pivot_phase<=0. or motion.pivot_phase>=1.: return
+	var frame: Basis=rig.global_basis.orthonormalized().inverse()*actor.root.global_basis.orthonormalized()
+	var weight:=smoothstep(.16,1.18,absf(motion.pivot_angle))
+	for i in 2:
+		var first:bool=(motion.pivot_angle>0)==(i==0)
+		var u:=clampf((motion.pivot_phase-(0. if first else .41))/.59,0.,1.)
+		var names: Array=LEGS[i]
+		var chain: Array=[rig.find_bone(names[0]),rig.find_bone(names[1]),rig.find_bone(names[2]),frame.z]
+		preload("plant_feet.gd").plant(rig,chain,.068*weight*pow(sin(PI*u),2))

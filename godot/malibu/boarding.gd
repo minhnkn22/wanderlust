@@ -17,6 +17,18 @@ var held := {}
 var fov: float
 var offset: Vector3
 var step := 0.0
+var pivot_phase := 0.0
+var pivot_angle := 0.0
+
+# Move through the same measured contact poses at different rates. Exiting
+# takes weight on the leading foot, entering settles onto the cushion.
+func pose_time(t: float) -> float:
+	var anchor:=.39 if enter else .56
+	var accent:=.026 if enter else .021
+	var pose:=1.-t if enter else t
+	var free:=smoothstep(.16,.32,pose)*(1.-smoothstep(.6,.735,pose))
+	return t+accent*sin(TAU*(t-anchor))*sin(PI*t)*free
+
 var fraction := 0.0
 var point: Vector3
 var yaw: float
@@ -104,7 +116,8 @@ func advance(game, dt: float) -> bool:
 	elapsed += dt
 	var pre := span + ALIGN if enter else 0.0
 	step = clampf((elapsed - pre) / clip.duration, 0, 1)
-	fraction = 1.0 - step if enter else step
+	var progress:=pose_time(step)
+	fraction = 1.0 - progress if enter else progress
 	var index: float = fraction * (clip.frames.size()-1)
 	var i := mini(floori(index), clip.frames.size()-2)
 	var a: Array = clip.frames[i]
@@ -121,8 +134,12 @@ func advance(game, dt: float) -> bool:
 		yaw = initial
 		if span > 0:
 			walk_in(game, elapsed)
+		pivot_phase=clampf((elapsed-span)/ALIGN,0.,1.)
+		pivot_angle=angle_difference(yaw,target)
 		yaw = lerp_angle(yaw, target, smoothstep(span, pre, elapsed))
 	elif not enter and step == 1:
+		pivot_phase=clampf((elapsed-clip.duration)/ALIGN,0.,1.)
+		pivot_angle=angle_difference(yaw,game.facing-game.car.rotation.y)
 		yaw = lerp_angle(yaw, game.facing-game.car.rotation.y, smoothstep(clip.duration, clip.duration+ALIGN, elapsed))
 	point.y = lerpf(seat, floor_under(game, dt), stand)
 	return elapsed >= span + ALIGN + clip.duration
@@ -130,10 +147,12 @@ func advance(game, dt: float) -> bool:
 
 func camera(game) -> void:
 	var cam: Camera3D = game.camera
-	var follow: Vector3 = game.car.transform * Vector3(0,1.62,4.54).rotated(Vector3.UP,-1.15)
-	var center: Vector3 = game.car.transform * Vector3(-0.92,0.938,0)
+	# Follow the shift from seated hips to the standing shoulder.
+	var lift := smoothstep(.42,.79,fraction)
+	var follow: Vector3 = game.car.transform * Vector3(0,1.36+.22*lift,4.27).rotated(Vector3.UP,-1.29+.24*lift)
+	var center: Vector3 = game.car.transform * Vector3(-.78-.45*lift,.83+.21*lift,.12*lift)
 	var start := smoothstep(0,0.64,elapsed)
-	var finish := smoothstep(0.72,1,step)
+	var finish := smoothstep(0.69,1,step) if enter else smoothstep(.78,1.,elapsed/(clip.duration+ALIGN))
 	var walk := 1.0 - smoothstep(0.56,1,elapsed/span) if approaching else 0.0
 	var aim := center.lerp(point + Vector3.UP * 0.97, walk)
 	if walk > 0:

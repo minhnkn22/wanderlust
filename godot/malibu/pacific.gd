@@ -150,10 +150,10 @@ func setup() -> void:
 	env.fog_sky_affect = 0.0
 	env.fog_sun_scatter = 0.19
 	env.ssao_enabled = true
-	env.ssao_radius = 0.94
+	env.ssao_radius = 0.65
 	env.ssao_intensity = 1.65
 	env.ssao_detail = .8
-	env.ssao_light_affect = .18
+	env.ssao_light_affect = .24
 	var indirect := not OS.get_cmdline_user_args().has("--economy")
 	env.ssil_enabled = indirect
 	env.ssil_radius = 2.6
@@ -295,6 +295,8 @@ func _light(dir: Vector3, day: float, dusk: float, rain: float, peak: float) -> 
 	# Blend the directional sky with a warm ground term. Back off the sky
 	# toward sunset so the bright horizon does not wash out shaded sand.
 	var fill := Color("eeca9e").lerp(Color("b3c5eb"), dusk).lerp(Color("bad2ec"), rain)
+	var overhead:=smoothstep(.42,.88,dir.y)*(1.-rain)
+	fill=fill.lerp(Color("c4d1e2"),.65*overhead)
 	env.ambient_light_color = Color("a5b7dc").lerp(fill, day)
 	env.ambient_light_sky_contribution = 0.08 + day * (0.53 - 0.46*dusk)
 	env.ambient_light_energy = 0.14 + day * (0.425 - 0.15*dusk + 0.38*rain)

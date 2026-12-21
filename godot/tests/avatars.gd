@@ -111,6 +111,21 @@ func test():
 			check(absf(bone("Pelvis").y - g.feet.y - standing) < 0.01, "hips did not return")
 			if rate == 0.0:
 				print(key, " crouch ", snappedf(crouch, 0.001), " m, tucked ankle ", snappedf(tucked, 0.001), " m, ", changes, " clip changes")
+		for station in [17740.,17830.]:
+			var at:=g.road.pose(station,-8.90)
+			g.feet=at.origin
+			g.foot_s=station
+			g.feet.y=g.road.floor_y(g.feet,station)
+			check(g.feet.y>.11,"missing slab lip")
+			for turn in [0.,PI/2]:
+				g.facing=at.basis.get_euler().y+PI/2+turn
+				for i in 24: people.update_people(g,1./60)
+				var left:=bone("L_Foot").y
+				var right:=bone("R_Foot").y
+				print(key," ",station," turn ",turn," ankles ",left," ",right)
+				check(maxf(left,right)>g.feet.y+.03,"both feet cut into kerb")
+				if turn==0.: check(minf(left,right)>g.feet.y+.03,"heel cut into kerb")
+				else: check(absf(left-right)>.15,"lower shoe floating")
 	if not failed:
 		print("Both avatars keep one clip per gait and jump with a crouch and tuck")
 		quit(0)

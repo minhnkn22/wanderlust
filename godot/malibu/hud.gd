@@ -87,6 +87,8 @@ func display(g):
 		if g.driving
 		else "WASD Walk   Shift Run   Drag or arrows to look   F Get in   C Camera   B Bag   O Light"
 	)
+	if not g.driving and g.running and minf(minf(g.water,g.food),g.energy)<8.:
+		controls = "Low reserves · B for supplies or rest at home"
 	var action := prompt(g, g.interaction())
 	var info := "E   " + action if action else ""
 	if g.sips:

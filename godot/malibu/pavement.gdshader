@@ -16,7 +16,7 @@ void fragment(){
 	float patch = mix(texture(binder,metres*.066,2.).r,texture(binder,st*.17,1.).r,.35);
 	float film = rain * (.34 + .66*(1.-smoothstep(.045,.14,patch+.045*(gravel-.09))));
 	float grit = clamp((gravel-.09)*3.,-.24,.34);
-	vec3 dry = paint ? COLOR.rgb : texture(aggregate,UV).rgb*vec3(.286,.302,.316);
+	vec3 dry = paint ? COLOR.rgb : texture(aggregate,UV).rgb*vec3(.53,.538,.544);
 	ALBEDO = dry*(.95+grit*.24)*(1.-.32*rain-.21*film);
 	ROUGHNESS = mix(clamp(.83+grit*.32,.68,.95),.115,film);
 	SPECULAR = mix(.27,.48,film);

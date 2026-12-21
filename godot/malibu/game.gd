@@ -680,8 +680,10 @@ func walk(dt: float, f: float, right: float, run: bool):
 		running = false
 		return
 	var pace := 1.14 if energy < 8 else 1.48
-	if run and food > 0 and water > 0 and energy > 7:
-		pace = 4.38
+	if run:
+		# Low supplies reduce endurance pace without silently disabling Shift.
+		var reserve := minf(minf(food,water),energy)
+		pace = lerpf(3.35,4.38,smoothstep(0.,8.,reserve))
 	if traversal.active:
 		traversal.advance(self,dt)
 		return

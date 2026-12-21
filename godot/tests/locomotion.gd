@@ -272,6 +272,18 @@ func real_keys():
 	for dt in frames(0, 2.0):
 		g._process(dt)
 	check(g.running and g.foot.velocity.length() > 4.2, "Shift did not run")
+	var reserves:=[g.water,g.food,g.energy]
+	g.water=0
+	for dt in frames(0, 1.0): g._process(dt)
+	check(g.running and absf(g.foot.velocity.length()-3.35)<.03, "empty water disabled run")
+	g.food=0
+	g.energy=0
+	for dt in frames(0, 1.0): g._process(dt)
+	check(g.running and g.foot.velocity.length()>3.3, "empty reserves disabled run")
+	g.water=reserves[0]
+	g.food=reserves[1]
+	g.energy=reserves[2]
+	print("Shift held at 3.35 m/s with zero water and depleted supplies")
 	key(KEY_SPACE, true)
 	g._process(1.0 / 60)
 	key(KEY_SPACE, false)

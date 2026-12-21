@@ -229,7 +229,13 @@ func footing_y(s: float, lateral: float) -> float:
 	var row := roundi((s - footing.start) / footing.step)
 	var col := roundi((lateral - footing.lateral) / footing.pitch)
 	if row < 0 or row >= footing.rows or col < 0 or col >= footing.width: return NAN
-	var mm: int = footing.samples.decode_s16((row * int(footing.width) + col) * 2)
+	var width:=int(footing.width)
+	var index:=(row*width+col)*2
+	var mm: int = footing.samples.decode_s16(index)
+	# Ignore a one-sample expansion seam between raised slabs.
+	if col>0 and col+1<width and mm<0:
+		var lip:=mini(footing.samples.decode_s16(index-2),footing.samples.decode_s16(index+2))
+		if lip>=0: mm=lip
 	return NAN if mm == -32768 else mm * 0.001
 
 

@@ -53,6 +53,7 @@ try {
     'home',
     'hud',
     'people',
+    'plant_feet',
     'expression',
     'boarding',
     'scenery',
