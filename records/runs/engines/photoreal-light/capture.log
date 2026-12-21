@@ -1,0 +1,22 @@
+== capture s3
+15
+== capture t3
+22
+== capture e3
+6
+== anka_lighting_views (empty project, Metal)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 (Apple8)
+coast-07.00-c0-h10.png elevation 12.4 gain 1.51 sun 2.09 day 1.0 table 1
+coast-13.00-c0-h0.png elevation 53.2 gain 1.01 sun 2.64 day 1.0 table 2
+coast-14.00-c10-h0.png elevation 45.9 gain 1.34 sun 0.0 day 1.0 table 3
+coast-17.50-c0-h0.png elevation 6.2 gain 1.93 sun 1.93 day 1.0 table 4
+coast-18.20-c0-h0.png elevation -2.5 gain 14.9 sun 0.0 day 0.48 table 5
+coast-21.00-c0-h0.png elevation -35.9 gain 208.64 sun 0.0 day 0.0 table 6
+north-10.00-c0-h0.png elevation 2.8 gain 9.87 sun 0.18 day 1.0 table 1
+north-12.00-c0-h0.png elevation 6.0 gain 4.87 sun 0.87 day 1.0 table 2
+north-12.00-c10-h0.png elevation 6.0 gain 6.33 sun 0.0 day 1.0 table 2
+north-14.20-c0-h6.png elevation 2.2 gain 11.31 sun 0.04 day 1.0 table 3
+north-15.00-c0-h0.png elevation -0.9 gain 21.63 sun 0.0 day 1.0 table 4
+north-20.00-c0-h0.png elevation -30.9 gain 600.0 sun 0.0 day 0.0 table 5
+anka lighting views ok

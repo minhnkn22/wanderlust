@@ -20,6 +20,8 @@ uniform float shoreCloud;
 
 #include "res://tracks.gdshaderinc"
 #include "res://relief.gdshaderinc"
+#include "res://addons/anka_world/lighting/sky.gdshaderinc"
+uniform vec3 coastSun;
 // ORTHOPHOTO
 // WAVES
 varying vec3 world;
@@ -58,8 +60,8 @@ void fragment(){
    // Match the mean tone of the road dust with the existing path scan.
    vec3 dust=texture(groundTex,fineXZ*116.).rgb*vec3(.98,1.,1.15);
    // TERRAIN
-   // Native ACES and fill compensation, separate from the wet-sand gain.
-   float gain=mix(1.,.65,smoothstep(.1,.45,shoreSun.y));
+   // Dry ground scatters a low sun back toward the viewer a little more.
+   float gain=mix(.8,.65,smoothstep(.1,.45,shoreSun.y));
    dirt=max(vec3(.002),land)*gain;
    bump=-gradient*(1.-beachMask);
  }
@@ -79,9 +81,9 @@ void fragment(){
    duneGradient+=vec2(.091,.038)*cos(wave)*fine;
    bump+=vec3(duneGradient.x,0.,duneGradient.y)*1.82*(1.-.68*waterFilm)*sandWeight;
    land*=mix(vec3(1.),vec3(.69,.711,.76),shoreCloud*(1.-wetShore)*.81);
-   // Native fill, shadow and ACES response differ from the browser Lambert pass.
+   // Sand ripples face a low sun. The sky and sun supply the colour.
    float sunset=1.-smoothstep(.1,.45,shoreSun.y);
-   land*=mix(vec3(.44,.44,.425),vec3(1.04,1.29,1.44),sunset);
+   land*=mix(vec3(.44,.44,.425),vec3(.8,.79,.75),sunset);
    land*=mix(vec3(1.),vec3(1.,1.06,1.17),wetShore);
    ALBEDO=mix(dirt,mix(rock,land,grade),beachMask);
    float pixel=max(.001,max(length(groundDx),length(groundDy)));
@@ -99,8 +101,10 @@ void fragment(){
      // REFLECTION
      float fade=gloss*reflection;
      ALBEDO*=1.-fade;
-     EMISSION=bank*(.028+light*.7)*fade;
-     EMISSION+=gloss*light*sunAccess*(1.-shoreCloud)*vec3(1.,.77,.44)*(.27*pow(shiny,36.)+.35*pow(shiny,196.));
+     // Wet sand mirrors the sky overhead and the sun's own colour. Both
+     // are already in display units, so coastGain leaves them alone.
+     vec3 mirror=min(anka_sky(reflected,true),vec3(4.))*.72*fade;
+     mirror+=gloss*sunAccess*coastSun*(.1*pow(shiny,36.)+.13*pow(shiny,196.));
      if(washDepth>-.24){
        vec4 wash=swashEdge(damp,terrainP.xz,washDepth,washPhase,shoreClock,
                            shoreSun,shoreCloud,toEye,groundDx.xz,groundDy.xz);
@@ -108,9 +112,10 @@ void fragment(){
        // MOONLIGHT
        float opacity=wash.a*wetShore;
        ALBEDO*=1.-opacity;
-       EMISSION=mix(EMISSION,mix(night,wash.rgb,shoreDay),opacity);
+       EMISSION=mix(night,wash.rgb,shoreDay)*opacity*coastGain;
+       mirror*=1.-opacity;
      }
-     EMISSION*=coastGain;
+     EMISSION+=mirror;
    }
  }
  NORMAL=normalize(NORMAL+mat3(VIEW_MATRIX)*bump*(1.-smoothstep(158.,429.,d)));

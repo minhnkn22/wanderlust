@@ -1,0 +1,42 @@
+== base-1
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 (Apple8)
+15444-14-normal-driver median_ms=19.68 p95_ms=21.881 max_ms=57.656 sky_updates=22
+15444-21-normal-driver median_ms=15.876 p95_ms=18.146 max_ms=25.432 sky_updates=0
+pier median_ms=17.42 p95_ms=51.284 max_ms=98.18 sky_updates=27
+carbon median_ms=11.975 p95_ms=13.894 max_ms=20.145 sky_updates=15
+== base-2
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 (Apple8)
+15444-14-normal-driver median_ms=19.642 p95_ms=21.32 max_ms=22.927 sky_updates=21
+15444-21-normal-driver median_ms=15.623 p95_ms=16.516 max_ms=186.37 sky_updates=0
+pier median_ms=15.945 p95_ms=17.849 max_ms=19.74 sky_updates=19
+carbon median_ms=11.695 p95_ms=13.297 max_ms=80.408 sky_updates=14
+== new-1
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 (Apple8)
+15444-14-normal-driver median_ms=20.024 p95_ms=21.72 max_ms=46.788 sky_updates=22
+15444-21-normal-driver median_ms=16.074 p95_ms=16.988 max_ms=40.008 sky_updates=0
+pier median_ms=16.693 p95_ms=18.231 max_ms=19.184 sky_updates=20
+carbon median_ms=12.481 p95_ms=13.719 max_ms=15.308 sky_updates=15
+== new-2
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 (Apple8)
+15444-14-normal-driver median_ms=19.861 p95_ms=21.742 max_ms=530.833 sky_updates=22
+15444-21-normal-driver median_ms=16.371 p95_ms=25.366 max_ms=37.408 sky_updates=0
+pier median_ms=16.92 p95_ms=18.608 max_ms=42.482 sky_updates=20
+carbon median_ms=12.885 p95_ms=14.508 max_ms=50.041 sky_updates=15
+== base-economy-1
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 (Apple8)
+15444-14-normal-driver median_ms=17.811 p95_ms=19.697 max_ms=21.685 sky_updates=19
+15444-21-normal-driver median_ms=14.76 p95_ms=18.304 max_ms=1128.682 sky_updates=0
+pier median_ms=14.643 p95_ms=17.102 max_ms=26.336 sky_updates=17
+carbon median_ms=9.824 p95_ms=10.797 max_ms=11.889 sky_updates=12
+== new-economy-1
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 (Apple8)
+15444-14-normal-driver median_ms=18.423 p95_ms=20.322 max_ms=37.294 sky_updates=20
+15444-21-normal-driver median_ms=14.75 p95_ms=17.251 max_ms=21.788 sky_updates=0
+pier median_ms=15.868 p95_ms=17.449 max_ms=18.94 sky_updates=19
+carbon median_ms=11.138 p95_ms=11.958 max_ms=13.139 sky_updates=13
+
+== before the sky stopped reading POSITION (new-1, first run)
+15444-14-normal-driver median_ms=22.89 p95_ms=24.691 max_ms=35.408 sky_updates=24
+15444-21-normal-driver median_ms=19.134 p95_ms=20.644 max_ms=50.489 sky_updates=0
+pier median_ms=16.797 p95_ms=18.259 max_ms=21.6 sky_updates=20
+carbon median_ms=12.585 p95_ms=15.407 max_ms=33.889 sky_updates=15
