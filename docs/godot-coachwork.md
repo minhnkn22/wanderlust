@@ -51,3 +51,20 @@ agree on these patches to rounding. Full images vary with animation.
 The same seven views and roof and aperture checks passed with --economy appended after the output directory.
 
 The two-driver boarding reel completed 528 frames (17.6 seconds at 30 fps) using the tagged project. This records existing animation and moving glass without changing boarding or handling.
+
+## Independent review and regression
+
+Fable found no blocking defects in aa1226e. The headless test now reloads
+a tagged car with the metadata removed and compares the role of each mesh
+by node path. All eight matched. A separate run passed on the original
+untagged export. [Door in motion](../records/runs/engines/coachwork/door-open.jpg)
+is frame 42 of the two-driver replay.
+
+The repeated streaks on the roof in the rain chase view also appear in
+the preceding Arc-738d32c package, before the bead shader. Compare the
+202 × 98 region at (544,383) of the 1280 × 720 rain frame. Their source
+remains open. The 0.69 paint multiplier is an artistic reduction to
+preserve highlight detail on white panels. It also makes shaded paint
+greyer and the additive flake contrast relatively stronger. Revisit
+the daylight glint, grazing tint, bead highlights, roof shadow and cabin
+transmission together. Dusk frames still exceeded 18.18 ms in normal mode.

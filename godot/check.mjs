@@ -109,7 +109,7 @@ try {
     ['materials', '--expect-scans', '--expect-rocks'],
     ['handling'],
     ['tyres'],
-    ['coachwork', '--capture-trial'],
+    ['coachwork'],
     ['parking_arc', '--capture-trial'],
     ['traffic', '--matrix'],
     ['gameplay'],

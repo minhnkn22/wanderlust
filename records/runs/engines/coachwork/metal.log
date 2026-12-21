@@ -69,3 +69,8 @@ pf exit frame 111
 pf enter frame 264
 pm exit frame 375
 pm enter frame 528
+Tagged { "moving": 1, "lacquer": 4, "sideGlass": 2, "windscreen": 1 }
+Weather, cabin isolation and moving glass passed
+Legacy { "moving": 1, "lacquer": 4, "sideGlass": 2, "windscreen": 1 }
+Weather, cabin isolation and moving glass passed
+Identical finish roles on all eight groups
