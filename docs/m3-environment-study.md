@@ -66,3 +66,24 @@ an interrupted run or a blocked walk or drive before any Metal comparisons.
 The addon staging in the main and terrain runners already copies the
 complete engine subtree. Register the landscape adapter and addon test
 when the M3 implementation is available.
+
+## Verify the saved frames
+
+The rendered study runs the same Pillow-based check as the signed app
+captures. It also requires the three frames per location, checks their
+hour, rain and tier, and rejects identical consecutive frames within a
+sequence. The six current poses all move. Static controls with no motion
+belong in the standard still set.
+
+The check recomputes the engine lab's 4-pixel-stride mean display luma
+from the full-size PNG. The tolerance is 0.01 display levels for float
+rounding. This catches mismatched frames even when the metrics file is
+valid. A matching mean is not proof of spatial alignment. Use the engine
+comparison tool for pose registration and inspect the actual images.
+
+The original black M2 coast capture failed the pixel gate. Three retained
+M2 repeat folders passed, 45 images in all. A deliberately assembled
+18-entry fixture from those renders passed the sequence check and then
+failed on swapped pixels, duplicate frames with matching measurements,
+wrong rain and a missing record. These are verifier tests only. The M3
+rendering pass remains with the visual lead.

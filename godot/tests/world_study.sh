@@ -31,3 +31,6 @@ if grep -q 'ERROR:' "$out.log" || ! grep -q '^Study passed ' "$out.log"; then
   tail -30 "$out.log"; exit 1
 fi
 grep -E 'displacement_m=|^Study passed ' "$out.log"
+if [ "$mode" != verify ]; then
+  python3 godot/tests/verify_views.py "$manifest" "$out" --tier "$mode"
+fi
