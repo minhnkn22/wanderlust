@@ -1,0 +1,37 @@
+$ node godot/architecture.mjs "$PROJECT"
+Architecture records {"panes":9179,"framed":9164,"panels":1456,"runs":1376,"doors":176,"lots":383,"unbacked":15,"ambiguous":0,"small":0,"wall_vertices":717930,"screened":46}
+
+$ node godot/tests/architecture.mjs "$PROJECT"
+Architecture records agree with 24 of 25 sections here: 1376 runs, 9164 panes, 176 doors
+Architecture survey passed
+
+$ godot --headless --path "$PROJECT" --script godot/tests/anka_architecture.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Anka architecture passed
+exit 0
+
+$ godot --headless --path "$PROJECT" --script godot/tests/buildings.gd -- --expect-records
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Architecture records do not match r64. Run godot/architecture.mjs again.
+Buildings passed: 8 sections, 1376 runs, 9164 panes, 176 fittings
+exit 0
+
+$ GODOT=... node godot/check.mjs "$PROJECT"   (scratch copy: engine pin check skipped, data/architecture copied, the two tests above added)
+log lines: 456
+193:anka_architecture Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+195:Anka architecture passed
+196:buildings --expect-records Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+198:Buildings passed: 8 sections, 1376 runs, 9164 panes, 176 fittings
+456:exit 0
+
+$ godot --path "$PROJECT" -- --capture OUT --offscreen   (the real game, pass on / pass off / untouched base)
+on: 15 views, errors or warnings: 0
+off: 15 views, errors or warnings: 0
+base: 15 views, errors or warnings: 0
+
+architecture_views.gd capture logs, errors or warnings:
+f-on: 0  Prepared 175 sections in 4315 ms
+f-off: 0  Prepared 175 sections in 4088 ms
+f-base: 0  Prepared 175 sections in 3908 ms
+f-eco: 0  Prepared 175 sections in 4149 ms
+f-ecobase: 0  Prepared 175 sections in 3779 ms

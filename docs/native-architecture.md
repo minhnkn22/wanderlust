@@ -19,3 +19,7 @@ For the paired checks run `node godot/tests/facade_views.mjs <old-scratch> <new-
 ## Review follow-up · 21 December
 
 Opus approved d739d38 after the full native suite and a headless probe of 55,161 glass quads. The grouping ran once during import. The 532 ms driving stall remains unattributed. The follow-up adds no runtime changes. A fresh build accepted 175 sections, and a disposable copy with a duplicated glass primitive in sector27 failed before export. The opening fixture now verifies shared front and rear spans across three adjacent six-face boxes and excludes their narrow returns.
+
+## Frames, glass, plaster and entrances · 22 December
+
+The [architecture detail pass](godot-architecture-detail.md) builds on these rooms: real frames in front of every pane, per-pane glass optics with a daylight balance, a plaster finish that knows each block's edges, and lit entrance fittings. The room shader keeps its night behaviour; by day it is dimmed against the reflection when the pass is on, and unchanged when it is off.

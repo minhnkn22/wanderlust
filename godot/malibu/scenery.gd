@@ -31,7 +31,12 @@ var flora
 # with the landscape, with --no-shore and in fixtures without it; the beach
 # then draws as it did before.
 var coast
+# Frames, wall finish and entrance lights (buildings.gd). Absent without its
+# records, with --no-architecture and in fixtures without it; the baked
+# buildings then draw as they did before.
+var buildings
 var _section := false
+var _id := ""
 const GLOW_OPACITY := 0.083
 
 # Caches exported before bake.js recorded `additive` list the pools as
@@ -166,6 +171,9 @@ func prepare_meshes(state: GLTFState):
 			mesh.clear()
 			mesh.add_surface(Mesh.PRIMITIVE_TRIANGLES, faces, [], {}, mat)
 			continue
+		if spec.kind == "wall" and buildings and _section:
+			buildings.wall(_id, mesh, mat)
+			continue
 		if spec.kind == "coastalRock":
 			# Generate UV tangents on this scan alone, before generate_scene
 			# quantizes the geometry. ArrayMesh.regen_normal_maps packs twice.
@@ -235,6 +243,13 @@ func setup():
 			coast = load("res://coast.gd").new()
 			add_child(coast)
 			coast.setup(self, landscape, args.has("--economy"))
+	facade.shader = load("res://facade.gdshader")
+	if ResourceLoader.exists("res://buildings.gd") and not OS.get_cmdline_user_args().has("--no-architecture"):
+		buildings = load("res://buildings.gd").new()
+		add_child(buildings)
+		if not buildings.setup(self, OS.get_cmdline_user_args().has("--economy")):
+			buildings.free()
+			buildings = null
 	# Browser TextureLoader flips the scan rows before upload.
 	terrain.set_shader_parameter("beach",texture("coast_sand_02.webp", true))
 	terrain.set_shader_parameter("beachN",texture("coast_sand_02_n.webp", true))
@@ -243,7 +258,6 @@ func setup():
 	terrain.set_shader_parameter("groundTex",texture("grass_path_3.webp", true))
 	terrain.set_shader_parameter("stone",texture("aerial_rocks_02.webp"))
 	terrain.set_shader_parameter("grass",texture("rocky_terrain_02.webp"))
-	facade.shader = load("res://facade.gdshader")
 	facade.set_shader_parameter("roomA", texture("kiara_interior.webp", true))
 	facade.set_shader_parameter("roomB", texture("lythwood_lounge.webp", true))
 	facade.set_shader_parameter("surroundings", texture("illovo_beach_balcony.webp", true))
@@ -359,6 +373,11 @@ func surface(mat):
 		mat.emission = Color.html(spec.emission)
 		mat.emission_energy_multiplier = spec.power
 	materials[key] = mat
+	if spec.kind == "wall" and buildings and _section:
+		var finish = buildings.wall_finish(mat, landscape)
+		if finish:
+			materials[key] = finish
+			return finish
 	# Opaque parts of the place itself stand in its sky and canopy shade.
 	# The reef scan is relit every frame through its standard material.
 	if landscape and _section and spec.kind in ["solid", "wall"] and not spec.unlit and not spec.transparent:
@@ -377,6 +396,7 @@ func model(id: String) -> Node3D:
 	var err = doc.append_from_buffer(FileAccess.get_file_as_bytes(DATA+id+".glb.bin"), "", state, flags)
 	assert(err == OK, id)
 	_section = tiles.has(id)
+	_id = id
 	prepare_meshes(state)
 	var root = doc.generate_scene(state)
 	state = null # Release import arrays before decoding surface textures.
@@ -405,6 +425,7 @@ func model(id: String) -> Node3D:
 					node.visible = false
 					glow_nodes.append(node)
 					glow_level = -1.0
+	if buildings and _section: buildings.attach(id, root)
 	return root
 
 # Tell the environment field what this baked mesh is. Sections sit at the
@@ -602,6 +623,7 @@ func animate(game,dt):
 		finish.set_shader_parameter("rain", game.rain)
 	var night := maxf(smoothstep(16.8,19.2,game.hour),1.-smoothstep(5.,7.4,game.hour))
 	update_glow(night)
+	if buildings: buildings.sync(night, game.rain)
 	update_rock_light(game.hour, game.rain)
 	var sprung: Transform3D = game.chassis.body() if "chassis" in game else Transform3D.IDENTITY
 	var planted := sprung.affine_inverse()

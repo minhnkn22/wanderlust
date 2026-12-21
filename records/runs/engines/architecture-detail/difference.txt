@@ -1,0 +1,32 @@
+Pass off (--no-architecture, patched build) against the untouched 3a03f92 project, 126 frames at 1280 x 720.
+Identical frames: 64. Largest channel difference in any frame: 2 of 255.
+Five largest mean absolute differences (0-255 scale), largest channel difference, frame:
+  0.00020  1  walk-14-02
+  0.00017  1  walk-14-11
+  0.00012  1  walk-14-00
+  0.00008  1  walk-14-05
+  0.00007  2  walk-14-14
+
+Pass on against the same base, mean absolute difference per fixed view:
+  16.679  door-21
+  13.754  close-mullion
+  9.949  close-house
+  9.153  house-21
+  8.758  close-sill
+  7.098  close-door
+  6.208  seaward-14
+  5.372  inland-14
+  4.771  house-14
+  4.605  beach-house-14
+  4.279  door-14
+  4.078  villa-14
+  3.916  house-rain
+  3.167  villa-rain
+  2.406  seaward-21
+  2.386  inland-21
+  2.168  villa-21
+  2.162  shops-14
+  1.545  beach-house-21
+  1.373  road-21
+  1.253  road-14
+  0.550  shops-21
