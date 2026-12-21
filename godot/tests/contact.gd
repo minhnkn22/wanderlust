@@ -24,6 +24,10 @@ func run():
 			var eye:Vector3=g.camera.position
 			g.advance(1./hz,1.,0.,true)
 			worst=maxf(worst,absf(g.camera.position.y-eye.y)*hz)
+		# Measure braking on open ground, clear of the pavement boundary.
+		stand(16400.,4.37)
+		g.yaw+=PI*.5
+		for i in hz:g.advance(1./hz,1.,0.,true)
 		var stop:Vector3=g.feet
 		for i in ceili(.1*hz):g.advance(1./hz)
 		print(hz," kerb vertical speed ",worst," stop distance ",g.feet.distance_to(stop))
