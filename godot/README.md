@@ -93,3 +93,8 @@ For a tour, use C to compare the cockpit and exterior, V for rain, L to change t
 ## Living Coast
 
 From Moonbucks, use T to select The dune trail and G for assistance. Once parked, press F. Go around the parked car and cross through the opening in the rail toward the ocean. At Surfrider Beach, the opening is about 100 metres back toward the pier on the ocean side. Watch for passing traffic. Look back along the sand to see your last steps. V changes the weather. See [Living Coast](../docs/living-coast.md) for the controlled film and both walking routes.
+
+For a signed Mac build with street detail, use a fresh output directory
+and run `godot/tests/mac_environment.sh "$BUILD" "$OUT" --architecture`.
+This compares packaged records and renders the same views with and
+without the façade pass. See [street detail](../docs/godot-architecture-detail.md).

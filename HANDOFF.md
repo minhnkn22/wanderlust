@@ -4,9 +4,7 @@
 
 [Architecture](docs/godot-architecture-detail.md) is assembled with the weather shelter and Anka World aff3cc0. The native build derived 9,164 framed openings from 9,179 panes, with the 15 already cased pier windows excluded. Street-level detailing is visual only.
 
-## M3 street architecture · 22 December 2026
-
-The beach implementation passed its signed checks. Fable owns street-facing architecture on a separate checkout. The [weather shelter](docs/street-shelter.md) integration is staged on feat/street-shelter with Anka World 5bab6bd. Preserve the shared roof definitions when assembling the frontage. Regenerate route data, verify rain on Metal, and review the combined outcome before packaging.
+The signed Mac package passed [file and render checks](records/runs/engines/architecture-detail/check-package.log). The full native suite exited 0. Cinematic and Balanced each produced 18 verified frames across six views. [Roof trials](docs/street-shelter.md) passed on M2 Metal. The MacBook install remains on M2 lighting. Check thin frames in motion and doorway transitions on the laptop before judging street realism. The façade dimensions are inferred and the entry lamps do not cast shadows.
 
 ## Beach surface · 22 December 2026
 

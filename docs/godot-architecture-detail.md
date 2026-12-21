@@ -123,15 +123,6 @@ Apple M2 Mac mini, Godot 4.7.2 Forward+ Metal, 1280 × 720 offscreen, one serial
 
 **Not verified here:** any hardware other than this Mac mini; the signed package and its installer; real-time shimmer of thin members beyond what stills at 1 m and 10 m steps show; the browser game's test suite and production build, which this branch does not touch (`src/` is unchanged and `godot/facade.mjs` still reads `src/windowStudy.js` as before).
 
-## Integration notes
-
-These belong to whoever assembles the build; nothing below is done in this branch.
-
-1. Add the build step after `facade` in `godot/build.mjs`: `node godot/architecture.mjs <project>`. It needs `data/world.json` and the section files and takes about two seconds.
-2. Upstream `godot/malibu/addons/anka_world/architecture/` to Anka World and refresh `godot/anka-world.lock.json`. Until then `godot/engine.mjs` reports the snapshot as changed.
-3. In `godot/check.mjs`, copy `data/architecture.json` and `data/architecture/` into the test project and add `anka_architecture` and `buildings --expect-records` to the Godot test list, and `node godot/tests/architecture.mjs <project>` to the Node tests. `buildings.gd` and `plaster.gdshader` are found under `res://malibu/` there, so the module list need not change.
-4. Package check: `scenery.buildings.counts()` as tabled above. In the full Malibu build expect `runs` 1376, `panes` 9164 and `fittings` 176 once every section has loaded.
-
 ## Reproduction
 
 From the repository root, with `PROJECT` a disposable copy of a generated project and `GODOT` the 4.7.2 binary. Use an isolated `HOME` for every Godot run.
@@ -161,3 +152,10 @@ compiling the façade. The headless runner stages the resulting records and
 checks them against the source project. The signed package contains 394
 data files including 24 nested architectural sections. The station and
 studio use the separate [shelter adapter](street-shelter.md).
+
+The full native suite passed on the assembled project. The signed app
+produced 15 nonblank views with the pass enabled and 15 with it off.
+The [package log](../records/runs/engines/architecture-detail/check-package.log)
+records the geometry and image changes. Both six-view studies passed
+offscreen on the generated project, 18 samples per mode. These checks
+do not establish frame pacing on a laptop.
