@@ -1,5 +1,8 @@
 # Wanderlust · Project state
 
+## M3 environment reconstruction · 21 December 2026
+
+Fable owns M3 visual implementation, beginning with terrain, vegetation and indirect light. The [six-location study](docs/m3-environment-study.md) has passed headless route checks. Shared comparison tooling is on Anka World feat/environment-study. Assemble and pin the environment addon after handoff. Metal comparisons, review and package verification are pending.
 ## Atmospheric lighting · 21 December 2026
 
 [M2](docs/godot-photoreal-light.md) adopts the Anka World atmosphere candidate, native AgX, shared sky and water lighting and relit cloud panoramas. Keep the engine and game draft stack in dependency order. Browser appearance is historical only. 44 native checks, sampled drive and direct shadow control passed. First packaged coast frame was black. Three clean repeats and 120 transition frames passed. Cause unknown. Use verify_views.py for every capture. Historical bench contrast and ridge visibility checks remain open.

@@ -1,0 +1,57 @@
+# M3 environment study
+
+Fable leads the visual implementation. Evaluate light, vegetation and
+surface detail from the player's viewpoint. The M2 build is a control,
+not a visual target. Use registered local observations and explicitly
+label proxies and artistic choices per [reality sources](reality-sources.md).
+Never store the owner's desktop captures in either repository.
+
+## Six sequences
+
+[Region data](../godot/regions/malibu_study.json) supplies the camera
+and control inputs. Coordinates are in game metres, angles in radians,
+time in decimal game hours. The default sequence set is:
+
+| View | Look for |
+| --- | --- |
+| Pacific, driver looking left | Haze and horizon through the window, exposure inside the cabin |
+| Carbon walk | Sand scale, contact, repeated detail, water transition, footsteps |
+| Hills from the pavement | Plant grounding, foliage edges, relief, depth and shimmer |
+| Café at 15:45 | Shade beneath the canopy, reflected light and contact at the facade |
+| Pier bench at 17:45 | Skin in shade, long shadows, water and cloud edges |
+| Night rain drive | Road visibility, headlights, wet specular, wiper continuity |
+
+Each 2.5-second replay uses the native controller at 60 Hz and draws at
+every second step. The study records frames at ticks 0, 60 and 150.
+Traffic is suppressed to remove moving occluders. These are controlled
+samples, not a real-time performance test or a connected trip. The café
+uses a fixed camera. The beach uses the existing walking avatar.
+
+## Reproduce
+
+Use absolute paths, a new output directory for each run and one GPU job
+at a time. The driver sets a disposable HOME and requires capture mode.
+No browser or live profile is used. Run from the game repository.
+
+```sh
+godot/tests/world_study.sh "$PREVIOUS" "$OUT/paths" verify
+godot/tests/world_study.sh "$PREVIOUS" "$OUT/before" cinematic
+godot/tests/world_study.sh "$PROJECT" "$OUT/after" cinematic
+"$GODOT" --headless --no-header --path ../anka-world --script tests/compare.gd -- "$OUT/before/metrics.json" "$OUT/after/metrics.json"
+```
+
+Repeat with balanced (the game's economy mode) or reference (2× 3D scale
+and 4× MSAA requested on the lab viewport). Cinematic uses current game
+defaults. These are study configurations, not new player-facing settings
+or an offline path tracer. Keep comparisons within a tier. Values from
+Anka World's frame lab are diagnostics. Review poses visually before
+accepting any change. Continue the separate 15-view package check.
+
+## First verification
+
+[Headless control](../records/runs/engines/environment-study/controller.log)
+on Godot 4.7.2 with the retained M2 data. Two identical runs and a reversed
+manifest agreed on all 18 camera records. Removing the storm throttle
+failed the minimum travel guard. The engine comparator rejected both the
+historic blank image and deliberately changed pose, hour, weather and
+tier. Metal framing and performance await the visual implementation.
