@@ -207,12 +207,16 @@ The pass costs 2.2 to 3.1 ms a frame standing or walking and 1.1 to 1.8 ms
 in economy. Kits are about three quarters of it. With `--no-flora` the cost
 is nil and the picture is the old one.
 
-Driving costs more than standing: 3.6 ms, and 3.8 ms in economy. With cover
-off and kits on the economy pass still costs 3.2 ms, and with kits off 0.3
-ms, so the extra is the stand's and grows with distance covered, not with
-the ring's size. The pass covers 2.3 m a frame, which is more than four
-times highway speed at 60 frames a second, so the figure overstates it for
-real driving by about that factor. Its cause was not found. See the limits.
+The initial 300 m test moved 2.3 m per frame and added 3.6 ms in standard
+mode and 3.8 ms in economy. Its component trials implicate plant geometry.
+The integrated rerun used 601 positions over the same 300 m (0.5 m per
+step). With --no-flora it took 12.38 ms per forced frame and with the
+new vegetation 14.71 ms. The observed increase of 2.33 ms rules out
+simply scaling the extra cost by the distance ratio for this run. These
+are two individual runs on the same machine, not presented driving FPS.
+Use road-speed.json as poses.json with the --pace command below. See the
+[control](../records/runs/engines/vegetation/road-control.json) and
+[enabled](../records/runs/engines/vegetation/road-enabled.json) logs.
 
 ## Reproducing
 
@@ -304,3 +308,10 @@ counts, not visible plants or draw calls per frame. Use verify_views.py
 with --require-landscape --require-flora on the Forward+ package. The
 native runner includes both headless checks. Pass --metal to additionally
 run the isolated two-setting GPU lab after the headless checks.
+
+The combined suite passed 50 headless entries plus the isolated Metal
+vegetation lab. The six-location study passed 18 PNG samples per tier in
+cinematic and balanced mode. The camera records matched the previous
+cinematic build. The standard 15-view gate requires both --require-landscape
+and --require-flora. The previous package failed the latter as expected.
+See [verification](../records/runs/engines/vegetation/verification.log).

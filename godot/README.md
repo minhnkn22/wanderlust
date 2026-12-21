@@ -41,7 +41,7 @@ To repackage without repeating browser extraction, set MALIBU_CACHE to the gener
 MAC_EXPORT=1 MALIBU_CACHE="$OUT/scenery" node godot/build.mjs "$OUT"
 mkdir -p "$OUT/shots"
 "$GODOT" --path "$OUT/MalibuOne" --audio-driver Dummy -- --capture "$OUT/shots"
-python3 godot/tests/verify_views.py "$OUT/MalibuOne/data/views.json" "$OUT/shots" --require-landscape
+python3 godot/tests/verify_views.py "$OUT/MalibuOne/data/views.json" "$OUT/shots" --require-landscape --require-flora
 "$GODOT" --path "$OUT/MalibuOne" --audio-driver Dummy --script "$PWD/godot/tests/render.gd" -- --capture-trial
 "$GODOT" --path "$OUT/MalibuOne" --audio-driver Dummy --script "$PWD/godot/tests/play.gd" -- --capture-trial
 ```
