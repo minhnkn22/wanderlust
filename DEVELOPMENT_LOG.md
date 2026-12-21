@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## M3 built environment · 22 December 2026
+
+[Architecture](docs/godot-architecture-detail.md) is assembled with the weather shelter and Anka World aff3cc0. The native build derived 9,164 framed openings from 9,179 panes, with the 15 already cased pier windows excluded. Street-level detailing is visual only.
+
 ## M3 street architecture · 22 December 2026
 
 The beach implementation passed its signed checks. Fable owns street-facing architecture on a separate checkout. The [weather shelter](docs/street-shelter.md) integration is staged on feat/street-shelter with Anka World 5bab6bd. Preserve the shared roof definitions when assembling the frontage. Regenerate route data, verify rain on Metal, and review the combined outcome before packaging.

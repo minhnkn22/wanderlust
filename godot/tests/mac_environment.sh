@@ -23,13 +23,15 @@ shore=${3:-}
 case "$shore" in
   "") modes="enabled control" ;;
   --shore) modes="enabled control no-shore" ;;
-  *) echo "Expected optional --shore" >&2; exit 1 ;;
+  --architecture) modes="enabled no-architecture" ;;
+  *) echo "Expected --shore or --architecture" >&2; exit 1 ;;
 esac
 for mode in $modes; do
   mkdir "$out/$mode"
   set --
   if [ "$mode" = control ]; then set -- --no-flora; fi
   if [ "$mode" = no-shore ]; then set -- --no-shore; fi
+  if [ "$mode" = no-architecture ]; then set -- --no-architecture; fi
   log="$out/$mode.log"
   HOME="$profile" "$app/Contents/MacOS/Wanderlust · Malibu One" --audio-driver Dummy --quit-after 2200 \
     -- --capture "$out/$mode" --offscreen "$@" -NSAppSleepDisabled YES >"$log" 2>&1
@@ -38,6 +40,9 @@ for mode in $modes; do
   if [ "$mode" != control ]; then set -- --require-flora; fi
   python3 godot/tests/verify_views.py "$build/MalibuOne/data/views.json" "$out/$mode" --require-landscape "$@"
 done
+if [ "$shore" = --architecture ]; then
+  exec python3 godot/tests/architecture_pixels.py "$build/MalibuOne/data/architecture.json" "$out"
+fi
 python3 - "$out" <<'PY'
 import json, sys
 from pathlib import Path

@@ -221,6 +221,8 @@ func capture_all(dir):
 				"registered": landscape.field.count(),
 				"captures": landscape.field.captures,
 			}
+		if scenery.buildings:
+			output[v.id]["buildings"] = scenery.buildings.counts()
 		if scenery.coast:
 			output[v.id]["shore"] = scenery.coast.counts()
 		if scenery.flora:

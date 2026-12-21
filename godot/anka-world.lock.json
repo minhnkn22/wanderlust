@@ -1,9 +1,17 @@
 {
   "version": 1,
   "repository": "https://github.com/anka-ventures-labs/anka-world",
-  "commit": "5bab6bdc95c81855c4c4fc06a96e07212af580c4",
+  "commit": "aff3cc0d7ad8be6d151f6caa544647c7e556c919",
   "files": {
     "LICENSE": "54f80196c327a7ac3162e2c55c8a5d6d49385ddfccafdb9689305f6eb4a838d5",
+    "architecture/README.md": "3015fdb4c11b1dad6158b11fb0fa97776271bb0c8d49f04781b9ec7799709802",
+    "architecture/entry_lights.gd": "6a6a814e61549bb62ecdb8078b4613428b9da6ef225198720ae5a6bf5df0a5b2",
+    "architecture/fitting.gdshader": "32adf55f75fd3233d1e2aed653d8e0624755b6c2053c17439b05b90010db5e8f",
+    "architecture/frame.gdshader": "e7e56aafb00073947353418d5961d78b439af91ffd55dd1f430a281afff97f7b",
+    "architecture/frames.gd": "6f3caef8919a4ecf343203342ed89c81f813be20892e81e169928349895c39a0",
+    "architecture/kit.gd": "5afaa924ced4a63ebdcc212b8ed3327aa6351799b2333fc47510c5b54645bd15",
+    "architecture/pane.gdshaderinc": "560f29d981be4ab1ede9320ec1402ed38e0446148ebbd3ef9ef4a0351b47f02b",
+    "architecture/wall.gdshaderinc": "9910caf9976151e2ebaf40b04bf94a03c6624877a13cfb0bdc6dd363840254ee",
     "environment/README.md": "418e38c47d3a0e3cdb09dbe2bf31b44e87950965d19478d444f66b692ee80b08",
     "environment/field.gd": "518b808dec5a9074acd1893b59cd0464c112551657ca58f7a7c214c2d6b4c09e",
     "environment/field.gdshaderinc": "ed9429df48775befd3e40f00a4679ecb2b31bac77dece3cb6ec59373c5239cd7",

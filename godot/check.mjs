@@ -10,6 +10,7 @@ const project = resolve(process.argv[2])
 const run = mkdtempSync(join(tmpdir(), 'malibu-test-'))
 const exe = process.env.GODOT || 'godot'
 try {
+  execFileSync(process.execPath, ['godot/tests/architecture.mjs', project], { stdio: 'inherit' })
   mkdirSync(join(run, 'data'))
   cpSync('godot/malibu/addons', join(run, 'addons'), { recursive: true })
   cpSync('godot/tests', join(run, 'tests'), { recursive: true })
@@ -18,6 +19,7 @@ try {
     recursive: true,
     filter: (p) =>
       p.endsWith('/data') ||
+      p.includes('/data/architecture') ||
       /\/music[12]\.bin$/.test(p) ||
       /\/(?:cab)?map\d+\.(?:webp|png)\.bin$/.test(p) ||
       p.endsWith('r53.glb.bin') ||
@@ -62,6 +64,7 @@ try {
     'boarding',
     'scenery',
     'landscape',
+    'buildings',
     'flora',
     'coast',
     'openings',
@@ -75,7 +78,7 @@ try {
   for (const file of readdirSync(join(run, 'malibu')))
     if (file.endsWith('.gdshaderinc'))
       cpSync(join(run, 'malibu', file), join(run, file))
-  for (const shader of ['window', 'windshield', 'interior', 'pavement', 'solar', 'lacquer'])
+  for (const shader of ['window', 'windshield', 'interior', 'pavement', 'solar', 'lacquer', 'plaster'])
     cpSync('godot/malibu/' + shader + '.gdshader', join(run, shader + '.gdshader'))
   writeFileSync(
     join(run, 'project.godot'),
@@ -100,6 +103,8 @@ try {
     ['vehicle_lights'],
     ['interior_light'],
     ['openings'],
+    ['anka_architecture'],
+    ['buildings', '--expect-records'],
     ['sand_tracks'],
     ['shoe_tracks', '--capture-trial'],
     ['locomotion'],
