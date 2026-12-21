@@ -54,6 +54,7 @@ try {
     'boarding',
     'scenery',
     'openings',
+    'sand_tracks',
   ])
     cpSync('godot/malibu/' + module + '.gd', join(run, module + '.gd'))
   // The tests load these shaders at res:// as well as res://malibu/.
@@ -86,6 +87,7 @@ try {
     ['vehicle_lights'],
     ['interior_light'],
     ['openings'],
+    ['sand_tracks'],
     ['visual_light'],
     ['visual_light', '--economy'],
     ['materials', '--expect-scans', '--expect-rocks'],

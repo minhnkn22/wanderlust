@@ -12,7 +12,7 @@ func _init():
 	for spec in scenery.world.specs.values():
 		if spec.alpha == 0.31: assert(not scenery.is_canopy(spec), "palm")
 		if rocks and spec.kind == "coastalRock": continue
-		if spec.kind != "road" and not scenery.is_canopy(spec): spec.map = null
+		if spec.kind != "road" and spec.alpha != .31 and not scenery.is_canopy(spec): spec.map = null
 	if rocks:
 		check_rocks("r53")
 		check_rocks("r61")
@@ -25,6 +25,12 @@ func _init():
 	assert(scenery.paving.size() == 2)
 	for wet in [0., 1., .25, 0.]:
 		scenery.animate({"speed":0, "rain":wet, "hour":14, "feet":Vector3.ZERO, "driving":true}, 0.)
+		scenery.breeze(9.,wet)
+		assert(scenery.wind_materials.size()>=2)
+		for leaves in scenery.wind_materials:
+			assert(leaves.get_shader_parameter("seconds")==9.)
+			assert(leaves.get_shader_parameter("storm")==wet)
+		if rocks: assert(is_equal_approx(reef.roughness,lerpf(1.,.47,wet)))
 		for finish in scenery.paving:
 			assert(finish.get_shader_parameter("binder") != null)
 			assert(finish.get_shader_parameter("aggregate") != null)
@@ -84,6 +90,9 @@ func check_cards(id: String):
 	for node in model.find_children("*", "MeshInstance3D", true, false):
 		var mat = node.get_active_material(0)
 		if not mat is ShaderMaterial or mat.shader != scenery.canopy_shader: continue
+		if mat.get_shader_parameter("palm"):
+			assert(is_equal_approx(mat.get_shader_parameter("cutoff"), .31))
+			continue
 		assert(is_equal_approx(mat.get_shader_parameter("cutoff"), 0.245))
 		if atlas == null: atlas = mat.get_shader_parameter("atlas")
 		assert(atlas != null and mat.get_shader_parameter("atlas") == atlas)

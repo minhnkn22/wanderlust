@@ -15,6 +15,13 @@ var facade := ShaderMaterial.new()
 var paving: Array[ShaderMaterial] = []
 var apron := ShaderMaterial.new()
 var canopy_shader := Shader.new()
+var wind_materials: Array[ShaderMaterial] = []
+
+func breeze(seconds: float, storm: float):
+	for leaves in wind_materials:
+		leaves.set_shader_parameter("seconds",seconds)
+		leaves.set_shader_parameter("storm",storm)
+
 
 # src/chaparral.js uses rounded, upward-facing normals on BOTH faces of
 # each crossed card. Keep them independent of front/back raster winding.
@@ -23,16 +30,41 @@ shader_type spatial;
 render_mode cull_disabled, diffuse_lambert, specular_disabled;
 uniform sampler2D atlas : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform float cutoff;
+uniform bool palm;
+uniform float seconds;
+uniform float storm;
 varying vec3 crown_normal;
 void vertex() {
 	crown_normal = MODELVIEW_NORMAL_MATRIX * NORMAL;
-	COLOR.rgb *= round(1.0 / COLOR.a);
+	// The baked vertices already use the rebased world axes. Restore
+	// the browser atlas V before weighting each blade from root to tip.
+	vec2 p = (MODEL_MATRIX * vec4(VERTEX,1.)).xz;
+	float v = 1.-UV.y;
+	if(palm){
+		float gust=sin(.74*seconds+dot(p,vec2(.043,-.027)));
+		float tip=v*v;
+		float flex=sin(2.37*seconds+dot(p,vec2(.51,.26))+gust);
+		VERTEX.xz+=vec2(.091,.053)*(1.+storm*2.75)*tip*(flex+.46*gust);
+		VERTEX.y+=.045*tip*tip*sin(5.7*seconds+p.y*1.5+gust)*(1.+1.7*storm);
+	}else{
+		COLOR.rgb *= round(1.0 / COLOR.a);
+		float h=clamp((fract(v*2.)-.008)/.984,0.,1.);
+		float gust=sin(seconds*1.36+dot(p,vec2(.24,.39)));
+		float flutter=sin(seconds*3.7+dot(p,vec2(1.14,.66)));
+		float tip=h*h*(1.+storm*2.61);
+		VERTEX.x+=tip*(.055*gust+.021*sin(seconds*3.48+p.y));
+		VERTEX.z+=tip*(.037*gust+.011*flutter);
+		float grass=step(.667,UV.x)*(1.-step(.5,v));
+		float bend=sin(seconds*.87-dot(p,vec2(.12,.054)));
+		VERTEX.xz+=grass*tip*vec2(.073,.026)*bend;
+		VERTEX.y-=grass*tip*.018*bend*bend;
+	}
 }
 void fragment() {
 	float fade = smoothstep(30.0, 149.0, length(VERTEX));
 	vec4 leaf = texture(atlas, UV, mix(-0.51, 0.14, fade));
 	ALBEDO = leaf.rgb * COLOR.rgb;
-	NORMAL = normalize(crown_normal);
+	if(!palm) NORMAL = normalize(crown_normal);
 	// Thin foliage transmits warm light through the blade edges.
 	BACKLIGHT = ALBEDO * vec3(.29,.34,.13) * (1.0 - .6*fade);
 	ALPHA = min(1.0, leaf.a * (1.0 + 0.24 * fade));
@@ -149,10 +181,13 @@ func surface(mat):
 		paving.append(finish)
 		materials[key] = finish
 		return finish
-	if is_canopy(spec):
+	var palm: bool = spec.map != null and spec.vertex and spec.alpha == .31 and not spec.unlit
+	if palm or is_canopy(spec):
 		if canopy_shader.code.is_empty(): canopy_shader.code = CANOPY
 		var leaves := ShaderMaterial.new()
 		leaves.shader = canopy_shader
+		leaves.set_shader_parameter("palm",palm)
+		wind_materials.append(leaves)
 		leaves.set_shader_parameter("atlas", texture(spec.map, false, true))
 		leaves.set_shader_parameter("cutoff", spec.alpha)
 		materials[key] = leaves
@@ -393,6 +428,10 @@ func vector(a):
 func update_rock_light(hour: float, rain: float):
 	var fill := smoothstep(5.0, 7.0, hour) * (1.0 - smoothstep(17.5, 19.0, hour))
 	for reef in reef_materials:
+		# A storm darkens porous stone and tightens the reflected highlight.
+		reef.roughness = lerpf(1., .47, rain)
+		reef.metallic_specular = lerpf(.12, .38, rain)
+		reef.albedo_color = Color(.83,.85,.88).lerp(Color(.64,.67,.71), rain)
 		reef.emission_energy_multiplier = 0.03 * fill * (1.0 - 0.65 * rain)
 
 func animate(game,dt):

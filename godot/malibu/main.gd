@@ -12,6 +12,7 @@ var windshield := preload("windshield.gd").new()
 var exterior_wipers := preload("exterior_wipers.gd").new()
 var vehicle_lights := preload("vehicle_lights.gd").new()
 var car_model
+var tracks := preload("sand_tracks.gd").new()
 var last_eye: Vector3
 var panel
 var traffic_mesh
@@ -106,6 +107,8 @@ func sync_world(dt,instant):
 	pacific.sound.speed = abs(game.speed)
 	pacific.sound.aperture = game.aperture
 	pacific.update_world(game.camera,game.hour,game.rain)
+	scenery.breeze(pacific.clock,game.rain)
+	tracks.update(game,scenery.terrain,dt)
 	scenery.facade.set_shader_parameter("windowSun", pacific.sun.global_basis.z)
 	scenery.facade.set_shader_parameter("night", 1.0 - pacific.daylight)
 	scenery.facade.set_shader_parameter("rain", game.rain)

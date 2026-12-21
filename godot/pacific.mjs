@@ -250,6 +250,8 @@ if (project) {
       throw Error('Missing ground section ' + name)
     ground = ground.replace('// ' + name, godotShader(code))
   }
+  for (const file of ['tracks.gdshaderinc', 'relief.gdshaderinc'])
+    copyFileSync(join('godot/malibu', file), join(project, file))
   writeFileSync(join(project, 'ground.gdshader'), ground)
   for (const scan of [
     'coast_sand_02_n',

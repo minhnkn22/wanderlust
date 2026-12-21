@@ -17,6 +17,8 @@ uniform float shoreDay;
 uniform float shoreWind;
 uniform float shoreCloud;
 
+#include "res://tracks.gdshaderinc"
+#include "res://relief.gdshaderinc"
 // WAVES
 varying vec3 world;
 varying vec3 up;
@@ -31,6 +33,7 @@ void vertex(){
  up = MODEL_NORMAL_MATRIX*NORMAL;
 }
 void fragment(){
+ float stamp=0.;
  float beachMask = (1.-smoothstep(-16.,-7.,UV.x))*(1.-smoothstep(0.5,4.,world.y));
  // Integral periods keep the browser phase without differentiating large
  // survey coordinates. Only the beach uses the absolute XZ position.
@@ -63,6 +66,10 @@ void fragment(){
    vec3 rock=texture(stone,(world.xz+world.y*vec2(.28,.11))*.074).rgb;
    float grade=smoothstep(.58,.96,abs(slopeAxis.y));
    // STRAND
+   // Break long rows of identical ridges with sheltered patches.
+   float exposed=.28+.72*smoothstep(.11,.37,variation.g+.18*grit.r);
+   strand/=1.+(1.-exposed)*fine*(.063*sin(wave)+.025*sin(2.*wave+.67));
+   fine*=exposed;
    vec3 land=strand;
    // BACKWASH
    float sandWeight=beachMask*grade;
@@ -75,10 +82,15 @@ void fragment(){
    land*=mix(vec3(.44,.44,.425),vec3(1.04,1.29,1.44),sunset);
    land*=mix(vec3(1.),vec3(1.,1.06,1.17),wetShore);
    ALBEDO=mix(dirt,mix(rock,land,grade),beachMask);
+   float pixel=max(.001,max(length(groundDx),length(groundDy)));
+   stamp=impressions(world.xz,pixel,1.-smoothstep(.15,.86,surface))*sandWeight*(1.-smoothstep(.008,.024,pixel));
+   ALBEDO*=1.-stamp;
+   bump*=1.-smoothstep(.05,.47,stamp)*.83;
+
    // Grazing reflection tightens as the water fills spaces between sand grains.
    float film=sandWeight*clamp(waterFilm+.26*shoreCloud,0.,1.);
    SPECULAR=beachMask*mix(.44,.14,grade)+.2*film;
-   ROUGHNESS=mix(.93,.26,film);
+   ROUGHNESS=mix(.93,.26,film)-.12*max(stamp,0.);
    if(wetShore>.001){
      // Split the browser post-light mix between native diffuse and emission.
      vec3 toEye=normalize(CAMERA_POSITION_WORLD-world);
@@ -100,4 +112,5 @@ void fragment(){
    }
  }
  NORMAL=normalize(NORMAL+mat3(VIEW_MATRIX)*bump*(1.-smoothstep(158.,429.,d)));
+ if(step_count>0) NORMAL=grain_normal(VERTEX,NORMAL,-.016*stamp);
 }
