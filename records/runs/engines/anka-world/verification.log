@@ -4,3 +4,6 @@ Locomotion passed
 80 arrivals including changes of direction
 Cross-process auto true · manual true
 43 headless cases exited 0. Offline pin verified. Deliberate local chassis edit rejected during refresh. 15 legacy native captures measured independently.
+M1 7b3dc8b macOS universal export, cached scene, codesign --verify --deep --strict and headless launch passed
+de8b3d97a00f1bc509a1825851ae4f7705c61ed084d222b2b6dc6f76eed08109  MalibuOne.zip
+Prepared 175 sections in 2596 ms

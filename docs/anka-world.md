@@ -52,3 +52,8 @@ The integration uses the same chassis tuning as the prior build, with
 no profile or save migration. The original three addon files are identical
 in the two initial engine commits. The second commit adds the independent
 capture-folder tool. Full visual and package checks follow with M2.
+
+The M1 export used the retained local scene cache and rebuilt the native
+project with Node 24 and Godot 4.7.2. The signed macOS package contains
+both compiled addon scripts. The checksum and isolated headless launch
+passed with all 175 sections. This verifies packaging, not the new sky.
