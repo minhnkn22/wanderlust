@@ -2,7 +2,7 @@
 
 ## Coastal architecture · 21 December 2026
 
-[Native preview bc8a80e](docs/native-architecture.md) adds continuous views through grouped window panes, curtains, glazing and stucco. Reused existing panoramas, scans and layouts. The [import change](docs/native-import-memory.md) cuts temporary allocations. The native suite and packaged captures passed. A 532 ms wet-drive stall remains. Local build in `~/Wanderlust-native/Architecture-bc8a80e`. Independent review pending Claude sign-in. Keep the sweep paused and the existing editions intact.
+[Native preview bc8a80e](docs/native-architecture.md) adds continuous views through grouped window panes, curtains, glazing and stucco. Reused existing panoramas, scans and layouts. The [import change](docs/native-import-memory.md) cuts temporary allocations. The native suite and packaged captures passed. A 532 ms wet-drive stall remains. Local build in `~/Wanderlust-native/Architecture-bc8a80e`. Opus approved d739d38 with no blocking findings. The follow-up adds build-time glazing validation and a three-box regression. Keep the sweep paused and the existing editions intact.
 
 The ca4a8c9 Mac comparison is in `~/Wanderlust-native/Light-ca4a8c9`. Both pier drives arrived but intermittent stalls and one Metal timeout remain unresolved. See [evidence](docs/native-light.md).
 

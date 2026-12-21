@@ -78,6 +78,18 @@ for (const id of [...ids, 'vehicle', 'traffic', 'cockpit']) {
     )
   }
   for (const m of model.materials) assert(world.specs[m.name], m.name)
+  // prepare_meshes rebuilds the sole glass surface. Reject incompatible
+  // exports before Godot can discard another primitive or reorder corners.
+  for (const mesh of model.meshes) {
+    for (const primitive of mesh.primitives) {
+      const material = model.materials[primitive.material]
+      if (world.specs[material?.name]?.kind !== 'glass') continue
+      assert.equal(mesh.primitives.length, 1, 'Multi-surface glazing in ' + id)
+      assert.equal(primitive.indices, undefined, 'Indexed glazing in ' + id)
+      assert.equal(primitive.mode ?? 4, 4, 'Expected glass triangles in ' + id)
+      assert.equal(model.accessors[primitive.attributes.POSITION].count % 6, 0, 'Incomplete glass quad in ' + id)
+    }
+  }
   for (const a of model.accessors)
     for (const n of [...(a.min ?? []), ...(a.max ?? [])])
       assert(Number.isFinite(n), 'Invalid ' + id)
