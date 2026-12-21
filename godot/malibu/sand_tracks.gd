@@ -15,7 +15,8 @@ func _init():
 func update(game, material: ShaderMaterial, dt: float):
 	if game.paused: return
 	age += dt * (1.0 + 2.0*game.rain)
-	if count and age-latest>=36.0:
+	# Avoid spanning separate beaches with a single bounding box.
+	if count and (age-latest>=36.0 or game.driving or last.distance_to(game.feet)>12.):
 		count=0
 		next=0
 		material.set_shader_parameter("step_count",0)
@@ -34,9 +35,7 @@ func update(game, material: ShaderMaterial, dt: float):
 	var s: float = road.project(position,game.foot_s)
 	var lateral: float = (position*road.frame(s)).x
 	var height: float = road.beach_y(s,lateral)
-	if lateral > -16 or not is_finite(height) or absf(height-position.y)>.19: return
-	var deck_local: Vector3 = position*road.deck
-	if deck_local.z >= -7 and absf(deck_local.x)<=19: return
+	if road.on_deck(position) or not is_finite(height) or absf(height-position.y)>.19: return
 	# Sign of the birth stamp encodes the shoe. Keep the direction in radians.
 	marks[next]=Vector4(position.x,position.z,game.facing+.065*side,side*(age+1.))
 	latest=age

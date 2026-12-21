@@ -43,9 +43,15 @@ func run():
 			g.walk(1./60.,1.,0.,false)
 			history.update(g,mat,1./60.)
 		assert(history.count==24 and history.marks.size()==24)
-		g.preset(4)
 		g.rain=1
 		history.update(g,mat,12.1)
+		assert(history.count==0)
+		g.gait=fposmod(g.gait+.5,1.)
+		history.update(g,mat,.01)
+		assert(history.count==1)
+		g.preset(4)
+		assert(g.road.on_deck(g.feet))
+		history.update(g,mat,.01)
 		assert(history.count==0)
 		for i in 120:
 			g.walk(1./60.,1.,0.,false)

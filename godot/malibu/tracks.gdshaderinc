@@ -15,14 +15,13 @@ float impressions(vec2 pos,float pixel,float wet){
 			vec2 local=vec2(dot(dp,vec2(c,-s))*sign(stamp.w),dot(dp,vec2(-s,-c)));
 			float y=local.y;
 			float x=local.x+.011*y-.012*exp(-520.*(y+.03)*(y+.03));
-			float toe=length(vec2(x,(y-.049)*.65))-.057;
-			float heel=length(vec2(x+.005,(y+.091)*.78))-.041;
-			float edge=min(toe,heel);
-			float tread=cos((y+.24*abs(x))*287.)*(1.-smoothstep(.003,.011,pixel));
+			// Rounded sandal with a narrower heel and a shallow waist.
+			float width=.042+.012*smoothstep(-.06,.045,y)-.006*exp(-630.*(y+.024)*(y+.024));
+			float edge=length(vec2(x,y-clamp(y,-.09,.078)))-width;
 			float fade=1.-smoothstep(.2,1.,(step_time+1.-abs(stamp.w))/mix(36.,4.,wet));
-			float sole=1.-smoothstep(-pixel,pixel,edge);
+			float sole=1.-smoothstep(-.009-pixel,.003+pixel,edge);
 			float rim=1.-smoothstep(.002,.011+pixel,abs(edge-.004));
-			mark+=fade*(sole*(.52+.105*tread)-.12*rim);
+			mark+=fade*(sole*.39-.078*rim);
 		}
 	}
 	return clamp(mark,-.14,.65);

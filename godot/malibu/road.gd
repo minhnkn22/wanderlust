@@ -201,9 +201,13 @@ func blocked(p: Vector3, r: float, hint := 0.0) -> bool:
 	return x > (23.0 if bay else 9.0) - r or x < -(14.0 if pier else 9.0) + r
 
 
-func floor_y(p: Vector3, hint: float) -> float:
+func on_deck(p: Vector3) -> bool:
 	var q := p * deck
-	if q.z >= -7 and absf(q.x) <= 19:
+	return q.z >= -7 and absf(q.x) <= 19
+
+
+func floor_y(p: Vector3, hint: float) -> float:
+	if on_deck(p):
 		return 0.019
 	var s := project(p, hint)
 	if absf(s - shop_s) < 16 and (p * shop).x > 14.7:
