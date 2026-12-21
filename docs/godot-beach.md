@@ -4,8 +4,8 @@ The third visual pass of M3, after
 [godot-environment-art.md](godot-environment-art.md) and
 [godot-vegetation.md](godot-vegetation.md). It starts from `188d5a0` and
 changes the beach above the water: the loose dry sand, the face down to the
-last tide's line, and what lies along that line. The sea, the wet sand, the
-foam and the player's own footprints are as
+last tide's line, and what lies along that line. The sea, the wet sand and the
+foam are as
 [godot-shore.md](godot-shore.md) and [living-coast.md](living-coast.md)
 left them.
 
@@ -301,35 +301,27 @@ cp records/runs/engines/beach/poses.json "$OUT/poses.json"
   and the crowd does not add to them.
 - The browser build is unchanged. This pass is native only.
 
-## For the coordinator
+## Integrated build
 
-- The pinned engine tree gains `addons/anka_world/shore/` (nine files and a
-  README), so `godot/anka-world.lock.json` and the upstream need the folder.
-  Nothing in `environment/`, `lighting/`, `vegetation/`, `lab/` or
-  `vehicles/` changed.
-- `coast.gd` must be copied into the generated project beside `flora.gd`
-  (`check.mjs` and `build.mjs` module lists). Without it the build runs as
-  before.
-- Tests to register: `anka_shore` and `coast` (headless), and on a renderer
-  `anka_shore_views` (one argument, an existing empty directory) and
-  `coast_views` (optional directory).
-- `scenery.coast.counts()` gives the numbers for the package gate: `baked`,
-  `bake_ms`, `tread_size`, `ripple_size`, `tread_relief_m`,
-  `tread_steepest`, `tread_mean_slope`, `ripple_relief_m`, `access`,
-  `tide_line_m`, `berm_m`, `deposit_layers`, `deposit_slots`,
-  `deposit_slot_triangles`, `deposit_each`, `deposit_plates`,
-  `deposit_plate_texels`. The measured keys appear once the relief has been
-  read back, which needs `environment_sync` to have run.
-- `scenery.environment_settling()` now also waits for the relief and the
-  plates: 12 to 18 forced frames in the lab and 21 at most in
-  `coast_views.gd`, which allows 60.
-- The dry and damp diagnostic is `Coast.probes(heights, frame)`,
-  `Coast.tone(image, rect)` and `Coast.contrast(dry, damp)`, all static.
-  `coast_views.gd` shows them in use.
-- `environment_views.gd` gained `--no-shore` and `--no-deposits` and reports
-  `coast` counts. It still runs against a build without `coast.gd`.
-- `PROJECT_STATE.md`, `DEVELOPMENT_LOG.md`, the lock and the suite lists
-  were left to the coordinator.
+Anka World 7348f33 supplies the native shore addon. Malibu keeps the
+recipes, datum and masks. The integration also uses the [animated foot
+contact and smoother step response](beach-steps.md). The player prints
+are placed from actual skeleton samples, independent of the decorative
+tread texture. Diagnostics read relief textures only when requested.
+
+The final signed export passed three 15-view runs with the beach and
+vegetation independently disabled as controls. Both beach regions changed
+under the isolated switch. The cinematic six-location study passed 18
+samples with camera registration against the preceding build. The
+[package evidence](../records/runs/engines/beach/package.log) records
+the archive checksum and the pixel checks.
+
+Use godot/tests/mac_environment.sh with --shore. To check live footprints
+run godot/tests/shore_walk.gd on the generated project with --capture-trial,
+an empty directory and -NSAppSleepDisabled YES after the argument separator.
+Then run godot/tests/shore_walk.py against that directory. The two walks use
+different avatars and compare the same frame with prints on, off and restored.
+The legacy brush control failure remains separate from these measurements.
 
 ## Remaining directions
 
@@ -339,3 +331,5 @@ cp records/runs/engines/beach/poses.json "$OUT/poses.json"
 3. A few modelled kelp and driftwood pieces at the player's feet.
 4. Prints the crowd leaves, written into the same relief.
 5. Foam left on the damp face by the last wave, tied to the sea's own surge.
+
+Final regression passed 54 headless entries and the vegetation, shore and Malibu coast Metal labs on the assembled project. No live frame-rate claim.

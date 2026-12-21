@@ -1,0 +1,28 @@
+3b20fcda5e4e8f4e58437968af85869a46d951dba4945f9b21c661879969b34f  MalibuOne.zip
+enabled
+15 nonblank views matched their recorded pixels
+control
+15 nonblank views matched their recorded pixels
+no-shore
+15 nonblank views matched their recorded pixels
+pier sand: mean RGB change 11.019, pixels changing by >=3 codes 94.5%
+carbon sand: mean RGB change 10.571, pixels changing by >=3 codes 99.1%
+carbon pf marks 8
+pier pm marks 9
+Shore walk passed
+carbon footprint pixels 4712 control 0 repeat drift 0
+pier footprint pixels 5198 control 0 repeat drift 0
+Shoe contacts passed 188
+ANKA VEGETATION OK
+ANKA SHORE OK
+COAST OK
+80 arrivals including changes of direction
+Cross-process auto true · manual true
+ANKA VEGETATION VIEWS OK
+ANKA SHORE VIEWS OK
+station-15339 10.5 h { "damp_over_dry": 0.58498832084457, "damp_over_dry_plain": 0.86187064978038, "dry": { "luminance": 0.47490059984922, "r_g": 1.16332770410394, "b_g": 0.79548832967553, "spread": 0.03579193766916 }, "damp": { "luminance": 0.27781130447388, "r_g": 1.1962956698425, "b_g": 0.62442239568946, "spread": 0.03377156838404 }, "dry_plain": { "luminance": 0.38861535122991, "r_g": 1.22170480955877, "b_g": 0.67701586211353, "spread": 0.05520426737086 }, "damp_plain": { "luminance": 0.33493616527915, "r_g": 1.14865041752978, "b_g": 0.67715411355902, "spread": 0.02940919611157 } }
+station-15339 17.3 h { "damp_over_dry": 0.64444842520785, "damp_over_dry_plain": 1.13173191872282, "dry": { "luminance": 0.2155141094178, "r_g": 1.49270019635583, "b_g": 0.71728546119629, "spread": 0.11461217733942 }, "damp": { "luminance": 0.13888772842437, "r_g": 1.64143379368474, "b_g": 0.46619101497332, "spread": 0.08984485675237 }, "dry_plain": { "luminance": 0.16004123191983, "r_g": 1.61955711749834, "b_g": 0.56675112769821, "spread": 0.11896645548656 }, "damp_plain": { "luminance": 0.18112377047539, "r_g": 1.53305003704132, "b_g": 0.50750362765557, "spread": 0.07619549409095 } }
+station-17865 10.5 h { "damp_over_dry": 0.61118882512004, "damp_over_dry_plain": 0.87679403176674, "dry": { "luminance": 0.48985416080952, "r_g": 1.15411244141577, "b_g": 0.81337538377373, "spread": 0.03839535643445 }, "damp": { "luminance": 0.29939338902533, "r_g": 1.18600651988355, "b_g": 0.63712368391375, "spread": 0.04285037450053 }, "dry_plain": { "luminance": 0.40588325270414, "r_g": 1.21206798492143, "b_g": 0.71791062485794, "spread": 0.04730270544996 }, "damp_plain": { "luminance": 0.35587601356506, "r_g": 1.1415357568995, "b_g": 0.68615393778813, "spread": 0.03816906245713 } }
+station-17865 17.3 h { "damp_over_dry": 0.37589539013826, "damp_over_dry_plain": 0.70009119139189, "dry": { "luminance": 0.19502977181375, "r_g": 1.46820912763646, "b_g": 0.78632352120173, "spread": 0.06606340863601 }, "damp": { "luminance": 0.0733107921645, "r_g": 1.50159480041668, "b_g": 0.61491789390079, "spread": 0.07428853025587 }, "dry_plain": { "luminance": 0.14126261674613, "r_g": 1.58045847549578, "b_g": 0.67079126264383, "spread": 0.08380738251395 }, "damp_plain": { "luminance": 0.09889671365693, "r_g": 1.43523117422911, "b_g": 0.6471594205485, "spread": 0.07086459237078 } }
+COAST VIEWS OK
+54 headless entries and three Metal checks passed.

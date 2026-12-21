@@ -1,0 +1,842 @@
+{
+  "15444-14-normal-driver": {
+    "calls": 2934,
+    "camera": "(924.5682, 1.342626, -54.20266)",
+    "flora": {
+      "cover_layers": 6,
+      "cover_slots": 14078,
+      "mask_captures": 2,
+      "mask_surfaces": 1809,
+      "plant_cells": 1378,
+      "plant_draws": 5700,
+      "plant_ms": 299.081,
+      "plants": 136421
+    },
+    "fov": 67.0,
+    "hour": 14.0,
+    "lab": {
+      "display": {
+        "black_fraction": 0.0,
+        "channel_clip_fraction": 0.0,
+        "mean_y": 86.4887847222222,
+        "p50_y": 81,
+        "p5_y": 16,
+        "p95_y": 193,
+        "samples": 57600
+      },
+      "eye_m": [
+        924.568237304688,
+        1.34262573719025,
+        -54.2026557922363
+      ],
+      "forward": [
+        -0.668372988700867,
+        0.0119997132569551,
+        -0.743729531764984
+      ],
+      "fov_degrees": 67.0,
+      "pixels": [
+        1280,
+        720
+      ],
+      "up": [
+        0.00802137609571218,
+        0.999928057193756,
+        0.00892472174018621
+      ]
+    },
+    "landscape": {
+      "captures": 3,
+      "crowns": 136425,
+      "materials": 62,
+      "registered": 2007
+    },
+    "primitives": 3663800,
+    "rain": 0.0,
+    "tiles": 58
+  },
+  "15444-14-normal-walk": {
+    "calls": 1277,
+    "camera": "(911.5574, 1.614802, -59.37698)",
+    "flora": {
+      "cover_layers": 6,
+      "cover_slots": 14078,
+      "mask_captures": 2,
+      "mask_surfaces": 1809,
+      "plant_cells": 1378,
+      "plant_draws": 5700,
+      "plant_ms": 299.081,
+      "plants": 136421
+    },
+    "fov": 69.0,
+    "hour": 14.0,
+    "lab": {
+      "display": {
+        "black_fraction": 0.0,
+        "channel_clip_fraction": 0.0,
+        "mean_y": 91.1061458333333,
+        "p50_y": 84,
+        "p5_y": 21,
+        "p95_y": 165,
+        "samples": 57600
+      },
+      "eye_m": [
+        911.557434082031,
+        1.61480164527893,
+        -59.3769836425781
+      ],
+      "forward": [
+        0.0177296809852123,
+        -0.143502861261368,
+        -0.989491105079651
+      ],
+      "fov_degrees": 69.0,
+      "pixels": [
+        1280,
+        720
+      ],
+      "up": [
+        0.00257086846977472,
+        0.989649951457977,
+        -0.143479824066162
+      ]
+    },
+    "landscape": {
+      "captures": 3,
+      "crowns": 136425,
+      "materials": 62,
+      "registered": 2007
+    },
+    "primitives": 3206051,
+    "rain": 0.0,
+    "tiles": 58
+  },
+  "15444-21-normal-driver": {
+    "calls": 1462,
+    "camera": "(924.5682, 1.342626, -54.20266)",
+    "flora": {
+      "cover_layers": 6,
+      "cover_slots": 14078,
+      "mask_captures": 2,
+      "mask_surfaces": 1809,
+      "plant_cells": 1378,
+      "plant_draws": 5700,
+      "plant_ms": 299.081,
+      "plants": 136421
+    },
+    "fov": 67.0,
+    "hour": 21.0,
+    "lab": {
+      "display": {
+        "black_fraction": 0.00168402777777778,
+        "channel_clip_fraction": 0.0,
+        "mean_y": 24.3915104166667,
+        "p50_y": 15,
+        "p5_y": 2,
+        "p95_y": 76,
+        "samples": 57600
+      },
+      "eye_m": [
+        924.568237304688,
+        1.34262573719025,
+        -54.2026557922363
+      ],
+      "forward": [
+        -0.668372988700867,
+        0.0119997132569551,
+        -0.743729531764984
+      ],
+      "fov_degrees": 67.0,
+      "pixels": [
+        1280,
+        720
+      ],
+      "up": [
+        0.00802137609571218,
+        0.999928057193756,
+        0.00892472174018621
+      ]
+    },
+    "landscape": {
+      "captures": 3,
+      "crowns": 136425,
+      "materials": 62,
+      "registered": 2007
+    },
+    "primitives": 1855944,
+    "rain": 0.0,
+    "tiles": 58
+  },
+  "15444-21-normal-walk": {
+    "calls": 243,
+    "camera": "(911.5574, 1.614802, -59.37698)",
+    "flora": {
+      "cover_layers": 6,
+      "cover_slots": 14078,
+      "mask_captures": 2,
+      "mask_surfaces": 1809,
+      "plant_cells": 1378,
+      "plant_draws": 5700,
+      "plant_ms": 299.081,
+      "plants": 136421
+    },
+    "fov": 69.0,
+    "hour": 21.0,
+    "lab": {
+      "display": {
+        "black_fraction": 0.00326388888888889,
+        "channel_clip_fraction": 0.0,
+        "mean_y": 50.7271006944444,
+        "p50_y": 49,
+        "p5_y": 2,
+        "p95_y": 109,
+        "samples": 57600
+      },
+      "eye_m": [
+        911.557434082031,
+        1.61480164527893,
+        -59.3769836425781
+      ],
+      "forward": [
+        0.0177296809852123,
+        -0.143502861261368,
+        -0.989491105079651
+      ],
+      "fov_degrees": 69.0,
+      "pixels": [
+        1280,
+        720
+      ],
+      "up": [
+        0.00257086846977472,
+        0.989649951457977,
+        -0.143479824066162
+      ]
+    },
+    "landscape": {
+      "captures": 3,
+      "crowns": 136425,
+      "materials": 62,
+      "registered": 2007
+    },
+    "primitives": 1133062,
+    "rain": 0.0,
+    "tiles": 58
+  },
+  "bench": {
+    "calls": 1362,
+    "camera": "(-1257.211, 1.684942, 114.6383)",
+    "flora": {
+      "cover_layers": 6,
+      "cover_slots": 14078,
+      "mask_captures": 7,
+      "mask_surfaces": 1809,
+      "plant_cells": 1378,
+      "plant_draws": 5700,
+      "plant_ms": 299.081,
+      "plants": 136421
+    },
+    "fov": 59.0,
+    "hour": 17.5,
+    "lab": {
+      "display": {
+        "black_fraction": 0.0,
+        "channel_clip_fraction": 0.0,
+        "mean_y": 85.9052256944444,
+        "p50_y": 77,
+        "p5_y": 7,
+        "p95_y": 193,
+        "samples": 57600
+      },
+      "eye_m": [
+        -1257.21130371094,
+        1.68494248390198,
+        114.638336181641
+      ],
+      "forward": [
+        0.913709044456482,
+        -0.389418333768845,
+        0.116142839193344
+      ],
+      "fov_degrees": 59.0,
+      "pixels": [
+        1280,
+        720
+      ],
+      "up": [
+        0.38630998134613,
+        0.921060979366302,
+        0.0491044037044048
+      ]
+    },
+    "landscape": {
+      "captures": 13,
+      "crowns": 136425,
+      "materials": 62,
+      "registered": 2007
+    },
+    "primitives": 3928470,
+    "rain": 0.0,
+    "tiles": 64
+  },
+  "boardwalk": {
+    "calls": 447,
+    "camera": "(-1284.544, 2.010485, 73.03385)",
+    "flora": {
+      "cover_layers": 6,
+      "cover_slots": 14078,
+      "mask_captures": 6,
+      "mask_surfaces": 1809,
+      "plant_cells": 1378,
+      "plant_draws": 5700,
+      "plant_ms": 299.081,
+      "plants": 136421
+    },
+    "fov": 59.0,
+    "hour": 16.0,
+    "lab": {
+      "display": {
+        "black_fraction": 0.0,
+        "channel_clip_fraction": 0.0,
+        "mean_y": 93.0235243055556,
+        "p50_y": 64,
+        "p5_y": 33,
+        "p95_y": 226,
+        "samples": 57600
+      },
+      "eye_m": [
+        -1284.54382324219,
+        2.01048493385315,
+        73.0338516235352
+      ],
+      "forward": [
+        0.468226730823517,
+        -0.24740394949913,
+        0.848265886306763
+      ],
+      "fov_degrees": 59.0,
+      "pixels": [
+        1280,
+        720
+      ],
+      "up": [
+        0.119557909667492,
+        0.968912422657013,
+        0.216597840189934
+      ]
+    },
+    "landscape": {
+      "captures": 12,
+      "crowns": 136425,
+      "materials": 62,
+      "registered": 2007
+    },
+    "primitives": 2030277,
+    "rain": 0.0,
+    "tiles": 64
+  },
+  "carbon": {
+    "calls": 871,
+    "camera": "(980.3051, -0.014969, 12.8367)",
+    "flora": {
+      "cover_layers": 6,
+      "cover_slots": 14078,
+      "mask_captures": 10,
+      "mask_surfaces": 1809,
+      "plant_cells": 1378,
+      "plant_draws": 5700,
+      "plant_ms": 299.081,
+      "plants": 136421
+    },
+    "fov": 54.0,
+    "hour": 11.0027777777778,
+    "lab": {
+      "display": {
+        "black_fraction": 0.0,
+        "channel_clip_fraction": 0.0,
+        "mean_y": 131.761857638889,
+        "p50_y": 140,
+        "p5_y": 42,
+        "p95_y": 181,
+        "samples": 57600
+      },
+      "eye_m": [
+        980.305053710938,
+        -0.0149692809209228,
+        12.8367033004761
+      ],
+      "forward": [
+        -0.940561890602112,
+        -0.303973376750946,
+        0.151471272110939
+      ],
+      "fov_degrees": 54.0,
+      "pixels": [
+        1280,
+        720
+      ],
+      "up": [
+        -0.300106644630432,
+        0.952680587768555,
+        0.0483301877975464
+      ]
+    },
+    "landscape": {
+      "captures": 19,
+      "crowns": 136425,
+      "materials": 62,
+      "registered": 2007
+    },
+    "primitives": 2772098,
+    "rain": 0.0,
+    "tiles": 59
+  },
+  "charger": {
+    "calls": 816,
+    "camera": "(915.5, 1.5, -65.8)",
+    "flora": {
+      "cover_layers": 6,
+      "cover_slots": 14078,
+      "mask_captures": 4,
+      "mask_surfaces": 1809,
+      "plant_cells": 1378,
+      "plant_draws": 5700,
+      "plant_ms": 299.081,
+      "plants": 136421
+    },
+    "fov": 62.0,
+    "hour": 16.0,
+    "lab": {
+      "display": {
+        "black_fraction": 0.0,
+        "channel_clip_fraction": 0.0,
+        "mean_y": 106.648888888889,
+        "p50_y": 100,
+        "p5_y": 15,
+        "p95_y": 226,
+        "samples": 57600
+      },
+      "eye_m": [
+        915.5,
+        1.5,
+        -65.8000030517578
+      ],
+      "forward": [
+        -0.628406584262848,
+        -0.0951587036252022,
+        0.772042751312256
+      ],
+      "fov_degrees": 62.0,
+      "pixels": [
+        1280,
+        720
+      ],
+      "up": [
+        -0.06007095053792,
+        0.995462119579315,
+        0.0738014876842499
+      ]
+    },
+    "landscape": {
+      "captures": 6,
+      "crowns": 136425,
+      "materials": 62,
+      "registered": 2007
+    },
+    "primitives": 2611728,
+    "rain": 0.0,
+    "tiles": 58
+  },
+  "coast": {
+    "calls": 1224,
+    "camera": "(-202.5674, 2.91, -189.8139)",
+    "flora": {
+      "cover_layers": 6,
+      "cover_slots": 14078,
+      "mask_captures": 5,
+      "mask_surfaces": 1809,
+      "plant_cells": 1378,
+      "plant_draws": 5700,
+      "plant_ms": 299.081,
+      "plants": 136421
+    },
+    "fov": 61.0,
+    "hour": 14.4,
+    "lab": {
+      "display": {
+        "black_fraction": 0.0,
+        "channel_clip_fraction": 0.0,
+        "mean_y": 129.782916666667,
+        "p50_y": 126,
+        "p5_y": 40,
+        "p95_y": 214,
+        "samples": 57600
+      },
+      "eye_m": [
+        -202.567413330078,
+        2.91000008583069,
+        -189.813873291016
+      ],
+      "forward": [
+        -0.991804301738739,
+        -0.126658901572227,
+        0.0167863741517067
+      ],
+      "fov_degrees": 61.0,
+      "pixels": [
+        1280,
+        720
+      ],
+      "up": [
+        -0.126640751957893,
+        0.991946339607239,
+        0.00214340584352612
+      ]
+    },
+    "landscape": {
+      "captures": 10,
+      "crowns": 136425,
+      "materials": 62,
+      "registered": 2007
+    },
+    "primitives": 3608480,
+    "rain": 0.0,
+    "tiles": 60
+  },
+  "forecourt": {
+    "calls": 1577,
+    "camera": "(923.0, 2.45, -38.0)",
+    "flora": {
+      "cover_layers": 6,
+      "cover_slots": 14078,
+      "mask_captures": 1,
+      "mask_surfaces": 1809,
+      "plant_cells": 1378,
+      "plant_draws": 5700,
+      "plant_ms": 299.081,
+      "plants": 136421
+    },
+    "fov": 60.0,
+    "hour": 14.0,
+    "lab": {
+      "display": {
+        "black_fraction": 0.0,
+        "channel_clip_fraction": 0.0,
+        "mean_y": 124.028541666667,
+        "p50_y": 124,
+        "p5_y": 64,
+        "p95_y": 181,
+        "samples": 57600
+      },
+      "eye_m": [
+        923.0,
+        2.45000004768372,
+        -38.0
+      ],
+      "forward": [
+        -0.344159871339798,
+        -0.0234654471278191,
+        -0.938617825508118
+      ],
+      "fov_degrees": 60.0,
+      "pixels": [
+        1280,
+        720
+      ],
+      "up": [
+        -0.00807808898389339,
+        0.999724686145782,
+        -0.0220311526209116
+      ]
+    },
+    "landscape": {
+      "captures": 2,
+      "crowns": 136425,
+      "materials": 62,
+      "registered": 2007
+    },
+    "primitives": 3693511,
+    "rain": 0.0,
+    "tiles": 58
+  },
+  "front": {
+    "calls": 2411,
+    "camera": "(921.0, 1.72, -57.0)",
+    "flora": {
+      "cover_layers": 6,
+      "cover_slots": 14078,
+      "mask_captures": 2,
+      "mask_surfaces": 1809,
+      "plant_cells": 1378,
+      "plant_draws": 5700,
+      "plant_ms": 299.081,
+      "plants": 136421
+    },
+    "fov": 64.0,
+    "hour": 17.6,
+    "lab": {
+      "display": {
+        "black_fraction": 0.0,
+        "channel_clip_fraction": 0.0000868055555555556,
+        "mean_y": 79.9407986111111,
+        "p50_y": 62,
+        "p5_y": 21,
+        "p95_y": 217,
+        "samples": 57600
+      },
+      "eye_m": [
+        921.0,
+        1.72000002861023,
+        -57.0
+      ],
+      "forward": [
+        -0.633215188980103,
+        -0.00844287034124136,
+        -0.773929715156555
+      ],
+      "fov_degrees": 64.0,
+      "pixels": [
+        1280,
+        720
+      ],
+      "up": [
+        -0.00534634431824088,
+        0.999964356422424,
+        -0.00653442135080695
+      ]
+    },
+    "landscape": {
+      "captures": 3,
+      "crowns": 136425,
+      "materials": 62,
+      "registered": 2007
+    },
+    "primitives": 4800185,
+    "rain": 0.0,
+    "tiles": 58
+  },
+  "inside": {
+    "calls": 547,
+    "camera": "(911.55, 1.58, -69.1)",
+    "flora": {
+      "cover_layers": 6,
+      "cover_slots": 14078,
+      "mask_captures": 4,
+      "mask_surfaces": 1809,
+      "plant_cells": 1378,
+      "plant_draws": 5700,
+      "plant_ms": 299.081,
+      "plants": 136421
+    },
+    "fov": 68.0,
+    "hour": 14.0,
+    "lab": {
+      "display": {
+        "black_fraction": 0.0,
+        "channel_clip_fraction": 0.0,
+        "mean_y": 50.5827951388889,
+        "p50_y": 34,
+        "p5_y": 16,
+        "p95_y": 150,
+        "samples": 57600
+      },
+      "eye_m": [
+        911.549987792969,
+        1.58000004291534,
+        -69.0999984741211
+      ],
+      "forward": [
+        0.149205923080444,
+        -0.0526614934206009,
+        -0.987402856349945
+      ],
+      "fov_degrees": 68.0,
+      "pixels": [
+        1280,
+        720
+      ],
+      "up": [
+        0.0078683253377676,
+        0.998612463474274,
+        -0.0520703606307507
+      ]
+    },
+    "landscape": {
+      "captures": 8,
+      "crowns": 136425,
+      "materials": 62,
+      "registered": 2007
+    },
+    "primitives": 2481224,
+    "rain": 0.0,
+    "tiles": 58
+  },
+  "pier": {
+    "calls": 1525,
+    "camera": "(-1260.004, 1.67, 106.5233)",
+    "flora": {
+      "cover_layers": 6,
+      "cover_slots": 14078,
+      "mask_captures": 9,
+      "mask_surfaces": 1809,
+      "plant_cells": 1378,
+      "plant_draws": 5700,
+      "plant_ms": 299.081,
+      "plants": 136421
+    },
+    "fov": 54.0,
+    "hour": 17.5027777777778,
+    "lab": {
+      "display": {
+        "black_fraction": 0.0,
+        "channel_clip_fraction": 0.0,
+        "mean_y": 115.074878472222,
+        "p50_y": 104,
+        "p5_y": 57,
+        "p95_y": 169,
+        "samples": 57600
+      },
+      "eye_m": [
+        -1260.00439453125,
+        1.66999995708466,
+        106.523277282715
+      ],
+      "forward": [
+        0.83889764547348,
+        -0.295254558324814,
+        -0.457247853279114
+      ],
+      "fov_degrees": 54.0,
+      "pixels": [
+        1280,
+        720
+      ],
+      "up": [
+        0.259245872497559,
+        0.955418646335602,
+        -0.141304031014442
+      ]
+    },
+    "landscape": {
+      "captures": 17,
+      "crowns": 136425,
+      "materials": 62,
+      "registered": 2007
+    },
+    "primitives": 4099963,
+    "rain": 0.0,
+    "tiles": 64
+  },
+  "rain": {
+    "calls": 672,
+    "camera": "(-202.5674, 2.91, -189.8139)",
+    "flora": {
+      "cover_layers": 6,
+      "cover_slots": 14078,
+      "mask_captures": 8,
+      "mask_surfaces": 1809,
+      "plant_cells": 1378,
+      "plant_draws": 5700,
+      "plant_ms": 299.081,
+      "plants": 136421
+    },
+    "fov": 61.0,
+    "hour": 14.0,
+    "lab": {
+      "display": {
+        "black_fraction": 0.0,
+        "channel_clip_fraction": 0.0,
+        "mean_y": 91.8905034722222,
+        "p50_y": 81,
+        "p5_y": 27,
+        "p95_y": 181,
+        "samples": 57600
+      },
+      "eye_m": [
+        -202.567413330078,
+        2.91000008583069,
+        -189.813873291016
+      ],
+      "forward": [
+        -0.991804301738739,
+        -0.126658901572227,
+        0.0167863741517067
+      ],
+      "fov_degrees": 61.0,
+      "pixels": [
+        1280,
+        720
+      ],
+      "up": [
+        -0.126640751957893,
+        0.991946339607239,
+        0.00214340584352612
+      ]
+    },
+    "landscape": {
+      "captures": 15,
+      "crowns": 136425,
+      "materials": 62,
+      "registered": 2007
+    },
+    "primitives": 1958485,
+    "rain": 1.0,
+    "tiles": 62
+  },
+  "wheel": {
+    "calls": 17380,
+    "camera": "(909.5877, 1.34, -60.82938)",
+    "flora": {
+      "cover_layers": 6,
+      "cover_slots": 14078,
+      "mask_captures": 3,
+      "mask_surfaces": 1809,
+      "plant_cells": 1378,
+      "plant_draws": 5700,
+      "plant_ms": 299.081,
+      "plants": 136421
+    },
+    "fov": 66.0,
+    "hour": 8.0,
+    "lab": {
+      "display": {
+        "black_fraction": 0.0,
+        "channel_clip_fraction": 0.0,
+        "mean_y": 81.9841493055556,
+        "p50_y": 68,
+        "p5_y": 16,
+        "p95_y": 191,
+        "samples": 57600
+      },
+      "eye_m": [
+        909.587707519531,
+        1.3400000333786,
+        -60.8293800354004
+      ],
+      "forward": [
+        -0.966519773006439,
+        -0.167210847139359,
+        -0.194627985358238
+      ],
+      "fov_degrees": 66.0,
+      "pixels": [
+        1280,
+        720
+      ],
+      "up": [
+        -0.163920417428017,
+        0.985921204090118,
+        -0.0330086387693882
+      ]
+    },
+    "landscape": {
+      "captures": 4,
+      "crowns": 136425,
+      "materials": 62,
+      "registered": 2007
+    },
+    "primitives": 5677513,
+    "rain": 0.0,
+    "tiles": 58
+  }
+}
