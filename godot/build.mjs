@@ -155,7 +155,9 @@ console.log(
   out,
   world.parts.length,
   'sections',
-  readdirSync(data).reduce((n, f) => n + statSync(join(data, f)).size, 0),
+  readdirSync(data, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .reduce((n, entry) => n + statSync(join(entry.parentPath, entry.name)).size, 0),
   'bytes',
 )
 if (process.env.MAC_EXPORT === '1') {

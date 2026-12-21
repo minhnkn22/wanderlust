@@ -9,6 +9,16 @@ codesign --verify --deep --strict "$app"
 mkdir "$out"
 profile=$(mktemp -d)
 trap 'rm -rf "$profile"' EXIT
+# A valid signature does not guarantee the right section files were packed.
+script="$PWD/godot/tests/pack_data.gd"
+(
+  cd "$profile"
+  HOME="$profile" "${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}" --headless \
+    --main-pack "$app/Contents/Resources/Wanderlust · Malibu One.pck" \
+    --script "$script" --quit-after 10 -- "$build/MalibuOne/data"
+) >"$out/pack.log" 2>&1 || { cat "$out/pack.log"; exit 1; }
+if grep -q 'ERROR:' "$out/pack.log"; then cat "$out/pack.log"; exit 1; fi
+grep '^Verified package data ' "$out/pack.log"
 shore=${3:-}
 case "$shore" in
   "") modes="enabled control" ;;

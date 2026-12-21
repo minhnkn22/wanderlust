@@ -34,3 +34,19 @@ from inside and outside the storefront and from the studio facing the
 terrace on Metal once the visual worker releases the renderer. Confirm
 exterior rainfall remains visible through openings. No GPU or hardware
 listening claim is made from the headless tests.
+
+## Architectural section packaging
+
+The upcoming façade pass produces nested per-section files. The build
+size calculation now counts files recursively. Before the Metal trials,
+mac_environment.sh opens the signed application's PCK through a headless
+Godot process in an empty directory. It compares the path and SHA-256
+of every BIN, JSON and TXT against the generated project's data tree.
+An architecture.json manifest also requires at least one section.
+This tests the export, not whether the renderer uses the records.
+
+The retained Beach-7348f33-steps package matched all 369 existing data
+files. A disposable export using the same preset preserved a nested
+architecture/r61.bin without any export-filter change. Both altered
+contents and a renamed section failed the check. Repeat on the actual
+M3 façade output after integration.
