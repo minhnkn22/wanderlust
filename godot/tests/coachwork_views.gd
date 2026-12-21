@@ -4,7 +4,7 @@ func _initialize():
 
 func run():
 	var args:=OS.get_cmdline_user_args()
-	if args.size()!=2 or args[0]!="--capture-trial":
+	if args.size()<2 or args[0]!="--capture-trial" or not DirAccess.dir_exists_absolute(args[1]):
 		quit(1)
 		return
 	var scene=load("res://main.tscn").instantiate()

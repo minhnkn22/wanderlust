@@ -2,7 +2,7 @@
 
 ## Exterior optics · 21 December 2026
 
-[Vehicle finish](docs/godot-coachwork.md) restores the roof, rear tint, moving door optics and paint. Matched Metal captures cover seven poses. Local reflections and the recorded pier lamp collision remain open.
+[Vehicle finish](docs/godot-coachwork.md) restores the roof, rear tint, moving door optics and paint. Runtime aa1226e passed 43 native checks, seven Metal poses on both cache formats and 15 packaged views. Local reflections and the recorded pier lamp collision remain open.
 
 ## Parking geometry · 21 December 2026
 

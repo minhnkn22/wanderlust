@@ -30,3 +30,24 @@ intervals after 15 warm frames per pose. Compare before and matched on the
 same M2. Counts are steady frame draws. Median increases ranged from 0.10
 to 1.30 ms. The intermediate v4 had a 2.12 s stall. The final short 55 fps
 capped drive had one 105 ms interval. No sustained performance claim.
+
+## Integrated checks
+
+Runtime aa1226e passed 43 native checks on the original cached data. The
+vehicle-only extraction used the existing Vite / Chromium exporter stopped
+after exportGroup('vehicle'). Merging only its material metadata produced
+the packaged project. The original mesh bytes and remaining material fields
+were identical. The signed macOS zip launched and captured 15 views. The
+seven-view replay also ran against the new role metadata. The exterior
+wiper, door and charging replay passed at both sites.
+
+Run python3 godot/tests/coachwork_pixels.py with the raw comparison directory.
+The old roof fails the dry contrast test (luma spread 74). The new dry
+roof measures 23 and the wet roof 3, while the front window opening changes
+the driver patch by 26 RGB levels. These are regression checks against an
+exposed cabin, not measurements of physical transmission. The two caches
+agree on these patches to rounding. Full images vary with animation.
+
+The same seven views and roof and aperture checks passed with --economy appended after the output directory.
+
+The two-driver boarding reel completed 528 frames (17.6 seconds at 30 fps) using the tagged project. This records existing animation and moving glass without changing boarding or handling.

@@ -35,3 +35,37 @@ street calls 1081 median_us 13448 max_us 15870
 Car finishes { "moving": 1, "lacquer": 4, "sideGlass": 2, "windscreen": 1 }
 Weather, cabin isolation and moving glass passed
 SUMMARY {"body_pitch_rad":{"cv":4.8779,"max":0.0216,"mean":0.0035,"min":-0.0289,"n":635},"body_roll_rad":{"cv":22.4658,"max":0.0652,"mean":-0.0009,"min":-0.0527,"n":635},"car_yaw_vs_camera_rad":{"cv":14.1629,"max":0.0819,"mean":0.0019,"min":-0.123,"n":635},"end_speed":10.8,"fov":{"cv":0.0262,"max":66.7352,"mean":64.1863,"min":61.0,"n":635},"fps_cap":55,"frame_ms":{"max":104.58,"p50":18.18,"p95":18.33},"frame_travel_over_speed":{"cv":0.0009,"max":0.9988,"mean":0.9977,"min":0.9955,"n":132},"frames":635,"mode":"drive","over_50ms":[[5.6,104.6]],"top_speed":40.97,"who":"pf"}
+aa1226e package and tagged export
+e7cae1684822902b4dbdbdf874fae190774d62a48b61ca7bf8421484986a9325  MalibuOne.zip
+shop calls 1922 median_us 13460 max_us 15994
+open calls 1921 median_us 14005 max_us 16450
+dusk calls 655 median_us 19349 max_us 22904
+roof calls 664 median_us 10848 max_us 13481
+wet calls 696 median_us 11798 max_us 13336
+night calls 526 median_us 11590 max_us 13924
+street calls 1081 median_us 13191 max_us 14911
+matched roof luma 81.39 spread 23.13
+matched wet luma 46.78 spread 3.01
+matched opening RGB delta 26.09
+tagged_views roof luma 81.39 spread 23.12
+tagged_views wet luma 46.78 spread 3.01
+tagged_views opening RGB delta 26.09
+Visible and hidden rigs, first chase frame, pause, sill, exit park, charging and reentry passed
+Shop and pier exterior camera poses passed
+bench local contrast 100.0
+front local contrast 60.5
+Economy, same export
+shop calls 1922 median_us 11766 max_us 13793
+open calls 1921 median_us 12071 max_us 14301
+dusk calls 655 median_us 16385 max_us 18554
+roof calls 664 median_us 9123 max_us 10642
+wet calls 696 median_us 10014 max_us 12190
+night calls 526 median_us 9631 max_us 12194
+street calls 1081 median_us 11340 max_us 12570
+economy roof luma 82.04 spread 23.55
+economy wet luma 47.63 spread 3.51
+economy opening RGB delta 23.76
+pf exit frame 111
+pf enter frame 264
+pm exit frame 375
+pm enter frame 528
