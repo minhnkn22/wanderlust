@@ -1,5 +1,9 @@
 # Malibu golden slice · working brief
 
+## Native foundation · 21 December 2026
+
+[Anka World](anka-world.md) is the shared Godot engine. Develop reusable systems upstream and pin tested revisions in each game. Malibu is the proving ground. Target AAA photorealism against reality in motion. Preserve Three.js as historical work and an independent playable edition. Its appearance and implementation are not acceptance criteria.
+
 The owner resumed the 90-minute T3 sweep on 21 December. Earlier pause notes describe older milestones. Stay inside the existing Godot corridor until it is ready for the owner to judge in play. Do not expand the map or retire the independent browser edition automatically.
 
 ## How to choose the next change

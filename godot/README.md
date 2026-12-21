@@ -1,6 +1,6 @@
 # Malibu One in native Godot
 
-A separate, playable Mac experiment on the 2,900 m corridor from route metre 15,100 to 18,000. The browser game remains the reference. The native experiment has its own profile and does not read or overwrite browser saves. The Godot project is generated outside the checkout. Opening the template directory directly skips the required data export.
+The native Mac game on the 2,900 m corridor from route metre 15,100 to 18,000. The [shared engine](../docs/anka-world.md) is pinned for offline use. The native game has its own profile and does not read or overwrite browser saves. The Godot project is generated outside the checkout. Opening the template directory directly skips the required data export.
 
 ## Play
 

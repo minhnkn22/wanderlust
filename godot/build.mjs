@@ -13,6 +13,8 @@ import {
 import { join, resolve } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import assert from 'node:assert/strict'
+import { verifyEngine } from './engine.mjs'
+verifyEngine()
 
 const root = resolve(process.argv[2])
 assert(
@@ -140,6 +142,7 @@ run('people', data)
 run('music', data)
 const notices = [
   'DATA.md',
+  'godot/malibu/addons/anka_world/LICENSE',
   'src/assets/rocketbox/LICENSE.md',
   'node_modules/three/LICENSE',
   'lab/engines/web/public/GODOT.txt',

@@ -1,8 +1,12 @@
 # Wanderlust
 
+## Native foundation · 21 December 2026
+
+[Anka World](docs/anka-world.md) is the shared Godot engine. Develop reusable systems upstream and pin tested revisions in each game. Malibu is the proving ground. Target AAA photorealism against reality in motion. Preserve Three.js as historical work and an independent playable edition. Its appearance and implementation are not acceptance criteria.
+
 ## Native direction · 20 December 2026
 
-Godot is the foundation for new playable worlds. Aim for a place worth lingering in, with cinematic natural light and credible materials at walking and driving scales. Use the Three.js game as an artistic and gameplay reference. A better scene can differ from its pixels. Judge the whole journey in motion.
+Godot is the foundation for new playable worlds. Aim for a place worth lingering in, with cinematic natural light and credible materials at walking and driving scales. Use real-world light, materials, motion and human playtests to judge quality. Three.js is historical reference only. Judge the whole journey in motion.
 ## A trip you can live in
 
 **Product direction agreed 15 December 2026.** Start with a free, browser-native game. Prove it in Malibu. Keep the assets and world data portable so future destinations can share the same simulation.

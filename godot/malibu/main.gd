@@ -1,4 +1,5 @@
 extends Node3D
+const FrameLab = preload("res://addons/anka_world/lab/frame.gd")
 const DATA = "res://data/"
 var scenery = preload("res://scenery.gd").new()
 var lead = preload("res://lead.gd").new()
@@ -177,6 +178,9 @@ func capture_all(dir):
 			get_tree().quit(1)
 			return
 		output[v.id] = {"camera":str(camera.global_position),"fov":camera.fov,"tiles":scenery.loaded.size(),"calls":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),"primitives":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)}
+		output[v.id]["lab"] = FrameLab.camera_record(camera,image)
+		output[v.id]["hour"] = game.hour
+		output[v.id]["rain"] = game.rain
 		print("Captured ",file," ",output[v.id])
 	FileAccess.open(dir.path_join("metrics.json"),FileAccess.WRITE).store_string(JSON.stringify(output,"  "))
 	get_tree().quit()

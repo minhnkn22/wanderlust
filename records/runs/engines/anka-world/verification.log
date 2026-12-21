@@ -1,0 +1,6 @@
+Godot 4.7.2 on Apple M2. Native runtime pinned from engine 0dce9bb, same addon bytes as 7969361.
+Locomotion passed
+954 production handling comparisons · max absolute error 0.00000097240031
+80 arrivals including changes of direction
+Cross-process auto true · manual true
+43 headless cases exited 0. Offline pin verified. Deliberate local chassis edit rejected during refresh. 15 legacy native captures measured independently.

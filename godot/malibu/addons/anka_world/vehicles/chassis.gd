@@ -1,6 +1,5 @@
 extends RefCounted
-# Sprung body over planted wheels. Same constants as the browser's
-# lightweight response in play.js, used there while Rapier is unavailable.
+# Sprung body over planted wheels. Default tuning for a passenger vehicle.
 # Vehicle frame: -Z forward, +X right, +Y up. Angles in radians.
 # The road controller still owns position and yaw.
 var pitch := 0.0

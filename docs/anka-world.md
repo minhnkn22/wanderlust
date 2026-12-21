@@ -1,0 +1,54 @@
+# Anka World integration
+
+[Anka World](https://github.com/anka-ventures-labs/anka-world) owns reusable
+native runtime systems and independent measurement tools. Wanderlust owns
+Malibu's content, local coordinates, regional lighting decisions, actors,
+gameplay, art, saved trips and the Mac packaging adapter. Each consumer
+chooses when to upgrade. Public visibility does not make either project's
+code or content freely licensed.
+
+## Upgrade from a reviewed commit
+
+Run these commands from Wanderlust with Node 24, Git and Godot 4.7.2. The
+engine checkout is needed only for an upgrade. Replace REV with a full
+engine commit hash.
+
+```sh
+node godot/engine.mjs
+git -C ../anka-world fetch origin
+node godot/engine.mjs update ../anka-world REV
+git diff -- godot/anka-world.lock.json godot/malibu/addons/anka_world
+node godot/check.mjs "$PROJECT"
+```
+
+The update copies the Git tree, never an engine worktree's pending edits.
+Tests and builds check every file digest against the lock without network
+access. Commit the lock and snapshot together. Reverting both returns to
+a prior pin. Make shared changes in the engine first and validate them in
+a standalone lab plus a real game. Keep third-party rights and geographic
+data in the project that owns them.
+
+## Current boundary
+
+The player vehicle now uses the shared chassis directly. The observer for
+the 15 fixed views records camera orientation, exposure diagnostics, frame
+dimensions, simulated time and rain into metrics.json. It does no work
+during ordinary play. The [previous native frames](../records/runs/engines/anka-world/previous.json)
+were measured offline with the engine lab from Glass-aa1226e. Values
+describe the rendered display, not physical luminance. Compare matched
+subjects at the same time and camera and judge motion and detail by eye.
+
+Three.js is historical evidence only. Preserve the playable edition and its
+saves. A fresh world bake still uses JavaScript and browser extraction for
+existing meshes, scans, poses and maps. This is a build-time dependency
+of the game. The standalone engine has none of those imports. Move a
+producer upstream only after testing a concrete replacement and retaining
+asset provenance. No visual pass needs to reproduce an old browser pixel.
+
+## First checkpoint
+
+The initial snapshot passed the [native checks](../records/runs/engines/anka-world/verification.log).
+The integration uses the same chassis tuning as the prior build, with
+no profile or save migration. The original three addon files are identical
+in the two initial engine commits. The second commit adds the independent
+capture-folder tool. Full visual and package checks follow with M2.

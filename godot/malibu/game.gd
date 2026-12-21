@@ -6,7 +6,7 @@ const Flow = preload("flow.gd")
 const Hud = preload("hud.gd")
 const Wipers = preload("wipers.gd")
 const Stride = preload("stride.gd")
-const Chassis = preload("chassis.gd")
+const Chassis = preload("res://addons/anka_world/vehicles/chassis.gd")
 # A long frame advances this much at most. The rest of a stall is dropped
 # so traffic, needs and the car never jump ahead of what was drawn.
 const MAX_FRAME := 0.1

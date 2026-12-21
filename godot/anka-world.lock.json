@@ -1,0 +1,9 @@
+{
+  "repository": "https://github.com/anka-ventures-labs/anka-world",
+  "commit": "0dce9bbf98e2a074506a77a52dbd4a9ea02fa8b1",
+  "files": {
+    "LICENSE": "6e6c73cba7052e98f58202d438ff5cd1fd5924cc45ed4ce851cc66afb1557283",
+    "lab/frame.gd": "cfa0478d929696829ffcf9bae9869d306615dfc957aa96489b13fa1625e12c5c",
+    "vehicles/chassis.gd": "73998947582ca84c52be6e7ad0547f5a05141a66040a759057d8f5d81b76c9ae"
+  }
+}

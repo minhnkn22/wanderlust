@@ -4,11 +4,14 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { execFileSync, spawnSync } from 'node:child_process'
 import assert from 'node:assert/strict'
+import { verifyEngine } from './engine.mjs'
+verifyEngine()
 const project = resolve(process.argv[2])
 const run = mkdtempSync(join(tmpdir(), 'malibu-test-'))
 const exe = process.env.GODOT || 'godot'
 try {
   mkdirSync(join(run, 'data'))
+  cpSync('godot/malibu/addons', join(run, 'addons'), { recursive: true })
   cpSync('godot/tests', join(run, 'tests'), { recursive: true })
   cpSync('godot/malibu', join(run, 'malibu'), { recursive: true })
   cpSync(join(project, 'data'), join(run, 'data'), {
@@ -62,7 +65,6 @@ try {
     'sand_tracks',
     'stride',
     'traversal',
-    'chassis',
   ])
     cpSync('godot/malibu/' + module + '.gd', join(run, module + '.gd'))
   // The tests load these shaders at res:// as well as res://malibu/.
