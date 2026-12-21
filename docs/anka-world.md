@@ -80,5 +80,5 @@ reachable from origin/main. Neither a passing digest check nor an open
 engine PR proves that a revision has landed.
 
 The review follow-up also added a CLI chart check to the engine smoke
-suite. Engine 042fab2 passed hosted CI. Its only change to the vendored
+suite. The draft pin is now 89c5ef9 after a metadata-only history update. Its only change to the vendored
 runtime tree since the packaged M1 trial is the labelled license notice.

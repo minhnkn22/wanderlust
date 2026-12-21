@@ -1,7 +1,7 @@
 {
   "version": 1,
   "repository": "https://github.com/anka-ventures-labs/anka-world",
-  "commit": "042fab23e53886a40fb566a2ce4ccc620f8ab229",
+  "commit": "89c5ef9e962a52ab391eb877bce09f7718540024",
   "files": {
     "LICENSE": "54f80196c327a7ac3162e2c55c8a5d6d49385ddfccafdb9689305f6eb4a838d5",
     "lab/frame.gd": "cfa0478d929696829ffcf9bae9869d306615dfc957aa96489b13fa1625e12c5c",

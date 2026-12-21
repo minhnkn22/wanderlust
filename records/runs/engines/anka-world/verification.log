@@ -1,4 +1,4 @@
-Godot 4.7.2 on Apple M2. Native runtime pinned from engine 0dce9bb, same addon bytes as 7969361.
+Godot 4.7.2 on Apple M2. Initial runtime corresponds to 52e0a16 and adbb07b in the updated draft history.
 Locomotion passed
 954 production handling comparisons · max absolute error 0.00000097240031
 80 arrivals including changes of direction
@@ -7,3 +7,5 @@ Cross-process auto true · manual true
 M1 7b3dc8b macOS universal export, cached scene, codesign --verify --deep --strict and headless launch passed
 de8b3d97a00f1bc509a1825851ae4f7705c61ed084d222b2b6dc6f76eed08109  MalibuOne.zip
 Prepared 175 sections in 2596 ms
+
+Re-pinned to 89c5ef9. All three engine trees verified identical to their predecessors. Standalone smoke and offline pin tests passed. No addon files changed.
