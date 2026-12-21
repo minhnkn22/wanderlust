@@ -36,6 +36,8 @@ const ACTIONS := {
 
 
 func prompt(g, id: String) -> String:
+	if g.road.home.actions.has(id):
+		return g.road.home.actions[id].label
 	if id in ["pay", "order"]:
 		var label := "Pay" if id == "pay" else "Order cold brew"
 		return label + " · $%.2f" % (g.route.goods.coffee[1] / 100.0)
@@ -106,7 +108,7 @@ func display(g):
 		controls = "B   Back"
 	if g.paused:
 		controls = "Paused   ·   Esc Resume   ·   F5 Save trip   ·   F9 Load trip"
-		info = "1 Driver   2 Moonbucks   3 Coast   Shift+4 Pier   5 Bench   H Hide HUD\nF6 Character   L Time   V Rain   / Wipers   N Traffic   M Audio\nJ Window   K Arm on sill   Shift+L Lean out   X R/D when stopped"
+		info = "1 Driver   2 Moonbucks   3 Coast   Shift+4 Pier   5 Bench   6 Home   H Hide HUD\nF6 Character   L Time   V Rain   / Wipers   N Traffic   M Audio\nJ Window   K Arm on sill   Shift+L Lean out   X R/D when stopped"
 		info += "\nI   Tilt side mirrors in reverse · " + ("On" if g.mirror_dip else "Off")
 		info += "\nY Next track / off   U Pause / resume music   [ ] Music volume"
 	hint.text = (

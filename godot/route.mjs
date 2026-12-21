@@ -158,6 +158,10 @@ const route = {
   walls,
   deck,
   destinations,
+  home: {
+    id: 'carbon-studio', name: 'Carbon Beach Studio', parking: 'dunes',
+    s: dunes.station - 21, offset: -19, angle: Math.PI / 2, floor: 0.04,
+  },
   shop: { ...stationPoints, chargerZ, pumpZ, apronHalfLength },
   vehicle: {
     ...model,

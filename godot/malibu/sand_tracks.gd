@@ -35,7 +35,7 @@ func update(game, material: ShaderMaterial, dt: float):
 	var s: float = road.project(position,game.foot_s)
 	var lateral: float = (position*road.frame(s)).x
 	var height: float = road.beach_y(s,lateral)
-	if road.on_deck(position) or not is_finite(height) or absf(height-position.y)>.19: return
+	if road.home.floor_at(position) or road.on_deck(position) or not is_finite(height) or absf(height-position.y)>.19: return
 	# Sign of the birth stamp encodes the shoe. Keep the direction in radians.
 	marks[next]=Vector4(position.x,position.z,game.facing+.065*side,side*(age+1.))
 	latest=age

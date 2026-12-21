@@ -96,6 +96,7 @@ func _spawn(key: String, parent: Node3D, spec: Dictionary) -> Dictionary:
 	var info: Dictionary = catalog.actors[key]
 	root.scale = Vector3.ONE * info.scale
 	var head: Array[MeshInstance3D] = []
+	var body_mesh: MeshInstance3D
 	for mesh in root.find_children("*", "MeshInstance3D", true, false):
 		if not mesh.skin:
 			continue
@@ -124,6 +125,7 @@ func _spawn(key: String, parent: Node3D, spec: Dictionary) -> Dictionary:
 		if part != "body":
 			head.append(mesh)
 		elif parent == self:
+			body_mesh=mesh
 			# Keep the world layer for mirrors and the existing exterior lights.
 			mesh.layers |= preload("vehicle_lights.gd").DRIVER_MASK
 		elif spec.has("apron"):
@@ -146,7 +148,7 @@ func _spawn(key: String, parent: Node3D, spec: Dictionary) -> Dictionary:
 	if cup:
 		cup.visible = false
 	var face = preload("res://expression.gd").new(root,spec.get("name",key))
-	return {"face": face, "root": root, "anim": anim, "head": head, "cup": cup, "info": info}
+	return {"body_mesh":body_mesh,"face": face, "root": root, "anim": anim, "head": head, "cup": cup, "info": info}
 
 # Normal loops advance in seconds. Gaits use the actual travelled metres,
 # and steering and sips seek directly to the gameplay sample.

@@ -12,6 +12,7 @@ var windshield := preload("windshield.gd").new()
 var exterior_wipers := preload("exterior_wipers.gd").new()
 var vehicle_lights := preload("vehicle_lights.gd").new()
 var car_model
+var apartment := preload("home_view.gd").new()
 var tracks := preload("sand_tracks.gd").new()
 var last_eye: Vector3
 var panel
@@ -29,6 +30,7 @@ func _ready():
 	add_child(game)
 	game.capture = capture
 	game.setup(JSON.parse_string(FileAccess.get_file_as_string(DATA+"route.json")))
+	game.camera.set_cull_mask_value(4,false)
 	game.camera.far = 2200.
 	game.camera.near = .035
 	pacific = load("res://pacific.gd").new()
@@ -37,6 +39,8 @@ func _ready():
 	pacific.setup()
 	add_child(music)
 	scenery.station_lighting()
+	add_child(apartment)
+	apartment.setup(game.road.home)
 	car_model = scenery.model("vehicle")
 	game.car.add_child(car_model)
 	exterior_wipers.setup(scenery)
@@ -91,6 +95,7 @@ func sync_world(dt,instant):
 	var eye = game.camera.global_position
 	var cut: bool = instant or eye.distance_to(last_eye)>150.
 	scenery.stream(eye,cut)
+	apartment.sync(game,dt,cut)
 	last_eye = eye
 	# F commits the destination immediately, but the camera stays at
 	# the driver's eye while the arm comes back through the window.
@@ -108,13 +113,21 @@ func sync_world(dt,instant):
 	pacific.sound.aperture = game.aperture
 	pacific.update_world(game.camera,game.hour,game.rain)
 	scenery.breeze(pacific.clock,game.rain)
+	if game.road.home.indoors(eye): pacific.drops.visible=false
 	tracks.update(game,scenery.terrain,dt)
 	scenery.facade.set_shader_parameter("windowSun", pacific.sun.global_basis.z)
 	scenery.facade.set_shader_parameter("night", 1.0 - pacific.daylight)
 	scenery.facade.set_shader_parameter("rain", game.rain)
 	mirrors.update(game, cabin.visible, dt, cut, capture, pacific.daylight)
 	vehicle_lights.update(game.driving or withdrawing, cabin.visible, pacific.daylight, game.rain, game.aperture)
-	if people: people.update_people(game,dt)
+	if people:
+		people.update_people(game,dt)
+		# Keep the wearer's face in the mirror but out of their own view.
+		var home_view: bool = game.first_person and game.road.home.close_camera(game.feet)
+		people.player.body_mesh.layers=8 if home_view else 1|preload("vehicle_lights.gd").DRIVER_MASK
+		for part in people.player.head:
+			part.layers=8 if home_view else 1
+			if home_view: part.visible=true
 
 func update_lamps(dt):
 	blink_clock = fmod(blink_clock+dt,0.78)

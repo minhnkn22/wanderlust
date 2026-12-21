@@ -1,6 +1,8 @@
 extends RefCounted
 # World +Y up. Route +X is inland and -Z is increasing station.
 # Deck +Z points seaward. Frames rotate around Y in both engines.
+var home: Home
+const Home = preload("home.gd")
 var data: Dictionary
 var points := PackedVector3Array()
 var walls := {}
@@ -21,6 +23,7 @@ func _init(route: Dictionary):
 		points.append(Vector3(row[0], 0, row[1]))
 	shop_s = data.destinations.shop.s
 	pier_s = data.destinations.pier.s
+	home = Home.new(self,route.home)
 	shop = frame(shop_s)
 	deck = Transform3D(Basis(Vector3.UP, data.deck.yaw), vector(data.deck.origin))
 	for wall in data.walls:
@@ -173,6 +176,7 @@ func beach_y(s: float, lateral: float) -> float:
 	return INF
 
 func blocked(p: Vector3, r: float, hint := 0.0) -> bool:
+	if home.blocked(p,r): return true
 	var local := p * deck
 	if local.z >= -7 and absf(local.x) < 19:
 		return deck_blocked(local, r)
@@ -207,6 +211,7 @@ func on_deck(p: Vector3) -> bool:
 
 
 func floor_y(p: Vector3, hint: float) -> float:
+	if home.floor_at(p): return home.frame.origin.y
 	if on_deck(p):
 		return 0.019
 	var s := project(p, hint)

@@ -114,6 +114,16 @@ execFileSync(
   ],
   { stdio: 'inherit' },
 )
+for (const scan of ['cotton_jersey','oak_wood_planks','japanese_cedar_planks'])
+  for (const map of ['diff','nor_gl']) {
+    const file = scan + '_' + map + '.webp'
+    copyFileSync(join('src/assets',file),join(data,file+'.bin'))
+  }
+for (const id of ['pier', 'gold', 'blue'])
+  copyFileSync(
+    'records/runs/engines/california-light/final/' + id + '.webp',
+    join(data, 'art_' + id + '.webp.bin'),
+  )
 run('apron', out)
 run('facade', out)
 run('views', data)

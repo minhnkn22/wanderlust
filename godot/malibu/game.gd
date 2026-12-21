@@ -50,7 +50,7 @@ var driver_view: bool:
 		return driving and view == 1
 var first_person: bool:
 	get:
-		return not driving and view == 1
+		return not driving and (view == 1 or (road != null and road.home.close_camera(feet)))
 var cupholder: bool:
 	get:
 		return driving and sips > 0
@@ -161,7 +161,7 @@ func setup(layout: Dictionary):
 
 
 func preset(index: int):
-	if index < 1 or index > 5:
+	if index < 1 or index > 6:
 		return
 	boarding = null
 	window_down = false
@@ -171,6 +171,9 @@ func preset(index: int):
 	var shop: Dictionary = route.destinations.shop
 	var pier: Dictionary = route.destinations.pier
 	var stop: Dictionary = shop if index <= 2 else pier
+	road.home.lit = false
+	road.home.shades = false
+	if index == 6: stop = route.destinations[road.home.site.parking]
 	station = stop.s if index != 3 else (shop.s + pier.s) * 0.5
 	car.transform = road.pose(station, stop.x if index != 3 else route.mainLane)
 	speed = 0
@@ -224,6 +227,16 @@ func preset(index: int):
 		yaw = heading - PI / 2
 		pitch = -0.11
 		facing = yaw
+	elif index == 6:
+		car.transform = road.pose(station,-stop.x,-1)
+		heading = car.rotation.y
+		feet = road.home.frame * Vector3(1.65,0,-.25)
+		yaw = road.home.angle
+		facing = yaw
+		pitch = -.12
+		hour = 7.25
+		view = 1
+		notify(road.home.site.name + " · E to interact")
 	elif index >= 4:
 		feet = Road.local_point(road.deck, route.deck.gate)
 		yaw = route.deck.yaw + PI
@@ -354,6 +367,8 @@ func interaction() -> String:
 		return ""
 	if seated:
 		return "stand"
+	var at_home := road.home.action(feet)
+	if at_home: return at_home
 	var q := feet * road.shop
 	var bay := car.position * road.shop
 	var pump: Array = route.shop.pump
@@ -383,7 +398,9 @@ func interaction() -> String:
 
 func interact():
 	var choice := interaction()
-	if choice == "order":
+	if road.home.actions.has(choice):
+		road.home.use(self,choice)
+	elif choice == "order":
 		order = "cart"
 	elif choice == "pay":
 		var cost := int(route.goods.coffee[1])
@@ -876,7 +893,7 @@ func press(code: int, shift := false):
 		if boarding and code in [KEY_W, KEY_S, KEY_A, KEY_D, KEY_SPACE]:
 			boarding = null
 		match code:
-			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5:
+			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6:
 				if bag:
 					use_supply(code)
 				elif code == KEY_4 and (sips or order == "paid") and not shift:
@@ -922,9 +939,12 @@ func press(code: int, shift := false):
 					else:
 						notify("Drive")
 			KEY_SPACE:
-				if not driving and not seated and lift == 0 and pickup_time == 0:
+				if not driving and not seated and lift == 0 and pickup_time == 0 and not road.home.indoors(feet):
 					vertical = 3.8
 			KEY_C:
+				if not driving and road.home.close_camera(feet):
+					notify("First person inside the studio")
+					return
 				view = [2, 0, 3, 1][view] if driving else 1 - view
 				if driving:
 					yaw = 0
@@ -1044,6 +1064,7 @@ func snapshot() -> Dictionary:
 		"window_rest": rest,
 		"wipers": wiper_mode,
 		"character": character,
+		"home": {"id":road.home.site.id,"lit":road.home.lit,"shades":road.home.shades},
 		"density": flow.density
 	}
 	for field in FIELDS:
@@ -1105,6 +1126,16 @@ func load_trip(slot := "manual") -> bool:
 	if driving:
 		vertical = 0.0
 		lift = 0.0
+	var home_state = state.get("home",{})
+	var known: bool = home_state is Dictionary and home_state.get("id")==road.home.site.id
+	road.home.lit = known and home_state.get("lit")==true
+	road.home.shades = known and home_state.get("shades")==true
+	if not known and not driving and road.home.close_camera(feet):
+		# Older trips could have stopped on sand now occupied by furniture.
+		if road.home.blocked(feet,.245):
+			feet = road.home.frame * Vector3(0,0,3.25)
+			foot_s = road.project(feet,foot_s)
+		feet.y = road.floor_y(feet,foot_s)+lift
 	car.transform = state.car
 	gear = "P"
 	update_gear(0)
