@@ -20,6 +20,7 @@ uniform float shoreCloud;
 
 #include "res://tracks.gdshaderinc"
 #include "res://relief.gdshaderinc"
+// ORTHOPHOTO
 // WAVES
 varying vec3 world;
 varying vec3 up;

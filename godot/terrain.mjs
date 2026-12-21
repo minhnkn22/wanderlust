@@ -8,6 +8,7 @@ export function terrainRelief(section) {
       relief('vec3 slopes=', 'float d='),
       relief('vec3 variation='),
       landscape('vec3 hills=', 'vec3 photo='),
+      'hills=mappedHills(hills,terrainP.xz,groundDx.xz,groundDy.xz,district.x,d,sage,granite);',
       landscape('hills*=', 'vec2 sandUV='),
       landscape('float edge=abs(district.x)', 'land=mix(land,strand'),
       relief('float rightOfWay=', '// On bare-earth'),

@@ -8,6 +8,9 @@ import { coastalDepth, rangeShader } from './coastalDepth.mjs'
 import { along } from '../src/drivePath.js'
 import { seaPhase, limitedWave, ramp } from '../src/swell.js'
 import { marineClimate } from '../src/seaField.js'
+import { bakeSurvey } from './foundation/orthophoto.mjs'
+import { sourceBytes } from './foundation/sources.mjs'
+import regionSources from './regions/malibu.json' with { type: 'json' }
 import { terrainRelief } from './terrain.mjs'
 import profile from '../src/builder/pacificWater.json' with { type: 'json' }
 import region from '../src/builder/bigSur.json' with { type: 'json' }
@@ -218,15 +221,10 @@ append(Buffer.from(water))
 append(tide)
 append(bed)
 append(horizon)
-for (const image of [
-  'kloofendal_48d_partly_cloudy_puresky',
-  'wasteland_clouds_puresky',
-  'kloppenheim_02_puresky',
-  'belfast_sunset_puresky',
-  'kloofendal_overcast_puresky',
-  'spindrift',
-  'damp_beach_sand',
-])
+// PAC1 texture slots must stay in their established order.
+for (const key of ['skyDay', 'skyGold', 'skyMoon', 'skyDusk', 'storm'])
+  append(sourceBytes(regionSources.sky[key], key, 'src/assets'))
+for (const image of ['spindrift', 'damp_beach_sand'])
   append(readFileSync(`src/assets/${image}.webp`))
 
 append(Buffer.from(godotShader(rangeShader(section))))
@@ -255,7 +253,16 @@ if (project) {
       'vec4 swashEdge(sampler2D sand,',
     )
     .replace('return mix(wash,base,', 'return vec4(wash,1.-')
+  bakeSurvey(regionSources.terrain, 'src/assets', out)
+  const mapping = readFileSync(
+    'godot/foundation/orthophoto.gdshaderinc',
+    'utf8',
+  )
   const parts = {
+    ORTHOPHOTO: mapping.replace(
+      '// PHOTO_RESPONSE',
+      block('environment', 'vec3 photo=', 'hills=mix(hills,photo'),
+    ),
     TERRAIN: terrainRelief(section),
     WAVES: [
       section('tide', 'uniform sampler2D tidalMap;'),

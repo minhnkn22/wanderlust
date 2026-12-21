@@ -107,6 +107,15 @@ func setup() -> void:
 	var scenery = get_parent().get("scenery")
 	if scenery:
 		terrain = scenery.terrain
+		# Old fixtures and economy mode retain the procedural surface.
+		var survey_path := data_path.get_base_dir().path_join("ground-survey.json")
+		if FileAccess.file_exists(survey_path) and not OS.get_cmdline_user_args().has("--economy"):
+			var survey = JSON.parse_string(FileAccess.get_file_as_string(survey_path))
+			var rect: Array = survey.rect
+			terrain.set_shader_parameter("groundSurvey",scenery.texture("ground-survey.webp"))
+			terrain.set_shader_parameter("surveyRect",Vector4(rect[0],rect[1],rect[2],rect[3]))
+			terrain.set_shader_parameter("surveyFade",Vector4(survey.vergeFade[0],survey.vergeFade[1],survey.distanceFade[0],survey.distanceFade[1]))
+			terrain.set_shader_parameter("surveyStrength",Vector2(survey.strength[0],survey.strength[1]))
 		terrain.set_shader_parameter("origin", ORIGIN)
 		terrain.set_shader_parameter("tidalMap", water.get_shader_parameter("tidalMap"))
 		terrain.set_shader_parameter("damp", water.get_shader_parameter("bottom"))

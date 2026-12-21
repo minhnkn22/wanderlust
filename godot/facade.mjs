@@ -1,5 +1,7 @@
 // Share the browser room intersection, curtain, blind and horizon equations.
 // Godot supplies eye and normal in world space and imports the scans flipped.
+import { sourceBytes } from './foundation/sources.mjs'
+import regionSources from './regions/malibu.json' with { type: 'json' }
 import { roomShader } from '../src/windowStudy.js'
 import { copyFileSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -11,13 +13,17 @@ const room = roomShader
 assert(room.includes('vec3 V=eye,N=face;') && !room.includes('viewMatrix'))
 const shader = readFileSync('godot/malibu/facade.gdshader', 'utf8')
 writeFileSync(join(out, 'facade.gdshader'), shader.replace('// ROOM', room))
-for (const name of [
-  'kiara_interior',
-  'lythwood_lounge',
-  'illovo_beach_balcony',
-  'white_stucco',
-  'white_stucco_nor_gl',
-]) {
+// Keep the original native slot filenames for older scenery scripts.
+for (const [role, slot] of Object.entries({
+  roomA: 'kiara_interior',
+  roomB: 'lythwood_lounge',
+  surroundings: 'illovo_beach_balcony',
+}))
+  writeFileSync(
+    join(out, 'data', slot + '.webp.bin'),
+    sourceBytes(regionSources.interiors[role], role, 'src/assets'),
+  )
+for (const name of ['white_stucco', 'white_stucco_nor_gl']) {
   copyFileSync(
     'src/assets/' + name + '.webp',
     join(out, 'data', name + '.webp.bin'),
