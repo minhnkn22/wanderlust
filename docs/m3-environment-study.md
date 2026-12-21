@@ -55,3 +55,14 @@ manifest agreed on all 18 camera records. Removing the storm throttle
 failed the minimum travel guard. The engine comparator rejected both the
 historic blank image and deliberately changed pose, hour, weather and
 tier. Metal framing and performance await the visual implementation.
+
+## Regression runner
+
+The headless suite now runs the six-location manifest through the same
+isolated staging path as the movement tests. It requires all 18 samples
+and a successful process exit. The focused runner produced identical
+camera records to the standalone trial. This catches a missing location,
+an interrupted run or a blocked walk or drive before any Metal comparisons.
+The addon staging in the main and terrain runners already copies the
+complete engine subtree. Register the landscape adapter and addon test
+when the M3 implementation is available.
