@@ -1,5 +1,9 @@
 # Handoff · people and reference region
 
+## MacBook playtest follow-up · 21 December 2026
+
+[Motion and contact changes](docs/godot-motion-feel.md#integrated-playtest--c6889d3) and the [reality-source adapter](docs/reality-sources.md) are assembled at c6889d3. All 36 native checks passed on the new export. The reviewed parallel-kerb fix is included. Camera, ground and timing changes need hands-on feedback. Keep the 90-minute sweep focused on the existing slice. Prioritize tyre contact against the actual drawn surfaces, full-speed stride timing, low obstacles, frame stalls and material realism. The next evaluation is a playtest, not a scale-out decision. Keep personal screenshots out of the repository.
+
 ## A Day in Malibu · Carbon Beach Studio · 21 December
 
 [Home preview 627598e](docs/beachfront-home.md) lives in `~/Wanderlust-native/Studio-627598e`. Use 6 for a fresh morning or park at The dune trail and walk in. The furnished apartment uses real connected terrain, a working bathroom mirror, automatic entry, switches and two usable seats. Kitchen, shower, WC and sleep actions update state immediately. The native suite and cross-process home saves passed. Opus cleared the runtime. There was a Metal timeout on the wet drive. Prioritize continuous frame pacing, smoother entry and physical routines. Continue the active 90-minute sweep against the [golden slice brief](docs/golden-slice.md), preserving the working browser edition.

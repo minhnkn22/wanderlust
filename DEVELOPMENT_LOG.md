@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## MacBook playtest follow-up · 21 December 2026
+
+[Motion and contact changes](docs/godot-motion-feel.md#integrated-playtest--c6889d3) and the [reality-source adapter](docs/reality-sources.md) are assembled at c6889d3. All 36 native checks passed on the new export. The reviewed parallel-kerb fix is included. Camera, ground and timing changes need hands-on feedback. Keep the 90-minute sweep focused on the existing slice. Prioritize tyre contact against the actual drawn surfaces, full-speed stride timing, low obstacles, frame stalls and material realism. The next evaluation is a playtest, not a scale-out decision. Keep personal screenshots out of the repository.
+
 ## Golden slice playtest · motion, contact and light · 21 December 2026
 
 A hands-on pass after the MacBook Air report on Studio-627598e. Reproduced on the Mac mini M2 with real key events at capped frame rates rather than fixed 60 Hz samples: 20 clip changes in 1.9 s of steady walking at 55 fps, run speed between 3.98 and 8.03 m/s frame to frame, a 3.14 rad turn in one frame, and a rigid car that stopped dead from 34 m/s on the kerb line. The orange pool was 86 additive lamp washes exported without a blend mode. The sunk feet were a 7.1 cm rule under a 10.4 cm slab, and up to 21 cm on the ocean sidewalk.

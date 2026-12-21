@@ -1,0 +1,5 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 (Apple8)
+
+Prepared 175 sections in 3377 ms
+SUMMARY {"body_pitch_rad":{"cv":4.5843,"max":0.0217,"mean":0.0036,"min":-0.023,"n":458},"body_roll_rad":{"cv":82.5706,"max":0.0708,"mean":-0.0002,"min":-0.0529,"n":458},"car_yaw_vs_camera_rad":{"cv":527.2434,"max":0.064,"mean":0.0,"min":-0.1253,"n":458},"end_speed":14.32,"fov":{"cv":0.0251,"max":66.65,"mean":64.2082,"min":61.0,"n":458},"fps_cap":40,"frame_ms":{"max":136.41,"p50":25.0,"p95":25.0},"frame_travel_over_speed":{"cv":0.0012,"max":0.9983,"mean":0.9968,"min":0.9938,"n":96},"frames":458,"mode":"drive","over_50ms":[[5.23,136.4]],"top_speed":40.36,"who":"pf"}

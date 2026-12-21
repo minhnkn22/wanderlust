@@ -1,5 +1,9 @@
 # Wanderlust · Project state
 
+## MacBook playtest follow-up · 21 December 2026
+
+[Motion and contact changes](docs/godot-motion-feel.md#integrated-playtest--c6889d3) and the [reality-source adapter](docs/reality-sources.md) are assembled at c6889d3. All 36 native checks passed on the new export. The reviewed parallel-kerb fix is included. Camera, ground and timing changes need hands-on feedback. Keep the 90-minute sweep focused on the existing slice. Prioritize tyre contact against the actual drawn surfaces, full-speed stride timing, low obstacles, frame stalls and material realism. The next evaluation is a playtest, not a scale-out decision. Keep personal screenshots out of the repository.
+
 ## Motion, ground contact and street light · 21 December 2026 · local candidate
 
 Branch `fix/golden-slice-playtest`, not pushed, no package yet. A MacBook Air M2 playtest of Studio-627598e reported 2000s driving feel, sunk feet, limping, broken running and jumping and an orange pool on the road near station 16872. [All four causes were reproduced on Metal and fixed](docs/godot-motion-feel.md): lamp washes drawn opaque by day, one sidewalk height against a slab drawn at three, a 60 Hz step drawn at display rate, and instant walking, turning and jumping. The car body now pitches and rolls, the chase camera trails, and a kerb touch scrapes instead of stopping. The build bakes a footing grid from the section meshes. The native suite passed in full with four new checks. Browser edition and version 1 saves unchanged.

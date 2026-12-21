@@ -249,3 +249,15 @@ export was run; the shipped cache takes the older-cache rule, and only the
 rule itself is tested for the new flag. Frame rates above 60 fps were
 exercised headless and at an uncapped 65 fps window, not on a 120 Hz
 display. Nothing here was run on the MacBook Air.
+
+## Integrated playtest · c6889d3
+
+The [assembly records](../records/runs/engines/golden-slice-motion/integrated/) use a fresh browser export with explicit additive flags and a newly baked walking grid. The home and browser editions are preserved. The package staging folder uses the original builder prefix 29ea476. The coordinator copied in the reviewed parallel-kerb fix before export and verified all runtime scripts against c6889d3. The extracted signature, ZIP checksum, 15 native captures and both sunset contrast checks passed.
+
+The first fresh material test cleared a texture used by the now-explicit lamp material, then incorrectly expected the light itself to cast a shadow. The corrected fixture retains those maps and checks additive blending, no shadow and daytime hiding. The actor at 08:13 at route metre 16872 was reproduced from the game, without the private screenshot. Ground heights were 0.019 m on the lane and 0.123 m on the sidewalk. The new probe covered 2,554 positions in r53 and r61. One tall object remained passable.
+
+The female avatar's Metal input run at a 55 fps cap held a single clip during each steady gait. Standing and running apexes were 0.408 and 0.519 m. The 40 fps car run reached 40.36 m/s, and the normalized frame travel range was 0.9938 to 0.9983. These are controlled tests. They do not establish parity with Three.js or the feel on the owner's laptop. The first wet arrival overlapped the headless suite and had 22 gaps over 100 ms with a worst gap of 1,350 ms.
+
+The aerial layer changed 2,908 pixels near the dunes, 24,084 at the pier and 1,067 on the road bend at an absolute luma threshold of 5. The view toward open water had zero changes at that threshold. The four paired views retained their draw counts. These are subtle distant colour changes. The remaining dark pavement, prop contact, tyre heights and gait cadence deserve further work before scale-out.
+
+The repeat without the regression suite reached the pier in 83.05 s with 72 wiper cycles, p95 24.95 ms, 21 gaps over 100 ms and a 2,465 ms maximum near station 17593. Metal reported one fence timeout. This remains a severe unresolved performance issue. No frame-rate claim or expansion approval.

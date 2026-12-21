@@ -12,6 +12,8 @@ func _init():
 	for spec in scenery.world.specs.values():
 		if spec.alpha == 0.31: assert(not scenery.is_canopy(spec), "palm")
 		if rocks and spec.kind == "coastalRock": continue
+		# Legacy wash detection also needs the map and tint.
+		if spec.get("additive", false) or (spec.unlit and spec.transparent): continue
 		if spec.kind != "road" and spec.alpha != .31 and not scenery.is_canopy(spec): spec.map = null
 	if rocks:
 		check_rocks("r53")
@@ -48,6 +50,10 @@ func check_rocks(id: String):
 	for node in model.find_children("*", "MeshInstance3D", true, false):
 		var source = node.mesh.surface_get_material(0)
 		var mat = node.get_active_material(0)
+		if mat is StandardMaterial3D and mat.has_meta("glow"):
+			assert(node.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+			assert(mat.blend_mode == BaseMaterial3D.BLEND_MODE_ADD and not node.visible)
+			continue
 		if scenery.world.specs[source.resource_name].kind != "coastalRock":
 			assert(node.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
 			if mat is StandardMaterial3D:
