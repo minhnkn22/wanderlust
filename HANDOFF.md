@@ -195,3 +195,12 @@ An audit of other hand-rolled visuals ranked the likely gains: (1) ambient occlu
 
 - Passing at the last commits: `node lab/hands.test.mjs`, `node lab/cabinHands.test.mjs`, `node lab/getOut.mjs`, `node lab/hillRide.mjs`, `node lab/firstLook.mjs`, `node lab/rocketbox.test.mjs`, `lab/treeCards.test.mjs`, `lab/blockLandscape.mjs`, cabin, figure, wardrobe, express, frames, creator, opening, stride, outings, companion, Motion Lab, `node check.mjs`, `npm run build`.
 - Every command in `npm test` passes on the merged branch, including `california.test.mjs` and `lab/districts.mjs`, on an Apple M2 with normal network access. `npm run build` passes. In the cloud workspace `lab/districts.mjs` stopped on a blocked external image host.
+
+### M3 integration note · 21 December 2026
+
+Offscreen capture wiring is staged with engine a32a467. See the
+[study procedure](docs/m3-environment-study.md#offscreen-metal-capture).
+Keep the environment worker's two main.gd hooks during assembly. Avoid
+parallel draws. Check free space before export. Preserve the signed M1
+archive and M2 source fixture. Only the old unpacked M1 copies and
+disposable test clones were removed under disk pressure.

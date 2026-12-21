@@ -87,3 +87,31 @@ M2 repeat folders passed, 45 images in all. A deliberately assembled
 failed on swapped pixels, duplicate frames with matching measurements,
 wrong rain and a missing record. These are verifier tests only. The M3
 rendering pass remains with the visual lead.
+
+## Offscreen Metal capture
+
+The developer machine sometimes has no drawable while locked. The window
+can return an entirely black frame despite nonzero draw counts. This is
+a plausible explanation for earlier failures, not a confirmed retrospective
+diagnosis. For dedicated captures on a Mac use an independent render target
+and the per-process Cocoa argument below. Do not change system defaults.
+The application still needs a graphics device. Never accept headless
+configuration checks as pixel evidence.
+
+```sh
+mkdir "$OUT/standard"
+"$APP" --audio-driver Dummy -- --capture "$OUT/standard" --offscreen -NSAppSleepDisabled YES
+python3 godot/tests/verify_views.py "$PROJECT/data/views.json" "$OUT/standard"
+OFFSCREEN=1 godot/tests/world_study.sh "$PROJECT" "$OUT/hero" cinematic
+```
+
+Use a clean application profile. For a pre-M3 comparison, copy only
+addons/anka_world/lab/capture.gd into an isolated clone of the old
+generated project for the study runner. The old packaged executable
+does not implement the new flag. Normal player launch and default
+capture are unchanged. Forced draws cannot establish real-time pacing.
+
+Standalone setup and an isolated headless probe of the game passed with
+the game camera attached to the new viewport and five manual draw calls.
+The probe returned before pixel readback. The 18 headless pose samples
+still pass. Window and forced Metal draws must be compared after handoff.

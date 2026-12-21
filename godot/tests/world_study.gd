@@ -4,6 +4,8 @@ extends SceneTree
 const Frame = preload("res://addons/anka_world/lab/frame.gd")
 const DT := 1.0 / 60.0
 var scene
+var surface: Viewport
+var capture_lab
 var g
 var output := ""
 var report := {}
@@ -52,7 +54,7 @@ func sample(v: Dictionary, tick: int):
 	var camera: Camera3D = g.camera
 	print("pose ",key," ",camera.global_position," ",-camera.global_basis.z," fov ",camera.fov)
 	if not scene: return
-	var image := root.get_texture().get_image()
+	var image := surface.get_texture().get_image()
 	var lab := Frame.camera_record(g.camera, image)
 	if lab.display.black_fraction >= .99 or lab.display.p95_y <= lab.display.p5_y:
 		push_error("Blank or flat frame "+key)
@@ -63,7 +65,16 @@ func sample(v: Dictionary, tick: int):
 		failed = true
 
 func run():
-	var args := OS.get_cmdline_user_args()
+	var args := Array(OS.get_cmdline_user_args())
+	if args.slice(-2) == ["-NSAppSleepDisabled", "YES"]:
+		args.resize(args.size()-2)
+	surface = root
+	if args.has("--offscreen"):
+		args.erase("--offscreen")
+		capture_lab = load("res://addons/anka_world/lab/capture.gd")
+		if not capture_lab:
+			quit(1)
+			return
 	if args.size()<3 or args[0]!="--capture-trial":
 		quit(1)
 		return
@@ -86,8 +97,9 @@ func run():
 		if tier=="reference":
 			root.scaling_3d_scale=2.0
 			root.msaa_3d=Viewport.MSAA_4X
+		if capture_lab: surface = capture_lab.attach(root)
 		scene=load("res://main.tscn").instantiate()
-		root.add_child(scene)
+		surface.add_child(scene)
 		scene.set_process(false)
 		scene.capture=true
 		g=scene.game
@@ -103,7 +115,9 @@ func run():
 		var angle: float=g.yaw
 		var initial: Transform3D=g.camera.transform
 		if scene:
-			for i in 10: await RenderingServer.frame_post_draw
+			for i in 10:
+				if capture_lab: await capture_lab.draw(self)
+				else: await RenderingServer.frame_post_draw
 		sample(v,0)
 		for tick in range(1,151):
 			g.step(DT,v.get("pedal",0.))
@@ -114,7 +128,8 @@ func run():
 				g.camera.transform=Transform3D(Basis(Vector3.UP,pan)*initial.basis,initial.origin)
 			if scene and tick%2==0:
 				scene.sync_world(2*DT,false)
-				await RenderingServer.frame_post_draw
+				if capture_lab: await capture_lab.draw(self)
+				else: await RenderingServer.frame_post_draw
 			if tick in [60,150]: sample(v,tick)
 		var distance:=start.distance_to(g.car.position if g.driving else g.feet)
 		print(v.id," displacement_m=",snappedf(distance,.001)," hour=",g.hour)

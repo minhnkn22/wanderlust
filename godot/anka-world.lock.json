@@ -1,9 +1,10 @@
 {
   "version": 1,
   "repository": "https://github.com/anka-ventures-labs/anka-world",
-  "commit": "8ac3f6906de1a7221c7cca6a5c9d2cde61f508e2",
+  "commit": "a32a4671c8810976b3fbd0aae100ec9381ace524",
   "files": {
     "LICENSE": "54f80196c327a7ac3162e2c55c8a5d6d49385ddfccafdb9689305f6eb4a838d5",
+    "lab/capture.gd": "f2f77459f62f8a91a2cf1d08717927f633182421266fcc5de885c5e4346dadda",
     "lab/frame.gd": "cfa0478d929696829ffcf9bae9869d306615dfc957aa96489b13fa1625e12c5c",
     "lighting/README.md": "0e6a3373db716f54a702476d4be414c047d5219ae5af518f5339ab06782282a4",
     "lighting/atmosphere.gd": "7b6b83d1e1346b042b94f101d36e5899b4db256414f8c7a87cd44e1beb70e2fc",

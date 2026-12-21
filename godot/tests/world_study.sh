@@ -22,6 +22,10 @@ trap 'rm -rf "$profile"' EXIT
 if [ "$mode" = verify ]; then
   set -- --headless --path "$project" --script "$PWD/godot/tests/world_study.gd" -- --capture-trial "$manifest" "$dest"
 else
+  if [ "${OFFSCREEN:-0}" = 1 ]; then
+    set -- "$@" --offscreen
+    if [ "$(uname -s)" = Darwin ]; then set -- "$@" -NSAppSleepDisabled YES; fi
+  fi
   set -- --path "$project" --script "$PWD/godot/tests/world_study.gd" -- --capture-trial "$manifest" "$dest" "$@"
 fi
 if ! HOME="$profile" "${GODOT:-godot}" --audio-driver Dummy --quit-after 2400 "$@" >"$out.log" 2>&1; then

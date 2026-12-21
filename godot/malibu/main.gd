@@ -1,4 +1,6 @@
 extends Node3D
+const CaptureLab = preload("res://addons/anka_world/lab/capture.gd")
+var offscreen_capture := false
 const FrameLab = preload("res://addons/anka_world/lab/frame.gd")
 const DATA = "res://data/"
 var scenery = preload("res://scenery.gd").new()
@@ -25,6 +27,12 @@ var blink_clock := 0.0
 func _ready():
 	var args = OS.get_cmdline_user_args()
 	capture = args.has("--capture")
+	offscreen_capture = capture and args.has("--offscreen")
+	if offscreen_capture:
+		# Wait until the scene tree is ready before changing viewport.
+		await get_tree().process_frame
+		var target := CaptureLab.attach(get_tree().root)
+		reparent(target, false)
 	add_child(lead)
 	add_child(scenery)
 	scenery.setup()
@@ -168,9 +176,16 @@ func capture_all(dir):
 			camera.fov = v.fov
 		sync_world(.016,true)
 		for i in 5:
-			await RenderingServer.frame_post_draw
+			if offscreen_capture:
+				await CaptureLab.draw(get_tree())
+			else:
+				await RenderingServer.frame_post_draw
 		var viewport = get_viewport()
 		var image = viewport.get_texture().get_image()
+		if image == null or image.is_empty():
+			push_error("Missing render for "+v.id)
+			get_tree().quit(1)
+			return
 		var file = dir.path_join(v.id+".png")
 		var result = image.save_png(file)
 		if result != OK:
