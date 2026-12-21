@@ -2,7 +2,7 @@
 
 ## Parking geometry · 21 December 2026
 
-[Manual arcs](docs/godot-parking-arc.md) anchor low-speed turns at the rear axle and roll tyres along separate paths. Runtime fb3b908 passed 42 checks and 15 exported views. Both baseline and candidate drive through the pier lamp on a tight reverse. The next step is street fixture collision from shared placement data. Compare parking feel on hardware before expanding.
+[Manual arcs](docs/godot-parking-arc.md) anchor low-speed turns at the rear axle and roll tyres along separate paths. Runtime 738d32c also fixes handbrake stop creep and passed 15 exported views. Both baseline and candidate drive through the pier lamp on a tight reverse. The next step is street fixture collision from shared placement data. Compare parking feel on hardware before expanding.
 
 ## Road wheels · 21 December 2026
 

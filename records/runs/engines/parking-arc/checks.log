@@ -13,3 +13,24 @@ bench local contrast 100.2
 front local contrast 60.5
 Post in local car metres (-0.491577, 0.65, 1.203796) inside true
 Post in local car metres (0.257812, 0.65, 1.431458) inside true
+Final build 738d32c
+ad136f61c8ca9403f954e670072a6c73aecc1eea22a3f072d8f9a0d0ca0c5164  MalibuOne.zip
+Handbrake stop from 5.0 residual m 0.0
+Handbrake stop from 10.0 residual m 0.0
+rack 0.25 speed 4.03 lateral m/s 0.0
+rack 0.25 speed 5.01 lateral m/s 0.055
+rack 0.25 speed 6.04 lateral m/s 0.243
+rack 0.25 speed 7.01 lateral m/s 0.428
+rack 0.25 speed 8.02 lateral m/s 0.48
+rack 1.0 speed 4.01 lateral m/s 0.0
+rack 1.0 speed 5.01 lateral m/s 0.238
+rack 1.0 speed 6.04 lateral m/s 1.05
+rack 1.0 speed 7.0 lateral m/s 1.826
+rack 1.0 speed 8.04 lateral m/s 2.023
+1_10 car (0.0, 0.0, 0.0) speed 2.4
+1_40 car (-0.622616, 0.0, -1.338925) speed 3.24996515626739
+1_70 car (-1.943754, 0.0, -2.715938) speed 4.08626205266532
+4_10 car (0.0, 0.0, 0.0) speed -2.4
+4_40 car (-0.209884, 0.0, 1.353441) speed -2.84928593272544
+4_70 car (0.015157, 0.0, 2.936318) speed -3.29151901799357
+Final 738d32c native suite exit 0, 42 entries. Additional blend sweep passed separately.

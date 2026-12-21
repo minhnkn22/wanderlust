@@ -49,5 +49,29 @@ func run():
 			g.car.transform=Game.Motor.manual(g,1./60.,0.,0.,false)
 		if g.speed!=0 or not parked.is_equal_approx(g.car.transform): failed=true
 		print("Handbrake stop from ",initial," residual m ",g.car.position.distance_to(parked.origin))
+	# Exercise the fade into the dynamic response under steady throttle.
+	for key in [0.25,1.0]:
+		g.preset(3)
+		g.car.transform=Transform3D.IDENTITY
+		g.heading=0.
+		g.speed=3.
+		g.steer=key
+		var rear:=Vector3.BACK*float(g.route.vehicle.axle)*.5
+		var next:=4.
+		var previous:=-1.
+		for i in 240:
+			var old:Transform3D=g.car.transform
+			var new:Transform3D=g.Motor.manual(g,1./60.,.35,key,false)
+			if g.speed>=next:
+				var displacement:Vector3=new*rear-old*rear
+				var lateral:Vector3=(new.basis.x+old.basis.x).normalized()
+				var scrub:=absf(displacement.dot(lateral))*60
+				if scrub<previous or (next==4. and scrub>.001): failed=true
+				previous=scrub
+				print("rack ",key," speed ",snappedf(g.speed,.01)," lateral m/s ",snappedf(scrub,.001))
+				next+=1.
+			g.car.transform=new
+			if next>8.:break
+		if next<=8.: failed=true
 	g.free()
 	quit(1 if failed else 0)

@@ -65,3 +65,11 @@ At zero speed, let the heading settle without correcting body yaw. The added
 stop tests held both orientation and position for two seconds after release.
 Test the blend into ordinary driving at 15–27 km/h and handbrake changes
 during the next owner playtest. These remain tuning questions.
+
+Final runtime 738d32c passed package signature, checksum, 15 views, low-sun
+contrast and both parking replays from parking_arc_views.gd. In an added
+60 Hz sweep at 35% throttle, rear lateral speed rose from near zero at 4 m/s
+to 0.48 m/s at 8 m/s at quarter rack and 2.02 m/s at full rack. The latter
+two values match the old controller. The blend reduces scrub in parking
+turns, without solving it across the entire speed range. The binary
+handbrake transition is still a possible source of a sudden change in feel.
