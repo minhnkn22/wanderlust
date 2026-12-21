@@ -271,7 +271,7 @@ func surface(mat):
 			if flora and flora.stand:
 				# Cards hand their plant to a kit inside the near ring.
 				code = code.replace("// NEAR RING", '#include "res://addons/anka_world/vegetation/vegetation.gdshaderinc"')
-				code = code.replace("// NEAR FADE", "if(kit > .5 && !anka_stand_far_keeps(place.xz, FRAGCOORD.xy)) discard;")
+				code = code.replace("// NEAR FADE", "if(kit > .5 && !anka_stand_far_keeps(place, FRAGCOORD.xy)) discard;")
 			canopy_shader.code = code
 		var leaves := ShaderMaterial.new()
 		leaves.shader = canopy_shader

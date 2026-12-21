@@ -1,7 +1,7 @@
 {
   "version": 1,
   "repository": "https://github.com/anka-ventures-labs/anka-world",
-  "commit": "18249de68041e6efeab10a35eac6451a858baa54",
+  "commit": "0abf186cef8cb67c42cad7f056c0548fbe4ab4c9",
   "files": {
     "LICENSE": "54f80196c327a7ac3162e2c55c8a5d6d49385ddfccafdb9689305f6eb4a838d5",
     "environment/README.md": "418e38c47d3a0e3cdb09dbe2bf31b44e87950965d19478d444f66b692ee80b08",
@@ -22,7 +22,7 @@
     "lighting/sky.gdshader": "460fe26d64c6b531154c8475e09bb6c2de9bb96434691c3d5a05aac1584179eb",
     "lighting/sky.gdshaderinc": "acc662ff54b060e7fa2e10dcc2a7d3ef63af59239674915c6adfaffd232269ac",
     "lighting/sky_lut.gdshader": "28c2c2930c218c4200da65fe68d83931c74dba2688c8524ba4b08600a3d2e3c0",
-    "vegetation/README.md": "90a5348e5d9af5457e8446af989a47e8e5907e8aaafa925bddb190ed057cb72d",
+    "vegetation/README.md": "c3f40ea888ca10c86b0dbda9732ce2180539cf427ca2d826ae74294ef8820e0c",
     "vegetation/cover.gd": "ce682a32936e18797b2da2a24f7d284d4a1cad6c53277a2ac495e6c33450cc85",
     "vegetation/cover.gdshader": "4a568a83acad0e5b928ac9b58038f1501eb6982b84126ca45da3cbe72b0f350e",
     "vegetation/cover.gdshaderinc": "f9c4dc15c580206d6188173ea99e77be9b0889bfc60bba8d2ca9c2aa4a289496",
@@ -30,9 +30,9 @@
     "vegetation/cover_ground.gdshader": "534d1ba6952495f2c4cbb713bd4de8a02b9ab0ea07649529d5b0ad7dd75c51aa",
     "vegetation/debris.gd": "889d858406ef817ffbc7b024ec7e0357677642c89e2dd82c5039b30e113ab0f0",
     "vegetation/kit.gd": "b405397c38cac19f650a3bb5a3e175f68e753c18d5a4aa797cd4245391c0b5c4",
-    "vegetation/plant.gdshader": "dbd1f0c61ce05a1c957c853c4434ebcb9c092f0e55b29127c9759575e3c0a332",
-    "vegetation/stand.gd": "9776203f6791cb81e7756c4ffd1402d52c135721053c487ee013bdc0fe792999",
-    "vegetation/vegetation.gdshaderinc": "27ef6d92d390909b86f6354da56452876f6d9069f5f6f3f1ebd5b45f10fdabd1",
+    "vegetation/plant.gdshader": "d8bd885c59d928503c64747685302240fc5bba5d646a20975373566c5e5042b6",
+    "vegetation/stand.gd": "ee1d0303e8040071231bf09567fe4313de30ceb9bac6c2f4a61c2ccbafa2623f",
+    "vegetation/vegetation.gdshaderinc": "6d05a26119d9e2494c43b0e65a77b2472614abfa302b7c7309a7b31dc5c30b87",
     "vehicles/chassis.gd": "73998947582ca84c52be6e7ad0547f5a05141a66040a759057d8f5d81b76c9ae"
   }
 }

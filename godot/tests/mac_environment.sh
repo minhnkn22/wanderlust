@@ -1,0 +1,40 @@
+#!/bin/sh
+# Validate the signed app itself, including its shader compilation log.
+set -eu
+cd "$(dirname "$0")/../.."
+build=${1:?absolute Mac build directory}
+out=${2:?new output directory}
+app="$build/Wanderlust · Malibu One.app"
+codesign --verify --deep --strict "$app"
+mkdir "$out"
+profile=$(mktemp -d)
+trap 'rm -rf "$profile"' EXIT
+for mode in enabled control; do
+  mkdir "$out/$mode"
+  set --
+  if [ "$mode" = control ]; then set -- --no-flora; fi
+  log="$out/$mode.log"
+  HOME="$profile" "$app/Contents/MacOS/Wanderlust · Malibu One" --audio-driver Dummy --quit-after 2200 \
+    -- --capture "$out/$mode" --offscreen "$@" -NSAppSleepDisabled YES >"$log" 2>&1
+  if grep -E 'ERROR:|[Ff]ailed to compile|[Tt]imeout waiting for fence' "$log"; then exit 1; fi
+  set --
+  if [ "$mode" = enabled ]; then set -- --require-flora; fi
+  python3 godot/tests/verify_views.py "$build/MalibuOne/data/views.json" "$out/$mode" --require-landscape "$@"
+done
+python3 - "$out" <<'PY'
+import json, sys
+from pathlib import Path
+from PIL import Image, ImageChops, ImageStat
+on, off = [Path(sys.argv[1])/mode for mode in ("enabled","control")]
+a, b = [json.loads((d/"metrics.json").read_text()) for d in (on, off)]
+for name in ("coast", "carbon"):
+    for field in ("eye_m", "forward", "up", "fov_degrees"):
+        if a[name]["lab"][field] != b[name]["lab"][field]:
+            sys.exit("Unmatched camera " + name)
+    extra = a[name]["primitives"] - b[name]["primitives"]
+    left, right = [Image.open(d/(name+".png")).convert("RGB") for d in (on,off)]
+    delta = sum(ImageStat.Stat(ImageChops.difference(left,right)).mean)/3
+    print(name, "extra primitives", extra, "mean absolute RGB delta", round(delta,4))
+    if extra <= 0 or delta < .05:
+        sys.exit("Missing rendered vegetation response in " + name)
+PY

@@ -315,3 +315,27 @@ cinematic and balanced mode. The camera records matched the previous
 cinematic build. The standard 15-view gate requires both --require-landscape
 and --require-flora. The previous package failed the latter as expected.
 See [verification](../records/runs/engines/vegetation/verification.log).
+
+## Review correction · 0abf186
+
+The initial field used horizontal distance in the shaders but 3D distance
+for engine visibility. This could hide a whole uphill group before the
+old card reappeared. The updated engine measures both forms in 3D and
+computes a conservative radius from half the actual cell diagonal after
+each update. The tests check all eight corners. A separate stress fixture
+added 80 m of elevation to a previously populated cell. It passed in both
+profiles. This does not fix the difference in core colour between detailed
+and distant plants. Far cards still evaluate distance by fragment.
+
+Run `godot/tests/mac_environment.sh "$BUILD" "$OUTPUT"` on a Mac with
+an absolute build directory containing the signed app and its generated
+project. Use a fresh output path. This verifies the signature, rejects
+shader errors and checks 15 captures with and without vegetation. It
+requires registered populations and an increase in both geometry and
+visible pixel differences at two fixed poses. See reviewed-package.json,
+reviewed-control.json and verification.log alongside the first pass.
+
+The 601-position benchmark above belongs to 18249de. It cannot establish
+a live driving frame rate or predict cost after the range correction.
+
+The post-review Metal repeat (same 601 positions) took 12.25 ms with --no-flora and 14.60 ms with plants. The hillside took 10.37 and 13.15 ms respectively. Both six-view study tiers passed again, along with the 50 headless checks and the separate GPU lab.
