@@ -1,5 +1,8 @@
 # Handoff · people and reference region
 
+## Crossing contact · 21 December 2026
+
+[Crossing supports](docs/crossing-contact.md) now block cars and pedestrians using the original sign placement. Focused headless replay passed. Regenerate native route data before the M3 package and recheck the rendered reverse and pier approach.
 ## Atmospheric lighting · 21 December 2026
 
 [M2](docs/godot-photoreal-light.md) adopts the Anka World atmosphere candidate, native AgX, shared sky and water lighting and relit cloud panoramas. Keep the engine and game draft stack in dependency order. Browser appearance is historical only. 44 native checks, sampled drive and direct shadow control passed. First packaged coast frame was black. Three clean repeats and 120 transition frames passed. Cause unknown. Use verify_views.py for every capture. Historical bench contrast and ridge visibility checks remain open.

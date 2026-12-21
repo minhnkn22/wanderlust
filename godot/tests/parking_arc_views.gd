@@ -39,7 +39,11 @@ func run():
 				if root.get_texture().get_image().save_png(args[1].path_join(label+".png"))!=OK:
 					quit(1)
 					return
-		assert(absf(g.speed)>1.)
+		if site==4 and not g.road.posts.is_empty():
+			assert(g.speed==0 and g.car.position.distance_to(start.origin)>1.)
+			assert(not g.road.hits_post(g.car.transform))
+		else:
+			assert(absf(g.speed)>1.)
 	scene.queue_free()
 	cam.queue_free()
 	await process_frame

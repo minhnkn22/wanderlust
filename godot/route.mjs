@@ -3,6 +3,7 @@ import { readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
 import { along, project } from '../src/drivePath.js'
+import crossing from '../src/data/pierCrossing.json' with { type: 'json' }
 import { stationPoints } from '../src/roadBreak.js'
 import {
   nearestStop,
@@ -156,6 +157,12 @@ const route = {
   end,
   samples,
   walls,
+  posts: [-1, 1].map((side) => ({
+    station: crossing.station,
+    offset: side * crossing.offset,
+    radius: crossing.radius,
+    top: crossing.top,
+  })),
   deck,
   destinations,
   home: {

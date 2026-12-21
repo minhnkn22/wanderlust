@@ -113,6 +113,7 @@ try {
     ['handling'],
     ['tyres'],
     ['coachwork'],
+    ['post_contact', '--capture-trial'],
     ['parking_arc', '--capture-trial'],
     ['traffic', '--matrix'],
     ['gameplay'],

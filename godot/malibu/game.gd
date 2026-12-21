@@ -292,7 +292,7 @@ func notify(message: String):
 
 
 func clear_foot(p: Vector3) -> bool:
-	if road.blocked(p, 0.245, foot_s) or Flow.contains(car.transform, p) or not clear_people(p):
+	if road.blocked(p, 0.245, foot_s, false, feet) or Flow.contains(car.transform, p) or not clear_people(p):
 		return false
 	for actor in traffic:
 		if actor.visible and Flow.contains(actor.transform, p):
@@ -602,8 +602,9 @@ func drive(dt: float, pedal: float, turn: float, hand: bool, cap: float):
 	var proposed := (
 		Motor.cruise(self, dt, cap) if assist else Motor.manual(self, dt, pedal, turn, hand)
 	)
-	if not road.body_clear(proposed, station):
-		proposed = glance(dt)
+	if not road.body_clear(proposed, station, car.transform):
+		# A pole cannot be treated as a continuous kerb to slide along.
+		proposed = car.transform if road.hits_post(proposed,car.transform) else glance(dt)
 		if proposed == car.transform:
 			speed = 0
 			assist = false

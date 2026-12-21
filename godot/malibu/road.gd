@@ -6,6 +6,7 @@ const Home = preload("home.gd")
 var data: Dictionary
 var points := PackedVector3Array()
 var walls := {}
+var posts: Array[Vector4] = []
 var beaches := []
 var footing := {}
 const SOLE := 0.019 # shoe clearance above the surface it stands on
@@ -27,6 +28,9 @@ func _init(route: Dictionary):
 		footing.samples = FileAccess.get_file_as_bytes("res://data/" + footing.file)
 	for row in data.samples:
 		points.append(Vector3(row[0], 0, row[1]))
+	for post in data.get("posts", []):
+		var center := pose(post.station,post.offset).origin
+		posts.append(Vector4(center.x,center.z,post.radius,post.top))
 	shop_s = data.destinations.shop.s
 	pier_s = data.destinations.pier.s
 	home = Home.new(self,route.home)
@@ -187,7 +191,16 @@ func rail_at(p: Vector3,hint: float) -> bool:
 	var s:=project(p,hint)
 	return absf((p*frame(s)).x+RAIL_OFFSET)<.14 and bool(data.samples[floori(s-data.start)][5]) and not on_deck(p)
 
-func blocked(p: Vector3, r: float, hint := 0.0, over_rail := false) -> bool:
+# Vertical fixtures are independent of the deck and bay opening rules.
+# A walker loaded inside a newly introduced fixture may step away.
+func blocked(p: Vector3, r: float, hint := 0.0, over_rail := false, previous := Vector3.INF, check_posts := true) -> bool:
+	if check_posts:
+		for post in posts:
+			if p.y > post.w: continue
+			var center := Vector2(post.x,post.y)
+			var d := center.distance_squared_to(Vector2(p.x,p.z))
+			if d < (post.z+r)*(post.z+r) and d <= center.distance_squared_to(Vector2(previous.x,previous.z)):
+				return true
 	if home.blocked(p,r): return true
 	var local := p * deck
 	if local.z >= -7 and absf(local.x) < 19:
@@ -260,9 +273,34 @@ func floor_y(p: Vector3, hint: float) -> float:
 	return drawn if absf(drawn - rule) > FOOTING_TOLERANCE else rule
 
 
-func body_clear(car: Transform3D, s: float) -> bool:
+# Circle versus the same body rectangle used by traffic. Use a signed
+# distance so a previously overlapping save can back out of contact.
+func post_gap(car: Transform3D, post: Vector4) -> float:
+	var local := Vector3(post.x,0,post.y)*car
+	var q := Vector2(absf(local.x)-1.02,absf(local.z)-2.4)
+	return q.max(Vector2.ZERO).length()+minf(0.,maxf(q.x,q.y))-post.z
+
+
+func hits_post(car: Transform3D, previous = null) -> bool:
+	for post in posts:
+		var gap := post_gap(car,post)
+		if gap >= 0.: continue
+		if previous == null: return true
+		# An old save can place a shaft inside the car. Permit only
+		# outward motion, including along a flat side of the rectangle.
+		var old_gap := post_gap(previous,post)
+		if gap > old_gap: continue
+		var base := Vector3(post.x,0,post.y)
+		if gap == old_gap and car.origin.distance_squared_to(base) > previous.origin.distance_squared_to(base):
+			continue
+		return true
+	return false
+
+
+func body_clear(car: Transform3D, s: float, previous = null) -> bool:
+	if hits_post(car,previous): return false
 	for z in [0.0, 1.38, -1.38]:
-		if blocked(car.origin + car.basis.z * z, 1.02, s):
+		if blocked(car.origin + car.basis.z * z, 1.02, s, false, Vector3.INF, false):
 			return false
 	return true
 
