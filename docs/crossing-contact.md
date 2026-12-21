@@ -41,3 +41,5 @@ the headless probe. These are controller results, not rendered evidence.
 An in-memory Vite production bundle included the shared crossing data
 without replacing the browser release. The prior retained native fixture
 can run the new tests after regenerating data/route.json.
+
+Final native regression on 2db657b passed all 45 entries including 80 assisted approaches, manual and automatic resume, vehicle handling and on-foot checks.
