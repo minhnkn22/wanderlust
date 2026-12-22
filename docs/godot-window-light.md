@@ -119,7 +119,7 @@ Apple M2 Mac mini, Godot 4.7.2 Forward+ Metal, 1280 × 720 offscreen, one serial
 - The frame overhang and the dusk step under "What the audit found" are open.
 - Entrance light shadows come from a point 0.42 m in front of the leaf. The fitting itself casts none.
 
-**Not verified here:** any hardware other than this Mac mini; the signed package; the six-view study; frame pacing in play; the full game's own capture views with players, traffic and people; real-time shimmer at display rate. 
+**Not verified here:** any hardware other than this Mac mini; the signed package; the six-view study; frame pacing in play; the full game's own capture views with players, traffic and people; real-time shimmer at display rate.
 
 **Other suites.** The full native headless suite exited 0 on the patched project with the pin step left out. `npm run build` exited 0. Of the 123 steps of the browser regression, 114 passed and none failed on its own account. Nine could not start because the Playwright browser this dependency tree asks for is not installed on this machine, and none was downloaded: `bayLandmarks`, `cliffLight`, `hands.test`, `cabinHands.test`, `gearHands`, `getOut`, `california.test`, `districts` and the root `check.mjs`. `src/` is untouched. The list is in [tests.log](../records/runs/engines/window-light/tests.log).
 
@@ -145,9 +145,10 @@ python3 godot/tests/room_radiance.py --rows     # when rooms, drapes or lamp col
 
 ## Integration
 
-Not assembled. For the coordinating session:
-
-1. **Upstream to Anka World.** `architecture/window_light.gd` is new and `architecture/entry_lights.gd` gained `shadow_range` (default 0, the old behaviour). `architecture/README.md` is updated. Until they land and [anka-world.lock.json](../godot/anka-world.lock.json) is refreshed, `node godot/engine.mjs` fails on exactly these three files, by design.
-2. **Records.** Re-run `node godot/architecture.mjs` on the generated project so its `architecture.json` carries the new style. No other generated data changes.
-3. **Package.** No new data file. `counts()` has three new keys for package checks.
-4. **Review on the laptop:** the warm tint under soffits, the shadow edge of thresholds and fins as the 30 m shadow distance is crossed on foot, and night frame pacing while driving past the terraces.
+Anka World fb2d542 contains window emission and optional entrance shadows.
+The game pins that revision. Regenerate architecture.json with
+`node godot/architecture.mjs "$PROJECT"`. The signed Mac test uses
+`godot/tests/mac_environment.sh "$BUILD" "$OUT" --architecture`
+to check active window groups at night and zero at midday. Groups are
+counted in visible sections, including lights beyond their fade distance.
+Inspect soffit tint and crossing the 30 m shadow range on the laptop.
