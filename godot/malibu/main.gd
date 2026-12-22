@@ -1,5 +1,6 @@
 extends Node3D
 const CaptureLab = preload("res://addons/anka_world/lab/capture.gd")
+const DensePanel = preload("res://addons/anka_world/display/panel.gd")
 var offscreen_capture := false
 const FrameLab = preload("res://addons/anka_world/lab/frame.gd")
 const DATA = "res://data/"
@@ -32,6 +33,11 @@ func _ready():
 	# the sun. One step up costs 0.1 to 0.3 ms on an M2.
 	if not args.has("--economy") and RenderingServer.get_current_rendering_method() == "forward_plus":
 		RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM)
+	# The player's window uses every pixel of a Retina panel. Captures and
+	# trials keep the size they ask for, so their pictures stay comparable.
+	if not capture and not args.has("--capture-trial"):
+		DensePanel.fit(get_window(), Vector2i(1280, 720))
+		print("Window ", get_window().size, " pixels, 3D at ", get_window().scaling_3d_scale, " with mode ", get_window().scaling_3d_mode)
 	if offscreen_capture:
 		# Wait until the scene tree is ready before changing viewport.
 		await get_tree().process_frame
