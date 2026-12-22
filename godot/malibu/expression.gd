@@ -9,6 +9,9 @@ var glance := Vector2.ZERO
 var active := false
 var closure := 0.
 var greeting := 0.
+# The rig rests wide-eyed. An awake lid covers the top of the iris by a
+# millimetre or two, and a smile lifts the lower one.
+const AWAKE := .2
 var engaged := false
 
 func _init(root: Node3D, identity: String):
@@ -62,10 +65,12 @@ func sample(actor: Node3D, time: float, dt: float, visible: bool, target: Vector
 		var dip := sin(PI*clampf((time-greeting)/.53,0.,1.))
 		var nod := Quaternion(Vector3.BACK,-.62*glance.y+.086*attention*dip+.014*warmth*sin(5.*t))
 		rig.set_bone_pose_rotation(ids.Head,rig.get_bone_pose_rotation(ids.Head)*turn*nod)
+	var lid := lerpf(AWAKE,1.,closure) if visible else 0.
+	var squint := maxf(closure,.25*warmth)
 	for side in ["L","R"]:
 		var sign_x := 1. if side=="L" else -1.
-		offset(side+"EyeBlinkTop",Vector3(-.014,.002,0)*closure)
-		offset(side+"EyeBlinkBottom",Vector3(.005,.001,0)*closure)
+		offset(side+"EyeBlinkTop",Vector3(-.014,.002,0)*lid)
+		offset(side+"EyeBlinkBottom",Vector3(.005,.001,0)*squint)
 		offset(side+"InnerEyebrow",Vector3(.0024,.0005,0)*warmth)
 		offset(side+"OuterEyebrow",Vector3(.001,0,0)*warmth)
 		offset(side+"MouthCorner",Vector3(.006,-.002,sign_x*.004)*warmth)

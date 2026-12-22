@@ -1,5 +1,7 @@
 # Malibu One native people · 19 December 2026
 
+Materials, tangents and aprons changed on 23 December. See [skin, hair, eyes and aprons](godot-people-look.md).
+
 Local implementation checkpoint for the native port on the assigned Malibu
 base `95a07e9`. Gameplay and rendered visual parity remain open. The
 worktree and origin/main diverged, so the engine comparison at

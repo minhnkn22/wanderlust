@@ -26,7 +26,10 @@ func run():
 		game.camera.global_position=node.global_position+ahead*1.15+Vector3.UP*1.63+right*.22
 		game.camera.look_at(node.global_position+Vector3.UP*(1.5 if index in [0,3] else 1.65))
 		game.camera.fov=34.
-		for i in 45: scene.sync_world(1./60.,i==0)
+		# The light around a new place is prepared over several drawn frames.
+		for i in 45:
+			scene.sync_world(1./60.,i==0)
+			await RenderingServer.frame_post_draw
 		for j in 6: await RenderingServer.frame_post_draw
 		var path:=args[1].path_join(str(index)+".png")
 		assert(root.get_texture().get_image().save_png(path)==OK)

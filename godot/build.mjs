@@ -11,7 +11,7 @@ import {
   copyFileSync,
 } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import assert from 'node:assert/strict'
 import { verifyEngine } from './engine.mjs'
 verifyEngine()
@@ -141,6 +141,17 @@ execFileSync(
 )
 assert(existsSync(join(data, 'footing.bin')), 'Footing bake failed')
 run('people', data)
+// The cast's own shade, hair normals and the staff aprons.
+// A script error can still exit 0 at --quit-after. Old files may also
+// remain in a reused output folder, so require this run's completion log.
+const bake = spawnSync(exe, ['--headless', '--path', out, '--quit-after', '5', '--script', 'res://people_bake.gd'], { encoding: 'utf8', timeout: 120000 })
+if (bake.error) throw bake.error
+process.stdout.write(bake.stdout)
+process.stderr.write(bake.stderr)
+assert(bake.status === 0 && !bake.stderr.includes('ERROR:'), 'Character bake failed')
+const baked = new Set([...bake.stdout.matchAll(/^BAKED (\S+) /gm)].map((row) => row[1]))
+for (const key of Object.keys(JSON.parse(readFileSync(join(data, 'people-cast.json'))).actors))
+  assert(baked.has(key) && statSync(join(data, `people-${key}.shade.bin`)).size > 0, 'Character bake failed for ' + key)
 run('music', data)
 const notices = [
   'DATA.md',
