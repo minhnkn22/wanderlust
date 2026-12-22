@@ -191,6 +191,8 @@ func capture_all(dir):
 			push_error("Unresolved environment at "+v.id)
 			get_tree().quit(1)
 			return
+		# The mirrors drew once on arrival, before the scenery settled.
+		mirrors.update(game,cabin.visible,0.,true,true,pacific.daylight)
 		for i in 5:
 			if offscreen_capture:
 				await CaptureLab.draw(get_tree())

@@ -270,7 +270,7 @@ The driver controls and seat profiles are original geometry. Tesla's US Model Y 
 
 The following additional [CC0 Poly Haven assets](https://polyhaven.com/license) are processed locally. The horizon lighting is an artistic choice. The photographs were taken elsewhere and do not document Malibu weather.
 
-- [Qwantani Sunset](https://polyhaven.com/a/qwantani_sunset_puresky), [Kloofendal 48d Partly Cloudy](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) and [Kloppenheim 02](https://polyhaven.com/a/kloppenheim_02_puresky) are resampled sky panoramas.
+- [Qwantani Sunset](https://polyhaven.com/a/qwantani_sunset_puresky), [Kloofendal 48d Partly Cloudy](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) and [Kloppenheim 02](https://polyhaven.com/a/kloppenheim_02_puresky) are resampled sky panoramas. The native build uses a lossless copy of the Kloofendal 48d map, rebuilt from the 4K original by `art/pacific/cloud-map.sh`.
 - [Island Tree 01](https://polyhaven.com/a/island_tree_01), [Island Tree 02](https://polyhaven.com/a/island_tree_02), [Jacaranda](https://polyhaven.com/a/jacaranda_tree), [Tree Small 02](https://polyhaven.com/a/tree_small_02), [Wild Rooibos Bush](https://polyhaven.com/a/wild_rooibos_bush) and [Grass Medium 01](https://polyhaven.com/a/grass_medium_01) are rendered to a texture atlas. Species and planting are visual approximations.
 
 ## Nocturne edition

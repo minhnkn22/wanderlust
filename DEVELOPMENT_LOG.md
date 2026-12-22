@@ -1,4 +1,12 @@
 # Wanderlust development log
+## Clear sky and working mirrors · 22 December 2026
+
+The blocky daytime sky came from lossy colour in the cloud map, which the shader reads as thin cloud. The native map is now lossless and matches the CC0 original. The black rear-view mirror was a stale first frame held by the capture harness, not a broken mirror. [Evidence and limits](records/runs/engines/mirror-cloud/README.md). All 15 views passed on Metal. The new `godot/tests/cloud_map.mjs` rejects a lossy map and runs in `npm test`.
+
+Upstream decision: the rule that a saturation-keyed cloud map must be lossless belongs in Atum World beside `set_clouds`. It goes into the next engine change with the café light work. The map itself stays here as Malibu's sky.
+
+Open: identical runs of the Carbon Beach view differ by about 4%. Find the cause before trusting small differences between sessions. No package or installation yet.
+
 ## Landing the stack · 22 December 2026
 
 The owner approved consolidating both draft stacks. Atum World #9 merged to engine main with its history intact, so the pinned revision c0286f0 is now reachable from origin/main and `node godot/engine.mjs landed ../anka-world` passes. The Wanderlust stack was linear, so #51 carries every earlier layer plus the public CI workflow from #29. The superseded drafts close without separate merges. gitleaks scanned both unmerged histories with no findings.

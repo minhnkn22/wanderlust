@@ -5,7 +5,7 @@
   "scripts": {
     "backup:github": "node tools/backup.mjs",
     "test:handling": "node lab/handling.mjs && node lab/vehicleReference.mjs && node lab/chassis.mjs && node lab/vehicleDynamics.mjs && node lab/districtRelief.mjs",
-    "test": "node godot/engine.mjs && node godot/tests/engine.mjs && node lab/release.mjs && npm run test:handling && node lab/central.mjs && node lab/channel.mjs && node lab/coastBands.mjs && node lab/golden.mjs && npm run lab:check && node shoreline.test.mjs && node villas.test.mjs && node sunlight.test.mjs && node actions.test.mjs && node vehicle.test.mjs && node california.test.mjs && node lab/districts.mjs && node check.mjs",
+    "test": "node godot/engine.mjs && node godot/tests/engine.mjs && node godot/tests/cloud_map.mjs && node lab/release.mjs && npm run test:handling && node lab/central.mjs && node lab/channel.mjs && node lab/coastBands.mjs && node lab/golden.mjs && npm run lab:check && node shoreline.test.mjs && node villas.test.mjs && node sunlight.test.mjs && node actions.test.mjs && node vehicle.test.mjs && node california.test.mjs && node lab/districts.mjs && node check.mjs",
     "dev": "vite --host 0.0.0.0",
     "build": "node tools/release.mjs",
     "build:reports": "node lab/coastalReview.mjs && cp lab/vehicles/reference.html dist/vehicles.html && node lab/benchmarks/gallery.mjs && npm run lab:bayside && npm run lab:gold && npm run lab:sun && npm run lab:channel && npm run lab:central && cp -R lab/bushStreet dist/",
