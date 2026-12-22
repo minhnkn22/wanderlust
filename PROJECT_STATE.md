@@ -5,7 +5,7 @@ Branch feat/sharp-picture, stacked on feat/people. The Mac app had drawn one pix
 
 Corrected MacBook offscreen means ranged from 19.6 to 29.0 ms at full quality and 12.1 to 21.9 ms in Economy with other work running. The driver's seat was slowest.
 
-Independent review found a mixed-display sizing and rendering regression. Atum World b845931 fixes it and corrects median and p95. The remote branch still lacks that commit. Re-pin before shipping. The new tiny-window test fails with 6b0871d. All three shards passed with the revised addon in scratch. [Review evidence](records/runs/engines/sharp-picture/README.md#independent-review--23-december).
+Independent review found a mixed-display sizing and rendering regression. Atum World b845931 fixes it and corrects median and p95. It is published and pinned here. A clean build with the signed Mac export passed the native suite, 116 npm checks and the 15 views in both tiers. The 0.3.1 package on the MacBook predates the fix, which matters only with a second, ordinary monitor. The next package carries it. [Review evidence](records/runs/engines/sharp-picture/README.md#independent-review--23-december).
 
 Driver's seat, investigation only: a frame averages 23 to 25 ms on the mini and [the tested mirror and cabin changes gave small or inconsistent savings](docs/godot-sharp-picture.md#where-the-drivers-seat-goes). An earlier note here blamed 8 ms on the sun in the mirrors. The timer had counted two frames as one. Atum World's new `lab/pace.gd` fixes that, the two affected tools use it, and the main Retina modes were measured again.
 

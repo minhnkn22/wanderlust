@@ -21,8 +21,8 @@ full resolution. The system is Atum World's
   spatial, 0 is none).
 - On an ordinary screen alone nothing changes. With multiple screens,
   Godot on macOS uses the highest backing scale present at launch even
-  after a move to a less dense screen. The fitting fix is in Atum World
-  b845931 and awaits a new pin. The 0.3.1 package predates that fix.
+  after a move to a less dense screen. The fitting fix
+  is in the pinned Atum World b845931. The 0.3.1 package predates it.
 
 ## Cost on the MacBook Air
 

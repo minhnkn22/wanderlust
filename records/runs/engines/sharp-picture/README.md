@@ -78,3 +78,20 @@ the tiny-window test. Re-pin and repeat the clean build before shipping.
   accepted the staged files. Run `node godot/tests/mac_display.mjs` for
   six positive and negative fixtures. No new export, physical Retina
   test, multi-screen drag, minimize or fullscreen trial in this review.
+
+## Published pin · 23 December
+
+Atum World b845931 is published and pinned. Godot's own source confirms the
+finding: `display_server_macos.mm` scales every window size and position by
+`screen_get_max_scale()`.
+
+- Clean build with `MAC_EXPORT=1`: the new settings guard passed on the staged
+  project, and the export was signed. That zip is a build check only. It was
+  not named, versioned or installed.
+- Native suite: three shards exit 0, including the tiny-window test. The six
+  guard fixtures and 116 of 116 npm checks pass. 9 browser checks are left
+  to CI.
+- 15 of 15 views in full quality and Economy, no errors or fence timeouts.
+- Engine suite exit 0, character maps run separately, `anka_pace` on Metal OK.
+
+Not tested: a real Retina screen beside an ordinary monitor.
