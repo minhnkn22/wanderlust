@@ -1,0 +1,76 @@
+Window light: focused checks, 22 December 2026, Apple M2 Mac mini, Godot 4.7.2.stable.official.ed1daf0bf
+Run against a disposable copy of the generated project of ~/Wanderlust-native/Architecture-aff3cc0 with this branch's scripts, isolated HOME.
+
+$ godot --headless --path PROJECT --script godot/tests/anka_architecture.gd
+Anka architecture passed
+exit 0
+
+$ godot --headless --path PROJECT --script godot/tests/buildings.gd -- --expect-records
+WARNING: Architecture records do not match r64. Run godot/architecture.mjs again.
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] wall (res://buildings.gd:76)
+         [1] run (godot/tests/buildings.gd:181)
+Buildings passed: 8 sections, 1376 runs, 9164 panes, 176 fittings
+exit 0
+(The one warning is the test's own stale-records case.)
+
+$ node godot/tests/architecture.mjs PROJECT
+Architecture records agree with 24 of 25 sections here: 1376 runs, 9164 panes, 176 doors
+Architecture survey passed
+exit 0
+
+$ godot --audio-driver Dummy --path PROJECT --script godot/tests/window_light_metal.gd -- --offscreen   (Metal)
+area  0.5 m  floor 0.3372  rectangle 0.3176  ratio 1.06
+area  1.0 m  floor 0.2051  rectangle 0.1901  ratio 1.08
+area  2.0 m  floor 0.0762  rectangle 0.0711  ratio 1.07
+area  3.0 m  floor 0.0319  rectangle 0.0308  ratio 1.04
+area  4.0 m  floor 0.0160  rectangle 0.0153  ratio 1.04
+area  6.0 m  floor 0.0052  rectangle 0.0052  ratio 0.99
+spot  0.5 m  floor 0.3613  rectangle 0.3176  ratio 1.14
+spot  1.0 m  floor 0.2159  rectangle 0.1901  ratio 1.14
+spot  2.0 m  floor 0.0723  rectangle 0.0711  ratio 1.02
+spot  3.0 m  floor 0.0296  rectangle 0.0308  ratio 0.96
+spot  4.0 m  floor 0.0152  rectangle 0.0153  ratio 0.99
+spot  6.0 m  floor 0.0056  rectangle 0.0052  ratio 1.08
+Window light matches its rectangle
+exit 0
+
+$ python3 godot/tests/window_light_pixels.py BEFORE AFTER OFF
+exit 0 (output in pixels.txt)
+
+$ node godot/engine.mjs   (pin check: expected to fail until the addon changes land upstream)
+AssertionError [ERR_ASSERTION]: Engine snapshot changed. Contribute upstream, then refresh the pin.
++   'architecture/README.md': '83a82ca3b775e6ec22e99dfa061caa7a258e3580361e426d9933d37966498a64',
++   'architecture/entry_lights.gd': 'ef388e0c202c9435a0381d38cd5d22576aca050fe6057d95a1ce52cf4892cb2d',
+-   'architecture/README.md': '3015fdb4c11b1dad6158b11fb0fa97776271bb0c8d49f04781b9ec7799709802',
+-   'architecture/entry_lights.gd': '6a6a814e61549bb62ecdb8078b4613428b9da6ef225198720ae5a6bf5df0a5b2',
++   'architecture/window_light.gd': 'fd9028864762e74a350077dc43d828d68a33b669c951ab351e4073a14faa9e00',
+exit 1
+
+$ full native headless suite (godot/check.mjs with the pin step left out) on PROJECT
+467 log lines, last: Independent mirror preference and trip snapshot true
+exit 0
+
+$ browser regression (the steps of `npm test`, pin step left out, each run to its end)
+123 steps, 114 passed, 0 failed on their own account.
+9 could not start: the Playwright browser build this dependency tree asks for
+(chromium_headless_shell-1259) is not installed on this machine, and none was downloaded:
+node lab/bayLandmarks.mjs, node lab/cliffLight.mjs, node lab/hands.test.mjs,
+node lab/cabinHands.test.mjs, node lab/gearHands.mjs, node lab/getOut.mjs,
+node california.test.mjs, node lab/districts.mjs, node check.mjs
+Dependencies were borrowed from the main checkout by a temporary link, since removed. src/ is untouched.
+
+$ npm run build
+exit 0
+
+Faults put in on purpose, one at a time, each run against anka_architecture.gd and buildings.gd:
+flux without pi                                  exit 1
+lights facing inward                             exit 1
+levels ignored                                   exit 1
+dark panes lit                                   exit 1
+rooms follow the entrance level, not the glass   exit 1
+faces with no room kept                          exit 1   (only after the test was given a no-width face of seed 0.99)
+unchanged                                        exit 0
+
+Capture runs (before, after, switched off, economy before, economy after, 49-pose evidence sets): 0 errors, 0 warnings each.

@@ -30,7 +30,22 @@
     "glow": 9.0,
     "fade_begin": 85.0,
     "fade_length": 35.0,
-    "dusk": [0.25, 0.7]
+    "dusk": [0.25, 0.7],
+    "shadow_range": 30.0
+  },
+  "windows": {
+    "note": "rooms: python3 godot/tests/room_radiance.py --rows, reduced to two steps. godot/tests/window_light_metal.gd checks the light against the rectangle. The rest is invented.",
+    "rooms": [
+      {"above": 0.52, "radiance": [0.21, 0.118, 0.059]},
+      {"above": 0.54, "radiance": [0.29, 0.152, 0.063]}
+    ],
+    "kind": "spot",
+    "reach": 8.0,
+    "max_span": 6.5,
+    "levels": 2,
+    "fade_begin": 45.0,
+    "fade_length": 15.0,
+    "shadow_range": 0.0
   },
   "plaster": {
     "joint_spacing": 3.6,

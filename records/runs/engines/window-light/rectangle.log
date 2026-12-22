@@ -1,0 +1,16 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 (Apple8)
+
+area  0.5 m  floor 0.3372  rectangle 0.3176  ratio 1.06
+area  1.0 m  floor 0.2051  rectangle 0.1901  ratio 1.08
+area  2.0 m  floor 0.0762  rectangle 0.0711  ratio 1.07
+area  3.0 m  floor 0.0319  rectangle 0.0308  ratio 1.04
+area  4.0 m  floor 0.0160  rectangle 0.0153  ratio 1.04
+area  6.0 m  floor 0.0052  rectangle 0.0052  ratio 0.99
+spot  0.5 m  floor 0.3613  rectangle 0.3176  ratio 1.14
+spot  1.0 m  floor 0.2159  rectangle 0.1901  ratio 1.14
+spot  2.0 m  floor 0.0723  rectangle 0.0711  ratio 1.02
+spot  3.0 m  floor 0.0296  rectangle 0.0308  ratio 0.96
+spot  4.0 m  floor 0.0152  rectangle 0.0153  ratio 0.99
+spot  6.0 m  floor 0.0056  rectangle 0.0052  ratio 1.08
+Window light matches its rectangle

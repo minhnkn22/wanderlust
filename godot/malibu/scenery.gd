@@ -168,6 +168,8 @@ func prepare_meshes(state: GLTFState):
 			var seeds := PackedColorArray()
 			faces[Mesh.ARRAY_TEX_UV] = preload("res://openings.gd").layout(faces[Mesh.ARRAY_VERTEX], seeds)
 			faces[Mesh.ARRAY_COLOR] = seeds
+			# The same rooms tell the buildings which windows light the street.
+			if buildings and _section: buildings.glass(_id, faces[Mesh.ARRAY_VERTEX], seeds, faces[Mesh.ARRAY_TEX_UV])
 			mesh.clear()
 			mesh.add_surface(Mesh.PRIMITIVE_TRIANGLES, faces, [], {}, mat)
 			continue
