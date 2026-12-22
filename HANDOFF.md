@@ -1,4 +1,8 @@
 # Handoff · people and reference region
+## Clear sky and working mirrors · 22 December 2026
+
+Branch fix/mirror-and-clouds. The native cloud map is lossless and captures refresh mirrors after settling. [Evidence](records/runs/engines/mirror-cloud/README.md). Next: café and canopy bounced light, the capture repeatability gap at Carbon Beach, and the MacBook test once that machine is idle with disk space.
+
 ## Landing · 22 December 2026
 
 Atum World #9 merged. The pin c0286f0 is on engine main. Wanderlust #51 consolidates the full game stack and the CI workflow from #29. Branch new work from main. Opus leads the visual pass, with Astra reviewing assembled batches. Next: M3 on the MacBook Air, the black parked mirror, the blocky sky above the pier, then café bounced light and materials, then people. See the [development log](DEVELOPMENT_LOG.md).
