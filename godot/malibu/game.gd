@@ -364,7 +364,7 @@ func board():
 			return
 		# Earlier v1 trips can be parked where the door has no room to swing.
 		# Keep their immediate entry so the player is never locked out.
-		if not door_clear(door):
+		if motion.cramped or not door_clear(door):
 			motion = null
 		driving = true
 		view = 0

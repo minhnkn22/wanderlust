@@ -23,7 +23,7 @@ func run():
 		assert(not g.assist and g.driving and absf(g.station-g.route.destinations[dest].s)<.7)
 		print(dest," parked ",g.car.position*site)
 		g.press(KEY_F)
-		for i in 240:g.step(1./60.)
+		for i in 320:g.step(1./60.)
 		assert(not g.driving and not g.boarding)
 		print("Exit ",g.feet*site," driving ",g.driving)
 		var track=load("res://sand_tracks.gd").new()

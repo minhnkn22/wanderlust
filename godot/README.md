@@ -60,7 +60,7 @@ The first drive test renders every half second of simulation and checks arrival.
 
 The build now bakes `data/footing.bin` from the section meshes so a walker stands on the drawn slab, kerb and shoulder. The standard runner adds `locomotion`, `avatars`, `lamp_glow` and `footing`: frame rates from 30 to 144 fps, real key events, both avatars, kerb, sand and a moved footing grid. Windowed measurements use `motion_trial.gd` and `walker_stills.gd`. See [motion, ground contact and street light](../docs/godot-motion-feel.md).
 
-[Boarding checks and captures](../docs/godot-boarding.md) require regenerated people data, including people-boarding.json. The standard runner now checks the imported player skin against the moving door and roof at both stops.
+[Boarding checks and captures](../docs/godot-boarding.md) require regenerated people data, including people-boarding.json. The standard runner now checks the imported player skin against the moving door and roof at both stops. It also checks that planted shoes stay put, the left hand stays on the door and no clip jumps into the next. The choreography is `people/boarding.json` and the captured clips are in `people/motion`.
 
 The next native candidate builds [turn indicators and passing](../docs/godot-traffic.md), [two-phase surf and backwash](../docs/godot-shore.md) and the [cold-brew pickup](../docs/godot-counter.md) on the same corridor. Rebuild older scenery caches to include the traffic body surface IDs. The native check runner now includes the 80-approach matrix and the counter save tests.
 

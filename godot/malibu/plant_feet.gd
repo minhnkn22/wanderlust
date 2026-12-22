@@ -2,7 +2,7 @@ extends RefCounted
 # Local two-link solve on the sampled pose, preserving the shoe orientation.
 # Only correct abrupt ground changes. The captured gait owns flat surfaces.
 static func plant(rig: Skeleton3D, chain: Array, rise: float):
-	if rise < .001: return
+	if absf(rise) < .001: return
 	var thigh:=rig.get_bone_global_pose(chain[0])
 	var shin:=rig.get_bone_global_pose(chain[1])
 	var shoe:=rig.get_bone_global_pose(chain[2])

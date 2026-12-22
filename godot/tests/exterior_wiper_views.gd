@@ -52,7 +52,7 @@ func controls():
 	sync()
 	check(scene.cabin.visible and scene.exterior_wipers.drawn == frozen and g.reach == 1, "Sill")
 	g.press(KEY_F)
-	for i in 300:
+	for i in 480:
 		g.step(DT)
 		sync()
 		if i == 0: check(scene.cabin.visible, "Arm withdrawal")
@@ -69,7 +69,7 @@ func controls():
 	g.press(KEY_E)
 	g.feet = landing
 	g.press(KEY_F)
-	for i in 300: g.step(DT)
+	for i in 480: g.step(DT)
 	sync()
 	check(g.driving and not g.boarding and not scene.lead.visible and g.wipers.rate > 0, "Reentry")
 	if not failed: print("Visible and hidden rigs, first chase frame, pause, sill, exit park, charging and reentry passed")

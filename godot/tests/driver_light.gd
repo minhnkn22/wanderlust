@@ -85,10 +85,10 @@ func run():
 		check(game.boarding != null and game.reach > 0, "withdrawal")
 		await shot("door", false, 98)
 		check(game.boarding != null and game.reach == 0, "door transfer")
-		await shot("foot", false, 240)
+		await shot("foot", false, 330)
 		check(not game.driving and not game.boarding, "on foot")
 		game.press(KEY_F)
-		await shot("outside", false, 310)
+		await shot("outside", false, 480)
 		check(game.driving and not game.boarding and not game.driver_view, "external view")
 		for i in 3: game.press(KEY_C) # Chase, high, bonnet, driver.
 		await shot("return", true)

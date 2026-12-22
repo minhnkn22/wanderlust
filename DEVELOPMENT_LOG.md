@@ -1,4 +1,16 @@
 # Wanderlust development log
+## Getting in and out of the car like a person · 23 December 2026
+
+Branch t3/car-boarding-motion, from feat/sharp-picture. The owner said the motion still looked off. It twisted both legs out together, and getting in was that played backwards. Papers and two public clips show people lead out with the left foot, lean over it, and bring the left foot in last. The native game now does that, with [separate clips for each way](docs/godot-boarding.md) built on captured MIT motion. Exit takes 4.2 s and entry 4.8 s, up from 2.48 s, close to the footage. [Before and after](records/runs/engines/boarding-motion/README.md).
+
+The car's opening is data in `lab/vehicles/juniper.json` and the choreography is data in `godot/people/boarding.json`. A changed car baked for both characters without code changes. A real second car will still need its own keys.
+
+The boarding test now also checks planted shoes, the left hand on the door, jumps between clips and skin through the car side. The last two caught real faults, now fixed: a 7 cm drop at the start of entry from a leftover body scale in the bake, and a right leg that cut through the rear door for about 0.15 s. Seven other tests wait longer because the motion is longer.
+
+Checks: native suite in three shards. 114 of the 125 `npm test` commands pass. The other 11 need a Playwright browser this Mac does not have and were not run. Not packaged, not pushed.
+
+Upstream: nothing yet. The solver, clip converter, opening data and ground correction are candidates once a second vehicle uses them. Open: fingers touch but do not wrap the handle, pf's right hand floats near the wheel late in entry, pm bows low getting in, and the browser game keeps the old motion. Next: the owner plays it, then a Mac package.
+
 ## Sharp picture on Retina, and a new MacBook build · 23 December 2026
 
 Branch feat/sharp-picture, stacked on feat/people. The Mac app had drawn one pixel for every four on a Retina screen. It now [fills the panel](docs/godot-sharp-picture.md) with MetalFX for an additional 1.8 to 3.5 ms in four full-quality views, through Atum World's new `display/` module. M3 0.3.1 with the café light, people and this work is installed on the MacBook beside M2. [Evidence](records/runs/engines/sharp-picture/README.md).

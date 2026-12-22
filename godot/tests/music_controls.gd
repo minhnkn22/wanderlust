@@ -34,7 +34,7 @@ func tap(code: Key, physical_only := false):
 func board(enter: bool):
 	tap(KEY_F)
 	check(g.boarding != null and g.driving == enter, "Door transition")
-	for i in 300:
+	for i in 480:
 		if not g.boarding: break
 		g.step(1.0 / 60)
 	check(g.boarding == null and g.driving == enter, "Complete boarding")

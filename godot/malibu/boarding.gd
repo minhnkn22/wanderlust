@@ -3,6 +3,7 @@ extends RefCounted
 # One simulation clock. The trip already owns its final state, so saving or
 # skipping a transfer cannot replay an interaction or create a second cup.
 const ALIGN := 0.44
+const Plant = preload("plant_feet.gd")
 var clip: Dictionary
 var enter: bool
 var elapsed := 0.0
@@ -20,27 +21,27 @@ var step := 0.0
 var pivot_phase := 0.0
 var pivot_angle := 0.0
 
-# Move through the same measured contact poses at different rates. Exiting
-# takes weight on the leading foot, entering settles onto the cushion.
-func pose_time(t: float) -> float:
-	var anchor:=.39 if enter else .56
-	var accent:=.026 if enter else .021
-	var pose:=1.-t if enter else t
-	var free:=smoothstep(.16,.32,pose)*(1.-smoothstep(.6,.735,pose))
-	return t+accent*sin(TAU*(t-anchor))*sin(PI*t)*free
-
 var fraction := 0.0
 var point: Vector3
+var across := 0.0
 var yaw: float
 var stand: float
 var opening: float
 var approaching := false
 var ground := NAN
+# The street beside the car measured from the plane the car stands on.
+var fall := 0.0
+var contact: Dictionary
+# No room to stand at the handle, only at the old landing.
+var cramped := false
 
 
 func _init(game, data: Dictionary):
-	clip = data
 	enter = not game.driving
+	# Two clips, each with its own clock. Getting out is not getting in
+	# played backwards.
+	clip = data.enter if enter else data.exit
+	contact = data.contact.enter if enter else data.contact.exit
 	initial = game.facing - game.car.rotation.y
 	cockpit = game.driver_view
 	first = cockpit or game.first_person
@@ -59,6 +60,13 @@ func _init(game, data: Dictionary):
 # Same candidates and 16 cm samples as boarding.js, checked against the
 # native car envelope, world contacts and live traffic.
 func plan(game, landing: Vector3) -> bool:
+	var handle: Vector3 = game.car.transform * Vector3(clip.from[0], 0, clip.from[1])
+	handle.y = landing.y
+	cramped = not route_to(game, handle)
+	return not cramped or route_to(game, landing)
+
+
+func route_to(game, landing: Vector3) -> bool:
 	var start: Vector3 = game.feet
 	start.y = landing.y
 	var options := [[start, landing]]
@@ -116,14 +124,14 @@ func advance(game, dt: float) -> bool:
 	elapsed += dt
 	var pre := span + ALIGN if enter else 0.0
 	step = clampf((elapsed - pre) / clip.duration, 0, 1)
-	var progress:=pose_time(step)
-	fraction = 1.0 - progress if enter else progress
+	fraction = step
 	var index: float = fraction * (clip.frames.size()-1)
 	var i := mini(floori(index), clip.frames.size()-2)
 	var a: Array = clip.frames[i]
 	var b: Array = clip.frames[i+1]
 	var t := index - i
 	point = game.car.transform * Vector3(lerpf(a[0], b[0], t), 0, lerpf(a[1], b[1], t))
+	across = lerpf(a[0], b[0], t)
 	yaw = lerpf(a[2], b[2], t)
 	stand = lerpf(a[3], b[3], t)
 	opening = lerpf(a[4], b[4], t)
@@ -142,14 +150,40 @@ func advance(game, dt: float) -> bool:
 		pivot_phase=clampf((elapsed-clip.duration)/ALIGN,0.,1.)
 		pivot_angle=angle_difference(yaw,game.facing-game.car.rotation.y)
 		yaw = lerp_angle(yaw, game.facing-game.car.rotation.y, smoothstep(clip.duration, clip.duration+ALIGN, elapsed))
-	point.y = lerpf(seat, floor_under(game, dt), stand)
+	fall = floor_under(game, dt) - seat
+	point.y = seat + fall * stand
 	return elapsed >= span + ALIGN + clip.duration
+
+
+# The clips are baked on level ground. Beside a kerb or a camber the body
+# stands higher or lower than the car, so give each shoe back to the surface
+# under it and each working hand back to the part of the car it holds.
+func settle(rig: Skeleton3D, body: Node3D, legs: Array) -> void:
+	if absf(fall) < .004 or approaching: return
+	var car := body.global_transform * Transform3D(Basis(Vector3.UP, PI + yaw), Vector3.ZERO).affine_inverse()
+	var ahead := rig.global_basis.inverse() * body.global_basis.z
+	for names in legs:
+		var foot := rig.find_bone(names[2])
+		var x := (rig.to_global(rig.get_bone_global_pose(foot).origin) - body.global_position).dot(car.basis.x.normalized()) + across
+		var outside := 1.0 - smoothstep(-1.0, -.72, x)
+		Plant.plant(rig, [rig.find_bone(names[0]), rig.find_bone(names[1]), foot, ahead], fall * (outside - stand))
+	var t: float = fraction * clip.duration
+	for side in ["left", "right"]:
+		var hold := 0.0
+		for row in contact[side]:
+			hold = maxf(hold, smoothstep(row.t[0], row.t[1] + .001, t) * (1.0 - smoothstep(row.t[2], row.t[3] + .001, t)))
+		var chain := ["UpperArm", "Forearm", "Hand"].map(func(part): return rig.find_bone("Bip01_" + side[0].to_upper() + "_" + part))
+		var shoulder := rig.get_bone_global_pose(chain[0]).origin
+		var elbow := rig.get_bone_global_pose(chain[1]).origin - shoulder
+		var wrist := rig.get_bone_global_pose(chain[2]).origin - shoulder
+		chain.append(elbow.slide(wrist.normalized()).normalized())
+		Plant.plant(rig, chain, -fall * stand * hold)
 
 
 func camera(game) -> void:
 	var cam: Camera3D = game.camera
 	# Follow the shift from seated hips to the standing shoulder.
-	var lift := smoothstep(.42,.79,fraction)
+	var lift := stand
 	var follow: Vector3 = game.car.transform * Vector3(0,1.36+.22*lift,4.27).rotated(Vector3.UP,-1.29+.24*lift)
 	var center: Vector3 = game.car.transform * Vector3(-.78-.45*lift,.83+.21*lift,.12*lift)
 	var start := smoothstep(0,0.64,elapsed)
