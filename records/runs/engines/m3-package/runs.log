@@ -1,0 +1,28 @@
+Mac mini M2 8 GB, 22 December 2026
+std1 exit 0 145s images 15 fence 0 errors 0
+eco1 exit 0 37s images 15 fence 0 errors 0
+std2 exit 0 40s images 15 fence 0 errors 0
+eco2 exit 0 26s images 15 fence 0 errors 0
+22:27  up 23:17, 2 users, load averages: 42.68 48.66 31.82
+total = 6144.00M  used = 5184.44M  free = 959.56M  (encrypted)
+22:31  up 23:20, 2 users, load averages: 18.39 39.27 31.61
+cinematic exit 0 images 18 fence 0 Study passed 18 samples
+balanced1 exit 0 images 18 fence 0 Study passed 18 samples
+balanced2 exit 0 images 18 fence 0 Study passed 18 samples
+22:32  up 23:22, 2 users, load averages: 9.25 31.06 29.28
+total = 5120.00M  used = 4019.25M  free = 1100.75M  (encrypted)
+
+MacBook Air M2 16 GB, screen locked
+ 2:28  up 1 day, 14:48, 1 user, load averages: 7.98 6.75 4.25
+std1 exit 0 27s images 15 fence 0 errors 0
+eco1 exit 0 15s images 15 fence 0 errors 0
+std2 exit 0 20s images 15 fence 0 errors 0
+eco2 exit 0 15s images 15 fence 0 errors 0
+ 2:29  up 1 day, 14:50, 1 user, load averages: 3.51 5.66 4.05
+total = 2048.00M  used = 1325.56M  free = 722.44M  (encrypted)
+ 2:32  up 1 day, 14:53, 1 user, load averages: 3.03 4.22 3.74
+cinematic exit 0 images 18 fence 0 Study passed 18 samples
+balanced1 exit 0 images 18 fence 0 Study passed 18 samples
+balanced2 exit 0 images 18 fence 0 Study passed 18 samples
+ 2:35  up 1 day, 14:55, 1 user, load averages: 7.16 7.75 5.44
+total = 2048.00M  used = 1325.56M  free = 722.44M  (encrypted)

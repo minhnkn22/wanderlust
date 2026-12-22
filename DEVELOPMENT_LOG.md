@@ -1,4 +1,10 @@
 # Wanderlust development log
+## M3 on the MacBook and hidden windows · 22 December 2026
+
+The [M3 package](records/runs/engines/m3-package/README.md) is rebuilt with the sky, mirror and room work, tested on both Macs without a Metal timeout in either quality mode, and installed on the MacBook beside M2 with its own saves. Portrait captures then exposed black ground after a [hidden window](records/runs/engines/hidden-window/README.md). The fix is in Atum World on fix/hidden-window, stacked on feat/bounce-light, and pinned here on fix/hidden-window. #10 and #54 wait for the owner's approval.
+
+Next: land the room light, then this fix, then people, starting with the player and barista.
+
 ## Room light at the café · 22 December 2026
 
 Branch feat/cafe-light. The café and its canopy have [bounced light, real lamp levels and an adapting eye](docs/godot-room-light.md). The system is new in Atum World and the café is one data record. The bounced light costs under 1 ms, the 20 lamps about 3 ms indoors on the M2 mini. [Evidence](records/runs/engines/room-light/README.md).
