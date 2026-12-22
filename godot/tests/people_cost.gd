@@ -27,7 +27,9 @@ func run():
 			if mesh.name == "Garment":
 				skins.append([mesh, null, null])
 				continue
-			skins.append([mesh, rich, scene.scenery.landscape.grounded(mesh.mesh.surface_get_material(0))])
+			var standard: StandardMaterial3D = mesh.mesh.surface_get_material(0)
+			people.plain_textures(standard, actor.info)
+			skins.append([mesh, rich, scene.scenery.landscape.grounded(standard)])
 	for place in PLACES:
 		var who: Node3D = people.crew[9 if place == "counter" else 1].root
 		game.preset({"counter": 2, "pier": 4, "street": 3}[place])

@@ -30,14 +30,23 @@ and both members of staff wear a cloth apron with straps and a tie.
 
 ## Fallback
 
-`--economy` keeps standard materials and the painted apron, and does not load
-the bake. The sun's shadow filter goes up one step otherwise, because the
-default leaves its sampling pattern on faces.
+`--economy` and renderers other than Forward+ keep the standard material
+path and painted apron and skip the bake. On Forward+, Economy still uses
+the existing landscape shader to apply outdoor shade to standard materials.
+Only full quality on Forward+ raises the sun's shadow filter one step.
+
+Rebuild the cast for version 2 bakes. A missing map, a missing or outdated
+bake, or a mesh fingerprint mismatch keeps the entire actor on the standard
+path. Only apron wearers tuck the shirt in, even when a guest shares the
+same mesh. Full quality now loads 63 distinct textures with both players
+selected in turn, down from 80. The 17 unused fallback maps would take
+about 63 MiB as RGBA8 with mipmaps, estimated from their dimensions.
 
 ## Another character
 
 Add its atlases to `maps.json`, run the tool, look at every surface map, then
-build. `people.mjs` picks the maps up by name and the bake runs in the build.
+build. `people.mjs` requires the maps listed in each atlas's `size` record.
+The build checks that this run baked every actor, even in a reused folder.
 
 ```sh
 python3 ../anka-world/tools/person_maps.py godot/people/maps.json SOURCE godot/people/maps

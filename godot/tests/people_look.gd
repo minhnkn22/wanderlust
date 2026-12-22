@@ -20,7 +20,9 @@ func _initialize():
 
 
 func run():
-	var plain := OS.get_cmdline_user_args().has("--economy")
+	var args := OS.get_cmdline_user_args()
+	if args.has("--compatibility"): assert(RenderingServer.get_current_rendering_method() == "gl_compatibility")
+	var plain := args.has("--economy") or RenderingServer.get_current_rendering_method() != "forward_plus"
 	for node in [camera, car]: root.add_child(node)
 	camera.position = feet
 	var people = load("res://people.gd").new()
@@ -30,6 +32,7 @@ func run():
 	people.select_avatar("pf")
 	var worst := 0.0
 	var aprons := 0
+	var heads := 0
 	for actor in people.crew + people.actors.values():
 		for mesh in actor.root.find_children("*", "MeshInstance3D", true, false):
 			if not mesh.skin: continue
@@ -43,18 +46,30 @@ func run():
 			assert(error < 25.0, "%s %s: tangents lean %.1f degrees" % [actor.root.name, mesh.name, error])
 			var material: Material = mesh.get_active_material(0)
 			if plain:
-				assert(material is StandardMaterial3D)
+				assert(material is StandardMaterial3D and material.albedo_texture != null)
 				continue
 			assert(material is ShaderMaterial)
 			assert(material.get_shader_parameter("texture_albedo") != null)
 			var arrays: Array = mesh.mesh.surface_get_arrays(0)
 			assert(arrays[Mesh.ARRAY_COLOR].size() == arrays[Mesh.ARRAY_VERTEX].size())
-			if material.shader == preload("res://addons/anka_world/people/person.gd").shader("surface") and material.get_shader_parameter("has_normal") and material.get_shader_parameter("iris") != Vector4.ZERO:
+			if material.resource_name.ends_with("_body") and not actor.get("spec", {}).has("apron"):
+				assert(material.get_shader_parameter("tuck") == 0.0, "Tucked shirt without apron")
+			if material.resource_name.ends_with("_head"):
+				heads += 1
+				assert(material.get_shader_parameter("has_normal"))
+				assert(material.get_shader_parameter("iris") != Vector4.ZERO)
 				# Two eyeballs, found on this face and nowhere else.
 				var eyes := 0
 				for c in arrays[Mesh.ARRAY_COLOR]: eyes += int(c.b > 0.5)
 				assert(eyes > 80 and eyes < 400, "%d eye vertices" % eyes)
 				assert(absf(material.get_shader_parameter("iris").z - 2.8) < 0.3)
+	if not plain:
+		var needed := {}
+		for info in people.catalog.actors.values():
+			for maps in info.maps.values():
+				for file in maps.values(): needed[file] = true
+		assert(people.textures.size() == needed.size(), "Loaded unused fallback textures")
+	assert(heads == (0 if plain else people.crew.size() + people.actors.size()))
 	assert(aprons == (0 if plain else 2), "%d aprons" % aprons)
 	# An awake lid rests on the iris. A person out of sight costs nothing.
 	var face = people.crew[0].face

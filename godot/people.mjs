@@ -1,6 +1,6 @@
 // Node 24. Run from repo root with the project's fixture directory as argv[2].
 import assert from 'node:assert/strict'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { registerHooks } from 'node:module'
 import { join } from 'node:path'
 import { inflateSync } from 'node:zlib'
@@ -8,6 +8,7 @@ import * as T from 'three'
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { boarding, transfer } from './boarding.mjs'
+import recipe from './people/maps.json' with { type: 'json' }
 import facts from '../src/data/rocketbox.json' with { type: 'json' }
 import chapter from '../src/builder/malibu.json' with { type: 'json' }
 import juniper from '../lab/vehicles/juniper.json' with { type: 'json' }
@@ -684,9 +685,10 @@ async function exportActor(key) {
   for (const [part, base] of Object.entries(info.materials)) {
     const maps = (info.maps[part] = { albedo: base.map })
     if (base.normalMap) maps.normal = base.normalMap
-    for (const kind of ['color', 'normal', 'surface', 'flow']) {
-      const file = `${key}_${part}_${kind}.webp`
-      if (!existsSync('godot/people/maps/' + file)) continue
+    const atlas = recipe.atlases.find((row) => row.name === `${key}_${part}`)
+    assert(atlas, 'Missing character atlas for ' + key + ' ' + part)
+    for (const kind of Object.keys(atlas.size)) {
+      const file = `${atlas.name}_${kind}.webp`
       const name = file.replace('.webp', '.map.webp.bin')
       save(name, readFileSync('godot/people/maps/' + file))
       maps[kind === 'color' ? 'albedo' : kind] = name

@@ -30,7 +30,7 @@ func _ready():
 	offscreen_capture = capture and args.has("--offscreen")
 	# The default filter leaves its sampling pattern on skin at the edge of
 	# the sun. One step up costs 0.1 to 0.3 ms on an M2.
-	if not args.has("--economy"):
+	if not args.has("--economy") and RenderingServer.get_current_rendering_method() == "forward_plus":
 		RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM)
 	if offscreen_capture:
 		# Wait until the scene tree is ready before changing viewport.

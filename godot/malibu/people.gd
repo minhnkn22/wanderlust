@@ -5,7 +5,7 @@ var landscape
 var data_path := "res://data/people-"
 const Person := preload("res://addons/anka_world/people/person.gd")
 # Economy keeps the plain materials and the painted apron.
-var plain := OS.get_cmdline_user_args().has("--economy")
+var plain := OS.get_cmdline_user_args().has("--economy") or RenderingServer.get_current_rendering_method() != "forward_plus"
 var catalog: Dictionary
 var actors := {}
 var textures := {}
@@ -89,11 +89,40 @@ func _texture(file: String) -> Texture2D:
 		textures[file] = ImageTexture.create_from_image(image)
 	return textures[file]
 
+# Bind fallback textures only when they will actually be drawn. The cost
+# lab also calls this when it switches back to the standard material.
+func plain_textures(material: StandardMaterial3D, info: Dictionary) -> void:
+	var maps: Dictionary = info.materials[material.resource_name.get_slice("_", 1)]
+	material.albedo_texture = _texture(maps.map)
+	if maps.has("normalMap"):
+		material.normal_enabled = true
+		material.normal_texture = _texture(maps.normalMap)
+
+
 # The baked light of a character, or nothing where the plain look is kept.
-func _shade(key: String, info: Dictionary) -> Dictionary:
+func _shade(key: String, info: Dictionary, root: Node3D, spec: Dictionary) -> Dictionary:
 	var path := data_path + key + ".shade.bin"
 	if plain or not info.has("maps") or not FileAccess.file_exists(path): return {}
-	return FileAccess.open(path, FileAccess.READ).get_var()
+	var file := FileAccess.open(path, FileAccess.READ)
+	var shade = file.get_var() if file else null
+	if not shade is Dictionary or shade.get("version") != 2 or not shade.get("parts") is Dictionary or not shade.get("iris") is Vector4:
+		push_warning("Missing or outdated character shade for " + key)
+		return {}
+	if spec.has("apron") and not shade.has("garment"): return {}
+	# Check the entire actor before replacing any mesh. A stale head or
+	# body also invalidates the iris, scalp normals and fitted garment.
+	var prepared := {}
+	for mesh in root.find_children("*", "MeshInstance3D", true, false):
+		if not mesh.skin: continue
+		var part: String = mesh.mesh.surface_get_material(0).resource_name.get_slice("_", 1)
+		if not shade.parts.get(part) is Dictionary or not info.maps.has(part): return {}
+		for map in info.maps[part].values():
+			if not FileAccess.file_exists(data_path + map): return {}
+		var shaded := Person.shaded(mesh.mesh, shade.parts[part])
+		if shaded == mesh.mesh: return {}
+		prepared[mesh] = shaded
+	for mesh in prepared: mesh.mesh = prepared[mesh]
+	return shade
 
 
 # Skin, hair, eyes and cloth from Atum World, in the light of this place.
@@ -105,7 +134,8 @@ func _dress(root: Node3D, info: Dictionary, shade: Dictionary, spec: Dictionary)
 		for map in info.maps[part]: maps[map] = _texture(info.maps[part][map])
 		var material := Person.material(part == "opacity", maps, shade.iris if part == "head" else Vector4.ZERO)
 		material.resource_name = mesh.mesh.surface_get_material(0).resource_name
-		mesh.mesh = Person.shaded(mesh.mesh, shade.parts[part])
+		# Some guests share a staff mesh. Only tuck the shirt under a real apron.
+		if part == "body" and not spec.has("apron"): material.set_shader_parameter("tuck", 0.0)
 		mesh.set_surface_override_material(0, material)
 		var looks := [material, material.next_pass]
 		if part == "body" and spec.has("apron") and shade.has("garment"):
@@ -131,18 +161,14 @@ func _spawn(key: String, parent: Node3D, spec: Dictionary) -> Dictionary:
 	root.scale = Vector3.ONE * info.scale
 	var head: Array[MeshInstance3D] = []
 	var body_mesh: MeshInstance3D
-	var shade := _shade(key, info)
+	var shade := _shade(key, info, root, spec)
 	for mesh in root.find_children("*", "MeshInstance3D", true, false):
 		if not mesh.skin:
 			continue
 		var material: StandardMaterial3D = mesh.mesh.surface_get_material(0)
 		var part := material.resource_name.get_slice("_", 1)
-		var maps = info.materials[part]
 		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-		material.albedo_texture = _texture(maps.map)
-		if maps.has("normalMap"):
-			material.normal_enabled = true
-			material.normal_texture = _texture(maps.normalMap)
+		if not shade: plain_textures(material, info)
 		if part == "head":
 			material.diffuse_mode = BaseMaterial3D.DIFFUSE_BURLEY
 			material.roughness = .57

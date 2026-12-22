@@ -55,6 +55,7 @@ func run():
 			node = people.crew.filter(func(actor): return actor.spec.name == view.who)[0].root
 			game.feet = node.global_position + node.global_basis.z.normalized() * 1.6
 		people.elapsed = 3.0
+		game.order = "paid" if view.has("serve") else ""
 		game.serve_time = game.counter.serve * (1.0 - view.serve) if view.has("serve") else 0.0
 		# A person is placed on the first pass, so frame them on the next.
 		for i in 45:

@@ -149,6 +149,7 @@ try {
     ['anka_people'],
     ['people_look'],
     ['people_look', '--economy'],
+    ['people_look', '--compatibility'],
     ['expression', '--capture-trial'],
     ['crew_activation', '--capture-trial'],
     ['crew_activation', '--capture-trial', '--waiting'],
@@ -180,6 +181,7 @@ try {
       exe,
       [
         '--headless',
+        ...(args.includes('--compatibility') ? ['--rendering-method', 'gl_compatibility'] : []),
         '--path',
         run,
         '--script',
@@ -192,6 +194,7 @@ try {
     console.log(test, ...args, result.stdout.trim())
     if (result.stderr) console.error(result.stderr)
     assert.equal(result.status, 0)
+    if (test === 'people_look') assert.match(result.stdout, /^People look passed/m)
     if (test === 'world_study') assert.match(result.stdout, /^Study passed 18 samples$/m)
     assert(!/(?:SCRIPT )?ERROR:/.test(result.stderr))
   }
