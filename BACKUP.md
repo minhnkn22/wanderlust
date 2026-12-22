@@ -1,6 +1,6 @@
 # Backup and recovery
 
-The private repository holds the game, editable assets, GIS inputs, reference lab, documentation and test logs. The [Bush Street archive branch](https://github.com/minhnkn22/wanderlust/tree/archive/bush-street-01) holds the playable HTML, historical source archive, recovery script, comparison exports and checksums. No Git LFS client is needed.
+The repository holds the game, editable assets, GIS inputs, reference lab, documentation and test logs. The [Bush Street archive branch](https://github.com/minhnkn22/wanderlust/tree/archive/bush-street-01) holds the playable HTML, historical source archive, recovery script, comparison exports and checksums. No Git LFS client is needed.
 
 ## Restore the game
 
@@ -21,10 +21,12 @@ The reference checksums are also stored in [records/archive/SHA256SUMS](records/
 
 ## Keep the backup current
 
-At each meaningful checkpoint, review the working tree, remove sensitive material from the proposed changes, update the project state and log, run the relevant checks and commit the selected files together. Push the reviewed main branch and compare the remote commit with local HEAD. Preserve any intervening remote work. Never force-push a backup or change the repository's visibility. Use an annotated tag and the separately verified standalone build for a playable milestone. Keep the historical branch intact and separate from main. Never upload browser profiles, secrets or unrelated scratch files.
+At each meaningful checkpoint, review the working tree, remove sensitive material from the proposed changes, update the project state and log, run the relevant checks and commit the selected files together. Push the reviewed main branch and compare the remote commit with local HEAD. Preserve any intervening remote work. Never force-push a backup. Visibility changes require explicit owner direction. Use an annotated tag and the separately verified standalone build for a playable milestone. Keep the historical branch intact and separate from main. Never upload browser profiles, secrets or unrelated scratch files.
 
 ### Checkpoint command
 
-After committing the reviewed milestone, run `npm run backup:github` in a checkout with Git and GitHub CLI access. It verifies the repository identity and private visibility, checks for a clean working tree, and pushes only a fast-forward update to main. It then reads the remote commit back. Use `npm run backup:github -- --check` for read-only verification. If the remote has moved, review and integrate those changes first. The command never stages unreviewed files. No background process is required.
+During public development use reviewed topic branches and pull requests. Everything pushed, including branch history, can be copied. Keep private files out of Git. The backup script deliberately rejects a public destination. Leave this check in place.
+
+Once the repository is private again, after committing the reviewed milestone, run `npm run backup:github` in a checkout with Git and GitHub CLI access. It verifies the repository identity and private visibility, checks for a clean working tree, and pushes only a fast-forward update to main. It then reads the remote commit back. Use `npm run backup:github -- --check` for read-only verification. If the remote has moved, review and integrate those changes first. The command never stages unreviewed files. No background process is required.
 
 For an independent local backup run `git bundle create ../Wanderlust.bundle --all` and `git bundle verify ../Wanderlust.bundle`. A bundle contains Git history. Keep a separate copy of the recovered archive files with the checksums. To restore from the bundle, clone it into a new directory, then set origin to the private HTTPS repository before syncing.

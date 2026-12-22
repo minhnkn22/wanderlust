@@ -1,7 +1,15 @@
 # Wanderlust development log
+## Landing the stack · 22 December 2026
+
+The owner approved consolidating both draft stacks. Atum World #9 merged to engine main with its history intact, so the pinned revision c0286f0 is now reachable from origin/main and `node godot/engine.mjs landed ../anka-world` passes. The Wanderlust stack was linear, so #51 carries every earlier layer plus the public CI workflow from #29. The superseded drafts close without separate merges. gitleaks scanned both unmerged histories with no findings.
+
+Landing is not a release. No app was installed or published. The Balanced Metal timeouts, the opt-in twilight curve and the missing package for the renamed pin remain open. Fable reached 99% of its weekly quota, so the owner approved Opus as visual lead, with Astra reviewing each assembled batch.
+
+Next: test M3 on the 16 GB MacBook Air, then fix the black parked mirror and the blocky sky above the pier. After that improve bounced light and materials at the café, and bring people forward.
+
 ## Atum World · 22 December 2026
 
-[Atum World](docs/atum-world.md) is the physical simulation foundation for Atum. The GitHub repository retained its ID and owner. Its local folder and Godot resource namespace remain unchanged. The candidate pin in godot/atum-world.lock.json is c0286f0 on feat/atum-world. It has not landed on engine main. Standalone and offline pin tests passed. No engine runtime or save data changed.
+[Atum World](docs/atum-world.md) is the physical simulation foundation for Atum. The GitHub repository retained its ID and owner. Its local folder and Godot resource namespace remain unchanged. The candidate pin in godot/atum-world.lock.json is c0286f0 on feat/atum-world. It had not landed on engine main at that point. Standalone and offline pin tests passed. No engine runtime or save data changed.
 
 Every meaningful improvement should become reusable wherever physically appropriate. Use the [shared playbook](https://github.com/anka-ventures-labs/atum-world/blob/c0286f04853ca6a75b6ea1ab93e09b2777006bf9/PLAYBOOK.md). Record upstream work or a local reason and extraction trigger each cycle. This pass returns a manual world-building and contribution workflow. The pack validation evidence stays local to the game.
 
@@ -415,6 +423,12 @@ The burger now tips down from the near side of the bun. Its contact point and th
 Packets and boxes come closer to the knuckles. The last thumb joint stays behind the edge while the pad reaches the far face. The seated box tips toward the player. A tip-only prototype reached through the box, so the lab checks the joint as well. The thin pinch and cigarette slot keep their existing poses.
 
 In Pismo the surfer now takes the upper rail, the lead ends in a moving grip shared with scheduled walkers, and the angler stands close enough to rest on the cap and take the reel crank. The Gardens paddle needed no pose change. On Santa Monica Pier the player's cast now pivots on the lower hand. Across the six game views the largest palm-to-mesh gap was 6 mm. [Views and limits](lab/people.md#19-december-2026--food-and-shore-gear-after-pr-4) and [local checks](records/runs/people/remaining-hands.log). Full regression, release build and independent review stay with the coordinator.
+## Public development CI · 21 December 2026
+
+The first GitHub Actions workflow uses a standard Ubuntu runner on pull requests, pushes to main and manual dispatch. It skips private repositories, uses a read-only token, persists no checkout credentials and uploads no artifacts. The pinned actions set up Node 24. Actionlint and a clean local run passed handling, actions, shoreline, ocean, game data validation and Vite compilation. This is a smoke suite. It does not exercise Metal, browser interaction or the offline release packager.
+
+The private backup script keeps its visibility check. Use feature branches during public development. Return visibility to private at the owner's launch decision. Copies already made can remain public. No license change is included.
+
 ## Engine Lab · native and browser field test
 
 The optional [Bush Street lab](lab/engines/README.md) now runs a timed hotel sweep, lobby walk, downhill drive and animated crowd in Three.js, Godot Web and native Forward+. Its native controller supports a separate hands-on trial. The two M2 sweeps share the time-indexed camera, car, animation and lighting inputs. A native repeat checks sustained performance and the browser reads the resulting JSON. The main game remains in Three.js.

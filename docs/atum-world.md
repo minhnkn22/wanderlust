@@ -96,7 +96,7 @@ passed with all 175 sections. This verifies packaging, not the new sky.
 
 ## Candidate pins and landing order
 
-Engine PR #9 and game PR #51 are drafts. The candidate is on feat/atum-world. Use a published branch for
+Engine PR #9 landed on 22 December 2026 and the pin is reachable from main. For later candidates, use a published branch for
 integration before landing, with the full commit hash and remote branch
 name. The offline verification and the fixture test run at the start of
 npm test. The importer reads local remote-tracking refs, so fetch first.

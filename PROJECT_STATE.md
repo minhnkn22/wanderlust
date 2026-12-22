@@ -1,7 +1,11 @@
 # Wanderlust · Project state
+## Landing · 22 December 2026
+
+Atum World #9 merged. The pin c0286f0 is on engine main. Wanderlust #51 consolidates the full game stack and the CI workflow from #29. Branch new work from main. Opus leads the visual pass, with Astra reviewing assembled batches. Next: M3 on the MacBook Air, the black parked mirror, the blocky sky above the pier, then café bounced light and materials, then people. See the [development log](DEVELOPMENT_LOG.md).
+
 ## Atum World · 22 December 2026
 
-[Atum World](docs/atum-world.md) is the physical simulation foundation for Atum. The GitHub repository retained its ID and owner. Its local folder and Godot resource namespace remain unchanged. The candidate pin in godot/atum-world.lock.json is c0286f0 on feat/atum-world. It has not landed on engine main. Standalone and offline pin tests passed. No engine runtime or save data changed.
+[Atum World](docs/atum-world.md) is the physical simulation foundation for Atum. The GitHub repository retained its ID and owner. Its local folder and Godot resource namespace remain unchanged. The candidate pin in godot/atum-world.lock.json is c0286f0 on feat/atum-world. It landed on engine main on 22 December. Standalone and offline pin tests passed. No engine runtime or save data changed.
 
 Every meaningful improvement should become reusable wherever physically appropriate. Use the [shared playbook](https://github.com/anka-ventures-labs/atum-world/blob/c0286f04853ca6a75b6ea1ab93e09b2777006bf9/PLAYBOOK.md). Record upstream work or a local reason and extraction trigger each cycle. This pass returns a manual world-building and contribution workflow. The pack validation evidence stays local to the game.
 
@@ -125,7 +129,7 @@ Godot is the chosen foundation. The first material and light pass runs on the ex
 - **Current playable milestone — Malibu One in progress**
 - **Baseline tag — `bush-street-01`**
 - **Historical files — [archive/bush-street-01](https://github.com/minhnkn22/wanderlust/tree/archive/bush-street-01)**
-- **Home — [minhnkn22/wanderlust](https://github.com/minhnkn22/wanderlust) · private**
+- **Home — [minhnkn22/wanderlust](https://github.com/minhnkn22/wanderlust) · public during development**
 
 ## Native Malibu One trial
 
