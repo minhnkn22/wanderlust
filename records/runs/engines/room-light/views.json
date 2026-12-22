@@ -1,7 +1,7 @@
 {
   "15444-14-normal-driver": {
     "buildings": {
-      "build_ms": 376.254,
+      "build_ms": 379.106,
       "fittings": 176,
       "lights": 149,
       "lit": 0,
@@ -26,7 +26,7 @@
       "mask_surfaces": 1809,
       "plant_cells": 1378,
       "plant_draws": 5700,
-      "plant_ms": 378.422,
+      "plant_ms": 382.786,
       "plants": 136421
     },
     "fov": 67.0,
@@ -35,7 +35,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0,
-        "mean_y": 85.7220486111111,
+        "mean_y": 85.7194270833333,
         "p50_y": 80,
         "p5_y": 16,
         "p95_y": 193,
@@ -72,7 +72,7 @@
     "rain": 0.0,
     "shore": {
       "access": 2,
-      "bake_ms": 32.936,
+      "bake_ms": 34.586,
       "baked": true,
       "berm_m": 2.2,
       "deposit_each": {
@@ -128,7 +128,7 @@
   },
   "15444-14-normal-walk": {
     "buildings": {
-      "build_ms": 376.254,
+      "build_ms": 379.106,
       "fittings": 176,
       "lights": 149,
       "lit": 0,
@@ -153,7 +153,7 @@
       "mask_surfaces": 1809,
       "plant_cells": 1378,
       "plant_draws": 5700,
-      "plant_ms": 378.422,
+      "plant_ms": 382.786,
       "plants": 136421
     },
     "fov": 69.0,
@@ -162,7 +162,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0,
-        "mean_y": 77.2115972222222,
+        "mean_y": 77.1683680555556,
         "p50_y": 62,
         "p5_y": 9,
         "p95_y": 164,
@@ -199,7 +199,7 @@
     "rain": 0.0,
     "shore": {
       "access": 2,
-      "bake_ms": 32.936,
+      "bake_ms": 34.586,
       "baked": true,
       "berm_m": 2.2,
       "deposit_each": {
@@ -255,7 +255,7 @@
   },
   "15444-21-normal-driver": {
     "buildings": {
-      "build_ms": 376.254,
+      "build_ms": 379.106,
       "fittings": 176,
       "lights": 149,
       "lit": 60,
@@ -280,16 +280,16 @@
       "mask_surfaces": 1809,
       "plant_cells": 1378,
       "plant_draws": 5700,
-      "plant_ms": 378.422,
+      "plant_ms": 382.786,
       "plants": 136421
     },
     "fov": 67.0,
     "hour": 21.0,
     "lab": {
       "display": {
-        "black_fraction": 0.01046875,
+        "black_fraction": 0.0108854166666667,
         "channel_clip_fraction": 0.0,
-        "mean_y": 23.9665625,
+        "mean_y": 23.9540972222222,
         "p50_y": 15,
         "p5_y": 1,
         "p95_y": 76,
@@ -326,7 +326,7 @@
     "rain": 0.0,
     "shore": {
       "access": 2,
-      "bake_ms": 32.936,
+      "bake_ms": 34.586,
       "baked": true,
       "berm_m": 2.2,
       "deposit_each": {
@@ -382,7 +382,7 @@
   },
   "15444-21-normal-walk": {
     "buildings": {
-      "build_ms": 376.254,
+      "build_ms": 379.106,
       "fittings": 176,
       "lights": 149,
       "lit": 60,
@@ -407,17 +407,17 @@
       "mask_surfaces": 1809,
       "plant_cells": 1378,
       "plant_draws": 5700,
-      "plant_ms": 378.422,
+      "plant_ms": 382.786,
       "plants": 136421
     },
     "fov": 69.0,
     "hour": 21.0,
     "lab": {
       "display": {
-        "black_fraction": 0.041875,
+        "black_fraction": 0.0439583333333333,
         "channel_clip_fraction": 0.0,
-        "mean_y": 48.6191840277778,
-        "p50_y": 45,
+        "mean_y": 48.47625,
+        "p50_y": 44,
         "p5_y": 1,
         "p95_y": 112,
         "samples": 57600
@@ -453,7 +453,7 @@
     "rain": 0.0,
     "shore": {
       "access": 2,
-      "bake_ms": 32.936,
+      "bake_ms": 34.586,
       "baked": true,
       "berm_m": 2.2,
       "deposit_each": {
@@ -509,7 +509,7 @@
   },
   "bench": {
     "buildings": {
-      "build_ms": 376.254,
+      "build_ms": 379.106,
       "fittings": 176,
       "lights": 149,
       "lit": 0,
@@ -534,7 +534,7 @@
       "mask_surfaces": 1809,
       "plant_cells": 1378,
       "plant_draws": 5700,
-      "plant_ms": 378.422,
+      "plant_ms": 382.786,
       "plants": 136421
     },
     "fov": 59.0,
@@ -543,7 +543,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0,
-        "mean_y": 85.8735069444444,
+        "mean_y": 85.8731597222222,
         "p50_y": 77,
         "p5_y": 7,
         "p95_y": 193,
@@ -580,7 +580,7 @@
     "rain": 0.0,
     "shore": {
       "access": 2,
-      "bake_ms": 32.936,
+      "bake_ms": 34.586,
       "baked": true,
       "berm_m": 2.2,
       "deposit_each": {
@@ -636,7 +636,7 @@
   },
   "boardwalk": {
     "buildings": {
-      "build_ms": 376.254,
+      "build_ms": 379.106,
       "fittings": 176,
       "lights": 149,
       "lit": 0,
@@ -661,7 +661,7 @@
       "mask_surfaces": 1809,
       "plant_cells": 1378,
       "plant_draws": 5700,
-      "plant_ms": 378.422,
+      "plant_ms": 382.786,
       "plants": 136421
     },
     "fov": 59.0,
@@ -707,7 +707,7 @@
     "rain": 0.0,
     "shore": {
       "access": 2,
-      "bake_ms": 32.936,
+      "bake_ms": 34.586,
       "baked": true,
       "berm_m": 2.2,
       "deposit_each": {
@@ -763,7 +763,7 @@
   },
   "carbon": {
     "buildings": {
-      "build_ms": 376.254,
+      "build_ms": 379.106,
       "fittings": 176,
       "lights": 149,
       "lit": 0,
@@ -788,7 +788,7 @@
       "mask_surfaces": 1809,
       "plant_cells": 1378,
       "plant_draws": 5700,
-      "plant_ms": 378.422,
+      "plant_ms": 382.786,
       "plants": 136421
     },
     "fov": 54.0,
@@ -797,7 +797,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0,
-        "mean_y": 129.1059375,
+        "mean_y": 129.095746527778,
         "p50_y": 136,
         "p5_y": 42,
         "p95_y": 183,
@@ -834,7 +834,7 @@
     "rain": 0.0,
     "shore": {
       "access": 2,
-      "bake_ms": 32.936,
+      "bake_ms": 34.586,
       "baked": true,
       "berm_m": 2.2,
       "deposit_each": {
@@ -890,7 +890,7 @@
   },
   "charger": {
     "buildings": {
-      "build_ms": 376.254,
+      "build_ms": 379.106,
       "fittings": 176,
       "lights": 149,
       "lit": 0,
@@ -915,7 +915,7 @@
       "mask_surfaces": 1809,
       "plant_cells": 1378,
       "plant_draws": 5700,
-      "plant_ms": 378.422,
+      "plant_ms": 382.786,
       "plants": 136421
     },
     "fov": 62.0,
@@ -924,7 +924,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0,
-        "mean_y": 92.57375,
+        "mean_y": 92.4900173611111,
         "p50_y": 71,
         "p5_y": 6,
         "p95_y": 226,
@@ -961,7 +961,7 @@
     "rain": 0.0,
     "shore": {
       "access": 2,
-      "bake_ms": 32.936,
+      "bake_ms": 34.586,
       "baked": true,
       "berm_m": 2.2,
       "deposit_each": {
@@ -1017,7 +1017,7 @@
   },
   "coast": {
     "buildings": {
-      "build_ms": 376.254,
+      "build_ms": 379.106,
       "fittings": 176,
       "lights": 149,
       "lit": 0,
@@ -1042,7 +1042,7 @@
       "mask_surfaces": 1809,
       "plant_cells": 1378,
       "plant_draws": 5700,
-      "plant_ms": 378.422,
+      "plant_ms": 382.786,
       "plants": 136421
     },
     "fov": 61.0,
@@ -1051,7 +1051,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0,
-        "mean_y": 129.575225694444,
+        "mean_y": 129.574913194444,
         "p50_y": 126,
         "p5_y": 38,
         "p95_y": 213,
@@ -1088,7 +1088,7 @@
     "rain": 0.0,
     "shore": {
       "access": 2,
-      "bake_ms": 32.936,
+      "bake_ms": 34.586,
       "baked": true,
       "berm_m": 2.2,
       "deposit_each": {
@@ -1144,7 +1144,7 @@
   },
   "forecourt": {
     "buildings": {
-      "build_ms": 376.254,
+      "build_ms": 379.106,
       "fittings": 176,
       "lights": 149,
       "lit": 0,
@@ -1169,7 +1169,7 @@
       "mask_surfaces": 1809,
       "plant_cells": 1378,
       "plant_draws": 5700,
-      "plant_ms": 378.422,
+      "plant_ms": 382.786,
       "plants": 136421
     },
     "fov": 60.0,
@@ -1178,7 +1178,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0,
-        "mean_y": 123.612274305556,
+        "mean_y": 123.611145833333,
         "p50_y": 124,
         "p5_y": 60,
         "p95_y": 181,
@@ -1215,7 +1215,7 @@
     "rain": 0.0,
     "shore": {
       "access": 2,
-      "bake_ms": 32.936,
+      "bake_ms": 34.586,
       "baked": true,
       "berm_m": 2.2,
       "deposit_each": {
@@ -1271,7 +1271,7 @@
   },
   "front": {
     "buildings": {
-      "build_ms": 376.254,
+      "build_ms": 379.106,
       "fittings": 176,
       "lights": 149,
       "lit": 0,
@@ -1296,7 +1296,7 @@
       "mask_surfaces": 1809,
       "plant_cells": 1378,
       "plant_draws": 5700,
-      "plant_ms": 378.422,
+      "plant_ms": 382.786,
       "plants": 136421
     },
     "fov": 64.0,
@@ -1305,7 +1305,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0000868055555555556,
-        "mean_y": 75.0430034722222,
+        "mean_y": 75.0073611111111,
         "p50_y": 55,
         "p5_y": 12,
         "p95_y": 217,
@@ -1342,7 +1342,7 @@
     "rain": 0.0,
     "shore": {
       "access": 2,
-      "bake_ms": 32.936,
+      "bake_ms": 34.586,
       "baked": true,
       "berm_m": 2.2,
       "deposit_each": {
@@ -1398,7 +1398,7 @@
   },
   "inside": {
     "buildings": {
-      "build_ms": 376.254,
+      "build_ms": 379.106,
       "fittings": 176,
       "lights": 149,
       "lit": 0,
@@ -1423,7 +1423,7 @@
       "mask_surfaces": 1809,
       "plant_cells": 1378,
       "plant_draws": 5700,
-      "plant_ms": 378.422,
+      "plant_ms": 382.786,
       "plants": 136421
     },
     "fov": 68.0,
@@ -1432,7 +1432,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0,
-        "mean_y": 51.2588194444444,
+        "mean_y": 51.24765625,
         "p50_y": 36,
         "p5_y": 13,
         "p95_y": 140,
@@ -1469,7 +1469,7 @@
     "rain": 0.0,
     "shore": {
       "access": 2,
-      "bake_ms": 32.936,
+      "bake_ms": 34.586,
       "baked": true,
       "berm_m": 2.2,
       "deposit_each": {
@@ -1525,7 +1525,7 @@
   },
   "pier": {
     "buildings": {
-      "build_ms": 376.254,
+      "build_ms": 379.106,
       "fittings": 176,
       "lights": 149,
       "lit": 0,
@@ -1550,7 +1550,7 @@
       "mask_surfaces": 1809,
       "plant_cells": 1378,
       "plant_draws": 5700,
-      "plant_ms": 378.422,
+      "plant_ms": 382.786,
       "plants": 136421
     },
     "fov": 54.0,
@@ -1559,7 +1559,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0,
-        "mean_y": 114.976197916667,
+        "mean_y": 114.977777777778,
         "p50_y": 110,
         "p5_y": 56,
         "p95_y": 169,
@@ -1596,7 +1596,7 @@
     "rain": 0.0,
     "shore": {
       "access": 2,
-      "bake_ms": 32.936,
+      "bake_ms": 34.586,
       "baked": true,
       "berm_m": 2.2,
       "deposit_each": {
@@ -1652,7 +1652,7 @@
   },
   "rain": {
     "buildings": {
-      "build_ms": 376.254,
+      "build_ms": 379.106,
       "fittings": 176,
       "lights": 149,
       "lit": 0,
@@ -1677,7 +1677,7 @@
       "mask_surfaces": 1809,
       "plant_cells": 1378,
       "plant_draws": 5700,
-      "plant_ms": 378.422,
+      "plant_ms": 382.786,
       "plants": 136421
     },
     "fov": 61.0,
@@ -1686,7 +1686,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0,
-        "mean_y": 91.2904166666667,
+        "mean_y": 91.2914409722222,
         "p50_y": 81,
         "p5_y": 27,
         "p95_y": 181,
@@ -1723,7 +1723,7 @@
     "rain": 1.0,
     "shore": {
       "access": 2,
-      "bake_ms": 32.936,
+      "bake_ms": 34.586,
       "baked": true,
       "berm_m": 2.2,
       "deposit_each": {
@@ -1779,7 +1779,7 @@
   },
   "wheel": {
     "buildings": {
-      "build_ms": 376.254,
+      "build_ms": 379.106,
       "fittings": 176,
       "lights": 149,
       "lit": 0,
@@ -1804,7 +1804,7 @@
       "mask_surfaces": 1809,
       "plant_cells": 1378,
       "plant_draws": 5700,
-      "plant_ms": 378.422,
+      "plant_ms": 382.786,
       "plants": 136421
     },
     "fov": 66.0,
@@ -1813,7 +1813,7 @@
       "display": {
         "black_fraction": 0.0,
         "channel_clip_fraction": 0.0,
-        "mean_y": 76.7989930555556,
+        "mean_y": 76.7985763888889,
         "p50_y": 62,
         "p5_y": 12,
         "p95_y": 190,
@@ -1850,7 +1850,7 @@
     "rain": 0.0,
     "shore": {
       "access": 2,
-      "bake_ms": 32.936,
+      "bake_ms": 34.586,
       "baked": true,
       "berm_m": 2.2,
       "deposit_each": {

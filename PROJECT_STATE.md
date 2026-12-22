@@ -3,7 +3,7 @@
 
 Branch feat/cafe-light. The café and its canopy have [bounced light, real lamp levels and an adapting eye](docs/godot-room-light.md). The system is new in Atum World and the café is one data record. The bounced light costs under 1 ms, the 20 lamps about 3 ms indoors on the M2 mini. [Evidence](records/runs/engines/room-light/README.md).
 
-Review confirmed that Economy and `--no-bounce` now use the two original lamps on Metal. Refresh the engine pin for the relight fix before landing, then build a fresh package for the MacBook test.
+Review confirmed that Economy and `--no-bounce` now use the two original lamps on Metal. The engine is pinned at the reviewed c6f2bfe on feat/bounce-light. Next: landing, a fresh package for the MacBook test, then people.
 
 ## Clear sky and working mirrors · 22 December 2026
 

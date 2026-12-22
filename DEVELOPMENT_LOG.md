@@ -7,7 +7,7 @@ Upstream: `bounce.gd` and `room.gd` in Atum World, plus `local_level` in the lig
 
 Checks: native suite in three shards, 116 npm checks, 15 standard views and an Economy run, rendered form factors on Metal. Not packaged. The packaged M3 app (WindowLight-e68e5ea) is no longer on this Mac and must be rebuilt from Git before the MacBook test.
 
-Review found Economy still using the room solver. Both Economy and `--no-bounce` now keep two lamps on Forward+, verified offscreen alongside Compatibility. The separate engine fix for stale daylight on return still needs a pin refresh before packaging.
+Review found Economy still using the room solver. Both Economy and `--no-bounce` now keep two lamps on Forward+, verified offscreen alongside Compatibility. The engine fix for stale daylight on return is pinned at c6f2bfe. Native suite, captures and rendered form factors passed again. [Open points](records/runs/engines/room-light/README.md#independent-review). Next: landing, a fresh package, then people.
 
 ## Clear sky and working mirrors · 22 December 2026
 

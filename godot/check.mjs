@@ -169,7 +169,7 @@ try {
   const [part, parts] = process.argv.includes('--shard')
     ? process.argv[process.argv.indexOf('--shard') + 1].split('/').map(Number)
     : [1, 1]
-  assert(part >= 1 && part <= parts, 'Use --shard 1/3')
+  assert(Number.isInteger(part) && Number.isInteger(parts) && part >= 1 && part <= parts, 'Use --shard 1/3')
   const names = [...new Set(tests.map((row) => row[0]))]
   for (const [test, ...args] of tests) {
     if (names.indexOf(test) % parts !== part - 1) continue
