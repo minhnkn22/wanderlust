@@ -102,7 +102,7 @@ func run():
 		push_error("No readable poses.json in " + out)
 		quit(1)
 		return
-	var report := {}
+	var report := {"twilight_profile": sea.rig.profile.twilight} if advance else {}
 	for pose in poses:
 		if not only.is_empty() and not only.has(pose.id): continue
 		var frames: int = pose.get("frames", 1)
@@ -153,6 +153,7 @@ func run():
 			report[id] = {
 				"eye": [camera.global_position.x, camera.global_position.y, camera.global_position.z],
 				"hour": hour, "fov": camera.fov, "native": native,
+				"forward": [-camera.global_basis.z.x, -camera.global_basis.z.y, -camera.global_basis.z.z],
 				"calls": stage.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME),
 				"primitives": stage.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME),
 				"shadow_calls": stage.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME),

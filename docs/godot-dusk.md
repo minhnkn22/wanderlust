@@ -92,7 +92,10 @@ for mode in baseline trial; do
     --offscreen --advance-dusk "$@" -NSAppSleepDisabled YES >"$OUT/$mode.log" 2>&1 || exit 1
   if grep -E 'ERROR:|timeout waiting for fence' "$OUT/$mode.log"; then exit 1; fi
 done
+python3 -B godot/tests/dusk_pair.py "$OUT"
 ```
+
+The checker expects 489 images per run. It rejects stale clocks, unmatched cameras, duplicate profiles, blank images, renderer errors and changed day or night controls. It reports the largest whole-frame luma change during each pass for manual inspection. This measure includes camera motion and cannot establish smoothness by itself. Run `python3 -B godot/tests/dusk_pair_test.py` for the CPU checks.
 
 5. Run the full native suite on the regenerated project.
 6. Assess the default only after reviewing the matched images and motion.
