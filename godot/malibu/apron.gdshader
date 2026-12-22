@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_disabled;
 #include "res://relief.gdshaderinc"
 #include "res://addons/anka_world/environment/field.gdshaderinc"
+#include "res://addons/anka_world/environment/bounce.gdshaderinc"
 uniform sampler2D cement:source_color,repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D bitumen:source_color,repeat_enable,filter_linear_mipmap_anisotropic;
 uniform float rain;
@@ -21,4 +22,9 @@ void fragment(){
  vec2 cover = anka_field_occlusion(env.x,env.y);
  AO = cover.x;
  AO_LIGHT_AFFECT = cover.y;
+ vec3 up = (INV_VIEW_MATRIX*vec4(NORMAL,0.)).xyz;
+ AnkaBounce near = anka_bounce_at(place,up);
+ IRRADIANCE = vec4(anka_bounce_light(near,up),near.weight);
+ RADIANCE = vec4(anka_bounce_light(near,reflect(-(INV_VIEW_MATRIX*vec4(VIEW,0.)).xyz,up)),near.weight);
+ AO = mix(AO,1.,near.weight);
 }

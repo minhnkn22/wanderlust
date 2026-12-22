@@ -81,6 +81,7 @@ func _ready():
 	if ResourceLoader.exists("res://people.gd"):
 		people = load("res://people.gd").new()
 		add_child(people)
+		people.landscape = scenery.landscape
 		people.setup(game)
 	if capture:
 		await capture_all(args[args.find("--capture")+1])
@@ -127,8 +128,9 @@ func sync_world(dt,instant):
 	pacific.sound.cabin = cabin.visible
 	pacific.sound.speed = abs(game.speed)
 	pacific.sound.aperture = game.aperture
+	if scenery.station_light: pacific.rig.local_level = scenery.station_light.adapt(eye, dt, cut)
 	pacific.update_world(game.camera,game.hour,game.rain)
-	scenery.environment_sync(game.camera, pacific.rig)
+	scenery.environment_sync(game.camera, pacific.rig, cut)
 	coachwork.weather(pacific.daylight, game.rain)
 	scenery.breeze(pacific.clock,game.rain)
 	scenery.facade.set_shader_parameter("windowSun", pacific.sun.global_basis.z)

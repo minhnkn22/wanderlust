@@ -1,0 +1,7 @@
+COST inside     full 20.15 nolamps 17.05 novolume 19.95 neither 16.93
+COST window     full 21.75 nolamps 18.30 novolume 21.40 neither 17.82
+COST tables     full 23.02 nolamps 20.06 novolume 23.04 neither 19.84
+COST under      full 20.29 nolamps 18.92 novolume 20.08 neither 18.68
+COST forecourt  full 19.17 nolamps 18.71 novolume 19.08 neither 18.60
+COST inside21   full 15.41 nolamps 13.07 novolume 15.44 neither 12.47
+COST under21    full 16.46 nolamps 15.26 novolume 15.80 neither 14.41

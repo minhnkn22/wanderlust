@@ -86,6 +86,8 @@ The second run spent 8.95 seconds preparing the 175 sections before driving. The
 
 ## Coastal lighting
 
+The café and canopy have [bounced light and an adapting eye](../docs/godot-room-light.md). Launch with `-- --no-bounce` to compare.
+
 The native Forward+ build uses screen-space reflections and indirect lighting by default. On a slower Mac, quit the app and launch its executable with `-- --economy` to keep the same weather, surface textures, contact shading and sky reflections while skipping those two effects. This setting is per launch and leaves saved trips unchanged. See [the native art direction and measured costs](../docs/native-light.md).
 
 For a tour, use C to compare the cockpit and exterior, V for rain, L to change time and G for the pier trip. The comparison reel uses controlled camera motion at a fixed time step. It cannot show frame pacing.
