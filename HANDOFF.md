@@ -1,4 +1,10 @@
 # Handoff · people and reference region
+## Room light at the café · 22 December 2026
+
+Branch feat/cafe-light. The café and its canopy have [bounced light, real lamp levels and an adapting eye](docs/godot-room-light.md). The system is new in Atum World and the café is one data record. The bounced light costs under 1 ms, the 20 lamps about 3 ms indoors on the M2 mini. [Evidence](records/runs/engines/room-light/README.md).
+
+Next: review and landing, a fresh package for the MacBook test, then people. The old M3 package is gone from this Mac.
+
 ## Clear sky and working mirrors · 22 December 2026
 
 Branch fix/mirror-and-clouds. The native cloud map is lossless and captures refresh mirrors after settling. [Evidence](records/runs/engines/mirror-cloud/README.md). Next: café and canopy bounced light, the capture repeatability gap at Carbon Beach, and the MacBook test once that machine is idle with disk space.

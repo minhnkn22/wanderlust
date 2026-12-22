@@ -1,4 +1,14 @@
 # Wanderlust development log
+## Room light at the café · 22 December 2026
+
+Branch feat/cafe-light. The café and its canopy have [bounced light, real lamp levels and an adapting eye](docs/godot-room-light.md). The system is new in Atum World and the café is one data record. The bounced light costs under 1 ms, the 20 lamps about 3 ms indoors on the M2 mini. [Evidence](records/runs/engines/room-light/README.md).
+
+Upstream: `bounce.gd` and `room.gd` in Atum World, plus `local_level` in the light rig, converted glass and detail layers, and the lossless cloud rule from the last entry. Kept here: the recipe, mean colours of the baked materials and the choice of which signs are print. A second café visible at once would justify moving volumes between rooms. Godot's VoxelGI was tried first and rejected with measurements in the engine notes.
+
+Checks: native suite in three shards, 116 npm checks, 15 standard views and an Economy run, rendered form factors on Metal. Not packaged. The packaged M3 app (WindowLight-e68e5ea) is no longer on this Mac and must be rebuilt from Git before the MacBook test.
+
+Review found Economy still using the room solver. Both Economy and `--no-bounce` now keep two lamps on Forward+, verified offscreen alongside Compatibility. The engine fix for stale daylight on return is pinned at c6f2bfe. Native suite, captures and rendered form factors passed again. [Open points](records/runs/engines/room-light/README.md#independent-review). Next: landing, a fresh package, then people.
+
 ## Clear sky and working mirrors · 22 December 2026
 
 The blocky daytime sky came from lossy colour in the cloud map, which the shader reads as thin cloud. The native map is now lossless and matches the CC0 original. The black rear-view mirror was a stale first frame held by the capture harness, not a broken mirror. [Evidence and limits](records/runs/engines/mirror-cloud/README.md). All 15 views passed on Metal. The new `godot/tests/cloud_map.mjs` rejects a lossy map and runs in `npm test`.

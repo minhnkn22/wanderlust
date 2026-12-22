@@ -233,10 +233,15 @@ func setup():
 	if RenderingServer.get_current_rendering_method() == "forward_plus" and ResourceLoader.exists("res://landscape.gd"):
 		landscape = load("res://landscape.gd").new()
 		add_child(landscape)
-		landscape.setup(OS.get_cmdline_user_args().has("--economy"))
+		var args := OS.get_cmdline_user_args()
+		landscape.setup(args.has("--economy"))
+		if ResourceLoader.exists("res://station_light.gd") and load("res://station_light.gd").available():
+			station_light = load("res://station_light.gd").new()
+			add_child(station_light)
+			station_light.setup(self, world.stations, DATA + "roadside_cafe.json")
+			landscape.station_light = station_light
 		landscape.bind(terrain)
 		landscape.bind(apron)
-		var args := OS.get_cmdline_user_args()
 		if ResourceLoader.exists("res://flora.gd") and not args.has("--no-flora"):
 			flora = load("res://flora.gd").new()
 			add_child(flora)
@@ -369,7 +374,7 @@ func surface(mat):
 		var color = mat.albedo_color
 		color.a = 0.52 if spec.kind == "glass" else spec.opacity
 		mat.albedo_color = color
-	if spec.unlit: mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	if spec.unlit and not printed.has(key): mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	if spec.emission != "000000":
 		mat.emission_enabled = true
 		mat.emission = Color.html(spec.emission)
@@ -382,7 +387,9 @@ func surface(mat):
 			return finish
 	# Opaque parts of the place itself stand in its sky and canopy shade.
 	# The reef scan is relit every frame through its standard material.
-	if landscape and _section and spec.kind in ["solid", "wall"] and not spec.unlit and not spec.transparent:
+	# Glass and stickers follow only where a room lights them.
+	var clear: bool = spec.transparent and not (station_light and station_light.near.has(key))
+	if landscape and _section and spec.kind in ["solid", "wall"] and (not spec.unlit or printed.has(key)) and not clear:
 		materials[key] = landscape.grounded(mat)
 	return materials[key]
 
@@ -443,18 +450,23 @@ func survey(root: Node3D, node: MeshInstance3D):
 		parent = parent.get_parent()
 	var kind: int = landscape.role(spec, is_canopy(spec))
 	landscape.add_mesh(node.mesh, at, kind)
+	if station_light:
+		station_light.add_mesh(node.mesh, at, spec, mat)
+		if station_light.printed(node.mesh, at, spec): printed[mat.resource_name] = true
 	if flora: flora.add_mesh(node.mesh, at, kind, spec.kind == "terrain")
 
-func environment_sync(camera: Camera3D, light):
+# cut hurries work that is otherwise spread thin.
+func environment_sync(camera: Camera3D, light, cut := true):
 	# The same share of the solar disc the light rig gives its sun.
 	var open: float = (1.0 - light.cover) * (1.0 - light.cover)
 	if landscape: landscape.sync(camera, light.sun_direction, open)
+	if station_light: station_light.sync(camera.global_position, light, cut)
 	if flora: flora.sync(camera)
 	if coast: coast.sync(camera)
 
 func environment_settling() -> bool:
 	return (landscape != null and landscape.settling()) or (flora != null and flora.settling()) \
-		or (coast != null and coast.settling())
+		or (coast != null and coast.settling()) or (station_light != null and station_light.settling())
 
 func stream(eye: Vector3, instant=false):
 	if all_sections.is_empty():
@@ -464,6 +476,7 @@ func stream(eye: Vector3, instant=false):
 			tile.visible = false
 			add_child(tile)
 			all_sections[id] = tile
+		if station_light: station_light.build()
 		print("Prepared ",all_sections.size()," sections in ",Time.get_ticks_msec()-began," ms")
 	var center = Vector2(eye.x,eye.z)
 	var next = []
@@ -566,6 +579,10 @@ func setup_window(vehicle: Node3D, cabin: Node3D):
 
 
 var motion := {}
+# Light in and under the roadside café (station_light.gd). Absent without a
+# rendering device. Names of materials that are print rather than glow there.
+var station_light
+var printed := {}
 var wheel_spin := {}
 var contact_patches: Array[MeshInstance3D] = []
 var lamps := []
@@ -578,6 +595,8 @@ func register_part(node):
 	motion[key].append(node)
 
 func station_lighting():
+	# The room brings its own lamps.
+	if station_light: return
 	for station in world.stations:
 		var anchor = Node3D.new()
 		add_child(anchor)
@@ -625,6 +644,7 @@ func animate(game,dt):
 		finish.set_shader_parameter("rain", game.rain)
 	var night := maxf(smoothstep(16.8,19.2,game.hour),1.-smoothstep(5.,7.4,game.hour))
 	update_glow(night)
+	if station_light: station_light.night = night
 	if buildings: buildings.sync(night, game.rain)
 	update_rock_light(game.hour, game.rain)
 	var sprung: Transform3D = game.chassis.body() if "chassis" in game else Transform3D.IDENTITY

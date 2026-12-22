@@ -1,0 +1,1907 @@
+{
+  "15444-14-normal-driver": {
+    "buildings": {
+      "build_ms": 379.106,
+      "fittings": 176,
+      "lights": 149,
+      "lit": 0,
+      "members": 28790,
+      "night": 0.0,
+      "panes": 9164,
+      "plaster": true,
+      "runs": 1376,
+      "sections": 8,
+      "triangles": 254312,
+      "wall_vertices": 717930,
+      "window_glass_m2": 18997.5874029398,
+      "window_lights": 1905,
+      "window_lit": 0
+    },
+    "calls": 2953,
+    "camera": "(924.5682, 1.342626, -54.20266)",
+    "flora": {
+      "cover_layers": 6,
+      "cover_slots": 14078,
+      "mask_captures": 2,
+      "mask_surfaces": 1809,
+      "plant_cells": 1378,
+      "plant_draws": 5700,
+      "plant_ms": 382.786,
+      "plants": 136421
+    },
+    "fov": 67.0,
+    "hour": 14.0,
+    "lab": {
+      "display": {
+        "black_fraction": 0.0,
+        "channel_clip_fraction": 0.0,
+        "mean_y": 85.7194270833333,
+        "p50_y": 80,
+        "p5_y": 16,
+        "p95_y": 193,
+        "samples": 57600
+      },
+      "eye_m": [
+        924.568237304688,
+        1.34262573719025,
+        -54.2026557922363
+      ],
+      "forward": [
+        -0.668372988700867,
+        0.0119997132569551,
+        -0.743729531764984
+      ],
+      "fov_degrees": 67.0,
+      "pixels": [
+        1280,
+        720
+      ],
+      "up": [
+        0.00802137609571218,
+        0.999928057193756,
+        0.00892472174018621
+      ]
+    },
+    "landscape": {
+      "captures": 3,
+      "crowns": 136425,
+      "materials": 113,
+      "registered": 2007
+    },
+    "primitives": 3955286,
+    "rain": 0.0,
+    "shore": {
+      "access": 2,
+      "bake_ms": 34.586,
+      "baked": true,
+      "berm_m": 2.2,
+      "deposit_each": {
+        "cobbles": [
+          797,
+          25504
+        ],
+        "driftwood": [
+          197,
+          24822
+        ],
+        "fines": [
+          1129,
+          9032
+        ],
+        "old_wrack": [
+          441,
+          28224
+        ],
+        "pebbles": [
+          1961,
+          15688
+        ],
+        "shells": [
+          253,
+          13662
+        ],
+        "wrack": [
+          709,
+          68064
+        ]
+      },
+      "deposit_layers": 7,
+      "deposit_plate_texels": 524288,
+      "deposit_plates": 2,
+      "deposit_slot_triangles": 184996,
+      "deposit_slots": 5487,
+      "detail": 1.0,
+      "ripple_relief_m": 0.00767333984375,
+      "ripple_size": 512,
+      "ripple_tile": 2.4,
+      "tide_line_m": 1.6,
+      "tread_mean_slope": [
+        -0.000363660394214094,
+        -0.000359136261977255
+      ],
+      "tread_relief_m": 0.0614981079101563,
+      "tread_size": 1024,
+      "tread_steepest": 0.617234230041504,
+      "tread_tile": 9.6
+    },
+    "tiles": 58
+  },
+  "15444-14-normal-walk": {
+    "buildings": {
+      "build_ms": 379.106,
+      "fittings": 176,
+      "lights": 149,
+      "lit": 0,
+      "members": 28790,
+      "night": 0.0,
+      "panes": 9164,
+      "plaster": true,
+      "runs": 1376,
+      "sections": 8,
+      "triangles": 254312,
+      "wall_vertices": 717930,
+      "window_glass_m2": 18997.5874029398,
+      "window_lights": 1905,
+      "window_lit": 0
+    },
+    "calls": 1290,
+    "camera": "(911.5574, 1.614802, -59.37698)",
+    "flora": {
+      "cover_layers": 6,
+      "cover_slots": 14078,
+      "mask_captures": 2,
+      "mask_surfaces": 1809,
+      "plant_cells": 1378,
+      "plant_draws": 5700,
+      "plant_ms": 382.786,
+      "plants": 136421
+    },
+    "fov": 69.0,
+    "hour": 14.0,
+    "lab": {
+      "display": {
+        "black_fraction": 0.0,
+        "channel_clip_fraction": 0.0,
+        "mean_y": 77.1683680555556,
+        "p50_y": 62,
+        "p5_y": 9,
+        "p95_y": 164,
+        "samples": 57600
+      },
+      "eye_m": [
+        911.557434082031,
+        1.61480164527893,
+        -59.3769836425781
+      ],
+      "forward": [
+        0.0177296809852123,
+        -0.143502861261368,
+        -0.989491105079651
+      ],
+      "fov_degrees": 69.0,
+      "pixels": [
+        1280,
+        720
+      ],
+      "up": [
+        0.00257086846977472,
+        0.989649951457977,
+        -0.143479824066162
+      ]
+    },
+    "landscape": {
+      "captures": 3,
+      "crowns": 136425,
+      "materials": 113,
+      "registered": 2007
+    },
+    "primitives": 3490667,
+    "rain": 0.0,
+    "shore": {
+      "access": 2,
+      "bake_ms": 34.586,
+      "baked": true,
+      "berm_m": 2.2,
+      "deposit_each": {
+        "cobbles": [
+          797,
+          25504
+        ],
+        "driftwood": [
+          197,
+          24822
+        ],
+        "fines": [
+          1129,
+          9032
+        ],
+        "old_wrack": [
+          441,
+          28224
+        ],
+        "pebbles": [
+          1961,
+          15688
+        ],
+        "shells": [
+          253,
+          13662
+        ],
+        "wrack": [
+          709,
+          68064
+        ]
+      },
+      "deposit_layers": 7,
+      "deposit_plate_texels": 524288,
+      "deposit_plates": 2,
+      "deposit_slot_triangles": 184996,
+      "deposit_slots": 5487,
+      "detail": 1.0,
+      "ripple_relief_m": 0.00767333984375,
+      "ripple_size": 512,
+      "ripple_tile": 2.4,
+      "tide_line_m": 1.6,
+      "tread_mean_slope": [
+        -0.000363660394214094,
+        -0.000359136261977255
+      ],
+      "tread_relief_m": 0.0614981079101563,
+      "tread_size": 1024,
+      "tread_steepest": 0.617234230041504,
+      "tread_tile": 9.6
+    },
+    "tiles": 58
+  },
+  "15444-21-normal-driver": {
+    "buildings": {
+      "build_ms": 379.106,
+      "fittings": 176,
+      "lights": 149,
+      "lit": 60,
+      "members": 28790,
+      "night": 1.0,
+      "panes": 9164,
+      "plaster": true,
+      "runs": 1376,
+      "sections": 8,
+      "triangles": 254312,
+      "wall_vertices": 717930,
+      "window_glass_m2": 18997.5874029398,
+      "window_lights": 1905,
+      "window_lit": 624
+    },
+    "calls": 1477,
+    "camera": "(924.5682, 1.342626, -54.20266)",
+    "flora": {
+      "cover_layers": 6,
+      "cover_slots": 14078,
+      "mask_captures": 2,
+      "mask_surfaces": 1809,
+      "plant_cells": 1378,
+      "plant_draws": 5700,
+      "plant_ms": 382.786,
+      "plants": 136421
+    },
+    "fov": 67.0,
+    "hour": 21.0,
+    "lab": {
+      "display": {
+        "black_fraction": 0.0108854166666667,
+        "channel_clip_fraction": 0.0,
+        "mean_y": 23.9540972222222,
+        "p50_y": 15,
+        "p5_y": 1,
+        "p95_y": 76,
+        "samples": 57600
+      },
+      "eye_m": [
+        924.568237304688,
+        1.34262573719025,
+        -54.2026557922363
+      ],
+      "forward": [
+        -0.668372988700867,
+        0.0119997132569551,
+        -0.743729531764984
+      ],
+      "fov_degrees": 67.0,
+      "pixels": [
+        1280,
+        720
+      ],
+      "up": [
+        0.00802137609571218,
+        0.999928057193756,
+        0.00892472174018621
+      ]
+    },
+    "landscape": {
+      "captures": 3,
+      "crowns": 136425,
+      "materials": 113,
+      "registered": 2007
+    },
+    "primitives": 2048142,
+    "rain": 0.0,
+    "shore": {
+      "access": 2,
+      "bake_ms": 34.586,
+      "baked": true,
+      "berm_m": 2.2,
+      "deposit_each": {
+        "cobbles": [
+          797,
+          25504
+        ],
+        "driftwood": [
+          197,
+          24822
+        ],
+        "fines": [
+          1129,
+          9032
+        ],
+        "old_wrack": [
+          441,
+          28224
+        ],
+        "pebbles": [
+          1961,
+          15688
+        ],
+        "shells": [
+          253,
+          13662
+        ],
+        "wrack": [
+          709,
+          68064
+        ]
+      },
+      "deposit_layers": 7,
+      "deposit_plate_texels": 524288,
+      "deposit_plates": 2,
+      "deposit_slot_triangles": 184996,
+      "deposit_slots": 5487,
+      "detail": 1.0,
+      "ripple_relief_m": 0.00767333984375,
+      "ripple_size": 512,
+      "ripple_tile": 2.4,
+      "tide_line_m": 1.6,
+      "tread_mean_slope": [
+        -0.000363660394214094,
+        -0.000359136261977255
+      ],
+      "tread_relief_m": 0.0614981079101563,
+      "tread_size": 1024,
+      "tread_steepest": 0.617234230041504,
+      "tread_tile": 9.6
+    },
+    "tiles": 58
+  },
+  "15444-21-normal-walk": {
+    "buildings": {
+      "build_ms": 379.106,
+      "fittings": 176,
+      "lights": 149,
+      "lit": 60,
+      "members": 28790,
+      "night": 1.0,
+      "panes": 9164,
+      "plaster": true,
+      "runs": 1376,
+      "sections": 8,
+      "triangles": 254312,
+      "wall_vertices": 717930,
+      "window_glass_m2": 18997.5874029398,
+      "window_lights": 1905,
+      "window_lit": 0
+    },
+    "calls": 252,
+    "camera": "(911.5574, 1.614802, -59.37698)",
+    "flora": {
+      "cover_layers": 6,
+      "cover_slots": 14078,
+      "mask_captures": 2,
+      "mask_surfaces": 1809,
+      "plant_cells": 1378,
+      "plant_draws": 5700,
+      "plant_ms": 382.786,
+      "plants": 136421
+    },
+    "fov": 69.0,
+    "hour": 21.0,
+    "lab": {
+      "display": {
+        "black_fraction": 0.0439583333333333,
+        "channel_clip_fraction": 0.0,
+        "mean_y": 48.47625,
+        "p50_y": 44,
+        "p5_y": 1,
+        "p95_y": 112,
+        "samples": 57600
+      },
+      "eye_m": [
+        911.557434082031,
+        1.61480164527893,
+        -59.3769836425781
+      ],
+      "forward": [
+        0.0177296809852123,
+        -0.143502861261368,
+        -0.989491105079651
+      ],
+      "fov_degrees": 69.0,
+      "pixels": [
+        1280,
+        720
+      ],
+      "up": [
+        0.00257086846977472,
+        0.989649951457977,
+        -0.143479824066162
+      ]
+    },
+    "landscape": {
+      "captures": 3,
+      "crowns": 136425,
+      "materials": 113,
+      "registered": 2007
+    },
+    "primitives": 1318390,
+    "rain": 0.0,
+    "shore": {
+      "access": 2,
+      "bake_ms": 34.586,
+      "baked": true,
+      "berm_m": 2.2,
+      "deposit_each": {
+        "cobbles": [
+          797,
+          25504
+        ],
+        "driftwood": [
+          197,
+          24822
+        ],
+        "fines": [
+          1129,
+          9032
+        ],
+        "old_wrack": [
+          441,
+          28224
+        ],
+        "pebbles": [
+          1961,
+          15688
+        ],
+        "shells": [
+          253,
+          13662
+        ],
+        "wrack": [
+          709,
+          68064
+        ]
+      },
+      "deposit_layers": 7,
+      "deposit_plate_texels": 524288,
+      "deposit_plates": 2,
+      "deposit_slot_triangles": 184996,
+      "deposit_slots": 5487,
+      "detail": 1.0,
+      "ripple_relief_m": 0.00767333984375,
+      "ripple_size": 512,
+      "ripple_tile": 2.4,
+      "tide_line_m": 1.6,
+      "tread_mean_slope": [
+        -0.000363660394214094,
+        -0.000359136261977255
+      ],
+      "tread_relief_m": 0.0614981079101563,
+      "tread_size": 1024,
+      "tread_steepest": 0.617234230041504,
+      "tread_tile": 9.6
+    },
+    "tiles": 58
+  },
+  "bench": {
+    "buildings": {
+      "build_ms": 379.106,
+      "fittings": 176,
+      "lights": 149,
+      "lit": 0,
+      "members": 28790,
+      "night": 0.21,
+      "panes": 9164,
+      "plaster": true,
+      "runs": 1376,
+      "sections": 8,
+      "triangles": 254312,
+      "wall_vertices": 717930,
+      "window_glass_m2": 18997.5874029398,
+      "window_lights": 1905,
+      "window_lit": 0
+    },
+    "calls": 1378,
+    "camera": "(-1257.211, 1.684942, 114.6383)",
+    "flora": {
+      "cover_layers": 6,
+      "cover_slots": 14078,
+      "mask_captures": 7,
+      "mask_surfaces": 1809,
+      "plant_cells": 1378,
+      "plant_draws": 5700,
+      "plant_ms": 382.786,
+      "plants": 136421
+    },
+    "fov": 59.0,
+    "hour": 17.5,
+    "lab": {
+      "display": {
+        "black_fraction": 0.0,
+        "channel_clip_fraction": 0.0,
+        "mean_y": 85.8731597222222,
+        "p50_y": 77,
+        "p5_y": 7,
+        "p95_y": 193,
+        "samples": 57600
+      },
+      "eye_m": [
+        -1257.21130371094,
+        1.68494248390198,
+        114.638336181641
+      ],
+      "forward": [
+        0.913709044456482,
+        -0.389418333768845,
+        0.116142839193344
+      ],
+      "fov_degrees": 59.0,
+      "pixels": [
+        1280,
+        720
+      ],
+      "up": [
+        0.38630998134613,
+        0.921060979366302,
+        0.0491044037044048
+      ]
+    },
+    "landscape": {
+      "captures": 13,
+      "crowns": 136425,
+      "materials": 113,
+      "registered": 2007
+    },
+    "primitives": 4217880,
+    "rain": 0.0,
+    "shore": {
+      "access": 2,
+      "bake_ms": 34.586,
+      "baked": true,
+      "berm_m": 2.2,
+      "deposit_each": {
+        "cobbles": [
+          797,
+          25504
+        ],
+        "driftwood": [
+          197,
+          24822
+        ],
+        "fines": [
+          1129,
+          9032
+        ],
+        "old_wrack": [
+          441,
+          28224
+        ],
+        "pebbles": [
+          1961,
+          15688
+        ],
+        "shells": [
+          253,
+          13662
+        ],
+        "wrack": [
+          709,
+          68064
+        ]
+      },
+      "deposit_layers": 7,
+      "deposit_plate_texels": 524288,
+      "deposit_plates": 2,
+      "deposit_slot_triangles": 184996,
+      "deposit_slots": 5487,
+      "detail": 1.0,
+      "ripple_relief_m": 0.00767333984375,
+      "ripple_size": 512,
+      "ripple_tile": 2.4,
+      "tide_line_m": 1.6,
+      "tread_mean_slope": [
+        -0.000363660394214094,
+        -0.000359136261977255
+      ],
+      "tread_relief_m": 0.0614981079101563,
+      "tread_size": 1024,
+      "tread_steepest": 0.617234230041504,
+      "tread_tile": 9.6
+    },
+    "tiles": 64
+  },
+  "boardwalk": {
+    "buildings": {
+      "build_ms": 379.106,
+      "fittings": 176,
+      "lights": 149,
+      "lit": 0,
+      "members": 28790,
+      "night": 0.0,
+      "panes": 9164,
+      "plaster": true,
+      "runs": 1376,
+      "sections": 8,
+      "triangles": 254312,
+      "wall_vertices": 717930,
+      "window_glass_m2": 18997.5874029398,
+      "window_lights": 1905,
+      "window_lit": 0
+    },
+    "calls": 459,
+    "camera": "(-1284.544, 2.010485, 73.03385)",
+    "flora": {
+      "cover_layers": 6,
+      "cover_slots": 14078,
+      "mask_captures": 6,
+      "mask_surfaces": 1809,
+      "plant_cells": 1378,
+      "plant_draws": 5700,
+      "plant_ms": 382.786,
+      "plants": 136421
+    },
+    "fov": 59.0,
+    "hour": 16.0,
+    "lab": {
+      "display": {
+        "black_fraction": 0.0,
+        "channel_clip_fraction": 0.0,
+        "mean_y": 91.3453125,
+        "p50_y": 63,
+        "p5_y": 33,
+        "p95_y": 226,
+        "samples": 57600
+      },
+      "eye_m": [
+        -1284.54382324219,
+        2.01048493385315,
+        73.0338516235352
+      ],
+      "forward": [
+        0.468226730823517,
+        -0.24740394949913,
+        0.848265886306763
+      ],
+      "fov_degrees": 59.0,
+      "pixels": [
+        1280,
+        720
+      ],
+      "up": [
+        0.119557909667492,
+        0.968912422657013,
+        0.216597840189934
+      ]
+    },
+    "landscape": {
+      "captures": 12,
+      "crowns": 136425,
+      "materials": 113,
+      "registered": 2007
+    },
+    "primitives": 2314861,
+    "rain": 0.0,
+    "shore": {
+      "access": 2,
+      "bake_ms": 34.586,
+      "baked": true,
+      "berm_m": 2.2,
+      "deposit_each": {
+        "cobbles": [
+          797,
+          25504
+        ],
+        "driftwood": [
+          197,
+          24822
+        ],
+        "fines": [
+          1129,
+          9032
+        ],
+        "old_wrack": [
+          441,
+          28224
+        ],
+        "pebbles": [
+          1961,
+          15688
+        ],
+        "shells": [
+          253,
+          13662
+        ],
+        "wrack": [
+          709,
+          68064
+        ]
+      },
+      "deposit_layers": 7,
+      "deposit_plate_texels": 524288,
+      "deposit_plates": 2,
+      "deposit_slot_triangles": 184996,
+      "deposit_slots": 5487,
+      "detail": 1.0,
+      "ripple_relief_m": 0.00767333984375,
+      "ripple_size": 512,
+      "ripple_tile": 2.4,
+      "tide_line_m": 1.6,
+      "tread_mean_slope": [
+        -0.000363660394214094,
+        -0.000359136261977255
+      ],
+      "tread_relief_m": 0.0614981079101563,
+      "tread_size": 1024,
+      "tread_steepest": 0.617234230041504,
+      "tread_tile": 9.6
+    },
+    "tiles": 64
+  },
+  "carbon": {
+    "buildings": {
+      "build_ms": 379.106,
+      "fittings": 176,
+      "lights": 149,
+      "lit": 0,
+      "members": 28790,
+      "night": 0.0,
+      "panes": 9164,
+      "plaster": true,
+      "runs": 1376,
+      "sections": 8,
+      "triangles": 254312,
+      "wall_vertices": 717930,
+      "window_glass_m2": 18997.5874029398,
+      "window_lights": 1905,
+      "window_lit": 0
+    },
+    "calls": 887,
+    "camera": "(980.3051, -0.014969, 12.8367)",
+    "flora": {
+      "cover_layers": 6,
+      "cover_slots": 14078,
+      "mask_captures": 10,
+      "mask_surfaces": 1809,
+      "plant_cells": 1378,
+      "plant_draws": 5700,
+      "plant_ms": 382.786,
+      "plants": 136421
+    },
+    "fov": 54.0,
+    "hour": 11.0027777777778,
+    "lab": {
+      "display": {
+        "black_fraction": 0.0,
+        "channel_clip_fraction": 0.0,
+        "mean_y": 129.095746527778,
+        "p50_y": 136,
+        "p5_y": 42,
+        "p95_y": 183,
+        "samples": 57600
+      },
+      "eye_m": [
+        980.305053710938,
+        -0.0149692809209228,
+        12.8367033004761
+      ],
+      "forward": [
+        -0.940561890602112,
+        -0.303973376750946,
+        0.151471272110939
+      ],
+      "fov_degrees": 54.0,
+      "pixels": [
+        1280,
+        720
+      ],
+      "up": [
+        -0.300106644630432,
+        0.952680587768555,
+        0.0483301877975464
+      ]
+    },
+    "landscape": {
+      "captures": 19,
+      "crowns": 136425,
+      "materials": 113,
+      "registered": 2007
+    },
+    "primitives": 3060082,
+    "rain": 0.0,
+    "shore": {
+      "access": 2,
+      "bake_ms": 34.586,
+      "baked": true,
+      "berm_m": 2.2,
+      "deposit_each": {
+        "cobbles": [
+          797,
+          25504
+        ],
+        "driftwood": [
+          197,
+          24822
+        ],
+        "fines": [
+          1129,
+          9032
+        ],
+        "old_wrack": [
+          441,
+          28224
+        ],
+        "pebbles": [
+          1961,
+          15688
+        ],
+        "shells": [
+          253,
+          13662
+        ],
+        "wrack": [
+          709,
+          68064
+        ]
+      },
+      "deposit_layers": 7,
+      "deposit_plate_texels": 524288,
+      "deposit_plates": 2,
+      "deposit_slot_triangles": 184996,
+      "deposit_slots": 5487,
+      "detail": 1.0,
+      "ripple_relief_m": 0.00767333984375,
+      "ripple_size": 512,
+      "ripple_tile": 2.4,
+      "tide_line_m": 1.6,
+      "tread_mean_slope": [
+        -0.000363660394214094,
+        -0.000359136261977255
+      ],
+      "tread_relief_m": 0.0614981079101563,
+      "tread_size": 1024,
+      "tread_steepest": 0.617234230041504,
+      "tread_tile": 9.6
+    },
+    "tiles": 59
+  },
+  "charger": {
+    "buildings": {
+      "build_ms": 379.106,
+      "fittings": 176,
+      "lights": 149,
+      "lit": 0,
+      "members": 28790,
+      "night": 0.0,
+      "panes": 9164,
+      "plaster": true,
+      "runs": 1376,
+      "sections": 8,
+      "triangles": 254312,
+      "wall_vertices": 717930,
+      "window_glass_m2": 18997.5874029398,
+      "window_lights": 1905,
+      "window_lit": 0
+    },
+    "calls": 832,
+    "camera": "(915.5, 1.5, -65.8)",
+    "flora": {
+      "cover_layers": 6,
+      "cover_slots": 14078,
+      "mask_captures": 4,
+      "mask_surfaces": 1809,
+      "plant_cells": 1378,
+      "plant_draws": 5700,
+      "plant_ms": 382.786,
+      "plants": 136421
+    },
+    "fov": 62.0,
+    "hour": 16.0,
+    "lab": {
+      "display": {
+        "black_fraction": 0.0,
+        "channel_clip_fraction": 0.0,
+        "mean_y": 92.4900173611111,
+        "p50_y": 71,
+        "p5_y": 6,
+        "p95_y": 226,
+        "samples": 57600
+      },
+      "eye_m": [
+        915.5,
+        1.5,
+        -65.8000030517578
+      ],
+      "forward": [
+        -0.628406584262848,
+        -0.0951587036252022,
+        0.772042751312256
+      ],
+      "fov_degrees": 62.0,
+      "pixels": [
+        1280,
+        720
+      ],
+      "up": [
+        -0.06007095053792,
+        0.995462119579315,
+        0.0738014876842499
+      ]
+    },
+    "landscape": {
+      "captures": 6,
+      "crowns": 136425,
+      "materials": 113,
+      "registered": 2007
+    },
+    "primitives": 2899712,
+    "rain": 0.0,
+    "shore": {
+      "access": 2,
+      "bake_ms": 34.586,
+      "baked": true,
+      "berm_m": 2.2,
+      "deposit_each": {
+        "cobbles": [
+          797,
+          25504
+        ],
+        "driftwood": [
+          197,
+          24822
+        ],
+        "fines": [
+          1129,
+          9032
+        ],
+        "old_wrack": [
+          441,
+          28224
+        ],
+        "pebbles": [
+          1961,
+          15688
+        ],
+        "shells": [
+          253,
+          13662
+        ],
+        "wrack": [
+          709,
+          68064
+        ]
+      },
+      "deposit_layers": 7,
+      "deposit_plate_texels": 524288,
+      "deposit_plates": 2,
+      "deposit_slot_triangles": 184996,
+      "deposit_slots": 5487,
+      "detail": 1.0,
+      "ripple_relief_m": 0.00767333984375,
+      "ripple_size": 512,
+      "ripple_tile": 2.4,
+      "tide_line_m": 1.6,
+      "tread_mean_slope": [
+        -0.000363660394214094,
+        -0.000359136261977255
+      ],
+      "tread_relief_m": 0.0614981079101563,
+      "tread_size": 1024,
+      "tread_steepest": 0.617234230041504,
+      "tread_tile": 9.6
+    },
+    "tiles": 58
+  },
+  "coast": {
+    "buildings": {
+      "build_ms": 379.106,
+      "fittings": 176,
+      "lights": 149,
+      "lit": 0,
+      "members": 28790,
+      "night": 0.0,
+      "panes": 9164,
+      "plaster": true,
+      "runs": 1376,
+      "sections": 8,
+      "triangles": 254312,
+      "wall_vertices": 717930,
+      "window_glass_m2": 18997.5874029398,
+      "window_lights": 1905,
+      "window_lit": 0
+    },
+    "calls": 1255,
+    "camera": "(-202.5674, 2.91, -189.8139)",
+    "flora": {
+      "cover_layers": 6,
+      "cover_slots": 14078,
+      "mask_captures": 5,
+      "mask_surfaces": 1809,
+      "plant_cells": 1378,
+      "plant_draws": 5700,
+      "plant_ms": 382.786,
+      "plants": 136421
+    },
+    "fov": 61.0,
+    "hour": 14.4,
+    "lab": {
+      "display": {
+        "black_fraction": 0.0,
+        "channel_clip_fraction": 0.0,
+        "mean_y": 129.574913194444,
+        "p50_y": 126,
+        "p5_y": 38,
+        "p95_y": 213,
+        "samples": 57600
+      },
+      "eye_m": [
+        -202.567413330078,
+        2.91000008583069,
+        -189.813873291016
+      ],
+      "forward": [
+        -0.991804301738739,
+        -0.126658901572227,
+        0.0167863741517067
+      ],
+      "fov_degrees": 61.0,
+      "pixels": [
+        1280,
+        720
+      ],
+      "up": [
+        -0.126640751957893,
+        0.991946339607239,
+        0.00214340584352612
+      ]
+    },
+    "landscape": {
+      "captures": 10,
+      "crowns": 136425,
+      "materials": 113,
+      "registered": 2007
+    },
+    "primitives": 3916148,
+    "rain": 0.0,
+    "shore": {
+      "access": 2,
+      "bake_ms": 34.586,
+      "baked": true,
+      "berm_m": 2.2,
+      "deposit_each": {
+        "cobbles": [
+          797,
+          25504
+        ],
+        "driftwood": [
+          197,
+          24822
+        ],
+        "fines": [
+          1129,
+          9032
+        ],
+        "old_wrack": [
+          441,
+          28224
+        ],
+        "pebbles": [
+          1961,
+          15688
+        ],
+        "shells": [
+          253,
+          13662
+        ],
+        "wrack": [
+          709,
+          68064
+        ]
+      },
+      "deposit_layers": 7,
+      "deposit_plate_texels": 524288,
+      "deposit_plates": 2,
+      "deposit_slot_triangles": 184996,
+      "deposit_slots": 5487,
+      "detail": 1.0,
+      "ripple_relief_m": 0.00767333984375,
+      "ripple_size": 512,
+      "ripple_tile": 2.4,
+      "tide_line_m": 1.6,
+      "tread_mean_slope": [
+        -0.000363660394214094,
+        -0.000359136261977255
+      ],
+      "tread_relief_m": 0.0614981079101563,
+      "tread_size": 1024,
+      "tread_steepest": 0.617234230041504,
+      "tread_tile": 9.6
+    },
+    "tiles": 60
+  },
+  "forecourt": {
+    "buildings": {
+      "build_ms": 379.106,
+      "fittings": 176,
+      "lights": 149,
+      "lit": 0,
+      "members": 28790,
+      "night": 0.0,
+      "panes": 9164,
+      "plaster": true,
+      "runs": 1376,
+      "sections": 8,
+      "triangles": 254312,
+      "wall_vertices": 717930,
+      "window_glass_m2": 18997.5874029398,
+      "window_lights": 1905,
+      "window_lit": 0
+    },
+    "calls": 1592,
+    "camera": "(923.0, 2.45, -38.0)",
+    "flora": {
+      "cover_layers": 6,
+      "cover_slots": 14078,
+      "mask_captures": 1,
+      "mask_surfaces": 1809,
+      "plant_cells": 1378,
+      "plant_draws": 5700,
+      "plant_ms": 382.786,
+      "plants": 136421
+    },
+    "fov": 60.0,
+    "hour": 14.0,
+    "lab": {
+      "display": {
+        "black_fraction": 0.0,
+        "channel_clip_fraction": 0.0,
+        "mean_y": 123.611145833333,
+        "p50_y": 124,
+        "p5_y": 60,
+        "p95_y": 181,
+        "samples": 57600
+      },
+      "eye_m": [
+        923.0,
+        2.45000004768372,
+        -38.0
+      ],
+      "forward": [
+        -0.344159871339798,
+        -0.0234654471278191,
+        -0.938617825508118
+      ],
+      "fov_degrees": 60.0,
+      "pixels": [
+        1280,
+        720
+      ],
+      "up": [
+        -0.00807808898389339,
+        0.999724686145782,
+        -0.0220311526209116
+      ]
+    },
+    "landscape": {
+      "captures": 2,
+      "crowns": 136425,
+      "materials": 113,
+      "registered": 2007
+    },
+    "primitives": 3980707,
+    "rain": 0.0,
+    "shore": {
+      "access": 2,
+      "bake_ms": 34.586,
+      "baked": true,
+      "berm_m": 2.2,
+      "deposit_each": {
+        "cobbles": [
+          797,
+          25504
+        ],
+        "driftwood": [
+          197,
+          24822
+        ],
+        "fines": [
+          1129,
+          9032
+        ],
+        "old_wrack": [
+          441,
+          28224
+        ],
+        "pebbles": [
+          1961,
+          15688
+        ],
+        "shells": [
+          253,
+          13662
+        ],
+        "wrack": [
+          709,
+          68064
+        ]
+      },
+      "deposit_layers": 7,
+      "deposit_plate_texels": 524288,
+      "deposit_plates": 2,
+      "deposit_slot_triangles": 184996,
+      "deposit_slots": 5487,
+      "detail": 1.0,
+      "ripple_relief_m": 0.00767333984375,
+      "ripple_size": 512,
+      "ripple_tile": 2.4,
+      "tide_line_m": 1.6,
+      "tread_mean_slope": [
+        -0.000363660394214094,
+        -0.000359136261977255
+      ],
+      "tread_relief_m": 0.0614981079101563,
+      "tread_size": 1024,
+      "tread_steepest": 0.617234230041504,
+      "tread_tile": 9.6
+    },
+    "tiles": 58
+  },
+  "front": {
+    "buildings": {
+      "build_ms": 379.106,
+      "fittings": 176,
+      "lights": 149,
+      "lit": 0,
+      "members": 28790,
+      "night": 0.26,
+      "panes": 9164,
+      "plaster": true,
+      "runs": 1376,
+      "sections": 8,
+      "triangles": 254312,
+      "wall_vertices": 717930,
+      "window_glass_m2": 18997.5874029398,
+      "window_lights": 1905,
+      "window_lit": 0
+    },
+    "calls": 2427,
+    "camera": "(921.0, 1.72, -57.0)",
+    "flora": {
+      "cover_layers": 6,
+      "cover_slots": 14078,
+      "mask_captures": 2,
+      "mask_surfaces": 1809,
+      "plant_cells": 1378,
+      "plant_draws": 5700,
+      "plant_ms": 382.786,
+      "plants": 136421
+    },
+    "fov": 64.0,
+    "hour": 17.6,
+    "lab": {
+      "display": {
+        "black_fraction": 0.0,
+        "channel_clip_fraction": 0.0000868055555555556,
+        "mean_y": 75.0073611111111,
+        "p50_y": 55,
+        "p5_y": 12,
+        "p95_y": 217,
+        "samples": 57600
+      },
+      "eye_m": [
+        921.0,
+        1.72000002861023,
+        -57.0
+      ],
+      "forward": [
+        -0.633215188980103,
+        -0.00844287034124136,
+        -0.773929715156555
+      ],
+      "fov_degrees": 64.0,
+      "pixels": [
+        1280,
+        720
+      ],
+      "up": [
+        -0.00534634431824088,
+        0.999964356422424,
+        -0.00653442135080695
+      ]
+    },
+    "landscape": {
+      "captures": 3,
+      "crowns": 136425,
+      "materials": 113,
+      "registered": 2007
+    },
+    "primitives": 5089215,
+    "rain": 0.0,
+    "shore": {
+      "access": 2,
+      "bake_ms": 34.586,
+      "baked": true,
+      "berm_m": 2.2,
+      "deposit_each": {
+        "cobbles": [
+          797,
+          25504
+        ],
+        "driftwood": [
+          197,
+          24822
+        ],
+        "fines": [
+          1129,
+          9032
+        ],
+        "old_wrack": [
+          441,
+          28224
+        ],
+        "pebbles": [
+          1961,
+          15688
+        ],
+        "shells": [
+          253,
+          13662
+        ],
+        "wrack": [
+          709,
+          68064
+        ]
+      },
+      "deposit_layers": 7,
+      "deposit_plate_texels": 524288,
+      "deposit_plates": 2,
+      "deposit_slot_triangles": 184996,
+      "deposit_slots": 5487,
+      "detail": 1.0,
+      "ripple_relief_m": 0.00767333984375,
+      "ripple_size": 512,
+      "ripple_tile": 2.4,
+      "tide_line_m": 1.6,
+      "tread_mean_slope": [
+        -0.000363660394214094,
+        -0.000359136261977255
+      ],
+      "tread_relief_m": 0.0614981079101563,
+      "tread_size": 1024,
+      "tread_steepest": 0.617234230041504,
+      "tread_tile": 9.6
+    },
+    "tiles": 58
+  },
+  "inside": {
+    "buildings": {
+      "build_ms": 379.106,
+      "fittings": 176,
+      "lights": 149,
+      "lit": 0,
+      "members": 28790,
+      "night": 0.0,
+      "panes": 9164,
+      "plaster": true,
+      "runs": 1376,
+      "sections": 8,
+      "triangles": 254312,
+      "wall_vertices": 717930,
+      "window_glass_m2": 18997.5874029398,
+      "window_lights": 1905,
+      "window_lit": 0
+    },
+    "calls": 559,
+    "camera": "(911.55, 1.58, -69.1)",
+    "flora": {
+      "cover_layers": 6,
+      "cover_slots": 14078,
+      "mask_captures": 4,
+      "mask_surfaces": 1809,
+      "plant_cells": 1378,
+      "plant_draws": 5700,
+      "plant_ms": 382.786,
+      "plants": 136421
+    },
+    "fov": 68.0,
+    "hour": 14.0,
+    "lab": {
+      "display": {
+        "black_fraction": 0.0,
+        "channel_clip_fraction": 0.0,
+        "mean_y": 51.24765625,
+        "p50_y": 36,
+        "p5_y": 13,
+        "p95_y": 140,
+        "samples": 57600
+      },
+      "eye_m": [
+        911.549987792969,
+        1.58000004291534,
+        -69.0999984741211
+      ],
+      "forward": [
+        0.149205923080444,
+        -0.0526614934206009,
+        -0.987402856349945
+      ],
+      "fov_degrees": 68.0,
+      "pixels": [
+        1280,
+        720
+      ],
+      "up": [
+        0.0078683253377676,
+        0.998612463474274,
+        -0.0520703606307507
+      ]
+    },
+    "landscape": {
+      "captures": 8,
+      "crowns": 136425,
+      "materials": 113,
+      "registered": 2007
+    },
+    "primitives": 2765688,
+    "rain": 0.0,
+    "shore": {
+      "access": 2,
+      "bake_ms": 34.586,
+      "baked": true,
+      "berm_m": 2.2,
+      "deposit_each": {
+        "cobbles": [
+          797,
+          25504
+        ],
+        "driftwood": [
+          197,
+          24822
+        ],
+        "fines": [
+          1129,
+          9032
+        ],
+        "old_wrack": [
+          441,
+          28224
+        ],
+        "pebbles": [
+          1961,
+          15688
+        ],
+        "shells": [
+          253,
+          13662
+        ],
+        "wrack": [
+          709,
+          68064
+        ]
+      },
+      "deposit_layers": 7,
+      "deposit_plate_texels": 524288,
+      "deposit_plates": 2,
+      "deposit_slot_triangles": 184996,
+      "deposit_slots": 5487,
+      "detail": 1.0,
+      "ripple_relief_m": 0.00767333984375,
+      "ripple_size": 512,
+      "ripple_tile": 2.4,
+      "tide_line_m": 1.6,
+      "tread_mean_slope": [
+        -0.000363660394214094,
+        -0.000359136261977255
+      ],
+      "tread_relief_m": 0.0614981079101563,
+      "tread_size": 1024,
+      "tread_steepest": 0.617234230041504,
+      "tread_tile": 9.6
+    },
+    "tiles": 58
+  },
+  "pier": {
+    "buildings": {
+      "build_ms": 379.106,
+      "fittings": 176,
+      "lights": 149,
+      "lit": 0,
+      "members": 28790,
+      "night": 0.21,
+      "panes": 9164,
+      "plaster": true,
+      "runs": 1376,
+      "sections": 8,
+      "triangles": 254312,
+      "wall_vertices": 717930,
+      "window_glass_m2": 18997.5874029398,
+      "window_lights": 1905,
+      "window_lit": 0
+    },
+    "calls": 1545,
+    "camera": "(-1260.004, 1.67, 106.5233)",
+    "flora": {
+      "cover_layers": 6,
+      "cover_slots": 14078,
+      "mask_captures": 9,
+      "mask_surfaces": 1809,
+      "plant_cells": 1378,
+      "plant_draws": 5700,
+      "plant_ms": 382.786,
+      "plants": 136421
+    },
+    "fov": 54.0,
+    "hour": 17.5027777777778,
+    "lab": {
+      "display": {
+        "black_fraction": 0.0,
+        "channel_clip_fraction": 0.0,
+        "mean_y": 114.977777777778,
+        "p50_y": 110,
+        "p5_y": 56,
+        "p95_y": 169,
+        "samples": 57600
+      },
+      "eye_m": [
+        -1260.00439453125,
+        1.66999995708466,
+        106.523277282715
+      ],
+      "forward": [
+        0.83889764547348,
+        -0.295254558324814,
+        -0.457247853279114
+      ],
+      "fov_degrees": 54.0,
+      "pixels": [
+        1280,
+        720
+      ],
+      "up": [
+        0.259245872497559,
+        0.955418646335602,
+        -0.141304031014442
+      ]
+    },
+    "landscape": {
+      "captures": 17,
+      "crowns": 136425,
+      "materials": 113,
+      "registered": 2007
+    },
+    "primitives": 4395103,
+    "rain": 0.0,
+    "shore": {
+      "access": 2,
+      "bake_ms": 34.586,
+      "baked": true,
+      "berm_m": 2.2,
+      "deposit_each": {
+        "cobbles": [
+          797,
+          25504
+        ],
+        "driftwood": [
+          197,
+          24822
+        ],
+        "fines": [
+          1129,
+          9032
+        ],
+        "old_wrack": [
+          441,
+          28224
+        ],
+        "pebbles": [
+          1961,
+          15688
+        ],
+        "shells": [
+          253,
+          13662
+        ],
+        "wrack": [
+          709,
+          68064
+        ]
+      },
+      "deposit_layers": 7,
+      "deposit_plate_texels": 524288,
+      "deposit_plates": 2,
+      "deposit_slot_triangles": 184996,
+      "deposit_slots": 5487,
+      "detail": 1.0,
+      "ripple_relief_m": 0.00767333984375,
+      "ripple_size": 512,
+      "ripple_tile": 2.4,
+      "tide_line_m": 1.6,
+      "tread_mean_slope": [
+        -0.000363660394214094,
+        -0.000359136261977255
+      ],
+      "tread_relief_m": 0.0614981079101563,
+      "tread_size": 1024,
+      "tread_steepest": 0.617234230041504,
+      "tread_tile": 9.6
+    },
+    "tiles": 64
+  },
+  "rain": {
+    "buildings": {
+      "build_ms": 379.106,
+      "fittings": 176,
+      "lights": 149,
+      "lit": 0,
+      "members": 28790,
+      "night": 0.0,
+      "panes": 9164,
+      "plaster": true,
+      "runs": 1376,
+      "sections": 8,
+      "triangles": 254312,
+      "wall_vertices": 717930,
+      "window_glass_m2": 18997.5874029398,
+      "window_lights": 1905,
+      "window_lit": 0
+    },
+    "calls": 699,
+    "camera": "(-202.5674, 2.91, -189.8139)",
+    "flora": {
+      "cover_layers": 6,
+      "cover_slots": 14078,
+      "mask_captures": 8,
+      "mask_surfaces": 1809,
+      "plant_cells": 1378,
+      "plant_draws": 5700,
+      "plant_ms": 382.786,
+      "plants": 136421
+    },
+    "fov": 61.0,
+    "hour": 14.0,
+    "lab": {
+      "display": {
+        "black_fraction": 0.0,
+        "channel_clip_fraction": 0.0,
+        "mean_y": 91.2914409722222,
+        "p50_y": 81,
+        "p5_y": 27,
+        "p95_y": 181,
+        "samples": 57600
+      },
+      "eye_m": [
+        -202.567413330078,
+        2.91000008583069,
+        -189.813873291016
+      ],
+      "forward": [
+        -0.991804301738739,
+        -0.126658901572227,
+        0.0167863741517067
+      ],
+      "fov_degrees": 61.0,
+      "pixels": [
+        1280,
+        720
+      ],
+      "up": [
+        -0.126640751957893,
+        0.991946339607239,
+        0.00214340584352612
+      ]
+    },
+    "landscape": {
+      "captures": 15,
+      "crowns": 136425,
+      "materials": 113,
+      "registered": 2007
+    },
+    "primitives": 2166865,
+    "rain": 1.0,
+    "shore": {
+      "access": 2,
+      "bake_ms": 34.586,
+      "baked": true,
+      "berm_m": 2.2,
+      "deposit_each": {
+        "cobbles": [
+          797,
+          25504
+        ],
+        "driftwood": [
+          197,
+          24822
+        ],
+        "fines": [
+          1129,
+          9032
+        ],
+        "old_wrack": [
+          441,
+          28224
+        ],
+        "pebbles": [
+          1961,
+          15688
+        ],
+        "shells": [
+          253,
+          13662
+        ],
+        "wrack": [
+          709,
+          68064
+        ]
+      },
+      "deposit_layers": 7,
+      "deposit_plate_texels": 524288,
+      "deposit_plates": 2,
+      "deposit_slot_triangles": 184996,
+      "deposit_slots": 5487,
+      "detail": 1.0,
+      "ripple_relief_m": 0.00767333984375,
+      "ripple_size": 512,
+      "ripple_tile": 2.4,
+      "tide_line_m": 1.6,
+      "tread_mean_slope": [
+        -0.000363660394214094,
+        -0.000359136261977255
+      ],
+      "tread_relief_m": 0.0614981079101563,
+      "tread_size": 1024,
+      "tread_steepest": 0.617234230041504,
+      "tread_tile": 9.6
+    },
+    "tiles": 62
+  },
+  "wheel": {
+    "buildings": {
+      "build_ms": 379.106,
+      "fittings": 176,
+      "lights": 149,
+      "lit": 0,
+      "members": 28790,
+      "night": 0.0,
+      "panes": 9164,
+      "plaster": true,
+      "runs": 1376,
+      "sections": 8,
+      "triangles": 254312,
+      "wall_vertices": 717930,
+      "window_glass_m2": 18997.5874029398,
+      "window_lights": 1905,
+      "window_lit": 624
+    },
+    "calls": 17401,
+    "camera": "(909.5877, 1.34, -60.82938)",
+    "flora": {
+      "cover_layers": 6,
+      "cover_slots": 14078,
+      "mask_captures": 3,
+      "mask_surfaces": 1809,
+      "plant_cells": 1378,
+      "plant_draws": 5700,
+      "plant_ms": 382.786,
+      "plants": 136421
+    },
+    "fov": 66.0,
+    "hour": 8.0,
+    "lab": {
+      "display": {
+        "black_fraction": 0.0,
+        "channel_clip_fraction": 0.0,
+        "mean_y": 76.7985763888889,
+        "p50_y": 62,
+        "p5_y": 12,
+        "p95_y": 190,
+        "samples": 57600
+      },
+      "eye_m": [
+        909.587707519531,
+        1.3400000333786,
+        -60.8293800354004
+      ],
+      "forward": [
+        -0.966519773006439,
+        -0.167210847139359,
+        -0.194627985358238
+      ],
+      "fov_degrees": 66.0,
+      "pixels": [
+        1280,
+        720
+      ],
+      "up": [
+        -0.163920417428017,
+        0.985921204090118,
+        -0.0330086387693882
+      ]
+    },
+    "landscape": {
+      "captures": 4,
+      "crowns": 136425,
+      "materials": 113,
+      "registered": 2007
+    },
+    "primitives": 5970479,
+    "rain": 0.0,
+    "shore": {
+      "access": 2,
+      "bake_ms": 34.586,
+      "baked": true,
+      "berm_m": 2.2,
+      "deposit_each": {
+        "cobbles": [
+          797,
+          25504
+        ],
+        "driftwood": [
+          197,
+          24822
+        ],
+        "fines": [
+          1129,
+          9032
+        ],
+        "old_wrack": [
+          441,
+          28224
+        ],
+        "pebbles": [
+          1961,
+          15688
+        ],
+        "shells": [
+          253,
+          13662
+        ],
+        "wrack": [
+          709,
+          68064
+        ]
+      },
+      "deposit_layers": 7,
+      "deposit_plate_texels": 524288,
+      "deposit_plates": 2,
+      "deposit_slot_triangles": 184996,
+      "deposit_slots": 5487,
+      "detail": 1.0,
+      "ripple_relief_m": 0.00767333984375,
+      "ripple_size": 512,
+      "ripple_tile": 2.4,
+      "tide_line_m": 1.6,
+      "tread_mean_slope": [
+        -0.000363660394214094,
+        -0.000359136261977255
+      ],
+      "tread_relief_m": 0.0614981079101563,
+      "tread_size": 1024,
+      "tread_steepest": 0.617234230041504,
+      "tread_tile": 9.6
+    },
+    "tiles": 58
+  }
+}

@@ -40,6 +40,7 @@ const CROWN_TOP := 0.95
 const CROWN_LEAST := 0.35
 
 var field: Field
+var station_light
 var crown_count := 0
 var crown_ms := 0.0
 var grounded_count := 0
@@ -134,6 +135,7 @@ func add_mesh(mesh: Mesh, transform: Transform3D, kind: int) -> void:
 
 func bind(material: ShaderMaterial) -> void:
 	field.bind(material)
+	if station_light: station_light.bind(material)
 
 
 ## The same standard material reading the field, or the material itself
@@ -146,7 +148,7 @@ func grounded(material: BaseMaterial3D) -> Material:
 	if out == null:
 		return material
 	grounded_count += 1
-	field.bind(out)
+	bind(out)
 	return out
 
 

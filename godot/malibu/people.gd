@@ -1,5 +1,7 @@
 extends Node3D
 # Rocketbox faces +Z. The gameplay heading and car face -Z.
+# Set before setup() where surfaces read the environment field.
+var landscape
 var data_path := "res://data/people-"
 var catalog: Dictionary
 var actors := {}
@@ -135,6 +137,11 @@ func _spawn(key: String, parent: Node3D, spec: Dictionary) -> Dictionary:
 			material.detail_enabled = true
 			material.detail_mask = _texture(spec.apron)
 			material.detail_albedo = ImageTexture.create_from_image(tint)
+	if landscape:
+		# Skin and cloth stand in the same sky, shade and room light as the
+		# place around them.
+		for mesh in root.find_children("*", "MeshInstance3D", true, false):
+			if mesh.skin: mesh.set_surface_override_material(0, landscape.grounded(mesh.mesh.surface_get_material(0)))
 	assert(head.size() == 2)
 	var anim := root.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL

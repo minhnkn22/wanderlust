@@ -32,6 +32,7 @@ try {
       p.endsWith('brushed_concrete_diff.webp.bin') ||
       p.endsWith('pacific.bin') ||
       p.endsWith('route.json') ||
+      p.endsWith('roadside_cafe.json') ||
       p.endsWith('world.json') ||
       p.endsWith('vehicle.glb.bin') ||
       p.endsWith('cockpit.glb.bin') ||
@@ -64,6 +65,7 @@ try {
     'boarding',
     'scenery',
     'landscape',
+    'station_light',
     'buildings',
     'flora',
     'coast',
@@ -99,7 +101,7 @@ try {
   execFileSync(process.execPath, ['godot/tests/music_audio.mjs', join(run, 'data')], {
     stdio: 'inherit',
   })
-  for (const [test, ...args] of [
+  const tests = [
     ['vehicle_lights'],
     ['interior_light'],
     ['openings'],
@@ -119,6 +121,8 @@ try {
     ['beach_steps', '--capture-trial'],
     ['world_study', '--capture-trial', resolve('godot/regions/malibu_study.json'), '--verify'],
     ['anka_environment'],
+    ['anka_room'],
+    ['station_light'],
     ['anka_vegetation'],
     ['flora'],
     ['anka_shore'],
@@ -159,7 +163,16 @@ try {
     ['mirror_prefs', 'write'],
     ['mirror_prefs', '--capture-trial'],
     ['mirror_prefs', 'read'],
-  ]) {
+  ]
+  // --shard 1/3 runs a third of them. Rows with one name stay together and in
+  // order, because some write a save that the next reads.
+  const [part, parts] = process.argv.includes('--shard')
+    ? process.argv[process.argv.indexOf('--shard') + 1].split('/').map(Number)
+    : [1, 1]
+  assert(Number.isInteger(part) && Number.isInteger(parts) && part >= 1 && part <= parts, 'Use --shard 1/3')
+  const names = [...new Set(tests.map((row) => row[0]))]
+  for (const [test, ...args] of tests) {
+    if (names.indexOf(test) % parts !== part - 1) continue
     const result = spawnSync(
       exe,
       [
@@ -180,7 +193,7 @@ try {
     assert(!/(?:SCRIPT )?ERROR:/.test(result.stderr))
   }
   // Opt in on a graphics host. Keep ordinary CI headless.
-  if (process.argv.includes('--metal')) for (const lab of ['vegetation', 'shore', 'coast']) {
+  if (process.argv.includes('--metal')) for (const lab of ['vegetation', 'shore', 'room', 'coast']) {
     const shots = join(run, lab)
     mkdirSync(shots)
     const result = spawnSync(exe, [
