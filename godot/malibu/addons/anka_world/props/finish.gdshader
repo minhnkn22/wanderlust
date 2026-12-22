@@ -35,11 +35,12 @@ void fragment() {
 	vec3 photo = texture(grain, at).rgb;
 	vec3 tone = photo / max(grain_mean, vec3(0.01));
 	float patchy = dot(texture(grain, at * 0.23 + 0.31).rgb / max(grain_mean, vec3(0.01)), vec3(0.333));
-	ALBEDO = COLOR.rgb * mix(vec3(1.0), tone, grain_share);
+	// Colour casts in the photograph belong to its own material.
+	ALBEDO = COLOR.rgb * mix(vec3(1.0), mix(vec3(dot(tone, vec3(0.333))), tone, 0.3), grain_share);
 	// Paint goes first where hands and clothes rub, along the raised grain.
 	float high = dot(tone, vec3(0.333)) * 0.6 + patchy * 0.4;
 	float worn = smoothstep(1.12, 0.92, high + (1.0 - wear * COLOR.a) * 0.9);
-	ALBEDO = mix(ALBEDO, bare * tone, worn);
+	ALBEDO = mix(ALBEDO, bare * mix(vec3(dot(tone, vec3(0.333))), tone, 0.15), worn);
 	vec3 up = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
 	float wet = rain * smoothstep(-0.2, 0.8, up.y);
 	ALBEDO *= 1.0 - 0.32 * wet;

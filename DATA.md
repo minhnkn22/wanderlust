@@ -94,6 +94,7 @@ With Python 3.12, curl and a virtual environment, install geodata/requirements.t
 The compact WebP textures in src/assets were encoded for this game from these CC0 Poly Haven assets.
 
 - Sky panorama — The Sky Is On Fire by Greg Zaal, https://polyhaven.com/a/the_sky_is_on_fire
+- Drifting clouds, native game — Kloofendal 48d Partly Cloudy (Pure Sky), https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky, and Evening Road 01 (Pure Sky), https://polyhaven.com/a/evening_road_01_puresky, both Poly Haven, CC0. Flattened into cloud decks, see docs/godot-playtest.md
 - Road — Asphalt 02 by Rob Tuytel, https://polyhaven.com/a/asphalt_02
 - Terrain — Aerial Rocks 02 by Rob Tuytel, https://polyhaven.com/a/aerial_rocks_02
 - Terrain — Grass Path 3 by Rob Tuytel, https://polyhaven.com/a/grass_path_3

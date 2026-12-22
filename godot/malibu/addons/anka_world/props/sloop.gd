@@ -52,14 +52,13 @@ static func _z(t: float, p: Dictionary) -> float:
 	return (t - 0.5) * p.length
 
 
-## A point on the hull: t from stem to transom, u from keel to deck.
-static func hull_point(t: float, u: float, side: float, p: Dictionary) -> Vector3:
-	var low := _keel(t, p)
-	var high := _sheer(t, p)
-	var a := u * PI * 0.5
+## A point on the hull: t from stem to transom, `rise` the share of the
+## height from keel to deck.
+static func hull_point(t: float, rise: float, side: float, p: Dictionary) -> Vector3:
+	var a := acos(1.0 - pow(clampf(rise, 0.0, 1.0), 1.087))
 	# Slack forward, firm bilges amidships and aft.
 	var full := lerpf(1.25, 0.62, smoothstep(0.05, 0.55, t))
-	return Vector3(side * _half(t, p) * pow(sin(a), full), lerpf(low, high, pow(1.0 - cos(a), 0.92)), _z(t, p))
+	return Vector3(side * _half(t, p) * pow(sin(a), full), lerpf(_keel(t, p), _sheer(t, p), rise), _z(t, p))
 
 
 ## Surface 0 is paint and metal with its roughness in alpha, surface 1 cloth.
@@ -86,21 +85,22 @@ static func _hull(body: Shapes, p: Dictionary) -> void:
 	var top := _tone(p.hull, 0.22)
 	var band := _tone(p.stripe, 0.25)
 	var low := _tone(p.bottom, 0.85)
+	# Bands of paint, from the bottom up, each with its own edge rows.
 	for side in [-1.0, 1.0]:
-		var rows := []
-		var tints := []
-		for j in 29:
-			var t := j / 28.0
-			var row := PackedVector3Array()
-			var tint := PackedColorArray()
-			for i in 25:
-				var q := hull_point(t, i / 24.0, side, p)
-				row.append(q)
-				var under := _sheer(t, p) - q.y
-				tint.append(low if q.y < 0.05 else (band if q.y < 0.14 or (under > 0.09 and under < 0.16) else top))
-			rows.append(row)
-			tints.append(tint)
-		body.skin(rows, top, false, tints, side)
+		var bands := [[low, 7], [band, 1], [top, 8], [band, 1], [top, 1]]
+		for b in bands.size():
+			var rows := []
+			for j in 33:
+				var t := j / 32.0
+				var keel := _keel(t, p)
+				var sheer := _sheer(t, p)
+				var marks := [keel, 0.06, 0.15, sheer - 0.17, sheer - 0.12, sheer]
+				var row := PackedVector3Array()
+				for i in bands[b][1] + 1:
+					var y := lerpf(maxf(marks[b], keel), maxf(marks[b + 1], keel), float(i) / bands[b][1])
+					row.append(hull_point(t, (y - keel) / maxf(sheer - keel, 1e-4), side, p))
+				rows.append(row)
+			body.skin(rows, bands[b][0], false, [], side)
 	# Transom.
 	var stern := []
 	for i in 13:
@@ -203,7 +203,7 @@ static func _rig(body: Shapes, sails: Shapes, p: Dictionary) -> void:
 		body.tube(PackedVector3Array([Vector3(0, tip.y, mast_z), tip]), PackedFloat32Array([0.03, 0.018]), 6, spar)
 	var swing: float = deg_to_rad(p.sheet) * p.tack if p.rig == "sailing" else 0.0
 	var aft := Vector3(sin(swing), 0.02, cos(swing))
-	var clew := goose + aft * p.e
+	var clew: Vector3 = goose + aft * p.e
 	body.tube(PackedVector3Array([goose, goose + aft * (p.e + 0.18)]), PackedFloat32Array([0.055]), 8, spar)
 	if p.rig != "sailing":
 		# Main flaked on the boom under its cover, jib rolled on the stay.
@@ -227,7 +227,7 @@ static func _rig(body: Shapes, sails: Shapes, p: Dictionary) -> void:
 		var luff := goose.lerp(Vector3(0, goose.y + p.p, mast_z + 0.09), v)
 		# Roach outside the straight line from clew to head.
 		var chord: float = p.e * ((1.0 - v) + 0.17 * sin(PI * pow(v, 0.85)))
-		var twist := swing + deg_to_rad(9.0) * p.tack * v
+		var twist: float = swing + deg_to_rad(9.0) * p.tack * v
 		var out := Vector3(sin(twist), 0, cos(twist))
 		var row := PackedVector3Array()
 		var tone := PackedColorArray()

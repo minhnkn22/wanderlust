@@ -70,7 +70,7 @@ static func build(style: Dictionary, cast: Material = null, paint: Material = nu
 		var row := 0
 		for low in p.back_slats.at:
 			var along: float = (low - foot.y) / rise.y + p.back_slats.width * 0.5
-			var c := Vector3(0, foot.y, foot.x) + up * along + out * p.back_slats.thick * 0.5
+			var c: Vector3 = Vector3(0, foot.y, foot.x) + up * along + out * p.back_slats.thick * 0.5
 			row += 1
 			tint.a = 0.75 if row == p.back_slats.at.size() else 0.35
 			_slat(slats, Transform3D(Basis(Vector3.RIGHT, up, Vector3.RIGHT.cross(up)), c + Vector3(x, 0, 0)), Vector3(long, p.back_slats.width, p.back_slats.thick), tint, Vector3.BACK, p.end_width)

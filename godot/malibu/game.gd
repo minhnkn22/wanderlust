@@ -1453,6 +1453,12 @@ func load_trip(slot := "manual") -> bool:
 	trail = 0
 	for field in FIELDS:
 		set(field, state[field])
+	if seated:
+		# Benches have been measured and moved since. Keep the player on one.
+		var seat := road.seat_at(stand_at)
+		if seat and seat.at.distance_to(feet) < 1.2:
+			feet = seat.at
+			facing = seat.facing
 	serving = lifting if lifting is String and lifting in SUPPLIES.values() else "coffee"
 	if sip_time > 0 and left(serving) <= 0: sip_time = 0.0
 	signal_side = 0

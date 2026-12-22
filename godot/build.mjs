@@ -126,6 +126,8 @@ for (const id of ['pier', 'gold', 'blue'])
     'records/runs/engines/california-light/final/' + id + '.webp',
     join(data, 'art_' + id + '.webp.bin'),
   )
+for (const deck of ['low', 'high'])
+  copyFileSync(`godot/sky/${deck}.webp`, join(data, `sky-${deck}.webp`))
 copyFileSync('godot/regions/roadside_cafe.json', join(data, 'roadside_cafe.json'))
 run('apron', out)
 run('facade', out)

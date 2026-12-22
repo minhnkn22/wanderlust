@@ -38,6 +38,7 @@ try {
       p.endsWith('cockpit.glb.bin') ||
       p.endsWith('cabin.json') ||
       p.includes('/beach') ||
+      p.includes('/sky-') ||
       p.includes('/footing') ||
       p.includes('people-'),
   })
@@ -120,6 +121,7 @@ try {
     ['shelter'],
     ['beach_steps', '--capture-trial'],
     ['world_study', '--capture-trial', resolve('godot/regions/malibu_study.json'), '--verify'],
+    ['anka_craft'],
     ['anka_environment'],
     ['anka_room'],
     ['station_light'],

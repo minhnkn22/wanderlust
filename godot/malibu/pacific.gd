@@ -275,7 +275,7 @@ func _maps() -> bool:
 	return true
 
 
-# Cloud decks made from CC0 sky photographs by godot/sky.mjs.
+# Cloud decks made from CC0 sky photographs by Atum World's tools/cloud_deck.py.
 func _deck(which: String) -> Texture2D:
 	var image := Image.new()
 	if image.load_webp_from_buffer(FileAccess.get_file_as_bytes(data_path.get_base_dir() + "/sky-%s.webp" % which)) != OK:
