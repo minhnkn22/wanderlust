@@ -1,6 +1,6 @@
 # Dusk hand-over study · 22 December 2026
 
-Status: local candidate on `feat/dusk-study`, based on `7eb0c83`. CPU only. Nothing here was rendered. Not pushed, not packaged, not reviewed. The engine pin check fails on purpose until the addon change lands upstream.
+Experimental profile in Anka World b466d31, based on Wanderlust 7eb0c83. The game still uses the original curve by default. Measurements here describe model behaviour.
 
 ## The measurement
 
@@ -46,7 +46,7 @@ Profile key `twilight` in the vendored [light_rig.gd](../godot/malibu/addons/ank
 - `day` is a smoothstep on the logarithm of the same meter between the same two limits. Day still ends and night still begins at the same light levels.
 - The sky's share and the fill are blended as products and converted back to the two Environment settings. Both ends are unchanged.
 
-Malibu's adapter asks for 2. `--legacy-dusk` restores 1 for matched captures, in the manner of `--no-window-light`.
+Pass `--twilight-study` as a Godot user argument to set profile version 2. Without it Malibu uses the original curve.
 
 What the model predicts for the coast: the steepest tenth of an hour for sky-lit surfaces goes from 2.59 times to 1.77 times, while the sky in that tenth falls 1.97 times. Surfaces now fall 0.86 times as fast as the sky at worst, was 1.69. The hand-over spans 2.97° of sun, was 1.79°. North: 1.92 to 1.37 times, 3.13 to 1.55, 1.41° to 2.77°.
 
@@ -74,15 +74,15 @@ About two seconds, no GPU. `anka_dusk` is also entered in `godot/check.mjs` afte
 
 ## Not verified, and the Metal checks owed
 
-Nothing was rendered. The native suite, `visual_light`, the production build and `npm test` were not run. `node godot/engine.mjs` fails with "Engine snapshot changed", as it must.
+Both curves passed headless visual_light in standard and Economy settings on an isolated copy of the generated project. The standalone engine suite and the regional CPU tests passed. The complete game suite, build and rendered comparisons are outstanding.
 
-1. Repeat the 21-frame dusk sweep from [poses.json](../records/runs/engines/window-light/poses.json) with and without `--legacy-dusk`, under low memory pressure, through `verify_views.py`. Expect the 18.2 to 18.3 step in the mean to shrink and the 18.3 to 18.5 frames to brighten. If the step does not shrink, the cause is in the sky, water or tone curve and this candidate should be dropped.
+1. Repeat the 21-frame dusk sweep from [poses.json](../records/runs/engines/window-light/poses.json) with and without `--twilight-study`, under low memory pressure, through `verify_views.py`. Expect the 18.2 to 18.3 step in the mean to shrink and the 18.3 to 18.5 frames to brighten. If the step does not shrink, the cause is in the sky, water or tone curve and this candidate should be dropped.
 2. Confirm 14:00 and 21:00 views are pixel-identical with and without the flag.
 3. Look at 18.2 to 18.5 for the fill's colour against the sky, for surfaces that now look too bright under a dark sky, and for the later stars and moon.
 4. Run the walking and driving dusk passes for steps in motion.
-5. Run `visual_light` in both modes and the native suite on a generated project. `visual_light` asserts twilight and night states that the candidate should still meet. This was not run.
-6. If it holds: land the rig change in Anka World, refresh the pin, and decide there whether 2 becomes the default.
+5. Run the full native suite on the regenerated project.
+6. Assess the default only after reviewing the matched images and motion.
 
 ## Sources
 
-Twilight boundaries: US Naval Observatory, [rise, set and twilight definitions](https://aa.usno.navy.mil/faq/RST_defs). The illuminance figures, near 400 lux at sunset and near 0.3 footcandle at the end of civil twilight, are a recalled figure and a search summary. Neither was traced to its publisher. They support "about two decades" and nothing finer. The test's band is 1 to 3.5 decades.
+The [US Naval Observatory](https://aa.usno.navy.mil/faq/RST_defs) defines twilight boundaries. The broad illuminance band in the diagnostic is a heuristic, not a local measurement.

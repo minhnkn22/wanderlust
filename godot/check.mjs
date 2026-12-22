@@ -128,6 +128,8 @@ try {
     ['anka_dusk'],
     ['visual_light'],
     ['visual_light', '--economy'],
+    ['visual_light', '--twilight-study'],
+    ['visual_light', '--economy', '--twilight-study'],
     ['materials', '--expect-scans', '--expect-rocks'],
     ['handling'],
     ['tyres'],

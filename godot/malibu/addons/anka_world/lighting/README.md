@@ -44,8 +44,6 @@ Cloud decks are any equirectangular image of the upper hemisphere. `set_clouds()
 
 Radiance is display referred. A white surface facing the sun has the radiance of the sun's `light_energy`, and the sky is in the same units, so the ratio between sunlight and skylight is the model's. `adaptation` then scales both the way an eye or camera would as the light falls, without touching local lamps. The profile keys and their defaults are documented where they are declared in `light_rig.gd` and `atmosphere.gd`.
 
-`twilight` chooses how day hands over to night once the sun is down. 1, the default, is the hand-over every profile so far was tuned with. 2 spreads it across civil twilight and blends the sky's share and the uniform fill directly, so sky-lit surfaces stop darkening faster than the sky. Sun, sky, exposure gain, full day and full night are identical under both. 2 is a candidate that has not been judged on a GPU.
-
 ## What is modelled and what is not
 
 Rayleigh and aerosol single scattering with a spherical planet shadow, ozone as a thin shell, a tinted second-order term, an optional shallow haze layer, exposure adaptation, a fixed moon and procedural stars. Aerosol optical depth is the one number worth taking from a measurement for a new region.
@@ -57,3 +55,7 @@ Not modelled: volumetric cloud or cloud shadow on the ground, light shafts, refr
 In the source repository, `godot/tests/anka_lighting.gd` runs the model and the rig for two data-only regions without a renderer. `godot/tests/anka_lighting_views.gd` renders both regions in an empty project that contains only this addon.
 
 A sky shader that reads `POSITION` has its radiance cubemap rebuilt every frame the camera moves. Pass eye height as a uniform, as `sky.gdshader` does.
+
+## Twilight response
+
+The optional profile setting `twilight: 2` blends sky and fill energy separately over a logarithmic light meter. It affects all consumers of the daylight fraction, including stars and moonlight. Use a positive night meter. At zero ambient energy the rig retains the night sky fraction. The default remains version 1 until validation in motion. Run tests/anka_dusk.gd for clear equinox and hazy winter sweeps.

@@ -1,8 +1,8 @@
 # Handoff · people and reference region
 
-## M3 dusk hand-over study · 22 December 2026 · local candidate
+## M3 twilight experiment · 22 December 2026
 
-[Dusk study](docs/godot-dusk.md) on `feat/dusk-study`, CPU only, not pushed. The fast fall between 18.2 and 18.3 is not a step. It is civil twilight, which is physical, made steeper by the rig's day-to-night hand-over on a linear light meter and by a fill that swelled to twice either end on the way. `godot/tests/anka_dusk.gd` shows it on two regions. Candidate `twilight: 2` in the vendored rig spreads the hand-over across civil twilight and leaves sun, sky, exposure gain, noon and night identical. Malibu opts in and `--legacy-dusk` restores the old curve. Nothing was rendered. The pin check fails until the rig change lands upstream. Next: the matched Metal dusk sweep listed in the note, under low load.
+The [dusk study](docs/godot-dusk.md) traced the rapid fall to both modelled twilight and the ambient blend. Anka World b466d31 retains the existing default. Use `--twilight-study` after the Godot argument separator to try the new response. The standalone suite, two-region CPU sweep and four headless visual_light runs passed on the staged project, testing both curves with and without Economy. The intentional legacy water fallback warning appeared in each. No new Metal or package result. Repeat the window light validation under lower load, then compare both twilight curves in motion before choosing a default.
 
 ## M3 window lighting validation · 22 December 2026
 

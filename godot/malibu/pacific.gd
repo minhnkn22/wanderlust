@@ -180,10 +180,9 @@ func _maps() -> bool:
 	# PAC1 still carries the panorama sky of the browser game. The native
 	# sky replaces it. Only the water shader is compiled from the pack.
 	_chunk(file)
-	# --legacy-dusk keeps the hand-over this coast shipped with, for
-	# matched captures.
-	var legacy := OS.get_cmdline_user_args().has("--legacy-dusk")
-	rig.setup(LIGHT.merged({"twilight": 1 if legacy else 2}), _sky_shader())
+	# Keep the shipped curve until matched dusk captures pass.
+	var trial := OS.get_cmdline_user_args().has("--twilight-study")
+	rig.setup(LIGHT.merged({"twilight": 2}, true) if trial else LIGHT, _sky_shader())
 	water.shader = Shader.new()
 	water.shader.code = _water_code(_chunk(file).get_string_from_utf8())
 	if native_water:

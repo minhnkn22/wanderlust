@@ -205,7 +205,7 @@ func _solve() -> void:
 	gain *= lerpf(1.0, profile.overcast_gain, cover)
 	var dark := float(profile.night_meter) * 2.0
 	var bright := float(profile.night_meter) * 400.0
-	if int(profile.twilight) >= 2:
+	if int(profile.twilight) == 2 and dark > 0.0:
 		# Twilight falls by a near-constant factor per degree of sun.
 		day = smoothstep(log(dark), log(bright), log(meter))
 	else:
@@ -231,14 +231,14 @@ func update_light() -> void:
 	var share: Vector2 = profile.sky_contribution
 	var exposure: Vector2 = profile.exposure
 	environment.ambient_light_color = (profile.bounce_night as Color).lerp(profile.bounce_day, day)
-	if int(profile.twilight) >= 2:
+	if int(profile.twilight) == 2:
 		# Ambient light is energy * (contribution * sky + (1 - contribution)
 		# * fill). Blending those two settings makes the fill swell to twice
 		# either end halfway. Blend the two products instead.
 		var from_sky := lerpf(share.x * bounce.x, share.y, day)
 		var from_fill := lerpf((1.0 - share.x) * bounce.x, 1.0 - share.y, day)
 		environment.ambient_light_energy = from_sky + from_fill
-		environment.ambient_light_sky_contribution = from_sky / (from_sky + from_fill)
+		environment.ambient_light_sky_contribution = from_sky / (from_sky + from_fill) if from_sky + from_fill > 0.0 else share.x
 	else:
 		environment.ambient_light_sky_contribution = lerpf(share.x, share.y, day)
 		environment.ambient_light_energy = lerpf(bounce.x, 1.0, day)

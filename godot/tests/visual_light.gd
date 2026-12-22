@@ -25,6 +25,8 @@ func run():
 	root.add_child(camera)
 	var env: Environment = light.env
 	var rig = light.rig
+	var trial := OS.get_cmdline_user_args().has("--twilight-study")
+	check(rig.profile.twilight == (2 if trial else 1), "Twilight profile selection")
 	var high := not OS.get_cmdline_user_args().has("--economy")
 	check(env.ssr_enabled == high and env.ssil_enabled == high, "Lighting quality selection")
 	check(env.ambient_light_source == Environment.AMBIENT_SOURCE_SKY, "Missing directional sky")
