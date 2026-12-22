@@ -2,7 +2,9 @@
 
 ## M3 twilight experiment · 22 December 2026
 
-The [dusk study](docs/godot-dusk.md) traced the rapid fall to both modelled twilight and the ambient blend. Anka World b466d31 retains the existing default. Use `--twilight-study` after the Godot argument separator to try the new response. The standalone suite, two-region CPU sweep and four headless visual_light runs passed on the staged project, testing both curves with and without Economy. The intentional legacy water fallback warning appeared in each. No new Metal or package result. Repeat the window light validation under lower load, then compare both twilight curves in motion before choosing a default.
+The [dusk study](docs/godot-dusk.md) traced the rapid fall to both modelled twilight and the ambient blend. Anka World 8e95533 retains the existing default. Use `--twilight-study` after the Godot argument separator to try the new response. The standalone suite, two-region CPU sweep and four headless visual_light runs passed on the staged project, testing both curves with and without Economy. The intentional legacy water fallback warning appeared in each. No new Metal or package result. Repeat the window light validation under lower load, then compare both twilight curves in motion before choosing a default.
+
+Independent review found no blocking issue for an opt-in study. Both directions of the endpoint assertion passed across 1,338 samples. The architecture harness now supports `--advance-dusk` and passed `--verify-dusk` headless. The matched GPU comparison remains open.
 
 ## Initial M3 dusk hand-over study · 22 December 2026
 

@@ -1,6 +1,6 @@
 # Dusk hand-over study · 22 December 2026
 
-Experimental profile in Anka World b466d31, based on Wanderlust 7eb0c83. The game still uses the original curve by default. Measurements here describe model behaviour.
+Experimental profile in Anka World 8e95533, based on Wanderlust 7eb0c83. The game still uses the original curve by default. Measurements here describe model behaviour.
 
 ## The measurement
 
@@ -8,9 +8,9 @@ The [window light sweep](../records/runs/engines/window-light/pixels.txt) holds 
 
 ## What it is
 
-Not a step. A real fall, made steeper by an art curve. Three findings, each from [anka_dusk.gd](../godot/tests/anka_dusk.gd) run headless on the vendored light rig. Output in [dusk.log](../records/runs/engines/dusk-study/dusk.log).
+The CPU samples suggest that the ambient blend amplifies a rapid decline in modelled sky light. The recorded frames alone cannot isolate the cause.
 
-1. **No discontinuity.** Sampled every hundredth of an hour, no single sample holds more than 26 % of the fall in its tenth of an hour. An even fall gives 10 % and a step nearly 100 %.
+1. **Sample spacing.** At 1.8 seconds of play per sample the largest share of a six-minute fall was 26% for the baseline and 29% for the experiment. Neither series establishes continuity between samples.
 2. **The physics is steep and about right.** Malibu runs the equinox path, so the sun sets at 18.0 and stands 2.5° below the horizon at 18.2 and 3.7° below at 18.3. That is civil twilight. The model's light on level ground falls 2.28 decades from sunset to −6°, against a reference near 2. Between 18.2 and 18.3 it falls 3.5 times. Exposure follows half of that in log terms, so the sky as shown falls 1.9 times. That part is a sunset doing what sunsets do and is left alone.
 3. **The hand-over to night adds to it.** The rig moves from day to night settings on a `day` value. It was a smoothstep on a linear light meter between 2 and 400 times `night_meter`. Twilight falls by a near-constant factor per degree, so on a linear meter 80 % of the change happens between −1.7° and −3.5° of sun, which is 18.13 to 18.28. In that window the sky's share of ambient light falls from 0.86 to about 0.1 while the sky is still a third as bright as at sunset. Sky-lit surfaces lose light 1.7 times as fast as the sky lighting them. On the second region it is 3.1 times.
 
@@ -50,7 +50,7 @@ Pass `--twilight-study` as a Godot user argument to set profile version 2. Witho
 
 What the model predicts for the coast: the steepest tenth of an hour for sky-lit surfaces goes from 2.59 times to 1.77 times, while the sky in that tenth falls 1.97 times. Surfaces now fall 0.86 times as fast as the sky at worst, was 1.69. The hand-over spans 2.97° of sun, was 1.79°. North: 1.92 to 1.37 times, 3.13 to 1.55, 1.41° to 2.77°.
 
-What does not change, checked sample by sample in both regions: sun energy and colour, sky radiance, exposure gain, everything while `day` is 1 or 0, and the whole fall from sunset to night. The sunset is not flattened. The sky will still fall about 1.9 times between 18.2 and 18.3 and the picture will still darken quickly there. The candidate removes what the hand-over added.
+The two regions match on direct sun, model skylight and adaptation gain. This comparison excludes moonlight, stars, clouds and final exposure trim. Either curve reaching an endpoint alone now fails the test. The total modelled ambient fall is unchanged.
 
 Side effects to judge by eye, because `day` also drives them: the fill's change from warm to cool, the exposure trim, moonlight, the moon's disc, stars and night glow all arrive later. At 18.3 stars were at 95 % and are now at 30 %. Whether that reads better is inferred from the first stars being a late civil twilight sight. It was not looked at.
 
@@ -76,10 +76,24 @@ About two seconds, no GPU. `anka_dusk` is also entered in `godot/check.mjs` afte
 
 Both curves passed headless visual_light in standard and Economy settings on an isolated copy of the generated project. The standalone engine suite and the regional CPU tests passed. The complete game suite, build and rendered comparisons are outstanding.
 
-1. Repeat the 21-frame dusk sweep from [poses.json](../records/runs/engines/window-light/poses.json) with and without `--twilight-study`, under low memory pressure, through `verify_views.py`. Expect the 18.2 to 18.3 step in the mean to shrink and the 18.3 to 18.5 frames to brighten. If the step does not shrink, the cause is in the sky, water or tone curve and this candidate should be dropped.
+1. Run the architecture capture below. Compare the two report.json files and corresponding PNGs at identical eye positions, hours and FOV. Reject blank images and Metal errors. Check whether the fall from 18.2 to 18.3 shrinks. The standard verify_views.py expects a different record format.
 2. Confirm 14:00 and 21:00 views are pixel-identical with and without the flag.
 3. Look at 18.2 to 18.5 for the fill's colour against the sky, for surfaces that now look too bright under a dark sky, and for the later stars and moon.
-4. Run the walking and driving dusk passes for steps in motion.
+4. Inspect both advancing passes for sudden changes. Each samples 181 frames at 0.1 seconds of play per frame. This does not test display-rate shimmer. Use a freshly generated project, isolated home and new output directory.
+
+```sh
+for mode in baseline trial; do
+  mkdir -p "$OUT/$mode" "$OUT/home-$mode"
+  cp records/runs/engines/window-light/poses.json "$OUT/$mode/"
+  set --
+  if [ "$mode" = trial ]; then set -- --twilight-study; fi
+  HOME="$OUT/home-$mode" "$GODOT" --audio-driver Dummy --path "$PROJECT" \
+    --script "$PWD/godot/tests/architecture_views.gd" -- --capture-trial "$OUT/$mode" \
+    --offscreen --advance-dusk "$@" -NSAppSleepDisabled YES >"$OUT/$mode.log" 2>&1 || exit 1
+  if grep -E 'ERROR:|timeout waiting for fence' "$OUT/$mode.log"; then exit 1; fi
+done
+```
+
 5. Run the full native suite on the regenerated project.
 6. Assess the default only after reviewing the matched images and motion.
 

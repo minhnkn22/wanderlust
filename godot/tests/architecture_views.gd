@@ -36,8 +36,30 @@ func glaze(scene, sea, pose: Dictionary):
 	scene.update_glow(night)
 	if scene.get("buildings") != null: scene.buildings.sync(night, pose.get("rain", 0.))
 
+# At the normal game clock 18 seconds spans six simulated minutes.
+func capture_hour(pose: Dictionary, frame: int, advance: bool) -> float:
+	if advance and pose.id in ["walk-dusk", "drive-dusk"]:
+		return 18.2 + frame * 0.1 / 180.0
+	return pose.hour
+
 func run():
 	var args := OS.get_cmdline_user_args()
+	var advance := args.has("--advance-dusk")
+	if args.has("--verify-dusk"):
+		for id in ["walk-dusk", "drive-dusk", "villa-14", "walk-21"]:
+			var test := {"id": id, "hour": 18.3 if id.ends_with("dusk") else 14.0}
+			for f in 181:
+				var expected := lerpf(18.2, 18.3, f / 180.0) if id.ends_with("dusk") else 14.0
+				if not is_equal_approx(capture_hour(test, f, true), expected) or capture_hour(test, f, false) != test.hour:
+					quit(1)
+					return
+		print("Dusk clock passed")
+		quit()
+		return
+	if advance and args.has("--pace"):
+		push_error("Use separate capture and pacing runs for advancing dusk")
+		quit(1)
+		return
 	var at := args.find("--capture-trial")
 	if at < 0 or at + 1 >= args.size() or not DirAccess.dir_exists_absolute(args[at + 1]):
 		push_error("Usage: -- --capture-trial <existing folder with poses.json>")
@@ -84,7 +106,9 @@ func run():
 	for pose in poses:
 		if not only.is_empty() and not only.has(pose.id): continue
 		var frames: int = pose.get("frames", 1)
+		if advance and pose.id in ["walk-dusk", "drive-dusk"]: frames = 181
 		for f in frames:
+			var hour := capture_hour(pose, f, advance)
 			var station: float = pose.get("station", 0.)
 			if frames > 1: station = lerpf(pose.station, pose.to, float(f) / (frames - 1))
 			var t := Transform3D.IDENTITY
@@ -95,8 +119,8 @@ func run():
 			scene.stream(camera.position, true)
 			scene.breeze(4. + f * .1, pose.get("rain", 0.))
 			sea.clock = 4. + f * .1 - sea.get_process_delta_time()
-			sea.update_world(camera, pose.hour, pose.get("rain", 0.))
-			glaze(scene, sea, pose)
+			sea.update_world(camera, hour, pose.get("rain", 0.))
+			glaze(scene, sea, pose.merged({"hour": hour}, true))
 			# The first frame of a pose also has to draw the sky table, the
 			# light probe and anything the environment captures on a move.
 			await settle(8 if f == 0 else 3)
@@ -128,7 +152,7 @@ func run():
 				sum += b
 			report[id] = {
 				"eye": [camera.global_position.x, camera.global_position.y, camera.global_position.z],
-				"hour": pose.hour, "fov": camera.fov, "native": native,
+				"hour": hour, "fov": camera.fov, "native": native,
 				"calls": stage.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME),
 				"primitives": stage.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME),
 				"shadow_calls": stage.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME),
