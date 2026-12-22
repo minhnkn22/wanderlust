@@ -31,3 +31,19 @@ Haze took 0.15 % of the light per metre, a leftover that hid the browser game's 
 ## Water
 
 Each pixel was one flat ripple, so the sea looked like gravel up close and streaked at sunset. Ripples smaller than a pixel are now averaged (Cox and Munk's measured slopes, Bruneton's mean Fresnel), the body colour is read from daylight photographs of the pier, foam is torn, and hills hide the sky they stand in front of, in the sea and on wet sand.
+
+## Controls
+
+Coffee, water and snacks were in the game but hidden: 4 only sipped if you already knew, water and snacks needed the bag open and showed nothing, and 1 to 6 jumped across the map. Now the number row uses what you carry, as in the browser game, and Shift with a number jumps.
+
+| Key | Does |
+| --- | --- |
+| 1, 2, 4 | Eat, drink water, sip coffee. The hand lifts it, seated, driving or walking |
+| E | Order, pay, take, buy, sit, talk. A mark shows what is near |
+| H | Horn. Hiding the display moved to Tab |
+| Q, E driving | Indicators, which cancel after the turn. `\` for hazards |
+| 5 | Headlights automatic, on or off |
+| 7 | Saves a photo to Pictures/Wanderlust |
+| ? | Every key, also shown while paused |
+
+The browser game's surfing, fishing, bicycle, meals and roadbook are not in the native game yet.

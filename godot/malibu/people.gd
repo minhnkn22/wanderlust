@@ -261,6 +261,85 @@ func _play(actor: Dictionary, action: String, dt: float, distance := 0.0, fracti
 			dt = anim.current_animation_length * distance / stride
 		anim.advance(dt)
 
+# The held thing hangs on the cup's own track, so the hand that was fitted
+# to the cup closes on it. A bottle is taller, and sits lower in the hand.
+const Carry := preload("res://addons/anka_world/props/carry.gd")
+var held := {}
+
+
+func _hold(actor: Dictionary, kind: String, game) -> void:
+	var cup: Node3D = actor.cup
+	if kind != "coffee" and not held.has(kind):
+		var thing := MeshInstance3D.new()
+		thing.name = "Held_" + kind
+		thing.mesh = Carry.bottle(0.8) if kind == "water" else Carry.pouch()
+		held[kind] = thing
+	for id in held:
+		var thing: MeshInstance3D = held[id]
+		if thing.get_parent() != cup:
+			if thing.get_parent(): thing.get_parent().remove_child(thing)
+			cup.add_child(thing)
+			thing.position.y = -0.024 if id == "water" else 0.014
+		thing.visible = id == kind
+	for part in cup.get_children():
+		if not part in held.values(): part.visible = kind == "coffee"
+
+
+# Lift something to the mouth while the legs carry on. The arm, neck and head
+# come from the drinking clip. Everything else keeps the clip that is playing.
+func _lift_pose(actor: Dictionary, clip: String, fraction: float, empty: bool) -> void:
+	var rig: Skeleton3D = actor.face.rig
+	var anim: Animation = actor.anim.get_animation(clip)
+	var cup: Node3D = actor.cup
+	if not actor.has("arm"):
+		actor.arm = {}
+		for i in rig.get_bone_count():
+			var bone := rig.get_bone_name(i)
+			if ("_R_" in bone and not bone.ends_with("Thigh") and not bone.ends_with("Calf") and not bone.ends_with("Foot") and not "Toe" in bone) or bone in ["Bip01_Neck", "Bip01_Head"]:
+				actor.arm[bone] = i
+	var weight := smoothstep(0.0, 0.1, fraction) * (1.0 - smoothstep(0.9, 1.0, fraction))
+	var at := anim.length * clampf(fraction, 0.0, 0.9999)
+	var hand := rig.find_bone("Bip01_R_Hand")
+	var wrist := Transform3D.IDENTITY
+	var cup_there := Transform3D.IDENTITY
+	# The clip's own hand and cup, from its own trunk.
+	var whole := {}
+	var hips := actor.root.find_child("Bip01", true, false) as Node3D
+	var stance := hips.transform
+	for t in anim.get_track_count():
+		var path := anim.track_get_path(t)
+		var bone := String(path.get_concatenated_subnames())
+		var kind := anim.track_get_type(t)
+		if bone:
+			var i := rig.find_bone(bone)
+			if i < 0: continue
+			if not whole.has(i): whole[i] = rig.get_bone_pose(i)
+			if kind == Animation.TYPE_ROTATION_3D:
+				whole[i].basis = Basis(anim.rotation_track_interpolate(t, at)).scaled(whole[i].basis.get_scale())
+			elif kind == Animation.TYPE_POSITION_3D:
+				whole[i].origin = anim.position_track_interpolate(t, at)
+		elif String(path).ends_with("Bip01"):
+			if kind == Animation.TYPE_ROTATION_3D: stance.basis = Basis(anim.rotation_track_interpolate(t, at)).scaled(stance.basis.get_scale())
+			elif kind == Animation.TYPE_POSITION_3D: stance.origin = anim.position_track_interpolate(t, at)
+		elif String(path).ends_with(cup.name):
+			if kind == Animation.TYPE_ROTATION_3D: cup_there.basis = Basis(anim.rotation_track_interpolate(t, at))
+			elif kind == Animation.TYPE_POSITION_3D: cup_there.origin = anim.position_track_interpolate(t, at)
+	var i := hand
+	while i >= 0:
+		wrist = (whole[i] if whole.has(i) else rig.get_bone_pose(i)) * wrist
+		i = rig.get_bone_parent(i)
+	for bone in actor.arm:
+		i = actor.arm[bone]
+		if whole.has(i): rig.set_bone_pose(i, rig.get_bone_pose(i).interpolate_with(whole[i], weight))
+	# Skeleton to the cup's parent, then the grip carried to the live hand.
+	var space: Transform3D = (cup.get_parent() as Node3D).global_transform.affine_inverse() * rig.global_transform
+	var trunk := (cup.get_parent() as Node3D).global_transform.affine_inverse() * (hips.get_parent() as Node3D).global_transform
+	var posed := trunk * stance * hips.global_transform.affine_inverse() * rig.global_transform
+	var grip := (posed * wrist).affine_inverse() * cup_there
+	cup.transform = (space * rig.get_bone_global_pose(hand)) * grip
+	if empty: cup.visible = weight > 0.45
+
+
 # Adjacent clips are sampled at the same live wheel angle. Blend in
 # skeleton space only while moving between grips. The holder stays fixed.
 const GRIPS := ["Drive", "DriveLift", "DriveSill", "DriveReach", "DriveLean"]
@@ -341,7 +420,10 @@ func update_people(game, delta: float):
 	var drinking: bool = "sip_time" in game and game.sip_time > 0
 	var collecting: bool = game.get("taking_cup") == true
 	var coffee: bool = (game.sips > 0 or drinking) and not game.get("pickup_time")
-	player.cup.visible = coffee or collecting
+	var lifting: String = game.get("serving") if drinking and "serving" in game else "coffee"
+	var sip := -1.0
+	player.cup.visible = coffee or collecting or drinking
+	_hold(player, lifting if not collecting else "coffee", game)
 	body.visible = true
 	for mesh in player.head:
 		mesh.visible = not first
@@ -380,19 +462,23 @@ func update_people(game, delta: float):
 				action = "Run" if delta > 0 and distance / delta > 2.65 else "Walk"
 				if distance < 0.0001 and player.anim.current_animation.begins_with("Run"):
 					action = "Run"
-		if coffee:
+		if coffee and (not drinking or lifting == "coffee"):
 			action += "Cup"
 	if collecting:
 		action = "Pickup"
 		fraction = 1.0 - game.pickup_time / game.counter.pickup
 	elif drinking and reach == 0:
-		action = "DriveSip" if driving else ("SitSip" if game.seated else "IdleSip")
-		fraction = 1.0 - game.sip_time / catalog.sipSeconds
+		sip = 1.0 - game.sip_time / catalog.sipSeconds
+		if driving:
+			action = "DriveSip"
+			fraction = sip
 	if reach > 0:
 		var phase: float = smoothstep(0, 1, reach) + game.lean
 		_window_pose(fraction, 2.0 * phase)
 	else:
 		_play(player, action, delta, distance, fraction)
+	if sip >= 0 and not driving:
+		_lift_pose(player, "SitSip" if game.seated else "IdleSip", sip, lifting != "coffee")
 	if motion and not motion.approaching and reach==0:
 		transfer_pose(player,motion)
 	if "foot" in game and not driving and not motion and not game.seated:

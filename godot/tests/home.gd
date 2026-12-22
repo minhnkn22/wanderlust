@@ -69,7 +69,7 @@ func run():
 	for i in 345:g.step(1./60.)
 	check(g.driving and not g.boarding,"Reboard after home visit")
 	if not failed: print("Assisted trip, gate, door, home and return to parked car passed")
-	g.press(KEY_6)
+	g.press(KEY_6, true)
 	check(not g.driving and g.first_person and g.hour==7.25,"Morning start")
 	g.energy=12
 	use("sleep")

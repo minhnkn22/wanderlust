@@ -110,6 +110,19 @@ var taking_cup: bool:
 	get:
 		return pickup_time > 0 and pickup_time < counter.pickup
 var sip_time := 0.0
+## What the hand is lifting while sip_time runs: coffee, water or food.
+var serving := "coffee"
+# Horn, indicators and lamps. Q and E signal, 5 turns the switch.
+var honking := false
+var signal_side := 0
+var signal_armed := false
+var hazard := false
+## Which indicators are lit this instant: -1 left, 1 right, 2 both.
+var blink := 0
+const LAMPS := ["Auto", "On", "Off"]
+var lamp_mode := 0
+var guide := false
+signal photographed
 var charging := false
 var charge_from := 0.0
 var charge_left := 0.0
@@ -261,6 +274,9 @@ func preset(index: int):
 	receipt = ""
 	sips = 0
 	sip_time = 0
+	serving = "coffee"
+	signal_side = 0
+	hazard = false
 	charging = false
 	charge_left = 0
 	notice_time = 0
@@ -317,6 +333,25 @@ func door_clear(landing: Vector3) -> bool:
 		if not clear_foot(Road.local_point(car.transform, pair)):
 			return false
 	return true
+
+
+# Q and E behave like the stalk: once more, the other way, or a finished
+# turn puts it back.
+func signal_turn(side: int):
+	hazard = false
+	signal_side = 0 if signal_side == side else side
+	signal_armed = false
+
+
+func settle_signal():
+	if not driving: signal_side = 0
+	if not signal_side: return
+	# wheel_angle is positive to the left.
+	var turned := -wheel_angle * signal_side
+	if turned > 0.12: signal_armed = true
+	elif signal_armed and turned < 0.03:
+		signal_side = 0
+		signal_armed = false
 
 
 func board():
@@ -444,6 +479,41 @@ func interaction() -> String:
 	return ""
 
 
+# Things nearby that can be used, for the marks on screen. `near` runs from
+# 0 at the edge of notice to 1 where E works.
+func offers() -> Array:
+	var found := []
+	if driving or boarding or seated or pickup_time > 0: return found
+	var now := interaction()
+	if road.home.floor_at(feet):
+		for id in road.home.actions:
+			var item = road.home.actions[id]
+			_offer(found, now, id, road.home.frame * Vector3(item.point.x, 1.05, item.point.y))
+		return found
+	var q := feet * road.shop
+	if Vector2(q.x - 14.0, q.z).length() < 9.0:
+		var spots := {"pump": 1.2, "counter": 1.02, "food": 1.25, "water": 1.25, "wc": 1.2}
+		for id in spots:
+			var at: Array = route.shop[id]
+			# Shelves and doors stand behind the spot where a person stops.
+			var back := 0.45 if id != "pump" else 0.0
+			var name: String = {"counter": "order", "pump": "plug"}.get(id, id)
+			if id == "counter" and order: name = "pickup" if order == "paid" else "pay"
+			elif id == "counter" and sips: continue
+			if id == "pump" and charging: name = "unplug"
+			_offer(found, now, name, road.shop * Vector3(at[0] + back, spots[id], at[1]))
+	var seat := road.seat_at(feet)
+	if seat: _offer(found, now, "sit", seat.at + Vector3.UP * 0.75)
+	return found
+
+
+func _offer(found: Array, now: String, id: String, at: Vector3):
+	var apart := Vector2(at.x - feet.x, at.z - feet.z).length()
+	var near := 1.0 if id == now else 0.98 * (1.0 - smoothstep(1.4, 5.0, apart))
+	if near > 0.01:
+		found.append({"at": at, "key": "E", "label": hud.prompt(self, id), "near": near})
+
+
 func interact():
 	var choice := interaction()
 	if road.home.actions.has(choice):
@@ -502,34 +572,51 @@ func interact():
 			seated = false
 			pitch = -0.134
 			facing = yaw
-	elif driving:
-		notify("Park and press F to get out at the station")
 	elif choice:
 		notify(hud.prompt(self, choice))
 	refresh()
 
 
-func use_supply(code: int):
+const SUPPLIES := {KEY_1: "food", KEY_2: "water", KEY_4: "coffee"}
+
+
+func left(kind: String) -> int:
+	return {"food": snacks, "water": quarters, "coffee": sips}[kind]
+
+
+# One hand lifts one thing. The numbers move when it comes down again.
+func consume(kind: String):
+	if boarding or sip_time > 0 or pickup_time > 0:
+		return
+	if left(kind) <= 0:
+		if kind == "coffee":
+			notify("Your coffee is on the counter" if order == "paid" else "No coffee · order at the %s counter" % route.destinations.shop.name)
+		else:
+			notify("No %s left · on the shelves at %s" % [route.goods[kind][0].to_lower(), route.destinations.shop.name])
+		return
 	bag = false
-	if code == KEY_1 and snacks > 0:
-		snacks -= 1
+	serving = kind
+	sip_time = route.goods.coffee[3]
+	notify(route.goods[kind][2])
+
+
+func swallow():
+	if serving == "food":
+		snacks = maxi(0, snacks - 1)
 		food = minf(100, food + 32)
 		water = maxf(0, water - 3)
-		notify(route.goods.food[2])
-	elif code == KEY_2 and quarters > 0:
-		quarters -= 1
+	elif serving == "water":
+		quarters = maxi(0, quarters - 1)
 		water = minf(100, water + 11)
 		comfort = maxf(0, comfort - 1.75)
-		notify(route.goods.water[2])
-	elif code == KEY_4:
-		sip()
-
-
-func sip():
-	if boarding or sips <= 0 or sip_time > 0 or pickup_time > 0:
-		return
-	sip_time = route.goods.coffee[3]
-	notify(route.goods.coffee[2])
+	else:
+		sips = maxi(0, sips - 1)
+		water = minf(100, water + 6)
+		comfort = maxf(0, comfort - 13.0 / 3)
+		var dose := clampf(minf(100 - energy, 18 - caffeine), 0, 6)
+		caffeine += dose
+		energy += dose
+	serving = "coffee"
 
 
 func tick(dt: float):
@@ -537,18 +624,14 @@ func tick(dt: float):
 	if sip_time > 0 and reach == 0:
 		sip_time = maxf(0, sip_time - dt)
 		if sip_time == 0:
-			sips -= 1
-			water = minf(100, water + 6)
-			comfort = maxf(0, comfort - 13.0 / 3)
-			var dose := clampf(minf(100 - energy, 18 - caffeine), 0, 6)
-			caffeine += dose
-			energy += dose
+			swallow()
 	if charging and charge_left > 0:
 		charge_left = maxf(0, charge_left - dt)
 		battery = 100 - (100 - charge_from) * pow(charge_left / charge_duration, 1.43)
 		hour += dt / 60
 		if charge_left == 0:
 			notify("Charging complete · 100%")
+	settle_signal()
 	if driving:
 		var distance := absf(speed) * dt
 		battery = maxf(
@@ -1047,6 +1130,7 @@ func _process(dt: float):
 	else:
 		hands = 0.0
 		hands_rate = 0.0
+	honking = driving and not boarding and bool(key.call(KEY_H))
 	advance(dt, f, side, Input.is_key_pressed(KEY_SHIFT), movement_key(KEY_SPACE))
 	save_timer += dt
 	if autosave and save_timer >= 12:
@@ -1071,7 +1155,10 @@ func _unhandled_input(event: InputEvent):
 func press(code: int, shift := false):
 	if code == KEY_ESCAPE:
 		bag = false
-		paused = not paused
+		if guide and not paused: guide = false
+		else: paused = not paused
+	elif code == KEY_SLASH and shift:
+		guide = not guide
 	elif code == KEY_M:
 		muted = not muted
 	elif code in [KEY_Y, KEY_U, KEY_BRACKETLEFT, KEY_BRACKETRIGHT]:
@@ -1112,12 +1199,23 @@ func press(code: int, shift := false):
 			boarding = null
 		match code:
 			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6:
-				if bag:
-					use_supply(code)
-				elif code == KEY_4 and (sips or order == "paid") and not shift:
-					sip()
-				else:
+				# Shift jumps to a place. Alone, the row is for what you carry.
+				if shift:
 					preset(code - KEY_1 + 1)
+				elif SUPPLIES.has(code):
+					consume(SUPPLIES[code])
+				elif code == KEY_5 and driving:
+					lamp_mode = (lamp_mode + 1) % LAMPS.size()
+					notify("Headlights · " + LAMPS[lamp_mode])
+			KEY_7:
+				photographed.emit()
+			KEY_Q:
+				if driving: signal_turn(-1)
+			KEY_BACKSLASH:
+				if driving:
+					hazard = not hazard
+					signal_side = 0
+					notify("Hazard lights · " + ("On" if hazard else "Off"))
 			KEY_J, KEY_K, KEY_L:
 				window_key(code)
 			KEY_V:
@@ -1138,7 +1236,8 @@ func press(code: int, shift := false):
 			KEY_B:
 				bag = not bag
 			KEY_E:
-				interact()
+				if driving: signal_turn(1)
+				else: interact()
 			KEY_F:
 				board()
 			KEY_G:
@@ -1213,7 +1312,7 @@ func press(code: int, shift := false):
 						if battery <= 0:
 							battery = 8
 							hour = fposmod(hour + 0.5, 24)
-			KEY_H:
+			KEY_TAB:
 				hud.hidden = not hud.hidden
 	refresh()
 
@@ -1286,7 +1385,8 @@ func snapshot() -> Dictionary:
 		"wipers": wiper_mode,
 		"character": character,
 		"home": {"id":road.home.site.id,"lit":road.home.lit,"shades":road.home.shades},
-		"density": flow.density
+		"density": flow.density,
+		"serving": serving
 	}
 	for field in FIELDS:
 		state[field] = get(field)
@@ -1324,6 +1424,7 @@ func load_trip(slot := "manual") -> bool:
 		return false
 	# In the original v1 format a paid drink was already waiting and a
 	# collected one was already held. Neither needs a replay.
+	var lifting = state.get("serving", "coffee")
 	state.merge({"serve_time": 0.0, "pickup_time": 0.0})
 	for field in FIELDS:
 		if not state.has(field) or typeof(state[field]) != typeof(get(field)):
@@ -1352,6 +1453,10 @@ func load_trip(slot := "manual") -> bool:
 	trail = 0
 	for field in FIELDS:
 		set(field, state[field])
+	serving = lifting if lifting is String and lifting in SUPPLIES.values() else "coffee"
+	if sip_time > 0 and left(serving) <= 0: sip_time = 0.0
+	signal_side = 0
+	hazard = false
 	# Before boarding was animated, Space then F in one tick could store
 	# an unconsumed foot jump in a seated save. Driving never advances it.
 	if driving:

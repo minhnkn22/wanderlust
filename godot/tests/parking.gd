@@ -62,7 +62,7 @@ func run():
 	g.press(KEY_ESCAPE)
 	g.press(KEY_X)
 	g.hud.display(g)
-	check(g.gear == "R" and "/ Wipers" in g.hud.hint.text, "Pause controls")
+	check(g.gear == "R" and "/ Wipers" in g.hud.sheet.text, "Pause controls")
 	g.press(KEY_ESCAPE)
 	g.press(KEY_F)
 	g.press(KEY_X)

@@ -96,7 +96,50 @@ static func grain_of(mat: StandardMaterial3D) -> float:
 	return 0.12 if mat.normal_enabled else 0.34
 
 
-func update(driving: bool, cockpit: bool, daylight: float, rain: float, aperture := 0.0):
+# The car's own lenses, lit amber: the outer ends of the front light bar and
+# the lamps low in the rear bumper. Boxes are for the right side, in car metres.
+const AMBER := Color(1.0, 0.36, 0.02)
+const Lens := preload("res://addons/anka_world/vehicles/lens.gd")
+const LENSES := [
+	[AABB(Vector3(0.6, 0.68, -2.4), Vector3(0.4, 0.2, 0.6)), Vector3(0.8, 0.74, -2.5)],
+	[AABB(Vector3(0.6, 0.3, 2.0), Vector3(0.4, 0.15, 0.5)), Vector3(0.8, 0.36, 2.6)],
+]
+var amber: Array[Array] = [[], []]
+
+
+func setup_signals(car: Node3D):
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(AMBER.r * 2.2, AMBER.g * 2.2, AMBER.b * 2.2)
+	var lens := func(m): return m is BaseMaterial3D and m.albedo_color.r > 0.9
+	for side in 2:
+		var mirror := -1.0 if side == 0 else 1.0
+		for spec in LENSES:
+			var box: AABB = spec[0]
+			if side == 0: box.position.x = -box.end.x
+			var lit := MeshInstance3D.new()
+			lit.mesh = Lens.cut(car, box, lens)
+			assert(lit.mesh.get_surface_count() == 1, "No lens")
+			lit.material_override = mat
+			lit.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var glow := OmniLight3D.new()
+			glow.light_color = AMBER
+			glow.light_energy = 0.1
+			glow.omni_range = 2.4
+			glow.position = spec[1] * Vector3(mirror, 1, 1)
+			lit.add_child(glow)
+			lit.visible = false
+			add_child(lit)
+			amber[side].append(lit)
+
+
+## -1 left, 1 right, 2 both, 0 none. Already timed by the caller.
+func signal_lamps(lit: int):
+	for side in 2:
+		for lens in amber[side]: lens.visible = lit == 2 or lit == side * 2 - 1
+
+
+func update(driving: bool, cockpit: bool, daylight: float, rain: float, aperture := 0.0, lamps := 0):
 	if driving and cockpit and sun:
 		var d := global_basis.inverse() * sun.global_basis.z
 		var direct := clampf(sun.light_energy / 2.5, 0., 1.) if sun.visible else 0.
@@ -107,6 +150,8 @@ func update(driving: bool, cockpit: bool, daylight: float, rain: float, aperture
 			mat.set_shader_parameter("aperture", aperture)
 	var night := 1.0 - daylight
 	var power := LOW_BEAM * night + RAIN_BOOST * rain
+	if lamps == 1: power = maxf(power, LOW_BEAM * 0.35)
+	elif lamps == 2: power = 0.0
 	beam.visible = driving and power > 0.001
 	bounce.visible = driving and (cockpit or night > 0.001)
 	driver_bounce.visible = driving and cockpit and night > 0.0

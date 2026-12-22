@@ -26,7 +26,7 @@ func update_panel(g, in_cabin: bool, dt: float, cut: bool):
 	var key = [
 		roundi(abs(g.speed) / g.route.mph), roundi(g.battery), g.assist, g.destination,
 		int(g.station / 3.), int(g.hour * 60), g.charging, g.cruise_mph, g.gear,
-		g.music_track, g.music_volume, g.music_paused or g.paused, g.muted
+		g.music_track, g.music_volume, g.music_paused or g.paused, g.muted, g.blink
 	]
 	if key != last_key:
 		last_key = key
@@ -92,6 +92,11 @@ func _draw():
 	text_at("%d%%"%roundi(game.battery),180,33,18,ink)
 	text_at(str(roundi(abs(game.speed)/game.route.mph)),28,125,82,ink)
 	text_at("MPH",36,156,19,muted)
+	for side in [-1,1]:
+		if game.blink != 2 and game.blink != side: continue
+		var tip := Vector2(134+side*116,196)
+		draw_colored_polygon(PackedVector2Array([tip,tip+Vector2(-side*24,-19),tip+Vector2(-side*24,-8),tip+Vector2(-side*44,-8),
+			tip+Vector2(-side*44,8),tip+Vector2(-side*24,8),tip+Vector2(-side*24,19)]),Color("25c26b"))
 	text_at(str(int(game.cruise_mph)),172,104,33,accent)
 	text_at("AUTO" if game.assist else "SET",172,132,18,accent)
 	var mins = int(game.hour*60)

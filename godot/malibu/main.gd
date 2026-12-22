@@ -79,6 +79,8 @@ func _ready():
 	game.car.add_child(cabin)
 	scenery.setup_window(car_model, cabin)
 	coachwork.setup(car_model, scenery)
+	# After the paint has its own shader, so only lenses are left to match.
+	vehicle_lights.setup_signals(car_model)
 	cabin.add_child(windshield)
 	windshield.setup(cabin, scenery.driver_window)
 	vehicle_lights.setup_cabin(cabin, pacific.sun, scenery.motion, windshield.parts)
@@ -147,6 +149,7 @@ func sync_world(dt,instant):
 	pacific.sound.cabin = cabin.visible
 	pacific.sound.speed = abs(game.speed)
 	pacific.sound.aperture = game.aperture
+	pacific.sound.honking = game.honking
 	if scenery.station_light: pacific.rig.local_level = scenery.station_light.adapt(eye, dt, cut)
 	pacific.update_world(game.camera,game.hour,game.rain)
 	if waterfront: waterfront.sync(pacific, eye, game.rain, scenery.night, 1.0 if cut else dt)
@@ -158,7 +161,7 @@ func sync_world(dt,instant):
 	scenery.facade.set_shader_parameter("rain", game.rain)
 	mirrors.update(game, cabin.visible, dt, cut, capture, pacific.daylight)
 	if cabin.visible: vehicle_lights.outside(pacific.cabin_sky, pacific.cabin_sun)
-	vehicle_lights.update(game.driving or withdrawing, cabin.visible, pacific.daylight, game.rain, game.aperture)
+	vehicle_lights.update(game.driving or withdrawing, cabin.visible, pacific.daylight, game.rain, game.aperture, game.lamp_mode)
 	if people:
 		people.update_people(game,dt)
 		people.indoors(cabin.visible, game.car.global_transform, pacific.cabin_sky, pacific.cabin_sun)
@@ -172,7 +175,38 @@ func sync_world(dt,instant):
 	# Sample the planted foot only after animation and leg adjustment.
 	tracks.update(game,scenery.terrain,dt,people)
 
+# The player's own indicators share the traffic's beat, starting lit.
+var signal_clock := 0.
+var signal_lit := false
+
+func update_signals(dt):
+	var side: int = 2 if game.hazard else game.signal_side
+	signal_clock = fmod(signal_clock+dt,.78) if side else 0.
+	var lit := side!=0 and signal_clock<.425
+	if lit!=signal_lit:
+		signal_lit=lit
+		if side: pacific.sound.tick(lit)
+	game.blink=side if lit else 0
+	vehicle_lights.signal_lamps(game.blink)
+
+# Save what the camera sees, without the panels, where photos live.
+func take_photo():
+	if capture: return
+	var folder := OS.get_system_dir(OS.SYSTEM_DIR_PICTURES).path_join("Wanderlust")
+	DirAccess.make_dir_recursive_absolute(folder)
+	game.hud.visible=false
+	await RenderingServer.frame_post_draw
+	var picture := get_viewport().get_texture().get_image()
+	game.hud.visible=true
+	var stamp := Time.get_datetime_string_from_system().replace(":",".").replace("T"," at ")
+	var file := folder.path_join("Wanderlust "+stamp+".png")
+	# Encoding a Retina picture takes long enough to drop frames.
+	WorkerThreadPool.add_task(func():
+		var saved := picture.save_png(file)==OK
+		game.notify.call_deferred("Photo saved · Pictures, Wanderlust" if saved else "Could not save the photo"))
+
 func update_lamps(dt):
+	update_signals(dt)
 	blink_clock = fmod(blink_clock+dt,0.78)
 	var night = 1.-smoothstep(0.,.22,sin((game.hour-6.)*PI/12.))
 	var visibility = maxf(game.rain*.57,night)
