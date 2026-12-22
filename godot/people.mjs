@@ -1,6 +1,6 @@
 // Node 24. Run from repo root with the project's fixture directory as argv[2].
 import assert from 'node:assert/strict'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { registerHooks } from 'node:module'
 import { join } from 'node:path'
 import { inflateSync } from 'node:zlib'
@@ -678,6 +678,20 @@ async function exportActor(key) {
     o.material = m
     o.geometry.deleteAttribute('color')
   })
+  // Surface maps for the shared character shading, made by Atum World's
+  // tools/person_maps.py from godot/people/maps.json.
+  info.maps = {}
+  for (const [part, base] of Object.entries(info.materials)) {
+    const maps = (info.maps[part] = { albedo: base.map })
+    if (base.normalMap) maps.normal = base.normalMap
+    for (const kind of ['color', 'normal', 'surface', 'flow']) {
+      const file = `${key}_${part}_${kind}.webp`
+      if (!existsSync('godot/people/maps/' + file)) continue
+      const name = file.replace('.webp', '.map.webp.bin')
+      save(name, readFileSync('godot/people/maps/' + file))
+      maps[kind === 'color' ? 'albedo' : kind] = name
+    }
+  }
   assert.deepEqual(Object.keys(info.materials).sort(), [
     'body',
     'head',

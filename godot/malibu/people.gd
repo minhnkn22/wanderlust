@@ -3,6 +3,9 @@ extends Node3D
 # Set before setup() where surfaces read the environment field.
 var landscape
 var data_path := "res://data/people-"
+const Person := preload("res://addons/anka_world/people/person.gd")
+# Economy keeps the plain materials and the painted apron.
+var plain := OS.get_cmdline_user_args().has("--economy")
 var catalog: Dictionary
 var actors := {}
 var textures := {}
@@ -86,10 +89,38 @@ func _texture(file: String) -> Texture2D:
 		textures[file] = ImageTexture.create_from_image(image)
 	return textures[file]
 
+# The baked light of a character, or nothing where the plain look is kept.
+func _shade(key: String, info: Dictionary) -> Dictionary:
+	var path := data_path + key + ".shade.bin"
+	if plain or not info.has("maps") or not FileAccess.file_exists(path): return {}
+	return FileAccess.open(path, FileAccess.READ).get_var()
+
+
+# Skin, hair, eyes and cloth from Atum World, in the light of this place.
+func _dress(root: Node3D, info: Dictionary, shade: Dictionary, spec: Dictionary) -> void:
+	for mesh in root.find_children("*", "MeshInstance3D", true, false):
+		if not mesh.skin: continue
+		var part: String = mesh.mesh.surface_get_material(0).resource_name.get_slice("_", 1)
+		var maps := {}
+		for map in info.maps[part]: maps[map] = _texture(info.maps[part][map])
+		var material := Person.material(part == "opacity", maps, shade.iris if part == "head" else Vector4.ZERO)
+		material.resource_name = mesh.mesh.surface_get_material(0).resource_name
+		mesh.mesh = Person.shaded(mesh.mesh, shade.parts[part])
+		mesh.set_surface_override_material(0, material)
+		var looks := [material, material.next_pass]
+		if part == "body" and spec.has("apron") and shade.has("garment"):
+			looks.append(Person.dress(mesh, shade.garment, Color.html(spec.color)).mesh.surface_get_material(0))
+		if landscape:
+			for look in looks:
+				if look: landscape.bind(look)
+
+
 func _spawn(key: String, parent: Node3D, spec: Dictionary) -> Dictionary:
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
-	var error := doc.append_from_buffer(FileAccess.get_file_as_bytes(data_path + key + ".bin"), "", state)
+	# Without this flag the importer invents tangents, and every normal map
+	# on a person leans the wrong way.
+	var error := doc.append_from_buffer(FileAccess.get_file_as_bytes(data_path + key + ".bin"), "", state, GLTFDocument.IMPORT_FLAG_GENERATE_TANGENT_ARRAYS)
 	assert(error == OK, key)
 	# Keep constant tracks. A straight wheel and cup in its holder need to
 	# restore their local transforms after another pose has changed them.
@@ -100,6 +131,7 @@ func _spawn(key: String, parent: Node3D, spec: Dictionary) -> Dictionary:
 	root.scale = Vector3.ONE * info.scale
 	var head: Array[MeshInstance3D] = []
 	var body_mesh: MeshInstance3D
+	var shade := _shade(key, info)
 	for mesh in root.find_children("*", "MeshInstance3D", true, false):
 		if not mesh.skin:
 			continue
@@ -131,13 +163,15 @@ func _spawn(key: String, parent: Node3D, spec: Dictionary) -> Dictionary:
 			body_mesh=mesh
 			# Keep the world layer for mirrors and the existing exterior lights.
 			mesh.layers |= preload("vehicle_lights.gd").DRIVER_MASK
-		elif spec.has("apron"):
+		elif spec.has("apron") and not shade.has("garment"):
 			var tint := Image.create(1, 1, false, Image.FORMAT_RGB8)
 			tint.fill(Color.html(spec.color))
 			material.detail_enabled = true
 			material.detail_mask = _texture(spec.apron)
 			material.detail_albedo = ImageTexture.create_from_image(tint)
-	if landscape:
+	if shade:
+		_dress(root, info, shade, spec)
+	elif landscape:
 		# Skin and cloth stand in the same sky, shade and room light as the
 		# place around them.
 		for mesh in root.find_children("*", "MeshInstance3D", true, false):

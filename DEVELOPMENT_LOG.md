@@ -1,4 +1,14 @@
 # Wanderlust development log
+## Skin, hair, eyes and aprons · 23 December 2026
+
+Branch feat/people, stacked on fix/hidden-window. The players, café staff and pier locals have [skin, hair and eye shading](docs/godot-people-look.md), and staff wear cloth aprons. Normal maps on every person had pointed about 90 degrees the wrong way because the importer invents tangents. Cost on the M2 mini is 1.1 ms with a face filling the view and 0.5 ms on the pier. [Evidence](records/runs/engines/people/README.md).
+
+Upstream: the shading, shade bake, garment cutting and map tool are in Atum World's `people/`, with tests on two bodies in different frames and units. Kept here: the atlas outlines, the apron's shape and the cast. A second game with its own characters needs only its own recipe. A second garment that must swing would justify cloth motion upstream.
+
+Checks: native suite in three shards, 116 npm checks, 15 standard views, 14 portraits in full quality and Economy, rendered people checks on Metal. Not packaged.
+
+Open: hair silhouettes, mouths and expression, swinging cloth, back-lit ears. Next: independent review, then landing in order (#10, #54, hidden window, people).
+
 ## M3 on the MacBook and hidden windows · 22 December 2026
 
 The [M3 package](records/runs/engines/m3-package/README.md) is rebuilt with the sky, mirror and room work, tested on both Macs without a Metal timeout in either quality mode, and installed on the MacBook beside M2 with its own saves. Portrait captures then exposed black ground after a [hidden window](records/runs/engines/hidden-window/README.md). The fix is in Atum World on fix/hidden-window, stacked on feat/bounce-light, and pinned here on fix/hidden-window. #10 and #54 wait for the owner's approval.

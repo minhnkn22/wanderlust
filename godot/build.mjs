@@ -141,6 +141,10 @@ execFileSync(
 )
 assert(existsSync(join(data, 'footing.bin')), 'Footing bake failed')
 run('people', data)
+// The cast's own shade, hair normals and the staff aprons.
+execFileSync(exe, ['--headless', '--path', out, '--quit-after', '5', '--script', 'res://people_bake.gd'], { stdio: 'inherit' })
+for (const key of Object.keys(JSON.parse(readFileSync(join(data, 'people-cast.json'))).actors))
+  assert(existsSync(join(data, `people-${key}.shade.bin`)), 'Character bake failed for ' + key)
 run('music', data)
 const notices = [
   'DATA.md',

@@ -1,0 +1,3 @@
+COST counter  people 14.68  standard 13.57  shadow3 14.74  shadow4 16.02 ms (median of 72)
+COST pier  people 13.06  standard 12.53  shadow3 13.35  shadow4 14.69 ms (median of 72)
+COST street  people 16.70  standard 16.75  shadow3 17.06  shadow4 17.96 ms (median of 72)

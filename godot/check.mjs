@@ -146,6 +146,9 @@ try {
     ['resume', 'write'],
     ['resume', 'read'],
     ['check_people'],
+    ['anka_people'],
+    ['people_look'],
+    ['people_look', '--economy'],
     ['expression', '--capture-trial'],
     ['crew_activation', '--capture-trial'],
     ['crew_activation', '--capture-trial', '--waiting'],
@@ -193,7 +196,7 @@ try {
     assert(!/(?:SCRIPT )?ERROR:/.test(result.stderr))
   }
   // Opt in on a graphics host. Keep ordinary CI headless.
-  if (process.argv.includes('--metal')) for (const lab of ['vegetation', 'shore', 'room', 'coast']) {
+  if (process.argv.includes('--metal')) for (const lab of ['vegetation', 'shore', 'room', 'people', 'coast']) {
     const shots = join(run, lab)
     mkdirSync(shots)
     const result = spawnSync(exe, [
