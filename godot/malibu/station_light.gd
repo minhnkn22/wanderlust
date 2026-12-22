@@ -14,8 +14,8 @@ var _means := {}
 var _scenery
 
 
-static func available() -> bool:
-	return Room.Bounce.available() and ResourceLoader.exists("res://landscape.gd")
+static func available(args := OS.get_cmdline_user_args(), device := Room.Bounce.available()) -> bool:
+	return device and not args.has("--economy") and not args.has("--no-bounce") and ResourceLoader.exists("res://landscape.gd")
 
 
 func setup(scenery, stations: Array, path: String) -> void:

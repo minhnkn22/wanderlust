@@ -233,15 +233,15 @@ func setup():
 	if RenderingServer.get_current_rendering_method() == "forward_plus" and ResourceLoader.exists("res://landscape.gd"):
 		landscape = load("res://landscape.gd").new()
 		add_child(landscape)
-		landscape.setup(OS.get_cmdline_user_args().has("--economy"))
-		if ResourceLoader.exists("res://station_light.gd") and load("res://station_light.gd").available() and not OS.get_cmdline_user_args().has("--no-bounce"):
+		var args := OS.get_cmdline_user_args()
+		landscape.setup(args.has("--economy"))
+		if ResourceLoader.exists("res://station_light.gd") and load("res://station_light.gd").available():
 			station_light = load("res://station_light.gd").new()
 			add_child(station_light)
 			station_light.setup(self, world.stations, DATA + "roadside_cafe.json")
 			landscape.station_light = station_light
 		landscape.bind(terrain)
 		landscape.bind(apron)
-		var args := OS.get_cmdline_user_args()
 		if ResourceLoader.exists("res://flora.gd") and not args.has("--no-flora"):
 			flora = load("res://flora.gd").new()
 			add_child(flora)

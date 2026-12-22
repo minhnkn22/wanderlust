@@ -29,6 +29,10 @@ func _initialize(): run.call_deferred()
 
 
 func run():
+	check(Light.available(PackedStringArray(), true), "Forward+ enables the room")
+	for flag in ["--economy", "--no-bounce"]:
+		check(not Light.available(PackedStringArray([flag]), true), flag + " keeps the original lamps")
+	check(not Light.available(PackedStringArray(), false), "Device fallback")
 	var world: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/world.json"))
 	check(not world.stations.is_empty(), "No station")
 	# The real one, and the same recipe turned somewhere else.

@@ -24,7 +24,7 @@ Malibu adds one data record and a small adapter.
 - Exposure opens over about a second on stepping inside by day, and settles
   back outside. A camera cut adapts at once.
 - Actors read the same sky field, canopy shade and room light as the place.
-- `--no-bounce` after the Godot argument separator restores the old lamps.
+- `--economy` and `--no-bounce` after the Godot argument separator each keep the original two lamps per station and skip the room solver.
   A machine without a rendering device does the same.
 
 ## Another building
