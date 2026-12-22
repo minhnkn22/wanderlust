@@ -1,5 +1,9 @@
 # Wanderlust · Project state
 
+## M3 dusk hand-over study · 22 December 2026 · local candidate
+
+[Dusk study](docs/godot-dusk.md) on `feat/dusk-study`, CPU only, not pushed. The fast fall between 18.2 and 18.3 is not a step. It is civil twilight, which is physical, made steeper by the rig's day-to-night hand-over on a linear light meter and by a fill that swelled to twice either end on the way. `godot/tests/anka_dusk.gd` shows it on two regions. Candidate `twilight: 2` in the vendored rig spreads the hand-over across civil twilight and leaves sun, sky, exposure gain, noon and night identical. Malibu opts in and `--legacy-dusk` restores the old curve. Nothing was rendered. The pin check fails until the rig change lands upstream. Next: the matched Metal dusk sweep listed in the note, under low load.
+
 ## M3 window lighting validation · 22 December 2026
 
 The [street lighting build](docs/godot-window-light.md) uses Anka World e68e5ea. Review found dim red-biased emission. The corrected sRGB conversion passed the warm Metal fixture and engine CI. [Package results](records/runs/engines/window-light/assembly.log) include 15 valid enabled views. Hold for isolated validation. Different control frames came back black on repeat, Metal reported a fence timeout and the traffic matrix ran out of time. Heavy swap activity coincided with these failures. Cause unknown. Recheck under lower load before more visual work. No laptop installation or release.

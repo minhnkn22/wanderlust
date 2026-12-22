@@ -1,5 +1,13 @@
 # Wanderlust development log
 
+## M3 dusk hand-over study · 22 December 2026
+
+Asked whether the measured fall of the picture from 79 to 52 between 18.2 and 18.3 is a discontinuity, physics or an art curve, on CPU only while the Mac was swapping. [Findings and candidate](docs/godot-dusk.md), [evidence](records/runs/engines/dusk-study/README.md).
+
+Decisions: diagnose with the real rig headless instead of a port, so the test cannot drift from the code. Keep the old hand-over as profile value 1 and the addon default, so existing profiles are untouched and Metal can compare both. Change only the hand-over, not the sky, sun or exposure. Leave the uneven sample-to-sample fall of the model sky alone, because its fix belongs in the GPU table as well. Prototype in the vendored addon only; `~/anka-world` untouched.
+
+Verified: `anka_dusk` 26 checks in two regions, `anka_lighting` unchanged and passing, two deliberate faults caught. Not verified: any rendered frame, the native suite, `visual_light`, the build, `npm test`. `node godot/engine.mjs` fails by design. The twilight illuminance reference was not traced to a publisher. Committed locally only. Next: the Metal checks listed in the note.
+
 ## M3 window lighting validation · 22 December 2026
 
 The [street lighting build](docs/godot-window-light.md) uses Anka World e68e5ea. Review found dim red-biased emission. The corrected sRGB conversion passed the warm Metal fixture and engine CI. [Package results](records/runs/engines/window-light/assembly.log) include 15 valid enabled views. Hold for isolated validation. Different control frames came back black on repeat, Metal reported a fence timeout and the traffic matrix ran out of time. Heavy swap activity coincided with these failures. Cause unknown. Recheck under lower load before more visual work. No laptop installation or release.

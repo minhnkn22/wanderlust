@@ -125,6 +125,7 @@ try {
     ['coast'],
     ['landscape'],
     ['anka_lighting'],
+    ['anka_dusk'],
     ['visual_light'],
     ['visual_light', '--economy'],
     ['materials', '--expect-scans', '--expect-rocks'],

@@ -1,0 +1,32 @@
+# Dusk study checks · 22 December 2026 · Godot 4.7.2 headless, no renderer
+
+$ godot --headless --script res://tests/anka_dusk.gd   (empty project holding only the vendored addon)
+26 ok lines
+0 FAIL lines
+anka_dusk passed
+exit 0
+
+$ godot --headless --script res://tests/anka_lighting.gd   (same project, existing test, unchanged)
+anka lighting ok
+exit 0
+
+# Deliberate fault: twilight 2 with the fill blended as two settings again (scratch copy only)
+FAIL  coast no step: the largest single sample holds 26% (twilight 1) and 73% (twilight 2) of its tenth of an hour
+FAIL  coast twilight 2 never raises the fill above its ends: 2.158
+FAIL  north twilight 2 never raises the fill above its ends: 2.158
+anka_dusk FAILED
+exit 1
+
+# Deliberate fault: twilight 2 on the linear meter again (scratch copy only)
+FAIL  coast twilight 2 lowers that to 2.23, near -1.49°
+FAIL  coast the hand-over spans 1.79° of sun, was 1.79°
+FAIL  north twilight 2 lowers that to 3.09, near -2.76°
+FAIL  north the hand-over spans 1.41° of sun, was 1.41°
+anka_dusk FAILED
+exit 1
+
+$ node godot/engine.mjs   (expected to fail: the vendored addon carries an unpublished prototype)
+AssertionError [ERR_ASSERTION]: Engine snapshot changed. Contribute upstream, then refresh the pin.
+exit 1
+
+# Not run in this pass: the native suite (godot/check.mjs), visual_light, any Metal capture, npm test, the production build.
