@@ -2,6 +2,18 @@
 
 Base `228b079`. Branch `t3/godot-lighting-plausibility`. Lit rooms now light the street in front of them, and entrance lights cast shadows near the viewer. Both come from the opening records the [architecture pass](godot-architecture-detail.md) already keeps. Massing, glass, frames, plaster, collisions, saves, maps and the browser game are unchanged, and by day the picture is the same to the last bit.
 
+## Colour correction after review
+
+The initial comparison sheets and timings below use an earlier emitter.
+It supplied linear ratios to an sRGB property, reducing the green and
+blue channels on the street. The corrected emitter encodes once, leaving
+the peak intensity unchanged. The standalone test rejected the former
+conversion on both recipes. A [warm Metal probe](../records/runs/engines/window-light/warm-metal.log)
+now verifies linear 4:2:1 proportions on the floor for both light types.
+At one metre the spot produced (0.2159, 0.1095, 0.0545), and the area
+light produced (0.2051, 0.1022, 0.0513). The white probe alone had
+missed this defect.
+
 ## What the audit found
 
 The signed-off build at `~/Wanderlust-native/Architecture-aff3cc0` was copied to a disposable folder and run offscreen on Metal with an empty profile. 108 frames were read: ten views, half of them oblique, on foot and from the road at five hours from 14:00 to 21:00, four views every twelve minutes through dusk, and 42 frames at arm's length along 14 runs. They stay outside Git. In order of what they cost the picture:
@@ -145,7 +157,7 @@ python3 godot/tests/room_radiance.py --rows     # when rooms, drapes or lamp col
 
 ## Integration
 
-Anka World fb2d542 contains window emission and optional entrance shadows.
+Anka World e68e5ea contains window emission and optional entrance shadows.
 The game pins that revision. Regenerate architecture.json with
 `node godot/architecture.mjs "$PROJECT"`. The signed Mac test uses
 `godot/tests/mac_environment.sh "$BUILD" "$OUT" --architecture`

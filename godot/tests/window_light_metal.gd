@@ -69,7 +69,7 @@ func run():
 	for kind in ["area", "spot"]:
 		var light := WindowLight.new()
 		light.setup([record], {"kind": kind, "reach": 40.0, "dusk": [0.0, 1.0],
-			"rooms": [{"above": 0.5, "radiance": [RADIANCE, RADIANCE, RADIANCE]}]})
+			"rooms": [{"above": 0.5, "radiance": [RADIANCE, RADIANCE * 0.5, RADIANCE * 0.25]}]})
 		stage.add_child(light)
 		light.set_night(1.0)
 		if light.lights.size() != 1:
@@ -82,7 +82,14 @@ func run():
 		if out != "": picture.save_png(out.path_join("window-light-" + kind + ".png"))
 		for d in [0.5, 1.0, 2.0, 3.0, 4.0, 6.0]:
 			var at := Vector2i(camera.unproject_position(Vector3(0.0, 0.0, d)))
-			var seen := picture.get_pixelv(at).srgb_to_linear().g
+			var rgb := picture.get_pixelv(at).srgb_to_linear()
+			var seen := rgb.r
+			# Warm glass exercises the renderer's sRGB conversion. Allow quantisation at distance.
+			if d <= 3.0:
+				print(kind, " linear RGB ", rgb)
+				if absf(rgb.g - seen * 0.5) > seen * 0.05 or absf(rgb.b - seen * 0.25) > seen * 0.05:
+					push_error(kind + ": warm glass colour mismatch")
+					failed = true
 			var due := ALBEDO * RADIANCE * factor(0.0, d)
 			var ratio := seen / due
 			print("%s  %.1f m  floor %.4f  rectangle %.4f  ratio %.2f" % [kind, d, seen, due, ratio])
