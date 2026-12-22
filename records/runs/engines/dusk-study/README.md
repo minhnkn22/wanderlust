@@ -20,3 +20,9 @@ Evidence for [the dusk hand-over study](../../../../docs/godot-dusk.md). Branch 
 [Measured values](fixed.log) use full-frame display luma from 1280 × 720 PNGs. The reports [original](baseline.json) and [trial](trial.json) record native cameras, lighting profiles and renderer counts. Retained frames show 18:12 and 18:18 for each curve. [Digests](fixed-sha256.txt) cover all 14 source images. These are native game renders.
 
 Both fixed runs exited zero with no logged renderer errors. A separate 489-frame original run reported nine Metal fence timeouts starting after walk-dusk-119. The trial was skipped. Active host swapping coincided with the errors, but the cause remains unknown.
+
+## Moving repeat · 37d2455
+
+Both [baseline](motion-baseline.json) and [trial](motion-trial.json) ran offscreen on M2 Metal using the 489-frame procedure. The cameras and clock matched, both logs were clean, and all images passed blank-frame checks. The strict verifier failed first at walk-21-01. The separate [diagnostic](motion-differences.log) lists every changed control, with mean absolute RGB change (rounded to six decimals), maximum channel difference and bounding box. Sixteen night frames differed, peak 3/255, maximum mean 0.000020. No day or stationary control changed. No tolerance was added.
+
+The diagnostic continued after the exact-control failure using dusk_pair.read_frame and the same peak luma calculation. The largest adjacent-frame changes were 0.910 and 1.007 on foot at frame 59, then 2.032 and 2.079 in the car at frame 64, original then trial. Motion and lighting both affect whole-frame luma. This result does not show improved continuity. The six-minute fall at the fixed house repeats the shorter run. Keep version 1.

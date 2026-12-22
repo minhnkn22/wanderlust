@@ -7,6 +7,30 @@ gameplay, art, saved trips and the Mac packaging adapter. Each consumer
 chooses when to upgrade. Public visibility does not make either project's
 code or content freely licensed.
 
+## Reusing lighting and shading in another game
+
+Start with the [lighting module](../godot/malibu/addons/anka_world/lighting/README.md).
+It owns solar geometry, atmospheric scattering, the sky tables, ambient
+energy and exposure. Supply a regional profile and the scene clock.
+[Malibu's adapter](../godot/malibu/pacific.gd) supplies local atmospheric
+parameters, cloud image registration and the shoreline coordinate frame.
+A new game can use the rig without that adapter. The clear coast and
+hazy northern winter in [the dusk test](../godot/tests/anka_dusk.gd)
+exercise the same implementation with different data.
+
+Shading is shared by function. The environment module handles sky visibility
+and canopy shade. Architecture handles pane response and light emitted by
+rooms. Vegetation and shore own their plant and sand shaders. They consume
+the light state, so a new material should not introduce another sun clock.
+
+Vehicle glass, lacquer, cockpit materials and wet paving still include
+Wanderlust-specific code. For the next extraction, separate reusable optical
+response from mesh bindings, scan maps, dimensions and regional weather.
+Validate the shared part against two different subjects and a moving camera
+before removing the local implementation. Keep subjects and their asset
+rights in content packs. Record the tested engine revision in the lockfile
+so another game can upgrade on its own schedule.
+
 ## Upgrade from a reviewed commit
 
 Run these commands from Wanderlust with Node 24, Git and Godot 4.7.2. The
@@ -80,5 +104,5 @@ reachable from origin/main. Neither a passing digest check nor an open
 engine PR proves that a revision has landed.
 
 The review follow-up also added a CLI chart check to the engine smoke
-suite. The draft pin is now 89c5ef9 after a metadata-only history update. Its only change to the vendored
+suite. The M1 draft pin was 89c5ef9 after a metadata-only history update. Its only change to the vendored
 runtime tree since the packaged M1 trial is the labelled license notice.
