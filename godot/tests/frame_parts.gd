@@ -8,6 +8,7 @@ extends SceneTree
 const CaptureLab = preload("res://addons/anka_world/lab/capture.gd")
 const Pace = preload("res://addons/anka_world/lab/pace.gd")
 const FRAMES := 30
+const SETTLE := 6
 var scene
 var target: SubViewport
 var hidden := []
@@ -120,12 +121,19 @@ func time() -> Array:
 		for node in hidden:
 			if part_now != "lamp shadows": node.visible = false
 			else: node.shadow_enabled = false
-	RenderingServer.frame_pre_draw.connect(again)
-	var got: Dictionary = await Pace.measure(self, func():
+	# Skip the baseline draw and settling frames, exactly as Pace does.
+	# Reading before the first draw includes the preceding configuration.
+	var remaining := [SETTLE + 1]
+	var record := func():
+		if remaining[0] > 0:
+			remaining[0] -= 1
+			return
 		sums[0] += RenderingServer.viewport_get_measured_render_time_cpu(target.get_viewport_rid()) + RenderingServer.get_frame_setup_time_cpu()
 		sums[1] += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 		sums[2] += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1e6
-	, FRAMES, 6)
+	RenderingServer.frame_pre_draw.connect(again)
+	RenderingServer.frame_post_draw.connect(record)
+	var got: Dictionary = await Pace.measure(self, Callable(), FRAMES, SETTLE)
+	RenderingServer.frame_post_draw.disconnect(record)
 	RenderingServer.frame_pre_draw.disconnect(again)
-	var count := FRAMES + 7
-	return [got.mean, got.p95, sums[0] / count, sums[1] / count, sums[2] / count]
+	return [got.mean, got.p95, sums[0] / FRAMES, sums[1] / FRAMES, sums[2] / FRAMES]

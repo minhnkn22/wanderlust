@@ -11,33 +11,42 @@ full resolution. The system is Atum World's
 
 - `project.godot` sets `allow_hidpi` and the Mac export preset sets
   `high_res`. One without the other leaves the app stretched. The build with
-  `MAC_EXPORT=1` refuses that.
+  `MAC_EXPORT=1` checks both settings with Godot in the staged project and
+  the named macOS preset. This checks configuration only. Verify the actual
+  signed bundle and its window on hardware as well.
 - [`main.gd`](../godot/malibu/main.gd) fits the player's window: 1280 x 720
   points, as before. Captures and trials keep their own sizes, so pictures
   stay comparable across machines.
 - The log's first lines give the window size, 3D scale and mode (3 is MetalFX
   spatial, 0 is none).
-- On an ordinary screen nothing changes.
+- On an ordinary screen alone nothing changes. With multiple screens,
+  Godot on macOS uses the highest backing scale present at launch even
+  after a move to a less dense screen. The fitting fix is in Atum World
+  b845931 and awaits a new pin. The 0.3.1 package predates that fix.
 
 ## Cost on the MacBook Air
 
-M2, 16 GB, 2560 x 1664, median milliseconds a frame, uncapped and offscreen,
-while other work ran on the machine. A second run with the corrected timer
-gave means within 2.5 ms of these. [All modes](../records/runs/engines/sharp-picture/cost.txt).
+M2, 16 GB, uncapped offscreen, with other work running. These are the
+[corrected measurements](../records/runs/engines/sharp-picture/cost.txt)
+in milliseconds per frame. Each cell is the middle of three 30-frame
+means. Before is 1280 x 720. Now is 2560 x 1664 rebuilt from 1280 x 832,
+so the difference includes the taller view. This comparison excludes the
+player HUD and does not measure presentation in a visible window.
 
-| View | Before | Now | Every pixel | Economy before | Economy now |
-| --- | --- | --- | --- | --- | --- |
-| Station on foot | 17.8 | 20.5 | 47.4 | 11.3 | 13.9 |
-| Driver's seat | 29.5 | 31.1 | 56.2 | 22.0 | 23.8 |
-| Café counter | 19.3 | 22.2 | 56.1 | 10.5 | 12.3 |
-| Pier | 23.2 | 24.8 | 52.4 | 18.8 | 20.7 |
+| View | Before | Now | Economy before | Economy now |
+| --- | --- | --- | --- | --- |
+| Station on foot | 17.2 | 19.6 | 11.4 | 13.7 |
+| Driver's seat | 27.2 | 29.0 | 19.8 | 21.9 |
+| Café counter | 19.2 | 22.3 | 10.5 | 12.1 |
+| Pier | 21.5 | 25.0 | 18.9 | 20.7 |
 
-These are the first frame times from this machine. None of the full quality
-views holds 60 frames a second, before or after. The driver's seat is the
-slowest, near 32. See below.
+All four full-quality means exceed the 16.7 ms budget for 60 frames a
+second. The driver's seat is slowest. Moving from 2x to 4x multisampling
+added 1.1 to 3.6 ms at full quality and did little for bright edges.
 
-MetalFX temporal has calmer edges but costs 5 to 6 ms and was softer on type
-and faces. Four times multisampling adds about 1 ms and helps little.
+The first run suggested calmer edges but softer type and faces with
+MetalFX temporal. Neither temporal nor native-resolution rendering was
+remeasured with the corrected timer. Their earlier costs are provisional.
 
 ## Where the driver's seat goes
 
@@ -60,32 +69,34 @@ M2 mini, 1280 x 720, full quality, from
 **Correction.** The first version of this section, on 23 December, said the
 sun in the mirrors cost 8 ms. That was wrong. With Godot's render loop off,
 the main loop sometimes draws a second whole frame, and medians of that mix
-misled. Atum World's `lab/pace.gd` now draws each frame once. Measured that
-way, the sun in the mirrors costs nothing, and mirrors that light themselves
-would save nothing. The Retina costs above and the café lamps (3.6 ms
-indoors) were measured again and hold.
+misled. Atum World's `lab/pace.gd` now draws each frame once.
+Removing the mirror sun changed the middle of three mean times from
+23.3 to 23.1 ms on the road and from 24.7 to 24.7 ms at the wheel.
+The trials give no evidence of an 8 ms saving. Smaller effects are hard
+to distinguish from run variation. The corrected study also measured a
+3.6 ms saving with the café lamps off indoors.
 
-No single change saves much.
-[Trials](../records/runs/engines/sharp-picture/seat-trials.txt), none adopted:
+The [mirror and cabin trials](../records/runs/engines/sharp-picture/seat-trials.txt)
+showed small or inconsistent savings. No changes were adopted.
 
-- Mirrors: drawing an empty one costs 2 ms and its scenery nearly 4, spread
-  over many kinds of object. Fewer pixels save nothing. Leaving out screen
-  effects saves about 0.7 ms and seeing only 120 m saves about 0.8.
-- One shadow-only copy of the cabin's 3,218 fixed parts. The picture matches,
-  but it saves 0.6 ms at the wheel, nothing on the road, and adds 1.5 s to
-  loading. No cabin shadows at all would save 1.6 ms at the wheel.
+- On the road, the median of three turns was 17.8 ms without mirrors, 19.7 ms
+  with empty mirrors and 23.7 ms with the normal view. Halving mirror
+  pixels, omitting screen effects or limiting sight to 120 m changed
+  that last figure to 23.3, 22.8 or 22.6 ms. The spread between turns
+  was larger than those differences.
+- One shadow-only copy of the cabin's 3,218 fixed parts. The mean across
+  four turns fell by 0.7 ms at the wheel and rose by 0.4 ms on the road.
+  Disabling cabin shadows entirely saved 1.6 ms at the wheel.
 - Fewer shadow slices and a smaller map in Economy make shadow edges grainy.
   Their saving was timed the old way and is not trusted.
 
-A faster driver's seat has to come from lighter scenery and shadows, a little
-at a time, or from quality settings the player chooses.
+Scenery and shadow quality are candidates for the next controlled study.
 
 **Open: hitches.** Now and then one frame takes 80 to 290 ms. In a minute of
 play on the road and the pier there were two after arrival. In both, the
 game's own work took 1 to 3 ms, no shader compiled and the time went on
-waiting for the frame. Other work was busy on the same Mac, so the machine is
-the likely cause, but that is unproven. Repeat it in a visible window on an
-idle MacBook before changing the game.
+waiting for the frame. Other work was running on the same Mac. The cause
+remains unknown. Repeat it in a visible window on an idle MacBook before changing the game.
 
 ## Checks
 

@@ -24,6 +24,7 @@ func run():
 	var image := root.get_texture().get_image()
 	assert(image.save_png(out) == OK)
 	var density := DisplayServer.screen_get_scale(root.current_screen)
-	print("PLAYER WINDOW pixels ", image.get_size(), " density ", density, " canvas ", root.get_visible_rect().size,
+	print("PLAYER WINDOW pixels ", image.get_size(), " density ", density,
+		" max density ", DisplayServer.screen_get_max_scale(), " canvas ", root.get_visible_rect().size,
 		" 3D ", root.scaling_3d_scale, " mode ", root.scaling_3d_mode)
 	quit()

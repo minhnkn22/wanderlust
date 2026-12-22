@@ -175,8 +175,10 @@ console.log(
 )
 if (process.env.MAC_EXPORT === '1') {
   // Either setting alone leaves the app stretched on a Retina screen.
-  assert(/allow_hidpi=true/.test(readFileSync(join(out, 'project.godot'), 'utf8')))
-  assert(/high_res=true/.test(readFileSync(join(out, 'export_presets.cfg'), 'utf8')))
+  const display = execFileSync(exe, [
+    '--headless', '--path', out, '--quit-after', '2', '--script', resolve('godot/mac_display.gd'),
+  ], { encoding: 'utf8', timeout: 30000 })
+  assert.match(display, /^Mac display OK$/m)
   const template = process.env.MAC_TEMPLATE
   if (template) {
     const preset = join(out, 'export_presets.cfg')
