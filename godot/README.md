@@ -88,6 +88,8 @@ The second run spent 8.95 seconds preparing the 175 sections before driving. The
 
 The café and canopy have [bounced light and an adapting eye](../docs/godot-room-light.md). Launch with `-- --no-bounce` to compare.
 
+On a Retina screen the window [uses every pixel](../docs/godot-sharp-picture.md). The first log lines report its size.
+
 The players, staff and locals have [skin, hair, eye and cloth shading](../docs/godot-people-look.md). Launch with `-- --economy` for the plain materials.
 
 Anything drawn in stages must wait for drawn frames. Check a window hidden at launch with [hidden_window.gd](../records/runs/engines/hidden-window/README.md).

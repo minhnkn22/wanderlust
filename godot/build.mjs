@@ -174,6 +174,11 @@ console.log(
   'bytes',
 )
 if (process.env.MAC_EXPORT === '1') {
+  // Either setting alone leaves the app stretched on a Retina screen.
+  const display = execFileSync(exe, [
+    '--headless', '--path', out, '--quit-after', '2', '--script', resolve('godot/mac_display.gd'),
+  ], { encoding: 'utf8', timeout: 30000 })
+  assert.match(display, /^Mac display OK$/m)
   const template = process.env.MAC_TEMPLATE
   if (template) {
     const preset = join(out, 'export_presets.cfg')

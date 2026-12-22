@@ -1,0 +1,25 @@
+full.log:SHARP 15444-14-normal-walk  today 16.6  points 17.8  retina 47.4  spatial67 28.5  spatial50 19.7  temporal67 30.1  temporal50 22.4
+full.log:SHARP 15444-14-normal-driver  today 27.7  points 28.7  retina 56.2  spatial67 37.3  spatial50 30.1  temporal67 39.7  temporal50 33.4
+full.log:SHARP inside  today 19.2  points 19.7  retina 56.1  spatial67 31.7  spatial50 21.6  temporal67 34.2  temporal50 24.6
+full.log:SHARP pier  today 22.1  points 22.7  retina 52.4  spatial67 32.3  spatial50 24.1  temporal67 35.1  temporal50 27.0
+full.log:SHARP done Apple M2 (Apple8)
+full2.log:SHARP 15444-14-normal-walk  today 17.8  points 19.0  bilinear50 20.0  spatial50 20.5  smooth50 21.7  smooth59 26.6
+full2.log:SHARP 15444-14-normal-driver  today 29.5  points 30.3  bilinear50 31.7  spatial50 31.1  smooth50 32.3  smooth59 36.6
+full2.log:SHARP inside  today 19.3  points 20.1  bilinear50 21.4  spatial50 22.2  smooth50 23.2  smooth59 28.6
+full2.log:SHARP pier  today 23.2  points 24.4  bilinear50 24.7  spatial50 24.8  smooth50 26.6  smooth59 31.8
+full2.log:SHARP done Apple M2 (Apple8)
+eco2.log:SHARP 15444-14-normal-walk  today 11.3  points 12.1  bilinear50 13.0  spatial50 13.9  smooth50 15.0  smooth59 17.5
+eco2.log:SHARP 15444-14-normal-driver  today 22.0  points 22.5  bilinear50 23.2  spatial50 23.8  smooth50 24.9  smooth59 28.9
+eco2.log:SHARP inside  today 10.5  points 10.6  bilinear50 11.6  spatial50 12.3  smooth50 12.7  smooth59 15.3
+eco2.log:SHARP pier  today 18.8  points 20.1  bilinear50 20.9  spatial50 20.7  smooth50 22.1  smooth59 25.3
+eco2.log:SHARP done Apple M2 (Apple8)
+
+Remeasured with one draw per frame (lab/pace.gd), mean/p95, middle of three turns:
+pace full: SHARP 15444-14-normal-walk  today 17.2/19.3  points 17.9/19.9  spatial50 19.6/21.6  smooth50 21.0/23.0
+pace full: SHARP 15444-14-normal-driver  today 27.2/33.6  points 28.1/33.9  spatial50 29.0/34.2  smooth50 31.9/48.3
+pace full: SHARP inside  today 19.2/21.6  points 20.9/25.9  spatial50 22.3/24.7  smooth50 23.4/26.7
+pace full: SHARP pier  today 21.5/23.4  points 23.3/25.8  spatial50 25.0/33.5  smooth50 28.6/33.0
+pace economy: SHARP 15444-14-normal-walk  today 11.4/12.9  points 12.1/14.3  spatial50 13.7/15.5  smooth50 14.6/17.3
+pace economy: SHARP 15444-14-normal-driver  today 19.8/23.8  points 20.5/24.5  spatial50 21.9/26.2  smooth50 23.5/27.3
+pace economy: SHARP inside  today 10.5/12.6  points 10.3/12.5  spatial50 12.1/14.0  smooth50 12.7/14.9
+pace economy: SHARP pier  today 18.9/20.9  points 19.9/21.7  spatial50 20.7/22.9  smooth50 22.2/24.4

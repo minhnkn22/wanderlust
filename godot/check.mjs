@@ -147,6 +147,7 @@ try {
     ['resume', 'read'],
     ['check_people'],
     ['anka_people'],
+    ['anka_display'],
     ['people_look'],
     ['people_look', '--economy'],
     ['people_look', '--compatibility'],

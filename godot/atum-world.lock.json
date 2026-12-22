@@ -1,7 +1,7 @@
 {
   "version": 1,
   "repository": "https://github.com/anka-ventures-labs/atum-world",
-  "commit": "5843fce2c65caa994cbe765cd3b4a5a24d4e94eb",
+  "commit": "6ce0c85263b53a26395052306ab37d6ef4fc4fee",
   "files": {
     "LICENSE": "693b30ae48cc496bb0aad257c682c837f78240f8cc145eae2d40f2b8d759d7a2",
     "architecture/README.md": "2d593d3f0dc3b3b43c9274bbcc13c77003d8f347d41879d0df9d75fdd6cc0a5a",
@@ -13,6 +13,8 @@
     "architecture/pane.gdshaderinc": "560f29d981be4ab1ede9320ec1402ed38e0446148ebbd3ef9ef4a0351b47f02b",
     "architecture/wall.gdshaderinc": "9910caf9976151e2ebaf40b04bf94a03c6624877a13cfb0bdc6dd363840254ee",
     "architecture/window_light.gd": "bf342c0e37c312837bef93a5441077c823b21d13df0638b86688f2248e31040f",
+    "display/README.md": "423b390577a9eadd605a259b72c2b356e7ce77fbb0b050a10f799031c4c125a2",
+    "display/panel.gd": "7eb84e4a3c063f1f8c53745971af39b4729e56c16a5d3bceb88a8529069e8d33",
     "environment/README.md": "469f8491fb752d256b0ba4763fbc8ad92ca7b33ffd1bbb350680c732abc0cd8d",
     "environment/bounce.gd": "7fee47df0ece65de5d9b03501471b11a3d2240029f5a9e1694e07b0afd9f640a",
     "environment/bounce.gdshaderinc": "a83a96ca9b007e93eaa67daeb514751aafd189d1bc5bd566ac8b8851a0dd81dd",
@@ -30,6 +32,7 @@
     "environment/surface.gdshaderinc": "e2486b6378633fcbf335772c496317513ccbf62a43f9947b42493e8e3f536116",
     "lab/capture.gd": "f2f77459f62f8a91a2cf1d08717927f633182421266fcc5de885c5e4346dadda",
     "lab/frame.gd": "cfa0478d929696829ffcf9bae9869d306615dfc957aa96489b13fa1625e12c5c",
+    "lab/pace.gd": "e49113e96f7fc1aa2fb2ed4da20db0f11c96105f7ef11a56dacf6d346f6c7971",
     "lighting/README.md": "284d254a6c3afdd1dd656db5ec7926ffeecf76af8567528b42a0b08d8e97cf09",
     "lighting/atmosphere.gd": "7b6b83d1e1346b042b94f101d36e5899b4db256414f8c7a87cd44e1beb70e2fc",
     "lighting/light_rig.gd": "99f2b8b90545adfd8af0445502a826a07d9f0b9798ac44a0f9c3a761eae58dd5",
