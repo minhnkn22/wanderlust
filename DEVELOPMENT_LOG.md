@@ -1,5 +1,13 @@
 # Wanderlust development log
 
+## M3 window light · 22 December 2026
+
+An audit of 108 offscreen Metal frames of the signed-off architecture build, on foot and from the road from 14:00 to 21:00, chose one defect: lit rooms lit nothing while shadowless entrance lights leaked through plinths, fins and planting. [Window light](docs/godot-window-light.md) adds `window_light.gd` to the vendored architecture module and a `shadow_range` to the entrance lights. The adapter passes the room seed the glass shader already uses, so the street is lit by exactly the windows that glow. Energy is the measured pane radiance times area over π, checked on Metal against the form factor of a rectangle within 14 %.
+
+Decisions: a cosine lobe instead of the engine's rectangle light, which cost about ten times as much per lit pixel; no shadows from window light, whose maps were redrawn every frame at about 9 ms; cached omni shadows for entrances, which cost nothing measurable. The first build read the baked pane colour and lit the street from dark windows, which the adapter test now guards.
+
+Verified: day views identical, the switch identical in 24 views, no added step in 164 moving frames, costs in [cost.md](records/runs/engines/window-light/cost.md), two recipes 680 m apart plus a moved and turned fixture, six deliberate faults caught, native suite and build exit 0. Not verified: nine browser steps that need an uninstalled Playwright browser, the signed package, the six-view study, other hardware, shimmer at display rate. Committed locally only. Next: upstream the three addon files, refresh the pin, re-run `godot/architecture.mjs` on the generated project, then judge soffit tint and shadow edges on the laptop.
+
 ## M3 built environment · 22 December 2026
 
 [Architecture](docs/godot-architecture-detail.md) is assembled with the weather shelter and Anka World aff3cc0. The native build derived 9,164 framed openings from 9,179 panes, with the 15 already cased pier windows excluded. Street-level detailing is visual only.

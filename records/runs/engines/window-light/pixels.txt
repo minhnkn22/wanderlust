@@ -1,0 +1,62 @@
+# Fixed views: mean and largest difference of 255, per channel
+villa-14           after-before mean  0.000 max   0   luma  71.61 ->  71.61   off-before mean 0.000
+villa-door-14      after-before mean  0.000 max   0   luma  43.27 ->  43.27   off-before mean 0.000
+house-14           after-before mean  0.000 max   0   luma 116.51 -> 116.51   off-before mean 0.000
+house-front-14     after-before mean  0.000 max   0   luma 104.92 -> 104.92   off-before mean 0.000
+terrace-14         after-before mean  0.000 max   0   luma 130.21 -> 130.21   off-before mean 0.000
+inland-14          after-before mean  0.000 max   0   luma 107.74 -> 107.74   off-before mean 0.000
+street-14          after-before mean  0.000 max   0   luma 111.00 -> 111.00   off-before mean 0.000
+shops-14           after-before mean  0.000 max   0   luma 108.69 -> 108.69   off-before mean 0.000
+villa-dusk         after-before mean  0.926 max 123   luma  34.74 ->  34.16   off-before mean 0.000
+villa-door-dusk    after-before mean  2.144 max 161   luma  41.29 ->  39.58   off-before mean 0.000
+house-dusk         after-before mean  3.227 max 182   luma  51.80 ->  48.61   off-before mean 0.000
+house-front-dusk   after-before mean  2.973 max 187   luma  48.24 ->  45.57   off-before mean 0.000
+terrace-dusk       after-before mean  0.061 max 152   luma  69.00 ->  68.96   off-before mean 0.000
+inland-dusk        after-before mean  0.668 max 173   luma  55.62 ->  55.80   off-before mean 0.000
+street-dusk        after-before mean  1.304 max 183   luma  63.74 ->  62.35   off-before mean 0.000
+shops-dusk         after-before mean  0.000 max   0   luma  55.81 ->  55.81   off-before mean 0.000
+villa-21           after-before mean  1.102 max 185   luma  17.59 ->  17.14   off-before mean 0.000
+villa-door-21      after-before mean  2.349 max 168   luma  41.28 ->  39.79   off-before mean 0.000
+house-21           after-before mean  3.527 max 188   luma  28.92 ->  25.68   off-before mean 0.000
+house-front-21     after-before mean  3.360 max 195   luma  26.07 ->  23.42   off-before mean 0.000
+terrace-21         after-before mean  0.071 max 166   luma  35.81 ->  35.78   off-before mean 0.000
+inland-21          after-before mean  0.992 max 188   luma  34.45 ->  34.87   off-before mean 0.000
+street-21          after-before mean  1.457 max 193   luma  24.75 ->  23.21   off-before mean 0.000
+shops-21           after-before mean  0.000 max   0   luma  20.57 ->  20.57   off-before mean 0.000
+ok    by day the pass draws nothing: largest mean difference 0.0000
+ok    --no-window-light is the old picture: largest mean difference 0.0000
+
+# Moving passes: mean absolute change between consecutive frames
+walk-dusk    before mean 4.310 max 5.932 luma jump 1.153   after mean 4.197 max 6.070 luma jump 1.055
+ok    walk-dusk has no step the old pass did not have
+drive-dusk   before mean 11.761 max 19.902 luma jump 4.986   after mean 11.730 max 19.845 luma jump 5.078
+ok    drive-dusk has no step the old pass did not have
+walk-21      before mean 3.543 max 5.289 luma jump 0.990   after mean 3.462 max 5.663 luma jump 0.962
+ok    walk-21 has no step the old pass did not have
+drive-21     before mean 10.248 max 16.875 luma jump 5.118   after mean 10.182 max 16.752 luma jump 4.989
+ok    drive-21 has no step the old pass did not have
+
+# Dusk sweep: brightness of the picture every tenth of an hour
+ 17.4  before 100.59  after 100.59  added +0.00
+ 17.5  before  95.95  after  95.95  added +0.00
+ 17.6  before  92.95  after  92.95  added +0.00
+ 17.7  before  93.25  after  93.25  added +0.00
+ 17.8  before  94.80  after  94.81  added +0.01
+ 17.9  before  98.36  after  98.20  added -0.16
+ 18.0  before  95.53  after  93.80  added -1.73
+ 18.1  before  86.10  after  83.73  added -2.36
+ 18.2  before  78.96  after  76.41  added -2.55
+ 18.3  before  51.80  after  48.61  added -3.19
+ 18.4  before  37.93  after  34.62  added -3.32
+ 18.5  before  32.06  after  28.76  added -3.30
+ 18.6  before  29.97  after  26.70  added -3.28
+ 18.7  before  29.29  after  26.03  added -3.25
+ 18.8  before  28.99  after  25.75  added -3.24
+ 18.9  before  28.92  after  25.68  added -3.24
+ 19.0  before  28.92  after  25.68  added -3.24
+ 19.1  before  28.92  after  25.68  added -3.24
+ 19.2  before  28.92  after  25.68  added -3.24
+ 19.3  before  28.92  after  25.68  added -3.24
+ 19.4  before  28.92  after  25.68  added -3.24
+ok    the pass adds no step of its own at dusk: largest 0.00 of 255 beyond the old picture's
+ok    nothing is added before dusk: 0.000

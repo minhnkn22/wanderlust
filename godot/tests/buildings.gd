@@ -1,7 +1,8 @@
 extends SceneTree
 # The game's side of the architecture pass without a GPU: buildings.gd reads
 # the records godot/architecture.mjs wrote, hangs frames and entrance
-# lights on each section, lays wall coordinates over a wall surface and
+# lights on each section, lights the street from the rooms the glass layout
+# says are lit, lays wall coordinates over a wall surface and
 # keeps the books scenery.buildings.counts() reports. Needs a project with
 # data/architecture.json and its data/architecture folder; the section
 # models themselves are not read.
@@ -9,7 +10,9 @@ extends SceneTree
 # Without records the pass must stand aside; --expect-records makes their
 # absence a failure.
 const KEYS := ["sections", "runs", "panes", "members", "triangles", "fittings", "lights",
-	"wall_vertices", "build_ms", "lit", "night", "plaster"]
+	"wall_vertices", "build_ms", "window_lights", "window_glass_m2", "lit", "window_lit", "night", "plaster"]
+const Frames := preload("res://addons/anka_world/architecture/frames.gd")
+const WindowLight := preload("res://addons/anka_world/architecture/window_light.gd")
 var failed := false
 
 
@@ -74,12 +77,42 @@ func run():
 	# Every section's frames and fittings, as scenery hangs them on a model.
 	var sections := 0
 	var roots := {}
+	var rooms_due := 0
 	for id in buildings.records:
 		var section: Dictionary = buildings.records[id]
+		# What scenery hands over when openings.gd has laid out the glass:
+		# one face a pane, every other run lit, and before each a face of
+		# another seed that has no width and so no room.
+		var points := PackedVector3Array()
+		var seeds := PackedColorArray()
+		var uv := PackedVector2Array()
+		for r in section.runs.size():
+			var run: Dictionary = section.runs[r]
+			var frame := Frames.frame_of(run)
+			for e in run.elements:
+				if e.kind != "glass": continue
+				var a := frame * Vector3(e.u[0], e.v[0], 0.0)
+				var c := frame * Vector3(e.u[1], e.v[1], 0.0)
+				for room in [false, true]:
+					points.append_array([a, a, c, a, c, c])
+					for k in 6:
+						seeds.append(Color((0.8 if r % 2 == 0 else 0.2) if room else 0.99, 0, 0))
+						uv.append(Vector2(0, e.u[1] - e.u[0] if room else 0.0))
+		buildings.glass(id, points, seeds, uv)
 		var model := Node3D.new()
 		site.add_child(model)
 		buildings.attach(id, model)
 		roots[id] = model
+		var due := 0
+		for r in section.runs.size():
+			var run: Dictionary = section.runs[r]
+			for e in run.elements:
+				if e.kind == "glass":
+					check(is_equal_approx(e.get("room", -1.0), 0.8 if r % 2 == 0 else 0.2), "%s: a pane was given the room %s" % [id, e.get("room")])
+			due += WindowLight.stretches(run, WindowLight.profile(buildings.style.windows)).size()
+		rooms_due += due
+		var spill = model.get_node_or_null("WindowLight")
+		check((spill != null) == (due > 0) and (spill == null or spill.lights.size() == due), "%s: %d window lights due" % [id, due])
 		check((model.get_node_or_null("Frames") != null) == (not section.runs.is_empty()), id + ": frames where there are runs")
 		check((model.get_node_or_null("EntryLights") != null) == (not section.doors.is_empty()), id + ": fittings where there are doors")
 		if not section.runs.is_empty():
@@ -89,6 +122,8 @@ func run():
 	check(counts.fittings == report.doors and counts.lights > 0 and counts.lights <= counts.fittings, "%s fittings, %s lights, %s doors" % [counts.fittings, counts.lights, report.doors])
 	check(counts.members > 4 * counts.runs and counts.triangles > 8 * counts.members, "%s members, %s triangles" % [counts.members, counts.triangles])
 	check(counts.lit == 0 and not counts.plaster, "nothing burns before nightfall, and headless walls keep their material")
+	check(counts.window_lights == rooms_due and rooms_due > 0 and counts.window_glass_m2 > rooms_due and counts.window_lit == 0, "%s window lights for %s due" % [counts.window_lights, rooms_due])
+	check(buildings.rooms.is_empty(), "the glass layout is let go once a section is attached")
 
 	# Day to night and back, as scenery.animate drives it.
 	buildings.sync(0.0, 0.0)
@@ -96,6 +131,18 @@ func run():
 	buildings.sync(1.0, 0.6)
 	check(buildings.counts().lit == counts.lights and buildings.counts().night == 1.0, "%s of %s lights burn at night" % [buildings.counts().lit, counts.lights])
 	check(buildings.fitting.get_shader_parameter("night") == 1.0 and buildings.metal.get_shader_parameter("rain") == 0.6, "night and rain reach the materials")
+	# Rooms light the street by the level their own glass is drawn with.
+	check(buildings.counts().window_lit == rooms_due, "%s of %s window lights at night" % [buildings.counts().window_lit, rooms_due])
+	site.facade.set_shader_parameter("night", 0.0)
+	buildings.sync(1.0, 0.6)
+	check(buildings.counts().window_lit == 0 and buildings.counts().lit == counts.lights, "rooms whose glass shows day give the street nothing")
+	site.facade.set_shader_parameter("night", 0.5)
+	buildings.sync(1.0, 0.6)
+	var half: Light3D = roots.values().filter(func(m): return m.get_node_or_null("WindowLight") != null)[0].get_node("WindowLight").lights[0]
+	var half_energy := half.light_energy
+	site.facade.set_shader_parameter("night", 1.0)
+	buildings.sync(1.0, 0.6)
+	check(half_energy > 0.0 and is_equal_approx(half.light_energy, half_energy * 2.0), "window light follows the glass: %f then %f" % [half_energy, half.light_energy])
 	# A section that streams out stops counting; one that is freed is forgotten.
 	var some: String = roots.keys().filter(func(id): return roots[id].get_node_or_null("EntryLights") != null)[0]
 	var inside: int = roots[some].get_node("EntryLights").lit()
@@ -103,8 +150,16 @@ func run():
 	check(inside > 0 and buildings.counts().lit == counts.lights - inside, "a hidden section's lights are not counted")
 	roots[some].free()
 	check(buildings.counts().lit == counts.lights - inside, "a freed section is forgotten")
+	site.facade.set_shader_parameter("night", null)
 	buildings.sync(0.0, 0.0)
-	check(buildings.counts().lit == 0, "dark again by day")
+	check(buildings.counts().lit == 0 and buildings.counts().window_lit == 0, "dark again by day")
+	# Economy keeps the ground floor's light and drops every shadow.
+	var lean = load(found("buildings.gd")).new()
+	site.add_child(lean)
+	check(lean.setup(site, true), "the economy pass reads the records")
+	check(lean.style.windows.levels == 1 and lean.style.windows.shadow_range == 0.0 and lean.style.lights.shadow_range == 0.0
+		and lean.style.windows.fade_begin < buildings.style.windows.fade_begin, "economy lights less far and casts no shadow: %s" % [lean.style.windows])
+	lean.free()
 
 	# Wall coordinates go on a wall surface of the recorded size and no other.
 	var walled: Array = buildings.records.keys().filter(func(id): return buildings.records[id].has("walls"))

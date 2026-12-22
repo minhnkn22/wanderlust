@@ -116,7 +116,7 @@ Apple M2 Mac mini, Godot 4.7.2 Forward+ Metal, 1280 × 720 offscreen, one serial
 - **Where buildings meet the ground** gets only the plaster's splash and dust band on top of the existing ground stain. There is still no plinth, drip edge, planter kerb or paving joint geometry at the foot of a wall. This is the largest remaining item from the brief.
 - Members are boxes: no gaskets, beads, weep holes or curved profiles. The set-in depth is the 50 mm projection, not a reveal cut into the wall.
 - Reflections are sky above the horizon and a panorama below it. Glass does not reflect the street, trees, cars or the player.
-- Entrance lights cast no shadows, so their light crosses thin walls within its 6 m reach. Sliders do not open. There is one fitting design and no garage doors, house numbers or letterboxes.
+- Entrance lights cast no shadows in this pass, so their light crosses thin walls within its 6 m reach. The [window light pass](godot-window-light.md) gives them shadows within 30 m and makes lit rooms light the street. Sliders do not open. There is one fitting design and no garage doors, house numbers or letterboxes.
 - Weathering is a rule per block. It does not know which wall faces the sea or what overhangs it.
 - A section with more than one wall surface (only the pier section today) gets no wall coordinates and draws the plain finish. Balcony rails, roofs and parapets are as they were.
 - The café and the beachfront studio build their own geometry and were deliberately left alone.
