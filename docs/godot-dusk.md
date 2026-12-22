@@ -1,6 +1,12 @@
 # Dusk hand-over study · 22 December 2026
 
-Experimental profile in Anka World 8e95533, based on Wanderlust 7eb0c83. The game still uses the original curve by default. Measurements here describe model behaviour.
+Experimental profile in Anka World 8e95533, based on Wanderlust 7eb0c83. The game still uses the original curve by default. The CPU model and the fixed-camera measurements below are separate.
+
+## Fixed camera on Metal
+
+The [seven paired views](../records/runs/engines/dusk-study/fixed.log) show a smaller peak six-minute luma fall from 18:12 to 18:18, 27.78 to 21.22 out of 255. The preceding fall grows from 7.31 to 13.35. The trial moves part of the fade earlier. Both afternoon and night controls match exactly. These are display values at one house, not physical illuminance. The motion run failed the renderer log check. Keep the original curve active.
+
+For the fixed experiment use a fresh output directory and the same two commands below with `--only house-14,house-21,sweep-07,sweep-08,sweep-09,sweep-10,sweep-11` after `--advance-dusk`. Run `python3 -B godot/tests/dusk_fixed.py "$OUT"` on that subset. The full comparison still requires all 489 frames per profile.
 
 ## The measurement
 

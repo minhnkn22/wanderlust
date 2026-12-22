@@ -1,0 +1,246 @@
+{
+  "buildings": {
+    "build_ms": 425.388,
+    "fittings": 176,
+    "lights": 149,
+    "lit": 83,
+    "members": 28790,
+    "night": 0.79,
+    "panes": 9164,
+    "plaster": true,
+    "runs": 1376,
+    "sections": 8,
+    "triangles": 254312,
+    "wall_vertices": 717930,
+    "window_glass_m2": 18997.5874029398,
+    "window_lights": 1905,
+    "window_lit": 1206
+  },
+  "coast": {
+    "access": 2,
+    "bake_ms": 24.324,
+    "baked": true,
+    "berm_m": 2.2,
+    "deposit_each": {
+      "cobbles": [
+        797,
+        25504
+      ],
+      "driftwood": [
+        197,
+        24822
+      ],
+      "fines": [
+        1129,
+        9032
+      ],
+      "old_wrack": [
+        441,
+        28224
+      ],
+      "pebbles": [
+        1961,
+        15688
+      ],
+      "shells": [
+        253,
+        13662
+      ],
+      "wrack": [
+        709,
+        68064
+      ]
+    },
+    "deposit_layers": 7,
+    "deposit_plate_texels": 524288,
+    "deposit_plates": 2,
+    "deposit_slot_triangles": 184996,
+    "deposit_slots": 5487,
+    "detail": 1.0,
+    "ripple_relief_m": 0.00767333984375,
+    "ripple_size": 512,
+    "ripple_tile": 2.4,
+    "tide_line_m": 1.6,
+    "tread_mean_slope": [
+      -0.000363660394214094,
+      -0.000359136261977255
+    ],
+    "tread_relief_m": 0.0614981079101563,
+    "tread_size": 1024,
+    "tread_steepest": 0.617234230041504,
+    "tread_tile": 9.6
+  },
+  "flora": {
+    "cover_layers": 6,
+    "cover_slots": 14078,
+    "mask_captures": 1,
+    "mask_surfaces": 1809,
+    "plant_cells": 1378,
+    "plant_draws": 5700,
+    "plant_ms": 406.049,
+    "plants": 136421
+  },
+  "house-14": {
+    "calls": 965,
+    "eye": [
+      -884.0,
+      1.70000004768372,
+      -58.0
+    ],
+    "field_frames": 21,
+    "forward": [
+      0.907789349555969,
+      0.0529543906450272,
+      -0.416070163249969
+    ],
+    "fov": 58.0,
+    "high": 226,
+    "hour": 14.0,
+    "low": 15,
+    "mean": 115.762586805556,
+    "native": true,
+    "primitives": 1993717,
+    "shadow_calls": 127
+  },
+  "house-21": {
+    "calls": 991,
+    "eye": [
+      -884.0,
+      1.70000004768372,
+      -58.0
+    ],
+    "field_frames": 6,
+    "forward": [
+      0.907789349555969,
+      0.0529543906450272,
+      -0.416070163249969
+    ],
+    "fov": 58.0,
+    "high": 225,
+    "hour": 21.0,
+    "low": 0,
+    "mean": 24.9309895833333,
+    "native": true,
+    "primitives": 1993769,
+    "shadow_calls": 0
+  },
+  "landscape": {
+    "captures": 2,
+    "crown_ms": 230.629,
+    "crowns": 136425,
+    "grounded_materials": 61,
+    "registered": 2007,
+    "resolves": 8
+  },
+  "sweep-07": {
+    "calls": 991,
+    "eye": [
+      -884.0,
+      1.70000004768372,
+      -58.0
+    ],
+    "field_frames": 6,
+    "forward": [
+      0.907789349555969,
+      0.0529543906450272,
+      -0.416070163249969
+    ],
+    "fov": 58.0,
+    "high": 219,
+    "hour": 18.1,
+    "low": 6,
+    "mean": 82.0364583333333,
+    "native": true,
+    "primitives": 1993769,
+    "shadow_calls": 0
+  },
+  "sweep-08": {
+    "calls": 991,
+    "eye": [
+      -884.0,
+      1.70000004768372,
+      -58.0
+    ],
+    "field_frames": 6,
+    "forward": [
+      0.907789349555969,
+      0.0529543906450272,
+      -0.416070163249969
+    ],
+    "fov": 58.0,
+    "high": 223,
+    "hour": 18.2,
+    "low": 7,
+    "mean": 74.5368923611111,
+    "native": true,
+    "primitives": 1993769,
+    "shadow_calls": 0
+  },
+  "sweep-09": {
+    "calls": 991,
+    "eye": [
+      -884.0,
+      1.70000004768372,
+      -58.0
+    ],
+    "field_frames": 6,
+    "forward": [
+      0.907789349555969,
+      0.0529543906450272,
+      -0.416070163249969
+    ],
+    "fov": 58.0,
+    "high": 226,
+    "hour": 18.3,
+    "low": 3,
+    "mean": 47.0399305555556,
+    "native": true,
+    "primitives": 1993769,
+    "shadow_calls": 0
+  },
+  "sweep-10": {
+    "calls": 991,
+    "eye": [
+      -884.0,
+      1.70000004768372,
+      -58.0
+    ],
+    "field_frames": 6,
+    "forward": [
+      0.907789349555969,
+      0.0529543906450272,
+      -0.416070163249969
+    ],
+    "fov": 58.0,
+    "high": 226,
+    "hour": 18.4,
+    "low": 1,
+    "mean": 33.4292534722222,
+    "native": true,
+    "primitives": 1993769,
+    "shadow_calls": 0
+  },
+  "sweep-11": {
+    "calls": 991,
+    "eye": [
+      -884.0,
+      1.70000004768372,
+      -58.0
+    ],
+    "field_frames": 6,
+    "forward": [
+      0.907789349555969,
+      0.0529543906450272,
+      -0.416070163249969
+    ],
+    "fov": 58.0,
+    "high": 226,
+    "hour": 18.5,
+    "low": 1,
+    "mean": 27.8038194444444,
+    "native": true,
+    "primitives": 1993769,
+    "shadow_calls": 0
+  },
+  "twilight_profile": 1
+}

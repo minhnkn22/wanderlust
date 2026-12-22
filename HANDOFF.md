@@ -1,4 +1,7 @@
 # Handoff · people and reference region
+## Fixed dusk comparison · 22 December 2026
+
+The [Metal study](docs/godot-dusk.md) measured a 24% smaller peak six-minute fall at one house, partly through earlier darkening. Day and night controls matched exactly. Five offline tests passed. Nine Metal fence timeouts invalidated the separate moving baseline, so the trial motion capture did not run. Keep the original lighting. Repeat package and motion checks under lower load before approval.
 
 ## Paired dusk capture checks · 22 December 2026
 

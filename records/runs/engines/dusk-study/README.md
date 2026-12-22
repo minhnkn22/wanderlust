@@ -1,6 +1,6 @@
 # Dusk study · 22 December 2026
 
-Evidence for [the dusk hand-over study](../../../../docs/godot-dusk.md). Branch `feat/dusk-study` from `7eb0c83`. Apple M2 Mac mini under heavy swap, Godot 4.7.2 headless, no renderer. The only measured pixels are the earlier [window light sweep](../window-light/pixels.txt).
+Evidence for [the dusk hand-over study](../../../../docs/godot-dusk.md). Branch `feat/dusk-study` from `7eb0c83`. The initial study used headless Godot 4.7.2. The follow-up used native Metal on the M2 Mac mini.
 
 | File | What it is |
 | --- | --- |
@@ -11,6 +11,12 @@ Evidence for [the dusk hand-over study](../../../../docs/godot-dusk.md). Branch 
 ## Read with care
 
 - Model values are linear display radiance for a cloudless mean sky. They are not pixels.
-- No frame was rendered with the candidate. Its effect on the picture is a prediction.
+- The fixed comparison covers one camera. The motion comparison remains open.
 - The reference for how fast twilight falls was not traced to a publisher.
 - The native suite, the build and the browser checks were not run.
+
+## Fixed Metal comparison · d991801
+
+[Measured values](fixed.log) use full-frame display luma from 1280 × 720 PNGs. The reports [original](baseline.json) and [trial](trial.json) record native cameras, lighting profiles and renderer counts. Retained frames show 18:12 and 18:18 for each curve. [Digests](fixed-sha256.txt) cover all 14 source images. These are native game renders.
+
+Both fixed runs exited zero with no logged renderer errors. A separate 489-frame original run reported nine Metal fence timeouts starting after walk-dusk-119. The trial was skipped. Active host swapping coincided with the errors, but the cause remains unknown.
