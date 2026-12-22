@@ -1,15 +1,15 @@
 # Wanderlust development log
 ## Skin, hair, eyes and aprons · 23 December 2026
 
-Branch feat/people, stacked on fix/hidden-window. The players, café staff and pier locals have [skin, hair and eye shading](docs/godot-people-look.md), and staff wear cloth aprons. Normal maps on every person had pointed about 90 degrees the wrong way because the importer invents tangents. Cost on the M2 mini is 1.1 ms with a face filling the view and 0.5 ms on the pier. [Evidence](records/runs/engines/people/README.md).
+Branch feat/people, stacked on fix/hidden-window. The players, café staff and pier locals have [skin, hair and eye shading](docs/godot-people-look.md), and staff wear cloth aprons. Normal maps on every person had pointed about 90 degrees the wrong way because the importer invents tangents. Cost on the M2 mini is 1.1 ms with a face filling the view and 0.6 ms on the pier. [Evidence](records/runs/engines/people/README.md).
 
 Upstream: the shading, shade bake, garment cutting and map tool are in Atum World's `people/`, with tests on two bodies in different frames and units. Kept here: the atlas outlines, the apron's shape and the cast. A second game with its own characters needs only its own recipe. A second garment that must swing would justify cloth motion upstream.
 
 Checks: native suite in three shards, 116 npm checks, 15 standard views, 14 portraits in full quality and Economy, rendered people checks on Metal. Not packaged.
 
-Open: hair silhouettes, mouths and expression, swinging cloth, back-lit ears. Next: pin the reviewed engine, rebuild, then land in order (#10, #54, hidden window, people).
+Open: hair silhouettes, mouths and expression, swinging cloth, back-lit ears. Next: land in order (#10, #54, hidden window, people).
 
-Independent review fixed the Compatibility shader failure, apron adjustments on guests, stale character bakes and unused fallback textures. The engine changes are in f08ba21. Until the coordinator updates the pin and regenerates the cast, version 1 bakes will use the plain path and the new tests require the reviewed engine. [Local review export and checks](records/runs/engines/people/README.md#independent-review).
+Independent review fixed a shader that did not compile on Compatibility, apron adjustments on guests, stale character bakes and 17 unused textures. Belt weave followed. The engine is pinned at 5843fce, the game rebuilt from clean and every check above repeated on it. [Review record](records/runs/engines/people/README.md#independent-review).
 
 ## M3 on the MacBook and hidden windows · 22 December 2026
 

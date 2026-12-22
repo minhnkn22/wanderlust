@@ -1,9 +1,9 @@
 # Handoff · people and reference region
 ## Skin, hair, eyes and aprons · 23 December 2026
 
-Branch feat/people, stacked on fix/hidden-window. The players, café staff and pier locals have [skin, hair and eye shading](docs/godot-people-look.md), and staff wear cloth aprons. Normal maps on every person had pointed about 90 degrees the wrong way because the importer invents tangents. Cost on the M2 mini is 1.1 ms with a face filling the view and 0.5 ms on the pier. [Evidence](records/runs/engines/people/README.md).
+Branch feat/people, stacked on fix/hidden-window. The players, café staff and pier locals have [skin, hair and eye shading](docs/godot-people-look.md), and staff wear cloth aprons. Normal maps on every person had pointed about 90 degrees the wrong way because the importer invents tangents. Cost on the M2 mini is 1.1 ms with a face filling the view and 0.6 ms on the pier. [Evidence](records/runs/engines/people/README.md).
 
-Next: independent review, then landing in order (#10, #54, hidden window, people), then a fresh package for the MacBook. #10 and #54 wait for the owner's approval.
+Reviewed and pinned at Atum World 5843fce. Next: landing in order (#10, #54, hidden window, people), then a fresh package for the MacBook. #10 and #54 wait for the owner's approval.
 
 ## M3 on the MacBook and hidden windows · 22 December 2026
 

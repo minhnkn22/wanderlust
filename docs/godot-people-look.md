@@ -73,9 +73,9 @@ Apple M2 with 8 GB at 1280 x 720, against standard materials:
 
 | Scene | People | Softer shadow filter |
 | --- | --- | --- |
-| Barista filling the view | +1.1 ms | +0.1 ms |
-| Pier | +0.5 ms | +0.3 ms |
-| Street | not measurable | +0.4 ms |
+| Barista filling the view | +1.1 ms | +0.2 ms |
+| Pier | +0.6 ms | +0.3 ms |
+| Street | not measurable | +0.2 ms |
 
 - Aprons follow the bones. They do not swing.
 - Ears do not glow with the sun behind them.

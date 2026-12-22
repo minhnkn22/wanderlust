@@ -1,9 +1,9 @@
 # Wanderlust · Project state
 ## Skin, hair, eyes and aprons · 23 December 2026
 
-Branch feat/people, stacked on fix/hidden-window. The players, café staff and pier locals have [skin, hair and eye shading](docs/godot-people-look.md), and staff wear cloth aprons. Normal maps on every person had pointed about 90 degrees the wrong way because the importer invents tangents. Cost on the M2 mini is 1.1 ms with a face filling the view and 0.5 ms on the pier. [Evidence](records/runs/engines/people/README.md).
+Branch feat/people, stacked on fix/hidden-window. The players, café staff and pier locals have [skin, hair and eye shading](docs/godot-people-look.md), and staff wear cloth aprons. Normal maps on every person had pointed about 90 degrees the wrong way because the importer invents tangents. Cost on the M2 mini is 1.1 ms with a face filling the view and 0.6 ms on the pier. [Evidence](records/runs/engines/people/README.md).
 
-Review found Compatibility compiling a Forward+ shader. It now keeps the plain path. The coordinator must pin Atum World f08ba21 and rebuild the version 2 bakes before landing. A local review export passed the cast checks with that engine staged outside the checkout. See the [review record](records/runs/engines/people/README.md#independent-review).
+Reviewed, pinned at Atum World 5843fce, rebuilt and retested. Compatibility and Economy keep the plain path.
 
 Next: landing in order (#10, #54, hidden window, people), then a fresh package for the MacBook. #10 and #54 wait for the owner's approval.
 
