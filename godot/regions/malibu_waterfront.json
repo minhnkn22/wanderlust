@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "about": "What stands on Malibu Pier and floats off it. Sizes marked measured are read off photographs against the deck boards and people beside them, so they are good to about 5 cm. Photographs stay out of the repository.",
+  "references": [
+    {"what": "Benches and rail lamps", "source": "Wikimedia Commons, Category:Malibu Pier: photographs by Caterpillar84, Emustonen and Levi Clancy", "use": "Looked at and measured only"},
+    {"what": "Sloop", "source": "Published Catalina 30 dimensions: length 9.12 m, waterline 7.62 m, beam 3.30 m, I 12.50 m, J 3.51 m, P 10.67 m, E 3.51 m", "use": "Facts"}
+  ],
+  "timber": {
+    "about": "Reflectance of the deck, linear, from its brightness beside the white rail in an overcast photograph and a sunlit one. The scan is oak indoors, evenly dark and grey: its own linear mean is given.",
+    "reflectance": [0.2, 0.12, 0.08], "scan": [0.065, 0.061, 0.053]
+  },
+  "bench": {
+    "bays": 2, "bay": 1.22, "seat_height": 0.45, "seat_fall": 3.0, "end_width": 0.1,
+    "end_color": "b9b2a2",
+    "end": [[-0.335, 0.0], [-0.33, 0.07], [-0.295, 0.2], [-0.285, 0.45], [-0.325, 0.82], [-0.335, 0.9], [-0.315, 0.935], [-0.275, 0.94], [-0.245, 0.9], [-0.215, 0.72], [-0.15, 0.47], [-0.12, 0.405], [0.305, 0.425], [0.345, 0.4], [0.35, 0.34], [0.315, 0.2], [0.32, 0.05], [0.33, 0.0], [0.15, 0.0], [0.135, 0.09], [0.09, 0.165], [0.01, 0.2], [-0.08, 0.18], [-0.13, 0.1], [-0.15, 0.0]],
+    "slat_color": "2f5a93",
+    "seat_slats": {"width": 0.135, "thick": 0.04, "at": [0.325, 0.175, 0.025]},
+    "back_slats": {"width": 0.115, "thick": 0.038, "at": [0.525, 0.665, 0.805], "foot": [-0.143, 0.47], "head": [-0.247, 0.9]}
+  },
+  "rows": {"offset": 3.85, "note": "Real benches stand clear of the rail with their backs to the walkway, so sitters face the sea and anglers keep the rail."},
+  "lamp": {
+    "diameter": 0.29, "depth": 0.17, "rim": 0.032, "case_color": "e8e5da", "glass_color": "e3bd72",
+    "height": 0.80, "off_rail": 0.072, "glow": "ffb85a", "power": 5.5, "reach": 5.5, "light": 0.55,
+    "runs": [{"from": -7, "to": 22, "half": 16}, {"from": 22, "to": 180, "half": 5.6}, {"from": 180, "to": 222, "half": 17}],
+    "every": 10
+  },
+  "boats": {
+    "note": "Invented fleet on a real boat's dimensions. Boats at anchor ride east of the pier, where yachts anchor, with the wind on the bow. The others sail out and back across the sea breeze.",
+    "wind_from": 250,
+    "moored": [
+      {"at": [-1040, 262], "cover": "23477a"},
+      {"at": [-985, 330], "scale": 1.14, "hull": "20334f", "stripe": "d9d4c6", "cover": "20334f"},
+      {"at": [-1096, 372], "scale": 0.9, "cover": "6d2f2b", "stripe": "6d2f2b"}
+    ],
+    "sailing": [
+      {"at": [-1010, 560], "course": 192, "run": 420, "speed": 2.6, "start": 0.12},
+      {"at": [-700, 330], "course": 205, "run": 330, "speed": 2.3, "start": 0.55, "stripe": "7a2f2a"},
+      {"at": [-330, 390], "course": 186, "run": 460, "speed": 2.7, "start": 0.3, "scale": 1.2},
+      {"at": [40, 300], "course": 210, "run": 300, "speed": 2.2, "start": 0.8, "hull": "24405c", "stripe": "e4dfd2"},
+      {"at": [420, 420], "course": 195, "run": 420, "speed": 2.5, "start": 0.05},
+      {"at": [-1560, 760], "course": 200, "run": 380, "speed": 2.4, "start": 0.62, "scale": 0.92}
+    ]
+  }
+}

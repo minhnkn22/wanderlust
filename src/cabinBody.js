@@ -265,6 +265,7 @@ export function cabinBody(parent, wheel, rim) {
           at: point(rimAt.clone()),
           up: line(rimUp.clone()),
           radius: rim.section,
+          along: true,
           // Palms on the outside of the rim, facing the hub.
           face: line(hub),
           facing: 0.6,

@@ -133,6 +133,7 @@ run('architecture', out)
 run('views', data)
 run('pacific', data, out)
 run('route', join(data, 'route.json'))
+run('waterfront', data)
 // Walkers stand on the drawn slab, kerb and shoulder. See godot/footing.gd.
 execFileSync(
   exe,

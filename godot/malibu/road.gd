@@ -129,6 +129,13 @@ func kiosk(p: Vector3, r: float) -> bool:
 	)
 
 
+# Bench centres from the pier's axis. Keep in step with rows.offset in
+# regions/malibu_waterfront.json; the waterfront test compares them.
+const BENCH_OFFSET := 3.85
+# How far back from the middle of the bench a sitter's hips go.
+const LEAN := 0.08
+
+
 func deck_blocked(p: Vector3, r: float) -> bool:
 	var u := absf(p.x)
 	var v := p.z
@@ -141,7 +148,7 @@ func deck_blocked(p: Vector3, r: float) -> bool:
 			return true
 	if v <= 180:
 		for row in layout.rows:
-			if u > 4.36 - r and absf(v - row) < 1.62 + r:
+			if absf(u - BENCH_OFFSET) < 0.36 + r and absf(v - row) < 1.29 + r:
 				return true
 		return false
 	if absf(p.x - layout.outfitter.x) < 0.52 + r and absf(v - layout.outfitter.z) < 2.7 + r:
@@ -315,20 +322,21 @@ func body_clear(car: Transform3D, s: float, previous = null) -> bool:
 func seat_at(pos: Vector3) -> Dictionary:
 	var p := pos * deck
 	var yaw: float = data.deck.yaw
-	if absf(p.x) >= 3.28 and absf(p.x) <= 4.4:
+	if absf(p.x) >= BENCH_OFFSET - 0.95 and absf(p.x) <= BENCH_OFFSET + 1.3:
 		for row in data.deck.rows:
 			if absf(p.z - row) <= 1.61:
 				var side := signf(p.x)
 				var z: float = row + (0.61 if p.z > row else -0.61)
+				# Backs to the walkway, faces to the sea.
 				return {
-					"at": deck * Vector3(side * 4.94, 0, z),
-					"facing": yaw + side * PI / 2,
-					"cam": yaw + PI + side * 0.94
+					"at": deck * Vector3(side * (BENCH_OFFSET - LEAN), 0, z),
+					"facing": yaw - side * PI / 2,
+					"cam": yaw - side * PI / 2 + 0.42
 				}
 	for a in data.deck.benches:
 		if p.x > a.x + 0.4 and p.x < a.x + 1.67 and absf(p.z - a.z) < 1.36:
 			var z: float = a.z + (0.61 if p.z > a.z else -0.61)
-			return {"at": deck * Vector3(a.x, 0, z), "facing": yaw + PI / 2, "cam": yaw + PI / 2}
+			return {"at": deck * Vector3(a.x + LEAN, 0, z), "facing": yaw + PI / 2, "cam": yaw + PI / 2}
 	for a in data.deck.tables:
 		for side in [-1, 1]:
 			var z: float = a.z + side * 1.12

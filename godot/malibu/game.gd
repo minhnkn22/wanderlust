@@ -69,6 +69,14 @@ const MIRROR_PREFS := "user://malibu-one-mirrors.cfg"
 var mirror_dip := true
 var heading := 0.0
 var steer := 0.0
+# The driver's hands between the keys and the wheel. They belong to live
+# input, not to the handling model or a saved trip.
+var hands := 0.0
+var hands_rate := 0.0
+var boom := preload("res://addons/anka_world/camera/boom.gd").new()
+# Seconds since the camera was last placed. Zero cuts.
+var camera_step := 0.0
+var counter_view := 1.0
 var wheel_angle := 0.0
 var slide := 0.0
 var station := 0.0
@@ -276,7 +284,7 @@ func preset(index: int):
 		yaw = route.deck.yaw + PI
 		facing = yaw
 		if index == 5:
-			feet = road.deck * Vector3(3.8, 0, route.deck.rows[1])
+			feet = road.deck * Vector3(Road.BENCH_OFFSET - 0.85, 0, route.deck.rows[1])
 			feet.y = 0.019
 			sit(road.seat_at(feet))
 			hour = 17.22
@@ -550,7 +558,7 @@ func tick(dt: float):
 		cash += 600 * (floori((mileage + distance) / 16093.44) - floori(mileage / 16093.44))
 		mileage += distance
 		dt *= 1 - 0.8 * smoothstep(3, 14, absf(speed))
-	if not freeze_clock: hour = fposmod(hour + dt / 180, 24)
+	if not freeze_clock: hour = fposmod(hour + dt / 180 * dusk_pace(hour), 24)
 	var effort := 1.0 if driving else 1.3
 	food = maxf(0, food - effort * dt / 14.4)
 	water = maxf(0, water - effort * dt / 8.1)
@@ -877,6 +885,12 @@ func driver_camera(look: Vector2) -> Transform3D:
 	return Transform3D(Basis.from_euler(angles), car.transform * at)
 
 
+# Walls and fittings, and the parked car up to its roof.
+func camera_fits(q: Vector3) -> bool:
+	if road.blocked(q, 0.12, foot_s, q.y > 1.1): return false
+	return q.y >= route.vehicle.roof or not Flow.contains(car.transform, q)
+
+
 func refresh():
 	var angle := yaw + (car.rotation.y if driving else 0.0)
 	var anchor:=feet
@@ -910,25 +924,18 @@ func refresh():
 		var reach := 1.99 if seated else 3.28
 		tilt = clampf(pitch - 0.25, -1.36, 0.17)
 		var ray := Vector3.BACK.rotated(Vector3.RIGHT, tilt).rotated(Vector3.UP, angle)
-		# Shorten the walking boom at walls and the rear of the parked car.
-		# A seated camera can look over the railing and past its own bench.
-		if not seated:
-			for i in range(1, 17):
-				var q := focus + ray * (reach * i / 16)
-				if road.blocked(q, 0.1, foot_s, q.y>1.1) or (q.y<route.vehicle.roof and Flow.contains(car.transform, q)):
-					reach = maxf(0.48, reach * (i - 1) / 16.0)
-					break
-		var bias := Vector3.RIGHT.rotated(Vector3.UP, angle) * (0.18 if seated else 0.47)
-		eye = focus + ray * reach
-		if (
-			seated
-			or (
-				not road.blocked(eye + bias, 0.12, foot_s, eye.y>1.1)
-				and (eye.y>=route.vehicle.roof or not Flow.contains(car.transform, eye + bias))
-			)
-		):
-			eye += bias
+		var side := Vector3.RIGHT.rotated(Vector3.UP, angle)
+		if seated:
+			# A seated camera can look over the railing and past its own bench.
+			eye = focus + ray * reach + side * 0.18
+			boom.reset()
+		else:
+			# Indoors the arm is short enough to pass between the fittings.
+			var within := feet * road.shop
+			if absf(within.z) < 7.0: reach = lerpf(reach, 1.9, smoothstep(14.2, 15.4, within.x))
+			eye = boom.place(camera_fits, focus, ray, reach, side, 0.47, camera_step)
 		eye.y = maxf(feet.y + 0.32, eye.y)
+	if driving or first_person: boom.reset()
 	if driver_view:
 		camera.transform = driver_camera(Vector2(yaw, pitch))
 	else:
@@ -940,7 +947,10 @@ func refresh():
 		var till := Road.local_point(road.shop, route.shop.counter)
 		var close := 1.0 - smoothstep(0.55, 1.7, feet.distance_to(till))
 		var turn := angle_difference(road.shop.basis.get_euler().y - PI / 2, angle)
-		var weight := close * (1.0 - smoothstep(0.0, 1.3, absf(turn)))
+		# Only for someone standing at it. Walking past keeps the wide view.
+		var stay := 1.0 if pickup_time > 0 or not walking else 0.0
+		counter_view = move_toward(counter_view, stay, camera_step * 2.2) if camera_step > 0 else stay
+		var weight := close * (1.0 - smoothstep(0.0, 1.3, absf(turn))) * smoothstep(0.0, 1.0, counter_view)
 		if weight > 0:
 			var side := Transform3D(Basis.IDENTITY, Road.vector(counter.eye))
 			side = side.looking_at(Road.vector(counter.rest) + Vector3.UP * 0.15)
@@ -977,7 +987,9 @@ func advance(dt: float, forward := 0.0, right := 0.0, fast := false, brake := fa
 			camera_ground=NAN
 		else:
 			camera_ground = follow_ground(camera_ground, feet.y, foot.step_offset, dt/n)
+	camera_step = dt
 	refresh()
+	camera_step = 0.0
 
 
 # A long grade can keep the step spring active. Release the rate limit
@@ -991,6 +1003,36 @@ static func follow_ground(current: float, height: float, offset: float, dt: floa
 	return lerpf(limited, follow, smoothstep(.16,.29,lag))
 
 
+# A key is all or nothing, hands are not. They start and stop softly, reach
+# a held key in about a third of a second and move more slowly at speed.
+# A day lasts 72 minutes, which would leave the best of a sunset 40 seconds.
+# The clock runs at a third of its pace while the sun is near the horizon.
+static func dusk_pace(at: float) -> float:
+	var from_edge := minf(absf(at - 18.05), absf(at - 6.0))
+	return lerpf(0.33, 1.0, smoothstep(0.35, 0.9, from_edge))
+
+
+func grip(key: float, dt: float) -> float:
+	var omega := lerpf(14.0, 9.0, smoothstep(8.0, 30.0, absf(speed)))
+	var x := hands - key
+	var push := (hands_rate + omega * x) * dt
+	var fade := exp(-omega * dt)
+	hands_rate = (hands_rate - omega * push) * fade
+	hands = key + (x + push) * fade
+	if key == 0.0 and absf(hands) < 0.02 and absf(hands_rate) < 0.2:
+		hands = 0.0
+		hands_rate = 0.0
+	return hands
+
+
+# The drawn wheel, radians to the left. The hands stay on the rim, so a
+# quarter turn has to stand for the whole lock. Small angles at speed still
+# show, and full lock is only reached at full lock.
+func wheel_turn() -> float:
+	var full := log(1.0 + 26.0 * float(route.vehicle.turn))
+	return signf(wheel_angle) * 0.75 * minf(1.0, log(1.0 + 26.0 * absf(wheel_angle)) / full)
+
+
 func _process(dt: float):
 	if not road or paused or capture:
 		return
@@ -1001,6 +1043,10 @@ func _process(dt: float):
 	)
 	var f := float(movement_key(KEY_W)) - float(movement_key(KEY_S))
 	var side := float(movement_key(KEY_D)) - float(movement_key(KEY_A))
+	if driving and not boarding: side = grip(side, dt)
+	else:
+		hands = 0.0
+		hands_rate = 0.0
 	advance(dt, f, side, Input.is_key_pressed(KEY_SHIFT), movement_key(KEY_SPACE))
 	save_timer += dt
 	if autosave and save_timer >= 12:

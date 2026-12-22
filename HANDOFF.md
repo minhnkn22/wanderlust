@@ -5,6 +5,8 @@ Branch feat/sharp-picture, stacked on feat/people. The Mac app had drawn one pix
 
 Corrected MacBook offscreen means ranged from 19.6 to 29.0 ms at full quality and 12.1 to 21.9 ms in Economy with other work running. The driver's seat was slowest.
 
+Edges, after the owner played 0.3.1: the upscaler had sharpened stair steps on rails and sea glitter. Full quality now uses 4x multisampling and SMAA, Economy 2x and SMAA, for 1 to 3 ms on the mini. Atum World's panel turns SMAA on by default. [Comparison](docs/godot-sharp-picture.md#smooth-edges). Hidden windows and people are merged on main.
+
 Independent review found a mixed-display sizing and rendering regression. Atum World b845931 fixes it and corrects median and p95. It is published and pinned here. A clean build with the signed Mac export passed the native suite, 116 npm checks and the 15 views in both tiers. The 0.3.1 package on the MacBook predates the fix, which matters only with a second, ordinary monitor. The next package carries it. [Review evidence](records/runs/engines/sharp-picture/README.md#independent-review--23-december).
 
 Next: the owner plays 0.3.1, landing in order (#10, #54, hidden window, people, this). #10 and #54 wait for approval. No further feature branch should stack on these. Then the driver's seat frame time, mouths and expressions.

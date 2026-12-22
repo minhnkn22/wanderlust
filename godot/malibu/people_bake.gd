@@ -6,6 +6,8 @@ const Person := preload("res://addons/anka_world/people/person.gd")
 # Rocketbox at rest: metres, +Z up, facing -Y, arms straight out.
 const FRAME := {"up": Vector3(0, 0, 1), "ahead": Vector3(0, -1, 0), "metre": 1.0}
 const EYES := ["Bip01_LEye", "Bip01_REye"]
+# The players' own hands are half a metre from the eye in the car.
+const CLOSE := {"region": ["Forearm", "Hand", "Finger"], "levels": 2}
 const ARMS := ["UpperArm", "Forearm", "Hand", "Finger"]
 
 
@@ -28,6 +30,7 @@ func _init() -> void:
 			if not mesh.skin: continue
 			var part: String = mesh.mesh.surface_get_material(0).resource_name.get_slice("_", 1)
 			parts[part] = {"mesh": mesh.mesh, "solid": part != "opacity"}
+			if part == "body" and key in catalog.players: parts[part].close = CLOSE
 			var order := Person.bone_names(mesh.skin, rig)
 			assert(names.is_empty() or names == order)
 			names = order

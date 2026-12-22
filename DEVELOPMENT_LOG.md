@@ -1,4 +1,8 @@
 # Wanderlust development log
+## First playtest of the coast · 23 December 2026
+
+Branch feat/playtest, work in progress. The owner played 0.3.1 and listed what looked or moved wrong. Boats, pier benches and rail lamps are rebuilt from measured references and published dimensions in place of stand-ins. Boats ride the drawn waves. The café camera follows on a boom and no longer jumps. Steering is smoothed. The cabin takes light only through its glass. Not yet reviewed or tested in full.
+
 ## Sharp picture on Retina, and a new MacBook build · 23 December 2026
 
 Branch feat/sharp-picture, stacked on feat/people. The Mac app had drawn one pixel for every four on a Retina screen. It now [fills the panel](docs/godot-sharp-picture.md) with MetalFX for an additional 1.8 to 3.5 ms in four full-quality views, through Atum World's new `display/` module. M3 0.3.1 with the café light, people and this work is installed on the MacBook beside M2. [Evidence](records/runs/engines/sharp-picture/README.md).

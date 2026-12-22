@@ -366,6 +366,8 @@ func surface(mat):
 		if spec.get("roughnessMap"):
 			mat.roughness_texture = texture(spec.roughnessMap)
 			mat.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+	# A scan brought to the reflectance measured at the place itself.
+	if spec.get("tone"): mat.albedo_color = Color(spec.tone[0], spec.tone[1], spec.tone[2]).linear_to_srgb()
 	if spec.alpha > 0:
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 		mat.alpha_scissor_threshold = spec.alpha
@@ -579,6 +581,8 @@ func setup_window(vehicle: Node3D, cabin: Node3D):
 
 
 var motion := {}
+# How far the street lamps have come on.
+var night := 0.0
 # Light in and under the roadside café (station_light.gd). Absent without a
 # rendering device. Names of materials that are print rather than glow there.
 var station_light
@@ -642,7 +646,7 @@ func animate(game,dt):
 	apron.set_shader_parameter("rain",game.rain)
 	for finish in paving:
 		finish.set_shader_parameter("rain", game.rain)
-	var night := maxf(smoothstep(16.8,19.2,game.hour),1.-smoothstep(5.,7.4,game.hour))
+	night = maxf(smoothstep(16.8,19.2,game.hour),1.-smoothstep(5.,7.4,game.hour))
 	update_glow(night)
 	if station_light: station_light.night = night
 	if buildings: buildings.sync(night, game.rain)
@@ -676,7 +680,7 @@ func animate(game,dt):
 				wheel_spin[key] = spin
 				orientation = Basis(Vector3.UP,steer)*Basis(Vector3.RIGHT,spin)
 			"steering":
-				orientation = Basis(Vector3(0,.286,.958).normalized(),clampf(1.28*tanh(game.wheel_angle*10.),-.75,.75))
+				orientation = Basis(Vector3(0,.286,.958).normalized(),game.wheel_turn())
 			"door":
 				if part.angle < 0 and game.boarding:
 					orientation = Basis(Vector3.UP,part.angle*game.boarding.opening)

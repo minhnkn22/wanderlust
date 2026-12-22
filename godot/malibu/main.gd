@@ -18,6 +18,8 @@ var vehicle_lights := preload("vehicle_lights.gd").new()
 var car_model
 var coachwork = preload("coachwork.gd").new()
 var apartment := preload("home_view.gd").new()
+# Pier benches, lamps and boats. Absent in builds without their data.
+var waterfront
 var tracks := preload("sand_tracks.gd").new()
 var last_eye: Vector3
 var panel
@@ -61,6 +63,10 @@ func _ready():
 	pacific.data_path = DATA+"pacific.bin"
 	pacific.setup()
 	game.road.shelter.bind(pacific.rain_material)
+	if ResourceLoader.exists("res://waterfront.gd") and load("res://waterfront.gd").available():
+		waterfront = load("res://waterfront.gd").new()
+		add_child(waterfront)
+		waterfront.setup(scenery, game.road)
 	add_child(music)
 	scenery.station_lighting()
 	add_child(apartment)
@@ -143,6 +149,7 @@ func sync_world(dt,instant):
 	pacific.sound.aperture = game.aperture
 	if scenery.station_light: pacific.rig.local_level = scenery.station_light.adapt(eye, dt, cut)
 	pacific.update_world(game.camera,game.hour,game.rain)
+	if waterfront: waterfront.sync(pacific, eye, game.rain, scenery.night, 1.0 if cut else dt)
 	scenery.environment_sync(game.camera, pacific.rig, cut)
 	coachwork.weather(pacific.daylight, game.rain)
 	scenery.breeze(pacific.clock,game.rain)
@@ -150,9 +157,11 @@ func sync_world(dt,instant):
 	scenery.facade.set_shader_parameter("night", 1.0 - pacific.daylight)
 	scenery.facade.set_shader_parameter("rain", game.rain)
 	mirrors.update(game, cabin.visible, dt, cut, capture, pacific.daylight)
+	if cabin.visible: vehicle_lights.outside(pacific.cabin_sky, pacific.cabin_sun)
 	vehicle_lights.update(game.driving or withdrawing, cabin.visible, pacific.daylight, game.rain, game.aperture)
 	if people:
 		people.update_people(game,dt)
+		people.indoors(cabin.visible, game.car.global_transform, pacific.cabin_sky, pacific.cabin_sun)
 		# Keep the wearer's face in the mirror but out of their own view.
 		var home_view: bool = game.first_person and game.road.home.close_camera(game.feet)
 		people.player.body_mesh.layers=8 if home_view else 1|preload("vehicle_lights.gd").DRIVER_MASK

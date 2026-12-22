@@ -10,8 +10,11 @@ const Atmosphere := preload("res://addons/anka_world/lighting/atmosphere.gd")
 # What is specific to this coast. Everything else is the shared light rig.
 const LIGHT := {
 	# Clean Pacific air. A hazy inland day is nearer 0.3.
-	"atmosphere": {"aerosol_depth": 0.085},
-	"adaptation": 0.5,
+	"atmosphere": {"aerosol_depth": 0.085, "stratosphere_depth": 0.03},
+	"adaptation": 0.4,
+	"glow_meter": 1.0,
+	"twilight": 2,
+	"cloud_amount": 0.92,
 	"cloud_height": 1700.0,
 	# The morning marine layer cuts visibility to a few kilometres.
 	"haze_extinction": 0.3,
@@ -19,14 +22,16 @@ const LIGHT := {
 	"overcast_tint": Color(0.74, 0.85, 1.0),
 	"moon_direction": Vector3(-0.8457, 0.3725, 0.3826),
 }
-# Photographed decks in PAC1: u at azimuth zero, v at the horizon and v per
+# The photographed storm deck in PAC1: u at azimuth zero, v at the horizon and v per
 # radian of elevation, after the row flip in _maps.
-const CLOUD_FRAME := Vector3(0.59497, 0.00775, 0.6317)
 const STORM_FRAME := Vector3(0.5, 0.01538, 0.6268)
 # Chaparral, deep water and the clear-water response under the tone curve.
 const RIDGE_ALBEDO := Vector3(0.085, 0.092, 0.07)
 const WATER_GAIN := Vector3(0.80, 0.81, 0.79)
 const NIGHT_WATER := Vector3(0.026, 0.049, 0.082)
+# Light lost per metre near the water on a clear day, a visual range of
+# about 16 km. The browser game hid its short view behind ten times that.
+const CLEAR_AIR := 0.00025
 var data_path := "res://data/pacific.bin"
 var ocean := MeshInstance3D.new()
 var drops := MeshInstance3D.new()
@@ -50,6 +55,9 @@ var sky_stamp := Vector4(-1.0, -1.0, -1.0, -1.0)
 # False when a PAC1 shader no longer has the lines the adapter replaces.
 var native_water := false
 var native_ranges := false
+var native_vessels := false
+var cabin_sky := Vector3.ONE
+var cabin_sun := Vector3.ZERO
 var reference_light := 1.0
 
 # Far water for the sky below the horizon and for the ocean mesh where it
@@ -130,6 +138,11 @@ vec3 horizonWater(vec3 ray,vec3 light,float daylight,float sunset){
 }
 """
 
+const VESSELS := """
+	vec4 vessel = anka_vessel_mirror(w, r, .04);
+	col += (vessel.rgb - skyColor*.77) * vessel.a * clamp(fresnel*1.6, 0., .8);
+"""
+
 
 func _chunk(file: FileAccess) -> PackedByteArray:
 	return file.get_buffer(file.get_32())
@@ -208,20 +221,29 @@ func _maps() -> bool:
 		var texture := ImageTexture.create_from_image(image)
 		if key == "ripples":
 			sky.set_shader_parameter(key, texture)
-		if key == "skyDay":
-			rig.set_clouds(texture, CLOUD_FRAME)
 		if key == "storm":
 			rig.set_overcast(texture, STORM_FRAME)
 		# The rewritten water reads the sky through the rig and no longer
 		# needs the four panoramas.
 		elif not native_water or key in ["ripples", "bottom"]:
 			water.set_shader_parameter(key, texture)
+	rig.set_clouds(_deck("low"), _deck("high"))
 	# Older PAC1 fixtures have only the economical four-band sky.
 	if file.get_position() < file.get_length():
 		_ranges(file)
 	add_child(sound)
 	sound.setup(tide)
 	return true
+
+
+# Cloud decks made from CC0 sky photographs by godot/sky.mjs.
+func _deck(which: String) -> Texture2D:
+	var image := Image.new()
+	if image.load_webp_from_buffer(FileAccess.get_file_as_bytes(data_path.get_base_dir() + "/sky-%s.webp" % which)) != OK:
+		push_warning("No %s cloud deck. The sky stays clear." % which)
+		return null
+	image.generate_mipmaps()
+	return ImageTexture.create_from_image(image)
 
 
 func _sky_shader() -> Shader:
@@ -242,6 +264,12 @@ func _water_code(code: String) -> String:
 	code = code.replace(far_lookup, "vec3 horizonWaterPhoto(vec3 ray,vec3 light")
 	# The overcast deck is already in the reflected sky.
 	code = code.replace("skyColor=mix(skyColor,vec3(.32,.419,.52),cover);", "")
+	# Boats mirrored in the swell, in place of the sky they stand against.
+	var wet := "vec2 pier=mat2("
+	native_vessels = code.count(wet) == 1 and code.contains("fresnel=")
+	if native_vessels:
+		code = code.replace(wet, VESSELS + wet)
+		code = code.replace(anchor, "#include \"res://addons/anka_world/water/vessels.gdshaderinc\"\n" + anchor)
 	return code.replace(anchor, anchor + WATER_SKY % COAST)
 
 
@@ -358,6 +386,7 @@ func update_world(camera: Camera3D, hour: float, rain: float) -> void:
 	var dusk := 1.0 - smoothstep(0.072, 0.46, dir.y)
 	_light(dir, day, dusk, rain, _ridge(row, dir))
 	water.set_shader_parameter("seaState", _climate(i).lerp(_climate(i + 1), row - i))
+	rig.time = clock
 	water.set_shader_parameter("time", clock)
 	water.set_shader_parameter("seaWind", rain)
 	water.set_shader_parameter("coastEye", maxf(eye.y - DATUM, 1.0))
@@ -425,13 +454,16 @@ func _flat_light(dir: Vector3) -> Vector3:
 
 
 func _sky(dir: Vector3) -> void:
-	rig.time = clock
 	rig.update_sky()
 	var level: float = rig.profile.sun_gain * rig.gain
 	var open := (1.0 - rig.cover) * (1.0 - rig.cover)
 	var lit := rig.direct * (level * open * rig.sun_access)
 	var flat := _flat_light(dir)
+	# Diffuse and direct light on level white, for interiors.
+	cabin_sun = lit
+	cabin_sky = rig.skylight * level + rig.direct * (rig.cover * rig.profile.overcast_transmission * maxf(dir.y, 0.0) * level)
 	sky.set_shader_parameter("ridgeLight", RIDGE_ALBEDO * (lit * 0.4 + rig.skylight * level))
+	water.set_shader_parameter("anka_vessel_light", flat)
 	for material in [sky, water, terrain]:
 		if material:
 			material.set_shader_parameter("coastLight", flat)
@@ -449,6 +481,8 @@ func _light(dir: Vector3, day: float, dusk: float, rain: float, peak: float) -> 
 	rig.cover = rain
 	rig.haze = marine
 	rig.sun_access = sun_access
+	# High cloud thickens ahead of the evening, when it takes the colour.
+	rig.profile.high_amount = lerpf(0.26, 0.62, 1.0 - smoothstep(0.15, 0.62, dir.y)) if dir.x < 0.0 else 0.26
 	rig.update_light()
 	if ranges.shader:
 		# Veil colour at night and under cloud, and at every hour for packs
@@ -458,13 +492,10 @@ func _light(dir: Vector3, day: float, dusk: float, rain: float, peak: float) -> 
 		ranges.set_shader_parameter("air", air)
 		ranges.set_shader_parameter("rangeSun", dir)
 		ranges.set_shader_parameter("climate", Vector4(day, dusk, rain, clampf(rig.sun_energy / 2.6, 0.0, 1.0)))
-		var density := 0.00149 + 0.00166*(1.0-day) + 0.00015*dusk + 0.005488*rain
-		density *= 1.0 - 0.13*day*(1.0-rain)*(1.0-0.64*dusk)
-		ranges.set_shader_parameter("extinction", density+.00185*marine)
+		ranges.set_shader_parameter("extinction", CLEAR_AIR + .0055*rain + .00185*marine)
 	env.glow_intensity = .4 + .09*day*dusk*(1.-rain)
-	# Art-directed range of sight for this short corridor. The colour of
-	# the air now comes from the sky behind each object.
-	env.fog_density = .00185*marine + 0.0015 - 0.0006*dusk + 0.00195*(1.0 - day) + 0.0055*rain
+	# The colour of the air comes from the sky behind each object.
+	env.fog_density = CLEAR_AIR + .00185*marine + 0.0055*rain
 
 
 func _rain() -> void:

@@ -77,6 +77,20 @@ func select_avatar(key: String):
 		actors[key] = _spawn(key, self, {})
 	player = actors[key]
 
+# In the driver's seat the wearer's own arms take light through the glass,
+# as the trim around them does.
+func indoors(seated: bool, car: Transform3D, skylight: Vector3, sunlight: Vector3) -> void:
+	for look: ShaderMaterial in player.looks:
+		if not seated:
+			look.set_shader_parameter("anka_windows", 0)
+			continue
+		if look.get_shader_parameter("anka_window_pass") == null: preload("vehicle_lights.gd").glaze(look)
+		look.set_shader_parameter("anka_windows", preload("vehicle_lights.gd").OPENINGS.size())
+		look.set_shader_parameter("cabin", Projection(car.affine_inverse()))
+		look.set_shader_parameter("cabin_sky", skylight)
+		look.set_shader_parameter("cabin_fill", skylight * 0.13 + sunlight * 0.045)
+
+
 func _point(a: Array) -> Vector3:
 	return Vector3(a[0], a[1], a[2])
 
@@ -215,8 +229,15 @@ func _spawn(key: String, parent: Node3D, spec: Dictionary) -> Dictionary:
 	var cup := root.find_child("Coffee", true, false) as Node3D
 	if cup:
 		cup.visible = false
+	var looks: Array[ShaderMaterial] = []
+	if shade and parent == self:
+		for mesh in root.find_children("*", "MeshInstance3D", true, false):
+			var look := mesh.get_surface_override_material(0) as ShaderMaterial
+			while look:
+				looks.append(look)
+				look = look.next_pass as ShaderMaterial
 	var face = preload("res://expression.gd").new(root,spec.get("name",key))
-	return {"body_mesh":body_mesh,"face": face, "root": root, "anim": anim, "head": head, "cup": cup, "info": info}
+	return {"looks": looks, "body_mesh":body_mesh,"face": face, "root": root, "anim": anim, "head": head, "cup": cup, "info": info}
 
 # Normal loops advance in seconds. Gaits use the actual travelled metres,
 # and steering and sips seek directly to the gameplay sample.
@@ -343,7 +364,7 @@ func update_people(game, delta: float):
 		var sprung: Transform3D = game.chassis.body() if "chassis" in game else Transform3D.IDENTITY
 		body.global_transform = game.car.global_transform * sprung * Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
 		action = "Drive"
-		var turn: float = 1.28 * tanh(game.wheel_angle * 10) if "wheel_angle" in game else 0.75 * game.steer if "steer" in game else 0.0
+		var turn: float = game.wheel_turn() if game.has_method("wheel_turn") else 0.75 * game.steer if "steer" in game else 0.0
 		fraction = 0.5 + clampf(turn, -0.75, 0.75) / 1.5
 	else:
 		body.global_transform = Transform3D(Basis(Vector3.UP, game.facing + PI).scaled(Vector3.ONE * player.info.scale), feet)

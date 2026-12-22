@@ -1,0 +1,29 @@
+# First playtest of the coast · December 2026
+
+The owner played 0.3.1 and listed what broke the illusion. This records what was wrong, what the replacement is based on and how it was checked.
+
+| Seen | Cause | Now based on |
+| --- | --- | --- |
+| Sky static, no violet sunset | One photograph turned as a dome. Cloud sunlight was cut to nothing at sunset | Two CC0 sky photographs made into decks at 1.7 and 9 km that drift, form and dissolve, lit through the air at their own height |
+| Cabin plastic | Trim mirrored the open sky as if there were no roof | Light only through the measured glass, and leather grain |
+| Thumbs in the wheel | The grip ignored the rim's thickness | Thumb laid along the rim |
+| Boats hover, sitter sinks into the bench | Stand-in shapes, no motion, wrong seat height | Catalina 30 dimensions, benches measured from photographs, hulls that ride the drawn waves |
+| Café camera jumps | The view cut between close and wide at every obstacle | A follow boom with a damped length |
+| Steering jerky | Keys drove the drawn wheel directly | Eased keys and wheel |
+
+## Sky
+
+`godot/sky/low.webp` and `high.webp` come from Poly Haven's kloofendal_48d_partly_cloudy_puresky and evening_road_01_puresky (CC0), 8K radiance files with SHA-256 `30ff6bb1…aa71` and `867d7f77…2a9e`, through Atum World's `tools/cloud_deck.py`:
+
+```sh
+python tools/cloud_deck.py kloofendal_48d_partly_cloudy_puresky_8k.hdr low.webp --high 0.6
+python tools/cloud_deck.py evening_road_01_puresky_8k.hdr high.webp --high 0.95
+```
+
+## Pier deck
+
+The oak scan reflected 6 % of light, evenly grey. Against the white rail in an overcast photograph the real deck reflects about 0.20, 0.12 and 0.08 in red, green and blue. `regions/malibu_waterfront.json` holds that measurement and `waterfront.mjs` applies it.
+
+## Air
+
+Haze took 0.15 % of the light per metre, a leftover that hid the browser game's short view. It is now 0.025 %, a visual range of about 16 km.
