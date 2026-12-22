@@ -35,6 +35,10 @@ uniform vec2 shoreBreeze = vec2(1.,0.);
 uniform vec4 shoreAccess[4];
 uniform int shoreAccessCount = 0;
 uniform vec3 coastSun;
+// Surveyed ridge lines, for what wet sand mirrors.
+uniform sampler2D skyline : filter_linear, repeat_enable;
+uniform float ridgeRow;
+uniform vec3 ridgeLight;
 // ORTHOPHOTO
 // WAVES
 varying vec3 world;
@@ -232,7 +236,13 @@ void fragment(){
      ALBEDO*=1.-fade;
      // Wet sand mirrors the sky overhead and the sun's own colour. Both
      // are already in display units, so coastGain leaves them alone.
-     vec3 mirror=min(anka_sky(reflected,true),vec3(4.))*.72*fade;
+     vec3 mirror=anka_sky(reflected,true);
+     mirror*=min(1.,3./max(.001,max(mirror.r,max(mirror.g,mirror.b))));
+     // The hills hide the glow behind them.
+     vec4 peaks=textureLod(skyline,vec2(.5+atan(reflected.x,reflected.z)/TAU,ridgeRow),0.)*.408;
+     float peak=max(max(peaks.x,peaks.y),max(peaks.z,peaks.w));
+     float behind=smoothstep(0.,.01,peak)*(1.-smoothstep(peak-.03,peak+.03,asin(clamp(reflected.y,0.,1.))));
+     mirror=mix(mirror,ridgeLight,behind)*.72*fade;
      // Under a pier or a bluff the film has less sky to mirror.
      mirror*=.3+.7*env.x;
      mirror+=gloss*sunAccess*coastSun*(.1*pow(shiny,36.)+.13*pow(shiny,196.));

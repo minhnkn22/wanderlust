@@ -56,6 +56,8 @@ var sky_stamp := Vector4(-1.0, -1.0, -1.0, -1.0)
 var native_water := false
 var native_ranges := false
 var native_vessels := false
+var native_surface := false
+var skyline: ImageTexture
 var cabin_sky := Vector3.ONE
 var cabin_sun := Vector3.ZERO
 var reference_light := 1.0
@@ -127,20 +129,55 @@ void sky() {
 const WATER_SKY := """
 #include "res://addons/anka_world/lighting/sky.gdshaderinc"
 uniform float coastEye = 3.0;
+uniform sampler2D skyline : filter_linear, repeat_enable;
+uniform float ridgeRow;
+uniform vec3 ridgeLight;
 %s
 vec3 panorama(float yaw,float altitude,float solarY,float warm,float lit,float lunar){
 	float azimuth = yaw + atan(sun.x, sun.z);
 	float c = cos(altitude);
-	return anka_sky(vec3(sin(azimuth) * c, sin(altitude), cos(azimuth) * c), true);
+	vec3 d = vec3(sin(azimuth) * c, sin(altitude), cos(azimuth) * c);
+	// The hills stand between the water and the glow behind them.
+	vec4 peaks = textureLod(skyline, vec2(0.5 + atan(d.x, d.z) / TAU, ridgeRow), 0.0) * 0.408;
+	float peak = max(max(peaks.x, peaks.y), max(peaks.z, peaks.w));
+	float land = smoothstep(0.0, 0.01, peak) * (1.0 - smoothstep(peak - 0.03, peak + 0.03, altitude));
+	return mix(anka_sky(d, true), ridgeLight, land);
 }
 vec3 horizonWater(vec3 ray,vec3 light,float daylight,float sunset){
 	return coastFar(ray, coastEye);
 }
 """
 
+# The PAC1 water shader keeps its waves and foam. How it mirrors the sky is
+# Atum World's, and the water's own colour is read off photographs beside
+# the white pier buildings: clear bay water in sun returns about 0.02, 0.12
+# and 0.17 of the light. Each pair is found once in the shader.
+const WATER_EDITS := [
+	["   vec3 r=reflect(-eye,n);\n", """   vec2 across=fwidth(p);
+   float hidden=anka_water_hidden(anka_water_slope(3.5+7.*seaWind),max(across.x,across.y));
+   n=anka_water_visible(n,eye,hidden);
+   vec3 r=anka_water_mirror(n,eye,hidden);
+"""],
+	["vec3 shelf=mix(vec3(.01,.195,.218),", "vec3 shelf=mix(vec3(.016,.138,.188),"],
+	["vec3 litBank=mix(vec3(.017,.255,.244),", "vec3 litBank=mix(vec3(.035,.185,.208),"],
+	["body+=pool*vec3(.002,.139,.129)", "body+=pool*vec3(.008,.082,.088)"],
+	["float fresnel=.021+mix(.55,.44,shallow)*glancing;", "float fresnel=anka_water_fresnel(dot(eye,n),hidden);"],
+	["vec3 col=mix(body,skyColor*.77,fresnel);", "vec3 col=mix(body,skyColor/max(coastGain,vec3(.02)),fresnel);"],
+	# Foam lies where its amount passes the height of a fine web, so it tears
+	# into lace instead of thinning like mist.
+	["col=mix(col,white*(.69+.38*lace.r),min(foam,1.));", """vec3 web=texture(ripples,transport*1.9+.05*lace.rg).rgb;
+   float torn=.5+.8*(web.g-.5)+.75*(small.r-.5)+.6*(lace.g-.5);
+   float much=clamp(foam,0.,1.);
+   float blend=mix(.2,.6,smoothstep(.015,.35,max(across.x,across.y)));
+   float lying=smoothstep(torn-blend,torn+blend,much*.8)*(.25+.75*much);
+   col=mix(col,white*(.55+.36*lace.r+.26*web.r),lying);"""],
+	["vec3 skyColor=min(vec3(2.5),panorama(yaw,lift,sun.y,dusk,day,moonYaw(r)));", """vec3 skyColor=panorama(yaw,lift,sun.y,dusk,day,moonYaw(r));
+   skyColor*=min(1.,2.5/max(.001,max(skyColor.r,max(skyColor.g,skyColor.b))));"""],
+	["   col=mix(col,skyColor*.56,smoothstep(103.,950.,viewDist)*.35);\n", ""],
+]
 const VESSELS := """
 	vec4 vessel = anka_vessel_mirror(w, r, .04);
-	col += (vessel.rgb - skyColor*.77) * vessel.a * clamp(fresnel*1.6, 0., .8);
+	col += (vessel.rgb - skyColor) / max(coastGain, vec3(.02)) * vessel.a * clamp(fresnel*1.3, 0., .8);
 """
 
 
@@ -208,7 +245,9 @@ func _maps() -> bool:
 	water.set_shader_parameter("origin", ORIGIN)
 	water.set_shader_parameter("tidalMap", ImageTexture.create_from_image(field))
 	water.set_shader_parameter("beachMap", ImageTexture.create_from_image(bed))
-	sky.set_shader_parameter("skyline", ImageTexture.create_from_image(horizon))
+	skyline = ImageTexture.create_from_image(horizon)
+	sky.set_shader_parameter("skyline", skyline)
+	water.set_shader_parameter("skyline", skyline)
 	for key in ["skyDay", "skyGold", "skyMoon", "skyDusk", "storm", "ripples", "bottom"]:
 		var image := Image.new()
 		if image.load_webp_from_buffer(_chunk(file)) != OK:
@@ -264,6 +303,12 @@ func _water_code(code: String) -> String:
 	code = code.replace(far_lookup, "vec3 horizonWaterPhoto(vec3 ray,vec3 light")
 	# The overcast deck is already in the reflected sky.
 	code = code.replace("skyColor=mix(skyColor,vec3(.32,.419,.52),cover);", "")
+	native_surface = WATER_EDITS.all(func(edit): return code.count(edit[0]) == 1)
+	if native_surface:
+		for edit in WATER_EDITS: code = code.replace(edit[0], edit[1])
+		code = code.replace(anchor, "#include \"res://addons/anka_world/water/surface.gdshaderinc\"\n" + anchor)
+	else:
+		push_warning("PAC1 water keeps its own reflections. Regenerate %s." % data_path)
 	# Boats mirrored in the swell, in place of the sky they stand against.
 	var wet := "vec2 pier=mat2("
 	native_vessels = code.count(wet) == 1 and code.contains("fresnel=")
@@ -291,6 +336,7 @@ func setup() -> void:
 			terrain.set_shader_parameter("surveyFade",Vector4(survey.vergeFade[0],survey.vergeFade[1],survey.distanceFade[0],survey.distanceFade[1]))
 			terrain.set_shader_parameter("surveyStrength",Vector2(survey.strength[0],survey.strength[1]))
 		terrain.set_shader_parameter("origin", ORIGIN)
+		terrain.set_shader_parameter("skyline", skyline)
 		terrain.set_shader_parameter("tidalMap", water.get_shader_parameter("tidalMap"))
 		terrain.set_shader_parameter("damp", water.get_shader_parameter("bottom"))
 		rig.bind(terrain)
@@ -422,6 +468,8 @@ func update_world(camera: Camera3D, hour: float, rain: float) -> void:
 		sky_stamp = Vector4(hour, row, rain, clock)
 		_conditions(sky, dir, day, dusk, rain)
 		sky.set_shader_parameter("ridgeRow", (row + 0.5) / 71.0)
+		water.set_shader_parameter("ridgeRow", (row + 0.5) / 71.0)
+		if terrain: terrain.set_shader_parameter("ridgeRow", (row + 0.5) / 71.0)
 		sky.set_shader_parameter("skyEye", maxf(eye.y - DATUM, 1.0))
 		_sky(dir)
 	drops.visible = rain > 0.015
@@ -462,12 +510,12 @@ func _sky(dir: Vector3) -> void:
 	# Diffuse and direct light on level white, for interiors.
 	cabin_sun = lit
 	cabin_sky = rig.skylight * level + rig.direct * (rig.cover * rig.profile.overcast_transmission * maxf(dir.y, 0.0) * level)
-	sky.set_shader_parameter("ridgeLight", RIDGE_ALBEDO * (lit * 0.4 + rig.skylight * level))
 	water.set_shader_parameter("anka_vessel_light", flat)
 	for material in [sky, water, terrain]:
 		if material:
 			material.set_shader_parameter("coastLight", flat)
 			material.set_shader_parameter("coastSun", lit)
+			material.set_shader_parameter("ridgeLight", RIDGE_ALBEDO * (lit * 0.4 + rig.skylight * level))
 
 
 func _light(dir: Vector3, day: float, dusk: float, rain: float, peak: float) -> void:

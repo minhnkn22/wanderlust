@@ -27,3 +27,7 @@ The oak scan reflected 6 % of light, evenly grey. Against the white rail in an o
 ## Air
 
 Haze took 0.15 % of the light per metre, a leftover that hid the browser game's short view. It is now 0.025 %, a visual range of about 16 km.
+
+## Water
+
+Each pixel was one flat ripple, so the sea looked like gravel up close and streaked at sunset. Ripples smaller than a pixel are now averaged (Cox and Munk's measured slopes, Bruneton's mean Fresnel), the body colour is read from daylight photographs of the pier, foam is torn, and hills hide the sky they stand in front of, in the sea and on wet sand.
