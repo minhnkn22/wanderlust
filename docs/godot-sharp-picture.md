@@ -24,6 +24,30 @@ full resolution. The system is Atum World's
   after a move to a less dense screen. The fitting fix
   is in the pinned Atum World b845931. The 0.3.1 package predates it.
 
+## Smooth edges
+
+Playing 0.3.1 showed stair steps on the pier rail and outlined glitter on the
+sea. MetalFX spatial sharpens whatever it is given, steps included, and the
+first version gave it only 2x multisampling. The game now uses 4x and SMAA
+smooths what is left before the upscale. Economy uses 2x and SMAA. Atum World's
+panel turns SMAA on by itself for a game that has not chosen.
+
+![Before above, now below, pixels doubled](../records/runs/engines/sharp-picture/edges.webp)
+
+M2 mini, 2560 x 1664, milliseconds per frame.
+[`sharpness.gd`](../godot/tests/sharpness.gd) draws each mode.
+
+| Mode | Pier rail | Driver's seat |
+| --- | --- | --- |
+| 2x, as in 0.3.1 | 13.5 | 14.2 |
+| 2x and SMAA | 13.9 | 14.2 |
+| 4x and SMAA, now | 14.7 | 16.8 |
+| MetalFX temporal at half size | 16.6 | 19.2 |
+
+Temporal lost about 40% of the fine detail while moving and left faint ghosts
+behind leaves, so it stays out. The costs below were measured before this
+change.
+
 ## Cost on the MacBook Air
 
 M2, 16 GB, uncapped offscreen, with other work running. These are the

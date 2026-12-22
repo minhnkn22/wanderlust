@@ -95,3 +95,13 @@ finding: `display_server_macos.mm` scales every window size and position by
 - Engine suite exit 0, character maps run separately, `anka_pace` on Metal OK.
 
 Not tested: a real Retina screen beside an ordinary monitor.
+
+## Edges · 23 December
+
+The owner's playtest of 0.3.1 showed stair steps on rails and outlined sea
+glitter. Earlier notes here called edges a minor limit. That was wrong. 4x
+multisampling and SMAA fix it, [compared here](edges.webp). Engine 6ce0c85.
+
+Clean unsigned build. Native suite in three shards, engine suite, 116 npm
+checks and 15 of 15 views in both tiers pass with no errors or fence timeouts.
+Not yet seen on the MacBook.

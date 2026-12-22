@@ -54,7 +54,7 @@ func on(part: String) -> void:
 		"mirrors": for v in scene.mirrors.views: scene.add_child(v.viewport)
 		"sun shadow": scene.pacific.sun.shadow_enabled = true
 		"lamp shadows": for l in hidden: l.shadow_enabled = true
-		"msaa": target.msaa_3d = Viewport.MSAA_2X
+		"msaa": target.msaa_3d = root.msaa_3d
 		"quarter pixels": target.scaling_3d_scale = 1.0
 		"world": scene.game.camera.cull_mask = whole
 		_: for node in hidden: node.visible = true

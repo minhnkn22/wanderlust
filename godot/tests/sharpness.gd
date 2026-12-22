@@ -15,6 +15,8 @@ const MODES := {
 	"spatial50": [PANEL, Viewport.SCALING_3D_MODE_METALFX_SPATIAL, 0.5, Viewport.MSAA_2X],
 	"bilinear50": [PANEL, Viewport.SCALING_3D_MODE_BILINEAR, 0.5, Viewport.MSAA_2X],
 	"smooth50": [PANEL, Viewport.SCALING_3D_MODE_METALFX_SPATIAL, 0.5, Viewport.MSAA_4X],
+	# What a player gets since the first play test: stair steps smoothed first.
+	"played": [PANEL, Viewport.SCALING_3D_MODE_METALFX_SPATIAL, 0.5, Viewport.MSAA_4X, Viewport.SCREEN_SPACE_AA_SMAA],
 	"smooth59": [PANEL, Viewport.SCALING_3D_MODE_METALFX_SPATIAL, 0.59, Viewport.MSAA_4X],
 	"temporal67": [PANEL, Viewport.SCALING_3D_MODE_METALFX_TEMPORAL, 0.67, Viewport.MSAA_DISABLED],
 	"temporal50": [PANEL, Viewport.SCALING_3D_MODE_METALFX_TEMPORAL, 0.5, Viewport.MSAA_DISABLED],
@@ -59,6 +61,7 @@ func run():
 				target.scaling_3d_mode = how[1]
 				target.scaling_3d_scale = how[2]
 				target.msaa_3d = how[3]
+				target.screen_space_aa = how[4] if how.size() > 4 else Viewport.SCREEN_SPACE_AA_DISABLED
 				# New targets, then a temporal history, take a few frames.
 				var got: Dictionary = await Pace.measure(self, Callable(), 30, 10)
 				times.get_or_add(mode, []).append([got.mean, got.p95])

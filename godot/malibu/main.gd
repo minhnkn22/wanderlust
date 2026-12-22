@@ -33,6 +33,9 @@ func _ready():
 	# the sun. One step up costs 0.1 to 0.3 ms on an M2.
 	if not args.has("--economy") and RenderingServer.get_current_rendering_method() == "forward_plus":
 		RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM)
+	# Four samples keep plank gaps, wires and lane lines whole. Economy makes
+	# do with two, and smooths what is left like everyone else.
+	if args.has("--economy"): get_window().msaa_3d = Viewport.MSAA_2X
 	# The player's window uses every pixel of a Retina panel. Captures and
 	# trials keep the size they ask for, so their pictures stay comparable.
 	if not capture and not args.has("--capture-trial"):

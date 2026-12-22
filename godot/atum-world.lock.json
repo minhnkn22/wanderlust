@@ -1,7 +1,7 @@
 {
   "version": 1,
   "repository": "https://github.com/anka-ventures-labs/atum-world",
-  "commit": "b845931e42c411a1fecefc7d31ae0d2737ee5e3f",
+  "commit": "6ce0c85263b53a26395052306ab37d6ef4fc4fee",
   "files": {
     "LICENSE": "693b30ae48cc496bb0aad257c682c837f78240f8cc145eae2d40f2b8d759d7a2",
     "architecture/README.md": "2d593d3f0dc3b3b43c9274bbcc13c77003d8f347d41879d0df9d75fdd6cc0a5a",
@@ -13,8 +13,8 @@
     "architecture/pane.gdshaderinc": "560f29d981be4ab1ede9320ec1402ed38e0446148ebbd3ef9ef4a0351b47f02b",
     "architecture/wall.gdshaderinc": "9910caf9976151e2ebaf40b04bf94a03c6624877a13cfb0bdc6dd363840254ee",
     "architecture/window_light.gd": "bf342c0e37c312837bef93a5441077c823b21d13df0638b86688f2248e31040f",
-    "display/README.md": "a7fb91ca2668fa6b6d6b61b238cd5f6b6bf61541934133e71e86756b226734bb",
-    "display/panel.gd": "33eb6ff82758d225091ea72b8941274c4898b2d55abff1a416ecd4808ec4caa3",
+    "display/README.md": "423b390577a9eadd605a259b72c2b356e7ce77fbb0b050a10f799031c4c125a2",
+    "display/panel.gd": "7eb84e4a3c063f1f8c53745971af39b4729e56c16a5d3bceb88a8529069e8d33",
     "environment/README.md": "469f8491fb752d256b0ba4763fbc8ad92ca7b33ffd1bbb350680c732abc0cd8d",
     "environment/bounce.gd": "7fee47df0ece65de5d9b03501471b11a3d2240029f5a9e1694e07b0afd9f640a",
     "environment/bounce.gdshaderinc": "a83a96ca9b007e93eaa67daeb514751aafd189d1bc5bd566ac8b8851a0dd81dd",
