@@ -527,3 +527,5 @@ The driver's seat is set by `driverSeat` in `src/cabinSystems.js`. Its `slide` m
 ## Development checks
 
 [Wanderlust CI](.github/workflows/ci.yml) checks handling, gameplay actions, shoreline, ocean and game data, then compiles the web game on a standard GitHub-hosted Ubuntu runner. It runs on pull requests and main pushes while public. It does not deploy or upload builds. See [backup guidance](BACKUP.md) before pushing.
+
+Nine checks need a real browser and run as separate parallel CI jobs. To run one locally, install the browser once with `npx playwright install chromium`, then for example `node lab/getOut.mjs`. Set `CHROMIUM_PATH` to use an installed Chrome where a check supports it. Allow plenty of free memory.

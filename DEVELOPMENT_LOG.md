@@ -5,6 +5,8 @@ The owner approved consolidating both draft stacks. Atum World #9 merged to engi
 
 Landing is not a release. No app was installed or published. The Balanced Metal timeouts, the opt-in twilight curve and the missing package for the renamed pin remain open. Fable reached 99% of its weekly quota, so the owner approved Opus as visual lead, with Astra reviewing each assembled batch.
 
+Local regression on the merged tree: 115 of 124 `npm test` commands passed in three parallel lanes. The other nine need a Playwright browser that this Mac has never had, so they had not guarded any layer of the stack. The first one ran for nine minutes under heavy swap without finishing. CI now runs all nine as parallel jobs on free hosted Linux runners.
+
 Next: test M3 on the 16 GB MacBook Air, then fix the black parked mirror and the blocky sky above the pier. After that improve bounced light and materials at the café, and bring people forward.
 
 ## Atum World · 22 December 2026

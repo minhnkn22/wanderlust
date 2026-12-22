@@ -38,3 +38,32 @@ jobs:
         run: node lab/validate.mjs check
       - name: Compile the web game without deploying
         run: ./node_modules/.bin/vite build
+  browser:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        check:
+          - check.mjs
+          - california.test.mjs
+          - lab/districts.mjs
+          - lab/bayLandmarks.mjs
+          - lab/cliffLight.mjs
+          - lab/hands.test.mjs
+          - lab/cabinHands.test.mjs
+          - lab/gearHands.mjs
+          - lab/getOut.mjs
+    name: browser (${{ matrix.check }})
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: node ${{ matrix.check }}
