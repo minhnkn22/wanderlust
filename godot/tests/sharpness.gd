@@ -5,6 +5,7 @@ extends SceneTree
 #   godot --path PROJECT --script sharpness.gd -- --capture-trial OUT [--economy]
 #     [--modes today,spatial50]
 const CaptureLab = preload("res://addons/anka_world/lab/capture.gd")
+const Pace = preload("res://addons/anka_world/lab/pace.gd")
 const PANEL := Vector2i(2560, 1664)
 const MODES := {
 	"today": [Vector2i(1280, 720), Viewport.SCALING_3D_MODE_BILINEAR, 1.0, Viewport.MSAA_2X],
@@ -58,19 +59,16 @@ func run():
 				target.scaling_3d_mode = how[1]
 				target.scaling_3d_scale = how[2]
 				target.msaa_3d = how[3]
-				var last := Time.get_ticks_usec()
-				for i in 28:
-					await CaptureLab.draw(self)
-					var now := Time.get_ticks_usec()
-					# New targets, then a temporal history, take a few frames.
-					if i >= 10: times.get_or_add(mode, []).append((now - last) / 1000.0)
-					last = now
+				# New targets, then a temporal history, take a few frames.
+				var got: Dictionary = await Pace.measure(self, Callable(), 30, 10)
+				times.get_or_add(mode, []).append([got.mean, got.p95])
 				if turn == 2:
 					assert(target.get_texture().get_image().save_png(out.path_join(view.id + "-" + mode + ".png")) == OK)
 		var line: String = "SHARP " + view.id
 		for mode in times:
 			times[mode].sort()
-			line += "  %s %.1f" % [mode, times[mode][times[mode].size() / 2]]
+			# The middle turn of three: mean, then p95.
+			line += "  %s %.1f/%.1f" % ([mode] + times[mode][1])
 		print(line)
 	print("SHARP done ", RenderingServer.get_video_adapter_name())
 	quit()

@@ -2,16 +2,17 @@ extends SceneTree
 # What each part of a view costs. Parts are switched off one at a time,
 # alternating with the whole picture inside one run so drift cancels. Parts
 # overlap, so they don't add up to the whole. Metal has no GPU timers: this is
-# the uncapped frame interval, and wants an otherwise idle machine.
+# the mean uncapped frame, and wants an otherwise idle machine.
 #   godot --path PROJECT --script frame_parts.gd -- --capture-trial [--economy]
 #     [--views wheel,pier]
 const CaptureLab = preload("res://addons/anka_world/lab/capture.gd")
-const FRAMES := 16
-const SKIP := 5
+const Pace = preload("res://addons/anka_world/lab/pace.gd")
+const FRAMES := 30
 var scene
 var target: SubViewport
 var hidden := []
 var whole := 0
+var part_now := ""
 
 
 func _initialize():
@@ -31,6 +32,7 @@ func lights(kinds: Array) -> Array:
 
 # Everything that reappears by itself each frame is hidden again in time().
 func off(part: String) -> void:
+	part_now = part
 	match part:
 		"mirrors": for v in scene.mirrors.views: v.viewport.get_parent().remove_child(v.viewport)
 		"sun shadow": scene.pacific.sun.shadow_enabled = false
@@ -95,34 +97,35 @@ func run():
 			game.camera.fov = view.fov
 		scene.sync_world(0.016, true)
 		for i in 40: await CaptureLab.draw(self)
-		var base := await time()
-		print("PARTS %s  whole %.1f ms  cpu draw %.1f  script %.1f  calls %d  Mtri %.1f" % [view.id, base[0], base[1], base[2], base[3], base[4]])
+		var whole_now := await time()
+		print("PARTS %s  whole %.1f ms  p95 %.1f  cpu %.1f  calls %d  Mtri %.1f" % ([view.id] + whole_now))
 		for part in parts:
-			var before := await time()
 			off(part)
 			var without := await time()
 			on(part)
 			var after := await time()
-			print("  %-14s %5.1f ms  cpu %5.1f  calls %6d  Mtri %4.1f" % [part, (before[0] + after[0]) / 2 - without[0], (before[1] + after[1]) / 2 - without[1], (before[3] + after[3]) / 2 - without[3], (before[4] + after[4]) / 2 - without[4]])
+			var row := [part]
+			for i in 5: row.append((whole_now[i] + after[i]) / 2 - without[i])
+			print("  %-14s %5.1f ms  p95 %5.1f  cpu %5.1f  calls %6d  Mtri %4.1f" % row)
+			whole_now = after
 	print("PARTS done")
 	quit()
 
 
+# Mean and p95 milliseconds, then means of CPU draw time, calls and triangles.
 func time() -> Array:
-	var rows := [[], [], [], [], []]
-	var last := Time.get_ticks_usec()
-	for i in FRAMES:
-		await process_frame
+	var sums := [0.0, 0.0, 0.0]
+	# The game shows its parts again as it runs, so hide them last.
+	var again := func():
 		for node in hidden:
-			if node is Node3D and node.visible and not node is Light3D: node.visible = false
-		var began := Time.get_ticks_usec()
-		RenderingServer.force_draw(false)
-		var now := Time.get_ticks_usec()
-		if i >= SKIP:
-			rows[0].append((now - last) / 1000.0)
-			rows[1].append(RenderingServer.viewport_get_measured_render_time_cpu(target.get_viewport_rid()) + RenderingServer.get_frame_setup_time_cpu())
-			rows[2].append((began - last) / 1000.0)
-			rows[3].append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
-			rows[4].append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1e6)
-		last = now
-	return rows.map(func(r): r.sort(); return r[r.size() / 2])
+			if part_now != "lamp shadows": node.visible = false
+			else: node.shadow_enabled = false
+	RenderingServer.frame_pre_draw.connect(again)
+	var got: Dictionary = await Pace.measure(self, func():
+		sums[0] += RenderingServer.viewport_get_measured_render_time_cpu(target.get_viewport_rid()) + RenderingServer.get_frame_setup_time_cpu()
+		sums[1] += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+		sums[2] += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1e6
+	, FRAMES, 6)
+	RenderingServer.frame_pre_draw.disconnect(again)
+	var count := FRAMES + 7
+	return [got.mean, got.p95, sums[0] / count, sums[1] / count, sums[2] / count]

@@ -8,11 +8,18 @@
   quality, eco2 is Economy. today is 1280 x 720, points 1280 x 832, the rest
   fill 2560 x 1664 at the share in their name. smooth is MetalFX spatial
   with 4x multisampling.
-- seat-parts.txt: what each part of three views costs on the M2 mini. Parts
-  overlap and don't add up. Mirrors refresh in turn, so the call and triangle
-  columns jump between rows; read the milliseconds.
-- seat-mirrors.webp: mirrors as shipped on the left, without the sun on the
-  right. An experiment, not in the build.
+- seat-parts.txt: what each part of three views costs on the M2 mini, by
+  lab/pace.gd. Parts overlap and don't add up. On the pier one
+  110 ms frame spoils the lamp shadow and msaa rows.
+- seat-trials.txt: mirror and cabin trials, same timer.
+
+An earlier seat-parts.txt and seat-mirrors.webp (commit 24a8773) came from a
+timer that sometimes counted two frames as one. They are withdrawn.
+
+After the timer change, engine 6b0871d: clean build, native suite in three
+shards, 116 npm checks, 15 standard views in full quality and Economy without
+errors, and `anka_pace` on Metal. No packaged build, since nothing a player
+runs has changed.
 
 Clean build. Native suite: three shards exit 0. npm test: 116 of 116 checks
 that need no browser. The 15 standard views on the mini differ by at most

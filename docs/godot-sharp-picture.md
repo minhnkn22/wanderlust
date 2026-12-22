@@ -22,7 +22,8 @@ full resolution. The system is Atum World's
 ## Cost on the MacBook Air
 
 M2, 16 GB, 2560 x 1664, median milliseconds a frame, uncapped and offscreen,
-while other work ran on the machine. [All modes](../records/runs/engines/sharp-picture/cost.txt).
+while other work ran on the machine. A second run with the corrected timer
+gave means within 2.5 ms of these. [All modes](../records/runs/engines/sharp-picture/cost.txt).
 
 | View | Before | Now | Every pixel | Economy before | Economy now |
 | --- | --- | --- | --- | --- | --- |
@@ -40,49 +41,55 @@ and faces. Four times multisampling adds about 1 ms and helps little.
 
 ## Where the driver's seat goes
 
-M2 mini, 1280 x 720, full quality, measured with
-[`frame_parts.gd`](../godot/tests/frame_parts.gd).
-[Numbers](../records/runs/engines/sharp-picture/seat-parts.txt). The whole
-view takes about 27 ms. The CPU's share is 2 to 6 ms, so the GPU sets the
-pace.
+M2 mini, 1280 x 720, full quality, from
+[`frame_parts.gd`](../godot/tests/frame_parts.gd). The mean frame is 23 to
+24 ms on the road and 25 at the wheel.
+[Numbers](../records/runs/engines/sharp-picture/seat-parts.txt).
 
 | Switched off | Saves |
 | --- | --- |
-| Mirrors | 8 ms |
-| Sun shadow | 6 to 9 ms |
-| Three quarters of the pixels | 6 ms |
-| Cabin | 2 to 4 ms |
-| Multisampling | up to 2 ms |
-| People, lamps | about 0 |
+| Scenery | 10 ms |
+| Sun shadow | 4 to 7 ms |
+| Three quarters of the pixels | 5 ms |
+| Mirrors | 5 ms |
+| Cabin | 2 to 3 ms |
+| Multisampling | 1.5 ms |
+| Lamps | 1 ms |
+| People | under 0.5 ms |
 
-**The mirrors are the target.** Their cost does not change with resolution,
-sky, screen effects or any one kind of scenery. Without the sun they cost
-almost nothing. A sun with no shadow still costs about 6 ms. Godot keeps one
-buffer for the directional light and rewrites it for each view, so the mirror
-and the main view probably cannot overlap on the GPU. That cause is inferred
-from Godot's source and these timings, not seen in a GPU trace.
+**Correction.** The first version of this section, on 23 December, said the
+sun in the mirrors cost 8 ms. That was wrong. With Godot's render loop off,
+the main loop sometimes draws a second whole frame, and medians of that mix
+misled. Atum World's `lab/pace.gd` now draws each frame once. Measured that
+way, the sun in the mirrors costs nothing, and mirrors that light themselves
+would save nothing. The Retina costs above and the café lamps (3.6 ms
+indoors) were measured again and hold.
 
-Taking the sun out of the mirrors leaves them
-[too dark](../records/runs/engines/sharp-picture/seat-mirrors.webp) (right).
-Next step: put the sun on its own layer, hide it from the mirror cameras and
-let the shared surface shaders add its light there, using the field's baked
-shade. The limit is about 8 ms. Mirrors would lose exact cast shadows, so it
-needs matched mirror pictures by day, dusk, night and in rain before it ships.
-The home mirror, parking camera and field captures must keep the real sun.
+No single change saves much.
+[Trials](../records/runs/engines/sharp-picture/seat-trials.txt), none adopted:
 
-Tried and left out:
+- Mirrors: drawing an empty one costs 2 ms and its scenery nearly 4, spread
+  over many kinds of object. Fewer pixels save nothing. Leaving out screen
+  effects saves about 0.7 ms and seeing only 120 m saves about 0.8.
+- One shadow-only copy of the cabin's 3,218 fixed parts. The picture matches,
+  but it saves 0.6 ms at the wheel, nothing on the road, and adds 1.5 s to
+  loading. No cabin shadows at all would save 1.6 ms at the wheel.
+- Fewer shadow slices and a smaller map in Economy make shadow edges grainy.
+  Their saving was timed the old way and is not trusted.
 
-- Joining the cabin's 3,151 fixed meshes into 10. Draw calls fell from 17,405
-  to 4,706 with the same picture, but frames were no faster and loading took
-  1.2 to 1.7 s longer. Large joined meshes lose culling.
-- Fewer shadow slices and a 2048 shadow map in Economy. They save 1 to 4 ms
-  together, but shadow edges turn grainy.
-- Drawing the mirrors after the main view. No gain.
+A faster driver's seat has to come from lighter scenery and shadows, a little
+at a time, or from quality settings the player chooses.
+
+**Open: hitches.** Now and then one frame takes 80 to 170 ms. It showed in
+about one timing run in twenty, on the road, at the wheel and on the pier. The
+cause is unknown. It would be felt more than any of these averages, so it
+comes next.
 
 ## Checks
 
 `anka_display` (headless plans, and a real window with a display),
-`sharpness.gd` (cost and stills of every mode), `player_window.gd` (the
+`anka_pace.gd` (each
+timed frame drawn once), `sharpness.gd` (cost and stills of every mode), `player_window.gd` (the
 window a player gets, with its interface).
 
 Not checked: frame pacing in a visible window, dragging between screens, and

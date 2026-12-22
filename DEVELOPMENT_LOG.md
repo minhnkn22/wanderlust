@@ -5,11 +5,11 @@ Branch feat/sharp-picture, stacked on feat/people. The Mac app had drawn one pix
 
 The first frame times from the MacBook: 20 to 31 ms at full quality, 12 to 24 in Economy, with other work running. The driver's seat is slowest.
 
-Driver's seat, investigation only: of 27 ms on the mini, [the mirrors take 8](docs/godot-sharp-picture.md#where-the-drivers-seat-goes), nearly all from having the sun in their view. Joining the cabin's meshes was tried and dropped because frames were no faster. Nothing in the game changed.
+Driver's seat, investigation only: a frame averages 23 to 25 ms on the mini and [no single change saves much](docs/godot-sharp-picture.md#where-the-drivers-seat-goes). An earlier note here blamed 8 ms on the sun in the mirrors. The timer had counted two frames as one. Atum World's new `lab/pace.gd` fixes that, the two affected tools use it, and the Retina costs were measured again and hold. Nothing in the game changed.
 
 Upstream: the fitting rule, its tests and the export trap. Kept here: the window size in points and the build check. Nothing changes on ordinary screens.
 
-Next: the owner plays 0.3.1, landing in order (#10, #54, hidden window, people, this), then mirrors that light themselves.
+Next: the owner plays 0.3.1, landing in order (#10, #54, hidden window, people, this), then the occasional 80 to 170 ms frame, then mouths and expressions.
 
 ## Skin, hair, eyes and aprons · 23 December 2026
 

@@ -13,3 +13,13 @@ eco2.log:SHARP 15444-14-normal-driver  today 22.0  points 22.5  bilinear50 23.2 
 eco2.log:SHARP inside  today 10.5  points 10.6  bilinear50 11.6  spatial50 12.3  smooth50 12.7  smooth59 15.3
 eco2.log:SHARP pier  today 18.8  points 20.1  bilinear50 20.9  spatial50 20.7  smooth50 22.1  smooth59 25.3
 eco2.log:SHARP done Apple M2 (Apple8)
+
+Remeasured with one draw per frame (lab/pace.gd), mean/p95, middle of three turns:
+pace full: SHARP 15444-14-normal-walk  today 17.2/19.3  points 17.9/19.9  spatial50 19.6/21.6  smooth50 21.0/23.0
+pace full: SHARP 15444-14-normal-driver  today 27.2/33.6  points 28.1/33.9  spatial50 29.0/34.2  smooth50 31.9/48.3
+pace full: SHARP inside  today 19.2/21.6  points 20.9/25.9  spatial50 22.3/24.7  smooth50 23.4/26.7
+pace full: SHARP pier  today 21.5/23.4  points 23.3/25.8  spatial50 25.0/33.5  smooth50 28.6/33.0
+pace economy: SHARP 15444-14-normal-walk  today 11.4/12.9  points 12.1/14.3  spatial50 13.7/15.5  smooth50 14.6/17.3
+pace economy: SHARP 15444-14-normal-driver  today 19.8/23.8  points 20.5/24.5  spatial50 21.9/26.2  smooth50 23.5/27.3
+pace economy: SHARP inside  today 10.5/12.6  points 10.3/12.5  spatial50 12.1/14.0  smooth50 12.7/14.9
+pace economy: SHARP pier  today 18.9/20.9  points 19.9/21.7  spatial50 20.7/22.9  smooth50 22.2/24.4
