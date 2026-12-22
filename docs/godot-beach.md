@@ -302,7 +302,7 @@ cp records/runs/engines/beach/poses.json "$OUT/poses.json"
 
 ## Integrated build
 
-Anka World 7348f33 supplies the native shore addon. Malibu keeps the
+Atum World 7348f33 supplies the native shore addon. Malibu keeps the
 recipes, datum and masks. The integration also uses the [animated foot
 contact and smoother step response](beach-steps.md). The player prints
 are placed from actual skeleton samples, independent of the decorative

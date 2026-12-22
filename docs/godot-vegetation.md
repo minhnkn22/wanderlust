@@ -277,7 +277,7 @@ Run one renderer at a time.
 ## For the coordinator
 
 - The pinned engine tree gains `addons/anka_world/vegetation/`, so
-  `godot/anka-world.lock.json` and the upstream need the folder. Nothing in
+  `godot/atum-world.lock.json` and the upstream need the folder. Nothing in
   `addons/anka_world/environment/` or `lighting/` changed.
 - `flora.gd` must be copied into the generated project beside
   `landscape.gd`. Without it the build runs as before.
@@ -299,7 +299,7 @@ Run one renderer at a time.
 
 ## Integrated export
 
-Anka World 18249de is pinned in Wanderlust. The Mac build staged the
+Atum World 18249de is pinned in Wanderlust. The Mac build staged the
 complete native template and rebuilt the game data with the same cached
 M3 meshes. In the [packaged views](../records/runs/engines/vegetation/packaged.json)
 the adapter registered 136,421 plants across 1,378 cells, six cover layers

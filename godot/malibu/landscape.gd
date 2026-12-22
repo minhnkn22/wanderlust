@@ -1,5 +1,5 @@
 extends Node
-# Malibu's adapter for the Anka World environment field. It decides what in
+# Malibu's adapter for the Atum World environment field. It decides what in
 # this region's baked sections is ground, what stands on it and where the
 # crowns of its card vegetation are, and hands those to the reusable field.
 # Nothing here is read by the addon. See docs/godot-environment-art.md.

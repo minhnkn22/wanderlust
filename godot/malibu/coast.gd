@@ -1,5 +1,5 @@
 extends Node
-# Malibu's adapter and data for the Anka World shore: where this region's
+# Malibu's adapter and data for the Atum World shore: where this region's
 # sand is loose, where its last tide stopped, which way its wind blows,
 # where people get onto it and what the sea leaves on it. The reusable part
 # is addons/anka_world/shore and reads nothing from here.

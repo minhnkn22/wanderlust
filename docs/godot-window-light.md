@@ -163,7 +163,7 @@ python3 godot/tests/room_radiance.py --rows     # when rooms, drapes or lamp col
 
 ## Integration
 
-Anka World e68e5ea contains window emission and optional entrance shadows.
+Atum World e68e5ea contains window emission and optional entrance shadows.
 The game pins that revision. Regenerate architecture.json with
 `node godot/architecture.mjs "$PROJECT"`. The signed Mac test uses
 `godot/tests/mac_environment.sh "$BUILD" "$OUT" --architecture`

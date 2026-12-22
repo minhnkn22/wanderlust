@@ -1,11 +1,23 @@
-# Anka World integration
+# Atum World integration
 
-[Anka World](https://github.com/anka-ventures-labs/anka-world) owns reusable
+[Atum World](https://github.com/anka-ventures-labs/atum-world) owns reusable
 native runtime systems and independent measurement tools. Wanderlust owns
 Malibu's content, local coordinates, regional lighting decisions, actors,
 gameplay, art, saved trips and the Mac packaging adapter. Each consumer
 chooses when to upgrade. Public visibility does not make either project's
 code or content freely licensed.
+
+The [Atum World playbook](https://github.com/anka-ventures-labs/atum-world/blob/feat/atum-world/PLAYBOOK.md)
+describes how every consumer returns improvements to the physical simulation
+foundation. The studio GitHub owner remains unchanged. Existing local clones
+may keep their directory name. Update their remote before refreshing a pin.
+
+```sh
+git -C ../anka-world remote set-url origin https://github.com/anka-ventures-labs/atum-world.git
+```
+
+The lockfile is now `godot/atum-world.lock.json`. The Godot resource path
+`addons/anka_world` remains stable for existing scenes and shaders.
 
 ## Reusing lighting and shading in another game
 
@@ -41,7 +53,7 @@ engine commit hash.
 node godot/engine.mjs
 git -C ../anka-world fetch origin
 node godot/engine.mjs update ../anka-world REV
-git diff -- godot/anka-world.lock.json godot/malibu/addons/anka_world
+git diff -- godot/atum-world.lock.json godot/malibu/addons/anka_world
 node godot/check.mjs "$PROJECT"
 ```
 

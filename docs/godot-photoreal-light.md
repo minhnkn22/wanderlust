@@ -106,7 +106,7 @@ The first candidate cost 3.5 ms more in the driver's seat. Its sky shader read `
 
 ## Integrated candidate
 
-Anka World 8ac3f69 supplies the native lighting addon. Both standalone
+Atum World 8ac3f69 supplies the native lighting addon. Both standalone
 fixtures passed. The isolated terrain compiler also needs its own copy
 of the addon. The first run reported a missing include, now staged.
 The first signed Mac capture saved 15 files but only 14 valid images. The coast frame was entirely black. The first successful repeat supplies packaged.json and the replacement coast image. The first two warnings in the headless visual tests

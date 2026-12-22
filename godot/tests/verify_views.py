@@ -1,4 +1,4 @@
-"""Check pixels and Anka World records for standard or fixed-tick captures."""
+"""Check pixels and Atum World records for standard or fixed-tick captures."""
 import argparse
 import json
 import math

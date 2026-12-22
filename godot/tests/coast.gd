@@ -1,5 +1,5 @@
 extends SceneTree
-# Malibu's adapter for the Anka World shore without a GPU: its levels agree
+# Malibu's adapter for the Atum World shore without a GPU: its levels agree
 # with the sea the ground shader draws, the ways onto the sand come out of
 # a route wherever it runs, its probes find dry and damp sand on a beach
 # profile moved and steepened, its layers are valid and sorted by height,

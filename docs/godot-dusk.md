@@ -1,6 +1,6 @@
 # Dusk hand-over study · 22 December 2026
 
-Experimental profile in Anka World 8e95533, based on Wanderlust 7eb0c83. The game still uses the original curve by default. The CPU model and the fixed-camera measurements below are separate.
+Experimental profile in Atum World 8e95533, based on Wanderlust 7eb0c83. The game still uses the original curve by default. The CPU model and the fixed-camera measurements below are separate.
 
 ## Fixed camera on Metal
 

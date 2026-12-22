@@ -4,6 +4,13 @@ These rules apply to every change in this project. Read VISION.md and ARCHITECTU
 
 ## Reuse is a design requirement
 
+Atum World is the physical simulation foundation for the Atum ecosystem.
+Read [the contribution guide](docs/atum-world.md) when planning engine work.
+Every meaningful improvement should become reusable wherever physically
+appropriate. Record the upstream contribution or explain what stays local
+and what second use would justify extraction. Verify pinned upgrades in
+the new setting and an earlier one. Keep the generation playbook current.
+
 - Build the smallest useful reusable system and ship it in a playable location. Before coding, identify what already exists, what will be shared, what belongs to the region and what is unique to this place. Inspect the asset catalog and existing recipes first.
 - Before implementing a substantial engine feature or asset from scratch, check the current engine, its maintained extensions, compatible open-source projects and free asset catalogs. Prefer a proven fit. Verify primary-source licensing for downloadable browser use, offline support, integration cost, fidelity and measured size. Record the choice and any gaps with the feature notes. Apply the same checks before adding a dependency. See [the room reuse review](lab/reuseReview.md).
 - Treat Malibu as the proving ground for a global road trip. A second location using supported features must be addable with data and assets alone. Never copy a district, business, vehicle, actor, item or gameplay loop to get a variant.

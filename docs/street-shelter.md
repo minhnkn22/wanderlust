@@ -6,7 +6,7 @@ test discards the rain fragments below each registered roof. Rain outside
 the studio remains enabled even when the camera is inside. The weather mix
 uses the listener's position and a one-metre transition at the roof edge.
 
-The shared Anka World weather module accepts rigid, yaw-only floor frames
+The shared Atum World weather module accepts rigid, yaw-only floor frames
 and rectangular roof dimensions in metres. The three current volumes use
 the original game geometry. The station mesh and the native route compiler
 read the same canopy and café boxes from src/serviceLayout.js. The studio
@@ -17,7 +17,7 @@ only studio shelter.
 
 ## Verification
 
-Anka World's standalone headless test covers translated and rotated
+Atum World's standalone headless test covers translated and rotated
 overlapping roofs, edge falloff and vertical bounds. With Godot 4.7.2
 and Dummy audio, the [game checks](../records/runs/engines/street-shelter/levels.log)
 measure wind at the counter, under the canopy, in the studio, on the

@@ -1,5 +1,5 @@
 extends Node
-# Malibu's adapter and data for Anka World vegetation. It says which of this
+# Malibu's adapter and data for Atum World vegetation. It says which of this
 # region's baked card plants become kits near the eye, what those kits are
 # cut from, what lies scattered on the ground between them and where that
 # may stand. The reusable part is addons/anka_world/vegetation and reads

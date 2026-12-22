@@ -27,7 +27,7 @@ try {
     'remote',
     'add',
     'origin',
-    'https://github.com/anka-ventures-labs/anka-world.git',
+    'https://github.com/anka-ventures-labs/atum-world.git',
   )
   const tree = join(root, 'addons/anka_world')
   mkdirSync(join(tree, 'lab'), { recursive: true })

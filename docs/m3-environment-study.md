@@ -44,7 +44,7 @@ Repeat with balanced (the game's economy mode) or reference (2× 3D scale
 and 4× MSAA requested on the lab viewport). Cinematic uses current game
 defaults. These are study configurations, not new player-facing settings
 or an offline path tracer. Keep comparisons within a tier. Values from
-Anka World's frame lab are diagnostics. Review poses visually before
+Atum World's frame lab are diagnostics. Review poses visually before
 accepting any change. Continue the separate 15-view package check.
 
 ## First verification
@@ -122,7 +122,7 @@ Use the hillside viewpoint at station 15530. At 16872 a fence obscured
 the near hillside. Both cinematic builds repeated the new pose. The
 [recorded metrics](../records/runs/engines/environment-study/change.json)
 combine the five unchanged sequences with that rerun. All 18 camera
-records matched in Anka World, and both runs passed the PNG checks.
+records matched in Atum World, and both runs passed the PNG checks.
 The old/new WebP pairs are tick 60. Balanced also passed all 18 M3
 samples. Reference was tested on just the three hillside samples.
 

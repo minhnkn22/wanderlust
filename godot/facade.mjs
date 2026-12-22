@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import assert from 'node:assert/strict'
 const out = process.argv[2]
 // With pane optics on, the room and the hand-added reflection are balanced
-// by Anka World (architecture/pane.gdshaderinc). The renderer supplies the
+// by Atum World (architecture/pane.gdshaderinc). The renderer supplies the
 // sky and the sun, so the far panorama is kept below the horizon, where
 // the renderer's sky is empty, with a trace of it and of the glint above.
 const blend = 'return mix(room,outside,fresnel)+glint;'

@@ -1,0 +1,17 @@
+22 December 2026 repeat of WindowLight-e68e5ea, isolated Mac M2 Metal
+Verified package data 394 files including 24 architectural sections
+15 nonblank views matched their recorded pixels
+15 nonblank views matched their recorded pixels
+Peak active window lights in night views 624
+Peak active entry lights in night views 60
+coast extra primitives 23384 RGB change 1.735
+rain extra primitives 23384 RGB change 1.301
+pacific displacement_m=0.0 hour=16.25
+carbon displacement_m=3.589 hour=10.5
+hills displacement_m=0.0 hour=12.5
+cafe displacement_m=0.0 hour=15.75
+bench displacement_m=0.0 hour=17.75
+storm displacement_m=14.807 hour=21.0
+Study passed 18 samples
+18 nonblank views matched their recorded pixels
+Balanced failed with 4 Metal fence timeouts. Prior package, no rename build.

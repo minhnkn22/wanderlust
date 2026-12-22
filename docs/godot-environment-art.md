@@ -1,6 +1,6 @@
 # Native Malibu environment art, first pass (M3)
 
-Integrated on 21 December 2026 in Wanderlust PR #45 and Anka World
+Integrated on 21 December 2026 in Wanderlust PR #45 and Atum World
 PR #3 (engine revision 1480c48). The initial integrated native suite
 passed 48 entries. The signed Mac package and field validation are
 described below. Both draft branches remain unmerged.
@@ -289,7 +289,7 @@ earlier on-screen captures of the same poses exactly.
 
 ## Integrated M3 build
 
-Anka World 1480c48 supplies the environment field, offscreen capture and
+Atum World 1480c48 supplies the environment field, offscreen capture and
 comparison lab. The Malibu adapter is staged in the headless runner, with
 the two new headless tests. The signed Mac app uses the M2 source cache,
 rebuilds the ground, apron, route and footing and includes the pier crossing
@@ -315,6 +315,6 @@ materials were registered, or no captures ran. Use verify_views.py with
 --require-landscape for this build. Earlier captures lack these counters.
 
 The engine pin is a draft. Before merging, verify ancestry on engine main
-and refresh the pin if the upstream commit changes. See docs/anka-world.md.
+and refresh the pin if the upstream commit changes. See docs/atum-world.md.
 
 The checked Mac export passed all 15 captures with 136,425 crowns, 2,007 registered objects and 62 converted materials. The additional m2 and m3 café pairs are retained in records/runs/engines/environment-art. The older metrics file without field evidence fails the stricter validator.

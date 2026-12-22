@@ -16,8 +16,8 @@ import assert from 'node:assert/strict'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const root = join(here, 'malibu/addons/anka_world')
-const lock = join(here, 'anka-world.lock.json')
-const repository = 'https://github.com/anka-ventures-labs/anka-world'
+const lock = join(here, 'atum-world.lock.json')
+const repository = 'https://github.com/anka-ventures-labs/atum-world'
 const hash = (data) => createHash('sha256').update(data).digest('hex')
 function snapshot() {
   return Object.fromEntries(
@@ -123,5 +123,5 @@ if (
     throw Error(
       'Usage: engine.mjs [update PATH SHA | candidate PATH SHA BRANCH | landed PATH]',
     )
-  console.log('Verified Anka World', verifyEngine())
+  console.log('Verified Atum World', verifyEngine())
 }

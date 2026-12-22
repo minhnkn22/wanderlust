@@ -1,7 +1,7 @@
 extends Node
 # Openings, wall finish and entrance lights for the baked buildings.
 # godot/architecture.mjs reads the baked sections back as boxes and writes
-# the records; Anka World's architecture module builds from them. Nothing
+# the records; Atum World's architecture module builds from them. Nothing
 # here collides, opens or is saved: it is what the massing looks like at
 # arm's length. Absent records, scenery draws exactly as it did before.
 const Frames := preload("res://addons/anka_world/architecture/frames.gd")

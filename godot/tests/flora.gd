@@ -1,5 +1,5 @@
 extends SceneTree
-# Malibu's adapter for Anka World vegetation without a GPU: its kit recipes
+# Malibu's adapter for Atum World vegetation without a GPU: its kit recipes
 # are valid and bounded, the plants it reads off baked card vegetation are
 # the same plants when the cards are moved, reordered and put on a slope,
 # and each baked mesh goes to the cover mask as what it is. The cards are

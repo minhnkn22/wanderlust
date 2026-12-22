@@ -81,7 +81,7 @@ Everything is in [records/runs/engines/architecture-detail](../records/runs/engi
 | Test | Needs | What it proves |
 | --- | --- | --- |
 | [architecture.mjs](../godot/tests/architecture.mjs) | Node only | Two invented buildings of different recipes are emitted as the browser emits boxes, read back and surveyed against hand-worked records. One is then moved 1.8 km, turned 2.1 rad and emitted in reverse order with a stray quad in the soup: the records are the same building somewhere else. Upper-floor leaves are not doors, unbacked and double-backed glass is left alone, a pane with its own glazing bar is skipped, wall coordinates sit on their faces. It also guards the emission order in `src/geometry.js`, and with a project path checks the real records against the real sections. |
-| [anka_architecture.gd](../godot/tests/anka_architecture.gd) | Any project with the addon, headless | The module reaches nothing outside Anka World and names no place; shaders parse; a foreign shader can include both libraries. From the fixture records of the same buildings: every pane is framed on four sides, lapped, left clear and reaches back to its band; leaves get thresholds; sliders get one stile and pull; a style changes sizes; the moved villa's members land within 2 mm of the rigid motion of the original's; fittings, lights, the dusk sequence and hidden sections count correctly. Breaking the jamb, the winding or the "away" rule on purpose each failed it. |
+| [anka_architecture.gd](../godot/tests/anka_architecture.gd) | Any project with the addon, headless | The module reaches nothing outside Atum World and names no place; shaders parse; a foreign shader can include both libraries. From the fixture records of the same buildings: every pane is framed on four sides, lapped, left clear and reaches back to its band; leaves get thresholds; sliders get one stile and pull; a style changes sizes; the moved villa's members land within 2 mm of the rigid motion of the original's; fittings, lights, the dusk sequence and hidden sections count correctly. Breaking the jamb, the winding or the "away" rule on purpose each failed it. |
 | [buildings.gd](../godot/tests/buildings.gd) | A project with records, headless | The adapter reads the real records, hangs frames and fittings for every section, reports the documented `counts()` keys, follows day, night and rain, forgets hidden and freed sections, lays wall coordinates only on a surface of the recorded size and stands aside without records. |
 
 The existing headless suite (`godot/check.mjs`) passed on a scratch copy that skipped only the engine pin check and added the two Godot tests above. The pin check fails in this branch by design until the module is upstreamed and the lock refreshed.
@@ -146,7 +146,7 @@ On a locked display add `--offscreen -NSAppSleepDisabled YES` after `--pace`. Fo
 
 ## Integration
 
-The game pins the Anka World architecture and weather modules at aff3cc0.
+The game pins the Atum World architecture and weather modules at aff3cc0.
 The native builder derives section records from the cached geometry after
 compiling the façade. The headless runner stages the resulting records and
 checks them against the source project. The signed package contains 394
