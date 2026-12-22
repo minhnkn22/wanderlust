@@ -1,6 +1,10 @@
 # Wanderlust development log
 
-## M3 window light · 22 December 2026
+## M3 window lighting validation · 22 December 2026
+
+The [street lighting build](docs/godot-window-light.md) uses Anka World e68e5ea. Review found dim red-biased emission. The corrected sRGB conversion passed the warm Metal fixture and engine CI. [Package results](records/runs/engines/window-light/assembly.log) include 15 valid enabled views. Hold for isolated validation. Different control frames came back black on repeat, Metal reported a fence timeout and the traffic matrix ran out of time. Heavy swap activity coincided with these failures. Cause unknown. Recheck under lower load before more visual work. No laptop installation or release.
+
+## Initial window light experiment · 22 December 2026
 
 An audit of 108 offscreen Metal frames of the signed-off architecture build, on foot and from the road from 14:00 to 21:00, chose one defect: lit rooms lit nothing while shadowless entrance lights leaked through plinths, fins and planting. [Window light](docs/godot-window-light.md) adds `window_light.gd` to the vendored architecture module and a `shadow_range` to the entrance lights. The adapter passes the room seed the glass shader already uses, so the street is lit by exactly the windows that glow. Energy is the measured pane radiance times area over π, checked on Metal against the form factor of a rectangle within 14 %.
 

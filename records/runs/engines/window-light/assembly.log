@@ -1,0 +1,15 @@
+Godot 4.7.2 M2 Metal offscreen, runtime 12be47a, Anka World e68e5ea
+f7e656070662db59cebbbd919a59b3db93077825c0eb61d0f5ddcda44fb6ceb2  MalibuOne.zip
+codesign --verify --deep --strict passed
+Verified package data 394 files including 24 architectural sections
+Enabled 15/15 images passed pixel checks, including recorded luminance.
+No architecture 13/15. Black boardwalk and pier.
+No architecture retry 14/15. Black 15444-14-normal-driver.
+Both sets passed architecture_pixels.py against enabled. This checks counts and coast/rain only.
+Peak visible-section counts 624 active window groups, 60 entrance lights.
+Cinematic study recorded timeout waiting for fence in capture.gd:22.
+Native regression reached 4,000 traffic comparisons, then null process status at 90 s matrix limit.
+Prior native regression before colour correction passed.
+Browser regression using installed Chrome stopped by coordinator during lab/hands.test.mjs.
+study Metal fence timeouts: 46
+balanced Metal fence timeouts: 31

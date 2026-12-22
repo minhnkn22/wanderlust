@@ -1,12 +1,8 @@
 # Wanderlust · Project state
 
-## M3 window light · 22 December 2026
+## M3 window lighting validation · 22 December 2026
 
-[Window light](docs/godot-window-light.md) is committed locally on `t3/godot-lighting-plausibility` from `228b079` and is not assembled, packaged or pushed. Lit rooms on the two lowest storeys now light the paving, soffit and reveal in front of them with the radiance the panes show, and entrance lights cast shadows within 30 m. By day the picture is unchanged to the bit and `--no-window-light` restores the previous night picture exactly. Malibu gets 1,905 window lights for 18,998 m² of lit glass.
-
-Night views cost 0.95 ms more on average on the M2 Mac mini and moving night passes 1.0 to 1.3 ms. Focused checks, the Metal comparison with a rectangle's form factor, six deliberate faults, the native suite and the build passed. Nine browser steps did not run for want of an installed Playwright browser. The pin check fails until `window_light.gd`, `entry_lights.gd` and the architecture README land in Anka World.
-
-Open: window light casts no shadow, the pier shops and upper storeys get none, frames still stand 85 to 145 mm proud of their walls, and the sky rig drops 27 of 255 in six minutes at dusk. The signed package, six-view study and laptop are unverified.
+The [street lighting build](docs/godot-window-light.md) uses Anka World e68e5ea. Review found dim red-biased emission. The corrected sRGB conversion passed the warm Metal fixture and engine CI. [Package results](records/runs/engines/window-light/assembly.log) include 15 valid enabled views. Hold for isolated validation. Different control frames came back black on repeat, Metal reported a fence timeout and the traffic matrix ran out of time. Heavy swap activity coincided with these failures. Cause unknown. Recheck under lower load before more visual work. No laptop installation or release.
 
 ## M3 built environment · 22 December 2026
 

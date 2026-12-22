@@ -2,6 +2,12 @@
 
 Base `228b079`. Branch `t3/godot-lighting-plausibility`. Lit rooms now light the street in front of them, and entrance lights cast shadows near the viewer. Both come from the opening records the [architecture pass](godot-architecture-detail.md) already keeps. Massing, glass, frames, plaster, collisions, saves, maps and the browser game are unchanged, and by day the picture is the same to the last bit.
 
+The comparison sheets, original timing measurements and motion checks
+refer to the initial experiment. See the [corrected package results](../records/runs/engines/window-light/assembly.log)
+and [signed view metrics](../records/runs/engines/window-light/signed.json)
+for the later build. Repeat motion and timing measurements before
+applying those findings to the corrected colours.
+
 ## Colour correction after review
 
 The initial comparison sheets and timings below use an earlier emitter.
