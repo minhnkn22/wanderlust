@@ -9,7 +9,7 @@ Driver's seat, investigation only: a frame averages 23 to 25 ms on the mini and 
 
 Upstream: the fitting rule, its tests and the export trap. Kept here: the window size in points and the build check. Nothing changes on ordinary screens.
 
-Next: the owner plays 0.3.1, landing in order (#10, #54, hidden window, people, this), then the occasional 80 to 170 ms frame, then mouths and expressions.
+Next: the owner plays 0.3.1, landing in order (#10, #54, hidden window, people, this), then checking rare long frames on an idle MacBook, then mouths and expressions.
 
 ## Skin, hair, eyes and aprons · 23 December 2026
 

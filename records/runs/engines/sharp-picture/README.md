@@ -8,7 +8,7 @@
   quality, eco2 is Economy. today is 1280 x 720, points 1280 x 832, the rest
   fill 2560 x 1664 at the share in their name. smooth is MetalFX spatial
   with 4x multisampling.
-- seat-parts.txt: what each part of three views costs on the M2 mini, by
+- seat-parts.txt: what each part of four views costs on the M2 mini, by
   lab/pace.gd. Parts overlap and don't add up. On the pier one
   110 ms frame spoils the lamp shadow and msaa rows.
 - seat-trials.txt: mirror and cabin trials, same timer.

@@ -80,10 +80,12 @@ No single change saves much.
 A faster driver's seat has to come from lighter scenery and shadows, a little
 at a time, or from quality settings the player chooses.
 
-**Open: hitches.** Now and then one frame takes 80 to 170 ms. It showed in
-about one timing run in twenty, on the road, at the wheel and on the pier. The
-cause is unknown. It would be felt more than any of these averages, so it
-comes next.
+**Open: hitches.** Now and then one frame takes 80 to 290 ms. In a minute of
+play on the road and the pier there were two after arrival. In both, the
+game's own work took 1 to 3 ms, no shader compiled and the time went on
+waiting for the frame. Other work was busy on the same Mac, so the machine is
+the likely cause, but that is unproven. Repeat it in a visible window on an
+idle MacBook before changing the game.
 
 ## Checks
 

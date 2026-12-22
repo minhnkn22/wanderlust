@@ -7,7 +7,7 @@ The first frame times from the MacBook: 20 to 31 ms at full quality, 12 to 24 in
 
 Driver's seat, investigation only: a frame averages 23 to 25 ms on the mini and [no single change saves much](docs/godot-sharp-picture.md#where-the-drivers-seat-goes). An earlier note here blamed 8 ms on the sun in the mirrors. The timer had counted two frames as one. Atum World's new `lab/pace.gd` fixes that, the two affected tools use it, and the Retina costs were measured again and hold. Nothing in the game changed.
 
-Next: the owner plays 0.3.1, landing in order (#10, #54, hidden window, people, this). #10 and #54 wait for approval. No further feature branch should stack on these. Then the occasional 80 to 170 ms frame, then mouths and expressions.
+Next: the owner plays 0.3.1, landing in order (#10, #54, hidden window, people, this). #10 and #54 wait for approval. No further feature branch should stack on these. Then checking rare long frames on an idle MacBook, then mouths and expressions.
 
 ## Skin, hair, eyes and aprons · 23 December 2026
 
