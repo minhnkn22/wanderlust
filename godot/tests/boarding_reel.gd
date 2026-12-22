@@ -37,7 +37,7 @@ func run():
 			game.refresh()
 			scene.sync_world(DT, true)
 			var settled := 0
-			for i in 180:
+			for i in 220:
 				if i == 12:
 					game.press(KEY_F)
 					if not game.boarding:

@@ -201,7 +201,7 @@ The preceding local comparison was 9e52bd1. [Mirror tilt](docs/godot-mirror-dip.
 
 [Driver window](docs/godot-window.md) is in the separate Mac package at 718e0bf. J controls the glass and cabin audio, K rests the arm and Shift+L leans outside. L cycles time. Previous builds and the browser edition are unchanged.
 
-[Boarding](docs/godot-boarding.md) is in the separate native Mac build at eba33f5. Both drivers passed the shop and pier checks with regenerated clips. Earlier saves parked in tight spaces retain immediate entry if the handle is reachable. Saving during an animation resumes at the destination.
+[Boarding](docs/godot-boarding.md) is in the separate native Mac build at eba33f5. Both drivers passed the shop and pier checks with regenerated clips. Earlier saves parked in tight spaces retain immediate entry if the handle is reachable. Saving during an animation resumes at the destination. On branch t3/car-boarding-motion the motion is rebuilt on captured clips, with its own way in and way out. That version passes the native suite and is not packaged yet.
 
 The [second Mac comparison](records/runs/engines/native-parity/README.md) includes the [café handover](docs/godot-counter.md) and [passing and exit planning](docs/godot-traffic.md) with separate traffic regression vectors. Headless tests, Metal lamps and the [mapped wash comparison](docs/godot-shore.md) passed. The new app was tested separately on M2 and leaves the first package available.
 

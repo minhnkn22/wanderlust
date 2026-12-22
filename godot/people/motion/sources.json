@@ -1,0 +1,83 @@
+{
+ "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+ "commit": "0943055db6ec570bcef9f2c8b41c9e5467c808f9",
+ "license": "MIT, Copyright (c) 2020 Microsoft. Text in src/assets/rocketbox/LICENSE.md",
+ "folder": "Assets/Animations",
+ "rate": 30,
+ "bones": [
+  "Bip01",
+  "Bip01_Pelvis",
+  "Bip01_Spine",
+  "Bip01_Spine1",
+  "Bip01_Spine2",
+  "Bip01_Neck",
+  "Bip01_Head",
+  "Bip01_L_Clavicle",
+  "Bip01_L_UpperArm",
+  "Bip01_L_Forearm",
+  "Bip01_L_Hand",
+  "Bip01_L_Thigh",
+  "Bip01_L_Calf",
+  "Bip01_L_Foot",
+  "Bip01_L_Toe0",
+  "Bip01_R_Clavicle",
+  "Bip01_R_UpperArm",
+  "Bip01_R_Forearm",
+  "Bip01_R_Hand",
+  "Bip01_R_Thigh",
+  "Bip01_R_Calf",
+  "Bip01_R_Foot",
+  "Bip01_R_Toe0"
+ ],
+ "clips": {
+  "f_reach": {
+   "path": "all_animations_max_motextr_static/f_try_door_outwards.max.fbx",
+   "sha256": "e3cdcb3bbe674e3d8b65ed99658f8fbbd3c1385d2395d30ebc5c85f8cf722536",
+   "duration": 7.5,
+   "frames": 226,
+   "bytes": 44304
+  },
+  "f_enter": {
+   "path": "all_animations_max_motextr_xyz/f_sit_down_table_right.max.fbx",
+   "sha256": "7c1ee586fc1b018add59b1bec002e56f9573ee6d44a7e1873d13576a040a4450",
+   "duration": 5.7917,
+   "frames": 175,
+   "bytes": 34308
+  },
+  "m_enter": {
+   "path": "all_animations_max_motextr_xyz/m_sit_down_table_right.max.fbx",
+   "sha256": "8aa1ce9c35b35203848c937d749bd5138fea17139d54c1e00c671770fd7b0233",
+   "duration": 3.5833,
+   "frames": 108,
+   "bytes": 21176
+  },
+  "f_leave": {
+   "path": "all_animations_max_motextr_xyz/f_sit_stand_up_table_left.max.fbx",
+   "sha256": "0a05cdf94ceb7bca01f7978c39ba23ce31bd6c4b77991afb0f9a28467b04a33e",
+   "duration": 5.0417,
+   "frames": 152,
+   "bytes": 29800
+  },
+  "m_leave": {
+   "path": "all_animations_max_motextr_xyz/m_sit_stand_up_table_left.max.fbx",
+   "sha256": "b0832bee4215eba02b29fefd518ec7357e6753639a142a1ad2cad026b9ddff9d",
+   "duration": 3.375,
+   "frames": 102,
+   "bytes": 20000
+  },
+  "f_turn": {
+   "path": "all_animations_max_motextr_xyz/f_turn_right_90.max.fbx",
+   "sha256": "63bdb1b5e3bf2206b37ff22aada0bde668ae06c48820d7bd9b1f68001227e860",
+   "duration": 2.3333,
+   "frames": 71,
+   "bytes": 13924
+  },
+  "m_turn": {
+   "path": "all_animations_max_motextr_xyz/m_turn_right_90.max.fbx",
+   "sha256": "721ac18eb4cc5278b479734e185423fe05a4bf6b2ae95514e02d049b4ce70b3a",
+   "duration": 2.1667,
+   "frames": 66,
+   "bytes": 12944
+  }
+ }
+}

@@ -221,7 +221,8 @@ func _spawn(key: String, parent: Node3D, spec: Dictionary) -> Dictionary:
 	anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	for action in anim.get_animation_list():
 		if (
-			action not in ["Serve", "Pickup", "Board", "BoardCup"]
+			action not in ["Serve", "Pickup"]
+			and not action.begins_with("Board")
 			and not action.begins_with("Drive")
 			and not action.ends_with("Sip")
 		):
@@ -433,7 +434,7 @@ func update_people(game, delta: float):
 		var scale_at_pose := lerpf(1,player.info.scale,motion.stand)
 		var basis := Basis(Vector3.UP, game.car.rotation.y + PI + motion.yaw)
 		body.global_transform = Transform3D(basis.scaled(Vector3.ONE * scale_at_pose), motion.point)
-		action = "Board"
+		action = "BoardIn" if motion.enter else "BoardOut"
 		fraction = motion.fraction
 		if motion.approaching:
 			# Blend both ends of the measured gait. The alignment phase
@@ -586,15 +587,10 @@ func clear_step(point: Vector3, neighbours: Array[Vector3], radius: float) -> bo
 		if point.distance_squared_to(other)<radius*radius: return false
 	return true
 
-# Look to the opening before moving the hips. During the final alignment
-# step lift the trailing foot instead of turning both shoes flat on the spot.
+# The gaze is part of the captured clip. During the final alignment step lift the trailing foot instead of turning both shoes flat on the spot.
 func transfer_pose(actor: Dictionary,motion):
 	var rig: Skeleton3D=actor.face.rig
-	var t: float=motion.fraction
-	var glance:=smoothstep(.02,.19,t)*(1.-smoothstep(.36,.67,t))
-	var head: int=actor.face.ids.Head
-	var lead:=.34 if not motion.enter else .19
-	rig.set_bone_pose_rotation(head,rig.get_bone_pose_rotation(head)*Quaternion(Vector3.RIGHT,-lead*glance)*Quaternion(Vector3.BACK,.135*glance))
+	motion.settle(rig,actor.root,LEGS)
 	if motion.pivot_phase<=0. or motion.pivot_phase>=1.: return
 	var frame: Basis=rig.global_basis.orthonormalized().inverse()*actor.root.global_basis.orthonormalized()
 	var weight:=smoothstep(.16,1.18,absf(motion.pivot_angle))

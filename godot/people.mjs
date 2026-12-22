@@ -646,6 +646,7 @@ async function exportActor(key) {
     animations.push(
       ...drive,
       ...transfer({
+        key,
         model,
         bones,
         idle: await clip(presents(key) + '_idle'),
@@ -654,11 +655,8 @@ async function exportActor(key) {
         arms: { L: left, R: arm },
         carry,
         scale,
-        ankle,
         capture,
         applyClip,
-        turn,
-        reach: plantAt,
       }),
     )
   }
