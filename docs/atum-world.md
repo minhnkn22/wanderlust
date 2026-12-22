@@ -7,7 +7,7 @@ gameplay, art, saved trips and the Mac packaging adapter. Each consumer
 chooses when to upgrade. Public visibility does not make either project's
 code or content freely licensed.
 
-The [Atum World playbook](https://github.com/anka-ventures-labs/atum-world/blob/feat/atum-world/PLAYBOOK.md)
+The [Atum World playbook](https://github.com/anka-ventures-labs/atum-world/blob/c0286f04853ca6a75b6ea1ab93e09b2777006bf9/PLAYBOOK.md)
 describes how every consumer returns improvements to the physical simulation
 foundation. The studio GitHub owner remains unchanged. Existing local clones
 may keep their directory name. Update their remote before refreshing a pin.
@@ -16,7 +16,7 @@ may keep their directory name. Update their remote before refreshing a pin.
 git -C ../anka-world remote set-url origin https://github.com/anka-ventures-labs/atum-world.git
 ```
 
-The lockfile is now `godot/atum-world.lock.json`. The Godot resource path
+Historical evidence, local checkout paths, test names and shader symbols keep the former name for compatibility. The lockfile is now `godot/atum-world.lock.json`. The Godot resource path
 `addons/anka_world` remains stable for existing scenes and shaders.
 
 ## Reusing lighting and shading in another game
@@ -96,14 +96,14 @@ passed with all 175 sections. This verifies packaging, not the new sky.
 
 ## Candidate pins and landing order
 
-Engine PR #1 and game PR #42 are drafts. Use a published branch for
+Engine PR #9 and game PR #51 are drafts. The candidate is on feat/atum-world. Use a published branch for
 integration before landing, with the full commit hash and remote branch
 name. The offline verification and the fixture test run at the start of
 npm test. The importer reads local remote-tracking refs, so fetch first.
 
 ```sh
 git -C ../anka-world fetch origin --prune
-node godot/engine.mjs candidate ../anka-world REV feat/native-foundation
+node godot/engine.mjs candidate ../anka-world REV feat/atum-world
 node godot/tests/engine.mjs
 ```
 
