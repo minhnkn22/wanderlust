@@ -1,0 +1,38 @@
+{
+  "shop": {
+    "baseline": 19878,
+    "optics": 8966,
+    "guard": 532,
+    "guard_near_mirror": 148,
+    "wake": [
+      159,
+      5
+    ],
+    "outside": [
+      135,
+      135
+    ],
+    "lower_cabin": 0,
+    "mirror_interior": 0,
+    "pause": 0,
+    "dry": 1
+  },
+  "pier": {
+    "baseline": 32812,
+    "optics": 4751,
+    "guard": 267,
+    "guard_near_mirror": 109,
+    "wake": [
+      209,
+      2
+    ],
+    "outside": [
+      117,
+      117
+    ],
+    "lower_cabin": 0,
+    "mirror_interior": 0,
+    "pause": 0,
+    "dry": 0
+  }
+}

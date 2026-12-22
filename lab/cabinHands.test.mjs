@@ -11,6 +11,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
+import { lookAround, counterOrder } from './avatarContact.mjs'
 const parts = [undefined, 'pf', 'pm', 'fallback'],
   part = process.env.PART || undefined
 assert(parts.includes(part), `PART is pf, pm or fallback, not ${part}`)
@@ -36,6 +37,17 @@ async function game(query, lost = false) {
   const page = await browser.newPage({ viewport: { width: 1200, height: 760 } })
   page.setDefaultTimeout(120000)
   page.on('pageerror', (e) => errors.push(e.message))
+  if (query.includes('stop=bubueys'))
+    await page.route('**/src/handoff.js*', async (route) => {
+      const res = await route.fetch()
+      await route.fulfill({
+        response: res,
+        body: (await res.text()).replace(
+          'const items = new Map()',
+          "if (venue.uid === 'sm/bubueys') window.labClerk = actor; const items = new Map()",
+        ),
+      })
+    })
   await page.route('**/src/play.js*', async (route) => {
     const res = await route.fetch()
     await route.fulfill({
@@ -69,8 +81,36 @@ const step = (page, n = 1, ms = 33) => page.evaluate(([n, ms]) => window.labStep
 // Long enough for eased hands and eyes to arrive.
 const settle = (page) => step(page, 8, 100)
 const view = async (page, name) => {
-  await page.evaluate(() => ((window.labDraw = true), window.labStep(1, 0), (window.labDraw = false)))
+  await page.evaluate(() => ((window.labDraw = true), window.labEval('renderView();0'), (window.labDraw = false)))
   await page.screenshot({ path: `${review}/${name}.png` })
+}
+// Project the visible bun and fillings through the driver's actual camera.
+// Measure the nearest mesh vertex to the lips independently of the grip target.
+async function bite(page, who) {
+  const { top, gap, scale } = await run(page, `(() => {
+    let burger
+    inside.root.traverse(o => { if (o.visible && o.userData.hold?.high) burger = o })
+    const lips = inside.figure.mouth(new T.Vector3())
+    burger.updateWorldMatrix(true, true)
+    camera.updateMatrixWorld()
+    const p = new T.Vector3()
+    burger.parent.localToWorld(lips)
+    let top = 1, gap = Infinity
+    burger.traverse(o => {
+      if (!o.isMesh) return
+      const pos = o.geometry.attributes.position
+      for (let i = 0; i < pos.count; i++) {
+        p.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld)
+        gap = Math.min(gap, p.distanceTo(lips))
+        p.project(camera)
+        if (Math.abs(p.z) < 1 && Math.abs(p.x) < 1) top = Math.min(top, (1 - p.y) / 2)
+      }
+    })
+    return { top, gap, scale: burger.scale.x }
+  })()`)
+  console.log(who, 'bite', { top, gap, scale })
+  assert(top > 0.66 && top < 0.95 && scale > 0.9, 'a full burger stays visible below the dashboard')
+  assert(gap < 0.01, 'the bun meets the lips')
 }
 const steer = (page, turn) => page.evaluate((t) => (window.labTurn = t), turn)
 const become = async (page, who, ready) => {
@@ -174,6 +214,7 @@ try {
         // Start eating on the built body, then let the avatar arrive mid-action.
         // Its first seated frame must place the food before another frame runs.
         if (kind === 'food') await become(page, 'classic', false)
+        if (kind === 'meal') await run(page, 'pack.bites=0')
         await run(page, `pack.${kind}=2;store.use('${kind}');0`)
         if (kind === 'food') {
           await step(page)
@@ -184,6 +225,7 @@ try {
         for (const [name, pct] of steps) {
           for (let i = 0; i < 400 && (await run(page, 'store.action?.pct ?? 1')) < pct; i++) await step(page, 1, 100)
           await measure(name, kind)
+          if (name === 'bite') await bite(page, who)
         }
         for (let i = 0; i < 400 && (await run(page, '!!store.action')); i++) await step(page, 8, 100)
         await settle(page)
@@ -209,6 +251,22 @@ try {
       if (walking > limits.skin) note(`${who} on foot`, [`skin offsets of ${walking.toFixed(0)} m reach the GPU`])
     }
     await page.close()
+    // Keep the original grip samples at their fixed times in the seated clip.
+    const sweep = await game('?mile=314.55&hour=11&view=driver')
+    await steer(sweep, 0)
+    await run(sweep, 'trip.graphics=1;trip.density=0')
+    for (const who of part ? [part] : ['pf', 'pm']) {
+      await become(sweep, who, true)
+      await lookAround(sweep, who)
+      await settle(sweep)
+      note(who + ' after looking back', faults(await run(sweep, 'inside.figure.probe()')))
+    }
+    await sweep.close()
+    if (!part || part === 'pf') {
+      const shop = await game('?district=sm&stop=bubueys&light=morning')
+      await counterOrder(shop)
+      await shop.close()
+    }
   }
   if (!part || part === 'fallback') {
     // What this replaced: the built arms for every character, and avatars

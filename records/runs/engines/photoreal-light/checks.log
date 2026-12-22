@@ -1,0 +1,86 @@
+Headless, Godot 4.7.2, disposable copy of the retained project with the candidate pacific.gd, addon and regenerated ground shader. Isolated HOME.
+Godot exits 0 when a script fails to load, so read the output and not only the code.
+The warning in visual_light is its own check that an unknown water shader is left alone.
+The five script errors in materials also occur with the untouched baseline project.
+== anka_lighting
+
+anka lighting ok
+anka_lighting  exit 0
+== visual_light
+
+WARNING: PAC1 water keeps its panorama sky. Regenerate res://data/pacific.bin.
+visual_light  exit 0
+== vehicle_lights
+
+Automatic beam aim, cutoff, rain, cabin and on-foot checks passed
+vehicle_lights  exit 0
+== interior_light
+
+28 trim materials, 23 normal-mapped and 3 roughness-mapped parts. Moving parts, two headings, aperture and night passed.
+interior_light  exit 0
+== lamp_glow
+
+14 lamp washes are additive, hidden by day and at most 8.3% at night
+lamp_glow  exit 0
+== coast_access
+
+dunes parked (-4.370032, 0.0, -0.519931)
+Exit (-2.590032, 0.019, -0.879926) driving false
+End (-54.49688, -2.972868, -0.255741) count 24
+point parked (4.370737, 0.0, 0.541968)
+Exit (2.591197, 0.019, 0.904125) driving false
+End (-47.49876, -2.977215, -0.785093) count 24
+coast_access  exit 0
+== gameplay
+
+Arrived shop station 15443.4775271053 local (8.01581, 0.0, 0.522508) mileage 104.780995410991
+Arrived pier station 17697.4675397599 local (-8.110126, 0.0, 0.530591) mileage 2365.40229864537
+Arrived shop station 15444.5172761291 local (8.013338, 0.0, -0.517303) mileage 4634.62632905528
+Arrived point station 17964.4650714135 local (4.371185, 0.0, 0.530481) mileage 270.888191977686
+Arrived shop station 15444.5463422955 local (8.011131, 0.0, -0.54637) mileage 1689.04067544024
+Arrived pier station 17697.4775979011 local (-8.110919, 0.0, 0.520534) mileage 1692.5673161027
+Beach walk (1000.207, -2.970739, 20.76837) station 15338.9239639028
+Malibu gameplay passed
+gameplay  exit 0
+== home
+
+Assisted trip, gate, door, home and return to parked car passed
+Studio walk, both seats, fixtures, sleep, saved coffee, collision, exit and return passed
+home  exit 0
+== materials
+
+SCRIPT ERROR: Invalid type in function 'texture' in base 'Node3D (scenery.gd)'. Cannot convert argument 1 from Nil to String.
+SCRIPT ERROR: Invalid type in function 'texture' in base 'Node3D (scenery.gd)'. Cannot convert argument 1 from Nil to String.
+SCRIPT ERROR: Invalid type in function 'texture' in base 'Node3D (scenery.gd)'. Cannot convert argument 1 from Nil to String.
+SCRIPT ERROR: Invalid type in function 'texture' in base 'Node3D (scenery.gd)'. Cannot convert argument 1 from Nil to String.
+SCRIPT ERROR: Invalid type in function 'texture' in base 'Node3D (scenery.gd)'. Cannot convert argument 1 from Nil to String.
+r53 HDR vertices 9687, max linear RGB error 0.01566731929779
+-91_-21 HDR vertices 13365, max linear RGB error 0.01176249980927
+Asphalt and paint shared the rain cycle
+Aligned triangles 35172
+Cockpit meshes with normals 26, with roughness maps 4
+materials  exit 0
+== visual_light --economy
+
+WARNING: PAC1 water keeps its panorama sky. Regenerate res://data/pacific.bin.
+visual_light --economy exit 0
+== resume write
+
+Saved bench and moving assist
+resume write exit 0
+== resume read
+
+Cross-process auto true · manual true
+resume read exit 0
+== driver_light (Metal)
+26
+exit 0
+== ridge_visibility (Metal). Exit 1 on both. Rows are identical in the failing columns.
+candidate
+16100-driver {"actual":[0,50,1266],"clipped":[0,0,364],"lost_clipped":[0,0,2],"lost_off":[0,0,379],"off":[0,48,1635]}
+16800-driver {"actual":[5,16,1153],"clipped":[5,16,842],"lost_clipped":[0,0,7],"lost_off":[0,0,16],"off":[5,16,1159]}
+16800-right {"actual":[0,0,352],"clipped":[0,0,150],"lost_clipped":[0,0,1],"lost_off":[0,0,2],"off":[0,0,351]}
+baseline
+16100-driver {"actual":[0,50,1264],"clipped":[0,0,366],"lost_clipped":[0,0,2],"lost_off":[0,0,401],"off":[0,48,1657]}
+16800-driver {"actual":[5,16,1160],"clipped":[5,16,842],"lost_clipped":[0,0,7],"lost_off":[0,0,12],"off":[5,16,1161]}
+16800-right {"actual":[0,0,349],"clipped":[0,0,150],"lost_clipped":[0,0,1],"lost_off":[0,0,3],"off":[0,0,351]}

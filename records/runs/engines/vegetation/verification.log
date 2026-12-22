@@ -1,0 +1,27 @@
+5d408bae920c401d385b1e0c6ba480658721591cc028d3db9e4bcdaea82a78f2  MalibuOne.zip
+ANKA VEGETATION OK
+FLORA OK
+Post contact passed
+80 arrivals including changes of direction
+Cross-process auto true · manual true
+plain: settled in 18 frames, 1 mask captures, 11289 slots, 2 plants in 2 draws
+plain: cover changed 0.312 of open ground, 0.306 by the wire, 0.0000 of the slab, 0.0000 of the wall
+plain: kit changed 0.363 beside the wall, 0.0000 beyond it, 0.102 beyond it when not giving way
+terrace: settled in 12 frames, 1 mask captures, 11289 slots, 2 plants in 2 draws
+terrace: cover changed 0.289 of open ground, 0.291 by the wire, 0.0000 of the slab, 0.0000 of the wall
+terrace: kit changed 0.355 beside the wall, 0.0000 beyond it, 0.050 beyond it when not giving way
+ANKA VEGETATION VIEWS OK
+Study passed 18 samples
+Study passed 18 samples
+15 nonblank views matched their recorded pixels
+Review follow-up, engine 0abf186, mac_environment.sh, 15 enabled and 15 disabled
+d43f3936d11d29e921e59c5693f8da70c3478484f0bfaec2f8cb664d7225629c  MalibuOne.zip
+coast extra primitives 768036 mean absolute RGB delta 1.7188
+carbon extra primitives 467352 mean absolute RGB delta 0.1946
+plain: settled in 18 frames, 1 mask captures, 11289 slots, 2 plants in 2 draws
+plain: cover changed 0.312 of open ground, 0.306 by the wire, 0.0000 of the slab, 0.0000 of the wall
+plain: kit changed 0.363 beside the wall, 0.0000 beyond it, 0.102 beyond it when not giving way
+terrace: settled in 12 frames, 1 mask captures, 11289 slots, 2 plants in 2 draws
+terrace: cover changed 0.289 of open ground, 0.291 by the wire, 0.0000 of the slab, 0.0000 of the wall
+terrace: kit changed 0.355 beside the wall, 0.0000 beyond it, 0.050 beyond it when not giving way
+ANKA VEGETATION VIEWS OK

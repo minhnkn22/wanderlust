@@ -1,5 +1,5 @@
 import { specials } from './goldenRoute'
-import { first, spacing, nearestStop } from './serviceLayout'
+import { first, spacing, nearestStop, chargerZ } from './serviceLayout'
 import { billboard } from './storefront'
 import { plane } from './geometry'
 
@@ -93,8 +93,14 @@ export function marquee(shop, brand, m, bulbs) {
     plane(shop, sign, 9, 5.72, z + 0.18 * s, 5.25, 1.73, s < 0 ? Math.PI : 0)
     bulbs.box(9, 4.78, z, 5.32, 0.053, 0.385, 0xffe2a3)
     // Twin fast chargers with red returns, status bar and looped lead
-    const station = s * 3.05
+    const station = s * chargerZ
     m.box(11, 0.18, station, 0.82, 0.29, 1.18, 0x887e76)
+    m.box(11, 0.055, station, 0.85, 0.095, 1.21, 0x504b44)
+    m.box(10.88, 0.346, station, 0.404, 0.052, 0.832, 0x363a3d)
+    for (const a of [-1, 1]) {
+      m.box(10.59, 0.18, station + a * 0.466, 0.014, 0.113, 0.154, 0xf4b852)
+      m.box(10.68, 0.457, station + a * 0.301, 0.04, 0.21, 0.025, 0x494843)
+    }
     for (let a of [-1, 1]) {
       m.box(10.88, 1.13, station + a * 0.337, 0.37, 1.87, 0.146, 0xfaf5eb)
       m.box(10.862, 1.13, station + a * 0.251, 0.335, 1.48, 0.059, 0xd2232e)

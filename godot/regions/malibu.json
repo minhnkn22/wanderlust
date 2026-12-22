@@ -1,0 +1,141 @@
+{
+  "terrain": {
+    "id": "malibu-pch",
+    "role": "terrain-color",
+    "frame": "route-xz-metres",
+    "source": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer",
+    "credits": "USGS The National Map Imagery Only, including USDA NAIP. See DATA.md, Malibu survey edition.",
+    "usage": "bundled",
+    "file": "pch.webp",
+    "sha256": "98e43eb20ef3a3c5b75a2c0865c5b76528fce0b5813883b0686c36c3dd9e2f79",
+    "firstSample": [
+      -19000,
+      -3980
+    ],
+    "lastSample": [
+      -12520,
+      -2100
+    ],
+    "spacing": [
+      2,
+      2
+    ],
+    "vergeFade": [
+      18,
+      72
+    ],
+    "distanceFade": [
+      54,
+      164
+    ],
+    "strength": [
+      0.27,
+      0.94
+    ],
+    "rights": "US public imagery, see DATA.md and the source service attribution",
+    "coverage": "local"
+  },
+  "sky": {
+    "skyDay": {
+      "id": "kloofendal_48d_partly_cloudy_puresky",
+      "role": "skyDay",
+      "coverage": "proxy",
+      "usage": "bundled",
+      "rights": "CC0-1.0",
+      "source": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
+      "credits": "Poly Haven • kloofendal 48d partly cloudy puresky",
+      "file": "kloofendal_48d_partly_cloudy_puresky.webp",
+      "sha256": "bb716f3abf5c355de6f0854b6a057a927ed0036329b78a5765c4e844e5d5bed0"
+    },
+    "skyGold": {
+      "id": "wasteland_clouds_puresky",
+      "role": "skyGold",
+      "coverage": "proxy",
+      "usage": "bundled",
+      "rights": "CC0-1.0",
+      "source": "https://polyhaven.com/a/wasteland_clouds_puresky",
+      "credits": "Poly Haven • wasteland clouds puresky",
+      "file": "wasteland_clouds_puresky.webp",
+      "sha256": "8c2a7d67ca131660aefd5fb5b912a41422bddeb391972b7070dbd5f0b68dcf82"
+    },
+    "skyMoon": {
+      "id": "kloppenheim_02_puresky",
+      "role": "skyMoon",
+      "coverage": "proxy",
+      "usage": "bundled",
+      "rights": "CC0-1.0",
+      "source": "https://polyhaven.com/a/kloppenheim_02_puresky",
+      "credits": "Poly Haven • kloppenheim 02 puresky",
+      "file": "kloppenheim_02_puresky.webp",
+      "sha256": "7bc0b3d16e645490ca4bf677dfb5b34c2b6d31dffeee5f09870869b7ea02b438"
+    },
+    "skyDusk": {
+      "id": "belfast_sunset_puresky",
+      "role": "skyDusk",
+      "coverage": "proxy",
+      "usage": "bundled",
+      "rights": "CC0-1.0",
+      "source": "https://polyhaven.com/a/belfast_sunset_puresky",
+      "credits": "Poly Haven • belfast sunset puresky",
+      "file": "belfast_sunset_puresky.webp",
+      "sha256": "3015bc7162f2d4e759898af4b1738c3e740ec6338200415b10fe77503aefff55"
+    },
+    "storm": {
+      "id": "kloofendal_overcast_puresky",
+      "role": "storm",
+      "coverage": "proxy",
+      "usage": "bundled",
+      "rights": "CC0-1.0",
+      "source": "https://polyhaven.com/a/kloofendal_overcast_puresky",
+      "credits": "Poly Haven • kloofendal overcast puresky",
+      "file": "kloofendal_overcast_puresky.webp",
+      "sha256": "7efd6b327ce055a820e4d810934258d102cc07e81be7e9570ac290e4276ff836"
+    }
+  },
+  "interiors": {
+    "roomA": {
+      "id": "kiara_interior",
+      "role": "roomA",
+      "coverage": "proxy",
+      "usage": "bundled",
+      "rights": "CC0-1.0",
+      "source": "https://polyhaven.com/a/kiara_interior",
+      "credits": "Poly Haven • kiara interior",
+      "file": "kiara_interior.webp",
+      "sha256": "eaa555e16ef9447da99e2f4e31354dfe60b740115fb50f4ccf08a5e9c4a8d901"
+    },
+    "roomB": {
+      "id": "lythwood_lounge",
+      "role": "roomB",
+      "coverage": "proxy",
+      "usage": "bundled",
+      "rights": "CC0-1.0",
+      "source": "https://polyhaven.com/a/lythwood_lounge",
+      "credits": "Poly Haven • lythwood lounge",
+      "file": "lythwood_lounge.webp",
+      "sha256": "8237ebf7268655cf25a4bdffe53145d23a2e5b895434925a2b39bb1fc03eda4f"
+    },
+    "surroundings": {
+      "id": "illovo_beach_balcony",
+      "role": "surroundings",
+      "coverage": "proxy",
+      "usage": "bundled",
+      "rights": "CC0-1.0",
+      "source": "https://polyhaven.com/a/illovo_beach_balcony",
+      "credits": "Poly Haven • illovo beach balcony",
+      "file": "illovo_beach_balcony.webp",
+      "sha256": "8872b2de8008ea332f10dafc1a270ec91bad8070602e419b493400f842f99f33"
+    }
+  },
+  "reference": [
+    {
+      "id": "juniper-cabin",
+      "role": "vehicle-proportions",
+      "usage": "reference-only",
+      "coverage": "proxy",
+      "source": "https://www.tesla.com/modely",
+      "credits": "Tesla • Model Y photography and manual, see lab/vehicles/README.md",
+      "fit": "lab/vehicles/juniper.json"
+    }
+  ]
+}

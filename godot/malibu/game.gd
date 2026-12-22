@@ -1,0 +1,1356 @@
+extends Node3D
+const Boarding = preload("boarding.gd")
+const Road = preload("road.gd")
+const Motor = preload("motor.gd")
+const Flow = preload("flow.gd")
+const Hud = preload("hud.gd")
+const Wipers = preload("wipers.gd")
+const Stride = preload("stride.gd")
+const Chassis = preload("res://addons/anka_world/vehicles/chassis.gd")
+# A long frame advances this much at most. The rest of a stall is dropped
+# so traffic, needs and the car never jump ahead of what was drawn.
+const MAX_FRAME := 0.1
+const STEP_EYE_SPEED := 1.0 # vertical metres per second while climbing a step
+
+var boarding: Boarding
+var withdrawal_look := Vector2.ZERO
+var withdrawal_start := 0.0
+var board_clip: Dictionary
+var pedestrian: bool:
+	get:
+		return not driving or boarding != null
+var contact: Vector3:
+	get:
+		if not boarding:
+			return feet
+		if boarding.approaching:
+			return boarding.point
+		return boarding.path[-1] if boarding.enter else feet
+
+var character := "pf"
+var car := Node3D.new()
+var camera := Camera3D.new()
+var traffic: Array[Node3D] = []
+var feet := Vector3.ZERO
+var facing := 0.0
+# Persist the requested endpoints. Glass travel, arm and camera share the
+# simulation clock and can reverse without resetting the driver's pose.
+enum Rest { WHEEL, SILL, LEAN }
+var window_down := false
+var aperture := 0.0
+var rest := Rest.WHEEL
+var reach := 0.0
+var lean: float:
+	get:
+		return smoothstep(1.0, 2.0, reach)
+var driving := true
+var walking := false
+var seated := false
+var sips := 0
+var hour := 8.0
+var rain := 0.0
+var wiper_mode := 0
+var wipers := Wipers.new()
+var driver_view: bool:
+	get:
+		return driving and view == 1
+var first_person: bool:
+	get:
+		return not driving and (view == 1 or (road != null and road.home.close_camera(feet)))
+var cupholder: bool:
+	get:
+		return driving and sips > 0
+var capture := false
+var gait := 0.0
+var speed := 0.0
+# Transient indication only. The pedals still control the motor directly.
+var gear := "P"
+const MIRROR_PREFS := "user://malibu-one-mirrors.cfg"
+var mirror_dip := true
+var heading := 0.0
+var steer := 0.0
+var wheel_angle := 0.0
+var slide := 0.0
+var station := 0.0
+var foot_s := 0.0
+var assist := false
+var direction := 1
+var turn_side := 0.0
+var rejoining := false
+var thrust := 0.0
+var yaw_rate := 0.0
+var cruise_mph := 85.0
+var destination := "pier"
+var mileage := 0.0
+var food := 78.0
+var water := 68.0
+var comfort := 90.0
+var energy := 95.0
+var caffeine := 0.0
+var battery := 78.0
+var cash := 5000
+var snacks := 2
+var quarters := 12
+var bag := false
+var running := false
+var receipt := ""
+var order := ""
+var counter: Dictionary
+var serve_time := 0.0
+var pickup_time := 0.0
+var taking_cup: bool:
+	get:
+		return pickup_time > 0 and pickup_time < counter.pickup
+var sip_time := 0.0
+var charging := false
+var charge_from := 0.0
+var charge_left := 0.0
+var charge_duration := 0.0
+var yaw := 0.0
+var pitch := 0.0
+var view := 0
+var stand_at := Vector3.ZERO
+var lift := 0.0
+var vertical := 0.0
+# Momentum, body motion and camera lag are transient. They restart at
+# rest on a preset or a loaded trip and never enter the v1 save.
+var foot := Stride.new()
+var traversal := preload("traversal.gd").new()
+var residents: Array[Node3D] = []
+var camera_ground := NAN
+var freeze_clock := false
+const SPACE_RADIUS := .63
+
+func clear_people(p: Vector3) -> bool:
+	for node in residents:
+		if not is_instance_valid(node): continue
+		var pos := node.global_position
+		if absf(pos.y-p.y)>1.55: continue
+		var d := Vector2(p.x-pos.x,p.z-pos.z).length_squared()
+		if d<SPACE_RADIUS*SPACE_RADIUS and d<=Vector2(feet.x-pos.x,feet.z-pos.z).length_squared()+.000001:
+			return false
+	return true
+
+var chassis := Chassis.new()
+var trail := 0.0
+var route: Dictionary
+var road: Road
+var flow := Flow.new()
+var hud := Hud.new()
+var paused := false
+# Session controls stay independent of trip snapshots, presets and boarding.
+const MUSIC := ["Music off", "Sunset Keys", "Night Drive"]
+var music_track := 0
+var music_volume := 0.72
+var music_paused := false
+var music_hint_time := 0.0
+var muted := false
+var toast := ""
+var notice_time := 0.0
+var save_timer := 0.0
+var save_base := "user://malibu-one-v1"
+var autosave := true
+
+
+func setup(layout: Dictionary):
+	route = layout
+	assert(route.version == 1 and route.samples.size() == route.end - route.start + 1)
+	road = Road.new(route)
+	board_clip = JSON.parse_string(FileAccess.get_file_as_string("res://data/people-boarding.json"))
+	counter = JSON.parse_string(FileAccess.get_file_as_string("res://data/people-counter.json"))
+	# Simulate before main.gd poses the world for the same frame.
+	process_priority = -10
+	add_child(car)
+	add_child(camera)
+	camera.near = 0.04
+	camera.far = 5000
+	camera.current = true
+	for i in 12:
+		var actor := Node3D.new()
+		add_child(actor)
+		traffic.append(actor)
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--capture"):
+			capture = true
+	# Like the browser's cabin settings, this preference belongs to the device.
+	if not capture:
+		var prefs := ConfigFile.new()
+		if prefs.load(MIRROR_PREFS) == OK:
+			var enabled = prefs.get_value("mirrors", "dip", true)
+			mirror_dip = enabled if enabled is bool else true
+	add_child(hud)
+	hud.visible = not capture
+	preset(1)
+	if not capture and autosave and FileAccess.file_exists(save_base + ".auto"):
+		if load_trip("auto"):
+			notify("Trip resumed")
+		else:
+			autosave = false
+			notify("Could not load trip · Auto-save off")
+
+
+func preset(index: int):
+	if index < 1 or index > 6:
+		return
+	boarding = null
+	window_down = false
+	aperture = 0
+	rest = Rest.WHEEL
+	reach = 0
+	var shop: Dictionary = route.destinations.shop
+	var pier: Dictionary = route.destinations.pier
+	var stop: Dictionary = shop if index <= 2 else pier
+	road.home.lit = false
+	road.home.shades = false
+	if index == 6: stop = route.destinations[road.home.site.parking]
+	station = stop.s if index != 3 else (shop.s + pier.s) * 0.5
+	car.transform = road.pose(station, stop.x if index != 3 else route.mainLane)
+	speed = 0
+	gear = "P"
+	steer = 0
+	wheel_angle = 0
+	heading = car.rotation.y
+	slide = 0
+	assist = false
+	paused = false
+	direction = 1
+	destination = "pier" if index <= 3 else "shop"
+	driving = index == 1 or index == 3
+	walking = false
+	seated = false
+	gait = 0
+	lift = 0
+	vertical = 0
+	foot.reset()
+	traversal.reset()
+	camera_ground=NAN
+	chassis.reset()
+	trail = 0
+	feet = Road.local_point(car.transform, route.vehicle.landing)
+	yaw = 0
+	pitch = 0
+	view = 1 if index == 1 else 0
+	facing = heading
+	hour = 8.0
+	rain = 0
+	wiper_mode = 0
+	wipers = Wipers.new()
+	mileage = 0
+	battery = 78
+	food = 78
+	water = 68
+	energy = 95
+	comfort = 90
+	caffeine = 0
+	cash = 5000
+	bag = false
+	running = false
+	snacks = 2
+	quarters = 12
+	order = ""
+	serve_time = 0
+	pickup_time = 0
+	receipt = ""
+	sips = 0
+	sip_time = 0
+	charging = false
+	charge_left = 0
+	notice_time = 0
+	if index == 2:
+		feet = road.shop * Vector3(12.75, 0, 0)
+		yaw = heading - PI / 2
+		pitch = -0.11
+		facing = yaw
+	elif index == 6:
+		car.transform = road.pose(station,-stop.x,-1)
+		heading = car.rotation.y
+		feet = road.home.frame * Vector3(1.65,0,-.25)
+		yaw = road.home.angle
+		facing = yaw
+		pitch = -.12
+		hour = 7.25
+		view = 1
+		notify(road.home.site.name + " · E to interact")
+	elif index >= 4:
+		feet = Road.local_point(road.deck, route.deck.gate)
+		yaw = route.deck.yaw + PI
+		facing = yaw
+		if index == 5:
+			feet = road.deck * Vector3(3.8, 0, route.deck.rows[1])
+			feet.y = 0.019
+			sit(road.seat_at(feet))
+			hour = 17.22
+	foot_s = road.project(feet, station)
+	if not seated:
+		feet.y = road.floor_y(feet, foot_s)
+	flow.reset(self)
+	refresh()
+
+
+func notify(message: String):
+	toast = message
+	notice_time = 3.0
+
+
+func clear_foot(p: Vector3) -> bool:
+	if road.blocked(p, 0.245, foot_s, false, feet) or Flow.contains(car.transform, p) or not clear_people(p):
+		return false
+	for actor in traffic:
+		if actor.visible and Flow.contains(actor.transform, p):
+			return false
+	return true
+
+
+# Same swing clearance samples as the browser exit, in car metres.
+func door_clear(landing: Vector3) -> bool:
+	if not clear_foot(landing):
+		return false
+	for pair in [[-1.4, -0.16], [-1.83, -0.56], [-1.39, -0.78]]:
+		if not clear_foot(Road.local_point(car.transform, pair)):
+			return false
+	return true
+
+
+func board():
+	if traversal.roof or traversal.active:
+		notify("Jump down before boarding · Move + Space")
+		return
+	if boarding or pickup_time > 0 or sip_time > 0:
+		return
+	if charging:
+		notify("Charging · E to unplug")
+		return
+	if seated or lift > 0 or vertical > 0 or foot.state != Stride.READY:
+		return
+	foot.reset()
+	var motion := Boarding.new(self, board_clip)
+	if driving:
+		if absf(speed) > 0.8:
+			notify("Stop the car first")
+			return
+		foot_s = station
+		var landing := Road.local_point(car.transform, route.vehicle.landing)
+		if not door_clear(landing):
+			notify("Driver’s door blocked · leave more space on the left")
+			return
+		# An inward or downward gaze must come back with the shoulders.
+		# The normal outward view can stay fixed until the door opens.
+		withdrawal_look = Vector2(yaw, pitch)
+		withdrawal_start = reach if sin(yaw + 0.58 * lean) < 0 or pitch < -0.2 else 0.0
+		assist = false
+		rest = Rest.WHEEL
+		speed = 0
+		feet = landing
+		feet.y = road.floor_y(feet, station)
+		yaw = car.rotation.y
+		if absf(station - road.pier_s) < 22:
+			var to := Road.local_point(road.deck, route.deck.gate) - feet
+			yaw = atan2(-to.x, -to.z)
+		facing = yaw
+		pitch = -0.134
+		view = 0
+		driving = false
+		notify(
+			(
+				"Walk around the car to reach the chargers and shop"
+				if absf(station - road.shop_s) < 14
+				else "On foot · drag or use arrows to look around"
+			)
+		)
+	else:
+		var door := Road.local_point(car.transform, route.vehicle.landing)
+		if feet.distance_to(car.position) > 4 or not motion.plan(self, door):
+			notify("Approach the driver’s door")
+			return
+		# Earlier v1 trips can be parked where the door has no room to swing.
+		# Keep their immediate entry so the player is never locked out.
+		if not door_clear(door):
+			motion = null
+		driving = true
+		view = 0
+		yaw = 0
+		pitch = 0
+		notify("Driving")
+	boarding = motion
+	gear = "P"
+	if boarding:
+		boarding.advance(self, 0)
+	walking = false
+	running = false
+	refresh()
+
+
+func clear_path(to: Vector3, start := feet) -> bool:
+	var count := maxi(1, ceili(start.distance_to(to) / 0.16))
+	for i in range(1, count + 1):
+		if not clear_foot(start.lerp(to, float(i) / count)):
+			return false
+	return true
+
+
+func sit(seat: Dictionary):
+	if seat.is_empty():
+		return
+	stand_at = feet
+	feet = seat.at
+	facing = seat.facing
+	yaw = seat.cam
+	pitch = -0.15
+	walking = false
+	seated = true
+	foot.reset()
+
+
+func interaction() -> String:
+	if traversal.roof or traversal.active: return ""
+	if boarding or driving or lift > 0 or pickup_time > 0:
+		return ""
+	if seated:
+		return "stand"
+	var at_home := road.home.action(feet)
+	if at_home: return at_home
+	var q := feet * road.shop
+	var bay := car.position * road.shop
+	var pump: Array = route.shop.pump
+	if Vector2(q.x - pump[0], absf(q.z) - pump[1]).length() < 1.2 and q.x < 10.6:
+		if charging:
+			return "unplug"
+		if absf(bay.x - route.destinations.shop.x) > 1.7 or absf(bay.z) > 4.2:
+			return "park"
+		return "full" if battery >= 99.99 else "plug"
+	if feet.distance_to(Road.local_point(road.shop, route.shop.counter)) < 1.14:
+		if order == "paid":
+			return "pickup"
+		if sips:
+			return "finish"
+		if order == "cart":
+			return "pay"
+		return "order"
+	for item in ["food", "water"]:
+		if feet.distance_to(Road.local_point(road.shop, route.shop[item])) < 0.86:
+			return item
+	if feet.distance_to(Road.local_point(road.shop, route.shop.wc)) < 0.95:
+		return "wc"
+	if not road.seat_at(feet).is_empty():
+		return "sit"
+	return ""
+
+
+func interact():
+	var choice := interaction()
+	if road.home.actions.has(choice):
+		road.home.use(self,choice)
+	elif choice == "order":
+		order = "cart"
+	elif choice == "pay":
+		var cost := int(route.goods.coffee[1])
+		if cash < cost:
+			notify("Need $%.2f more" % ((cost - cash) / 100.0))
+			return
+		cash -= cost
+		order = "paid"
+		serve_time = counter.serve
+		receipt = (
+			"%s · %s · $%.2f" % [route.destinations.shop.name, route.goods.coffee[0], cost / 100.0]
+		)
+		notify(receipt)
+	elif choice == "pickup":
+		if not clear_path(road.shop * Road.vector(counter.position)):
+			return
+		# The third E owns the single transfer, even if the clerk is
+		# still serving. The pose can resume without replaying a sale.
+		order = ""
+		sips = 3
+		pickup_time = counter.pickup
+		vertical = 0
+	elif choice == "plug":
+		charge_from = battery
+		charge_duration = ceil(3 + (100 - battery) * 0.36)
+		charge_left = charge_duration
+		charging = true
+	elif choice == "unplug":
+		charging = false
+		charge_left = 0
+	elif choice in ["food", "water"]:
+		var item := choice
+		var cost := int(route.goods[item][1])
+		if cash < cost:
+			notify("Need $%.2f more" % ((cost - cash) / 100.0))
+			return
+		cash -= cost
+		if item == "food":
+			snacks += 1
+		else:
+			quarters += 4
+		notify(route.goods[item][0] + " · B for your bag")
+	elif choice == "wc":
+		comfort = 100
+		hour = fposmod(hour + 0.08, 24)
+	elif choice == "sit":
+		sit(road.seat_at(feet))
+	elif choice == "stand":
+		if clear_foot(stand_at):
+			feet = stand_at
+			seated = false
+			pitch = -0.134
+			facing = yaw
+	elif driving:
+		notify("Park and press F to get out at the station")
+	elif choice:
+		notify(hud.prompt(self, choice))
+	refresh()
+
+
+func use_supply(code: int):
+	bag = false
+	if code == KEY_1 and snacks > 0:
+		snacks -= 1
+		food = minf(100, food + 32)
+		water = maxf(0, water - 3)
+		notify(route.goods.food[2])
+	elif code == KEY_2 and quarters > 0:
+		quarters -= 1
+		water = minf(100, water + 11)
+		comfort = maxf(0, comfort - 1.75)
+		notify(route.goods.water[2])
+	elif code == KEY_4:
+		sip()
+
+
+func sip():
+	if boarding or sips <= 0 or sip_time > 0 or pickup_time > 0:
+		return
+	sip_time = route.goods.coffee[3]
+	notify(route.goods.coffee[2])
+
+
+func tick(dt: float):
+	serve_time = maxf(0, serve_time - dt)
+	if sip_time > 0 and reach == 0:
+		sip_time = maxf(0, sip_time - dt)
+		if sip_time == 0:
+			sips -= 1
+			water = minf(100, water + 6)
+			comfort = maxf(0, comfort - 13.0 / 3)
+			var dose := clampf(minf(100 - energy, 18 - caffeine), 0, 6)
+			caffeine += dose
+			energy += dose
+	if charging and charge_left > 0:
+		charge_left = maxf(0, charge_left - dt)
+		battery = 100 - (100 - charge_from) * pow(charge_left / charge_duration, 1.43)
+		hour += dt / 60
+		if charge_left == 0:
+			notify("Charging complete · 100%")
+	if driving:
+		var distance := absf(speed) * dt
+		battery = maxf(
+			0,
+			battery - distance * 100 / route.vehicle.range * (1 + maxf(0, absf(speed) - 30) * 0.018)
+		)
+		cash += 600 * (floori((mileage + distance) / 16093.44) - floori(mileage / 16093.44))
+		mileage += distance
+		dt *= 1 - 0.8 * smoothstep(3, 14, absf(speed))
+	if not freeze_clock: hour = fposmod(hour + dt / 180, 24)
+	var effort := 1.0 if driving else 1.3
+	food = maxf(0, food - effort * dt / 14.4)
+	water = maxf(0, water - effort * dt / 8.1)
+	comfort = maxf(0, comfort - dt / 10.8)
+	var fading := minf(caffeine, dt / 24)
+	caffeine -= fading
+	var load_factor := 1.0 if driving else (2.3 if running else (1.3 if walking else 0.82))
+	energy = maxf(0, energy - dt * load_factor / 28.8 - fading)
+
+
+func pilot():
+	if not driving:
+		notify("F by the car")
+		return
+	if assist:
+		assist = false
+		notify("Manual driving")
+		return
+	if absf(route.destinations[destination].s - station) < 3:
+		destination = "shop" if destination == "pier" else "pier"
+	direction = 1 if route.destinations[destination].s > station else -1
+	flow.driver.clear()
+	turn_side = 0
+	thrust = 0
+	yaw_rate = 0
+	rejoining = (
+		absf((car.position * road.frame(station)).x) > 5.6
+		or cos(car.rotation.y - road.frame(station).basis.get_euler().y) * direction < 0.6
+	)
+	assist = true
+	notify("Assist · " + route.destinations[destination].name)
+
+
+# cabinSystems.directionGear. Native assist always drives nose first,
+# including when the destination lies behind the car.
+func update_gear(pedal: float):
+	if pedestrian or charging:
+		gear = "P"
+	elif speed < -0.05:
+		gear = "R"
+	elif speed > 0.05 or assist:
+		gear = "D"
+	elif pedal:
+		gear = "R" if pedal < 0 else "D"
+
+
+func drive(dt: float, pedal: float, turn: float, hand: bool, cap: float):
+	if pedal or turn or hand or battery <= 0:
+		assist = false
+	var proposed := (
+		Motor.cruise(self, dt, cap) if assist else Motor.manual(self, dt, pedal, turn, hand)
+	)
+	if not road.body_clear(proposed, station, car.transform):
+		# A pole cannot be treated as a continuous kerb to slide along.
+		proposed = car.transform if road.hits_post(proposed,car.transform) else glance(dt)
+		if proposed == car.transform:
+			speed = 0
+			assist = false
+			heading = car.rotation.y
+			thrust = 0
+			notify("Path blocked · R to reset")
+			return
+	for actor in traffic:
+		if actor.visible and Flow.overlaps(actor.transform, proposed):
+			speed = 0
+			heading = car.rotation.y
+			thrust = 0
+			return
+	car.transform = proposed
+	station = road.project(car.position, station)
+	if assist and (route.destinations[destination].s - station) * direction < 0.55:
+		speed = 0
+		assist = false
+		notify(route.destinations[destination].name + " · F to get out")
+		destination = "shop" if destination == "pier" else "pier"
+
+
+# A shallow touch on the kerb line or rail deflects the car along the road
+# and costs speed in proportion to the angle. Only a square hit, a crawl or
+# the assisted driver stops dead. Returns the present pose when it cannot slide.
+func glance(dt: float) -> Transform3D:
+	if assist or absf(speed) < 1.5:
+		return car.transform
+	var tangent := -road.frame(station).basis.z
+	# Parallel unit vectors can round just beyond the domain of the square root.
+	var along := clampf((Motor.forward(heading) * signf(speed)).dot(tangent), -1.0, 1.0)
+	if absf(along) < 0.5:
+		return car.transform
+	var bite := sqrt(1.0 - along * along)
+	# Speed is lost as the nose comes round, in proportion to the angle
+	# removed this step. The whole turn costs cos(a) * (1 - 0.45 sin(a))
+	# once, at any frame rate, instead of that much on every frame of contact.
+	var angle := asin(bite)
+	var eased := maxf(0.0, angle - 2.4 * dt)
+	var cost := (cos(angle) * (1.0 - 0.45 * bite)) / (cos(eased) * (1.0 - 0.45 * sin(eased)))
+	var way := tangent * signf(along)
+	var aim := atan2(-way.x, -way.z) + (PI if speed < 0 else 0.0)
+	var yaw := car.rotation.y
+	var origin := car.position + way * absf(speed * along) * dt
+	var here := road.frame(station)
+	var inward := -here.basis.x * signf((car.position * here).x)
+	# A post or wall end standing in from the edge shoves the car toward
+	# the road and costs more speed. Nothing clear within 0.3 m is a crash.
+	for shove in [0.0, 0.12, 0.3]:
+		for turn in [yaw + clampf(angle_difference(yaw, aim), -2.4 * dt, 2.4 * dt), yaw]:
+			var slide := Transform3D(Basis(Vector3.UP, turn), origin + inward * shove)
+			if road.body_clear(slide, station):
+				# The outside springs take the blow and the nose dips. A body
+				# that cannot turn yet scrapes instead.
+				var kept := cost if turn != yaw else 1.0 - 1.5 * bite * dt
+				bite = minf(1.0, bite + 2.0 * shove)
+				chassis.roll_rate += signf(angle_difference(aim, yaw) + 0.0001 * inward.dot(here.basis.x)) * bite * 66.0 * dt
+				chassis.pitch_rate -= bite * 30.0 * dt
+				speed *= kept * (1.0 - 1.2 * shove)
+				heading = turn
+				slide_reset()
+				return slide
+	return car.transform
+
+
+func slide_reset():
+	slide = 0.0
+	thrust = 0.0
+
+
+func walk(dt: float, f: float, right: float, run: bool):
+	walking = false
+	if seated:
+		running = false
+		return
+	var pace := 1.14 if energy < 8 else 1.48
+	if run:
+		# Low supplies reduce endurance pace without silently disabling Shift.
+		var reserve := minf(minf(food,water),energy)
+		pace = lerpf(3.35,4.38,smoothstep(0.,8.,reserve))
+	if traversal.active:
+		traversal.advance(self,dt)
+		return
+	if foot.state==Stride.GATHER and foot.age==0:
+		var direction:=Vector3(right,0,-f).rotated(Vector3.UP,yaw)
+		if traversal.plan(self,direction,run):
+			foot.reset()
+			foot.state=Stride.FLIGHT
+			traversal.advance(self,dt)
+			return
+	if traversal.roof:
+		if foot.state==Stride.GATHER:
+			foot.reset()
+			notify("Blocked landing · face another side")
+		foot.leap(0.,0.,dt)
+		var offset:=feet*car.transform
+		var move:=foot.move(yaw,f,right,1.48,dt)
+		var next: Vector3=(feet+move)*car.transform
+		next.x=clampf(next.x,-.57,.57)
+		next.z=clampf(next.z,-.47,.91)
+		feet=car.transform*next
+		walking=offset.distance_to(next)>.0001
+		running=false
+		if walking: facing=foot.turn(facing,move,dt)
+		return
+	var motion := foot.move(yaw, f, right, pace * (1.0 - 0.2 * minf(1.0, foot.load)), dt)
+	var start := feet
+	var ground := road.floor_y(feet, foot_s)
+	if clear_foot(feet + motion):
+		feet += motion
+	elif not motion.is_zero_approx():
+		# Slide in the local building/deck frame at a diagonal obstruction.
+		var axis := road.frame(foot_s).basis.x
+		if (feet * road.deck).z > -7:
+			axis = road.deck.basis.x
+		var across := axis * axis.dot(motion)
+		for part in [across, motion - across]:
+			if clear_foot(feet + part):
+				feet += part
+	var delta := feet - start
+	delta.y = 0
+	foot.moved(delta, dt)
+	running = foot.jogging
+	if delta.length_squared() > 0.00000001:
+		walking = true
+		# Legs hold their pose in the air. Only ground contact advances a step.
+		if not foot.air:
+			gait = fposmod(gait + delta.length() / (3.02 if running else 1.47), 1)
+		facing = foot.turn(facing, delta, dt)
+		foot_s = road.project(feet, foot_s)
+	var floor := road.floor_y(feet, foot_s)
+	# Height is stored above the ground. Keep the arc when the ground steps.
+	if foot.air:
+		lift = maxf(0, lift - (floor - ground))
+	var hop := foot.leap(lift, vertical, dt)
+	lift = hop.x
+	vertical = hop.y
+	feet.y = floor + lift + foot.climb(floor - ground, dt)
+
+
+# Walk the last step into the same pose used to solve the receiving arm.
+# Until pickup is requested the player can leave and return freely.
+func collect(dt: float):
+	var target: Vector3 = road.shop * Road.vector(counter.position)
+	var before := feet
+	foot.reset()
+	feet = feet.move_toward(target, dt * 1.48)
+	walking = before != feet
+	running = false
+	if walking:
+		foot_s = road.project(feet, foot_s)
+	var heading_at_counter: float = road.shop.basis.get_euler().y + counter.yaw - PI
+	facing = rotate_toward(facing, heading_at_counter, dt * 10)
+	var ready: bool = serve_time <= counter.serve * (1.0 - counter.settled)
+	if feet == target and ready and absf(angle_difference(facing, heading_at_counter)) < 0.0001:
+		pickup_time = maxf(0, pickup_time - dt)
+		if pickup_time == 0:
+			notify("Cold brew · 3 sips")
+
+
+func window_key(code: int):
+	if not driving or boarding:
+		return
+	if code == KEY_J:
+		window_down = not window_down
+		if not window_down:
+			rest = Rest.WHEEL
+		notify("Window down" if window_down else "Window up")
+		return
+	window_down = true
+	if code == KEY_K:
+		rest = Rest.SILL if rest == Rest.WHEEL else Rest.WHEEL
+		notify("Arm on sill" if rest == Rest.SILL else "Arm in")
+	else:
+		rest = Rest.SILL if rest == Rest.LEAN else Rest.LEAN
+		notify("Looking outside · Drag to look" if rest == Rest.LEAN else "Driver seat")
+	if rest != Rest.WHEEL and (view != 1 or code == KEY_L):
+		view = 1
+		yaw = 0
+		pitch = 0
+
+
+func move_window(dt: float):
+	# Withdraw before closing, opening the door or reaching for coffee.
+	if not driving and not boarding:
+		reach = 0
+	if window_down or reach == 0:
+		aperture = move_toward(aperture, float(window_down), dt / 0.64)
+	var target := float(rest) if aperture == 1 and sip_time == 0 else 0.0
+	reach = move_toward(reach, target, dt / 0.58)
+
+
+func step(dt: float, forward := 0.0, right := 0.0, fast := false, brake := false):
+	if paused or dt <= 0:
+		return
+	notice_time = maxf(0, notice_time - dt)
+	music_hint_time = maxf(0, music_hint_time - dt)
+	if boarding and (forward or right or brake):
+		boarding = null
+	move_window(dt)
+	var cap := flow.update(self, dt)
+	if boarding:
+		if reach == 0 and boarding.advance(self, dt):
+			boarding = null
+		else:
+			foot_s = road.project(contact, station)
+	elif driving:
+		var before := car.rotation.y
+		drive(dt, forward, -right, brake, cap)
+		update_gear(forward)
+		# The chase camera swings behind the car instead of being bolted to it.
+		trail = clampf(trail + angle_difference(before, car.rotation.y), -0.7, 0.7) * exp(-6 * dt)
+	elif pickup_time > 0:
+		collect(dt)
+	else:
+		walk(dt, forward, right, fast)
+	chassis.update(dt, speed, car.rotation.y, route.vehicle.chassis.lever, pedestrian)
+	if pedestrian:
+		trail = 0
+	wipers.advance(dt, Wipers.OFF if pedestrian else wiper_mode, rain, speed)
+	tick(dt)
+
+
+func look(dx: float, dy: float):
+	yaw = wrapf(yaw - dx, -PI, PI)
+	pitch = clampf(pitch - dy, -1.25, 1.25)
+
+
+# Car-local metres. As the driver turns in, lead with the chin before
+# drawing the eye back over the near shoulder. Keep the outside road view.
+func lean_eye(seat: Vector3, turn: float, tilt: float) -> Vector3:
+	var gaze := Motor.forward(turn)
+	var inward := smoothstep(-0.18, 0.85, gaze.x)
+	var outside := Vector3(-1.145, 1.425, 0.132)
+	var over := Vector3(-0.90, 1.47, -0.023 + 0.13 * gaze.z)
+	var target := outside.lerp(over, inward)
+	target.z = lerpf(outside.z, over.z, smoothstep(-0.52, 0.1, gaze.x))
+	var eye := seat.lerp(target, lean)
+	# Fit the shared collar arc from DriveSill through DriveReach to
+	# DriveLean. Looking down pivots around it, clear of the headrest.
+	var neck := Vector3(-0.394, 1.18, 0.18).lerp(Vector3(-0.798, 1.302, 0.022), lean)
+	neck.y += 0.019 * sin(PI * lean)
+	var down := smoothstep(0.0, 1.4, -tilt)
+	var orbit := neck + Vector3.UP * 0.15 + gaze * (0.125 + 0.125 * down)
+	orbit.z = minf(orbit.z, 0.22 + 0.09 * smoothstep(0.5, 0.8, lean))
+	var onset := lerpf(0.22, 0.09 - 0.16 * inward, lean)
+	return eye.lerp(orbit, smoothstep(0.0, 0.28, lean) * smoothstep(onset, 1.05, -tilt))
+
+
+func driver_camera(look: Vector2) -> Transform3D:
+	var turn := look.x + 0.58 * lean
+	var at := Road.vector(route.vehicle.eye)
+	var back := (1 - cos(look.x)) * 0.5
+	var left := sin(look.x)
+	var over := smoothstep(0.25, 0.75, back) * smoothstep(0, 0.32, left)
+	at += Vector3(
+		back * 0.376 - 0.09 * left - 0.58 * over * left * back,
+		0.115 * over,
+		0.12 * over - back * 0.061
+	)
+	var tilt := look.y - lerpf(0.168, 0.145, lean)
+	if lean > 0:
+		at = lean_eye(at, turn, tilt)
+	# The eye rides the sprung body. The neck takes half of the pitch.
+	at = chassis.body() * (at + Vector3(chassis.sway, 0, chassis.surge))
+	var angles := Vector3(
+		tilt + chassis.pitch * 0.5, car.rotation.y + turn, chassis.roll * 0.41 + chassis.heave * 0.14
+	)
+	return Transform3D(Basis.from_euler(angles), car.transform * at)
+
+
+func refresh():
+	var angle := yaw + (car.rotation.y if driving else 0.0)
+	var anchor:=feet
+	if not driving and not seated and not boarding and is_finite(camera_ground) and absf(camera_ground-feet.y)<.4:
+		anchor.y=camera_ground
+	var eye := anchor + Vector3.UP * (1.14 if seated else 1.615)
+	var tilt := pitch
+	camera.fov = 66
+	if driving and not driver_view:
+		var distance := 7.6 + minf(0.78, absf(speed) * 0.019)
+		var height := 2.91
+		tilt -= 0.127
+		if view == 2:
+			distance = 10.0
+			height = 4.6
+			tilt = pitch - 0.245
+		elif view == 3:
+			distance = -0.56
+			height = 1.76
+			tilt = pitch - 0.117
+		var orbit := clampf(pitch, -1.39, 0.36) if view != 3 else 0.0
+		if view != 3:
+			angle -= trail
+		eye = car.position - Motor.forward(angle) * distance * cos(orbit)
+		eye.y = maxf(0.26, height - distance * sin(orbit))
+		camera.fov = 61 + minf(6.0, absf(speed) * 0.14)
+	elif not driving and not first_person:
+		camera.fov = 59
+		# The boom follows most of a jump and dips with the knees.
+		var focus := anchor + Vector3.UP * ((0.91 if seated else 1.18) - 0.18 * lift - 0.057 * foot.load)
+		var reach := 1.99 if seated else 3.28
+		tilt = clampf(pitch - 0.25, -1.36, 0.17)
+		var ray := Vector3.BACK.rotated(Vector3.RIGHT, tilt).rotated(Vector3.UP, angle)
+		# Shorten the walking boom at walls and the rear of the parked car.
+		# A seated camera can look over the railing and past its own bench.
+		if not seated:
+			for i in range(1, 17):
+				var q := focus + ray * (reach * i / 16)
+				if road.blocked(q, 0.1, foot_s, q.y>1.1) or (q.y<route.vehicle.roof and Flow.contains(car.transform, q)):
+					reach = maxf(0.48, reach * (i - 1) / 16.0)
+					break
+		var bias := Vector3.RIGHT.rotated(Vector3.UP, angle) * (0.18 if seated else 0.47)
+		eye = focus + ray * reach
+		if (
+			seated
+			or (
+				not road.blocked(eye + bias, 0.12, foot_s, eye.y>1.1)
+				and (eye.y>=route.vehicle.roof or not Flow.contains(car.transform, eye + bias))
+			)
+		):
+			eye += bias
+		eye.y = maxf(feet.y + 0.32, eye.y)
+	if driver_view:
+		camera.transform = driver_camera(Vector2(yaw, pitch))
+	else:
+		camera.position = eye
+		camera.rotation = Vector3(tilt, angle, 0)
+	if not driving and not seated and not first_person and absf(foot_s - road.shop_s) < 5:
+		# Ease past the receiving shoulder on approach. Turning away
+		# hands the entire view back to the normal walking boom.
+		var till := Road.local_point(road.shop, route.shop.counter)
+		var close := 1.0 - smoothstep(0.55, 1.7, feet.distance_to(till))
+		var turn := angle_difference(road.shop.basis.get_euler().y - PI / 2, angle)
+		var weight := close * (1.0 - smoothstep(0.0, 1.3, absf(turn)))
+		if weight > 0:
+			var side := Transform3D(Basis.IDENTITY, Road.vector(counter.eye))
+			side = side.looking_at(Road.vector(counter.rest) + Vector3.UP * 0.15)
+			side.basis = Basis(Vector3.UP, turn) * side.basis * Basis(Vector3.RIGHT, pitch + 0.11)
+			camera.transform = camera.transform.interpolate_with(road.shop * side, weight)
+	if boarding:
+		if boarding.cockpit and withdrawal_start > 0 and reach > 0:
+			var remaining := smoothstep(0, withdrawal_start, reach)
+			boarding.from = driver_camera(Vector2(withdrawal_look.x, withdrawal_look.y * remaining))
+		boarding.camera(self)
+	hud.visible = not capture
+	if hud.visible:
+		hud.display(self)
+
+
+func movement_key(code: Key) -> bool:
+	var down := Input.is_physical_key_pressed(code)
+	if boarding and boarding.held.has(code):
+		if not down:
+			boarding.held.erase(code)
+		return false
+	return down
+
+
+# One rendered frame. Substeps stay at or under the 60 Hz interval the
+# handling was calibrated at. The fixed physics tick is not used: it runs
+# zero, one or two times per drawn frame and showed as judder in every view.
+func advance(dt: float, forward := 0.0, right := 0.0, fast := false, brake := false):
+	dt = minf(dt, MAX_FRAME)
+	var n := maxi(1, ceili(dt * 60 - 0.0001))
+	for i in n:
+		step(dt / n, forward, right, fast, brake)
+		if driving or boarding or seated or foot.air or traversal.roof:
+			camera_ground=NAN
+		else:
+			camera_ground = follow_ground(camera_ground, feet.y, foot.step_offset, dt/n)
+	refresh()
+
+
+# A long grade can keep the step spring active. Release the rate limit
+# progressively so it cannot accumulate enough lag to trigger a camera cut.
+static func follow_ground(current: float, height: float, offset: float, dt: float) -> float:
+	var lag := absf(height-current)
+	if not is_finite(current) or lag>.38: return height
+	var follow := lerpf(current, height, 1. - exp(-17. * dt))
+	if absf(offset)<=.001: return follow
+	var limited := move_toward(current, follow, STEP_EYE_SPEED * dt)
+	return lerpf(limited, follow, smoothstep(.16,.29,lag))
+
+
+func _process(dt: float):
+	if not road or paused or capture:
+		return
+	var key := Input.is_physical_key_pressed
+	look(
+		(int(key.call(KEY_RIGHT)) - int(key.call(KEY_LEFT))) * dt * 1.85,
+		(int(key.call(KEY_DOWN)) - int(key.call(KEY_UP))) * dt * 1.25
+	)
+	var f := float(movement_key(KEY_W)) - float(movement_key(KEY_S))
+	var side := float(movement_key(KEY_D)) - float(movement_key(KEY_A))
+	advance(dt, f, side, Input.is_key_pressed(KEY_SHIFT), movement_key(KEY_SPACE))
+	save_timer += dt
+	if autosave and save_timer >= 12:
+		save_timer = 0
+		if not save_trip("auto"):
+			notify("Could not save trip")
+
+
+func _unhandled_input(event: InputEvent):
+	if not road or capture:
+		return
+	if (
+		event is InputEventMouseMotion
+		and event.button_mask & (MOUSE_BUTTON_MASK_LEFT | MOUSE_BUTTON_MASK_RIGHT)
+		and not paused
+	):
+		look(event.relative.x * 0.004, event.relative.y * 0.004)
+	if event is InputEventKey and event.pressed and not event.echo:
+		press(event.keycode if event.keycode else event.physical_keycode, event.shift_pressed)
+
+
+func press(code: int, shift := false):
+	if code == KEY_ESCAPE:
+		bag = false
+		paused = not paused
+	elif code == KEY_M:
+		muted = not muted
+	elif code in [KEY_Y, KEY_U, KEY_BRACKETLEFT, KEY_BRACKETRIGHT]:
+		# Keep driving prompts (especially reverse) visible during adjustments.
+		music_hint_time = 3.0
+		match code:
+			KEY_Y:
+				music_track = (music_track + 1) % MUSIC.size()
+				music_paused = false
+			KEY_U:
+				if music_track:
+					music_paused = not music_paused
+			KEY_BRACKETLEFT, KEY_BRACKETRIGHT:
+				var change := 0.04 if code == KEY_BRACKETRIGHT else -0.04
+				music_volume = clampf(snappedf(music_volume + change, 0.01), 0.0, 1.0)
+	elif code == KEY_F5:
+		notify("Saved on this device" if save_trip() else "Could not save trip")
+	elif code == KEY_F9:
+		notify("Trip resumed" if load_trip() else "No saved trip")
+	elif code in [KEY_COMMA,KEY_PERIOD]:
+		hour=fposmod(round(hour*60.)+(-1 if code==KEY_COMMA else 1)*(15 if shift else 1),1440.)/60.
+		freeze_clock=true
+		notify("Time held · O for lighting")
+	elif code == KEY_O:
+		hud.toggle_light(self)
+	elif code == KEY_L and not shift:
+		# Leave enough time to press L again as the simulation clock advances.
+		var next_hour := 6.43
+		for moment in [6.43, 8., 12., 17.5, 17.85, 18.35, 21.]:
+			if hour < moment:
+				next_hour = moment
+				break
+		hour = next_hour
+	elif not paused:
+		if boarding and code in [KEY_F, KEY_E, KEY_C, KEY_R]:
+			return
+		if boarding and code in [KEY_W, KEY_S, KEY_A, KEY_D, KEY_SPACE]:
+			boarding = null
+		match code:
+			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6:
+				if bag:
+					use_supply(code)
+				elif code == KEY_4 and (sips or order == "paid") and not shift:
+					sip()
+				else:
+					preset(code - KEY_1 + 1)
+			KEY_J, KEY_K, KEY_L:
+				window_key(code)
+			KEY_V:
+				rain = 0.0 if rain>=.5 else 1.0
+			KEY_SLASH:
+				if not pedestrian and not shift:
+					wiper_mode = (wiper_mode + 1) % Wipers.MODES.size()
+					notify("Wipers · " + Wipers.MODES[wiper_mode])
+			KEY_I:
+				if not pedestrian and not shift:
+					mirror_dip = not mirror_dip
+					notify("Reverse mirror tilt · " + ("On" if mirror_dip else "Off"))
+					if not capture:
+						var prefs := ConfigFile.new()
+						prefs.set_value("mirrors", "dip", mirror_dip)
+						if prefs.save(MIRROR_PREFS) != OK:
+							notify(toast + " · This session only")
+			KEY_B:
+				bag = not bag
+			KEY_E:
+				interact()
+			KEY_F:
+				board()
+			KEY_G:
+				pilot()
+			KEY_X:
+				if not pedestrian and not charging and absf(speed) <= 0.05:
+					assist = false
+					speed = 0
+					gear = "D" if gear == "R" else "R"
+					if gear == "R":
+						view = 1
+						yaw = 0
+						pitch = 0
+						rest = Rest.WHEEL
+						notify("Reverse · S to back up · W to drive")
+					else:
+						notify("Drive")
+			KEY_SPACE:
+				if not driving and not seated and pickup_time == 0 and not road.home.indoors(feet):
+					foot.press()
+			KEY_C:
+				if not driving and road.home.close_camera(feet):
+					notify("First person inside the studio")
+					return
+				view = [2, 0, 3, 1][view] if driving else 1 - view
+				if driving:
+					yaw = 0
+				pitch = 0
+			KEY_MINUS, KEY_EQUAL, KEY_KP_ADD, KEY_KP_SUBTRACT:
+				cruise_mph = clampf(
+					cruise_mph + (5 if code in [KEY_EQUAL, KEY_KP_ADD] else -5), 20, 155
+				)
+				notify("Cruise set to %d mph" % cruise_mph)
+			KEY_T:
+				var ids := ["shop", "pier", "point", "dunes"]
+				destination = ids[(ids.find(destination) + 1) % ids.size()]
+				assist = false
+				notify(route.destinations[destination].name + " · G to drive")
+			KEY_R:
+				if not driving and not seated and not charging and pickup_time == 0 and not traversal.active:
+					var landing := Road.local_point(car.transform, route.vehicle.landing)
+					if clear_foot(landing):
+						feet = landing
+						traversal.reset()
+						camera_ground=NAN
+						foot_s = station
+						feet.y = road.floor_y(feet, station)
+						yaw = car.rotation.y
+						facing = yaw
+						lift = 0
+						vertical = 0
+						foot.reset()
+				elif driving:
+					var dir := (
+						1
+						if cos(car.rotation.y - road.frame(station).basis.get_euler().y) > 0
+						else -1
+					)
+					var at := road.pose(
+						clampf(station, route.start + 5, route.end - 5), dir * route.mainLane, dir
+					)
+					if traffic.all(
+						func(t): return not t.visible or not Flow.overlaps(at, t.transform)
+					):
+						car.transform = at
+						station = road.project(at.origin, station)
+						speed = 0
+						gear = "P"
+						assist = false
+						heading = car.rotation.y
+						yaw = 0
+						if battery <= 0:
+							battery = 8
+							hour = fposmod(hour + 0.5, 24)
+			KEY_H:
+				hud.hidden = not hud.hidden
+	refresh()
+
+
+# No object loading. Binary Variants preserve doubles, Vector3s and bases
+# without changing a pose to rounded JSON or reconstructing it from station.
+const FIELDS = [
+	"feet",
+	"facing",
+	"driving",
+	"walking",
+	"seated",
+	"sips",
+	"hour",
+	"rain",
+	"gait",
+	"speed",
+	"heading",
+	"quarters",
+	"snacks",
+	"bag",
+	"running",
+	"steer",
+	"wheel_angle",
+	"slide",
+	"station",
+	"foot_s",
+	"assist",
+	"direction",
+	"turn_side",
+	"rejoining",
+	"thrust",
+	"yaw_rate",
+	"cruise_mph",
+	"destination",
+	"mileage",
+	"food",
+	"water",
+	"comfort",
+	"energy",
+	"caffeine",
+	"battery",
+	"cash",
+	"receipt",
+	"order",
+	"serve_time",
+	"pickup_time",
+	"sip_time",
+	"charging",
+	"charge_from",
+	"charge_left",
+	"charge_duration",
+	"yaw",
+	"pitch",
+	"view",
+	"stand_at",
+	"lift",
+	"vertical"
+]
+
+
+func snapshot() -> Dictionary:
+	var state := {
+		"version": 1,
+		"car": car.transform,
+		"actors": flow.actors.duplicate(true),
+		"driver": flow.driver.duplicate(),
+		"aperture": float(window_down),
+		"window_rest": rest,
+		"wipers": wiper_mode,
+		"character": character,
+		"home": {"id":road.home.site.id,"lit":road.home.lit,"shades":road.home.shades},
+		"density": flow.density
+	}
+	for field in FIELDS:
+		state[field] = get(field)
+	if traversal.active:
+		state.feet=traversal.start
+		state.foot_s=road.project(traversal.start,foot_s)
+		state.lift=0.
+		state.vertical=0.
+	return state
+
+
+func save_trip(slot := "manual") -> bool:
+	if capture:
+		return false
+	var path := save_base + "." + slot
+	var file := FileAccess.open(path + ".tmp", FileAccess.WRITE)
+	if not file:
+		return false
+	file.store_var(snapshot())
+	file.flush()
+	var success := file.get_error() == OK
+	file.close()
+	return success and DirAccess.rename_absolute(path + ".tmp", path) == OK
+
+
+func load_trip(slot := "manual") -> bool:
+	if capture:
+		return false
+	var file := FileAccess.open(save_base + "." + slot, FileAccess.READ)
+	if not file:
+		return false
+	var state = file.get_var(false)
+	file.close()
+	if not state is Dictionary or state.get("version") != 1 or not state.get("car") is Transform3D:
+		return false
+	# In the original v1 format a paid drink was already waiting and a
+	# collected one was already held. Neither needs a replay.
+	state.merge({"serve_time": 0.0, "pickup_time": 0.0})
+	for field in FIELDS:
+		if not state.has(field) or typeof(state[field]) != typeof(get(field)):
+			return false
+	if (
+		not state.get("actors") is Array
+		or not state.get("driver", {}) is Dictionary
+		or state.actors.size() != traffic.size()
+		or not state.has("density")
+	):
+		return false
+	for a in state.actors:
+		if not a is Dictionary or not a.has_all(["s", "v", "lane", "dir", "target"]):
+			return false
+	if (
+		not route.destinations.has(state.destination)
+		or state.station < route.start
+		or state.station > route.end
+	):
+		return false
+	boarding = null
+	foot.reset()
+	traversal.reset()
+	camera_ground=NAN
+	chassis.reset()
+	trail = 0
+	for field in FIELDS:
+		set(field, state[field])
+	# Before boarding was animated, Space then F in one tick could store
+	# an unconsumed foot jump in a seated save. Driving never advances it.
+	if driving:
+		vertical = 0.0
+		lift = 0.0
+	var home_state = state.get("home",{})
+	var known: bool = home_state is Dictionary and home_state.get("id")==road.home.site.id
+	road.home.lit = known and home_state.get("lit")==true
+	road.home.shades = known and home_state.get("shades")==true
+	if not known and not driving and road.home.close_camera(feet):
+		# Older trips could have stopped on sand now occupied by furniture.
+		if road.home.blocked(feet,.245):
+			feet = road.home.frame * Vector3(0,0,3.25)
+			foot_s = road.project(feet,foot_s)
+		feet.y = road.floor_y(feet,foot_s)+lift
+	car.transform = state.car
+	var local_feet:=feet*car.transform
+	traversal.roof=not driving and absf(local_feet.y-route.vehicle.roof)<.01 and absf(local_feet.x)<.6 and absf(local_feet.z)<1.
+	gear = "P"
+	update_gear(0)
+	wipers = Wipers.new()
+	var selection = state.get("wipers")
+	wiper_mode = selection if selection is int and selection >= 0 and selection < Wipers.MODES.size() else 0
+	window_down = state.get("aperture") == 1.0
+	aperture = float(window_down)
+	rest = Rest.WHEEL
+	if driving and window_down and state.get("window_rest") in [Rest.SILL, Rest.LEAN]:
+		rest = state.window_rest
+	reach = float(rest) if sip_time == 0 else 0.0
+	character = "pm" if state.get("character") == "pm" else "pf"
+	flow.actors = state.actors
+	flow.driver = state.get("driver", {})
+	flow.density = state.density
+	flow.place(self)
+	save_timer = 0
+	paused = false
+	refresh()
+	return true
+
+
+func _notification(what: int):
+	if (
+		what in [NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_PAUSED]
+		and road
+		and autosave
+		and not capture
+	):
+		save_trip("auto")

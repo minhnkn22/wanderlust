@@ -368,3 +368,38 @@ The same solver now holds packets, boxes, chips, burgers, cigarettes, the lighte
 Measured on both defaults: wrists within 40 degrees of straight and 25 sideways, the hand within 1.2 cm of its place, elbows below the shoulder. A burger at the mouth is the tightest (35 to 37 degrees in the car).
 
 Still wrong or not looked at: the thumb does not reach round to the far side of a packet or box and rests on its edge; a burger at the mouth fills the lower half of the driver's view; the surfboard carry, kayak paddle, dog lead and pier rail were not looked at in place. At Bubuey's these were: regulars with hands on the table and a cup held and raised, a box and a cup handed over the counter, and a server carrying a tray from underneath with both hands. Looking straight back still shows the inside of the collar.
+
+### 19 December 2026 · Food and shore gear after PR #4
+
+**At the wheel.** The driver takes a bite from the near slope of the bun and lowers the far edge by about 10°. The mouth and hand follow the shrinking portion. The burger keeps its mesh and portion sizes. The shared solver projects each finger against the actual cylinder angle across the palm, cached in 0.05 radian steps. A diagonal grip without this correction put the index fingertip up to 17 mm inside the cylinder.
+
+![First bite on Highway 1 with pf, original on the left and revised pose on the right](people/remaining-bite.webp)
+
+In the 1200 × 760 driver check, the highest projected burger vertex moved from about 53% down the frame to 74% for pf. The revised pm pose reached 75%. Both began with a fresh meal. The nearest rendered vertex was 1.9 mm from the lip midpoint and the right wrists bent 20° at the sample. The action label and lower steering wheel can still overlap the burger. The lab draws a paused frame, so the rear-view mirror can be dark. The pm wheel wrist also crossed 25° sideways with the other arm on the door at baseline. Allowing the palm to angle up to 0.36 radians across the rim brought it back to 23°.
+
+**Packet and box.** The old thumb pad fell short of the opposite plane by 29–36 mm. Thick items now sit nearer the knuckles. The thumb solver guides the last joint around the back edge before bringing the pad onto the opposite face. The seated box tips toward the wearer. The probe checks the signed distance to the thumb side, depth within the package and travel from the last joint. This also covers the left hand during a chip bite.
+
+![Each row compares old and new thumb contact on a packet and box for pf, then pm](people/remaining-grips.webp)
+
+**In place.** Cal's arm went through the board with as much as 103 mm of missed reach. Carrying it from the upper rail keeps the elbow clear. Gus's wrist bent about 70° around a point disconnected from the moving lead. The dog now carries a short grip in the same mesh batch. Both promenade and scheduled dog walkers use its position. The wharf angler missed the supporting contact by up to 116 mm in the baseline sample. Standing closer puts one palm on the cap and the other on the crank during the reach. Light omits the crank and its reach.
+
+![Pismo at noon, original on the left and revised on the right. Surfboard, dog lead and fishing station](people/remaining-pismo.webp)
+
+The Pacific Grove paddle already met both hands through the stroke. The Santa Monica player cast pivoted about the feet, leaving the lower hand up to 111 mm short. The rod now rotates around that hand using Three.js Object3D.pivot. A single Line3 defines the cork and both contacts.
+
+![Gardens paddle stroke and the two default players fishing on Santa Monica Pier](people/remaining-water.webp)
+
+The stepped game check uses 960 × 600 views, 50 ms steps and actual streamed characters. It measures the nearest point on the equipment triangles to each solved palm, independent of the target supplied to the solver. The Pismo reel sample covers full contact, the paddle covers a stroke and the player tests use J to cast and retrieve. Counts are whole-scene samples from Chrome on Apple M2 and vary with streaming.
+
+| View | Frames | Worst palm gap in mesh space | Max wrist bend | Calls | Triangles |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Pismo board | 26 | 4.2 mm | 22.3° | 555 | 1,504,347 |
+| Pismo lead | 26 | 4.3 mm | 18.5° | 675 | 1,758,297 |
+| Pismo cap and crank | 26 | 6.0 mm | 36.3° | 361 | 1,071,786 |
+| Gardens paddle | 58 | 1.6 mm | 15.2° | 131 | 497,218 |
+| Santa Monica cast pf | 15 | 2.3 mm | 18.3° | 66 | 710,176 |
+| Santa Monica cast pm | 15 | 2.3 mm | 18.0° | 66 | 705,316 |
+
+**Cost and limits.** The lead adds 48 presented triangles in the matched view, with no extra call. No added runtime asset bytes, loaders, licence changes or dependencies. The registered MIT Rocketbox avatars and clips still total 10,065,882 and 528,884 bytes respectively. Three.js 0.187's CCDIKSolver expects a SkinnedMesh and bone targets. The existing cached joint solver already has the wearer measurements, finger limits and local prop constraints. Only grip placement and shape inputs needed tuning. These are hand-authored approximations. The checks allow small skin intersections, especially at the rigid box lip. They do not validate garment fit, every crowd rig, real-time frame rate or a disconnected standalone build.
+
+Run `npm run lab:hands`, `npm run lab:cabin-hands` and `npm run lab:gear-hands` with `REVIEW=<directory>` for the fixed views. The before images use the corresponding 4e439dc poses with the same cameras. See the [focused run record](../records/runs/people/remaining-hands.log).

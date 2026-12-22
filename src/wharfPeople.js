@@ -5,7 +5,7 @@ import { localAt, worldAt } from './boarding.js'
 import { walker } from './walker.js'
 import { dressLocal, regulars } from './regulars.js'
 import { picnicSeats } from './builder/picnic.js'
-import { wharfWidth } from './builder/wharf.js'
+import { railCap, crank, wharfWidth } from './builder/wharf.js'
 import { openNow, stroll } from './localLife.js'
 import { crowdDetail } from './crowdDetail.js'
 import { phaseRate } from './gait.js'
@@ -189,28 +189,34 @@ function lunch(group, site, table, low) {
 
 // Rest an arm on the rail and occasionally reach for the reel. Keep both
 // feet planted and derive the side of the reaching arm from the fishing side.
-function fish(a, time) {
+const stance = { inset: 0.49, along: 0.285 }
+function fish(a, time, low) {
   const {
     actor,
     pole: { side },
   } = a
-  const reach = pulse((time + a.seed) % 13, 1, 2.5, 6, 7.2)
+  const reach = low ? 0 : pulse((time + a.seed) % 13, 1, 2.5, 6, 7.2)
   actor.bones.Spine.rotation.x += 0.18 + 0.11 * reach
   actor.bones.Head.rotation.x += 0.11 + 0.17 * reach
   actor.bones.Head.rotation.y += 0.19 * Math.sin(time * 0.57)
   a.hand ??= new T.Vector3()
-  a.hand.set(-side * 0.18, 1.086, 0.596)
+  a.hand.set(-side * 0.12, railCap.y + railCap.height / 2, stance.inset - railCap.inset - 0.045)
   actor.grip(a.hand, side === 1 ? 'Right' : 'Left', 1, false, {
     flat: true,
-    up: new T.Vector3(0, -1, 0),
+    up: new T.Vector3(0, -1, 0.11).normalize(),
+    face: new T.Vector3(0, 0, 1),
+    facing: 0.06,
+    spread: 0,
   })
   if (reach) {
     a.hand.set(
-      side * 0.21,
-      1.17 + 0.021 * Math.cos(5 * time),
-      0.643 + 0.025 * Math.sin(5 * time),
+      side * (stance.along - (crank.start + crank.end) / 2),
+      crank.y,
+      stance.inset - crank.inset,
     )
-    actor.grip(a.hand, side === 1 ? 'Left' : 'Right', reach, 'small')
+    actor.grip(a.hand, side === 1 ? 'Left' : 'Right', reach, 'small', {
+      up: new T.Vector3(-side, 0, 0), radius: 0.017,
+    })
   }
 }
 
@@ -255,8 +261,8 @@ export function wharfPeople(group, site, low) {
       reply,
       again,
       pole,
-      x: pole.side * (wharfWidth(site.spec, pole.z) / 2 - 0.77),
-      z: pole.z + 0.25,
+      x: pole.side * (wharfWidth(site.spec, pole.z) / 2 - stance.inset),
+      z: pole.z + stance.along,
     })
   const sight = low ? 42 : 75
   let crossing = 1.8
@@ -451,7 +457,7 @@ export function wharfPeople(group, site, low) {
           bones.Head.rotation.x += serve * 0.17
         }
       }
-      if (a.pole) fish(a, time)
+      if (a.pole) fish(a, time, low)
       if (a.photo != null) poseForShot(a, d < 22 && !talking ? lift : 0)
       // Staff interaction is owned by the kiosk, to keep the order prompt
       // available even with the player directly in front of the window.

@@ -1,0 +1,107 @@
+{
+  "15444-14-normal-driver": {
+    "calls": 2858,
+    "camera": "(924.5682, 1.342626, -54.20266)",
+    "fov": 67.0,
+    "primitives": 2977524,
+    "tiles": 58
+  },
+  "15444-21-normal-driver": {
+    "calls": 1435,
+    "camera": "(924.5682, 1.342626, -54.20266)",
+    "fov": 67.0,
+    "primitives": 1556526,
+    "tiles": 58
+  },
+  "afternoon": {
+    "calls": 537,
+    "camera": "(978.0, 0.05, 10.0)",
+    "fov": 54.0,
+    "primitives": 2149171,
+    "tiles": 58
+  },
+  "bench": {
+    "calls": 1434,
+    "camera": "(-1257.211, 1.684942, 114.6383)",
+    "fov": 59.0,
+    "primitives": 3529340,
+    "tiles": 64
+  },
+  "blue": {
+    "calls": 444,
+    "camera": "(978.0, 0.05, 10.0)",
+    "fov": 54.0,
+    "primitives": 1232331,
+    "tiles": 58
+  },
+  "coast": {
+    "calls": 1112,
+    "camera": "(-202.5674, 2.91, -189.8139)",
+    "fov": 61.0,
+    "primitives": 2840540,
+    "tiles": 60
+  },
+  "dawn": {
+    "calls": 507,
+    "camera": "(-1258.5, 2.0, 105.0)",
+    "fov": 54.0,
+    "primitives": 2024962,
+    "tiles": 60
+  },
+  "front": {
+    "calls": 2315,
+    "camera": "(921.0, 1.72, -57.0)",
+    "fov": 64.0,
+    "primitives": 4084785,
+    "tiles": 58
+  },
+  "gold": {
+    "calls": 539,
+    "camera": "(978.0, 0.05, 10.0)",
+    "fov": 54.0,
+    "primitives": 2184869,
+    "tiles": 58
+  },
+  "late": {
+    "calls": 302,
+    "camera": "(-1258.5, 2.0, 105.0)",
+    "fov": 54.0,
+    "primitives": 1242153,
+    "tiles": 60
+  },
+  "mist": {
+    "calls": 548,
+    "camera": "(978.0, 0.05, 10.0)",
+    "fov": 54.0,
+    "primitives": 2195301,
+    "tiles": 58
+  },
+  "moon": {
+    "calls": 444,
+    "camera": "(978.0, 0.05, 10.0)",
+    "fov": 54.0,
+    "primitives": 1232331,
+    "tiles": 58
+  },
+  "pier": {
+    "calls": 1430,
+    "camera": "(-1258.5, 2.0, 105.0)",
+    "fov": 54.0,
+    "primitives": 3439569,
+    "tiles": 60
+  },
+  "rain": {
+    "calls": 595,
+    "camera": "(-202.5674, 2.91, -189.8139)",
+    "fov": 61.0,
+    "primitives": 1402906,
+    "tiles": 60
+  },
+  "sunset": {
+    "calls": 532,
+    "camera": "(978.0, 0.05, 10.0)",
+    "fov": 54.0,
+    "primitives": 2163199,
+    "tiles": 58
+  }
+}

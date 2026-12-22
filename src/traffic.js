@@ -1,6 +1,36 @@
 // Positions are in road metres. Lane offsets are positive to the right of travel.
 export const mainLane = 4.37,
   passingLane = 1.56
+
+// The tail of a queue can still be stopped several seconds into green.
+// Allow one green phase for it to clear, then retain the recovery path.
+const startTimeout = 3.2
+export function stallTimeout(driver) {
+  if (!driver.junction || !(driver.cap < 0.22)) return startTimeout
+  if (driver.junction.distance < 115) return 12
+  // Outside the stop-line hold, a driver waiting to merge can spend
+  // both red and green at the tail of the queue. Bound it to one cycle.
+  return driver.exit && driver.lane !== mainLane
+    ? (driver.junction.period ?? startTimeout)
+    : startTimeout
+}
+// The cap lifts shortly before a released car reaches walking pace. Do not
+// charge its queue time against the shorter allowance for pulling away.
+// Neither clock restarts until the car moves, so a flickering cap is bounded.
+export function stallClock() {
+  let queued = 0,
+    idle = 0
+  return {
+    reset() {
+      queued = idle = 0
+    },
+    step(driver, dt) {
+      const limit = stallTimeout(driver)
+      if (limit > startTimeout) return (queued += dt) > limit
+      return (idle += dt) > limit
+    },
+  }
+}
 export function resetFlow(a, s, speed = 0) {
   Object.assign(a, {
     d: s,
@@ -101,9 +131,16 @@ export function trafficStep(actors, dt, wet) {
     a.urgent = false
     for (const b of vehicles) {
       const gap = dist(b)
+      // Plan headway in the exit lane before the turn starts. A passing
+      // driver may have to fall in behind a car or let a follower yield.
+      // Only actual lane overlap warrants the hard distance clamp below.
+      const merging =
+        (a.exit && !a.manual && occupies(b, mainLane)) ||
+        (b.exit && !b.manual && (a.lane === mainLane || a.target === mainLane))
       if (
         gap <= 0 ||
         !(
+          merging ||
           occupies(b, a.lane) ||
           occupies(b, a.target) ||
           occupies(b, a.physical ?? a.lane)

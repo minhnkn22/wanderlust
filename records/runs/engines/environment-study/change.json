@@ -1,0 +1,164 @@
+{
+  "bench-000": {
+    "black_fraction": 0.0,
+    "calls": 0.0,
+    "channel_clip_fraction": 0.0,
+    "mean_y": -0.0486631944445008,
+    "p50_y": 0.0,
+    "p5_y": 0.0,
+    "p95_y": 0.0
+  },
+  "bench-060": {
+    "black_fraction": 0.0,
+    "calls": 0.0,
+    "channel_clip_fraction": 0.0,
+    "mean_y": -0.0695312499999972,
+    "p50_y": 0.0,
+    "p5_y": 0.0,
+    "p95_y": 0.0
+  },
+  "bench-150": {
+    "black_fraction": 0.0,
+    "calls": 0.0,
+    "channel_clip_fraction": 0.0,
+    "mean_y": 0.0288541666667044,
+    "p50_y": 0.0,
+    "p5_y": 0.0,
+    "p95_y": 0.0
+  },
+  "cafe-000": {
+    "black_fraction": 0.0,
+    "calls": 0.0,
+    "channel_clip_fraction": 0.0,
+    "mean_y": -6.627465277778,
+    "p50_y": -10.0,
+    "p5_y": -3.0,
+    "p95_y": 0.0
+  },
+  "cafe-060": {
+    "black_fraction": 0.0,
+    "calls": 0.0,
+    "channel_clip_fraction": 0.0,
+    "mean_y": -6.49647569444501,
+    "p50_y": -9.0,
+    "p5_y": -2.0,
+    "p95_y": -3.0
+  },
+  "cafe-150": {
+    "black_fraction": 0.0,
+    "calls": 0.0,
+    "channel_clip_fraction": 0.0,
+    "mean_y": -5.76737847222199,
+    "p50_y": -8.0,
+    "p5_y": -2.0,
+    "p95_y": 0.0
+  },
+  "carbon-000": {
+    "black_fraction": 0.0,
+    "calls": 0.0,
+    "channel_clip_fraction": 0.0,
+    "mean_y": -1.27532986111098,
+    "p50_y": 0.0,
+    "p5_y": -5.0,
+    "p95_y": 0.0
+  },
+  "carbon-060": {
+    "black_fraction": 0.0,
+    "calls": 0.0,
+    "channel_clip_fraction": 0.0,
+    "mean_y": -1.35534722222198,
+    "p50_y": 0.0,
+    "p5_y": -5.0,
+    "p95_y": -1.0
+  },
+  "carbon-150": {
+    "black_fraction": 0.0,
+    "calls": 0.0,
+    "channel_clip_fraction": 0.0,
+    "mean_y": -1.50598958333299,
+    "p50_y": 0.0,
+    "p5_y": -6.0,
+    "p95_y": 0.0
+  },
+  "hills-000": {
+    "black_fraction": 0.0,
+    "calls": 0.0,
+    "channel_clip_fraction": 0.0,
+    "mean_y": -11.414774305556,
+    "p50_y": -9.0,
+    "p5_y": -23.0,
+    "p95_y": -7.0
+  },
+  "hills-060": {
+    "black_fraction": 0.0,
+    "calls": 0.0,
+    "channel_clip_fraction": 0.0,
+    "mean_y": -10.34609375,
+    "p50_y": -7.0,
+    "p5_y": -21.0,
+    "p95_y": -5.0
+  },
+  "hills-150": {
+    "black_fraction": 0.0,
+    "calls": 0.0,
+    "channel_clip_fraction": 0.0,
+    "mean_y": -8.986024305556,
+    "p50_y": -5.0,
+    "p5_y": -23.0,
+    "p95_y": -6.0
+  },
+  "pacific-000": {
+    "black_fraction": 0.0,
+    "calls": 0.0,
+    "channel_clip_fraction": 0.0,
+    "mean_y": -1.37005208333301,
+    "p50_y": -2.0,
+    "p5_y": 0.0,
+    "p95_y": 0.0
+  },
+  "pacific-060": {
+    "black_fraction": 0.0,
+    "calls": 0.0,
+    "channel_clip_fraction": 0.0,
+    "mean_y": -1.42864583333299,
+    "p50_y": -2.0,
+    "p5_y": 0.0,
+    "p95_y": 0.0
+  },
+  "pacific-150": {
+    "black_fraction": 0.0,
+    "calls": 0.0,
+    "channel_clip_fraction": 0.0,
+    "mean_y": -1.46013888888889,
+    "p50_y": -3.0,
+    "p5_y": 0.0,
+    "p95_y": 0.0
+  },
+  "storm-000": {
+    "black_fraction": 0.00163194444444444,
+    "calls": 0.0,
+    "channel_clip_fraction": 0.0,
+    "mean_y": -0.903124999999999,
+    "p50_y": 0.0,
+    "p5_y": 0.0,
+    "p95_y": -2.0
+  },
+  "storm-060": {
+    "black_fraction": 0.00131944444444444,
+    "calls": 0.0,
+    "channel_clip_fraction": 0.0,
+    "mean_y": -0.800000000000001,
+    "p50_y": 0.0,
+    "p5_y": 0.0,
+    "p95_y": -2.0
+  },
+  "storm-150": {
+    "black_fraction": 0.00145833333333333,
+    "calls": 0.0,
+    "channel_clip_fraction": 0.0,
+    "mean_y": -0.945763888888902,
+    "p50_y": -1.0,
+    "p5_y": -1.0,
+    "p95_y": -3.0
+  }
+}

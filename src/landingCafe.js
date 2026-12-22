@@ -371,7 +371,7 @@ const bulbTexture = paint(96, 96, (c) => {
   c.fillStyle = g
   c.fillRect(0, 0, 96, 96)
 })
-export function landingCafe(dock) {
+export function* landingCafe(dock) {
   const base = new T.Group()
   dock.add(base)
   const m = new Batch(),
@@ -385,6 +385,7 @@ export function landingCafe(dock) {
     stars.push(x, y - 0.137, z)
   }
   for (const side of [-1, 1]) {
+    yield
     const accent = side < 0 ? 0x243d4b : 0x253b59
     for (const end of [-1, 1]) {
       const wall = new T.Group()
@@ -531,6 +532,7 @@ export function landingCafe(dock) {
   )
   placeProps(base, 'pier-seat', seats).castShadow = true
   const shop = region.outfitter
+  yield
   const stand = new T.Group()
   stand.position.set(shop.x, 0, shop.z)
   stand.rotation.y = -Math.PI / 2
@@ -573,7 +575,9 @@ export function landingCafe(dock) {
   rack.mesh(stand, buildings)
   label(stand, shop.name.toUpperCase(), 0, 2.72, 0.23, 3.39, 0.48)
   label(stand, 'SURF   /   FISH   /   SUPPLY', 0, 0.6, 0.51, 2.57, 0.31)
+  yield
   const serve = counter(base)
+  yield
   const swim = dolphins(dock)
   const guest = walker(0xeaffd8, null, true, 3)
   guest.bones.Head.getObjectByName('Driver').userData.cut(1)

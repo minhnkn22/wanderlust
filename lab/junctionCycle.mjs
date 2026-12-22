@@ -10,7 +10,13 @@ import {
   controlIndex,
 } from '../src/junctionCycle.js'
 import { project } from '../src/drivePath.js'
-import { resetFlow, trafficStep } from '../src/traffic.js'
+import {
+  passingLane,
+  resetFlow,
+  stallClock,
+  stallTimeout,
+  trafficStep,
+} from '../src/traffic.js'
 import { mountSignals } from '../src/cornerSignals.js'
 import pack from '../src/builder/cornerSignals.json' with { type: 'json' }
 
@@ -70,6 +76,37 @@ assert.equal(
 const turn = active.find((n) => n.id === 'cross-220813')
 assert(turn)
 const site = controlFrame(turn)
+// A stopped main-lane queue can extend beyond the 115 m signal hold.
+// Match the late exit approach in both directions, then let traffic move.
+for (const sign of [1, -1]) {
+  const driver = { sign, player: true, desired: 38, exit: true }
+  const lead = { sign, manual: true }
+  resetFlow(driver, turn.s - 155 * sign)
+  resetFlow(lead, driver.d + 8 * sign)
+  driver.lane = driver.target = passingLane
+  const stall = stallClock()
+  for (let tick = 0; tick < 800; tick++) {
+    driver.junction = signals(driver, tick * 0.025)
+    trafficStep([driver, lead], 0.025, 0)
+    assert(driver.junction.distance > 115 && driver.cap === 0)
+    assert(!stall.step(driver, 0.025), 'early exit queue recovery')
+  }
+  assert(stallTimeout(driver) <= 34, 'blocked exit must still time out')
+  lead.d += sign * 40
+  trafficStep([driver, lead], 0.025, 0)
+  assert(driver.cap > 0 && stallTimeout(driver) === 3.2)
+  // The car is still at rest here. It gets the whole pull-away allowance,
+  // and still recovers if something other than traffic is holding it.
+  for (let tick = 0; tick < 120; tick++)
+    assert(!stall.step(driver, 0.025), 'recovery while pulling away')
+  for (let tick = 0; tick < 10; tick++) stall.step(driver, 0.025)
+  assert(stall.step(driver, 0.025), 'blocked pull-away must time out')
+  // A cap flickering between both states cannot postpone recovery forever.
+  stall.reset()
+  let held = 0
+  while (!stall.step({ ...driver, cap: held % 2 ? 0 : 1 }, 0.025)) held++
+  assert(held * 0.025 < 2 * 34)
+}
 assert.deepEqual(
   site.inbound.map((e) => e.axis),
   [0, 1],

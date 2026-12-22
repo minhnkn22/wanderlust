@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 (Apple8)
+
+Prepared 175 sections in 4052 ms
+Drive rain=1.0 viewport=(1280, 720) start_m=15443.9999600669
+Draw pipeline compilations during drive: 12
+Over 50 ms frame=318 elapsed_s=4.508 station_m=15464.74->15465.28 gap_ms=85.769 to_process_ms=77.226 to_pre_draw_ms=1.476 to_post_draw_ms=7.067 tiles=57->57 draw_compiles_delta=0 phase_rad=3.287
+Over 50 ms frame=1387 elapsed_s=19.726 station_m=15916.93->15922.00 gap_ms=218.927 to_process_ms=208.077 to_pre_draw_ms=1.468 to_post_draw_ms=9.382 tiles=64->64 draw_compiles_delta=0 phase_rad=5.858
+Over 50 ms frame=4340 elapsed_s=62.949 station_m=17498.19->17502.20 gap_ms=584.085 to_process_ms=573.640 to_pre_draw_ms=1.781 to_post_draw_ms=8.664 tiles=64->64 draw_compiles_delta=0 phase_rad=4.774
+Over 50 ms frame=4842 elapsed_s=69.724 station_m=17652.74->17652.98 gap_ms=189.502 to_process_ms=3.156 to_pre_draw_ms=175.454 to_post_draw_ms=10.892 tiles=66->66 draw_compiles_delta=0 phase_rad=5.980
+Auto completed 72 wet cycles
+Real time Moonbucks to pier: frames 5342 elapsed 75.901418 p95 17.011 worst 584.085 over 100ms 3 end 17697.456490683

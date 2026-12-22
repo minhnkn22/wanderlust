@@ -70,7 +70,12 @@ import { lookouts } from './lookouts'
 import { opening } from './approaches'
 import { beachLife } from './beachLife'
 import { beachPlants } from './sandscape'
-import { sandbanks, terrainTile } from './terrain'
+import {
+  sandbanks,
+  terrainTile,
+  terrainFringe,
+  sameTerrainWindow,
+} from './terrain'
 import { landmarks, sites } from './corridor'
 import { dunes } from './dunes'
 import { pruneFlowers } from './planting'
@@ -78,12 +83,14 @@ import { chainage, steelwork } from './highway'
 import { streetLights } from './illumination'
 import { grove } from './chaparral'
 import { woodland, growStand } from './woodland'
+import habitat from './builder/pacificHabitat.json'
 import { leafTint } from './leafTint'
-import { scrubCoverage, understory } from './canopyRecipe'
+import { bankPlant, scrubCoverage, understory } from './canopyRecipe'
 import { furniture } from './roadFurniture'
 import { surf, coastDrop, bedAt } from './tide'
 import { gateAt, beachReach } from './swell'
-import { approach, pier, pierStation } from './pier'
+import { approach, buildPier, pierStation } from './pier'
+import { approaching, advanceBuild } from './streaming.js'
 import { coverage, absoluteRise, rise, crowns } from './survey'
 import { strand } from './strand'
 import { hillsides } from './architecture'
@@ -92,6 +99,7 @@ import { terrainSample, reserveAt } from './parkGround'
 import { furnishPark } from './parkArt'
 import { landscape, highwayAsphalt, striping } from './environment'
 import { station, nearestStop } from './services'
+import { apronHalfLength } from './serviceLayout.js'
 import { nearestPad, nearestLodge, lodgeFloor } from './lodges'
 import { motorLodge } from './motorLodge'
 import * as T from 'three'
@@ -101,7 +109,7 @@ import { nighttime } from './environment'
 import { bluffs, relief, harbor } from './headlands'
 import { paving, sign } from './world'
 
-import { points, length, along, project, stops } from './drivePath.js'
+import { points, length, along, project, rawPoint, stops } from './drivePath.js'
 export { points, length, along, project, stops }
 
 // Standard PCH steelwork is built in six-metre spans. Read the same cell
@@ -129,9 +137,8 @@ function insideCorner(n, side) {
     side === Math.sign(Math.sin(n.entries[1].angle - n.entries[0].angle))
   )
 }
-function highway(i) {
+function* highway(i, group = new T.Group()) {
   const start = i * chunk,
-    group = new T.Group(),
     m = new Batch(),
     surface = new Batch()
   const r = rand(i * 197 + 34),
@@ -171,6 +178,7 @@ function highway(i) {
         Math.abs(s - nearestPad(s)) > 53),
   )
   for (let s = start; s < start + chunk; s += 6) {
+    if (s % 24 === 0) yield
     if (s < -6 || s > length) continue
     const tube = routeSites.tunnel(s)
     if (tube) gorge.slice(m, tube, s, row, shrubs)
@@ -241,7 +249,9 @@ function highway(i) {
     for (let side of [-1, 1]) {
       if (crossing) continue
       line(paint, 0.17 * side - 0.065, 0.17 * side + 0.065, 0.022, marks.center)
-      const access = ridge.entrance(s + 3, side)
+      const access =
+        ridge.entrance(s + 3, side) ||
+        (side > 0 && Math.abs(s + 3 - nearestStop(s + 3)) < apronHalfLength)
       if (!access) {
         line(paint, 5.83 * side, 5.96 * side, 0.021, marks.outer)
         if (s % marks.reflector === 0 && !near && (freeway || ridge.active(s)))
@@ -578,9 +588,11 @@ function highway(i) {
   }
 
   const canopyStart = group.children.length
+  yield
   palms.build()
   const streetPalms = group.children.slice(canopyStart)
   crossRoads(group, m, start, start + chunk, shrubs)
+  yield
   lookouts(group, start, along)
   gorge.flush(group, sandstone, amber)
   rail.flush(group)
@@ -601,7 +613,9 @@ function highway(i) {
       })
     else group.userData.lod = () => {}
     harbor(group, start, along)
-    if (start === Math.floor(pierStation / chunk) * chunk) pier(group)
+    yield
+    if (start === Math.floor(pierStation / chunk) * chunk)
+      yield* buildPier(group)
     else if (start !== 16416) strand(group, start, along)
     if (malibu) dunes(start, along, m, shrubs)
   }
@@ -613,6 +627,7 @@ function highway(i) {
         mesh.castShadow = !low && Math.abs(at - start - chunk * 0.5) < chunk
     }
   }
+  yield
   shrubs.build()
   if (surface.p.length) {
     const road = paving(surface, group, highwayAsphalt)
@@ -807,9 +822,9 @@ function original(x, z, p) {
 }
 
 const banks = sandbanks(sites, along)
-function hills(i, j, s) {
-  const group = new T.Group(),
-    native = rand(876 + i * 731 + j * 55)
+const treeRegion = (s) => Math.sign(s - 210000)
+function* hills(i, j, s, group) {
+  const native = rand(876 + i * 731 + j * 55)
   const x0 = i * 160,
     z0 = j * 160,
     r = rand(867 + i * 365 + j * 678)
@@ -817,9 +832,10 @@ function hills(i, j, s) {
   const naturalHeight = (x, z) => sample(x, z, project(x, z, s, 2200))
   const trees = dense
     ? grove(group, native, false, naturalHeight)
-    : branches(group, s > 210000)
+    : branches(group, treeRegion(s) > 0)
   const canopy = grove(group, native, false, naturalHeight)
-  const lowCover = []
+  const lowCover = [],
+    bank = []
   const reserve = reserveAt(x0 + 80, z0 + 80)
   const littoral = shoreFor(x0 + 80, z0 + 80, 115)
   const scan = ridge.survey.detailed(i, j)
@@ -840,7 +856,8 @@ function hills(i, j, s) {
     parkData = []
   // Indexed vertices keep the scan smooth across each cell. Fade out the
   // high resolution grid before the return to 10 m terrain.
-  for (let k = 0; k <= n; k++)
+  for (let k = 0; k <= n; k++) {
+    if (k % 4 === 0) yield
     for (let l = 0; l <= n; l++) {
       const x = x0 + step * k,
         z = z0 + step * l,
@@ -918,6 +935,20 @@ function hills(i, j, s) {
       if (coastSite || bluffCover) continue
       // Keep planting density independent of the contact mesh resolution.
       if (detailed && (k % plantingStride || l % plantingStride)) continue
+      if (
+        dense &&
+        survey > 0.32 &&
+        k < n &&
+        l < n &&
+        p.side > 0 &&
+        p.d > 10 &&
+        p.d < 38 &&
+        !inside &&
+        !hinterland &&
+        !nearestVista(p.s, 110) &&
+        Math.abs(p.s - nearestPad(p.s)) >= 48
+      )
+        bank.push(x, z)
       if (
         k < n &&
         l < n &&
@@ -1096,11 +1127,13 @@ function hills(i, j, s) {
           continue
         }
         if (y > 2 && r() < (1 - survey) * 0.12 * (step / 10) ** 2) {
-          const h = s < 210000 ? 1 + r() * 3 : 4 + r() * 7
+          const h = treeRegion(s) < 0 ? 1 + r() * 3 : 4 + r() * 7
           trees.at(x, y - 1.4, z, h + 1.6, 0.65 + r() * 0.6)
         }
       }
     }
+  }
+  yield
   for (const [x, z, h] of crowns[i + ':' + j] || []) {
     if (strandSurface(x, z)) continue
     const p = project(x, z, s, 2200)
@@ -1118,11 +1151,42 @@ function hills(i, j, s) {
     trees.at(x, sample(x, z, p) - 0.63, z, h + 0.65, 0.61 + r() * 0.65)
   }
   canopy.build()
-  trees.build()
+  yield
   const g = new T.BufferGeometry()
   if (detailed) ridge.survey.stitch(xyz, i, j, standard)
   const tile = terrainTile(x0, z0, n, xyz, weight, banks)
   group.userData.height = tile.height
+  if (bank.length) {
+    // Use the standing grove in both modes. This seed never moves an
+    // existing crown. Check the actual scattered root against the streets.
+    const fill = rand(9173 + i * 137 + j * 881)
+    for (let q = 0; q < bank.length; q += 2) {
+      if (q % 64 === 0) yield
+      for (let t = 0; t < 4; t++) {
+        const x = bank[q] + fill() * plantingStep,
+          z = bank[q + 1] + fill() * plantingStep,
+          p = project(x, z, s, 2200),
+          plant = bankPlant(x, z, p.d, fill(), fill(), habitat.wind)
+        if (
+          !plant ||
+          p.side <= 0 ||
+          lotHit(x, z, 2, p.s) ||
+          blockAt(x, z, 21) ||
+          branchAt(p.s, x, z, 6)
+        )
+          continue
+        const y = tile.height(x, z)
+        if (
+          y < -0.3 ||
+          Math.abs(tile.height(x + (x < x0 + 80 ? 1 : -1), z) - y) > 1 ||
+          Math.abs(tile.height(x, z + (z < z0 + 80 ? 1 : -1)) - y) > 1
+        )
+          continue
+        trees.stand(x, y, z, plant)
+      }
+    }
+  }
+  trees.build()
   if (lowCover.length) {
     // Placed on the finished triangles, with its own seed so the larger
     // plants keep their positions.
@@ -1131,6 +1195,7 @@ function hills(i, j, s) {
       under = grove(layer, fill),
       cell = plantingStep
     for (let q = 0; q < lowCover.length; q += 3) {
+      if (q % 192 === 0) yield
       const chance = understory(lowCover[q], lowCover[q + 1], lowCover[q + 2])
       for (let t = 0; t < 4; t++) {
         const u = lowCover[q] + fill() * cell * 0.999,
@@ -1149,10 +1214,12 @@ function hills(i, j, s) {
           under.at(u, ground - 0.16 * h, v, h, hue, kind)
       }
     }
+    yield
     under.build()
     layer.traverse((o) => (o.castShadow = false))
     group.add(layer)
   }
+  yield
   if (!reserve && !dense) {
     const centre = project(x0 + 80, z0 + 80, s, 2200)
     if (
@@ -1256,6 +1323,53 @@ export function highwayWorld() {
   let lodging = null,
     activeStation = 0
   const sandLife = strandScene(group)
+  let previous, pending
+  let lastPosition
+  const fringe = new Map()
+  function terrain(i, j, key, s) {
+    const slot = fringe.get(key)
+    if (slot) {
+      fringe.delete(key)
+      if (
+        treeRegion(slot.s) === treeRegion(s) &&
+        sameTerrainWindow(i, j, slot.s, s, points, rawPoint(slot.s))
+      )
+        return advanceBuild(slot, true)
+      dispose(slot.group)
+    }
+    return advanceBuild({ build: hills(i, j, s, new T.Group()) }, true)
+  }
+  function prepareTerrain(x, z, s) {
+    const cells = terrainFringe(x, z, lastPosition)
+    lastPosition = { x, z }
+    if (cells && (cells.length || fringe.size)) {
+      const wanted = new Set()
+      for (const [i, j] of cells) {
+        const key = i + ':' + j
+        wanted.add(key)
+        if (!fringe.has(key)) {
+          const group = new T.Group()
+          fringe.set(key, { group, s, build: hills(i, j, s, group) })
+        }
+      }
+      for (const [key, slot] of fringe) {
+        if (wanted.has(key)) continue
+        dispose(slot.group)
+        fringe.delete(key)
+      }
+    }
+    // Spend one streaming slice across the entire fringe per update.
+    for (const slot of fringe.values()) {
+      if (!slot.build) continue
+      advanceBuild(slot)
+      break
+    }
+  }
+  function road(i) {
+    const slot = pending?.i === i ? pending : { build: highway(i) }
+    if (slot === pending) pending = null
+    return advanceBuild(slot, true)
+  }
   let actor
   const update = (p, economy = false) => {
     const { x, z, s } = p
@@ -1285,14 +1399,14 @@ export function highwayWorld() {
       i <= center + 3 && i * chunk < length;
       i++
     ) {
-      load('r' + i, () => highway(i))
+      load('r' + i, () => road(i))
       cache.get('r' + i).userData.lod(s, economy)
       pruneFlowers(cache.get('r' + i), x, z, economy)
     }
     for (let i = Math.floor(x / 160) - 3; i <= Math.floor(x / 160) + 3; i++) {
       for (let j = Math.floor(z / 160) - 3; j <= Math.floor(z / 160) + 3; j++) {
         const key = i + ':' + j
-        load(key, () => hills(i, j, s))
+        load(key, () => terrain(i, j, key, s))
         cache.get(key).userData.updateFields?.(x, z, economy)
         const lowCover = cache.get(key).userData.lowCover
         if (lowCover) lowCover.visible = !economy
@@ -1312,22 +1426,41 @@ export function highwayWorld() {
         v = Math.floor(z / 160)
       load('outer' + u + ':' + v, () => farCoast(u, v))
     }
+    const next = approaching(s, previous, chunk, 3)
+    previous = s
+    if (
+      pending &&
+      (Math.abs(pending.i - center) !== 4 ||
+        (next != null && pending.i !== next))
+    ) {
+      dispose(pending.group)
+      pending = null
+    }
+    if (!pending && next >= 0 && next * chunk < length) {
+      const group = new T.Group()
+      pending = { i: next, group, build: highway(next, group) }
+    }
+    if (pending) advanceBuild(pending)
+    prepareTerrain(x, z, s)
     for (const [key, g] of cache)
       if (!desired.has(key)) {
         group.remove(g)
-        g.userData.dismount?.()
-        g.traverse((n) => {
-          if (n.isInstancedMesh) n.dispose()
-          if (n.isSkinnedMesh) n.skeleton.dispose()
-          if (!n.geometry?.userData.shared) n.geometry?.dispose()
-          if (
-            n.material?.userData?.local ||
-            (n.material?.vertexColors && n.material.isMeshBasicMaterial)
-          )
-            n.material.dispose()
-        })
+        dispose(g)
         cache.delete(key)
       }
+  }
+  function dispose(g) {
+    g.userData.dismount?.()
+    g.traverse((n) => {
+      if (n.isInstancedMesh) n.dispose()
+      if (n.isSkinnedMesh) n.skeleton.dispose()
+      if (!n.geometry?.userData.shared) n.geometry?.dispose()
+      if (
+        n.material?.userData?.local ||
+        (n.material?.vertexColors && n.material.isMeshBasicMaterial)
+      )
+        n.material.dispose()
+    })
   }
   const hulls = []
   const deck = new T.Group()
@@ -1502,6 +1635,9 @@ export function highwayWorld() {
   }
   return {
     id: 'route',
+    get preparing() {
+      return pending?.ready
+    },
     group,
     coffee: coffeeScene(group),
     waterfront: waterfrontScene(group),

@@ -171,11 +171,15 @@ Not verified: any frame rate (software rendering only); GPU texture memory (abou
 
 **More trees.** Tree Small 02 and Island Tree 02 should bake with a new entry in `inputs.json` if their materials split the same way; neither was tried.
 
+## Roadside stations · 19 December 2026
+
+The [forecourt study](../docs/malibu-roadside.md) covers Moonbucks and Tide Basket. The same approach marks, scanned paving, charger details and pools of light work with both frontages. Twelve matched driving and walking views include the Light fallback at dusk.
+
 ## Next, in order
 
 0. Give beach tiles a distance-to-water value and a fall toward the sea, then the tide line.
 1. Bring draw calls back down: the understory layers add about 17 calls a view, and baked trees add 30–67 in Santa Monica (step nine). Batch the residential blocks' stand-ins into one mesh per district, or drop their shadow pass.
 2. Beach detail: wrack line, footprints and sparse props through the sand shader and scatter.
 3. Trees: sharper leaves under 8 m (a 4K leaf source or a third detail level), matched tone against the plates, a second species, and the other planters that still hardcode plate numbers (`src/crossRoads.js` and the boulevard verge). Shrub cards are untouched.
-4. Café block and car park surfaces; flat roofs, kerbs and brick on trim and returns (step seven).
+4. Check station approaches in motion and rain. Flat roofs, kerbs and brick on trim and returns remain open (step seven).
 5. Re-capture all seven views at dawn, noon, dusk and night, then apply the recipes along the route.

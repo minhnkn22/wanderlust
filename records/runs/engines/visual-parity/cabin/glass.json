@@ -1,0 +1,266 @@
+{
+  "pier-night-rain-center-edge": {
+    "calls": 2620,
+    "center_px": [
+      1332.00915527344,
+      35.4820404052734
+    ],
+    "gear": "R",
+    "pitch": 0.0,
+    "primitives": 3857555,
+    "yaw": 0.36
+  },
+  "pier-night-rain-center-moving": {
+    "calls": 1495,
+    "center_px": [
+      1327.82092285156,
+      36.2782936096191
+    ],
+    "gear": "R",
+    "pitch": 0.0,
+    "primitives": 1169968,
+    "yaw": 0.357177838697718
+  },
+  "pier-night-rain-center-off": {
+    "calls": 3072,
+    "center_px": [
+      610.361572265625,
+      364.825164794922
+    ],
+    "gear": "R",
+    "pitch": 0.43,
+    "primitives": 6112439,
+    "yaw": -0.47
+  },
+  "pier-night-rain-center-reverse": {
+    "calls": 2531,
+    "center_px": [
+      610.361572265625,
+      364.825164794922
+    ],
+    "gear": "R",
+    "pitch": 0.43,
+    "primitives": 4973708,
+    "yaw": -0.47
+  },
+  "pier-night-rain-left-edge": {
+    "calls": 2315,
+    "center_px": [
+      -31.1930084228516,
+      455.921875
+    ],
+    "gear": "R",
+    "pitch": 0.0,
+    "primitives": 3122736,
+    "yaw": -0.18
+  },
+  "pier-night-rain-left-moving": {
+    "calls": 2119,
+    "center_px": [
+      -35.3140258789062,
+      456.582427978516
+    ],
+    "gear": "R",
+    "pitch": 0.0,
+    "primitives": 2499865,
+    "yaw": -0.182822161302282
+  },
+  "pier-night-rain-left-off": {
+    "calls": 3285,
+    "center_px": [
+      639.443603515625,
+      389.521362304688
+    ],
+    "gear": "R",
+    "pitch": 0.0,
+    "primitives": 6208300,
+    "yaw": 0.7
+  },
+  "pier-night-rain-left-reverse": {
+    "calls": 2744,
+    "center_px": [
+      639.443603515625,
+      389.521362304688
+    ],
+    "gear": "R",
+    "pitch": 0.0,
+    "primitives": 5069569,
+    "yaw": 0.7
+  },
+  "pier-night-rain-right-edge": {
+    "calls": 2318,
+    "center_px": [
+      1298.89538574219,
+      384.539520263672
+    ],
+    "gear": "R",
+    "pitch": 0.0,
+    "primitives": 3120524,
+    "yaw": -0.2
+  },
+  "pier-night-rain-right-moving": {
+    "calls": 1726,
+    "center_px": [
+      1295.04357910156,
+      384.152801513672
+    ],
+    "gear": "R",
+    "pitch": 0.0,
+    "primitives": 1756749,
+    "yaw": -0.202822161302282
+  },
+  "pier-night-rain-right-off": {
+    "calls": 2765,
+    "center_px": [
+      606.707275390625,
+      350.130737304688
+    ],
+    "gear": "R",
+    "pitch": 0.0,
+    "primitives": 5900826,
+    "yaw": -1.1
+  },
+  "pier-night-rain-right-reverse": {
+    "calls": 2224,
+    "center_px": [
+      606.707275390625,
+      350.130737304688
+    ],
+    "gear": "R",
+    "pitch": 0.0,
+    "primitives": 4762095,
+    "yaw": -1.1
+  },
+  "shop-center-edge": {
+    "calls": 5895,
+    "center_px": [
+      1332.00537109375,
+      35.4733734130859
+    ],
+    "gear": "R",
+    "pitch": 0.0,
+    "primitives": 7431500,
+    "yaw": 0.36
+  },
+  "shop-center-moving": {
+    "calls": 2817,
+    "center_px": [
+      1327.83276367188,
+      36.2872619628906
+    ],
+    "gear": "R",
+    "pitch": 0.0,
+    "primitives": 2542710,
+    "yaw": 0.357177838697718
+  },
+  "shop-center-off": {
+    "calls": 7246,
+    "center_px": [
+      610.359741210938,
+      364.825897216797
+    ],
+    "gear": "R",
+    "pitch": 0.43,
+    "primitives": 11635934,
+    "yaw": -0.47
+  },
+  "shop-center-reverse": {
+    "calls": 5783,
+    "center_px": [
+      610.359741210938,
+      364.825897216797
+    ],
+    "gear": "R",
+    "pitch": 0.43,
+    "primitives": 10804909,
+    "yaw": -0.47
+  },
+  "shop-left-edge": {
+    "calls": 5079,
+    "center_px": [
+      -31.1449432373047,
+      455.908264160156
+    ],
+    "gear": "R",
+    "pitch": 0.0,
+    "primitives": 6889428,
+    "yaw": -0.18
+  },
+  "shop-left-moving": {
+    "calls": 4740,
+    "center_px": [
+      -35.3050994873047,
+      456.582214355469
+    ],
+    "gear": "R",
+    "pitch": 0.0,
+    "primitives": 5075152,
+    "yaw": -0.182822161302282
+  },
+  "shop-left-off": {
+    "calls": 7910,
+    "center_px": [
+      639.4775390625,
+      389.516845703125
+    ],
+    "gear": "R",
+    "pitch": 0.0,
+    "primitives": 11612977,
+    "yaw": 0.7
+  },
+  "shop-left-reverse": {
+    "calls": 6447,
+    "center_px": [
+      639.4775390625,
+      389.516845703125
+    ],
+    "gear": "R",
+    "pitch": 0.0,
+    "primitives": 10781952,
+    "yaw": 0.7
+  },
+  "shop-right-edge": {
+    "calls": 5484,
+    "center_px": [
+      1298.91516113281,
+      384.541168212891
+    ],
+    "gear": "R",
+    "pitch": 0.0,
+    "primitives": 7127865,
+    "yaw": -0.2
+  },
+  "shop-right-moving": {
+    "calls": 3503,
+    "center_px": [
+      1295.06005859375,
+      384.157073974609
+    ],
+    "gear": "R",
+    "pitch": 0.0,
+    "primitives": 4293811,
+    "yaw": -0.202822161302282
+  },
+  "shop-right-off": {
+    "calls": 8331,
+    "center_px": [
+      606.712707519531,
+      350.132507324219
+    ],
+    "gear": "R",
+    "pitch": 0.0,
+    "primitives": 11307356,
+    "yaw": -1.1
+  },
+  "shop-right-reverse": {
+    "calls": 6868,
+    "center_px": [
+      606.712707519531,
+      350.132507324219
+    ],
+    "gear": "R",
+    "pitch": 0.0,
+    "primitives": 10476331,
+    "yaw": -1.1
+  }
+}

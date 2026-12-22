@@ -125,6 +125,18 @@ export function streetLights(group) {
     warm.opacity = cool.opacity = night * 0.94
     sodium.opacity = white.opacity = night * 0.083
     for (const chunk of cache.values()) {
+      // A low canopy has its own visible strips and static light pools.
+      // Lend it the nearest street light for moving cars and people.
+      const canopy = chunk.userData.canopyLamp
+      if (canopy && night > 0.01) {
+        const d = Math.hypot(canopy.x - p.x, canopy.z - p.z)
+        if (d < closest && d < 14) {
+          closest = d
+          lamp.position.copy(canopy)
+          lamp.color.set(0xffead2)
+          lamp.intensity = night * 17 * (1 - T.MathUtils.smoothstep(d, 6, 14))
+        }
+      }
       for (const { flare, wash, cold } of chunk.userData.lamps || []) {
         const d = Math.hypot(flare.position.x - p.x, flare.position.z - p.z)
         flare.visible = night > 0.01 && d < 480

@@ -1,0 +1,110 @@
+{
+  "baseline": {
+    "carbon": {
+      "browser_motion": 24.14,
+      "calls": 830,
+      "edge": 33.87,
+      "frames": 120,
+      "max_ms": 9.367,
+      "median_ms": 8.361,
+      "motion": 8.63,
+      "p95_ms": 9.195,
+      "primitives": 2129871,
+      "return_edge": 30.63,
+      "sand": 37.5,
+      "texture_bytes": 422705792,
+      "tiles": 59,
+      "water": 15.61
+    },
+    "pier": {
+      "calls": 1234,
+      "edge": 34.88,
+      "frames": 120,
+      "max_ms": 13.81,
+      "median_ms": 12.277,
+      "motion": 30.72,
+      "p95_ms": 13.243,
+      "primitives": 2830626,
+      "sand": 18.91,
+      "texture_bytes": 422705792,
+      "tiles": 60,
+      "water": 6.4
+    }
+  },
+  "candidate": {
+    "carbon": {
+      "browser_motion": 24.14,
+      "calls": 830,
+      "edge": 4.17,
+      "frames": 120,
+      "max_ms": 9.127,
+      "median_ms": 8.371,
+      "motion": 26.73,
+      "p95_ms": 8.786,
+      "primitives": 2129871,
+      "return_edge": 5.17,
+      "sand": 4.82,
+      "texture_bytes": 437942912,
+      "tiles": 59,
+      "water": 5.55
+    },
+    "pier": {
+      "calls": 1234,
+      "edge": 4.52,
+      "frames": 120,
+      "max_ms": 15.293,
+      "median_ms": 13.365,
+      "motion": 34.29,
+      "p95_ms": 14.234,
+      "primitives": 2830626,
+      "sand": 2.94,
+      "texture_bytes": 437942912,
+      "tiles": 60,
+      "water": 4.01
+    }
+  },
+  "full_scene": {
+    "carbon": {
+      "calls": 884,
+      "camera": "(980.3051, -0.014969, 12.8367)",
+      "fov": 54,
+      "primitives": 2274291,
+      "tiles": 59
+    },
+    "carbon-later": {
+      "calls": 884,
+      "camera": "(980.3051, -0.014969, 12.8367)",
+      "fov": 54,
+      "primitives": 2274291,
+      "tiles": 59
+    },
+    "carbon-rain": {
+      "calls": 770,
+      "camera": "(980.3051, -0.014969, 12.8367)",
+      "fov": 54,
+      "primitives": 1319138,
+      "tiles": 59
+    },
+    "pier": {
+      "calls": 1506,
+      "camera": "(-1260.004, 1.67, 106.5233)",
+      "fov": 54,
+      "primitives": 3479196,
+      "tiles": 60
+    },
+    "pier-later": {
+      "calls": 1506,
+      "camera": "(-1260.004, 1.67, 106.5233)",
+      "fov": 54,
+      "primitives": 3479196,
+      "tiles": 60
+    },
+    "pier-night": {
+      "calls": 347,
+      "camera": "(-1260.004, 1.67, 106.5233)",
+      "fov": 54,
+      "primitives": 1209373,
+      "tiles": 60
+    }
+  }
+}

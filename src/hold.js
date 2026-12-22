@@ -139,13 +139,16 @@ export function wristAngles(f, h, fwd, across, sign, out = {}) {
 
 // Finger turns that close this hand on a round thing of `radius`, cached:
 // the hand always meets the surface the same way, whatever side it comes from.
-function wrap(me, radius, spread = 1) {
-  const id = Math.round(radius * 1000) + ':' + spread
+function wrap(me, radius, spread = 1, lean = 0) {
+  // The cylinder can run diagonally across the palm. Bucket the eased
+  // angle to keep the cached finger poses bounded during a moving grasp.
+  lean = Math.round(lean * 20) / 20
+  const id = Math.round(radius * 1000) + ':' + spread + ':' + lean
   if (me.wraps.has(id)) return me.wraps.get(id)
   // Joint offsets are in the model's own units; bring the rest to them.
   const k = 1 / me.scale
   const [pf, pa, pn] = me.palm
-  // The round thing in the hand's space: its axis lies across the palm.
+  const line = me.across.clone().multiplyScalar(Math.cos(lean)).addScaledVector(me.fwd, me.sign * Math.sin(lean))
   const centre = vec()
     .addScaledVector(me.fwd, pf * k)
     .addScaledVector(me.across, pa * k)
@@ -153,7 +156,7 @@ function wrap(me, radius, spread = 1) {
   const want = (radius + me.pad) * k
   const off = (p) => {
     tmp.copy(p).sub(centre)
-    return tmp.addScaledVector(me.across, -tmp.dot(me.across)).length()
+    return tmp.addScaledVector(line, -tmp.dot(line)).length()
   }
   const turns = []
   for (const finger of me.fingers) {
@@ -174,7 +177,7 @@ function wrap(me, radius, spread = 1) {
       }
       // Toward the thing's axis, square to it.
       const inward = centre.clone().sub(joint)
-      inward.addScaledVector(me.across, -inward.dot(me.across))
+      inward.addScaledVector(line, -inward.dot(line))
       // Fingers hinge across the palm and close toward it, every joint
       // about the line the first one turns on. A thumb lying inside the
       // thing first swings out of the palm to clear it; after that its
@@ -254,8 +257,13 @@ function pinch(me, thick) {
   const id = 'pinch' + Math.round(thick * 1000)
   if (me.wraps.has(id)) return me.wraps.get(id)
   const slim = thick < 0.02
-  // How far out of the palm the fingers' side of the thing lies.
-  const face = Math.max(0.012 * me.size, 0.046 * me.size - thick / 2)
+  // For a wide grip the knuckles fold under the edge. Work in the plane
+  // of the package, then rotate the contact points back into palm space.
+  const tilt = clamp((thick - 0.045) * 16, 0, 0.48)
+  const c = Math.cos(tilt),
+    s = Math.sin(tilt)
+  const face = Math.max(0.012 * me.size, 0.046 * me.size - thick / 2) - s * me.palmLength
+  const point = (x, y, z) => [c * x - s * z, y, s * x + c * z]
   const turns = []
   const tips = []
   for (const [i, finger] of me.fingers.entries()) {
@@ -265,9 +273,12 @@ function pinch(me, thick) {
       continue
     }
     // Curl until the tip's pad is on that side.
-    const at = (k) => bent(me, finger, [0.75 * k, 0.8 * k, 0.45 * k])
-    const out = (k) => coords(me, at(k).points[3])[2] - (face - me.pad)
-    let lo = -0.35,
+    const at = (k) => bent(me, finger, [tilt + 0.75 * k, 0.8 * k, 0.45 * k])
+    const out = (k) => {
+      const [x, , z] = coords(me, at(k).points[3])
+      return c * z - s * x - (face - me.pad)
+    }
+    let lo = tilt ? -0.85 : -0.35,
       hi = 1.2
     for (let n = 0; n < 24; n++) {
       const mid = (lo + hi) / 2
@@ -280,16 +291,26 @@ function pinch(me, thick) {
   }
   const tip = tips[0].map((x, i) => (x + tips[1][i]) / 2)
   const middle = face + thick / 2
-  // The thumb's pad comes to the other side, opposite the first two fingers
-  // or, across something thick, as near to it as a thumb goes.
+  const along = tilt ? c * me.palmLength + 0.023 : tip[0]
+  // Grip thin items at the fingertips. Draw thick items back toward the knuckles.
   const thumb = me.fingers.find((f) => f.thumb)
   if (thumb) {
+    const [x, y, z] = point(
+      along - (tilt ? 0.018 : 0.004 + 0.45 * thick),
+      tip[1] + (tilt ? 0.023 : 0.1 * thick),
+      face + thick + me.pad,
+    )
     const goal = vec()
-      .addScaledVector(me.fwd, (tip[0] - 0.004 - 0.45 * thick) / me.scale)
-      .addScaledVector(me.across, (tip[1] + 0.1 * thick) / me.scale)
-      .addScaledVector(me.normal, (middle + thick / 2 + me.pad) / me.scale)
+      .addScaledVector(me.fwd, x / me.scale)
+      .addScaledVector(me.across, y / me.scale)
+      .addScaledVector(me.normal, z / me.scale)
+    // Keep the last thumb joint behind the edge. Otherwise the tip can
+    // reach the far plane by going straight through the side of the box.
+    const corner = goal.clone()
+      .addScaledVector(me.fwd, -0.032 * c / me.scale)
+      .addScaledVector(me.normal, -0.032 * s / me.scale)
     const own = thumb.steps.map(() => new T.Quaternion()),
-      most = [1.3, 0.75, 0.8]
+      most = tilt ? [1.65, 0.85, 1.32] : [1.3, 0.75, 0.8]
     const chain = () => {
       const turned = new T.Quaternion(),
         joint = thumb.steps[0].offset.clone(),
@@ -306,8 +327,9 @@ function pinch(me, thick) {
     for (let n = 0; n < 60; n++)
       for (let k = 2; k >= 0; k--) {
         const { out, frames } = chain()
-        const a = out[3].clone().sub(out[k]).normalize(),
-          b = goal.clone().sub(out[k]).normalize()
+        const edge = tilt && k < 2
+        const a = out[edge ? 2 : 3].clone().sub(out[k]).normalize(),
+          b = (edge ? corner : goal).clone().sub(out[k]).normalize()
         const by = new T.Quaternion().slerp(new T.Quaternion().setFromUnitVectors(a, b), 0.5)
         // `own` turns a joint in its parent's frame.
         const above = k ? frames[k - 1] : new T.Quaternion()
@@ -317,7 +339,7 @@ function pinch(me, thick) {
       }
     thumb.steps.forEach((step, k) => turns.push({ bone: step.bone, turn: own[k].clone().multiply(step.rest) }))
   }
-  const way = { turns, point: [tip[0], tip[1], middle], tilt: 0 }
+  const way = { turns, point: point(along, tip[1], middle), tilt }
   me.wraps.set(id, way)
   return way
 }
@@ -458,7 +480,8 @@ export function holdOf(obj, change) {
     return {
       up,
       radius: own.radius * size,
-      at: obj.position.clone().addScaledVector(up, own.at),
+      lean: own.lean,
+      at: obj.position.clone().addScaledVector(up, own.at * size),
       thing: obj,
     }
   }
@@ -481,7 +504,8 @@ export function holdOf(obj, change) {
 // its near end out of the palm. `face` is then where the fingers point.
 // With optional { mouth, sip }, the body's { middle, half, front } to keep the
 // elbow clear of, and { swing } to hold the elbow near where it hangs.
-// `weight` blends from the pose the bones already hold.
+// `weight` blends from the pose the bones already hold. A smaller
+// `closure` lets the fingers relax while the wrist is still guided.
 // Returns what was reached, for callers that move the thing to the hand.
 const Qc = new T.Quaternion(),
   Qu = new T.Quaternion(),
@@ -563,8 +587,8 @@ export function grasp(me, target, weight = 1, dt = 0) {
   hand.quaternion.slerp(Ql.copy(Qf).invert().multiply(Qh), weight)
   // A laid hand keeps its fingers easy, as if over something very wide.
   for (const { bone, turn: q } of target.way?.turns ??
-    wrap(me, target.flat ? target.radius ?? 0.16 : target.radius, target.spread ?? 1))
-    bone.quaternion.slerp(q, weight)
+    wrap(me, target.flat ? target.radius ?? 0.16 : target.radius, target.spread ?? 1, target.flat ? 0 : lean))
+    bone.quaternion.slerp(q, weight * (target.closure ?? 1))
   const [pf, pa, pn] = target.way?.point ?? (target.tips ? me.tips : me.palm)
   return {
     // How far the thing must move for the palm to be on it.
@@ -634,6 +658,13 @@ function grasped(me, target, w, q, at, out) {
   const tip = ({ steps }) => at(steps[2].bone) && me.root.worldToLocal(steps[2].bone.localToWorld(steps[2].reach.clone()))
   out.tips = me.fingers.map((f) => {
     const r = tip(f).sub(target.at)
+    if (target.pinch && f.thumb) {
+      out.thumb = r.dot(target.up) - target.pinch / 2 - me.pad
+      if (target.face) {
+        out.depth = r.dot(target.face)
+        out.joint = at(f.steps[2].bone).sub(target.at).dot(target.face)
+      }
+    }
     const side = Math.abs(r.dot(target.up))
     return target.pinch ? side - target.pinch / 2 - me.pad : r.addScaledVector(target.up, -r.dot(target.up)).length()
   })

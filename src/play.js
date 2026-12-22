@@ -53,7 +53,7 @@ import {
   lodgeInside,
   blockedLodge,
 } from './lodges'
-import { nextInn, sleepLength } from './roadBreak'
+import { nextInn, routeClock, sleepLength } from './roadBreak'
 import { roadVisits } from './roadVisits'
 import { requestDrive } from './mileMenu'
 import { spanView } from './viaduct'
@@ -157,6 +157,7 @@ import { reflections } from './reflections'
 import { coverage } from './survey'
 import { slopePace } from './terrain'
 import { surf } from './tide'
+import { surveySound } from './surfSound.js'
 import { beachReach, throughGate, swellAt, surfMix } from './swell'
 import { footprints } from './footprints'
 import { approachPlan, canEnter, exitPlan } from './sideReturn.js'
@@ -173,7 +174,7 @@ import { advanceBlades, directionGear, driverSeat, wiperModes } from './cabinSys
 import { cabinMenu } from './cabinControls'
 import { interior } from './interior'
 import { ridge, highlandStart } from './highland'
-import { trafficStep, resetFlow, mainLane, passingLane } from './traffic'
+import { trafficStep, resetFlow, mainLane, passingLane, stallClock } from './traffic'
 import { townNodes, branchAt } from './townNetwork.js'
 import { roadControls } from './junctionCycle'
 import { reduced } from './crowdDetail'
@@ -654,6 +655,9 @@ function explore() {
       localStorage.setItem(saveKey, JSON.stringify(snapshot))
       el('loadTrip').disabled = false
       el('saveTrip').textContent = 'Saved on this device'
+      // A browser quit can skip pagehide. Keep normal resume current even
+      // when the player quits from this menu before the next timed save.
+      autosave()
     } catch {
       el('saveTrip').textContent = 'Storage unavailable'
     }
@@ -944,22 +948,22 @@ function explore() {
   let dockDrive = null,
     activeRide = null,
     walkPortAfterExit = null
-  let recovery = null,
-    stalled = 0
+  let recovery = null
+  const stall = stallClock()
   function cancelReturn() {
-    stalled = 0
+    stall.reset()
     recovery = null
     renderer.domElement.style.opacity = ''
   }
-  function recover() {
-    if (!recovery) recovery = { elapsed: 0, delay: 0.22, tries: 0 }
+  function recover(reason) {
+    if (!recovery) recovery = { reason, elapsed: 0, delay: 0.22, tries: 0 }
     recovery.path = null
     recovery.plan = null
     recovery.approach = recovery.waiting = false
     trip.thrust = trip.yawRate = 0
     trip.signal = 2
     driver.following = false
-    stalled = 0
+    stall.reset()
   }
   const bumper = (v) => ({
     x: v.root.position.x,
@@ -1185,7 +1189,7 @@ function explore() {
         lateral > 5.55 ||
         Math.cos(p.angle - here.angle) * dir < 0.87
       )
-        recover()
+        recover('return alignment')
       else finishReturn(r.lane)
     }
   }
@@ -1772,6 +1776,17 @@ function explore() {
       return
     }
     assistWalk()
+    // Patio guests can reach the car without ever entering the café. Route
+    // through its counter before a through drive while the WC is available.
+    if (
+      trip.destination &&
+      trip.destination.id !== area.id &&
+      trip.comfort < 65 &&
+      v.choices.some((a) => a.type === 'restroom')
+    ) {
+      footPilot.stops = [{ ...placed(v, 5.9, 0), restroom: v }]
+      trip.footAssist = 'Walking to the restroom'
+    }
     toast(
       'Leftovers packed · Heading to ' +
         (trip.destination?.name ?? journeyEnd.name),
@@ -1807,12 +1822,18 @@ function explore() {
     }
     if (seat || spring.state !== 'ready' || store.action) return
     const spot = area.plan?.locate(p.x, p.z)
+    const restroom = g.stops?.[0]?.restroom
     if (
       !g.hotel &&
       spot?.inside &&
-      trip.comfort < 22 &&
+      (restroom ? spot.venue === restroom && spot.counter : trip.comfort < 22) &&
       spot.venue.choices.some((a) => a.type === 'restroom')
     ) {
+      if (restroom) {
+        g.stops.shift()
+        g.path = []
+        trip.footAssist = 'Walking to the car'
+      }
       store.start('Restroom break', 'rest', 3.4, () =>
         service(trip, model, 'comfort'),
       )
@@ -2272,7 +2293,7 @@ function explore() {
       Math.abs(Math.sin(p.angle - road.angle) * p.speed) > 3.8 ||
       (p.speed < 3 && [2, 4, 6].some((d) => blockedByCar(arc(p, 0, d))))
     ) {
-      recover()
+      recover('engagement')
       toast('Finding a clear lane · G to cancel')
       return
     }
@@ -5179,7 +5200,7 @@ function explore() {
           nextImpact = time + 1.1
         }
         if (!parked && trip.auto && !trip.breakTime && !town) {
-          recover()
+          recover('vehicle contact')
           recovery.delay = 0.34
         }
       }
@@ -6209,13 +6230,11 @@ function explore() {
         seat.y += 0.043 * inward
       }
       if (view === 3) {
-        const back = (1 - Math.cos(orbit)) * 0.5
         seat.y +=
           trip.eyeHeight + 0.0022 * Math.sin(time * 1.73) + trip.bodyLift - bounce * 0.71
         seat.x += trip.sway
         seat.z += trip.surge
-        seat.x += back * 0.376 - 0.09 * Math.sin(orbit)
-        seat.z -= back * 0.061
+        driverSeat.lookBack(seat, orbit)
       }
       seat.applyQuaternion(ride.body.quaternion)
       seat.y += bounce
@@ -6442,11 +6461,9 @@ function explore() {
       scene,
       camera,
       trip.graphics === 0 && economyMode ? 2 : trip.graphics,
+      area.preparing,
     )
     return renderer.domElement
-  }
-  function routeClock(speed) {
-    return 1 - 0.8 * T.MathUtils.smoothstep(Math.abs(speed), 3, 14)
   }
   function frame(now, hidden = false) {
     if (creating) {
@@ -6614,7 +6631,7 @@ function explore() {
         if (event === 'rejoin') {
           p.s = bywayFor(detour.id).gate.approach.n.s
           detour = null
-          recover()
+          recover('byway rejoin')
           return
         }
         if (event === 'blocked' && detour) {
@@ -6652,9 +6669,8 @@ function explore() {
           !(driver.junction?.hold && driver.junction.distance < 115) &&
           trip.limit > 0
         ) {
-          stalled += dt
-          if (stalled > 3.2) recover()
-        } else stalled = 0
+          if (stall.step(driver, dt)) recover('stalled')
+        } else stall.reset()
         // Cruise must obey the same barriers as a manually driven car.
         // Stop at the last clear pose if a merge is physically blocked.
         if (
@@ -6664,7 +6680,7 @@ function explore() {
         ) {
           Object.assign(p, before, { speed: 0 })
           trip.thrust = 0
-          recover()
+          recover('blocked road edge')
           moveTraffic(dt)
           return
         }
@@ -7021,14 +7037,23 @@ function explore() {
         trip.rain || 0,
         camera.rotation.y,
       )
+    const routeDeck = !!parked && !area.plan && onPier(p.x, p.z, 0) === true
+    const survey =
+      !seaside && coastFrame &&
+      surveySound(
+        p,
+        camera.rotation.y,
+        coastFrame.angle,
+        coverage(p.x, p.z),
+        surf,
+        routeDeck,
+      )
     const shore = seaside
       ? seaside.distance
       : shoreFoot
         ? Math.max(0, -shoreFoot.offset)
         : area.id === 'route'
-          ? coverage(p.x, p.z) > 0.65
-            ? Math.max(-surf(p.x, p.z), 0)
-            : (coastFrame.beach ?? coastFrame.coast)
+          ? (survey?.distance ?? coastFrame.beach ?? coastFrame.coast)
           : Math.abs(p.x + area.plan.style.shore)
     const wharf = atPort()
     const cafeEntry = parked && area.id === 'route' && coffeeAt(p.x, p.z, 4)
@@ -7042,7 +7067,7 @@ function explore() {
       !!parked,
       {
         room,
-        wharf: wharf?.volume || 0,
+        wharf: wharf?.volume ?? survey?.wharf ?? 0,
         rideId: activeRide?.id,
         rideSpeed: activeRide?.speed || 0,
         rideAge: activeRide?.age,
@@ -7064,9 +7089,7 @@ function explore() {
               1,
             )
           : 0,
-        deck:
-          !!onTownDeck ||
-          (!!parked && !area.plan && onPier(p.x, p.z, 0) === true),
+        deck: !!onTownDeck || (routeDeck && !survey),
         cafe: openPatio || room === 'cafe',
         inland:
           !!area.plan?.streetTrees && p.x >= area.plan.streetTrees.inlandFrom,
@@ -7079,11 +7102,10 @@ function explore() {
         sand: !!shoreFoot || (parked && coastFrame?.beach < 17),
         wading: shoreFoot?.depth > 0,
         surf: seaside?.surf ?? surfMix(p.x, p.z, time, trip.rain || 0, shore),
-        seaPan: seaside
-          ? seaside.seaPan
-          : area.id === 'route'
-            ? -Math.cos(camera.rotation.y - coastFrame.angle)
-            : -Math.cos(camera.rotation.y),
+        seaPan:
+          seaside?.seaPan ??
+          survey?.seaPan ??
+          -Math.cos(camera.rotation.y - (coastFrame?.angle ?? 0)),
         inside: view === 3,
         aperture: view === 4 || view === 5 ? 1 : trip.aperture,
         gravel: trip.gravel,

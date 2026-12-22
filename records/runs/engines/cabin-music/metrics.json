@@ -1,0 +1,62 @@
+{
+  "pier-muted": {
+    "calls": 1886,
+    "gear": "R",
+    "muted": true,
+    "paused": false,
+    "primitives": 2110020,
+    "track": 2,
+    "transport": false,
+    "volume": 0.68
+  },
+  "pier-night": {
+    "calls": 1886,
+    "gear": "P",
+    "muted": false,
+    "paused": false,
+    "primitives": 2109932,
+    "track": 2,
+    "transport": false,
+    "volume": 0.68
+  },
+  "pier-reverse": {
+    "calls": 1886,
+    "gear": "R",
+    "muted": false,
+    "paused": false,
+    "primitives": 2109998,
+    "track": 2,
+    "transport": true,
+    "volume": 0.68
+  },
+  "shop-off": {
+    "calls": 3025,
+    "gear": "P",
+    "muted": false,
+    "paused": false,
+    "primitives": 2678758,
+    "track": 0,
+    "transport": false,
+    "volume": 0.72
+  },
+  "shop-pause": {
+    "calls": 3025,
+    "gear": "P",
+    "muted": false,
+    "paused": true,
+    "primitives": 2679172,
+    "track": 1,
+    "transport": false,
+    "volume": 0.68
+  },
+  "shop-sunset": {
+    "calls": 3025,
+    "gear": "P",
+    "muted": false,
+    "paused": false,
+    "primitives": 2678830,
+    "track": 1,
+    "transport": false,
+    "volume": 0.72
+  }
+}

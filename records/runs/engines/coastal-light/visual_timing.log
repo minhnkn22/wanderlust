@@ -1,0 +1,8 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 (Apple8)
+
+Prepared 175 sections in 3092 ms
+15444-14-normal-driver median_ms=18.483 p95_ms=19.243 max_ms=20.195
+15444-21-normal-driver median_ms=14.951 p95_ms=16.434 max_ms=28.476
+pier median_ms=16.042 p95_ms=18.212 max_ms=22.382
+carbon median_ms=11.151 p95_ms=13.215 max_ms=14.976

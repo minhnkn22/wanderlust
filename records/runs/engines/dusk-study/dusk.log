@@ -1,0 +1,89 @@
+# coast · latitude 34.01, declination 0.0
+# one row per tenth of an hour from the last sunlight to full night
+#  hour   sun°   lux/noon  gain    sun    sky  | twilight 1: day  ambient | twilight 2: day  ambient
+  17.70   3.73   0.046585   2.67  1.487  0.228  |           1.000   0.2844 |           1.000   0.2844
+  17.80   2.49   0.035029   3.56  1.082  0.258  |           1.000   0.3103 |           1.000   0.3103
+  17.90   1.24   0.026282   5.50  0.445  0.321  |           1.000   0.3643 |           1.000   0.3643
+  18.00  -0.00   0.017726   8.22  0.001  0.328  |           1.000   0.3697 |           1.000   0.3697
+  18.10  -1.24   0.010936  10.47  0.000  0.257  |           1.000   0.3093 |           1.000   0.3093
+  18.20  -2.49   0.005384  14.89  0.000  0.180  |           0.482   0.2079 |           0.951   0.2339
+  18.30  -3.73   0.001569  27.43  0.000  0.097  |           0.054   0.0802 |           0.698   0.1367
+  18.40  -4.97   0.000387  53.80  0.000  0.047  |           0.003   0.0622 |           0.325   0.0815
+  18.50  -6.21   0.000076 107.52  0.000  0.018  |           0.000   0.0608 |           0.039   0.0622
+  18.60  -7.45   0.000011 175.81  0.000  0.004  |           0.000   0.0606 |           0.000   0.0606
+  18.70  -8.69   0.000001 203.61  0.000  0.001  |           0.000   0.0606 |           0.000   0.0606
+  18.80  -9.92   0.000000 208.24  0.000  0.000  |           0.000   0.0606 |           0.000   0.0606
+ok    coast physics: light on level ground falls 2.28 decades from sunset to -6°, reference about 2
+      coast from -2.5° to -3.75°: light x3.54, shown sky x1.90 after exposure follows it
+ok    coast no step: the largest single sample holds 26% (twilight 1) and 29% (twilight 2) of its tenth of an hour
+      coast the model sky itself falls unevenly: one sample takes up to 1.6 times its neighbours' mean above -6°
+      coast twilight 1: ambient falls fastest at -2.49°, x2.59 in a tenth of an hour while the sky falls x1.86
+      coast twilight 2: ambient falls fastest at -2.98°, x1.77 in a tenth of an hour while the sky falls x1.97
+ok    coast twilight 1 darkens sky-lit surfaces 1.69 times as fast as the sky, near -2.11°
+ok    coast twilight 2 lowers that to 0.86, near -2.49°
+ok    coast twilight 1 swells the uniform fill to 2.15 times either end on the way
+ok    coast twilight 2 never raises the fill above its ends: 1.000
+      coast day runs 0.9 to 0.1 between -1.66° and -3.45° (twilight 1), -2.88° and -5.84° (twilight 2)
+ok    coast the hand-over spans 2.97° of sun, was 1.79°
+ok    coast twilight 2 keeps the ambient settings in range
+ok    coast sun, sky, exposure gain and their colours are identical under both hand-overs
+ok    coast full day and full night are identical under both hand-overs
+ok    coast twilight 2 is still full day at sunset and full night at the end
+ok    coast the whole fall from sunset to night is unchanged: x6.10
+ok    coast twilight 2 only darkens once the sun is down
+      coast samples where twilight 1 had already reached night and twilight 2 has not: 0 of 743
+# north · latitude 64.00, declination -20.0
+# one row per tenth of an hour from the last sunlight to full night
+#  hour   sun°   lux/noon  gain    sun    sky  | twilight 1: day  ambient | twilight 2: day  ambient
+  13.90   3.13   0.663057   9.24  0.251  0.614  |           1.000   0.6159 |           1.000   0.6159
+  14.00   2.83   0.633360   9.87  0.185  0.629  |           1.000   0.6291 |           1.000   0.6291
+  14.10   2.51   0.602798  10.54  0.124  0.641  |           1.000   0.6392 |           1.000   0.6392
+  14.20   2.18   0.571499  11.21  0.073  0.648  |           1.000   0.6451 |           1.000   0.6451
+  14.30   1.84   0.539015  11.88  0.035  0.648  |           1.000   0.6456 |           1.000   0.6456
+  14.40   1.48   0.505315  12.56  0.013  0.643  |           1.000   0.6407 |           1.000   0.6407
+  14.50   1.11   0.470791  13.25  0.003  0.632  |           1.000   0.6314 |           1.000   0.6314
+  14.60   0.73   0.432131  14.08  0.000  0.616  |           1.000   0.6182 |           1.000   0.6182
+  14.70   0.33   0.388084  15.18  0.000  0.597  |           1.000   0.6014 |           1.000   0.6014
+  14.80  -0.07   0.317020  17.49  0.000  0.562  |           1.000   0.5710 |           1.000   0.5710
+  14.90  -0.49   0.272408  19.44  0.000  0.537  |           1.000   0.5495 |           1.000   0.5495
+  15.00  -0.92   0.233943  21.63  0.000  0.513  |           1.000   0.5288 |           1.000   0.5288
+  15.10  -1.37   0.192956  24.74  0.000  0.484  |           1.000   0.5039 |           1.000   0.5039
+  15.20  -1.82   0.152533  29.15  0.000  0.450  |           0.902   0.4441 |           0.995   0.4734
+  15.30  -2.29   0.110838  36.42  0.000  0.409  |           0.627   0.3223 |           0.972   0.4290
+  15.40  -2.76   0.071584  49.38  0.000  0.358  |           0.319   0.1917 |           0.912   0.3664
+  15.50  -3.25   0.036798  78.34  0.000  0.292  |           0.097   0.1012 |           0.775   0.2761
+  15.60  -3.74   0.019555 121.00  0.000  0.240  |           0.029   0.0741 |           0.613   0.2032
+  15.70  -4.25   0.011463 173.83  0.000  0.202  |           0.010   0.0665 |           0.467   0.1541
+  15.80  -4.76   0.006348 257.16  0.000  0.165  |           0.003   0.0635 |           0.313   0.1136
+  15.90  -5.29   0.003391 382.76  0.000  0.132  |           0.001   0.0623 |           0.174   0.0853
+  16.00  -5.82   0.001648 582.44  0.000  0.097  |           0.000   0.0617 |           0.062   0.0682
+  16.10  -6.36   0.000770 600.00  0.000  0.047  |           0.000   0.0611 |           0.008   0.0616
+  16.20  -6.91   0.000327 600.00  0.000  0.020  |           0.000   0.0608 |           0.000   0.0608
+  16.30  -7.47   0.000135 600.00  0.000  0.008  |           0.000   0.0607 |           0.000   0.0607
+  16.40  -8.04   0.000052 600.00  0.000  0.003  |           0.000   0.0606 |           0.000   0.0606
+  16.50  -8.61   0.000019 600.00  0.000  0.001  |           0.000   0.0606 |           0.000   0.0606
+  16.60  -9.19   0.000006 600.00  0.000  0.000  |           0.000   0.0606 |           0.000   0.0606
+  16.70  -9.78   0.000002 600.00  0.000  0.000  |           0.000   0.0606 |           0.000   0.0606
+  16.80 -10.38   0.000000 600.00  0.000  0.000  |           0.000   0.0606 |           0.000   0.0606
+  16.90 -10.98   0.000000 600.00  0.000  0.000  |           0.000   0.0606 |           0.000   0.0606
+ok    north physics: light on level ground falls 2.42 decades from sunset to -6°, reference about 2
+      north from -2.5° to -3.75°: light x4.85, shown sky x1.63 after exposure follows it
+ok    north no step: the largest single sample holds 21% (twilight 1) and 24% (twilight 2) of its tenth of an hour
+      north the model sky itself falls unevenly: one sample takes up to 2.0 times its neighbours' mean above -6°
+      north twilight 1: ambient falls fastest at -2.71°, x1.92 in a tenth of an hour while the sky falls x1.22
+      north twilight 2: ambient falls fastest at -3.15°, x1.37 in a tenth of an hour while the sky falls x1.23
+ok    north twilight 1 darkens sky-lit surfaces 3.13 times as fast as the sky, near -2.76°
+ok    north twilight 2 lowers that to 1.55, near -4.20°
+ok    north twilight 1 swells the uniform fill to 2.16 times either end on the way
+ok    north twilight 2 never raises the fill above its ends: 1.000
+      north day runs 0.9 to 0.1 between -1.82° and -3.24° (twilight 1), -2.82° and -5.59° (twilight 2)
+ok    north the hand-over spans 2.77° of sun, was 1.41°
+ok    north twilight 2 keeps the ambient settings in range
+ok    north sun, sky, exposure gain and their colours are identical under both hand-overs
+ok    north full day and full night are identical under both hand-overs
+ok    north twilight 2 is still full day at sunset and full night at the end
+ok    north the whole fall from sunset to night is unchanged: x9.48
+ok    north twilight 2 only darkens once the sun is down
+      north samples where twilight 1 had already reached night and twilight 2 has not: 0 of 595
+anka_dusk passed
+exit 0

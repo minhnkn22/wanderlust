@@ -1,0 +1,82 @@
+{
+  "pf-player-033": {
+    "calls": 1065,
+    "primitives": 2462329
+  },
+  "pf-player-051": {
+    "calls": 1066,
+    "primitives": 2462745
+  },
+  "pf-player-068": {
+    "calls": 1066,
+    "primitives": 2462431
+  },
+  "pf-player-082": {
+    "calls": 1066,
+    "primitives": 2462429
+  },
+  "pf-player-104": {
+    "calls": 1069,
+    "primitives": 2462809
+  },
+  "pf-side-033": {
+    "calls": 491,
+    "primitives": 1677945
+  },
+  "pf-side-051": {
+    "calls": 491,
+    "primitives": 1677945
+  },
+  "pf-side-068": {
+    "calls": 491,
+    "primitives": 1677945
+  },
+  "pf-side-082": {
+    "calls": 491,
+    "primitives": 1677945
+  },
+  "pf-side-104": {
+    "calls": 491,
+    "primitives": 1677945
+  },
+  "pm-player-033": {
+    "calls": 1065,
+    "primitives": 2454229
+  },
+  "pm-player-051": {
+    "calls": 1066,
+    "primitives": 2454645
+  },
+  "pm-player-068": {
+    "calls": 1066,
+    "primitives": 2454331
+  },
+  "pm-player-082": {
+    "calls": 1066,
+    "primitives": 2454329
+  },
+  "pm-player-104": {
+    "calls": 1069,
+    "primitives": 2454709
+  },
+  "pm-side-033": {
+    "calls": 491,
+    "primitives": 1669845
+  },
+  "pm-side-051": {
+    "calls": 491,
+    "primitives": 1669845
+  },
+  "pm-side-068": {
+    "calls": 491,
+    "primitives": 1669845
+  },
+  "pm-side-082": {
+    "calls": 491,
+    "primitives": 1669845
+  },
+  "pm-side-104": {
+    "calls": 491,
+    "primitives": 1669845
+  }
+}

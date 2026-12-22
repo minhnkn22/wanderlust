@@ -1,0 +1,47 @@
+Pickup peak distances (m) {
+  reach: 1.161323027528637e-16,
+  palm: 1.61043345988515e-7,
+  pad: 0.0020487384315977996,
+  penetration: 0,
+  step: 0.08078828897309161
+}
+pf window contact (m, radians) {
+  wheel: 2.220446049250313e-16,
+  rest: 7.850462293418876e-17,
+  bend: 0.40673878137494457,
+  deviation: 0.33784249668379013
+}
+pf max steering target error (m) 2.220446049250313e-16
+Boarding grip samples [ 9, 7 ]
+Boarding grip samples [ 9, 7 ]
+pf 2816568 bytes 19 animations
+Pickup peak distances (m) {
+  reach: 1.197784204617401e-16,
+  palm: 1.491690084031068e-7,
+  pad: 0.0013115242776550705,
+  penetration: 0,
+  step: 0.08212057571923406
+}
+pm window contact (m, radians) {
+  wheel: 1.1188630228279524e-16,
+  rest: 1.1102230246251565e-16,
+  bend: 0.6781436612970699,
+  deviation: 0.4278364193579056
+}
+pm max steering target error (m) 2.2887833992611187e-16
+Boarding grip samples [ 9, 9 ]
+Boarding grip samples [ 9, 9 ]
+pm 2659564 bytes 19 animations
+f01 770332 bytes 2 animations
+m01 1441428 bytes 5 animations
+m05 673752 bytes 2 animations
+f02 780540 bytes 2 animations
+Serve peak distances (m) {
+  reach: 1.2570329199612947e-16,
+  palm: 1.0750402872600093e-7,
+  pad: 0.0022494768617082714,
+  penetration: 0,
+  step: 0.0831791847024916
+}
+f12 1570488 bytes 6 animations
+People bytes 14515867

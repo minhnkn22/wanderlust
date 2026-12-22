@@ -1,0 +1,53 @@
+handling Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+954 production handling comparisons · max absolute error 0.00000097240031
+traffic --matrix Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+4000 traffic comparisons · worst error 0.00000000146429 · minimum shared lane gap 37.8749999998181
+Assist dir 1 wet 0.0 · minimum shared lane gap 59.5820238678261
+Assist dir 1 wet 1.0 · minimum shared lane gap 63.1434654459317
+Assist dir -1 wet 0.0 · minimum shared lane gap 59.2728675885155
+Assist dir -1 wet 1.0 · minimum shared lane gap 63.1625928501526
+80 arrivals including changes of direction
+Traffic passed
+gameplay Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Arrived shop station 15443.4775271053 local (8.01581, 0.0, 0.522508) mileage 104.780995410991
+Arrived pier station 17697.4700032701 local (-8.11013, 0.0, 0.528128) mileage 2365.46209548007
+Arrived shop station 15444.5388718269 local (8.011752, 0.0, -0.538899) mileage 4634.8518944672
+Arrived point station 17964.4650714135 local (4.371185, 0.0, 0.530481) mileage 270.888191977686
+Arrived shop station 15444.5463422955 local (8.011131, 0.0, -0.54637) mileage 1689.04067544024
+Arrived pier station 17697.4775979011 local (-8.110919, 0.0, 0.520534) mileage 1692.5673161027
+Beach walk (1000.137, -2.971475, 20.75037) station 15338.9953705382
+Malibu gameplay passed
+resume write Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Saved bench and moving assist
+resume read Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Cross-process auto true · manual true
+check_people Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+pf seated=false sip gap 0.0001230508351
+pf seated sole -0.00000042282045
+pf seated=true sip gap 0.00012422780856
+pm seated=false sip gap 0.00000814819668
+pm seated sole -0.00000032223761
+pm seated=true sip gap 0.00000810710844
+Passed both drivers, eight walking locals, pier conversation, two café counters and two guests
+counter Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Peak palm gap in metres { "Moonbucks": 0.00036955917352, "pf": 0.0005009603855, "pm": 0.00021683289378 }
+Counter passed
+boarding Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+pf 15444.0 enter false frames 177 peak 0.04116132482886 boom 0.20375148952007 cup 0.04059059172869 roof 0.13201940059662 wrist 0.10658505558968 rotation 0.04094576090574
+pf 15444.0 enter true frames 260 peak 0.04091985523701 boom 0.25911492109299 cup 0.03990400582552 roof 0.13204562664032 wrist 0.10510537028313 rotation 0.03778966516256
+pf 15444.0 enter false frames 177 peak 0.04116132482886 boom 0.28117230534554 cup 0.04059059172869 roof 0.13201940059662 wrist 0.10658505558968 rotation 0.04099814593792
+pf 17698.0 enter false frames 177 peak 0.04116132482886 boom 0.21791470050812 cup 0.05299769714475 roof 0.13202130794525 wrist 0.1065221875906 rotation 0.09429091215134
+pf 17698.0 enter true frames 260 peak 0.04087772220373 boom 0.25913506746292 cup 0.0399371124804 roof 0.13204503059387 wrist 0.10504838824272 rotation 0.03779597580433
+pm 15444.0 enter false frames 177 peak 0.04342710226774 boom 0.20375148952007 cup 0.04060912504792 roof 0.07929706573486 wrist 0.11127701401711 rotation 0.04094576090574
+pm 15444.0 enter true frames 260 peak 0.04314487427473 boom 0.25911492109299 cup 0.03992382436991 roof 0.0792977809906 wrist 0.10896959155798 rotation 0.03778966516256
+pm 15444.0 enter false frames 177 peak 0.04342710226774 boom 0.28117230534554 cup 0.04060912504792 roof 0.07929706573486 wrist 0.11127701401711 rotation 0.04099814593792
+pm 17698.0 enter false frames 177 peak 0.04337725415826 boom 0.21791470050812 cup 0.05468020960689 roof 0.07930946350098 wrist 0.11127891391516 rotation 0.09429091215134
+pm 17698.0 enter true frames 260 peak 0.04320441186428 boom 0.25913506746292 cup 0.03995690867305 roof 0.07931005954742 wrist 0.10899975150824 rotation 0.03779597580433

@@ -19,6 +19,7 @@ import {
 } from './pierKit'
 import { pierBlocked } from './pierLayout'
 import { placeProps, surface } from './coastProps'
+import { advanceBuild } from './streaming.js'
 
 // Axis from the two end platforms in the OSM pier outline.
 const x0 = -16281.63,
@@ -128,6 +129,9 @@ export function pierSeat(x, z) {
   return null
 }
 export function pier(group) {
+  advanceBuild({ build: buildPier(group) }, true)
+}
+export function* buildPier(group) {
   const dock = new T.Group(),
     m = new Batch(),
     boards = new Batch(),
@@ -148,6 +152,7 @@ export function pier(group) {
     [22, 180, 5.6],
     [180, 222, 17],
   ]) {
+    yield
     const span = hi - lo,
       mid = (hi + lo) / 2
     m.box(0, -0.28, mid, w * 2, 0.48, span, dark)
@@ -207,7 +212,9 @@ export function pier(group) {
   }
   const floor = boards.mesh(dock, pierTimber(surface('pier-deck')), false)
   floor.geometry.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
-  const wind = buildPierFronts(dock, m, glass)
+  yield
+  const wind = yield* buildPierFronts(dock, m, glass)
+  yield
   for (const side of [-1, 1]) {
     for (const z of benchRows) {
       const x = side * 5
@@ -228,7 +235,9 @@ export function pier(group) {
   glass.mesh(dock, panes, false)
   // Return along the other side of the boardwalk. Keep a clear centre lane
   // and leave room at the ends for people stopping to watch the water.
+  yield
   const surfers = lineup(dock, region.lineup, pierPoint)
+  yield
   const people = region.locals.map(({ name, face, coat, tip }, i) => {
     const actor = walker(0xffebdc, null, false, face)
     dressLocal(actor, face, 0x364967, coat, i % 2 === 0)
@@ -253,7 +262,8 @@ export function pier(group) {
       name,
     }
   })
-  const cafe = landingCafe(dock)
+  yield
+  const cafe = yield* landingCafe(dock)
   dock.updateMatrix()
   group.userData.pier = (t, p, dt, action, lamp) => {
     const u = (p.x - x0) * cs - (p.z - z0) * sn,

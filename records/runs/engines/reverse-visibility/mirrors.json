@@ -1,0 +1,138 @@
+{
+  "pier-night-rain-backing": {
+    "frames": 12,
+    "gear": "R",
+    "requests": 8,
+    "speed": -0.856709683757359
+  },
+  "pier-night-rain-drive": {
+    "calls": 2502,
+    "gear": "D",
+    "offset_rad": {
+      "center": 0.0,
+      "left": 0.0,
+      "right": 0.0
+    },
+    "primitives": 3967660
+  },
+  "pier-night-rain-exterior": {
+    "frames": 16,
+    "gear": "D",
+    "requests": 0,
+    "speed": 0.675351037469758
+  },
+  "pier-night-rain-forward": {
+    "frames": 6,
+    "gear": "D",
+    "requests": 4,
+    "speed": 1.25239701400493
+  },
+  "pier-night-rain-off": {
+    "calls": 2983,
+    "gear": "R",
+    "offset_rad": {
+      "center": 0.0,
+      "left": 0.0,
+      "right": 0.0
+    },
+    "primitives": 5145916
+  },
+  "pier-night-rain-park": {
+    "calls": 2481,
+    "gear": "P",
+    "offset_rad": {
+      "center": 0.0,
+      "left": 0.0,
+      "right": 0.0
+    },
+    "primitives": 3966749
+  },
+  "pier-night-rain-return": {
+    "calls": 2503,
+    "gear": "D",
+    "offset_rad": {
+      "center": 0.0,
+      "left": 0.0,
+      "right": 0.0
+    },
+    "primitives": 3967662
+  },
+  "pier-night-rain-reverse": {
+    "calls": 2439,
+    "gear": "R",
+    "offset_rad": {
+      "center": 0.0,
+      "left": -0.215,
+      "right": -0.215
+    },
+    "primitives": 4021405
+  },
+  "shop-backing": {
+    "frames": 12,
+    "gear": "R",
+    "requests": 8,
+    "speed": -0.856709683757359
+  },
+  "shop-drive": {
+    "calls": 6722,
+    "gear": "D",
+    "offset_rad": {
+      "center": 0.0,
+      "left": 0.0,
+      "right": 0.0
+    },
+    "primitives": 9044492
+  },
+  "shop-exterior": {
+    "frames": 16,
+    "gear": "D",
+    "requests": 0,
+    "speed": 1.14705770010142
+  },
+  "shop-forward": {
+    "frames": 6,
+    "gear": "D",
+    "requests": 4,
+    "speed": 1.91032216247007
+  },
+  "shop-off": {
+    "calls": 8294,
+    "gear": "R",
+    "offset_rad": {
+      "center": 0.0,
+      "left": 0.0,
+      "right": 0.0
+    },
+    "primitives": 11642030
+  },
+  "shop-park": {
+    "calls": 6701,
+    "gear": "P",
+    "offset_rad": {
+      "center": 0.0,
+      "left": 0.0,
+      "right": 0.0
+    },
+    "primitives": 9043579
+  },
+  "shop-return": {
+    "calls": 6720,
+    "gear": "D",
+    "offset_rad": {
+      "center": 0.0,
+      "left": 0.0,
+      "right": 0.0
+    },
+    "primitives": 9043954
+  },
+  "shop-reverse": {
+    "calls": 6939,
+    "gear": "R",
+    "offset_rad": {
+      "center": 0.0,
+      "left": -0.215,
+      "right": -0.215
+    },
+    "primitives": 10831285
+  }
+}

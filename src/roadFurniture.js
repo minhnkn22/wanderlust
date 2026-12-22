@@ -1,3 +1,4 @@
+import crossing from './data/pierCrossing.json' with { type: 'json' }
 import { opening } from './approaches'
 import { hydrant } from './hydrant'
 import { surfaces } from './surfaces'
@@ -212,12 +213,12 @@ export function furniture(group, start, along) {
           a.angle,
         )
     }
-    if (s === 17694) {
+    if (s === crossing.station) {
       for (let j = -7; j <= 7; j++)
         box(j * 0.81, 0.038, 0, 0.43, 0.017, 3.61, 0xeae8cf)
       for (const side of [-1, 1]) {
-        const x = side * 7.08
-        pole(x, -0.2, 6.12, 0.099, chrome)
+        const x = side * crossing.offset
+        pole(x, -0.2, crossing.top, crossing.radius, chrome)
         m.pole(pt(x, 5.82, 0), pt(x * 0.15, 5.82, 0), 0.089, 0.051, chrome)
         m.pole(pt(x, 5.21, 0), pt(x * 0.53, 5.82, 0), 0.046, 0.026, chrome)
         const angle = a.angle + (side < 0 ? Math.PI : 0)

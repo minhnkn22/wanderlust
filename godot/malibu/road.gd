@@ -1,0 +1,357 @@
+extends RefCounted
+# World +Y up. Route +X is inland and -Z is increasing station.
+# Deck +Z points seaward. Frames rotate around Y in both engines.
+var home: Home
+const Home = preload("home.gd")
+var data: Dictionary
+var points := PackedVector3Array()
+var walls := {}
+var posts: Array[Vector4] = []
+var beaches := []
+var footing := {}
+const SOLE := 0.019 # shoe clearance above the surface it stands on
+const FOOTING_TOLERANCE := 0.02 # paint and plates thinner than this keep the rule
+var shelter := preload("res://addons/anka_world/weather/shelter.gd").new()
+var shop: Transform3D
+var deck: Transform3D
+var shop_s: float
+var pier_s: float
+
+
+func _init(route: Dictionary):
+	data = route
+	if FileAccess.file_exists("res://data/beaches.json"):
+		beaches = JSON.parse_string(FileAccess.get_file_as_string("res://data/beaches.json"))
+		for band in beaches:
+			band.samples = FileAccess.get_file_as_bytes("res://data/" + band.file)
+	if FileAccess.file_exists("res://data/footing.json"):
+		footing = JSON.parse_string(FileAccess.get_file_as_string("res://data/footing.json"))
+		footing.samples = FileAccess.get_file_as_bytes("res://data/" + footing.file)
+	for row in data.samples:
+		points.append(Vector3(row[0], 0, row[1]))
+	for post in data.get("posts", []):
+		var center := pose(post.station,post.offset).origin
+		posts.append(Vector4(center.x,center.z,post.radius,post.top))
+	shop_s = data.destinations.shop.s
+	pier_s = data.destinations.pier.s
+	home = Home.new(self,route.home)
+	shop = frame(shop_s)
+	for roof in data.shop.get("roofs",{}).values():
+		var box: Array = roof.box
+		var base := shop.translated_local(Vector3(box[0],0.,box[2]))
+		shelter.add(base, Vector2(box[3],box[5]), box[1]-box[4]*.5, roof.strength)
+	shelter.add(home.frame,Vector2(home.ROOF.x,home.ROOF.z),home.ROOF_Y-home.ROOF.y*.5,.92)
+	deck = Transform3D(Basis(Vector3.UP, data.deck.yaw), vector(data.deck.origin))
+	for wall in data.walls:
+		var p := vector(wall[0])
+		var radius := Vector2(wall[2], wall[3]).length() + 2.0
+		for i in range(floori((p.x - radius) / 32), floori((p.x + radius) / 32) + 1):
+			if not walls.has(i):
+				walls[i] = []
+			walls[i].append([Transform3D(Basis(Vector3.UP, wall[1]), p), wall[2], wall[3]])
+
+
+static func vector(a: Array) -> Vector3:
+	return Vector3(a[0], a[1], a[2])
+
+
+static func local_point(frame_at: Transform3D, pair: Array) -> Vector3:
+	return frame_at * Vector3(pair[0], 0, pair[1])
+
+
+func frame(s: float) -> Transform3D:
+	var x := clampf(s - data.start, 0, points.size() - 1)
+	var i := mini(floori(x), points.size() - 2)
+	var yaw := lerp_angle(data.samples[i][2], data.samples[i + 1][2], x - i)
+	return Transform3D(Basis(Vector3.UP, yaw), points[i].lerp(points[i + 1], x - i))
+
+
+func pose(s: float, offset: float, direction := 1) -> Transform3D:
+	var t := frame(s)
+	t.origin += t.basis.x * offset
+	if direction < 0:
+		t.basis = t.basis.rotated(Vector3.UP, PI)
+	return t
+
+
+# Newton refinement against the rounded centreline. The fast path seeds
+# from the previous step. A fresh pose or a distant camera gets a coarse scan.
+func project(p: Vector3, hint := 0.0) -> float:
+	var i := clampi(roundi(hint - data.start), 0, points.size() - 1)
+	if hint == 0 or points[i].distance_squared_to(p) > 900:
+		var best := INF
+		for j in range(0, points.size(), 16):
+			var d := points[j].distance_squared_to(p)
+			if d < best:
+				best = d
+				i = j
+	var t := float(i)
+	for j in 4:
+		i = clampi(floori(t), 0, points.size() - 2)
+		var edge := points[i + 1] - points[i]
+		var u := clampf(i + edge.dot(p - points[i]) / edge.length_squared(), 0, points.size() - 1)
+		if absf(u - t) < 0.001:
+			return data.start + u
+		t = u
+	return data.start + t
+
+
+func limit(s: float, direction: int, wet: float) -> float:
+	var i := clampi(roundi(s - data.start), 0, points.size() - 1)
+	return sqrt(data.samples[i][3 if direction > 0 else 4] * (1.0 - 0.31 * wet))
+
+
+# services.kiosk uses the same inflated rectangles for car and player.
+func kiosk(p: Vector3, r: float) -> bool:
+	var u := p.x
+	var v := absf(p.z)
+	if u < 6 or v > 16:
+		return false
+	if absf(u - 10.89) < 0.48 + r and absf(v - data.shop.chargerZ) < 0.69 + r:
+		return true
+	if absf(u - 11.24) < 0.74 + r and absf(v - data.shop.pumpZ) < 1.84 + r:
+		return true
+	if absf(u - 9) < 0.15 + r and absf(v - 12) < 0.15 + r:
+		return true
+	if r > 0.5:
+		return u > 13.1 and v < data.shop.apronHalfLength + 0.1
+	if p.z < -7 and u > 14.58 - r and p.z > -13.95 - r:
+		var offset := absf(p.z + 10.42)
+		return offset > 3.21 - r or (u < 15.05 + r and offset > 1.24 - r) or u > 18.46 - r
+	if u < 14.55 - r or v > 7 + r:
+		return false
+	return (
+		(u < 15.03 + r and v > 1.32 - r)
+		or v > 6.71 - r
+		or u > 19.57 - r
+		or (u > 18.38 - r and v < 2.89 + r)
+		or (absf(u - 16) < 0.56 + r and (absf(v - 2.8) < 1.13 + r or absf(v - 5.5) < 1.13 + r))
+	)
+
+
+func deck_blocked(p: Vector3, r: float) -> bool:
+	var u := absf(p.x)
+	var v := p.z
+	var edge := 16.0 if v < 22 else (17.0 if v > 180 else 5.6)
+	if v > 222 - r or u > edge - r - 0.19 or (r > 0.5 and v > -4):
+		return true
+	var layout: Dictionary = data.deck
+	for box in layout.solids:
+		if absf(p.x - box[0]) < box[2] + r and absf(v - box[1]) < box[3] + r:
+			return true
+	if v <= 180:
+		for row in layout.rows:
+			if u > 4.36 - r and absf(v - row) < 1.62 + r:
+				return true
+		return false
+	if absf(p.x - layout.outfitter.x) < 0.52 + r and absf(v - layout.outfitter.z) < 2.7 + r:
+		return true
+	if (
+		p.x < layout.cafe.x + 0.36 + r
+		and p.x > layout.cafe.x - 1
+		and absf(v - layout.cafe.z) < 3 + r
+	):
+		return true
+	for light in [181, 207, 220]:
+		if Vector2(u - 13.85, v - light).length() < 0.104 + r:
+			return true
+	if absf(u - 9) < 2.53 + r and absf(absf(v - 196) - 8.93) < 0.25 + r:
+		return true
+	if absf(absf(u - 9) - 4.25) < 0.36 + r and absf(absf(v - 196) - 9.12) < 0.36 + r:
+		return true
+	for a in layout.tables:
+		var dx := absf(a.x - p.x)
+		var dz := absf(a.z - v)
+		if (dx < 0.77 + r and dz < 0.77 + r) or (dx < 0.4 + r and dz < 1.53 + r):
+			return true
+	for a in layout.benches:
+		if absf(a.x - p.x) < 0.42 + r and absf(a.z - v) < 1.28 + r:
+			return true
+	return false
+
+
+# Same half-metre coastal samples and exclusion mask as the browser export.
+# Interpolate only across valid ground. Keep masked footprints impassable.
+func beach_y(s: float, lateral: float) -> float:
+	for band in beaches:
+		if s < band.start or s > band.end: continue
+		var u: float = (s - band.start) * 2.0
+		var v := (-lateral - 7.0) * 2.0
+		if v < 0 or v >= band.width - 1: return INF
+		var w := int(band.width)
+		var row := mini(floori(u), int(band.end - band.start) * 2 - 1)
+		var col := floori(v)
+		var n := (row * w + col) * 2
+		var samples: PackedByteArray = band.samples
+		var a := samples.decode_s16(n)
+		var b := samples.decode_s16(n+2)
+		var c := samples.decode_s16(n+2*w)
+		var d := samples.decode_s16(n+2*w+2)
+		if mini(mini(a,b),mini(c,d)) == -32768: return INF
+		return lerpf(lerpf(a,b,v-col),lerpf(c,d,v-col),u-row)*0.001
+	return INF
+
+const RAIL_OFFSET := 6.58
+
+func rail_at(p: Vector3,hint: float) -> bool:
+	var s:=project(p,hint)
+	return absf((p*frame(s)).x+RAIL_OFFSET)<.14 and bool(data.samples[floori(s-data.start)][5]) and not on_deck(p)
+
+# Vertical fixtures are independent of the deck and bay opening rules.
+# A walker loaded inside a newly introduced fixture may step away.
+func blocked(p: Vector3, r: float, hint := 0.0, over_rail := false, previous := Vector3.INF, check_posts := true) -> bool:
+	if check_posts:
+		for post in posts:
+			if p.y > post.w: continue
+			var center := Vector2(post.x,post.y)
+			var d := center.distance_squared_to(Vector2(p.x,p.z))
+			if d < (post.z+r)*(post.z+r) and d <= center.distance_squared_to(Vector2(previous.x,previous.z)):
+				return true
+	if home.blocked(p,r): return true
+	var local := p * deck
+	if local.z >= -7 and absf(local.x) < 19:
+		return deck_blocked(local, r)
+	var s := project(p, hint)
+	var t := frame(s)
+	local = p * t
+	if (s <= data.start and local.z > 0) or (s >= data.end and local.z < 0):
+		return true
+	var x := local.x
+	var bay := absf(s - shop_s) < 18
+	var pier := absf(s - pier_s) < 24
+	if x < -6.58 - r and pier and local.x > -14:
+		return false
+	if not over_rail and absf(x + RAIL_OFFSET) < r + 0.11 and data.samples[floori(s - data.start)][5]:
+		return true
+	if absf(x) > 6:
+		if bay and kiosk(p * shop, r):
+			return true
+		for wall in walls.get(floori(p.x / 32), []):
+			var q: Vector3 = p * wall[0]
+			if absf(q.x) < wall[1] + r and absf(q.z) < wall[2] + r:
+				return true
+	if r <= 0.5 and x < -7.0 and is_finite(beach_y(s,x)):
+		return false
+	# Keep the unsurveyed edges and the deep-water boundary closed.
+	return x > (23.0 if bay else 9.0) - r or x < -(14.0 if pier else 9.0) + r
+
+
+func on_deck(p: Vector3) -> bool:
+	var q := p * deck
+	return q.z >= -7 and absf(q.x) <= 19
+
+
+# The highest drawn surface under a corridor point, baked from the section
+# meshes by godot/footing.gd. NAN outside the grid or in a build without it.
+func footing_y(s: float, lateral: float) -> float:
+	if footing.is_empty(): return NAN
+	var row := roundi((s - footing.start) / footing.step)
+	var col := roundi((lateral - footing.lateral) / footing.pitch)
+	if row < 0 or row >= footing.rows or col < 0 or col >= footing.width: return NAN
+	var width:=int(footing.width)
+	var index:=(row*width+col)*2
+	var mm: int = footing.samples.decode_s16(index)
+	# Ignore a one-sample expansion seam between raised slabs.
+	if col>0 and col+1<width and mm<0:
+		var lip:=mini(footing.samples.decode_s16(index-2),footing.samples.decode_s16(index+2))
+		if lip>=0: mm=lip
+	return NAN if mm == -32768 else mm * 0.001
+
+
+func floor_y(p: Vector3, hint: float) -> float:
+	if home.floor_at(p): return home.frame.origin.y
+	if on_deck(p):
+		return 0.019
+	var s := project(p, hint)
+	if absf(s - shop_s) < 16 and (p * shop).x > 14.7:
+		return 0.066
+	var x := (p * frame(s)).x
+	# Stand on the slab, kerb or shoulder that is drawn. The browser rules
+	# below remain the answer wherever they agree with it, and wherever no
+	# footing was baked. Comparisons with NAN are false, so they fall through.
+	var drawn := footing_y(s, x) + SOLE
+	if x < -7.0:
+		var sand := beach_y(s,x)
+		if is_finite(sand): return drawn if drawn > sand + FOOTING_TOLERANCE else sand
+	var rule := 0.019
+	if s > 15480 and absf(x) > 6.45 and absf(x) < 9 and not (x < 0 and absf(s - pier_s) < 24):
+		rule = 0.071
+	return drawn if absf(drawn - rule) > FOOTING_TOLERANCE else rule
+
+
+# Circle versus the same body rectangle used by traffic. Use a signed
+# distance so a previously overlapping save can back out of contact.
+func post_gap(car: Transform3D, post: Vector4) -> float:
+	var local := Vector3(post.x,0,post.y)*car
+	var q := Vector2(absf(local.x)-1.02,absf(local.z)-2.4)
+	return q.max(Vector2.ZERO).length()+minf(0.,maxf(q.x,q.y))-post.z
+
+
+func hits_post(car: Transform3D, previous = null) -> bool:
+	for post in posts:
+		var gap := post_gap(car,post)
+		if gap >= 0.: continue
+		if previous == null: return true
+		# An old save can place a shaft inside the car. Permit only
+		# outward motion, including along a flat side of the rectangle.
+		var old_gap := post_gap(previous,post)
+		if gap > old_gap: continue
+		var base := Vector3(post.x,0,post.y)
+		# Allow sub-millimetre roundoff along a flank only for an existing overlap.
+		if old_gap < 0. and gap >= old_gap - .0003 and car.origin.distance_squared_to(base) > previous.origin.distance_squared_to(base):
+			continue
+		return true
+	return false
+
+
+func body_clear(car: Transform3D, s: float, previous = null) -> bool:
+	if hits_post(car,previous): return false
+	for z in [0.0, 1.38, -1.38]:
+		if blocked(car.origin + car.basis.z * z, 1.02, s, false, Vector3.INF, false):
+			return false
+	return true
+
+
+func seat_at(pos: Vector3) -> Dictionary:
+	var p := pos * deck
+	var yaw: float = data.deck.yaw
+	if absf(p.x) >= 3.28 and absf(p.x) <= 4.4:
+		for row in data.deck.rows:
+			if absf(p.z - row) <= 1.61:
+				var side := signf(p.x)
+				var z: float = row + (0.61 if p.z > row else -0.61)
+				return {
+					"at": deck * Vector3(side * 4.94, 0, z),
+					"facing": yaw + side * PI / 2,
+					"cam": yaw + PI + side * 0.94
+				}
+	for a in data.deck.benches:
+		if p.x > a.x + 0.4 and p.x < a.x + 1.67 and absf(p.z - a.z) < 1.36:
+			var z: float = a.z + (0.61 if p.z > a.z else -0.61)
+			return {"at": deck * Vector3(a.x, 0, z), "facing": yaw + PI / 2, "cam": yaw + PI / 2}
+	for a in data.deck.tables:
+		for side in [-1, 1]:
+			var z: float = a.z + side * 1.12
+			if a.x > 0 and a.z == 209 and side < 0:
+				continue
+			if Vector2(p.x - a.x, p.z - z).length() < 1.22:
+				return {
+					"at": deck * Vector3(a.x, 0, z),
+					"facing": yaw + (PI if side < 0 else 0),
+					"cam": yaw + 1.48
+				}
+	p = pos * shop
+	if p.x >= 15 and p.x <= 16.62 and absf(p.z) <= 6.59:
+		for table in [-5.5, -2.8, 2.8, 5.5]:
+			var side := signf(p.z - table)
+			if table == 2.8 and side > 0:
+				continue  # Occupied by the Moonbucks regular.
+			var z: float = table + 0.87 * side
+			if Vector2(p.x - 16, p.z - z).length() < 1.12:
+				yaw = shop.basis.get_euler().y
+				return {
+					"at": shop * Vector3(16, 0.066, z),
+					"facing": yaw + (0 if side > 0 else PI),
+					"cam": yaw + PI / 2
+				}
+	return {}

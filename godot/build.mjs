@@ -1,0 +1,182 @@
+// The source checkout stays clean. The browser and standalone game in dist
+// are never touched by this optional native target.
+import {
+  mkdirSync,
+  cpSync,
+  readdirSync,
+  existsSync,
+  writeFileSync,
+  readFileSync,
+  statSync,
+  copyFileSync,
+} from 'node:fs'
+import { join, resolve } from 'node:path'
+import { execFileSync } from 'node:child_process'
+import assert from 'node:assert/strict'
+import { verifyEngine } from './engine.mjs'
+verifyEngine()
+
+const root = resolve(process.argv[2])
+assert(
+  !root.startsWith(process.cwd() + '/') && root !== process.cwd(),
+  'Use an output folder outside the checkout',
+)
+const out = join(root, 'MalibuOne'),
+  data = join(out, 'data')
+const cache = process.env.MALIBU_CACHE
+  ? resolve(process.env.MALIBU_CACHE)
+  : join(root, 'scenery')
+const run = (file, ...args) =>
+  execFileSync(process.execPath, ['godot/' + file + '.mjs', ...args], {
+    stdio: 'inherit',
+  })
+const exe = process.env.GODOT || 'godot'
+const version = execFileSync(exe, ['--version'], { encoding: 'utf8' }).trim()
+assert(version.startsWith('4.7.'), 'Use the tested Godot 4.7 series')
+if (existsSync(out) && !existsSync(join(out, 'malibu.generated')))
+  throw Error('Choose an empty output path')
+mkdirSync(data, { recursive: true })
+writeFileSync(join(out, 'malibu.generated'), version + '\n')
+cpSync('godot/malibu', out, {
+  recursive: true,
+  filter: (path) =>
+    !path.includes('/.godot/') &&
+    !path.endsWith('/.godot') &&
+    !path.endsWith('.uid'),
+})
+if (!process.env.MALIBU_CACHE) {
+  run('export', cache)
+  run('beach', cache)
+}
+for (const row of JSON.parse(readFileSync(join(cache, 'beaches.json')))) {
+  assert.equal(
+    statSync(join(cache, row.file)).size,
+    2 * row.width * (1 + 2 * (row.end - row.start)),
+  )
+  copyFileSync(join(cache, row.file), join(data, row.file))
+}
+const world = JSON.parse(readFileSync(join(cache, 'world.json')))
+assert(world.excludesPortraits, 'Rebuild scenery without MALIBU_CACHE to remove static portrait parts')
+assert.deepEqual(world.origin, [-15000, 0, -3000])
+const ids = new Set(world.parts.map((p) => p.id))
+assert.equal(ids.size, world.parts.length)
+for (let i = Math.floor(15100 / 288); i <= Math.floor(18000 / 288); i++)
+  assert(ids.has('r' + i), 'Missing road ' + i)
+for (const [k, v] of Object.entries(world.specs))
+  if (v.map) assert(existsSync(join(cache, v.map)), k)
+const cabin = JSON.parse(readFileSync(join(cache, 'cabin.json')))
+Object.assign(world.specs, cabin.specs)
+for (const id of [...ids, 'vehicle', 'traffic', 'cockpit']) {
+  const bytes = readFileSync(join(cache, id + '.glb'))
+  assert.equal(bytes.toString('ascii', 0, 4), 'glTF')
+  assert.equal(bytes.readUInt32LE(8), bytes.length)
+  const model = JSON.parse(
+    bytes.toString('utf8', 20, 20 + bytes.readUInt32LE(12)),
+  )
+  if (id === 'traffic') {
+    const body = model.nodes.find((node) => node.name === 'FleetBody')
+    assert(
+      body && model.meshes[body.mesh].primitives[0].attributes.TEXCOORD_0 != null,
+      'Scenery cache lacks traffic light IDs. Rebuild without MALIBU_CACHE.',
+    )
+  }
+  for (const m of model.materials) assert(world.specs[m.name], m.name)
+  // prepare_meshes rebuilds the sole glass surface. Reject incompatible
+  // exports before Godot can discard another primitive or reorder corners.
+  for (const mesh of model.meshes) {
+    for (const primitive of mesh.primitives) {
+      const material = model.materials[primitive.material]
+      if (world.specs[material?.name]?.kind !== 'glass') continue
+      assert.equal(mesh.primitives.length, 1, 'Multi-surface glazing in ' + id)
+      assert.equal(primitive.indices, undefined, 'Indexed glazing in ' + id)
+      assert.equal(primitive.mode ?? 4, 4, 'Expected glass triangles in ' + id)
+      assert.equal(model.accessors[primitive.attributes.POSITION].count % 6, 0, 'Incomplete glass quad in ' + id)
+    }
+  }
+  for (const a of model.accessors)
+    for (const n of [...(a.min ?? []), ...(a.max ?? [])])
+      assert(Number.isFinite(n), 'Invalid ' + id)
+}
+for (const file of readdirSync(cache)) {
+  if (!/^[\w-]+\.(glb|png|webp|json)$/.test(file)) continue
+  copyFileSync(
+    join(cache, file),
+    join(data, file.endsWith('.json') ? file : file + '.bin'),
+  )
+}
+execFileSync(
+  exe,
+  [
+    '--headless',
+    '--script',
+    resolve('godot/icon.gd'),
+    '--',
+    resolve('src/assets/compass.svg'),
+    out,
+  ],
+  { stdio: 'inherit' },
+)
+for (const scan of ['cotton_jersey','oak_wood_planks','japanese_cedar_planks'])
+  for (const map of ['diff','nor_gl']) {
+    const file = scan + '_' + map + '.webp'
+    copyFileSync(join('src/assets',file),join(data,file+'.bin'))
+  }
+for (const id of ['pier', 'gold', 'blue'])
+  copyFileSync(
+    'records/runs/engines/california-light/final/' + id + '.webp',
+    join(data, 'art_' + id + '.webp.bin'),
+  )
+run('apron', out)
+run('facade', out)
+run('architecture', out)
+run('views', data)
+run('pacific', data, out)
+run('route', join(data, 'route.json'))
+// Walkers stand on the drawn slab, kerb and shoulder. See godot/footing.gd.
+execFileSync(
+  exe,
+  ['--headless', '--path', out, '--script', resolve('godot/footing.gd'), '--', data],
+  { stdio: 'inherit' },
+)
+assert(existsSync(join(data, 'footing.bin')), 'Footing bake failed')
+run('people', data)
+run('music', data)
+const notices = [
+  'DATA.md',
+  'godot/malibu/addons/anka_world/LICENSE',
+  'src/assets/rocketbox/LICENSE.md',
+  'node_modules/three/LICENSE',
+  'lab/engines/web/public/GODOT.txt',
+]
+  .map((f) => readFileSync(f, 'utf8'))
+  .join('\n\n')
+writeFileSync(join(data, 'NOTICES.txt'), notices)
+writeFileSync(join(root, 'NOTICES.txt'), notices)
+console.log(
+  out,
+  world.parts.length,
+  'sections',
+  readdirSync(data, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .reduce((n, entry) => n + statSync(join(entry.parentPath, entry.name)).size, 0),
+  'bytes',
+)
+if (process.env.MAC_EXPORT === '1') {
+  const template = process.env.MAC_TEMPLATE
+  if (template) {
+    const preset = join(out, 'export_presets.cfg')
+    writeFileSync(
+      preset,
+      readFileSync(preset, 'utf8').replace(
+        'custom_template/release=""',
+        'custom_template/release=' + JSON.stringify(resolve(template)),
+      ),
+    )
+  }
+  const godot = (...args) =>
+    execFileSync(exe, ['--headless', '--path', out, ...args], {
+      stdio: 'inherit',
+    })
+  godot('--import')
+  godot('--export-release', 'macOS', join(root, 'MalibuOne.zip'))
+}

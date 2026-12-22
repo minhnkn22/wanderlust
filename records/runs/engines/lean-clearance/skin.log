@@ -1,0 +1,8 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+pf border=30 poses=18513 peak 3 degree step=0.03560458496213 peak 0.05 rad pitch step=0.0300897359848
+pf exit=false peak withdrawal step=0.03808027133346
+pf exit=true peak withdrawal step=0.03811601921916
+pm border=24 poses=18513 peak 3 degree step=0.03558834642172 peak 0.05 rad pitch step=0.03015627153218
+pm exit=false peak withdrawal step=0.03806379809976
+pm exit=true peak withdrawal step=0.03812544047832

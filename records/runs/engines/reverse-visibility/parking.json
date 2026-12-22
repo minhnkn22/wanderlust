@@ -1,0 +1,276 @@
+{
+  "pier-active": {
+    "draw_calls": [
+      4540,
+      4540,
+      4529,
+      5390,
+      4206,
+      4069,
+      4006,
+      4865,
+      3994,
+      3991,
+      3986,
+      4853
+    ],
+    "requests": 3
+  },
+  "pier-cut": {
+    "angle": 0.253338898608072,
+    "calls": 4839,
+    "gear": "R",
+    "mirror_error_ratio": 0.091,
+    "offset_m": [
+      -0.146,
+      -0.357,
+      -0.667
+    ],
+    "primitives": 7945079,
+    "station": 17698.4261237334
+  },
+  "pier-drive": {
+    "angle": 0.000322258906868782,
+    "calls": 3996,
+    "gear": "D",
+    "primitives": 5938132,
+    "station": 17698.5404125337
+  },
+  "pier-exterior": {
+    "draw_calls": [
+      1472,
+      1472,
+      1472,
+      1472,
+      1472,
+      1472,
+      1472,
+      1472,
+      1472,
+      1472,
+      1472,
+      1472
+    ],
+    "requests": 0
+  },
+  "pier-forward": {
+    "draw_calls": [
+      4013,
+      3997,
+      4004,
+      4122,
+      4408,
+      4518,
+      4530,
+      4554,
+      4538,
+      4539,
+      4555,
+      4532
+    ],
+    "requests": 0
+  },
+  "pier-left": {
+    "angle": 0.2973623593767,
+    "calls": 4846,
+    "gear": "R",
+    "mirror_error_ratio": 0.09,
+    "offset_m": [
+      -0.173,
+      -0.425,
+      -0.799
+    ],
+    "primitives": 7953241,
+    "station": 17697.9981975508
+  },
+  "pier-map": {
+    "angle": 0.0,
+    "calls": 4545,
+    "gear": "P",
+    "primitives": 7121124,
+    "station": 17698.0
+  },
+  "pier-pedal": {
+    "angle": -0.000000424967391045869,
+    "calls": 5402,
+    "gear": "R",
+    "mirror_error_ratio": 0.094,
+    "offset_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "primitives": 9152652,
+    "station": 17698.4808941656
+  },
+  "pier-return": {
+    "angle": 0.0,
+    "calls": 4016,
+    "gear": "D",
+    "primitives": 6072976,
+    "station": 17698.0
+  },
+  "pier-right": {
+    "angle": -0.188014410262907,
+    "calls": 4849,
+    "gear": "R",
+    "mirror_error_ratio": 0.09,
+    "offset_m": [
+      0.107,
+      0.26,
+      0.483
+    ],
+    "primitives": 7967735,
+    "station": 17697.9981975508
+  },
+  "pier-straight": {
+    "angle": 0.0,
+    "calls": 5412,
+    "gear": "R",
+    "mirror_error_ratio": 0.09,
+    "offset_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "primitives": 9121412,
+    "station": 17698.0
+  },
+  "shop-active": {
+    "draw_calls": [
+      6674,
+      6646,
+      6625,
+      8190,
+      5884,
+      5567,
+      5437,
+      6962,
+      5360,
+      5358,
+      5357,
+      6952
+    ],
+    "requests": 3
+  },
+  "shop-cut": {
+    "angle": 0.253338898608164,
+    "calls": 6952,
+    "gear": "R",
+    "mirror_error_ratio": 0.059,
+    "offset_m": [
+      -0.146,
+      -0.357,
+      -0.667
+    ],
+    "primitives": 10883533,
+    "station": 15444.4278140791
+  },
+  "shop-drive": {
+    "angle": 0.000322258906869206,
+    "calls": 5373,
+    "gear": "D",
+    "primitives": 8296665,
+    "station": 15444.5421569497
+  },
+  "shop-exterior": {
+    "draw_calls": [
+      1780,
+      1780,
+      1780,
+      1780,
+      1780,
+      1780,
+      1780,
+      1780,
+      1780,
+      1780,
+      1780,
+      1780
+    ],
+    "requests": 0
+  },
+  "shop-forward": {
+    "draw_calls": [
+      5387,
+      5365,
+      5403,
+      5670,
+      6540,
+      6601,
+      6617,
+      6655,
+      6637,
+      6651,
+      6679,
+      6663
+    ],
+    "requests": 0
+  },
+  "shop-left": {
+    "angle": 0.2973623593767,
+    "calls": 6939,
+    "gear": "R",
+    "mirror_error_ratio": 0.061,
+    "offset_m": [
+      -0.173,
+      -0.425,
+      -0.799
+    ],
+    "primitives": 10831285,
+    "station": 15443.9999600669
+  },
+  "shop-map": {
+    "angle": 0.0,
+    "calls": 6701,
+    "gear": "P",
+    "primitives": 9043579,
+    "station": 15444.0
+  },
+  "shop-pedal": {
+    "angle": -0.000000424967391045888,
+    "calls": 8228,
+    "gear": "R",
+    "mirror_error_ratio": 0.058,
+    "offset_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "primitives": 11593700,
+    "station": 15444.482502272
+  },
+  "shop-return": {
+    "angle": 0.0,
+    "calls": 5383,
+    "gear": "D",
+    "primitives": 8265301,
+    "station": 15444.0
+  },
+  "shop-right": {
+    "angle": -0.188014410262907,
+    "calls": 6944,
+    "gear": "R",
+    "mirror_error_ratio": 0.06,
+    "offset_m": [
+      0.107,
+      0.26,
+      0.483
+    ],
+    "primitives": 10831385,
+    "station": 15443.9999600669
+  },
+  "shop-straight": {
+    "angle": 0.0,
+    "calls": 8281,
+    "gear": "R",
+    "mirror_error_ratio": 0.061,
+    "offset_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "primitives": 11638234,
+    "station": 15444.0
+  }
+}

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { along } from './coast'
-import { nearestStop } from './serviceLayout.js'
+import { nearestStop, chargerZ } from './serviceLayout.js'
 import { localAt } from './boarding.js'
 
 // A lead runs from the nearest pedestal to the vehicle's actual socket.
@@ -54,7 +54,7 @@ export function chargingLead(scene, stationAt = along) {
     const a = stationAt(nearestStop(car.s))
     const start = bay
       ? new T.Vector3(bay.x + 0.19, 1.38, bay.z)
-      : [-3.05, 3.05]
+      : [-chargerZ, chargerZ]
           .map((z) => at(a, 10.63, 1.57, z))
           .sort(
             (x, y) => x.distanceToSquared(port) - y.distanceToSquared(port),

@@ -1,4 +1,435 @@
 # Wanderlust development log
+## Landing the stack · 22 December 2026
+
+The owner approved consolidating both draft stacks. Atum World #9 merged to engine main with its history intact, so the pinned revision c0286f0 is now reachable from origin/main and `node godot/engine.mjs landed ../anka-world` passes. The Wanderlust stack was linear, so #51 carries every earlier layer plus the public CI workflow from #29. The superseded drafts close without separate merges. gitleaks scanned both unmerged histories with no findings.
+
+Landing is not a release. No app was installed or published. The Balanced Metal timeouts, the opt-in twilight curve and the missing package for the renamed pin remain open. Fable reached 99% of its weekly quota, so the owner approved Opus as visual lead, with Astra reviewing each assembled batch.
+
+Local regression on the merged tree: 115 of 124 `npm test` commands passed in three parallel lanes. The other nine need a Playwright browser that this Mac has never had, so they had not guarded any layer of the stack. The first one ran for nine minutes under heavy swap without finishing. CI now runs all nine as parallel jobs on free hosted Linux runners.
+
+Next: test M3 on the 16 GB MacBook Air, then fix the black parked mirror and the blocky sky above the pier. After that improve bounced light and materials at the café, and bring people forward.
+
+## Atum World · 22 December 2026
+
+[Atum World](docs/atum-world.md) is the physical simulation foundation for Atum. The GitHub repository retained its ID and owner. Its local folder and Godot resource namespace remain unchanged. The candidate pin in godot/atum-world.lock.json is c0286f0 on feat/atum-world. It had not landed on engine main at that point. Standalone and offline pin tests passed. No engine runtime or save data changed.
+
+Every meaningful improvement should become reusable wherever physically appropriate. Use the [shared playbook](https://github.com/anka-ventures-labs/atum-world/blob/c0286f04853ca6a75b6ea1ab93e09b2777006bf9/PLAYBOOK.md). Record upstream work or a local reason and extraction trigger each cycle. This pass returns a manual world-building and contribution workflow. The pack validation evidence stays local to the game.
+
+The renamed pin has not been packaged. The [signed Mac recheck](records/runs/engines/window-light/atum-recheck.log) passed both architecture sets and Cinematic on the existing window-light package. Balanced still reported Metal timeouts. Keep the twilight experiment opt-in. Next compare repeated same-profile controls before interpreting pixel variance. No scale-out before the owner assesses the complete Malibu slice.
+## Moving dusk · 22 December 2026
+
+Both 489-frame runs finished without Metal errors. The exact night control failed in 16 moving frames. The largest single-channel difference was 3/255. Peak frame-to-frame luma changes did not improve on foot or in the car. Keep the existing lighting default. Repeat the same profile twice to isolate render variance before attributing tiny differences to the curve. See [motion evidence](records/runs/engines/dusk-study/README.md) and [reuse boundaries](docs/atum-world.md). Signed package checks remain separate.
+## Fixed dusk comparison · 22 December 2026
+
+The [Metal study](docs/godot-dusk.md) measured a 24% smaller peak six-minute fall at one house, partly through earlier darkening. Day and night controls matched exactly. Five offline tests passed. Nine Metal fence timeouts invalidated the separate moving baseline, so the trial motion capture did not run. Keep the original lighting. Repeat package and motion checks under lower load before approval.
+
+## Paired dusk capture checks · 22 December 2026
+
+Use the [matched dusk procedure](docs/godot-dusk.md) on a quiet Mac. Regenerate both reports to record the lighting profile and camera direction. Five offline validation tests passed and the headless clock check passed. The retained fixed-clock walk was rejected at frame zero (18.3 instead of 18.2). The 489-frame comparison is still outstanding. No change to gameplay or default lighting.
+
+## M3 twilight experiment · 22 December 2026
+
+The [dusk study](docs/godot-dusk.md) traced the rapid fall to both modelled twilight and the ambient blend. Anka World 8e95533 retains the existing default. Use `--twilight-study` after the Godot argument separator to try the new response. The standalone suite, two-region CPU sweep and four headless visual_light runs passed on the staged project, testing both curves with and without Economy. The intentional legacy water fallback warning appeared in each. No new Metal or package result. Repeat the window light validation under lower load, then compare both twilight curves in motion before choosing a default.
+
+Independent review found no blocking issue for an opt-in study. Both directions of the endpoint assertion passed across 1,338 samples. The architecture harness now supports `--advance-dusk` and passed `--verify-dusk` headless. The matched GPU comparison remains open.
+
+## Initial M3 dusk hand-over study · 22 December 2026
+
+Asked whether the measured fall of the picture from 79 to 52 between 18.2 and 18.3 is a discontinuity, physics or an art curve, on CPU only while the Mac was swapping. [Findings and candidate](docs/godot-dusk.md), [evidence](records/runs/engines/dusk-study/README.md).
+
+Decisions: diagnose with the real rig headless instead of a port, so the test cannot drift from the code. Keep the old hand-over as profile value 1 and the addon default, so existing profiles are untouched and Metal can compare both. Change only the hand-over, not the sky, sun or exposure. Leave the uneven sample-to-sample fall of the model sky alone, because its fix belongs in the GPU table as well. Prototype in the vendored addon only; `~/anka-world` untouched.
+
+Verified: `anka_dusk` 26 checks in two regions, `anka_lighting` unchanged and passing, two deliberate faults caught. Not verified: any rendered frame, the native suite, `visual_light`, the build, `npm test`. `node godot/engine.mjs` fails by design. The twilight illuminance reference was not traced to a publisher. Committed locally only. Next: the Metal checks listed in the note.
+
+## M3 window lighting validation · 22 December 2026
+
+The [street lighting build](docs/godot-window-light.md) uses Anka World e68e5ea. Review found dim red-biased emission. The corrected sRGB conversion passed the warm Metal fixture and engine CI. [Package results](records/runs/engines/window-light/assembly.log) include 15 valid enabled views. Hold for isolated validation. Different control frames came back black on repeat, Metal reported a fence timeout and the traffic matrix ran out of time. Heavy swap activity coincided with these failures. Cause unknown. Recheck under lower load before more visual work. No laptop installation or release.
+
+## Initial window light experiment · 22 December 2026
+
+An audit of 108 offscreen Metal frames of the signed-off architecture build, on foot and from the road from 14:00 to 21:00, chose one defect: lit rooms lit nothing while shadowless entrance lights leaked through plinths, fins and planting. [Window light](docs/godot-window-light.md) adds `window_light.gd` to the vendored architecture module and a `shadow_range` to the entrance lights. The adapter passes the room seed the glass shader already uses, so the street is lit by exactly the windows that glow. Energy is the measured pane radiance times area over π, checked on Metal against the form factor of a rectangle within 14 %.
+
+Decisions: a cosine lobe instead of the engine's rectangle light, which cost about ten times as much per lit pixel; no shadows from window light, whose maps were redrawn every frame at about 9 ms; cached omni shadows for entrances, which cost nothing measurable. The first build read the baked pane colour and lit the street from dark windows, which the adapter test now guards.
+
+Verified: day views identical, the switch identical in 24 views, no added step in 164 moving frames, costs in [cost.md](records/runs/engines/window-light/cost.md), two recipes 680 m apart plus a moved and turned fixture, six deliberate faults caught, native suite and build exit 0. Not verified: nine browser steps that need an uninstalled Playwright browser, the signed package, the six-view study, other hardware, shimmer at display rate. Committed locally only. Next: upstream the three addon files, refresh the pin, re-run `godot/architecture.mjs` on the generated project, then judge soffit tint and shadow edges on the laptop.
+
+## M3 built environment · 22 December 2026
+
+[Architecture](docs/godot-architecture-detail.md) is assembled with the weather shelter and Anka World aff3cc0. The native build derived 9,164 framed openings from 9,179 panes, with the 15 already cased pier windows excluded. Street-level detailing is visual only.
+
+The signed Mac package passed [file and render checks](records/runs/engines/architecture-detail/check-package.log). The full native suite exited 0. Cinematic and Balanced each produced 18 verified frames across six views. [Roof trials](docs/street-shelter.md) passed on M2 Metal. The MacBook install remains on M2 lighting. Check thin frames in motion and doorway transitions on the laptop before judging street realism. The façade dimensions are inferred and the entry lamps do not cast shadows.
+
+## Beach surface · 22 December 2026
+
+[Beach pass](docs/godot-beach.md) integrates Anka World 7348f33 with the two beach approaches, tide deposits and pose-driven footprints. The new texture relief affects light, not collision geometry. Review the low-sun grade and motion in play.
+## M3 beach approaches · 22 December 2026
+
+[Beach step camera](docs/beach-steps.md) is staged on feat/beach-ground. The assembled signed export passed 45 captures and the cinematic study passed 18 frames. Footprint pixel controls passed for both avatars. The 24 camera paths and five adjacent focused checks passed headlessly.
+
+## M3 near vegetation · 22 December 2026
+
+[Vegetation pass](docs/godot-vegetation.md) uses Anka World 0abf186 after the slope culling correction. The signed export passed all 15 captures with plant and exclusion mask counts. Both study tiers passed 18 samples. The first build at a 0.5 m step on the driving pass cost 2.33 ms extra per unpresented frame. The main open issues are the transition to distant cards, cost in motion and lack of interaction with feet or tyres. No expansion.
+## M3 · Malibu environment · 21 December 2026
+
+[Lighting and landscape](docs/godot-environment-art.md) integrates Anka World 1480c48 and the [six-location study](docs/m3-environment-study.md) on top of the crossing fix. The signed Mac app passed all 15 standard captures offscreen. 48 native checks, 18 matched views, 18 balanced samples and the rendered pier stop passed. Shrubs and hills are the biggest change. Beach detail, thin walls, contact for people and moving transitions remain open. No map expansion.
+
+## Crossing contact · 21 December 2026
+
+[Crossing supports](docs/crossing-contact.md) now block cars and pedestrians using the original sign placement. All 45 native entries passed, including 80 assisted arrivals and the crossing replay. Regenerate native route data before the M3 package and recheck the rendered reverse and pier approach.
+## Atmospheric lighting · 21 December 2026
+
+[M2](docs/godot-photoreal-light.md) adopts the Anka World atmosphere candidate, native AgX, shared sky and water lighting and relit cloud panoramas. Keep the engine and game draft stack in dependency order. Browser appearance is historical only. 44 native checks, sampled drive and direct shadow control passed. First packaged coast frame was black. Three clean repeats and 120 transition frames passed. Cause unknown. Use verify_views.py for every capture. Historical bench contrast and ridge visibility checks remain open.
+
+## Engine landing order · 21 December 2026
+
+[Integration guide](docs/atum-world.md#candidate-pins-and-landing-order). Anka World is a published candidate. Land the engine before integrating the game into main. Verify ancestry after fetch and refresh the game pin after a squash or rebase. The existing signed M1 trial predates the license heading change.
+
+## Native foundation · 21 December 2026
+
+[Anka World](docs/atum-world.md) is the shared Godot engine. Develop reusable systems upstream and pin tested revisions in each game. Malibu is the proving ground. Target AAA photorealism against reality in motion. Preserve Three.js as historical work and an independent playable edition. Its appearance and implementation are not acceptance criteria.
+
+## Exterior optics · 21 December 2026
+
+[Vehicle finish](docs/godot-coachwork.md) restores the roof, rear tint, moving door optics and paint. Runtime aa1226e passed 43 native checks, seven Metal poses on both cache formats and 15 packaged views. Local reflections and the recorded pier lamp collision remain open.
+
+## Parking geometry · 21 December 2026
+
+[Manual arcs](docs/godot-parking-arc.md) anchor low-speed turns at the rear axle and roll tyres along separate paths. Runtime 738d32c also fixes handbrake stop creep and passed 15 exported views. Both baseline and candidate drive through the pier lamp on a tight reverse. The next step is street fixture collision from shared placement data. Compare parking feel on hardware before expanding.
+
+## Road wheels · 21 December 2026
+
+[Wheel rendering](docs/godot-tyres.md) follows the simulated turn, uses both rolling radii and keeps tyre shadows on the ground. Runtime 8017dbc passed 41 native entries, six wheel views, the assisted pier arrival and 15 packaged views. Independent review prompted a steering limit at assisted stops. Manual driving feel still requires owner assessment.
+
+## Third playtest · 21 December 2026
+
+[Grounded motion](docs/grounded-motion.md) covers the slab edge, separate leg support, depleted Shift, door movement and daylight street shading. Runtime 5ebb092 passed 40 native checks, eight crossing trials and 15 packaged views. The reviewed heel hover was corrected and the replacement app verified on the laptop. Keep the previous app for comparison. Continuous contact and final motion quality still need playtesting.
+
+## Second playtest follow-up · 21 December 2026
+
+[Player contact](docs/player-contact.md) covers personal space, short stopping distance, kerb camera smoothing, assisted roadside guardrail and parked-car jumps, and precise lighting control. The signed build and film are in `~/Wanderlust-native/Contact-171b3ca`. O opens the clock and rain panel. The separate 171b3ca app and its game data were verified on the MacBook Air. Fable identified pier gridlock on extended play. The correction passed 30 minutes at both 30 and 60 Hz, with eight walkers making 11 to 13 turns each. Ask the owner for a hands-on retest. Keep the 90-minute sweep focused on the current slice. Further work includes authored vault poses, traffic-aware landing rechecks, wheel contact, visual depth and eliminating stalls.
+
+## MacBook playtest follow-up · 21 December 2026
+
+[Motion and contact changes](docs/godot-motion-feel.md#integrated-playtest--c6889d3) and the [reality-source adapter](docs/reality-sources.md) are assembled at c6889d3. All 36 native checks passed on the new export. The reviewed parallel-kerb fix is included. Camera, ground and timing changes need hands-on feedback. Keep the 90-minute sweep focused on the existing slice. Prioritize tyre contact against the actual drawn surfaces, full-speed stride timing, low obstacles, frame stalls and material realism. The next evaluation is a playtest, not a scale-out decision. Keep personal screenshots out of the repository.
+
+## Golden slice playtest · motion, contact and light · 21 December 2026
+
+A hands-on pass after the MacBook Air report on Studio-627598e. Reproduced on the Mac mini M2 with real key events at capped frame rates rather than fixed 60 Hz samples: 20 clip changes in 1.9 s of steady walking at 55 fps, run speed between 3.98 and 8.03 m/s frame to frame, a 3.14 rad turn in one frame, and a rigid car that stopped dead from 34 m/s on the kerb line. The orange pool was 86 additive lamp washes exported without a blend mode. The sunk feet were a 7.1 cm rule under a 10.4 cm slab, and up to 21 cm on the ocean sidewalk.
+
+Review follow-up on Godot 4.7.2. At station 15120.1, offset 7.98 m and 24 m/s, the forward dot rounded to 1.000000119 on a parallel graze. The resulting negative square root made speed and suspension non-finite. Clamp the dot to [−1, 1] before calculating contact loss. The new case in the headless locomotion suite failed before the fix and the suite passed afterwards.
+
+Fixed in shared modules: `stride.gd` and `chassis.gd` port the browser's own constants, `Game.advance` replaces the physics tick, `godot/footing.gd` bakes the drawn walking surface at build time, and lamp washes are additive and night-only. After: no clip change in steady walking, run spread 0.0003, 0.133 rad a frame, jump 0.41 m standing and 0.52 m running with a crouch and tuck, a 7° kerb graze costs about 6% of speed. 1,500 probed foot positions: none under the drawn surface. `node godot/check.mjs` passed in full with `locomotion`, `avatars`, `lamp_glow` and `footing` added. Decisions, limits, real-photo proxies and unresolved items are in [the pass notes](docs/godot-motion-feel.md); evidence in `records/runs/engines/golden-slice-motion`.
+
+Not done: car ride height on drawn ground, collision for low objects, the launch hitch, a matched browser capture, any review of driving footage. Not pushed, at the coordinator's instruction.
+
+## A Day in Malibu · Carbon Beach Studio · 21 December
+
+[Home preview 627598e](docs/beachfront-home.md) lives in `~/Wanderlust-native/Studio-627598e`. Use 6 for a fresh morning or park at The dune trail and walk in. The furnished apartment uses real connected terrain, a working bathroom mirror, automatic entry, switches and two usable seats. Kitchen, shower, WC and sleep actions update state immediately. The native suite and cross-process home saves passed. Opus cleared the runtime. There was a Metal timeout on the wet drive. Prioritize continuous frame pacing, smoother entry and physical routines. Continue the active 90-minute sweep against the [golden slice brief](docs/golden-slice.md), preserving the working browser edition.
+
+## Active direction · 21 December 2026 · Human Presence
+
+The owner resumed the 90-minute T3 sweep at 11:06 ICT. This supersedes the earlier pause notes. Follow [the golden slice brief](docs/golden-slice.md) until Malibu is ready for owner evaluation. Prove reusable foundation changes in real play. Preserve the browser edition and separate saves. No automatic expansion, merge or public deployment.
+
+[Human Presence](docs/human-presence.md) at 27ab494 removes frozen portrait fragments, adds near-field expressions and reuses the existing actor assets. The Mac package, comparison gallery and fixed-step film are in `~/Wanderlust-native/Presence-27ab494`. Rebuild old scenery caches. The 31 native checks passed. Opus approved the runtime. The follow-up narrows the scenery filter. See the [off-axis gaze limits](docs/human-presence.md#independent-review--21-december). Continue with human motion, framing and performance in ordinary gameplay. The remaining notes below are historical.
+
+## California Light · 21 December 2026
+
+[Preview 9ed699d](docs/california-light.md) adds marine mist, cloud movement and a shared solar response on water, sky and shore. L now includes dawn, sunset and blue hour. Shift+L retains the cabin lean. All 30 native checks, 15 packaged captures and both shoreline motion checks passed. Opus found no blocking issues. The 18-second film, matched gallery and app are in `~/Wanderlust-native/CaliforniaLight-9ed699d`. The wet drive reached the pier with six pauses over 100 ms. No automatic sweep or public deployment.
+
+## Living Coast · 21 December 2026
+
+[Native preview e1b9f45](docs/living-coast.md) adds wind, rain on rock, less uniform sand and temporary sandal marks. Both beach approaches passed from the car. All 30 native checks passed. The signed Mac build and 16-second film are in `~/Wanderlust-native/LivingCoast-e1b9f45`. Opus reviewed 5cfc606 before the sandal and distance reset refinements. The latest wet drive reached the pier with two gaps over 100 ms. Continue profiling before claiming smooth performance. The automatic sweep stays paused.
+
+## Coastal architecture · 21 December 2026
+
+[Native preview bc8a80e](docs/native-architecture.md) adds continuous views through grouped window panes, curtains, glazing and stucco. Reused existing panoramas, scans and layouts. The [import change](docs/native-import-memory.md) cuts temporary allocations. The native suite and packaged captures passed. A 532 ms wet-drive stall remains. Local build in `~/Wanderlust-native/Architecture-bc8a80e`. Opus approved d739d38 with no blocking findings. The follow-up adds build-time glazing validation and a three-box regression. Keep the sweep paused and the existing editions intact.
+
+## 20 December · Native material and light pass
+
+Retained existing surveys, motion and saves. Added weather response to asphalt, paint and concrete, surface detail on walls, foliage transmission, wet strand highlights and indirect lighting. Rendered 15 Metal views and checked material bindings and both lighting modes. See [limits and reproduction](docs/native-light.md).
+
+## 20 December · Driver glass fit
+
+Integrated the cabin-only pane extension. The [geometry checks](docs/godot-glass-clearance.md#assembly-checkpoint) covered 67,728 projected pixels with zero predicted trim conflicts. Both window directions and eight withdrawal cases passed. Combined Metal and review remain open.
+
+## 20 December · Owner requests at 17:00 ICT
+
+The 02d517f local package and web assets passed verification. Started [driver window clearance](docs/godot-visual-parity.md#driver-window-clearance). The expanded baseline passed both drivers at two stops. No runtime or player data changes. See [remaining gaps](HANDOFF.md).
+
+## 20 December · Cabin rain package
+
+Opus cleared 02d517f. The [combined tests](docs/godot-cabin-rain.md#assembled-cabin-rain--02d517f) covered all six additional panes, the front sweep, accumulated travel, 15 packaged captures and driver exits. The wet trip reached the pier with three gaps over 100 ms, worst 584 ms. No browser or save changes.
+
+## 20 December · Owner requests at 15:30 ICT
+
+Verified the c38abf1 archive, signature, 15-view report and private release files. Started [cabin rain and motion](docs/godot-visual-parity.md#cabin-glass-in-motion). The travel calculation passed a ten-minute simulation and both wiper suites. Shader integration, Metal and review remain open. No new package or profile changes. See [remaining requests](HANDOFF.md).
+
+## 20 December · Wet windshield package
+
+Integrated the exterior rig with the refracting pane. Opus cleared 6b606fb. Expanded depth protection to 8 cm and reran all native gates, including the [wet drive and pixel checks](docs/godot-rain-glass.md#combined-package--c38abf1). Both sites passed the exterior sweep and return comparisons. The 435 ms pause is unresolved. No browser release or save changes.
+
+## 20 December · Windshield refraction checkpoint
+
+Integrated c005d5a. The [repeated two-stop Metal checks](docs/godot-rain-glass.md#coordinator-rerun) passed. Median wet frame intervals increased by about 0.8 ms. Exterior motion and assembled validation remain open. No release or save changes.
+
+## 20 December · Owner requests at 14:00 ICT
+
+Verified the signed 15ac1fa build and browser assets. Began the [wet-weather pass](docs/godot-visual-parity.md#wet-weather-comparison). The timing script passed syntax only. No new runtime, package or save changes. The [backlog](HANDOFF.md) tracks remaining gaps.
+
+## 20 December · Ridge visibility package
+
+Integrated the road clearance and per-fragment depth change. The [assembled evidence](docs/godot-ridge-visibility.md#combined-mac-comparison--15ac1fa) covers independent review, all 15 app views, ordinary and tagged turns, surf, and dry arrival. One 540 ms stall remains unexplained. No browser release or profile changes.
+
+## 20 December · Owner requests at 12:30 ICT
+
+The [ridge follow-up](docs/godot-coastal-depth.md#ridge-visibility-follow-up) preserves all indexed geometry and adds the road offset for visibility work. The current release is unchanged. See the [backlog](HANDOFF.md) for remaining parity gaps.
+
+## 20 December · Coastal depth package
+
+Opus cleared 1306c08. The [native comparison](docs/godot-coastal-depth.md#combined-coastal-package--1306c08) passed 15 captures, both surf checks, native regression and pier arrival. The real-time run had a lower p95 but a higher worst frame than the previous build. Recorded the additive fill and possible far-object occlusion. No browser or save changes.
+
+## 20 December · Ridge depth checkpoint
+
+Integrated af8918b and registered the Pacific survey check. The [coordinator rerun](docs/godot-coastal-depth.md#coordinator-rerun) reproduced both coastal improvements and surf motion. No package, browser or save changes.
+
+## 20 December · Owner requests at 11:00 ICT
+
+Visual parity remains partial. The 8fe2a3a comparison and private web entry passed rechecks. Started [coastal depth](docs/godot-visual-parity.md#coastal-depth) with separate near and distant sample regions. Preserved the existing report output and verified all 15 baseline views. No runtime or player data changes. The [backlog](HANDOFF.md) tracks stalled work.
+
+## 20 December · Pier thread trace
+
+Matched [crew entry intervals and Godot stack samples](docs/godot-crew-activation.md#one-traced-wet-drive) to swap and file-backed faults on one thread. The single instrumented wet drive reached the pier with two Metal fence timeouts. Earlier pauses remain unattributed. No runtime or package change.
+
+## 20 December · Pier resident activation
+
+Retained [the investigation](docs/godot-crew-activation.md) and registered both entry scenarios. The expanded native suite passed with matching poses. Thread waits remain unattributed. The signed game, browser and saves are unchanged.
+
+## 20 December · Night driver and mirror package
+
+Opus cleared 8fe2a3a. The [assembled comparison](docs/godot-driver-light.md#combined-mac-package--8fe2a3a) includes the signed app, native suite, 15 captures, both drivers and 12 mirror cases. Repaired outdated timing hooks. The wet run reached the pier with three pauses over 100 ms, two during crew updates. The browser and save formats are unchanged.
+
+## 20 December · Driver lighting checkpoint
+
+Integrated ea02181 and added standard light and character layer checks. The [driver trial](docs/godot-driver-light.md) measured night hand brightness of 58.8 against 60.7 in the browser. Outer fingers remain warm. The previous package and browser remain unchanged until combined verification and review.
+
+## 20 December · Owner requests at 09:30 ICT
+
+The visual port remains partial. Verified the b42c824 app and web release, retained the other 13 native frames and reproduced the report and gallery. [Night detail](docs/godot-visual-parity.md#night-detail) is next, targeting the hands and mirror reflections. The [backlog](HANDOFF.md) records the remaining visual and gameplay gaps. No release or profile change.
+
+## 20 December · Cabin lighting package
+
+Assembled mirror glass and cabin lighting at b42c824. [Comparison and timing](docs/godot-interior-light.md#combined-package--b42c824) cover the independent review, app signature, 15 views, rendered mirror and exit checks, two reverse runs and the sampled trip. The night maximum was 391 ms. The updated exit test cleaned up without the initial warning. No browser release or profile changes.
+
+## 20 December · Partial mirror visibility
+
+Integrated 838d605 on the cabin lighting branch. The [isolated assembly rerun](records/runs/engines/mirror-glass/assembly.log) confirmed five updates over twelve frames for six partial views with at most one normal refresh each frame. The original cabin optics check passed. Combined Metal verification and review await the interior lighting change. No package or browser changes.
+
+## 20 December · Owner requests at 08:00 ICT
+
+Visual parity is partial. Verified the signed c31f636 Mac build and private browser files. Started the [interior and mirror pass](docs/godot-visual-parity.md#cabin-follow-up) and added an explicit prior-build option to the gallery and measurement tool. The default report remains identical. No player data or runtime changes this sweep. See the [backlog](HANDOFF.md) for stalled work.
+
+## 20 December · Visual comparison package
+
+Integrated the canopy and cockpit pass, then refreshed the actual source maps twice. Opus cleared ef2b322 with three nonblocking observations. Corrected V orientation, kept vehicle lights active during arm withdrawal and added the tests to the standard runner. The [final c31f636 comparison](docs/godot-visual-parity.md#packaged-results) includes all 15 native frames, six matched reference pairs and four moving reverse trials. The browser game and save formats are unchanged.
+
+## 20 December · Native lighting and terrain
+
+Integrated browser terrain layers, lighting and vehicle lamps. [Metal comparison](docs/godot-visual-parity.md#lighting-and-terrain-trial) covers six fixed poses. The instrument light now follows day and night and only affects cabin geometry in driver view. Material integration and final performance checks remain open.
+
+## 20 December · Visual parity baseline
+
+Retained all 15 nonblank pre-change frames, added a previous-native option to the comparison gallery and checked six browser pairs. Began porting the missing projected low beam and interior bounce. [Verification and remaining gaps](docs/godot-visual-parity.md) include the dark cabin and overly bright apron. This is a source checkpoint only.
+
+## 20 December · Offline music package
+
+Integrated 7b69ff4 with the controls and registered the music bake and tests. Opus cleared 6f45de0. [Mac verification](docs/godot-music-controls.md#mac-comparison-at-6f45de0) includes the full native suite, exported pack stereo checks and the repeat gallery. Three black first-run captures, Metal fence timeouts and stalls remain unresolved. The web release and trip format are unchanged.
+
+## 20 December · Cabin controls checkpoint
+
+Integrated the input and dashboard portion of 6433503. The key-event and mirror tests passed at both sites. [Playback verification](docs/godot-music-controls.md#integration-checkpoint) awaits the audio node. No browser or release changes.
+
+## 20 December · Owner requests at 06:30 ICT
+
+The zero-loss port remains partial. The reverse visibility work is built locally and reviewed. The [original music](docs/godot-parity.md#offline-cabin-music) is next in the opening trip. Audio and controls are underway. The [remaining gaps](HANDOFF.md) are unchanged. The previous app and browser release remain independent.
+
+## 20 December · Reverse visibility package
+
+Integrated 5b72832 with 7166707. Opus cleared 9e52bd1. The [combined replay](docs/godot-parking-motion.md) passed all four moving trials and two exterior camera cuts. The signed app launched with 15 views. An earlier 635 ms activation pause did not recur and remains unexplained. No browser or save format changes.
+
+## 20 December · Side mirror preference
+
+Integrated 71862e9 and registered mirror tilt in the native suite. [Headless verification](docs/godot-mirror-dip.md#integration) passed, including separate process persistence and capture isolation. The shipped display settings reproduce eight updates per 12 moving frames. No browser or package change.
+
+## 20 December · Owner requests at 05:00 ICT
+
+Astra capacity returned. Restored the signed editor to the release volume and resumed [reverse visibility](docs/godot-parity.md#reverse-visibility) with two isolated builders. The previous ZIP, app signature, 15-view inventory, browser files and cabin lab passed rechecks. The other [parity gaps](HANDOFF.md) remain stalled. No gameplay, save or public release change in this checkpoint.
+
+## 20 December · Owner requests at 03:30 ICT
+
+Restored access to the existing [Mac and private web builds](docs/godot-parity.md#restart-recovery) after reboot. Verified the Mac signature, digest and retained view inventory, plus the live entry, JS, CSS and icon against dist. Browser cabin tests passed. No worker or review is pending. Native parity remains partial. New work on moving reverse, low light and the other [open items](HANDOFF.md) remains stalled while the Astra weekly allowance is exhausted.
+
+## 20 December · Owner requests at 00:30 and 02:00 ICT
+
+The native port remains partly built. The [rear camera](docs/godot-parking.md) is available locally. Rechecked the archive, signature, 15-view inventory, browser entry and cabin lab. No pending worker or review. The next moving and low-light checks are stalled with no weekly Astra allowance remaining alongside the remaining cockpit, visual, activity and save gaps in the [backlog](HANDOFF.md). No new runtime, player data or deployment changes.
+
+## 19 December · Native tailgate camera
+
+[Reverse display](docs/godot-parking.md) at ab80f37 passed 252 selector comparisons, independent Opus review, the native suite, a signed Mac launch and 15 standard captures. Two stationary timing checks also cover a dark rainy pier. No changes to browser gameplay, save format or release. The local archive is separate from the previous builds.
+
+## 19 December · Owner requests at 23:00 ICT
+
+The zero-loss Godot port is partly built. The [window](docs/godot-window.md) and [windshield](docs/godot-wipers.md) are packaged locally and the isolated performance checks ended without a confirmed cause. The [reverse display](docs/godot-parity.md) is in progress. Other cockpit controls, activity coverage, exact visuals and save interoperability remain open. The browser is live and unchanged. See the [backlog](HANDOFF.md) for deferred rows and the PR stack.
+
+## 19 December · Native thread sample
+
+The [final wet drive](docs/godot-wipers.md#thread-sample) reached the pier without reproducing the pause in the sampled stretch. No evidence supports a location-specific fix. This closes the diagnostic pass with intermittent stalls still open.
+
+## 19 December · Native update timing
+
+The [staged probe](docs/godot-wipers.md#wet-update-timing) measured five gaps over 100 ms in two wet M2 drives. Three spent most of their time outside scene and game updates, one inside people and one inside streaming while adding r61. Both trips reached the pier. No runtime or player data changes.
+
+## 19 December · Native drive timing
+
+The [pause probe](docs/godot-wipers.md#matched-pause-probe) now records station and frame timing across process and draw signals. Dry and two wet M2 trips reached the pier without reproducing the 667 ms gap. The wet repeat stalled twice near the pier, mostly between process and pre-draw. No runtime or player data changes.
+
+## 19 December · Windshield package
+
+Integrated da1c6bb over the window fixes and kept the rain and blades live through both arm withdrawal poses. The [verification notes](docs/godot-wipers.md) cover the 46 reused cockpit parts, browser timing vectors, saves, matched Metal frames and independent review. The signed Mac comparison launched from the extracted archive and captured 15 views. No browser code, release or save changes.
+
+## 19 December · Window package
+
+[Native checks](records/runs/engines/window/release-checks.log) passed with regenerated people clips. The signed 718e0bf Mac comparison launched on Metal and saved 15 views. The browser cabin check passed against unchanged Three.js sources. No public release.
+
+## 19 December · Window review and exit camera
+
+Opus cleared 4b9f53b with two visual concerns. The exit test reproduced a premature switch to the exterior car. [The corrected scene](docs/godot-window.md#exit-from-the-window-poses) now keeps the cockpit and mirrors through arm withdrawal and fixes pane tint crossing the pillar. Both drivers passed the four withdrawal cases and the 22 camera checks. No gameplay, save or web change in this follow-up.
+
+## 19 December 2026 · Native parity at 21:38 ICT
+
+The owner’s zero-loss port request remains open. Boarding is packaged and the [window build](docs/godot-window.md) is tested but held for independent review. The next isolated task addresses windshield rain and wipers without touching browser gameplay or real saves. Additional activities, cockpit controls and portable saves remain open. See [handoff](HANDOFF.md) for the PR chain and deferred work.
+
+## 19 December 2026 · Native window and driver contact
+
+[Driver window and matched frames](docs/godot-window.md) cover the moving glass, sill and cross-wheel grips, camera and v1 continuity. Reused the cabin solver and cached door. Full native checks, the M2 pass and eight earlier saves passed. The largest sampled hand-to-rim gap was 1.49 mm. During withdrawal skin reached 8.19 mm below the trim top. Shoulder deformation remains visible. Coordinator owns review and packaging.
+
+## 19 December 2026 · Native boarding package
+
+[Release checks](docs/godot-boarding.md#release-verification) cover the regenerated character data and packaged Metal views. Opus fixed the rail-side entry case. A separate previous-version save confirmed stale jump velocity also locked the driver in. The loader now clears that velocity only for a driving save. The full native suite and targeted browser door regression passed. This is a local Mac comparison only. No change to the private web game or earlier packages.
+
+## 19 December 2026 · Native boarding review
+
+Review of 0980ac4 found that an earlier v1 save on foot beside a rail could not get back into the car, because the new door swing check also applied to entry. [Boarding](docs/godot-boarding.md) now keeps the original immediate entry when the handle is reachable but the door cannot open. The save written by the earlier scripts and a new headless case cover it. Sampled live traffic and 16 assisted arrivals showed no other blocking fault. Rendered comparison and packaging remain with the coordinating session.
+
+## 19 December 2026 · Native boarding
+
+[Measurements and matched frames](docs/godot-boarding.md). Reused browser door, seat, foot and grip data and both Rocketbox defaults for a reversible F transition. The native simulation holds the car through the approach and door swing. A mid-motion save restores the destination with the same cup. Native checks, the rendered Moonbucks to pier drive, repeat people export and Node handling passed locally. Minimum sampled roof clearance was 7.93 cm. Exact handle contact and continuous clearance remain open. The installed Mac comparisons and browser game are unchanged.
+
+## 19 December 2026 · Second native Malibu comparison
+
+[Verification and fixed views](records/runs/engines/native-parity/README.md). Opus cleared 52fbec8. The packaged runtime combines native passing, brake lights, two-phase shoreline rendering and a paid Moonbucks handover. The browser suite and native checks passed. The separate Mac app launched through Metal. The real-time drive completed with no callback over 100 ms. The earlier app, private browser build and save formats remain available. No full-game parity claim.
+
+
+## 19 December · Native shore and traffic integration
+
+[Both wave phases](docs/godot-shore.md) now have matching browser inputs for the pier and Carbon Beach. The rebuilt project passed lamp direction, braking and a rendered 2,260 m drive to the pier. These are local checks before the combined review. The prior application and browser edition remain intact.
+
+## 19 December · Native traffic integration
+
+Integrated the [native passing planner](docs/godot-traffic.md) and added it to the standard native check. All 4,000 traffic vectors, 80 arrivals and 954 manual handling vectors passed. Native restart, old saves, avatar and beach checks passed on a separate test profile. The new signal material still needs a fresh export and Metal verification with the other parity work. No changes to the browser game or existing native app.
+
+## 19 December 2026 · Owner requests at 20:05 ICT
+
+The owner’s zero-loss Malibu One port request remains open. The native comparison was verified locally on M2, and the web deployment was preserved. The new batch targets the wet-sand mismatch, traffic passing and the café handoff. The [backlog](HANDOFF.md) records open gameplay, performance, visual and profile limitations, the inactive merge stack and the next verification gate. No public deployment or new spending.
+
+## 19 December 2026 · Native Mac comparison delivered
+
+The [comparison record](records/runs/engines/malibu/README.md) captures the universal Mac app on Apple M2 after review. The final package includes the assisted turn fix, a regression for toggling traffic around the player, a compass icon from the existing browser asset and startup preparation of all 175 static sections. The timing trial took 8.95 s for section preparation, and the release capture took 11.31 s. Peak memory footprint in the timing trial was 1.57 GB. No paid assets, hosting or new npm dependencies. Native controller, avatar, beach, payment and save tests passed. The packaged application launched through Metal, generated 15 frames and passed signature verification. Only the arm64 binary was exercised.
+
+The unchanged browser source at 95a07e9 passed npm test, isolated Vite production build and network-disabled standalone driving. Bush Street tests initially lacked generated fixtures. Re-extraction and course generation in a separate output directory let both motion and course checks pass. The live browser build was not replaced. Remaining differences are listed in the native guide.
+
+
+## 19 December 2026 · Native Malibu One review fix
+
+Independent review of 0e01374..d317b8f found that T then G for a stop behind the car steered into the rail at speed. The assist began its U-turn before slowing, and the port's wider rejoining rule then straightened too early. 24 of 80 headless cases ended in "Path blocked". The native [assist](godot/malibu/motor.gd) now brakes in its lane and holds the arc until it can straighten without crossing the lane. All 80 cases arrive, across both directions, four stops, five starting speeds and traffic on or off. The [gameplay check](godot/tests/gameplay.gd) repeats one turn each way at cruise speed. The browser assist is unchanged.
+
+## 19 December 2026 · Native Malibu One
+
+[Godot project and reproduction](godot/README.md). Ported the 15,100–18,000 m corridor from the roadside branch and integrated the native engine lab from main. Desktop-native GDScript consumes source-derived glTF, motion, weather, reach and route data offline. Early driver views revealed the exterior dashboard instead of the detailed cabin, an inverted map outline and overexposed lights. The native camera now uses the cockpit mesh with live lenses, dashboard and a separate night balance. The headless driving, coffee, bench, charge, restart, actor and beach checks passed. Remaining parity gaps are listed in the build guide.
+
+## 19 December 2026 · Station approaches and forecourts
+
+Compared [Moonbucks and Tide Basket](docs/malibu-roadside.md) at bfde4bf, then reused the station frame, street lighting, signs and two bundled scans. Shared the existing steering, pump and charger offsets with paint, contacts and service. Twelve matched views covered Normal day and night and Light at dusk. The initial light pools left the player dark, so the centre strip now borrows the nearest street light. The first cable probe skipped the vehicle pose in hidden frames. Updating that pose during charging proved coupling on both approaches and in a third traffic run. The [visit log](records/runs/malibu/roadside/access.log), [coffee restart](records/runs/malibu/roadside/resume.log) and [inline sector run](records/runs/malibu/roadside/stream.log) passed. Focused Node checks passed. Local checkpoint only, pending coordinator review, full regression, build and release.
+
+## 19 December 2026 · Queue release after independent review
+
+Opus reviewed 06385e2..5812c02 and fixed one release blocker. A car that had waited in a queue for more than about 3.2 seconds requested recovery as traffic pulled away, because the queue time was charged against the shorter free-road timeout. [Separate clocks](docs/malibu-traffic.md#releasing-the-queue) now cover being held and pulling away. The new releases use the real cruise controller in both directions and fail with the old timer. Focused Node checks passed. No save, asset or dependency changes. The first suite was stopped when the reviewer changed the timer. On b14eef8 the streaming check, five-launch audio and save trip, npm test and production build passed. Both default drivers accelerated on the live site. The offline game accelerated and its Web Audio master measured nonzero, silent and nonzero when toggled twice. See the [release record](records/runs/malibu/coast-release.log).
+
+## 19 December 2026 · Assisted overnight stops
+
+Integrated f319c18 and shared the route clock between the forecast and simulation. The [two-way regression](docs/malibu-overnight.md) also completes the exact-budget stay. Rest stops, lodging, the morning opening and integrated Node tests passed. The assembled release passed review. Overnight results use modeled travel time.
+
+## 19 December 2026 · Shore direction and pier sound
+
+Integrated 06b685b and added a [browser channel check](docs/malibu-spatial-sound.md) for the actual foam bus at opposite benches. Node spatial, wharf, café and midway sound tests passed. The combined browser test passed after review.
+
+## 19 December 2026 · Malibu One owner requests at 18:30 ICT
+
+The owner’s “Go” remains open. Driving, contact, saves, mapped shore and streaming are live through 29ba04d. A [queue regression](docs/malibu-traffic.md) now passes locally in both directions. The next batch covers terrain and planting, directional sound and overnight hydration. Storefronts, lighting, street detail, the living town and hotel restart scenario still need work. Full real-time California playback must be isolated from other browser work. See the [backlog](HANDOFF.md) for integration status.
+
+## 19 December 2026 · Malibu streaming and first draw
+
+[Measured the ordinary Moonbucks to pier drive](docs/malibu-performance.md) from a9522ae. Building section 61, waiting on WebGL and constructing housing in fetch callbacks all contributed. The existing generators now prepare detached scenery on approach and finish at the original boundary, including on jumps. Three.js starts linking programs and uploading images ahead of first use. No new assets, packages or save changes. The fresh M2 comparison reduced the maximum gap from 534.5 to 131.8 ms, with p95 moving from 25.0 to 25.7 ms. Opus cleared 29ba04d. The separate streaming check and full npm test exited 0. The isolated repeat peaked at 154.6 ms with 28.1 ms p95. Production build, both live drivers and offline acceleration passed. Remaining work includes terrain swaps and the first pier draw.
+
+## 19 December 2026 · Malibu One road fundamentals
+
+**Malibu One · 19 December.** [Road replay and timing](docs/malibu-traffic.md) reached Fort Point with no recoveries and positive needs throughout. A real-time Moonbucks to pier run completed with 12 stalls over 100 ms on M2. [Counter and camera](docs/malibu-contact.md) passed in the assembled game. Opus cleared the assembled 3abb9b6 after reconnection. Full npm test, the five-launch restart, the beach walk, five shore views, production build and both live drivers plus offline acceleration passed on the Mac mini. Published to the private game link.
+
+**Malibu shore · 19 December.** [Wet sand, foam and reflection study](docs/malibu-shore.md) on the existing tide field. The integrated beach walk passed after measuring the waterline crossing and waiting for the door. Terrain now uses 16 samplers at peak. Live with the road changes.
+
+Wired the shared driver seat eye path into the first-person camera and integrated the clerk’s reach and release from b235cbd. The assembled cabin test passed both 121-angle sweeps, exterior return, wheel and drink checks, fallback and the two-item order with a single charge. [Views and limits](docs/malibu-contact.md).
+
+[Long-drive service planning](docs/malibu-needs.md) uses the café restroom and revisits shopping plans. The [recovery trace](docs/malibu-traffic.md) identifies the original contact during a motel exit and a queued green light. Both changes reuse the existing driver, inventory and traffic models. The first replay passed both original stations without a recovery. A separate real-time Malibu lab retains the ordinary renderer and clock. Full-trip results and release status follow verification.
+
+## 19 December 2026 · Continuous assisted drive from Dewey
+
+**Full run and release.** [Evidence](records/runs/california/fort-point.jsonl) and [method](lab/north.md#one-continuous-california-morning--19-december-2026). The independently reviewed test reached Fort Point in one session over 461 miles with two steered recoveries. The next gameplay question is how to keep the last city leg from draining hydration and restroom comfort. WebGL was sampled throughout.
+
+Every regression command passed on the 3328fcb game. Chromium failed capturing the roofline during npm test. The complete California test including screenshots and both remaining commands passed on Playwright’s default headless browser. The separate pier and Malibu restart labs passed. Production build, live acceleration with both defaults, a network-disabled standalone drive and a live Surfrider pin save and reopen passed. Later changes only add the optional California lab, its command, records and documentation.
+
+### Earlier one-hour trial
+
+The [new browser check](lab/californiaTrip.mjs) starts the ordinary first-run creator, then presses G once. It reuses the fixed-frame approach in the Malibu trip, the normal morning route, the game's checkpoint ledger and the terminal destination. The previous northbound checks isolate the controller with synthetic service and start the final approach separately. They remain useful for those narrower cases. No game, assets, dependencies, defaults or saves changed.
+
+**Replay.** Use the [northbound commands and limits](lab/north.md#one-continuous-california-morning--19-december-2026). The [record](records/runs/california/assisted.jsonl) is from a single empty Chromium profile on the 3328fcb game. It omits the wrapper's lease ID. The earlier timing trial stopped after sampling route metre 34,321. Its first draw reported only the final film pass. The retained run counts all render passes and timestamps each event in the page. Both runs used the same 100 ms simulation step.
+
+**Opening.** From 55.0 to 69.1 seconds the car waited at Pier Avenue. The traveler took a patio seat at 345.1 seconds and paid $20.13 at 362.8 seconds. The game pinned Fort Point and crossed the gateway at 870.6 seconds with 9,019.7 m driven. Comfort was already at zero. The car pulled in at station 1,043.57 m. The on-foot visit ran from 906.8 to 962.7 seconds and raised comfort to 98.71. By 1,000 seconds the car was driving at 38 m/s.
+
+**Highway.** Two junction holds lasted 12.2 seconds at 73,712.75 m and 14.2 seconds at 76,086.75 m. At 3,400.6 seconds the traveler began the second visit at 77,843.53 m, plugged in at 3,410.2 and unplugged at 3,465.2. Charge rose from 58.99% to 100% and the wallet went from $59.87 to $56.37 during the visit. Boarding began at 3,470.3 seconds. No recovery, relocation or unplanned intervention was recorded. The 3,600-second budget expired while driving. The subsequent full run above reached Fort Point.
+
+**Focused checks.** `node lab/californiaMorning.mjs`, `node lab/opening.mjs` and `node lab/restStops.mjs` passed. The timing trial and retained leg agreed at 11 events through 1,800 seconds on frame, station, mileage, battery, cash, needs and destination. The coordinator owns full regression, production build and review.
+
+## 19 December 2026 · Morning coffee across browser restarts
+
+Independent review reproduced the missing destination with the fix removed and verified profile switching and old saves. The separate sunset pier lab moved the player to the door after 20 frames (1 second), still seated during the 1.73-second rise. It now checks that standing finished before placing the player beside the car. The original boarding assertion passes. The restart lab walks the return route. Saving during an unfinished door animation can still leave normal resume at the previous stable position. Explicitly saving during a preview can replace the manual slot.
+
+Quitting directly from **Save trip** could leave normal resume behind the manual slot. In Chromium the seat and two sips came back but the new Surfrider Beach pin was missing. The browser closed before the next 12-second save and the exit handler did not preserve that change. A successful manual write now calls the existing autosave path. Its normal-start and busy checks still apply. Later progress leaves the manual slot intact. Storage keys, snapshot format and legacy migrations are unchanged.
+
+**Replay.** Open the main game with a fresh player. In Travel, fast travel to The dune trail to set the morning start, 105 m before Moonbucks. Use Hands-free to park at Moonbucks. Exit with F, walk around the front and through the centre aisle, press E, order one cold brew and pay. Pin Malibu Pier and stay at the counter for a full autosave interval. Quit the browser, reopen the same origin and walk back to the driver's door. Board with F and press G. The two stops are 2,254 route metres apart. At the pier exit, walk to the second pair of benches, sit with E, sip with 4 and pin Surfrider Beach. Save from Esc and quit immediately. Reopen, stand with E, try the opposite bench, walk back, board and press G. After the next autosave, try `?dream`, quit and reopen the main game. Expect the car at Surfrider. Use **Load trip** to repeat the return from the bench.
+
+**Verification.** Run `dev-server run --name wanderlust-malibu -- npm run lab:malibu-trip`. [The lab](lab/malibuTrip.mjs) uses Playwright's persistent Chromium context with a temporary profile, one Vite origin and five sequential launches. It reuses the fixed-frame approach from `lab/afternoon.mjs`, steering via look and W between hand-authored waypoints. It checks door transitions, clearance, movement bounds and emergency relocation. Only the initial approach uses fast travel. No storage seeding, state edits or calls to the loader from the lab. [Run log](records/runs/malibu/continuity.log) includes the on-foot and seated comparisons. Profile, pier layout and stop checks also passed. Frame presentation is disabled. Visual contact, crash recovery, a hotel departure, charging and other browsers remain outside this check. Full regression, release build and review stay with the coordinator.
+
+## 19 December 2026 · Hands after PR #4
+
+The burger now tips down from the near side of the bun. Its contact point and the diagonal grip scale with the portion. Both default players' wrists bent 20° at the first bite, with a 1.9 mm mouth gap. The top of the burger was 74–75% down the driver view. The previous pm wheel pose could exceed 25° sideways with the other arm on the door. A slightly wider range of wheel grip angles brought that sample to 23°.
+
+Packets and boxes come closer to the knuckles. The last thumb joint stays behind the edge while the pad reaches the far face. The seated box tips toward the player. A tip-only prototype reached through the box, so the lab checks the joint as well. The thin pinch and cigarette slot keep their existing poses.
+
+In Pismo the surfer now takes the upper rail, the lead ends in a moving grip shared with scheduled walkers, and the angler stands close enough to rest on the cap and take the reel crank. The Gardens paddle needed no pose change. On Santa Monica Pier the player's cast now pivots on the lower hand. Across the six game views the largest palm-to-mesh gap was 6 mm. [Views and limits](lab/people.md#19-december-2026--food-and-shore-gear-after-pr-4) and [local checks](records/runs/people/remaining-hands.log). Full regression, release build and independent review stay with the coordinator.
+## Public development CI · 21 December 2026
+
+The first GitHub Actions workflow uses a standard Ubuntu runner on pull requests, pushes to main and manual dispatch. It skips private repositories, uses a read-only token, persists no checkout credentials and uploads no artifacts. The pinned actions set up Node 24. Actionlint and a clean local run passed handling, actions, shoreline, ocean, game data validation and Vite compilation. This is a smoke suite. It does not exercise Metal, browser interaction or the offline release packager.
+
+The private backup script keeps its visibility check. Use feature branches during public development. Return visibility to private at the owner's launch decision. Copies already made can remain public. No license change is included.
 
 ## Engine Lab · native and browser field test
 
@@ -196,3 +627,7 @@ Audited seven Santa Monica and Malibu views and ranked the weak points. Added a 
 ### Future entries
 
 Add the milestone, implementation decisions, source and rights notes, repeatable checks, remaining gaps and release tag when applicable. Keep original evidence intact. A failing run documents an iteration, and the milestone entry should identify the final result.
+
+### Coastal light comparison · ca4a8c9
+
+The signed Mac package, 15 matched captures, ten-pair comparison, fixed-step film and both wet arrivals are complete. The 27-entry native suite passed before the final sun correction. Both lighting modes were checked again after it. The [run record](docs/native-light.md) retains the rejected shadows and a Metal timeout. Do not promote as a performance release.

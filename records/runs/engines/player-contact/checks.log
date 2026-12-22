@@ -1,0 +1,269 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+road cut crust, brush shade, rock band (0.191714, 0.102926, 0.961578) error 0.0
+pier hillside crust, brush shade, rock band (0.060821, 0.592618, 0.0) error 0.0
+Carbon shelf crust, brush shade, rock band (0.367805, 0.917706, 0.0) error 0.0
+Deterministic ground shader 17907 bytes
+15444 foothills 862 matched vertices
+15444 ranges 16579 matched vertices
+17698 foothills 815 matched vertices
+17698 ranges 16151 matched vertices
+28617 vertices 56396 triangles
+{ track: 1, hits: 80, maxHitError: 0, worst: 0.000030204643757913985 }
+{ track: 2, hits: 80, maxHitError: 0, worst: 0.00003017315225729844 }
+vehicle_lights Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Automatic beam aim, cutoff, rain, cabin and on-foot checks passed
+interior_light Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+28 trim materials, 23 normal-mapped and 3 roughness-mapped parts. Moving parts, two headings, aperture and night passed.
+openings Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Three six-face boxes shared front and rear rooms, excluding returns
+Two opening spacings, six placements, depth break, narrow return, stable seeds and shader passed
+sand_tracks Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+15360.0 eight alternating marks, jump, pause, wrap, rain fade and pier exclusion passed
+17830.0 eight alternating marks, jump, pause, wrap, rain fade and pier exclusion passed
+locomotion Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+On foot 4 s at 30-144 fps and uneven frames: walk 5.825 m, run 17.241 m
+Reversal peaks at 0.122 rad a frame, stop slides 0.013 m
+Jump apex 0.408 m standing and 0.518 m running at 30-144 fps, no double jump, mid-air save lands
+Kerb, slab, ocean sidewalk and sand hold the feet; a moved footing fixture needs no code
+Real key events walk, run, jump 0.519 m and stop
+Driving 6 s at 30-144 fps: 129.4 m, 38.36 m/s, squat 0.0216, dive -0.0299, lean 0.0523 rad
+Kerb graze keeps 24.1 m/s, a 29 degree hit 19.2 m/s, a square hit stops
+Locomotion passed
+contact Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+30 kerb vertical speed 0.71837425231934 stop distance 0.04336654022336
+rail (-7.869963, -0.11, 0.000808)
+roof (0.126952, 1.611, 0.000002)
+60 kerb vertical speed 0.72295188903809 stop distance 0.04336654022336
+rail (-7.845954, -0.11, 0.000768)
+roof (0.102322, 1.611, 0.000001)
+144 kerb vertical speed 0.72221374511719 stop distance 0.06081142649055
+rail (-7.852479, -0.11, 0.004447)
+roof (0.107809, 1.611, 0.000003)
+Pier conversation spacing 0.63026934862137
+circulation Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Walking at 30 Hz
+Maya turns 11 final (-1.36, 0.019, 177.031)
+Jon turns 11 final (-1.68, 0.019, 32.3224)
+Paz turns 12 final (2.0, 0.019, 120.2176)
+Kim turns 13 final (-1.36, 0.019, 132.5226)
+Lou turns 11 final (-1.68, 0.019, 9.0)
+Sunny turns 11 final (2.0, 0.019, 146.3271)
+Nico turns 12 final (-1.36, 0.019, 108.8524)
+Val turns 13 final (1.68, 0.019, 35.2279)
+Minimum gap 0.82000005245209 longest delay beyond pause 0.39333333333332
+circulation --sixty Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Walking at 60 Hz
+Maya turns 11 final (-1.36, 0.019, 178.5004)
+Jon turns 11 final (-1.68, 0.019, 34.01136)
+Paz turns 12 final (2.0, 0.019, 119.7793)
+Kim turns 13 final (-1.36, 0.019, 134.3141)
+Lou turns 11 final (-1.68, 0.019, 9.0)
+Sunny turns 11 final (2.0, 0.019, 145.9508)
+Nico turns 12 final (-1.36, 0.019, 111.1412)
+Val turns 13 final (1.68, 0.019, 33.99698)
+Minimum gap 0.82000005245209 longest delay beyond pause 0.38333333333332
+avatars Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+pf crouch 0.073 m, tucked ankle 0.181 m, 4 clip changes
+pm crouch 0.073 m, tucked ankle 0.218 m, 4 clip changes
+Both avatars keep one clip per gait and jump with a crouch and tuck
+lamp_glow Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+14 lamp washes are additive, hidden by day and at most 8.3% at night
+footing Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+2554 foot positions in ["r53", "r61"]: none under the drawn surface, at most 0.03 m above a slab, kerb or road. 1 unblocked positions stand inside a drawn object taller than a step
+coast_access Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+dunes parked (-4.370032, 0.0, -0.519931)
+Exit (-2.590032, 0.019, -0.879926) driving false
+End (-54.49688, -2.972868, -0.255741) count 24
+point parked (4.370737, 0.0, 0.541968)
+Exit (2.591197, 0.019, 0.904125) driving false
+End (-47.49876, -2.977215, -0.785093) count 24
+visual_light Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+visual_light --economy Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+materials --expect-scans --expect-rocks Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+r53 coastal rocks 5, aligned triangles 5265
+r61 coastal rocks 3, aligned triangles 2345
+r53 HDR vertices 9687, max linear RGB error 0.01566731929779
+-91_-21 HDR vertices 13365, max linear RGB error 0.01176249980927
+Asphalt and paint shared the rain cycle
+Aligned triangles 35172
+Cockpit meshes with normals 26, with roughness maps 4
+handling Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+954 production handling comparisons · max absolute error 0.00000097240031
+traffic --matrix Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+4000 traffic comparisons · worst error 0.00000000146429 · minimum shared lane gap 37.8749999998181
+Assist dir 1 wet 0.0 · minimum shared lane gap 59.5820238678261
+Assist dir 1 wet 1.0 · minimum shared lane gap 63.1434654459317
+Assist dir -1 wet 0.0 · minimum shared lane gap 59.2728675885155
+Assist dir -1 wet 1.0 · minimum shared lane gap 63.1625928501526
+80 arrivals including changes of direction
+Traffic passed
+gameplay Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Arrived shop station 15443.4775271053 local (8.01581, 0.0, 0.522508) mileage 104.780995410991
+Arrived pier station 17697.4675397599 local (-8.110126, 0.0, 0.530591) mileage 2365.40229864537
+Arrived shop station 15444.5172761291 local (8.013338, 0.0, -0.517303) mileage 4634.62632905528
+Arrived point station 17964.4650714135 local (4.371185, 0.0, 0.530481) mileage 270.888191977686
+Arrived shop station 15444.5463422955 local (8.011131, 0.0, -0.54637) mileage 1689.04067544024
+Arrived pier station 17697.4775979011 local (-8.110919, 0.0, 0.520534) mileage 1692.5673161027
+Beach walk (1000.207, -2.970739, 20.76837) station 15338.9239639028
+Malibu gameplay passed
+home Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Assisted trip, gate, door, home and return to parked car passed
+Studio walk, both seats, fixtures, sleep, saved coffee, collision, exit and return passed
+resume write Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Saved bench and moving assist
+resume read Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Cross-process auto true · manual true
+check_people Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+pf seated=false sip gap 0.0001230508351
+pf seated sole -0.00000042282045
+pf seated=true sip gap 0.00012422780856
+pm seated=false sip gap 0.00000814819668
+pm seated sole -0.00000032223761
+pm seated=true sip gap 0.00000810710844
+Passed both drivers, eight walking locals, pier conversation, two café counters and two guests
+expression --capture-trial Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Crew 12 blink, gaze, head drift, reset passed. Largest eye error degrees 0.85812010116296
+crew_activation --capture-trial Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+setup_us=543274
+Maya Walk first/next/hidden/return_us=[139, 23, 8, 19]
+Jon Walk first/next/hidden/return_us=[118, 19, 8, 19]
+Paz Walk first/next/hidden/return_us=[92, 19, 8, 19]
+Kim Walk first/next/hidden/return_us=[83, 19, 8, 18]
+Lou Walk first/next/hidden/return_us=[102, 19, 7, 18]
+Sunny Walk first/next/hidden/return_us=[109, 19, 8, 19]
+Nico Walk first/next/hidden/return_us=[84, 19, 8, 18]
+Val Walk first/next/hidden/return_us=[82, 19, 8, 19]
+Rae Idle first/next/hidden/return_us=[231, 16, 2, 15]
+Moonbucks Idle first/next/hidden/return_us=[244, 19, 2, 16]
+Terrace guest SitSip first/next/hidden/return_us=[133, 14, 3, 16]
+Moonbucks guest SitSip first/next/hidden/return_us=[127, 14, 3, 14]
+crew=12 pose_sha256=a9fe7adab9aa999f7e09a9a2c40499efa8d4bfa5bc83a90aee6be97538203361
+crew_activation --capture-trial --waiting Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+setup_us=545438
+Maya Idle first/next/hidden/return_us=[590, 24, 3, 17]
+Jon Idle first/next/hidden/return_us=[516, 18, 2, 17]
+Paz Idle first/next/hidden/return_us=[434, 19, 2, 17]
+Kim Idle first/next/hidden/return_us=[337, 23, 3, 19]
+Lou Idle first/next/hidden/return_us=[243, 25, 2, 18]
+Sunny Idle first/next/hidden/return_us=[246, 17, 3, 16]
+Nico Idle first/next/hidden/return_us=[322, 18, 3, 20]
+Val Idle first/next/hidden/return_us=[295, 16, 2, 15]
+Rae Idle first/next/hidden/return_us=[241, 20, 2, 17]
+Moonbucks Idle first/next/hidden/return_us=[232, 18, 2, 20]
+Terrace guest SitSip first/next/hidden/return_us=[142, 15, 2, 15]
+Moonbucks guest SitSip first/next/hidden/return_us=[118, 35, 3, 18]
+crew=12 pose_sha256=5894bd5354739478e4ecad1ca3b9a229e8c965a74c997053d210c1be7fa973d9
+counter Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Peak palm gap in metres { "Moonbucks": 0.00036955917352, "pf": 0.0005009603855, "pm": 0.00021888101764 }
+Counter passed
+boarding Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+pf 15444.0 enter false frames 177 peak 0.04116132482886 boom 0.20375148952007 cup 0.04059059172869 roof 0.13201940059662 wrist 0.10658505558968 rotation 0.04094576090574
+pf 15444.0 enter true frames 260 peak 0.04091985523701 boom 0.25911492109299 cup 0.03990400582552 roof 0.13204562664032 wrist 0.10510537028313 rotation 0.03778966516256
+pf 15444.0 enter false frames 177 peak 0.04116132482886 boom 0.28117230534554 cup 0.04059059172869 roof 0.13201940059662 wrist 0.10658505558968 rotation 0.04099814593792
+pf 17698.0 enter false frames 177 peak 0.04156256094575 boom 0.21791470050812 cup 0.05299769714475 roof 0.13202130794525 wrist 0.10687734186649 rotation 0.09429091215134
+pf 17698.0 enter true frames 260 peak 0.04087772220373 boom 0.25913506746292 cup 0.0399371124804 roof 0.13204503059387 wrist 0.10504838824272 rotation 0.03779597580433
+pm 15444.0 enter false frames 177 peak 0.04342710226774 boom 0.20375148952007 cup 0.04060912504792 roof 0.07929706573486 wrist 0.11127701401711 rotation 0.04094576090574
+pm 15444.0 enter true frames 260 peak 0.04314487427473 boom 0.25911492109299 cup 0.03992382436991 roof 0.0792977809906 wrist 0.10896959155798 rotation 0.03778966516256
+pm 15444.0 enter false frames 177 peak 0.04342710226774 boom 0.28117230534554 cup 0.04060912504792 roof 0.07929706573486 wrist 0.11127701401711 rotation 0.04099814593792
+pm 17698.0 enter false frames 177 peak 0.04326552152634 boom 0.21791470050812 cup 0.05468020960689 roof 0.07930946350098 wrist 0.11150229722261 rotation 0.09429091215134
+pm 17698.0 enter true frames 260 peak 0.04320441186428 boom 0.25913506746292 cup 0.03995690867305 roof 0.07931005954742 wrist 0.10899975150824 rotation 0.03779597580433
+window Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+pf sill steer -0.4 gaps (-0.000021, 0.000682) wrists (-0.868942, 1.094301, -0.186523) (-0.230652, 0.954551, -0.296692) hip (-0.404419, 0.66212, 0.041931) eye (-0.423523, 1.34, 0.08667)
+pf sill steer 0.0 gaps (-0.000021, 0.000655) wrists (-0.866943, 1.0943, -0.18689) (-0.205582, 1.077435, -0.335876) hip (-0.399445, 0.66212, 0.042725) eye (-0.423996, 1.34, 0.092041)
+pf sill steer 0.4 gaps (-0.000021, 0.000746) wrists (-0.863022, 1.0943, -0.187866) (-0.298553, 1.163239, -0.354431) hip (-0.39447, 0.66212, 0.04187) eye (-0.423523, 1.34, 0.097412)
+pf lean steer -0.4 gaps (0.001135, 0.000926) wrists (-0.894547, 1.095168, -0.273682) (-0.551086, 1.089501, -0.331909) hip (-0.525146, 0.855696, -0.038147) eye (-0.970703, 1.366723, -0.012451)
+pf lean steer 0.0 gaps (0.001135, 0.000284) wrists (-0.894547, 1.095168, -0.273682) (-0.557114, 1.066311, -0.321777) hip (-0.525146, 0.855696, -0.038147) eye (-0.970703, 1.366723, -0.012451)
+pf lean steer 0.4 gaps (0.001135, 0.001492) wrists (-0.894547, 1.095168, -0.273682) (-0.559525, 1.041669, -0.313416) hip (-0.525146, 0.855696, -0.038147) eye (-0.970703, 1.366723, -0.012451)
+pf peak wrist/eye step 0.03199689462781 lower skin -0.00818848609924
+pf window, pause, legacy saves, cup, boarding and manual takeover at 6.79777233233327 m/s
+pm sill steer -0.4 gaps (-0.000028, 0.001215) wrists (-0.876892, 1.111611, -0.184326) (-0.22345, 0.949808, -0.298706) hip (-0.400635, 0.56214, 0.058472) eye (-0.425415, 1.34, 0.086304)
+pm sill steer 0.0 gaps (-0.000261, 0.000453) wrists (-0.872742, 1.111611, -0.184814) (-0.194275, 1.078441, -0.342041) hip (-0.387634, 0.56214, 0.05957) eye (-0.425842, 1.34, 0.092041)
+pm sill steer 0.4 gaps (-0.000523, 0.000966) wrists (-0.870667, 1.111611, -0.185059) (-0.300659, 1.159201, -0.352661) hip (-0.374634, 0.56214, 0.05835) eye (-0.425354, 1.34, 0.097656)
+pm lean steer -0.4 gaps (-0.001288, 0.000886) wrists (-0.89209, 1.112711, -0.269775) (-0.557495, 1.092053, -0.331299) hip (-0.399963, 0.834056, -0.083374) eye (-0.971619, 1.365888, -0.011108)
+pm lean steer 0.0 gaps (-0.001288, 0.001028) wrists (-0.89209, 1.112711, -0.269775) (-0.541748, 1.063492, -0.321411) hip (-0.399963, 0.834056, -0.083374) eye (-0.971619, 1.365888, -0.011108)
+pm lean steer 0.4 gaps (-0.001288, 0.000764) wrists (-0.89209, 1.112711, -0.269775) (-0.543762, 1.042814, -0.313599) hip (-0.399963, 0.834056, -0.083374) eye (-0.971619, 1.365888, -0.011108)
+pm peak wrist/eye step 0.03598622232676 lower skin -0.00718641281128
+pm window, pause, legacy saves, cup, boarding and manual takeover at 6.79777233233327 m/s
+glass_clearance --capture-trial /var/folders/wq/dsd2zx_528z4x835k7tdj3vm0000gn/T/malibu-test-K61GNE Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Exterior [P: (-0.89474, 0.959167, -0.952882), S: (0.15995, 0.608174, 1.222021)] cabin [P: (-0.933801, 0.959167, -0.952882), S: (0.199012, 0.665136, 1.377882)]
+Newly covered 67728/67728 half 21498 trim depth conflicts 4494 -> 0
+Preset 1 reversal and full travel
+Preset 4 reversal and full travel
+lean_clearance_skin --capture-trial Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+pf border=30 poses=18513 peak 3 degree step=0.03560458496213 peak 0.05 rad pitch step=0.0300897359848
+pf exit=false peak withdrawal step=0.03808027133346
+pf exit=true peak withdrawal step=0.03811601921916
+pm border=24 poses=18513 peak 3 degree step=0.03558834642172 peak 0.05 rad pitch step=0.03015627153218
+pm exit=false peak withdrawal step=0.03806379809976
+pm exit=true peak withdrawal step=0.03812544047832
+wipers Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+1390 browser steps, max error 0.0, 5 poses × 46 parts, max gap in metres 0.0000005364418
+Constant speed, reverse and ten-minute drift transitions checked
+Dry, wet, pause, assist, window, boarding and v1 wiper checks passed
+exterior_wipers --capture-trial Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Wet Auto to pier station 17697.4583731271, cycles 71
+Wet Auto to shop station 15444.53204446, cycles 74
+Shop and pier × 290 steps × 24 parts × 46 vertices, peak rad 1.51173575026854, max gap m 0.00000818421086
+parking --capture-trial Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+252 browser selector comparisons
+Manual, pedal, assist, pause, exit, charging and reset passed
+mirror_dip --capture-trial Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Site 1 · moving reverse requests 4/12 · assist direction 1
+Site 4 · moving reverse requests 4/12 · assist direction -1
+Side pitch, center, yaw, mounts, easing, cuts, gear, controls and budget passed
+music_audio Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+load both clips us 67523
+Dummy mix rate 44100.0
+track 1 first sync us 245
+track 1 RMS (0.044491, 0.045214) L-R 0.02020585460565 transient errors (frames) [-1, -1, -1]
+track 2 first sync us 38
+track 2 RMS (0.045652, 0.046749) L-R 0.02071513795947 transient errors (frames) [-2, -2, -2]
+PASS stereo, timing, pause, mute, resume, volume, wrap, switch, stop
+music_controls --capture-trial Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Site 1 · reverse, exit and return checked
+Site 4 · reverse, exit and return checked
+Music key events, echo, bounds, pause, mute, HUD and trip isolation passed
+mirror_prefs write Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Independent mirror preference and trip snapshot true
+mirror_prefs --capture-trial Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Independent mirror preference and trip snapshot true
+mirror_prefs read Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Independent mirror preference and trip snapshot true

@@ -2,17 +2,19 @@ import * as T from 'three'
 import { Batch } from './geometry'
 import { lure } from './outings'
 
+const railRadius = 0.029
+function boardRail(u, side) {
+  const z = (u - 0.5) * 2.32
+  return [
+    Math.sin(Math.PI * u) ** 0.45 * 0.295 * side,
+    0.045 + 0.082 * z * z + Math.max(0, z - 0.72) ** 2 * 0.37,
+    z,
+  ]
+}
+
 export function longboard(group, segments = 40) {
   const m = new Batch()
-  function rail(i, side) {
-    const u = i / segments,
-      z = (u - 0.5) * 2.32
-    return [
-      Math.sin(Math.PI * u) ** 0.45 * 0.295 * side,
-      0.045 + 0.082 * z * z + Math.max(0, z - 0.72) ** 2 * 0.37,
-      z,
-    ]
-  }
+  const rail = (i, side) => boardRail(i / segments, side)
   for (let i = 0; i < segments; i++)
     for (const side of [-1, 1]) {
       for (const [a, b, color] of [
@@ -29,7 +31,7 @@ export function longboard(group, segments = 40) {
           color,
         )
       }
-      m.pole(rail(i, side), rail(i + 1, side), 0.029, 0.029, 0x209f9c, 7)
+      m.pole(rail(i, side), rail(i + 1, side), railRadius, railRadius, 0x209f9c, 7)
     }
   m.box(0, -0.046, -0.75, 0.018, 0.26, 0.19, 0x15475b)
   const mat = new T.MeshStandardMaterial({
@@ -37,7 +39,9 @@ export function longboard(group, segments = 40) {
     side: T.DoubleSide,
     roughness: 0.27,
   })
-  return m.mesh(group, mat)
+  const board = m.mesh(group, mat)
+  board.userData.rail = { centre: boardRail(0.5, -1), radius: railRadius }
+  return board
 }
 
 function cycle(group) {
@@ -108,11 +112,18 @@ export function shoreGear(actor) {
   const board = longboard(group),
     { bike, wheels } = cycle(group)
   const m = new Batch()
-  m.pole([0.05, 0.98, 0.17], [0.05, 1.23, 0.54], 0.023, 0.023, 0xae7643)
-  m.pole([0.05, 1.23, 0.54], [0.05, 2.38, 2.75], 0.014, 0.004, 0x242738)
+  const handle = new T.Line3(new T.Vector3(0.05, 0.98, 0.17), new T.Vector3(0.05, 1.23, 0.54))
+  const axis = handle.delta(new T.Vector3()).normalize()
+  const radius = 0.023
+  m.pole(handle.start.toArray(), handle.end.toArray(), radius, radius, 0xae7643)
+  m.pole(handle.end.toArray(), [0.05, 2.38, 2.75], 0.014, 0.004, 0x242738)
   m.pole([0.05, 2.38, 2.75], [0.05, -2.39, 9.6], 0.0031, 0.002, 0xece3ce)
   m.pole([0.05, -2.51, 9.6], [0.05, -2.31, 9.6], 0.053, 0.03, 0xff4311, 10)
   const rod = m.mesh(group)
+  rod.name = 'Fishing rod'
+  // Swing about the lower hand. Both contacts travel with the cork.
+  rod.pivot = handle.at(0.135, new T.Vector3())
+  const upper = handle.at(0.568, new T.Vector3())
   // The float and the lower end of the line share an endpoint. Work
   // backwards from sea level in the local frame of the animated rod.
   const points = rod.geometry.attributes.position
@@ -139,6 +150,7 @@ export function shoreGear(actor) {
       rod.rotation.x =
         (lure(t, cast) === 'bite' ? 0.034 * Math.abs(Math.sin(t * 12)) : 0) -
         0.69 * Math.max(0, 1 - (t - cast.time) * 2)
+      rod.updateMatrix()
       if (Number.isFinite(waterY)) {
         const wave = 0.043 * Math.sin(3.5 * t) + 0.02 * Math.cos(1.84 * t)
         const y = (waterY - actor.root.position.y) / actor.root.scale.y
@@ -150,13 +162,13 @@ export function shoreGear(actor) {
         points.needsUpdate = true
       }
       // Both hands round the cork, wherever the cast has swung it.
-      const cork = (z) => ({
-        at: new T.Vector3(0.05, 0.98 + (0.25 * (z - 0.17)) / 0.37, z).applyQuaternion(rod.quaternion),
-        up: new T.Vector3(0, 0.25, 0.37).normalize().applyQuaternion(rod.quaternion),
-        radius: 0.023,
+      const cork = (point) => ({
+        at: point.clone().applyMatrix4(rod.matrix),
+        up: axis.clone().applyQuaternion(rod.quaternion),
+        radius,
       })
-      reach('Right', 0.05, 1.04, 0.28, cork(0.22))
-      reach('Left', 0.05, 1.15, 0.44, cork(0.38))
+      reach('Right', 0.05, 1.04, 0.28, cork(rod.pivot))
+      reach('Left', 0.05, 1.15, 0.44, cork(upper))
       return
     }
     if (swim) {

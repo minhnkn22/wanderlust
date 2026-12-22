@@ -1,0 +1,24 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 (Apple8)
+
+area linear RGB (0.3372, 0.1683, 0.0844, 1.0)
+area  0.5 m  floor 0.3372  rectangle 0.3176  ratio 1.06
+area linear RGB (0.2051, 0.1022, 0.0513, 1.0)
+area  1.0 m  floor 0.2051  rectangle 0.1901  ratio 1.08
+area linear RGB (0.0762, 0.0382, 0.0194, 1.0)
+area  2.0 m  floor 0.0762  rectangle 0.0711  ratio 1.07
+area linear RGB (0.0319, 0.016, 0.008, 1.0)
+area  3.0 m  floor 0.0319  rectangle 0.0308  ratio 1.04
+area  4.0 m  floor 0.0160  rectangle 0.0153  ratio 1.04
+area  6.0 m  floor 0.0052  rectangle 0.0052  ratio 0.99
+spot linear RGB (0.3613, 0.1812, 0.0908, 1.0)
+spot  0.5 m  floor 0.3613  rectangle 0.3176  ratio 1.14
+spot linear RGB (0.2159, 0.1095, 0.0545, 1.0)
+spot  1.0 m  floor 0.2159  rectangle 0.1901  ratio 1.14
+spot linear RGB (0.0723, 0.0356, 0.0185, 1.0)
+spot  2.0 m  floor 0.0723  rectangle 0.0711  ratio 1.02
+spot linear RGB (0.0296, 0.0152, 0.0075, 1.0)
+spot  3.0 m  floor 0.0296  rectangle 0.0308  ratio 0.96
+spot  4.0 m  floor 0.0152  rectangle 0.0153  ratio 0.99
+spot  6.0 m  floor 0.0056  rectangle 0.0052  ratio 1.08
+Window light matches its rectangle

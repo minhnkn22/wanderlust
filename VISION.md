@@ -1,4 +1,12 @@
 # Wanderlust
+
+## Native foundation · 21 December 2026
+
+[Atum World](docs/atum-world.md) is the shared Godot engine. Develop reusable systems upstream and pin tested revisions in each game. Malibu is the proving ground. Target AAA photorealism against reality in motion. Preserve Three.js as historical work and an independent playable edition. Its appearance and implementation are not acceptance criteria.
+
+## Native direction · 20 December 2026
+
+Godot is the foundation for new playable worlds. Aim for a place worth lingering in, with cinematic natural light and credible materials at walking and driving scales. Use real-world light, materials, motion and human playtests to judge quality. Three.js is historical reference only. Judge the whole journey in motion.
 ## A trip you can live in
 
 **Product direction agreed 15 December 2026.** Start with a free, browser-native game. Prove it in Malibu. Keep the assets and world data portable so future destinations can share the same simulation.
@@ -15,7 +23,7 @@ Build the Los Angeles to San Francisco coastal drive first. Protect the view, so
 
 Morning fog hangs over Malibu. Walk from a waterfront hotel to your white Model Y, open the door, settle into the seat and choose music. Set a destination along the coast. Take the wheel or let the car cruise. Pull in at Moonbucks, plug in, hear the door chime, order coffee and carry it to the pier. Sit down. Let the traffic recede behind the surf. Return to the car, put the half-full cup in the holder, lower the window and continue north. When you come back tomorrow, the car, cup and trip should be where you left them.
 
-That is an acceptance scenario for the future. The personal edition carries a three-sip cold brew from checkout to a bench or the front cupholder, saves remaining sips and animates Model Y entry and exit. A continuous walk from a Malibu hotel, exact saved player and prop locations, and full physical contact on every vehicle remain open work.
+The [morning coffee trip](lab/malibuTrip.mjs) now covers part of that scene. Drive from Moonbucks to Malibu Pier, walk to a bench and sip. A browser restart preserves the seat, parked Model Y, two remaining sips, wallet and onward pin. The continuous walk from a Malibu hotel, arbitrary prop placement and full physical contact on every vehicle remain open work.
 
 ### What to protect
 

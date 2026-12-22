@@ -2,6 +2,10 @@
 
 [Current project state](PROJECT_STATE.md) · [Vision](VISION.md) · [Development log](DEVELOPMENT_LOG.md) · [Backup and recovery](BACKUP.md)
 
+## Native Malibu One experiment
+
+[Build and play the native Godot corridor](godot/README.md). It runs alongside the browser edition and uses separate saves. Matched views and gameplay checks are required before considering a switch.
+
 ## The Golden Journey
 
 **T → Explore the coast → The Golden Journey** opens the 27-stop travel album. From the roadbook, use **0 → Album** when away from an activity. Pick Bubuey’s and **Breakfast → Pier** for an optional morning detour. Choose any next destination after the pier. The normal **G** opening continues north after breakfast.
@@ -130,6 +134,8 @@ Switching tabs leaves the simulation running. Hidden tabs skip most drawing and 
 
 [Hotel](/?hotel) · [Start driving](/?north) · [Bridge approach](/?gate) · [Malibu start](/?malibu) · [Chūō data lab](/?lab=tokyo) · [Northbound test notes](lab/north.md) · [Companion review](lab/companion.md)
 
+Run `dev-server run --name wanderlust-california -- npm run lab:california-trip` to test a fresh assisted journey in one browser session. The [first hour](lab/north.md#one-continuous-california-morning--19-december-2026) covers breakfast, two service stops and charging. The [full drive](records/runs/california/fort-point.jsonl) reached Fort Point in 461 miles including city streets. It uses accelerated game frames and samples rendering.
+
 
 ## Ocean Avenue to the Pacific
 
@@ -181,7 +187,7 @@ Try [Dune Café](/?district=sm&light=evening) and [Fog Bell Coffee](/?district=s
 
 * Walk forward with **W**. At the counter press **E** and pick the delivery. Follow the map to the named business, cross at the signal and press **E** at the receiving counter to hand over the package for **$12.50**. You can take a return parcel. There is no time limit. Press **B** for earnings, directions to the active delivery or cancellation.
 * Press **T** and search **mall**. Choose a storefront and use Directions or Fast travel. [Canyon Court in Malibu](/?district=creek&stop=barber) and [Ocean Arcade in Santa Monica](/?district=sm&stop=boutique) each have three open shops. Haircuts cost $12, color $9, tops $24, jeans $16 and sunglasses $8. Select **Pay** to commit a change. Press **8 → Wardrobe → My wardrobe** to wear a piece you own. Each colorway is a separate item.
-* A new trip starts with $50 in game currency. **Esc → Save trip** records your wallet, delivery, wardrobe and driver alongside the existing trip data. **Load trip** returns to that snapshot. Reloading the page starts a fresh trip with the latest saved driver look. Prior saves without a driver keep the current profile.
+* A new trip starts with $50 in game currency. **Esc → Save trip** records your wallet, delivery, wardrobe and driver alongside the existing trip data. **Load trip** returns to that snapshot. Reopening the main game resumes the latest stable autosave. Prior saves without a driver keep the current profile.
 * [Realism Lab results](lab/boardwalk.md) cover the captures, authoring constraints and limits of the prototype.
 
 ## Malibu at golden hour
@@ -268,7 +274,9 @@ Use **WASD** to move. Hold **arrow keys** or drag to pan continuously and tilt i
 
 On the Model Y, **F** swings a front door and animates the driver stepping through it. Near services the game favors the curb side. Elsewhere on the highway it tries the left side first. Movement or free look skips the transition. Door and limb contact is approximate. Other vehicles keep the quick transition.
 
-At Moonbucks, order a cold brew at the counter and pay. Press **4** for each of three sips. Walk with the cup, get in and look down toward the front cupholder, or take it to a pier bench. The travel bag shows remaining sips. Saving the trip keeps a partial drink. Loading resumes in the car. On Malibu Pier, use **E** near a visitor to talk or beside a bench to sit.
+At Moonbucks, order a cold brew at the counter and pay. Press **4** for each of three sips. The travel bag shows how many are left. Return to the car and look down toward the front cupholder. Malibu Pier is about 2.25 km up the road. Park, walk out onto the pier and press **E** near a visitor to talk or beside a bench to sit. Press **E** again to stand.
+
+Use **Esc → Save trip** while seated to keep your place, parked car, remaining coffee and next destination. In a normal game, saving a stable trip also refreshes automatic resume. Reopen the main game in the same browser profile to continue. If you travel farther, **Esc → Load trip** still returns to your manual save.
 
 To reproduce the customized in-game captures, run `CUSTOM_DRIVER=1 node art/light-view.mjs dist/personal stepping coldBrew tail driver passenger`. See [DATA.md](DATA.md) for the MakeHuman and Carnegie Mellon sources.
 
@@ -367,6 +375,8 @@ The land, building-height estimates, canopy distribution and distant mountain pr
 5. Open **Esc** and save the trip. Load it from the same menu in the same browser and origin. There is one local slot. Loading restores the saved position with cruise off. Entries include location, car, paint, clock, destination, cruise speed, weather setting, battery, fuel, mileage, visits and supplies. Private browsing, file URLs and clearing browser data may affect storage.
 
 ## Driver’s seat
+
+[Counter pickup and shoulder views](docs/malibu-contact.md) shows how the clerk sets down your order and how the driver turns to look behind the car.
 
 Press **Tab** and select **Driver**, or press **C** three times from the initial camera. Adjust your eye height and field of view in Cabin. These settings persist locally. Press **M** for road sounds and **U** for a clear view. Drag in any direction to look around. The view stays where you leave it. Double-click the scene or press **Home** to face forward. Press **Tab** even with the HUD hidden to access Cabin. Close an expanded CarOS screen first.
 
@@ -472,6 +482,10 @@ The supplied build uses no Google project credentials. Signed-in browsing takes 
 
 ## Develop
 
+Run `dev-server run --name wanderlust-malibu-clock -- node lab/malibuRealtime.mjs` to drive Moonbucks to the pier with the normal animation loop. The lab fast travels to the approach before measurement.
+
+Run `npm run lab:pier` for the sunset deck, restored bench, camera and car door. Run `npm run lab:malibu-trip` for the full walk back and the five-launch coffee and save regression. Both use disposable browser data.
+
 Use Node.js 22.12 or later. The downloadable source omits the Mixamo mesh. From the project directory use a Python environment with NumPy and Pillow to prepare the local game asset once. The script fetches the Michelle example from threejs.org, verifies its checksum and converts it for the game. An optional local input is supported with `python3 art/driver.py /path/to/Michelle.glb`. See DATA.md for usage terms.
 
 ```sh
@@ -504,6 +518,14 @@ It also checks that the selected character can still bring coffee to their lips 
 
 Use `npm run lab:hands` after changing how a person holds something. It measures the default woman and man holding a coffee and a water bottle, standing, walking, seated and drinking: wrist angle, palm and fingertips on the surface, rim at the mouth and elbow height. Then it does the same for a packet, a lunch box, chips, a burger, a cigarette and lighter, a handlebar and a fishing rod. `PART=pf-drinks`, `pf-things`, `pm-drinks` or `pm-things` runs a quarter of it, so the four can run side by side. It also measures the whole-body pose this replaced (`?hold=off`), which must fail the same limits. `REVIEW=<folder>` saves the views; `node lab/handsView.mjs <folder>` captures the same hands in the real game and the driver's seat. Set `EXTRA='&cabin=classic'`, `'&hold=off'` or `'&steady=off'` to capture what each change replaced.
 
+Use `npm run lab:gear-hands` to measure palms against the surfboard, dog lead, rail, crank, paddle and fishing rod in the game. Set `REVIEW=<directory>` to save six fixed views. [See the contact measurements and comparison images](lab/people.md#19-december-2026--food-and-shore-gear-after-pr-4).
+
 Use `npm run lab:cabin-hands` after changing the driver's seat. In the real game, 300 km from the world origin, it seats the default woman and man at the wheel and measures their own arms: hands on the rim straight ahead, through a turn and lock to lock, wrist angles, a coffee and a water bottle in a closed hand, a chip, a burger and a cigarette at the fingers, the arm along the door and leaning out, nothing of the head in front of the eye, and skin offsets small enough for the GPU. It then loads the built arms and world-space skinning this replaced (`?cabin=classic&steady=off`), which must fail. Last, it blocks the avatar's download and expects the built body back in the seat. Frames are stepped without drawing, so it takes seconds; `REVIEW=<folder>` draws and saves each view. `PART=pf`, `pm` or `fallback` runs one third of it, so the three can run side by side. What still looks wrong is listed at the end of [the people notes](lab/people.md).
 
 The driver's seat is set by `driverSeat` in `src/cabinSystems.js`. Its `slide` moves the seat, camera, body, mirror sightlines, held drinks and the start of the door animation together. Use `npm run lab:get-out` after changing it or anything about getting in and out. The check follows both default characters on the highway, on sloping sand and in Santa Monica. It measures clearance from the highest visible skinned vertex to the roof glass, hip position on the cushion and movement between frames.
+
+## Development checks
+
+[Wanderlust CI](.github/workflows/ci.yml) checks handling, gameplay actions, shoreline, ocean and game data, then compiles the web game on a standard GitHub-hosted Ubuntu runner. It runs on pull requests and main pushes while public. It does not deploy or upload builds. See [backup guidance](BACKUP.md) before pushing.
+
+Nine checks need a real browser and run as separate parallel CI jobs. To run one locally, install the browser once with `npx playwright install chromium`, then for example `node lab/getOut.mjs`. Set `CHROMIUM_PATH` to use an installed Chrome where a check supports it. Allow plenty of free memory.

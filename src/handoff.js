@@ -47,15 +47,19 @@ export function serviceTray(group, actor, venue) {
     if (!prop) return
     prop.material.color.set(action.product?.color || 0xffffff)
     const t = action.pct
-    const lift = smooth(t, 0.12, 0.37) - smooth(t, 0.62, 0.81)
-    const reach = smooth(t, 0.16, 0.84)
-    const release = smooth(t, 0.8, 1)
-    const weight = smooth(t, 0, 0.16) * (1 - release)
+    // Finish closing before lifting. Rest the item on the counter before
+    // drawing the hand back and easing the whole arm into its idle pose.
+    const lift = smooth(t, 0.16, 0.37) - smooth(t, 0.62, 0.8)
+    const reach = smooth(t, 0.16, 0.8)
+    const withdraw = smooth(t, 0.81, 0.94)
+    const weight = smooth(t, 0, 0.16) * (1 - smooth(t, 0.86, 1))
     const turn = Math.sin(Math.PI * t)
     const { bones } = actor
     bones.Head.rotation.x += 0.25 * turn
     bones.Head.rotation.y -= 0.42 * turn
-    bones.Spine.rotation.x += 0.26 * reach * weight
+    const bend = 0.52 * reach * (1 - smooth(t, 0.84, 1))
+    bones.Spine.rotation.x += bend
+    actor.worn()?.bendForward(bend)
     prop.position.set(
       venue.counter.x + Math.cos(venue.yaw || 0) * (0.48 - 0.281 * reach),
       1.157 + 0.122 * lift,
@@ -66,11 +70,16 @@ export function serviceTray(group, actor, venue) {
     target.y += action.prop === 'meal' ? 0.06 : 0.118
     const turned = actor.root.quaternion.clone().invert()
     target.applyQuaternion(turned)
+    // Lift clear of the worktop while pulling back toward the till.
+    const retreat = new T.Vector3(0, 0.09, -0.22).multiplyScalar(withdraw)
+    target.add(retreat)
     const shape = holdOf(prop)
     if (shape) {
       // The product stays square to the counter; the hand comes from the
       // till's side, with either broad side of a packet toward the palm.
       shape.at.sub(actor.root.position).applyQuaternion(turned)
+      shape.at.add(retreat)
+      shape.closure = 1 - smooth(t, 0.8, 0.87)
       shape.up.applyQuaternion(turned)
       shape.flip = !!shape.pinch && Math.abs(shape.up.y) < 0.5
       if (shape.face?.applyQuaternion(turned).z < 0) shape.face.negate()

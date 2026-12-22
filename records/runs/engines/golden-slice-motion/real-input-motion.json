@@ -1,0 +1,526 @@
+{
+ "after": {
+  "drive_pf_40": {
+   "body_pitch_rad": {
+    "cv": 4.7542,
+    "max": 0.0217,
+    "mean": 0.0035,
+    "min": -0.0231,
+    "n": 460
+   },
+   "body_roll_rad": {
+    "cv": 47.5889,
+    "max": 0.0876,
+    "mean": -0.0004,
+    "min": -0.0529,
+    "n": 460
+   },
+   "car_yaw_vs_camera_rad": {
+    "cv": 142.4589,
+    "max": 0.0639,
+    "mean": -0.0002,
+    "min": -0.1441,
+    "n": 460
+   },
+   "end_speed": 13.56,
+   "fov": {
+    "cv": 0.0247,
+    "max": 66.5398,
+    "mean": 64.1451,
+    "min": 61.0,
+    "n": 460
+   },
+   "fps_cap": 40,
+   "frame_ms": {
+    "max": 138.97,
+    "p50": 25.0,
+    "p95": 25.0
+   },
+   "frame_travel_over_speed": {
+    "cv": 0.0012,
+    "max": 0.9984,
+    "mean": 0.9968,
+    "min": 0.9938,
+    "n": 96
+   },
+   "frames": 460,
+   "mode": "drive",
+   "over_50ms": [
+    [
+     5.07,
+     139.0
+    ]
+   ],
+   "top_speed": 39.57,
+   "who": "pf"
+  },
+  "foot_pf_55": {
+   "clip_changes_steady_run": 0,
+   "clip_changes_steady_walk": 0,
+   "clip_changes_total": 9,
+   "fps_cap": 55,
+   "frame_ms": {
+    "max": 120.49,
+    "p50": 18.18,
+    "p95": 18.29
+   },
+   "frames": 931,
+   "jump_air_s": [
+    0.564,
+    0.564,
+    0.655
+   ],
+   "jump_apex_m": [
+    0.408,
+    0.408,
+    0.519
+   ],
+   "max_turn_per_frame_rad": 0.133,
+   "mode": "foot",
+   "over_50ms": [
+    [
+     4.85,
+     120.5
+    ]
+   ],
+   "run_speed": {
+    "cv": 0.0008,
+    "max": 4.3802,
+    "mean": 4.3761,
+    "min": 4.367,
+    "n": 99
+   },
+   "walk_speed": {
+    "cv": 0.0,
+    "max": 1.4667,
+    "mean": 1.4667,
+    "min": 1.4667,
+    "n": 105
+   },
+   "who": "pf"
+  },
+  "foot_pm_40": {
+   "clip_changes_steady_run": 0,
+   "clip_changes_steady_walk": 0,
+   "clip_changes_total": 9,
+   "fps_cap": 40,
+   "frame_ms": {
+    "max": 136.04,
+    "p50": 25.0,
+    "p95": 25.0
+   },
+   "frames": 677,
+   "jump_air_s": [
+    0.575,
+    0.575,
+    0.65
+   ],
+   "jump_apex_m": [
+    0.408,
+    0.408,
+    0.518
+   ],
+   "max_turn_per_frame_rad": 0.183,
+   "mode": "foot",
+   "over_50ms": [
+    [
+     4.84,
+     136.0
+    ]
+   ],
+   "run_speed": {
+    "cv": 0.0005,
+    "max": 4.3811,
+    "mean": 4.3788,
+    "min": 4.3725,
+    "n": 72
+   },
+   "walk_speed": {
+    "cv": 0.0,
+    "max": 1.473,
+    "mean": 1.473,
+    "min": 1.473,
+    "n": 75
+   },
+   "who": "pm"
+  },
+  "foot_pm_55": {
+   "clip_changes_steady_run": 0,
+   "clip_changes_steady_walk": 0,
+   "clip_changes_total": 9,
+   "fps_cap": 55,
+   "frame_ms": {
+    "max": 146.97,
+    "p50": 18.18,
+    "p95": 18.33
+   },
+   "frames": 919,
+   "jump_air_s": [
+    0.564,
+    0.564,
+    0.654
+   ],
+   "jump_apex_m": [
+    0.408,
+    0.408,
+    0.519
+   ],
+   "max_turn_per_frame_rad": 0.133,
+   "mode": "foot",
+   "over_50ms": [
+    [
+     3.27,
+     147.0
+    ]
+   ],
+   "run_speed": {
+    "cv": 0.0003,
+    "max": 4.3814,
+    "mean": 4.3777,
+    "min": 4.3734,
+    "n": 104
+   },
+   "walk_speed": {
+    "cv": 0.001,
+    "max": 1.4791,
+    "mean": 1.4767,
+    "min": 1.4737,
+    "n": 87
+   },
+   "who": "pm"
+  }
+ },
+ "before Studio-627598e": {
+  "drive_pf_40": {
+   "body_pitch_rad": {
+    "cv": 0.0,
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "n": 461
+   },
+   "body_roll_rad": {
+    "cv": 0.0,
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "n": 461
+   },
+   "car_bearing_in_view_rad": {
+    "cv": 1.6403,
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "n": 461
+   },
+   "end_speed": 0.0,
+   "fov": {
+    "cv": 0.0,
+    "max": 61.0,
+    "mean": 61.0,
+    "min": 61.0,
+    "n": 461
+   },
+   "fps_cap": 40,
+   "frame_ms": {
+    "max": 135.38,
+    "p50": 25.0,
+    "p95": 25.0
+   },
+   "frame_travel_over_speed": {
+    "cv": 0.3314,
+    "max": 1.3304,
+    "mean": 0.9971,
+    "min": 0.6667,
+    "n": 96
+   },
+   "frames": 461,
+   "mode": "drive",
+   "over_50ms": [
+    [
+     5.3,
+     135.4
+    ]
+   ],
+   "top_speed": 34.01,
+   "who": "pf"
+  },
+  "drive_pf_60": {
+   "body_pitch_rad": {
+    "cv": 0.0,
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "n": 672
+   },
+   "body_roll_rad": {
+    "cv": 0.0,
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "n": 672
+   },
+   "car_bearing_in_view_rad": {
+    "cv": 1.4998,
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "n": 672
+   },
+   "end_speed": 0.0,
+   "fov": {
+    "cv": 0.0,
+    "max": 61.0,
+    "mean": 61.0,
+    "min": 61.0,
+    "n": 672
+   },
+   "fps_cap": 60,
+   "frame_ms": {
+    "max": 134.81,
+    "p50": 16.67,
+    "p95": 16.67
+   },
+   "frame_travel_over_speed": {
+    "cv": 0.0,
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "n": 145
+   },
+   "frames": 672,
+   "mode": "drive",
+   "over_50ms": [
+    [
+     5.68,
+     134.8
+    ]
+   ],
+   "top_speed": 34.55,
+   "who": "pf"
+  },
+  "foot_pf_40": {
+   "clip_changes_steady_run": 0,
+   "clip_changes_steady_walk": 0,
+   "clip_changes_total": 9,
+   "fps_cap": 40,
+   "frame_ms": {
+    "max": 144.77,
+    "p50": 25.0,
+    "p95": 25.0
+   },
+   "frames": 672,
+   "jump_air_s": [
+    0.75,
+    0.75,
+    0.75
+   ],
+   "jump_apex_m": [
+    0.705,
+    0.705,
+    0.704
+   ],
+   "max_turn_per_frame_rad": 3.141,
+   "mode": "foot",
+   "over_50ms": [
+    [
+     5.6,
+     144.8
+    ]
+   ],
+   "run_speed": {
+    "cv": 0.4291,
+    "max": 15.3442,
+    "mean": 4.5436,
+    "min": 2.7149,
+    "n": 67
+   },
+   "walk_speed": {
+    "cv": 0.3333,
+    "max": 1.9722,
+    "mean": 1.4791,
+    "min": 0.9861,
+    "n": 76
+   },
+   "who": "pf"
+  },
+  "foot_pf_45": {
+   "clip_changes_steady_run": 0,
+   "clip_changes_steady_walk": 0,
+   "clip_changes_total": 9,
+   "fps_cap": 45,
+   "frame_ms": {
+    "max": 360.33,
+    "p50": 22.2,
+    "p95": 25.58
+   },
+   "frames": 612,
+   "jump_air_s": [
+    1.167,
+    1.149,
+    0.977
+   ],
+   "jump_apex_m": [
+    0.694,
+    0.705,
+    0.694
+   ],
+   "max_turn_per_frame_rad": 3.141,
+   "mode": "foot",
+   "run_speed": {
+    "cv": 0.4037,
+    "max": 7.2274,
+    "mean": 4.1512,
+    "min": 0.0,
+    "n": 49
+   },
+   "walk_speed": {
+    "cv": 0.3975,
+    "max": 2.372,
+    "mean": 1.4266,
+    "min": 0.0,
+    "n": 53
+   },
+   "who": "pf"
+  },
+  "foot_pf_55": {
+   "clip_changes_steady_run": 0,
+   "clip_changes_steady_walk": 18,
+   "clip_changes_total": 83,
+   "fps_cap": 55,
+   "frame_ms": {
+    "max": 129.61,
+    "p50": 18.18,
+    "p95": 18.33
+   },
+   "frames": 928,
+   "jump_air_s": [
+    0.746,
+    0.764,
+    0.764
+   ],
+   "jump_apex_m": [
+    0.705,
+    0.704,
+    0.704
+   ],
+   "max_turn_per_frame_rad": 3.141,
+   "mode": "foot",
+   "over_50ms": [
+    [
+     5.22,
+     129.6
+    ]
+   ],
+   "run_speed": {
+    "cv": 0.4193,
+    "max": 18.9385,
+    "mean": 4.4608,
+    "min": 0.0,
+    "n": 96
+   },
+   "walk_speed": {
+    "cv": 0.2579,
+    "max": 2.7118,
+    "mean": 1.4721,
+    "min": 1.3532,
+    "n": 105
+   },
+   "who": "pf"
+  },
+  "foot_pf_60": {
+   "clip_changes_steady_run": 0,
+   "clip_changes_steady_walk": 0,
+   "clip_changes_total": 9,
+   "fps_cap": 60,
+   "frame_ms": {
+    "max": 122.11,
+    "p50": 16.67,
+    "p95": 16.67
+   },
+   "frames": 1016,
+   "jump_air_s": [
+    0.75,
+    0.75,
+    0.75
+   ],
+   "jump_apex_m": [
+    0.705,
+    0.705,
+    0.705
+   ],
+   "max_turn_per_frame_rad": 3.141,
+   "mode": "foot",
+   "over_50ms": [
+    [
+     5.64,
+     122.1
+    ]
+   ],
+   "run_speed": {
+    "cv": 0.1695,
+    "max": 8.7573,
+    "mean": 4.3706,
+    "min": 0.0,
+    "n": 108
+   },
+   "walk_speed": {
+    "cv": 0.0002,
+    "max": 1.4822,
+    "mean": 1.4792,
+    "min": 1.4791,
+    "n": 114
+   },
+   "who": "pf"
+  },
+  "foot_pm_55": {
+   "clip_changes_steady_run": 0,
+   "clip_changes_steady_walk": 20,
+   "clip_changes_total": 82,
+   "fps_cap": 55,
+   "frame_ms": {
+    "max": 145.8,
+    "p50": 18.18,
+    "p95": 18.33
+   },
+   "frames": 923,
+   "jump_air_s": [
+    0.745,
+    0.745,
+    0.745
+   ],
+   "jump_apex_m": [
+    0.705,
+    0.705,
+    0.705
+   ],
+   "max_turn_per_frame_rad": 3.141,
+   "mode": "foot",
+   "over_50ms": [
+    [
+     0.32,
+     145.8
+    ],
+    [
+     15.43,
+     123.5
+    ]
+   ],
+   "run_speed": {
+    "cv": 0.2575,
+    "max": 8.0309,
+    "mean": 4.3579,
+    "min": 3.9822,
+    "n": 105
+   },
+   "walk_speed": {
+    "cv": 0.2666,
+    "max": 2.7307,
+    "mean": 1.4792,
+    "min": 1.3108,
+    "n": 105
+   },
+   "who": "pm"
+  }
+ }
+}

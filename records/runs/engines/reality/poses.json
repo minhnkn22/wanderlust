@@ -1,0 +1,6 @@
+[
+  {"id":"dunes","station":15339,"eye":[-24,1.6,0],"aim":[90,24,-12],"hour":14},
+  {"id":"pier","station":17698,"eye":[-60,2,0],"aim":[132,28,63],"hour":16},
+  {"id":"turn","station":16872,"eye":[4,1.4,0],"aim":[18,4,-39],"hour":8.22},
+  {"id":"ocean-control","station":15339,"eye":[-27,1.6,0],"aim":[-76,0,0],"hour":14}
+]

@@ -1,0 +1,786 @@
+{
+  "15444-14-normal-driver": {
+    "calls_delta": 1,
+    "primitives_delta": 56396,
+    "rgb_mae_vs_browser": [
+      14.07,
+      13.57
+    ],
+    "slope": {
+      "browser": {
+        "mean": 138.42,
+        "contrast": 35.26,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      },
+      "baseline": {
+        "mean": 143.31,
+        "contrast": 31.86,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      },
+      "candidate": {
+        "mean": 143.31,
+        "contrast": 31.87,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      }
+    },
+    "cabin": {
+      "browser": {
+        "mean": 86.91,
+        "contrast": 64.59,
+        "near_black_pct": 2.24,
+        "near_white_pct": 0.0
+      },
+      "baseline": {
+        "mean": 95.5,
+        "contrast": 70.54,
+        "near_black_pct": 3.41,
+        "near_white_pct": 0.0
+      },
+      "candidate": {
+        "mean": 95.51,
+        "contrast": 70.53,
+        "near_black_pct": 3.36,
+        "near_white_pct": 0.01
+      }
+    },
+    "road": {
+      "browser": {
+        "mean": 137.31,
+        "contrast": 16.45,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.01
+      },
+      "baseline": {
+        "mean": 151.27,
+        "contrast": 16.57,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.02
+      },
+      "candidate": {
+        "mean": 151.31,
+        "contrast": 16.58,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.03
+      }
+    },
+    "visor": {
+      "browser": {
+        "mean": 28.46,
+        "contrast": 3.49,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      },
+      "baseline": {
+        "mean": 28.14,
+        "contrast": 5.45,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      },
+      "candidate": {
+        "mean": 28.13,
+        "contrast": 5.43,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      }
+    },
+    "wheel": {
+      "browser": {
+        "mean": 54.61,
+        "contrast": 35.93,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      },
+      "baseline": {
+        "mean": 56.29,
+        "contrast": 43.97,
+        "near_black_pct": 0.53,
+        "near_white_pct": 0.0
+      },
+      "candidate": {
+        "mean": 56.31,
+        "contrast": 43.95,
+        "near_black_pct": 0.47,
+        "near_white_pct": 0.0
+      }
+    },
+    "door": {
+      "browser": {
+        "mean": 62.29,
+        "contrast": 44.03,
+        "near_black_pct": 0.46,
+        "near_white_pct": 0.0
+      },
+      "baseline": {
+        "mean": 62.4,
+        "contrast": 48.26,
+        "near_black_pct": 3.07,
+        "near_white_pct": 0.13
+      },
+      "candidate": {
+        "mean": 62.41,
+        "contrast": 48.26,
+        "near_black_pct": 3.0,
+        "near_white_pct": 0.15
+      }
+    },
+    "dash": {
+      "browser": {
+        "mean": 91.14,
+        "contrast": 29.12,
+        "near_black_pct": 1.27,
+        "near_white_pct": 0.0
+      },
+      "baseline": {
+        "mean": 97.33,
+        "contrast": 33.9,
+        "near_black_pct": 3.32,
+        "near_white_pct": 0.0
+      },
+      "candidate": {
+        "mean": 97.34,
+        "contrast": 33.89,
+        "near_black_pct": 3.24,
+        "near_white_pct": 0.0
+      }
+    },
+    "liner": {
+      "browser": {
+        "mean": 16.04,
+        "contrast": 0.77,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      },
+      "baseline": {
+        "mean": 15.47,
+        "contrast": 1.37,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      },
+      "candidate": {
+        "mean": 15.47,
+        "contrast": 1.37,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      }
+    },
+    "pillar": {
+      "browser": {
+        "mean": 78.01,
+        "contrast": 25.72,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      },
+      "baseline": {
+        "mean": 60.93,
+        "contrast": 19.52,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      },
+      "candidate": {
+        "mean": 60.84,
+        "contrast": 19.59,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      }
+    },
+    "hand": {
+      "browser": {
+        "mean": 204.63,
+        "contrast": 24.19,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      },
+      "baseline": {
+        "mean": 209.86,
+        "contrast": 57.12,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      },
+      "candidate": {
+        "mean": 209.9,
+        "contrast": 57.14,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      }
+    },
+    "strip": {
+      "browser": {
+        "mean": 40.26,
+        "contrast": 46.09,
+        "near_black_pct": 14.73,
+        "near_white_pct": 0.0
+      },
+      "baseline": {
+        "mean": 43.88,
+        "contrast": 61.3,
+        "near_black_pct": 37.05,
+        "near_white_pct": 0.0
+      },
+      "candidate": {
+        "mean": 43.82,
+        "contrast": 61.38,
+        "near_black_pct": 36.77,
+        "near_white_pct": 0.0
+      }
+    }
+  },
+  "15444-14-normal-walk": {
+    "calls_delta": 1,
+    "primitives_delta": 56396,
+    "rgb_mae_vs_browser": [
+      9.62,
+      9.62
+    ],
+    "canopy": {
+      "browser": {
+        "mean": 99.66,
+        "contrast": 37.91,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      },
+      "baseline": {
+        "mean": 102.16,
+        "contrast": 41.31,
+        "near_black_pct": 0.26,
+        "near_white_pct": 0.0
+      },
+      "candidate": {
+        "mean": 102.16,
+        "contrast": 41.31,
+        "near_black_pct": 0.26,
+        "near_white_pct": 0.0
+      }
+    },
+    "paving": {
+      "browser": {
+        "mean": 183.27,
+        "contrast": 16.91,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      },
+      "baseline": {
+        "mean": 191.76,
+        "contrast": 15.27,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.09
+      },
+      "candidate": {
+        "mean": 191.76,
+        "contrast": 15.27,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.09
+      }
+    }
+  },
+  "15444-21-normal-driver": {
+    "calls_delta": 1,
+    "primitives_delta": 56396,
+    "rgb_mae_vs_browser": [
+      17.8,
+      16.2
+    ],
+    "cabin": {
+      "browser": {
+        "mean": 45.77,
+        "contrast": 57.17,
+        "near_black_pct": 6.26,
+        "near_white_pct": 0.0
+      },
+      "baseline": {
+        "mean": 28.08,
+        "contrast": 33.78,
+        "near_black_pct": 23.5,
+        "near_white_pct": 0.0
+      },
+      "candidate": {
+        "mean": 28.08,
+        "contrast": 33.77,
+        "near_black_pct": 23.5,
+        "near_white_pct": 0.0
+      }
+    },
+    "road": {
+      "browser": {
+        "mean": 64.35,
+        "contrast": 23.03,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      },
+      "baseline": {
+        "mean": 57.45,
+        "contrast": 30.24,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.01
+      },
+      "candidate": {
+        "mean": 57.43,
+        "contrast": 30.23,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.01
+      }
+    },
+    "visor": {
+      "browser": {
+        "mean": 19.9,
+        "contrast": 3.62,
+        "near_black_pct": 2.62,
+        "near_white_pct": 0.0
+      },
+      "baseline": {
+        "mean": 19.56,
+        "contrast": 4.22,
+        "near_black_pct": 2.32,
+        "near_white_pct": 0.0
+      },
+      "candidate": {
+        "mean": 19.56,
+        "contrast": 4.22,
+        "near_black_pct": 2.32,
+        "near_white_pct": 0.0
+      }
+    },
+    "wheel": {
+      "browser": {
+        "mean": 19.93,
+        "contrast": 5.96,
+        "near_black_pct": 0.61,
+        "near_white_pct": 0.0
+      },
+      "baseline": {
+        "mean": 21.0,
+        "contrast": 10.61,
+        "near_black_pct": 7.03,
+        "near_white_pct": 0.0
+      },
+      "candidate": {
+        "mean": 20.99,
+        "contrast": 10.62,
+        "near_black_pct": 6.9,
+        "near_white_pct": 0.0
+      }
+    },
+    "door": {
+      "browser": {
+        "mean": 37.82,
+        "contrast": 27.53,
+        "near_black_pct": 0.33,
+        "near_white_pct": 0.0
+      },
+      "baseline": {
+        "mean": 37.71,
+        "contrast": 34.42,
+        "near_black_pct": 9.98,
+        "near_white_pct": 0.0
+      },
+      "candidate": {
+        "mean": 37.7,
+        "contrast": 34.41,
+        "near_black_pct": 10.05,
+        "near_white_pct": 0.0
+      }
+    },
+    "dash": {
+      "browser": {
+        "mean": 22.89,
+        "contrast": 35.52,
+        "near_black_pct": 34.5,
+        "near_white_pct": 0.0
+      },
+      "baseline": {
+        "mean": 20.98,
+        "contrast": 38.74,
+        "near_black_pct": 82.42,
+        "near_white_pct": 0.0
+      },
+      "candidate": {
+        "mean": 21.0,
+        "contrast": 38.7,
+        "near_black_pct": 82.39,
+        "near_white_pct": 0.0
+      }
+    },
+    "liner": {
+      "browser": {
+        "mean": 24.48,
+        "contrast": 3.79,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      },
+      "baseline": {
+        "mean": 22.57,
+        "contrast": 7.47,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      },
+      "candidate": {
+        "mean": 22.57,
+        "contrast": 7.47,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      }
+    },
+    "pillar": {
+      "browser": {
+        "mean": 12.92,
+        "contrast": 3.24,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      },
+      "baseline": {
+        "mean": 6.72,
+        "contrast": 2.71,
+        "near_black_pct": 73.66,
+        "near_white_pct": 0.0
+      },
+      "candidate": {
+        "mean": 6.67,
+        "contrast": 2.77,
+        "near_black_pct": 73.66,
+        "near_white_pct": 0.0
+      }
+    },
+    "hand": {
+      "browser": {
+        "mean": 60.66,
+        "contrast": 22.45,
+        "near_black_pct": 0.49,
+        "near_white_pct": 0.0
+      },
+      "baseline": {
+        "mean": 58.65,
+        "contrast": 24.19,
+        "near_black_pct": 1.81,
+        "near_white_pct": 0.0
+      },
+      "candidate": {
+        "mean": 58.76,
+        "contrast": 24.33,
+        "near_black_pct": 1.6,
+        "near_white_pct": 0.0
+      }
+    },
+    "strip": {
+      "browser": {
+        "mean": 41.01,
+        "contrast": 44.4,
+        "near_black_pct": 3.32,
+        "near_white_pct": 0.0
+      },
+      "baseline": {
+        "mean": 41.92,
+        "contrast": 53.21,
+        "near_black_pct": 50.0,
+        "near_white_pct": 0.0
+      },
+      "candidate": {
+        "mean": 41.96,
+        "contrast": 53.2,
+        "near_black_pct": 50.06,
+        "near_white_pct": 0.0
+      }
+    }
+  },
+  "15444-21-normal-walk": {
+    "calls_delta": 1,
+    "primitives_delta": 56396,
+    "rgb_mae_vs_browser": [
+      17.56,
+      17.56
+    ],
+    "canopy": {
+      "browser": {
+        "mean": 71.01,
+        "contrast": 29.61,
+        "near_black_pct": 2.48,
+        "near_white_pct": 0.0
+      },
+      "baseline": {
+        "mean": 69.2,
+        "contrast": 32.43,
+        "near_black_pct": 12.32,
+        "near_white_pct": 0.0
+      },
+      "candidate": {
+        "mean": 69.2,
+        "contrast": 32.43,
+        "near_black_pct": 12.32,
+        "near_white_pct": 0.0
+      }
+    },
+    "paving": {
+      "browser": {
+        "mean": 111.03,
+        "contrast": 17.94,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      },
+      "baseline": {
+        "mean": 103.58,
+        "contrast": 21.3,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      },
+      "candidate": {
+        "mean": 103.58,
+        "contrast": 21.3,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      }
+    }
+  },
+  "bench": {
+    "calls_delta": -9,
+    "primitives_delta": 19406
+  },
+  "boardwalk": {
+    "calls_delta": -5,
+    "primitives_delta": 34202
+  },
+  "carbon": {
+    "calls_delta": -6,
+    "primitives_delta": 30503,
+    "rgb_mae_vs_browser": [
+      11.85,
+      6.7
+    ],
+    "rock": {
+      "browser": {
+        "mean": 46.65,
+        "contrast": 23.93,
+        "near_black_pct": 1.59,
+        "near_white_pct": 0.0
+      },
+      "baseline": {
+        "mean": 60.02,
+        "contrast": 41.89,
+        "near_black_pct": 10.27,
+        "near_white_pct": 0.0
+      },
+      "candidate": {
+        "mean": 46.43,
+        "contrast": 24.18,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      }
+    },
+    "sand": {
+      "browser": {
+        "mean": 176.43,
+        "contrast": 9.68,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      },
+      "baseline": {
+        "mean": 173.72,
+        "contrast": 13.63,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      },
+      "candidate": {
+        "mean": 173.72,
+        "contrast": 13.64,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      }
+    },
+    "headland": {
+      "browser": {
+        "mean": 153.33,
+        "contrast": 19.9,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      },
+      "baseline": {
+        "mean": 150.38,
+        "contrast": 18.81,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      },
+      "candidate": {
+        "mean": 150.24,
+        "contrast": 19.03,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      }
+    },
+    "rock_face": {
+      "browser": {
+        "mean": 49.67,
+        "contrast": 21.6,
+        "near_black_pct": 0.01,
+        "near_white_pct": 0.0
+      },
+      "baseline": {
+        "mean": 69.45,
+        "contrast": 41.17,
+        "near_black_pct": 2.9,
+        "near_white_pct": 0.0
+      },
+      "candidate": {
+        "mean": 49.49,
+        "contrast": 21.63,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      }
+    }
+  },
+  "charger": {
+    "calls_delta": -5,
+    "primitives_delta": 34202
+  },
+  "coast": {
+    "calls_delta": -1,
+    "primitives_delta": 48998
+  },
+  "forecourt": {
+    "calls_delta": 1,
+    "primitives_delta": 56396
+  },
+  "front": {
+    "calls_delta": -1,
+    "primitives_delta": 48998
+  },
+  "inside": {
+    "calls_delta": 1,
+    "primitives_delta": 56396
+  },
+  "pier": {
+    "calls_delta": -4,
+    "primitives_delta": 37901,
+    "rgb_mae_vs_browser": [
+      9.59,
+      7.08
+    ],
+    "ridge": {
+      "browser": {
+        "mean": 78.94,
+        "contrast": 21.34,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      },
+      "baseline": {
+        "mean": 100.07,
+        "contrast": 42.21,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.06
+      },
+      "candidate": {
+        "mean": 98.85,
+        "contrast": 41.47,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.06
+      }
+    },
+    "water": {
+      "browser": {
+        "mean": 74.28,
+        "contrast": 6.43,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      },
+      "baseline": {
+        "mean": 73.32,
+        "contrast": 8.72,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      },
+      "candidate": {
+        "mean": 73.3,
+        "contrast": 8.69,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      }
+    },
+    "near_slope": {
+      "browser": {
+        "mean": 97.52,
+        "contrast": 15.28,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      },
+      "baseline": {
+        "mean": 101.33,
+        "contrast": 24.2,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      },
+      "candidate": {
+        "mean": 98.9,
+        "contrast": 21.67,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      }
+    },
+    "headland": {
+      "browser": {
+        "mean": 121.74,
+        "contrast": 13.6,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      },
+      "baseline": {
+        "mean": 163.53,
+        "contrast": 11.65,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      },
+      "candidate": {
+        "mean": 120.4,
+        "contrast": 22.12,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      }
+    },
+    "jetty": {
+      "browser": {
+        "mean": 141.38,
+        "contrast": 73.6,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      },
+      "baseline": {
+        "mean": 129.86,
+        "contrast": 86.32,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      },
+      "candidate": {
+        "mean": 131.85,
+        "contrast": 84.24,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      }
+    },
+    "jetty_face": {
+      "browser": {
+        "mean": 38.46,
+        "contrast": 8.73,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      },
+      "baseline": {
+        "mean": 27.96,
+        "contrast": 6.07,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      },
+      "candidate": {
+        "mean": 33.43,
+        "contrast": 5.58,
+        "near_black_pct": 0.0,
+        "near_white_pct": 0.0
+      }
+    }
+  },
+  "rain": {
+    "calls_delta": 1,
+    "primitives_delta": 56396
+  },
+  "wheel": {
+    "calls_delta": -5,
+    "primitives_delta": 34202
+  }
+}

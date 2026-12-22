@@ -1,0 +1,199 @@
+// Test profile is isolated even if a player is currently using the app.
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { execFileSync, spawnSync } from 'node:child_process'
+import assert from 'node:assert/strict'
+import { verifyEngine } from './engine.mjs'
+verifyEngine()
+const project = resolve(process.argv[2])
+const run = mkdtempSync(join(tmpdir(), 'malibu-test-'))
+const exe = process.env.GODOT || 'godot'
+try {
+  execFileSync(process.execPath, ['godot/tests/architecture.mjs', project], { stdio: 'inherit' })
+  mkdirSync(join(run, 'data'))
+  cpSync('godot/malibu/addons', join(run, 'addons'), { recursive: true })
+  cpSync('godot/tests', join(run, 'tests'), { recursive: true })
+  cpSync('godot/malibu', join(run, 'malibu'), { recursive: true })
+  cpSync(join(project, 'data'), join(run, 'data'), {
+    recursive: true,
+    filter: (p) =>
+      p.endsWith('/data') ||
+      p.includes('/data/architecture') ||
+      /\/music[12]\.bin$/.test(p) ||
+      /\/(?:cab)?map\d+\.(?:webp|png)\.bin$/.test(p) ||
+      p.endsWith('r53.glb.bin') ||
+      p.endsWith('r61.glb.bin') ||
+      /\/coast_rocks_02(_n)?\.webp\.bin$/.test(p) ||
+      p.endsWith('-91_-21.glb.bin') ||
+      p.endsWith('white_stucco.webp.bin') ||
+      p.endsWith('white_stucco_nor_gl.webp.bin') ||
+      p.endsWith('asphalt.webp.bin') ||
+      p.endsWith('brushed_concrete_diff.webp.bin') ||
+      p.endsWith('pacific.bin') ||
+      p.endsWith('route.json') ||
+      p.endsWith('world.json') ||
+      p.endsWith('vehicle.glb.bin') ||
+      p.endsWith('cockpit.glb.bin') ||
+      p.endsWith('cabin.json') ||
+      p.includes('/beach') ||
+      p.includes('/footing') ||
+      p.includes('people-'),
+  })
+  // Exercise the same scripts as the current checkout even when the
+  // generated data directory was reused from a previous local build.
+  for (const module of [
+    'game',
+    'coachwork',
+    'music',
+    'mirrors',
+    'vehicle_lights',
+    'pacific',
+    'pacific_sound',
+    'wipers',
+    'windshield',
+    'exterior_wipers',
+    'flow',
+    'motor',
+    'road',
+    'home',
+    'hud',
+    'people',
+    'plant_feet',
+    'expression',
+    'boarding',
+    'scenery',
+    'landscape',
+    'buildings',
+    'flora',
+    'coast',
+    'openings',
+    'sand_tracks',
+    'stride',
+    'traversal',
+  ])
+    cpSync('godot/malibu/' + module + '.gd', join(run, module + '.gd'))
+  // The tests load these shaders at res:// as well as res://malibu/.
+  // Absolute res:// includes also need a copy at the project root.
+  for (const file of readdirSync(join(run, 'malibu')))
+    if (file.endsWith('.gdshaderinc'))
+      cpSync(join(run, 'malibu', file), join(run, file))
+  for (const shader of ['window', 'windshield', 'interior', 'pavement', 'solar', 'lacquer', 'plaster'])
+    cpSync('godot/malibu/' + shader + '.gdshader', join(run, shader + '.gdshader'))
+  writeFileSync(
+    join(run, 'project.godot'),
+    '[application]\nconfig/name="Malibu test ' + process.pid + '"\n',
+  )
+  execFileSync(process.execPath, ['godot/facade.mjs', run])
+  execFileSync(process.execPath, ['godot/tests/terrain.mjs'], { stdio: 'inherit' })
+  execFileSync(process.execPath, [
+    'godot/tests/coastal_depth.mjs',
+    join(run, 'data', 'pacific.bin'),
+  ], { stdio: 'inherit' })
+  for (const name of ['handling', 'traffic', 'wipers', 'exterior_wipers', 'parking']) {
+    execFileSync(process.execPath, [
+      'godot/tests/' + name + '.mjs',
+      join(run, 'data', name + '.json'),
+    ])
+  }
+  execFileSync(process.execPath, ['godot/tests/music_audio.mjs', join(run, 'data')], {
+    stdio: 'inherit',
+  })
+  for (const [test, ...args] of [
+    ['vehicle_lights'],
+    ['interior_light'],
+    ['openings'],
+    ['anka_architecture'],
+    ['buildings', '--expect-records'],
+    ['sand_tracks'],
+    ['shoe_tracks', '--capture-trial'],
+    ['locomotion'],
+    ['contact'],
+    ['circulation'],
+    ['circulation', '--sixty'],
+    ['avatars'],
+    ['lamp_glow'],
+    ['footing'],
+    ['coast_access'],
+    ['shelter'],
+    ['beach_steps', '--capture-trial'],
+    ['world_study', '--capture-trial', resolve('godot/regions/malibu_study.json'), '--verify'],
+    ['anka_environment'],
+    ['anka_vegetation'],
+    ['flora'],
+    ['anka_shore'],
+    ['coast'],
+    ['landscape'],
+    ['anka_lighting'],
+    ['anka_dusk'],
+    ['visual_light'],
+    ['visual_light', '--economy'],
+    ['visual_light', '--twilight-study'],
+    ['visual_light', '--economy', '--twilight-study'],
+    ['materials', '--expect-scans', '--expect-rocks'],
+    ['handling'],
+    ['tyres'],
+    ['coachwork'],
+    ['post_contact', '--capture-trial'],
+    ['parking_arc', '--capture-trial'],
+    ['traffic', '--matrix'],
+    ['gameplay'],
+    ['home'],
+    ['resume', 'write'],
+    ['resume', 'read'],
+    ['check_people'],
+    ['expression', '--capture-trial'],
+    ['crew_activation', '--capture-trial'],
+    ['crew_activation', '--capture-trial', '--waiting'],
+    ['counter'],
+    ['boarding'],
+    ['window'],
+    ['glass_clearance', '--capture-trial', run],
+    ['lean_clearance_skin', '--capture-trial'],
+    ['wipers'],
+    ['exterior_wipers', '--capture-trial'],
+    ['parking', '--capture-trial'],
+    ['mirror_dip', '--capture-trial'],
+    ['music_audio'],
+    ['music_controls', '--capture-trial'],
+    ['mirror_prefs', 'write'],
+    ['mirror_prefs', '--capture-trial'],
+    ['mirror_prefs', 'read'],
+  ]) {
+    const result = spawnSync(
+      exe,
+      [
+        '--headless',
+        '--path',
+        run,
+        '--script',
+        'res://tests/' + test + '.gd',
+        '--',
+        ...args,
+      ],
+      { encoding: 'utf8', timeout: 90000 },
+    )
+    console.log(test, ...args, result.stdout.trim())
+    if (result.stderr) console.error(result.stderr)
+    assert.equal(result.status, 0)
+    if (test === 'world_study') assert.match(result.stdout, /^Study passed 18 samples$/m)
+    assert(!/(?:SCRIPT )?ERROR:/.test(result.stderr))
+  }
+  // Opt in on a graphics host. Keep ordinary CI headless.
+  if (process.argv.includes('--metal')) for (const lab of ['vegetation', 'shore', 'coast']) {
+    const shots = join(run, lab)
+    mkdirSync(shots)
+    const result = spawnSync(exe, [
+      '--audio-driver', 'Dummy', '--path', lab === 'coast' ? project : run, '--quit-after', '1200',
+      '--script', lab === 'coast' ? resolve('godot/tests/coast_views.gd') : `res://tests/anka_${lab}_views.gd`, '--', shots,
+      '-NSAppSleepDisabled', 'YES',
+    ], { encoding: 'utf8', timeout: 180000 })
+    console.log(result.stdout)
+    if (result.stderr) console.error(result.stderr)
+    assert.equal(result.status, 0)
+    assert(!result.stderr.includes('ERROR:'))
+    assert(result.stdout.includes(lab === 'coast' ? 'COAST VIEWS OK' : `ANKA ${lab.toUpperCase()} VIEWS OK`))
+  }
+} finally {
+  rmSync(run, { recursive: true, force: true })
+}

@@ -130,6 +130,7 @@ export function roadControls(nodes, index = records) {
     const turning = Math.abs(Math.cos(angle)) < 0.74
     return {
       distance,
+      period,
       cap,
       hold,
       lamp,

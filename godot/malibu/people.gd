@@ -1,0 +1,448 @@
+extends Node3D
+# Rocketbox faces +Z. The gameplay heading and car face -Z.
+var data_path := "res://data/people-"
+var catalog: Dictionary
+var actors := {}
+var textures := {}
+var crew: Array[Dictionary] = []
+var player: Dictionary
+var avatar_key: String
+var last_feet: Vector3
+var elapsed := 0.0
+var session
+
+func setup(game):
+	session = game
+	catalog = JSON.parse_string(FileAccess.get_file_as_string(data_path + "cast.json"))
+	assert(catalog.version == 1)
+	for id in catalog.frames:
+		var frame = catalog.frames[id]
+		var node := Node3D.new()
+		node.name = id
+		add_child(node)
+		node.transform = Transform3D(Basis(Vector3.UP, frame.yaw), _point(frame.origin))
+	for spec in catalog.crew:
+		var actor := _spawn(spec.key, get_node(spec.frame), spec)
+		actor.root.name = spec.name
+		actor.root.position = _point(spec.position)
+		actor.root.rotation.y = spec.yaw
+		actor.root.scale *= spec.get("scale", 1.0)
+		actor.wait = 0.0
+		actor.chat = 0.0
+		actor.spec = spec
+		crew.append(actor)
+		if "residents" in game: game.residents.append(actor.root)
+	last_feet = game.feet
+	select_avatar(game.get("character") if "character" in game else catalog.player)
+	update_people(game, 0.0)
+
+func _unhandled_key_input(event: InputEvent):
+	if not session or not event.is_pressed() or event.is_echo() or session.get("paused") == true or session.get("capture") == true:
+		return
+	if event.keycode == KEY_F6:
+		select_avatar(catalog.players[(catalog.players.find(avatar_key) + 1) % catalog.players.size()])
+		get_viewport().set_input_as_handled()
+	# Leave seats and shop interactions to the game.
+	elif event.keycode == KEY_E and not session.get("boarding") and not session.driving and session.has_method("interaction") and session.interaction().is_empty():
+		var nearby := nearest_local(session.feet)
+		if nearby and session.has_method("notify"):
+			nearby.chat = elapsed + 4.5
+			session.notify(nearby.spec.name + " · " + nearby.spec.tip)
+			get_viewport().set_input_as_handled()
+
+func nearest_local(point: Vector3) -> Dictionary:
+	var best := 2.25
+	var nearby := {}
+	for actor in crew:
+		if actor.spec.has("tip"):
+			var distance := point.distance_to(actor.root.global_position)
+			if distance < best:
+				nearby = actor
+				best = distance
+	return nearby
+
+func select_avatar(key: String):
+	if not key in catalog.players or key == avatar_key:
+		return
+	if player:
+		player.root.visible = false
+	avatar_key = key
+	if "character" in session: session.character = key
+	if not actors.has(key):
+		actors[key] = _spawn(key, self, {})
+	player = actors[key]
+
+func _point(a: Array) -> Vector3:
+	return Vector3(a[0], a[1], a[2])
+
+func _texture(file: String) -> Texture2D:
+	if not textures.has(file):
+		var image := Image.new()
+		var error := image.load_webp_from_buffer(FileAccess.get_file_as_bytes(data_path + file))
+		assert(error == OK, file)
+		image.generate_mipmaps()
+		textures[file] = ImageTexture.create_from_image(image)
+	return textures[file]
+
+func _spawn(key: String, parent: Node3D, spec: Dictionary) -> Dictionary:
+	var doc := GLTFDocument.new()
+	var state := GLTFState.new()
+	var error := doc.append_from_buffer(FileAccess.get_file_as_bytes(data_path + key + ".bin"), "", state)
+	assert(error == OK, key)
+	# Keep constant tracks. A straight wheel and cup in its holder need to
+	# restore their local transforms after another pose has changed them.
+	var root := doc.generate_scene(state, 30, false, false) as Node3D
+	root.name = key
+	parent.add_child(root)
+	var info: Dictionary = catalog.actors[key]
+	root.scale = Vector3.ONE * info.scale
+	var head: Array[MeshInstance3D] = []
+	var body_mesh: MeshInstance3D
+	for mesh in root.find_children("*", "MeshInstance3D", true, false):
+		if not mesh.skin:
+			continue
+		var material: StandardMaterial3D = mesh.mesh.surface_get_material(0)
+		var part := material.resource_name.get_slice("_", 1)
+		var maps = info.materials[part]
+		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		material.albedo_texture = _texture(maps.map)
+		if maps.has("normalMap"):
+			material.normal_enabled = true
+			material.normal_texture = _texture(maps.normalMap)
+		if part == "head":
+			material.diffuse_mode = BaseMaterial3D.DIFFUSE_BURLEY
+			material.roughness = .57
+			material.normal_scale = .68
+			material.metallic_specular = .28
+		if part == "body":
+			material.roughness = .81
+			material.metallic_specular = .27
+		if part == "opacity":
+			material.roughness = .72
+			material.metallic_specular = .24
+			material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+			material.alpha_scissor_threshold = 0.35
+			material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		if part != "body":
+			head.append(mesh)
+		elif parent == self:
+			body_mesh=mesh
+			# Keep the world layer for mirrors and the existing exterior lights.
+			mesh.layers |= preload("vehicle_lights.gd").DRIVER_MASK
+		elif spec.has("apron"):
+			var tint := Image.create(1, 1, false, Image.FORMAT_RGB8)
+			tint.fill(Color.html(spec.color))
+			material.detail_enabled = true
+			material.detail_mask = _texture(spec.apron)
+			material.detail_albedo = ImageTexture.create_from_image(tint)
+	assert(head.size() == 2)
+	var anim := root.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	for action in anim.get_animation_list():
+		if (
+			action not in ["Serve", "Pickup", "Board", "BoardCup"]
+			and not action.begins_with("Drive")
+			and not action.ends_with("Sip")
+		):
+			anim.get_animation(action).loop_mode = Animation.LOOP_LINEAR
+	var cup := root.find_child("Coffee", true, false) as Node3D
+	if cup:
+		cup.visible = false
+	var face = preload("res://expression.gd").new(root,spec.get("name",key))
+	return {"body_mesh":body_mesh,"face": face, "root": root, "anim": anim, "head": head, "cup": cup, "info": info}
+
+# Normal loops advance in seconds. Gaits use the actual travelled metres,
+# and steering and sips seek directly to the gameplay sample.
+func _play(actor: Dictionary, action: String, dt: float, distance := 0.0, fraction := -1.0):
+	var anim: AnimationPlayer = actor.anim
+	if anim.current_animation != action:
+		var cut: bool = dt == 0 or fraction >= 0 or anim.current_animation.begins_with("Drive") or anim.current_animation.begins_with("Board") or session.get("capture") == true
+		# A change of gait needs longer than settling into or out of a stand.
+		var gaits: bool = action.begins_with("Run") or anim.current_animation.begins_with("Run")
+		var blend := 0.0 if cut else (.065 if action.begins_with("Idle") else (.18 if gaits else .12))
+		anim.play(action, blend)
+		if actor.has("spec") and action == "Idle":
+			anim.seek(fmod(elapsed + actor.root.get_index() * 1.7, anim.current_animation_length))
+	if fraction >= 0:
+		# Stay just inside the final sample so a held steering lock does
+		# not fire animation_finished and restart on every frame.
+		anim.seek(anim.current_animation_length * clampf(fraction, 0, 0.9999), true)
+	else:
+		var stride: float = actor.info.stride.get(action.trim_suffix("Cup"), 0.0)
+		if stride > 0:
+			dt = anim.current_animation_length * distance / stride
+		anim.advance(dt)
+
+# Adjacent clips are sampled at the same live wheel angle. Blend in
+# skeleton space only while moving between grips. The holder stays fixed.
+const GRIPS := ["Drive", "DriveLift", "DriveSill", "DriveReach", "DriveLean"]
+
+
+func _window_pose(fraction: float, progress: float):
+	var index := floori(progress)
+	_play(player, GRIPS[index], 0, 0, fraction)
+	var weight := progress - index
+	if weight <= 0:
+		return
+	var rig := player.root.find_child("Skeleton3D", true, false) as Skeleton3D
+	var hips := player.root.find_child("Bip01", true, false) as Node3D
+	var prior := hips.transform
+	var before: Array[Transform3D] = []
+	for i in rig.get_bone_count():
+		before.append(rig.get_bone_pose(i))
+	_play(player, GRIPS[index+1], 0, 0, fraction)
+	hips.transform = prior.interpolate_with(hips.transform, weight)
+	for i in before.size():
+		rig.set_bone_pose(i, before[i].interpolate_with(rig.get_bone_pose(i), weight))
+
+
+# Knees, hips and trunk for the take-off crouch, the tuck and the landing.
+# Rotations are applied in actor space after the clip, so any rig whose
+# thigh, calf and foot bones are named in `legs` gets the same motion.
+const LEGS := [["Bip01_L_Thigh", "Bip01_L_Calf", "Bip01_L_Foot"], ["Bip01_R_Thigh", "Bip01_R_Calf", "Bip01_R_Foot"]]
+
+
+func _leap_pose(actor: Dictionary, stride):
+	var bend: float = 0.42 * minf(1.3, stride.load) + 0.4 * stride.tuck
+	if bend < 0.002:
+		return
+	var rig := actor.root.find_child("Skeleton3D", true, false) as Skeleton3D
+	var body: Node3D = actor.root
+	# Actor +X is its lateral axis and +Z its front, in skeleton space here.
+	var frame := (rig.global_basis.orthonormalized().inverse() * body.global_basis.orthonormalized())
+	var lateral := frame.x.normalized()
+	var drop := 0.0
+	for names in LEGS:
+		var thigh := rig.find_bone(names[0])
+		var calf := rig.find_bone(names[1])
+		var sole := rig.find_bone(names[2])
+		if thigh < 0 or calf < 0 or sole < 0:
+			return
+		var upper := rig.get_bone_global_rest(calf).origin.distance_to(rig.get_bone_global_rest(thigh).origin)
+		var lower := rig.get_bone_global_rest(sole).origin.distance_to(rig.get_bone_global_rest(calf).origin)
+		drop = (upper + lower) * (1.0 - cos(bend)) * rig.global_basis.get_scale().y
+		for turn in [[thigh, -bend], [calf, 2.0 * bend], [sole, -bend]]:
+			var pose := rig.get_bone_global_pose(turn[0])
+			pose.basis = Basis(lateral, turn[1]) * pose.basis
+			rig.set_bone_global_pose(turn[0], pose)
+	var spine := rig.find_bone("Bip01_Spine")
+	if spine >= 0:
+		var lean := rig.get_bone_global_pose(spine)
+		lean.basis = Basis(lateral, 0.3 * minf(1.3, stride.load) + 0.12 * stride.tuck) * lean.basis
+		rig.set_bone_global_pose(spine, lean)
+	# Bent knees shorten the leg. On the ground the hips come down to keep
+	# both soles planted. In the air the feet come up instead.
+	body.global_position.y -= drop * (1.0 - stride.tuck) * float(not stride.air)
+
+
+func update_people(game, delta: float):
+	if game.get("paused") == true:
+		return
+	if "character" in game and game.character != avatar_key: select_avatar(game.character)
+	elapsed += delta
+	var motion = game.get("boarding")
+	var reach: float = game.get("reach") if "reach" in game and (game.driving or motion) else 0.0
+	var feet: Vector3 = motion.point if motion else game.feet
+	var distance := Vector2(feet.x - last_feet.x, feet.z - last_feet.z).length()
+	last_feet = feet
+	var body: Node3D = player.root
+	var driving: bool = game.driving
+	var first: bool = game.driver_view if driving else game.get("first_person") == true
+	if motion and motion.first and motion.elapsed < 0.13:
+		first = true
+	var drinking: bool = "sip_time" in game and game.sip_time > 0
+	var collecting: bool = game.get("taking_cup") == true
+	var coffee: bool = (game.sips > 0 or drinking) and not game.get("pickup_time")
+	player.cup.visible = coffee or collecting
+	body.visible = true
+	for mesh in player.head:
+		mesh.visible = not first
+	var action: String
+	var fraction := -1.0
+	if motion and reach == 0:
+		var scale_at_pose := lerpf(1,player.info.scale,motion.stand)
+		var basis := Basis(Vector3.UP, game.car.rotation.y + PI + motion.yaw)
+		body.global_transform = Transform3D(basis.scaled(Vector3.ONE * scale_at_pose), motion.point)
+		action = "Board"
+		fraction = motion.fraction
+		if motion.approaching:
+			# Blend both ends of the measured gait. The alignment phase
+			# that follows starts at the same idle pose as the clip.
+			action = "Walk" if motion.span - motion.elapsed > 0.18 and motion.length > 0.12 else "Idle"
+			fraction = -1
+		if coffee:
+			action += "Cup"
+	elif driving or reach > 0:
+		var sprung: Transform3D = game.chassis.body() if "chassis" in game else Transform3D.IDENTITY
+		body.global_transform = game.car.global_transform * sprung * Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
+		action = "Drive"
+		var turn: float = 1.28 * tanh(game.wheel_angle * 10) if "wheel_angle" in game else 0.75 * game.steer if "steer" in game else 0.0
+		fraction = 0.5 + clampf(turn, -0.75, 0.75) / 1.5
+	else:
+		body.global_transform = Transform3D(Basis(Vector3.UP, game.facing + PI).scaled(Vector3.ONE * player.info.scale), feet)
+		action = "Sit" if game.seated else "Idle"
+		var stride = game.get("foot")
+		if game.walking and not game.seated and distance < 2.0:
+			if stride:
+				# The controller decides the gait once, with hysteresis. Measuring
+				# it again from one drawn frame flipped clips on every long frame.
+				action = "Run" if stride.jogging else "Walk"
+				if stride.air: distance = 0.0
+			else:
+				action = "Run" if delta > 0 and distance / delta > 2.65 else "Walk"
+				if distance < 0.0001 and player.anim.current_animation.begins_with("Run"):
+					action = "Run"
+		if coffee:
+			action += "Cup"
+	if collecting:
+		action = "Pickup"
+		fraction = 1.0 - game.pickup_time / game.counter.pickup
+	elif drinking and reach == 0:
+		action = "DriveSip" if driving else ("SitSip" if game.seated else "IdleSip")
+		fraction = 1.0 - game.sip_time / catalog.sipSeconds
+	if reach > 0:
+		var phase: float = smoothstep(0, 1, reach) + game.lean
+		_window_pose(fraction, 2.0 * phase)
+	else:
+		_play(player, action, delta, distance, fraction)
+	if motion and not motion.approaching and reach==0:
+		transfer_pose(player,motion)
+	if "foot" in game and not driving and not motion and not game.seated:
+		_leap_pose(player, game.foot)
+		if not game.foot.air and not game.traversal.roof and not game.traversal.active:
+			preload("plant_feet.gd").apply(player,game,LEGS,delta)
+		else:
+			player.erase("supports")
+	else:
+		player.erase("supports")
+	player.face.sample(body,elapsed,delta,not first and not motion and not driving,feet,false,false)
+	for actor in crew:
+		_update_crew(actor, game.camera.global_position, feet, delta)
+
+func _update_crew(actor: Dictionary, eye: Vector3, feet: Vector3, dt: float):
+	var node: Node3D = actor.root
+	var spec: Dictionary = actor.spec
+	var walk: Dictionary = catalog.walk
+	node.visible = node.global_position.distance_to(eye) < walk.range
+	if spec.has("lane"):
+		var local := (node.get_parent() as Node3D).to_local(feet)
+		var before := node.position
+		actor.wait = maxf(0, actor.wait - dt)
+		var angle: float = 0 if before.z > 90 else signf(before.x) * 1.44
+		var talking: bool = elapsed < actor.chat and before.distance_to(local) < 3.0
+		if talking:
+			angle = atan2(local.x - before.x, local.z - before.z)
+		elif actor.wait <= 0 and dt > 0:
+			var radius:float=session.SPACE_RADIUS if "residents" in session else .63
+			var lane:float=spec.lane*spec.dir
+			var nearby:Array[Vector3]=[]
+			if absf(local.y-before.y)<1.55 and absf(local.z-before.z)<3.:
+				nearby.append(Vector3(local.x,before.y,local.z))
+			for other in crew:
+				if other.root==node or other.root.get_parent()!=node.get_parent(): continue
+				var pos:Vector3=other.root.position
+				if absf(before.z-pos.z)<3.: nearby.append(pos)
+			var pace:float=spec.pace*dt
+			var closest:=INF
+			for pos in nearby:
+				var gap:float=absf(pos.z-before.z)
+				if gap>=closest or minf(absf(pos.x-lane),absf(pos.x-before.x))>.9: continue
+				closest=gap
+				var side:=signf(before.x-pos.x)
+				if side==0.: side=spec.dir
+				lane=lerpf(spec.lane*spec.dir,pos.x+side*(radius+.19),1.-smoothstep(.8,2.8,gap))
+			var limit:float=walk.get("halfWidth",3.42)
+			var dx:=clampf(clampf(lane,-limit,limit)-before.x,-pace*.86,pace*.86)
+			var dz:float=spec.dir*sqrt(maxf(0,pace*pace-dx*dx))
+			var next:=before+Vector3(dx,0,dz)
+			next.z=clampf(next.z,walk.min,walk.max)
+			if not clear_step(next,nearby,radius):
+				# Never accept a sidestep without checking the entire group.
+				var side:=signf(dx) if dx!=0 else float(spec.dir)
+				next=before
+				for sign_x in [side,-side]:
+					var detour:=before+Vector3(sign_x*pace,0,0)
+					if absf(detour.x)<=limit and clear_step(detour,nearby,radius):
+						next=detour
+						break
+			node.position=next
+			angle=node.rotation.y if next==before else atan2(next.x-before.x,next.z-before.z)
+			if (before.z<walk.max and next.z>=walk.max) or (before.z>walk.min and next.z<=walk.min):
+				spec.dir *= -1
+				actor.wait = spec.pause
+		node.rotation.y = lerp_angle(node.rotation.y, angle, 1 - exp(-6 * dt))
+		if node.visible:
+			_play(actor, "Idle" if talking or actor.wait > 0 or (dt>0 and node.position==before) else "Walk", dt, before.distance_to(node.position) / spec.scale)
+	elif node.visible:
+		if spec.get("serve", false) and "counter" in session:
+			actor.cup.visible = session.order == "paid" or (
+				session.pickup_time > 0 and not session.taking_cup
+			)
+			if session.serve_time > 0:
+				_play(actor, "Serve", dt, 0, 1.0 - session.serve_time / session.counter.serve)
+			else:
+				_play(actor, "Idle", dt)
+				# Stay put even on a fresh load with no previous animation.
+				if actor.cup.visible:
+					var rest := Transform3D(
+						Basis(Vector3.UP, session.counter.yaw), _point(session.counter.rest)
+					)
+					actor.cup.global_transform = session.road.shop * rest
+		elif spec.has("period"):
+			actor.cup.visible = true
+			var pct: float = fmod(elapsed + 1.4, spec.period) / catalog.sipSeconds
+			if pct < 1:
+				_play(actor, "SitSip", dt, 0, pct)
+			else:
+				_play(actor, "SitCup", dt)
+		else:
+			_play(actor, "Idle", dt)
+
+	if node.visible:
+		var nearby := node.global_position.distance_squared_to(eye)<144.
+		var chatting: bool = not session.driving and actor.chat>elapsed and node.global_position.distance_to(feet)<3.
+		var greeting: bool = spec.has("apron") and node.global_position.distance_to(feet)<3.6 and not session.driving
+		var available: bool = actor.anim.current_animation=="Idle"
+		var engage := available and (chatting or greeting)
+		var target: Vector3 = player.face.eye_center() if nearby and engage else feet
+		actor.face.sample(node,elapsed,dt,nearby,target,engage,chatting)
+
+func clear_step(point: Vector3, neighbours: Array[Vector3], radius: float) -> bool:
+	for other in neighbours:
+		if point.distance_squared_to(other)<radius*radius: return false
+	return true
+
+# Look to the opening before moving the hips. During the final alignment
+# step lift the trailing foot instead of turning both shoes flat on the spot.
+func transfer_pose(actor: Dictionary,motion):
+	var rig: Skeleton3D=actor.face.rig
+	var t: float=motion.fraction
+	var glance:=smoothstep(.02,.19,t)*(1.-smoothstep(.36,.67,t))
+	var head: int=actor.face.ids.Head
+	var lead:=.34 if not motion.enter else .19
+	rig.set_bone_pose_rotation(head,rig.get_bone_pose_rotation(head)*Quaternion(Vector3.RIGHT,-lead*glance)*Quaternion(Vector3.BACK,.135*glance))
+	if motion.pivot_phase<=0. or motion.pivot_phase>=1.: return
+	var frame: Basis=rig.global_basis.orthonormalized().inverse()*actor.root.global_basis.orthonormalized()
+	var weight:=smoothstep(.16,1.18,absf(motion.pivot_angle))
+	for i in 2:
+		var first:bool=(motion.pivot_angle>0)==(i==0)
+		var u:=clampf((motion.pivot_phase-(0. if first else .41))/.59,0.,1.)
+		var names: Array=LEGS[i]
+		var chain: Array=[rig.find_bone(names[0]),rig.find_bone(names[1]),rig.find_bone(names[2]),frame.z]
+		preload("plant_feet.gd").plant(rig,chain,.068*weight*pow(sin(PI*u),2))
+
+
+# Return the supporting shoe's centre on the ground plane and its side.
+# A zero side means a swing phase with no unambiguous contact.
+func planted_shoe(feet: Vector3) -> Vector4:
+	var rig: Skeleton3D = player.face.rig
+	var soles: Array[Vector3] = []
+	for leg in LEGS:
+		var ankle := rig.get_bone_global_pose(rig.find_bone(leg[2])).origin
+		var toe := rig.get_bone_global_pose(rig.find_bone(leg[2].replace("Foot","Toe0"))).origin
+		soles.append(rig.to_global(ankle.lerp(toe,.45)))
+	var lower := 0 if soles[0].y < soles[1].y else 1
+	var sole := soles[lower]
+	if sole.y > feet.y + .085 or absf(soles[0].y-soles[1].y)<.012:
+		return Vector4.ZERO
+	return Vector4(sole.x,feet.y,sole.z,-1. if lower==0 else 1.)

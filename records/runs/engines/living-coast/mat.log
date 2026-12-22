@@ -1,0 +1,9 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+r53 coastal rocks 5, aligned triangles 5265
+r61 coastal rocks 3, aligned triangles 2345
+r53 HDR vertices 9687, max linear RGB error 0.01566731929779
+-91_-21 HDR vertices 13365, max linear RGB error 0.01176249980927
+Asphalt and paint shared the rain cycle
+Aligned triangles 35172
+Cockpit meshes with normals 26, with roughness maps 4

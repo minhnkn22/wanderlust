@@ -33,6 +33,7 @@ import sectors from './data/sectorKeys.json'
 import { buildings } from './environment'
 import { nearestLodge } from './lodges.js'
 import { nearestStop } from './serviceLayout.js'
+import { approaching, advanceBuild } from './streaming.js'
 
 const reserves = excursions.filter((s) => s.wetland)
 
@@ -503,8 +504,10 @@ function townBuildings(group, project, sample) {
 export function hillsides(group, project, along, sample) {
   const blocks = townBuildings(group, project, sample)
   const loaded = (group.userData.sectors = new Map())
-  let active = -1
-  function add(rows, index) {
+  let active = -1,
+    previous,
+    pending
+  function* buildSector(rows, index) {
     const s = new WallBatch(furnishBays),
       g = new Batch(),
       labels = new Lettering(),
@@ -516,8 +519,8 @@ export function hillsides(group, project, along, sample) {
     const bounds = [],
       places = []
     const grade = (x, z, at) => sample(x, z, project(x, z, at, 130))
-    footprints.set(index, bounds)
     for (const [x, z, w, d, angle, h, at, measured] of rows) {
+      yield
       if (replacedBuilding(x, z, w, d, angle, at)) continue
       const p = project(x, z, at, 500)
       if (p.side > 0 && opening(p.s, 208)) continue
@@ -629,6 +632,7 @@ export function hillsides(group, project, along, sample) {
     // Prioritise the first row of buildings even if the geodata happens to
     // list sheds and apartments several blocks back first.
     for (const parcel of priority(places, 52 - count)) {
+      yield
       if (parcel.detail) fitGrade(parcel, grade)
       frontage(
         s,
@@ -641,19 +645,72 @@ export function hillsides(group, project, along, sample) {
         labels,
       )
     }
+    yield
     masonry.build(node)
+    yield
     garden.build()
+    yield
     flushBuilding(node, s, g, labels)
     node.name = 'Coastal sector ' + index
-    group.add(node)
-    return node
+    return { node, bounds, rows }
+  }
+  function skip(slot, err) {
+    if (slot.request.signal.aborted) return
+    if (loaded.get(slot.index) === slot) loaded.delete(slot.index)
+    slot.failed = true
+    slot.build = null
+    console.warn('Sector skipped', slot.index, err.message)
+  }
+  function advanceSector(slot) {
+    try {
+      if (loaded.get(slot.index) !== slot) return advanceBuild(slot)
+      const { node, bounds, rows } = advanceBuild(slot, true)
+      slot.rows = rows
+      slot.node = node
+      footprints.set(slot.index, bounds)
+      group.add(node)
+    } catch (err) {
+      // Detached steps run outside the fetch promise. Keep the same failure
+      // boundary for malformed scenery without interrupting driving.
+      skip(slot, err)
+    }
+  }
+  function requestSector(k) {
+    const request = new AbortController()
+    const slot = { request, index: k }
+    const file = document.getElementById('block-' + k)
+    const ready = file
+      ? Promise.resolve(JSON.parse(file.textContent))
+      : fetch('/geo/' + k + '.json', { signal: request.signal }).then(
+          (resp) => {
+            if (!resp.ok) throw Error(resp.status)
+            return resp.json()
+          },
+        )
+    ready
+      .then((rows) => {
+        if (request.signal.aborted) return
+        slot.build = buildSector(rows, k)
+        if (loaded.get(k) === slot) advanceSector(slot)
+      })
+      .catch((err) => skip(slot, err))
+    return slot
   }
   return (s, x, z, economy) => {
     blocks(x, z, economy)
     for (const { node } of loaded.values())
       if (node) pruneFlowers(node, x, z, economy)
     const center = Math.floor(s / 600)
-    if (center === active) return
+    const next = approaching(s, previous, 600, 1)
+    previous = s
+    if (center === active) {
+      if (next != null && pending?.index !== next && sectors.includes(next)) {
+        pending?.request.abort()
+        pending = requestSector(next)
+      }
+      if (pending?.build) advanceSector(pending)
+      return
+    }
     active = center
     for (const [k, slot] of loaded)
       if (Math.abs(k - center) > 1) {
@@ -667,31 +724,13 @@ export function hillsides(group, project, along, sample) {
       }
     for (let k = center - 1; k <= center + 1; k++) {
       if (loaded.has(k) || !sectors.includes(k)) continue
-      const request = new AbortController(),
-        slot = { request }
-      loaded.set(k, slot)
-      const file = document.getElementById('block-' + k)
-      const ready = file
-        ? Promise.resolve(JSON.parse(file.textContent))
-        : fetch('/geo/' + k + '.json', { signal: request.signal }).then(
-            (resp) => {
-              if (!resp.ok) throw Error(resp.status)
-              return resp.json()
-            },
-          )
-      ready
-        .then((rows) => {
-          if (!request.signal.aborted) {
-            slot.rows = rows
-            slot.node = add(rows, k)
-          }
-        })
-        .catch((err) => {
-          if (!request.signal.aborted) {
-            loaded.delete(k)
-            console.warn('Sector skipped', k, err.message)
-          }
-        })
+      if (pending?.index === k && !pending.failed) {
+        loaded.set(k, pending)
+        if (pending.build || pending.ready) advanceSector(pending)
+        pending = null
+      } else loaded.set(k, requestSector(k))
     }
+    pending?.request.abort()
+    pending = null
   }
 }

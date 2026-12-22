@@ -1,5 +1,17 @@
 # Wanderlust engine decision
 
+## Native foundation · 21 December 2026
+
+[Atum World](docs/atum-world.md) is the shared Godot engine. Develop reusable systems upstream and pin tested revisions in each game. Malibu is the proving ground. Target AAA photorealism against reality in motion. Preserve Three.js as historical work and an independent playable edition. Its appearance and implementation are not acceptance criteria.
+
+## Shared foundation · 21 December 2026
+
+Apply the [golden slice brief](docs/golden-slice.md) to new work. For the first social interaction pass, the simulation supplies conversational intent and the avatar's live eye position. The face controller handles the current skeleton conventions independently of place. The scenery exporter omits portrait descendants. Reuse in another period or setting should require a different cast, activity data and art. Another skeleton still requires an adapter.
+
+## Foundation decision · 20 December 2026
+
+Godot is the primary target for new development. The earlier browser-first decision below records the origin of the current shared data and recipes. Preserve that working edition and independent profiles. Keep time, weather, locations, actors and simulation separate from rendering. Bind surface finishes by material role and physical scale. Reuse those roles across locations and periods, with local assets and placement supplied by content. The current native bake still relies on browser recipes and the original survey. A general world authoring pipeline remains to be built.
+
 **Accepted on 15 December 2026 · Browser first · Malibu One**
 
 Use **Three.js with WebGL 2** and a custom JavaScript simulation. Continue shipping a static web build and a self-contained offline edition. Fund no cloud GPU service and buy no assets during this phase. Revisit the decision when we have comparable measurements of the same playable Malibu scene.

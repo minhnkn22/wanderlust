@@ -1,0 +1,14 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 (Apple8)
+
+Prepared 175 sections in 3581 ms
+shop dry cycles=0 first_ms=382.503 median_ms=17.663 p95_ms=19.379 max_ms=19.843
+shop wet cycles=3 first_ms=18.984 median_ms=13.567 p95_ms=15.132 max_ms=50.389
+shop exterior cycles=4 first_ms=14.306 median_ms=8.754 p95_ms=9.161 max_ms=10.96
+shop return cycles=4 first_ms=16.623 median_ms=13.412 p95_ms=14.719 max_ms=16.187
+shop cleared cycles=1 first_ms=10.945 median_ms=17.189 p95_ms=18.534 max_ms=19.193
+pier-night dry cycles=0 first_ms=18.454 median_ms=9.141 p95_ms=9.32 max_ms=10.994
+pier-night wet cycles=3 first_ms=4.734 median_ms=9.935 p95_ms=10.523 max_ms=11.845
+pier-night exterior cycles=4 first_ms=9.81 median_ms=8.35 p95_ms=9.233 max_ms=10.297
+pier-night return cycles=4 first_ms=15.449 median_ms=13.113 p95_ms=14.107 max_ms=15.425
+pier-night cleared cycles=1 first_ms=11.689 median_ms=11.986 p95_ms=12.437 max_ms=14.041

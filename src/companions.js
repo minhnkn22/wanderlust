@@ -50,8 +50,12 @@ export function dogWalk(parent) {
   tail.position.set(0, 0.38, -0.15)
   const lead = new Batch()
   lead.pole([0, 0.487, 0.226], [0.37, 0.61, -0.24], 0.007, 0.007, 0x29383a, 5)
-  lead.pole([0.37, 0.61, -0.24], [0.55, 0.83, -0.54], 0.007, 0.007, 0x29383a, 5)
-  lead.mesh(dog)
+  const handle = new T.Vector3(0.5, 0.94, -0.42)
+  const grip = { at: new T.Vector3(), up: new T.Vector3(0, 0, 1), radius: 0.012 }
+  const end = (d) => handle.clone().addScaledVector(grip.up, d).toArray()
+  lead.pole([0.37, 0.61, -0.24], end(0.065), 0.007, 0.007, 0x29383a, 5)
+  lead.pole(end(0.065), end(-0.065), grip.radius, grip.radius, 0x29383a, 8)
+  lead.mesh(dog).name = 'Dog lead'
   parent.add(dog)
   dog.position.set(-0.79, 0, 0.58)
   return (enabled, meters, speed, t) => {
@@ -62,5 +66,7 @@ export function dogWalk(parent) {
         Math.sin(meters * 8.9) * 0.62 * side * Math.min(1, speed)
     tail.rotation.y = Math.sin(t * 8) * 0.54
     dog.position.y = 0.006 + 0.021 * Math.abs(Math.sin(meters * 8.9))
+    grip.at.copy(handle).add(dog.position)
+    return grip
   }
 }

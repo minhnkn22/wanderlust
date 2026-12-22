@@ -1,0 +1,27 @@
+Retained 8fe2a3a cache, 63eaba1 checkout with rock changes, Node 24.18.0
+Matching source topology 3102 vertices 3699 triangles each. Max UV error vs (u,1-v) 4.4568379653497914e-8
+23 instances {"r52.glb":4,"r53.glb":5,"r54.glb":1,"r57.glb":4,"r60.glb":3,"r61.glb":3,"r62.glb":3}
+All other specs and cache files byte- or value-identical. Cache delta bytes -1815262
+Node Three r187 material probe: staged and baked specs + bytes match, land-rock control unchanged, mismatched UV rejected
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SurfaceTool 23 meshes 78.022 ms. Identical indices. Max position drift 0.0. Max UV drift 0.0, min normal dot 0.99999684095383
+Unmodified legacy v1 cache, --expect-scans
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+r53 HDR vertices 9687, max linear RGB error 0.01566731929779
+-91_-21 HDR vertices 13365, max linear RGB error 0.01176249980927
+Aligned triangles 35172
+Cockpit meshes with normals 26, with roughness maps 4
+Staged v1 cache, --expect-scans --expect-rocks
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+r53 coastal rocks 5, aligned triangles 5265
+r61 coastal rocks 3, aligned triangles 2345
+r53 HDR vertices 9687, max linear RGB error 0.01566731929779
+-91_-21 HDR vertices 13365, max linear RGB error 0.01176249980927
+Aligned triangles 35172
+Cockpit meshes with normals 26, with roughness maps 4
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+28 trim materials, 23 normal-mapped and 3 roughness-mapped parts. Moving parts, two headings, aperture and night passed.

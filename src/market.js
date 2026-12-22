@@ -13,7 +13,7 @@ import {
 } from './rituals'
 import { rentalDesk } from './rental'
 import { along } from './coast'
-import { nearestStop } from './services'
+import { nearestStop, chargerZ, pumpZ } from './serviceLayout.js'
 import { brand } from './roadside'
 import { el, toast } from './hud'
 import { cue } from './sound'
@@ -626,7 +626,7 @@ export function market(t, pack, p, open, close, boost, swap) {
               t.charging = null
             },
             10.8,
-            3.05,
+            chargerZ,
           )
         if (t.tanks[3] >= 99.99) return { text: 'Battery full' }
         return point(
@@ -636,7 +636,7 @@ export function market(t, pack, p, open, close, boost, swap) {
               service(t, model, 'fuel'),
             ),
           10.8,
-          3.05 * Math.sign(v || 1),
+          chargerZ * Math.sign(v || 1),
           'fuel',
         )
       }
@@ -645,7 +645,7 @@ export function market(t, pack, p, open, close, boost, swap) {
         () =>
           start('Filling tank', 'reach', 5, () => service(t, model, 'fuel')),
         11.3,
-        5.8 * Math.sign(v || 1),
+        pumpZ * Math.sign(v || 1),
         'fuel',
       )
     }

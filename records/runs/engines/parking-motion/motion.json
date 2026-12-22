@@ -1,0 +1,562 @@
+[
+  {
+    "activation_cost": [
+      3623,
+      4132216
+    ],
+    "activation_draw_compiles": 0,
+    "activation_ms": 16.708,
+    "activation_tick": 1,
+    "back_m": 2.56873893737793,
+    "entry": {
+      "angle": 0.0,
+      "cost": [
+        3623,
+        4132216
+      ],
+      "mps": -0.0733333333333333,
+      "post_px": [
+        575,
+        157
+      ],
+      "post_rgb": "b2b6b9",
+      "rungs": [
+        "fb2317",
+        "fb2216",
+        "fbecc6",
+        "fbecc7",
+        "fbedc7",
+        "fbecc7"
+      ],
+      "station": 17700.3970092748,
+      "tick": 1
+    },
+    "forward_ms": {
+      "max": 14.785,
+      "median": 12.263,
+      "n": 46,
+      "p95": 14.61
+    },
+    "left": {
+      "angle": 0.297326318686251,
+      "cost": [
+        3944,
+        5679487
+      ],
+      "mps": -1.05503765720358,
+      "post_px": [
+        591,
+        161
+      ],
+      "post_rgb": "c7c9c9",
+      "rungs": [
+        "fb2216",
+        "fb2216",
+        "fbecc6",
+        "fbecc7",
+        "fbecc7",
+        "fbecc7"
+      ],
+      "station": 17699.5816503192,
+      "tick": 53
+    },
+    "light": "day",
+    "map_cost": [
+      2788,
+      2148484
+    ],
+    "map_tick": 154,
+    "min_mps": -1.25471509194927,
+    "moving_ms": {
+      "max": 38.595,
+      "median": 13.823,
+      "n": 176,
+      "p95": 18.907
+    },
+    "near": {
+      "angle": -5.46196074109218E-8,
+      "cost": [
+        4341,
+        5942157
+      ],
+      "mps": -1.25041042740141,
+      "post_from_rail_m": 0.031484375,
+      "post_px": [
+        658,
+        183
+      ],
+      "post_rgb": "c8cac9",
+      "rungs": [
+        "fb2317",
+        "fb2317",
+        "fbecc7",
+        "fbecc7",
+        "fbecc7",
+        "fbedc7"
+      ],
+      "station": 17697.8903519789,
+      "tick": 141
+    },
+    "net_forward_m": 1.23933184146881,
+    "panel_and_feed_cost": [
+      3628,
+      4136667
+    ],
+    "panel_only_cost": [
+      2776,
+      2136507
+    ],
+    "passed": true,
+    "refreshes": 39,
+    "right": {
+      "angle": -0.320389009361368,
+      "cost": [
+        4334,
+        5943685
+      ],
+      "mps": -1.18183851352699,
+      "post_px": [
+        612,
+        167
+      ],
+      "post_rgb": "c7c9c9",
+      "rungs": [
+        "fb2216",
+        "fc2318",
+        "fbecc7",
+        "fbecc7",
+        "fbedc7",
+        "f1e3bf"
+      ],
+      "station": 17698.8357788315,
+      "tick": 93
+    },
+    "site": "pier",
+    "viewport": "(1280, 720)"
+  },
+  {
+    "activation_cost": [
+      1946,
+      2162854
+    ],
+    "activation_draw_compiles": 0,
+    "activation_ms": 17.322,
+    "activation_tick": 1,
+    "back_m": 2.56876063346863,
+    "entry": {
+      "angle": 0.0,
+      "cost": [
+        2385,
+        3288636
+      ],
+      "mps": -0.0733333333333333,
+      "post_px": [
+        575,
+        157
+      ],
+      "post_rgb": "0f224a",
+      "rungs": [
+        "eb130a",
+        "eb130a",
+        "ebddba",
+        "ebddba",
+        "ebddba",
+        "ebddba"
+      ],
+      "station": 17700.3970092748,
+      "tick": 1
+    },
+    "forward_ms": {
+      "max": 11.361,
+      "median": 9.143,
+      "n": 63,
+      "p95": 10.078
+    },
+    "left": {
+      "angle": 0.297326319201681,
+      "cost": [
+        1946,
+        2177296
+      ],
+      "mps": -1.0550310938277,
+      "post_px": [
+        591,
+        161
+      ],
+      "post_rgb": "0f224a",
+      "rungs": [
+        "eb130a",
+        "eb130a",
+        "ebddba",
+        "ebddba",
+        "ebddba",
+        "ebddba"
+      ],
+      "station": 17699.5816338705,
+      "tick": 53
+    },
+    "light": "rain",
+    "map_cost": [
+      1661,
+      1956086
+    ],
+    "map_tick": 156,
+    "min_mps": -1.25452144256692,
+    "moving_ms": {
+      "max": 60.772,
+      "median": 9.089,
+      "n": 261,
+      "p95": 12.697
+    },
+    "near": {
+      "angle": -5.46196154969882E-8,
+      "cost": [
+        2142,
+        3148784
+      ],
+      "ground": {
+        "mean": 19.3658926700838,
+        "sd": 3.30098573117671
+      },
+      "mps": -1.25021677639822,
+      "post_from_rail_m": 0.03166748046875,
+      "post_px": [
+        658,
+        183
+      ],
+      "post_rgb": "0f224a",
+      "rungs": [
+        "eb130a",
+        "eb130a",
+        "ebddba",
+        "ebddba",
+        "ebddba",
+        "ebddba"
+      ],
+      "station": 17697.8903267048,
+      "tick": 141
+    },
+    "net_forward_m": 0.783398807048798,
+    "neutral": {
+      "ground": {
+        "mean": 5.03449965549842,
+        "sd": 1.26143583969243
+      },
+      "post_rgb": "060e1e"
+    },
+    "panel_and_feed_cost": [
+      1949,
+      2183968
+    ],
+    "panel_only_cost": [
+      1459,
+      990495
+    ],
+    "passed": true,
+    "refreshes": 39,
+    "right": {
+      "angle": -0.32038902839412,
+      "cost": [
+        2132,
+        3140444
+      ],
+      "mps": -1.18174253911847,
+      "post_px": [
+        612,
+        167
+      ],
+      "post_rgb": "0f224a",
+      "rungs": [
+        "eb130a",
+        "eb130a",
+        "ebddba",
+        "ebddba",
+        "ebddba",
+        "ebddba"
+      ],
+      "station": 17698.8356927568,
+      "tick": 93
+    },
+    "site": "pier",
+    "viewport": "(1280, 720)"
+  },
+  {
+    "activation_cost": [
+      4588,
+      5232234
+    ],
+    "activation_draw_compiles": 1,
+    "activation_ms": 47.866,
+    "activation_tick": 1,
+    "back_m": 2.56883955001831,
+    "entry": {
+      "angle": 0.0,
+      "cost": [
+        4588,
+        5232234
+      ],
+      "mps": -0.0733333333333333,
+      "post_px": [
+        610,
+        149
+      ],
+      "post_rgb": "643d2e",
+      "rungs": [
+        "fb2319",
+        "fb231a",
+        "fbedca",
+        "fcedca",
+        "fbedc9",
+        "fcedca"
+      ],
+      "station": 15446.3986976308,
+      "tick": 1
+    },
+    "forward_ms": {
+      "max": 16.59,
+      "median": 14.738,
+      "n": 41,
+      "p95": 16.258
+    },
+    "left": {
+      "angle": 0.297326318686387,
+      "cost": [
+        5303,
+        7116207
+      ],
+      "mps": -1.05503765648097,
+      "post_px": [
+        624,
+        150
+      ],
+      "post_rgb": "a58538",
+      "rungs": [
+        "fc241a",
+        "fc241a",
+        "fdefcb",
+        "fceecb",
+        "f9ebc8",
+        "fdeecb"
+      ],
+      "station": 15445.5841375362,
+      "tick": 53
+    },
+    "light": "day",
+    "map_cost": [
+      3028,
+      2673051
+    ],
+    "map_tick": 154,
+    "min_mps": -1.25471507751609,
+    "moving_ms": {
+      "max": 61.473,
+      "median": 15.058,
+      "n": 153,
+      "p95": 20.449
+    },
+    "near": {
+      "angle": -5.46196074115236E-8,
+      "cost": [
+        6090,
+        7559624
+      ],
+      "mps": -1.25041041298279,
+      "post_px": [
+        656,
+        154
+      ],
+      "post_rgb": "a58537",
+      "rungs": [
+        "fc241a",
+        "fb2319",
+        "fcedca",
+        "fbedc9",
+        "fcedca",
+        "fbedca"
+      ],
+      "station": 15443.8921287227,
+      "tick": 141
+    },
+    "net_forward_m": 1.23963367938995,
+    "panel_and_feed_cost": [
+      4606,
+      5268107
+    ],
+    "panel_only_cost": [
+      3024,
+      2670046
+    ],
+    "passed": true,
+    "refreshes": 39,
+    "right": {
+      "angle": -0.320389009361212,
+      "cost": [
+        6102,
+        7584660
+      ],
+      "mps": -1.18183851626083,
+      "post_px": [
+        637,
+        152
+      ],
+      "post_rgb": "a38337",
+      "rungs": [
+        "fc241a",
+        "fc241a",
+        "fceecb",
+        "fdeecb",
+        "fdeecb",
+        "f5e7c2"
+      ],
+      "station": 15444.837540553,
+      "tick": 93
+    },
+    "site": "shop",
+    "viewport": "(1280, 720)"
+  },
+  {
+    "activation_cost": [
+      2406,
+      2554863
+    ],
+    "activation_draw_compiles": 1,
+    "activation_ms": 24.402,
+    "activation_tick": 1,
+    "back_m": 2.56866550445557,
+    "entry": {
+      "angle": 0.0,
+      "cost": [
+        3280,
+        3594753
+      ],
+      "mps": -0.0733333333333333,
+      "post_px": [
+        610,
+        149
+      ],
+      "post_rgb": "782e12",
+      "rungs": [
+        "f1180d",
+        "f41a0e",
+        "f1e2bd",
+        "f3e3be",
+        "f0e0bc",
+        "f1e2bd"
+      ],
+      "station": 15446.3986976308,
+      "tick": 1
+    },
+    "forward_ms": {
+      "max": 10.965,
+      "median": 9.591,
+      "n": 56,
+      "p95": 10.752
+    },
+    "left": {
+      "angle": 0.297326319201833,
+      "cost": [
+        2414,
+        2581195
+      ],
+      "mps": -1.05503109296359,
+      "post_px": [
+        624,
+        150
+      ],
+      "post_rgb": "c87e22",
+      "rungs": [
+        "f2190e",
+        "f41a0e",
+        "f3e3be",
+        "f3e3be",
+        "eddebb",
+        "f2e2be"
+      ],
+      "station": 15445.5841420665,
+      "tick": 53
+    },
+    "light": "rain",
+    "map_cost": [
+      2017,
+      2300680
+    ],
+    "map_tick": 156,
+    "min_mps": -1.25452142528662,
+    "moving_ms": {
+      "max": 37.346,
+      "median": 9.581,
+      "n": 238,
+      "p95": 13.598
+    },
+    "near": {
+      "angle": -5.46196154977059E-8,
+      "cost": [
+        2923,
+        3399791
+      ],
+      "ground": {
+        "mean": 113.495582797095,
+        "sd": 6.32868557927916
+      },
+      "mps": -1.25021675917483,
+      "post_px": [
+        656,
+        154
+      ],
+      "post_rgb": "c67b20",
+      "rungs": [
+        "f0170c",
+        "f1170d",
+        "efe0bc",
+        "efe0bc",
+        "eedfbb",
+        "eedfbc"
+      ],
+      "station": 15443.8923029594,
+      "tick": 141
+    },
+    "net_forward_m": 0.783142447471619,
+    "neutral": {
+      "ground": {
+        "mean": 77.0042090100422,
+        "sd": 7.4900501031046
+      },
+      "post_rgb": "ad6c1c"
+    },
+    "panel_and_feed_cost": [
+      2417,
+      2582939
+    ],
+    "panel_only_cost": [
+      1507,
+      1480803
+    ],
+    "passed": true,
+    "refreshes": 39,
+    "right": {
+      "angle": -0.320389028392558,
+      "cost": [
+        2857,
+        3360414
+      ],
+      "mps": -1.18174254634137,
+      "post_px": [
+        637,
+        152
+      ],
+      "post_rgb": "c3791f",
+      "rungs": [
+        "f1180d",
+        "f31a0e",
+        "f1e2bd",
+        "f3e3be",
+        "f1e1bd",
+        "f5e4bd"
+      ],
+      "station": 15444.837577506,
+      "tick": 93
+    },
+    "site": "shop",
+    "viewport": "(1280, 720)"
+  }
+]

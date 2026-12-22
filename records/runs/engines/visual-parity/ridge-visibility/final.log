@@ -1,0 +1,21 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 (Apple8)
+
+Prepared 175 sections in 2890 ms
+road, car, wall pixel counts per 13-heading sweep
+15800-driver {"actual":[9,53,1513],"clipped":[0,0,89],"lost_clipped":[0,0,0],"lost_off":[0,0,3],"off":[9,53,1516]}
+15800-left {"actual":[0,26,98],"clipped":[0,0,5],"lost_clipped":[0,0,0],"lost_off":[0,0,5],"off":[0,26,103]}
+15800-center {"actual":[21,13,149],"clipped":[0,0,10],"lost_clipped":[0,0,0],"lost_off":[0,0,7],"off":[21,13,156]}
+15800-right {"actual":[0,18,101],"clipped":[0,0,6],"lost_clipped":[0,0,0],"lost_off":[0,0,4],"off":[0,18,105]}
+16100-driver {"actual":[0,50,1411],"clipped":[0,0,429],"lost_clipped":[0,0,0],"lost_off":[0,0,402],"off":[0,50,1813]}
+16100-left {"actual":[0,43,57],"clipped":[0,15,17],"lost_clipped":[0,0,0],"lost_off":[0,0,0],"off":[0,43,57]}
+16100-center {"actual":[0,27,58],"clipped":[0,19,18],"lost_clipped":[0,0,0],"lost_off":[0,0,0],"off":[0,27,58]}
+16100-right {"actual":[0,41,56],"clipped":[0,13,18],"lost_clipped":[0,0,0],"lost_off":[0,0,0],"off":[0,41,56]}
+16600-driver {"actual":[12,77,1661],"clipped":[0,0,23],"lost_clipped":[0,0,0],"lost_off":[0,0,329],"off":[12,77,1990]}
+16600-left {"actual":[0,20,361],"clipped":[0,0,0],"lost_clipped":[0,0,0],"lost_off":[0,0,8],"off":[0,20,369]}
+16600-center {"actual":[19,1,357],"clipped":[0,0,0],"lost_clipped":[0,0,0],"lost_off":[0,0,4],"off":[19,1,361]}
+16600-right {"actual":[0,17,234],"clipped":[0,0,0],"lost_clipped":[0,0,0],"lost_off":[0,0,2],"off":[0,17,236]}
+16800-driver {"actual":[0,16,1294],"clipped":[0,16,850],"lost_clipped":[0,0,0],"lost_off":[0,0,7],"off":[0,16,1301]}
+16800-left {"actual":[0,0,457],"clipped":[0,0,166],"lost_clipped":[0,0,0],"lost_off":[0,0,1],"off":[0,0,458]}
+16800-center {"actual":[0,0,410],"clipped":[0,0,172],"lost_clipped":[0,0,0],"lost_off":[0,0,16],"off":[0,0,426]}
+16800-right {"actual":[0,0,366],"clipped":[0,0,149],"lost_clipped":[0,0,0],"lost_off":[0,0,0],"off":[0,0,366]}

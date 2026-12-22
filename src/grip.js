@@ -496,8 +496,9 @@ export function driver({
       if (food) prop.rotation.set(-food[0] - food[1] * sip, Math.PI, 0)
       else prop.rotation.set(angle, 0, 0)
       const mouth = food && figure.mouth(vec())
+      const portion = kind === 'meal' ? 0.61 + 0.13 * (action.initial - g.progress) : 1
       const end = mouth
-        ? mouth.sub(vec(0, prop.userData.hold.high ?? 0, -prop.userData.hold.bite).applyQuaternion(prop.quaternion))
+        ? mouth.sub(vec(0, prop.userData.hold.high ?? 0, -prop.userData.hold.bite).multiplyScalar(portion).applyQuaternion(prop.quaternion))
         : vec(-0.369, 1.24 + t.eyeHeight, 0.169 - slide).sub(
             vec(0, height, kind === 'coffee' ? 0.026 : 0.007).applyQuaternion(prop.quaternion),
           )
@@ -513,9 +514,7 @@ export function driver({
         kind === 'food'
           ? ease(sip, 0.01, 0.34) *
               (1 - ease(progress - 0.24 * g.bite, 0.314, 0.345))
-          : kind === 'meal'
-            ? 0.61 + 0.13 * (action.initial - g.progress)
-            : 1,
+          : portion,
       )
     }
     const lid = animateDrink(

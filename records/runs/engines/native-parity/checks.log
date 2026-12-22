@@ -1,0 +1,41 @@
+handling Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+954 production handling comparisons · max absolute error 0.00000097240031
+traffic --matrix Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+4000 traffic comparisons · worst error 0.00000000146429 · minimum shared lane gap 37.8749999998181
+Assist dir 1 wet 0.0 · minimum shared lane gap 59.5820238678261
+Assist dir 1 wet 1.0 · minimum shared lane gap 63.1434654459317
+Assist dir -1 wet 0.0 · minimum shared lane gap 59.2728675885155
+Assist dir -1 wet 1.0 · minimum shared lane gap 63.1625928501526
+80 arrivals including changes of direction
+Traffic passed
+gameplay Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Arrived shop station 15443.4775271053 local (8.01581, 0.0, 0.522508) mileage 104.780995410991
+Arrived pier station 17697.4816439043 local (-8.111363, 0.0, 0.516488) mileage 2365.53252491556
+Arrived shop station 15444.5101427674 local (8.013779, 0.0, -0.510169) mileage 4634.46932058235
+Arrived point station 17964.4650714135 local (4.371185, 0.0, 0.530481) mileage 270.888191977686
+Arrived shop station 15444.5463422955 local (8.011131, 0.0, -0.54637) mileage 1689.04067544024
+Arrived pier station 17697.4775979011 local (-8.110919, 0.0, 0.520534) mileage 1692.5673161027
+Beach walk (1000.137, -2.971475, 20.75037) station 15338.9953705382
+Malibu gameplay passed
+resume write Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Saved bench and moving assist
+resume read Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Cross-process auto true · manual true
+check_people Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+pf seated=false sip gap 0.0001230508351
+pf seated sole -0.00000042282045
+pf seated=true sip gap 0.00012422780856
+pm seated=false sip gap 0.00000814819668
+pm seated sole -0.00000032223761
+pm seated=true sip gap 0.00000810710844
+Passed both drivers, eight walking locals, pier conversation, two café counters and two guests
+counter Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Peak palm gap in metres { "Moonbucks": 0.00036955917352, "pf": 0.0005009603855, "pm": 0.00021683289378 }
+Counter passed

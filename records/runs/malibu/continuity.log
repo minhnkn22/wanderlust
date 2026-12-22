@@ -1,0 +1,16 @@
+> wanderlust@1.0.0 lab:malibu-trip
+> node lab/malibuTrip.mjs
+
+Chromium 160.0.8195.19 Node v24.18.0 darwin arm64
+Morning start 15339 8.102777777777778 5000
+parked Moonbucks [ 8.018229259037287, 0.48112202773998436 ]
+paid Moonbucks · 1 item · $3.50 [ 17.732623691275545, 0.00014001499449678434 ]
+counter auto matched {"car":{"x":-14089.988709331006,"z":-3061.1645803304177,"angle":1.3439840753813443,"speed":0,"s":15443.51887797226},"foot":{"x":-14088.542534765153,"z":-3070.7827600961928,"angle":-0.1966342871436026,"speed":0,"s":15443.999859985004},"seat":null,"model":3,"paint":16382975,"cash":4650,"coffee":1,"sips":3,"destination":"Malibu Pier"}
+parked pier [ -0.5429770695166756, -12.04764365939712 ] 2364.5734221698235
+bench [ 3.6681479772847716, 45.99474446152478 ] 2 4650 Surfrider Beach
+bench auto matched {"car":{"x":-16287.927388232823,"z":-2932.9451078403154,"angle":2.212003030499854,"speed":0,"s":17697.56092148972},"foot":{"x":-16256.191649848022,"z":-2884.1650370930215,"angle":4.58595558124391,"speed":0,"s":17696.988075229478},"seat":{"x":-16255.370408273422,"z":-2885.309102522784,"angle":2.075159254449014,"cam":4.58595558124391,"pier":true,"from":5.176913627682991},"model":3,"paint":16382975,"cash":4650,"coffee":1,"sips":2,"destination":"Surfrider Beach"}
+after auto opposite bench and drive to Surfrider 17964.527090375246 2636.765902158673 2 4650
+Preview isolated, normal resume at 17964.527090375246
+bench manual matched {"car":{"x":-16287.927388232823,"z":-2932.9451078403154,"angle":2.212003030499854,"speed":0,"s":17697.56092148972},"foot":{"x":-16256.191649848022,"z":-2884.1650370930215,"angle":4.58595558124391,"speed":0,"s":17696.988075229478},"seat":{"x":-16255.370408273422,"z":-2885.309102522784,"angle":2.075159254449014,"cam":4.58595558124391,"pier":true,"from":5.176913627682991},"model":3,"paint":16382975,"cash":4650,"coffee":1,"sips":2,"destination":"Surfrider Beach"}
+after manual opposite bench and drive to Surfrider 17964.527090375246 2636.765902158673 2 4650
+Malibu continuity passed

@@ -160,8 +160,9 @@ export function snackRack(parent) {
         seed.scale.z = 1.75
         o.add(seed)
       }
-      // Held round its lower half, like a wide cup.
-      o.userData.hold = { radius: 0.06, at: -0.03, bite: 0.054, high: 0.03, tilt: [0, -0.12] }
+      // Bite the near slope of the bun. The palm can lie obliquely around
+      // the lower bun while the far edge tips down, away from the eyes.
+      o.userData.hold = { radius: 0.06, at: -0.03, bite: 0.042, high: 0.05, tilt: [0, 0.18], lean: 0.64 }
     }
   }
   return items

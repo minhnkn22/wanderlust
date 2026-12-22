@@ -1,0 +1,268 @@
+extends RefCounted
+# Stable slots and signed route offsets, including in v1 saves. "target" is
+# still desired speed. "goal" reserves a lane through the whole manoeuvre.
+var actors := []
+var driver := {}
+var density := 2
+
+
+func reset(g):
+	actors.clear()
+	driver.clear()
+	var length: float = g.route.end - g.route.start
+	for i in g.traffic.size():
+		var dir := 1 if i % 2 == 0 else -1
+		var s: float = (
+			g.route.start
+			+ fposmod(g.station - g.route.start + length * (i + 0.5) / g.traffic.size(), length)
+		)
+		var lane: float = g.route.mainLane * dir
+		var target: float = 18.0 + (i * 7) % 11
+		actors.append({"s": s, "lane": lane, "dir": dir, "target": target, "v": target})
+	place(g)
+
+
+static func pose(g, a: Dictionary) -> Transform3D:
+	var t: Transform3D = g.road.pose(a.s, a.lane, a.dir)
+	t.basis = t.basis.rotated(Vector3.UP, a.steering)
+	return t
+
+
+func place(g):
+	for i in actors.size():
+		var a: Dictionary = actors[i]
+		a.slot = i
+		# Older saves have speed and lane only.
+		a.merge({"goal": a.lane, "delay": 0.0, "blink": 0, "steering": 0.0})
+		g.traffic[i].visible = density > 0 and (density > 1 or i % 4 < 2)
+		g.traffic[i].transform = pose(g, a)
+		a.waiting = false
+		# A hidden car can be frozen where the player has since parked.
+		# Also guard against two hidden cars returning to the same entrance.
+		if g.traffic[i].visible and blocked(g, g.traffic[i].transform, i, i):
+			a.s = g.route.start if a.dir > 0 else g.route.end
+			g.traffic[i].transform = pose(g, a)
+			a.waiting = blocked(g, g.traffic[i].transform, i, i)
+			g.traffic[i].visible = not a.waiting
+
+
+static func blocked(g, t: Transform3D, slot: int, count: int) -> bool:
+	if overlaps(t, g.car.transform) or (g.pedestrian and contains(t, g.contact)):
+		return true
+	for j in count:
+		if j != slot and g.traffic[j].visible and overlaps(t, g.traffic[j].transform):
+			return true
+	return false
+
+
+# src/traffic.js checks both the reserved lane and where the body still is.
+static func occupies(a: Dictionary, b: Dictionary, lane: float) -> bool:
+	return (
+		((a.narrow or b.narrow) and absf(b.s - a.s) < 85)
+		or absf(b.lane - lane) < 2.24
+		or absf(b.get("physical", b.lane) - lane) < 2.39
+		or absf(b.goal - lane) < 2.24
+	)
+
+
+static func clear_lane(a: Dictionary, stream: Array, lane: float) -> bool:
+	for b in stream:
+		if is_same(a, b) or not occupies(a, b, lane):
+			continue
+		var gap: float = (b.s - a.s) * a.dir
+		if gap > 0:
+			if gap <= maxf(14, a.v * 1.45 + (a.v - b.v) * 2):
+				return false
+		elif -gap <= maxf(13, b.v * 1.5 + (b.v - a.v) * 2):
+			return false
+	return true
+
+
+static func change_lane(a: Dictionary, stream: Array, route: Dictionary, dt: float, no_pass: bool):
+	var main: float = route.mainLane * a.dir
+	var passing: float = route.passingLane * a.dir
+	if a.lane == a.goal:
+		var nearest := INF
+		var wants := false
+		for b in stream:
+			var gap: float = (b.s - a.s) * a.dir
+			if gap > 0 and gap < nearest and occupies(a, b, main):
+				nearest = gap
+				wants = (
+					b.v < a.target - 1.2
+					and gap < maxf(38, a.v * 2.8 + maxf(0, a.v - b.v) * 4)
+				)
+		if a.get("exit", false) or no_pass or not wants:
+			if a.lane != main and clear_lane(a, stream, main):
+				a.goal = main
+		elif a.lane == main and clear_lane(a, stream, passing):
+			a.goal = passing
+		if a.lane != a.goal:
+			a.delay = 0.78
+			a.blink = 1 if a.goal == main else -1
+	var before: float = a.lane
+	if a.lane != a.goal:
+		if a.delay > 0:
+			a.delay -= dt
+		else:
+			var fraction: float = (a.lane - passing) / (main - passing)
+			var rate := minf(1, a.v / 7) * (0.51 + 1.26 * maxf(0, sin(PI * fraction)))
+			a.lane = move_toward(a.lane, a.goal, rate * dt)
+			if absf(a.lane - a.goal) < 0.001:
+				a.lane = a.goal
+				a.blink = 0
+	a.steering = -atan2((a.lane - before) * a.dir, maxf(5, a.v) * dt)
+
+
+static func headway(a: Dictionary, other: float, gap: float, wet: float) -> float:
+	var room := gap - (11 if a.narrow else 8)
+	var reaction := (1.67 if a.get("player", false) else 2.12) + wet * 0.8
+	var closing := maxf(0, a.v - other)
+	var safe := maxf(0, other + (room - reaction * other) / (reaction + closing / 7))
+	var left := maxf(0, room - 0.36 * closing)
+	if a.get("player", false) and closing * closing > 2 * (6.1 - wet) * left:
+		a.urgent = true
+	return minf(safe, other + sqrt(2 * (5.1 - wet) * left))
+
+
+static func follow(a: Dictionary, stream: Array, main: float, wet: float, dt: float):
+	a.urgent = false
+	var hard := INF
+	for b in stream:
+		var gap: float = (b.s - a.s) * a.dir
+		if gap <= 0:
+			continue
+		# Start opening a gap before an exit lane is available. Apply the
+		# hard spacing limit only once the lanes actually intersect.
+		var same := occupies(a, b, a.lane)
+		var merging: bool = (
+			(a.get("exit", false) and occupies(a, b, main))
+			or (b.get("exit", false) and (a.lane == main or a.goal == main))
+		)
+		if same or merging or occupies(a, b, a.goal) or occupies(a, b, a.get("physical", a.lane)):
+			a.cap = minf(a.cap, headway(a, b.v, gap, wet))
+		if same:
+			hard = minf(hard, maxf(0, (gap - 7.3) / dt))
+	if not a.get("player", false):
+		a.v = minf(hard, move_toward(a.v, a.cap, dt * (6.4 if a.v > a.cap else 2.2)))
+
+
+func yield_cap(g, a: Dictionary, foot_x: float) -> float:
+	var cap: float = a.cap
+	var gap: float = (g.station - a.s) * a.dir
+	var across := minf(absf(driver.physical - a.lane), absf(driver.physical - a.goal))
+	if gap > 0 and (driver.crossing or (driver.dir != a.dir and across < driver.width)):
+		var speed: float = maxf(0, driver.along * a.dir)
+		cap = minf(cap, headway(a, speed, gap, g.rain))
+	if driver.bay and a.dir != driver.dir:
+		var distance: float = (g.route.destinations[g.destination].s - a.s) * a.dir
+		if distance > 0:
+			cap = minf(cap, sqrt(8 * maxf(0, distance - 15)))
+	if g.pedestrian and (g.foot_s - a.s) * a.dir > 0:
+		if minf(absf(foot_x - a.lane), absf(foot_x - a.goal)) <= 1.79:
+			cap = minf(cap, headway(a, 0, absf(g.foot_s - a.s), g.rain))
+	return minf(a.target, cap)
+
+
+func update_driver(g):
+	var frame: Transform3D = g.road.frame(g.station)
+	var yaw: float = g.car.rotation.y - frame.basis.get_euler().y
+	var dir: int = g.direction if g.assist else (1 if cos(yaw) >= 0 else -1)
+	var x: float = (g.car.position * frame).x
+	# A reversed destination during a pass still needs space to return in
+	# the current stream. Switch streams only when the turn actually begins.
+	var preparing: bool = (
+		g.assist and g.rejoining and not g.turn_side and cos(yaw) * dir < -0.6
+		and -x * dir > 0 and -x * dir < 5.6
+	)
+	if preparing:
+		dir = -dir
+	var dest: Dictionary = g.route.destinations[g.destination]
+	var remain := absf(dest.s - g.station)
+	if not g.assist or driver.get("dir", 0) != dir or driver.get("manual", false):
+		var lane: float = dir * g.route.mainLane if g.assist else x
+		# Engaging alongside another car must still wait for a safe return.
+		var inside: bool = x * dir < (g.route.mainLane + g.route.passingLane) / 2
+		if g.assist and (not g.rejoining or preparing) and inside:
+			lane = dir * g.route.passingLane
+		driver = {"lane": lane, "goal": lane, "blink": 0, "delay": 0.0, "steering": 0.0}
+	driver.player = true
+	driver.manual = not g.assist
+	driver.s = g.station
+	driver.dir = dir
+	driver.along = g.speed * cos(yaw)
+	driver.v = absf(g.speed) if g.assist else maxf(0, driver.along * dir)
+	driver.physical = x
+	driver.width = 2.2 + 1.6 * absf(sin(yaw))
+	driver.target = g.cruise_mph * g.route.mph
+	driver.cap = driver.target
+	driver.preparing = preparing
+	driver.exit = preparing or (g.assist and remain < 210)
+	driver.crossing = g.assist and (g.rejoining or remain < 48)
+	driver.bay = g.assist and not preparing and dest.x * dir < -g.route.mainLane and remain < 105
+	driver.narrow = g.road.limit(g.station, dir, g.rain) < 17
+
+
+func advance(g, a: Dictionary, before: float, dt: float):
+	var old_s: float = a.s
+	a.s += dt * a.v * a.dir
+	if a.s > g.route.end or a.s < g.route.start:
+		a.s = g.route.start if a.dir > 0 else g.route.end
+	var next := pose(g, a)
+	if blocked(g, next, a.slot, actors.size()):
+		a.s = old_s
+		a.lane = before
+		a.v = 0.0
+		a.steering = 0.0
+	else:
+		g.traffic[a.slot].transform = next
+
+
+func update(g, dt: float) -> float:
+	if density == 0 and not g.assist:
+		driver.clear()
+		return INF
+	update_driver(g)
+	var foot_x: float = (g.contact * g.road.frame(g.foot_s)).x if g.pedestrian else INF
+	var streams := {1: [], -1: []}
+	streams[driver.dir].append(driver)
+	for a in actors:
+		if density and a.waiting:
+			a.waiting = blocked(g, g.traffic[a.slot].transform, a.slot, actors.size())
+			g.traffic[a.slot].visible = not a.waiting
+		if density and g.traffic[a.slot].visible:
+			a.cap = g.road.limit(a.s, a.dir, g.rain)
+			a.narrow = a.cap < 17
+			streams[a.dir].append(a)
+	for sign_dir in streams:
+		var stream: Array = streams[sign_dir]
+		stream.sort_custom(func(a, b): return (a.s - b.s) * sign_dir > 0)
+		for a in stream:
+			var player := is_same(a, driver)
+			if player and driver.manual:
+				continue
+			var before: float = a.lane
+			var no_pass: bool = g.road.limit(a.s + 55 * a.dir, a.dir, g.rain) < 22
+			change_lane(a, stream, g.route, dt, no_pass or (player and g.rejoining))
+			if not player:
+				a.cap = yield_cap(g, a, foot_x)
+			follow(a, stream, g.route.mainLane * a.dir, g.rain, dt)
+			if not player:
+				advance(g, a, before, dt)
+	return driver.cap if g.assist else INF
+
+
+static func contains(t: Transform3D, p: Vector3) -> bool:
+	var q := p * t
+	return absf(q.x) < 1.265 and absf(q.z) < 2.645
+
+
+static func overlaps(a: Transform3D, b: Transform3D) -> bool:
+	if a.origin.distance_squared_to(b.origin) > 28:
+		return false
+	for axis in [a.basis.x, a.basis.z, b.basis.x, b.basis.z]:
+		var width := (absf(axis.dot(a.basis.x)) + absf(axis.dot(b.basis.x))) * 1.02
+		var length := (absf(axis.dot(a.basis.z)) + absf(axis.dot(b.basis.z))) * 2.4
+		if absf(axis.dot(a.origin - b.origin)) >= width + length:
+			return false
+	return true

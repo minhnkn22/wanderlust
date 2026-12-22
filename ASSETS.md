@@ -1,5 +1,9 @@
 # Free assets for Malibu One
 
+## Roadside forecourts
+
+The [station finish](src/forecourt.js) reuses the inlined CC0 Poly Haven Brushed Concrete by Dimitrios Savva and Dario Barresi and Asphalt 02 by Rob Tuytel. [Source and preparation notes](DATA.md) still apply. Original procedural trim, paint, wear and light use the existing storefront art and batches. Station metres use +Y up, +X inland and +Z along the frontage toward an approaching northbound driver. The concrete repeats every 2.5 m with a station-seeded offset. No new downloads or conversion. See [matched views and costs](docs/malibu-roadside.md).
+
 ## San Francisco waterfront
 
 The editable sources for the seafood stand, turntable car, mill, marquee, fountain, slips, kites, wind indicators and brick fort are in [waterfrontKit.js](src/waterfrontKit.js). The steel arch belongs to [span.js](src/span.js). These are original geometry, procedural signs and generated materials. [The place specification](src/builder/wharfWalk.js) supplies landmarks and dimensions in metres. Local X runs along the cable car, Y is up and positive Z faces the counters’ customers. The project’s existing promenade rigs, foliage atlas, lawn texture, benches, licensed guide photos, glow materials and sound cues are reused. See [sources](DATA.md#san-francisco-western-waterfront) and [costs](lab/bayside.md).

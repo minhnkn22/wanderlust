@@ -1,0 +1,37 @@
+15339.0 hz=30.0 run=false side=-1.0 end=-13.05 peak=0.655 step=0.11 settled=0.0
+15339.0 hz=30.0 run=false side=1.0 end=-5.55 peak=0.664 step=0.11 settled=0.0
+15339.0 hz=30.0 run=true side=-1.0 end=-13.06 peak=0.692 step=0.11 settled=0.0
+15339.0 hz=30.0 run=true side=1.0 end=-5.54 peak=0.679 step=0.11 settled=0.0
+15339.0 hz=60.0 run=false side=-1.0 end=-13.02 peak=0.672 step=0.11 settled=0.0
+15339.0 hz=60.0 run=false side=1.0 end=-5.58 peak=0.668 step=0.11 settled=0.0
+15339.0 hz=60.0 run=true side=-1.0 end=-13.06 peak=0.695 step=0.11 settled=0.0
+15339.0 hz=60.0 run=true side=1.0 end=-5.54 peak=0.681 step=0.11 settled=0.0
+15339.0 hz=120.0 run=false side=-1.0 end=-13.0 peak=0.673 step=0.11 settled=0.0
+15339.0 hz=120.0 run=false side=1.0 end=-5.6 peak=0.668 step=0.11 settled=0.0
+15339.0 hz=120.0 run=true side=-1.0 end=-13.03 peak=0.692 step=0.11 settled=0.0
+15339.0 hz=120.0 run=true side=1.0 end=-5.57 peak=0.679 step=0.11 settled=0.0
+17865.0 hz=30.0 run=false side=-1.0 end=-13.04 peak=1.0 step=0.233 settled=0.0
+17865.0 hz=30.0 run=false side=1.0 end=-5.56 peak=1.0 step=0.233 settled=0.0
+17865.0 hz=30.0 run=true side=-1.0 end=-13.05 peak=1.0 step=0.233 settled=0.0
+17865.0 hz=30.0 run=true side=1.0 end=-5.55 peak=1.0 step=0.233 settled=0.0
+17865.0 hz=60.0 run=false side=-1.0 end=-13.02 peak=1.0 step=0.233 settled=0.0
+17865.0 hz=60.0 run=false side=1.0 end=-5.58 peak=1.0 step=0.233 settled=0.0
+17865.0 hz=60.0 run=true side=-1.0 end=-13.05 peak=1.0 step=0.233 settled=0.0
+17865.0 hz=60.0 run=true side=1.0 end=-5.55 peak=1.0 step=0.233 settled=0.0
+17865.0 hz=120.0 run=false side=-1.0 end=-13.0 peak=1.0 step=0.233 settled=0.0
+17865.0 hz=120.0 run=false side=1.0 end=-5.6 peak=1.0 step=0.233 settled=0.0
+17865.0 hz=120.0 run=true side=-1.0 end=-13.01 peak=1.0 step=0.233 settled=0.0
+17865.0 hz=120.0 run=true side=1.0 end=-5.59 peak=1.0 step=0.233 settled=0.0
+End (-54.49688, -2.972868, -0.255741) count 24
+End (-47.49876, -2.977215, -0.785093) count 24
+15360.0 eight alternating marks, jump, pause, wrap, rain fade and pier exclusion passed
+17830.0 eight alternating marks, jump, pause, wrap, rain fade and pier exclusion passed
+30 kerb vertical speed 0.69585084915161 stop distance 0.04336654022336
+60 kerb vertical speed 0.70156574249268 stop distance 0.04336654022336
+144 kerb vertical speed 0.70061874389648 stop distance 0.06081142649055
+Locomotion passed
+Study passed 18 samples
+Sustained grade 60 Hz direction -1.0 peak 2.80000000000001 lag 0.19569388303169
+Sustained grade 60 Hz direction 1.0 peak 2.80000000000001 lag 0.19569388303169
+Sustained grade 120 Hz direction -1.0 peak 2.80000000000001 lag 0.21475048811203
+Sustained grade 120 Hz direction 1.0 peak 2.80000000000001 lag 0.21475048811203

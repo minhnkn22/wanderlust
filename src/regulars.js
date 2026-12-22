@@ -165,7 +165,7 @@ export function regulars(group, plan) {
             : (plan.grade?.height(pos.x, pos.z) ?? 0),
         pos.z,
       )
-      a.dog?.(scene.dog, pos.meters, pos.speed, t)
+      const lead = a.dog?.(scene.dog, pos.meters, pos.speed, t)
       a.last = scene
       const visit = sitting
         ? cafeVisit(scene, hour, a.sceneSeed, arrival?.duration)
@@ -193,6 +193,7 @@ export function regulars(group, plan) {
         null,
         visit?.motion,
       )
+      if (lead) actor.grip(lead.at, 'Right', 1, 'small', lead)
       if (sitting) {
         const prop = items[scene.laptop ? 1 : 0]
         prop.visible = visit.motion.height > 0.8

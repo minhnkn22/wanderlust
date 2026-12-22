@@ -1,0 +1,45 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M2 (Apple8)
+
+Prepared 175 sections in 2967 ms
+Drive rain=1.0 viewport=(1280, 720) start_m=15443.9999600669
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+Draw pipeline compilations during drive: 12
+Over 50 ms frame=357 elapsed_s=5.952 station_m=15479.88->15481.29 gap_ms=109.310 to_process_ms=96.163 to_pre_draw_ms=2.509 to_post_draw_ms=10.638 tiles=57->57 draw_compiles_delta=0 phase_rad=4.406
+Over 50 ms frame=1218 elapsed_s=21.091 station_m=15970.53->15975.60 gap_ms=145.689 to_process_ms=135.152 to_pre_draw_ms=1.505 to_post_draw_ms=9.032 tiles=65->66 draw_compiles_delta=0 phase_rad=1.656
+Over 50 ms frame=1252 elapsed_s=21.779 station_m=15998.40->15999.03 gap_ms=92.142 to_process_ms=66.683 to_pre_draw_ms=1.707 to_post_draw_ms=23.752 tiles=62->62 draw_compiles_delta=0 phase_rad=5.449
+Over 50 ms frame=1565 elapsed_s=27.204 station_m=16205.43->16206.06 gap_ms=74.484 to_process_ms=1.696 to_pre_draw_ms=1.716 to_post_draw_ms=71.072 tiles=64->65 draw_compiles_delta=0 phase_rad=1.267
+Over 50 ms frame=1566 elapsed_s=27.967 station_m=16206.06->16208.59 gap_ms=763.348 to_process_ms=3.839 to_pre_draw_ms=1.091 to_post_draw_ms=758.418 tiles=65->65 draw_compiles_delta=0 phase_rad=1.677
+Over 50 ms frame=1701 elapsed_s=30.393 station_m=16302.31->16302.94 gap_ms=63.924 to_process_ms=2.954 to_pre_draw_ms=2.827 to_post_draw_ms=58.143 tiles=62->62 draw_compiles_delta=0 phase_rad=4.383
+Over 50 ms frame=2052 elapsed_s=36.675 station_m=16541.25->16541.88 gap_ms=57.973 to_process_ms=2.581 to_pre_draw_ms=2.121 to_post_draw_ms=53.271 tiles=62->62 draw_compiles_delta=0 phase_rad=5.429
+Over 50 ms frame=2253 elapsed_s=40.557 station_m=16675.85->16676.48 gap_ms=392.945 to_process_ms=1.586 to_pre_draw_ms=383.522 to_post_draw_ms=7.837 tiles=60->60 draw_compiles_delta=0 phase_rad=2.129
+Over 50 ms frame=2353 elapsed_s=42.285 station_m=16744.88->16745.51 gap_ms=52.870 to_process_ms=2.094 to_pre_draw_ms=1.225 to_post_draw_ms=49.551 tiles=61->61 draw_compiles_delta=0 phase_rad=0.735
+Over 50 ms frame=2397 elapsed_s=44.735 station_m=16774.64->16775.91 gap_ms=1699.521 to_process_ms=2.938 to_pre_draw_ms=1.630 to_post_draw_ms=1694.953 tiles=63->63 draw_compiles_delta=0 phase_rad=5.655
+Over 50 ms frame=2638 elapsed_s=50.670 station_m=16942.11->16943.35 gap_ms=1563.321 to_process_ms=2.994 to_pre_draw_ms=1.462 to_post_draw_ms=1558.865 tiles=62->63 draw_compiles_delta=0 phase_rad=1.913
+Over 50 ms frame=2639 elapsed_s=51.800 station_m=16943.35->16948.35 gap_ms=1129.933 to_process_ms=1013.131 to_pre_draw_ms=3.192 to_post_draw_ms=113.610 tiles=63->63 draw_compiles_delta=0 phase_rad=2.733
+Over 50 ms frame=3016 elapsed_s=58.700 station_m=17195.65->17196.18 gap_ms=58.209 to_process_ms=1.737 to_pre_draw_ms=1.593 to_post_draw_ms=54.879 tiles=61->61 draw_compiles_delta=0 phase_rad=1.456
+Over 50 ms frame=3036 elapsed_s=59.543 station_m=17208.10->17212.57 gap_ms=503.292 to_process_ms=493.879 to_pre_draw_ms=1.589 to_post_draw_ms=7.824 tiles=61->61 draw_compiles_delta=0 phase_rad=4.491
+Over 50 ms frame=3049 elapsed_s=60.245 station_m=17221.15->17222.31 gap_ms=458.685 to_process_ms=5.239 to_pre_draw_ms=418.407 to_post_draw_ms=35.039 tiles=62->63 draw_compiles_delta=0 phase_rad=6.223
+Over 50 ms frame=3050 elapsed_s=60.389 station_m=17222.31->17227.00 gap_ms=143.886 to_process_ms=15.122 to_pre_draw_ms=6.458 to_post_draw_ms=122.306 tiles=63->63 draw_compiles_delta=0 phase_rad=0.758
+Over 50 ms frame=3246 elapsed_s=64.169 station_m=17364.90->17365.51 gap_ms=116.102 to_process_ms=1.599 to_pre_draw_ms=1.224 to_post_draw_ms=113.279 tiles=64->64 draw_compiles_delta=0 phase_rad=5.176
+Over 50 ms frame=3342 elapsed_s=66.132 station_m=17429.70->17430.28 gap_ms=298.168 to_process_ms=1.909 to_pre_draw_ms=288.918 to_post_draw_ms=7.341 tiles=66->65 draw_compiles_delta=0 phase_rad=3.571
+Over 50 ms frame=3380 elapsed_s=66.893 station_m=17457.95->17459.05 gap_ms=63.124 to_process_ms=24.528 to_pre_draw_ms=21.216 to_post_draw_ms=17.380 tiles=63->63 draw_compiles_delta=0 phase_rad=2.470
+Over 50 ms frame=3381 elapsed_s=67.026 station_m=17459.05->17461.23 gap_ms=132.943 to_process_ms=14.879 to_pre_draw_ms=15.651 to_post_draw_ms=102.413 tiles=63->64 draw_compiles_delta=0 phase_rad=2.875
+Over 50 ms frame=3382 elapsed_s=67.464 station_m=17461.23->17465.04 gap_ms=438.726 to_process_ms=11.388 to_pre_draw_ms=1.624 to_post_draw_ms=425.714 tiles=64->64 draw_compiles_delta=0 phase_rad=3.582
+Over 50 ms frame=3529 elapsed_s=69.919 station_m=17539.93->17540.38 gap_ms=60.653 to_process_ms=2.607 to_pre_draw_ms=3.549 to_post_draw_ms=54.497 tiles=65->64 draw_compiles_delta=0 phase_rad=6.171
+Over 50 ms frame=3530 elapsed_s=69.981 station_m=17540.38->17543.06 gap_ms=61.927 to_process_ms=47.780 to_pre_draw_ms=2.794 to_post_draw_ms=11.353 tiles=64->64 draw_compiles_delta=0 phase_rad=0.478
+Over 50 ms frame=3540 elapsed_s=70.206 station_m=17547.92->17548.36 gap_ms=56.894 to_process_ms=3.528 to_pre_draw_ms=12.410 to_post_draw_ms=40.956 tiles=64->64 draw_compiles_delta=0 phase_rad=1.657
+Over 50 ms frame=3541 elapsed_s=70.268 station_m=17548.36->17549.67 gap_ms=61.774 to_process_ms=23.231 to_pre_draw_ms=2.601 to_post_draw_ms=35.942 tiles=64->64 draw_compiles_delta=0 phase_rad=1.951
+Over 50 ms frame=3649 elapsed_s=72.106 station_m=17592.83->17593.20 gap_ms=107.643 to_process_ms=1.574 to_pre_draw_ms=81.611 to_post_draw_ms=24.458 tiles=63->63 draw_compiles_delta=0 phase_rad=6.155
+Over 50 ms frame=3655 elapsed_s=72.253 station_m=17597.23->17597.59 gap_ms=60.345 to_process_ms=1.604 to_pre_draw_ms=50.627 to_post_draw_ms=8.114 tiles=62->63 draw_compiles_delta=0 phase_rad=1.025
+Over 50 ms frame=3656 elapsed_s=72.306 station_m=17597.59->17598.67 gap_ms=53.720 to_process_ms=3.787 to_pre_draw_ms=43.520 to_post_draw_ms=6.413 tiles=63->63 draw_compiles_delta=0 phase_rad=1.313
+Over 50 ms frame=3723 elapsed_s=73.754 station_m=17621.00->17621.32 gap_ms=391.965 to_process_ms=1.225 to_pre_draw_ms=1.196 to_post_draw_ms=389.544 tiles=68->68 draw_compiles_delta=0 phase_rad=1.417
+Over 50 ms frame=3855 elapsed_s=75.904 station_m=17657.48->17657.72 gap_ms=93.710 to_process_ms=1.635 to_pre_draw_ms=73.863 to_post_draw_ms=18.212 tiles=66->66 draw_compiles_delta=0 phase_rad=1.205
+Over 50 ms frame=4258 elapsed_s=81.973 station_m=17697.42->17697.47 gap_ms=50.938 to_process_ms=42.789 to_pre_draw_ms=2.258 to_post_draw_ms=5.891 tiles=66->66 draw_compiles_delta=0 phase_rad=2.411
+Auto completed 72 wet cycles
+Real time Moonbucks to pier: frames 4258 elapsed 81.973319 p95 20.641 worst 1699.521 over 100ms 16 end 17697.4656034295

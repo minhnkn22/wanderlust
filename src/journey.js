@@ -4,7 +4,7 @@ import { mainLane } from './traffic'
 import { performanceRange, maxCruise, mph } from './powertrain'
 import { models } from './cars'
 import { along, length, project } from './coast'
-import { nearestStop } from './services'
+import { nearestStop, bayX, stopOffset } from './serviceLayout.js'
 import { clamp } from 'three/src/math/MathUtils.js'
 
 export function newTrip() {
@@ -98,8 +98,8 @@ export function stationDistance(p) {
   const s = nearestStop(p.s),
     a = along(s)
   return Math.hypot(
-    p.x - a.x - 10.6 * Math.cos(a.angle),
-    p.z - a.z + 10.6 * Math.sin(a.angle),
+    p.x - a.x - stopOffset * Math.cos(a.angle),
+    p.z - a.z + stopOffset * Math.sin(a.angle),
   )
 }
 export function engage(t, p) {
@@ -167,7 +167,7 @@ export function cruise(t, p, dt, model, driver) {
   }
   const dir = t.dir,
     here = along(p.s)
-  t.breakAt ??= breakAhead(
+  t.breakAt = breakAhead(
     t,
     p.s,
     model,
@@ -202,7 +202,7 @@ export function cruise(t, p, dt, model, driver) {
   )
   const goal = pullingOver
     ? lane +
-      ((lookout ? (t.destination.pullout ?? -9.6) : 8) * dir - lane) *
+      ((lookout ? (t.destination.pullout ?? -9.6) : bayX) * dir - lane) *
         approach *
         approach *
         (3 - 2 * approach)

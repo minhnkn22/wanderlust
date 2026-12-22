@@ -855,7 +855,9 @@ export function walker(
         (avatar ? dressed.carry + (key === 'meal' ? 0.03 : -0.05) : 0.922) + 0.495 * k + (avatar ? 0.16 : 0.295) * reach - 0.182 * sit,
         (avatar ? 0.3 : 0.176) + 0.037 * k + (avatar ? 0.16 : 0.253) * reach,
       )
-      obj.rotation.x = -k * 1.15
+      // Tip the box toward the seated wearer so the fingers can support
+      // the underside without folding the wrist down toward the lap.
+      obj.rotation.x = -k * 1.15 - (avatar && key === 'meal' ? 0.32 * sit : 0)
       // An avatar's own hand holds it by the back edge; the rig's, across it.
       obj.rotation.y = avatar ? 0.35 : -1.57
       grip(obj.position, 'Right', 1, false, holdOf(obj))
@@ -917,12 +919,13 @@ export function walker(
       // Food is tipped up toward the mouth, so the hand stays below the face.
       const own = obj.userData.hold
       if (!drink && dressed?.mouth) obj.rotation.x = own.tilt[0] + own.tilt[1] * sip
+      const portion = key === 'meal' ? 0.61 + 0.13 * (action.initial - g.progress) : 1
       const contact = lips().sub(
         new T.Vector3(
           0,
           drink ? own.rim : dressed?.mouth ? own.high ?? 0 : 0,
           drink ? -own.lip : dressed?.mouth ? -own.bite : key === 'meal' ? -0.045 : -0.006,
-        ).applyQuaternion(obj.quaternion),
+        ).multiplyScalar(dressed?.mouth ? portion : 1).applyQuaternion(obj.quaternion),
       )
       if (key === 'food') {
         obj.position.set(0.09, 1.196 - 0.28 * sit + higher, 0.298).lerp(contact, sip)
@@ -944,8 +947,7 @@ export function walker(
         obj.position.y +=
           sway * (0.012 * Math.cos(2 * phase - 0.62) + 0.034 * run)
         obj.position.x += sway * (0.015 * swing - 0.031 * lean)
-        if (key === 'meal')
-          obj.scale.setScalar(0.61 + 0.13 * (action.initial - g.progress))
+        if (key === 'meal') obj.scale.setScalar(portion)
       }
       grip(
         obj.position,
