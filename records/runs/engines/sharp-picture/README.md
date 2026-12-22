@@ -8,6 +8,11 @@
   quality, eco2 is Economy. today is 1280 x 720, points 1280 x 832, the rest
   fill 2560 x 1664 at the share in their name. smooth is MetalFX spatial
   with 4x multisampling.
+- seat-parts.txt: what each part of three views costs on the M2 mini. Parts
+  overlap and don't add up. Mirrors refresh in turn, so the call and triangle
+  columns jump between rows; read the milliseconds.
+- seat-mirrors.webp: mirrors as shipped on the left, without the sun on the
+  right. An experiment, not in the build.
 
 Clean build. Native suite: three shards exit 0. npm test: 116 of 116 checks
 that need no browser. The 15 standard views on the mini differ by at most

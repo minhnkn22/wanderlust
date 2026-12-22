@@ -33,10 +33,51 @@ while other work ran on the machine. [All modes](../records/runs/engines/sharp-p
 
 These are the first frame times from this machine. None of the full quality
 views holds 60 frames a second, before or after. The driver's seat is the
-slowest, near 32. That is the next performance target.
+slowest, near 32. See below.
 
 MetalFX temporal has calmer edges but costs 5 to 6 ms and was softer on type
 and faces. Four times multisampling adds about 1 ms and helps little.
+
+## Where the driver's seat goes
+
+M2 mini, 1280 x 720, full quality, measured with
+[`frame_parts.gd`](../godot/tests/frame_parts.gd).
+[Numbers](../records/runs/engines/sharp-picture/seat-parts.txt). The whole
+view takes about 27 ms. The CPU's share is 2 to 6 ms, so the GPU sets the
+pace.
+
+| Switched off | Saves |
+| --- | --- |
+| Mirrors | 8 ms |
+| Sun shadow | 6 to 9 ms |
+| Three quarters of the pixels | 6 ms |
+| Cabin | 2 to 4 ms |
+| Multisampling | up to 2 ms |
+| People, lamps | about 0 |
+
+**The mirrors are the target.** Their cost does not change with resolution,
+sky, screen effects or any one kind of scenery. Without the sun they cost
+almost nothing. A sun with no shadow still costs about 6 ms. Godot keeps one
+buffer for the directional light and rewrites it for each view, so the mirror
+and the main view probably cannot overlap on the GPU. That cause is inferred
+from Godot's source and these timings, not seen in a GPU trace.
+
+Taking the sun out of the mirrors leaves them
+[too dark](../records/runs/engines/sharp-picture/seat-mirrors.webp) (right).
+Next step: put the sun on its own layer, hide it from the mirror cameras and
+let the shared surface shaders add its light there, using the field's baked
+shade. The limit is about 8 ms. Mirrors would lose exact cast shadows, so it
+needs matched mirror pictures by day, dusk, night and in rain before it ships.
+The home mirror, parking camera and field captures must keep the real sun.
+
+Tried and left out:
+
+- Joining the cabin's 3,151 fixed meshes into 10. Draw calls fell from 17,405
+  to 4,706 with the same picture, but frames were no faster and loading took
+  1.2 to 1.7 s longer. Large joined meshes lose culling.
+- Fewer shadow slices and a 2048 shadow map in Economy. They save 1 to 4 ms
+  together, but shadow edges turn grainy.
+- Drawing the mirrors after the main view. No gain.
 
 ## Checks
 

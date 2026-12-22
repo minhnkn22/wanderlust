@@ -5,7 +5,9 @@ Branch feat/sharp-picture, stacked on feat/people. The Mac app had drawn one pix
 
 The first frame times from the MacBook: 20 to 31 ms at full quality, 12 to 24 in Economy, with other work running. The driver's seat is slowest.
 
-Next: the owner plays 0.3.1, landing in order (#10, #54, hidden window, people, this). #10 and #54 wait for approval. No further feature branch should stack on these. Then the driver's seat frame time, mouths and expressions.
+Driver's seat, investigation only: of 27 ms on the mini, [the mirrors take 8](docs/godot-sharp-picture.md#where-the-drivers-seat-goes), nearly all from having the sun in their view. Joining the cabin's meshes was tried and dropped because frames were no faster. Nothing in the game changed.
+
+Next: the owner plays 0.3.1, landing in order (#10, #54, hidden window, people, this). #10 and #54 wait for approval. No further feature branch should stack on these. Then mirrors that light themselves, mouths and expressions.
 
 ## Skin, hair, eyes and aprons · 23 December 2026
 
