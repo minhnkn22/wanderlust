@@ -5,7 +5,9 @@ Branch feat/driver-fit. The real cars had dark glass and nobody in them. Now nin
 
 Reused: Atum World's cars and traffic, the avatars this game's cast comes from, and the engine's tool that thins and shades meshes. New there: `tools/people/seat.py`, which puts a person of that skeleton at a wheel, at handlebars or on a chair from points in metres, ten finished drivers, and clear front glass per car. Left here: who drives which car.
 
-Faults found on the way, each fixed in the tool with a test: two women came with corners without a direction, which broke the shading. Cut-away hair turned black when the picture was made smaller, which shows as dark edges from afar. Tail lamps glowed into the cabin.
+Faults found on the way and fixed in the engine: two women came with corners without a direction, which broke the shading. Cut-away hair turned black when the picture was made smaller, which shows as dark edges from afar. Tail lamps glowed into the cabin. The engine's tests hold the first two, and that the lamps are told to stay dark inside. How that looks was judged by eye.
+
+An independent review found more in the engine, fixed since with tests: a car sheet from before this day crashed instead of staying dark, a person whose limbs are quite straight at rest came out broken, and an app made with the engine's own tool had its credits only inside, where nobody can open them. It also found that the cost given here was not measured with all twelve drivers in view. It is now.
 
 ## Real cars on the road · 23 December 2026
 

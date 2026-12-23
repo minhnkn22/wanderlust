@@ -1,7 +1,7 @@
 # Wanderlust · Project state
 ## People at the wheel · 24 December 2026
 
-Branch feat/driver-fit, with Atum World's feat/people-in-cars. [Nine people drive the other cars](docs/godot-traffic.md#people-at-the-wheel--24-december-2026), and one sees them through clear glass. Any place gets
+Branch feat/driver-fit. The engine's part landed as Atum World #30. [Nine people drive the other cars](docs/godot-traffic.md#people-at-the-wheel--24-december-2026), and one sees them through clear glass. Any place gets
 them by adding one shared asset. [Evidence](records/runs/engines/drivers/README.md).
 
 Next: the same as below. The app on the MacBook is still 0.4.0, without the real cars and without drivers.

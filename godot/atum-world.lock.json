@@ -1,7 +1,7 @@
 {
   "version": 1,
   "repository": "https://github.com/anka-ventures-labs/atum-world",
-  "commit": "961b39845b3e6a2d83fab493ea9c04f35c3da242",
+  "commit": "bea3e825410ef020f150982b3f5426ef04204f0e",
   "files": {
     "LICENSE": "693b30ae48cc496bb0aad257c682c837f78240f8cc145eae2d40f2b8d759d7a2",
     "architecture/README.md": "2d593d3f0dc3b3b43c9274bbcc13c77003d8f347d41879d0df9d75fdd6cc0a5a",
@@ -129,7 +129,7 @@
     "vehicles/README.md": "ddfc941c1e3bd88db5388f4d65dbf34b059abca8b580ee51644a362d74c78367",
     "vehicles/bodywork.gd": "a286950df7db5772422997666adbad9aae26956388a8bee960412747718c5d46",
     "vehicles/cabin.gd": "1545b9e95f3c91289e79c7f1fa37c1af8e2be588ae5a297cae7c45030952f9d2",
-    "vehicles/car.gd": "7a8c714437c23627afdd62e2bc443a168be1cc4e6ed488191de9eb9a29788cc3",
+    "vehicles/car.gd": "087991aaa442dc793b4576eb6955a1efb71b68b198c476815a15ac3915fcc520",
     "vehicles/chassis.gd": "73998947582ca84c52be6e7ad0547f5a05141a66040a759057d8f5d81b76c9ae",
     "vehicles/contact.gd": "dedf94e21855afac08627052a7eccacfb4a7151f5ca9f974150b5534adfec4b6",
     "vehicles/drive.gd": "1c24c74fa7a7dbe768099e24890d9d3e58880253dbc8dbd0b6d38c2ae8a61797",

@@ -80,6 +80,6 @@ seven seconds. The rear windows of the Volvo, the Porsche and the Model Y stay d
 
 - All of it is Atum World's: `assets/people/rocketbox`, `people/seated.gd`, `tools/people/seat.py` and the `driver` of `vehicles/car.gd`. Here only `malibu_traffic.json` says who drives what. Nobody drives who also
   walks about in Malibu, and nobody drives two cars in a row. `road_cars` checks both.
-- They cost at most 0.2 ms with all twelve cars in view, and 3 MB.
+- With all twelve in view they cost [about 0.3 ms a frame or less](../records/runs/engines/drivers/README.md#cost) on the M2 mini, and 3 MB.
 - They look the way people in traffic do, not like the cast: no blinking, no speech, and the hands keep still on the wheel.
 - The notice that the MIT licence asks for is in NOTICES.txt.

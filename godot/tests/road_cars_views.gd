@@ -1,11 +1,12 @@
 extends SceneTree
-# Pictures of the other cars on the road from the kerb and the driver's seat, and what drawing them costs: the mean uncapped frame with all twelve in view and with none.
+# Pictures of the other cars on the road from the kerb and the driver's seat, and what drawing them costs: the mean uncapped frame with all twelve in view, with nobody
+# in them, and with no cars.
 # They stand still while that is timed. What moving them costs is timed on its own at the end.
 # Machine otherwise idle. Works on builds from before the real cars as well.
 #   godot --path PROJECT --script road_cars_views.gd -- --capture-trial DIR [--drivers]
 # The last draws only those who drive.
 const CaptureLab = preload("res://addons/anka_world/lab/capture.gd")
-const FRAMES := 60
+const Pace = preload("res://addons/anka_world/lab/pace.gd")
 var scene
 var target: SubViewport
 
@@ -32,11 +33,12 @@ func fill(gap: float) -> void:
 		g.traffic[i].visible = true
 
 
-func mean() -> float:
-	for i in 8: await CaptureLab.draw(self)
-	var at := Time.get_ticks_usec()
-	for i in FRAMES: await CaptureLab.draw(self)
-	return (Time.get_ticks_usec() - at) / 1000.0 / FRAMES
+# Of how many the driver's place is in the picture and near enough for them to be drawn.
+func drivers_seen() -> int:
+	var g = scene.game
+	return g.traffic.filter(func(car):
+		var at: Vector3 = car.global_transform * Vector3(-0.35, 1.2, 0)
+		return g.camera.is_position_in_frustum(at) and g.camera.global_position.distance_to(at) < 80.0).size()
 
 
 func run():
@@ -51,11 +53,11 @@ func run():
 	var g = scene.game
 	g.set_process(false)
 	g.preset(3)
-	fill(8.0)
+	fill(4.0)
 	for view in [] if "--drivers" in args else ["kerb", "rear", "dusk", "seat"]:
 		g.hour = 19.6 if view == "dusk" else 10.0
 		var t: Transform3D = g.road.frame(g.station)
-		var from := {"kerb": Vector3(8.5, 1.6, -8), "rear": Vector3(-9.0, 2.2, -66), "dusk": Vector3(8.5, 1.6, -8), "seat": Vector3(2.0, 1.5, 1)}
+		var from := {"kerb": Vector3(8.5, 1.6, 4), "rear": Vector3(-9.0, 2.2, -72), "dusk": Vector3(8.5, 1.6, 4), "seat": Vector3(2.0, 1.5, 8)}
 		var to := {"kerb": Vector3(-1, 0.6, -24), "rear": Vector3(0, 0.6, -46), "dusk": Vector3(-1, 0.6, -24), "seat": Vector3(1, 1.0, -30)}
 		for pass_ in 3:
 			g.camera.global_position = t * from[view]
@@ -68,22 +70,27 @@ func run():
 				scene.scenery.environment_sync(g.camera, scene.pacific.rig)
 			for i in 6: await CaptureLab.draw(self)
 		target.get_texture().get_image().save_png(out.path_join(view + ".png"))
-		# With and without, one after the other, so that drift cancels.
-		var with := []
-		var bare := []
+		# One after the other, so that drift cancels. Some displays hold a frame to steps of a few milliseconds: look at the spread before believing a difference.
+		# The people and the seats they came with.
+		var people := []
+		for car in scene.road_cars.cars.values() if "road_cars" in scene else []:
+			if car.get("driver"): people += car.find_children("*", "MeshInstance3D", true, false).filter(func(n): return n.material_override == car.driver.material_override)
+		var took := {"all": [], "empty": [], "none": []}
 		var seen := []
-		for i in 4:
-			for hidden in [false, true]:
-				for node in g.traffic: node.visible = not hidden
+		for i in 5:
+			for what in took:
+				for node in g.traffic: node.visible = what != "none"
+				for person in people: person.visible = what == "all"
 				scene.sync_world(0.0, false)
 				g.camera.global_position = t * from[view]
 				g.camera.look_at(t * to[view])
-				(bare if hidden else with).append(await mean())
-				if not hidden: seen = [RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)]
+				took[what].append((await Pace.measure(self, Callable(), 40, 6)).mean)
+				if what == "all": seen = [RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)]
 		for node in g.traffic: node.visible = true
-		with.sort()
-		bare.sort()
-		print("%s with 12 cars %.2f ms, with none %.2f ms, %d calls and %d triangles with them" % [view, (with[1] + with[2]) / 2, (bare[1] + bare[2]) / 2, seen[0], seen[1]])
+		for person in people: person.visible = true
+		for what in took: took[what].sort()
+		print("%s, %d of 12 drivers in view: %s ms, nobody in the cars %s, no cars %s, %d calls and %d triangles" % ([view, drivers_seen()]
+			+ took.values().map(func(row): return "%.2f (%.2f to %.2f)" % [row[2], row[0], row[-1]]) + seen))
 	# Those who drive, as one meets them in the next lane.
 	g.hour = 10.0
 	for i in [0, 1, 3, 5]:
