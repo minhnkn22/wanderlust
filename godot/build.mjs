@@ -129,6 +129,17 @@ for (const id of ['pier', 'gold', 'blue'])
 for (const deck of ['low', 'high'])
   copyFileSync(`godot/sky/${deck}.webp`, join(data, `sky-${deck}.webp.bin`))
 copyFileSync('godot/regions/roadside_cafe.json', join(data, 'roadside_cafe.json'))
+// Recordings packed by Atum World's tools/sound_bank.py. See docs/godot-sound.md.
+const recipe = JSON.parse(readFileSync('godot/sound/recipe.json'))
+const sounds = JSON.parse(readFileSync('godot/sound/sounds.json'))
+assert.deepEqual(Object.keys(sounds.clips).sort(), Object.keys(recipe.clips).sort(), 'Pack the sounds again')
+const credited = readFileSync('DATA.md', 'utf8')
+for (const [id, source] of Object.entries(recipe.sources)) {
+  assert(sounds.credits[id], 'Pack the sounds again')
+  assert(credited.includes(source.page), 'DATA.md does not credit ' + source.page)
+}
+for (const file of ['sounds.bin', 'sounds.json'])
+  copyFileSync('godot/sound/' + file, join(data, file))
 run('apron', out)
 run('facade', out)
 run('architecture', out)

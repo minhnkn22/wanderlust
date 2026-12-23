@@ -125,6 +125,8 @@ const LAMPS := ["Auto", "On", "Off"]
 var lamp_mode := 0
 var guide := false
 signal photographed
+# Something was used with E: a counter, a shelf, a switch.
+signal used(choice: String)
 var charging := false
 var charge_from := 0.0
 var charge_left := 0.0
@@ -534,6 +536,7 @@ func _offer(found: Array, now: String, id: String, at: Vector3):
 
 func interact():
 	var choice := interaction()
+	var refused := choice == "brew" and (sips > 0 or order == "paid" or sip_time > 0)
 	if road.home.actions.has(choice):
 		road.home.use(self,choice)
 	elif choice == "order":
@@ -593,6 +596,7 @@ func interact():
 			facing = yaw
 	elif choice:
 		notify(hud.prompt(self, choice))
+	if choice and not refused: used.emit(choice)
 	refresh()
 
 

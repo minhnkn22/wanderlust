@@ -31,6 +31,7 @@ try {
       p.endsWith('asphalt.webp.bin') ||
       p.endsWith('brushed_concrete_diff.webp.bin') ||
       p.endsWith('pacific.bin') ||
+      /\/sounds\.(?:bin|json)$/.test(p) ||
       p.endsWith('route.json') ||
       p.endsWith('roadside_cafe.json') ||
       p.endsWith('world.json') ||
@@ -52,6 +53,7 @@ try {
     'vehicle_lights',
     'pacific',
     'pacific_sound',
+    'foley',
     'wipers',
     'windshield',
     'exterior_wipers',
@@ -122,6 +124,8 @@ try {
     ['beach_steps', '--capture-trial'],
     ['world_study', '--capture-trial', resolve('godot/regions/malibu_study.json'), '--verify'],
     ['anka_craft'],
+    ['anka_audio'],
+    ['sound', '--capture-trial'],
     ['anka_environment'],
     ['anka_room'],
     ['station_light'],

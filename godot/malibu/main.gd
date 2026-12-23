@@ -72,6 +72,8 @@ func _ready():
 	scenery.station_lighting()
 	add_child(apartment)
 	apartment.setup(game.road.home)
+	add_child(foley)
+	foley.setup(pacific.sound,game)
 	car_model = scenery.model("vehicle")
 	game.car.add_child(car_model)
 	exterior_wipers.setup(scenery)
@@ -152,6 +154,8 @@ func sync_world(dt,instant):
 	pacific.sound.speed = abs(game.speed)
 	pacific.sound.aperture = game.aperture
 	pacific.sound.honking = game.honking
+	pacific.sound.load = absf(game.thrust) / 4.0
+	pacific.sound.night = 1.0 - pacific.daylight
 	if scenery.station_light: pacific.rig.local_level = scenery.station_light.adapt(eye, dt, cut)
 	pacific.update_world(game.camera,game.hour,game.rain)
 	if waterfront: waterfront.sync(pacific, eye, game.rain, scenery.night, 1.0 if cut else dt)
@@ -176,9 +180,11 @@ func sync_world(dt,instant):
 
 	# Sample the planted foot only after animation and leg adjustment.
 	tracks.update(game,scenery.terrain,dt,people)
+	if not capture: foley.update(game,people,apartment.door.position.x,dt)
 
 # The player's own indicators share the traffic's beat, starting lit.
 var signal_clock := 0.
+var foley := preload("foley.gd").new()
 var signal_lit := false
 
 func update_signals(dt):
