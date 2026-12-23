@@ -1,11 +1,19 @@
 # Wanderlust · Project state
+## Boulders where they really lie · 24 December 2026
+
+Branch feat/boulders. The shared half landed as Atum World #32. The invented reefs are gone and [675 stones](docs/godot-boulders.md) lie in their real places, mostly a bank beside the pier. Any place in reach of a laser survey can have its own with the shared tools. [Evidence](records/runs/engines/boulders/README.md).
+
+Native scenery has to be baked again once more.
+
+Next: people's seats, counters and boarding into Atum World on top of its #24, then heights: the real road and lot stand about 5.5 m above the sea and the game's 2.3, and the game's sand falls to an invented flat bed 1.5 m down, which hides 61 real stones. The waterline is right on the map. The sea's height is in `pacific.gd`, `coast.gd` and `boulders.gd`. After that the parking lot behind the bank, which is sand here, sand ripples and dune grass that look too regular up close, then the flaws listed under [the car](docs/godot-car.md#still-wrong), mouths and expression, and the remaining browser activities. The app on the MacBook is still 0.4.0.
+
 ## Real pumps and charging posts · 24 December 2026
 
 Branch feat/forecourt. The engine's part landed as Atum World #31. The Moonbucks forecourt has [a petrol pump and a charging post built from measures of photographs](docs/godot-forecourt.md), a cable that hangs and lies, and light under its canopy. Any place gets them from the shared assets. [Evidence](records/runs/engines/forecourt/README.md).
 
 Native scenery has to be baked again once: a `MALIBU_CACHE` from before this day still holds the boxes.
 
-Next: scanned boulders on the beach, then the flaws listed under [the car](docs/godot-car.md#still-wrong), mouths and expression, and the remaining browser activities. The app on the MacBook is still 0.4.0, without the real cars, their drivers and this.
+Next: the flaws listed under [the car](docs/godot-car.md#still-wrong), mouths and expression, and the remaining browser activities. The app on the MacBook is still 0.4.0, without the real cars, their drivers and this.
 
 ## People at the wheel · 24 December 2026
 

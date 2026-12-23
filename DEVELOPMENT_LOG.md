@@ -1,4 +1,18 @@
 # Wanderlust development log
+## Boulders where they really lie · 24 December 2026
+
+Branch feat/boulders. One stretched scan of a reef lay every sixty metres along the water. An aerial photograph showed clean sand there, and a bank of boulders beside the pier that the game did not have. Now [675 stones](docs/godot-boulders.md) lie in their real places, all but nine of them measured by a public laser survey. [Evidence](records/runs/engines/boulders/README.md).
+
+Reused: Poly Haven's CC0 scans, the engine's thinning, and its field that shades the ground. New there: a reader for laser surveys, a tool that finds and measures single stones, one that packs scanned models, five boulders and `stones.gd` that lays them. Left here: the outlines, the measured rows, the tones, the sea's height. Gone here: the reefs in the bake, their material, its light, its tests and the script that upgraded an old cache.
+
+Faults found by looking and by invented ground: stones measured a third too wide, a heap that came apart when that was fixed, one scan that was black in the sun because its shading picture belongs to another layout, and stones that stood on the ground where they could not be drawn out enough. The first version cost 5 ms while the renderer's own clock said nearly nothing.
+
+An independent review found that 69 stones hung over the seabed, up to 1.1 m, since the game's sea surface had been given to them as ground. They stand on the bed now and 61 that the water covers are left out. The test looks at the whole lower side of every stone against the drawn ground. The bake stops at any reef, however it is written. In the engine: scans are chosen by the height they really take, two packs no longer run into each other, scans with their data laid out in other ways are read or refused, empty survey boxes say so, a store cannot send the reader out of https, and the READMEs promise only what was measured.
+
+The follow-up found all of it fixed and three small things in tests and words, fixed too. The scripts that compare fixed views and run tests side by side lived on one Mac and are in Atum World's `tools/play` now.
+
+Next here: the beach itself from the same survey. The game's bed drops off where the real sand lies at the waterline.
+
 ## Real pumps and charging posts · 24 December 2026
 
 Branch feat/forecourt. The station's pumps and chargers were coloured boxes and the charging cable ran through the air. Now they are [built from measured photographs](docs/godot-forecourt.md), the cable hangs, lies and ends in the car's own port, and the canopy is lit at night. [Evidence](records/runs/engines/forecourt/README.md).

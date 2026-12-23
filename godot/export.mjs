@@ -99,7 +99,7 @@ try {
         const start = source.indexOf(from),
           end = source.indexOf(to, start)
         if (start < 0 || end < 0 || source.indexOf(from, start + 1) >= 0)
-          throw Error('Missing forecourt hook ' + from)
+          throw Error('Missing hook ' + from)
         source = source.slice(0, start) + instead + source.slice(end)
       }
       await r.fulfill({ response: res, body: source })
@@ -119,17 +119,29 @@ try {
     ['m.pole(\n        [10.9, 1.8, z', '}\n    m.box(pumpLampX'],
     ["for (const z of [-pumpZ, pumpZ]) {\n    sign(shop, '87", 'for (let j = -3; j < 4; j++) {\n    m.box(11.76'],
   ])
+  // One stretched reef every sixty metres, where Carbon Beach has clean sand.
+  // The native game lays the coast's real boulders (godot/malibu/boulders.gd).
+  // Its arguments are still read, so what is placed by chance after it stays.
+  await without('**/src/headlands.js*', [
+    // Whatever would still place model 2, the reef's scan, stops the bake.
+    [
+      'function add(type, s, x, y, z, angle, w, h, d, tone = 1) {',
+      '\n    const bucket',
+      "function add(type, s, x, y, z, angle, w, h, d, tone = 1) {\n    if (type === 2) throw Error('A reef is still placed')",
+    ],
+    ['add(\n        2,', '\n        s,\n        x,\n        -0.78', 'void ((...reef) => reef)(\n        2,'],
+  ])
   await page.goto(server.resolvedUrls.local[0] + 'fixture')
   await page.evaluate(async () => {
     await (await import('/malibu-export.js')).bake()
   })
   if (errors.length) throw Error(errors.join('\n'))
-  if (cleared.size !== 2) throw Error('The box pumps are still in the scenery')
+  if (cleared.size !== 3) throw Error('The box pumps or the reefs are still in the scenery')
   // build.mjs takes no scenery without this mark.
   const world = JSON.parse(readFileSync(join(dir, 'world.json')))
   writeFileSync(
     join(dir, 'world.json'),
-    JSON.stringify({ ...world, excludesForecourt: true }),
+    JSON.stringify({ ...world, excludesForecourt: true, excludesReefs: true }),
   )
   for (const file of [
     'coast_sand_02',

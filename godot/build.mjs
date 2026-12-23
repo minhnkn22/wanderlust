@@ -59,6 +59,7 @@ for (const row of JSON.parse(readFileSync(join(cache, 'beaches.json')))) {
 const world = JSON.parse(readFileSync(join(cache, 'world.json')))
 assert(world.excludesPortraits, 'Rebuild scenery without MALIBU_CACHE to remove static portrait parts')
 assert(world.excludesForecourt, 'Scenery cache still holds the box pumps and chargers. Rebuild without MALIBU_CACHE.')
+assert(world.excludesReefs, 'Scenery cache still holds the stretched reefs. Rebuild without MALIBU_CACHE.')
 assert.deepEqual(world.origin, [-15000, 0, -3000])
 // The measured car would be drawn inside the browser's.
 assert(
@@ -160,6 +161,11 @@ for (const [from, to] of [
   for (const file of readdirSync(from))
     if (!file.endsWith('.md')) copyFileSync(join(from, file), join(data, 'forecourt', to, file))
 }
+// The coast's own boulders, by godot/regions/malibu_boulders.
+mkdirSync(join(data, 'boulders/scans'), { recursive: true })
+copyFileSync('godot/regions/malibu_boulders/stones.json', join(data, 'boulders/stones.json'))
+for (const file of readdirSync('godot/fixtures/boulders'))
+  if (!file.endsWith('.md')) copyFileSync(join('godot/fixtures/boulders', file), join(data, 'boulders/scans', file))
 for (const file of ['plates.json', 'plates.png.bin'])
   copyFileSync(join('godot/regions/malibu_plates', file), join(data, file))
 copyFileSync('godot/regions/malibu_plate.png', join(data, 'plate.png.bin'))
@@ -207,7 +213,7 @@ const notices = [
   'DATA.md',
   ...[...new Set(roadCars)].map((car) => `godot/vehicles/${car}/CREDITS.md`),
   'godot/drivers/CREDITS.md',
-  ...fixtures.map((kind) => `godot/fixtures/${kind}/CREDITS.md`),
+  ...[...fixtures, 'boulders'].map((kind) => `godot/fixtures/${kind}/CREDITS.md`),
   'godot/malibu/addons/anka_world/LICENSE',
   'src/assets/rocketbox/LICENSE.md',
   'node_modules/three/LICENSE',

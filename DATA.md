@@ -108,11 +108,12 @@ Additional local landmark coordinates in src/navigation.js were extracted from t
 
 The Solstice GT uses adapted geometry from [Car Concept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), © 2024 Darmstadt Graphics Group GmbH, model and textures by Eric Chadwick, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Based on a public domain concept car by Unity Fan. Changes include mesh simplification and regrouping, remapping the wheels, replacing the original materials and branded textures, a new rear light strip, lettering, plate, animated steering and live instruments. Original trademark artwork is omitted. No endorsement implied.
 
-Five further CC0 Poly Haven models are simplified or repacked with textures for use in the roadside scenery.
+These further CC0 Poly Haven models are simplified or repacked with textures for use in the roadside scenery.
 
 - https://polyhaven.com/a/coastal_cliff_01
 - https://polyhaven.com/a/coastal_cliff_02
-- https://polyhaven.com/a/coast_rocks_02
+- https://polyhaven.com/a/coast_rocks_02 (browser game only)
+- https://polyhaven.com/a/boulder_01, https://polyhaven.com/a/namaqualand_boulder_03, https://polyhaven.com/a/namaqualand_boulder_04, https://polyhaven.com/a/namaqualand_boulder_05 and https://polyhaven.com/a/namaqualand_boulder_06 by Rico Cilliers, Dario Barresi, Jenelle van Heerden and Greg Zaal, packed by Atum World: the native game's boulders
 - https://polyhaven.com/a/grass_bermuda_01
 - https://polyhaven.com/a/shrub_02
 
@@ -241,6 +242,8 @@ OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 The USGS 3D Elevation Program [Los Angeles B23 LiDAR](https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_LosAngeles_1_B23/ept.json) provided ground and surface samples for the Carbon Beach and Malibu Pier area. The offline processor used 377 EPT point-cloud tiles at depths 6 through 10. The local height field, estimated canopy points and road datum are stored in src/assets/pch.bin and src/data/pch.json. The eighth field in some Malibu building records is the estimated height above ground in metres. These measurements do not identify building uses or tree species.
 
 [USGS The National Map Imagery Only](https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer), including USDA NAIP imagery, provided the aerial layer. It was mosaicked, projected and resampled to the same two-metre grid and encoded in pch.webp. The source elevation data and imagery are US public data. Horizon profiles also use Mapzen Terrain Tiles, linked above, at zoom 11. The overlays represent a fixed point in time and may differ from current conditions.
+
+The same survey gave the places and sizes of the native game's boulders in `godot/regions/malibu_boulders`, by Atum World's `tools/measuring`. Their outlines, nine rocks in the water and the tone of the stones were read off [USGS NAIP Plus](https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer) imagery. Both are US public data.
 
 © OpenStreetMap contributors via OpenFreeMap and OpenMapTiles. The local correction of the Pacific Coast Highway route, shoreline distance field, pier placement and the updated building records are offered under ODbL 1.0. The Malibu data link includes the revised road line and building records. Source and packed data include the shore field and processing scripts. Road grade, access, shop locations, façades, piers and foliage have been adapted for gameplay. Most physical materials are generic reference assets.
 
