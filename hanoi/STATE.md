@@ -35,3 +35,10 @@ distance was a fog that the ground part had added by itself. A grey card of 18 %
 - Lamp posts, benches, signs and trunks stop feet and wheels. People on foot walk along the footways of the map and do not look out for them.
 - Light at dusk and dawn through such haze was not compared with anything. The glow of a city in its own haze at night is missing: the sky is as black as over the country.
 - None of the pictures was compared with a photograph of the place: no openly licensed one has arrived yet.
+
+## To take this over
+
+- **VinFast fleet:** no model exists yet. Traffic and the player drive stand-ins. 572 openly licensed photographs are listed in `tools/photos/queue.txt` by model. `python3 tools/photos/get.py tools/photos/queue.txt private/photos`
+  brings them slowly, with licence, author and lens data, into a folder that git ignores. `research/briefs/vehicle.md` says how one car is made, `research/vf7/` holds the VF 7's published sizes, and Atum World's `recipes/cars/vinfast_vf7` the plumbing of a draft
+  whose shapes are invented. The VF 7 has 24 photographs, one of them of a left-hand-drive cabin.
+- **Ocean Park against photographs:** not done. Façades, trees, lamps, pavers and colours are estimates until somebody lays them beside the pictures `ocean_park`, `vfe34` and `vinbus` in that list.
