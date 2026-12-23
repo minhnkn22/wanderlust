@@ -1,16 +1,22 @@
 extends RefCounted
 const Contact := preload("res://addons/anka_world/vehicles/contact.gd")
+const WayBack := preload("res://addons/anka_world/vehicles/way_back.gd")
 const HALF := Vector2(1.02, 2.4)
 # Seconds a shoved car stands before it drives on, and how far off a car that
 # has stood for long may go round by the end of the road.
 const REST := 2.2
 const LOST := 25.0
 const OUT_OF_SIGHT := 150.0
+# A knocked car with a wall ahead waits this long, then backs out of it.
+const PINNED := 1.5
+const SEARCH_USEC := 1500
 # Stable slots and signed route offsets, including in v1 saves. "target" is
 # still desired speed. "goal" reserves a lane through the whole manoeuvre.
 var actors := []
 var driver := {}
 var density := 2
+# slot -> the manoeuvre of a knocked car that is backing out. Never saved.
+var ways := {}
 
 
 func reset(g):
@@ -36,6 +42,7 @@ static func pose(g, a: Dictionary) -> Transform3D:
 
 
 func place(g):
+	ways.clear()
 	for i in actors.size():
 		var a: Dictionary = actors[i]
 		a.slot = i
@@ -63,6 +70,8 @@ static func taken(g, t: Transform3D) -> bool:
 func dismiss(g, a: Dictionary):
 	a.erase("shove")
 	a.erase("loose")
+	a.erase("pinned")
+	ways.erase(a.slot)
 	a.merge({"s": g.route.start if a.dir > 0 else g.route.end, "lane": g.route.mainLane * a.dir,
 		"v": 0.0, "twist": 0.0, "steering": 0.0, "blink": 0, "delay": 0.0, "still": 0.0}, true)
 	a.goal = a.lane
@@ -87,6 +96,7 @@ func shove(g, slot: int, car: Transform3D, way: Vector3, pace: float, blow := {}
 	body.transform = room.pose
 	a.shove = {"velocity": room.velocity, "spin": room.spin, "rest": 0.0}
 	a.loose = true
+	ways.erase(slot)
 	if blow:
 		a.shove.velocity = room.velocity * 0.4 + blow.velocity
 		a.shove.spin = blow.spin if absf(blow.spin) > absf(room.spin) else room.spin
@@ -124,6 +134,47 @@ func roll(g, a: Dictionary, dt: float):
 	a.shove.rest = a.shove.rest + dt if a.shove.velocity.length() < 0.05 else 0.0
 	if a.shove.rest > REST:
 		a.erase("shove")
+		a.blink = 0
+
+
+# Plan the way from beside a post or wall back into the lane.
+func back_out(g, a: Dictionary):
+	var body = g.traffic[a.slot]
+	var way := WayBack.new()
+	way.start(body.transform, g.road.pose(a.s, g.route.mainLane * a.dir, a.dir), 0.8,
+		func(p): return g.road.body_clear(p, a.s, body.transform),
+		func(p): return blocked(g, p, a.slot, actors.size()))
+	ways[a.slot] = {"way": way, "speed": 0.0, "held": 0.0}
+	a.pinned = 0.0
+
+
+func shuffle(g, a: Dictionary, dt: float):
+	var now: Dictionary = ways[a.slot]
+	var way: WayBack = now.way
+	var body = g.traffic[a.slot]
+	a.blink = 2
+	a.still += dt
+	if not way.ready:
+		var until := Time.get_ticks_usec() + SEARCH_USEC
+		while not way.think(1) and Time.get_ticks_usec() < until: pass
+		if way.ready and way.plan.is_empty():
+			# No room to turn. It goes once nobody is looking, or tries again.
+			if body.global_position.distance_to(g.car.position) > 60 or not g.camera.is_position_in_frustum(body.global_position): dismiss(g, a)
+			else: a.pinned = -5.0
+			ways.erase(a.slot)
+		return
+	var next := way.drive(body.transform, now.speed, dt)
+	if not g.road.body_clear(next.pose, a.s, body.transform) or blocked(g, next.pose, a.slot, actors.size()):
+		now.speed = 0.0
+		now.held += dt
+		if now.held > 2.0: back_out(g, a)
+		return
+	now.held = 0.0
+	now.speed = next.speed
+	body.transform = next.pose
+	settle(g, a)
+	if way.plan.is_empty():
+		ways.erase(a.slot)
 		a.blink = 0
 
 
@@ -330,7 +381,9 @@ func advance(g, a: Dictionary, before: float, dt: float):
 	var next := pose(g, a)
 	# Only a car knocked out of its lane can have a post or a wall ahead.
 	var walled: bool = a.get("loose", false) and not g.road.body_clear(next, a.s, g.traffic[a.slot].transform)
+	a.pinned = a.get("pinned", 0.0) + dt if walled else 0.0
 	if walled: a.blink = 2
+	if a.pinned > PINNED: back_out(g, a)
 	if walled or blocked(g, next, a.slot, actors.size()):
 		a.s = old_s
 		a.lane = before
@@ -371,6 +424,9 @@ func update(g, dt: float) -> float:
 				continue
 			if a.has("shove"):
 				roll(g, a, dt)
+				continue
+			if ways.has(a.get("slot", -1)):
+				shuffle(g, a, dt)
 				continue
 			var before: float = a.lane
 			var no_pass: bool = g.road.limit(a.s + 55 * a.dir, a.dir, g.rain) < 22

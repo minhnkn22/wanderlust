@@ -167,17 +167,18 @@ func relocate(g):
 	if g.assist:
 		dir = 1 if g.route.destinations[g.destination].s > g.station else -1
 	var found := []
-	for crowd in 3:
+	# Close to the end of the road there may be no such run-up to its stop.
+	for crowd in (6 if g.assist else 3):
 		for i in 121:
 			# The self-driving car goes on past whatever held it up.
 			var hop := i if g.assist and i < 12 else ceili(i * 0.5) * (1 if i % 2 else -1)
 			var s: float = g.station + 7.0 * dir * hop
 			if s < g.route.start + 5 or s > g.route.end - 5: continue
-			if g.assist and (g.route.destinations[g.destination].s - s) * dir < APPROACH: continue
+			if g.assist and (g.route.destinations[g.destination].s - s) * dir < (APPROACH if crowd < 3 else 3.0): continue
 			var pose: Transform3D = g.road.pose(s, dir * g.route.mainLane, dir)
 			if not g.road.body_clear(pose, s): continue
-			if crowd == 0 and not gap_clear(g, pose, s, dir): continue
-			if crowd == 1 and Flow.taken(g, pose): continue
+			if crowd % 3 == 0 and not gap_clear(g, pose, s, dir): continue
+			if crowd % 3 == 1 and Flow.taken(g, pose): continue
 			found = [s, pose]
 			break
 		if found: break
@@ -188,7 +189,7 @@ func relocate(g):
 	g.car.transform = found[1]
 	for a in g.flow.actors:
 		if Flow.overlaps(g.traffic[a.slot].transform, g.car.transform): g.flow.dismiss(g, a)
-		elif g.assist and a.has("shove"): g.flow.dismiss(g, a)
+		elif g.assist and (a.has("shove") or a.get("loose", false)): g.flow.dismiss(g, a)
 	g.speed = 0.0
 	g.slide_reset()
 	g.steer = 0.0

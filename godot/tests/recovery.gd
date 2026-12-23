@@ -181,6 +181,17 @@ func cancelled():
 		for i in 180: g.step(DT)
 		check(not g.recovery.active and from.distance_to(g.car.position) < 0.3,
 			"key %d left the car driving %.1f m by itself" % [key, from.distance_to(g.car.position)])
+	# Another stop at once makes another plan.
+	road(16800, 4.8, -PI / 2)
+	alone()
+	g.destination = "point"
+	g.press(KEY_G)
+	for i in 400:
+		g.step(DT)
+		if g.recovery.active and g.recovery.back.ready: break
+	g.press(KEY_T)
+	g.press(KEY_G)
+	check(g.assist and not g.recovery.active, "the old plan outlived its destination")
 
 
 # Nothing begun behind the closing veil may outlive the move.
@@ -215,6 +226,43 @@ func posted():
 		g.step(DT, 1.0 if i < 90 else 0.0, 0.0, i > 120)
 		for post in g.road.posts: deepest = minf(deepest, g.road.post_gap(g.traffic[0].transform, post))
 	check(deepest > -0.02, "a shoved car stood %.2f m deep in a post" % -deepest)
+	freed("a car by the post")
+
+
+# Hit cars have to be back on their way while the player looks on.
+func freed(label: String):
+	for i in 3600:
+		g.step(DT, 0.0, 0.0, true)
+		whole(label)
+		var a: Dictionary = g.flow.actors[0]
+		if not a.has("shove") and not a.get("loose", false) and a.v > 3: return
+	check(false, label + " never drove on: %s" % g.flow.actors[0])
+
+
+# Knocked into the pier's own bay, with more traffic coming.
+func in_the_bay():
+	for assist in [false, true]:
+		road(17708, -4.1, PI)
+		alone(1)
+		stand(0, 17702, -route.mainLane, -1)
+		g.destination = "pier"
+		g.speed = 12.0
+		for i in 180: g.step(DT, 1.0 if i < 90 else 0.0, 0.0, i > 120)
+		if not assist:
+			freed("a car in the bay")
+			continue
+		g.press(KEY_G)
+		var fades := 0
+		var dark := false
+		for i in 7200:
+			g.step(DT)
+			whole("the bay")
+			if g.recovery.closing and not dark: fades += 1
+			dark = g.recovery.closing
+			if not g.assist: break
+		var x := (g.car.position * g.road.frame(g.station)).x
+		check(not g.assist and absf(x - route.destinations.pier.x) < 1.5 and fades < 3,
+			"the taken bay: x %.1f, %d fades, assist %s" % [x, fades, g.assist])
 
 
 # Two in a row, the first still rolling, and someone standing beyond them.
@@ -250,6 +298,26 @@ func beside_the_stop():
 			if not g.assist: break
 		var x := (g.car.position * g.road.frame(g.station)).x
 		check(not g.assist and absf(x - route.destinations.pier.x) < 1.0, "arrived %.1f m across the road" % x)
+	# Every stop from both sides, from the wrong place just before it.
+	for id in route.destinations:
+		var stop: Dictionary = route.destinations[id]
+		for way in [1, -1]:
+			for x: float in [0.0, route.mainLane * way]:
+				road(stop.s - 4.0 * way, x, 0.0 if way > 0 else PI)
+				alone()
+				g.destination = id
+				g.press(KEY_G)
+				var fades := 0
+				var dark := false
+				for i in 7200:
+					g.step(DT)
+					if g.recovery.closing and not dark: fades += 1
+					dark = g.recovery.closing
+					if not g.assist: break
+				var at := (g.car.position * g.road.frame(g.station)).x
+				var place: float = stop.x if absf(stop.x) > route.mainLane else signf(at) * route.mainLane
+				check(not g.assist and absf(at - place) < 1.0 and fades < 3 and absf(g.station - stop.s) < 6,
+					"%s from %d at %.1f: stopped at %.1f, %.1f m along, %d fades" % [id, way, x, at, g.station - stop.s, fades])
 
 
 func reset():
@@ -298,6 +366,7 @@ func test():
 		cancelled()
 		between()
 		posted()
+		in_the_bay()
 		bystander()
 		beside_the_stop()
 	if only in ["", "walls"]: print("Off the walls with ", walls(r), " fades")

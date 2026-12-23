@@ -16,9 +16,9 @@ Neither knows this road. Both ask the game what is solid.
 
 Taking the wheel, or X, T or F, ends such a plan at once. A fade never puts the self-driving
 car closer than 60 m before its stop, so it still has room to come out of the lane, and it has
-arrived only once it stands in the bay. Behind the closing picture keys do nothing. A car
-knocked beside a post or wall waits there with its indicators flashing instead of driving
-through, and is replaced once out of sight. No shoved car is pushed onto someone on foot.
+arrived only once it stands in the bay, or in its own lane where there is none. Behind the closing picture keys do nothing. A car
+knocked beside a post or wall flashes its indicators, backs out by the same planner and drives
+on. If it has no room to turn, it is replaced once nobody is looking. No shoved car is pushed onto someone on foot.
 
 [recovery.gd](../godot/tests/recovery.gd) rams a queue of three, drives into walls 150 times
 from odd angles, and strands the self-driving car 60 times. On 23 December ramming kept 91% of

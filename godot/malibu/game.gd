@@ -702,6 +702,8 @@ func pilot():
 	if not driving:
 		notify("F by the car")
 		return
+	# A plan made for another destination or driver is void.
+	recovery.calm()
 	if assist:
 		assist = false
 		notify("Manual driving")
@@ -776,8 +778,9 @@ func drive(dt: float, pedal: float, turn: float, hand: bool, cap: float):
 	station = road.project(car.position, station)
 	if assist and (route.destinations[destination].s - station) * direction < 0.55:
 		var bay: float = route.destinations[destination].x
-		if absf(bay) > route.mainLane and absf((car.position * road.frame(station)).x - bay) > 2.0:
-			# Level with the bay but still out in a lane. Come at it again.
+		if absf(bay) <= route.mainLane: bay = route.mainLane * direction
+		if absf((car.position * road.frame(station)).x - bay) > 2.0:
+			# Level with the stop but still elsewhere on the road. Come at it again.
 			recovery.rescue(self)
 			return
 		speed = 0
