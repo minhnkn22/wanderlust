@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { inflateSync } from 'node:zlib'
-import { bed, shore } from '../coast.mjs'
+import { bed, coast as level, shore } from '../coast.mjs'
 import { along } from '../../src/drivePath.js'
 import { rangeGrid, rangePatch } from '../../src/rangeGrid.js'
 import { roadGrid } from '../../src/roadSurvey.js'
@@ -34,7 +34,16 @@ function array(Type) {
   )
 }
 const asset = (name) => inflateSync(readFileSync('src/assets/' + name + '.bin'))
-for (let i = 0; i < 3; i++) chunk() // metadata, sky, water
+for (let i = 0; i < 2; i++) chunk() // metadata, sky
+// The packed bytes mean nothing if the water reads them another way.
+const water = chunk().toString()
+for (const [part, times] of [
+  ['.xy,vec2(255.,65280.)/65535.)', 4],
+  [`return ${(-0.32 - level.sea).toFixed(4)}*smoothstep(`, 1],
+  [`return ${level.verge.toFixed(4)}-${(level.verge - level.deepest).toFixed(4)}*h;`, 1],
+  ['crestHeight = shoalWave(crestHeight, w.y-beachFloor(w.xz), q);', 1],
+])
+  assert.equal(water.split(part).length - 1, times, 'The water shader lacks ' + part)
 // Never deepEqual on whole maps. When they differ it writes out every byte of
 // both, which took 11 GB and the computer with it.
 const same = (bytes, name) => assert(chunk().equals(bytes), name + ' is not what was packed')

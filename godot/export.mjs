@@ -1,6 +1,6 @@
 // Run through dev-server from the repository root. Export existing game geometry,
 // never the player's browser profile. The generated project stays outside git.
-import { measuredCoast } from './coast.mjs'
+import { id, measuredCoast } from './coast.mjs'
 import { createRequire } from 'node:module'
 import { mkdirSync, readFileSync, writeFileSync, copyFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -136,7 +136,7 @@ try {
   const world = JSON.parse(readFileSync(join(dir, 'world.json')))
   writeFileSync(
     join(dir, 'world.json'),
-    JSON.stringify({ ...world, excludesForecourt: true, excludesReefs: true, measuredCoast: true }),
+    JSON.stringify({ ...world, excludesForecourt: true, excludesReefs: true, measuredCoast: id }),
   )
   for (const file of [
     'coast_sand_02',

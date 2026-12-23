@@ -30,7 +30,15 @@ Same cameras, same hours. `godot/tests/heights_views.gd` takes them, from the ro
 | Beach at station 15380, metres over the sea at 32, 40, 48, 56 and 64 m from the road | not kept | 4.6, 3.7, 2.7, 1.4, 0.5 |
 | Boulders in the open, of 736 | 675 | 734 |
 
-Putting the umbrellas on the sand with their towels added 0.7 MB to the 472 MB of the built game.
+Putting the umbrellas on the sand with their towels added 0.7 MB to the 472 MB of the built game. `towels.py CACHE` compares every corner of the stand's towels with the drawn sand: they
+lie 0.000 to 0.090 m over it, which is their thickness.
+
+## Independent review
+
+It held the engine half for two faults in `ground.py`: a mask in a file beside the model was overlooked, and heights in feet or in scaled numbers were taken for metres. Neither touches
+Malibu, whose heights came out the same to the last bit after the repair. It also found six smaller things. Coarse grids were shifted at the edge and hid holes. The wet sand
+followed deeper troughs than the water, by up to 31 cm. The build took a cache with the old heights for walkers beside the new scenery. Two towels floated by up to 7 cm. The suite ran
+the coast's test on a template that lacks the sea's height. And 2.9 km of road were called six. All are fixed, each fault that a test can hold has one, and the build refused a real old cache.
 
 All 15 fixed views: the road, the car, the cafe and the forecourt differ by 0.14 of 255 or less. Carbon Beach, the pier, its bench and the rain over the sea changed, as they should.
 The native suite, the map test on the packed data and the browser game's tests pass.

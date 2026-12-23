@@ -9,6 +9,8 @@ Faults found by looking: umbrellas hung in the air, because the browser game put
 
 Fault of my own: a test that still expected the old coast wrote out the difference of two large maps, took 11 GB four times over and restarted the Mac. Nothing was lost. Maps are compared without that now, and the local runner stops its tests when memory runs low.
 
+An independent review held the engine half until the tool read a model's unit, scale and mask, and found six smaller things, among them wet sand that followed other waves than the water and a cache check that would have passed old heights for walkers. All fixed.
+
 Next here: the parking lot behind the bank, then sand ripples and dune grass that look too regular up close.
 
 ## Boulders where they really lie · 24 December 2026

@@ -4,7 +4,7 @@ import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { measuredCoast } from './coast.mjs'
+import { id, measuredCoast } from './coast.mjs'
 import chapter from '../src/builder/malibu.json' with { type: 'json' }
 const server = await createServer({
   server: { hmr: false, host: '127.0.0.1' },
@@ -68,7 +68,7 @@ try {
       !values.every((v) => v >= -32768 && v <= 32767)
     )
       throw Error('Invalid beach ' + start)
-    bands.push({ start, end, width: 281, file: 'beach-' + start + '.bin' })
+    bands.push({ start, end, width: 281, coast: id, file: 'beach-' + start + '.bin' })
     writeFileSync(
       join(process.argv[2], bands.at(-1).file),
       new Uint8Array(Int16Array.from(values).buffer),

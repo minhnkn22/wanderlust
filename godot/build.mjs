@@ -1,6 +1,6 @@
 // The source checkout stays clean. The browser and standalone game in dist
 // are never touched by this optional native target.
-import { coast } from './coast.mjs'
+import { coast, id } from './coast.mjs'
 import {
   mkdirSync,
   cpSync,
@@ -51,6 +51,7 @@ if (!process.env.MALIBU_CACHE) {
   run('beach', cache)
 }
 for (const row of JSON.parse(readFileSync(join(cache, 'beaches.json')))) {
+  assert.equal(row.coast, id, 'The walkers\' beach in the scenery cache is of another coast. Rebuild without MALIBU_CACHE.')
   assert.equal(
     statSync(join(cache, row.file)).size,
     2 * row.width * (1 + 2 * (row.end - row.start)),
@@ -61,7 +62,7 @@ const world = JSON.parse(readFileSync(join(cache, 'world.json')))
 assert(world.excludesPortraits, 'Rebuild scenery without MALIBU_CACHE to remove static portrait parts')
 assert(world.excludesForecourt, 'Scenery cache still holds the box pumps and chargers. Rebuild without MALIBU_CACHE.')
 assert(world.excludesReefs, 'Scenery cache still holds the stretched reefs. Rebuild without MALIBU_CACHE.')
-assert(world.measuredCoast, 'Scenery cache still holds the drawn beach. Rebuild without MALIBU_CACHE.')
+assert.equal(world.measuredCoast, id, 'Scenery cache holds another beach. Rebuild without MALIBU_CACHE.')
 assert(
   readFileSync('godot/malibu/sea.gd', 'utf8').includes('const LEVEL := ' + coast.sea + '\n'),
   'malibu/sea.gd and the measured coast disagree about the sea',

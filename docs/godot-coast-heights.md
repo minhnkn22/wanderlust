@@ -5,7 +5,7 @@ water, which nobody had measured. So the pier lay on the water like a raft, the 
 
 ![Before, left, and after](../records/runs/engines/heights/views.webp)
 
-Now the beach, its waterline and the seabed come from a survey. The road stays where it is and the sea lies 5.2 m under it, which is the mean of the real road over these six kilometres.
+Now the beach, its waterline and the seabed come from a survey. The road stays where it is and the sea lies 5.2 m under it, which is the mean of the real road over the 2.9 km that one can drive.
 [Evidence](../records/runs/engines/heights/README.md).
 
 | Part | Where | |
@@ -29,7 +29,8 @@ Now the beach, its waterline and the seabed come from a survey. The road stays w
 
 - **Umbrellas** floated 1 to 3 m over the new sand. The browser game puts them down when somebody comes near, and nobody walks in the bake. They hung at road level before too, unnoticed.
   The bake visits each one now. The ones round the lifeguard stands ask for the ground themselves, in both games.
-- **Waves** were drawn for a steeper bed. Their troughs laid the real one bare in patches. Beyond the wash a trough now takes less than half of the depth.
+- **Waves** were drawn for a steeper bed. Their troughs laid the real one bare in patches. Beyond the wash a
+  trough now takes less than half of the depth, for the water and for the wet sand under it.
 - **Boulders:** 734 of 736 lie in the open, 675 before.
 
 ## Measure again
@@ -41,4 +42,5 @@ node godot/check.mjs PROJECT --only boulders
 "$GODOT" --path PROJECT --script "$PWD/godot/tests/heights_views.gd" -- --capture-trial DIR
 ```
 
-Reading takes half a minute and wants numpy, scipy and rasterio. A `MALIBU_CACHE` from before this day holds the old beach. The build refuses it, so bake again.
+Reading takes half a minute and wants numpy, scipy and rasterio. A `MALIBU_CACHE` from before this day holds the old beach. The build refuses it, so bake again. It also refuses scenery
+and walkers' heights that come from two different coasts.

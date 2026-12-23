@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { deflateSync, inflateSync } from 'node:zlib'
 import { coastalSky } from './coastalSky.mjs'
 import { coastalDepth, rangeShader } from './coastalDepth.mjs'
-import { beachShader, bed, shore, tideShader } from './coast.mjs'
+import { beachShader, bed, shoalWave, shore, tideShader } from './coast.mjs'
 import { along } from '../src/drivePath.js'
 import { seaPhase, limitedWave } from '../src/swell.js'
 import { marineClimate } from '../src/seaField.js'
@@ -141,6 +141,7 @@ ${tideShader(section('tide', 'uniform sampler2D tidalMap;'))}
 ${beachShader(section('tide', 'uniform sampler2D beachMap;'))}
 ${seaPhase}
 ${limitedWave}
+${shoalWave}
 ${section('breakers', 'const swashShader = `')}
 
 float shoreline(vec2 p, float unused) {
@@ -157,11 +158,7 @@ void vertex() {
    w = (MODEL_MATRIX * vec4(VERTEX,1.)).xyz + origin;
    float q = shoreline(w.xz,0.);
    crestHeight = smoothstep(-10.,-4.,q)*safeSurge(w.y, waveHeight(w.xz,q,time,seaWind));
-   // Beyond the wash a trough takes less than half of the water's depth.
-   // The surveyed bed is shallower there than the waves were drawn for, and
-   // they would lay it bare in patches.
-   float trough = mix(1.,.45*max(.05,w.y-beachFloor(w.xz)),smoothstep(0.,4.,q));
-   if (crestHeight < 0.) crestHeight = -trough*(1.-exp(crestHeight/trough));
+   crestHeight = shoalWave(crestHeight, w.y-beachFloor(w.xz), q);
    VERTEX.y += crestHeight;
    w.y += crestHeight;
    waterLocal = VERTEX;
@@ -266,6 +263,7 @@ if (project) {
       tideShader(section('tide', 'uniform sampler2D tidalMap;')),
       seaPhase,
       limitedWave,
+      shoalWave,
       swash,
     ].join('\n'),
     STRAND:
@@ -275,7 +273,9 @@ if (project) {
       'environment',
       'float beachBand=',
       'if(terrainClass.x>.001)',
-    ).replaceAll('damp', 'dampGap'),
+    )
+      .replaceAll('damp', 'dampGap')
+      .replace(/=(safeSurge\(level,waveHeight\(.*\)\));/g, '=shoalWave($1,-surface,q);'),
     REFLECTION: block(
       'environment',
       'vec2 ripple=beachBand',
@@ -286,6 +286,7 @@ if (project) {
       '=wash.rgb',
     ),
   }
+  if (parts.BACKWASH.split('=shoalWave(').length !== 3) throw Error('The wet sand no longer follows the water')
   let ground = readFileSync('godot/malibu/ground.gdshader', 'utf8')
   for (const [name, code] of Object.entries(parts)) {
     if (!ground.includes('// ' + name))

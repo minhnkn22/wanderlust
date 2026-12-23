@@ -33,16 +33,23 @@ export function strand(group, start, along, height) {
   const c = Math.cos(stand.rotation.y),
     s = Math.sin(stand.rotation.y)
   const { x: ox, y: oy, z: oz } = stand.position
-  furnishStand(
-    stand,
-    m,
-    r,
-    (x, z) => height(ox + x * c + z * s, oz - x * s + z * c) - oy,
-  )
+  const on = (sand) => (x, z) =>
+    sand(ox + x * c + z * s, oz - x * s + z * c) - oy
+  const towels = furnishStand(stand, m, r, on(height))
+  // The drawn sand is known once its tiles are, and lies some centimetres off.
+  let laid = false
+  const fit = (p, drawn) => {
+    if (laid || Math.hypot(p.x - ox, p.z - oz) > 110) return
+    laid = true
+    layTowels(stand, towels, on(drawn))
+  }
+  fit.at = stand.position
+  fit.stands = true
+  ;(group.userData.canopies ??= []).push(fit)
   group.userData.breeze = stand.userData.breeze
 }
 // `ground` gives the sand's height at a place beside the stand, for umbrellas
-// and towels around it. Without it there are none.
+// around it. Without it there are none. Returns where their towels go.
 export function furnishStand(stand, m, r, ground = null) {
   const ice = 0x9dc4cb,
     slate = 0x55737b,
@@ -122,6 +129,7 @@ export function furnishStand(stand, m, r, ground = null) {
     '#d72b24',
     1.57,
   )
+  const towels = []
   if (ground)
     for (let i = 0; i < 5; i++) {
       const x = r() * 6 - 3,
@@ -144,50 +152,60 @@ export function furnishStand(stand, m, r, ground = null) {
           j % 2 ? chalk : col,
         )
       }
-      for (const s of [-1, 1]) {
-        const paint = s === 1 ? col : chalk
-        const side = (u, v, lift) => [x + u, ground(x + u, z + v) + lift, z + v]
-        const near = 0.66 * s - 0.47,
-          far = near + 0.94
-        // Short lengths, so that a towel lies on the slope.
-        const ends = [-1.15, -0.77, -0.38, 0, 0.38, 0.786, 0.854, 1.15]
-        for (let j = 1; j < ends.length; j++) {
-          const a = ends[j - 1],
-            b = ends[j]
-          m.quad(
-            side(a, near, 0.09),
-            side(a, far, 0.09),
-            side(b, far, 0.09),
-            side(b, near, 0.09),
-            j === 6 ? (s === 1 ? chalk : col) : paint,
-          )
-          m.quad(
-            side(a, far, 0.09),
-            side(a, far, 0),
-            side(b, far, 0),
-            side(b, far, 0.09),
-            paint,
-          )
-          m.quad(
-            side(b, near, 0.09),
-            side(b, near, 0),
-            side(a, near, 0),
-            side(a, near, 0.09),
-            paint,
-          )
-        }
-        for (const [u, a, b] of [
-          [-1.15, near, far],
-          [1.15, far, near],
-        ])
-          m.quad(
-            side(u, a, 0.09),
-            side(u, a, 0),
-            side(u, b, 0),
-            side(u, b, 0.09),
-            paint,
-          )
+      towels.push({ x, z, col })
+    }
+  m.mesh(stand)
+  return towels
+}
+
+// Two towels under each umbrella, laid on the sand as it is drawn.
+function layTowels(stand, towels, ground) {
+  const m = new Batch(),
+    chalk = 0xf3f2e9
+  for (const { x, z, col } of towels)
+    for (const s of [-1, 1]) {
+      const paint = s === 1 ? col : chalk
+      const side = (u, v, lift) => [x + u, ground(x + u, z + v) + lift, z + v]
+      const near = 0.66 * s - 0.47,
+        far = near + 0.94
+      // Short lengths, so that a towel lies on the slope.
+      const ends = [-1.15, -0.77, -0.38, 0, 0.38, 0.786, 0.854, 1.15]
+      for (let j = 1; j < ends.length; j++) {
+        const a = ends[j - 1],
+          b = ends[j]
+        m.quad(
+          side(a, near, 0.09),
+          side(a, far, 0.09),
+          side(b, far, 0.09),
+          side(b, near, 0.09),
+          j === 6 ? (s === 1 ? chalk : col) : paint,
+        )
+        m.quad(
+          side(a, far, 0.09),
+          side(a, far, 0),
+          side(b, far, 0),
+          side(b, far, 0.09),
+          paint,
+        )
+        m.quad(
+          side(b, near, 0.09),
+          side(b, near, 0),
+          side(a, near, 0),
+          side(a, near, 0.09),
+          paint,
+        )
       }
+      for (const [u, a, b] of [
+        [-1.15, near, far],
+        [1.15, far, near],
+      ])
+        m.quad(
+          side(u, a, 0.09),
+          side(u, a, 0),
+          side(u, b, 0),
+          side(u, b, 0.09),
+          paint,
+        )
     }
   m.mesh(stand)
 }
