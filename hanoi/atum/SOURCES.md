@@ -24,7 +24,7 @@ they change, and one collection can hold several. Record each use in the place's
 
 | Source | Gives | Terms | Experience |
 | --- | --- | --- | --- |
-| [Wikimedia Commons](https://commons.wikimedia.org/) and [Openverse](https://openverse.org/) | Photographs of nearly everything from many sides | Per picture | Used: 43 of them measured the Model Y. Full size keeps the lens data |
+| [Wikimedia Commons](https://commons.wikimedia.org/) and [Openverse](https://openverse.org/) | Photographs of nearly everything from many sides | Per picture | Used: 43 of them measured the Model Y, 8 a charging post and a petrol pump. Full size keeps the lens data. Their servers refuse a hurried reader: one request every few seconds, and 1280 pixels where that is enough |
 | [Mapillary](https://www.mapillary.com/) | Street pictures with position and direction | CC BY-SA. Data derived from it carries conditions of its own | Not used yet. Good for frontages, widths and signs |
 | Your own pictures and video | Exactly what is missing, at a known distance with a ruler in view | Yours. Faces and number plates stay private | Best of all. Film a walk and a drive for pace, cadence and light |
 | Makers' specifications and owner's manuals | Sizes, tyre marks, clearances | Facts may be used. Their pictures may not be passed on | Used. Three known lengths fix the scale of a set of photographs |
@@ -38,7 +38,7 @@ they change, and one collection can hold several. Record each use in the place's
 | [Poly Haven](https://polyhaven.com/license) | Scanned materials with real sizes, props, sky photographs | CC0 | Used for most surfaces, plants, props and every sky. `tools/polyhaven.py` finds, brings, pins and credits them |
 | [ambientCG](https://docs.ambientcg.com/license) | Materials | CC0 | Not used yet. Some are scans and some are made, and only a scan is evidence |
 | [Khronos sample assets](https://github.com/KhronosGroup/glTF-Sample-Assets) | Test models | Per model | Used once |
-| Ready-made models from sharing sites | Cars, furniture | Per model, often unclear | Mostly rejected: wrong year, or terms that forbid passing on. Good as a yardstick for detail |
+| [Sketchfab](https://sketchfab.com/), and its open models by [Objaverse](https://huggingface.co/datasets/allenai/objaverse) without an account | Cars, furniture, nearly anything | Per model. Take CC0 and CC BY only | Used for five cars in traffic. Of some twenty looked at, most were left: ripped from a game or put together from others' work under a free licence that was not theirs to give, or poor. The names of parts and materials tell. Sizes are off by up to a fifth: scale by a published length |
 
 ## People and motion
 
@@ -46,7 +46,7 @@ they change, and one collection can hold several. Record each use in the place's
 | --- | --- | --- | --- |
 | [MakeHuman](https://static.makehumancommunity.org/about/license.html) core assets and packs | Bodies, hair, clothes, teeth, eyes | CC0 for the packs used. Community add-ons differ | Used |
 | [CMU motion capture](http://mocap.cs.cmu.edu/faqs.php) | Walking, running, sitting | Free to use and change | Used for walking and running |
-| [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) | Adult bodies with skeletons, and captured clips: sitting down, standing up, turning, opening a door | MIT | Used for the cast and for getting in and out of a car |
+| [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) | Adult bodies with skeletons, and captured clips: sitting down, standing up, turning, opening a door | MIT | Used for the cast, for getting in and out of a car, and for the drivers in `assets/people/rocketbox` |
 
 ## Sound
 

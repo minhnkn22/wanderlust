@@ -8,6 +8,7 @@ Sun, sky, ambient light and exposure for Godot 4.7 Forward+ from one clear-sky m
 | `sky_lut.gdshader` | The same model on the GPU. Writes a 192 × 48 half-float table: sun panel, moon panel. |
 | `sky.gdshaderinc` | Table lookup, sun and moon discs, stars, cloud decks and aerial perspective for sky and spatial shaders. |
 | `sky.gdshader` | Ready-made sky with level ground below the horizon, lit by the rig. The profile's `land` is its reflectance. |
+| `clock.gd` | The time at a latitude and season. It passes faster than in life and slower while the sun is low, and `next()` goes on to the next light worth seeing. |
 | `light_rig.gd` | Node3D that owns the Sky, Environment, DirectionalLight3D and the table's SubViewport. |
 
 ## Use
@@ -34,7 +35,9 @@ func _process(_delta):
 		rig.update_sky()        # refreshes the radiance cubemap
 ```
 
-`sun_direction` has X east, Y up and Z south. Rotate it if a region's axes differ. `update_light()` solves the model again only when the sun, haze or cover has moved. `update_sky()` redraws the table only when the sun or haze has moved, and otherwise just advances the clouds.
+`sun_direction` has X east, Y up and Z south. Rotate it if a region's axes differ. `update_light()` solves the model again only when the sun, haze or cover has moved. `update_sky()` redraws the table only when the sun or haze has moved, and otherwise just advances the clouds. A place whose light never changes calls both once.
+
+`bounce_day` is the light that sunlit surroundings send back into the shade. Under cloud the rig dims it and turns it grey.
 
 A region that draws open water, surveyed ridge lines or anything else at the horizon writes its own `sky()` around the include and passes that shader as the second argument of `setup()`. Other materials that include `sky.gdshaderinc` call `rig.bind(material)` once and then read the same sky through `anka_sky()`, `anka_atmosphere()` and `anka_aerial()`.
 
@@ -42,7 +45,7 @@ A region that draws open water, surveyed ridge lines or anything else at the hor
 
 Make a deck from any HDR sky photograph with `tools/cloud_deck.py`, which flattens the dome and stores cover, shade and core in red, green and blue. Keep it lossless: the chroma blocks of a lossy WebP or JPEG speckle the edges.
 
-`set_overcast()` takes an equirectangular image of a full deck. Without decks the sky is cloudless.
+`set_overcast()` takes an equirectangular image of a full deck. Without one an overcast sky is the plain grey of the CIE standard overcast sky. Without fair-weather decks a clear sky is cloudless.
 
 The clouds move on one global shader value, `anka_cloud_clock`. Declare it in `project.godot`, or shaders that load before the rig will not compile:
 
@@ -52,6 +55,27 @@ anka_cloud_clock={"type": "float", "value": 0.0}
 ```
 
 `glow_meter` lets the exposure heed a sunset as a camera pointed at it would. At 0 the ground alone sets it. At 1 the colour stays and the land goes darker.
+
+## Haze
+
+Clear air is what the defaults are for. Over a city or a plain with an aerosol depth above 0.2 they draw a sky that is far too dark and too blue, because light that haze scatters more than
+once is only guessed. Ask for the real thing:
+
+```gdscript
+rig.setup({"distance": 1.0, "land": Vector3(0.17, 0.17, 0.13), "atmosphere": {"scattering": 2, "aerosol_depth": 0.55, "aerosol_angstrom": 1.34,
+	"aerosol_albedo": 0.84, "mie_anisotropy": 0.65, "mie_height": 0.8, "ground": Vector3(0.17, 0.17, 0.13)}})
+```
+
+- `scattering` 2 follows light through air, haze and off the land as often as it goes, solved at nine heights at once. It costs 0.2 s when the place opens, on one core of a server, and nothing afterwards.
+- `aerosol_angstrom` is how much more haze takes from blue than from red. City smoke has 1.2 to 1.6. AERONET gives it beside the depth, the albedo and the asymmetry.
+- `mie_height` in km: a shallow layer of the same depth is thicker at the ground. One sees 3.9 times `mie_height / aerosol_depth` kilometres.
+- `distance` 1 draws the same air between the eye and everything else, as Godot's fog. That has one density for all colours and one colour for the whole picture: that of the horizon where
+  the eye looks, so set `rig.toward = -camera.global_basis.z` each frame. A material of your own that reaches the horizon, such as wide fields, does it exactly: include `sky.gdshaderinc`, call `rig.bind(material)`, and
+  `FOG = anka_distance((INV_VIEW_MATRIX * vec4(VERTEX, 0.0)).xyz, length(VERTEX))`.
+
+`tests/sky_photons.py` counts photons one by one for the same air. With the sun at 32° and a depth of 0.45 the default model has 0.3 of the red and 0.5 of the green low in the sky at right angles to the sun. Scattering 2
+is within 15 % everywhere outside the glow of the sun, and within 5 % on the mean. At a depth of 0.55 it is within 21 % of the count with the sun at 32° or 12°. Within some 45° of the sun and near the horizon it is up to 28 % too dark. With the sun
+at 4° red at the horizon is up to 45 % too bright, but there the count, over flat land, is no judge either. Twilight was not compared.
 
 ## Units
 

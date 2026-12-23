@@ -25,15 +25,73 @@ func _process(dt):
 		cars[i].visible = not traffic.vehicles[i].away
 ```
 
+`Fleet.beside(folder)` makes `models` of every car that lies beside this one, and `ride.gd` does so unasked: another `engine.py add ENGINE assets/cars/...` and it drives there.
+Show `fleet.credits()` somewhere in the game. `credits(false)` leaves the addresses out where there is little room. Then they must be in a file that the player gets with the game, and the
+game says where. If the game moves its cars by rules of its own, use `fleet.dress(models)` and `fleet.show_rows(rows, …)`. A row says where the middle of the body is. A car that turns up
+far from where it was drives on from there without a jolt. After loading a save call `fleet.settle()`, for it may be a few metres only. No two cars have the same number while there are enough plates.
+
+`fleet.drivers = Fleet.people("res://assets/people")` seats somebody in every car, the same one each time, on the side that the town drives from. Set it before `setup` or `dress`. A model with a `driver` of its own keeps that one. `ride.gd` does all this
+if `assets/people/rocketbox` is there. Without anybody the glass is dark.
+
+`Fleet.plates(folder)` reads the number plates that `tools/vehicles/plates.py` drew for your country. `ride.gd` takes the folder as `plates`.
+
+A street with more than some thirty of them: `fleet.near = 34.0` before `setup`. Then the `most` nearest, eight if you do not say, are whole cars, and all others of a
+folder that has a `far.glb.bin` are **one draw**, with paint, lamps, blinkers and number. Bodies are read on another thread. `fleet.prepare()` waits for them, for a picture. `fleet.standing` are
+rows for cars at the kerb. A model may borrow another's shape at its own `size`, and one whose sheet has a `rider` leans into bends and is ridden:
+`crowd.show_people(eye, strollers.people + fleet.riders)`. A folder may even have a far copy and no body.
+
+`fleet.gd` does the last three lines with whole cars: `traffic.fill(30, Fleet.kinds(models))`, `fleet.setup(traffic, models)`, `fleet.show_at(dt, camera, {"daylight": rig.day})`.
+
 | File | Is |
 | --- | --- |
 | `town.gd` | The picture. `came(id, node)` and `left(id)` tell when a section is there, to dress it with fronts, trees and lamps |
-| `footing.gd` | The ground for a walker. `kind(x, z)` says what lies there. A room inside a house is a rectangle in `floors`, and its door an opening in `gaps` |
+| `footing.gd` | The ground for a walker. `kind(x, z)` says what lies there. A room inside a house is a rectangle in `floors`, and its door an opening in `gaps`. `room(at)` says whether somebody can stand there among walls, blocks and cars |
 | `network.gd` | Lanes and turns. `nearest(point, heading)` finds the lane somebody is in, `route(from, to, wide)` the quickest way |
 | `traffic.gd` | Who drives. No drawing, no nodes |
 | `driver.gd` | The player's car: by hand, by itself, and out of trouble |
+| `ride.gd` | All of it as one thing, with the cars drawn: parked at a kerb, walked up to, entered, driven, left again, saved. Start with this one |
+| `dash.gd` | The car's screen: speed, gear, indicators, the streets around, the time, the music |
+| `around.gd` | Keeps the traffic near whoever looks, in a town far larger than anybody sees |
+| `parked.gd` | Cars along the kerb, the same ones at every visit |
+| `buses.gd` | Buses that go round from stop to stop |
+| `strollers.gd` | People on the footways of the map, who wait at crossings and go round each other |
 
-The start of a walk comes from `town.footing.standing(near)`: the nearest place that is not in a house, a pond or a closed yard.
+The start of a walk comes from `town.footing.standing(near)`: the nearest place from which one can walk to a public street, so not in a house, a pond or a
+closed yard, however large.
+
+## A car to get into
+
+```gdscript
+ride.setup(town, {"own": "res://assets/cars/model_y", "cars": 24})      # after add_child. `models` for other cars, `kinds` for riders
+ride.park(walker.body)
+if ride.near(walker.body): ride.enter(camera)
+
+func _process(dt):
+	ride.step(dt, wish, handbrake, rain, walker.body)                   # traffic as well
+	if ride.seated: camera.global_transform = ride.eye(dt, yaw, pitch)  # `outside` for the view from behind
+	ride.show_at(dt, camera, {"daylight": rig.day, "rain": rain})
+```
+
+`ride.wander()` drives to some far place, `ride.go(point)` to one of yours. `ride.leave()` gives the place beside the car where whoever gets out stands, or INF while it moves. Nobody
+walks through cars: those near by are in `town.footing.bodies`. The starter's `main.gd` does all this in some twenty lines.
+
+More that a game may want: `ride.indicate(-1)` for its stalk, which goes back by itself after the bend, and 2 for the hazard lights. `ride.hands = 2.6` for keys, so that the wheel takes a moment.
+`ride.bonnet` looks from over the bonnet, `ride.walk_out(dt, from, to)` brings the eye out of the car as softly as it went in, `ride.rescue(point)` sets it down where a
+way leads there, for when `go` found none. A game with traffic of its own gives it as `traffic`, with `models` [] if something else draws the others. In reverse the screen shows what is behind.
+
+## Fewer draws
+
+A town of 64 m sections is some 900 draws of level ground in a street view, and 600 more for shadows that level ground throws on itself. In Ocean Park this took them to 21 and 13:
+
+```gdscript
+town.block = 256.0                                       # sixteen sections are one mesh for each finish, read on another thread
+town.together = paving.together({"road": ["road"], "ground": [""], "line_lane": ["road", Color.WHITE, 0.7]})      # and all of these are one
+town.without = ["wall", "roof", "water"]                 # drawn by fronts/ and lagoon/
+```
+
+Set them before `open`. Only kerbs throw shadows then, near the eye (`throws`, `throws_to`). `came` and `left` tell of squares instead of sections.
+
+`footing.furnish(boxes, rounds)` stands posts, benches and trunks in the way of feet and wheels, by the ten thousand: only those within a few metres are looked at.
 
 ## The player's car
 
@@ -52,7 +110,10 @@ along, water and the edge of the map stop it. `bumped(closing, normal)` is for t
 
 `driver.go(point)` drives by itself until a key is pressed: out of a corner in a few moves, into the nearest lane that leads there, then as one of the traffic, and
 `arrived` at the end. It returns false when no lane leads there, as in a street cut off by the edge of the map. `stuck` comes after 2.6 s of pushing without getting
-anywhere, or 45 s of standing by itself. Then darken the picture, call `driver.rescue()`, which finds a free place in a lane, and lighten it.
+anywhere, or 45 s of standing by itself (`queued`: give a busy town more). Then darken the picture, call `driver.rescue()`, which finds a free place in a lane, and lighten it.
+
+After two rescues on one trip the third sets it down at the goal. It stops with its nose behind the end of a lane, so up to 4.4 m short of a point at the very end. It
+does not go round corners where its body would touch a house, which can leave narrow old streets without a way.
 
 In `tests/anka_driver.gd` a careless player holds random keys for half a minute, asks to be driven somewhere, and does so six times in a row. In the two invented quarters
 and on the maps of Naples, London, Amsterdam and Saigon it always arrived.
@@ -79,10 +140,40 @@ Whoever has waited 25 seconds for room tries another turn. After 90 seconds one 
 so keep that edge out of sight.
 
 On an M2, a step costs 0.3 to 0.7 ms for 25 to 60 vehicles and 1.2 ms for 120. Checked in the invented quarter of `tests/streets.py`, right-hand and left-hand, with
-nobody touching, and for 15 to 30 minutes on five real maps with as many vehicles as they hold: no town locks. In the fullest one, 40 cars on 97 streets of
-Amsterdam of which few lead out, one car once waited seven minutes. In Saigon two of 60 brushed mirrors.
+nobody touching, and for 30 minutes on five real maps with as many vehicles as they hold and nobody allowed to vanish inside the town: none locks. The longest anybody
+stood was 35 s in Naples, between two and four minutes in London, Amsterdam and Saigon, and six in Malibu with 120 cars. Where vehicles may leave out of sight it is 90 s.
+In Saigon they pass through each other's sides on two avenues whose halves the map draws too close together, which the builder reports as `overlap`. In London one turning car
+came 0.2 m into the corner of one that waited.
+
+## A street with life in it
+
+```gdscript
+around.busy = {"secondary": 3.0, "residential": 0.7, "service": 0.2}      # by the map's kind of road
+around.count = 80
+around.setup(traffic, [{"length": 4.4, "width": 1.8, "model": "van", "share": 2.0}, {"length": 9.0, "width": 2.5, "as": "bus", "roads": ["secondary", "tertiary"]}], 7)
+parked.setup(net, town.footing, 7, {"residential": 0.3}, [{"length": 4.4, "width": 1.8, "model": "van"}])
+strollers.setup(paths, town.footing, 7)                                   # paths: {"lines": [{"kind": "sidewalk", "points": [x, z, ...]}]}
+
+func _process(dt):
+	around.step(dt, eye)
+	strollers.step(dt, eye, traffic)
+	traffic.step(dt, strollers.on_the_road() + driver.seen())
+	if parked.follow(eye): stand_them_up(parked.cars)
+```
+
+- A vehicle keeps its `kind` with every key you gave it, so `v.kind.model` says what to draw. `vehicles/fleet.gd` draws them and `people/crowd.gd` the people.
+- `traffic.unseen` and `strollers.unseen` decide where one may appear. A kind with `roads` keeps to those kinds of road.
+- A parked car stands half on the pavement, `room` metres clear of a car that drives in the middle of the lane, and wholly nearer to its own lane than to any
+  other. `clear` is for trees and lamps. Tell the walker's ground about the near ones as `blocks`.
+- Footways come from the map, split where they meet. Those that lead through a house or a pond are not walked. Where a map has no footways this
+  does nothing.
+- Shares, numbers and densities are yours to count from a film.
+
+`tests/anka_street_life.gd` runs all three in the two invented quarters: nobody turns up in view, no two cars in one place, the same cars after a walk
+round the block, nobody in a wall or in water, and soles that do not slide. In Vinhomes Ocean Park (2,842 lanes) with 75 vehicles and 45 people a
+step of all of them took about 5 ms on one core of a busy server. Not measured on a Mac yet.
 
 ## Not here
 
-Overtaking on the other side, changing lanes between junctions, roundabout manners beyond giving way, parking, trams, people who cross, riders who fall. No lights or wheels
+Overtaking on the other side, changing lanes between junctions, roundabout manners beyond giving way, parking manoeuvres, trams, riders who fall. No lights or wheels
 are drawn: see `vehicles/`. A tap on the ground (`walker.go`) needs the grid of `tools/walking`, which is made for rooms, not for towns.

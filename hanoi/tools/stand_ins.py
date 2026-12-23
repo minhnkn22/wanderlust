@@ -78,7 +78,7 @@ def bus(L=8.99, W=2.47, H=3.25, axles=4.8):
             tyre, disc = wheel(s * (W / 2 - 0.14), 0.46, z, 0.46, 0.25)
             parts["body", "rubber"].append(tyre)
             parts["body", "metal"].append(disc)
-    save("cars/stand_bus", parts, {"plates": [{"center": [0, 0.62, h + 0.012], "size": [0.33, 0.165]}, {"center": [0, 0.5, -h - 0.012], "size": [0.52, 0.11], "front": True}]})
+    save("cars/stand_bus", parts, {"size": [L, W, H], "plates": [{"center": [0, 0.62, h + 0.012], "size": [0.33, 0.165]}, {"center": [0, 0.5, -h - 0.012], "size": [0.52, 0.11], "front": True}]})
 
 
 def scooter(L=1.86, axles=1.31):
@@ -96,7 +96,7 @@ def scooter(L=1.86, axles=1.31):
         tyre, disc = wheel(0, r, z, r, 0.1)
         parts["body", "rubber"].append(tyre)
         parts["body", "metal"].append(disc)
-    save("bikes/stand_scooter", parts, {"rider": {"hip": [0, 0.90, 0.17]}, "plates": [{"center": [0, 0.56, zr + 0.235], "size": [0.19, 0.14], "tilt": -0.35}]})
+    save("bikes/stand_scooter", parts, {"size": [L, 0.72, 1.3], "rider": {"hip": [0, 0.90, 0.17]}, "plates": [{"center": [0, 0.56, zr + 0.235], "size": [0.19, 0.14], "tilt": -0.35}]})
 
 
 bus()

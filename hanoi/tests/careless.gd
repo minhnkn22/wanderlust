@@ -14,7 +14,7 @@ func run() -> void:
 	scene.set_process(false)
 	var part = scene.parts.driving
 	var life = scene.parts.life
-	var driver = part.driver
+	var driver = scene.ride.driver
 	var random := RandomNumberGenerator.new()
 	random.seed = 11
 	var net = scene.traffic.net
@@ -31,23 +31,25 @@ func run() -> void:
 		part.put(net.point(lane, 12.0), net.way(lane, 12.0))
 		life.fill(driver.pose.origin)
 		for part_of in 20:
-			part.hands = {KEY_0: true, KEY_W: random.randf() < 0.7, KEY_S: random.randf() < 0.2, KEY_A: random.randf() < 0.35, KEY_D: random.randf() < 0.35, KEY_SPACE: random.randf() < 0.1}
+			scene.hands = {"move": Vector2(int(random.randf() < 0.35) - int(random.randf() < 0.35), int(random.randf() < 0.7) - int(random.randf() < 0.2)), "brake": random.randf() < 0.1}
 			for i in 45:
 				var was: Vector3 = driver.pose.origin
+				while scene.hud.curtain.busy: await process_frame
 				tick(scene, DT)
 				metres += was.distance_to(driver.pose.origin)
 				fast = maxf(fast, absf(driver.speed()))
-			if not driver.ground.body_clear(driver.pose, driver._half * 0.98):
+			if not driver.ground.body_clear(driver.pose, scene.ride._half * 0.98):
 				good = false
 				print("FAIL in something solid at ", driver.pose.origin)
 				break
 		# Now out of there, by itself.
-		part.hands = {KEY_0: true}
+		scene.hands = {"move": Vector2.ZERO}
 		var from: Vector3 = driver.pose.origin
 		var where: int = random.randi() % part.data.destinations.size()
 		part.go(where)
 		var t := 0.0
-		while t < 90.0 and from.distance_to(driver.pose.origin) < 60.0 and (driver.driving_itself() or part._rescue > 0.0):
+		while t < 90.0 and from.distance_to(driver.pose.origin) < 60.0 and (driver.driving_itself() or scene.hud.curtain.busy):
+			while scene.hud.curtain.busy: await process_frame
 			tick(scene, DT)
 			t += DT
 		var ok: bool = from.distance_to(driver.pose.origin) >= 60.0 or part.left_to_go() < 15.0
@@ -60,6 +62,4 @@ func run() -> void:
 
 
 func tick(scene, dt: float) -> void:
-	scene.parts.driving.step(dt, scene.camera.position)
-	scene.parts.life.think(dt, scene.camera.position)
-	scene.traffic.step(dt, scene.on_the_road())
+	scene.think(dt)

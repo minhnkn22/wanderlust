@@ -3,7 +3,8 @@
     GODOT=... python3 package_mac.py PROJECT OUT --version 0.1.0 [--template macos.zip]
 
 PROJECT needs a macOS preset in export_presets.cfg. OUT must be new or empty. The app is signed
-ad hoc: it opens on your own Macs, and elsewhere only after right click, Open. Test the app that
+ad hoc: it opens on your own Macs, and elsewhere only after right click, Open. NOTICES.txt lies
+beside it, in the archive too: everybody's credits and licences, for a player to read. Test the app that
 comes out, not the project: a file that the preset leaves out is missing only here.
 """
 import argparse
@@ -30,11 +31,21 @@ def left_out(project, preset):
     for path in sorted(project.rglob("*")):
         name = path.relative_to(project).as_posix()
         if not path.is_file() or name.startswith((".godot/", "tests/")): continue
-        if path.suffix in OWN | QUIET or path.name in QUIET or path.name == "LICENSE": continue
+        # Licences ask that the credits come along.
+        if path.suffix in OWN | QUIET and path.name != "CREDITS.md" or path.name in QUIET or path.name == "LICENSE": continue
         if path.with_name(path.name + ".import").exists(): continue
         # Godot's star also crosses folders.
         if not any(fnmatch(name, f) for f in filters): lost.append(name)
     return lost
+
+
+def notices(project):
+    """Whose work is in the game: the place's own list of sources beside the project, then each credit and licence inside it."""
+    found = [p for p in sorted(project.rglob("*")) if p.is_file() and p.stem.upper() in ("CREDITS", "LICENSE", "LICENCE", "NOTICES", "NOTICE")
+             and p.suffix in ("", ".md", ".txt") and not p.relative_to(project).as_posix().startswith((".godot/", "tests/"))]
+    if (project.parent / "CREDITS.md").is_file(): found.insert(0, project.parent / "CREDITS.md")
+    parts = [f"==== {p.relative_to(project.parent).as_posix()}\n\n{p.read_text().strip()}\n" for p in found]
+    return "\n\n".join(parts)
 
 
 def main():
@@ -67,8 +78,12 @@ def main():
     run("--import")
     lost = left_out(copy, preset)
     if lost: sys.exit("Not in the app, add them to include_filter: " + ", ".join(lost[:12]))
-    archive = out / "app.zip"
+    archive, notice = out / "app.zip", out / "NOTICES.txt"
+    if "Godot notice OK" not in run("--script", str(HERE / "godot_notice.gd"), "--", str(notice), seconds=60): sys.exit("No notice of Godot's")
+    notice.write_text(notices(args.project.resolve()) + "\n\n" + notice.read_text())
     run("--export-release", "macOS", str(archive))
+    # Nobody can open what is packed inside the app.
+    subprocess.run(["zip", "-jq", str(archive), str(notice)], check=True)
     subprocess.run(["ditto", "-x", "-k", str(archive), str(out)], check=True)
     apps = list(out.glob("*.app"))
     if len(apps) != 1: sys.exit("Export made no app")

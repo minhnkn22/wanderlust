@@ -28,6 +28,31 @@ LEVELS = {"The Zurich": 37, "The Beverly": 25, "The London": 26, "The Paris": 30
 # Storeys with the room on the roof, for the low quarters: (villa, row house).
 QUARTERS = {"San Hô": (3.5, 4.5), "Ngọc Trai": (3.5, 4.5), "Sao Biển": (3.5, 4.5), "Hải Âu": (3.5, 4.5), "Hải Đăng": (3.5, 4.5), "Biển Hồ": (3.5, 4.5)}
 
+# Outlines that a machine saw in a picture from above and that shut a main street: awnings, vehicles, trees or houses drawn a few metres off.
+# No car could pass there. Each lies nearer than 1.1 m to the middle of a lane. None was looked at in a photograph, so one or the other may be a
+# real house that stands a little farther back.
+REMOVE = {
+    "way/1112044240014645": "Hải Đăng 5, 36 m2, 3.4 of them on the carriageway, Google",
+    "way/1242768822210328": "an unnamed secondary, 36 m2, 23.1 of them on the carriageway, Google",
+    "way/1109207675786127": "Đường Đại Dương, 20 m2, 10.4 of them on the carriageway, Google",
+    "way/1042541444313394": "Ngọc Trai 6, 21 m2, 13.3 of them on the carriageway, Google",
+    "way/1033452384416127": "an unnamed tertiary, 20 m2, 2.6 of them on the carriageway, Microsoft",
+    "way/1215601547019440": "an unnamed tertiary, 52 m2, 7.5 of them on the carriageway, Microsoft",
+    "way/1030832621711042": "Đường Lý Thánh Tông, 64 m2, 25.1 of them on the carriageway, Microsoft",
+    "way/1055633958303399": "an unnamed secondary, 145 m2, 24.6 of them on the carriageway, Google",
+    "way/1190300651888214": "Đường gom từ cầu Thanh Trì đến cầu vượt Phú Thị, 37 m2, 0.2 of them on the carriageway, Google",
+    "way/1250105221006251": "Hải Âu 3, 171 m2, 1.5 of them on the carriageway, Google",
+    "way/1062887368893147": "Hải Âu 3, 46 m2, 2.7 of them on the carriageway, Google",
+    "way/1037186415961842": "Đường Lý Thánh Tông, 13 m2, 2.8 of them on the carriageway, Google",
+    "way/1230618045482354": "Đường Lý Thánh Tông, 33 m2, 14.9 of them on the carriageway, Google",
+    "way/1084745541257783": "Đường Lý Thánh Tông, 58 m2, 13.9 of them on the carriageway, Microsoft",
+    "way/1099554653429637": "Đường Lý Thánh Tông, 57 m2, 5.3 of them on the carriageway, Microsoft",
+    "way/1237855551484318": "Đường Lý Thánh Tông, 15 m2, 3.1 of them on the carriageway, Google",
+    "way/1159167021232081": "Đường Lý Thánh Tông, 23 m2, 8.6 of them on the carriageway, Google",
+    "way/1279555509657500": "an unnamed tertiary, 29 m2, 0.2 of them on the carriageway, Microsoft",
+    "way/1059160486128215": "Đường Đại Tây Dương, 86 m2, 22.9 of them on the carriageway, Microsoft",
+    "way/1061384712481673": "Đường Đại Tây Dương, 54 m2, 13.4 of them on the carriageway, Microsoft"}
+
 
 def main():
     town = Map(MAP / "map.osm")
@@ -52,6 +77,7 @@ def main():
     tree = STRtree([s[0] for s in streets])
     for name, t, shape in town.areas(["building"]):
         called = t.get("name", "")
+        if name in REMOVE: continue
         if called in TOWERS and TOWERS[called]: tags[name] = {**TOWERS[called], "height:from": "published"}; count["towers"] += 1
         elif "building:levels" in t or "height" in t: continue
         elif any(called.startswith(k) for k in LEVELS):
@@ -65,7 +91,7 @@ def main():
             narrow = min(shapely.Point(box[0]).distance(shapely.Point(box[1])), shapely.Point(box[1]).distance(shapely.Point(box[2])))
             tags[name] = {"building:levels": str(QUARTERS[quarter][int(narrow < 8.5)]), "height:from": "published", "quarter": quarter}
             count["houses"] += 1
-    counted = {"about": "Written by tools/corrections.py from research/*.json. Do not edit.", "tags": tags}
+    counted = {"about": "Written by tools/corrections.py from research/*.json. Do not edit.", "tags": tags, "remove": sorted(REMOVE)}
     (MAP / "counted.json").write_text(json.dumps(counted, ensure_ascii=False, indent=1) + "\n")
     made = heights(MAP, counted)
     (MAP / "changes.json").write_text(json.dumps(made, ensure_ascii=False, indent=1) + "\n")

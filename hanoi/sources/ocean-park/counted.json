@@ -5073,11 +5073,6 @@
    "height:from": "published",
    "quarter": "Hải Âu"
   },
-  "way/1042541444313394": {
-   "building:levels": "4.5",
-   "height:from": "published",
-   "quarter": "Ngọc Trai"
-  },
   "way/1043062041756488": {
    "building:levels": "3.5",
    "height:from": "published",
@@ -5282,11 +5277,6 @@
    "building:levels": "4.5",
    "height:from": "published",
    "quarter": "Sao Biển"
-  },
-  "way/1062887368893147": {
-   "building:levels": "4.5",
-   "height:from": "published",
-   "quarter": "Hải Âu"
   },
   "way/1063398670050335": {
    "building:levels": "4.5",
@@ -5857,11 +5847,6 @@
    "building:levels": "4.5",
    "height:from": "published",
    "quarter": "Biển Hồ"
-  },
-  "way/1112044240014645": {
-   "building:levels": "4.5",
-   "height:from": "published",
-   "quarter": "Hải Đăng"
   },
   "way/1112315889039695": {
    "building:levels": "4.5",
@@ -7493,11 +7478,6 @@
    "height:from": "published",
    "quarter": "Sao Biển"
   },
-  "way/1250105221006251": {
-   "building:levels": "3.5",
-   "height:from": "published",
-   "quarter": "Hải Âu"
-  },
   "way/1250128219108701": {
    "building:levels": "3.5",
    "height:from": "published",
@@ -7848,5 +7828,27 @@
    "height:from": "published",
    "quarter": "Sao Biển"
   }
- }
+ },
+ "remove": [
+  "way/1030832621711042",
+  "way/1033452384416127",
+  "way/1037186415961842",
+  "way/1042541444313394",
+  "way/1055633958303399",
+  "way/1059160486128215",
+  "way/1061384712481673",
+  "way/1062887368893147",
+  "way/1084745541257783",
+  "way/1099554653429637",
+  "way/1109207675786127",
+  "way/1112044240014645",
+  "way/1159167021232081",
+  "way/1190300651888214",
+  "way/1215601547019440",
+  "way/1230618045482354",
+  "way/1237855551484318",
+  "way/1242768822210328",
+  "way/1250105221006251",
+  "way/1279555509657500"
+ ]
 }

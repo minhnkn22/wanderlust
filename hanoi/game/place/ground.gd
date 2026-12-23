@@ -9,6 +9,8 @@ var paving := Paving.new()
 var lakes := Lagoon.new()
 var surfaces: Dictionary
 var _rim := MeshInstance3D.new()
+var _main
+var _wet := 0.0
 
 
 static func colour(v: Array) -> Color:
@@ -16,6 +18,7 @@ static func colour(v: Array) -> Color:
 
 
 func setup(main) -> void:
+	_main = main
 	surfaces = JSON.parse_string(FileAccess.get_file_as_string("res://data/surfaces.json"))
 	var book: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA + "plants.json"))
 	var town: Array = book.town.land
@@ -24,24 +27,19 @@ func setup(main) -> void:
 	paving.open(SCANS, surfaces.rows, maps)
 	var split: Dictionary = surfaces.split
 	paving.split(split.paved, split.lawn, split.edge, split.metres[0], split.metres[1])
-	for finish in ["road", "pavement", "path", "kerb", "sand", "wood"]: main.town.materials[finish] = paving.material(finish)
-	main.town.materials.grass = paving.material("lawn")
-	main.town.materials.ground = paving.material("")
+	# All level ground is one mesh in each square of the town, and each corner says which finish it is.
+	var finishes := {"grass": ["lawn"], "ground": [""]}
+	for finish in ["road", "pavement", "path", "kerb", "sand", "wood"]: finishes[finish] = [finish]
 	for finish in surfaces.paint:
 		var row: Dictionary = surfaces.paint[finish]
-		main.town.materials[finish] = paving.material("road", colour(row.tone), row.left)
+		finishes[finish] = ["road", colour(row.tone), row.left]
+	main.town.together = paving.together(finishes)
 	# The town's own water lies flat and level with the streets. The lakes below take its place.
-	var nothing := ShaderMaterial.new()
-	nothing.shader = Shader.new()
-	nothing.shader.code = "shader_type spatial; render_mode unshaded, shadows_disabled; void vertex() { VERTEX = vec3(0.0); }"
-	main.town.materials.water = nothing
+	main.town.without.append("water")
 	laid()
 	add_child(lakes)
 	lakes.open(DATA + "shores.glb.bin", surfaces.water, SCANS)
 	around(main, maps)
-	# Air as thick as the aerosol says, in a layer that thins out by 1/e every 1200 m: 0.45 of optical depth is a view of ten kilometres.
-	main.rig.environment.fog_enabled = true
-	main.rig.environment.fog_density = main.place.aerosol_depth.value / 1200.0
 
 
 ## Stripes at the crossings that the map names, and mended squares of asphalt, as pieces laid a centimetre over the road.
@@ -117,10 +115,10 @@ func around(main, maps: Dictionary) -> void:
 	ring.height = 1.0
 	ring.cap_top = false
 	ring.cap_bottom = false
-	var haze := StandardMaterial3D.new()
-	haze.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	haze.cull_mode = BaseMaterial3D.CULL_DISABLED
-	haze.albedo_color = Color(0.5, 0.52, 0.55)
+	var haze := ShaderMaterial.new()
+	haze.shader = preload("rim.gdshader")
+	main.rig.bind(haze)
+	main.rig.bind(look)
 	_rim.mesh = ring
 	_rim.material_override = haze
 	_rim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -129,6 +127,9 @@ func around(main, maps: Dictionary) -> void:
 
 
 func step(_dt: float, eye: Vector3) -> void:
+	if _wet != _main.wet.amount:
+		_wet = _main.wet.amount
+		paving.weather(_wet)
 	_rim.position = Vector3(eye.x, eye.y * 0.5, eye.z)
 	_rim.scale.y = maxf(eye.y, 0.1)
 
@@ -167,6 +168,7 @@ func villages() -> void:
 		many.set_instance_color(i, colour(tone))
 	var look := ShaderMaterial.new()
 	look.shader = preload("village.gdshader")
+	_main.rig.bind(look)
 	var node := MultiMeshInstance3D.new()
 	node.multimesh = many
 	node.material_override = look

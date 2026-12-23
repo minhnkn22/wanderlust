@@ -1,38 +1,80 @@
 extends CanvasLayer
-# What the driver or walker is told: how fast, which gear, where to, and the keys.
+# What the driver or walker is told: how fast, which gear, where to, and the keys. Every key stands in `keys` once: what it does, its hint and its
+# line in the guide come from there. All of it is Atum World's interface/.
+
+const Keys := preload("res://addons/anka_world/interface/keys.gd")
 const Legend := preload("res://addons/anka_world/interface/legend.gd")
 const Marks := preload("res://addons/anka_world/interface/marks.gd")
+const Photo := preload("res://addons/anka_world/interface/photo.gd")
+const Dial := preload("res://addons/anka_world/interface/dial.gd")
+const Curtain := preload("res://addons/anka_world/interface/curtain.gd")
 const INK := Color("fffaf2")
 
+var keys := Keys.new([
+	{"id": "move", "keys": [KEY_W, KEY_A, KEY_S, KEY_D], "says": "Move", "group": "Move", "hint": true},
+	{"id": "arrows", "keys": [KEY_UP, KEY_LEFT, KEY_DOWN, KEY_RIGHT], "says": "Move as well", "group": "Move", "shows": "Arrows"},
+	{"id": "run", "keys": [KEY_SHIFT], "says": "Run", "in": ["foot"], "group": "Move", "hint": true},
+	{"id": "brake", "keys": [KEY_SPACE], "says": "Handbrake", "in": ["car"], "group": "Move"},
+	{"id": "reverse", "keys": [KEY_X], "says": "Reverse or drive", "in": ["car"], "group": "Move"},
+	{"id": "rescue", "keys": [KEY_R], "says": "Back on the road", "in": ["car"], "group": "Move"},
+	{"id": "back_to_car", "keys": [KEY_R], "says": "Back to the car", "in": ["foot"], "group": "Move", "hint": true},
+	{"id": "self", "keys": [KEY_G], "says": "Drive for me", "in": ["car"], "group": "Car", "hint": true},
+	{"id": "where", "keys": [KEY_T], "says": "Where to", "in": ["car"], "group": "Car", "hint": true},
+	{"id": "view", "keys": [KEY_C], "says": "Camera", "in": ["car"], "group": "Car", "hint": true},
+	{"id": "enter", "keys": [KEY_F], "says": "Get in", "in": ["foot"], "group": "Car"},
+	{"id": "leave", "keys": [KEY_F], "says": "Get out", "in": ["car"], "group": "Car", "hint": true},
+	{"id": "left", "keys": [KEY_Q], "says": "Signal left", "in": ["car"], "group": "Car"},
+	{"id": "right", "keys": [KEY_E], "says": "Signal right", "in": ["car"], "group": "Car"},
+	{"id": "hazard", "keys": [KEY_Z], "says": "Hazard lights", "in": ["car"], "group": "Car"},
+	{"id": "lamps", "keys": [KEY_B], "says": "Headlights", "in": ["car"], "group": "Car"},
+	{"id": "horn", "keys": [KEY_H], "says": "Horn", "in": ["car"], "group": "Car"},
+	{"id": "later", "keys": [KEY_L], "says": "A quarter later", "group": "World", "shift": false},
+	{"id": "hour_later", "keys": [KEY_L], "says": "An hour later", "group": "World", "shift": true},
+	{"id": "dial", "keys": [KEY_Y], "says": "Time and rain", "group": "World"},
+	{"id": "traffic", "keys": [KEY_N], "says": "How much traffic", "group": "World"},
+	{"id": "mute", "keys": [KEY_M], "says": "Mute", "group": "World"},
+	{"id": "save", "keys": [KEY_F5], "says": "Save", "group": "World"},
+	{"id": "load", "keys": [KEY_F9], "says": "Load", "group": "World"},
+	{"id": "photo", "keys": [KEY_P], "says": "Take a photo", "group": "Picture"},
+	{"id": "hide", "keys": [KEY_TAB], "says": "Hide everything", "group": "Picture"},
+	{"id": "guide", "keys": [KEY_SLASH, KEY_F1], "says": "All keys", "group": "Picture", "hint": true, "shows": "?"}])
+var game
 var speed := Label.new()
 var unit := Label.new()
 var trip := Label.new()
+var credit := Label.new()
 var hint := Legend.new()
-var sheet := Legend.new()
+var guide := Legend.new()
 var marks := Marks.new()
-var veil := ColorRect.new()
-var dial := PanelContainer.new()
-var all_keys := false
+var dial := Dial.new()
+var photo := Photo.new()
+var curtain := Curtain.new()
+var gauge := PanelContainer.new()
 var said := ""
 var _left := 0.0
 
 
-func _ready() -> void:
-	veil.color = Color(0.015, 0.018, 0.02, 0.0)
-	veil.set_anchors_preset(Control.PRESET_FULL_RECT)
-	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(veil)
-	add_child(marks)
+func _init() -> void:
+	for node in [curtain, photo, marks, gauge, trip, hint, guide, dial, credit]: add_child(node)
+	photo.saved.connect(func(_path): say("Saved in Pictures"))
+	photo.failed.connect(func(_path): say("The photo could not be saved"))
+	guide.visible = false
+	guide.text_size = 14
+	guide.leading = 5.0
+	guide.pad = Vector2(28, 22)
+	guide.plate = Color(0.03, 0.06, 0.075, 0.93)
+	guide.columns = PackedFloat32Array([240, 230, 230, 220])
+	dial.visible = false
 	var plate := StyleBoxFlat.new()
 	plate.bg_color = hint.plate
 	plate.set_corner_radius_all(12)
 	for side in [SIDE_LEFT, SIDE_RIGHT]: plate.set_content_margin(side, 16)
 	for side in [SIDE_TOP, SIDE_BOTTOM]: plate.set_content_margin(side, 8)
-	dial.add_theme_stylebox_override("panel", plate)
-	dial.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	gauge.add_theme_stylebox_override("panel", plate)
+	gauge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
-	dial.add_child(row)
+	gauge.add_child(row)
 	speed.add_theme_font_size_override("font_size", 34)
 	speed.custom_minimum_size.x = 62
 	speed.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -40,58 +82,93 @@ func _ready() -> void:
 	unit.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	trip.add_theme_font_size_override("font_size", 15)
 	trip.add_theme_stylebox_override("normal", plate)
-	for label in [speed, unit, trip]:
+	credit.add_theme_font_size_override("font_size", 12)
+	credit.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
+	credit.add_theme_constant_override("outline_size", 4)
+	for label in [speed, unit, trip, credit]:
 		label.add_theme_color_override("font_color", INK)
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(speed)
 	row.add_child(unit)
-	add_child(dial)
-	add_child(trip)
-	add_child(hint)
-	add_child(sheet)
-	sheet.text_size = 14
-	sheet.leading = 5.0
-	sheet.pad = Vector2(28, 22)
-	sheet.plate = Color(0.03, 0.06, 0.075, 0.93)
-	sheet.columns = PackedFloat32Array([300, 300, 260])
 
 
-func notify(what: String, seconds := 3.5) -> void:
-	said = what
+func setup(for_game) -> void:
+	game = for_game
+	guide.show_rows(keys.guide())
+	guide.visible = false
+	dial.setup(game.clock)
+	dial.rain_changed.connect(func(amount): game.rain = amount)
+	credit.text = thanks()
+
+
+# The licences ask for this wherever the town and the cars are shown: the map's makers always, the cars' beside the guide.
+func thanks() -> String:
+	var out: String = game.town.credit()
+	if not guide.visible: return out
+	var lines := PackedStringArray()
+	for from in ([game.parts.life.fleet.credits()] if game.parts.has("life") else []) + ([game.ride.car.sheet.get("credit", "")] if game.ride else []):
+		for line in from.split("\n", false):
+			if line not in lines: lines.append(line)
+	return "\n".join(lines + PackedStringArray([out]))
+
+
+func say(words: String, seconds := 3.5) -> void:
+	said = words
 	_left = seconds
 
 
-# `now`: driving, speed in m/s, gear, signal, street, to, metres, itself, hour, near_car.
-func show_state(now: Dictionary, dt: float) -> void:
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not game or game.capturing: return
+	if guide.visible and event.is_action_pressed("ui_cancel"):
+		press("guide")
+		get_viewport().set_input_as_handled()
+		return
+	press(keys.pressed(event, game.state()))
+
+
+func press(id: String) -> void:
+	match id:
+		"": return
+		"photo": photo.take([self])
+		"hide": visible = not visible
+		"guide":
+			guide.visible = not guide.visible
+			credit.text = thanks()
+		"dial":
+			dial.visible = not dial.visible
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if dial.visible else Input.MOUSE_MODE_CAPTURED
+		_: game.act(id)
+
+
+func show_now(dt: float) -> void:
 	_left = maxf(0.0, _left - dt)
-	dial.visible = now.driving
-	speed.text = str(roundi(absf(now.speed) * 3.6))
-	var arrows: String = {-1: "◀  ", 1: "  ▶", 2: "◀  ▶"}.get(now.signal, "")
-	unit.text = "km/h\n%s   %s" % [now.gear, arrows]
-	var minutes := int(now.hour * 60.0)
-	trip.text = "%02d:%02d   ·   %s" % [minutes / 60, minutes % 60, "Driving itself" if now.itself else "Driving" if now.driving else "On foot"]
-	if now.street: trip.text += "   ·   " + now.street
-	if now.to: trip.text += "\n%s   ·   %s" % [now.to, "%.1f km" % (now.metres / 1000.0) if now.metres >= 950 else "%d m" % (roundi(now.metres / 10.0) * 10)]
+	var ride = game.ride
+	var driving: bool = game.state() == "car"
+	gauge.visible = driving
+	if driving:
+		speed.text = str(roundi(absf(ride.driver.speed()) * 3.6))
+		unit.text = "km/h\n%s   %s" % [ride.gear(), {-1: "◀  ", 1: "  ▶", 2: "◀  ▶"}.get(ride.blink(), "")]
+	var itself: bool = driving and ride.driver.driving_itself()
+	trip.text = "%s   ·   %s" % [game.clock.words(), "Driving itself" if itself else "Driving" if driving else "On foot"]
+	if game.parts.has("driving"):
+		var car = game.parts.driving
+		var street: String = car.street(dt)
+		if street: trip.text += "   ·   " + street
+		if driving:
+			var metres: float = car.left_to_go()
+			trip.text += "\n%s   ·   %s" % [car.data.destinations[car.destination].name, "%.1f km" % (metres / 1000.0) if metres >= 950 else "%d m" % (roundi(metres / 10.0) * 10)]
 	var rows := []
 	if _left > 0.0: rows.append([["", said, 1.0]])
-	if now.driving: rows.append([["WASD", "Drive"], ["Space", "Handbrake"], ["G", "Take over" if now.itself else "Drive for me"], ["T", "Where to"], ["C", "Camera"], ["F", "Get out"], ["?", "All keys"]])
-	else: rows.append([["WASD", "Walk"], ["Shift", "Run"], ["F", "Get in"] if now.near_car else ["R", "Back to the car"], ["?", "All keys"]])
-	hint.show_rows([] if all_keys else rows)
-	sheet.show_rows(table() if all_keys else [])
-	var size := get_viewport().get_visible_rect().size
+	rows.append_array(keys.hint(game.state(), [keys.cap("enter"), "Get in"] if ride and ride.near(game.walker.body) else []))
+	hint.show_rows([] if guide.visible else rows)
+	dial.show_now(game.rain)
+	var room := get_viewport().get_visible_rect().size
 	trip.reset_size()
-	dial.reset_size()
+	gauge.reset_size()
+	credit.reset_size()
 	trip.position = Vector2(16, 16)
-	dial.position = Vector2(size.x - dial.size.x - 16, 16)
-	hint.position = Vector2((size.x - hint.size.x) * 0.5, size.y - hint.size.y - 28)
-	sheet.position = (size - sheet.size) * 0.5
-
-
-func table() -> Array:
-	var drive := [["", "DRIVING", 1.0], ["WASD", "Drive, brake and steer"], ["Space", "Handbrake"], ["X", "Reverse or drive"], ["G", "Drive for me"], ["T", "Next destination"],
-		["Q  E", "Signal left, right"], ["Z", "Hazard lights"], ["B", "Headlights: by itself, on, off"], ["H", "Horn"]]
-	var foot := [["", "ON FOOT", 1.0], ["WASD", "Walk"], ["Shift", "Run"], ["F", "Get in or out"], ["R", "Back to the car"], ["", "VIEW", 1.0], ["C", "Camera"], ["Mouse", "Look around"], ["Tab", "Hide everything"], ["Esc", "Free the mouse"]]
-	var world := [["", "WORLD", 1.0], ["L", "Later. With Shift an hour"], ["N", "How much traffic"], ["M", "Mute"], ["F5", "Save"], ["F9", "Load"], ["?", "Close"], ["", ""], ["", ""], ["", ""]]
-	var rows := []
-	for i in drive.size(): rows.append([drive[i], foot[i], world[i]])
-	return rows
+	gauge.position = Vector2(room.x - gauge.size.x - 16, 16)
+	dial.position = Vector2(room.x - dial.size.x - 16, 100)
+	hint.position = Vector2((room.x - hint.size.x) * 0.5, room.y - hint.size.y - 28)
+	guide.position = (room - guide.size) * 0.5
+	credit.position = room - credit.size - Vector2(8, 6)

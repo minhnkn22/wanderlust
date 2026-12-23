@@ -11,5 +11,10 @@ node_modules/
 /game/data/town/
 # Made by tools/fronts.py
 /game/data/fronts/
-# Brought by engine.py add: the stand-in car
+# Drawn by tools/all.sh from sources/plates/
+/game/data/plates/
+# Brought by engine.py add: the stand-in car, and three others in the traffic
 /game/assets/cars/model_y/
+/game/assets/cars/volvo_s90/
+/game/assets/cars/defender_110/
+/game/assets/cars/wrangler_jk/

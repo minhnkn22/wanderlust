@@ -8,6 +8,10 @@ const BLOCK := 8.0
 
 ## Openings in outer walls: { at: Vector3, width }.
 var gaps: Array = []
+## What moves and stops only those who walk, such as cars: name -> { at, size, rotation }, as in `blocks`.
+var bodies := {}
+## Posts, benches and the like stand in here once for all, for whoever walks and for cars: see furnish().
+var _things := {}
 var kerb := 0.0
 var cell := 0.1
 var size := 64.0
@@ -18,9 +22,13 @@ var _levels := PackedByteArray()
 var _open := {}
 var _walls := PackedFloat32Array()
 var _near := {}
+var _folder := ""
+# The middle of every lane, in metres.
+var _streets := {}
 
 
 func open(plan: Dictionary, folder: String) -> void:
+	_folder = folder
 	kerb = plan.kerb
 	cell = plan.cell
 	size = plan.section
@@ -37,6 +45,33 @@ func open(plan: Dictionary, folder: String) -> void:
 				var key := Vector2i(x, z)
 				if not _near.has(key): _near[key] = PackedInt32Array()
 				_near[key].append(i)
+
+
+## Whatever stands in a town by the thousand. `boxes` are rows of x, z, half along its x, half along its z, turn, and `rounds` of x, z, radius.
+## Only those within a few metres are ever looked at.
+func furnish(boxes: Array, rounds := []) -> void:
+	for row in boxes: _put({"at": Vector3(row[0], 0, row[1]), "size": Vector3(row[2] * 2.0, 1, row[3] * 2.0), "rotation": row[4]})
+	# A square of the same area.
+	for row in rounds: _put({"at": Vector3(row[0], 0, row[1]), "size": Vector3(row[2] * 1.77, 1, row[2] * 1.77)})
+
+
+func _put(thing: Dictionary) -> void:
+	var reach := Vector2(thing.size.x, thing.size.z).length() * 0.5
+	for x in range(floori((thing.at.x - reach) / BLOCK), floori((thing.at.x + reach) / BLOCK) + 1):
+		for z in range(floori((thing.at.z - reach) / BLOCK), floori((thing.at.z + reach) / BLOCK) + 1):
+			var key := Vector2i(x, z)
+			if not _things.has(key): _things[key] = {}
+			_things[key][_things[key].size()] = thing
+
+
+## The things in the way of a body between two points.
+func _stands(from: Vector3, to: Vector3, radius: float, without := []) -> bool:
+	if _things.is_empty(): return false
+	for x in range(floori((minf(from.x, to.x) - radius) / BLOCK), floori((maxf(from.x, to.x) + radius) / BLOCK) + 1):
+		for z in range(floori((minf(from.z, to.z) - radius) / BLOCK), floori((maxf(from.z, to.z) + radius) / BLOCK) + 1):
+			var there = _things.get(Vector2i(x, z))
+			if there and not passes(there, from, to, radius, without): return true
+	return false
 
 
 func wall(i: int) -> Array:
@@ -94,36 +129,65 @@ func level(from: Vector3, to: Vector3, step: float) -> bool:
 	return true
 
 
-## The nearest place to stand from which one can walk some way: not in a house, in water or in a closed yard. INF if there is none.
-func standing(near: Vector3, radius := 0.184, step := 0.2, far := 30.0) -> Vector3:
+## The nearest place to stand from which one can walk to a public street: not in a house, in water or in a closed yard. INF if there is
+## none.
+func standing(near: Vector3, radius := 0.184, step := 0.2) -> Vector3:
 	var known := {}
 	var tried := 0
 	for ring in 800:
 		var count := maxi(1, ring * 6)
 		for i in count:
 			var p := near + Vector3(ring * 0.5, 0, 0).rotated(Vector3.UP, i * TAU / count)
-			if known.has(Vector2i(roundi(p.x), roundi(p.z))) or is_nan(floor_height_at(p)) or hit(p, p, radius) >= 0: continue
+			if known.has(Vector2i(roundi(p.x), roundi(p.z))) or not room(p, radius): continue
 			tried += 1
-			if _roams(p, radius, step, far, known): return Vector3(p.x, floor_height_at(p), p.z)
+			if gets_out(p, radius, step, known): return Vector3(p.x, floor_height_at(p), p.z)
 			if tried > 400: return Vector3.INF
 	return Vector3.INF
 
 
-# Whether somebody gets that far from there, in paces of a metre. `known` collects where one does not.
-func _roams(from: Vector3, radius: float, step: float, far: float, known: Dictionary) -> bool:
-	var ways: Array[Vector3] = [from]
+## Whether somebody gets from there to the nearest public street, in paces of a metre. `known` collects where one does not.
+func gets_out(from: Vector3, radius: float, step: float, known: Dictionary) -> bool:
+	if _streets.is_empty(): _find_streets()
+	if _streets.is_empty(): return true
+	var here := Vector2(from.x, from.z)
+	var street := Vector2(INF, INF)
+	for p: Vector2i in _streets:
+		if here.distance_squared_to(p) < here.distance_squared_to(street): street = p
+	# Those nearest to it first, so that a way out is found long before a whole square has been paced off.
+	var ways := {0: [from]}
 	var been := {Vector2i(roundi(from.x), roundi(from.z)): true}
 	while not ways.is_empty():
-		var at: Vector3 = ways.pop_back()
+		var least: int = ways.keys().min()
+		var at: Vector3 = ways[least].pop_back()
+		if ways[least].is_empty(): ways.erase(least)
 		for i in 8:
 			var to := at + Vector3.RIGHT.rotated(Vector3.UP, i * TAU / 8)
 			var key := Vector2i(roundi(to.x), roundi(to.z))
 			if been.has(key) or not opens(at, to, radius, step): continue
-			if to.distance_to(from) > far: return true
+			if _streets.has(key): return true
+			var left := street.distance_to(Vector2(to.x, to.z))
 			been[key] = true
-			ways.append(to)
+			if not ways.has(int(left)): ways[int(left)] = []
+			ways[int(left)].append(to)
 	known.merge(been)
 	return false
+
+
+# Points along the lanes, without the drives and yards that belong to a house.
+func _find_streets() -> void:
+	var net = JSON.parse_string(FileAccess.get_file_as_string(_folder.path_join("network.json")))
+	if not net is Dictionary: return
+	var drives := {}
+	for row in net.lanes:
+		if row.has("junction"): continue
+		var of: Dictionary = drives if row.kind in ["service", "track"] else _streets
+		var last := Vector2.INF
+		for i in range(0, row.points.size(), 3):
+			var p := Vector2(row.points[i], row.points[i + 2])
+			var paces := ceili(p.distance_to(last)) if last != Vector2.INF else 1
+			for k in paces: of[Vector2i((p.lerp(last, k / float(paces)) if k else p).round())] = true
+			last = p
+	if _streets.is_empty(): _streets = drives
 
 
 ## The first wall in the way of a body, or -1.
@@ -142,9 +206,9 @@ func hit(from: Vector3, to: Vector3, radius: float) -> int:
 				var pair := Geometry2D.get_closest_points_between_segments(a, b, w[0], w[1])
 				var d := pair[0].distance_to(pair[1])
 				if d >= least: continue
-				# On the way out of it.
+				# On the way out of it. Who only stands there is not.
 				var now := Geometry2D.get_closest_point_to_segment(a, w[0], w[1]).distance_to(a)
-				if d >= now - HAIR and Geometry2D.get_closest_point_to_segment(b, w[0], w[1]).distance_to(b) >= now - HAIR and d > 0.0: continue
+				if a != b and d >= now - HAIR and Geometry2D.get_closest_point_to_segment(b, w[0], w[1]).distance_to(b) >= now - HAIR and d > 0.0: continue
 				if gaps.any(func(g): return Vector2(g.at.x, g.at.z).distance_to(pair[1]) < g.width * 0.5 - radius): continue
 				least = d
 				best = i
@@ -152,13 +216,18 @@ func hit(from: Vector3, to: Vector3, radius: float) -> int:
 
 
 func opens(from: Vector3, to: Vector3, radius: float, step: float, without := []) -> bool:
-	return hit(from, to, radius) < 0 and super(from, to, radius, step, without)
+	return hit(from, to, radius) < 0 and super(from, to, radius, step, without) and passes(bodies, from, to, radius, without) and not _stands(from, to, radius)
 
 
-## Where a step ends that goes along the wall in its way.
+## Whether somebody has room to stand there, among walls, blocks and cars.
+func room(at: Vector3, radius := 0.184) -> bool:
+	return not is_nan(floor_height_at(at)) and hit(at, at, radius) < 0 and passes(blocks, at, at, radius) and passes(bodies, at, at, radius) and not _stands(at, at, radius)
+
+
+## Where a step ends that goes along the wall or the bench in its way.
 func slide(from: Vector3, change: Vector3, radius: float, step: float) -> Vector3:
 	var i := hit(from, from + change, radius)
-	if i < 0: return from
+	if i < 0: return _past_things(from, change, radius, step)
 	var w := wall(i)
 	var along: Vector2 = (w[1] - w[0]).normalized()
 	var way := along * along.dot(Vector2(change.x, change.z))
@@ -166,7 +235,19 @@ func slide(from: Vector3, change: Vector3, radius: float, step: float) -> Vector
 	return to if opens(from, to, radius, step) else from
 
 
-## Whether a body, half as wide and long as `half`, stands clear of houses, water, the edge of the map and `blocks`.
+func _past_things(from: Vector3, change: Vector3, radius: float, step: float) -> Vector3:
+	var best := from
+	if _things.is_empty(): return best
+	for b in _things.get(Vector2i(floori((from.x + change.x) / BLOCK), floori((from.z + change.z) / BLOCK)), {}).values():
+		if not b.has("rotation") or not crosses(b, from, from + change, radius): continue
+		for axis in [Vector3.RIGHT, Vector3.BACK]:
+			var along: Vector3 = axis.rotated(Vector3.UP, b.rotation)
+			var to := from + along * change.dot(along)
+			if to.distance_to(from) > best.distance_to(from) + 1e-6 and opens(from, to, radius, step): best = to
+	return best
+
+
+## Whether a body, half as wide and long as `half`, stands clear of houses, water, the edge of the map, `blocks` and furniture.
 func body_clear(pose: Transform3D, half: Vector2) -> bool:
 	var back := pose.affine_inverse()
 	for x in [-1, 0, 1]:
@@ -184,7 +265,12 @@ func body_clear(pose: Transform3D, half: Vector2) -> bool:
 				var a := back * Vector3(w[0].x, pose.origin.y, w[0].y)
 				var b := back * Vector3(w[1].x, pose.origin.y, w[1].y)
 				if _crosses(Vector2(a.x, a.z), Vector2(b.x, b.z), half): return false
-	for b in blocks.values():
+	var solid := blocks.values()
+	if _things:
+		for i in range(floori((pose.origin.x - reach) / BLOCK), floori((pose.origin.x + reach) / BLOCK) + 1):
+			for j in range(floori((pose.origin.z - reach) / BLOCK), floori((pose.origin.z + reach) / BLOCK) + 1):
+				if _things.has(Vector2i(i, j)): solid.append_array(_things[Vector2i(i, j)].values())
+	for b in solid:
 		var size_: Vector3 = b.size
 		if Vector2(b.at.x - pose.origin.x, b.at.z - pose.origin.z).length() > reach + Vector2(size_.x, size_.z).length() * 0.5: continue
 		if Contact.overlap(pose, Transform3D(Basis(Vector3.UP, b.get("rotation", 0.0)), b.at), half, Vector2(size_.x, size_.z) * 0.5).depth > 0.0: return false

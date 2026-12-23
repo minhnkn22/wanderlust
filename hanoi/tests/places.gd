@@ -14,12 +14,12 @@ func run() -> void:
 	await process_frame
 	scene.set_process(false)
 	var part = scene.parts.driving
-	var driver = part.driver
+	var driver = scene.ride.driver
 	var good := true
 	var seen := {"stuck": 0, "bumps": 0}
 	driver.stuck.connect(func(): seen.stuck += 1)
 	driver.bumped.connect(func(_c, _n): seen.bumps += 1)
-	part.hands = {KEY_0: true}
+	scene.hands = {"move": Vector2.ZERO}
 	for id in part.data.destinations.size():
 		if id % int(share[1]) != int(share[0]) - 1: continue
 		var to: Dictionary = part.data.destinations[id]
@@ -33,6 +33,7 @@ func run() -> void:
 		var still := 0.0
 		while driver.driving_itself() and t < 700.0:
 			var was: Vector3 = driver.pose.origin
+			while scene.hud.curtain.busy: await process_frame
 			drive(scene, 1.0 / 30)
 			t += 1.0 / 30
 			metres += was.distance_to(driver.pose.origin)
@@ -47,6 +48,4 @@ func run() -> void:
 
 # Without the picture: no town to fetch, no meshes to place.
 static func drive(scene, dt: float) -> void:
-	scene.parts.driving.step(dt, scene.camera.position)
-	if scene.parts.has("life"): scene.parts.life.think(dt, scene.camera.position)
-	scene.traffic.step(dt, scene.on_the_road())
+	scene.think(dt)

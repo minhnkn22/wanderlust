@@ -1,7 +1,6 @@
 extends Node3D
 # The fronts and roofs of every building, from data/fronts (tools/fronts.py) and data/fronts.json.
-# Atum World's fronts/ draws them. The town's plain walls and roofs are taken out of each section that comes,
-# its outlines keep stopping whoever walks into them.
+# Atum World's fronts/ draws them.
 
 const Fronts := preload("res://addons/anka_world/fronts/fronts.gd")
 const Scanned := preload("res://addons/anka_world/environment/scanned.gd")
@@ -15,23 +14,10 @@ var fronts := Fronts.new()
 func setup(to) -> void:
 	main = to
 	add_child(fronts)
+	# Instead of the town's plain ones. Its outlines keep stopping whoever walks into them.
+	main.town.without.append_array(["wall", "roof"])
 	var styles: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/fronts.json"))
 	fronts.setup(styles, "res://data/fronts", Scanned.open("res://assets/fronts"))
-
-
-func dress(_id: String, node: Node3D) -> void:
-	for part: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
-		var mesh := part.mesh as ArrayMesh
-		if mesh == null: continue
-		for i in range(mesh.get_surface_count() - 1, -1, -1):
-			if mesh.surface_get_material(i).resource_name in ["wall", "roof"]:
-				# The materials that the town has put over the surfaces move up with them.
-				var over := []
-				for k in mesh.get_surface_count(): over.append(part.get_surface_override_material(k))
-				over.remove_at(i)
-				mesh.surface_remove(i)
-				for k in over.size(): part.set_surface_override_material(k, over[k])
-		if mesh.get_surface_count() == 0: part.visible = false
 
 
 func step(_dt: float, eye: Vector3) -> void:

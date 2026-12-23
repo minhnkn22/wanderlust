@@ -1,70 +1,92 @@
 extends Node3D
-# Hanoi, beginning with Vinhomes Ocean Park. The town, its light, somebody to walk, and the parts in place/ that dress it.
+# Hanoi, beginning with Vinhomes Ocean Park. The town, its light and hour, somebody to walk, what every key does, and the parts in place/ that dress it.
 #   -- --capture FOLDER [IDS]   draws data/views.json (all, or those named with commas) into FOLDER and leaves. --views FILE takes another list
 #
 # Every part in PARTS is a Node3D script in res://place with
 #   func setup(main) -> void              once, before anything is shown. main.town, main.rig, main.place are ready
 # and, only if it needs them,
-#   func dress(id: String, node: Node3D)  a section of the town has come. Add children to `node`: they leave with it
 #   func step(dt: float, eye: Vector3)    every drawn frame
 #   func lit(sun_height: float)           after every change of the light. sun_height is the sine of its elevation
 #   func fill(eye: Vector3)               everything near, at once, for a picture
 #   func in_the_way() -> Array            who is in the road, as streets/traffic.gd wants it
 #   func view(row: Dictionary)            before a picture: what else its row in views.json asks for
 # `-- --parts ground,green` starts with only those.
-# A part draws one kind of thing and never reaches into another. What two of them need is here: town, traffic, rig, walker, camera.
+# A part draws one kind of thing and never reaches into another. What two of them need is here: town, traffic, ride, rig, walker, camera.
 
 const Rig := preload("res://addons/anka_world/lighting/light_rig.gd")
+const Clock := preload("res://addons/anka_world/lighting/clock.gd")
+const Rain := preload("res://addons/anka_world/weather/rain.gd")
+const Wet := preload("res://addons/anka_world/weather/wet.gd")
 const Walker := preload("res://addons/anka_world/walking/walker.gd")
 const Town := preload("res://addons/anka_world/streets/town.gd")
 const Traffic := preload("res://addons/anka_world/streets/traffic.gd")
+const Ride := preload("res://addons/anka_world/streets/ride.gd")
+const Keep := preload("res://addons/anka_world/interface/keep.gd")
 const Panel_ := preload("res://addons/anka_world/display/panel.gd")
 const Frame := preload("res://addons/anka_world/lab/frame.gd")
 const Capture := preload("res://addons/anka_world/lab/capture.gd")
+const Hud := preload("place/hud.gd")
 const PARTS := ["ground", "facades", "green", "furniture", "life", "driving", "sound"]
 const WALK := 1.35
 const RUN := 3.4
-
-## Something the player should read. Whoever has a display shows it.
-signal say(words: String)
+# Saves of the first days, before interface/keep.gd.
+const OLD_SAVE := "user://hanoi-1.json"
 
 var place: Dictionary
-var hour := 12.0
+var clock: Clock
+var hour: float:
+	get: return clock.hour
+	set(to): clock.hour = to
 var yaw := 0.0
 var pitch := 0.0
+var rain := 0.0
 var rig := Rig.new()
+var drops := Rain.new()
+var wet := Wet.new()
 var walker := Walker.new()
 var camera := Camera3D.new()
 var town := Town.new()
-## Everybody who drives. The part `life` puts them there, `driving` is one of them while it drives itself.
+## Everybody who drives. The part `life` puts them there, and the player's car is one of them while it drives itself.
 var traffic := Traffic.new()
-## Who makes a sound: "car" by `driving`, "traffic" (id to place) by `life`.
-var heard := {}
+## The player's car, made by the part `driving`, or null.
+var ride: Ride
+var hud: Hud
 var parts := {}
 var capturing := false
-## A part that carries the player, such as a car, sets itself here and moves the camera.
-var ride: Node
+var keep: Keep
+var saves := "user://hanoi"
+# The last save as it was read, with what this place has no use for today.
+var kept := {}
+## What a test holds down instead of keys: {"move": Vector2, "brake": bool}.
+var hands := {}
+var _sky := 0.0
 
 
 func _ready() -> void:
 	place = JSON.parse_string(FileAccess.get_file_as_string("res://data/place.json"))
-	hour = place.hour
+	clock = Clock.new(place.latitude.value, place.declination.value, place.hour)
 	add_child(rig)
-	rig.setup({"atmosphere": {"aerosol_depth": place.aerosol_depth.value}})
+	rig.setup(air())
 	rig.sun.shadow_enabled = true
 	rig.sun.directional_shadow_max_distance = 400.0
 	var world := WorldEnvironment.new()
 	world.environment = rig.environment
 	add_child(world)
+	add_child(drops)
+	drops.setup()
 	add_child(town)
-	town.open("res://data/town")
+	# Four sections by four are one mesh for each finish, and all level ground is one: see place/ground.gd.
+	town.block = 256.0
 	town.reach = 900.0
+	town.open("res://data/town")
+	# Lamp posts, benches, signs and trunks, for feet and wheels: tools/furniture.py.
+	var solids: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/furniture_solids.json"))
+	town.footing.furnish(solids.boxes, solids.rounds)
 	traffic.setup(town.network(), int(place.get("seed", 7)))
 	traffic.ground = town.footing
 	traffic.unseen = unseen
 	var args := OS.get_cmdline_user_args()
 	capturing = args.has("--capture")
-	name_the_map()
 	walker.setup(town.footing)
 	var start: Vector3 = town.footing.standing(vector(place.start.at))
 	if not start.is_finite():
@@ -73,8 +95,11 @@ func _ready() -> void:
 	walker.place(start)
 	yaw = place.start.yaw
 	camera.fov = 62.0
+	camera.near = 0.05
 	camera.far = 6000.0
 	add_child(camera)
+	hud = Hud.new()
+	add_child(hud)
 	var wanted: PackedStringArray = args[args.find("--parts") + 1].split(",") if args.has("--parts") else PackedStringArray(PARTS)
 	for name in PARTS:
 		if not wanted.has(name) or not ResourceLoader.exists("res://place/%s.gd" % name): continue
@@ -83,32 +108,29 @@ func _ready() -> void:
 		parts[name] = part
 		add_child(part)
 		part.setup(self)
-		if part.has_method("dress"): town.came.connect(part.dress)
+	hud.setup(self)
 	light()
 	if capturing:
 		var at := args.find("--capture")
 		var ids: String = args[at + 2] if args.size() > at + 2 and not args[at + 2].begins_with("--") else "all"
 		capture.call_deferred(args[at + 1], PackedStringArray() if ids == "all" else ids.split(","))
 		return
-	for part in parts.values():
-		if part.has_method("step"): part.step(0.0, camera.position)
-	fill(camera.position if ride else walker.body)
+	keep = Keep.new(saves)
+	keep.every = 20.0
+	var last := keep.read("auto", snapshot())
+	if keep.trouble: hud.say(keep.trouble)
+	restore(last if last else older())
+	look_out(0.0)
+	fill(camera.position)
 	Panel_.fit(get_window(), Vector2i(1280, 720))
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
-# Its licence asks for this wherever the town is shown.
-func name_the_map() -> void:
-	var said := Label.new()
-	said.text = town.credit()
-	said.add_theme_font_size_override("font_size", 12)
-	var layer := CanvasLayer.new()
-	layer.add_child(said)
-	add_child(layer)
-	# Once it is there it knows its size.
-	said.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	said.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	said.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 8)
+## What the sky and the distance are made of, from data/place.json.
+func air() -> Dictionary:
+	var said: Dictionary = place.air
+	return {"distance": 1.0, "land": vector(said.land.value), "atmosphere": {"scattering": 2, "aerosol_depth": said.depth.value, "aerosol_angstrom": said.angstrom.value, "aerosol_albedo": said.albedo.value,
+		"mie_anisotropy": said.asymmetry.value, "mie_height": said.height.value, "ground": vector(said.land.value)}}
 
 
 static func vector(v: Array) -> Vector3:
@@ -122,7 +144,9 @@ func unseen(at: Vector3) -> bool:
 
 
 func light() -> void:
-	rig.sun_direction = Rig.Atmosphere.sun_direction(place.latitude.value, hour, place.declination.value)
+	rig.sun_direction = clock.sun()
+	rig.cover = minf(rain * 2.0, 1.0)
+	rig.toward = -camera.global_basis.z
 	rig.update_light()
 	rig.update_sky()
 	for part in parts.values():
@@ -135,15 +159,31 @@ func fill(eye: Vector3) -> void:
 		if part.has_method("fill"): part.fill(eye)
 
 
+func state() -> String:
+	return "car" if ride and ride.seated else "foot"
+
+
+## What a key does, by its name in place/hud.gd. What the parts do themselves they are asked for first.
+func act(id: String) -> void:
+	for part in parts.values():
+		if part.has_method("act") and part.act(id): return
+	match id:
+		"later", "hour_later":
+			clock.hour = fmod(clock.hour + (0.25 if id == "later" else 1.0), 24.0)
+			light()
+		"save": hud.say("Saved" if keep.write("hand", snapshot()) else keep.trouble)
+		"load":
+			var from := keep.read("hand", snapshot())
+			if from: restore(from)
+			hud.say("Loaded" if from else keep.trouble if keep.trouble else "Nothing saved")
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		yaw -= event.relative.x * 0.0025
 		pitch = clampf(pitch - event.relative.y * 0.0025, -1.4, 1.4)
-	elif event is InputEventMouseButton: Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif event is InputEventMouseButton and not hud.dial.visible: Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event.is_action_pressed("ui_cancel"): Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif event is InputEventKey and event.pressed and event.physical_keycode == KEY_L:
-		hour = fmod(hour + (0.25 if not event.shift_pressed else 1.0), 24.0)
-		light()
 
 
 func _process(dt: float) -> void:
@@ -153,19 +193,44 @@ func _process(dt: float) -> void:
 
 ## One frame of the whole place. Tests call it with their own time.
 func advance(dt: float) -> void:
-	if not ride:
-		var wish := Vector2(int(Input.is_physical_key_pressed(KEY_D)) - int(Input.is_physical_key_pressed(KEY_A)),
-			int(Input.is_physical_key_pressed(KEY_W)) - int(Input.is_physical_key_pressed(KEY_S)))
-		walker.step(dt, wish, yaw, RUN if Input.is_physical_key_pressed(KEY_SHIFT) else WALK)
-		camera.position = walker.eye(yaw)
-		camera.rotation = Vector3(pitch, yaw, 0)
-	traffic.step(dt, on_the_road())
+	clock.step(dt)
+	_sky += dt
+	wet.step(dt, rain)
+	if _sky > 0.25:
+		_sky = 0.0
+		light()
+	think(dt)
+	look_out(dt)
+	rig.toward = -camera.global_basis.z
+	rig.update_light()
 	town.follow(camera.position)
 	for part in parts.values():
 		if part.has_method("step"): part.step(dt, camera.position)
+	drops.sync(dt, camera.global_position, rain, rig.day)
+	hud.show_now(dt)
+	if keep and hands.is_empty() and not keep.tick(dt, snapshot): hud.say(keep.trouble)
 
 
-## Who is not one of the traffic and must be waited for.
+## Whoever walks and drives, without any picture.
+func think(dt: float) -> void:
+	for part in parts.values():
+		if part.has_method("think"): part.think(dt, camera.position)
+	var wish: Vector2 = hands.get("move", Vector2.ZERO) if hands else (hud.keys.way("move", state()) + hud.keys.way("arrows", state())).clamp(-Vector2.ONE, Vector2.ONE)
+	if not ride:
+		traffic.step(dt, on_the_road())
+	if ride: ride.step(dt, wish if ride.seated else Vector2.ZERO, ride.seated and (hands.get("brake", false) if hands else hud.keys.held("brake", "car")), rain, walker.body, on_the_road())
+	if state() == "foot": walker.step(dt, wish, yaw, RUN if not hands and hud.keys.held("run", "foot") else WALK)
+
+
+## The camera where the eye is.
+func look_out(dt: float) -> void:
+	if parts.has("driving") and parts.driving.look(dt): return
+	camera.position = walker.eye(yaw)
+	camera.rotation = Vector3(pitch, yaw, 0)
+	camera.fov = 62.0
+
+
+## Who is not one of the traffic and must be waited for. The player and the player's car are known to ride.gd.
 func on_the_road() -> Array:
 	var road := []
 	if not ride: road.append({"at": walker.body, "radius": 0.4, "velocity": walker.stride.velocity})
@@ -174,11 +239,48 @@ func on_the_road() -> Array:
 	return road
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and keep: keep.write("auto", snapshot())
+
+
+func snapshot() -> Dictionary:
+	return kept.merged({"hour": clock.hour, "held": clock.held, "rain": rain, "at": walker.body, "yaw": yaw, "ride": ride.state() if ride else kept.get("ride", {}),
+		"trip": parts.driving.trip() if parts.has("driving") else kept.get("trip", {})}, true)
+
+
+func restore(from: Dictionary) -> void:
+	if from.is_empty(): return
+	kept = from
+	clock.hour = from.hour
+	clock.held = from.get("held", false)
+	rain = from.get("rain", 0.0)
+	yaw = from.yaw
+	if ride: ride.restore(from.ride, from.at)
+	if state() == "foot":
+		# Something may stand there by now.
+		var at: Vector3 = from.at if town.footing.room(from.at) else town.footing.standing(from.at)
+		if at.is_finite(): walker.place(at)
+	if parts.has("driving"): parts.driving.resume(from.get("trip", {}))
+	light()
+
+
+# What the first days of this place kept, once.
+func older() -> Dictionary:
+	if not FileAccess.file_exists(OLD_SAVE): return {}
+	var read := JSON.new()
+	if read.parse(FileAccess.get_file_as_string(OLD_SAVE)) != OK or not read.data is Dictionary: return {}
+	var was: Dictionary = read.data
+	if was.get("version") != 1.0 or not was.has_all(["car", "at_wheel", "feet", "yaw", "hour", "seat", "to"]) or was.car.size() != 3 or was.feet.size() != 3: return {}
+	return {"hour": was.hour, "yaw": was.yaw, "at": vector(was.feet), "ride": {"pose": Transform3D(Basis(Vector3.UP, was.car[2]), Vector3(was.car[0], 0, was.car[1])), "seated": was.at_wheel, "outside": was.seat == "chase", "bonnet": was.seat == "hood"},
+		"trip": {"to": was.to, "itself": false, "lamps": int(was.get("lamps", 0))}}
+
+
 func capture(folder: String, only: PackedStringArray) -> void:
 	if DisplayServer.get_name() == "headless" or not DirAccess.dir_exists_absolute(folder):
 		push_error("Capture needs a graphics device and a folder that exists")
 		get_tree().quit(1)
 		return
+	hud.visible = false
 	var target := Capture.attach(get_window())
 	remove_child(camera)
 	target.add_child(camera)
@@ -188,16 +290,12 @@ func capture(folder: String, only: PackedStringArray) -> void:
 	var list: String = args[args.find("--views") + 1] if args.has("--views") else "res://data/views.json"
 	for view in JSON.parse_string(FileAccess.get_file_as_string(list)):
 		if only.size() and not only.has(view.id): continue
-		hour = view.hour
-		light()
-		if view.has("at"): camera.look_at_from_position(vector(view.at), vector(view.look))
-		camera.fov = view.get("fov", 62.0)
-		for part in parts.values():
-			if part.has_method("view"): part.view(view)
-		fill(camera.position)
-		# The sky's light on surfaces and the shadows need a few frames after a jump in time.
+		show_view(view)
+		# After a jump in time the sky's light takes some frames to come round. That needs no town, which takes long to draw. A car mirrors one.
 		for i in 12:
+			for node: Node3D in [town] + parts.values(): node.visible = i > 8 or view.has("car")
 			light()
+			drops.sync(1 / 60.0, camera.global_position, rain, rig.day)
 			await Capture.draw(get_tree())
 		var image := target.get_texture().get_image()
 		image.convert(Image.FORMAT_RGB8)
@@ -207,3 +305,16 @@ func capture(folder: String, only: PackedStringArray) -> void:
 	FileAccess.open(folder.path_join("metrics.json"), FileAccess.WRITE).store_string(JSON.stringify(records, "  "))
 	print("%d views in %s" % [records.size(), folder])
 	get_tree().quit()
+
+
+## A row of views.json as a scene, but for the light, which needs a few frames.
+func show_view(view: Dictionary) -> void:
+	clock.hour = view.hour
+	rain = view.get("rain", 0.0)
+	wet.step(1.0, rain, true)
+	light()
+	if view.has("at"): camera.look_at_from_position(vector(view.at), vector(view.look))
+	camera.fov = view.get("fov", 62.0)
+	for part in parts.values():
+		if part.has_method("view"): part.view(view)
+	fill(camera.position)

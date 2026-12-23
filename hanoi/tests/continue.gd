@@ -1,5 +1,5 @@
 extends SceneTree
-# What is saved comes back: the car, the hour, the seat, where to, on foot or not. A broken file changes nothing.
+# What is saved comes back: the car, the hour, the seat, where to, on foot or not, also from the saves of the first days. A broken file changes nothing.
 
 
 func _initialize() -> void:
@@ -7,47 +7,61 @@ func _initialize() -> void:
 
 
 func run() -> void:
-	const TO := "user://test-trip.json"
+	const TO := "user://test-trip"
+	for file in ["hand", "hand.old", "auto", "auto.old", "hand.damaged"]: DirAccess.remove_absolute(TO + "." + file)
 	var scene: Node3D = load("res://main.tscn").instantiate()
+	scene.saves = TO
 	root.add_child(scene)
 	await process_frame
 	scene.set_process(false)
 	var part = scene.parts.driving
+	var driver = scene.ride.driver
+	scene.clock.held = true
 	var good := true
 	var want := func(ok: bool, what: String) -> void:
 		if not ok:
 			good = false
 			print("FAIL ", what)
-	part.hands = {KEY_0: true}
+	scene.hands = {"move": Vector2.ZERO}
 	part.start()
 	part.go(3)
 	for i in 600: scene.advance(1.0 / 30)
 	scene.hour = 17.5
-	part.seat = "driver"
-	var at: Vector3 = part.driver.pose.origin
-	part.save_trip(TO)
+	part.sit("seat")
+	var at: Vector3 = driver.pose.origin
+	scene.act("save")
 	part.start()
 	scene.hour = 9.0
-	part.seat = "hood"
+	part.sit("bonnet")
 	part.destination = 0
-	want.call(part.load_trip(TO), "it loads")
-	want.call(part.driver.pose.origin.distance_to(at) < 0.5 and scene.hour == 17.5 and part.seat == "driver" and part.destination == 3, "car, hour, seat and destination are back")
-	want.call(part.driver.driving_itself(), "and it goes on by itself")
+	scene.act("load")
+	want.call(driver.pose.origin.distance_to(at) < 0.5 and scene.hour == 17.5 and part.seat() == "seat" and part.destination == 3, "car, hour, seat and destination are back")
+	want.call(driver.driving_itself(), "and it goes on by itself")
 	for i in 90: scene.advance(1.0 / 30)
-	want.call(part.driver.pose.origin.distance_to(at) > 3.0, "it moves on: %.1f m" % part.driver.pose.origin.distance_to(at))
-	part.driver.release()
-	part.driver.drive.stop()
-	part.press(KEY_F)
+	want.call(driver.pose.origin.distance_to(at) > 3.0, "it moves on: %.1f m" % driver.pose.origin.distance_to(at))
+	driver.release()
+	driver.drive.stop()
+	scene.act("leave")
 	for i in 90: scene.advance(1.0 / 30)
-	want.call(not part.at_wheel, "out of the car")
+	want.call(scene.state() == "foot", "out of the car")
 	var feet: Vector3 = scene.walker.body
-	part.save_trip(TO)
+	scene.act("save")
 	part.start()
-	want.call(part.load_trip(TO) and not part.at_wheel and scene.walker.body.distance_to(feet) < 0.3, "on foot again where one stood")
-	for broken in ["", "{", "[1, 2]", "{\"version\": 1}", "{\"version\": 9, \"car\": [0, 0, 0], \"feet\": [0, 0, 0]}"]:
-		FileAccess.open(TO, FileAccess.WRITE).store_string(broken)
-		at = part.driver.pose.origin
-		want.call(not part.load_trip(TO) and part.driver.pose.origin == at, "a broken one is refused: " + broken)
-	DirAccess.remove_absolute(TO)
+	scene.act("load")
+	want.call(scene.state() == "foot" and scene.walker.body.distance_to(feet) < 0.3, "on foot again where one stood")
+	for broken in ["", "{", "ATUMKEEPxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"]:
+		for file in [TO + ".hand", TO + ".hand.old"]: FileAccess.open(file, FileAccess.WRITE).store_string(broken)
+		at = driver.pose.origin
+		scene.act("load")
+		want.call(driver.pose.origin == at, "a broken one is refused: " + broken)
+	# The first days kept JSON.
+	var kept := FileAccess.get_file_as_string(scene.OLD_SAVE) if FileAccess.file_exists(scene.OLD_SAVE) else ""
+	FileAccess.open(scene.OLD_SAVE, FileAccess.WRITE).store_string(JSON.stringify({"version": 1, "car": [-162.0, 90.0, 0.5], "at_wheel": true, "feet": [0, 0, 0], "yaw": 0.2, "hour": 7.5, "seat": "hood", "to": "vinuni", "itself": false, "lamps": 1}))
+	scene.restore(scene.older())
+	want.call(scene.hour == 7.5 and part.seat() == "bonnet" and part.data.destinations[part.destination].id == "vinuni" and part.lamps == 1 and scene.state() == "car", "an old save too")
+	FileAccess.open(scene.OLD_SAVE, FileAccess.WRITE).store_string("[1, 2]")
+	want.call(scene.older().is_empty(), "or nothing")
+	if kept: FileAccess.open(scene.OLD_SAVE, FileAccess.WRITE).store_string(kept)
+	else: DirAccess.remove_absolute(scene.OLD_SAVE)
 	if good: print("CONTINUE OK")
 	quit(0 if good else 1)

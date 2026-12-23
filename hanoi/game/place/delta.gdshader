@@ -3,6 +3,7 @@ render_mode world_vertex_coords, diffuse_lambert, shadows_disabled;
 // The plan of the town for sections that are not loaded, and beyond the map the fields of the Red River delta:
 // long narrow plots of one family each, in blocks between ditches.
 #include "res://addons/anka_world/vegetation/vegetation.gdshaderinc"
+#include "res://addons/anka_world/lighting/sky.gdshaderinc"
 uniform sampler2D land : filter_nearest, repeat_disable;
 uniform sampler2D near_ : filter_linear, repeat_disable;
 uniform vec4 town;
@@ -50,5 +51,6 @@ void fragment() {
 	ALBEDO = colour;
 	ROUGHNESS = 0.95;
 	SPECULAR = 0.2;
+	FOG = anka_distance((INV_VIEW_MATRIX * vec4(VERTEX, 0.0)).xyz, length(VERTEX));
 	NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
 }

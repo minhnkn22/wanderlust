@@ -1,6 +1,37 @@
 # Where the work stands
 
-- **Works:** Vinhomes Ocean Park from map data: 1,432 streets, 2,842 lanes, 5,839 buildings, lakes, sand, 3.3 by 2.5 km. `sh tools/town.sh` builds it, `game/main.gd` shows it and lets somebody walk.
-- **Being made:** the parts in `game/place/` (see the head of `game/main.gd`) and the VinFast cars in Atum World.
-- **Given back to Atum World:** maps from open buckets, heights from a raster with their error, a faster town builder, a look through each photograph's camera.
-- **Known to be wrong or missing:** 3,257 heights are estimates, 1,257 are guesses. Street widths are worked out from measured spacing, not surveyed. No lane counts from the map. 360 lanes are tighter than 2.2 m between buildings, mostly alleys in the villages.
+- **Works:** Vinhomes Ocean Park from map data, 3.3 by 2.5 km: streets, fronts, water, planting, furniture, people, traffic with taxis and buses, a car to get into that also drives to six places by itself. `sh tools/all.sh`
+  makes all of it from `sources/` (5 minutes 51 on a busy server).
+- **Whose code:** the place holds data and choices. Car, screen, traffic and its drawing, buses, sounds, keys, saves, photographs, clock and rain are Atum World's. `game/place/` is one short script for each kind of thing.
+- **Being made elsewhere:** the VinFast cars and scooters. As soon as `game/assets/cars/vinfast_*` or `game/assets/bikes/vinfast_*` has `body.glb.bin`, `far.glb.bin` and `sheet.json`, it drives here without a change. For the
+  player's own, `cabin.glb.bin` as well. Until then a Model Y stands in at the published size of each, which looks wrong for most of them, above all the short VF 3.
+
+## Measured, 23 December 2026, software renderer, 1280 x 720
+
+| Street view, 9:30 | Draws before, picture + shadows | Now | Of these the level ground, before | Now |
+| --- | --- | --- | --- | --- |
+| Sapphire | 1,467 + 1,298 | 558 + 700 | 923 + 573 | 21 + 13 |
+| Between the towers | 1,643 + 1,171 | 583 + 550 | 1,062 + 600 | 20 + 11 |
+| VinUni | 962 + 1,060 | 304 + 327 | 668 + 721 | 17 + 11 |
+| Hải Âu | 241 + 407 | 135 + 222 | 99 + 164 | 5 + 10 |
+
+What is left is mostly fronts (up to 237 + 399), plants and furniture. Shadows still draw 3.6 to 7.9 million triangles, nearly all of them fronts and plants: that is the next thing to bring down.
+No frame rate was ever measured on a real graphics card.
+
+## Air
+
+Sky, horizon and distance come from one description, `air` in `game/data/place.json`: depth 0.55, exponent 1.34, albedo 0.84, a layer of 800 m. One sees about six kilometres. The depth for December, the asymmetry and the
+height are estimates. Exponent and albedo are published for Hanoi. The sky was deep blue because the engine only guessed at light that haze scatters more than once, and had haze take as much from red as from blue. The
+distance was a fog that the ground part had added by itself. A grey card of 18 % in the sun shows as 129 of 255, 118 would be exact, and in the shade as 82, before 69.
+
+## Known to be wrong or missing
+
+- 3,257 heights are estimates, 1,241 are guesses. Street widths are worked out from measured spacing, not surveyed. No lane counts from the map.
+- Twenty outlines that a machine saw and that shut main streets were taken out (`tools/corrections.py`, `REMOVE`). Nobody looked at them in a photograph, so one or the other may be a real house. 338 lanes (360 before) are still tighter than
+  2.2 m between buildings, mostly alleys in the villages.
+- How many drive, which cars and how they are painted is chosen, not counted.
+- Number plates: sizes and colours are published, the lettering is Liberation Sans.
+- Rain wets level ground, glass and paint. Fronts, plants and furniture stay dry to look at.
+- Lamp posts, benches, signs and trunks stop feet and wheels. People on foot walk along the footways of the map and do not look out for them.
+- Light at dusk and dawn through such haze was not compared with anything. The glow of a city in its own haze at night is missing: the sky is as black as over the country.
+- None of the pictures was compared with a photograph of the place: no openly licensed one has arrived yet.

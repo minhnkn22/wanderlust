@@ -28,4 +28,15 @@ Packed by `tools/green_scans.sh`. The colours on screen are not the scans' own: 
 | Grass004 (lawn), Ground037 (weeds), Ground080 (trodden sand), Rocks023 (stone banks), Bark007 and Bark012 (stems), stand-ins | ambientCG, Lennart Demes | https://ambientcg.com/a/Grass004 and so on | CC0 1.0 | 2026-12-23 | d7d3f08e…, defa9f88…, 7b8593f6…, e6d52538…, eaa1e1bc…, 8514e883… |
 | LeafSet022, LeafSet024, Foliage006: the leaves of every plant, stand-ins for the real species | ambientCG, Lennart Demes | https://ambientcg.com/a/LeafSet022 and so on | CC0 1.0 | 2026-12-23 | b2bb1712…, 5038f0df…, e842382a… |
 | Crossings, lights, stops, chargers, gates, benches, poles (`sources/ocean-park/points.json`) | OpenStreetMap contributors, in the Overture Maps edition 2026-12-16.0 | https://overturemaps.org | ODbL 1.0 | 2026-12-23 | |
-| Letters on signs: Liberation Sans Bold | Red Hat, Inc. | https://github.com/liberationfonts | SIL OFL 1.1 | 2026-12-23 | |
+| Letters on signs and number plates: Liberation Sans Bold | Red Hat, Inc. | https://github.com/liberationfonts | SIL OFL 1.1 | 2026-12-23 | |
+
+## Cars, people and sounds
+
+| What | Maker | Address | Licence | Use |
+| --- | --- | --- | --- | --- |
+| The player's car until the VF 7 is there, and the shape of most other cars: Model Y Performance | Atum World, measured in photographs named in its `CREDITS.md` | https://github.com/anka-ventures-labs/atum-world | see `game/assets/cars/model_y/CREDITS.md` | stand-in |
+| Volvo S90, Defender 110, Wrangler JK in the traffic | named in the `CREDITS.md` of each, and in the game beside the list of keys | https://github.com/anka-ventures-labs/atum-world | CC BY 4.0 | as they are, few |
+| Bus and scooter | `tools/stand_ins.py`, invented shapes at published sizes | | own | stand-in |
+| Number plates | `sources/plates/`. Sizes and colours from Circular 79/2024. All numbers are invented, in series that are not given out | | own | published sizes, estimated lettering |
+| People | see `game/assets/people/CREDITS.md` | | | stand-in |
+| Sounds | see `game/assets/sounds/everyday/CREDITS.md`. None was recorded in Hanoi | | CC0 1.0 | stand-in |

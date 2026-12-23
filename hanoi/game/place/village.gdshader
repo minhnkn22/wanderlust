@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode diffuse_lambert, shadows_disabled;
 // A far house: painted front, bare sides, dark windows in rows, a roof of its own colour. Never seen from nearer than 300 m.
+#include "res://addons/anka_world/lighting/sky.gdshaderinc"
 varying vec3 at;
 varying vec3 size;
 varying vec3 face;
@@ -19,4 +20,5 @@ void fragment() {
 	} else wall = mix(wall, vec3(0.3, 0.27, 0.24), 0.6);
 	ALBEDO = wall;
 	ROUGHNESS = 0.9;
+	FOG = anka_distance((INV_VIEW_MATRIX * vec4(VERTEX, 0.0)).xyz, length(VERTEX));
 }

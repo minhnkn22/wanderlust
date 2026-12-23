@@ -17,12 +17,12 @@ func run() -> void:
 	var part = scene.parts.driving
 	var life = scene.parts.life
 	var good := true
-	part.hands = {KEY_0: true}
+	scene.hands = {"move": Vector2.ZERO}
 	part.start()
 	const DT := 1.0 / 20
 	# The player's car is left out of town, so that what waits here waits for the town.
 	part.put(Vector3(1316, 0, 880), Vector3(0, 0, 1))
-	part.press(KEY_F)
+	scene.act("leave")
 	for i in 60: scene.advance(DT)
 	for spot in [Vector3(-470, 0, 30), Vector3(900, 0, 40)]:
 		# On a pavement: whoever stands in the street is waited for.
@@ -45,17 +45,16 @@ func run() -> void:
 		var run_over := {}
 		var served := 0
 		var walked := 0.0
-		var next: Array = life.buses.map(func(b): return b.next)
+		var next: Array = life.buses.all.map(func(b): return b.next)
 		var been := {}
 		for i in int(minutes * 30.0 / DT):
-			life.think(DT, eye)
-			scene.traffic.step(DT, scene.on_the_road())
+			scene.think(DT)
 			for one in life.strollers.people: walked += one.speed * DT
 			if i % 20: continue
-			for k in life.buses.size():
-				if life.buses[k].next != next[k]:
+			for k in life.buses.all.size():
+				if life.buses.all[k].next != next[k]:
 					served += 1
-					next[k] = life.buses[k].next
+					next[k] = life.buses.all[k].next
 			var all: Array = scene.traffic.vehicles.filter(func(v): return not v.away)
 			for v in all:
 				seen += 1
