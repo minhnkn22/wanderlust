@@ -93,6 +93,7 @@ and the starter runs with all of it on made-up and real maps.
 | The Model Y, its recipe, cabin and scans | `assets/cars/model_y`, `recipes/cars/model_y` | Uses them, pinned in `godot/vehicles/model_y` |
 | The other cars on the road, and the tool that takes in an open model | `assets/cars`, `streets/fleet.gd`, `tools/vehicles/adopt.py` | Uses them through `fleet.show_rows`. Its own shapes and lamp shader are gone |
 | Petrol pump, charging post, and a cable that hangs and lies | `assets/forecourt`, `props/fixture.gd`, `props/cable.gd` | Uses them, pinned in `godot/fixtures`. What stands where and what it costs is in `godot/regions/malibu_forecourt` |
+| Boulders, and the tools that find them in a laser survey | `assets/stones/boulders`, `stones/stones.gd`, `tools/measuring`, `tools/scan_model.py` | Uses them, pinned in `godot/fixtures/boulders`. Outlines and measured rows are in `godot/regions/malibu_boulders` |
 | Mirrors, lamps, wipers, rain on the glass | `vehicles/` | Uses them. Its own copies are gone |
 | Photographs | `interface/photo.gd` | Uses it |
 | The rhythm of steps | `walking/stride.gd` | Uses it. Its own copy is gone |

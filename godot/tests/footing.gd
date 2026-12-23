@@ -4,7 +4,7 @@ extends SceneTree
 # the highest drawn surface under it: never below it, never hovering.
 const Road = preload("res://road.gd")
 const SECTIONS := ["r53", "r61"]
-const SKIP := ["canopy", "glass", "coastalRock"]
+const SKIP := ["canopy", "glass"]
 var tris := {}
 
 

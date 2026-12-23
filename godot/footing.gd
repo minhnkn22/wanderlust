@@ -14,7 +14,7 @@ const STEP := 0.5 # metres of station per row
 const PITCH := 0.05 # metres of lateral per column
 const SOLE := [-0.1, 0.0, 0.1] # a shoe bridges expansion joints
 const REACH := 9.5 # metres either side of the centreline
-const SKIP := ["canopy", "glass", "coastalRock"]
+const SKIP := ["canopy", "glass"]
 
 var buckets := {}
 var want := {}

@@ -26,6 +26,7 @@ const Surroundings := preload("res://addons/anka_world/vehicles/surroundings.gd"
 var surroundings: ReflectionProbe
 var apartment := preload("home_view.gd").new()
 var forecourt := preload("forecourt.gd").new()
+var boulders := preload("boulders.gd").new()
 # Pier benches, lamps and boats. Absent in builds without their data.
 var waterfront
 var tracks := preload("sand_tracks.gd").new()
@@ -155,6 +156,10 @@ func sync_world(dt,instant):
 	var eye = game.camera.global_position
 	var cut: bool = instant or eye.distance_to(last_eye)>150.
 	scenery.stream(eye,cut)
+	if not boulders.is_inside_tree():
+		# They lie on the ground that this has just brought.
+		add_child(boulders)
+		boulders.setup(scenery)
 	apartment.sync(game,dt,cut)
 	last_eye = eye
 	# F commits the destination immediately, but the camera stays at
@@ -173,6 +178,7 @@ func sync_world(dt,instant):
 	veil.color.a = smoothstep(0.0, 1.0, maxf(game.recovery.veil, opening))
 	lead.update_lead(game, scenery.bodywork.sheet, forecourt, dt, cut)
 	forecourt.sync(scenery.night, game.rain, lead.post)
+	boulders.weather(game.rain)
 	pacific.sound.shelter = game.road.shelter.amount(eye)
 	pacific.sound.cabin = in_cabin
 	pacific.room(in_cabin)

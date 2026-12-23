@@ -24,7 +24,6 @@ try {
       /\/(?:cab)?map\d+\.(?:webp|png)\.bin$/.test(p) ||
       p.endsWith('r53.glb.bin') ||
       p.endsWith('r61.glb.bin') ||
-      /\/coast_rocks_02(_n)?\.webp\.bin$/.test(p) ||
       p.endsWith('-91_-21.glb.bin') ||
       p.endsWith('white_stucco.webp.bin') ||
       p.endsWith('white_stucco_nor_gl.webp.bin') ||
@@ -82,6 +81,7 @@ try {
     ['vehicle_lights'],
     ['road_cars', '--capture-trial'],
     ['forecourt', '--capture-trial'],
+    ['boulders', '--capture-trial'],
     ['openings'],
     ['anka_architecture'],
     ['buildings', '--expect-records'],
@@ -115,7 +115,7 @@ try {
     ['anka_dusk'],
     ['visual_light'],
     ['visual_light', '--economy'],
-    ['materials', '--expect-scans', '--expect-rocks'],
+    ['materials', '--expect-scans'],
     ['handling'],
     ['tyres'],
     ['coachwork'],
@@ -165,7 +165,7 @@ try {
   const only = process.argv.includes('--only') && process.argv[process.argv.indexOf('--only') + 1]
   assert(!only || tests.some(([name]) => name === only), 'No test named ' + only)
   // These open the whole place, which the light copy above leaves out.
-  const whole = ['mirror_glass', 'road_cars', 'forecourt']
+  const whole = ['mirror_glass', 'road_cars', 'forecourt', 'boulders']
   // One failure must not hide the next.
   const failed = []
   for (const row of tests) {

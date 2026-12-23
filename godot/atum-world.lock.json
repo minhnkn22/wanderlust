@@ -1,7 +1,7 @@
 {
   "version": 1,
   "repository": "https://github.com/anka-ventures-labs/atum-world",
-  "commit": "454f005e33a26ecb8c7d5d6b9ac88020a7aa1c80",
+  "commit": "a4c3359b43fc197ab644878753f47c8749a5ec51",
   "files": {
     "LICENSE": "693b30ae48cc496bb0aad257c682c837f78240f8cc145eae2d40f2b8d759d7a2",
     "architecture/README.md": "2d593d3f0dc3b3b43c9274bbcc13c77003d8f347d41879d0df9d75fdd6cc0a5a",
@@ -108,6 +108,9 @@
     "shore/strand.gd": "497ee2661b2bfbdc9505d521344603b62e9e90e7be07f69bc745909697557562",
     "shore/strand.gdshader": "3aee63565d4c5ddb20264e9064e3606c1ca05d58b190a987c6894381d500bcb9",
     "shore/wrack_plate.gdshader": "c399c9d91a625a0f2be663296a1e967105c13d1ea2af826484d8c09645b8f94b",
+    "stones/README.md": "634b8482ce1fafe56e59c6c1c17ac947e6dc2c37eabf6a0666740e381ed6d525",
+    "stones/stone.gdshader": "a1f01e4bc31633447ce02fab10462032384f5bf8a7d6f40b0ce3adfd2921da8a",
+    "stones/stones.gd": "4ecf1fbf5e07e2b63fd7cc9c9984923e55b37126b9b00d6cbc06de642e7fd3b1",
     "streets/README.md": "c939e1490ffb3dd9341151ab099f62de303ae21ec59143771e39ebe7c8fb530e",
     "streets/dash.gd": "61048f330957bbce71f677666b0339c316ed8ce9bb6145830739d54d889b40c1",
     "streets/driver.gd": "9e210a62f4b1106161d09b622de06c56c978df7510366ecd79d5c602f5b0a7bd",
@@ -261,6 +264,22 @@
       "m09/person.webp.bin": "27db14e699dba4273ea0e3dcb6710ae2df6f45e96e95db0f91a9fb85f7092c23",
       "m12/person.glb.bin": "4f0bf081439ba9987a5faa5659955cb106b95d6279aa24f7ddb91d5ea5eae79d",
       "m12/person.webp.bin": "b12d8c23904b73952960b181ec69c502c240585920523105a436a47b6939a7f6"
+    },
+    "assets/stones/boulders": {
+      "CREDITS.md": "de9be4051b908eefdca3af5f27c7dd84df9840fa3b367917c36889d1d41df916",
+      "README.md": "bac5077d274daae59dadbfccaa96571b811260e26d120d19e39d83298a5bdfda",
+      "body.glb.bin": "4252cde354d7de8721ce121079a2457202f8ce5fb28bde0b0124ea4671a2726f",
+      "boulder_01.webp.bin": "a85be039cf18c8ea08f3a9db7169a77fe7bf177f7c12a241776aa79f67954e46",
+      "boulder_01_relief.jpg.bin": "fec30b5e8136f032bfd2f48afda4519546a6a7e4f17b77efb6f73180ecccc0ce",
+      "namaqualand_boulder_03.webp.bin": "15f7b6eff2bf7bb49cff76efb02b72b62687cebc778fdef0a2e1a264b3596df6",
+      "namaqualand_boulder_03_relief.jpg.bin": "f1b74d3da62b240d6fd441c3bf9255856225cc15919f8740f00045beaf0dcd6c",
+      "namaqualand_boulder_04.webp.bin": "5b73d26f9fc5811724cfd08fa30cbe56d63e55f341a675fc4e5ed825cb95aa60",
+      "namaqualand_boulder_04_relief.jpg.bin": "d07216445a99fd82596b4bd91b38e0dd7c361ed52086da9c935e06e2ec35c3b8",
+      "namaqualand_boulder_05.webp.bin": "e1ea23d0f251f3b64750af32dcf85f9ebb2bbe6f7d4d96d1dbd355b52479362d",
+      "namaqualand_boulder_05_relief.jpg.bin": "feb9091872b7348af003df8b1083a675b16ad7dfa342b06145237ad609d1794b",
+      "namaqualand_boulder_06.webp.bin": "2b6760dc5a59042bfb7100b49cfd78cf0fd819b8ba4eb25e5a23bc7dca45863c",
+      "namaqualand_boulder_06_relief.jpg.bin": "9fe723c36455de65a81b1a12dd9ab79e14fe21fb7cc7eaaa60b5bddc8c6ee2cc",
+      "sheet.json": "96d74e617fed29bf3121bff491357f51eced53421429cee96dcaf7edad6eccd5"
     }
   }
 }

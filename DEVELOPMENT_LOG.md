@@ -1,4 +1,12 @@
 # Wanderlust development log
+## Boulders where they really lie · 24 December 2026
+
+Branch feat/boulders. One stretched scan of a reef lay every sixty metres along the water. An aerial photograph showed clean sand there, and a bank of boulders beside the pier that the game did not have. Now [736 stones](docs/godot-boulders.md) lie where a public laser survey found them. [Evidence](records/runs/engines/boulders/README.md).
+
+Reused: Poly Haven's CC0 scans, the engine's thinning, and its field that shades the ground. New there: a reader for laser surveys, a tool that finds and measures single stones, one that packs scanned models, five boulders and `stones.gd` that lays them. Left here: the outlines, the measured rows, the tones, the sea's height. Gone here: the reefs in the bake, their material, its light, its tests and the script that upgraded an old cache.
+
+Faults found by looking and by invented ground: stones measured a third too wide, a heap that came apart when that was fixed, one scan that was black in the sun because its shading picture belongs to another layout, and stones that stood on the ground where they could not be drawn out enough. The first version cost 5 ms while the renderer's own clock said nearly nothing.
+
 ## Real pumps and charging posts · 24 December 2026
 
 Branch feat/forecourt. The station's pumps and chargers were coloured boxes and the charging cable ran through the air. Now they are [built from measured photographs](docs/godot-forecourt.md), the cable hangs, lies and ends in the car's own port, and the canopy is lit at night. [Evidence](records/runs/engines/forecourt/README.md).

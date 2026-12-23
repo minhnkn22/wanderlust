@@ -27,6 +27,7 @@ export const parts = {
   'assets/forecourt/charging_post': 'fixtures/charging_post',
   'assets/forecourt/fuel_dispenser': 'fixtures/fuel_dispenser',
   'assets/people/rocketbox': 'drivers',
+  'assets/stones/boulders': 'fixtures/boulders',
 }
 const addon = 'addons/anka_world'
 const lock = join(here, 'atum-world.lock.json')
