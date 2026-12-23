@@ -83,6 +83,9 @@ func run():
 		with.sort()
 		bare.sort()
 		print("%s with 12 cars %.2f ms, with none %.2f ms, %d calls and %d triangles with them" % [view, (with[1] + with[2]) / 2, (bare[1] + bare[2]) / 2, seen[0], seen[1]])
+	if "road_cars" not in scene:
+		quit()
+		return
 	# Wheels, springs and lamps of all twelve, once a frame.
 	var step := 1 / 60.0
 	var spent := 0

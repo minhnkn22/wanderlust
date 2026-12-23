@@ -35,5 +35,8 @@ Astra (gpt-6.3-astra) read both repositories. It held back the engine for credit
 game with remarks. Fixed since, each with a test: a loaded save taken for a drive at 2,216 m/s, bodies out of the middle of their room, shared numbers for cars named with words, a tail lens with
 both ends in one piece, and model files read without checks.
 
-After the fixes the native suite passed in all four parts. Fourteen of the fifteen fixed views differ from those before by less than 0.5 of 255 on average. The fifteenth, Carbon Beach, differs by 1.2, all of it in the
-moving water.
+A second look at the fixes let the engine through and held back the game: the screen names NOTICES.txt for the links, and players could not open the one inside the app. It lies beside the app in the ZIP
+now. A save from a moment ago still jolted the cars, a number could be worn twice when one car replaced another, and three kinds of damaged model files were still read. All fixed with tests.
+
+After the fixes the native suite passed in all four parts. Fourteen of the fifteen fixed views differ from those before by less than 0.5 of 255 on average. The fifteenth, Carbon Beach, differs by 1.2, nearly all in the
+moving water and the rest in boats and leaves.

@@ -1,7 +1,7 @@
 # Wanderlust · Project state
 ## Real cars on the road · 23 December 2026
 
-Branch feat/road-cars, with Atum World's feat/adopted-cars. The other cars on the highway are [six real ones](docs/godot-traffic.md#the-cars--23-december-2026) in place of one hand-made shape. Five are models that their authors share, taken in by a new tool of Atum World's, so any place can have them. [Evidence](records/runs/engines/road-cars/README.md).
+Atum World's side landed with #29. The other cars on the highway are [six real ones](docs/godot-traffic.md#the-cars--23-december-2026) in place of one hand-made shape. Five are models that their authors share, taken in by a new tool of Atum World's, so any place can have them. [Evidence](records/runs/engines/road-cars/README.md).
 
 Next: the flaws listed under [the car](docs/godot-car.md#still-wrong), scanned small props, mouths and expression, and the remaining browser activities. The app on the MacBook is still 0.4.0, without these cars.
 

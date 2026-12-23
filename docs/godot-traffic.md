@@ -63,7 +63,7 @@ choice and not a count.
 
 - The cars, their drawing and their recipes are Atum World's: `assets/cars`, `streets/fleet.gd` and `tools/vehicles/adopt.py`. Wheels roll and steer, bodies ride on springs, indicators, brake lamps,
   headlamps and tail lamps are the car's own, and older cars show no lamps by day.
-- Authors shared the five under CC BY 4.0. Their names stand under the key list (`?`), in [DATA.md](../DATA.md) and in the app's NOTICES.txt.
+- Authors shared the five under CC BY 4.0. Their names stand under the key list (`?`), in [DATA.md](../DATA.md) and, with every address, in NOTICES.txt beside the app in the ZIP. Pass both on together.
 - Every car is within 5% of the published length, width and height of the real one.
 - `flow.gd` still keeps one size for all, 4.80 by 2.04 m. Each body stands with its middle in that room, though its axles are not in the middle: a Defender's tail reaches 63 cm farther than its nose. The Volvo is
   5.00 m long and may overlap by 10 cm at each end when it is shoved. `road_cars` measures the drawn bodies and fails if one reaches farther.

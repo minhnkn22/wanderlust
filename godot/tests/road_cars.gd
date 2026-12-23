@@ -1,9 +1,9 @@
 extends SceneTree
 # The cars that main.gd puts on the road, as flow.gd moves them: every slot has one, on its wheels, facing its way, with its own lamps.
-const Game = preload("../malibu/game.gd")
+const Game = preload("res://game.gd")
 const Fleet = preload("res://addons/anka_world/streets/fleet.gd")
 # flow.gd keeps this much room round the middle of every car.
-const HALF := preload("../malibu/flow.gd").HALF
+const HALF := preload("res://flow.gd").HALF
 
 
 var failed := false
@@ -17,6 +17,41 @@ func check(good: bool, what: String):
 	if good: return
 	push_error(what)
 	failed = true
+
+
+# The whole game reads a trip that it saved a moment ago. The cars go back less far than they could have driven, and drive on.
+func rewind():
+	var scene = load("res://main.tscn").instantiate()
+	root.add_child(scene)
+	scene.set_process(false)
+	var g = scene.game
+	g.set_process(false)
+	scene.road_cars.reach = 1e6
+	g.capture = false
+	g.autosave = false
+	g.save_base = "user://road-cars-%d" % OS.get_process_id()
+	g.preset(3)
+	g.flow.density = 2
+	g.flow.place(g)
+	var step := func():
+		g.step(0.05)
+		scene.road_cars.show_rows(scene.on_the_road(), 0.05, 0.05, g.camera, {"daylight": 1.0})
+	for i in 40: step.call()
+	check(g.save_trip(), "saved")
+	step.call()
+	check(g.load_trip(), "read again")
+	step.call()
+	var near := 0
+	for i in g.traffic.size():
+		var car = scene.road_cars.cars.get(i)
+		if car == null or not car.visible: continue
+		near += 1
+		var v: float = g.flow.actors[i].v
+		check(absf(car.speed - v) < 1.0 and absf(car.springs.pitch) < 0.006, "car %d takes the save for %.1f m/s instead of %.1f, pitch %.4f" % [i, car.speed, v, car.springs.pitch])
+	check(near == g.traffic.size(), "only %d cars to look at" % near)
+	DirAccess.remove_absolute(g.save_base + ".manual")
+	scene.queue_free()
+	await process_frame
 
 
 func run():
@@ -69,5 +104,8 @@ func run():
 	check(worst > 0.05 and worst < 0.13, "a car reaches %.2f m out of its room" % worst)
 	check(numbers.size() == kinds.size(), "no two cars have the same number")
 	check(cars.credits().count("CC BY") >= 5, "their makers are named")
+	cars.free()
+	g.free()
+	await rewind()
 	if not failed: print("ROAD CARS OK, %d of %d kinds, at most %.2f m out of their room" % [kinds.size(), kinds.map(func(row): return row.car).reduce(func(out, x): return out if x in out else out + [x], []).size(), worst])
 	quit(1 if failed else 0)

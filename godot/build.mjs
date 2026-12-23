@@ -236,5 +236,9 @@ if (process.env.MAC_EXPORT === '1') {
       stdio: 'inherit',
     })
   godot('--import')
-  godot('--export-release', 'macOS', join(root, 'MalibuOne.zip'))
+  const zip = join(root, 'MalibuOne.zip')
+  godot('--export-release', 'macOS', zip)
+  // The game names this file for its credits, and nobody can open the one inside the app.
+  execFileSync('zip', ['-jq', zip, join(root, 'NOTICES.txt')])
+  assert.match(execFileSync('unzip', ['-Z1', zip], { encoding: 'utf8' }), /^NOTICES\.txt$/m)
 }

@@ -114,7 +114,8 @@ func _ready():
 	var plates: Dictionary = road_cars.plates("res://data")
 	var kinds: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/malibu_traffic.json")).cars
 	road_cars.dress(kinds.map(func(row): return {"folder": "res://data/cars/" + row.car, "paints": [row.pigment]}.merged(plates)), on_the_road())
-	game.hud.thanks.text = "Cars on the road: %s. Links and all other credits are in NOTICES.txt" % road_cars.credits(false).replace("\n", "  ·  ")
+	game.resumed.connect(road_cars.settle)
+	game.hud.thanks.text = "Cars on the road: %s. Links and all other credits are in NOTICES.txt, which came with the game" % road_cars.credits(false).replace("\n", "  ·  ")
 	if ResourceLoader.exists("res://people.gd"):
 		people = load("res://people.gd").new()
 		add_child(people)
@@ -133,6 +134,7 @@ func _unhandled_key_input(event):
 		KEY_N:
 			game.flow.density = (game.flow.density+1)%3
 			game.flow.place(game)
+			road_cars.settle()
 
 func _process(delta):
 	drawn += 1

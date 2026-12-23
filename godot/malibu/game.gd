@@ -127,6 +127,8 @@ const LAMPS := ["Auto", "On", "Off"]
 var lamp_mode := 0
 var guide := false
 signal photographed
+# A saved trip was read: everything stands where it was then.
+signal resumed
 # Something was used with E: a counter, a shelf, a switch.
 signal used(choice: String)
 var charging := false
@@ -1598,6 +1600,7 @@ func load_trip(slot := "manual") -> bool:
 	flow.driver = state.get("driver", {})
 	flow.density = state.density
 	flow.place(self)
+	resumed.emit()
 	save_timer = 0
 	paused = false
 	refresh()
