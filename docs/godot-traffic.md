@@ -69,6 +69,17 @@ choice and not a count.
   5.00 m long and may overlap by 10 cm at each end when it is shoved. `road_cars` measures the drawn bodies and fails if one reaches farther.
 - After loading a save or a long frame, a car drives on at its speed. Its wheels and brake lamps do not take the jump for driving.
 - Each has its own number, drawn by Atum World's `plates.py` from [malibu_plates.json](../godot/regions/malibu_plates.json) in a pattern that California does not issue.
-- Nobody sits in them. Their glass is dark.
+- Since 24 December [somebody drives each of them](#people-at-the-wheel--24-december-2026).
 
 To add one: put it into Atum World as its [guide](https://github.com/anka-ventures-labs/atum-world/blob/main/tools/vehicles/README.md) says, name its folder in `godot/engine.mjs`, and give it a slot.
+
+## People at the wheel · 24 December 2026
+
+Nine people of Microsoft Rocketbox (MIT) drive the twelve cars. One sees them through the windscreen and the front windows, up to 80 m away. Their heads follow the bend and glance at the door mirror every
+seven seconds. The rear windows of the Volvo, the Porsche and the Model Y stay dark, as tinted glass does.
+
+- All of it is Atum World's: `assets/people/rocketbox`, `people/seated.gd`, `tools/people/seat.py` and the `driver` of `vehicles/car.gd`. Here only `malibu_traffic.json` says who drives what. Nobody drives who also
+  walks about in Malibu, and nobody drives two cars in a row. `road_cars` checks both.
+- With all twelve in view they cost [about 0.3 ms a frame or less](../records/runs/engines/drivers/README.md#cost) on the M2 mini, and 3 MB.
+- They look the way people in traffic do, not like the cast: no blinking, no speech, and the hands keep still on the wheel.
+- The notice that the MIT licence asks for is in NOTICES.txt.

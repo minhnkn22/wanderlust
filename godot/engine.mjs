@@ -24,6 +24,7 @@ const parts = {
   'assets/cars/volvo_s90': 'vehicles/volvo_s90',
   'assets/cars/vw_t1': 'vehicles/vw_t1',
   'assets/cars/wrangler_jk': 'vehicles/wrangler_jk',
+  'assets/people/rocketbox': 'drivers',
 }
 const addon = 'addons/anka_world'
 const lock = join(here, 'atum-world.lock.json')

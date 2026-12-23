@@ -40,6 +40,7 @@ try {
       p.endsWith('malibu_traffic.json') ||
       /\/plates\.(?:json|png\.bin)$/.test(p) ||
       p.includes('/data/cars') ||
+      p.includes('/data/drivers') ||
       p.endsWith('plate.png.bin') ||
       p.endsWith('.scan.bin') ||
       p.includes('/beach') ||
