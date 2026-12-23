@@ -98,6 +98,19 @@
       "edge": 0.52
     }
   ],
+  "entry": {
+    "note": "Driver side opening in car metres, measured on the exported exterior mesh. grip and tow lie on the ledge under the side glass. rail is the underside of the roof at the door edge as [z, y].",
+    "seat": [-0.394, 0.083],
+    "handle": [-0.94, 0.88, 0.075],
+    "grip": [-0.822, 0.972, -0.37],
+    "tow": [-0.822, 0.972, 0.08],
+    "elbow": [-0.52, 0.95, 0.08],
+    "sill": { "outer": -0.9, "inner": -0.66, "top": 0.385 },
+    "railX": -0.8,
+    "rail": [[-0.6, 1.39], [-0.4, 1.46], [-0.2, 1.51], [0, 1.53], [0.15, 1.54], [0.25, 1.46]],
+    "pillar": 0.25,
+    "cup": [0, 0.793, -0.204]
+  },
   "chargePort": {
     "socket": [
       -0.979,

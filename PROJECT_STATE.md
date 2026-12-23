@@ -1,4 +1,12 @@
 # Wanderlust · Project state
+## First playtest of the coast · 23 December 2026
+
+Landed through #57, with Atum World #13. Everything the owner listed after playing 0.3.1 is [answered here](docs/godot-playtest.md): sky, sea, boats, benches, boarding, cabin, steering, café camera and the missing controls. [Evidence](records/runs/engines/playtest/README.md).
+
+Reviewed, fixed and [packaged as 0.3.2](records/runs/engines/playtest/README.md#the-package), which is on the MacBook in place of 0.3.1. The owner's saved trip loads in it.
+
+Next: the owner plays 0.3.2, then sound recorded on location, the car's outside, mouths and expression, and the remaining browser activities (surfing, fishing, bicycle, meals, roadbook).
+
 ## Sharp picture on Retina, and a new MacBook build · 23 December 2026
 
 Branch feat/sharp-picture, stacked on feat/people. The Mac app had drawn one pixel for every four on a Retina screen. It now [fills the panel](docs/godot-sharp-picture.md) with MetalFX for an additional 1.8 to 3.5 ms in four full-quality views, through Atum World's new `display/` module. M3 0.3.1 with the café light, people and this work is installed on the MacBook beside M2. [Evidence](records/runs/engines/sharp-picture/README.md).
@@ -10,8 +18,6 @@ Independent review found a mixed-display sizing and rendering regression. Atum W
 Edges, after the owner played 0.3.1: the upscaler had sharpened stair steps on rails and sea glitter. Full quality now uses 4x multisampling and SMAA, Economy 2x and SMAA, for 1 to 3 ms on the mini. Atum World's panel turns SMAA on by default. [Comparison](docs/godot-sharp-picture.md#smooth-edges). Hidden windows and people are merged on main.
 
 Driver's seat, investigation only: a frame averages 23 to 25 ms on the mini and [the tested mirror and cabin changes gave small or inconsistent savings](docs/godot-sharp-picture.md#where-the-drivers-seat-goes). An earlier note here blamed 8 ms on the sun in the mirrors. The timer had counted two frames as one. Atum World's new `lab/pace.gd` fixes that, the two affected tools use it, and the main Retina modes were measured again.
-
-Next: the owner plays 0.3.1, landing in order (#10, #54, hidden window, people, this). #10 and #54 wait for approval. No further feature branch should stack on these. Then checking rare long frames on an idle MacBook, then mouths and expressions.
 
 ## Skin, hair, eyes and aprons · 23 December 2026
 
@@ -201,7 +207,7 @@ The preceding local comparison was 9e52bd1. [Mirror tilt](docs/godot-mirror-dip.
 
 [Driver window](docs/godot-window.md) is in the separate Mac package at 718e0bf. J controls the glass and cabin audio, K rests the arm and Shift+L leans outside. L cycles time. Previous builds and the browser edition are unchanged.
 
-[Boarding](docs/godot-boarding.md) is in the separate native Mac build at eba33f5. Both drivers passed the shop and pier checks with regenerated clips. Earlier saves parked in tight spaces retain immediate entry if the handle is reachable. Saving during an animation resumes at the destination.
+[Boarding](docs/godot-boarding.md) is in the separate native Mac build at eba33f5. Both drivers passed the shop and pier checks with regenerated clips. Earlier saves parked in tight spaces retain immediate entry if the handle is reachable. Saving during an animation resumes at the destination. On branch t3/car-boarding-motion the motion is rebuilt on captured clips, with its own way in and way out. That version passes the native suite and is not packaged yet.
 
 The [second Mac comparison](records/runs/engines/native-parity/README.md) includes the [café handover](docs/godot-counter.md) and [passing and exit planning](docs/godot-traffic.md) with separate traffic regression vectors. Headless tests, Metal lamps and the [mapped wash comparison](docs/godot-shore.md) passed. The new app was tested separately on M2 and leaves the first package available.
 

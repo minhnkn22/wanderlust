@@ -2,7 +2,7 @@ extends SceneTree
 # Same time, lighting and car-relative eye for each direction and edition.
 # Run against a disposable generated project with -- --capture-trial <dir>.
 const DT := 1.0 / 60
-const FRAMES := [0, 8, 17, 27, 42, 58, 74, 90, 106, 123, 138, 149, 178]
+const EVERY := 14
 
 func _initialize():
 	run.call_deferred()
@@ -44,12 +44,13 @@ func run():
 			var start := 0
 			if direction == "in" and g.get("boarding"):
 				start = roundi((g.boarding.span + g.Boarding.ALIGN)/DT)
-			for i in range(-start,179):
+			var last := roundi((g.boarding.clip.duration + (0.0 if direction == "in" else g.Boarding.ALIGN))/DT) + 1
+			for i in range(-start,last+1):
 				if i > -start: g.step(DT)
 				g.refresh()
 				scene.scenery.animate(g,DT if i > -start else 0)
 				scene.people.update_people(g,DT if i > -start else 0)
-				if i not in FRAMES and i != -start and i != -55:
+				if (i < 0 or i % EVERY) and i != last and i != -start and i != -55:
 					continue
 				for view in ["play","side"]:
 					if view == "side":

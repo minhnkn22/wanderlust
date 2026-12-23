@@ -34,7 +34,7 @@ func tap(code: Key, physical_only := false):
 func board(enter: bool):
 	tap(KEY_F)
 	check(g.boarding != null and g.driving == enter, "Door transition")
-	for i in 300:
+	for i in 480:
 		if not g.boarding: break
 		g.step(1.0 / 60)
 	check(g.boarding == null and g.driving == enter, "Complete boarding")
@@ -62,7 +62,7 @@ func run():
 	tap(KEY_ESCAPE)
 	check(g.paused and g.music_paused and g.muted, "Independent pause and mute")
 	for label in ["Y Next", "U Pause", "[ ] Music volume", "N Traffic", "/ Wipers"]:
-		check(label in g.hud.hint.text, label)
+		check(label in g.hud.sheet.text, label)
 	check("Paused" in g.hud.trip.text and "muted" in g.hud.trip.text, "Text feedback")
 	tap(KEY_M)
 	tap(KEY_ESCAPE)
@@ -88,7 +88,7 @@ func run():
 		check(g.music_track == 2 and not g.music_paused, "Night Drive")
 		tap(KEY_U)
 		check(g.gear == "R" and g.wiper_mode == 1 and g.snapshot() == before, "Reverse instruments")
-		check("Reverse" in g.hud.hint.text, "Keep reverse prompt")
+		check("Back up" in g.hud.hint.text, "Keep reverse prompt")
 		board(false)
 		check(g.music_paused and g.music_track == 2 and g.music_volume == 0.96, "On foot")
 		tap(KEY_U)

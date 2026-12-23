@@ -139,11 +139,12 @@ export function wristAngles(f, h, fwd, across, sign, out = {}) {
 
 // Finger turns that close this hand on a round thing of `radius`, cached:
 // the hand always meets the surface the same way, whatever side it comes from.
-function wrap(me, radius, spread = 1, lean = 0) {
+// `along` lays the thumb up a rail instead of round it, as a driver rests it.
+function wrap(me, radius, spread = 1, lean = 0, along = false) {
   // The cylinder can run diagonally across the palm. Bucket the eased
   // angle to keep the cached finger poses bounded during a moving grasp.
   lean = Math.round(lean * 20) / 20
-  const id = Math.round(radius * 1000) + ':' + spread + ':' + lean
+  const id = Math.round(radius * 1000) + ':' + spread + ':' + lean + (along ? ':along' : '')
   if (me.wraps.has(id)) return me.wraps.get(id)
   // Joint offsets are in the model's own units; bring the rest to them.
   const k = 1 / me.scale
@@ -160,6 +161,10 @@ function wrap(me, radius, spread = 1, lean = 0) {
   }
   const turns = []
   for (const finger of me.fingers) {
+    if (finger.thumb && along) {
+      turns.push(...laid(me, finger, centre, line, radius, k))
+      continue
+    }
     let turned = new T.Quaternion(),
       joint = null,
       hinge = null
@@ -226,6 +231,39 @@ function wrap(me, radius, spread = 1, lean = 0) {
   }
   me.wraps.set(id, turns)
   return turns
+}
+
+// A thumb laid along a rail. Each joint sits its own thickness off the
+// surface, on the side the fingers do not close over, and the length left
+// over runs up the rail. Seen in photographs of hands at nine and three.
+const LAID = [[0.5, 0.0125], [1.2, 0.011], [1.5, 0.0095]]
+function laid(me, finger, centre, line, radius, k) {
+  // Round the rail from the palm toward the back of the hand's reach.
+  const low = me.normal.clone().negate()
+  low.addScaledVector(line, -low.dot(line)).normalize()
+  const front = me.fwd.clone().negate()
+  front.addScaledVector(line, -front.dot(line)).addScaledVector(low, -front.dot(low)).normalize()
+  let joint = finger.steps[0].offset.clone(),
+    turned = new T.Quaternion()
+  return finger.steps.map((step, i) => {
+    const base = turned.clone().multiply(step.rest)
+    const dir = step.reach.clone().applyQuaternion(base)
+    const [angle, skin] = LAID[i]
+    const off = (radius + skin * me.size) * k
+    const from = joint.clone().sub(centre)
+    const up = from.dot(line)
+    from.addScaledVector(line, -up)
+    const spot = low.clone().multiplyScalar(Math.cos(angle) * off).addScaledVector(front, Math.sin(angle) * off)
+    const across = spot.clone().sub(from)
+    const length = dir.length()
+    if (across.length() > length * 0.96) across.setLength(length * 0.96)
+    const to = across.addScaledVector(line, Math.sqrt(length * length - across.lengthSq())).normalize()
+    const now = new T.Quaternion().setFromUnitVectors(dir.normalize(), to).multiply(base)
+    const turn = turned.clone().invert().multiply(now)
+    joint = joint.clone().addScaledVector(to, length)
+    turned = now
+    return { bone: step.bone, turn }
+  })
 }
 
 // One finger bent at its joints by `angles`, in the hand's own space: the
@@ -587,7 +625,7 @@ export function grasp(me, target, weight = 1, dt = 0) {
   hand.quaternion.slerp(Ql.copy(Qf).invert().multiply(Qh), weight)
   // A laid hand keeps its fingers easy, as if over something very wide.
   for (const { bone, turn: q } of target.way?.turns ??
-    wrap(me, target.flat ? target.radius ?? 0.16 : target.radius, target.spread ?? 1, target.flat ? 0 : lean))
+    wrap(me, target.flat ? target.radius ?? 0.16 : target.radius, target.spread ?? 1, target.flat ? 0 : lean, target.along))
     bone.quaternion.slerp(q, weight * (target.closure ?? 1))
   const [pf, pa, pn] = target.way?.point ?? (target.tips ? me.tips : me.palm)
   return {

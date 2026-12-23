@@ -70,7 +70,7 @@ func run():
 		g.press(KEY_ESCAPE)
 		g.press(KEY_I)
 		g.hud.display(g)
-		check(g.mirror_dip and g.gear == "R" and "Tilt side mirrors" in g.hud.hint.text, "Pause")
+		check(g.mirror_dip and g.gear == "R" and "Tilt side mirrors" in g.hud.sheet.text, "Pause")
 		g.press(KEY_ESCAPE)
 		var before := g.snapshot()
 		g.press(KEY_I)

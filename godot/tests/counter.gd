@@ -21,6 +21,7 @@ func check(ok: bool, label: String):
 
 
 func sync(dt := 0.0):
+	g.camera_step = dt
 	g.refresh()
 	people.update_people(g, dt)
 
@@ -47,6 +48,7 @@ func restart(legacy := false):
 	if legacy:
 		state.erase("serve_time")
 		state.erase("pickup_time")
+		state.erase("serving")
 		var file := FileAccess.open(g.save_base + ".manual", FileAccess.WRITE)
 		file.store_var(state)
 		file.close()
@@ -55,6 +57,7 @@ func restart(legacy := false):
 	fresh()
 	check(g.load_trip(), "load")
 	sync()
+	if legacy: check(g.serving == "coffee", "older trips only ever held coffee")
 	var after := g.snapshot()
 	for field in state:
 		check(after[field] == state[field], "restore " + field)
@@ -113,7 +116,10 @@ func at_till():
 	g.preset(2)
 	for i in 205:
 		g.step(DT, 1)
-	sync()
+	# Stand a moment, as anyone reading the prompt does. The view settles.
+	for i in 30:
+		g.step(DT)
+		sync(DT)
 	check(g.interaction() == "order", "walk through the shop entrance")
 
 

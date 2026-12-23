@@ -15,7 +15,7 @@ const SAVED := [
 	"receipt", "order", "serve_time", "pickup_time", "sip_time", "charging", "charge_from",
 	"charge_left", "charge_duration", "yaw", "pitch", "view", "stand_at", "lift", "vertical",
 	"version", "car", "actors", "driver", "aperture", "window_rest", "wipers", "character", "home",
-	"density",
+	"density", "serving",
 ]
 var data: Dictionary
 var g: Game

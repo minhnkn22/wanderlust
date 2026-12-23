@@ -6,6 +6,8 @@ var g := Game.new()
 var people := People.new()
 var door := TriangleMesh.new()
 var roof := TriangleMesh.new()
+# The fixed side of the car behind the driver's door.
+var flank := TriangleMesh.new()
 var scenery := preload("res://scenery.gd").new()
 var driver_door: MeshInstance3D
 var failed := false
@@ -16,7 +18,7 @@ func _initialize():
 
 
 func check(ok: bool, label: String):
-	if not ok and not failed:
+	if not ok:
 		failed = true
 		push_error(label)
 
@@ -33,8 +35,18 @@ func geometry():
 	g.car.add_child(vehicle)
 	var panel := PackedVector3Array()
 	var glass := PackedVector3Array()
+	var side := PackedVector3Array()
 	for mesh in vehicle.find_children("*","MeshInstance3D",true,false):
 		var part = world.rig.get(str(mesh.name).get_slice("_",0))
+		var faces: PackedVector3Array = mesh.mesh.get_faces()
+		if not part or part.role != "door" or part.angle >= 0:
+			for i in range(0,faces.size(),3):
+				var a: Vector3 = mesh.transform*faces[i]
+				var b: Vector3 = mesh.transform*faces[i+1]
+				var c: Vector3 = mesh.transform*faces[i+2]
+				var mid := (a+b+c)/3
+				if mid.x < -0.8 and mid.z > 0.1 and mid.z < 1.3 and mid.y > 0.3 and mid.y < 1.3:
+					side.append_array([a,b,c])
 		if not part: continue
 		if part.role == "door" and part.angle < 0:
 			scenery.register_part(mesh)
@@ -42,7 +54,7 @@ func geometry():
 			panel.append_array(mesh.mesh.get_faces())
 		if part.role == "roof":
 			glass.append_array(mesh.mesh.get_faces())
-	assert(door.create_from_faces(panel) and roof.create_from_faces(glass))
+	assert(door.create_from_faces(panel) and roof.create_from_faces(glass) and flank.create_from_faces(side))
 
 
 func sync():
@@ -53,6 +65,40 @@ func sync():
 
 func joint(rig: Skeleton3D, part: String) -> Vector3:
 	return g.car.to_local(rig.to_global(rig.get_bone_global_pose(rig.find_bone("Bip01_"+part)).origin))
+
+
+# Weight-bearing shoes must not slide, the crown must clear the roof and
+# each working hand must be on the part it moves. The contact times and the
+# points on the door come from the same data the clips are baked from.
+var planted := {}
+var slide := 0.0
+var held := {}
+
+
+func contact(rig: Skeleton3D):
+	var way: String = "enter" if g.boarding.enter else "exit"
+	var facts: Dictionary = g.board_clip.contact[way]
+	var t: float = g.boarding.fraction * g.boarding.clip.duration
+	for side in ["L","R"]:
+		var ball := joint(rig,side+"_Toe0")
+		for i in facts.feet[side].size():
+			var span: Array = facts.feet[side][i]
+			if t < span[0] + .02 or t > span[1] - .02: continue
+			var key: String = side + str(i)
+			if not planted.has(key): planted[key] = ball
+			var moved: Vector3 = ball - planted[key]
+			slide = maxf(slide, Vector2(moved.x,moved.z).length())
+	for row in facts.left:
+		if t < row.t[1] or t > row.t[2]: continue
+		var p: Array = g.board_clip.points[row.at]
+		var part: Vector3 = driver_door.transform * Vector3(p[0],p[1],p[2])
+		var tip := joint(rig,"L_Finger22")
+		var got: Array = held.get_or_add(way+" "+row.at,[0,0,0.0,0.0])
+		got[0] += 1
+		got[1] += int(tip.distance_to(part) < .06)
+		if tip.distance_to(part) > got[2]:
+			got[2] = tip.distance_to(part)
+			got[3] = t
 
 
 func measure(rig: Skeleton3D) -> float:
@@ -88,17 +134,29 @@ func measure(rig: Skeleton3D) -> float:
 			if p.y > 1.15 and p.x > -0.92:
 				var hit := roof.intersect_segment(Vector3(p.x,2,p.z),Vector3(p.x,1.15,p.z))
 				if hit:
-					clearance = minf(clearance,hit.position.y-p.y)
+					# Below the shell this is headroom. Above it the point is
+					# outside the car, and only a real crossing matters.
+					if hit.position.y >= p.y: clearance = minf(clearance,hit.position.y-p.y)
+					near[i] |= 2
+			if p.x > -1.2 and p.x < -0.6 and p.z > 0.05 and p.z < 1.4 and p.y > 0.25 and p.y < 1.35:
+				near[i] |= 4
 			p = inverse*p
 			points[i] = p
 			if p.x > -1.12 and p.x < -0.65 and p.z < 0.33 and p.z > -1.13 and p.y < 1.61 and p.y > 0.21:
-				near[i] = 1
+				near[i] |= 1
 		var indices = surface[Mesh.ARRAY_INDEX]
 		for i in range(0,indices.size(),3):
 			for j in 3:
 				var a: int = indices[i+j]
 				if not near[a]: continue
 				var b: int = indices[i+(j+1)%3]
+				if near[a] & 2 and roof.intersect_segment(driver_door.transform*points[a],driver_door.transform*points[b]):
+					check(false, "skin crosses roof at " + str(g.boarding.fraction))
+					return clearance
+				if near[a] & 4 and flank.intersect_segment(driver_door.transform*points[a],driver_door.transform*points[b]):
+					check(false, "skin crosses the car side at " + str(g.boarding.fraction))
+					return clearance
+				if not near[a] & 1: continue
 				if door.intersect_segment(points[a],points[b]):
 					check(false, "skin crosses door at " + str(g.boarding.fraction))
 					return clearance
@@ -124,8 +182,16 @@ func film(enter: bool):
 	var hands := [joint(rig,"L_Hand"),joint(rig,"R_Hand")]
 	var max_wrist := 0.0
 	var sips := g.sips
+	var fast := []
 	var rotation := 0.0
 	var opened := false
+	planted = {}
+	slide = 0.0
+	held = {}
+	# Where one clip takes over from another the body must not jump, even by
+	# less than it may travel in a frame of a real step.
+	var seam := 0.0
+	var clip_name: String = people.player.anim.current_animation
 	while g.boarding and n < 720:
 		if n > 0: g.step(DT)
 		sync()
@@ -133,10 +199,15 @@ func film(enter: bool):
 			var wrist := joint(rig,"L_Hand" if not side else "R_Hand")
 			if wrist.distance_to(hands[side]) > max_wrist:
 				max_wrist = wrist.distance_to(hands[side])
+				if g.boarding: fast = [side,g.boarding.fraction*g.boarding.clip.duration]
 			hands[side] = wrist
 		var h := joint(rig,"Head")
 		var p := joint(rig,"Pelvis")
-		peak = maxf(peak,maxf(head.distance_to(h),hips.distance_to(p)))
+		var moved := maxf(head.distance_to(h),hips.distance_to(p))
+		peak = maxf(peak,moved)
+		if people.player.anim.current_animation != clip_name:
+			clip_name = people.player.anim.current_animation
+			seam = maxf(seam,moved)
 		boom = maxf(boom,before.origin.distance_to(g.camera.position))
 		reach = maxf(reach,cup.distance_to(people.player.cup.global_position))
 		cup = people.player.cup.global_position
@@ -150,13 +221,20 @@ func film(enter: bool):
 			elif g.boarding.fraction < 1:
 				opened = opened or driver_door.rotation.y < -1.1
 				room = minf(room, measure(rig))
+				if g.boarding.elapsed >= g.boarding.span + (g.boarding.ALIGN if enter else 0.0):
+					contact(rig)
 		if (enter and not g.boarding) or (not enter and n == 0):
 			check(p.y > 0.52 and p.y < 0.68 and absf(p.z - 0.083) < 0.05, "cushion")
 		check(g.sips == sips and people.player.cup.visible == (sips > 0), "cup ownership")
 		n += 1
-	print(g.character," ",g.station," enter ",enter," frames ",n," peak ",peak," boom ",boom," cup ",reach," roof ",room, " wrist ",max_wrist," rotation ",rotation)
+	print(g.character," ",g.station," enter ",enter," frames ",n," peak ",peak," boom ",boom," cup ",reach," roof ",room, " wrist ",max_wrist,fast," rotation ",rotation," seam ",seam," slide ",slide," hands ",held)
+	check(slide < 0.012, "a planted shoe slides")
+	check(held.size() == 2, "the left hand never works the door")
+	for part in held:
+		check(held[part][1] > 0.8 * held[part][0], "the hand misses the " + part)
 	check(opened and n > 150 and is_finite(room) and room > 0, "roof or incomplete motion")
-	check(peak < 0.10 and max_wrist < 0.15 and (not sips or reach < 0.10), "body jump")
+	check(peak < 0.06 and max_wrist < 0.15 and (not sips or reach < 0.10), "body jump")
+	check(seam < 0.035, "the body jumps between clips")
 	check(boom < 0.34 and rotation < 0.22, "camera jump")
 	check(not g.boarding and g.car.transform == parked,"stuck")
 	check(driver_door.transform.is_equal_approx(Transform3D.IDENTITY), "door did not latch")
@@ -170,7 +248,10 @@ func run():
 	root.add_child(people)
 	people.setup(g)
 	geometry()
+	var args := OS.get_cmdline_user_args()
 	for key in ["pf","pm"]:
+		# One character each, so two processes can share the work.
+		if args.has("--pf") and key != "pf" or args.has("--pm") and key != "pm": continue
 		g.character = key
 		for preset in [1,4]:
 			g.preset(preset)
@@ -207,7 +288,7 @@ func controls():
 	g.step(0.4)
 	g.press(KEY_ESCAPE)
 	g.step(0.2)
-	check(g.boarding.elapsed == 0.4, "pause")
+	check(g.boarding and g.boarding.elapsed == 0.4, "pause")
 	g.press(KEY_ESCAPE)
 	g.press(KEY_F)
 	g.press(KEY_4)

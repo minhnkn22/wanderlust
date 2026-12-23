@@ -70,12 +70,28 @@ func select_avatar(key: String):
 	if not key in catalog.players or key == avatar_key:
 		return
 	if player:
+		# Hidden bodies are kept for later, so put this one back as it was.
+		if aside: _shadow_only(false)
 		player.root.visible = false
 	avatar_key = key
 	if "character" in session: session.character = key
 	if not actors.has(key):
 		actors[key] = _spawn(key, self, {})
 	player = actors[key]
+
+# In the driver's seat the wearer's own arms take light through the glass,
+# as the trim around them does.
+func indoors(seated: bool, car: Transform3D, skylight: Vector3, sunlight: Vector3) -> void:
+	for look: ShaderMaterial in player.looks:
+		if not seated:
+			look.set_shader_parameter("anka_windows", 0)
+			continue
+		if look.get_shader_parameter("anka_window_pass") == null: preload("vehicle_lights.gd").glaze(look)
+		look.set_shader_parameter("anka_windows", preload("vehicle_lights.gd").OPENINGS.size())
+		look.set_shader_parameter("cabin", Projection(car.affine_inverse()))
+		look.set_shader_parameter("cabin_sky", skylight)
+		look.set_shader_parameter("cabin_fill", skylight * 0.13 + sunlight * 0.045)
+
 
 func _point(a: Array) -> Vector3:
 	return Vector3(a[0], a[1], a[2])
@@ -207,7 +223,8 @@ func _spawn(key: String, parent: Node3D, spec: Dictionary) -> Dictionary:
 	anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	for action in anim.get_animation_list():
 		if (
-			action not in ["Serve", "Pickup", "Board", "BoardCup"]
+			action not in ["Serve", "Pickup"]
+			and not action.begins_with("Board")
 			and not action.begins_with("Drive")
 			and not action.ends_with("Sip")
 		):
@@ -215,8 +232,15 @@ func _spawn(key: String, parent: Node3D, spec: Dictionary) -> Dictionary:
 	var cup := root.find_child("Coffee", true, false) as Node3D
 	if cup:
 		cup.visible = false
+	var looks: Array[ShaderMaterial] = []
+	if shade and parent == self:
+		for mesh in root.find_children("*", "MeshInstance3D", true, false):
+			var look := mesh.get_surface_override_material(0) as ShaderMaterial
+			while look:
+				looks.append(look)
+				look = look.next_pass as ShaderMaterial
 	var face = preload("res://expression.gd").new(root,spec.get("name",key))
-	return {"body_mesh":body_mesh,"face": face, "root": root, "anim": anim, "head": head, "cup": cup, "info": info}
+	return {"looks": looks, "body_mesh":body_mesh,"face": face, "root": root, "anim": anim, "head": head, "cup": cup, "info": info}
 
 # Normal loops advance in seconds. Gaits use the actual travelled metres,
 # and steering and sips seek directly to the gameplay sample.
@@ -239,6 +263,104 @@ func _play(actor: Dictionary, action: String, dt: float, distance := 0.0, fracti
 		if stride > 0:
 			dt = anim.current_animation_length * distance / stride
 		anim.advance(dt)
+
+# Squeezed against a wall the camera ends up in the player's back. Leave only
+# their shadow until there is room again.
+var aside := false
+
+
+func _step_aside(game, outside: bool) -> void:
+	var arm: float = game.boom.length if outside and not game.seated and "boom" in game else INF
+	var close := arm < (0.85 if aside else 0.7)
+	if close == aside: return
+	_shadow_only(close)
+
+
+func _shadow_only(close: bool) -> void:
+	aside = close
+	for part in player.root.find_children("*", "GeometryInstance3D", true, false):
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if close else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+
+
+# The held thing hangs on the cup's own track, so the hand that was fitted
+# to the cup closes on it. A bottle is taller, and sits lower in the hand.
+const Carry := preload("res://addons/anka_world/props/carry.gd")
+var held := {}
+
+
+func _hold(actor: Dictionary, kind: String, game) -> void:
+	var cup: Node3D = actor.cup
+	if kind != "coffee" and not held.has(kind):
+		var thing := MeshInstance3D.new()
+		thing.name = "Held_" + kind
+		thing.mesh = Carry.bottle(0.8) if kind == "water" else Carry.pouch()
+		held[kind] = thing
+	for id in held:
+		var thing: MeshInstance3D = held[id]
+		if thing.get_parent() != cup:
+			if thing.get_parent(): thing.get_parent().remove_child(thing)
+			cup.add_child(thing)
+			thing.position.y = -0.024 if id == "water" else 0.014
+		thing.visible = id == kind
+		thing.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if aside and actor == player else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	for part in cup.get_children():
+		if not part in held.values(): part.visible = kind == "coffee"
+
+
+# Lift something to the mouth while the legs carry on. The arm, neck and head
+# come from the drinking clip. Everything else keeps the clip that is playing.
+func _lift_pose(actor: Dictionary, clip: String, fraction: float, empty: bool) -> void:
+	var rig: Skeleton3D = actor.face.rig
+	var anim: Animation = actor.anim.get_animation(clip)
+	var cup: Node3D = actor.cup
+	if not actor.has("arm"):
+		actor.arm = {}
+		for i in rig.get_bone_count():
+			var bone := rig.get_bone_name(i)
+			if ("_R_" in bone and not bone.ends_with("Thigh") and not bone.ends_with("Calf") and not bone.ends_with("Foot") and not "Toe" in bone) or bone in ["Bip01_Neck", "Bip01_Head"]:
+				actor.arm[bone] = i
+	var weight := smoothstep(0.0, 0.1, fraction) * (1.0 - smoothstep(0.9, 1.0, fraction))
+	var at := anim.length * clampf(fraction, 0.0, 0.9999)
+	var hand := rig.find_bone("Bip01_R_Hand")
+	var wrist := Transform3D.IDENTITY
+	var cup_there := Transform3D.IDENTITY
+	# The clip's own hand and cup, from its own trunk.
+	var whole := {}
+	var hips := actor.root.find_child("Bip01", true, false) as Node3D
+	var stance := hips.transform
+	for t in anim.get_track_count():
+		var path := anim.track_get_path(t)
+		var bone := String(path.get_concatenated_subnames())
+		var kind := anim.track_get_type(t)
+		if bone:
+			var i := rig.find_bone(bone)
+			if i < 0: continue
+			if not whole.has(i): whole[i] = rig.get_bone_pose(i)
+			if kind == Animation.TYPE_ROTATION_3D:
+				whole[i].basis = Basis(anim.rotation_track_interpolate(t, at)).scaled(whole[i].basis.get_scale())
+			elif kind == Animation.TYPE_POSITION_3D:
+				whole[i].origin = anim.position_track_interpolate(t, at)
+		elif String(path).ends_with("Bip01"):
+			if kind == Animation.TYPE_ROTATION_3D: stance.basis = Basis(anim.rotation_track_interpolate(t, at)).scaled(stance.basis.get_scale())
+			elif kind == Animation.TYPE_POSITION_3D: stance.origin = anim.position_track_interpolate(t, at)
+		elif String(path).ends_with(cup.name):
+			if kind == Animation.TYPE_ROTATION_3D: cup_there.basis = Basis(anim.rotation_track_interpolate(t, at))
+			elif kind == Animation.TYPE_POSITION_3D: cup_there.origin = anim.position_track_interpolate(t, at)
+	var i := hand
+	while i >= 0:
+		wrist = (whole[i] if whole.has(i) else rig.get_bone_pose(i)) * wrist
+		i = rig.get_bone_parent(i)
+	for bone in actor.arm:
+		i = actor.arm[bone]
+		if whole.has(i): rig.set_bone_pose(i, rig.get_bone_pose(i).interpolate_with(whole[i], weight))
+	# Skeleton to the cup's parent, then the grip carried to the live hand.
+	var space: Transform3D = (cup.get_parent() as Node3D).global_transform.affine_inverse() * rig.global_transform
+	var trunk := (cup.get_parent() as Node3D).global_transform.affine_inverse() * (hips.get_parent() as Node3D).global_transform
+	var posed := trunk * stance * hips.global_transform.affine_inverse() * rig.global_transform
+	var grip := (posed * wrist).affine_inverse() * cup_there
+	cup.transform = (space * rig.get_bone_global_pose(hand)) * grip
+	if empty: cup.visible = weight > 0.45
+
 
 # Adjacent clips are sampled at the same live wheel angle. Blend in
 # skeleton space only while moving between grips. The holder stays fixed.
@@ -320,7 +442,10 @@ func update_people(game, delta: float):
 	var drinking: bool = "sip_time" in game and game.sip_time > 0
 	var collecting: bool = game.get("taking_cup") == true
 	var coffee: bool = (game.sips > 0 or drinking) and not game.get("pickup_time")
-	player.cup.visible = coffee or collecting
+	var lifting: String = game.get("serving") if drinking and "serving" in game else "coffee"
+	var sip := -1.0
+	player.cup.visible = coffee or collecting or drinking
+	_hold(player, lifting if not collecting else "coffee", game)
 	body.visible = true
 	for mesh in player.head:
 		mesh.visible = not first
@@ -330,7 +455,7 @@ func update_people(game, delta: float):
 		var scale_at_pose := lerpf(1,player.info.scale,motion.stand)
 		var basis := Basis(Vector3.UP, game.car.rotation.y + PI + motion.yaw)
 		body.global_transform = Transform3D(basis.scaled(Vector3.ONE * scale_at_pose), motion.point)
-		action = "Board"
+		action = "BoardIn" if motion.enter else "BoardOut"
 		fraction = motion.fraction
 		if motion.approaching:
 			# Blend both ends of the measured gait. The alignment phase
@@ -343,7 +468,7 @@ func update_people(game, delta: float):
 		var sprung: Transform3D = game.chassis.body() if "chassis" in game else Transform3D.IDENTITY
 		body.global_transform = game.car.global_transform * sprung * Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
 		action = "Drive"
-		var turn: float = 1.28 * tanh(game.wheel_angle * 10) if "wheel_angle" in game else 0.75 * game.steer if "steer" in game else 0.0
+		var turn: float = game.wheel_turn() if game.has_method("wheel_turn") else 0.75 * game.steer if "steer" in game else 0.0
 		fraction = 0.5 + clampf(turn, -0.75, 0.75) / 1.5
 	else:
 		body.global_transform = Transform3D(Basis(Vector3.UP, game.facing + PI).scaled(Vector3.ONE * player.info.scale), feet)
@@ -359,19 +484,23 @@ func update_people(game, delta: float):
 				action = "Run" if delta > 0 and distance / delta > 2.65 else "Walk"
 				if distance < 0.0001 and player.anim.current_animation.begins_with("Run"):
 					action = "Run"
-		if coffee:
+		if coffee and (not drinking or lifting == "coffee"):
 			action += "Cup"
 	if collecting:
 		action = "Pickup"
 		fraction = 1.0 - game.pickup_time / game.counter.pickup
 	elif drinking and reach == 0:
-		action = "DriveSip" if driving else ("SitSip" if game.seated else "IdleSip")
-		fraction = 1.0 - game.sip_time / catalog.sipSeconds
+		sip = 1.0 - game.sip_time / catalog.sipSeconds
+		if driving:
+			action = "DriveSip"
+			fraction = sip
 	if reach > 0:
 		var phase: float = smoothstep(0, 1, reach) + game.lean
 		_window_pose(fraction, 2.0 * phase)
 	else:
 		_play(player, action, delta, distance, fraction)
+	if sip >= 0 and not driving:
+		_lift_pose(player, "SitSip" if game.seated else "IdleSip", sip, lifting != "coffee")
 	if motion and not motion.approaching and reach==0:
 		transfer_pose(player,motion)
 	if "foot" in game and not driving and not motion and not game.seated:
@@ -383,6 +512,7 @@ func update_people(game, delta: float):
 	else:
 		player.erase("supports")
 	player.face.sample(body,elapsed,delta,not first and not motion and not driving,feet,false,false)
+	_step_aside(game, not first and not driving and not motion)
 	for actor in crew:
 		_update_crew(actor, game.camera.global_position, feet, delta)
 
@@ -479,15 +609,10 @@ func clear_step(point: Vector3, neighbours: Array[Vector3], radius: float) -> bo
 		if point.distance_squared_to(other)<radius*radius: return false
 	return true
 
-# Look to the opening before moving the hips. During the final alignment
-# step lift the trailing foot instead of turning both shoes flat on the spot.
+# The gaze is part of the captured clip. During the final alignment step lift the trailing foot instead of turning both shoes flat on the spot.
 func transfer_pose(actor: Dictionary,motion):
 	var rig: Skeleton3D=actor.face.rig
-	var t: float=motion.fraction
-	var glance:=smoothstep(.02,.19,t)*(1.-smoothstep(.36,.67,t))
-	var head: int=actor.face.ids.Head
-	var lead:=.34 if not motion.enter else .19
-	rig.set_bone_pose_rotation(head,rig.get_bone_pose_rotation(head)*Quaternion(Vector3.RIGHT,-lead*glance)*Quaternion(Vector3.BACK,.135*glance))
+	motion.settle(rig,actor.root,LEGS)
 	if motion.pivot_phase<=0. or motion.pivot_phase>=1.: return
 	var frame: Basis=rig.global_basis.orthonormalized().inverse()*actor.root.global_basis.orthonormalized()
 	var weight:=smoothstep(.16,1.18,absf(motion.pivot_angle))

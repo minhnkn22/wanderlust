@@ -112,12 +112,42 @@ func test():
 	g.refresh()
 	check(g.camera.position.is_finite(), "look")
 	g._process(DT)
+	var pose := g.car.transform
 	g.press(KEY_B)
 	g.press(KEY_1)
-	check(g.snacks == 1 and g.food == 100 and not g.bag, "snack")
-	g.press(KEY_B)
+	check(not g.bag and g.snacks == 2 and g.serving == "food", "snack in hand")
 	g.press(KEY_2)
+	check(g.serving == "food", "one hand, one thing")
+	for i in 180: g.step(DT)
+	check(g.snacks == 1 and g.food > 99 and g.sip_time == 0, "snack")
+	g.press(KEY_2)
+	for i in 180: g.step(DT)
 	check(g.quarters == 11 and g.water > 70, "water")
+	g.press(KEY_4)
+	check(g.sip_time == 0 and g.car.transform == pose and "counter" in g.toast, "no coffee yet, and no jump")
+	for i in 3:
+		g.press(KEY_1)
+		for j in 180: g.step(DT)
+	check(g.snacks == 0 and "shelves" in g.toast, "empty bag")
+	# The lamp switch, the stalk and the hazards.
+	g.press(KEY_5)
+	check(g.lamp_mode == 1, "headlights on")
+	g.press(KEY_5)
+	g.press(KEY_5)
+	check(g.lamp_mode == 0, "headlights automatic")
+	for turn in [[KEY_Q, -1, 0.2], [KEY_E, 1, -0.2]]:
+		g.press(turn[0])
+		check(g.signal_side == turn[1], "signal")
+		g.wheel_angle = turn[2]
+		g.settle_signal()
+		check(g.signal_side == turn[1], "signal through the turn")
+		g.wheel_angle = 0
+		g.settle_signal()
+		check(g.signal_side == 0, "signal cancels itself")
+	g.press(KEY_BACKSLASH)
+	check(g.hazard, "hazards")
+	g.press(KEY_E)
+	check(not g.hazard and g.signal_side == 1, "signal replaces hazards")
 	g.preset(3)
 	g.press(KEY_G)
 	for i in 100:
@@ -146,7 +176,7 @@ func test():
 	check(g.road.blocked(shop * Vector3(10.89, 0, 3.05), 0.245), "charger contact")
 	check(g.road.blocked(shop * Vector3(14.8, 0, 2.0), 0.245), "glass contact")
 	check(g.road.blocked(deck * Vector3(5.5, 0, 36), 0.245), "rail contact")
-	check(g.road.blocked(deck * Vector3(4.9, 0, 46), 0.245), "bench contact")
+	check(g.road.blocked(deck * Vector3(3.9, 0, 46), 0.245), "bench contact")
 	check(g.road.blocked(deck * Vector3(0, 0, 222), 0.245), "deck end")
 	check(g.road.blocked(deck * Vector3(0, 0, 1), 1.02), "cars on deck")
 	for pt in [[-1.78, -3.35], [1.65, -3.35], [1.65, 0]]:
@@ -173,6 +203,11 @@ func test():
 	g.press(KEY_E)
 	check(g.order == "paid" and g.cash == 4650 and g.sips == 0, "pay")
 	restart("auto")
+	# The hand with the bottle in it cannot also take the cup.
+	g.press(KEY_2)
+	g.press(KEY_E)
+	check(g.sip_time > 0 and g.order == "paid" and g.pickup_time == 0, "coffee waits for the water")
+	for i in 180: g.step(DT)
 	g.press(KEY_E)
 	check(g.order == "" and g.sips == 3 and g.cash == 4650, "pickup")
 	g.press(KEY_E)
@@ -187,7 +222,7 @@ func test():
 	parked = g.car.transform
 	g.press(KEY_F)
 	check(not g.driving and not g.cupholder and g.sips == 3, "carry")
-	for pt in [[0, -2], [0, 46], [3.8, 46]]:
+	for pt in [[0, -2], [0, 46], [3.0, 46]]:
 		walk_to(deck, pt)
 	g.press(KEY_E)
 	check(g.seated, "east bench")
@@ -198,7 +233,7 @@ func test():
 	var seat := g.feet
 	restart("manual")
 	g.press(KEY_E)
-	walk_to(deck, [-3.8, 46])
+	walk_to(deck, [-3.0, 46])
 	g.press(KEY_E)
 	check(g.seated and (g.feet * deck).x < 0, "opposite bench")
 	g.press(KEY_E)
@@ -217,6 +252,38 @@ func test():
 	check(g.sips == 0 and not g.cupholder, "three sips")
 	restart("auto")
 	check(g.load_trip() and g.seated and g.feet == seat and g.sips == 2, "manual slot isolation")
+	# Trips saved before the benches moved: sitting with the old standing spot,
+	# or standing on it, now inside the bench.
+	for sitting in [true, false]:
+		var old := g.snapshot()
+		var inside := deck * Vector3(3.8, 0, 46)
+		old.stand_at = inside
+		old.seated = sitting
+		old.feet = deck * Vector3(4.1, 0, 46.61) if sitting else inside
+		var file := FileAccess.open(base + ".old", FileAccess.WRITE)
+		file.store_var(old)
+		file.close()
+		check(g.load_trip("old") and g.seated == sitting, "old bench trip")
+		if sitting: g.press(KEY_E)
+		check(not g.seated and g.clear_foot(g.feet), "off the moved bench")
+		check(g.feet.distance_to(inside) < 0.8, "beside the bench")
+		walk_to(deck, [0, 46])
+	# Hands and photographs belong to the moment, not to the trip.
+	g.preset(3)
+	g.hands = 1.0
+	g.hands_rate = 2.0
+	g.preset(3)
+	check(g.hands == 0 and g.hands_rate == 0, "fresh hands")
+	check(g.save_trip("old"), "save driving")
+	g.hands = 1.0
+	check(g.load_trip("old") and g.hands == 0, "loaded hands")
+	g.posing = true
+	g.press(KEY_B)
+	g.advance(DT)
+	check(not g.hud.visible, "nothing over a photograph")
+	g.posing = false
+	g.press(KEY_B)
+	check(g.hud.visible, "display returns")
 	g.press(KEY_4, true)
 	check(not g.seated and not g.driving and not g.sips, "force pier preset")
 	g.press(KEY_R)
@@ -249,7 +316,7 @@ func test():
 	g.capture = true
 	g.preset(5)
 	check(not g.hud.visible and not g.save_trip(), "capture isolation")
-	for slot in [".auto", ".manual"]:
+	for slot in [".auto", ".manual", ".old"]:
 		DirAccess.remove_absolute(base + slot)
 	if not failed:
 		print("Malibu gameplay passed")

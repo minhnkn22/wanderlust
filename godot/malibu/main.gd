@@ -18,6 +18,8 @@ var vehicle_lights := preload("vehicle_lights.gd").new()
 var car_model
 var coachwork = preload("coachwork.gd").new()
 var apartment := preload("home_view.gd").new()
+# Pier benches, lamps and boats. Absent in builds without their data.
+var waterfront
 var tracks := preload("sand_tracks.gd").new()
 var last_eye: Vector3
 var panel
@@ -54,6 +56,7 @@ func _ready():
 	game.capture = capture
 	game.setup(JSON.parse_string(FileAccess.get_file_as_string(DATA+"route.json")))
 	game.camera.set_cull_mask_value(4,false)
+	game.photographed.connect(take_photo)
 	game.camera.far = 2200.
 	game.camera.near = .035
 	pacific = load("res://pacific.gd").new()
@@ -61,6 +64,10 @@ func _ready():
 	pacific.data_path = DATA+"pacific.bin"
 	pacific.setup()
 	game.road.shelter.bind(pacific.rain_material)
+	if ResourceLoader.exists("res://waterfront.gd") and load("res://waterfront.gd").available():
+		waterfront = load("res://waterfront.gd").new()
+		add_child(waterfront)
+		waterfront.setup(scenery, game.road)
 	add_child(music)
 	scenery.station_lighting()
 	add_child(apartment)
@@ -73,6 +80,8 @@ func _ready():
 	game.car.add_child(cabin)
 	scenery.setup_window(car_model, cabin)
 	coachwork.setup(car_model, scenery)
+	# After the paint has its own shader, so only lenses are left to match.
+	vehicle_lights.setup_signals(car_model)
 	cabin.add_child(windshield)
 	windshield.setup(cabin, scenery.driver_window)
 	vehicle_lights.setup_cabin(cabin, pacific.sun, scenery.motion, windshield.parts)
@@ -109,6 +118,7 @@ func _unhandled_key_input(event):
 			game.flow.place(game)
 
 func _process(delta):
+	collect_photos()
 	if not capture and game != null:
 		pacific.set_muted(game.muted or game.paused)
 		music.sync(game.music_track, game.music_volume, game.paused or game.music_paused, game.muted)
@@ -141,8 +151,10 @@ func sync_world(dt,instant):
 	pacific.sound.cabin = cabin.visible
 	pacific.sound.speed = abs(game.speed)
 	pacific.sound.aperture = game.aperture
+	pacific.sound.honking = game.honking
 	if scenery.station_light: pacific.rig.local_level = scenery.station_light.adapt(eye, dt, cut)
 	pacific.update_world(game.camera,game.hour,game.rain)
+	if waterfront: waterfront.sync(pacific, eye, game.rain, scenery.night, 1.0 if cut else dt)
 	scenery.environment_sync(game.camera, pacific.rig, cut)
 	coachwork.weather(pacific.daylight, game.rain)
 	scenery.breeze(pacific.clock,game.rain)
@@ -150,9 +162,11 @@ func sync_world(dt,instant):
 	scenery.facade.set_shader_parameter("night", 1.0 - pacific.daylight)
 	scenery.facade.set_shader_parameter("rain", game.rain)
 	mirrors.update(game, cabin.visible, dt, cut, capture, pacific.daylight)
-	vehicle_lights.update(game.driving or withdrawing, cabin.visible, pacific.daylight, game.rain, game.aperture)
+	if cabin.visible: vehicle_lights.outside(pacific.cabin_sky, pacific.cabin_sun)
+	vehicle_lights.update(game.driving or withdrawing, cabin.visible, pacific.daylight, game.rain, game.aperture, game.lamp_mode)
 	if people:
 		people.update_people(game,dt)
+		people.indoors(cabin.visible, game.car.global_transform, pacific.cabin_sky, pacific.cabin_sun)
 		# Keep the wearer's face in the mirror but out of their own view.
 		var home_view: bool = game.first_person and game.road.home.close_camera(game.feet)
 		people.player.body_mesh.layers=8 if home_view else 1|preload("vehicle_lights.gd").DRIVER_MASK
@@ -163,7 +177,57 @@ func sync_world(dt,instant):
 	# Sample the planted foot only after animation and leg adjustment.
 	tracks.update(game,scenery.terrain,dt,people)
 
+# The player's own indicators share the traffic's beat, starting lit.
+var signal_clock := 0.
+var signal_lit := false
+
+func update_signals(dt):
+	var side: int = 2 if game.hazard else game.signal_side
+	signal_clock = fmod(signal_clock+dt,.78) if side else 0.
+	var lit := side!=0 and signal_clock<.425
+	if lit!=signal_lit:
+		signal_lit=lit
+		if side: pacific.sound.tick(lit)
+	game.blink=side if lit else 0
+	vehicle_lights.signal_lamps(game.blink)
+
+# Save what the camera sees, without the panels, where photos live.
+var photo_folder := OS.get_system_dir(OS.SYSTEM_DIR_PICTURES).path_join("Wanderlust")
+var photos := {}
+
+func take_photo():
+	if capture or game.posing: return
+	var folder := photo_folder
+	DirAccess.make_dir_recursive_absolute(folder)
+	game.posing=true
+	game.hud.visible=false
+	await RenderingServer.frame_post_draw
+	var picture := get_viewport().get_texture().get_image()
+	game.posing=false
+	game.hud.visible=true
+	var stamp := Time.get_datetime_string_from_system().replace(":",".").replace("T"," at ")
+	var file := folder.path_join("Wanderlust "+stamp+".png")
+	var copy := 1
+	while photos.has(file) or FileAccess.file_exists(file):
+		copy += 1
+		file = folder.path_join("Wanderlust %s (%d).png" % [stamp,copy])
+	# Encoding a Retina picture takes long enough to drop frames.
+	var result := {"saved":false}
+	photos[file] = {"result":result, "task":WorkerThreadPool.add_task(func(): result.saved=picture.save_png(file)==OK)}
+
+func collect_photos(wait := false):
+	for file in photos.keys():
+		if not wait and not WorkerThreadPool.is_task_completed(photos[file].task): continue
+		WorkerThreadPool.wait_for_task_completion(photos[file].task)
+		if not wait: game.notify("Photo saved · Pictures, Wanderlust" if photos[file].result.saved else "Could not save the photo")
+		photos.erase(file)
+
+# Quitting straight after a photo still finishes the file.
+func _exit_tree():
+	collect_photos(true)
+
 func update_lamps(dt):
+	update_signals(dt)
 	blink_clock = fmod(blink_clock+dt,0.78)
 	var night = 1.-smoothstep(0.,.22,sin((game.hour-6.)*PI/12.))
 	var visibility = maxf(game.rain*.57,night)

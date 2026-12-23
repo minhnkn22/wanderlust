@@ -1,4 +1,35 @@
 # Wanderlust development log
+## First playtest of the coast · 23 December 2026
+
+Branch feat/playtest. The owner played 0.3.1 and listed what looked, moved or stuttered wrong. [What was wrong, what replaced it and what it is based on](docs/godot-playtest.md), with [evidence](records/runs/engines/playtest/README.md).
+
+- Sky: two drifting cloud decks from CC0 photographs, lit at their own height, and the violet dusk.
+- Sea: ripples averaged below a pixel, body colour read from photographs, hills that hide the sky behind them.
+- Pier: benches, rail lamps and boats from photographs and published dimensions. Boats ride the drawn waves.
+- Car: [captured motion for getting in and out](docs/godot-boarding.md), eased steering, thumbs along the rim, a cabin lit only through its glass, working indicators.
+- Café camera: feels ahead of a turn. Pressing a key at the counter no longer jumps the view.
+- Controls from the browser game: coffee, water, snacks, horn, indicators, headlights, photos and a key guide.
+
+Upstream in Atum World: cloud decks, twilight, water surface, hulls, vessel mirrors, follow boom, props, hand-held things, lens cutting, interface, window light. Kept here: the waterfront's measurements, key choices, boarding motion until a second car needs it.
+
+Tests changed because the game did: the pier bench stands 1 m further in, saves gained `serving`, dusk has one curve instead of a trial, and the counter test now lets the view settle as play does. `check.mjs --only NAME` runs one test. The boarding test is split by character and may take four minutes on a busy Mac.
+
+Independent review: eight findings, all confirmed and fixed, the main one an older pier save that trapped the player on a moved bench. Assisted departures now [wait for a gap](docs/godot-traffic.md#pulling-out--23-december-2026) instead of locking with a passing car.
+
+Still missing from the browser game: surfing, fishing, bicycle, sit-down meals and roadbook. Open: a door post can show for a frame or two when spinning in the café doorway, fingers touch but do not wrap the door handle, and the car's outside is plain up close.
+
+## Getting in and out of the car like a person · 23 December 2026
+
+Branch t3/car-boarding-motion, from feat/sharp-picture. The owner said the motion still looked off. It twisted both legs out together, and getting in was that played backwards. Papers and two public clips show people lead out with the left foot, lean over it, and bring the left foot in last. The native game now does that, with [separate clips for each way](docs/godot-boarding.md) built on captured MIT motion. Exit takes 4.2 s and entry 4.8 s, up from 2.48 s, close to the footage. [Before and after](records/runs/engines/boarding-motion/README.md).
+
+The car's opening is data in `lab/vehicles/juniper.json` and the choreography is data in `godot/people/boarding.json`. A changed car baked for both characters without code changes. A real second car will still need its own keys.
+
+The boarding test now also checks planted shoes, the left hand on the door, jumps between clips and skin through the car side. The last two caught real faults, now fixed: a 7 cm drop at the start of entry from a leftover body scale in the bake, and a right leg that cut through the rear door for about 0.15 s. Seven other tests wait longer because the motion is longer.
+
+Checks: native suite in three shards. 114 of the 125 `npm test` commands pass. The other 11 need a Playwright browser this Mac does not have and were not run. Merged into feat/playtest.
+
+Upstream: nothing yet. The solver, clip converter, opening data and ground correction are candidates once a second vehicle uses them. Open: fingers touch but do not wrap the handle, pf's right hand floats near the wheel late in entry, pm bows low getting in, and the browser game keeps the old motion. Next: the owner plays it, then a Mac package.
+
 ## Sharp picture on Retina, and a new MacBook build · 23 December 2026
 
 Branch feat/sharp-picture, stacked on feat/people. The Mac app had drawn one pixel for every four on a Retina screen. It now [fills the panel](docs/godot-sharp-picture.md) with MetalFX for an additional 1.8 to 3.5 ms in four full-quality views, through Atum World's new `display/` module. M3 0.3.1 with the café light, people and this work is installed on the MacBook beside M2. [Evidence](records/runs/engines/sharp-picture/README.md).

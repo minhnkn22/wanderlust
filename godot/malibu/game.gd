@@ -69,6 +69,16 @@ const MIRROR_PREFS := "user://malibu-one-mirrors.cfg"
 var mirror_dip := true
 var heading := 0.0
 var steer := 0.0
+# The driver's hands between the keys and the wheel. They belong to live
+# input, not to the handling model or a saved trip.
+var hands := 0.0
+var hands_rate := 0.0
+# A photo is being taken: nothing drawn over the view until it is.
+var posing := false
+var boom := preload("res://addons/anka_world/camera/boom.gd").new()
+# Seconds since the camera was last placed. Zero cuts.
+var camera_step := 0.0
+var counter_view := 1.0
 var wheel_angle := 0.0
 var slide := 0.0
 var station := 0.0
@@ -102,6 +112,19 @@ var taking_cup: bool:
 	get:
 		return pickup_time > 0 and pickup_time < counter.pickup
 var sip_time := 0.0
+## What the hand is lifting while sip_time runs: coffee, water or food.
+var serving := "coffee"
+# Horn, indicators and lamps. Q and E signal, 5 turns the switch.
+var honking := false
+var signal_side := 0
+var signal_armed := false
+var hazard := false
+## Which indicators are lit this instant: -1 left, 1 right, 2 both.
+var blink := 0
+const LAMPS := ["Auto", "On", "Off"]
+var lamp_mode := 0
+var guide := false
+signal photographed
 var charging := false
 var charge_from := 0.0
 var charge_left := 0.0
@@ -250,9 +273,14 @@ func preset(index: int):
 	order = ""
 	serve_time = 0
 	pickup_time = 0
+	hands = 0.0
+	hands_rate = 0.0
 	receipt = ""
 	sips = 0
 	sip_time = 0
+	serving = "coffee"
+	signal_side = 0
+	hazard = false
 	charging = false
 	charge_left = 0
 	notice_time = 0
@@ -276,7 +304,7 @@ func preset(index: int):
 		yaw = route.deck.yaw + PI
 		facing = yaw
 		if index == 5:
-			feet = road.deck * Vector3(3.8, 0, route.deck.rows[1])
+			feet = road.deck * Vector3(Road.BENCH_OFFSET - 0.85, 0, route.deck.rows[1])
 			feet.y = 0.019
 			sit(road.seat_at(feet))
 			hour = 17.22
@@ -284,6 +312,8 @@ func preset(index: int):
 	if not seated:
 		feet.y = road.floor_y(feet, foot_s)
 	flow.reset(self)
+	boom.reset()
+	counter_view = -1.0
 	refresh()
 
 
@@ -301,6 +331,17 @@ func clear_foot(p: Vector3) -> bool:
 	return true
 
 
+# `p`, or the nearest open floor if furniture has been moved onto it since the
+# trip was saved.
+func beside(p: Vector3) -> Vector3:
+	if not road.blocked(p, 0.245, foot_s, false, p, false): return p
+	for ring in range(1, 21):
+		for i in 16:
+			var spot := p + Vector3(ring * 0.05, 0, 0).rotated(Vector3.UP, i * TAU / 16)
+			if clear_foot(spot): return spot
+	return p
+
+
 # Same swing clearance samples as the browser exit, in car metres.
 func door_clear(landing: Vector3) -> bool:
 	if not clear_foot(landing):
@@ -309,6 +350,25 @@ func door_clear(landing: Vector3) -> bool:
 		if not clear_foot(Road.local_point(car.transform, pair)):
 			return false
 	return true
+
+
+# Q and E behave like the stalk: once more, the other way, or a finished
+# turn puts it back.
+func signal_turn(side: int):
+	hazard = false
+	signal_side = 0 if signal_side == side else side
+	signal_armed = false
+
+
+func settle_signal():
+	if not driving: signal_side = 0
+	if not signal_side: return
+	# wheel_angle is positive to the left.
+	var turned := -wheel_angle * signal_side
+	if turned > 0.12: signal_armed = true
+	elif signal_armed and turned < 0.03:
+		signal_side = 0
+		signal_armed = false
 
 
 func board():
@@ -364,7 +424,7 @@ func board():
 			return
 		# Earlier v1 trips can be parked where the door has no room to swing.
 		# Keep their immediate entry so the player is never locked out.
-		if not door_clear(door):
+		if motion.cramped or not door_clear(door):
 			motion = null
 		driving = true
 		view = 0
@@ -420,7 +480,8 @@ func interaction() -> String:
 		return "full" if battery >= 99.99 else "plug"
 	if feet.distance_to(Road.local_point(road.shop, route.shop.counter)) < 1.14:
 		if order == "paid":
-			return "pickup"
+			# The hand that takes the cup may still be holding a snack.
+			return "" if sip_time > 0 else "pickup"
 		if sips:
 			return "finish"
 		if order == "cart":
@@ -434,6 +495,41 @@ func interaction() -> String:
 	if not road.seat_at(feet).is_empty():
 		return "sit"
 	return ""
+
+
+# Things nearby that can be used, for the marks on screen. `near` runs from
+# 0 at the edge of notice to 1 where E works.
+func offers() -> Array:
+	var found := []
+	if driving or boarding or seated or pickup_time > 0: return found
+	var now := interaction()
+	if road.home.floor_at(feet):
+		for id in road.home.actions:
+			var item = road.home.actions[id]
+			_offer(found, now, id, road.home.frame * Vector3(item.point.x, 1.05, item.point.y))
+		return found
+	var q := feet * road.shop
+	if Vector2(q.x - 14.0, q.z).length() < 9.0:
+		var spots := {"pump": 1.2, "counter": 1.02, "food": 1.25, "water": 1.25, "wc": 1.2}
+		for id in spots:
+			var at: Array = route.shop[id]
+			# Shelves and doors stand behind the spot where a person stops.
+			var back := 0.45 if id != "pump" else 0.0
+			var name: String = {"counter": "order", "pump": "plug"}.get(id, id)
+			if id == "counter" and order: name = "pickup" if order == "paid" else "pay"
+			elif id == "counter" and sips: continue
+			if id == "pump" and charging: name = "unplug"
+			_offer(found, now, name, road.shop * Vector3(at[0] + back, spots[id], at[1]))
+	var seat := road.seat_at(feet)
+	if seat: _offer(found, now, "sit", seat.at + Vector3.UP * 0.75)
+	return found
+
+
+func _offer(found: Array, now: String, id: String, at: Vector3):
+	var apart := Vector2(at.x - feet.x, at.z - feet.z).length()
+	var near := 1.0 if id == now else 0.98 * (1.0 - smoothstep(1.4, 5.0, apart))
+	if near > 0.01:
+		found.append({"at": at, "key": "E", "label": hud.prompt(self, id), "near": near})
 
 
 func interact():
@@ -489,39 +585,57 @@ func interact():
 	elif choice == "sit":
 		sit(road.seat_at(feet))
 	elif choice == "stand":
-		if clear_foot(stand_at):
-			feet = stand_at
+		var spot := beside(stand_at)
+		if clear_foot(spot):
+			feet = spot
 			seated = false
 			pitch = -0.134
 			facing = yaw
-	elif driving:
-		notify("Park and press F to get out at the station")
 	elif choice:
 		notify(hud.prompt(self, choice))
 	refresh()
 
 
-func use_supply(code: int):
+const SUPPLIES := {KEY_1: "food", KEY_2: "water", KEY_4: "coffee"}
+
+
+func left(kind: String) -> int:
+	return {"food": snacks, "water": quarters, "coffee": sips}[kind]
+
+
+# One hand lifts one thing. The numbers move when it comes down again.
+func consume(kind: String):
+	if boarding or sip_time > 0 or pickup_time > 0:
+		return
+	if left(kind) <= 0:
+		if kind == "coffee":
+			notify("Your coffee is on the counter" if order == "paid" else "No coffee · order at the %s counter" % route.destinations.shop.name)
+		else:
+			notify("No %s left · on the shelves at %s" % [route.goods[kind][0].to_lower(), route.destinations.shop.name])
+		return
 	bag = false
-	if code == KEY_1 and snacks > 0:
-		snacks -= 1
+	serving = kind
+	sip_time = route.goods.coffee[3]
+	notify(route.goods[kind][2])
+
+
+func swallow():
+	if serving == "food":
+		snacks = maxi(0, snacks - 1)
 		food = minf(100, food + 32)
 		water = maxf(0, water - 3)
-		notify(route.goods.food[2])
-	elif code == KEY_2 and quarters > 0:
-		quarters -= 1
+	elif serving == "water":
+		quarters = maxi(0, quarters - 1)
 		water = minf(100, water + 11)
 		comfort = maxf(0, comfort - 1.75)
-		notify(route.goods.water[2])
-	elif code == KEY_4:
-		sip()
-
-
-func sip():
-	if boarding or sips <= 0 or sip_time > 0 or pickup_time > 0:
-		return
-	sip_time = route.goods.coffee[3]
-	notify(route.goods.coffee[2])
+	else:
+		sips = maxi(0, sips - 1)
+		water = minf(100, water + 6)
+		comfort = maxf(0, comfort - 13.0 / 3)
+		var dose := clampf(minf(100 - energy, 18 - caffeine), 0, 6)
+		caffeine += dose
+		energy += dose
+	serving = "coffee"
 
 
 func tick(dt: float):
@@ -529,18 +643,14 @@ func tick(dt: float):
 	if sip_time > 0 and reach == 0:
 		sip_time = maxf(0, sip_time - dt)
 		if sip_time == 0:
-			sips -= 1
-			water = minf(100, water + 6)
-			comfort = maxf(0, comfort - 13.0 / 3)
-			var dose := clampf(minf(100 - energy, 18 - caffeine), 0, 6)
-			caffeine += dose
-			energy += dose
+			swallow()
 	if charging and charge_left > 0:
 		charge_left = maxf(0, charge_left - dt)
 		battery = 100 - (100 - charge_from) * pow(charge_left / charge_duration, 1.43)
 		hour += dt / 60
 		if charge_left == 0:
 			notify("Charging complete · 100%")
+	settle_signal()
 	if driving:
 		var distance := absf(speed) * dt
 		battery = maxf(
@@ -550,7 +660,7 @@ func tick(dt: float):
 		cash += 600 * (floori((mileage + distance) / 16093.44) - floori(mileage / 16093.44))
 		mileage += distance
 		dt *= 1 - 0.8 * smoothstep(3, 14, absf(speed))
-	if not freeze_clock: hour = fposmod(hour + dt / 180, 24)
+	if not freeze_clock: hour = fposmod(hour + dt / 180 * dusk_pace(hour), 24)
 	var effort := 1.0 if driving else 1.3
 	food = maxf(0, food - effort * dt / 14.4)
 	water = maxf(0, water - effort * dt / 8.1)
@@ -877,6 +987,12 @@ func driver_camera(look: Vector2) -> Transform3D:
 	return Transform3D(Basis.from_euler(angles), car.transform * at)
 
 
+# Walls and fittings, and the parked car up to its roof.
+func camera_fits(q: Vector3) -> bool:
+	if road.blocked(q, 0.12, foot_s, q.y > 1.1): return false
+	return q.y >= route.vehicle.roof or not Flow.contains(car.transform, q)
+
+
 func refresh():
 	var angle := yaw + (car.rotation.y if driving else 0.0)
 	var anchor:=feet
@@ -910,25 +1026,18 @@ func refresh():
 		var reach := 1.99 if seated else 3.28
 		tilt = clampf(pitch - 0.25, -1.36, 0.17)
 		var ray := Vector3.BACK.rotated(Vector3.RIGHT, tilt).rotated(Vector3.UP, angle)
-		# Shorten the walking boom at walls and the rear of the parked car.
-		# A seated camera can look over the railing and past its own bench.
-		if not seated:
-			for i in range(1, 17):
-				var q := focus + ray * (reach * i / 16)
-				if road.blocked(q, 0.1, foot_s, q.y>1.1) or (q.y<route.vehicle.roof and Flow.contains(car.transform, q)):
-					reach = maxf(0.48, reach * (i - 1) / 16.0)
-					break
-		var bias := Vector3.RIGHT.rotated(Vector3.UP, angle) * (0.18 if seated else 0.47)
-		eye = focus + ray * reach
-		if (
-			seated
-			or (
-				not road.blocked(eye + bias, 0.12, foot_s, eye.y>1.1)
-				and (eye.y>=route.vehicle.roof or not Flow.contains(car.transform, eye + bias))
-			)
-		):
-			eye += bias
+		var side := Vector3.RIGHT.rotated(Vector3.UP, angle)
+		if seated:
+			# A seated camera can look over the railing and past its own bench.
+			eye = focus + ray * reach + side * 0.18
+			boom.reset()
+		else:
+			# Indoors the arm is short enough to pass between the fittings.
+			var within := feet * road.shop
+			if absf(within.z) < 7.0: reach = lerpf(reach, 1.9, smoothstep(14.2, 15.4, within.x))
+			eye = boom.place(camera_fits, focus, ray, reach, side, 0.47, camera_step)
 		eye.y = maxf(feet.y + 0.32, eye.y)
+	if driving or first_person: boom.reset()
 	if driver_view:
 		camera.transform = driver_camera(Vector2(yaw, pitch))
 	else:
@@ -940,7 +1049,11 @@ func refresh():
 		var till := Road.local_point(road.shop, route.shop.counter)
 		var close := 1.0 - smoothstep(0.55, 1.7, feet.distance_to(till))
 		var turn := angle_difference(road.shop.basis.get_euler().y - PI / 2, angle)
-		var weight := close * (1.0 - smoothstep(0.0, 1.3, absf(turn)))
+		# Only for someone standing at it. Walking past keeps the wide view.
+		var stay := 1.0 if pickup_time > 0 or serve_time > 0 or not walking else 0.0
+		# Below zero after a cut. A key press redraws with no time passed.
+		counter_view = stay if counter_view < 0 else move_toward(counter_view, stay, camera_step * 2.2)
+		var weight := close * (1.0 - smoothstep(0.0, 1.3, absf(turn))) * smoothstep(0.0, 1.0, counter_view)
 		if weight > 0:
 			var side := Transform3D(Basis.IDENTITY, Road.vector(counter.eye))
 			side = side.looking_at(Road.vector(counter.rest) + Vector3.UP * 0.15)
@@ -951,7 +1064,7 @@ func refresh():
 			var remaining := smoothstep(0, withdrawal_start, reach)
 			boarding.from = driver_camera(Vector2(withdrawal_look.x, withdrawal_look.y * remaining))
 		boarding.camera(self)
-	hud.visible = not capture
+	hud.visible = not capture and not posing
 	if hud.visible:
 		hud.display(self)
 
@@ -977,7 +1090,9 @@ func advance(dt: float, forward := 0.0, right := 0.0, fast := false, brake := fa
 			camera_ground=NAN
 		else:
 			camera_ground = follow_ground(camera_ground, feet.y, foot.step_offset, dt/n)
+	camera_step = dt
 	refresh()
+	camera_step = 0.0
 
 
 # A long grade can keep the step spring active. Release the rate limit
@@ -991,6 +1106,36 @@ static func follow_ground(current: float, height: float, offset: float, dt: floa
 	return lerpf(limited, follow, smoothstep(.16,.29,lag))
 
 
+# A key is all or nothing, hands are not. They start and stop softly, reach
+# a held key in about a third of a second and move more slowly at speed.
+# A day lasts 72 minutes, which would leave the best of a sunset 40 seconds.
+# The clock runs at a third of its pace while the sun is near the horizon.
+static func dusk_pace(at: float) -> float:
+	var from_edge := minf(absf(at - 18.05), absf(at - 6.0))
+	return lerpf(0.33, 1.0, smoothstep(0.35, 0.9, from_edge))
+
+
+func grip(key: float, dt: float) -> float:
+	var omega := lerpf(14.0, 9.0, smoothstep(8.0, 30.0, absf(speed)))
+	var x := hands - key
+	var push := (hands_rate + omega * x) * dt
+	var fade := exp(-omega * dt)
+	hands_rate = (hands_rate - omega * push) * fade
+	hands = key + (x + push) * fade
+	if key == 0.0 and absf(hands) < 0.02 and absf(hands_rate) < 0.2:
+		hands = 0.0
+		hands_rate = 0.0
+	return hands
+
+
+# The drawn wheel, radians to the left. The hands stay on the rim, so a
+# quarter turn has to stand for the whole lock. Small angles at speed still
+# show, and full lock is only reached at full lock.
+func wheel_turn() -> float:
+	var full := log(1.0 + 26.0 * float(route.vehicle.turn))
+	return signf(wheel_angle) * 0.75 * minf(1.0, log(1.0 + 26.0 * absf(wheel_angle)) / full)
+
+
 func _process(dt: float):
 	if not road or paused or capture:
 		return
@@ -1001,6 +1146,11 @@ func _process(dt: float):
 	)
 	var f := float(movement_key(KEY_W)) - float(movement_key(KEY_S))
 	var side := float(movement_key(KEY_D)) - float(movement_key(KEY_A))
+	if driving and not boarding: side = grip(side, dt)
+	else:
+		hands = 0.0
+		hands_rate = 0.0
+	honking = driving and not boarding and bool(key.call(KEY_H))
 	advance(dt, f, side, Input.is_key_pressed(KEY_SHIFT), movement_key(KEY_SPACE))
 	save_timer += dt
 	if autosave and save_timer >= 12:
@@ -1025,7 +1175,10 @@ func _unhandled_input(event: InputEvent):
 func press(code: int, shift := false):
 	if code == KEY_ESCAPE:
 		bag = false
-		paused = not paused
+		if guide and not paused: guide = false
+		else: paused = not paused
+	elif code == KEY_SLASH and shift:
+		guide = not guide
 	elif code == KEY_M:
 		muted = not muted
 	elif code in [KEY_Y, KEY_U, KEY_BRACKETLEFT, KEY_BRACKETRIGHT]:
@@ -1066,12 +1219,23 @@ func press(code: int, shift := false):
 			boarding = null
 		match code:
 			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6:
-				if bag:
-					use_supply(code)
-				elif code == KEY_4 and (sips or order == "paid") and not shift:
-					sip()
-				else:
+				# Shift jumps to a place. Alone, the row is for what you carry.
+				if shift:
 					preset(code - KEY_1 + 1)
+				elif SUPPLIES.has(code):
+					consume(SUPPLIES[code])
+				elif code == KEY_5 and driving:
+					lamp_mode = (lamp_mode + 1) % LAMPS.size()
+					notify("Headlights · " + LAMPS[lamp_mode])
+			KEY_7:
+				photographed.emit()
+			KEY_Q:
+				if driving: signal_turn(-1)
+			KEY_BACKSLASH:
+				if driving:
+					hazard = not hazard
+					signal_side = 0
+					notify("Hazard lights · " + ("On" if hazard else "Off"))
 			KEY_J, KEY_K, KEY_L:
 				window_key(code)
 			KEY_V:
@@ -1092,7 +1256,8 @@ func press(code: int, shift := false):
 			KEY_B:
 				bag = not bag
 			KEY_E:
-				interact()
+				if driving: signal_turn(1)
+				else: interact()
 			KEY_F:
 				board()
 			KEY_G:
@@ -1138,6 +1303,8 @@ func press(code: int, shift := false):
 						feet = landing
 						traversal.reset()
 						camera_ground=NAN
+						boom.reset()
+						counter_view = -1.0
 						foot_s = station
 						feet.y = road.floor_y(feet, station)
 						yaw = car.rotation.y
@@ -1167,7 +1334,7 @@ func press(code: int, shift := false):
 						if battery <= 0:
 							battery = 8
 							hour = fposmod(hour + 0.5, 24)
-			KEY_H:
+			KEY_TAB:
 				hud.hidden = not hud.hidden
 	refresh()
 
@@ -1240,7 +1407,8 @@ func snapshot() -> Dictionary:
 		"wipers": wiper_mode,
 		"character": character,
 		"home": {"id":road.home.site.id,"lit":road.home.lit,"shades":road.home.shades},
-		"density": flow.density
+		"density": flow.density,
+		"serving": serving
 	}
 	for field in FIELDS:
 		state[field] = get(field)
@@ -1278,6 +1446,7 @@ func load_trip(slot := "manual") -> bool:
 		return false
 	# In the original v1 format a paid drink was already waiting and a
 	# collected one was already held. Neither needs a replay.
+	var lifting = state.get("serving", "coffee")
 	state.merge({"serve_time": 0.0, "pickup_time": 0.0})
 	for field in FIELDS:
 		if not state.has(field) or typeof(state[field]) != typeof(get(field)):
@@ -1302,10 +1471,26 @@ func load_trip(slot := "manual") -> bool:
 	foot.reset()
 	traversal.reset()
 	camera_ground=NAN
+	boom.reset()
+	counter_view = -1.0
 	chassis.reset()
 	trail = 0
 	for field in FIELDS:
 		set(field, state[field])
+	if seated:
+		# Benches have been measured and moved since. Keep the player on one.
+		var seat := road.seat_at(stand_at)
+		if seat and seat.at.distance_to(feet) < 1.2:
+			feet = seat.at
+			facing = seat.facing
+	elif not driving:
+		feet = beside(feet)
+	hands = 0.0
+	hands_rate = 0.0
+	serving = lifting if lifting is String and lifting in SUPPLIES.values() else "coffee"
+	if sip_time > 0 and left(serving) <= 0: sip_time = 0.0
+	signal_side = 0
+	hazard = false
 	# Before boarding was animated, Space then F in one tick could store
 	# an unconsumed foot jump in a seated save. Driving never advances it.
 	if driving:

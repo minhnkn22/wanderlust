@@ -119,12 +119,12 @@ func controls():
 	g.press(KEY_F)
 	check(g.boarding != null, "Exit started")
 	g.press(KEY_SLASH)
-	for i in 180: g.step(DT)
+	for i in 480: g.step(DT)
 	g.press(KEY_SLASH)
 	check(not g.driving and not g.boarding and g.wiper_mode == 0 and g.wipers.phase == 0, "Exit")
 	g.press(KEY_F)
 	g.press(KEY_SLASH)
-	for i in 180: g.step(DT)
+	for i in 480: g.step(DT)
 	check(g.driving and not g.boarding and g.wiper_mode == 0 and g.wipers.rate > 0, "Reentry")
 
 

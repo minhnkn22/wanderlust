@@ -1,30 +1,42 @@
 extends CanvasLayer
+const Legend := preload("res://addons/anka_world/interface/legend.gd")
+const Marks := preload("res://addons/anka_world/interface/marks.gd")
 var hidden := false
 var trip := Label.new()
-var hint := Label.new()
 var stats := Label.new()
+# What to do now, what is in the bag, every key, and marks in the world.
+var hint := Legend.new()
+var supplies := Legend.new()
+var sheet := Legend.new()
+var marks := Marks.new()
 
 
 func _ready():
-	for label in [trip, stats, hint]:
+	add_child(marks)
+	for label in [trip, stats]:
 		add_child(label)
 		label.add_theme_font_size_override("font_size", 15)
 		label.add_theme_color_override("font_color", Color("fffaf2"))
 		var box := StyleBoxFlat.new()
-		box.bg_color = Color(0.03, 0.08, 0.095, 0.82)
-		box.set_corner_radius_all(8)
-		box.content_margin_left = 14
-		box.content_margin_right = 14
-		box.content_margin_top = 8
-		box.content_margin_bottom = 8
+		box.bg_color = hint.plate
+		box.set_corner_radius_all(12)
+		box.content_margin_left = 16
+		box.content_margin_right = 16
+		box.content_margin_top = 10
+		box.content_margin_bottom = 10
 		label.add_theme_stylebox_override("normal", box)
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	for legend in [hint, supplies, sheet]: add_child(legend)
+	sheet.text_size = 14
+	sheet.leading = 5.0
+	sheet.pad = Vector2(28, 22)
+	sheet.plate = Color(0.03, 0.06, 0.075, 0.93)
+	sheet.columns = PackedFloat32Array([300, 300, 300])
 
 
 const ACTIONS := {
 	"stand": "Stand up",
-	"sit": "Sit down",
+	"sit": "Sit",
 	"plug": "Plug in",
 	"unplug": "Unplug",
 	"park": "Park by the charger",
@@ -82,52 +94,80 @@ func display(g):
 		"%s%s %d%%\nWater %d   Food %d   Rest %d   WC %d"
 		% [speed, battery, g.battery, g.water, g.food, g.energy, g.comfort]
 	)
-	var controls := (
-		"WASD Drive   Space Brake   G Assist   F Get out   C Camera   T Travel   B Bag   O Light"
-		if g.driving
-		else "WASD Walk   Shift Run   Drag or arrows to look   F Get in   C Camera   B Bag   O Light"
-	)
-	if not g.driving and g.running and minf(minf(g.water,g.food),g.energy)<8.:
-		controls = "Low reserves · B for supplies or rest at home"
+	marks.show_marks(g.camera, [] if g.paused or g.guide else g.offers())
+	var rows := []
+	if g.notice_time > 0: rows.append([["", g.toast, 1.0]])
 	var action := prompt(g, g.interaction())
-	var info := "E   " + action if action else ""
-	if g.sips:
-		info += (
-			("    " if info else "")
-			+ ("Cupholder" if g.cupholder else "Cold brew")
-			+ "   ·   %d %s   ·   4 Sip" % [g.sips, "sip" if g.sips == 1 else "sips"]
-		)
-	if g.bag:
-		info = (
-			"1   %s × %d     2   %s · %d ml     4   %s · %d sips"
-			% [
-				g.route.goods.food[0],
-				g.snacks,
-				g.route.goods.water[0],
-				g.quarters * 125,
-				g.route.goods.coffee[0],
-				g.sips
-			]
-		)
-		controls = "B   Back"
+	if action and not g.paused and not marks.marks.any(func(m): return m.near >= 1.0):
+		rows.append([["" if g.interaction() in ["finish", "full"] else "E", action, 1.0]])
 	if g.paused:
-		controls = "Paused   ·   Esc Resume   ·   F5 Save trip   ·   F9 Load trip"
-		info = "1 Driver   2 Moonbucks   3 Coast   Shift+4 Pier   5 Bench   6 Home   H Hide HUD\nF6 Character   O Lighting   L Time   V Rain   / Wipers   N Traffic   M Audio\nJ Window   K Arm on sill   Shift+L Lean out   X R/D when stopped"
-		info += "\nI   Tilt side mirrors in reverse · " + ("On" if g.mirror_dip else "Off")
-		info += "\nY Next track / off   U Pause / resume music   [ ] Music volume"
-	hint.text = (
-		(g.toast + "\n" if g.notice_time > 0 else "") + (info + "\n" if info else "") + controls
-	)
+		rows.append([["Esc", "Resume", 1.0], ["F5", "Save trip"], ["F9", "Load trip"], ["?", "Keys"]])
+	else:
+		rows.append(controls(g))
+	hint.show_rows(rows)
+	supplies.show_rows([] if g.paused or g.guide else carried(g))
+	sheet.show_rows(keys(g) if g.paused or g.guide else [])
 	var size := get_viewport().get_visible_rect().size
-	var scale_factor := minf(1.0, size.x / 720.0)
-	for label in [trip, stats, hint]:
-		label.reset_size()
-		label.scale = Vector2.ONE * scale_factor
+	var scale_factor := minf(1.0, size.x / 980.0)
+	for label in [trip, stats]: label.reset_size()
+	for part in [trip, stats, hint, supplies]: part.scale = Vector2.ONE * scale_factor
 	trip.position = Vector2(16, 16)
 	stats.position = Vector2(size.x - stats.size.x * scale_factor - 16, 16)
-	hint.position = Vector2(
-		(size.x - hint.size.x * scale_factor) * 0.5, size.y - hint.size.y * scale_factor - 20
-	)
+	hint.position = Vector2((size.x - hint.size.x * scale_factor) * 0.5, size.y - hint.size.y * scale_factor - 20)
+	# Beside the hint when there is room, above it on a narrow window.
+	var clear: bool = hint.position.x + hint.size.x * scale_factor + supplies.size.x * scale_factor + 32 < size.x
+	supplies.position = Vector2(size.x - supplies.size.x * scale_factor - 16,
+		(size.y if clear else hint.position.y + 8) - supplies.size.y * scale_factor - 20)
+	if sheet.visible:
+		var fit := minf(1.0, minf((size.x - 24) / sheet.size.x, (hint.position.y - 24) / sheet.size.y))
+		sheet.scale = Vector2.ONE * fit
+		sheet.position = Vector2((size.x - sheet.size.x * fit) * 0.5, maxf(12, (hint.position.y - sheet.size.y * fit) * 0.5))
+
+
+# The few keys that matter where the player is.
+func controls(g) -> Array:
+	if g.driving:
+		if g.gear == "R":
+			return [["S", "Back up"], ["W", "Drive"], ["A D", "Steer"], ["X", "Drive gear"], ["?", "All keys"]]
+		return [["WASD", "Drive"], ["Space", "Brake"], ["F", "Get out"], ["C", "Camera"], ["T", "Travel"], ["G", "Take over" if g.assist else "Drive for me"], ["?", "All keys"]]
+	if g.seated:
+		return [["Drag", "Look around"], ["C", "Camera"], ["?", "All keys"]]
+	if g.running and minf(minf(g.water, g.food), g.energy) < 8.0:
+		return [["", "Running on empty · eat, drink or rest at home", 1.0], ["?", "All keys"]]
+	return [["WASD", "Walk"], ["Shift", "Run"], ["Space", "Jump"], ["F", "Get in"], ["C", "Camera"], ["?", "All keys"]]
+
+
+# What is in reach, with the key that uses it.
+func carried(g) -> Array:
+	var rows := []
+	if g.sips:
+		rows.append([["4", "Sip %s · %d left" % [g.route.goods.coffee[0].to_lower(), g.sips], 1.0]])
+	elif g.order == "paid":
+		rows.append([["", "%s waiting at the counter" % g.route.goods.coffee[0], 1.0]])
+	if g.bag or g.food < 45 or g.water < 45 or g.sip_time > 0:
+		rows.append([["2", "%s · %d ml" % [g.route.goods.water[0], g.quarters * 125]]])
+		rows.append([["1", "%s · %d" % [g.route.goods.food[0], g.snacks]]])
+	else:
+		rows.append([["B", "Bag"]])
+	return rows
+
+
+func keys(g) -> Array:
+	var on := func(value: bool) -> String: return "On" if value else "Off"
+	var driving := [["", "DRIVING", 1.0], ["WASD", "Drive and steer"], ["Space", "Handbrake"], ["X", "Reverse or drive"],
+		["G", "Drive for me"], ["T", "Next destination"], ["- +", "Cruise speed"], ["Q  E", "Signal left, right"], ["\\", "Hazard lights"],
+		["H", "Horn"], ["5", "Headlights · " + g.LAMPS[g.lamp_mode]], ["/", "Wipers"], ["J", "Window"], ["K", "Arm on the sill"],
+		["Shift L", "Look out"], ["I", "Tilt side mirrors · " + on.call(g.mirror_dip)], ["R", "Recover car"]]
+	var foot := [["", "ON FOOT", 1.0], ["WASD", "Walk"], ["Shift", "Run"], ["Space", "Jump or climb"], ["E", "Use, buy, sit, talk"],
+		["F", "Get in or out"], ["R", "Back to the car"], ["", "SUPPLIES", 1.0], ["1", g.route.goods.food[0]], ["2", g.route.goods.water[0]],
+		["4", "Sip your coffee"], ["B", "Bag"], ["", "PICTURE", 1.0], ["C", "Camera"], ["7", "Take a photo"], ["Tab", "Hide everything"], ["F6", "Character"]]
+	var world := [["", "WORLD", 1.0], ["O", "Time and weather"], ["L", "Next light"], [", .", "Time back, on"], ["V", "Rain"], ["N", "Traffic"],
+		["", "SOUND", 1.0], ["Y", "Next track"], ["U", "Pause music"], ["[ ]", "Music volume"], ["M", "Mute"],
+		["", "GO TO  ·  SHIFT AND", 1.0], ["1", "Driver’s seat"], ["2", g.route.destinations.shop.name], ["3", "The open road"], ["4  5", g.route.destinations.pier.name + ", a bench on it"], ["6", g.road.home.site.name], ["Esc", "Pause"]]
+	var rows := []
+	for i in driving.size(): rows.append([driving[i], foot[i], world[i]])
+	return rows
+
 
 var light_panel: PanelContainer
 var clock_slider: HSlider

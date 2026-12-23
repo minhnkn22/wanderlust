@@ -62,6 +62,7 @@ func set_muted(value: bool) -> void:
 	for player in get_children():
 		# The first spatial playback is deferred until the physics frame.
 		# Pausing an unstarted stream would still let it become audible.
+		if player == relay: continue
 		if muted:
 			player.stop()
 			player.volume_db = -80.0
@@ -113,6 +114,7 @@ func mix_at(p: Vector3, clock: float, rain: float, delta: float) -> void:
 	motor.volume_linear = .042*minf(1.,speed/14.)
 	tire.pitch_scale = .8 + speed/44.
 	tire.volume_linear = minf(.38,speed*.012)*(1.-.73*closed)
+	horn.volume_linear = lerpf(horn.volume_linear, (0.2 if cabin else 0.34) if honking else 0.0, 1.0 - exp(-delta * 70.0))
 	var blend := 1.0 - exp(-delta * 7.0)
 	wash.volume_linear = lerpf(wash.volume_linear, ocean * (0.102 + 0.198*crash), blend)
 	breaker.volume_linear = lerpf(breaker.volume_linear, ocean * (0.046 + 0.192*crash), blend)
@@ -147,3 +149,63 @@ func vehicle_audio():
 	motor.volume_db = -80.
 	if not muted:
 		motor.play()
+	_horn()
+	_relay()
+
+
+# Two electric disc horns a major third apart, as most cars carry. Each is
+# a near-square buzz with a rattling plate, so the overtones run high.
+var horn := AudioStreamPlayer.new()
+var relay := AudioStreamPlayer.new()
+var honking := false
+
+func _horn():
+	add_child(horn)
+	var samples := PackedByteArray()
+	samples.resize(RATE * 2)
+	# Whole cycles in one second, so the loop has no seam.
+	for i in RATE:
+		var t := float(i) / RATE
+		var sum := 0.0
+		for tone in [[415.0, 1.0], [523.0, 0.86]]:
+			for k in range(1, 15):
+				var f: float = tone[0] * k
+				if f > RATE * 0.46: break
+				# The dish rings near 2 to 3.5 kHz.
+				var ring := 1.0 + 2.2 * exp(-pow((f - 2700.0) / 900.0, 2.0))
+				sum += tone[1] * sin(TAU * f * t + k * k * 0.7) / k * ring
+		samples.encode_s16(i * 2, int(clampf(sum * 0.26, -1.0, 1.0) * 26000.0))
+	horn.stream = _loop(samples)
+	horn.volume_db = -80.0
+	if not muted: horn.play()
+
+
+# The indicator's tick and lower tock, a soft knock on a trim panel.
+func _relay():
+	add_child(relay)
+	var samples := PackedByteArray()
+	var size := int(RATE * 0.05)
+	samples.resize(size * 2)
+	for i in size:
+		var t := float(i) / RATE
+		var knock := sin(TAU * 1450.0 * t) * exp(-t * 210.0) + 0.6 * sin(TAU * 610.0 * t) * exp(-t * 130.0)
+		samples.encode_s16(i * 2, int(knock * 15000.0))
+	relay.stream = _loop(samples)
+	relay.stream.loop_mode = AudioStreamWAV.LOOP_DISABLED
+
+
+func _loop(samples: PackedByteArray) -> AudioStreamWAV:
+	var clip := AudioStreamWAV.new()
+	clip.format = AudioStreamWAV.FORMAT_16_BITS
+	clip.mix_rate = RATE
+	clip.data = samples
+	clip.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	clip.loop_end = samples.size() / 2
+	return clip
+
+
+func tick(on: bool):
+	if muted: return
+	relay.pitch_scale = 1.0 if on else 0.82
+	relay.volume_db = -19.0 if cabin else -34.0
+	relay.play()
