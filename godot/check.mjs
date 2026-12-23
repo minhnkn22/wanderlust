@@ -53,7 +53,7 @@ try {
   for (const file of readdirSync(join(run, 'malibu')))
     if (file.endsWith('.gdshaderinc'))
       cpSync(join(run, 'malibu', file), join(run, file))
-  for (const shader of ['windshield', 'mirror', 'fleet', 'pavement', 'plaster'])
+  for (const shader of ['fleet', 'pavement', 'plaster'])
     cpSync('godot/malibu/' + shader + '.gdshader', join(run, shader + '.gdshader'))
   writeFileSync(
     join(run, 'project.godot'),

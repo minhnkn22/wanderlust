@@ -6,11 +6,11 @@
 
 ## How the exterior follows the driver
 
-[Main](../godot/malibu/main.gd) applies the current simulation angle to the visible car after scenery animation. The [existing cycle](../godot/malibu/wipers.gd) still owns speed, dwell and park. Switching cameras mid-stroke updates the newly visible rig on its first frame. During arm withdrawal the cabin stays active. No extra clock, input, save field or change to the cockpit.
+[Main](../godot/malibu/main.gd) applies the current simulation angle to the visible car after scenery animation. The [existing cycle](https://github.com/minhnkn22/wanderlust/blob/aefa1c1/godot/malibu/wipers.gd) still owns speed, dwell and park. Switching cameras mid-stroke updates the newly visible rig on its first frame. During arm withdrawal the cabin stays active. No extra clock, input, save field or change to the cockpit.
 
 [The helper](../godot/malibu/exterior_wipers.gd) finds the 24 existing seven-sided cylinders among the roof parts in the v1 vehicle. Each has 46 vertices. A 1 mm centre tolerance accounts for the asymmetry of the seven-sided bounds. Binding consumes each match once in any rig order. If a match is missing, the whole pair remains parked with a warning. No new mesh, material, asset, dependency or bake. Added runtime source totals 3,092 bytes before packaging.
 
-The original [bladePair](../src/coachMechanisms.js#L7) uses the same pivots as the [driver](../godot/malibu/windshield.gd) with a different arm, connector and ten rubber segments per side. The only hand port is this layout and the swept section of [roofAt](../src/modelY.js#L239) in vehicle metres. Godot's cubic_interpolate_in_time uses the square root of chord length for Three's centripetal spacing. Only the first two of eight intervals are reachable. The pose times the inverse parked pose preserves cylinder radii. Park restores exact identity. Recheck control points and binding if the canopy, pivots or bake change.
+The original [bladePair](../src/coachMechanisms.js#L7) uses the same pivots as the [driver](https://github.com/minhnkn22/wanderlust/blob/aefa1c1/godot/malibu/windshield.gd) with a different arm, connector and ten rubber segments per side. The only hand port is this layout and the swept section of [roofAt](../src/modelY.js#L239) in vehicle metres. Godot's cubic_interpolate_in_time uses the square root of chord length for Three's centripetal spacing. Only the first two of eight intervals are reachable. The pose times the inverse parked pose preserves cylinder radii. Park restores exact identity. Recheck control points and binding if the canopy, pivots or bake change.
 
 ## Verification
 

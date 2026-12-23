@@ -22,6 +22,16 @@ func difference(a: Image, b: Image) -> int:
 				changed += 1
 	return changed
 
+func roof_glass(pane) -> ShaderMaterial:
+	return pane._side.filter(func(row): return row.flat)[0].mat
+
+
+func show(pane, state, speed: float):
+	pane.state = state
+	pane.follow(speed)
+	pane.show_at(true, 1.0)
+
+
 func run():
 	if not OS.get_cmdline_user_args().has("--capture-trial") or DisplayServer.get_name() == "headless":
 		quit(1)
@@ -44,11 +54,11 @@ func run():
 		for i in 36000: state.advance(DT, game.Wipers.OFF, 1.0, 10.0)
 		scene.sync_world(0, true)
 		var pane = scene.windshield
-		var mat: ShaderMaterial = pane.roof_water if roof else pane.water
-		pane.sync(state, 1.0, 10.0)
+		var mat: ShaderMaterial = roof_glass(pane) if roof else pane.front.material_override
+		show(pane, state, 10.0)
 		var previous := await photo()
 		state.advance(DT, game.Wipers.OFF, 1.0, 10.12)
-		pane.sync(state, 1.0, 10.12)
+		show(pane, state, 10.12)
 		var current := await photo()
 		var phase: float = mat.get_shader_parameter("travel_phase")
 		var expected: float = state.wind_seconds if roof else state.front_travel

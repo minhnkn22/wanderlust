@@ -31,10 +31,10 @@ func run():
 	g.refresh()
 	await RenderingServer.frame_post_draw
 	var ms := (Time.get_ticks_usec()-start)/1000.
-	if not scene.cabin.visible or not scene.panel.parking.visible or g.gear != "R" or not is_equal_approx(scene.mirrors.dip, 0.215):
+	if not scene.cabin.visible or not scene.panel.parking.visible or g.gear != "R" or not is_equal_approx(scene.mirrors._dip, 0.215):
 		quit(1)
 		return
-	print(args[1], " exterior X to reverse draw ms=", ms, " dip=", scene.mirrors.dip)
+	print(args[1], " exterior X to reverse draw ms=", ms, " dip=", scene.mirrors._dip)
 	scene.queue_free()
 	await process_frame
 	await process_frame

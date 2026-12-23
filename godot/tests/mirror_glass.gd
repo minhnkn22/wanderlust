@@ -46,7 +46,7 @@ func inspect_glass():
 			most = most.max(uvs[i])
 		check(least.length() < 0.001 and most.distance_to(Vector2.ONE) < 0.001, id + " whole picture")
 		var mat = v.glass
-		check(mat is ShaderMaterial and mat.shader.resource_path == "res://mirror.gdshader", id + " glass")
+		check(mat is ShaderMaterial and mat.shader.resource_path == "res://addons/anka_world/vehicles/mirror.gdshader", id + " glass")
 		var size := Vector2i(320, roundi(320.0 * lens.span[1] / lens.span[0]))
 		check(v.camera.fov == lens.fov and v.viewport.size == size, id + " viewport")
 		check(mat.get_shader_parameter("rear_view") == v.viewport.get_texture(), id + " source")

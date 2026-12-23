@@ -11,7 +11,7 @@ import { boarding, transfer } from './boarding.mjs'
 import recipe from './people/maps.json' with { type: 'json' }
 import facts from '../src/data/rocketbox.json' with { type: 'json' }
 import chapter from '../src/builder/malibu.json' with { type: 'json' }
-import car from './vehicles/juniper.json' with { type: 'json' }
+import car from './vehicles/model_y/sheet.json' with { type: 'json' }
 import { driverSeat } from '../src/cabinSystems.js'
 import { limb, grasp, holdOf, reading, release } from '../src/hold.js'
 import { ease, gesture, pulse } from '../src/rituals.js'

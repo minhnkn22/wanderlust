@@ -1,4 +1,16 @@
 # Wanderlust development log
+## Malibu on the shared parts · 23 December 2026
+
+Branch feat/shared-car. Atum World now has what a second place would otherwise write again, so this game dropped its own copies: mirrors, wipers, rain on the glass, lamps, photographs, the rhythm of steps, and the Model Y with its 26 recipe scripts. The car is pinned like the engine: `engine.mjs` brings `assets/cars/model_y` with the same lock, and a local edit fails the build. The number plate is Malibu's own picture and moved to `godot/regions`.
+
+Saves, music, keys and traffic stay here. Players have trips in the old save format, and `flow.gd` knows one road by a single distance. [What moved and what did not](docs/atum-world.md#what-moved-and-what-is-still-only-here--23-december-2026).
+
+Small differences: intermittent wipers no longer depend on the frame rate, the lamps go out when the arm has come back out of the window rather than at the key press, and rain is slightly cooler and darker because overcast light no longer carries sunlight off the ground.
+
+Checks: the native suite in three parts, the 15 views before and after ([numbers](records/runs/engines/shared-car/views.txt), [pairs](records/runs/engines/shared-car/views.webp)) and the wet glass from the seat ([pairs](records/runs/engines/shared-car/wet.webp)). Fourteen views differ by less than 0.6 of 255 on average, rain by 2.7. A photograph taken in the running game was saved. Two old trial scripts, `driver_light.gd` and `rain_glass.gd`, measured parts that went with the hand-made car and could not run any more. They are gone, and their documents link to the last version. Atum World's side had an independent review with a follow-up, all findings fixed there.
+
+Package 0.4.0 from before this change is signed and draws all 15 views on the mini in both quality modes (zip sha256 `23e5cdd8b2b8f6a9fefb7e9c0dc67aa0bddc1e01f17a09cbf67978aa275b91ce`). It is copied to the MacBook but neither checked nor installed there.
+
 ## The cabin its recipe builds · 23 December 2026
 
 Branch feat/shared-car. Building the Model Y again inside Atum World gave the same body and a slightly different cabin: the shipped one was exported before the last edit of its own recipe. This one is the rebuild, now the shared asset, with a smooth trim along the rear doors. The nine car tests pass on it. The engine keeps the recipe and the files from here on.
@@ -25,7 +37,7 @@ Frame time: [1 to 2 ms more at the wheel, level elsewhere](records/runs/engines/
 
 Independent review: [eleven faults, all confirmed and fixed](records/runs/engines/real-sources/README.md#independent-review), the main ones a car that kept driving itself after the wheel was taken, and shoved cars passing through posts. Tests that skipped awkward starts now count every run.
 
-Next: the owner is starting a second place, Hanoi. [What is still only here](docs/atum-world.md#still-only-here--23-december-2026) moves into Atum World first. Then small props from scans, the man's seat height, the other cars on the road, mouths and expression, and the remaining browser activities.
+Next: the owner is starting a second place, Hanoi. [What is still only here](docs/atum-world.md#what-moved-and-what-is-still-only-here--23-december-2026) moves into Atum World first. Then small props from scans, the man's seat height, the other cars on the road, mouths and expression, and the remaining browser activities.
 
 ## First playtest of the coast · 23 December 2026
 

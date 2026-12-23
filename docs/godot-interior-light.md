@@ -6,7 +6,7 @@ The [day](../records/runs/engines/visual-parity/interior/15444-14-normal-driver.
 
 ## Lighting and integration
 
-[Vehicle lights](../godot/malibu/vehicle_lights.gd) share one [shader](../godot/malibu/interior.gdshader) across 28 opaque static trim materials. The existing directional light, sky, shadows, beam and instrument lamp stay in place. The shader reuses the exported base color, linear vertex tint, metallic factor, green roughness channel, normal scale and tangent frame. There are no new textures, passes or dependencies. The two source files add 6,616 bytes before packaging and assembly.
+[Vehicle lights](https://github.com/minhnkn22/wanderlust/blob/aefa1c1/godot/malibu/vehicle_lights.gd) share one [shader](../godot/malibu/interior.gdshader) across 28 opaque static trim materials. The existing directional light, sky, shadows, beam and instrument lamp stay in place. The shader reuses the exported base color, linear vertex tint, metallic factor, green roughness channel, normal scale and tangent frame. There are no new textures, passes or dependencies. The two source files add 6,616 bytes before packaging and assembly.
 
 [Browser cabin lighting](../src/cabinLight.js) supplies the glass and visor intersections, sky and footwell weighting, lower hemisphere, screen and rim falloffs. Coordinates are baked vehicle metres, X right, Y up, forward −Z. The stowed angle and pivots follow [trim](../src/trim.js) and the panel center follows [Juniper](../lab/vehicles/juniper.json). Native visors are fixed. Moving meshes including wheel, blades, display and mirrors keep their original materials. The driver and exterior sill copy are separate.
 

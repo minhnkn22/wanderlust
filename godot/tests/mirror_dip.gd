@@ -1,7 +1,7 @@
 extends SceneTree
 const DT := 1.0 / 60
 var g := preload("res://game.gd").new()
-var rig := preload("res://mirrors.gd").new()
+var rig := preload("res://addons/anka_world/vehicles/mirrors.gd").new()
 var lenses := []
 var failed := false
 
@@ -21,7 +21,8 @@ func sample(expected: float, cut := false, capture := true, dt := DT) -> int:
 	# Headless viewports do not draw. Clear their cached requests between ticks.
 	for v in rig.views:
 		v.viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	rig.update(g, g.driver_view, dt, cut, capture)
+	rig.dips = g.mirror_dip
+	rig.sync(g.car.global_transform, g.camera, g.driver_view, g.gear == "R", dt, cut)
 	var count := 0
 	for i in rig.views.size():
 		var v = rig.views[i]
@@ -35,8 +36,8 @@ func sample(expected: float, cut := false, capture := true, dt := DT) -> int:
 		check(absf(asin(ray.y) - pitch) < 0.00001, "Pitch %s at %s" % [ray, expected])
 		check(absf(atan2(ray.x, ray.z) - deg_to_rad(lens.yaw)) < 0.00001, "Yaw")
 		check(local.origin.distance_to(g.Road.vector(lens.center)) < 0.001, "Mount moved")
-	if capture and g.driver_view:
-		check(count == 3, "Missing capture lens")
+	if cut and g.driver_view:
+		check(count == 3, "Missing lens after a cut")
 	return count
 
 
@@ -48,12 +49,9 @@ func run():
 	g.setup(JSON.parse_string(FileAccess.get_file_as_string("res://data/route.json")))
 	check(g.capture and g.mirror_dip and not g.snapshot().has("mirror_dip"), "Default and v1")
 	lenses = JSON.parse_string(FileAccess.get_file_as_string("res://data/body.json")).cabin.mirrors
-	for lens in lenses:
-		var vp := SubViewport.new()
-		root.add_child(vp)
-		var camera := Camera3D.new()
-		vp.add_child(camera)
-		rig.add(vp, camera, lens)
+	var body := preload("res://tests/car_rig.gd").build(root, g.car)
+	root.add_child(rig)
+	rig.setup(body.bodywork, lenses)
 	check(lenses.size() == 3 and rig.views.filter(func(v): return v.side).size() == 2, "Rig")
 	for site in [1, 4]:
 		g.preset(site)
