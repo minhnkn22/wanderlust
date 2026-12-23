@@ -40,6 +40,9 @@ Malibu, whose heights came out the same to the last bit after the repair. It als
 followed deeper troughs than the water, by up to 31 cm. The build took a cache with the old heights for walkers beside the new scenery. Two towels floated by up to 7 cm. The suite ran
 the coast's test on a template that lacks the sea's height. And 2.9 km of road were called six. All are fixed, each fault that a test can hold has one, and the build refused a real old cache.
 
+A second look passed this game's half and found four more faults in how `ground.py` took means for coarse grids. They are fixed and tested there and touch nothing here: Malibu's heights
+are still the same to the last bit.
+
 All 15 fixed views: the road, the car, the cafe and the forecourt differ by 0.14 of 255 or less. Carbon Beach, the pier, its bench and the rain over the sea changed, as they should.
 The native suite, the map test on the packed data and the browser game's tests pass.
 
