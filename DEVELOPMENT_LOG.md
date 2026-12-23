@@ -1,4 +1,12 @@
 # Wanderlust development log
+## People at the wheel · 24 December 2026
+
+Branch feat/driver-fit. The real cars had dark glass and nobody in them. Now nine Rocketbox people drive them. [What changed](docs/godot-traffic.md#people-at-the-wheel--24-december-2026), [evidence](records/runs/engines/drivers/README.md).
+
+Reused: Atum World's cars and traffic, the avatars this game's cast comes from, and the engine's tool that thins and shades meshes. New there: `tools/people/seat.py`, which puts a person of that skeleton at a wheel, at handlebars or on a chair from points in metres, ten finished drivers, and clear front glass per car. Left here: who drives which car.
+
+Faults found on the way, each fixed in the tool with a test: two women came with corners without a direction, which broke the shading. Cut-away hair turned black when the picture was made smaller, which shows as dark edges from afar. Tail lamps glowed into the cabin.
+
 ## Real cars on the road · 23 December 2026
 
 Branch feat/road-cars. The traffic was one hand-made car in twelve colours. Now a Volvo S90, a 1975 Porsche 911 Turbo, a Defender 110, a Volkswagen bus and a Jeep Wrangler drive beside Model Ys, with their own wheels, springs, lamps and paint. [What changed here](docs/godot-traffic.md#the-cars--23-december-2026), [evidence](records/runs/engines/road-cars/README.md).

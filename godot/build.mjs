@@ -138,10 +138,13 @@ for (const scan of readdirSync('godot/vehicles/model_y/scans'))
   copyFileSync('godot/vehicles/model_y/scans/' + scan, join(data, scan))
 // The other cars on the road, by godot/regions/malibu_traffic.json.
 copyFileSync('godot/regions/malibu_traffic.json', join(data, 'malibu_traffic.json'))
-for (const { car } of JSON.parse(readFileSync('godot/regions/malibu_traffic.json')).cars) {
+for (const { car, driver } of JSON.parse(readFileSync('godot/regions/malibu_traffic.json')).cars) {
   mkdirSync(join(data, 'cars', car), { recursive: true })
   for (const file of ['body.glb.bin', 'sheet.json'])
     copyFileSync(join('godot/vehicles', car, file), join(data, 'cars', car, file))
+  mkdirSync(join(data, 'drivers', driver), { recursive: true })
+  for (const file of ['person.glb.bin', 'person.webp.bin'])
+    copyFileSync(join('godot/drivers', driver, file), join(data, 'drivers', driver, file))
 }
 for (const file of ['plates.json', 'plates.png.bin'])
   copyFileSync(join('godot/regions/malibu_plates', file), join(data, file))
@@ -189,6 +192,7 @@ const roadCars = JSON.parse(readFileSync('godot/regions/malibu_traffic.json')).c
 const notices = [
   'DATA.md',
   ...[...new Set(roadCars)].map((car) => `godot/vehicles/${car}/CREDITS.md`),
+  'godot/drivers/CREDITS.md',
   'godot/malibu/addons/anka_world/LICENSE',
   'src/assets/rocketbox/LICENSE.md',
   'node_modules/three/LICENSE',

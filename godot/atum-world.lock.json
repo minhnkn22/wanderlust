@@ -1,7 +1,7 @@
 {
   "version": 1,
   "repository": "https://github.com/anka-ventures-labs/atum-world",
-  "commit": "b1fd04ec4d671743ac77d068557274b41c8fe7ba",
+  "commit": "961b39845b3e6a2d83fab493ea9c04f35c3da242",
   "files": {
     "LICENSE": "693b30ae48cc496bb0aad257c682c837f78240f8cc145eae2d40f2b8d759d7a2",
     "architecture/README.md": "2d593d3f0dc3b3b43c9274bbcc13c77003d8f347d41879d0df9d75fdd6cc0a5a",
@@ -73,7 +73,7 @@
     "measuring/marks.gd": "cf469fac301839c540b5b5a2fdfec0abf108342afe7f1733119fcf213aa32cf0",
     "measuring/surfaces.gd": "643a0b4d090600cfe3a9b8566dbeb9b1cf64d00b7369dd3097310abcd56ad354",
     "measuring/tape.gd": "5beac7eaae3b79c86a708034751e81af7fd61e1ca9d5e1cd82ab3ac86b199631",
-    "people/README.md": "21017841728e7ed5ae37e24c6f78041a14e519c2ae19ad86dccb926e489aa197",
+    "people/README.md": "5155fa6f4e3cc75b25b684a3355b2d6abb6b222d07c4e929cf7bbd5c1b100e59",
     "people/bake.gd": "30b59d30813e6a81a7439716e2f89c483e339cd1a9ffef91bf0f35eed1a9a394",
     "people/body.gd": "538ecb51e3b4bf71922769c2038349a11851913b680fa2e7668924680974e4a5",
     "people/cloth.gdshader": "2357e79ce33dd178984e03d29a43b62d0a5e6298c28ead99ce0ac10a11d8ca4a",
@@ -81,6 +81,8 @@
     "people/person.gd": "148d31dc81db26454b4f7b85d6cc3991c8ef6108f35490a2cc3bf72ee89cb3cc",
     "people/person.gdshaderinc": "e949fef86181e343878cb35f8a03b16edd1ab2ef76baebc0a7497118bfaa05d4",
     "people/refine.gd": "289133cb00cb26ca87f590d7c5bde2235646393bda4893c42bb57522ccd6057a",
+    "people/seated.gd": "125112af22b7eb80eab8e16ddffa6c79b0b2c60da1602f1240569895f732d375",
+    "people/seated.gdshader": "896060ebafbaa48046534fe81a285e69ddf23243aea749da8fab22a186915d26",
     "props/README.md": "812635219b6d77774e4e20442dacab96c2ef3ae9a4ea9955301ca336c2c40d87",
     "props/bench.gd": "ef8428a3fdf7d07507f09e175dde2a03029e9df4592485b720ff82b5e6848715",
     "props/bulkhead.gd": "e93d43f0fbec90295e215ad3e75bcd7810f3bcd84e9c345ad65c2bc192812540",
@@ -104,13 +106,13 @@
     "shore/strand.gd": "497ee2661b2bfbdc9505d521344603b62e9e90e7be07f69bc745909697557562",
     "shore/strand.gdshader": "3aee63565d4c5ddb20264e9064e3606c1ca05d58b190a987c6894381d500bcb9",
     "shore/wrack_plate.gdshader": "c399c9d91a625a0f2be663296a1e967105c13d1ea2af826484d8c09645b8f94b",
-    "streets/README.md": "651f5566aa46e40afc315aa94d3b4a21f69873ae3e9c64397d827398f589e221",
+    "streets/README.md": "c939e1490ffb3dd9341151ab099f62de303ae21ec59143771e39ebe7c8fb530e",
     "streets/dash.gd": "61048f330957bbce71f677666b0339c316ed8ce9bb6145830739d54d889b40c1",
     "streets/driver.gd": "9e210a62f4b1106161d09b622de06c56c978df7510366ecd79d5c602f5b0a7bd",
-    "streets/fleet.gd": "a11c699650e3a491ef5f23b3269594bb724e9b8ee2fbf2bf8c16174f13472c64",
+    "streets/fleet.gd": "f95cfb57edbde7d65c50570d344169c0b748a48e03097a72df23188f29063095",
     "streets/footing.gd": "f11120a03e879c9cd3dcfb278876928d4ca5d4b9defef31705a822d2e0a681f4",
     "streets/network.gd": "9232406d715ef67e804360303786529cf3dfea5788352e2163414324b6c626fb",
-    "streets/ride.gd": "a25c15f0cf9ffe70e5d03300bd516585eaed6d26c1dd6a676858ef5076af9e1d",
+    "streets/ride.gd": "5d3213b52cfd7e29e3489c9eb708a48722d7a5e54a83c982c9f811d3eb1d81f9",
     "streets/town.gd": "94b3c4fec9aae6ef1e9ef4d69b71f3704f283ceb8446008f2043b43b84e7b39d",
     "streets/traffic.gd": "4adc33a0a5d2542dfe086768b2617ec5d5702c2aa8a6a704dd71d1562dd53ff7",
     "vegetation/README.md": "421484d52e55187e4d162bf48c2034d436fb538da84731afeed25689057499cd",
@@ -124,18 +126,18 @@
     "vegetation/plant.gdshader": "d8bd885c59d928503c64747685302240fc5bba5d646a20975373566c5e5042b6",
     "vegetation/stand.gd": "ee1d0303e8040071231bf09567fe4313de30ceb9bac6c2f4a61c2ccbafa2623f",
     "vegetation/vegetation.gdshaderinc": "6d05a26119d9e2494c43b0e65a77b2472614abfa302b7c7309a7b31dc5c30b87",
-    "vehicles/README.md": "0f098c64b1672cb1e66713614dfbab59716bda109a57990d2be9f7371e78d1e5",
+    "vehicles/README.md": "ddfc941c1e3bd88db5388f4d65dbf34b059abca8b580ee51644a362d74c78367",
     "vehicles/bodywork.gd": "a286950df7db5772422997666adbad9aae26956388a8bee960412747718c5d46",
     "vehicles/cabin.gd": "1545b9e95f3c91289e79c7f1fa37c1af8e2be588ae5a297cae7c45030952f9d2",
-    "vehicles/car.gd": "662d7aada86c38ae9f4980176d8196320116d329285b007f53a909024db9a25a",
+    "vehicles/car.gd": "7a8c714437c23627afdd62e2bc443a168be1cc4e6ed488191de9eb9a29788cc3",
     "vehicles/chassis.gd": "73998947582ca84c52be6e7ad0547f5a05141a66040a759057d8f5d81b76c9ae",
     "vehicles/contact.gd": "dedf94e21855afac08627052a7eccacfb4a7151f5ca9f974150b5534adfec4b6",
     "vehicles/drive.gd": "1c24c74fa7a7dbe768099e24890d9d3e58880253dbc8dbd0b6d38c2ae8a61797",
     "vehicles/glass_rain.gd": "b18888a3f699a8379f247d33a46a1e7215ee10ed6b31377ad14dc481a787d87e",
     "vehicles/glass_rain.gdshader": "7784786834e1c76f244d558d314dce08eeb67101df574c24854d7dc7a148d624",
     "vehicles/glass_space.gdshaderinc": "80a242c667367e2981a14b66f779c0b7d1f684310b37543aca661e818d46dbee",
-    "vehicles/glazing.gdshader": "c8f935edc774a76a3f818aa99012894af799b336b091351783dc6f5f5a489bff",
-    "vehicles/lamp.gdshader": "463d18eef69bd49687ae5bfbef3af66cd81f4f03c0f14ded8d2cb07a08c1fb8a",
+    "vehicles/glazing.gdshader": "53f5d56bbe65ddf7ec615e98edb18fd9d8cdd347adc7e5565d292e206bbd62a4",
+    "vehicles/lamp.gdshader": "248266ead7214cf8444809953bf08a40ad665a211a502b52c8e92052eeff7984",
     "vehicles/lens.gd": "f2d6eada1ff2507704a6c3230e3e01aefa7fa0c342bcb8a9a13441b289dd9a59",
     "vehicles/lights.gd": "55c6127ed0a8faa0efd4780cb726567570bc98be8e92696afdacb140678317fa",
     "vehicles/mirror.gdshader": "b72e5ed050cc488f90738f9acb7ed7386c2957d32425aae27c1505d29e17e46f",
@@ -192,31 +194,55 @@
       "CREDITS.md": "df003ad95ed7b191dc44d22669c5151170fb54bdcede56288c78b217b77af109",
       "README.md": "353a1529341af9ae554552dbbcc3f6d5aff48e449da4650ddb695be1377e34c5",
       "body.glb.bin": "323a5bd1b24c04f2ad2185d7de89dd73aebb45a7737a0157c30bd6575ecf2be0",
-      "sheet.json": "3b093988e95b51f4537350d04660ebc525853c1a7301237c58e7757d3653b314"
+      "sheet.json": "02dd50024725dfe95bb86e4ce84f6c1c011ae072c26166f2ff0c2490d106b152"
     },
     "assets/cars/porsche_930": {
       "CREDITS.md": "0d52728c5a760c86e640bb2e08cce87885e699f6fbab34ba5a1d302f77ad3dc0",
       "README.md": "1a0eead737a4e101cfa486b287b29585e13b7af20d5736478aa0b79bf0e273e8",
       "body.glb.bin": "06e29b1869388d6d699c722cc62b6f495c52968c635a400143edd57af5190559",
-      "sheet.json": "e572936b1a0ca79c3c6e3a84549027d303064efb6741ecc9627a6f065f18c769"
+      "sheet.json": "5341e07b52c8e79ecf11884f7d05f0a705f440bf3d489230396223419cde6041"
     },
     "assets/cars/volvo_s90": {
       "CREDITS.md": "78a46eb27c598e6eedd0b3a2f12a702cc146b542efce60808f800442e3717850",
       "README.md": "e6acaf6a0296b154df0d9434bbce3e05006afa8eeb4b257b20724e6e03c84185",
       "body.glb.bin": "e2db5c92fa9157fa1c67d4e10e15da818d086b98aa148aa9684cfb339500abd6",
-      "sheet.json": "bbc00dbfb1ce015eb4724b9d02192333f9e7a6e20ac92cd6b506055e833cabc5"
+      "sheet.json": "466d78e71d8ee85bf0553959c87662efdc87b3bc9fbdf3b969a32d81d4765f37"
     },
     "assets/cars/vw_t1": {
       "CREDITS.md": "f04ae9e856ea2f09abf45f181cb032959bb4ee5a021501de41c89bd0415e881a",
       "README.md": "283e4d10f0cae5034e583251f5ca7ca1589b46278f357220eae3fe4cac5a8e9e",
       "body.glb.bin": "6d6d0f2a74585dbd25b3e714ba000afcb99e331a2d8ebef356ae1fb946114510",
-      "sheet.json": "ee6c503bbda0d81548e456b4e8dc60bb57977f8b872afda646d5f4e0a638f6e6"
+      "sheet.json": "d1c67903a365781d64fcdb42b1be48ad30ad4edb2daa1c765dd9db121704aed0"
     },
     "assets/cars/wrangler_jk": {
       "CREDITS.md": "8f3fd48e164eddc2cafa79a69846bf0c4c444a91673e1be116195714ea76cb34",
       "README.md": "64461b67829a1e9adbd99050ae43a1e56a3f1114ca711942018503bf1d2dc3d1",
       "body.glb.bin": "dddebc0d33c704009f6a2862970238768c6745d030283833968d385b8f6259c5",
-      "sheet.json": "adb4b6ffa1c7d5c807bcf561d651117bdba42e0c421173a89e9a2bdfe9803b0e"
+      "sheet.json": "9bd8551264bd03666685f5d605591214290cd2e19901d7e901fcddf9ebdbb8d8"
+    },
+    "assets/people/rocketbox": {
+      "CREDITS.md": "739fdea69724ee79556794a12c361c8a8f38a7a1d8d99f85727ed4166f31fd18",
+      "README.md": "e553424b9a118872cf38cdab4851fdb8fdfdc49261b70391ae7238be47ca8c3c",
+      "f01/person.glb.bin": "9de8295d1ffdebc8b7761bde32a2297b71bd27c502d42954e6b131ad43cb86c1",
+      "f01/person.webp.bin": "962f15d8fe040a50768b661d4b60becd74e7e34042e6222bac3c273bf6ff051e",
+      "f05/person.glb.bin": "a8f536650931f6d9d61fdbf2c22d077f6c4f0cef9fb00ad447ab443fb1fe9dde",
+      "f05/person.webp.bin": "64248c0b28efac1442872867f64c69901302d5ee4d5970d69695141f924408dc",
+      "f13/person.glb.bin": "9c2db83adf083e8ecf2fee17563f37d94eb0da739b74fcbe0a91018ace9bf03f",
+      "f13/person.webp.bin": "dda4f3bef00935ba5a289cd9f0b5503804fdad79d9c08f07abec8a3bfb146631",
+      "f14/person.glb.bin": "e82b6b0ef8e6d56971a22b80474c1080f1badb28a1e1cce4d45a74c5f4b29c46",
+      "f14/person.webp.bin": "a35d9acf7dc8c81df7e3e87ee1269eb3c6770110e09e2f3d958cea8d645ddbfb",
+      "f17/person.glb.bin": "5c6b496a2849679137237fbe807699c881aa23bf58a90af9a4814dfa3e62aa14",
+      "f17/person.webp.bin": "9171a24a0ffd4a00c605cf7cb2d6f81322ae8b7ca47ee3bff4c382af415ac647",
+      "m02/person.glb.bin": "bf248a3daf757406c423bbc01c1dfd0257e8e88af042372cb0b3b7f49b30b0d1",
+      "m02/person.webp.bin": "3594dfaf5160184ba1b9ee7983b5992bb9c8d75d00e4065fde2f234da7192e9c",
+      "m06/person.glb.bin": "4aad912d5a0cd4900844d5c0904ddeff22d87691800c8bd54806185e125c724f",
+      "m06/person.webp.bin": "8755540118ca3979d92830bfd557aa273656a2a5e5041459f9c1293001b44c48",
+      "m08/person.glb.bin": "f6a4ceed50bc6198465229ffff2bcb5a4e5241952cd85904d4ff58e992279646",
+      "m08/person.webp.bin": "8a98aa4ebe9370a2bf9dc7d4e3c34d8cbb34e1e01ee7fbd8d3fba71fe84b5479",
+      "m09/person.glb.bin": "2e1f1de4c92944105ff1bb0b5ba7c682da34dd5a102aa10ad7beb7e12fde584b",
+      "m09/person.webp.bin": "27db14e699dba4273ea0e3dcb6710ae2df6f45e96e95db0f91a9fb85f7092c23",
+      "m12/person.glb.bin": "4f0bf081439ba9987a5faa5659955cb106b95d6279aa24f7ddb91d5ea5eae79d",
+      "m12/person.webp.bin": "b12d8c23904b73952960b181ec69c502c240585920523105a436a47b6939a7f6"
     }
   }
 }

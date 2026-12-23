@@ -49,6 +49,18 @@ func rewind():
 		var v: float = g.flow.actors[i].v
 		check(absf(car.speed - v) < 1.0 and absf(car.springs.pitch) < 0.006, "car %d takes the save for %.1f m/s instead of %.1f, pitch %.4f" % [i, car.speed, v, car.springs.pitch])
 	check(near == g.traffic.size(), "only %d cars to look at" % near)
+	# Everybody at a wheel is somebody whom nobody meets on the pier or in the café.
+	var cast := []
+	for one in JSON.parse_string(FileAccess.get_file_as_string("res://data/people-cast.json")).actors.values(): cast.append(one.materials.body.normalMap.left(3))
+	var last := {}
+	for i in g.traffic.size():
+		var car = scene.road_cars.cars[i]
+		check(car.driver != null and car.driver.position.x < 0.0, "nobody drives car %d, or on the wrong side" % i)
+		if car.driver == null: continue
+		check(not last.has(car.driver.mesh) or i - last[car.driver.mesh] > 3, "car %d has the driver of one close by" % i)
+		last[car.driver.mesh] = i
+	check(cast.size() > 5, "nobody to compare with")
+	for row in JSON.parse_string(FileAccess.get_file_as_string("res://data/malibu_traffic.json")).cars: check(row.driver not in cast, row.driver + " also walks about here")
 	DirAccess.remove_absolute(g.save_base + ".manual")
 	scene.queue_free()
 	await process_frame

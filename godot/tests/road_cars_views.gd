@@ -2,7 +2,8 @@ extends SceneTree
 # Pictures of the other cars on the road from the kerb and the driver's seat, and what drawing them costs: the mean uncapped frame with all twelve in view and with none.
 # They stand still while that is timed. What moving them costs is timed on its own at the end.
 # Machine otherwise idle. Works on builds from before the real cars as well.
-#   godot --path PROJECT --script road_cars_views.gd -- --capture-trial DIR
+#   godot --path PROJECT --script road_cars_views.gd -- --capture-trial DIR [--drivers]
+# The last draws only those who drive.
 const CaptureLab = preload("res://addons/anka_world/lab/capture.gd")
 const FRAMES := 60
 var scene
@@ -51,7 +52,7 @@ func run():
 	g.set_process(false)
 	g.preset(3)
 	fill(8.0)
-	for view in ["kerb", "rear", "dusk", "seat"]:
+	for view in [] if "--drivers" in args else ["kerb", "rear", "dusk", "seat"]:
 		g.hour = 19.6 if view == "dusk" else 10.0
 		var t: Transform3D = g.road.frame(g.station)
 		var from := {"kerb": Vector3(8.5, 1.6, -8), "rear": Vector3(-9.0, 2.2, -66), "dusk": Vector3(8.5, 1.6, -8), "seat": Vector3(2.0, 1.5, 1)}
@@ -83,7 +84,17 @@ func run():
 		with.sort()
 		bare.sort()
 		print("%s with 12 cars %.2f ms, with none %.2f ms, %d calls and %d triangles with them" % [view, (with[1] + with[2]) / 2, (bare[1] + bare[2]) / 2, seen[0], seen[1]])
-	if "road_cars" not in scene:
+	# Those who drive, as one meets them in the next lane.
+	g.hour = 10.0
+	for i in [0, 1, 3, 5]:
+		var stands: Transform3D = g.traffic[i].global_transform
+		g.camera.global_position = stands * Vector3(-3.2, 1.55, -1.5)
+		scene.sync_world(0.0, true)
+		g.camera.look_at(stands * Vector3(-0.3, 1.2, -0.1))
+		g.camera.fov = 40
+		for k in 12: await CaptureLab.draw(self)
+		target.get_texture().get_image().save_png(out.path_join("driver%d.png" % i))
+	if "road_cars" not in scene or "--drivers" in args:
 		quit()
 		return
 	# Wheels, springs and lamps of all twelve, once a frame.
