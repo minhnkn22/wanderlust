@@ -90,7 +90,7 @@ second place needs first.
 | --- | --- | --- |
 | Map data to roads, terrain and buildings | `bake.js`, `export.mjs`, `beach.mjs`, `architecture.mjs`, `route.mjs`, `pacific.mjs`, `src/` | Runs the browser game to make its meshes. One coast road, no street grid |
 | Loading the place in sections, materials | `scenery.gd` | Knows Malibu's tile names and finishes |
-| Walking, jumping, climbing, steps on slopes | `motor.gd`, `traversal.gd`, `stride.gd`, `plant_feet.gd`, `openings.gd` | Called by one `game.gd` that also holds the trip |
+| Jumping, climbing, steps on slopes | `motor.gd`, `traversal.gd`, `stride.gd`, `plant_feet.gd`, `openings.gd` | Atum World now has `walking/`, brought by Mirasa's homes, with this game's own `stride.gd` inside it. Drop the copy here first, then add slopes, jumps and climbing to that module |
 | Traffic, parking, asking what is solid | `flow.gd`, `parking.gd`, `road.gd` | One road described by a single distance along it |
 | Test runner, build, Mac package, picture checks | `check.mjs`, `build.mjs`, `tests/verify_views.py` | Lists of Malibu's tests and views |
 | People: baking bodies, clips, poses, boarding | `people.mjs`, `boarding.mjs`, `people.gd`, `boarding.gd` | Seats, counters and steps are written in the code |
@@ -103,6 +103,10 @@ second place needs first.
 What a place like Hanoi needs that Malibu never did: a street grid, motorbikes
 in swarms and their riders, narrow houses in rows, crowded pavements, overhead
 wires, haze. Those start in Atum World.
+
+Already there from Mirasa's homes, so not to be built again: doors, drawers,
+curtains and things to pick up (`handling/`), baked daylight for rooms
+(`roomlight/`), closed solids and tap-to-walk (`walking/`). Measuring is on its way.
 
 A tiny street from another country, built from data alone, is the proof.
 

@@ -1,6 +1,6 @@
 # A real car, real sound and never stuck · evidence
 
-23 December 2026, M2 mini, Godot 4.7.2, Atum World 03566d9.
+23 December 2026, M2 mini, Godot 4.7.2, Atum World 03566d9, on its main branch through [#19](https://github.com/anka-ventures-labs/atum-world/pull/19).
 
 ![The Model Y from four sides](outside.webp)
 
@@ -14,6 +14,11 @@
 - Boarding, both characters: no hand, arm or leg passes through the body, and none presses more than 25 mm into padding.
 - Road: ramming traffic keeps at least 0.91 of the speed. Of 150 runs into walls 16 needed the fade, and 7 of 60 times the self-driving car was stranded. Its longest way out took 55 s.
 - Clean build, native suite, 116 npm checks (9 browser checks left to CI), 15 standard views in full quality and Economy, Mac display guard, Atum World's suite.
+
+The last full run on the final code failed one test, `mirror_glass`. It opens
+the whole place, but the runner's light copy has no scenery, so it could only
+pass when started by hand. The runner now gives it the built project, where it
+passes. Every other test, both picture sets and the Mac display guard passed.
 
 ## Frame time
 

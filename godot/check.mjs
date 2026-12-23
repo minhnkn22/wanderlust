@@ -158,6 +158,8 @@ try {
   // --only NAME runs one test, for a quick second look.
   const only = process.argv.includes('--only') && process.argv[process.argv.indexOf('--only') + 1]
   assert(!only || tests.some(([name]) => name === only), 'No test named ' + only)
+  // These open the whole place, which the light copy above leaves out.
+  const whole = ['mirror_glass']
   // One failure must not hide the next.
   const failed = []
   for (const row of tests) {
@@ -169,9 +171,9 @@ try {
         '--headless',
         ...(args.includes('--compatibility') ? ['--rendering-method', 'gl_compatibility'] : []),
         '--path',
-        run,
+        whole.includes(test) ? project : run,
         '--script',
-        'res://tests/' + test + '.gd',
+        whole.includes(test) ? resolve('godot/tests/' + test + '.gd') : 'res://tests/' + test + '.gd',
         '--',
         ...args,
       ],
