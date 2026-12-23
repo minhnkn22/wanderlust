@@ -134,8 +134,6 @@ try {
     ['anka_dusk'],
     ['visual_light'],
     ['visual_light', '--economy'],
-    ['visual_light', '--twilight-study'],
-    ['visual_light', '--economy', '--twilight-study'],
     ['materials', '--expect-scans', '--expect-rocks'],
     ['handling'],
     ['tyres'],
@@ -157,7 +155,8 @@ try {
     ['crew_activation', '--capture-trial'],
     ['crew_activation', '--capture-trial', '--waiting'],
     ['counter'],
-    ['boarding'],
+    ['boarding', '--pf'],
+    ['boarding', '--pm'],
     ['window'],
     ['glass_clearance', '--capture-trial', run],
     ['lean_clearance_skin', '--capture-trial'],
@@ -177,9 +176,15 @@ try {
     ? process.argv[process.argv.indexOf('--shard') + 1].split('/').map(Number)
     : [1, 1]
   assert(Number.isInteger(part) && Number.isInteger(parts) && part >= 1 && part <= parts, 'Use --shard 1/3')
-  const names = [...new Set(tests.map((row) => row[0]))]
-  for (const [test, ...args] of tests) {
-    if (names.indexOf(test) % parts !== part - 1) continue
+  // The two boarding halves are independent and long.
+  const group = (row) => row[0] === 'boarding' ? row.join(' ') : row[0]
+  const names = [...new Set(tests.map(group))]
+  // --only NAME runs one test, for a quick second look.
+  const only = process.argv.includes('--only') && process.argv[process.argv.indexOf('--only') + 1]
+  assert(!only || tests.some(([name]) => name === only), 'No test named ' + only)
+  for (const row of tests) {
+    const [test, ...args] = row
+    if (only ? test !== only : names.indexOf(group(row)) % parts !== part - 1) continue
     const result = spawnSync(
       exe,
       [
@@ -192,7 +197,7 @@ try {
         '--',
         ...args,
       ],
-      { encoding: 'utf8', timeout: 90000 },
+      { encoding: 'utf8', timeout: 240000 },
     )
     console.log(test, ...args, result.stdout.trim())
     if (result.stderr) console.error(result.stderr)

@@ -8,7 +8,7 @@ The owner played 0.3.1 and listed what broke the illusion. This records what was
 | Cabin plastic | Trim mirrored the open sky as if there were no roof | Light only through the measured glass, and leather grain |
 | Thumbs in the wheel | The grip ignored the rim's thickness | Thumb laid along the rim |
 | Boats hover, sitter sinks into the bench | Stand-in shapes, no motion, wrong seat height | Catalina 30 dimensions, benches measured from photographs, hulls that ride the drawn waves |
-| Café camera jumps | The view cut between close and wide at every obstacle | A follow boom with a damped length |
+| Café camera jumps | The view cut between close and wide at every obstacle | A follow boom that eases, feels ahead of a turn and looks along the line to the shoulder eye |
 | Steering jerky | Keys drove the drawn wheel directly | Eased keys and wheel |
 
 ## Sky
@@ -19,6 +19,8 @@ The owner played 0.3.1 and listed what broke the illusion. This records what was
 python tools/cloud_deck.py kloofendal_48d_partly_cloudy_puresky_8k.hdr low.webp --high 0.6
 python tools/cloud_deck.py evening_road_01_puresky_8k.hdr high.webp --high 0.95
 ```
+
+The low deck moves at 34 m/s and the high one at 85. That is about 2.5 times a fresh wind, chosen by eye: an hour of play passes in three minutes, so true speed looked frozen beside the moving shadows.
 
 ## Pier deck
 
@@ -47,3 +49,7 @@ Coffee, water and snacks were in the game but hidden: 4 only sipped if you alrea
 | ? | Every key, also shown while paused |
 
 The browser game's surfing, fishing, bicycle, meals and roadbook are not in the native game yet.
+
+## Café camera
+
+A scripted walk turned at 1.0, 1.9 and 3.5 rad/s in ten tight spots of the café, 2,400 frames each. Frames with the eye behind a wall or a pane fell from 27, 13 and 12 to 0, 1 and 2, and the largest single step is 0.25 to 0.33 m. When there is no room behind the player, only their shadow is drawn until there is. Spinning fast in the doorway can still show the post for a frame or two. At the counter, pressing any key used to snap to the close view of the cup. It now eases there after you stop, and cuts only after a jump or a load.

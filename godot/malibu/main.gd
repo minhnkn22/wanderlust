@@ -56,6 +56,7 @@ func _ready():
 	game.capture = capture
 	game.setup(JSON.parse_string(FileAccess.get_file_as_string(DATA+"route.json")))
 	game.camera.set_cull_mask_value(4,false)
+	game.photographed.connect(take_photo)
 	game.camera.far = 2200.
 	game.camera.near = .035
 	pacific = load("res://pacific.gd").new()

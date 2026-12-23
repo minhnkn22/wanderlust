@@ -176,7 +176,7 @@ func test():
 	check(g.road.blocked(shop * Vector3(10.89, 0, 3.05), 0.245), "charger contact")
 	check(g.road.blocked(shop * Vector3(14.8, 0, 2.0), 0.245), "glass contact")
 	check(g.road.blocked(deck * Vector3(5.5, 0, 36), 0.245), "rail contact")
-	check(g.road.blocked(deck * Vector3(4.9, 0, 46), 0.245), "bench contact")
+	check(g.road.blocked(deck * Vector3(3.9, 0, 46), 0.245), "bench contact")
 	check(g.road.blocked(deck * Vector3(0, 0, 222), 0.245), "deck end")
 	check(g.road.blocked(deck * Vector3(0, 0, 1), 1.02), "cars on deck")
 	for pt in [[-1.78, -3.35], [1.65, -3.35], [1.65, 0]]:
@@ -217,7 +217,7 @@ func test():
 	parked = g.car.transform
 	g.press(KEY_F)
 	check(not g.driving and not g.cupholder and g.sips == 3, "carry")
-	for pt in [[0, -2], [0, 46], [3.8, 46]]:
+	for pt in [[0, -2], [0, 46], [3.0, 46]]:
 		walk_to(deck, pt)
 	g.press(KEY_E)
 	check(g.seated, "east bench")
@@ -228,7 +228,7 @@ func test():
 	var seat := g.feet
 	restart("manual")
 	g.press(KEY_E)
-	walk_to(deck, [-3.8, 46])
+	walk_to(deck, [-3.0, 46])
 	g.press(KEY_E)
 	check(g.seated and (g.feet * deck).x < 0, "opposite bench")
 	g.press(KEY_E)

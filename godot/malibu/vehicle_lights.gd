@@ -124,7 +124,9 @@ func setup_signals(car: Node3D):
 			lit.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			var glow := OmniLight3D.new()
 			glow.light_color = AMBER
-			glow.light_energy = 0.1
+			glow.light_energy = 0.06
+			# A point's mirror image on the paint is not the lamp's.
+			glow.light_specular = 0.0
 			glow.omni_range = 2.4
 			glow.position = spec[1] * Vector3(mirror, 1, 1)
 			lit.add_child(glow)

@@ -308,6 +308,8 @@ func preset(index: int):
 	if not seated:
 		feet.y = road.floor_y(feet, foot_s)
 	flow.reset(self)
+	boom.reset()
+	counter_view = -1.0
 	refresh()
 
 
@@ -1031,8 +1033,9 @@ func refresh():
 		var close := 1.0 - smoothstep(0.55, 1.7, feet.distance_to(till))
 		var turn := angle_difference(road.shop.basis.get_euler().y - PI / 2, angle)
 		# Only for someone standing at it. Walking past keeps the wide view.
-		var stay := 1.0 if pickup_time > 0 or not walking else 0.0
-		counter_view = move_toward(counter_view, stay, camera_step * 2.2) if camera_step > 0 else stay
+		var stay := 1.0 if pickup_time > 0 or serve_time > 0 or not walking else 0.0
+		# Below zero after a cut. A key press redraws with no time passed.
+		counter_view = stay if counter_view < 0 else move_toward(counter_view, stay, camera_step * 2.2)
 		var weight := close * (1.0 - smoothstep(0.0, 1.3, absf(turn))) * smoothstep(0.0, 1.0, counter_view)
 		if weight > 0:
 			var side := Transform3D(Basis.IDENTITY, Road.vector(counter.eye))
@@ -1283,6 +1286,8 @@ func press(code: int, shift := false):
 						feet = landing
 						traversal.reset()
 						camera_ground=NAN
+						boom.reset()
+						counter_view = -1.0
 						foot_s = station
 						feet.y = road.floor_y(feet, station)
 						yaw = car.rotation.y
@@ -1449,6 +1454,8 @@ func load_trip(slot := "manual") -> bool:
 	foot.reset()
 	traversal.reset()
 	camera_ground=NAN
+	boom.reset()
+	counter_view = -1.0
 	chassis.reset()
 	trail = 0
 	for field in FIELDS:

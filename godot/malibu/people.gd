@@ -67,6 +67,7 @@ func nearest_local(point: Vector3) -> Dictionary:
 	return nearby
 
 func select_avatar(key: String):
+	aside = false
 	if not key in catalog.players or key == avatar_key:
 		return
 	if player:
@@ -261,6 +262,20 @@ func _play(actor: Dictionary, action: String, dt: float, distance := 0.0, fracti
 		if stride > 0:
 			dt = anim.current_animation_length * distance / stride
 		anim.advance(dt)
+
+# Squeezed against a wall the camera ends up in the player's back. Leave only
+# their shadow until there is room again.
+var aside := false
+
+
+func _step_aside(game, outside: bool) -> void:
+	var arm: float = game.boom.length if outside and not game.seated and "boom" in game else INF
+	var close := arm < (0.85 if aside else 0.7)
+	if close == aside: return
+	aside = close
+	for part in player.root.find_children("*", "GeometryInstance3D", true, false):
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if close else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+
 
 # The held thing hangs on the cup's own track, so the hand that was fitted
 # to the cup closes on it. A bottle is taller, and sits lower in the hand.
@@ -491,6 +506,7 @@ func update_people(game, delta: float):
 	else:
 		player.erase("supports")
 	player.face.sample(body,elapsed,delta,not first and not motion and not driving,feet,false,false)
+	_step_aside(game, not first and not driving and not motion)
 	for actor in crew:
 		_update_crew(actor, game.camera.global_position, feet, delta)
 

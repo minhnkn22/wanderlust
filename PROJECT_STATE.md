@@ -1,4 +1,10 @@
 # Wanderlust · Project state
+## First playtest of the coast · 23 December 2026
+
+Branch feat/playtest, on main after #56. Everything the owner listed after playing 0.3.1 is [answered here](docs/godot-playtest.md): sky, sea, boats, benches, boarding, cabin, steering, café camera and the missing controls. [Evidence](records/runs/engines/playtest/README.md).
+
+Next: review, land Atum World first and then this, package 0.3.2, then sound recorded on location, the car's outside, mouths and expression, and the remaining browser activities (surfing, fishing, bicycle, meals, roadbook).
+
 ## Sharp picture on Retina, and a new MacBook build · 23 December 2026
 
 Branch feat/sharp-picture, stacked on feat/people. The Mac app had drawn one pixel for every four on a Retina screen. It now [fills the panel](docs/godot-sharp-picture.md) with MetalFX for an additional 1.8 to 3.5 ms in four full-quality views, through Atum World's new `display/` module. M3 0.3.1 with the café light, people and this work is installed on the MacBook beside M2. [Evidence](records/runs/engines/sharp-picture/README.md).
@@ -10,8 +16,6 @@ Independent review found a mixed-display sizing and rendering regression. Atum W
 Edges, after the owner played 0.3.1: the upscaler had sharpened stair steps on rails and sea glitter. Full quality now uses 4x multisampling and SMAA, Economy 2x and SMAA, for 1 to 3 ms on the mini. Atum World's panel turns SMAA on by default. [Comparison](docs/godot-sharp-picture.md#smooth-edges). Hidden windows and people are merged on main.
 
 Driver's seat, investigation only: a frame averages 23 to 25 ms on the mini and [the tested mirror and cabin changes gave small or inconsistent savings](docs/godot-sharp-picture.md#where-the-drivers-seat-goes). An earlier note here blamed 8 ms on the sun in the mirrors. The timer had counted two frames as one. Atum World's new `lab/pace.gd` fixes that, the two affected tools use it, and the main Retina modes were measured again.
-
-Next: the owner plays 0.3.1, landing in order (#10, #54, hidden window, people, this). #10 and #54 wait for approval. No further feature branch should stack on these. Then checking rare long frames on an idle MacBook, then mouths and expressions.
 
 ## Skin, hair, eyes and aprons · 23 December 2026
 

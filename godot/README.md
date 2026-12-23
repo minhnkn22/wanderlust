@@ -6,7 +6,7 @@ The native Mac game on the 2,900 m corridor from route metre 15,100 to 18,000. T
 
 **Second playtest** · O opens the clock and rain controls. Drag the clock to hold the chosen minute. Comma and period step by one minute, or 15 with Shift. Toggle Hold time to resume. Move toward a low roadside guardrail or the side of your parked car and press Space. To leave the roof, face a clear landing and press movement plus Space. See [contact and camera tests](../docs/player-contact.md).
 
-**Carbon Beach Studio** · F5 saves the current trip. Press 6 for a fresh morning at the apartment, or take the dune trail route from Moonbucks. The front slider opens on approach. Walk up to the bed, light switch, kitchen, bathroom, curtains or seats and press E when prompted. Press 4 to sip. First person is automatic near the room. F9 restores your manual save. [Directions and scope](../docs/beachfront-home.md).
+**Carbon Beach Studio** · F5 saves the current trip. Press Shift+6 for a fresh morning at the apartment, or take the dune trail route from Moonbucks. The front slider opens on approach. Walk up to the bed, light switch, kitchen, bathroom, curtains or seats and press E when prompted. Press 4 to sip. First person is automatic near the room. F9 restores your manual save. [Directions and scope](../docs/beachfront-home.md).
 
 Use the locally built Mac app or launch the generated project in Godot 4.7.2. On a first visit you start parked in the white Model Y. Press G to ride to the pier, or take the wheel with WASD. F steps out when stopped. On return, F walks a clear path to the door before boarding. Press a movement key again to skip the motion. G can queue departure. At Moonbucks, walk around the car to a charger, press E to connect and E again to disconnect. Walk through the sliding doors. E at the till orders a cold brew, confirms payment and picks it up in three separate presses. Walk back to the driver’s door, F to board and G to head to the pier. Walk through the entrance to a bench. E sits or stands. Press 4 to sip.
 
@@ -17,7 +17,8 @@ Use the locally built Mac app or launch the generated project in Godot 4.7.2. On
 - L advances through dawn, morning, noon, golden hour, sunset, blue hour and night. Shift+L keeps the driver lean. See [California Light](../docs/california-light.md). V changes rain. [Side windows, roof and hatch](../docs/godot-cabin-rain.md) show droplets. J lowers the driver window with its rain layer. [Windshield refraction](../docs/godot-rain-glass.md) follows the swept glass and [external blades](../docs/godot-exterior-wipers.md) share the same cycle. Press / to cycle [wipers](../docs/godot-wipers.md) through Auto, Off and speeds I–IV. M toggles sound. H hides the HUD.
 - J moves the driver glass and changes cabin sound. K rests the arm on the sill. Shift+L leans out. [Window controls and checks](../docs/godot-window.md) require refreshed people data and the window shader.
 - F6 switches between the two default drivers. B opens the bag. Esc pauses. F5 saves a manual slot and F9 loads it. Some keyboards require Fn with the function keys.
-- Number shortcuts start fresh scenes. Save manually first. 1 starts in the car, 2 by the shop door, 3 on the road, Shift+4 on the pier and 5 on a bench.
+- Press ? for every key. 1 eats, 2 drinks water and 4 sips coffee, seated, driving or walking. H is the horn, Q and E signal, \ sets the hazards, 5 turns the headlight switch, 7 saves a photo to Pictures/Wanderlust and Tab hides the display.
+- Shift with 1 to 6 starts a fresh scene. Save manually first. 1 starts in the car, 2 by the shop door, 3 on the road, 4 on the pier, 5 on a bench and 6 at home.
 
 ## Visual comparison
 

@@ -1,7 +1,20 @@
 # Wanderlust development log
 ## First playtest of the coast · 23 December 2026
 
-Branch feat/playtest, work in progress. The owner played 0.3.1 and listed what looked or moved wrong. Boats, pier benches and rail lamps are rebuilt from measured references and published dimensions in place of stand-ins. Boats ride the drawn waves. The café camera follows on a boom and no longer jumps. Steering is smoothed. The cabin takes light only through its glass. Not yet reviewed or tested in full.
+Branch feat/playtest. The owner played 0.3.1 and listed what looked, moved or stuttered wrong. [What was wrong, what replaced it and what it is based on](docs/godot-playtest.md), with [evidence](records/runs/engines/playtest/README.md).
+
+- Sky: two drifting cloud decks from CC0 photographs, lit at their own height, and the violet dusk.
+- Sea: ripples averaged below a pixel, body colour read from photographs, hills that hide the sky behind them.
+- Pier: benches, rail lamps and boats from photographs and published dimensions. Boats ride the drawn waves.
+- Car: [captured motion for getting in and out](docs/godot-boarding.md), eased steering, thumbs along the rim, a cabin lit only through its glass, working indicators.
+- Café camera: feels ahead of a turn. Pressing a key at the counter no longer jumps the view.
+- Controls from the browser game: coffee, water, snacks, horn, indicators, headlights, photos and a key guide.
+
+Upstream in Atum World: cloud decks, twilight, water surface, hulls, vessel mirrors, follow boom, props, hand-held things, lens cutting, interface, window light. Kept here: the waterfront's measurements, key choices, boarding motion until a second car needs it.
+
+Tests changed because the game did: the pier bench stands 1 m further in, saves gained `serving`, dusk has one curve instead of a trial, and the counter test now lets the view settle as play does. `check.mjs --only NAME` runs one test. The boarding test is split by character and may take four minutes on a busy Mac.
+
+Still missing from the browser game: surfing, fishing, bicycle, sit-down meals and roadbook. Open: a door post can show for a frame or two when spinning in the café doorway, fingers touch but do not wrap the door handle, and the car's outside is plain up close.
 
 ## Getting in and out of the car like a person · 23 December 2026
 
@@ -11,7 +24,7 @@ The car's opening is data in `lab/vehicles/juniper.json` and the choreography is
 
 The boarding test now also checks planted shoes, the left hand on the door, jumps between clips and skin through the car side. The last two caught real faults, now fixed: a 7 cm drop at the start of entry from a leftover body scale in the bake, and a right leg that cut through the rear door for about 0.15 s. Seven other tests wait longer because the motion is longer.
 
-Checks: native suite in three shards. 114 of the 125 `npm test` commands pass. The other 11 need a Playwright browser this Mac does not have and were not run. Not packaged, not pushed.
+Checks: native suite in three shards. 114 of the 125 `npm test` commands pass. The other 11 need a Playwright browser this Mac does not have and were not run. Merged into feat/playtest.
 
 Upstream: nothing yet. The solver, clip converter, opening data and ground correction are candidates once a second vehicle uses them. Open: fingers touch but do not wrap the handle, pf's right hand floats near the wheel late in entry, pm bows low getting in, and the browser game keeps the old motion. Next: the owner plays it, then a Mac package.
 

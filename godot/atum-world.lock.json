@@ -1,7 +1,7 @@
 {
   "version": 1,
   "repository": "https://github.com/anka-ventures-labs/atum-world",
-  "commit": "7e6fec8cc0047dd62aa1aa637d02af0eb56826df",
+  "commit": "ba75c891d1bcdac6af329381f0b13b0df12697ca",
   "files": {
     "LICENSE": "693b30ae48cc496bb0aad257c682c837f78240f8cc145eae2d40f2b8d759d7a2",
     "architecture/README.md": "2d593d3f0dc3b3b43c9274bbcc13c77003d8f347d41879d0df9d75fdd6cc0a5a",
@@ -13,8 +13,8 @@
     "architecture/pane.gdshaderinc": "560f29d981be4ab1ede9320ec1402ed38e0446148ebbd3ef9ef4a0351b47f02b",
     "architecture/wall.gdshaderinc": "9910caf9976151e2ebaf40b04bf94a03c6624877a13cfb0bdc6dd363840254ee",
     "architecture/window_light.gd": "bf342c0e37c312837bef93a5441077c823b21d13df0638b86688f2248e31040f",
-    "camera/README.md": "8ed417b552b620246dd7a3d00743a19669711d2229581a199225bee22eae2bd3",
-    "camera/boom.gd": "b411498bdd9cc9e1ff561d20fe70c17dad23234feee121fe94ad46036cf8419e",
+    "camera/README.md": "9afacd339f31dbe577de56ef47d8d40b1a1697e975b1eede47e7df38df906c10",
+    "camera/boom.gd": "e854d8a4f3c833e825a898cc90b18493d9a0a1f9d39cc5b628b4bf56dfdd6bd1",
     "display/README.md": "423b390577a9eadd605a259b72c2b356e7ce77fbb0b050a10f799031c4c125a2",
     "display/panel.gd": "7eb84e4a3c063f1f8c53745971af39b4729e56c16a5d3bceb88a8529069e8d33",
     "environment/README.md": "469f8491fb752d256b0ba4763fbc8ad92ca7b33ffd1bbb350680c732abc0cd8d",
@@ -58,7 +58,7 @@
     "props/README.md": "812635219b6d77774e4e20442dacab96c2ef3ae9a4ea9955301ca336c2c40d87",
     "props/bench.gd": "ef8428a3fdf7d07507f09e175dde2a03029e9df4592485b720ff82b5e6848715",
     "props/bulkhead.gd": "e93d43f0fbec90295e215ad3e75bcd7810f3bcd84e9c345ad65c2bc192812540",
-    "props/carry.gd": "cef8c06cfcbaab2ee81d9d7dc32bc5b1ef834c92e6db4d6c88b22f816c1e7eaa",
+    "props/carry.gd": "83a90ab2b2b29dfd9c1cd3e853e6cbb46f1a7607f3b4a5d6e96c2397ea337660",
     "props/finish.gdshader": "0fbfabb285a2633d7ecc64e23fb69d82d7976f5a5361630635256b74319db33c",
     "props/gelcoat.gdshader": "dd814b5b6cc78768b1046a424919b1b2aa255816084b11b1157fb3bce4bb6653",
     "props/lamp_glass.gdshader": "5a6ae64989daeabac80492accb6e3c7c37aec880e1ded7984a0cd894b9ef5e35",

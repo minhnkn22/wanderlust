@@ -52,7 +52,7 @@ Profile key `twilight` in the vendored [light_rig.gd](../godot/malibu/addons/ank
 - `day` is a smoothstep on the logarithm of the same meter between the same two limits. Day still ends and night still begins at the same light levels.
 - The sky's share and the fill are blended as products and converted back to the two Environment settings. Both ends are unchanged.
 
-Pass `--twilight-study` as a Godot user argument to set profile version 2. Without it Malibu uses the original curve.
+**Adopted on 23 December 2026.** Malibu now sets `twilight` to 2 and the `--twilight-study` argument is gone. The rest of this page records the comparison as it was planned.
 
 What the model predicts for the coast: the steepest tenth of an hour for sky-lit surfaces goes from 2.59 times to 1.77 times, while the sky in that tenth falls 1.97 times. Surfaces now fall 0.86 times as fast as the sky at worst, was 1.69. The hand-over spans 2.97° of sun, was 1.79°. North: 1.92 to 1.37 times, 3.13 to 1.55, 1.41° to 2.77°.
 

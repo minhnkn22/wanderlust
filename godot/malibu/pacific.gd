@@ -16,6 +16,11 @@ const LIGHT := {
 	"twilight": 2,
 	"cloud_amount": 0.92,
 	"cloud_height": 1700.0,
+	# An hour here passes in three minutes, so shadows cross the ground
+	# twenty times too fast. Clouds at 2.5 times a fresh sea breeze sit
+	# between that and the clock on the wall.
+	"cloud_wind": Vector2(32.0, 10.0),
+	"high_wind": Vector2(80.0, 30.0),
 	# The morning marine layer cuts visibility to a few kilometres.
 	"haze_extinction": 0.3,
 	"moon_sky": 0.035,
@@ -171,7 +176,10 @@ const WATER_EDITS := [
    float blend=mix(.2,.6,smoothstep(.015,.35,max(across.x,across.y)));
    float lying=smoothstep(torn-blend,torn+blend,much*.8)*(.25+.75*much);
    col=mix(col,white*(.55+.36*lace.r+.26*web.r),lying);"""],
-	["vec3 skyColor=min(vec3(2.5),panorama(yaw,lift,sun.y,dusk,day,moonYaw(r)));", """vec3 skyColor=panorama(yaw,lift,sun.y,dusk,day,moonYaw(r));
+	# Near water never shows the distant sheet and far water shows nothing
+	# else, so each pixel works out only the sky it uses.
+	["vec3 distanceWater=horizonWater(-eye,sun,day,dusk);", "vec3 distanceWater=col; if(haze>0.||marine>0.)distanceWater=horizonWater(-eye,sun,day,dusk);"],
+	["vec3 skyColor=min(vec3(2.5),panorama(yaw,lift,sun.y,dusk,day,moonYaw(r)));", """vec3 skyColor=vec3(0.); if(viewDist<757.)skyColor=panorama(yaw,lift,sun.y,dusk,day,moonYaw(r));
    skyColor*=min(1.,2.5/max(.001,max(skyColor.r,max(skyColor.g,skyColor.b))));"""],
 	["   col=mix(col,skyColor*.56,smoothstep(103.,950.,viewDist)*.35);\n", ""],
 ]
@@ -230,9 +238,7 @@ func _maps() -> bool:
 	# PAC1 still carries the panorama sky of the browser game. The native
 	# sky replaces it. Only the water shader is compiled from the pack.
 	_chunk(file)
-	# Keep the shipped curve until matched dusk captures pass.
-	var trial := OS.get_cmdline_user_args().has("--twilight-study")
-	rig.setup(LIGHT.merged({"twilight": 2}, true) if trial else LIGHT, _sky_shader())
+	rig.setup(LIGHT, _sky_shader())
 	water.shader = Shader.new()
 	water.shader.code = _water_code(_chunk(file).get_string_from_utf8())
 	if native_water:

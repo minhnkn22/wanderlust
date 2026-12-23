@@ -248,7 +248,10 @@ func run():
 	root.add_child(people)
 	people.setup(g)
 	geometry()
+	var args := OS.get_cmdline_user_args()
 	for key in ["pf","pm"]:
+		# One character each, so two processes can share the work.
+		if args.has("--pf") and key != "pf" or args.has("--pm") and key != "pm": continue
 		g.character = key
 		for preset in [1,4]:
 			g.preset(preset)
