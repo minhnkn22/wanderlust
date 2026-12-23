@@ -15,11 +15,12 @@ Twelve cars of six kinds in place of one hand-made shape: [what changed](../../.
 | VW T1 | -1.3% | fitted | fitted |
 | Jeep Wrangler | -2.7% | fitted | +0.2% |
 
-The scale comes from the published wheelbase. The Volvo's wheelbase, 2.941 m, was taken from memory. "Fitted" means that the author had drawn it too narrow or too low.
+The scale comes from the published wheelbase. "Fitted" means that the author had drawn it too narrow or too low.
 
 ## Cost
 
-Mean uncapped frame at 1280 x 720 on the M2 mini, all twelve cars within 100 m and in view, against none. This is a jam: driving, one to four are near.
+Mean uncapped frame at 1280 x 720 on the M2 mini, all twelve cars standing within 100 m and in view, against none. This is a jam: driving, one to four are near. Moving their wheels, springs and lamps
+takes another 0.5 ms a frame for all twelve, timed on its own.
 
 | View | Before | Now |
 | --- | --- | --- |
@@ -28,3 +29,11 @@ Mean uncapped frame at 1280 x 720 on the M2 mini, all twelve cars within 100 m a
 | Night | +0.5 ms | +3.5 ms |
 | Driver's side | +0.4 ms | +4.7 ms |
 
+## Review
+
+Astra (gpt-6.3-astra) read both repositories. It held back the engine for credits without the address of the licence, which also covered the starter's hints and were missing in an exported app. It passed the
+game with remarks. Fixed since, each with a test: a loaded save taken for a drive at 2,216 m/s, bodies out of the middle of their room, shared numbers for cars named with words, a tail lens with
+both ends in one piece, and model files read without checks.
+
+After the fixes the native suite passed in all four parts. Fourteen of the fifteen fixed views differ from those before by less than 0.5 of 255 on average. The fifteenth, Carbon Beach, differs by 1.2, all of it in the
+moving water.

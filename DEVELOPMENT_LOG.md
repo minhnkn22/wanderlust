@@ -5,9 +5,11 @@ Branch feat/road-cars. The traffic was one hand-made car in twelve colours. Now 
 
 Reused: Atum World's car, lamps, glass and traffic drawing. New there: `tools/vehicles/adopt.py`, which turns an openly licensed model into a car folder from a recipe without code, and `fleet.show_rows` for games like this one that move cars by their own rules. Gone here: the traffic mesh, its lamp shader, its lamp test and the lamp timing in `main.gd`.
 
-Looked at and left out: about fifteen other free car models. Some carried parts named after another car or a game, so the licence was not the uploader's to give. Some were too rough.
+Looked at and left out: about fifteen other free car models. Some carried parts named after another car or a game, so it is not clear where they came from. Some were too rough.
 
 Faults found by looking, each now fixed in the tool with a test: panels thinned until the paint showed dents, a stand-in cabin poking through the Jeep's doors, inside-out rims, and scraps of inner panels showing as black specks from afar. Windows of empty cars looked shattered, in the Model Y as well, because the far panes were drawn over the near ones.
+
+An independent review found more, fixed since: a car took a loaded save for a drive at 2,216 m/s and lit its brake lamps, bodies stood up to 31 cm out of the middle of their room, and two cars could have shared a number in games that name their cars with words. Credits now give the address of the licence.
 
 ## Malibu on the shared parts · 23 December 2026
 

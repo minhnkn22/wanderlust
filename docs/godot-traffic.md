@@ -65,7 +65,9 @@ choice and not a count.
   headlamps and tail lamps are the car's own, and older cars show no lamps by day.
 - Authors shared the five under CC BY 4.0. Their names stand under the key list (`?`), in [DATA.md](../DATA.md) and in the app's NOTICES.txt.
 - Every car is within 5% of the published length, width and height of the real one.
-- `flow.gd` still keeps one size for all, 4.80 by 2.04 m. The Volvo is 5.00 m long and may overlap by 10 cm at each end when it is shoved. `road_cars` fails if a longer car comes.
+- `flow.gd` still keeps one size for all, 4.80 by 2.04 m. Each body stands with its middle in that room, though its axles are not in the middle: a Defender's tail reaches 63 cm farther than its nose. The Volvo is
+  5.00 m long and may overlap by 10 cm at each end when it is shoved. `road_cars` measures the drawn bodies and fails if one reaches farther.
+- After loading a save or a long frame, a car drives on at its speed. Its wheels and brake lamps do not take the jump for driving.
 - Each has its own number, drawn by Atum World's `plates.py` from [malibu_plates.json](../godot/regions/malibu_plates.json) in a pattern that California does not issue.
 - Nobody sits in them. Their glass is dark.
 

@@ -1,5 +1,6 @@
 extends SceneTree
-# Pictures of the other cars on the road from the kerb and the driver's seat, and what they cost: the mean uncapped frame with all twelve in view and with none.
+# Pictures of the other cars on the road from the kerb and the driver's seat, and what drawing them costs: the mean uncapped frame with all twelve in view and with none.
+# They stand still while that is timed. What moving them costs is timed on its own at the end.
 # Machine otherwise idle. Works on builds from before the real cars as well.
 #   godot --path PROJECT --script road_cars_views.gd -- --capture-trial DIR
 const CaptureLab = preload("res://addons/anka_world/lab/capture.gd")
@@ -12,7 +13,7 @@ func _initialize():
 	run.call_deferred()
 
 
-# Cars every `gap` metres ahead, both ways, moving.
+# Cars every `gap` metres ahead, both ways, standing.
 func fill(gap: float) -> void:
 	var g = scene.game
 	g.flow.density = 2
@@ -82,4 +83,15 @@ func run():
 		with.sort()
 		bare.sort()
 		print("%s with 12 cars %.2f ms, with none %.2f ms, %d calls and %d triangles with them" % [view, (with[1] + with[2]) / 2, (bare[1] + bare[2]) / 2, seen[0], seen[1]])
+	# Wheels, springs and lamps of all twelve, once a frame.
+	var step := 1 / 60.0
+	var spent := 0
+	for i in 300:
+		for a in g.flow.actors: a.v = 15.0
+		for node in g.traffic: node.translate_object_local(Vector3(0, 0, -15.0 * step))
+		var rows: Array = scene.on_the_road()
+		var at := Time.get_ticks_usec()
+		scene.road_cars.show_rows(rows, step, step, g.camera, {"daylight": 1.0})
+		spent += Time.get_ticks_usec() - at
+	print("moving 12 cars takes %.2f ms a frame" % (spent / 300000.0))
 	quit()

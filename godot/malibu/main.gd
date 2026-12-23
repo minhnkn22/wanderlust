@@ -114,7 +114,7 @@ func _ready():
 	var plates: Dictionary = road_cars.plates("res://data")
 	var kinds: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/malibu_traffic.json")).cars
 	road_cars.dress(kinds.map(func(row): return {"folder": "res://data/cars/" + row.car, "paints": [row.pigment]}.merged(plates)), on_the_road())
-	game.hud.thanks.text = road_cars.credits()
+	game.hud.thanks.text = "Cars on the road: %s. Links and all other credits are in NOTICES.txt" % road_cars.credits(false).replace("\n", "  ·  ")
 	if ResourceLoader.exists("res://people.gd"):
 		people = load("res://people.gd").new()
 		add_child(people)
@@ -163,8 +163,8 @@ func sync_world(dt,instant):
 	windshield.state = game.wipers
 	windshield.follow(game.speed)
 	windshield.show_at(in_cabin, game.rain)
-	# Nothing has driven while the picture jumps.
-	road_cars.show_rows(on_the_road(), 0.0 if cut else dt, dt, game.camera, {"daylight": pacific.daylight, "rain": game.rain})
+	# Nothing has driven while the picture jumps, and after a long frame the game goes on by MAX_FRAME at most.
+	road_cars.show_rows(on_the_road(), 0.0 if cut else minf(dt, game.MAX_FRAME), dt, game.camera, {"daylight": pacific.daylight, "rain": game.rain})
 	veil.color.a = smoothstep(0.0, 1.0, maxf(game.recovery.veil, opening))
 	lead.update_lead(game)
 	pacific.sound.shelter = game.road.shelter.amount(eye)

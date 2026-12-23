@@ -32,15 +32,21 @@ func _ready():
 	add_child(thanks)
 	thanks.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	thanks.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	thanks.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	thanks.add_theme_font_size_override("font_size", 11)
-	thanks.add_theme_color_override("font_color", Color(1, 0.98, 0.95, 0.8))
-	thanks.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
-	thanks.add_theme_constant_override("outline_size", 4)
+	thanks.add_theme_color_override("font_color", Color(1, 0.98, 0.95, 0.75))
 	sheet.text_size = 14
 	sheet.leading = 5.0
 	sheet.pad = Vector2(28, 22)
 	sheet.plate = Color(0.03, 0.06, 0.075, 0.93)
 	sheet.columns = PackedFloat32Array([300, 300, 300])
+	var under := StyleBoxFlat.new()
+	under.bg_color = sheet.plate
+	under.set_corner_radius_all(12)
+	under.set_content_margin_all(10)
+	under.content_margin_left = 28
+	under.content_margin_right = 28
+	thanks.add_theme_stylebox_override("normal", under)
 
 
 const ACTIONS := {
@@ -129,14 +135,14 @@ func display(g):
 		(size.y if clear else hint.position.y + 8) - supplies.size.y * scale_factor - 20)
 	thanks.visible = sheet.visible and thanks.text != ""
 	if sheet.visible:
-		thanks.reset_size()
-		var small := minf(1.0, (size.x - 24) / maxf(1.0, thanks.size.x))
-		var under := thanks.size.y * small + 8.0 if thanks.visible else 0.0
-		var fit := minf(1.0, minf((size.x - 24) / sheet.size.x, (hint.position.y - 24 - under) / sheet.size.y))
+		# As wide as the keys, and as much smaller on a small window.
+		thanks.size = Vector2(sheet.size.x, 0)
+		var under := thanks.get_combined_minimum_size().y + 8.0 if thanks.visible else 0.0
+		var fit := minf(1.0, minf((size.x - 24) / sheet.size.x, (hint.position.y - 24) / (sheet.size.y + under)))
 		sheet.scale = Vector2.ONE * fit
-		sheet.position = Vector2((size.x - sheet.size.x * fit) * 0.5, maxf(12, (hint.position.y - under - sheet.size.y * fit) * 0.5))
-		thanks.scale = Vector2.ONE * small
-		thanks.position = Vector2((size.x - thanks.size.x * small) * 0.5, sheet.position.y + sheet.size.y * fit + 8.0)
+		sheet.position = Vector2((size.x - sheet.size.x * fit) * 0.5, maxf(12, (hint.position.y - (sheet.size.y + under) * fit) * 0.5))
+		thanks.scale = sheet.scale
+		thanks.position = sheet.position + Vector2(0, sheet.size.y + 8.0) * fit
 
 
 # The few keys that matter where the player is.
