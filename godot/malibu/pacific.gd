@@ -284,7 +284,7 @@ func _maps() -> bool:
 # Cloud decks made from CC0 sky photographs by Atum World's tools/cloud_deck.py.
 func _deck(which: String) -> Texture2D:
 	var image := Image.new()
-	if image.load_webp_from_buffer(FileAccess.get_file_as_bytes(data_path.get_base_dir() + "/sky-%s.webp" % which)) != OK:
+	if image.load_webp_from_buffer(FileAccess.get_file_as_bytes(data_path.get_base_dir() + "/sky-%s.webp.bin" % which)) != OK:
 		push_warning("No %s cloud deck. The sky stays clear." % which)
 		return null
 	image.generate_mipmaps()

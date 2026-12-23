@@ -56,6 +56,10 @@ The review also noted two inputs that could break the engine's camera and lens c
 
 A longer gameplay test then exposed an older fault: [an assisted departure could lock with a passing car for good](../../../../docs/godot-traffic.md#pulling-out--23-december-2026).
 
+## The package
+
+The first 0.3.2 package had no clouds: its two sky pictures had an ending that the Mac export leaves out. Every check above runs from the project folder, so none of them saw it; drawing the views from the packaged app on the MacBook did. The build now stops if a data file would be left out.
+
 ## Not checked
 
 By ear: horn and indicator tick. On the MacBook: any of this, until it is packaged. Cars, sounds and small props are still modelled or synthesized.

@@ -127,7 +127,7 @@ for (const id of ['pier', 'gold', 'blue'])
     join(data, 'art_' + id + '.webp.bin'),
   )
 for (const deck of ['low', 'high'])
-  copyFileSync(`godot/sky/${deck}.webp`, join(data, `sky-${deck}.webp`))
+  copyFileSync(`godot/sky/${deck}.webp`, join(data, `sky-${deck}.webp.bin`))
 copyFileSync('godot/regions/roadside_cafe.json', join(data, 'roadside_cafe.json'))
 run('apron', out)
 run('facade', out)
@@ -167,6 +167,13 @@ const notices = [
   .join('\n\n')
 writeFileSync(join(data, 'NOTICES.txt'), notices)
 writeFileSync(join(root, 'NOTICES.txt'), notices)
+// A Mac package takes only these from data. Anything else works from the
+// folder, as every check here does, and is missing from the app.
+const packed = [...readFileSync(join(out, 'export_presets.cfg'), 'utf8').match(/^include_filter="(.*)"$/m)[1].matchAll(/data\/\*(\.\w+)/g)].map((m) => m[1])
+const left = readdirSync(data, { recursive: true, withFileTypes: true })
+  .filter((entry) => entry.isFile() && !packed.some((end) => entry.name.endsWith(end)))
+  .map((entry) => entry.name)
+assert.deepEqual(left, [], 'Not in the packaged app: ' + left)
 console.log(
   out,
   world.parts.length,
