@@ -1,0 +1,82 @@
+{
+ "version": 1,
+ "id": "stand_bus",
+ "about": "A stand-in with an invented shape, from hanoi/tools/stand_ins.py",
+ "finishes": {
+  "paint": {
+   "kind": "paint",
+   "pigment": "#dfe1e2",
+   "metal": 0.05,
+   "flake": 0.3,
+   "rough": 0.42
+  },
+  "tint": {
+   "kind": "glass",
+   "passes": 0.2
+  },
+  "black": {
+   "kind": "trim",
+   "pigment": "#141416",
+   "rough": 0.5
+  },
+  "seat": {
+   "kind": "trim",
+   "pigment": "#1b1817",
+   "rough": 0.7
+  },
+  "rubber": {
+   "kind": "trim",
+   "pigment": "#232221",
+   "rough": 0.86
+  },
+  "metal": {
+   "kind": "trim",
+   "pigment": "#8d8f92",
+   "rough": 0.35,
+   "metal": 0.9
+  },
+  "beam": {
+   "kind": "lamp",
+   "pigment": "#b9bcbf",
+   "glow": "#f4f8ff"
+  },
+  "tail": {
+   "kind": "lamp",
+   "pigment": "#4a0504",
+   "glow": "#ff1c10"
+  },
+  "turn-l": {
+   "kind": "lamp",
+   "pigment": "#8a4a08"
+  },
+  "turn-r": {
+   "kind": "lamp",
+   "pigment": "#8a4a08"
+  }
+ },
+ "plates": [
+  {
+   "center": [
+    0,
+    0.62,
+    4.507
+   ],
+   "size": [
+    0.33,
+    0.165
+   ]
+  },
+  {
+   "center": [
+    0,
+    0.5,
+    -4.507
+   ],
+   "size": [
+    0.52,
+    0.11
+   ],
+   "front": true
+  }
+ ]
+}

@@ -1,0 +1,175 @@
+{
+ "about": "Street furniture of Ocean Park: styles and rules. Metres. What the map gives as points stands where it says. The rest follows these rules, which are estimates until counted on photographs.",
+ "rules": {
+  "lamps": {
+   "secondary": {
+    "kind": "lamp",
+    "every": 32,
+    "sides": 2
+   },
+   "primary": {
+    "kind": "lamp",
+    "every": 32,
+    "sides": 2
+   },
+   "tertiary": {
+    "kind": "lamp",
+    "every": 30,
+    "sides": 2
+   },
+   "residential": {
+    "kind": "lamp_low",
+    "every": 26,
+    "sides": 1
+   }
+  },
+  "bench_every": 38,
+  "planters": 90,
+  "parasols": {
+   "salt": {
+    "kind": "parasol",
+    "rows": [
+     6.5,
+     11.5
+    ],
+    "every": 4.6,
+    "share": 0.8
+   },
+   "fresh": {
+    "kind": "hut",
+    "rows": [
+     13
+    ],
+    "every": 17,
+    "share": 0.6
+   }
+  },
+  "mended_every": 70,
+  "manhole_every": 48,
+  "drain_every": 27
+ },
+ "styles": {
+  "lamp": {
+   "make": "lamp",
+   "height": 9.0,
+   "arm": 1.5,
+   "rise": 0.45,
+   "tone": "8f9496",
+   "from": "estimate"
+  },
+  "lamp_low": {
+   "make": "lamp",
+   "height": 6.0,
+   "arm": 0.8,
+   "rise": 0.2,
+   "foot": 0.07,
+   "top": 0.04,
+   "tone": "55595c",
+   "from": "estimate"
+  },
+  "lamp_park": {
+   "make": "lamp",
+   "height": 3.6,
+   "foot": 0.05,
+   "top": 0.04,
+   "globe": 0.16,
+   "tone": "3c4043",
+   "from": "estimate"
+  },
+  "signal": {
+   "make": "signal_post"
+  },
+  "post": {
+   "make": "post"
+  },
+  "shelter": {
+   "make": "shelter",
+   "from": "estimate"
+  },
+  "bin": {
+   "make": "bin",
+   "from": "estimate"
+  },
+  "charger": {
+   "make": "charger",
+   "from": "estimate"
+  },
+  "scooter_box": {
+   "make": "charger",
+   "high": 1.6,
+   "wide": 1.1,
+   "deep": 0.6,
+   "from": "estimate"
+  },
+  "bollard": {
+   "make": "bollard"
+  },
+  "planter": {
+   "make": "planter"
+  },
+  "booth": {
+   "make": "booth",
+   "from": "estimate"
+  },
+  "gate": {
+   "make": "lift_gate",
+   "up": 1.25
+  },
+  "lounger": {
+   "make": "lounger",
+   "from": "estimate"
+  },
+  "parasol": {
+   "make": "parasol",
+   "from": "estimate"
+  },
+  "hut": {
+   "make": "parasol",
+   "radius": 1.7,
+   "high": 2.7,
+   "drop": 0.95,
+   "tone": "8a7148",
+   "thatch": true,
+   "from": "estimate"
+  },
+  "railing": {
+   "make": "railing",
+   "from": "estimate"
+  },
+  "cable_pole": {
+   "make": "cable_pole",
+   "from": "estimate"
+  },
+  "manhole": {
+   "make": "manhole",
+   "from": "estimate"
+  },
+  "drain": {
+   "make": "drain",
+   "from": "estimate"
+  }
+ },
+ "seen": {
+  "lamp": 900,
+  "lamp_low": 500,
+  "lamp_park": 300,
+  "signal": 500,
+  "post": 220,
+  "shelter": 450,
+  "bin": 160,
+  "charger": 250,
+  "scooter_box": 250,
+  "bollard": 160,
+  "planter": 220,
+  "booth": 400,
+  "gate": 250,
+  "bench": 180,
+  "lounger": 300,
+  "parasol": 700,
+  "hut": 700,
+  "railing": 320,
+  "cable_pole": 600,
+  "manhole": 70,
+  "drain": 60
+ }
+}

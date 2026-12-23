@@ -1,0 +1,568 @@
+{
+ "about": "Plants of Ocean Park and how they are set. Metres. Heights and crowns are estimates from the species' usual size at that age until a photograph gives them.",
+ "plants": {
+  "mantaly": {
+   "form": "tree",
+   "species": "Terminalia mantaly (bàng Đài Loan)",
+   "from": "estimate",
+   "height": 7.5,
+   "reach": 2.6,
+   "clear": 2.3,
+   "bole": 0.085,
+   "twig": 0.66,
+   "thin": 5,
+   "tiers": {
+    "storeys": 8,
+    "boughs": 6,
+    "rise": 0.1,
+    "crowding": 0.9,
+    "profile": [
+     [
+      0,
+      0.85
+     ],
+     [
+      0.2,
+      1.0
+     ],
+     [
+      0.6,
+      0.72
+     ],
+     [
+      1,
+      0.22
+     ]
+    ],
+    "loose": 0.13
+   },
+   "leaf": {
+    "scan": "LeafSet022",
+    "use": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "tone": [
+     0.29,
+     0.41,
+     0.15
+    ]
+   },
+   "twigs_like": {
+    "leaves": 110,
+    "leaf": 0.12,
+    "width": 0.95,
+    "rosettes": 7,
+    "forks": 7,
+    "wood": [
+     0.4,
+     0.36,
+     0.3
+    ]
+   },
+   "bark": "bark_smooth",
+   "bark_tone": [
+    0.45,
+    0.42,
+    0.37
+   ],
+   "seeds": [
+    1,
+    2,
+    3
+   ]
+  },
+  "broadleaf": {
+   "form": "tree",
+   "species": "evergreen broadleaf street tree",
+   "from": "estimate",
+   "height": 8.5,
+   "reach": 3.0,
+   "clear": 2.4,
+   "bole": 0.11,
+   "twig": 0.8,
+   "thin": 3,
+   "boughs": 15,
+   "steep": [
+    0.45,
+    0.9,
+    1.8
+   ],
+   "spring": 0.7,
+   "leaf": {
+    "scan": "LeafSet024",
+    "use": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "tone": [
+     0.27,
+     0.39,
+     0.14
+    ],
+    "flip": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "twigs_like": {
+    "leaves": 80,
+    "leaf": 0.13,
+    "width": 0.85,
+    "droop": 0.3,
+    "forks": 8
+   },
+   "bark": "bark_smooth",
+   "bark_tone": [
+    0.4,
+    0.37,
+    0.32
+   ],
+   "seeds": [
+    4,
+    5
+   ]
+  },
+  "coconut": {
+   "form": "palm",
+   "species": "Cocos nucifera (dừa)",
+   "from": "estimate",
+   "height": 7.5,
+   "reach": 4.6,
+   "lean": 0.1,
+   "bark": "bark_palm",
+   "bark_tone": [
+    0.52,
+    0.47,
+    0.4
+   ],
+   "stem": [
+    [
+     0,
+     0.24
+    ],
+    [
+     0.06,
+     0.17
+    ],
+    [
+     0.3,
+     0.135
+    ],
+    [
+     1,
+     0.115
+    ]
+   ],
+   "leaf": {
+    "scan": "Foliage006",
+    "use": [
+     1,
+     2,
+     6,
+     7
+    ],
+    "tone": [
+     0.4,
+     0.46,
+     0.16
+    ],
+    "flip": [
+     1,
+     2,
+     6,
+     7
+    ]
+   },
+   "fronds": {
+    "kind": "feather",
+    "count": 24,
+    "length": 4.6,
+    "angle": [
+     82,
+     -28
+    ],
+    "droop": 1.15,
+    "stalk": 0.2,
+    "pairs": 58,
+    "leaflet": 0.85,
+    "blade": 0.055,
+    "vee": 8,
+    "hang": 0.75,
+    "rib": 0.026,
+    "rib_tone": [
+     0.58,
+     0.58,
+     0.3
+    ],
+    "collar": 0.8
+   },
+   "nuts": 7,
+   "seeds": [
+    1,
+    2
+   ]
+  },
+  "royal": {
+   "form": "palm",
+   "species": "Roystonea regia (cau vua)",
+   "from": "estimate",
+   "height": 8.0,
+   "reach": 3.4,
+   "lean": 0.0,
+   "bark": "bark_palm",
+   "bark_tone": [
+    0.62,
+    0.6,
+    0.55
+   ],
+   "stem": [
+    [
+     0,
+     0.27
+    ],
+    [
+     0.05,
+     0.22
+    ],
+    [
+     0.35,
+     0.24
+    ],
+    [
+     0.6,
+     0.21
+    ],
+    [
+     1,
+     0.14
+    ]
+   ],
+   "shaft": {
+    "length": 1.5,
+    "tone": [
+     0.36,
+     0.48,
+     0.2
+    ]
+   },
+   "leaf": {
+    "scan": "Foliage006",
+    "use": [
+     1,
+     2,
+     6,
+     7
+    ],
+    "tone": [
+     0.27,
+     0.39,
+     0.13
+    ],
+    "flip": [
+     1,
+     2,
+     6,
+     7
+    ]
+   },
+   "fronds": {
+    "kind": "feather",
+    "count": 16,
+    "length": 3.9,
+    "angle": [
+     84,
+     -8
+    ],
+    "droop": 1.25,
+    "stalk": 0.12,
+    "pairs": 64,
+    "leaflet": 0.72,
+    "blade": 0.045,
+    "vee": 12,
+    "rows": [
+     -28,
+     5,
+     38
+    ],
+    "hang": 0.6,
+    "rib": 0.024,
+    "rib_tone": [
+     0.42,
+     0.5,
+     0.22
+    ]
+   },
+   "seeds": [
+    1,
+    2
+   ]
+  },
+  "fan": {
+   "form": "palm",
+   "species": "Livistona (cọ)",
+   "from": "estimate",
+   "height": 4.5,
+   "reach": 2.3,
+   "bark": "bark_palm",
+   "bark_tone": [
+    0.4,
+    0.34,
+    0.27
+   ],
+   "stem": [
+    [
+     0,
+     0.2
+    ],
+    [
+     0.1,
+     0.15
+    ],
+    [
+     1,
+     0.15
+    ]
+   ],
+   "leaf": {
+    "scan": "Foliage006",
+    "use": [
+     1,
+     2,
+     6,
+     7
+    ],
+    "tone": [
+     0.28,
+     0.4,
+     0.15
+    ],
+    "flip": [
+     1,
+     2,
+     6,
+     7
+    ]
+   },
+   "fronds": {
+    "kind": "fan",
+    "count": 44,
+    "length": 1.25,
+    "angle": [
+     86,
+     -48
+    ],
+    "droop": 0.5,
+    "blade_length": 0.95,
+    "spread": 300,
+    "blades": 46,
+    "joined": 0.5,
+    "hang": 0.65,
+    "cup": 0.2,
+    "stalk": 0.1,
+    "blade": 0.03,
+    "leaflet": 1,
+    "tilt": 0.9,
+    "rib_tone": [
+     0.45,
+     0.5,
+     0.22
+    ]
+   },
+   "seeds": [
+    1,
+    2
+   ]
+  },
+  "ball": {
+   "form": "bush",
+   "species": "clipped shrub",
+   "from": "estimate",
+   "height": 1.15,
+   "reach": 0.62,
+   "bole": 0.03,
+   "twig": 0.27,
+   "twigs": 420,
+   "thin": 6,
+   "leaf": {
+    "scan": "LeafSet024",
+    "use": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "tone": [
+     0.27,
+     0.4,
+     0.13
+    ],
+    "flip": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "twigs_like": {
+    "leaves": 40,
+    "leaf": 0.2,
+    "width": 0.7,
+    "forks": 5
+   },
+   "bark": "bark_smooth",
+   "seeds": [
+    1,
+    2
+   ]
+  },
+  "hedge": {
+   "form": "hedge",
+   "species": "clipped hedge",
+   "from": "estimate",
+   "height": 0.6,
+   "reach": 0.3,
+   "bole": 0.0,
+   "twig": 0.2,
+   "twigs": 95,
+   "leaf": {
+    "scan": "LeafSet024",
+    "use": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "tone": [
+     0.27,
+     0.41,
+     0.13
+    ],
+    "flip": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "leaf_size": 0.04,
+   "twigs_like": {
+    "leaves": 40,
+    "leaf": 0.2,
+    "width": 0.7,
+    "forks": 5
+   },
+   "bark": "bark_smooth",
+   "seeds": [
+    1,
+    2
+   ]
+  }
+ },
+ "rules": {
+  "about": "Where the map names no tree. Shares are weights, distances metres. All estimates until counted on photographs.",
+  "size": {
+   "coconut": [
+    0.75,
+    1.2
+   ],
+   "royal": [
+    0.85,
+    1.1
+   ],
+   "mantaly": [
+    0.75,
+    1.1
+   ],
+   "broadleaf": [
+    0.7,
+    1.15
+   ],
+   "fan": [
+    0.7,
+    1.1
+   ],
+   "ball": [
+    0.7,
+    1.2
+   ]
+  },
+  "campus": {
+   "broadleaf": 3,
+   "mantaly": 2
+  },
+  "old": {
+   "broadleaf": 1
+  },
+  "streets": {
+   "kinds": [
+    "primary",
+    "secondary",
+    "tertiary",
+    "residential"
+   ],
+   "every": 8.0,
+   "kerb": 1.0,
+   "trees": [
+    "mantaly",
+    "broadleaf",
+    "mantaly"
+   ],
+   "named": {},
+   "median": {
+    "": "royal"
+   }
+  },
+  "beach": {
+   "every": 8.0,
+   "front": [
+    6,
+    11
+   ],
+   "front_share": 0.35,
+   "back": [
+    1.0,
+    4.5
+   ]
+  },
+  "park": {
+   "broadleaf": 4,
+   "mantaly": 2,
+   "coconut": 1,
+   "royal": 1,
+   "fan": 1
+  },
+  "yard": {
+   "broadleaf": 4,
+   "mantaly": 3,
+   "fan": 1,
+   "royal": 0.6
+  },
+  "wood": {
+   "broadleaf": 1
+  },
+  "village": {
+   "broadleaf": 6,
+   "fan": 0.4,
+   "coconut": 0.5
+  },
+  "hedges": {
+   "least": 3.0,
+   "inside": 0.55,
+   "every": 46.0,
+   "run": 42.0
+  }
+ }
+}

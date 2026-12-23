@@ -1,0 +1,727 @@
+{
+ "about": "Ground of Ocean Park. Colours are sRGB of the scan's dark and light spots. `from` says where a row comes from. Order matters: the land map of tools/green.py counts in it.",
+ "rows": {
+  "rough": {
+   "scan": "grass_rough",
+   "metres": 2.4,
+   "low": [
+    0.22,
+    0.24,
+    0.11
+   ],
+   "high": [
+    0.47,
+    0.46,
+    0.27
+   ],
+   "rough": [
+    0.95,
+    0.98
+   ],
+   "patches": 0.3,
+   "relief": 1.0,
+   "from": "estimate: unbuilt lots, dry season"
+  },
+  "lawn": {
+   "scan": "grass_lawn",
+   "metres": 1.6,
+   "low": [
+    0.17,
+    0.25,
+    0.08
+   ],
+   "high": [
+    0.38,
+    0.45,
+    0.17
+   ],
+   "rough": [
+    0.92,
+    0.97
+   ],
+   "patches": 0.16,
+   "relief": 1.0,
+   "from": "estimate"
+  },
+  "yard": {
+   "scan": "concrete",
+   "metres": 2.5,
+   "low": [
+    0.47,
+    0.45,
+    0.42
+   ],
+   "high": [
+    0.66,
+    0.64,
+    0.6
+   ],
+   "rough": [
+    0.8,
+    0.92
+   ],
+   "patches": 0.1,
+   "relief": 0.5,
+   "joint": [
+    0.6,
+    0.3,
+    0.005,
+    0.5
+   ],
+   "stone": [
+    0.6,
+    0.6,
+    0.6,
+    0.1
+   ],
+   "from": "estimate"
+  },
+  "concrete": {
+   "scan": "concrete",
+   "metres": 2.5,
+   "low": [
+    0.42,
+    0.41,
+    0.38
+   ],
+   "high": [
+    0.62,
+    0.6,
+    0.55
+   ],
+   "rough": [
+    0.82,
+    0.94
+   ],
+   "patches": 0.2,
+   "relief": 0.7,
+   "from": "estimate: village yards"
+  },
+  "soil": {
+   "scan": "soil",
+   "metres": 4.0,
+   "low": [
+    0.33,
+    0.27,
+    0.2
+   ],
+   "high": [
+    0.6,
+    0.52,
+    0.42
+   ],
+   "rough": [
+    0.94,
+    0.98
+   ],
+   "patches": 0.25,
+   "relief": 1.2,
+   "from": "estimate: Red River silt on building sites"
+  },
+  "paddy": {
+   "scan": "grass_rough",
+   "metres": 1.7,
+   "low": [
+    0.2,
+    0.17,
+    0.1
+   ],
+   "high": [
+    0.42,
+    0.4,
+    0.22
+   ],
+   "rough": [
+    0.9,
+    0.96
+   ],
+   "patches": 0.35,
+   "relief": 1.0,
+   "from": "estimate: stubble in December"
+  },
+  "crops": {
+   "scan": "grass_lawn",
+   "metres": 2.8,
+   "low": [
+    0.14,
+    0.19,
+    0.07
+   ],
+   "high": [
+    0.35,
+    0.42,
+    0.18
+   ],
+   "rough": [
+    0.93,
+    0.97
+   ],
+   "patches": 0.35,
+   "relief": 1.4,
+   "from": "estimate"
+  },
+  "wood": {
+   "scan": "soil",
+   "metres": 4.0,
+   "low": [
+    0.16,
+    0.15,
+    0.08
+   ],
+   "high": [
+    0.34,
+    0.31,
+    0.18
+   ],
+   "rough": [
+    0.95,
+    0.98
+   ],
+   "patches": 0.3,
+   "relief": 1.0,
+   "from": "estimate"
+  },
+  "road": {
+   "scan": "asphalt",
+   "metres": 2.1,
+   "low": [
+    0.27,
+    0.27,
+    0.275
+   ],
+   "high": [
+    0.46,
+    0.46,
+    0.46
+   ],
+   "rough": [
+    0.78,
+    0.93
+   ],
+   "patches": 0.09,
+   "relief": 0.8,
+   "street": true,
+   "from": "estimate"
+  },
+  "pavement": {
+   "scan": "concrete",
+   "metres": 2.5,
+   "low": [
+    0.5,
+    0.48,
+    0.45
+   ],
+   "high": [
+    0.7,
+    0.68,
+    0.64
+   ],
+   "rough": [
+    0.78,
+    0.92
+   ],
+   "patches": 0.12,
+   "relief": 0.5,
+   "joint": [
+    0.4,
+    0.4,
+    0.005,
+    0.0
+   ],
+   "stone": [
+    0.55,
+    0.55,
+    0.52,
+    0.09
+   ],
+   "from": "estimate"
+  },
+  "path": {
+   "scan": "concrete",
+   "metres": 2.5,
+   "low": [
+    0.5,
+    0.45,
+    0.39
+   ],
+   "high": [
+    0.69,
+    0.63,
+    0.55
+   ],
+   "rough": [
+    0.8,
+    0.93
+   ],
+   "patches": 0.14,
+   "relief": 0.5,
+   "joint": [
+    0.2,
+    0.1,
+    0.004,
+    0.5
+   ],
+   "stone": [
+    0.6,
+    0.6,
+    0.58,
+    0.14
+   ],
+   "from": "estimate"
+  },
+  "kerb": {
+   "scan": "concrete",
+   "metres": 2.5,
+   "low": [
+    0.5,
+    0.5,
+    0.49
+   ],
+   "high": [
+    0.72,
+    0.71,
+    0.69
+   ],
+   "rough": [
+    0.75,
+    0.9
+   ],
+   "patches": 0.14,
+   "relief": 0.4,
+   "joint": [
+    1.0,
+    50.0,
+    0.008,
+    0.0
+   ],
+   "stone": [
+    0.45,
+    0.45,
+    0.42,
+    0.06
+   ],
+   "from": "estimate"
+  },
+  "sand": {
+   "scan": "sand",
+   "metres": 2.2,
+   "low": [
+    0.66,
+    0.61,
+    0.52
+   ],
+   "high": [
+    0.9,
+    0.86,
+    0.78
+   ],
+   "rough": [
+    0.93,
+    0.98
+   ],
+   "patches": 0.06,
+   "relief": 1.0,
+   "from": "published: white sand from Nha Trang; colour estimated"
+  }
+ },
+ "paint": {
+  "line_centre": {
+   "tone": [
+    0.78,
+    0.62,
+    0.2
+   ],
+   "left": 0.72,
+   "from": "QCVN 41:2024: yellow between opposing lanes. Wear estimated"
+  },
+  "line_lane": {
+   "tone": [
+    0.82,
+    0.82,
+    0.79
+   ],
+   "left": 0.7,
+   "from": "QCVN 41:2024"
+  },
+  "line_stop": {
+   "tone": [
+    0.82,
+    0.82,
+    0.79
+   ],
+   "left": 0.7,
+   "from": "QCVN 41:2024"
+  },
+  "zebra": {
+   "tone": [
+    0.83,
+    0.83,
+    0.8
+   ],
+   "left": 0.68,
+   "from": "QCVN 41:2024"
+  },
+  "mended": {
+   "tone": [
+    0.29,
+    0.29,
+    0.295
+   ],
+   "left": 0.93,
+   "from": "estimate"
+  }
+ },
+ "water": {
+  "lagoon": {
+   "level": -0.1,
+   "depth": 2.2,
+   "reach": 13,
+   "shelf": [
+    [
+     0,
+     0.125
+    ],
+    [
+     1.2,
+     0.03
+    ],
+    [
+     2.6,
+     -0.16
+    ],
+    [
+     6,
+     -0.55
+    ]
+   ],
+   "loss": [
+    0.42,
+    0.075,
+    0.04
+   ],
+   "body": [
+    0.05,
+    0.42,
+    0.48
+   ],
+   "wind": 1.6,
+   "bed": {
+    "scan": "sand",
+    "metres": 2.2,
+    "tone": [
+     0.88,
+     0.85,
+     0.77
+    ]
+   },
+   "shore": {
+    "scan": "sand",
+    "metres": 2.2,
+    "low": [
+     0.66,
+     0.61,
+     0.52
+    ],
+    "high": [
+     0.9,
+     0.86,
+     0.78
+    ],
+    "patches": 0.06
+   },
+   "from": "published: clear, turquoise. Depth and level estimated",
+   "soft": 7
+  },
+  "pearl": {
+   "level": -0.12,
+   "depth": 2.6,
+   "reach": 16,
+   "shelf": [
+    [
+     0,
+     0.125
+    ],
+    [
+     1.2,
+     0.02
+    ],
+    [
+     2.8,
+     -0.2
+    ],
+    [
+     6,
+     -0.65
+    ]
+   ],
+   "loss": [
+    1.0,
+    0.62,
+    0.8
+   ],
+   "body": [
+    0.2,
+    0.27,
+    0.22
+   ],
+   "wind": 2.2,
+   "bed": {
+    "scan": "sand",
+    "metres": 2.2,
+    "tone": [
+     0.7,
+     0.66,
+     0.54
+    ]
+   },
+   "shore": {
+    "scan": "sand",
+    "metres": 2.2,
+    "low": [
+     0.66,
+     0.61,
+     0.52
+    ],
+    "high": [
+     0.9,
+     0.86,
+     0.78
+    ],
+    "patches": 0.06
+   },
+   "from": "published: fresh water, white sand. Colour estimated",
+   "soft": 7
+  },
+  "lake": {
+   "level": -0.5,
+   "depth": 2.0,
+   "reach": 10,
+   "shelf": [
+    [
+     0,
+     0.125
+    ],
+    [
+     0.3,
+     -0.05
+    ],
+    [
+     1.5,
+     -0.6
+    ],
+    [
+     3,
+     -1.1
+    ]
+   ],
+   "loss": [
+    1.5,
+    1.05,
+    1.5
+   ],
+   "body": [
+    0.19,
+    0.24,
+    0.17
+   ],
+   "wind": 1.8,
+   "bed": {
+    "scan": "soil",
+    "metres": 4.0,
+    "tone": [
+     0.42,
+     0.4,
+     0.3
+    ]
+   },
+   "shore": {
+    "scan": "stones",
+    "metres": 2.0,
+    "low": [
+     0.3,
+     0.29,
+     0.26
+    ],
+    "high": [
+     0.62,
+     0.6,
+     0.55
+    ],
+    "relief": 1.5
+   },
+   "from": "estimate"
+  },
+  "canal": {
+   "level": -1.1,
+   "depth": 1.2,
+   "reach": 6,
+   "shelf": [
+    [
+     0,
+     0
+    ],
+    [
+     0.4,
+     -0.12
+    ],
+    [
+     3.0,
+     -1.25
+    ],
+    [
+     4.5,
+     -1.8
+    ]
+   ],
+   "loss": [
+    3.0,
+    2.5,
+    3.2
+   ],
+   "body": [
+    0.24,
+    0.25,
+    0.17
+   ],
+   "wind": 1.0,
+   "bed": {
+    "scan": "soil",
+    "metres": 4.0,
+    "tone": [
+     0.35,
+     0.32,
+     0.24
+    ]
+   },
+   "shore": {
+    "scan": "grass_rough",
+    "metres": 2.4,
+    "low": [
+     0.2,
+     0.22,
+     0.11
+    ],
+    "high": [
+     0.45,
+     0.45,
+     0.27
+    ]
+   },
+   "from": "estimate"
+  },
+  "pool": {
+   "level": 0.14,
+   "depth": 1.3,
+   "reach": 1.0,
+   "shelf": [
+    [
+     0,
+     0.17
+    ],
+    [
+     0.3,
+     0.17
+    ],
+    [
+     0.32,
+     -0.9
+    ]
+   ],
+   "loss": [
+    0.35,
+    0.05,
+    0.03
+   ],
+   "body": [
+    0.1,
+    0.5,
+    0.6
+   ],
+   "wind": 0.7,
+   "lap": 0.0,
+   "bed": {
+    "scan": "concrete",
+    "metres": 2.5,
+    "tone": [
+     0.55,
+     0.78,
+     0.84
+    ],
+    "tiles": 0.25
+   },
+   "shore": {
+    "scan": "concrete",
+    "metres": 2.5,
+    "low": [
+     0.6,
+     0.58,
+     0.54
+    ],
+    "high": [
+     0.8,
+     0.78,
+     0.74
+    ]
+   },
+   "from": "estimate"
+  }
+ },
+ "villages": {
+  "count": 46,
+  "houses": 0.55,
+  "tones": [
+   [
+    0.86,
+    0.82,
+    0.7
+   ],
+   [
+    0.8,
+    0.78,
+    0.72
+   ],
+   [
+    0.88,
+    0.8,
+    0.6
+   ],
+   [
+    0.72,
+    0.76,
+    0.72
+   ],
+   [
+    0.82,
+    0.74,
+    0.68
+   ],
+   [
+    0.7,
+    0.68,
+    0.64
+   ],
+   [
+    0.9,
+    0.88,
+    0.84
+   ]
+  ],
+  "from": "invented; density as in the mapped villages Dao Xuyen and Da Ton"
+ },
+ "split": {
+  "lawn": "lawn",
+  "paved": "yard",
+  "edge": "kerb",
+  "metres": [
+   2.2,
+   3.5
+  ],
+  "from": "estimate: how far from a kerb and from a wall the plots of the estate are paved"
+ },
+ "zebra": {
+  "stripe": 0.4,
+  "gap": 0.6,
+  "depth": 3.0,
+  "from": "QCVN 41, research/ground.json"
+ }
+}

@@ -1,0 +1,54 @@
+shader_type spatial;
+render_mode world_vertex_coords, diffuse_lambert, shadows_disabled;
+// The plan of the town for sections that are not loaded, and beyond the map the fields of the Red River delta:
+// long narrow plots of one family each, in blocks between ditches.
+#include "res://addons/anka_world/vegetation/vegetation.gdshaderinc"
+uniform sampler2D land : filter_nearest, repeat_disable;
+uniform sampler2D near_ : filter_linear, repeat_disable;
+uniform vec4 town;
+uniform vec3 tones[16];
+varying vec3 at;
+
+void vertex() { at = VERTEX; }
+
+void fragment() {
+	vec2 p = at.xz;
+	vec2 where = (p - town.xy) / town.zw;
+	vec3 colour;
+	if (all(greaterThan(where, vec2(0.0))) && all(lessThan(where, vec2(1.0)))) {
+		vec3 told = texture(land, where).rgb * 255.0;
+		int finish = int(told.b + 0.5);
+		if (finish == 9) discard;
+		// 1 road, 2 pavement, 3 path, 4 kerb, 5 plain ground, 6 grass, 7 wood, 8 sand, 10 house. Rows of surfaces.json.
+		const int ROW[11] = int[11](0, 8, 9, 10, 11, 0, 1, 7, 12, 0, 3);
+		int row = finish == 5 ? int(told.r + 0.5) : ROW[clamp(finish, 0, 10)];
+		if (row > 15) row = 1;
+		colour = tones[row] * mix(0.85, 1.15, anka_patch(p, 23.0, 5u));
+	} else {
+		// Blocks of about 300 m, each turned its own way.
+		vec2 warp = vec2(anka_patch(p, 700.0, 1u), anka_patch(p, 700.0, 2u)) * 260.0;
+		vec2 q = (p + warp) / vec2(330.0, 250.0);
+		vec4 block = anka_cell_hash(ivec2(floor(q)), 7u);
+		vec2 in_ = fract(q) * vec2(330.0, 250.0);
+		float turn = block.x < 0.5 ? 0.0 : 1.0;
+		vec2 plot = turn > 0.5 ? in_.yx : in_;
+		vec2 size = vec2(11.0 + 14.0 * block.y, 62.0 + 30.0 * block.z);
+		vec4 dice = anka_cell_hash(ivec2(floor(q)) * 64 + ivec2(floor(plot / size)), 9u);
+		vec3 stubble = vec3(0.115, 0.10, 0.052), green = vec3(0.055, 0.085, 0.022), wet = vec3(0.07, 0.075, 0.065), bare = vec3(0.13, 0.105, 0.07);
+		colour = dice.x < 0.45 ? stubble : dice.x < 0.72 ? green : dice.x < 0.86 ? wet : bare;
+		colour *= mix(0.8, 1.2, dice.y);
+		float seen = length(fwidth(p));
+		vec2 e = min(mod(plot, size), size - mod(plot, size));
+		colour = mix(colour, vec3(0.06, 0.075, 0.03), smoothstep(0.5 + seen, 0.2, min(e.x, e.y)) * min(1.0, 0.8 / max(seen, 0.01)));
+		vec2 f = min(in_, vec2(330.0, 250.0) - in_);
+		// Ditches and the tracks beside them.
+		float d = min(f.x, f.y);
+		colour = mix(colour, vec3(0.16, 0.145, 0.115), smoothstep(6.0 + seen, 5.0, d));
+		colour = mix(colour, vec3(0.035, 0.045, 0.03), smoothstep(3.0 + seen, 2.0, d));
+		colour *= mix(0.9, 1.1, anka_patch(p, 90.0, 5u));
+	}
+	ALBEDO = colour;
+	ROUGHNESS = 0.95;
+	SPECULAR = 0.2;
+	NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+}

@@ -1,0 +1,43 @@
+{
+  "about": "Who is in the streets. There is no count of the traffic in the estate (research/air_and_life.json), so every share and number here is a design choice, made so that motorbikes are about half of what moves and that many of the cars are VinFasts. Replace them with a count of a film.",
+  "seed": 7,
+  "levels": [0, 35, 70, 100, 130],
+  "level": 2,
+  "busy": {"secondary": 3.0, "secondary_link": 1.0, "tertiary": 2.2, "residential": 0.8, "service": 0.3, "living_street": 0.5},
+  "walkers": 45,
+  "fallback": {"car": {"model": "model_y", "size": [4.812, 1.92, 1.614]}, "bus": {"model": "stand_bus", "size": [8.99, 2.47, 3.25]}, "motorcycle": {"model": "stand_scooter", "size": [1.86, 0.7, 1.1]}},
+  "models": {
+    "about": "length, width, height, wheelbase in metres. Published by VinFast as generally known, to be checked against each car's own README. Until a folder is there, the fallback is drawn at these sizes.",
+    "vinfast_vf3": [3.19, 1.679, 1.652, 2.075], "vinfast_vf5": [3.967, 1.723, 1.578, 2.514], "vinfast_vf6": [4.238, 1.82, 1.594, 2.73], "vinfast_vf7": [4.545, 1.89, 1.636, 2.84],
+    "vinfast_vf8": [4.75, 1.934, 1.667, 2.95], "vinfast_vf9": [5.118, 2.0, 1.696, 3.15], "vinfast_vfe34": [4.3, 1.768, 1.615, 2.611], "vinfast_limo": [4.74, 1.872, 1.728, 2.84],
+    "vinfast_minio": [3.09, 1.496, 1.625, 2.065], "vinfast_ecvan": [3.767, 1.68, 1.79, 2.52], "vinfast_vinbus": [8.99, 2.47, 3.25, 4.8]},
+  "moving": [
+    {"model": "bike", "share": 50, "as": "motorcycle"},
+    {"model": "vinfast_vf3", "share": 7}, {"model": "vinfast_vf5", "share": 7}, {"model": "vinfast_vf6", "share": 5}, {"model": "vinfast_vf7", "share": 3},
+    {"model": "vinfast_vf8", "share": 4}, {"model": "vinfast_vf9", "share": 2}, {"model": "vinfast_vfe34", "share": 3}, {"model": "vinfast_limo", "share": 2},
+    {"model": "vinfast_minio", "share": 1}, {"model": "vinfast_ecvan", "share": 2, "plate": "trade"},
+    {"model": "vinfast_vf5", "share": 7, "use": "taxi"}, {"model": "vinfast_vfe34", "share": 3, "use": "taxi"}, {"model": "vinfast_limo", "share": 3, "use": "taxi"}, {"model": "vinfast_minio", "share": 1, "use": "taxi"}],
+  "taxi": {"paint": {"pigment": "#12b5b0", "metal": 0.05, "flake": 0.25}, "from": "Xanh SM, now Green SM: cyan is published, this shade of it is a guess until it is measured in a photograph"},
+  "bus": {
+    "model": "vinfast_vinbus", "count": 5, "stands": 14, "within": 26.0, "paint": {"pigment": "#1fa67a", "metal": 0.0, "flake": 0.0},
+    "roads": ["secondary", "secondary_link", "tertiary", "tertiary_link", "residential", "unclassified"],
+    "from": "stops are the map's, their order is ours: the nearest next one. Routes OCP1 and OCP2 run every 20 to 30 minutes over 6 to 12 km, which gives four or five buses. Livery is a guess"},
+  "parked": {
+    "share": {"residential": 0.3, "service": 0.26, "tertiary": 0.05}, "bikes": 14,
+    "about": "share of the kerb by kind of road, and how many motorbikes there are to the same measure as the shares of cars in `moving`", "from": "choice. Published: parking is short and cars overflow onto the streets"},
+  "driving": {
+    "car": {"pull": 1.7, "brake": 2.3, "pace": 0.95, "gap": 1.5, "headway": 1.2}, "bus": {"pull": 0.9, "brake": 1.7, "pace": 0.85, "gap": 2.2, "headway": 1.6},
+    "motorcycle": {"length": 1.86, "width": 0.72, "axles": 1.31, "pull": 2.2, "brake": 3.0, "pace": 1.02, "gap": 0.7, "headway": 1.16},
+    "from": "headway of motorbikes 1.16 s is a published mean at four places in Hanoi in 2005. The rest is chosen"},
+  "riders": {"two": 0.28, "helmet": 0.97, "from": "choice. Helmets are the law"},
+  "helmets": ["#d9d9d6", "#1c1d20", "#b3202a", "#1f4f9e", "#e9a3b4", "#18a59f", "#6f7377", "#e2c84a"],
+  "car_paints": [{"pigment": "#e4e5e3", "metal": 0.05, "flake": 0.3}, {"pigment": "#e4e5e3", "metal": 0.05, "flake": 0.3}, {"pigment": "#17181a", "metal": 0.2, "flake": 0.5}, {"pigment": "#8b8f94", "metal": 0.7, "flake": 0.6}, {"pigment": "#9b1c22", "metal": 0.25, "flake": 0.5}, {"pigment": "#27466f", "metal": 0.4, "flake": 0.5}, {"pigment": "#4f5a4a", "metal": 0.35, "flake": 0.5}, {"pigment": "#c7a72f", "metal": 0.1, "flake": 0.3}],
+  "bike_paints": ["#e9e9e6", "#1d1e21", "#a01c24", "#27405f", "#7f8a86", "#c9b28d", "#2f5f4d"],
+  "clothes": ["#ffffff", "#b7c4d8", "#dcd0c0", "#a7a7a7", "#7d8794", "#d6b9b9", "#b8c9b4"],
+  "plates": {
+    "private": {"places": ["29", "30"], "series": "ABCDEFGHK", "digits": 5, "ground": "#eeeeea"},
+    "trade": {"places": ["29"], "series": "BEFH", "digits": 5, "ground": "#e8b51a"},
+    "motorcycle": {"places": ["29"], "series": "BCDEFGHKLMN", "second": true, "digits": 5, "ground": "#eeeeea"},
+    "rear": [0.33, 0.165], "front": [0.52, 0.11], "bike": [0.19, 0.14],
+    "from": "sizes and the colours of private and commercial plates are published. The pattern of codes is general knowledge. All numbers are invented"}
+}

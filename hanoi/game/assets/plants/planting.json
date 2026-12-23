@@ -1,0 +1,259 @@
+{
+ "version": 1,
+ "far": {
+  "cell": 256,
+  "across": 2,
+  "down": 7
+ },
+ "plants": {
+  "mantaly": {
+   "variants": [
+    {
+     "mesh": "mantaly_0.glb.bin",
+     "far": 0,
+     "side": 7.8,
+     "height": 7.5,
+     "reach": 2.6,
+     "triangles": [
+      13748,
+      1378
+     ]
+    },
+    {
+     "mesh": "mantaly_1.glb.bin",
+     "far": 1,
+     "side": 7.8,
+     "height": 7.5,
+     "reach": 2.6,
+     "triangles": [
+      13752,
+      1378
+     ]
+    },
+    {
+     "mesh": "mantaly_2.glb.bin",
+     "far": 2,
+     "side": 7.8,
+     "height": 7.5,
+     "reach": 2.6,
+     "triangles": [
+      13712,
+      1374
+     ]
+    }
+   ],
+   "leaf": "mantaly.leaf.bin",
+   "bark": "bark_smooth",
+   "bark_tone": [
+    0.45,
+    0.42,
+    0.37
+   ],
+   "form": "tree"
+  },
+  "broadleaf": {
+   "variants": [
+    {
+     "mesh": "broadleaf_0.glb.bin",
+     "far": 3,
+     "side": 8.84,
+     "height": 8.5,
+     "reach": 3.0,
+     "triangles": [
+      6588,
+      736
+     ]
+    },
+    {
+     "mesh": "broadleaf_1.glb.bin",
+     "far": 4,
+     "side": 8.84,
+     "height": 8.5,
+     "reach": 3.0,
+     "triangles": [
+      6620,
+      740
+     ]
+    }
+   ],
+   "leaf": "broadleaf.leaf.bin",
+   "bark": "bark_smooth",
+   "bark_tone": [
+    0.4,
+    0.37,
+    0.32
+   ],
+   "form": "tree"
+  },
+  "coconut": {
+   "variants": [
+    {
+     "mesh": "coconut_0.glb.bin",
+     "far": 5,
+     "side": 11.658,
+     "height": 11.21,
+     "reach": 4.6,
+     "triangles": [
+      12640,
+      578
+     ]
+    },
+    {
+     "mesh": "coconut_1.glb.bin",
+     "far": 6,
+     "side": 11.818,
+     "height": 11.36,
+     "reach": 4.6,
+     "triangles": [
+      12640,
+      578
+     ]
+    }
+   ],
+   "leaf": "coconut.leaf.bin",
+   "bark": "bark_palm",
+   "bark_tone": [
+    0.52,
+    0.47,
+    0.4
+   ],
+   "form": "palm"
+  },
+  "royal": {
+   "variants": [
+    {
+     "mesh": "royal_0.glb.bin",
+     "far": 7,
+     "side": 13.383,
+     "height": 12.87,
+     "reach": 3.4,
+     "triangles": [
+      9144,
+      466
+     ]
+    },
+    {
+     "mesh": "royal_1.glb.bin",
+     "far": 8,
+     "side": 13.329,
+     "height": 12.82,
+     "reach": 3.4,
+     "triangles": [
+      9144,
+      466
+     ]
+    }
+   ],
+   "leaf": "royal.leaf.bin",
+   "bark": "bark_palm",
+   "bark_tone": [
+    0.62,
+    0.6,
+    0.55
+   ],
+   "form": "palm"
+  },
+  "fan": {
+   "variants": [
+    {
+     "mesh": "fan_0.glb.bin",
+     "far": 9,
+     "side": 6.693,
+     "height": 6.44,
+     "reach": 2.3,
+     "triangles": [
+      6112,
+      1154
+     ]
+    },
+    {
+     "mesh": "fan_1.glb.bin",
+     "far": 10,
+     "side": 6.469,
+     "height": 6.22,
+     "reach": 2.3,
+     "triangles": [
+      6112,
+      1154
+     ]
+    }
+   ],
+   "leaf": "fan.leaf.bin",
+   "bark": "bark_palm",
+   "bark_tone": [
+    0.4,
+    0.34,
+    0.27
+   ],
+   "form": "palm"
+  },
+  "ball": {
+   "variants": [
+    {
+     "mesh": "ball_0.glb.bin",
+     "far": 11,
+     "side": 1.29,
+     "height": 1.15,
+     "reach": 0.62,
+     "triangles": [
+      1680,
+      140
+     ]
+    },
+    {
+     "mesh": "ball_1.glb.bin",
+     "far": 12,
+     "side": 1.29,
+     "height": 1.15,
+     "reach": 0.62,
+     "triangles": [
+      1680,
+      140
+     ]
+    }
+   ],
+   "leaf": "ball.leaf.bin",
+   "bark": "bark_smooth",
+   "bark_tone": [
+    0.42,
+    0.38,
+    0.32
+   ],
+   "form": "bush"
+  },
+  "hedge": {
+   "variants": [
+    {
+     "mesh": "hedge_0.glb.bin",
+     "far": -1,
+     "side": 0.624,
+     "height": 0.6,
+     "reach": 0.3,
+     "triangles": [
+      390,
+      10
+     ]
+    },
+    {
+     "mesh": "hedge_1.glb.bin",
+     "far": -1,
+     "side": 0.624,
+     "height": 0.6,
+     "reach": 0.3,
+     "triangles": [
+      390,
+      10
+     ]
+    }
+   ],
+   "leaf": "hedge.leaf.bin",
+   "bark": "bark_smooth",
+   "bark_tone": [
+    0.42,
+    0.38,
+    0.32
+   ],
+   "form": "hedge"
+  }
+ }
+}

@@ -1,0 +1,67 @@
+{
+ "about": "Written by tools/green.py. Rows of x, y, z, turn, size as 32-bit floats: first row and count of each kind.",
+ "kinds": {
+  "ball": [
+   0,
+   4009
+  ],
+  "broadleaf": [
+   4009,
+   9382
+  ],
+  "coconut": [
+   13391,
+   860
+  ],
+  "fan": [
+   14251,
+   717
+  ],
+  "hedge": [
+   14968,
+   10692
+  ],
+  "mantaly": [
+   25660,
+   8762
+  ],
+  "royal": [
+   34422,
+   1106
+  ]
+ },
+ "town": {
+  "land": [
+   -1637.59,
+   -1273.24,
+   3276.0,
+   2546.0
+  ],
+  "near": [
+   -1637.59,
+   -1273.24,
+   3275.0,
+   2546.0
+  ]
+ },
+ "report": {
+  "shore_triangles": 43526,
+  "lakes": {
+   "lagoon": 1,
+   "pearl": 1,
+   "lake": 30,
+   "canal": 8,
+   "pool": 7
+  },
+  "mapped": 1231,
+  "plants": {
+   "ball": 4009,
+   "broadleaf": 9382,
+   "coconut": 860,
+   "fan": 717,
+   "hedge": 10692,
+   "mantaly": 8762,
+   "royal": 1106
+  }
+ }
+}

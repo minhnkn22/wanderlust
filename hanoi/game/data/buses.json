@@ -1,0 +1,348 @@
+{
+ "about": "Written by tools/buses.gd. Stops of the map in an order of our own",
+ "metres": 26534,
+ "stops": [
+  {
+   "at": [
+    -544.4,
+    144.2
+   ],
+   "lane": 802,
+   "name": "Tòa nhà S2.09",
+   "s": 18.69
+  },
+  {
+   "at": [
+    -389.9,
+    -29.7
+   ],
+   "lane": 2024,
+   "name": "Đối diện tòa nhà S1.09",
+   "s": 91.24
+  },
+  {
+   "at": [
+    -298.3,
+    -703.7
+   ],
+   "lane": 1806,
+   "name": "Nhà để xe Lý Thánh Tông",
+   "s": 103.57
+  },
+  {
+   "at": [
+    -531.8,
+    -709.1
+   ],
+   "lane": 1673,
+   "name": "Tòa Ruby",
+   "s": 52.92
+  },
+  {
+   "at": [
+    -475.8,
+    -609.7
+   ],
+   "lane": 2824,
+   "name": "Đối diện tòa Ruby",
+   "s": 235.96
+  },
+  {
+   "at": [
+    -336.3,
+    -124.0
+   ],
+   "lane": 2592,
+   "name": "Tòa nhà S1.10",
+   "s": 5.5
+  },
+  {
+   "at": [
+    -661.9,
+    66.9
+   ],
+   "lane": 795,
+   "name": "",
+   "s": 5.5
+  },
+  {
+   "at": [
+    -414.2,
+    398.4
+   ],
+   "lane": 429,
+   "name": "Sảnh tòa nhà S2.15",
+   "s": 122.77
+  },
+  {
+   "at": [
+    -684.4,
+    580.1
+   ],
+   "lane": 932,
+   "name": "Tòa Technopark",
+   "s": 139.72
+  },
+  {
+   "at": [
+    -715.6,
+    550.6
+   ],
+   "lane": 931,
+   "name": "Đối diện tòa Technopark",
+   "s": 26.94
+  },
+  {
+   "at": [
+    87.8,
+    531.0
+   ],
+   "lane": 2762,
+   "name": "KTX Đại học VinUni",
+   "s": 19.4
+  },
+  {
+   "at": [
+    -382.5,
+    419.0
+   ],
+   "lane": 1159,
+   "name": "Bến trả OCP 2-3 (Cạnh VinUni)",
+   "s": 346.08
+  },
+  {
+   "at": [
+    -207.0,
+    351.0
+   ],
+   "lane": 1410,
+   "name": "Đại học VinUni",
+   "s": 96.67
+  },
+  {
+   "at": [
+    77.9,
+    499.5
+   ],
+   "lane": 966,
+   "name": "Đối diện Ký túc xá Đại học VinUniversity",
+   "s": 5.5
+  },
+  {
+   "at": [
+    -186.7,
+    346.8
+   ],
+   "lane": 2703,
+   "name": "Đối diện Đại học VinUniversity",
+   "s": 31.16
+  },
+  {
+   "at": [
+    48.3,
+    -133.0
+   ],
+   "lane": 2577,
+   "name": "Khu biệt thự Ngọc Trai 06",
+   "s": 199.24
+  },
+  {
+   "at": [
+    610.7,
+    -334.5
+   ],
+   "lane": 2412,
+   "name": "Khu biệt thự Sao Biển 06",
+   "s": 63.44
+  },
+  {
+   "at": [
+    874.6,
+    -125.1
+   ],
+   "lane": 2738,
+   "name": "Khu Thương mại Dịch vụ Sao Biển 11",
+   "s": 54.26
+  },
+  {
+   "at": [
+    1125.9,
+    74.5
+   ],
+   "lane": 2733,
+   "name": "Đối diện Vincom Mega Mall Ocean Park",
+   "s": 62.75
+  },
+  {
+   "at": [
+    763.8,
+    242.6
+   ],
+   "lane": 2265,
+   "name": "152 Hải Âu 2",
+   "s": 49.96
+  },
+  {
+   "at": [
+    562.0,
+    633.6
+   ],
+   "lane": 1953,
+   "name": "TMDV Hải Âu 09",
+   "s": 108.69
+  },
+  {
+   "at": [
+    773.5,
+    255.9
+   ],
+   "lane": 1827,
+   "name": "139 Hải Âu 2",
+   "s": 278.39
+  },
+  {
+   "at": [
+    815.9,
+    405.4
+   ],
+   "lane": 1259,
+   "name": "Nhà để xe Hải Âu (Phòng khám Vinmec)",
+   "s": 16.06
+  },
+  {
+   "at": [
+    1028.0,
+    550.8
+   ],
+   "lane": 2743,
+   "name": "TMDV Hải Âu 11",
+   "s": 207.2
+  },
+  {
+   "at": [
+    1318.1,
+    298.1
+   ],
+   "lane": 2808,
+   "name": "Điểm đỗ xe buýt Ocean Park",
+   "s": 5.5
+  },
+  {
+   "at": [
+    1127.1,
+    59.8
+   ],
+   "lane": 2612,
+   "name": "TTTM Vincom OceanPark",
+   "s": 162.46
+  },
+  {
+   "at": [
+    808.2,
+    -195.2
+   ],
+   "lane": 1764,
+   "name": "Khu Thương mại Dịch vụ Sao Biển 11A",
+   "s": 31.98
+  },
+  {
+   "at": [
+    715.1,
+    -268.8
+   ],
+   "lane": 1766,
+   "name": "TTTM Sao Biển 11A",
+   "s": 59.89
+  },
+  {
+   "at": [
+    541.4,
+    -406.1
+   ],
+   "lane": 1833,
+   "name": "Khu biệt thự Sao Biển 01",
+   "s": 25.99
+  },
+  {
+   "at": [
+    133.3,
+    -558.2
+   ],
+   "lane": 2568,
+   "name": "TMDV Biển Hồ 09",
+   "s": 53.9
+  },
+  {
+   "at": [
+    35.0,
+    -168.0
+   ],
+   "lane": 1628,
+   "name": "Khu biệt thự Ngọc Trai 08",
+   "s": 49.23
+  },
+  {
+   "at": [
+    -465.8,
+    175.3
+   ],
+   "lane": 1199,
+   "name": "Đối diện tòa nhà S2.10",
+   "s": 79.73
+  },
+  {
+   "at": [
+    -730.8,
+    340.2
+   ],
+   "lane": 423,
+   "name": "Nhà để xe S2",
+   "s": 5.5
+  },
+  {
+   "at": [
+    -747.8,
+    325.0
+   ],
+   "lane": 422,
+   "name": "Nhà Để xe Đại Dương",
+   "s": 53.46
+  },
+  {
+   "at": [
+    -800.2,
+    160.2
+   ],
+   "lane": 2536,
+   "name": "Trường Quốc tế Brighton College",
+   "s": 7.26
+  },
+  {
+   "at": [
+    -1158.9,
+    4.9
+   ],
+   "lane": 2210,
+   "name": "Trường Trung học VinSchool Ocean Park",
+   "s": 115.77
+  },
+  {
+   "at": [
+    -1161.5,
+    9.7
+   ],
+   "lane": 2209,
+   "name": "Đối diện trường trung học VinSchool Ocean Park",
+   "s": 19.21
+  },
+  {
+   "at": [
+    -705.2,
+    12.7
+   ],
+   "lane": 792,
+   "name": "Nhà để xe Hải Đăng",
+   "s": 5.5
+  }
+ ]
+}
