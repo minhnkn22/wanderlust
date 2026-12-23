@@ -9,6 +9,8 @@ Faults found by looking and by invented ground: stones measured a third too wide
 
 An independent review found that 69 stones hung over the seabed, up to 1.1 m, since the game's sea surface had been given to them as ground. They stand on the bed now and 61 that the water covers are left out. The test looks at the whole lower side of every stone against the drawn ground. The bake stops at any reef, however it is written. In the engine: scans are chosen by the height they really take, two packs no longer run into each other, scans with their data laid out in other ways are read or refused, empty survey boxes say so, a store cannot send the reader out of https, and the READMEs promise only what was measured.
 
+The follow-up found all of it fixed and three small things in tests and words, fixed too. The scripts that compare fixed views and run tests side by side lived on one Mac and are in Atum World's `tools/play` now.
+
 Next here: the beach itself from the same survey. The game's bed drops off where the real sand lies at the waterline.
 
 ## Real pumps and charging posts · 24 December 2026

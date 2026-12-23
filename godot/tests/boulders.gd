@@ -27,6 +27,7 @@ func run():
 	for row in rows: spots[Vector2(row[0], row[1])] = true
 	var missing := 0
 	for zone in zones:
+		if zones[zone].is_empty(): continue
 		var seen := 0
 		boulders._dig(scene.scenery, area(zones[zone]))
 		for row in zones[zone]:

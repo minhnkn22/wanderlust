@@ -7,7 +7,7 @@ beside it, and the point at the far end of Carbon Beach. 20 of the 23 reefs lay 
 ![Before, left, and after](../records/runs/engines/boulders/places.webp)
 
 Now 675 stones lie in their real places at their measured size and direction, as five scanned boulders. A laser survey found 727 and an aerial photograph nine more. 61 of them
-are left out, because the game's water would cover them. [Evidence](../records/runs/engines/boulders/README.md).
+are left out, because they would rise less than 10 cm over the game's still water or not at all: 59 of them lie under it. [Evidence](../records/runs/engines/boulders/README.md).
 
 | Part | Where | |
 | --- | --- | --- |
