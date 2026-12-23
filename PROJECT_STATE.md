@@ -1,9 +1,11 @@
 # Wanderlust · Project state
 ## First playtest of the coast · 23 December 2026
 
-Branch feat/playtest, on main after #56. Everything the owner listed after playing 0.3.1 is [answered here](docs/godot-playtest.md): sky, sea, boats, benches, boarding, cabin, steering, café camera and the missing controls. [Evidence](records/runs/engines/playtest/README.md).
+Landed through #57, with Atum World #13. Everything the owner listed after playing 0.3.1 is [answered here](docs/godot-playtest.md): sky, sea, boats, benches, boarding, cabin, steering, café camera and the missing controls. [Evidence](records/runs/engines/playtest/README.md).
 
-Next: review, land Atum World first and then this, package 0.3.2, then sound recorded on location, the car's outside, mouths and expression, and the remaining browser activities (surfing, fishing, bicycle, meals, roadbook).
+Reviewed, fixed and [packaged as 0.3.2](records/runs/engines/playtest/README.md#the-package), which is on the MacBook in place of 0.3.1. The owner's saved trip loads in it.
+
+Next: the owner plays 0.3.2, then sound recorded on location, the car's outside, mouths and expression, and the remaining browser activities (surfing, fishing, bicycle, meals, roadbook).
 
 ## Sharp picture on Retina, and a new MacBook build · 23 December 2026
 

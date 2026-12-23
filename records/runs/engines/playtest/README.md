@@ -60,6 +60,8 @@ A longer gameplay test then exposed an older fault: [an assisted departure could
 
 The first 0.3.2 package had no clouds: its two sky pictures had an ending that the Mac export leaves out. Every check above runs from the project folder, so none of them saw it; drawing the views from the packaged app on the MacBook did. The build now stops if a data file would be left out.
 
+The corrected package is built from `52925dd`. Malibu-M3.zip SHA-256: 28b3458774687538cf0b7f410f16b4f8b31c8280526eeaf96d3293af37724314. On the MacBook Air M2 the signed app drew all 15 views in full quality and Economy without an error or warning, within 0.2 % of the Mac mini's. A copy of the owner's saved trip loaded and drove. Installed as Wanderlust · Malibu M3. The saved trip and the M2 app are untouched, and 0.3.1 is kept in `~/Wanderlust-0.3.2` on the MacBook.
+
 ## Not checked
 
-By ear: horn and indicator tick. On the MacBook: any of this, until it is packaged. Cars, sounds and small props are still modelled or synthesized.
+By ear: horn and indicator tick. On the MacBook: frame rate and feel in the hand. Cars, sounds and small props are still modelled or synthesized.
