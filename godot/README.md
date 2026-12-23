@@ -63,13 +63,12 @@ The build now bakes `data/footing.bin` from the section meshes so a walker stand
 
 [Boarding checks and captures](../docs/godot-boarding.md) require regenerated people data, including people-boarding.json. The standard runner now checks the imported player skin against the moving door and roof at both stops. It also checks that planted shoes stay put, the left hand stays on the door and no clip jumps into the next. The choreography is `people/boarding.json` and the captured clips are in `people/motion`.
 
-The next native candidate builds [turn indicators and passing](../docs/godot-traffic.md), [two-phase surf and backwash](../docs/godot-shore.md) and the [cold-brew pickup](../docs/godot-counter.md) on the same corridor. Rebuild older scenery caches to include the traffic body surface IDs. The native check runner now includes the 80-approach matrix and the counter save tests.
+The next native candidate builds [turn indicators and passing](../docs/godot-traffic.md), [two-phase surf and backwash](../docs/godot-shore.md) and the [cold-brew pickup](../docs/godot-counter.md) on the same corridor. The native check runner now includes the 80-approach matrix and the counter save tests.
 
 Run the following with the generated project in OUT, one command at a time. Create the two screenshot folders first.
 
 ```sh
 mkdir -p "$OUT/waves" "$OUT/counter"
-"$GODOT" --path "$OUT/MalibuOne" --audio-driver Dummy --script "$PWD/godot/tests/lamps.gd"
 "$GODOT" --path "$OUT/MalibuOne" --audio-driver Dummy --script "$PWD/godot/tests/shore.gd" -- --capture "$OUT/waves" "$PWD/records/runs/engines/photoreal-light/shore-native"
 "$GODOT" --path "$OUT/MalibuOne" --audio-driver Dummy --script "$PWD/godot/tests/counter_views.gd" -- --capture-trial "$OUT/counter"
 ```

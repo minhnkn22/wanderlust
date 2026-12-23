@@ -70,20 +70,13 @@ for (let i = Math.floor(15100 / 288); i <= Math.floor(18000 / 288); i++)
   assert(ids.has('r' + i), 'Missing road ' + i)
 for (const [k, v] of Object.entries(world.specs))
   if (v.map) assert(existsSync(join(cache, v.map)), k)
-for (const id of [...ids, 'vehicle', 'traffic']) {
+for (const id of [...ids, 'vehicle']) {
   const bytes = readFileSync(join(cache, id + '.glb'))
   assert.equal(bytes.toString('ascii', 0, 4), 'glTF')
   assert.equal(bytes.readUInt32LE(8), bytes.length)
   const model = JSON.parse(
     bytes.toString('utf8', 20, 20 + bytes.readUInt32LE(12)),
   )
-  if (id === 'traffic') {
-    const body = model.nodes.find((node) => node.name === 'FleetBody')
-    assert(
-      body && model.meshes[body.mesh].primitives[0].attributes.TEXCOORD_0 != null,
-      'Scenery cache lacks traffic light IDs. Rebuild without MALIBU_CACHE.',
-    )
-  }
   for (const m of model.materials) assert(world.specs[m.name], m.name)
   // prepare_meshes rebuilds the sole glass surface. Reject incompatible
   // exports before Godot can discard another primitive or reorder corners.
@@ -103,8 +96,8 @@ for (const id of [...ids, 'vehicle', 'traffic']) {
 }
 for (const file of readdirSync(cache)) {
   if (!/^[\w-]+\.(glb|png|webp|json)$/.test(file)) continue
-  // Older caches still hold the browser's cabin.
-  if (/^(cockpit|cabin)\./.test(file)) continue
+  // The browser's cabin and road cars. The native game has its own.
+  if (/^(cockpit|cabin|traffic)\./.test(file)) continue
   copyFileSync(
     join(cache, file),
     join(data, file.endsWith('.json') ? file : file + '.bin'),
@@ -143,6 +136,15 @@ for (const [from, to] of [
   copyFileSync('godot/vehicles/model_y/' + from, join(data, to))
 for (const scan of readdirSync('godot/vehicles/model_y/scans'))
   copyFileSync('godot/vehicles/model_y/scans/' + scan, join(data, scan))
+// The other cars on the road, by godot/regions/malibu_traffic.json.
+copyFileSync('godot/regions/malibu_traffic.json', join(data, 'malibu_traffic.json'))
+for (const { car } of JSON.parse(readFileSync('godot/regions/malibu_traffic.json')).cars) {
+  mkdirSync(join(data, 'cars', car), { recursive: true })
+  for (const file of ['body.glb.bin', 'sheet.json'])
+    copyFileSync(join('godot/vehicles', car, file), join(data, 'cars', car, file))
+}
+for (const file of ['plates.json', 'plates.png.bin'])
+  copyFileSync(join('godot/regions/malibu_plates', file), join(data, file))
 copyFileSync('godot/regions/malibu_plate.png', join(data, 'plate.png.bin'))
 copyFileSync('godot/regions/roadside_cafe.json', join(data, 'roadside_cafe.json'))
 // Recordings packed by Atum World's tools/sound_bank.py. See docs/godot-sound.md.
@@ -183,8 +185,10 @@ const baked = new Set([...bake.stdout.matchAll(/^BAKED (\S+) /gm)].map((row) => 
 for (const key of Object.keys(JSON.parse(readFileSync(join(data, 'people-cast.json'))).actors))
   assert(baked.has(key) && statSync(join(data, `people-${key}.shade.bin`)).size > 0, 'Character bake failed for ' + key)
 run('music', data)
+const roadCars = JSON.parse(readFileSync('godot/regions/malibu_traffic.json')).cars.map((row) => row.car)
 const notices = [
   'DATA.md',
+  ...[...new Set(roadCars)].map((car) => `godot/vehicles/${car}/CREDITS.md`),
   'godot/malibu/addons/anka_world/LICENSE',
   'src/assets/rocketbox/LICENSE.md',
   'node_modules/three/LICENSE',

@@ -9,6 +9,8 @@ var hint := Legend.new()
 var supplies := Legend.new()
 var sheet := Legend.new()
 var marks := Marks.new()
+# Who made what the game is built with, below the keys. The rest is in NOTICES.txt.
+var thanks := Label.new()
 
 
 func _ready():
@@ -27,6 +29,13 @@ func _ready():
 		label.add_theme_stylebox_override("normal", box)
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for legend in [hint, supplies, sheet]: add_child(legend)
+	add_child(thanks)
+	thanks.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	thanks.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	thanks.add_theme_font_size_override("font_size", 11)
+	thanks.add_theme_color_override("font_color", Color(1, 0.98, 0.95, 0.8))
+	thanks.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
+	thanks.add_theme_constant_override("outline_size", 4)
 	sheet.text_size = 14
 	sheet.leading = 5.0
 	sheet.pad = Vector2(28, 22)
@@ -118,10 +127,16 @@ func display(g):
 	var clear: bool = hint.position.x + hint.size.x * scale_factor + supplies.size.x * scale_factor + 32 < size.x
 	supplies.position = Vector2(size.x - supplies.size.x * scale_factor - 16,
 		(size.y if clear else hint.position.y + 8) - supplies.size.y * scale_factor - 20)
+	thanks.visible = sheet.visible and thanks.text != ""
 	if sheet.visible:
-		var fit := minf(1.0, minf((size.x - 24) / sheet.size.x, (hint.position.y - 24) / sheet.size.y))
+		thanks.reset_size()
+		var small := minf(1.0, (size.x - 24) / maxf(1.0, thanks.size.x))
+		var under := thanks.size.y * small + 8.0 if thanks.visible else 0.0
+		var fit := minf(1.0, minf((size.x - 24) / sheet.size.x, (hint.position.y - 24 - under) / sheet.size.y))
 		sheet.scale = Vector2.ONE * fit
-		sheet.position = Vector2((size.x - sheet.size.x * fit) * 0.5, maxf(12, (hint.position.y - sheet.size.y * fit) * 0.5))
+		sheet.position = Vector2((size.x - sheet.size.x * fit) * 0.5, maxf(12, (hint.position.y - under - sheet.size.y * fit) * 0.5))
+		thanks.scale = Vector2.ONE * small
+		thanks.position = Vector2((size.x - thanks.size.x * small) * 0.5, sheet.position.y + sheet.size.y * fit + 8.0)
 
 
 # The few keys that matter where the player is.

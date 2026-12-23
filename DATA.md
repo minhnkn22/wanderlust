@@ -755,6 +755,16 @@ Every sound in the native game, apart from the music, is a real recording. The r
 
 ## The player's car, native Malibu
 
-The car is a 2025 Tesla Model Y Performance built from Tesla's published sizes and measurements taken from 43 photographs. No photograph, downloaded model or scan of a car is in the game or this repository. The photographs come from Wikimedia Commons under CC BY 4.0, CC BY-SA 4.0, CC BY-SA 3.0 de and CC0. They were taken by S5A-0043, Dllu, Ethan Llamas, Damian B Oh, Alexander Migl, M 93, JustAnotherCarDesigner, Ot, Kazyakuruma and Oq10pass. [Each title, author, licence and page](https://github.com/anka-ventures-labs/atum-world/blob/main/recipes/cars/model_y/photographs.json). Tesla and Model Y are trademarks of Tesla, Inc., which has no part in this game. The number plate is an original drawing.
+The car is a 2025 Tesla Model Y Performance built from Tesla's published sizes and measurements taken from 43 photographs. No photograph, downloaded model or scan of this car is in the game or this repository. The photographs come from Wikimedia Commons under CC BY 4.0, CC BY-SA 4.0, CC BY-SA 3.0 de and CC0. They were taken by S5A-0043, Dllu, Ethan Llamas, Damian B Oh, Alexander Migl, M 93, JustAnotherCarDesigner, Ot, Kazyakuruma and Oq10pass. [Each title, author, licence and page](https://github.com/anka-ventures-labs/atum-world/blob/main/recipes/cars/model_y/photographs.json). Tesla and Model Y are trademarks of Tesla, Inc., which has no part in this game. The number plate is an original drawing.
+
+The other cars on the road are that Model Y and five models that their authors share under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/):
+
+* [Volvo S90 Recharge (Free)](https://sketchfab.com/3d-models/volvo-s90-recharge-free-9462b07c10244fd4a28d86846dc9e3a9) by lazercar: `volvo_s90`
+* [FREE 1975 Porsche 911 (930) Turbo](https://sketchfab.com/3d-models/free-1975-porsche-911-930-turbo-8568d9d14a994b9cae59499f0dbed21e) by lionsharp (Lionsharp Studios): `porsche_930`
+* [Land Rover Defender 110](https://sketchfab.com/3d-models/land-rover-defender-110-5773ec04488b46148816b5f7a9f3f44f) by meeww: `defender_110`
+* [VW Van](https://sketchfab.com/3d-models/vw-van-718f8f0185bb4ce1b34242796b19418c) by jesseroberts: `vw_t1`
+* [Jeep Wrangler 3D Model](https://sketchfab.com/3d-models/jeep-wrangler-3d-model-531f120594d946be8cd9d87b5095f856) by Suyogmodak: `wrangler_jk`
+
+They come from the [Objaverse](https://huggingface.co/datasets/allenai/objaverse) copies. Atum World scaled them to the published size of the real car, thinned them, left out what cannot be seen from outside and gave them new paint, glass and lamps. The game names the authors under its key list. Neither they nor the makers of the cars have a part in this game, and all names and shapes of cars belong to their makers.
 
 Its fabric and leather are [Poly Haven](https://polyhaven.com/license) scans, CC0, reduced to small relief maps in `godot/vehicles/model_y/scans`: [Leather White](https://polyhaven.com/a/leather_white) by Rob Tuytel, and by colormass and Rico Cilliers [Rough Linen](https://polyhaven.com/a/rough_linen), [Jogging Melange](https://polyhaven.com/a/jogging_melange), [Scuba Suede](https://polyhaven.com/a/scuba_suede) and [Terry Cloth](https://polyhaven.com/a/terry_cloth).

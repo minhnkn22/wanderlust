@@ -37,6 +37,9 @@ try {
       p.endsWith('world.json') ||
       /\/(?:body|cabin|vehicle)\.glb\.bin$/.test(p) ||
       p.endsWith('body.json') ||
+      p.endsWith('malibu_traffic.json') ||
+      /\/plates\.(?:json|png\.bin)$/.test(p) ||
+      p.includes('/data/cars') ||
       p.endsWith('plate.png.bin') ||
       p.endsWith('.scan.bin') ||
       p.includes('/beach') ||
@@ -53,7 +56,7 @@ try {
   for (const file of readdirSync(join(run, 'malibu')))
     if (file.endsWith('.gdshaderinc'))
       cpSync(join(run, 'malibu', file), join(run, file))
-  for (const shader of ['fleet', 'pavement', 'plaster'])
+  for (const shader of ['pavement', 'plaster'])
     cpSync('godot/malibu/' + shader + '.gdshader', join(run, shader + '.gdshader'))
   writeFileSync(
     join(run, 'project.godot'),
@@ -76,6 +79,7 @@ try {
   })
   const tests = [
     ['vehicle_lights'],
+    ['road_cars'],
     ['openings'],
     ['anka_architecture'],
     ['buildings', '--expect-records'],

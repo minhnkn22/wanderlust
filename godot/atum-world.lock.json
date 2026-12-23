@@ -1,7 +1,7 @@
 {
   "version": 1,
   "repository": "https://github.com/anka-ventures-labs/atum-world",
-  "commit": "2374b56ff01ef5e975d5b58493f64cfd07f0add2",
+  "commit": "7dfc2e45d807981a591f5b4277d9b9a4e521819a",
   "files": {
     "LICENSE": "693b30ae48cc496bb0aad257c682c837f78240f8cc145eae2d40f2b8d759d7a2",
     "architecture/README.md": "2d593d3f0dc3b3b43c9274bbcc13c77003d8f347d41879d0df9d75fdd6cc0a5a",
@@ -104,13 +104,13 @@
     "shore/strand.gd": "497ee2661b2bfbdc9505d521344603b62e9e90e7be07f69bc745909697557562",
     "shore/strand.gdshader": "3aee63565d4c5ddb20264e9064e3606c1ca05d58b190a987c6894381d500bcb9",
     "shore/wrack_plate.gdshader": "c399c9d91a625a0f2be663296a1e967105c13d1ea2af826484d8c09645b8f94b",
-    "streets/README.md": "d93e32313243889fe0c86a9a47f780dd03749c8b2c05275eccf73c8227bef748",
+    "streets/README.md": "81bf3456d85cbbe357451bb5c9cb425a9614b2f9f29aae31eb109cd66c387058",
     "streets/dash.gd": "61048f330957bbce71f677666b0339c316ed8ce9bb6145830739d54d889b40c1",
     "streets/driver.gd": "9e210a62f4b1106161d09b622de06c56c978df7510366ecd79d5c602f5b0a7bd",
-    "streets/fleet.gd": "bd9b8f05db73deba095cba27fd8679f346e67dda5bd3a50b64a495e68e36b6e3",
+    "streets/fleet.gd": "572f45158d1a0a5a28084c9cd7e79e73ff8ec587371455395036ef0ae65c22ad",
     "streets/footing.gd": "f11120a03e879c9cd3dcfb278876928d4ca5d4b9defef31705a822d2e0a681f4",
     "streets/network.gd": "9232406d715ef67e804360303786529cf3dfea5788352e2163414324b6c626fb",
-    "streets/ride.gd": "3673c30a010982fb2fd8a0609336c5a544736097cd33075a90d1a69820d9f559",
+    "streets/ride.gd": "a25c15f0cf9ffe70e5d03300bd516585eaed6d26c1dd6a676858ef5076af9e1d",
     "streets/town.gd": "94b3c4fec9aae6ef1e9ef4d69b71f3704f283ceb8446008f2043b43b84e7b39d",
     "streets/traffic.gd": "4adc33a0a5d2542dfe086768b2617ec5d5702c2aa8a6a704dd71d1562dd53ff7",
     "vegetation/README.md": "421484d52e55187e4d162bf48c2034d436fb538da84731afeed25689057499cd",
@@ -124,25 +124,25 @@
     "vegetation/plant.gdshader": "d8bd885c59d928503c64747685302240fc5bba5d646a20975373566c5e5042b6",
     "vegetation/stand.gd": "ee1d0303e8040071231bf09567fe4313de30ceb9bac6c2f4a61c2ccbafa2623f",
     "vegetation/vegetation.gdshaderinc": "6d05a26119d9e2494c43b0e65a77b2472614abfa302b7c7309a7b31dc5c30b87",
-    "vehicles/README.md": "c7271c0b043d2586cc5887ceef60ceec46763957d619794e2016bbe244eda9ab",
+    "vehicles/README.md": "5a28e6e63868c3a72acb36da4b775cc1832d0ff69e246d6a7a292869d3c5d9fb",
     "vehicles/bodywork.gd": "a286950df7db5772422997666adbad9aae26956388a8bee960412747718c5d46",
     "vehicles/cabin.gd": "1545b9e95f3c91289e79c7f1fa37c1af8e2be588ae5a297cae7c45030952f9d2",
-    "vehicles/car.gd": "89b4548756374543694e3dd3c7db9705a232684cf33ed4d7b2c8c8e83d5b2559",
+    "vehicles/car.gd": "e668815c26c5085661f952dcc52a600a5ca3ad8b661c4d5529ee59568d92ec73",
     "vehicles/chassis.gd": "73998947582ca84c52be6e7ad0547f5a05141a66040a759057d8f5d81b76c9ae",
     "vehicles/contact.gd": "dedf94e21855afac08627052a7eccacfb4a7151f5ca9f974150b5534adfec4b6",
     "vehicles/drive.gd": "1c24c74fa7a7dbe768099e24890d9d3e58880253dbc8dbd0b6d38c2ae8a61797",
     "vehicles/glass_rain.gd": "b18888a3f699a8379f247d33a46a1e7215ee10ed6b31377ad14dc481a787d87e",
     "vehicles/glass_rain.gdshader": "7784786834e1c76f244d558d314dce08eeb67101df574c24854d7dc7a148d624",
     "vehicles/glass_space.gdshaderinc": "80a242c667367e2981a14b66f779c0b7d1f684310b37543aca661e818d46dbee",
-    "vehicles/glazing.gdshader": "3003f1565c1c05ad7f0875c13430a1008caf3d86fc66dd6109e352aee24f7e9b",
+    "vehicles/glazing.gdshader": "c8f935edc774a76a3f818aa99012894af799b336b091351783dc6f5f5a489bff",
     "vehicles/lamp.gdshader": "463d18eef69bd49687ae5bfbef3af66cd81f4f03c0f14ded8d2cb07a08c1fb8a",
     "vehicles/lens.gd": "f2d6eada1ff2507704a6c3230e3e01aefa7fa0c342bcb8a9a13441b289dd9a59",
-    "vehicles/lights.gd": "2217e25f5af4054dadcd6b89eaf35c06c89392177ff053edd95e83be0d2d295e",
+    "vehicles/lights.gd": "55c6127ed0a8faa0efd4780cb726567570bc98be8e92696afdacb140678317fa",
     "vehicles/mirror.gdshader": "b72e5ed050cc488f90738f9acb7ed7386c2957d32425aae27c1505d29e17e46f",
     "vehicles/mirrors.gd": "829652d911f221c75d252d2c931640963ad3f2dfd8c7fa6729a32449fe016411",
-    "vehicles/paint.gdshader": "9bb8721cd925f92f6f78238d94f590f24198ed35ffb194a19cad552f0faae72a",
+    "vehicles/paint.gdshader": "46f420e2f8cc708a28a3d0e8da72688fe3a7eca7db3852f6814b879c32ebdc08",
     "vehicles/surroundings.gd": "ef45abf21c2fa7c37eae217ac4484db443002b867cc4efef60f0dd998ada58bd",
-    "vehicles/trim.gdshader": "1afe71fa4c277e203ff0da955979087197d1718f8ee36f5e9d44475ba91a656c",
+    "vehicles/trim.gdshader": "b8968dee9f92876699b2749cd27c2ca962f8ef0b19a0a80a5e3e13996caff15f",
     "vehicles/upholstery.gdshader": "82bd70e6d8838994e0c46751f2c1a013dc83b0851751db218ba2bf37d2a54aee",
     "vehicles/way_back.gd": "195f7341cf1145ce7d6914104ea4e51670227d78a1cd2f772b0692f76e7abc89",
     "vehicles/wet.gdshaderinc": "b308289bc096d008fbcfdc2aa34e76e4c2bbd8a1c8fef77bd1e01f05935ac46f",
@@ -187,6 +187,36 @@
       "scans/melange.scan.bin": "178d8ea0094fb95d7c52ddf9c71454b9d6a1e8310a877c7cb5c19ceb2dcefd64",
       "scans/suede.scan.bin": "8863735768f1d6d2af4e1377ea5a27ce6c919416d80a1428a9cf40a5cebdd242",
       "sheet.json": "6623d6043711ff01bc65be6a34cc601d4421fa3b271846f5b453ebb296211443"
+    },
+    "assets/cars/defender_110": {
+      "CREDITS.md": "df003ad95ed7b191dc44d22669c5151170fb54bdcede56288c78b217b77af109",
+      "README.md": "353a1529341af9ae554552dbbcc3f6d5aff48e449da4650ddb695be1377e34c5",
+      "body.glb.bin": "323a5bd1b24c04f2ad2185d7de89dd73aebb45a7737a0157c30bd6575ecf2be0",
+      "sheet.json": "c3a8622b2c66acc7da0456424d3ae157adaccc7126ccd0271fd705898a88d36c"
+    },
+    "assets/cars/porsche_930": {
+      "CREDITS.md": "0d52728c5a760c86e640bb2e08cce87885e699f6fbab34ba5a1d302f77ad3dc0",
+      "README.md": "1a0eead737a4e101cfa486b287b29585e13b7af20d5736478aa0b79bf0e273e8",
+      "body.glb.bin": "06e29b1869388d6d699c722cc62b6f495c52968c635a400143edd57af5190559",
+      "sheet.json": "f86ebeb8cb147b58bdefc758ae69a653f5c51cf9ffa50ae179cd35fae1d4ab09"
+    },
+    "assets/cars/volvo_s90": {
+      "CREDITS.md": "78a46eb27c598e6eedd0b3a2f12a702cc146b542efce60808f800442e3717850",
+      "README.md": "e6acaf6a0296b154df0d9434bbce3e05006afa8eeb4b257b20724e6e03c84185",
+      "body.glb.bin": "e2db5c92fa9157fa1c67d4e10e15da818d086b98aa148aa9684cfb339500abd6",
+      "sheet.json": "7683531c0b3db7c5e2f85189f3880afaa34c6116dcea79030986a8f8ea284a7a"
+    },
+    "assets/cars/vw_t1": {
+      "CREDITS.md": "f04ae9e856ea2f09abf45f181cb032959bb4ee5a021501de41c89bd0415e881a",
+      "README.md": "283e4d10f0cae5034e583251f5ca7ca1589b46278f357220eae3fe4cac5a8e9e",
+      "body.glb.bin": "6d6d0f2a74585dbd25b3e714ba000afcb99e331a2d8ebef356ae1fb946114510",
+      "sheet.json": "b60326f8cdd46ebf38cb8d3254e1c6b9d3b82248b33840b30170ffeeaba669c3"
+    },
+    "assets/cars/wrangler_jk": {
+      "CREDITS.md": "8f3fd48e164eddc2cafa79a69846bf0c4c444a91673e1be116195714ea76cb34",
+      "README.md": "64461b67829a1e9adbd99050ae43a1e56a3f1114ca711942018503bf1d2dc3d1",
+      "body.glb.bin": "dddebc0d33c704009f6a2862970238768c6745d030283833968d385b8f6259c5",
+      "sheet.json": "855d7d4e650ec74bae2d765f5418abfbeec0afa00f0dc53b08ea2d49eae203fa"
     }
   }
 }

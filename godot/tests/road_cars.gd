@@ -1,0 +1,65 @@
+extends SceneTree
+# The cars that main.gd puts on the road, as flow.gd moves them: every slot has one, on its wheels, facing its way, with its own lamps.
+const Game = preload("../malibu/game.gd")
+const Fleet = preload("res://addons/anka_world/streets/fleet.gd")
+# flow.gd keeps this much room round the middle of every car.
+const HALF := preload("../malibu/flow.gd").HALF
+
+
+var failed := false
+
+
+func _initialize():
+	run.call_deferred()
+
+
+func check(good: bool, what: String):
+	if good: return
+	push_error(what)
+	failed = true
+
+
+func run():
+	var g := Game.new()
+	g.autosave = false
+	root.add_child(g)
+	g.setup(JSON.parse_string(FileAccess.get_file_as_string("res://data/route.json")))
+	g.set_process(false)
+	var kinds: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/malibu_traffic.json")).cars
+	check(kinds.size() == g.traffic.size(), "a car for every slot")
+	check(range(1, kinds.size()).all(func(i): return kinds[i].car != kinds[i - 1].car), "never two alike in a row")
+	var cars := Fleet.new()
+	root.add_child(cars)
+	var eye := Camera3D.new()
+	root.add_child(eye)
+	eye.position = g.car.position + Vector3(0, 2, 0)
+	cars.reach = 1e6
+	g.flow.density = 2
+	var rows := func() -> Array: return range(g.traffic.size()).map(func(i): return {"id": i, "model": i, "at": g.traffic[i].transform, "v": 10.0, "turn": g.flow.actors[i].blink})
+	cars.dress(kinds.map(func(row): return {"folder": "res://data/cars/" + row.car, "paints": [row.pigment]}.merged(Fleet.plates("res://data"))), rows.call())
+	g.flow.actors[3].blink = 2
+	for i in 4: cars.show_rows(rows.call(), 0.0, 0.05, eye, {"daylight": 0.0})
+	var numbers := {}
+	var worst := 0.0
+	for i in kinds.size():
+		var car = cars.cars[i]
+		var a: Dictionary = g.flow.actors[i]
+		check(car.body.finishes.paint.get_shader_parameter("pigment").is_equal_approx(Color(kinds[i].pigment)), "in its colour")
+		check(["fl", "fr", "rl", "rr"].all(func(end): return car.sheet.parts["wheel-" + end].role == "wheel"), "on four wheels")
+		for lamp in ["beam", "tail"]:
+			if car.body.finishes.has(lamp): check(car.body.finishes[lamp].get_shader_parameter("power") > 0.0, "%s is lit at night on %s" % [lamp, kinds[i].car])
+		var plate = car.find_child("plate*", true, false)
+		check(plate != null, "%s has a number" % kinds[i].car)
+		numbers[plate.get_child(0).material_override.albedo_texture] = true
+		# Towards where flow.gd takes it, standing on the lane.
+		var ahead: Vector3 = g.road.pose(a.s + a.dir * 5.0, a.lane, a.dir).origin - car.position
+		check(-car.basis.z.dot(ahead.normalized()) > 0.95, "it faces its way")
+		check(absf(g.road.pose(a.s, a.lane, a.dir).origin.y - car.position.y) < 0.02, "it stands on its lane")
+		worst = maxf(worst, maxf(car.sheet.size[0] * 0.5 - HALF.y, car.sheet.size[1] * 0.5 - HALF.x))
+	check(cars.cars[3].body.finishes["turn-fl"].get_shader_parameter("power") > 1.0, "a car that was hit blinks")
+	# The Volvo is 10 cm longer at each end than the room that flow.gd keeps.
+	check(worst < 0.12, "a car reaches %.2f m out of its room" % worst)
+	check(numbers.size() == kinds.size(), "no two cars have the same number")
+	check(cars.credits().count("CC BY") >= 5, "their makers are named")
+	if not failed: print("ROAD CARS OK, %d of %d kinds, at most %.2f m out of their room" % [kinds.size(), kinds.map(func(row): return row.car).reduce(func(out, x): return out if x in out else out + [x], []).size(), worst])
+	quit(1 if failed else 0)
