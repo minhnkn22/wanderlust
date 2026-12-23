@@ -118,6 +118,7 @@ func _unhandled_key_input(event):
 			game.flow.place(game)
 
 func _process(delta):
+	collect_photos()
 	if not capture and game != null:
 		pacific.set_muted(game.muted or game.paused)
 		music.sync(game.music_track, game.music_volume, game.paused or game.music_paused, game.muted)
@@ -191,20 +192,39 @@ func update_signals(dt):
 	vehicle_lights.signal_lamps(game.blink)
 
 # Save what the camera sees, without the panels, where photos live.
+var photo_folder := OS.get_system_dir(OS.SYSTEM_DIR_PICTURES).path_join("Wanderlust")
+var photos := {}
+
 func take_photo():
-	if capture: return
-	var folder := OS.get_system_dir(OS.SYSTEM_DIR_PICTURES).path_join("Wanderlust")
+	if capture or game.posing: return
+	var folder := photo_folder
 	DirAccess.make_dir_recursive_absolute(folder)
+	game.posing=true
 	game.hud.visible=false
 	await RenderingServer.frame_post_draw
 	var picture := get_viewport().get_texture().get_image()
+	game.posing=false
 	game.hud.visible=true
 	var stamp := Time.get_datetime_string_from_system().replace(":",".").replace("T"," at ")
 	var file := folder.path_join("Wanderlust "+stamp+".png")
+	var copy := 1
+	while photos.has(file) or FileAccess.file_exists(file):
+		copy += 1
+		file = folder.path_join("Wanderlust %s (%d).png" % [stamp,copy])
 	# Encoding a Retina picture takes long enough to drop frames.
-	WorkerThreadPool.add_task(func():
-		var saved := picture.save_png(file)==OK
-		game.notify.call_deferred("Photo saved · Pictures, Wanderlust" if saved else "Could not save the photo"))
+	var result := {"saved":false}
+	photos[file] = {"result":result, "task":WorkerThreadPool.add_task(func(): result.saved=picture.save_png(file)==OK)}
+
+func collect_photos(wait := false):
+	for file in photos.keys():
+		if not wait and not WorkerThreadPool.is_task_completed(photos[file].task): continue
+		WorkerThreadPool.wait_for_task_completion(photos[file].task)
+		if not wait: game.notify("Photo saved · Pictures, Wanderlust" if photos[file].result.saved else "Could not save the photo")
+		photos.erase(file)
+
+# Quitting straight after a photo still finishes the file.
+func _exit_tree():
+	collect_photos(true)
 
 func update_lamps(dt):
 	update_signals(dt)

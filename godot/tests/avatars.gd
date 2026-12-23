@@ -159,6 +159,13 @@ func test():
 				print(key," 17830 ",direction," run=",fast," max_dy=",snappedf(peak,.001)," end_x=",snappedf((g.feet*at).x,.01))
 				check((g.feet*at).x*direction>.8,"failed to cross the lip")
 				check(peak<.039,"root snapped over the lip")
+	# Hidden in a corner, then swapped for the other and back in the open.
+	people.select_avatar("pf")
+	people._shadow_only(true)
+	people.select_avatar("pm")
+	people.select_avatar("pf")
+	for part in people.player.root.find_children("*", "GeometryInstance3D", true, false):
+		check(part.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON, "avatar came back invisible")
 	if not failed:
 		print("Both avatars keep one clip per gait and jump with a crouch and tuck")
 		quit(0)

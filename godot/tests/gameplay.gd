@@ -203,6 +203,11 @@ func test():
 	g.press(KEY_E)
 	check(g.order == "paid" and g.cash == 4650 and g.sips == 0, "pay")
 	restart("auto")
+	# The hand with the bottle in it cannot also take the cup.
+	g.press(KEY_2)
+	g.press(KEY_E)
+	check(g.sip_time > 0 and g.order == "paid" and g.pickup_time == 0, "coffee waits for the water")
+	for i in 180: g.step(DT)
 	g.press(KEY_E)
 	check(g.order == "" and g.sips == 3 and g.cash == 4650, "pickup")
 	g.press(KEY_E)
@@ -247,6 +252,38 @@ func test():
 	check(g.sips == 0 and not g.cupholder, "three sips")
 	restart("auto")
 	check(g.load_trip() and g.seated and g.feet == seat and g.sips == 2, "manual slot isolation")
+	# Trips saved before the benches moved: sitting with the old standing spot,
+	# or standing on it, now inside the bench.
+	for sitting in [true, false]:
+		var old := g.snapshot()
+		var inside := deck * Vector3(3.8, 0, 46)
+		old.stand_at = inside
+		old.seated = sitting
+		old.feet = deck * Vector3(4.1, 0, 46.61) if sitting else inside
+		var file := FileAccess.open(base + ".old", FileAccess.WRITE)
+		file.store_var(old)
+		file.close()
+		check(g.load_trip("old") and g.seated == sitting, "old bench trip")
+		if sitting: g.press(KEY_E)
+		check(not g.seated and g.clear_foot(g.feet), "off the moved bench")
+		check(g.feet.distance_to(inside) < 0.8, "beside the bench")
+		walk_to(deck, [0, 46])
+	# Hands and photographs belong to the moment, not to the trip.
+	g.preset(3)
+	g.hands = 1.0
+	g.hands_rate = 2.0
+	g.preset(3)
+	check(g.hands == 0 and g.hands_rate == 0, "fresh hands")
+	check(g.save_trip("old"), "save driving")
+	g.hands = 1.0
+	check(g.load_trip("old") and g.hands == 0, "loaded hands")
+	g.posing = true
+	g.press(KEY_B)
+	g.advance(DT)
+	check(not g.hud.visible, "nothing over a photograph")
+	g.posing = false
+	g.press(KEY_B)
+	check(g.hud.visible, "display returns")
 	g.press(KEY_4, true)
 	check(not g.seated and not g.driving and not g.sips, "force pier preset")
 	g.press(KEY_R)
@@ -279,7 +316,7 @@ func test():
 	g.capture = true
 	g.preset(5)
 	check(not g.hud.visible and not g.save_trip(), "capture isolation")
-	for slot in [".auto", ".manual"]:
+	for slot in [".auto", ".manual", ".old"]:
 		DirAccess.remove_absolute(base + slot)
 	if not failed:
 		print("Malibu gameplay passed")

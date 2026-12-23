@@ -73,6 +73,8 @@ var steer := 0.0
 # input, not to the handling model or a saved trip.
 var hands := 0.0
 var hands_rate := 0.0
+# A photo is being taken: nothing drawn over the view until it is.
+var posing := false
 var boom := preload("res://addons/anka_world/camera/boom.gd").new()
 # Seconds since the camera was last placed. Zero cuts.
 var camera_step := 0.0
@@ -271,6 +273,8 @@ func preset(index: int):
 	order = ""
 	serve_time = 0
 	pickup_time = 0
+	hands = 0.0
+	hands_rate = 0.0
 	receipt = ""
 	sips = 0
 	sip_time = 0
@@ -325,6 +329,17 @@ func clear_foot(p: Vector3) -> bool:
 		if actor.visible and Flow.contains(actor.transform, p):
 			return false
 	return true
+
+
+# `p`, or the nearest open floor if furniture has been moved onto it since the
+# trip was saved.
+func beside(p: Vector3) -> Vector3:
+	if not road.blocked(p, 0.245, foot_s, false, p, false): return p
+	for ring in range(1, 21):
+		for i in 16:
+			var spot := p + Vector3(ring * 0.05, 0, 0).rotated(Vector3.UP, i * TAU / 16)
+			if clear_foot(spot): return spot
+	return p
 
 
 # Same swing clearance samples as the browser exit, in car metres.
@@ -465,7 +480,8 @@ func interaction() -> String:
 		return "full" if battery >= 99.99 else "plug"
 	if feet.distance_to(Road.local_point(road.shop, route.shop.counter)) < 1.14:
 		if order == "paid":
-			return "pickup"
+			# The hand that takes the cup may still be holding a snack.
+			return "" if sip_time > 0 else "pickup"
 		if sips:
 			return "finish"
 		if order == "cart":
@@ -569,8 +585,9 @@ func interact():
 	elif choice == "sit":
 		sit(road.seat_at(feet))
 	elif choice == "stand":
-		if clear_foot(stand_at):
-			feet = stand_at
+		var spot := beside(stand_at)
+		if clear_foot(spot):
+			feet = spot
 			seated = false
 			pitch = -0.134
 			facing = yaw
@@ -1047,7 +1064,7 @@ func refresh():
 			var remaining := smoothstep(0, withdrawal_start, reach)
 			boarding.from = driver_camera(Vector2(withdrawal_look.x, withdrawal_look.y * remaining))
 		boarding.camera(self)
-	hud.visible = not capture
+	hud.visible = not capture and not posing
 	if hud.visible:
 		hud.display(self)
 
@@ -1466,6 +1483,10 @@ func load_trip(slot := "manual") -> bool:
 		if seat and seat.at.distance_to(feet) < 1.2:
 			feet = seat.at
 			facing = seat.facing
+	elif not driving:
+		feet = beside(feet)
+	hands = 0.0
+	hands_rate = 0.0
 	serving = lifting if lifting is String and lifting in SUPPLIES.values() else "coffee"
 	if sip_time > 0 and left(serving) <= 0: sip_time = 0.0
 	signal_side = 0

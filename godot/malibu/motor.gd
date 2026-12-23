@@ -132,6 +132,8 @@ static func cruise(g, dt: float, traffic_cap: float) -> Transform3D:
 		cap = minf(cap, 6.4)
 	elif pullout and (dest.x < 0 or dir < 0) and remain < 31:
 		cap = minf(cap, 5.8)
+	var hold: bool = driver.get("hold", false)
+	if hold: cap = 0.0
 	var accel := minf(4.2, 140 / maxf(g.speed, 1))
 	var request := clampf((cap - g.speed) * 2, -9 if driver.urgent else -6, accel)
 	var jerk := 64 if driver.urgent else (20 if cap < g.speed - 2 else 5)
@@ -153,7 +155,7 @@ static func cruise(g, dt: float, traffic_cap: float) -> Transform3D:
 	var yaw_cap := minf(speed / 4.4, 7.4 / maxf(speed, 0.1))
 	var angular := clampf(curvature * speed, -yaw_cap, yaw_cap)
 	var returning: bool = driver.preparing and absf(lateral + lane) > 0.35
-	if turn and not g.turn_side and absf(error) > PI / 2 and (speed > 4.45 or returning):
+	if turn and not g.turn_side and (hold or absf(error) > PI / 2 and (speed > 4.45 or returning)):
 		# Still travelling away from the stop. Brake along the present lane
 		# first, since the turn only fits the road at its 4.4 m radius.
 		var entry: float = driver.lane - preview if driver.preparing else -lane

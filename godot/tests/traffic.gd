@@ -255,6 +255,39 @@ func approaches():
 	print(count, " arrivals including changes of direction")
 
 
+# Leave a bay, or turn round from a lane, while one car comes from each way too
+# near to stop for it. The two used to end up abreast, both stopped for good.
+func departures():
+	var longest := 0
+	for from in ["pier", "shop", "road"]:
+		for gap in range(20, 75, 5):
+			g.preset(3)
+			g.rain = 0
+			var x: float = route.mainLane
+			if from != "road":
+				g.station = route.destinations[from].s
+				x = route.destinations[from].x
+				g.car.transform = g.road.pose(g.station, x)
+			g.heading = g.car.rotation.y
+			g.destination = "pier" if from == "shop" else "shop"
+			g.flow.density = 2
+			for node in g.traffic: node.visible = false
+			actor(0, -1, -gap, 23, true)
+			actor(1, 1, -gap - 9, 23, true)
+			actor(2, -1, -gap - 14, 23)
+			g.pilot()
+			var start := g.station
+			var still := 0
+			for i in 2400:
+				g.step(DT)
+				still = still + 1 if g.speed < 0.05 else 0
+				longest = maxi(longest, still)
+				if absf(g.station - start) > 60 or not g.assist: break
+			check(absf(g.station - start) > 60, "%s never got away, %d m" % [from, gap])
+	print("Departures · longest wait ", snappedf(longest * DT, 0.1), " s")
+	check(longest * DT < 8, "waited too long for a gap")
+
+
 func test():
 	route = JSON.parse_string(FileAccess.get_file_as_string("res://data/route.json"))
 	g = Game.new()
@@ -269,6 +302,7 @@ func test():
 			change_destination(dir, wet)
 		gaps(dir)
 		density_and_yields(dir)
+	departures()
 	resume()
 	if OS.get_cmdline_user_args().has("--matrix"):
 		approaches()

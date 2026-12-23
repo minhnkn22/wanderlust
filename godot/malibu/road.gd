@@ -130,7 +130,7 @@ func kiosk(p: Vector3, r: float) -> bool:
 
 
 # Bench centres from the pier's axis. Keep in step with rows.offset in
-# regions/malibu_waterfront.json; the waterfront test compares them.
+# regions/malibu_waterfront.json; waterfront.mjs stops the build if they differ.
 const BENCH_OFFSET := 3.85
 # How far back from the middle of the bench a sitter's hips go.
 const LEAN := 0.08

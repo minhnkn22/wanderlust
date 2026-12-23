@@ -125,12 +125,42 @@ static func headway(a: Dictionary, other: float, gap: float, wet: float) -> floa
 	return minf(safe, other + sqrt(2 * (5.1 - wet) * left))
 
 
+# Too close to stop for a car that is waiting to pull out. It goes by instead,
+# unless the waiting car's body is already in its lane.
+static func passes(a: Dictionary, waiting: Dictionary, gap: float) -> bool:
+	return (
+		waiting.get("hold", false)
+		and gap < 6.5 + a.v * a.v / 9.0
+		and absf(waiting.physical - a.lane) >= 2.39
+		and absf(waiting.physical - a.goal) >= 2.39
+	)
+
+
+# Before leaving a bay or turning across the road, wait until every car that
+# could reach the player has gone by or has room to stop. Two cars that start
+# together end up side by side, each stopped for the other.
+func must_wait(g, x: float, yaw: float) -> bool:
+	if not g.assist or g.turn_side: return false
+	# Still moving over to the lane it will turn from.
+	if driver.preparing and absf(x + g.direction * g.route.mainLane) > 0.35: return false
+	var turning := absf(angle_difference(yaw, PI if g.direction < 0 else 0.0)) > 1.18
+	var leaving: bool = g.rejoining and absf(x) > g.route.mainLane + 1.6 and absf(g.speed) < 0.3
+	if not (turning or leaving) or absf(g.speed) > 4.6: return false
+	for a in actors:
+		if density == 0 or not g.traffic[a.slot].visible or not (turning or a.dir * x > 0): continue
+		var gap: float = (g.station - a.s) * a.dir
+		# A car already standing behind the player's own is no threat.
+		if a.v < 0.1 and gap > 5.2 and absf(x - a.lane) < 2.39: continue
+		if gap > -8.0 and gap < 6.5 + a.v * a.v / 9.0: return true
+	return false
+
+
 static func follow(a: Dictionary, stream: Array, main: float, wet: float, dt: float):
 	a.urgent = false
 	var hard := INF
 	for b in stream:
 		var gap: float = (b.s - a.s) * a.dir
-		if gap <= 0:
+		if gap <= 0 or passes(a, b, gap):
 			continue
 		# Start opening a gap before an exit lane is available. Apply the
 		# hard spacing limit only once the lanes actually intersect.
@@ -151,9 +181,11 @@ func yield_cap(g, a: Dictionary, foot_x: float) -> float:
 	var cap: float = a.cap
 	var gap: float = (g.station - a.s) * a.dir
 	var across := minf(absf(driver.physical - a.lane), absf(driver.physical - a.goal))
-	if gap > 0 and (driver.crossing or (driver.dir != a.dir and across < driver.width)):
+	if gap > 0 and not passes(a, driver, gap) and (driver.crossing or (driver.dir != a.dir and across < driver.width)):
 		var speed: float = maxf(0, driver.along * a.dir)
-		cap = minf(cap, headway(a, speed, gap, g.rain))
+		# The turn swings out along the road and back again. Leave room for it.
+		var swing: float = 4.5 if g.turn_side or driver.hold else 0.0
+		cap = minf(cap, headway(a, speed, gap - swing, g.rain))
 	if driver.bay and a.dir != driver.dir:
 		var distance: float = (g.route.destinations[g.destination].s - a.s) * a.dir
 		if distance > 0:
@@ -201,6 +233,7 @@ func update_driver(g):
 	driver.crossing = g.assist and (g.rejoining or remain < 48)
 	driver.bay = g.assist and not preparing and dest.x * dir < -g.route.mainLane and remain < 105
 	driver.narrow = g.road.limit(g.station, dir, g.rain) < 17
+	driver.hold = must_wait(g, x, yaw)
 
 
 func advance(g, a: Dictionary, before: float, dt: float):

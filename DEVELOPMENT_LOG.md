@@ -14,6 +14,8 @@ Upstream in Atum World: cloud decks, twilight, water surface, hulls, vessel mirr
 
 Tests changed because the game did: the pier bench stands 1 m further in, saves gained `serving`, dusk has one curve instead of a trial, and the counter test now lets the view settle as play does. `check.mjs --only NAME` runs one test. The boarding test is split by character and may take four minutes on a busy Mac.
 
+Independent review: eight findings, all confirmed and fixed, the main one an older pier save that trapped the player on a moved bench. Assisted departures now [wait for a gap](docs/godot-traffic.md#pulling-out--23-december-2026) instead of locking with a passing car.
+
 Still missing from the browser game: surfing, fishing, bicycle, sit-down meals and roadbook. Open: a door post can show for a frame or two when spinning in the café doorway, fingers touch but do not wrap the door handle, and the car's outside is plain up close.
 
 ## Getting in and out of the car like a person · 23 December 2026

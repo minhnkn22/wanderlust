@@ -48,6 +48,7 @@ func restart(legacy := false):
 	if legacy:
 		state.erase("serve_time")
 		state.erase("pickup_time")
+		state.erase("serving")
 		var file := FileAccess.open(g.save_base + ".manual", FileAccess.WRITE)
 		file.store_var(state)
 		file.close()
@@ -56,6 +57,7 @@ func restart(legacy := false):
 	fresh()
 	check(g.load_trip(), "load")
 	sync()
+	if legacy: check(g.serving == "coffee", "older trips only ever held coffee")
 	var after := g.snapshot()
 	for field in state:
 		check(after[field] == state[field], "restore " + field)

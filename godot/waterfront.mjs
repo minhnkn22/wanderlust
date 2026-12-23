@@ -9,6 +9,9 @@ const data = process.argv[2]
 if (!data) throw Error('Usage: node godot/waterfront.mjs <data directory>')
 const spec = JSON.parse(readFileSync('godot/regions/malibu_waterfront.json'))
 const { deck } = JSON.parse(readFileSync(join(data, 'route.json')))
+// The game blocks and seats by one number and draws by the other.
+const bench = /BENCH_OFFSET := ([\d.]+)/.exec(readFileSync('godot/malibu/road.gd', 'utf8'))
+assert.equal(Number(bench[1]), spec.rows.offset, 'road.gd and the region place the benches apart')
 copyFileSync('godot/regions/malibu_waterfront.json', join(data, 'waterfront.json'))
 
 const c = Math.cos(deck.yaw),

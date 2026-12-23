@@ -48,8 +48,14 @@ Coffee, water and snacks were in the game but hidden: 4 only sipped if you alrea
 | 7 | Saves a photo to Pictures/Wanderlust |
 | ? | Every key, also shown while paused |
 
+Photos leave the display out, and two in the same second get their own names. A cup of coffee waits on the counter until the hand has put down a snack.
+
 The browser game's surfing, fishing, bicycle, meals and roadbook are not in the native game yet.
 
 ## Café camera
 
 A scripted walk turned at 1.0, 1.9 and 3.5 rad/s in ten tight spots of the café, 2,400 frames each. Frames with the eye behind a wall or a pane fell from 27, 13 and 12 to 0, 1 and 2, and the largest single step is 0.25 to 0.33 m. When there is no room behind the player, only their shadow is drawn until there is. Spinning fast in the doorway can still show the post for a frame or two. At the counter, pressing any key used to snap to the close view of the cup. It now eases there after you stop, and cuts only after a jump or a load.
+
+## Older trips
+
+The pier benches moved 1 m, so a trip saved on or beside one could load with the player's standing place inside the new bench, and no key would free them. The game now steps to the nearest open floor.

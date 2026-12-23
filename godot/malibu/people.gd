@@ -67,10 +67,11 @@ func nearest_local(point: Vector3) -> Dictionary:
 	return nearby
 
 func select_avatar(key: String):
-	aside = false
 	if not key in catalog.players or key == avatar_key:
 		return
 	if player:
+		# Hidden bodies are kept for later, so put this one back as it was.
+		if aside: _shadow_only(false)
 		player.root.visible = false
 	avatar_key = key
 	if "character" in session: session.character = key
@@ -272,6 +273,10 @@ func _step_aside(game, outside: bool) -> void:
 	var arm: float = game.boom.length if outside and not game.seated and "boom" in game else INF
 	var close := arm < (0.85 if aside else 0.7)
 	if close == aside: return
+	_shadow_only(close)
+
+
+func _shadow_only(close: bool) -> void:
 	aside = close
 	for part in player.root.find_children("*", "GeometryInstance3D", true, false):
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if close else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
@@ -297,6 +302,7 @@ func _hold(actor: Dictionary, kind: String, game) -> void:
 			cup.add_child(thing)
 			thing.position.y = -0.024 if id == "water" else 0.014
 		thing.visible = id == kind
+		thing.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if aside and actor == player else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	for part in cup.get_children():
 		if not part in held.values(): part.visible = kind == "coffee"
 

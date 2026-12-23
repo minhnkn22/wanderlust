@@ -43,6 +43,12 @@ node godot/tests/handling.mjs "$stage/data/handling.json"
 * All 80 approaches from preset 3 arrived across four stops, both initial headings, speeds of 0, 10, 20, 30 and 38 m/s and traffic off or full. The existing gameplay test passed, including the wet return, beach walk and both moving U-turns. All 954 manual handling comparisons passed with maximum absolute error below 0.000000973. Separate processes matched both automatic and manual saves.
 * These are headless simulation checks. The native corridor still uses its own density, initial spacing and wrap. Visible turn lamps, sound, junction signals, single-lane ridge rules, the full California route, rendered performance and parity beyond the exercised scenarios remain unverified or outside this slice. The lane-change equations are hand-translated and need comparison again when the source changes.
 
+## Pulling out · 23 December 2026
+
+Leaving a bay or turning round, the assisted car used to set off at once. A car too near to stop still tried to, and the two ended abreast, each stopped for the other, with every later car queued behind them until the player took the wheel. In 300 random departures through traffic several times denser than the game's, 57 never got away.
+
+The assisted car now waits until every car that could reach it has gone by or has room to stop. Cars too near to stop keep going, and those that do stop leave 4.5 m more for the swing of the turn. After the change 4 of 1,000 stuck in the same dense traffic, when a car was changing lanes as the turn finished. The longest wait was under 5 s. Touching any driving key still takes the wheel. `departures()` in the traffic test repeats 33 near misses and fails on the old code.
+
 ## Combined real-time sample
 
 [One isolated drive](../records/runs/engines/shore/realtime.log) on M2 Metal with the new shoreline and traffic policy, before the café handoff. The ordinary game clock, HUD and traffic delivered 4,539 post-draw callbacks over 74.50 seconds, p95 19.22 ms, worst 59.47 ms and no gaps over 100 ms. The car stopped at station 17,697.45 m. Preloading took 7.24 s, and the OS measured 1.84 GB peak process footprint. The previous native edition followed a slower vehicle instead of passing. The trip times are not a direct renderer comparison. These measurements do not establish throughput on other machines.

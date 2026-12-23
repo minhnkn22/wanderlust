@@ -10,7 +10,7 @@ The first pair faces different ways because the new bench faces the sea on its o
 
 ## Checks
 
-Clean build, native suite in three parts, 116 npm checks (9 browser checks left to CI), 15 standard views in full quality and Economy, Mac display guard, Atum World's suite. A photo was saved through the 7 key and opened.
+All repeated after the review fixes. Clean build, native suite in three parts, 116 npm checks (9 browser checks left to CI), 15 standard views in full quality and Economy, Mac display guard, Atum World's suite. A photo was saved through the 7 key and opened.
 
 ## Frame time
 
@@ -36,6 +36,25 @@ Looking out to sea costs about 5 ms more in full quality and 1.5 ms in Economy. 
 | 3.5 | 12 | 2 | 0.33 |
 
 2,400 frames each, ten tight spots.
+
+## Independent review
+
+One review of Wanderlust `68af7e8` and Atum World `ba75c89` by a different model. It held the batch for one fault and listed seven smaller ones. All were confirmed in the code and fixed:
+
+| Found | Now |
+| --- | --- |
+| A trip saved on a pier bench could trap the player there | Steps to the nearest open floor, tested with a trip in the old form |
+| The key guide and display could appear in photos | Hidden until the picture is taken. Two photos taken by key and opened |
+| Two photos in one second shared a name | Separate names, and quitting waits for the file |
+| A character hidden in a tight corner came back invisible after a swap | Shown again, tested |
+| Coffee could be picked up with a snack still in the hand | Waits |
+| Steering carried over into a loaded trip | Starts straight |
+| The exposure meter's test could not fail | Fails when the meter is removed |
+| Stale H key in the README, an untested bench offset, an old-save test that kept a new field | Corrected. The build stops if the bench numbers differ |
+
+The review also noted two inputs that could break the engine's camera and lens cutter in another game. Both are guarded and tested.
+
+A longer gameplay test then exposed an older fault: [an assisted departure could lock with a passing car for good](../../../../docs/godot-traffic.md#pulling-out--23-december-2026).
 
 ## Not checked
 
