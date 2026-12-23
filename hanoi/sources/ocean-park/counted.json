@@ -1,0 +1,7852 @@
+{
+ "about": "Written by tools/corrections.py from research/*.json. Do not edit.",
+ "tags": {
+  "way/244289491": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/244289497": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/244378945": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/244378946": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/244379218": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/244380031": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/244380032": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/244380034": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/244380097": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/244425813": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/244425814": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/244425816": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/601493960": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/601493961": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/601493966": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/601493971": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/601493973": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/601493974": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/601543279": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/601543289": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/601543290": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/601888345": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/601888347": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/601888349": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/601956107": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/601956108": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/601969120": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/602320182": {
+   "width": "11.25",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/602805455": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/603184526": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/685156960": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/685156964": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/685156965": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/685156966": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/685156967": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/685157182": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/685157184": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/685157185": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/685157921": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/685159956": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/685159957": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/685159958": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/685159959": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/685159961": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/778191221": {
+   "width": "14",
+   "lanes": "4",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/846338221": {
+   "width": "11.25",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/854837624": {
+   "width": "14",
+   "lanes": "4",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/854837629": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/896386147": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/896424695": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/896430499": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/896915879": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/896917350": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/896917352": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/896917354": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/896917837": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/896917840": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/897096145": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/897096146": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/897246982": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/897346644": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/898287229": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/909583797": {
+   "width": "10.0",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/909583798": {
+   "width": "10.0",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/909583803": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/909583805": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/938579418": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/953224472": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/953224474": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/953253132": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/957184357": {
+   "width": "14",
+   "lanes": "4",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/957184358": {
+   "width": "14",
+   "lanes": "4",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/957184360": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/957184361": {
+   "width": "14",
+   "lanes": "4",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/957184369": {
+   "width": "14",
+   "lanes": "4",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/957184377": {
+   "width": "14",
+   "lanes": "4",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/957184378": {
+   "width": "14",
+   "lanes": "4",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/957454493": {
+   "width": "14",
+   "lanes": "4",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/957454494": {
+   "width": "14",
+   "lanes": "4",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/957454496": {
+   "width": "10.0",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/957454501": {
+   "width": "10.0",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/957454502": {
+   "width": "14",
+   "lanes": "4",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/957454503": {
+   "width": "14",
+   "lanes": "4",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1009060041": {
+   "width": "11.25",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1009060042": {
+   "width": "11.25",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1009060043": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1014224395": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1014224396": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1014224397": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1040451803": {
+   "width": "14",
+   "lanes": "4",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1040451804": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1068304319": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1080457688": {
+   "width": "14",
+   "lanes": "4",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1217825602": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1221715764": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1221715767": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1224486134": {
+   "width": "14",
+   "lanes": "4",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1224486135": {
+   "width": "14",
+   "lanes": "4",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1226458540": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1226458544": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1226458545": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1232411845": {
+   "width": "11.25",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1241284750": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1241284751": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1241284752": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1241284753": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1241284754": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1241284755": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1241284770": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1241284771": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1241284775": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1241284777": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1243235535": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1243235536": {
+   "width": "11.25",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1243235539": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1246761604": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1274008791": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1309235351": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1309235364": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1322156155": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1322156156": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1322156159": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1322156163": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1322156170": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1322156172": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1322156176": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1341471466": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1410852477": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1423059003": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1423059004": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1423059005": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1423059006": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1458674341": {
+   "width": "11.25",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1458674342": {
+   "width": "11.25",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1484464574": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1525458455": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1527789741": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1527789742": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1527789743": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1528097523": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1565246233": {
+   "width": "14",
+   "lanes": "4",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1576936066": {
+   "width": "11.25",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1000684440740101": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1004054240597790": {
+   "width": "14.0",
+   "lanes": "4",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1004531976708401": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1006501347761229": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1009142157843558": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1010450994380364": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1010688280066547": {
+   "width": "11.25",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1012025328803403": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1012847718593393": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1013333939003149": {
+   "width": "11.25",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1014079279606613": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1014232134435366": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1015516160618963": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1018984707041152": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1020279950262629": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1020362460079580": {
+   "width": "14",
+   "lanes": "4",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1020458825316813": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1020682300068505": {
+   "width": "10.5",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1021395778414764": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1021563533311089": {
+   "width": "10.0",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1021672751328425": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1021963364734804": {
+   "width": "14",
+   "lanes": "4",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1023221450230927": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1024838595720648": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1027548910106372": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1027959541128864": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1028493419565701": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1030526483586117": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1031344668799226": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1031699053354120": {
+   "width": "10.5",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1032595885880679": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1034071765971386": {
+   "width": "10.0",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1035145138999811": {
+   "width": "10.5",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1035156639549928": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1035216662785258": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1037811930766769": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1037891201242533": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1039179160896781": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1040160182811549": {
+   "width": "14",
+   "lanes": "4",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1041071560174506": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1041078741594971": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1041451368991048": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1042244628520692": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1043326906426984": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1043424974722302": {
+   "width": "11.25",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1043757465602388": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1048914362993436": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1049365246429430": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1049581685343139": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1050169125464513": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1056042982422081": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1058064115184351": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1058551302996195": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1058627955696796": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1060305814589982": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1060663552397114": {
+   "width": "10.5",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1061472046790136": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1061886091915826": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1062179360565115": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1062469419627138": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1063130470229624": {
+   "width": "10.5",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1063750738523896": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1066363903141841": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1067524926128301": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1069183768135732": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1069470333200670": {
+   "width": "11.25",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1069492124619704": {
+   "width": "10.0",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1072242299294496": {
+   "width": "14.0",
+   "lanes": "4",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1072952908962453": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1073942563132597": {
+   "width": "14",
+   "lanes": "4",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1074141455180481": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1074632236789839": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1076150126042101": {
+   "width": "14",
+   "lanes": "4",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1077349647487512": {
+   "width": "10.5",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1078267838978396": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1080462242410120": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1081165374527804": {
+   "width": "11.25",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1081217242322832": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1081567365314787": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1083396408603847": {
+   "width": "14",
+   "lanes": "4",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1083796889914596": {
+   "width": "10.5",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1084894437302462": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1084901872402761": {
+   "width": "10.0",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1087345109058802": {
+   "width": "14",
+   "lanes": "4",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1091878801886650": {
+   "width": "10.0",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1092517812618253": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1093987658322434": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1094520444790119": {
+   "width": "14",
+   "lanes": "4",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1094868693205338": {
+   "width": "11.25",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1097178452113176": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1097829424614346": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1098124827117247": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1101853171679399": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1102858232177595": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1104493047428227": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1104907344172037": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1106034185178410": {
+   "width": "11.25",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1106174706308190": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1106834450359267": {
+   "width": "10.0",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1111638832177960": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1111853245435254": {
+   "width": "14",
+   "lanes": "4",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1112942066764434": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1115717164182627": {
+   "width": "14",
+   "lanes": "4",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1116096185456421": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1116139528840894": {
+   "width": "11.25",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1117463150347942": {
+   "width": "10.0",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1118315749382727": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1118604998788831": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1118979042783506": {
+   "width": "14.0",
+   "lanes": "4",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1119630968329021": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1122362893122934": {
+   "width": "11.25",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1124564072796617": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1125429643199948": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1126784649613592": {
+   "width": "10.0",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1130371093373697": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1131440509635622": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1131660198394144": {
+   "width": "11.25",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1132490228650301": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1134026253322210": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1135625055898930": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1136170479346096": {
+   "width": "10.5",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1136832871499048": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1137711964438924": {
+   "width": "11.25",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1141661850181285": {
+   "width": "10.5",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1142160975180479": {
+   "width": "11.25",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1142326741690516": {
+   "width": "11.25",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1142542694823684": {
+   "width": "10.0",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1143415333821806": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1144730003909259": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1145039945376649": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1147151434005672": {
+   "width": "14",
+   "lanes": "4",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1147255479016511": {
+   "width": "11.25",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1148681018280259": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1148789013961689": {
+   "width": "10.0",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1149009530793390": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1149276807200579": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1152095478557628": {
+   "width": "10.5",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1154384218847038": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1156845190659143": {
+   "width": "11.25",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1157402920939153": {
+   "width": "10.0",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1157562171791693": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1158102387710502": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1158853913186656": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1158982918705125": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1159204264303256": {
+   "width": "14",
+   "lanes": "4",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1161620999764864": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1162913935418766": {
+   "width": "10.5",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1165127377931624": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1165592066822897": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1165763845875927": {
+   "width": "11.25",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1166454098773996": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1171313759518588": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1171385539113728": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1172282353470801": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1174707022015632": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1175756706002602": {
+   "width": "14.0",
+   "lanes": "4",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1176640728975205": {
+   "width": "10.5",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1176815321897578": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1177492870574259": {
+   "width": "14.0",
+   "lanes": "4",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1178956459364304": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1179420176512917": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1180325083625048": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1183681474895892": {
+   "width": "11.25",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1184254789762127": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1185665396287764": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1186628020699477": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1186880004224228": {
+   "width": "11.25",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1187748696216691": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1191387390764094": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1192129896848505": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1192355954845590": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1193142977465180": {
+   "width": "10.0",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1193245749869970": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1197679278024419": {
+   "width": "10.0",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1197907802961401": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1197995365266713": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1199571673241292": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1201551049367585": {
+   "width": "10.5",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1202920316395591": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1204235651906447": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1206744758235319": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1206986343718262": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1209295775750019": {
+   "width": "11.25",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1212040001408197": {
+   "width": "10.5",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1212916751646508": {
+   "width": "14",
+   "lanes": "4",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1215503953680801": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1217090503705756": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1217532173581233": {
+   "width": "14",
+   "lanes": "4",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1218500136011301": {
+   "width": "11.25",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1221541937171923": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1222002587907311": {
+   "width": "14",
+   "lanes": "4",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1223221597310834": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1224888223749782": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1226920006220594": {
+   "width": "14",
+   "lanes": "4",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1227565217747706": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1228498334476137": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1229384217318930": {
+   "width": "10.0",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1230743494921248": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1231799722078922": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1232902768717698": {
+   "width": "10.0",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1232962015713766": {
+   "width": "10.5",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1233626782966872": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1237122468639562": {
+   "width": "10.0",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1237443805124824": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1238892918115770": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1239064438299618": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1239092600649438": {
+   "width": "10.0",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1240874416319256": {
+   "width": "11.25",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1241071253192725": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1241348420139225": {
+   "width": "10.0",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1242458731868748": {
+   "width": "11.25",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1245792868328129": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1247139193516711": {
+   "width": "10.0",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1248620990995531": {
+   "width": "10.0",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1249098079096551": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1250382824428045": {
+   "width": "11.25",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1251225928062635": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1252835419234359": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1252867422429020": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1254122467916137": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1255204998943572": {
+   "width": "11.25",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1255949220806777": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1256096443155225": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1256765840144906": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1257409944260250": {
+   "width": "11.25",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1257895692921582": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1258730757092270": {
+   "width": "11.25",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1261314045686086": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1264844328006538": {
+   "width": "10.5",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1264982968424402": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1268361220595562": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1269767857904758": {
+   "width": "10.5",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1271362159198260": {
+   "width": "3.5",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1271463622308940": {
+   "width": "10.0",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1276513190257999": {
+   "width": "10.5",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1276783238399210": {
+   "width": "7.5",
+   "lanes": "2",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/1279064893165621": {
+   "width": "10.5",
+   "lanes": "3",
+   "width:from": "research/ground.json, estimated from measured spacing"
+  },
+  "way/778191164": {
+   "height": "186.18",
+   "building:levels": "45",
+   "height:from": "published"
+  },
+  "way/1194927107": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1194927108": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1194927122": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1223164988": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678142": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678143": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678144": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678145": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678146": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678147": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678148": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678149": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678150": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678151": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678152": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678153": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678154": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678155": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678156": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678157": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678158": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678159": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678160": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678161": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678162": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678163": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678164": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678165": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678166": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678167": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678168": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678169": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678170": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678171": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678172": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678173": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678174": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678175": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678176": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678177": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678178": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678179": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678180": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678181": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678182": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678183": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678184": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678185": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678186": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678187": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678188": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678189": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678190": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678191": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678192": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678193": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678194": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678195": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678196": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678197": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678198": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678199": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678200": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678201": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678202": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678203": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678204": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678205": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678206": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678207": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678208": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678209": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678210": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678211": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678212": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678213": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678214": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678215": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678216": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678217": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678218": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678219": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678220": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678221": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678222": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678223": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678224": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678225": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678226": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678227": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678228": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678229": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678230": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678231": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678232": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678233": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678234": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678235": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678236": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678237": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678238": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678239": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678240": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678241": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678242": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678243": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678244": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678245": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678246": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678247": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678248": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678249": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678250": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678251": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678252": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678253": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678254": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678255": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678256": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678257": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678258": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678259": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678260": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678261": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678262": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678263": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678264": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678265": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678266": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678267": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678268": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678269": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678270": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678271": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678272": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678273": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678274": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678275": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678276": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678277": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678278": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678279": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678280": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678281": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678282": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678283": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678284": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678285": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678286": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678287": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678288": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678289": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678290": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678291": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678292": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678293": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678294": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678295": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678296": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678297": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678298": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678299": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678300": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678301": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678302": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678303": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678304": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678305": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678306": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678307": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678308": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678309": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678310": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678311": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678312": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678313": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678314": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678315": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678316": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678317": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223678318": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691812": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691813": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691814": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691815": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691816": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691817": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691818": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691819": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691820": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691821": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691822": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691823": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691824": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691825": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691826": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691827": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691828": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691829": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691830": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691831": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691832": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691833": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691834": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691835": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691836": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691837": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691838": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691839": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691840": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691841": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691842": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691843": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691844": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691845": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691846": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691847": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691848": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691849": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691850": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691851": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691852": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691853": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691854": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691855": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691856": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691857": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691858": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691859": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691860": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691861": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691862": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691863": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691864": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691865": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691866": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691867": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691868": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691869": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691870": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691871": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691872": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691873": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691874": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691875": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691876": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691877": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691878": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691879": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691880": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691881": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691882": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691883": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691884": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691885": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691886": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691887": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691888": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691889": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691890": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691891": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691892": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691893": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691894": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691895": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691896": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691897": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691898": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691899": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691900": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691901": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691902": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691903": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691904": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691905": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691906": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691907": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691908": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691909": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691910": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691911": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691912": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691913": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691914": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691915": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691916": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691917": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691918": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691919": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691920": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691921": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691922": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691923": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691924": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691925": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691926": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691927": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691928": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691929": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691930": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691931": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691932": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691933": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691934": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691935": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691936": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691937": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691938": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691939": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691940": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691941": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691942": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691943": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691944": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691945": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691946": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691947": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691948": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691949": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691950": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691951": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691952": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691953": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691954": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691955": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691956": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691957": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691958": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691959": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691960": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691961": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691962": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691963": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691964": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691965": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691966": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223691967": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1223691971": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1223783479": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1223783480": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1224032230": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1225581690": {
+   "building:levels": "37",
+   "height:from": "published"
+  },
+  "way/1225581691": {
+   "building:levels": "37",
+   "height:from": "published"
+  },
+  "way/1225581692": {
+   "building:levels": "37",
+   "height:from": "published"
+  },
+  "way/1226393807": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393808": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393809": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393810": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393811": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393812": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393813": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393814": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393815": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393816": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393817": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393818": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393819": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393820": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393821": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393822": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393823": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393824": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393825": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393826": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393827": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393828": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393829": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393830": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393831": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393832": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393833": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393834": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393835": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393836": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393837": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393838": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393839": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393840": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393841": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393842": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393843": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393844": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393845": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393846": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393847": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393848": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393849": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393850": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393851": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393852": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393853": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393854": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393855": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393856": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393857": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393858": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393859": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393860": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393861": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393862": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393863": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393864": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393865": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393866": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393867": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393868": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393869": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393870": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393871": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393872": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393873": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393874": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393875": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393876": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393877": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393878": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393879": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393880": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393881": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393882": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393883": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393884": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393885": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393886": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393887": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393888": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393889": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393890": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393891": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393892": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393893": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393894": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393895": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393896": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393897": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393898": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393899": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393900": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393901": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393902": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393903": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393904": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393905": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393906": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393907": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393908": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393909": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393910": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393911": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393912": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393913": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393914": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393915": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393916": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393917": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393918": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393919": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393920": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393921": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393922": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393923": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393924": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393925": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393926": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393927": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393928": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393929": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393930": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393931": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393932": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393933": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393934": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393935": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393936": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393937": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393938": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393939": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393940": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393941": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393942": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393943": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393944": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393945": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393946": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393947": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393948": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393949": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393950": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393951": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393952": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393953": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393954": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393955": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393956": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393957": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393958": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226393959": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226401353": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226401354": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226401355": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226401356": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226401357": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226401358": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226401359": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226401360": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226401361": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226401362": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226401363": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226401364": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226401365": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226401366": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226401367": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226401368": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1226672963": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1226672967": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1226672976": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1226672989": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1226679170": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1226679174": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1226679175": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1226679187": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1226679188": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1226679189": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1226679192": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1226679193": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1226679194": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1226679195": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1226679196": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1226679197": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1226679198": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1226679199": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1226679200": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1294907466": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1294907467": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1294907468": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1294907469": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1294907470": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1294907471": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1294907492": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1294907495": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1294910437": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1294913719": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1296565124": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1296565125": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1296565126": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1296565127": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1296565128": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1296565129": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1296565130": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1554945223": {
+   "building:levels": "30",
+   "height:from": "published"
+  },
+  "way/1554945224": {
+   "building:levels": "30",
+   "height:from": "published"
+  },
+  "way/1554945225": {
+   "building:levels": "30",
+   "height:from": "published"
+  },
+  "way/1554945226": {
+   "building:levels": "30",
+   "height:from": "published"
+  },
+  "way/1554945227": {
+   "building:levels": "38",
+   "height:from": "published"
+  },
+  "way/1554945228": {
+   "building:levels": "25",
+   "height:from": "published"
+  },
+  "way/1554945229": {
+   "building:levels": "25",
+   "height:from": "published"
+  },
+  "way/1554945230": {
+   "building:levels": "25",
+   "height:from": "published"
+  },
+  "way/1554945231": {
+   "building:levels": "25",
+   "height:from": "published"
+  },
+  "way/1554945233": {
+   "building:levels": "26",
+   "height:from": "published"
+  },
+  "way/1554945234": {
+   "building:levels": "26",
+   "height:from": "published"
+  },
+  "way/1554945235": {
+   "building:levels": "26",
+   "height:from": "published"
+  },
+  "way/1001121134908482": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1001342558306175": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1001527875471421": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1001951928325806": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1002255526002482": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1002684668184161": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1003453460649361": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1003632013072756": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1003891611242898": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1004265190860779": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1004673801773850": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1005603146588703": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1005874156745482": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1005941379387271": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1006505467590901": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1006906870215750": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1007025509115937": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1007065810836147": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1007882196552462": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1008430980694169": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1008575574872370": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1008972236027401": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1009154910994042": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1009233038574916": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1009288803277877": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1009522822814686": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1010026233814248": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1010087771265563": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1010365298478469": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1010580824772913": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1010610521042803": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1011751789386572": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1011998413102249": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1012461426060878": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1012482602073775": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1012689123636948": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1012730930782674": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1012905179445784": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1013782217535052": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1014876137244801": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1014968194825465": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1015169030284440": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1015551456260450": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1016224963407648": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1017012217560184": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1017305430326958": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1017680062496169": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1018101800237323": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1018328252802774": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1018418995135507": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1020315339931465": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1021124186048298": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1021599512316502": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1022950158262115": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1023148006057253": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1023350639824676": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1023858025521464": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1024153288651768": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1024417397180701": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1024472846880824": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1024844849988717": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1025153799741054": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1025679649922682": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1026119003408639": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1026202690746602": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1026216695313152": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1026255753554488": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1026315298666792": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1026781782955319": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1027173911280367": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1027718692741259": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1027766906243648": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1028349969725904": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1028761504457482": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1029466099123542": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1030444278162673": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1031303093040947": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1031602716713363": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1032015970780419": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1032318334908224": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1032712617061969": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1032991121935801": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1033132467526840": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1033381379224811": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1033579649914764": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1033899095033218": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1034692605685559": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1034947138142029": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1035500010297691": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1035842916483359": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1036167101893414": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1036521949037842": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1036908510612989": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1037338083390399": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1039530400525162": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1039553999822217": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1040144643440703": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1040490870557789": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1040566265379441": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1040875253890839": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1041174721744449": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1041679191311842": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1041776138431087": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1042493183906088": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1042541444313394": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1043062041756488": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1043593002033127": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1043763275246102": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1044007722001554": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1044595659465326": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1045314942952149": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1045563855895133": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1046005373600117": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1046713818078576": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1048335210823637": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1048721768491923": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1049804804037630": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1050497437365930": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1050581081338947": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1050635412095736": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1051434434181713": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1052469447206304": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1052654150228328": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1052793761616128": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1052813128473058": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1052837366835442": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1053070632483438": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1053494736983497": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1053762821331950": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1054508199542794": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1054515711337435": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1055033798942097": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1055788042830021": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1057307363428766": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1058077651701197": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1058117492675160": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1058146632363806": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1058759102282184": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1058877928193222": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1059891750400873": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1060119251740097": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1060631779158634": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1060639869510682": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1061708430978675": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1061877763964727": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1062192765121081": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1062887368893147": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1063398670050335": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1063641171095637": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1063886304210810": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1064190809596277": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1064568749229586": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1064582606634857": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1065150767911609": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1065266169679526": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1065270588093472": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1065369958481338": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1066428428860802": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1066664531248488": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1066891510761390": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1066943014799221": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1067362400709026": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1068489106707942": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1068923907711943": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1069504225174575": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1070175351455644": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1070479769773789": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1070827778874635": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1071430356435718": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1072067993661978": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1072276296903212": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1072564613128051": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1072628054518841": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1073755028698175": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1074665022283919": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1074696481880643": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1074731009127120": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1075064009457380": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1076179992157172": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1076526637616135": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1076617488704690": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1076892389176612": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1077309039580625": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1077462522428118": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1077776331986834": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1078334652655074": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1078569068391538": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1079123610769714": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1079341506499986": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1079542888279435": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1080527456402273": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1080793979204689": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1081270222539677": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1081704039497386": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1082551972442509": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1083081784380193": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1083141250523888": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1083202429194928": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1083243739387582": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1083311268242109": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1084108322532348": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1084148486197811": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1084320950497229": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1084507560067763": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1084950120409371": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1085250099330059": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1085982039931507": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1087831634103134": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1088071997634450": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1088098059600947": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1088102350850192": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1088773297963361": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1089049417813035": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1089130050147970": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1090024637315172": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1090027682903028": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1090173781247406": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1090218950873812": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1090291359637857": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1090697584322400": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1090929391803026": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1091438445556861": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1091912801948300": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1092841514176144": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1093086203493771": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1093220153192435": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1093338763765056": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1093521752083532": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1093701802418534": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1094447191577408": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1096121950063090": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1096794677721537": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1098001101539763": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1098344140905019": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1098444502012460": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1098477492845193": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1099199813626671": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1099660894031350": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1100105604341579": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1100317120640680": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1101155956457524": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1101446133642888": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1102468528835333": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1102652826743752": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1103084988559829": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1105052172963123": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1105180359928536": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1105276264977334": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1105383217569693": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1106869892108056": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1107136825034245": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1107782086735034": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1107955429376574": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1108891807810398": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1109145819310480": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1109820093906580": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1110333680618980": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1110485966526383": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1110606400671941": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1110639294685513": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1111570177955340": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1112044240014645": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1112315889039695": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1112634434348034": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1112915591216522": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1113068212935259": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1113559625110898": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1113892081218015": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1114680775291869": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1114986114986686": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1115613188920056": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1116550607757911": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1116997671580340": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1117535503934286": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1117552495297140": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1117630245318780": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1117994197319242": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1118017393759658": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1118262223808266": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1118808060475218": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1119317218172701": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1119663860220740": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1119908664243315": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1119997585413381": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1120049829124911": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1120717204633872": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1120941861981054": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1121053332662416": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1122198675688457": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1122265952008418": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1123381748047196": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1123466965461757": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1124641398835451": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1125121277601752": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1126409697830470": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1126777424626712": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1127955696330564": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1128367409833925": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1128837781966411": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1129217568765486": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1129614689491268": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1131874124012903": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1132032559666789": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1132288007669804": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1132386257855844": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1134957218576169": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1135345072987762": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1135704209161655": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1136238348612156": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1137547191705408": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1137973454991406": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1138026709562608": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1138094954347248": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1138363427917613": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1138924018889767": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1139445773774745": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1139550534478103": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1140366780579681": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1140448035524053": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1140497150871653": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1141243587093888": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1141638309981497": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1141700816666735": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1141724798144242": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1141789204285961": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1141950798086679": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1142160806929749": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1142169163092277": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1142702476729881": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1143130919523449": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1144095601029860": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1144124097876680": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1144402327827207": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1144576685086557": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1144759203707523": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1145058716677386": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1145260447533729": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1145424484783737": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1145889886019500": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1145899255900311": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1146075694460740": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1146191801470547": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1146553783449828": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1146817396447232": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1148053665114116": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1148173875878090": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1148854909983014": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1150109276632946": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1150156846260720": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1150553079400041": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1150797121366804": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1151254851376470": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1151833620042346": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1152197366028186": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1152848993162674": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1153302192708900": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1153728470660512": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1153814681457299": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1154601757482379": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1157029570533892": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1157175072747129": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1157199034015815": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1158881618653206": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1159210814486021": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1159317226051414": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1160183881843965": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1160562434611580": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1161275146961186": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1162236448771589": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1162704330759513": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1162846386770291": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1163075790173423": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1163266952655148": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1163776613196097": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1164231862469115": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1164860982086704": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1165031283177812": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1165289322227044": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1166422633532919": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1166524287171399": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1166642762282779": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1166845042569290": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1167291882359930": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1168740242102222": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1168814656084922": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1168998582505319": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1169671596509221": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1169766581888323": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1170086732772724": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1170180162797679": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1170275333232172": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1170481093093101": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1170899599274480": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1171135906590609": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1172669070066908": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1173179087662597": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1174556094342688": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1175650736282572": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1176212950737407": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1177071936563537": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1177924295790923": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1178170110994913": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1178217701117763": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1178430137236758": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1178507664203533": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1178818635136622": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1179401308089998": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1179755432134418": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1180013868007143": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1180727296016211": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1180762022829203": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1181657874499635": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1181979019594657": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1182128888017723": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1182460267218354": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1182523078487675": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1182843793458392": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1183228302374458": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1183892279906679": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1184386933193158": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1184447640403825": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1184892599941245": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1185042180426241": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1185116831345785": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1185344819584038": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1185588051637157": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1187111488785757": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1187235022477954": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1187955454413336": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1188274517013579": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1188766176492201": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1189192537142543": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1189425100835335": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1189477094478093": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1189724515569911": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1189811170069003": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1190291943641479": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1190488202372583": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1190595695462792": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1190609819355683": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1190898862443959": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1192035420157002": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1192374040364426": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1192717618632520": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1192898184934199": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1193064662944090": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1193158758257808": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1193457727601647": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1193680451112286": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1193721262833555": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1195006107892340": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1195054689491111": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1195124077394297": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1195230954049884": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1196225415238966": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1196762047834950": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1196955724352192": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1197487969660400": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1198528691110502": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1198621818976400": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1198633467686637": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1199848448523638": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1200723570950638": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1200737662024857": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1200942796460885": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1201271996006438": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1201328854920718": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1201336514102961": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1201658536201873": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1201663968177067": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1202595617423192": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1202890567384167": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1203200230927044": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1203751665713175": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1203953067110036": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1204057408578294": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1204371348440081": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1204469404447507": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1205096532597710": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1205328494492808": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1205530468985915": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1206228093343941": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1206489104883506": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1206589078895731": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1206988223488466": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1207650809187388": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1208064705916346": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1209475011658637": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1209772033049158": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1209958412853169": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1209996262362903": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1210315298665163": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1211224276337980": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1211335974804568": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1212241674151440": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1212735788617894": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1213374779404223": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1213820125073004": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1213826159566803": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1214666133700569": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1214778661682497": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1215056096821262": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1215133390217638": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1215278016303585": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1215804685771851": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1217020894095333": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1217744540487232": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1218054197585153": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1218954474551905": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1219014758434485": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1219216820213312": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1219315898171500": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1219458999387845": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1219819707352644": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1220789641539489": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1220857159599312": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1221240278773466": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1221315621281192": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1221449447489407": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1222678576278901": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1222821309982385": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1223239590851489": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1223256994687373": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1223279437638892": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1223907035555492": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1224445683684788": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1224952990778442": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1225284013457184": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1225906662357501": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1226047939848409": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1226281997752722": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1226807699487118": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1226809515491706": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1226932453634844": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1226995168341492": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1227890041389974": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1227973057211337": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1228314835618087": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1228387255161786": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1228711662497497": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1229350683383949": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1229561375966683": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1229899391084845": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1231342478397094": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1231441747505948": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1231459548949934": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1232007264572426": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1232106919275780": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1232167761766120": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1232316167184735": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1232547533101135": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1232587338797106": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1232960733926588": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1232976372284750": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1233429311819979": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1234198587914402": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1234849906212737": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1235136088707448": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1235293548261790": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1235382244988152": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1235992451090200": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1236798946239960": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1236826307289409": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1236834707901411": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1237393865441428": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1237737716133452": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1237909695583203": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1238143245251691": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1239704946813560": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1240236663441153": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1240474358367438": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1240594267085530": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1240856593682669": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1241440855309875": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1242611980975057": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1243497459684423": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1243701269228378": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1243800479133846": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1244083783052921": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1244244359801583": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1244598372248319": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1244801400903365": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1245111587727722": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1245797560477868": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1248796767239410": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1249000456682057": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1249459204417508": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1249574110089685": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1250105221006251": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1250128219108701": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1250948507129019": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1251090458954769": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1251104204481350": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1251167009034135": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1251432433481749": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1251531549363022": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1252029791020850": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1252512825691510": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1252515564589107": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1252652183249759": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1253248053527230": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1253453719759828": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1254740085108969": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1254767071342058": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1255104060001535": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1255176585268741": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1255705979811258": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1256091007822951": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1256168981702646": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1256171862571854": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1256544998757298": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1256821436331110": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1258029356387394": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1258434567063179": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1258985263039255": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1259409644212650": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1259459156119425": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1259645101289597": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1260039735268628": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1260424123531171": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1260674528080674": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "San Hô"
+  },
+  "way/1260690604854407": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1260727647036345": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1260864414108607": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1261372050428040": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1263101178382390": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1263720320817644": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1264327527015768": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1265782302847929": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1265927299223251": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1267177349671371": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1267316051656431": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1267523632413107": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1267687350823644": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1267724170824284": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1267989213824010": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1268083404587576": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1268096072173210": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1269836200296384": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1269895235852095": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1270701113879199": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1270909935188207": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1271263688689738": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1271700273144503": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Biển Hồ"
+  },
+  "way/1272156657183534": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1272188054097762": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1272936167977851": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1273138619184589": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1273901595002032": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1275265465185283": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Ngọc Trai"
+  },
+  "way/1275278220039930": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1277175391884005": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1278408021140660": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1278954944926749": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1279168454578166": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  },
+  "way/1279434378366008": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Đăng"
+  },
+  "way/1279755481024055": {
+   "building:levels": "4.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1280047012847398": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Hải Âu"
+  },
+  "way/1280618199323754": {
+   "building:levels": "3.5",
+   "height:from": "published",
+   "quarter": "Sao Biển"
+  }
+ }
+}

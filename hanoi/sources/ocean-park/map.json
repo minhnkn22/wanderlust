@@ -1,0 +1,18 @@
+{
+  "source": "s3://overturemaps-us-west-2/release/2026-12-16.0",
+  "box": [
+    20.983,
+    105.932,
+    21.006,
+    105.9635
+  ],
+  "taken": "2026-12-23",
+  "buildings": {
+    "Microsoft ML Buildings": 805,
+    "Google Open Buildings": 3281,
+    "OpenStreetMap": 1759
+  },
+  "sha256": "435a0bda3d96201bac2f1b02cab407dafb0f3fb44e8da6c506c4bd18a9c000f8",
+  "credit": "© OpenStreetMap contributors, Google Open Buildings, Microsoft, Overture Maps Foundation",
+  "licence": "Open Database License 1.0, https://docs.overturemaps.org/attribution/"
+}

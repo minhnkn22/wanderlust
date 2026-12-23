@@ -1,0 +1,360 @@
+{
+ "meta": {
+  "researched": "2026-12-23",
+  "how": "Web search only. This session could not open any page (WebFetch had no network route), so every web fact below was read in a search-engine summary of the linked page, not on the page itself. Open the page before relying on a number to the metre.",
+  "source_match": "Search summaries do not always say which of the returned pages carried a fact. source_match=probable marks a page chosen by us as the likeliest of those returned; all other links were named by the summary or matched by title.",
+  "labels": {
+   "measured": "measured by us on the Overture/OSM geometry (OSM outlines are themselves traced from imagery, expect 0.5-2 m error)",
+   "published": "stated by the linked page",
+   "estimated": "our inference, method given",
+   "reference only": "look, do not copy or rely on",
+   "unknown": "nothing found"
+  },
+  "beware": "Ocean Park 2 (Hung Yen) reuses the quarter names San Ho, Ngoc Trai, Sao Bien, Hai Au, and also has a mall, 'Vincom Mega Mall Ocean City'. Many web pages mix the two. Facts here are for Ocean Park 1 unless marked."
+ },
+ "first_step": "When Wikimedia is reachable, list the category Vinhomes_Ocean_Park (30 files) through the Commons API with imageinfo url|extmetadata; that gives direct addresses, authors, licences and dates in one call.",
+ "categories": [
+  {
+   "page": "https://commons.wikimedia.org/wiki/Category:Vinhomes_Ocean_Park",
+   "files": 30,
+   "note": "File count seen in Category:Vingroup ('Vinhomes Ocean Park (30 F)'); contents not listed by the search. Best single target."
+  },
+  {
+   "page": "https://commons.wikimedia.org/wiki/Category:VinBus",
+   "note": "includes Newone - VinBus Depot VOP.jpg and VOP 02 to 09"
+  },
+  {
+   "page": "https://commons.wikimedia.org/wiki/Category:Xanh_SM",
+   "note": "cyan VF e34 series by Newone, VF 8, Nerio Green"
+  },
+  {
+   "page": "https://commons.wikimedia.org/wiki/Category:VinFast"
+  },
+  {
+   "page": "https://commons.wikimedia.org/wiki/Category:Vinhomes"
+  }
+ ],
+ "open": [
+  {
+   "title": "Techno Park Tower.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Techno_Park_Tower.jpg",
+   "direct_file_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Techno_Park_Tower.jpg",
+   "direct_url_status": "built from the standard Special:FilePath pattern, not tested",
+   "author": "Hoangdung1410 (uploader); embedded data says LONG VU",
+   "licence": "CC BY-SA 4.0 as stated",
+   "date": "2024-10-08 upload",
+   "shows": "TechnoPark Tower, 568x850 px",
+   "note": "Embedded copyright holder differs from the uploader: rights doubtful. Measure from it at most, do not ship pixels.",
+   "rights_risk": "high"
+  },
+  {
+   "title": "Newone - GSM Cyan electric SUV VinFast VF e34 02.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Newone_-_GSM_Cyan_electric_SUV_VinFast_VF_e34_02.jpg",
+   "direct_file_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Newone_-_GSM_Cyan_electric_SUV_VinFast_VF_e34_02.jpg",
+   "direct_url_status": "built from the standard Special:FilePath pattern, not tested",
+   "author": "Newone",
+   "licence": "free licence on Commons, exact terms not seen",
+   "date": "2023-03-27",
+   "shows": "cyan VF e34 taxi at Vinhomes Ocean Park, street background",
+   "note": "number 05 of the series also seen"
+  },
+  {
+   "title": "Newone - VinBus Depot VOP.jpg (and VOP 02 to 09)",
+   "page": "https://commons.wikimedia.org/wiki/File:Newone_-_VinBus_Depot_VOP.jpg",
+   "direct_file_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Newone_-_VinBus_Depot_VOP.jpg",
+   "direct_url_status": "built from the standard Special:FilePath pattern, not tested",
+   "author": "Newone",
+   "licence": "free licence on Commons, exact terms not seen",
+   "date": null,
+   "shows": "VinBus depot, very likely at Ocean Park (VOP); first file 4096x1316 panorama",
+   "note": "page address built from the file name"
+  },
+  {
+   "title": "VinFast VinBus.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:VinFast_VinBus.jpg",
+   "direct_file_url": "https://commons.wikimedia.org/wiki/Special:FilePath/VinFast_VinBus.jpg",
+   "direct_url_status": "built from the standard Special:FilePath pattern, not tested",
+   "author": null,
+   "licence": "free licence on Commons, exact terms not seen",
+   "date": "2022-06",
+   "shows": "VinBus electric bus in Hanoi",
+   "note": null
+  },
+  {
+   "title": "NewOne - VinFast VinBus EV Green Bus 8 line 43 002.jpg (and 003)",
+   "page": "https://commons.wikimedia.org/wiki/File:NewOne_-_VinFast_VinBus_EV_Green_Bus_8_line_43_002.jpg",
+   "direct_file_url": "https://commons.wikimedia.org/wiki/Special:FilePath/NewOne_-_VinFast_VinBus_EV_Green_Bus_8_line_43_002.jpg",
+   "direct_url_status": "built from the standard Special:FilePath pattern, not tested",
+   "author": "Newone",
+   "licence": "free licence on Commons, exact terms not seen",
+   "date": "2025-06 upload",
+   "shows": "8 m VinBus, Hanoi line 43",
+   "note": null
+  },
+  {
+   "title": "Vinhomes Ocean Park in Hanoi (15596534)",
+   "page": "https://www.pexels.com/photo/vinhomes-ocean-park-in-hanoi-15596534/",
+   "direct_file_url": null,
+   "direct_url_status": null,
+   "author": "skydesign",
+   "licence": "Pexels License (free use, not Creative Commons)",
+   "date": "2023-02",
+   "shows": "aerial of the area, one of the two is at dusk, the other shows homes by a lake; 8000x5760 px",
+   "note": "Best resolution found; good for facade colours and layout"
+  },
+  {
+   "title": "Vinhomes Ocean Park in Hanoi (15596503)",
+   "page": "https://www.pexels.com/photo/vinhomes-ocean-park-in-hanoi-15596503/",
+   "direct_file_url": null,
+   "direct_url_status": null,
+   "author": "skydesign",
+   "licence": "Pexels License (free use, not Creative Commons)",
+   "date": "2023-02",
+   "shows": "aerial, see above; 8000x5760 px",
+   "note": null
+  },
+  {
+   "title": "Night time view of a city with lights",
+   "page": "https://unsplash.com/photos/a-night-time-view-of-a-city-with-lights-WHfSPh4h8_Q",
+   "direct_file_url": null,
+   "direct_url_status": null,
+   "author": "Nhan Hoang (@httnhan)",
+   "licence": "Unsplash License (free use, changes allowed; not Creative Commons; no resale of the unchanged photo)",
+   "date": "2023-03",
+   "shows": "buildings, road and lights at night, tagged Vinhomes Ocean Park; Canon EOS 750D",
+   "note": null
+  },
+  {
+   "title": "Grand colonnade opens to ornate building and gardens",
+   "page": "https://unsplash.com/photos/grand-colonnade-opens-to-ornate-building-and-gardens-9bJfkT775nc",
+   "direct_file_url": null,
+   "direct_url_status": null,
+   "author": null,
+   "licence": "Unsplash License (free use, changes allowed; not Creative Commons; no resale of the unchanged photo)",
+   "date": null,
+   "shows": "VinUni colonnade and gardens",
+   "note": null
+  },
+  {
+   "title": "Golden hour illuminates classical architecture with columns",
+   "page": "https://unsplash.com/photos/golden-hour-illuminates-classical-architecture-with-columns-aKioE8ayPZs",
+   "direct_file_url": null,
+   "direct_url_status": null,
+   "author": null,
+   "licence": "Unsplash License (free use, changes allowed; not Creative Commons; no resale of the unchanged photo)",
+   "date": null,
+   "shows": "VinUni facade with columns, low sun",
+   "note": null
+  },
+  {
+   "title": "Marble staircase in a grand, dimly lit hall",
+   "page": "https://unsplash.com/photos/marble-staircase-in-a-grand-dimly-lit-hall-xMCPQPWpa2s",
+   "direct_file_url": null,
+   "direct_url_status": null,
+   "author": null,
+   "licence": "Unsplash License (free use, changes allowed; not Creative Commons; no resale of the unchanged photo)",
+   "date": null,
+   "shows": "VinUni interior",
+   "note": null
+  },
+  {
+   "title": "Unsplash cX5E4TYDYu8",
+   "page": "https://unsplash.com/photos/cX5E4TYDYu8",
+   "direct_file_url": null,
+   "direct_url_status": null,
+   "author": null,
+   "licence": "Unsplash License (free use, changes allowed; not Creative Commons; no resale of the unchanged photo)",
+   "date": null,
+   "shows": "tagged Vinhomes Ocean Park, content not described",
+   "note": null
+  },
+  {
+   "title": "bien-ho-tai-vinhomes-ocean-park-1-2.jpg",
+   "page": "https://www.flickr.com/photos/40129895@N03/40873294563",
+   "direct_file_url": null,
+   "direct_url_status": null,
+   "author": "nhadatvideo",
+   "licence": "CC BY 2.0 as stated",
+   "date": "2019-05",
+   "shows": "lake at Ocean Park",
+   "note": "Uploader is a property account; the file may be the developer's picture or a render, so the licence may not be theirs to give",
+   "rights_risk": "high"
+  }
+ ],
+ "nearby_or_other_place": [
+  {
+   "title": "Vincom Mega Mall Ocean City.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Vincom_Mega_Mall_Ocean_City.jpg",
+   "direct_file_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Vincom_Mega_Mall_Ocean_City.jpg",
+   "direct_url_status": "built from the standard Special:FilePath pattern, not tested",
+   "author": "Wkpd.donhat89",
+   "licence": "CC BY-SA 4.0",
+   "date": "2025-12-21",
+   "shows": "mall of Ocean Park 2/3 in Hung Yen, opened 2025, NOT the Ocean Park 1 mall",
+   "note": null
+  },
+  {
+   "title": "Cau dong tay vhm ocean park 3.jpg",
+   "page": "https://vi.wikipedia.org/wiki/T%E1%BA%ADp_tin:Cau_dong_tay_vhm_ocean_park_3.jpg",
+   "direct_file_url": null,
+   "direct_url_status": null,
+   "author": "Wkpd.donhat89",
+   "licence": "CC BY-SA 4.0",
+   "date": "2025-05-01",
+   "shows": "bridge in Ocean Park 3",
+   "note": null
+  }
+ ],
+ "street_level": {
+  "mapillary": {
+   "value": "Be Group has given nearly 9 million pictures along 27,000 km since April 2023, 360-degree GoPro Max on riders' helmets, mostly in Hanoi and Ho Chi Minh City. Cover inside Ocean Park NOT confirmed",
+   "label": "published",
+   "source": "https://blog.mapillary.com/update/2024/05/16/Be-Group-Vietnam-Mapillary-Imagery.html"
+  },
+  "mapillary_check": "https://www.mapillary.com/app/?lat=20.9935&lng=105.9437&z=15",
+  "licence": "CC BY-SA 4.0",
+  "panoramax": {
+   "value": null,
+   "label": "unknown",
+   "source": null,
+   "note": "no Vietnamese cover found"
+  },
+  "streetview_vn": {
+   "value": "Streetview.vn (OpenMap.vn) has 360-degree cover in Vietnam; terms unknown",
+   "label": "reference only",
+   "source": "https://en.wikipedia.org/wiki/List_of_street_view_services"
+  }
+ },
+ "cc_by_videos": {
+  "items": [],
+  "note": "No video could be confirmed as CC BY. YouTube hides licences from search; check each page, or search YouTube with the Creative Commons filter."
+ },
+ "reference_only": [
+  {
+   "title": "4K Virtual Walk & Driving tour of Hanoi new urban area - Vinhomes Ocean Park",
+   "page": "https://www.youtube.com/watch?v=18J5O_uG6RI",
+   "shows": "walk and drive through the streets; best for widths, signs, traffic",
+   "date": "about April 2021"
+  },
+  {
+   "title": "[Travel in HaNoi] Vinhome Ocean Park 1 walking tour",
+   "page": "https://www.youtube.com/watch?v=gIVmPfVQxCs",
+   "shows": "walk",
+   "date": "about March 2024"
+  },
+  {
+   "title": "Exploring Vinhomes Ocean Park, evening ride, lagoon side",
+   "page": "https://www.youtube.com/watch?v=OQOCat063S8",
+   "shows": "evening ride by the lagoon",
+   "date": "about January 2022"
+  },
+  {
+   "title": "Luon quanh du an 22/11/2024",
+   "page": "https://www.youtube.com/watch?v=dsVuLm4URh8",
+   "shows": "drive round the estate",
+   "date": "2024-11-22"
+  },
+  {
+   "title": "Luon quanh du an 09/02/2025",
+   "page": "https://www.youtube.com/watch?v=5cVmAW_-7NM",
+   "shows": "drive round",
+   "date": "2025-02-09"
+  },
+  {
+   "title": "Luon quanh du an 22/02/2025",
+   "page": "https://www.youtube.com/watch?v=JL-m7YSCz1M",
+   "shows": "drive round",
+   "date": "2025-02-22"
+  },
+  {
+   "title": "Luon quanh du an 03/03/2025",
+   "page": "https://www.youtube.com/watch?v=ICpqydFVvU8",
+   "shows": "drive round",
+   "date": "2025-03-03"
+  },
+  {
+   "title": "Vinhomes Ocean Park 1 Gia Lam ve dem",
+   "page": "https://www.youtube.com/watch?v=U8aq9xOUpJE",
+   "shows": "night",
+   "date": null
+  },
+  {
+   "title": "Flycam toan canh chung cu 5/2025",
+   "page": "https://www.youtube.com/watch?v=WXpFbsQoSl4",
+   "shows": "drone over the towers",
+   "date": "2025-05"
+  },
+  {
+   "title": "[FLYCAM] Thuc te toan canh KDT",
+   "page": "https://www.youtube.com/watch?v=yO2y50EPslU",
+   "shows": "drone over the whole estate",
+   "date": null
+  },
+  {
+   "title": "PARIS 6 flycam",
+   "page": "https://www.youtube.com/watch?v=seECE_bK5lI",
+   "shows": "The Paris and its surroundings",
+   "date": null
+  },
+  {
+   "title": "Vinhomes Ocean Park 1 sau 6 nam",
+   "page": "https://www.youtube.com/watch?v=aSHEqpbdecY",
+   "shows": "recent review",
+   "date": "2026"
+  },
+  {
+   "title": "Vincom Mega Mall visit",
+   "page": "https://www.youtube.com/watch?v=tgihmF5pjFA",
+   "shows": "mall",
+   "date": null
+  },
+  {
+   "title": "Hogwarts Hanoi photo essay, VnExpress",
+   "page": "https://e.vnexpress.net/photo/education/hogwarts-hanoi-vietnam-school-inspired-by-harry-potter-4747331.html",
+   "shows": "Brighton College outside and in",
+   "date": "2024"
+  },
+  {
+   "title": "TechnoPark facade lighting",
+   "page": "https://lightaz.com/led-project-details/technopark-tower?p=3413",
+   "shows": "tower at night",
+   "date": null
+  },
+  {
+   "title": "Eurowindow TechnoPark project page",
+   "page": "https://eurowindow.biz/tin-tuc/tin-du-an/techno-park-tower-toa-thap-cong-nghe-cao-cua-vingroup-su-dung-san-pham-eurowindow.html",
+   "shows": "curtain wall",
+   "date": null
+  },
+  {
+   "title": "Masteri Waterfront official",
+   "page": "https://masterisehomes.com/masteri-waterfront/?lang=en",
+   "shows": "renders and photographs",
+   "date": null
+  },
+  {
+   "title": "Vinhomes interactive map",
+   "page": "https://maps-vh.vinhomes.vn/",
+   "shows": "official plan",
+   "date": null
+  },
+  {
+   "title": "VinUni facility booklet",
+   "page": "https://vinuni.edu.vn/wp-content/uploads/2020/07/VinUnis-Facility.pdf",
+   "shows": "campus pictures and plan",
+   "date": "2020"
+  },
+  {
+   "title": "Otofun thread on living in Ocean Park",
+   "page": "https://www.otofun.net.vn/threads/song-tai-vinhome-ocean-park.1772825/",
+   "shows": "hundreds of pages of residents' pictures and remarks",
+   "date": null
+  },
+  {
+   "title": "apart.vn on Flickr",
+   "page": "https://www.flickr.com/photos/apartvn/50599688387/",
+   "shows": "all rights reserved",
+   "date": "2020-11"
+  }
+ ]
+}

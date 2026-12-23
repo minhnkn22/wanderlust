@@ -1,0 +1,11 @@
+{
+  "about": "Metres, Y up, north is -Z, from the middle of the map (20.9945 N, 105.94775 E). Sources: research/*.json",
+  "latitude": {"value": 20.9945, "from": "middle of the map"},
+  "declination": {"value": -23.43, "from": "23 December, the day the map was taken"},
+  "aerosol_depth": {"value": 0.45, "from": "estimate. AERONET Nghia Do: 0.81 at 500 nm over the year, December among the lowest months. The monthly table is not read yet"},
+  "ground_datum": {"value": 5.1, "from": "Copernicus GLO-30: a quarter of the cells lie below 5.05 m, half below 5.46 m with roofs in them. River plain, taken as level"},
+  "hour": 9.5,
+  "start": {"at": [-430, 0, 120], "yaw": 0.0, "from": "chosen: Sapphire quarter"},
+  "floors": [],
+  "blocks": {}
+}

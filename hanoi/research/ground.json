@@ -1,0 +1,882 @@
+{
+ "meta": {
+  "researched": "2026-12-23",
+  "how": "Web search only. This session could not open any page (WebFetch had no network route), so every web fact below was read in a search-engine summary of the linked page, not on the page itself. Open the page before relying on a number to the metre.",
+  "source_match": "Search summaries do not always say which of the returned pages carried a fact. source_match=probable marks a page chosen by us as the likeliest of those returned; all other links were named by the summary or matched by title.",
+  "labels": {
+   "measured": "measured by us on the Overture/OSM geometry (OSM outlines are themselves traced from imagery, expect 0.5-2 m error)",
+   "published": "stated by the linked page",
+   "estimated": "our inference, method given",
+   "reference only": "look, do not copy or rely on",
+   "unknown": "nothing found"
+  },
+  "beware": "Ocean Park 2 (Hung Yen) reuses the quarter names San Ho, Ngoc Trai, Sao Bien, Hai Au, and also has a mall, 'Vincom Mega Mall Ocean City'. Many web pages mix the two. Facts here are for Ocean Park 1 unless marked."
+ },
+ "method": {
+  "value": "Crossing ways in OSM run from pavement line to pavement line, not kerb to kerb. So crossing length = spacing of carriageways + 2 x offset of pavement line. All three were measured.",
+  "label": "measured",
+  "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)"
+ },
+ "streets": {
+  "main boulevard (52 m), unnamed in Overture; its east end is Duong Thai Binh Duong": {
+   "route": "secondary dual carriageway from about (-379,-648) by TechnoPark and VinUni, (-24,-400), (256,58), (624,364), (831,519) to (1078,716); metres east,north of 105.9437E 20.9935N",
+   "right_of_way_m": {
+    "value": 52,
+    "label": "published",
+    "source": "https://karahomes.vn/bat-dong-san-ban/ban-shophouse-day-sao-bien-01-tren-truc-duong-52m-vinhomes-ocean-park",
+    "note": "many broker pages and the developer's: 'main axis 52 m'",
+    "also": [
+     "https://vinhomes.vn/vi/tim-hieu-cu-the-ve-shophouse-vinhomes-ocean-park",
+     "https://batdongsan.com.vn/du-an-can-ho-chung-cu-gia-lam/vinhomes-ocean-park-gia-lam-pj2766"
+    ]
+   },
+   "lanes": {
+    "value": "8 (4 each way)",
+    "label": "published",
+    "source": "https://vinhomescity.com.vn/vinhomes-ocean-park-du-an-vinhomes-gia-lam-c59a641.html",
+    "note": "one broker page",
+    "source_match": "probable"
+   },
+   "measured": {
+    "carriageway_centreline_separation_m": 25.5,
+    "crossing_lengths_m": [
+     55.7,
+     55.8,
+     56.6,
+     57.3,
+     57.5,
+     58.0,
+     59.0
+    ],
+    "facade_to_facade_median_m": 75.2,
+    "label": "measured",
+    "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)"
+   },
+   "estimated_section": {
+    "carriageway_each_way_m": 14,
+    "median_m": 11.5,
+    "pavement_each_side_m": null,
+    "label": "estimated",
+    "method": "4 lanes of 3.5 m; median = spacing - carriageway. The pavement lines are 56-58 m apart, wider than 52 m, so the paths run in green strips outside the published section or 52 m is not the full width. Needs an air photograph."
+   },
+   "posted_speed_kmh": {
+    "value": null,
+    "label": "unknown",
+    "source": null
+   }
+  },
+  "Duong Ly Thanh Tong": {
+   "measured": {
+    "facade_to_facade_m_min_q1_med_q3_max": [
+     19.2,
+     54.1,
+     58.8,
+     68.7,
+     80.6
+    ],
+    "carriageway_centreline_separation_m": [
+     14.8,
+     16.3,
+     17.2,
+     17.5,
+     20.2
+    ],
+    "crossing_lengths_m": [
+     32.0,
+     32.8,
+     32.8,
+     33.8,
+     33.8,
+     34.4,
+     36.2,
+     41.9
+    ],
+    "one_way_pair": true,
+    "label": "measured",
+    "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)"
+   },
+   "right_of_way_m": {
+    "value": "40 (official district text: 30-40, two sections)",
+    "label": "published",
+    "source": "https://vnexpress.net/hai-tuyen-duong-6-lan-xe-moi-mo-o-ngoai-thanh-ha-noi-4264035.html",
+    "note": "asphalt, three mixed lanes each way; 3.4-4.2 km from National Road 5 to the Dong Du dyke; named January 2021",
+    "also": "https://pbgdpl.hanoi.gov.vn/tin-noi-bat/-/asset_publisher/sxBNLsQSLyY8/content/gia-lam-khanh-thanh-khoi-cong-nhieu-du-an-ha-tang-quan-trong"
+   },
+   "estimated_section": {
+    "carriageway_each_way_m": 11.25,
+    "median_m": 6,
+    "pavement_each_side_m": 5.75,
+    "lanes_each_way": 3,
+    "label": "estimated",
+    "method": "Solved so that both the measured spacing of the two carriageway lines (= carriageway + median) and the measured distance from carriageway line to pavement line fit the right of way, with the pavement line in mid pavement. 11.25 m = 3 x 3.75, the figure in an approved 40 m section elsewhere in Gia Lam (LK54: 2x11.25 + 3 median + 2x7.25, https://kinhtedothi.vn/phe-duyet-phuong-an-tuyen-vi-tri-tuyen-duong-lk54-de-giai-phong-mat-bang.html)."
+   },
+   "posted_speed_kmh": {
+    "value": 40,
+    "label": "published",
+    "source": "OpenStreetMap maxspeed via Overture segment.geojson",
+    "note": "most of its length; 60 further out"
+   }
+  },
+  "Duong Dai Tay Duong": {
+   "measured": {
+    "facade_to_facade_m_min_q1_med_q3_max": [
+     15.6,
+     41.2,
+     42.6,
+     50.7,
+     69.3
+    ],
+    "carriageway_centreline_separation_m": [
+     16.4,
+     16.5,
+     16.5,
+     16.5,
+     16.8
+    ],
+    "crossing_lengths_m": [
+     33.4,
+     33.4,
+     33.4,
+     33.4,
+     33.4,
+     33.4,
+     33.4,
+     33.4,
+     33.5,
+     46.7,
+     47.1,
+     47.1,
+     47.1
+    ],
+    "one_way_pair": true,
+    "label": "measured",
+    "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)"
+   },
+   "right_of_way_m": {
+    "value": 40,
+    "label": "published",
+    "source": "https://market.vinhomes.vn/blog/nhung-san-pham-vinhomes-ocean-park",
+    "note": "one of several listings; others are vague",
+    "source_match": "probable"
+   },
+   "estimated_section": {
+    "carriageway_each_way_m": 10.5,
+    "median_m": 6,
+    "pavement_each_side_m": 6.5,
+    "lanes_each_way": 3,
+    "label": "estimated",
+    "method": "Solved so that both the measured spacing of the two carriageway lines (= carriageway + median) and the measured distance from carriageway line to pavement line fit the right of way, with the pavement line in mid pavement. Crossings of 47 m between x=1094 and 1525 have a wider verge."
+   },
+   "posted_speed_kmh": null
+  },
+  "Duong Hai Dang": {
+   "measured": {
+    "facade_to_facade_m_min_q1_med_q3_max": [
+     34.2,
+     43.2,
+     49.1,
+     57.9,
+     75.8
+    ],
+    "carriageway_centreline_separation_m": [
+     8.6,
+     9.3,
+     10.0,
+     10.7,
+     13.1
+    ],
+    "crossing_lengths_m": [
+     20.2,
+     21.2,
+     21.7,
+     21.8,
+     22.3,
+     23.3,
+     23.7,
+     23.8,
+     23.8,
+     24.1,
+     25.2,
+     25.6
+    ],
+    "one_way_pair": true,
+    "label": "measured",
+    "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)"
+   },
+   "right_of_way_m": {
+    "value": 30,
+    "label": "estimated",
+    "source": null,
+    "note": "brokers speak of '30 m streets' without naming this one"
+   },
+   "estimated_section": {
+    "carriageway_each_way_m": 7.5,
+    "median_m": 2.5,
+    "pavement_each_side_m": 6.25,
+    "lanes_each_way": 2,
+    "label": "estimated",
+    "method": "Solved so that both the measured spacing of the two carriageway lines (= carriageway + median) and the measured distance from carriageway line to pavement line fit the right of way, with the pavement line in mid pavement."
+   },
+   "posted_speed_kmh": {
+    "value": 30,
+    "label": "published",
+    "source": "OpenStreetMap maxspeed via Overture segment.geojson",
+    "note": "part"
+   }
+  },
+  "Duong San Ho": {
+   "measured": {
+    "facade_to_facade_m_min_q1_med_q3_max": [
+     37.9,
+     40.2,
+     54.8,
+     65.1,
+     67.6
+    ],
+    "carriageway_centreline_separation_m": [
+     7.4,
+     9.0,
+     9.6,
+     9.8,
+     10.3
+    ],
+    "crossing_lengths_m": [
+     12.0,
+     12.5,
+     12.6,
+     12.6,
+     12.6,
+     12.8,
+     12.8,
+     12.9,
+     12.9,
+     13.0,
+     13.0,
+     13.5,
+     22.3,
+     22.4,
+     22.4,
+     23.1,
+     23.2,
+     23.6,
+     23.9,
+     24.0,
+     26.2
+    ],
+    "one_way_pair": true,
+    "label": "measured",
+    "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)"
+   },
+   "right_of_way_m": {
+    "value": 30,
+    "label": "estimated",
+    "source": null
+   },
+   "estimated_section": {
+    "carriageway_each_way_m": 7.5,
+    "median_m": 2,
+    "pavement_each_side_m": 6.5,
+    "lanes_each_way": 2,
+    "label": "estimated",
+    "method": "Solved so that both the measured spacing of the two carriageway lines (= carriageway + median) and the measured distance from carriageway line to pavement line fit the right of way, with the pavement line in mid pavement. Only 75% is dual; the rest is a single carriageway with 12-13 m crossings."
+   },
+   "posted_speed_kmh": {
+    "value": 30,
+    "label": "published",
+    "source": "OpenStreetMap maxspeed via Overture segment.geojson"
+   }
+  },
+  "Duong Sao Bien": {
+   "measured": {
+    "facade_to_facade_m_min_q1_med_q3_max": [
+     30.6,
+     39.5,
+     50.5,
+     57.4,
+     70.1
+    ],
+    "carriageway_centreline_separation_m": [
+     8.1,
+     8.6,
+     9.1,
+     9.5,
+     11.5
+    ],
+    "crossing_lengths_m": [
+     20.8,
+     21.2,
+     22.0,
+     22.3,
+     22.6,
+     22.7,
+     23.2,
+     23.7,
+     24.0,
+     25.7,
+     26.3,
+     26.4,
+     26.4,
+     26.7,
+     27.4
+    ],
+    "one_way_pair": true,
+    "label": "measured",
+    "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)"
+   },
+   "right_of_way_m": {
+    "value": 30,
+    "label": "estimated",
+    "source": null,
+    "note": "a listing gives 30 m for Sao Bien 1, but Sao Bien 1 measures 18.5 m between facades, so the loop road is probably meant: https://muabannhavinhomes.com/ban-lien-ke-shophouse-sao-bien-1-vinhomes-ocean-park-1-truc-duong-30m-kinh-doanh-sam-uat/"
+   },
+   "estimated_section": {
+    "carriageway_each_way_m": 7.5,
+    "median_m": 2,
+    "pavement_each_side_m": 6.5,
+    "lanes_each_way": 2,
+    "label": "estimated",
+    "method": "Solved so that both the measured spacing of the two carriageway lines (= carriageway + median) and the measured distance from carriageway line to pavement line fit the right of way, with the pavement line in mid pavement."
+   },
+   "posted_speed_kmh": {
+    "value": 50,
+    "label": "published",
+    "source": "OpenStreetMap maxspeed via Overture segment.geojson",
+    "note": "part, east side"
+   }
+  },
+  "Hai Au 2": {
+   "measured": {
+    "facade_to_facade_m_min_q1_med_q3_max": [
+     31.7,
+     37.0,
+     45.2,
+     51.5,
+     70.0
+    ],
+    "carriageway_centreline_separation_m": [
+     6.9,
+     8.9,
+     9.9,
+     10.8,
+     11.8
+    ],
+    "crossing_lengths_m": [
+     20.6,
+     21.1,
+     21.4,
+     21.7,
+     22.5,
+     22.7,
+     22.7,
+     22.8,
+     23.4,
+     23.7,
+     24.4,
+     25.1,
+     25.3
+    ],
+    "one_way_pair": true,
+    "label": "measured",
+    "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)"
+   },
+   "right_of_way_m": {
+    "value": 30,
+    "label": "published",
+    "source": "https://muabannhavinhomes.com/cho-thue-lien-ke-shophouse-hai-au-2-vinhomes-ocean-park-1-gia-lam-nha-4-tang-242m2-san-mat-tien-5m/",
+    "note": "shopping street, 1 km long by one source"
+   },
+   "estimated_section": {
+    "carriageway_each_way_m": 7.5,
+    "median_m": 2.5,
+    "pavement_each_side_m": 6.25,
+    "lanes_each_way": 2,
+    "label": "estimated",
+    "method": "Solved so that both the measured spacing of the two carriageway lines (= carriageway + median) and the measured distance from carriageway line to pavement line fit the right of way, with the pavement line in mid pavement."
+   },
+   "posted_speed_kmh": null
+  },
+  "Duong Bien Ho": {
+   "measured": {
+    "facade_to_facade_m_min_q1_med_q3_max": [
+     41.8,
+     42.2,
+     43.9,
+     53.3,
+     65.2
+    ],
+    "carriageway_centreline_separation_m": [
+     8.6,
+     9.9,
+     10.0,
+     10.0,
+     10.4
+    ],
+    "crossing_lengths_m": [
+     22.5,
+     22.5,
+     23.2,
+     23.8,
+     24.5,
+     24.5,
+     25.6,
+     26.1
+    ],
+    "one_way_pair": true,
+    "label": "measured",
+    "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)"
+   },
+   "right_of_way_m": {
+    "value": 30,
+    "label": "estimated",
+    "source": null
+   },
+   "estimated_section": {
+    "carriageway_each_way_m": 7.5,
+    "median_m": 2.5,
+    "pavement_each_side_m": 6.25,
+    "lanes_each_way": 2,
+    "label": "estimated",
+    "method": "Solved so that both the measured spacing of the two carriageway lines (= carriageway + median) and the measured distance from carriageway line to pavement line fit the right of way, with the pavement line in mid pavement."
+   },
+   "posted_speed_kmh": null
+  },
+  "Bien Ho 2": {
+   "measured": {
+    "facade_to_facade_m_min_q1_med_q3_max": [
+     67.8
+    ],
+    "carriageway_centreline_separation_m": [
+     10.3,
+     10.3,
+     10.3,
+     10.3,
+     10.3
+    ],
+    "crossing_lengths_m": [
+     23.3,
+     24.1,
+     24.1,
+     24.6,
+     25.2
+    ],
+    "one_way_pair": true,
+    "label": "measured",
+    "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)"
+   },
+   "right_of_way_m": {
+    "value": 30,
+    "label": "estimated",
+    "source": null
+   },
+   "estimated_section": {
+    "carriageway_each_way_m": 7.5,
+    "median_m": 2.8,
+    "pavement_each_side_m": 6.1,
+    "lanes_each_way": 2,
+    "label": "estimated",
+    "method": "Solved so that both the measured spacing of the two carriageway lines (= carriageway + median) and the measured distance from carriageway line to pavement line fit the right of way, with the pavement line in mid pavement."
+   },
+   "posted_speed_kmh": null
+  },
+  "Bien Ho 6": {
+   "measured": {
+    "facade_to_facade_m_min_q1_med_q3_max": null,
+    "carriageway_centreline_separation_m": [
+     9.1,
+     9.1,
+     9.4,
+     9.4,
+     9.4
+    ],
+    "crossing_lengths_m": [
+     22.4,
+     22.5,
+     23.2,
+     23.4,
+     23.4,
+     23.4,
+     23.4
+    ],
+    "one_way_pair": true,
+    "label": "measured",
+    "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)"
+   },
+   "right_of_way_m": {
+    "value": 30,
+    "label": "estimated",
+    "source": null
+   },
+   "estimated_section": {
+    "carriageway_each_way_m": 7.5,
+    "median_m": 2,
+    "pavement_each_side_m": 6.5,
+    "lanes_each_way": 2,
+    "label": "estimated",
+    "method": "Solved so that both the measured spacing of the two carriageway lines (= carriageway + median) and the measured distance from carriageway line to pavement line fit the right of way, with the pavement line in mid pavement."
+   },
+   "posted_speed_kmh": null
+  },
+  "Duong Dai Duong": {
+   "measured": {
+    "facade_to_facade_m_min_q1_med_q3_max": [
+     25.3,
+     27.0,
+     30.2,
+     33.4,
+     35.6
+    ],
+    "carriageway_centreline_separation_m": null,
+    "crossing_lengths_m": [
+     11.8,
+     12.0,
+     12.5,
+     12.9,
+     13.2,
+     13.8,
+     15.2,
+     15.5
+    ],
+    "one_way_pair": false,
+    "label": "measured",
+    "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)"
+   },
+   "right_of_way_m": {
+    "value": "20 to 30",
+    "label": "estimated",
+    "source": "https://market.vinhomes.vn/blog/toa-s2.02-vinhomes-ocean-park",
+    "note": "a page calls it a 30 m street, but it is a single carriageway with 12-15 m crossings"
+   },
+   "estimated_section": {
+    "carriageway_total_m": 10,
+    "median_m": 0,
+    "label": "estimated",
+    "method": "forum: 20 m streets have a 10 m carriageway"
+   }
+  },
+  "Duong Ngoc Trai": {
+   "measured": {
+    "facade_to_facade_m_min_q1_med_q3_max": [
+     17.1,
+     23.8,
+     25.3,
+     28.0,
+     39.1
+    ],
+    "carriageway_centreline_separation_m": null,
+    "crossing_lengths_m": [
+     13.2,
+     13.2,
+     13.4,
+     13.8,
+     13.8,
+     13.9,
+     14.0,
+     14.0,
+     14.1,
+     14.2,
+     14.4,
+     15.2,
+     19.0,
+     22.2
+    ],
+    "one_way_pair": false,
+    "label": "measured",
+    "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)"
+   },
+   "estimated_section": {
+    "right_of_way_m": 20,
+    "carriageway_total_m": 10,
+    "median_m": 0,
+    "pavement_each_side_m": 5,
+    "label": "estimated",
+    "method": "crossing about 14 m; forum rule for 20 m streets"
+   }
+  },
+  "local streets inside San Ho, Ngoc Trai, Sao Bien, Hai Au (numbered)": {
+   "right_of_way_m": {
+    "value": "13 is usual, 17 and 20 less common; project range 13-40",
+    "label": "published",
+    "source": "https://www.otofun.net.vn/threads/song-tai-vinhome-ocean-park.1772825/page-320",
+    "note": "residents' forum; range from https://www.invert.vn/du-an/vinhomes-ocean-park",
+    "source_match": "probable"
+   },
+   "carriageway_total_m": {
+    "value": "7 for 13-17 m streets (about 6.5 clear, a drainage channel each side); 10 for 20 m streets",
+    "label": "published",
+    "source": "https://www.otofun.net.vn/threads/song-tai-vinhome-ocean-park.1772825/page-320",
+    "source_match": "probable"
+   },
+   "pavement_each_side_m": {
+    "value": 3,
+    "label": "estimated",
+    "source": "(13-7)/2"
+   },
+   "measured": {
+    "value": "facade to facade typically 15-19 m in San Ho, 19-21 in Ngoc Trai, 17-25 in Sao Bien, 21-24 in Hai Au; crossings 9-11 m",
+    "label": "measured",
+    "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)",
+    "note": "13 m + two front gardens of about 3 m = 19 m: the sources agree"
+   },
+   "parking": {
+    "value": "cars park on both sides, leaving one lane",
+    "label": "published",
+    "source": "https://www.otofun.net.vn/threads/song-tai-vinhome-ocean-park.1772825/page-320",
+    "source_match": "probable"
+   }
+  }
+ },
+ "all_named_streets_measured": "measure/streets_all.json beside this file",
+ "kerbs": {
+  "pavement_kerb_height_m": {
+   "value": 0.125,
+   "label": "published",
+   "source": "https://betongmqb.com/tieu-chuan-viet-nam-bo-via-chong-leo/",
+   "note": "TCVN 13592:2022 cl. 9.7: at least 12.5 cm above the edge of the carriageway. Full text: https://sgtvt.hochiminhcity.gov.vn/Files/1032/ (TCVN 13592_2022 PDF)",
+   "source_match": "probable"
+  },
+  "median_kerb_height_m": {
+   "value": 0.3,
+   "label": "published",
+   "source": "https://betongmqb.com/tieu-chuan-viet-nam-bo-via-chong-leo/",
+   "note": "TCVN 13592:2022: at least 30 cm where it must not be climbed",
+   "source_match": "probable"
+  },
+  "type_and_colour_here": {
+   "value": null,
+   "label": "unknown",
+   "source": null,
+   "note": "Material and any painted bands at Ocean Park not described anywhere; read from photographs. Do not paint kerbs red-white or yellow-black without evidence."
+  }
+ },
+ "surfaces": {
+  "carriageway": {
+   "value": "asphalt on Ly Thanh Tong; all main streets tagged paved",
+   "label": "published",
+   "source": "https://vnexpress.net/hai-tuyen-duong-6-lan-xe-moi-mo-o-ngoai-thanh-ha-noi-4264035.html"
+  },
+  "pavement": {
+   "value": null,
+   "label": "unknown",
+   "source": null,
+   "note": "paver type and colour unknown"
+  }
+ },
+ "markings_and_signs": {
+  "standard": {
+   "value": "QCVN 41:2024/BGTVT (Circular 51/2024/TT-BGTVT), in force since 1 January 2025; replaces QCVN 41:2019",
+   "label": "published",
+   "source": "https://luatvietnam.vn/giao-thong/thong-tu-51-2024-tt-bgtvt-quy-chuan-ky-thuat-quoc-gia-ve-bao-hieu-duong-bo-376855-d1.html",
+   "text": "https://files.thuvienphapluat.vn/uploads/DOC2HTM/TC_921296.htm"
+  },
+  "colours": {
+   "value": "yellow divides opposing traffic, white divides lanes the same way and marks edges",
+   "label": "published",
+   "source": "https://dulieuphapluat.vn/cong-cu/tra-cuu-vach-ke-duong.html"
+  },
+  "centre_broken_1_1": {
+   "value": "yellow, 0.15 m wide, dash 1-3 m, gap 2-6 m, ratio 1:2; 0.10 m wide on narrow streets",
+   "label": "published",
+   "source": "https://files.thuvienphapluat.vn/uploads/DOC2HTM/TC_921296.htm"
+  },
+  "centre_solid_1_2": {
+   "value": "yellow, single solid, do not cross; width 0.15 m by analogy",
+   "label": "published",
+   "source": "https://thuvienphapluat.vn/banan/tin-tuc/toan-bo-y-nghia-cac-loai-vach-ke-duong-theo-quy-chuan-41-moi-nhat-ap-dung-tu-ngay-01012025-12645"
+  },
+  "lane_broken_2_1": {
+   "value": "white, 0.15 m wide, dash 1-3 m, gap 3-9 m, ratio 1:3",
+   "label": "published",
+   "source": "https://luatvietnam.vn/hanh-chinh/cac-loai-vach-ke-duong-quy-chuan-412019-570-25853-article.html",
+   "note": "2019 text; higher speed, longer dashes"
+  },
+  "zebra_7_3": {
+   "value": "white bars 0.40 m wide, 0.60 m apart, crossing at least 3 m deep; stop line ahead of it",
+   "label": "published",
+   "source": "https://saigonatn.com/blog/vach-son-ke-duong/",
+   "note": "bar and gap from a contractor's page (figure G.51 not seen), 3 m from the 2019 standard: https://luatvietnam.vn/giao-thong/quy-chuan-ky-thuat-qcvn-41-2019-bgtvt-bao-hieu-duong-bo-186000-d3.html",
+   "source_match": "probable"
+  },
+  "edge_line_3_1": {
+   "value": null,
+   "label": "unknown",
+   "source": null,
+   "note": "width not confirmed (0.15-0.20 m is commonly quoted)"
+  },
+  "paint_thickness_max_mm": {
+   "value": 6,
+   "label": "published",
+   "source": "https://dulieuphapluat.vn/cong-cu/tra-cuu-vach-ke-duong.html"
+  },
+  "round_sign_diameter_m": {
+   "value": 0.7,
+   "label": "published",
+   "source": "https://luatvietnam.vn/giao-thong/quy-chuan-qcvn-412024-bgtvt-bao-hieu-duong-bo-376856-d3.html",
+   "note": "base size, multiplied for faster roads"
+  },
+  "triangle_side_m": {
+   "value": 0.7,
+   "label": "published",
+   "source": "https://luatvietnam.vn/giao-thong/quy-chuan-qcvn-412024-bgtvt-bao-hieu-duong-bo-376856-d3.html"
+  },
+  "sign_lower_edge_height_m": {
+   "value": 2.0,
+   "label": "published",
+   "source": "https://lawfirm.vn/van-ban/quy-chuan-ky-thuat-quoc-gia-qcvn-412024-bgtvt-ve-bao-hieu-duong-bo/",
+   "note": "built-up areas; 1.8 outside",
+   "source_match": "probable"
+  },
+  "post_paint": {
+   "value": null,
+   "label": "unknown",
+   "source": null,
+   "note": "red-white posts are common in Vietnam but no source was confirmed"
+  }
+ },
+ "crossings": {
+  "value": "896 crossing points and 573 crossing ways in the data; most tagged uncontrolled, 9 traffic signals in the whole extract",
+  "label": "measured",
+  "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)"
+ },
+ "lamp_posts": {
+  "value": null,
+  "label": "unknown",
+  "source": "https://haledco.com/haledco-cap-den-duong-chieu-sang-cho-khu-do-thi-vinhome-ocean-park-hung-yen",
+  "note": "The only lighting supplier found names the Hung Yen parks (2/3), LED over 130 lm/W, not Ocean Park 1. Height, arm and spacing need photographs."
+ },
+ "trees": {
+  "mapped": {
+   "value": "1595 single trees and 26 rows in land.geojson; about 84 tagged as palms, about 400 as evergreen broadleaf (height tags are elevation, not tree height)",
+   "label": "measured",
+   "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)"
+  },
+  "species_here": {
+   "value": null,
+   "label": "unknown",
+   "source": null,
+   "note": "No list for Ocean Park 1. Do not take species from other Hanoi streets as fact."
+  },
+  "likely": {
+   "value": "Terminalia mantaly (bang Dai Loan) is planted in straight rows on many Hanoi streets and is advised for pavements up to 5 m",
+   "label": "reference only",
+   "source": "https://tienphong.vn/nhung-tuyen-pho-ha-noi-rop-bong-co-thu-post1886868.tpo"
+  },
+  "place_name_hint": {
+   "value": "Quarter streets near Eurowindow Twin Parks are named after trees; names prove nothing planted",
+   "label": "reference only",
+   "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)"
+  }
+ },
+ "salt_lake": {
+  "name": "Bien Ho nuoc man / Ho Bien Man (Crystal Lagoons)",
+  "area_ha": {
+   "value": 6.1,
+   "label": "published",
+   "source": "https://vnexpress.net/bien-ho-cua-vinhomes-ocean-park-nhan-cac-ky-luc-4033993.html"
+  },
+  "water_measured": {
+   "value": "3.91 ha water, 823 m shoreline; sand polygon 2.92 ha, mean width 32 m: 6.8 ha together",
+   "label": "measured",
+   "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)",
+   "note": "so the 6.1 ha includes most of the beach; do not scale the water up to 6.1"
+  },
+  "sand": {
+   "value": "white, brought from Nha Trang and screened; beach up to 35 m wide",
+   "label": "published",
+   "source": "https://vinhomes.vn/vi/khu-do-thi-vinhomes-ocean-park-thanh-pho-cua-nhung-dieu-khong-the",
+   "source_match": "probable"
+  },
+  "water_colour": {
+   "value": "turquoise, very clear, salty",
+   "label": "published",
+   "source": "https://www.xanhsm.com/news/bien-nhan-tao-vinhomes-ocean-park",
+   "source_match": "probable"
+  },
+  "builder": {
+   "value": "Crystal Lagoons; opened 24 Dec 2019, bathing from 30 Apr 2021",
+   "label": "published",
+   "source": "https://www.vietnamplus.vn/sap-khai-truong-bien-ho-nuoc-man-nhan-tao-lon-nhat-viet-nam-post707140.vnp"
+  },
+  "furniture": {
+   "value": "loungers under parasols; ticketed (about 200,000 VND)",
+   "label": "published",
+   "source": "https://www.housenow.com.vn/news/bien-nhan-tao-vinhomes-ocean-park-gia-ve-kinh-nghiem-di-tu-az-248",
+   "source_match": "probable"
+  },
+  "depth_m": {
+   "value": null,
+   "label": "unknown",
+   "source": null,
+   "note": "No source found; take it from a photograph."
+  },
+  "thatched_huts": {
+   "value": null,
+   "label": "unknown",
+   "source": null,
+   "note": "No source found; take it from a photograph."
+  },
+  "lifeguard_towers": {
+   "value": null,
+   "label": "unknown",
+   "source": null,
+   "note": "No source found; take it from a photograph."
+  },
+  "nearby": {
+   "value": "Whale Square (Quang truong Ca voi), 3951 m2, on the west side",
+   "label": "measured",
+   "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)"
+  }
+ },
+ "pearl_lake": {
+  "name": "Ho Ngoc Trai, fresh water",
+  "area_ha": {
+   "value": 24.5,
+   "label": "published",
+   "source": "https://vneconomy.vn/phia-sau-ky-tich-ho-trai-cat-lon-nhat-viet-nam.htm"
+  },
+  "water_measured": {
+   "value": "20.78 ha water, 2594 m shoreline; sand strips 2.76 ha (east, mean 25 m wide) and 0.95 ha (west, mean 24 m): 24.5 ha together",
+   "label": "measured",
+   "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)",
+   "note": "matches the published figure exactly when sand is counted"
+  },
+  "edge": {
+   "value": "white sand with rows of coconut palms round the lake",
+   "label": "published",
+   "source": "https://market.vinhomes.vn/du-an/vinhomes-ocean-park",
+   "also": "https://baodautu.vn/muc-so-thi-thanh-pho-bien-ho-vinhomes-ocean-park-d101267.html",
+   "source_match": "probable"
+  },
+  "use": {
+   "value": "free entry, kayaks, pedal boats, fishing, over 100 barbecue spots with shelters and seats",
+   "label": "published",
+   "source": "https://market.vinhomes.vn/blog/bai-bien-nhan-tao-vinhomes-ocean-park",
+   "source_match": "probable"
+  },
+  "year": {
+   "value": "2019, built in about 70 days",
+   "label": "published",
+   "source": "https://vietnamnet.vn/4-ky-luc-cua-ho-nuoc-ngot-trong-long-thanh-pho-bien-ho-vinhomes-ocean-park-535001.html"
+  },
+  "water_colour": {
+   "value": null,
+   "label": "unknown",
+   "source": null,
+   "note": "not stated; natural fresh water with fish, so not turquoise"
+  }
+ },
+ "other_water": {
+  "value": {
+   "San Ho lake (river-like, winding)": 7.48,
+   "VinUni lake": 8.81
+  },
+  "label": "measured",
+  "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)",
+  "note": "hectares; San Ho lake also has a 1.81 ha sand strip, mean 20 m wide"
+ },
+ "speed_general": {
+  "value": null,
+  "label": "unknown",
+  "source": null,
+  "note": "Development-wide limit not published; use the OSM tags given per street (30, 40, 50)."
+ }
+}
