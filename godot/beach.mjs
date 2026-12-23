@@ -4,6 +4,7 @@ import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { measuredCoast } from './coast.mjs'
 import chapter from '../src/builder/malibu.json' with { type: 'json' }
 const server = await createServer({
   server: { hmr: false, host: '127.0.0.1' },
@@ -18,6 +19,7 @@ try {
   })
   const page = await browser.newPage()
   page.on('pageerror', console.error)
+  await measuredCoast(page)
   await page.route('**/src/play.js*', async (r) => {
     const response = await r.fetch()
     const body = (await response.text()).replace(
@@ -62,7 +64,7 @@ try {
       [start, end],
     )
     if (
-      !values.some((v) => v < -1000 && v > -5000) ||
+      !values.some((v) => v < -4000 && v > -8000) ||
       !values.every((v) => v >= -32768 && v <= 32767)
     )
       throw Error('Invalid beach ' + start)

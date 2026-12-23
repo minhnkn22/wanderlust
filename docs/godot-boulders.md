@@ -6,8 +6,9 @@ beside it, and the point at the far end of Carbon Beach. 20 of the 23 reefs lay 
 
 ![Before, left, and after](../records/runs/engines/boulders/places.webp)
 
-Now 675 stones lie in their real places at their measured size and direction, as five scanned boulders. A laser survey found 727 and an aerial photograph nine more. 61 of them
-are left out, because they would rise less than 10 cm over the game's still water or not at all: 59 of them lie under it. [Evidence](../records/runs/engines/boulders/README.md).
+Now 734 stones lie in their real places at their measured size and direction, as five scanned boulders. A laser survey found 727 and an aerial photograph nine more. Two of them
+are left out, because they would rise less than 10 cm over still water or not at all. [Evidence](../records/runs/engines/boulders/README.md). It was 675 until the beach under them
+got its [real heights](godot-coast-heights.md) later the same day, and the pictures here are from before that.
 
 | Part | Where | |
 | --- | --- | --- |
@@ -23,9 +24,7 @@ are left out, because they would rise less than 10 cm over the game's still wate
   beside them, 0.7, and its spread, from the aerial photograph.
 - **Read off the photograph:** nine rocks in the water off the point, which the laser did not see. How far they stand out of it is a guess, and they go down to the game's bed.
 - **Stand-in:** the scans are from South Africa. Their grain stays, their rust is toned down.
-- **Not so:** the real bank falls 4 m from the lot to the sand. The game's whole coast lies 2.3 m above its sea, so the bank is lower here and its stones lie flatter. The lot behind it is
-  sand here. The sand beside the pier lies at the waterline in the survey and 1.5 m below it
-  in the game, whose bed is invented. So the water covers 41 of the 43 single stones there and 20 of the 29 at the point. They come back by themselves once the beach is measured too.
+- **Not so:** the lot behind the bank is sand here.
 
 Both places can be seen from the road and the pier. Nobody can walk there, so the stones stop no one. `solids` has what is needed when that changes.
 

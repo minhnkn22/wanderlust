@@ -5,8 +5,9 @@ import { join } from 'node:path'
 import { deflateSync, inflateSync } from 'node:zlib'
 import { coastalSky } from './coastalSky.mjs'
 import { coastalDepth, rangeShader } from './coastalDepth.mjs'
+import { beachShader, bed, shore, tideShader } from './coast.mjs'
 import { along } from '../src/drivePath.js'
-import { seaPhase, limitedWave, ramp } from '../src/swell.js'
+import { seaPhase, limitedWave } from '../src/swell.js'
 import { marineClimate } from '../src/seaField.js'
 import { bakeSurvey } from './foundation/orthophoto.mjs'
 import { sourceBytes } from './foundation/sources.mjs'
@@ -136,8 +137,8 @@ const float fineWater = 1.;
 const vec4 shore = vec4(0.,0.,0.,1.);
 const vec4 wader = vec4(0.);
 float beachWeight(vec2 p) { return 0.; }
-${section('tide', 'uniform sampler2D tidalMap;')}
-${section('tide', 'uniform sampler2D beachMap;')}
+${tideShader(section('tide', 'uniform sampler2D tidalMap;'))}
+${beachShader(section('tide', 'uniform sampler2D beachMap;'))}
 ${seaPhase}
 ${limitedWave}
 ${section('breakers', 'const swashShader = `')}
@@ -156,6 +157,11 @@ void vertex() {
    w = (MODEL_MATRIX * vec4(VERTEX,1.)).xyz + origin;
    float q = shoreline(w.xz,0.);
    crestHeight = smoothstep(-10.,-4.,q)*safeSurge(w.y, waveHeight(w.xz,q,time,seaWind));
+   // Beyond the wash a trough takes less than half of the water's depth.
+   // The surveyed bed is shallower there than the waves were drawn for, and
+   // they would lay it bare in patches.
+   float trough = mix(1.,.45*max(.05,w.y-beachFloor(w.xz)),smoothstep(0.,4.,q));
+   if (crestHeight < 0.) crestHeight = -trough*(1.-exp(crestHeight/trough));
    VERTEX.y += crestHeight;
    w.y += crestHeight;
    waterLocal = VERTEX;
@@ -192,15 +198,7 @@ function field(name, size) {
   if (bytes.length !== size) throw Error('Unexpected dimensions for ' + name)
   return bytes
 }
-const tide = field('tide', 1621 * 471)
 const horizon = field('horizon', 1536 * 71 * 4)
-// Byte-for-byte quantisation and diagonal convention from src/tide.js.
-const bed = tide.map((value, n) => {
-  const x = (n % 1621) * 4 - 19000
-  const z = Math.floor(n / 1621) * 4 - 3980
-  const q = value - 127 + 0.62 * Math.cos(z * 0.52 + x * 0.45)
-  return Math.round(255 * ramp(-16, 10, q))
-})
 
 const climate = marineClimate(profile)
 const survey = Array.from({ length: 71 }, (_, i) => 13700 + i * 100)
@@ -218,7 +216,7 @@ function append(bytes) {
 append(Buffer.from(JSON.stringify({ latitude: region.tie[1], stations })))
 append(Buffer.from(sky))
 append(Buffer.from(water))
-append(tide)
+append(shore)
 append(bed)
 append(horizon)
 // PAC1 texture slots must stay in their established order.
@@ -265,7 +263,7 @@ if (project) {
     ),
     TERRAIN: terrainRelief(section),
     WAVES: [
-      section('tide', 'uniform sampler2D tidalMap;'),
+      tideShader(section('tide', 'uniform sampler2D tidalMap;')),
       seaPhase,
       limitedWave,
       swash,

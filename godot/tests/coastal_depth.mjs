@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { inflateSync } from 'node:zlib'
+import { bed, shore } from '../coast.mjs'
 import { along } from '../../src/drivePath.js'
 import { rangeGrid, rangePatch } from '../../src/rangeGrid.js'
 import { roadGrid } from '../../src/roadSurvey.js'
@@ -34,9 +35,12 @@ function array(Type) {
 }
 const asset = (name) => inflateSync(readFileSync('src/assets/' + name + '.bin'))
 for (let i = 0; i < 3; i++) chunk() // metadata, sky, water
-assert.deepEqual(chunk(), asset('tide'))
-chunk() // bed
-assert.deepEqual(chunk(), asset('horizon'))
+// Never deepEqual on whole maps. When they differ it writes out every byte of
+// both, which took 11 GB and the computer with it.
+const same = (bytes, name) => assert(chunk().equals(bytes), name + ' is not what was packed')
+same(shore, 'The distance to the water')
+same(bed, 'The bed')
+same(asset('horizon'), 'The horizon')
 for (let i = 0; i < 7; i++) chunk() // panoramas, ripples and bottom
 const shader = chunk().toString()
 const browser = readFileSync('src/rangeScene.js', 'utf8')

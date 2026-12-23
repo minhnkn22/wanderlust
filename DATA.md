@@ -245,6 +245,8 @@ The USGS 3D Elevation Program [Los Angeles B23 LiDAR](https://s3-us-west-2.amazo
 
 The same survey gave the places and sizes of the native game's boulders in `godot/regions/malibu_boulders`, by Atum World's `tools/measuring`. Their outlines, nine rocks in the water and the tone of the stones were read off [USGS NAIP Plus](https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer) imagery. Both are US public data.
 
+The native game's beach heights, waterline and seabed in `godot/regions/malibu_coast` derive from the United States Geological Survey's [Coastal National Elevation Database](https://www.usgs.gov/special-topics/coastal-national-elevation-database-applications-project), Southern California, 1930 to 2014, one metre, public domain, read from [NOAA's copy](https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/CA_Southern_CoNED_DEM_2016_8658/index.html). Heights on land are scaled to the game's flat road. See [the notes](docs/godot-coast-heights.md).
+
 © OpenStreetMap contributors via OpenFreeMap and OpenMapTiles. The local correction of the Pacific Coast Highway route, shoreline distance field, pier placement and the updated building records are offered under ODbL 1.0. The Malibu data link includes the revised road line and building records. Source and packed data include the shore field and processing scripts. Road grade, access, shop locations, façades, piers and foliage have been adapted for gameplay. Most physical materials are generic reference assets.
 
 Additional Poly Haven assets under [CC0](https://polyhaven.com/license), resampled, baked and compressed for browser use

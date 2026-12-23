@@ -1,4 +1,16 @@
 # Wanderlust development log
+## The coast's real heights · 24 December 2026
+
+Branch feat/real-heights. The coast's plan was surveyed and its heights were drawn: the road stood 2.3 m over the sea instead of 5.2 and the sand ran out to an invented bed. Now [the beach, the waterline and the seabed](docs/godot-coast-heights.md) come from a public model of land and sea. The pier has legs, the bank beside it is a bank, and 59 drowned boulders are back. [Evidence](records/runs/engines/heights/README.md).
+
+Reused: the browser game's own code for sand and sea, fed with other heights on its way into the native bake, and the engine's boulders and shore, which followed by themselves. New in Atum World: `tools/measuring/ground.py`, which reads land and seabed out of a published model onto any place's grid. Left here: the grid, how the real heights fit a flat road, and one file with the sea's height, which three scripts used to hold each for itself. Left alone: the browser game's coast.
+
+Faults found by looking: umbrellas hung in the air, because the browser game puts them down only when somebody comes near and nobody walks in a bake. They had hung there before, unnoticed. Wave troughs drawn for a steeper bed laid the real one bare.
+
+Fault of my own: a test that still expected the old coast wrote out the difference of two large maps, took 11 GB four times over and restarted the Mac. Nothing was lost. Maps are compared without that now, and the local runner stops its tests when memory runs low.
+
+Next here: the parking lot behind the bank, then sand ripples and dune grass that look too regular up close.
+
 ## Boulders where they really lie · 24 December 2026
 
 Branch feat/boulders. One stretched scan of a reef lay every sixty metres along the water. An aerial photograph showed clean sand there, and a bank of boulders beside the pier that the game did not have. Now [675 stones](docs/godot-boulders.md) lie in their real places, all but nine of them measured by a public laser survey. [Evidence](records/runs/engines/boulders/README.md).

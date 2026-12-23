@@ -1,5 +1,6 @@
 // The source checkout stays clean. The browser and standalone game in dist
 // are never touched by this optional native target.
+import { coast } from './coast.mjs'
 import {
   mkdirSync,
   cpSync,
@@ -60,6 +61,11 @@ const world = JSON.parse(readFileSync(join(cache, 'world.json')))
 assert(world.excludesPortraits, 'Rebuild scenery without MALIBU_CACHE to remove static portrait parts')
 assert(world.excludesForecourt, 'Scenery cache still holds the box pumps and chargers. Rebuild without MALIBU_CACHE.')
 assert(world.excludesReefs, 'Scenery cache still holds the stretched reefs. Rebuild without MALIBU_CACHE.')
+assert(world.measuredCoast, 'Scenery cache still holds the drawn beach. Rebuild without MALIBU_CACHE.')
+assert(
+  readFileSync('godot/malibu/sea.gd', 'utf8').includes('const LEVEL := ' + coast.sea + '\n'),
+  'malibu/sea.gd and the measured coast disagree about the sea',
+)
 assert.deepEqual(world.origin, [-15000, 0, -3000])
 // The measured car would be drawn inside the browser's.
 assert(

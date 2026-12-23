@@ -301,6 +301,15 @@ export async function bake() {
           continue
       }
       seen.add(k)
+      // Umbrellas stand on the sand and get their towels when somebody comes
+      // near. Nobody walks here, so visit each.
+      for (const fit of c.userData.canopies || []) {
+        const cell = [fit.at.x, fit.at.z].map((v) => Math.floor(v / 160))
+        if (!world.exportTiles.has(cell.join(':')))
+          throw Error('No sand yet under an umbrella of ' + k)
+        fit(fit.at, world.height)
+      }
+      c.updateMatrixWorld(true)
       await exportGroup(k.replace(':', '_'), c, local)
     }
     await save(

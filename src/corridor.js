@@ -321,7 +321,7 @@ export function landmarks(group, start, length, along) {
       if (o.type === 'parasol') {
         const beach = (group.userData.canopies ??= [])
         let dressed = false
-        beach.push((p, height) => {
+        const fit = (p, height) => {
           const dist = Math.hypot(p.x - g.position.x, p.z - g.position.z)
           g.visible = dist < 120
           if (!g.visible || dressed) return
@@ -330,7 +330,9 @@ export function landmarks(group, start, length, along) {
             dressSand(g, o, height)
             dressed = true
           }
-        })
+        }
+        fit.at = g.position
+        beach.push(fit)
       }
       kits[o.type](g, m, o)
       m.mesh(g)

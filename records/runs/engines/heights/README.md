@@ -1,5 +1,9 @@
 # The coast's heights, survey against game
 
+What this led to is in [the notes](../../../../docs/godot-coast-heights.md).
+
+## Before
+
 24 December 2026. Metres above the sea. The survey is the USGS one of 2023, whose points on water lie at 1.0 to 1.2 m. The game's still water is at -2.4.
 
 | At x | Road or lot, survey | Road or lot, game | Waterline at z, survey | Waterline at z, game |
@@ -12,3 +16,28 @@
 
 So the plan is right within about ten metres and the heights are not. Beside the pier the real lot ends in a bank that falls 4 m within 8 to 12 m, and the sand below it runs out gently.
 The game falls evenly to a flat bed 1.5 m under the water. `profile.gd` prints the game's side of it from a built project.
+
+## After
+
+![Before, left, and after](views.webp)
+
+Same cameras, same hours. `godot/tests/heights_views.gd` takes them, from the road, from the pier and from eyes 1.65 m over the sand wherever that lies.
+
+| Look at | Before | After |
+| --- | --- | --- |
+| The real road over the sea, along the playable coast | | 4.3 to 7.8 m, 5.2 on average |
+| The game's road over the sea | 2.3 m | 5.2 m |
+| Beach at station 15380, metres over the sea at 32, 40, 48, 56 and 64 m from the road | not kept | 4.6, 3.7, 2.7, 1.4, 0.5 |
+| Boulders in the open, of 736 | 675 | 734 |
+
+Putting the umbrellas on the sand with their towels added 0.7 MB to the 472 MB of the built game.
+
+All 15 fixed views: the road, the car, the cafe and the forecourt differ by 0.14 of 255 or less. Carbon Beach, the pier, its bench and the rain over the sea changed, as they should.
+The native suite, the map test on the packed data and the browser game's tests pass.
+
+**Not measured:** the cost of a frame. The water, the ground and the stones draw the same triangles as before but for 59 more stones and the towels. Nothing here was tried on the MacBook.
+
+## A crash on the way
+
+`coastal_depth.mjs` still expected the old coast and compared two maps of 763,000 bytes with `assert.deepEqual`. When they differ, that writes out both, and took 11 GB in each of four
+parts run side by side. The Mac mini with 8 GB restarted. The test compares with `equals` now and holds the bed as well.

@@ -616,7 +616,9 @@ function* highway(i, group = new T.Group()) {
     yield
     if (start === Math.floor(pierStation / chunk) * chunk)
       yield* buildPier(group)
-    else if (start !== 16416) strand(group, start, along)
+    else if (start !== 16416) strand(group, start, along, (x, z) =>
+        sample(x, z, project(x, z, start + 113, 600)),
+      )
     if (malibu) dunes(start, along, m, shrubs)
   }
   if (streetPalms.length) {
