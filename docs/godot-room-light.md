@@ -11,7 +11,7 @@ Malibu adds one data record and a small adapter.
 | Layer | Where | What |
 | --- | --- | --- |
 | Shared engine | `environment/bounce.gd`, `room.gd` | Traced probes, lamps, adaptation |
-| Recipe | [`roadside_cafe.json`](../godot/regions/roadside_cafe.json) | Two boxes of air, 20 lamps, four ground colours, in the station's own frame |
+| Recipe | [`roadside_cafe.json`](../godot/regions/roadside_cafe.json) | Two boxes of air, 22 lamps, four ground colours, in the station's own frame |
 | Adapter | [`station_light.gd`](../godot/malibu/station_light.gd) | Stands the recipe at a station and supplies its baked meshes and mean colours |
 
 ## What changes in the game
@@ -27,6 +27,14 @@ Malibu adds one data record and a small adapter.
 - `--economy` and `--no-bounce` after the Godot argument separator keep the
   original two lamps and skip the room. A machine without a rendering device
   does the same.
+
+## The forecourt at night · 24 December 2026
+
+The canopy had three lit strips and one lamp, so its pumps stood in the dark. There is now a lamp under each strip, each 1.8 times as strong as the
+single one was. Lighting guides that quote the IES give 10 to 15 footcandles (about 110 to 160 lux) under a petrol station's canopy
+([BPA](https://bpa.gov/-/media/Aep/energy-efficiency/trade-ally-resources/trade-ally-network-nw/lighting-gas-station-led-retrofit.pdf)). At a Sunoco in Springfield
+[738 lux were measured](https://www.lrc.rpi.edu/programs/delta/pdf/DELTAsnpCanopy.pdf). So it should be about as bright out there as in the café. How bright it is
+here was judged by eye against the café beside it. The two lamps cost [0.4 ms](../records/runs/engines/forecourt/README.md#cost).
 
 ## Another building
 

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "repository": "https://github.com/anka-ventures-labs/atum-world",
-  "commit": "bea3e825410ef020f150982b3f5426ef04204f0e",
+  "commit": "f036b7426cca4c49fb7e959b02c8bab01ae5da12",
   "files": {
     "LICENSE": "693b30ae48cc496bb0aad257c682c837f78240f8cc145eae2d40f2b8d759d7a2",
     "architecture/README.md": "2d593d3f0dc3b3b43c9274bbcc13c77003d8f347d41879d0df9d75fdd6cc0a5a",
@@ -83,11 +83,13 @@
     "people/refine.gd": "289133cb00cb26ca87f590d7c5bde2235646393bda4893c42bb57522ccd6057a",
     "people/seated.gd": "125112af22b7eb80eab8e16ddffa6c79b0b2c60da1602f1240569895f732d375",
     "people/seated.gdshader": "896060ebafbaa48046534fe81a285e69ddf23243aea749da8fab22a186915d26",
-    "props/README.md": "812635219b6d77774e4e20442dacab96c2ef3ae9a4ea9955301ca336c2c40d87",
+    "props/README.md": "8b2c4da1f5fd0cf25a72f8716637d85feec5415a7f2ea64899d836d0bf7d69b3",
     "props/bench.gd": "ef8428a3fdf7d07507f09e175dde2a03029e9df4592485b720ff82b5e6848715",
     "props/bulkhead.gd": "e93d43f0fbec90295e215ad3e75bcd7810f3bcd84e9c345ad65c2bc192812540",
+    "props/cable.gd": "c0322e3c39ad3aa530d2f95cf94015e2ee89a09b6eadda544026392bdee5ef00",
     "props/carry.gd": "83a90ab2b2b29dfd9c1cd3e853e6cbb46f1a7607f3b4a5d6e96c2397ea337660",
     "props/finish.gdshader": "0fbfabb285a2633d7ecc64e23fb69d82d7976f5a5361630635256b74319db33c",
+    "props/fixture.gd": "bf64f87ec17a982a73ca52b07f00c55c3ecb793085331d23f22048d0b1052ff8",
     "props/gelcoat.gdshader": "dd814b5b6cc78768b1046a424919b1b2aa255816084b11b1157fb3bce4bb6653",
     "props/lamp_glass.gdshader": "5a6ae64989daeabac80492accb6e3c7c37aec880e1ded7984a0cd894b9ef5e35",
     "props/sailcloth.gdshader": "bbae09e2fdc33b327a01e816727c6cb1f7f3fb8daab5097b7453dde390370ce4",
@@ -126,8 +128,8 @@
     "vegetation/plant.gdshader": "d8bd885c59d928503c64747685302240fc5bba5d646a20975373566c5e5042b6",
     "vegetation/stand.gd": "ee1d0303e8040071231bf09567fe4313de30ceb9bac6c2f4a61c2ccbafa2623f",
     "vegetation/vegetation.gdshaderinc": "6d05a26119d9e2494c43b0e65a77b2472614abfa302b7c7309a7b31dc5c30b87",
-    "vehicles/README.md": "ddfc941c1e3bd88db5388f4d65dbf34b059abca8b580ee51644a362d74c78367",
-    "vehicles/bodywork.gd": "a286950df7db5772422997666adbad9aae26956388a8bee960412747718c5d46",
+    "vehicles/README.md": "bfb57e34aa0be13a76998c8f2957098cf1f29b83d165ca53e805637b8f7bd747",
+    "vehicles/bodywork.gd": "57268fb115f7ca1d248506fee4c48c62c210727c24c24ba17645732c9ef96007",
     "vehicles/cabin.gd": "1545b9e95f3c91289e79c7f1fa37c1af8e2be588ae5a297cae7c45030952f9d2",
     "vehicles/car.gd": "087991aaa442dc793b4576eb6955a1efb71b68b198c476815a15ac3915fcc520",
     "vehicles/chassis.gd": "73998947582ca84c52be6e7ad0547f5a05141a66040a759057d8f5d81b76c9ae",
@@ -143,6 +145,7 @@
     "vehicles/mirror.gdshader": "b72e5ed050cc488f90738f9acb7ed7386c2957d32425aae27c1505d29e17e46f",
     "vehicles/mirrors.gd": "829652d911f221c75d252d2c931640963ad3f2dfd8c7fa6729a32449fe016411",
     "vehicles/paint.gdshader": "46f420e2f8cc708a28a3d0e8da72688fe3a7eca7db3852f6814b879c32ebdc08",
+    "vehicles/print.gdshader": "c0ca416621fb201e0f6d4e4e45ffb9a4953aeb9e65d116f6f35b45759a8d05f9",
     "vehicles/surroundings.gd": "ef45abf21c2fa7c37eae217ac4484db443002b867cc4efef60f0dd998ada58bd",
     "vehicles/trim.gdshader": "b8968dee9f92876699b2749cd27c2ca962f8ef0b19a0a80a5e3e13996caff15f",
     "vehicles/upholstery.gdshader": "82bd70e6d8838994e0c46751f2c1a013dc83b0851751db218ba2bf37d2a54aee",
@@ -188,7 +191,7 @@
       "scans/linen.scan.bin": "13e0222b1dfbf23dc42371952c89eb44d2002edd0c195dca81642469a927550d",
       "scans/melange.scan.bin": "178d8ea0094fb95d7c52ddf9c71454b9d6a1e8310a877c7cb5c19ceb2dcefd64",
       "scans/suede.scan.bin": "8863735768f1d6d2af4e1377ea5a27ce6c919416d80a1428a9cf40a5cebdd242",
-      "sheet.json": "6623d6043711ff01bc65be6a34cc601d4421fa3b271846f5b453ebb296211443"
+      "sheet.json": "7bf5ba767b30e13b9e1a5e1a328b28b801a460fbdbde3056eb3701b6787f36d9"
     },
     "assets/cars/defender_110": {
       "CREDITS.md": "df003ad95ed7b191dc44d22669c5151170fb54bdcede56288c78b217b77af109",
@@ -219,6 +222,21 @@
       "README.md": "64461b67829a1e9adbd99050ae43a1e56a3f1114ca711942018503bf1d2dc3d1",
       "body.glb.bin": "dddebc0d33c704009f6a2862970238768c6745d030283833968d385b8f6259c5",
       "sheet.json": "9bd8551264bd03666685f5d605591214290cd2e19901d7e901fcddf9ebdbb8d8"
+    },
+    "assets/forecourt/charging_post": {
+      "CREDITS.md": "5e09fa93ca9317035450e12fbdce9ba9ac709428875f6329417e567a3383147a",
+      "README.md": "59069347d801172456268338d6f386cccae7f99ebb106d8623fcdd41a01592f0",
+      "body.glb.bin": "72f1008f18253b0d292444c69807f48856b216a99613cc5e691dca95e8170dd1",
+      "sheet.json": "46622c2f4599c80a508a45f8efc4ff98e12ffc5982272d968f145bf5dee99968"
+    },
+    "assets/forecourt/fuel_dispenser": {
+      "CREDITS.md": "d60d48a1ac289de0c3a60a2eef1042cecf55e0b70ccc9cb00be6679567933af2",
+      "README.md": "56d05fa3592c7b253f16ea43f3d12a5db183394809355eaaaaec5c4a59c57b09",
+      "body.glb.bin": "0650a4341c7e2c46861d61beb2e98a79f43e97457c090d91ca4c93da170178cd",
+      "crown.webp.bin": "1bc0e60826124357ab5dde71917ac406abe9a6d1d90a95af6e0bc49ff8af2fae",
+      "face.webp.bin": "cadc722f089b3409f0a20231a01e27ad37e4e4eb327b5d68eeafdf008408ce97",
+      "panel.webp.bin": "6b997619bc96e1b8df05ab510b84d749be39725098383fa2f519daa15574e7b3",
+      "sheet.json": "2ac6164df4cafefd9ae5f99b69b02a2056140cb459bb752866040b71bdfa36e8"
     },
     "assets/people/rocketbox": {
       "CREDITS.md": "739fdea69724ee79556794a12c361c8a8f38a7a1d8d99f85727ed4166f31fd18",

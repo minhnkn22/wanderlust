@@ -11,6 +11,7 @@ import {
 } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
+import { parts } from '../engine.mjs'
 const root = mkdtempSync(join(tmpdir(), 'anka-pin-'))
 const git = (...args) =>
   execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' }).trim()
@@ -33,9 +34,10 @@ try {
   mkdirSync(join(tree, 'lab'), { recursive: true })
   writeFileSync(join(tree, 'LICENSE'), 'fixture')
   writeFileSync(join(tree, 'lab/frame.gd'), 'extends RefCounted')
-  const car = join(root, 'assets/cars/model_y')
-  mkdirSync(car, { recursive: true })
-  writeFileSync(join(car, 'sheet.json'), '{}')
+  for (const part of Object.keys(parts).filter((p) => p.startsWith('assets/'))) {
+    mkdirSync(join(root, part), { recursive: true })
+    writeFileSync(join(root, part, 'sheet.json'), '{}')
+  }
   writeFileSync(join(root, 'README.md'), 'Offline importer fixture')
   git('add', 'addons', 'assets', 'README.md')
   git(

@@ -146,6 +146,19 @@ for (const { car, driver } of JSON.parse(readFileSync('godot/regions/malibu_traf
   for (const file of ['person.glb.bin', 'person.webp.bin'])
     copyFileSync(join('godot/drivers', driver, file), join(data, 'drivers', driver, file))
 }
+// The pumps and charging posts, by godot/regions/malibu_forecourt. A pump there shows that place's own pictures.
+const forecourt = JSON.parse(readFileSync('godot/regions/malibu_forecourt/forecourt.json'))
+mkdirSync(join(data, 'forecourt'), { recursive: true })
+copyFileSync('godot/regions/malibu_forecourt/forecourt.json', join(data, 'forecourt/forecourt.json'))
+const fixtures = [...new Set(forecourt.things.map((row) => row.kind))]
+for (const [from, to] of [
+  ...fixtures.map((kind) => ['godot/fixtures/' + kind, kind]),
+  ...Object.keys(forecourt.pictures).map((id) => ['godot/regions/malibu_forecourt/' + id, id]),
+]) {
+  mkdirSync(join(data, 'forecourt', to), { recursive: true })
+  for (const file of readdirSync(from))
+    if (!file.endsWith('.md')) copyFileSync(join(from, file), join(data, 'forecourt', to, file))
+}
 for (const file of ['plates.json', 'plates.png.bin'])
   copyFileSync(join('godot/regions/malibu_plates', file), join(data, file))
 copyFileSync('godot/regions/malibu_plate.png', join(data, 'plate.png.bin'))
@@ -193,6 +206,7 @@ const notices = [
   'DATA.md',
   ...[...new Set(roadCars)].map((car) => `godot/vehicles/${car}/CREDITS.md`),
   'godot/drivers/CREDITS.md',
+  ...fixtures.map((kind) => `godot/fixtures/${kind}/CREDITS.md`),
   'godot/malibu/addons/anka_world/LICENSE',
   'src/assets/rocketbox/LICENSE.md',
   'node_modules/three/LICENSE',

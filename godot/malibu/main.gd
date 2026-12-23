@@ -25,6 +25,7 @@ const Surroundings := preload("res://addons/anka_world/vehicles/surroundings.gd"
 # What the paint mirrors. Absent in the lighter tier, which keeps the sky.
 var surroundings: ReflectionProbe
 var apartment := preload("home_view.gd").new()
+var forecourt := preload("forecourt.gd").new()
 # Pier benches, lamps and boats. Absent in builds without their data.
 var waterfront
 var tracks := preload("sand_tracks.gd").new()
@@ -82,6 +83,8 @@ func _ready():
 		waterfront.setup(scenery, game.road)
 	add_child(music)
 	scenery.station_lighting()
+	add_child(forecourt)
+	forecourt.setup(scenery, scenery.world.stations)
 	add_child(apartment)
 	apartment.setup(game.road.home)
 	# Below the display, so the notice stays readable in the dark.
@@ -168,7 +171,8 @@ func sync_world(dt,instant):
 	# Nothing has driven while the picture jumps, and after a long frame the game goes on by MAX_FRAME at most.
 	road_cars.show_rows(on_the_road(), 0.0 if cut else minf(dt, game.MAX_FRAME), dt, game.camera, {"daylight": pacific.daylight, "rain": game.rain})
 	veil.color.a = smoothstep(0.0, 1.0, maxf(game.recovery.veil, opening))
-	lead.update_lead(game)
+	lead.update_lead(game, scenery.bodywork.sheet.port, forecourt, dt, cut)
+	forecourt.sync(scenery.night, game.rain, lead.post)
 	pacific.sound.shelter = game.road.shelter.amount(eye)
 	pacific.sound.cabin = in_cabin
 	pacific.room(in_cabin)

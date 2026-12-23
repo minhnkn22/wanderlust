@@ -1,4 +1,12 @@
 # Wanderlust · Project state
+## Real pumps and charging posts · 24 December 2026
+
+Branch feat/forecourt, with Atum World's branch of the same name. The Moonbucks forecourt has [a petrol pump and a charging post built from measures of photographs](docs/godot-forecourt.md), a cable that hangs and lies, and light under its canopy. Any place gets them from the shared assets. [Evidence](records/runs/engines/forecourt/README.md).
+
+Native scenery has to be baked again once: a `MALIBU_CACHE` from before this day still holds the boxes.
+
+Next: scanned boulders on the beach, then the flaws listed under [the car](docs/godot-car.md#still-wrong), mouths and expression, and the remaining browser activities. The app on the MacBook is still 0.4.0, without the real cars, their drivers and this.
+
 ## People at the wheel · 24 December 2026
 
 Branch feat/driver-fit. The engine's part landed as Atum World #30. [Nine people drive the other cars](docs/godot-traffic.md#people-at-the-wheel--24-december-2026), and one sees them through clear glass. Any place gets
