@@ -1,17 +1,17 @@
 15 before 15 after
 15444-14-normal-driver 0.40 of 255 on average, 0.61% of points by more than 24
-15444-14-normal-walk 9.02 of 255 on average, 11.91% of points by more than 24
-15444-21-normal-driver 2.47 of 255 on average, 3.55% of points by more than 24
-15444-21-normal-walk 41.92 of 255 on average, 68.22% of points by more than 24
-bench          0.15 of 255 on average, 0.04% of points by more than 24
+15444-14-normal-walk 9.07 of 255 on average, 11.96% of points by more than 24
+15444-21-normal-driver 2.48 of 255 on average, 3.55% of points by more than 24
+15444-21-normal-walk 41.96 of 255 on average, 68.23% of points by more than 24
+bench          0.05 of 255 on average, 0.00% of points by more than 24
 boardwalk      0.00 of 255 on average, 0.00% of points by more than 24
-carbon         0.51 of 255 on average, 0.13% of points by more than 24
-charger        14.71 of 255 on average, 16.61% of points by more than 24
+carbon         1.02 of 255 on average, 0.54% of points by more than 24
+charger        14.74 of 255 on average, 16.74% of points by more than 24
 coast          0.00 of 255 on average, 0.00% of points by more than 24
 forecourt      0.29 of 255 on average, 0.43% of points by more than 24
-front          6.50 of 255 on average, 7.73% of points by more than 24
+front          6.50 of 255 on average, 7.74% of points by more than 24
 inside         0.16 of 255 on average, 0.00% of points by more than 24
-pier           0.27 of 255 on average, 0.02% of points by more than 24
-rain           0.02 of 255 on average, 0.02% of points by more than 24
-wheel          3.13 of 255 on average, 4.62% of points by more than 24
+pier           0.24 of 255 on average, 0.01% of points by more than 24
+rain           0.13 of 255 on average, 0.17% of points by more than 24
+wheel          3.17 of 255 on average, 4.63% of points by more than 24
 

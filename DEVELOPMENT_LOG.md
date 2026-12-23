@@ -9,6 +9,8 @@ A free model of a pump served for reading depths, which photographs from the fro
 
 Faults found by looking: a guess held as a measure had bent two solved cameras, and the post's arch with them. Thinning gave up the narrow dark rows along gaps, which put streaks across white paint. The plug stood 10 cm off the car, because the port's place came from the browser's car. The engine's tests hold the first two, this game's `forecourt` test the rest. `npm test` had stopped at its second step since the road cars, because the importer's test knew one asset only. It now reads the importer's own list.
 
+An independent review found eight things, all fixed. A nose-in car had the cable under it. A scenery cache from before would have put the boxes inside the new pumps without a word, so the build refuses one now. In the engine, fine steps could be stepped over, a finish of one triangle crashed the shading, photographs of another size came out wrong as drawings, and the READMEs promised more precision than the measures have. This game's test compared the plug with the same numbers that place it. It now looks at the body that is drawn, parks the car at ten places and angles, and stands a second station.
+
 ## People at the wheel · 24 December 2026
 
 Branch feat/driver-fit. The real cars had dark glass and nobody in them. Now nine Rocketbox people drive them. [What changed](docs/godot-traffic.md#people-at-the-wheel--24-december-2026), [evidence](records/runs/engines/drivers/README.md).

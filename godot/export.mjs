@@ -90,6 +90,7 @@ try {
   // The browser's box pumps and chargers. The native game stands Atum World's
   // own there (godot/malibu/forecourt.gd). Islands, bollards and the canopy
   // stay, and the chargers' plinths are cut down to the height of a kerb.
+  const cleared = new Set()
   const without = (path, spans) =>
     page.route(path, async (r) => {
       const res = await r.fetch()
@@ -102,6 +103,7 @@ try {
         source = source.slice(0, start) + instead + source.slice(end)
       }
       await r.fulfill({ response: res, body: source })
+      cleared.add(path)
     })
   await without('**/src/roadside.js*', [
     [
@@ -122,6 +124,13 @@ try {
     await (await import('/malibu-export.js')).bake()
   })
   if (errors.length) throw Error(errors.join('\n'))
+  if (cleared.size !== 2) throw Error('The box pumps are still in the scenery')
+  // build.mjs takes no scenery without this mark.
+  const world = JSON.parse(readFileSync(join(dir, 'world.json')))
+  writeFileSync(
+    join(dir, 'world.json'),
+    JSON.stringify({ ...world, excludesForecourt: true }),
+  )
   for (const file of [
     'coast_sand_02',
     'rocky_terrain_02',

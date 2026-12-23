@@ -1,7 +1,7 @@
 # Wanderlust · Project state
 ## Real pumps and charging posts · 24 December 2026
 
-Branch feat/forecourt, with Atum World's branch of the same name. The Moonbucks forecourt has [a petrol pump and a charging post built from measures of photographs](docs/godot-forecourt.md), a cable that hangs and lies, and light under its canopy. Any place gets them from the shared assets. [Evidence](records/runs/engines/forecourt/README.md).
+Branch feat/forecourt. The engine's part landed as Atum World #31. The Moonbucks forecourt has [a petrol pump and a charging post built from measures of photographs](docs/godot-forecourt.md), a cable that hangs and lies, and light under its canopy. Any place gets them from the shared assets. [Evidence](records/runs/engines/forecourt/README.md).
 
 Native scenery has to be baked again once: a `MALIBU_CACHE` from before this day still holds the boxes.
 

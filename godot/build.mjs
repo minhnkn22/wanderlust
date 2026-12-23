@@ -58,6 +58,7 @@ for (const row of JSON.parse(readFileSync(join(cache, 'beaches.json')))) {
 }
 const world = JSON.parse(readFileSync(join(cache, 'world.json')))
 assert(world.excludesPortraits, 'Rebuild scenery without MALIBU_CACHE to remove static portrait parts')
+assert(world.excludesForecourt, 'Scenery cache still holds the box pumps and chargers. Rebuild without MALIBU_CACHE.')
 assert.deepEqual(world.origin, [-15000, 0, -3000])
 // The measured car would be drawn inside the browser's.
 assert(

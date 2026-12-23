@@ -17,23 +17,24 @@ func _ready():
 
 
 # `cut`: the picture jumps, so the cable is at rest already.
-# `port` is that of the car's sheet.
-func update_lead(g, port: Dictionary, forecourt, dt: float, cut := false):
+# `sheet` is the car's.
+func update_lead(g, sheet: Dictionary, forecourt, dt: float, cut := false):
 	visible = g.charging
 	if not visible:
 		post = null
 		_pose = Transform3D.IDENTITY
 		return
 	var car: Transform3D = g.car.transform
+	var port: Dictionary = sheet.port
 	post = forecourt.post(car * _vector(port.at))
 	if car != _pose:
 		_pose = car
-		_lay(car, _vector(port.at), _vector(port.out).normalized(), float(g.route.vehicle.rear), forecourt)
+		_lay(car, _vector(port.at), _vector(port.out).normalized(), Vector2(sheet.size[1], sheet.size[0]) * 0.5, forecourt)
 	if cut: cable.settle()
 	else: cable.advance(dt)
 
 
-func _lay(car: Transform3D, port: Vector3, out: Vector3, rear: float, forecourt) -> void:
+func _lay(car: Transform3D, port: Vector3, out: Vector3, half: Vector2, forecourt) -> void:
 	var side := signf(port.x)
 	_dress(car, port - out * IN, out)
 	var grip: Vector3 = plug.transform * post.spot("grip")
@@ -41,12 +42,11 @@ func _lay(car: Transform3D, port: Vector3, out: Vector3, rear: float, forecourt)
 	var sill: Vector3 = post.point("sill")
 	var ahead: Vector3 = -post.basis.z
 	var way := [from, from + Vector3.DOWN * 0.12, sill + Vector3.UP * 0.06, sill + ahead * 0.3 + Vector3.DOWN * 0.25]
-	var start: Vector3 = car.affine_inverse() * from
-	# Behind the car, not under it.
-	if start.x * side < 1.14:
-		way.append(car * Vector3(start.x * 0.45, 0.05, rear))
-		way.append(car * Vector3(1.3 * side, 0.05, rear - 0.1))
-	way.append(car * Vector3(1.5 * side, 0.1, port.z + 0.1))
+	var start: Vector3 = car.affine_inverse() * way[-1]
+	# Round the car and not under it, however it stands to the post.
+	var room := Rect2(-half.x, -half.y, half.x * 2.0, half.y * 2.0).grow(0.22)
+	for at in Cable.around(Vector2(start.x, start.z), Vector2(room.end.x * side + 0.3 * side, port.z + 0.1), room).slice(1):
+		way.append(car * Vector3(at.x, 0.05, at.y))
 	way.append(grip + car.basis * Vector3(0.12 * side, -0.16, 0.0))
 	way.append(grip)
 	cable.material_override = post.body.finishes.rubber
