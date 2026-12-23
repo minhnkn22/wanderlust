@@ -81,6 +81,7 @@ try {
   const tests = [
     ['vehicle_lights'],
     ['road_cars', '--capture-trial'],
+    ['forecourt', '--capture-trial'],
     ['openings'],
     ['anka_architecture'],
     ['buildings', '--expect-records'],
@@ -164,7 +165,7 @@ try {
   const only = process.argv.includes('--only') && process.argv[process.argv.indexOf('--only') + 1]
   assert(!only || tests.some(([name]) => name === only), 'No test named ' + only)
   // These open the whole place, which the light copy above leaves out.
-  const whole = ['mirror_glass', 'road_cars']
+  const whole = ['mirror_glass', 'road_cars', 'forecourt']
   // One failure must not hide the next.
   const failed = []
   for (const row of tests) {

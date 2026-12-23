@@ -60,6 +60,11 @@ func add_mesh(mesh: Mesh, at: Transform3D, spec: Dictionary, material: Material)
 	for room in rooms: room.add_mesh(mesh, at, _albedo(spec, material), tinted)
 
 
+## Something that stands there and is not part of the baked scenery, as a plain box.
+func add_box(box: BoxMesh, at: Transform3D, albedo: Color) -> void:
+	for room in rooms: room.add_mesh(box, at, albedo)
+
+
 ## The browser game draws every sign unlit, because it has no light indoors.
 ## Inside a room that has some, a printed board or mural is lit like a wall.
 func printed(mesh: Mesh, at: Transform3D, spec: Dictionary) -> bool:

@@ -507,6 +507,14 @@ func survey(root: Node3D, node: MeshInstance3D):
 		if station_light.printed(node.mesh, at, spec): printed[mat.resource_name] = true
 	if flora: flora.add_mesh(node.mesh, at, kind, spec.kind == "terrain")
 
+# Something solid that is not baked scenery shades the ground and holds back light as if it were.
+func stand(box: AABB, at: Transform3D, albedo: Color):
+	var mesh := BoxMesh.new()
+	mesh.size = box.size
+	at = at.translated_local(box.get_center())
+	if landscape: landscape.add_mesh(mesh, at, landscape.OBJECT)
+	if station_light: station_light.add_box(mesh, at, albedo)
+
 # cut hurries work that is otherwise spread thin.
 func environment_sync(camera: Camera3D, light, cut := true):
 	# The same share of the solar disc the light rig gives its sun.

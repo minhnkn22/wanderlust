@@ -16,7 +16,7 @@ import assert from 'node:assert/strict'
 
 const here = dirname(fileURLToPath(import.meta.url))
 // What the game takes from there, and where it lies here. Nothing under these is edited by hand.
-const parts = {
+export const parts = {
   'addons/anka_world': 'malibu/addons/anka_world',
   'assets/cars/model_y': 'vehicles/model_y',
   'assets/cars/defender_110': 'vehicles/defender_110',
@@ -24,6 +24,8 @@ const parts = {
   'assets/cars/volvo_s90': 'vehicles/volvo_s90',
   'assets/cars/vw_t1': 'vehicles/vw_t1',
   'assets/cars/wrangler_jk': 'vehicles/wrangler_jk',
+  'assets/forecourt/charging_post': 'fixtures/charging_post',
+  'assets/forecourt/fuel_dispenser': 'fixtures/fuel_dispenser',
   'assets/people/rocketbox': 'drivers',
 }
 const addon = 'addons/anka_world'

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "about": "What stands on the Moonbucks forecourt, in the station's own frame: metres, X inland, turn in degrees. The islands are baked scenery.",
+  "things": [
+    {"id": "charger-north", "kind": "charging_post", "at": [10.9, 0.214, -3.05], "turn": 90},
+    {"id": "charger-south", "kind": "charging_post", "at": [10.9, 0.214, 3.05], "turn": 90},
+    {"id": "pump-1", "kind": "fuel_dispenser", "at": [10.86, 0.234, -5.8], "turn": 90, "without": ["lead-back"], "pictures": "pump-1"},
+    {"id": "pump-2", "kind": "fuel_dispenser", "at": [10.86, 0.234, 5.8], "turn": 90, "without": ["lead-back"], "pictures": "pump-2"}
+  ],
+  "pictures": {
+    "pump-1": {"number": "1", "grades": [["87", "Regular", 4.79], ["89", "Plus", 4.99], ["91", "Premium", 5.19]], "sale": 38.32, "ink": "#046142", "paper": "#fff6de", "name": "MOONBUCKS"},
+    "pump-2": {"number": "2", "grades": [["87", "Regular", 4.79], ["89", "Plus", 4.99], ["91", "Premium", 5.19]], "sale": 61.79, "ink": "#046142", "paper": "#fff6de", "name": "MOONBUCKS"}
+  }
+}
