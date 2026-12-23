@@ -245,18 +245,20 @@ export function station(group, position, angle, y = 0) {
   }
   for (let side of [-1, 1]) {
     m.box(9, 2.45, side * 12, 0.15, 5, 0.17, steel)
-    sign(
-      shop,
-      'EV   /   GAS   /   WC',
-      9,
-      4.08,
-      side * 12,
-      3.65,
-      0.72,
-      '#ba441a',
-      '#fff',
-      side > 0 ? 0 : Math.PI,
-    )
+    // Lettered on both faces: it is read from the road and from the pumps.
+    for (const face of [0, 1])
+      sign(
+        shop,
+        'EV   /   GAS   /   WC',
+        9,
+        4.08,
+        side * 12 + (face ? -0.1 : 0.1),
+        3.65,
+        0.72,
+        '#ba441a',
+        '#fff',
+        face * Math.PI,
+      )
   }
   m.mesh(shop, stationFinish)
   bulbs.mesh(shop, new T.MeshBasicMaterial({ vertexColors: true }), false)

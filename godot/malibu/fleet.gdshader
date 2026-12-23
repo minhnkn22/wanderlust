@@ -24,6 +24,7 @@ void fragment() {
 		EMISSION = vec3(1.,.009,.004)*(.29+.68*lights.z+3.4*lights.y);
 	} else if (part == 6) {
 		ALBEDO *= .08;
-		if (lights.x*UV.y > .01) EMISSION = vec3(5.8,1.63,.01);
+		// Two flashes both sides.
+		if (lights.x*UV.y > .01 || (lights.x > 1.5 && abs(UV.y) > .01)) EMISSION = vec3(5.8,1.63,.01);
 	}
 }

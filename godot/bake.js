@@ -16,7 +16,6 @@ const images = new Map(),
   materials = new Map(),
   specs = {},
   parts = []
-const vehiclePaint = new WeakSet()
 const rig = {},
   stations = [],
   partsByName = new Map()
@@ -84,6 +83,11 @@ async function material(m, kind, vertex) {
     vertex,
     transparent: !!m.transparent,
     unlit: !!m.isMeshBasicMaterial,
+    // Lettering that would read backwards from behind.
+    front:
+      !!m.map &&
+      m.side === T.FrontSide &&
+      (!!m.isMeshBasicMaterial || !!m.userData.sign),
     // glTF has no blend mode. Night-only light spill must not import as paint.
     additive: m.blending === T.AdditiveBlending,
     emission: m.emissive?.getHexString() || '000000',
@@ -108,7 +112,7 @@ async function material(m, kind, vertex) {
     throw Error('Missing coastal rock scan on ' + mat.name)
   return mat
 }
-async function exportGroup(id, source, base, vehicle = false) {
+async function exportGroup(id, source, base, vehicle = false, keep = () => true) {
   const group = new T.Group(),
     items = []
   source.updateWorldMatrix(true, true)
@@ -118,7 +122,8 @@ async function exportGroup(id, source, base, vehicle = false) {
       !o.isSkinnedMesh &&
       !o.geometry.attributes.skinIndex &&
       !o.geometry.attributes.lid &&
-      o.material?.opacity > 0.035
+      o.material?.opacity > 0.035 &&
+      keep(o)
     )
       items.push(o)
   })
@@ -158,12 +163,6 @@ async function exportGroup(id, source, base, vehicle = false) {
                   : 'solid'
     const vertex = !!(m.vertexColors && g.attributes.color) && kind !== 'apron'
     const mat = await material(m, kind, vertex)
-    if (id === 'vehicle') {
-      // The glTF core cannot preserve the custom optical shaders.
-      const key = m.customProgramCacheKey()
-      specs[mat.name].coachwork =
-        vehiclePaint.has(m) ? 'lacquer' : ['windscreen', 'sideGlass'].includes(key) ? key : ''
-    }
     for (let j = 0; j < (o.isInstancedMesh ? o.count : 1); j++) {
       const transform = new T.Matrix4().multiplyMatrices(base, o.matrixWorld)
       if (o.isInstancedMesh) {
@@ -260,31 +259,17 @@ export async function bake() {
   const world = highwayWorld()
   const seen = new Set()
   const player = car(3, 0xf6f7f8)
-  vehiclePaint.add(player.coat)
-  player.update(false, 0, 0, {
-    driveGear: 'P',
-    tanks: [0, 0, 0, 78],
-    limit: 85,
-  })
-  for (const wheel of player.wheels)
-    tag(wheel, 'wheel', {
-      pivot: wheel.position.toArray(),
-      radius: wheel.userData.radius,
-    })
-  for (const door of player.spec.doors)
-    tag(player.root.getObjectByName(door.id), 'door', {
-      pivot: door.pivot,
-      angle: door.angle,
-    })
-  tag(player.root.getObjectByName('roof'), 'roof', {})
-  player.root.getObjectByName('cabin').traverse((o) => {
-    if (o.geometry?.type === 'TorusGeometry')
-      tag(o, 'steering', { pivot: o.position.toArray() })
-    if (o.material?.map?.image?.width === 480) tag(o, 'screen', {})
-  })
   const npc = streetCar(0, 0x385471)
   await pause(1200)
-  await exportGroup('vehicle', player.root, new T.Matrix4(), true)
+  // The car is the measured asset in godot/vehicles. Take only the contact
+  // shadows from the browser's: the drawn planes that lie flat.
+  await exportGroup(
+    'vehicle',
+    player.root,
+    new T.Matrix4(),
+    true,
+    (o) => o.material.map && o.rotation.x !== 0,
+  )
   await exportGroup('traffic', npc.root ?? npc, new T.Matrix4(), true)
   for (const station of [15444, 17698, 16500, 15100, 18000, 15950, 17100]) {
     const point = along(station)
@@ -339,26 +324,4 @@ export async function bake() {
     )
   }
   console.log('Malibu baked', parts.length, images.size)
-}
-
-// The production driver sees a separate high-detail cabin, not the exterior
-// Model Y's simplified dashboard. Keep its real local pivots and optics.
-export async function cockpit(inside) {
-  const { driverOptics } = await import('/src/cabinSystems.js')
-  const root = inside.root.children[0]
-  const base = inside.root.matrixWorld.clone().invert()
-  root.traverse((o) => {
-    if (
-      o.isGroup &&
-      Math.abs(o.position.x + 0.398) < 0.0001 &&
-      Math.abs(o.position.y - 1.031) < 0.0001
-    )
-      tag(o, 'steering', { pivot: o.position.toArray() })
-    const id = o.userData.control?.id
-    if (typeof id === 'string' && id.startsWith('mirror:'))
-      tag(o, 'mirror', { lens: driverOptics.mirrors[id.slice(7)] })
-    if (id === 'display') tag(o, 'display', {})
-  })
-  await exportGroup('cockpit', root, base, true)
-  await save('cabin.json', JSON.stringify({ specs, rig }))
 }

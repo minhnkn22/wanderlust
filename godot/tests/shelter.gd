@@ -25,14 +25,16 @@ func run():
 		assert(absf(level-site[2])<.001)
 		var at:Vector3=site[1]+Pacific.ORIGIN
 		sound.shelter=0.
-		sound.mix_at(at,1.,1.,4.)
-		var wind:float=sound.air.volume_linear
-		var surf:float=sound.wash.volume_linear
+		sound.mix_at(at,1.,1.,40.)
+		var wind:float=sound.beds.wind.level
+		var surf:float=sound.beds.shore.level
 		sound.shelter=level
-		sound.mix_at(at,1.,1.,4.)
-		assert(absf(sound.air.volume_linear/wind-(1.-.91*level))<.001)
-		if surf>.001: assert(absf(sound.wash.volume_linear/surf-(1.-.62*level))<.001)
-		print(site[0]," wind gain ",snappedf(sound.air.volume_linear/wind,.001))
+		sound.mix_at(at,1.,1.,40.)
+		# A roof with walls takes 13 dB from everything outside.
+		var kept:=db_to_linear(-13.*level*sound.Bank.RATIO)
+		assert(absf(sound.beds.wind.level/wind-kept)<.01)
+		if surf>.002: assert(absf(sound.beds.shore.level/surf-kept)<.01)
+		print(site[0]," outdoor gain ",snappedf(sound.beds.wind.level/wind,.001))
 	var previous:=0.
 	for i in 81:
 		var level:float=road.shelter.amount(road.shop*Vector3(14.+i*.05,1.6,0.))
@@ -41,11 +43,14 @@ func run():
 	sound.shelter=0.
 	sound.cabin=true
 	sound.aperture=0.
-	sound.mix_at(Pacific.ORIGIN,0.,1.,4.)
-	var closed:float=sound.air.volume_linear
+	sound.mix_at(Pacific.ORIGIN,0.,1.,40.)
+	var closed:float=sound.beds.wind.level
+	var bus:=AudioServer.get_bus_index("Outdoors")
+	assert(AudioServer.get_bus_effect(bus,0).cutoff_hz<650.)
 	sound.aperture=1.
-	sound.mix_at(Pacific.ORIGIN,0.,1.,4.)
-	assert(absf(closed/sound.air.volume_linear-.1)<.001)
+	sound.mix_at(Pacific.ORIGIN,0.,1.,40.)
+	assert(closed/sound.beds.wind.level<.25)
+	assert(AudioServer.get_bus_effect(bus,0).cutoff_hz>20000.)
 	sea.set_muted(true)
 	await create_timer(.35).timeout
 	sea.queue_free()

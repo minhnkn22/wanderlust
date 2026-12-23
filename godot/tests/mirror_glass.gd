@@ -25,34 +25,33 @@ func check(ok: bool, label: String):
 
 
 func inspect_glass():
-	for key in scene.scenery.motion:
-		var item = scene.scenery.world.rig[key]
-		if item.role != "mirror": continue
-		var lens = item.lens
+	for v in scene.mirrors.views:
+		var lens: Dictionary
+		for row in scene.scenery.bodywork.sheet.cabin.mirrors:
+			if g.Road.vector(row.center).is_equal_approx(v.mount.origin): lens = row
 		var id := "center" if lens.toe == 0 else ("left" if lens.toe > 0 else "right")
-		var mesh: MeshInstance3D = scene.scenery.motion[key][0]
-		var arrays := mesh.mesh.surface_get_arrays(0)
+		var center: Vector3 = v.mount.origin
+		# The picture lies across the pane as a mirror has it, right way up.
+		var arrays: Array = v.pane.mesh.surface_get_arrays(0)
 		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
-		var center: Vector3 = g.Road.vector(lens.center)
 		var across := Vector3.RIGHT.rotated(Vector3.UP, lens.toe)
-		check(points.size() == 4 and uvs.size() == 4, id + " quad")
+		var least := Vector2.ONE
+		var most := Vector2.ZERO
 		for i in points.size():
-			var pos: Vector3 = center + across * ((0.5 - uvs[i].x) * lens.span[0])
-			pos.y += (uvs[i].y - 0.5) * lens.span[1]
-			check(pos.distance_to(points[i]) < 0.0001, id + " baked toe and UV orientation")
-		var mat = mesh.material_override
+			var from: Vector3 = v.pane.transform * points[i] - center
+			var expected := Vector2(0.5 - from.dot(across) / lens.span[0], 0.5 + from.y / lens.span[1])
+			check(uvs[i].distance_to(expected) < 0.08, "%s picture at %s, not %s" % [id, uvs[i], expected])
+			least = least.min(uvs[i])
+			most = most.max(uvs[i])
+		check(least.length() < 0.001 and most.distance_to(Vector2.ONE) < 0.001, id + " whole picture")
+		var mat = v.glass
 		check(mat is ShaderMaterial and mat.shader.resource_path == "res://mirror.gdshader", id + " glass")
-		for v in scene.mirrors.views:
-			if not center.is_equal_approx(v.mount.origin): continue
-			check(mesh.layers == 2 and v.camera.cull_mask == 1, id + " no recursion")
-			var size := Vector2i(320, roundi(320.0 * lens.span[1] / lens.span[0]))
-			check(v.camera.fov == lens.fov and v.viewport.size == size, id + " viewport")
-			if mat is ShaderMaterial:
-				check(mat.get_shader_parameter("rear_view") == v.viewport.get_texture(), id + " source")
-				var curve := 0.025 if id == "center" else 0.175
-				check(is_equal_approx(mat.get_shader_parameter("curvature"), curve), id + " curvature")
-			panes[id] = {"view": v, "lens": lens, "center": center, "across": across}
+		var size := Vector2i(320, roundi(320.0 * lens.span[1] / lens.span[0]))
+		check(v.camera.fov == lens.fov and v.viewport.size == size, id + " viewport")
+		check(mat.get_shader_parameter("rear_view") == v.viewport.get_texture(), id + " source")
+		check(is_equal_approx(mat.get_shader_parameter("curvature"), 0.025 if id == "center" else 0.175), id + " curvature")
+		panes[id] = {"view": v, "lens": lens, "center": center, "across": across}
 	check(panes.size() == 3 and scene.mirrors.views.size() == 3, "Three rear targets")
 
 
@@ -100,6 +99,19 @@ func shot(label: String, pane: Dictionary):
 	}
 
 
+# Where the glass crosses the picture's side with its middle already outside.
+func edge(p: Dictionary, sample: Vector3, pose: Dictionary) -> float:
+	var found := []
+	for i in 401:
+		g.yaw = lerpf(pose.face, pose.away, i / 400.0)
+		g.refresh()
+		if g.camera.is_position_in_frustum(g.car.to_global(sample)) and not g.camera.is_position_in_frustum(g.car.to_global(p.center)):
+			found.append(g.yaw)
+		elif found: break
+	check(found.size() > 3, "no edge view")
+	return found[found.size() / 2] if found else pose.edge
+
+
 func exercise(site: int, id: String):
 	var label := ("shop-" if site == 1 else "pier-night-rain-") + id
 	var pose = LOOK[id]
@@ -112,14 +124,18 @@ func exercise(site: int, id: String):
 	g.press(KEY_X)
 	g.yaw = pose.away
 	await tick(true)
+	# At the wheel the pane shows the camera's picture.
+	check(p.view.pane.material_override == p.view.glass, label + " bound at the wheel")
 	for i in 3:
 		var hidden := await tick()
 		check(not hidden.has(id), label + " offscreen")
+	var side: Vector3 = p.center + p.across * (p.lens.span[0] * (0.35 if id == "left" else -0.35))
+	var rim := edge(p, side, pose)
 	var before: Vector3 = p.view.camera.global_position
 	var requests := 0
 	for i in 12:
 		# Pan along a partially visible pane while reversing and steering.
-		g.yaw = pose.edge + sin(i * 0.5) * 0.004
+		g.yaw = rim + sin(i * 0.5) * 0.004
 		g.step(DT, -1, 1 if site == 1 else -1)
 		var draws := await tick()
 		var sample: Vector3 = p.center + p.across * (p.lens.span[0] * (0.35 if id == "left" else -0.35))
@@ -139,6 +155,7 @@ func exercise(site: int, id: String):
 	shot(label + "-reverse", p)
 	g.press(KEY_I)
 	await tick(true)
+	check(p.view.glass.get_shader_parameter("night") == float(site == 4), label + " shadows lifted at night only")
 	shot(label + "-off", p)
 	# Look just above the mirror. Its upper half still crosses the bottom edge.
 	var ray: Vector3 = g.camera.to_local(g.car.to_global(p.center))
@@ -153,6 +170,7 @@ func exercise(site: int, id: String):
 	g.press(KEY_I)
 	g.press(KEY_C)
 	await tick()
+	check(p.view.pane.material_override == p.view.plain, label + " plain glass from the street")
 	for i in 3: g.press(KEY_C)
 	await tick(false, true)
 	print(label, " partial requests ", requests, "/12, motion m ", snappedf(moved, 0.0001))

@@ -143,6 +143,9 @@ func go():
 		seated = false
 		driving = true
 		driver_view = true
+		var sheet: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/body.json"))
+		var spot: Array = sheet.cabin.rests.cup
+		var hub: Array = sheet.parts.steer.pivot
 		for angle in [-1.0, 0.0, 1.0]:
 			steer = angle
 			tick()
@@ -150,10 +153,10 @@ func go():
 			var eye := car.to_local(bone("LEye").lerp(bone("REye"),0.5))
 			assert(eye.distance_to(Vector3(-0.394,1.34,0.092)) < 0.004)
 			var cup := car.to_local(people.player.cup.global_position)
-			assert(cup.distance_to(Vector3(0,0.793,-0.204)) < 0.002)
+			assert(cup.distance_to(Vector3(spot[0],spot[1],spot[2])) < 0.002)
 			for side in ["L", "R"]:
 				var hand := car.to_local(bone(side + "_Hand"))
-				assert(hand.distance_to(Vector3(-0.398,1.031,-0.392)) < 0.29)
+				assert(hand.distance_to(Vector3(hub[0],hub[1],hub[2])) < 0.29)
 		driver_view = false
 		sip_time = 1.45
 		tick()

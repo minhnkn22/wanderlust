@@ -5,10 +5,18 @@ const DT := 1.0/60
 var g := Game.new()
 var people := People.new()
 var door := TriangleMesh.new()
+# What faces the seat. A sleeve may brush its padding for a moment.
+var lining := TriangleMesh.new()
+var brushed := 0
 var roof := TriangleMesh.new()
 # The fixed side of the car behind the driver's door.
 var flank := TriangleMesh.new()
-var scenery := preload("res://scenery.gd").new()
+# The padded top of the sill. Someone sitting sideways, one foot on the road,
+# rests a calf against it.
+var sill := TriangleMesh.new()
+var resting := 0
+const CarRig := preload("res://tests/car_rig.gd")
+var scenery: Node3D
 var driver_door: MeshInstance3D
 var failed := false
 
@@ -24,37 +32,22 @@ func check(ok: bool, label: String):
 
 
 func geometry():
-	root.add_child(scenery)
-	var world = JSON.parse_string(FileAccess.get_file_as_string("res://data/world.json"))
-	var doc := GLTFDocument.new()
-	var state := GLTFState.new()
-	var bytes := FileAccess.get_file_as_bytes("res://data/vehicle.glb.bin")
-	assert(doc.append_from_buffer(bytes,"",state) == OK)
-	var vehicle := doc.generate_scene(state)
-	scenery.world = world
-	g.car.add_child(vehicle)
-	var panel := PackedVector3Array()
-	var glass := PackedVector3Array()
+	scenery = CarRig.build(root, g.car)
+	driver_door = scenery.bodywork.parts["door-fl"][0]
+	door = CarRig.solid(scenery, "door-fl", ["paint", "black", "trim", "tint", "pane-l"])
+	lining = CarRig.solid(scenery, "door-fl", ["in-dash", "in-low", "in-leather", "in-white", "in-fabric", "in-mesh"])
+	roof = CarRig.solid(scenery, "body", ["roof"])
 	var side := PackedVector3Array()
-	for mesh in vehicle.find_children("*","MeshInstance3D",true,false):
-		var part = world.rig.get(str(mesh.name).get_slice("_",0))
-		var faces: PackedVector3Array = mesh.mesh.get_faces()
-		if not part or part.role != "door" or part.angle >= 0:
-			for i in range(0,faces.size(),3):
-				var a: Vector3 = mesh.transform*faces[i]
-				var b: Vector3 = mesh.transform*faces[i+1]
-				var c: Vector3 = mesh.transform*faces[i+2]
-				var mid := (a+b+c)/3
-				if mid.x < -0.8 and mid.z > 0.1 and mid.z < 1.3 and mid.y > 0.3 and mid.y < 1.3:
-					side.append_array([a,b,c])
-		if not part: continue
-		if part.role == "door" and part.angle < 0:
-			scenery.register_part(mesh)
-			driver_door = mesh
-			panel.append_array(mesh.mesh.get_faces())
-		if part.role == "roof":
-			glass.append_array(mesh.mesh.get_faces())
-	assert(door.create_from_faces(panel) and roof.create_from_faces(glass) and flank.create_from_faces(side))
+	var step := PackedVector3Array()
+	for part in scenery.bodywork.parts:
+		if part == "door-fl" or part == "seat": continue
+		var faces := CarRig.faces(scenery, part)
+		for i in range(0,faces.size(),3):
+			var mid := (faces[i]+faces[i+1]+faces[i+2])/3
+			if mid.x < -0.8 and mid.z > 0.1 and mid.z < 1.3 and mid.y > 0.3 and mid.y < 1.3:
+				(step if part == "cabin" and mid.y < 0.45 else side).append_array(faces.slice(i,i+3))
+	assert(sill.create_from_faces(step))
+	assert(flank.create_from_faces(side))
 
 
 func sync():
@@ -101,6 +94,14 @@ func contact(rig: Skeleton3D):
 			got[3] = t
 
 
+# How far into the padding an edge of skin lies: the shortest way out of it.
+var pressed := {"lining": 0.0, "sill": 0.0}
+func depth(a: Vector3, b: Vector3, pad: TriangleMesh, out: Vector3, part: String):
+	var far := 0.005
+	while far < 0.2 and pad.intersect_segment(a + out * far, b + out * far): far += 0.005
+	pressed[part] = maxf(pressed[part], far)
+
+
 func measure(rig: Skeleton3D) -> float:
 	# Test skinned triangle edges against the actual rendered hinge transform.
 	var inverse := driver_door.transform.affine_inverse()
@@ -145,6 +146,8 @@ func measure(rig: Skeleton3D) -> float:
 			if p.x > -1.12 and p.x < -0.65 and p.z < 0.33 and p.z > -1.13 and p.y < 1.61 and p.y > 0.21:
 				near[i] |= 1
 		var indices = surface[Mesh.ARRAY_INDEX]
+		var brushing := false
+		var leaning := false
 		for i in range(0,indices.size(),3):
 			for j in 3:
 				var a: int = indices[i+j]
@@ -156,10 +159,18 @@ func measure(rig: Skeleton3D) -> float:
 				if near[a] & 4 and flank.intersect_segment(driver_door.transform*points[a],driver_door.transform*points[b]):
 					check(false, "skin crosses the car side at " + str(g.boarding.fraction))
 					return clearance
+				if near[a] & 4 and sill.intersect_segment(driver_door.transform*points[a],driver_door.transform*points[b]):
+					leaning = true
+					depth(driver_door.transform*points[a],driver_door.transform*points[b],sill,Vector3.UP,"sill")
 				if not near[a] & 1: continue
 				if door.intersect_segment(points[a],points[b]):
 					check(false, "skin crosses door at " + str(g.boarding.fraction))
 					return clearance
+				if lining.intersect_segment(points[a],points[b]):
+					brushing = true
+					depth(points[a],points[b],lining,Vector3.RIGHT,"lining")
+		brushed += int(brushing)
+		resting += int(leaning)
 	return clearance
 
 
@@ -227,8 +238,15 @@ func film(enter: bool):
 			check(p.y > 0.52 and p.y < 0.68 and absf(p.z - 0.083) < 0.05, "cushion")
 		check(g.sips == sips and people.player.cup.visible == (sips > 0), "cup ownership")
 		n += 1
-	print(g.character," ",g.station," enter ",enter," frames ",n," peak ",peak," boom ",boom," cup ",reach," roof ",room, " wrist ",max_wrist,fast," rotation ",rotation," seam ",seam," slide ",slide," hands ",held)
+	print(g.character," ",g.station," enter ",enter," frames ",n," peak ",peak," boom ",boom," cup ",reach," roof ",room, " wrist ",max_wrist,fast," rotation ",rotation," seam ",seam," slide ",slide," hands ",held," brushed ",brushed," resting ",resting," pressed ",pressed)
 	check(slide < 0.012, "a planted shoe slides")
+	check(brushed <= 10, "an arm in the door's lining for %d frames" % brushed)
+	for part in pressed:
+		check(pressed[part] <= 0.03, "pressed %.0f mm into the %s" % [pressed[part] * 1000, part])
+		pressed[part] = 0.0
+	brushed = 0
+	check(resting <= 24, "a leg in the sill for %d frames" % resting)
+	resting = 0
 	check(held.size() == 2, "the left hand never works the door")
 	for part in held:
 		check(held[part][1] > 0.8 * held[part][0], "the hand misses the " + part)

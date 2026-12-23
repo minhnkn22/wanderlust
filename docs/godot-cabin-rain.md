@@ -1,5 +1,7 @@
 # Rain on the cabin windows
 
+> Describes the car used until 23 December 2026. The one that replaced it is in [godot-car.md](godot-car.md). The scripts named below are in Git history.
+
 20 December 2026 · Isolated Godot 4.7.2 Metal comparison from 018c812 on the c38abf1 generated MalibuOne data.
 
 [Windshield](../godot/malibu/windshield.gd) now draws six additional wet surfaces. All use the existing [wet shader](../godot/malibu/windshield.gdshader), opaque colour and depth snapshot, 8 cm depth guard and simulation clock. The cabin layer keeps these out of the mirror cameras. The wet parent hides the whole set in dry weather and the cabin hides them in exterior views. No new viewport, dry screen reader, texture, dependency or saved state. The six runtime source files total 35,437 bytes, up 4,229.

@@ -120,7 +120,6 @@ func withdrawal(rig: Skeleton3D, skin: Dictionary, exit_car: bool):
 
 func run():
 	g.autosave = false
-	scenery.free()
 	root.add_child(g)
 	g.setup(JSON.parse_string(FileAccess.get_file_as_string("res://data/route.json")))
 	assert(g.capture)

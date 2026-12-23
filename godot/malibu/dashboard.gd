@@ -110,3 +110,9 @@ func _draw():
 	draw_music()
 	text_at("CHARGING" if game.charging else "REVERSE" if reverse else "DRIVE" if game.gear == "D" else "PARK",30,449,20,Color.WHITE)
 	text_at("%d m"%abs(game.route.destinations[game.destination].s-game.station),639,449,20,Color.WHITE)
+
+
+# How light the page is, 1 for white, for what the screen sheds on the cabin.
+func lightness() -> float:
+	if not game: return 0.0
+	return 0.16 if game.hour<6 or game.hour>=18.5 else 0.85

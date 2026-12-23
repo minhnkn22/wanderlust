@@ -419,13 +419,13 @@ func contact():
 	var clip := strike(0.5)
 	check(clip.slowest > 12.0 and clip.slowest < 20.0, "a 29 degree hit kept %.1f m/s" % clip.slowest)
 	var square := strike(1.25)
-	check(square.slowest == 0 and square.toast.begins_with("Path blocked"), "a square hit must stop")
+	check(square.slowest < 14 and square.advanced > 3.0, "a square hit must cost speed and come round: %s" % square)
 	# The assisted driver never slides: it stops and hands back control.
 	g.assist = true
 	g.speed = 20
 	check(g.glance(1.0 / 60) == g.car.transform, "assist slid along the kerb")
 	print("Kerb graze keeps ", snappedf(graze.slowest, 0.1), " m/s, a 29 degree hit ", snappedf(clip.slowest, 0.1),
-		" m/s, a square hit stops")
+		" m/s, a square hit ", snappedf(square.slowest, 0.1), " m/s and turns along it")
 
 
 func test():

@@ -81,16 +81,18 @@ func select_avatar(key: String):
 
 # In the driver's seat the wearer's own arms take light through the glass,
 # as the trim around them does.
+# The car's panes, from its sheet.
+var fittings
+
 func indoors(seated: bool, car: Transform3D, skylight: Vector3, sunlight: Vector3) -> void:
 	for look: ShaderMaterial in player.looks:
 		if not seated:
 			look.set_shader_parameter("anka_windows", 0)
 			continue
-		if look.get_shader_parameter("anka_window_pass") == null: preload("vehicle_lights.gd").glaze(look)
-		look.set_shader_parameter("anka_windows", preload("vehicle_lights.gd").OPENINGS.size())
+		fittings.glaze(look)
 		look.set_shader_parameter("cabin", Projection(car.affine_inverse()))
 		look.set_shader_parameter("cabin_sky", skylight)
-		look.set_shader_parameter("cabin_fill", skylight * 0.13 + sunlight * 0.045)
+		look.set_shader_parameter("cabin_fill", skylight * 0.13 + sunlight * 0.045 + fittings.spill)
 
 
 func _point(a: Array) -> Vector3:

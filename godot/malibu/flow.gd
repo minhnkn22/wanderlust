@@ -1,9 +1,22 @@
 extends RefCounted
+const Contact := preload("res://addons/anka_world/vehicles/contact.gd")
+const WayBack := preload("res://addons/anka_world/vehicles/way_back.gd")
+const HALF := Vector2(1.02, 2.4)
+# Seconds a shoved car stands before it drives on, and how far off a car that
+# has stood for long may go round by the end of the road.
+const REST := 2.2
+const LOST := 25.0
+const OUT_OF_SIGHT := 150.0
+# A knocked car with a wall ahead waits this long, then backs out of it.
+const PINNED := 1.5
+const SEARCH_USEC := 1500
 # Stable slots and signed route offsets, including in v1 saves. "target" is
 # still desired speed. "goal" reserves a lane through the whole manoeuvre.
 var actors := []
 var driver := {}
 var density := 2
+# slot -> the manoeuvre of a knocked car that is backing out. Never saved.
+var ways := {}
 
 
 func reset(g):
@@ -24,16 +37,18 @@ func reset(g):
 
 static func pose(g, a: Dictionary) -> Transform3D:
 	var t: Transform3D = g.road.pose(a.s, a.lane, a.dir)
-	t.basis = t.basis.rotated(Vector3.UP, a.steering)
+	t.basis = t.basis.rotated(Vector3.UP, a.steering + a.get("twist", 0.0))
 	return t
 
 
 func place(g):
+	ways.clear()
 	for i in actors.size():
 		var a: Dictionary = actors[i]
 		a.slot = i
 		# Older saves have speed and lane only.
-		a.merge({"goal": a.lane, "delay": 0.0, "blink": 0, "steering": 0.0})
+		a.merge({"goal": a.lane, "delay": 0.0, "blink": 0, "steering": 0.0, "twist": 0.0})
+		a.still = 0.0
 		g.traffic[i].visible = density > 0 and (density > 1 or i % 4 < 2)
 		g.traffic[i].transform = pose(g, a)
 		a.waiting = false
@@ -44,6 +59,123 @@ func place(g):
 			g.traffic[i].transform = pose(g, a)
 			a.waiting = blocked(g, g.traffic[i].transform, i, i)
 			g.traffic[i].visible = not a.waiting
+
+
+# Anything that may drive off standing where the player's car would be.
+static func taken(g, t: Transform3D) -> bool:
+	return g.traffic.any(func(body): return body.visible and overlaps(t, body.transform))
+
+
+# Send a car round by the entrance of its lane, out of sight.
+func dismiss(g, a: Dictionary):
+	a.erase("shove")
+	a.erase("loose")
+	a.erase("pinned")
+	ways.erase(a.slot)
+	a.merge({"s": g.route.start if a.dir > 0 else g.route.end, "lane": g.route.mainLane * a.dir,
+		"v": 0.0, "twist": 0.0, "steering": 0.0, "blink": 0, "delay": 0.0, "still": 0.0}, true)
+	a.goal = a.lane
+	g.traffic[a.slot].transform = pose(g, a)
+	a.waiting = true
+	g.traffic[a.slot].visible = false
+
+
+# The player's car wants this place. The car in it goes to the side or on
+# ahead, with whatever stands in its own way. False when it is pinned.
+func shove(g, slot: int, car: Transform3D, way: Vector3, pace: float, blow := {}, depth := 0, by := Transform3D()) -> bool:
+	var a: Dictionary = actors[slot]
+	var body = g.traffic[slot]
+	if depth == 0: by = car
+	var room := Contact.push_aside(car, way, pace, body.transform, HALF, func(p):
+		return (g.road.body_clear(p, a.s, body.transform) and (depth == 0 or not overlaps(p, by))
+			and not (g.pedestrian and contains(p, g.contact))))
+	if room.is_empty(): return false
+	for other in actors.size():
+		if other == slot or not g.traffic[other].visible or not overlaps(room.pose, g.traffic[other].transform): continue
+		if depth == 3 or not shove(g, other, room.pose, room.velocity.normalized(), pace * 0.6, {}, depth + 1, by): return false
+	body.transform = room.pose
+	a.shove = {"velocity": room.velocity, "spin": room.spin, "rest": 0.0}
+	a.loose = true
+	ways.erase(slot)
+	if blow:
+		a.shove.velocity = room.velocity * 0.4 + blow.velocity
+		a.shove.spin = blow.spin if absf(blow.spin) > absf(room.spin) else room.spin
+	settle(g, a)
+	return true
+
+
+# Read the slot back from where the body has ended up.
+func settle(g, a: Dictionary):
+	var at: Transform3D = g.traffic[a.slot].transform
+	a.s = clampf(g.road.project(at.origin, a.s), g.route.start, g.route.end)
+	var frame: Transform3D = g.road.frame(a.s)
+	a.lane = (at.origin * frame).x
+	a.goal = a.lane
+	a.twist = angle_difference(g.road.pose(a.s, 0.0, a.dir).basis.get_euler().y, at.basis.get_euler().y)
+	a.v = 0.0
+	a.steering = 0.0
+	a.delay = 0.0
+
+
+func roll(g, a: Dictionary, dt: float):
+	var body = g.traffic[a.slot]
+	if absf(a.twist) > 1.1 and a.twist * a.shove.spin > 0: a.shove.spin = 0.0
+	var going: Vector3 = a.shove.velocity
+	if going.length() > 0.5:
+		# What it rolls into is pushed along in turn.
+		var next := Transform3D(body.transform.basis, body.transform.origin + going * dt)
+		for other in actors.size():
+			if other == a.slot or not g.traffic[other].visible or not overlaps(next, g.traffic[other].transform): continue
+			shove(g, other, next, going.normalized(), going.length() * 0.8, {}, 1, g.car.transform)
+	body.transform = Contact.coast(body.transform, a.shove, dt, func(p):
+		return g.road.body_clear(p, a.s, body.transform) and not blocked(g, p, a.slot, actors.size()))
+	settle(g, a)
+	a.blink = 2
+	a.shove.rest = a.shove.rest + dt if a.shove.velocity.length() < 0.05 else 0.0
+	if a.shove.rest > REST:
+		a.erase("shove")
+		a.blink = 0
+
+
+# Plan the way from beside a post or wall back into the lane.
+func back_out(g, a: Dictionary):
+	var body = g.traffic[a.slot]
+	var way := WayBack.new()
+	way.start(body.transform, g.road.pose(a.s, g.route.mainLane * a.dir, a.dir), 0.8,
+		func(p): return g.road.body_clear(p, a.s, body.transform),
+		func(p): return blocked(g, p, a.slot, actors.size()))
+	ways[a.slot] = {"way": way, "speed": 0.0, "held": 0.0}
+	a.pinned = 0.0
+
+
+func shuffle(g, a: Dictionary, dt: float):
+	var now: Dictionary = ways[a.slot]
+	var way: WayBack = now.way
+	var body = g.traffic[a.slot]
+	a.blink = 2
+	a.still += dt
+	if not way.ready:
+		var until := Time.get_ticks_usec() + SEARCH_USEC
+		while not way.think(1) and Time.get_ticks_usec() < until: pass
+		if way.ready and way.plan.is_empty():
+			# No room to turn. It goes once nobody is looking, or tries again.
+			if body.global_position.distance_to(g.car.position) > 60 or not g.camera.is_position_in_frustum(body.global_position): dismiss(g, a)
+			else: a.pinned = -5.0
+			ways.erase(a.slot)
+		return
+	var next := way.drive(body.transform, now.speed, dt)
+	if not g.road.body_clear(next.pose, a.s, body.transform) or blocked(g, next.pose, a.slot, actors.size()):
+		now.speed = 0.0
+		now.held += dt
+		if now.held > 2.0: back_out(g, a)
+		return
+	now.held = 0.0
+	now.speed = next.speed
+	body.transform = next.pose
+	settle(g, a)
+	if way.plan.is_empty():
+		ways.erase(a.slot)
+		a.blink = 0
 
 
 static func blocked(g, t: Transform3D, slot: int, count: int) -> bool:
@@ -162,6 +294,8 @@ static func follow(a: Dictionary, stream: Array, main: float, wet: float, dt: fl
 		var gap: float = (b.s - a.s) * a.dir
 		if gap <= 0 or passes(a, b, gap):
 			continue
+		if a.get("off", false) and absf(a.physical - b.get("physical", b.lane)) >= 2.39 and absf(a.physical - b.goal) >= 2.39:
+			continue
 		# Start opening a gap before an exit lane is available. Apply the
 		# hard spacing limit only once the lanes actually intersect.
 		var same := occupies(a, b, a.lane)
@@ -231,6 +365,8 @@ func update_driver(g):
 	driver.preparing = preparing
 	driver.exit = preparing or (g.assist and remain < 210)
 	driver.crossing = g.assist and (g.rejoining or remain < 48)
+	# Across the road or on the shoulder at its stop: out of its lane's queue.
+	driver.off = g.assist and not preparing and not g.rejoining and remain < 48 and (x * dir > g.route.mainLane + 1.6 or x * dir < 0)
 	driver.bay = g.assist and not preparing and dest.x * dir < -g.route.mainLane and remain < 105
 	driver.narrow = g.road.limit(g.station, dir, g.rain) < 17
 	driver.hold = must_wait(g, x, yaw)
@@ -241,14 +377,22 @@ func advance(g, a: Dictionary, before: float, dt: float):
 	a.s += dt * a.v * a.dir
 	if a.s > g.route.end or a.s < g.route.start:
 		a.s = g.route.start if a.dir > 0 else g.route.end
+		a.loose = false
 	var next := pose(g, a)
-	if blocked(g, next, a.slot, actors.size()):
+	# Only a car knocked out of its lane can have a post or a wall ahead.
+	var walled: bool = a.get("loose", false) and not g.road.body_clear(next, a.s, g.traffic[a.slot].transform)
+	a.pinned = a.get("pinned", 0.0) + dt if walled else 0.0
+	if walled: a.blink = 2
+	if a.pinned > PINNED: back_out(g, a)
+	if walled or blocked(g, next, a.slot, actors.size()):
 		a.s = old_s
 		a.lane = before
 		a.v = 0.0
 		a.steering = 0.0
 	else:
+		a.twist *= exp(-a.v * dt * 0.35)
 		g.traffic[a.slot].transform = next
+		if absf(a.lane - g.route.mainLane * a.dir) < 0.3 and absf(a.twist) < 0.03: a.loose = false
 
 
 func update(g, dt: float) -> float:
@@ -267,12 +411,22 @@ func update(g, dt: float) -> float:
 			a.cap = g.road.limit(a.s, a.dir, g.rain)
 			a.narrow = a.cap < 17
 			streams[a.dir].append(a)
+			# Knocked across the line, it stands in the way over there too.
+			if a.lane * a.dir < 1.6:
+				streams[-a.dir].append({"s": a.s, "lane": a.lane, "goal": a.lane, "v": 0.0, "dir": -a.dir,
+					"narrow": false, "thing": true})
 	for sign_dir in streams:
 		var stream: Array = streams[sign_dir]
 		stream.sort_custom(func(a, b): return (a.s - b.s) * sign_dir > 0)
 		for a in stream:
 			var player := is_same(a, driver)
-			if player and driver.manual:
+			if (player and driver.manual) or a.has("thing"):
+				continue
+			if a.has("shove"):
+				roll(g, a, dt)
+				continue
+			if ways.has(a.get("slot", -1)):
+				shuffle(g, a, dt)
 				continue
 			var before: float = a.lane
 			var no_pass: bool = g.road.limit(a.s + 55 * a.dir, a.dir, g.rain) < 22
@@ -282,6 +436,8 @@ func update(g, dt: float) -> float:
 			follow(a, stream, g.route.mainLane * a.dir, g.rain, dt)
 			if not player:
 				advance(g, a, before, dt)
+				a.still = a.still + dt if a.v < 0.1 else 0.0
+				if a.still > LOST and absf(a.s - g.station) > OUT_OF_SIGHT: dismiss(g, a)
 	return driver.cap if g.assist else INF
 
 

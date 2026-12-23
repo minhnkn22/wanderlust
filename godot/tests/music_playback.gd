@@ -53,8 +53,8 @@ func run():
 	AudioServer.add_bus()
 	AudioServer.set_bus_name(bus, "Trial ambience")
 	AudioServer.set_bus_mute(bus, true)
-	for player in scene.pacific.sound.get_children():
-		player.bus = AudioServer.get_bus_name(bus)
+	for player in scene.pacific.sound.find_children("*", "", true, false) + scene.foley.find_children("*", "", true, false):
+		if "bus" in player: player.bus = AudioServer.get_bus_name(bus)
 	meter.buffer_length = 2.0
 	AudioServer.add_bus_effect(0, meter)
 	await measure("Default off", false)

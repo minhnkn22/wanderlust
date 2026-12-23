@@ -18,7 +18,7 @@ func setup(world: World3D, optics: Dictionary):
 	feed.world_3d = world
 	feed.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	add_child(feed)
-	lens.cull_mask = 1
+	lens.cull_mask = 1 | (1 << 9)
 	lens.fov = optics.fov
 	lens.near = 0.12
 	lens.far = 1100

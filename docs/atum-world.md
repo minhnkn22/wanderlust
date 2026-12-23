@@ -35,11 +35,10 @@ and canopy shade. Architecture handles pane response and light emitted by
 rooms. Vegetation and shore own their plant and sand shaders. They consume
 the light state, so a new material should not introduce another sun clock.
 
-Vehicle glass, lacquer, cockpit materials and wet paving still include
-Wanderlust-specific code. For the next extraction, separate reusable optical
-response from mesh bindings, scan maps, dimensions and regional weather.
-Validate the shared part against two different subjects and a moving camera
-before removing the local implementation. Keep subjects and their asset
+Vehicle paint, glass, trim and cabin light moved upstream on 23 December.
+Wet paving is still here. When moving it, separate the optical response from
+scan maps, dimensions and regional weather. Validate the shared part against
+two different subjects and a moving camera before removing the local one. Keep subjects and their asset
 rights in content packs. Record the tested engine revision in the lockfile
 so another game can upgrade on its own schedule.
 
@@ -80,6 +79,36 @@ existing meshes, scans, poses and maps. This is a build-time dependency
 of the game. The standalone engine has none of those imports. Move a
 producer upstream only after testing a concrete replacement and retaining
 asset provenance. No visual pass needs to reproduce an old browser pixel.
+
+## Still only here · 23 December 2026
+
+The owner plans a second place, Hanoi. A place should be data and assets, so
+these move into Atum World before anyone builds on them. Order is by what the
+second place needs first.
+
+| What | Where it is now | What stops it moving as it is |
+| --- | --- | --- |
+| Map data to roads, terrain and buildings | `bake.js`, `export.mjs`, `beach.mjs`, `architecture.mjs`, `route.mjs`, `pacific.mjs`, `src/` | Runs the browser game to make its meshes. One coast road, no street grid |
+| Loading the place in sections, materials | `scenery.gd` | Knows Malibu's tile names and finishes |
+| Jumping, climbing, steps on slopes | `motor.gd`, `traversal.gd`, `stride.gd`, `plant_feet.gd`, `openings.gd` | Atum World now has `walking/`, brought by Mirasa's homes, with this game's own `stride.gd` inside it. Drop the copy here first, then add slopes, jumps and climbing to that module |
+| Traffic, parking, asking what is solid | `flow.gd`, `parking.gd`, `road.gd` | One road described by a single distance along it |
+| Test runner, build, Mac package, picture checks | `check.mjs`, `build.mjs`, `tests/verify_views.py` | Lists of Malibu's tests and views |
+| People: baking bodies, clips, poses, boarding | `people.mjs`, `boarding.mjs`, `people.gd`, `boarding.gd` | Seats, counters and steps are written in the code |
+| Rescue, self-driving help | `recovery.gd` | Same single road |
+| Mirrors, wiper timing, screen, cabin adapter | `mirrors.gd`, `wipers.gd`, `dashboard.gd`, `vehicle_lights.gd` | Small. Needs a second car |
+| Rain, wet road, puddles | `pacific.gd`, `pavement.gdshader`, `windshield.gdshader` | Mixed with the coast's adapter |
+| Music, saves, phone-like panels | `music.gd`, `game.gd`, `hud.gd` | Mixed with the trip |
+| The Model Y, cleared scans, recordings | `godot/vehicles`, `src/assets`, `godot/sound` | Need a shared asset pack with their credits |
+
+What a place like Hanoi needs that Malibu never did: a street grid, motorbikes
+in swarms and their riders, narrow houses in rows, crowded pavements, overhead
+wires, haze. Those start in Atum World.
+
+Already there from Mirasa's homes, so not to be built again: doors, drawers,
+curtains and things to pick up (`handling/`), baked daylight for rooms
+(`roomlight/`), closed solids and tap-to-walk (`walking/`). Measuring is on its way.
+
+A tiny street from another country, built from data alone, is the proof.
 
 ## First checkpoint
 

@@ -2,7 +2,7 @@
 //
 // Hips, spine, shoulders, head and weight shift come from motion capture
 // (godot/people/motion). godot/people/boarding.json says where the body and
-// feet go at this door and when, lab/vehicles/juniper.json holds the measured
+// feet go at this door and when, godot/vehicles/juniper.json holds the measured
 // opening. The solver keeps the captured movement and only adds a smooth
 // offset, holds each shoe still while it carries weight, bends the back far
 // enough for the head to clear the roof, and closes the hands on the door,
@@ -18,10 +18,11 @@ import sources from './people/motion/sources.json' with { type: 'json' }
 import { landing } from '../src/boarding.js'
 import { ease } from '../src/rituals.js'
 import { grasp, holdOf, release } from '../src/hold.js'
-import { juniper } from '../src/vehiclePackage.js'
+import car from './vehicles/juniper.json' with { type: 'json' }
 
-const door = juniper.doors.find((d) => d.side === juniper.driverSide)
-const { entry, wheel } = juniper
+const door = car.parts['door-fl']
+const wheel = car.parts.steer
+const { entry, rests } = car.cabin
 const UP = new T.Vector3(0, 1, 0)
 const pivot = new T.Vector3(...door.pivot)
 const vec = (...a) => new T.Vector3(...a)
@@ -570,11 +571,11 @@ export function transfer({
     })
     // The ledge under the side glass: a hand on top of it pushes the door,
     // takes some weight and pulls it shut again.
-    const ledge = (point, leave = [0.12, 0.1, 0]) => (open) => ({
+    const ledge = (point, leave = [0.24, 0.16, 0]) => (open) => ({
       at: hung(point, open),
       up: vec(0, -1, 0),
       face: turned(open, -0.6, 0, -0.8),
-      from: vec(0.12, 0.1, 0).applyAxisAngle(UP, door.angle * open),
+      from: vec(0.24, 0.16, 0).applyAxisAngle(UP, door.angle * open),
       leave: vec(...leave).applyAxisAngle(UP, door.angle * open),
     })
     const hold = {
@@ -588,7 +589,7 @@ export function transfer({
         const r = wheel.radius - wheel.section
         const rim = vec(Math.cos(angle) * r, Math.sin(angle) * r, 0).applyQuaternion(tilt)
         return {
-          at: rim.clone().add(vec(...wheel.center)),
+          at: rim.clone().add(vec(...wheel.pivot)),
           up: vec(-Math.sin(angle), Math.cos(angle), 0).applyQuaternion(tilt),
           face: rim.clone().negate().normalize(),
           radius: wheel.section,
@@ -786,7 +787,7 @@ export function transfer({
         const known = model.localToWorld(carry.clone())
         const calm = way === plan.exit ? ease(t, way.duration - 0.5, way.duration) : 1 - ease(t, 0, 0.4)
         inHand.lerp(known, standing * calm)
-        const holder = vec(...entry.cup)
+        const holder = vec(...rests.cup)
         cup.position.copy(model.worldToLocal(holder.lerp(inHand, take)))
         cup.quaternion
           .copy(model.quaternion.clone().invert())

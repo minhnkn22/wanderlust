@@ -49,6 +49,7 @@ var water := ShaderMaterial.new()
 var ranges := ShaderMaterial.new()
 var terrain: ShaderMaterial
 var rain_material := ShaderMaterial.new()
+var bounce := false
 var clock := 0.0
 var daylight := 1.0
 var marine := 0.0
@@ -377,6 +378,7 @@ func setup() -> void:
 	env.ssao_light_affect = .24
 	var indirect := not OS.get_cmdline_user_args().has("--economy")
 	env.ssil_enabled = indirect
+	bounce = indirect
 	env.ssil_radius = 2.6
 	env.ssil_intensity = 1.25
 	env.ssr_enabled = indirect
@@ -388,6 +390,13 @@ func setup() -> void:
 	var world := WorldEnvironment.new()
 	world.environment = env
 	add_child(world)
+
+
+# Bounce from what is on the screen. In the car it leaves dark specks where a
+# bright window meets a dim lining, and the cabin has its own traced light.
+func room(own_light: bool) -> void:
+	var want := bounce and not own_light
+	if env.ssil_enabled != want: env.ssil_enabled = want
 
 
 func set_muted(value: bool) -> void:

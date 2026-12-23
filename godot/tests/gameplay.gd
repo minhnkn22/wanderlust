@@ -287,6 +287,7 @@ func test():
 	g.press(KEY_4, true)
 	check(not g.seated and not g.driving and not g.sips, "force pier preset")
 	g.press(KEY_R)
+	for i in 60: g.step(DT)
 	g.press(KEY_F)
 	drive_to("point")
 	# Choose a destination behind a car already at cruise speed.

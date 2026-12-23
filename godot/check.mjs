@@ -31,12 +31,14 @@ try {
       p.endsWith('asphalt.webp.bin') ||
       p.endsWith('brushed_concrete_diff.webp.bin') ||
       p.endsWith('pacific.bin') ||
+      /\/sounds\.(?:bin|json)$/.test(p) ||
       p.endsWith('route.json') ||
       p.endsWith('roadside_cafe.json') ||
       p.endsWith('world.json') ||
-      p.endsWith('vehicle.glb.bin') ||
-      p.endsWith('cockpit.glb.bin') ||
-      p.endsWith('cabin.json') ||
+      /\/(?:body|cabin|vehicle)\.glb\.bin$/.test(p) ||
+      p.endsWith('body.json') ||
+      p.endsWith('plate.png.bin') ||
+      p.endsWith('.scan.bin') ||
       p.includes('/beach') ||
       p.includes('/sky-') ||
       p.includes('/footing') ||
@@ -44,44 +46,14 @@ try {
   })
   // Exercise the same scripts as the current checkout even when the
   // generated data directory was reused from a previous local build.
-  for (const module of [
-    'game',
-    'coachwork',
-    'music',
-    'mirrors',
-    'vehicle_lights',
-    'pacific',
-    'pacific_sound',
-    'wipers',
-    'windshield',
-    'exterior_wipers',
-    'flow',
-    'motor',
-    'road',
-    'home',
-    'hud',
-    'people',
-    'plant_feet',
-    'expression',
-    'boarding',
-    'scenery',
-    'landscape',
-    'station_light',
-    'buildings',
-    'flora',
-    'coast',
-    'openings',
-    'sand_tracks',
-    'stride',
-    'traversal',
-  ])
-    cpSync('godot/malibu/' + module + '.gd', join(run, module + '.gd'))
+  for (const file of readdirSync('godot/malibu').filter((name) => name.endsWith('.gd')))
+    cpSync('godot/malibu/' + file, join(run, file))
   // The tests load these shaders at res:// as well as res://malibu/.
   // Absolute res:// includes also need a copy at the project root.
   for (const file of readdirSync(join(run, 'malibu')))
     if (file.endsWith('.gdshaderinc'))
       cpSync(join(run, 'malibu', file), join(run, file))
-  for (const shader of ['window', 'windshield', 'interior', 'pavement', 'solar', 'lacquer', 'plaster'])
+  for (const shader of ['windshield', 'mirror', 'fleet', 'pavement', 'plaster'])
     cpSync('godot/malibu/' + shader + '.gdshader', join(run, shader + '.gdshader'))
   writeFileSync(
     join(run, 'project.godot'),
@@ -93,7 +65,7 @@ try {
     'godot/tests/coastal_depth.mjs',
     join(run, 'data', 'pacific.bin'),
   ], { stdio: 'inherit' })
-  for (const name of ['handling', 'traffic', 'wipers', 'exterior_wipers', 'parking']) {
+  for (const name of ['handling', 'traffic', 'wipers', 'parking']) {
     execFileSync(process.execPath, [
       'godot/tests/' + name + '.mjs',
       join(run, 'data', name + '.json'),
@@ -104,7 +76,6 @@ try {
   })
   const tests = [
     ['vehicle_lights'],
-    ['interior_light'],
     ['openings'],
     ['anka_architecture'],
     ['buildings', '--expect-records'],
@@ -122,6 +93,10 @@ try {
     ['beach_steps', '--capture-trial'],
     ['world_study', '--capture-trial', resolve('godot/regions/malibu_study.json'), '--verify'],
     ['anka_craft'],
+    ['anka_audio'],
+    ['anka_contact'],
+    ['anka_vehicle'],
+    ['sound', '--capture-trial'],
     ['anka_environment'],
     ['anka_room'],
     ['station_light'],
@@ -142,6 +117,7 @@ try {
     ['parking_arc', '--capture-trial'],
     ['traffic', '--matrix'],
     ['gameplay'],
+    ['recovery'],
     ['home'],
     ['resume', 'write'],
     ['resume', 'read'],
@@ -158,12 +134,12 @@ try {
     ['boarding', '--pf'],
     ['boarding', '--pm'],
     ['window'],
-    ['glass_clearance', '--capture-trial', run],
+    ['sealed'],
     ['lean_clearance_skin', '--capture-trial'],
     ['wipers'],
-    ['exterior_wipers', '--capture-trial'],
     ['parking', '--capture-trial'],
     ['mirror_dip', '--capture-trial'],
+    ['mirror_glass', '--capture-trial'],
     ['music_audio'],
     ['music_controls', '--capture-trial'],
     ['mirror_prefs', 'write'],
@@ -182,6 +158,10 @@ try {
   // --only NAME runs one test, for a quick second look.
   const only = process.argv.includes('--only') && process.argv[process.argv.indexOf('--only') + 1]
   assert(!only || tests.some(([name]) => name === only), 'No test named ' + only)
+  // These open the whole place, which the light copy above leaves out.
+  const whole = ['mirror_glass']
+  // One failure must not hide the next.
+  const failed = []
   for (const row of tests) {
     const [test, ...args] = row
     if (only ? test !== only : names.indexOf(group(row)) % parts !== part - 1) continue
@@ -191,9 +171,9 @@ try {
         '--headless',
         ...(args.includes('--compatibility') ? ['--rendering-method', 'gl_compatibility'] : []),
         '--path',
-        run,
+        whole.includes(test) ? project : run,
         '--script',
-        'res://tests/' + test + '.gd',
+        whole.includes(test) ? resolve('godot/tests/' + test + '.gd') : 'res://tests/' + test + '.gd',
         '--',
         ...args,
       ],
@@ -201,11 +181,11 @@ try {
     )
     console.log(test, ...args, result.stdout.trim())
     if (result.stderr) console.error(result.stderr)
-    assert.equal(result.status, 0)
-    if (test === 'people_look') assert.match(result.stdout, /^People look passed/m)
-    if (test === 'world_study') assert.match(result.stdout, /^Study passed 18 samples$/m)
-    assert(!/(?:SCRIPT )?ERROR:/.test(result.stderr))
+    const passed = { people_look: /^People look passed/m, world_study: /^Study passed 18 samples$/m }[test]
+    if (result.status !== 0 || /(?:SCRIPT )?ERROR:/.test(result.stderr) || (passed && !passed.test(result.stdout)))
+      failed.push(row.join(' ') + (result.error ? ' (' + result.error.code + ')' : ''))
   }
+  assert(!failed.length, 'Failed: ' + failed.join(', '))
   // Opt in on a graphics host. Keep ordinary CI headless.
   if (process.argv.includes('--metal')) for (const lab of ['vegetation', 'shore', 'room', 'people', 'coast']) {
     const shots = join(run, lab)

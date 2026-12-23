@@ -11,7 +11,7 @@ import { boarding, transfer } from './boarding.mjs'
 import recipe from './people/maps.json' with { type: 'json' }
 import facts from '../src/data/rocketbox.json' with { type: 'json' }
 import chapter from '../src/builder/malibu.json' with { type: 'json' }
-import juniper from '../lab/vehicles/juniper.json' with { type: 'json' }
+import car from './vehicles/juniper.json' with { type: 'json' }
 import { driverSeat } from '../src/cabinSystems.js'
 import { limb, grasp, holdOf, reading, release } from '../src/hold.js'
 import { ease, gesture, pulse } from '../src/rituals.js'
@@ -19,6 +19,10 @@ import { goods } from '../src/goods.js'
 import { nearestStop } from '../src/serviceLayout.js'
 import { along } from '../src/drivePath.js'
 import { cafe } from '../src/terrace.js'
+
+// The car built from photographs: its own wheel, pedals, sill and cup holder.
+const steer = car.parts.steer
+const { sill, feet: pedals, cup: holder } = car.cabin.rests
 
 const dir = process.argv[2]
 mkdirSync(dir, { recursive: true })
@@ -273,16 +277,16 @@ function capture(name, model, cup, frames, duration, sample) {
 async function driving(key, cup) {
   const parent = new T.Group(),
     wheel = new T.Group()
-  wheel.position.fromArray(juniper.wheel.center)
-  wheel.rotation.x = juniper.wheel.tilt
+  wheel.position.fromArray(steer.pivot)
+  wheel.rotation.x = steer.tilt
   persona.key = key
-  const driver = cabinBody(parent, wheel, juniper.wheel)
+  const driver = cabinBody(parent, wheel, steer)
   for (let i = 0; i < 100 && !driver.ready; i++)
     await new Promise((resolve) => setTimeout(resolve, 10))
   assert(driver.ready, 'Cabin failed for ' + key)
   const body = parent.children[0],
     model = body.children[0]
-  const feet = [vec(-0.539, 0.32, -0.47), vec(-0.251, 0.32, -0.47)]
+  const feet = pedals.map((p) => vec(...p))
   const root = model.getObjectByName('Bip01')
   let miss = 0
   function pose(turn, sip) {
@@ -303,7 +307,7 @@ async function driving(key, cup) {
     }
     const { held, contact, tipped } = gesture({ kind: 'coffee', pct: sip })
     cup.rotation.set(0.8 * contact + 0.36 * tipped, 0, 0)
-    cup.position.set(-0.252 * held, 0.793 + 0.289 * held, -0.204 - 0.06 * held)
+    cup.position.fromArray(holder).lerp(vec(-0.252, 1.082, -0.264), held)
     if (held) {
       const mouth = driver.mouth(vec())
       cup.position.lerp(
@@ -329,8 +333,9 @@ async function driving(key, cup) {
   const down = vec(0, -1, 0)
   const inverse = new T.Quaternion().setFromAxisAngle(vec(0, 1, 0), -Math.PI)
   // The two skins have different palm thicknesses. Fit the actual
-  // underside to the 1.060 m pad, checked on import in tests/window.gd.
-  const palm = { pf: 1.0775, pm: 1.0945 }[key]
+  // underside to the door's cap, checked on import in tests/window.gd.
+  // Leaning out, the hand lies further over the cap, where it falls away.
+  const palm = { pf: [0.0115, 0.0065], pm: [0.0455, 0.0455] }[key]
   const errors = { wheel: 0, rest: 0, bend: 0, deviation: 0 }
   for (const stage of ['Lift', 'Sill', 'Reach', 'Lean']) {
     const lean = stage === 'Lean'
@@ -363,9 +368,9 @@ async function driving(key, cup) {
           lift
             ? vec(-0.69, 1.236, -0.255)
             : vec(
-                -0.881,
-                crossing ? 1.21 : palm,
-                lean ? -0.345 : crossing ? -0.36 : -0.255,
+                sill[0],
+                sill[1] + (crossing ? 0.15 : palm[Number(lean)]),
+                sill[2] - (lean ? 0.09 : crossing ? 0.105 : 0),
               ),
           down,
           1,

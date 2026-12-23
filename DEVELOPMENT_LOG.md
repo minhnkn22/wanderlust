@@ -1,4 +1,28 @@
 # Wanderlust development log
+## A real car, real sound and never stuck · 23 December 2026
+
+Branch feat/real-sources, with Atum World's branch of the same name. The owner asked for real sources instead of hand-made parts, the Model Y as the default car built from pictures and specifications, a little invincibility on the road, and a fix for a torn corner by the door mirror. [Evidence](records/runs/engines/real-sources/README.md).
+
+- Car: [a 2025 Model Y Performance](docs/godot-car.md) measured from 43 openly licensed photographs and Tesla's sizes. The torn corner belonged to the old hand-made one. The whole recipe is in `godot/vehicles/juniper`; the meshes rebuild identically in 43 seconds.
+- Sound: [51 CC0 recordings](docs/godot-sound.md) replace every synthesised sound but the music. Steps, doors, wipers, food and passing cars were silent before.
+- Road: [others are shoved aside, rails and walls are slid along, R always works](docs/godot-recovery.md), and the self-driving car plans its own way out before a fade is used.
+- Petrol station: its road signs read backwards from one side. They now carry two faces, and flat lettering no longer shows through from behind.
+- Start: the picture opens from dark once the car has something to reflect. It used to be black for the first frames.
+
+Upstream in Atum World: measuring and modelling cars from photographs, finishes and glass, reflections of the surroundings, contact, the way back into a lane, and recorded sound. Kept here: this car's measurements, the recordings and their recipe, and when to rescue the player.
+
+Tests that measured the old car's own parts were retired with it. `coachwork`, `sealed`, `boarding`, `window`, `wipers`, `vehicle_lights` and `mirror_dip` hold the new one. `recovery`, `sound` and the engine's `anka_*` tests are new.
+
+Sources considered and not used: ready-made car models, because the free ones that allow redistribution were of the wrong car or older. Photographs carry the measurements only and are in no build.
+
+Found while looking closely: the engine's screen-space bounce light left dark specks on the cabin's lining, so it is off at the wheel, where the light is traced anyway. The boarding test now lets a calf rest against the padded sill and nothing else.
+
+Frame time: [1 to 2 ms more at the wheel, level elsewhere](records/runs/engines/real-sources/README.md#frame-time). It was 3.6 ms until the cabin's shader stopped working out every window twice.
+
+Independent review: [eleven faults, all confirmed and fixed](records/runs/engines/real-sources/README.md#independent-review), the main ones a car that kept driving itself after the wheel was taken, and shoved cars passing through posts. Tests that skipped awkward starts now count every run.
+
+Next: the owner is starting a second place, Hanoi. [What is still only here](docs/atum-world.md#still-only-here--23-december-2026) moves into Atum World first. Then small props from scans, the man's seat height, the other cars on the road, mouths and expression, and the remaining browser activities.
+
 ## First playtest of the coast · 23 December 2026
 
 Branch feat/playtest. The owner played 0.3.1 and listed what looked, moved or stuttered wrong. [What was wrong, what replaced it and what it is based on](docs/godot-playtest.md), with [evidence](records/runs/engines/playtest/README.md).

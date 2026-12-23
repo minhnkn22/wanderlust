@@ -1,5 +1,7 @@
 # Panoramic glass and painted vehicle surfaces
 
+> Describes the car used until 23 December 2026. The one that replaced it is in [godot-car.md](godot-car.md). The scripts named below are in Git history.
+
 In the previous export, side windows and roof received a single 0.5 opacity
 and the body lost its clear coat. The new adapter retains the coat and pane
 roles independently of slot order. Existing Juniper caches use the material

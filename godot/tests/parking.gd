@@ -77,6 +77,8 @@ func run():
 	g.charging = false
 	g.press(KEY_X)
 	g.press(KEY_R)
+	# The reset happens behind a short fade.
+	for i in 60: g.step(DT)
 	check(g.gear == "P", "Road reset")
 	if not failed: print("Manual, pedal, assist, pause, exit, charging and reset passed")
 	quit(1 if failed else 0)
