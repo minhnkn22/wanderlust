@@ -1,5 +1,8 @@
 # The player's car: a Tesla Model Y Performance (2025)
 
+This car and its recipe are now shared: `assets/cars/model_y` and `recipes/cars/model_y` in Atum World. Change them there. The
+files beside this folder are the same ones.
+
 Built from published sizes and 43 photographs, with no bought or downloaded model.
 Everything needed to build it again is here, except the photographs.
 

@@ -1,4 +1,8 @@
 # Wanderlust development log
+## The cabin its recipe builds · 23 December 2026
+
+Branch feat/shared-car. Building the Model Y again inside Atum World gave the same body and a slightly different cabin: the shipped one was exported before the last edit of its own recipe. This one is the rebuild, now the shared asset, with a smooth trim along the rear doors. The nine car tests pass on it. The engine keeps the recipe and the files from here on.
+
 ## A real car, real sound and never stuck · 23 December 2026
 
 Branch feat/real-sources, with Atum World's branch of the same name. The owner asked for real sources instead of hand-made parts, the Model Y as the default car built from pictures and specifications, a little invincibility on the road, and a fix for a torn corner by the door mirror. [Evidence](records/runs/engines/real-sources/README.md).
