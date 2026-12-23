@@ -36,6 +36,11 @@ distance was a fog that the ground part had added by itself. A grey card of 18 %
 - Light at dusk and dawn through such haze was not compared with anything. The glow of a city in its own haze at night is missing: the sky is as black as over the country.
 - None of the pictures was compared with a photograph of the place: no openly licensed one has arrived yet.
 
+## The showcase, decided by the owner on 23 December 2026
+
+One polished drive for a proposal to VinFast and Vingroup: the VF 7 from the Sapphire towers past TechnoPark to the salt lagoon, by day and at night with the lights on. Whatever is seen on it comes first.
+The rest of the electric fleet, scooters included, goes on beside it. No petrol cars.
+
 ## To take this over
 
 - **VinFast fleet:** no model exists yet. Traffic and the player drive stand-ins. 465 openly licensed photographs are listed in `tools/photos/queue.txt` by model. `python3 tools/photos/get.py tools/photos/queue.txt private/photos`
