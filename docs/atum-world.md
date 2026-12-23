@@ -91,6 +91,7 @@ and the starter runs with all of it on made-up and real maps.
 | Map data to streets, ground, houses | `tools/streets`, `streets/town.gd` | Keeps its own bake: one coast road from the browser game |
 | Traffic, driving, being shoved aside, rescue, self-driving | `streets/` | Keeps `flow.gd` and `recovery.gd`, which know one road by a single distance |
 | The Model Y, its recipe, cabin and scans | `assets/cars/model_y`, `recipes/cars/model_y` | Uses them, pinned in `godot/vehicles/model_y` |
+| The other cars on the road, and the tool that takes in an open model | `assets/cars`, `streets/fleet.gd`, `tools/vehicles/adopt.py` | Uses them through `fleet.show_rows`. Its own shapes and lamp shader are gone |
 | Mirrors, lamps, wipers, rain on the glass | `vehicles/` | Uses them. Its own copies are gone |
 | Photographs | `interface/photo.gd` | Uses it |
 | The rhythm of steps | `walking/stride.gd` | Uses it. Its own copy is gone |

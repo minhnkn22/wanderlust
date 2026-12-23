@@ -45,4 +45,3 @@ the pane that sinks into the door, two wiper blades.
 - The man sits with his shoulder at the ledge's height, so his sleeve sinks a few
   centimetres into the door while his arm rests on it. He needs a higher seat and eye.
 - No rear touchscreen or rear vents, simple boot, rough "TESLA" lettering, no tyre text.
-- The other cars on the road are still the simple ones.

@@ -30,15 +30,14 @@ var waterfront
 var tracks := preload("sand_tracks.gd").new()
 var last_eye: Vector3
 var panel
-var traffic_mesh
+# The other cars on the road, whole ones from godot/vehicles. flow.gd moves them.
+var road_cars := preload("res://addons/anka_world/streets/fleet.gd").new()
 var veil := ColorRect.new()
 # A game being played starts with the curtain closed, until the car has
 # something to reflect. Tools that load this scene see straight in.
 var opening := 0.0
 var drawn := 0
 const FIRST_LOOK := 14
-var lamps := []
-var blink_clock := 0.0
 
 func _ready():
 	var args = OS.get_cmdline_user_args()
@@ -111,18 +110,12 @@ func _ready():
 	setup_screen(plan.cabin.display)
 	add_child(mirrors)
 	mirrors.setup(scenery.bodywork, plan.cabin.mirrors)
-	traffic_mesh = scenery.model("traffic")
-	var fleet = ShaderMaterial.new()
-	fleet.shader = preload("res://fleet.gdshader")
-	for i in game.traffic.size():
-		var vehicle = game.traffic[i]
-		var model = traffic_mesh.duplicate()
-		vehicle.add_child(model)
-		var body = model.find_child("FleetBody",true,false)
-		if body:
-			body.material_override = fleet
-			lamps.append({"node":body, "slot":i, "previous":0., "hold":0.})
-	traffic_mesh.free()
+	add_child(road_cars)
+	var plates: Dictionary = road_cars.plates("res://data")
+	var kinds: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/malibu_traffic.json")).cars
+	road_cars.dress(kinds.map(func(row): return {"folder": "res://data/cars/" + row.car, "paints": [row.pigment]}.merged(plates)), on_the_road())
+	game.resumed.connect(road_cars.settle)
+	game.hud.thanks.text = "Cars on the road: %s. Links and all other credits are in NOTICES.txt, which came with the game" % road_cars.credits(false).replace("\n", "  ·  ")
 	if ResourceLoader.exists("res://people.gd"):
 		people = load("res://people.gd").new()
 		add_child(people)
@@ -141,6 +134,7 @@ func _unhandled_key_input(event):
 		KEY_N:
 			game.flow.density = (game.flow.density+1)%3
 			game.flow.place(game)
+			road_cars.settle()
 
 func _process(delta):
 	drawn += 1
@@ -171,7 +165,8 @@ func sync_world(dt,instant):
 	windshield.state = game.wipers
 	windshield.follow(game.speed)
 	windshield.show_at(in_cabin, game.rain)
-	update_lamps(dt)
+	# Nothing has driven while the picture jumps, and after a long frame the game goes on by MAX_FRAME at most.
+	road_cars.show_rows(on_the_road(), 0.0 if cut else minf(dt, game.MAX_FRAME), dt, game.camera, {"daylight": pacific.daylight, "rain": game.rain})
 	veil.color.a = smoothstep(0.0, 1.0, maxf(game.recovery.veil, opening))
 	lead.update_lead(game)
 	pacific.sound.shelter = game.road.shelter.amount(eye)
@@ -237,18 +232,13 @@ func take_photo():
 	await photo.take([game.hud])
 	game.posing = false
 
-func update_lamps(dt):
-	blink_clock = fmod(blink_clock+dt,0.78)
-	var night = 1.-smoothstep(0.,.22,sin((game.hour-6.)*PI/12.))
-	var visibility = maxf(game.rain*.57,night)
-	for lamp in lamps:
-		var actor = game.flow.actors[lamp.slot]
-		var braking = lamp.previous-actor.v > dt*1.12
-		lamp.previous = actor.v
-		lamp.hold = .29 if braking else maxf(0.,lamp.hold-dt)
-		# Two is both sides: a car that has been hit.
-		var direction = actor.blink if blink_clock < .425 else 0
-		lamp.node.set_instance_shader_parameter("lights",Vector3(direction,float(lamp.hold>0),visibility))
+func on_the_road() -> Array:
+	var rows := []
+	for i in game.traffic.size():
+		var actor: Dictionary = game.flow.actors[i]
+		var node: Node3D = game.traffic[i]
+		rows.append({"id": i, "model": i, "at": node.transform, "v": actor.v, "turn": actor.blink, "away": not node.visible})
+	return rows
 
 func capture_all(dir):
 	var views = JSON.parse_string(FileAccess.get_file_as_string(DATA+"views.json"))

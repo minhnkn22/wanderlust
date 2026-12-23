@@ -19,6 +19,11 @@ const here = dirname(fileURLToPath(import.meta.url))
 const parts = {
   'addons/anka_world': 'malibu/addons/anka_world',
   'assets/cars/model_y': 'vehicles/model_y',
+  'assets/cars/defender_110': 'vehicles/defender_110',
+  'assets/cars/porsche_930': 'vehicles/porsche_930',
+  'assets/cars/volvo_s90': 'vehicles/volvo_s90',
+  'assets/cars/vw_t1': 'vehicles/vw_t1',
+  'assets/cars/wrangler_jk': 'vehicles/wrangler_jk',
 }
 const addon = 'addons/anka_world'
 const lock = join(here, 'atum-world.lock.json')

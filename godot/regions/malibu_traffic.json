@@ -1,0 +1,17 @@
+{
+  "about": "The cars on Pacific Coast Highway, one a slot of flow.gd. Folders are in godot/vehicles. Which cars and which colours is our choice, not a count.",
+  "cars": [
+    { "car": "model_y", "pigment": "#dfe1e2" },
+    { "car": "volvo_s90", "pigment": "#2a2d31" },
+    { "car": "porsche_930", "pigment": "#9d140e" },
+    { "car": "defender_110", "pigment": "#46523f" },
+    { "car": "model_y", "pigment": "#1b1c1e" },
+    { "car": "vw_t1", "pigment": "#2f8f96" },
+    { "car": "volvo_s90", "pigment": "#c9cbcc" },
+    { "car": "wrangler_jk", "pigment": "#7d1a12" },
+    { "car": "model_y", "pigment": "#20304a" },
+    { "car": "porsche_930", "pigment": "#b4b8bb" },
+    { "car": "wrangler_jk", "pigment": "#e4e5e3" },
+    { "car": "defender_110", "pigment": "#e2ddd0" }
+  ]
+}

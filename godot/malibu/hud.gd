@@ -9,6 +9,8 @@ var hint := Legend.new()
 var supplies := Legend.new()
 var sheet := Legend.new()
 var marks := Marks.new()
+# Who made what the game is built with, below the keys. The rest is in NOTICES.txt.
+var thanks := Label.new()
 
 
 func _ready():
@@ -27,11 +29,24 @@ func _ready():
 		label.add_theme_stylebox_override("normal", box)
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for legend in [hint, supplies, sheet]: add_child(legend)
+	add_child(thanks)
+	thanks.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	thanks.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	thanks.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	thanks.add_theme_font_size_override("font_size", 11)
+	thanks.add_theme_color_override("font_color", Color(1, 0.98, 0.95, 0.75))
 	sheet.text_size = 14
 	sheet.leading = 5.0
 	sheet.pad = Vector2(28, 22)
 	sheet.plate = Color(0.03, 0.06, 0.075, 0.93)
 	sheet.columns = PackedFloat32Array([300, 300, 300])
+	var under := StyleBoxFlat.new()
+	under.bg_color = sheet.plate
+	under.set_corner_radius_all(12)
+	under.set_content_margin_all(10)
+	under.content_margin_left = 28
+	under.content_margin_right = 28
+	thanks.add_theme_stylebox_override("normal", under)
 
 
 const ACTIONS := {
@@ -118,10 +133,16 @@ func display(g):
 	var clear: bool = hint.position.x + hint.size.x * scale_factor + supplies.size.x * scale_factor + 32 < size.x
 	supplies.position = Vector2(size.x - supplies.size.x * scale_factor - 16,
 		(size.y if clear else hint.position.y + 8) - supplies.size.y * scale_factor - 20)
+	thanks.visible = sheet.visible and thanks.text != ""
 	if sheet.visible:
-		var fit := minf(1.0, minf((size.x - 24) / sheet.size.x, (hint.position.y - 24) / sheet.size.y))
+		# As wide as the keys, and as much smaller on a small window.
+		thanks.size = Vector2(sheet.size.x, 0)
+		var under := thanks.get_combined_minimum_size().y + 8.0 if thanks.visible else 0.0
+		var fit := minf(1.0, minf((size.x - 24) / sheet.size.x, (hint.position.y - 24) / (sheet.size.y + under)))
 		sheet.scale = Vector2.ONE * fit
-		sheet.position = Vector2((size.x - sheet.size.x * fit) * 0.5, maxf(12, (hint.position.y - sheet.size.y * fit) * 0.5))
+		sheet.position = Vector2((size.x - sheet.size.x * fit) * 0.5, maxf(12, (hint.position.y - (sheet.size.y + under) * fit) * 0.5))
+		thanks.scale = sheet.scale
+		thanks.position = sheet.position + Vector2(0, sheet.size.y + 8.0) * fit
 
 
 # The few keys that matter where the player is.

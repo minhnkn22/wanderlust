@@ -1,4 +1,16 @@
 # Wanderlust development log
+## Real cars on the road · 23 December 2026
+
+Branch feat/road-cars. The traffic was one hand-made car in twelve colours. Now a Volvo S90, a 1975 Porsche 911 Turbo, a Defender 110, a Volkswagen bus and a Jeep Wrangler drive beside Model Ys, with their own wheels, springs, lamps and paint. [What changed here](docs/godot-traffic.md#the-cars--23-december-2026), [evidence](records/runs/engines/road-cars/README.md).
+
+Reused: Atum World's car, lamps, glass and traffic drawing. New there: `tools/vehicles/adopt.py`, which turns an openly licensed model into a car folder from a recipe without code, and `fleet.show_rows` for games like this one that move cars by their own rules. Gone here: the traffic mesh, its lamp shader, its lamp test and the lamp timing in `main.gd`.
+
+Looked at and left out: about fifteen other free car models. Some carried parts named after another car or a game, so it is not clear where they came from. Some were too rough.
+
+Faults found by looking, each now fixed in the tool with a test: panels thinned until the paint showed dents, a stand-in cabin poking through the Jeep's doors, inside-out rims, and scraps of inner panels showing as black specks from afar. Windows of empty cars looked shattered, in the Model Y as well, because the far panes were drawn over the near ones.
+
+An independent review found more, fixed since: a car took a loaded save for a drive at 2,216 m/s and lit its brake lamps, bodies stood up to 31 cm out of the middle of their room, and two cars could have shared a number in games that name their cars with words. Credits now give the address of the licence. A second look found that nobody could open the NOTICES.txt that the screen names, so the ZIP carries it beside the app, and that a save from a moment ago still jolted the cars. `road_cars` now opens the whole game, saves, drives on and reads the save.
+
 ## Malibu on the shared parts · 23 December 2026
 
 Branch feat/shared-car. Atum World now has what a second place would otherwise write again, so this game dropped its own copies: mirrors, wipers, rain on the glass, lamps, photographs, the rhythm of steps, and the Model Y with its 26 recipe scripts. The car is pinned like the engine: `engine.mjs` brings `assets/cars/model_y` with the same lock, and a local edit fails the build. The number plate is Malibu's own picture and moved to `godot/regions`.

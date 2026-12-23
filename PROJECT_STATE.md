@@ -1,11 +1,17 @@
 # Wanderlust · Project state
+## Real cars on the road · 23 December 2026
+
+Atum World's side landed with #29. The other cars on the highway are [six real ones](docs/godot-traffic.md#the-cars--23-december-2026) in place of one hand-made shape. Five are models that their authors share, taken in by a new tool of Atum World's, so any place can have them. [Evidence](records/runs/engines/road-cars/README.md).
+
+Next: the flaws listed under [the car](docs/godot-car.md#still-wrong), scanned small props, mouths and expression, and the remaining browser activities. The app on the MacBook is still 0.4.0, without these cars.
+
 ## Malibu on the shared parts · 23 December 2026
 
 Branch feat/shared-car, pinned at Atum World main after #28. Malibu's car, mirrors, wipers, wet glass, lamps, photographs and steps are Atum World's, and [its own copies are gone](docs/atum-world.md#what-moved-and-what-is-still-only-here--23-december-2026). The views look the same but for slightly cooler rain. The owner builds Hanoi in a separate repository from Atum World's starter.
 
 0.4.0 is checked and installed on the MacBook.
 
-Next: the owner plays 0.4.0, then the flaws listed under [the car](docs/godot-car.md#still-wrong), the other cars on the road and the remaining browser activities.
+Next: the owner plays 0.4.0, then the flaws listed under [the car](docs/godot-car.md#still-wrong) and the remaining browser activities.
 
 ## A real car, real sound and never stuck · 23 December 2026
 
