@@ -9,7 +9,7 @@ Small differences: intermittent wipers no longer depend on the frame rate, the l
 
 Checks: the native suite in three parts, the 15 views before and after ([numbers](records/runs/engines/shared-car/views.txt), [pairs](records/runs/engines/shared-car/views.webp)) and the wet glass from the seat ([pairs](records/runs/engines/shared-car/wet.webp)). Fourteen views differ by less than 0.6 of 255 on average, rain by 2.7. A photograph taken in the running game was saved. Two old trial scripts, `driver_light.gd` and `rain_glass.gd`, measured parts that went with the hand-made car and could not run any more. They are gone, and their documents link to the last version. Atum World's side had an independent review with a follow-up, all findings fixed there.
 
-Package 0.4.0 from before this change is signed and draws all 15 views on the mini in both quality modes (zip sha256 `23e5cdd8b2b8f6a9fefb7e9c0dc67aa0bddc1e01f17a09cbf67978aa275b91ce`). It is copied to the MacBook but neither checked nor installed there.
+Package 0.4.0 from before this change is signed and draws all 15 views on the mini in both quality modes (zip sha256 `23e5cdd8b2b8f6a9fefb7e9c0dc67aa0bddc1e01f17a09cbf67978aa275b91ce`). On the MacBook it drew the same 15 views in both modes, each within 1 of 255 of the mini's on average, and replaces 0.3.2 there. The save is unchanged. The old app and a copy of the save are in `~/Wanderlust-0.4.0` on that machine.
 
 ## The cabin its recipe builds · 23 December 2026
 

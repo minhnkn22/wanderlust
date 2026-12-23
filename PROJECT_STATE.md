@@ -3,7 +3,9 @@
 
 Branch feat/shared-car, pinned at Atum World main after #28. Malibu's car, mirrors, wipers, wet glass, lamps, photographs and steps are Atum World's, and [its own copies are gone](docs/atum-world.md#what-moved-and-what-is-still-only-here--23-december-2026). The views look the same but for slightly cooler rain. The owner builds Hanoi in a separate repository from Atum World's starter.
 
-Next: check and install 0.4.0 on the MacBook, then the flaws listed under [the car](docs/godot-car.md#still-wrong), the other cars on the road and the remaining browser activities.
+0.4.0 is checked and installed on the MacBook.
+
+Next: the owner plays 0.4.0, then the flaws listed under [the car](docs/godot-car.md#still-wrong), the other cars on the road and the remaining browser activities.
 
 ## A real car, real sound and never stuck · 23 December 2026
 
