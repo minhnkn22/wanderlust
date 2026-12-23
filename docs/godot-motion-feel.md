@@ -23,7 +23,7 @@ edition, its saves and the version 1 native save are unchanged.
 
 Reusable modules. None holds a place name, station or array index.
 
-- `godot/malibu/stride.gd`: on-foot momentum, turn rate, gait choice with
+- `stride.gd`, now in Atum World's `walking/`: on-foot momentum, turn rate, gait choice with
   hysteresis, kerb easing and the jump cycle. A port of `src/foot.js`
   `steps()` and `src/leap.js` with the same constants: 14/s to speed and
   19/s to stop, 0.93 and 0.095 in the air, turn limit 7.3 − 1.9·run rad/s,

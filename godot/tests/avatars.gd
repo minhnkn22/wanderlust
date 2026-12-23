@@ -2,7 +2,7 @@ extends SceneTree
 # Both player avatars through the real controller at uneven frame rates:
 # one gait clip per gait, a crouch, a tucked flight and a clean landing.
 const Game = preload("res://game.gd")
-const Stride = preload("res://stride.gd")
+const Stride = preload("res://addons/anka_world/walking/stride.gd")
 var people := preload("res://people.gd").new()
 var g: Game
 var failed := false

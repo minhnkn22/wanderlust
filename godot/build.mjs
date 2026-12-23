@@ -134,13 +134,16 @@ for (const id of ['pier', 'gold', 'blue'])
   )
 for (const deck of ['low', 'high'])
   copyFileSync(`godot/sky/${deck}.webp`, join(data, `sky-${deck}.webp.bin`))
-// The player's car, built from photographs. See docs/godot-car.md.
-copyFileSync('godot/vehicles/juniper.glb', join(data, 'body.glb.bin'))
-copyFileSync('godot/vehicles/juniper-cabin.glb', join(data, 'cabin.glb.bin'))
-copyFileSync('godot/vehicles/juniper.json', join(data, 'body.json'))
-copyFileSync('godot/vehicles/plate.png', join(data, 'plate.png.bin'))
-for (const scan of readdirSync('godot/vehicles/scans'))
-  copyFileSync('godot/vehicles/scans/' + scan, join(data, scan))
+// The player's car: Atum World's own, pinned with the engine. See docs/godot-car.md.
+for (const [from, to] of [
+  ['body.glb.bin', 'body.glb.bin'],
+  ['cabin.glb.bin', 'cabin.glb.bin'],
+  ['sheet.json', 'body.json'],
+])
+  copyFileSync('godot/vehicles/model_y/' + from, join(data, to))
+for (const scan of readdirSync('godot/vehicles/model_y/scans'))
+  copyFileSync('godot/vehicles/model_y/scans/' + scan, join(data, scan))
+copyFileSync('godot/regions/malibu_plate.png', join(data, 'plate.png.bin'))
 copyFileSync('godot/regions/roadside_cafe.json', join(data, 'roadside_cafe.json'))
 // Recordings packed by Atum World's tools/sound_bank.py. See docs/godot-sound.md.
 const written = readFileSync('godot/sound/recipe.json')

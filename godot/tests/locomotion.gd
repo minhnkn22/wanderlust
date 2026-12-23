@@ -4,7 +4,7 @@ extends SceneTree
 # so a regression in the substep, momentum, jump, kerb or chassis code
 # shows here as a number rather than as "it feels wrong".
 const Game = preload("../malibu/game.gd")
-const Stride = preload("../malibu/stride.gd")
+const Stride = preload("res://addons/anka_world/walking/stride.gd")
 const RATES := [30.0, 45.0, 60.0, 90.0, 144.0]
 # The frozen version 1 save. New transient state must not join it.
 const SAVED := [

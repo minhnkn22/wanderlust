@@ -110,7 +110,7 @@ func measure(mode: String):
 			scene.sync_world(0.016, true)
 			for i in (6 if yaw == -24 else 2):
 				for v in scene.mirrors.views:
-					scene.mirrors.refresh(v, g.car.global_transform, scene.pacific.daylight)
+					scene.mirrors._refresh(v, g.car.global_transform, scene.pacific.daylight)
 				await RenderingServer.frame_post_draw
 			for id in cameras:
 				compare("%d-%s" % [station, id], yaw, mode, mask(cameras[id]))

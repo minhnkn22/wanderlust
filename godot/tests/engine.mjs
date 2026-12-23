@@ -33,8 +33,11 @@ try {
   mkdirSync(join(tree, 'lab'), { recursive: true })
   writeFileSync(join(tree, 'LICENSE'), 'fixture')
   writeFileSync(join(tree, 'lab/frame.gd'), 'extends RefCounted')
+  const car = join(root, 'assets/cars/model_y')
+  mkdirSync(car, { recursive: true })
+  writeFileSync(join(car, 'sheet.json'), '{}')
   writeFileSync(join(root, 'README.md'), 'Offline importer fixture')
-  git('add', 'addons', 'README.md')
+  git('add', 'addons', 'assets', 'README.md')
   git(
     '-c',
     'user.name=Test',
@@ -61,6 +64,10 @@ try {
   run(false)
   run(false, 'update', root, sha)
   assert.equal(readFileSync(file, 'utf8'), 'local edit')
+  writeFileSync(file, 'extends RefCounted')
+  run(true)
+  writeFileSync(join(root, 'vehicles/model_y/sheet.json'), 'local edit')
+  run(false)
   console.log('Engine pin checks passed')
 } finally {
   rmSync(root, { recursive: true, force: true })

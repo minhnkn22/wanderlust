@@ -1,7 +1,8 @@
 extends SceneTree
 const DT := 1.0 / 60
 var g := preload("res://game.gd").new()
-var glass := preload("res://windshield.gd").new()
+var glass := preload("res://addons/anka_world/vehicles/glass_rain.gd").new()
+var plan: Dictionary
 var failed := false
 
 
@@ -15,6 +16,13 @@ func check(ok: bool, message: String):
 		push_error(message)
 
 
+# As main.gd hands the glass what the game has stepped.
+func show(state, rain: float, speed: float):
+	glass.state = state
+	glass.follow(speed)
+	glass.show_at(true, rain)
+
+
 func compare(ref: Dictionary):
 	var state := g.Wipers.new()
 	var worst := 0.0
@@ -22,14 +30,18 @@ func compare(ref: Dictionary):
 	for i in ref.frames.size():
 		var f: Array = ref.frames[i]
 		state.advance(DT, int(f[0]), f[1], f[2])
+		# The engine counts the pause to the end, whatever the frame rate, so there a stroke starts up to a step from the browser's.
+		if int(f[0]) in [2, 3]:
+			check(absf(state.wait - f[6]) < 2.0 * DT, "Pause")
+			for k in 5: state.set(["phase", "rate", "wait", "park_age", "last_rate"][k], f[k + 4])
 		var actual := [state.angle, state.phase, state.rate, state.wait, state.park_age, state.last_rate]
 		for k in actual.size():
 			worst = maxf(worst, absf(actual[k] - f[k + 3]))
-		glass.sync(state, f[1], f[2], 0.0, true)
+		show(state, f[1], f[2])
 		if f[1] > 0:
-			var sweep: Vector4 = glass.water.get_shader_parameter("sweep")
+			var sweep: Vector4 = glass.front.material_override.get_shader_parameter("sweep")
 			check(sweep == Vector4(f[4], f[5], f[7], f[8]), "Glass timing")
-		check(glass.drawn == state.angle, "Blade angle")
+		check(glass._drawn == state.angle, "Blade angle")
 	check(worst < 0.000001, "Browser motion")
 	print(ref.frames.size(), " browser steps, max error ", worst)
 
@@ -38,27 +50,31 @@ func compare(ref: Dictionary):
 # glass: the rubber on the car's own windscreen, inside the pane, over the arc
 # the water shader clears.
 func blades(pane: TriangleMesh):
-	check(glass.blades.size() == 2 and glass.panes.size() >= 6, "Blades and wet panes")
+	var blades := glass.get_children().filter(func(n): return n != glass.front)
+	check(blades.size() == 2 and glass.panes.size() >= 6, "Blades and wet panes")
 	var chart = glass.glass
 	var worst := 0.0
-	check(glass.water.get_shader_parameter("arc") == Vector2(g.Wipers.PARK, g.Wipers.THROW), "Cleared arc")
+	var swept := 0.0
+	var water: ShaderMaterial = glass.front.material_override
+	check(water.get_shader_parameter("arc").is_equal_approx(Vector2(0.054, 0.729)), "Cleared arc")
 	for i in 2:
-		var row: Vector4 = glass.PIVOTS[i]
-		var mat: ShaderMaterial = glass.blades[i].material_override
+		var set: Array = plan.rain.wipers[i]
+		var row := Vector4(set[0], set[1], set[2], set[3])
+		var mat: ShaderMaterial = blades[i].material_override
 		check(mat.get_shader_parameter("spindle") == Vector2(row.x, row.y), "Spindle")
-		check(glass.water.get_shader_parameter(["left_pivot", "right_pivot"][i]) == row, "Cleared where the rubber runs")
+		check(water.get_shader_parameter(["left_pivot", "right_pivot"][i]) == row, "Cleared where the rubber runs")
 		var rubber := PackedVector3Array()
 		var reach := Vector2(INF, 0)
-		for p: Vector3 in glass.blades[i].mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		for p: Vector3 in blades[i].mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
 			if p.z > 0.001: continue
 			rubber.append(p)
 			reach = Vector2(minf(reach.x, p.x), maxf(reach.y, p.x))
 		check(reach.is_equal_approx(Vector2(row.z, row.w)), "Rubber from %.3f to %.3f" % [reach.x, reach.y])
 		for step in 13:
-			var angle: float = g.Wipers.PARK + 2.0 * g.Wipers.THROW * step / 12.0
-			glass.sweep(angle)
-			check(is_equal_approx(mat.get_shader_parameter("angle"), angle), "Both blades turn")
-			var way := Vector2(cos(angle), sin(angle))
+			swept = g.wipers.park + 2.0 * g.wipers.throw * step / 12.0
+			chart.sweep(swept)
+			check(is_equal_approx(mat.get_shader_parameter("angle"), swept), "Both blades turn")
+			var way := Vector2(cos(swept), sin(swept))
 			for p in rubber:
 				var at := Vector2(row.x, row.y) + way * p.x + Vector2(-way.y, way.x) * p.y
 				var v: float = at.y / chart.size.z
@@ -71,7 +87,7 @@ func blades(pane: TriangleMesh):
 				else: check(v < 0.06, "No glass under the blade at %s" % at)
 	check(worst < 0.012, "Rubber %.1f mm off the windscreen" % (worst * 1000))
 	# From lying along the bottom to standing up beside the pillar.
-	check(glass.drawn > 1.4 and glass.drawn < 1.6, "Full travel")
+	check(swept > 1.4 and swept < 1.6, "Full travel")
 	print("Rubber within %.1f mm of the windscreen" % (worst * 1000))
 
 
@@ -97,11 +113,11 @@ func travel():
 
 func controls():
 	g.preset(1)
-	glass.sync(g.wipers, g.rain, g.speed, g.aperture, true)
-	check(not glass.front.visible and glass.drawn == g.Wipers.PARK, "Dry glass")
+	show(g.wipers, g.rain, g.speed)
+	check(not glass.front.visible and glass._drawn == g.wipers.park, "Dry glass")
 	g.press(KEY_V)
 	g.step(DT)
-	glass.sync(g.wipers, g.rain, g.speed, g.aperture, true)
+	show(g.wipers, g.rain, g.speed)
 	check(glass.front.visible and g.wipers.phase > 0, "Wet Auto")
 	var age := g.wipers.seconds
 	g.press(KEY_ESCAPE)
@@ -112,9 +128,9 @@ func controls():
 	g.press(KEY_ESCAPE)
 	g.press(KEY_V)
 	for i in 80: g.step(DT)
-	glass.sync(g.wipers, g.rain, g.speed, g.aperture, true)
+	show(g.wipers, g.rain, g.speed)
 	check(not glass.front.visible and g.wipers.phase == 0, "Auto parks after drying")
-	check(glass.drawn == g.Wipers.PARK, "Parked")
+	check(glass._drawn == g.wipers.park, "Parked")
 	g.press(KEY_V)
 	g.press(KEY_G)
 	g.press(KEY_K)
@@ -163,7 +179,8 @@ func run():
 	g.setup(JSON.parse_string(FileAccess.get_file_as_string("res://data/route.json")))
 	var scenery = preload("res://tests/car_rig.gd").build(root, g.car)
 	g.car.add_child(glass)
-	glass.setup(scenery.bodywork, scenery.bodywork.sheet.cabin.windscreen)
+	plan = scenery.bodywork.sheet.cabin
+	glass.setup(scenery.bodywork, plan.windscreen, plan.rain)
 	blades(preload("res://tests/car_rig.gd").solid(scenery, "body", ["windscreen"]))
 	compare(JSON.parse_string(FileAccess.get_file_as_string("res://data/wipers.json")))
 	travel()

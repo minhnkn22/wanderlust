@@ -468,32 +468,6 @@ var bodywork := Bodywork.new()
 var fittings := Cabin.new()
 var cabin: Node3D
 
-# A number plate: a thin pressed sheet with the region's own picture on it.
-func plaque(row: Dictionary) -> MeshInstance3D:
-	var node := MeshInstance3D.new()
-	node.name = "body_plate"
-	var sheet := BoxMesh.new()
-	sheet.size = Vector3(row.size[0], row.size[1], 0.003)
-	node.mesh = sheet
-	var face := QuadMesh.new()
-	face.size = Vector2(row.size[0], row.size[1])
-	var front := MeshInstance3D.new()
-	front.mesh = face
-	front.position.z = 0.002
-	var print := StandardMaterial3D.new()
-	print.albedo_texture = texture(row.picture)
-	print.roughness = 0.35
-	front.material_override = print
-	var back := StandardMaterial3D.new()
-	back.albedo_color = Color("9a9b9d")
-	back.metallic = 0.8
-	back.roughness = 0.4
-	node.material_override = back
-	node.add_child(front)
-	node.position = vector(row.center)
-	node.rotation = Vector3(row.get("tilt", 0.0), PI if row.get("front", false) else 0.0, 0)
-	return node
-
 func dress(car: Node3D):
 	var sheet: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA + "body.json"))
 	bodywork.scan_folder = DATA
@@ -501,7 +475,8 @@ func dress(car: Node3D):
 	body.name = "body"
 	car.add_child(body)
 	bodywork.setup(body, sheet)
-	for plate in sheet.get("plates", []): body.add_child(plaque(plate))
+	# The car says where its number plate goes, and the region brings the picture.
+	for row in sheet.get("plates", []): body.add_child(preload("res://addons/anka_world/vehicles/car.gd").plate(row, texture("plate.png")))
 	Surroundings.adopt(car)
 	cabin = Bodywork.read(DATA + "cabin.glb.bin")
 	cabin.name = "cabin"
