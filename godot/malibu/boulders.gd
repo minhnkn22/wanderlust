@@ -8,22 +8,28 @@ const SEA := -2.4
 const TONES := [Color("6f6a5e"), Color("807b6e"), Color("948d7d")]
 const LOOKS := {
 	"pier bank": {"buried": 0.45},
-	# Waves go over these.
-	"point shallows": {"buried": 0.6, "tide": SEA + 1.0},
-	"point water": {"buried": 0.7, "tide": SEA + 1.0},
+	# Waves go over these, and they stand on the bed.
+	"point shallows": {"buried": 0.2, "tide": SEA + 1.0},
+	"point water": {"buried": 0.1, "tide": SEA + 1.0},
 }
+# The photograph shows how far these stand out of the water. The survey measured the others from the ground beside them.
+const FROM_WATER := ["point water"]
 var _soil: Array = []
 
 
 func setup(scenery) -> void:
 	var rows: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA + "stones.json")).stones
-	open(DATA.path_join("scans"))
+	if not open(DATA.path_join("scans")): return
 	for zone in rows:
+		if rows[zone].is_empty(): continue
 		var area := Rect2(rows[zone][0][0], rows[zone][0][1], 0, 0)
 		for row in rows[zone]: area = area.expand(Vector2(row[0], row[1]))
 		_dig(scenery, area.grow(4.0))
+		if zone in FROM_WATER:
+			for row in rows[zone]: row[4] += maxf(0.0, SEA - ground(row[0], row[1]))
 		var first := laid.size()
-		lay(rows[zone], ground, {"tones": TONES, "tide": SEA + 0.6}.merged(LOOKS.get(zone, {}), true))
+		# The game's bed falls off faster than the real one, so the water covers many that the survey saw.
+		lay(rows[zone], ground, {"tones": TONES, "tide": SEA + 0.6, "above": SEA + 0.1}.merged(LOOKS.get(zone, {}), true))
 		# A bank hides the ground under it. Single stones shade it.
 		if zone == "pier bank" or scenery.landscape == null: continue
 		for i in range(first, laid.size()): scenery.landscape.add_mesh(mesh(laid[i][1]), laid[i][0], scenery.landscape.OBJECT)
@@ -50,7 +56,7 @@ func _dig(scenery, area: Rect2) -> void:
 
 
 func ground(x: float, z: float) -> float:
-	var top := SEA
+	var top := -100.0
 	for soil in _soil:
 		var hit: Dictionary = soil[0].intersect_ray(soil[1] * Vector3(x, 60, z), soil[1].basis * Vector3.DOWN)
 		if hit: top = maxf(top, (soil[1].affine_inverse() * hit.position).y)

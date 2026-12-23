@@ -1,11 +1,11 @@
 # Wanderlust · Project state
 ## Boulders where they really lie · 24 December 2026
 
-Branch feat/boulders, with Atum World's feat/stones. The invented reefs are gone and [736 measured stones](docs/godot-boulders.md) lie in their real places, mostly a bank beside the pier. Any place in reach of a laser survey can have its own with the shared tools. [Evidence](records/runs/engines/boulders/README.md).
+Branch feat/boulders, with Atum World's feat/stones. The invented reefs are gone and [675 stones](docs/godot-boulders.md) lie in their real places, mostly a bank beside the pier. Any place in reach of a laser survey can have its own with the shared tools. [Evidence](records/runs/engines/boulders/README.md).
 
 Native scenery has to be baked again once more.
 
-Next: the parking lot behind the bank, which is sand here, sand ripples and dune grass that look too regular up close, then the flaws listed under [the car](docs/godot-car.md#still-wrong), mouths and expression, and the remaining browser activities. The app on the MacBook is still 0.4.0.
+Next: the beach measured from the same survey, since the game's bed lies 1.5 m too deep where the sand meets the water and hides 61 real stones, the parking lot behind the bank, which is sand here, sand ripples and dune grass that look too regular up close, then the flaws listed under [the car](docs/godot-car.md#still-wrong), mouths and expression, and the remaining browser activities. The app on the MacBook is still 0.4.0.
 
 ## Real pumps and charging posts · 24 December 2026
 

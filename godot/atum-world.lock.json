@@ -1,7 +1,7 @@
 {
   "version": 1,
   "repository": "https://github.com/anka-ventures-labs/atum-world",
-  "commit": "a4c3359b43fc197ab644878753f47c8749a5ec51",
+  "commit": "78ff1911bffecf583925edddc35870a442985d65",
   "files": {
     "LICENSE": "693b30ae48cc496bb0aad257c682c837f78240f8cc145eae2d40f2b8d759d7a2",
     "architecture/README.md": "2d593d3f0dc3b3b43c9274bbcc13c77003d8f347d41879d0df9d75fdd6cc0a5a",
@@ -108,9 +108,9 @@
     "shore/strand.gd": "497ee2661b2bfbdc9505d521344603b62e9e90e7be07f69bc745909697557562",
     "shore/strand.gdshader": "3aee63565d4c5ddb20264e9064e3606c1ca05d58b190a987c6894381d500bcb9",
     "shore/wrack_plate.gdshader": "c399c9d91a625a0f2be663296a1e967105c13d1ea2af826484d8c09645b8f94b",
-    "stones/README.md": "634b8482ce1fafe56e59c6c1c17ac947e6dc2c37eabf6a0666740e381ed6d525",
+    "stones/README.md": "cb5804ffebe950a291e103ac3530d7b0418ca52d9650eb890b248f95c0c1d2fd",
     "stones/stone.gdshader": "a1f01e4bc31633447ce02fab10462032384f5bf8a7d6f40b0ce3adfd2921da8a",
-    "stones/stones.gd": "4ecf1fbf5e07e2b63fd7cc9c9984923e55b37126b9b00d6cbc06de642e7fd3b1",
+    "stones/stones.gd": "dbd5d4553b58f1d11830a6d647bde0a53dbe7d5fd2a4b95d281f72ada9eab563",
     "streets/README.md": "c939e1490ffb3dd9341151ab099f62de303ae21ec59143771e39ebe7c8fb530e",
     "streets/dash.gd": "61048f330957bbce71f677666b0339c316ed8ce9bb6145830739d54d889b40c1",
     "streets/driver.gd": "9e210a62f4b1106161d09b622de06c56c978df7510366ecd79d5c602f5b0a7bd",
@@ -267,7 +267,7 @@
     },
     "assets/stones/boulders": {
       "CREDITS.md": "de9be4051b908eefdca3af5f27c7dd84df9840fa3b367917c36889d1d41df916",
-      "README.md": "bac5077d274daae59dadbfccaa96571b811260e26d120d19e39d83298a5bdfda",
+      "README.md": "e44f3b0eb1f60e6bbb1fbca2a5d4ffbbcd7c458fcc9dd48c4389fc06f6f087b1",
       "body.glb.bin": "4252cde354d7de8721ce121079a2457202f8ce5fb28bde0b0124ea4671a2726f",
       "boulder_01.webp.bin": "a85be039cf18c8ea08f3a9db7169a77fe7bf177f7c12a241776aa79f67954e46",
       "boulder_01_relief.jpg.bin": "fec30b5e8136f032bfd2f48afda4519546a6a7e4f17b77efb6f73180ecccc0ce",

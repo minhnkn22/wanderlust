@@ -123,6 +123,12 @@ try {
   // The native game lays the coast's real boulders (godot/malibu/boulders.gd).
   // Its arguments are still read, so what is placed by chance after it stays.
   await without('**/src/headlands.js*', [
+    // Whatever would still place model 2, the reef's scan, stops the bake.
+    [
+      'function add(type, s, x, y, z, angle, w, h, d, tone = 1) {',
+      '\n    const bucket',
+      "function add(type, s, x, y, z, angle, w, h, d, tone = 1) {\n    if (type === 2) throw Error('A reef is still placed')",
+    ],
     ['add(\n        2,', '\n        s,\n        x,\n        -0.78', 'void ((...reef) => reef)(\n        2,'],
   ])
   await page.goto(server.resolvedUrls.local[0] + 'fixture')

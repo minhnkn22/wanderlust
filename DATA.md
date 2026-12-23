@@ -108,7 +108,7 @@ Additional local landmark coordinates in src/navigation.js were extracted from t
 
 The Solstice GT uses adapted geometry from [Car Concept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), © 2024 Darmstadt Graphics Group GmbH, model and textures by Eric Chadwick, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Based on a public domain concept car by Unity Fan. Changes include mesh simplification and regrouping, remapping the wheels, replacing the original materials and branded textures, a new rear light strip, lettering, plate, animated steering and live instruments. Original trademark artwork is omitted. No endorsement implied.
 
-Five further CC0 Poly Haven models are simplified or repacked with textures for use in the roadside scenery.
+These further CC0 Poly Haven models are simplified or repacked with textures for use in the roadside scenery.
 
 - https://polyhaven.com/a/coastal_cliff_01
 - https://polyhaven.com/a/coastal_cliff_02
