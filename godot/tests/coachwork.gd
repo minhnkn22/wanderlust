@@ -8,6 +8,9 @@ const LENGTH := 4.796
 const HEIGHT := 1.611
 const WIDTH := 1.921
 const WITH_MIRRORS := 2.129
+const WHEELBASE := 2.89
+# 255/35 R21 in front and 275/35 R21 behind: rim, then two sidewalls.
+const TYRES := {"wheel-fl": [0.255, 0.35, 21], "wheel-fr": [0.255, 0.35, 21], "wheel-rl": [0.275, 0.35, 21], "wheel-rr": [0.275, 0.35, 21]}
 var g := preload("res://game.gd").new()
 var failed := false
 
@@ -65,6 +68,13 @@ func run():
 	for part in ["wheel-fl", "wheel-fr", "wheel-rl", "wheel-rr"]:
 		var low := spread(Rig.faces(scenery, part)).position.y
 		check(absf(low) < 0.012, "%s stands at %.3f" % [part, low])
+		var tyre := spread(Rig.faces(scenery, part, ["rubber"]))
+		var across: float = TYRES[part][2] * 0.0254 + 2 * TYRES[part][0] * TYRES[part][1]
+		check(absf(tyre.size.y - across) < 0.012 and absf(tyre.size.z - across) < 0.012, "%s is %.3f tall" % [part, tyre.size.y])
+		check(absf(tyre.size.x - TYRES[part][0]) < 0.03, "%s is %.3f wide" % [part, tyre.size.x])
+	for side in ["l", "r"]:
+		var base := spread(Rig.faces(scenery, "wheel-r" + side)).get_center().z - spread(Rig.faces(scenery, "wheel-f" + side)).get_center().z
+		check(absf(base - WHEELBASE) < 0.008, "wheelbase %.3f" % base)
 	g.speed = 6.0
 	g.wheel_angle = 0.3
 	var before: Transform3D = body.parts["wheel-fl"][0].transform

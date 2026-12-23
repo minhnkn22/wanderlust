@@ -4,13 +4,14 @@ from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation as R
 from PIL import Image
 from marks import pixels
-import pycolmap,os
+import os
 Image.MAX_IMAGE_PIXELS=None
 def size(v):
     return Image.open(f'../ref/full/{v}.jpg').size if os.path.exists(f'../ref/full/{v}.jpg') else Image.open(f'../ref/big/{v}.jpg').size
 def proj(c,X):   # c: rvec3, centre3, log f, cx, cy, k1 ; pixels
     Y=R.from_rotvec(c[...,:3]).apply(X-c[...,3:6]); q=Y[:,:2]/Y[:,2:]; r=1+c[...,9:10]*(q**2).sum(1,keepdims=True); return q*r*np.exp(c[...,6:7])+c[...,7:9]
 if __name__=='__main__':
+    import pycolmap   # only to solve the cameras again
     B=json.load(open('ba.json')); rec=pycolmap.Reconstruction(sys.argv[1]); S={}
     for im in rec.images.values():
         if not im.has_pose: continue

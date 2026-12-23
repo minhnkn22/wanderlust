@@ -1289,5 +1289,6 @@
    "title": "Car_Door-Open_bulky.aif"
   }
  },
- "name": "sounds"
+ "name": "sounds",
+ "recipe": "bef63c43bb92e4738064b8e9e4bf2d8660951fe7af6d1e23b9684ddc40d670d6"
 }

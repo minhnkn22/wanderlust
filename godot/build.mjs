@@ -10,6 +10,7 @@ import {
   statSync,
   copyFileSync,
 } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { join, resolve } from 'node:path'
 import { execFileSync, spawnSync } from 'node:child_process'
 import assert from 'node:assert/strict'
@@ -58,6 +59,11 @@ for (const row of JSON.parse(readFileSync(join(cache, 'beaches.json')))) {
 const world = JSON.parse(readFileSync(join(cache, 'world.json')))
 assert(world.excludesPortraits, 'Rebuild scenery without MALIBU_CACHE to remove static portrait parts')
 assert.deepEqual(world.origin, [-15000, 0, -3000])
+// The measured car would be drawn inside the browser's.
+assert(
+  !Object.values(world.rig).some((part) => part.role === 'wheel'),
+  'Scenery cache still holds the browser car. Rebuild without MALIBU_CACHE.',
+)
 const ids = new Set(world.parts.map((p) => p.id))
 assert.equal(ids.size, world.parts.length)
 for (let i = Math.floor(15100 / 288); i <= Math.floor(18000 / 288); i++)
@@ -137,12 +143,12 @@ for (const scan of readdirSync('godot/vehicles/scans'))
   copyFileSync('godot/vehicles/scans/' + scan, join(data, scan))
 copyFileSync('godot/regions/roadside_cafe.json', join(data, 'roadside_cafe.json'))
 // Recordings packed by Atum World's tools/sound_bank.py. See docs/godot-sound.md.
-const recipe = JSON.parse(readFileSync('godot/sound/recipe.json'))
+const written = readFileSync('godot/sound/recipe.json')
+const recipe = JSON.parse(written)
 const sounds = JSON.parse(readFileSync('godot/sound/sounds.json'))
-assert.deepEqual(Object.keys(sounds.clips).sort(), Object.keys(recipe.clips).sort(), 'Pack the sounds again')
+assert.equal(sounds.recipe, createHash('sha256').update(written).digest('hex'), 'Pack the sounds again')
 const credited = readFileSync('DATA.md', 'utf8')
 for (const [id, source] of Object.entries(recipe.sources)) {
-  assert(sounds.credits[id], 'Pack the sounds again')
   assert(credited.includes(source.page), 'DATA.md does not credit ' + source.page)
 }
 for (const file of ['sounds.bin', 'sounds.json'])

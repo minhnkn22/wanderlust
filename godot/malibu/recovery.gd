@@ -17,6 +17,8 @@ const QUEUED := 8.0
 const YIELDED := 20.0
 const GIVE_UP := 13.0
 const SEARCH_USEC := 2500
+# Metres the self-driving car needs before its stop to come out of the lane.
+const APPROACH := 60.0
 
 var veil := 0.0
 var closing := false
@@ -121,6 +123,7 @@ func update(g, dt: float, pushing: bool):
 			else: stand(g)
 		return
 	veil = maxf(0.0, veil - dt / FADE_IN)
+	active = active and g.assist and g.driving
 	if not g.driving or active or not (g.assist or pushing):
 		if not active: calm()
 		return
@@ -170,6 +173,7 @@ func relocate(g):
 			var hop := i if g.assist and i < 12 else ceili(i * 0.5) * (1 if i % 2 else -1)
 			var s: float = g.station + 7.0 * dir * hop
 			if s < g.route.start + 5 or s > g.route.end - 5: continue
+			if g.assist and (g.route.destinations[g.destination].s - s) * dir < APPROACH: continue
 			var pose: Transform3D = g.road.pose(s, dir * g.route.mainLane, dir)
 			if not g.road.body_clear(pose, s): continue
 			if crowd == 0 and not gap_clear(g, pose, s, dir): continue

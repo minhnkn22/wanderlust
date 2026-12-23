@@ -139,6 +139,7 @@ try {
     ['wipers'],
     ['parking', '--capture-trial'],
     ['mirror_dip', '--capture-trial'],
+    ['mirror_glass', '--capture-trial'],
     ['music_audio'],
     ['music_controls', '--capture-trial'],
     ['mirror_prefs', 'write'],

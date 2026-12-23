@@ -26,8 +26,8 @@ hand closes on. The game reads only these.
 
 ## How true it is
 
-- Length, width, height, wheelbase, ground clearance and tyre sizes are Tesla's figures.
-  `tests/coachwork.gd` holds the finished model to them.
+- Length, width, height, wheelbase and tyre sizes are Tesla's figures.
+  `tests/coachwork.gd` holds the finished model to them. Ground clearance is not checked.
 - The body lines agree with the photographs to about 3 mm where several cross, and 10 mm
   where one does.
 - The cabin is within about 1 cm at the front and less certain behind the front seats.

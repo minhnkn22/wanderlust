@@ -42,9 +42,17 @@ func _passed(name: String, value: float, at: float) -> bool:
 	return before < at and value >= at
 
 
+# Also while the game is paused and update() is not called.
+func hush(quiet: bool) -> void:
+	passes.silence(quiet)
+
+
 func update(game, people, home_door: float, dt: float) -> void:
-	passes.silence(sound.muted)
-	if sound.muted or dt <= 0.0: return
+	if sound.muted:
+		# A blow nobody heard is over.
+		game.bump = 0.0
+		return
+	if dt <= 0.0: return
 	var car: Vector3 = game.car.global_position
 	var bus: StringName = &"Master" if sound.cabin else Outdoors.BUS
 	_car(game, car, bus)

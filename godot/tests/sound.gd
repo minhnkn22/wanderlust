@@ -124,6 +124,20 @@ func run() -> void:
 		for i in 220: step()
 		assert(count(Foley.SWALLOWS[item][0]) == 1, item + str(sound.voices.heard))
 
+	# A blow is heard once, and one nobody could hear is not kept for later.
+	for quiet in [false, true]:
+		sound.voices.heard.clear()
+		sound.set_muted(quiet)
+		game.bump = 0.8
+		for i in 3: step()
+		sound.set_muted(false)
+		for i in 3: step()
+		assert(count("door_shut") + count("door_shut_in") == int(not quiet), "bump muted=%s %s" % [quiet, sound.voices.heard])
+	# A pause stops passing cars although nothing else is updated.
+	foley.hush(true)
+	assert(foley.passes.muted and foley.passes._going.is_empty())
+	foley.hush(false)
+
 	# A breaker is loudest as the drawn one falls, and none is missed.
 	sound.cabin = false
 	var clock := 0.0

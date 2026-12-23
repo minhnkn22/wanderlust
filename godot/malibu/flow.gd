@@ -62,6 +62,7 @@ static func taken(g, t: Transform3D) -> bool:
 # Send a car round by the entrance of its lane, out of sight.
 func dismiss(g, a: Dictionary):
 	a.erase("shove")
+	a.erase("loose")
 	a.merge({"s": g.route.start if a.dir > 0 else g.route.end, "lane": g.route.mainLane * a.dir,
 		"v": 0.0, "twist": 0.0, "steering": 0.0, "blink": 0, "delay": 0.0, "still": 0.0}, true)
 	a.goal = a.lane
@@ -77,13 +78,15 @@ func shove(g, slot: int, car: Transform3D, way: Vector3, pace: float, blow := {}
 	var body = g.traffic[slot]
 	if depth == 0: by = car
 	var room := Contact.push_aside(car, way, pace, body.transform, HALF, func(p):
-		return g.road.body_clear(p, a.s, body.transform) and (depth == 0 or not overlaps(p, by)))
+		return (g.road.body_clear(p, a.s, body.transform) and (depth == 0 or not overlaps(p, by))
+			and not (g.pedestrian and contains(p, g.contact))))
 	if room.is_empty(): return false
 	for other in actors.size():
 		if other == slot or not g.traffic[other].visible or not overlaps(room.pose, g.traffic[other].transform): continue
 		if depth == 3 or not shove(g, other, room.pose, room.velocity.normalized(), pace * 0.6, {}, depth + 1, by): return false
 	body.transform = room.pose
 	a.shove = {"velocity": room.velocity, "spin": room.spin, "rest": 0.0}
+	a.loose = true
 	if blow:
 		a.shove.velocity = room.velocity * 0.4 + blow.velocity
 		a.shove.spin = blow.spin if absf(blow.spin) > absf(room.spin) else room.spin
@@ -240,6 +243,8 @@ static func follow(a: Dictionary, stream: Array, main: float, wet: float, dt: fl
 		var gap: float = (b.s - a.s) * a.dir
 		if gap <= 0 or passes(a, b, gap):
 			continue
+		if a.get("off", false) and absf(a.physical - b.get("physical", b.lane)) >= 2.39 and absf(a.physical - b.goal) >= 2.39:
+			continue
 		# Start opening a gap before an exit lane is available. Apply the
 		# hard spacing limit only once the lanes actually intersect.
 		var same := occupies(a, b, a.lane)
@@ -309,6 +314,8 @@ func update_driver(g):
 	driver.preparing = preparing
 	driver.exit = preparing or (g.assist and remain < 210)
 	driver.crossing = g.assist and (g.rejoining or remain < 48)
+	# Across the road or on the shoulder at its stop: out of its lane's queue.
+	driver.off = g.assist and not preparing and not g.rejoining and remain < 48 and (x * dir > g.route.mainLane + 1.6 or x * dir < 0)
 	driver.bay = g.assist and not preparing and dest.x * dir < -g.route.mainLane and remain < 105
 	driver.narrow = g.road.limit(g.station, dir, g.rain) < 17
 	driver.hold = must_wait(g, x, yaw)
@@ -319,8 +326,12 @@ func advance(g, a: Dictionary, before: float, dt: float):
 	a.s += dt * a.v * a.dir
 	if a.s > g.route.end or a.s < g.route.start:
 		a.s = g.route.start if a.dir > 0 else g.route.end
+		a.loose = false
 	var next := pose(g, a)
-	if blocked(g, next, a.slot, actors.size()):
+	# Only a car knocked out of its lane can have a post or a wall ahead.
+	var walled: bool = a.get("loose", false) and not g.road.body_clear(next, a.s, g.traffic[a.slot].transform)
+	if walled: a.blink = 2
+	if walled or blocked(g, next, a.slot, actors.size()):
 		a.s = old_s
 		a.lane = before
 		a.v = 0.0
@@ -328,6 +339,7 @@ func advance(g, a: Dictionary, before: float, dt: float):
 	else:
 		a.twist *= exp(-a.v * dt * 0.35)
 		g.traffic[a.slot].transform = next
+		if absf(a.lane - g.route.mainLane * a.dir) < 0.3 and absf(a.twist) < 0.03: a.loose = false
 
 
 func update(g, dt: float) -> float:

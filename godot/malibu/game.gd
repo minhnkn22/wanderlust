@@ -737,15 +737,15 @@ func update_gear(pedal: float):
 func drive(dt: float, pedal: float, turn: float, hand: bool, cap: float):
 	if pedal or turn or hand or battery <= 0:
 		assist = false
-		recovery.active = false
 	if recovery.closing:
 		# Rolling to a stop behind the veil.
 		speed = move_toward(speed, 0, 14 * dt)
 		thrust = 0
 		return
-	if recovery.active:
+	if recovery.active and assist:
 		recovery.drive(self, dt)
 		return
+	recovery.active = false
 	var proposed := (
 		Motor.cruise(self, dt, cap) if assist else Motor.manual(self, dt, pedal, turn, hand)
 	)
@@ -775,6 +775,11 @@ func drive(dt: float, pedal: float, turn: float, hand: bool, cap: float):
 	car.transform = proposed
 	station = road.project(car.position, station)
 	if assist and (route.destinations[destination].s - station) * direction < 0.55:
+		var bay: float = route.destinations[destination].x
+		if absf(bay) > route.mainLane and absf((car.position * road.frame(station)).x - bay) > 2.0:
+			# Level with the bay but still out in a lane. Come at it again.
+			recovery.rescue(self)
+			return
 		speed = 0
 		assist = false
 		notify(route.destinations[destination].name + " · F to get out")
@@ -1308,6 +1313,8 @@ func press(code: int, shift := false):
 				break
 		hour = next_hour
 	elif not paused:
+		# Behind the closing veil the car or the driver is about to be moved.
+		if recovery.closing: return
 		if boarding and code in [KEY_F, KEY_E, KEY_C, KEY_R]:
 			return
 		if boarding and code in [KEY_W, KEY_S, KEY_A, KEY_D, KEY_SPACE]:

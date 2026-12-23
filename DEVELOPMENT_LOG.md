@@ -19,6 +19,8 @@ Found while looking closely: the engine's screen-space bounce light left dark sp
 
 Frame time: [1 to 2 ms more at the wheel, level elsewhere](records/runs/engines/real-sources/README.md#frame-time). It was 3.6 ms until the cabin's shader stopped working out every window twice.
 
+Independent review: [eleven faults, all confirmed and fixed](records/runs/engines/real-sources/README.md#independent-review), the main ones a car that kept driving itself after the wheel was taken, and shoved cars passing through posts. Tests that skipped awkward starts now count every run.
+
 Next: the owner is starting a second place, Hanoi. [What is still only here](docs/atum-world.md#still-only-here--23-december-2026) moves into Atum World first. Then small props from scans, the man's seat height, the other cars on the road, mouths and expression, and the remaining browser activities.
 
 ## First playtest of the coast · 23 December 2026

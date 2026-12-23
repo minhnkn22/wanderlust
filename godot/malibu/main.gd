@@ -142,6 +142,7 @@ func _process(delta):
 	if not capture and game != null:
 		pacific.set_muted(game.muted or game.paused)
 		music.sync(game.music_track, game.music_volume, game.paused or game.music_paused, game.muted)
+		foley.hush(pacific.sound.muted)
 		if not game.paused:
 			sync_world(delta,false)
 		elif panel and in_cabin:

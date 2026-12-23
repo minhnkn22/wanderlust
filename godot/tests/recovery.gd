@@ -106,11 +106,13 @@ func bully():
 # Pedal down into walls, rails, posts and corners.
 func walls(r: RandomNumberGenerator) -> int:
 	var rescued := 0
-	for n in 150:
+	var n := -1
+	while n < 149:
 		var s := r.randf_range(route.start + 60, route.end - 60)
-		if n % 3 == 0: s = route.destinations.values()[n % route.destinations.size()].s + r.randf_range(-20, 20)
+		if (n + 1) % 3 == 0: s = route.destinations.values()[(n + 1) % route.destinations.size()].s + r.randf_range(-20, 20)
 		road(s, r.randf_range(-7.0, 7.0), r.randf_range(-PI, PI))
 		if not g.road.body_clear(g.car.transform, s): continue
+		n += 1
 		alone()
 		g.speed = r.randf_range(0, 25)
 		var pedal := 1.0 if n % 4 else -1.0
@@ -132,7 +134,8 @@ func walls(r: RandomNumberGenerator) -> int:
 func assisted(r: RandomNumberGenerator) -> Array:
 	var rescued := 0
 	var slowest := 0
-	for n in 60:
+	var n := 0
+	while n < 60:
 		var s := r.randf_range(route.start + 300, route.end - 300)
 		road(s, r.randf_range(-7.0, 7.0), r.randf_range(-PI, PI))
 		if not g.road.body_clear(g.car.transform, s): continue
@@ -158,7 +161,95 @@ func assisted(r: RandomNumberGenerator) -> Array:
 		slowest = maxi(slowest, frames)
 		check(before - absf(goal - g.station) > 60, "assist run %d never got going, x %.1f" % [n, (g.car.position * g.road.frame(g.station)).x])
 		if faded: rescued += 1
+		n += 1
 	return [rescued, slowest]
+
+
+# Taking the wheel, or asking for another gear or stop, ends the car's own plan.
+func cancelled():
+	for key in [KEY_G, KEY_X, KEY_T, KEY_F]:
+		road(16800, 4.8, -PI / 2)
+		alone()
+		g.destination = "pier"
+		g.press(KEY_G)
+		for i in 400:
+			g.step(DT)
+			if g.recovery.active and g.recovery.back.ready and absf(g.speed) < 0.05: break
+		check(g.recovery.active, "the car should be shuffling back")
+		var from := g.car.position
+		g.press(key)
+		for i in 180: g.step(DT)
+		check(not g.recovery.active and from.distance_to(g.car.position) < 0.3,
+			"key %d left the car driving %.1f m by itself" % [key, from.distance_to(g.car.position)])
+
+
+# Nothing begun behind the closing veil may outlive the move.
+func between():
+	for key in [KEY_F, KEY_E, KEY_SPACE]:
+		for spot in [4, 1]:
+			g.preset(spot)
+			if g.driving:
+				g.press(KEY_F)
+				for i in 480: g.step(DT)
+			else:
+				g.press(KEY_R)
+				for i in 60: g.step(DT)
+			check(not g.driving and not g.boarding, "on foot by the car")
+			g.order = "paid"
+			var from := g.car.position
+			g.press(KEY_R)
+			g.press(key)
+			for i in 60: g.step(DT)
+			check(not g.boarding and g.pickup_time == 0 and not g.driving, "key %d worked behind the veil" % key)
+			check(from.distance_to(g.car.position) < 0.01 and g.clear_foot(g.feet), "a reset on foot moved the car")
+
+
+# A car knocked toward the pier's signpost must not drive on through it.
+func posted():
+	road(17682, 4.1, 0.0)
+	alone(1)
+	stand(0, 17688, route.mainLane, 1)
+	g.speed = 12.0
+	var deepest := 0.0
+	for i in 1500:
+		g.step(DT, 1.0 if i < 90 else 0.0, 0.0, i > 120)
+		for post in g.road.posts: deepest = minf(deepest, g.road.post_gap(g.traffic[0].transform, post))
+	check(deepest > -0.02, "a shoved car stood %.2f m deep in a post" % -deepest)
+
+
+# Two in a row, the first still rolling, and someone standing beyond them.
+func bystander():
+	road(route.start + 2500, 0.0, 0.0)
+	alone(2)
+	var s: float = g.station + 30.0
+	stand(0, s, route.mainLane, 1)
+	stand(1, s + 5.6, route.mainLane, 1)
+	g.driving = false
+	g.feet = g.road.pose(s + 5.6 + 2.8, route.mainLane, 1).origin
+	g.place_feet(g.feet)
+	g.flow.actors[0].shove = {"velocity": -g.traffic[0].transform.basis.z * 9.0, "spin": 0.0, "rest": 0.0}
+	for i in 240:
+		g.step(DT)
+		for j in 2: check(not Flow.contains(g.traffic[j].transform, g.contact), "a shoved car stands on the player")
+
+
+# Reset beside the stop, with a car in the lane: a real arrival or none.
+func beside_the_stop():
+	for start: float in [17687.0, 17692.0]:
+		road(start, route.mainLane, 0.0)
+		alone(1)
+		stand(0, start + 6.5, route.mainLane, 1)
+		g.flow.actors[0].target = 0.0
+		g.destination = "pier"
+		g.press(KEY_G)
+		g.press(KEY_R)
+		for i in 50: g.step(DT)
+		check(g.assist and route.destinations.pier.s - g.station > 50, "put down too near the stop to reach it")
+		for i in 3600:
+			g.step(DT)
+			if not g.assist: break
+		var x := (g.car.position * g.road.frame(g.station)).x
+		check(not g.assist and absf(x - route.destinations.pier.x) < 1.0, "arrived %.1f m across the road" % x)
 
 
 func reset():
@@ -203,6 +294,12 @@ func test():
 	var t := Time.get_ticks_msec()
 	if only in ["", "bully"]: print("Ramming keeps at least ", snappedf(bully(), 0.01), " of the speed")
 	if only in ["", "reset"]: reset()
+	if only in ["", "stops"]:
+		cancelled()
+		between()
+		posted()
+		bystander()
+		beside_the_stop()
 	if only in ["", "walls"]: print("Off the walls with ", walls(r), " fades")
 	if only in ["", "assisted"]:
 		var out := assisted(r)

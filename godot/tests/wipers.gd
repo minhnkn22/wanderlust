@@ -34,14 +34,45 @@ func compare(ref: Dictionary):
 	print(ref.frames.size(), " browser steps, max error ", worst)
 
 
-# Two blades, each held on the pane it wipes.
-func blades():
+# Two blades through their whole travel, as wiper.gdshader lays them on the
+# glass: the rubber on the car's own windscreen, inside the pane, over the arc
+# the water shader clears.
+func blades(pane: TriangleMesh):
 	check(glass.blades.size() == 2 and glass.panes.size() >= 6, "Blades and wet panes")
-	for angle in [g.Wipers.PARK, 0.6, g.Wipers.THROW]:
-		glass.sweep(angle)
-		for blade in glass.blades:
-			var points: PackedVector3Array = blade.mesh.get_faces() if blade.mesh else PackedVector3Array()
-			for p in points: check(p.is_finite(), "Blade shape")
+	var chart = glass.glass
+	var worst := 0.0
+	check(glass.water.get_shader_parameter("arc") == Vector2(g.Wipers.PARK, g.Wipers.THROW), "Cleared arc")
+	for i in 2:
+		var row: Vector4 = glass.PIVOTS[i]
+		var mat: ShaderMaterial = glass.blades[i].material_override
+		check(mat.get_shader_parameter("spindle") == Vector2(row.x, row.y), "Spindle")
+		check(glass.water.get_shader_parameter(["left_pivot", "right_pivot"][i]) == row, "Cleared where the rubber runs")
+		var rubber := PackedVector3Array()
+		var reach := Vector2(INF, 0)
+		for p: Vector3 in glass.blades[i].mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			if p.z > 0.001: continue
+			rubber.append(p)
+			reach = Vector2(minf(reach.x, p.x), maxf(reach.y, p.x))
+		check(reach.is_equal_approx(Vector2(row.z, row.w)), "Rubber from %.3f to %.3f" % [reach.x, reach.y])
+		for step in 13:
+			var angle: float = g.Wipers.PARK + 2.0 * g.Wipers.THROW * step / 12.0
+			glass.sweep(angle)
+			check(is_equal_approx(mat.get_shader_parameter("angle"), angle), "Both blades turn")
+			var way := Vector2(cos(angle), sin(angle))
+			for p in rubber:
+				var at := Vector2(row.x, row.y) + way * p.x + Vector2(-way.y, way.x) * p.y
+				var v: float = at.y / chart.size.z
+				check(v > -0.03 and v < 1.0 and absf(at.x) < lerpf(chart.size.x, chart.size.y, clampf(v, 0, 1)), "Off the glass at %s" % at)
+				var spot: Vector3 = chart.point(at.x, at.y)
+				var out: Vector3 = (chart.point(at.x, at.y + 0.03) - spot).cross(chart.point(at.x + 0.03, at.y) - spot).normalized()
+				var hit := pane.intersect_segment(spot + out * 0.04, spot - out * 0.04)
+				# Below the edge of the pane the last centimetres lie on its frit.
+				if hit: worst = maxf(worst, hit.position.distance_to(spot))
+				else: check(v < 0.06, "No glass under the blade at %s" % at)
+	check(worst < 0.012, "Rubber %.1f mm off the windscreen" % (worst * 1000))
+	# From lying along the bottom to standing up beside the pillar.
+	check(glass.drawn > 1.4 and glass.drawn < 1.6, "Full travel")
+	print("Rubber within %.1f mm of the windscreen" % (worst * 1000))
 
 
 func travel():
@@ -133,7 +164,7 @@ func run():
 	var scenery = preload("res://tests/car_rig.gd").build(root, g.car)
 	g.car.add_child(glass)
 	glass.setup(scenery.bodywork, scenery.bodywork.sheet.cabin.windscreen)
-	blades()
+	blades(preload("res://tests/car_rig.gd").solid(scenery, "body", ["windscreen"]))
 	compare(JSON.parse_string(FileAccess.get_file_as_string("res://data/wipers.json")))
 	travel()
 	controls()

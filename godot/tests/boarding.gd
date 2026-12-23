@@ -94,6 +94,14 @@ func contact(rig: Skeleton3D):
 			got[3] = t
 
 
+# How far into the padding an edge of skin lies: the shortest way out of it.
+var pressed := {"lining": 0.0, "sill": 0.0}
+func depth(a: Vector3, b: Vector3, pad: TriangleMesh, out: Vector3, part: String):
+	var far := 0.005
+	while far < 0.2 and pad.intersect_segment(a + out * far, b + out * far): far += 0.005
+	pressed[part] = maxf(pressed[part], far)
+
+
 func measure(rig: Skeleton3D) -> float:
 	# Test skinned triangle edges against the actual rendered hinge transform.
 	var inverse := driver_door.transform.affine_inverse()
@@ -151,14 +159,16 @@ func measure(rig: Skeleton3D) -> float:
 				if near[a] & 4 and flank.intersect_segment(driver_door.transform*points[a],driver_door.transform*points[b]):
 					check(false, "skin crosses the car side at " + str(g.boarding.fraction))
 					return clearance
-				if near[a] & 4 and not leaning and sill.intersect_segment(driver_door.transform*points[a],driver_door.transform*points[b]):
+				if near[a] & 4 and sill.intersect_segment(driver_door.transform*points[a],driver_door.transform*points[b]):
 					leaning = true
+					depth(driver_door.transform*points[a],driver_door.transform*points[b],sill,Vector3.UP,"sill")
 				if not near[a] & 1: continue
 				if door.intersect_segment(points[a],points[b]):
 					check(false, "skin crosses door at " + str(g.boarding.fraction))
 					return clearance
-				if not brushing and lining.intersect_segment(points[a],points[b]):
+				if lining.intersect_segment(points[a],points[b]):
 					brushing = true
+					depth(points[a],points[b],lining,Vector3.RIGHT,"lining")
 		brushed += int(brushing)
 		resting += int(leaning)
 	return clearance
@@ -228,9 +238,12 @@ func film(enter: bool):
 			check(p.y > 0.52 and p.y < 0.68 and absf(p.z - 0.083) < 0.05, "cushion")
 		check(g.sips == sips and people.player.cup.visible == (sips > 0), "cup ownership")
 		n += 1
-	print(g.character," ",g.station," enter ",enter," frames ",n," peak ",peak," boom ",boom," cup ",reach," roof ",room, " wrist ",max_wrist,fast," rotation ",rotation," seam ",seam," slide ",slide," hands ",held," brushed ",brushed," resting ",resting)
+	print(g.character," ",g.station," enter ",enter," frames ",n," peak ",peak," boom ",boom," cup ",reach," roof ",room, " wrist ",max_wrist,fast," rotation ",rotation," seam ",seam," slide ",slide," hands ",held," brushed ",brushed," resting ",resting," pressed ",pressed)
 	check(slide < 0.012, "a planted shoe slides")
 	check(brushed <= 10, "an arm in the door's lining for %d frames" % brushed)
+	for part in pressed:
+		check(pressed[part] <= 0.03, "pressed %.0f mm into the %s" % [pressed[part] * 1000, part])
+		pressed[part] = 0.0
 	brushed = 0
 	check(resting <= 24, "a leg in the sill for %d frames" % resting)
 	resting = 0
