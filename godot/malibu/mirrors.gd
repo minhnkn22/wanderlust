@@ -19,6 +19,20 @@ func add(viewport: SubViewport, camera: Camera3D, lens: Dictionary, glass: Shade
 	})
 
 
+# A pane with the picture's own coordinates on it, across as a mirror has it.
+static func charted(mesh: Mesh) -> ArrayMesh:
+	var arrays := mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var box := mesh.get_aabb()
+	var uv := PackedVector2Array()
+	for p in points: uv.append(Vector2((box.end.x - p.x) / box.size.x, (p.y - box.position.y) / box.size.y))
+	arrays[Mesh.ARRAY_TEX_UV] = uv
+	arrays[Mesh.ARRAY_COLOR] = null
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return out
+
+
 func intersects(view: Dictionary, car: Transform3D, planes: Array[Plane]) -> bool:
 	var center: Vector3 = car * view.mount.origin
 	var across: Vector3 = car.basis * view.across
@@ -46,6 +60,10 @@ func refresh(view: Dictionary, car: Transform3D, daylight: float):
 
 func update(game, visible: bool, dt: float, cut: bool, capture: bool, daylight := 1.0):
 	var reset := cut or not in_cabin
+	if visible != in_cabin:
+		# From the street a mirror shows the street, like the rest of the car.
+		for view in views:
+			if view.has("pane"): view.pane.material_override = view.glass if visible else view.plain
 	in_cabin = visible
 	if not visible or views.is_empty():
 		return

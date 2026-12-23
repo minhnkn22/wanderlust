@@ -1,13 +1,15 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, fog_disabled;
 
-#include "res://window_edge.gdshaderinc"
-
 // src/rain.js in glass metres and simulation time. Only the front is swept.
 uniform bool unswept = false;
 uniform bool driver = false;
-varying float depth_fraction;
-uniform bool side = false;
+// The driver's pane sinks along its own curve, as in glazing.gdshader.
+uniform float open;
+uniform vec2 axis;
+uniform float travel;
+uniform vec2 belt = vec2(-10., 0.);
+varying vec3 at;
 uniform vec4 left_pivot;
 uniform vec4 right_pivot;
 uniform vec2 arc;
@@ -48,10 +50,10 @@ vec3 water_hash(vec2 p) {
 	return fract((v.xxy + v.yzz) * v.zyx);
 }
 
-vec3 bead(vec2 pos, float density, float travel, float offset_y, float age, float strength) {
+vec3 bead(vec2 pos, float density, float run, float offset_y, float age, float strength) {
 	vec2 cell = pos * density;
 	cell.y -= offset_y;
-	cell.x += 0.17 * sin(cell.y * 0.88 + cell.x * 0.21) * abs(travel);
+	cell.x += 0.17 * sin(cell.y * 0.88 + cell.x * 0.21) * abs(run);
 	vec3 rnd = water_hash(floor(cell));
 	vec2 d = fract(cell) - 0.5 - (rnd.yz - 0.5) * 0.69;
 	float life = fract(seconds * (0.42 + 0.3 * rnd.x) + rnd.z * 8.0);
@@ -62,25 +64,24 @@ vec3 bead(vec2 pos, float density, float travel, float offset_y, float age, floa
 	d.x += 0.015 * sin(d.y * 31.0 + rnd.x * 76.0);
 	float alpha = (1.0 - smoothstep(radius * 0.36, radius + 0.029, length(d)))
 		* smoothstep(0.009, 0.041, radius) * strength;
-	float tail = d.y * sign(travel);
-	if (tail < 0.0) alpha += 0.23 * exp(-abs(d.x) * 40.0 + tail * 6.0) * abs(travel) * fresh * wet;
+	float tail = d.y * sign(run);
+	if (tail < 0.0) alpha += 0.23 * exp(-abs(d.x) * 40.0 + tail * 6.0) * abs(run) * fresh * wet;
 	return vec3(d / max(0.047, radius), alpha);
 }
 
 void vertex() {
-	depth_fraction = driver ? cabin_depth_fraction(VERTEX, MODELVIEW_MATRIX) : 1.0;
-	if (driver) UV = VERTEX.zy;
+	// The drops ride the glass: the pattern keeps its place on it.
+	if (driver) {
+		float a = travel * open;
+		vec2 d = VERTEX.xy - axis;
+		VERTEX.xy = axis + vec2(cos(a) * d.x - sin(a) * d.y, sin(a) * d.x + cos(a) * d.y);
+	}
+	at = VERTEX;
 }
 
 void fragment() {
 	vec2 pos = UV;
-	// The rectangular passenger pane extends across the inclined A-pillar.
-	// Stop at its centreline (src/interior.js), leaving the windshield alone.
-	if (side && pos.x < -1.32 + (pos.y - 1.0) * (0.941 / 0.735)) discard;
-	if (driver) {
-		if (pos.y > window_edge(pos.x)) discard;
-		pos.y += window_drop();
-	}
+	if (at.y < belt.x + belt.y * at.z) discard;
 	float age = unswept ? 20.0 : min(sweep_age(pos, left_pivot), sweep_age(pos, right_pivot));
 	vec3 b = bead(pos, 43.0, 0.0, 0.0, age, 0.97);
 	vec3 c = bead(pos + 42.4, 93.0, 0.02, seconds * 0.02, age, 0.68);
@@ -106,7 +107,7 @@ void fragment() {
 	if (water <= 0.015) water = 0.0;
 	if (water == 0.0 && film < 0.0001) discard;
 
-	vec4 guard = PROJECTION_MATRIX * vec4(0.0, 0.0, VERTEX.z / depth_fraction - 0.08, 1.0);
+	vec4 guard = PROJECTION_MATRIX * vec4(0.0, 0.0, VERTEX.z - 0.08, 1.0);
 	float limit = guard.z / guard.w;
 	if (textureLod(scene_depth, SCREEN_UV, 0.0).r >= limit) discard;
 

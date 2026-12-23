@@ -1,5 +1,7 @@
 # Driver glass at the B-pillar
 
+> Describes the car used until 23 December 2026. The one that replaced it is in [godot-car.md](godot-car.md). The scripts named below are in Git history.
+
 20 December 2026 · Local checkpoint on 73644b4 with the 02d517f MalibuOne cache. Headless checks passed. Full-scene Metal comparison and integration remain with the coordinator.
 
 ## What changed

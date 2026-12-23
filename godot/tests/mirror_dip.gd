@@ -47,10 +47,7 @@ func run():
 	root.add_child(g)
 	g.setup(JSON.parse_string(FileAccess.get_file_as_string("res://data/route.json")))
 	check(g.capture and g.mirror_dip and not g.snapshot().has("mirror_dip"), "Default and v1")
-	var data = JSON.parse_string(FileAccess.get_file_as_string("res://data/cabin.json"))
-	for item in data.rig.values():
-		if item.role == "mirror":
-			lenses.push_front(item.lens)
+	lenses = JSON.parse_string(FileAccess.get_file_as_string("res://data/body.json")).cabin.mirrors
 	for lens in lenses:
 		var vp := SubViewport.new()
 		root.add_child(vp)

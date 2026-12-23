@@ -77,6 +77,11 @@ func _car(game, car: Vector3, bus: StringName) -> void:
 		if wipe: wipe.pitch_scale *= clampf(game.wipers.rate / 4.2, 0.85, 1.3)
 	_was.back = back
 	_was.parked = parked
+	# Sheet metal on sheet metal is a hard slam, lower the harder it is.
+	if game.bump > 0.0:
+		var hit = sound.voices.play("door_shut_in" if sound.cabin else "door_shut", 66.0 + 18.0 * game.bump, null if sound.cabin else car, bus)
+		if hit: hit.pitch_scale *= lerpf(0.9, 0.62, game.bump)
+		game.bump = 0.0
 	var ajar: float = game.boarding.opening if game.boarding else 0.0
 	var before: float = _was.get("door", 0.0)
 	var hinge: Vector3 = game.car.global_transform * Vector3(-1.0, 0.9, 0.0)

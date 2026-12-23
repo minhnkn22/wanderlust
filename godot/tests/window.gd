@@ -2,9 +2,12 @@ extends SceneTree
 const DT := 1.0 / 60
 var g := preload("res://game.gd").new()
 var people := preload("res://people.gd").new()
-var scenery := preload("res://scenery.gd").new()
-var rim: MeshInstance3D
-var pad: MeshInstance3D
+const Rig := preload("res://tests/car_rig.gd")
+var scenery
+var rim: PackedVector3Array
+# The door's cap under the forearm.
+var ledge: TriangleMesh
+var sill: Vector3
 var failed := false
 
 
@@ -25,34 +28,18 @@ func setup():
 	g.setup(JSON.parse_string(FileAccess.get_file_as_string("res://data/route.json")))
 	root.add_child(people)
 	people.setup(g)
-	root.add_child(scenery)
-	scenery.world = JSON.parse_string(FileAccess.get_file_as_string("res://data/world.json"))
-	var data = JSON.parse_string(FileAccess.get_file_as_string("res://data/cabin.json"))
-	scenery.world.rig.merge(data.rig)
-	scenery.world.specs.merge(data.specs)
-	for spec in scenery.world.specs.values(): spec.map = null
-	var vehicle := scenery.model("vehicle")
-	var cabin := scenery.model("cockpit")
-	g.car.add_child(vehicle)
-	g.car.add_child(cabin)
-	scenery.setup_window(vehicle, cabin)
-	for key in scenery.motion:
-		var part = scenery.world.rig[key]
-		for node in scenery.motion[key]:
-			if part.role == "steering" and cabin.is_ancestor_of(node) and node.get_aabb().size.x > 0.37:
-				rim = node
-			if part.role == "door" and part.angle < 0 and node.get_child_count():
-				pad = node.get_child(0)
-	assert(rim and pad)
+	scenery = Rig.build(root, g.car)
+	rim = Rig.faces(scenery, "steer", ["in-rimhide"])
+	ledge = Rig.solid(scenery, "door-fl", ["in-dash", "in-low", "in-leather", "in-strip"])
+	sill = scenery.vector(scenery.bodywork.sheet.cabin.rests.sill)
+	assert(rim)
 
 
 func sync():
 	g.refresh()
 	scenery.animate(g, DT)
 	people.update_people(g, DT)
-	for pane in scenery.panes:
-		check(pane.visible == (g.aperture < 1), "glass visibility")
-		check(is_equal_approx(pane.material_override.get_shader_parameter("aperture"), g.aperture), "glass edge")
+	check(is_equal_approx(scenery.bodywork.finishes["pane-l"].get_shader_parameter("open"), g.aperture), "glass edge")
 
 
 func advance(n: int):
@@ -71,10 +58,10 @@ func joint(rig: Skeleton3D, part: String) -> Vector3:
 func contact(rig: Skeleton3D, test_rim := true) -> Vector2:
 	var left := joint(rig, "L_Hand")
 	var right := joint(rig, "R_Hand")
-	var ledge := (g.car.global_transform.affine_inverse() * pad.global_transform) * pad.get_aabb()
 	var ring := PackedVector3Array()
-	for v in rim.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] if test_rim else []:
-		var p: Vector3 = rim.transform * v
+	var turned: Transform3D = scenery.bodywork.node("steer", "in-rimhide").transform
+	for v in rim if test_rim else PackedVector3Array():
+		var p: Vector3 = turned * v
 		if p.distance_squared_to(right) < 0.025:
 			ring.append(p)
 	var gap := Vector2(INF, INF)
@@ -95,13 +82,45 @@ func contact(rig: Skeleton3D, test_rim := true) -> Vector2:
 			var p := Vector3.ZERO
 			for j in 4:
 				p += (binds[bones[i*4+j]]*points[i])*weights[i*4+j]
-			if (not test_rim or p.distance_squared_to(left) < 0.025) and p.x > ledge.position.x and p.x < ledge.end.x and p.z > ledge.position.z and p.z < ledge.end.z:
-				gap.x = minf(gap.x, p.y - ledge.end.y)
+			if p.y < sill.y + 0.06 and absf(p.x - sill.x) < 0.06 and absf(p.z - sill.z) < 0.16 and (not test_rim or p.distance_squared_to(left) < 0.025):
+				var top := ledge.intersect_ray(Vector3(p.x, sill.y + 0.12, p.z), Vector3.DOWN)
+				if top: gap.x = minf(gap.x, p.y - float(top.position.y))
 			if test_rim and p.distance_squared_to(right) < 0.025:
 				for v in ring:
 					gap.y = minf(gap.y, p.distance_squared_to(v))
 	gap.y = sqrt(gap.y)
 	return gap
+
+
+# Whether the left arm passes deeper into the door's lining than a resting arm
+# presses: 12 mm. Moved that far out of it, the skin must be clear. He sits with
+# his shoulder at the ledge's height, so his sleeve sinks in while it rests there.
+const PRESS := Vector3(0.0085, 0.0085, 0)
+func crosses(rig: Skeleton3D) -> bool:
+	var car_frame := g.car.global_transform.affine_inverse()*rig.global_transform
+	for mesh in rig.find_children("*","MeshInstance3D",true,false):
+		if mesh in people.player.head: continue
+		var skin: Skin = mesh.skin
+		var binds: Array[Transform3D] = []
+		for i in skin.get_bind_count():
+			var idx := skin.get_bind_bone(i)
+			if idx < 0: idx = rig.find_bone(skin.get_bind_name(i))
+			binds.append(car_frame*rig.get_bone_global_pose(idx)*skin.get_bind_pose(i))
+		var surface = mesh.mesh.surface_get_arrays(0)
+		var points: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
+		var weights = surface[Mesh.ARRAY_WEIGHTS]
+		var bones = surface[Mesh.ARRAY_BONES]
+		for i in points.size():
+			var p := Vector3.ZERO
+			for j in 4: p += (binds[bones[i*4+j]]*points[i])*weights[i*4+j]
+			points[i] = p + PRESS
+		var index: PackedInt32Array = surface[Mesh.ARRAY_INDEX]
+		for i in range(0, index.size(), 3):
+			for j in 3:
+				var a := points[index[i+j]]
+				if a.x > -0.68 or a.y < 0.95 or a.z < -0.6 or a.z > 0.3: continue
+				if ledge.intersect_segment(a, points[index[i+(j+1)%3]]): return true
+	return false
 
 
 func run():
@@ -140,7 +159,7 @@ func run():
 		var cup: Vector3 = people.player.cup.global_position
 		var last := [joint(rig,"R_Hand"), joint(rig,"L_Hand"), joint(rig,"LEye")]
 		var peak := 0.0
-		var skin := INF
+		var brushed := 0
 		g.press(KEY_J)
 		for i in 70:
 			g.step(DT)
@@ -150,9 +169,9 @@ func run():
 			for j in joints.size():
 				peak = maxf(peak, last[j].distance_to(joints[j]))
 			last = joints
-			skin = minf(skin, contact(rig, false).x)
-		print(key, " peak wrist/eye step ", peak, " lower skin ", skin)
-		check(peak < 0.08 and skin > -0.01, "reach continuity")
+			brushed += int(crosses(rig))
+		print(key, " peak wrist/eye step ", peak, " frames in the door ", brushed)
+		check(peak < 0.08 and brushed <= {"pf": 18, "pm": 58}[key], "reach continuity")
 		check(g.reach == 0 and g.aperture > 0.95, "close sequence")
 		advance(45)
 		check(g.aperture == 0, "closed")

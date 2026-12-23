@@ -2,6 +2,8 @@ extends Node3D
 # Runtime glTF import follows lab/engines/godot/block.gd. Materials are
 # shared across tiles so large plant atlases are decoded only once.
 const DATA = "res://data/"
+const Surroundings := preload("res://addons/anka_world/vehicles/surroundings.gd")
+const Bodywork := preload("res://addons/anka_world/vehicles/bodywork.gd")
 var world: Dictionary
 var textures := {}
 var materials := {}
@@ -224,9 +226,6 @@ func texture(file: String, flip_y := false, canopy := false) -> ImageTexture:
 func setup():
 	world = JSON.parse_string(FileAccess.get_file_as_string(DATA+"world.json"))
 	assert(world.version == 1)
-	var cabin = JSON.parse_string(FileAccess.get_file_as_string(DATA+"cabin.json"))
-	world.rig.merge(cabin.rig)
-	world.specs.merge(cabin.specs)
 	terrain.shader = load("res://ground.gdshader")
 	apron.shader = load("res://apron.gdshader")
 	# Field targets and point sprites have only been validated on Forward+.
@@ -328,7 +327,7 @@ func surface(mat):
 		return mat
 	mat.vertex_color_use_as_albedo = spec.vertex
 	mat.vertex_color_is_srgb = false
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.cull_mode = BaseMaterial3D.CULL_BACK if spec.get("front") else BaseMaterial3D.CULL_DISABLED
 	if spec.kind == "wall":
 		mat.albedo_texture = texture("white_stucco.webp")
 		mat.normal_enabled = true
@@ -393,18 +392,41 @@ func surface(mat):
 	var clear: bool = spec.transparent and not (station_light and station_light.near.has(key))
 	if landscape and _section and spec.kind in ["solid", "wall"] and (not spec.unlit or printed.has(key)) and not clear:
 		materials[key] = landscape.grounded(mat)
+	# A faint print, such as the contact shadow under a chair, has no back.
+	if spec.get("front") and spec.map and spec.opacity == 1: materials[key].next_pass = sign_back(spec)
 	return materials[key]
+
+
+# A sign is printed on one side. From behind it is bare metal.
+func sign_back(spec: Dictionary) -> ShaderMaterial:
+	if not sign_metal:
+		sign_metal = Shader.new()
+		sign_metal.code = SIGN_BACK
+	var back := ShaderMaterial.new()
+	back.shader = sign_metal
+	back.set_shader_parameter("face", texture(spec.map))
+	return back
+
+
+var sign_metal: Shader
+const SIGN_BACK := """
+shader_type spatial;
+render_mode cull_front;
+uniform sampler2D face : source_color, filter_linear_mipmap;
+void fragment() {
+	if (texture(face, UV).a < 0.5) discard;
+	NORMAL = -NORMAL;
+	ALBEDO = vec3(0.36, 0.37, 0.38);
+	ROUGHNESS = 0.6;
+	METALLIC = 0.35;
+}
+"""
 
 func model(id: String) -> Node3D:
 	var doc = GLTFDocument.new()
 	var state = GLTFState.new()
-	var flags := 0
-	if id == "cockpit" and world.specs.values().any(
-		func(s): return s.kind == "solid" and s.map and s.get("normalMap")
-	):
-		flags = GLTFDocument.IMPORT_FLAG_GENERATE_TANGENT_ARRAYS
 	# Drop the source GLB before preparing and packing the decoded meshes.
-	var err = doc.append_from_buffer(FileAccess.get_file_as_bytes(DATA+id+".glb.bin"), "", state, flags)
+	var err = doc.append_from_buffer(FileAccess.get_file_as_bytes(DATA+id+".glb.bin"), "", state)
 	assert(err == OK, id)
 	_section = tiles.has(id)
 	_id = id
@@ -437,7 +459,60 @@ func model(id: String) -> Node3D:
 					glow_nodes.append(node)
 					glow_level = -1.0
 	if buildings and _section: buildings.attach(id, root)
+	if id == "vehicle" and FileAccess.file_exists(DATA + "body.json"): dress(root)
 	return root
+
+# The measured car, inside and out. Its sheet says what every part does.
+const Cabin := preload("res://addons/anka_world/vehicles/cabin.gd")
+var bodywork := Bodywork.new()
+var fittings := Cabin.new()
+var cabin: Node3D
+
+# A number plate: a thin pressed sheet with the region's own picture on it.
+func plaque(row: Dictionary) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	node.name = "body_plate"
+	var sheet := BoxMesh.new()
+	sheet.size = Vector3(row.size[0], row.size[1], 0.003)
+	node.mesh = sheet
+	var face := QuadMesh.new()
+	face.size = Vector2(row.size[0], row.size[1])
+	var front := MeshInstance3D.new()
+	front.mesh = face
+	front.position.z = 0.002
+	var print := StandardMaterial3D.new()
+	print.albedo_texture = texture(row.picture)
+	print.roughness = 0.35
+	front.material_override = print
+	var back := StandardMaterial3D.new()
+	back.albedo_color = Color("9a9b9d")
+	back.metallic = 0.8
+	back.roughness = 0.4
+	node.material_override = back
+	node.add_child(front)
+	node.position = vector(row.center)
+	node.rotation = Vector3(row.get("tilt", 0.0), PI if row.get("front", false) else 0.0, 0)
+	return node
+
+func dress(car: Node3D):
+	var sheet: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA + "body.json"))
+	bodywork.scan_folder = DATA
+	var body := Bodywork.read(DATA + "body.glb.bin")
+	body.name = "body"
+	car.add_child(body)
+	bodywork.setup(body, sheet)
+	for plate in sheet.get("plates", []): body.add_child(plaque(plate))
+	Surroundings.adopt(car)
+	cabin = Bodywork.read(DATA + "cabin.glb.bin")
+	cabin.name = "cabin"
+	car.add_child(cabin)
+	bodywork.setup(cabin, sheet)
+	Cabin.seat(bodywork, sheet.cabin.seats)
+	fittings.setup(bodywork, sheet.cabin)
+	Surroundings.adopt(cabin, Surroundings.INSIDE)
+	for part in sheet.parts:
+		world.rig[part] = sheet.parts[part]
+		motion[part] = bodywork.parts[part].duplicate()
 
 # Tell the environment field what this baked mesh is. Sections sit at the
 # scene origin, so a node's place under its section root is its world place.
@@ -497,88 +572,6 @@ func stream(eye: Vector3, instant=false):
 		node.visible = true
 		loaded[item[1]] = node
 		if not instant: break
-
-# The cache stores all driver-door meshes in the hinge group. The side
-# pane is its only transparent surface. The cockpit shader pane was omitted
-# by bake.js, so use the same curved mesh there with the cabin tint.
-var panes: Array[MeshInstance3D] = []
-var driver_window: MeshInstance3D
-
-
-# The modelY.js door stops at the exterior post. The detailed trim.js
-# B-pillar sits farther aft. Continue the six curved rows into that pillar
-# on the cabin copy only, keeping the original vertices at the join.
-func cabin_glass(door: Mesh) -> Mesh:
-	var source := door.surface_get_arrays(0)
-	var points: PackedVector3Array = source[Mesh.ARRAY_VERTEX]
-	var normals: PackedVector3Array = source[Mesh.ARRAY_NORMAL]
-	var indices: PackedInt32Array = source[Mesh.ARRAY_INDEX]
-	# The cache splits triangle vertices. The penultimate column ends at
-	# z=0.164 m and the trailing edge runs from 0.211 to 0.269 m.
-	var edge := {}
-	for i in points.size():
-		if points[i].z > 0.19:
-			edge[points[i]] = i
-	var rows := edge.keys()
-	if rows.size() != 7: return door
-	rows.sort_custom(func(a, b): return a.y > b.y)
-	var tilt := Basis(Vector3.BACK, -0.132)
-	for i in rows.size():
-		var tip := points.size()
-		points.append(Vector3(-0.893, 1.317, 0.425) + tilt.y * (0.31 - 0.62 * i / 6.0))
-		normals.append(-tilt.x)
-		if i > 0:
-			indices.append_array([edge[rows[i - 1]], tip - 1, edge[rows[i]], edge[rows[i]], tip - 1, tip])
-	# Tint and rain use car coordinates directly. Drop unused attributes.
-	var arrays := []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = points
-	arrays[Mesh.ARRAY_NORMAL] = normals
-	arrays[Mesh.ARRAY_INDEX] = indices
-	var glass := ArrayMesh.new()
-	glass.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	return glass
-
-
-func setup_window(vehicle: Node3D, cabin: Node3D):
-	for key in motion:
-		var part = world.rig[key]
-		if part.role != "door" or part.angle >= 0:
-			continue
-		for node in motion[key]:
-			var mat = node.get_active_material(0)
-			if mat.transparency != BaseMaterial3D.TRANSPARENCY_ALPHA:
-				continue
-			var inside := node.duplicate() as MeshInstance3D
-			inside.mesh = cabin_glass(node.mesh)
-			cabin.add_child(inside)
-			driver_window = inside
-			for pane in [node, inside]:
-				var glass := ShaderMaterial.new()
-				glass.shader = load("res://window.gdshader")
-				glass.set_shader_parameter("interior", pane == inside)
-				glass.set_shader_parameter("tint", Color("75a3b2") if pane == inside else mat.albedo_color)
-				glass.set_shader_parameter("opacity", 0.18 if pane == inside else mat.albedo_color.a)
-				glass.set_shader_parameter("metal", mat.metallic)
-				glass.set_shader_parameter("rough", mat.roughness)
-				pane.material_override = glass
-				panes.append(pane)
-		# Reuse the padded sill from interior.js on the simplified exterior
-		# door. Extend its underside to meet the lower outer weather strip.
-		for trim in cabin.find_children("*", "MeshInstance3D", true, false):
-			var bounds: AABB = trim.get_aabb()
-			if bounds.get_center().distance_to(Vector3(-0.881, 1.044, -0.196)) > 0.001:
-				continue
-			var pad := trim.duplicate() as MeshInstance3D
-			var hinge := Node3D.new()
-			vehicle.add_child(hinge)
-			hinge.add_child(pad)
-			pad.scale.y = 3.0
-			pad.position.y = -2.0 * bounds.end.y
-			motion[key].append(hinge)
-			break
-	assert(panes.size() == 2, "Expected one transparent driver pane")
-
 
 var motion := {}
 # How far the street lamps have come on.
@@ -640,9 +633,7 @@ func update_rock_light(hour: float, rain: float):
 		reef.emission_energy_multiplier = 0.03 * fill * (1.0 - 0.65 * rain)
 
 func animate(game,dt):
-	for pane in panes:
-		pane.visible = game.aperture < 1.0
-		pane.material_override.set_shader_parameter("aperture", game.aperture)
+	if bodywork.sheet: bodywork.window("pane-l", game.aperture)
 	apron.set_shader_parameter("rain",game.rain)
 	for finish in paving:
 		finish.set_shader_parameter("rain", game.rain)
@@ -663,7 +654,7 @@ func animate(game,dt):
 		var orientation = Basis.IDENTITY
 		var offset = Vector3.ZERO
 		match part.role:
-			"wheel":
+			"wheel", "hub":
 				# Same axle geometry as play.js. +Y yaw points the nose toward -X.
 				# At an assisted stop the yaw filter can outlast forward motion.
 				var lock: float = game.route.vehicle.turn
@@ -671,6 +662,11 @@ func animate(game,dt):
 				var along: float = 1.0 + pivot.x * tangent / game.route.vehicle.axle
 				var across := tangent if pivot.z < 0 else 0.0
 				var steer := atan2(across, along)
+				if part.role == "hub":
+					# The caliper steers with its wheel and does not spin.
+					orientation = Basis(Vector3.UP, steer)
+					for item in motion[key]: item.transform = planted*Transform3D(orientation,pivot-orientation*pivot)
+					continue
 				# Each tyre travels a different arc around the rear turn centre.
 				var travel: float = game.speed * dt
 				if not game.assist:
@@ -680,7 +676,7 @@ func animate(game,dt):
 				wheel_spin[key] = spin
 				orientation = Basis(Vector3.UP,steer)*Basis(Vector3.RIGHT,spin)
 			"steering":
-				orientation = Basis(Vector3(0,.286,.958).normalized(),game.wheel_turn())
+				orientation = Basis(vector(part.axis),game.wheel_turn())
 			"door":
 				if part.angle < 0 and game.boarding:
 					orientation = Basis(Vector3.UP,part.angle*game.boarding.opening)

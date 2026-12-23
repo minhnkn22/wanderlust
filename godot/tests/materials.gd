@@ -38,7 +38,6 @@ func _init():
 			assert(finish.get_shader_parameter("aggregate") != null)
 			assert(finish.get_shader_parameter("rain") == wet)
 	print("Asphalt and paint shared the rain cycle")
-	check_cabin()
 	scenery.free()
 	quit(0)
 
@@ -115,35 +114,6 @@ func check_cards(id: String):
 			assert(source[Mesh.ARRAY_NORMAL][i].dot(dest[Mesh.ARRAY_NORMAL][i]) > 0.999)
 	assert(sources.is_empty() and hdr > 0 and worst < 0.02)
 	print(id, " HDR vertices ", hdr, ", max linear RGB error ", worst)
-	model.free()
-
-
-func check_cabin():
-	var cabin = JSON.parse_string(FileAccess.get_file_as_string("res://data/cabin.json"))
-	scenery.world.specs.merge(cabin.specs)
-	scenery.world.rig.merge(cabin.rig)
-	var model := scenery.model("cockpit")
-	var normals := 0
-	var packed_maps := 0
-	var aligned := 0
-	for node in model.find_children("*", "MeshInstance3D", true, false):
-		var mat = node.get_active_material(0)
-		var spec = cabin.specs[mat.resource_name]
-		if not spec.get("normalMap"): continue
-		assert(mat.normal_enabled and mat.normal_texture and mat.albedo_texture)
-		assert(is_equal_approx(mat.normal_scale, spec.normalScale))
-		assert(node.mesh.surface_get_arrays(0)[Mesh.ARRAY_TANGENT] != null)
-		assert(not spec.get("flipRows", false), "Re-export cockpit with geometry UV flip")
-		aligned += check_binormal(node.mesh)
-		normals += 1
-		if spec.get("roughnessMap"):
-			assert(mat.roughness_texture and mat.roughness_texture_channel == BaseMaterial3D.TEXTURE_CHANNEL_GREEN)
-			packed_maps += 1
-	if OS.get_cmdline_user_args().has("--expect-scans"):
-		assert(normals > packed_maps and packed_maps >= 4, "refresh the cockpit")
-	if normals: assert(aligned > 0)
-	print("Aligned triangles ", aligned)
-	print("Cockpit meshes with normals ", normals, ", with roughness maps ", packed_maps)
 	model.free()
 
 

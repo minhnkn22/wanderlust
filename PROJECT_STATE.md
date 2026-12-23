@@ -1,4 +1,10 @@
 # Wanderlust · Project state
+## A real car, real sound and never stuck · 23 December 2026
+
+Branch feat/real-sources, with Atum World's branch of the same name. The player's car is now [a Model Y measured from photographs](docs/godot-car.md), every sound but the music is [a recording](docs/godot-sound.md), and [nothing leaves the player stuck](docs/godot-recovery.md). [Evidence](records/runs/engines/real-sources/README.md).
+
+Next: the owner is starting Hanoi, so [what is still only here](docs/atum-world.md#still-only-here--23-december-2026) moves into Atum World first, proved by a small street built from data. Then small props from scans, the man's seat height (his sleeve sinks into the door while his arm rests on it), the other cars on the road, mouths and expression, and the remaining browser activities.
+
 ## First playtest of the coast · 23 December 2026
 
 Landed through #57, with Atum World #13. Everything the owner listed after playing 0.3.1 is [answered here](docs/godot-playtest.md): sky, sea, boats, benches, boarding, cabin, steering, café camera and the missing controls. [Evidence](records/runs/engines/playtest/README.md).

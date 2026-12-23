@@ -49,6 +49,8 @@ const placard = new T.MeshLambertMaterial({
     c.fillText('45', 128, 283)
   }),
 })
+// Printed on one side of a metal blank.
+shield.userData.sign = placard.userData.sign = true
 const chrome = 0x90928e,
   coal = 0x343838
 export function furniture(group, start, along) {

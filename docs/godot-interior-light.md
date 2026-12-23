@@ -1,5 +1,7 @@
 # Malibu One interior lighting trial · 20 December 2026
 
+> Describes the car used until 23 December 2026. The one that replaced it is in [godot-car.md](godot-car.md). The scripts named below are in Git history.
+
 The [day](../records/runs/engines/visual-parity/interior/15444-14-normal-driver.webp) and [night](../records/runs/engines/visual-parity/interior/15444-21-normal-driver.webp) captures use a save-isolated copy of the c31f636 generated project with the cockpit changes alone. The browser remains the reference. The display and mirrors still show the previous native content.
 
 ## Lighting and integration

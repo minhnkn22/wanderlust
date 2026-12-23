@@ -34,9 +34,10 @@ func run():
 		g.drive(1./60.,-.24,-1.,false,100.)
 		assert(g.road.post_gap(g.car.transform,post)>=0.)
 	print("Reverse travel ",start.distance_to(g.car.position)," clearance ",g.road.post_gap(g.car.transform,post)," speed ",g.speed)
-	assert(g.speed==0 and start.distance_to(g.car.position)>.5)
-	for i in 30: g.drive(1./60.,1.,0.,false,100.)
-	assert(g.speed>1. and g.road.post_gap(g.car.transform,post)>.3)
+	# The post turns the car round itself instead of holding it.
+	assert(start.distance_to(g.car.position)>.5)
+	for i in 60: g.drive(1./60.,1.,0.,false,100.)
+	assert(g.speed>1. and g.road.post_gap(g.car.transform,post)>.1)
 	# Earlier versions could save the car just inside the post after
 	# reversing straight back. Escape through the normal throttle path.
 	for hz in [30,60]:

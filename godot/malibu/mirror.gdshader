@@ -4,14 +4,16 @@ render_mode unshaded, cull_disabled;
 uniform sampler2D rear_view : source_color, filter_linear, repeat_disable;
 uniform float curvature;
 uniform float night;
+// The mesh is the glass's own outline. Otherwise it is cut from a rectangle.
+uniform bool shaped;
 
 void fragment() {
 	// src/mirrors.js mirrors U in the baked plane. Only V changes for Godot.
 	vec2 axis = vec2(UV.x, 1.0 - UV.y) - 0.5;
 	vec2 edge = abs(axis) * vec2(1.68, 1.0) - vec2(0.731, 0.391);
 	float radius = length(max(edge, vec2(0.0)));
-	if (radius > 0.11) discard;
-	float border = smoothstep(0.06, 0.088, radius);
+	if (!shaped && radius > 0.11) discard;
+	float border = shaped ? 0.0 : smoothstep(0.06, 0.088, radius);
 	float curve = dot(axis, axis);
 	vec2 glass_uv = 0.5 + axis * (1.0 - curvature * curve);
 	vec3 color = texture(rear_view, glass_uv).rgb;

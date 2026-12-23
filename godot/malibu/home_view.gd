@@ -247,7 +247,7 @@ func setup(layout):
 	mirror.render_target_update_mode=SubViewport.UPDATE_DISABLED
 	add_child(mirror)
 	mirror.add_child(lens)
-	lens.cull_mask=1|8
+	lens.cull_mask=1|2|8|(1<<9)
 	var reflective=finish("reflection","ffffff")
 	reflective.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
 	reflective.albedo_texture=mirror.get_texture()

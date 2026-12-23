@@ -1,56 +1,112 @@
 extends SceneTree
+# The car built from photographs, checked against its published sizes and
+# moved the way the game moves it.
+const Rig := preload("res://tests/car_rig.gd")
+const DT := 1.0 / 60
+# Tesla's figures for the Model Y Performance, metres.
+const LENGTH := 4.796
+const HEIGHT := 1.611
+const WIDTH := 1.921
+const WITH_MIRRORS := 2.129
+var g := preload("res://game.gd").new()
+var failed := false
+
 
 func _initialize():
 	run.call_deferred()
 
-func run():
-	var actual := inspect_car(false)
-	if actual.tagged:
-		var legacy := inspect_car(true)
-		assert(actual.groups == legacy.groups, "Legacy and current material assignments differ")
-		print("Identical finish roles on all eight groups")
-	quit()
 
-func inspect_car(strip_roles: bool) -> Dictionary:
-	var scenery=preload("res://scenery.gd").new()
-	root.add_child(scenery)
-	scenery.world=JSON.parse_string(FileAccess.get_file_as_string("res://data/world.json"))
-	var cabin=JSON.parse_string(FileAccess.get_file_as_string("res://data/cabin.json"))
-	scenery.world.rig.merge(cabin.rig)
-	scenery.world.specs.merge(cabin.specs)
-	var tagged := false
-	for spec in scenery.world.specs.values():
-		spec.map=null
-		if spec.has("coachwork"):
-			tagged = true
-			if strip_roles: spec.erase("coachwork")
-	var car=scenery.model("vehicle")
-	var inside=scenery.model("cockpit")
-	root.add_child(car)
-	root.add_child(inside)
-	scenery.setup_window(car,inside)
-	var coating=preload("res://coachwork.gd").new()
-	scenery.facade.shader=load("res://facade.gdshader")
-	var cabin_mat=scenery.driver_window.material_override
-	coating.setup(car,scenery)
-	assert(scenery.driver_window.material_override==cabin_mat)
-	var counts:={}
-	var groups:={}
-	for node in car.find_children("*","MeshInstance3D",true,false):
-		var role=coating.finishes.find_key(node.material_override)
-		if role:
-			counts[role]=counts.get(role,0)+1
-			groups[str(car.get_path_to(node))]=role
-	print("Tagged " if tagged and not strip_roles else "Legacy ",counts)
-	assert(counts.moving==1 and counts.sideGlass==2 and counts.windscreen==1 and counts.lacquer==4)
-	assert(scenery.panes[0].material_override==coating.finishes.moving)
-	for weather in [[1.,0.],[.55,.25],[0.,1.]]:
-		coating.weather(weather[0],weather[1])
-		for mat in coating.finishes.values():
-			assert(mat.get_shader_parameter("daylight")==weather[0])
-			assert(mat.get_shader_parameter("drizzle")==weather[1])
-	print("Weather, cabin isolation and moving glass passed")
-	car.free()
-	inside.free()
-	scenery.free()
-	return {"tagged": tagged and not strip_roles, "groups": groups}
+func check(ok: bool, label: String):
+	if not ok:
+		failed = true
+		push_error(label)
+
+
+func spread(points: PackedVector3Array) -> AABB:
+	var box := AABB(points[0], Vector3.ZERO)
+	for p in points: box = box.expand(p)
+	return box
+
+
+func run():
+	g.autosave = false
+	root.add_child(g)
+	g.setup(JSON.parse_string(FileAccess.get_file_as_string("res://data/route.json")))
+	g.preset(1)
+	var scenery = Rig.build(root, g.car)
+	var body = scenery.bodywork
+	scenery.animate(g, 0.0)
+
+	var shell := PackedVector3Array()
+	var triangles := 0
+	for part in body.parts:
+		var all := Rig.faces(scenery, part)
+		for p in all: check(p.is_finite(), part + " has a broken point")
+		triangles += all.size() / 3
+		if part in ["body", "door-fl", "door-fr"]: shell.append_array(all)
+	var box := spread(shell)
+	check(absf(box.size.z - LENGTH) < 0.04, "length %.3f" % box.size.z)
+	check(absf(box.size.x - WITH_MIRRORS) < 0.03, "width over the mirrors %.3f" % box.size.x)
+	check(absf(box.end.y - HEIGHT) < 0.04, "height %.3f" % box.end.y)
+	check(absf(box.get_center().x) < 0.004, "sits %.3f off its centre" % box.get_center().x)
+	var flank := spread(Rig.faces(scenery, "body", ["paint"]))
+	check(absf(flank.size.x - WIDTH) < 0.04, "width %.3f" % flank.size.x)
+	check(triangles < 750000, "%d triangles" % triangles)
+
+	for finish in body.finishes:
+		check(body.finishes[finish].shader != null, "Finish " + finish)
+	for part in body.sheet.parts:
+		check(body.parts.has(part) and scenery.motion.has(part), "Part " + part)
+	check(body.parts["door-fl"].any(func(n): return n.get_parent().name == "body")
+		and body.parts["door-fl"].any(func(n): return n.get_parent().name == "cabin"), "A door has two sides")
+	check(body.parts.body.any(func(n): return n.name == "body_plate") or g.car.find_child("body_plate", true, false) != null, "Plate")
+
+	# Tyres stand on the road and roll with it. Calipers only steer.
+	for part in ["wheel-fl", "wheel-fr", "wheel-rl", "wheel-rr"]:
+		var low := spread(Rig.faces(scenery, part)).position.y
+		check(absf(low) < 0.012, "%s stands at %.3f" % [part, low])
+	g.speed = 6.0
+	g.wheel_angle = 0.3
+	var before: Transform3D = body.parts["wheel-fl"][0].transform
+	var hub: Transform3D = body.parts["hub-fl"][0].transform
+	for i in 9: scenery.animate(g, DT)
+	check(before.basis.get_rotation_quaternion().angle_to(body.parts["wheel-fl"][0].transform.basis.get_rotation_quaternion()) > 0.5, "Wheels roll")
+	check(absf(hub.basis.x.y - body.parts["hub-fl"][0].transform.basis.x.y) < 0.001 and body.parts["hub-fl"][0].transform.basis.x.z != 0.0, "Calipers steer only")
+	check(absf(spread(Rig.faces(scenery, "steer")).get_center().x - body.sheet.parts.steer.pivot[0]) < 0.02, "Steering wheel on its column")
+
+	# The pane in the driver's door sinks. The small one before it is fixed.
+	var pane = body.finishes["pane-l"]
+	for open in [0.0, 0.4, 1.0]:
+		g.aperture = open
+		scenery.animate(g, DT)
+		check(is_equal_approx(pane.get_shader_parameter("open"), open), "Window")
+	check(body.node("door-fl", "pane-l") != null and body.node("door-fl", "tint") != null, "Main and quarter pane")
+
+	# Mirror glass where the mirrors' cameras are.
+	for lens in body.sheet.cabin.mirrors:
+		var glass := spread(Rig.faces(scenery, lens.part, ["mirror"]))
+		check(glass.grow(0.02).has_point(scenery.vector(lens.center)), "Lens in " + lens.part)
+		check(absf(glass.size.y - lens.span[1]) < 0.02, "Lens height in " + lens.part)
+
+	# Lamps: indicators are amber on their own side only.
+	var lights = preload("res://vehicle_lights.gd").new()
+	g.car.add_child(lights)
+	lights.lamps(body, true, true, -1)
+	check(lights.lit["turn-fl"] != lights.lit["turn-fr"] and lights.lit["turn-rl"][1] == lights.AMBER, "Left signal")
+	check(lights.lit.tail[0] > 2.0, "Brake lamps")
+	for lamp in ["turn-fl", "turn-fr", "turn-rl", "turn-rr", "tail", "drl", "beam"]:
+		check(body.finishes.has(lamp), "Lamp " + lamp)
+
+	# The driver's side opens inside and out, about the same hinge.
+	g.speed = 0.0
+	g.press(KEY_F)
+	for i in 400:
+		g.step(DT)
+		if g.boarding and g.boarding.opening > 0.95: break
+	check(g.boarding != null and g.boarding.opening > 0.95, "The door never opened")
+	scenery.animate(g, DT)
+	var swung := spread(Rig.faces(scenery, "door-fl"))
+	check(swung.position.x < -1.5 and spread(Rig.faces(scenery, "door-fr")).end.x < 1.1, "Only the driver's door opens")
+	if not failed: print("Car %.3f long, %.3f wide, %.3f high, %d triangles; doors, wheels, glass, lamps and mirrors passed" % [
+		box.size.z, box.size.x, box.end.y, triangles])
+	quit(int(failed))

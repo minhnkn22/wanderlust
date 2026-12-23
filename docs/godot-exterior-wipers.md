@@ -1,5 +1,7 @@
 # Exterior Model Y wipers
 
+> Describes the car used until 23 December 2026. The one that replaced it is in [godot-car.md](godot-car.md). The scripts named below are in Git history.
+
 20 December 2026 · Local implementation on c5abae3, tested against the 15ac1fa generated project. Metal inspection and package verification remain with the coordinator.
 
 ## How the exterior follows the driver

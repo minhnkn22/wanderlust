@@ -64,9 +64,7 @@ for (let i = Math.floor(15100 / 288); i <= Math.floor(18000 / 288); i++)
   assert(ids.has('r' + i), 'Missing road ' + i)
 for (const [k, v] of Object.entries(world.specs))
   if (v.map) assert(existsSync(join(cache, v.map)), k)
-const cabin = JSON.parse(readFileSync(join(cache, 'cabin.json')))
-Object.assign(world.specs, cabin.specs)
-for (const id of [...ids, 'vehicle', 'traffic', 'cockpit']) {
+for (const id of [...ids, 'vehicle', 'traffic']) {
   const bytes = readFileSync(join(cache, id + '.glb'))
   assert.equal(bytes.toString('ascii', 0, 4), 'glTF')
   assert.equal(bytes.readUInt32LE(8), bytes.length)
@@ -99,6 +97,8 @@ for (const id of [...ids, 'vehicle', 'traffic', 'cockpit']) {
 }
 for (const file of readdirSync(cache)) {
   if (!/^[\w-]+\.(glb|png|webp|json)$/.test(file)) continue
+  // Older caches still hold the browser's cabin.
+  if (/^(cockpit|cabin)\./.test(file)) continue
   copyFileSync(
     join(cache, file),
     join(data, file.endsWith('.json') ? file : file + '.bin'),
@@ -128,6 +128,13 @@ for (const id of ['pier', 'gold', 'blue'])
   )
 for (const deck of ['low', 'high'])
   copyFileSync(`godot/sky/${deck}.webp`, join(data, `sky-${deck}.webp.bin`))
+// The player's car, built from photographs. See docs/godot-car.md.
+copyFileSync('godot/vehicles/juniper.glb', join(data, 'body.glb.bin'))
+copyFileSync('godot/vehicles/juniper-cabin.glb', join(data, 'cabin.glb.bin'))
+copyFileSync('godot/vehicles/juniper.json', join(data, 'body.json'))
+copyFileSync('godot/vehicles/plate.png', join(data, 'plate.png.bin'))
+for (const scan of readdirSync('godot/vehicles/scans'))
+  copyFileSync('godot/vehicles/scans/' + scan, join(data, scan))
 copyFileSync('godot/regions/roadside_cafe.json', join(data, 'roadside_cafe.json'))
 // Recordings packed by Atum World's tools/sound_bank.py. See docs/godot-sound.md.
 const recipe = JSON.parse(readFileSync('godot/sound/recipe.json'))

@@ -1,5 +1,7 @@
 # Vehicle Lab · Juniper exterior
 
+This is the browser game's car. The native game's is measured from photographs and lives in [godot/vehicles/juniper](../../godot/vehicles/juniper/README.md).
+
 Use the [reference file](reference.html) for comparison and source links. Our test subject is a US refreshed five-seat Model Y Performance with left-hand drive. This is original fitted game geometry, separate from the official publications. The existing cockpit master in juniper.blend remains the fascia and rim study. FormDrive demonstrated grouping by hinge, part and vehicle. No FormDrive code, third-party mesh or manufacturer images were imported.
 
 ## Calibration

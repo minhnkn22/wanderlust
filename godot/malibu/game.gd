@@ -7,6 +7,8 @@ const Hud = preload("hud.gd")
 const Wipers = preload("wipers.gd")
 const Stride = preload("stride.gd")
 const Chassis = preload("res://addons/anka_world/vehicles/chassis.gd")
+const Contact = preload("res://addons/anka_world/vehicles/contact.gd")
+const Recovery = preload("recovery.gd")
 # A long frame advances this much at most. The rest of a stall is dropped
 # so traffic, needs and the car never jump ahead of what was drawn.
 const MAX_FRAME := 0.1
@@ -158,6 +160,9 @@ func clear_people(p: Vector3) -> bool:
 
 var chassis := Chassis.new()
 var trail := 0.0
+var recovery := Recovery.new()
+# How hard the car has just hit something, 0 to 1, until it has been heard.
+var bump := 0.0
 var route: Dictionary
 var road: Road
 var flow := Flow.new()
@@ -250,6 +255,7 @@ func preset(index: int):
 	traversal.reset()
 	camera_ground=NAN
 	chassis.reset()
+	recovery.reset()
 	trail = 0
 	feet = Road.local_point(car.transform, route.vehicle.landing)
 	yaw = 0
@@ -331,6 +337,23 @@ func clear_foot(p: Vector3) -> bool:
 		if actor.visible and Flow.contains(actor.transform, p):
 			return false
 	return true
+
+
+func place_feet(p: Vector3):
+	feet = p
+	seated = false
+	boarding = null
+	traversal.reset()
+	camera_ground = NAN
+	boom.reset()
+	counter_view = -1.0
+	foot_s = road.project(p, station)
+	feet.y = road.floor_y(feet, foot_s)
+	yaw = car.rotation.y
+	facing = yaw
+	lift = 0
+	vertical = 0
+	foot.reset()
 
 
 # `p`, or the nearest open floor if furniture has been moved onto it since the
@@ -714,25 +737,41 @@ func update_gear(pedal: float):
 func drive(dt: float, pedal: float, turn: float, hand: bool, cap: float):
 	if pedal or turn or hand or battery <= 0:
 		assist = false
+		recovery.active = false
+	if recovery.closing:
+		# Rolling to a stop behind the veil.
+		speed = move_toward(speed, 0, 14 * dt)
+		thrust = 0
+		return
+	if recovery.active:
+		recovery.drive(self, dt)
+		return
 	var proposed := (
 		Motor.cruise(self, dt, cap) if assist else Motor.manual(self, dt, pedal, turn, hand)
 	)
-	if not road.body_clear(proposed, station, car.transform):
+	# A slow start moves less than a coordinate can hold. That is no obstacle.
+	var held := false
+	if not make_way(proposed):
+		if assist:
+			# Wait for it. A car that never leaves is driven round.
+			speed = 0
+			heading = car.rotation.y
+			thrust = 0
+			return
+		proposed = scrape(proposed, dt)
+		held = proposed == car.transform
+	elif not road.body_clear(proposed, station, car.transform):
 		# A pole cannot be treated as a continuous kerb to slide along.
-		proposed = car.transform if road.hits_post(proposed,car.transform) else glance(dt)
-		if proposed == car.transform:
-			speed = 0
-			assist = false
-			heading = car.rotation.y
-			thrust = 0
-			notify("Path blocked · R to reset")
-			return
-	for actor in traffic:
-		if actor.visible and Flow.overlaps(actor.transform, proposed):
-			speed = 0
-			heading = car.rotation.y
-			thrust = 0
-			return
+		var slid := car.transform if road.hits_post(proposed, car.transform) else glance(dt)
+		if slid == car.transform or Flow.taken(self, slid): slid = scrape(proposed, dt)
+		held = slid == car.transform
+		if assist and held: recovery.begin(self)
+		proposed = slid
+	if held:
+		speed = 0
+		heading = car.rotation.y
+		thrust = 0
+		return
 	car.transform = proposed
 	station = road.project(car.position, station)
 	if assist and (route.destinations[destination].s - station) * direction < 0.55:
@@ -742,9 +781,57 @@ func drive(dt: float, pedal: float, turn: float, hand: bool, cap: float):
 		destination = "shop" if destination == "pier" else "pier"
 
 
+# Other cars give way to the player's, whatever they were doing. False when one
+# is pinned, or when the assisted driver should wait for it instead.
+func make_way(proposed: Transform3D) -> bool:
+	for slot in traffic.size():
+		var body := traffic[slot]
+		if not body.visible or not Flow.overlaps(body.transform, proposed): continue
+		var touch := Contact.overlap(proposed, body.transform, Flow.HALF)
+		# Coming out of a touch is always allowed.
+		if touch.depth <= Contact.overlap(car.transform, body.transform, Flow.HALF).depth: continue
+		if assist: return false
+		var actor: Dictionary = flow.actors[slot]
+		var way := Motor.forward(heading)
+		var hit := actor.has("shove")
+		var going: Vector3 = actor.shove.velocity if hit else -body.basis.z * actor.v
+		var mass: float = route.vehicle.chassis.mass
+		var blow := Contact.impact(proposed, way, speed, mass, body.transform, going, mass * 0.85, touch.normal)
+		if not flow.shove(self, slot, proposed, way * signf(speed), absf(speed), blow): return false
+		# Only the first blow costs speed. Pushing on is a steady drag.
+		speed = speed * 0.99 if hit else blow.speed
+		jolt(blow.closing, touch.normal)
+	return true
+
+
+# A blow the springs and the ears can feel, from `normal`'s side.
+func jolt(closing: float, normal: Vector3):
+	if closing < 0.6: return
+	var force := minf(1.0, closing / 14.0)
+	chassis.pitch_rate -= normal.dot(-car.basis.z) * force * 2.6
+	chassis.roll_rate += normal.dot(car.basis.x) * force * 3.2
+	bump = maxf(bump, force)
+
+
+# Whatever the angle, the car goes along, round or off what it has met.
+func scrape(proposed: Transform3D, dt: float) -> Transform3D:
+	var tangent := -road.frame(station).basis.z
+	if tangent.dot(-car.basis.z) < 0: tangent = -tangent
+	var past := Contact.brush(car.transform, proposed.origin - car.position, atan2(-tangent.x, -tangent.z), dt,
+		func(p): return road.body_clear(p, station, car.transform) and not Flow.taken(self, p))
+	# The assisted driver rubs along a kerb but plans its way off a wall.
+	if past.is_empty() or (assist and past.bend > 0.3): return car.transform
+	if past.bend > 0.5: jolt(absf(speed) * sin(past.bend) * 0.5, -car.basis.z * signf(speed))
+	if assist: recovery.rub += 2.0 * dt
+	speed *= past.share
+	heading = past.pose.basis.get_euler().y
+	slide_reset()
+	return past.pose
+
+
 # A shallow touch on the kerb line or rail deflects the car along the road
-# and costs speed in proportion to the angle. Only a square hit, a crawl or
-# the assisted driver stops dead. Returns the present pose when it cannot slide.
+# and costs speed in proportion to the angle. Returns the present pose for a
+# square hit, a crawl or the assisted driver, which `scrape` takes from there.
 func glance(dt: float) -> Transform3D:
 	if assist or absf(speed) < 1.5:
 		return car.transform
@@ -936,6 +1023,7 @@ func step(dt: float, forward := 0.0, right := 0.0, fast := false, brake := false
 		collect(dt)
 	else:
 		walk(dt, forward, right, fast)
+	recovery.update(self, dt, driving and forward != 0 and not brake and battery > 0)
 	chassis.update(dt, speed, car.rotation.y, route.vehicle.chassis.lever, pedestrian)
 	if pedestrian:
 		trail = 0
@@ -983,6 +1071,9 @@ func driver_camera(look: Vector2) -> Transform3D:
 	var tilt := look.y - lerpf(0.168, 0.145, lean)
 	if lean > 0:
 		at = lean_eye(at, turn, tilt)
+	# Looking down, the head tips forward over the collar.
+	var bow := smoothstep(0.35, 1.1, -tilt) * (1.0 - lean)
+	at += Motor.forward(turn) * (0.13 * bow) + Vector3.UP * (0.02 * bow)
 	# The eye rides the sprung body. The neck takes half of the pitch.
 	at = chassis.body() * (at + Vector3(chassis.sway, 0, chassis.surge))
 	var angles := Vector3(
@@ -1301,43 +1392,7 @@ func press(code: int, shift := false):
 				assist = false
 				notify(route.destinations[destination].name + " · G to drive")
 			KEY_R:
-				if not driving and not seated and not charging and pickup_time == 0 and not traversal.active:
-					var landing := Road.local_point(car.transform, route.vehicle.landing)
-					if clear_foot(landing):
-						feet = landing
-						traversal.reset()
-						camera_ground=NAN
-						boom.reset()
-						counter_view = -1.0
-						foot_s = station
-						feet.y = road.floor_y(feet, station)
-						yaw = car.rotation.y
-						facing = yaw
-						lift = 0
-						vertical = 0
-						foot.reset()
-				elif driving:
-					var dir := (
-						1
-						if cos(car.rotation.y - road.frame(station).basis.get_euler().y) > 0
-						else -1
-					)
-					var at := road.pose(
-						clampf(station, route.start + 5, route.end - 5), dir * route.mainLane, dir
-					)
-					if traffic.all(
-						func(t): return not t.visible or not Flow.overlaps(at, t.transform)
-					):
-						car.transform = at
-						station = road.project(at.origin, station)
-						speed = 0
-						gear = "P"
-						assist = false
-						heading = car.rotation.y
-						yaw = 0
-						if battery <= 0:
-							battery = 8
-							hour = fposmod(hour + 0.5, 24)
+				if pickup_time == 0: recovery.rescue(self)
 			KEY_TAB:
 				hud.hidden = not hud.hidden
 	refresh()
@@ -1404,7 +1459,9 @@ func snapshot() -> Dictionary:
 	var state := {
 		"version": 1,
 		"car": car.transform,
-		"actors": flow.actors.duplicate(true),
+		"actors": flow.actors.duplicate(true).map(func(a):
+			a.erase("shove")
+			return a),
 		"driver": flow.driver.duplicate(),
 		"aperture": float(window_down),
 		"window_rest": rest,
@@ -1463,8 +1520,9 @@ func load_trip(slot := "manual") -> bool:
 	):
 		return false
 	for a in state.actors:
-		if not a is Dictionary or not a.has_all(["s", "v", "lane", "dir", "target"]):
+		if not a is Dictionary or not a.has_all(["s", "v", "lane", "dir", "target"]) or typeof(a.get("twist", 0.0)) != TYPE_FLOAT:
 			return false
+		a.erase("shove")
 	if (
 		not route.destinations.has(state.destination)
 		or state.station < route.start
@@ -1472,6 +1530,7 @@ func load_trip(slot := "manual") -> bool:
 	):
 		return false
 	boarding = null
+	recovery.reset()
 	foot.reset()
 	traversal.reset()
 	camera_ground=NAN

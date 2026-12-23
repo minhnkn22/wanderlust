@@ -87,33 +87,10 @@ try {
       ),
     })
   })
-  if (!process.env.CABIN_ONLY) {
-    await page.goto(server.resolvedUrls.local[0] + 'fixture')
-    await page.evaluate(async () => {
-      await (await import('/malibu-export.js')).bake()
-    })
-  }
-  await page.route('**/src/play.js*', async (r) => {
-    const response = await r.fetch()
-    const body = (await response.text()).replace(
-      'renderer.setAnimationLoop(frame)',
-      `
-      present=()=>{}
-      window.cabinReady=async()=>{
-        view=3;trip.hour=14;trip.density=0;time=5
-        for(let i=0;i<8;i++)frame(previous+100)
-        inside.root.updateMatrixWorld(true)
-        await (await import("/malibu-export.js")).cockpit(inside)
-      }`,
-    )
-    await r.fulfill({ response, body })
+  await page.goto(server.resolvedUrls.local[0] + 'fixture')
+  await page.evaluate(async () => {
+    await (await import('/malibu-export.js')).bake()
   })
-  await page.goto(server.resolvedUrls.local[0] + '?mile=9.6&view=driver', {
-    waitUntil: 'domcontentloaded',
-    timeout: 120000,
-  })
-  await page.waitForFunction(() => window.cabinReady, null, { timeout: 120000 })
-  await page.evaluate(() => window.cabinReady())
   if (errors.length) throw Error(errors.join('\n'))
   for (const file of [
     'coast_sand_02',
