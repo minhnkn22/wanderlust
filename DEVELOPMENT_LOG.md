@@ -11,6 +11,8 @@ An independent review found that 69 stones hung over the seabed, up to 1.1 m, si
 
 The follow-up found all of it fixed and three small things in tests and words, fixed too. The scripts that compare fixed views and run tests side by side lived on one Mac and are in Atum World's `tools/play` now.
 
+Looked at before moving Malibu's boarding upstream, and stopped: Atum World's draft #24 already solves it in general.
+
 Next here: the beach itself from the same survey. The game's bed drops off where the real sand lies at the waterline.
 
 ## Real pumps and charging posts · 24 December 2026

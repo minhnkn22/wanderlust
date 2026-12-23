@@ -106,7 +106,7 @@ Still only here, each waiting for a second place that wants it:
 | What | Where | What stops it |
 | --- | --- | --- |
 | Jumping, climbing, feet on slopes | `motor.gd`, `traversal.gd`, `plant_feet.gd` | Written for the pier and the beach steps |
-| People getting in and out, sitting, serving | `people.mjs`, `boarding.mjs`, `people.gd`, `boarding.gd` | Seats, counters and steps are in the code. Atum World #24 brings people |
+| People getting in and out, sitting, serving | `people.mjs`, `boarding.mjs`, `people.gd`, `boarding.gd` | Do not port these. Atum World's draft #24 has driving, boarding, sitting down, getting up, carrying and drinking, solved while the game runs, for any seat. When it lands, Malibu can move to it. Only here: the walk round the car to the handle, the order of door, foot and hip taken from footage (`people/boarding.json`) and the camera meanwhile (`boarding.gd`) |
 | Rear camera and parking in a bay | `parking.gd` | Small. Asks this game's road what is solid |
 | Lists of tests and views | `build.mjs`, `check.mjs` | Malibu's own. The tools behind them are in Atum World's `tools/play`: packaging, tests side by side, checking and comparing views |
 
