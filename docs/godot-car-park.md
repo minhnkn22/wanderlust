@@ -17,7 +17,7 @@ its real slopes, kerbs and paint, and one can drive in, park, walk through it an
 
 ## Measured, read off, invented
 
-- **Measured:** heights of the lane, the pavement and the car park, by the laser survey of 2023: up to 0.45 m under the road, and within 2 cm of the surveyed points, half of them. Kerbs of 12 to 15 cm.
+- **Measured:** heights of the lane, the pavement and the car park, by the laser survey of 2023, within 2 cm of the surveyed points, half of them. Behind its pavement it lies up to 0.2 m over the edge of the road and falls to 0.16 m under it at the boulders. (Until the road got its [true width](godot-highway.md) it was measured from the crown of the road, and came out 0.45 m too low.) Kerbs of 12 to 15 cm.
   Height, reach and place of four lamps, the places of five bins and the wall of the neighbour.
 - **Read off the photographs:** outlines, stalls and how they lean, arrows, red kerb, the blue bays, which way one drives. Patches and stains in the tar, from four photographs between 2018 and 2024. How
   light pavement, concrete and road are beside the tar.

@@ -30,7 +30,7 @@ func update(game, material: ShaderMaterial, dt: float, people = null):
 	var phase := int(game.gait*2.)
 	var position: Vector3
 	if people != null:
-		if not game.walking or not is_finite(road.beach_y(game.foot_s,(game.feet*road.frame(game.foot_s)).x)):
+		if not game.walking or not is_finite(road.bare_sand(game.foot_s,(game.feet*road.frame(game.foot_s)).x)):
 			previous=-1
 			return
 		var shoe: Vector4 = people.planted_shoe(game.feet)
@@ -46,7 +46,7 @@ func update(game, material: ShaderMaterial, dt: float, people = null):
 	var side := 1. if phase==0 else -1.
 	var s: float = road.project(position,game.foot_s)
 	var lateral: float = (position*road.frame(s)).x
-	var height: float = road.beach_y(s,lateral)
+	var height: float = road.bare_sand(s,lateral)
 	if road.home.floor_at(position) or road.on_deck(position) or not is_finite(height) or absf(height-position.y)>.19: return
 	# Sign of the birth stamp encodes the shoe. Keep the direction in radians.
 	marks[next]=Vector4(position.x,position.z,game.facing+.065*side,side*(age+1.))

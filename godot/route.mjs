@@ -19,15 +19,12 @@ import { models } from '../src/vehicles.js'
 import { performanceRange, mph } from '../src/powertrain.js'
 import { authority } from '../src/tireForces.js'
 import { goods } from '../src/goods.js'
-import { mainLane, passingLane } from '../src/traffic.js'
+import { plan as highway, out } from './highway.mjs'
 import { shore, offshore, gatePosts, picnic } from '../src/pierLayout.js'
 import { tables, benches, cafe } from '../src/terrace.js'
 import chapter from '../src/builder/malibu.json' with { type: 'json' }
-import { crossingAt } from '../src/townNetwork.js'
-import { gateAt } from '../src/swell.js'
-import { nearestVista } from '../src/stops.js'
-import { from as lotFrom, to as lotTo } from './lot.mjs'
 
+const { main: mainLane, passing: passingLane, parked: kerbside } = highway
 const file = process.argv[2]
 if (!file) throw Error('Provide the path to data/route.json')
 const origin = [-15000, 0, -3000]
@@ -43,20 +40,9 @@ const model = models.find((v) => v.electric)
 assert.equal(shop, 15444)
 assert.equal(pier.station, 17698)
 
-// Mirror the local PCH subset of coast.railSpan. No highway interchanges,
-// district approaches, active ridge or channel camps in these 2900 m.
-function railAt(at) {
-  const s = Math.floor(at / 6) * 6
-  return (
-    s % 144 > 12 &&
-    !crossingAt(s + 3, 6) &&
-    !nearestVista(s + 3, 31) &&
-    Math.abs(s - pier.station) >= 24 &&
-    Math.abs(s - nearestStop(s)) >= 26 &&
-    !gateAt(s) &&
-    !(s + 6 > lotFrom && s < lotTo)
-  )
-}
+// The browser's guard rail is not there on the real road (highway.mjs takes it out). Another road may have one: a sample's last number says so, and
+// traversal.gd climbs over it.
+const railAt = () => false
 // journey.roadLimit's squared velocity envelope, including both tie-ins.
 const bends = []
 for (let s = start - 400; s <= end + 400; s += 4) {
@@ -143,14 +129,12 @@ assert(
   Math.abs(project(-16281.63, -2922.66, pier.station).s - pier.station) < 1,
 )
 const destinations = {
-  shop: { s: shop, x: bayX, name: 'Moonbucks' },
-  pier: {
-    s: pier.station, x: pier.pullout, name: pier.name,
-    // Enter the turnout beyond the sign shaft before aligning at the stop.
-    approach: { direction: 1, begin: 36, align: 14, settle: 8, offset: -0.42 },
-  },
-  point: { s: point.station, x: mainLane, name: point.name },
-  dunes: { s: dunes.station, x: mainLane, name: dunes.name },
+  shop: { s: shop, x: bayX + out, name: 'Moonbucks' },
+  // Across from the lane there, as in a town: the pier's own kerb.
+  pier: { s: pier.station, x: -kerbside, name: pier.name },
+  // At the kerb of whichever side one comes along.
+  point: { s: point.station, x: kerbside, kerb: true, name: point.name },
+  dunes: { s: dunes.station, x: kerbside, kerb: true, name: dunes.name },
 }
 for (const d of Object.values(destinations))
   assert(d.s >= start && d.s <= end && Number.isFinite(d.x))
@@ -166,7 +150,7 @@ const route = {
   walls,
   posts: [-1, 1].map((side) => ({
     station: crossing.station,
-    offset: side * crossing.offset,
+    offset: side * (crossing.offset + out),
     radius: crossing.radius,
     top: crossing.top,
   })),
@@ -191,6 +175,11 @@ const route = {
   },
   mainLane,
   passingLane,
+  kerb: highway.kerb,
+  // For trips saved on the browser's narrow road: older.gd.
+  before: highway.before,
+  // How far the forecourt stands inland of where the browser has it.
+  frontage: out,
   mph,
   goods,
   label: chapter.label,

@@ -49,6 +49,10 @@ func compare():
 	var worst := 0.0
 	var minimum := INF
 	var count := 0
+	# The browser's lanes, which lie closer together.
+	var own := [route.mainLane, route.passingLane]
+	route.mainLane = vectors.lanes[0]
+	route.passingLane = vectors.lanes[1]
 	for run in vectors.runs:
 		var dir := int(run.sign)
 		start(dir, 16, run.wet)
@@ -70,6 +74,8 @@ func compare():
 			count += 1
 		check(signals == [-1, 1] and rear.blink == 0, "manual pass signals")
 		check(rear.lane == dir * route.mainLane and (rear.s - g.station) * dir > 80, "manual pass return")
+	route.mainLane = own[0]
+	route.passingLane = own[1]
 	print(count, " traffic comparisons · worst error ", worst, " · minimum shared lane gap ", minimum)
 	check(count == 4000 and worst < 0.0001 and minimum > 15, "production pass mismatch")
 
@@ -245,8 +251,9 @@ func approaches():
 					var stop: Dictionary = route.destinations[dest]
 					var local := g.car.position * g.road.frame(stop.s)
 					var arrived := not g.assist and g.speed == 0 and absf(stop.s - g.station) < 0.65
-					if absf(stop.x) > route.mainLane:
-						arrived = arrived and absf(local.x - stop.x) < 0.45
+					var bay: float = g.road.bay(stop, g.direction)
+					if absf(bay) > route.mainLane:
+						arrived = arrived and absf(local.x - bay) < 0.45
 					if arrived:
 						count += 1
 					else:

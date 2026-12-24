@@ -58,7 +58,7 @@ void fragment(){
  float relief_open=1.,relief_shade=1.;
  // Sky share, canopy sun share, canopy height and ground height here.
  vec4 env=anka_field(world);
- float beachMask = (1.-smoothstep(-16.,-7.,UV.x))*(1.-smoothstep(0.5,4.,world.y));
+ float beachMask = (1.-smoothstep(-18.,-13.5,UV.x))*(1.-smoothstep(0.5,4.,world.y));
  // Integral periods keep the browser phase without differentiating large
  // survey coordinates. Only the beach uses the absolute XZ position.
  vec3 terrainP=world+origin;

@@ -306,7 +306,7 @@ func test():
 	g.preset(1)
 	g.press(KEY_F)
 	var gate: float = data.destinations.dunes.s
-	g.feet = g.road.pose(gate,-5.).origin
+	g.feet = g.road.pose(gate,-g.road.kerb-1.).origin
 	g.foot_s = gate
 	g.yaw = g.road.frame(gate).basis.get_euler().y+PI*.5
 	for i in 1250:

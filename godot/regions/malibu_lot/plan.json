@@ -7,25 +7,18 @@
  "side": 1,
  "tone": {"picture": "tone.png", "along": [8, 170], "out": [6, 35], "grey": 0.5, "least": 0.78, "most": 1.22},
  "grain": [1.0, 0.7],
- "datum": {"out": [5.5, 7.5], "step": 12, "stiff": 3},
+ "datum": {"out": [11.2, 12.6], "step": 12, "stiff": 3},
  "sheets": {
-  "lane": {
-   "along": [9, 169],
-   "out": [6.5, 12.5],
-   "step": [8, 1.5],
-   "stiff": 2,
-   "meets": [
-    {"sheet": "front", "along": [169, 300], "out": [98, 99], "taper": 12}
-   ]
-  },
+  "lane": {"level": 0.012},
+  "gutter": {"level": 0},
   "walk": {
    "along": [9, 169],
    "out": [13.3, 15.7],
    "step": [6, 0.8],
    "stiff": 2,
    "meets": [
-    {"sheet": "lane", "along": [20, 25], "out": [12.9, 14.9], "taper": 1.2},
-    {"sheet": "lane", "along": [144, 153], "out": [12.9, 14.9], "taper": 1.5},
+    {"sheet": "gutter", "along": [20, 25], "out": [12.9, 14.9], "taper": 1.2},
+    {"sheet": "gutter", "along": [144, 153], "out": [12.9, 14.9], "taper": 1.5},
     {"sheet": "front", "along": [169, 300], "out": [98, 99], "taper": 4}
    ]
   },
@@ -41,8 +34,10 @@
   "front": {"level": -0.01}
  },
  "areas": [
-  {"finish": "road", "sheet": "lane", "outline": [[9, 6.36], [169, 6.36], [169, 12.9], [164, 12.9], [161.5, 9.6], [140, 9.6], [136.5, 12.9], [126, 12.9], [126, 9.8], [99, 9.8], [99, 12.9], [9, 12.9]]},
-  {"finish": "concrete", "sheet": "lane", "outline": [[99, 9.8], [126, 9.8], [126, 12.9], [99, 12.9]]},
+  {"finish": "road", "sheet": "gutter", "outline": [[9, 12.6], [99, 12.6], [99, 12.9], [9, 12.9]]},
+  {"finish": "road", "sheet": "gutter", "outline": [[126, 12.6], [136.5, 12.6], [136.5, 12.9], [126, 12.9]]},
+  {"finish": "road", "sheet": "gutter", "outline": [[164, 12.6], [169, 12.6], [169, 12.9], [164, 12.9]]},
+  {"finish": "concrete", "sheet": "lane", "outline": [[99, 9.6], [126, 9.6], [126, 12.9], [99, 12.9]]},
   {"finish": "concrete", "sheet": "lane", "outline": [[140, 9.6], [161.5, 9.6], [164, 12.9], [136.5, 12.9]]},
   {"finish": "paving", "sheet": "walk", "drive": false, "outline": [[9, 12.9], [19.5, 12.9], [19.5, 15.9], [9, 15.9]]},
   {"finish": "paving", "sheet": "walk", "outline": [[19.5, 12.9], [25.5, 12.9], [25.5, 15.9], [19.5, 15.9]]},
@@ -50,12 +45,12 @@
   {"finish": "paving", "sheet": "walk", "outline": [[143.5, 12.9], [153.5, 12.9], [153.5, 15.9], [143.5, 15.9]]},
   {"finish": "paving", "sheet": "walk", "drive": false, "outline": [[153.5, 12.9], [169, 12.9], [169, 15.9], [153.5, 15.9]]},
   {"finish": "asphalt", "sheet": "lot", "outline": [[14.5, 15.9], [169, 15.9], [169, 14.4], [172.85, 14.2], [173.7, 31.2], [161, 31.2], [140, 34.2], [14.5, 34.2]]},
-  {"finish": "concrete", "sheet": "front", "tone": false, "outline": [[169, 6.36], [212, 6.36], [212, 11.8], [172.85, 14.2], [169, 14.4]]}
+  {"finish": "concrete", "sheet": "front", "tone": false, "outline": [[169, 12.6], [199.5, 12.6], [172.85, 14.2], [169, 14.4]]}
  ],
  "faces": [
-  {"finish": "kerb", "line": [[99, 12.9], [9, 12.9]], "top": "walk", "bottom": "lane"},
-  {"finish": "kerb red", "line": [[143, 12.9], [99, 12.9]], "top": "walk", "bottom": "lane"},
-  {"finish": "kerb", "line": [[169, 12.9], [143, 12.9]], "top": "walk", "bottom": "lane"},
+  {"finish": "kerb", "line": [[99, 12.9], [9, 12.9]], "top": "walk", "bottom": "gutter"},
+  {"finish": "kerb red", "line": [[143, 12.9], [99, 12.9]], "top": "walk", "bottom": "gutter"},
+  {"finish": "kerb", "line": [[169, 12.9], [143, 12.9]], "top": "walk", "bottom": "gutter"},
   {"finish": "asphalt", "line": [[14.5, 34.2], [140, 34.2], [161, 31.2], [173.7, 31.2]], "top": "lot", "bottom": 1.0}
  ],
  "rows": [
@@ -63,7 +58,6 @@
   {"along": 26.1, "pitch": 2.62, "count": 43, "out": [27.5, 32], "lean": -0.48, "nose": "out", "sheet": "lot", "paint": "white"}
  ],
  "marks": [
-  {"paint": "white", "sheet": "lane", "line": [[9, 9.8], [169, 9.8]], "width": 0.15},
   {"paint": "red", "sheet": "walk", "line": [[99, 12.98], [143, 12.98]], "width": 0.15},
   {"paint": "white", "sheet": "lot", "line": [[25, 16], [25.3, 17.6], [26.2, 19], [27.6, 20.1], [29.2, 20.5]], "width": 0.1},
   {"paint": "white", "sheet": "lot", "arrow": [37.4, 24.2], "turn": 180, "long": 2.4},

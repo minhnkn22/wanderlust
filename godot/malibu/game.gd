@@ -9,6 +9,7 @@ const Stride = preload("res://addons/anka_world/walking/stride.gd")
 const Chassis = preload("res://addons/anka_world/vehicles/chassis.gd")
 const Contact = preload("res://addons/anka_world/vehicles/contact.gd")
 const Recovery = preload("recovery.gd")
+const Older = preload("older.gd")
 # A long frame advances this much at most. The rest of a stall is dropped
 # so traffic, needs and the car never jump ahead of what was drawn.
 const MAX_FRAME := 0.1
@@ -248,7 +249,7 @@ func preset(index: int):
 	road.home.shades = false
 	if index == 6: stop = route.destinations[road.home.site.parking]
 	station = stop.s if index != 3 else (shop.s + pier.s) * 0.5
-	car.transform = road.pose(station, stop.x if index != 3 else route.mainLane)
+	car.transform = road.pose(station, road.bay(stop, 1) if index != 3 else route.mainLane)
 	speed = 0
 	gear = "P"
 	steer = 0
@@ -312,7 +313,7 @@ func preset(index: int):
 		pitch = -0.11
 		facing = yaw
 	elif index == 6:
-		car.transform = road.pose(station,-stop.x,-1)
+		car.transform = road.pose(station,road.bay(stop,-1),-1)
 		heading = car.rotation.y
 		feet = road.home.frame * Vector3(1.65,0,-.25)
 		yaw = road.home.angle
@@ -525,7 +526,7 @@ func interaction() -> String:
 	if Vector2(q.x - pump[0], absf(q.z) - pump[1]).length() < 1.2 and q.x < 10.6:
 		if charging:
 			return "unplug"
-		if absf(bay.x - route.destinations.shop.x) > 1.7 or absf(bay.z) > 4.2:
+		if absf(bay.x + road.frontage - route.destinations.shop.x) > 1.7 or absf(bay.z) > 4.2:
 			return "park"
 		return "full" if battery >= 99.99 else "plug"
 	if feet.distance_to(Road.local_point(road.shop, route.shop.counter)) < 1.14:
@@ -744,7 +745,7 @@ func pilot():
 	thrust = 0
 	yaw_rate = 0
 	rejoining = (
-		absf((car.position * road.frame(station)).x) > 5.6
+		absf((car.position * road.frame(station)).x) > route.mainLane + 1.23
 		or cos(car.rotation.y - road.frame(station).basis.get_euler().y) * direction < 0.6
 	)
 	assist = true
@@ -806,8 +807,7 @@ func drive(dt: float, pedal: float, turn: float, hand: bool, cap: float):
 	car.position.y = road.car_y(car.position)
 	station = road.project(car.position, station)
 	if assist and (route.destinations[destination].s - station) * direction < 0.55:
-		var bay: float = route.destinations[destination].x
-		if absf(bay) <= route.mainLane: bay = route.mainLane * direction
+		var bay: float = Road.bay(route.destinations[destination], direction)
 		if absf((car.position * road.frame(station)).x - bay) > 2.0:
 			# Level with the stop but still elsewhere on the road. Come at it again.
 			recovery.rescue(self)
@@ -1508,7 +1508,8 @@ func snapshot() -> Dictionary:
 		"character": character,
 		"home": {"id":road.home.site.id,"lit":road.home.lit,"shades":road.home.shades},
 		"density": flow.density,
-		"serving": serving
+		"serving": serving,
+		"kerb": road.kerb
 	}
 	for field in FIELDS:
 		state[field] = get(field)
@@ -1568,6 +1569,8 @@ func load_trip(slot := "manual") -> bool:
 		or state.station > route.end
 	):
 		return false
+	var moved := Older.is_other(state, road)
+	if moved: Older.widen(state, road)
 	boarding = null
 	recovery.reset()
 	foot.reset()
@@ -1633,6 +1636,7 @@ func load_trip(slot := "manual") -> bool:
 	flow.driver = state.get("driver", {})
 	flow.density = state.density
 	flow.place(self)
+	if moved: recovery.settle(self)
 	resumed.emit()
 	save_timer = 0
 	paused = false

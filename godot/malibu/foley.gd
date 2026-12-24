@@ -121,7 +121,7 @@ static func ground(road, at: Vector3, hint: float) -> String:
 	if road.home.floor_at(at) or road.on_deck(at): return "step_wood"
 	var s: float = road.project(at, hint)
 	if absf(s - road.shop_s) < 16.0 and (at * road.shop).x > 14.7: return "step_tile"
-	var height: float = road.beach_y(s, (at * road.frame(s)).x)
+	var height: float = road.bare_sand(s, (at * road.frame(s)).x)
 	return "step_sand" if is_finite(height) and absf(height - at.y) < 0.19 else "step_stone"
 
 

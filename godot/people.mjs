@@ -1,4 +1,5 @@
 // Node 24. Run from repo root with the project's fixture directory as argv[2].
+import { out } from './highway.mjs'
 import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { registerHooks } from 'node:module'
@@ -115,7 +116,8 @@ const shop = along(
   nearestStop(chapter.stops.find((s) => s.id === 'dunes').station),
 )
 data.frames = {
-  shop: { origin: [shop.x + 15000, 0, shop.z + 3000], yaw: shop.angle },
+  // As far inland as highway.mjs moves the forecourt.
+  shop: { origin: [shop.x + 15000 + Math.cos(shop.angle) * out, 0, shop.z + 3000 - Math.sin(shop.angle) * out], yaw: shop.angle },
   deck: {
     origin: [-16281.63 + 15000, 0, -2922.66 + 3000],
     yaw: Math.atan2(107.41, 194.59),

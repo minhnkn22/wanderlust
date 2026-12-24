@@ -112,7 +112,7 @@ func test():
 			if rate == 0.0:
 				print(key, " crouch ", snappedf(crouch, 0.001), " m, tucked ankle ", snappedf(tucked, 0.001), " m, ", changes, " clip changes")
 		for station in [17740.,17830.]:
-			var at:=g.road.pose(station,-8.90)
+			var at:=g.road.pose(station,-g.road.kerb-2.6)
 			g.feet=at.origin
 			g.foot_s=station
 			g.feet.y=g.road.floor_y(g.feet,station)
@@ -126,7 +126,7 @@ func test():
 				check(maxf(left,right)>g.feet.y+.03,"both feet cut into kerb")
 				if turn==0.: check(minf(left,right)>g.feet.y+.03,"heel cut into kerb")
 				else: check(absf(left-right)>.15,"lower shoe floating")
-		var kerb:=g.road.pose(16872.,6.33)
+		var kerb:=g.road.pose(16872.,g.road.kerb+.03)
 		g.feet=kerb.origin
 		g.foot_s=16872.
 		g.feet.y=g.road.floor_y(g.feet,g.foot_s)
@@ -135,12 +135,11 @@ func test():
 			for i in 24: people.update_people(g,1./60.)
 			print(key," kerb ",turn," root ",people.player.root.global_position.y)
 			check(absf(people.player.root.global_position.y-g.feet.y)<.002,"hover at base of kerb")
-		# Traverse an unobstructed lip in both directions. The rail at
-		# 17740 is useful for standing poses only.
+		# Traverse the lip in both directions.
 		for direction in [-1.,1.]:
 			for fast in [false,true]:
 				g.preset(2)
-				var at:=g.road.pose(17830.,-8.94-direction*.42)
+				var at:=g.road.pose(17830.,-g.road.kerb-2.64-direction*.42)
 				g.feet=at.origin
 				g.foot_s=17830.
 				g.feet.y=g.road.floor_y(g.feet,g.foot_s)
