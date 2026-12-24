@@ -10,7 +10,8 @@ var ready_ := 0
 
 func _initialize() -> void:
 	main = load("res://main.tscn").instantiate()
-	main.saves = "user://pace"
+	# Never where an earlier run ended.
+	main.saves = OS.get_cache_dir().path_join("bixby-pace-%d/game" % OS.get_process_id())
 	root.add_child(main)
 	process_frame.connect(step)
 
@@ -34,4 +35,6 @@ func step() -> void:
 	for t in times: sum += t
 	print("PACE %d frames, mean %.1f ms, half %.1f, 99 of 100 within %.1f, worst %.1f; %d draws, %.2f M triangles, car at %s" % [times.size(), sum / times.size(), times[times.size() / 2], times[times.size() * 99 / 100], times[-1],
 		Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) * 1e-6, main.ride.car.position])
+	for file in DirAccess.get_files_at(main.saves.get_base_dir()): DirAccess.remove_absolute(main.saves.get_base_dir().path_join(file))
+	DirAccess.remove_absolute(main.saves.get_base_dir())
 	quit()

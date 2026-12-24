@@ -1,0 +1,17 @@
+{
+ "about": "The colour of the ground: tools/landscape/colour.py",
+ "photo": "../../../build/bixby/aerial.png",
+ "area": {
+  "at": [
+   -1152,
+   -2496
+  ]
+ },
+ "step": 1,
+ "map": "map",
+ "water": 0.9,
+ "erase": {
+  "primary": 10
+ },
+ "bridges": 15
+}

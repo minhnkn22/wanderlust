@@ -2,7 +2,7 @@
  "about": "Metres, Y up, north is -Z. Every fact says where it is from. Replace each stand-in with a measurement.",
  "latitude": {
   "value": 36.3713,
-  "from": "the map, sources/map/map.json"
+  "from": "the map, sources/stretches/bixby/map/map.json"
  },
  "declination": {
   "value": -23.4,
@@ -14,6 +14,7 @@
  },
  "hour": 10.0,
  "start": {
+  "stretch": "bixby",
   "at": [
    -66,
    87,
@@ -35,30 +36,27 @@
   "length": 110,
   "from": "mean sea level at the Monterey tide gauge, 9413450, 0.905 m in NAVD88 over the years 1983 to 2001. The Pacific swell comes from the west-north-west"
  },
- "ground": {
-  "photo": "res://data/ground.webp",
-  "frame": [
-   -1100,
-   -2400,
-   3500,
-   4800
-  ],
-  "scans": {
+ "look": {
+  "about": "What all stretches of the road have in common: which scan is which ground, what grows, and the hills beyond",
+  "ground": {
    "plants": "grass_ground",
    "soil": "dry_ground_rocks",
    "rock": "rock_face_03",
    "cliff": "aerial_rocks_02"
-  }
+  },
+  "scrub": ["coyote", "sage"],
+  "trees": ["redwood", "cypress", "alder"],
+  "hills": [
+   {"file": "res://data/far", "at": [0, 0]}
+  ]
  },
- "bridges": [
-  "res://data/bridges/bixby",
-  "res://data/bridges/rocky"
- ],
  "calls": "res://assets/sounds/central_california",
- "sights": [
-  [240, 126, 895],
-  [-6, 50, -857]
- ],
+ "sights": {
+  "bixby": [
+   [240, 126, 895],
+   [-6, 50, -857]
+  ]
+ },
  "credits": [
   "Ground and bridge: USGS and NOAA surveys. Photograph: NAIP, USDA. Hills: contains modified Copernicus Sentinel data 2024",
   "Surfaces: Poly Haven. Leaves: ambientCG. Visitors: Microsoft Rocketbox"

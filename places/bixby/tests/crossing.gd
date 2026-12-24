@@ -24,7 +24,7 @@ func run() -> void:
 	root.add_child(scene)
 	await process_frame
 	scene.set_process(false)
-	var ground = scene.town.footing
+	var ground = scene.road.here.town.footing
 	var deck: float = ground.base(72.0, -36.0)
 	check(absf(deck - 82.9) < 0.3, "The deck lies at %.2f m, the survey has it at 82.9" % deck)
 	var creek: float = ground.floor_height_at(Vector3(72, 10, -36))

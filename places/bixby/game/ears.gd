@@ -18,9 +18,9 @@ var voices := Voices.new()
 var passes := Passes.new()
 var air := AirSound.new()
 var car := CarSound.new()
-# The sea along its shore, with data/shore.json from atum/tools/landscape/shore.py and a `land` and `place.sea` in main.gd.
+# The sea along the shore of all stretches that are there.
 var coast: CoastSound
-# Birds, with a bank that has a calls.json, named in place.json as "calls": "res://assets/sounds/central_california", and a `growth` in main.gd.
+# Birds, with a bank that has a calls.json, named in place.json as "calls": "res://assets/sounds/central_california".
 var calls: Calls
 var bank: Bank
 var game
@@ -38,17 +38,20 @@ func setup(for_game) -> void:
 	voices.setup(bank)
 	air.setup(bank)
 	passes.setup(bank, Outdoors.setup())
-	if game.get("land") and game.place.has("sea") and FileAccess.file_exists("res://data/shore.json"):
-		coast = CoastSound.new()
-		add_child(coast)
-		coast.setup(bank, JSON.parse_string(FileAccess.get_file_as_string("res://data/shore.json")), game.land)
-		coast.swell(game.place.sea.swell, game.place.sea.length)
-	if game.get("growth") and game.place.has("calls") and FileAccess.file_exists(game.place.calls + "/calls.json"):
+	coast = CoastSound.new()
+	add_child(coast)
+	coast.setup(bank, game.road.shore(), game.road)
+	coast.swell(game.place.sea.swell, game.place.sea.length)
+	# Whatever stretch comes or goes, the ear hears on.
+	game.road.came.connect(func(_one): coast.carry_over(game.road.shore(), game.road))
+	game.road.left.connect(func(_id): coast.carry_over(game.road.shore(), game.road))
+	if game.place.has("calls") and FileAccess.file_exists(game.place.calls + "/calls.json"):
 		var birds := Bank.open(game.place.calls + "/sounds.json", game.place.calls + "/sounds.bin")
 		if birds:
 			calls = Calls.new()
 			add_child(calls)
-			calls.setup(birds, JSON.parse_string(FileAccess.get_file_as_string(game.place.calls + "/calls.json")).kinds, game.growth.perches)
+			calls.setup(birds, JSON.parse_string(FileAccess.get_file_as_string(game.place.calls + "/calls.json")).kinds, func(part, lives): return game.road.grown.perches(part, lives))
+			calls.origin = Vector2(game.road.origin)
 	if not game.ride: return
 	car.setup(bank, voices, game.ride.car)
 	game.ride.bumped.connect(func(closing): car.knock(closing, game.ride.seated and not game.ride.outside))
@@ -65,9 +68,18 @@ func hear(dt: float) -> void:
 		for v in game.ride.traffic.vehicles:
 			if not v.away and not is_same(v, game.ride.driver.me): others[v.id] = game.ride.traffic.pose(v).origin + Vector3.UP * 0.4
 		passes.update(dt, ear, others, car.loss)
-	air.sync(dt, {"rain": game.rain, "night": 1.0 - game.rig.day, "loss": car.loss, "leaves": game.growth.leafy(ear) if game.get("growth") else 0.0})
+	air.sync(dt, {"rain": game.rain, "night": 1.0 - game.rig.day, "loss": car.loss, "leaves": game.road.grown.leafy(ear)})
 	if coast: coast.sync(dt, ear, car.loss)
 	if calls: calls.sync(dt, ear, {"day": game.rig.day, "rain": game.rain, "loss": car.loss})
 	# A step whenever a foot comes down.
 	if floori(game.walker.phase) != floori(_phase) and game.state() == "foot": voices.play("step_stone", 50.0, game.walker.body, &"Master", 0.06)
 	_phase = game.walker.phase
+
+
+# The world has moved by `by`, and all that sounds in it: see go_over() in main.gd.
+func go_over(by: Vector3) -> void:
+	if not bank: return
+	voices.carry_over(by)
+	passes.carry_over(by)
+	coast.carry_over(game.road.shore(), game.road, by)
+	if calls: calls.carry_over(by, Vector2(game.road.origin))

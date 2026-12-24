@@ -1,0 +1,118 @@
+{
+ "about": "The road south of Bixby Creek, cut into stretches: tools/landscape/onward.py",
+ "line": "line.json",
+ "first": {
+  "id": "bixby",
+  "box": [
+   36.348756603,
+   -121.915163,
+   36.393743397,
+   -121.890337
+  ],
+  "own": [
+   -1152,
+   -2496,
+   2432,
+   1792
+  ]
+ },
+ "names": [
+  "little_sur",
+  "point_sur",
+  "molera",
+  "big_sur",
+  "nepenthe",
+  "partington",
+  "mcway",
+  "esalen"
+ ],
+ "water": 0.9,
+ "models": [
+  "/vsicurl/https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/CA_Central_CoNED_DEM_2017_8657/CA_Central_CoNED_DEM_2017_m8657_EPSG-3717.vrt"
+ ],
+ "style": {
+  "rules": {
+   "about": "California. Lanes of 12 ft. Yellow in the middle, white at the edges: California MUTCD 2014 rev 8, 3A.06 and 3B.01, lines of 6 in, double ones 3 in apart",
+   "side": "right",
+   "country": true,
+   "guess_pavements": false,
+   "widths": {
+    "primary": 3.66,
+    "unclassified": 2.6,
+    "residential": 2.4
+   },
+   "speeds": {
+    "primary": 72,
+    "unclassified": 25,
+    "residential": 25
+   },
+   "paint": {
+    "line_centre": {
+     "width": 0.15,
+     "apart": 0.08,
+     "dash": 0,
+     "gap": 0
+    },
+    "line_edge": {
+     "width": 0.15,
+     "in": 0.2
+    }
+   }
+  },
+  "roads": {
+   "roads": {
+    "primary": 7.3,
+    "unclassified": 5.0,
+    "residential": 4.6
+   }
+  },
+  "colour": {
+   "erase": {
+    "primary": 10
+   },
+   "bridges": 15
+  },
+  "growing": {
+   "about": "Trees and scrub where the laser found them: tools/landscape/growth.py. Which kind stands where is a guess from height, distance to the sea and tone",
+   "free": {
+    "primary": 5.5,
+    "unclassified": 3.8,
+    "residential": 3.0,
+    "track": 2.0,
+    "path": 1.0,
+    "service": 2.5
+   },
+   "trees": [
+    {
+     "kind": "redwood",
+     "over": 17
+    },
+    {
+     "kind": "cypress",
+     "shore": 450,
+     "dark": 0.45
+    },
+    {
+     "kind": "alder"
+    }
+   ],
+   "scrub": [
+    {
+     "kind": "coyote"
+    },
+    {
+     "kind": "sage"
+    }
+   ],
+   "bridges": 16,
+   "fill": 0.5,
+   "lush": 0.3
+  },
+  "shore": {
+   "way": [
+    1,
+    0.35
+   ]
+  }
+ }
+}

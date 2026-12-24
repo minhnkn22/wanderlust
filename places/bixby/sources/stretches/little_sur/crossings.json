@@ -1,0 +1,7 @@
+{
+ "map": "map",
+ "changes": "map/changes.json",
+ "heights": "map/heights.npz",
+ "above": "../../../build/little_sur/growth.npz",
+ "roads": ["primary"]
+}

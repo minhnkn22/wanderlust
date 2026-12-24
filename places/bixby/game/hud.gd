@@ -58,12 +58,12 @@ func setup(for_game) -> void:
 
 # The map's makers always. Beside the guide those of the cars, and whoever else asks for it: `credits` in data/place.json.
 func thanks() -> String:
-	var out := [game.town.credit() if game.town else ""]
+	var out := [game.road.here.town.credit()]
 	if guide.visible:
 		out = game.place.get("credits", []) + out
 		var cars := []
 		if game.ride: cars += game.ride.fleet.folders()
-		if game.parked: cars += game.parked.folders()
+		if game.road.here.parked: cars += game.road.here.parked.folders()
 		out.push_front(Fleet.thanks(cars))
 	return "\n".join(out.filter(func(line): return line != ""))
 

@@ -10,18 +10,12 @@
  },
  "step": 20,
  "near": {
-  "frame": [
-   -2400,
-   -2400,
-   4800,
-   4800
-  ],
-  "picture": "../game/data/ground.webp",
+  "picture": "../game/data/stretches/bixby/ground.webp",
   "area": [
-   -1100,
-   -2400,
-   3500,
-   4800
+   -1152,
+   -2496,
+   3584,
+   4992
   ]
  }
 }
