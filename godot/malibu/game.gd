@@ -188,6 +188,7 @@ func setup(layout: Dictionary):
 	route = layout
 	assert(route.version == 1 and route.samples.size() == route.end - route.start + 1)
 	road = Road.new(route)
+	if road.lot: add_child(road.lot)
 	board_clip = JSON.parse_string(FileAccess.get_file_as_string("res://data/people-boarding.json"))
 	counter = JSON.parse_string(FileAccess.get_file_as_string("res://data/people-counter.json"))
 	# Simulate before main.gd poses the world for the same frame.
@@ -1588,6 +1589,11 @@ func load_trip(slot := "manual") -> bool:
 	car.transform = state.car
 	var local_feet:=feet*car.transform
 	traversal.roof=not driving and absf(local_feet.y-route.vehicle.roof)<.01 and absf(local_feet.x)<.6 and absf(local_feet.z)<1.
+	# The ground may have changed since: a trip from before the car park stood on sand there.
+	var risen := road.car_y(car.position) - car.position.y
+	car.position.y += risen
+	if traversal.roof: feet.y += risen
+	elif not driving and not seated and not is_nan(road.lot_y(feet)): feet.y = road.floor_y(feet, foot_s) + lift
 	gear = "P"
 	update_gear(0)
 	wipers = Wipers.new()

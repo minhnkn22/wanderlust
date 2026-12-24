@@ -162,6 +162,11 @@ function makeRoom(geo, kind) {
     const [x, y, z] = ['getX', 'getY', 'getZ'].map((get) => three.reduce((sum, i) => sum + p[get](i), 0) / 3)
     const top = Math.max(...three.map((i) => p.getY(i)))
     const [along, out] = beside(x, z)
+    // Nothing of the car park is so deep. What lies there belongs to the pier's legs.
+    if (top < -0.9) {
+      kept.push(...three)
+      continue
+    }
     const whole =
       along >= clearing.whole[0] &&
       along <= clearing.whole[1] &&

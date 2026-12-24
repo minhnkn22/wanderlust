@@ -39,6 +39,9 @@ func run():
 	check(lot.lights.size() == 4, "four lamps")
 	_ground()
 	_stops()
+	_afoot(g)
+	_others(g)
+	_older(g)
 	var most := _drive(g)
 	_night()
 	if not failed: print("CAR PARK OK, %d cars, driven through at up to %.1f km/h" % [lot.standing.cars.size(), most * 3.6])
@@ -87,6 +90,75 @@ func _stops():
 	g.station = road.project(g.car.position)
 	g.pilot()
 	check(not g.assist, "the pilot leaves the way out to the driver")
+
+
+# In every direction from many places, for ten metres or until something stops them: nobody ends up in a car and nobody rises or drops by more than a step.
+func _afoot(g):
+	g.preset(4)
+	g.flow.density = 0
+	g.flow.place(g)
+	g.car.position = at(60, 24.2)
+	var steepest := 0.0
+	var worst := ""
+	var furthest := 0.0
+	var walked := 0
+	for spot in [[20, 24.2], [35, 24.2], [59, 27], [84, 24.2], [110, 22], [140, 32], [120, 33.5], [150, 24.2], [30, 14.4], [100, 14.4], [160, 28], [66, 33.4]]:
+		var from: Vector3 = at(spot[0], spot[1])
+		if road.blocked(from, 0.245): continue
+		for turn in 12:
+			g.feet = from
+			g.foot_s = road.project(from)
+			g.feet.y = road.floor_y(from, g.foot_s)
+			g.foot.reset()
+			g.traversal.reset()
+			g.yaw = turn * TAU / 12.0
+			for i in 150:
+				var y: float = g.feet.y
+				g.walk(1.0 / 15.0, 1.0, 0.0, false)
+				if g.traversal.active: break
+				# The other side of the road has steps of its own.
+				if (g.feet * road.frame(g.foot_s)).x > 0.0: break
+				if absf(g.feet.y - y) > steepest: worst = "from %s, turn %d, at %v" % [spot, turn, g.feet]
+				steepest = maxf(steepest, absf(g.feet.y - y))
+				for car in lot.standing.cars: check(not lot.Parked.hits(car.body, car.half, g.feet, 0.24), "a walker from %s is in a car at %v" % [spot, g.feet])
+			walked += 1
+			furthest = maxf(furthest, from.distance_to(g.feet))
+	check(walked > 90 and furthest > 9.0, "%d walks, the longest of %.1f m" % [walked, furthest])
+	check(steepest < 0.2, "a walker goes up or down by %.2f m at once %s" % [steepest, worst])
+	print("afoot: ", walked, " walks, largest step ", snappedf(steepest, 0.001))
+
+
+# Traffic that is knocked off the road stands on the same ground.
+func _others(g):
+	g.preset(3)
+	g.flow.density = 2
+	g.flow.place(g)
+	var a: Dictionary = g.flow.actors[0]
+	a.merge({"s": 17527.0, "lane": -10.5, "goal": -10.5, "dir": -1, "v": 0.0}, true)
+	g.traffic[0].transform = g.flow.pose(g, a)
+	check(absf(g.traffic[0].position.y - road.car_y(g.traffic[0].position)) < 0.001 and g.traffic[0].position.y < -0.02, "another car stands on the ground")
+	g.traffic[0].position.y = 1.0
+	g.flow.settle(g, a)
+	check(g.traffic[0].position.y < 0.0, "and stays on it when it is pushed")
+
+
+# A trip from before there was a car park: car and driver on the sand, at the height of the road.
+func _older(g):
+	g.preset(3)
+	g.driving = false
+	g.car.transform = road.pose(17517.0, -7.9, 1)
+	g.station = 17517.0
+	g.feet = road.pose(17517.0, -11.0, 1).origin
+	g.foot_s = 17517.0
+	g.save_base = "user://car_park_test"
+	var filming: bool = g.capture
+	g.capture = false
+	check(g.save_trip(), "it is saved")
+	check(g.load_trip(), "and read")
+	g.capture = filming
+	DirAccess.remove_absolute(g.save_base + ".manual")
+	check(g.car.position.y < -0.03 and absf(g.car.position.y - road.car_y(g.car.position)) < 0.001, "its car is at %.3f" % g.car.position.y)
+	check(absf(g.feet.y - road.floor_y(g.feet, g.foot_s)) < 0.001, "its driver at %.3f" % g.feet.y)
 
 
 # With the pedals and the wheel, as a player would.

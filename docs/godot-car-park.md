@@ -22,7 +22,7 @@ its real slopes, kerbs and paint, and one can drive in, park, walk through it an
 - **Read off the photographs:** outlines, stalls and how they lean, arrows, red kerb, the blue bays, which way one drives. Patches and stains in the tar, from four photographs between 2018 and 2024. How
   light pavement, concrete and road are beside the tar.
 - **By eye:** how dark the tar itself is, beside the game's own road. How bright the lamps are.
-- **Invented:** which stalls are taken, by which cars. 29 of 86 or so, where the photographs show 20, 21 and 37. The shape of the bins and the bench. The apron before the pier is flat, since the game's
+- **Invented:** which stalls are taken, by which cars. 27 of 86, where the photographs show 20, 21 and 37. The shape of the bins and the bench. The apron before the pier is flat, since the game's
   deck is.
 
 ## How it behaves

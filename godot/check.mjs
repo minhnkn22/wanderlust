@@ -32,6 +32,7 @@ try {
       p.endsWith('pacific.bin') ||
       /\/sounds\.(?:bin|json)$/.test(p) ||
       p.endsWith('route.json') ||
+      p.endsWith('/lot.json') ||
       p.endsWith('roadside_cafe.json') ||
       p.endsWith('world.json') ||
       /\/(?:body|cabin|vehicle)\.glb\.bin$/.test(p) ||

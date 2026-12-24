@@ -15,7 +15,7 @@ const FULL := 0.34
 const SEED := 11
 # Shares of light against the car park's own asphalt, off the photographs: pavement 1.42, concrete 1.25, road 0.6. The asphalt itself is set by eye beside the game's road.
 const ASPHALT := Color(0.135, 0.129, 0.118)
-var standing := Parked.new()
+var standing: Parked
 ## What else nobody walks or drives through: {"at": Transform3D, "half": Vector2 across and along}.
 var solids: Array = []
 var lights: Array[SpotLight3D] = []
@@ -36,7 +36,7 @@ func setup(scenery, traffic: Array, plates: Dictionary) -> void:
 		"kerb": {"colour": shade.call(1.35), "scan": slab, "strength": 0.6, "joints": Vector2(3.0, 0)},
 		"kerb red": {"colour": Color("8f3a33"), "scan": slab, "strength": 0.6},
 	}
-	if not open(DATA): return
+	draw()
 	if scenery.landscape:
 		for mat in materials: scenery.landscape.bind(mat)
 		for node in get_children():
@@ -131,6 +131,7 @@ func _solid(rough: float, metal: float) -> StandardMaterial3D:
 
 func _park(scenery, traffic: Array, plates: Dictionary) -> void:
 	var kinds := traffic.map(func(row): return {"folder": "res://data/cars/" + row.car, "paint": row.pigment, "share": 0.35 if row.car in ["porsche_930", "vw_t1"] else 1.0})
+	standing = Parked.new()
 	add_child(standing)
 	standing.setup(parked(SEED, FULL, kinds), kinds, plates)
 	if scenery.landscape == null: return
@@ -169,7 +170,7 @@ func near(at: Vector3, r: float) -> bool:
 func allows(at: Vector3, r: float, along: Transform3D, previous := Vector3.INF) -> int:
 	var driven := r > 0.5
 	if not (drives(at.x, at.z) if driven else walks(at.x, at.z)): return UNKNOWN
-	if standing.blocked(at, r, previous): return CLOSED
+	if standing and standing.blocked(at, r, previous): return CLOSED
 	for solid in solids:
 		if Parked.hits(solid.at, solid.half, at, r, previous): return CLOSED
 	if not driven: return OPEN

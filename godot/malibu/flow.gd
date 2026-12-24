@@ -38,6 +38,7 @@ func reset(g):
 static func pose(g, a: Dictionary) -> Transform3D:
 	var t: Transform3D = g.road.pose(a.s, a.lane, a.dir)
 	t.basis = t.basis.rotated(Vector3.UP, a.steering + a.get("twist", 0.0))
+	t.origin.y = g.road.car_y(t.origin)
 	return t
 
 
@@ -106,6 +107,7 @@ func shove(g, slot: int, car: Transform3D, way: Vector3, pace: float, blow := {}
 
 # Read the slot back from where the body has ended up.
 func settle(g, a: Dictionary):
+	g.traffic[a.slot].position.y = g.road.car_y(g.traffic[a.slot].position)
 	var at: Transform3D = g.traffic[a.slot].transform
 	a.s = clampf(g.road.project(at.origin, a.s), g.route.start, g.route.end)
 	var frame: Transform3D = g.road.frame(a.s)

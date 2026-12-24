@@ -27,7 +27,7 @@ var surroundings: ReflectionProbe
 var apartment := preload("home_view.gd").new()
 var forecourt := preload("forecourt.gd").new()
 var boulders := preload("boulders.gd").new()
-var lot := preload("lot.gd").new()
+var lot
 # Pier benches, lamps and boats. Absent in builds without their data.
 var waterfront
 var tracks := preload("sand_tracks.gd").new()
@@ -119,9 +119,9 @@ func _ready():
 	var plates: Dictionary = road_cars.plates("res://data")
 	var kinds: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/malibu_traffic.json")).cars
 	road_cars.dress(kinds.map(func(row): return {"folder": "res://data/cars/" + row.car, "paints": [row.pigment], "driver": "res://data/drivers/" + row.driver}.merged(plates)), on_the_road())
-	add_child(lot)
+	lot = game.road.lot
+	lot.reparent(self)
 	lot.setup(scenery, kinds, plates)
-	game.road.lot = lot
 	game.resumed.connect(road_cars.settle)
 	game.hud.thanks.text = "Cars on the road: %s. Links and all other credits are in NOTICES.txt, which came with the game" % road_cars.credits(false).replace("\n", "  ·  ")
 	if ResourceLoader.exists("res://people.gd"):

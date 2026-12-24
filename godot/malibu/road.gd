@@ -13,7 +13,7 @@ const SOLE := 0.019 # shoe clearance above the surface it stands on
 const FOOTING_TOLERANCE := 0.02 # paint and plates thinner than this keep the rule
 var shelter := preload("res://addons/anka_world/weather/shelter.gd").new()
 var shop: Transform3D
-# The car park beside the pier, if there is one: lot.gd.
+# The car park beside the pier, if there is one: lot.gd. Its ground counts from the start. main.gd gives it a picture, cars and posts.
 var lot
 var deck: Transform3D
 var shop_s: float
@@ -29,6 +29,9 @@ func _init(route: Dictionary):
 	if FileAccess.file_exists("res://data/footing.json"):
 		footing = JSON.parse_string(FileAccess.get_file_as_string("res://data/footing.json"))
 		footing.samples = FileAccess.get_file_as_bytes("res://data/" + footing.file)
+	if FileAccess.file_exists("res://data/lot.json"):
+		lot = load("res://lot.gd").new()
+		lot.read(lot.DATA)
 	for row in data.samples:
 		points.append(Vector3(row[0], 0, row[1]))
 	for post in data.get("posts", []):
@@ -51,6 +54,11 @@ func _init(route: Dictionary):
 			if not walls.has(i):
 				walls[i] = []
 			walls[i].append([Transform3D(Basis(Vector3.UP, wall[1]), p), wall[2], wall[3]])
+
+
+# A game takes the car park into its tree. A road on its own has to clear it away itself.
+func _notification(what: int):
+	if what == NOTIFICATION_PREDELETE and is_instance_valid(lot) and lot.get_parent() == null: lot.free()
 
 
 static func vector(a: Array) -> Vector3:

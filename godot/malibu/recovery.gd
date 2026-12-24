@@ -101,6 +101,7 @@ func drive(g, dt: float):
 		return
 	held = 0.0
 	g.car.transform = now.pose
+	g.car.position.y = g.road.car_y(g.car.position)
 	g.station = g.road.project(g.car.position, g.station)
 	g.speed = now.speed
 	g.heading = g.car.rotation.y
