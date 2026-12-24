@@ -1,0 +1,38 @@
+Damp over dry sand, and dry sand's tone (photographs: 0.5 to 0.7, red over green 1.09 to 1.22, blue over green 0.75 to 0.77 at midday)
+station-15339 10.5 h { "damp_over_dry": 0.59993056965518
+"dry": { "luminance": 0.47107282739282, "r_g": 1.15657940428366, "b_g": 0.79575275943823, "spread": 0.02992095178736 }
+station-15339 17.3 h { "damp_over_dry": 0.42650138281379
+"dry": { "luminance": 0.20354497625977, "r_g": 1.58676234883405, "b_g": 0.59269756578844, "spread": 0.10409050668985 }
+station-17865 10.5 h { "damp_over_dry": 0.5904539047199
+"dry": { "luminance": 0.47844046074748, "r_g": 1.16000374393395, "b_g": 0.78810463343555, "spread": 0.04046899588476 }
+station-17865 17.3 h { "damp_over_dry": 0.43072963796766
+"dry": { "luminance": 0.11743875250965, "r_g": 1.59466697122881, "b_g": 0.67669265382383, "spread": 0.06207164445848 }
+COAST VIEWS OK
+
+Fifteen fixed views, 68bf0bc against this branch
+15444-14-normal-driver   0.03 of 255 on average, 0.02% of points by more than 24
+15444-14-normal-walk     0.00 of 255 on average, 0.00% of points by more than 24
+15444-21-normal-driver   0.00 of 255 on average, 0.00% of points by more than 24
+15444-21-normal-walk     0.00 of 255 on average, 0.00% of points by more than 24
+bench                    0.11 of 255 on average, 0.01% of points by more than 24
+boardwalk                0.00 of 255 on average, 0.00% of points by more than 24
+carbon                   0.75 of 255 on average, 0.02% of points by more than 24
+charger                  0.01 of 255 on average, 0.00% of points by more than 24
+coast                    0.03 of 255 on average, 0.00% of points by more than 24
+forecourt                0.03 of 255 on average, 0.00% of points by more than 24
+front                    0.01 of 255 on average, 0.00% of points by more than 24
+inside                   0.00 of 255 on average, 0.00% of points by more than 24
+pier                     0.15 of 255 on average, 0.00% of points by more than 24
+rain                     0.02 of 255 on average, 0.01% of points by more than 24
+wheel                    0.01 of 255 on average, 0.00% of points by more than 24
+
+Milliseconds a frame, one run each
+                       before  after | economy before  after
+along the dunes         21.37  22.42 |          17.70  18.68
+sand at one's feet      13.13  13.62 |           9.79  10.13
+beside the pier         13.12  13.40 |           9.66  10.07
+dunes, low sun          17.54  18.58 |          14.33  15.22
+beach from the road     14.38  14.51 |          11.64  11.73
+
+Ruts along the whole road jump by 0.015 m at most (coast test).
+Native suite in four parts: all passed. Browser suite (npm test): passed. Atum World's suite: passed.

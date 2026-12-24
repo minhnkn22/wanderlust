@@ -496,5 +496,10 @@ export async function bake(room) {
     await visit(station, false)
   for (const station of new Set(waiting.values())) await visit(station, true)
   if (waiting.size) throw Error('Not baked: ' + [...waiting.keys()])
+  const tufts = [...(window.sandPlants?.values() ?? [])]
+    .map(([x, y, z, size]) => [...new T.Vector3(x, y, z).applyMatrix4(local).toArray(), size].map((v) => +v.toFixed(3)))
+    .sort((a, b) => a[0] - b[0] || a[2] - b[2])
+  if (!tufts.length) throw Error('No plants on the dunes')
+  await save('sand_plants.json', JSON.stringify(tufts))
   console.log('Malibu baked', parts.length, images.size)
 }

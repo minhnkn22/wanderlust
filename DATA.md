@@ -114,10 +114,13 @@ These further CC0 Poly Haven models are simplified or repacked with textures for
 - https://polyhaven.com/a/coastal_cliff_02
 - https://polyhaven.com/a/coast_rocks_02 (browser game only)
 - https://polyhaven.com/a/boulder_01, https://polyhaven.com/a/namaqualand_boulder_03, https://polyhaven.com/a/namaqualand_boulder_04, https://polyhaven.com/a/namaqualand_boulder_05 and https://polyhaven.com/a/namaqualand_boulder_06 by Rico Cilliers, Dario Barresi, Jenelle van Heerden and Greg Zaal, packed by Atum World: the native game's boulders
+- https://polyhaven.com/a/aerial_sand and https://polyhaven.com/a/aerial_beach_01 by Rob Tuytel, the relief only, packed by Atum World: the native game's dry sand
 - https://polyhaven.com/a/grass_bermuda_01
 - https://polyhaven.com/a/shrub_02
 
 The Malibu hillside uses [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) hosted by AWS Open Data, originally produced by Mapzen. See [terrain data sources and attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md), including US Geological Survey elevation data. The two Terrarium tiles (13/1395/3271 and 13/1396/3271) are converted to quarter-metre samples. Game terrain is blended to the existing flat road and blended out at the tile edges. The shoreline, objects and cliff placements are artistic approximations.
+
+The beach plants of the native game are leaves cut out of four photographs on iNaturalist, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): [6093565](https://www.inaturalist.org/photos/6093565) by Adam J. Searcy, [32449541](https://www.inaturalist.org/photos/32449541) and [18261513](https://www.inaturalist.org/photos/18261513) by als93, and [718688342](https://www.inaturalist.org/photos/718688342) by Christopher Cooke. Changed: cut out, freed of the light of the day and laid side by side, by Atum World.
 
 ## Pacific EV edition
 

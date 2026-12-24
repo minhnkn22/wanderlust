@@ -9,6 +9,11 @@ foam are as
 [godot-shore.md](godot-shore.md) and [living-coast.md](living-coast.md)
 left them.
 
+**Since 24 December 2026** the dry sand is [scanned](godot-sand.md): the drawn
+relief, its ruts and its ripples described here are gone, and Atum World
+still has them for places without a scan. Tones, tide line and deposits are
+as below.
+
 Evidence is in `records/runs/engines/beach/`. Start with `midday.jpg`,
 `tide-zone.jpg` and `low-sun.jpg`: before on the left, after on the right,
 same poses, same hour, Carbon Beach and the beach by the pier.

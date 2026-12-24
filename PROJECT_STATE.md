@@ -3,13 +3,24 @@
 
 Draft on branch claude/elegant-hamilton-imr9xt. Ocean Park 1 can be driven from end to end with traffic, and [its state](hanoi/STATE.md) says what is measured and what is guessed. Next: a foundation in Atum World that opens finished, the VF 7 with its cabin as the player's car, then the drive from
 Sapphire to the lagoon, then every quarter to the same standard.
+
+## Real sand and beach plants · 24 December 2026
+
+Atum World's half landed as #36. [Footprints, ruts and ripples are scanned](docs/godot-sand.md), and beach bur and sea rocket from photographs stand where the dunes had brown spikes. [Evidence](records/runs/engines/sand/README.md).
+
+Native scenery has to be baked again: `sand_plants.json` marks it, and the build refuses an older one.
+
+Next: the attendant's kiosk and the beach steps beside the car park, then the flaws listed under [the car](docs/godot-car.md#still-wrong), mouths and expression, and the remaining browser activities. The app on the MacBook is still 0.4.0. The owner wanted this build on the tailnet instead, where [it plays in a browser](docs/godot-stream.md).
+
+The owner said yes to Big Sur's Bixby Bridge as the second stretch of the road trip. It comes after this lands.
+
 ## The car park beside the pier · 24 December 2026
 
-Branch feat/pier-lot, with the shared half landed as Atum World #35. [The car park](docs/godot-car-park.md) between the road and the boulders is there, measured, with parked cars, and one can drive through and walk in it. [Evidence](records/runs/engines/lot/README.md).
+Landed as #67, with the shared half in Atum World #35. [The car park](docs/godot-car-park.md) between the road and the boulders is there, measured, with parked cars, and one can drive through and walk in it. [Evidence](records/runs/engines/lot/README.md).
 
 Native scenery has to be baked again: `roomForLot` marks it, and the build refuses an older one.
 
-Next: sand ripples and dune grass that look too regular up close, the kiosk and the beach steps beside the car park, then the flaws listed under [the car](docs/godot-car.md#still-wrong), mouths and expression, and the remaining browser activities. The app on the MacBook is still 0.4.0.
+The sand and dune grass that were next here are done, see above.
 
 ## Playing on a phone · 24 December 2026
 
