@@ -1,7 +1,19 @@
 # Wanderlust development log
+## The car park beside the pier · 24 December 2026
+
+Branch feat/pier-lot. Where aerial photographs show 86 stalls the native game had sand behind a railing. Now [the car park](docs/godot-car-park.md) is there: ground, kerbs and paint from a laser survey and four years of photographs, 29 parked cars, four lamps, bins, a bench and the neighbour's wall. One can drive in at the pier and out at the other end, and walk everywhere. [Evidence](records/runs/engines/lot/README.md).
+
+Reused: the engine's cars, bench, lamp glass, wet ground and solid shapes, light copies of cars from Atum World's draft #26, the laser reader, and the game's own scans of asphalt and concrete. New there: the tool that measures and cuts a car park, the script that draws it, the one that stands cars in it, and a street lamp. Left here: the plan, the colours, the bins, the wall, and the rules for what stops whom. Left alone: the browser game.
+
+Faults found by looking and driving: scraps of the old kerb and heads of old lamps that hung in the air, grass through the tar, lamps without light, light copies of cars that look crumpled from 12 m, which is why up to ten are whole ones now, and a centimetre between road and apron over which the driver stumbled as they got out at the pier. Clearing the ground also turned a list of triangles into an indexed mesh, and the step that swaps the pier's lamps passed it by.
+
+An old fault came up as well: the self-driving pulled out around a standing car, ended 50 cm beside its lane where 42 are allowed, and waited there. Its longest escape in the test is 36 s now. It was up to 60.
+
+Next here: sand ripples and dune grass that look too regular up close, the attendant's kiosk and the steps to the beach.
+
 ## Playing on a phone · 24 December 2026
 
-Branch feat/touch-controls. The owner asked to play on a phone and the game had no controls for one. `src/touch.js` puts a stick and four buttons on touch screens. They press the keys the game already listens to, so no part of it had to learn about fingers, apart from how far the wheel is turned, which follows the stick. Looking around follows one finger by its own distances, since phones do not report them. The map is tucked away, stories wait for a tap, and the speed and the next stop moved out from under the thumbs.
+Landed as #66. The owner asked to play on a phone and the game had no controls for one. `src/touch.js` puts a stick and four buttons on touch screens. They press the keys the game already listens to, so no part of it had to learn about fingers, apart from how far the wheel is turned, which follows the stick. Looking around follows one finger by its own distances, since phones do not report them. The map is tucked away, stories wait for a tap, and the speed and the next stop moved out from under the thumbs.
 
 Checked by `npm run lab:phone` in an emulated phone held sideways and upright: drive, steer while looking, brake, get out, walk, get in, self-drive. Not tried on a real phone by us.
 

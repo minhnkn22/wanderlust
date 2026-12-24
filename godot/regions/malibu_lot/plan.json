@@ -1,0 +1,106 @@
+{
+ "about": "The car park west of Malibu Pier, on Pacific Coast Highway. Read off aerial photographs of 2018 to 2024 (NAIP, 0.6 m) laid out along the road, with heights from a laser survey of 2023. East of station 2574 the real pier's yard is not the game's: there the ground rises to the level of the game's deck.",
+ "rights": "USGS 3D Elevation Program and USDA National Agriculture Imagery Program, both public domain",
+ "survey": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_LosAngeles_1_B23",
+ "frame": {"at": [-118.497, 34.011], "is": [15000, 3000], "metres": [90600, 111100]},
+ "line": "line.json",
+ "side": 1,
+ "tone": {"picture": "tone.png", "along": [8, 170], "out": [6, 35], "grey": 0.5, "least": 0.78, "most": 1.22},
+ "grain": [1.0, 0.7],
+ "datum": {"out": [5.5, 7.5], "step": 12, "stiff": 3},
+ "sheets": {
+  "lane": {
+   "along": [9, 169],
+   "out": [6.5, 12.5],
+   "step": [8, 1.5],
+   "stiff": 2,
+   "meets": [
+    {"sheet": "front", "along": [169, 300], "out": [98, 99], "taper": 12}
+   ]
+  },
+  "walk": {
+   "along": [9, 169],
+   "out": [13.3, 15.7],
+   "step": [6, 0.8],
+   "stiff": 2,
+   "meets": [
+    {"sheet": "lane", "along": [20, 25], "out": [12.9, 14.9], "taper": 1.2},
+    {"sheet": "lane", "along": [144, 153], "out": [12.9, 14.9], "taper": 1.5},
+    {"sheet": "front", "along": [169, 300], "out": [98, 99], "taper": 4}
+   ]
+  },
+  "lot": {
+   "along": [14, 169],
+   "out": [16.2, 33.8],
+   "step": [6, 2],
+   "stiff": 1,
+   "meets": [
+    {"sheet": "front", "along": [172, 300], "out": [98, 99], "taper": 10}
+   ]
+  },
+  "front": {"level": -0.01}
+ },
+ "areas": [
+  {"finish": "road", "sheet": "lane", "outline": [[9, 6.5], [169, 6.5], [169, 12.9], [164, 12.9], [161.5, 9.6], [140, 9.6], [136.5, 12.9], [126, 12.9], [126, 9.8], [99, 9.8], [99, 12.9], [9, 12.9]]},
+  {"finish": "concrete", "sheet": "lane", "outline": [[99, 9.8], [126, 9.8], [126, 12.9], [99, 12.9]]},
+  {"finish": "concrete", "sheet": "lane", "outline": [[140, 9.6], [161.5, 9.6], [164, 12.9], [136.5, 12.9]]},
+  {"finish": "paving", "sheet": "walk", "drive": false, "outline": [[9, 12.9], [19.5, 12.9], [19.5, 15.9], [9, 15.9]]},
+  {"finish": "paving", "sheet": "walk", "outline": [[19.5, 12.9], [25.5, 12.9], [25.5, 15.9], [19.5, 15.9]]},
+  {"finish": "paving", "sheet": "walk", "drive": false, "outline": [[25.5, 12.9], [143.5, 12.9], [143.5, 15.9], [25.5, 15.9]]},
+  {"finish": "paving", "sheet": "walk", "outline": [[143.5, 12.9], [153.5, 12.9], [153.5, 15.9], [143.5, 15.9]]},
+  {"finish": "paving", "sheet": "walk", "drive": false, "outline": [[153.5, 12.9], [169, 12.9], [169, 15.9], [153.5, 15.9]]},
+  {"finish": "asphalt", "sheet": "lot", "outline": [[14.5, 15.9], [169, 15.9], [169, 14.4], [172.85, 14.2], [173.7, 31.2], [161, 31.2], [140, 34.2], [14.5, 34.2]]},
+  {"finish": "concrete", "sheet": "front", "tone": false, "outline": [[169, 6.5], [212, 6.5], [212, 11.8], [172.85, 14.2], [169, 14.4]]}
+ ],
+ "faces": [
+  {"finish": "kerb", "line": [[99, 12.9], [9, 12.9]], "top": "walk", "bottom": "lane"},
+  {"finish": "kerb red", "line": [[143, 12.9], [99, 12.9]], "top": "walk", "bottom": "lane"},
+  {"finish": "kerb", "line": [[169, 12.9], [143, 12.9]], "top": "walk", "bottom": "lane"},
+  {"finish": "asphalt", "line": [[14.5, 34.2], [140, 34.2], [161, 31.2], [173.7, 31.2]], "top": "lot", "bottom": 1.0}
+ ],
+ "rows": [
+  {"along": 25.2, "pitch": 2.65, "count": 43, "out": [16, 20.5], "lean": 0.57, "nose": "in", "sheet": "lot", "paint": "white"},
+  {"along": 26.1, "pitch": 2.62, "count": 43, "out": [27.5, 32], "lean": -0.48, "nose": "out", "sheet": "lot", "paint": "white"}
+ ],
+ "marks": [
+  {"paint": "white", "sheet": "lane", "line": [[9, 9.8], [169, 9.8]], "width": 0.15},
+  {"paint": "red", "sheet": "walk", "line": [[99, 12.98], [143, 12.98]], "width": 0.15},
+  {"paint": "white", "sheet": "lot", "line": [[25, 16], [25.3, 17.6], [26.2, 19], [27.6, 20.1], [29.2, 20.5]], "width": 0.1},
+  {"paint": "white", "sheet": "lot", "arrow": [37.4, 24.2], "turn": 180, "long": 2.4},
+  {"paint": "white", "sheet": "lot", "arrow": [49.4, 24.2], "turn": 180, "long": 2.4},
+  {"paint": "white", "sheet": "lot", "arrow": [61.4, 24.2], "turn": 180, "long": 2.4},
+  {"paint": "white", "sheet": "lot", "arrow": [73.4, 24.2], "turn": 180, "long": 2.4},
+  {"paint": "white", "sheet": "lot", "arrow": [85.4, 24.2], "turn": 180, "long": 2.4},
+  {"paint": "white", "sheet": "lot", "arrow": [97.4, 24.2], "turn": 180, "long": 2.4},
+  {"paint": "white", "sheet": "lot", "arrow": [109.4, 24.2], "turn": 180, "long": 2.4},
+  {"paint": "white", "sheet": "lot", "arrow": [121.4, 24.2], "turn": 180, "long": 2.4},
+  {"paint": "white", "sheet": "lot", "arrow": [133.4, 24.2], "turn": 180, "long": 2.4},
+  {"paint": "blue", "sheet": "lot", "fill": [[145.25, 25.25], [146.75, 25.25], [146.75, 26.75], [145.25, 26.75]]},
+  {"paint": "white", "sheet": "lot", "wheelchair": [146, 26], "turn": 180, "size": 1.15},
+  {"paint": "blue", "sheet": "lot", "fill": [[149.75, 25.25], [151.25, 25.25], [151.25, 26.75], [149.75, 26.75]]},
+  {"paint": "white", "sheet": "lot", "wheelchair": [150.5, 26], "turn": 180, "size": 1.15},
+  {"paint": "blue", "sheet": "lot", "fill": [[153.75, 25.25], [155.25, 25.25], [155.25, 26.75], [153.75, 26.75]]},
+  {"paint": "white", "sheet": "lot", "wheelchair": [154.5, 26], "turn": 180, "size": 1.15},
+  {"paint": "blue", "sheet": "lot", "fill": [[158.75, 25.25], [160.25, 25.25], [160.25, 26.75], [158.75, 26.75]]},
+  {"paint": "white", "sheet": "lot", "wheelchair": [159.5, 26], "turn": 180, "size": 1.15},
+  {"paint": "blue", "sheet": "lot", "line": [[144, 25.1], [142.4, 30.6]], "width": 0.1},
+  {"paint": "blue", "sheet": "lot", "line": [[148.3, 25.1], [146.7, 30.6]], "width": 0.1},
+  {"paint": "blue", "sheet": "lot", "line": [[152.5, 25.1], [150.9, 30.6]], "width": 0.1},
+  {"paint": "blue", "sheet": "lot", "line": [[157, 25.1], [155.4, 30.6]], "width": 0.1},
+  {"paint": "blue", "sheet": "lot", "line": [[161.5, 25.1], [159.9, 30.6]], "width": 0.1},
+  {"paint": "blue", "sheet": "lot", "hatch": [[148.3, 25.1], [149.3, 25.1], [147.7, 30.6], [146.7, 30.6]], "width": 0.1, "every": 0.9, "turn": 20}
+ ],
+ "things": [
+  {"kind": "lamp", "at": [53.5, 15.3], "sheet": "walk", "turn": -90, "height": 9.5, "arm": 2.0},
+  {"kind": "lamp", "at": [95.5, 15.3], "sheet": "walk", "turn": -90, "height": 9.5, "arm": 2.0},
+  {"kind": "lamp", "at": [128.5, 15.3], "sheet": "walk", "turn": -90, "height": 9.5, "arm": 2.0},
+  {"kind": "lamp", "at": [168.19999999999982, 15.3], "sheet": "walk", "turn": -90, "height": 9.5, "arm": 2.0},
+  {"kind": "bin", "at": [35, 33.7], "sheet": "lot"},
+  {"kind": "bin", "at": [62, 33.7], "sheet": "lot"},
+  {"kind": "bin", "at": [84.5, 33.7], "sheet": "lot"},
+  {"kind": "bin", "at": [111, 33.7], "sheet": "lot"},
+  {"kind": "bin", "at": [139, 33.7], "sheet": "lot"},
+  {"kind": "bench", "at": [109, 15.2], "sheet": "walk", "turn": -90},
+  {"kind": "wall", "at": [14.300000000000182, 16.2], "to": [14.300000000000182, 34.2], "sheet": "lot", "height": 1.8}
+ ]
+}

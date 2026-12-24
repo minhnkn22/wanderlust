@@ -1,6 +1,7 @@
 // The source checkout stays clean. The browser and standalone game in dist
 // are never touched by this optional native target.
 import { coast, id } from './coast.mjs'
+import { id as lot } from './lot.mjs'
 import {
   mkdirSync,
   cpSync,
@@ -63,6 +64,7 @@ assert(world.excludesPortraits, 'Rebuild scenery without MALIBU_CACHE to remove 
 assert(world.excludesForecourt, 'Scenery cache still holds the box pumps and chargers. Rebuild without MALIBU_CACHE.')
 assert(world.excludesReefs, 'Scenery cache still holds the stretched reefs. Rebuild without MALIBU_CACHE.')
 assert.equal(world.measuredCoast, id, 'Scenery cache holds another beach. Rebuild without MALIBU_CACHE.')
+assert.equal(world.roomForLot, lot, 'Scenery cache was baked around another car park. Rebuild without MALIBU_CACHE.')
 assert(
   readFileSync('godot/malibu/sea.gd', 'utf8').includes('const LEVEL := ' + coast.sea + '\n'),
   'malibu/sea.gd and the measured coast disagree about the sea',
@@ -168,6 +170,11 @@ for (const [from, to] of [
   for (const file of readdirSync(from))
     if (!file.endsWith('.md')) copyFileSync(join(from, file), join(data, 'forecourt', to, file))
 }
+// The car park beside the pier, by godot/regions/malibu_lot.
+copyFileSync('godot/regions/malibu_lot/lot.json', join(data, 'lot.json'))
+// Far copies of the cars that stand there.
+for (const car of new Set(JSON.parse(readFileSync('godot/regions/malibu_traffic.json')).cars.map((row) => row.car)))
+  copyFileSync(join('godot/vehicles', car, 'far.glb.bin'), join(data, 'cars', car, 'far.glb.bin'))
 // The coast's own boulders, by godot/regions/malibu_boulders.
 mkdirSync(join(data, 'boulders/scans'), { recursive: true })
 copyFileSync('godot/regions/malibu_boulders/stones.json', join(data, 'boulders/stones.json'))

@@ -710,6 +710,9 @@ func pilot():
 		assist = false
 		notify("Manual driving")
 		return
+	if road.in_lot(car.position):
+		notify("Drive out of the car park first")
+		return
 	if absf(route.destinations[destination].s - station) < 3:
 		destination = "shop" if destination == "pier" else "pier"
 	direction = 1 if route.destinations[destination].s > station else -1
@@ -777,6 +780,7 @@ func drive(dt: float, pedal: float, turn: float, hand: bool, cap: float):
 		thrust = 0
 		return
 	car.transform = proposed
+	car.position.y = road.car_y(car.position)
 	station = road.project(car.position, station)
 	if assist and (route.destinations[destination].s - station) * direction < 0.55:
 		var bay: float = route.destinations[destination].x

@@ -1,7 +1,15 @@
 # Wanderlust · Project state
+## The car park beside the pier · 24 December 2026
+
+Branch feat/pier-lot, with the shared half on Atum World's feat/lots. [The car park](docs/godot-car-park.md) between the road and the boulders is there, measured, with parked cars, and one can drive through and walk in it. [Evidence](records/runs/engines/lot/README.md).
+
+Native scenery has to be baked again: `roomForLot` marks it, and the build refuses an older one.
+
+Next: sand ripples and dune grass that look too regular up close, the kiosk and the beach steps beside the car park, then the flaws listed under [the car](docs/godot-car.md#still-wrong), mouths and expression, and the remaining browser activities. The app on the MacBook is still 0.4.0.
+
 ## Playing on a phone · 24 December 2026
 
-Branch feat/touch-controls. The browser game has [controls for fingers](README.md), checked in an emulated phone only: how fast a real one draws it, and whether its memory holds the 67 MB script, is not known yet. It is the browser game, so the newest work on the native Malibu is not in it.
+Landed as #66. The browser game has [controls for fingers](README.md), checked in an emulated phone only: how fast a real one draws it, and whether its memory holds the 67 MB script, is not known yet. It is the browser game, so the newest work on the native Malibu is not in it.
 
 ## The coast's real heights · 24 December 2026
 
@@ -9,7 +17,7 @@ Landed as #65. The beach, the waterline and the seabed are [measured](docs/godot
 
 Native scenery has to be baked again once more: `coast.json` marks it, and the build refuses an older one.
 
-Next: the parking lot behind the bank, which is sand here, sand ripples and dune grass that look too regular up close, then the flaws listed under [the car](docs/godot-car.md#still-wrong), mouths and expression, and the remaining browser activities. The app on the MacBook is still 0.4.0.
+The parking lot that was next here is done, see above.
 
 ## Boulders where they really lie · 24 December 2026
 

@@ -105,6 +105,84 @@ async function material(m, kind, vertex) {
   }
   return mat
 }
+// Ground that the native game lays itself (godot/lot.mjs). Whatever stood there goes, triangle by triangle, since a mesh holds a whole
+// stretch of road, and the sand goes under it.
+const MARGIN = 0.4
+let clearing = null
+function cleared(x, z) {
+  let inside = false
+  for (const ring of clearing.rings)
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [ax, az] = ring[i],
+        [bx, bz] = ring[j]
+      if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) inside = !inside
+    }
+  return inside
+}
+// Metres along the line and out from it, for a point near it.
+function beside(x, z) {
+  const { line, side } = clearing
+  let near = Infinity,
+    at = 0
+  for (let i = 0; i < line.length; i++) {
+    const d = (line[i][0] - x) ** 2 + (line[i][1] - z) ** 2
+    if (d < near) [near, at] = [d, i]
+  }
+  const [ax, az] = line[Math.max(0, at - 1)],
+    [bx, bz] = line[Math.min(line.length - 1, at + 1)],
+    long = Math.hypot(bx - ax, bz - az)
+  return [at, (((x - line[at][0]) * (bz - az) - (z - line[at][1]) * (bx - ax)) / long) * side]
+}
+function makeRoom(geo, kind) {
+  geo.computeBoundingBox()
+  const { min, max } = geo.boundingBox,
+    { box } = clearing
+  if (max.x < box[0] || min.x > box[2] || max.z < box[1] || min.z > box[3]) return true
+  const p = geo.attributes.position
+  if (kind === 'terrain') {
+    for (let k = 0; k < p.count; k++) {
+      const x = p.getX(k),
+        z = p.getZ(k)
+      if (!cleared(x, z)) continue
+      let near = Infinity,
+        floor = 0
+      for (const q of clearing.floor) {
+        const d = (q[0] - x) ** 2 + (q[2] - z) ** 2
+        if (d < near) [near, floor] = [d, q[1]]
+      }
+      p.setY(k, Math.min(p.getY(k), floor - MARGIN))
+    }
+    return true
+  }
+  if (kind === 'road' || kind === 'stripe') return true
+  const from = geo.index ? Array.from(geo.index.array) : Array.from({ length: p.count }, (_, k) => k)
+  const kept = []
+  for (let k = 0; k < from.length; k += 3) {
+    const three = from.slice(k, k + 3)
+    const [x, y, z] = ['getX', 'getY', 'getZ'].map((get) => three.reduce((sum, i) => sum + p[get](i), 0) / 3)
+    const top = Math.max(...three.map((i) => p.getY(i)))
+    const [along, out] = beside(x, z)
+    const whole =
+      along >= clearing.whole[0] &&
+      along <= clearing.whole[1] &&
+      out < clearing.deep &&
+      // The kerb's edge lies on the road's side of it, and a lamp hangs over the lanes.
+      out > (y > 4 ? 2.5 : 6.2)
+    if (!whole && !(top < 0.25 && (cleared(x, z) || (cleared(x + 0.3, z + 0.3) && out > 6.2)))) kept.push(...three)
+  }
+  if (kept.length === from.length) return true
+  if (geo.index) geo.setIndex(kept)
+  // Later steps tell a plain list of triangles from an indexed mesh, so it stays one.
+  else
+    for (const [name, all] of Object.entries(geo.attributes)) {
+      const some = new T.BufferAttribute(new all.array.constructor(kept.length * all.itemSize), all.itemSize, all.normalized)
+      kept.forEach((from, to) => {
+        for (let k = 0; k < all.itemSize; k++) some.setComponent(to, k, all.getComponent(from, k))
+      })
+      geo.setAttribute(name, some)
+    }
+  return kept.length > 0
+}
 async function exportGroup(id, source, base, vehicle = false, keep = () => true) {
   const group = new T.Group(),
     items = []
@@ -222,6 +300,7 @@ async function exportGroup(id, source, base, vehicle = false, keep = () => true)
         geo.setIndex(ix)
       }
       if (!geo.attributes.normal) geo.computeVertexNormals()
+      if (clearing && !vehicle && !makeRoom(geo, kind)) continue
       vertices += geo.attributes.position.count
       const node = new T.Mesh(geo, mat)
       node.name = fleet ? 'FleetBody' : o.name || mat.name
@@ -248,7 +327,10 @@ async function exportGroup(id, source, base, vehicle = false, keep = () => true)
   for (const c of group.children) c.geometry.dispose()
   console.log(id, vertices, bytes.byteLength)
 }
-export async function bake() {
+export async function bake(room) {
+  const xs = room.floor.map((p) => p[0]),
+    zs = room.floor.map((p) => p[2])
+  clearing = { ...room, box: [Math.min(...xs) - 5, Math.min(...zs) - 5, Math.max(...xs) + 5, Math.max(...zs) + 5] }
   const world = highwayWorld()
   const seen = new Set(),
     served = new Set(),

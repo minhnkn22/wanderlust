@@ -1,6 +1,7 @@
 // Run through dev-server from the repository root. Export existing game geometry,
 // never the player's browser profile. The generated project stays outside git.
 import { id, measuredCoast } from './coast.mjs'
+import { clearing, id as lot } from './lot.mjs'
 import { createRequire } from 'node:module'
 import { mkdirSync, readFileSync, writeFileSync, copyFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -127,16 +128,16 @@ try {
     ['add(\n        2,', '\n        s,\n        x,\n        -0.78', 'void ((...reef) => reef)(\n        2,'],
   ])
   await page.goto(server.resolvedUrls.local[0] + 'fixture')
-  await page.evaluate(async () => {
-    await (await import('/malibu-export.js')).bake()
-  })
+  await page.evaluate(async (room) => {
+    await (await import('/malibu-export.js')).bake(room)
+  }, clearing)
   if (errors.length) throw Error(errors.join('\n'))
   if (cleared.size !== 3) throw Error('The box pumps or the reefs are still in the scenery')
   // build.mjs takes no scenery without this mark.
   const world = JSON.parse(readFileSync(join(dir, 'world.json')))
   writeFileSync(
     join(dir, 'world.json'),
-    JSON.stringify({ ...world, excludesForecourt: true, excludesReefs: true, measuredCoast: id }),
+    JSON.stringify({ ...world, excludesForecourt: true, excludesReefs: true, measuredCoast: id, roomForLot: lot }),
   )
   for (const file of [
     'coast_sand_02',
