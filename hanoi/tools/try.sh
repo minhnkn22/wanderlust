@@ -2,7 +2,7 @@
 # Ocean Park on this computer, from hanoi/:
 #   sh tools/try.sh            plays it, middle quality. `sh tools/try.sh full` and `sh tools/try.sh cheap` are the other two
 #   sh tools/try.sh numbers    measures the showcase drive in middle quality, about two minutes, into numbers.txt. `numbers full` and `numbers cheap` do the others
-# The first time it makes the place, which takes about ten minutes. It fetches the version of Atum World that it needs by itself, into build/.
+# The first time it makes the place, which takes about ten minutes, and again after `git pull` brought something new to make it from. It fetches the version of Atum World that it needs by itself, into build/.
 set -eu
 cd "$(dirname "$0")/.."
 : "${GODOT:=$(command -v godot || echo /Applications/Godot.app/Contents/MacOS/Godot)}"
@@ -16,7 +16,10 @@ if [ -z "${PYTHON:-}" ]; then
   [ -n "${PYTHON:-}" ] || { echo "Python 3.12, 3.13 or 3.14 is missing: brew install python@3.13"; exit 1; }
 fi
 export PYTHON
-if [ ! -f game/data/finish/finish.json ]; then
+# What the place is made from, as Git has it. A folder in which this script never made anything is somebody's workshop: it is left as it is.
+from=$(git ls-tree HEAD atum.lock.json sources tools game/data game/assets 2>/dev/null | cksum)
+old() { [ -d build/atum-world ] && [ "$(cat build/made 2>/dev/null)" != "$from" ]; }
+if [ ! -f game/data/finish/finish.json ] || old; then
   command -v node >/dev/null || { echo "Node is missing: brew install node"; exit 1; }
   # What the tools need, in a folder of its own, in the versions they were tried with.
   if [ ! -f build/venv/ready ]; then
@@ -33,7 +36,13 @@ if [ ! -f game/data/finish/finish.json ]; then
     git -C "$ENGINE" cat-file -e "$pin^{commit}" 2>/dev/null || { echo "Fetching Atum World $pin"; git -C "$ENGINE" fetch -q --depth 1 origin "$pin"; }
   fi
   export ENGINE
+  # What an older state made or brought would stand beside the new. All of it is ignored by Git and is made again.
+  if old; then
+    [ ! -f game/data/finish/finish.json ] || echo "There is something new: making the place again"
+    git clean -fdXq game/assets game/data; rm -rf game/.godot
+  fi
   sh tools/all.sh
+  echo "$from" >build/made
 fi
 [ -d game/.godot ] || "$GODOT" --headless --path game --import >/dev/null 2>&1 || :
 # Pictures as the graphics card likes them: a quarter of their memory. Once, some minutes. After that only what is new.
