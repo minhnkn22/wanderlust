@@ -1,0 +1,241 @@
+{
+ "plants": {
+  "coyote": {
+   "form": "bush",
+   "height": 1.3,
+   "reach": 1.05,
+   "bole": 0.03,
+   "twig": 0.44,
+   "twigs": 230,
+   "thin": 6,
+   "loose": 0.09,
+   "bristle": 0.7,
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "leaf": {
+    "scan": "LeafSet024",
+    "tone": [
+     0.36,
+     0.43,
+     0.2
+    ],
+    "pull": 1.0
+   },
+   "twigs_like": {
+    "leaves": 95,
+    "leaf": 0.1,
+    "forks": 9,
+    "wood": [
+     0.32,
+     0.26,
+     0.18
+    ]
+   },
+   "bark": "bark",
+   "bark_tone": [
+    0.36,
+    0.3,
+    0.23
+   ]
+  },
+  "sage": {
+   "form": "bush",
+   "height": 1.0,
+   "reach": 0.85,
+   "bole": 0.02,
+   "twig": 0.4,
+   "twigs": 170,
+   "thin": 5,
+   "loose": 0.13,
+   "bristle": 1.1,
+   "seeds": [
+    4,
+    5
+   ],
+   "leaf": {
+    "scan": "LeafSet013",
+    "tone": [
+     0.52,
+     0.54,
+     0.42
+    ],
+    "pull": 1.0
+   },
+   "twigs_like": {
+    "leaves": 110,
+    "leaf": 0.13,
+    "width": 0.7,
+    "forks": 9,
+    "wood": [
+     0.42,
+     0.36,
+     0.28
+    ]
+   },
+   "bark": "bark",
+   "bark_tone": [
+    0.42,
+    0.36,
+    0.29
+   ]
+  },
+  "redwood": {
+   "form": "tree",
+   "height": 24.0,
+   "reach": 3.9,
+   "clear": 1.2,
+   "bole": 0.36,
+   "twig": 1.7,
+   "thin": 9,
+   "seeds": [
+    1,
+    2
+   ],
+   "tiers": {
+    "storeys": 22,
+    "boughs": 5,
+    "rise": -0.12,
+    "crowding": 0.95,
+    "loose": 0.55,
+    "profile": [
+     [
+      0,
+      0.8
+     ],
+     [
+      0.2,
+      1.0
+     ],
+     [
+      0.6,
+      0.72
+     ],
+     [
+      0.88,
+      0.36
+     ],
+     [
+      1,
+      0.12
+     ]
+    ]
+   },
+   "leaf": {
+    "scan": "LeafSet019",
+    "tone": [
+     0.27,
+     0.35,
+     0.2
+    ],
+    "pull": 1.0
+   },
+   "twigs_like": {
+    "leaves": 30,
+    "leaf": 0.36,
+    "forks": 7,
+    "width": 1.0,
+    "droop": 0.3,
+    "wood": [
+     0.34,
+     0.24,
+     0.17
+    ]
+   },
+   "bark": "bark",
+   "bark_tone": [
+    0.33,
+    0.24,
+    0.18
+   ]
+  },
+  "cypress": {
+   "form": "tree",
+   "height": 10.0,
+   "reach": 4.6,
+   "clear": 1.8,
+   "bole": 0.32,
+   "twig": 0.95,
+   "thin": 6,
+   "boughs": 13,
+   "steep": [
+    0.3,
+    0.6,
+    1.2
+   ],
+   "square": 0.7,
+   "seeds": [
+    1,
+    2
+   ],
+   "leaf": {
+    "scan": "LeafSet019",
+    "tone": [
+     0.24,
+     0.31,
+     0.17
+    ],
+    "pull": 1.0
+   },
+   "twigs_like": {
+    "leaves": 22,
+    "leaf": 0.34,
+    "forks": 7,
+    "width": 1.0,
+    "wood": [
+     0.34,
+     0.28,
+     0.22
+    ]
+   },
+   "bark": "bark",
+   "bark_tone": [
+    0.45,
+    0.4,
+    0.34
+   ]
+  },
+  "alder": {
+   "form": "tree",
+   "height": 9.0,
+   "reach": 3.4,
+   "clear": 1.2,
+   "bole": 0.15,
+   "twig": 0.8,
+   "thin": 6,
+   "boughs": 13,
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "leaf": {
+    "scan": "LeafSet024",
+    "tone": [
+     0.36,
+     0.45,
+     0.2
+    ],
+    "pull": 1.0
+   },
+   "twigs_like": {
+    "leaves": 70,
+    "leaf": 0.13,
+    "forks": 8,
+    "wood": [
+     0.36,
+     0.3,
+     0.24
+    ]
+   },
+   "bark": "bark",
+   "bark_tone": [
+    0.48,
+    0.44,
+    0.38
+   ]
+  }
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "about": "Sentinel-2, 3 May 2024, contains modified Copernicus Sentinel data 2024",
+ "photo": [
+  "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/10/S/FF/2024/05/03/S2A_MSIL2A_20240503T184921_N0510_R113_T10SFF_20240504T024032.SAFE/GRANULE/L2A_T10SFF_A046299_20240503T185944/IMG_DATA/R10m/T10SFF_20240503T184921_TCI_10m.tif",
+  "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/10/S/EF/2024/05/03/S2A_MSIL2A_20240503T184921_N0510_R113_T10SEF_20240504T024226.SAFE/GRANULE/L2A_T10SEF_A046299_20240503T185944/IMG_DATA/R10m/T10SEF_20240503T184921_TCI_10m.tif"
+ ],
+ "sign": "https://planetarycomputer.microsoft.com/api/sas/v1/token/sentinel-2-l2a",
+ "frame": {
+  "at": [
+   -121.90275,
+   36.37125
+  ],
+  "is": [
+   0,
+   0
+  ],
+  "metres": [
+   89739.1974837609,
+   110965.89741158985
+  ]
+ },
+ "area": {
+  "at": [
+   -24000,
+   -24000
+  ],
+  "size": [
+   48000,
+   48000
+  ]
+ },
+ "step": 20,
+ "bands": [
+  1,
+  2,
+  3
+ ]
+}

@@ -1,0 +1,14 @@
+{
+  "source": "https://overpass-api.de/api/interpreter",
+  "query": "[out:xml][timeout:90];(way[highway](36.36,-121.912,36.3825,-121.8935);node[highway](36.36,-121.912,36.3825,-121.8935);way[building](36.36,-121.912,36.3825,-121.8935);relation[building](36.36,-121.912,36.3825,-121.8935);way[natural](36.36,-121.912,36.3825,-121.8935);relation[natural](36.36,-121.912,36.3825,-121.8935);way[leisure](36.36,-121.912,36.3825,-121.8935);relation[leisure](36.36,-121.912,36.3825,-121.8935);way[landuse](36.36,-121.912,36.3825,-121.8935);relation[landuse](36.36,-121.912,36.3825,-121.8935);node[natural=tree](36.36,-121.912,36.3825,-121.8935);way[barrier](36.36,-121.912,36.3825,-121.8935);relation[restriction](36.36,-121.912,36.3825,-121.8935););(._;>;);out;",
+  "box": [
+    36.36,
+    -121.912,
+    36.3825,
+    -121.8935
+  ],
+  "taken": "2026-12-24",
+  "sha256": "d4ef3e290bf10a73600799d21d844a4f536e309954198060620021dccab47bf5",
+  "credit": "© OpenStreetMap contributors",
+  "licence": "Open Database License 1.0, https://www.openstreetmap.org/copyright"
+}

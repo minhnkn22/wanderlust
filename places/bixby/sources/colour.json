@@ -1,0 +1,17 @@
+{
+ "about": "The colour of the ground: tools/landscape/colour.py",
+ "photo": "../build/aerial.png",
+ "area": {
+  "at": [
+   -1100,
+   -2400
+  ]
+ },
+ "step": 1,
+ "map": "map",
+ "water": 0.9,
+ "erase": {
+  "primary": 10
+ },
+ "bridges": 15
+}

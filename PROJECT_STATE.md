@@ -1,4 +1,11 @@
 # Wanderlust · Project state
+
+## Bixby Creek, the second stretch · 24 December 2026
+
+On branch feat/bixby, not merged. One drives, or is driven, over the bridge between surveyed hills with their real trees. [Where it stands and what is missing](places/bixby/STATE.md). The owner can play it on the tailnet. The engine's half is on Atum World's branch feat/landscape.
+
+Next: independent review, merge the engine first, then this. Malibu does not need the new engine, but has to be checked with it before it takes it.
+
 ## Real sand and beach plants · 24 December 2026
 
 Atum World's half landed as #36. [Footprints, ruts and ripples are scanned](docs/godot-sand.md), and beach bur and sea rocket from photographs stand where the dunes had brown spikes. [Evidence](records/runs/engines/sand/README.md).
@@ -6,8 +13,6 @@ Atum World's half landed as #36. [Footprints, ruts and ripples are scanned](docs
 Native scenery has to be baked again: `sand_plants.json` marks it, and the build refuses an older one.
 
 Next: the attendant's kiosk and the beach steps beside the car park, then the flaws listed under [the car](docs/godot-car.md#still-wrong), mouths and expression, and the remaining browser activities. The app on the MacBook is still 0.4.0. The owner wanted this build on the tailnet instead, where [it plays in a browser](docs/godot-stream.md).
-
-The owner said yes to Big Sur's Bixby Bridge as the second stretch of the road trip. It comes after this lands.
 
 ## The car park beside the pier · 24 December 2026
 

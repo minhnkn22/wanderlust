@@ -1,7 +1,19 @@
 # Wanderlust development log
+## Bixby Creek, the second stretch · in progress since 24 December 2026
+
+Branch feat/bixby. The owner chose the coast at Bixby Creek Bridge as the next stretch of the road trip. [places/bixby](places/bixby/README.md) is a place on Atum World made from its starter: surveyed ground and sea bed, the roads laid on an aerial photograph, the bridge from laser points. The tools for it are on the engine's branch feat/landscape.
+
+Now 21,768 trees and the scrub stand where a laser saw them, hills go on for 24 km with the air before them, and one begins at the car's door. It plays at 64 frames a second on the Mac mini and [in a browser on the tailnet](places/bixby/STATE.md). [Six views](places/bixby/docs/views.webp).
+
+Reused: the engine's streets, car, sounds, light, starter and stream, and the planting code of its draft #26. New there: the ground, sea, bridge, colour, growth, thicket, distance and air, with a guide in ten steps and tests on two invented coasts. Left here: addresses of the surveys, measures of the bridge, which plants grow. Left alone: Malibu, native and browser.
+
+Faults found on the way: Godot reads a uniform in place of a local name, so sea and far trees drew white, and six older shaders had the same trap. The bridge's deck counted as a row of trees. The map names everybody who drew it, so those names were taken out of the file and are no longer asked for. Godot without a screen loses count of meshes that several threads make, which failed a test once in ten runs.
+
+Not done: independent review, merging, Rocky Creek Bridge's structure, finer ground beside the road. A plain question left open is which plants really stand where.
+
 ## Real sand and beach plants · 24 December 2026
 
-Branch feat/real-sand. The dry sand looked drawn and the dunes had tufts of brown spikes. Now [footprints, ruts and ripples](docs/godot-sand.md) come from two scans, and beach bur and sea rocket from photographs stand where the spikes were. Nobody has ever reported a tall dune grass near here, so none was made. Towels are as thick as towels. [Evidence](records/runs/engines/sand/README.md).
+Landed as #68. The dry sand looked drawn and the dunes had tufts of brown spikes. Now [footprints, ruts and ripples](docs/godot-sand.md) come from two scans, and beach bur and sea rocket from photographs stand where the spikes were. Nobody has ever reported a tall dune grass near here, so none was made. Towels are as thick as towels. [Evidence](records/runs/engines/sand/README.md).
 
 Reused: the shore and plant code of Atum World, the damp sand scan the game already loads for single grains, and the places of the old tufts. New there: a tool that finds a scan's depth in metres, one that cuts leaves out of photographs, the packed sand and plants, plants that follow the ground, and sand that follows a shore. Left here: where it is trodden and where rippled, and which plant stands where. Left alone: the browser game's sand and tufts.
 

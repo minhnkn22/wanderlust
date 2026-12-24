@@ -1,0 +1,18 @@
+# Sources
+
+One row for each source. "Use" is measured, stand-in, estimated or reference only.
+
+| What | Maker | Address | Date | Licence | Use |
+| --- | --- | --- | --- | --- | --- |
+| Ground and sea bed, 1 m | USGS, NOAA: Central California CoNED model | noaa-nos-coastal-lidar-pds, `CA_Central_CoNED_DEM_2017_8657` | 2017 | public domain | measured |
+| Hills inland, 10 m | USGS 3DEP, 1/3 arc second | prd-tnm, `USGS_13_n37w122` | current | public domain | measured |
+| Decks of both bridges, measures of Bixby Bridge | USGS laser points, `USGS_LPC_CA_WestCoastElNinoUTM10_2016_LAS_2017` | rockyweb.usgs.gov | 2016 | public domain | measured |
+| Colour of the ground, lines of the roads | NAIP, U.S. Department of Agriculture | `sources/aerial.json` | 4 June 2024 | public domain | measured |
+| Roads, buildings, names | OpenStreetMap contributors | openstreetmap.org | `sources/map/map.osm` | ODbL 1.0, say so in the game | measured |
+| Surfaces | Poly Haven, makers in `game/assets/scans/polyhaven.json` | polyhaven.com | 2026 | CC0 1.0 | stand-in for the real rock, soil and concrete |
+| Railing, towers and beams of the bridge | photographs on Wikimedia Commons, not kept | commons.wikimedia.org, category Bixby Creek Bridge | 2026 | reference only | estimated |
+| Heights of plants and houses | USGS 3DEP, survey CA_FEMA_Z4_B1_2018, worked out by Microsoft's Planetary Computer | `sources/growth.json` | 2018 | public domain | measured. Kinds are guessed |
+| Colour of the hills beyond | Sentinel-2, contains modified Copernicus Sentinel data 2024 | `sources/far_photo.json` | 3 May 2024 | free, with that notice in the game | measured |
+| Leaves | ambientCG, LeafSet013, LeafSet019, LeafSet024 | ambientcg.com | 2026 | CC0 1.0 | stand-in: scans of other plants, in the tones of these |
+| Which plants grow here | iNaturalist, sightings within 4 km: coyote brush 55, sagebrush 40, redwood 25, Monterey cypress 18, alder 5 | inaturalist.org | 24 December 2026 | facts | says which, not how many or where |
+| The Model Y, sounds | Atum World | `game/assets/cars/model_y`, `game/assets/sounds/everyday` | 2026 | the credits beside them | as said there |

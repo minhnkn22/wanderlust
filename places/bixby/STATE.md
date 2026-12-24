@@ -1,0 +1,23 @@
+# Where the work stands
+
+- **Works, 24 December 2026:** the coast of Bixby Creek, 4.8 by 4.8 km of surveyed ground, 2.9 km of Highway 1, 3.6 km of the old Coast Road, the 1932 bridge, the sea, 21,768 trees and the scrub where a laser saw
+  them, hills out to 24 km, the Model Y, traffic and sound. [Six views](docs/views.webp).
+- **Checks:** `tests/start.gd` (every key, saves), `tests/crossing.gd` (over the bridge in 41 s, wheels off the road by 0.05 m at most, the railing holds).
+- **Speed:** `tests/pace.gd` on an M2 with 8 GB at 1280 by 720: 15.7 ms a frame, 99 of 100 within 27 ms, worst 37 ms.
+- **Play it in a browser:** https://nms-mac-mini.tail349cbf.ts.net:8449/ on the tailnet, from a copy in `~/Wanderlust-native/play-bixby` on the Mac mini. `update.sh` there takes this folder's newest state.
+- **Engine:** pinned to the branch `feat/landscape` of Atum World, not yet merged. Run `python3 engine.py landed ENGINE` when it is.
+
+## Next
+
+1. Independent review, then merge the engine's branch and this one.
+2. Ground at 2 m beside the road, where banks show the 4 m grid.
+3. What carries Rocky Creek Bridge: it is a road without anything below it.
+4. The way here from Malibu, and back.
+
+## Known to be wrong or missing
+
+- Sea level and air are stand-ins: the tide gauge at Monterey (9413450) and AERONET have the real ones.
+- No parked cars and no people in the turn-outs, where there are always some. No paint there, and a gap in the edge line where a turn-out meets the road.
+- Which kind of plant stands where is a guess from height, tone and distance to the sea. Missing though often reported here: Pride of Madeira (the purple spikes beside the bridge), blueblossom, monkeyflower, Monterey pine.
+- The board marks on the towers run in a zigzag when seen from below, and the concrete is a little darker than in photographs.
+- No birds, no wind in the plants that one hears.
