@@ -1,0 +1,30 @@
+# The houses along Malibu's beach
+
+What this led to is in [the notes](../../../../docs/godot-beach-houses.md).
+
+![Before, left, and after](before-after.webp)
+
+Same stations, hours and cameras: three from the road, two from the sand, one at nine in the evening. An M2 Mac mini, Godot 4.7.2, Metal.
+
+![Thirty houses as the laser saw them and as they were made](seen-and-made.jpg)
+
+The thirty worst of 120, the worst first. Left of each pair the survey, right the house in the game, both lit from the side and coloured by height. This sheet showed ten "new houses" that were trees and four roofs that began below the ground. All tests had passed before.
+
+## Cost
+
+Middle of 64 frames each, at 1280 x 720 as the picture lab draws it, whole frames with the picture read back. The game before had other houses in the same places.
+
+| Look at | Game before | Now | Now, without the row |
+| --- | --- | --- | --- |
+| Driving, the first houses | 22.2 ms | 22.6 ms | 21.8 ms |
+| Driving, where they stand closest | 21.9 ms | 21.6 ms | 20.6 ms |
+| Driving, the highest ones | 22.7 ms | 22.4 ms | 21.3 ms |
+| On the pavement | 21.9 ms | 21.3 ms | 20.5 ms |
+| On the sand | 24.0 ms | 22.6 ms | 24.0 ms |
+| From above | 22.0 ms | 21.6 ms | 21.6 ms |
+
+One frame more or less is about 1 ms here, so nothing got slower or faster that one could rely on. Textures hold 1,185 MB as before, meshes 400 MB instead of 419. The game's data is 18 MB smaller.
+
+## Tests
+
+`beach_houses` looks at every part of every house: none on the pavement, the pier, our home or the ways to the sand, all solid. It walks both ways to the beach, and goes on with trips saved in the middle and in two corners of each house. Of the engine, `tests/houses.py` and `tests/anka_houses.gd` build two invented settings.

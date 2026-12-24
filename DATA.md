@@ -786,3 +786,13 @@ The people who drive them are nine adults of [Microsoft Rocketbox](https://githu
 The petrol pumps and charging posts were built by Atum World from measures of photographs on Wikimedia Commons. No photograph and no downloaded model is in the game. The [post](godot/fixtures/charging_post/CREDITS.md) was measured in pictures by Panagiotis Katoikos and Mliu92, the [pump](godot/fixtures/fuel_dispenser/CREDITS.md) in pictures by TaurusEmerald and Tony Webster and in a model by alvaro932. What the pumps show and cost is invented. Tesla has no part in this game.
 
 The car's fabric and leather are [Poly Haven](https://polyhaven.com/license) scans, CC0, reduced to small relief maps in `godot/vehicles/model_y/scans`: [Leather White](https://polyhaven.com/a/leather_white) by Rob Tuytel, and by colormass and Rico Cilliers [Rough Linen](https://polyhaven.com/a/rough_linen), [Jogging Melange](https://polyhaven.com/a/jogging_melange), [Scuba Suede](https://polyhaven.com/a/scuba_suede) and [Terry Cloth](https://polyhaven.com/a/terry_cloth).
+
+## The houses along the beach, native Malibu
+
+`godot/regions/malibu_fronts` holds the bodies of the houses between the highway and the beach. Their outlines derive from [LA County building outlines](https://services.arcgis.com/RmCCgQtiZLDCtblq/arcgis/rest/services/Countywide_Building_Outlines/FeatureServer) by Los Angeles County, whose terms grant a licence to copy, publish, distribute, adapt and exploit the data for commercial and personal use. The county gives them as they are and does not endorse this game. Only rings and row numbers were taken, no names, addresses or parcels.
+
+Heights, roofs, walls and hedges were measured in the laser survey [CA_LosAngeles_1_B23](https://registry.opendata.aws/usgs-lidar/) of 2023, courtesy of the U.S. Geological Survey's 3D Elevation Program, public domain. The colours of roofs were read off the NOAA photograph of 2010 named above for the beach.
+
+Windows, doors, finishes and the colours of walls are invented. No house in the game shows the one at its address.
+
+The plaster, boards, tiles and shingles on them are eight scans from [Poly Haven](https://polyhaven.com/license), CC0, listed with their makers in `godot/fixtures/walls/CREDITS.md`.
