@@ -17,6 +17,7 @@ extends Node3D
 const Folder := preload("../vehicles/folder.gd")
 const Paving := preload("../paving/paving.gd")
 const Seams := preload("../paving/seams.gd")
+const Threads := preload("../threads.gd")
 const Fronts := preload("../fronts/fronts.gd")
 const Grove := preload("../planting/grove.gd")
 const Lawn := preload("../planting/lawn.gd")
@@ -67,6 +68,9 @@ var _lies := {}
 var _heaps: Array[MultiMeshInstance3D] = []
 var _swept := 34.0
 var _seam: ShaderMaterial
+# Their ribbons are cut on another thread while the rest of the town is dressed.
+var _ribbons: Array[Dictionary] = []
+var _task := -1
 var _from := Vector3.INF
 
 
@@ -126,6 +130,28 @@ func tell_lies(mat: ShaderMaterial) -> bool:
 	return true
 
 
+## What the ground of this town sends back of the light that falls on it, for `land` in the profile of lighting/light_rig.gd: a mean of its tones by the room each of them takes.
+## Without what lies where, all kinds count the same. Houses are left out, since who stands in the street does not see their roofs.
+func land() -> Vector3:
+	var room := {}
+	if FileAccess.file_exists(_folder.path_join("lies.bin")):
+		if _what_lies == null: _what_lies = Paving.lies(_folder)
+		var each := PackedInt32Array()
+		each.resize(256)
+		var squares := _what_lies.get_image().get_data()
+		# Twenty thousand of them say enough. An odd step does not follow the rows.
+		for i in range(0, squares.size(), maxi(1, squares.size() / 20000) | 1): each[squares[i]] += 1
+		for k in Paving.LIES.size(): room[Paving.LIES[k]] = each[k]
+	var sum := Vector3.ZERO
+	var all := 0.0
+	for name in how.ground.rows:
+		var row: Dictionary = how.ground.rows[name]
+		var share: float = room.get(name, 0) if room else 1
+		sum += (Paving.linear(row.low) + Paving.linear(row.high)) * 0.5 * share
+		all += share
+	return sum / all if all > 0.0 else Vector3(0.21, 0.19, 0.16)
+
+
 func dress(town: Node3D) -> void:
 	var rule: Dictionary = LIGHT if cheap else MIDDLE if middle else FULL
 	if rule.mirror:
@@ -148,7 +174,12 @@ func dress(town: Node3D) -> void:
 	if town.block <= 0.0: town.block = 128.0
 	town.together = paving.together(finishes)
 	for mat in paving.materials(): still.bind(mat)
-	if FileAccess.file_exists(_folder.path_join("seams.bin")): _seam = Seams.lay(self, FileAccess.get_file_as_bytes(_folder.path_join("seams.bin")).to_float32_array(), 45.0 if cheap else 85.0)
+	if FileAccess.file_exists(_folder.path_join("seams.bin")):
+		_seam = Seams.stuff()
+		var lines := FileAccess.get_file_as_bytes(_folder.path_join("seams.bin")).to_float32_array()
+		var ribbons: Array[Dictionary] = [{}]
+		_ribbons = ribbons
+		_task = WorkerThreadPool.add_task(func() -> void: ribbons[0] = Seams.squares(lines))
 	# The same outlines keep stopping whoever walks into them.
 	for finish in ["wall", "roof"]:
 		if not town.without.has(finish): town.without.append(finish)
@@ -486,7 +517,21 @@ func weather(wet: RefCounted) -> void:
 	fronts.tell("anka_front_wet", _wet)
 
 
+func _seams_there() -> void:
+	if _task < 0: return
+	Threads.finish(_task)
+	_task = -1
+	Seams.draw(self, _ribbons[0], _seam, 45.0 if cheap else 85.0)
+	_ribbons = []
+
+
+func _exit_tree() -> void:
+	if _task >= 0: Threads.finish(_task)
+	_task = -1
+
+
 func follow(eye: Vector3) -> void:
+	if _task >= 0 and WorkerThreadPool.is_task_completed(_task): _seams_there()
 	fronts.follow(eye)
 	grove.update(eye)
 	if near.is_inside_tree(): near.follow(eye)
@@ -497,6 +542,7 @@ func follow(eye: Vector3) -> void:
 
 
 func fill(eye: Vector3) -> void:
+	_seams_there()
 	fronts.fill(eye)
 	grove.update(eye)
 	if near.is_inside_tree(): near.fill(eye)

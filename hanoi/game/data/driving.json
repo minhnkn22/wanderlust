@@ -88,8 +88,8 @@
   }
  ],
  "beams": {
-  "strength": 0.35,
-  "fall": 0.6,
-  "from": "by eye: the lit field of a low beam should show on asphalt between two street lamps. `fall` is how fast it weakens with distance, in place of the car's own 1.24: a real low beam sends most of its light far ahead and little down before the bumper. So it is as strong as before at 20 m, and a car 4 m ahead gets a third of what it got, and is not burnt white"
+  "strength": 0.124,
+  "fall": 0.25,
+  "from": "by eye: the lit field of a low beam should show on asphalt between two street lamps. `fall` is how fast it weakens with distance, in place of the car's own 1.24: a real low beam sends most of its light far ahead and little down before the bumper. So it is as strong as before at 20 m, and a car 5 m ahead gets a quarter of what it got, and is not burnt white"
  }
 }

@@ -45,7 +45,12 @@ func setup(place) -> void:
 func start() -> void:
 	put(Vector3(data.start.at[0], 0, data.start.at[1]), Vector3(data.start.heading[0], 0, data.start.heading[1]))
 	ride.enter()
+	shut()
 	sit(data.start.view)
+
+
+## Whoever begins in the seat, or comes back to it with a saved game, has been sitting there: no door swings shut behind them.
+func shut() -> void: ride._door = 9.0
 
 
 ## The car in the lane there, facing along `way`.
@@ -182,6 +187,7 @@ func resume(from: Dictionary) -> void:
 	for i in data.destinations.size():
 		if data.destinations[i].id == from.get("to"): destination = i
 	lamps = clampi(from.get("lamps", 0), 0, LAMPS.size() - 1)
+	shut()
 	if from.get("itself", false) and ride.seated: go(destination)
 
 

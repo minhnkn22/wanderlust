@@ -29,6 +29,7 @@
     "roads": ["secondary", "secondary_link", "tertiary", "tertiary_link", "residential", "unclassified"],
     "from": "stops are the map's, their order is ours: the nearest next one. Routes OCP1 and OCP2 run every 20 to 30 minutes over 6 to 12 km, which gives four or five buses. Lime green, sampled from daylight pictures of the buses at Ocean Park (Newone - VinBus 01 to 18). White and blue parts of the livery are missing"},
   "parked": {
+    "room": 0.58, "room_from": "so that a bus 2.5 m wide comes past with 0.15 m on each side, which the engine asks for. With its own 0.45 six of the 39 stops could not be reached, though the lanes are 3.5 and 3.75 m wide. Cars stand that much further on the pavement: choice",
     "clear": {"spots": [[814.5, 195.0, 9.0], [823.0, 195.0, 9.0]], "from": "the end of the showcase, where Hải Âu meets the shore road: choice. Nobody may park at a corner"},
     "share": {"residential": 0.5, "service": 0.3, "tertiary": 0.42, "secondary": 0.0}, "bikes": 14,
     "about": "share of the kerb by kind of road, and how many motorbikes there are to the same measure as the shares of cars in `moving`", "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02, 03 (2023) and VinBus 06, 08: a car every ten to fifteen metres of kerb and forecourt. Published: parking is short and cars overflow onto the streets"},

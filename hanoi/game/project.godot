@@ -17,3 +17,8 @@ reflections/reflection_atlas/reflection_count=2
 
 [shader_globals]
 anka_cloud_clock={"type": "float", "value": 0.0}
+
+[threading]
+; On a first start Godot's workers, one a processor, can all wait for shaders whose compiling needs a free one, and then nothing ever moves again.
+; With more of them than processors one is always free. Found in another place on Atum World.
+worker_pool/max_threads=16

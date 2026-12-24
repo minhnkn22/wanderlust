@@ -97,7 +97,7 @@ off on average and 2.8 at worst, Hải Âu through seven crossings, 3.6 and 5.1.
 | Sapphire towers | measured: storey 3.27 m, order and width of the bays on two walls, colours, light strips at night. Other walls are put together from those bays | 3.15 m, one row of bays repeated, no lights |
 | Masteri Waterfront | measured: storey 3.5 m, bays of two walls, navy glass, beige piers, four beige storeys below. Drawn 14 to 18 m higher than the map has it | as Sapphire |
 | TechnoPark | measured at night: storeys of 3.80 m, light points 2.9 m apart, crown, lit shaft between the towers. Height published and found again within 2.5 percent. Its glass by day is an estimate | 4.14 m, no lights |
-| Avenue, San Hô and mall streets | measured: crowns 9 to 12 m, 11 to 12 m apart, two rows in the median, fan palms 6 m up and 9 m apart, slabs of 0.6 m, red and yellow rows of pavers | palms in the median, guesses |
+| Avenue, San Hô and mall streets | measured: crowns 9 to 12 m, 11 to 12 m apart, two rows in the median, fan palms 8.7 m high (measured later on, see below) and 9 m apart, slabs of 0.6 m, red and yellow rows of pavers | palms in the median, guesses |
 | VinUni | measured on building D, the main block and the tower: 4.5 to 4.7 m a storey, arcade of 5.9 m. It stood at half its height before | 3.15 and 4.2 m |
 | Shophouses | one bay measured at the mall part by part, `research/shophouse_bay.json`: floors of 4.9, 4.65 and three times 3.4 m, a bay every 12.6 m, grooved bays, ribs, lattice, strings, iron. How far things stand out is a guess. Hải Âu 2 and the attached houses on San Hô get the same parts on 6 m, with shops below: no photograph of them | beige rows of 3.4 m, later flat ones |
 | Ground at the mall | the kerb solved from two photographs: a bay of asphalt up to 20 m deep before the mall, the carriageway 6.5 m nearer to it than the map says, slabs of 0.4 by 0.83 m in three tones and squares of 0.4 beside the kerb, a row of palms | slabs of 0.6 m all the way to the map's road |
@@ -173,9 +173,9 @@ distance was a fog that the ground part had added by itself. A grey card of 18 %
   So 7 of 11 were others, and all of those that were not there for VinFast's sake. That is one spot on one morning, more than three years ago, and carries no share: it says only that other brands are common. The share in the game is therefore
   a choice of ours and no measurement: `others.share` in `game/data/life.json`, 0.25 of the private cars, so that VinFasts stay the clear majority. Taxis and buses are VinFasts. When a street film of
   2026 comes, count again.
-- **White walls under a closed sky are too dark.** Against five photographs of Newone's (2021 and 2023), linear luminance in the middle: road 0.16, wall 0.48, sky 0.70. Ours beside photograph 03, whose road has 0.20: road 0.19, wall 0.36, and the blue
-  door 0.015 for 0.024. It is not the paint: a clean matt patch of albedo 0.72 beside them is as dark. Upright surfaces get 0.36 of the light of level ones where about 0.5 is right, so light from the ground is probably missing in Atum World. Until it is there,
-  `closed` in `data/place.json` helps with the curve of the picture. By sun nothing was compared: there is no photograph of white fronts here.
+- **White walls under a closed sky** come to 0.38 (linear luminance) beside photograph 03, the road to 0.15. Five photographs of Newone's (2021 and 2023) have 0.48 and 0.16 in the middle, 0.59 and 0.22 on that one. The ratio, 2.5 to 2.8, is nearly right since Atum World gathers the
+  light of the sky evenly (`even_sky`, on a0fe3fe); before it was 1.9. What is left is taken for the telephone's own curve. By sun nothing was compared: there is no photograph of white fronts here.
+- Fan palms: height and breadth measured on photograph 03, 8.7 m to the top. That rests on their distance, taken from their spacing. The rail along the French windows opposite the mall runs on behind the palms, where the photograph does not show it: a guess.
 - Number plates: sizes and colours are published, the lettering is Liberation Sans.
 - Rain wets level ground, glass and paint. Fronts, plants and furniture stay dry to look at.
 - Lamp posts, benches, signs and trunks stop feet and wheels. People on foot walk along the footways of the map and do not look out for them.

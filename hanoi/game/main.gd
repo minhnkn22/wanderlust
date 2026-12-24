@@ -65,6 +65,8 @@ var _sky := 0.0
 
 
 func _ready() -> void:
+	# The car that the player sits in is the largest thing to read. It is read beside all that follows.
+	Ride.Car.ahead("res://assets/cars/" + JSON.parse_string(FileAccess.get_file_as_string("res://data/driving.json")).car)
 	place = JSON.parse_string(FileAccess.get_file_as_string("res://data/place.json"))
 	clock = Clock.new(place.latitude.value, place.declination.value, place.hour)
 	add_child(rig)
@@ -125,6 +127,8 @@ func _ready() -> void:
 		parts[name] = part
 		add_child(part)
 		part.setup(self)
+		# The ground was the last to say what the town leaves out: from here on its sections can be read.
+		if name == "ground": town.ahead(start)
 	hud.setup(self)
 	light()
 	if capturing:
@@ -162,7 +166,7 @@ func air() -> Dictionary:
 	var said: Dictionary = place.air
 	var over: Vector3 = vector(said.glow.value)
 	var grey_light: Vector3 = vector(said.grey.value)
-	return {"distance": 1.0, "overcast_tint": Color(grey_light.x, grey_light.y, grey_light.z), "land": vector(said.land.value), "night_glow": Color(over.x, over.y, over.z), "atmosphere": {"scattering": 2, "aerosol_depth": said.depth.value, "aerosol_angstrom": said.angstrom.value, "aerosol_albedo": said.albedo.value,
+	return {"distance": 1.0, "even_sky": true, "overcast_tint": Color(grey_light.x, grey_light.y, grey_light.z), "land": vector(said.land.value), "night_glow": Color(over.x, over.y, over.z), "atmosphere": {"scattering": 2, "aerosol_depth": said.depth.value, "aerosol_angstrom": said.angstrom.value, "aerosol_albedo": said.albedo.value,
 		"mie_anisotropy": said.asymmetry.value, "mie_height": said.height.value, "ground": vector(said.land.value)}}
 
 
@@ -181,8 +185,6 @@ func light() -> void:
 	rig.cover = clampf(maxf(rain * 2.0, grey), 0.0, 1.0)
 	rig.toward = -camera.global_basis.z
 	rig.update_light()
-	# Under a closed sky by day less light is white, as on the photographs. By sun and by night it is the engine's own (data/place.json, `closed`).
-	rig.environment.tonemap_agx_white = lerpf(rig.profile.tonemap_white, place.air.closed.white, rig.cover * rig.day)
 	rig.update_sky()
 	for part in parts.values():
 		if part.has_method("lit"): part.lit(rig.sun_direction.y)
@@ -331,6 +333,12 @@ func capture(folder: String, only: PackedStringArray) -> void:
 			light()
 			drops.sync(1 / 60.0, camera.global_position, rain, rig.day)
 			await Capture.draw(get_tree())
+		# What paint mirrors is taken face by face, and until all of it is there cars mirror the sky alone.
+		var mirror = parts.finish.finish.mirror if parts.has("finish") else null
+		if mirror and mirror.has_method("whole"):
+			for i in 40:
+				if mirror.whole(): break
+				await Capture.draw(get_tree())
 		var image := target.get_texture().get_image()
 		image.convert(Image.FORMAT_RGB8)
 		image.save_png(folder.path_join(view.id + ".png"))

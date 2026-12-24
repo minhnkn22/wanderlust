@@ -158,23 +158,23 @@
     {
      "mesh": "fan_0.glb.bin",
      "far": 9,
-     "side": 8.433,
-     "height": 8.11,
-     "reach": 2.4,
+     "side": 9.198,
+     "height": 8.84,
+     "reach": 2.75,
      "triangles": [
-      5332,
-      1010
+      3792,
+      914
      ]
     },
     {
      "mesh": "fan_1.glb.bin",
      "far": 10,
-     "side": 8.252,
-     "height": 7.93,
-     "reach": 2.4,
+     "side": 9.315,
+     "height": 8.96,
+     "reach": 2.75,
      "triangles": [
-      5332,
-      1010
+      3792,
+      914
      ]
     }
    ],

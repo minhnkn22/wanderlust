@@ -348,18 +348,10 @@
    "from": "Newone - white sand on Ngoc Trai lake VOP: trodden into bowls from the water to the palms, nearly white. Its tones there are 187 167 154 in the middle and 222 196 177 in the sun, at sunset. The red of that sun is taken out by eye. Published: white sand from Nha Trang"
   },
   "slabs": {
-   "scan": "concrete",
-   "metres": 2.5,
-   "low": [
-    0.37,
-    0.365,
-    0.35
-   ],
-   "high": [
-    0.62,
-    0.61,
-    0.59
-   ],
+   "scan": "granite",
+   "metres": 0.85,
+   "low": [0.30, 0.29, 0.265],
+   "high": [0.70, 0.675, 0.625],
    "rough": [
     0.72,
     0.88
@@ -369,17 +361,17 @@
    "joint": [
     0.4,
     0.83,
-    0.013,
+    0.008,
     0.0
    ],
    "stone": [
     0.16,
     0.155,
     0.145,
-    0.26
+    0.1
    ],
    "over": true,
-   "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02 and 03, the ground laid flat from the solved cameras at 70 pixels a metre: slabs 0.39 m along the wall of the mall and 0.83 m out from it, joints that run through, dark, nearly a centimetre. Three tones between about 0.2 and 0.36. Within 5 m of the kerb squares of 0.39 m",
+   "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02 and 03, the ground laid flat from the solved cameras at 70 pixels a metre: slabs 0.39 m along the wall of the mall and 0.83 m out from it, joints that run through, dark, thin. Speckled grey granite, flamed, one slab little lighter or darker than the next. Within 5 m of the kerb squares of 0.39 m",
    "kerbside": [
     5.4,
     0.4,

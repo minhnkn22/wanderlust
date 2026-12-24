@@ -260,7 +260,7 @@
      "ac": 0.0,
      "washing": 0.04,
      "plants": 0.06,
-     "shut": 0.03,
+     "shut": 0.0,
      "screen": 0.0,
      "from": "looked over on Newone - first blue VinFast VF 9 Plus 6 seats 02, 03, 04 (27 March 2023): of about a dozen balconies one has pots and one cloths over the rail, and no outdoor unit is in sight"
     },
@@ -451,8 +451,8 @@
   "sky": {
    "clouds": 0.75,
    "high": 0.8,
-   "overcast": 2.7,
-   "from": "masterisehomes.com DJI_0095 and the drone over VinUni: a thin high veil and few low clouds. How much: by eye. Closed sky: with `closed` in data/place.json a road, white walls and a sky as near as they get to five photographs of Newone's of 2021 and 27 March 2023"
+   "overcast": 2.5,
+   "from": "masterisehomes.com DJI_0095 and the drone over VinUni: a thin high veil and few low clouds. How much: by eye. Closed sky: a road as bright as in the middle of five photographs of Newone's of 2021 and 27 March 2023, linear luminance 0.16. White walls come to 0.39 where those have 0.48, the sky to 0.53 for 0.70: the telephone's own curve, which nobody imitates here"
   },
   "plants": {
    "folder": "assets/plants",
