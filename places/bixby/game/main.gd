@@ -149,7 +149,6 @@ func build() -> void:
 		scrub.fill(start)
 		trees.fill(start)
 	if town and FileAccess.file_exists(CAR + "/sheet.json"): drive_in(start)
-	if parked and ride: ride.traffic.stand(parked.bodies())
 
 
 func open_ground() -> void:
@@ -204,7 +203,7 @@ func drive_in(start: Vector3) -> void:
 	ride = Ride.new()
 	add_child(ride)
 	# Count a film of the real street for how many, which and how they drive: addons/anka_world/streets/README.md.
-	if not ride.setup(town, {"own": CAR, "cars": int(place.get("cars", 20))}):
+	if not ride.setup(town, {"own": CAR, "cars": int(place.get("cars", 20)), "parked": parked.bodies() if parked else []}):
 		ride.free()
 		ride = null
 		return
