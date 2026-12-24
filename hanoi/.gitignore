@@ -28,3 +28,4 @@ node_modules/
 /numbers.txt
 # Made by tools/furniture.py
 /game/data/furniture_solids.json
+/pictures/

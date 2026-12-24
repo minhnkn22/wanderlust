@@ -2,6 +2,7 @@
 # Ocean Park on this computer, from hanoi/:
 #   sh tools/try.sh            plays it, middle quality. `sh tools/try.sh full` and `sh tools/try.sh cheap` are the other two
 #   sh tools/try.sh numbers    measures the showcase drive in middle quality, about two minutes, into numbers.txt. `numbers full` and `numbers cheap` do the others
+#   sh tools/try.sh pictures   takes the pictures of the showcase drive, full quality, 1920 x 1080, into pictures/
 #   sh tools/try.sh browser    plays it here and shows it in a browser elsewhere, on your own Tailscale network: phone, tablet, laptop. One plays, others watch. Ctrl+C ends it
 # The first time it makes the place, which takes about ten minutes, and again after `git pull` brought something new to make it from. It fetches the version of Atum World that it needs by itself, into build/.
 set -eu
@@ -55,6 +56,10 @@ case "${1:-middle}" in
   numbers)
     level=${2:-middle}; [ "$level" = full ] && level="" || level="--$level"
     "$GODOT" --path game --resolution 1920x1080 --script "$PWD/tools/numbers.gd" -- $level;;
+  pictures)
+    mkdir -p build pictures
+    "$PYTHON" -c 'import json; json.dump(json.load(open("game/data/drive.json"))["views"], open("build/views.json", "w"))'
+    "$GODOT" --path game --resolution 1920x1080 -- --views "$PWD/build/views.json" --capture "$PWD/pictures";;
   browser)
     command -v node >/dev/null || { echo "Node is missing: brew install node"; exit 1; }
     command -v ffmpeg >/dev/null || { echo "ffmpeg is missing: brew install ffmpeg"; exit 1; }
