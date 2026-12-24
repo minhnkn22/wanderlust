@@ -55,7 +55,7 @@ func _initialize():
 			var shader: Shader = load(DIR + file)
 			check(shader != null and not shader.get_shader_uniform_list().is_empty(), file + " does not parse")
 			shaders += 1
-	check(shaders == 4, "expected four shaders, found %d" % shaders)
+	check(shaders == 5, "expected five shaders, found %d" % shaders)
 	# A ground shader of another game can include the sand by itself.
 	var ground := Shader.new()
 	ground.code = "shader_type spatial;\n#include \"%ssand.gdshaderinc\"\nvoid fragment(){ AnkaSand s = anka_sand(vec2(0.0), 1.0, 1.0, vec2(1.0, 0.0), vec3(0.0, 1.0, 0.0), vec3(0.0, 1.0, 0.0), 1.0); ALBEDO = vec3(s.shade * anka_sand_patch(vec2(0.0), 1.0) + anka_sand_ruts(0.0, 0.0, 1.6, 1.0, 0.01).x); }" % DIR
@@ -106,6 +106,53 @@ func _initialize():
 		check(stats.baked and stats.tread_tile == relief.profile.tread_tile, "stats %s" % stats)
 		relief.update()
 		relief.queue_free()
+
+	# Measured relief: any folder with two grey pictures and their sizes, laid along any beach. Headless it stays level.
+	var folder := OS.get_cache_dir().path_join("anka_shore_%d" % OS.get_process_id())
+	DirAccess.make_dir_recursive_absolute(folder)
+	var picture := Image.create(256, 256, false, Image.FORMAT_RGB8)
+	for x in 256: picture.fill_rect(Rect2i(x, 0, 1, 256), Color.from_hsv(0.0, 0.0, 0.5 + 0.3 * sin(x * TAU / 32.0)))
+	for name in ["trodden", "rippled"]:
+		var file := FileAccess.open(folder.path_join(name + ".webp.bin"), FileAccess.WRITE)
+		file.store_buffer(picture.save_webp_to_buffer())
+		file.close()
+	var said := FileAccess.open(folder.path_join("sheet.json"), FileAccess.WRITE)
+	said.store_string('{"trodden": {"metres": 12.0, "range": 0.2}, "rippled": {"metres": 3.0, "range": 0.1}}')
+	said.close()
+	# A straight shore, and one that bends by 80 degrees, in uneven steps.
+	var bend := PackedVector2Array()
+	for i in 90: bend.append(Vector2(700.0, -40.0) + 500.0 * Vector2.from_angle(0.9 - pow(i / 89.0, 1.4) * 1.4))
+	for line in [PackedVector2Array([Vector2(3.0, 4.0), Vector2(3.0, -900.0)]), bend]:
+		var got := Relief.scanned(folder, line, 128)
+		check(got.tread_size == 128 and got.ripple_size == 64 and got.tread_heights.get_width() == 128 and got.tread_tile == 12.0
+				and got.ripple_tile == 3.0 and got.tread_span == 0.2 and got.ripple_span == 0.1, "a folder of relief gives %s" % got)
+		var relief := Relief.new()
+		root.add_child(relief)
+		relief.setup(got)
+		var material := ShaderMaterial.new()
+		material.shader = ground
+		relief.bind(material)
+		check(relief.baked and is_equal_approx(material.get_shader_parameter("anka_sand_frame").x, 1.0 / 12.0) and material.get_shader_parameter("anka_sand_trade") == got.trade, "measured relief is bound")
+		var points: PackedVector4Array = material.get_shader_parameter("anka_sand_shore")
+		var way: Vector4 = material.get_shader_parameter("anka_sand_way")
+		check(points.size() == material.get_shader_parameter("anka_sand_shore_count") and Vector2(points[0].x, points[0].y).is_equal_approx(line[0])
+				and Vector2(points[-1].x, points[-1].y).is_equal_approx(line[-1]), "the line keeps its ends")
+		for i in points.size():
+			var at := Vector2(points[i].x, points[i].y)
+			var t := Vector2(points[i].z, points[i].w)
+			check(absf((at.dot(Vector2(way.x, way.y)) - way.z) * way.w - i) < 0.01, "point %d is out of step" % i)
+			var off := INF
+			var true_way := Vector2.ZERO
+			for j in line.size() - 1:
+				var near := Geometry2D.get_closest_point_to_segment(at, line[j], line[j + 1])
+				if near.distance_to(at) < off:
+					off = near.distance_to(at)
+					true_way = (line[j + 1] - line[j]).normalized()
+			check(off < 0.05 and t.is_normalized() and absf(t.angle_to(true_way)) < 0.03, "point %d lies %.2f off the line and %.3f askew" % [i, off, t.angle_to(true_way)])
+		relief.queue_free()
+	check(Relief.along(PackedVector2Array([Vector2.ZERO, Vector2(50, 0), Vector2(40, 30), Vector2(100, 40)])).is_empty() and Relief.along(PackedVector2Array([Vector2.ONE])).is_empty(), "a line that turns back is taken")
+	for name in DirAccess.get_files_at(folder): DirAccess.remove_absolute(folder.path_join(name))
+	DirAccess.remove_absolute(folder)
 
 	# Strand: slots are the cells of a disc, a smaller reach draws fewer,
 	# and a layer's material carries what the shader needs.

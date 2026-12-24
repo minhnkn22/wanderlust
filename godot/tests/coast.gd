@@ -127,7 +127,7 @@ func _initialize():
 	for layer in Coast.layers(null, small.add_plate({}), small.add_plate({})):
 		small.add_layer(layer)
 	check(small.counts().slot_triangles < counts.slot_triangles / 3 and not Coast.STRAND_ECONOMY.shadows
-			and Coast.RELIEF_ECONOMY.detail == 0.0 and Coast.RELIEF_ECONOMY.tread_size < 1024, "economy is the smaller profile")
+			and Coast.RELIEF_ECONOMY.detail == 0.0 and Coast.TEXELS_ECONOMY < Coast.TEXELS, "economy is the smaller profile")
 	small.queue_free()
 
 	# The diagnostic: linear luminance, so a display value of 0.5 is about
@@ -153,8 +153,34 @@ func _initialize():
 				and report.tide_line_m == Coast.TIDE_LINE and report.has("tread_size"), "counts %s" % report)
 		check(stand_in.terrain.get_shader_parameter("shoreArt") == 1.0 and stand_in.terrain.get_shader_parameter("shoreAccessCount") == 2
 				and stand_in.bound == ids.size(), "the terrain and every layer are bound")
+		# Scanned sand, laid along the shore: across it lies the way to the sea.
+		check(coast.relief.profile.tread_heights != null and coast.relief.profile.ripple_heights != null, "the sand is drawn, not scanned")
+		var span: float = coast.relief.profile.height_range
+		check(coast.relief.profile.tread_span <= span and coast.relief.profile.ripple_span <= span, "a scan is deeper than what the ground shader holds")
+		for way in coast.access:
+			var nearest := Vector4(INF, INF, 0, 0)
+			for p in stand_in.terrain.get_shader_parameter("anka_sand_shore"):
+				if Vector2(p.x - way.x, p.y - way.y).length() < Vector2(nearest.x - way.x, nearest.y - way.y).length(): nearest = p
+			check(absf(Vector2(nearest.z, nearest.w).dot(Vector2(way.z, way.w))) < 0.1, "ruts run into the sea at %s" % way)
 		coast.weather(2.0, 0.3)
 		coast.queue_free()
+	# The plants of the dunes: all of them on dry sand, some of each kind, the same ones every time, and fewer of them drawn in economy.
+	if FileAccess.file_exists("res://data/sand_plants.json"):
+		var places: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/sand_plants.json"))
+		var held := []
+		for economy in [false, true, false]:
+			var flora = load("res://flora.gd").new()
+			root.add_child(flora)
+			flora._landscape = StandIn.new()
+			flora._dunes(economy)
+			check(places.size() > 50 and flora.counts().dune_plants == places.size(), "%d plants of %d" % [flora.counts().dune_plants, places.size()])
+			var kinds := {}
+			for cell in flora.dunes._pending.values(): kinds.merge(cell)
+			check(kinds.has(&"beach_bur") and kinds.has(&"sea_rocket"), "the dunes lack a kind: %s" % [kinds.keys()])
+			held.append(flora.dunes.profile.radius)
+			flora.queue_free()
+		check(held[1] < held[0] and held[2] == held[0], "economy draws dune plants as far as the full profile")
+		for row in places: check(row[1] > Coast.SEA_LEVEL + Coast.BERM, "a plant stands in the sea at %s" % [row])
 	if failed:
 		print("COAST FAILED")
 	else:

@@ -63,6 +63,7 @@ const world = JSON.parse(readFileSync(join(cache, 'world.json')))
 assert(world.excludesPortraits, 'Rebuild scenery without MALIBU_CACHE to remove static portrait parts')
 assert(world.excludesForecourt, 'Scenery cache still holds the box pumps and chargers. Rebuild without MALIBU_CACHE.')
 assert(world.excludesReefs, 'Scenery cache still holds the stretched reefs. Rebuild without MALIBU_CACHE.')
+assert(existsSync(join(cache, 'sand_plants.json')), 'Scenery cache still holds the tufts of spikes on the dunes. Rebuild without MALIBU_CACHE.')
 assert.equal(world.measuredCoast, id, 'Scenery cache holds another beach. Rebuild without MALIBU_CACHE.')
 assert.equal(world.roomForLot, lot, 'Scenery cache was baked around another car park. Rebuild without MALIBU_CACHE.')
 assert(
@@ -178,6 +179,12 @@ for (const car of new Set(JSON.parse(readFileSync('godot/regions/malibu_traffic.
 // The coast's own boulders, by godot/regions/malibu_boulders.
 mkdirSync(join(data, 'boulders/scans'), { recursive: true })
 copyFileSync('godot/regions/malibu_boulders/stones.json', join(data, 'boulders/stones.json'))
+// Relief of the sand from scans, and the plants on it from photographs.
+for (const kind of ['sand', 'beach_plants']) {
+  mkdirSync(join(data, kind), { recursive: true })
+  for (const file of readdirSync('godot/fixtures/' + kind))
+    if (!file.endsWith('.md')) copyFileSync(join('godot/fixtures', kind, file), join(data, kind, file))
+}
 for (const file of readdirSync('godot/fixtures/boulders'))
   if (!file.endsWith('.md')) copyFileSync(join('godot/fixtures/boulders', file), join(data, 'boulders/scans', file))
 for (const file of ['plates.json', 'plates.png.bin'])
@@ -227,7 +234,7 @@ const notices = [
   'DATA.md',
   ...[...new Set(roadCars)].map((car) => `godot/vehicles/${car}/CREDITS.md`),
   'godot/drivers/CREDITS.md',
-  ...[...fixtures, 'boulders'].map((kind) => `godot/fixtures/${kind}/CREDITS.md`),
+  ...[...fixtures, 'boulders', 'sand', 'beach_plants'].map((kind) => `godot/fixtures/${kind}/CREDITS.md`),
   'godot/malibu/addons/anka_world/LICENSE',
   'src/assets/rocketbox/LICENSE.md',
   'node_modules/three/LICENSE',

@@ -7,6 +7,7 @@ extends Node
 const Kit := preload("res://addons/anka_world/vegetation/kit.gd")
 const Stand := preload("res://addons/anka_world/vegetation/stand.gd")
 const Cover := preload("res://addons/anka_world/vegetation/cover.gd")
+const Shelf := preload("res://addons/anka_world/vegetation/shelf.gd")
 const Debris := preload("res://addons/anka_world/vegetation/debris.gd")
 
 # The shrub fan and the grass on the chaparral atlas, as scenery.gd samples
@@ -94,6 +95,9 @@ const STALK_KIT := {
 # touch and cover for the ground at their feet.
 const STAND := {"radius": 64.0, "band": 10.0, "cell": 32.0}
 const STAND_ECONOMY := {"radius": 30.0, "band": 8.0, "cell": 32.0}
+# On the dunes, where nothing stands in for a plant further off.
+const DUNES := {"radius": 130.0, "band": 25.0, "cell": 48.0}
+const DUNES_ECONOMY := {"radius": 70.0, "band": 15.0, "cell": 48.0, "shadows": false}
 const COVER := {"extent": 160.0, "size": 1024, "snap": 20.0, "floor": -32.0}
 const COVER_ECONOMY := {"extent": 80.0, "size": 512, "snap": 20.0, "floor": -32.0, "reach": 0.5, "shadows": false}
 
@@ -117,6 +121,7 @@ void fragment() {
 
 var stand: Stand
 var cover: Cover
+var dunes: Stand
 var plant_ms := 0.0
 var enabled_kits := true
 var enabled_cover := true
@@ -155,6 +160,7 @@ func setup(scenery, landscape, economy := false) -> void:
 			"leaf_power": 1.0, "leaf_filter": Vector3(1.08, 1.0, 0.8), "cured_filter": Vector3(1.08, 1.0, 0.8),
 			"leaf_tone": Vector2(0.9, 1.06), "core_light": Vector2(0.62, 0.72), "sway": 0.08,
 		}), Vector2(1.0, 1.0))
+		_dunes(economy)
 	if enabled_cover:
 		cover = Cover.new()
 		add_child(cover)
@@ -166,6 +172,26 @@ func setup(scenery, landscape, economy := false) -> void:
 		# Kits fold away from walls and paving the same mask records.
 		for material in _kit_materials:
 			cover.bind(material)
+
+
+# Beach bur and sea rocket: what people have found and photographed on the sand between Zuma and Santa Monica. Nobody has reported a tall
+# dune grass within six kilometres. Where they stand is the game's own dunes, one bank after another.
+func _dunes(economy: bool) -> void:
+	var places = JSON.parse_string(FileAccess.get_file_as_string("res://data/sand_plants.json")) if FileAccess.file_exists("res://data/sand_plants.json") else null
+	if not places is Array: return
+	var shelf := Shelf.new("res://data/beach_plants")
+	dunes = Stand.new()
+	add_child(dunes)
+	dunes.setup(DUNES_ECONOMY if economy else DUNES)
+	var material := shelf.material()
+	_landscape.bind(material)
+	_kit_materials.append(material)
+	for id in shelf.kinds: dunes.add_kit(id, shelf.meshes(id), material)
+	for row in places:
+		var at := Vector3(row[0], row[1], row[2])
+		var mark := absi(hash(Vector2i(roundi(at.x * 16.0), roundi(at.z * 16.0))))
+		# Beach bur spreads into mats that others keep out of. Sea rocket is a year old at most and comes up singly.
+		dunes.add_plants(&"beach_bur" if mark % 5 < 3 else &"sea_rocket", shelf.plant(&"beach_bur" if mark % 5 < 3 else &"sea_rocket", at, mark))
 
 
 func _variants(recipe: Dictionary, seeds: Array) -> Array:
@@ -316,6 +342,8 @@ func bind_far(material: ShaderMaterial) -> void:
 func wind(seconds: float, storm: float) -> void:
 	if stand != null:
 		stand.wind(seconds, storm)
+	if dunes != null:
+		dunes.wind(seconds, storm)
 	if cover != null:
 		cover.wind(seconds, storm)
 
@@ -325,18 +353,21 @@ func sync(camera: Camera3D) -> void:
 	_eye = camera.global_position
 	if stand != null:
 		stand.update(_eye)
+	if dunes != null:
+		dunes.update(_eye)
 	if cover != null:
 		cover.update(_eye)
 
 
 func settling() -> bool:
-	return (stand != null and stand.settling()) or (cover != null and cover.settling(_eye))
+	return (stand != null and stand.settling()) or (dunes != null and dunes.settling()) or (cover != null and cover.settling(_eye))
 
 
 ## Counts for evidence: what was registered and what is drawn.
 func counts() -> Dictionary:
 	return {
 		"plants": stand.plants if stand else 0,
+		"dune_plants": dunes.plants if dunes else 0,
 		"plant_cells": stand.cells_built if stand else 0,
 		"plant_draws": stand.draws if stand else 0,
 		"plant_ms": plant_ms,

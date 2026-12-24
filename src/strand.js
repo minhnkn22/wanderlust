@@ -161,7 +161,8 @@ export function furnishStand(stand, m, r, ground = null) {
 // Two towels under each umbrella, laid on the sand as it is drawn.
 function layTowels(stand, towels, ground) {
   const m = new Batch(),
-    chalk = 0xf3f2e9
+    chalk = 0xf3f2e9,
+    thick = 0.02
   for (const { x, z, col } of towels)
     for (const s of [-1, 1]) {
       const paint = s === 1 ? col : chalk
@@ -174,24 +175,24 @@ function layTowels(stand, towels, ground) {
         const a = ends[j - 1],
           b = ends[j]
         m.quad(
-          side(a, near, 0.09),
-          side(a, far, 0.09),
-          side(b, far, 0.09),
-          side(b, near, 0.09),
+          side(a, near, thick),
+          side(a, far, thick),
+          side(b, far, thick),
+          side(b, near, thick),
           j === 6 ? (s === 1 ? chalk : col) : paint,
         )
         m.quad(
-          side(a, far, 0.09),
+          side(a, far, thick),
           side(a, far, 0),
           side(b, far, 0),
-          side(b, far, 0.09),
+          side(b, far, thick),
           paint,
         )
         m.quad(
-          side(b, near, 0.09),
+          side(b, near, thick),
           side(b, near, 0),
           side(a, near, 0),
-          side(a, near, 0.09),
+          side(a, near, thick),
           paint,
         )
       }
@@ -200,10 +201,10 @@ function layTowels(stand, towels, ground) {
         [1.15, far, near],
       ])
         m.quad(
-          side(u, a, 0.09),
+          side(u, a, thick),
           side(u, a, 0),
           side(u, b, 0),
-          side(u, b, 0.09),
+          side(u, b, thick),
           paint,
         )
     }

@@ -1,11 +1,19 @@
 # Wanderlust · Project state
+## Real sand and beach plants · 24 December 2026
+
+Branch feat/real-sand in both repositories. [Footprints, ruts and ripples are scanned](docs/godot-sand.md), and beach bur and sea rocket from photographs stand where the dunes had brown spikes. [Evidence](records/runs/engines/sand/README.md).
+
+Native scenery has to be baked again: `sand_plants.json` marks it, and the build refuses an older one.
+
+Next: the attendant's kiosk and the beach steps beside the car park, then the flaws listed under [the car](docs/godot-car.md#still-wrong), mouths and expression, and the remaining browser activities. The app on the MacBook is still 0.4.0. Asked the owner and waiting: whether Big Sur's Bixby Bridge comes next as the second stretch of the road trip.
+
 ## The car park beside the pier · 24 December 2026
 
-Branch feat/pier-lot, with the shared half landed as Atum World #35. [The car park](docs/godot-car-park.md) between the road and the boulders is there, measured, with parked cars, and one can drive through and walk in it. [Evidence](records/runs/engines/lot/README.md).
+Landed as #67, with the shared half in Atum World #35. [The car park](docs/godot-car-park.md) between the road and the boulders is there, measured, with parked cars, and one can drive through and walk in it. [Evidence](records/runs/engines/lot/README.md).
 
 Native scenery has to be baked again: `roomForLot` marks it, and the build refuses an older one.
 
-Next: sand ripples and dune grass that look too regular up close, the kiosk and the beach steps beside the car park, then the flaws listed under [the car](docs/godot-car.md#still-wrong), mouths and expression, and the remaining browser activities. The app on the MacBook is still 0.4.0.
+The sand and dune grass that were next here are done, see above.
 
 ## Playing on a phone · 24 December 2026
 

@@ -27,8 +27,12 @@ const BREEZE_FROM := 250.0
 # in the rail by the pier (route.json destinations.dunes, coast_access.gd).
 const ACCESS := [15339.0, 17865.0]
 
-const RELIEF := {}
-const RELIEF_ECONOMY := {"tread_size": 512, "ripple_size": 256, "detail": 0.0}
+# Footprints, truck tracks and ripples as scans have them.
+const SAND := "res://data/sand"
+const RELIEF := {"height_range": 0.16}
+const TEXELS := 2048
+const TEXELS_ECONOMY := 1024
+const RELIEF_ECONOMY := {"detail": 0.0}
 const STRAND := {"datum": SEA_LEVEL}
 const STRAND_ECONOMY := {"datum": SEA_LEVEL, "reach": 0.5, "shadows": false}
 
@@ -47,11 +51,17 @@ func setup(scenery, landscape, economy := false) -> void:
 	enabled_deposits = not args.has("--no-deposits")
 	relief = Relief.new()
 	add_child(relief)
-	relief.setup(RELIEF_ECONOMY if economy else RELIEF)
-	var terrain: ShaderMaterial = scenery.terrain
-	relief.bind(terrain)
 	var route = JSON.parse_string(FileAccess.get_file_as_string("res://data/route.json")) if FileAccess.file_exists("res://data/route.json") else null
 	access = ways(ACCESS, route if route is Dictionary else {})
+	# People and trucks go along the shore, and that runs with the road.
+	var line := PackedVector2Array()
+	if route is Dictionary:
+		for i in range(0, route.get("samples", []).size(), 20): line.append(Vector2(route.samples[i][0], route.samples[i][1]))
+	if line.size() < 2: line = PackedVector2Array([Vector2.ZERO, Vector2.RIGHT])
+	var measured := Relief.scanned(SAND, line, TEXELS_ECONOMY if economy else TEXELS)
+	relief.setup(measured.merged(RELIEF_ECONOMY if economy else RELIEF))
+	var terrain: ShaderMaterial = scenery.terrain
+	relief.bind(terrain)
 	var points := access.duplicate()
 	points.resize(4)
 	terrain.set_shader_parameter("shoreAccess", points)

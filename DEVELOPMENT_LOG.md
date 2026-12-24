@@ -1,7 +1,15 @@
 # Wanderlust development log
+## Real sand and beach plants · 24 December 2026
+
+Branch feat/real-sand. The dry sand looked drawn and the dunes had tufts of brown spikes. Now [footprints, ruts and ripples](docs/godot-sand.md) come from two scans, and beach bur and sea rocket from photographs stand where the spikes were. Nobody has ever reported a tall dune grass near here, so none was made. Towels are as thick as towels. [Evidence](records/runs/engines/sand/README.md).
+
+Reused: the shore and plant code of Atum World, the damp sand scan the game already loads for single grains, and the places of the old tufts. New there: a tool that finds a scan's depth in metres, one that cuts leaves out of photographs, the packed sand and plants, plants that follow the ground, and sand that follows a shore. Left here: where it is trodden and where rippled, and which plant stands where. Left alone: the browser game's sand and tufts.
+
+Faults found on the way: the first scan had the tracks of one tractor, which would have come back every few metres. Beach bur was white on one side and black on the other, because a mat was lit like a dome, and it floated over slopes. The old formula drew ruts on top of the scanned ones. A test found that the scan's ruts ran 29 degrees askew at both ends of the beach, since the coast bends and the sand had one direction. The engine lays it along the road's line now.
+
 ## The car park beside the pier · 24 December 2026
 
-Branch feat/pier-lot. Where aerial photographs show 86 stalls the native game had sand behind a railing. Now [the car park](docs/godot-car-park.md) is there: ground, kerbs and paint from a laser survey and four years of photographs, 27 parked cars, four lamps, bins, a bench and the neighbour's wall. One can drive in at the pier and out at the other end, and walk everywhere. [Evidence](records/runs/engines/lot/README.md).
+Landed as #67. Where aerial photographs show 86 stalls the native game had sand behind a railing. Now [the car park](docs/godot-car-park.md) is there: ground, kerbs and paint from a laser survey and four years of photographs, 27 parked cars, four lamps, bins, a bench and the neighbour's wall. One can drive in at the pier and out at the other end, and walk everywhere. [Evidence](records/runs/engines/lot/README.md).
 
 Reused: the engine's cars, bench, lamp glass, wet ground and solid shapes, light copies of cars from Atum World's draft #26, the laser reader, and the game's own scans of asphalt and concrete. New there: the tool that measures and cuts a car park, the script that draws it, the one that stands cars in it, and a street lamp. Left here: the plan, the colours, the bins, the wall, and the rules for what stops whom. Left alone: the browser game.
 

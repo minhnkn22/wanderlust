@@ -1,7 +1,7 @@
 {
   "version": 1,
   "repository": "https://github.com/anka-ventures-labs/atum-world",
-  "commit": "373290db9c94198ee0e1d4c4856137491ea84497",
+  "commit": "0af95d3f526dbc602551136553e61c6aa2efc879",
   "files": {
     "LICENSE": "693b30ae48cc496bb0aad257c682c837f78240f8cc145eae2d40f2b8d759d7a2",
     "architecture/README.md": "2d593d3f0dc3b3b43c9274bbcc13c77003d8f347d41879d0df9d75fdd6cc0a5a",
@@ -99,11 +99,12 @@
     "roomlight/README.md": "a83fe6af616038a3d6c003307d10e197e2cf198aeebc71e78f1581180a028461",
     "roomlight/lit.gdshader": "e0eae96dbc8fc3b81be75e3ae4213a7fd534d4b874e0a5aa45ccfe3ecdfe0ebf",
     "roomlight/roomlight.gdshaderinc": "70e41f93537c234f0235713d0c9036652c4ac84291ee51e89892e50f533a4407",
-    "shore/README.md": "28fbf5e072fd16a77da1e215efae168aef59e09be9c822ab6311764b032ac2d6",
-    "shore/bake.gd": "16c5244622ec9fc2781d5afdb33b815f83bc51473622a8f237fcf8af85d02bfd",
+    "shore/README.md": "82dda5cf43683cb2e9e4f4138579bec441e884b70d82bb55aa5ee839f6375695",
+    "shore/bake.gd": "3706d89e02e4417b019cfac6ac0d2c61c7b68d29311bb5c37de2c3e85451f407",
     "shore/flotsam.gd": "e3ae8df6f6d03a080e97da8920ad739d09f65087b4cb8418086ef3850907bec9",
-    "shore/sand.gdshaderinc": "88c3c28e6dc802693af9f4c51d80a8eb5261574aadbfbf186aa61febc352f31e",
-    "shore/sand_relief.gd": "87ea985d35daf8e0ea94a8a77fd0fd3053c11a7ba0d7c32d8c2eef2230ddf75d",
+    "shore/sand.gdshaderinc": "740680eb560b58d83ca87a612b64bca8c665159e694ab8257959820bcdbade18",
+    "shore/sand_heights.gdshader": "da06be361623bfa65fd127695ca1dac40a099defe36537ad2a275f82fd5a981f",
+    "shore/sand_relief.gd": "5a1084b2fc74379d96f83320708ca61a1f009eda8008f4aef3bc04dad791f7be",
     "shore/sand_ripple.gdshader": "fa6b08ff98f03518099fdf8483b4c5b626e72669eb137d23e35e52d6cb84ecb5",
     "shore/sand_tread.gdshader": "2a983e935c86706fa455a9b31e65dca9c7b6edc9173db1ea4750147424e289a3",
     "shore/strand.gd": "497ee2661b2bfbdc9505d521344603b62e9e90e7be07f69bc745909697557562",
@@ -126,7 +127,7 @@
     "streets/ride.gd": "5d3213b52cfd7e29e3489c9eb708a48722d7a5e54a83c982c9f811d3eb1d81f9",
     "streets/town.gd": "94b3c4fec9aae6ef1e9ef4d69b71f3704f283ceb8446008f2043b43b84e7b39d",
     "streets/traffic.gd": "4adc33a0a5d2542dfe086768b2617ec5d5702c2aa8a6a704dd71d1562dd53ff7",
-    "vegetation/README.md": "421484d52e55187e4d162bf48c2034d436fb538da84731afeed25689057499cd",
+    "vegetation/README.md": "d8b5358a4a014c8a344a330f3bfe42d5d4a11dd4f396a6fcae0d9343b30120dc",
     "vegetation/cover.gd": "dc181efa4c7fbc1d975e07acca82d117002ae4477236f9da366f0d5b51cd32f9",
     "vegetation/cover.gdshader": "4a568a83acad0e5b928ac9b58038f1501eb6982b84126ca45da3cbe72b0f350e",
     "vegetation/cover.gdshaderinc": "f9c4dc15c580206d6188173ea99e77be9b0889bfc60bba8d2ca9c2aa4a289496",
@@ -134,7 +135,8 @@
     "vegetation/cover_ground.gdshader": "534d1ba6952495f2c4cbb713bd4de8a02b9ab0ea07649529d5b0ad7dd75c51aa",
     "vegetation/debris.gd": "889d858406ef817ffbc7b024ec7e0357677642c89e2dd82c5039b30e113ab0f0",
     "vegetation/kit.gd": "b405397c38cac19f650a3bb5a3e175f68e753c18d5a4aa797cd4245391c0b5c4",
-    "vegetation/plant.gdshader": "d8bd885c59d928503c64747685302240fc5bba5d646a20975373566c5e5042b6",
+    "vegetation/plant.gdshader": "c936273dcb86e7fa0dc5b56a51fc01ba9f74a4d2579c5f095e2778395d414020",
+    "vegetation/shelf.gd": "ed2f2c705849cc74401276b62548898ec16902c87d6869b3ef990502d4d465f1",
     "vegetation/stand.gd": "ee1d0303e8040071231bf09567fe4313de30ceb9bac6c2f4a61c2ccbafa2623f",
     "vegetation/vegetation.gdshaderinc": "6d05a26119d9e2494c43b0e65a77b2472614abfa302b7c7309a7b31dc5c30b87",
     "vehicles/README.md": "73197ad2e951343a905a288da17f593761d29a4562b1c42ef04f55b484de1b9c",
@@ -334,6 +336,20 @@
       "m09/person.webp.bin": "27db14e699dba4273ea0e3dcb6710ae2df6f45e96e95db0f91a9fb85f7092c23",
       "m12/person.glb.bin": "4f0bf081439ba9987a5faa5659955cb106b95d6279aa24f7ddb91d5ea5eae79d",
       "m12/person.webp.bin": "b12d8c23904b73952960b181ec69c502c240585920523105a436a47b6939a7f6"
+    },
+    "assets/plants/beach": {
+      "CREDITS.md": "db1fd1e9cb0ed398c24fdc4febc52ffa42b7cff13177a874a235aedd043406aa",
+      "README.md": "43fc71c043bc4e7418d0fc955a5148e50719ca006c287207b1db51fca570cfbe",
+      "atlas.webp.bin": "27ee1990c803c53d06f0d66835a45400171a81ef543f61abdc6e1f1ffe986abd",
+      "kits.json": "98585051e5ac146f4369455886c24e7abf4dc555f70cae07f657cf061bedd4fa",
+      "sheet.json": "4bdd80951f2857d3fc51edeba10f399f4a0e5db1736e18a67b0277f962dc375a"
+    },
+    "assets/sand/beach": {
+      "CREDITS.md": "f1a23cf93ef4cf34dbe141673e6124f0d4f1f199879e550974776d8199673a0b",
+      "README.md": "6e276cda120ded25ffb51fc98d0b1560557ca078f867cf2c759dcfdf4bfdd3d0",
+      "rippled.webp.bin": "90dcf0ac0f4b4acfe7e7c89bbabcdf2414911789a66d1f1adae911959ba2da57",
+      "sheet.json": "3322e4408ccff24dfdf98966ae52a22de2b5a1a600725322b6c33eedd7dc8033",
+      "trodden.webp.bin": "1c59856ce74642a7d88dc5a9e4fcf48124e594b2fb1baa6198b932114efd4a10"
     },
     "assets/stones/boulders": {
       "CREDITS.md": "de9be4051b908eefdca3af5f27c7dd84df9840fa3b367917c36889d1d41df916",
