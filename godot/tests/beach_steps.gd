@@ -9,7 +9,12 @@ func run():
 	root.add_child(g)
 	g.setup(JSON.parse_string(FileAccess.get_file_as_string("res://data/route.json")))
 	var failed:=false
-	for s in [15339.,17865.]:
+	# From the edge of the road over the pavement to the sand, and back.
+	var kerb:float=-g.road.kerb+.7
+	var sand:float=-g.road.kerb-6.7
+	for place in [15339.,17865.]:
+		var s:float=place
+		while g.road.blocked(g.road.pose(s,kerb).origin,.4): s+=1.
 		for hz in [30.,60.,120.]:
 			for fast in [false,true]:
 				for sign_x in [-1.,1.]:
@@ -17,7 +22,7 @@ func run():
 					g.flow.density=0
 					g.flow.place(g)
 					var frame:Transform3D=g.road.frame(s)
-					g.feet=frame*Vector3(-5.6 if sign_x<0 else -13.,0,0)
+					g.feet=frame*Vector3(kerb if sign_x<0 else sand,0,0)
 					g.foot_s=s
 					g.feet.y=g.road.floor_y(g.feet,s)
 					g.facing=frame.basis.get_euler().y-sign_x*PI*.5
@@ -36,12 +41,12 @@ func run():
 						step=maxf(step,absf(ground-y))
 						ground=y
 						last=g.camera.position.y
-						if (sign_x<0 and x < -13.) or (sign_x>0 and x > -5.6):break
+						if (sign_x<0 and x < sand) or (sign_x>0 and x > kerb):break
 					var end:float=(g.feet*frame).x
 					for i in int(hz*.6): g.advance(1./hz)
 					var settled:float=absf(g.camera.position.y-g.feet.y-1.615)
 					print(s," hz=",hz," run=",fast," side=",sign_x," end=",snappedf(end,.01)," peak=",snappedf(peak,.001)," step=",snappedf(step,.001)," settled=",snappedf(settled,.001))
-					if (sign_x<0 and end> -13.) or (sign_x>0 and end< -5.6) or peak>1.05 or settled>.005 or step<.08: failed=true
+					if (sign_x<0 and end>sand) or (sign_x>0 and end<kerb) or peak>1.05 or settled>.005 or step<.08: failed=true
 	# A synthetic sustained slope forces the spring to stay engaged long
 	# enough for an uncapped lag to reach the 38 cm reset threshold.
 	for hz in [60,120]:

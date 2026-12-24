@@ -126,7 +126,8 @@ func update(g, dt: float, pushing: bool):
 		return
 	veil = maxf(0.0, veil - dt / FADE_IN)
 	active = active and g.assist and g.driving
-	if not g.driving or active or not (g.assist or pushing):
+	# Whoever is still getting in is not stuck.
+	if not g.driving or g.boarding or active or not (g.assist or pushing):
 		if not active: calm()
 		return
 	rub = maxf(0.0, rub - dt)
@@ -167,9 +168,12 @@ static func gap_clear(g, pose: Transform3D, s: float, dir: int) -> bool:
 func relocate(g):
 	var dir := 1 if cos(g.car.rotation.y - g.road.frame(g.station).basis.get_euler().y) > 0 else -1
 	if g.assist:
-		dir = 1 if g.route.destinations[g.destination].s > g.station else -1
+		var stop: float = g.route.destinations[g.destination].s
+		dir = 1 if stop > g.station else -1
+		# Close to an end of the road there is room for a run-up on one side only.
+		var from: float = stop - (APPROACH + 7.0) * dir
+		if from < g.route.start + 5 or from > g.route.end - 5: dir = -dir
 	var found := []
-	# Close to the end of the road there may be no such run-up to its stop.
 	for crowd in (6 if g.assist else 3):
 		for i in 121:
 			# The self-driving car goes on past whatever held it up.

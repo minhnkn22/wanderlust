@@ -175,7 +175,8 @@ export function widen(data, route) {
     const dx = x - pier.origin[0], dz = z - pier.origin[2], c = Math.cos(pier.yaw), s = Math.sin(pier.yaw)
     return dx * s + dz * c > -7.5 && Math.abs(dx * c - dz * s) < 19.2
   }
-  const count = { moved: 0, rails: 0, covered: 0, stripes: 0, ground: 0, trodden: 0 }
+  const count = { moved: 0, rails: 0, covered: 0, stripes: 0, ground: 0, trodden: 0, plain: 0 }
+  const stands = parked().map((car) => place(...car.at))
   for (const file of readdirSync(data).filter((name) => /^(r\d+|-?\d+_-?\d+)\.glb\.bin$/.test(name))) {
     const glb = open(join(data, file))
     const groups = []
@@ -291,7 +292,18 @@ export function widen(data, route) {
           at[i] += Math.cos(yaw) * more
           at[i + 2] -= Math.sin(yaw) * more
         }
-      for (const { points, more, yaw, gone, u, low, high, bent } of pieces) {
+      const colour = primitive.attributes.COLOR_0 === undefined ? null : glb.read(primitive.attributes.COLOR_0)
+      if (colour) assert(colour.length === at.length, 'Colours of three parts')
+      let plain = 0
+      for (const { points, more, yaw, gone, u, s, low, high, bent } of pieces) {
+        // A red kerb where the photograph has a car: nobody may stop at one, so it was not red.
+        if (colour && Math.abs(Math.abs(u) - OLD.kerb) < 0.5 && high[1] < 0.3 && points.every((i) => colour[3 * i] > 3 * colour[3 * i + 1])) {
+          const half = Math.hypot(high[0] - low[0], high[2] - low[2]) / 2 + 2.6
+          if (stands.some((car) => Math.abs(car.s - s) < half && Math.sign(car.u) === Math.sign(u))) {
+            for (const i of points) KERB.forEach((v, k) => (colour[3 * i + k] = v))
+            plain++
+          }
+        }
         // The browser's guard rail. Cars park there, and people walk across to their doors.
         const rail = world.specs[name].vertex && !world.specs[name].map && u < -OLD.rail[0] && u > -OLD.rail[1] && low[1] > -0.4 && high[1] < 1.2 && high[1] > 0.45
         if (gone || rail) {
@@ -308,6 +320,8 @@ export function widen(data, route) {
         })
       }
       glb.write(primitive.attributes.POSITION, at)
+      if (plain) glb.write(primitive.attributes.COLOR_0, colour)
+      count.plain += plain
     }
     glb.save(join(data, file))
   }
@@ -327,6 +341,8 @@ const section = (file) => {
 }
 
 // Paint, a little over the road, older and newer by the stretch as the browser has it. Only what lies between two stations.
+// The browser's concrete kerb, 0xb2aa9d, in linear light.
+const KERB = [0.445, 0.402, 0.337]
 const YELLOW = [[0.913, 0.503, 0.034], [0.761, 0.418, 0.054]]
 const WHITE = [[0.863, 0.823, 0.701], [0.716, 0.687, 0.591]]
 export function paint(from, to) {
@@ -431,19 +447,33 @@ export function parked() {
   const rows = JSON.parse(readFileSync(new URL('parked.json', region)))
   const { cars } = JSON.parse(readFileSync(new URL('models.json', region)))
   const taken = {}
-  return rows
+  const stand = rows
     .map((row, i) => ({ s: markings.first + row.s, side: row.side === 'left' ? 'sea' : 'inland', long: row.long, turn: row.turn, colour: row.colour, seed: i }))
     .filter((row) => !plan.own.some(([a, b, side, at]) => side === row.side && row.s > at + a && row.s < at + b))
-    .map(({ s, side, long, turn, colour, seed }) => {
-      const u = (side === 'sea' ? -1 : 1) * plan.parked
-      const { x, z, angle } = along(s)
+    .map((row) => {
       // The model nearest in length of those that are not used up.
       const fits = cars
-        .map((car) => ({ ...car, off: Math.abs(car.long - long) / 1.2 + (3 * (taken[car.car] ?? 0)) / car.share }))
+        .map((car) => ({ ...car, off: Math.abs(car.long - row.long) / 1.2 + (3 * (taken[car.car] ?? 0)) / car.share }))
         .sort((a, b) => a.off - b.off)[0]
       taken[fits.car] = (taken[fits.car] ?? 0) + 1
-      return { at: [+(x + 15000 + Math.cos(angle) * u).toFixed(2), +(z + 3000 - Math.sin(angle) * u).toFixed(2)], yaw: +(angle + (turn ? Math.PI : 0)).toFixed(4), car: fits.car, paint: colour ?? '#8d9093', s: +s.toFixed(1), stall: seed }
+      return { ...row, car: fits.car, long: fits.long }
     })
+  // Ours are sometimes longer than what stood there. Who has no room moves up.
+  for (const side of ['sea', 'inland']) {
+    const row = stand.filter((one) => one.side === side).sort((a, b) => a.s - b.s)
+    for (let n = 0; n < 200; n++)
+      row.slice(1).forEach((next, i) => {
+        const short = (row[i].long + next.long) / 2 + 0.4 - (next.s - row[i].s)
+        if (short <= 0) return
+        row[i].s -= short / 2
+        next.s += short / 2
+      })
+  }
+  return stand.map(({ s, side, turn, colour, seed, car }) => {
+    const u = (side === 'sea' ? -1 : 1) * plan.parked
+    const { x, z, angle } = along(s)
+    return { at: [+(x + 15000 + Math.cos(angle) * u).toFixed(2), +(z + 3000 - Math.sin(angle) * u).toFixed(2)], yaw: +(angle + (turn ? Math.PI : 0)).toFixed(4), car, paint: colour ?? '#8d9093', s: +s.toFixed(1), stall: seed }
+  })
 }
 
 if (process.argv[1]?.endsWith('highway.mjs')) {

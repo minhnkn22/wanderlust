@@ -16,7 +16,7 @@ Everything was read off NOAA's aerial photograph of 2010 (the same as for the
 | `road.json` | kerbs, lines and lanes, metres from the middle | measured from the painted lines, half a pixel is about 0.08 m |
 | `markings.json` | every line, turning bay, stop line, crossing and arrow | traced on the straightened photograph |
 | `plan.json` | where to look for parked cars, what was corrected by eye | the finder's list, checked car by car |
-| `parked.json` | 360 parked cars: place, length, colour | found by the tool, corrected with `plan.json` |
+| `parked.json` | 360 parked cars: place, length, colour. 340 are in the game | found by the tool, corrected with `plan.json` |
 | `models.json` | which of our six car models stands for which length | our choice |
 
 Words painted on the road are left out: they cannot be read in the photograph.
@@ -40,5 +40,48 @@ stops there in the game: `own` in `road.json` lists them.
   `lot_cars.gd`, the same as in the car park: solid, lit, with number plates,
   and simple beyond 90 m.
 
+Cars that are longer than what stood there move up a little, so that nobody touches.
+
+## What the game does with it
+
 The game drives in the right-hand lane (7.3 m from the middle), overtakes in
 the left one (3.5 m) and stops at the kerb (11.2 m).
+
+- One stops on the side one comes on, at the dunes and at Surfrider Beach, and
+  crosses the road on foot. For the pier and the café the car crosses by itself.
+- Other cars wait for somebody who stands in either of their two lanes, not only
+  in their own.
+- Trips saved on the narrow road go on. Who stood where a car is parked now
+  walks or drives out of it.
+
+Three faults came to light because tests failed for another reason than an old
+number, and all three are mended: the charger no longer knew the car beside it,
+a car that drove by itself thought it was stuck while its driver was still
+getting in, and near the end of the road, at Surfrider Beach, it had no room to
+come to its stop again and tried for ever.
+
+## What it costs
+
+On an M2 in 1280 x 720 the parked cars take 1.5 to 3.5 ms a frame, the more the
+closer one is to them, and under 0.1 ms for the processor. Three things kept it there: only the
+cars within 14 m on foot, or 9 m at the wheel, are whole ones, these leave their
+shadow to the light copy, and one of each model stays loaded.
+
+## Check
+
+```sh
+node godot/check.mjs PROJECT --only highway
+```
+
+Every metre of all four lanes is free, no two cars touch, each is solid and looks
+the right way, one gets across the road on foot, and seven old trips go on.
+
+## Still wrong
+
+- Red kerbs are the browser game's invention. Where the photograph has a car they
+  are plain now, the others stayed red without a source.
+- The words on the road, the driveways and the garage fronts on the sea side.
+- The road narrows past Surfrider Beach in reality. Here it does not.
+- The houses stand where they stood, so the strip before some of them is narrow.
+- The road is flat across. The real one falls some 0.2 m from its middle to the
+  kerb.

@@ -208,10 +208,10 @@ func jumping():
 func terrain():
 	check(not g.road.footing.is_empty(), "the build lacks data/footing.json")
 	# Road, kerb face and sidewalk at the reported station, walked inland.
-	var top: float = g.road.footing_y(16872, 7.5)
+	var top: float = g.road.footing_y(16926, g.road.kerb + 1.2)
 	check(top > 0.08 and top < 0.13, "sidewalk slab height %.3f" % top)
 	for rate in [30.0, 60.0, 144.0]:
-		stand(16872, 4.0, -PI / 2)
+		stand(16926, g.road.kerb - 2.3, -PI / 2)
 		check(is_equal_approx(g.feet.y, 0.019), "lane height")
 		var jolt := 0.0
 		var sunk := 0.0
@@ -221,16 +221,17 @@ func terrain():
 			jolt = maxf(jolt, absf(g.feet.y - before) / dt)
 			sunk = maxf(sunk, g.road.floor_y(g.feet, g.foot_s) - g.feet.y)
 		var x: float = (g.feet * g.road.frame(g.foot_s)).x
-		check(x > 7.0 and x < 9.0, "did not reach the sidewalk: %.2f" % x)
+		check(x > g.road.kerb + 0.7 and x < g.road.kerb + 2.7, "did not reach the sidewalk: %.2f" % x)
 		check(is_equal_approx(g.feet.y, g.road.footing_y(g.foot_s, x) + g.road.SOLE), "not on the slab")
 		# The kerb is 12 cm. An instant snap at 60 fps would be 7 m/s; the
 		# eased step starts at 16 times its height a second.
 		check(jolt < 2.2, "kerb jolt %.2f m/s at %s fps" % [jolt, rate])
 		check(sunk < 0.125, "sank %.3f below the kerb" % sunk)
 	# The same sidewalk where a beach band lies under it.
-	var beach := g.road.pose(15750, -8.0).origin
-	var sand: float = g.road.beach_y(15750, -8.0)
-	var slab: float = g.road.footing_y(15750, -8.0)
+	var out := -g.road.kerb - 1.7
+	var beach := g.road.pose(15750, out).origin
+	var sand: float = g.road.beach_y(15750, out)
+	var slab: float = g.road.footing_y(15750, out)
 	check(is_finite(sand) and slab > sand + 0.1, "expected a slab over the beach band")
 	check(is_equal_approx(g.road.floor_y(beach, 15750), slab + g.road.SOLE), "sunk into the ocean sidewalk")
 	# Sand is a slope, followed exactly with no step easing.
@@ -247,13 +248,14 @@ func terrain():
 	samples.resize(3 * 4 * 2)
 	for i in 12:
 		samples.encode_s16(i * 2, [0, 0, 150, -32768][i % 4])
-	g.road.footing = {"start": 16000.0, "step": 2.0, "rows": 3, "lateral": 5.0, "pitch": 1.0, "width": 4, "samples": samples}
-	check(is_nan(g.road.footing_y(15990, 6)) and is_nan(g.road.footing_y(16002, 8)), "outside the fixture")
-	check(is_equal_approx(g.road.footing_y(16003.2, 7.3), 0.15), "fixture lookup")
-	var on_fixture := g.road.pose(16004, 7.0).origin
+	var near: float = g.road.kerb - 1.3
+	g.road.footing = {"start": 16000.0, "step": 2.0, "rows": 3, "lateral": near, "pitch": 1.0, "width": 4, "samples": samples}
+	check(is_nan(g.road.footing_y(15990, near + 1)) and is_nan(g.road.footing_y(16002, near + 3)), "outside the fixture")
+	check(is_equal_approx(g.road.footing_y(16003.2, near + 2.3), 0.15), "fixture lookup")
+	var on_fixture := g.road.pose(16004, near + 2).origin
 	check(is_equal_approx(g.road.floor_y(on_fixture, 16004), 0.169), "fixture floor")
-	check(is_equal_approx(g.road.floor_y(g.road.pose(16004, 8.0).origin, 16004), 0.071), "unbaked cell keeps the rule")
-	check(is_equal_approx(g.road.floor_y(g.road.pose(16004, 5.0).origin, 16004), 0.019), "paint keeps the rule")
+	check(is_equal_approx(g.road.floor_y(g.road.pose(16004, near + 3).origin, 16004), 0.071), "unbaked cell keeps the rule")
+	check(is_equal_approx(g.road.floor_y(g.road.pose(16004, near).origin, 16004), 0.019), "paint keeps the rule")
 	g.road.footing = {}
 	check(is_equal_approx(g.road.floor_y(on_fixture, 16004), 0.071), "a build without footing keeps the rule")
 	g.road.footing = kept
@@ -317,6 +319,8 @@ func driving():
 		g.preset(3)
 		for actor in g.traffic:
 			actor.visible = false
+		# Nobody steers for some seconds, so there has to be room on both sides.
+		g.car.transform = g.road.pose(g.station, 1.75)
 		var start := g.station
 		var squat := 0.0
 		var dive := 0.0

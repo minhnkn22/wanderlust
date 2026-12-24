@@ -525,7 +525,7 @@ func interaction() -> String:
 	if Vector2(q.x - pump[0], absf(q.z) - pump[1]).length() < 1.2 and q.x < 10.6:
 		if charging:
 			return "unplug"
-		if absf(bay.x - route.destinations.shop.x) > 1.7 or absf(bay.z) > 4.2:
+		if absf(bay.x + road.frontage - route.destinations.shop.x) > 1.7 or absf(bay.z) > 4.2:
 			return "park"
 		return "full" if battery >= 99.99 else "plug"
 	if feet.distance_to(Road.local_point(road.shop, route.shop.counter)) < 1.14:

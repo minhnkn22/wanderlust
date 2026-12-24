@@ -157,7 +157,7 @@ func run() -> void:
 	game.preset(2)
 	game.flow.density = 2
 	game.flow.place(game)
-	var spot: Transform3D = road.pose(15700.0, 8.0)
+	var spot: Transform3D = road.pose(15700.0, road.kerb + 1.7)
 	game.feet = spot.origin
 	game.foot_s = 15700.0
 	var ear: Vector3 = spot.origin + Vector3.UP * 1.6

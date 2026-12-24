@@ -127,6 +127,7 @@ func _ready():
 	lot.setup(scenery, kinds, plates)
 	kerbside = game.road.kerbside
 	kerbside.reach = 520.0
+	kerbside.plain = 60.0
 	add_child(kerbside)
 	kerbside.draw(plates)
 	game.resumed.connect(road_cars.settle)
@@ -196,6 +197,10 @@ func sync_world(dt,instant):
 	forecourt.sync(scenery.night, game.rain, lead.post)
 	boulders.weather(game.rain)
 	lot.sync(eye, game.rain, scenery.night)
+	# From behind the wheel one sees no difference beyond a few metres.
+	var passing: bool = game.driving and absf(game.speed) > 3.0
+	kerbside.near = 9.0 if passing else 14.0
+	kerbside.whole = 3 if passing else 6
 	kerbside.sync(eye)
 	if beachgoers: beachgoers.sync(0.0 if cut else dt, game, cut)
 	pacific.sound.shelter = game.road.shelter.amount(eye)

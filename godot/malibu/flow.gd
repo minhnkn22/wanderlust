@@ -327,7 +327,10 @@ func yield_cap(g, a: Dictionary, foot_x: float) -> float:
 		if distance > 0:
 			cap = minf(cap, sqrt(8 * maxf(0, distance - 15)))
 	if g.pedestrian and (g.foot_s - a.s) * a.dir > 0:
-		if minf(absf(foot_x - a.lane), absf(foot_x - a.goal)) <= 1.79:
+		# Whoever stands in one of the two lanes is on the way across both.
+		var out: float = foot_x * a.dir
+		var crossing: bool = out > g.route.passingLane - 1.79 and out < g.route.mainLane + 1.79
+		if crossing or minf(absf(foot_x - a.lane), absf(foot_x - a.goal)) <= 1.79:
 			cap = minf(cap, headway(a, 0, absf(g.foot_s - a.s), g.rain))
 	return minf(a.target, cap)
 

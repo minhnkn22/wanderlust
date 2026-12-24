@@ -3,7 +3,7 @@ extends SceneTree
 # kerbs, parked cars, posts and the edge stop it, and a walker goes everywhere but through things.
 const SINK := 0.1
 # The way through as (metres along, metres out), with the arrows: off the lanes, in at the pier's end, down the aisle and out again.
-const WAY := [[184, 4.6], [166, 5.6], [157, 8.5], [152, 13], [147.5, 18.5], [141, 23], [132, 24.2], [100, 24.2], [60, 24.2], [34, 24.2], [27, 22.5], [23, 18.5], [22, 14], [18, 9.5], [10, 6.4], [-6, 4.6]]
+const WAY := [[186, 7.3], [170, 7.7], [159, 10.2], [152, 14], [147.5, 18.5], [141, 23], [132, 24.2], [100, 24.2], [60, 24.2], [34, 24.2], [27, 22.5], [23, 18.5], [22, 14], [17.5, 10.2], [8, 7.8], [-6, 7.3]]
 var failed := false
 var scene
 var lot
@@ -55,17 +55,17 @@ func _ground():
 	var spots := 0
 	for along in range(10, 212, 2):
 		for step in 28:
-			var p := at(along + 0.37, 6.8 + step)
+			var p := at(along + 0.37, 6.9 + step)
 			var paved: float = lot.height(p.x, p.z)
 			if is_nan(paved): continue
 			spots += 1
 			var sand: float = b.ground(p.x, p.z)
 			# At the rim the sand rises to the bank outside.
 			var rim: bool = [Vector3(1.5, 0, 0), Vector3(-1.5, 0, 0), Vector3(0, 0, 1.5), Vector3(0, 0, -1.5)].any(func(way): return is_nan(lot.height(p.x + way.x, p.z + way.z)))
-			check(sand < paved - (-0.01 if rim else SINK), "sand at %.2f under tar at %.2f, %d along and %.1f out" % [sand, paved, along, 6.8 + step])
-			check(absf(road.floor_y(p, 0.0) - paved - road.SOLE) < 0.015 or road.on_deck(p), "a walker stands on it, %d along and %.1f out" % [along, 6.8 + step])
+			check(sand < paved - (-0.01 if rim else SINK), "sand at %.2f under tar at %.2f, %d along and %.1f out" % [sand, paved, along, 6.9 + step])
+			check(absf(road.floor_y(p, 0.0) - paved - road.SOLE) < 0.015 or road.on_deck(p), "a walker stands on it, %d along and %.1f out" % [along, 6.9 + step])
 			check(absf(road.car_y(p) - paved) < 0.015, "and a car")
-	check(spots > 2000, "%d spots" % spots)
+	check(spots > 1600, "%d spots" % spots)
 	for s in range(17515, 17715): check(not road.data.samples[s - int(road.data.start)][5], "a rail across the car park at %d" % s)
 
 
@@ -85,7 +85,7 @@ func _stops():
 		for out in [7.0, 11.5, 12.9, 14.0, 24.2]:
 			var p := at(along, out)
 			if lot.walks(p.x, p.z): check(not road.blocked(p, 0.25), "a walker passes %d along and %.1f out" % [along, out])
-	check(road.in_lot(at(60, 24.2)) and not road.in_lot(at(60, 4.6)) and not road.in_lot(at(60, -4.6)), "it is known who is in it")
+	check(road.in_lot(at(60, 24.2)) and not road.in_lot(at(60, 7.3)) and not road.in_lot(at(60, -7.3)), "it is known who is in it")
 	g.car.position = at(60, 24.2)
 	g.station = road.project(g.car.position)
 	g.pilot()
@@ -102,7 +102,7 @@ func _afoot(g):
 	var worst := ""
 	var furthest := 0.0
 	var walked := 0
-	for spot in [[20, 24.2], [35, 24.2], [59, 27], [84, 24.2], [110, 22], [140, 32], [120, 33.5], [150, 24.2], [30, 14.4], [100, 14.4], [160, 28], [66, 33.4], [4, 7.4], [12, 7.4], [12, 8.2], [208, 6.8], [208, 8], [216, 7.4]]:
+	for spot in [[20, 24.2], [35, 24.2], [59, 27], [84, 24.2], [110, 22], [140, 32], [120, 33.5], [150, 24.2], [30, 14.4], [100, 14.4], [160, 28], [66, 33.4], [4, 13.6], [12, 13.6], [12, 14.4], [208, 13], [208, 14.2], [216, 13.6]]:
 		var from: Vector3 = at(spot[0], spot[1])
 		if road.blocked(from, 0.245): continue
 		for turn in 12:
@@ -124,7 +124,6 @@ func _afoot(g):
 			walked += 1
 			furthest = maxf(furthest, from.distance_to(g.feet))
 	check(walked > 90 and furthest > 9.0, "%d walks, the longest of %.1f m" % [walked, furthest])
-	# The old pavement ends beside the lane in a kerb of 23 cm.
 	check(steepest < 0.25, "a walker goes up or down by %.2f m at once %s" % [steepest, worst])
 	print("afoot: ", walked, " walks, largest step ", snappedf(steepest, 0.001))
 
@@ -135,22 +134,22 @@ func _others(g):
 	g.flow.density = 2
 	g.flow.place(g)
 	var a: Dictionary = g.flow.actors[0]
-	a.merge({"s": 17527.0, "lane": -10.5, "goal": -10.5, "dir": -1, "v": 0.0}, true)
+	a.merge({"s": 17527.0, "lane": -18.0, "goal": -18.0, "dir": -1, "v": 0.0}, true)
 	g.traffic[0].transform = g.flow.pose(g, a)
-	check(absf(g.traffic[0].position.y - road.car_y(g.traffic[0].position)) < 0.001 and g.traffic[0].position.y < -0.02, "another car stands on the ground")
+	check(absf(g.traffic[0].position.y - road.car_y(g.traffic[0].position)) < 0.001 and g.traffic[0].position.y > 0.1, "another car stands on the ground")
 	g.traffic[0].position.y = 1.0
 	g.flow.settle(g, a)
-	check(g.traffic[0].position.y < 0.0, "and stays on it when it is pushed")
+	check(g.traffic[0].position.y > 0.1 and g.traffic[0].position.y < 0.3, "and stays on it when it is pushed")
 
 
-# A trip from before there was a car park: car and driver on the sand, at the height of the road.
+# A trip from before there was a car park: car and driver where it is now, at the height of the road.
 func _older(g):
 	g.preset(3)
 	g.driving = false
-	g.car.transform = road.pose(17517.0, -7.9, 1)
-	g.station = 17517.0
-	g.feet = road.pose(17517.0, -11.0, 1).origin
-	g.foot_s = 17517.0
+	g.car.transform = road.pose(17527.0, -18.0, 1)
+	g.station = 17527.0
+	g.feet = road.pose(17527.0, -14.6, 1).origin
+	g.foot_s = 17527.0
 	g.save_base = "user://car_park_test"
 	var filming: bool = g.capture
 	g.capture = false
@@ -158,7 +157,7 @@ func _older(g):
 	check(g.load_trip(), "and read")
 	g.capture = filming
 	DirAccess.remove_absolute(g.save_base + ".manual")
-	check(g.car.position.y < -0.03 and absf(g.car.position.y - road.car_y(g.car.position)) < 0.001, "its car is at %.3f" % g.car.position.y)
+	check(g.car.position.y > 0.1 and absf(g.car.position.y - road.car_y(g.car.position)) < 0.001, "its car is at %.3f" % g.car.position.y)
 	check(absf(g.feet.y - road.floor_y(g.feet, g.foot_s)) < 0.001, "its driver at %.3f" % g.feet.y)
 
 
@@ -176,7 +175,7 @@ func _drive(g) -> float:
 	g.speed = 0.0
 	var leg := 0
 	var most := 0.0
-	var deepest := 0.0
+	var highest := 0.0
 	var steepest := 0.0
 	var before := 0.0
 	var stuck := 0.0
@@ -195,15 +194,15 @@ func _drive(g) -> float:
 		g.step(1.0 / 60.0, 0.6 if g.speed < 5.0 else -0.1, clampf(-off * 3.0, -1.0, 1.0))
 		if g.speed < 0.2 and tick > 60: stuck += 1.0 / 60.0
 		most = maxf(most, g.speed)
-		deepest = minf(deepest, g.car.position.y)
+		highest = maxf(highest, g.car.position.y)
 		steepest = maxf(steepest, absf(g.car.position.y - before))
 		before = g.car.position.y
 	check(leg == path.size() - 2, "the car came through, it is on leg %d at %v" % [leg, g.car.position])
 	check(stuck < 0.5, "nothing held it, %.1f s" % stuck)
-	check(deepest < -0.2, "it went down into the car park, to %.2f" % deepest)
+	check(highest > 0.12 and highest < 0.3, "it went up into the car park, to %.2f" % highest)
 	check(steepest < 0.05, "no step is higher than %.3f m in a frame" % steepest)
 	check(absf(g.car.position.y) < 0.02, "and is back on the road at %.2f" % g.car.position.y)
-	print("height ", snappedf(deepest, 0.01), ", largest step ", snappedf(steepest, 0.001))
+	print("height ", snappedf(highest, 0.01), ", largest step ", snappedf(steepest, 0.001))
 	return most
 
 
