@@ -184,7 +184,7 @@ distance was a fog that the ground part had added by itself. A grey card of 18 %
 
 ## The showcase, decided by the owner on 23 December 2026
 
-One polished drive for a proposal to VinFast and Vingroup: the VF 7 from the Sapphire towers past TechnoPark to the salt lagoon, by day and at night with the lights on. Whatever is seen on it comes first.
+One polished drive: the VF 7 from the Sapphire towers past TechnoPark to the salt lagoon, by day and at night with the lights on. Whatever is seen on it comes first.
 The rest of the electric fleet, scooters included, goes on beside it. No petrol cars.
 
 ## Wanted later: any vehicle in the player's own colours and artwork
