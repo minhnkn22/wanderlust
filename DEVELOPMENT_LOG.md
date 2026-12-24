@@ -15,6 +15,8 @@ An independent review of the engine's half found 15 faults, all real: getting ou
 
 The ground has a height every 2 m instead of 4: cliffs and road cuts are crisper, for one to three milliseconds a frame and 25 MB more in Git.
 
+The browser game's tests failed with the place beside it. Vite reads every page in the repository for its libraries, stumbled over the engine's stream page, and then reloaded the game in the middle of a test. It now leaves places and the native game out.
+
 Not done: parked cars and people in the turn-outs. A plain question left open is which plants really stand where.
 
 ## Real sand and beach plants · 24 December 2026

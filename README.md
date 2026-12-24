@@ -497,6 +497,8 @@ python3 art/driver.py
 npm run dev
 ```
 
+The browser game does not look into `places/` or `godot/`, which are Godot projects with pages of their own. `vite.config.js` keeps them out.
+
 Run `npm run build` for a static site in dist and a self-contained dist/Wanderlust.html. Use this command for releases. It stages the game and keeps one distinct offline rollback at `dist/Wanderlust-previous.html` after the first update. A bare Vite build skips retention. Open the rollback file separately to play the previous version. It contains no player save data. The build removes obsolete hashed JS and CSS entry files after checking HTML references. Reports and source packs have their own lifetimes. The latter embeds textures, fonts and map data. DATA.md covers asset licenses, map sources and optional data refresh.
 
 Run `npm test` with Chromium. Set CHROMIUM_PATH or use `npx playwright install chromium`. Tests advance a fixed simulation clock, render selected scenes and exercise both California and the original endless mode. The test suite includes acceleration, lane changes, a stationary vehicle collision, pedestrian yielding, rental pickup and return, shopping, seated drinks, cabin actions, screen and floating window transitions, bookmarks, a mocked YouTube iframe and a highway round trip with simulated service stops. Run `npm run lab:stops` for the live walking, charging, shopping, caffeine, exhaustion and motel scenarios. `node lab/vault.mjs` runs the contact and movement checks. `npm run lab:vehicle` includes the café walk, driver door, reverse, mirror and rain replay. It does not test live video delivery. These are behavior tests. Measure rendering performance on your target laptop before tuning draw distance or quality.

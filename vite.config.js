@@ -10,6 +10,9 @@ const reviews = new Map([
   ['/coverage.json', 'lab/benchmarks/gallery.mjs'],
 ])
 export default {
+  // Places and the native game carry pages of their own, which are none of this one's.
+  optimizeDeps: { entries: ['**/*.html', '!places/**', '!godot/**', '!dist/**'] },
+  server: { watch: { ignored: ['**/places/**', '**/godot/**'] } },
   build: { emptyOutDir: process.env.KEEP_REPORTS !== '1' },
   plugins: [
     {
