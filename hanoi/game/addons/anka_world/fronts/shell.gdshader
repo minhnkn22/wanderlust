@@ -85,6 +85,7 @@ void fragment() {
 		if (below < 0.0) { slot = 2; inside = false; relief = 1.0; }
 		else under = max(under, step(below, cor2.y * clamp(fall, 0.0, 3.0)) * step(0.0, sun.z));
 	}
+	if (cor.x < 0.0) cor.x += h;
 	if (cor.y > 0.0) {
 		if (p.y > cor.x && p.y < cor.x + cor.y) { slot = int(texelFetch(anka_front_kinds, ivec2(20, v_what.y), 0).x + 0.5); inside = false; relief = 1.0; }
 		else if (p.y < cor.x) under = max(under, step(cor.x - p.y, cor.z * clamp(fall, 0.0, 3.0)) * step(0.0, sun.z));
@@ -128,11 +129,11 @@ void fragment() {
 				if (back == 0) {
 					vec4 tint = texelFetch(anka_front_paint, ivec2(10, palette), 0), bars = texelFetch(anka_front_paint, ivec2(3, palette), 0);
 					bool dark = t[7].x > 0.0 && b.y < s + t[7].x;
-					float share = anka_front_lit * t[6].z * texelFetch(anka_front_paint, ivec2(15, palette), 0).r * anka_floor_in(v_along);
+					float share = anka_front_lit * t[6].z * texelFetch(anka_front_paint, ivec2(15, palette), 0).r * anka_floor_in(v_along - p + vec2(w, h) * 0.5);
 					vec3 room = t[4].w > 7.0 ? anka_shop(b, d, vec3(w, h, t[4].w), seed, share, t[9].w, pixel) : anka_room(b, d, vec3(w, h, t[4].w), seed, share);
 					glass = true;
 					float mirror;
-					vec3 street = anka_pane(d, vec2(v_along.x, world.y - (anka_field_far_frame.z > 0.0 ? anka_field(world).w : 0.0)), tint.a, seed, mirror);
+					vec3 street = anka_pane(d, vec2(v_along.x, world.y - (anka_field_far_frame.z > 0.0 ? anka_field(world).w : 0.0)), tint.a, seed, anka_front_afar > 0.0 ? anka_lamplight(world, CAMERA_POSITION_WORLD) : vec3(0.0), mirror);
 					color = mix(vec3(mirror), bars.rgb, frame);
 					metal = 1.0 - frame;
 					glow = (dark ? anka_front_outside * tint.rgb * 0.03 : room * anka_through(tint)) * (1.0 - frame) + street * (1.0 - frame);
@@ -231,7 +232,7 @@ void fragment() {
 		v_sunny = mix(v_sunny, 1.0 - 0.4 * hole, far);
 		if (anka_front_afar > 0.0 && back == 0) {
 			vec4 tint = texelFetch(anka_front_paint, ivec2(10, palette), 0);
-			float share = anka_front_lit * t[6].z * texelFetch(anka_front_paint, ivec2(15, palette), 0).r * anka_floor_in(v_along);
+			float share = anka_front_lit * t[6].z * texelFetch(anka_front_paint, ivec2(15, palette), 0).r * anka_floor_in(v_along - p + vec2(w, h) * 0.5);
 			glow = mix(glow, anka_cell_glow(vec2(w, h), hole * pane, seed, share, pixel) * anka_through(tint), far);
 		}
 	}

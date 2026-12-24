@@ -454,7 +454,11 @@
   "ride-vinfast_klara_s": "../../game/assets/bikes/vinfast_klara_s/sheet.json#rider",
   "pillion-vinfast_klara_s": "../../game/assets/bikes/vinfast_klara_s/sheet.json#pillion",
   "ride-vinfast_evo_grand": "../../game/assets/bikes/vinfast_evo_grand/sheet.json#rider",
-  "pillion-vinfast_evo_grand": "../../game/assets/bikes/vinfast_evo_grand/sheet.json#pillion"
+  "pillion-vinfast_evo_grand": "../../game/assets/bikes/vinfast_evo_grand/sheet.json#pillion",
+  "ride-vinfast_theon_s": "../../game/assets/bikes/vinfast_theon_s/sheet.json#rider",
+  "pillion-vinfast_theon_s": "../../game/assets/bikes/vinfast_theon_s/sheet.json#pillion",
+  "ride-vinfast_vento_s": "../../game/assets/bikes/vinfast_vento_s/sheet.json#rider",
+  "pillion-vinfast_vento_s": "../../game/assets/bikes/vinfast_vento_s/sheet.json#pillion"
  },
  "people": [
   {

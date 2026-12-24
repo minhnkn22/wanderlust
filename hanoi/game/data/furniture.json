@@ -30,7 +30,25 @@
     "every": 26,
     "sides": 1
    },
-   "from": "Newone - VinBus 02, 03 (2021): two-armed lamps in the median about 32 m apart. lightaz.com, TechnoPark from the avenue, and Newone - VinBus Depot VOP: one curved arm at the kerb"
+   "from": "Newone - VinBus 02, 03 (2021): two-armed lamps in the median about 32 m apart. lightaz.com, TechnoPark from the avenue, and Newone - VinBus Depot VOP: one curved arm at the kerb",
+   "rows": [
+    {
+     "kind": "lamp",
+     "line": [
+      [
+       1106.0,
+       54.2
+      ],
+      [
+       1212.0,
+       114.8
+      ]
+     ],
+     "every": 25.0,
+     "off": 0,
+     "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02 to 04: tall lamps stand along the bay before the mall. How far apart: estimate"
+    }
+   ]
   },
   "bench_every": 38,
   "planters": 90,

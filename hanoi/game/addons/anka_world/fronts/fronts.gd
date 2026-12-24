@@ -12,6 +12,7 @@ extends Node3D
 ## within `near` metres across the ground, as cells of real geometry. The same record makes both, and the shaders agree
 ## strip by strip about which of them is drawn, so nothing overlaps and nothing is missing.
 
+const Pictures := preload("../pictures.gd")
 const Cells := preload("cells.gd")
 const Boards := preload("boards.gd")
 ## How warm the lamps over each trade are, 1 as candles and 0 as daylight.
@@ -58,6 +59,8 @@ var _shaded := Vector3.INF
 var tall := 24.0
 # Whether houses throw the shadows of boxes, and what is added to the number of a mesh for cells so high up that only the box throws one.
 var _boxed := false
+var _walls := PackedFloat32Array()
+var _boxes: Array[MeshInstance3D] = []
 const HIGH := 100000
 var _grid := {}
 var _strips: Array[MultiMeshInstance3D] = []
@@ -92,6 +95,7 @@ func setup(styles: Dictionary, folder: String, scans: RefCounted = null) -> bool
 	_worn = shared[0]
 	_kinds = shared[1]
 	_far(FileAccess.get_file_as_bytes(folder.path_join("roofs.bin")).to_float32_array())
+	_walls = FileAccess.get_file_as_bytes(folder.path_join("boxes.bin")).to_float32_array() if FileAccess.file_exists(folder.path_join("boxes.bin")) else PackedFloat32Array()
 	return true
 
 
@@ -166,25 +170,26 @@ func signs(words: Array, faces := {}, tones := []) -> void:
 
 ## What shops sell: pictures of shelves and of what stands at the front, by trade, from recipes/goods. Before signs().
 func goods(folder: String) -> void:
-	var walls: Array[Image] = []
-	var stands: Array[Image] = []
+	var walls := []
+	var stands := []
 	_trades = PackedStringArray()
 	if not DirAccess.dir_exists_absolute(folder): return
 	for file in DirAccess.get_files_at(folder):
 		if not file.ends_with(".shelves.bin"): continue
 		var name := file.trim_suffix(".shelves.bin")
-		var pair: Array[Image] = [Image.new(), Image.new()]
-		if pair[0].load_webp_from_buffer(FileAccess.get_file_as_bytes(folder.path_join(file))) != OK or pair[1].load_webp_from_buffer(FileAccess.get_file_as_bytes(folder.path_join(name + ".stand.bin"))) != OK: continue
-		pair[0].convert(Image.FORMAT_RGB8)
-		pair[1].convert(Image.FORMAT_RGBA8)
-		for one in pair: one.generate_mipmaps()
-		walls.append(pair[0])
-		stands.append(pair[1])
+		if not FileAccess.file_exists(folder.path_join(name + ".stand.bin")): continue
+		walls.append(folder.path_join(file))
+		stands.append(folder.path_join(name + ".stand.bin"))
 		_trades.append(name)
 	if walls.is_empty(): return
-	for pair in [["anka_front_goods", walls], ["anka_front_stands", stands]]:
-		var layers := Texture2DArray.new()
-		if layers.create_from_images(pair[1]) == OK: tell(pair[0], layers)
+	for pair in [["anka_front_goods", walls, Image.FORMAT_RGB8], ["anka_front_stands", stands, Image.FORMAT_RGBA8]]:
+		var layers := Pictures.layers(pair[1], func(): return pair[1].map(func(path):
+			var image := Image.new()
+			image.load_webp_from_buffer(FileAccess.get_file_as_bytes(path))
+			image.convert(pair[2])
+			image.generate_mipmaps()
+			return image))
+		if layers: tell(pair[0], layers)
 	tell("anka_front_goods_kinds", float(walls.size()))
 	var eats := 0
 	var warm := PackedFloat32Array()
@@ -243,18 +248,14 @@ func _tables(styles: Dictionary, scans: RefCounted) -> void:
 	tell("anka_front_kinds", ImageTexture.create_from_image(table))
 	var skins := PackedVector4Array()
 	var means := PackedVector4Array()
-	var colors: Array[Image] = []
-	var reliefs: Array[Image] = []
+	var scanned := []
 	for key in names:
 		var skin: Dictionary = styles.skins[key]
 		var layer := -1.0
 		if skin.has("scan") and scans:
-			var color := _picture(scans, skin.scan, "diff")
-			var relief := _picture(scans, skin.scan, "nor_gl")
-			if color and relief:
-				layer = colors.size()
-				colors.append(color)
-				reliefs.append(relief)
+			if scans.has(skin.scan) if scans.has_method("has") else _picture(scans, skin.scan, "diff") and _picture(scans, skin.scan, "nor_gl"):
+				layer = scanned.size()
+				scanned.append(skin.scan)
 		skins.append(Vector4(skin.get("metres", 1.0), skin.get("rough", 0.8), skin.get("metal", 0.0), skin.get("own", 0.0)))
 		var mean: Array = skin.get("mean", [1.0, 1.0, 1.0])
 		means.append(Vector4(mean[0], mean[1], mean[2], layer))
@@ -263,10 +264,16 @@ func _tables(styles: Dictionary, scans: RefCounted) -> void:
 	tell("anka_front_true", bool(styles.get("true_colour", false)))
 	tell("anka_front_skins", skins)
 	tell("anka_front_means", means)
-	if colors.size():
-		for pair in [["anka_front_skin", colors], ["anka_front_relief", reliefs]]:
-			var layers := Texture2DArray.new()
-			if layers.create_from_images(pair[1]) == OK: tell(pair[0], layers)
+	for part in {"diff": "anka_front_skin", "nor_gl": "anka_front_relief"} if scanned else {}:
+		var read := func(): return scanned.map(func(name): return _picture(scans, name, part))
+		# Those that lie in files of their own can be packed beforehand. Others came through the importer, which has a form of its own for them.
+		var layers := Pictures.layers(scanned.map(func(name): return scans.file(name, part)), read) if scans.has_method("file") else null
+		if layers == null:
+			layers = Texture2DArray.new()
+			var images: Array[Image] = []
+			images.assign(read.call())
+			if layers.create_from_images(images) != OK: continue
+		tell({"diff": "anka_front_skin", "nor_gl": "anka_front_relief"}[part], layers)
 
 
 func _picture(scans: RefCounted, name: String, part: String) -> Image:
@@ -353,9 +360,12 @@ func _far(flats: PackedFloat32Array) -> void:
 	counted.tiles = tiles.size()
 
 
-## Far houses throw the shadows of plain boxes, one quad for each wall, in place of one for each strip of windows: a tower has thousands of those. `outlines` is what
-## streets/footing.gd has of them. Set `shade` first: nearer than that nothing changes.
-func boxes(outlines: PackedFloat32Array, foot := -0.5) -> void:
+## Far houses throw the shadows of plain boxes, one quad for each wall, in place of one for each strip of windows: a tower has thousands of those. The walls come with the records, as high
+## as they were built. Only records from before that need `outlines`, which streets/footing.gd has. Set `shade` first: nearer than that nothing changes.
+func boxes(outlines := PackedFloat32Array(), foot := -0.5) -> void:
+	# As high as they are drawn, which a place may know better than its map. Records from before that have the walls of the town alone.
+	var row_ := 5 if _walls.is_empty() else 6
+	if _walls: outlines = _walls
 	_shadow_box.shader = load(HERE + "box.gdshader")
 	_shadow_box.set_shader_parameter("anka_front_shade", shade)
 	_more.append(_shadow_box)
@@ -369,7 +379,8 @@ func boxes(outlines: PackedFloat32Array, foot := -0.5) -> void:
 			for z in range(floori(row.low[2] / 64.0), floori(row.high[2] / 64.0) + 1):
 				if not _grid.has(Vector2i(x, z)): _grid[Vector2i(x, z)] = []
 				_grid[Vector2i(x, z)].append(row)
-	for i in range(0, outlines.size(), 5):
+	for i in range(0, outlines.size(), row_):
+		var under: float = foot if row_ == 5 else outlines[i + 5]
 		var a := Vector2(outlines[i], outlines[i + 1])
 		var b := Vector2(outlines[i + 2], outlines[i + 3])
 		var middle := (a + b) * 0.5
@@ -380,7 +391,7 @@ func boxes(outlines: PackedFloat32Array, foot := -0.5) -> void:
 		var way := (b - a).normalized() * 0.5
 		var in_ := Vector2(-way.y, way.x)
 		var first: int = part[0].size()
-		part[0].append_array([Vector3(a.x + in_.x, foot, a.y + in_.y), Vector3(b.x + in_.x, foot, b.y + in_.y), Vector3(b.x + in_.x, outlines[i + 4], b.y + in_.y), Vector3(a.x + in_.x, outlines[i + 4], a.y + in_.y)])
+		part[0].append_array([Vector3(a.x + in_.x, under, a.y + in_.y), Vector3(b.x + in_.x, under, b.y + in_.y), Vector3(b.x + in_.x, outlines[i + 4], b.y + in_.y), Vector3(a.x + in_.x, outlines[i + 4], a.y + in_.y)])
 		# Over that height the cells of a wall leave it to the box, even near by. Where two sections meet on a slope the lower one counts, for a gap would let the sun through.
 		var over := INF
 		for row in _sections_at(a, b) if outlines[i + 4] > lowest + tall else []:
@@ -399,7 +410,7 @@ func boxes(outlines: PackedFloat32Array, foot := -0.5) -> void:
 		var mesh := ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		var node := MeshInstance3D.new()
-		node.name = "boxes"
+		_boxes.append(node)
 		node.mesh = mesh
 		node.material_override = _shadow_box
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY

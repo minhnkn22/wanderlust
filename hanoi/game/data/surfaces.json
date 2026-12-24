@@ -185,14 +185,14 @@
    "scan": "asphalt",
    "metres": 2.1,
    "low": [
-    0.29,
-    0.288,
-    0.285
+    0.262,
+    0.258,
+    0.25
    ],
    "high": [
-    0.475,
-    0.47,
-    0.46
+    0.425,
+    0.418,
+    0.402
    ],
    "rough": [
     0.78,
@@ -201,7 +201,9 @@
    "patches": 0.09,
    "relief": 0.8,
    "street": true,
-   "from": "Newone - VinBus 10, 12 and Depot VOP: 0.25 beside a white wall of 0.75, about 0.135 after allowing for the brighter light on level ground"
+   "from": "Newone - VinBus 10, 12 and Depot VOP: 0.25 beside a white wall of 0.75, about 0.135 after allowing for the brighter light on level ground. Again on 24 December 2026 with Newone - first blue VinFast VF 9 Plus 6 seats 03 from its solved camera: 0.21 where slabs beside it have 0.34, a fine even grain",
+   "grain": 0.75,
+   "contrast": 1.0
   },
   "pavement": {
    "scan": "concrete",

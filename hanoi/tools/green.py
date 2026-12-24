@@ -373,7 +373,8 @@ class Green:
                 if "junction" in lane or lane["kind"] != place["along"]: continue
                 line = LineString(np.array(lane["points"]).reshape(-1, 3)[:, [0, 2]])
                 if not line.intersects(zone): continue
-                for k, s in enumerate(np.arange(8.5, line.length - 8, 1.0)):
+                # Two pieces to the metre, so that colours lie mixed and not in blocks.
+                for s in np.arange(8.5, line.length - 8, 0.5):
                     a, b = line.interpolate(s - 0.25), line.interpolate(s + 0.25)
                     way = np.array([b.x - a.x, b.y - a.y]) / 0.5
                     right = np.array([-way[1], way[0]])
@@ -384,9 +385,8 @@ class Green:
                     if (zone.centroid.x - m[0]) * right[0] + (zone.centroid.y - m[1]) * right[1] < 0: continue
                     for row in place["rows"]:
                         q = edge + right * row["off"]
-                        # Colours in drifts of two metres.
-                        kind = row["plants"][(k // 2) % len(row["plants"])]
-                        self.rows.setdefault(kind, []).append((*q[:1], L.plan["kerb"], q[1], -math.atan2(way[1], way[0]), self.dice.uniform(0.92, 1.08)))
+                        kind = str(self.dice.choice(row["plants"]))
+                        self.rows.setdefault(kind, []).append((*q[:1], L.plan["kerb"], q[1], -math.atan2(way[1], way[0]), self.dice.uniform(0.62, 0.95)))
 
     def hedges(self):
         """Clipped hedges along both edges of the strips between carriageways, as pieces one metre long, and round shrubs between the palms."""
@@ -404,6 +404,8 @@ class Green:
                 # Open where the strip ends: cars turn and people cross there.
                 if ok and self.off_road[j, i] < rule["inside"] + 0.6 and self.estate.contains(Point(m.x, m.y)) and s % rule["every"] < rule["run"]:
                     rows.append((m.x, L.plan["kerb"] if L.raised[j, i] else 0.0, m.y, -math.atan2(b.y - a.y, b.x - a.x), self.dice.uniform(0.94, 1.06)))
+                    # A clipped round bush ends each length, not a cut face.
+                    if s % rule["every"] < 1.0 or s % rule["every"] >= rule["run"] - 1.0: self.rows.setdefault("ball", []).append((*rows[-1][:3], self.dice.uniform(0, 6.28), rule["end"]))
         # None in a yard that is paved whole, or where a photograph shows open grass.
         rows = [r for r in rows if all(math.hypot(r[0] - x, r[2] - z) > far for x, z, far in rule["none"]["spots"])]
         yards = [s for _, t, s in L.map.areas(["landuse"]) if t.get("name") in RULES["paved"]["areas"]]

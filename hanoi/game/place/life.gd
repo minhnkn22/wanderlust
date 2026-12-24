@@ -38,6 +38,7 @@ var _guests := []
 var _asked := Vector3.INF
 var _scooters: Array = []
 var _drawn := true
+var _settled := 0
 
 
 func setup(place) -> void:
@@ -184,6 +185,17 @@ func _bikes() -> Array:
 
 func in_the_way() -> Array:
 	return strollers.on_the_road()
+
+
+# For a picture, what near cars mirror is taken once more when the light has settled: driving.gd does the same for the player's.
+func lit(sun_height: float) -> void:
+	if not main.capturing: return
+	_settled += 1
+	if _settled != 3: return
+	for car in fleet.cars.values(): if is_instance_valid(car) and car.probe: car.probe.sync(sun_height, true)
+
+
+func view(_row: Dictionary) -> void: _settled = 0
 
 
 ## The simulation without its picture.

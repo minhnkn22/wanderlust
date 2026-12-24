@@ -19,9 +19,10 @@ if [ ! -f game/data/finish/finish.json ]; then
   sh tools/all.sh
 fi
 [ -d game/.godot ] || "$GODOT" --headless --path game --import >/dev/null 2>&1 || :
-# Pictures as the graphics card likes them, a quarter of the memory. Only what is new, the first time some minutes.
-if [ -f atum/tools/play/packed.py ]; then
-  "$PYTHON" atum/tools/play/packed.py game || "$GODOT" --headless --path game --script "$PWD/atum/tools/play/pack.gd"
+# Pictures as the graphics card likes them: a quarter of their memory. Once, some minutes. After that only what is new.
+pack() { echo "Packing the pictures for the graphics card, once, about ten minutes"; "$GODOT" --headless --path game --script "$PWD/atum/tools/play/pack.gd"; }
+if [ -f atum/tools/play/packed.py ]; then "$PYTHON" atum/tools/play/packed.py game || pack
+elif [ ! -d game/data/pictures ]; then pack
 fi
 case "${1:-middle}" in
   numbers)

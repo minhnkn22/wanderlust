@@ -15,7 +15,7 @@ One command, in this folder, with `brew install --cask godot` and `brew install 
 sh tools/try.sh
 ```
 
-The first time it makes the place, about ten minutes. Then the VF 7 stands near the Sapphire towers. It begins with the **middle** quality, which is meant for an M2. `sh tools/try.sh full` and `sh tools/try.sh cheap` are the others.
+The first time it makes the place, about ten minutes, and packs its pictures for the graphics card, about ten more. We measured both on a busy server, not on a Mac. Then the VF 7 stands near the Sapphire towers. It begins with the **middle** quality, which is meant for an M2. `sh tools/try.sh full` and `sh tools/try.sh cheap` are the others.
 
 1. **F** gets in, **G** lets the car drive by itself, **T** chooses where to: the salt lagoon is the whole showcase. **C** changes the camera, **Shift L** makes it an hour later, **?** shows every key.
 2. **I** shows numbers in the top left corner. The first is pictures a second, over the last second. 60 is as smooth as this screen gets, 30 is good for a slow drive, under 25 one feels it. "Slowest" is the longest single picture: over

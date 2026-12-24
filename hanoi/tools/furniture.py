@@ -104,6 +104,16 @@ class Furniture(Green):
                     q, way, right = spot
                     if self.put(rule["kind"], *q, facing(-right), 1.7): break
 
+    def lamp_rows(self):
+        """Lamps along a line of their own, where a photograph shows them and no lane runs beside. They light the side to the right of the line."""
+        for row in R["lamps"].get("rows", []):
+            line = LineString(row["line"])
+            for s in np.arange(row["every"] / 2, line.length, row["every"]):
+                p, q = line.interpolate(s), line.interpolate(s + 0.1)
+                way = np.array([q.x - p.x, q.y - p.y]) / 0.1
+                for shift in (0, 1.5, -1.5, 3.0):
+                    if self.put(row["kind"], *(np.array([p.x, p.y]) + way * shift), facing(np.array([-way[1], way[0]])), 1.2): break
+
     def median_lamps(self):
         """Lamps with two arms down the strip between two carriageways."""
         for lane, line in self.lines:
@@ -542,6 +552,7 @@ def main():
     f.orders()
     f.median_lamps()
     f.lamps()
+    f.lamp_rows()
     f.seats(bare)
     f.path_lamps()
     f.squares()

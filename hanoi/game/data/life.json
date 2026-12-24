@@ -20,7 +20,7 @@
     {"model": "vinfast_vf3", "share": 7}, {"model": "vinfast_vf5", "share": 7}, {"model": "vinfast_vf6", "share": 5}, {"model": "vinfast_vf7", "share": 3},
     {"model": "vinfast_vf8", "share": 4}, {"model": "vinfast_vf9", "share": 2}, {"model": "vinfast_vfe34", "share": 3},
     {"model": "volvo_s90", "share": 1.0}, {"model": "defender_110", "share": 0.8}, {"model": "wrangler_jk", "share": 0.8},
-    {"model": "vinfast_herio", "share": 7, "use": "taxi"}, {"model": "vinfast_vfe34_taxi", "share": 3, "use": "taxi"}, {"model": "vinfast_limo_taxi", "share": 3, "use": "taxi"}, {"model": "vinfast_minio_taxi", "share": 1.5, "use": "taxi"}, {"model": "vinfast_limo", "share": 2}, {"model": "vinfast_minio", "share": 1.5}],
+    {"model": "vinfast_herio", "share": 7, "use": "taxi"}, {"model": "vinfast_vfe34_taxi", "share": 3, "use": "taxi"}, {"model": "vinfast_limo_taxi", "share": 3, "use": "taxi"}, {"model": "vinfast_minio_taxi", "share": 1.5, "use": "taxi"}, {"model": "vinfast_limo", "share": 2}, {"model": "vinfast_minio", "share": 1.5}, {"model": "vinfast_ecvan", "share": 2}],
   "taxi": {"from": "Xanh SM, now Green SM: cyan is published, this shade of it is a guess until it is measured in a photograph"},
   "bus": {
     "model": "vinfast_vinbus", "as": "bus", "route": "routes/ocp1.bin", "route_from": "Newone - VinBus 01 to 18: OCP1 OCEAN PARK 01 in points of light. Drawn anew with tools/vehicles/shows.py of Atum World", "plate": "trade", "count": 5, "stands": 14, "within": 26.0, "paint": {"pigment": "#7fcf3f", "metal": 0.0, "flake": 0.0},
