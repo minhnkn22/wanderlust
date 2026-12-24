@@ -13,7 +13,7 @@ from shapely.strtree import STRtree
 
 HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE / "atum"))
-from tools.streets.raster import heights
+from tools.streets.raster import HUT, heights
 from tools.streets.town import Map
 
 MAP = HERE / "sources/ocean-park"
@@ -75,6 +75,14 @@ def main():
         tags[name]["width:from"] = "research/ground.json, estimated from measured spacing"
         count["streets"] += 1
     tree = STRtree([s[0] for s in streets])
+    keys, shapes = zip(*((n, s) for n, _, s in town.areas(["building"]) if n not in REMOVE))
+    houses = STRtree(shapes)
+
+    def piece(name, shape):
+        """A machine cuts a row of houses into pieces: one as wide as a house, wall to wall with another, is a house. Guards' rooms, kiosks and transformers are not."""
+        a, b, c = (shapely.Point(p) for p in shapely.minimum_rotated_rectangle(shape).exterior.coords[:3])
+        return shape.area >= 40 and min(a.distance(b), b.distance(c)) >= 4.5 and any(keys[j] != name and shapes[j].area >= 40 for j in houses.query(shape, "dwithin", 0.6))
+
     for name, t, shape in town.areas(["building"]):
         called = t.get("name", "")
         if name in REMOVE: continue
@@ -83,6 +91,9 @@ def main():
         elif any(called.startswith(k) for k in LEVELS):
             tags[name] = {"building:levels": str(LEVELS.get(called) or next(v for k, v in LEVELS.items() if called.startswith(k))), "height:from": "published"}
             count["towers"] += 1
+        elif shape.area < 60 and estate.covers(shape.centroid) and not piece(name, shape):
+            tags[name] = {"height": str(HUT), "height:from": "estimate", "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"}
+            count["huts"] += 1
         elif shape.area < 420 and estate.covers(shape.centroid):
             near = min((streets[k] for k in tree.query(shape.centroid, "dwithin", 60)), key=lambda s: s[0].distance(shape), default=None)
             quarter = next((q for q in QUARTERS if near and q in near[1]), None)

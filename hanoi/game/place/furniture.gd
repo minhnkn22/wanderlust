@@ -27,6 +27,15 @@ func setup(main) -> void:
 		for row in plan.set[kind]: poses.append(pose(row))
 		var mesh := make(kind)
 		if mesh: spread(mesh, poses, ware, book.seen.get(kind, 250.0), kind)
+		var style: Dictionary = book.styles.get(kind, {})
+		if style.get("mesh", false):
+			var wire := ShaderMaterial.new()
+			wire.shader = preload("res://addons/anka_world/roadside/mesh_fence.gdshader")
+			wire.set_shader_parameter("tone", Color(style.tone))
+			spread(Kit.pane(style.long, style.high - 0.1, 0.08), poses, wire, book.seen.get(kind, 250.0), kind + " mesh", false)
+	for row in plan.get("roofs", []):
+		var one: Array[Transform3D] = [Transform3D(Basis(Vector3.UP, row.turn), Vector3(row.at[0], 0, row.at[1]))]
+		spread(Kit.open_roof(book.styles.get("open_roof", {}).merged(row, true)), one, ware, 900.0, "open roof")
 	signs(plan)
 	var glass := StandardMaterial3D.new()
 	glass.albedo_color = Color(0.55, 0.65, 0.66, 0.25)

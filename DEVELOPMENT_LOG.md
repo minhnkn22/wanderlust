@@ -1,4 +1,13 @@
 # Wanderlust development log
+## The whole VinFast fleet in Hanoi, and what was missing there · 24 December 2026
+
+[Hanoi](hanoi/STATE.md) stands on Atum World 8fbfe72. The player drives the VF 7 with its cabin; seven VinFast cars, two taxis and a scooter share the streets. All six checks pass.
+
+- The Senique, Masteri Lakeside and Lumière stand as the building sites that they are, from dated reports and Sentinel-2 scenes of October and November 2026. The hospital was never begun: its plot is bare earth.
+- 388 huts of the estate were drawn up to 25 m high, mostly by a rule of our own that called a guess published. They are 3 m now, and the general rule against it is in Atum World.
+- The bus depot has its open roofs, fence and buses. San Hô counts 140 villas against 142 published.
+- Guesses: cranes, nets, how far each front is finished, how many buses stand there.
+
 ## Hanoi beside photographs, on the shared engine · 24 December 2026
 
 [Hanoi](hanoi/STATE.md), the second place, stands on Atum World 7955358 with the first real VinFast vehicles in its traffic: VF 3, VF 6, VF 8 and the Evo200 scooter. Malibu was not touched.

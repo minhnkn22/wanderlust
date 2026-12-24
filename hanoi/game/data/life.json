@@ -10,7 +10,7 @@
   "models": {
     "about": "length, width, height, wheelbase in metres. Published by VinFast as generally known, to be checked against each car's own README. Until a folder is there, the fallback is drawn at these sizes.",
     "vinfast_vf3": [3.19, 1.679, 1.652, 2.075], "vinfast_vf5": [3.967, 1.723, 1.578, 2.514], "vinfast_vf6": [4.238, 1.82, 1.594, 2.73], "vinfast_vf7": [4.545, 1.89, 1.636, 2.84],
-    "vinfast_vf8": [4.75, 1.934, 1.667, 2.95], "vinfast_vf9": [5.118, 2.0, 1.696, 3.15], "vinfast_vfe34": [4.3, 1.768, 1.615, 2.611], "vinfast_limo": [4.74, 1.872, 1.728, 2.84],
+    "vinfast_vf8": [4.75, 1.934, 1.667, 2.95], "vinfast_vf9": [5.118, 2.0, 1.696, 3.15], "vinfast_vfe34": [4.3, 1.768, 1.615, 2.611], "vinfast_vfe34_taxi": [4.3, 1.768, 1.615, 2.611], "vinfast_herio": [3.967, 1.723, 1.578, 2.514], "vinfast_limo": [4.74, 1.872, 1.728, 2.84],
     "vinfast_minio": [3.09, 1.496, 1.625, 2.065], "vinfast_ecvan": [3.767, 1.68, 1.79, 2.52], "vinfast_vinbus": [8.99, 2.47, 3.25, 4.8]},
   "moving": [
     {"model": "bike", "share": 50, "as": "motorcycle"},
@@ -18,12 +18,12 @@
     {"model": "vinfast_vf8", "share": 4}, {"model": "vinfast_vf9", "share": 2}, {"model": "vinfast_vfe34", "share": 3}, {"model": "vinfast_limo", "share": 2},
     {"model": "vinfast_minio", "share": 1}, {"model": "vinfast_ecvan", "share": 2, "plate": "trade"},
     {"model": "volvo_s90", "share": 1.5}, {"model": "defender_110", "share": 0.7}, {"model": "wrangler_jk", "share": 0.7},
-    {"model": "vinfast_vf5", "share": 7, "use": "taxi", "paint": {"pigment": "#12b5b0", "metal": 0.05, "flake": 0.25}}, {"model": "vinfast_vfe34", "share": 3, "use": "taxi", "paint": {"pigment": "#12b5b0", "metal": 0.05, "flake": 0.25}}, {"model": "vinfast_limo", "share": 3, "use": "taxi", "paint": {"pigment": "#12b5b0", "metal": 0.05, "flake": 0.25}}, {"model": "vinfast_minio", "share": 1, "use": "taxi", "paint": {"pigment": "#12b5b0", "metal": 0.05, "flake": 0.25}}],
+    {"model": "vinfast_herio", "share": 7, "use": "taxi"}, {"model": "vinfast_vfe34_taxi", "share": 3, "use": "taxi"}, {"model": "vinfast_limo", "share": 3, "use": "taxi", "paint": {"pigment": "#12b5b0", "metal": 0.05, "flake": 0.25}}, {"model": "vinfast_minio", "share": 1, "use": "taxi", "paint": {"pigment": "#12b5b0", "metal": 0.05, "flake": 0.25}}],
   "taxi": {"from": "Xanh SM, now Green SM: cyan is published, this shade of it is a guess until it is measured in a photograph"},
   "bus": {
-    "model": "vinfast_vinbus", "as": "bus", "plate": "trade", "count": 5, "stands": 14, "within": 26.0, "paint": {"pigment": "#1fa67a", "metal": 0.0, "flake": 0.0},
+    "model": "vinfast_vinbus", "as": "bus", "plate": "trade", "count": 5, "stands": 14, "within": 26.0, "paint": {"pigment": "#7cb93c", "metal": 0.0, "flake": 0.0},
     "roads": ["secondary", "secondary_link", "tertiary", "tertiary_link", "residential", "unclassified"],
-    "from": "stops are the map's, their order is ours: the nearest next one. Routes OCP1 and OCP2 run every 20 to 30 minutes over 6 to 12 km, which gives four or five buses. Livery is a guess"},
+    "from": "stops are the map's, their order is ours: the nearest next one. Routes OCP1 and OCP2 run every 20 to 30 minutes over 6 to 12 km, which gives four or five buses. Lime green: hue of a bus in the shade in Newone - VinBus Depot VOP, its brightness taken from the office beside it. White and blue parts of the livery are missing"},
   "parked": {
     "share": {"residential": 0.3, "service": 0.26, "tertiary": 0.05}, "bikes": 14,
     "about": "share of the kerb by kind of road, and how many motorbikes there are to the same measure as the shares of cars in `moving`", "from": "choice. Published: parking is short and cars overflow onto the streets"},

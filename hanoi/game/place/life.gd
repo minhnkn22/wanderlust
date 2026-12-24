@@ -22,6 +22,8 @@ var crowd := Crowd.new()
 ## Models with a folder of their own, for a report.
 var real := []
 var _level := 0
+var _bus := {}
+var _depot: Array[Transform3D] = []
 var _drawn := true
 
 
@@ -46,6 +48,8 @@ func setup(place) -> void:
 	var bikes := kinds.filter(func(k): return k.as == "motorcycle")
 	standing.append_array(bikes.map(func(k): return k.merged({"share": data.parked.bikes / float(bikes.size())}, true)))
 	parked.setup(main.traffic.net, main.town.footing, int(data.seed), data.parked.share, standing)
+	_bus = kinds.filter(func(k): return k.as == "bus")[0]
+	for row in JSON.parse_string(FileAccess.get_file_as_string("res://data/ground/set.json")).get("buses", []): _depot.append(Transform3D(Basis(Vector3.UP, row[2]), Vector3(row[0], 0, row[1])))
 	strollers.count = int(data.walkers)
 	strollers.cast = maxi(1, crowd.people.size())
 	strollers.tints = data.clothes.map(func(c): return Color(Color(c), 0.35))
@@ -88,7 +92,9 @@ func the_models() -> Array:
 # Where it lies, if tools/vehicles/far.py has made its light copy too. A street full of whole bodies would stop the game.
 func _folder(id: String) -> String:
 	var at: String = FOLDERS[0] + id
-	return at if FileAccess.file_exists(at + "/far.glb.bin") and FileAccess.file_exists(at + "/sheet.json") else ""
+	if not FileAccess.file_exists(at + "/sheet.json") or Fleet.Car.Folder.wrong(at) != "": return ""
+	# A taxi may bring only what it has more than the car it is.
+	return at if FileAccess.file_exists(Fleet.Car.Folder.files(at, "far.glb.bin")[0]) else ""
 
 
 # Whatever scooters there are.
@@ -125,6 +131,13 @@ func _park(eye: Vector3) -> void:
 	for key in blocks.keys():
 		if key is String and key.begins_with("parked "): blocks.erase(key)
 	fleet.standing.clear()
+	# Buses that stand in their depot, by tools/furniture.py.
+	for i in _depot.size():
+		var at: Transform3D = _depot[i]
+		if at.origin.distance_to(eye) > 320.0: continue
+		var id := "parked bus %d" % i
+		fleet.standing.append({"id": id, "model": _bus.model, "at": at, "awake": false})
+		if at.origin.distance_to(eye) < 95.0: blocks[id] = {"at": at.origin + Vector3.UP * 1.5, "size": Vector3(_bus.width, 3.0, _bus.length), "rotation": at.basis.get_euler().y}
 	for car in parked.cars:
 		var row := {"id": "parked " + car.id, "model": car.kind.model, "at": car.at, "awake": false}
 		# On its side stand, and nobody on it.

@@ -45,7 +45,7 @@ corrections, by the name that the map gives the thing:
 
 In Africa, Latin America, South and South-East Asia `python3 -m tools.streets.raster ../sources/map changes.json [known.json]` estimates heights from Google's
 height raster (needs rasterio and pyproj) and compares them with every height that the map knows: in a quarter of Hanoi right in the middle, half or 1.6 times the truth for one in
-five. Good for a skyline, not for a house that somebody stands in front of. It names what is too tall for the raster, which stops near 100 m. `heights_estimated` in the
+five. Good for a skyline, not for a house that somebody stands in front of. It names what is too tall for the raster, which stops near 100 m. Outlines under 60 m2 that take their height from a taller neighbour, or that would be over three times as high as wide, get 3 m and a `height:why`. `heights_estimated` in the
 report counts them apart from what is known.
 
 Give it as the fourth word to `build`. A name that the map does not have is an error, so nothing is corrected in vain.
@@ -102,3 +102,15 @@ towns. It was not used because the same definition must also carry feet and traf
 The map is © OpenStreetMap contributors under the [ODbL](https://www.openstreetmap.org/copyright). Show that credit in the game. What this tool writes is a
 database derived from it: whoever gets the game may ask for it under the same licence. Keeping `sources/map` and the result public settles that. Do not mix in
 data whose terms forbid it.
+
+## Beside the road: car parks, forecourts, yards
+
+`lot.py` makes one from a laser survey and a plan drawn over aerial photographs: surfaces with their real slopes under the parked cars that hide them, kerbs with dropped
+stretches, stalls that a car can stand in, arrows, hatching and signs of access. Everything is laid out in metres along the road and out from it, so it follows a bend.
+
+```sh
+python3 -m tools.streets.lot fit plan.json sheets.json          # reads the survey once. Keep the file with the place
+python3 -m tools.streets.lot make plan.json sheets.json lot.json
+```
+
+The head of the file lists all that a plan can say. `python3 tests/lot.py` holds it to an invented yard on a slope beside a bend.

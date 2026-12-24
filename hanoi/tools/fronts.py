@@ -25,6 +25,8 @@ NAMED = [("Sapphire S1", "sapphire"), ("Sapphire S2", "sapphire"), ("S2.", "sapp
 # The low quarters, by the street that a house is nearest to.
 QUARTERS = {"San Hô": "indochine", "Hải Âu": "indochine", "Ngọc Trai": "mediterranean", "Sao Biển": "mediterranean", "Biển Hồ": "", "Hải Đăng": ""}
 
+LOOKS = {t["site"]: t["look"] for t in json.loads((MAP / "sites.json").read_text())["towers"]}
+
 
 def choose():
     plan, found = outlines(TOWN)
@@ -55,6 +57,8 @@ def choose():
         inside = lambda k: k in areas and areas[k].covers(c)
         style = next((s for start, s in NAMED if name.startswith(start)), None)
         if style: pass
+        elif row["id"].startswith("way/82000000000"): style = LOOKS[row["name"]]               # and towers that are being built: sources/ocean-park/sites.json
+        elif name == "Depot VinBus" or row["id"] == "way/1226679156": style = "depot"
         elif row["id"].startswith("way/81000000000"): style = "terrace white"                 # tools/plots.py numbers its rows so
         elif inside("vinuni"): style = "vinuni"
         elif inside("brick"): style = "brick"
@@ -69,7 +73,7 @@ def choose():
             sides = sorted(shapely.Point(edge[k]).distance(shapely.Point(edge[k + 1])) for k in range(2))
             if q in ("Hải Đăng", "Biển Hồ"): style = "modern" if area > 60 else "shed"       # among the towers: clubs, kindergartens, kiosks
             elif lines[q].distance(c) > 140 or area < 28: style = "shed" if high < 6 else "tube"
-            elif sides[1] > 24 and area > 280: style = "shophouse_" + ("i" if QUARTERS[q] == "indochine" else "m")
+            elif sides[1] > 24 and area > 230: style = "shophouse_" + ("i" if QUARTERS[q] == "indochine" else "m")
             else: style = QUARTERS[q]
         elif inside("academy") or inside("school") or inside("army") or row["use"] in ("school", "university", "dormitory", "kindergarten"): style = "campus" if area > 120 else "tube"
         elif area > 900: style = "hall"

@@ -104,6 +104,10 @@ class Green:
                     here = (mask == 1) & np.isin(L.what, [CODE["ground"], CODE["house"]]) & ~self.median
                     kind[here] = ROW["yard"]
                     plot[here] = False
+            for s in (s for _, t, s in L.map.areas(["landuse"]) if t.get("name") in rule["areas"]):
+                mask = np.zeros_like(kind)
+                L.paint(s, 1, mask)
+                kind[(mask == 1) & (L.what == CODE["ground"])] = ROW["road"]
         # The shader draws the edge between lawn and paving there by itself, sharp and parallel to walls and kerbs.
         self.split = plot & np.isin(kind, [ROW["lawn"], ROW["yard"]]) & ~self.median
         self.lawn = np.isin(L.what, [CODE["grass"], CODE["ground"]]) & (kind == ROW["lawn"])
@@ -329,7 +333,9 @@ class Green:
                 # Open where the strip ends: cars turn and people cross there.
                 if ok and self.off_road[j, i] < rule["inside"] + 0.6 and self.estate.contains(Point(m.x, m.y)) and s % rule["every"] < rule["run"]:
                     rows.append((m.x, L.plan["kerb"] if L.raised[j, i] else 0.0, m.y, -math.atan2(b.y - a.y, b.x - a.x), self.dice.uniform(0.94, 1.06)))
-        self.rows["hedge"] = rows
+        # None in a yard that is paved whole.
+        yards = [s for _, t, s in L.map.areas(["landuse"]) if t.get("name") in RULES["paved"]["areas"]]
+        self.rows["hedge"] = [r for r in rows if not any(y.covers(Point(r[0], r[2])) for y in yards)]
         self.scatter(self.median & (core == 1) & self.inside, {"ball": 1}, 3.2, 0.5, rule["inside"] + 0.8)
 
 

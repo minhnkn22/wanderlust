@@ -1,0 +1,429 @@
+{
+ "about": "What stands on the plots that the open map calls building sites, on the day of the map. Metres, x east, z south. Footprints: the towers of Vinhomes's drawing of the whole estate (research/plan.json, 1), each squared on the sister tower that fits it best, and moved until its shadow lies where the satellite saw it. Checked on the four towers of The Pavilion: heights within 10 m, three places within 5 m and one 40 m off.",
+ "from": "Copernicus Sentinel-2 L2A, tile 48QWJ, 28 November and 6 October 2026, 10 m a pixel: shadows cast for the minute of the scene",
+ "towers": [
+  {
+   "id": "Senique 1",
+   "site": "The Senique Hanoi",
+   "ring": [
+    [
+     154.04,
+     -812.37
+    ],
+    [
+     167.07,
+     -794.62
+    ],
+    [
+     188.0,
+     -810.16
+    ],
+    [
+     193.32,
+     -802.92
+    ],
+    [
+     238.27,
+     -836.29
+    ],
+    [
+     232.34,
+     -844.36
+    ],
+    [
+     251.97,
+     -858.94
+    ],
+    [
+     239.23,
+     -876.3
+    ],
+    [
+     205.22,
+     -851.05
+    ],
+    [
+     211.91,
+     -841.93
+    ],
+    [
+     192.98,
+     -827.88
+    ],
+    [
+     186.63,
+     -836.55
+    ]
+   ],
+   "height": 122.0,
+   "storeys": 37,
+   "look": "site finishing",
+   "like": "The Pavilion P3"
+  },
+  {
+   "id": "Senique 2",
+   "site": "The Senique Hanoi",
+   "ring": [
+    [
+     293.87,
+     -818.72
+    ],
+    [
+     280.84,
+     -836.47
+    ],
+    [
+     259.91,
+     -820.93
+    ],
+    [
+     254.59,
+     -828.17
+    ],
+    [
+     209.64,
+     -794.8
+    ],
+    [
+     215.57,
+     -786.73
+    ],
+    [
+     195.94,
+     -772.15
+    ],
+    [
+     208.68,
+     -754.79
+    ],
+    [
+     242.69,
+     -780.04
+    ],
+    [
+     236.0,
+     -789.16
+    ],
+    [
+     254.93,
+     -803.21
+    ],
+    [
+     261.28,
+     -794.54
+    ]
+   ],
+   "height": 122.0,
+   "storeys": 37,
+   "look": "site finishing",
+   "like": "The Pavilion P3"
+  },
+  {
+   "id": "Senique 3",
+   "site": "The Senique Hanoi",
+   "ring": [
+    [
+     298.83,
+     -631.25
+    ],
+    [
+     284.47,
+     -647.93
+    ],
+    [
+     304.32,
+     -664.83
+    ],
+    [
+     298.46,
+     -671.64
+    ],
+    [
+     341.09,
+     -707.93
+    ],
+    [
+     347.62,
+     -700.35
+    ],
+    [
+     366.24,
+     -716.19
+    ],
+    [
+     380.29,
+     -699.87
+    ],
+    [
+     348.03,
+     -672.41
+    ],
+    [
+     340.65,
+     -680.98
+    ],
+    [
+     322.71,
+     -665.7
+    ],
+    [
+     329.72,
+     -657.56
+    ]
+   ],
+   "height": 122.0,
+   "storeys": 37,
+   "look": "site finishing",
+   "like": "The Pavilion P3"
+  },
+  {
+   "id": "Lakeside 4",
+   "site": "Masteri Lakeside",
+   "ring": [
+    [
+     -89.27,
+     -1054.17
+    ],
+    [
+     -102.3,
+     -1071.92
+    ],
+    [
+     -123.23,
+     -1056.37
+    ],
+    [
+     -128.55,
+     -1063.62
+    ],
+    [
+     -173.5,
+     -1030.24
+    ],
+    [
+     -167.57,
+     -1022.17
+    ],
+    [
+     -187.2,
+     -1007.6
+    ],
+    [
+     -174.46,
+     -990.23
+    ],
+    [
+     -140.45,
+     -1015.49
+    ],
+    [
+     -147.14,
+     -1024.61
+    ],
+    [
+     -128.21,
+     -1038.65
+    ],
+    [
+     -121.86,
+     -1029.98
+    ]
+   ],
+   "height": 125.0,
+   "storeys": 38,
+   "look": "site finishing",
+   "like": "The Pavilion P3"
+  },
+  {
+   "id": "Lakeside 5",
+   "site": "Masteri Lakeside",
+   "ring": [
+    [
+     8.95,
+     -1025.07
+    ],
+    [
+     23.6,
+     -1041.5
+    ],
+    [
+     4.04,
+     -1058.74
+    ],
+    [
+     10.03,
+     -1065.45
+    ],
+    [
+     -31.97,
+     -1102.48
+    ],
+    [
+     -38.63,
+     -1095.01
+    ],
+    [
+     -56.97,
+     -1111.18
+    ],
+    [
+     -71.3,
+     -1095.1
+    ],
+    [
+     -39.53,
+     -1067.09
+    ],
+    [
+     -32.0,
+     -1075.52
+    ],
+    [
+     -14.32,
+     -1059.93
+    ],
+    [
+     -21.48,
+     -1051.92
+    ]
+   ],
+   "height": 125.0,
+   "storeys": 38,
+   "look": "site finishing",
+   "like": "The Pavilion P3"
+  },
+  {
+   "id": "Lumiere west 6",
+   "site": "LUMIÈRE Orient Pearl",
+   "ring": [
+    [
+     -373.73,
+     -607.89
+    ],
+    [
+     -325.12,
+     -642.72
+    ],
+    [
+     -289.02,
+     -592.87
+    ],
+    [
+     -308.58,
+     -578.86
+    ],
+    [
+     -329.92,
+     -608.32
+    ],
+    [
+     -358.97,
+     -587.51
+    ]
+   ],
+   "height": 99.0,
+   "storeys": 30,
+   "look": "site raw",
+   "like": "Sapphire S1.05"
+  },
+  {
+   "id": "Lumiere west 7",
+   "site": "LUMIÈRE Orient Pearl",
+   "ring": [
+    [
+     -377.39,
+     -547.37
+    ],
+    [
+     -412.01,
+     -592.04
+    ],
+    [
+     -391.12,
+     -608.41
+    ],
+    [
+     -373.1,
+     -585.17
+    ],
+    [
+     -345.54,
+     -606.76
+    ],
+    [
+     -328.94,
+     -585.33
+    ]
+   ],
+   "height": 99.0,
+   "storeys": 30,
+   "look": "site raw",
+   "like": "Sapphire S1.06"
+  }
+ ],
+ "states": {
+  "The Senique Hanoi": {
+   "state": "Structure topped out on 6 May 2026 (newtecons.vn, read in a search extract). Handover announced for 2027",
+   "guess": "how far its fronts are finished, cranes"
+  },
+  "Masteri Lakeside": {
+   "state": "Storeys 15 and 16 of up to 38 in September 2025 (cafeland.vn, extract). In October 2026 two bodies cast shadows of full height",
+   "guess": "three towers are published, two bodies are seen: where one ends and the next begins. How far the fronts are finished, cranes"
+  },
+  "LUMIÈRE Orient Pearl": {
+   "state": "Ground broken on 26 March 2026, two towers topped out on 31 October 2026 (newtecons.vn, extract). Their shadows are there on 28 November",
+   "guess": "nets, hoists, cranes. The two eastern towers of the four published had not risen: open earth on that day"
+  },
+  "Vinmec Hospital": {
+   "state": "Not begun: bare earth and grass on 28 November 2026. The Vinmec hospital that opened on 1 March 2026 is in Ocean Park 2. Here there is a clinic in a building of Hải Âu",
+   "guess": "the hoarding round the plot"
+  }
+ },
+ "open_roofs": {
+  "about": "The bus depot. Four roofs on posts that a machine had taken for halls: Newone - VinBus Depot VOP. Undersides at 5.4 m, measured on the eastern one",
+  "instead_of": [
+   "way/1079731033799866",
+   "way/1097450249435435",
+   "way/1280464113125407",
+   "way/1279510635429504"
+  ],
+  "rows": [
+   {
+    "at": [
+     999.1,
+     314.9
+    ],
+    "long": 67.7,
+    "deep": 13.2,
+    "turn": 0.0
+   },
+   {
+    "at": [
+     997.2,
+     369.2
+    ],
+    "long": 66.3,
+    "deep": 15.7,
+    "turn": 1.5708
+   },
+   {
+    "at": [
+     968.7,
+     378.3
+    ],
+    "long": 40.1,
+    "deep": 9.5,
+    "turn": 1.5708
+   },
+   {
+    "at": [
+     1030.9,
+     372.0
+    ],
+    "long": 66.8,
+    "deep": 8.5,
+    "turn": 1.5708
+   }
+  ]
+ }
+}

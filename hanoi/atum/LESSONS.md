@@ -112,12 +112,15 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
   metres, on a model where that happened to be true. Read unit, scale, offset and mask, and refuse a unit that you do not know.
 - **A failed comparison can take the computer down.** A test compared two maps of 763,000 bytes with a function that writes out the difference. They matched for weeks. When one
   changed it took 11 GB, in each of four parts running side by side, and the machine restarted. Ask large data only whether it is equal, and stop side by side runs when memory is low.
+- **A test that cannot fail.** `good = false` inside a lambda changes the lambda's own copy, so two tests of a place printed OK over their own FAIL lines for days. Hold the result in an array, and break each new test once on purpose.
 - **Showing one line of a log hides the rest.** Two tests printed errors into a file of which only the line with PASS was shown. Look for errors in all of it.
 - **What cannot be read must not be written over.** A save lost one entry, the game stopped halfway through reading it, and twelve seconds later saved over the rest. Fill in what
   is missing, keep what is not understood, and put away what is damaged.
 - **An exception for walking off made a question about standing blind.** Whoever is too near a wall may step away from it, so a test of one point, which goes nowhere, always
   passed. People got out of the car into walls and into other cars.
 - **Ask again after the wait.** Between the key and the dark screen the driver had got out, and the car was set down on them.
+- **A tolerance is only as wide as what comes after it.** A car on its way round another could end 50 cm beside the lane, and the rule for waiting left 42. It stopped beside the car that it wanted to pass.
+- **A step in the data is a step under somebody's foot.** One centimetre between two sources of the same ground made people stumble as they got out of the car.
 - **Skipped starts are failures.** 126 runs of 150 were reported as all of them, until impossible starts were counted too.
 - **Break the check, not only the code.** A test said that every credit was held, and passed with a false maker in it. Ask of each promise which false thing it would let through.
 - **Let a handler call back.** Rounds were counted right through thousands of random runs, and doubled as soon as a game pulled the trigger from one of the gun's own signals.

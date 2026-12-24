@@ -3,8 +3,8 @@
 - **Works:** Vinhomes Ocean Park from map data, 3.3 by 2.5 km: streets, fronts, water, planting, furniture, people, traffic with taxis and buses, a car to get into that also drives to six places by itself. `sh tools/all.sh`
   makes all of it from `sources/` (5 minutes 51 on a busy server).
 - **Whose code:** the place holds data and choices. Car, screen, traffic and its drawing, buses, sounds, keys, saves, photographs, clock and rain are Atum World's. `game/place/` is one short script for each kind of thing.
-- **The VinFast fleet** comes from Atum World by `engine.py add` (`tools/all.sh` does it): VF 3, VF 6, VF 8 and the Evo200 drive here. VF 9 and VF e34 are in the engine and wait for the next pin. VF 5, VF 7 with its cabin, taxis and the Klara S are being
-  made. As soon as `game/assets/cars/vinfast_*` or `game/assets/bikes/vinfast_*` has `body.glb.bin`, `far.glb.bin` and `sheet.json`, it drives here without a change. Until then a Model Y stands in at the published size, for the player as well.
+- **The VinFast fleet** comes from Atum World by `engine.py add` (`tools/all.sh` does it). The player drives the VF 7 with its cabin. In the traffic: VF 3, VF 5, VF 6, VF 7, VF 8, VF 9, VF e34, the cyan taxis Herio Green and VF e34, and the Evo200. Limo Green,
+  Minio Green, EC Van and VinBus are still stand-ins at their published sizes. What drives as soon as its folder is there: `sheet.json`, `body.glb.bin` and `far.glb.bin`, or a sheet that names the car it builds on.
 
 ## Measured, 23 December 2026, software renderer, 1280 x 720
 
@@ -36,20 +36,21 @@ or on a **guess**. The target is all of it at one standard. The showcase drive c
 | The Beverly | 4, all that the map has | guess, as Zurich | any | handover was planned for the end of 2026: finished or not? |
 | The London | 3, all that the map has | guess, as Zurich | any | the same |
 | The Paris | 5, all that the map has, on ground it calls a building site | guess, as Zurich | any | handover is planned for 2026 and 2027: may stand in scaffolding |
-| Lumière Orient Pearl | **missing**: a site with huts here. Published: 4 towers of about 30 floors, handover 2027 | | how high they are today | outlines are in no source we have |
-| Masteri Lakeside, The Senique | **missing**: sites with huts in the map | | the same | the same |
-| San Hô * | 175 villa outlines. 44 detached and 196 halves were published, which makes 142: 33 too many, not explained. 89 shophouses in 10 rows | photograph from the air, white and slate | from the street | every house with its number and kind, from drawing 7 |
+| Lumière Orient Pearl | **being built**, 28 November 2026: 2 raw towers of 4, the eastern half open earth, as the satellite saw it. Begun March 2026, two topped out in October, handover 2027 | footprints: drawing 1 and shadows. Look, nets, cranes: guess | the site from the street | |
+| Masteri Lakeside | **being built**: 2 towers of 34 to 38 storeys cast full shadows. The third that is published was not found | the same | the same | which body is which tower |
+| The Senique | **being finished**: 3 towers, 37 storeys, topped out 6 May 2026, handover 2027 | the same | the same | |
+| San Hô * | 175 villa outlines against 142 published. Explained: in the twelve rows 117 are whole buildings and 46 are halves that the map draws singly, 23 buildings, together 140. The rest are loose ones. 89 shophouses in 10 rows | photograph from the air, white and slate | from the street | every house with its number and kind, from drawing 7 |
 | Ngọc Trai | 350 villa outlines, 339 published. Rows and shophouses in 17 outlines | photograph from the air | from the street | larger detached houses are not told from halves yet |
 | Hải Âu * | 512 to 522 houses published. 113 blocks of three from drawing 8 in rows along Hải Âu 2 and 3, and beside them outlines seen by a machine, partly fragments | one row across the bus depot, photograph | Hải Âu 2 by day | the rest of the rows from drawing 8, 30 fragments out |
 | Sao Biển | 186 villa outlines, 188 published. 122 row houses and 350 shophouses in 41 outlines | shophouses at the mall: photograph. Villas: as elsewhere | a villa street | 14 fragments out |
 | VinUni * | its 9 named halls, tower, sports hall, dormitory | photograph | | gate with fountain, barrel roof, roof gardens, golden star |
-| Vinmec hospital | **missing**: a site with huts in the map, drawn as built on the drawing | | whether it stands | |
+| Vinmec hospital | **never begun**: bare earth on 28 November 2026, so a fenced empty plot here. The one that opened in March 2026 is in Ocean Park 2 | satellite, 10 m a pixel. The hoarding is a guess | | |
 | Vincom Mega Mall * | there | photograph: panels and glass foot | entrance, by day and night | mushroom roof, screens, yellow fins |
 | Vinschool, 4 schools | there, one with a guessed height | photograph: one gate | | |
 | Brighton College | there | photograph | | running tracks, solar roofs, slanted parapets |
 | Other school plots | the drawing has some ten more. Not checked one by one, mostly empty ground here | | from the air | tie drawing 1 and go through them |
 | Car parks | 4 drawn, at least 5 on the drawing | photograph of one from the air, one from the street | | the glass pool hall on a roof |
-| VinBus depot | 5 closed halls, **wrong**: roofs on posts | photograph | | open roofs, fence, buses |
+| VinBus depot | office, four open roofs on posts, fence between white pillars, buses | photograph. How many buses: guess | | round corner of the office, its letters, the wall with the sign |
 | San Hô lake, VinUni lake * | there | photograph at night, from the air by day | shore by day | walls and paths of the shore from drawing 3 |
 | Ngọc Trai lake | there | photograph from the air | beach by day | pavilion on the round pier, fountain like a sail |
 | Salt lagoon * | there | **guess** | any | water, sand and furniture of the beach |
@@ -77,10 +78,10 @@ off on average and 2.8 at worst, Hải Âu through seven crossings, 3.6 and 5.1.
 
 **The showcase drive** runs from the Sapphire towers down the avenue past TechnoPark and along San Hô and Hải Âu 2 to the salt lagoon. Its views by day and night are in the lead's comparison folder, not here. By day the crowns are darker and heavier than on the pictures, and the far land greyer.
 
-**Seen beside the pictures and not put right:** the bus depot stands as closed halls where there are open roofs on posts. The mall has no mushroom roof, no screens and no yellow fins, and the picture taken under that roof is compared from 15 m further
+**Seen beside the pictures and not put right:** the mall has no mushroom roof, no screens and no yellow fins, and the picture taken under that roof is compared from 15 m further
 forward. VinUni lacks its gate, fountain, barrel roof, roof gardens and the golden star. Phones and drones brighten shade and colour, so no colour here is surer than a tenth.
 
-**Known on the ground:** 11 of 50,885 things stand wrong (`tools/green_check.gd`). The mall's forecourt is paved, but a bare triangle shows where the wall was cut back.
+**Known on the ground:** 9 of 51,379 things stand wrong (`tools/green_check.gd`). The mall's forecourt is paved, but a bare triangle shows where the wall was cut back.
 
 **The check `careless`** said for a night that a car ended inside a house at (-676, -699). Its corner stood 14 to 16 cm before the wall, and only the ground's squares of ten centimetres called that spot house. The check now holds the body against the walls'
 own lines, and first proves that a car set across a wall is found.
@@ -91,6 +92,12 @@ lagoon was at hand. The light points of TechnoPark show one blue and cyan show, 
 **Behind the photographs, seen in the comparisons:** roofs of towers are emptier, balconies carry no washing, air conditioners or shutters of their own, signs have no writing, hedges are all of one kind, villas repeat one front, no scaffolding or nets, no
 banners on lamp posts, and at night no glow round lamps beyond what the lens adds. A photograph shows a hundred small things on a pavement where the game shows five.
 
+## Small things that stood as towers, 24 December 2026
+
+Slender white houses of 14 m stood on the lawns by the Sapphire towers. Most came from this place's own rule, not from the height raster: every narrow outline near a quarter's street got the 4.5 storeys of its row houses, a kiosk of 15 m² too, and was
+called published. Now an outline under 60 m² in the estate is 3 m high unless it is a piece of a row (388 of them). Elsewhere Atum World's `tools/streets/raster.py` decides: 1,035 small outlines get 3 m, where the raster sees nothing, where they would be over
+three times as high as wide, or where the open ground beside them has the same height and a taller neighbour stands near. Each has its reason as `height:why` in `sources/ocean-park/changes.json`. No photograph was looked at for any of them.
+
 ## Air
 
 Sky, horizon and distance come from one description, `air` in `game/data/place.json`: depth 0.24, exponent 1.34, albedo 0.92, a layer of 1 km, chosen for a clear winter day (see its `from`). The usual December day has two to three times that haze. The sky was deep blue because the engine only guessed at light that haze scatters more than once, and had haze take as much from red as from blue. The
@@ -98,7 +105,7 @@ distance was a fog that the ground part had added by itself. A grey card of 18 %
 
 ## Known to be wrong or missing
 
-- 3,257 heights are estimates, 1,241 are guesses. Street widths are worked out from measured spacing, not surveyed. No lane counts from the map.
+- 4,435 heights are estimates, 418 are guesses, of 5,848. Street widths are worked out from measured spacing, not surveyed. No lane counts from the map.
 - Twenty outlines that a machine saw and that shut main streets were taken out (`tools/corrections.py`, `REMOVE`). Nobody looked at them in a photograph, so one or the other may be a real house. 338 lanes (360 before) are still tighter than
   2.2 m between buildings, mostly alleys in the villages.
 - How many drive, which cars and how they are painted is chosen, not counted.

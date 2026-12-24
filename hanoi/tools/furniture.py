@@ -10,6 +10,8 @@ import re
 
 import cv2
 import numpy as np
+import shapely
+import shapely.ops
 from shapely.geometry import LineString, Point, Polygon
 
 import furniture_signs as draw_signs
@@ -21,7 +23,8 @@ BOOK = json.loads((HERE / "game/data/furniture.json").read_text())
 R = BOOK["rules"]
 # Half sizes of what stands in the way, or a radius: metres.
 BODY = {"lamp": 0.12, "lamp_double": 0.12, "signal": 0.13, "post": 0.05, "bollard": 0.09, "hoop": (0.45, 0.7), "bin": (0.48, 0.2), "bench": (0.75, 0.3), "charger": (0.36, 0.3), "booth": (0.8, 0.8),
-        "gate": (0.18, 0.17), "planter": (0.7, 0.35), "cable_pole": 0.2, "shelter": (1.8, 0.35), "parasol": 0.05, "lounger": (0.32, 0.95), "play_tower": (0.75, 0.75), "swings": (1.8, 0.2), "scooter_box": (0.6, 0.35)}
+        "gate": (0.18, 0.17), "planter": (0.7, 0.35), "cable_pole": 0.2, "shelter": (1.8, 0.35), "parasol": 0.05, "lounger": (0.32, 0.95), "play_tower": (0.75, 0.75), "swings": (1.8, 0.2), "scooter_box": (0.6, 0.35),
+        "hoarding": (3.0, 0.08), "depot_fence": (1.5, 0.1), "cabin": (3.05, 1.25)}
 TALL = {"bench": 0.85, "bin": 1.0, "bollard": 0.75, "planter": 0.6, "lounger": 0.6}
 
 
@@ -311,6 +314,58 @@ class Furniture(Green):
                     if any(math.hypot(r[0] - q[0], r[2] - q[1]) < every * 0.6 for r in self.set.get("lamp_park", [])): break
                     if self.put("lamp_park", *q, facing(-side), 0.9): break
 
+    def sites(self):
+        """Building sites with their hoardings, cabins and cranes, and the bus depot with its open roofs, fence and buses: sources/ocean-park/sites.json."""
+        said, rule = json.loads((HERE / "sources/ocean-park/sites.json").read_text()), R["sites"]
+        self.roofs, self.buses, self.pillars = [], [], []
+        plots = {t.get("name"): s for _, t, s in self.land.map.areas(["landuse"])}
+
+        def ring(shape, long, kind, gap, inset):
+            """Panels along the edge of a plot, facing out, but for a gate and wherever a house, a road or water is in the way."""
+            edge = LineString(shape.buffer(-inset).simplify(0.6).exterior.coords)
+            edge = edge if shapely.is_ccw(edge) else LineString(list(edge.coords)[::-1])
+            for s in np.arange(long / 2, edge.length, long):
+                a, m, b = edge.interpolate(max(s - long / 2, 0)), edge.interpolate(s), edge.interpolate(min(s + long / 2, edge.length))
+                if gap and math.hypot(m.x - gap[0], m.y - gap[1]) < gap[2]: continue
+                i, j, ok = self.land.index(m.x, m.y)
+                way = np.array([b.x - a.x, b.y - a.y])
+                if not ok or np.hypot(*way) < long * 0.8 or self.off_house[j, i] < 0.7 or self.off_road[j, i] < 0.6 or self.off_water[j, i] < 1: continue
+                out = np.array([way[1], -way[0]])
+                if shape.contains(Point(m.x + out[0] / long * 3, m.y + out[1] / long * 3)): out = -out
+                self.set.setdefault(kind, []).append([round(m.x, 2), self.y(m.x, m.y), round(m.y, 2), round(facing(out), 3)])
+                for t in (-0.33, 0, 0.33): self.clear(m.x + way[0] * t, m.y + way[1] * t, 0)
+
+        for name in said["states"]:
+            plot = plots[name]
+            plot = max(getattr(plot, "geoms", [plot]), key=lambda g: g.area)
+            near = self.lane(*plot.centroid.coords[0], 400)
+            gate = shapely.ops.nearest_points(plot.exterior, near[1])[0]
+            ring(plot, 6.0, "hoarding", (gate.x, gate.y, 8.0), 1.5)
+            towers = [t for t in said["towers"] if t["site"] == name]
+            if not towers: continue
+            into = np.array([plot.centroid.x - gate.x, plot.centroid.y - gate.y])
+            into /= np.hypot(*into)
+            for k in range(rule["cabins"]):
+                q = np.array([gate.x, gate.y]) + into * 14 + np.array([-into[1], into[0]]) * (k * 6.6 - 13)
+                if plot.buffer(-4).contains(Point(q)): self.put("cabin", *q, facing(-into), 3.0, 4.0)
+            for t in towers[:rule["cranes"].get(name, 0)]:
+                shape = shapely.Polygon(t["ring"])
+                spot = min((shape.buffer(5.5).exterior.interpolate(s) for s in np.arange(0, shape.length, 2.0)), key=lambda p: p.distance(shape.centroid))
+                self.set.setdefault("crane %d" % (round(t["height"] / 5) * 5 + 15), []).append([round(spot.x, 2), self.y(spot.x, spot.y), round(spot.y, 2), round(float(self.dice.uniform(0, 6.28)), 2)])
+        for k, roof in enumerate(said["open_roofs"]["rows"]):
+            c, s = math.cos(roof["turn"]), math.sin(roof["turn"])
+            put = lambda u, v: (roof["at"][0] + u * c + v * s, roof["at"][1] - u * s + v * c)
+            self.roofs.append(dict(roof, high=rule["roof_high"]))
+            many = max(1, round(roof["long"] / 8.0))
+            for i in range(many + 1):
+                for z in (-1, 1): self.pillars.append(put((i / many - 0.5) * (roof["long"] - 0.6), z * roof["deep"] * 0.28))
+            for u in np.arange(-roof["long"] / 2 + 3, roof["long"] / 2 - 2, 4.0):
+                # Between two posts, never in one.
+                if min(abs(u - (i / many - 0.5) * (roof["long"] - 0.6)) for i in range(many + 1)) < 1.55 or self.dice.random() > rule["buses"]: continue
+                x, z = put(u, 0.0)
+                self.buses.append([round(x, 2), round(z, 2), round(roof["turn"] + (math.pi if k % 2 else 0), 3)])
+        ring(plots["VinBus Depot"], 3.0, "depot_fence", (1037.0, 408.5, 6.0), 0.6)
+
     def chargers(self, places):
         made = 0
         for name, tags, x, z in places:
@@ -466,6 +521,7 @@ def main():
     known = points(f.land.map, f.land.map.plane)
     bare = {k: [(x, z) for _, _, x, z in v] for k, v in known.items()}
     report = {}
+    f.sites()
     f.crossings(known)
     report["bus stops"] = f.stops(known.get("bus_stop", []))
     report["chargers"] = f.chargers(known.get("charging_station", []))
@@ -486,14 +542,16 @@ def main():
     report.update({k: len(v) for k, v in f.set.items()}, signs=len(f.signs), courts=len(courts), zebras=len(zebras), mended=len(mended), spans=len(spans), picture=picture.shape[:2])
     names = {n: i for i, n in enumerate(cells)}
     (OUT / "set.json").write_text(json.dumps({"about": "Written by tools/furniture.py. Do not edit.", "set": f.set, "cells": [[round(v, 6) for v in cells[n]] for n in cells], "names": list(cells),
-                                              "signs": [[names[s[0]], *s[1:]] for s in f.signs], "courts": courts, "zebras": zebras, "mended": mended, "cables": [[round(v, 2) for v in s] for s in spans], "report": report}, ensure_ascii=False, separators=(",", ":")) + "\n")
+                                              "signs": [[names[s[0]], *s[1:]] for s in f.signs], "courts": courts, "zebras": zebras, "mended": mended, "roofs": f.roofs, "buses": f.buses, "cables": [[round(v, 2) for v in s] for s in spans], "report": report}, ensure_ascii=False, separators=(",", ":")) + "\n")
     boxes, rounds = [], []
     for kind, rows in f.set.items():
         body = BODY.get(kind)
         for x, y, z, turn in rows:
             if kind == "railing": boxes.append([x, z, 1.0, 0.05, turn, 1.05])
             elif isinstance(body, tuple): boxes.append([x, z, *body, turn, TALL.get(kind, 2.4)])
+            elif kind.startswith("crane"): boxes.append([x, z, 2.5, 2.5, turn, 1.3])
             elif body: rounds.append([x, z, body, TALL.get(kind, 2.5)])
+    for x, z in f.pillars: rounds.append([round(x, 2), round(z, 2), 0.2, 5.4])
     stems = json.loads((HERE / "game/data/green.json").read_text())["plants"]
     for kind, rows in f.trunks.items():
         sheet = stems[kind]

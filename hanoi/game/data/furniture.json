@@ -59,6 +59,16 @@
   "path_lamps": {
    "every": 16,
    "from": "estimate: a chain of lamps along the shore is on lightaz.com's night pictures, their distance was not read"
+  },
+  "sites": {
+   "cabins": 5,
+   "cranes": {
+    "Masteri Lakeside": 1,
+    "LUMIÈRE Orient Pearl": 2
+   },
+   "roof_high": 5.4,
+   "buses": 0.8,
+   "from": "roofs, fence and gate of the depot: Newone - VinBus Depot VOP, from its solved camera. How many buses stand there, cranes, cabins and hoardings: guesses. No cranes at The Senique, whose frame was complete in May"
   }
  },
  "styles": {
@@ -169,6 +179,39 @@
   "drain": {
    "make": "drain",
    "from": "estimate"
+  },
+  "hoarding": {
+   "make": "hoarding",
+   "from": "guess"
+  },
+  "cabin": {
+   "make": "cabin",
+   "from": "guess"
+  },
+  "crane 115": {
+   "make": "crane",
+   "high": 115.0,
+   "jib": 55.0,
+   "from": "guess"
+  },
+  "crane 140": {
+   "make": "crane",
+   "high": 140.0,
+   "jib": 55.0,
+   "from": "guess"
+  },
+  "depot_fence": {
+   "make": "fence",
+   "long": 3.0,
+   "high": 2.7,
+   "tone": "1f6b45",
+   "pillar": 0.22,
+   "mesh": true,
+   "from": "Newone - VinBus Depot VOP: green mesh between white pillars"
+  },
+  "open_roof": {
+   "make": "open_roof",
+   "from": "Newone - VinBus Depot VOP"
   }
  },
  "seen": {
@@ -193,7 +236,12 @@
   "cable_pole": 600,
   "manhole": 70,
   "drain": 60,
-  "lamp_double": 900
+  "lamp_double": 900,
+  "hoarding": 500,
+  "cabin": 450,
+  "crane 115": 4000,
+  "crane 140": 4000,
+  "depot_fence": 260
  },
  "night": {
   "tone": "ffcf8c",
