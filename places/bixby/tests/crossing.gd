@@ -49,14 +49,29 @@ func run() -> void:
 		while time < 60.0 and ride.car.position.distance_to(SOUTH) > 25.0:
 			ride.step(1.0 / 60)
 			var at: Vector3 = ride.car.position
-			worst = maxf(worst, absf(at.y - ground.base(at.x, at.z)))
+			# Each of the four wheels, where it stands.
+			for side in [-0.5, 0.5]:
+				for end in [-0.5, 0.5]:
+					var wheel: Vector3 = ride.car.transform * Vector3(side * ride.driver.kind.width, 0, end * ride.driver.kind.axles)
+					worst = maxf(worst, absf(wheel.y - ground.base(wheel.x, wheel.z)))
 			var way := Vector2(at.x - last.x, at.z - last.z).length()
 			if way > 0.05: steep = maxf(steep, absf(at.y - last.y) / way)
 			last = at
 			time += 1.0 / 60
 		print("across in %.0f s, wheels off the road by %.2f m at most, steepest %.1f %%, ends at %s" % [time, worst, steep * 100, last.round()])
 		check(last.distance_to(SOUTH) < 26.0, "It got as far as %s" % last)
-		check(worst < 0.35 and steep < 0.12, "The road jolts")
+		check(worst < 0.15 and steep < 0.12, "The road jolts")
+		# Out on the bridge, in again, and nobody gets in from the creek.
+		ride.driver.release()
+		ride.set_down(Transform3D(Basis(Vector3.UP, PI - 0.36), Vector3(72, deck, -36)))
+		ride.step(1.0 / 60)
+		var out: Vector3 = ride.leave()
+		check(out.is_finite() and absf(out.y - deck) < 0.5 and ride.near(out), "Getting out on the bridge ends at %s" % out)
+		check(not ride.near(Vector3(out.x, creek, out.z)), "The car is entered from the creek")
+		ride.enter()
+		# On foot below it, past the railing and the car above.
+		ride.step(1.0 / 60)
+		check(ground.opens(Vector3(80, 5.2, -24.94), Vector3(80.7, 5.2, -24.94), 0.184, 0.4), "The railing stops whoever walks under the bridge")
 		# Against the railing with the wheel hard over.
 		ride.driver.release()
 		ride.set_down(Transform3D(Basis(Vector3.UP, PI - 0.36), Vector3(66, 83.2, -52)))

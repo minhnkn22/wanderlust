@@ -3,7 +3,7 @@
 
 Branch feat/bixby. The owner chose the coast at Bixby Creek Bridge as the next stretch of the road trip. [places/bixby](places/bixby/README.md) is a place on Atum World made from its starter: surveyed ground and sea bed, the roads laid on an aerial photograph, the bridge from laser points. The tools for it are on the engine's branch feat/landscape.
 
-Now 21,768 trees and the scrub stand where a laser saw them, hills go on for 24 km with the air before them, and one begins at the car's door. It plays at 64 frames a second on the Mac mini and [in a browser on the tailnet](places/bixby/STATE.md). [Eight views](places/bixby/docs/views.webp).
+Now 21,795 trees and the scrub stand where a laser saw them, hills go on for 24 km with the air before them, and one begins at the car's door. It plays at 64 frames a second on the Mac mini and [in a browser on the tailnet](places/bixby/STATE.md). [Eight views](places/bixby/docs/views.webp).
 
 Reused: the engine's streets, car, sounds, light, starter and stream, and the planting code of its draft #26. New there: the ground, sea, bridge, colour, growth, thicket, distance and air, with a guide in ten steps and tests on two invented coasts. Left here: addresses of the surveys, measures of the bridge, which plants grow. Left alone: Malibu, native and browser.
 
@@ -11,7 +11,9 @@ Faults found on the way: Godot reads a uniform in place of a local name, so sea 
 
 Rocky Creek Bridge, 850 m north, was a road over nothing. The engine's bridge builder made its arch, columns and towers from laser points with a new plan alone, no new code. Both bridges now wear a scan of plain poured concrete: the first one read as brickwork.
 
-Not done: independent review, merging, finer ground beside the road. A plain question left open is which plants really stand where.
+An independent review of the engine's half found 15 faults, all real: getting out of the car on the bridge dropped one into the creek, builds removed files that were not theirs, land freed while plants grew stopped with an error. All are fixed there with a test each, and the data here is built anew.
+
+Not done: merging, finer ground beside the road. A plain question left open is which plants really stand where.
 
 ## Real sand and beach plants · 24 December 2026
 

@@ -1,8 +1,8 @@
 # Where the work stands
 
-- **Works, 24 December 2026:** the coast of Bixby Creek, 4.8 by 4.8 km of surveyed ground, 2.9 km of Highway 1, 3.6 km of the old Coast Road, Bixby Creek Bridge and Rocky Creek Bridge, both of 1932, the sea, 21,768 trees and the scrub where a laser saw
+- **Works, 24 December 2026:** the coast of Bixby Creek, 4.8 by 4.8 km of surveyed ground, 2.9 km of Highway 1, 3.6 km of the old Coast Road, Bixby Creek Bridge and Rocky Creek Bridge, both of 1932, the sea, 21,795 trees and the scrub where a laser saw
   them, hills out to 24 km, the Model Y, traffic and sound. [Eight views](docs/views.webp).
-- **Checks:** `tests/start.gd` (every key, saves), `tests/crossing.gd` (over the bridge in 41 s, wheels off the road by 0.05 m at most, the railing holds).
+- **Checks:** `tests/start.gd` (every key, saves), `tests/crossing.gd` (over the bridge in 41 s, none of the four wheels more than 0.04 m off the road, the railing holds, one gets out on the bridge and walks under it).
 - **Speed:** `tests/pace.gd` on an M2 with 8 GB at 1280 by 720: 15.7 ms a frame, 99 of 100 within 27 ms, worst 37 ms.
 - **Play it in a browser:** https://nms-mac-mini.tail349cbf.ts.net:8449/ on the tailnet, from a copy in `~/Wanderlust-native/play-bixby` on the Mac mini. `update.sh` there takes this folder's newest state.
 - **Engine:** pinned to the branch `feat/landscape` of Atum World, not yet merged. Run `python3 engine.py landed ENGINE` when it is.
