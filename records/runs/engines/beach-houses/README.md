@@ -27,8 +27,10 @@ One frame more or less is about 1 ms here, so nothing got slower or faster that 
 
 ## Tests
 
-`beach_houses` looks at every part of every house: none on the pavement, the pier, our home or the ways to the sand, all solid. It walks both ways to the beach, and goes on with trips saved in the middle and in two corners of each house. Of the engine, `tests/houses.py` and `tests/anka_houses.gd` build two invented settings.
+`beach_houses` looks at every part of every house: none on the pavement, the pier, our home or the ways to the sand, all solid. It walks both ways to the beach, reads how deep the walls beside the sand are drawn, and goes on with trips saved inside 119 of the houses, at three places in the first part of each. The other parts are not tried that way. Of the engine, `tests/houses.py` and `tests/anka_houses.gd` build two invented settings.
 
 ## Independent review
 
 Astra held the first version back with ten findings. The [development log](../../../../DEVELOPMENT_LOG.md) has what they were. Each is mended, and those that a test can see have one: walls under a sloping roof, both sides of a street, a door behind a hedge, a bend, half a set of records, nothing at all (in the engine's `tests/houses.py` and `tests/anka_houses.gd`), and walls over the sand and in the car park (in `beach_houses`).
+
+A second look at the repairs found four more, also mended and tested: a seam of up to 5 cm where a roof climbs away from the wall behind it, walls made twice in the same plane, which flicker, a house in the corner of two streets that kept clear of only one, and a cut file of shadow walls that was taken for a whole one.

@@ -65,11 +65,20 @@ func _places():
 		var p := Vector3((edge.from[0] + edge.to[0]) / 2, 0, (edge.from[1] + edge.to[1]) / 2)
 		check(_walled(p), "a wall between houses is air")
 		check(not (road.lot and road.lot.near(p, 0.0)), "a wall of the row stands on the car park, at %.0f" % road.project(p))
-	# No wall ends above the sand that one walks on.
-	var styles: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/fronts/styles.json"))
+	# No wall ends above the sand that one walks on. How deep it goes is read from what is drawn, and not from what was asked for.
+	var index: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/fronts/index.json"))
+	var drawn := FileAccess.get_file_as_bytes("res://data/fronts/records.bin").to_float32_array()
+	var feet := {}
+	for section in index.sections:
+		for i in range(int(section.strips[0]), int(section.strips[0] + section.strips[1])):
+			var r := drawn.slice(i * int(index.fields), (i + 1) * int(index.fields))
+			if r[7] > -0.01: continue
+			var key := Vector2i(floori(r[3] / 16.0), floori(r[11] / 16.0))
+			if not feet.has(key): feet[key] = []
+			# Its two ends and how low it is.
+			feet[key].append([Vector2(r[3], r[11]), Vector2(r[3] + r[0] * r[16], r[11] + r[8] * r[16]), r[7]])
 	var rows := FileAccess.get_file_as_bytes("res://data/fronts/boxes.bin").to_float32_array()
 	check(rows.size() / 6 > 3000, "no walls")
-	var foot: float = minf(styles.styles.plain.foot, styles.styles.plain.under.deep)
 	var beside := 0
 	for i in range(0, rows.size(), 6):
 		if rows[i + 5] > 0.0: continue
@@ -77,13 +86,24 @@ func _places():
 		var b := Vector3(rows[i + 2], 0, rows[i + 3])
 		var out := (a - b).cross(Vector3.UP).normalized()
 		for t in [0.05, 0.5, 0.95]:
+			var on: Vector3 = a.lerp(b, t)
+			var sand := INF
+			var s := 0.0
 			for way in [0.35, -0.35]:
-				var p: Vector3 = a.lerp(b, t) + out * float(way)
-				var s: float = road.project(p)
-				var sand: float = road.beach_y(s, (p * road.frame(s)).x)
-				if not is_finite(sand): continue
-				beside += 1
-				check(sand > -foot, "a wall ends %.1f m over the sand at %.0f" % [-foot - sand, s])
+				var p: Vector3 = on + out * float(way)
+				s = road.project(p)
+				var here: float = road.beach_y(s, (p * road.frame(s)).x)
+				if is_finite(here): sand = minf(sand, here)
+			if not is_finite(sand): continue
+			beside += 1
+			var lowest := INF
+			var flat := Vector2(on.x, on.z)
+			# A wall is at most forty metres long, and is listed where it begins.
+			for x in range(floori(on.x / 16.0) - 3, floori(on.x / 16.0) + 4):
+				for z in range(floori(on.z / 16.0) - 3, floori(on.z / 16.0) + 4):
+					for foot in feet.get(Vector2i(x, z), []):
+						if foot[2] < lowest and Geometry2D.get_closest_point_to_segment(flat, foot[0], foot[1]).distance_to(flat) < 0.05: lowest = foot[2]
+			check(lowest < sand, "a wall ends at %.1f m over sand at %.1f, at %.0f" % [lowest, sand, s])
 	check(beside > 300, "only %d places on the sand looked at" % beside)
 
 
@@ -106,7 +126,7 @@ func _ways():
 		check(open, "nobody gets to the sand by " + way[0])
 
 
-# Somebody saved in the middle of what is a house now, and at each of its corners.
+# Somebody saved in what is a house now: in the middle of its first part, in a corner of that and at one side.
 func _older():
 	g.preset(4)
 	g.flow.density = 0

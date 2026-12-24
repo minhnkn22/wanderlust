@@ -11,6 +11,8 @@ Astra's review held it back with ten findings, all right and all mended. Sky sho
 
 Looking again at the repaired pictures showed two more: half a palm stood on a roof as a tower, and dark streaks at the feet of walls came from the pattern in which the shade of the surroundings is sampled. Both are mended in the engine.
 
+Astra's second look found that the first repair had left seams of 5 cm and had made 198 pairs of wall twice in one plane, and that two others were not finished: a house in a corner of two streets, and a cut file of shadows. The engine's test now asks of every wall that it is made once, from its lowest to its highest place, for both invented settings. Malibu's 120 houses pass the same question.
+
 ## Malibu's highway at its true width · 25 December 2026
 
 Branch feat/true-width, the engine's half landed as its #53. The road through Malibu had been half as wide as it is, 12.6 m and not 25, since the browser game drew it so and nobody had laid a photograph over it. [Now it is measured](docs/godot-highway.md): two lanes each way, one between them to turn from, 341 parked cars where a photograph of 2010 shows them, and the lines, arrows and crossings of the real road. The guard rail along the sea, which is not there in reality, is gone. [Evidence](records/runs/engines/highway/README.md).
