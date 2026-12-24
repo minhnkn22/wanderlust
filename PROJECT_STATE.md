@@ -1,8 +1,14 @@
 # Wanderlust · Project state
 ## Hanoi, the second place · 24 December 2026
 
-Draft on branch claude/elegant-hamilton-imr9xt. Ocean Park 1 can be driven from end to end with traffic, and [its state](hanoi/STATE.md) says what is measured and what is guessed. Next: a foundation in Atum World that opens finished, the VF 7 with its cabin as the player's car, then the drive from
-Sapphire to the lagoon, then every quarter to the same standard.
+Draft on branch claude/elegant-hamilton-imr9xt. Ocean Park 1 can be driven from end to end with traffic in the VF 7 with its cabin, on the foundation in Atum World that opens finished. [Its state](hanoi/STATE.md) says what is measured and what is guessed. Next: the mall, the
+white shophouses, night windows and fuller streets beside photographs, half the triangles, then the drive from Sapphire to the lagoon as a showcase, then every quarter to the same standard.
+
+## Bixby Creek, the second stretch · 24 December 2026
+
+One drives, or is driven, over the bridge between surveyed hills with their real trees. [Where it stands and what is missing](places/bixby/STATE.md). The owner can play it on the tailnet. The engine's half is in Atum World since its #39.
+
+Next: parked cars and people in the turn-outs, then the way here from Malibu. Malibu does not need the new engine, but has to be checked with it before it takes it.
 
 ## Real sand and beach plants · 24 December 2026
 
@@ -11,8 +17,6 @@ Atum World's half landed as #36. [Footprints, ruts and ripples are scanned](docs
 Native scenery has to be baked again: `sand_plants.json` marks it, and the build refuses an older one.
 
 Next: the attendant's kiosk and the beach steps beside the car park, then the flaws listed under [the car](docs/godot-car.md#still-wrong), mouths and expression, and the remaining browser activities. The app on the MacBook is still 0.4.0. The owner wanted this build on the tailnet instead, where [it plays in a browser](docs/godot-stream.md).
-
-The owner said yes to Big Sur's Bixby Bridge as the second stretch of the road trip. It comes after this lands.
 
 ## The car park beside the pier · 24 December 2026
 

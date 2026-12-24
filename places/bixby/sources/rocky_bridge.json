@@ -1,0 +1,215 @@
+{
+ "about": "Rocky Creek Bridge, 1932. Place and height of deck, railing, towers and arch off the laser survey of 2016 (USGS_LPC_CA_WestCoastElNinoUTM10_2016_LAS_2017). The arch is a parabola through 17 heights of its back, which it meets within 0.18 m. That ten pairs of columns stand on it with a post in the railing over each, and the ledges of the towers, from one photograph on Wikimedia Commons. Estimated: depth of the ribs, by the bridge's span out of Bixby's, columns and beams as there, and the piers of the southern approach, 10.6 m apart by eye",
+ "way": "way/120271130",
+ "zero": [
+  64.81,
+  -946.73
+ ],
+ "towards": [
+  -26.09,
+  -833.71
+ ],
+ "ends": [
+  -2.5,
+  147.5
+ ],
+ "half": 3.66,
+ "deck": {
+  "edge": 4.35,
+  "slab": 0.35,
+  "beams": [
+   2.65,
+   0.45,
+   1.2
+  ]
+ },
+ "rail": {
+  "in": 3.86,
+  "out": 4.2,
+  "high": 1.05,
+  "foot": 0.32,
+  "cap": 0.2,
+  "pitch": 0.6,
+  "open": 0.3,
+  "posts": [
+   -2.3,
+   11.35,
+   17.97,
+   24.6,
+   31.22,
+   37.84,
+   44.47,
+   51.09,
+   57.71,
+   64.33,
+   70.96,
+   77.58,
+   84.2,
+   94.8,
+   105.4,
+   116.0,
+   126.6,
+   137.2,
+   147.3
+  ]
+ },
+ "bents": [
+  17.97,
+  24.6,
+  31.22,
+  37.84,
+  44.47,
+  51.09,
+  57.71,
+  64.33,
+  70.96,
+  77.58,
+  94.8,
+  105.4,
+  116.0,
+  126.6,
+  137.2
+ ],
+ "column": {
+  "at": 2.65,
+  "along": 0.6,
+  "across": 0.85,
+  "tie": 9.5
+ },
+ "arch": {
+  "top": [
+   [
+    12.6,
+    27.92
+   ],
+   [
+    16,
+    30.99
+   ],
+   [
+    20,
+    34.21
+   ],
+   [
+    24,
+    37.0
+   ],
+   [
+    28,
+    39.37
+   ],
+   [
+    32,
+    41.32
+   ],
+   [
+    36,
+    42.85
+   ],
+   [
+    40,
+    43.95
+   ],
+   [
+    44,
+    44.62
+   ],
+   [
+    48.4,
+    44.88
+   ],
+   [
+    53,
+    44.6
+   ],
+   [
+    57,
+    43.9
+   ],
+   [
+    61,
+    42.78
+   ],
+   [
+    65,
+    41.23
+   ],
+   [
+    69,
+    39.27
+   ],
+   [
+    73,
+    36.87
+   ],
+   [
+    77,
+    34.06
+   ],
+   [
+    81,
+    30.82
+   ],
+   [
+    84.2,
+    27.92
+   ]
+  ],
+  "deep": [
+   1.15,
+   2.05
+  ],
+  "at": 2.6,
+  "across": 1.0
+ },
+ "towers": [
+  {
+   "s": [
+    10.5,
+    12.2
+   ],
+   "steps": [
+    [
+     45.5,
+     3.7
+    ],
+    [
+     34.1,
+     5.05
+    ]
+   ],
+   "in": 2.0,
+   "over": -0.35,
+   "wall": 0.6
+  },
+  {
+   "s": [
+    83.3,
+    85.1
+   ],
+   "steps": [
+    [
+     48.4,
+     3.7
+    ],
+    [
+     35.4,
+     5.05
+    ]
+   ],
+   "in": 2.0,
+   "over": -0.35,
+   "wall": 0.6
+  }
+ ],
+ "abutments": [
+  [
+   -6,
+   -2
+  ],
+  [
+   146.5,
+   152
+  ]
+ ]
+}

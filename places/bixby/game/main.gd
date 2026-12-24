@@ -1,0 +1,392 @@
+extends Node3D
+# The smallest place that has everything: light from its latitude, a ground, walls, somebody to walk, a clock and rain, keys with their hints, photographs
+# and saves. With a town from atum/tools/streets in data/town it stands in the real streets, with traffic, and with assets/cars/model_y there is a car
+# to get into. With assets/sounds/everyday it can be heard. Take out what this place does not want.
+#   -- --capture FOLDER   draws data/views.json into FOLDER and leaves. --views FILE draws others
+
+const Rig := preload("res://addons/anka_world/lighting/light_rig.gd")
+const Clock := preload("res://addons/anka_world/lighting/clock.gd")
+const Rain := preload("res://addons/anka_world/weather/rain.gd")
+const Wet := preload("res://addons/anka_world/weather/wet.gd")
+const Ground := preload("res://addons/anka_world/walking/ground.gd")
+const Walker := preload("res://addons/anka_world/walking/walker.gd")
+const Town := preload("res://addons/anka_world/streets/town.gd")
+const Land := preload("res://addons/anka_world/landscape/land.gd")
+const Ground_ := preload("res://addons/anka_world/landscape/ground.gd")
+const Scanned := preload("res://addons/anka_world/environment/scanned.gd")
+const Sea := preload("res://addons/anka_world/water/sea.gd")
+const Bridge := preload("res://addons/anka_world/streets/bridge.gd")
+const Growth := preload("res://addons/anka_world/planting/growth.gd")
+const Thicket := preload("res://addons/anka_world/planting/thicket.gd")
+const Ride := preload("res://addons/anka_world/streets/ride.gd")
+const Dash := preload("res://addons/anka_world/streets/dash.gd")
+const Hud := preload("hud.gd")
+const Ears := preload("ears.gd")
+const Keep := preload("res://addons/anka_world/interface/keep.gd")
+const Panel_ := preload("res://addons/anka_world/display/panel.gd")
+const Frame := preload("res://addons/anka_world/lab/frame.gd")
+const Capture := preload("res://addons/anka_world/lab/capture.gd")
+const WALK := 1.35      # metres a second, a usual walking speed
+const RUN := 3.2
+const TOWN := "res://data/town"
+const CAR := "res://assets/cars/model_y"
+
+var place: Dictionary
+var yaw := 0.0
+var pitch := 0.0
+var rain := 0.0
+var rig := Rig.new()
+var clock: Clock
+var drops := Rain.new()
+var wet := Wet.new()
+var walker := Walker.new()
+var camera := Camera3D.new()
+var town: Town
+var land: Land
+var far: Land
+var sea: Sea
+var scrub: Thicket
+var trees: Thicket
+var scans := Scanned.open("res://assets/scans")
+var ride: Ride
+var dash: Dash
+var hud: Hud
+var ears: Ears
+var keep: Keep
+var saves := "user://game"
+# The last save as it was read, with what this place has no use for today.
+var kept := {}
+var _sky := 0.0
+var _sight := 0
+
+
+func _ready() -> void:
+	place = JSON.parse_string(FileAccess.get_file_as_string("res://data/place.json"))
+	clock = Clock.new(place.latitude.value, place.declination.value, place.hour)
+	add_child(rig)
+	rig.setup({"atmosphere": {"aerosol_depth": place.aerosol_depth.value}})
+	rig.sun.shadow_enabled = true
+	var world := WorldEnvironment.new()
+	world.environment = rig.environment
+	add_child(world)
+	add_child(drops)
+	drops.setup()
+	build()
+	camera.fov = 62.0
+	camera.near = 0.05
+	camera.far = 300000.0
+	add_child(camera)
+	light(true)
+	var args := OS.get_cmdline_user_args()
+	if args.has("--capture"):
+		# A picture stands still. Nothing else may stop the game: it can also be played where no window draws it.
+		set_process(false)
+		capture.call_deferred(args[args.find("--capture") + 1])
+		return
+	Panel_.fit(get_window(), Vector2i(1280, 720))
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	ears = Ears.new()
+	add_child(ears)
+	ears.setup(self)
+	hud = Hud.new()
+	add_child(hud)
+	hud.setup(self)
+	keep = Keep.new(saves)
+	restore(keep.read("auto", snapshot()))
+	if keep.trouble: hud.say(keep.trouble)
+	# The first frame is drawn before the first _process.
+	camera.position = walker.eye(yaw)
+	camera.rotation = Vector3(pitch, yaw, 0)
+
+
+func build() -> void:
+	# One definition draws a thing and stops the walker.
+	var ground := Ground.new()
+	if FileAccess.file_exists(TOWN + "/town.json"):
+		town = Town.new()
+		add_child(town)
+		# Your own surfaces go here, by finish, each through wet.over() so that rain wets it.
+		town.materials = {"road": wet.over(scans.surface("clean_asphalt"), {"level": true}), "dirt": wet.over(scans.surface("gravel_road"), {"level": true}), "line_centre": plain(Color(0.62, 0.40, 0.05), {"level": true}), "line_edge": plain(Color(0.66, 0.66, 0.63), {"level": true}), "pavement": plain(Color(0.42, 0.41, 0.39), {"level": true}), "wall": plain(Color(0.66, 0.6, 0.5), {"puddles": 0.0})}
+		town.open(TOWN)
+		ground = town.footing
+		if town.plan.has("land"):
+			land = Land.new()
+			add_child(land)
+			open_ground()
+			town.footing.beyond = land
+		# Real streets need no stand-ins.
+		place.floors = place.floors.filter(func(f): return f.from != "stand-in")
+		for name in place.blocks.keys():
+			if place.blocks[name].from == "stand-in": place.blocks.erase(name)
+	ground.floors = place.floors
+	for f in place.floors:
+		box(Vector3((f.min_x + f.max_x) * 0.5, f.y - 0.1, (f.min_z + f.max_z) * 0.5),
+			Vector3(f.max_x - f.min_x, 0.2, f.max_z - f.min_z), Color(0.32, 0.31, 0.29))
+	for name in place.blocks:
+		var b: Dictionary = place.blocks[name]
+		ground.blocks[name] = {"at": vector(b.at), "size": vector(b.size)}
+		box(vector(b.at), vector(b.size), Color(0.62, 0.55, 0.42))
+	walker.setup(ground)
+	var start := vector(place.start.at)
+	if town: start = town.footing.standing(start)
+	if not start.is_finite():
+		push_error("Nobody can stand anywhere near the start")
+		start = Vector3.ZERO
+	walker.place(start)
+	yaw = place.start.yaw
+	if town: town.fill(start)
+	if land:
+		land.fill(start)
+		far.fill(start)
+	if scrub:
+		scrub.fill(start)
+		trees.fill(start)
+	if town and FileAccess.file_exists(CAR + "/sheet.json"): drive_in(start)
+
+
+func open_ground() -> void:
+	var look: Dictionary = place.ground
+	var photo: Texture2D = load(look.photo)
+	var frame := Rect2(look.frame[0], look.frame[1], look.frame[2], look.frame[3])
+	land.material = Ground_.surface(scans, photo, frame, look.scans)
+	land.material.set_shader_parameter("water", place.sea.level)
+	land.water = place.sea.level
+	land.open(town.plan.land, TOWN)
+	sea = Sea.new()
+	add_child(sea)
+	sea.setup(place.sea.level, land.picture(), land.frame(), photo, frame)
+	sea.blow(place.sea.wind, Vector2(place.sea.way[0], place.sea.way[1]), place.sea.swell, place.sea.length)
+	# The hills beyond, which nobody walks on.
+	var beyond: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/far.json"))
+	far = Land.new()
+	add_child(far)
+	far.material = Ground_.surface(scans, load("res://data/far.webp"), Rect2(beyond.frame[0], beyond.frame[1], beyond.frame[2], beyond.frame[3]), look.scans)
+	far.material.set_shader_parameter("scrub", Vector2(1.0, 2.4))
+	far.open(beyond, "res://data")
+	var airy := [land.material, far.material, sea.water]
+	var growth := Growth.new()
+	if growth.open("res://data/growth.json", land):
+		scrub = grown(growth, "scrub", growth.low, {})
+		trees = grown(growth, "trees", growth.tall, {"near": 40.0, "mid": 150.0, "far": 4500.0, "band": 12.0, "tile": 192.0, "step": 8.0, "breeze": 0.08, "far_shadows": true})
+		land.material.set_shader_parameter("scrub", Vector2(scrub.profile.far, 2.4))
+		airy.append_array([scrub.afar(), trees.afar()])
+	for mat in airy:
+		rig.bind(mat)
+		mat.set_shader_parameter("anka_air_share", 1.0)
+	# Out here one sees a road for kilometres.
+	town.reach = 4000.0
+	for path in place.bridges:
+		var bridge := Bridge.new()
+		add_child(bridge)
+		bridge.materials = {"concrete": wet.over(scans.surface("concrete_wall_008"), {"puddles": 0.0}), "masonry": wet.over(scans.surface("rustic_stone_wall_02"), {"puddles": 0.0})}
+		bridge.open(path, town.footing)
+	# The town draws the strip beside its roads. It is the same ground.
+	for finish in ["ground", "grass", "wood", "sand", "path"]: town.materials[finish] = land.material
+
+
+func grown(growth: Growth, what: String, kinds: Array, how: Dictionary) -> Thicket:
+	var out := Thicket.new()
+	add_child(out)
+	out.open("res://assets/plants/big_sur", how)
+	out.take(growth, what, kinds)
+	return out
+
+
+func drive_in(start: Vector3) -> void:
+	ride = Ride.new()
+	add_child(ride)
+	# Count a film of the real street for how many, which and how they drive: addons/anka_world/streets/README.md.
+	if not ride.setup(town, {"own": CAR, "cars": int(place.get("cars", 20))}):
+		ride.free()
+		ride = null
+		return
+	if not ride.park(start):
+		push_warning("No room for a car within 150 m of the start")
+		ride.free()
+		ride = null
+		return
+	# Whoever begins in sight of the car begins at its door.
+	var door := ride.leave()
+	if door.distance_to(start) < 15.0: walker.place(door)
+	dash = Dash.new()
+	dash.setup(ride)
+
+
+# The car drives by itself to the next of the places worth seeing, `sights` in data/place.json, and without any to somewhere far off.
+func show_round() -> bool:
+	for i in place.get("sights", []).size():
+		var to := vector(place.sights[(_sight + i) % place.sights.size()])
+		if to.distance_to(ride.car.position) < 60.0 or not ride.go(to): continue
+		_sight += i + 1
+		return true
+	return ride.wander()
+
+
+static func vector(v: Array) -> Vector3:
+	return Vector3(v[0], v[1], v[2])
+
+
+func plain(colour: Color, how := {}) -> Material:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = colour
+	mat.roughness = 0.9
+	return wet.over(mat, how)
+
+
+func box(at: Vector3, size: Vector3, colour: Color) -> void:
+	var node := MeshInstance3D.new()
+	node.mesh = BoxMesh.new()
+	node.mesh.size = size
+	node.position = at
+	node.material_override = plain(colour)
+	add_child(node)
+
+
+# The sky is drawn anew when somebody could tell the difference.
+func light(sky := false) -> void:
+	rig.sun_direction = clock.sun()
+	rig.cover = minf(rain * 2.0, 1.0)
+	rig.update_light()
+	if sky: rig.update_sky()
+	if scrub:
+		for one in [scrub, trees]: one.light(rig.sky_light() + rig.sun_light() * 0.3)
+
+
+func state() -> String:
+	return "car" if ride and ride.seated else "foot"
+
+
+# What a key does, by its name in hud.gd.
+func act(id: String) -> void:
+	match id:
+		"enter":
+			if ride and ride.near(walker.body):
+				ride.enter(camera)
+				look(0.0)
+		"leave":
+			var at := ride.leave()
+			if at == Vector3.INF:
+				hud.say("Stop first" if absf(ride.driver.speed()) > 0.6 else "No room to get out")
+				return
+			walker.place(at)
+			look(ride.car.rotation.y)
+		"self":
+			if ride.driver.driving_itself(): ride.driver.release()
+			elif not show_round(): hud.say("No way leads there")
+		"view": ride.outside = not ride.outside
+		"rescue": hud.curtain.across(ride.rescue)
+		"time":
+			clock.next()
+			light(true)
+
+
+func look(at: float) -> void:
+	yaw = at
+	pitch = 0.0
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		yaw -= event.relative.x * 0.0025
+		pitch = clampf(pitch - event.relative.y * 0.0025, -1.4, 1.4)
+		if state() == "car": yaw = clampf(yaw, -2.6, 2.6)
+	elif event is InputEventMouseButton and not hud.dial.visible: Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif event.is_action_pressed("ui_cancel"): Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _process(dt: float) -> void:
+	clock.step(dt)
+	_sky += dt
+	light(_sky > 0.25)
+	if _sky > 0.25: _sky = 0.0
+	wet.step(dt, rain)
+	var wish: Vector2 = hud.keys.way("move", state())
+	var seated := state() == "car"
+	if ride: ride.step(dt, wish if seated else Vector2.ZERO, seated and hud.keys.held("brake", "car"), rain, walker.body)
+	if seated:
+		camera.global_transform = ride.eye(dt, yaw, pitch)
+		walker.body = ride.car.position
+	else:
+		walker.step(dt, wish, yaw, RUN if hud.keys.held("run", "foot") else WALK)
+		camera.position = walker.eye(yaw)
+		camera.rotation = Vector3(pitch, yaw, 0)
+	if town: town.follow(camera.position)
+	if land: land.follow(camera.position)
+	if scrub:
+		RenderingServer.global_shader_parameter_set("anka_cloud_clock", Time.get_ticks_msec() * 0.001)
+		scrub.follow(camera.global_position)
+		trees.follow(camera.global_position)
+	if sea: sea.show_at(dt, camera.global_position)
+	if ride:
+		dash.show_now({"hour": clock.hour, "music": ears.radio.line()})
+		ride.show_at(dt, camera, {"daylight": rig.day, "rain": rain, "page": dash.page()})
+		ride.car.light(rig)
+	drops.sync(dt, camera.global_position, rain, rig.day)
+	ears.hear(dt)
+	hud.show_now(dt)
+	if not keep.tick(dt, snapshot): hud.say(keep.trouble)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and keep: keep.write("auto", snapshot())
+
+
+func snapshot() -> Dictionary:
+	# A car that is not there today, because its files are not, is still in the save tomorrow.
+	return kept.merged({"hour": clock.hour, "held": clock.held, "rain": rain, "at": walker.body, "yaw": yaw, "ride": ride.state() if ride else kept.get("ride", {})}, true)
+
+
+func restore(from: Dictionary) -> void:
+	if from.is_empty(): return
+	kept = from
+	clock.hour = from.hour
+	clock.held = from.held
+	rain = from.rain
+	yaw = from.yaw
+	if ride: ride.restore(from.ride, from.at)
+	# Streets may have changed since, or be gone.
+	var at: Vector3 = town.footing.standing(from.at) if town else from.at
+	if at.is_finite() and not is_nan(walker.ground.floor_height_at(at)): walker.place(at)
+	if town: town.fill(walker.body)
+	light(true)
+
+
+func capture(folder: String) -> void:
+	if DisplayServer.get_name() == "headless" or not DirAccess.dir_exists_absolute(folder):
+		push_error("Capture needs a graphics device and a folder that exists")
+		get_tree().quit(1)
+		return
+	set_process(false)
+	var target := Capture.attach(get_window())
+	remove_child(camera)
+	target.add_child(camera)
+	camera.current = true
+	var records := {}
+	var args := OS.get_cmdline_user_args()
+	var list: String = args[args.find("--views") + 1] if args.has("--views") else "res://data/views.json"
+	for view in JSON.parse_string(FileAccess.get_file_as_string(list)):
+		clock.hour = view.hour
+		rain = view.get("rain", 0.0)
+		wet.step(1.0, rain, true)
+		camera.look_at_from_position(vector(view.at), vector(view.look))
+		if town: town.fill(camera.position)
+		if scrub:
+			scrub.fill(camera.position)
+			trees.fill(camera.position)
+		# The sky's light on surfaces and the shadows need a few frames after a jump in time.
+		for i in 12:
+			light(true)
+			drops.sync(1 / 60.0, camera.position, rain, rig.day)
+			if sea: sea.show_at(1 / 60.0, camera.position)
+			if ride:
+				ride.step(1 / 60.0)
+				ride.show_at(1 / 60.0, camera, {"daylight": rig.day, "rain": rain})
+				ride.car.light(rig)
+			await Capture.draw(get_tree())
+		var image := target.get_texture().get_image()
+		image.convert(Image.FORMAT_RGB8)
+		image.save_png(folder.path_join(view.id + ".png"))
+		records[view.id] = {"hour": view.hour, "lab": Frame.camera_record(camera, image)}
+	FileAccess.open(folder.path_join("metrics.json"), FileAccess.WRITE).store_string(JSON.stringify(records, "  "))
+	print("%d views in %s" % [records.size(), folder])
+	get_tree().quit()

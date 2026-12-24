@@ -1,4 +1,13 @@
 # Wanderlust development log
+## Ocean Park on a foundation that opens finished · 24 December 2026
+
+[Hanoi](hanoi/STATE.md) stands on Atum World 5e937dc, whose places begin with aged ground, weathered fronts, stocked shops, litter and cloud. Hanoi lays what was measured there over it, and dropped scripts of its own for fronts and plants.
+
+- Better beside photographs: road, avenue, trees, the lagoon's beach. The road's fine grain at 5 m went from 0.4 to 1.2 up to 2.4 to 3.5.
+- Not good enough: the mall (a road is missing, the folds are flat), bare white shophouses, nights with too few windows, empty streets, trees at TechnoPark twice too big.
+- The avenue and Hải Âu 2 draw 8.6 and 9.9 million triangles with their shadows. The target is under 5. No frame rate from a real graphics card yet; `hanoi/README.md` has the command to play it in a browser from one.
+- The browser game's tests and the search for secrets leave out `hanoi/` as they do `places/`.
+
 ## The whole VinFast fleet in Hanoi, and what was missing there · 24 December 2026
 
 [Hanoi](hanoi/STATE.md) stands on Atum World 8fbfe72. The player drives the VF 7 with its cabin; seven VinFast cars, two taxis and a scooter share the streets. All six checks pass.
@@ -18,9 +27,29 @@
 - By day at street level Hanoi is plainer than Malibu: road, sky, low plants, walls. The cause lies in the foundation, whose starter opens with plain colours and leaves Malibu's finish in Malibu. That is being changed in Atum World and will be proved on a third place.
 - No frame rate and no picture from a real graphics card yet.
 
+## Bixby Creek, the second stretch · in progress since 24 December 2026
+
+Branch feat/bixby. The owner chose the coast at Bixby Creek Bridge as the next stretch of the road trip. [places/bixby](places/bixby/README.md) is a place on Atum World made from its starter: surveyed ground and sea bed, the roads laid on an aerial photograph, the bridge from laser points. The tools for it are in the engine since its #39.
+
+Now 22,336 trees and the scrub stand where a laser saw them, hills go on for 24 km with the air before them, and one begins at the car's door. It plays at some 60 frames a second on the Mac mini and [in a browser on the tailnet](places/bixby/STATE.md). [Eight views](places/bixby/docs/views.webp).
+
+Reused: the engine's streets, car, sounds, light, starter and stream, and the planting code of its draft #26. New there: the ground, sea, bridge, colour, growth, thicket, distance and air, with a guide in ten steps and tests on two invented coasts. Left here: addresses of the surveys, measures of the bridge, which plants grow. Left alone: Malibu, native and browser.
+
+Faults found on the way: Godot reads a uniform in place of a local name, so sea and far trees drew white, and six older shaders had the same trap. The bridge's deck counted as a row of trees. The map names everybody who drew it, so those names were taken out of the file and are no longer asked for. Godot without a screen loses count of meshes that several threads make, which failed a test once in ten runs.
+
+Rocky Creek Bridge, 850 m north, was a road over nothing. The engine's bridge builder made its arch, columns and towers from laser points with a new plan alone, no new code. Both bridges now wear a scan of plain poured concrete: the first one read as brickwork.
+
+An independent review of the engine's half found 15 faults, all real: getting out of the car on the bridge dropped one into the creek, builds removed files that were not theirs, land freed while plants grew stopped with an error. All are fixed there with a test each, and the data here is built anew. A second look at those repairs found nine more, among them a car door beside the railing that opened onto the drop, mended as well.
+
+The ground has a height every 2 m instead of 4: cliffs and road cuts are crisper, for one to three milliseconds a frame and 25 MB more in Git.
+
+The browser game's tests failed with the place beside it. Vite reads every page in the repository for its libraries, stumbled over the engine's stream page, and then reloaded the game in the middle of a test. It now leaves places and the native game out.
+
+Not done: parked cars and people in the turn-outs. A plain question left open is which plants really stand where.
+
 ## Real sand and beach plants · 24 December 2026
 
-Branch feat/real-sand. The dry sand looked drawn and the dunes had tufts of brown spikes. Now [footprints, ruts and ripples](docs/godot-sand.md) come from two scans, and beach bur and sea rocket from photographs stand where the spikes were. Nobody has ever reported a tall dune grass near here, so none was made. Towels are as thick as towels. [Evidence](records/runs/engines/sand/README.md).
+Landed as #68. The dry sand looked drawn and the dunes had tufts of brown spikes. Now [footprints, ruts and ripples](docs/godot-sand.md) come from two scans, and beach bur and sea rocket from photographs stand where the spikes were. Nobody has ever reported a tall dune grass near here, so none was made. Towels are as thick as towels. [Evidence](records/runs/engines/sand/README.md).
 
 Reused: the shore and plant code of Atum World, the damp sand scan the game already loads for single grains, and the places of the old tufts. New there: a tool that finds a scan's depth in metres, one that cuts leaves out of photographs, the packed sand and plants, plants that follow the ground, and sand that follows a shore. Left here: where it is trodden and where rippled, and which plant stands where. Left alone: the browser game's sand and tufts.
 
