@@ -72,4 +72,9 @@ static func _walker(p: Vector3, road) -> Vector3:
 	# The pavement has moved as it was, and there is less room behind it.
 	var out: float = road.kerb - before.kerb
 	far = far + out if far <= before.walk else remap(far, before.walk, before.deep, before.walk + out, before.deep)
-	return _beside(p, s, signf(u) * far, road)
+	var there := _beside(p, s, signf(u) * far, road)
+	# Our own house has stayed where it was. Whoever stood before it does so still.
+	while road.home.close_camera(there) and far > before.walk:
+		far -= 0.1
+		there = _beside(p, s, signf(u) * far, road)
+	return there

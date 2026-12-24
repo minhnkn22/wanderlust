@@ -82,9 +82,9 @@ node godot/check.mjs PROJECT --only older_trips
 
 Every metre of all four lanes is free, no two cars touch, each is solid and looks
 the right way, one gets across the road on foot, and a car that waits for a walker stays.
-`older_trips` reads ten trips that the game of 24 December saved on the narrow
-road, `godot/fixtures/older_trips`, and 720 more made from one of them, a car on
-either side every twelve metres. Everybody stands free, can use what they were
+`older_trips` reads fifteen trips that the game of 24 December saved on the narrow
+road, `godot/fixtures/older_trips`, and 1,061 more made from one of them: a car on
+either side every twelve metres, and a walker wherever a car is parked now. Everybody stands free, can use what they were
 using, gets in and drives off.
 
 ## Still wrong

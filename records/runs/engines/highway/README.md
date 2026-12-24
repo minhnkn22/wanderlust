@@ -26,8 +26,8 @@ These are times of a whole frame with its picture read back, so they are longer 
 
 ## Tests
 
-`highway` goes along all four lanes metre by metre, looks whether any two parked cars overlap, tries each of them from sixteen sides with a walker's radius, crosses the road on foot, lets a car wait for a walker and gets out from between two cars. `older_trips` goes on with ten trips saved by the game of 24 December, and with 720 more places along the narrow road. The other native tests and the repository's own pass too. The 15 fixed views were looked at one by one.
+`highway` goes along all four lanes metre by metre, looks whether any two parked cars overlap, tries each of them from sixteen sides with a walker's radius, crosses the road on foot, lets a car wait for a walker and gets out from between two cars. `older_trips` goes on with fifteen trips saved by the game of 24 December, and with 1,061 more places along the narrow road. The other native tests and the repository's own pass too. The 15 fixed views were looked at one by one.
 
 ## Independent review
 
-It held the batch back for two faults, both with trips saved on the narrow road: a player inside a fuel pump, and a car that nobody could get into. It found seven more, among them a car that vanished while it waited for a walker, and the pier's old crossing in pieces beside the new one. All are mended, and each has a test that fails without the repair.
+It held the batch back for two faults, both with trips saved on the narrow road: a player inside a fuel pump, and a car that nobody could get into. It found seven more, among them a car that vanished while it waited for a walker, and the pier's old crossing in pieces beside the new one. All are mended, and each has a test that fails without the repair. A second look found three more blocking faults in how older trips were moved, and two small ones. They are mended too, and its own saves are in the test now. There was no third look.

@@ -4,6 +4,7 @@ extends RefCounted
 # stretch of road. src/recovery.js is the browser's version.
 const Flow := preload("res://flow.gd")
 const Road := preload("res://road.gd")
+const Boarding := preload("res://boarding.gd")
 const WayBack := preload("res://addons/anka_world/vehicles/way_back.gd")
 const FADE_OUT := 0.35
 const FADE_IN := 0.45
@@ -219,15 +220,21 @@ func relocate(g):
 # On foot: beside the car's door, or the nearest open floor around it.
 func stand(g):
 	if not door_open(g, g.car.transform): park(g)
-	var spot := Road.local_point(g.car.transform, g.route.vehicle.landing)
+	var landing := Road.local_point(g.car.transform, g.route.vehicle.landing)
+	var handle: Array = g.board_clip.enter.from
 	g.foot_s = g.station
-	spot.y = g.road.floor_y(spot, g.station)
-	for i in 1200:
-		var ring := 0.35 * (1 + i / 24)
-		if g.clear_foot(spot): break
-		spot = Road.local_point(g.car.transform, g.route.vehicle.landing) + Vector3(ring, 0, 0).rotated(Vector3.UP, i * TAU / 24)
+	var last := Vector3.INF
+	for i in range(-2, 1200):
+		var spot := landing if i == -2 else Road.local_point(g.car.transform, handle)
+		if i >= 0: spot = landing + Vector3(0.35 * (1 + i / 24), 0, 0).rotated(Vector3.UP, i * TAU / 24)
 		spot.y = g.road.floor_y(spot, g.station)
-	g.place_feet(spot)
+		if not open(g, spot): continue
+		g.place_feet(spot)
+		if boards(g): return
+		if not last.is_finite(): last = spot
+		# Nobody gets in from anywhere near. Open ground will do.
+		if i > 240: break
+	g.place_feet(last if last.is_finite() else landing)
 
 
 # A trip from another road: the car where it can stand and be got into, and the player on open ground.
@@ -239,10 +246,37 @@ func settle(g):
 		g.feet = g.car.transform * (body.affine_inverse() * g.feet)
 		g.foot_s = g.station
 		return
-	g.feet = g.beside(g.feet)
-	g.foot_s = g.road.project(g.feet, g.foot_s)
-	if not g.clear_foot(g.feet): stand(g)
-	else: g.feet.y = g.road.floor_y(g.feet, g.foot_s) + g.lift
+	var spot := beside(g, g.feet)
+	if not spot.is_finite():
+		stand(g)
+		return
+	g.feet = spot
+	g.foot_s = g.road.project(spot, g.foot_s)
+	g.feet.y = g.road.floor_y(spot, g.foot_s) + g.lift
+	# Beside the car, but in a corner from which nobody gets to the door.
+	if g.feet.distance_to(g.car.position) < 4.0 and not boards(g): stand(g)
+
+
+# Whether nothing at all is where somebody would stand. `clear_foot` lets whoever is in something already go on out of it.
+static func open(g, p: Vector3) -> bool:
+	return not g.road.blocked(p, g.WALKER, g.road.project(p, g.foot_s)) and g.clear_foot(p)
+
+
+# The nearest open ground within three metres, on the same side of the walls of our house and of the café. INF if there is none.
+static func beside(g, p: Vector3) -> Vector3:
+	if open(g, p): return p
+	var home: bool = g.road.home.indoors(p)
+	var shop: bool = (p * g.road.shop).x > 14.7
+	for ring in range(1, 61):
+		for i in 16:
+			var spot := p + Vector3(ring * 0.05, 0, 0).rotated(Vector3.UP, i * TAU / 16)
+			if g.road.home.indoors(spot) == home and ((spot * g.road.shop).x > 14.7) == shop and open(g, spot): return spot
+	return Vector3.INF
+
+
+# Whether F would bring the player from where they stand to the wheel.
+static func boards(g) -> bool:
+	return Boarding.new(g, g.board_clip).plan(g, Road.local_point(g.car.transform, g.route.vehicle.landing))
 
 
 # Whether one comes to the driver's door from either end of the car, or straight at it.
@@ -259,20 +293,24 @@ static func door_open(g, body: Transform3D) -> bool:
 # Somebody else stands so close that nobody gets in, or right there. The nearest place at a kerb where one does, or the lane.
 func park(g):
 	var line: Transform3D = g.road.frame(g.station)
-	var side := 1.0 if (g.car.position * line).x > 0 else -1.0
+	var out: float = (g.car.position * line).x
 	var dir := 1 if (-g.car.basis.z).dot(-line.basis.z) > 0 else -1
-	for i in 240:
-		var s: float = g.station + ceili(i * 0.5) * (1 if i % 2 else -1)
+	var places := []
+	for along in range(-120, 121):
+		var s: float = g.station + along
 		if s < g.route.start + 5 or s > g.route.end - 5: continue
-		for u in [side, -side]:
-			var body: Transform3D = g.road.pose(s, u * g.route.destinations.point.x, dir)
-			if not g.road.body_clear(body, s) or Flow.taken(g, body) or not door_open(g, body): continue
-			body.origin.y = g.road.car_y(body.origin)
-			g.car.transform = body
-			g.station = s
-			g.heading = g.car.rotation.y
-			g.speed = 0.0
-			g.charging = false
-			g.chassis.reset()
-			return
+		for u in [-g.route.destinations.point.x, g.route.destinations.point.x]: places.append([Vector2(along, u - out).length(), s, u])
+	places.sort()
+	for place in places:
+		var s: float = place[1]
+		var body: Transform3D = g.road.pose(s, place[2], dir)
+		if not g.road.body_clear(body, s) or Flow.taken(g, body) or not door_open(g, body): continue
+		body.origin.y = g.road.car_y(body.origin)
+		g.car.transform = body
+		g.station = s
+		g.heading = g.car.rotation.y
+		g.speed = 0.0
+		g.charging = false
+		g.chassis.reset()
+		return
 	relocate(g)

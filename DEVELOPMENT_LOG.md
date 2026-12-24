@@ -9,7 +9,9 @@ A dozen tests failed on old coordinates, and between them they told of three rea
 
 The first measurement had the parked cars at 2 to 6 ms a frame with waits of up to 34 ms. It is 1.5 to 3.5 ms now, and the longest wait is 3 ms.
 
-Astra's review held it back with nine findings, all right and all mended. Two were bad: trips saved on the narrow road went on with the player inside a fuel pump, or with a car nobody could get into any more. My test had saved its older trips with the new game. Now ten real ones, saved with the game of 24 December, are kept in `godot/fixtures/older_trips`, and `older.gd` moves such a trip over to the wide road. The others: a car that waited for a walker vanished after 25 seconds, the pier's old crossing lay in pieces beside the new one, one could walk into some cars near the car park, the outer lane sounded of sand, and four things in the engine's finder and its parked cars. Each has a test that fails without its repair.
+Astra's review held it back with nine findings, all right and all mended. Two were bad: trips saved on the narrow road went on with the player inside a fuel pump, or with a car nobody could get into any more. My test had saved its older trips with the new game. Now fifteen real ones, saved with the game of 24 December, are kept in `godot/fixtures/older_trips`, and `older.gd` moves such a trip over to the wide road. The others: a car that waited for a walker vanished after 25 seconds, the pier's old crossing lay in pieces beside the new one, one could walk into some cars near the car park, the outer lane sounded of sand, and four things in the engine's finder and its parked cars. Each has a test that fails without its repair.
+
+A second look at the repairs found that the first of them was not good enough: R could put the player into a corner from which nobody gets to the door, a walker could come back inside a parked car, and one beside the pier's mast was sent 2 km to the café. Two smaller ones went with them. Its saves are among the fifteen. R now tries each place with the very plan that F uses.
 
 ## A summer's day on Malibu's beach · 24 December 2026
 

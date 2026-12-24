@@ -28,7 +28,7 @@ func run():
 	g.setup(JSON.parse_string(FileAccess.get_file_as_string("res://data/route.json")))
 	road = g.road
 	var names := Array(DirAccess.get_files_at(trips)).filter(func(name): return name.ends_with(".trip")).map(func(name): return name.get_basename())
-	check(names.size() == 10, "%d older trips" % names.size())
+	check(names.size() == 15, "%d older trips" % names.size())
 	for name in names: _goes_on(name)
 	_everywhere(names)
 	if not failed: print("OLDER TRIPS OK")
@@ -45,13 +45,14 @@ func _stands(what: String):
 	check(absf(road.project(g.car.position, g.station) - g.station) < 0.1, what + ": the car is not where it is said to be")
 	for body in g.traffic: check(not body.visible or not g.Flow.overlaps(body.transform, g.car.transform), what + ": a car in the car")
 	if g.driving or g.seated or g.traversal.roof: return
-	check(g.clear_foot(g.feet), what + ": the player is in something, %s" % [g.feet * road.frame(g.foot_s)])
+	check(g.clear_foot(g.feet) and not road.blocked(g.feet, 0.244, g.foot_s), what + ": the player is in something, %s" % [g.feet * road.frame(g.foot_s)])
 	check(absf(g.feet.y - road.floor_y(g.feet, g.foot_s)) < 0.01, what + ": the player is not on the ground")
 
 
 # F, and at the wheel. Whoever is too far off asks to be put beside the car first, with R.
 func _gets_in(what: String):
 	if g.seated or g.charging: g.interact()
+	# Beside the car already: F is enough.
 	if g.traversal.roof or g.feet.distance_to(g.car.position) > 3.9 or absf(g.feet.y - g.car.position.y) > 0.5:
 		g.traversal.reset()
 		g.recovery.rescue(g)
@@ -69,6 +70,9 @@ func _goes_on(name: String):
 	_stands(name)
 	check(g.interaction() == USES.get(name, ""), "%s: '%s' and not '%s'" % [name, g.interaction(), USES.get(name, "")])
 	check(g.traversal.roof == (name == "on_the_roof"), name + ": on the roof, or not")
+	if name == "before_the_home": check(not road.home.indoors(g.feet), "through the wall of the house")
+	if name == "by_the_mast": check(absf(g.foot_s - 17694.0) < 4.0, "far from the mast, at %.0f" % g.foot_s)
+	if name == "angled_by_the_sea": check(g.feet.distance_to(g.car.position) < 6.0, "the car went off without its driver")
 	if name == "charging":
 		check(g.charging and absf((g.car.position * road.shop).z) < 0.5 and absf((g.car.position * road.frame(g.station)).x - g.route.destinations.shop.x) < 0.1, "the car left its charger")
 	# Saved here it is a trip of this road and moves no more.
@@ -115,5 +119,22 @@ func _everywhere(names: Array):
 			check(there < 60.0, what + ": the car is %.0f m further on" % there)
 			moved += int(there > 1.0)
 			count += 1
+	# Walkers in the old road where a car is parked now, and R brings each of them to their own.
+	for i in road.kerbside.cars.size():
+		var at: float = road.project(road.kerbside.cars[i].body.origin)
+		var side := signf((road.kerbside.cars[i].body.origin * road.frame(at)).x)
+		state.car = road.pose(at, -4.6 * side, int(-side)).rotated_local(Vector3.UP, sin(i) * 0.5)
+		state.station = at
+		state.feet = road.pose(at, 5.82 * side).origin
+		state.foot_s = at
+		file = FileAccess.open(g.save_base + ".manual", FileAccess.WRITE)
+		file.store_var(state)
+		file.close()
+		var what := "in front of car %d at %.0f" % [i, at]
+		check(g.load_trip(), what + ": not read")
+		_stands(what)
+		check(g.feet.distance_to(road.pose(at, 5.82 * side).origin) < 9.5, what + ": sent far away")
+		g.recovery.stand(g)
+		check(g.recovery.boards(g), what + ": R does not help")
 	DirAccess.remove_absolute(g.save_base + ".manual")
 	print("%d of %d cars on the old road found their place taken" % [moved, count])

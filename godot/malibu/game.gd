@@ -376,7 +376,7 @@ func place_feet(p: Vector3):
 func beside(p: Vector3) -> Vector3:
 	var crowded: bool = bystanders != null and bystanders.blocked(p, WALKER)
 	if not crowded and not road.blocked(p, WALKER, foot_s, false, p, false): return p
-	for ring in range(1, 61):
+	for ring in range(1, 61 if crowded else 21):
 		for i in 16:
 			var spot := p + Vector3(ring * 0.05, 0, 0).rotated(Vector3.UP, i * TAU / 16)
 			if clear_foot(spot) and not (bystanders and bystanders.blocked(spot, WALKER)): return spot
