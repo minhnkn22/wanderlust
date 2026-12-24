@@ -1,0 +1,97 @@
+[
+ {
+  "at": [
+   -121.886092,
+   36.333939
+  ],
+  "number": "44 0251",
+  "over": "HILLSIDE",
+  "carries": "STATE ROUTE 1",
+  "where": "05-MON-001-56.25",
+  "year": 1986,
+  "stuff": "2",
+  "kind": "01",
+  "spans": 12,
+  "more": 0,
+  "span": 9.1,
+  "long": 104.5,
+  "road": 9.8,
+  "deck": 2.7
+ },
+ {
+  "at": [
+   -121.896717,
+   36.34915
+  ],
+  "number": "44 0254",
+  "over": "HILLSIDE",
+  "carries": "STATE ROUTE 1",
+  "where": "05-MON-001-57.59",
+  "year": 1986,
+  "stuff": "5",
+  "kind": "05",
+  "spans": 1,
+  "more": 6,
+  "span": 27.4,
+  "long": 62.8,
+  "road": 9.8,
+  "deck": 10.7
+ },
+ {
+  "at": [
+   -121.885317,
+   36.332628
+  ],
+  "number": "44 0020",
+  "over": "LITTLE SUR RIVER",
+  "carries": "STATE ROUTE 1",
+  "where": "05-MON-001-56.10",
+  "year": 1953,
+  "stuff": "2",
+  "kind": "04",
+  "spans": 6,
+  "more": 0,
+  "span": 19.8,
+  "long": 80.8,
+  "road": 8.5,
+  "deck": 10.2
+ },
+ {
+  "at": [
+   -121.889261,
+   36.335133
+  ],
+  "number": "44 0252",
+  "over": "HILLSIDE",
+  "carries": "STATE ROUTE 1",
+  "where": "05-MON-001-56.44",
+  "year": 1986,
+  "stuff": "2",
+  "kind": "01",
+  "spans": 7,
+  "more": 0,
+  "span": 9.1,
+  "long": 65.5,
+  "road": 9.8,
+  "deck": 3
+ },
+ {
+  "at": [
+   -121.890211,
+   36.335639
+  ],
+  "number": "44 0253",
+  "over": "HILLSIDE",
+  "carries": "STATE ROUTE 1",
+  "where": "05-MON-001-56.51",
+  "year": 1986,
+  "stuff": "2",
+  "kind": "01",
+  "spans": 5,
+  "more": 0,
+  "span": 5.5,
+  "long": 26.8,
+  "road": 9.8,
+  "deck": 1.8
+ }
+]

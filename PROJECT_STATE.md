@@ -1,5 +1,12 @@
 # Wanderlust · Project state
 
+## The road from Bixby Creek to Malibu · 24 December 2026
+
+Highway 1 goes on south from Bixby Creek to the Little Sur River, driven without a stop, by hand or by the car itself. The owner asked for the road between the two places. It is 476 km, cut into some 100 [stretches](places/bixby/README.md#a-road-of-stretches), and
+two of them are there. The second was made by tools alone, its bridge out of the national inventory. What cuts, builds and plays such a road is in Atum World's `onward`. [Where it stands and what is missing](places/bixby/STATE.md).
+
+Next: stretch after stretch. Before that somebody has to decide where 3 GB of game data live, since they do not belong in this repository.
+
 ## Bixby Creek, the second stretch · 24 December 2026
 
 One drives, or is driven, over the bridge between surveyed hills with their real trees. Cars stand in the turn-outs where an aerial photograph shows them, and visitors where it shows small dark figures. One hears the sea along its real shore, and the birds of the region. [Where it stands and what is missing](places/bixby/STATE.md). The owner can play it on the tailnet. The engine's half is in Atum World since its #39.

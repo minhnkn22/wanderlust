@@ -6,17 +6,32 @@ A place on [Atum World](https://github.com/anka-ventures-labs/atum-world). Needs
 $GODOT --path game        # W A S D to walk, mouse to look, H for all keys, Escape lets the mouse go
 ```
 
-You begin beside the car, north of Bixby Creek Bridge in Big Sur. F gets in, and G lets it drive over the bridge by itself. Rocky Creek Bridge, its smaller sister of the same year, lies some 900 m to the north. The cars in the turn-outs stand where they stood on an aerial photograph: `sources/parked.json` lists them, `sources/people.json` the visitors beside them, and `sh sources/rebuild.sh parked` takes them over. `sources/shore.json` says where the sea breaks for the ear, and `sh sources/rebuild.sh shore` finds the shore along the drawn ground. `sh sources/rebuild.sh` makes everything in `game/data` anew from the sources, and
-`sh sources/rebuild.sh scans` brings the scanned surfaces, which are not in Git. The order of work is [the engine's](atum/tools/landscape/README.md).
+You begin beside the car, north of Bixby Creek Bridge in Big Sur. F gets in, and G lets it drive south by itself, over the bridge and on to the Little Sur River, some 6 km without a stop. Rocky Creek Bridge, the smaller sister of
+the same year, lies some 900 m to the north.
 
-Metres east (x) and south (z) of 36.37125 N, 121.90275 W. Heights are in NAVD88, in which the sea stands at 0.9 m on average.
+## A road of stretches
+
+Highway 1 is cut into stretches of about 4 km, and this is on its way to Malibu, 476 km to the south. Each has a folder in `sources/stretches/` with what it is made from, and one in `game/data/stretches/` with what the game reads.
+`game/data/road.json` lists them. The game reads the next one while you drive. [Onward](https://github.com/anka-ventures-labs/atum-world/blob/main/addons/anka_world/onward/README.md) says how.
+
+```sh
+sh sources/rebuild.sh onward 3              # the plans of the next stretches, from the newest public photographs and surveys
+sh sources/rebuild.sh point_sur             # all of one stretch, about five minutes. The first time with `map` before the others
+$GODOT --headless --path game --import
+sh sources/rebuild.sh shared scans          # the scanned surfaces, which are not in Git
+```
+
+The names of those to come stand in `sources/road/onward.json`. `sh sources/rebuild.sh STRETCH STEP ...` does single steps, and `shared` what all have in common. The surveyed heights of a stretch (`map/heights.npz`, 20 MB) are not in Git
+except those of Bixby Creek: the step `heights` brings the same ones again. The cars in the turn-outs stand where they stood on an aerial photograph: `sources/stretches/bixby/parked.json` lists them, `people.json` the visitors beside them.
+
+Every stretch counts metres east (x) and south (z) of its own middle. For Bixby Creek that is 36.37125 N, 121.90275 W. Heights are in NAVD88, in which the sea stands at 0.9 m on average.
 
 | Where | What |
 | --- | --- |
 | `game/` | The Godot project. `main.gd` puts the place together, `hud.gd` has the keys and what is written, `ears.gd` what is heard. `data/place.json` holds the facts of the place, `data/views.json` the fixed views |
 | `game/addons/anka_world/`, `atum/` | The engine, its tools and its rules, pinned by `atum.lock.json` |
 | `tests/` | Tests and `checks.json`, the list of them |
-| `sources/` | What the place was built from: the map with its rules and corrections, heights, measurements |
+| `sources/` | What the place was built from: `road/` the line and style of the road, `stretches/` the map of each with its rules and corrections, heights, measurements |
 | `CREDITS.md` | Every source with its licence |
 | `STATE.md` | Where the work stands |
 

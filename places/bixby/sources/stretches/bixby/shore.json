@@ -1,0 +1,6 @@
+{
+ "about": "Where the sea breaks, for its sound. level and way are those of the sea in game/data/place.json",
+ "town": "../../../game/data/stretches/bixby/town",
+ "level": 0.9,
+ "way": [1, 0.35]
+}

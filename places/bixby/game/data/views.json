@@ -124,5 +124,80 @@
    86.0,
    -160.5
   ]
+ },
+ {
+  "id": "line",
+  "stretch": "bixby",
+  "hour": 13,
+  "at": [
+   30,
+   176,
+   1700
+  ],
+  "look": [
+   80,
+   160,
+   1850
+  ]
+ },
+ {
+  "id": "line_above",
+  "stretch": "bixby",
+  "hour": 13,
+  "at": [
+   -500,
+   420,
+   1200
+  ],
+  "look": [
+   100,
+   140,
+   1900
+  ]
+ },
+ {
+  "id": "river_bridge",
+  "stretch": "little_sur",
+  "hour": 15,
+  "at": [
+   540,
+   30,
+   590
+  ],
+  "look": [
+   600,
+   12,
+   645
+  ]
+ },
+ {
+  "id": "river_road",
+  "stretch": "little_sur",
+  "hour": 13,
+  "at": [
+   606,
+   17.5,
+   585
+  ],
+  "look": [
+   600,
+   15,
+   640
+  ]
+ },
+ {
+  "id": "mouth",
+  "stretch": "little_sur",
+  "hour": 15,
+  "at": [
+   -300,
+   190,
+   500
+  ],
+  "look": [
+   600,
+   10,
+   900
+  ]
  }
 ]
