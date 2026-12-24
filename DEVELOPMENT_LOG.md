@@ -1,31 +1,15 @@
 # Wanderlust development log
-## Ocean Park on a foundation that opens finished · 24 December 2026
+## Bixby Creek, visitors at the lookout · 24 December 2026
 
-[Hanoi](hanoi/STATE.md) stands on Atum World 5e937dc, whose places begin with aged ground, weathered fronts, stocked shops, litter and cloud. Hanoi lays what was measured there over it, and dropped scripts of its own for fronts and plants.
+Branch feat/bixby-people. Six people stand in the big turn-out, where the photograph of 4 June 2024 has small dark figures: one alone, two who talk, three together. They look round, talk and take pictures of the bridge with motions recorded from real people. One cannot walk through them.
 
-- Better beside photographs: road, avenue, trees, the lagoon's beach. The road's fine grain at 5 m went from 0.4 to 1.2 up to 2.4 to 3.5.
-- Not good enough: the mall (a road is missing, the folds are flat), bare white shophouses, nights with too few windows, empty streets, trees at TechnoPark twice too big.
-- The avenue and Hải Âu 2 draw 8.6 and 9.9 million triangles with their shadows. The target is under 5. No frame rate from a real graphics card yet; `hanoi/README.md` has the command to play it in a browser from one.
-- The browser game's tests and the search for secrets leave out `hanoi/` as they do `places/`.
+Reused: the engine's tool that reads places off a photograph, and Microsoft Rocketbox, which already drives the traffic. New there, in its #42: people who stand about, bent on the graphics card in one draw each, eight of them ready, and the tool that makes more. Left here: six marks and what each likes to do. Left alone: Malibu, whose beach and pier could take them next.
 
-## The whole VinFast fleet in Hanoi, and what was missing there · 24 December 2026
+Faults found on the way: a recorded motion that began with the hand 79 degrees off, and black spots in the hair of all drivers seen from behind. Chosen, not measured: who they are, their gaze and what they do.
 
-[Hanoi](hanoi/STATE.md) stands on Atum World 8fbfe72. The player drives the VF 7 with its cabin; seven VinFast cars, two taxis and a scooter share the streets. All six checks pass.
+An independent review found six faults, all mended in the engine and here: hands left their way by up to 22 cm between two frames of a motion, a visitor whose file is missing went unnoticed, and one taken away left something unseen to bump into. The tests now ask for all six. The photograph proves that something stood there, not who.
 
-- The Senique, Masteri Lakeside and Lumière stand as the building sites that they are, from dated reports and Sentinel-2 scenes of October and November 2026. The hospital was never begun: its plot is bare earth.
-- 388 huts of the estate were drawn up to 25 m high, mostly by a rule of our own that called a guess published. They are 3 m now, and the general rule against it is in Atum World.
-- The bus depot has its open roofs, fence and buses. San Hô counts 140 villas against 142 published.
-- Guesses: cranes, nets, how far each front is finished, how many buses stand there.
-
-## Hanoi beside photographs, on the shared engine · 24 December 2026
-
-[Hanoi](hanoi/STATE.md), the second place, stands on Atum World 7955358 with the first real VinFast vehicles in its traffic: VF 3, VF 6, VF 8 and the Evo200 scooter. Malibu was not touched.
-
-- Towers, TechnoPark, VinUni, shophouses and the avenue were measured in nine photographs with solved cameras. Street lamps now reach leaves and walls.
-- Two of Hanoi's six tests, `start` and `continue`, could not fail: a lambda in GDScript changes its own copy of a flag. Repaired, `start` showed an expectation from before the clearer air. `careless` called a car 15 cm before a wall a crash. All six pass with the repaired
-  tests, `start` and `continue` in a run of their own.
-- By day at street level Hanoi is plainer than Malibu: road, sky, low plants, walls. The cause lies in the foundation, whose starter opens with plain colours and leaves Malibu's finish in Malibu. That is being changed in Atum World and will be proved on a third place.
-- No frame rate and no picture from a real graphics card yet.
+Checked: the engine's tests and a picture test on the graphics card that the old way of drawing fails, the start and the crossing here, and nine views drawn again. No measurable cost for a frame.
 
 ## Bixby Creek, the cars in the turn-outs · 24 December 2026
 
@@ -94,6 +78,34 @@ Landed as #66. The owner asked to play on a phone and the game had no controls f
 Checked by `npm run lab:phone` in an emulated phone held sideways and upright: drive, steer while looking, brake, get out, walk, get in, self-drive. Not tried on a real phone by us.
 
 Local to the browser game: it is a page, and the native game has no phone build. A second game in a browser would be the reason to share it.
+
+## Ocean Park on a foundation that opens finished · 24 December 2026
+
+[Hanoi](hanoi/STATE.md) stands on Atum World 5e937dc, whose places begin with aged ground, weathered fronts, stocked shops, litter and cloud. Hanoi lays what was measured there over it, and dropped scripts of its own for fronts and plants.
+
+- Better beside photographs: road, avenue, trees, the lagoon's beach. The road's fine grain at 5 m went from 0.4 to 1.2 up to 2.4 to 3.5.
+- Not good enough: the mall (a road is missing, the folds are flat), bare white shophouses, nights with too few windows, empty streets, trees at TechnoPark twice too big.
+- The avenue and Hải Âu 2 draw 8.6 and 9.9 million triangles with their shadows. The target is under 5. No frame rate from a real graphics card yet; `hanoi/README.md` has the command to play it in a browser from one.
+- The browser game's tests and the search for secrets leave out `hanoi/` as they do `places/`.
+
+## The whole VinFast fleet in Hanoi, and what was missing there · 24 December 2026
+
+[Hanoi](hanoi/STATE.md) stands on Atum World 8fbfe72. The player drives the VF 7 with its cabin; seven VinFast cars, two taxis and a scooter share the streets. All six checks pass.
+
+- The Senique, Masteri Lakeside and Lumière stand as the building sites that they are, from dated reports and Sentinel-2 scenes of October and November 2026. The hospital was never begun: its plot is bare earth.
+- 388 huts of the estate were drawn up to 25 m high, mostly by a rule of our own that called a guess published. They are 3 m now, and the general rule against it is in Atum World.
+- The bus depot has its open roofs, fence and buses. San Hô counts 140 villas against 142 published.
+- Guesses: cranes, nets, how far each front is finished, how many buses stand there.
+
+## Hanoi beside photographs, on the shared engine · 24 December 2026
+
+[Hanoi](hanoi/STATE.md), the second place, stands on Atum World 7955358 with the first real VinFast vehicles in its traffic: VF 3, VF 6, VF 8 and the Evo200 scooter. Malibu was not touched.
+
+- Towers, TechnoPark, VinUni, shophouses and the avenue were measured in nine photographs with solved cameras. Street lamps now reach leaves and walls.
+- Two of Hanoi's six tests, `start` and `continue`, could not fail: a lambda in GDScript changes its own copy of a flag. Repaired, `start` showed an expectation from before the clearer air. `careless` called a car 15 cm before a wall a crash. All six pass with the repaired
+  tests, `start` and `continue` in a run of their own.
+- By day at street level Hanoi is plainer than Malibu: road, sky, low plants, walls. The cause lies in the foundation, whose starter opens with plain colours and leaves Malibu's finish in Malibu. That is being changed in Atum World and will be proved on a third place.
+- No frame rate and no picture from a real graphics card yet.
 
 ## The coast's real heights · 24 December 2026
 
@@ -299,9 +311,11 @@ Next: test M3 on the 16 GB MacBook Air, then fix the black parked mirror and the
 Every meaningful improvement should become reusable wherever physically appropriate. Use the [shared playbook](https://github.com/anka-ventures-labs/atum-world/blob/c0286f04853ca6a75b6ea1ab93e09b2777006bf9/PLAYBOOK.md). Record upstream work or a local reason and extraction trigger each cycle. This pass returns a manual world-building and contribution workflow. The pack validation evidence stays local to the game.
 
 The renamed pin has not been packaged. The [signed Mac recheck](records/runs/engines/window-light/atum-recheck.log) passed both architecture sets and Cinematic on the existing window-light package. Balanced still reported Metal timeouts. Keep the twilight experiment opt-in. Next compare repeated same-profile controls before interpreting pixel variance. No scale-out before the owner assesses the complete Malibu slice.
+
 ## Moving dusk · 22 December 2026
 
 Both 489-frame runs finished without Metal errors. The exact night control failed in 16 moving frames. The largest single-channel difference was 3/255. Peak frame-to-frame luma changes did not improve on foot or in the car. Keep the existing lighting default. Repeat the same profile twice to isolate render variance before attributing tiny differences to the curve. See [motion evidence](records/runs/engines/dusk-study/README.md) and [reuse boundaries](docs/atum-world.md). Signed package checks remain separate.
+
 ## Fixed dusk comparison · 22 December 2026
 
 The [Metal study](docs/godot-dusk.md) measured a 24% smaller peak six-minute fall at one house, partly through earlier darkening. Day and night controls matched exactly. Five offline tests passed. Nine Metal fence timeouts invalidated the separate moving baseline, so the trial motion capture did not run. Keep the original lighting. Repeat package and motion checks under lower load before approval.
@@ -345,6 +359,7 @@ The signed Mac package passed [file and render checks](records/runs/engines/arch
 ## Beach surface · 22 December 2026
 
 [Beach pass](docs/godot-beach.md) integrates Anka World 7348f33 with the two beach approaches, tide deposits and pose-driven footprints. The new texture relief affects light, not collision geometry. Review the low-sun grade and motion in play.
+
 ## M3 beach approaches · 22 December 2026
 
 [Beach step camera](docs/beach-steps.md) is staged on feat/beach-ground. The assembled signed export passed 45 captures and the cinematic study passed 18 frames. Footprint pixel controls passed for both avatars. The 24 camera paths and five adjacent focused checks passed headlessly.
@@ -352,6 +367,7 @@ The signed Mac package passed [file and render checks](records/runs/engines/arch
 ## M3 near vegetation · 22 December 2026
 
 [Vegetation pass](docs/godot-vegetation.md) uses Anka World 0abf186 after the slope culling correction. The signed export passed all 15 captures with plant and exclusion mask counts. Both study tiers passed 18 samples. The first build at a 0.5 m step on the driving pass cost 2.33 ms extra per unpresented frame. The main open issues are the transition to distant cards, cost in motion and lack of interaction with feet or tyres. No expansion.
+
 ## M3 · Malibu environment · 21 December 2026
 
 [Lighting and landscape](docs/godot-environment-art.md) integrates Anka World 1480c48 and the [six-location study](docs/m3-environment-study.md) on top of the crossing fix. The signed Mac app passed all 15 standard captures offscreen. 48 native checks, 18 matched views, 18 balanced samples and the rendered pier stop passed. Shrubs and hills are the biggest change. Beach detail, thin walls, contact for people and moving transitions remain open. No map expansion.
@@ -359,6 +375,7 @@ The signed Mac package passed [file and render checks](records/runs/engines/arch
 ## Crossing contact · 21 December 2026
 
 [Crossing supports](docs/crossing-contact.md) now block cars and pedestrians using the original sign placement. All 45 native entries passed, including 80 assisted arrivals and the crossing replay. Regenerate native route data before the M3 package and recheck the rendered reverse and pier approach.
+
 ## Atmospheric lighting · 21 December 2026
 
 [M2](docs/godot-photoreal-light.md) adopts the Anka World atmosphere candidate, native AgX, shared sky and water lighting and relit cloud panoramas. Keep the engine and game draft stack in dependency order. Browser appearance is historical only. 44 native checks, sampled drive and direct shadow control passed. First packaged coast frame was black. Three clean repeats and 120 transition frames passed. Cause unknown. Use verify_views.py for every capture. Historical bench contrast and ridge visibility checks remain open.
@@ -611,7 +628,6 @@ Review of 0980ac4 found that an earlier v1 save on foot beside a rail could not 
 
 [Verification and fixed views](records/runs/engines/native-parity/README.md). Opus cleared 52fbec8. The packaged runtime combines native passing, brake lights, two-phase shoreline rendering and a paid Moonbucks handover. The browser suite and native checks passed. The separate Mac app launched through Metal. The real-time drive completed with no callback over 100 ms. The earlier app, private browser build and save formats remain available. No full-game parity claim.
 
-
 ## 19 December · Native shore and traffic integration
 
 [Both wave phases](docs/godot-shore.md) now have matching browser inputs for the pier and Carbon Beach. The rebuilt project passed lamp direction, braking and a rendered 2,260 m drive to the pier. These are local checks before the combined review. The prior application and browser edition remain intact.
@@ -629,7 +645,6 @@ The owner’s zero-loss Malibu One port request remains open. The native compari
 The [comparison record](records/runs/engines/malibu/README.md) captures the universal Mac app on Apple M2 after review. The final package includes the assisted turn fix, a regression for toggling traffic around the player, a compass icon from the existing browser asset and startup preparation of all 175 static sections. The timing trial took 8.95 s for section preparation, and the release capture took 11.31 s. Peak memory footprint in the timing trial was 1.57 GB. No paid assets, hosting or new npm dependencies. Native controller, avatar, beach, payment and save tests passed. The packaged application launched through Metal, generated 15 frames and passed signature verification. Only the arm64 binary was exercised.
 
 The unchanged browser source at 95a07e9 passed npm test, isolated Vite production build and network-disabled standalone driving. Bush Street tests initially lacked generated fixtures. Re-extraction and course generation in a separate output directory let both motion and course checks pass. The live browser build was not replaced. Remaining differences are listed in the native guide.
-
 
 ## 19 December 2026 · Native Malibu One review fix
 
@@ -708,6 +723,7 @@ The burger now tips down from the near side of the bun. Its contact point and th
 Packets and boxes come closer to the knuckles. The last thumb joint stays behind the edge while the pad reaches the far face. The seated box tips toward the player. A tip-only prototype reached through the box, so the lab checks the joint as well. The thin pinch and cigarette slot keep their existing poses.
 
 In Pismo the surfer now takes the upper rail, the lead ends in a moving grip shared with scheduled walkers, and the angler stands close enough to rest on the cap and take the reel crank. The Gardens paddle needed no pose change. On Santa Monica Pier the player's cast now pivots on the lower hand. Across the six game views the largest palm-to-mesh gap was 6 mm. [Views and limits](lab/people.md#19-december-2026--food-and-shore-gear-after-pr-4) and [local checks](records/runs/people/remaining-hands.log). Full regression, release build and independent review stay with the coordinator.
+
 ## Public development CI · 21 December 2026
 
 The first GitHub Actions workflow uses a standard Ubuntu runner on pull requests, pushes to main and manual dispatch. It skips private repositories, uses a read-only token, persists no checkout credentials and uploads no artifacts. The pinned actions set up Node 24. Actionlint and a clean local run passed handling, actions, shoreline, ocean, game data validation and Vite compilation. This is a smoke suite. It does not exercise Metal, browser interaction or the offline release packager.
@@ -824,6 +840,7 @@ Found the bridged-hand fault: fingers had no rest-direction correction, and matc
 ## People · apron staff on avatars
 
 Staff with a shop colour and fixed face wear a street avatar with a painted apron in that colour, through a mask baked per avatar from mesh positions (`art/rocketbox.py`, `apron` in the inputs) and one tinted material in `src/cast.js`. Checks passing: rocketbox test, opening, frames, creator, `node check.mjs`, `npm run build`. Lab view only; not yet looked at behind a counter in the game. [Images and open points](lab/people.md).
+
 ## City build-out · Bush Street blocks and two Santa Monica crossings
 
 Audited both cities: each already drives and walks end to end on generated streets and buildings from the map extract, so the gap was the detailed street layer near the showpieces. The terraced frontage kit became placeable by data (`streetRuns`, either facing, grade fitted to the relief), and `tools/streetRuns.mjs` generated eleven runs that extend the hotel's street to both sides of Bush from Powell to Taylor. Santa Monica gained signalled crossings at Walgrove × Rose and 23rd × Ocean Park and two traffic routes. Map, elevation and photo hosts were blocked, so nothing new was fetched or compared with references: frontage widths and storeys are from mapped footprints, grades from the 32 m grid, and front type, colours, trees, parked cars and the presence of both signals are invented or assumed.

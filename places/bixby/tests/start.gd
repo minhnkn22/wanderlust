@@ -66,6 +66,11 @@ func run() -> void:
 		scene.ride = null
 		check(scene.parked.cars.is_empty() or scene.hud.thanks().contains(scene.hud.Fleet.thanks(scene.parked.folders())), "Nobody thanks the makers of the parked cars")
 		scene.ride = ride
+	check(scene.visitors != null and scene.visitors.people.size() == 6, "Not all six visitors stand there")
+	if scene.visitors:
+		var rows: Array = scene.visitors.people.map(func(one): return one.get_instance_shader_parameter("row"))
+		for i in 5: await process_frame
+		for i in rows.size(): check(scene.visitors.people[i].get_instance_shader_parameter("row") != rows[i], "Visitor %d does not move" % i)
 	var thanked: Rect2 = scene.hud.credit.get_rect()
 	check(not thanked.intersects(scene.hud.hint.get_rect()) and Rect2(Vector2.ZERO, root.get_visible_rect().size).encloses(thanked), "The credits cover the hint, or leave the window: %s" % thanked)
 	press(scene, "guide")
