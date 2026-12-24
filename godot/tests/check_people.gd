@@ -78,19 +78,7 @@ func go():
 	assert(people.avatar_key == "pm")
 	press(KEY_F6)
 	assert(people.avatar_key == "pf")
-	# The cockpit fill must never reach a bystander, a head or a prop.
-	var mask := preload("res://vehicle_lights.gd").DRIVER_MASK
-	for actor in people.actors.values():
-		var receivers := 0
-		for part in actor.root.find_children("*", "MeshInstance3D", true, false):
-			if not (part.layers & mask): continue
-			assert(part.layers & 1 and part.skin != null)
-			assert(part.get_active_material(0).resource_name.ends_with("_body"))
-			receivers += 1
-		assert(receivers == 1)
 	for actor in people.crew:
-		for part in actor.root.find_children("*", "MeshInstance3D", true, false):
-			assert((part.layers & mask) == 0)
 		assert(actor.root.is_visible_in_tree() == (actor.spec.frame == "shop"))
 		if actor.spec.has("apron"):
 			assert(actor.anim.current_animation == "Idle" or not actor.root.visible)

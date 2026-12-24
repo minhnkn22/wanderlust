@@ -7,7 +7,6 @@ const Bodywork := preload("res://addons/anka_world/vehicles/bodywork.gd")
 var world: Dictionary
 var textures := {}
 var materials := {}
-var reef_materials: Array[StandardMaterial3D] = []
 var tiles := {}
 var loaded := {}
 var all_sections := {}
@@ -178,19 +177,6 @@ func prepare_meshes(state: GLTFState):
 		if spec.kind == "wall" and buildings and _section:
 			buildings.wall(_id, mesh, mat)
 			continue
-		if spec.kind == "coastalRock":
-			# Generate UV tangents on this scan alone, before generate_scene
-			# quantizes the geometry. ArrayMesh.regen_normal_maps packs twice.
-			assert(mesh.get_surface_count() == 1)
-			var rock := mesh.get_surface_arrays(0)
-			var flags := mesh.get_surface_format(0)
-			var tool := SurfaceTool.new()
-			tool.create_from_arrays(rock, Mesh.PRIMITIVE_TRIANGLES)
-			tool.generate_tangents()
-			rock[Mesh.ARRAY_TANGENT] = tool.commit_to_arrays()[Mesh.ARRAY_TANGENT]
-			mesh.clear()
-			mesh.add_surface(Mesh.PRIMITIVE_TRIANGLES, rock, [], {}, mat, "", flags)
-			continue
 		if not is_canopy(spec): continue
 		# GLTFDocument retains float colours until generate_scene packs them
 		# into RGBA8. Store the reciprocal multiplier in unused vertex alpha.
@@ -341,20 +327,6 @@ func surface(mat):
 	elif spec.kind == "glass":
 		mat.roughness = .095
 		mat.metallic_specular = .72
-	if spec.kind == "coastalRock":
-		# Three MeshStandardMaterial uses Lambert diffuse with GGX specular.
-		mat.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT
-		mat.texture_repeat = false
-		# Reduce direct glare and retain diffuse sky bounce in shaded facets.
-		# The additive fill is mostly constant with a smaller scan contribution.
-		mat.metallic_specular = 0.12
-		mat.albedo_color = Color(0.83, 0.85, 0.88)
-		mat.emission_enabled = true
-		mat.emission_operator = BaseMaterial3D.EMISSION_OP_ADD
-		mat.emission_texture = texture(spec.map)
-		mat.emission = Color("93add4")
-		mat.emission_energy_multiplier = 0.0
-		reef_materials.append(mat)
 	if spec.map:
 		mat.albedo_texture = texture(spec.map)
 		mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
@@ -387,7 +359,6 @@ func surface(mat):
 			materials[key] = finish
 			return finish
 	# Opaque parts of the place itself stand in its sky and canopy shade.
-	# The reef scan is relit every frame through its standard material.
 	# Glass and stickers follow only where a room lights them.
 	var clear: bool = spec.transparent and not (station_light and station_light.near.has(key))
 	if landscape and _section and spec.kind in ["solid", "wall"] and (not spec.unlit or printed.has(key)) and not clear:
@@ -448,9 +419,6 @@ func model(id: String) -> Node3D:
 					if box.size.y < .001 and absf(box.position.y) < .08:
 						contact_patches.append(node)
 						node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				if spec and spec.kind == "coastalRock":
-					# headlands.js receives shadows but casts none on this scan.
-					node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				var finish = surface(mat)
 				node.set_surface_override_material(i, finish)
 				if finish is StandardMaterial3D and finish.has_meta("glow"):
@@ -468,32 +436,6 @@ var bodywork := Bodywork.new()
 var fittings := Cabin.new()
 var cabin: Node3D
 
-# A number plate: a thin pressed sheet with the region's own picture on it.
-func plaque(row: Dictionary) -> MeshInstance3D:
-	var node := MeshInstance3D.new()
-	node.name = "body_plate"
-	var sheet := BoxMesh.new()
-	sheet.size = Vector3(row.size[0], row.size[1], 0.003)
-	node.mesh = sheet
-	var face := QuadMesh.new()
-	face.size = Vector2(row.size[0], row.size[1])
-	var front := MeshInstance3D.new()
-	front.mesh = face
-	front.position.z = 0.002
-	var print := StandardMaterial3D.new()
-	print.albedo_texture = texture(row.picture)
-	print.roughness = 0.35
-	front.material_override = print
-	var back := StandardMaterial3D.new()
-	back.albedo_color = Color("9a9b9d")
-	back.metallic = 0.8
-	back.roughness = 0.4
-	node.material_override = back
-	node.add_child(front)
-	node.position = vector(row.center)
-	node.rotation = Vector3(row.get("tilt", 0.0), PI if row.get("front", false) else 0.0, 0)
-	return node
-
 func dress(car: Node3D):
 	var sheet: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA + "body.json"))
 	bodywork.scan_folder = DATA
@@ -501,7 +443,8 @@ func dress(car: Node3D):
 	body.name = "body"
 	car.add_child(body)
 	bodywork.setup(body, sheet)
-	for plate in sheet.get("plates", []): body.add_child(plaque(plate))
+	# The car says where its number plate goes, and the region brings the picture.
+	for row in sheet.get("plates", []): body.add_child(preload("res://addons/anka_world/vehicles/car.gd").plate(row, texture("plate.png")))
 	Surroundings.adopt(car)
 	cabin = Bodywork.read(DATA + "cabin.glb.bin")
 	cabin.name = "cabin"
@@ -531,6 +474,14 @@ func survey(root: Node3D, node: MeshInstance3D):
 		station_light.add_mesh(node.mesh, at, spec, mat)
 		if station_light.printed(node.mesh, at, spec): printed[mat.resource_name] = true
 	if flora: flora.add_mesh(node.mesh, at, kind, spec.kind == "terrain")
+
+# Something solid that is not baked scenery shades the ground and holds back light as if it were.
+func stand(box: AABB, at: Transform3D, albedo: Color):
+	var mesh := BoxMesh.new()
+	mesh.size = box.size
+	at = at.translated_local(box.get_center())
+	if landscape: landscape.add_mesh(mesh, at, landscape.OBJECT)
+	if station_light: station_light.add_box(mesh, at, albedo)
 
 # cut hurries work that is otherwise spread thin.
 func environment_sync(camera: Camera3D, light, cut := true):
@@ -622,16 +573,6 @@ func station_lighting():
 func vector(a):
 	return Vector3(a[0],a[1],a[2])
 
-# Approximate diffuse sky and water bounce independently of nearby lamps.
-func update_rock_light(hour: float, rain: float):
-	var fill := smoothstep(5.0, 7.0, hour) * (1.0 - smoothstep(17.5, 19.0, hour))
-	for reef in reef_materials:
-		# A storm darkens porous stone and tightens the reflected highlight.
-		reef.roughness = lerpf(1., .47, rain)
-		reef.metallic_specular = lerpf(.12, .38, rain)
-		reef.albedo_color = Color(.83,.85,.88).lerp(Color(.64,.67,.71), rain)
-		reef.emission_energy_multiplier = 0.03 * fill * (1.0 - 0.65 * rain)
-
 func animate(game,dt):
 	if bodywork.sheet: bodywork.window("pane-l", game.aperture)
 	apron.set_shader_parameter("rain",game.rain)
@@ -641,7 +582,6 @@ func animate(game,dt):
 	update_glow(night)
 	if station_light: station_light.night = night
 	if buildings: buildings.sync(night, game.rain)
-	update_rock_light(game.hour, game.rain)
 	var sprung: Transform3D = game.chassis.body() if "chassis" in game else Transform3D.IDENTITY
 	var planted := sprung.affine_inverse()
 	for patch in contact_patches:

@@ -8,6 +8,107 @@
   tests, `start` and `continue` in a run of their own.
 - By day at street level Hanoi is plainer than Malibu: road, sky, low plants, walls. The cause lies in the foundation, whose starter opens with plain colours and leaves Malibu's finish in Malibu. That is being changed in Atum World and will be proved on a third place.
 - No frame rate and no picture from a real graphics card yet.
+## The car park beside the pier · 24 December 2026
+
+Branch feat/pier-lot. Where aerial photographs show 86 stalls the native game had sand behind a railing. Now [the car park](docs/godot-car-park.md) is there: ground, kerbs and paint from a laser survey and four years of photographs, 27 parked cars, four lamps, bins, a bench and the neighbour's wall. One can drive in at the pier and out at the other end, and walk everywhere. [Evidence](records/runs/engines/lot/README.md).
+
+Reused: the engine's cars, bench, lamp glass, wet ground and solid shapes, light copies of cars from Atum World's draft #26, the laser reader, and the game's own scans of asphalt and concrete. New there: the tool that measures and cuts a car park, the script that draws it, the one that stands cars in it, and a street lamp. Left here: the plan, the colours, the bins, the wall, and the rules for what stops whom. Left alone: the browser game.
+
+Faults found by looking and driving: scraps of the old kerb and heads of old lamps that hung in the air, grass through the tar, lamps without light, light copies of cars that look crumpled from 12 m, which is why up to ten are whole ones now, and a centimetre between road and apron over which the driver stumbled as they got out at the pier. Clearing the ground also turned a list of triangles into an indexed mesh, and the step that swaps the pier's lamps passed it by.
+
+An old fault came up as well: the self-driving pulled out around a standing car, ended 50 cm beside its lane where 42 are allowed, and waited there. Its longest escape in the test is 36 s now. It was up to 60.
+
+An independent review found that walkers could edge into parked cars, that they jumped at the beach edge, and that getting out at the pier failed in the tests' small world, which had the lowered sand without the car park on it. The road owns the car park's ground now, so whatever simulates has it. Nine smaller faults went with them.
+
+Next here: sand ripples and dune grass that look too regular up close, the attendant's kiosk and the steps to the beach.
+
+## Playing on a phone · 24 December 2026
+
+Landed as #66. The owner asked to play on a phone and the game had no controls for one. `src/touch.js` puts a stick and four buttons on touch screens. They press the keys the game already listens to, so no part of it had to learn about fingers, apart from how far the wheel is turned, which follows the stick. Looking around follows one finger by its own distances, since phones do not report them. The map is tucked away, stories wait for a tap, and the speed and the next stop moved out from under the thumbs.
+
+Checked by `npm run lab:phone` in an emulated phone held sideways and upright: drive, steer while looking, brake, get out, walk, get in, self-drive. Not tried on a real phone by us.
+
+Local to the browser game: it is a page, and the native game has no phone build. A second game in a browser would be the reason to share it.
+
+## The coast's real heights · 24 December 2026
+
+Landed as #65. The coast's plan was surveyed and its heights were drawn: the road stood 2.3 m over the sea instead of 5.2 and the sand ran out to an invented bed. Now [the beach, the waterline and the seabed](docs/godot-coast-heights.md) come from a public model of land and sea. The pier has legs, the bank beside it is a bank, and 59 drowned boulders are back. [Evidence](records/runs/engines/heights/README.md).
+
+Reused: the browser game's own code for sand and sea, fed with other heights on its way into the native bake, and the engine's boulders and shore, which followed by themselves. New in Atum World: `tools/measuring/ground.py`, which reads land and seabed out of a published model onto any place's grid. Left here: the grid, how the real heights fit a flat road, and one file with the sea's height, which three scripts used to hold each for itself. Left alone: the browser game's coast.
+
+Faults found by looking: umbrellas hung in the air, because the browser game puts them down only when somebody comes near and nobody walks in a bake. They had hung there before, unnoticed. Wave troughs drawn for a steeper bed laid the real one bare.
+
+Fault of my own: a test that still expected the old coast wrote out the difference of two large maps, took 11 GB four times over and restarted the Mac. Nothing was lost. Maps are compared without that now, and the local runner stops its tests when memory runs low.
+
+An independent review held the engine half until the tool read a model's unit, scale and mask, and found six smaller things, among them wet sand that followed other waves than the water and a cache check that would have passed old heights for walkers. All fixed.
+
+Next here: the parking lot behind the bank, then sand ripples and dune grass that look too regular up close.
+
+## Boulders where they really lie · 24 December 2026
+
+Branch feat/boulders. One stretched scan of a reef lay every sixty metres along the water. An aerial photograph showed clean sand there, and a bank of boulders beside the pier that the game did not have. Now [675 stones](docs/godot-boulders.md) lie in their real places, all but nine of them measured by a public laser survey. [Evidence](records/runs/engines/boulders/README.md).
+
+Reused: Poly Haven's CC0 scans, the engine's thinning, and its field that shades the ground. New there: a reader for laser surveys, a tool that finds and measures single stones, one that packs scanned models, five boulders and `stones.gd` that lays them. Left here: the outlines, the measured rows, the tones, the sea's height. Gone here: the reefs in the bake, their material, its light, its tests and the script that upgraded an old cache.
+
+Faults found by looking and by invented ground: stones measured a third too wide, a heap that came apart when that was fixed, one scan that was black in the sun because its shading picture belongs to another layout, and stones that stood on the ground where they could not be drawn out enough. The first version cost 5 ms while the renderer's own clock said nearly nothing.
+
+An independent review found that 69 stones hung over the seabed, up to 1.1 m, since the game's sea surface had been given to them as ground. They stand on the bed now and 61 that the water covers are left out. The test looks at the whole lower side of every stone against the drawn ground. The bake stops at any reef, however it is written. In the engine: scans are chosen by the height they really take, two packs no longer run into each other, scans with their data laid out in other ways are read or refused, empty survey boxes say so, a store cannot send the reader out of https, and the READMEs promise only what was measured.
+
+The follow-up found all of it fixed and three small things in tests and words, fixed too. The scripts that compare fixed views and run tests side by side lived on one Mac and are in Atum World's `tools/play` now.
+
+Looked at before moving Malibu's boarding upstream, and stopped: Atum World's draft #24 already solves it in general.
+
+Next here: the beach itself from the same survey. The game's bed drops off where the real sand lies at the waterline.
+
+## Real pumps and charging posts · 24 December 2026
+
+Branch feat/forecourt. The station's pumps and chargers were coloured boxes and the charging cable ran through the air. Now they are [built from measured photographs](docs/godot-forecourt.md), the cable hangs, lies and ends in the car's own port, and the canopy is lit at night. [Evidence](records/runs/engines/forecourt/README.md).
+
+Reused: the finishes, thinning and shading that Atum World has for cars. New there: a tool that finds the cameras and the measures of a thing from a few photographs together, solids made from rules, two finished fixtures, `fixture.gd` that stands them anywhere with a place's own pictures, and `cable.gd`. Left here: what stands where, prices, names and colours, in one file. Left alone: the browser game, which keeps its boxes.
+
+A free model of a pump served for reading depths, which photographs from the front do not hold. No downloaded mesh is in the game.
+
+Faults found by looking: a guess held as a measure had bent two solved cameras, and the post's arch with them. Thinning gave up the narrow dark rows along gaps, which put streaks across white paint. The plug stood 10 cm off the car, because the port's place came from the browser's car. The engine's tests hold the first two, this game's `forecourt` test the rest. `npm test` had stopped at its second step since the road cars, because the importer's test knew one asset only. It now reads the importer's own list.
+
+An independent review found eight things, all fixed. A nose-in car had the cable under it. A scenery cache from before would have put the boxes inside the new pumps without a word, so the build refuses one now. In the engine, fine steps could be stepped over, a finish of one triangle crashed the shading, photographs of another size came out wrong as drawings, and the READMEs promised more precision than the measures have. This game's test compared the plug with the same numbers that place it. It now looks at the body that is drawn, parks the car at ten places and angles, and stands a second station.
+
+## People at the wheel · 24 December 2026
+
+Branch feat/driver-fit. The real cars had dark glass and nobody in them. Now nine Rocketbox people drive them. [What changed](docs/godot-traffic.md#people-at-the-wheel--24-december-2026), [evidence](records/runs/engines/drivers/README.md).
+
+Reused: Atum World's cars and traffic, the avatars this game's cast comes from, and the engine's tool that thins and shades meshes. New there: `tools/people/seat.py`, which puts a person of that skeleton at a wheel, at handlebars or on a chair from points in metres, ten finished drivers, and clear front glass per car. Left here: who drives which car.
+
+Faults found on the way and fixed in the engine: two women came with corners without a direction, which broke the shading. Cut-away hair turned black when the picture was made smaller, which shows as dark edges from afar. Tail lamps glowed into the cabin. The engine's tests hold the first two, and that the lamps are told to stay dark inside. How that looks was judged by eye.
+
+An independent review found more in the engine, fixed since with tests: a car sheet from before this day crashed instead of staying dark, a person whose limbs are quite straight at rest came out broken, and an app made with the engine's own tool had its credits only inside, where nobody can open them. It also found that the cost given here was not measured with all twelve drivers in view. It is now.
+
+## Real cars on the road · 23 December 2026
+
+Branch feat/road-cars. The traffic was one hand-made car in twelve colours. Now a Volvo S90, a 1975 Porsche 911 Turbo, a Defender 110, a Volkswagen bus and a Jeep Wrangler drive beside Model Ys, with their own wheels, springs, lamps and paint. [What changed here](docs/godot-traffic.md#the-cars--23-december-2026), [evidence](records/runs/engines/road-cars/README.md).
+
+Reused: Atum World's car, lamps, glass and traffic drawing. New there: `tools/vehicles/adopt.py`, which turns an openly licensed model into a car folder from a recipe without code, and `fleet.show_rows` for games like this one that move cars by their own rules. Gone here: the traffic mesh, its lamp shader, its lamp test and the lamp timing in `main.gd`.
+
+Looked at and left out: about fifteen other free car models. Some carried parts named after another car or a game, so it is not clear where they came from. Some were too rough.
+
+Faults found by looking, each now fixed in the tool with a test: panels thinned until the paint showed dents, a stand-in cabin poking through the Jeep's doors, inside-out rims, and scraps of inner panels showing as black specks from afar. Windows of empty cars looked shattered, in the Model Y as well, because the far panes were drawn over the near ones.
+
+An independent review found more, fixed since: a car took a loaded save for a drive at 2,216 m/s and lit its brake lamps, bodies stood up to 31 cm out of the middle of their room, and two cars could have shared a number in games that name their cars with words. Credits now give the address of the licence. A second look found that nobody could open the NOTICES.txt that the screen names, so the ZIP carries it beside the app, and that a save from a moment ago still jolted the cars. `road_cars` now opens the whole game, saves, drives on and reads the save.
+
+## Malibu on the shared parts · 23 December 2026
+
+Branch feat/shared-car. Atum World now has what a second place would otherwise write again, so this game dropped its own copies: mirrors, wipers, rain on the glass, lamps, photographs, the rhythm of steps, and the Model Y with its 26 recipe scripts. The car is pinned like the engine: `engine.mjs` brings `assets/cars/model_y` with the same lock, and a local edit fails the build. The number plate is Malibu's own picture and moved to `godot/regions`.
+
+Saves, music, keys and traffic stay here. Players have trips in the old save format, and `flow.gd` knows one road by a single distance. [What moved and what did not](docs/atum-world.md#what-moved-and-what-is-still-only-here--23-december-2026).
+
+Small differences: intermittent wipers no longer depend on the frame rate, the lamps go out when the arm has come back out of the window rather than at the key press, and rain is slightly cooler and darker because overcast light no longer carries sunlight off the ground.
+
+Checks: the native suite in three parts, the 15 views before and after ([numbers](records/runs/engines/shared-car/views.txt), [pairs](records/runs/engines/shared-car/views.webp)) and the wet glass from the seat ([pairs](records/runs/engines/shared-car/wet.webp)). Fourteen views differ by less than 0.6 of 255 on average, rain by 2.7. A photograph taken in the running game was saved. Two old trial scripts, `driver_light.gd` and `rain_glass.gd`, measured parts that went with the hand-made car and could not run any more. They are gone, and their documents link to the last version. Atum World's side had an independent review with a follow-up, all findings fixed there.
+
+Package 0.4.0 from before this change is signed and draws all 15 views on the mini in both quality modes (zip sha256 `23e5cdd8b2b8f6a9fefb7e9c0dc67aa0bddc1e01f17a09cbf67978aa275b91ce`). On the MacBook it drew the same 15 views in both modes, each within 1 of 255 of the mini's on average, and replaces 0.3.2 there. The save is unchanged. The old app and a copy of the save are in `~/Wanderlust-0.4.0` on that machine.
+
+## The cabin its recipe builds · 23 December 2026
+
+Branch feat/shared-car. Building the Model Y again inside Atum World gave the same body and a slightly different cabin: the shipped one was exported before the last edit of its own recipe. This one is the rebuild, now the shared asset, with a smooth trim along the rear doors. The nine car tests pass on it. The engine keeps the recipe and the files from here on.
 
 ## A real car, real sound and never stuck · 23 December 2026
 
@@ -31,7 +132,7 @@ Frame time: [1 to 2 ms more at the wheel, level elsewhere](records/runs/engines/
 
 Independent review: [eleven faults, all confirmed and fixed](records/runs/engines/real-sources/README.md#independent-review), the main ones a car that kept driving itself after the wheel was taken, and shoved cars passing through posts. Tests that skipped awkward starts now count every run.
 
-Next: the owner is starting a second place, Hanoi. [What is still only here](docs/atum-world.md#still-only-here--23-december-2026) moves into Atum World first. Then small props from scans, the man's seat height, the other cars on the road, mouths and expression, and the remaining browser activities.
+Next: the owner is starting a second place, Hanoi. [What is still only here](docs/atum-world.md#what-moved-and-what-is-still-only-here--23-december-2026) moves into Atum World first. Then small props from scans, the man's seat height, the other cars on the road, mouths and expression, and the remaining browser activities.
 
 ## First playtest of the coast · 23 December 2026
 

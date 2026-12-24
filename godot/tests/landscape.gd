@@ -62,7 +62,6 @@ func _initialize():
 	check(Landscape.role({"kind": "wall", "unlit": false, "transparent": false}, false) == Landscape.STRUCTURE, "wall")
 	check(Landscape.role({"kind": "glass", "unlit": false, "transparent": false}, false) == Landscape.SKIP, "glass")
 	check(Landscape.role(spec, false) == Landscape.OBJECT, "solid")
-	check(Landscape.role({"kind": "coastalRock", "unlit": false, "transparent": false}, false) == Landscape.OBJECT, "rock")
 	check(Landscape.role({"kind": "solid", "unlit": true, "transparent": false}, false) == Landscape.SKIP, "unlit decal")
 	check(Landscape.role({"kind": "solid", "unlit": false, "transparent": true}, false) == Landscape.SKIP, "transparent")
 

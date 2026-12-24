@@ -22,7 +22,7 @@ Use the locally built Mac app or launch the generated project in Godot 4.7.2. On
 
 ## Visual comparison
 
-The [lighting and materials guide](../docs/godot-visual-parity.md) describes the 15-view capture check. Compare.html lets you switch the left reference between Three.js and the previous Godot build. Cached scenery predating the material change needs a [cockpit refresh](../docs/godot-visual-material.md#checks-and-assembly). The native suite requires those normal and roughness maps and the [coastal rock scans](../docs/godot-coastal-rock.md#assembly). When reusing the 8fe2a3a cache, upgrade a copy with godot/coastal-rock.mjs before building. Regenerate Pacific data to include the [distant ridges](../docs/godot-coastal-depth.md).
+The [lighting and materials guide](../docs/godot-visual-parity.md) describes the 15-view capture check. Compare.html lets you switch the left reference between Three.js and the previous Godot build. Cached scenery predating the material change needs a [cockpit refresh](../docs/godot-visual-material.md#checks-and-assembly). The native suite requires those normal and roughness maps. A cache from before 24 December 2026 is refused, because it holds [reefs that never were](../docs/godot-boulders.md): build without MALIBU_CACHE once and keep the new one. Regenerate Pacific data to include the [distant ridges](../docs/godot-coastal-depth.md).
 
 ## Rebuild
 
@@ -63,13 +63,12 @@ The build now bakes `data/footing.bin` from the section meshes so a walker stand
 
 [Boarding checks and captures](../docs/godot-boarding.md) require regenerated people data, including people-boarding.json. The standard runner now checks the imported player skin against the moving door and roof at both stops. It also checks that planted shoes stay put, the left hand stays on the door and no clip jumps into the next. The choreography is `people/boarding.json` and the captured clips are in `people/motion`.
 
-The next native candidate builds [turn indicators and passing](../docs/godot-traffic.md), [two-phase surf and backwash](../docs/godot-shore.md) and the [cold-brew pickup](../docs/godot-counter.md) on the same corridor. Rebuild older scenery caches to include the traffic body surface IDs. The native check runner now includes the 80-approach matrix and the counter save tests.
+The next native candidate builds [turn indicators and passing](../docs/godot-traffic.md), [two-phase surf and backwash](../docs/godot-shore.md) and the [cold-brew pickup](../docs/godot-counter.md) on the same corridor. The native check runner now includes the 80-approach matrix and the counter save tests.
 
 Run the following with the generated project in OUT, one command at a time. Create the two screenshot folders first.
 
 ```sh
 mkdir -p "$OUT/waves" "$OUT/counter"
-"$GODOT" --path "$OUT/MalibuOne" --audio-driver Dummy --script "$PWD/godot/tests/lamps.gd"
 "$GODOT" --path "$OUT/MalibuOne" --audio-driver Dummy --script "$PWD/godot/tests/shore.gd" -- --capture "$OUT/waves" "$PWD/records/runs/engines/photoreal-light/shore-native"
 "$GODOT" --path "$OUT/MalibuOne" --audio-driver Dummy --script "$PWD/godot/tests/counter_views.gd" -- --capture-trial "$OUT/counter"
 ```

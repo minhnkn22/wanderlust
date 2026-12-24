@@ -110,8 +110,9 @@ Malibu's levels, wind, ways onto the sand and layer recipes are
 
 ### The tide zone
 
-- **Levels.** Heights are metres above still water (y = -2.40). The flat
-  back of the beach is at 2.29 m. The last tide's line is at 1.6 m and
+- **Levels.** Heights are metres above still water (y = -5.20 since the
+  [real heights](godot-coast-heights.md), -2.40 before). The flat back of the
+  beach was at 2.29 m and is at 5.1 m now. The last tide's line is at 1.6 m and
   wanders 0.16 m either way over 8.5 m of beach. The swash the sea already
   draws reaches about 1.25 m.
 - **Face.** Above the line the face dries to nearly the dry tone but stays

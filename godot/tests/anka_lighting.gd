@@ -55,7 +55,7 @@ func run():
 			cursor = text.find("res://", cursor + 1)
 		for word in ["pacific", "malibu", "pac1", "user://", "javascript"]:
 			check(not text.to_lower().contains(word), file + " mentions " + word)
-	check(sources == 5, "Expected five addon sources, found %d" % sources)
+	check(sources >= 5, "Only %d sources were read" % sources)
 
 	var Atmosphere = load(DIR + "atmosphere.gd")
 	var Rig = load(DIR + "light_rig.gd")
@@ -131,11 +131,14 @@ func run():
 		var jump := 0.0
 		var night_seen := false
 		var day_seen := false
+		var land := {}
 		for step in 97:
 			var hour := step * 0.25
 			var dir: Vector3 = Atmosphere.sun_direction(region.latitude, hour, region.declination)
 			rig.sun_direction = dir
 			rig.update_light()
+			rig.update_sky()
+			land[hour] = Atmosphere.luminance(rig.sky_material.get_shader_parameter("anka_ground_radiance"))
 			var env: Environment = rig.environment
 			check(rig.sun.visible == (rig.sun_energy > 0.001), label + " sun visibility at %s" % hour)
 			check(not rig.sun.visible or dir.y > -0.006, label + " sun shines from below the horizon at %s" % hour)
@@ -163,6 +166,8 @@ func run():
 				var tint: Color = rig.sun.light_color
 				check(tint.r >= tint.g and tint.g >= tint.b, label + " sun colour at %s" % hour)
 		check(night_seen and day_seen, label + " has both day and night")
+		# The land under the horizon is lit by what lights everything else.
+		check(land[0.0] > 0.0 and land[0.0] < 0.05 * land[12.0], label + " land goes dark at night: %s of %s" % [land[0.0], land[12.0]])
 		check(jump < 0.75 * float(rig.profile.sun_gain), label + " sun pops by %s between quarter hours" % jump)
 		if label == "north":
 			check(rad_to_deg(asin(peak)) < 7.0 and peak_gain > 1.5, "A low winter sun opens the exposure")
@@ -199,12 +204,16 @@ func run():
 		check(rig.sun_energy < clear_energy, label + " haze dims the sun")
 		rig.update_sky()
 		check(rig.lut_updates == drawn + 2, label + " table follows the haze")
+		check(RenderingServer.frame_post_draw.is_connected(rig._look_again), label + " a light that is set once is drawn with its own table")
 		rig.haze = 0.0
 		rig.cover = 1.0
 		rig.update_light()
 		rig.update_sky()
 		check(not rig.sun.visible and rig.day == 1.0, label + " overcast is not night")
 		check(is_equal_approx(rig.gain, clear_gain * rig.profile.overcast_gain), label + " overcast exposure")
+		var fill: Color = rig.environment.ambient_light_color.srgb_to_linear()
+		var fair: Color = (rig.profile.bounce_day as Color).srgb_to_linear()
+		check(fill.get_luminance() < fair.get_luminance() and fill.b / fill.r > fair.b / fair.r, label + " no sun comes back off the ground under cloud")
 		check(rig.overcast_light.y > 0.0 and rig.sky_material.get_shader_parameter("anka_overcast") == 1.0
 				and rig.sky_material.get_shader_parameter("anka_cloud_amount") == 0.0, label + " cloud deck")
 		check(rig.sky_material.get_shader_parameter("anka_sun_radiance") == Vector3.ZERO, label + " sun through full cloud")

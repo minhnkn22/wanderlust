@@ -28,7 +28,7 @@ func _init():
 	assert(scenery.is_glow(stated, plain))
 	# The shipped sections. Skip texture decoding for everything but washes.
 	for spec in scenery.world.specs.values():
-		if spec.kind != "coastalRock" and not (spec.unlit and spec.transparent): spec.map = null
+		if not (spec.unlit and spec.transparent): spec.map = null
 	var found := 0
 	for id in ["r53", "r61"]:
 		var section := scenery.model(id)

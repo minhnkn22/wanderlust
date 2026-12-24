@@ -15,11 +15,26 @@ import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const root = join(here, 'malibu/addons/anka_world')
+// What the game takes from there, and where it lies here. Nothing under these is edited by hand.
+export const parts = {
+  'addons/anka_world': 'malibu/addons/anka_world',
+  'assets/cars/model_y': 'vehicles/model_y',
+  'assets/cars/defender_110': 'vehicles/defender_110',
+  'assets/cars/porsche_930': 'vehicles/porsche_930',
+  'assets/cars/volvo_s90': 'vehicles/volvo_s90',
+  'assets/cars/vw_t1': 'vehicles/vw_t1',
+  'assets/cars/wrangler_jk': 'vehicles/wrangler_jk',
+  'assets/forecourt/charging_post': 'fixtures/charging_post',
+  'assets/forecourt/fuel_dispenser': 'fixtures/fuel_dispenser',
+  'assets/people/rocketbox': 'drivers',
+  'assets/stones/boulders': 'fixtures/boulders',
+}
+const addon = 'addons/anka_world'
 const lock = join(here, 'atum-world.lock.json')
 const repository = 'https://github.com/anka-ventures-labs/atum-world'
 const hash = (data) => createHash('sha256').update(data).digest('hex')
-function snapshot() {
+function snapshot(part) {
+  const root = join(here, parts[part])
   return Object.fromEntries(
     readdirSync(root, { recursive: true, withFileTypes: true })
       .filter((f) => {
@@ -40,11 +55,14 @@ export function verifyEngine() {
   assert.equal(pin.version, 1)
   assert.equal(pin.repository, repository)
   assert.match(pin.commit, /^[a-f0-9]{40}$/)
-  assert.deepEqual(
-    snapshot(),
-    pin.files,
-    'Engine snapshot changed. Contribute upstream, then refresh the pin.',
-  )
+  // `files` is the engine itself, `assets` the packs beside it, by their path there.
+  const pinned = { [addon]: pin.files, ...pin.assets }
+  for (const part in pinned)
+    assert.deepEqual(
+      snapshot(part),
+      pinned[part],
+      part + ' changed here. Contribute upstream, then refresh the pin.',
+    )
   return pin.commit
 }
 function engineGit(path, commit, branch = 'main') {
@@ -71,10 +89,36 @@ function engineGit(path, commit, branch = 'main') {
   return git
 }
 function update(path, commit, branch) {
+  const old = existsSync(lock) ? JSON.parse(readFileSync(lock)) : { files: {} }
   if (existsSync(lock)) verifyEngine()
-  else assert(!existsSync(root), 'Unexpected unpinned engine tree')
   const git = engineGit(path, commit, branch)
-  const tree = commit + ':addons/anka_world'
+  const digests = {}
+  for (const part in parts) {
+    const root = join(here, parts[part])
+    const last = part === addon ? old.files : old.assets?.[part]
+    assert(last && existsSync(lock) || !existsSync(root), 'Unexpected unpinned engine tree ' + part)
+    const files = blobs(git, commit + ':' + part)
+    if (part === addon) assert(files.LICENSE && files['lab/frame.gd'])
+    // Only retire files owned by the last pin. Game and editor files are never deleted.
+    for (const name of Object.keys(last ?? {})) {
+      if (!(name in files)) unlinkSync(join(root, name))
+    }
+    for (const [name, data] of Object.entries(files)) {
+      mkdirSync(dirname(join(root, name)), { recursive: true })
+      writeFileSync(join(root, name), data)
+    }
+    digests[part] = Object.fromEntries(
+      Object.entries(files).map(([k, v]) => [k, hash(v)]),
+    )
+  }
+  const { [addon]: files, ...assets } = digests
+  writeFileSync(
+    lock,
+    JSON.stringify({ version: 1, repository, commit, files, assets }, null, 2) +
+      '\n',
+  )
+}
+function blobs(git, tree) {
   const files = Object.create(null)
   const entries = git('ls-tree', '-rz', tree)
     .toString()
@@ -87,27 +131,7 @@ function update(path, commit, branch) {
     assert(!name.split('/').some((part) => part === '..' || part === '.'))
     files[name] = git('cat-file', 'blob', tree + '/' + name)
   }
-  assert(files.LICENSE && files['lab/frame.gd'])
-  const old = existsSync(lock) ? JSON.parse(readFileSync(lock)).files : {}
-  // Only retire files owned by the last pin. Game and editor files are never deleted.
-  for (const name of Object.keys(old)) {
-    if (!(name in files)) unlinkSync(join(root, name))
-  }
-  for (const [name, data] of Object.entries(files)) {
-    mkdirSync(dirname(join(root, name)), { recursive: true })
-    writeFileSync(join(root, name), data)
-  }
-  const digests = Object.fromEntries(
-    Object.entries(files).map(([k, v]) => [k, hash(v)]),
-  )
-  writeFileSync(
-    lock,
-    JSON.stringify(
-      { version: 1, repository, commit, files: digests },
-      null,
-      2,
-    ) + '\n',
-  )
+  return files
 }
 if (
   process.argv[1] &&

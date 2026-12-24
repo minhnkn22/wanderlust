@@ -15,7 +15,7 @@ export function hasStand(start, along) {
     return false
   return along(start + 113).coast <= 105
 }
-export function strand(group, start, along) {
+export function strand(group, start, along, height) {
   if (!hasStand(start, along)) return
   const a = along(start + 113)
 
@@ -29,10 +29,28 @@ export function strand(group, start, along) {
   )
   stand.rotation.y = a.angle - 0.12
   group.add(stand)
-  furnishStand(stand, m, r, true)
+  // The sand falls away from the road, so each umbrella stands on its own spot.
+  const c = Math.cos(stand.rotation.y),
+    s = Math.sin(stand.rotation.y)
+  const { x: ox, y: oy, z: oz } = stand.position
+  const on = (sand) => (x, z) =>
+    sand(ox + x * c + z * s, oz - x * s + z * c) - oy
+  const towels = furnishStand(stand, m, r, on(height))
+  // The drawn sand is known once its tiles are, and lies some centimetres off.
+  let laid = false
+  const fit = (p, drawn) => {
+    if (laid || Math.hypot(p.x - ox, p.z - oz) > 110) return
+    laid = true
+    layTowels(stand, towels, on(drawn))
+  }
+  fit.at = stand.position
+  fit.stands = true
+  ;(group.userData.canopies ??= []).push(fit)
   group.userData.breeze = stand.userData.breeze
 }
-export function furnishStand(stand, m, r, parasols = false) {
+// `ground` gives the sand's height at a place beside the stand, for umbrellas
+// around it. Without it there are none. Returns where their towels go.
+export function furnishStand(stand, m, r, ground = null) {
   const ice = 0x9dc4cb,
     slate = 0x55737b,
     sand = 0xead9b6,
@@ -111,15 +129,17 @@ export function furnishStand(stand, m, r, parasols = false) {
     '#d72b24',
     1.57,
   )
-  if (parasols)
+  const towels = []
+  if (ground)
     for (let i = 0; i < 5; i++) {
       const x = r() * 6 - 3,
         z = (i % 2 ? -1 : 1) * (10 + r() * 26)
       const col = [0xe9582f, 0x127c99, 0xffb436, 0xf37757, 0x279888][i]
-      m.pole([x, -0.2, z], [x, 2.34, z], 0.03, 0.024, sand)
+      const y = ground(x, z)
+      m.pole([x, y - 0.3, z], [x, y + 2.34, z], 0.03, 0.024, sand)
       const pt = (t, j) => [
         x + t * Math.cos((j * Math.PI) / 8),
-        2.405 - 0.28 * t * t,
+        y + 2.405 - 0.28 * t * t,
         z + t * Math.sin((j * Math.PI) / 8),
       ]
       for (let j = 0; j < 16; j++) {
@@ -132,18 +152,60 @@ export function furnishStand(stand, m, r, parasols = false) {
           j % 2 ? chalk : col,
         )
       }
-      for (const s of [-1, 1]) {
-        m.box(x, 0.077, z + 0.66 * s, 2.3, 0.04, 0.94, s === 1 ? col : chalk)
-        m.box(
-          x + 0.82,
-          0.11,
-          z + 0.66 * s,
-          0.068,
-          0.036,
-          0.94,
-          s === 1 ? chalk : col,
+      towels.push({ x, z, col })
+    }
+  m.mesh(stand)
+  return towels
+}
+
+// Two towels under each umbrella, laid on the sand as it is drawn.
+function layTowels(stand, towels, ground) {
+  const m = new Batch(),
+    chalk = 0xf3f2e9
+  for (const { x, z, col } of towels)
+    for (const s of [-1, 1]) {
+      const paint = s === 1 ? col : chalk
+      const side = (u, v, lift) => [x + u, ground(x + u, z + v) + lift, z + v]
+      const near = 0.66 * s - 0.47,
+        far = near + 0.94
+      // Short lengths, so that a towel lies on the slope.
+      const ends = [-1.15, -0.77, -0.38, 0, 0.38, 0.786, 0.854, 1.15]
+      for (let j = 1; j < ends.length; j++) {
+        const a = ends[j - 1],
+          b = ends[j]
+        m.quad(
+          side(a, near, 0.09),
+          side(a, far, 0.09),
+          side(b, far, 0.09),
+          side(b, near, 0.09),
+          j === 6 ? (s === 1 ? chalk : col) : paint,
+        )
+        m.quad(
+          side(a, far, 0.09),
+          side(a, far, 0),
+          side(b, far, 0),
+          side(b, far, 0.09),
+          paint,
+        )
+        m.quad(
+          side(b, near, 0.09),
+          side(b, near, 0),
+          side(a, near, 0),
+          side(a, near, 0.09),
+          paint,
         )
       }
+      for (const [u, a, b] of [
+        [-1.15, near, far],
+        [1.15, far, near],
+      ])
+        m.quad(
+          side(u, a, 0.09),
+          side(u, a, 0),
+          side(u, b, 0),
+          side(u, b, 0.09),
+          paint,
+        )
     }
   m.mesh(stand)
 }

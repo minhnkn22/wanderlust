@@ -56,12 +56,12 @@ func probed${method}:`)
   for (const [label, line] of Object.entries({
     stream: 'scenery.stream(eye,cut)',
     animate: 'scenery.animate(game,dt)',
-    windshield: 'if cabin.visible: windshield.sync(game.wipers, game.rain, game.speed)',
+    windshield: 'windshield.show_at(in_cabin, game.rain)',
     lamps: 'update_lamps(dt)',
     lead: 'lead.update_lead(game)',
-    panel: 'if panel: panel.update_panel(game, cabin.visible, dt, cut)',
-    mirrors: 'mirrors.update(game, cabin.visible, dt, cut, capture, pacific.daylight)',
-    vehicleLights: 'vehicle_lights.update(game.driving or withdrawing, cabin.visible, pacific.daylight, game.rain, game.aperture)',
+    panel: 'if panel: panel.update_panel(game, in_cabin, dt, cut)',
+    mirrors: 'mirrors.sync(game.car.global_transform, game.camera, in_cabin, game.gear == "R", dt, cut or capture, pacific.daylight)',
+    vehicleLights: 'vehicle_lights.sync(scenery.bodywork, dt, awake, slowing, side, pacific.daylight, game.rain, game.lamp_mode, in_cabin)',
     pacific: 'pacific.update_world(game.camera,game.hour,game.rain)',
     people: 'if people: people.update_people(game,dt)',
   })) time('main.gd', label, line)

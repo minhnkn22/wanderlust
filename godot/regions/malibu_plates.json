@@ -1,0 +1,14 @@
+{
+  "about": "Plates for the other cars, in the manner of the player's own. No Californian number has an I, O or Q in its first or third letter, so none of these is anybody's. Drawn by Atum World's tools/vehicles/plates.py from the wanderlust folder.",
+  "size": [305, 152],
+  "colour": "#f6f3e8",
+  "edge": { "colour": "#a9ab9c", "width": 2.4, "inset": 2.5, "radius": 7 },
+  "holes": [[51, 17], [254, 17], [51, 135], [254, 135]],
+  "seed": 1929,
+  "count": 12,
+  "lines": [
+    { "text": "California", "at": [152, 22], "height": 19, "colour": "#c8352e", "font": "node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-700-italic.woff2" },
+    { "number": "[789][IOQ]A[IOQ]999", "at": [152, 80], "height": 66, "wide": 266, "colour": "#12305a", "font": "node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2" },
+    { "text": "PACIFIC COAST", "at": [152, 135], "height": 8, "colour": "#12305a", "font": "node_modules/@fontsource/barlow/files/barlow-latin-700-normal.woff2" }
+  ]
+}

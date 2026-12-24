@@ -205,8 +205,6 @@ func _spawn(key: String, parent: Node3D, spec: Dictionary) -> Dictionary:
 			head.append(mesh)
 		elif parent == self:
 			body_mesh=mesh
-			# Keep the world layer for mirrors and the existing exterior lights.
-			mesh.layers |= preload("vehicle_lights.gd").DRIVER_MASK
 		elif spec.has("apron") and not shade.has("garment"):
 			var tint := Image.create(1, 1, false, Image.FORMAT_RGB8)
 			tint.fill(Color.html(spec.color))

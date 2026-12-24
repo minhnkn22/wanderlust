@@ -1,0 +1,7 @@
+{
+ "model": "/vsicurl/https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/CA_Southern_CoNED_DEM_2016_8658/CA_Southern_CoNED_DEM_2016_m8658_EPSG-26911.vrt",
+ "rights": "United States Geological Survey, Coastal National Elevation Database, Southern California 1930-2014, public domain",
+ "frame": {"at": [-118.497, 34.011], "is": [15000, 3000], "metres": [90600, 111100]},
+ "grid": {"at": [-4000, -980], "step": 4, "size": [1621, 471]},
+ "water": 0.8
+}

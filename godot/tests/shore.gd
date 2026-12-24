@@ -57,7 +57,6 @@ func run():
 		camera.look_at(scenery.vector(v.aim))
 		camera.fov = v.fov
 		scenery.stream(camera.position, true)
-		scenery.update_rock_light(v.hour, 0.0)
 		var times = []
 		var start = Time.get_ticks_usec()
 		for frame in range(-12, 120):

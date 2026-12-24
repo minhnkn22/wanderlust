@@ -24,7 +24,6 @@ try {
       /\/(?:cab)?map\d+\.(?:webp|png)\.bin$/.test(p) ||
       p.endsWith('r53.glb.bin') ||
       p.endsWith('r61.glb.bin') ||
-      /\/coast_rocks_02(_n)?\.webp\.bin$/.test(p) ||
       p.endsWith('-91_-21.glb.bin') ||
       p.endsWith('white_stucco.webp.bin') ||
       p.endsWith('white_stucco_nor_gl.webp.bin') ||
@@ -33,10 +32,15 @@ try {
       p.endsWith('pacific.bin') ||
       /\/sounds\.(?:bin|json)$/.test(p) ||
       p.endsWith('route.json') ||
+      p.endsWith('/lot.json') ||
       p.endsWith('roadside_cafe.json') ||
       p.endsWith('world.json') ||
       /\/(?:body|cabin|vehicle)\.glb\.bin$/.test(p) ||
       p.endsWith('body.json') ||
+      p.endsWith('malibu_traffic.json') ||
+      /\/plates\.(?:json|png\.bin)$/.test(p) ||
+      p.includes('/data/cars') ||
+      p.includes('/data/drivers') ||
       p.endsWith('plate.png.bin') ||
       p.endsWith('.scan.bin') ||
       p.includes('/beach') ||
@@ -53,7 +57,7 @@ try {
   for (const file of readdirSync(join(run, 'malibu')))
     if (file.endsWith('.gdshaderinc'))
       cpSync(join(run, 'malibu', file), join(run, file))
-  for (const shader of ['windshield', 'mirror', 'fleet', 'pavement', 'plaster'])
+  for (const shader of ['pavement', 'plaster'])
     cpSync('godot/malibu/' + shader + '.gdshader', join(run, shader + '.gdshader'))
   writeFileSync(
     join(run, 'project.godot'),
@@ -76,6 +80,10 @@ try {
   })
   const tests = [
     ['vehicle_lights'],
+    ['road_cars', '--capture-trial'],
+    ['forecourt', '--capture-trial'],
+    ['boulders', '--capture-trial'],
+    ['car_park', '--capture-trial'],
     ['openings'],
     ['anka_architecture'],
     ['buildings', '--expect-records'],
@@ -109,7 +117,7 @@ try {
     ['anka_dusk'],
     ['visual_light'],
     ['visual_light', '--economy'],
-    ['materials', '--expect-scans', '--expect-rocks'],
+    ['materials', '--expect-scans'],
     ['handling'],
     ['tyres'],
     ['coachwork'],
@@ -159,7 +167,7 @@ try {
   const only = process.argv.includes('--only') && process.argv[process.argv.indexOf('--only') + 1]
   assert(!only || tests.some(([name]) => name === only), 'No test named ' + only)
   // These open the whole place, which the light copy above leaves out.
-  const whole = ['mirror_glass']
+  const whole = ['coast', 'mirror_glass', 'road_cars', 'forecourt', 'boulders', 'car_park']
   // One failure must not hide the next.
   const failed = []
   for (const row of tests) {

@@ -1,5 +1,7 @@
 # Carbon Beach and pier rock materials
 
+**Replaced on 24 December 2026.** These reefs never existed, and the native game has [the real boulders](godot-boulders.md) instead. What follows is kept as a record. The scripts and tests it names are gone.
+
 20 December 2026 · Node 24 and Godot 4.7.2 headless · [Results](../records/runs/engines/visual-parity/coastal-rock/headless.log)
 
 The [8fe2a3a Carbon frame](../records/runs/engines/visual-parity/night/carbon.webp)

@@ -80,35 +80,37 @@ of the game. The standalone engine has none of those imports. Move a
 producer upstream only after testing a concrete replacement and retaining
 asset provenance. No visual pass needs to reproduce an old browser pixel.
 
-## Still only here · 23 December 2026
+## What moved, and what is still only here · 23 December 2026
 
-The owner plans a second place, Hanoi. A place should be data and assets, so
-these move into Atum World before anyone builds on them. Order is by what the
-second place needs first.
+Hanoi is the second place. The owner builds it in its own repository, from Atum
+World's starter. Whatever Malibu had that it would otherwise write again is there now,
+and the starter runs with all of it on made-up and real maps.
 
-| What | Where it is now | What stops it moving as it is |
+| What | In Atum World | Malibu |
 | --- | --- | --- |
-| Map data to roads, terrain and buildings | `bake.js`, `export.mjs`, `beach.mjs`, `architecture.mjs`, `route.mjs`, `pacific.mjs`, `src/` | Runs the browser game to make its meshes. One coast road, no street grid |
-| Loading the place in sections, materials | `scenery.gd` | Knows Malibu's tile names and finishes |
-| Jumping, climbing, steps on slopes | `motor.gd`, `traversal.gd`, `stride.gd`, `plant_feet.gd`, `openings.gd` | Atum World now has `walking/`, brought by Mirasa's homes, with this game's own `stride.gd` inside it. Drop the copy here first, then add slopes, jumps and climbing to that module |
-| Traffic, parking, asking what is solid | `flow.gd`, `parking.gd`, `road.gd` | One road described by a single distance along it |
-| Test runner, build, Mac package, picture checks | `check.mjs`, `build.mjs`, `tests/verify_views.py` | Lists of Malibu's tests and views |
-| People: baking bodies, clips, poses, boarding | `people.mjs`, `boarding.mjs`, `people.gd`, `boarding.gd` | Seats, counters and steps are written in the code |
-| Rescue, self-driving help | `recovery.gd` | Same single road |
-| Mirrors, wiper timing, screen, cabin adapter | `mirrors.gd`, `wipers.gd`, `dashboard.gd`, `vehicle_lights.gd` | Small. Needs a second car |
-| Rain, wet road, puddles | `pacific.gd`, `pavement.gdshader`, `windshield.gdshader` | Mixed with the coast's adapter |
-| Music, saves, phone-like panels | `music.gd`, `game.gd`, `hud.gd` | Mixed with the trip |
-| The Model Y, cleared scans, recordings | `godot/vehicles`, `src/assets`, `godot/sound` | Need a shared asset pack with their credits |
+| Map data to streets, ground, houses | `tools/streets`, `streets/town.gd` | Keeps its own bake: one coast road from the browser game |
+| Traffic, driving, being shoved aside, rescue, self-driving | `streets/` | Keeps `flow.gd` and `recovery.gd`, which know one road by a single distance |
+| The Model Y, its recipe, cabin and scans | `assets/cars/model_y`, `recipes/cars/model_y` | Uses them, pinned in `godot/vehicles/model_y` |
+| The other cars on the road, and the tool that takes in an open model | `assets/cars`, `streets/fleet.gd`, `tools/vehicles/adopt.py` | Uses them through `fleet.show_rows`. Its own shapes and lamp shader are gone |
+| Petrol pump, charging post, and a cable that hangs and lies | `assets/forecourt`, `props/fixture.gd`, `props/cable.gd` | Uses them, pinned in `godot/fixtures`. What stands where and what it costs is in `godot/regions/malibu_forecourt` |
+| Boulders, and the tools that find them in a laser survey | `assets/stones/boulders`, `stones/stones.gd`, `tools/measuring`, `tools/scan_model.py` | Uses them, pinned in `godot/fixtures/boulders`. Outlines and measured rows are in `godot/regions/malibu_boulders` |
+| Car parks measured from a survey, the cars that stand in them, light copies of cars, and a street lamp | `tools/streets/lot.py`, `streets/lot.gd`, `streets/lot_cars.gd`, `vehicles/distant.gd`, `props/street_lamp.gd` | Uses them. `godot/regions/malibu_lot` has the plan and the measured result, `lot.gd` the colours, the bins, the neighbour's wall and what one bumps into |
+| Heights of land and seabed out of a published model | `tools/measuring/ground.py` | Uses it. `godot/regions/malibu_coast` has the grid, the fit to this game's flat road and the result. `godot/coast.mjs` joins them to the browser game's code |
+| Mirrors, lamps, wipers, rain on the glass | `vehicles/` | Uses them. Its own copies are gone |
+| Photographs | `interface/photo.gd` | Uses it |
+| The rhythm of steps | `walking/stride.gd` | Uses it. Its own copy is gone |
+| Rain, wet ground, clock | `weather/`, `lighting/clock.gd` | Keeps `pacific.gd`, tied to its coast |
+| Saves, keys, radio, car and air sound, screen | `interface/`, `audio/`, `streets/dash.gd` | Keeps its own. The shared saves have another file format, and players have trips |
+| Recordings | `assets/sounds/everyday` | Its own bank also has the coast and the café |
 
-What a place like Hanoi needs that Malibu never did: a street grid, motorbikes
-in swarms and their riders, narrow houses in rows, crowded pavements, overhead
-wires, haze. Those start in Atum World.
+Still only here, each waiting for a second place that wants it:
 
-Already there from Mirasa's homes, so not to be built again: doors, drawers,
-curtains and things to pick up (`handling/`), baked daylight for rooms
-(`roomlight/`), closed solids and tap-to-walk (`walking/`). Measuring is on its way.
-
-A tiny street from another country, built from data alone, is the proof.
+| What | Where | What stops it |
+| --- | --- | --- |
+| Jumping, climbing, feet on slopes | `motor.gd`, `traversal.gd`, `plant_feet.gd` | Written for the pier and the beach steps |
+| People getting in and out, sitting, serving | `people.mjs`, `boarding.mjs`, `people.gd`, `boarding.gd` | Do not port these. Atum World's draft #24 has driving, boarding, sitting down, getting up, carrying and drinking, solved while the game runs, for any seat. When it lands, Malibu can move to it. Only here: the walk round the car to the handle, the order of door, foot and hip taken from footage (`people/boarding.json`) and the camera meanwhile (`boarding.gd`) |
+| Rear camera and parking in a bay | `parking.gd` | Small. Asks this game's road what is solid |
+| Lists of tests and views | `build.mjs`, `check.mjs` | Malibu's own. The tools behind them are in Atum World's `tools/play`: packaging, tests side by side, checking and comparing views |
 
 ## First checkpoint
 

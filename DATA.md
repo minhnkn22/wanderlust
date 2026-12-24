@@ -108,11 +108,12 @@ Additional local landmark coordinates in src/navigation.js were extracted from t
 
 The Solstice GT uses adapted geometry from [Car Concept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), © 2024 Darmstadt Graphics Group GmbH, model and textures by Eric Chadwick, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Based on a public domain concept car by Unity Fan. Changes include mesh simplification and regrouping, remapping the wheels, replacing the original materials and branded textures, a new rear light strip, lettering, plate, animated steering and live instruments. Original trademark artwork is omitted. No endorsement implied.
 
-Five further CC0 Poly Haven models are simplified or repacked with textures for use in the roadside scenery.
+These further CC0 Poly Haven models are simplified or repacked with textures for use in the roadside scenery.
 
 - https://polyhaven.com/a/coastal_cliff_01
 - https://polyhaven.com/a/coastal_cliff_02
-- https://polyhaven.com/a/coast_rocks_02
+- https://polyhaven.com/a/coast_rocks_02 (browser game only)
+- https://polyhaven.com/a/boulder_01, https://polyhaven.com/a/namaqualand_boulder_03, https://polyhaven.com/a/namaqualand_boulder_04, https://polyhaven.com/a/namaqualand_boulder_05 and https://polyhaven.com/a/namaqualand_boulder_06 by Rico Cilliers, Dario Barresi, Jenelle van Heerden and Greg Zaal, packed by Atum World: the native game's boulders
 - https://polyhaven.com/a/grass_bermuda_01
 - https://polyhaven.com/a/shrub_02
 
@@ -241,6 +242,12 @@ OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 The USGS 3D Elevation Program [Los Angeles B23 LiDAR](https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_LosAngeles_1_B23/ept.json) provided ground and surface samples for the Carbon Beach and Malibu Pier area. The offline processor used 377 EPT point-cloud tiles at depths 6 through 10. The local height field, estimated canopy points and road datum are stored in src/assets/pch.bin and src/data/pch.json. The eighth field in some Malibu building records is the estimated height above ground in metres. These measurements do not identify building uses or tree species.
 
 [USGS The National Map Imagery Only](https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer), including USDA NAIP imagery, provided the aerial layer. It was mosaicked, projected and resampled to the same two-metre grid and encoded in pch.webp. The source elevation data and imagery are US public data. Horizon profiles also use Mapzen Terrain Tiles, linked above, at zoom 11. The overlays represent a fixed point in time and may differ from current conditions.
+
+The same survey gave the places and sizes of the native game's boulders in `godot/regions/malibu_boulders`, by Atum World's `tools/measuring`. Their outlines, nine rocks in the water and the tone of the stones were read off [USGS NAIP Plus](https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer) imagery. Both are US public data.
+
+The native game's car park beside the pier in `godot/regions/malibu_lot` was laid out over aerial photographs of 2018 to 2024 by the USDA's [National Agriculture Imagery Program](https://naip-usdaonline.hub.arcgis.com/), read from [Microsoft's Planetary Computer](https://planetarycomputer.microsoft.com/dataset/naip), and its slopes, kerbs, lamps and bins come from the same laser survey. The stains in its tar are the average of those photographs with everything taken out that stood there in one year only. Both are US public data. See [the notes](docs/godot-car-park.md).
+
+The native game's beach heights, waterline and seabed in `godot/regions/malibu_coast` derive from the United States Geological Survey's [Coastal National Elevation Database](https://www.usgs.gov/special-topics/coastal-national-elevation-database-applications-project), Southern California, 1930 to 2014, one metre, public domain, read from [NOAA's copy](https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/CA_Southern_CoNED_DEM_2016_8658/index.html). Heights on land are scaled to the game's flat road. See [the notes](docs/godot-coast-heights.md).
 
 © OpenStreetMap contributors via OpenFreeMap and OpenMapTiles. The local correction of the Pacific Coast Highway route, shoreline distance field, pier placement and the updated building records are offered under ODbL 1.0. The Malibu data link includes the revised road line and building records. Source and packed data include the shore field and processing scripts. Road grade, access, shop locations, façades, piers and foliage have been adapted for gameplay. Most physical materials are generic reference assets.
 
@@ -755,6 +762,20 @@ Every sound in the native game, apart from the music, is a real recording. The r
 
 ## The player's car, native Malibu
 
-The car is a 2025 Tesla Model Y Performance built from Tesla's published sizes and measurements taken from 43 photographs. No photograph, downloaded model or scan of a car is in the game or this repository. The photographs come from Wikimedia Commons under CC BY 4.0, CC BY-SA 4.0, CC BY-SA 3.0 de and CC0. They were taken by S5A-0043, Dllu, Ethan Llamas, Damian B Oh, Alexander Migl, M 93, JustAnotherCarDesigner, Ot, Kazyakuruma and Oq10pass. [Each title, author, licence and page](godot/vehicles/juniper/photographs.json). Tesla and Model Y are trademarks of Tesla, Inc., which has no part in this game. The number plate is an original drawing.
+The car is a 2025 Tesla Model Y Performance built from Tesla's published sizes and measurements taken from 43 photographs. No photograph, downloaded model or scan of this car is in the game or this repository. The photographs come from Wikimedia Commons under CC BY 4.0, CC BY-SA 4.0, CC BY-SA 3.0 de and CC0. They were taken by S5A-0043, Dllu, Ethan Llamas, Damian B Oh, Alexander Migl, M 93, JustAnotherCarDesigner, Ot, Kazyakuruma and Oq10pass. [Each title, author, licence and page](https://github.com/anka-ventures-labs/atum-world/blob/main/recipes/cars/model_y/photographs.json). Tesla and Model Y are trademarks of Tesla, Inc., which has no part in this game. The number plate is an original drawing.
 
-Its fabric and leather are [Poly Haven](https://polyhaven.com/license) scans, CC0, reduced to small relief maps in `godot/vehicles/scans`: [Leather White](https://polyhaven.com/a/leather_white) by Rob Tuytel, and by colormass and Rico Cilliers [Rough Linen](https://polyhaven.com/a/rough_linen), [Jogging Melange](https://polyhaven.com/a/jogging_melange), [Scuba Suede](https://polyhaven.com/a/scuba_suede) and [Terry Cloth](https://polyhaven.com/a/terry_cloth).
+The other cars on the road are that Model Y and five models that their authors share under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/):
+
+* [Volvo S90 Recharge (Free)](https://sketchfab.com/3d-models/volvo-s90-recharge-free-9462b07c10244fd4a28d86846dc9e3a9) by lazercar: `volvo_s90`
+* [FREE 1975 Porsche 911 (930) Turbo](https://sketchfab.com/3d-models/free-1975-porsche-911-930-turbo-8568d9d14a994b9cae59499f0dbed21e) by lionsharp (Lionsharp Studios): `porsche_930`
+* [Land Rover Defender 110](https://sketchfab.com/3d-models/land-rover-defender-110-5773ec04488b46148816b5f7a9f3f44f) by meeww: `defender_110`
+* [VW Van](https://sketchfab.com/3d-models/vw-van-718f8f0185bb4ce1b34242796b19418c) by jesseroberts: `vw_t1`
+* [Jeep Wrangler 3D Model](https://sketchfab.com/3d-models/jeep-wrangler-3d-model-531f120594d946be8cd9d87b5095f856) by Suyogmodak: `wrangler_jk`
+
+They come from the [Objaverse](https://huggingface.co/datasets/allenai/objaverse) copies. Atum World scaled them to the published size of the real car, thinned them, left out what cannot be seen from outside and gave them new paint, glass and lamps. The game names the authors under its key list. Neither they nor the makers of the cars have a part in this game, and all names and shapes of cars belong to their makers.
+
+The people who drive them are nine adults of [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), MIT, as is the cast. Atum World put them into a driving pose, left out their legs, thinned them, made their pictures smaller and added a plain wheel and seat. Its [recipes](https://github.com/anka-ventures-labs/atum-world/tree/main/recipes/people/rocketbox) name every file. The licence is in NOTICES.txt.
+
+The petrol pumps and charging posts were built by Atum World from measures of photographs on Wikimedia Commons. No photograph and no downloaded model is in the game. The [post](godot/fixtures/charging_post/CREDITS.md) was measured in pictures by Panagiotis Katoikos and Mliu92, the [pump](godot/fixtures/fuel_dispenser/CREDITS.md) in pictures by TaurusEmerald and Tony Webster and in a model by alvaro932. What the pumps show and cost is invented. Tesla has no part in this game.
+
+The car's fabric and leather are [Poly Haven](https://polyhaven.com/license) scans, CC0, reduced to small relief maps in `godot/vehicles/model_y/scans`: [Leather White](https://polyhaven.com/a/leather_white) by Rob Tuytel, and by colormass and Rico Cilliers [Rough Linen](https://polyhaven.com/a/rough_linen), [Jogging Melange](https://polyhaven.com/a/jogging_melange), [Scuba Suede](https://polyhaven.com/a/scuba_suede) and [Terry Cloth](https://polyhaven.com/a/terry_cloth).

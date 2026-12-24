@@ -11,6 +11,7 @@ import {
 } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
+import { parts } from '../engine.mjs'
 const root = mkdtempSync(join(tmpdir(), 'anka-pin-'))
 const git = (...args) =>
   execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' }).trim()
@@ -33,8 +34,12 @@ try {
   mkdirSync(join(tree, 'lab'), { recursive: true })
   writeFileSync(join(tree, 'LICENSE'), 'fixture')
   writeFileSync(join(tree, 'lab/frame.gd'), 'extends RefCounted')
+  for (const part of Object.keys(parts).filter((p) => p.startsWith('assets/'))) {
+    mkdirSync(join(root, part), { recursive: true })
+    writeFileSync(join(root, part, 'sheet.json'), '{}')
+  }
   writeFileSync(join(root, 'README.md'), 'Offline importer fixture')
-  git('add', 'addons', 'README.md')
+  git('add', 'addons', 'assets', 'README.md')
   git(
     '-c',
     'user.name=Test',
@@ -61,6 +66,10 @@ try {
   run(false)
   run(false, 'update', root, sha)
   assert.equal(readFileSync(file, 'utf8'), 'local edit')
+  writeFileSync(file, 'extends RefCounted')
+  run(true)
+  writeFileSync(join(root, 'vehicles/model_y/sheet.json'), 'local edit')
+  run(false)
   console.log('Engine pin checks passed')
 } finally {
   rmSync(root, { recursive: true, force: true })

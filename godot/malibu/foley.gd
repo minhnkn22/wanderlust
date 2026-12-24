@@ -4,7 +4,7 @@ extends Node
 const Passes := preload("res://addons/anka_world/audio/passes.gd")
 const Outdoors := preload("res://addons/anka_world/audio/outdoors.gd")
 const Footfall := preload("res://addons/anka_world/audio/footfall.gd")
-const Stride := preload("res://stride.gd")
+const Stride := preload("res://addons/anka_world/walking/stride.gd")
 
 # What each choice at a counter, shelf or switch sounds like, in dB(A) at 1 m.
 const USES := {

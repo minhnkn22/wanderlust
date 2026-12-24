@@ -13,6 +13,8 @@ const SOLE := 0.019 # shoe clearance above the surface it stands on
 const FOOTING_TOLERANCE := 0.02 # paint and plates thinner than this keep the rule
 var shelter := preload("res://addons/anka_world/weather/shelter.gd").new()
 var shop: Transform3D
+# The car park beside the pier, if there is one: lot.gd. Its ground counts from the start. main.gd gives it a picture, cars and posts.
+var lot
 var deck: Transform3D
 var shop_s: float
 var pier_s: float
@@ -27,6 +29,9 @@ func _init(route: Dictionary):
 	if FileAccess.file_exists("res://data/footing.json"):
 		footing = JSON.parse_string(FileAccess.get_file_as_string("res://data/footing.json"))
 		footing.samples = FileAccess.get_file_as_bytes("res://data/" + footing.file)
+	if FileAccess.file_exists("res://data/lot.json"):
+		lot = load("res://lot.gd").new()
+		lot.read(lot.DATA)
 	for row in data.samples:
 		points.append(Vector3(row[0], 0, row[1]))
 	for post in data.get("posts", []):
@@ -49,6 +54,11 @@ func _init(route: Dictionary):
 			if not walls.has(i):
 				walls[i] = []
 			walls[i].append([Transform3D(Basis(Vector3.UP, wall[1]), p), wall[2], wall[3]])
+
+
+# A game takes the car park into its tree. A road on its own has to clear it away itself.
+func _notification(what: int):
+	if what == NOTIFICATION_PREDELETE and is_instance_valid(lot) and lot.get_parent() == null: lot.free()
 
 
 static func vector(a: Array) -> Vector3:
@@ -224,6 +234,9 @@ func blocked(p: Vector3, r: float, hint := 0.0, over_rail := false, previous := 
 	if (s <= data.start and local.z > 0) or (s >= data.end and local.z < 0):
 		return true
 	var x := local.x
+	if lot and x < 0.0 and lot.near(p, r):
+		var may: int = lot.allows(p, r, t, previous)
+		if may != lot.UNKNOWN: return may == lot.CLOSED
 	var bay := absf(s - shop_s) < 18
 	var pier := absf(s - pier_s) < 24
 	if x < -6.58 - r and pier and local.x > -14:
@@ -269,6 +282,9 @@ func floor_y(p: Vector3, hint: float) -> float:
 	if home.floor_at(p): return home.frame.origin.y
 	if on_deck(p):
 		return 0.019
+	if lot:
+		var paved: float = lot_y(p)
+		if not is_nan(paved): return paved + SOLE
 	var s := project(p, hint)
 	if absf(s - shop_s) < 16 and (p * shop).x > 14.7:
 		return 0.066
@@ -284,6 +300,23 @@ func floor_y(p: Vector3, hint: float) -> float:
 	if s > 15480 and absf(x) > 6.45 and absf(x) < 9 and not (x < 0 and absf(s - pier_s) < 24):
 		rule = 0.071
 	return drawn if absf(drawn - rule) > FOOTING_TOLERANCE else rule
+
+
+# Behind the pavement, among the parked cars.
+func in_lot(p: Vector3) -> bool:
+	return lot != null and lot.drives(p.x, p.z) and (p * frame(project(p))).x < -14.0
+
+
+# The car park's ground, NAN beside it. Where it lies within a centimetre of the road it counts as the road, so that nobody stumbles over the seam between them.
+func lot_y(p: Vector3) -> float:
+	var paved: float = lot.height(p.x, p.z) if lot else NAN
+	return paved * smoothstep(0.0101, 0.04, absf(paved))
+
+
+# Where a car's wheels stand: the road is flat, the car park beside it is not.
+func car_y(p: Vector3) -> float:
+	var paved := lot_y(p)
+	return 0.0 if is_nan(paved) else paved
 
 
 # Circle versus the same body rectangle used by traffic. Use a signed

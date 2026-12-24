@@ -6,7 +6,6 @@ import { striping, highwayAsphalt, buildings } from '/src/environment.js'
 import { panes } from '/src/glazing.js'
 import { brush } from '/src/chaparral.js'
 import { surf } from '/src/tide.js'
-import reefNormal from '/src/assets/coast_rocks_02_n.webp?inline'
 const save = async (name, body) => {
   const r = await fetch('/bake/' + name, { method: 'POST', body })
   if (!r.ok) throw Error(name)
@@ -67,14 +66,10 @@ async function material(m, kind, vertex) {
   materials.set(key, mat)
   // The short-range clone shares the atlas and the rounded canopy normals.
   const canopy = vertex && m.map === brush.map
-  // The headlands reef has no vertex tint or custom UV transform. Identify
-  // the actual scan, independent of placement and material numbering.
-  const reef = kind === 'solid' && m.normalMap?.image?.src === reefNormal
-  if (reef) kind = 'coastalRock'
   const map =
     kind === 'stripe' || kind === 'apron'
       ? null
-      : await texture(m.map, canopy || reef)
+      : await texture(m.map, canopy)
   specs[mat.name] = {
     kind: canopy ? 'canopy' : kind,
     map,
@@ -93,8 +88,8 @@ async function material(m, kind, vertex) {
     emission: m.emissive?.getHexString() || '000000',
     power: m.emissiveIntensity ?? 1,
   }
-  if ((prefix === 'cab' || reef) && map && m.normalMap) {
-    // Upholstery, fascia and the coastal rocks use a single UV set.
+  if (prefix === 'cab' && map && m.normalMap) {
+    // Upholstery and fascia use a single UV set.
     // Flip V in geometry so Godot generates the binormal along Three’s +V.
     m.map.updateMatrix()
     for (const scan of [m.normalMap, m.roughnessMap].filter(Boolean)) {
@@ -108,9 +103,144 @@ async function material(m, kind, vertex) {
       roughnessMap: await texture(m.roughnessMap, true),
     })
   }
-  if (reef && (!map || !specs[mat.name].normalMap))
-    throw Error('Missing coastal rock scan on ' + mat.name)
   return mat
+}
+// Ground that the native game lays itself (godot/lot.mjs). What would show in it goes and the sand goes under it. Triangles are cut small along
+// its outline first, or the ground beside it would go as well. What lies deeper stays, such as the pier's legs.
+const MARGIN = 0.4
+const FINE = 0.12
+let clearing = null
+function cleared(x, z) {
+  let inside = false
+  for (const ring of clearing.rings)
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [ax, az] = ring[i],
+        [bx, bz] = ring[j]
+      if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) inside = !inside
+    }
+  return inside
+}
+// Metres to the outline.
+function toEdge(x, z) {
+  let near = Infinity
+  for (const ring of clearing.rings)
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [ax, az] = ring[j],
+        dx = ring[i][0] - ax,
+        dz = ring[i][1] - az,
+        t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)))
+      near = Math.min(near, Math.hypot(ax + dx * t - x, az + dz * t - z))
+    }
+  return near
+}
+// The lowest of its ground within a metre or so, which on a kerb is the foot of it. 
+function floorAt(x, z) {
+  let low = Infinity
+  for (let i = -1; i < 2; i++)
+    for (let j = -1; j < 2; j++)
+      for (const y of clearing.cells.get(Math.floor(x) + i + ',' + (Math.floor(z) + j)) ?? []) low = Math.min(low, y)
+  // Beside it nothing is buried.
+  return low === Infinity ? -Infinity : low
+}
+// Metres along the line and out from it, for a point near it.
+function beside(x, z) {
+  const { line, side } = clearing
+  let near = Infinity,
+    found = [0, 0]
+  for (let i = 1; i < line.length; i++) {
+    const [ax, az] = line[i - 1],
+      dx = line[i][0] - ax,
+      dz = line[i][1] - az,
+      long = Math.hypot(dx, dz),
+      t = ((x - ax) * dx + (z - az) * dz) / long ** 2,
+      on = Math.min(i === line.length - 1 ? Infinity : 1, Math.max(i === 1 ? -Infinity : 0, t)),
+      d = Math.hypot(ax + dx * on - x, az + dz * on - z)
+    if (d < near) [near, found] = [d, [i - 1 + on, (((x - ax) * dz - (z - az) * dx) / long) * side]]
+  }
+  return found
+}
+function makeRoom(geo, kind) {
+  geo.computeBoundingBox()
+  const { min, max } = geo.boundingBox,
+    { box } = clearing
+  if (max.x < box[0] || min.x > box[2] || max.z < box[1] || min.z > box[3]) return true
+  if (kind === 'road' || kind === 'stripe') return true
+  const names = Object.keys(geo.attributes)
+  const count = geo.attributes.position.count
+  const added = []
+  const read = (name, i, k) => (i < count ? geo.attributes[name].getComponent(i, k) : added[i - count][name][k])
+  const at = (i) => [0, 1, 2].map((k) => read('position', i, k))
+  const halves = new Map()
+  const half = (a, b) => {
+    const key = Math.min(a, b) + ',' + Math.max(a, b)
+    if (!halves.has(key)) {
+      const one = {}
+      for (const name of names)
+        one[name] = Array.from({ length: geo.attributes[name].itemSize }, (_, k) => (read(name, a, k) + read(name, b, k)) / 2)
+      halves.set(key, count + added.push(one) - 1)
+    }
+    return halves.get(key)
+  }
+  const from = geo.index ? Array.from(geo.index.array) : Array.from({ length: count }, (_, k) => k)
+  const kept = []
+  let gone = false
+  const look = (three) => {
+    const p = three.map(at)
+    const [x, y, z] = [0, 1, 2].map((k) => (p[0][k] + p[1][k] + p[2][k]) / 3)
+    const reach = Math.max(...p.map((q) => Math.hypot(q[0] - x, q[2] - z)))
+    if (x < box[0] - reach || x > box[2] + reach || z < box[1] - reach || z > box[3] + reach) return kept.push(...three)
+    const top = Math.max(...p.map((q) => q[1]))
+    if ((kind === 'terrain' || top < 0.25) && toEdge(x, z) < reach) {
+      const sides = [0, 1, 2].map((k) => Math.hypot(...[0, 1, 2].map((i) => p[k][i] - p[(k + 1) % 3][i])))
+      const k = sides.indexOf(Math.max(...sides))
+      if (sides[k] > FINE) {
+        const [a, b, c] = [three[k], three[(k + 1) % 3], three[(k + 2) % 3]],
+          m = half(a, b)
+        look([a, m, c])
+        look([m, b, c])
+        return
+      }
+    }
+    if (kind === 'terrain') return kept.push(...three)
+    const [along, out] = beside(x, z)
+    const whole =
+      along >= clearing.whole[0] &&
+      along <= clearing.whole[1] &&
+      out < clearing.deep &&
+      // The kerb's edge lies on the road's side of it, and a lamp hangs over the lanes.
+      out > (y > 4 ? 2.5 : 6.2)
+    const strip = along >= clearing.whole[0] && along <= clearing.end && out > 6.2 && out < 6.5
+    if (top > floorAt(x, z) - 0.1 && (whole || (top < 0.25 && (strip || cleared(x, z))))) gone = true
+    else kept.push(...three)
+  }
+  for (let k = 0; k < from.length; k += 3) look(from.slice(k, k + 3))
+  if (kind !== 'terrain' && !gone) return true
+  if (kind === 'terrain') {
+    const sunk = (x, y, z) => (cleared(x, z) ? Math.min(y, floorAt(x, z) - Math.min(MARGIN, 0.03 + 0.5 * toEdge(x, z))) : y)
+    const p = geo.attributes.position
+    for (let i = 0; i < count; i++) {
+      const [x, y, z] = at(i)
+      if (x > box[0] && x < box[2] && z > box[1] && z < box[3]) p.setY(i, sunk(x, y, z))
+    }
+    for (const one of added) one.position[1] = sunk(...one.position)
+  }
+  // Later steps tell a plain list of triangles from an indexed mesh, so each stays what it is.
+  const order = geo.index ? Array.from({ length: count + added.length }, (_, k) => k) : kept
+  if (geo.index) geo.setIndex(kept)
+  if (added.length || !geo.index)
+    for (const name of names) {
+      const all = geo.attributes[name]
+      const some = new T.BufferAttribute(new all.array.constructor(order.length * all.itemSize), all.itemSize, all.normalized)
+      order.forEach((from, to) => {
+        for (let k = 0; k < all.itemSize; k++) some.setComponent(to, k, read(name, from, k))
+      })
+      // `read` still needs the old ones.
+      some.name = name
+      halves.set(name, some)
+    }
+  for (const name of names) if (halves.has(name)) geo.setAttribute(name, halves.get(name))
+  if (kind === 'terrain' && !Number.isFinite(added.reduce((sum, one) => sum + one.position[1], 0))) throw Error('The car park has no ground somewhere')
+  return kept.length > 0
 }
 async function exportGroup(id, source, base, vehicle = false, keep = () => true) {
   const group = new T.Group(),
@@ -229,6 +359,7 @@ async function exportGroup(id, source, base, vehicle = false, keep = () => true)
         geo.setIndex(ix)
       }
       if (!geo.attributes.normal) geo.computeVertexNormals()
+      if (clearing && !vehicle && !makeRoom(geo, kind)) continue
       vertices += geo.attributes.position.count
       const node = new T.Mesh(geo, mat)
       node.name = fleet ? 'FleetBody' : o.name || mat.name
@@ -255,9 +386,20 @@ async function exportGroup(id, source, base, vehicle = false, keep = () => true)
   for (const c of group.children) c.geometry.dispose()
   console.log(id, vertices, bytes.byteLength)
 }
-export async function bake() {
+export async function bake(room) {
+  const xs = room.floor.map((p) => p[0]),
+    zs = room.floor.map((p) => p[2])
+  const cells = new Map()
+  for (const [x, y, z] of room.floor) {
+    const key = Math.floor(x) + ',' + Math.floor(z)
+    if (!cells.has(key)) cells.set(key, [])
+    cells.get(key).push(y)
+  }
+  clearing = { ...room, cells, box: [Math.min(...xs) - 5, Math.min(...zs) - 5, Math.max(...xs) + 5, Math.max(...zs) + 5] }
   const world = highwayWorld()
-  const seen = new Set()
+  const seen = new Set(),
+    served = new Set(),
+    waiting = new Map()
   const player = car(3, 0xf6f7f8)
   const npc = streetCar(0, 0x385471)
   await pause(1200)
@@ -271,11 +413,12 @@ export async function bake() {
     (o) => o.material.map && o.rotation.x !== 0,
   )
   await exportGroup('traffic', npc.root ?? npc, new T.Matrix4(), true)
-  for (const station of [15444, 17698, 16500, 15100, 18000, 15950, 17100]) {
+  const visit = async (station, last) => {
     const point = along(station)
     world.update(point)
     for (const [key, c] of world.exportTiles) {
-      if (!key.startsWith('r') || seen.has(key)) continue
+      if (!key.startsWith('r') || served.has(key)) continue
+      served.add(key)
       for (const shop of c.children.filter((q) => q.userData.station)) {
         const base = shop.position.clone().applyMatrix4(local)
         const location = { position: base.toArray(), angle: shop.rotation.y }
@@ -307,7 +450,33 @@ export async function bake() {
         )
           continue
       }
+      // Umbrellas stand on the sand and get their towels when somebody comes
+      // near. Nobody walks here, so visit each. The road reaches further than
+      // the sand that is loaded: such a piece waits for a later stop. Past the
+      // ends of the drive no stop is near enough. Umbrellas that stand without
+      // a visit go without towels there.
+      const fits = c.userData.canopies || []
+      const loaded = ({ at }) =>
+        [-40, 40].every((dx) =>
+          [-40, 40].every((dz) =>
+            world.exportTiles.has(
+              [at.x + dx, at.z + dz].map((v) => Math.floor(v / 160)).join(':'),
+            ),
+          ),
+        )
+      if (!last && !fits.every(loaded)) {
+        if (c.children.some((q) => q.userData.station))
+          throw Error('A shop would be tagged twice in ' + k)
+        waiting.set(k, station)
+        continue
+      }
+      waiting.delete(k)
       seen.add(k)
+      for (const fit of fits)
+        if (loaded(fit)) fit(fit.at, world.height)
+        else if (!fit.stands) throw Error('No sand under an umbrella of ' + k)
+        else console.log('No towels in', k)
+      c.updateMatrixWorld(true)
       await exportGroup(k.replace(':', '_'), c, local)
     }
     await save(
@@ -323,5 +492,9 @@ export async function bake() {
       }),
     )
   }
+  for (const station of [15444, 17698, 16500, 15100, 18000, 15950, 17100])
+    await visit(station, false)
+  for (const station of new Set(waiting.values())) await visit(station, true)
+  if (waiting.size) throw Error('Not baked: ' + [...waiting.keys()])
   console.log('Malibu baked', parts.length, images.size)
 }

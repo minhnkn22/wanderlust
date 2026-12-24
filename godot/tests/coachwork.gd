@@ -62,7 +62,7 @@ func run():
 		check(body.parts.has(part) and scenery.motion.has(part), "Part " + part)
 	check(body.parts["door-fl"].any(func(n): return n.get_parent().name == "body")
 		and body.parts["door-fl"].any(func(n): return n.get_parent().name == "cabin"), "A door has two sides")
-	check(body.parts.body.any(func(n): return n.name == "body_plate") or g.car.find_child("body_plate", true, false) != null, "Plate")
+	check(g.car.find_child("plate", true, false) != null, "Plate")
 
 	# Tyres stand on the road and roll with it. Calipers only steer.
 	for part in ["wheel-fl", "wheel-fr", "wheel-rl", "wheel-rr"]:
@@ -99,9 +99,10 @@ func run():
 		check(absf(glass.size.y - lens.span[1]) < 0.02, "Lens height in " + lens.part)
 
 	# Lamps: indicators are amber on their own side only.
-	var lights = preload("res://vehicle_lights.gd").new()
+	var lights = preload("res://addons/anka_world/vehicles/lights.gd").new()
 	g.car.add_child(lights)
-	lights.lamps(body, true, true, -1)
+	lights.setup(body.sheet.lights)
+	lights.sync(body, 0.01, true, true, -1, 1.0, 0.0)
 	check(lights.lit["turn-fl"] != lights.lit["turn-fr"] and lights.lit["turn-rl"][1] == lights.AMBER, "Left signal")
 	check(lights.lit.tail[0] > 2.0, "Brake lamps")
 	for lamp in ["turn-fl", "turn-fr", "turn-rl", "turn-rr", "tail", "drl", "beam"]:

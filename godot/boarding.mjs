@@ -2,7 +2,7 @@
 //
 // Hips, spine, shoulders, head and weight shift come from motion capture
 // (godot/people/motion). godot/people/boarding.json says where the body and
-// feet go at this door and when, godot/vehicles/juniper.json holds the measured
+// feet go at this door and when, godot/vehicles/model_y holds the measured
 // opening. The solver keeps the captured movement and only adds a smooth
 // offset, holds each shoe still while it carries weight, bends the back far
 // enough for the head to clear the roof, and closes the hands on the door,
@@ -18,7 +18,7 @@ import sources from './people/motion/sources.json' with { type: 'json' }
 import { landing } from '../src/boarding.js'
 import { ease } from '../src/rituals.js'
 import { grasp, holdOf, release } from '../src/hold.js'
-import car from './vehicles/juniper.json' with { type: 'json' }
+import car from './vehicles/model_y/sheet.json' with { type: 'json' }
 
 const door = car.parts['door-fl']
 const wheel = car.parts.steer

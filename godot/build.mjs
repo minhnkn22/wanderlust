@@ -1,5 +1,7 @@
 // The source checkout stays clean. The browser and standalone game in dist
 // are never touched by this optional native target.
+import { coast, id } from './coast.mjs'
+import { id as lot } from './lot.mjs'
 import {
   mkdirSync,
   cpSync,
@@ -50,6 +52,7 @@ if (!process.env.MALIBU_CACHE) {
   run('beach', cache)
 }
 for (const row of JSON.parse(readFileSync(join(cache, 'beaches.json')))) {
+  assert.equal(row.coast, id, 'The walkers\' beach in the scenery cache is of another coast. Rebuild without MALIBU_CACHE.')
   assert.equal(
     statSync(join(cache, row.file)).size,
     2 * row.width * (1 + 2 * (row.end - row.start)),
@@ -58,6 +61,14 @@ for (const row of JSON.parse(readFileSync(join(cache, 'beaches.json')))) {
 }
 const world = JSON.parse(readFileSync(join(cache, 'world.json')))
 assert(world.excludesPortraits, 'Rebuild scenery without MALIBU_CACHE to remove static portrait parts')
+assert(world.excludesForecourt, 'Scenery cache still holds the box pumps and chargers. Rebuild without MALIBU_CACHE.')
+assert(world.excludesReefs, 'Scenery cache still holds the stretched reefs. Rebuild without MALIBU_CACHE.')
+assert.equal(world.measuredCoast, id, 'Scenery cache holds another beach. Rebuild without MALIBU_CACHE.')
+assert.equal(world.roomForLot, lot, 'Scenery cache was baked around another car park. Rebuild without MALIBU_CACHE.')
+assert(
+  readFileSync('godot/malibu/sea.gd', 'utf8').includes('const LEVEL := ' + coast.sea + '\n'),
+  'malibu/sea.gd and the measured coast disagree about the sea',
+)
 assert.deepEqual(world.origin, [-15000, 0, -3000])
 // The measured car would be drawn inside the browser's.
 assert(
@@ -70,20 +81,13 @@ for (let i = Math.floor(15100 / 288); i <= Math.floor(18000 / 288); i++)
   assert(ids.has('r' + i), 'Missing road ' + i)
 for (const [k, v] of Object.entries(world.specs))
   if (v.map) assert(existsSync(join(cache, v.map)), k)
-for (const id of [...ids, 'vehicle', 'traffic']) {
+for (const id of [...ids, 'vehicle']) {
   const bytes = readFileSync(join(cache, id + '.glb'))
   assert.equal(bytes.toString('ascii', 0, 4), 'glTF')
   assert.equal(bytes.readUInt32LE(8), bytes.length)
   const model = JSON.parse(
     bytes.toString('utf8', 20, 20 + bytes.readUInt32LE(12)),
   )
-  if (id === 'traffic') {
-    const body = model.nodes.find((node) => node.name === 'FleetBody')
-    assert(
-      body && model.meshes[body.mesh].primitives[0].attributes.TEXCOORD_0 != null,
-      'Scenery cache lacks traffic light IDs. Rebuild without MALIBU_CACHE.',
-    )
-  }
   for (const m of model.materials) assert(world.specs[m.name], m.name)
   // prepare_meshes rebuilds the sole glass surface. Reject incompatible
   // exports before Godot can discard another primitive or reorder corners.
@@ -103,8 +107,8 @@ for (const id of [...ids, 'vehicle', 'traffic']) {
 }
 for (const file of readdirSync(cache)) {
   if (!/^[\w-]+\.(glb|png|webp|json)$/.test(file)) continue
-  // Older caches still hold the browser's cabin.
-  if (/^(cockpit|cabin)\./.test(file)) continue
+  // The browser's cabin and road cars. The native game has its own.
+  if (/^(cockpit|cabin|traffic)\./.test(file)) continue
   copyFileSync(
     join(cache, file),
     join(data, file.endsWith('.json') ? file : file + '.bin'),
@@ -134,13 +138,51 @@ for (const id of ['pier', 'gold', 'blue'])
   )
 for (const deck of ['low', 'high'])
   copyFileSync(`godot/sky/${deck}.webp`, join(data, `sky-${deck}.webp.bin`))
-// The player's car, built from photographs. See docs/godot-car.md.
-copyFileSync('godot/vehicles/juniper.glb', join(data, 'body.glb.bin'))
-copyFileSync('godot/vehicles/juniper-cabin.glb', join(data, 'cabin.glb.bin'))
-copyFileSync('godot/vehicles/juniper.json', join(data, 'body.json'))
-copyFileSync('godot/vehicles/plate.png', join(data, 'plate.png.bin'))
-for (const scan of readdirSync('godot/vehicles/scans'))
-  copyFileSync('godot/vehicles/scans/' + scan, join(data, scan))
+// The player's car: Atum World's own, pinned with the engine. See docs/godot-car.md.
+for (const [from, to] of [
+  ['body.glb.bin', 'body.glb.bin'],
+  ['cabin.glb.bin', 'cabin.glb.bin'],
+  ['sheet.json', 'body.json'],
+])
+  copyFileSync('godot/vehicles/model_y/' + from, join(data, to))
+for (const scan of readdirSync('godot/vehicles/model_y/scans'))
+  copyFileSync('godot/vehicles/model_y/scans/' + scan, join(data, scan))
+// The other cars on the road, by godot/regions/malibu_traffic.json.
+copyFileSync('godot/regions/malibu_traffic.json', join(data, 'malibu_traffic.json'))
+for (const { car, driver } of JSON.parse(readFileSync('godot/regions/malibu_traffic.json')).cars) {
+  mkdirSync(join(data, 'cars', car), { recursive: true })
+  for (const file of ['body.glb.bin', 'sheet.json'])
+    copyFileSync(join('godot/vehicles', car, file), join(data, 'cars', car, file))
+  mkdirSync(join(data, 'drivers', driver), { recursive: true })
+  for (const file of ['person.glb.bin', 'person.webp.bin'])
+    copyFileSync(join('godot/drivers', driver, file), join(data, 'drivers', driver, file))
+}
+// The pumps and charging posts, by godot/regions/malibu_forecourt. A pump there shows that place's own pictures.
+const forecourt = JSON.parse(readFileSync('godot/regions/malibu_forecourt/forecourt.json'))
+mkdirSync(join(data, 'forecourt'), { recursive: true })
+copyFileSync('godot/regions/malibu_forecourt/forecourt.json', join(data, 'forecourt/forecourt.json'))
+const fixtures = [...new Set(forecourt.things.map((row) => row.kind))]
+for (const [from, to] of [
+  ...fixtures.map((kind) => ['godot/fixtures/' + kind, kind]),
+  ...Object.keys(forecourt.pictures).map((id) => ['godot/regions/malibu_forecourt/' + id, id]),
+]) {
+  mkdirSync(join(data, 'forecourt', to), { recursive: true })
+  for (const file of readdirSync(from))
+    if (!file.endsWith('.md')) copyFileSync(join(from, file), join(data, 'forecourt', to, file))
+}
+// The car park beside the pier, by godot/regions/malibu_lot.
+copyFileSync('godot/regions/malibu_lot/lot.json', join(data, 'lot.json'))
+// Far copies of the cars that stand there.
+for (const car of new Set(JSON.parse(readFileSync('godot/regions/malibu_traffic.json')).cars.map((row) => row.car)))
+  copyFileSync(join('godot/vehicles', car, 'far.glb.bin'), join(data, 'cars', car, 'far.glb.bin'))
+// The coast's own boulders, by godot/regions/malibu_boulders.
+mkdirSync(join(data, 'boulders/scans'), { recursive: true })
+copyFileSync('godot/regions/malibu_boulders/stones.json', join(data, 'boulders/stones.json'))
+for (const file of readdirSync('godot/fixtures/boulders'))
+  if (!file.endsWith('.md')) copyFileSync(join('godot/fixtures/boulders', file), join(data, 'boulders/scans', file))
+for (const file of ['plates.json', 'plates.png.bin'])
+  copyFileSync(join('godot/regions/malibu_plates', file), join(data, file))
+copyFileSync('godot/regions/malibu_plate.png', join(data, 'plate.png.bin'))
 copyFileSync('godot/regions/roadside_cafe.json', join(data, 'roadside_cafe.json'))
 // Recordings packed by Atum World's tools/sound_bank.py. See docs/godot-sound.md.
 const written = readFileSync('godot/sound/recipe.json')
@@ -180,8 +222,12 @@ const baked = new Set([...bake.stdout.matchAll(/^BAKED (\S+) /gm)].map((row) => 
 for (const key of Object.keys(JSON.parse(readFileSync(join(data, 'people-cast.json'))).actors))
   assert(baked.has(key) && statSync(join(data, `people-${key}.shade.bin`)).size > 0, 'Character bake failed for ' + key)
 run('music', data)
+const roadCars = JSON.parse(readFileSync('godot/regions/malibu_traffic.json')).cars.map((row) => row.car)
 const notices = [
   'DATA.md',
+  ...[...new Set(roadCars)].map((car) => `godot/vehicles/${car}/CREDITS.md`),
+  'godot/drivers/CREDITS.md',
+  ...[...fixtures, 'boulders'].map((kind) => `godot/fixtures/${kind}/CREDITS.md`),
   'godot/malibu/addons/anka_world/LICENSE',
   'src/assets/rocketbox/LICENSE.md',
   'node_modules/three/LICENSE',
@@ -229,5 +275,9 @@ if (process.env.MAC_EXPORT === '1') {
       stdio: 'inherit',
     })
   godot('--import')
-  godot('--export-release', 'macOS', join(root, 'MalibuOne.zip'))
+  const zip = join(root, 'MalibuOne.zip')
+  godot('--export-release', 'macOS', zip)
+  // The game names this file for its credits, and nobody can open the one inside the app.
+  execFileSync('zip', ['-jq', zip, join(root, 'NOTICES.txt')])
+  assert.match(execFileSync('unzip', ['-Z1', zip], { encoding: 'utf8' }), /^NOTICES\.txt$/m)
 }

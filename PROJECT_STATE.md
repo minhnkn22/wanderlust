@@ -3,12 +3,68 @@
 
 Draft on branch claude/elegant-hamilton-imr9xt. Ocean Park 1 can be driven from end to end with traffic, and [its state](hanoi/STATE.md) says what is measured and what is guessed. Next: a foundation in Atum World that opens finished, the VF 7 with its cabin as the player's car, then the drive from
 Sapphire to the lagoon, then every quarter to the same standard.
+## The car park beside the pier · 24 December 2026
+
+Branch feat/pier-lot, with the shared half landed as Atum World #35. [The car park](docs/godot-car-park.md) between the road and the boulders is there, measured, with parked cars, and one can drive through and walk in it. [Evidence](records/runs/engines/lot/README.md).
+
+Native scenery has to be baked again: `roomForLot` marks it, and the build refuses an older one.
+
+Next: sand ripples and dune grass that look too regular up close, the kiosk and the beach steps beside the car park, then the flaws listed under [the car](docs/godot-car.md#still-wrong), mouths and expression, and the remaining browser activities. The app on the MacBook is still 0.4.0.
+
+## Playing on a phone · 24 December 2026
+
+Landed as #66. The browser game has [controls for fingers](README.md), checked in an emulated phone only: how fast a real one draws it, and whether its memory holds the 67 MB script, is not known yet. It is the browser game, so the newest work on the native Malibu is not in it.
+
+## The coast's real heights · 24 December 2026
+
+Landed as #65. The beach, the waterline and the seabed are [measured](docs/godot-coast-heights.md) and the sea lies 5.2 m under the road, as it does on average in Malibu. 734 of 736 measured boulders show. [Evidence](records/runs/engines/heights/README.md).
+
+Native scenery has to be baked again once more: `coast.json` marks it, and the build refuses an older one.
+
+The parking lot that was next here is done, see above.
+
+## Boulders where they really lie · 24 December 2026
+
+Landed as #64, with the shared half in Atum World #32. The invented reefs are gone and [675 stones](docs/godot-boulders.md), 734 since the heights, lie in their real places, mostly a bank beside the pier. Any place in reach of a laser survey can have its own with the shared tools. [Evidence](records/runs/engines/boulders/README.md).
+
+Native scenery has to be baked again once more.
+
+The heights that were next here are done, see above.
+
+## Real pumps and charging posts · 24 December 2026
+
+Branch feat/forecourt. The engine's part landed as Atum World #31. The Moonbucks forecourt has [a petrol pump and a charging post built from measures of photographs](docs/godot-forecourt.md), a cable that hangs and lies, and light under its canopy. Any place gets them from the shared assets. [Evidence](records/runs/engines/forecourt/README.md).
+
+Native scenery has to be baked again once: a `MALIBU_CACHE` from before this day still holds the boxes.
+
+Next: the flaws listed under [the car](docs/godot-car.md#still-wrong), mouths and expression, and the remaining browser activities. The app on the MacBook is still 0.4.0, without the real cars, their drivers and this.
+
+## People at the wheel · 24 December 2026
+
+Branch feat/driver-fit. The engine's part landed as Atum World #30. [Nine people drive the other cars](docs/godot-traffic.md#people-at-the-wheel--24-december-2026), and one sees them through clear glass. Any place gets
+them by adding one shared asset. [Evidence](records/runs/engines/drivers/README.md).
+
+Next: the same as below. The app on the MacBook is still 0.4.0, without the real cars and without drivers.
+
+## Real cars on the road · 23 December 2026
+
+Atum World's side landed with #29. The other cars on the highway are [six real ones](docs/godot-traffic.md#the-cars--23-december-2026) in place of one hand-made shape. Five are models that their authors share, taken in by a new tool of Atum World's, so any place can have them. [Evidence](records/runs/engines/road-cars/README.md).
+
+Next: the flaws listed under [the car](docs/godot-car.md#still-wrong), scanned small props, mouths and expression, and the remaining browser activities. The app on the MacBook is still 0.4.0, without these cars.
+
+## Malibu on the shared parts · 23 December 2026
+
+Branch feat/shared-car, pinned at Atum World main after #28. Malibu's car, mirrors, wipers, wet glass, lamps, photographs and steps are Atum World's, and [its own copies are gone](docs/atum-world.md#what-moved-and-what-is-still-only-here--23-december-2026). The views look the same but for slightly cooler rain. The owner builds Hanoi in a separate repository from Atum World's starter.
+
+0.4.0 is checked and installed on the MacBook.
+
+Next: the owner plays 0.4.0, then the flaws listed under [the car](docs/godot-car.md#still-wrong) and the remaining browser activities.
 
 ## A real car, real sound and never stuck · 23 December 2026
 
 Branch feat/real-sources, with Atum World's branch of the same name. The player's car is now [a Model Y measured from photographs](docs/godot-car.md), every sound but the music is [a recording](docs/godot-sound.md), and [nothing leaves the player stuck](docs/godot-recovery.md). [Evidence](records/runs/engines/real-sources/README.md).
 
-Next: the owner is starting Hanoi, so [what is still only here](docs/atum-world.md#still-only-here--23-december-2026) moves into Atum World first, proved by a small street built from data. Then small props from scans, the man's seat height (his sleeve sinks into the door while his arm rests on it), the other cars on the road, mouths and expression, and the remaining browser activities.
+Next: the owner is starting Hanoi, so [what is still only here](docs/atum-world.md#what-moved-and-what-is-still-only-here--23-december-2026) moves into Atum World first, proved by a small street built from data. Then small props from scans, the man's seat height (his sleeve sinks into the door while his arm rests on it), the other cars on the road, mouths and expression, and the remaining browser activities.
 
 ## First playtest of the coast · 23 December 2026
 

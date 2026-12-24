@@ -1,6 +1,6 @@
 # Malibu One mirror glass
 
-The [browser](../src/mirrors.js) tests each mesh against the eye frustum. The native rig used to stop refreshing as soon as its center left the screen. In [the same six reversing trials](../records/runs/engines/mirror-glass/head.log) the old scheduler issued zero requests for the partially visible mirror in twelve frames. The [new scheduler](../godot/malibu/mirrors.gd) issued five, including the first frame back. These are headless requests. Metal image quality and cost still need verification.
+The [browser](../src/mirrors.js) tests each mesh against the eye frustum. The native rig used to stop refreshing as soon as its center left the screen. In [the same six reversing trials](../records/runs/engines/mirror-glass/head.log) the old scheduler issued zero requests for the partially visible mirror in twelve frames. The [new scheduler](https://github.com/minhnkn22/wanderlust/blob/aefa1c1/godot/malibu/mirrors.gd) issued five, including the first frame back. These are headless requests. Metal image quality and cost still need verification.
 
 ## Geometry and budget
 
@@ -8,7 +8,7 @@ The [baked rig](../godot/bake.js) already supplies the mounted center, span, toe
 
 A returning pane takes priority over the normal rotating slot. Simultaneous arrivals wait their turn. Stable views retain one slot per lens every three frames, with offscreen slots skipped. Normal updates request at most one mirror, exterior updates none. Cuts, cockpit return and fixed captures still request all three. The [existing tilt](godot-mirror-dip.md), opt-out, lens positions, camera masks, resolution and trip format are unchanged.
 
-The 954-byte [shader](../godot/malibu/mirror.gdshader) adapts the original rounded cutout, border, UV curvature (0.175 door, 0.025 center), cool tint and highlight compression. The baked quad already reverses U. Sampling inverts only V as in the prior native material. To protect dark reflections, the tint, vignette and compression fade in between 0.05 and 0.45 linear luminance. These thresholds are a native tuning choice. The border is independent. One filtered sample per surviving fragment uses the same three rear textures. No extra render targets, art, dependencies or changes to the browser.
+The 954-byte [shader](https://github.com/minhnkn22/wanderlust/blob/aefa1c1/godot/malibu/mirror.gdshader) adapts the original rounded cutout, border, UV curvature (0.175 door, 0.025 center), cool tint and highlight compression. The baked quad already reverses U. Sampling inverts only V as in the prior native material. To protect dark reflections, the tint, vignette and compression fade in between 0.05 and 0.45 linear luminance. These thresholds are a native tuning choice. The border is independent. One filtered sample per surviving fragment uses the same three rear textures. No extra render targets, art, dependencies or changes to the browser.
 
 ## Reproduce
 

@@ -15,27 +15,32 @@ var cabin
 # The view is from the driver's seat.
 var in_cabin := false
 const ADAPTED := 2.0
-var windshield := preload("windshield.gd").new()
-var vehicle_lights := preload("vehicle_lights.gd").new()
+# The car's own working parts, all Atum World's. Where each one sits stands in the car's sheet.
+var windshield := preload("res://addons/anka_world/vehicles/glass_rain.gd").new()
+var vehicle_lights := preload("res://addons/anka_world/vehicles/lights.gd").new()
+var mirrors := preload("res://addons/anka_world/vehicles/mirrors.gd").new()
+var photo := preload("res://addons/anka_world/interface/photo.gd").new()
 var car_model
 const Surroundings := preload("res://addons/anka_world/vehicles/surroundings.gd")
 # What the paint mirrors. Absent in the lighter tier, which keeps the sky.
 var surroundings: ReflectionProbe
 var apartment := preload("home_view.gd").new()
+var forecourt := preload("forecourt.gd").new()
+var boulders := preload("boulders.gd").new()
+var lot
 # Pier benches, lamps and boats. Absent in builds without their data.
 var waterfront
 var tracks := preload("sand_tracks.gd").new()
 var last_eye: Vector3
 var panel
-var traffic_mesh
+# The other cars on the road, whole ones from godot/vehicles. flow.gd moves them.
+var road_cars := preload("res://addons/anka_world/streets/fleet.gd").new()
 var veil := ColorRect.new()
 # A game being played starts with the curtain closed, until the car has
 # something to reflect. Tools that load this scene see straight in.
 var opening := 0.0
 var drawn := 0
 const FIRST_LOOK := 14
-var lamps := []
-var blink_clock := 0.0
 
 func _ready():
 	var args = OS.get_cmdline_user_args()
@@ -66,7 +71,7 @@ func _ready():
 	game.capture = capture
 	game.setup(JSON.parse_string(FileAccess.get_file_as_string(DATA+"route.json")))
 	game.camera.set_cull_mask_value(4,false)
-	game.photographed.connect(take_photo)
+	setup_photo()
 	game.camera.far = 2200.
 	game.camera.near = .035
 	pacific = load("res://pacific.gd").new()
@@ -80,6 +85,8 @@ func _ready():
 		waterfront.setup(scenery, game.road)
 	add_child(music)
 	scenery.station_lighting()
+	add_child(forecourt)
+	forecourt.setup(scenery, scenery.world.stations)
 	add_child(apartment)
 	apartment.setup(game.road.home)
 	# Below the display, so the notice stays readable in the dark.
@@ -99,23 +106,24 @@ func _ready():
 		game.car.add_child(surroundings)
 		surroundings.setup(Vector3(2.0, 1.6, 4.8), Vector3(0, 0.8, 0))
 	cabin = scenery.cabin
+	var plan: Dictionary = scenery.bodywork.sheet
 	game.car.add_child(vehicle_lights)
+	vehicle_lights.setup(plan.lights)
 	car_model.add_child(windshield)
-	windshield.setup(scenery.bodywork, scenery.bodywork.sheet.cabin.windscreen)
+	windshield.setup(scenery.bodywork, plan.cabin.windscreen, plan.cabin.rain)
 	Surroundings.adopt(windshield)
-	setup_mirrors()
-	traffic_mesh = scenery.model("traffic")
-	var fleet = ShaderMaterial.new()
-	fleet.shader = preload("res://fleet.gdshader")
-	for i in game.traffic.size():
-		var vehicle = game.traffic[i]
-		var model = traffic_mesh.duplicate()
-		vehicle.add_child(model)
-		var body = model.find_child("FleetBody",true,false)
-		if body:
-			body.material_override = fleet
-			lamps.append({"node":body, "slot":i, "previous":0., "hold":0.})
-	traffic_mesh.free()
+	setup_screen(plan.cabin.display)
+	add_child(mirrors)
+	mirrors.setup(scenery.bodywork, plan.cabin.mirrors)
+	add_child(road_cars)
+	var plates: Dictionary = road_cars.plates("res://data")
+	var kinds: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/malibu_traffic.json")).cars
+	road_cars.dress(kinds.map(func(row): return {"folder": "res://data/cars/" + row.car, "paints": [row.pigment], "driver": "res://data/drivers/" + row.driver}.merged(plates)), on_the_road())
+	lot = game.road.lot
+	lot.reparent(self)
+	lot.setup(scenery, kinds, plates)
+	game.resumed.connect(road_cars.settle)
+	game.hud.thanks.text = "Cars on the road: %s. Links and all other credits are in NOTICES.txt, which came with the game" % road_cars.credits(false).replace("\n", "  ·  ")
 	if ResourceLoader.exists("res://people.gd"):
 		people = load("res://people.gd").new()
 		add_child(people)
@@ -134,9 +142,9 @@ func _unhandled_key_input(event):
 		KEY_N:
 			game.flow.density = (game.flow.density+1)%3
 			game.flow.place(game)
+			road_cars.settle()
 
 func _process(delta):
-	collect_photos()
 	drawn += 1
 	if drawn > FIRST_LOOK: opening = maxf(0.0, opening - minf(delta, 0.05) / 0.6)
 	if not capture and game != null:
@@ -152,6 +160,10 @@ func sync_world(dt,instant):
 	var eye = game.camera.global_position
 	var cut: bool = instant or eye.distance_to(last_eye)>150.
 	scenery.stream(eye,cut)
+	if not boulders.is_inside_tree():
+		# They lie on the ground that this has just brought.
+		add_child(boulders)
+		boulders.setup(scenery)
 	apartment.sync(game,dt,cut)
 	last_eye = eye
 	# F commits the destination immediately, but the camera stays at
@@ -161,11 +173,17 @@ func sync_world(dt,instant):
 	# The body rides its springs. scenery.animate keeps the wheels down.
 	car_model.transform = game.chassis.body()
 	scenery.animate(game,dt)
-	windshield.sync(game.wipers, game.rain, game.speed, game.aperture, in_cabin)
-	update_lamps(dt)
+	# The game steps its wipers with everything else that a save or a pause must hold.
+	windshield.state = game.wipers
+	windshield.follow(game.speed)
+	windshield.show_at(in_cabin, game.rain)
+	# Nothing has driven while the picture jumps, and after a long frame the game goes on by MAX_FRAME at most.
+	road_cars.show_rows(on_the_road(), 0.0 if cut else minf(dt, game.MAX_FRAME), dt, game.camera, {"daylight": pacific.daylight, "rain": game.rain})
 	veil.color.a = smoothstep(0.0, 1.0, maxf(game.recovery.veil, opening))
-	lead.update_lead(game)
-	if panel: panel.update_panel(game, in_cabin, dt, cut)
+	lead.update_lead(game, scenery.bodywork.sheet, forecourt, dt, cut)
+	forecourt.sync(scenery.night, game.rain, lead.post)
+	boulders.weather(game.rain)
+	lot.sync(eye, game.rain, scenery.night)
 	pacific.sound.shelter = game.road.shelter.amount(eye)
 	pacific.sound.cabin = in_cabin
 	pacific.room(in_cabin)
@@ -182,24 +200,29 @@ func sync_world(dt,instant):
 	if surroundings: surroundings.sync(pacific.daylight, cut)
 	# Regenerative braking lights the brake lamps too, from about a tenth of g.
 	var slowing: bool = game.driving and game.gear != "P" and (game.thrust * signf(game.speed) < -1.0 or absf(game.speed) < 0.1)
-	vehicle_lights.lamps(scenery.bodywork, game.driving, slowing, game.blink)
+	var awake: bool = game.driving or withdrawing
+	var side: int = 2 if game.hazard else game.signal_side
+	vehicle_lights.sync(scenery.bodywork, dt, awake, slowing, side, pacific.daylight, game.rain, game.lamp_mode, in_cabin)
+	if side and vehicle_lights.ticking != (game.blink != 0): pacific.sound.tick(vehicle_lights.ticking)
+	game.blink = side if vehicle_lights.ticking else 0
+	if panel: panel.update_panel(game, in_cabin, dt, cut)
 	scenery.breeze(pacific.clock,game.rain)
 	scenery.facade.set_shader_parameter("windowSun", pacific.sun.global_basis.z)
 	scenery.facade.set_shader_parameter("night", 1.0 - pacific.daylight)
 	scenery.facade.set_shader_parameter("rain", game.rain)
-	mirrors.update(game, in_cabin, dt, cut, capture, pacific.daylight)
+	mirrors.dips = game.mirror_dip
+	mirrors.sync(game.car.global_transform, game.camera, in_cabin, game.gear == "R", dt, cut or capture, pacific.daylight)
 	var toward: Vector3 = game.car.global_basis.inverse() * pacific.sun.global_basis.z
 	scenery.fittings.daylight(pacific.cabin_sky, pacific.cabin_sun, toward, pacific.sun.visible)
 	# At the wheel the eye opens to the cabin; from the street it stays with the sun.
 	scenery.fittings.adapt(ADAPTED if in_cabin else 1.0, 0.35 if in_cabin else 0.0)
-	vehicle_lights.fittings(scenery.fittings, game.driving or withdrawing, pacific.daylight, panel.lightness() if panel else 0.0)
-	vehicle_lights.update(game.driving or withdrawing, in_cabin, pacific.daylight, game.rain, game.lamp_mode)
+	vehicle_lights.inside_glow(scenery.fittings, awake, pacific.daylight, panel.lightness() if panel else 0.0)
 	if people:
 		people.update_people(game,dt)
-		people.indoors(game.driving or withdrawing, game.car.global_transform, pacific.cabin_sky, pacific.cabin_sun)
+		people.indoors(awake, game.car.global_transform, pacific.cabin_sky, pacific.cabin_sun)
 		# Keep the wearer's face in the mirror but out of their own view.
 		var home_view: bool = game.first_person and game.road.home.close_camera(game.feet)
-		people.player.body_mesh.layers=8 if home_view else 1|preload("vehicle_lights.gd").DRIVER_MASK
+		people.player.body_mesh.layers=8 if home_view else 1
 		for part in people.player.head:
 			part.layers=8 if home_view else 1
 			if home_view: part.visible=true
@@ -208,68 +231,29 @@ func sync_world(dt,instant):
 	tracks.update(game,scenery.terrain,dt,people)
 	if not capture: foley.update(game,people,apartment.door.position.x,dt)
 
-# The player's own indicators share the traffic's beat, starting lit.
-var signal_clock := 0.
 var foley := preload("foley.gd").new()
-var signal_lit := false
-
-func update_signals(dt):
-	var side: int = 2 if game.hazard else game.signal_side
-	signal_clock = fmod(signal_clock+dt,.78) if side else 0.
-	var lit := side!=0 and signal_clock<.425
-	if lit!=signal_lit:
-		signal_lit=lit
-		if side: pacific.sound.tick(lit)
-	game.blink=side if lit else 0
 
 # Save what the camera sees, without the panels, where photos live.
-var photo_folder := OS.get_system_dir(OS.SYSTEM_DIR_PICTURES).path_join("Wanderlust")
-var photos := {}
+func setup_photo():
+	add_child(photo)
+	photo.folder = OS.get_system_dir(OS.SYSTEM_DIR_PICTURES).path_join("Wanderlust")
+	photo.saved.connect(func(_path): game.notify("Photo saved · Pictures, Wanderlust"))
+	photo.failed.connect(func(_path): game.notify("Could not save the photo"))
+	game.photographed.connect(take_photo)
 
 func take_photo():
 	if capture or game.posing: return
-	var folder := photo_folder
-	DirAccess.make_dir_recursive_absolute(folder)
-	game.posing=true
-	game.hud.visible=false
-	await RenderingServer.frame_post_draw
-	var picture := get_viewport().get_texture().get_image()
-	game.posing=false
-	game.hud.visible=true
-	var stamp := Time.get_datetime_string_from_system().replace(":",".").replace("T"," at ")
-	var file := folder.path_join("Wanderlust "+stamp+".png")
-	var copy := 1
-	while photos.has(file) or FileAccess.file_exists(file):
-		copy += 1
-		file = folder.path_join("Wanderlust %s (%d).png" % [stamp,copy])
-	# Encoding a Retina picture takes long enough to drop frames.
-	var result := {"saved":false}
-	photos[file] = {"result":result, "task":WorkerThreadPool.add_task(func(): result.saved=picture.save_png(file)==OK)}
+	game.posing = true
+	await photo.take([game.hud])
+	game.posing = false
 
-func collect_photos(wait := false):
-	for file in photos.keys():
-		if not wait and not WorkerThreadPool.is_task_completed(photos[file].task): continue
-		WorkerThreadPool.wait_for_task_completion(photos[file].task)
-		if not wait: game.notify("Photo saved · Pictures, Wanderlust" if photos[file].result.saved else "Could not save the photo")
-		photos.erase(file)
-
-# Quitting straight after a photo still finishes the file.
-func _exit_tree():
-	collect_photos(true)
-
-func update_lamps(dt):
-	update_signals(dt)
-	blink_clock = fmod(blink_clock+dt,0.78)
-	var night = 1.-smoothstep(0.,.22,sin((game.hour-6.)*PI/12.))
-	var visibility = maxf(game.rain*.57,night)
-	for lamp in lamps:
-		var actor = game.flow.actors[lamp.slot]
-		var braking = lamp.previous-actor.v > dt*1.12
-		lamp.previous = actor.v
-		lamp.hold = .29 if braking else maxf(0.,lamp.hold-dt)
-		# Two is both sides: a car that has been hit.
-		var direction = actor.blink if blink_clock < .425 else 0
-		lamp.node.set_instance_shader_parameter("lights",Vector3(direction,float(lamp.hold>0),visibility))
+func on_the_road() -> Array:
+	var rows := []
+	for i in game.traffic.size():
+		var actor: Dictionary = game.flow.actors[i]
+		var node: Node3D = game.traffic[i]
+		rows.append({"id": i, "model": i, "at": node.transform, "v": actor.v, "turn": actor.blink, "away": not node.visible})
+	return rows
 
 func capture_all(dir):
 	var views = JSON.parse_string(FileAccess.get_file_as_string(DATA+"views.json"))
@@ -303,7 +287,7 @@ func capture_all(dir):
 			get_tree().quit(1)
 			return
 		# The mirrors drew once on arrival, before the scenery settled.
-		mirrors.update(game,in_cabin,0.,true,true,pacific.daylight)
+		mirrors.sync(game.car.global_transform,camera,in_cabin,game.gear=="R",0.,true,pacific.daylight)
 		for i in 5:
 			if offscreen_capture:
 				await CaptureLab.draw(get_tree())
@@ -347,9 +331,7 @@ func capture_all(dir):
 	FileAccess.open(dir.path_join("metrics.json"),FileAccess.WRITE).store_string(JSON.stringify(output,"  "))
 	get_tree().quit()
 
-var mirrors := preload("mirrors.gd").new()
-func setup_mirrors():
-	var plan: Dictionary = scenery.bodywork.sheet.cabin
+func setup_screen(plan: Dictionary):
 	var display = SubViewport.new()
 	display.size = Vector2i(768,470)
 	display.disable_3d = true
@@ -361,30 +343,8 @@ func setup_mirrors():
 	picture.albedo_texture = display.get_texture()
 	var screen := MeshInstance3D.new()
 	screen.name = "Screen"
-	screen.mesh = scenery.Cabin.screen_mesh(plan.display)
+	screen.mesh = scenery.Cabin.screen_mesh(plan)
 	screen.material_override = picture
 	screen.layers = Surroundings.INSIDE
 	screen.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	cabin.add_child(screen)
-	for lens in plan.mirrors:
-		var viewport = SubViewport.new()
-		viewport.size = Vector2i(320,roundi(320.*lens.span[1]/lens.span[0]))
-		viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
-		viewport.world_3d = get_world_3d()
-		add_child(viewport)
-		var cam = Camera3D.new()
-		# The middle one looks back through the car, past its seats.
-		cam.cull_mask = 1 | Surroundings.LAYER | (0 if lens.toe != 0 else Surroundings.INSIDE)
-		cam.near = 0.12
-		cam.fov = lens.fov
-		cam.far = 650
-		viewport.add_child(cam)
-		var pane: MeshInstance3D = scenery.bodywork.node(lens.part, "mirror")
-		var mat = ShaderMaterial.new()
-		mat.shader = preload("res://mirror.gdshader")
-		mat.set_shader_parameter("rear_view", viewport.get_texture())
-		mat.set_shader_parameter("curvature", 0.175 if lens.toe != 0 else 0.025)
-		mat.set_shader_parameter("shaped", true)
-		pane.mesh = mirrors.charted(pane.mesh)
-		mirrors.add(viewport, cam, lens, mat)
-		mirrors.views[-1].merge({"pane": pane, "plain": pane.material_override})

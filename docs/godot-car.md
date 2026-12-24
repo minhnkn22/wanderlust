@@ -3,15 +3,18 @@
 A 2025 Tesla Model Y Performance, built from published sizes and 43 photographs.
 It replaced the browser game's car, which was plain up close.
 
-[How it was built, what it is true to and how to build it again](../godot/vehicles/juniper/README.md).
+The car is shared. [Atum World](https://github.com/anka-ventures-labs/atum-world/tree/main/assets/cars/model_y) holds it with
+[its recipe](https://github.com/anka-ventures-labs/atum-world/tree/main/recipes/cars/model_y): how it was built, what it is true to and how to build it
+again. Change it there, then refresh the pin with `node godot/engine.mjs update`. A local edit fails the build.
 
 | Part | Where |
 | --- | --- |
-| Shapes | `godot/vehicles/juniper.glb`, `juniper-cabin.glb` |
-| Data sheet: moving parts, finishes, seats, mirrors, hand holds | `godot/vehicles/juniper.json` |
-| Fabric and leather | `godot/vehicles/scans`, from Poly Haven |
-| Paint, glass, trim, lamps, cabin light | Atum World `vehicles/` |
-| Joining it to the game | `scenery.gd` `dress()`, `windshield.gd`, `vehicle_lights.gd`, `mirrors.gd`, `dashboard.gd` |
+| Shapes | `godot/vehicles/model_y/body.glb.bin`, `cabin.glb.bin` |
+| Data sheet: moving parts, finishes, seats, mirrors, hand holds | `godot/vehicles/model_y/sheet.json` |
+| Fabric and leather | `godot/vehicles/model_y/scans`, from Poly Haven |
+| Number plate | `godot/regions/malibu_plate.png` |
+| Paint, glass, trim, lamps, cabin light, mirrors, wipers, rain on the glass | Atum World `vehicles/` |
+| Joining it to the game | `scenery.gd` `dress()`, `main.gd`, `dashboard.gd` |
 
 The game knows no shapes. It moves what the sheet names: `door-fl`, `steer`, the wheels,
 the pane that sinks into the door, two wiper blades.
@@ -35,11 +38,10 @@ the pane that sinks into the door, two wiper blades.
 | `sealed.gd` | No gap to the outside from any head position with the windows up |
 | `boarding.gd` | Getting in and out without a limb through the door, roof or side |
 | `window.gd` | Hand on the ledge and on the rim within 5 mm |
-| `wipers.gd`, `vehicle_lights.gd`, `mirror_dip.gd` | Blades, lamps and mirrors |
+| `wipers.gd`, `vehicle_lights.gd`, `mirror_dip.gd` | Blades, lamps and mirrors where this car has them. The parts themselves are tested in Atum World |
 
 ## Still wrong
 
 - The man sits with his shoulder at the ledge's height, so his sleeve sinks a few
   centimetres into the door while his arm rests on it. He needs a higher seat and eye.
 - No rear touchscreen or rear vents, simple boot, rough "TESLA" lettering, no tyre text.
-- The other cars on the road are still the simple ones.

@@ -193,6 +193,7 @@ import { scanDetail } from './finishes.js'
 import { treeDetail } from './treeCards.js'
 import './style.css'
 import { classic } from './main'
+import { fingers, touchControls, wheel } from './touch.js'
 import * as T from 'three'
 import { car, models, streetCar, groundShadow } from './cars'
 import { sky } from './sky'
@@ -437,7 +438,7 @@ function explore() {
   let quality = 1,
     economyMode = false
   function resize() {
-    renderer.setPixelRatio(Math.min(1.3, devicePixelRatio) * quality)
+    renderer.setPixelRatio(Math.min(fingers ? 1 : 1.3, devicePixelRatio) * quality)
     renderer.setSize(innerWidth, innerHeight)
     camera.aspect = innerWidth / innerHeight
     camera.updateProjectionMatrix()
@@ -3749,6 +3750,8 @@ function explore() {
   const roadsideStories = travelGuide(el('hud'), places, {
     notes: () => notes(),
     navigate: (dest) => choose(dest, false),
+    // On a phone an open story covers the road.
+    quiet: fingers,
   })
   addEventListener('keydown', (e) => {
     if (modal === 'studio') return
@@ -4088,13 +4091,16 @@ function explore() {
     drag = false
   })
   background(() => previous, frame)
+  touchControls()
   const canvas = renderer.domElement,
     raycaster = new T.Raycaster()
   const label = document.createElement('div')
   label.id = 'partLabel'
   document.body.append(label)
   let tap = null,
-    honk = false
+    honk = false,
+    finger = null,
+    was = [0, 0]
   function clearPart() {
     label.hidden = true
     canvas.style.cursor = ''
@@ -4111,6 +4117,8 @@ function explore() {
     return raycaster.intersectObjects(inside.interactive, false)[0]
   }
   canvas.onpointerdown = (e) => {
+    finger = e.pointerId
+    was = [e.clientX, e.clientY]
     tap = pick(e)
     honk = tap?.object.userData.control.id === 'horn'
     drag = true
@@ -4178,12 +4186,17 @@ function explore() {
         label.style.top = Math.max(0, e.clientY - 36) + 'px'
         canvas.style.cursor = 'pointer'
       } else clearPart()
-    } else if (e.movementX || e.movementY) tap = null
+    }
+    if (drag && e.pointerId !== finger) return
+    // Safari does not tell how far a finger moved.
+    const [x, y] =
+      e.pointerType === 'touch'
+        ? [e.clientX - was[0], e.clientY - was[1]]
+        : [e.movementX, e.movementY]
+    was = [e.clientX, e.clientY]
+    if (drag && (e.pointerType === 'touch' ? Math.hypot(x, y) > 2 : x || y)) tap = null
     if (!drag || modal) return
-    aim(
-      -e.movementX * (parked || view === 6 ? 0.005 : 0.007),
-      -e.movementY * 0.004,
-    )
+    aim(-x * (parked || view === 6 ? 0.005 : 0.007), -y * 0.004)
   })
   function aim(horizontal, vertical) {
     if (transfer) return
@@ -4554,7 +4567,7 @@ function explore() {
     const m = models[model],
       hand = key('Space')
     const throttle = trip.tanks[model] <= 0 ? 0 : key('KeyW') - key('KeyS')
-    const turn = key('KeyA') - key('KeyD')
+    const turn = wheel(key('KeyA') - key('KeyD'))
     const arcade = trip.handling === 'arcade'
     steer = rackInput(steer, turn, dt, trip.handling)
     const crossing =
@@ -5935,6 +5948,8 @@ function explore() {
     scene.userData.mirror =
       !parked && (view === 3 || view === 4) ? inside.refresh : null
     document.body.classList.toggle('inSeat', seatView)
+    document.body.classList.toggle('onFoot', !!parked)
+    document.body.classList.toggle('inMenu', !!modal)
     cabin.update(
       model,
       view,

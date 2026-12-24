@@ -2,7 +2,7 @@
 
 20 December 2026 · Local Metal comparison from c5abae3 with the generated 15ac1fa project.
 
-The [native pane](../godot/malibu/windshield.gd) already binds the 46 moving blade parts and supplies glass metres, drift, simulation seconds and both sweep ages. Only [its shader](../godot/malibu/windshield.gdshader) changes. It reuses the original [browser optics](../src/rain.js) and native bead and runnel field. No new assets, dependencies, uniforms supplied by game code, controls or save fields. The shader grew from 3,397 to 5,035 bytes.
+The [native pane](https://github.com/minhnkn22/wanderlust/blob/aefa1c1/godot/malibu/windshield.gd) already binds the 46 moving blade parts and supplies glass metres, drift, simulation seconds and both sweep ages. Only [its shader](https://github.com/minhnkn22/wanderlust/blob/aefa1c1/godot/malibu/windshield.gdshader) changes. It reuses the original [browser optics](../src/rain.js) and native bead and runnel field. No new assets, dependencies, uniforms supplied by game code, controls or save fields. The shader grew from 3,397 to 5,035 bytes.
 
 * Above 0.015 water coverage the lens offsets scene colour by up to 0.006 screen widths and 0.012 heights, reversing the browser's vertical convention. The residual ring film blends over the result. Small highlights dim with local linear luminance to keep the unlit sky dark. The intensity curve and bounded transmission are artistic adjustments.
 * The opaque depth at the fragment and all four texels of the displaced bilinear footprint must clear the pane by 8 cm on the camera Z axis. Forward+ uses reverse Z. The initial 6 cm margin missed some arm and hub samples. The independent review measured up to 7.3 cm from the driver eye. The revised margin covers that sample, but is not proof across all camera angles. Near fragments discard and invalid offsets use the undistorted colour. The guard is conservative and uses the original fragment's pane depth.
@@ -10,7 +10,7 @@ The [native pane](../godot/malibu/windshield.gd) already binds the 46 moving bla
 
 ## Fixed views
 
-The [pixel test](../godot/tests/rain_glass.py) compares raw PNGs from the [capture](../godot/tests/rain_glass.gd) with one frozen scene per pose. Count a pixel when any 8-bit RGB channel moves by at least four. The WebPs below are compressed viewing copies.
+The [pixel test](../godot/tests/rain_glass.py) compares raw PNGs from the [capture](https://github.com/minhnkn22/wanderlust/blob/aefa1c1/godot/tests/rain_glass.gd) with one frozen scene per pose. Count a pixel when any 8-bit RGB channel moves by at least four. The WebPs below are compressed viewing copies.
 
 | Stop | Original | Refracting | Intermittent I, outward |
 | --- | --- | --- | --- |
