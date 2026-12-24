@@ -136,6 +136,9 @@ try {
       `{
         window.sandPlants ??= new Map()
         window.sandPlants.set(Math.round(x * 20) + ':' + Math.round(z * 20), [x, tile.height(x, z), z, size])
+        // The spikes drew six numbers each. Without them every later tuft
+        // of the bank would stand elsewhere than in the browser game.
+        for (let i = 0; i < 52 * 6; i++) r()
       }`,
     ],
   ])

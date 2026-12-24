@@ -11,7 +11,7 @@ that people really find there, grown from photographs.
 | Leaves and flowers | [`godot/fixtures/beach_plants`](../godot/fixtures/beach_plants), Atum World's `assets/plants/beach` | Four iNaturalist photographs, three from Malibu and one from Ventura, CC BY 4.0. Their makers stand in the game's notices |
 | Where trodden, where rippled | [`ground.gdshader`](../godot/malibu/ground.gdshader) | Rules, see below |
 | Which way it lies | [`coast.gd`](../godot/malibu/coast.gd) | The road's own line: ruts keep their distance from it round every bend |
-| Where plants stand | `sand_plants.json`, written by the bake, and [`flora.gd`](../godot/malibu/flora.gd) | The 111 places where the browser game has its tufts |
+| Where plants stand | `sand_plants.json`, written by the bake, and [`flora.gd`](../godot/malibu/flora.gd) | The 112 places where the browser game has its tufts |
 
 ## Measured, looked up, invented
 
@@ -29,15 +29,15 @@ Beach towels were 9 cm thick and are 2 cm now, in the browser game as well. It k
 
 ## Cost
 
-A frame on an M2 Mac mini, each the middle of three, in milliseconds. Not a frame rate. Two runs each in full agreed within 0.08.
+A frame on an M2 Mac mini, each the middle of three, in milliseconds. Not a frame rate. One run each. Two runs of an earlier version agreed within 0.08.
 
 | Place | Before | After | Economy before | Economy after |
 | --- | --- | --- | --- | --- |
-| Along the dunes | 21.3 | 22.1 | 17.7 | 18.3 |
-| Sand at one's feet | 13.1 | 13.4 | 9.6 | 9.8 |
-| Beside the pier | 13.1 | 13.1 | 9.7 | 9.8 |
-| Dunes, low sun | 17.5 | 18.4 | 14.3 | 15.0 |
-| Beach from the road | 14.4 | 14.5 | 11.7 | 11.7 |
+| Along the dunes | 21.4 | 22.4 | 17.7 | 18.7 |
+| Sand at one's feet | 13.1 | 13.6 | 9.8 | 10.1 |
+| Beside the pier | 13.1 | 13.4 | 9.7 | 10.1 |
+| Dunes, low sun | 17.5 | 18.6 | 14.3 | 15.2 |
+| Beach from the road | 14.4 | 14.5 | 11.6 | 11.7 |
 
 It adds 1.6 MB to the download. The dunes were the slowest of these places before and are now. The plants there are most of what was added.
 

@@ -1,4 +1,5 @@
 extends SceneTree
+const Relief := preload("res://addons/anka_world/shore/sand_relief.gd")
 # Malibu's adapter for the Atum World shore without a GPU: its levels agree
 # with the sea the ground shader draws, the ways onto the sand come out of
 # a route wherever it runs, its probes find dry and damp sand on a beach
@@ -157,15 +158,28 @@ func _initialize():
 		check(coast.relief.profile.tread_heights != null and coast.relief.profile.ripple_heights != null, "the sand is drawn, not scanned")
 		var span: float = coast.relief.profile.height_range
 		check(coast.relief.profile.tread_span <= span and coast.relief.profile.ripple_span <= span, "a scan is deeper than what the ground shader holds")
+		var shore: Dictionary = coast.relief._shore
 		for way in coast.access:
-			var nearest := Vector4(INF, INF, 0, 0)
-			for p in stand_in.terrain.get_shader_parameter("anka_sand_shore"):
-				if Vector2(p.x - way.x, p.y - way.y).length() < Vector2(nearest.x - way.x, nearest.y - way.y).length(): nearest = p
-			check(absf(Vector2(nearest.z, nearest.w).dot(Vector2(way.z, way.w))) < 0.1, "ruts run into the sea at %s" % way)
+			var on: Vector2 = Relief.line(shore, Relief.facing(shore, Vector2(way.x, way.y)).x)[1]
+			check(absf(on.dot(Vector2(way.z, way.w))) < 0.1, "ruts run into the sea at %s" % way)
+		# From stretch to stretch along the whole road a rut goes on in its place, 15 to 45 m toward the sea.
+		var route = JSON.parse_string(FileAccess.get_file_as_string("res://data/route.json"))
+		var worst := 0.0
+		for i in range(0, route.samples.size(), 10):
+			var way: Vector4 = Coast.ways([route.start + i], route)[0]
+			for out in [15.0, 30.0, 45.0]:
+				var at: Vector2 = Vector2(way.x, way.y) + Vector2(way.z, way.w) * out
+				var faced := Relief.facing(shore, at)
+				check(absf(absf(faced.y) - out) < 1.0, "%d m from the road lies %.1f m from the shore's line" % [out, faced.y])
+				var a := Relief.line(shore, faced.x - coast.relief.profile.trade / 2.0)
+				var b := Relief.line(shore, faced.x + coast.relief.profile.trade / 2.0)
+				worst = maxf(worst, absf(a[1].cross(at - a[0]) - b[1].cross(at - b[0])))
+		print("ruts jump by %.3f m at most" % worst)
+		check(worst < 0.05, "ruts jump by %.3f m between stretches" % worst)
 		coast.weather(2.0, 0.3)
 		coast.queue_free()
 	# The plants of the dunes: all of them on dry sand, some of each kind, the same ones every time, and fewer of them drawn in economy.
-	if FileAccess.file_exists("res://data/sand_plants.json"):
+	if ResourceLoader.exists("res://scenery.gd") and FileAccess.file_exists("res://data/route.json"):
 		var places: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/sand_plants.json"))
 		var held := []
 		for economy in [false, true, false]:

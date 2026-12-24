@@ -7,6 +7,12 @@ Reused: the shore and plant code of Atum World, the damp sand scan the game alre
 
 Faults found on the way: the first scan had the tracks of one tractor, which would have come back every few metres. Beach bur was white on one side and black on the other, because a mat was lit like a dome, and it floated over slopes. The old formula drew ruts on top of the scanned ones. A test found that the scan's ruts ran 29 degrees askew at both ends of the beach, since the coast bends and the sand had one direction. The engine lays it along the road's line now.
 
+An independent review found that the plants did not stand where the browser game has its tufts, because the bake left out some of its random draws, and that ruts jumped by up to 45 cm from one stretch of sand to the next in a bend. They jump by 1.5 cm at most now, and a test walks the whole road to say so. Four smaller faults went with them.
+
+A last look with the texts on found a dark line down the middle of the screen, in the 0.4.0 app as well: the credits, one letter wide, beside a key sheet that had never been opened. The engine's legend is hidden from the start now.
+
+The owner asked for this build in a browser. It needs a real graphics card, so [it runs on the Mac mini and is played from a browser](docs/godot-stream.md) on the tailnet. The tool is Atum World's `tools/play/stream`.
+
 ## The car park beside the pier · 24 December 2026
 
 Landed as #67. Where aerial photographs show 86 stalls the native game had sand behind a railing. Now [the car park](docs/godot-car-park.md) is there: ground, kerbs and paint from a laser survey and four years of photographs, 27 parked cars, four lamps, bins, a bench and the neighbour's wall. One can drive in at the pier and out at the other end, and walk everywhere. [Evidence](records/runs/engines/lot/README.md).

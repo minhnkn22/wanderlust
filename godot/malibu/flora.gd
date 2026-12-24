@@ -180,6 +180,7 @@ func _dunes(economy: bool) -> void:
 	var places = JSON.parse_string(FileAccess.get_file_as_string("res://data/sand_plants.json")) if FileAccess.file_exists("res://data/sand_plants.json") else null
 	if not places is Array: return
 	var shelf := Shelf.new("res://data/beach_plants")
+	if shelf.kinds.is_empty(): return
 	dunes = Stand.new()
 	add_child(dunes)
 	dunes.setup(DUNES_ECONOMY if economy else DUNES)
