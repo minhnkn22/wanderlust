@@ -2,20 +2,37 @@
 # Ocean Park on this computer, from hanoi/:
 #   sh tools/try.sh            plays it, middle quality. `sh tools/try.sh full` and `sh tools/try.sh cheap` are the other two
 #   sh tools/try.sh numbers    measures the showcase drive in middle quality, about two minutes, into numbers.txt. `numbers full` and `numbers cheap` do the others
-# The first time it makes the place, which takes about ten minutes. ENGINE: a clone of Atum World, ../../atum-world unless set.
+# The first time it makes the place, which takes about ten minutes. It fetches the version of Atum World that it needs by itself, into build/.
 set -eu
 cd "$(dirname "$0")/.."
-: "${GODOT:=$(command -v godot || echo /Applications/Godot.app/Contents/MacOS/Godot)}" "${ENGINE:=$(cd .. && pwd)/../atum-world}" "${PYTHON:=python3}"
-export GODOT ENGINE PYTHON
+: "${GODOT:=$(command -v godot || echo /Applications/Godot.app/Contents/MacOS/Godot)}"
+export GODOT
 [ -x "$GODOT" ] || { echo "Godot 4.7.2 is missing: brew install --cask godot"; exit 1; }
+case "$("$GODOT" --version)" in 4.7.*) ;; *) echo "This place wants Godot 4.7.2, and here is $("$GODOT" --version): brew upgrade --cask godot"; exit 1;; esac
+if [ -z "${PYTHON:-}" ]; then
+  for one in python3.13 python3.12 python3.14 python3; do
+    if command -v $one >/dev/null && $one -c 'import sys; sys.exit(not (3, 12) <= sys.version_info[:2] <= (3, 14))'; then PYTHON=$(command -v $one); break; fi
+  done
+  [ -n "${PYTHON:-}" ] || { echo "Python 3.12, 3.13 or 3.14 is missing: brew install python@3.13"; exit 1; }
+fi
+export PYTHON
 if [ ! -f game/data/finish/finish.json ]; then
-  # What the tools need, in a folder of its own.
-  if ! "$PYTHON" -c 'import numpy, shapely, mapbox_earcut, PIL, rasterio, pyproj, cv2, scipy, trimesh, meshoptimizer' 2>/dev/null; then
-    [ -d build/venv ] || "$PYTHON" -m venv build/venv
-    build/venv/bin/pip install -q numpy shapely mapbox_earcut Pillow rasterio pyproj opencv-python-headless scipy trimesh meshoptimizer
-    PYTHON=$PWD/build/venv/bin/python; export PYTHON
-  fi
   command -v node >/dev/null || { echo "Node is missing: brew install node"; exit 1; }
+  # What the tools need, in a folder of its own, in the versions they were tried with.
+  if [ ! -f build/venv/ready ]; then
+    echo "Fetching what the tools need"
+    "$PYTHON" -m venv build/venv
+    build/venv/bin/pip install -q --disable-pip-version-check --only-binary=:all: numpy==2.5.5 shapely==2.2.0 mapbox_earcut==2.1.0 pillow==13.0.0 rasterio==1.5.1 pyproj==3.8.0 opencv-python-headless==5.0.0.93 scipy==1.18.1
+    touch build/venv/ready
+  fi
+  PYTHON=$PWD/build/venv/bin/python
+  if [ -z "${ENGINE:-}" ]; then
+    ENGINE=$PWD/build/atum-world
+    pin=$("$PYTHON" -c 'import json; print(json.load(open("atum.lock.json"))["commit"])')
+    [ -d "$ENGINE/.git" ] || { git init -q "$ENGINE"; git -C "$ENGINE" remote add origin https://github.com/anka-ventures-labs/atum-world; }
+    git -C "$ENGINE" cat-file -e "$pin^{commit}" 2>/dev/null || { echo "Fetching Atum World $pin"; git -C "$ENGINE" fetch -q --depth 1 origin "$pin"; }
+  fi
+  export ENGINE
   sh tools/all.sh
 fi
 [ -d game/.godot ] || "$GODOT" --headless --path game --import >/dev/null 2>&1 || :

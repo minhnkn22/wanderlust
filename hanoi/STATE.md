@@ -27,8 +27,21 @@ On 24 December the finish of Atum World went underneath. Triangles and draws, pi
 `atum/tools/play/bar.py` on sixteen fixed views: eight things fell short of the best earlier place before, five now. Road grain and stains pass everywhere (fine 2.4 to 3.5 at 5 m, before 0.4 to 1.2). Pavements are still too even (0.9 to 1.4, the bar is 1.6). The
 fifth, "things for every ten metres of kerb", counts only what the pack set, not our own lamps, bins and signs.
 
-What is left is mostly fronts (up to 237 + 399), plants and furniture. Shadows still draw 3.6 to 7.9 million triangles, nearly all of them fronts and plants: that is the next thing to bring down.
-No frame rate was ever measured on a real graphics card. README.md has the command for a computer that has one: it plays the place in a browser and shows the rate.
+In the evening of 24 December, on Atum World efaa2e2, from behind the VF 7 as the owner shows it (`game/data/drive.json`), full quality, 10:00, million triangles:
+
+| View | Picture | Shadows | Shadows with four maps to 400 m, as before |
+| --- | --- | --- | --- |
+| Start | 4.5 | 1.3 | 1.6 |
+| Avenue | 3.6 | 1.1 | 1.5 |
+| TechnoPark | 2.5 | 1.0 | 1.3 |
+| San Hô | 3.6 | 1.0 | 1.3 |
+| Hải Âu 2 | 3.8 | 1.4 | 1.7 |
+| Mall | 4.0 | 1.5 | 3.0 |
+| Lagoon, 16:00 | 4.2 | 1.1 | 1.5 |
+
+Two shadow maps that end at 260 m do for this place. The goal is 5 for the avenue and Hải Âu 2 together with their shadows: 4.7 and 5.2. Middle quality was not counted.
+On the card the engine counts 1.2 GB at 1280 x 720 before `tools/play/pack.gd` has packed the pictures, and 0.6 GB of plain memory beside it. A software renderer needs 5 to 6 GB for the same place, which says nothing about a Mac.
+**No frame rate was ever measured on a real graphics card.** `sh tools/try.sh numbers` does it (README.md).
 
 ## Every quarter of Ocean Park 1, 24 December 2026
 

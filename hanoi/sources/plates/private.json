@@ -17,7 +17,7 @@
  "lines": [
   {
    "number": "30[JW]",
-   "font": "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+   "font": "../fonts/LiberationSans-Bold.ttf",
    "colour": "#151515",
    "at": [
     165,
@@ -28,7 +28,7 @@
   },
   {
    "number": "999.99",
-   "font": "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+   "font": "../fonts/LiberationSans-Bold.ttf",
    "colour": "#151515",
    "at": [
     165,
@@ -46,7 +46,7 @@
   "lines": [
    {
     "same": "{0}-{1}",
-    "font": "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+    "font": "../fonts/LiberationSans-Bold.ttf",
     "colour": "#151515",
     "at": [
      260,

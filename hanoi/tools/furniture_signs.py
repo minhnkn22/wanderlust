@@ -4,12 +4,14 @@ Shapes and colours of QCVN 41:2024/BGTVT as remembered and as research/ground.js
 redrawn, not copied. Letters are Liberation Sans Bold (SIL OFL 1.1), a stand-in for the standard's own.
 """
 import math
+from pathlib import Path
 
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-FONT = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
+# In the repository, for a Mac has none of the usual ones of Linux.
+FONT = str(Path(__file__).resolve().parent.parent / "sources/fonts/LiberationSans-Bold.ttf")
 RED, BLUE, WHITE, YELLOW, BLACK, GREEN = (190, 24, 32), (14, 70, 150), (240, 240, 236), (246, 196, 26), (22, 22, 24), (16, 122, 84)
 FINE = 3
 CELL = 256
