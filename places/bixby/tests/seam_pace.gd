@@ -1,6 +1,7 @@
 extends SceneTree
 ## How evenly it draws while a car drives over the end of a stretch into the next, which is read meanwhile: needs a graphics card. Run with --disable-vsync.
-##   $GODOT --path game --disable-vsync --script ../tests/seam_pace.gd
+##   $GODOT --path game --disable-vsync --script ../tests/seam_pace.gd [-- LINE]
+## LINE counts the ends of stretches from the north, 0 by itself.
 
 const SECONDS := 32.0
 # At this second the next stretch is let go, so that it has to be fetched again in sight.
@@ -10,6 +11,7 @@ var times := PackedFloat32Array()
 var last := 0
 var begun := 0
 var was := {}
+var next := ""
 
 
 func _initialize() -> void:
@@ -24,9 +26,13 @@ func step() -> void:
 	var now := Time.get_ticks_usec()
 	var road = main.road
 	if begun == 0:
-		# In the lane that goes south, half a minute before the line.
+		# In the lane that goes on, half a minute before the line.
+		var args := OS.get_cmdline_user_args()
+		var line := int(args[0]) if args else 0
+		next = road.list[line + 1].id
+		if line: main.open_at(road.list[line].id, Vector3.ZERO)
 		var net = road.here.net
-		var on: Dictionary = net.nearest(Vector3(9, 170.7, 1590), Vector3(0, 0, 1))
+		var on: Dictionary = net.nearest(Vector3(9, 170.7, 1590), Vector3(0, 0, 1)) if line == 0 else before(net, road.onward())
 		main.ride.set_down(Transform3D(Basis.looking_at(net.way(on.lane, on.s) * Vector3(1, 0, 1)), net.point(on.lane, on.s)))
 		main.walker.place(main.ride.car.position + Vector3(1.5, 0, 0))
 		main.ride.enter(main.camera)
@@ -42,7 +48,7 @@ func step() -> void:
 	var is_ := {"here": road.here.id, "there": road.stretches.keys(), "seen": road.stretches.values().map(func(one): return one.visible), "reads": road._task >= 0}
 	if took > 34.0 or str(is_) != str(was): print("%.2f s %.0f ms %s at %.0f m/s" % [gone, took, is_, main.ride.driver.speed()])
 	was = is_
-	if gone > AGAIN and gone - took * 0.001 <= AGAIN: road._leave("little_sur")
+	if gone > AGAIN and gone - took * 0.001 <= AGAIN: road._leave(next)
 	if gone < SECONDS: return
 	process_frame.disconnect(step)
 	times.sort()
@@ -53,3 +59,15 @@ func step() -> void:
 	for file in DirAccess.get_files_at(main.saves.get_base_dir()): DirAccess.remove_absolute(main.saves.get_base_dir().path_join(file))
 	DirAccess.remove_absolute(main.saves.get_base_dir())
 	quit()
+
+
+# Seven hundred metres before a point of the road, in the widest road's lane that leads there.
+func before(net, to: Vector3) -> Dictionary:
+	var best := {"away": INF}
+	for id in net.lanes.size():
+		if net.is_turn(id) or net.lanes[id].kind != "primary": continue
+		for i in int(net.length(id) / 5.0):
+			var p: Vector3 = net.point(id, i * 5.0)
+			var off := absf(p.distance_to(to) - 700.0)
+			if off < best.away and net.way(id, i * 5.0).dot(to - p) > 0.0: best = {"away": off, "lane": id, "s": i * 5.0}
+	return best
