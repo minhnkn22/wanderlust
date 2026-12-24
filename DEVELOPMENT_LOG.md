@@ -1,7 +1,15 @@
 # Wanderlust development log
+## Playing on a phone · 24 December 2026
+
+Branch feat/touch-controls. The owner asked to play on a phone and the game had no controls for one. `src/touch.js` puts a stick and four buttons on touch screens. They press the keys the game already listens to, so no part of it had to learn about fingers, apart from how far the wheel is turned, which follows the stick. Looking around follows one finger by its own distances, since phones do not report them. The map is tucked away, stories wait for a tap, and the speed and the next stop moved out from under the thumbs.
+
+Checked by `npm run lab:phone` in an emulated phone held sideways and upright: drive, steer while looking, brake, get out, walk, get in, self-drive. Not tried on a real phone by us.
+
+Local to the browser game: it is a page, and the native game has no phone build. A second game in a browser would be the reason to share it.
+
 ## The coast's real heights · 24 December 2026
 
-Branch feat/real-heights. The coast's plan was surveyed and its heights were drawn: the road stood 2.3 m over the sea instead of 5.2 and the sand ran out to an invented bed. Now [the beach, the waterline and the seabed](docs/godot-coast-heights.md) come from a public model of land and sea. The pier has legs, the bank beside it is a bank, and 59 drowned boulders are back. [Evidence](records/runs/engines/heights/README.md).
+Landed as #65. The coast's plan was surveyed and its heights were drawn: the road stood 2.3 m over the sea instead of 5.2 and the sand ran out to an invented bed. Now [the beach, the waterline and the seabed](docs/godot-coast-heights.md) come from a public model of land and sea. The pier has legs, the bank beside it is a bank, and 59 drowned boulders are back. [Evidence](records/runs/engines/heights/README.md).
 
 Reused: the browser game's own code for sand and sea, fed with other heights on its way into the native bake, and the engine's boulders and shore, which followed by themselves. New in Atum World: `tools/measuring/ground.py`, which reads land and seabed out of a published model onto any place's grid. Left here: the grid, how the real heights fit a flat road, and one file with the sea's height, which three scripts used to hold each for itself. Left alone: the browser game's coast.
 
