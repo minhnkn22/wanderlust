@@ -7,6 +7,8 @@ Reused: the engine's cars, parked-car drawing and streets. New there, on its bra
 
 Faults found on the way: a parking aisle in the map does not exist, so it is taken out in our own corrections. A pole beside the road had been drawn as a tree. Traffic crawled at 25 km/h where the line has points a few centimetres apart.
 
+An independent review found twelve faults, two of them here: a rebuild went on after a failed download, and the road north of Rocky Creek followed a line that nobody had seen there. The others were the engine's, such as traffic that took a corner near the end of a lane at full speed. All are mended, with a test each in the engine.
+
 Checked: the engine's tests, the start and the crossing here (33 s, no wheel more than 0.02 m off the road), nine views, and a frame's time of 12 to 14 ms on the Mac mini. Chosen, not measured: the makes, and which end of a car is the nose. Not done: people.
 
 ## Bixby Creek, the second stretch · in progress since 24 December 2026

@@ -149,6 +149,7 @@ func build() -> void:
 		scrub.fill(start)
 		trees.fill(start)
 	if town and FileAccess.file_exists(CAR + "/sheet.json"): drive_in(start)
+	if parked and ride: ride.traffic.stand(parked.bodies())
 
 
 func open_ground() -> void:
