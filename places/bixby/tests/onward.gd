@@ -36,24 +36,19 @@ func run() -> void:
 	var road = scene.road
 	var ride = scene.ride
 	check(road.here.id == "bixby" and ride != null, "It begins at the bridge, with a car")
-	# Both sides of the line know the same road: where it is, and how high.
-	road.fill(gate())
-	check(road.stretches.has("little_sur"), "Near the end the next stretch is there")
-	var a = road.here
-	var b = road.stretches.little_sur
-	var worst := Vector2.ZERO
-	# Southwards.
-	var lane := lane_at(a.net, gate())
-	if a.net.way(lane.lane, lane.s).z < 0.0: lane = lane_at(a.net, gate(), lane.lane)
-	for i in range(-120, 121, 10):
-		var p: Vector3 = a.net.point(lane.lane, clampf(lane.s + i, 0.0, a.net.length(lane.lane)))
-		var q: Vector3 = p - b.position
-		var there := lane_at(b.net, q)
-		worst.x = maxf(worst.x, there.away)
-		worst.y = maxf(worst.y, absf(a.town.footing.base(p.x, p.z) - b.town.footing.base(q.x, q.z)))
-	print("beside the line the two know the lane %.2f m and its height %.3f m apart" % [worst.x, worst.y])
-	check(worst.x < 0.6 and worst.y < 0.12, "The road does not meet itself")
-	for go in [["south", "little_sur", 1], ["north", "bixby", -1]]:
+	var there := []
+	for one in road.list: there.append(one.id)
+	check(there.size() > 1, "There is a second stretch")
+	# Southwards over every line there is, and back over the first.
+	var ways := [[0, 1], [1, -1]]
+	for k in range(1, there.size() - 1): ways.append([k, 1])
+	for way in ways:
+		var go := ["south" if way[1] > 0 else "north", there[way[0] + way[1]], way[1]]
+		if road.here.id != there[way[0]]:
+			ride.driver.release()
+			ride.driver.drive.stop()
+			check(scene.open_at(there[way[0]], Vector3.ZERO), "The stretch called %s is there" % there[way[0]])
+		var lane := meet(go[1]) if go[2] > 0 else {}
 		scene._way = go[2]
 		var from = road.here
 		if go[2] > 0: check(ride.park(from.net.point(lane.lane, lane.s - 200.0)), "It stands before the line")
@@ -93,6 +88,7 @@ func run() -> void:
 				if others.has(v.id) and road.here.id != id and not ride.traffic.unseen.call(ride.traffic.pose(v).origin): jumped = maxf(jumped, p.distance_to(others[v.id]))
 				others[v.id] = p
 			seated = seated and ride.driver.driving_itself()
+			# Far enough to be driven back from, too.
 			if road.here.id == go[1]: after += DT
 			time += DT
 		print("%s: at most %.2f m and %.3f m up in a frame, other cars %.2f m at the line, longest frame %.0f ms" % [go[0], step, rise, jumped, longest * 0.001])
@@ -102,6 +98,11 @@ func run() -> void:
 		check(seated, "It lost its way")
 		check(scene.camera.position.distance_to(ride.car.position) < 5.0, "The eye stays with the car")
 	# Where the road ends for now, asking once more turns it round.
+	if road.here.id != there[0]:
+		ride.driver.release()
+		ride.driver.drive.stop()
+		scene.open_at(there[0], Vector3.ZERO)
+		check(ride.park(vector_start()), "It stands at the bridge")
 	scene._way = -1
 	ride.driver.release()
 	ride.driver.drive.stop()
@@ -141,19 +142,22 @@ func run() -> void:
 
 
 # Where the road goes over the line, in the stretch that somebody is in.
-func gate() -> Vector3:
+func gate(way := 1) -> Vector3:
 	var here = scene.road.here
-	var side := 3 if here.id == "bixby" else 1
-	var z: float = here.box().end.y if side == 3 else here.box().position.y
-	var on: Vector3 = scene.road.onward(1 if side == 3 else -1)
+	var side: int = here.ends[-1 if way > 0 else 0]
+	var axis := 0 if side in [0, 2] else 2
+	var line: float = here.box().end[axis / 2] if side > 1 else here.box().position[axis / 2]
+	var on: Vector3 = scene.road.onward(way)
 	var net = here.net
-	var there := lane_at(net, on)
-	var best := on
-	for i in range(-700, 701, 5):
-		var s: float = there.s + i
-		if s < 0.0 or s > net.length(there.lane): continue
-		var p: Vector3 = net.point(there.lane, s)
-		if absf(p.z - z) < absf(best.z - z): best = p
+	# A side road may part the lanes on the way there, so look at all of the same rank.
+	var rank: int = net.lanes[lane_at(net, on).lane].rank
+	var best := Vector3.INF
+	for id in net.lanes.size():
+		if net.is_turn(id) or net.lanes[id].rank != rank: continue
+		for i in int(net.length(id) / 5.0) + 1:
+			var p: Vector3 = net.point(id, i * 5.0)
+			if absf(p[axis] - line) < 5.0 and p.distance_to(on) < best.distance_to(on): best = p
+	check(best.is_finite(), "The road goes over the line")
 	return best
 
 
@@ -164,3 +168,29 @@ func lane_at(net, at: Vector3, but := -1) -> Dictionary:
 		var on = net.project(id, at)
 		if on.away < out.away: out = {"lane": id, "away": on.away, "s": on.s}
 	return out
+
+
+# Both sides of the line to the next stretch know the same road: where it is, and how high. Gives the lane that leads there.
+func meet(next: String) -> Dictionary:
+	var road = scene.road
+	var at := gate()
+	road.fill(at)
+	check(road.stretches.has(next), "Near the end the next stretch, %s, is there" % next)
+	var a = road.here
+	var b = road.stretches[next]
+	var side: int = a.ends[-1]
+	var ahead: Vector3 = [Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK][side]
+	var lane := lane_at(a.net, at)
+	if a.net.way(lane.lane, lane.s).dot(ahead) < 0.0: lane = lane_at(a.net, at, lane.lane)
+	var worst := Vector2.ZERO
+	for i in range(-120, 121, 10):
+		var p: Vector3 = a.net.point(lane.lane, clampf(lane.s + i, 0.0, a.net.length(lane.lane)))
+		var q: Vector3 = p - b.position
+		worst.x = maxf(worst.x, lane_at(b.net, q).away)
+		worst.y = maxf(worst.y, absf(a.town.footing.base(p.x, p.z) - b.town.footing.base(q.x, q.z)))
+	print("beside the line from %s to %s the two know the lane %.2f m and its height %.3f m apart" % [a.id, next, worst.x, worst.y])
+	check(worst.x < 0.6 and worst.y < 0.12, "The road does not meet itself")
+	return lane
+
+
+func vector_start() -> Vector3: return scene.vector(scene.place.start.at)

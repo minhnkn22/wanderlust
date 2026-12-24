@@ -6,7 +6,7 @@ A place on [Atum World](https://github.com/anka-ventures-labs/atum-world). Needs
 $GODOT --path game        # W A S D to walk, mouse to look, H for all keys, Escape lets the mouse go
 ```
 
-You begin beside the car, north of Bixby Creek Bridge in Big Sur. F gets in, and G lets it drive south by itself, over the bridge and on to the Little Sur River, some 6 km without a stop. Rocky Creek Bridge, the smaller sister of
+You begin beside the car, north of Bixby Creek Bridge in Big Sur. F gets in, and G lets it drive south by itself, over the bridge, across the Little Sur River and past Point Sur, some 12 km without a stop. Rocky Creek Bridge, the smaller sister of
 the same year, lies some 900 m to the north.
 
 ## A road of stretches
