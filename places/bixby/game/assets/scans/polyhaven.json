@@ -55,32 +55,33 @@
    2.1
   ]
  },
- "concrete_layers_02": {
-  "title": "Concrete Layers 02",
+ "concrete_wall_008": {
+  "title": "Concrete Wall 008",
   "by": [
-   "Rob Tuytel"
+   "Charlotte Baglioni",
+   "Dario Barresi"
   ],
   "license": "CC0-1.0",
-  "page": "https://polyhaven.com/a/concrete_layers_02",
+  "page": "https://polyhaven.com/a/concrete_wall_008",
   "kind": "textures",
   "size": "2k",
   "files": {
-   "concrete_layers_02_diff.jpg": {
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_layers_02/concrete_layers_02_diff_2k.jpg",
-    "sha256": "f70070187573ad05457c65c3efe7fb25fe1e071a5490c760e5b90f845aab9b91"
+   "concrete_wall_008_diff.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_008/concrete_wall_008_diff_2k.jpg",
+    "sha256": "a3eb7b24c5cf6f113ec9b3be8ab1715360ef3cbf4b1699979414e44341f54846"
    },
-   "concrete_layers_02_nor_gl.jpg": {
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_layers_02/concrete_layers_02_nor_gl_2k.jpg",
-    "sha256": "6985e0782adb226423d81cdd080b0e06012fdfb20eb3952d2459218fdd3977e9"
+   "concrete_wall_008_nor_gl.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_008/concrete_wall_008_nor_gl_2k.jpg",
+    "sha256": "58ce9b818772d37fe16e1154ea0278f3ab423ed34073357e786ef44f9ceef052"
    },
-   "concrete_layers_02_arm.jpg": {
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_layers_02/concrete_layers_02_arm_2k.jpg",
-    "sha256": "6e86bf081415d6950c19112d8b11427efa771690b6669251a7d2123305f19250"
+   "concrete_wall_008_arm.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_008/concrete_wall_008_arm_2k.jpg",
+    "sha256": "98e5e8f447e2ce92bb0349cb0c8265ca0b67c6fe6f6a1be31c4be8e986aa47c7"
    }
   },
   "metres": [
-   2.0,
-   2.0
+   2.71,
+   2.71
   ]
  },
  "dry_ground_rocks": {

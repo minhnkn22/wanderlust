@@ -51,7 +51,8 @@
   }
  },
  "bridges": [
-  "res://data/bridges/bixby"
+  "res://data/bridges/bixby",
+  "res://data/bridges/rocky"
  ],
  "sights": [
   [240, 126, 895],

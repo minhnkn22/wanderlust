@@ -178,7 +178,7 @@ func open_ground() -> void:
 	for path in place.bridges:
 		var bridge := Bridge.new()
 		add_child(bridge)
-		bridge.materials = {"concrete": wet.over(scans.surface("concrete_layers_02"), {"puddles": 0.0}), "masonry": wet.over(scans.surface("rustic_stone_wall_02"), {"puddles": 0.0})}
+		bridge.materials = {"concrete": wet.over(scans.surface("concrete_wall_008"), {"puddles": 0.0}), "masonry": wet.over(scans.surface("rustic_stone_wall_02"), {"puddles": 0.0})}
 		bridge.open(path, town.footing)
 	# The town draws the strip beside its roads. It is the same ground.
 	for finish in ["ground", "grass", "wood", "sand", "path"]: town.materials[finish] = land.material
