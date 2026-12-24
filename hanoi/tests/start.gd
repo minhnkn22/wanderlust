@@ -11,10 +11,11 @@ func run() -> void:
 	scene.saves = "user://test-start"
 	root.add_child(scene)
 	await process_frame
-	var good := true
+	# A function written inside another gets its own copy of a plain value. Only what is held by reference can come back out of it.
+	var wrong := []
 	var want := func(ok: bool, what: String) -> void:
 		if not ok:
-			good = false
+			wrong.append(what)
 			print("FAIL ", what)
 	scene.hour = 12.0
 	scene.light()
@@ -22,12 +23,14 @@ func run() -> void:
 	scene.hour = 0.0
 	scene.light()
 	want.call(noon > 0.2 and scene.rig.sun_direction.y < -0.2, "the sun follows the clock")
-	# One air: a sky that haze has whitened, and a distance as thick as that haze.
+	# One air: a low sky as on the two drone pictures of clear days in research/cameras.json, where blue is 1.1 to 2.5 times red up to four degrees
+	# above the horizon, and a distance as thick as that haze.
 	var rig = scene.rig
 	var sun: Vector3 = scene.Rig.Atmosphere.sun_direction(scene.place.latitude.value, 9.5, scene.place.declination.value)
-	var low: Vector3 = rig.model.radiance(Vector3(-sun.x, 0.15, -sun.z).normalized(), sun)
-	want.call(low.z < low.x * 1.35 and low.z > low.x * 0.6, "the low sky is neither blue nor brown, %s" % low)
-	want.call(rig.environment.fog_enabled and absf(3.912 / rig.environment.fog_density - 5700.0) < 700.0, "one sees %.0f m" % (3.912 / rig.environment.fog_density))
+	var low: Vector3 = rig.model.radiance(Vector3(-sun.x, 0.04, -sun.z).normalized(), sun)
+	want.call(low.z > low.x * 1.05 and low.z < low.x * 2.5, "the low sky is neither blue nor brown, %s" % low)
+	var sight: float = 3912.0 * scene.place.air.height.value / scene.place.air.depth.value
+	want.call(rig.environment.fog_enabled and absf(3.912 / rig.environment.fog_density / sight - 1.0) < 0.12, "one sees %.0f m, where the haze of place.json allows %.0f" % [3.912 / rig.environment.fog_density, sight])
 	# Each square of the town is one mesh and what throws its shadows.
 	var most := 0
 	for node in scene.town.shown.values(): most = maxi(most, node.get_child_count())
@@ -85,5 +88,5 @@ func run() -> void:
 	scene.hud.press("enter")
 	for i in 120: scene.advance(1.0 / 60)
 	want.call(scene.state() == "car", "and gets in again")
-	if good: print("START OK")
-	quit(0 if good else 1)
+	if wrong.is_empty(): print("START OK")
+	quit(0 if wrong.is_empty() else 1)

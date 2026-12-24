@@ -78,7 +78,7 @@ class Green:
             kind[(mask == 1) & (self.off_house < 9)] = ROW["concrete"]
             kind[(mask == 1) & (self.off_house >= 9)] = ROW["lawn"]
         # A narrow strip between two carriageways is planted.
-        self.median = np.isin(L.what, [CODE["ground"], CODE["grass"]]) & (self.off_road < 7.5) & self.between()
+        self.median = np.isin(L.what, [CODE["ground"], CODE["grass"]]) & (self.off_road < 10.5) & self.between()
         kind[self.median] = ROW["lawn"]
         # Slits that the map leaves between two carriageways are asphalt, not weeds.
         deep = cv2.dilate((self.off_road * self.median > 1.3).astype(np.uint8), np.ones((3, 3)), iterations=4) == 1
@@ -94,6 +94,16 @@ class Green:
         kind[L.what == CODE["grass"]] = ROW["lawn"]
         kind[L.what == CODE["wood"]] = ROW["wood"]
         self.kind, self.inside = kind, inside == 1
+        # Forecourts that a photograph shows paved from wall to kerb.
+        rule = RULES.get("paved")
+        if rule:
+            for _, t, s in L.map.areas(["building"]):
+                if t.get("name") in rule["names"]:
+                    mask = np.zeros_like(kind)
+                    L.paint(s.buffer(rule["metres"][rule["names"].index(t["name"])]), 1, mask)
+                    here = (mask == 1) & np.isin(L.what, [CODE["ground"], CODE["house"]]) & ~self.median
+                    kind[here] = ROW["yard"]
+                    plot[here] = False
         # The shader draws the edge between lawn and paving there by itself, sharp and parallel to walls and kerbs.
         self.split = plot & np.isin(kind, [ROW["lawn"], ROW["yard"]]) & ~self.median
         self.lawn = np.isin(L.what, [CODE["grass"], CODE["ground"]]) & (kind == ROW["lawn"])
@@ -101,9 +111,9 @@ class Green:
         return kind
 
     def between(self):
-        """Ground with road on both sides of it within 14 m, and no house or pavement."""
+        """Ground with road on both sides of it within 20 m, and no house or pavement."""
         free = (~self.road & ~np.isin(self.land.what, [CODE["pavement"], CODE["house"]])).astype(np.uint8)
-        n = int(14 / FINE)
+        n = int(20 / FINE)
         shut = cv2.morphologyEx(self.road.astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n)))
         return (shut == 1) & (free == 1) & (away(self.land.what == CODE["pavement"], FINE) > 1.0)
 
@@ -177,12 +187,24 @@ class Green:
 
     def add(self, kind, x, z, gap=2.5, size=None, turn=None):
         i, j, ok = self.land.index(x, z)
+        if any((x - a) ** 2 + (z - b) ** 2 < r * r for a, b, r in RULES.get("bare", {}).get("spots", [])): return False
+        small = RULES.get("small", {})
+        # The road between them keeps the big trees of the other side.
+        if kind in ("shade", "broadleaf", "mantaly") and any((x - a) ** 2 + (z - b) ** 2 < r * r for a, b, r in small.get("spots", [])) and self.far_side(x, z):
+            kind, gap, size = small["kind"], max(gap, small["gap"]), self.dice.uniform(*small["size"])
         if not ok or not self.clear(x, z, gap): return False
         L = self.land
         y = L.plan["kerb"] if L.raised[j, i] else 0.0
         spread = RULES["size"].get(kind, [0.85, 1.12])
         self.rows.setdefault(kind, []).append((x, y, z, self.dice.uniform(0, 2 * math.pi) if turn is None else turn, self.dice.uniform(*spread) if size is None else size))
         return True
+
+    def far_side(self, x, z):
+        """Whether a spot lies on TechnoPark's own side of the avenue."""
+        if not hasattr(self, "_axis"):
+            name = next(s for n, t, s in self.land.map.areas(["building"]) if t.get("name") == "Techno Park Tower")
+            self._axis = name.buffer(30)
+        return self._axis.covers(Point(x, z))
 
     def mapped(self):
         L, count = self.land, 0
@@ -212,9 +234,10 @@ class Green:
             p = np.array(lane["points"]).reshape(-1, 3)[:, [0, 2]]
             line = LineString(p)
             if line.length < 14 or not self.estate.contains(line.interpolate(0.5, normalized=True)): continue
-            who = rules["named"].get(lane["name"]) or rules["trees"][sum(map(ord, lane["name"] or lane["kind"])) % len(rules["trees"])]
+            own = rules["named"].get(lane["name"]) or rules.get("by_kind", {}).get(lane["kind"], {})
+            who = own.get("tree") or rules["trees"][sum(map(ord, lane["name"] or lane["kind"])) % len(rules["trees"])]
             phase = 4.0
-            for s in np.arange(7 + phase % 3, line.length - 6, rules["every"]):
+            for s in np.arange(7 + phase % 3, line.length - 6, own.get("every", rules["every"])):
                 a, b = line.interpolate(s), line.interpolate(s + 0.5)
                 way = np.array([b.x - a.x, b.y - a.y]) / 0.5
                 right = np.array([-way[1], way[0]])
@@ -223,7 +246,7 @@ class Green:
                     i, j, ok = L.index(*q)
                     if not ok or self.off_house[j, i] < 2.2: break
                     if self.off_road[j, i] < rules["kerb"] - 0.3: continue
-                    if L.what[j, i] in (CODE["pavement"], CODE["grass"], CODE["ground"]) and self.off_road[j, i] < rules["kerb"] + 0.6 and self.wide(j, i): self.add(who, *q, rules["every"] * 0.62)
+                    if L.what[j, i] in (CODE["pavement"], CODE["grass"], CODE["ground"]) and self.off_road[j, i] < rules["kerb"] + 0.6 and self.wide(j, i): self.add(who, *q, own.get("every", rules["every"]) * 0.62)
                     break
                 # The other way: the middle of the strip, where there is a road again beyond it.
                 best = None
@@ -232,7 +255,9 @@ class Green:
                     i, j, ok = L.index(*q)
                     if not ok or L.what[j, i] in (CODE["house"], CODE["pavement"], CODE["water"]): break
                     if best and self.off_road[j, i] < best[0] - 0.6:
-                        if best[0] > 0.7: self.add(rules["median"].get(lane["name"], rules["median"][""]), *best[1], rules["every"] * 0.62)
+                        wide = own.get("apart", 0) / 2
+                        for side in (-wide, wide) if own.get("rows", 1) == 2 and best[0] > wide + 1.5 else (0,):
+                            if best[0] > 0.7: self.add(own.get("median", rules["median"][""]), *(best[1] + right * side), min(own.get("every", rules["every"]) * 0.62, own.get("apart", 99) * 0.9))
                         break
                     if self.median[j, i] and (not best or self.off_road[j, i] > best[0]): best = (self.off_road[j, i], q)
 

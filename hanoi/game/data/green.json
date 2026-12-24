@@ -4,7 +4,7 @@
   "mantaly": {
    "form": "tree",
    "species": "Terminalia mantaly (bàng Đài Loan)",
-   "from": "estimate",
+   "from": "species published, size estimated: crowns of 4.5 to 6.4 m in the streets of San Hô (masterisehomes.com DJI_0095 (drone))",
    "height": 7.5,
    "reach": 2.6,
    "clear": 2.3,
@@ -77,7 +77,7 @@
   "broadleaf": {
    "form": "tree",
    "species": "evergreen broadleaf street tree",
-   "from": "estimate",
+   "from": "species published, size estimated: crowns of 4.5 to 6.4 m in the streets of San Hô (masterisehomes.com DJI_0095 (drone))",
    "height": 8.5,
    "reach": 3.0,
    "clear": 2.4,
@@ -308,15 +308,15 @@
   },
   "fan": {
    "form": "palm",
-   "species": "Livistona (cọ)",
-   "from": "estimate",
-   "height": 4.5,
-   "reach": 2.3,
+   "species": "Washingtonia, fan palm with a skirt of old leaves",
+   "from": "Newone - first blue VinFast VF 9 Plus 6 seats 03: heads 6.1 m up, 4.5 m across, 8 to 11 m apart along the avenue at the mall",
+   "height": 6.2,
+   "reach": 2.35,
    "bark": "bark_palm",
    "bark_tone": [
-    0.4,
-    0.34,
-    0.27
+    0.36,
+    0.29,
+    0.22
    ],
    "stem": [
     [
@@ -341,9 +341,9 @@
      7
     ],
     "tone": [
-     0.28,
-     0.4,
-     0.15
+     0.25,
+     0.35,
+     0.14
     ],
     "flip": [
      1,
@@ -358,7 +358,7 @@
     "length": 1.25,
     "angle": [
      86,
-     -48
+     -62
     ],
     "droop": 0.5,
     "blade_length": 0.95,
@@ -469,10 +469,124 @@
     1,
     2
    ]
+  },
+  "shade": {
+   "form": "tree",
+   "species": "evergreen avenue tree with a dense round crown, kind not known",
+   "from": "masterisehomes.com DJI_0095 (drone): crowns 9 to 12 m across, 12 m apart. Height estimated",
+   "height": 9.6,
+   "reach": 5.0,
+   "clear": 2.6,
+   "bole": 0.17,
+   "twig": 1.05,
+   "thin": 3,
+   "boughs": 22,
+   "steep": [
+    0.45,
+    0.9,
+    1.8
+   ],
+   "spring": 0.7,
+   "leaf": {
+    "scan": "LeafSet024",
+    "use": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "tone": [
+     0.21,
+     0.33,
+     0.12
+    ],
+    "flip": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "twigs_like": {
+    "leaves": 80,
+    "leaf": 0.13,
+    "width": 0.85,
+    "droop": 0.3,
+    "forks": 8
+   },
+   "bark": "bark_smooth",
+   "bark_tone": [
+    0.4,
+    0.37,
+    0.32
+   ],
+   "seeds": [
+    7,
+    8
+   ]
+  },
+  "mango": {
+   "form": "tree",
+   "species": "Mangifera indica (xoài), on its own label",
+   "from": "Newone - VinBus 10, 12: stem 24 cm, first boughs at 2.2 m, held by three poles, beside a bus of 3.2 m",
+   "height": 6.0,
+   "reach": 2.3,
+   "clear": 2.2,
+   "bole": 0.13,
+   "twig": 0.8,
+   "thin": 3,
+   "boughs": 12,
+   "steep": [
+    0.45,
+    0.9,
+    1.8
+   ],
+   "spring": 0.7,
+   "leaf": {
+    "scan": "LeafSet024",
+    "use": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "tone": [
+     0.24,
+     0.33,
+     0.14
+    ],
+    "flip": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "twigs_like": {
+    "leaves": 60,
+    "leaf": 0.2,
+    "width": 0.5,
+    "droop": 0.55,
+    "forks": 8
+   },
+   "bark": "bark_smooth",
+   "bark_tone": [
+    0.33,
+    0.29,
+    0.24
+   ],
+   "seeds": [
+    9,
+    10
+   ]
   }
  },
  "rules": {
-  "about": "Where the map names no tree. Shares are weights, distances metres. All estimates until counted on photographs.",
+  "about": "Where the map names no tree. Shares are weights, distances metres. `streets.from` says what was measured, the rest is an estimate.",
   "size": {
    "coconut": [
     0.75,
@@ -491,12 +605,20 @@
     1.15
    ],
    "fan": [
-    0.7,
-    1.1
+    0.85,
+    1.15
    ],
    "ball": [
     0.7,
     1.2
+   ],
+   "shade": [
+    0.85,
+    1.15
+   ],
+   "mango": [
+    0.8,
+    1.15
    ]
   },
   "campus": {
@@ -520,9 +642,56 @@
     "broadleaf",
     "mantaly"
    ],
-   "named": {},
+   "named": {
+    "Đường Hải Đăng": {
+     "tree": "shade",
+     "every": 12.0,
+     "median": "shade"
+    },
+    "Đường San Hô": {
+     "tree": "shade",
+     "every": 9.0,
+     "median": "broadleaf"
+    },
+    "Đường Sao Biển": {
+     "tree": "fan",
+     "every": 9.0,
+     "median": "fan"
+    },
+    "Đại Dương 1": {
+     "tree": "shade",
+     "every": 12.0
+    },
+    "Hải Âu 10": {
+     "tree": "mango",
+     "every": 7.0
+    },
+    "Hải Âu 15": {
+     "tree": "mango",
+     "every": 7.0
+    },
+    "Hải Âu 3": {
+     "tree": "mango",
+     "every": 7.0
+    },
+    "Hải Âu 2": {
+     "tree": "fan",
+     "every": 9.0,
+     "median": "fan"
+    }
+   },
    "median": {
     "": "royal"
+   },
+   "from": "masterisehomes.com DJI_0095 (drone) for the avenues, Newone - first blue VinFast VF 9 Plus 6 seats 03 for Sao Biển, Newone - VinBus 10, 12 for Hải Âu. The rest estimated. Two rows down the median of the avenue: masterisehomes.com DJI_0095 (drone) and Vinhomes's drawing of Sapphire 2, tied to the map within 3 m",
+   "by_kind": {
+    "secondary": {
+     "tree": "shade",
+     "every": 11.0,
+     "median": "shade",
+     "rows": 2,
+     "apart": 7.0
+    }
    }
   },
   "beach": {
@@ -563,6 +732,48 @@
    "inside": 0.55,
    "every": 46.0,
    "run": 42.0
+  },
+  "bare": {
+   "spots": [
+    [
+     -315,
+     276,
+     27
+    ],
+    [
+     -529,
+     660,
+     6
+    ]
+   ],
+   "from": "masterisehomes.com DJI_0095 (drone): the roundabout by VinUni is lawn round a sign, without trees. By TechnoPark: open view to the tower S2.18 on lightaz.com's picture from the avenue"
+  },
+  "small": {
+   "spots": [
+    [
+     -575,
+     640,
+     78
+    ]
+   ],
+   "kind": "mantaly",
+   "size": [
+    0.5,
+    0.68
+   ],
+   "gap": 13.0,
+   "from": "lightaz.com, TechnoPark from the avenue: low, thin trees some 13 m apart before the tower, on its side of the avenue"
+  },
+  "paved": {
+   "names": [
+    "Vincom Mega Mall Ocean Park",
+    "Techno Park Tower"
+   ],
+   "metres": [
+    26,
+    14
+   ],
+   "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02, 03: slabs from the mall to the kerb, no lawn. lightaz.com for TechnoPark"
   }
  }
 }

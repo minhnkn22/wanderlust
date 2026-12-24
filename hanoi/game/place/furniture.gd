@@ -16,7 +16,7 @@ var _signals: Array = []
 var _clock := 0.0
 
 
-func setup(_main) -> void:
+func setup(main) -> void:
 	book = JSON.parse_string(FileAccess.get_file_as_string("res://data/furniture.json"))
 	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA + "set.json"))
 	ware.shader = preload("res://addons/anka_world/roadside/ware.gdshader")
@@ -41,10 +41,14 @@ func setup(_main) -> void:
 	courts.setup(plan.courts, ware, book.get("courts", {}))
 	add_child(lamps)
 	var lit_ := []
-	for kind in ["lamp", "lamp_low", "lamp_park"]:
+	for kind in ["lamp", "lamp_double", "lamp_low", "lamp_park"]:
 		var style: Dictionary = book.styles[kind]
-		for row in plan.set.get(kind, []): lit_.append([pose(row) * Kit.lamp_at(style), style.height])
+		for row in plan.set.get(kind, []):
+			for arm in int(style.get("arms", 1)): lit_.append([pose(row) * Kit.lamp_at(style, arm), style.height])
 	lamps.setup(lit_, book.get("night", {}))
+	var walls: Array = main.parts.facades.fronts.materials() if main.parts.has("facades") else []
+	var leaves: Array = main.parts.green.grove.materials() if main.parts.has("green") else []
+	lamps.reach([ware] + walls + leaves)
 	_signals = plan.set.get("signal", [])
 	signal_lights()
 	cables(plan)

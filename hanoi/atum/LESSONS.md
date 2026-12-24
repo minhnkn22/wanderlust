@@ -26,6 +26,13 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 - **Do not use a tiled scan for prints and stains.** The repeat shows on an open beach. Place each one.
 - **Scans glitter without smaller copies.** Godot makes no mipmaps for pictures it was not told about, so asphalt sparkled from ten metres on.
   `tools/polyhaven.py` writes the setting beside each picture.
+- **Do not spread real things evenly.** A stretched scan of a reef lay every 60 m along a beach that is clean sand in reality. Put the aerial photograph under the plan before
+  asking for a better model: most of them had to go, and the ones that are there came out of a laser survey.
+- **Ask for the whole frame, not for the renderer's own clock.** On Metal its measured time left out most of the work, so boulders that cost 5 ms seemed free. Show and hide the
+  thing in turn and take the pace of whole frames, with `lab/pace.gd`.
+- **Godot thins by the length of edges.** Scans keep their detail in the relief picture, so a `lod_bias` of 0.2 looked the same and took four fifths off the cost.
+- **Invented ground finds what the eye does not.** Ellipses over the photograph looked right and were a third too wide, since blurring draws a foot out. A test with stones
+  of known size showed it at once.
 - **Seen from behind.** Signs read backwards and lettering showed through. Walk round every flat thing once.
 
 ## Motion and feel
@@ -33,6 +40,13 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 - **Move bodies every drawn frame, not every physics tick.** At 55 frames a second a 60 Hz tick made clips change 20 times in two seconds and speed swing between 4 and 8 m/s.
   Test at 30, 55, 60 and 144.
 - **Feet stand on what is drawn.** A height rule and the drawn slab differed by 3 to 21 cm. Bake the footing from the drawn mesh.
+- **A right plan can stand at wrong heights.** Malibu's waterline agreed with the aerial photograph to a few metres while its road stood 2.3 m above the sea and the real one 5.5,
+  and its sand fell to a flat bed that nobody had measured. Lay a few cross sections from a laser survey over the drawn ground before building on it.
+- **Move the ground, and what kept its own height floats.** Umbrellas in Malibu got their height when a player came near. The bake that carried them into the native game had no
+  player, so they hung at road level, unseen while the sand was nearly flat. Look for numbers where there should be a question to the ground.
+- **Waves have to fit the depth.** Swell drawn for a steep bed laid a real, flatter one bare in patches far from the sand. A trough takes a share of the depth at most.
+- **The surface of the sea is not ground.** Stones laid on it hung up to 1.1 m over the bed, and every picture looked right. Lay on the ground that is drawn and test the whole
+  lower side of a thing against it. When measured things then drown, the bed is what was invented.
 - **People do not move backwards in time.** Getting into a car is not getting out reversed. Watch footage, count seconds, then use captured motion.
 - **Ease the hand, not the key.** Keys drive a target, the wheel and the view follow.
 - **A camera should feel ahead.** Cutting between near and far at each obstacle was the most disliked thing in the café. Use `camera/boom.gd`.
@@ -94,6 +108,10 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 - **Build the second town mirrored.** The same quarter turned, on a slope and with traffic on the left finds what one tidy grid hides.
 - **Read what is drawn, not what should be.** A test of steering worked out the right angle by itself and compared it with itself. It passed with the steering taken out.
 - **Take each optional thing away.** "Leave out what a car lacks" stood in the manual before anybody had left something out. A reviewer did, and four cuts broke the car.
+- **A file of numbers says what they mean, somewhere.** A height model may hold feet, tenths, or keep its holes in a second file. The first version of a reader took all of them for
+  metres, on a model where that happened to be true. Read unit, scale, offset and mask, and refuse a unit that you do not know.
+- **A failed comparison can take the computer down.** A test compared two maps of 763,000 bytes with a function that writes out the difference. They matched for weeks. When one
+  changed it took 11 GB, in each of four parts running side by side, and the machine restarted. Ask large data only whether it is equal, and stop side by side runs when memory is low.
 - **Showing one line of a log hides the rest.** Two tests printed errors into a file of which only the line with PASS was shown. Look for errors in all of it.
 - **What cannot be read must not be written over.** A save lost one entry, the game stopped halfway through reading it, and twelve seconds later saved over the rest. Fill in what
   is missing, keep what is not understood, and put away what is damaged.
@@ -101,6 +119,9 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
   passed. People got out of the car into walls and into other cars.
 - **Ask again after the wait.** Between the key and the dark screen the driver had got out, and the car was set down on them.
 - **Skipped starts are failures.** 126 runs of 150 were reported as all of them, until impossible starts were counted too.
+- **Break the check, not only the code.** A test said that every credit was held, and passed with a false maker in it. Ask of each promise which false thing it would let through.
+- **Let a handler call back.** Rounds were counted right through thousands of random runs, and doubled as soon as a game pulled the trigger from one of the gun's own signals.
+- **Ask the thing to meet what it is aimed at.** A pole swing with good numbers passed beside its target, and through anybody who stood near.
 
 - **What fills a gap must not show.** The dark block that stands in for a missing cabin came 4 cm through the doors of one car of five, which looked like a car with black doors.
 - **Paint shows a dent of a third of a millimetre.** Thinning at 0.8 mm was invisible on every other surface.
@@ -115,6 +136,15 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 - **Thinning ends in shards.** With one error for all, chrome strips and grilles grew into triangles across the doors. Leave out what nobody sees, hold paint tighter than the rest, and look at the far copy
   from as near as it is ever drawn, beside the whole one.
 - **Never pack a scene on another thread while the main one waits for it.** Godot asks the main thread for something, and both wait for ever. Read there, pack here.
+
+- **Solve the camera, and a photograph becomes a survey.** Nine corners of towers in one drone picture gave the storeys, bays, tree spacing and roof colours of a whole quarter in an afternoon. Until then all of it was guessed, and the villas had the wrong colour.
+- **A corner on the map may not be the corner you see.** One tower would not fit at all until it was drawn from above: what looked like its corner was the next wing's. When a fit is bad by one mark, draw the plan before you touch the solver.
+- **Try many starts, and forbid a camera under the ground.** A plan with its towers hanging down fits as well as one with them standing up, seen from the other side.
+- **Fold the storeys onto one another.** The median of twenty-four storeys has no curtains, washing or trees left, and its period is known to a centimetre.
+- **Level ground gets twice the light of a wall under a grey sky.** Pavers judged by a white wall came out nearly white.
+- **A lamp has one brightness, daylight another.** Office lights set for the night shone as white panes at noon. Whatever glows needs to know how bright it is outside.
+- **Light the ground alone, and trees stay black.** Pools under far lamps cost nothing and looked right from the air. From a car the crowns beside them were holes in the picture until one small map of lamplight reached leaves and walls too.
+- **One broken pixel lights the whole lens.** With glow switched on, a kerb seen edge-on a street away became a white ball over the lake. It was put down to a leaf, and the next picture, at another size, seemed to prove it. Hide things one by one, and measure the same pixel at the same size before calling it mended.
 
 ## Sources
 
@@ -132,3 +162,6 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
   Leave it, however good it looks.
 - **Published sizes find the maker's slips.** Of five shared car models none had the right height and width at once. One was too low by a tenth.
 - **A car, and most things, can be built from pictures and published sizes.** Cameras first, then lines, then surfaces. See `tools/vehicles/README.md`.
+- **A free licence is only as good as who gave it.** A model with a clean label carried the file names of a well known game. Read the names inside every file, and what cannot be
+  proved is not used.
+- **Marks hide.** Makers' names sat on hand stops, magazine floors, grips and in normal maps alone, and one was smeared and not gone. Draw every side near, in light that does not burn out.

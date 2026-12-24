@@ -1,4 +1,14 @@
 # Wanderlust development log
+## Hanoi beside photographs, on the shared engine · 24 December 2026
+
+[Hanoi](hanoi/STATE.md), the second place, stands on Atum World 7955358 with the first real VinFast vehicles in its traffic: VF 3, VF 6, VF 8 and the Evo200 scooter. Malibu was not touched.
+
+- Towers, TechnoPark, VinUni, shophouses and the avenue were measured in nine photographs with solved cameras. Street lamps now reach leaves and walls.
+- Two of Hanoi's six tests, `start` and `continue`, could not fail: a lambda in GDScript changes its own copy of a flag. Repaired, `start` showed an expectation from before the clearer air. `careless` called a car 15 cm before a wall a crash. All six pass with the repaired
+  tests, `start` and `continue` in a run of their own.
+- By day at street level Hanoi is plainer than Malibu: road, sky, low plants, walls. The cause lies in the foundation, whose starter opens with plain colours and leaves Malibu's finish in Malibu. That is being changed in Atum World and will be proved on a third place.
+- No frame rate and no picture from a real graphics card yet.
+
 ## A real car, real sound and never stuck · 23 December 2026
 
 Branch feat/real-sources, with Atum World's branch of the same name. The owner asked for real sources instead of hand-made parts, the Model Y as the default car built from pictures and specifications, a little invincibility on the road, and a fix for a torn corner by the door mirror. [Evidence](records/runs/engines/real-sources/README.md).

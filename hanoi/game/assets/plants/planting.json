@@ -3,7 +3,7 @@
  "far": {
   "cell": 256,
   "across": 2,
-  "down": 7
+  "down": 9
  },
  "plants": {
   "mantaly": {
@@ -158,9 +158,9 @@
     {
      "mesh": "fan_0.glb.bin",
      "far": 9,
-     "side": 6.693,
-     "height": 6.44,
-     "reach": 2.3,
+     "side": 8.454,
+     "height": 8.13,
+     "reach": 2.35,
      "triangles": [
       6112,
       1154
@@ -169,9 +169,9 @@
     {
      "mesh": "fan_1.glb.bin",
      "far": 10,
-     "side": 6.469,
-     "height": 6.22,
-     "reach": 2.3,
+     "side": 8.221,
+     "height": 7.9,
+     "reach": 2.35,
      "triangles": [
       6112,
       1154
@@ -181,9 +181,9 @@
    "leaf": "fan.leaf.bin",
    "bark": "bark_palm",
    "bark_tone": [
-    0.4,
-    0.34,
-    0.27
+    0.36,
+    0.29,
+    0.22
    ],
    "form": "palm"
   },
@@ -254,6 +254,74 @@
     0.32
    ],
    "form": "hedge"
+  },
+  "shade": {
+   "variants": [
+    {
+     "mesh": "shade_0.glb.bin",
+     "far": 13,
+     "side": 10.4,
+     "height": 9.6,
+     "reach": 5.0,
+     "triangles": [
+      9900,
+      1106
+     ]
+    },
+    {
+     "mesh": "shade_1.glb.bin",
+     "far": 14,
+     "side": 10.4,
+     "height": 9.6,
+     "reach": 5.0,
+     "triangles": [
+      9872,
+      1100
+     ]
+    }
+   ],
+   "leaf": "shade.leaf.bin",
+   "bark": "bark_smooth",
+   "bark_tone": [
+    0.4,
+    0.37,
+    0.32
+   ],
+   "form": "tree"
+  },
+  "mango": {
+   "variants": [
+    {
+     "mesh": "mango_0.glb.bin",
+     "far": 15,
+     "side": 6.24,
+     "height": 6.0,
+     "reach": 2.3,
+     "triangles": [
+      5036,
+      554
+     ]
+    },
+    {
+     "mesh": "mango_1.glb.bin",
+     "far": 16,
+     "side": 6.24,
+     "height": 6.0,
+     "reach": 2.3,
+     "triangles": [
+      5020,
+      552
+     ]
+    }
+   ],
+   "leaf": "mango.leaf.bin",
+   "bark": "bark_smooth",
+   "bark_tone": [
+    0.33,
+    0.29,
+    0.24
+   ],
+   "form": "tree"
   }
  }
 }

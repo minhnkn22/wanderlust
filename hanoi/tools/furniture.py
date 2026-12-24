@@ -101,6 +101,29 @@ class Furniture(Green):
                     q, way, right = spot
                     if self.put(rule["kind"], *q, facing(-right), 1.7): break
 
+    def median_lamps(self):
+        """Lamps with two arms down the strip between two carriageways."""
+        for lane, line in self.lines:
+            rule = R["lamps"].get(lane["kind"], {}).get("median")
+            if not rule or line.length < 12 or not self.estate.contains(line.interpolate(0.5, normalized=True)): continue
+            for s in np.arange(rule["every"] * 0.5, line.length - 4, rule["every"]):
+                a, b = line.interpolate(s), line.interpolate(s + 0.5)
+                way = np.array([b.x - a.x, b.y - a.y]) * 2
+                left = np.array([way[1], -way[0]])
+                at = lambda o: np.array([a.x, a.y]) + left * o
+                kinds = [(o, self.what(*at(o))) for o in np.arange(lane["width"] / 2, 26, 0.5)]
+                free = [o for o, k in kinds if k != CODE["road"]]
+                if not free: continue
+                start = free[0]
+                stop = next((o for o, k in kinds if o > start and k == CODE["road"]), None)
+                # Only next to the strip itself, and nothing but green in it.
+                if start > lane["width"] / 2 + 1.5 or stop is None or stop - start < 1.5 or any(k in (CODE["house"], CODE["pavement"], CODE["water"]) for o, k in kinds if start <= o < stop): continue
+                q = at((start + stop) / 2)
+                # Both carriageways pass here, and each sees the same strip. Trees stand close by.
+                if any(math.hypot(r[0] - q[0], r[2] - q[1]) < rule["every"] * 0.6 for r in self.set.get(rule["kind"], [])): continue
+                for shift in (0, 1.5, -1.5, 3.0):
+                    if self.put(rule["kind"], *(q + way * shift), facing(left), 1.4): break
+
     def crossings(self, known):
         """Signs where people cross, lights where the map has them."""
         for _, tags, x, z in known.get("traffic_signals", []) + [c for c in known.get("crossing", []) if c[1].get("crossing") == "traffic_signals"]:
@@ -261,7 +284,32 @@ class Furniture(Green):
                 if self.put("bench", *q, facing(-side), 1.4):
                     n += 1
                     if n % 2: self.put("bin", *(q + way * 1.6), facing(-side), 0.6)
-                    if n % 3 == 0: self.put("lamp_park", *(q - way * 2.0), facing(-side), 1.0)
+
+    def path_lamps(self):
+        """Lamps along the paths of parks and lakes, and along the back of every beach."""
+        lines = []
+        for name, t in self.land.map.tags.items():
+            if t.get("highway") not in ("footway", "pedestrian", "path") or t.get("footway") in ("sidewalk", "crossing") or t.get("area") == "yes" or not name.startswith("way/"): continue
+            p = self.land.map.line(name)
+            if len(p) > 1: lines.append((LineString(p), 1.4))
+        sand = (self.land.what == CODE["sand"]).astype(np.uint8)
+        for ring in cv2.findContours(sand, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0]:
+            if len(ring) < 200: continue
+            lines.append((LineString((ring[:, 0].astype(float) + 0.5) * FINE + self.land.box[:2]).simplify(0.5), 0.8))
+        every = R["path_lamps"]["every"]
+        for line, off in lines:
+            for k, s in enumerate(np.arange(every * 0.4, line.length, every)):
+                a, b = line.interpolate(s), line.interpolate(min(s + 0.5, line.length))
+                way = np.array([b.x - a.x, b.y - a.y])
+                if np.linalg.norm(way) < 0.01 or not self.estate.contains(a): continue
+                side = np.array([-way[1], way[0]]) / np.linalg.norm(way)
+                for o in (off, -off, off * 2, -off * 2):
+                    q = np.array([a.x, a.y]) + side * o
+                    i, j, ok = self.land.index(*q)
+                    # Not at the water's edge, where the sand is wet.
+                    if not ok or self.off_water[j, i] < 5 and off < 1: continue
+                    if any(math.hypot(r[0] - q[0], r[2] - q[1]) < every * 0.6 for r in self.set.get("lamp_park", [])): break
+                    if self.put("lamp_park", *q, facing(-side), 0.9): break
 
     def chargers(self, places):
         made = 0
@@ -423,8 +471,10 @@ def main():
     report["chargers"] = f.chargers(known.get("charging_station", []))
     f.gates(bare)
     f.orders()
+    f.median_lamps()
     f.lamps()
     f.seats(bare)
+    f.path_lamps()
     f.squares()
     f.beaches()
     f.rails()

@@ -1,4 +1,9 @@
 # Wanderlust · Project state
+## Hanoi, the second place · 24 December 2026
+
+Draft on branch claude/elegant-hamilton-imr9xt. Ocean Park 1 can be driven from end to end with traffic, and [its state](hanoi/STATE.md) says what is measured and what is guessed. Next: a foundation in Atum World that opens finished, the VF 7 with its cabin as the player's car, then the drive from
+Sapphire to the lagoon, then every quarter to the same standard.
+
 ## A real car, real sound and never stuck · 23 December 2026
 
 Branch feat/real-sources, with Atum World's branch of the same name. The player's car is now [a Model Y measured from photographs](docs/godot-car.md), every sound but the music is [a recording](docs/godot-sound.md), and [nothing leaves the player stuck](docs/godot-recovery.md). [Evidence](records/runs/engines/real-sources/README.md).

@@ -35,8 +35,9 @@ void fragment() {
 		vec2 plot = turn > 0.5 ? in_.yx : in_;
 		vec2 size = vec2(11.0 + 14.0 * block.y, 62.0 + 30.0 * block.z);
 		vec4 dice = anka_cell_hash(ivec2(floor(q)) * 64 + ivec2(floor(plot / size)), 9u);
-		vec3 stubble = vec3(0.115, 0.10, 0.052), green = vec3(0.055, 0.085, 0.022), wet = vec3(0.07, 0.075, 0.065), bare = vec3(0.13, 0.105, 0.07);
-		colour = dice.x < 0.45 ? stubble : dice.x < 0.72 ? green : dice.x < 0.86 ? wet : bare;
+		vec3 stubble = vec3(0.115, 0.10, 0.052), green = vec3(0.062, 0.108, 0.03), wet = vec3(0.07, 0.075, 0.065), bare = vec3(0.13, 0.105, 0.07);
+		// On the drone pictures of the place two plots in three are green, also in the dry months.
+		colour = dice.x < 0.16 ? stubble : dice.x < 0.80 ? green : dice.x < 0.89 ? wet : bare;
 		colour *= mix(0.8, 1.2, dice.y);
 		float seen = length(fwidth(p));
 		vec2 e = min(mod(plot, size), size - mod(plot, size));

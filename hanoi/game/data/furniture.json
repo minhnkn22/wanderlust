@@ -5,7 +5,11 @@
    "secondary": {
     "kind": "lamp",
     "every": 32,
-    "sides": 2
+    "sides": 2,
+    "median": {
+     "kind": "lamp_double",
+     "every": 32
+    }
    },
    "primary": {
     "kind": "lamp",
@@ -14,14 +18,19 @@
    },
    "tertiary": {
     "kind": "lamp",
-    "every": 30,
-    "sides": 2
+    "every": 32,
+    "sides": 2,
+    "median": {
+     "kind": "lamp_double",
+     "every": 32
+    }
    },
    "residential": {
     "kind": "lamp_low",
     "every": 26,
     "sides": 1
-   }
+   },
+   "from": "Newone - VinBus 02, 03 (2021): two-armed lamps in the median about 32 m apart. lightaz.com, TechnoPark from the avenue, and Newone - VinBus Depot VOP: one curved arm at the kerb"
   },
   "bench_every": 38,
   "planters": 90,
@@ -46,16 +55,29 @@
   },
   "mended_every": 70,
   "manhole_every": 48,
-  "drain_every": 27
+  "drain_every": 27,
+  "path_lamps": {
+   "every": 16,
+   "from": "estimate: a chain of lamps along the shore is on lightaz.com's night pictures, their distance was not read"
+  }
  },
  "styles": {
   "lamp": {
    "make": "lamp",
    "height": 9.0,
-   "arm": 1.5,
-   "rise": 0.45,
+   "arm": 1.9,
+   "rise": 0.7,
    "tone": "8f9496",
-   "from": "estimate"
+   "from": "shape: Newone - VinBus Depot VOP. Height estimated"
+  },
+  "lamp_double": {
+   "make": "lamp",
+   "height": 10.0,
+   "arm": 1.7,
+   "arms": 2,
+   "rise": 0.75,
+   "tone": "9a9ea1",
+   "from": "Newone - VinBus 02, 03 (2021)"
   },
   "lamp_low": {
    "make": "lamp",
@@ -69,12 +91,12 @@
   },
   "lamp_park": {
    "make": "lamp",
-   "height": 3.6,
+   "height": 3.5,
    "foot": 0.05,
    "top": 0.04,
-   "globe": 0.16,
-   "tone": "3c4043",
-   "from": "estimate"
+   "globe": 0.19,
+   "tone": "1b1c1e",
+   "from": "black iron with white globes: Newone - first blue VinFast VF 9 Plus 6 seats 02. One globe here, three to five there"
   },
   "signal": {
    "make": "signal_post"
@@ -170,6 +192,15 @@
   "railing": 320,
   "cable_pole": 600,
   "manhole": 70,
-  "drain": 60
+  "drain": 60,
+  "lamp_double": 900
+ },
+ "night": {
+  "tone": "ffcf8c",
+  "pool": 0.85,
+  "energy": 26.0,
+  "head": 520.0,
+  "spill": 3.2,
+  "from": "strength set beside lightaz.com's night pictures, which are long exposures: brighter than an eye would see it"
  }
 }

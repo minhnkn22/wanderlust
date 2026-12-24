@@ -5,14 +5,14 @@
    "scan": "grass_rough",
    "metres": 2.4,
    "low": [
-    0.22,
-    0.24,
-    0.11
+    0.19,
+    0.25,
+    0.1
    ],
    "high": [
+    0.42,
     0.47,
-    0.46,
-    0.27
+    0.24
    ],
    "rough": [
     0.95,
@@ -20,7 +20,7 @@
    ],
    "patches": 0.3,
    "relief": 1.0,
-   "from": "estimate: unbuilt lots, dry season"
+   "from": "masterisehomes.com, drone over VinUni and DJI_0095: unbuilt land is green with brown patches"
   },
   "lawn": {
    "scan": "grass_lawn",
@@ -47,14 +47,14 @@
    "scan": "concrete",
    "metres": 2.5,
    "low": [
-    0.47,
-    0.45,
-    0.42
+    0.5,
+    0.49,
+    0.47
    ],
    "high": [
-    0.66,
-    0.64,
-    0.6
+    0.68,
+    0.665,
+    0.64
    ],
    "rough": [
     0.8,
@@ -64,9 +64,9 @@
    "relief": 0.5,
    "joint": [
     0.6,
-    0.3,
-    0.005,
-    0.5
+    0.6,
+    0.006,
+    0.0
    ],
    "stone": [
     0.6,
@@ -74,7 +74,7 @@
     0.6,
     0.1
    ],
-   "from": "estimate"
+   "from": "Newone - first blue VinFast VF 9 Plus 6 seats 03: slabs of 0.6 m laid flat from the solved camera, grey of about 0.28 (0.5 beside a white wall, which gets half the light of the ground)"
   },
   "concrete": {
    "scan": "concrete",
@@ -101,14 +101,14 @@
    "scan": "soil",
    "metres": 4.0,
    "low": [
-    0.33,
+    0.3,
     0.27,
     0.2
    ],
    "high": [
-    0.6,
-    0.52,
-    0.42
+    0.55,
+    0.5,
+    0.4
    ],
    "rough": [
     0.94,
@@ -122,14 +122,14 @@
    "scan": "grass_rough",
    "metres": 1.7,
    "low": [
-    0.2,
-    0.17,
-    0.1
+    0.18,
+    0.23,
+    0.09
    ],
    "high": [
-    0.42,
     0.4,
-    0.22
+    0.46,
+    0.21
    ],
    "rough": [
     0.9,
@@ -137,7 +137,7 @@
    ],
    "patches": 0.35,
    "relief": 1.0,
-   "from": "estimate: stubble in December"
+   "from": "masterisehomes.com, drone over VinUni and DJI_0095: unbuilt land is green with brown patches"
   },
   "crops": {
    "scan": "grass_lawn",
@@ -185,13 +185,13 @@
    "scan": "asphalt",
    "metres": 2.1,
    "low": [
-    0.27,
-    0.27,
-    0.275
+    0.29,
+    0.288,
+    0.285
    ],
    "high": [
-    0.46,
-    0.46,
+    0.475,
+    0.47,
     0.46
    ],
    "rough": [
@@ -201,20 +201,20 @@
    "patches": 0.09,
    "relief": 0.8,
    "street": true,
-   "from": "estimate"
+   "from": "Newone - VinBus 10, 12 and Depot VOP: 0.25 beside a white wall of 0.75, about 0.135 after allowing for the brighter light on level ground"
   },
   "pavement": {
    "scan": "concrete",
    "metres": 2.5,
    "low": [
-    0.5,
-    0.48,
-    0.45
+    0.47,
+    0.46,
+    0.445
    ],
    "high": [
-    0.7,
-    0.68,
-    0.64
+    0.655,
+    0.64,
+    0.62
    ],
    "rough": [
     0.78,
@@ -223,9 +223,9 @@
    "patches": 0.12,
    "relief": 0.5,
    "joint": [
-    0.4,
-    0.4,
-    0.005,
+    0.6,
+    0.6,
+    0.006,
     0.0
    ],
    "stone": [
@@ -234,7 +234,29 @@
     0.52,
     0.09
    ],
-   "from": "estimate"
+   "from": "Newone - first blue VinFast VF 9 Plus 6 seats 03: slabs of 0.6 m laid flat from the solved camera, grey of about 0.28 (0.5 beside a white wall, which gets half the light of the ground). Red row along the kerb and yellow guide row: Newone - VinBus 10, 12 and Depot VOP, Brighton College Vietnam (VnExpress)",
+   "bands": [
+    [
+     0.62,
+     1.08,
+     [
+      0.63,
+      0.5,
+      0.47
+     ],
+     0.85
+    ],
+    [
+     1.9,
+     2.22,
+     [
+      0.72,
+      0.58,
+      0.3
+     ],
+     0.7
+    ]
+   ]
   },
   "path": {
    "scan": "concrete",
@@ -273,14 +295,14 @@
    "scan": "concrete",
    "metres": 2.5,
    "low": [
-    0.5,
-    0.5,
-    0.49
+    0.46,
+    0.44,
+    0.41
    ],
    "high": [
-    0.72,
-    0.71,
-    0.69
+    0.66,
+    0.63,
+    0.58
    ],
    "rough": [
     0.75,
@@ -300,7 +322,7 @@
     0.42,
     0.06
    ],
-   "from": "estimate"
+   "from": "Newone - VinBus 10, 12 and Depot VOP: warm grey concrete, 0.22 to 0.25"
   },
   "sand": {
    "scan": "sand",
@@ -321,7 +343,7 @@
    ],
    "patches": 0.06,
    "relief": 1.0,
-   "from": "published: white sand from Nha Trang; colour estimated"
+   "from": "published: white sand from Nha Trang; on the drone picture (masterisehomes.com DJI_0095) nearly as white as the houses, colour kept"
   }
  },
  "paint": {
@@ -341,7 +363,7 @@
     0.79
    ],
    "left": 0.7,
-   "from": "QCVN 41:2024"
+   "from": "QCVN 41:2024; dashes of 1 to 3, seen on Newone - VinBus 02, 06"
   },
   "line_stop": {
    "tone": [
@@ -489,7 +511,7 @@
     ],
     "patches": 0.06
    },
-   "from": "published: fresh water, white sand. Colour estimated",
+   "from": "green-grey, on the drone picture (masterisehomes.com DJI_0095) hue 0.27 0.35 0.30. Depth estimated",
    "soft": 7
   },
   "lake": {

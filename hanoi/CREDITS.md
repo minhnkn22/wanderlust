@@ -16,6 +16,21 @@ One row for each source, before its first use. "Use" is measured, stand-in, esti
 
 `sources/ocean-park/map.osm`, SHA-256 435a0bda3d96201bac2f1b02cab407dafb0f3fb44e8da6c506c4bd18a9c000f8.
 
+## Photographs that were measured
+
+No picture, crop or texture of these is in this repository or in a build. Only numbers were taken: sizes, colours, spacings. Where each was taken from is in `research/cameras.json`.
+
+| Photograph | Maker | Address | Licence | What was read off it |
+| --- | --- | --- | --- | --- |
+| Newone - VinBus 01 to 18, Newone - VinBus Depot VOP | Newone | https://commons.wikimedia.org/wiki/File:Newone_-_VinBus_10.jpg and so on | CC BY-SA 4.0 | White villas with slate gables, sandstone foot of the shophouses, folded panels of the mall, bands of the car park, mango trees on poles, medians, lamps, pavers and kerbs |
+| Newone - first blue VinFast VF 9 Plus 6 seats 02, 03 | Newone | https://commons.wikimedia.org/wiki/File:Newone_-_first_blue_VinFast_VF_9_Plus_6_seats_03.jpg | CC BY-SA 4.0 | Shophouses at the mall, fan palms, slabs of 0.6 m |
+| Newone - GSM Cyan electric SUV VinFast VF e34 01 to 06 | Newone | https://commons.wikimedia.org/wiki/File:Newone_-_GSM_Cyan_electric_SUV_VinFast_VF_e34_02.jpg | CC BY-SA 4.0 | Looked at only: no building to place them by |
+| DJI_0095 (towers, villas, lake), drone over VinUni, car park, gate of Vinschool | Masterise Homes | https://masterisehomes.com/masteri-waterfront/?lang=en | all rights reserved | Sapphire, Masteri and Zenpark, avenue trees, roofs, VinUni's building D, colours of the car park, Vinschool. The renderings on the same page were not used |
+| TechnoPark Tower at night, three pictures | not named there | https://lightaz.com/led-project-details/technopark-tower?p=3413 | all rights reserved | Height, storeys and light points of TechnoPark, light strips on the Sapphire towers |
+| VinUni's facility booklet, page 6 | VinUni | https://vinuni.edu.vn/wp-content/uploads/2020/07/VinUnis-Facility.pdf | all rights reserved | Tower of VinUni |
+| Brighton College Vietnam, drone pictures 1 and 14 | VnExpress | https://e.vnexpress.net/photo/education/hogwarts-hanoi-vietnam-school-inspired-by-harry-potter-4747331.html | all rights reserved | Brick, fins and roofs of the college |
+| Layout drawings 3 (Sapphire 2) and 8 (Hải Âu) | Vinhomes | https://market.vinhomes.vn/en/blog/mat-bang-vinhomes-ocean-park | all rights reserved | Two rows of trees in the median of the avenue, rows of houses along Hải Âu 2 and 3 (`sources/ocean-park/plots.json`) |
+
 ## Ground, plants and furniture
 
 Packed by `tools/green_scans.sh`. The colours on screen are not the scans' own: see `from` in `game/data/surfaces.json` and `green.json`.
@@ -34,6 +49,7 @@ Packed by `tools/green_scans.sh`. The colours on screen are not the scans' own: 
 
 | What | Maker | Address | Licence | Use |
 | --- | --- | --- | --- | --- |
+| The player's car: VinFast VF 7 Plus | Atum World, measured in photographs named in the engine's `recipes/cars/vinfast_vf7/photographs.json`; none of them is in the game | https://github.com/anka-ventures-labs/atum-world | see `game/assets/cars/vinfast_vf7/CREDITS.md` | measured, parts estimated |
 | The player's car until the VF 7 is there, and the shape of most other cars: Model Y Performance | Atum World, measured in photographs named in its `CREDITS.md` | https://github.com/anka-ventures-labs/atum-world | see `game/assets/cars/model_y/CREDITS.md` | stand-in |
 | Volvo S90, Defender 110, Wrangler JK in the traffic | named in the `CREDITS.md` of each, and in the game beside the list of keys | https://github.com/anka-ventures-labs/atum-world | CC BY 4.0 | as they are, few |
 | Bus and scooter | `tools/stand_ins.py`, invented shapes at published sizes | | own | stand-in |

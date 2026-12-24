@@ -24,6 +24,12 @@ func run() -> void:
 	driver.stuck.connect(func(): seen.rescues += 1)
 	driver.bumped.connect(func(_c, _n): seen.bumps += 1)
 	const DT := 1.0 / 30
+	# First that the question can be answered with no: a car set across the first wall of the town.
+	var wall = driver.ground.wall(0)
+	var across := Transform3D(Basis(), Vector3((wall[0].x + wall[1].x) * 0.5, 0, (wall[0].y + wall[1].y) * 0.5))
+	if clear(driver.ground, across, scene.ride._half):
+		good = false
+		print("FAIL a car across a wall counts as free")
 	var metres := 0.0
 	var fast := 0.0
 	for go in 12:
@@ -38,7 +44,7 @@ func run() -> void:
 				tick(scene, DT)
 				metres += was.distance_to(driver.pose.origin)
 				fast = maxf(fast, absf(driver.speed()))
-			if not driver.ground.body_clear(driver.pose, scene.ride._half * 0.98):
+			if not clear(driver.ground, driver.pose, scene.ride._half):
 				good = false
 				print("FAIL in something solid at ", driver.pose.origin)
 				break
@@ -59,6 +65,22 @@ func run() -> void:
 	if metres < 800.0: good = false
 	if good: print("CARELESS OK")
 	quit(0 if good else 1)
+
+
+## Whether the car stands free. Walls are held against their own lines, for a body two hundredths smaller. The ground's squares of ten
+## centimetres count as house up to sixteen centimetres before a wall (measured at (-676, -699)), so they are asked with that much less.
+func clear(ground, pose: Transform3D, half: Vector2) -> bool:
+	if not ground.body_clear(pose, half - Vector2.ONE * 0.16): return false
+	var back := pose.affine_inverse()
+	var reach := half.length() + 0.5
+	for i in range(floori((pose.origin.x - reach) / ground.BLOCK), floori((pose.origin.x + reach) / ground.BLOCK) + 1):
+		for j in range(floori((pose.origin.z - reach) / ground.BLOCK), floori((pose.origin.z + reach) / ground.BLOCK) + 1):
+			for n in ground._near.get(Vector2i(i, j), PackedInt32Array()):
+				var w = ground.wall(n)
+				var a := back * Vector3(w[0].x, pose.origin.y, w[0].y)
+				var b := back * Vector3(w[1].x, pose.origin.y, w[1].y)
+				if ground._crosses(Vector2(a.x, a.z), Vector2(b.x, b.z), half * 0.98): return false
+	return true
 
 
 func tick(scene, dt: float) -> void:

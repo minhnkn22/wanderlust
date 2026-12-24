@@ -71,6 +71,17 @@ func _ready() -> void:
 	rig.sun.directional_shadow_max_distance = 400.0
 	var world := WorldEnvironment.new()
 	world.environment = rig.environment
+	# Lamps, light strips and the sun on glass spill a little in any lens.
+	rig.environment.glow_enabled = true
+	rig.environment.glow_intensity = 0.45
+	rig.environment.glow_hdr_threshold = 1.1
+	rig.environment.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
+	# Lakes mirror the towers behind them. What the picture does not hold is mirrored as sky.
+	rig.environment.ssr_enabled = true
+	rig.environment.ssr_max_steps = 96
+	rig.environment.ssr_depth_tolerance = 1.5
+	rig.environment.ssr_fade_in = 0.05
+	rig.environment.ssr_fade_out = 1.0
 	add_child(world)
 	add_child(drops)
 	drops.setup()
@@ -129,7 +140,8 @@ func _ready() -> void:
 ## What the sky and the distance are made of, from data/place.json.
 func air() -> Dictionary:
 	var said: Dictionary = place.air
-	return {"distance": 1.0, "land": vector(said.land.value), "atmosphere": {"scattering": 2, "aerosol_depth": said.depth.value, "aerosol_angstrom": said.angstrom.value, "aerosol_albedo": said.albedo.value,
+	var over: Vector3 = vector(said.glow.value)
+	return {"distance": 1.0, "land": vector(said.land.value), "night_glow": Color(over.x, over.y, over.z), "atmosphere": {"scattering": 2, "aerosol_depth": said.depth.value, "aerosol_angstrom": said.angstrom.value, "aerosol_albedo": said.albedo.value,
 		"mie_anisotropy": said.asymmetry.value, "mie_height": said.height.value, "ground": vector(said.land.value)}}
 
 

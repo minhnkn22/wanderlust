@@ -4,12 +4,13 @@
   "declination": {"value": -23.43, "from": "23 December, the day the map was taken"},
   "air": {
     "about": "One air for the sky, the horizon and the distance: atum lighting/, scattering 2. research/air_and_life.json, haze",
-    "depth": {"value": 0.55, "from": "estimate at 550 nm for December. AERONET Nghia Do has 0.71 over the year (0.81 at 500 nm), and December among the lowest months. The monthly table is not read yet"},
+    "depth": {"value": 0.24, "from": "chosen: a clear winter day after a north-easterly, as on the drone pictures of the place (VinUni and the lake, masterisehomes.com), where one sees over ten kilometres. The usual December day is hazier: AERONET Nghia Do has 0.71 over the year, and 0.55 was our estimate for the month"},
     "angstrom": {"value": 1.34, "from": "published, AERONET Nghia Do, 440 to 870 nm"},
-    "albedo": {"value": 0.84, "from": "published for winter, 0.82 to 0.86: smoke that takes light"},
+    "albedo": {"value": 0.96, "from": "estimate for the cleaner air of such a day. Smoky winter air has 0.82 to 0.86 (published), and turned the horizon brown where the pictures have it white to pale blue"},
     "asymmetry": {"value": 0.65, "from": "estimate: usual for fine city haze"},
-    "height": {"value": 0.8, "from": "estimate, km: winter dust near the ground is high while the whole column is low, so the layer is shallow. With the depth above one sees about six kilometres"},
-    "land": {"value": [0.17, 0.17, 0.13], "from": "estimate: reflectance of fields, roofs and streets round about"}
+    "height": {"value": 1.0, "from": "estimate, km. With the depth above one sees about sixteen kilometres, as on those pictures. With 0.55 and 0.8 it was six, and haze greyed towers at 300 m that the pictures show with full contrast"},
+    "glow": {"value": [0.0145, 0.0115, 0.0145], "from": "estimate: the sky over the town at night is dusky violet, not black (lightaz.com, TechnoPark at night, a long exposure, so only the hue is taken from it)"},
+    "land": {"value": [0.12, 0.16, 0.12], "from": "estimate: reflectance of fields, roofs and streets round about, greener than at first after the drone pictures"}
   },
   "ground_datum": {"value": 5.1, "from": "Copernicus GLO-30: a quarter of the cells lie below 5.05 m, half below 5.46 m with roofs in them. River plain, taken as level"},
   "hour": 9.5,

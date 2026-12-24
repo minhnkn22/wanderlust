@@ -36,6 +36,8 @@ def choose():
         key = ("estate" if name == "Vinhomes Ocean Park" else "vinuni" if "VinUni" in name else "academy" if name == "Học viện Nông nghiệp Việt Nam" else "brick" if "Brighton" in name
                else "vinschool" if "Vinschool" in name else "school" if kind in ("school", "kindergarten") else "industry" if kind == "industrial" else "army" if kind == "military" else None)
         if key: areas.setdefault(key, []).append(shape)
+    # Where the map has a building site, what a machine saw from above are huts.
+    areas["site"] = [shape for _, tags, shape in town.areas(["landuse"]) if tags["landuse"] == "construction"]
     areas = {k: shapely.union_all(v) for k, v in areas.items()}
     for v in areas.values(): shapely.prepare(v)
     lines = {}
@@ -53,11 +55,13 @@ def choose():
         inside = lambda k: k in areas and areas[k].covers(c)
         style = next((s for start, s in NAMED if name.startswith(start)), None)
         if style: pass
+        elif row["id"].startswith("way/81000000000"): style = "terrace white"                 # tools/plots.py numbers its rows so
         elif inside("vinuni"): style = "vinuni"
         elif inside("brick"): style = "brick"
         elif inside("vinschool"): style = "vinschool"
         elif row["use"] == "parking" and area > 1500: style = "garage"
-        elif high > 40: style = "sapphire"
+        elif inside("site") and area < 700 or high > 40 and area < 200: style = "shed"         # the height raster smears a tower over the hut beside it
+        elif high > 40: style = "campus" if inside("army") else "sapphire"
         elif inside("industry") or (row["use"] == "industrial"): style = "hall"
         elif inside("estate") and not inside("army"):
             q = min(lines, key=lambda q: lines[q].distance(c))
@@ -73,8 +77,15 @@ def choose():
         elif area < 26 or high < 3.6: style = "shed"
         else: style = "tube"
         chosen[row["id"]] = style
+        # Storeys are counted in the map, their height was read off the drone picture (research/cameras.json): 3.27 m in Sapphire, 3.5 m in Masteri, and what stands above the last.
+        if style in ("sapphire", "masteri") and row["known"] == "levels":
+            storey, over = (3.27, 3.3) if style == "sapphire" else (3.5, 5.0)
+            chosen[row["id"]] = {"style": style, "height": round(row["height"] / 3.15 * storey + over, 2)}
+        # Two solved pictures of VinUni: building D, 3 storeys in the map and four with its arcade, is 21.4 m high, and the main block of five 22.5 m.
+        if style == "vinuni" and row["known"] == "levels": chosen[row["id"]] = {"style": style, "height": round(row["height"] / 3.15 * 4.7 + 6.6, 2)}
         # The height raster smears towers over what stands at their feet: kiosks and ventilation of 40 m² came out at four storeys.
-        if inside("estate") and row["known"] in ("estimate", "guess"):
+        if style == "shed" and (inside("site") or high > 40): chosen[row["id"]] = {"style": style, "height": 3.0}
+        elif inside("estate") and row["known"] in ("estimate", "guess"):
             limit = 3.4 if style == "shed" else 11.4 if style == "modern" else None
             if limit and high > limit: chosen[row["id"]] = {"style": style, "height": limit}; lowered += 1
         count[style] += 1
@@ -87,10 +98,24 @@ def choose():
         if home: parts.setdefault(home["id"], (home, []))[1].append((ring, p["height"], p["floors"], shape.area))
     for name, (row, some) in parts.items():
         if row["name"] == "Techno Park Tower":
-            chosen[name] = {"style": "techno", "parts": [dict(ring=ring, high=high * row["height"] / 226.0) for ring, high, _, area in some if area > 60]}
-        elif chosen[name] == "vinuni":
-            # Storeys are counted in the map, 4.2 m each is an estimate. A mast of 1 m² ends at 108 m, which the press gives as well.
-            chosen[name] = {"style": "vinuni", "parts": [dict(ring=ring, high=high or floors * 4.2, style="mast" if area < 3 else None) for ring, high, floors, area in some]}
+            # The map's steps end at 226 m where the press gives 186.18, and at 196 m where the solved night picture shows 154: a line through both.
+            def step(ring, high, area):
+                if high < 100: return dict(ring=ring, high=high, style="techno foot")
+                if high == 211 and 200 < area < 290 and min(x for x, _ in ring) > -607: return dict(ring=ring, high=159.0, style="techno bar")      # the lit shaft between the two towers
+                return dict(ring=ring, high=round(154 + (high - 196) * (row["height"] - 154) / 30, 1), style=None if high == 226 else "techno low")
+            # Sheets of fins with strips of light rise from both ends of each front to the middle of the V, and along the avenue: lightaz.com, from the avenue and from the air.
+            fins = lambda a, b, left, right: dict(zip(("from", "to", "high"), (a, b, [left, right])), low=row["foot"] + 7.9, out=0.7, step=1.45, kind="techno fin", palette="techno foot")
+            screens = [fins([-591.7, 660.9], [-559.6, 608.4], 8.5, 25), fins([-654.3, 589.8], [-620.1, 612.1], 8.5, 25), fins([-605.7, 622.9], [-618.8, 644.4], 25, 14), fins([-618.8, 644.4], [-591.7, 660.9], 14, 8.5)]
+            chosen[name] = {"style": "techno", "parts": [step(ring, high, area) for ring, high, _, area in some], "screens": screens}
+        elif (chosen[name] if isinstance(chosen[name], str) else chosen[name]["style"]) == "vinuni":
+            # Storeys are counted in the map, 4.5 m each: the square tower of 13 came out 61 m high and the neck of 16 as 75. A mast of 1 m² ends at 108 m, which the press gives as well.
+            chosen[name] = {"style": "vinuni", "parts": [dict(ring=ring, high=high or floors * 4.5, style="mast" if area < 3 else "vinuni tower" if floors and floors > 5 else None) for ring, high, floors, area in some]}
+    # The map counts the mushroom roof over the mall's entrance as building. On Newone - VinBus 01 it is open below, and Newone's VF 9 pictures were taken there.
+    for row, r in found:
+        if row["name"] == "Vincom Mega Mall Ocean Park":
+            left = r["shape"].difference(shapely.Polygon([(1182, 84), (1203.5, 101), (1210.5, 88.6), (1193, 74.4)]).buffer(0.8, join_style="mitre"))
+            left = max(getattr(left, "geoms", [left]), key=lambda g: g.area)
+            chosen[row["id"]] = {"style": "mall", "parts": [dict(ring=[list(q) for q in left.simplify(0.3).exterior.coords[:-1]], high=row["height"])]}
     count["drawn lower"] = lowered
     return chosen, count
 

@@ -6,5 +6,6 @@ cd "$(dirname "$0")/.."
 : "${PYTHON:=python3}"
 [ -d atum/tools/streets/node_modules ] || npm ci --prefix atum/tools/streets
 "$PYTHON" tools/corrections.py
+"$PYTHON" tools/plots.py
 cd atum
-"$PYTHON" -m tools.streets.build ../sources/ocean-park ../game/data/town ../sources/ocean-park/rules.json ../sources/ocean-park/changes.json
+"$PYTHON" -m tools.streets.build ../build/ocean-park ../game/data/town ../build/ocean-park/rules.json ../build/ocean-park/changes.json

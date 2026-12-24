@@ -8,9 +8,9 @@ cd "$(dirname "$0")/.."
 : "${PYTHON:=python3}" "${GODOT:=godot}"
 step() { echo "== $1"; }
 
-step 'the shared cars'
-for car in model_y volvo_s90 defender_110 wrangler_jk; do
-  [ -f "game/assets/cars/$car/body.glb.bin" ] || "$PYTHON" engine.py add "${ENGINE:?is needed for the shared cars}" "assets/cars/$car"
+step 'the shared cars and scooters'
+for one in cars/model_y cars/volvo_s90 cars/defender_110 cars/wrangler_jk cars/vinfast_vf3 cars/vinfast_vf6 cars/vinfast_vf8 bikes/vinfast_evo200; do
+  [ -f "game/assets/$one/body.glb.bin" ] || "$PYTHON" engine.py add "${ENGINE:?is needed for the shared cars}" "assets/$one"
 done
 
 step 'streets, houses and lanes, from the map and its corrections'

@@ -17,10 +17,11 @@ func run() -> void:
 	var part = scene.parts.driving
 	var driver = scene.ride.driver
 	scene.clock.held = true
-	var good := true
+	# Held by reference: a plain value set in `want` would stay in there.
+	var wrong := []
 	var want := func(ok: bool, what: String) -> void:
 		if not ok:
-			good = false
+			wrong.append(what)
 			print("FAIL ", what)
 	scene.hands = {"move": Vector2.ZERO}
 	part.start()
@@ -63,5 +64,5 @@ func run() -> void:
 	want.call(scene.older().is_empty(), "or nothing")
 	if kept: FileAccess.open(scene.OLD_SAVE, FileAccess.WRITE).store_string(kept)
 	else: DirAccess.remove_absolute(scene.OLD_SAVE)
-	if good: print("CONTINUE OK")
-	quit(0 if good else 1)
+	if wrong.is_empty(): print("CONTINUE OK")
+	quit(0 if wrong.is_empty() else 1)
