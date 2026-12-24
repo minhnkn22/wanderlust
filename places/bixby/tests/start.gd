@@ -66,8 +66,8 @@ func run() -> void:
 		scene.ride = null
 		check(scene.parked.cars.is_empty() or scene.hud.thanks().contains(scene.hud.Fleet.thanks(scene.parked.folders())), "Nobody thanks the makers of the parked cars")
 		scene.ride = ride
+	check(scene.visitors != null and scene.visitors.people.size() == 6, "Not all six visitors stand there")
 	if scene.visitors:
-		check(scene.visitors.people.size() == 6, "%d of the six visitors stand there" % scene.visitors.people.size())
 		var rows: Array = scene.visitors.people.map(func(one): return one.get_instance_shader_parameter("row"))
 		for i in 5: await process_frame
 		for i in rows.size(): check(scene.visitors.people[i].get_instance_shader_parameter("row") != rows[i], "Visitor %d does not move" % i)

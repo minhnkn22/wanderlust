@@ -8,7 +8,7 @@ One row for each source. "Use" is measured, stand-in, estimated or reference onl
 | Hills inland, 10 m | USGS 3DEP, 1/3 arc second | prd-tnm, `USGS_13_n37w122` | current | public domain | measured |
 | Decks, arches, columns and towers of both bridges | USGS laser points, `USGS_LPC_CA_WestCoastElNinoUTM10_2016_LAS_2017` | rockyweb.usgs.gov | 2016 | public domain | measured |
 | Level of the sea | NOAA, tide gauge 9413450 at Monterey | api.tidesandcurrents.noaa.gov, datums | 1983 to 2001 | public domain | measured |
-| Colour of the ground, lines of the roads, places of parked cars and visitors | NAIP, U.S. Department of Agriculture | `sources/aerial.json`, `sources/aerial_fine.json` | 4 June 2024 | public domain | measured |
+| Colour of the ground, lines of the roads, places of parked cars, places of small dark figures taken for visitors | NAIP, U.S. Department of Agriculture | `sources/aerial.json`, `sources/aerial_fine.json` | 4 June 2024 | public domain | measured |
 | Roads, buildings, names | OpenStreetMap contributors | openstreetmap.org | `sources/map/map.osm` | ODbL 1.0, say so in the game | measured |
 | Surfaces | Poly Haven, makers in `game/assets/scans/polyhaven.json` | polyhaven.com | 2026 | CC0 1.0 | stand-in for the real rock, soil and concrete |
 | Railings, ledges, ribs and beams of both bridges, piers at the ends of Rocky Creek Bridge | photographs on Wikimedia Commons, not kept | commons.wikimedia.org, category Bixby Creek Bridge, and the file Rocky-Creek-Bridge-only.jpg | 2026 | reference only | estimated |

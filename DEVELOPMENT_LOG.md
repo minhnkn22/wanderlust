@@ -1,11 +1,15 @@
 # Wanderlust development log
-## Bixby Creek, visitors at the lookout · in progress since 24 December 2026
+## Bixby Creek, visitors at the lookout · 24 December 2026
 
 Branch feat/bixby-people. Six people stand in the big turn-out, where the photograph of 4 June 2024 has small dark figures: one alone, two who talk, three together. They look round, talk and take pictures of the bridge with motions recorded from real people. One cannot walk through them.
 
-Reused: the engine's tool that reads places off a photograph, and Microsoft Rocketbox, which already drives the traffic. New there, on its branch feat/bystanders: people who stand about, bent on the graphics card in one draw each, eight of them ready, and the tool that makes more. Left here: six marks and what each likes to do. Left alone: Malibu, whose beach and pier could take them next.
+Reused: the engine's tool that reads places off a photograph, and Microsoft Rocketbox, which already drives the traffic. New there, in its #42: people who stand about, bent on the graphics card in one draw each, eight of them ready, and the tool that makes more. Left here: six marks and what each likes to do. Left alone: Malibu, whose beach and pier could take them next.
 
 Faults found on the way: a recorded motion that began with the hand 79 degrees off, and black spots in the hair of all drivers seen from behind. Chosen, not measured: who they are, their gaze and what they do.
+
+An independent review found six faults, all mended in the engine and here: hands left their way by up to 22 cm between two frames of a motion, a visitor whose file is missing went unnoticed, and one taken away left something unseen to bump into. The tests now ask for all six. The photograph proves that something stood there, not who.
+
+Checked: the engine's tests and a picture test on the graphics card that the old way of drawing fails, the start and the crossing here, and nine views drawn again. No measurable cost for a frame.
 
 ## Bixby Creek, the cars in the turn-outs · 24 December 2026
 

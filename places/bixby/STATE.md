@@ -1,11 +1,11 @@
 # Where the work stands
 
 - **Works, 24 December 2026:** the coast of Bixby Creek, 4.8 by 4.8 km of surveyed ground at 2 m, 2.9 km of Highway 1, 3.6 km of the old Coast Road, Bixby Creek Bridge and Rocky Creek Bridge, both of 1932, the sea, 22,326 trees and the scrub where a laser saw
-  them, hills out to 24 km, the Model Y, five other makes in the traffic, sound, and 15 parked cars and six visitors where a photograph of 4 June 2024 shows them. The visitors look round, talk and take pictures of the bridge. The highway lies under its real yellow line. [Nine views](docs/views.webp).
+  them, hills out to 24 km, the Model Y, five other makes in the traffic, sound, and 15 parked cars where a photograph of 4 June 2024 shows them, and six visitors where it has small dark figures. The visitors look round, talk and take pictures of the bridge. The highway lies under its real yellow line. [Nine views](docs/views.webp).
 - **Checks:** `tests/start.gd` (every key, saves), `tests/crossing.gd` (over the bridge in 33 s, none of the four wheels more than 0.02 m off the road, the railing holds, one gets out on the bridge and walks under it).
 - **Speed:** `tests/pace.gd` on an M2 with 8 GB at 1280 by 720: 12 to 14 ms a frame, 99 of 100 within 20 to 25 ms, worst 33 to 50 ms, with 26 cars driving and 15 parked. The runs differ by a millisecond or two with the traffic.
 - **Play it in a browser:** https://nms-mac-mini.tail349cbf.ts.net:8449/ on the tailnet, from a copy in `~/Wanderlust-native/play-bixby` on the Mac mini. `update.sh` there takes this folder's newest state.
-- **Engine:** Atum World, branch `feat/bystanders` on top of its pull request 40. `atum.lock.json` names the commit.
+- **Engine:** Atum World `main` since its pull request 42. `atum.lock.json` names the commit.
 
 ## Next
 
