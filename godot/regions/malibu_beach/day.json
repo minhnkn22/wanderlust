@@ -1,0 +1,15 @@
+{
+ "about": "A day on the beach of Malibu by NOAA's aerial photograph from the late summer or autumn of 2010 (plan.json). Places, sizes, colours of what is large enough and who stands are the photograph's. What each small dark spot is, who sits there and what they wear is chosen, by the shares below and a seed.",
+ "marks": "marks.json",
+ "line": "plan.json",
+ "looks": [0.42, 0.91],
+ "sun": [-0.35, 0.94],
+ "sitters": ["chairs/f03", "chairs/f08", "chairs/f17", "chairs/m01", "chairs/m09", "chairs/m16"],
+ "standers": ["lookout/f03", "lookout/f08", "lookout/f12", "lookout/f17", "lookout/m01", "lookout/m06", "lookout/m09", "lookout/m16"],
+ "talkers": ["lookout/f03", "lookout/f08", "lookout/f12", "lookout/m06", "lookout/m09"],
+ "low": {"sitter": 0.42, "chair": 0.08, "box": 0.04, "towel": 0.22, "nothing": 0.24},
+ "cloths": ["1f3f6e", "2c6b8f", "8f2f2a", "2f5d3a", "c9a23a", "3a3c40", "b9552e", "d9d2c0", "4a7f86", "6e2f4a"],
+ "sand": [0.42, 0.36, 0.27],
+ "colours": [{"near": [2753.0, 40.0], "colours": ["c8372d", "e08a2a", "e6c93a", "3f8f4a", "2f6fb0", "5a3f8c", "c8372d", "e6c93a"]}, {"near": [2550.8, 50.2], "colours": ["3f9fc4"]}, {"near": [2552.3, 49.5], "colours": ["cfc07a"]}, {"near": [2553.9, 48.3], "colours": ["b5703e"]}],
+ "seed": 4
+}

@@ -29,7 +29,7 @@ func run():
 	for zone in zones:
 		if zones[zone].is_empty(): continue
 		var seen := 0
-		boulders._dig(scene.scenery, area(zones[zone]))
+		boulders._soil = boulders.Soil.new(scene.scenery, area(zones[zone]))
 		for row in zones[zone]:
 			if spots.has(Vector2(row[0], row[1])):
 				seen += 1
@@ -40,7 +40,7 @@ func run():
 			if zone != "point water": check(bed + row[4] < boulders.SEA + 0.35, "a stone of %s is missing that would show" % zone)
 		print("%s: %d of %d" % [zone, seen, zones[zone].size()])
 	check(rows.size() > 660 and spots.size() == rows.size() and missing < 65, "%d laid, %d missing" % [rows.size(), missing])
-	boulders._dig(scene.scenery, area(rows))
+	boulders._soil = boulders.Soil.new(scene.scenery, area(rows))
 	var lowest := INF
 	var highest := -INF
 	for i in rows.size():

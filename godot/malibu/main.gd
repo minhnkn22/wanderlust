@@ -30,6 +30,8 @@ var boulders := preload("boulders.gd").new()
 var lot
 # Pier benches, lamps and boats. Absent in builds without their data.
 var waterfront
+# Who is on the beach. Absent in builds without their data.
+var beachgoers
 var tracks := preload("sand_tracks.gd").new()
 var last_eye: Vector3
 var panel
@@ -164,6 +166,11 @@ func sync_world(dt,instant):
 		# They lie on the ground that this has just brought.
 		add_child(boulders)
 		boulders.setup(scenery)
+		if ResourceLoader.exists("res://beachgoers.gd") and load("res://beachgoers.gd").available():
+			beachgoers = load("res://beachgoers.gd").new()
+			add_child(beachgoers)
+			beachgoers.setup(scenery, game.road, boulders.solids)
+			game.bystanders = beachgoers
 	apartment.sync(game,dt,cut)
 	last_eye = eye
 	# F commits the destination immediately, but the camera stays at
@@ -184,6 +191,7 @@ func sync_world(dt,instant):
 	forecourt.sync(scenery.night, game.rain, lead.post)
 	boulders.weather(game.rain)
 	lot.sync(eye, game.rain, scenery.night)
+	if beachgoers: beachgoers.sync(0.0 if cut else dt, game, cut)
 	pacific.sound.shelter = game.road.shelter.amount(eye)
 	pacific.sound.cabin = in_cabin
 	pacific.room(in_cabin)

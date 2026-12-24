@@ -1,0 +1,31 @@
+{
+ "about": "2009 - 2011 CA Coastal Conservancy Coastal Lidar Project, orthoimagery: Fugro EarthData for the NOAA Office for Coastal Management, flown between 26 August 2010 and 23 August 2011. No constraints on access or use. 0.3 m a pixel",
+ "photo": [
+  "https://coastalimagery.blob.core.windows.net/digitalcoast/CoastalCA_2009_1168/CoastalCA_2009_m1168_EPSG-3718.vrt"
+ ],
+ "frame": {
+  "at": [
+   -118.497,
+   34.011
+  ],
+  "is": [
+   15000,
+   3000
+  ],
+  "metres": [
+   90600,
+   111100
+  ]
+ },
+ "area": {
+  "at": [
+   0,
+   0
+  ],
+  "size": [
+   1,
+   1
+  ]
+ },
+ "step": 0.3
+}

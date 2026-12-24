@@ -1,5 +1,11 @@
 # Wanderlust · Project state
 
+## A summer's day on Malibu's beach · 24 December 2026
+
+Branch feat/beach-day. The beach had been empty. Now [162 people, their parasols, chairs and towels are where an aerial photograph of 2010 shows them](docs/godot-beach-day.md), and eleven are on the pier. They come and go with the hours and stay away in the rain. The engine's half is Atum World's `people/gathering.gd`, `props/beach.gd`, `tools/measuring/scattered.py` and six people who sit. Malibu takes the engine's present state with it, the first time since the road to Bixby Creek was built.
+
+Next: people who walk along the water, once Atum World's #24 is there, their voices, and the lifeguard tower, the attendant's kiosk and the bins on the pier, which the same photographs show.
+
 ## The road from Bixby Creek to Malibu · 24 December 2026
 
 Highway 1 goes on south from Bixby Creek past Point Sur to Andrew Molera State Park, driven without a stop, by hand or by the car itself. The owner asked for the road between the two places. It is 476 km, cut into some 100 [stretches](places/bixby/README.md#a-road-of-stretches), and

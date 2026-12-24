@@ -30,6 +30,31 @@ driver.position = eyes    # the origin is between the eyes, -Z is ahead
 driver.look(0.4)          # radians to the left
 ```
 
+## Standing about
+
+`standing.gd` draws somebody who looks round, talks or takes a picture as a real person did when it was recorded: one mesh, one draw, bent on the graphics card. `visitors.gd` puts several on
+the ground, solid for who walks. Ten are ready in [assets/people/lookout](../../../assets/people/lookout). They hold up from three metres on. Between this and the player's own company
+lies whoever is seen close: use the skinned character above for that.
+
+```gdscript
+visitors.set_down(rows, "res://assets/people/lookout", town.footing)     # [{"at": [x, z], "yaw": 0, "who": "f17", "habits": {"look": 2, "picture": 1}}, ...]
+visitors.step(delta, camera_position)
+```
+
+Six who sit are in [assets/people/chairs](../../../assets/people/chairs): `visitors.gd` takes them too. Their hips are over the origin and their seat is 0.46 m high.
+
+## A place that fills and empties
+
+`gathering.gd` holds the people of a beach, a park or a market together with what they bring. When it is full, most are there, in the evening and in the rain nobody. They come and go only where the
+camera does not look, in groups that belong together, so nobody sits on a chair that has gone. What stands there is solid, and gone as well.
+
+```gdscript
+gathering.set_down(plan, "res://assets/people", town.footing)     # tools/people/gathering.py makes a plan of what an aerial photograph shows
+gathering.step(delta, camera, Gathering.full(hour, rain))
+```
+
+Malibu's beach with 170 people, 32 parasols and 280 other things costs 0.4 to 1.6 ms a frame on an M2 and 0.2 ms of a processor, and takes 0.9 s to set down.
+
 ## Steps
 
 1. **Maps, once per character.** `tools/person_maps.py SPEC SOURCE OUT` tells
@@ -82,7 +107,8 @@ bake wear the garment, set the others’ body material `tuck` to zero.
 
 `tests/anka_people.gd` (headless) checks shade and curvature against known
 shapes and cuts one garment to two bodies in different frames and units.
-`tests/person_maps.py` checks the maps on a drawn atlas.
+`tests/person_maps.py` checks the maps on a drawn atlas. `tests/stand_person.py` and `tests/anka_visitors.gd` check who stands about, and `tests/anka_visitors_views.gd`, which needs a GPU, that nobody leaves their way
+between two recorded frames.
 `tests/anka_people_views.gd` needs a GPU: skin returns what paint does, the
 edge of the light is red, hair shines across its strands, and a card looks
 the same from behind.

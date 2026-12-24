@@ -173,6 +173,13 @@ for (const [from, to] of [
 }
 // The car park beside the pier, by godot/regions/malibu_lot.
 copyFileSync('godot/regions/malibu_lot/lot.json', join(data, 'lot.json'))
+// Who is on the beach and the pier, by godot/regions/malibu_beach, and the people themselves.
+for (const file of ['gathering.json', 'pier.json']) copyFileSync('godot/regions/malibu_beach/' + file, join(data, file))
+const crowd = ['gathering.json', 'pier.json'].flatMap((file) => JSON.parse(readFileSync('godot/regions/malibu_beach/' + file)).people.map((row) => row.who))
+for (const who of new Set(crowd)) {
+  mkdirSync(join(data, 'people', who), { recursive: true })
+  for (const file of readdirSync(join('godot/bystanders', who))) copyFileSync(join('godot/bystanders', who, file), join(data, 'people', who, file))
+}
 // Far copies of the cars that stand there.
 for (const car of new Set(JSON.parse(readFileSync('godot/regions/malibu_traffic.json')).cars.map((row) => row.car)))
   copyFileSync(join('godot/vehicles', car, 'far.glb.bin'), join(data, 'cars', car, 'far.glb.bin'))
@@ -234,6 +241,8 @@ const notices = [
   'DATA.md',
   ...[...new Set(roadCars)].map((car) => `godot/vehicles/${car}/CREDITS.md`),
   'godot/drivers/CREDITS.md',
+  'godot/bystanders/lookout/CREDITS.md',
+  'godot/bystanders/chairs/CREDITS.md',
   ...[...fixtures, 'boulders', 'sand', 'beach_plants'].map((kind) => `godot/fixtures/${kind}/CREDITS.md`),
   'godot/malibu/addons/anka_world/LICENSE',
   'src/assets/rocketbox/LICENSE.md',
