@@ -13,7 +13,8 @@ const LOOKS := {
 }
 # The photograph shows how far these stand out of the water. The survey measured the others from the ground beside them.
 const FROM_WATER := ["point water"]
-var _soil: Array = []
+const Soil := preload("soil.gd")
+var _soil: Soil
 
 
 func setup(scenery) -> void:
@@ -23,7 +24,7 @@ func setup(scenery) -> void:
 		if rows[zone].is_empty(): continue
 		var area := Rect2(rows[zone][0][0], rows[zone][0][1], 0, 0)
 		for row in rows[zone]: area = area.expand(Vector2(row[0], row[1]))
-		_dig(scenery, area.grow(4.0))
+		_soil = Soil.new(scenery, area.grow(4.0))
 		if zone in FROM_WATER:
 			for row in rows[zone]: row[4] += maxf(0.0, SEA - ground(row[0], row[1]))
 		var first := laid.size()
@@ -32,31 +33,11 @@ func setup(scenery) -> void:
 		# A bank hides the ground under it. Single stones shade it.
 		if zone == "pier bank" or scenery.landscape == null: continue
 		for i in range(first, laid.size()): scenery.landscape.add_mesh(mesh(laid[i][1]), laid[i][0], scenery.landscape.OBJECT)
-	_soil.clear()
+	_soil = null
 	if scenery.landscape:
 		for mat in materials: scenery.landscape.bind(mat)
 
 
-# The drawn ground of an area, to find heights on.
-func _dig(scenery, area: Rect2) -> void:
-	_soil.clear()
-	for tile in scenery.all_sections.values():
-		for node: MeshInstance3D in tile.find_children("*", "MeshInstance3D", true, false):
-			var mat := node.mesh.surface_get_material(0) if node.mesh else null
-			if mat == null or scenery.world.specs.get(mat.resource_name, {}).get("kind") != "terrain": continue
-			var at := node.transform
-			var up := node.get_parent()
-			while up != tile:
-				at = up.transform * at
-				up = up.get_parent()
-			var box: AABB = tile.transform * at * node.mesh.get_aabb()
-			if area.intersects(Rect2(box.position.x, box.position.z, box.size.x, box.size.z)):
-				_soil.append([node.mesh.generate_triangle_mesh(), (tile.transform * at).affine_inverse()])
-
-
 func ground(x: float, z: float) -> float:
-	var top := -100.0
-	for soil in _soil:
-		var hit: Dictionary = soil[0].intersect_ray(soil[1] * Vector3(x, 60, z), soil[1].basis * Vector3.DOWN)
-		if hit: top = maxf(top, (soil[1].affine_inverse() * hit.position).y)
-	return top
+	var y := _soil.height(x, z)
+	return -100.0 if is_nan(y) else y

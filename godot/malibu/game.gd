@@ -150,7 +150,16 @@ var camera_ground := NAN
 var freeze_clock := false
 const SPACE_RADIUS := .63
 
+# Those on the beach, who only stand and sit there: beachgoers.gd.
+var bystanders
+
+func free_seat(p: Vector3) -> Dictionary:
+	var seat: Dictionary = road.seat_at(p)
+	return {} if bystanders and seat and bystanders.taken(seat.at) else seat
+
+
 func clear_people(p: Vector3) -> bool:
+	if bystanders and bystanders.blocked(p, SPACE_RADIUS, feet): return false
 	for node in residents:
 		if not is_instance_valid(node): continue
 		var pos := node.global_position
@@ -520,7 +529,7 @@ func interaction() -> String:
 			return item
 	if feet.distance_to(Road.local_point(road.shop, route.shop.wc)) < 0.95:
 		return "wc"
-	if not road.seat_at(feet).is_empty():
+	if not free_seat(feet).is_empty():
 		return "sit"
 	return ""
 
@@ -548,7 +557,7 @@ func offers() -> Array:
 			elif id == "counter" and sips: continue
 			if id == "pump" and charging: name = "unplug"
 			_offer(found, now, name, road.shop * Vector3(at[0] + back, spots[id], at[1]))
-	var seat := road.seat_at(feet)
+	var seat := free_seat(feet)
 	if seat: _offer(found, now, "sit", seat.at + Vector3.UP * 0.75)
 	return found
 
@@ -612,7 +621,7 @@ func interact():
 		comfort = 100
 		hour = fposmod(hour + 0.08, 24)
 	elif choice == "sit":
-		sit(road.seat_at(feet))
+		sit(free_seat(feet))
 	elif choice == "stand":
 		var spot := beside(stand_at)
 		if clear_foot(spot):
