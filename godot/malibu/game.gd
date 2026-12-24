@@ -248,7 +248,7 @@ func preset(index: int):
 	road.home.shades = false
 	if index == 6: stop = route.destinations[road.home.site.parking]
 	station = stop.s if index != 3 else (shop.s + pier.s) * 0.5
-	car.transform = road.pose(station, stop.x if index != 3 else route.mainLane)
+	car.transform = road.pose(station, road.bay(stop, 1) if index != 3 else route.mainLane)
 	speed = 0
 	gear = "P"
 	steer = 0
@@ -312,7 +312,7 @@ func preset(index: int):
 		pitch = -0.11
 		facing = yaw
 	elif index == 6:
-		car.transform = road.pose(station,-stop.x,-1)
+		car.transform = road.pose(station,road.bay(stop,-1),-1)
 		heading = car.rotation.y
 		feet = road.home.frame * Vector3(1.65,0,-.25)
 		yaw = road.home.angle
@@ -744,7 +744,7 @@ func pilot():
 	thrust = 0
 	yaw_rate = 0
 	rejoining = (
-		absf((car.position * road.frame(station)).x) > 5.6
+		absf((car.position * road.frame(station)).x) > route.mainLane + 1.23
 		or cos(car.rotation.y - road.frame(station).basis.get_euler().y) * direction < 0.6
 	)
 	assist = true
@@ -806,8 +806,7 @@ func drive(dt: float, pedal: float, turn: float, hand: bool, cap: float):
 	car.position.y = road.car_y(car.position)
 	station = road.project(car.position, station)
 	if assist and (route.destinations[destination].s - station) * direction < 0.55:
-		var bay: float = route.destinations[destination].x
-		if absf(bay) <= route.mainLane: bay = route.mainLane * direction
+		var bay: float = Road.bay(route.destinations[destination], direction)
 		if absf((car.position * road.frame(station)).x - bay) > 2.0:
 			# Level with the stop but still elsewhere on the road. Come at it again.
 			recovery.rescue(self)

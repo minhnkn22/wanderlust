@@ -1,7 +1,7 @@
 {
   "version": 1,
   "repository": "https://github.com/anka-ventures-labs/atum-world",
-  "commit": "92c4fc0099632a61b59db3fa5bf4a1806d3fc808",
+  "commit": "b76a684d5c1ecd10b0670b66923c3fd92a929eb8",
   "files": {
     "LICENSE": "693b30ae48cc496bb0aad257c682c837f78240f8cc145eae2d40f2b8d759d7a2",
     "architecture/README.md": "2d593d3f0dc3b3b43c9274bbcc13c77003d8f347d41879d0df9d75fdd6cc0a5a",
@@ -167,7 +167,7 @@
     "streets/lot.gd": "4abddc4f58bf21216f472edfcf4ad4fea6c68890ce63c0d3fe2c93a76fd6f230",
     "streets/lot.gdshader": "49b3811168a4742708c91b6b24446069a165e887216739aee7ae5dd61b941a6b",
     "streets/lot.gdshaderinc": "e494aab0057d4caffcabc34eda14bc4ec76be489f93ac362ec286e6a2fc2705e",
-    "streets/lot_cars.gd": "0185b25b522ac97a9f94b4e47f4083fa99600fe219979a14683e4c7d222adbc6",
+    "streets/lot_cars.gd": "965cb77ef980831afd9c4107ebe94f0571ff2fab7dc8acbdb53cc0c49ed8ad55",
     "streets/lot_paint.gdshader": "9b3c437a11940af52416b7dafd478a6030fb5dfd1ae04d123427321117db276e",
     "streets/network.gd": "7d64e99802bab837dc5237de9ee8d10eca9f25350914316a7f9ce8040a84f30c",
     "streets/ride.gd": "8bce80be3d39158f98222fae8172944e20806cd196a1336995ca7dcf56329380",
@@ -192,7 +192,7 @@
     "vehicles/car.gd": "087991aaa442dc793b4576eb6955a1efb71b68b198c476815a15ac3915fcc520",
     "vehicles/chassis.gd": "73998947582ca84c52be6e7ad0547f5a05141a66040a759057d8f5d81b76c9ae",
     "vehicles/contact.gd": "dedf94e21855afac08627052a7eccacfb4a7151f5ca9f974150b5534adfec4b6",
-    "vehicles/distant.gd": "6371f2c68ce5c676534010fee0db911cb21db83e43245cc7dbf9dd3dd1db459f",
+    "vehicles/distant.gd": "a74ce960a085025147812da9eb05aee2a66779972506b10037ea4745742ca3f2",
     "vehicles/distant.gdshader": "06f79435141f16507a9041c0c2d65a2ef068c6a496e28682b34b71ea837a2176",
     "vehicles/distant_plate.gdshader": "90f7b757af6d849624a122776de3f81f403d955be0d57320b6f916b8d428df81",
     "vehicles/drive.gd": "1c24c74fa7a7dbe768099e24890d9d3e58880253dbc8dbd0b6d38c2ae8a61797",

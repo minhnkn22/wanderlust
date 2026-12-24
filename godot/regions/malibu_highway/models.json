@@ -1,0 +1,11 @@
+{
+  "about": "Who stands along the kerb. The photograph tells a car's length and colour, not its make: the nearest in length of the models there are. `share` is how common, a choice.",
+  "cars": [
+    { "car": "model_y", "long": 4.81, "share": 95 },
+    { "car": "volvo_s90", "long": 5.0, "share": 95 },
+    { "car": "defender_110", "long": 4.55, "share": 45 },
+    { "car": "wrangler_jk", "long": 4.06, "share": 40 },
+    { "car": "porsche_930", "long": 4.29, "share": 18 },
+    { "car": "vw_t1", "long": 4.22, "share": 14 }
+  ]
+}

@@ -28,6 +28,7 @@ var apartment := preload("home_view.gd").new()
 var forecourt := preload("forecourt.gd").new()
 var boulders := preload("boulders.gd").new()
 var lot
+var kerbside
 # Pier benches, lamps and boats. Absent in builds without their data.
 var waterfront
 # Who is on the beach. Absent in builds without their data.
@@ -124,6 +125,10 @@ func _ready():
 	lot = game.road.lot
 	lot.reparent(self)
 	lot.setup(scenery, kinds, plates)
+	kerbside = game.road.kerbside
+	kerbside.reach = 520.0
+	add_child(kerbside)
+	kerbside.draw(plates)
 	game.resumed.connect(road_cars.settle)
 	game.hud.thanks.text = "Cars on the road: %s. Links and all other credits are in NOTICES.txt, which came with the game" % road_cars.credits(false).replace("\n", "  ·  ")
 	if ResourceLoader.exists("res://people.gd"):
@@ -191,6 +196,7 @@ func sync_world(dt,instant):
 	forecourt.sync(scenery.night, game.rain, lead.post)
 	boulders.weather(game.rain)
 	lot.sync(eye, game.rain, scenery.night)
+	kerbside.sync(eye)
 	if beachgoers: beachgoers.sync(0.0 if cut else dt, game, cut)
 	pacific.sound.shelter = game.road.shelter.amount(eye)
 	pacific.sound.cabin = in_cabin

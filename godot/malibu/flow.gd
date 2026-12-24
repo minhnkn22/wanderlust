@@ -341,7 +341,7 @@ func update_driver(g):
 	# the current stream. Switch streams only when the turn actually begins.
 	var preparing: bool = (
 		g.assist and g.rejoining and not g.turn_side and cos(yaw) * dir < -0.6
-		and -x * dir > 0 and -x * dir < 5.6
+		and -x * dir > 0 and -x * dir < g.route.mainLane + 1.23
 	)
 	if preparing:
 		dir = -dir
@@ -369,7 +369,7 @@ func update_driver(g):
 	driver.crossing = g.assist and (g.rejoining or remain < 48)
 	# Across the road or on the shoulder at its stop: out of its lane's queue.
 	driver.off = g.assist and not preparing and not g.rejoining and remain < 48 and (x * dir > g.route.mainLane + 1.6 or x * dir < 0)
-	driver.bay = g.assist and not preparing and dest.x * dir < -g.route.mainLane and remain < 105
+	driver.bay = g.assist and not preparing and g.road.bay(dest, dir) * dir < -g.route.mainLane and remain < 105
 	driver.narrow = g.road.limit(g.station, dir, g.rain) < 17
 	driver.hold = must_wait(g, x, yaw)
 

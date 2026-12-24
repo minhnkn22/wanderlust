@@ -33,7 +33,7 @@ static func apply(actor: Dictionary,game,legs: Array,dt: float):
 	var road=game.road
 	var s: float=game.foot_s
 	var lateral:float=absf((game.feet*road.frame(s)).x)
-	if lateral<5.95 or lateral>9.45 or road.on_deck(game.feet):
+	if lateral<road.kerb-.35 or lateral>road.kerb+3.15 or road.on_deck(game.feet):
 		actor.erase("supports")
 		return
 	var rig:Skeleton3D=actor.face.rig

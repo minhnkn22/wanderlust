@@ -1,0 +1,13 @@
+{
+  "about": "Pacific Coast Highway through Malibu as it is: two lanes each way, a lane between them to turn left from, and room to park at either kerb. Metres from the middle, the same on both sides, read off NOAA's photograph of 2010 (plan.json) with tools/measuring/kerbside.py. The browser game draws it half as wide.",
+  "kerb": 12.5,
+  "edge": 9.3,
+  "main": 7.3,
+  "dash": 5.4,
+  "passing": 3.5,
+  "turn": 1.75,
+  "parked": 11.2,
+  "pavement": 2.75,
+  "deep": 17.5,
+  "own": [[-29, 29, "inland", 15444, "The forecourt, which is not there in reality"], [-26, 26, "sea", 15339, "Where one stops for the dunes"], [-26, 26, "inland", 15339, "The same"], [-34, 34, "sea", 17698, "Where one stops for the pier"], [-28, 28, "sea", 17965, "Where one stops for Surfrider Beach"], [-28, 28, "inland", 17965, "The same"]]
+}

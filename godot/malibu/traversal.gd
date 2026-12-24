@@ -47,7 +47,7 @@ func plan(g, direction: Vector3, running: bool) -> bool:
 			var s: float=road.project(at,g.foot_s)
 			var across:=axis.dot(road.frame(s).basis.x)
 			if absf(across)<.55: return false
-			var dist: float=(-road.RAIL_OFFSET-(at*road.frame(s)).x)/across
+			var dist: float=(-road.rail-(at*road.frame(s)).x)/across
 			if dist<=0. or dist>reach: return false
 			var rail:=at+axis*dist
 			if not road.rail_at(rail,s): return false

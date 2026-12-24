@@ -112,13 +112,12 @@ static func cruise(g, dt: float, traffic_cap: float) -> Transform3D:
 	var driver: Dictionary = g.flow.driver
 	var inner: float = g.route.passingLane + 0.19 * clampf((16 - cap) / 9, 0, 1)
 	var lane: float = dir * (g.route.mainLane if driver.preparing else maxf(driver.lane * dir, inner))
-	var pullout: bool = absf(dest.x) > g.route.mainLane
-	var goal := lerpf(lane, dest.x, 1 - smoothstep(5, 31, remain)) if pullout else lane
-	if pullout and dest.has("approach") and dir == dest.approach.direction:
-		var path: Dictionary = dest.approach
-		var entry: float = dest.x + path.offset * smoothstep(0., path.settle, remain)
-		goal = lerpf(entry, lane, smoothstep(path.align, path.begin, remain))
-	if g.rejoining and (remain < 31 or (absf(goal - lateral) < 0.35 and absf(error) < 0.12)):
+	var bay: float = road.bay(dest, dir)
+	var pullout: bool = absf(bay) > g.route.mainLane
+	# The further across, the earlier it begins.
+	var begin: float = 5.0 + maxf(26.0, absf(bay - lane) * 2.1)
+	var goal := lerpf(lane, bay, 1 - smoothstep(5, begin, remain)) if pullout else lane
+	if g.rejoining and (remain < begin or (absf(goal - lateral) < 0.35 and absf(error) < 0.12)):
 		g.rejoining = false
 	var turn := absf(error) > 1.18
 	if not turn and g.turn_side:
@@ -130,7 +129,7 @@ static func cruise(g, dt: float, traffic_cap: float) -> Transform3D:
 		cap = minf(cap, 4.4)
 	elif g.rejoining:
 		cap = minf(cap, 6.4)
-	elif pullout and (dest.x < 0 or dir < 0) and remain < 31:
+	elif pullout and (bay * dir < 0 or absf(bay) > g.route.mainLane + 5.0) and remain < begin:
 		cap = minf(cap, 5.8)
 	var hold: bool = driver.get("hold", false)
 	if hold: cap = 0.0

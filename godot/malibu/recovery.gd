@@ -18,7 +18,7 @@ const YIELDED := 20.0
 const GIVE_UP := 13.0
 const SEARCH_USEC := 2500
 # Metres the self-driving car needs before its stop to come out of the lane.
-const APPROACH := 60.0
+const APPROACH := 75.0
 
 var veil := 0.0
 var closing := false
@@ -75,7 +75,7 @@ func begin(g, pass_by := false):
 	g.speed = 0.0
 	g.slide_reset()
 	var lane: Transform3D = g.road.pose(g.station, g.direction * (g.route.passingLane if around else g.route.mainLane), g.direction)
-	# Flow holds two cars apart from 2.39 m between them, and the lanes lie 2.81 m apart. Any further off, and it waits beside the car that it wanted to pass.
+	# Flow holds two cars apart from 2.39 m between them, and the lanes lie 3.8 m apart. Any further off, and it waits beside the car that it wanted to pass.
 	back.start(g.car.transform, lane, 0.4 if around else 1.3,
 		func(p): return g.road.body_clear(p, g.station, g.car.transform),
 		func(p): return Flow.taken(g, p))
