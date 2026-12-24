@@ -2,6 +2,7 @@
 # Ocean Park on this computer, from hanoi/:
 #   sh tools/try.sh            plays it, middle quality. `sh tools/try.sh full` and `sh tools/try.sh cheap` are the other two
 #   sh tools/try.sh numbers    measures the showcase drive in middle quality, about two minutes, into numbers.txt. `numbers full` and `numbers cheap` do the others
+#   sh tools/try.sh browser    plays it here and shows it in a browser elsewhere, on your own Tailscale network: phone, tablet, laptop. One plays, others watch. Ctrl+C ends it
 # The first time it makes the place, which takes about ten minutes, and again after `git pull` brought something new to make it from. It fetches the version of Atum World that it needs by itself, into build/.
 set -eu
 cd "$(dirname "$0")/.."
@@ -54,6 +55,20 @@ case "${1:-middle}" in
   numbers)
     level=${2:-middle}; [ "$level" = full ] && level="" || level="--$level"
     "$GODOT" --path game --resolution 1920x1080 --script "$PWD/tools/numbers.gd" -- $level;;
+  browser)
+    command -v node >/dev/null || { echo "Node is missing: brew install node"; exit 1; }
+    command -v ffmpeg >/dev/null || { echo "ffmpeg is missing: brew install ffmpeg"; exit 1; }
+    # What this computer is called on the Tailscale network, unless it is said: `browser NAME`.
+    net=$(command -v tailscale || echo /Applications/Tailscale.app/Contents/MacOS/Tailscale)
+    name=${2:-$("$net" status --json 2>/dev/null | node -e 'let t="";process.stdin.on("data",d=>t+=d).on("end",()=>{try{console.log(JSON.parse(t).Self.DNSName.replace(/\.$/,""))}catch{}})')}
+    port=${PORT:-8030}
+    echo "On this computer: http://localhost:$port"
+    if [ -n "$name" ]; then
+      echo "On your other devices: https://$name:8460"
+      echo "Once, in another window, so that they get there: tailscale serve --bg --https=8460 http://127.0.0.1:$port"
+    else echo "For other devices this computer has to be on Tailscale"; fi
+    exec node atum/tools/play/stream/serve.mjs game --port "$port" --host "$name" --name "Ocean Park" --share 75 --idle 90 --home build/browser \
+      --touch "F:In / out,G:Drive for me,T:Where to,C:Camera,L:Later,Space:Brake,Tab:Hide text" -- --middle;;
   full) "$GODOT" --path game;;
   *) "$GODOT" --path game -- "--${1:-middle}";;
 esac

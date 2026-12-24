@@ -166,6 +166,17 @@ Checked by `npm run lab:phone` in an emulated phone held sideways and upright: d
 
 Local to the browser game: it is a page, and the native game has no phone build. A second game in a browser would be the reason to share it.
 
+## Ocean Park beside the mall's photograph, and in a browser · 24 December 2026
+
+[Hanoi](hanoi/STATE.md) stands on Atum World a0fe3fe. All seven checks pass on the committed state. Still nothing from a real graphics card.
+
+- Fan palms whose leaves part, 8.7 m tall as the photograph has them, slabs of flamed granite, and balconies across the whole bay. That a rail runs on behind the palms is a guess.
+- White walls under a closed sky stand 2.5 times above the road, 2.8 in five photographs and 1.9 before. Godot's quick way of gathering the sky was at fault, not paint or ground. Windows by day are still four times too light, and the shadow below a car nearly three times.
+- Paint mirrored what lay in the card's memory for the first seven frames after a start, black or glowing. It mirrors the sky until its picture is whole.
+- Six bus stops could not be reached because our own parked cars stood some centimetres into the lane. All 39 can be now.
+- A start without any shader in the cache came up here, on a software renderer, with 16 workers. Another place had stood still in such a start.
+- `sh tools/try.sh browser` plays it on this computer and shows it in a browser elsewhere, over Tailscale, as Malibu's native build does.
+
 ## Ocean Park with paint that mirrors its street · 24 December 2026
 
 [Hanoi](hanoi/STATE.md) stands on Atum World 5b42600. All seven checks pass on the committed state. Still nothing from a real graphics card.
