@@ -237,6 +237,11 @@ func beach_y(s: float, lateral: float) -> float:
 		return lerpf(lerpf(a,b,v-col),lerpf(c,d,v-col),u-row)*0.001
 	return INF
 
+# How high the sand lies that one sees there. INF on the road, which has covered some of it.
+func bare_sand(s: float, lateral: float) -> float:
+	return beach_y(s, lateral) if lateral < -kerb else INF
+
+
 func rail_at(p: Vector3,hint: float) -> bool:
 	var s:=project(p,hint)
 	return absf((p*frame(s)).x+rail)<.14 and bool(data.samples[floori(s-data.start)][5]) and not on_deck(p)
@@ -261,10 +266,10 @@ func blocked(p: Vector3, r: float, hint := 0.0, over_rail := false, previous := 
 	if (s <= data.start and local.z > 0) or (s >= data.end and local.z < 0):
 		return true
 	var x := local.x
+	if kerbside and kerbside.blocked(p, r, previous): return true
 	if lot and x < 0.0 and lot.near(p, r):
 		var may: int = lot.allows(p, r, t, previous)
 		if may != lot.UNKNOWN: return may == lot.CLOSED
-	if kerbside and kerbside.blocked(p, r, previous): return true
 	var forecourt := absf(s - shop_s) < 18
 	var pier := absf(s - pier_s) < 24
 	if x < -rail - r and pier and local.x > -kerb - 3.0:

@@ -442,7 +442,8 @@ func update(g, dt: float) -> float:
 			if not player:
 				advance(g, a, before, dt)
 				a.still = a.still + dt if a.v < 0.1 else 0.0
-				if a.still > LOST and absf(a.s - g.station) > OUT_OF_SIGHT: dismiss(g, a)
+				# Out of the sight of whoever plays, who may have left the car a long way behind.
+				if a.still > LOST and absf(a.s - g.station) > OUT_OF_SIGHT and (g.driving or absf(a.s - g.foot_s) > OUT_OF_SIGHT): dismiss(g, a)
 	return driver.cap if g.assist else INF
 
 

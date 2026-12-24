@@ -10,7 +10,7 @@ import { along } from '../src/drivePath.js'
 export const plan = JSON.parse(readFileSync(new URL('./regions/malibu_highway/road.json', import.meta.url)))
 export const markings = JSON.parse(readFileSync(new URL('./regions/malibu_highway/markings.json', import.meta.url)))
 // What the browser has: its kerb, the back of its pavement, its rail.
-const OLD = { kerb: 6.3, walk: 9.05, rail: [6.4, 7.05] }
+const OLD = plan.before
 export const out = plan.kerb - OLD.kerb
 
 const COUNT = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }
@@ -175,7 +175,7 @@ export function widen(data, route) {
     const dx = x - pier.origin[0], dz = z - pier.origin[2], c = Math.cos(pier.yaw), s = Math.sin(pier.yaw)
     return dx * s + dz * c > -7.5 && Math.abs(dx * c - dz * s) < 19.2
   }
-  const count = { moved: 0, rails: 0, covered: 0, stripes: 0, ground: 0, trodden: 0, plain: 0 }
+  const count = { moved: 0, rails: 0, covered: 0, stripes: 0, ground: 0, trodden: 0, plain: 0, crossing: 0 }
   const stands = parked().map((car) => place(...car.at))
   for (const file of readdirSync(data).filter((name) => /^(r\d+|-?\d+_-?\d+)\.glb\.bin$/.test(name))) {
     const glb = open(join(data, file))
@@ -250,6 +250,13 @@ export function widen(data, route) {
     const posts = pieces.filter((p) => !station(p) && p.low[1] < 1 && p.high[1] - p.low[1] > 2.3 && p.high[0] - p.low[0] < 1.3 && p.high[2] - p.low[2] < 1.3 && Math.abs(p.u) > 5 && Math.abs(p.u) < plan.deep && !built(p.middle[0], p.middle[2], 0.4))
     for (const piece of pieces) {
       const [x, , z] = piece.middle
+      // The browser's crossing is made of slabs, not of paint. The real one is painted with the rest.
+      if (Math.abs(piece.s - route.posts[0].station) < 1 && Math.abs(piece.u) < OLD.kerb && piece.low[1] > 0 && piece.high[1] < 0.08 && Math.abs(Math.hypot(piece.high[0] - piece.low[0], piece.high[2] - piece.low[2]) - 3.8) < 0.6) {
+        piece.gone = true
+        piece.more = 0
+        count.crossing++
+        continue
+      }
       if (station(piece)) {
         piece.more = out
         continue
@@ -332,6 +339,7 @@ export function widen(data, route) {
   world.widened = true
   writeFileSync(file, JSON.stringify(world))
   console.log('Highway', plan.kerb * 2, 'm wide', JSON.stringify(count))
+  assert.equal(count.crossing, 15, 'The crossing at the pier has other stripes')
   assert(count.rails > 400 && count.ground > 20 && count.moved > 5000, 'The baked roadside changed')
 }
 
@@ -447,8 +455,10 @@ export function parked() {
   const rows = JSON.parse(readFileSync(new URL('parked.json', region)))
   const { cars } = JSON.parse(readFileSync(new URL('models.json', region)))
   const taken = {}
+  // Along the road, whatever order they come in, and each known by where it stood.
   const stand = rows
-    .map((row, i) => ({ s: markings.first + row.s, side: row.side === 'left' ? 'sea' : 'inland', long: row.long, turn: row.turn, colour: row.colour, seed: i }))
+    .map((row) => ({ s: markings.first + row.s, side: row.side === 'left' ? 'sea' : 'inland', long: row.long, turn: row.turn, colour: row.colour, seed: 2 * Math.round(10 * row.s) + (row.side === 'left' ? 1 : 0) }))
+    .sort((a, b) => a.seed - b.seed)
     .filter((row) => !plan.own.some(([a, b, side, at]) => side === row.side && row.s > at + a && row.s < at + b))
     .map((row) => {
       // The model nearest in length of those that are not used up.

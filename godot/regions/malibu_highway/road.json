@@ -9,5 +9,6 @@
   "parked": 11.2,
   "pavement": 2.75,
   "deep": 17.5,
+  "before": { "about": "The browser game's road, which older trips were saved on", "kerb": 6.3, "walk": 9.05, "rail": [6.4, 7.05], "main": 4.37, "passing": 1.56, "deep": 17.5 },
   "own": [[-29, 29, "inland", 15444, "The forecourt, which is not there in reality"], [-26, 26, "sea", 15339, "Where one stops for the dunes"], [-26, 26, "inland", 15339, "The same"], [-34, 34, "sea", 17698, "Where one stops for the pier"], [-28, 28, "sea", 17965, "Where one stops for Surfrider Beach"], [-28, 28, "inland", 17965, "The same"]]
 }

@@ -218,6 +218,7 @@ func relocate(g):
 
 # On foot: beside the car's door, or the nearest open floor around it.
 func stand(g):
+	if not door_open(g, g.car.transform): park(g)
 	var spot := Road.local_point(g.car.transform, g.route.vehicle.landing)
 	g.foot_s = g.station
 	spot.y = g.road.floor_y(spot, g.station)
@@ -227,3 +228,51 @@ func stand(g):
 		spot = Road.local_point(g.car.transform, g.route.vehicle.landing) + Vector3(ring, 0, 0).rotated(Vector3.UP, i * TAU / 24)
 		spot.y = g.road.floor_y(spot, g.station)
 	g.place_feet(spot)
+
+
+# A trip from another road: the car where it can stand and be got into, and the player on open ground.
+func settle(g):
+	var body: Transform3D = g.car.transform
+	if not g.road.body_clear(body, g.station) or Flow.taken(g, body) or not (g.driving or door_open(g, body)): park(g)
+	if g.driving or g.seated: return
+	if g.traversal.roof:
+		g.feet = g.car.transform * (body.affine_inverse() * g.feet)
+		g.foot_s = g.station
+		return
+	g.feet = g.beside(g.feet)
+	g.foot_s = g.road.project(g.feet, g.foot_s)
+	if not g.clear_foot(g.feet): stand(g)
+	else: g.feet.y = g.road.floor_y(g.feet, g.foot_s) + g.lift
+
+
+# Whether one comes to the driver's door from either end of the car, or straight at it.
+static func door_open(g, body: Transform3D) -> bool:
+	var free := func(p: Vector3) -> bool: return not g.road.blocked(p, g.WALKER, g.station)
+	for at in [Vector2(g.board_clip.enter.from[0], g.board_clip.enter.from[1]), Vector2(g.route.vehicle.landing[0], g.route.vehicle.landing[1])]:
+		for from in [Vector2(-1.54, 2.88), Vector2(-1.54, -2.88), Vector2(-3.0, at.y)]:
+			if range(17).all(func(i):
+				var p: Vector2 = at.lerp(from, i / 16.0)
+				return free.call(body * Vector3(p.x, 0, p.y))): return true
+	return false
+
+
+# Somebody else stands so close that nobody gets in, or right there. The nearest place at a kerb where one does, or the lane.
+func park(g):
+	var line: Transform3D = g.road.frame(g.station)
+	var side := 1.0 if (g.car.position * line).x > 0 else -1.0
+	var dir := 1 if (-g.car.basis.z).dot(-line.basis.z) > 0 else -1
+	for i in 240:
+		var s: float = g.station + ceili(i * 0.5) * (1 if i % 2 else -1)
+		if s < g.route.start + 5 or s > g.route.end - 5: continue
+		for u in [side, -side]:
+			var body: Transform3D = g.road.pose(s, u * g.route.destinations.point.x, dir)
+			if not g.road.body_clear(body, s) or Flow.taken(g, body) or not door_open(g, body): continue
+			body.origin.y = g.road.car_y(body.origin)
+			g.car.transform = body
+			g.station = s
+			g.heading = g.car.rotation.y
+			g.speed = 0.0
+			g.charging = false
+			g.chassis.reset()
+			return
+	relocate(g)

@@ -16,7 +16,7 @@ Everything was read off NOAA's aerial photograph of 2010 (the same as for the
 | `road.json` | kerbs, lines and lanes, metres from the middle | measured from the painted lines, half a pixel is about 0.08 m |
 | `markings.json` | every line, turning bay, stop line, crossing and arrow | traced on the straightened photograph |
 | `plan.json` | where to look for parked cars, what was corrected by eye | the finder's list, checked car by car |
-| `parked.json` | 360 parked cars: place, length, colour. 340 are in the game | found by the tool, corrected with `plan.json` |
+| `parked.json` | 361 parked cars: place, length, colour. 341 are in the game | found by the tool, corrected with `plan.json` |
 | `models.json` | which of our six car models stands for which length | our choice |
 
 Words painted on the road are left out: they cannot be read in the photograph.
@@ -38,7 +38,9 @@ stops there in the game: `own` in `road.json` lists them.
 - The hill behind the forecourt is cut back by the same amount.
 - `highway.json` gets the parked cars. The game places them with Atum World's
   `lot_cars.gd`, the same as in the car park: solid, lit, with number plates,
-  and simple beyond 90 m.
+  and simple beyond 60 m.
+- The pier's old crossing, slabs in the browser game, is taken out. The real one
+  is painted with the other lines.
 
 Cars that are longer than what stood there move up a little, so that nobody touches.
 
@@ -51,8 +53,12 @@ the left one (3.5 m) and stops at the kerb (11.2 m).
   crosses the road on foot. For the pier and the café the car crosses by itself.
 - Other cars wait for somebody who stands in either of their two lanes, not only
   in their own.
-- Trips saved on the narrow road go on. Who stood where a car is parked now
-  walks or drives out of it.
+- Trips saved on the narrow road move over when they are read (`older.gd`): the
+  forecourt with everybody on it as one, lanes to lanes, the pavement as it was
+  moved. A trip says how wide its road was. If somebody is parked at the car or
+  its door now, it goes to the nearest free place at a kerb. R does the same for
+  whoever cannot get into their car.
+- Other cars that wait for a walker stay, however far off the walker's own car is.
 
 Three faults came to light because tests failed for another reason than an old
 number, and all three are mended: the charger no longer knew the car beside it,
@@ -71,10 +77,15 @@ shadow to the light copy, and one of each model stays loaded.
 
 ```sh
 node godot/check.mjs PROJECT --only highway
+node godot/check.mjs PROJECT --only older_trips
 ```
 
 Every metre of all four lanes is free, no two cars touch, each is solid and looks
-the right way, one gets across the road on foot, and seven old trips go on.
+the right way, one gets across the road on foot, and a car that waits for a walker stays.
+`older_trips` reads ten trips that the game of 24 December saved on the narrow
+road, `godot/fixtures/older_trips`, and 720 more made from one of them, a car on
+either side every twelve metres. Everybody stands free, can use what they were
+using, gets in and drives off.
 
 ## Still wrong
 

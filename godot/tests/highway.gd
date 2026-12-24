@@ -2,6 +2,8 @@ extends SceneTree
 # The road at its true width: every lane is free from end to end although cars are parked along it, one gets across it on foot, and a trip saved
 # when it was half as wide goes on, even if somebody has parked where it stood.
 const Game = preload("res://game.gd")
+const Foley = preload("res://foley.gd")
+const Lot = preload("res://addons/anka_world/streets/lot_cars.gd")
 const DT := 1.0 / 60.0
 var g: Game
 var road
@@ -28,6 +30,7 @@ func run():
 	_lanes()
 	_parked()
 	_across()
+	_waits()
 	_older()
 	if not failed: print("HIGHWAY OK, %d cars at its kerbs" % road.kerbside.cars.size())
 	quit(1 if failed else 0)
@@ -62,8 +65,21 @@ func _parked():
 		check(row[0] - car.half.y > before[side], "two cars in one place at %.0f" % row[0])
 		before[side] = row[0] + car.half.y
 		check(road.blocked(car.body.origin, 0.25) and not road.body_clear(car.body, row[0]), "one gets through the car at %.0f" % row[0])
+		# As solid as it is big, for whoever walks into it from anywhere. By the pier the car park's ground reaches under some of them.
+		for i in 16:
+			var rim := Vector2.from_angle(i * TAU / 16.0)
+			rim /= maxf(absf(rim.x) / (car.half.x + 0.1), absf(rim.y) / (car.half.y + 0.1))
+			var p: Vector3 = car.body * Vector3(rim.x, 0, rim.y)
+			check(road.blocked(p, 0.245, row[0]), "one walks into the car at %.0f" % row[0])
+			check(Foley.ground(road, p, row[0]) == "step_stone", "sand on the road at %.0f" % row[0])
 		# As people park who drive on the right.
 		check((-car.body.basis.z).dot(-road.frame(row[0]).basis.z) * side > 0.98, "the car at %.0f looks the wrong way" % row[0])
+	for i in cars.size():
+		for j in i:
+			if cars[i].body.origin.distance_to(cars[j].body.origin) > 7.0: continue
+			for k in 24:
+				var side: Vector3 = Vector3(cars[i].half.x * (1 if k % 2 else -1), 0, lerpf(-1.0, 1.0, (k / 2) / 11.0) * cars[i].half.y)
+				check(not Lot.hits(cars[j].body, cars[j].half, cars[i].body * side, 0.0), "two cars in one place, %d and %d" % [i, j])
 	check(sides[1] > 120 and sides[-1] > 120, "%s cars on each side" % sides)
 
 
@@ -89,6 +105,32 @@ func _across():
 		check((g.feet * road.frame(g.foot_s)).x < -road.kerb - 0.7, "nobody gets across at %d: %.1f" % [s, (g.feet * road.frame(g.foot_s)).x])
 		walked += 1
 	check(walked > 8, "%d ways across" % walked)
+
+
+# Someone stands in the road, a long way from where they left the car. The next car stops, and stays as long as it takes.
+func _waits():
+	g.preset(4)
+	g.flow.density = 2
+	g.flow.place(g)
+	g.station = 16700.0
+	g.car.transform = road.pose(16700.0, g.route.destinations.point.x)
+	g.feet = road.pose(16300.0, g.route.passingLane).origin
+	g.foot_s = 16300.0
+	g.feet.y = road.floor_y(g.feet, 16300.0)
+	g.foot.reset()
+	g.traversal.reset()
+	var waiting := func(): return g.flow.actors.filter(func(a): return a.dir == 1 and a.v < 0.1 and a.s < 16300.0 and a.s > 16280.0 and g.traffic[a.slot].visible)
+	var first = null
+	for i in 60 * 120:
+		g.step(DT)
+		if waiting.call():
+			first = waiting.call()[0]
+			break
+	check(first != null, "nobody comes along, or nobody stops")
+	if first == null: return
+	var at: float = first.s
+	for i in 60 * 40: g.step(DT)
+	check(absf(first.s - at) < 12.0 and g.traffic[first.slot].visible, "the car that waited is gone, from %.0f to %.0f" % [at, first.s])
 
 
 func _saved(s: float, x: float, dir: int):

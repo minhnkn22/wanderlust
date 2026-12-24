@@ -14,7 +14,7 @@ const SAVED := [
 	"destination", "mileage", "food", "water", "comfort", "energy", "caffeine", "battery", "cash",
 	"receipt", "order", "serve_time", "pickup_time", "sip_time", "charging", "charge_from",
 	"charge_left", "charge_duration", "yaw", "pitch", "view", "stand_at", "lift", "vertical",
-	"version", "car", "actors", "driver", "aperture", "window_rest", "wipers", "character", "home",
+	"version", "car", "actors", "driver", "aperture", "window_rest", "wipers", "character", "home", "kerb",
 	"density", "serving",
 ]
 var data: Dictionary

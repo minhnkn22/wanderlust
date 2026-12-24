@@ -1,13 +1,15 @@
 # Wanderlust development log
 ## Malibu's highway at its true width · 25 December 2026
 
-Branch feat/true-width. The road through Malibu had been half as wide as it is, 12.6 m and not 25, since the browser game drew it so and nobody had laid a photograph over it. [Now it is measured](docs/godot-highway.md): two lanes each way, one between them to turn from, 340 parked cars where a photograph of 2010 shows them, and the lines, arrows and crossings of the real road. The guard rail along the sea, which is not there in reality, is gone. [Evidence](records/runs/engines/highway/README.md).
+Branch feat/true-width. The road through Malibu had been half as wide as it is, 12.6 m and not 25, since the browser game drew it so and nobody had laid a photograph over it. [Now it is measured](docs/godot-highway.md): two lanes each way, one between them to turn from, 341 parked cars where a photograph of 2010 shows them, and the lines, arrows and crossings of the real road. The guard rail along the sea, which is not there in reality, is gone. [Evidence](records/runs/engines/highway/README.md).
 
 Reused: Atum World's ruler along a road, its parked cars and light copies. New there: a finder of cars parked along a kerb, and hundreds of them at the cost of the near ones. Left here: `godot/highway.mjs`, which widens a road that the browser game had baked, since no other game has one.
 
 A dozen tests failed on old coordinates, and between them they told of three real faults, all mended: the charger did not know the car beside it, a car driving by itself thought it was stuck while its driver got in, and at Surfrider Beach it tried to come to its stop again for ever. The tests are now written in terms of the road's own lanes and kerb.
 
 The first measurement had the parked cars at 2 to 6 ms a frame with waits of up to 34 ms. It is 1.5 to 3.5 ms now, and the longest wait is 3 ms.
+
+Astra's review held it back with nine findings, all right and all mended. Two were bad: trips saved on the narrow road went on with the player inside a fuel pump, or with a car nobody could get into any more. My test had saved its older trips with the new game. Now ten real ones, saved with the game of 24 December, are kept in `godot/fixtures/older_trips`, and `older.gd` moves such a trip over to the wide road. The others: a car that waited for a walker vanished after 25 seconds, the pier's old crossing lay in pieces beside the new one, one could walk into some cars near the car park, the outer lane sounded of sand, and four things in the engine's finder and its parked cars. Each has a test that fails without its repair.
 
 ## A summer's day on Malibu's beach · 24 December 2026
 

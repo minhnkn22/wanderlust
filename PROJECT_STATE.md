@@ -2,7 +2,7 @@
 
 ## Malibu's highway at its true width · 25 December 2026
 
-Branch feat/true-width. [Pacific Coast Highway is 25 m wide now, as it is](docs/godot-highway.md), with four lanes, one to turn from, its real markings, and 340 cars parked where a photograph shows them. The engine's half is Atum World's `tools/measuring/kerbside.py` and `streets/lot_cars.gd`. Trips saved on the narrow road go on.
+Branch feat/true-width. [Pacific Coast Highway is 25 m wide now, as it is](docs/godot-highway.md), with four lanes, one to turn from, its real markings, and 341 cars parked where a photograph shows them. The engine's half is Atum World's `tools/measuring/kerbside.py` and `streets/lot_cars.gd`. Trips saved on the narrow road go on.
 
 Native scenery has to be baked again: the strip beside the car park changed, and the build refuses an older one.
 

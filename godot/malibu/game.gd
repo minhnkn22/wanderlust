@@ -9,6 +9,7 @@ const Stride = preload("res://addons/anka_world/walking/stride.gd")
 const Chassis = preload("res://addons/anka_world/vehicles/chassis.gd")
 const Contact = preload("res://addons/anka_world/vehicles/contact.gd")
 const Recovery = preload("recovery.gd")
+const Older = preload("older.gd")
 # A long frame advances this much at most. The rest of a stall is dropped
 # so traffic, needs and the car never jump ahead of what was drawn.
 const MAX_FRAME := 0.1
@@ -375,7 +376,7 @@ func place_feet(p: Vector3):
 func beside(p: Vector3) -> Vector3:
 	var crowded: bool = bystanders != null and bystanders.blocked(p, WALKER)
 	if not crowded and not road.blocked(p, WALKER, foot_s, false, p, false): return p
-	for ring in range(1, 61 if crowded else 21):
+	for ring in range(1, 61):
 		for i in 16:
 			var spot := p + Vector3(ring * 0.05, 0, 0).rotated(Vector3.UP, i * TAU / 16)
 			if clear_foot(spot) and not (bystanders and bystanders.blocked(spot, WALKER)): return spot
@@ -1507,7 +1508,8 @@ func snapshot() -> Dictionary:
 		"character": character,
 		"home": {"id":road.home.site.id,"lit":road.home.lit,"shades":road.home.shades},
 		"density": flow.density,
-		"serving": serving
+		"serving": serving,
+		"kerb": road.kerb
 	}
 	for field in FIELDS:
 		state[field] = get(field)
@@ -1567,6 +1569,8 @@ func load_trip(slot := "manual") -> bool:
 		or state.station > route.end
 	):
 		return false
+	var moved := Older.is_other(state, road)
+	if moved: Older.widen(state, road)
 	boarding = null
 	recovery.reset()
 	foot.reset()
@@ -1632,6 +1636,7 @@ func load_trip(slot := "manual") -> bool:
 	flow.driver = state.get("driver", {})
 	flow.density = state.density
 	flow.place(self)
+	if moved: recovery.settle(self)
 	resumed.emit()
 	save_timer = 0
 	paused = false

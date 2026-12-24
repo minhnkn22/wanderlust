@@ -176,6 +176,8 @@ const route = {
   mainLane,
   passingLane,
   kerb: highway.kerb,
+  // For trips saved on the browser's narrow road: older.gd.
+  before: highway.before,
   // How far the forecourt stands inland of where the browser has it.
   frontage: out,
   mph,

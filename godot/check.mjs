@@ -14,6 +14,7 @@ try {
   mkdirSync(join(run, 'data'))
   cpSync('godot/malibu/addons', join(run, 'addons'), { recursive: true })
   cpSync('godot/tests', join(run, 'tests'), { recursive: true })
+  cpSync('godot/fixtures/older_trips', join(run, 'tests/older_trips'), { recursive: true })
   cpSync('godot/malibu', join(run, 'malibu'), { recursive: true })
   cpSync(join(project, 'data'), join(run, 'data'), {
     recursive: true,
@@ -86,6 +87,7 @@ try {
     ['boulders', '--capture-trial'],
     ['car_park', '--capture-trial'],
     ['highway'],
+    ['older_trips'],
     ['beachgoers', '--capture-trial'],
     ['openings'],
     ['anka_architecture'],
