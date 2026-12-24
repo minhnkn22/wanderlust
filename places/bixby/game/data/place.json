@@ -1,0 +1,65 @@
+{
+ "about": "Metres, Y up, north is -Z. Every fact says where it is from. Replace each stand-in with a measurement.",
+ "latitude": {
+  "value": 36.3713,
+  "from": "the map, sources/map/map.json"
+ },
+ "declination": {
+  "value": -23.4,
+  "from": "24 December, the day this was made"
+ },
+ "aerosol_depth": {
+  "value": 0.06,
+  "from": "stand-in for clean sea air, take it from AERONET at Monterey"
+ },
+ "hour": 10.0,
+ "start": {
+  "at": [
+   -66,
+   87,
+   -166
+  ],
+  "yaw": -2.0
+ },
+ "floors": [],
+ "blocks": {},
+ "cars": 12,
+ "sea": {
+  "level": 0.9,
+  "wind": 6,
+  "way": [
+   1,
+   0.35
+  ],
+  "swell": 1.6,
+  "length": 110,
+  "from": "mean sea level at the Monterey tide gauge, 9413450, 0.905 m in NAVD88 over the years 1983 to 2001. The Pacific swell comes from the west-north-west"
+ },
+ "ground": {
+  "photo": "res://data/ground.webp",
+  "frame": [
+   -1100,
+   -2400,
+   3500,
+   4800
+  ],
+  "scans": {
+   "plants": "grass_ground",
+   "soil": "dry_ground_rocks",
+   "rock": "rock_face_03",
+   "cliff": "aerial_rocks_02"
+  }
+ },
+ "bridges": [
+  "res://data/bridges/bixby",
+  "res://data/bridges/rocky"
+ ],
+ "sights": [
+  [240, 126, 895],
+  [-6, 50, -857]
+ ],
+ "credits": [
+  "Ground and bridge: USGS and NOAA surveys. Photograph: NAIP, USDA. Hills: contains modified Copernicus Sentinel data 2024",
+  "Surfaces: Poly Haven. Leaves: ambientCG"
+ ]
+}

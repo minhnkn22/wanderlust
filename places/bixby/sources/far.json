@@ -1,0 +1,27 @@
+{
+ "about": "The hills beyond: tools/landscape/far.py",
+ "heights": "../build/far_ground.npz",
+ "photo": "../build/far.png",
+ "area": {
+  "at": [
+   -24000,
+   -24000
+  ]
+ },
+ "step": 20,
+ "near": {
+  "frame": [
+   -2400,
+   -2400,
+   4800,
+   4800
+  ],
+  "picture": "../game/data/ground.webp",
+  "area": [
+   -1100,
+   -2400,
+   3500,
+   4800
+  ]
+ }
+}

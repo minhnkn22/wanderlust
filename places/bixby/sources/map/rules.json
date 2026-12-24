@@ -1,0 +1,28 @@
+{
+ "about": "California. Lanes of 12 ft, Bixby Creek Bridge 24 ft from kerb to kerb. Yellow in the middle, white at the edges: California MUTCD 2014 rev 8, 3A.06 and 3B.01, lines of 6 in, double ones 3 in apart",
+ "side": "right",
+ "country": true,
+ "guess_pavements": false,
+ "widths": {
+  "primary": 3.66,
+  "unclassified": 2.6,
+  "residential": 2.4
+ },
+ "speeds": {
+  "primary": 72,
+  "unclassified": 25,
+  "residential": 25
+ },
+ "paint": {
+  "line_centre": {
+   "width": 0.15,
+   "apart": 0.08,
+   "dash": 0,
+   "gap": 0
+  },
+  "line_edge": {
+   "width": 0.15,
+   "in": 0.2
+  }
+ }
+}

@@ -1,0 +1,176 @@
+# What earlier places taught
+
+Each of these cost hours or was found by a player. Add yours in the change that fixes it: what was seen,
+the cause, what to do. The first ones come from Malibu (Wanderlust, a coast road with a
+car and a café). Mirasa (homes to walk through) and Veil of the Mandate also build on these engines.
+
+## Looks
+
+- **Players name the parts made by eye.** In one sitting the owner called out hovering boats, a sitter inside a bench, a plastic
+  cabin, a still sky and an odd wing mirror. Every one was a stand-in. Nothing measured was on the list.
+- **Take the material before the light.** The pier looked wrong in every light until its boards got the
+  reflectance read from an overcast photograph with a white thing in it for scale.
+- **Haze was hiding the place.** A value left from an older renderer took 0.15 % of the light for each metre. The real one was near a sixth of it.
+- **Judge light at four hours.** Noon, low sun, twilight and night, dry and wet. A fix for one hour broke another three times.
+- **Colour of light through several steps.** Emission was read as if it were already linear and came out dim and red. Test a known colour through
+  the whole chain.
+- **Keep data pictures lossless.** A cloud map saved as lossy WebP gave a blocky sky, because its colour channels are numbers.
+- **Generated tangents turn normal maps.** Skin and cloth were lit from 90 degrees away until tangents came from the texture layout.
+- **Sharpening needs smooth edges first.** An upscaler makes stair steps clearer. Give it SMAA and 4x multisampling.
+- **Average what is smaller than a pixel.** Ripples, leaves and boards alias into gravel and sparkle. Widen roughness by the slope that was lost.
+- **Mirrors and glass show what is there.** Trim that reflects an open sky in a closed cabin looks like plastic. Let light in only through the measured
+  windows.
+- **Global bounce light is not free.** Godot's SDFGI broke leaf cards and drew wrong depths on Metal, and VoxelGI was rejected with measurements. The room solver in
+  `environment/` costs under 1 ms. Screen-space bounce leaves dark specks on dim linings.
+- **Lamps with moving shadows are dear.** Rectangle lights with shadows cost 12 ms in a street of lit windows, a plain lobe 0.2 ms.
+- **Do not use a tiled scan for prints and stains.** The repeat shows on an open beach. Place each one.
+- **Scans glitter without smaller copies.** Godot makes no mipmaps for pictures it was not told about, so asphalt sparkled from ten metres on.
+  `tools/polyhaven.py` writes the setting beside each picture.
+- **Do not spread real things evenly.** A stretched scan of a reef lay every 60 m along a beach that is clean sand in reality. Put the aerial photograph under the plan before
+  asking for a better model: most of them had to go, and the ones that are there came out of a laser survey.
+- **Ask for the whole frame, not for the renderer's own clock.** On Metal its measured time left out most of the work, so boulders that cost 5 ms seemed free. Show and hide the
+  thing in turn and take the pace of whole frames, with `lab/pace.gd`.
+- **Godot thins by the length of edges.** Scans keep their detail in the relief picture, so a `lod_bias` of 0.2 looked the same and took four fifths off the cost.
+- **Invented ground finds what the eye does not.** Ellipses over the photograph looked right and were a third too wide, since blurring draws a foot out. A test with stones
+  of known size showed it at once.
+- **Ask which plants grow there.** Malibu's dunes had tufts of tall grass, as dunes have in pictures. Of all sightings within six kilometres not one is of such a grass. What grows
+  there is flat, silver and green, and it took a minute to look up.
+- **A photograph brings its own scale of colour.** Leaves cut from pictures come out in the light of that day. Bare sand beside them has a known brightness, so the light can be taken out.
+- **A mat is not a flat bush.** Lit like a dome, a creeping plant was white on one side and black on the other. Its leaves look up, and it has to follow the ground.
+- **One direction is not enough for a coast.** Laid along the mean of 2.5 km of shore, the tracks in the sand ran 29 degrees askew at both ends. Pictures looked right. A test that compared
+  them with the shore at each place did not. Then a reviewer found that neighbouring stretches still disagreed by 45 cm on a bend, because each looked for its place along a straight line and
+  not straight across to the shore.
+- **A scan has ruts too.** The first try drew tyre tracks on top of a scan that already had them.
+- **Seen from behind.** Signs read backwards and lettering showed through. Walk round every flat thing once.
+
+- **Far things need the air before them.** Hills without it stood like cut card, however good their colour. With the sky's own scattering they were ten kilometres away.
+- **A thousand balls are not a hillside.** Bushes drawn as single lit balls looked like pebbles from afar. Scrub closes: light it nearly as level ground, and darken the ground under it.
+- **The end of the survey is a hole.** Past the box lay a brown void, and from a high road one sees it at once. Coarse heights and a satellite's picture fill it in an hour.
+
+## Motion and feel
+
+- **Move bodies every drawn frame, not every physics tick.** At 55 frames a second a 60 Hz tick made clips change 20 times in two seconds and speed swing between 4 and 8 m/s.
+  Test at 30, 55, 60 and 144.
+- **Feet stand on what is drawn.** A height rule and the drawn slab differed by 3 to 21 cm. Bake the footing from the drawn mesh.
+- **A right plan can stand at wrong heights.** Malibu's waterline agreed with the aerial photograph to a few metres while its road stood 2.3 m above the sea and the real one 5.5,
+  and its sand fell to a flat bed that nobody had measured. Lay a few cross sections from a laser survey over the drawn ground before building on it.
+- **Move the ground, and what kept its own height floats.** Umbrellas in Malibu got their height when a player came near. The bake that carried them into the native game had no
+  player, so they hung at road level, unseen while the sand was nearly flat. Look for numbers where there should be a question to the ground.
+- **Waves have to fit the depth.** Swell drawn for a steep bed laid a real, flatter one bare in patches far from the sand. A trough takes a share of the depth at most.
+- **The surface of the sea is not ground.** Stones laid on it hung up to 1.1 m over the bed, and every picture looked right. Lay on the ground that is drawn and test the whole
+  lower side of a thing against it. When measured things then drown, the bed is what was invented.
+- **People do not move backwards in time.** Getting into a car is not getting out reversed. Watch footage, count seconds, then use captured motion.
+- **Ease the hand, not the key.** Keys drive a target, the wheel and the view follow.
+- **A camera should feel ahead.** Cutting between near and far at each obstacle was the most disliked thing in the café. Use `camera/boom.gd`.
+- **A person who is in the way steps aside, and so do two of them.** Walkers that reversed on contact locked for good after half an hour. Run crowds for 30
+  simulated minutes and count turns.
+- **Never trap the player.** When a thing moves in an update, an older save can stand inside it. On load, step to the nearest open place.
+- **Two polite cars wait for ever.** A departure that waits for a gap needs a plan for the car that is already beside it.
+- **Nobody enters a junction without room behind it.** With one car standing in the middle, a town locks within two minutes. Plan as far as the next place to stand, and
+  count everybody who was let in before, from every side. Count those too whose front has gone on and whose tail has not: one car on a side branch of 3 m closed a ring
+  round a whole block.
+- **Give a recovery a run-up.** A reset beside the goal counted as an arrival on the wrong side of the road.
+
+## Sound
+
+- **Synthesised sounds are heard as fake at once.** Recordings, placed by dB(A) at the ear from published measurements.
+- **Tie a sound to what is drawn.** The step when the shoe lands, the pass when the car is nearest, the breaker when the swell breaks.
+- **Silence is a state.** Pause, mute, teleport and a despawned car each left something playing or remembered.
+
+## Speed
+
+- **Count each frame once.** A timer that counted two frames as one blamed 8 ms on mirrors that cost nothing. Use `lab/pace.gd`.
+- **Swap one thing at a time.** 3.6 ms in the driver's seat was one shader working out each window twice. Fewer triangles saved 0.3 ms.
+- **Look at draw calls after adding a second face.** Backs meant for road signs also went on 981 contact shadows and doubled the café's count.
+- **A busy Mac lies.** Under heavy swap Metal timed out, frames came back black and tests hung. Repeat on a quiet machine before
+  believing a failure or a saving. Run one job on the graphics device at a time.
+- **Release the importer's data.** Freeing the glTF state as soon as the scene exists cut the peak by 134 MB for one model.
+- **Reading a picture back is a wait, not a copy.** `get_image()` on a 1280 by 720 view cost 26 ms a frame on an M2, nearly all of it waiting for the card and turning formats. Asking for
+  the bytes and taking them two frames later costs nothing that shows.
+- **Compare like with like before blaming the new part.** The streamed game ran at half the speed of the window beside it, because it was driving and the window stood still.
+
+## Tests and builds
+
+- **Godot leaves with 0 after a script error.** Look for `ERROR:` in the output and for a line that says it passed. `tools/play/check.py` does.
+- **An awaited test that breaks hangs.** Always bound the time.
+- **Test in a copy with its own user folder.** Or a test writes over a real trip.
+- **A trimmed copy hides needs.** A test passed by hand on the full game and failed in the runner, which left out the scenery.
+- **Black pictures pass by eye in a folder of fifteen.** Let `verify_views.py` refuse flat, equal and mismatched ones.
+- **Old caches come back.** An older scenery cache drew the browser's car inside the new one. Let a build refuse what it cannot use, and write
+  the hash of the recipe into the result.
+- **Test the packaged app.** Data that the export filter leaves out works in every other run.
+- **Two settings make a Mac picture sharp,** one in the project and one in the preset. With either missing the app is stretched, and the editor does not show it.
+- **Let dice build the test worlds.** Walking and measuring passed every test their author thought of, and two reviews still found nine and
+  seven faults each. Random rooms, steps, cracks and doors, off the grid and at odd frame rates, found more in a minute.
+- **A second opinion must not share the assumption.** The checker for furniture also let people in within a metre of the entrance, so it
+  agreed that they could come through the wall. Write the check from what is true, not from how the code does it.
+- **Never judge from the nearest cell alone.** Rounded to a grid, a point on the floor can lie in the wall, across a crack or a step higher.
+  Look at the cells around it and test the way there.
+- **Check a thing against the world, not against itself.** All house walls faced inwards, and pictures still looked like a town. A test compared their winding with their
+  own normals, which were wrong as well. The one that holds asks whether there is a house behind the wall and a street in front.
+- **Run a crowd for half an hour, with nobody allowed to vanish.** Traffic that passed for 150 seconds locked a whole town after eleven minutes.
+- **A fault can hide another one.** Cars that vanished in plain sight kept a town flowing. Once they stayed, it locked. After a repair, run the long checks again.
+- **Set it once and look again.** Each trial drew the light every frame, as games do. A place with a fixed hour set it once, and its shade was black: the sky had been
+  read before its table was drawn.
+- **Switch things off one by one.** Brown walls in the rain were blamed on the land's colour for a day. Grey cards in an empty world, and taking away one light after another, found a
+  fixed fill of sunlight that stayed when the sun went.
+- **Read what is left behind at exit.** Each car in traffic left two lamps in memory that it never used. Only the list of leaked objects showed it.
+- **A tool that empties its output folder will one day get the wrong one.** Remove only what the tool itself has made, and know that from a mark in
+  the file. Going by the name alone still deleted somebody else's `town.json`.
+- **A path may be clear and the car on it not.** A line went round every house, and the body of the car cut the corner through one. Sweep the
+  body, not its middle.
+- **Test the ends.** Trips to a point 10 m into a street always arrived. Trips to the end of one never did, and called for rescue again and again.
+- **Build the second town mirrored.** The same quarter turned, on a slope and with traffic on the left finds what one tidy grid hides.
+- **Read what is drawn, not what should be.** A test of steering worked out the right angle by itself and compared it with itself. It passed with the steering taken out.
+- **Take each optional thing away.** "Leave out what a car lacks" stood in the manual before anybody had left something out. A reviewer did, and four cuts broke the car.
+- **A file of numbers says what they mean, somewhere.** A height model may hold feet, tenths, or keep its holes in a second file. The first version of a reader took all of them for
+  metres, on a model where that happened to be true. Read unit, scale, offset and mask, and refuse a unit that you do not know.
+- **A failed comparison can take the computer down.** A test compared two maps of 763,000 bytes with a function that writes out the difference. They matched for weeks. When one
+  changed it took 11 GB, in each of four parts running side by side, and the machine restarted. Ask large data only whether it is equal, and stop side by side runs when memory is low.
+- **Showing one line of a log hides the rest.** Two tests printed errors into a file of which only the line with PASS was shown. Look for errors in all of it.
+- **What cannot be read must not be written over.** A save lost one entry, the game stopped halfway through reading it, and twelve seconds later saved over the rest. Fill in what
+  is missing, keep what is not understood, and put away what is damaged.
+- **An exception for walking off made a question about standing blind.** Whoever is too near a wall may step away from it, so a test of one point, which goes nowhere, always
+  passed. People got out of the car into walls and into other cars.
+- **Ask again after the wait.** Between the key and the dark screen the driver had got out, and the car was set down on them.
+- **A tolerance is only as wide as what comes after it.** A car on its way round another could end 50 cm beside the lane, and the rule for waiting left 42. It stopped beside the car that it wanted to pass.
+- **A step in the data is a step under somebody's foot.** One centimetre between two sources of the same ground made people stumble as they got out of the car.
+- **Skipped starts are failures.** 126 runs of 150 were reported as all of them, until impossible starts were counted too.
+- **Break the check, not only the code.** A test said that every credit was held, and passed with a false maker in it. Ask of each promise which false thing it would let through.
+- **Let a handler call back.** Rounds were counted right through thousands of random runs, and doubled as soon as a game pulled the trigger from one of the gun's own signals.
+- **Ask the thing to meet what it is aimed at.** A pole swing with good numbers passed beside its target, and through anybody who stood near.
+
+- **What fills a gap must not show.** The dark block that stands in for a missing cabin came 4 cm through the doors of one car of five, which looked like a car with black doors.
+- **Paint shows a dent of a third of a millimetre.** Thinning at 0.8 mm was invisible on every other surface.
+- **Look at a thing from every distance that it is seen from.** At three metres the paint of a car was perfect. At eight its lighter copy let scraps of the inner panel through as black specks.
+- **Glass in one mesh is drawn in the order of its triangles.** From outside, the far windows of an empty car were drawn over the near ones and looked like shards. They are left out.
+- **Large triangles smear.** Shade is stored at corners. A door of two triangles spreads the dark of its gap over the whole panel, and a pane whose corners are hidden counts as hidden.
+- **A video that says nothing about its order is held back.** H.264 without `max_num_reorder_frames` makes a browser keep five pictures, a sixth of a second. The low delay setting of the
+  encoder writes it down.
+- **Look at the whole screen, not only at the place.** A line down the middle of the picture was the credits, one letter wide, beside a key sheet that thought it was open. Every test read
+  words and sizes and passed. The first picture with the interface on showed it.
+
+- **A shader may read the wrong name and say nothing.** Godot takes a uniform for a local or parameter of the same name, also from an included file. With another type it does not compile. With the same type it draws with
+  the wrong number. `tests/shader_names.py` looks for such names.
+- **Without a screen, threads may not make meshes.** Godot's stand-in renderer loses count of them, and a test fails once in ten runs. Make the arrays on other threads and the mesh on the first.
+- **Work on other threads may not run in a node's own method.** Godot refuses to free an object while one of its methods runs elsewhere, and what it lent may be gone. Hand a static function copies and things that are counted.
+- **A bridge is two places on one spot.** Whatever asks by x and z alone gets the wrong one: getting out of a car, its handle, railings, other cars. Pass the height, and test each on the deck and below it.
+- **An invented place has to obey what real places obey.** A test road that leaned with its hill was not found, rightly: roads are cut level.
+
+## Sources
+
+- **A map carries the names of those who drew it.** Ask for it without them (`out;`, not `out meta;`), before it goes into a public repository.
+- **What a survey sees is not always what it says.** It called a bridge a row of tall trees and a cliff a forest. Look at the tallest things first.
+- **The map's road is beside the road.** Up to 8 m in the hills. Lay it over the photograph before anything stands beside it.
+- **Local beats beautiful.** A sky from elsewhere is fine as light. A building from elsewhere is wrong at a glance.
+- **Expiring addresses.** Dated map snapshots vanish. Keep the original bytes and their hash.
+- **The map gives the plan, not the sizes.** Of 464 streets in five towns ten had a width, and in Saigon 8 of 149 houses had a height. Count the guesses and replace the ones in view.
+- **Cut the map at the box.** It hands out whole streets, and one ran for kilometres past the edge.
+- **Terms decide first.** The most detailed free cars forbade passing them on, or were another model year.
+- **A free licence can be a mistake.** A model may be offered as open by somebody who does not own it. Parts named after another car or a game, or an interior of another make, leave open where it came from. Take one whose origin is clear.
+  Leave it, however good it looks.
+- **Published sizes find the maker's slips.** Of five shared car models none had the right height and width at once. One was too low by a tenth.
+- **A car, and most things, can be built from pictures and published sizes.** Cameras first, then lines, then surfaces. See `tools/vehicles/README.md`.
+- **A free licence is only as good as who gave it.** A model with a clean label carried the file names of a well known game. Read the names inside every file, and what cannot be
+  proved is not used.
+- **Marks hide.** Makers' names sat on hand stops, magazine floors, grips and in normal maps alone, and one was smeared and not gone. Draw every side near, in light that does not burn out.

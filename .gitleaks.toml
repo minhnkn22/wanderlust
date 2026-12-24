@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Checksums of the engine files a place is pinned to"
+paths = ["places/[^/]+/atum\\.lock\\.json"]
