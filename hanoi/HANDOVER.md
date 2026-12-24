@@ -17,7 +17,7 @@ sh tools/try.sh browser           # played here, seen in a browser elsewhere ove
 
 Look for: frames a second in each view and the slowest frames, jerks in the first minute, whether the first start hangs (then start again), whether the picture is soft (`--every-line` in README.md), leaves that flicker from afar.
 
-`pictures` was only tried up to the point where a graphics card is needed. `browser` was tried without drawing: 30 pictures a second, all black.
+`pictures` was only tried up to the point where a graphics card is needed. `browser` was tried twice: 30 pictures a second without drawing, and a few real pictures from a software renderer, which came through whole.
 
 ## What the owner said last
 
