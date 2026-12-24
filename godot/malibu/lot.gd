@@ -1,7 +1,7 @@
 extends "res://addons/anka_world/streets/lot.gd"
 # The car park beside the pier, and the cars that stand in it. Its measures are godot/regions/malibu_lot.
 const DATA := "res://data/lot.json"
-const Parked := preload("res://addons/anka_world/streets/parked.gd")
+const Parked := preload("res://addons/anka_world/streets/lot_cars.gd")
 const StreetLamp := preload("res://addons/anka_world/props/street_lamp.gd")
 const Shapes := preload("res://addons/anka_world/props/shapes.gd")
 const Bench := preload("res://addons/anka_world/props/bench.gd")

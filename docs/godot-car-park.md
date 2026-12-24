@@ -9,7 +9,7 @@ its real slopes, kerbs and paint, and one can drive in, park, walk through it an
 | --- | --- | --- |
 | Tools | Atum World's `tools/streets/lot.py` | Fits smooth ground to a laser survey, takes stains out of photographs of several years, cuts surfaces, kerbs, stalls and paint |
 | Ground | Atum World's `streets/lot.gd` | Draws it, knows its height and where one walks and drives |
-| Cars | Atum World's `streets/parked.gd`, `vehicles/distant.gd` | Whole ones near the eye, light copies beyond, all of them solid |
+| Cars | Atum World's `streets/lot_cars.gd`, `vehicles/distant.gd` | Whole ones near the eye, light copies beyond, all of them solid |
 | Lamps | Atum World's `props/street_lamp.gd` | From height and reach |
 | Place | [`godot/regions/malibu_lot`](../godot/regions/malibu_lot) | `plan.json`, what was read off the pictures. `sheets.json`, `tone.png` and `lot.json`, what was made of it |
 | Adapter | [`lot.gd`](../godot/malibu/lot.gd) | Colours, bins, bench, the neighbour's wall, lamps at night, and what stops a walker or a car |

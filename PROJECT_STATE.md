@@ -1,7 +1,7 @@
 # Wanderlust · Project state
 ## The car park beside the pier · 24 December 2026
 
-Branch feat/pier-lot, with the shared half on Atum World's feat/lots. [The car park](docs/godot-car-park.md) between the road and the boulders is there, measured, with parked cars, and one can drive through and walk in it. [Evidence](records/runs/engines/lot/README.md).
+Branch feat/pier-lot, with the shared half landed as Atum World #35. [The car park](docs/godot-car-park.md) between the road and the boulders is there, measured, with parked cars, and one can drive through and walk in it. [Evidence](records/runs/engines/lot/README.md).
 
 Native scenery has to be baked again: `roomForLot` marks it, and the build refuses an older one.
 

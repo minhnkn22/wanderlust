@@ -1,7 +1,7 @@
 {
   "version": 1,
   "repository": "https://github.com/anka-ventures-labs/atum-world",
-  "commit": "7f1c716dfce4f08008c1e5125b464cca08752327",
+  "commit": "373290db9c94198ee0e1d4c4856137491ea84497",
   "files": {
     "LICENSE": "693b30ae48cc496bb0aad257c682c837f78240f8cc145eae2d40f2b8d759d7a2",
     "architecture/README.md": "2d593d3f0dc3b3b43c9274bbcc13c77003d8f347d41879d0df9d75fdd6cc0a5a",
@@ -112,7 +112,7 @@
     "stones/README.md": "cb5804ffebe950a291e103ac3530d7b0418ca52d9650eb890b248f95c0c1d2fd",
     "stones/stone.gdshader": "a1f01e4bc31633447ce02fab10462032384f5bf8a7d6f40b0ce3adfd2921da8a",
     "stones/stones.gd": "dbd5d4553b58f1d11830a6d647bde0a53dbe7d5fd2a4b95d281f72ada9eab563",
-    "streets/README.md": "181eac1de9a8dc17280b27c08a26224b8303c5b4be33047a086e2bc4cc6a8486",
+    "streets/README.md": "525e25633576c8d655485e8fbb66208cdd94784d65aa547ecb9f87f28f3724e5",
     "streets/dash.gd": "61048f330957bbce71f677666b0339c316ed8ce9bb6145830739d54d889b40c1",
     "streets/driver.gd": "9e210a62f4b1106161d09b622de06c56c978df7510366ecd79d5c602f5b0a7bd",
     "streets/fleet.gd": "f95cfb57edbde7d65c50570d344169c0b748a48e03097a72df23188f29063095",
@@ -120,9 +120,9 @@
     "streets/lot.gd": "4abddc4f58bf21216f472edfcf4ad4fea6c68890ce63c0d3fe2c93a76fd6f230",
     "streets/lot.gdshader": "49b3811168a4742708c91b6b24446069a165e887216739aee7ae5dd61b941a6b",
     "streets/lot.gdshaderinc": "e494aab0057d4caffcabc34eda14bc4ec76be489f93ac362ec286e6a2fc2705e",
+    "streets/lot_cars.gd": "a3a223029710e1531386b052d074b262d7111106f043520998eb7b7995880230",
     "streets/lot_paint.gdshader": "9b3c437a11940af52416b7dafd478a6030fb5dfd1ae04d123427321117db276e",
     "streets/network.gd": "9232406d715ef67e804360303786529cf3dfea5788352e2163414324b6c626fb",
-    "streets/parked.gd": "a3a223029710e1531386b052d074b262d7111106f043520998eb7b7995880230",
     "streets/ride.gd": "5d3213b52cfd7e29e3489c9eb708a48722d7a5e54a83c982c9f811d3eb1d81f9",
     "streets/town.gd": "94b3c4fec9aae6ef1e9ef4d69b71f3704f283ceb8446008f2043b43b84e7b39d",
     "streets/traffic.gd": "4adc33a0a5d2542dfe086768b2617ec5d5702c2aa8a6a704dd71d1562dd53ff7",
