@@ -24,7 +24,8 @@ for step in ${*:-heights photo roads streets colour bridges growth plants far pa
 		far) tool measuring.ground sources/far_ground.json build/far_ground.npz
 			tool measuring.aerial sources/far_photo.json build/far.png
 			tool landscape.far sources/far.json game/data/far ;;
-		parked) tool measuring.along sources/parked.json game/data/parked.json ;;
+		parked) tool measuring.along sources/parked.json game/data/parked.json
+			tool measuring.along sources/people.json game/data/people.json ;;
 		scans) tool polyhaven restore game/assets/scans ;;
 	esac
 done

@@ -1,4 +1,12 @@
 # Wanderlust development log
+## Bixby Creek, visitors at the lookout · in progress since 24 December 2026
+
+Branch feat/bixby-people. Six people stand in the big turn-out, where the photograph of 4 June 2024 has small dark figures: one alone, two who talk, three together. They look round, talk and take pictures of the bridge with motions recorded from real people. One cannot walk through them.
+
+Reused: the engine's tool that reads places off a photograph, and Microsoft Rocketbox, which already drives the traffic. New there, on its branch feat/bystanders: people who stand about, bent on the graphics card in one draw each, eight of them ready, and the tool that makes more. Left here: six marks and what each likes to do. Left alone: Malibu, whose beach and pier could take them next.
+
+Faults found on the way: a recorded motion that began with the hand 79 degrees off, and black spots in the hair of all drivers seen from behind. Chosen, not measured: who they are, their gaze and what they do.
+
 ## Bixby Creek, the cars in the turn-outs · 24 December 2026
 
 Branch feat/bixby-turnouts. Fifteen parked cars stand where an aerial photograph of 4 June 2024 shows them, within half a metre. The highway lies under its real yellow line, which the map had some 2 m aside, and its paint goes on past the turn-outs. Five more makes drive, 26 cars in all. A ninth fixed view shows the turn-out.

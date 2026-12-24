@@ -1,0 +1,21 @@
+{
+ "about": "Visitors in the big turn-out north of Bixby Creek Bridge. On the photograph of 4 June 2024 six small dark figures with a shadow each stand between the parked cars and the edge: two together, three together, one alone. At 0.3 m a pixel they are taken for people and could be boulders. Their places are the photograph's; who they are, which way they face and what they do is chosen. Three specks along the cable at the southern end look like its posts and are left out",
+ "photo": "aerial_fine.json",
+ "map": {
+  "folder": "map",
+  "changes": "map/changes.json",
+  "road": "CA 1"
+ },
+ "from": [
+  220,
+  -1248
+ ],
+ "marks": [
+  {"s": 1296.7, "off": -11.2, "turn": -25, "who": "f17", "habits": {"stand": 2, "look": 2, "look2": 1, "picture": 2}},
+  {"s": 1303.6, "off": -9.0, "turn": -128, "who": "f08", "habits": {"talk": 3, "listen": 2, "look": 1}},
+  {"s": 1302.7, "off": -10.2, "turn": 52, "who": "m04", "habits": {"talk": 2, "listen": 3, "look2": 1}},
+  {"s": 1317.5, "off": -11.4, "turn": -28, "who": "m16", "habits": {"stand": 2, "look": 1, "picture": 3}},
+  {"s": 1319.7, "off": -11.4, "turn": 40, "who": "f12", "habits": {"stand": 1, "look": 2, "listen": 3, "talk": 1}},
+  {"s": 1320.8, "off": -9.8, "turn": -130, "who": "m06", "habits": {"talk": 3, "listen": 1, "look": 1}}
+ ]
+}
