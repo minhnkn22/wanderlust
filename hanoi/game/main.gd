@@ -70,7 +70,11 @@ func _ready() -> void:
 	add_child(rig)
 	rig.setup(air())
 	rig.sun.shadow_enabled = true
-	rig.sun.directional_shadow_max_distance = 400.0
+	# Two shadow maps in place of four: everything near stands in each of them and is drawn again. The first ends after 38 m as before, the second at the
+	# end of the street, beyond which only towers would throw a shadow that anybody sees.
+	rig.sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	rig.sun.directional_shadow_max_distance = 260.0
+	rig.sun.directional_shadow_split_1 = 0.146
 	var world := WorldEnvironment.new()
 	world.environment = rig.environment
 	# Lamps, light strips and the sun on glass spill a little in any lens.

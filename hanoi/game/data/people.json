@@ -1,5 +1,5 @@
 {
- "about": "People who stand about, for addons/anka_world/people/visitors.gd: x, z, yaw, who of assets/people/lookout, what they do. At the mall as in the photographs of the first VF 9s: some talk, some take pictures of the cars. At the lagoon and the lake: design choice",
+ "about": "People who stand about, for addons/anka_world/people/visitors.gd: x, z, yaw, who of assets/people/lookout, what they do. At the mall as in the photographs of the first VF 9s: some talk, some take pictures of the cars. At the lagoon and the lake: design choice. Only those of the eight who could be from here",
  "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02 to 04: five to eight people stand round the cars. Who and where exactly: chosen",
  "rows": [
   {
@@ -32,15 +32,15 @@
   },
   {
    "at": [
-    1202.9,
-    90.2
+    1204.3,
+    91.6
    ],
    "yaw": -2.34,
-   "who": "f17",
+   "who": "f12",
    "habits": {
     "stand": 3,
     "look": 2,
-    "picture": 2
+    "look2": 1
    }
   },
   {
@@ -49,7 +49,7 @@
     79.4
    ],
    "yaw": 2.55,
-   "who": "m16",
+   "who": "m01",
    "habits": {
     "stand": 3,
     "look": 2,
@@ -86,11 +86,11 @@
   },
   {
    "at": [
-    1207.0,
+    1209.5,
     79.0
    ],
    "yaw": -0.64,
-   "who": "f13",
+   "who": "f08",
    "habits": {
     "talk": 2,
     "listen": 2,
@@ -100,7 +100,7 @@
   },
   {
    "at": [
-    1207.6,
+    1210.1,
     78.2
    ],
    "yaw": 2.5,
@@ -131,11 +131,11 @@
     158.0
    ],
    "yaw": -0.61,
-   "who": "f17",
+   "who": "f12",
    "habits": {
     "stand": 3,
     "look": 2,
-    "picture": 2
+    "look2": 1
    }
   },
   {
@@ -144,7 +144,7 @@
     157.0
    ],
    "yaw": -0.61,
-   "who": "m16",
+   "who": "m01",
    "habits": {
     "stand": 3,
     "look": 2,
@@ -212,7 +212,7 @@
     160.2
    ],
    "yaw": 2.3,
-   "who": "f13",
+   "who": "f08",
    "habits": {
     "talk": 2,
     "listen": 2,
@@ -226,7 +226,7 @@
     655.0
    ],
    "yaw": -1.25,
-   "who": "m16",
+   "who": "m01",
    "habits": {
     "stand": 3,
     "look": 2,
@@ -239,11 +239,11 @@
     656.4
    ],
    "yaw": -1.23,
-   "who": "f17",
+   "who": "f12",
    "habits": {
     "stand": 3,
     "look": 2,
-    "picture": 2
+    "look2": 1
    }
   },
   {
@@ -266,7 +266,7 @@
     661.6
    ],
    "yaw": 0.98,
-   "who": "f13",
+   "who": "f08",
    "habits": {
     "talk": 2,
     "listen": 2,

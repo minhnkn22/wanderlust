@@ -7,6 +7,24 @@ PYTHON=python3 GODOT=godot ENGINE=../../atum-world sh tools/all.sh   # everythin
 $GODOT --path game                                                   # ? shows every key, F gets in and out, G drives there by itself
 ```
 
+## Try it on a Mac
+
+One command, in this folder, with `brew install --cask godot` and `brew install node` done before and a clone of Atum World beside this repository:
+
+```sh
+sh tools/try.sh
+```
+
+The first time it makes the place, about ten minutes. Then the VF 7 stands near the Sapphire towers. It begins with the **middle** quality, which is meant for an M2. `sh tools/try.sh full` and `sh tools/try.sh cheap` are the others.
+
+1. **F** gets in, **G** lets the car drive by itself, **T** chooses where to: the salt lagoon is the whole showcase. **C** changes the camera, **Shift L** makes it an hour later, **?** shows every key.
+2. **I** shows numbers in the top left corner. The first is pictures a second, over the last second. 60 is as smooth as this screen gets, 30 is good for a slow drive, under 25 one feels it. "Slowest" is the longest single picture: over
+   100 ms is a jerk one sees. Then what is drawn, picture + shadows, and the memory on the card. That and the game itself share the 8 GB of the Mac.
+3. `sh tools/try.sh numbers` measures the drive by day and by night in middle quality without anybody playing, about two minutes, and writes `numbers.txt`. Do this first.
+
+**Tell us:** `numbers.txt`, which quality you kept, and where it jerked or looked wrong: **P** saves a picture in Pictures. Nobody has run this place on a graphics card yet. All we know is counted on a computer without one: 2.3 GB of memory, and
+the triangles in STATE.md.
+
 **On a phone or another computer.** A computer with a real graphics card, such as a Mac mini, plays it and sends the picture. On that computer, in this folder, after `tools/all.sh`, with
 Node 22 and ffmpeg (`brew install node ffmpeg`):
 
@@ -15,7 +33,7 @@ GODOT=godot node atum/tools/play/stream/serve.mjs game --name "Ocean Park" --sha
 ```
 
 Then open http://127.0.0.1:8010 there, and with `?numbers` behind it to read the frame rate. For other machines of yours put Tailscale before it: `tailscale serve --bg --https=8450 http://127.0.0.1:8010`, and add
-`--host NAME.TAILNET.ts.net` to the command. Never on the open internet. If it is slow, add `-- --cheap` at the end.
+`--host NAME.TAILNET.ts.net` to the command. Never on the open internet. If it is slow, add `-- --middle` or `-- --cheap` at the end.
 
 `data/town` and `data/finish` are made by that script and are not in the repository. An older `game/data/town` without its maker's mark stops the
 script: delete that folder first.

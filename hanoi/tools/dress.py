@@ -15,7 +15,10 @@ import numpy as np
 HERE = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(HERE / "atum"), str(HERE / "tools")]
 import fronts
-from tools.finish import dress
+from tools.finish import dress, land
+
+# The white line along the edges, which the finish does not know yet.
+land.SAME.setdefault("line_edge", "road")
 
 DATA = HERE / "game/data"
 read = lambda name: json.loads((DATA / name).read_text())

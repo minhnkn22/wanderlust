@@ -103,11 +103,18 @@ func bars(row: Dictionary, s: Shapes, light: Shapes) -> void:
 			s.bar(Transform3D(Basis(x, z.cross(x), z), (a + b) * 0.5), Vector3(a.distance_to(b), rail.high, rail.deep), tone(rail, "tone", "2b2f35", 0.45), 0.0)
 
 
+# A box with sharp edges. bar() rounds its light over the whole of a side, which makes a pipe of anything a metre high.
+static func slab(at: Transform3D, size: Vector3, tint: Color, s: Shapes) -> void:
+	var y := size.y * 0.5
+	var z := size.z * 0.5
+	s.plate(at, PackedVector2Array([Vector2(z, y), Vector2(z, -y), Vector2(-z, -y), Vector2(-z, y)]), size.x, tint, 0.0, 10.0)
+
+
 ## A flat roof along a wall, with a line of light on its edge.
 func canopy(row: Dictionary, s: Shapes, light: Shapes) -> void:
 	var w := wall(row)
 	var f: Transform3D = w[0]
-	s.bar(f * Transform3D(Basis(), Vector3(w[1] * 0.5, row.at, row.deep * 0.5)), Vector3(w[1], row.thick, row.deep), tone(row, "tone", "50565c", 0.45), 0.004)
+	slab(f * Transform3D(Basis(), Vector3(w[1] * 0.5, row.at, row.deep * 0.5)), Vector3(w[1], row.thick, row.deep), tone(row, "tone", "50565c", 0.45), s)
 	if row.has("light"): light.bar(f * Transform3D(Basis(), Vector3(w[1] * 0.5, row.at, row.deep + 0.02)), Vector3(w[1], 0.09, 0.03), Color.WHITE, 0.0)
 	# Ribs that carry it, a hand deeper at the wall than at the edge.
 	if row.has("ribs"):

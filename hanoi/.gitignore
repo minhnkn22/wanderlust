@@ -11,6 +11,8 @@ node_modules/
 /game/data/town/
 # Made by tools/dress.py
 /game/data/finish/
+# Packed for the graphics card by atum/tools/play/pack.gd
+/game/data/pictures/
 # Drawn by tools/all.sh from sources/plates/
 /game/data/plates/
 # Brought by engine.py add: the stand-in car, three others in the traffic, and the VinFast fleet
@@ -25,3 +27,4 @@ node_modules/
 /game/assets/people/lookout/
 /game/assets/sand/
 /game/assets/goods/
+/numbers.txt

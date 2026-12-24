@@ -141,6 +141,20 @@ distance was a fog that the ground part had added by itself. A grey card of 18 %
 - Twenty outlines that a machine saw and that shut main streets were taken out (`tools/corrections.py`, `REMOVE`). Nobody looked at them in a photograph, so one or the other may be a real house. 338 lanes (360 before) are still tighter than
   2.2 m between buildings, mostly alleys in the villages.
 - How many drive, which cars and how they are painted is chosen, not counted.
+  **There are more VinFasts here than in truth, and too few other brands.** The owner decided on 24 December 2026: some other brands too. For now a Volvo, a Defender and a Wrangler are 5 percent of the cars that move or stand, as stand-ins:
+  they are rare in Hanoi. Being built: Toyota Vios, Hyundai Grand i10 or Accent, Honda Wave Alpha, then Mazda CX-5, Kia Morning and Honda Vision.
+
+  Counted by eye on the photographs we have of the estate, each vehicle once:
+
+  | Photograph | VinFast | Others |
+  | --- | --- | --- |
+  | Newone, first blue VF 9, 01 to 04, before the mall, 27 March 2023, 11:48 | 4: three VF 9 being handed over that day and a lettered VF 8 that came with them. None that was simply parked or passing | 7: Toyota Camry, a small Hyundai as a taxi, Mercedes GLC, a small white lorry, probably a Suzuki, two white SUVs and a red car that cannot be told |
+  | Newone, VinBus 02 to 04, avenue by the shophouses, 2021 | 0 | one scooter, two cars too far away |
+  | Newone, VinBus 01 and 05 to 18, Depot VOP, 2021 | buses only | 0 |
+
+  So 7 of 11 were others, and all of those that were not there for VinFast's sake. That is one spot on one morning, more than three years ago, and carries no share: it says only that other brands are common. The share in the game is therefore
+  a choice of ours and no measurement: `others.share` in `game/data/life.json`, 0.05 of the private cars now, 0.25 once the true ones are built, so that VinFasts stay the clear majority. Taxis and buses are VinFasts. When a street film of
+  2026 comes, count again.
 - Number plates: sizes and colours are published, the lettering is Liberation Sans.
 - Rain wets level ground, glass and paint. Fronts, plants and furniture stay dry to look at.
 - Lamp posts, benches, signs and trunks stop feet and wheels. People on foot walk along the footways of the map and do not look out for them.

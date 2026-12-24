@@ -11,7 +11,7 @@ const Strollers := preload("res://addons/anka_world/streets/strollers.gd")
 const Visitors := preload("res://addons/anka_world/people/visitors.gd")
 const Crowd := preload("res://addons/anka_world/people/crowd.gd")
 ## Metres to which scooters stand before the houses.
-const STANDS := 100.0
+const STANDS := 75.0
 const FOLDERS := ["res://assets/cars/", "res://assets/bikes/"]
 
 var main
@@ -131,6 +131,15 @@ func the_models() -> Array:
 	var plates := {}
 	for name in ["private", "trade", "motorcycle"]: plates[name] = Fleet.plates("res://data/plates/" + name)
 	var out := []
+	# How much of the private cars other makes are is one number, `others` in the data.
+	var ours := 0.0
+	var theirs := 0.0
+	var private: Array = data.moving.filter(func(row): return row.get("as", "car") == "car" and not row.has("use"))
+	for row in private:
+		if row.model.begins_with("vinfast_"): ours += row.share
+		else: theirs += row.share
+	var scale: float = 0.0 if theirs <= 0.0 else ours * data.others.share / (1.0 - data.others.share) / theirs
+	for row in private: if not row.model.begins_with("vinfast_"): row.share *= scale
 	for row in data.moving + [data.bus]:
 		var sort: String = row.get("as", "car")
 		var folders := [_folder(row.model)] if sort != "motorcycle" else _bikes()

@@ -205,6 +205,10 @@ class Green:
             rows.append((p, kind, land))
         for _, t, s in L.map.areas(["leisure=swimming_pool"]):
             if L.box[0] < s.centroid.x < L.box[2] and L.box[1] < s.centroid.y < L.box[3]: rows.append((s, "pool", lambda x, z: np.full(len(np.atleast_1d(x)), 0.17)))
+        # Where small waves run up the sand, for the ear: x, z, metres of shore, and all of it open to them.
+        lines = [p.exterior for p, kind, _ in rows if kind == "lagoon"]
+        pieces = [[*[round(c, 1) for c in line.interpolate(s + 12).coords[0]], 24, 1] for line in lines for s in np.arange(0, line.length - 12, 24)]
+        (OUT / "shore.json").write_text(json.dumps({"about": "Written by tools/green.py for audio/coast_sound.gd: the edge of the salt lagoon", "level": SURFACES["water"]["lagoon"]["level"], "shore": pieces}) + "\n")
         return shores(OUT / "shores.glb.bin", rows, SURFACES["water"]), {k: sum(r[1] == k for r in rows) for k in SURFACES["water"]}
 
     # Plants.

@@ -430,6 +430,15 @@
    ],
    "left": 0.93,
    "from": "estimate"
+  },
+  "line_edge": {
+   "tone": [
+    0.82,
+    0.82,
+    0.79
+   ],
+   "left": 0.7,
+   "from": "Newone - VinBus 02 to 04 (2021): a white line along both edges of the carriageway"
   }
  },
  "water": {
@@ -787,6 +796,11 @@
  },
  "evening": {
   "wind": 0.15,
-  "from": "lightaz.com, TechnoPark across the lake: the points of light of the tower stay apart in the water, drawn out a few times their size. How much of the day's wind that is: by eye"
+  "from": "lightaz.com, TechnoPark across the lake: the points of light of the tower stay apart in the water, drawn out a few times their size. How much of the day's wind that is: by eye",
+  "waves": {
+   "high": 0.1,
+   "long": 2.0,
+   "from": "estimate: small waves at the edge of the salt lagoon, ankle high"
+  }
  }
 }

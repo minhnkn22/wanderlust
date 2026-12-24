@@ -35,6 +35,7 @@ var keys := Keys.new([
 	{"id": "mute", "keys": [KEY_M], "says": "Mute", "group": "World"},
 	{"id": "save", "keys": [KEY_F5], "says": "Save", "group": "World"},
 	{"id": "load", "keys": [KEY_F9], "says": "Load", "group": "World"},
+	{"id": "numbers", "keys": [KEY_I], "says": "Frame rate and cost", "group": "Picture"},
 	{"id": "photo", "keys": [KEY_P], "says": "Take a photo", "group": "Picture"},
 	{"id": "hide", "keys": [KEY_TAB], "says": "Hide everything", "group": "Picture"},
 	{"id": "guide", "keys": [KEY_SLASH, KEY_F1], "says": "All keys", "group": "Picture", "hint": true, "shows": "?"}])
@@ -50,12 +51,15 @@ var dial := Dial.new()
 var photo := Photo.new()
 var curtain := Curtain.new()
 var gauge := PanelContainer.new()
+## How fast it runs and what it draws, on a key.
+var numbers := Label.new()
+var _times := PackedFloat32Array()
 var said := ""
 var _left := 0.0
 
 
 func _init() -> void:
-	for node in [curtain, photo, marks, gauge, trip, hint, guide, dial, credit]: add_child(node)
+	for node in [curtain, photo, marks, gauge, trip, hint, guide, dial, credit, numbers]: add_child(node)
 	photo.saved.connect(func(_path): say("Saved in Pictures"))
 	photo.failed.connect(func(_path): say("The photo could not be saved"))
 	guide.visible = false
@@ -85,7 +89,10 @@ func _init() -> void:
 	credit.add_theme_font_size_override("font_size", 12)
 	credit.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
 	credit.add_theme_constant_override("outline_size", 4)
-	for label in [speed, unit, trip, credit]:
+	numbers.visible = false
+	numbers.add_theme_font_size_override("font_size", 14)
+	numbers.add_theme_stylebox_override("normal", plate)
+	for label in [speed, unit, trip, credit, numbers]:
 		label.add_theme_color_override("font_color", INK)
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(speed)
@@ -130,6 +137,7 @@ func press(id: String) -> void:
 	match id:
 		"": return
 		"photo": photo.take([self])
+		"numbers": numbers.visible = not numbers.visible
 		"hide": visible = not visible
 		"guide":
 			guide.visible = not guide.visible
@@ -162,6 +170,7 @@ func show_now(dt: float) -> void:
 	rows.append_array(keys.hint(game.state(), [keys.cap("enter"), "Get in"] if ride and ride.near(game.walker.body) else []))
 	hint.show_rows([] if guide.visible else rows)
 	dial.show_now(game.rain)
+	if numbers.visible: _count(dt)
 	var room := get_viewport().get_visible_rect().size
 	trip.reset_size()
 	gauge.reset_size()
@@ -172,3 +181,24 @@ func show_now(dt: float) -> void:
 	hint.position = Vector2((room.x - hint.size.x) * 0.5, room.y - hint.size.y - 28)
 	guide.position = (room - guide.size) * 0.5
 	credit.position = room - credit.size - Vector2(8, 6)
+	numbers.position = Vector2(16, 24 + trip.size.y)
+
+
+# Over the last second or so, for one frame says little.
+func _count(dt: float) -> void:
+	_times.append(dt * 1000.0)
+	var sum := 0.0
+	for t in _times: sum += t
+	if sum < 1000.0: return
+	var sorted := _times.duplicate()
+	sorted.sort()
+	numbers.text = "%d pictures a second   ·   slowest %d ms\n%s" % [roundi(_times.size() * 1000.0 / sum), roundi(sorted[-1]), cost(get_viewport())]
+	numbers.reset_size()
+	_times.clear()
+
+
+## What the last frame drew.
+static func cost(view: Viewport) -> String:
+	var id := view.get_viewport_rid()
+	var got := func(sort: int, what: int) -> int: return RenderingServer.viewport_get_render_info(id, sort, what)
+	return "%.1f + %.1f million triangles   ·   %d + %d draws   ·   %.1f GB on the card" % [got.call(0, 1) / 1e6, got.call(1, 1) / 1e6, got.call(0, 2), got.call(1, 2), Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1e9]

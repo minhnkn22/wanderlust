@@ -49,13 +49,15 @@ func _put_on(shows: Dictionary) -> void:
 	var paint: ImageTexture = fronts._solid.get_shader_parameter("anka_front_paint")
 	var image := paint.get_image()
 	for style in shows[show].palettes:
-		var row: int = Array(fronts.index.palettes).find(style)
-		if row < 0: continue
-		for slot in shows[show].palettes[style]:
-			var said: Array = shows[show].palettes[style][slot]
-			var c := Color(said[0]).srgb_to_linear()
-			c.a = said[1]
-			image.set_pixel(fronts.Cells.SLOTS[slot], row, c)
+		# A paint comes in several tins, "techno", "techno/1" and so on.
+		for row in fronts.index.palettes.size():
+			var tin: String = fronts.index.palettes[row]
+			if tin != style and not (tin.begins_with(style) and tin.trim_prefix(style).strip_edges().trim_prefix("/").trim_prefix("~").trim_prefix("#").is_valid_int()): continue
+			for slot in shows[show].palettes[style]:
+				var said: Array = shows[show].palettes[style][slot]
+				var c := Color(said[0]).srgb_to_linear()
+				c.a = said[1]
+				image.set_pixel(fronts.Cells.SLOTS[slot], row, c)
 	fronts.tell("anka_front_paint", ImageTexture.create_from_image(image))
 
 

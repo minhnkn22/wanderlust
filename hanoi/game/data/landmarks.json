@@ -464,8 +464,8 @@
    "low": 0.5,
    "high": 4.3,
    "colours": [
-    "a8503c",
-    "c27a58"
+    "7e3b2d",
+    "a4604a"
    ],
    "bright": 0.9,
    "tone": "25282a",
@@ -486,8 +486,8 @@
    "low": 0.5,
    "high": 4.3,
    "colours": [
-    "9a4636",
-    "b86a4e"
+    "743528",
+    "94533d"
    ],
    "bright": 0.9,
    "tone": "25282a",
@@ -583,6 +583,28 @@
    "tone": "cdc3c1",
    "seen": 400,
    "source": "Newone - first blue VinFast VF 9 Plus 6 seats 02 and 04, cameras solved"
+  },
+  {
+   "id": "mall corner post",
+   "make": "pillars",
+   "from": [
+    1150.7,
+    48.9
+   ],
+   "to": [
+    1165.59,
+    45.26
+   ],
+   "out": -1.9,
+   "along": [
+    15.1
+   ],
+   "radius": 0.95,
+   "high": 7.1,
+   "drum": 7.0,
+   "tone": "39403e",
+   "seen": 400,
+   "source": "Newone - first blue VinFast VF 9 Plus 6 seats 02: the glass goes round the corner in a curve. Drawn as a dark round post"
   },
   {
    "id": "mall screen",
@@ -1073,41 +1095,12 @@
     2.9,
     3.8
    ],
-   "point": 0.75,
-   "light": "ffd000",
-   "bright": 14.0,
+   "point": 0.8,
+   "light": "ffb000",
+   "bright": 8.0,
    "light_off": "40444a",
    "seen": 3000,
    "source": "lightaz.com, TechnoPark across the lake, camera solved (research/cameras.json, lake-night): star about 85 m high, its middle about 95 m up, as wide as four fifths of the face"
-  },
-  {
-   "id": "techno star avenue",
-   "make": "star",
-   "show": "holiday",
-   "from": [
-    -618.8,
-    644.4
-   ],
-   "to": [
-    -591.7,
-    660.9
-   ],
-   "out": 0.35,
-   "middle": 95.0,
-   "reach": [
-    14.0,
-    45.0
-   ],
-   "grid": [
-    2.9,
-    3.8
-   ],
-   "point": 0.75,
-   "light": "ffd000",
-   "bright": 14.0,
-   "light_off": "40444a",
-   "seen": 3000,
-   "source": "as the star towards the lake: a guess for this face"
   }
  ]
 }

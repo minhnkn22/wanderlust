@@ -6,6 +6,7 @@ import json
 import math
 import struct
 import sys
+import zlib
 from pathlib import Path
 
 import cv2
@@ -21,12 +22,14 @@ TOWN = HERE / "game/data/town"
 SOURCES = HERE / "sources/ocean-park"
 FINISH = ["", "road", "pavement", "path", "kerb", "ground", "grass", "wood", "sand", "water", "house"]
 CODE = {name: i for i, name in enumerate(FINISH)}
-SAME = {"line_centre": "road", "line_lane": "road", "line_stop": "road", "zebra": "road", "roof": "house"}
+SAME = {"line_centre": "road", "line_edge": "road", "line_lane": "road", "line_stop": "road", "zebra": "road", "roof": "house"}
 
 
 def section(path):
     """{finish: [(corners, triangles)]} of one section of the town."""
     data = path.read_bytes()
+    # Packed by newer engines.
+    if data[:4] != b"glTF": data = zlib.decompress(data)
     size = struct.unpack("<I", data[12:16])[0]
     head, body = json.loads(data[20:20 + size]), data[28 + size:]
     kinds = {5121: np.uint8, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}

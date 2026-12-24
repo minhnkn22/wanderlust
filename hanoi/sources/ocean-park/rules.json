@@ -1,11 +1,11 @@
 {
-  "about": "Right-hand traffic. Paint from QCVN 41:2024 (yellow between opposing lanes, 0.15 m, dash 1 to gap 2; white lanes 1 to 3; zebra 0.4 and 0.6 m, 3 m deep). Kerb from TCVN 13592:2022. Storey from ceilings of 2.6 m published for the Sapphire flats. Sources: research/ground.json, research/buildings.json",
+  "about": "Right-hand traffic. Paint from QCVN 41:2024 (yellow between opposing lanes, 0.15 m, dash 1 to gap 2; white lanes 1 to 3; zebra 0.4 and 0.6 m, 3 m deep). Kerb from TCVN 13592:2022. Storey from ceilings of 2.6 m published for the Sapphire flats. White line along both edges: Newone - VinBus 02 to 04. Sources: research/ground.json, research/buildings.json",
   "side": "right",
   "kerb": 0.125,
   "storey": 3.15,
   "storeys": [2, 4],
   "widths": {"Driving": 3.5, "service": 3.0, "residential": 3.5, "Sidewalk": 3.0},
   "speeds": {"secondary": 50, "tertiary": 40, "residential": 30, "service": 15},
-  "paint": {"line_centre": {"width": 0.15, "dash": 2.0, "gap": 4.0}, "line_lane": {"width": 0.15, "dash": 2.0, "gap": 6.0}},
+  "paint": {"line_centre": {"width": 0.15, "dash": 2.0, "gap": 4.0}, "line_lane": {"width": 0.15, "dash": 2.0, "gap": 6.0}, "line_edge": {"width": 0.15, "in": 0.3}},
   "zebra": {"stripe": 0.4, "gap": 0.6, "depth": 3.0}
 }

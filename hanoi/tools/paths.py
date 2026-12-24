@@ -19,7 +19,9 @@ FOOT = ("footway", "pedestrian", "path")
 
 
 def main(layer=None):
-    town = Map(SOURCE / "map.osm")
+    # With the lines that a photograph moved, as the town was built.
+    built = HERE / "build/ocean-park"
+    town = Map(built / "map.osm", {"lines": json.loads((built / "changes.json").read_text()).get("lines", {})}) if (built / "changes.json").exists() else Map(SOURCE / "map.osm")
     town.place(json.loads((SOURCE / "map.json").read_text())["box"])
     ways = [(n, t) for n, t in town.tags.items() if n in town.ways and t.get("highway") in FOOT and t.get("area") != "yes"]
     used = Counter(node for n, _ in ways for node in set(town.ways[n]))
