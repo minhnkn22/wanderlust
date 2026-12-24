@@ -2,8 +2,7 @@ extends "res://addons/anka_world/stones/stones.gd"
 # Malibu's real boulders: the bank beside the pier, loose ones on the sand and the rocks at the end of Carbon Beach. Where they lie and how
 # large they are was measured by Atum World's tools from a laser survey. See godot/regions/malibu_boulders.
 const DATA := "res://data/boulders/"
-# Still water, as src/environment.js has it for this coast.
-const SEA := -2.4
+const SEA: float = preload("sea.gd").LEVEL
 # Read off the aerial photograph as shares of the sand beside them: 0.7 as light in the middle, 0.6 and 0.85 at a tenth from either end.
 const TONES := [Color("6f6a5e"), Color("807b6e"), Color("948d7d")]
 const LOOKS := {

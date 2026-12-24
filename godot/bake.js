@@ -250,7 +250,9 @@ async function exportGroup(id, source, base, vehicle = false, keep = () => true)
 }
 export async function bake() {
   const world = highwayWorld()
-  const seen = new Set()
+  const seen = new Set(),
+    served = new Set(),
+    waiting = new Map()
   const player = car(3, 0xf6f7f8)
   const npc = streetCar(0, 0x385471)
   await pause(1200)
@@ -264,11 +266,12 @@ export async function bake() {
     (o) => o.material.map && o.rotation.x !== 0,
   )
   await exportGroup('traffic', npc.root ?? npc, new T.Matrix4(), true)
-  for (const station of [15444, 17698, 16500, 15100, 18000, 15950, 17100]) {
+  const visit = async (station, last) => {
     const point = along(station)
     world.update(point)
     for (const [key, c] of world.exportTiles) {
-      if (!key.startsWith('r') || seen.has(key)) continue
+      if (!key.startsWith('r') || served.has(key)) continue
+      served.add(key)
       for (const shop of c.children.filter((q) => q.userData.station)) {
         const base = shop.position.clone().applyMatrix4(local)
         const location = { position: base.toArray(), angle: shop.rotation.y }
@@ -300,7 +303,33 @@ export async function bake() {
         )
           continue
       }
+      // Umbrellas stand on the sand and get their towels when somebody comes
+      // near. Nobody walks here, so visit each. The road reaches further than
+      // the sand that is loaded: such a piece waits for a later stop. Past the
+      // ends of the drive no stop is near enough. Umbrellas that stand without
+      // a visit go without towels there.
+      const fits = c.userData.canopies || []
+      const loaded = ({ at }) =>
+        [-40, 40].every((dx) =>
+          [-40, 40].every((dz) =>
+            world.exportTiles.has(
+              [at.x + dx, at.z + dz].map((v) => Math.floor(v / 160)).join(':'),
+            ),
+          ),
+        )
+      if (!last && !fits.every(loaded)) {
+        if (c.children.some((q) => q.userData.station))
+          throw Error('A shop would be tagged twice in ' + k)
+        waiting.set(k, station)
+        continue
+      }
+      waiting.delete(k)
       seen.add(k)
+      for (const fit of fits)
+        if (loaded(fit)) fit(fit.at, world.height)
+        else if (!fit.stands) throw Error('No sand under an umbrella of ' + k)
+        else console.log('No towels in', k)
+      c.updateMatrixWorld(true)
       await exportGroup(k.replace(':', '_'), c, local)
     }
     await save(
@@ -316,5 +345,9 @@ export async function bake() {
       }),
     )
   }
+  for (const station of [15444, 17698, 16500, 15100, 18000, 15950, 17100])
+    await visit(station, false)
+  for (const station of new Set(waiting.values())) await visit(station, true)
+  if (waiting.size) throw Error('Not baked: ' + [...waiting.keys()])
   console.log('Malibu baked', parts.length, images.size)
 }

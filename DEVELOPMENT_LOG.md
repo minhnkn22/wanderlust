@@ -1,4 +1,18 @@
 # Wanderlust development log
+## The coast's real heights · 24 December 2026
+
+Branch feat/real-heights. The coast's plan was surveyed and its heights were drawn: the road stood 2.3 m over the sea instead of 5.2 and the sand ran out to an invented bed. Now [the beach, the waterline and the seabed](docs/godot-coast-heights.md) come from a public model of land and sea. The pier has legs, the bank beside it is a bank, and 59 drowned boulders are back. [Evidence](records/runs/engines/heights/README.md).
+
+Reused: the browser game's own code for sand and sea, fed with other heights on its way into the native bake, and the engine's boulders and shore, which followed by themselves. New in Atum World: `tools/measuring/ground.py`, which reads land and seabed out of a published model onto any place's grid. Left here: the grid, how the real heights fit a flat road, and one file with the sea's height, which three scripts used to hold each for itself. Left alone: the browser game's coast.
+
+Faults found by looking: umbrellas hung in the air, because the browser game puts them down only when somebody comes near and nobody walks in a bake. They had hung there before, unnoticed. Wave troughs drawn for a steeper bed laid the real one bare.
+
+Fault of my own: a test that still expected the old coast wrote out the difference of two large maps, took 11 GB four times over and restarted the Mac. Nothing was lost. Maps are compared without that now, and the local runner stops its tests when memory runs low.
+
+An independent review held the engine half until the tool read a model's unit, scale and mask, and found six smaller things, among them wet sand that followed other waves than the water and a cache check that would have passed old heights for walkers. All fixed.
+
+Next here: the parking lot behind the bank, then sand ripples and dune grass that look too regular up close.
+
 ## Boulders where they really lie · 24 December 2026
 
 Branch feat/boulders. One stretched scan of a reef lay every sixty metres along the water. An aerial photograph showed clean sand there, and a bank of boulders beside the pier that the game did not have. Now [675 stones](docs/godot-boulders.md) lie in their real places, all but nine of them measured by a public laser survey. [Evidence](records/runs/engines/boulders/README.md).
@@ -10,6 +24,8 @@ Faults found by looking and by invented ground: stones measured a third too wide
 An independent review found that 69 stones hung over the seabed, up to 1.1 m, since the game's sea surface had been given to them as ground. They stand on the bed now and 61 that the water covers are left out. The test looks at the whole lower side of every stone against the drawn ground. The bake stops at any reef, however it is written. In the engine: scans are chosen by the height they really take, two packs no longer run into each other, scans with their data laid out in other ways are read or refused, empty survey boxes say so, a store cannot send the reader out of https, and the READMEs promise only what was measured.
 
 The follow-up found all of it fixed and three small things in tests and words, fixed too. The scripts that compare fixed views and run tests side by side lived on one Mac and are in Atum World's `tools/play` now.
+
+Looked at before moving Malibu's boarding upstream, and stopped: Atum World's draft #24 already solves it in general.
 
 Next here: the beach itself from the same survey. The game's bed drops off where the real sand lies at the waterline.
 

@@ -9,10 +9,7 @@ const Strand := preload("res://addons/anka_world/shore/strand.gd")
 const Flotsam := preload("res://addons/anka_world/shore/flotsam.gd")
 const Debris := preload("res://addons/anka_world/vegetation/debris.gd")
 
-# Still water in the surveyed stretch, world metres: the -0.32 of
-# src/tide.js less the 2.08 its coastDrop reaches away from the survey's
-# ends. godot/tests/coast.gd checks both against the compiled ground shader.
-const SEA_LEVEL := -2.4
+const SEA_LEVEL: float = preload("sea.gd").LEVEL
 # Metres above still water. The swash and its wet sheen reach about 1.2.
 # The last tide stopped near 1.6 and its line wanders 0.16 either way.
 # Loose dry sand begins at the berm, 2.2. The flat behind it is at 2.29.

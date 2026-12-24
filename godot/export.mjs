@@ -1,5 +1,6 @@
 // Run through dev-server from the repository root. Export existing game geometry,
 // never the player's browser profile. The generated project stays outside git.
+import { id, measuredCoast } from './coast.mjs'
 import { createRequire } from 'node:module'
 import { mkdirSync, readFileSync, writeFileSync, copyFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -57,17 +58,11 @@ try {
       contentType: 'text/html',
     }),
   )
-  await page.route('**/src/coast.js*', async (r) => {
-    const res = await r.fetch(),
-      source = await res.text()
-    if (!source.includes('get preparing()')) throw Error('Missing terrain hook')
-    await r.fulfill({
-      response: res,
-      body: source.replace(
-        'get preparing()',
-        'get exportTiles(){return cache}, get preparing()',
-      ),
-    })
+  await measuredCoast(page, {
+    '**/src/coast.js*': (source) => {
+      if (!source.includes('get preparing()')) throw Error('Missing terrain hook')
+      return source.replace('get preparing()', 'get exportTiles(){return cache}, get preparing()')
+    },
   })
   await page.route('**/bake/*', async (r) => {
     const name = new URL(r.request().url()).pathname.split('/').pop()
@@ -141,7 +136,7 @@ try {
   const world = JSON.parse(readFileSync(join(dir, 'world.json')))
   writeFileSync(
     join(dir, 'world.json'),
-    JSON.stringify({ ...world, excludesForecourt: true, excludesReefs: true }),
+    JSON.stringify({ ...world, excludesForecourt: true, excludesReefs: true, measuredCoast: id }),
   )
   for (const file of [
     'coast_sand_02',

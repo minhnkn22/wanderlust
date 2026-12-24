@@ -35,6 +35,7 @@ func _initialize():
 	# Levels: in order, and measured from the sea the ground shader draws.
 	check(Coast.TIDE_LINE - Coast.TIDE_WANDER > 1.25, "the last tide's line stays above the swash")
 	check(Coast.TIDE_LINE + Coast.TIDE_WANDER + 0.3 < Coast.BERM, "the berm stands clear of the tide line")
+	var seen := 0
 	for path in ["res://ground.gdshader", "res://malibu/ground.gdshader"]:
 		if not FileAccess.file_exists(path):
 			continue
@@ -43,8 +44,10 @@ func _initialize():
 		# Compiled only: the template leaves the sea to godot/pacific.mjs.
 		if text.contains("coastDrop"):
 			check(text.contains("-.32-coastDrop") or text.contains("-0.32-coastDrop"), path + " no longer puts still water at -0.32 less the coast drop")
-	if FileAccess.file_exists("res://data/pacific.bin") or FileAccess.file_exists("res://data/route.json"):
-		check(is_equal_approx(Coast.SEA_LEVEL, -0.32 - 2.08), "still water is -0.32 less the 2.08 m coast drop")
+			check(text.contains("return %.4f*smoothstep(" % (-0.32 - Coast.SEA_LEVEL)), path + " draws another sea level than %.2f" % Coast.SEA_LEVEL)
+			check(text.count("=shoalWave(safeSurge(") == 2, path + " lets the wet sand follow other waves than the water")
+			seen += 1
+	check(seen > 0, "run this on a built game: no compiled ground shader here")
 	var wind: Vector2 = Coast.breeze()
 	check(is_equal_approx(wind.length(), 1.0) and wind.x > 0.8 and wind.y < 0.0, "the sea breeze blows east and a little north: %s" % wind)
 

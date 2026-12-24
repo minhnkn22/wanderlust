@@ -3,7 +3,7 @@ extends Node3D
 # All rendering is in the rebased scene. Restore survey coordinates only
 # for sampling the coast, phase functions, panorama, and acoustic field.
 const ORIGIN := Vector3(-15000.0, 0.0, -3000.0)
-const DATUM := -2.4
+const DATUM: float = preload("sea.gd").LEVEL
 const GRID := 352
 const Rig := preload("res://addons/anka_world/lighting/light_rig.gd")
 const Atmosphere := preload("res://addons/anka_world/lighting/atmosphere.gd")
@@ -246,7 +246,7 @@ func _maps() -> bool:
 		rig.bind(water)
 	var tide := _chunk(file)
 	var field := Image.create_from_data(1621, 471, false, Image.FORMAT_R8, tide)
-	var bed := Image.create_from_data(1621, 471, false, Image.FORMAT_R8, _chunk(file))
+	var bed := Image.create_from_data(1621, 471, false, Image.FORMAT_RG8, _chunk(file))
 	ridges = _chunk(file)
 	var horizon := Image.create_from_data(1536, 71, false, Image.FORMAT_RGBA8, ridges)
 	water.set_shader_parameter("origin", ORIGIN)
