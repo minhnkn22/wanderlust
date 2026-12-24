@@ -80,7 +80,8 @@ func _stand(said: Dictionary, landscape) -> void:
 			var box := BoxMesh.new()
 			var b: Array = part.box
 			var high: float = part.eave + part.rise * 0.5
-			box.size = Vector3(b[2] - b[0], high + 0.6, b[3] - b[1])
+			# A step inside the walls. The field is a raster, and a wall that stands askew to it would read its own house in steps, as dark streaks.
+			box.size = Vector3(maxf(b[2] - b[0] - 0.8, 0.5), high + 0.6, maxf(b[3] - b[1] - 0.8, 0.5))
 			by[key].append_from(box, 0, at.translated_local(Vector3((b[0] + b[2]) * 0.5, high * 0.5 - 0.3, (b[1] + b[3]) * 0.5)))
 	for key in by: landscape.add_mesh(by[key].commit(), Transform3D.IDENTITY, landscape.STRUCTURE)
 

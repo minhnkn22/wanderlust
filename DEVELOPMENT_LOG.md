@@ -1,4 +1,12 @@
 # Wanderlust development log
+## The real houses along Malibu's beach · 25 December 2026
+
+Branch feat/beach-fronts, the engine's half is its #54. The sea side of the highway had a few slabs of the browser game, all alike, with sand between them. [Now 120 houses stand there](docs/godot-beach-houses.md), each where the county's map has it, as high and under the roof that a laser survey saw, with garages at the pavement, walls, hedges and slits of sea between them. Windows, doors and finishes are invented. [Evidence](records/runs/engines/beach-houses/README.md).
+
+Reused: the fronts that the session for Hanoi has built into Atum World, its lamps over doors, its reader of laser surveys and its ruler along a road. New there: `tools/houses`, from outlines and points to dressed houses, eight scanned walls and roofs, and a chapter in the playbook. Left here: outlines, rules and style of this row, and `godot/fronts.mjs`, which takes the old houses out of the browser game's bake.
+
+What tests did not see and pictures did: ten "new houses" were trees and four roofs began below the ground. What pictures did not see and a test did: doors 75 cm high, and narrow houses without a door because it was counted twice.
+
 ## Malibu's highway at its true width · 25 December 2026
 
 Branch feat/true-width, the engine's half landed as its #53. The road through Malibu had been half as wide as it is, 12.6 m and not 25, since the browser game drew it so and nobody had laid a photograph over it. [Now it is measured](docs/godot-highway.md): two lanes each way, one between them to turn from, 341 parked cars where a photograph of 2010 shows them, and the lines, arrows and crossings of the real road. The guard rail along the sea, which is not there in reality, is gone. [Evidence](records/runs/engines/highway/README.md).

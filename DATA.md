@@ -789,7 +789,7 @@ The car's fabric and leather are [Poly Haven](https://polyhaven.com/license) sca
 
 ## The houses along the beach, native Malibu
 
-`godot/regions/malibu_fronts` holds the bodies of the houses between the highway and the beach. Their outlines derive from [LA County building outlines](https://services.arcgis.com/RmCCgQtiZLDCtblq/arcgis/rest/services/Countywide_Building_Outlines/FeatureServer) by Los Angeles County, whose terms grant a licence to copy, publish, distribute, adapt and exploit the data for commercial and personal use. The county gives them as they are and does not endorse this game. Only rings and row numbers were taken, no names, addresses or parcels.
+`godot/regions/malibu_fronts` holds the bodies of the houses between the highway and the beach. Their outlines derive from [LA County building outlines](https://services.arcgis.com/RmCCgQtiZLDCtblq/arcgis/rest/services/Countywide_Building_Outlines/FeatureServer) by Los Angeles County, whose terms grant a licence to copy, publish, distribute, adapt and exploit the data for commercial and personal use. The county gives them as they are and does not endorse this game. Only rings and row numbers are kept here, no names, addresses or parcels.
 
 Heights, roofs, walls and hedges were measured in the laser survey [CA_LosAngeles_1_B23](https://registry.opendata.aws/usgs-lidar/) of 2023, courtesy of the U.S. Geological Survey's 3D Elevation Program, public domain. The colours of roofs were read off the NOAA photograph of 2010 named above for the beach.
 

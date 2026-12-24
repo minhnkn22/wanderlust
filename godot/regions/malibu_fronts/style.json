@@ -90,7 +90,7 @@
      "side": {"ends": [["wall", 0.4]], "repeat": [["small", 3.4], ["wall", 1.6]], "plain": "wall", "short": [{"from": 2.6, "repeat": [["small", 3.0]], "least": 0.8, "plain": "wall"}]}, "party": "wall",
      "back": {"repeat": [["slider bars", 4.2]], "plain": "wall"}}}],
    "crown": {"front": "coping"},
-   "under": {"deep": 2.6, "kind": "skirt", "roles": ["back"]}},
+   "foot": 3.4, "under": {"deep": 3.4, "kind": "skirt", "roles": ["back"]}},
   "modern": {
    "like": "plain", "storey": 3.1, "parapet": 0.5, "palettes": ["white", "white", "warm", "coal", "stone"],
    "zones": [

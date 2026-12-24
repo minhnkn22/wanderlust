@@ -36,6 +36,12 @@ func run():
 	quit(1 if failed else 0)
 
 
+func _walled(p: Vector3) -> bool:
+	return road.walls.get(floori(p.x / 32), []).any(func(wall):
+		var q: Vector3 = p * wall[0]
+		return absf(q.x) < wall[1] + 0.02 and absf(q.z) < wall[2] + 0.02)
+
+
 func _at(one: Dictionary, x: float, z: float) -> Vector3:
 	return Transform3D(Basis(Vector3.UP, one.yaw), Vector3(one.at[0], 0, one.at[1])) * Vector3(x, 0, z)
 
@@ -53,9 +59,32 @@ func _places():
 				var u: float = (p * road.frame(s)).x
 				if s > road.data.start + 1.0 and s < road.data.end - 1.0: check(u < -road.kerb - 2.7, "house %s stands %.2f m from the middle of the road at %.0f" % [one.id, u, s])
 				check(not road.home.close_camera(p) and not road.on_deck(p), "house %s stands on something of ours at %.0f" % [one.id, s])
-			var middle := _at(one, (b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
-			var s: float = road.project(middle)
-			if s > road.data.start + 1.0 and s < road.data.end - 1.0: check(road.blocked(middle, 0.245, s), "one walks through house %s at %.0f" % [one.id, s])
+			# By a wall of its own, and not only because the game's ground ends before it.
+			for i in 9: check(_walled(_at(one, lerpf(b[0], b[2], 0.02 + 0.48 * (i % 3)), lerpf(b[1], b[3], 0.02 + 0.48 * (i / 3)))), "house %s is air" % one.id)
+	for edge in said.edges:
+		var p := Vector3((edge.from[0] + edge.to[0]) / 2, 0, (edge.from[1] + edge.to[1]) / 2)
+		check(_walled(p), "a wall between houses is air")
+		check(not (road.lot and road.lot.near(p, 0.0)), "a wall of the row stands on the car park, at %.0f" % road.project(p))
+	# No wall ends above the sand that one walks on.
+	var styles: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/fronts/styles.json"))
+	var rows := FileAccess.get_file_as_bytes("res://data/fronts/boxes.bin").to_float32_array()
+	check(rows.size() / 6 > 3000, "no walls")
+	var foot: float = minf(styles.styles.plain.foot, styles.styles.plain.under.deep)
+	var beside := 0
+	for i in range(0, rows.size(), 6):
+		if rows[i + 5] > 0.0: continue
+		var a := Vector3(rows[i], 0, rows[i + 1])
+		var b := Vector3(rows[i + 2], 0, rows[i + 3])
+		var out := (a - b).cross(Vector3.UP).normalized()
+		for t in [0.05, 0.5, 0.95]:
+			for way in [0.35, -0.35]:
+				var p := a.lerp(b, t) + out * way
+				var s: float = road.project(p)
+				var sand: float = road.beach_y(s, (p * road.frame(s)).x)
+				if not is_finite(sand): continue
+				beside += 1
+				check(sand > -foot, "a wall ends %.1f m over the sand at %.0f" % [-foot - sand, s])
+	check(beside > 300, "only %d places on the sand looked at" % beside)
 
 
 # The pavement from end to end, and the public ways to the beach.

@@ -1,5 +1,11 @@
 # Wanderlust · Project state
 
+## The real houses along Malibu's beach · 25 December 2026
+
+Branch feat/beach-fronts. [120 houses between the highway and the sand](docs/godot-beach-houses.md) have their real places, heights and roofs out of public surveys, and invented fronts in the manner of the place. They cost no more than the blocks before them. The engine's half is Atum World's `tools/houses` and `fronts/`.
+
+Next: the trees that the same survey shows, the houses on the hill side with the same tools, and people who walk along the water once Atum World's #24 is there.
+
 ## Malibu's highway at its true width · 25 December 2026
 
 Branch feat/true-width. [Pacific Coast Highway is 25 m wide now, as it is](docs/godot-highway.md), with four lanes, one to turn from, its real markings, and 341 cars parked where a photograph shows them. The engine's half is Atum World's `tools/measuring/kerbside.py` and `streets/lot_cars.gd`. Trips saved on the narrow road go on.
