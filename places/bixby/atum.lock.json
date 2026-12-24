@@ -1,7 +1,7 @@
 {
  "version": 2,
  "repository": "https://github.com/anka-ventures-labs/atum-world",
- "commit": "c73594dd5d74189282ee4685170e0117957a4834",
+ "commit": "72a2501cd2deef86d02203d92ab80e6ddfe31516",
  "trees": {
   "addons/anka_world": "game/addons/anka_world",
   "tools": "atum/tools",
@@ -22,7 +22,7 @@
  },
  "files": {
   "atum/AGENTS.md": "23c7e64fe7c09e6f67541d736b536f3bf3dbd5944a0ce511341546a0e82cc014",
-  "atum/LESSONS.md": "c14b60ef149a96a94bb7c42ac69052327f391fa7ad21293ffc6c026cb65e5228",
+  "atum/LESSONS.md": "7c2215220289328ed7474b816c8add3811c602f397d9f2e554b2b65f64f63d34",
   "atum/LICENSE": "693b30ae48cc496bb0aad257c682c837f78240f8cc145eae2d40f2b8d759d7a2",
   "atum/PLAYBOOK.md": "0d5d15fd2f404d4b179b54273866d8cad4b9ac886f36fb7ae044bbdd8959aa37",
   "atum/SOURCES.md": "edd1dcd5e0abdd1960d5e92145ee715f2a9aaca045608d300dd9ef738568ecf0",
@@ -239,7 +239,7 @@
   "game/addons/anka_world/landscape/ground.gd": "ac0c27e77f3d400f60074506cb9442a196e4f24096bbd25de5969a06dea3e0e6",
   "game/addons/anka_world/landscape/ground.gdshader": "7405d58dcc8dfaf8be8ae00da754183ed8e27a452bf1da335b6a027aad8677e8",
   "game/addons/anka_world/landscape/heights.gd": "45a1301efacf5d2ee48442e1052a0e6f4ea137c6223df57e288d7d3a866cbe78",
-  "game/addons/anka_world/landscape/land.gd": "e4dd6e2a123b6cffe351c24dea066d0675672801478906e3874e7fd2a4c4681d",
+  "game/addons/anka_world/landscape/land.gd": "35c93f73a5f2e613601eca6f65a6a7c7b320b7832f9bd196944625116b4d55ce",
   "game/addons/anka_world/lighting/README.md": "5a38f667cc7e40e2912cc537e9862ba834fe82b740bf4b38591104033dcd730b",
   "game/addons/anka_world/lighting/air.gdshaderinc": "fd1bcec958df561f1eb51f13205b033a7645fa940a8d23be8319591ddde456dd",
   "game/addons/anka_world/lighting/atmosphere.gd": "1f5435f2503fa2c31d88b21719a9d3c8f3881958addaa4a1d0a899d1ab320d32",
@@ -275,7 +275,7 @@
   "game/addons/anka_world/planting/leaf.gdshader": "10da6bbf7fb39bedbd84663587c149933d969659d2bdc647af61e2151fb2f358",
   "game/addons/anka_world/planting/stem.gdshader": "1390e01ca437ed9e9ca5d87eb581f2114c48eed6998544789bbcf625951ba469",
   "game/addons/anka_world/planting/sway.gdshaderinc": "e24062899e0d8efaec82d170100678c797712af451c5d10032e9212b41ce21d9",
-  "game/addons/anka_world/planting/thicket.gd": "d738238084af96cce7b31e9ee382862359ee2090092c3536c497aa44642d29a9",
+  "game/addons/anka_world/planting/thicket.gd": "ddad1a044af4d46c5f299ebce67d3c3804b4ad044ee548dc6485b5fc6da790de",
   "game/addons/anka_world/props/README.md": "4f4ee793ea63b7a40a16724bc4c6727e47514a886ecf4097d866c3937604a53d",
   "game/addons/anka_world/props/bench.gd": "ef8428a3fdf7d07507f09e175dde2a03029e9df4592485b720ff82b5e6848715",
   "game/addons/anka_world/props/bulkhead.gd": "e93d43f0fbec90295e215ad3e75bcd7810f3bcd84e9c345ad65c2bc192812540",
@@ -322,6 +322,7 @@
   "game/addons/anka_world/streets/ride.gd": "67db606fb4b76f380947fc78dcc5b3fcd30d6ce4a48b4e2686c7c74dfabcbe79",
   "game/addons/anka_world/streets/town.gd": "94b3c4fec9aae6ef1e9ef4d69b71f3704f283ceb8446008f2043b43b84e7b39d",
   "game/addons/anka_world/streets/traffic.gd": "82efe694a08307d4122d9717af60b27b776db30a8aaa862e1cd40dba085a5e60",
+  "game/addons/anka_world/threads.gd": "da82773921620df956437b80509a0eae7742c144b52e5968f7825d07bfa40ca6",
   "game/addons/anka_world/vegetation/README.md": "d8b5358a4a014c8a344a330f3bfe42d5d4a11dd4f396a6fcae0d9343b30120dc",
   "game/addons/anka_world/vegetation/cover.gd": "dc181efa4c7fbc1d975e07acca82d117002ae4477236f9da366f0d5b51cd32f9",
   "game/addons/anka_world/vegetation/cover.gdshader": "4a568a83acad0e5b928ac9b58038f1501eb6982b84126ca45da3cbe72b0f350e",

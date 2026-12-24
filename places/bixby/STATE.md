@@ -5,7 +5,7 @@
 - **Checks:** `tests/start.gd` (every key, saves), `tests/crossing.gd` (over the bridge in 33 s, none of the four wheels more than 0.02 m off the road, the railing holds, one gets out on the bridge and walks under it).
 - **Speed:** `tests/pace.gd` on an M2 with 8 GB at 1280 by 720: 12 to 14 ms a frame, 99 of 100 within 20 to 25 ms, worst 33 to 50 ms, with 26 cars driving and 15 parked. The runs differ by a millisecond or two with the traffic. With Chrome busy beside it, 19 to 21 ms, with and without the new sounds alike.
 - **Play it in a browser:** https://nms-mac-mini.tail349cbf.ts.net:8449/ on the tailnet, from a copy in `~/Wanderlust-native/play-bixby` on the Mac mini. `update.sh` there takes this folder's newest state.
-- **Engine:** Atum World's branch feat/coast-sound, on `main` with its pull request 42. `atum.lock.json` names the commit.
+- **Engine:** Atum World `main` since its pull request 43. `atum.lock.json` names the commit.
 
 ## Next
 

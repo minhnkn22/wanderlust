@@ -1,13 +1,17 @@
 # Wanderlust development log
-## Bixby Creek, what one hears · in progress since 24 December 2026
+## Bixby Creek, what one hears · 24 December 2026
 
 Branch feat/bixby-sound. The sea there was silent. Now it is heard along 15 km of real shore, as loud as waves of 1.6 m are, by a line of ours through published spectra: some 56 dB(A) on the bridge, 51 at the lookout and next to nothing behind the hills. A cliff's edge muffles it, single breakers stand out, wind goes through the plants that are drawn, and nine kinds of birds sing from real recordings of the region.
 
-Reused: the engine's sound banks, its land, its plants as perches. New there, on its branch feat/coast-sound: the coast's sound, the tool that finds the shore, birds that live somewhere, a bank of nine, and another wind for all. Left here: one plan and one line. Malibu got the new wind. Left alone there: its own surf, which keeps time with its drawn waves. The birds could go there next.
+Reused: the engine's sound banks, its land, its plants as perches. New there, in its #43: the coast's sound, the tool that finds the shore, birds that live somewhere, a bank of nine, and another wind for all. Left here: one plan and one line. Malibu got the new wind. Left alone there: its own surf, which keeps time with its drawn waves. The birds could go there next.
 
 Faults found on the way: the shared wind had been recorded at a living room's window. A spectrogram of twenty seconds at Bixby showed its whistle, and a chirp every five seconds. Nobody has listened to the mix yet. How loud and how often birds sing is chosen.
 
 An independent review found eight faults, all mended. The two that mattered here: a hill 14 m high was missed between two looks at the ground, so that the sea was 6 dB too loud behind it, and a third of the breakers came out too quiet, some by 17 dB. Now the quick way is within 0.4 dB of one that looks at every metre, for 0.2 ms a frame.
+
+The engine's build stood still once more while Godot was quitting. The cause is in Godot 4.7.2: it never ends if work of low priority still waits at that moment. The engine now sees to it that none does, which a player could have met too.
+
+Checked: the engine's tests, the start and the crossing here, 20 seconds of the mix as a spectrogram. The sounds cost nothing one could measure in a frame.
 
 Malibu had the same wind from the same window. It takes the canyon's now, with the same recipe; its other 39 sounds are the same bytes. Its sound test passes on the played build with the new pack.
 
