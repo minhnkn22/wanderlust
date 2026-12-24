@@ -1,0 +1,16 @@
+{
+ "about": "Who is on the pier. The aerial photograph shows about ten: a loose group three quarters of the way along the first half, a pair, one far out, and three on benches. The game's pier is wider and its benches stand elsewhere, so they are set at its own rails and benches. In the pier's own frame: `v` metres out from the road's side, `u` metres across, `turn` degrees from looking out to sea, `bench` the row, the side and which of its two seats. Who they are is chosen.",
+ "people": [
+  {"u": -4.95, "v": 74.0, "turn": -80, "who": "lookout/f08", "habits": {"stand": 3, "look": 2, "look2": 2}, "from": 0.1},
+  {"u": -1.7, "v": 83.6, "turn": 95, "who": "lookout/f03", "habits": {"talk": 3, "listen": 3, "stand": 1}, "from": 0.3},
+  {"u": -0.75, "v": 83.9, "turn": -85, "who": "lookout/m09", "habits": {"talk": 3, "listen": 3, "stand": 1}, "from": 0.3},
+  {"u": -4.9, "v": 88.5, "turn": -115, "who": "lookout/m16", "habits": {"stand": 2, "look": 2, "picture": 2}, "from": 0.6},
+  {"u": 4.95, "v": 97.0, "turn": 70, "who": "lookout/f17", "habits": {"stand": 2, "look": 2, "picture": 2}, "from": 0.0},
+  {"u": 4.9, "v": 98.0, "turn": 100, "who": "lookout/m01", "habits": {"stand": 3, "look": 2, "look2": 2}, "from": 0.0},
+  {"u": 4.95, "v": 139.0, "turn": 60, "who": "lookout/f12", "habits": {"stand": 3, "look": 2, "look2": 2}, "from": 0.6},
+  {"bench": [86, -1, 1], "who": "chairs/f17", "habits": {"sit": 3, "rest": 3, "look": 2, "ease": 2}, "from": 0.0},
+  {"bench": [126, -1, -1], "who": "chairs/m16", "habits": {"sit": 3, "rest": 2, "talk": 2, "look": 2}, "from": 0.3},
+  {"bench": [126, -1, 1], "who": "chairs/f08", "habits": {"sit": 2, "rest": 3, "talk": 2, "look": 2}, "from": 0.3},
+  {"bench": [166, 1, -1], "who": "chairs/m01", "habits": {"sit": 3, "rest": 3, "look": 2, "ease": 2}, "from": 0.6}
+ ]
+}

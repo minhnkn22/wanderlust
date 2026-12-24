@@ -7,6 +7,7 @@ Sun, sky, ambient light and exposure for Godot 4.7 Forward+ from one clear-sky m
 | `atmosphere.gd` | RefCounted clear-sky model and solar geometry. Runs headless. The tested reference. |
 | `sky_lut.gdshader` | The same model on the GPU. Writes a 192 × 48 half-float table: sun panel, moon panel. |
 | `sky.gdshaderinc` | Table lookup, sun and moon discs, stars, cloud decks and aerial perspective for sky and spatial shaders. |
+| `air.gdshaderinc` | The air between the eye and what lies far off: `FOG = anka_air(at, CAMERA_POSITION_WORLD)` in any spatial shader that the rig has bound. |
 | `sky.gdshader` | Ready-made sky with level ground below the horizon, lit by the rig. The profile's `land` is its reflectance. |
 | `clock.gd` | The time at a latitude and season. It passes faster than in life and slower while the sun is low, and `next()` goes on to the next light worth seeing. |
 | `light_rig.gd` | Node3D that owns the Sky, Environment, DirectionalLight3D and the table's SubViewport. |
@@ -39,7 +40,7 @@ func _process(_delta):
 
 `bounce_day` is the light that sunlit surroundings send back into the shade. Under cloud the rig dims it and turns it grey.
 
-A region that draws open water, surveyed ridge lines or anything else at the horizon writes its own `sky()` around the include and passes that shader as the second argument of `setup()`. Other materials that include `sky.gdshaderinc` call `rig.bind(material)` once and then read the same sky through `anka_sky()`, `anka_atmosphere()` and `anka_aerial()`.
+A region that draws open water, surveyed ridge lines or anything else at the horizon writes its own `sky()` around the include and passes that shader as the second argument of `setup()`. Other materials that include `sky.gdshaderinc` call `rig.bind(material)` once, are held only as long as somebody else holds them, and then read the same sky through `anka_sky()`, `anka_atmosphere()` and `anka_aerial()`.
 
 `set_clouds(low, high)` takes two fair-weather decks seen from below, either of which may be null. Each drifts over the viewer with its own wind and height, and cloud forms and dissolves on the way, so the sky is never one picture sliding past. Sunlight reaches each deck through the air at its own height. Low cloud goes grey while high cloud is still lit from under the horizon, which is what makes a violet afterglow.
 

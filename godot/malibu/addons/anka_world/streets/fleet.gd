@@ -75,10 +75,20 @@ static func beside(own: String) -> Array:
 ## What the licences of these cars ask a game to show, a line for each. Empty if none asks. Without `links` where there is little room: then
 ## the addresses must stand in a file that comes with the game, such as the CREDITS.md of each car, and the game says where.
 func credits(links := true) -> String:
+	return thanks(folders(), links)
+
+
+## The folder of each of its models.
+func folders() -> Array:
+	return _models.map(func(row): return row.folder)
+
+
+## The same for any car folders, such as those of parked cars.
+static func thanks(folders: Array, links := true) -> String:
 	var address := RegEx.create_from_string(", [^ ,/]+/[^ ,]+| \\([^ )/]+/[^ )]+\\)")
 	var out := PackedStringArray()
-	for row in _models:
-		var line: String = Car.sheet_of(row.folder).get("credit", "")
+	for folder in folders:
+		var line: String = Car.sheet_of(folder).get("credit", "")
 		if not links: line = address.sub(line, "", true)
 		if line != "" and line not in out: out.append(line)
 	return "\n".join(out)
@@ -172,6 +182,12 @@ func show_at(dt: float, camera: Camera3D, now := {}) -> void:
 func settle() -> void:
 	_was.clear()
 	_bend.clear()
+
+
+## The whole world moves by that much, with all cars in it.
+func carry_over(by: Vector3) -> void:
+	for id in cars: cars[id].position += by
+	for id in _was: _was[id].origin += by
 
 
 ## One row for each car: `id`, `model` (which of the models), `at` (on the ground under the middle of its length, as traffic keeps room

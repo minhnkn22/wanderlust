@@ -26,6 +26,8 @@ export const parts = {
   'assets/cars/wrangler_jk': 'vehicles/wrangler_jk',
   'assets/forecourt/charging_post': 'fixtures/charging_post',
   'assets/forecourt/fuel_dispenser': 'fixtures/fuel_dispenser',
+  'assets/people/chairs': 'bystanders/chairs',
+  'assets/people/lookout': 'bystanders/lookout',
   'assets/people/rocketbox': 'drivers',
   'assets/plants/beach': 'fixtures/beach_plants',
   'assets/sand/beach': 'fixtures/sand',

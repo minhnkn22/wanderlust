@@ -1,4 +1,17 @@
 # Wanderlust development log
+## A summer's day on Malibu's beach · 24 December 2026
+
+Branch feat/beach-day, the engine's half landed as its #52. [What was done, what is chosen and what is still wrong](docs/godot-beach-day.md). [Evidence](records/runs/engines/beach-day/README.md).
+
+A photograph for NOAA, 0.3 m a pixel, shows every parasol of one day in 2010. A new tool finds what lies and stands there, and another makes a day of it. NOAA's sharper set named 2024 shows this beach after the fires of January 2025, so it was put aside.
+
+Reused: Atum World's visitors, its shapes and cloth, its ruler along a road and its reader of aerial photographs. New there: the finder, the day, people who come and go unseen, five things for a beach, six people who sit and two who stand. Left here: the outlines, the shares, who is on the pier, and an adapter that knows this game's sand, houses and stones.
+
+Astra's review held it back with eleven findings, all right and all mended. Three a player would have met: a trip saved on the beach at night went on at noon in the middle of somebody's chairs with no way out, whoever had the player's bench stayed on their lap after a reload nearby,
+and one could not get up beside a neighbour. The test had asked with a walker of 0.25 m and the game with one of 0.63. It now goes through real saved trips on every place where somebody sits that one can walk to, 90 of them, and on every taken bench.
+In the engine the poles were lit from inside out, a party could come in two halves, and somebody freed left a block of air. The document claimed more than was measured in five places.
+A second look at the repairs found one more, in the tool, and nothing in the game. All native checks pass on the repaired build. Of the 15 fixed views ten show no difference, and the others moved by at most 0.18 of 255 steps, at the pier.
+
 ## Shade one can see into, and a quicker Point Sur · 24 December 2026
 
 Branch feat/road-store. Under the trees at the Little Sur River the ground was black in the afternoon. The aerial photograph has the crowns and their shadows on it, the game drew both again, and the shader took crowns for scrub besides. Each stretch now has a small picture of what the ground is like there, out of the open ground beside it.

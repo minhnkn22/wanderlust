@@ -50,8 +50,8 @@ func run():
 
 func _ground():
 	var b = scene.boulders
-	b._dig(scene.scenery, Rect2(lot.bounds.position.x, lot.bounds.position.z, lot.bounds.size.x, lot.bounds.size.z))
-	check(not b._soil.is_empty(), "there is sand to look at")
+	b._soil = b.Soil.new(scene.scenery, Rect2(lot.bounds.position.x, lot.bounds.position.z, lot.bounds.size.x, lot.bounds.size.z))
+	check(not b._soil.empty(), "there is sand to look at")
 	var spots := 0
 	for along in range(10, 212, 2):
 		for step in 28:
