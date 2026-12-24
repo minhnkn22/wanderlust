@@ -22,4 +22,4 @@
 - Rocky Creek Bridge: the arch, its columns and the towers are where the laser saw them. The widths of its ribs, the piers at both ends and the ledges on the towers are judged from one photograph and the span.
 - The bank at the north end of Rocky Creek Bridge rises beside the road like a block: the ground keeps the steps of its grid.
 - The birds are heard and not seen. Their voices are recorded in central California, which of them lives here leans on sightings within 6 km, how loud and how often they sing is chosen. Nobody has listened to the mix: it was judged by levels and spectrograms.
-- Waves are 1.6 m high all day, for the eye and the ear, and a breaker that one hears is not one that one sees. Above 1.5 m their loudness is guessed from lower ones.
+- Waves are 1.6 m high all day, for the eye and the ear, and a breaker that one hears is not one that one sees. Their loudness follows a line of ours through published spectra, with the distance to the break assumed, and above 1.5 m it is guessed from lower ones.
