@@ -41,8 +41,8 @@ Landed as #66. The browser game has [controls for fingers](README.md), checked i
 
 ## Hanoi, the second place · 24 December 2026
 
-Draft on branch claude/elegant-hamilton-imr9xt. Ocean Park 1 can be driven from end to end with traffic in the VF 7 with its cabin, on the foundation in Atum World that opens finished. [Its state](hanoi/STATE.md) says what is measured and what is guessed. Next: the mall, the
-white shophouses, night windows and fuller streets beside photographs, half the triangles, then the drive from Sapphire to the lagoon as a showcase, then every quarter to the same standard.
+Draft on branch claude/elegant-hamilton-imr9xt. Ocean Park 1 can be driven from end to end with traffic in the VF 7 with its cabin, on the foundation in Atum World that opens finished. [Its state](hanoi/STATE.md) says what is measured and what is guessed. The drive from Sapphire
+to the salt lagoon is the showcase, by day and by night, with the VinFast fleet and six vehicles of other makes. Next: numbers from a real graphics card, car paint that mirrors its street, the mall and TechnoPark once more beside photographs, then every quarter to the same standard.
 
 ## The coast's real heights · 24 December 2026
 

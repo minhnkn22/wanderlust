@@ -152,6 +152,19 @@ Checked by `npm run lab:phone` in an emulated phone held sideways and upright: d
 
 Local to the browser game: it is a page, and the native game has no phone build. A second game in a browser would be the reason to share it.
 
+## Ocean Park with other makes, and far less work for the processor · 24 December 2026
+
+[Hanoi](hanoi/STATE.md) stands on Atum World c2e8c42. All seven checks pass on the committed state. It has still not run on a real graphics card.
+
+- **A fault that was on the branch, in e632173a to 468b75a0:** the land around the town lay over 526,988 of 530,594 m² of water, the salt lagoon included. The engine had taken a channel out of the ground plan that Hanoi's own shader read the water from. No check walked near enough to see it,
+  and a picture that showed it was called good. `tests/water.gd` now measures all 47 waters and failed on the old state first; 122 m² are covered now. The engine has a map of what lies where that is asked by name.
+- The main thread's work for a frame, without a screen, on the build machine: at the mall 23.5 ms before and 5.7 now, at the lagoon 30.3 and 6.7, in Hải Âu 2 15.2 and 5.7. A lane that a parked car shut had every lane of the town searched again, half a second at a time, and standing vehicles were
+  written to the card in each frame. The worst single frames of a two-minute drive are listed and three of them mended; the first minute after the start and the renderer's own are not looked at.
+- A start could stand still for ever: the main thread waited for a thread that was waiting for the renderer. Proven with a debugger in a small scene, mended for the whole engine, and a test refuses the old way.
+- Toyota Vios, Mazda CX-5, Hyundai Grand i10, Kia Morning, Honda Wave Alpha and Honda Vision are measured in photographs like the VinFasts. They make about a quarter of the private cars and of the two-wheelers. That share is a guess, and so are their colours.
+- The showcase drive ends in the street Hải Âu, facing the lagoon. The holiday star on TechnoPark follows a photograph; its height and strength were changed after the last picture of it.
+- `sh tools/try.sh` makes the place again after a `git pull`. Before, old built files would have stayed beside new ones. Tried here from a fresh clone and from an older one, about ten minutes each.
+
 ## Ocean Park with true shadows, and by night · 24 December 2026
 
 [Hanoi](hanoi/STATE.md) stands on Atum World efaa2e2. All six checks pass on the committed state.
