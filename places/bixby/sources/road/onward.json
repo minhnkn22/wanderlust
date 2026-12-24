@@ -27,6 +27,11 @@
   "esalen"
  ],
  "water": 0.9,
+ "more": {
+  "point_sur": {
+   "west": 960
+  }
+ },
  "models": [
   "/vsicurl/https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/CA_Central_CoNED_DEM_2017_8657/CA_Central_CoNED_DEM_2017_m8657_EPSG-3717.vrt"
  ],

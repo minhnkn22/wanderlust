@@ -1,4 +1,16 @@
 # Wanderlust development log
+## Point Sur, the third stretch of the road · 24 December 2026
+
+Branch feat/road-point-sur. Highway 1 goes on past Point Sur to Andrew Molera State Park, 12 km from the start. The tools made it alone from the road's line. Looking at the pictures then showed what they got wrong, and nearly all of it was wrong for any place like it, so it was mended in Atum World's #45.
+
+Reused: everything. New there: ground of its own for a landmark off the road, a sea that goes on past the edge of its survey, pavements that no longer lift the country beside them, streets built in 84 seconds instead of more than five minutes, and a car left two stretches back that keeps its height. Left here: one line that gives Point Sur its rock, four views and three places where the car stops by itself. Left alone: the light station's own shape, which a photograph and its plans could give.
+
+Faults found on the way: the sea was missing in two wedges 5 km long, a kerb ran along miles of open coast because of two short footways, and a walker stood on ground that was gone after a jump to another stretch. A test had set two heights equal before it compared them, and so hid that a parked car sank by 49 m.
+
+An independent review found six more faults, all mended: walls missing round pavements where a town ends, stretches that could draw one ground twice, a slip in a name that went unnoticed, a car of an older saved game under its street, an interface of the engine that asked for more than it said, and trees counted twice where stretches overlap.
+
+Checked: `tests/onward.gd` now drives over every line there is, so each new stretch is checked by itself. Start, crossing, eighteen views, the fourteen old ones unchanged.
+
 ## The road from Bixby Creek to Malibu, the first piece · 24 December 2026
 
 Branch feat/road-south. The owner asked for the road between the two places. It is 476 km of Highway 1 and 101. The way there was to have it made by tools: they cut it into stretches of about 4 km and make each out of public maps, laser surveys, photographs and the national inventory of bridges. The game reads the next one while somebody drives and lets the last one go. Two are there, from Rocky Creek over Bixby Creek to the Little Sur River.

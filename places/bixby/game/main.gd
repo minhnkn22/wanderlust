@@ -106,12 +106,13 @@ func build() -> void:
 	if FileAccess.file_exists(CAR + "/sheet.json"): drive_in(walker.body)
 
 
-# That stretch is there, wherever one was before, with all that is in sight, and the traffic, the car and the sounds are in it. False if there is no such stretch.
+# That stretch is there, wherever one was before, with all that is in sight, and the walker, the traffic, the car and the sounds are in it. False if there is no such stretch.
 func open_at(id: String, at: Vector3) -> bool:
 	var was := road.origin
 	var before := road.here
 	if not road.start(id, at): return false
 	if before and before != road.here:
+		walker.ground = road.here.town.footing
 		var by := Vector3(was.x - road.origin.x, 0, was.y - road.origin.y)
 		if ride: ride.carry_over(road.here.town, by, {"parked": road.here.parked.bodies() if road.here.parked else [], "net": road.here.net})
 		if ears: ears.go_over(by)
