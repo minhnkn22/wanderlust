@@ -25,6 +25,10 @@ var cast := 1
 var standing := 0.12
 var pairs := 0.25
 var tints: Array = []
+## Metres to the next one with the same face when somebody turns up, as long as there are faces enough.
+var apart := 30.0
+## Whoever else is there out of the same cast, such as those who sit or ride: rows of { who, at }.
+var others := func() -> Array: return []
 var pace := Vector2(0.95, 1.4)
 ## Metres that one round of the walk moves character i: people/crowd.gd, travel().
 var travel := func(_who: int) -> float: return 1.3
@@ -38,6 +42,8 @@ var _random := RandomNumberGenerator.new()
 var _cells := {}
 var _ends := {}
 var _good := {}
+# How far along a line has been looked through.
+var _half := {}
 ## How many paces were worked out, for a test.
 var walked := 0
 var _frame := 0
@@ -52,6 +58,7 @@ func setup(paths: Dictionary, on, seed_ := 1) -> void:
 	_cells.clear()
 	_ends.clear()
 	_good.clear()
+	_half.clear()
 	for row in paths.lines:
 		var p := PackedVector2Array()
 		var s := PackedFloat32Array([0.0])
@@ -93,15 +100,20 @@ func way(id: int, s: float) -> Vector2:
 
 ## Whether one can walk along it: the map draws some paths through houses and ponds.
 func walkable(id: int) -> bool:
-	if not _good.has(id):
-		var good := true
-		var s := 0.0
-		while s < length(id) and good:
-			var p := point(id, s)
-			good = ground.kind(p.x, p.y) in [FLUSH, RAISED] and ground.hit(Vector3(p.x, 0, p.y), Vector3(p.x, 0, p.y), 0.25) < 0
-			s += 1.5
-		_good[id] = good
+	while not _good.has(id): _walk_along(id, 1000)
 	return _good[id]
+
+
+# The next so many places on it. A path through a park has two hundred, which took 16 ms in the frame in which somebody was to turn up there.
+func _walk_along(id: int, places: int) -> void:
+	var s: float = _half.get(id, 0.0)
+	for i in places:
+		if s >= length(id) or not _stands(point(id, s)):
+			_good[id] = s >= length(id)
+			_half.erase(id)
+			return
+		s += 1.5
+	_half[id] = s
 
 
 # The point to walk to: on the line, and to their side of it.
@@ -117,7 +129,12 @@ func _one(eye: Vector3, low: float, high: float, hidden: bool) -> bool:
 		var spots: Array = _cells.get(Vector2i(floori(q.x / CELL), floori(q.z / CELL)), [])
 		if spots.is_empty(): continue
 		var spot: Array = spots[_random.randi() % spots.size()]
-		if lines[spot[0]].kind == "crossing" or not walkable(spot[0]): continue
+		if lines[spot[0]].kind == "crossing": continue
+		if hidden and not _good.has(spot[0]):
+			# Nobody is waited for. Whoever turns up in the next frame may find it looked through.
+			_walk_along(spot[0], 12)
+			return false
+		if not walkable(spot[0]): continue
 		var at := point(spot[0], spot[1])
 		var there := Vector3(at.x, 0, at.y)
 		if hidden and not unseen.call(there) or blocked.call(there): continue
@@ -137,7 +154,7 @@ func _one(eye: Vector3, low: float, high: float, hidden: bool) -> bool:
 
 func _person(spot: Array, side: float) -> Dictionary:
 	_made += 1
-	var one := {"id": _made, "line": spot[0], "s": spot[1], "sense": 1.0 if _random.randf() < 0.5 else -1.0, "side": side, "own": side, "pace": _random.randf_range(pace.x, pace.y), "who": _who(),
+	var one := {"id": _made, "line": spot[0], "s": spot[1], "sense": 1.0 if _random.randf() < 0.5 else -1.0, "side": side, "own": side, "pace": _random.randf_range(pace.x, pace.y), "who": _who(_goal_of(spot)),
 		"clip": "idle" if _random.randf() < standing else "walk", "phase": _random.randf(), "helmet": false, "wait": 0.0, "speed": 0.0, "blocked": false, "late": 0.0, "glide": Vector3.ZERO, "off": Vector3.ZERO, "slip": 0.0, "beat": 0.0,
 		"tint": tints[_random.randi() % tints.size()] if tints else Color(1, 1, 1, 0)}
 	one.body = _down(_goal(one, one.s))
@@ -149,14 +166,28 @@ func _person(spot: Array, side: float) -> Dictionary:
 	return one
 
 
-# Whoever is seen least at the moment, so that twins do not walk past each other.
-func _who() -> int:
+func _goal_of(spot: Array) -> Vector2: return point(spot[0], spot[1])
+
+
+# Somebody whose double is far off, and of those whoever is seen least at the moment. With more people than faces there is always a double somewhere. It should not be in the same look.
+func _who(at: Vector2) -> int:
 	var seen := PackedInt32Array()
 	seen.resize(cast)
-	for one in people: seen[one.who] += 1
-	if people and people[-1].id == _made - 1: seen[people[-1].who] += 1
-	var least: int = Array(seen).min()
-	var free := range(cast).filter(func(i): return seen[i] == least)
+	var near := PackedFloat32Array()
+	near.resize(cast)
+	near.fill(INF)
+	for one in people:
+		seen[one.who] += 1
+		near[one.who] = minf(near[one.who], at.distance_to(Vector2(one.body.x, one.body.z)))
+	for one in others.call():
+		if one.who < cast: near[one.who] = minf(near[one.who], at.distance_to(Vector2(one.at.origin.x, one.at.origin.z)))
+	var far := range(cast).filter(func(i): return near[i] >= apart)
+	if far.is_empty():
+		var best := 0
+		for i in cast: if near[i] > near[best]: best = i
+		return best
+	var least: int = far.map(func(i): return seen[i]).min()
+	var free := far.filter(func(i): return seen[i] == least)
 	return free[_random.randi() % free.size()]
 
 

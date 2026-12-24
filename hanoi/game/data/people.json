@@ -1,5 +1,5 @@
 {
- "about": "People who stand about, for addons/anka_world/people/visitors.gd: x, z, yaw, who of assets/people/lookout, what they do. At the mall as in the photographs of the first VF 9s: some talk, some take pictures of the cars. At the lagoon and the lake: design choice. Only those of the eight who could be from here",
+ "about": "People who stand about, for addons/anka_world/people/visitors.gd: x, z, yaw, who of assets/people/lookout, what they do. At the mall as in the photographs of the first VF 9s: some talk, some take pictures of the cars. At the lagoon and the lake: design choice. Only those of the eight who could be from here. Nobody twice within 12 m",
  "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02 to 04: five to eight people stand round the cars. Who and where exactly: chosen",
  "rows": [
   {
@@ -28,19 +28,6 @@
     "listen": 2,
     "stand": 2,
     "look": 1
-   }
-  },
-  {
-   "at": [
-    1204.3,
-    91.6
-   ],
-   "yaw": -2.34,
-   "who": "f12",
-   "habits": {
-    "stand": 3,
-    "look": 2,
-    "look2": 1
    }
   },
   {
@@ -144,11 +131,12 @@
     157.0
    ],
    "yaw": -0.61,
-   "who": "m01",
+   "who": "m06",
    "habits": {
-    "stand": 3,
-    "look": 2,
-    "picture": 2
+    "talk": 2,
+    "listen": 2,
+    "stand": 2,
+    "look": 1
    }
   },
   {
@@ -157,7 +145,7 @@
     150.5
    ],
    "yaw": -2.03,
-   "who": "f12",
+   "who": "f08",
    "habits": {
     "talk": 2,
     "listen": 2,
@@ -171,7 +159,7 @@
     151.0
    ],
    "yaw": 1.11,
-   "who": "m06",
+   "who": "m04",
    "habits": {
     "talk": 2,
     "listen": 2,
@@ -212,7 +200,7 @@
     160.2
    ],
    "yaw": 2.3,
-   "who": "f08",
+   "who": "m04",
    "habits": {
     "talk": 2,
     "listen": 2,

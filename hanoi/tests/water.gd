@@ -20,8 +20,8 @@ func run() -> void:
 	for node: MeshInstance3D in main.parts.ground.find_children("*", "MeshInstance3D", true, false):
 		var look := node.material_override as ShaderMaterial
 		if look and look.shader.resource_path.ends_with("delta.gdshader"):
-			plan = look.get_shader_parameter("land").get_image()
-			box = look.get_shader_parameter("town")
+			plan = look.get_shader_parameter("anka_lies_map").get_image()
+			box = look.get_shader_parameter("anka_lies_frame")
 			sheet = node.global_position.y
 	if plan == null:
 		print("WATER FAILED no plan of the land")
@@ -59,7 +59,7 @@ func run() -> void:
 						var p := a + (b - a) * u + (c - a) * v
 						var at := Vector2i(floori((p.x - box.x) / box.z * plan.get_width()), floori((p.z - box.y) / box.w * plan.get_height()))
 						middle += p * part
-						if p.y > sheet + 0.01 or Rect2i(Vector2i.ZERO, plan.get_size()).has_point(at) and roundi(plan.get_pixelv(at).b * 255.0) == WATER: free += part
+						if p.y > sheet + 0.01 or Rect2i(Vector2i.ZERO, plan.get_size()).has_point(at) and roundi(plan.get_pixelv(at).r * 255.0) == WATER: free += part
 						else: under += part
 		if free + under == 0.0: continue
 		open += free
@@ -68,7 +68,7 @@ func run() -> void:
 		if free + under > 200.0: worst = maxf(worst, under / (free + under))
 	rows.sort_custom(func(a, b): return a[1] > b[1])
 	for row in rows.slice(0, 40 if OS.get_cmdline_user_args().has("--all") else 3): print("%s  %.0f m2 around %.0f, %.2f, %.0f  %.0f %% under the land" % [row[0], row[1], row[3].x, row[3].y, row[3].z, row[2] * 100.0])
-	# The plan counts in squares of 2 m, so a little of each edge lies under it, where the bank is.
+	# The map counts in squares of a metre, so a little of each edge lies under it, where the bank is.
 	var ok := open > 10000.0 and covered < 0.05 * (open + covered) and worst < 0.35
 	print("%s %d lakes, %.0f m2 of water lie open, %.0f under the land, at worst %.0f %% of one" % ["WATER OK" if ok else "WATER FAILED", rows.size(), open, covered, worst * 100.0])
 	quit(0 if ok else 1)

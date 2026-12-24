@@ -14,12 +14,14 @@
     "about": "length, width, height, wheelbase in metres. The bus of ten metres is measured on Newone's photographs of the buses at Ocean Park, scaled by their number plates. The rest published by VinFast as generally known, to be checked against each car's own README. Until a folder is there, the fallback is drawn at these sizes.",
     "vinfast_vf3": [3.19, 1.679, 1.652, 2.075], "vinfast_vf5": [3.967, 1.723, 1.578, 2.514], "vinfast_vf6": [4.238, 1.82, 1.594, 2.73], "vinfast_vf7": [4.545, 1.89, 1.636, 2.84],
     "vinfast_vf8": [4.75, 1.934, 1.667, 2.95], "vinfast_vf9": [5.118, 2.0, 1.696, 3.15], "vinfast_vfe34": [4.3, 1.768, 1.615, 2.611], "vinfast_vfe34_taxi": [4.3, 1.768, 1.615, 2.611], "vinfast_herio": [3.967, 1.723, 1.578, 2.514], "vinfast_vinbus": [10.47, 2.5, 3.16, 5.556]},
-  "others": {"share": 0.05, "from": "The owner: some other brands too. How many is our choice, no measurement: 0.05 of the private cars as long as only stand-ins that are rare in Hanoi drive, 0.25 once Toyota, Hyundai, Mazda and Kia are built. VinFasts stay the clear majority. Taxis and buses are not counted in it. The shares of other makes in `moving` only divide this among them"},
+  "others": {
+    "share": 0.25, "from": "The owner: some other brands too. How many is our choice, no measurement. VinFasts stay the clear majority. Taxis and buses are not counted in it. The shares of other makes in `moving` only divide this among them, and are a guess too",
+    "two_wheelers": {"share": 0.25, "models": {"honda_wave_alpha": 3, "honda_vision": 2}, "without": {"honda_vision": ["Đỏ xám", "Trắng đen"]}, "from": "A guess: no photograph of Ocean Park here shows enough two-wheelers to count makes. In the whole of Hanoi far more are Hondas. The red and the white Vision are sold as another version only"}},
   "moving": [
     {"model": "bike", "share": 50, "as": "motorcycle"},
     {"model": "vinfast_vf3", "share": 7}, {"model": "vinfast_vf5", "share": 7}, {"model": "vinfast_vf6", "share": 5}, {"model": "vinfast_vf7", "share": 3},
     {"model": "vinfast_vf8", "share": 4}, {"model": "vinfast_vf9", "share": 2}, {"model": "vinfast_vfe34", "share": 3},
-    {"model": "volvo_s90", "share": 1.0}, {"model": "defender_110", "share": 0.8}, {"model": "wrangler_jk", "share": 0.8},
+    {"model": "toyota_vios", "share": 3}, {"model": "hyundai_grand_i10", "share": 2.5}, {"model": "mazda_cx5", "share": 2}, {"model": "kia_morning", "share": 2.5},
     {"model": "vinfast_herio", "share": 7, "use": "taxi"}, {"model": "vinfast_vfe34_taxi", "share": 3, "use": "taxi"}, {"model": "vinfast_limo_taxi", "share": 3, "use": "taxi"}, {"model": "vinfast_minio_taxi", "share": 1.5, "use": "taxi"}, {"model": "vinfast_limo", "share": 2}, {"model": "vinfast_minio", "share": 1.5}, {"model": "vinfast_ecvan", "share": 2}],
   "taxi": {"from": "Xanh SM, now Green SM: cyan is published, this shade of it is a guess until it is measured in a photograph"},
   "bus": {
@@ -27,6 +29,7 @@
     "roads": ["secondary", "secondary_link", "tertiary", "tertiary_link", "residential", "unclassified"],
     "from": "stops are the map's, their order is ours: the nearest next one. Routes OCP1 and OCP2 run every 20 to 30 minutes over 6 to 12 km, which gives four or five buses. Lime green, sampled from daylight pictures of the buses at Ocean Park (Newone - VinBus 01 to 18). White and blue parts of the livery are missing"},
   "parked": {
+    "clear": {"spots": [[814.5, 195.0, 9.0], [823.0, 195.0, 9.0]], "from": "the end of the showcase, where Hải Âu meets the shore road: choice. Nobody may park at a corner"},
     "share": {"residential": 0.5, "service": 0.3, "tertiary": 0.42, "secondary": 0.0}, "bikes": 14,
     "about": "share of the kerb by kind of road, and how many motorbikes there are to the same measure as the shares of cars in `moving`", "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02, 03 (2023) and VinBus 06, 08: a car every ten to fifteen metres of kerb and forecourt. Published: parking is short and cars overflow onto the streets"},
   "stands": {"about": "cars that stand where a photograph shows them: x, z, turn in degrees, model, paint. Those before shops are worked out by tools/dress.py, `things.car` of data/finish.json",

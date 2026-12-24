@@ -110,9 +110,12 @@ func pieces(rows: Array, finish: String) -> void:
 func around(main, finish: Node3D) -> void:
 	var look := ShaderMaterial.new()
 	look.shader = preload("delta.gdshader")
-	# Not the copy that the streets are paved by: that one keeps two of its three numbers, and the third says where water is. 8 MB.
-	var land := Paving.map(DATA + "land.bin")
-	look.set_shader_parameter("land", land)
+	# Where water and roads are is the engine's to say, which sort of plain ground is our own map's.
+	finish.tell_lies(look)
+	var land := Image.new()
+	land.load_webp_from_buffer(FileAccess.get_file_as_bytes(DATA + "land.bin"))
+	land.convert(Image.FORMAT_R8)
+	look.set_shader_parameter("land", ImageTexture.create_from_image(land))
 	var town: Array = finish.book.maps.town
 	look.set_shader_parameter("town", Vector4(town[0], town[1], town[2], town[3]))
 	var tones := PackedVector3Array()

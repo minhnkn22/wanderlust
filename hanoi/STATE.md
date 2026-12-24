@@ -43,10 +43,10 @@ Two shadow maps that end at 260 m do for this place. The goal is 5 for the avenu
 On the card the engine counts 1.2 GB at 1280 x 720 before `tools/play/pack.gd` has packed the pictures, and 0.6 GB of plain memory beside it. A software renderer needs 5 to 6 GB for the same place, which says nothing about a Mac.
 **No frame rate was ever measured on a real graphics card.** `sh tools/try.sh numbers` does it (README.md).
 
-Processor time of the main thread for a frame, without a screen, on a busy server, so for comparison only (`cpu_quick`, 24 December, before and after Atum World 5f61e16): mall 23.5 to 5.8 ms, lagoon 30.3 to 7.5, Hải Âu 2 15.2 to 9.2, avenue 24.8 to 10.3.
+Processor time of the main thread for a frame, without a screen, on a busy server, so for comparison only (`cpu_quick`, 24 December, before and after Atum World 5f61e16): mall 23.5 to 5.8 ms, lagoon 30.3 to 7.5, Hải Âu 2 15.2 to 9.2, avenue 24.8 to 10.3. On c2e8c42, on a quieter server: 5 to 7 ms at all seven places, as just before that pin.
 
 **The lakes were covered** in commits e632173a and 4e314511 (24 December, on Atum World efaa2e2 and 65a31eb): all 47 waters, the salt lagoon too, lay under the plain land. The engine had begun to load the plan of the ground with two of its three numbers, and `delta.gdshader`
-read from the third where water is. It has its own copy since the commit that brings Atum World 5f61e16, and `tests/water.gd` measures every lake: with the fault 526,988 of 530,594 m² lay under the land, now 577.
+read from the third where water is. It had a copy of its own from 3d9a9f36 (the same evening, on Atum World 5f61e16) and asks the engine's `anka_lies()` since Atum World c2e8c42, and `tests/water.gd` measures every lake: with the fault 526,988 of 530,594 m² lay under the land, now 122.
 
 ## Every quarter of Ocean Park 1, 24 December 2026
 
@@ -159,8 +159,8 @@ distance was a fog that the ground part had added by itself. A grey card of 18 %
 - Twenty outlines that a machine saw and that shut main streets were taken out (`tools/corrections.py`, `REMOVE`). Nobody looked at them in a photograph, so one or the other may be a real house. 338 lanes (360 before) are still tighter than
   2.2 m between buildings, mostly alleys in the villages.
 - How many drive, which cars and how they are painted is chosen, not counted.
-  **There are more VinFasts here than in truth, and too few other brands.** The owner decided on 24 December 2026: some other brands too. For now a Volvo, a Defender and a Wrangler are 5 percent of the cars that move or stand, as stand-ins:
-  they are rare in Hanoi. Being built: Toyota Vios, Hyundai Grand i10 or Accent, Honda Wave Alpha, then Mazda CX-5, Kia Morning and Honda Vision.
+  **There are more VinFasts here than in truth, and too few other brands.** The owner decided on 24 December 2026: some other brands too. Since the evening of that day a quarter of the private cars are Toyota Vios,
+  Hyundai Grand i10, Mazda CX-5 and Kia Morning, and a quarter of the two-wheelers Honda Wave Alpha and Vision. Both quarters, and how the makes divide them, are guesses. In Hanoi as a whole far more two-wheelers are Hondas.
 
   Counted by eye on the photographs we have of the estate, each vehicle once:
 
@@ -171,7 +171,7 @@ distance was a fog that the ground part had added by itself. A grey card of 18 %
   | Newone, VinBus 01 and 05 to 18, Depot VOP, 2021 | buses only | 0 |
 
   So 7 of 11 were others, and all of those that were not there for VinFast's sake. That is one spot on one morning, more than three years ago, and carries no share: it says only that other brands are common. The share in the game is therefore
-  a choice of ours and no measurement: `others.share` in `game/data/life.json`, 0.05 of the private cars now, 0.25 once the true ones are built, so that VinFasts stay the clear majority. Taxis and buses are VinFasts. When a street film of
+  a choice of ours and no measurement: `others.share` in `game/data/life.json`, 0.25 of the private cars, so that VinFasts stay the clear majority. Taxis and buses are VinFasts. When a street film of
   2026 comes, count again.
 - Number plates: sizes and colours are published, the lettering is Liberation Sans.
 - Rain wets level ground, glass and paint. Fronts, plants and furniture stay dry to look at.

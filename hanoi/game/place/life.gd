@@ -63,14 +63,17 @@ func setup(place) -> void:
 	around.count = int(data.levels[_level])
 	around.setup(main.traffic, kinds.filter(func(k): return k.as != "bus"), int(data.seed))
 	for tree in main.town.plan.trees: parked.clear.append([Vector3(tree[0], 0, tree[-1]) if tree is Array else Vector3(tree.at[0], 0, tree.at[-1]), 0.5])
+	for spot in data.parked.get("clear", {}).get("spots", []): parked.clear.append([Vector3(spot[0], 0, spot[1]), spot[2]])
 	var standing := kinds.filter(func(k): return k.as == "car" and not k.has("use"))
 	var bikes := kinds.filter(func(k): return k.as == "motorcycle")
-	standing.append_array(bikes.map(func(k): return k.merged({"share": data.parked.bikes / float(bikes.size())}, true)))
+	var all: float = bikes.reduce(func(sum, k): return sum + k.share, 0.0)
+	standing.append_array(bikes.map(func(k): return k.merged({"share": data.parked.bikes * k.share / all}, true)))
 	_cars_there(standing, models)
 	parked.setup(main.traffic.net, main.town.footing, int(data.seed), data.parked.share, standing)
 	if main.parts.has("finish") and main.parts.finish.finish.how: _stands = main.parts.finish.finish._things.get("scooter", [])
 	if FileAccess.file_exists("res://data/finish/company.json"): _company = JSON.parse_string(FileAccess.get_file_as_string("res://data/finish/company.json")).people
-	_scooters = bikes
+	# Twenty places in the rows, shared out as the traffic is.
+	for k in bikes: for n in roundi(20.0 * k.share / all): _scooters.append(k)
 	if bikes.is_empty(): _stands = []
 	_bus = kinds.filter(func(k): return k.as == "bus")[0]
 	for row in JSON.parse_string(FileAccess.get_file_as_string("res://data/ground/set.json")).get("buses", []): _depot.append(Transform3D(Basis(Vector3.UP, row[2]), Vector3(row[0], 0, row[1])))
@@ -141,13 +144,14 @@ func the_models() -> Array:
 		else: theirs += row.share
 	var scale: float = 0.0 if theirs <= 0.0 else ours * data.others.share / (1.0 - data.others.share) / theirs
 	for row in private: if not row.model.begins_with("vinfast_"): row.share *= scale
+	var weights := _bikes()
 	for row in data.moving + [data.bus]:
 		var sort: String = row.get("as", "car")
-		var folders := [_folder(row.model)] if sort != "motorcycle" else _bikes()
+		var folders := [_folder(row.model)] if sort != "motorcycle" else weights.keys()
 		# Another make that this copy of the game does not carry.
 		if folders == [""] and not data.models.has(row.model): continue
 		for folder: String in folders:
-			var model := {"folder": folder, "as": sort, "share": row.get("share", 0.0) / folders.size()}
+			var model := {"folder": folder, "as": sort, "share": row.get("share", 0.0) * weights.get(folder, 1.0)}
 			for key in ["use", "roads"]:
 				if row.has(key): model[key] = row[key]
 			model.merge(data.driving[sort])
@@ -160,6 +164,8 @@ func the_models() -> Array:
 			elif sort != "motorcycle": real.append(row.model)
 			var own: Dictionary = Fleet.Car.sheet_of(model.folder)
 			model.paints = [row.paint] if row.has("paint") else data.bike_paints if sort == "motorcycle" and not own.has("paints") else Fleet.paints_of(own) if folder != "" and own.has("paints") else data.car_paints
+			var not_these: Array = data.others.two_wheelers.without.get(folder.get_file(), [])
+			if not_these: model.paints = own.paints.keys().filter(func(name): return not not_these.has(name)).map(func(name): return own.paints[name])
 			model.merge(plates["motorcycle" if sort == "motorcycle" else row.get("plate", "trade" if row.has("use") else "private")])
 			if sort == "motorcycle": model.riders = data.riders.merged({"cast": maxi(1, crowd.people.size()), "helmets": data.helmets, "clips": crowd.people[0].clips.keys() if crowd.people else []})
 			out.append(model)
@@ -174,13 +180,22 @@ func _folder(id: String) -> String:
 	return at if FileAccess.file_exists(Fleet.Car.Folder.files(at, "far.glb.bin")[0]) else ""
 
 
-# Whatever scooters there are.
-func _bikes() -> Array:
-	var out := []
+# Whatever two-wheelers there are, by folder: how much of all of them each kind is. `others.two_wheelers` in the data says how many are not VinFast's.
+func _bikes() -> Dictionary:
+	var how: Dictionary = data.others.two_wheelers
+	var ours := []
+	var theirs := {}
 	for name in DirAccess.get_directories_at(FOLDERS[1]):
-		if name.begins_with("vinfast_") and FileAccess.file_exists(FOLDERS[1] + name + "/far.glb.bin"): out.append(FOLDERS[1] + name)
-	real.append_array(out)
-	return out if out else [FOLDERS[1] + data.fallback.motorcycle]
+		if not FileAccess.file_exists(FOLDERS[1] + name + "/far.glb.bin"): continue
+		if name.begins_with("vinfast_"): ours.append(name)
+		elif how.models.has(name): theirs[name] = float(how.models[name])
+	var out := {}
+	var total: float = theirs.values().reduce(func(a, b): return a + b, 0.0)
+	var rest: float = how.share if theirs and ours else 1.0 if theirs else 0.0
+	for name in ours: out[FOLDERS[1] + name] = (1.0 - rest) / ours.size()
+	for name in theirs: out[FOLDERS[1] + name] = rest * theirs[name] / total
+	real.append_array(out.keys())
+	return out if out else {FOLDERS[1] + data.fallback.motorcycle: 1.0}
 
 
 func in_the_way() -> Array:
@@ -253,7 +268,7 @@ func _park(eye: Vector3) -> void:
 		var at := Transform3D(Basis(Vector3.UP, _stands[i][3]), Vector3(_stands[i][0], _stands[i][1], _stands[i][2]))
 		if at.origin.distance_to(eye) > STANDS: continue
 		var id := "parked scooter %d" % i
-		fleet.standing.append({"id": id, "model": _scooters[i % _scooters.size()].model, "at": at, "awake": false, "lean": 0.14, "empty": true})
+		fleet.standing.append({"id": id, "model": _scooters[i * 7 % _scooters.size()].model, "at": at, "awake": false, "lean": 0.14, "empty": true})
 		if at.origin.distance_to(eye) < 60.0: blocks[id] = {"at": at.origin + Vector3.UP * 0.6, "size": Vector3(0.7, 1.2, 1.85), "rotation": at.basis.get_euler().y}
 	for i in _lot.size():
 		var car: Dictionary = _lot[i]

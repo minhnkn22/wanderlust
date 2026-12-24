@@ -4,6 +4,8 @@ render_mode world_vertex_coords, diffuse_lambert, shadows_disabled;
 // long narrow plots of one family each, in blocks between ditches.
 #include "res://addons/anka_world/vegetation/vegetation.gdshaderinc"
 #include "res://addons/anka_world/lighting/sky.gdshaderinc"
+#include "res://addons/anka_world/paving/lies.gdshaderinc"
+// Which kind of plain ground lies there: written by tools/green.py for this sheet and for the paving, row by row of the finish.
 uniform sampler2D land : filter_nearest, repeat_disable;
 uniform vec4 town;
 uniform vec3 tones[16];
@@ -17,11 +19,10 @@ void fragment() {
 	vec2 where = (p - town.xy) / town.zw;
 	vec3 colour;
 	if (all(greaterThan(where, vec2(0.0))) && all(lessThan(where, vec2(1.0)))) {
-		vec3 told = texture(land, where).rgb * 255.0;
-		int finish = int(told.b + 0.5);
-		if (finish == 9) discard;
+		int finish = anka_lies(p);
+		if (finish == ANKA_WATER) discard;
 		// 1 road, 2 pavement, 3 path, 4 kerb, 5 plain ground, 6 grass, 7 wood, 8 sand, 10 house.
-		int row = finish == 5 ? int(told.r + 0.5) : row_of[clamp(finish, 0, 10)];
+		int row = finish == ANKA_GROUND ? int(texture(land, where).r * 255.0 + 0.5) : row_of[clamp(finish, 0, 10)];
 		if (row > 15) row = row_of[6];
 		colour = tones[row] * mix(0.85, 1.15, anka_patch(p, 23.0, 5u));
 	} else {

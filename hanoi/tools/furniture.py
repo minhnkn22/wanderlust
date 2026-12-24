@@ -25,6 +25,7 @@ R = BOOK["rules"]
 BODY = {"lamp": 0.12, "lamp_double": 0.12, "signal": 0.13, "post": 0.05, "bollard": 0.09, "hoop": (0.45, 0.7), "bin": (0.48, 0.2), "bench": (0.75, 0.3), "charger": (0.36, 0.3), "booth": (0.8, 0.8),
         "gate": (0.18, 0.17), "planter": (0.7, 0.35), "cable_pole": 0.2, "shelter": (1.8, 0.35), "parasol": 0.05, "lounger": (0.32, 0.95), "play_tower": (0.75, 0.75), "swings": (1.8, 0.2), "scooter_box": (0.6, 0.35),
         "hoarding": (3.0, 0.08), "depot_fence": (1.5, 0.1), "cabin": (3.05, 1.25)}
+PEOPLE = [row["at"] for row in json.loads((HERE / "game/data/people.json").read_text())["rows"]]
 TALL = {"bench": 0.85, "bin": 1.0, "bollard": 0.75, "planter": 0.6, "lounger": 0.6}
 
 
@@ -477,7 +478,10 @@ class Furniture(Green):
                     near = np.array(p.exterior.interpolate(p.exterior.project(a)).coords[0]) - q
                     near /= max(np.linalg.norm(near), 1e-6)
                     if not self.put(rows["kind"], *q, 0, 1.6, 1.0, ("sand",)): continue
-                    for f in (-1, 1): self.set.setdefault("lounger", []).append([round(q[0] + way[0] * f * 0.75, 2), self.y(*q), round(q[1] + way[1] * f * 0.75, 2), round(facing(near) + self.dice.normal(0, 0.05), 3)])
+                    for f in (-1, 1):
+                        c, turn = q + way * f * 0.75, round(facing(near) + self.dice.normal(0, 0.05), 3)
+                        # Not where somebody stands (data/people.json).
+                        if min(math.dist(c, one) for one in PEOPLE) > 1.35: self.set.setdefault("lounger", []).append([round(c[0], 2), self.y(*q), round(c[1], 2), turn])
 
     def poles(self, points):
         """Concrete poles of the villages, joined where the next one is near."""

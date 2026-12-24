@@ -167,19 +167,52 @@
    "says": "mall, night"
   },
   {
+   "id": "drive-lagoon",
+   "says": "salt lagoon",
+   "hour": 16.0,
    "car": [
-    850.0,
-    183.2
+    820.5,
+    193.0
    ],
    "way": [
-    -1.0,
-    0.002
+    0.0,
+    -1.0
    ],
-   "hour": 16.0,
-   "seat": "behind",
-   "fov": 60,
-   "id": "drive-lagoon",
-   "says": "salt lagoon"
+   "at": [
+    817.6,
+    3.8,
+    203.0
+   ],
+   "look": [
+    821.2,
+    0.6,
+    180.0
+   ],
+   "fov": 42
+  },
+  {
+   "id": "drive-lagoon-night",
+   "says": "salt lagoon, night",
+   "hour": 19.2,
+   "car": [
+    820.5,
+    193.0
+   ],
+   "way": [
+    0.0,
+    -1.0
+   ],
+   "at": [
+    817.6,
+    3.8,
+    203.0
+   ],
+   "look": [
+    821.2,
+    0.6,
+    180.0
+   ],
+   "fov": 42
   }
  ]
 }

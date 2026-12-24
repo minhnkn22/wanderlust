@@ -99,12 +99,29 @@ var _beat := 0.0
 var _sheets := {}
 var _ready := {}
 var _tasks := {}
+var _shelf := Shelf.new()
+
+
+# Where the other thread puts what it has made.
+class Shelf extends RefCounted:
+	var _lock := Mutex.new()
+	var _there := {}
+	func put(name: String, what: PackedScene) -> void:
+		_lock.lock()
+		_there[name] = what
+		_lock.unlock()
+	func take(name: String) -> PackedScene:
+		_lock.lock()
+		var out: PackedScene = _there.get(name)
+		_there.erase(name)
+		_lock.unlock()
+		return out
 
 
 func _exit_tree() -> void:
 	for folder in _tasks:
-		WorkerThreadPool.wait_for_task_completion(_tasks[folder])
-		Car.keep(folder)
+		Threads.finish(_tasks[folder])
+		_shelf.take(folder)
 	_tasks.clear()
 
 
@@ -231,6 +248,7 @@ func dress(models: Array, rows := []) -> void:
 		for one in model.get("shows", {}).values():
 			if one not in signs: signs.append(one)
 	if distant: distant.plates(signs)
+	for one in drivers: Car.Seated.know(one)
 	for model in models:
 		var sheet: Dictionary = _sheets[model.folder]
 		var size := _scale(model)
@@ -248,8 +266,8 @@ func _has_far(model: int) -> bool: return distant != null and distant.models.has
 func prepare() -> void:
 	while distant and _read_on():
 		for folder in _tasks:
-			WorkerThreadPool.wait_for_task_completion(_tasks[folder])
-			_ready[folder] = Car.keep(folder)
+			Threads.finish(_tasks[folder])
+			_ready[folder] = _shelf.take(folder)
 		_tasks.clear()
 
 
@@ -257,14 +275,18 @@ func prepare() -> void:
 func _read_on() -> bool:
 	for folder in _tasks.keys():
 		if not WorkerThreadPool.is_task_completed(_tasks[folder]): return true
-		WorkerThreadPool.wait_for_task_completion(_tasks[folder])
-		_ready[folder] = Car.keep(folder)
+		Threads.finish(_tasks[folder])
+		_ready[folder] = _shelf.take(folder)
 		_tasks.erase(folder)
 	for model in _models:
 		var folder: String = model.folder
 		if _ready.has(folder) or not distant.models.has(folder) or not FileAccess.file_exists(Car.Folder.files(folder, "body.glb.bin")[0]): continue
 		_ready[folder] = null
-		_tasks[folder] = Threads.loading(func(): Car.fetch(folder))
+		# Putting together what was read took 3 to 18 ms in the frame that got it.
+		var shelf := _shelf
+		_tasks[folder] = Threads.loading(func():
+			Car.fetch(folder)
+			shelf.put(folder, Car.keep(folder)))
 		return true
 	return false
 

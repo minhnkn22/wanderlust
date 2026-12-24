@@ -15,13 +15,11 @@ node_modules/
 /game/data/pictures/
 # Drawn by tools/all.sh from sources/plates/
 /game/data/plates/
-# Brought by engine.py add: the stand-in car, three others in the traffic, and the VinFast fleet
-/game/assets/cars/vinfast_*/
-/game/assets/bikes/vinfast_*/
-/game/assets/cars/model_y/
-/game/assets/cars/volvo_s90/
-/game/assets/cars/defender_110/
-/game/assets/cars/wrangler_jk/
+# Brought by engine.py add: the VinFast fleet, a stand-in car and other makes in the traffic
+/game/assets/cars/*/
+/game/assets/bikes/*/
+!/game/assets/cars/stand_bus/
+!/game/assets/bikes/stand_scooter/
 /game/assets/finish/
 /game/assets/skies/
 /game/assets/people/lookout/

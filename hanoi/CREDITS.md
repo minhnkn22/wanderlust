@@ -53,7 +53,7 @@ Packed by `tools/green_scans.sh`. The colours on screen are not the scans' own: 
 | --- | --- | --- | --- | --- |
 | The player's car: VinFast VF 7 Plus | Atum World, measured in photographs named in the engine's `recipes/cars/vinfast_vf7/photographs.json`; none of them is in the game | https://github.com/anka-ventures-labs/atum-world | see `game/assets/cars/vinfast_vf7/CREDITS.md` | measured, parts estimated |
 | The player's car until the VF 7 is there, and the shape of most other cars: Model Y Performance | Atum World, measured in photographs named in its `CREDITS.md` | https://github.com/anka-ventures-labs/atum-world | see `game/assets/cars/model_y/CREDITS.md` | stand-in |
-| Volvo S90, Defender 110, Wrangler JK in the traffic | named in the `CREDITS.md` of each, and in the game beside the list of keys | https://github.com/anka-ventures-labs/atum-world | CC BY 4.0 | as they are, few |
+| Toyota Vios, Mazda CX-5, Hyundai Grand i10, Kia Morning, Honda Wave Alpha and Vision in the traffic | Atum World, measured in photographs. Their makers are named in the `CREDITS.md` of each | https://github.com/anka-ventures-labs/atum-world | as named there | no picture or piece of one is in the files |
 | Bus and scooter | `tools/stand_ins.py`, invented shapes at published sizes | | own | stand-in |
 | Number plates | `sources/plates/`. Sizes and colours from Circular 79/2024. All numbers are invented, in series that are not given out | | own | published sizes, estimated lettering |
 | People | see `game/assets/people/CREDITS.md` | | | stand-in |

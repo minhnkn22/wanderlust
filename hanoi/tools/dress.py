@@ -6,11 +6,13 @@ finish.json, each with its `from` there. The place keeps its own map of plain gr
 Writes game/data/finish.
 """
 import json
+import math
 import sys
 from pathlib import Path
 
 import cv2
 import numpy as np
+from shapely.geometry import LineString, Point, Polygon
 
 HERE = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(HERE / "atum"), str(HERE / "tools")]
@@ -86,10 +88,44 @@ class Ocean(dress.Dress):
     def gates(self): return self.only(("tube",), super().gates)
 
 
+def points():
+    """Which points of light on a front belong to a star or a band of data/landmarks.json: x, y, z, turn. They lie where the shader of the fronts has its own (anka_led):
+    counted from the middle of the map along each wall, every second row half a step aside."""
+    index = json.loads((DATA / "finish/fronts/index.json").read_text())
+    r = np.fromfile(DATA / "finish/fronts/records.bin", "<f4").reshape(-1, index["fields"])
+    r = np.concatenate([r[s["strips"][0]:sum(s["strips"])] for s in index["sections"]])
+    r = r[np.isin(r[:, 12].astype(int), [i for i, k in enumerate(index["kinds"]) if k in ("techno glass", "techno office")])]
+    out = {}
+    for row in read("landmarks.json")["rows"]:
+        if row["make"] != "points": continue
+        line, made = LineString(row["walls"]), {}
+        middle = line.project(Point(row["star"]["at"])) if "star" in row else 0.0
+        tips = [(math.sin(math.tau * i / 10) * (0.42 if i % 2 else 1), math.cos(math.tau * i / 10) * (0.42 if i % 2 else 1)) for i in range(10)]
+        star = Polygon(tips)
+        for one in r:
+            along, a, wide = np.array([one[0], one[8]], float), np.array([one[3], one[11]], float), float(one[16])
+            along /= np.hypot(*along)
+            if max(line.distance(Point(a)), line.distance(Point(a + along * wide))) > 2.0: continue
+            begin = float(a @ along)
+            for j in range(math.ceil(row["low"] / row["grid"][1] * 2), math.floor(row["high"] / row["grid"][1] * 2) + 1):
+                half = 0.5 * (j % 2)
+                for i in range(math.ceil(begin / row["grid"][0] - half), math.floor((begin + wide) / row["grid"][0] - half) + 1):
+                    p, y = a + along * ((i + half) * row["grid"][0] - begin), j * 0.5 * row["grid"][1]
+                    if "star" in row:
+                        s = line.project(Point(p)) - middle
+                        if not star.contains(Point(s / row["star"]["reach"][0 if s < 0 else 1], (y - row["star"]["middle"]) / row["star"]["high"])): continue
+                    p = p + np.array([-along[1], along[0]]) * row["out"]
+                    made[round(p[0], 1), round(y, 1), round(p[1], 1)] = [round(float(p[0]), 2), round(y, 2), round(float(p[1]), 2), round(math.atan2(-along[1], along[0]), 4)]
+        out[row["id"]] = list(made.values())
+    (DATA / "finish/points.json").write_text(json.dumps(out))
+    return {k: len(v) for k, v in out.items()}
+
+
 if __name__ == "__main__":
     dress.Dress = Ocean
     pack, laid, count = over()
     report, _ = dress.dress(DATA / "town", DATA / "finish", pack, laid)
+    report["points"] = points()
     # The place walks on lines of its own and mows its own lawns.
     for name in ("paths.json", "lawn.bin"): (DATA / "finish" / name).unlink()
     print(json.dumps({**{k: v for k, v in report.items() if k != "houses"}, "strips": report["houses"]["strips"], "houses": dict(count)}, ensure_ascii=False))
