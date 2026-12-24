@@ -3,9 +3,11 @@
 
 Branch feat/bixby-sound. The sea there was silent. Now it is heard along 15 km of real shore, as loud as waves of 1.6 m are by published measurements: some 56 dB(A) on the bridge, 51 at the lookout and next to nothing behind the hills. A cliff's edge muffles it, single breakers stand out, wind goes through the plants that are drawn, and nine kinds of birds sing from real recordings of the region.
 
-Reused: the engine's sound banks, its land, its plants as perches. New there, on its branch feat/coast-sound: the coast's sound, the tool that finds the shore, birds that live somewhere, a bank of nine, and another wind for all. Left here: one plan and one line. Left alone: Malibu, whose own surf keeps time with its drawn waves; the birds and the wind could go there next.
+Reused: the engine's sound banks, its land, its plants as perches. New there, on its branch feat/coast-sound: the coast's sound, the tool that finds the shore, birds that live somewhere, a bank of nine, and another wind for all. Left here: one plan and one line. Malibu got the new wind. Left alone there: its own surf, which keeps time with its drawn waves. The birds could go there next.
 
 Faults found on the way: the shared wind had been recorded at a living room's window. A spectrogram of twenty seconds at Bixby showed its whistle, and a chirp every five seconds. Nobody has listened to the mix yet. How loud and how often birds sing is chosen.
+
+Malibu had the same wind from the same window. It takes the canyon's now, with the same recipe; its other 39 sounds are the same bytes. Its sound test passes on the played build with the new pack.
 
 ## Bixby Creek, visitors at the lookout · 24 December 2026
 
