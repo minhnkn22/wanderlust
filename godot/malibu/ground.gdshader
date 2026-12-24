@@ -139,38 +139,18 @@ void fragment(){
        corridor=max(corridor,1.-smoothstep(2.5,9.,off+stray));
      }
      float haunt=smoothstep(.3,.72,wanderer);
-     float back=smoothstep(15.,22.,-UV.x);
-     float trodden=berm*clamp(.3+.42*haunt+.5*corridor,0.,1.)*mix(.55,1.,back)
+     // Here and there nobody came by since the last wind.
+     float quiet=berm*smoothstep(.6,.76,anka_sand_drift(at+vec2(31.,-47.),17.))*(1.-corridor);
+     float trodden=berm*clamp(.72+.28*haunt+.3*corridor,0.,1.)*(1.-.62*quiet)
                   +(1.-berm)*(1.-wetShore)*(.1+.2*corridor)*(1.-.5*moist);
      // Wind ripples form where sand is dry, open to the wind and left alone.
-     float calm=1.-trodden;
-     float rippled=berm*calm*calm*smoothstep(.7,.95,env.x)*(1.-shoreCloud)*(1.-smoothstep(7.,14.,d));
+     float rippled=quiet*smoothstep(.7,.95,env.x)*(1.-shoreCloud)*(1.-smoothstep(12.,26.,d));
      vec3 toEye=normalize(CAMERA_POSITION_WORLD-world);
      float near=1.-smoothstep(6.,15.,d);
      AnkaSand sand=anka_sand(at,trodden,rippled,shoreBreeze,shoreSun,toEye,near);
      vec2 lie=sand.slope;
-     // A patrol truck's ruts along the back of the beach, one fresh and one
-     // the wind has softened. They follow the road at a wandering distance.
      float inv=groundDx.x*groundDy.z-groundDx.z*groundDy.x;
      float surfaceDx=dFdx(surface),surfaceDy=dFdy(surface);
-     if(abs(inv)>1e-9 && berm>0.){
-       for(int i=0;i<2;i++){
-         // A driver keeps to no line: two slow swings along the shore.
-         float run_along=dot(at,vec2(.8,.6));
-         float lane=-UV.x-(i==0?20.6:23.4)-(i==0?1.1:1.5)*sin(run_along*(i==0?.083:.061)+float(i)*2.1)
-                    -.5*sin(run_along*.027+float(i));
-         vec2 screen=vec2(dFdx(lane),dFdy(lane));
-         if(abs(lane)>1.3) continue;
-         vec2 across=vec2(groundDy.z*screen.x-groundDx.z*screen.y,groundDx.x*screen.y-groundDy.x*screen.x)/inv;
-         float run=length(across);
-         if(run<.2||run>5.) continue;
-         across/=run;
-         vec2 along=vec2(-across.y,across.x);
-         vec3 rut=anka_sand_ruts(lane,dot(at,along),1.66,i==0?1.:0.,pixelSize)*berm*back;
-         lie+=across*rut.y+along*rut.z;
-         sand.open*=1.+7.*rut.x;
-       }
-     }
      relief_shade=mix(1.,sand.shade,shore);
      relief_open=mix(1.,clamp(sand.open,0.,1.),shore);
      // Loose sand has no crust: less of the scan's own grain, more relief.
@@ -182,6 +162,13 @@ void fragment(){
      vec3 pale=mix(mix(vec3(tone),land,.62),mean,.72)*vec3(1.34,1.38,1.47);
      // Coarse grains gather on ripple crests and darken them a little.
      pale*=1.-.07*sand.crest;
+     // Single grains at a walker's feet, from the scan of damp sand at its
+     // own two metres across. Its broad patches stay out.
+     float grain=loose*(1.-smoothstep(2.5,8.,d));
+     if(grain>0.){
+       float grit=dot(texture(damp,at*.5).rgb,vec3(1.))/max(.03,dot(textureLod(damp,at*.5,5.).rgb,vec3(1.)));
+       pale*=mix(1.,clamp(grit,.55,1.6),.7*grain);
+     }
      // Above the last tide's line the face has dried to nearly that tone,
      // though it is still packed.
      vec3 firm=mix(land,pale*.9,.8*smoothstep(-.02,.24,surface-line));

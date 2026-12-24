@@ -127,12 +127,27 @@ try {
     ],
     ['add(\n        2,', '\n        s,\n        x,\n        -0.78', 'void ((...reef) => reef)(\n        2,'],
   ])
+  // Tufts of spikes stood on the dunes. The native game has the plants that
+  // are really found there (godot/malibu/flora.gd), in the same places.
+  await without('**/src/sandscape.js*', [
+    [
+      'for (let j = 0; j < 52; j++) {',
+      '\n    }\n  }\n  const obj',
+      `{
+        window.sandPlants ??= new Map()
+        window.sandPlants.set(Math.round(x * 20) + ':' + Math.round(z * 20), [x, tile.height(x, z), z, size])
+        // The spikes drew six numbers each. Without them every later tuft
+        // of the bank would stand elsewhere than in the browser game.
+        for (let i = 0; i < 52 * 6; i++) r()
+      }`,
+    ],
+  ])
   await page.goto(server.resolvedUrls.local[0] + 'fixture')
   await page.evaluate(async (room) => {
     await (await import('/malibu-export.js')).bake(room)
   }, clearing)
   if (errors.length) throw Error(errors.join('\n'))
-  if (cleared.size !== 3) throw Error('The box pumps or the reefs are still in the scenery')
+  if (cleared.size !== 4) throw Error('The box pumps, the reefs or the tufts are still in the scenery')
   // build.mjs takes no scenery without this mark.
   const world = JSON.parse(readFileSync(join(dir, 'world.json')))
   writeFileSync(
