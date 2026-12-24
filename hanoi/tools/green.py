@@ -107,6 +107,20 @@ class Green:
         self.bare_ = shapely.union_all([Polygon(r) for r in said["earth"]["rings"]] + [Polygon(c["ring"]).buffer(2) for c in said.get("courts", [])] + [Polygon(t["ring"]).buffer(4) for t in said["towers"]])
         shapely.prepare(self.bare_)
         self.kind, self.inside, self.laid = kind, inside == 1, []
+        # Strips planted in layers from kerb to kerb, without lawn.
+        self.strip = np.zeros_like(self.median)
+        rule = RULES.get("strips")
+        if rule:
+            lines = [LineString(np.array(l["points"]).reshape(-1, 3)[:, [0, 2]]) for l in L.network["lanes"] if l.get("name") in rule["streets"] and "junction" not in l]
+            mask = np.zeros_like(kind)
+            for part in getattr(shapely.union_all([l.buffer(13.0) for l in lines]), "geoms", [shapely.union_all([l.buffer(13.0) for l in lines])]): L.paint(part, 1, mask)
+            j, i = np.nonzero(mask == 1)
+            x, z = L.box[0] + (i + 0.5) * FINE, L.box[1] + (j + 0.5) * FINE
+            lawn = np.zeros(len(j), bool)
+            for a, b, r in rule["lawn"]["spots"]: lawn |= (x - a) ** 2 + (z - b) ** 2 < r * r
+            self.strip[j[~lawn], i[~lawn]] = True
+            self.strip &= self.median
+            kind[self.strip] = ROW["soil"]
         # Before shops the ground is paved from the wall to the kerb.
         kind[plot & (self.off_shops < RULES["shops"]["metres"]) & ~self.median] = ROW["yard"]
         plot &= self.off_shops >= RULES["shops"]["metres"]
@@ -268,6 +282,7 @@ class Green:
     def streets(self):
         """Rows between kerb and path, and down the middle of double streets. One street, one kind of tree."""
         L, rules = self.land, RULES["streets"]
+        self.pits = []
         for lane in L.network["lanes"]:
             if "junction" in lane or lane["kind"] not in rules["kinds"]: continue
             p = np.array(lane["points"]).reshape(-1, 3)[:, [0, 2]]
@@ -289,7 +304,8 @@ class Green:
                         # Behind the bed where there is one.
                         small = RULES.get("small", {})
                         if any((q[0] - x) ** 2 + (q[1] - z) ** 2 < r * r for x, z, r in small.get("spots", [])) and self.far_side(*q): q = q + right * (small["kerb"] - rules["kerb"])
-                        self.add(who if isinstance(who, str) else who[int(self.dice.integers(len(who)))], *q, own.get("every", rules["every"]) * 0.62)
+                        set_ = self.add(who if isinstance(who, str) else who[int(self.dice.integers(len(who)))], *q, own.get("every", rules["every"]) * 0.62)
+                        if set_ and own.get("pits"): self.pits.append([round(float(q[0]), 2), round(float(q[1]), 2), round(-math.atan2(way[1], way[0]), 3)])
                     break
                 # The other way: the middle of the strip, where there is a road again beyond it.
                 best = None
@@ -309,6 +325,36 @@ class Green:
         n = 6
         around = self.land.what[max(j - n, 0):j + n + 1, max(i - n, 0):i + n + 1]
         return (np.isin(around, [CODE["road"], CODE["house"], CODE["water"]])).mean() < 0.42
+
+    def rings(self, mask, step=1.0):
+        """Points every `step` metres round every piece of a mask, with the way along: x, z, turn."""
+        L = self.land
+        for ring in cv2.findContours(mask.astype(np.uint8), cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)[0]:
+            if len(ring) < 24: continue
+            p = (ring[:, 0].astype(float) + 0.5) * FINE + L.box[:2]
+            line = LineString([*p, p[0]]).simplify(0.3)
+            for s in np.arange(step / 2, line.length - step / 2, step):
+                a, m, b = line.interpolate(s - 0.4), line.interpolate(s), line.interpolate(s + 0.4)
+                yield m.x, m.y, -math.atan2(b.y - a.y, b.x - a.x)
+
+    def strips(self):
+        """Strips in layers, from the road inwards: a high kerb, a low hedge on it, ground cover over all the soil, palms without a stem in the middle."""
+        rule, L, y = RULES.get("strips"), self.land, self.land.plan["kerb"]
+        self.edges = []
+        if not rule: return
+        self.edges = [[round(x, 2), round(z, 2), round(t, 3)] for x, z, t in self.rings(self.strip & (self.off_road > rule["kerb"]["inside"]))]
+        size = lambda: self.dice.uniform(*rule["size"])
+        for x, z, t in self.rings(self.strip & (self.off_road > rule["hedge"]["inside"])): self.rows.setdefault("hedge_low", []).append((x, y, z, t, self.dice.uniform(0.95, 1.05)))
+        low = rule["low"]
+        good = np.argwhere(self.strip & (self.off_road > low["inside"]))
+        for j, i in good[self.dice.permutation(len(good))[:int(len(good) * FINE * FINE / low["every"])]]:
+            self.add("fan_low", L.box[0] + (i + 0.5) * FINE, L.box[1] + (j + 0.5) * FINE, low["every"])
+        cover = rule["cover"]
+        step = max(round(cover["every"] / FINE), 1)
+        for j, i in np.argwhere(self.strip & (self.off_road > cover["inside"])):
+            if j % step or (i + (j // step % 2) * step // 2) % step: continue
+            jit = self.dice.uniform(-0.35, 0.35, 2) * cover["every"]
+            self.rows.setdefault("ground_cover", []).append((L.box[0] + (i + 0.5) * FINE + jit[0], y, L.box[1] + (j + 0.5) * FINE + jit[1], self.dice.uniform(0, 6.28), size()))
 
     def beaches(self):
         """Coconut palms on the sand and behind it."""
@@ -393,7 +439,7 @@ class Green:
         L, rows, rule = self.land, [], RULES["hedges"]
         # Only strips wide enough for two hedges and something between them.
         core = cv2.dilate((self.median & (self.off_road > rule["least"] / 2)).astype(np.uint8), np.ones((3, 3)), iterations=int(rule["least"] / 2 / FINE) + 2)
-        mask = (self.median & (core == 1) & (self.off_road > rule["inside"])).astype(np.uint8)
+        mask = (self.median & ~self.strip & (core == 1) & (self.off_road > rule["inside"])).astype(np.uint8)
         for ring in cv2.findContours(mask, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)[0]:
             if len(ring) < 24: continue
             p = (ring[:, 0].astype(float) + 0.5) * FINE + L.box[:2]
@@ -410,7 +456,7 @@ class Green:
         rows = [r for r in rows if all(math.hypot(r[0] - x, r[2] - z) > far for x, z, far in rule["none"]["spots"])]
         yards = [s for _, t, s in L.map.areas(["landuse"]) if t.get("name") in RULES["paved"]["areas"]]
         self.rows.setdefault("hedge", []).extend(r for r in rows if not any(y.covers(Point(r[0], r[2])) for y in yards))
-        self.scatter(self.median & (core == 1) & self.inside, RULES["bushes"]["median"], 3.2, 0.5, rule["inside"] + 0.8)
+        self.scatter(self.median & ~self.strip & (core == 1) & self.inside, RULES["bushes"]["median"], 3.2, 0.5, rule["inside"] + 0.8)
 
 
 def main():
@@ -429,6 +475,8 @@ def main():
     g.parks()
     if "hedge" in json.loads((HERE / "game/data/green.json").read_text())["plants"]: g.hedges()
     g.beds()
+    g.strips()
+    (OUT / "strips.json").write_text(json.dumps({"about": "Written by tools/green.py for tools/furniture.py: a metre of high kerb each, and street trees that stand in a pit between poles. x, z, turn.", "kerb_high": g.edges, "pits": g.pits}) + "\n")
     data, index, at = b"", {}, 0
     for kind, rows in sorted(g.rows.items()):
         a = np.array(rows, "<f4")

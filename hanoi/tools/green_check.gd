@@ -17,7 +17,7 @@ func _init() -> void:
 		for i in range(int(book.kinds[kind][0]), int(book.kinds[kind][0] + book.kinds[kind][1])): l.append([rows[i*5], rows[i*5+1] + rows[i*5+4] * sunk.get(kind, 0.0), rows[i*5+2]])
 		all[kind] = l
 	var set_: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ground/set.json")).set
-	for k in set_: all[k] = set_[k]
+	for k in set_: if k != "kerb_high": all[k] = set_[k]
 	var bad := 0
 	var count := 0
 	for kind in all:

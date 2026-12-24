@@ -75,8 +75,28 @@ func make(kind: String) -> ArrayMesh:
 	if not style.has("make"):
 		push_error("No style for " + kind)
 		return null
+	if has_method("_" + style.make): return call("_" + style.make, style)
 	if style.make == "post": return Kit.post(2.75, 0.038, style.get("banded", false))
 	return Kit.new().call(style.make, style)
+
+
+## One metre of a high kerb of cast stone, bevelled towards the road (+Z or -Z, it is the same on both sides).
+func _kerb_high(style: Dictionary) -> ArrayMesh:
+	var s := Kit.Shapes.new()
+	s.bar(Transform3D(Basis(), Vector3(0, style.high * 0.5 - 0.03, 0)), Vector3(1.0, style.high + 0.06, style.wide), Kit.tone(style.tone, 0.9), 0.02)
+	return Kit._done(s)
+
+
+## Three poles that hold a young tree, tied to it at breast height.
+func _stakes(style: Dictionary) -> ArrayMesh:
+	var s := Kit.Shapes.new()
+	for k in 3:
+		var out := Basis(Vector3.UP, k * TAU / 3.0 + 0.4) * Vector3(style.foot, 0, 0)
+		var top := Vector3(0, style.high, 0) + out.normalized() * 0.09
+		var way := top - out
+		var turn := Basis(Quaternion(Vector3.UP, way.normalized()))
+		s.bar(Transform3D(turn, (top + out) * 0.5), Vector3(0.055, way.length(), 0.055), Kit.tone(style.tone, 0.9), 0.012)
+	return Kit._done(s)
 
 
 func bench() -> ArrayMesh:

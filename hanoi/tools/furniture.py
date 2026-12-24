@@ -24,9 +24,9 @@ R = BOOK["rules"]
 # Half sizes of what stands in the way, or a radius: metres.
 BODY = {"lamp": 0.12, "lamp_double": 0.12, "signal": 0.13, "post": 0.05, "bollard": 0.09, "hoop": (0.45, 0.7), "bin": (0.48, 0.2), "bench": (0.75, 0.3), "charger": (0.36, 0.3), "booth": (0.8, 0.8),
         "gate": (0.18, 0.17), "planter": (0.7, 0.35), "cable_pole": 0.2, "shelter": (1.8, 0.35), "parasol": 0.05, "lounger": (0.32, 0.95), "play_tower": (0.75, 0.75), "swings": (1.8, 0.2), "scooter_box": (0.6, 0.35),
-        "hoarding": (3.0, 0.08), "depot_fence": (1.5, 0.1), "cabin": (3.05, 1.25)}
+        "hoarding": (3.0, 0.08), "depot_fence": (1.5, 0.1), "cabin": (3.05, 1.25), "kerb_high": (0.5, 0.1), "stakes": 0.6}
 PEOPLE = [row["at"] for row in json.loads((HERE / "game/data/people.json").read_text())["rows"]]
-TALL = {"bench": 0.85, "bin": 1.0, "bollard": 0.75, "planter": 0.6, "lounger": 0.6}
+TALL = {"bench": 0.85, "bin": 1.0, "bollard": 0.75, "planter": 0.6, "lounger": 0.6, "kerb_high": 0.3, "stakes": 1.7}
 
 
 def facing(way): return math.atan2(way[0], way[1])
@@ -41,8 +41,10 @@ class Furniture(Green):
         index = json.loads((OUT / "plants.json").read_text())["kinds"]
         rows = np.fromfile(OUT / "plants.bin", "<f4").reshape(-1, 5)
         for kind, (first, count) in index.items():
+            # Lamps and signs stand among low leaves, and those stop no foot.
+            if kind == "ground_cover": continue
             for x, _, z, _, _ in rows[first:first + count]: self.taken.setdefault((math.floor(x / 8), math.floor(z / 8)), []).append((x, z))
-        self.trunks = {k: rows[a:a + n] for k, (a, n) in index.items()}
+        self.trunks = {k: rows[a:a + n] for k, (a, n) in index.items() if k != "ground_cover"}
         self.lines = [(lane, LineString(np.array(lane["points"]).reshape(-1, 3)[:, [0, 2]])) for lane in self.land.network["lanes"] if "junction" not in lane]
         from shapely.strtree import STRtree
         self.tree = STRtree([l for _, l in self.lines])
@@ -557,6 +559,12 @@ def main():
     f.median_lamps()
     f.lamps()
     f.lamp_rows()
+    # What tools/green.py has worked out: they belong to plants, so nothing is asked whether there is room.
+    grown = json.loads((OUT / "strips.json").read_text())
+    kerb = f.land.plan["kerb"]
+    for x, z, turn in grown["kerb_high"]: f.set.setdefault("kerb_high", []).append([x, 0.0, z, turn])
+    for x, z, turn in grown["pits"]:
+        for kind in ("pit_street", "stakes"): f.set.setdefault(kind, []).append([x, kerb, z, turn])
     f.seats(bare)
     f.path_lamps()
     f.squares()
