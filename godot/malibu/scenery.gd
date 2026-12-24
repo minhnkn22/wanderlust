@@ -36,6 +36,9 @@ var coast
 # records, with --no-architecture and in fixtures without it; the baked
 # buildings then draw as they did before.
 var buildings
+# The measured houses between the road and the beach (beach_houses.gd). Absent
+# without their records, with --no-fronts and in fixtures without them.
+var beach_houses
 var _section := false
 var _id := ""
 const GLOW_OPACITY := 0.083
@@ -242,6 +245,12 @@ func setup():
 		if not buildings.setup(self, OS.get_cmdline_user_args().has("--economy")):
 			buildings.free()
 			buildings = null
+	if ResourceLoader.exists("res://beach_houses.gd") and not OS.get_cmdline_user_args().has("--no-fronts"):
+		beach_houses = load("res://beach_houses.gd").new()
+		add_child(beach_houses)
+		if not beach_houses.setup(landscape, buildings.style.lights if buildings else {}, OS.get_cmdline_user_args().has("--economy")):
+			beach_houses.free()
+			beach_houses = null
 	# Browser TextureLoader flips the scan rows before upload.
 	terrain.set_shader_parameter("beach",texture("coast_sand_02.webp", true))
 	terrain.set_shader_parameter("beachN",texture("coast_sand_02_n.webp", true))
@@ -491,6 +500,7 @@ func environment_sync(camera: Camera3D, light, cut := true):
 	if station_light: station_light.sync(camera.global_position, light, cut)
 	if flora: flora.sync(camera)
 	if coast: coast.sync(camera)
+	if beach_houses: beach_houses.sync(camera.global_position, light, night, wet, cut)
 
 func environment_settling() -> bool:
 	return (landscape != null and landscape.settling()) or (flora != null and flora.settling()) \
@@ -527,6 +537,7 @@ func stream(eye: Vector3, instant=false):
 var motion := {}
 # How far the street lamps have come on.
 var night := 0.0
+var wet := 0.0
 # Light in and under the roadside café (station_light.gd). Absent without a
 # rendering device. Names of materials that are print rather than glow there.
 var station_light
@@ -578,6 +589,7 @@ func animate(game,dt):
 	apron.set_shader_parameter("rain",game.rain)
 	for finish in paving:
 		finish.set_shader_parameter("rain", game.rain)
+	wet = game.rain
 	night = maxf(smoothstep(16.8,19.2,game.hour),1.-smoothstep(5.,7.4,game.hour))
 	update_glow(night)
 	if station_light: station_light.night = night

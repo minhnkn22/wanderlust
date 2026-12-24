@@ -1590,7 +1590,9 @@ func load_trip(slot := "manual") -> bool:
 			facing = seat.facing
 	# Whoever is there at the hour of the trip comes first, then the player finds a place among them.
 	if bystanders: bystanders.sync(0.0, self, true)
-	if not driving and not seated: feet = beside(feet)
+	if not driving and not seated:
+		var free := beside(feet)
+		if free != feet: feet = Vector3(free.x, road.floor_y(free, foot_s) + lift, free.z)
 	hands = 0.0
 	hands_rate = 0.0
 	serving = lifting if lifting is String and lifting in SUPPLIES.values() else "coffee"
@@ -1636,7 +1638,9 @@ func load_trip(slot := "manual") -> bool:
 	flow.driver = state.get("driver", {})
 	flow.density = state.density
 	flow.place(self)
-	if moved: recovery.settle(self)
+	# A house may stand by now where somebody stood on the sand.
+	var walled := not driving and not seated and not traversal.roof and road.blocked(feet, WALKER - 0.001, foot_s, false, feet, false)
+	if moved or walled: recovery.settle(self)
 	resumed.emit()
 	save_timer = 0
 	paused = false
