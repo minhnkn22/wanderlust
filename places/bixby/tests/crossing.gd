@@ -50,10 +50,10 @@ func run() -> void:
 			ride.step(1.0 / 60)
 			var at: Vector3 = ride.car.position
 			# Each of the four wheels, where it stands.
-			for side in [-0.5, 0.5]:
-				for end in [-0.5, 0.5]:
-					var wheel: Vector3 = ride.car.transform * Vector3(side * ride.driver.kind.width, 0, end * ride.driver.kind.axles)
-					worst = maxf(worst, absf(wheel.y - ground.base(wheel.x, wheel.z)))
+			for part: Dictionary in ride.car.sheet.parts.values():
+				if part.role != "wheel": continue
+				var wheel: Vector3 = ride.car.transform * Vector3(part.pivot[0], 0, part.pivot[2])
+				worst = maxf(worst, absf(wheel.y - ground.base(wheel.x, wheel.z)))
 			var way := Vector2(at.x - last.x, at.z - last.z).length()
 			if way > 0.05: steep = maxf(steep, absf(at.y - last.y) / way)
 			last = at
