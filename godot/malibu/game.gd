@@ -149,6 +149,8 @@ var residents: Array[Node3D] = []
 var camera_ground := NAN
 var freeze_clock := false
 const SPACE_RADIUS := .63
+# How much room a walker takes up beside what stands still.
+const WALKER := 0.245
 
 # Those on the beach, who only stand and sit there: beachgoers.gd.
 var bystanders
@@ -159,7 +161,7 @@ func free_seat(p: Vector3) -> Dictionary:
 
 
 func clear_people(p: Vector3) -> bool:
-	if bystanders and bystanders.blocked(p, SPACE_RADIUS, feet): return false
+	if bystanders and bystanders.blocked(p, WALKER, feet): return false
 	for node in residents:
 		if not is_instance_valid(node): continue
 		var pos := node.global_position
@@ -343,7 +345,7 @@ func notify(message: String):
 
 
 func clear_foot(p: Vector3) -> bool:
-	if road.blocked(p, 0.245, foot_s, false, feet) or Flow.contains(car.transform, p) or not clear_people(p):
+	if road.blocked(p, WALKER, foot_s, false, feet) or Flow.contains(car.transform, p) or not clear_people(p):
 		return false
 	for actor in traffic:
 		if actor.visible and Flow.contains(actor.transform, p):
@@ -369,14 +371,25 @@ func place_feet(p: Vector3):
 
 
 # `p`, or the nearest open floor if furniture has been moved onto it since the
-# trip was saved.
+# trip was saved, or somebody has sat down there with all that is theirs.
 func beside(p: Vector3) -> Vector3:
-	if not road.blocked(p, 0.245, foot_s, false, p, false): return p
-	for ring in range(1, 21):
+	var crowded: bool = bystanders != null and bystanders.blocked(p, WALKER)
+	if not crowded and not road.blocked(p, WALKER, foot_s, false, p, false): return p
+	for ring in range(1, 61 if crowded else 21):
 		for i in 16:
 			var spot := p + Vector3(ring * 0.05, 0, 0).rotated(Vector3.UP, i * TAU / 16)
-			if clear_foot(spot): return spot
+			if clear_foot(spot) and not (bystanders and bystanders.blocked(spot, WALKER)): return spot
 	return p
+
+
+# On foot where others have come meanwhile: a step aside, on the ground there.
+func step_aside():
+	if driving or boarding or seated or traversal.active or traversal.roof: return
+	var spot := beside(feet)
+	if spot == feet: return
+	feet = spot
+	foot_s = road.project(feet, foot_s)
+	feet.y = road.floor_y(feet, foot_s) + lift
 
 
 # Same swing clearance samples as the browser exit, in car metres.
@@ -1572,8 +1585,9 @@ func load_trip(slot := "manual") -> bool:
 		if seat and seat.at.distance_to(feet) < 1.2:
 			feet = seat.at
 			facing = seat.facing
-	elif not driving:
-		feet = beside(feet)
+	# Whoever is there at the hour of the trip comes first, then the player finds a place among them.
+	if bystanders: bystanders.sync(0.0, self, true)
+	if not driving and not seated: feet = beside(feet)
 	hands = 0.0
 	hands_rate = 0.0
 	serving = lifting if lifting is String and lifting in SUPPLIES.values() else "coffee"

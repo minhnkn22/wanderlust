@@ -7,9 +7,9 @@ const Waterfront := preload("waterfront.gd")
 const Soil := preload("soil.gd")
 const Parked := preload("res://addons/anka_world/streets/lot_cars.gd")
 const SEA: float = preload("sea.gd").LEVEL
-# Waves run up about a metre above still water. Whoever sits stays dry, whoever stands may get wet feet.
 # From a bench's middle to where one sits, as in road.gd.
 const SEAT := 0.61
+# Waves run up about a metre above still water. Whoever sits stays dry, whoever stands may get wet feet.
 const DRY := SEA + 1.35
 const WADE := SEA + 0.45
 var blocks := {}
@@ -64,15 +64,6 @@ func _on_the_pier(rows: Array) -> Array:
 	return out
 
 
-# Whether somebody sits just there, so that nobody sits down on their lap.
-func taken(at: Vector3) -> bool:
-	for party in parties:
-		if not party.here: continue
-		for one in party.visitors.people:
-			if is_instance_valid(one) and absf(one.position.y - at.y) < 1.0 and Vector2(one.position.x - at.x, one.position.z - at.z).length() < 0.5: return true
-	return false
-
-
 # The photograph's beach is not the game's to the metre: houses, boulders and the sea have the first right.
 func _room(row: Dictionary, stands: bool, rocks: Dictionary) -> bool:
 	var at := Vector3(row.at[0], 0, row.at[1])
@@ -96,12 +87,10 @@ func floor_height_at(p: Vector3) -> float:
 
 
 func sync(delta: float, game, cut: bool) -> void:
+	# A trip can be taken up again on a seat that somebody has taken meanwhile. They leave it to the player for as long as the player sits.
+	kept_free = game.feet if game.seated else Vector3.INF
 	step(delta, game.camera, full(game.hour, game.rain), cut)
-	# A trip can be taken up again on a seat that somebody has taken meanwhile. They leave it.
-	if cut and game.seated:
-		for party in parties:
-			for one in party.visitors.people:
-				if is_instance_valid(one) and one.position.distance_to(game.feet) < 0.5: one.queue_free()
+	if cut: game.step_aside()
 
 
 # Whether somebody or something of theirs stands in a walker's way. Who is already in it may step out.
