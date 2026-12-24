@@ -7,6 +7,8 @@ Reused: everything. New there: ground of its own for a landmark off the road, a 
 
 Faults found on the way: the sea was missing in two wedges 5 km long, a kerb ran along miles of open coast because of two short footways, and a walker stood on ground that was gone after a jump to another stretch. A test had set two heights equal before it compared them, and so hid that a parked car sank by 49 m.
 
+An independent review found six more faults, all mended: walls missing round pavements where a town ends, stretches that could draw one ground twice, a slip in a name that went unnoticed, a car of an older saved game under its street, an interface of the engine that asked for more than it said, and trees counted twice where stretches overlap.
+
 Checked: `tests/onward.gd` now drives over every line there is, so each new stretch is checked by itself. Start, crossing, eighteen views, the fourteen old ones unchanged.
 
 ## The road from Bixby Creek to Malibu, the first piece · 24 December 2026
