@@ -4,6 +4,8 @@
 - `places.webp`: the same three views before, left, and after, at one o'clock: from the road's end of Surfrider, from the point, and from 75 m above.
 - `near.webp`: at the rainbow parasol from two sides, and on the pier.
 
+Looked at again after the review's repairs: `near.webp` is of the repaired build.
+
 Cost on the M2 at 1280 x 720, whole frame with the picture read back, people and things off and on in turns, middle of 64 frames each:
 
 | Where | Off | On |
