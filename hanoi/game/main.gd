@@ -358,7 +358,8 @@ func show_view(view: Dictionary) -> void:
 	grey = view.get("grey", 0.0)
 	wet.step(1.0, rain, true)
 	light()
-	if view.has("at"): camera.look_at_from_position(vector(view.at), vector(view.look))
+	# A camera solved from a photograph leans a little: `up`.
+	if view.has("at"): camera.look_at_from_position(vector(view.at), vector(view.look), vector(view.up) if view.has("up") else Vector3.UP)
 	camera.fov = view.get("fov", 62.0)
 	for part in parts.values():
 		if part.has_method("view"): part.view(view)

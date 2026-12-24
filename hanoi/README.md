@@ -57,6 +57,9 @@ script: delete that folder first.
 | `game/data/` | The facts and choices: `place.json` (hour, latitude, air), `life.json` (who drives and walks), `driving.json` (the player's car and its goals), `surfaces.json`, `green.json`, `furniture.json`, `fronts.json`, `views.json` (the fixed views) |
 | `game/addons/anka_world/`, `atum/` | The engine, its tools and its rules, pinned by `atum.lock.json` |
 | `tools/` | From the map to the game. `all.sh` runs them in their order |
+| `tools/cpu.gd` | Processor time of a frame at each place of the drive, without a screen. Linux only |
+| `research/measure/light.py` | How bright road, white wall and sky are on five photographs under a closed sky and on our own picture. `light.json` has the addresses of the photographs, none lies here |
+| `research/measure/views.json` | The cameras of four photographs, for `--capture FOLDER shops-mall --views PATH`: the same picture from the game |
 | `tests/` | Tests and `checks.json`, the list of them |
 | `sources/` | What the place was built from: the map with its rules and corrections, heights, measurements, layouts of number plates |
 | `CREDITS.md` | Every source with its licence |
