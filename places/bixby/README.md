@@ -6,7 +6,7 @@ A place on [Atum World](https://github.com/anka-ventures-labs/atum-world). Needs
 $GODOT --path game        # W A S D to walk, mouse to look, H for all keys, Escape lets the mouse go
 ```
 
-You begin beside the car, north of Bixby Creek Bridge in Big Sur. F gets in, and G lets it drive over the bridge by itself. `sh sources/rebuild.sh` makes everything in `game/data` anew from the sources, and
+You begin beside the car, north of Bixby Creek Bridge in Big Sur. F gets in, and G lets it drive over the bridge by itself. Rocky Creek Bridge, its smaller sister of the same year, lies some 900 m to the north. `sh sources/rebuild.sh` makes everything in `game/data` anew from the sources, and
 `sh sources/rebuild.sh scans` brings the scanned surfaces, which are not in Git. The order of work is [the engine's](atum/tools/landscape/README.md).
 
 Metres east (x) and south (z) of 36.37125 N, 121.90275 W. Heights are in NAVD88, in which the sea stands at 0.9 m on average.

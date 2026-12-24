@@ -2,9 +2,9 @@
 
 ## Bixby Creek, the second stretch · 24 December 2026
 
-On branch feat/bixby, not merged. One drives, or is driven, over the bridge between surveyed hills with their real trees. [Where it stands and what is missing](places/bixby/STATE.md). The owner can play it on the tailnet. The engine's half is on Atum World's branch feat/landscape.
+One drives, or is driven, over the bridge between surveyed hills with their real trees. [Where it stands and what is missing](places/bixby/STATE.md). The owner can play it on the tailnet. The engine's half is in Atum World since its #39.
 
-Next: independent review, merge the engine first, then this. Malibu does not need the new engine, but has to be checked with it before it takes it.
+Next: parked cars and people in the turn-outs, then the way here from Malibu. Malibu does not need the new engine, but has to be checked with it before it takes it.
 
 ## Real sand and beach plants · 24 December 2026
 

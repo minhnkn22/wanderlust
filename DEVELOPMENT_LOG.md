@@ -1,7 +1,7 @@
 # Wanderlust development log
 ## Bixby Creek, the second stretch · in progress since 24 December 2026
 
-Branch feat/bixby. The owner chose the coast at Bixby Creek Bridge as the next stretch of the road trip. [places/bixby](places/bixby/README.md) is a place on Atum World made from its starter: surveyed ground and sea bed, the roads laid on an aerial photograph, the bridge from laser points. The tools for it are on the engine's branch feat/landscape.
+Branch feat/bixby. The owner chose the coast at Bixby Creek Bridge as the next stretch of the road trip. [places/bixby](places/bixby/README.md) is a place on Atum World made from its starter: surveyed ground and sea bed, the roads laid on an aerial photograph, the bridge from laser points. The tools for it are in the engine since its #39.
 
 Now 22,336 trees and the scrub stand where a laser saw them, hills go on for 24 km with the air before them, and one begins at the car's door. It plays at some 60 frames a second on the Mac mini and [in a browser on the tailnet](places/bixby/STATE.md). [Eight views](places/bixby/docs/views.webp).
 
@@ -15,7 +15,7 @@ An independent review of the engine's half found 15 faults, all real: getting ou
 
 The ground has a height every 2 m instead of 4: cliffs and road cuts are crisper, for one to three milliseconds a frame and 25 MB more in Git.
 
-Not done: merging, finer ground beside the road. A plain question left open is which plants really stand where.
+Not done: parked cars and people in the turn-outs. A plain question left open is which plants really stand where.
 
 ## Real sand and beach plants · 24 December 2026
 

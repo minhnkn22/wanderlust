@@ -5,13 +5,12 @@
 - **Checks:** `tests/start.gd` (every key, saves), `tests/crossing.gd` (over the bridge in 41 s, none of the four wheels more than 0.04 m off the road, the railing holds, one gets out on the bridge and walks under it).
 - **Speed:** `tests/pace.gd` on an M2 with 8 GB at 1280 by 720: 16 ms a frame, 99 of 100 within 25 ms, worst 31 to 47 ms, with 4.5 to 5.4 million triangles. The runs differ by a millisecond or two with the traffic. The ground at 4 m took 13 to 15 ms.
 - **Play it in a browser:** https://nms-mac-mini.tail349cbf.ts.net:8449/ on the tailnet, from a copy in `~/Wanderlust-native/play-bixby` on the Mac mini. `update.sh` there takes this folder's newest state.
-- **Engine:** pinned to the branch `feat/landscape` of Atum World, not yet merged. Run `python3 engine.py landed ENGINE` when it is.
+- **Engine:** Atum World as merged with its pull request 39 on 24 December 2026.
 
 ## Next
 
-1. Merge the engine's branch and this one.
-2. Parked cars and people in the turn-outs.
-3. The way here from Malibu, and back.
+1. Parked cars and people in the turn-outs.
+2. The way here from Malibu, and back.
 
 ## Known to be wrong or missing
 
