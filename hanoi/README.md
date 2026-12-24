@@ -31,6 +31,8 @@ When it plays, the VF 7 stands near the Sapphire towers. It begins with the **mi
 1. **F** gets in, **G** lets the car drive by itself, **T** chooses where to: the salt lagoon is the whole showcase. **C** changes the camera, **Shift L** makes it an hour later, **?** shows every key.
 2. **I** shows numbers in the top left corner. The first is pictures a second, over the last second. 60 is as smooth as this screen gets, 30 is good for a slow drive, under 25 one feels it. "Slowest" is the longest single picture: over
    100 ms is a jerk one sees. Then what is drawn, picture + shadows, and the memory on the card. That and the game itself share the 8 GB of the Mac.
+   **If the town looks soft** while the writing over it is sharp: in middle quality it is drawn with at most 1,080 lines and made larger to the window, in cheap with 900. `godot --path game -- --middle --every-line` draws every line, which
+   can be four times the work on a Mac's screen. A smaller window is sharp as well.
 3. `sh tools/try.sh numbers` measures the drive by day and by night in middle quality without anybody playing, about two minutes, and writes `numbers.txt` in this folder.
 
 **Tell us:** `numbers.txt`, which quality you kept, and where it jerked or looked wrong: **P** saves a picture in Pictures. Nobody has run this place on a graphics card yet. All we know is counted on a computer without one: some

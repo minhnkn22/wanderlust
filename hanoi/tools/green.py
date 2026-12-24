@@ -432,6 +432,8 @@ def main():
     data, index, at = b"", {}, 0
     for kind, rows in sorted(g.rows.items()):
         a = np.array(rows, "<f4")
+        # A clipped bush meets the lawn as a dome does. Set on it whole, a ball touches it in one point and seems to float.
+        a[:, 1] -= a[:, 4] * RULES["sunk"].get(kind, 0.0)
         index[kind] = [at, len(a)]
         at += len(a)
         data += a.tobytes()

@@ -192,9 +192,9 @@
     {
      "mesh": "ball_0.glb.bin",
      "far": 11,
-     "side": 1.29,
-     "height": 1.15,
-     "reach": 0.62,
+     "side": 1.414,
+     "height": 1.1,
+     "reach": 0.68,
      "triangles": [
       1680,
       140
@@ -203,9 +203,9 @@
     {
      "mesh": "ball_1.glb.bin",
      "far": 12,
-     "side": 1.29,
-     "height": 1.15,
-     "reach": 0.62,
+     "side": 1.414,
+     "height": 1.1,
+     "reach": 0.68,
      "triangles": [
       1680,
       140
@@ -214,9 +214,9 @@
     {
      "mesh": "ball_2.glb.bin",
      "far": 13,
-     "side": 1.29,
-     "height": 1.15,
-     "reach": 0.62,
+     "side": 1.414,
+     "height": 1.1,
+     "reach": 0.68,
      "triangles": [
       1680,
       140
@@ -495,7 +495,7 @@
      ]
     }
    ],
-   "leaf": "bed.leaf.bin",
+   "leaf": "hedge.leaf.bin",
    "bark": "bark_smooth",
    "bark_tone": [
     0.42,

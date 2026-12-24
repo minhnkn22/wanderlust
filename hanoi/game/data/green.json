@@ -385,11 +385,12 @@
   "ball": {
    "form": "bush",
    "species": "clipped shrub",
-   "from": "estimate",
-   "height": 1.15,
-   "reach": 0.62,
+   "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02 and 04: loosely clipped, a little wider than high, about as tall as the boot of the car beside it",
+   "height": 1.1,
+   "reach": 0.68,
    "bole": 0.03,
    "twig": 0.27,
+   "loose": 0.085,
    "twigs": 420,
    "thin": 6,
    "leaf": {
@@ -870,6 +871,9 @@
   }
  },
  "rules": {
+  "sunk": {
+   "ball": 0.3
+  },
   "about": "Where the map names no tree. Shares are weights, distances metres. `streets.from` says what was measured, the rest is an estimate.",
   "size": {
    "coconut": [

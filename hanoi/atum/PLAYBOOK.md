@@ -23,6 +23,7 @@ engine, of `tools/` and of these rules, so a new session needs no briefing. Its 
 | `check.py` | Runs a list of Godot tests in a copy with its own user folder, several parts side by side if wanted. Catches silent script errors and hangs |
 | `verify_views.py` | Refuses captured views that are blank, flat, missing, repeated or not what was recorded |
 | `compare_views.py` | Says how far a change moved each fixed view, shows those side by side, and fails if one moved that should not |
+| `store.py` | Large data of a place outside Git: `put` packs it into a folder, such as one of a cloud drive, `get` brings the same bytes back, `check` compares. Only the list with the hashes is in Git |
 | `package_mac.py` | A signed Mac app with everybody's credits and licences beside it, and a list of files it would lack |
 | `stream/serve.mjs` | Runs the game here and lets somebody play it in a browser on your private network, on a phone too. The quickest way to have a build looked at |
 
@@ -150,7 +151,9 @@ Copy the pinned addon as described in the [README](README.md). The stable Godot 
 | Walking | A body moved by keys or by a tap on the floor, its way round things and through doors, low steps, jumps, shoes on uneven ground, gait and an eye that follows | Floors, blocks, the moving leaves, the start, the keys and where the eye looks |
 | Measuring | What a finger points at, a tape that finds corners and straightens, and a verdict on furniture: room, doors, the open side and the way to it | The model's triangles by thing, floors, things, doors and panels, the pieces on offer, the words and the buttons |
 | Baked room light | Sky, lamps and all bounces in two pictures per page, for browsers and phones, and the shader that reads them | Surfaces with their colours, lamp places, the sky, and which things move |
-| Weapons | 45 weapons and what they need: bullets, pellets, rockets and grenades with travel time, blasts lessened by cover, smoke that hides, single to automatic fire, every kind of action and reload, recoil, moving parts, flash and cases, and swings of hand weapons that chain, strike and are parried. Tools that dress open models | What a hit does, hands and stance, keys, and the credit of every model shipped. [ROSTER.md](tools/weapons/ROSTER.md) says which are weak |
+| Weapons | 47 weapons and what they need: bullets, pellets, rockets and grenades with travel time, blasts lessened by cover, smoke that hides, single to automatic fire, every kind of action and reload, recoil, moving parts, flash and cases, how a gun is held, breathes and kicks, the picture through a scope, what a hit looks like on each surface, how a shot is heard near and far, swings of hand weapons that chain, strike and are parried, and two arms that hold and work all of it. Tools that dress open models | What a hit does, the stance, whose arms, keys, and the credit of every model shipped. [ROSTER.md](tools/weapons/ROSTER.md) says which are weak |
+| Things that break | Panes, crates, brick walls, slabs and boards that come apart where they are hit, by blow, blast, fall or their own weight: `breaking`. Needs Jolt | What a thing is made of and where it is held, the materials of face and break, dust, sound and who gets hurt |
+| People who are hit | They rock, step to catch themselves, fall, get up the way they lie, hold where it hurts, limp and die: `reacting`, with recorded get-ups and limps in `assets/walkers`. Needs Jolt | What a blow does to whom, a skeleton with humanoid bone names, clips if the shared ones do not suit, sound |
 | Fixtures | A charging post and a petrol pump, and one script that stands such things in a place, with parts that come and go, pictures of the place's own and lamps that follow the night. See [assets](assets/README.md) | Where they stand, prices and names, who uses them |
 | Closed solids | Cups, vases, basins, boards and handles as watertight meshes with a real inside, and a check that finds the ones without | Profiles, wall thickness and finishes |
 | Sound | Banks made from recordings with their credits, continuous beds, passing cars timed to the drawn car, footsteps from the pose, outdoors heard through glass, surf along the real shore as loud as its waves are high, and birds that live somewhere | Licensed recordings and a recipe, levels in dB(A), and which event plays what |
@@ -181,11 +184,14 @@ python3 engine.py add ENGINE assets/people/rocketbox    # and people drive the c
 ### People who stand about
 
 ```sh
-python3 engine.py add ENGINE assets/people/lookout      # eight visitors with recorded motions
+python3 engine.py add ENGINE assets/people/lookout      # ten visitors with recorded motions
 ```
 
 The starter stands them where `game/data/people.json` says. Take the places from a photograph as you do for parked cars (`tools/measuring/along.py`: `who` and `habits` in a mark go along), or
 write down that you chose them. Those who talk stand about a metre apart and face each other. Whoever takes a picture faces what everybody comes for.
+
+**A beach, a park, a market** has dozens of people and their things, and they are where they are for reasons nobody can invent. Read them off a photograph of a full day
+([tools/measuring](tools/measuring/README.md)), let `tools/people/gathering.py` make a day of it, put it into `game/data/gathering.json` and add `assets/people/chairs` and `assets/people/lookout`. The starter fills and empties the place by the hour.
 
 Every car folder beside the player's own joins the traffic, as often and in the colours that its sheet says. [assets](assets/README.md) lists what there is. For a car that is
 missing, look for an openly licensed model and write a recipe: [tools/vehicles](tools/vehicles/README.md). Then add it to the engine, not to the place, so that the next place has it

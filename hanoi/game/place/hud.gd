@@ -57,6 +57,7 @@ var _times := PackedFloat32Array()
 var said := ""
 var _left := 0.0
 var _since := 1.0
+var _laid := 0
 
 
 func _init() -> void:
@@ -176,9 +177,13 @@ func show_now(dt: float) -> void:
 	var rows := []
 	if _left > 0.0: rows.append([["", said, 1.0]])
 	rows.append_array(keys.hint(game.state(), [keys.cap("enter"), "Get in"] if ride and ride.near(game.walker.body) else []))
-	hint.show_rows([] if guide.visible else rows)
 	dial.show_now(game.rain)
 	var room := get_viewport().get_visible_rect().size
+	# Laid out anew only when something is said that was not there before.
+	var now := [rows, guide.visible, dial.visible, trip.text, speed.text.length(), unit.text, driving, numbers.visible, numbers.text, credit.text, room].hash()
+	if now == _laid: return
+	_laid = now
+	hint.show_rows([] if guide.visible else rows)
 	trip.reset_size()
 	gauge.reset_size()
 	credit.reset_size()

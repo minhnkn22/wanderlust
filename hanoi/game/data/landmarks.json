@@ -1078,29 +1078,34 @@
    "make": "star",
    "show": "holiday",
    "from": [
-    -654.3,
-    589.8
+    -654.0,
+    589.7
    ],
    "to": [
     -620.1,
     612.1
    ],
+   "fold": [
+    -637.6,
+    561.5
+   ],
    "out": 0.35,
    "middle": 95.0,
    "reach": [
-    17.0,
-    45.0
+    41.0,
+    45.0,
+    33.0
    ],
    "grid": [
     2.9,
     3.8
    ],
-   "point": 0.8,
-   "light": "ffb000",
-   "bright": 8.0,
+   "point": 0.95,
+   "light": "ffc400",
+   "bright": 3.2,
    "light_off": "40444a",
    "seen": 3000,
-   "source": "lightaz.com, TechnoPark across the lake, camera solved (research/cameras.json, lake-night): star about 85 m high, its middle about 95 m up, as wide as four fifths of the face"
+   "source": "lightaz.com, TechnoPark across the lake, camera solved (research/cameras.json, lake-night): star about 85 m high, its middle about 95 m up and on the corner of the tower, its arms to the far ends of both faces. Points of clear yellow on red ones, no haze between them"
   }
  ]
 }

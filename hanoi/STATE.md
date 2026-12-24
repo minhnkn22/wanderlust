@@ -43,6 +43,11 @@ Two shadow maps that end at 260 m do for this place. The goal is 5 for the avenu
 On the card the engine counts 1.2 GB at 1280 x 720 before `tools/play/pack.gd` has packed the pictures, and 0.6 GB of plain memory beside it. A software renderer needs 5 to 6 GB for the same place, which says nothing about a Mac.
 **No frame rate was ever measured on a real graphics card.** `sh tools/try.sh numbers` does it (README.md).
 
+Processor time of the main thread for a frame, without a screen, on a busy server, so for comparison only (`cpu_quick`, 24 December, before and after Atum World 5f61e16): mall 23.5 to 5.8 ms, lagoon 30.3 to 7.5, Hải Âu 2 15.2 to 9.2, avenue 24.8 to 10.3.
+
+**The lakes were covered** in commits e632173a and 4e314511 (24 December, on Atum World efaa2e2 and 65a31eb): all 47 waters, the salt lagoon too, lay under the plain land. The engine had begun to load the plan of the ground with two of its three numbers, and `delta.gdshader`
+read from the third where water is. It has its own copy since the commit that brings Atum World 5f61e16, and `tests/water.gd` measures every lake: with the fault 526,988 of 530,594 m² lay under the land, now 577.
+
 ## Every quarter of Ocean Park 1, 24 December 2026
 
 Counted in the built town against the map's own areas, the published numbers in `research/buildings.json` and Vinhomes's drawings (`research/plan.json`). A look rests on a **photograph** measured or seen there, on a **neighbour** that was measured,

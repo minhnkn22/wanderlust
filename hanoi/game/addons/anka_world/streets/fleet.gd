@@ -22,6 +22,7 @@ extends Node3D
 const Car := preload("../vehicles/car.gd")
 const Distant := preload("../vehicles/distant.gd")
 const Lights := preload("../vehicles/lights.gd")
+const Threads := preload("../threads.gd")
 const Traffic := preload("traffic.gd")
 const NOT_KIND := ["folder", "paints", "plate", "plates", "plate_size", "front", "fronts", "front_size", "size", "riders", "shows"]
 # Where the hips are in the pose of people/crowd.gd.
@@ -54,7 +55,8 @@ var most := 8
 ## Metres past which far ones are not drawn, and past which they have no number.
 var far_reach := 900.0
 var sign_reach := 60.0
-## Rows as for show_rows() that show_at() draws besides the traffic, such as cars at the kerb.
+## Rows as for show_rows() that show_at() draws besides the traffic, such as cars at the kerb. Whoever stands without a driver, `awake` false, is written once and looked at again only when the
+## eye has come near enough to change something. So give a new row for one that has moved.
 var standing := []
 ## After show_at() or show_rows(): whoever sits on two wheels, as people/crowd.gd wants them.
 var riders := []
@@ -70,6 +72,8 @@ var _models: Array
 var _was := {}
 # Cars whose own row says how they are painted.
 var _painted := {}
+# The colours of light copies: [paint, also].
+var _worn := {}
 var _bend := {}
 var _model_of := {}
 var _plate_of := {}
@@ -77,6 +81,18 @@ var _yaw := {}
 var _lean := {}
 var _crew := {}
 var _known := {}
+# Those that stand, by id: { row, form }, in the order of `standing` as it was, how far the eye must have gone before each is looked at again, and those near enough to be treated like the traffic.
+var _stood := {}
+var _order := []
+var _due := PackedFloat64Array()
+var _close := {}
+var _gone := 0.0
+var _eye := Vector3.INF
+var _rules := []
+# What does not change about each model: sheet, size, how far its middle lies off.
+var _sorts := []
+const CLOSE := -1
+const AWAY := -2
 var _clock := 0.0
 var _beat := 0.0
 # By folder: sheets, bodies that are read, and those that another thread reads now.
@@ -198,7 +214,9 @@ func setup(traffic: Traffic, models: Array) -> void:
 ## any, are made at once, behind the first picture.
 func dress(models: Array, rows := []) -> void:
 	for id in cars: cars[id].queue_free()
-	for kept in [cars, _was, _bend, _model_of, _plate_of, _yaw, _lean, _crew, _known, _sheets]: kept.clear()
+	for id in _stood: distant.let(id)
+	for kept in [cars, _was, _bend, _model_of, _plate_of, _yaw, _lean, _crew, _known, _sheets, _stood, _order, _close, _sorts, _worn]: kept.clear()
+	_due.clear()
 	_models = models
 	if near < INF and not distant:
 		distant = Distant.new()
@@ -213,6 +231,11 @@ func dress(models: Array, rows := []) -> void:
 		for one in model.get("shows", {}).values():
 			if one not in signs: signs.append(one)
 	if distant: distant.plates(signs)
+	for model in models:
+		var sheet: Dictionary = _sheets[model.folder]
+		var size := _scale(model)
+		var ends := Car.ends(sheet) if sheet.has("size") else Vector2.ZERO
+		_sorts.append({"sheet": sheet, "size": size, "off": Vector3(0, 0, (ends.x - ends.y) * 0.5 * size.z), "far": distant != null and distant.models.has(model.folder), "rider": sheet.has("rider"), "day": sheet.get("lights", {}).get("day", true)})
 	for row in rows:
 		if not _has_far(row.model): _car(row.id, row.model)
 
@@ -241,14 +264,14 @@ func _read_on() -> bool:
 		var folder: String = model.folder
 		if _ready.has(folder) or not distant.models.has(folder) or not FileAccess.file_exists(Car.Folder.files(folder, "body.glb.bin")[0]): continue
 		_ready[folder] = null
-		_tasks[folder] = WorkerThreadPool.add_task(func(): Car.fetch(folder))
+		_tasks[folder] = Threads.loading(func(): Car.fetch(folder))
 		return true
 	return false
 
 
 func _drop(id) -> void:
 	_free_car(id)
-	for kept in [_plate_of, _yaw, _lean, _crew, _known, _painted, _mid]: kept.erase(id)
+	for kept in [_plate_of, _yaw, _lean, _crew, _known, _painted, _mid, _worn]: kept.erase(id)
 
 
 func _free_car(id) -> void:
@@ -315,12 +338,28 @@ func show_at(dt: float, camera: Camera3D, now := {}) -> void:
 	# Pictures and steps of the traffic need not come at the same rate. Wheels and springs go with the steps.
 	var step := maxf(0.0, _traffic.clock - _clock)
 	_clock = _traffic.clock
+	var eye := camera.global_position
+	if distant: _traffic.eye = eye
 	var rows := []
+	# Without number and sign, so nothing but place and lamps is of interest.
+	var light := []
+	var light_from := maxf(sign_reach * 2.0, near * 1.25)
 	for v in _traffic.vehicles:
-		if v.kind.has("model"): rows.append({"id": v.id, "model": v.kind.model, "away": v.away, "at": Transform3D() if v.away else _traffic.pose(v), "v": v.v, "turn": v.blink, "slowing": v.brake})
-		if v.has("doors") and v.kind.has("model"): rows[-1].doors = v.doors
-	rows.append_array(standing)
-	show_rows(rows, step, dt, camera, now)
+		if not v.kind.has("model"): continue
+		# A whole one waits out of sight, for it takes long to make.
+		if v.away and _sorts[v.kind.model].far: continue
+		var at := Transform3D() if v.away else _traffic.pose(v)
+		if _sorts[v.kind.model].far:
+			var away := at.origin.distance_to(eye)
+			if away > light_from:
+				light.append([v, at, away])
+				continue
+		var row := {"id": v.id, "model": v.kind.model, "away": v.away, "at": at, "v": v.v, "turn": v.blink, "slowing": v.brake}
+		if v.has("doors"): row.doors = v.doors
+		rows.append(row)
+	if distant: _stand(rows, camera.global_position, now)
+	else: rows.append_array(standing)
+	_show(rows, step, dt, camera, now, light)
 
 
 ## After a saved game was read: every car stands where it is put next, and drives on from there. A jump that is too far to drive is told by
@@ -342,15 +381,34 @@ func carry_over(by: Vector3) -> void:
 ## `step` is how many seconds the cars have moved on since the last call. One that is farther on than it can have driven was put there. After
 ## reading a saved game call `settle()`. A car without a row goes away.
 func show_rows(rows: Array, step: float, dt: float, camera: Camera3D, now := {}) -> void:
+	# These are all there are.
+	if _stood:
+		for id in _stood:
+			distant.let(id)
+			if not _known.has(id): _drop(id)
+		for kept in [_stood, _order, _close]: kept.clear()
+		_due.clear()
+	_show(rows, step, dt, camera, now)
+
+
+func _show(rows: Array, step: float, dt: float, camera: Camera3D, now: Dictionary, light := []) -> void:
 	var there := {}
 	var made := false
 	var eye := camera.global_position
 	for row in rows:
 		there[row.id] = true
-		if row.has("paint"): _painted[row.id] = row.paint
+		if row.has("paint") and not is_same(_painted.get(row.id), row.paint):
+			_painted[row.id] = row.paint
+			_worn.erase(row.id)
+	for one in light: there[one[0].id] = true
 	# First those that leave: whoever comes may want their number.
 	for id in _known.keys():
-		if not there.has(id): _drop(id)
+		if there.has(id): continue
+		if _stood.has(id):
+			# It stands on, without us.
+			_free_car(id)
+			_known.erase(id)
+		else: _drop(id)
 	var whole := {}
 	if distant:
 		_read_on()
@@ -358,9 +416,12 @@ func show_rows(rows: Array, step: float, dt: float, camera: Camera3D, now := {})
 		distant.begin()
 	_beat += dt
 	riders.clear()
+	var dark: bool = now.get("daylight", 1.0) < 0.95 and now.get("lamps", 0) != 2
+	for one in light: _put_light(one[0], one[1], one[2], dark)
 	for row in rows:
 		var id = row.id
-		var far := _has_far(row.model)
+		var sort: Dictionary = _sorts[row.model]
+		var far: bool = sort.far
 		var away: float = row.at.origin.distance_to(eye)
 		if row.get("away", false) or away > (far_reach if far else reach):
 			if far: _free_car(id)
@@ -370,13 +431,12 @@ func show_rows(rows: Array, step: float, dt: float, camera: Camera3D, now := {})
 			continue
 		_known[id] = true
 		var model: Dictionary = _models[row.model]
-		var sheet: Dictionary = _sheets[model.folder]
-		var size := _scale(model)
-		var ends := Car.ends(sheet) if sheet.has("size") else Vector2.ZERO
-		var at: Transform3D = row.at.translated_local(Vector3(0, 0, (ends.x - ends.y) * 0.5 * size.z))
-		if sheet.has("rider"):
+		var sheet: Dictionary = sort.sheet
+		var size: Vector3 = sort.size
+		var at: Transform3D = row.at.translated_local(sort.off)
+		if sort.rider:
 			at.basis = at.basis * Basis(Vector3.BACK, _leans(row, step, sheet))
-			if away < far_reach * 0.25: _mount(row, model, sheet, at)
+			if away < far_reach * 0.25 and not row.get("empty", false): _mount(row.id, model, sheet, at)
 		if far and not whole.has(id):
 			_free_car(id)
 			_put_far(row, model, sheet, at, size, away, now)
@@ -423,6 +483,91 @@ func show_rows(rows: Array, step: float, dt: float, camera: Camera3D, now := {})
 	if distant: distant.finish()
 
 
+# Of 330 light copies in a street 250 stood, and were worked out and written again in each frame.
+func _stand(rows: Array, eye: Vector3, now: Dictionary) -> void:
+	var rules := [near, far_reach, far_shade, plain_shade, mid_reach, sign_reach]
+	if _eye.is_finite(): _gone += eye.distance_to(_eye)
+	_eye = eye
+	var same := standing.size() == _order.size()
+	if same:
+		for i in standing.size():
+			if is_same(standing[i], _order[i]): continue
+			same = false
+			break
+	if not same: _sort_out()
+	if rules != _rules:
+		_rules = rules
+		_due.fill(0.0)
+	for i in _order.size():
+		if _due[i] <= _gone: _due[i] = _gone + _look(_order[i], eye, now)
+	rows.append_array(_close.values())
+
+
+# Somebody came, went or was moved. Rows are made anew by whoever parks them, so the same one is known by its number and its place.
+func _sort_out() -> void:
+	var before := {}
+	for i in _order.size(): before[_order[i].id] = _due[i]
+	var there := {}
+	_order = standing.duplicate()
+	_due.resize(_order.size())
+	for i in _order.size():
+		var row: Dictionary = _order[i]
+		var was: Dictionary = _stood.get(row.id, {})
+		there[row.id] = true
+		if was and was.row.at == row.at and was.row.model == row.model and was.row.get("paint") == row.get("paint") and _quiet(row) == _quiet(was.row):
+			was.row = row
+			if _close.has(row.id): _close[row.id] = row
+			_due[i] = before[row.id]
+			continue
+		_due[i] = 0.0
+		_stood[row.id] = {"row": row, "form": AWAY}
+		if row.has("paint"): _painted[row.id] = row.paint
+		_worn.erase(row.id)
+		_close.erase(row.id)
+		distant.let(row.id)
+	for id in _stood.keys():
+		if there.has(id): continue
+		_stood.erase(id)
+		_close.erase(id)
+		distant.let(id)
+		_drop(id)
+
+
+# Nothing about it moves or shines by itself.
+func _quiet(row: Dictionary) -> bool:
+	var sort: Dictionary = _sorts[row.model]
+	return sort.far and not row.get("awake", true) and not row.has("doors") and not row.get("away", false) and (not sort.rider or row.get("empty", false))
+
+
+# Draws it as it is seen from here. Returns how many metres the eye may go before anything about that can be another.
+func _look(row: Dictionary, eye: Vector3, now: Dictionary) -> float:
+	var one: Dictionary = _stood[row.id]
+	if not _quiet(row):
+		one.form = CLOSE
+		_close[row.id] = row
+		return INF
+	var away: float = row.at.origin.distance_to(eye)
+	var room := INF
+	for at in [near * 1.25, far_reach, far_shade, plain_shade, mid_reach, mid_reach * 1.15, sign_reach, sign_reach * 2.0]: room = minf(room, absf(away - at))
+	var form := CLOSE
+	if away > far_reach: form = AWAY
+	elif away > near * 1.25:
+		form = int(away < far_shade) + 2 * int(away > plain_shade) + 4 * int(away <= sign_reach) + 8 * int(away < sign_reach * 2.0) + 16 * int(away < mid_reach * (1.15 if _mid.has(row.id) else 1.0))
+	if form != one.form:
+		one.form = form
+		_close.erase(row.id)
+		distant.let(row.id)
+		if form == CLOSE: _close[row.id] = row
+		elif form != AWAY:
+			var sort: Dictionary = _sorts[row.model]
+			var at: Transform3D = row.at.translated_local(sort.off)
+			if sort.rider: at.basis = at.basis * Basis(Vector3.BACK, _leans(row, 0.0, sort.sheet))
+			distant.hold(_models[row.model].folder, row.id)
+			_put_far(row, _models[row.model], sort.sheet, at, sort.size, away, now)
+			distant.done()
+	return maxf(room, 0.05)
+
+
 # Which of those that have a far copy are drawn whole.
 func _nearest(rows: Array, eye: Vector3) -> Dictionary:
 	var close := []
@@ -436,24 +581,49 @@ func _nearest(rows: Array, eye: Vector3) -> Dictionary:
 	return out
 
 
+# One of the traffic so far off that it has neither number nor lean.
+func _put_light(v: Dictionary, at: Transform3D, away: float, dark: bool) -> void:
+	var id = v.id
+	if cars.has(id): _free_car(id)
+	if away > far_reach: return
+	_known[id] = true
+	_plate_of.erase(id)
+	var sort: Dictionary = _sorts[v.kind.model]
+	var model: Dictionary = _models[v.kind.model]
+	at = at.translated_local(sort.off)
+	if sort.rider and away < far_reach * 0.25: _mount(id, model, sort.sheet, at)
+	var worn := _wears(id, model)
+	distant.put(model.folder, at.scaled_local(sort.size) if sort.size != Vector3.ONE else at, worn[0], _lamps(id, sort.day, dark, v.brake, v.blink), worn[1], away < far_shade, away > plain_shade)
+
+
+func _lamps(id, day: bool, dark: bool, slowing: bool, turn: int) -> int:
+	var lamps := 0
+	if dark: lamps = 17       # LIT.on and LIT.beam
+	elif day: lamps = 1
+	if slowing: lamps |= 2
+	if turn and fposmod(_beat + hash(id) % 64 / 64.0, Lights.BEAT) < Lights.LIT:
+		if turn != 1: lamps |= 4
+		if turn != -1: lamps |= 8
+	return lamps
+
+
+# Paint of a light copy, and the other colours that come with it.
+func _wears(id, model: Dictionary) -> Array:
+	if not _worn.has(id):
+		var coat := _paint(id, model)
+		_worn[id] = [coat.pigment if coat.pigment is Color else Color(coat.pigment), coat.get("also", {})]
+	return _worn[id]
+
+
 func _put_far(row: Dictionary, model: Dictionary, sheet: Dictionary, at: Transform3D, size: Vector3, away: float, now: Dictionary) -> void:
 	var lamps := 0
-	if row.get("awake", true):
-		var night: bool = now.get("daylight", 1.0) < 0.95 and now.get("lamps", 0) != 2
-		if night or sheet.get("lights", {}).get("day", true): lamps |= Distant.LIT.on
-		if night: lamps |= Distant.LIT.beam
-		if row.get("slowing", false): lamps |= Distant.LIT.slow
-		var turn: int = row.get("turn", 0)
-		if turn and fposmod(_beat + hash(row.id) % 64 / 64.0, Lights.BEAT) < Lights.LIT:
-			if turn != 1: lamps |= Distant.LIT.left
-			if turn != -1: lamps |= Distant.LIT.right
-	var coat := _paint(row.id, model)
-	var paint = coat.pigment
+	if row.get("awake", true): lamps = _lamps(row.id, _sorts[row.model].day, now.get("daylight", 1.0) < 0.95 and now.get("lamps", 0) != 2, row.get("slowing", false), row.get("turn", 0))
+	var worn := _wears(row.id, model)
 	var stands := at.scaled_local(size) if size != Vector3.ONE else at
 	var mid := away < mid_reach * (1.15 if _mid.has(row.id) else 1.0)
 	if mid: _mid[row.id] = true
 	else: _mid.erase(row.id)
-	distant.put(model.folder, stands, paint if paint is Color else Color(paint), lamps, coat.get("also", {}), away < far_shade, away > plain_shade, mid)
+	distant.put(model.folder, stands, worn[0], lamps, worn[1], away < far_shade, away > plain_shade, mid)
 	if model.has("shows") and away < sign_reach * 2.0:
 		for spot in sheet.get("displays", []):
 			if not model.shows.get(spot.show): continue
@@ -486,20 +656,20 @@ func _leans(row: Dictionary, step: float, sheet: Dictionary) -> float:
 	return _lean.get(row.id, 0.0)
 
 
-func _mount(row: Dictionary, model: Dictionary, sheet: Dictionary, at: Transform3D) -> void:
-	if not model.has("riders") or row.get("empty", false): return
-	if not _crew.has(row.id):
+func _mount(id, model: Dictionary, sheet: Dictionary, at: Transform3D) -> void:
+	if not model.has("riders"): return
+	if not _crew.has(id):
 		var random := RandomNumberGenerator.new()
-		random.seed = hash(row.id)
+		random.seed = hash(id)
 		var plan: Dictionary = model.riders
-		_crew[row.id] = []
+		_crew[id] = []
 		for i in 1 + int(random.randf() < plan.get("two", 0.0)):
 			var hat: Color = Color(plan.helmets[random.randi() % plan.helmets.size()]).srgb_to_linear() if plan.has("helmets") else Color.WHITE
-			_crew[row.id].append({"who": random.randi() % int(plan.cast), "helmet": random.randf() < plan.get("helmet", 1.0), "tint": Color(hat, 0.0), "phase": 0.0, "clip": "pillion" if i else "ride"})
+			_crew[id].append({"who": random.randi() % int(plan.cast), "helmet": random.randf() < plan.get("helmet", 1.0), "tint": Color(hat, 0.0), "phase": 0.0, "clip": "pillion" if i else "ride"})
 	var hip := _three(sheet.rider.get("hip", [HIP.x, HIP.y, HIP.z]))
 	# Whoever sits behind moves as the rider does if the sheet knows no place of their own.
 	var behind := _three(sheet.pillion.hip) - HIP_BEHIND if sheet.get("pillion", {}).has("hip") else hip - HIP
-	for one in _crew[row.id]:
+	for one in _crew[id]:
 		var second: bool = one.clip.begins_with("pillion")
 		var own := "%s-%s" % ["pillion" if second else "ride", sheet.get("id", "")]
 		if own in model.riders.get("clips", []):

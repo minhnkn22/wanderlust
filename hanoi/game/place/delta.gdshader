@@ -5,7 +5,6 @@ render_mode world_vertex_coords, diffuse_lambert, shadows_disabled;
 #include "res://addons/anka_world/vegetation/vegetation.gdshaderinc"
 #include "res://addons/anka_world/lighting/sky.gdshaderinc"
 uniform sampler2D land : filter_nearest, repeat_disable;
-uniform sampler2D near_ : filter_linear, repeat_disable;
 uniform vec4 town;
 uniform vec3 tones[16];
 uniform int row_of[11];

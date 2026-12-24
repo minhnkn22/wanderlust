@@ -123,19 +123,21 @@ func canopy(row: Dictionary, s: Shapes, light: Shapes) -> void:
 			s.bar(f * Transform3D(Basis(Vector3.RIGHT, -0.12), Vector3(x, row.at - row.thick * 0.5 - 0.2, row.deep * 0.5)), Vector3(0.16, 0.42, row.deep), tone(row, "rib", row.get("tone", "50565c"), 0.45), 0.0)
 
 
-## A five-pointed star in points of light on a wall, on the grid of the points behind it.
+## A five-pointed star out of points of light, with its middle on the corner of a tower at `from` and half of it on each face: the one to `to`, and the one
+## to `fold`. `reach` is its half width on the first face, its height above the middle, and its half width on the second.
 func star(row: Dictionary, _s: Shapes, light: Shapes) -> void:
-	var w := wall(row)
-	var f: Transform3D = w[0]
 	var tips := PackedVector2Array()
-	for i in 10:
-		var far: float = 1.0 if i % 2 == 0 else 0.42
-		tips.append(Vector2(sin(TAU * i / 10.0) * row.reach[0], cos(TAU * i / 10.0) * row.reach[1]) * far)
+	for i in 10: tips.append(Vector2(sin(TAU * i / 10.0), cos(TAU * i / 10.0)) * (1.0 if i % 2 == 0 else 0.42))
 	var step := Vector2(row.grid[0], row.grid[1])
-	for j in range(-ceili(row.reach[1] / step.y) * 2, ceili(row.reach[1] / step.y) * 2 + 1):
-		for i in range(-ceili(row.reach[0] / step.x) - 1, ceili(row.reach[0] / step.x) + 2):
-			var p := Vector2((i + 0.5 * absi(j % 2)) * step.x, j * 0.5 * step.y)
-			if Geometry2D.is_point_in_polygon(p, tips): light.bar(f * Transform3D(Basis(), Vector3(w[1] * 0.5 + p.x, row.middle + p.y, 0)), Vector3(row.point, row.point, 0.08), Color.WHITE, 0.0)
+	var many := ceili(row.reach[1] / step.y) * 2 + 1
+	for face in 2:
+		var w := wall(row if face == 0 else row.merged({"from": row.fold, "to": row.from}, true))
+		var wide: float = row.reach[face * 2]
+		for j in range(-many, many + 1):
+			for i in ceili(wide / step.x) + 1:
+				var p := Vector2((i + (0.75 if j % 2 else 0.25)) * step.x, j * 0.5 * step.y)
+				if p.x > w[1] or not Geometry2D.is_point_in_polygon(p / Vector2(wide, row.reach[1]), tips): continue
+				light.bar(w[0] * Transform3D(Basis(), Vector3(p.x if face == 0 else w[1] - p.x, row.middle + p.y, 0)), Vector3(row.point, row.point, 0.08), Color.WHITE, 0.0)
 
 
 ## Round pillars along a wall, clad in drums with a joint between them. `out` is where their middles stand.

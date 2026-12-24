@@ -110,9 +110,9 @@ func pieces(rows: Array, finish: String) -> void:
 func around(main, finish: Node3D) -> void:
 	var look := ShaderMaterial.new()
 	look.shader = preload("delta.gdshader")
-	# The same two pictures that the streets are paved by, not a second copy: 30 MB.
-	var paved: ShaderMaterial = paving.materials()[0]
-	for key in ["land", "near_"]: look.set_shader_parameter(key, paved.get_shader_parameter(key))
+	# Not the copy that the streets are paved by: that one keeps two of its three numbers, and the third says where water is. 8 MB.
+	var land := Paving.map(DATA + "land.bin")
+	look.set_shader_parameter("land", land)
 	var town: Array = finish.book.maps.town
 	look.set_shader_parameter("town", Vector4(town[0], town[1], town[2], town[3]))
 	var tones := PackedVector3Array()

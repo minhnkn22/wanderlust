@@ -10,9 +10,11 @@ func _init() -> void:
 	var book: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ground/plants.json"))
 	var rows := FileAccess.get_file_as_bytes("res://data/ground/plants.bin").to_float32_array()
 	var all := {}
+	# What is set into the lawn on purpose, for its size (green.json).
+	var sunk: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/green.json")).rules.sunk
 	for kind in book.kinds:
 		var l := []
-		for i in range(int(book.kinds[kind][0]), int(book.kinds[kind][0] + book.kinds[kind][1])): l.append([rows[i*5], rows[i*5+1], rows[i*5+2]])
+		for i in range(int(book.kinds[kind][0]), int(book.kinds[kind][0] + book.kinds[kind][1])): l.append([rows[i*5], rows[i*5+1] + rows[i*5+4] * sunk.get(kind, 0.0), rows[i*5+2]])
 		all[kind] = l
 	var set_: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ground/set.json")).set
 	for k in set_: all[k] = set_[k]

@@ -149,11 +149,11 @@ func _ready() -> void:
 
 ## What the sky and the distance are made of, from data/place.json.
 ## A Mac's window has four times the pixels that one thinks. In middle and cheap quality the town is drawn with at most so many lines and made larger, the
-## writing over it is not.
+## writing over it is not. `-- --middle --every-line` draws every line of the window.
 func lines() -> void:
 	var finish = parts.finish.finish if parts.has("finish") else null
 	var most := 0.0 if not finish else 900.0 if finish.cheap else 1080.0 if finish.middle else 0.0
-	if most <= 0.0: return
+	if most <= 0.0 or OS.get_cmdline_user_args().has("--every-line"): return
 	get_window().scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR
 	get_window().scaling_3d_scale = clampf(most / maxf(get_window().size.y, 1.0), 0.5, 1.0)
 

@@ -45,4 +45,6 @@ func run() -> void:
 	file.seek_end()
 	file.store_string("\n".join(out) + "\n")
 	print("Written to ", path.simplify_path())
+	# Godot may never close while a task still waits for its turn.
+	preload("res://addons/anka_world/threads.gd").settle()
 	quit()

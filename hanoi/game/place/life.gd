@@ -274,11 +274,7 @@ func _park(eye: Vector3) -> void:
 
 
 func _taken(at: Vector3) -> bool:
-	for b in main.town.footing.blocks.values() + main.town.footing.bodies.values():
-		var off: Vector3 = at - b.at
-		if absf(off.x) + absf(off.z) > 5.0: continue
-		off = off.rotated(Vector3.UP, -b.get("rotation", 0.0))
-		if absf(off.x) < b.size.x * 0.5 + 0.35 and absf(off.z) < b.size.z * 0.5 + 0.35: return true
+	if main.town.footing.taken(at, 0.35): return true
 	return main.state() == "foot" and Vector2(at.x - main.walker.body.x, at.z - main.walker.body.z).length() < 0.6
 
 
