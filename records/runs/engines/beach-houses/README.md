@@ -12,16 +12,16 @@ The thirty worst of 120, the worst first. Left of each pair the survey, right th
 
 ## Cost
 
-Middle of 64 frames each, at 1280 x 720 as the picture lab draws it, whole frames with the picture read back. The game before had other houses in the same places.
+Middle of 64 frames each, at 1280 x 720 as the picture lab draws it, whole frames with the picture read back. The game before had other houses in the same places. The last two columns were measured on the final build, after the repairs below, and the first one earlier the same night.
 
 | Look at | Game before | Now | Now, without the row |
 | --- | --- | --- | --- |
-| Driving, the first houses | 22.2 ms | 22.6 ms | 21.8 ms |
-| Driving, where they stand closest | 21.9 ms | 21.6 ms | 20.6 ms |
-| Driving, the highest ones | 22.7 ms | 22.4 ms | 21.3 ms |
-| On the pavement | 21.9 ms | 21.3 ms | 20.5 ms |
+| Driving, the first houses | 22.2 ms | 22.1 ms | 21.7 ms |
+| Driving, where they stand closest | 21.9 ms | 20.9 ms | 20.0 ms |
+| Driving, the highest ones | 22.7 ms | 21.5 ms | 20.6 ms |
+| On the pavement | 21.9 ms | 20.9 ms | 19.8 ms |
 | On the sand | 24.0 ms | 22.6 ms | 24.0 ms |
-| From above | 22.0 ms | 21.6 ms | 21.6 ms |
+| From above | 22.0 ms | 21.5 ms | 21.6 ms |
 
 One frame more or less is about 1 ms here, so nothing got slower or faster that one could rely on. Textures hold 1,185 MB as before, meshes 400 MB instead of 419. The game's data is 18 MB smaller.
 
@@ -36,3 +36,5 @@ Astra held the first version back with ten findings. The [development log](../..
 A second look at the repairs found four more, also mended and tested: a seam of up to 5 cm where a roof climbs away from the wall behind it, walls made twice in the same plane, which flicker, a house in the corner of two streets that kept clear of only one, and a cut file of shadow walls that was taken for a whole one.
 
 The engine revision that holds these last repairs is `7a0fb053`, pinned in `godot/atum-world.lock.json`. With it Malibu was built anew, and `beach_houses` passed on that build.
+
+On that build all four parts of the native suite and `npm test` passed, and the pictures above were taken.
