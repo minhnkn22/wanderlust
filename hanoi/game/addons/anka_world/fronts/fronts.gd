@@ -14,6 +14,8 @@ extends Node3D
 
 const Cells := preload("cells.gd")
 const Boards := preload("boards.gd")
+## How warm the lamps over each trade are, 1 as candles and 0 as daylight.
+const WARMTH := {"cafe": 0.95, "bakery": 1.0, "clothes": 0.6, "books": 0.8, "kitchen": 0.55, "grocer": 0.35, "hardware": 0.2, "electronics": 0.1, "pharmacy": 0.0}
 const FIELDS := 20
 const SKINS := 12
 const HERE := "res://addons/anka_world/fronts/"
@@ -23,11 +25,24 @@ var near := 110.0:
 	set(value):
 		near = value
 		tell("anka_front_near", near)
+## Metres to which every cell throws a shadow of its own, balconies and all. Past that the wall does, in a single draw. Less than half of all draws in a street
+## of Saigon were shadows of fronts that nobody could tell apart.
+var shade := 1e9:
+	set(value):
+		shade = value
+		tell("anka_front_shade", shade)
+## All near cells of one shape in one draw, whichever house they are of, in place of one for each section of the town. Fewer draws, and cells behind one's back
+## are sent along. Say so before the first fill().
+var together := false
+## Without cloths, pots, blinds and bars, for weak hardware. Before setup().
+var plain := false
 var index := {}
 var shown := {}
 var counted := {"tiles": 0, "far_triangles": 0, "near_triangles": 0, "near_nodes": 0}
 var _records := PackedFloat32Array()
 var _kinds: Array[ArrayMesh] = []
+# Which of those meshes each kind wears.
+var _worn := PackedInt32Array()
 var _bodies := {}                 # kinds that are bodies, by number
 var _solid := ShaderMaterial.new()
 var _clear := ShaderMaterial.new()
@@ -35,7 +50,20 @@ var _shell := ShaderMaterial.new()
 var _deck := ShaderMaterial.new()
 var _task := -1
 var _trades := PackedStringArray()
+var _more: Array[ShaderMaterial] = []
 var _loading: Dictionary
+var _shaded := Vector3.INF
+## Metres over the ground above which only the box of a house throws a shadow, if there are any (`boxes`, with `together`). A tower of forty storeys has thousands
+## of cells, and all but the lowest are far off for whoever stands at its foot.
+var tall := 24.0
+# Whether houses throw the shadows of boxes, and what is added to the number of a mesh for cells so high up that only the box throws one.
+var _boxed := false
+const HIGH := 100000
+var _grid := {}
+var _strips: Array[MultiMeshInstance3D] = []
+var _shadow_box := ShaderMaterial.new()
+var _stale := {}
+var _all := {}
 var _made := {}
 var _looked := Vector3.INF         # where nothing was missing
 
@@ -58,8 +86,11 @@ func setup(styles: Dictionary, folder: String, scans: RefCounted = null) -> bool
 	near = near
 	for i in index.kinds.size():
 		var kind: Dictionary = styles.kinds[index.kinds[i]]
-		_kinds.append(Cells.mesh(kind))
 		if kind.has("body"): _bodies[i] = true
+	var bare := {"washing": 0.0, "plants": 0.0, "shut": 0.0, "screen": 0.0} if plain else {}
+	var shared := Cells.shared(index.kinds.map(func(k): return styles.kinds[k].merged(bare, true)))
+	_worn = shared[0]
+	_kinds = shared[1]
 	_far(FileAccess.get_file_as_bytes(folder.path_join("roofs.bin")).to_float32_array())
 	return true
 
@@ -73,8 +104,16 @@ func _exit_tree() -> void:
 func materials() -> Array[ShaderMaterial]: return [_solid, _shell]
 
 
+## A material of your own whose shader includes front.gdshaderinc, such as spill.gdshader, knows from now on what the walls know.
+func adopt(mat: ShaderMaterial) -> void:
+	for one in _solid.shader.get_shader_uniform_list():
+		var value = _solid.get_shader_parameter(one.name)
+		if value != null and String(one.name).begins_with("anka_front"): mat.set_shader_parameter(one.name, value)
+	_more.append(mat)
+
+
 func tell(key: String, value: Variant) -> void:
-	for mat in [_solid, _clear, _shell, _deck]: mat.set_shader_parameter(key, value)
+	for mat in [_solid, _clear, _shell, _deck] + _more: mat.set_shader_parameter(key, value)
 
 
 ## What stands across the street, for panes to mirror: metres to it, how high it is and its colour. And with it goods behind shop windows.
@@ -82,6 +121,16 @@ func across(far: float, high: float, tone: Color) -> void:
 	tell("anka_front_across", Vector2(far, high))
 	var c := tone.srgb_to_linear()
 	tell("anka_front_across_tone", Vector3(c.r, c.g, c.b))
+
+
+## How rooms are lit. `daylight`: how much of the sky they get through their own window. `tones`: shares with a warm, a neutral and a cold lamp. `floors`: the share
+## of floors of large buildings that stay dark. `homes`: how much brighter a lit room is than a shop, for in a picture of a night street it burns out.
+func rooms(daylight := 1.0, tones := Vector3(0.5, 0.36, 0.14), floors := 0.0, homes := 1.0, afar := true) -> void:
+	tell("anka_front_homes", homes)
+	tell("anka_front_daylight", daylight)
+	tell("anka_front_tones", tones)
+	tell("anka_front_floors", floors)
+	tell("anka_front_afar", float(afar))
 
 
 ## The share of roller shutters that are up at this hour, and how many bills are stuck to blind walls. Only kinds with a `room` deeper than 7 m have a
@@ -138,9 +187,13 @@ func goods(folder: String) -> void:
 		if layers.create_from_images(pair[1]) == OK: tell(pair[0], layers)
 	tell("anka_front_goods_kinds", float(walls.size()))
 	var eats := 0
+	var warm := PackedFloat32Array()
+	warm.resize(maxi(16, _trades.size()))
 	for i in _trades.size():
 		if _trades[i] in ["cafe"]: eats |= 1 << i
+		warm[i] = WARMTH.get(_trades[i], 0.5)
 	tell("anka_front_eats", eats)
+	tell("anka_front_warm", warm)
 
 
 ## How far years and rain show on the walls (0 to 1, a wet city up to 2), by a picture of streaks from an edge above. Dirty feet and streaks under roofs need the
@@ -176,6 +229,9 @@ func _tables(styles: Dictionary, scans: RefCounted) -> void:
 			paint.set_pixel(Cells.SLOTS[slot], row, color)
 		# Column 15 holds numbers: how much of the house is lived in, how old its paint is, and how strongly it is floodlit.
 		paint.set_pixel(15, row, Color(palette.get("lived", 1.0), palette.get("age", 0.15), palette.get("flood", 0.0), 0.0))
+		# Column 22 is the colour of the floodlight, which is that of the strips unless `flood_tone` says so.
+		var flood := Color(str(palette.get("flood_tone", palette.get("light", ["ffffff"])[0]))).srgb_to_linear()
+		paint.set_pixel(22, row, flood)
 		row += 1
 	tell("anka_front_paint", ImageTexture.create_from_image(paint))
 	var table := Image.create_empty(Cells.TABLE.size(), styles.kinds.size(), false, Image.FORMAT_RGBAF)
@@ -271,11 +327,13 @@ func _far(flats: PackedFloat32Array) -> void:
 			tile.code.append(Vector2(flats[i + 3], 0))
 	for tile in tiles.values():
 		if tile.strips.size():
-			add_child(_instances(sheet, tile.strips, tile.box, _shell))
+			var strips := _instances(sheet, tile.strips, tile.box, _shell)
+			_strips.append(strips)
+			add_child(strips)
 			counted.far_triangles += tile.strips.size() / FIELDS * 2
 		for kind in tile.bodies:
-			add_child(_instances(_kinds[kind], tile.bodies[kind], tile.box, _solid))
-			counted.far_triangles += tile.bodies[kind].size() / FIELDS * _triangles(kind)
+			add_child(_instances(_kinds[_worn[kind]], tile.bodies[kind], tile.box, _solid))
+			counted.far_triangles += tile.bodies[kind].size() / FIELDS * _triangles(_worn[kind])
 		if tile.at.size():
 			var up := PackedVector3Array()
 			up.resize(tile.at.size())
@@ -293,6 +351,68 @@ func _far(flats: PackedFloat32Array) -> void:
 			add_child(node)
 			counted.far_triangles += tile.at.size() / 3
 	counted.tiles = tiles.size()
+
+
+## Far houses throw the shadows of plain boxes, one quad for each wall, in place of one for each strip of windows: a tower has thousands of those. `outlines` is what
+## streets/footing.gd has of them. Set `shade` first: nearer than that nothing changes.
+func boxes(outlines: PackedFloat32Array, foot := -0.5) -> void:
+	_shadow_box.shader = load(HERE + "box.gdshader")
+	_shadow_box.set_shader_parameter("anka_front_shade", shade)
+	_more.append(_shadow_box)
+	_boxed = true
+	var by := {}
+	_grid.clear()
+	var lowest := INF
+	for row in index.get("sections", []): lowest = minf(lowest, row.low[1])
+	for row in index.get("sections", []):
+		for x in range(floori(row.low[0] / 64.0), floori(row.high[0] / 64.0) + 1):
+			for z in range(floori(row.low[2] / 64.0), floori(row.high[2] / 64.0) + 1):
+				if not _grid.has(Vector2i(x, z)): _grid[Vector2i(x, z)] = []
+				_grid[Vector2i(x, z)].append(row)
+	for i in range(0, outlines.size(), 5):
+		var a := Vector2(outlines[i], outlines[i + 1])
+		var b := Vector2(outlines[i + 2], outlines[i + 3])
+		var middle := (a + b) * 0.5
+		var key := Vector2i(floori(middle.x / 384.0), floori(middle.y / 384.0))
+		if not by.has(key): by[key] = [PackedVector3Array(), PackedVector2Array(), PackedInt32Array(), PackedVector2Array()]
+		var part: Array = by[key]
+		# Half a metre inside, or it would darken doors and balconies of the wall itself.
+		var way := (b - a).normalized() * 0.5
+		var in_ := Vector2(-way.y, way.x)
+		var first: int = part[0].size()
+		part[0].append_array([Vector3(a.x + in_.x, foot, a.y + in_.y), Vector3(b.x + in_.x, foot, b.y + in_.y), Vector3(b.x + in_.x, outlines[i + 4], b.y + in_.y), Vector3(a.x + in_.x, outlines[i + 4], a.y + in_.y)])
+		# Over that height the cells of a wall leave it to the box, even near by. Where two sections meet on a slope the lower one counts, for a gap would let the sun through.
+		var over := INF
+		for row in _sections_at(a, b) if outlines[i + 4] > lowest + tall else []:
+			if minf(a.x, b.x) <= row.high[0] and maxf(a.x, b.x) >= row.low[0] and minf(a.y, b.y) <= row.high[2] and maxf(a.y, b.y) >= row.low[2]: over = minf(over, row.low[1])
+		for k in 4:
+			part[1].append(middle)
+			part[3].append(Vector2(over + tall if is_finite(over) and together else 1e6, 0.0))
+		part[2].append_array([first, first + 1, first + 2, first, first + 2, first + 3])
+	for key in by:
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = by[key][0]
+		arrays[Mesh.ARRAY_TEX_UV] = by[key][1]
+		arrays[Mesh.ARRAY_TEX_UV2] = by[key][3]
+		arrays[Mesh.ARRAY_INDEX] = by[key][2]
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		var node := MeshInstance3D.new()
+		node.name = "boxes"
+		node.mesh = mesh
+		node.material_override = _shadow_box
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		add_child(node)
+	for node in _strips: node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+# The sections that a wall may reach into.
+func _sections_at(a: Vector2, b: Vector2) -> Array:
+	var out := []
+	for x in range(floori(minf(a.x, b.x) / 64.0), floori(maxf(a.x, b.x) / 64.0) + 1):
+		for z in range(floori(minf(a.y, b.y) / 64.0), floori(maxf(a.y, b.y) / 64.0) + 1): out.append_array(_grid.get(Vector2i(x, z), []))
+	return out
 
 
 func _triangles(kind: int) -> int:
@@ -321,7 +441,15 @@ func _away(row: Dictionary, at: Vector3) -> float:
 
 ## Builds the nearest missing section on another thread, one at a time, and lets go of far ones.
 func follow(at: Vector3) -> void:
+	_step(at)
+	if _stale: _gather()
+
+
+func _step(at: Vector3) -> void:
 	if index.is_empty(): return
+	if shade < near and at.distance_to(_shaded) > 3.0:
+		_shaded = at
+		for id in shown: _cast(shown[id])
 	if _task >= 0:
 		if not WorkerThreadPool.is_task_completed(_task): return
 		_finish()
@@ -342,18 +470,31 @@ func follow(at: Vector3) -> void:
 		_task = WorkerThreadPool.add_task(func(): _made = cells(best))
 
 
+func _cast(one: Dictionary) -> void:
+	var on := _away(one.row, _shaded) < shade + 4.0
+	if together:
+		if one.throws != on:
+			one.throws = on
+			for mesh in one.parts: _stale[mesh % HIGH] = true
+		return
+	for part in one.node.get_children(): part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if on else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
 func fill(at: Vector3) -> void:
 	while true:
 		if _task >= 0: _finish()
-		follow(at)
-		if _task < 0: return
+		_step(at)
+		if _task < 0: break
+	if _stale: _gather()
 
 
-## A section's strips as cells: {kind: buffer for a MultiMesh}. Runs on any thread.
+## A section's strips as cells: {mesh: buffer for a MultiMesh}. Runs on any thread.
 func cells(row: Dictionary) -> Dictionary:
 	var out := {}
+	var upper: float = row.low[1] + tall if _boxed and together else INF
 	for run in _runs(row.strips):
 		var buffer := PackedFloat32Array()
+		var tops := PackedFloat32Array()
 		var at := 0
 		for i in range(run[1], run[2]):
 			var one := _records.slice(i * FIELDS, (i + 1) * FIELDS)
@@ -363,15 +504,30 @@ func cells(row: Dictionary) -> Dictionary:
 			for storey in int(one[14]):
 				one[7] = y + storey * high
 				one[19] = fposmod(seed_ + storey * 0.61803, 1.0)
-				buffer.append_array(one)
+				if one[7] > upper: tops.append_array(one)
+				else: buffer.append_array(one)
 				at += FIELDS
-		out[run[0]] = buffer
+		var mesh := _worn[run[0]]
+		for k in 2:
+			var some := tops if k else buffer
+			if some.is_empty(): continue
+			var key := mesh + HIGH * k
+			if out.has(key): out[key].append_array(some)
+			else: out[key] = some
 	return out
 
 
 func _finish() -> void:
 	WorkerThreadPool.wait_for_task_completion(_task)
 	_task = -1
+	if together:
+		var all := 0
+		for mesh in _made: all += _made[mesh].size() / FIELDS * _triangles(mesh % HIGH)
+		shown[_loading.id] = {"parts": _made, "row": _loading, "triangles": all, "box": _box(_loading), "throws": _away(_loading, _shaded) < shade + 4.0 if _shaded != Vector3.INF else true}
+		counted.near_triangles += all
+		for mesh in _made: _stale[mesh % HIGH] = true
+		_made = {}
+		return
 	var node := Node3D.new()
 	node.name = _loading.id
 	var triangles := 0
@@ -383,13 +539,53 @@ func _finish() -> void:
 		triangles += _made[kind].size() / FIELDS * _triangles(kind)
 	add_child(node)
 	shown[_loading.id] = {"node": node, "row": _loading, "triangles": triangles}
+	if shade < near and _shaded != Vector3.INF: _cast(shown[_loading.id])
 	counted.near_triangles += triangles
 	counted.near_nodes += node.get_child_count()
 	_made = {}
 
 
+# One MultiMesh for each shape, and a second one for those that throw no shadows.
+func _gather() -> void:
+	for mesh in _stale:
+		for throws in [true, false]:
+			var buffer := PackedFloat32Array()
+			var box := AABB()
+			for one in shown.values():
+				for part in [mesh, mesh + HIGH]:
+					if (one.throws and part == mesh) != throws or not one.parts.has(part): continue
+					box = one.box if buffer.is_empty() else box.merge(one.box)
+					buffer.append_array(one.parts[part])
+			var key := Vector2i(mesh, int(throws))
+			var node: MultiMeshInstance3D = _all.get(key)
+			if node: node.visible = not buffer.is_empty()
+			if buffer.is_empty(): continue
+			if node == null:
+				node = _instances(_kinds[mesh], buffer, box, null)
+				for i in _kinds[mesh].get_surface_count(): _kinds[mesh].surface_set_material(i, _clear if i else _solid)
+				node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if throws else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				add_child(node)
+				_all[key] = node
+				continue
+			# Room for more is made in steps, or every step would ask the card for new memory.
+			var many := node.multimesh
+			var count := buffer.size() / FIELDS
+			if many.instance_count < count or many.instance_count > count * 2 + 64: many.instance_count = count + count / 4 + 8
+			buffer.resize(many.instance_count * FIELDS)
+			many.buffer = buffer
+			many.visible_instance_count = count
+			many.custom_aabb = box
+			node.custom_aabb = box
+	_stale.clear()
+	counted.near_nodes = _all.values().filter(func(n): return n.visible).size()
+
+
 func _drop(id: String) -> void:
 	counted.near_triangles -= shown[id].triangles
+	if together:
+		for mesh in shown[id].parts: _stale[mesh % HIGH] = true
+		shown.erase(id)
+		return
 	counted.near_nodes -= shown[id].node.get_child_count()
 	shown[id].node.queue_free()
 	shown.erase(id)

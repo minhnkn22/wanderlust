@@ -10,11 +10,11 @@ step() { echo "== $1"; }
 
 step 'the shared cars and scooters'
 for one in cars/model_y cars/volvo_s90 cars/defender_110 cars/wrangler_jk \
-  cars/vinfast_vf3 cars/vinfast_vf5 cars/vinfast_vf6 cars/vinfast_vf7 cars/vinfast_vf8 cars/vinfast_vf9 cars/vinfast_vfe34 cars/vinfast_vfe34_taxi cars/vinfast_herio cars/vinfast_vinbus bikes/vinfast_evo200 bikes/vinfast_klara_s; do
+  cars/vinfast_vf3 cars/vinfast_vf5 cars/vinfast_vf6 cars/vinfast_vf7 cars/vinfast_vf8 cars/vinfast_vf9 cars/vinfast_vfe34 cars/vinfast_vfe34_taxi cars/vinfast_herio cars/vinfast_vinbus cars/vinfast_limo cars/vinfast_limo_taxi cars/vinfast_minio cars/vinfast_minio_taxi bikes/vinfast_evo200 bikes/vinfast_klara_s bikes/vinfast_evo_grand; do
   [ -f "game/assets/$one/sheet.json" ] || "$PYTHON" engine.py add "${ENGINE:?is needed for the shared cars}" "assets/$one"
 done
 
-for one in finish/common finish/tropical_city skies/decks sand/beach goods/shops; do
+for one in finish/common finish/tropical_city skies/decks sand/beach goods/shops people/lookout; do
   [ -d "game/assets/$one" ] || "$PYTHON" engine.py add "${ENGINE:?is needed for the finish}" "assets/$one"
 done
 

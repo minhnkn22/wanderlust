@@ -10,6 +10,7 @@
     "asymmetry": {"value": 0.65, "from": "estimate: usual for fine city haze"},
     "height": {"value": 1.0, "from": "estimate, km. With the depth above one sees about sixteen kilometres, as on those pictures. With 0.55 and 0.8 it was six, and haze greyed towers at 300 m that the pictures show with full contrast"},
     "glow": {"value": [0.0145, 0.0115, 0.0145], "from": "estimate: the sky over the town at night is dusky violet, not black (lightaz.com, TechnoPark at night, a long exposure, so only the hue is taken from it)"},
+    "grey": {"value": [1.0, 0.985, 0.935], "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02 and 03 (27 March 2023, closed sky): sky, folded wall and slabs beside our own pictures from the same cameras. The camera made them warm white, and so an eye sees them that has grown used to that light. Between the balance of its sky (1.0, 0.95) and that of its slabs (1.1, 0.86)"},
     "land": {"value": [0.12, 0.16, 0.12], "from": "estimate: reflectance of fields, roofs and streets round about, greener than at first after the drone pictures"}
   },
   "ground_datum": {"value": 5.1, "from": "Copernicus GLO-30: a quarter of the cells lie below 5.05 m, half below 5.46 m with roofs in them. River plain, taken as level"},

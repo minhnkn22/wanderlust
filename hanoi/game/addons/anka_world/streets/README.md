@@ -45,10 +45,10 @@ rows for cars at the kerb. A model may borrow another's shape at its own `size`,
 | File | Is |
 | --- | --- |
 | `lot.gd` | A car park, forecourt or yard made by `tools/streets/lot.py`: its ground and paint, where one can walk and drive, how a car stands there and who is parked |
-| `lot_cars.gd` | The cars in it: whole ones near the eye, light copies beyond, solid for whoever walks or drives |
+| `lot_cars.gd` | The cars in it, or beside a road where a photograph has them (`beside`): whole ones near the eye, light copies beyond, solid for whoever walks or drives. Give `bodies()` to `ride.gd` as `parked`: traffic keeps out of a lane that they leave no room in |
 | `town.gd` | The picture. `came(id, node)` and `left(id)` tell when a section is there, to dress it with fronts, trees and lamps |
 | `footing.gd` | The ground for a walker. `kind(x, z)` says what lies there. A room inside a house is a rectangle in `floors`, and its door an opening in `gaps`. `room(at)` says whether somebody can stand there among walls, blocks and cars |
-| `network.gd` | Lanes and turns. `nearest(point, heading)` finds the lane somebody is in, `route(from, to, wide)` the quickest way |
+| `network.gd` | Lanes and turns. `nearest(point, heading)` finds the lane somebody is in, `route(from, to, wide)` the quickest way, `pace(lane, s)` how fast one drives there |
 | `traffic.gd` | Who drives. No drawing, no nodes |
 | `driver.gd` | The player's car: by hand, by itself, and out of trouble |
 | `ride.gd` | All of it as one thing, with the cars drawn: parked at a kerb, walked up to, entered, driven, left again, saved. Start with this one |
@@ -80,6 +80,12 @@ walks through cars: those near by are in `town.footing.bodies`. The starter's `m
 More that a game may want: `ride.indicate(-1)` for its stalk, which goes back by itself after the bend, and 2 for the hazard lights. `ride.hands = 2.6` for keys, so that the wheel takes a moment.
 `ride.bonnet` looks from over the bonnet, `ride.walk_out(dt, from, to)` brings the eye out of the car as softly as it went in, `ride.rescue(point)` sets it down where a
 way leads there, for when `go` found none. A game with traffic of its own gives it as `traffic`, with `models` [] if something else draws the others. In reverse the screen shows what is behind.
+
+## Shadows of vehicles
+
+A whole scooter has some 80,000 triangles and its light copy 2,500, and the sun draws everything again for each of its shadow maps. In Ocean Park vehicles and people made 5 to 7 of 9 to 13 million triangles of shadows. So each
+whole vehicle throws the shadow of its light copy, drawn in by 25 mm so that it does not fall on the body itself, and by 12 mm on two wheels. `fleet.light_shadows = false` gives back their own, and `crowd.light_shadows` does the same for people. Beside each other at 3, 6 and 10 m
+by a sun at 13°, a car, a scooter with its rider and people differ by more than a tenth of full brightness in 0.1 % of the picture or less. A bus does in 0.4 %: light through its windows no longer falls on the ground behind it, for its light copy has dark panes. A car that somebody drives (`ride.gd`) throws its own.
 
 ## Fewer draws
 
@@ -122,7 +128,7 @@ and on the maps of Naples, London, Amsterdam and Saigon it always arrived.
 
 ## Traffic
 
-Everybody keeps a distance that grows with speed, slows for bends, gives way by rank and by who came first, obeys lights, and does not enter a junction before
+Everybody keeps a distance that grows with speed, slows for each bend and speeds up after it, gives way by rank and by who came first, obeys lights, and does not enter a junction before
 there is room behind it. A car stays out of a two-way street in which two
 cars cannot pass, and everybody out of streets that the map closes to them (`as`: `car`, `motorcycle` or `bus`, by width if not said). Narrow vehicles pass wide ones where the lane leaves room, and gather in front at a red light. Whoever stands in the road is waited for:
 name them in the second argument of `step`, the player's car as well, with a `radius`.
@@ -164,6 +170,10 @@ func _process(dt):
 ```
 
 `life.gd` is all of this in one node, with rows of scooters that stand before shops, for a place that has not counted anything yet: `life.setup(town, finish.life(camera))`.
+
+Every car that stands has one owner there, whoever put it: the rows at the kerb by the hour, those before shops (`cars_at`), and those that a photograph shows (`stood`, as `lot_cars.gd` takes them for `beside`). `fleet.gd` draws them out of one
+budget of whole cars, the footing stops people and wheels, and the traffic learns what room they leave: `traffic.stand(parked.news(), true)` adds those of a street that somebody has just come into. Their places stay taken while they are out for the day.
+`lot_cars.gd` is for car parks, and for roads without such a life.
 
 - A vehicle keeps its `kind` with every key you gave it, so `v.kind.model` says what to draw. `vehicles/fleet.gd` draws them and `people/crowd.gd` the people.
 - `traffic.unseen` and `strollers.unseen` decide where one may appear. A kind with `roads` keeps to those kinds of road.

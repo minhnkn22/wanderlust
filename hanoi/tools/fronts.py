@@ -4,6 +4,7 @@ Reads the town and the names and quarters of the map. What each style is made of
 here and has it built. Alone, this only counts. Python needs numpy and shapely.
 """
 import json
+import math
 import os
 import sys
 from collections import Counter
@@ -19,11 +20,16 @@ from tools.streets.town import Map
 
 TOWN, MAP = HERE / "game/data/town", HERE / "sources/ocean-park"
 # research/buildings.json: names in the map, and what was published about each cluster.
-NAMED = [("Sapphire S1", "sapphire"), ("Sapphire S2", "sapphire"), ("S2.", "sapphire"), ("Zenpark", "zenpark"), ("The Pavilion", "pavilion"),
+NAMED = [("Sapphire S2.18", "sapphire lit"), ("S2.18", "sapphire lit"), ("Sapphire S1", "sapphire"), ("Sapphire S2", "sapphire"), ("S2.", "sapphire"), ("Zenpark", "zenpark"), ("The Pavilion", "pavilion"),
          ("Masteri Waterfront", "masteri"), ("The Zurich", "zurich"), ("The Beverly", "beverly"), ("The London", "london"), ("The Paris", "paris"),
          ("Techno Park Tower", "techno"), ("Vincom Mega Mall", "mall"), ("Ruby Parking", "garage"), ("Nhà để xe", "garage")]
 # The low quarters, by the street that a house is nearest to.
 QUARTERS = {"San Hô": "indochine", "Hải Âu": "indochine", "Ngọc Trai": "mediterranean", "Sao Biển": "mediterranean", "Biển Hồ": "", "Hải Đăng": ""}
+
+# Rows with shops at street level. research/buildings.json: Hải Âu 2 is four storeys and a room on the roof, San Hô has 89 of its 329 as shophouses.
+# Which of them is not published: those that stand wall to wall with the next and look onto the main street.
+SHOPS = {"Hải Âu 2": 0.0, "Đường San Hô": 0.7}
+FACES = {h["id"]: [f[4] for f in h["fronts"] if math.dist(f[:2], f[2:4]) > 4] for h in json.loads((TOWN / "buildings.json").read_text())} if (TOWN / "buildings.json").exists() else {}
 
 LOOKS = {t["site"]: t["look"] for t in json.loads((MAP / "sites.json").read_text())["towers"]}
 
@@ -50,6 +56,8 @@ def choose():
     lines = {q: shapely.union_all(v) for q, v in lines.items()}
     chosen, count = {}, Counter()
     whole, lowered = Counter(), 0
+    shapes = [r["shape"] for _, r in found]
+    beside = shapely.STRtree(shapes)
     for row, r in found: whole[row["id"]] += r["shape"].area
     for row, r in found:
         if row["id"] in chosen: continue
@@ -80,10 +88,15 @@ def choose():
         elif area > 330: style = "campus"
         elif area < 26 or high < 3.6: style = "shed"
         else: style = "tube"
-        chosen[row["id"]] = style
+        street = next((q for q in FACES.get(row["id"], []) if q in SHOPS), None)
+        if street and style in ("terrace white", "indochine") and high > 8:
+            wall = SHOPS[street]
+            if not wall or any(found[k][0]["id"] != row["id"] and shapes[k].area > 40 for k in beside.query(r["shape"], "dwithin", wall)):
+                style = "shophouse row"
+        chosen[row["id"]] = {"style": style, "height": 15.2} if style == "shophouse row" else style
         # Storeys are counted in the map, their height was read off the drone picture (research/cameras.json): 3.27 m in Sapphire, 3.5 m in Masteri, and what stands above the last.
-        if style in ("sapphire", "masteri") and row["known"] == "levels":
-            storey, over = (3.27, 3.3) if style == "sapphire" else (3.5, 5.0)
+        if style in ("sapphire", "sapphire lit", "masteri") and row["known"] == "levels":
+            storey, over = (3.27, 3.3) if style.startswith("sapphire") else (3.5, 5.0)
             chosen[row["id"]] = {"style": style, "height": round(row["height"] / 3.15 * storey + over, 2)}
         # Two solved pictures of VinUni: building D, 3 storeys in the map and four with its arcade, is 21.4 m high, and the main block of five 22.5 m.
         if style == "vinuni" and row["known"] == "levels": chosen[row["id"]] = {"style": style, "height": round(row["height"] / 3.15 * 4.7 + 6.6, 2)}

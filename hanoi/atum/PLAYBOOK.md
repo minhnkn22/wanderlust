@@ -71,7 +71,7 @@ be measured from photographs: [tools/streets](tools/streets/README.md) says in w
 - houses in a style by height, size and use, three tins of every paint, streaks under sills and roofs, dirty feet, mended render, bills. Shops with scanned goods of nine trades behind their shutters, which follow the hour, and boards in eight fonts that shine at night, panes that mirror a street, rooms with a light on at night;
 - cloud, street trees in pits, shrubs in tubs, lamps that light the street, poles with cables, drains, covers, bins, litter where it gathers, puddles along the kerb;
 - people who sit, eat, sell and talk before the houses, with stools, tables, carts, crates, fruit and menus; downpipes, gutters, meters, steps, creepers and gates; cloths, pots, blinds and bars on balconies;
-- people on foot, scooters before the shops and traffic, as far as `assets/people/walkers`, `assets/bikes` and `assets/cars` are there. `new.py` brings what the pack asks for;
+- people on foot, scooters before the shops and traffic, as far as a cast of `assets/people`, `assets/bikes` and `assets/cars` are there. `new.py` brings what the pack asks for;
 - eleven street views chosen by rule, by day, at dusk, at night and in rain, in `game/data/views.json`.
 
 **None of it is your street.** It shows what such a city usually looks like, so that a player is not standing among boxes and you see what is left to do. Go on from there in this order, and give
@@ -135,6 +135,7 @@ Copy the pinned addon as described in the [README](README.md). The stable Godot 
 | Display | The whole panel on a Retina screen, with 3D drawn at one pixel a point and rebuilt by an upscaler | The window size in points and `allow_hidpi` in the project |
 | Finish | A mapped town that looks lived in at once, from a pack of stand-ins for its kind of city: ground, fronts, sky, trees, lamps, litter, people. See [finish](addons/anka_world/finish/README.md) | Which pack, and then your own measurements over it |
 | Streets | Plan, kerbs, paint, crossings, building outlines, footing and lanes from the map, shown in sections, traffic that gives way, and the player's car by hand and by itself | The box, the driving side, regional rules, measured widths and heights, finishes, house fronts, a count of who drives |
+| Open country | Hills, coast, sea and roads graded into surveyed ground, an arch bridge from its measures, trees and scrub where a laser saw them, ranges as far as one sees, and the air before them. See [tools/landscape](tools/landscape/README.md) | The box, addresses of the surveys, which plants grow there, measures of the bridge, the sea's level and swell |
 | Architecture | Frames, panes, entrance shadows and window emission | Footprints, storeys, occupancy and period details |
 | Coast and vegetation | Shore shading, scanned sand, two beach plants, plant kits and cover recipes | Tides, surveyed shore, species, density and season |
 | Car parks | Ground, kerbs, stalls and paint with their real slopes and stains, cars that stand in them, whole nearby and light further off | An outline over an aerial photograph, a survey if there is one, how full it is, the colours beside each other |
@@ -175,6 +176,15 @@ python3 engine.py add ENGINE assets/cars/volvo_s90      # and it is in the traff
 python3 engine.py add ENGINE assets/people/rocketbox    # and people drive the cars
 ```
 
+### People who stand about
+
+```sh
+python3 engine.py add ENGINE assets/people/lookout      # eight visitors with recorded motions
+```
+
+The starter stands them where `game/data/people.json` says. Take the places from a photograph as you do for parked cars (`tools/measuring/along.py`: `who` and `habits` in a mark go along), or
+write down that you chose them. Those who talk stand about a metre apart and face each other. Whoever takes a picture faces what everybody comes for.
+
 Every car folder beside the player's own joins the traffic, as often and in the colours that its sheet says. [assets](assets/README.md) lists what there is. For a car that is
 missing, look for an openly licensed model and write a recipe: [tools/vehicles](tools/vehicles/README.md). Then add it to the engine, not to the place, so that the next place has it
 too. `tools/vehicles/plates.py` draws the number plates of your country. Traffic is a large part of what tells one country from another: count what passes in a street video of the place before choosing.
@@ -191,6 +201,12 @@ Rocks are not decoration to scatter. An aerial photograph says where there are a
 727 stones came out of 13 seconds of download, and they showed that 20 of the 23 reefs once spread evenly along the sand lay where there is no stone at all.
 
 [tools/measuring](tools/measuring/README.md) has the steps, [stones](addons/anka_world/stones/README.md) lays them. The same points hold walls, kerbs, posts and steps.
+
+### Hills and coasts
+
+[tools/landscape](tools/landscape/README.md) has eleven steps from public surveys to a drive along a coast. The first, Bixby Creek, went from an empty folder to a car on the bridge within a day, and nothing of its ground was
+drawn by hand. Do them in this order, because each stands on the one before: heights, roads over the photograph, bridges, colour, plants, hills beyond. Look at the
+place beside photographs after every step, and drive through it as soon as there is a road.
 
 ### Sand, and what grows on it
 

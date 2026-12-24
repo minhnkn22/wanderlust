@@ -3,7 +3,7 @@
  "far": {
   "cell": 256,
   "across": 2,
-  "down": 11
+  "down": 13
  },
  "plants": {
   "mantaly": {
@@ -158,23 +158,23 @@
     {
      "mesh": "fan_0.glb.bin",
      "far": 9,
-     "side": 8.454,
-     "height": 8.13,
-     "reach": 2.35,
+     "side": 8.433,
+     "height": 8.11,
+     "reach": 2.4,
      "triangles": [
-      6112,
-      1154
+      5332,
+      1010
      ]
     },
     {
      "mesh": "fan_1.glb.bin",
      "far": 10,
-     "side": 8.221,
-     "height": 7.9,
-     "reach": 2.35,
+     "side": 8.252,
+     "height": 7.93,
+     "reach": 2.4,
      "triangles": [
-      6112,
-      1154
+      5332,
+      1010
      ]
     }
    ],
@@ -203,6 +203,17 @@
     {
      "mesh": "ball_1.glb.bin",
      "far": 12,
+     "side": 1.29,
+     "height": 1.15,
+     "reach": 0.62,
+     "triangles": [
+      1680,
+      140
+     ]
+    },
+    {
+     "mesh": "ball_2.glb.bin",
+     "far": 13,
      "side": 1.29,
      "height": 1.15,
      "reach": 0.62,
@@ -259,7 +270,7 @@
    "variants": [
     {
      "mesh": "shade_0.glb.bin",
-     "far": 13,
+     "far": 14,
      "side": 10.4,
      "height": 9.6,
      "reach": 5.0,
@@ -270,7 +281,7 @@
     },
     {
      "mesh": "shade_1.glb.bin",
-     "far": 14,
+     "far": 15,
      "side": 10.4,
      "height": 9.6,
      "reach": 5.0,
@@ -293,7 +304,7 @@
    "variants": [
     {
      "mesh": "mango_0.glb.bin",
-     "far": 15,
+     "far": 16,
      "side": 7.696,
      "height": 7.4,
      "reach": 2.4,
@@ -304,7 +315,7 @@
     },
     {
      "mesh": "mango_1.glb.bin",
-     "far": 16,
+     "far": 17,
      "side": 7.696,
      "height": 7.4,
      "reach": 2.4,
@@ -327,7 +338,7 @@
    "variants": [
     {
      "mesh": "flame_0.glb.bin",
-     "far": 17,
+     "far": 18,
      "side": 7.488,
      "height": 7.2,
      "reach": 3.2,
@@ -338,7 +349,7 @@
     },
     {
      "mesh": "flame_1.glb.bin",
-     "far": 18,
+     "far": 19,
      "side": 7.488,
      "height": 7.2,
      "reach": 3.2,
@@ -361,7 +372,7 @@
    "variants": [
     {
      "mesh": "lane_0.glb.bin",
-     "far": 19,
+     "far": 20,
      "side": 5.096,
      "height": 4.9,
      "reach": 2.05,
@@ -372,7 +383,7 @@
     },
     {
      "mesh": "lane_1.glb.bin",
-     "far": 20,
+     "far": 21,
      "side": 5.096,
      "height": 4.9,
      "reach": 2.05,
@@ -492,6 +503,51 @@
     0.32
    ],
    "form": "hedge"
+  },
+  "shrub": {
+   "variants": [
+    {
+     "mesh": "shrub_0.glb.bin",
+     "far": 22,
+     "side": 1.976,
+     "height": 1.7,
+     "reach": 0.95,
+     "triangles": [
+      1320,
+      132
+     ]
+    },
+    {
+     "mesh": "shrub_1.glb.bin",
+     "far": 23,
+     "side": 1.976,
+     "height": 1.7,
+     "reach": 0.95,
+     "triangles": [
+      1320,
+      132
+     ]
+    },
+    {
+     "mesh": "shrub_2.glb.bin",
+     "far": 24,
+     "side": 1.976,
+     "height": 1.7,
+     "reach": 0.95,
+     "triangles": [
+      1320,
+      132
+     ]
+    }
+   ],
+   "leaf": "shrub.leaf.bin",
+   "bark": "bark_smooth",
+   "bark_tone": [
+    0.42,
+    0.38,
+    0.32
+   ],
+   "form": "bush"
   }
  }
 }

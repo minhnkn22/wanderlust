@@ -7,6 +7,8 @@ const Grove := preload("res://addons/anka_world/planting/grove.gd")
 const Courts := preload("res://addons/anka_world/roadside/courts.gd")
 const Lamps := preload("res://addons/anka_world/roadside/lamps.gd")
 const DATA := "res://data/ground/"
+## Metres to which things throw a shadow.
+const SHADE := 70.0
 const BLOCK := 200.0
 var book: Dictionary
 var ware := ShaderMaterial.new()
@@ -107,8 +109,17 @@ func spread(mesh: ArrayMesh, poses: Array[Transform3D], look: Material, seen: fl
 		node.material_override = look
 		# Distance is measured to the middle of the block.
 		node.visibility_range_end = seen + side * 0.7
-		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shade else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(node)
+		if not shade: continue
+		# The shadow of a post is seen for a stone's throw, a crane's from anywhere.
+		var throws := MultiMeshInstance3D.new()
+		throws.name = title + " shade"
+		throws.multimesh = many
+		throws.material_override = look
+		throws.visibility_range_end = (SHADE if mesh.get_aabb().size.y < 15.0 else seen) + side * 0.7
+		throws.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		add_child(throws)
 
 
 func signs(plan: Dictionary) -> void:

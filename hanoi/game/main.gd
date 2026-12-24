@@ -40,6 +40,8 @@ var hour: float:
 var yaw := 0.0
 var pitch := 0.0
 var rain := 0.0
+## A closed sky without rain, 0 to 1, as Hanoi has it for weeks in winter.
+var grey := 0.0
 var rig := Rig.new()
 var drops := Rain.new()
 var wet := Wet.new()
@@ -143,7 +145,8 @@ func _ready() -> void:
 func air() -> Dictionary:
 	var said: Dictionary = place.air
 	var over: Vector3 = vector(said.glow.value)
-	return {"distance": 1.0, "land": vector(said.land.value), "night_glow": Color(over.x, over.y, over.z), "atmosphere": {"scattering": 2, "aerosol_depth": said.depth.value, "aerosol_angstrom": said.angstrom.value, "aerosol_albedo": said.albedo.value,
+	var grey_light: Vector3 = vector(said.grey.value)
+	return {"distance": 1.0, "overcast_tint": Color(grey_light.x, grey_light.y, grey_light.z), "land": vector(said.land.value), "night_glow": Color(over.x, over.y, over.z), "atmosphere": {"scattering": 2, "aerosol_depth": said.depth.value, "aerosol_angstrom": said.angstrom.value, "aerosol_albedo": said.albedo.value,
 		"mie_anisotropy": said.asymmetry.value, "mie_height": said.height.value, "ground": vector(said.land.value)}}
 
 
@@ -159,7 +162,7 @@ func unseen(at: Vector3) -> bool:
 
 func light() -> void:
 	rig.sun_direction = clock.sun()
-	rig.cover = minf(rain * 2.0, 1.0)
+	rig.cover = clampf(maxf(rain * 2.0, grey), 0.0, 1.0)
 	rig.toward = -camera.global_basis.z
 	rig.update_light()
 	rig.update_sky()
@@ -324,6 +327,7 @@ func capture(folder: String, only: PackedStringArray) -> void:
 func show_view(view: Dictionary) -> void:
 	clock.hour = view.hour
 	rain = view.get("rain", 0.0)
+	grey = view.get("grey", 0.0)
 	wet.step(1.0, rain, true)
 	light()
 	if view.has("at"): camera.look_at_from_position(vector(view.at), vector(view.look))

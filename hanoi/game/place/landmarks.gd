@@ -16,6 +16,7 @@ func setup(to: Node) -> void:
 	main = to
 	ware.shader = preload("res://addons/anka_world/roadside/ware.gdshader")
 	for row in JSON.parse_string(FileAccess.get_file_as_string("res://data/landmarks.json")).rows:
+		if row.has("show") and (not main.parts.has("finish") or row.show != main.parts.finish.show): continue
 		var s := Shapes.new()
 		var light := Shapes.new()
 		call(row.make, row, s, light)
@@ -106,8 +107,44 @@ func bars(row: Dictionary, s: Shapes, light: Shapes) -> void:
 func canopy(row: Dictionary, s: Shapes, light: Shapes) -> void:
 	var w := wall(row)
 	var f: Transform3D = w[0]
-	s.bar(f * Transform3D(Basis(), Vector3(w[1] * 0.5, row.at, row.deep * 0.5)), Vector3(w[1], row.thick, row.deep), tone(row, "tone", "50565c", 0.45), 0.02)
+	s.bar(f * Transform3D(Basis(), Vector3(w[1] * 0.5, row.at, row.deep * 0.5)), Vector3(w[1], row.thick, row.deep), tone(row, "tone", "50565c", 0.45), 0.004)
 	if row.has("light"): light.bar(f * Transform3D(Basis(), Vector3(w[1] * 0.5, row.at, row.deep + 0.02)), Vector3(w[1], 0.09, 0.03), Color.WHITE, 0.0)
+	# Ribs that carry it, a hand deeper at the wall than at the edge.
+	if row.has("ribs"):
+		for i in roundi(w[1] / row.ribs) + 1:
+			var x: float = w[1] * i / roundi(w[1] / row.ribs)
+			s.bar(f * Transform3D(Basis(Vector3.RIGHT, -0.12), Vector3(x, row.at - row.thick * 0.5 - 0.2, row.deep * 0.5)), Vector3(0.16, 0.42, row.deep), tone(row, "rib", row.get("tone", "50565c"), 0.45), 0.0)
+
+
+## A five-pointed star in points of light on a wall, on the grid of the points behind it.
+func star(row: Dictionary, _s: Shapes, light: Shapes) -> void:
+	var w := wall(row)
+	var f: Transform3D = w[0]
+	var tips := PackedVector2Array()
+	for i in 10:
+		var far: float = 1.0 if i % 2 == 0 else 0.42
+		tips.append(Vector2(sin(TAU * i / 10.0) * row.reach[0], cos(TAU * i / 10.0) * row.reach[1]) * far)
+	var step := Vector2(row.grid[0], row.grid[1])
+	for j in range(-ceili(row.reach[1] / step.y) * 2, ceili(row.reach[1] / step.y) * 2 + 1):
+		for i in range(-ceili(row.reach[0] / step.x) - 1, ceili(row.reach[0] / step.x) + 2):
+			var p := Vector2((i + 0.5 * absi(j % 2)) * step.x, j * 0.5 * step.y)
+			if Geometry2D.is_point_in_polygon(p, tips): light.bar(f * Transform3D(Basis(), Vector3(w[1] * 0.5 + p.x, row.middle + p.y, 0)), Vector3(row.point, row.point, 0.08), Color.WHITE, 0.0)
+
+
+## Round pillars along a wall, clad in drums with a joint between them. `out` is where their middles stand.
+func pillars(row: Dictionary, s: Shapes, _light: Shapes) -> void:
+	var w := wall(row)
+	var f: Transform3D = w[0]
+	for x in row.along:
+		var at: Vector3 = f * Vector3(x, 0, 0)
+		var line := PackedVector2Array([Vector2(row.radius + 0.05, 0.0), Vector2(row.radius + 0.05, 0.15)])
+		var y := 0.15
+		while y < row.high - 0.05:
+			var top := minf(y + row.get("drum", 1.4), row.high)
+			for p in [[row.radius, y], [row.radius, top - 0.02], [row.radius - 0.02, top - 0.015], [row.radius - 0.02, top]]: line.append(Vector2(p[0], p[1]))
+			y = top
+		s.turned(Transform3D(Basis(Vector3.RIGHT, -PI / 2), at), line, 20, tone(row, "tone", "cfc6c4", 0.45))
+		solid("%s %.1f" % [row.id, x], at, Vector3(row.radius * 1.6, row.high, row.radius * 1.6), f.basis.get_euler().y)
 
 
 ## A lit board on a wall: a picture made of its own name, for nobody's advertisement was copied.

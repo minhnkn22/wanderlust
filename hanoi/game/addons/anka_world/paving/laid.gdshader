@@ -26,6 +26,8 @@ uniform vec4 look[ROWS];
 uniform vec4 joint[ROWS];
 // Colour of the joint against the stone, and how much one stone differs from the next.
 uniform vec4 stone[ROWS];
+// Within how many metres of the road's edge stones of another size lie, and that size.
+uniform vec4 beside[ROWS];
 // Paint on top: its colour, and how much of it is left.
 uniform vec4 paint = vec4(0.0);
 // The town from above. Red: row of plain ground. Green: bearing of the nearest street, half a turn.
@@ -42,8 +44,14 @@ uniform vec4 town_near = vec4(-1.0, -1.0, 2.0, 2.0);
 // share of the ground, how dark its cracks are.
 uniform vec4 age[ROWS];
 // Grain as it was scanned: the strength (1 for the scan's own, 0 for colours from `low` to `high`), and what keeps the mean of either scan at the mean of
-// the two colours. A straight line from low to high in light had left a third of the grain.
+// the two colours. A straight line from low to high in light had left a third of the grain. Last: 1 for paving that covers pavements and paths too, -1 for these.
 uniform vec4 grain[ROWS];
+
+// A scan's own light as a share of its mean. The few brightest chips are held back: on a screen they become a sieve of white dots.
+float anka_grain(float light, float strong) {
+	float l = max(light * 2.0, 0.02);
+	return pow(l < 1.3 ? l : 1.3 + 0.55 * (1.0 - exp(-(l - 1.3) / 0.55)), 2.2 * strong);
+}
 // Grooves pressed into every paver: how many squares across, how wide a groove is in metres, how dark, and the share of pavers that have them.
 uniform vec4 pressed[ROWS];
 // How strongly the wide scan shows, dirt along the kerb, how dark tyres have made their tracks, share of stones that are broken.
@@ -97,7 +105,9 @@ void fragment() {
 	vec2 plan = texture(land, (loose - town.xy) / town.zw).rg * 255.0;
 	int own = marked ? int(mark.x + 0.5) - 1 : row;
 	vec4 coat = marked ? paints[int(mark.y + 0.5)] : paint;
-	int r = own >= 0 ? own : int(plan.x + 0.5);
+	int said = int(plan.x + 0.5);
+	if (own >= 0 && said < ROWS && grain[own].w < -0.5 && grain[said].w > 0.5) own = -1;
+	int r = own >= 0 ? own : said;
 	if (r > 254) {
 		float inner = min(lie.g * 6.4 - split.x, lie.b * 8.0 - split.y);
 		r = abs(inner) < 0.07 ? split_rows.z : inner < 0.0 ? split_rows.x : split_rows.y;
@@ -112,7 +122,7 @@ void fragment() {
 	float seen = min(length(fwidth(p)), 100.0);
 	if (!(seen >= 0.0)) seen = 100.0;
 	bool filled = fill.x > 0.0;
-	vec2 cell = vec2(0.0), in_ = vec2(0.0), size = joint[r].xy;
+	vec2 cell = vec2(0.0), in_ = vec2(0.0), size = lie.g * 6.4 < beside[r].x ? beside[r].yz : joint[r].xy;
 	vec4 dice = vec4(0.5);
 	bool stones = size.x > 0.0 && !filled;
 	if (stones) {
@@ -137,7 +147,7 @@ void fragment() {
 		// Light and dark chips keep their own hue. Smaller copies of a scan have lost the bright ones already, and with them the need to make up for these.
 		vec3 hue = colour / max(dot(colour, vec3(0.2126, 0.7152, 0.0722)), 1e-3) * dot(mean, vec3(0.2126, 0.7152, 0.0722));
 		float even = mix(mix(grain[r].y, grain[r].z, got.y), 1.0, smoothstep(0.004, 0.06, seen));
-		colour = mix(mean, hue, 0.6) * even * pow(max(light * 2.0, 0.02), 2.2 * grain[r].x);
+		colour = mix(mean, hue, 0.6) * even * anka_grain(light, grain[r].x) * mix(0.93, 1.07, anka_patch(at.xz, 1.3, 23u));
 	}
 	colour *= mix(1.0 - look[r].z, 1.0 + look[r].z, patch_);
 	float rough = mix(look[r].x, look[r].y, t);

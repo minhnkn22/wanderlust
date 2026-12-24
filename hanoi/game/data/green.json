@@ -134,7 +134,7 @@
   "coconut": {
    "form": "palm",
    "species": "Cocos nucifera (dừa)",
-   "from": "estimate",
+   "from": "estimate. Tone: masterisehomes.com, drone over the lagoon, where the palms are as dark as the other trees",
    "height": 7.5,
    "reach": 4.6,
    "lean": 0.1,
@@ -171,9 +171,9 @@
      7
     ],
     "tone": [
-     0.4,
-     0.46,
-     0.16
+     0.235,
+     0.315,
+     0.105
     ],
     "flip": [
      1,
@@ -199,9 +199,9 @@
     "hang": 0.75,
     "rib": 0.026,
     "rib_tone": [
-     0.58,
-     0.58,
-     0.3
+     0.42,
+     0.43,
+     0.2
     ],
     "collar": 0.8
    },
@@ -309,9 +309,9 @@
   "fan": {
    "form": "palm",
    "species": "Washingtonia, fan palm with a skirt of old leaves",
-   "from": "Newone - first blue VinFast VF 9 Plus 6 seats 03: heads 6.1 m up, 4.5 m across, 8 to 11 m apart along the avenue at the mall",
+   "from": "Newone - first blue VinFast VF 9 Plus 6 seats 03: heads 6.1 m up, 4.5 m across, 8 to 11 m apart along the avenue at the mall. Dark green, blades free over two thirds of their length: the crops of that photograph",
    "height": 6.2,
-   "reach": 2.35,
+   "reach": 2.4,
    "bark": "bark_palm",
    "bark_tone": [
     0.36,
@@ -341,9 +341,9 @@
      7
     ],
     "tone": [
-     0.25,
-     0.35,
-     0.14
+     0.17,
+     0.235,
+     0.1
     ],
     "flip": [
      1,
@@ -354,8 +354,8 @@
    },
    "fronds": {
     "kind": "fan",
-    "count": 44,
-    "length": 1.25,
+    "count": 38,
+    "length": 1.35,
     "angle": [
      86,
      -62
@@ -364,17 +364,17 @@
     "blade_length": 0.95,
     "spread": 300,
     "blades": 46,
-    "joined": 0.5,
-    "hang": 0.65,
+    "joined": 0.32,
+    "hang": 0.8,
     "cup": 0.2,
     "stalk": 0.1,
-    "blade": 0.03,
+    "blade": 0.026,
     "leaflet": 1,
     "tilt": 0.9,
     "rib_tone": [
-     0.45,
-     0.5,
-     0.22
+     0.36,
+     0.4,
+     0.16
     ]
    },
    "seeds": [
@@ -403,9 +403,9 @@
      5
     ],
     "tone": [
-     0.27,
-     0.4,
-     0.13
+     0.21,
+     0.32,
+     0.11
     ],
     "flip": [
      1,
@@ -423,7 +423,8 @@
    "bark": "bark_smooth",
    "seeds": [
     1,
-    2
+    2,
+    3
    ]
   },
   "hedge": {
@@ -829,6 +830,43 @@
     7,
     8
    ]
+  },
+  "shrub": {
+   "form": "bush",
+   "species": "loose shrub (bỏng nổ, hoa giấy and the like)",
+   "from": "estimate",
+   "height": 1.7,
+   "reach": 0.95,
+   "bole": 0.03,
+   "twig": 0.42,
+   "twigs": 330,
+   "thin": 5,
+   "leaf": {
+    "scan": "LeafSet022",
+    "use": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "tone": [
+     0.25,
+     0.36,
+     0.13
+    ]
+   },
+   "twigs_like": {
+    "leaves": 40,
+    "leaf": 0.2,
+    "width": 0.7,
+    "forks": 5
+   },
+   "bark": "bark_smooth",
+   "seeds": [
+    3,
+    4,
+    5
+   ]
   }
  },
  "rules": {
@@ -855,8 +893,8 @@
     1.15
    ],
    "ball": [
-    0.7,
-    1.2
+    0.55,
+    1.35
    ],
    "shade": [
     0.72,
@@ -873,6 +911,10 @@
    "lane": [
     0.75,
     1.15
+   ],
+   "shrub": [
+    0.55,
+    1.3
    ]
   },
   "campus": {
@@ -1005,7 +1047,17 @@
    "least": 3.0,
    "inside": 0.55,
    "every": 46.0,
-   "run": 42.0
+   "run": 42.0,
+   "none": {
+    "spots": [
+     [
+      1190,
+      108,
+      115
+     ]
+    ],
+    "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02, 03: grass and single round bushes between the carriageways at the mall"
+   }
   },
   "bare": {
    "spots": [
@@ -1028,9 +1080,14 @@
      -406.8,
      783.0,
      45
+    ],
+    [
+     -545,
+     650,
+     12
     ]
    ],
-   "from": "masterisehomes.com DJI_0095 (drone): the roundabout by VinUni is lawn round a sign, without trees. By TechnoPark: open view to the tower S2.18 on lightaz.com's picture from the avenue. VinUni's gate, fountain and colonnades: masterisehomes.com, drone"
+   "from": "masterisehomes.com DJI_0095 (drone): the roundabout by VinUni is lawn round a sign, without trees. By TechnoPark: open view to the tower S2.18 on lightaz.com's picture from the avenue. VinUni's gate, fountain and colonnades: masterisehomes.com, drone. The strip between the carriageways before TechnoPark: the same picture looks over it without a tree"
   },
   "small": {
    "spots": [
@@ -1042,12 +1099,12 @@
    ],
    "kind": "mantaly",
    "size": [
-    0.5,
-    0.68
+    0.42,
+    0.58
    ],
    "gap": 13.0,
-   "from": "lightaz.com, TechnoPark from the avenue: low, thin trees some 13 m apart before the tower, on its side of the avenue",
-   "kerb": 2.3
+   "from": "lightaz.com, TechnoPark from the avenue: low, thin trees some 13 m apart before the tower, on its side of the avenue. By their height in the solved picture they stand some 27 m from the photographer, 15 m behind the kerb",
+   "kerb": 15.0
   },
   "paved": {
    "names": [
@@ -1061,6 +1118,59 @@
    "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02, 03: slabs from the mall to the kerb, no lawn. lightaz.com for TechnoPark",
    "areas": [
     "VinBus Depot"
+   ],
+   "laid": [
+    {
+     "row": "slabs",
+     "along": 29.74,
+     "ring": [
+      [
+       1113,
+       60.5
+      ],
+      [
+       1166,
+       96
+      ],
+      [
+       1198,
+       90
+      ],
+      [
+       1232,
+       128
+      ],
+      [
+       1246,
+       148
+      ],
+      [
+       1262,
+       140
+      ],
+      [
+       1262,
+       120
+      ],
+      [
+       1236,
+       76
+      ],
+      [
+       1172,
+       40
+      ],
+      [
+       1150,
+       43
+      ],
+      [
+       1138,
+       34
+      ]
+     ],
+     "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02 and 03. How far beyond the picture: up to the ends of the bay"
+    }
    ]
   },
   "beds": {
@@ -1073,32 +1183,73 @@
       {
        "off": 0.42,
        "plants": [
+        "bloom",
+        "bloom_white",
+        "bloom",
+        "bed",
+        "bloom_white"
+       ]
+      },
+      {
+       "off": 0.86,
+       "plants": [
+        "bed",
+        "bloom",
+        "bloom_white",
+        "bloom"
+       ]
+      },
+      {
+       "off": 1.4,
+       "plants": [
         "hedge"
-       ]
-      },
-      {
-       "off": 0.98,
-       "plants": [
-        "bloom",
-        "bloom",
-        "bed",
-        "bloom_white",
-        "bed"
-       ]
-      },
-      {
-       "off": 1.42,
-       "plants": [
-        "bed",
-        "bloom_white",
-        "bloom",
-        "bed"
        ]
       }
      ]
     }
    ],
    "from": "lightaz.com, TechnoPark from the avenue: clipped hedge on the kerb, red and white flowers behind it, along the whole front. 1.7 m deep by eye"
-  }
+  },
+  "shops": {
+   "styles": [
+    "shophouse"
+   ],
+   "metres": 14.0,
+   "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02, 03, 04 (27 March 2023): slabs from the shops of the row opposite the mall to the kerb, with palms, lamps, parasols and cars on them and no lawn"
+  },
+  "bushes": {
+   "park": {
+    "ball": 2,
+    "shrub": 3,
+    "bloom": 1.2,
+    "bloom_white": 0.6
+   },
+   "median": {
+    "ball": 3,
+    "shrub": 1
+   },
+   "clump": [
+    11.0,
+    0.55
+   ],
+   "from": "estimate: they stand in groups of a few kinds, with open lawn between"
+  },
+  "rows": [
+   {
+    "kind": "fan",
+    "every": 8.5,
+    "line": [
+     [
+      1191.0,
+      80.5
+     ],
+     [
+      1143.0,
+      53.0
+     ]
+    ],
+    "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02 and 04: the nearest palm by its solved bearing and height, the others in line behind it, 2.4 m from the kerb"
+   }
+  ]
  }
 }

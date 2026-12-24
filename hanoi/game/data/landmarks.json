@@ -406,31 +406,31 @@
     1229.8,
     82.0
    ],
-   "wide": 0.2,
-   "deep": 0.5,
+   "wide": 0.16,
+   "deep": 0.42,
    "tone": "d3d5d6",
    "rough": 0.5,
    "low": [
     [
-     0.5,
+     1.425,
      8.2
     ],
     [
-     73,
+     73.575,
      8.2
     ]
    ],
    "top": [
     [
-     0.5,
+     1.425,
      20.6
     ],
     [
-     73,
+     73.575,
      20.6
     ]
    ],
-   "source": "Newone - first blue VinFast VF 9 Plus 6 seats 02 and 04, cameras solved: a fin every 1.85 m from a band 8.2 m up, tops that climb 0.4 m a metre. Beyond 24 m from the corner continued as a guess"
+   "source": "Newone - first blue VinFast VF 9 Plus 6 seats 02 and 04, cameras solved: white fins half way between the yellow ones, every 1.85 m, from the band to the top"
   },
   {
    "id": "mall band",
@@ -443,11 +443,146 @@
     1229.8,
     82.0
    ],
-   "at": 7.75,
+   "at": 7.82,
    "deep": 1.5,
-   "thick": 1.1,
-   "tone": "c3c4c2",
+   "thick": 0.76,
+   "tone": "a4a5a3",
    "source": "Newone - first blue VinFast VF 9 Plus 6 seats 02 and 04, cameras solved: a fin every 1.85 m from a band 8.2 m up, tops that climb 0.4 m a metre. Beyond 24 m from the corner continued as a guess"
+  },
+  {
+   "id": "mall poster 0",
+   "make": "screen",
+   "from": [
+    1161.3,
+    46.3
+   ],
+   "to": [
+    1163.6,
+    45.75
+   ],
+   "out": -1.97,
+   "low": 0.5,
+   "high": 4.3,
+   "colours": [
+    "a8503c",
+    "c27a58"
+   ],
+   "bright": 0.9,
+   "tone": "25282a",
+   "source": "Newone - first blue VinFast VF 9 Plus 6 seats 02: two tall pictures on terracotta behind the glass beside the corner. Colour alone, no picture was copied"
+  },
+  {
+   "id": "mall poster 1",
+   "make": "screen",
+   "from": [
+    1158.6,
+    46.97
+   ],
+   "to": [
+    1160.9,
+    46.4
+   ],
+   "out": -1.97,
+   "low": 0.5,
+   "high": 4.3,
+   "colours": [
+    "9a4636",
+    "b86a4e"
+   ],
+   "bright": 0.9,
+   "tone": "25282a",
+   "source": "Newone - first blue VinFast VF 9 Plus 6 seats 02: two tall pictures on terracotta behind the glass beside the corner. Colour alone, no picture was copied"
+  },
+  {
+   "id": "mall canopy west",
+   "make": "canopy",
+   "from": [
+    1118.98,
+    19.76
+   ],
+   "to": [
+    1150.7,
+    48.9
+   ],
+   "at": 8.05,
+   "deep": 1.6,
+   "thick": 0.16,
+   "ribs": 1.75,
+   "tone": "a9b2ad",
+   "rib": "9aa19f",
+   "rough": 0.35,
+   "seen": 500,
+   "source": "Newone - first blue VinFast VF 9 Plus 6 seats 02 and 04, cameras solved: a thin roof under the folds with a rib at each fold, edge at 8.2 m"
+  },
+  {
+   "id": "mall canopy corner",
+   "make": "canopy",
+   "from": [
+    1150.7,
+    48.9
+   ],
+   "to": [
+    1165.59,
+    45.26
+   ],
+   "at": 8.05,
+   "deep": 1.6,
+   "thick": 0.16,
+   "ribs": 1.75,
+   "tone": "a9b2ad",
+   "rib": "9aa19f",
+   "rough": 0.35,
+   "seen": 500,
+   "source": "Newone - first blue VinFast VF 9 Plus 6 seats 02 and 04, cameras solved: a thin roof under the folds with a rib at each fold, edge at 8.2 m"
+  },
+  {
+   "id": "mall pillars wing",
+   "make": "pillars",
+   "from": [
+    1165.59,
+    45.26
+   ],
+   "to": [
+    1229.8,
+    82.0
+   ],
+   "out": -1.35,
+   "along": [
+    4.9,
+    13.9,
+    22.9,
+    31.9,
+    40.9,
+    49.9,
+    58.9,
+    67.9
+   ],
+   "radius": 0.38,
+   "high": 7.1,
+   "tone": "cdc3c1",
+   "seen": 400,
+   "source": "Newone - first blue VinFast VF 9 Plus 6 seats 02 and 04, cameras solved: round pillars clad in pale drums, the first two at 5 and 14 m from the corner, 0.75 m thick. The others in the same step: a guess"
+  },
+  {
+   "id": "mall pillars corner",
+   "make": "pillars",
+   "from": [
+    1150.7,
+    48.9
+   ],
+   "to": [
+    1165.59,
+    45.26
+   ],
+   "out": -1.35,
+   "along": [
+    1.4
+   ],
+   "radius": 0.38,
+   "high": 7.1,
+   "tone": "cdc3c1",
+   "seen": 400,
+   "source": "Newone - first blue VinFast VF 9 Plus 6 seats 02 and 04, cameras solved"
   },
   {
    "id": "mall screen",
@@ -915,6 +1050,64 @@
    ],
    "seen": 400,
    "source": "Newone - first blue VinFast VF 9 Plus 6 seats 02, 03, 04 (27 March 2023), three cameras: 1150, 80 within 4 m, top at 5.1 m. Blue over white, a charging sign below. Letters after the picture"
+  },
+  {
+   "id": "techno star lake",
+   "make": "star",
+   "show": "holiday",
+   "from": [
+    -654.3,
+    589.8
+   ],
+   "to": [
+    -620.1,
+    612.1
+   ],
+   "out": 0.35,
+   "middle": 95.0,
+   "reach": [
+    17.0,
+    45.0
+   ],
+   "grid": [
+    2.9,
+    3.8
+   ],
+   "point": 0.75,
+   "light": "ffd000",
+   "bright": 14.0,
+   "light_off": "40444a",
+   "seen": 3000,
+   "source": "lightaz.com, TechnoPark across the lake, camera solved (research/cameras.json, lake-night): star about 85 m high, its middle about 95 m up, as wide as four fifths of the face"
+  },
+  {
+   "id": "techno star avenue",
+   "make": "star",
+   "show": "holiday",
+   "from": [
+    -618.8,
+    644.4
+   ],
+   "to": [
+    -591.7,
+    660.9
+   ],
+   "out": 0.35,
+   "middle": 95.0,
+   "reach": [
+    14.0,
+    45.0
+   ],
+   "grid": [
+    2.9,
+    3.8
+   ],
+   "point": 0.75,
+   "light": "ffd000",
+   "bright": 14.0,
+   "light_off": "40444a",
+   "seen": 3000,
+   "source": "as the star towards the lake: a guess for this face"
   }
  ]
 }

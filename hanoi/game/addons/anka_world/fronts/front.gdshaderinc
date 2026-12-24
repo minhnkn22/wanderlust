@@ -12,6 +12,8 @@ uniform vec4 anka_front_skins[12];
 // The scan's mean, so that paint keeps its measured colour, and the layer it lies in, -1 for none.
 uniform vec4 anka_front_means[12];
 // Beyond this distance, across the ground, a strip is one quad.
+// Metres to which cells throw shadows one by one.
+uniform float anka_front_shade = 1e9;
 uniform float anka_front_near = 110.0;
 // Light on a level surface outside, in display units, and what a lamp makes of a white wall inside.
 uniform vec3 anka_front_outside = vec3(1.0);
@@ -146,6 +148,38 @@ float anka_front_age(inout vec3 color, vec2 p, vec2 size, vec4 hole, bool open, 
 	return anka_wall_age(color, clamp(streak * much, 0.0, 1.5), min(splash * much * 1.3, 1.8), min(joint * 0.6 * anka_front_weather, 1.0));
 }
 
+// What a mason cut or cast into a wall: grooves between courses, flutes up a pilaster, a panel of lattice under a window. `p` is where in its cell of
+// `size`, `hole` the opening as left, sill, right, top, `cut` metres between grooves across and up the wall, `panel` how high the lattice is under it, and over it.
+void anka_worked(inout vec3 color, inout vec2 tilt, vec2 p, vec2 size, vec4 hole, vec2 cut, vec2 panel, float pixel) {
+	if (cut.x > 0.0) {
+		float y = mod(p.y, cut.x);
+		color *= 1.0 - 0.62 * anka_wall_line(min(y, cut.x - y), 0.035, pixel);
+		// The arris under each groove catches the sky.
+		tilt.y += (smoothstep(0.05, 0.02, cut.x - y) - smoothstep(0.05, 0.02, y)) * smoothstep(0.03, 0.01, pixel);
+	}
+	if (cut.y > 0.0) {
+		float many = max(floor((size.x - 0.1) / cut.y), 1.0), wide = many * cut.y, x = p.x - (size.x - wide) * 0.5;
+		if (x > -0.03 && x < wide + 0.03 && p.y > 0.12 && p.y < size.y - 0.16) {
+			float f = fract(x / cut.y) * cut.y;
+			color *= 1.0 - 0.5 * anka_wall_line(min(f, cut.y - f), 0.035, pixel);
+		}
+	}
+	if (panel.x > 0.0 || panel.y > 0.0) {
+		vec2 lo = vec2(hole.x, panel.x > 0.0 ? hole.y - 0.08 - panel.x : hole.w + 0.1), hi = vec2(hole.z, lo.y + max(panel.x, panel.y));
+		vec2 in_ = min(p - lo, hi - p);
+		float edge = min(in_.x, in_.y);
+		if (edge > -0.04) {
+			color *= 1.0 - 0.45 * anka_wall_line(abs(edge), 0.03, pixel);
+			if (edge > 0.09) {
+				vec2 q = (p - lo) * mat2(vec2(0.7071, 0.7071), vec2(-0.7071, 0.7071)) / 0.13;
+				vec2 bar = smoothstep(vec2(0.30), vec2(0.42), abs(fract(q) - 0.5));
+				float web = mix(max(bar.x, bar.y), 0.5, smoothstep(0.02, 0.06, pixel));
+				color *= mix(0.52, 1.0, web);
+			} else if (edge > 0.0) color *= 1.0 - 0.35 * anka_wall_line(abs(edge - 0.09), 0.02, pixel);
+		}
+	}
+}
+
 // The other side of the street in a pane: the sky alone is not what a shop window shows. x: metres to the houses across, 0 for none, y: how high they are.
 uniform vec2 anka_front_across = vec2(0.0);
 uniform vec3 anka_front_across_tone = vec3(0.4, 0.36, 0.3);
@@ -163,6 +197,25 @@ uniform int anka_front_eats = 0;
 
 // Plain enough for tools/finish to work out as well, which sets tables before the shop that sells coffee.
 int anka_row(float seed) { return int(fract(seed * 3.0) * anka_front_word_rows * 0.9999); }
+const vec3 LAMPS[3] = { vec3(1.0, 0.72, 0.42), vec3(1.0, 0.86, 0.68), vec3(0.86, 0.95, 1.0) };
+// How warm the lamps of each trade are: 1 as in a bakery, 0 as in a pharmacy.
+uniform float anka_front_warm[16];
+
+// The colour and strength of the lamps in a shop. `trade` below zero: anything.
+vec3 anka_shop_lamp(int trade, float seed) {
+	float dice = anka_dice(vec2(seed * 613.0, seed * 271.0 + 18.0));
+	float warm = clamp((trade >= 0 ? anka_front_warm[min(trade, 15)] : 0.5) + (dice - 0.5) * 0.35, 0.0, 1.0);
+	return mix(LAMPS[2], LAMPS[0], warm) * mix(0.65, 1.15, fract(dice * 7.0));
+}
+
+// Two rows of lamps under the ceiling, the second one weaker: bright in the middle, dim in corners and along the back.
+float anka_shop_fall(vec3 at, vec3 size) {
+	vec3 a = at - vec3(size.x * 0.5, size.y * 0.93, size.z * 0.2), b = at - vec3(size.x * 0.5, size.y * 0.93, size.z * 0.6);
+	a.x *= 0.7;
+	b.x *= 0.7;
+	return 0.16 + 1.5 / (1.0 + 0.42 * dot(a, a)) + 0.75 / (1.0 + 0.42 * dot(b, b));
+}
+
 
 // What a pane mirrors of the street, and how much of the sky it hides. `d` looks into the wall, `m` metres along the wall and over the ground.
 vec4 anka_across(vec3 d, vec2 m, float seed) {
@@ -243,7 +296,60 @@ void anka_bills(inout vec3 color, vec2 along, float high, float pixel) {
 	}
 }
 
-const vec3 LAMPS[3] = { vec3(1.0, 0.72, 0.42), vec3(1.0, 0.86, 0.68), vec3(0.86, 0.95, 1.0) };
+
+// Off for places that were judged without: how much of the sky a room gets through its own window, 1 as it is. Rooms fell off to black a step behind the glass.
+uniform float anka_front_daylight = 0.0;
+// Shares of rooms with a warm, a neutral and a cold lamp, and the share of floors of a large building where nobody is in at night.
+uniform vec3 anka_front_tones = vec3(0.5, 0.36, 0.14);
+uniform float anka_front_floors = 0.0;
+uniform float anka_front_homes = 1.0;
+// 1: windows keep their light where a pixel holds a good part of one, and turn into the mean of a wall past that.
+uniform float anka_front_afar = 0.0;
+// 1 at night: what lamps in a street throw back does not reach roofs, and hardly the storeys high above it. 0 lights a tower alike from foot to top.
+uniform float anka_front_dusk = 0.0;
+
+float anka_dusk(float up, float high) {
+	return mix(1.0, (0.22 + 0.78 * exp(-max(high - 9.0, 0.0) / 16.0)) * mix(1.0, 0.4, clamp(up, 0.0, 1.0)), anka_front_dusk);
+}
+
+// What a pane lets through. Its colour is that of its mirror and its edge: looked through once, clear glass takes a tenth and hardly tints.
+vec3 anka_through(vec4 tint) {
+	float most = max(max(tint.r, tint.g), max(tint.b, 1e-3));
+	return mix(tint.rgb, mix(vec3(1.0), tint.rgb / most, 0.35) * pow(most, 0.35), anka_front_afar) * (1.0 - tint.a);
+}
+
+// What a window of `size.x` by `size.y` lets in, `z` metres behind it, as a share of the light outside: the part of the room's view that is sky, and what the
+// walls throw back.
+float anka_day_in(vec2 size, float z) {
+	float a = size.x * size.y * 0.5;
+	return 0.30 * a / (a + PI * z * z) + 0.028;
+}
+
+// Some floors are dark from end to end: an office after hours, flats not yet let. Told by height and by some forty metres of wall.
+float anka_floor_in(vec2 along) {
+	if (anka_front_floors <= 0.0) return 1.0;
+	float d = anka_dice(vec2(floor(along.y / 3.3) * 1.7 + 0.3, floor(along.x / 41.0) * 3.1));
+	return d < anka_front_floors ? 0.12 : (1.0 - 0.12 * anka_front_floors) / (1.0 - anka_front_floors);
+}
+
+// A lamp at home. Bright ones lose their colour in a picture, and those of whoever wants more light than one bulb need a deeper one to be seen as warm.
+vec3 anka_home_tone(int k) {
+	return k == 2 ? LAMPS[2] : mix(LAMPS[k], pow(LAMPS[k], vec3(1.7)), anka_front_afar);
+}
+
+// The lamp of a room, by the same dice as the room itself.
+vec3 anka_room_lamp(float seed) {
+	vec2 id = vec2(seed * 917.0, seed * 331.0 + 3.0);
+	float c = anka_dice(id + 9.7), e = anka_dice(id + 17.3);
+	return anka_home_tone(e < anka_front_tones.x ? 0 : (e < anka_front_tones.x + anka_front_tones.y ? 1 : 2)) * (anka_front_lamp * anka_front_homes * (0.45 + 0.9 * c));
+}
+
+// How bright a cell of `size` with that much glass looks by night from so far that its room is not seen: a pixel wide, metres.
+vec3 anka_cell_glow(vec2 size, float glass, float seed, float share, float pixel) {
+	float on = step(anka_dice(vec2(seed * 917.0, seed * 331.0 + 3.0)), share);
+	vec3 mean = (anka_home_tone(0) * anka_front_tones.x + anka_home_tone(1) * anka_front_tones.y + anka_home_tone(2) * anka_front_tones.z) * anka_front_lamp * anka_front_homes * 0.9 * share;
+	return mix(anka_room_lamp(seed) * on, mean, smoothstep(0.9, 2.2, pixel / max(min(size.x, size.y), 0.5))) * glass * 0.42;
+}
 
 // The room behind the glass at `p`, looking along `d` (z into the wall), in a box `w` by `h` by `deep`.
 // `night` returns the light of its lamps through the curtain, so that a window glows by what is in it.
@@ -260,7 +366,7 @@ vec3 anka_room(vec2 p, vec3 d, vec3 size, float seed, float share) {
 	vec3 cloth = mix(vec3(0.62, 0.59, 0.53), mix(vec3(0.42, 0.40, 0.38), vec3(0.55, 0.45, 0.33), step(0.5, c)), step(0.55, e)) * fold;
 	float drawn = step(open, across) * step(q.y, size.y - 0.1);
 	// Half the homes burn warm lamps, one in seven cold ones.
-	vec3 lamp = LAMPS[e < 0.5 ? 0 : (e < 0.86 ? 1 : 2)] * (anka_front_lamp * (0.45 + 0.9 * c));
+	vec3 lamp = anka_room_lamp(seed);
 	// Walls, floor and ceiling by the first plane that the ray meets.
 	float tx = abs(d.x) < 1e-4 ? 1e4 : ((d.x > 0.0 ? size.x : 0.0) - p.x) / d.x;
 	float ty = abs(d.y) < 1e-4 ? 1e4 : ((d.y > 0.0 ? size.y : 0.0) - p.y) / d.y, tz = size.z / d.z;
@@ -286,7 +392,7 @@ vec3 anka_room(vec2 p, vec3 d, vec3 size, float seed, float share) {
 	color = mix(color, vec3(0.20, 0.17, 0.15) + 0.18 * vec3(e, b, a), bulk);
 	float into = mix(at.z, f.z, bulk) / size.z;
 	// Daylight falls off into the room, lamps shine from the ceiling.
-	vec3 day = anka_front_outside * (0.16 * exp(-2.2 * into) + 0.015);
+	vec3 day = anka_front_outside * mix(0.16 * exp(-2.2 * into) + 0.015, anka_day_in(size.xy, into * size.z), anka_front_daylight);
 	vec3 night = on ? lamp * (0.65 + 0.35 * at.y / size.y) : vec3(0.0);
 	vec3 seen = color * (day + night);
 	if (on && t == ty && d.y > 0.0 && length((at.xz - size.xz * 0.5)) < 0.22) seen = lamp * 6.0;
@@ -325,7 +431,8 @@ vec3 anka_shop(vec2 p, vec3 d, vec3 size, float seed, float share, float shelves
 		kind = said >= 0 ? float(said) : floor(anka_dice(id + 31.0) * anka_front_goods_kinds * 0.9999);
 		// A wall that one looks along is squeezed one way only. Halfway between both keeps goods readable, and calm.
 		float level = log2(max(pixel * sqrt(d.z), 1e-5) * 320.0), aside = log2(max(pixel * d.z / sqrt(max(abs(d.x), 0.02)), 1e-5) * 320.0);
-		vec3 light = anka_front_outside * (0.15 * exp(-0.35 * at.z) + 0.10) + (on ? LAMPS[1 + int(b * 1.999)] * anka_front_lamp * 1.5 : vec3(0.0));
+		vec3 light = anka_front_outside * mix(0.15 * exp(-0.35 * at.z) + 0.10, anka_day_in(size.xy * 1.4, at.z) + 0.085, anka_front_daylight) + (on ? anka_shop_lamp(int(kind), seed) * anka_front_lamp * anka_shop_fall(at, size) : vec3(0.0));
+		vec3 lamp_ = on ? anka_shop_lamp(int(kind), seed) * anka_front_lamp : vec3(0.0);
 		// What stands at the front, with a way in beside it.
 		float slots = max(floor(size.x / 1.5), 1.0), ts = 0.45 / d.z;
 		vec3 g = vec3(p, 0.0) + d * ts;
@@ -334,7 +441,7 @@ vec3 anka_shop(vec2 p, vec3 d, vec3 size, float seed, float share, float shelves
 			vec2 uv = vec2((inside - 0.5) * size.x / slots / 1.6 + 0.5, 1.0 - g.y / 1.2);
 			if (anka_dice(id + slot) < 0.5) uv.x = 1.0 - uv.x;
 			vec4 one = uv.x > 0.0 && uv.x < 1.0 ? textureLod(anka_front_stands, vec3(uv, kind), max(level, 0.0)) : vec4(0.0);
-			if (one.a > 0.45) return one.rgb * (anka_front_outside * 0.30 + (on ? LAMPS[1] * anka_front_lamp * 1.3 : vec3(0.0)));
+			if (one.a > 0.45) return one.rgb * (anka_front_outside * 0.30 + lamp_ * anka_shop_fall(g, size) * 0.8);
 		}
 		if (((anka_front_eats >> int(kind)) & 1) == 1) {
 			// Tops of tables and seats, seen from above. Nobody sees their legs from the street.
@@ -368,7 +475,18 @@ vec3 anka_shop(vec2 p, vec3 d, vec3 size, float seed, float share, float shelves
 			float x = t == tz ? at.x : at.z;
 			return textureLod(anka_front_goods, vec3(fract(x / 2.4 + b * 3.0), 1.0 - at.y / 2.4, kind), max((t == tz ? level : aside) + 0.7, 0.0)).rgb * light;
 		}
-		if (t != ty) return mix(vec3(0.62, 0.60, 0.56), tint, 0.3) * light;
+		if (t == ty && d.y > 0.0) return vec3(0.55) * light + lamp_ * 2.2 * step(abs(at.x - size.x * 0.5), 0.09) * step(0.35, fract(at.z / 1.5));
+		if (t != ty) {
+			// Over the shelves: boxes that found no other place, a band in the shop's colour, and paint that gets darker towards the ceiling and the corners.
+			float x = t == tz ? at.x : at.z, box = floor(x / 0.42 + b * 5.0), tall = 2.36 + 0.36 * anka_dice(vec2(box, 71.0) + id);
+			if (at.y < tall && anka_dice(vec2(box, 73.0) + id) < 0.62) {
+				float edge = min(fract(x / 0.42 + b * 5.0), (tall - at.y) / 0.42);
+				return mix(vec3(0.42, 0.31, 0.19), vec3(anka_dice(vec2(box, 1.0) + id), 0.36, 0.34), 0.35) * mix(0.55, 1.0, smoothstep(0.0, 0.07, edge)) * light * 0.8;
+			}
+			vec3 paint = at.y > 2.86 && at.y < 3.08 ? mix(tint, vec3(anka_dice(id + 41.0), anka_dice(id + 42.0), anka_dice(id + 43.0)), 0.6) * 0.7 : mix(vec3(0.62, 0.60, 0.56), tint, 0.3);
+			paint *= at.y < 2.86 ? 0.7 + 0.3 * smoothstep(2.36, 2.7, at.y) : 1.0;
+			return paint * mix(0.62, 1.0, smoothstep(0.0, 0.9, size.y - at.y)) * mix(0.7, 1.0, smoothstep(0.0, 0.6, t == tz ? min(at.x, size.x - at.x) : size.z - at.z)) * light;
+		}
 		if (d.y < 0.0) return mix(vec3(0.42, 0.40, 0.37), vec3(0.26, 0.17, 0.10), step(0.6, b)) * (0.8 + 0.2 * step(0.02, min(fract(at.x / 0.4), fract(at.z / 0.4)))) * light;
 	}
 	// Two rows of something waist high: tables, racks, people's heads would be higher.

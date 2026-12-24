@@ -1,7 +1,7 @@
 """Adds buildings that the open map lacks: python3 tools/plots.py, from hanoi/
 
 Reads sources/ocean-park/plots.json (rows of houses read off a layout drawing) and sites.json (towers under construction, and roofs on posts that
-are no buildings) and outlines.json (outlines that a photograph corrects) and writes build/ocean-park, a copy of the sources with those
+are no buildings) and outlines.json (outlines, lines and areas of asphalt that a photograph corrects) and writes build/ocean-park, a copy of the sources with those
 rows in map.osm and in changes.json instead of the fragments there. tools/town.sh builds from it. The open map itself stays as it came.
 """
 import json
@@ -54,6 +54,9 @@ def main():
         old = row["instead_of"]
         add(83 * 10**14 + k, row["ring"], {a: b for a, b in {**town.tags[old], **changes.get("tags", {}).get(old, {})}.items() if a != "osm"})
         gone.add(old)
+    more = json.loads((FROM / "outlines.json").read_text())
+    for k, row in enumerate(more["areas"]): add(84 * 10**14 + k, row["ring"], {**row["tags"], "name": row["name"]})
+    changes["lines"] = {row["way"]: [[round(plane.lon + x / plane.east, 8), round(plane.lat - z / plane.north, 8)] for x, z in row["line"]] for row in more["lines"]}
     changes["remove"] = sorted(set(changes.get("remove", [])) | gone)
     changes["tags"] = {k: v for k, v in changes.get("tags", {}).items() if k not in gone}
     # Nodes come before ways in such a file.

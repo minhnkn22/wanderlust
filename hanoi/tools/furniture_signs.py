@@ -36,6 +36,8 @@ class Sheet:
         for name, im, x, y in spots:
             page.paste(im, (x, y))
             self.rows[name] = [x / WIDE, y / deep, im.size[0] / WIDE, im.size[1] / deep]
+        # Drawn twice as large as it is kept: 2 cm of a street sign are still two dots, and the page takes 12 MB in place of 49.
+        page = page.resize((WIDE // 2, deep // 2), Image.LANCZOS)
         return np.asarray(page).astype(np.float32) / 255, self.rows
 
 

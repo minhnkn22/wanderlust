@@ -59,6 +59,9 @@ func _settle() -> void:
 
 func lit(_sun: float) -> void:
 	beach.set_shader_parameter("sun", _main.rig.sun_direction)
+	# The wind drops in the evening, and the lakes draw the towers out into long lights.
+	var calm: float = lerpf(1.0, surfaces.evening.wind, smoothstep(0.0, -0.12, _sun))
+	for key in surfaces.water: if lakes.materials.has(key): lakes.materials[key].set_shader_parameter("wind", surfaces.water[key].wind * calm)
 
 
 ## Stripes at the crossings that the map names, as pieces laid a centimetre over the road.
@@ -107,7 +110,9 @@ func pieces(rows: Array, finish: String) -> void:
 func around(main, finish: Node3D) -> void:
 	var look := ShaderMaterial.new()
 	look.shader = preload("delta.gdshader")
-	for pair in [["land", "land"], ["near_", "near"]]: look.set_shader_parameter(pair[0], Paving.map(FINISH + pair[1] + ".bin"))
+	# The same two pictures that the streets are paved by, not a second copy: 30 MB.
+	var paved: ShaderMaterial = paving.materials()[0]
+	for key in ["land", "near_"]: look.set_shader_parameter(key, paved.get_shader_parameter(key))
 	var town: Array = finish.book.maps.town
 	look.set_shader_parameter("town", Vector4(town[0], town[1], town[2], town[3]))
 	var tones := PackedVector3Array()

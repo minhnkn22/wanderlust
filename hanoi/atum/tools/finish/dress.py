@@ -527,6 +527,7 @@ class Dress:
     def openings(self):
         """What the ground floor of every front has: shops with what they sell, doors and windows. Out of what tools/fronts has just baked."""
         index, walls = json.loads((self.out / "fronts/index.json").read_text()), self.how["walls"]
+        L = self.land
         r = np.fromfile(self.out / "fronts/records.bin", "<f4").reshape(-1, index["fields"])
         r = np.concatenate([r[s["strips"][0]:sum(s["strips"])] for s in index["sections"]])
         r = r[r[:, 7] < self.land.base(r[:, 3], r[:, 11]) + 0.6]
@@ -539,6 +540,14 @@ class Dress:
             sign = signs[min(int(one[19] * 3 % 1 * len(signs) * 0.9999), len(signs) - 1)] if signs and kind.get("room", 4.5) > 7 else None
             a = np.array([one[3], one[11]], float)
             cell = (a, a + np.array([one[0], one[8]], float) * one[16], kind.get("left", 0), kind.get("right", 0), kind.get("sill", 0) + kind.get("door_sill", 0), sign.get("trade", "") if isinstance(sign, dict) else "" if sign else None)
+            if kind.get("room", 4.5) > 7 and kind.get("back", "glass") in ("glass", "shutter"):
+                # What its lamps throw on the pavement at night: spill.gdshader.
+                way = (cell[1] - a) / one[16]
+                out = np.array([-way[1], way[0]])
+                if L.at(*((a + cell[1]) / 2 + out * 0.6)) == CODE["house"]: out = -out
+                p = a + way * (cell[2] + one[16] - cell[3]) / 2 + out * 0.03
+                if L.at(*(p + out)) not in (CODE["house"], CODE["water"], 0):
+                    self.things.setdefault("spill", []).append([round(float(v), 3) for v in (p[0], L.height(*(p + out * 0.6)), p[1], math.atan2(out[0], out[1]), 1, one[16] - cell[2] - cell[3], 1, 3.2)] + [round(float(one[19]), 4), int(one[12]), int(one[13]), int(kind.get("back", "glass") == "glass")])
             for k in {tuple(np.floor(p / 8).astype(int)) for p in cell[:2]}: self.near_cells.setdefault(k, []).append(len(self.cells))
             self.cells.append(cell)
 
@@ -674,6 +683,28 @@ class Dress:
                 spot = p[far[0]] - out * 0.35
                 if self.clear(*spot, 1.6): self.put("gate", spot, math.atan2(out[0], out[1]), 1.6)
 
+    def cars(self):
+        """Cars on the paving before houses, along the wall in rows so many metres out, where a cart and two people still pass."""
+        L, how = self.land, self.how["things"].get("car")
+        if not how: return
+        for house in L.houses:
+            for f in house["fronts"]:
+                a, b = np.array(f[:2]), np.array(f[2:4])
+                long = np.hypot(*(b - a))
+                if long < how.get("least", 7.0): continue
+                along = (b - a) / long
+                out = np.array([-along[1], along[0]])
+                if L.at(*((a + b) / 2 + out * 0.7)) == CODE["house"]: out = -out
+                for s in np.arange(3.2 + self.dice.uniform(0, 3), long - 3, how.get("step", 6.1)):
+                    for off in how["off"]:
+                        p = a + along * s + out * off
+                        spots = np.array([p + along * u + out * v for u in np.linspace(-3, 3, 7) for v in (-1.9, -1, 0, 1, 1.9)])
+                        if self.dice.random() > how["share"] or not np.isin(L.at(spots[:, 0], spots[:, 1]), [CODE[k] for k in ("pavement", "path", "ground")]).all(): continue
+                        if not all(self.clear(*(p + along * u), 1.0) for u in (-2, -0.7, 0.7, 2)): continue
+                        turn = math.atan2(along[0], along[1]) + (math.pi if self.dice.random() < 0.5 else 0) + self.dice.normal(0, 0.03)
+                        self.put("car", p, turn, 0)
+                        for u in (-2, -0.7, 0.7, 2): self.take(*(p + along * u), 1.0)
+
     def litter(self):
         """Where wind and brooms leave it: along kerbs, at the foot of walls, under trees."""
         L, how, dice = self.land, self.how["things"].get("litter"), self.dice
@@ -713,6 +744,13 @@ class Dress:
         self.how = {**self.how, "walls": walls}
         return {"styles": count, "strips": said["records"]}
 
+    def posts(self):
+        """What stands about, as x, z and radius: for whoever looks for a clear view."""
+        wide = {"lamp": 0.12, "pole": 0.2, "bin": 0.35, "tub": 0.35, "cart": 1.0, "stand": 0.9, "table": 0.4, "low_table": 0.35, "crates": 0.25, "easel": 0.35, "gate": 1.2, "scooter": 0.6}
+        out = [[r[0], r[2], w] for k, w in wide.items() for r in self.things.get(k, [])] + [[t[0], t[2], 0.22] for t in self.trunks]
+        for x, _, z, turn, *_ in self.things.get("car", []): out += [[x + math.sin(turn) * u, z + math.cos(turn) * u, 1.1] for u in (-1.4, 0, 1.4)]
+        return out + [[g[0], g[2], 0.8] for g in self.groups]
+
     def save(self, name, *layers):
         layers = [np.asarray(l, np.uint8) for l in layers]
         draw.write(self.out / name, np.dstack([*layers, *[np.zeros_like(layers[0])] * (3 - len(layers))]) / 255.0, 101)
@@ -748,6 +786,7 @@ def dress(town, out, name="by latitude", over=None, plants=None, seed=7):
     # Whoever sells comes before the scooters do: a row of them leaves no room for a table.
     report["company"] = d.company()
     d.gates()
+    d.cars()
     d.scooters()
     if plants: d.green(plants)
     d.litter()
@@ -775,13 +814,13 @@ def dress(town, out, name="by latitude", over=None, plants=None, seed=7):
     return report, d
 
 
-def own_views(town, path):
+def own_views(town, path, posts=()):
     """Street views in place of the starter's, as long as nobody has written any."""
     path = Path(path)
     try: rows = json.loads(path.read_text())
     except (OSError, ValueError): rows = []
     if any(r.get("from") not in ("starter", "chosen by rule") for r in rows): return 0
-    made = [{**r, "from": "chosen by rule"} for r in views.rows(views.choose(Land(town)))]
+    made = [{**r, "from": "chosen by rule"} for r in views.rows(views.choose(Land(town), posts))]
     if made: path.write_text("[\n" + ",\n".join("  " + json.dumps(r) for r in made) + "\n]\n")
     return len(made)
 
@@ -790,8 +829,8 @@ def for_place(town):
     """After a build: the finish that data/place.json beside the town asks for, and street views if the place has none of its own."""
     data = Path(town).resolve().parent
     want = json.loads((data / "place.json").read_text())["finish"]
-    report, _ = dress(town, data / "finish", want["pack"], want.get("over"))
-    report["views"] = own_views(town, data / "views.json")
+    report, d = dress(town, data / "finish", want["pack"], want.get("over"))
+    report["views"] = own_views(town, data / "views.json", d.posts())
     return report
 
 

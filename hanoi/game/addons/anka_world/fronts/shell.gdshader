@@ -23,7 +23,10 @@ void vertex() {
 	vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_along = vec2(dot(world, normalize(MODEL_MATRIX[0].xyz)), world.y);
 	vec3 foot = (MODEL_MATRIX * vec4(size.x * 0.5, 0.0, 0.0, 1.0)).xyz;
-	if (distance(foot.xz, MAIN_CAM_INV_VIEW_MATRIX[3].xz) <= anka_front_near) VERTEX = vec3(0.0);
+	// Nearer than `shade` cells throw their own shadows. Past it one quad does for all of them, half a metre inside the wall, or it would darken its openings.
+	bool shade = IN_SHADOW_PASS && anka_front_shade < anka_front_near;
+	if (shade) VERTEX.z = -0.5;
+	if (distance(foot.xz, MAIN_CAM_INV_VIEW_MATRIX[3].xz) <= (shade ? anka_front_shade : anka_front_near)) VERTEX = vec3(0.0);
 	v_right = normalize(MODEL_MATRIX[0].xyz);
 	COLOR = vec4(1.0);
 }
@@ -67,10 +70,40 @@ void fragment() {
 	else if (t[8].z > 0.0 && !inside && back != 3 && p.x > l - t[8].z && p.x < r + t[8].z && p.y > s && p.y < top + t[8].z) slot = 2;
 	else if (t[8].w > 0.0 && !inside && back != 3 && p.x > l - t[8].z - t[8].w && p.x < r + t[8].z + t[8].w && p.y > s && p.y < h - t[0].w - t[3].w) slot = 8;
 	else if (railed && rail != 1) {
-		float there = rail == 3 ? 1.0 : (rail == 2 ? anka_stripe(p.x, 0.11, 0.03, pixel) : anka_stripe(p.x, 0.17, 0.085, pixel));
+		float there = rail == 3 ? 1.0 : (rail == 2 || rail == 5 ? anka_stripe(p.x, rail == 5 ? 0.13 : 0.11, 0.03, pixel) : anka_stripe(p.x, 0.17, 0.085, pixel));
 		if (p.y > low + t[1].w - 0.06) there = 1.0;
 		seen = 1.0 - there;
 	}
+	// Sails: a pale leaf with its point down, one of the second tone under it, and a steep one back to the wall.
+	float turn = fract(p.x / w * 2.0), sail = t[11].y > 0.0 && back == 3 ? (turn < 0.7 * p.y / h ? 1.0 : (turn < 0.76 ? 2.0 : 3.0)) : 0.0;
+	if (sail > 1.5 && slot == int(t[4].y + 0.5)) slot = 1;
+	// Relief, drawn: which parts of it cover this point, and the shadow that the sun throws below what stands out.
+	vec4 pil = texelFetch(anka_front_kinds, ivec2(15, v_what.y), 0), cor = texelFetch(anka_front_kinds, ivec2(16, v_what.y), 0), cor2 = texelFetch(anka_front_kinds, ivec2(17, v_what.y), 0), hang = texelFetch(anka_front_kinds, ivec2(18, v_what.y), 0), rib = texelFetch(anka_front_kinds, ivec2(19, v_what.y), 0);
+	float relief = 0.0, under = 0.0, fall = sun.y / max(sun.z, 0.05);
+	if (cor2.x > 0.0) {
+		float below = h - cor2.x - p.y;
+		if (below < 0.0) { slot = 2; inside = false; relief = 1.0; }
+		else under = max(under, step(below, cor2.y * clamp(fall, 0.0, 3.0)) * step(0.0, sun.z));
+	}
+	if (cor.y > 0.0) {
+		if (p.y > cor.x && p.y < cor.x + cor.y) { slot = int(texelFetch(anka_front_kinds, ivec2(20, v_what.y), 0).x + 0.5); inside = false; relief = 1.0; }
+		else if (p.y < cor.x) under = max(under, step(cor.x - p.y, cor.z * clamp(fall, 0.0, 3.0)) * step(0.0, sun.z));
+	}
+	float side = min(p.x, w - p.x), mid = abs(p.x - w * 0.5);
+	if (pil.x > 0.0 && side < pil.x * 0.5) { slot = 2; inside = false; relief = 1.0; }
+	if (rib.x > 0.0 && mid < rib.z * 0.5) {
+		float each = rib.x > 1.5 ? (rib.z - rib.y) / (rib.x - 1.0) : rib.z;
+		if (p.y > h - cor2.x - pil.z || mod(p.x - w * 0.5 + rib.z * 0.5, each) < rib.y) { slot = 2; inside = false; relief = 1.0; }
+	}
+	if (cor.w > 0.0 && side < cor.w * (mod(floor(p.y / h * 10.0), 2.0) > 0.5 ? 1.0 : 0.64)) { slot = 2; inside = false; relief = 1.0; }
+	if (cor2.w > 0.5 && !inside && back != 3) {
+		// Over the opening: a shelf, a triangle or a bow.
+		float a = l - t[8].z - 0.1, b = r + t[8].z + 0.1, u = (p.x - a) / (b - a), y0 = h - t[0].w + t[8].z * 1.3;
+		float rise = cor2.w < 1.5 ? 0.09 : (cor2.w < 2.5 ? 1.0 - abs(2.0 * u - 1.0) : sqrt(max(1.0 - (2.0 * u - 1.0) * (2.0 * u - 1.0), 0.0))) * (hang.w - 0.09) + 0.17;
+		if (u > 0.0 && u < 1.0 && p.y > y0 && p.y < y0 + rise) { slot = 2; relief = 1.0; }
+	}
+	bool cloth = hang.x > 0.0 && back != 3 && p.x > l - 0.12 && p.x < r + 0.12 && p.y < h - t[0].w + 0.05 && p.y > h - t[0].w - 0.15 - hang.y;
+	if (cloth) { slot = 1; inside = false; }
 	vec3 normal = N;
 	vec2 q = p;
 	float rough = 0.8, metal = 0.0, spec = 0.4;
@@ -95,14 +128,14 @@ void fragment() {
 				if (back == 0) {
 					vec4 tint = texelFetch(anka_front_paint, ivec2(10, palette), 0), bars = texelFetch(anka_front_paint, ivec2(3, palette), 0);
 					bool dark = t[7].x > 0.0 && b.y < s + t[7].x;
-					float share = anka_front_lit * t[6].z * texelFetch(anka_front_paint, ivec2(15, palette), 0).r;
+					float share = anka_front_lit * t[6].z * texelFetch(anka_front_paint, ivec2(15, palette), 0).r * anka_floor_in(v_along);
 					vec3 room = t[4].w > 7.0 ? anka_shop(b, d, vec3(w, h, t[4].w), seed, share, t[9].w, pixel) : anka_room(b, d, vec3(w, h, t[4].w), seed, share);
 					glass = true;
 					float mirror;
 					vec3 street = anka_pane(d, vec2(v_along.x, world.y - (anka_field_far_frame.z > 0.0 ? anka_field(world).w : 0.0)), tint.a, seed, mirror);
 					color = mix(vec3(mirror), bars.rgb, frame);
 					metal = 1.0 - frame;
-					glow = (dark ? anka_front_outside * tint.rgb * 0.03 : room * tint.rgb * (1.0 - tint.a)) * (1.0 - frame) + street * (1.0 - frame);
+					glow = (dark ? anka_front_outside * tint.rgb * 0.03 : room * anka_through(tint)) * (1.0 - frame) + street * (1.0 - frame);
 					vec2 pane = floor(vec2((b.x - lo.x) / each, dark ? 1.0 : 0.0)) + seed * 97.0;
 					vec2 fold = t[9].x > 0.0 ? anka_facet(v_along, t[9].x, t[9].yz) : vec2(0.0);
 					normal = normalize(N + T * (fold.x + (anka_dice(pane) - 0.5) * 0.02) + U * (fold.y + (anka_dice(pane + 3.0) - 0.5) * 0.02));
@@ -154,12 +187,15 @@ void fragment() {
 		if (slot == 0 || slot == 1 || slot == 2 || slot == 5) {
 			float age = texelFetch(anka_front_paint, ivec2(15, palette), 0).g;
 			color *= anka_grime(v_along, age);
+			if (!inside && slot == int(t[4].y + 0.5)) anka_worked(color, a.tilt, p, vec2(w, h), vec4(l, s, r, top), texelFetch(anka_front_kinds, ivec2(13, v_what.y), 0).zw, texelFetch(anka_front_kinds, ivec2(14, v_what.y), 0).xy, pixel);
 			if (!inside) rough += anka_front_age(color, p, vec2(w, h), vec4(l, s, r, top), back != 3, v_along, world, wall_out, 0.5, age, pixel);
 			color *= 1.0 - 0.22 * anka_front_wet;
 			rough = mix(rough, 0.4, 0.6 * anka_front_wet);
 		}
 		if (abs(dot(normal, U)) < 0.5) normal = normalize(normal + (T * a.tilt.x + U * a.tilt.y) * 0.5);
 	}
+	if (cloth) color = mix(color, vec3(0.62, 0.60, 0.55), anka_stripe(p.x, 0.84, 0.42, pixel) * 0.9);
+	if (under > 0.0) v_sunny *= 0.0;
 	if (railed && rail == 1) {
 		vec4 tint = texelFetch(anka_front_paint, ivec2(11, palette), 0);
 		color = mix(color, tint.rgb, 0.3);
@@ -193,15 +229,16 @@ void fragment() {
 		spec = mix(spec, 0.5, far);
 		shade = mix(shade, 1.0, far);
 		v_sunny = mix(v_sunny, 1.0 - 0.4 * hole, far);
+		if (anka_front_afar > 0.0 && back == 0) {
+			vec4 tint = texelFetch(anka_front_paint, ivec2(10, palette), 0);
+			float share = anka_front_lit * t[6].z * texelFetch(anka_front_paint, ivec2(15, palette), 0).r * anka_floor_in(v_along);
+			glow = mix(glow, anka_cell_glow(vec2(w, h), hole * pane, seed, share, pixel) * anka_through(tint), far);
+		}
 	}
 	float flood = texelFetch(anka_front_paint, ivec2(15, palette), 0).b;
-	if (flood > 0.0 && !glass) glow += color * texelFetch(anka_front_paint, ivec2(19, palette), 0).rgb * flood * anka_front_show * shade;
+	if (flood > 0.0 && !glass) glow += color * texelFetch(anka_front_paint, ivec2(22, palette), 0).rgb * flood * anka_front_show * shade;
 	if (!glass) glow += color * shade * anka_lamplight((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, CAMERA_POSITION_WORLD);
-	// Sails: one side of each fold looks along the wall, the other the other way.
-	if (t[11].y > 0.0 && back == 3) {
-		float turn = fract(p.x / w * 2.0), crease = mix(0.28, 0.72, clamp(p.y / h, 0.0, 1.0));
-		normal = normalize(N + T * (turn < crease ? -0.5 : 0.5) * (1.0 - smoothstep(0.6, 1.6, pixel / t[11].y)));
-	}
+	if (sail > 0.0) normal = normalize(N + (T * (sail < 1.5 ? -0.46 : (sail < 2.5 ? -0.16 : 0.85)) - U * (sail > 1.5 && sail < 2.5 ? 0.09 : 0.0)) * (1.0 - smoothstep(0.6, 1.6, pixel / t[11].y)));
 	glow += anka_line(p.x, t[10].x, pixel, palette) + anka_line(h - p.y, t[10].y, pixel, palette) + anka_led(v_along, t[10].zw, t[11].w, pixel, palette);
 	ALBEDO = color;
 	// A single broken pixel would fill the lens with light.
@@ -212,6 +249,7 @@ void fragment() {
 	NORMAL = FRONT_FACING ? normal : -normal;
 	AO = shade;
 	if (anka_field_far_frame.z > 0.0 || anka_field_near_frame.z > 0.0) AO *= anka_field_surface(world, wall_out).x;
+	if (anka_front_dusk > 0.0) AO *= anka_dusk(0.0, world.y - (anka_field_far_frame.z > 0.0 ? anka_field(world).w : 0.0));
 	AO_LIGHT_AFFECT = 0.0;
 }
 

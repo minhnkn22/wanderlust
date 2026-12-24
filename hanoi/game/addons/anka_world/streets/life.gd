@@ -25,6 +25,8 @@ const DEFAULTS := {
 	"bikes": 0.2, "busy": {"primary": 3.0, "secondary": 3.0, "tertiary": 2.2, "residential": 1.0, "service": 0.3, "living_street": 0.5},
 	# The share of the kerb with a car at it, by kind of road.
 	"parked": {"residential": 0.25, "tertiary": 0.15, "service": 0.1},
+	# Which part of those is there at that hour: at night everybody is at home. And a share for a model that differs from what its own sheet says.
+	"home": [[0, 1.0], [24, 1.0]], "shares": {},
 	# Metres to which a vehicle is drawn whole, and how many at once. A whole scooter has 72,000 triangles and a car up to 170,000, drawn again for each
 	# shadow map.
 	"whole": 18.0, "most": 4,
@@ -33,6 +35,8 @@ const DEFAULTS := {
 	# Metres to which people sit, eat, sell and talk before the houses, how many at the most, and what share of them is there at that hour.
 	"company": 70.0, "guests": 70, "out": [[0, 0.1], [5, 0.15], [7, 0.9], [9, 0.7], [11.5, 1.0], [13.5, 0.7], [15.5, 0.55], [18, 1.0], [21, 0.9], [23, 0.4], [24, 0.1]],
 	"riders": {"two": 0.25, "helmet": 0.95, "helmets": ["#d9d9d6", "#1c1d20", "#b3202a", "#1f4f9e", "#6f7377", "#18a59f"]},
+	# The share of those outside who wear a hat of palm leaves, if the people have one: whoever sells most of all.
+	"hats": 0.0,
 	"clothes": ["#e8e6e0", "#2b2f36", "#8a3f3a", "#46617e", "#7b7f73", "#c7a98a", "#3e4a3b", "#a9b6c2"],
 	"car": {"pull": 1.7, "brake": 2.3, "pace": 0.95}, "bike": {"pull": 2.2, "brake": 3.0, "pace": 1.0, "gap": 0.7, "headway": 1.2}}
 
@@ -49,6 +53,11 @@ var _drawn := true
 var _company := {}
 var _guests: Array[Dictionary] = []
 var _tables: Array[Dictionary] = []
+var _cars_at: Array = []
+var _cars: Array = []
+## Cars that a photograph shows beside a road, as streets/lot_cars.gd takes them for `beside`. Here every car of the town has one owner: fleet.gd draws them, the
+## footing stops whoever walks or drives into them, and the traffic knows how much room they leave.
+var stood: Array = []
 var _clock := 0.0
 var _out := 1.0
 var _stands: Array = []
@@ -88,7 +97,7 @@ func setup(on, what: Dictionary) -> bool:
 	var models := []
 	var two: float = how.bikes if cars else 1.0
 	for folder in bikes: models.append({"folder": folder, "as": "motorcycle", "share": two / bikes.size(), "riders": how.riders.merged({"cast": crowd.people.size()})}.merged(how.bike))
-	for folder in cars: models.append({"folder": folder, "as": "car", "share": Fleet.Car.sheet_of(folder).get("share", 1.0) * (1.0 - (two if bikes else 0.0)) / cars.size()}.merged(how.car))
+	for folder in cars: models.append({"folder": folder, "as": "car", "share": how.shares.get(folder.get_file(), Fleet.Car.sheet_of(folder).get("share", 1.0)) * (1.0 - (two if bikes else 0.0)) / cars.size()}.merged(how.car))
 	for row in models: row.paints = Fleet.paints_of(Fleet.Car.sheet_of(row.folder))
 	fleet.near = how.whole
 	fleet.most = int(how.most)
@@ -102,6 +111,13 @@ func setup(on, what: Dictionary) -> bool:
 		fleet.setup(traffic, models)
 		if cars:
 			parked.clear = what.get("clear", [])
+			_cars_at = what.get("cars_at", [])
+			_cars = models.filter(func(m): return m.as == "car")
+			parked.unseen = unseen
+			parked.on_road = how.get("park", "half") == "road"
+			# A little more than for a car of one's own, so that a bus gets through as well.
+			parked.room = 0.5
+			_beside(what.get("stood", []), models, kinds)
 			parked.setup(net, town.footing, int(how.seed), how.parked, kinds.filter(func(k): return k.as == "car"))
 		# Scooters stand in rows before shops, where the finish found room.
 		if bikes: _stands = what.get("stands", [])
@@ -157,6 +173,16 @@ func _stand(eye: Vector3, at_once: bool) -> void:
 	fleet.standing.clear()
 	_seat(eye)
 	for car in parked.cars: _put({"id": "life " + car.id, "model": car.kind.model, "at": car.at, "awake": false}, Vector3(car.kind.width, 1.6, car.kind.length), eye)
+	if parked.net: traffic.stand(parked.news(), true)
+	for i in stood.size():
+		if stood[i].at.origin.distance_to(eye) < Parked.REACH: _put(stood[i].row, stood[i].size, eye)
+	for i in _cars_at.size() if _cars else 0:
+		var row: Array = _cars_at[i]
+		var at := Vector3(row[0], row[1], row[2])
+		if at.distance_to(eye) > 170.0 or not parked.stays("before %d" % i, at): continue
+		var kind: Dictionary = _pick(absi(hash([i, how.seed])))
+		var flat := Transform3D(Basis(Vector3.UP, row[3]), Vector3(at.x, 0, at.z))
+		_put({"id": "life before %d" % i, "model": kind.model, "at": town.footing.ride(flat, kind.get("axles", kind.length * 0.6), kind.width), "awake": false}, Vector3(kind.width, 1.6, kind.length), eye)
 	for i in _stands.size():
 		var row: Array = _stands[i]
 		var at := Vector3(row[0], row[1], row[2])
@@ -166,6 +192,8 @@ func _stand(eye: Vector3, at_once: bool) -> void:
 
 ## What hour it is, for how many sit outside.
 func hour(now: float) -> void:
+	for i in how.home.size() - 1:
+		if now >= how.home[i][0] and now <= how.home[i + 1][0]: parked.full = remap(now, how.home[i][0], how.home[i + 1][0], how.home[i][1], how.home[i + 1][1])
 	for i in how.out.size() - 1:
 		if now >= how.out[i][0] and now <= how.out[i + 1][0]: _out = remap(now, how.out[i][0], how.out[i + 1][0], how.out[i][1], how.out[i + 1][1])
 
@@ -181,13 +209,14 @@ func _seat(eye: Vector3) -> void:
 		var away := at.distance_to(eye)
 		var dice := absi(hash(i * 7919))
 		if away > how.company or (dice % 997) / 997.0 > _out: continue
-		var who := dice / 1000 % crowd.people.size()
+		# Neighbours lie beside each other in the list, and nobody sits with his double.
+		var who := (i + i / crowd.people.size() * 3) % crowd.people.size()
 		var clips: Dictionary = crowd.people[who].clips
 		# People made before these poses were sit as they can, or stay away.
 		var clip: String = row[0] if clips.has(row[0]) else ("idle" if row[0] in ["talk", "serve"] and clips.has("idle") else "")
 		if clip == "": continue
 		var tint: Color = strollers.tints[dice / 7 % strollers.tints.size()] if strollers.tints else Color(1, 1, 1, 0)
-		_guests.append({"who": who, "at": Transform3D(Basis(Vector3.UP, row[4]), at), "clip": clip, "seconds": maxf(clips[clip].seconds, 0.1) * (0.85 + dice % 31 / 100.0), "begin": dice % 101 / 101.0, "phase": 0.0, "helmet": false, "tint": tint, "away": away})
+		_guests.append({"who": who, "at": Transform3D(Basis(Vector3.UP, row[4]), at), "clip": clip, "seconds": maxf(clips[clip].seconds, 0.1) * (0.85 + dice % 31 / 100.0), "begin": dice % 101 / 101.0, "phase": 0.0, "helmet": false, "hat": (dice % 89) / 89.0 < how.hats * (2.0 if row[0] == "serve" else 1.0), "tint": tint, "away": away})
 	_guests.sort_custom(func(a, b): return a.away < b.away)
 	if _guests.size() > how.guests: _guests.resize(how.guests)
 	for i in _company.get("groups", []).size():
@@ -195,6 +224,32 @@ func _seat(eye: Vector3) -> void:
 		var at := Vector3(g[0], g[1], g[2])
 		# Those on foot go round the whole of it. What stops the player is each table, which the finish puts in.
 		if at.distance_to(eye) < 60.0: _tables.append({"at": at, "size": Vector3(g[4] - 0.5, 1.0, g[5] - 0.3), "rotation": g[3]})
+
+
+# Where a photograph has cars there are these, at every hour, and the rows by the kerb leave their places free.
+func _beside(rows: Array, models: Array, kinds: Array) -> void:
+	stood.clear()
+	for i in rows.size():
+		var row: Dictionary = rows[i]
+		var model := models.find_custom(func(m): return m.as == "car" and m.folder.get_file() == row.car)
+		if model < 0: continue
+		var kind: Dictionary = kinds[model]
+		var flat := Transform3D(Basis(Vector3.UP, row.yaw), Vector3(row.at[0], 0.0, row.at[1]))
+		var at: Transform3D = town.footing.ride(flat, kind.get("axles", kind.length * 0.6), kind.width)
+		stood.append({"at": at, "size": Vector3(kind.width, Fleet.Car.sheet_of(models[model].folder).size[2], kind.length), "row": {"id": "life beside %d" % i, "model": model, "at": at, "awake": false, "paint": row.get("paint", "#dfe1e2")}})
+		for along in [-0.4, 0.0, 0.4]: parked.clear.append([at.origin + at.basis.z * kind.length * along, 1.1])
+	if stood: traffic.stand(stood.map(func(s): return {"pose": s.at, "half": Vector2(s.size.x, s.size.z) * 0.5}))
+
+
+# One of the cars, by the shares that they have.
+func _pick(dice: int) -> Dictionary:
+	var total := 0.0
+	for k in parked.kinds: total += k.get("share", 1.0)
+	var left := dice % 9973 / 9973.0 * total
+	for k in parked.kinds:
+		left -= k.get("share", 1.0)
+		if left <= 0.0: return k
+	return parked.kinds[-1]
 
 
 func _put(row: Dictionary, size: Vector3, eye: Vector3) -> void:
@@ -223,6 +278,8 @@ func show_at(dt: float, camera: Camera3D, now := {}) -> void:
 	if not crowd.people: return
 	_clock += dt
 	for one in _guests: one.phase = one.begin + _clock / one.seconds
+	if how.hats > 0.0:
+		for one in strollers.people: one.hat = absi(hash(one.id)) % 89 / 89.0 < how.hats
 	crowd.show_people(camera.global_position, strollers.people + fleet.riders + _guests)
 
 

@@ -184,11 +184,13 @@
    ],
    "signs_from": "trades that live under Hanoi apartment houses, chosen. No real firm. Newone - first blue VinFast VF 9 Plus 6 seats 02, 03, 04 (27 March 2023) show one blue board with white letters on the first floor and lit orange letters over a ground floor, most fronts bare: nothing more could be read",
    "sign_share": {
-    "shophouse": 0.35,
-    "shophouse sand": 0.35,
+    "shophouse": 0.7,
+    "shophouse sand": 0.7,
     "sapphire": 0.7,
     "masteri": 0.6,
-    "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02, 03, 04 (27 March 2023): two or three signs along the row in sight. Under the towers: estimate"
+    "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02, 03, 04 (27 March 2023): two or three signs along the row in sight. Only every other shop front has room for a board, so the share of those is twice as high. On Hải Âu 2 and San Hô and under the towers: estimate, three years later",
+    "shophouse row": 0.85,
+    "sapphire lit": 0.7
    },
    "sign_tones": [
     [
@@ -269,6 +271,22 @@
      "shut": 0.25,
      "screen": 0.3,
      "from": "estimate: old villages round the estate"
+    },
+    "shophouse row": {
+     "ac": 0.0,
+     "washing": 0.05,
+     "plants": 0.18,
+     "shut": 0.05,
+     "screen": 0.0,
+     "from": "as the shophouses of the photographs, a little more lived in: estimate"
+    },
+    "sapphire lit": {
+     "ac": 0.45,
+     "washing": 0.3,
+     "plants": 0.2,
+     "shut": 0.12,
+     "screen": 0.15,
+     "from": "loggias with bars: masterisehomes.com DJI_0095. What stands on them cannot be seen from there: estimate for flats four years lived in"
     }
    },
    "vary": 3,
@@ -281,7 +299,7 @@
   },
   "things": {
    "scooter": {
-    "share": 0.3,
+    "share": 0.5,
     "row": [
      2,
      6
@@ -327,11 +345,19 @@
      "share": 0.7
     },
     "from": "villages only"
+   },
+   "car": {
+    "share": 0.42,
+    "off": [
+     6.5,
+     12.5
+    ],
+    "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02, 03 (27 March 2023): some eight cars stand on the paving before 45 m of the row opposite the mall, along the wall and across it. Metres from the wall by the solved camera, about 6 and 15"
    }
   },
   "night": {
    "tone": "ffd2a0",
-   "from": "lightaz.com, TechnoPark from the avenue: warm street lamps, white light under canopies. Glow as in place.json. Share of lit rooms: ordinary evenings at home, not counted",
+   "from": "lightaz.com, TechnoPark from the avenue and across the lake (2020 or 2021, few flats sold were lived in): counted some 6 windows in a hundred lit on S2.18 and 15 to 20 on the towers by the lake, most amber, one in six white. By 2026 the estate is lived in: up to six in ten in the evening, estimate. A lit room there is as bright as the brightest wall, so `homes` is 1.7: with more, amber burns out to white. Street lamps warm, light under canopies white. Glow as in place.json",
    "glow": [
     0.0145,
     0.0115,
@@ -339,52 +365,52 @@
    ],
    "lit": [
     [
-     0.0,
-     0.1
-    ],
-    [
-     1.0,
-     0.04
-    ],
-    [
-     5.0,
-     0.03
-    ],
-    [
-     6.0,
-     0.14
-    ],
-    [
-     7.5,
-     0.08
-    ],
-    [
-     16.0,
-     0.04
-    ],
-    [
-     17.0,
+     0,
      0.12
     ],
     [
-     18.0,
-     0.36
+     1,
+     0.05
     ],
     [
-     19.5,
-     0.56
+     5,
+     0.05
+    ],
+    [
+     6,
+     0.2
+    ],
+    [
+     7.5,
+     0.12
+    ],
+    [
+     16,
+     0.06
+    ],
+    [
+     17,
+     0.2
+    ],
+    [
+     18,
+     0.48
+    ],
+    [
+     19,
+     0.62
     ],
     [
      21.5,
-     0.52
+     0.6
     ],
     [
-     23.0,
-     0.24
+     23,
+     0.3
     ],
     [
-     24.0,
-     0.1
+     24,
+     0.12
     ]
    ],
    "show": [
@@ -413,13 +439,20 @@
      0.0
     ]
    ],
-   "show_from": "Strips along the edges of the towers, the points on TechnoPark, the floodlight on VinUni. That they burn is on photographs (lightaz.com), until when is an estimate"
+   "show_from": "Strips along the edges of the towers, the points on TechnoPark, the floodlight on VinUni. That they burn is on photographs (lightaz.com), until when is an estimate",
+   "lamp": 1.3,
+   "homes": 1.7,
+   "tones": [
+    0.62,
+    0.2,
+    0.18
+   ]
   },
   "sky": {
    "clouds": 0.75,
    "high": 0.8,
-   "overcast": 2.1,
-   "from": "masterisehomes.com DJI_0095 and the drone over VinUni: a thin high veil and few low clouds. How much: by eye"
+   "overcast": 3.1,
+   "from": "masterisehomes.com DJI_0095 and the drone over VinUni: a thin high veil and few low clouds. How much: by eye. Closed sky: as bright as in Newone's photographs of 27 March 2023, by eye"
   },
   "plants": {
    "folder": "assets/plants",
@@ -431,6 +464,35 @@
    },
    "tubs": null,
    "from": "kinds in green.json, set by tools/green.py"
+  }
+ },
+ "shows": {
+  "about": "What the lights of towers show, by day of the year (month-day) or by `-- --show NAME`. Without a match the colours of data/fronts.json. `palettes` changes those of a style, landmarks with the same `show` come on",
+  "holiday": {
+   "days": [
+    "01-01",
+    "02-03",
+    "04-30",
+    "05-01",
+    "09-02"
+   ],
+   "palettes": {
+    "techno": {
+     "led": [
+      "#ff0614",
+      10.0
+     ],
+     "led b": [
+      "#ff0614",
+      10.0
+     ],
+     "light": [
+      "#ffb000",
+      8.0
+     ]
+    }
+   },
+   "from": "lightaz.com, TechnoPark across the lake: the points of light red, a yellow five-pointed star 40 storeys high on one face, the shaft between the towers yellow. On which days: the national holidays, chosen"
   }
  }
 }

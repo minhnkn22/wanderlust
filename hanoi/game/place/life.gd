@@ -8,6 +8,7 @@ const Buses := preload("res://addons/anka_world/streets/buses.gd")
 const Fleet := preload("res://addons/anka_world/streets/fleet.gd")
 const Parked := preload("res://addons/anka_world/streets/parked.gd")
 const Strollers := preload("res://addons/anka_world/streets/strollers.gd")
+const Visitors := preload("res://addons/anka_world/people/visitors.gd")
 const Crowd := preload("res://addons/anka_world/people/crowd.gd")
 ## Metres to which scooters stand before the houses.
 const STANDS := 100.0
@@ -21,12 +22,16 @@ var parked := Parked.new()
 var strollers := Strollers.new()
 var fleet := Fleet.new()
 var crowd := Crowd.new()
+## Those who stand and look, data/people.json.
+var visitors := Visitors.new()
 ## Models with a folder of their own, for a report.
 var real := []
 var _level := 0
 var _bus := {}
 var _depot: Array[Transform3D] = []
 var _stands: Array = []
+# Cars that stand off the road.
+var _lot: Array[Dictionary] = []
 # Who sits, sells and talks before shophouses, by tools/dress.py: [pose, x, y, z, turn].
 var _company: Array = []
 var _guests := []
@@ -42,9 +47,14 @@ func setup(place) -> void:
 	_drawn = DisplayServer.get_name() != "headless"
 	add_child(crowd)
 	crowd.open("res://assets/people")
+	add_child(visitors)
+	visitors.set_down(JSON.parse_string(FileAccess.get_file_as_string("res://data/people.json")).rows, "res://assets/people/lookout", main.town.footing)
 	var models := the_models()
 	fleet.near = data.whole.within
 	fleet.most = int(data.whole.at_most)
+	# A whole car has up to 170,000 triangles, drawn again for each shadow map.
+	if main.parts.has("finish") and main.parts.finish.finish.middle: fleet.most = 2
+	if main.parts.has("finish") and main.parts.finish.finish.cheap: fleet.most = 1
 	add_child(fleet)
 	fleet.setup(main.traffic, models)
 	var kinds := Fleet.kinds(models)
@@ -55,6 +65,7 @@ func setup(place) -> void:
 	var standing := kinds.filter(func(k): return k.as == "car" and not k.has("use"))
 	var bikes := kinds.filter(func(k): return k.as == "motorcycle")
 	standing.append_array(bikes.map(func(k): return k.merged({"share": data.parked.bikes / float(bikes.size())}, true)))
+	_cars_there(standing, models)
 	parked.setup(main.traffic.net, main.town.footing, int(data.seed), data.parked.share, standing)
 	if main.parts.has("finish") and main.parts.finish.finish.how: _stands = main.parts.finish.finish._things.get("scooter", [])
 	if FileAccess.file_exists("res://data/finish/company.json"): _company = JSON.parse_string(FileAccess.get_file_as_string("res://data/finish/company.json")).people
@@ -63,6 +74,7 @@ func setup(place) -> void:
 	_bus = kinds.filter(func(k): return k.as == "bus")[0]
 	for row in JSON.parse_string(FileAccess.get_file_as_string("res://data/ground/set.json")).get("buses", []): _depot.append(Transform3D(Basis(Vector3.UP, row[2]), Vector3(row[0], 0, row[1])))
 	strollers.count = int(data.walkers)
+	strollers.far = data.get("walkers_within", 100.0)
 	strollers.cast = maxi(1, crowd.people.size())
 	strollers.tints = data.clothes.map(func(c): return Color(Color(c), 0.35))
 	strollers.travel = func(who): return crowd.travel("walk", who) if who < crowd.people.size() else 1.3
@@ -72,6 +84,46 @@ func setup(place) -> void:
 	buses.unseen = main.unseen
 	if not buses.setup(main.traffic, kinds.filter(func(k): return k.as == "bus")[0], JSON.parse_string(FileAccess.get_file_as_string("res://data/buses.json")).stops, int(data.bus.count), data.bus.stands, int(data.seed)):
 		push_error("The town is newer than data/buses.json. Run tools/buses.gd")
+
+
+# Cars on the paving before shops, and those that a photograph shows. Each spot always has the same car.
+func _cars_there(kinds: Array, models: Array) -> void:
+	var cars := kinds.filter(func(k): return k.as == "car")
+	if cars.is_empty(): return
+	var total := 0.0
+	for k in cars: total += k.share
+	var rows: Array = data.get("stands", {}).get("rows", []).map(func(r): return [r[0], r[1], deg_to_rad(r[2])] + r.slice(3))
+	if main.parts.has("finish") and main.parts.finish.finish.how:
+		for r in main.parts.finish.finish._things.get("car", []): rows.append([r[0], r[2], r[3]])
+	for i in rows.size():
+		var row: Array = rows[i]
+		var kind: Dictionary = {}
+		if row.size() > 3:
+			for k in cars:
+				if models[k.model].folder.get_file() == row[3]: kind = k
+		var dice := absi(hash(i * 5381 + 11)) % 10007 / 10007.0 * total
+		for k in cars:
+			if kind: break
+			dice -= k.share
+			if dice <= 0.0: kind = k
+		if not kind: kind = cars[0]
+		var y: float = main.town.footing.floor_height_at(Vector3(row[0], 0, row[1]))
+		_lot.append({"kind": kind, "at": Transform3D(Basis(Vector3.UP, row[2]), Vector3(row[0], 0.0 if is_nan(y) else y, row[1]))})
+		if row.size() > 4: _lot[-1].paint = {"pigment": row[4], "metal": 0.4, "flake": 0.5}
+	main.traffic.stand(_lot.map(func(c): return {"pose": c.at, "half": Vector2(c.kind.width, c.kind.length) * 0.5}))
+
+
+# How much of its full number something has at this hour.
+func _share(what: String) -> float:
+	var line: Array = data.get("hours", {}).get(what, [[0, 1], [24, 1]])
+	for i in line.size() - 1:
+		if main.hour <= line[i + 1][0]: return remap(main.hour, line[i][0], line[i + 1][0], line[i][1], line[i + 1][1])
+	return line[-1][1]
+
+
+func _numbers() -> void:
+	around.count = roundi(data.levels[_level] * _share("traffic"))
+	strollers.count = roundi(data.walkers * _share("walkers"))
 
 
 # data/life.json as streets/fleet.gd wants it: one model for each row that drives.
@@ -89,6 +141,9 @@ func the_models() -> Array:
 			for key in ["use", "roads"]:
 				if row.has(key): model[key] = row[key]
 			model.merge(data.driving[sort])
+			if row.has("route"):
+				var sign := Image.new()
+				if sign.load_png_from_buffer(FileAccess.get_file_as_bytes("res://data/" + row.route)) == OK: model.shows = {"route": sign}
 			if folder == "":
 				var size: Array = data.models[row.model]
 				model.merge({"folder": FOLDERS[0] + data.fallback[sort], "size": size.slice(0, 3), "axles": size[3]}, true)
@@ -125,14 +180,18 @@ func in_the_way() -> Array:
 ## The simulation without its picture.
 func think(dt: float, eye: Vector3) -> void:
 	if dt <= 0.0: return
+	_numbers()
 	around.step(dt, eye)
 	buses.step(dt)
-	if parked.follow(eye): _park(eye)
+	if parked.follow(eye):
+		_park(eye)
+		main.traffic.stand(parked.news(), true)
 	strollers.step(dt, eye, main.traffic)
 
 
 func step(dt: float, eye: Vector3) -> void:
 	if not _drawn: return
+	visitors.step(dt, eye)
 	fleet.show_at(dt, main.camera, {"daylight": main.rig.day, "rain": main.rain})
 	if crowd.people: crowd.show_people(eye, strollers.people + fleet.riders + _seated(dt, eye))
 
@@ -175,6 +234,15 @@ func _park(eye: Vector3) -> void:
 		var id := "parked scooter %d" % i
 		fleet.standing.append({"id": id, "model": _scooters[i % _scooters.size()].model, "at": at, "awake": false, "lean": 0.14, "empty": true})
 		if at.origin.distance_to(eye) < 60.0: blocks[id] = {"at": at.origin + Vector3.UP * 0.6, "size": Vector3(0.7, 1.2, 1.85), "rotation": at.basis.get_euler().y}
+	for i in _lot.size():
+		var car: Dictionary = _lot[i]
+		var off: float = car.at.origin.distance_to(eye)
+		if off > 260.0: continue
+		var id := "parked lot %d" % i
+		var stands := {"id": id, "model": car.kind.model, "at": car.at, "awake": false}
+		if car.has("paint"): stands.paint = car.paint
+		fleet.standing.append(stands)
+		if off < 95.0: blocks[id] = {"at": car.at.origin + Vector3.UP * 0.8, "size": Vector3(car.kind.width, 1.6, car.kind.length), "rotation": car.at.basis.get_euler().y}
 	for car in parked.cars:
 		var row := {"id": "parked " + car.id, "model": car.kind.model, "at": car.at, "awake": false}
 		# On its side stand, and nobody on it.
@@ -194,9 +262,11 @@ func _taken(at: Vector3) -> bool:
 
 
 func fill(eye: Vector3) -> void:
+	_numbers()
 	around.fill(eye)
 	parked.follow(eye, true)
 	_park(eye)
+	main.traffic.stand(parked.news(), true)
 	strollers.fill(eye)
 	if not main.capturing: return
 	fleet.prepare()
@@ -212,6 +282,6 @@ func fill(eye: Vector3) -> void:
 func act(id: String) -> bool:
 	if id != "traffic": return false
 	_level = (_level + 1) % data.levels.size()
-	around.count = int(data.levels[_level])
+	_numbers()
 	main.hud.say("Traffic · %d vehicles near you" % around.count if around.count else "No traffic")
 	return true

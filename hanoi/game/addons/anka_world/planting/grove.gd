@@ -17,6 +17,8 @@ const DEFAULTS := {
 	"bodies": 900.0, "cell": 48.0, "block": 320.0, "breeze": 0.1,
 	# Beyond this, shade comes from the panes alone.
 	"mid_shadows": true,
+	# Metres to which plants throw shade at all, all of them by their simple form. 0: as far as that form is drawn.
+	"shade": 0.0,
 }
 const STRIDE := 5
 
@@ -27,6 +29,8 @@ var _cells := {}
 var _kinds := {}
 var _far_rows := {}
 var _bodies := {}
+# What finish() made.
+var _far: Array[Node] = []
 var _materials: Array[ShaderMaterial] = []
 var _barks := {}
 var _sorted := Vector3.INF
@@ -41,6 +45,7 @@ static func picture(path: String) -> ImageTexture:
 
 
 func open(folder: String, more := {}) -> bool:
+	clear()
 	profile = DEFAULTS.merged(more, true)
 	_folder = folder
 	var read = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("planting.json")))
@@ -49,6 +54,21 @@ func open(folder: String, more := {}) -> bool:
 		return false
 	book = read
 	return true
+
+
+## Nothing planted and no material any more, as before open(). Scans of bark stay.
+func clear() -> void:
+	for kind in _kinds.values():
+		for node in kind.forms + kind.shades: node.free()
+	for node in _far: node.free()
+	_far = []
+	_kinds = {}
+	_cells = {}
+	_far_rows = {}
+	_bodies = {}
+	_materials = []
+	_sorted = Vector3.INF
+	_count = 0
 
 
 func bark(name: String, scan: Texture2D, metres := 1.0, rings := 0.0) -> void:
@@ -105,13 +125,13 @@ func _open_kind(kind: String) -> Dictionary:
 		for i in 2:
 			var mesh: ArrayMesh = (scene.find_child(["near", "mid"][i]) as MeshInstance3D).mesh
 			for s in mesh.get_surface_count(): mesh.surface_set_material(s, looks[i][mesh.surface_get_material(s).resource_name])
-			made.forms.append(_many(mesh, GeometryInstance3D.SHADOW_CASTING_SETTING_ON if i == 1 and profile.mid_shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF))
+			made.forms.append(_many(mesh, GeometryInstance3D.SHADOW_CASTING_SETTING_ON if i == 1 and profile.mid_shadows and profile.shade <= 0.0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF))
 			if i == 0: continue
 			# Near plants throw the shade of the simpler form: nobody can tell, and it is a tenth of the triangles in each of four shadow maps.
 			var shade: ArrayMesh = mesh.duplicate()
 			for s in shade.get_surface_count():
 				var look: ShaderMaterial = mesh.surface_get_material(s).duplicate()
-				look.set_shader_parameter("span", Vector2(0.0, profile.near))
+				look.set_shader_parameter("span", Vector2(0.0, profile.shade if profile.shade > 0.0 else profile.near))
 				_materials.append(look)
 				shade.surface_set_material(s, look)
 			made.shades.append(_many(shade, GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY))
@@ -182,6 +202,7 @@ func finish() -> void:
 		node.custom_aabb = AABB(low, high - low)
 		node.visibility_range_end = profile.far
 		add_child(node)
+		_far.append(node)
 	_far_rows.clear()
 	var looks := {}
 	for key in _bodies:
@@ -200,6 +221,7 @@ func finish() -> void:
 		node.visibility_range_end = profile.bodies
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(node)
+		_far.append(node)
 	_bodies.clear()
 
 
@@ -229,6 +251,7 @@ func update(eye: Vector3) -> void:
 	if eye.distance_to(_sorted) < profile.step: return
 	_sorted = eye
 	var lists := {}
+	var shades := {}
 	var reach: float = profile.mid + profile.step
 	var n := ceili(reach / profile.cell)
 	var middle := Vector2i(floori(eye.x / profile.cell), floori(eye.z / profile.cell))
@@ -239,13 +262,14 @@ func update(eye: Vector3) -> void:
 				if d > reach: continue
 				# Both forms while they trade places.
 				if d < profile.near + profile.step: _note(lists, row, 0)
+				if d < profile.shade + profile.step: _note(shades, row, 0)
 				if d > profile.near - profile.band - profile.step: _note(lists, row, 1)
 	for kind in _kinds:
 		var forms: Array = _kinds[kind].forms
 		for f in forms.size():
 			var poses: Array = lists.get([kind, f], [])
 			_lay(forms[f], poses)
-			if f % 2 == 0: _lay(_kinds[kind].shades[f / 2], poses)
+			if f % 2 == 0: _lay(_kinds[kind].shades[f / 2], shades.get([kind, f], []) if profile.shade > 0.0 else poses)
 
 
 static func _lay(node: MultiMeshInstance3D, poses: Array) -> void:

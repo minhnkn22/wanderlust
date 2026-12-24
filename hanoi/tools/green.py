@@ -13,6 +13,7 @@ import shapely
 from scipy.spatial import cKDTree
 from shapely.geometry import LineString, Point, Polygon
 
+import fronts
 import green_town
 from green_town import CODE, HERE, polygons
 from tools.lagoon import shores
@@ -45,6 +46,13 @@ class Green:
         self.road = np.isin(L.what, [CODE["road"]])
         self.house = L.what == CODE["house"]
         self.off_road, self.off_house = away(self.road, FINE), away(self.house, FINE)
+        chosen, _ = fronts.choose()
+        style = lambda h: (lambda c: c if isinstance(c, str) else c["style"])(chosen.get(h["id"], ""))
+        shops = np.zeros(L.what.shape, np.uint8)
+        for h in json.loads((green_town.TOWN / "buildings.json").read_text()):
+            if style(h).startswith(tuple(RULES["shops"]["styles"])):
+                for f in h["fronts"]: cv2.line(shops, *[tuple(np.round((np.array(q) - L.box[:2]) / FINE - 0.5).astype(int).tolist()) for q in (f[:2], f[2:4])], 1, 1)
+        self.off_shops = away(shops == 1, FINE)
         self.off_water = away(L.what == CODE["water"], FINE)
         self.estate = next(s for n, t, s in L.map.areas(["landuse=residential"]) if t.get("name") == "Vinhomes Ocean Park")
 
@@ -86,23 +94,22 @@ class Green:
         # A narrow strip between two carriageways is planted.
         self.median = np.isin(L.what, [CODE["ground"], CODE["grass"]]) & (self.off_road < 10.5) & self.between()
         kind[self.median] = ROW["lawn"]
-        # Slits that the map leaves between two carriageways are asphalt, not weeds.
-        deep = cv2.dilate((self.off_road * self.median > 1.3).astype(np.uint8), np.ones((3, 3)), iterations=4) == 1
+        # Too narrow for grass: stone from kerb to kerb.
+        deep = cv2.dilate((self.off_road * self.median > 0.8).astype(np.uint8), np.ones((3, 3)), iterations=4) == 1
         slit = self.median & ~deep & (L.what == CODE["ground"])
-        count, label, info, _ = cv2.connectedComponentsWithStats((L.what == CODE["ground"]).astype(np.uint8))
-        widest = np.zeros(count)
-        np.maximum.at(widest, label.ravel(), self.off_road.ravel())
-        slit |= (widest < 1.3)[label] & (label > 0) & (away(np.isin(L.what, [CODE["pavement"], CODE["house"]]), FINE) > 2)
         # A little over its edge, because the shader looks up to two metres aside for natural borders.
         wide = cv2.dilate(slit.astype(np.uint8), np.ones((9, 9))) == 1
-        kind[slit | wide & (self.road | (L.what == CODE["ground"]) & (self.off_road < 1.3))] = ROW["road"]
+        kind[slit | wide & (L.what == CODE["ground"]) & (self.off_road < 0.8)] = ROW["yard"]
         self.median &= ~slit
         kind[L.what == CODE["grass"]] = ROW["lawn"]
         kind[L.what == CODE["wood"]] = ROW["wood"]
         # Nothing grows on courts and turned earth.
         self.bare_ = shapely.union_all([Polygon(r) for r in said["earth"]["rings"]] + [Polygon(c["ring"]).buffer(2) for c in said.get("courts", [])] + [Polygon(t["ring"]).buffer(4) for t in said["towers"]])
         shapely.prepare(self.bare_)
-        self.kind, self.inside = kind, inside == 1
+        self.kind, self.inside, self.laid = kind, inside == 1, []
+        # Before shops the ground is paved from the wall to the kerb.
+        kind[plot & (self.off_shops < RULES["shops"]["metres"]) & ~self.median] = ROW["yard"]
+        plot &= self.off_shops >= RULES["shops"]["metres"]
         # Forecourts that a photograph shows paved from wall to kerb.
         rule = RULES.get("paved")
         if rule:
@@ -113,6 +120,13 @@ class Green:
                     here = (mask == 1) & np.isin(L.what, [CODE["ground"], CODE["house"]]) & ~self.median
                     kind[here] = ROW["yard"]
                     plot[here] = False
+            # Slabs of their own, laid along a wall and not along the street.
+            for row in rule.get("laid", []):
+                mask = np.zeros_like(kind)
+                L.paint(Polygon(row["ring"]), 1, mask)
+                kind[(mask == 1) & (L.what != CODE["road"])] = ROW[row["row"]]
+                plot[mask == 1] = self.median[mask == 1] = False
+                self.laid.append((mask == 1, row["along"]))
             for s in (s for _, t, s in L.map.areas(["landuse"]) if t.get("name") in rule["areas"]):
                 mask = np.zeros_like(kind)
                 L.paint(s, 1, mask)
@@ -158,6 +172,7 @@ class Green:
         spots = np.zeros(index.max() + 1, np.uint8)
         spots[index[lines == 0]] = label[lines == 0]
         bearing = spots[index]
+        for mask, along in self.laid: bearing[mask[2::4, 2::4][:bearing.shape[0], :bearing.shape[1]]] = int(round(along % 180 / 180 * 255))
         write = lambda name, *layers: draw.write(OUT / name, np.dstack([*layers, *[np.zeros_like(layers[0])] * (3 - len(layers))]) / 255.0, 101)
         write("land.bin", coarse, bearing, L.what[2::4, 2::4][:coarse.shape[0], :coarse.shape[1]])
         # Measured to the lanes themselves. Counted in squares it would show as rings on the road.
@@ -308,6 +323,14 @@ class Green:
                 x, z = L.box[0] + (i_ + 0.5) * FINE, L.box[1] + (j + 0.5) * FINE
                 self.add("coconut", x, z, rules["every"] * (1.25 if front else 0.95))
 
+    def clumps(self):
+        """Where bushes stand in groups: patches some metres wide over part of the ground."""
+        wide, share = RULES["bushes"]["clump"]
+        cell = int(wide / 2 / FINE)
+        noise = np.random.default_rng(31).random((self.kind.shape[0] // cell + 3, self.kind.shape[1] // cell + 3)).astype(np.float32)
+        noise = cv2.resize(noise, None, fx=cell, fy=cell, interpolation=cv2.INTER_CUBIC)[:self.kind.shape[0], :self.kind.shape[1]]
+        return noise > np.quantile(noise[::16, ::16], share)
+
     def scatter(self, mask, shares, gap, share=1.0, margin=1.5):
         L = self.land
         good = away(~mask, FINE) > margin
@@ -335,7 +358,7 @@ class Green:
         orchard = np.zeros(L.what.shape, np.uint8)
         for _, t, s in L.map.areas(["landuse=orchard", "landuse=plant_nursery"]): L.paint(s, 1, orchard)
         self.scatter(green & (orchard == 1), {"broadleaf": 1}, 5.5)
-        self.scatter(green & (park == 1) & self.inside, {"ball": 1}, 2.6, 0.22, 0.8)
+        self.scatter(green & (park == 1) & self.inside & self.clumps(), R["bushes"]["park"], 1.5, 0.34, 0.8)
 
     def beds(self):
         """Rows of hedge and flowers along the kerb where a photograph shows them, as pieces one metre long."""
@@ -377,10 +400,11 @@ class Green:
                 # Open where the strip ends: cars turn and people cross there.
                 if ok and self.off_road[j, i] < rule["inside"] + 0.6 and self.estate.contains(Point(m.x, m.y)) and s % rule["every"] < rule["run"]:
                     rows.append((m.x, L.plan["kerb"] if L.raised[j, i] else 0.0, m.y, -math.atan2(b.y - a.y, b.x - a.x), self.dice.uniform(0.94, 1.06)))
-        # None in a yard that is paved whole.
+        # None in a yard that is paved whole, or where a photograph shows open grass.
+        rows = [r for r in rows if all(math.hypot(r[0] - x, r[2] - z) > far for x, z, far in rule["none"]["spots"])]
         yards = [s for _, t, s in L.map.areas(["landuse"]) if t.get("name") in RULES["paved"]["areas"]]
         self.rows.setdefault("hedge", []).extend(r for r in rows if not any(y.covers(Point(r[0], r[2])) for y in yards))
-        self.scatter(self.median & (core == 1) & self.inside, {"ball": 1}, 3.2, 0.5, rule["inside"] + 0.8)
+        self.scatter(self.median & (core == 1) & self.inside, RULES["bushes"]["median"], 3.2, 0.5, rule["inside"] + 0.8)
 
 
 def main():
@@ -391,6 +415,10 @@ def main():
     report["shore_triangles"], report["lakes"] = g.lakes()
     report["mapped"] = g.mapped()
     g.beaches()
+    # Rows that a photograph shows and no street explains.
+    for row in RULES["rows"]:
+        line = LineString(row["line"])
+        for s in np.arange(0, line.length + 0.1, row["every"]): g.add(row["kind"], *line.interpolate(s).coords[0], 1.0)
     g.streets()
     g.parks()
     if "hedge" in json.loads((HERE / "game/data/green.json").read_text())["plants"]: g.hedges()

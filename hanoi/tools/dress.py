@@ -78,6 +78,7 @@ class Ocean(dress.Dress):
 
     # A planned estate: who sells and sits outdoors does so before shophouses and in the old villages. Pipes, meters and yard gates of the pack belong to the villages.
     def company(self): return self.only(("shophouse", "tube"), super().company)
+    def cars(self): return self.only(("shophouse",), super().cars)
     def trim(self): return self.only(("tube",), super().trim)
     def gates(self): return self.only(("tube",), super().gates)
 

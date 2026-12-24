@@ -1,6 +1,6 @@
 {
  "about": "Written by tools/buses.gd. Stops of the map in an order of our own",
- "metres": 29138,
+ "metres": 29557,
  "stops": [
   {
    "at": [
@@ -238,12 +238,12 @@
   },
   {
    "at": [
-    1127.1,
-    59.8
+    1130.7,
+    55.4
    ],
    "lane": 2612,
    "name": "TTTM Vincom OceanPark",
-   "s": 162.46
+   "s": 163.33
   },
   {
    "at": [

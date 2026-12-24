@@ -3,8 +3,8 @@
 - **Works:** Vinhomes Ocean Park from map data, 3.3 by 2.5 km: streets, fronts, water, planting, furniture, people, traffic with taxis and buses, a car to get into that also drives to six places by itself. `sh tools/all.sh`
   makes all of it from `sources/` (5 minutes 51 on a busy server).
 - **Whose code:** the place holds data and choices. Car, screen, traffic and its drawing, buses, sounds, keys, saves, photographs, clock and rain are Atum World's. `game/place/` is one short script for each kind of thing.
-- **The VinFast fleet** comes from Atum World by `engine.py add` (`tools/all.sh` does it). The player drives the VF 7 with its cabin. In the traffic: VF 3, VF 5, VF 6, VF 7, VF 8, VF 9, VF e34, the cyan taxis Herio Green and VF e34, and the Evo200. Limo Green,
-  Minio Green and EC Van do not drive until they are built: a Tesla stood in for them. VinBus drives and stands in its depot. What drives as soon as its folder is there: `sheet.json`, `body.glb.bin` and `far.glb.bin`, or a sheet that names the car it builds on.
+- **The VinFast fleet** comes from Atum World by `engine.py add` (`tools/all.sh` does it). The player drives the VF 7 with its cabin. In the traffic: VF 3, VF 5, VF 6, VF 7, VF 8, VF 9, VF e34, the cyan taxis Herio Green and VF e34, the scooters Evo200, Evo Grand and Klara S, Limo Green and Minio Green in cyan as taxis and in other colours. Only the EC Van is missing.
+  VinBus drives and stands in its depot. What drives as soon as its folder is there: `sheet.json`, `body.glb.bin` and `far.glb.bin`, or a sheet that names the car it builds on.
 
 ## Measured, 23 December 2026, software renderer, 1280 x 720
 
@@ -81,10 +81,13 @@ off on average and 2.8 at worst, Hải Âu through seven crossings, 3.6 and 5.1.
 | TechnoPark | measured at night: storeys of 3.80 m, light points 2.9 m apart, crown, lit shaft between the towers. Height published and found again within 2.5 percent. Its glass by day is an estimate | 4.14 m, no lights |
 | Avenue, San Hô and mall streets | measured: crowns 9 to 12 m, 11 to 12 m apart, two rows in the median, fan palms 6 m up and 9 m apart, slabs of 0.6 m, red and yellow rows of pavers | palms in the median, guesses |
 | VinUni | measured on building D, the main block and the tower: 4.5 to 4.7 m a storey, arcade of 5.9 m. It stood at half its height before | 3.15 and 4.2 m |
-| Shophouses | measured at the mall: floors of 4.9, 3.9 and three times 3.4 m, a bay every 12.6 m | beige rows of 3.4 m |
+| Shophouses | one bay measured at the mall part by part, `research/shophouse_bay.json`: floors of 4.9, 4.65 and three times 3.4 m, a bay every 12.6 m, grooved bays, ribs, lattice, strings, iron. How far things stand out is a guess. Hải Âu 2 and the attached houses on San Hô get the same parts on 6 m, with shops below: no photograph of them | beige rows of 3.4 m, later flat ones |
+| Ground at the mall | the kerb solved from two photographs: a bay of asphalt up to 20 m deep before the mall, the carriageway 6.5 m nearer to it than the map says, slabs of 0.4 by 0.83 m in three tones and squares of 0.4 beside the kerb, a row of palms | slabs of 0.6 m all the way to the map's road |
+| Night | walls of the towers lilac to white, rooms amber and white. In the pictures of 2020 or 2021 6 to 20 windows in a hundred are lit, here up to 62 in 2026: estimate. The red front with the yellow star is `shows` in data/finish.json, on national holidays or by `-- --show holiday` | brown walls, dark rooms |
 | Villas | white walls, slate gables, tall round windows, black iron: seen on four pictures. Sizes by eye | yellow and terracotta, wrong |
 | Hải Âu 2 and 3 | 113 rows of houses from the drawing in place of 86 fragments. Only the row across Hải Âu 3 was seen in a photograph | gaps |
 | The Zurich and the west | a façade grid measured earlier out of a flat there. Beverly, London, Paris, Pavilion take it over: estimate | as Sapphire |
+| Streets by the hour | data/life.json `hours`: up to 99 vehicles and 110 people near by, cars at half of the kerbs and on the paving before shops. Counted on three photographs of one place, the hours are estimates | 70 and 45 at any time |
 | Mall, car parks, Brighton College, Vinschool | seen on photographs, colours and order right, sizes mostly by eye. Screen, fins and the roof on its trunk since 24 December | invented |
 | Air | a clear day after a north-easterly, sixteen kilometres of sight: chosen after the drone pictures | six kilometres, brown |
 
@@ -164,5 +167,5 @@ Asked for by the owner on 24 December 2026, not urgent, after the VF 7 and the s
 
 - **VinFast fleet:** `tools/photos/queue.txt` lists the openly licensed photographs by model. `python3 tools/photos/get.py tools/photos/queue.txt private/photos` brings them slowly into a folder that git ignores. Atum World's
   `tools/vehicles/README.md` and `recipes/cars/vinfast_vf3` show how one is made. After each outside comes a cabin like the VF 7's.
-- **Riders:** the Evo200 brings its own poses. The people here were baked before it, so hands may miss its bar until `sources/people` names `ride-vinfast_evo200` and is baked again.
+- **People:** Atum World's eight in summer clothes, baked here with the grips of our three scooters: `sources/people/crowd.json` says how. Another scooter needs `ride-ID` and `pillion-ID` there and another bake. Who stands and looks is `game/data/people.json`.
 - **Ocean Park against photographs:** `research/cameras.json` holds the cameras. To add one, read `tools/fronts/README.md` in Atum World, mark corners of outlines, and give the style its `from`. Photographs of the lagoon and of TechnoPark by day are wanted most.

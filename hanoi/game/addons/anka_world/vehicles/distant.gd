@@ -10,6 +10,7 @@ extends Node3D
 const Folder := preload("folder.gd")
 const Look := preload("distant.gdshader")
 const Plate := preload("distant_plate.gdshader")
+const Shade := preload("distant_shade.gdshader")
 const LIT := {"on": 1, "slow": 2, "left": 4, "right": 8, "beam": 16}
 const KINDS := {"paint": 1, "glass": 2}
 # Finishes of kind "lamp", by the start of their names.
@@ -56,8 +57,21 @@ func add(folder: String) -> bool:
 	node.material_override.shader = Look
 	# They are where their transforms say, which the engine would have to add up each frame.
 	node.custom_aabb = AABB(Vector3.ONE * -1e5, Vector3.ONE * 2e5)
+	# Shadows have a copy of their own: it also stands where a whole vehicle does, and only as far off as somebody sees a shadow.
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(node)
-	models[folder] = {"node": node, "rows": [], "slots": slots, "sets": {({}).hash(): 0}, "others": PackedVector4Array()}
+	var shade := MultiMeshInstance3D.new()
+	shade.multimesh = MultiMesh.new()
+	shade.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	shade.multimesh.mesh = node.multimesh.mesh
+	shade.material_override = ShaderMaterial.new()
+	shade.material_override.shader = Shade
+	# Two wheels are thin, and would lose half their shadow.
+	shade.material_override.set_shader_parameter("inset", 0.012 if sheet.has("rider") else 0.025)
+	shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	shade.custom_aabb = node.custom_aabb
+	add_child(shade)
+	models[folder] = {"node": node, "shade": shade, "thrown": [], "rows": [], "slots": slots, "sets": {({}).hash(): 0}, "others": PackedVector4Array()}
 	models[folder].others.resize(SLOTS * SETS)
 	return true
 
@@ -106,6 +120,13 @@ func plates(pictures: Array) -> void:
 	for i in pictures.size():
 		var one: Image = (pictures[i].get_image() if pictures[i] is Texture2D else pictures[i]).duplicate()
 		one.clear_mipmaps()
+		if one.detect_alpha():
+			# Signs are clear between their letters, and dark behind.
+			one.convert(Image.FORMAT_RGBA8)
+			var dark := Image.create(one.get_width(), one.get_height(), false, Image.FORMAT_RGBA8)
+			dark.fill(Color(0.015, 0.015, 0.017))
+			dark.blend_rect(one, Rect2i(Vector2i.ZERO, one.get_size()), Vector2i.ZERO)
+			one = dark
 		one.convert(Image.FORMAT_RGB8)
 		one.resize(CELL.x, CELL.y, Image.INTERPOLATE_LANCZOS)
 		page.blit_rect(one, Rect2i(Vector2i.ZERO, CELL), Vector2i(i % ACROSS, i / ACROSS) * CELL)
@@ -142,6 +163,7 @@ static func whole(files: PackedStringArray, sheet: Dictionary, slots := []) -> A
 		if row.kind == "lamp":
 			for name in LAMPS:
 				if finish.begins_with(name): kind = LAMPS[name]
+		if row.kind == "glass" and finish != "windscreen" and sheet.get("lights", {}).has("saloon"): kind = 11
 		# Clear covers of lamps would hide them.
 		if row.kind == "glass" and (row.get("lamp", false) or row.get("passes", 0.0) > 0.8): continue
 		var arrays := part.mesh.surface_get_arrays(0)
@@ -172,7 +194,9 @@ static func whole(files: PackedStringArray, sheet: Dictionary, slots := []) -> A
 
 ## Every drawn frame: begin, put and sign_ all that are there, finish.
 func begin() -> void:
-	for folder in models: models[folder].rows.clear()
+	for folder in models:
+		models[folder].rows.clear()
+		models[folder].thrown.clear()
 	_signs.clear()
 
 
@@ -181,9 +205,14 @@ func put(folder: String, at: Transform3D, paint: Color, lamps := 0, also := {}) 
 	models[folder].rows.append([at, paint, lamps, _coats(folder, also) if also else 0])
 
 
-## A plate with its middle at `at`, its face towards +Z.
-func sign_(at: Transform3D, size: Vector2, picture) -> void:
-	if _cells.has(picture): _signs.append([at.scaled_local(Vector3(size.x, size.y, 1.0)), _cells[picture]])
+## The shadow of one of that folder there, whether the light copy is drawn or a whole vehicle.
+func throw(folder: String, at: Transform3D) -> void:
+	models[folder].thrown.append(at)
+
+
+## A plate with its middle at `at`, its face towards +Z. One that `glows` is a display.
+func sign_(at: Transform3D, size: Vector2, picture, glows := false) -> void:
+	if _cells.has(picture): _signs.append([at.scaled_local(Vector3(size.x, size.y, 1.0)), _cells[picture] + Color(0, 0, 1.0 if glows else 0.0, 0)])
 
 
 func finish() -> void:
@@ -193,6 +222,9 @@ func finish() -> void:
 		for i in rows.size():
 			to.set_instance_transform(i, rows[i][0])
 			to.set_instance_custom_data(i, told(rows[i]))
+		var thrown: Array = models[folder].thrown
+		to = _room(models[folder].shade.multimesh, thrown.size())
+		for i in thrown.size(): to.set_instance_transform(i, thrown[i])
 	var to := _room(_plates.multimesh, _signs.size())
 	for i in _signs.size():
 		to.set_instance_transform(i, _signs[i][0])
