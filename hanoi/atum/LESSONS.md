@@ -68,9 +68,14 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 - **The end of the survey is a hole.** Past the box lay a brown void, and from a high road one sees it at once. Coarse heights and a satellite's picture fill it in an hour.
 - **Godot turns the normal of a back face round by itself** where a shader has `cull_disabled`. Doing it again (`if (!FRONT_FACING) NORMAL = -NORMAL`) draws hair, leaves and cloth black from behind. Only a closed
   part that a mirror turned inside out wants it. Four squares facing four ways, drawn once, settle which case it is.
+- **Contact shading draws a dotted line round every edge in the Compatibility renderer.** Godot's `ssao_enabled` is fine in Forward+. Turn it off where `RenderingServer.get_current_rendering_method()` is `gl_compatibility`,
+  and look at pictures from both: a browser's never had it, so only the desktop's Compatibility pictures looked wrong.
+- **One glaring spot can take the range of a whole picture.** Light in eight bits shares one scale. A few texels beside a lit strip were 51 where a wall is 0.03, and the ceiling kept six codes of 255: grey patches with hard edges, in four homes before
+  anybody saw it. Ask how much one code changes an ordinary wall, not only the brightest place. `tools/roomlight` has `knee` and `check` for it.
 - **Baked shade is too deep under cards.** Rays that start under a layer of hair hit it at once, and the head turns black in spots. Give shade a floor there.
 - **Hold an explanation against a picture before telling it.** The shoulder of a car mirrored too little sky. The numbers said that the whole picture was too dark, and it was; made twice as bright, the shoulder was as dull against the wall as before.
-  The paint leaned 30 degrees there, and about 50 give the light of the photograph. Change the suspected cause alone and look whether the thing goes away.
+  Next the lean of the panel was blamed, 30 degrees where about 50 would give that light. Measured over eight photographs the real panel cannot lean so far, and with its true creases the shoulder was as dull as before.
+  What is left is what stands opposite. Three explanations, each with numbers, and two were wrong: change the suspected cause alone and look whether the thing goes away.
 - **Know what you divide by.** The brightest part of a picture's upper third was taken for a white wall. In one picture it was the sky.
 
 ## Motion and feel
@@ -239,6 +244,8 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
   they became a mesh, and wait with `Threads.finish()`.
 - **A safe wait beside the unsafe one is not enough.** `Threads.finish()` was there and one script of ten used it. The others were harmless until somebody moved one more line to the other thread, and the whole suite passed, for without a screen
   nobody has to answer. Make the safe way the only one and let a test read the scripts for the other. And look into a render that was ended for doing nothing: it had happened once before and was put down to a full machine.
+- **Forward+ can wait for ever for a shader that is not in the cache.** The game stands still with an idle processor. Godot has one worker for each core, all four waited for the same new shader, and compiling it needed a free one. A changed blank line in a
+  shader was enough, and with a warm cache it never happens. `worker_pool/max_threads=16` under `[threading]` in `project.godot` cured it. More cores make it rarer, not impossible.
 - **Two that touch need one answer between them.** Hills gave way to each of two neighbours, one cell short of its edge as usual, and stood up as a wall exactly on the line between them. Ask about all of them together.
 - **Look only as far as one looks.** A car slowed down for a tight turn a kilometre ahead, since the first turn on its way was counted before the distance was. It crept there at 9 km/h, and every other test drove past no such turn.
 - **A test that saves finds what the last one saved.** A measurement began where an earlier run had ended. Give each run a folder of its own and take it away.
@@ -316,3 +323,7 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
   anything that was taken over from earlier work, before more is built beside it.
 - **Put a matt patch in the open before you repaint a wall.** White fronts were too dark under cloud. Their paint, their dirt and the picture's curve were all suspected in turn. Two patches of a known tone, one upright and one level, showed in one picture that it was the light.
 - **Wait for a thread in one way only.** A second way, three lines long, stood the game still a few hours after the rule was written down, and every test without a screen was green. The rule is a test now.
+- **A line says where, not how.** Seams within millimetres of the photographs say nothing about how the panel between them leans, and gloss shows direction and nothing else. Measure that too, from what it mirrors, in more than one
+  photograph: an edge that stays in its place is metal, one that moves is a mirrored roof. It gives sharp creases. It does not make another car of it.
+- **A switch that says off may not be all of it.** A stream ran at half speed for a day with the engine's drawing loop switched off. Reading a picture back leaves work behind, and the engine draws everything to get it done. Timing
+  the parts found nothing. A stack sample of the running game, `sample PID 5` on a Mac, showed the same call at two places in ten seconds.

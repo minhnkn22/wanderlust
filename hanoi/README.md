@@ -38,15 +38,15 @@ When it plays, the VF 7 stands near the Sapphire towers. It begins with the **mi
 **Tell us:** `numbers.txt`, which quality you kept, and where it jerked or looked wrong: **P** saves a picture in Pictures. Nobody has run this place on a graphics card yet. All we know is counted on a computer without one: some
 2 GB of memory, and the triangles in STATE.md.
 
-**On a phone or another computer.** A computer with a real graphics card, such as a Mac mini, plays it and sends the picture. On that computer, in this folder, after `tools/all.sh`, with
-Node 22 and ffmpeg (`brew install node ffmpeg`):
+**In a browser, on a phone or another computer.** It does not run in the browser: a computer with a real graphics card, such as a Mac mini, plays it and sends picture and sound. Once on that computer `brew install ffmpeg`, and [Tailscale](https://tailscale.com) on it and on whatever you
+play from. Then in this folder:
 
 ```sh
-GODOT=godot node atum/tools/play/stream/serve.mjs game --name "Ocean Park" --share 75 --touch "F:In and out,G:Drive for me,T:Where to,C:Camera,L:Later,Space:Brake" --home ~/ocean-park-saves
+sh tools/try.sh browser
 ```
 
-Then open http://127.0.0.1:8010 there, and with `?numbers` behind it to read the frame rate. For other machines of yours put Tailscale before it: `tailscale serve --bg --https=8450 http://127.0.0.1:8010`, and add
-`--host NAME.TAILNET.ts.net` to the command. Never on the open internet. If it is slow, add `-- --middle` or `-- --cheap` at the end.
+It says which address to open, here and on your other devices, and the one command that Tailscale needs once. One plays, the others watch. `?numbers` behind the address shows how fast pictures come. Ctrl+C ends it. **There is no password: whoever reaches the address can play. So only over your own
+Tailscale network, never on the open internet.** It was tried here without a graphics card, not yet on a Mac.
 
 `data/town` and `data/finish` are made by that script and are not in the repository. An older `game/data/town` without its maker's mark stops the
 script: delete that folder first.

@@ -158,6 +158,8 @@ func lines() -> void:
 	var finish = parts.finish.finish if parts.has("finish") else null
 	var most := 0.0 if not finish else 900.0 if finish.cheap else 1080.0 if finish.middle else 0.0
 	if most <= 0.0 or OS.get_cmdline_user_args().has("--every-line"): return
+	# Seen in a browser elsewhere, the place is drawn into a view that has a size of its own, and not into this window.
+	if get_viewport() != get_window(): return
 	get_window().scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR
 	get_window().scaling_3d_scale = clampf(most / maxf(get_window().size.y, 1.0), 0.5, 1.0)
 
