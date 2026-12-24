@@ -33,7 +33,7 @@
   ],
   "swell": 1.6,
   "length": 110,
-  "from": "mean sea level in NAVD88 still to be checked at the Monterey tide gauge, 9413450. The Pacific swell comes from the west-north-west"
+  "from": "mean sea level at the Monterey tide gauge, 9413450, 0.905 m in NAVD88 over the years 1983 to 2001. The Pacific swell comes from the west-north-west"
  },
  "ground": {
   "photo": "res://data/ground.webp",

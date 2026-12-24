@@ -9,6 +9,8 @@ $GODOT --path game        # W A S D to walk, mouse to look, H for all keys, Esca
 You begin beside the car, north of Bixby Creek Bridge in Big Sur. F gets in, and G lets it drive over the bridge by itself. `sh sources/rebuild.sh` makes everything in `game/data` anew from the sources, and
 `sh sources/rebuild.sh scans` brings the scanned surfaces, which are not in Git. The order of work is [the engine's](atum/tools/landscape/README.md).
 
+Metres east (x) and south (z) of 36.37125 N, 121.90275 W. Heights are in NAVD88, in which the sea stands at 0.9 m on average.
+
 | Where | What |
 | --- | --- |
 | `game/` | The Godot project. `main.gd` puts the place together, `hud.gd` has the keys and what is written, `ears.gd` what is heard. `data/place.json` holds the facts of the place, `data/views.json` the fixed views |

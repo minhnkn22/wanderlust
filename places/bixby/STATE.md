@@ -9,13 +9,13 @@
 
 ## Next
 
-1. Independent review, then merge the engine's branch and this one.
-2. Ground at 2 m beside the road, where banks show the 4 m grid.
+1. Merge the engine's branch and this one.
+2. Ground at 2 m, where banks beside the road show the 4 m grid. Tried on 24 December: cliffs and cuts are crisper, with a million triangles and 14 MB more. Its speed is still to be measured on a quiet machine.
 3. The way here from Malibu, and back.
 
 ## Known to be wrong or missing
 
-- Sea level and air are stand-ins: the tide gauge at Monterey (9413450) and AERONET have the real ones.
+- The sea stands at its mean level all day. The tide there runs from 0.04 to 1.67 m. The air is a stand-in: AERONET has the real one.
 - No parked cars and no people in the turn-outs, where there are always some. No paint there, and a gap in the edge line where a turn-out meets the road.
 - Which kind of plant stands where is a guess from height, tone and distance to the sea. Missing though often reported here: Pride of Madeira (the purple spikes beside the bridge), blueblossom, monkeyflower, Monterey pine.
 - Rocky Creek Bridge: the arch, its columns and the towers are where the laser saw them. The widths of its ribs, the piers at both ends and the ledges on the towers are judged from one photograph and the span.
