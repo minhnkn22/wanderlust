@@ -1,4 +1,22 @@
 # Wanderlust development log
+## Shade one can see into, and a quicker Point Sur · 24 December 2026
+
+Branch feat/road-store. Under the trees at the Little Sur River the ground was black in the afternoon. The aerial photograph has the crowns and their shadows on it, the game drew both again, and the shader took crowns for scrub besides. Each stretch now has a small picture of what the ground is like there, out of the open ground beside it.
+
+Point Sur drew slower than Bixby Creek though it draws less. Switching parts off one by one led to a single line in the shader of leaves, which sent them all to the pass for transparent things. Without it a frame there takes 13.7 ms from inside the car, not 16.9, and 13.2 at Bixby Creek, not 14.6. While driving into Point Sur it is 15.1 on the mean, not 16.8.
+
+The photographs of the ground are packed for the graphics card and have smaller copies now: 970 MB of pictures, not 1,113.
+
+Reused: everything, and all of it went to Atum World: `planting`, `landscape`, `onward`, `tools/landscape/growth.py`, and `tools/play/store.py`, which keeps large data outside Git. Left here: the three small pictures, and a measurement that can start at any line.
+
+Checked: eighteen views before and after each step, in which only the ground under trees changed, and flicker between frames that move by 3 cm, which did not grow. A test then crashed once and never again. The crash report led to a fault of Godot 4.7.2: a line whose types it does not know may crash when several threads run it for the first time. What threads run in the engine has types now.
+
+An independent review found eleven faults, all mended: five in the store before it held anything, a photograph read one metre beside the survey, ground without trees that counted as hidden, and a measurement here that could succeed without crossing the line. The trees were found again with that metre put right. There are 47,169 on the three stretches' own ground. The 54,457 given before could not be reckoned again.
+
+A second look at the repairs found seven narrower gaps, nearly all in the store, such as a folder that becomes a link while a pack is laid out. They are mended in Atum World's #47, which is merged and pinned here. Its five parts of tests and the three checks of this place pass on that commit.
+
+Not used yet: the store. Where the data go is still the owner's to decide.
+
 ## Point Sur, the third stretch of the road · 24 December 2026
 
 Branch feat/road-point-sur. Highway 1 goes on past Point Sur to Andrew Molera State Park, 12 km from the start. The tools made it alone from the road's line. Looking at the pictures then showed what they got wrong, and nearly all of it was wrong for any place like it, so it was mended in Atum World's #45.
