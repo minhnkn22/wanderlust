@@ -34,3 +34,5 @@ One frame more or less is about 1 ms here, so nothing got slower or faster that 
 Astra held the first version back with ten findings. The [development log](../../../../DEVELOPMENT_LOG.md) has what they were. Each is mended, and those that a test can see have one: walls under a sloping roof, both sides of a street, a door behind a hedge, a bend, half a set of records, nothing at all (in the engine's `tests/houses.py` and `tests/anka_houses.gd`), and walls over the sand and in the car park (in `beach_houses`).
 
 A second look at the repairs found four more, also mended and tested: a seam of up to 5 cm where a roof climbs away from the wall behind it, walls made twice in the same plane, which flicker, a house in the corner of two streets that kept clear of only one, and a cut file of shadow walls that was taken for a whole one.
+
+The engine revision that holds these last repairs is `7a0fb053`, pinned in `godot/atum-world.lock.json`. With it Malibu was built anew, and `beach_houses` passed on that build.
