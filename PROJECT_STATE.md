@@ -2,9 +2,9 @@
 
 ## Bixby Creek, the second stretch · 24 December 2026
 
-One drives, or is driven, over the bridge between surveyed hills with their real trees. Cars stand in the turn-outs where an aerial photograph shows them, and visitors where it shows small dark figures. [Where it stands and what is missing](places/bixby/STATE.md). The owner can play it on the tailnet. The engine's half is in Atum World since its #39.
+One drives, or is driven, over the bridge between surveyed hills with their real trees. Cars stand in the turn-outs where an aerial photograph shows them, and visitors where it shows small dark figures. One hears the sea along its real shore, and the birds of the region. [Where it stands and what is missing](places/bixby/STATE.md). The owner can play it on the tailnet. The engine's half is in Atum World since its #39.
 
-Next: parked cars and people in the turn-outs, then the way here from Malibu. Malibu does not need the new engine, but has to be checked with it before it takes it.
+Next: the way here from Malibu. Malibu does not need the new engine, but has to be checked with it before it takes it.
 
 ## Real sand and beach plants · 24 December 2026
 

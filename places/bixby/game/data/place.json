@@ -54,6 +54,7 @@
   "res://data/bridges/bixby",
   "res://data/bridges/rocky"
  ],
+ "calls": "res://assets/sounds/central_california",
  "sights": [
   [240, 126, 895],
   [-6, 50, -857]

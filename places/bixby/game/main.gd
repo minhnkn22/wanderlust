@@ -45,6 +45,7 @@ var walker := Walker.new()
 var camera := Camera3D.new()
 var town: Town
 var land: Land
+var growth: Growth
 var far: Land
 var sea: Sea
 var scrub: Thicket
@@ -178,7 +179,7 @@ func open_ground() -> void:
 	far.material.set_shader_parameter("scrub", Vector2(1.0, 2.4))
 	far.open(beyond, "res://data")
 	var airy := [land.material, far.material, sea.water]
-	var growth := Growth.new()
+	growth = Growth.new()
 	if growth.open("res://data/growth.json", land):
 		scrub = grown(growth, "scrub", growth.low, {})
 		trees = grown(growth, "trees", growth.tall, {"near": 40.0, "mid": 150.0, "far": 4500.0, "band": 12.0, "tile": 192.0, "step": 8.0, "breeze": 0.08, "far_shadows": true})

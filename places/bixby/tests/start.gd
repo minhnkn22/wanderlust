@@ -67,6 +67,13 @@ func run() -> void:
 		check(scene.parked.cars.is_empty() or scene.hud.thanks().contains(scene.hud.Fleet.thanks(scene.parked.folders())), "Nobody thanks the makers of the parked cars")
 		scene.ride = ride
 	check(scene.visitors != null and scene.visitors.people.size() == 6, "Not all six visitors stand there")
+	check(scene.ears.coast != null and scene.ears.calls != null, "The sea or the birds are not heard")
+	if scene.ears.coast:
+		var ear := Vector3(-30, scene.land.height_at(-30, -120) + 1.7, -120)
+		scene.ears.coast.listen(ear)
+		var near: float = scene.ears.coast.roar
+		scene.ears.coast.listen(Vector3(900, scene.land.height_at(900, 300) + 1.7, 300))
+		check(near > 45.0 and near < 62.0 and near - scene.ears.coast.roar > 15.0, "The sea has %.0f dB(A) at the lookout and %.0f behind the hills" % [near, scene.ears.coast.roar])
 	if scene.visitors:
 		var rows: Array = scene.visitors.people.map(func(one): return one.get_instance_shader_parameter("row"))
 		for i in 5: await process_frame
