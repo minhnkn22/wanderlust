@@ -1,7 +1,8 @@
 extends SceneTree
 # The coast's heights: from the road, from the pier and from the sand, at places that a build from before has as well.
-#   godot --path PROJECT --script heights_views.gd -- --capture-trial DIR
+#   godot --path PROJECT --script heights_views.gd -- --capture-trial DIR [--cost]
 const CaptureLab = preload("res://addons/anka_world/lab/capture.gd")
+const Pace = preload("res://addons/anka_world/lab/pace.gd")
 # Eye and aim, hour.
 const FIXED := {
 	"road-pier": [Vector3(-1150, 1.3, -9), Vector3(-1230, -2.0, 60), 15.0],
@@ -68,5 +69,10 @@ func run():
 				scene.scenery.environment_sync(g.camera, scene.pacific.rig)
 			await CaptureLab.draw(self)
 		target.get_texture().get_image().save_png(out.path_join(view + ".png"))
+		if "--cost" in args:
+			var took := []
+			for turn in 5: took.append((await Pace.measure(self, Callable(), 30, 6)).mean)
+			took.sort()
+			print("COST %s %.2f ms" % [view, took[2]])
 	print("VIEWS OK")
 	quit()

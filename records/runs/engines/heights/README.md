@@ -46,7 +46,15 @@ are still the same to the last bit.
 All 15 fixed views: the road, the car, the cafe and the forecourt differ by 0.14 of 255 or less. Carbon Beach, the pier, its bench and the rain over the sea changed, as they should.
 The native suite, the map test on the packed data and the browser game's tests pass.
 
-**Not measured:** the cost of a frame. The water, the ground and the stones draw the same triangles as before but for 59 more stones and the towels. Nothing here was tried on the MacBook.
+Milliseconds a frame on the M2 Mac mini, by `heights_views.gd --cost`, both builds in turn and twice, which agreed within 0.12:
+
+| Same camera | Before | After |
+| --- | --- | --- |
+| From the road at the pier | 15.2 | 15.3 |
+| Above the pier's beach, above Carbon Beach | 18.6, 21.8 | 18.7, 21.9 |
+| From the pier's rail down, along the pier | 18.1, 16.3 | 18.6, 16.8 |
+
+The five views from the sand stand at other places in the two builds and took between 1.7 less and 0.3 more. Nothing here was tried on the MacBook.
 
 ## A crash on the way
 
