@@ -24,7 +24,7 @@ step 'fronts, roofs, aged ground, litter and scooters: this place over a finish 
 "$PYTHON" tools/dress.py
 
 step 'number plates'
-for kind in private trade motorcycle own; do "$PYTHON" atum/tools/vehicles/plates.py "sources/plates/$kind.json" "game/data/plates/$kind"; done
+for kind in private trade motorcycle own showroom; do "$PYTHON" atum/tools/vehicles/plates.py "sources/plates/$kind.json" "game/data/plates/$kind"; done
 
 step 'the round of the buses, by the new lanes'
 "$GODOT" --headless --path game --import >/dev/null 2>&1 || :

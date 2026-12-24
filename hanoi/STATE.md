@@ -173,6 +173,9 @@ distance was a fog that the ground part had added by itself. A grey card of 18 %
   So 7 of 11 were others, and all of those that were not there for VinFast's sake. That is one spot on one morning, more than three years ago, and carries no share: it says only that other brands are common. The share in the game is therefore
   a choice of ours and no measurement: `others.share` in `game/data/life.json`, 0.25 of the private cars, so that VinFasts stay the clear majority. Taxis and buses are VinFasts. When a street film of
   2026 comes, count again.
+- **White walls under a closed sky are too dark.** Against five photographs of Newone's (2021 and 2023), linear luminance in the middle: road 0.16, wall 0.48, sky 0.70. Ours beside photograph 03, whose road has 0.20: road 0.19, wall 0.36, and the blue
+  door 0.015 for 0.024. It is not the paint: a clean matt patch of albedo 0.72 beside them is as dark. Upright surfaces get 0.36 of the light of level ones where about 0.5 is right, so light from the ground is probably missing in Atum World. Until it is there,
+  `closed` in `data/place.json` helps with the curve of the picture. By sun nothing was compared: there is no photograph of white fronts here.
 - Number plates: sizes and colours are published, the lettering is Liberation Sans.
 - Rain wets level ground, glass and paint. Fronts, plants and furniture stay dry to look at.
 - Lamp posts, benches, signs and trunks stop feet and wheels. People on foot walk along the footways of the map and do not look out for them.

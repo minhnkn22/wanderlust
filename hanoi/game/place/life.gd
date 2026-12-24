@@ -56,6 +56,8 @@ func setup(place) -> void:
 	# A whole car has up to 170,000 triangles, drawn again for each shadow map.
 	if main.parts.has("finish") and main.parts.finish.finish.middle: fleet.most = 2
 	if main.parts.has("finish") and main.parts.finish.finish.cheap: fleet.most = 1
+	# One picture of the street for the paint and glass of all vehicles near the eye.
+	if main.parts.has("finish"): fleet.mirror = main.parts.finish.finish.mirror
 	add_child(fleet)
 	fleet.setup(main.traffic, models)
 	var kinds := Fleet.kinds(models)
@@ -103,6 +105,7 @@ func _cars_there(kinds: Array, models: Array) -> void:
 		var row: Array = rows[i]
 		var kind: Dictionary = {}
 		if row.size() > 3:
+			# The last of its kind in the list: a VF 9 from the showroom comes after the one that drives.
 			for k in cars:
 				if models[k.model].folder.get_file() == row[3]: kind = k
 		var dice := absi(hash(i * 5381 + 11)) % 10007 / 10007.0 * total
@@ -133,7 +136,7 @@ func _numbers() -> void:
 # data/life.json as streets/fleet.gd wants it: one model for each row that drives.
 func the_models() -> Array:
 	var plates := {}
-	for name in ["private", "trade", "motorcycle"]: plates[name] = Fleet.plates("res://data/plates/" + name)
+	for name in ["private", "trade", "motorcycle", "showroom"]: plates[name] = Fleet.plates("res://data/plates/" + name)
 	var out := []
 	# How much of the private cars other makes are is one number, `others` in the data.
 	var ours := 0.0
@@ -207,7 +210,11 @@ func lit(sun_height: float) -> void:
 	if not main.capturing: return
 	_settled += 1
 	if _settled != 3: return
-	for car in fleet.cars.values(): if is_instance_valid(car) and car.probe: car.probe.sync(sun_height, true)
+	var mirror = main.parts.finish.finish.mirror if main.parts.has("finish") else null
+	if not mirror: return
+	for car in fleet.cars.values(): if is_instance_valid(car): mirror.offer(car.global_position + Vector3.UP * 1.75)
+	if main.ride and main.ride.seated: mirror.offer(main.ride.car.global_position + Vector3.UP * 1.75)
+	mirror.about(main.camera.position, sun_height, true)
 
 
 func view(_row: Dictionary) -> void: _settled = 0

@@ -45,7 +45,7 @@ Packed by `tools/green_scans.sh`. The colours on screen are not the scans' own: 
 | Grass004 (lawn), Ground037 (weeds), Ground080 (trodden sand), Rocks023 (stone banks), Bark007 and Bark012 (stems), stand-ins | ambientCG, Lennart Demes | https://ambientcg.com/a/Grass004 and so on | CC0 1.0 | 2026-12-23 | d7d3f08e…, defa9f88…, 7b8593f6…, e6d52538…, eaa1e1bc…, 8514e883… |
 | LeafSet022, LeafSet024, Foliage006: the leaves of every plant, stand-ins for the real species | ambientCG, Lennart Demes | https://ambientcg.com/a/LeafSet022 and so on | CC0 1.0 | 2026-12-23 | b2bb1712…, 5038f0df…, e842382a… |
 | Crossings, lights, stops, chargers, gates, benches, poles (`sources/ocean-park/points.json`) | OpenStreetMap contributors, in the Overture Maps edition 2026-12-16.0 | https://overturemaps.org | ODbL 1.0 | 2026-12-23 | |
-| Letters on signs and number plates: Liberation Sans Bold, `sources/fonts` | Red Hat, Inc. | https://github.com/liberationfonts | SIL OFL 1.1 | 2026-12-23 | |
+| Letters on signs and number plates: Liberation Sans Bold and Bold Italic, `sources/fonts` | Red Hat, Inc. | https://github.com/liberationfonts | SIL OFL 1.1 | 2026-12-23 | |
 
 ## Cars, people and sounds
 

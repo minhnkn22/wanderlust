@@ -191,9 +191,9 @@
    "fov": 42
   },
   {
-   "id": "drive-lagoon-night",
-   "says": "salt lagoon, night",
-   "hour": 19.2,
+   "id": "drive-lagoon-evening",
+   "says": "salt lagoon, last light",
+   "hour": 17.68,
    "car": [
     820.5,
     193.0

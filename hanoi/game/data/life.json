@@ -20,7 +20,7 @@
   "moving": [
     {"model": "bike", "share": 50, "as": "motorcycle"},
     {"model": "vinfast_vf3", "share": 7}, {"model": "vinfast_vf5", "share": 7}, {"model": "vinfast_vf6", "share": 5}, {"model": "vinfast_vf7", "share": 3},
-    {"model": "vinfast_vf8", "share": 4}, {"model": "vinfast_vf9", "share": 2}, {"model": "vinfast_vfe34", "share": 3},
+    {"model": "vinfast_vf8", "share": 4}, {"model": "vinfast_vf9", "share": 2}, {"model": "vinfast_vf9", "share": 0, "plate": "showroom"}, {"model": "vinfast_vfe34", "share": 3},
     {"model": "toyota_vios", "share": 3}, {"model": "hyundai_grand_i10", "share": 2.5}, {"model": "mazda_cx5", "share": 2}, {"model": "kia_morning", "share": 2.5},
     {"model": "vinfast_herio", "share": 7, "use": "taxi"}, {"model": "vinfast_vfe34_taxi", "share": 3, "use": "taxi"}, {"model": "vinfast_limo_taxi", "share": 3, "use": "taxi"}, {"model": "vinfast_minio_taxi", "share": 1.5, "use": "taxi"}, {"model": "vinfast_limo", "share": 2}, {"model": "vinfast_minio", "share": 1.5}, {"model": "vinfast_ecvan", "share": 2}],
   "taxi": {"from": "Xanh SM, now Green SM: cyan is published, this shade of it is a guess until it is measured in a photograph"},
@@ -32,9 +32,9 @@
     "clear": {"spots": [[814.5, 195.0, 9.0], [823.0, 195.0, 9.0]], "from": "the end of the showcase, where Hải Âu meets the shore road: choice. Nobody may park at a corner"},
     "share": {"residential": 0.5, "service": 0.3, "tertiary": 0.42, "secondary": 0.0}, "bikes": 14,
     "about": "share of the kerb by kind of road, and how many motorbikes there are to the same measure as the shares of cars in `moving`", "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02, 03 (2023) and VinBus 06, 08: a car every ten to fifteen metres of kerb and forecourt. Published: parking is short and cars overflow onto the streets"},
-  "stands": {"about": "cars that stand where a photograph shows them: x, z, turn in degrees, model, paint. Those before shops are worked out by tools/dress.py, `things.car` of data/finish.json",
+  "stands": {"about": "cars that stand where a photograph shows them: x, z, turn in degrees, model, paint. The VF 9s wear the plate of a car not yet handed over (share 0 in `moving`: it never drives). Those before shops are worked out by tools/dress.py, `things.car` of data/finish.json",
     "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02, 03, 04: a row of new cars along the kerb before the mall, handed over that day",
-    "rows": [[1207.5, 84.2, 186.9, "vinfast_vf9", "#1b2f7d"], [1201.3, 88.4, 186.9, "vinfast_vf9", "#b3151c"], [1188.0, 84.1, 240.3, "vinfast_vf9", "#b3151c"], [1180.6, 79.6, 60.3, "vinfast_vf8", "#b9bcc0"], [1163.4, 69.9, 240.3, "vinfast_vf6"], [1156.2, 65.8, 240.3, "vinfast_vf3"], [1207.1, 94.3, 150.5, "vinfast_vf9", "#1b2f7d"]]},
+    "rows": [[1207.5, 84.2, 186.9, "vinfast_vf9", "#2a3560"], [1201.3, 88.4, 186.9, "vinfast_vf9", "#b3151c"], [1188.0, 84.1, 240.3, "vinfast_vf9", "#b3151c"], [1180.6, 79.6, 60.3, "vinfast_vf8", "#b9bcc0"], [1163.4, 69.9, 240.3, "vinfast_vf6"], [1156.2, 65.8, 240.3, "vinfast_vf3"], [1207.1, 94.3, 150.5, "vinfast_vf9", "#2a3560"]]},
   "driving": {
     "car": {"pull": 1.7, "brake": 2.3, "pace": 0.95, "gap": 1.5, "headway": 1.2}, "bus": {"pull": 0.9, "brake": 1.7, "pace": 0.85, "gap": 2.2, "headway": 1.6},
     "motorcycle": {"length": 1.86, "width": 0.72, "axles": 1.31, "pull": 2.2, "brake": 3.0, "pace": 1.02, "gap": 0.7, "headway": 1.16},

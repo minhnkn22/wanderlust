@@ -181,6 +181,8 @@ func light() -> void:
 	rig.cover = clampf(maxf(rain * 2.0, grey), 0.0, 1.0)
 	rig.toward = -camera.global_basis.z
 	rig.update_light()
+	# Under a closed sky by day less light is white, as on the photographs. By sun and by night it is the engine's own (data/place.json, `closed`).
+	rig.environment.tonemap_agx_white = lerpf(rig.profile.tonemap_white, place.air.closed.white, rig.cover * rig.day)
 	rig.update_sky()
 	for part in parts.values():
 		if part.has_method("lit"): part.lit(rig.sun_direction.y)

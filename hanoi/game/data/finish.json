@@ -451,8 +451,8 @@
   "sky": {
    "clouds": 0.75,
    "high": 0.8,
-   "overcast": 3.1,
-   "from": "masterisehomes.com DJI_0095 and the drone over VinUni: a thin high veil and few low clouds. How much: by eye. Closed sky: as bright as in Newone's photographs of 27 March 2023, by eye"
+   "overcast": 2.7,
+   "from": "masterisehomes.com DJI_0095 and the drone over VinUni: a thin high veil and few low clouds. How much: by eye. Closed sky: with `closed` in data/place.json a road, white walls and a sky as near as they get to five photographs of Newone's of 2021 and 27 March 2023"
   },
   "plants": {
    "folder": "assets/plants",
@@ -480,14 +480,14 @@
     "techno": {
      "led": [
       "#ff0614",
-      12.0
+      8.0
      ],
      "led b": [
       "#ff0614",
-      12.0
+      8.0
      ],
      "light": [
-      "#ffb400", 2.6
+      "#ffb000", 3.6
      ]
     }
    },

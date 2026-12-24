@@ -29,7 +29,7 @@ func setup(place) -> void:
 	var own := Fleet.plates("res://data/plates/own")
 	var with := {"plate": own.plates[0], "plate_size": own.plate_size, "front": own.fronts[0], "front_size": own.front_size}
 	if data.paint: with.paint = data.paint
-	ride.setup(main.town, {"own": folder, "with": with, "drive": data.drive, "traffic": main.traffic, "models": []})
+	ride.setup(main.town, {"own": folder, "with": with, "drive": data.drive, "traffic": main.traffic, "models": [], "mirror": main.parts.finish.finish.mirror if main.parts.has("finish") else null})
 	ride.hands = data.hands
 	ride.driver.queued = data.patience
 	ride.stuck.connect(func(): main.hud.curtain.across(ride.rescue))
@@ -156,7 +156,9 @@ func step(dt: float, _eye: Vector3) -> void:
 	dash.show_now({"hour": main.hour, "dark": main.rig.day < 0.5, "to": point(destination), "name": data.destinations[destination].name})
 	ride.show_at(dt, main.camera, {"daylight": main.rig.day, "rain": main.rain, "page": dash.page(), "lamps": lamps})
 	# Between street lamps as bright as ours a low beam is lost to the eye. Only the player's own is strengthened.
-	if ride.car.lights and ride.car.lights.beam and ride.car.lights.beam.visible: ride.car.lights.beam.light_energy *= data.beams.strength
+	if ride.car.lights and ride.car.lights.beam and ride.car.lights.beam.visible:
+		ride.car.lights.beam.light_energy *= data.beams.strength
+		ride.car.lights.beam.spot_attenuation = data.beams.fall
 	ride.car.light(main.rig)
 
 
