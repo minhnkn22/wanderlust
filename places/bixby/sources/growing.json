@@ -1,5 +1,5 @@
 {
- "about": "Trees and scrub where the laser of 2018 found them: tools/landscape/growth.py. Which kind stands where is a guess from height, distance to the sea and tone",
+ "about": "Trees and scrub where the laser of 2018 found them: tools/landscape/growth.py. Which kind stands where is a guess from height, distance to the sea and tone. Bare: at the lookout stands something 10 m high in the survey that no photograph shows as a tree",
  "high": "../build/growth.npz",
  "colour": "../game/data/ground.webp",
  "area": {
@@ -41,6 +41,7 @@
    "kind": "sage"
   }
  ],
+ "bare": [[-58, -154, 6]],
  "bridges": 16,
  "fill": 0.5,
  "lush": 0.3

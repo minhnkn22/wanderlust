@@ -1,7 +1,8 @@
 extends SceneTree
 # Highway 1 from north of Bixby Creek Bridge to the fields south of it, in the car's own hands. The railing holds, and the ground goes on below the deck.
 
-const NORTH := Vector3(-45, 86, -160)
+# Between the cars of the photograph is no room, so it begins where the game does.
+const NORTH := Vector3(-66, 87, -166)
 const SOUTH := Vector3(83, 76, 160)
 
 var ok := true
