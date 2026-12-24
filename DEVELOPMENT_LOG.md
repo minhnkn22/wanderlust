@@ -152,6 +152,17 @@ Checked by `npm run lab:phone` in an emulated phone held sideways and upright: d
 
 Local to the browser game: it is a page, and the native game has no phone build. A second game in a browser would be the reason to share it.
 
+## Ocean Park with paint that mirrors its street · 24 December 2026
+
+[Hanoi](hanoi/STATE.md) stands on Atum World 5b42600. All seven checks pass on the committed state. Still nothing from a real graphics card.
+
+- One probe stands over the vehicle nearest to the eye and serves all near it. Before, everybody but the player mirrored the sky alone. By night lit shops run along the doors.
+- Beside a photograph from the same spot at the mall: the road is as bright, white walls have 0.36 where it has 0.6, the blue door 0.015 where it has 0.024. Plain patches showed that the paint of the walls is not at fault: upright surfaces get too little light under cloud, most likely
+  the ground's. A curve for closed skies stands in for it, in `place.json`, until the engine has it.
+- The bodies of the VF 9 and probably others lean too softly below the windows, so the bright line of the sky is missing there. Outlines do not show such a crease. That is being measured from the bands of light, for all cars.
+- The player's low beam burnt out what was close: our own setting, a third as strong at 4 m now. The holiday star follows its photograph, and the VF 9s before the mall wear the showroom's plate.
+- Next beside photographs: the fan palms, which are too round and dense, and the windows and balconies of the white fronts.
+
 ## Ocean Park with other makes, and far less work for the processor · 24 December 2026
 
 [Hanoi](hanoi/STATE.md) stands on Atum World c2e8c42. All seven checks pass on the committed state. It has still not run on a real graphics card.
