@@ -1,4 +1,14 @@
 # Wanderlust development log
+## Bixby Creek, the cars in the turn-outs · in progress since 24 December 2026
+
+Branch feat/bixby-turnouts. Fifteen parked cars stand where an aerial photograph of 4 June 2024 shows them, within half a metre. The highway lies under its real yellow line, which the map had some 2 m aside, and its paint goes on past the turn-outs. Five more makes drive, 26 cars in all. A ninth fixed view shows the turn-out.
+
+Reused: the engine's cars, parked-car drawing and streets. New there, on its branch feat/roadside: a tool that lays a road out straight with a ruler to read cars off a photograph, roads that follow their paint, paint past a lane, parked cars beside a road, traffic that slows only at real bends, and spots kept bare of plants. Left here: the fifteen marks. Left alone: Malibu, which would get the traffic's new pace with its next pin.
+
+Faults found on the way: a parking aisle in the map does not exist, so it is taken out in our own corrections. A pole beside the road had been drawn as a tree. Traffic crawled at 25 km/h where the line has points a few centimetres apart.
+
+Checked: the engine's tests, the start and the crossing here (33 s, no wheel more than 0.02 m off the road), nine views, and a frame's time of 12 to 14 ms on the Mac mini. Chosen, not measured: the makes, and which end of a car is the nose. Not done: people.
+
 ## Bixby Creek, the second stretch · in progress since 24 December 2026
 
 Branch feat/bixby. The owner chose the coast at Bixby Creek Bridge as the next stretch of the road trip. [places/bixby](places/bixby/README.md) is a place on Atum World made from its starter: surveyed ground and sea bed, the roads laid on an aerial photograph, the bridge from laser points. The tools for it are in the engine since its #39.

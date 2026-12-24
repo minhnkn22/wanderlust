@@ -6,11 +6,11 @@ cd "$(dirname "$0")/.."
 export PYTHONPATH="$PWD/${ATUM:-atum}"
 tool() { python3 -m "tools.$@"; }
 mkdir -p build game/data/town game/data/bridges
-for step in ${*:-heights photo roads streets colour bridges growth plants far scans}; do
+for step in ${*:-heights photo roads streets colour bridges growth plants far parked scans}; do
 	echo "-- $step"
 	case $step in
 		heights) tool measuring.ground sources/ground.json sources/map/heights.npz ;;
-		photo) tool measuring.aerial sources/aerial.json build/aerial.png ;;
+		photo) tool measuring.aerial sources/aerial.json build/aerial.png && tool measuring.aerial sources/aerial_fine.json build/aerial_fine.png ;;
 		roads) tool streets.straighten sources/roads.json sources/map/changes.json ;;
 		streets) tool streets.build sources/map game/data/town sources/map/rules.json sources/map/changes.json ;;
 		colour) tool landscape.colour sources/colour.json game/data/ground.webp ;;
@@ -20,6 +20,7 @@ for step in ${*:-heights photo roads streets colour bridges growth plants far sc
 		# The leaves are scans of ambientCG, CC0: LeafSet013, LeafSet019 and LeafSet024 as 1K PNG from https://ambientcg.com, each unpacked in a folder of its own.
 		plants) tool planting.grow sources/plants.json "${LEAVES:-build/leaves}" game/assets/plants/big_sur ;;
 		far) tool measuring.ground sources/far_ground.json build/far_ground.npz && tool measuring.aerial sources/far_photo.json build/far.png && tool landscape.far sources/far.json game/data/far ;;
+		parked) tool measuring.along sources/parked.json game/data/parked.json ;;
 		scans) tool polyhaven restore game/assets/scans ;;
 	esac
 done
