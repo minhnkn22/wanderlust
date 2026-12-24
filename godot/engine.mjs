@@ -32,6 +32,7 @@ export const parts = {
   'assets/plants/beach': 'fixtures/beach_plants',
   'assets/sand/beach': 'fixtures/sand',
   'assets/stones/boulders': 'fixtures/boulders',
+  'assets/walls/coast': 'fixtures/walls',
 }
 const addon = 'addons/anka_world'
 const lock = join(here, 'atum-world.lock.json')

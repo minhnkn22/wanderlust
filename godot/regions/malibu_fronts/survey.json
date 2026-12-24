@@ -1,0 +1,10 @@
+{
+ "about": "What massing.py of Atum World is told besides the outlines, the laser and the line of the road (malibu_highway/plan.json). Metres along that line, which begins at station 15100 of the game.",
+ "gone": [2797827, 2799790, 2802080],
+ "new": {"within": [14, 60], "least": 25},
+ "edges": {"within": [14.4, 18.5], "open": [[2412, 2606]]},
+ "open": [[191, 300], [671, 684], [2572, 2618]],
+ "why open": ["our home and its dunes", "the way to the second beach", "the pier"],
+ "why edges open": "the car park beside the pier, which has its own ground, kerbs and beds",
+ "clear": 15.3
+}

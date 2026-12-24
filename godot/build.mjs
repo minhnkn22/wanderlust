@@ -194,6 +194,10 @@ for (const kind of ['sand', 'beach_plants']) {
 }
 for (const file of readdirSync('godot/fixtures/boulders'))
   if (!file.endsWith('.md')) copyFileSync(join('godot/fixtures/boulders', file), join(data, 'boulders/scans', file))
+for (const scan of Object.keys(JSON.parse(readFileSync('godot/fixtures/walls/sheet.json')))) {
+  mkdirSync(join(data, 'walls', scan), { recursive: true })
+  for (const file of readdirSync(join('godot/fixtures/walls', scan))) copyFileSync(join('godot/fixtures/walls', scan, file), join(data, 'walls', scan, file))
+}
 for (const file of ['plates.json', 'plates.png.bin'])
   copyFileSync(join('godot/regions/malibu_plates', file), join(data, file))
 copyFileSync('godot/regions/malibu_plate.png', join(data, 'plate.png.bin'))
@@ -212,6 +216,8 @@ for (const file of ['sounds.bin', 'sounds.json'])
 run('route', join(data, 'route.json'))
 // The real width of the road, before anything is read off the sections.
 run('highway', data)
+// The measured houses on the beach side, in place of the browser's blocks.
+run('fronts', data)
 run('apron', out)
 run('facade', out)
 run('architecture', out)
@@ -245,7 +251,7 @@ const notices = [
   'godot/drivers/CREDITS.md',
   'godot/bystanders/lookout/CREDITS.md',
   'godot/bystanders/chairs/CREDITS.md',
-  ...[...fixtures, 'boulders', 'sand', 'beach_plants'].map((kind) => `godot/fixtures/${kind}/CREDITS.md`),
+  ...[...fixtures, 'boulders', 'sand', 'beach_plants', 'walls'].map((kind) => `godot/fixtures/${kind}/CREDITS.md`),
   'godot/malibu/addons/anka_world/LICENSE',
   'src/assets/rocketbox/LICENSE.md',
   'node_modules/three/LICENSE',

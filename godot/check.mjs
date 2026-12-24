@@ -48,6 +48,7 @@ try {
       p.includes('/beach') ||
       p.includes('/sky-') ||
       p.includes('/footing') ||
+      p.includes('/data/fronts') ||
       p.includes('people-'),
   })
   // Exercise the same scripts as the current checkout even when the
@@ -88,6 +89,7 @@ try {
     ['car_park', '--capture-trial'],
     ['highway'],
     ['older_trips'],
+    ['beach_houses'],
     ['beachgoers', '--capture-trial'],
     ['openings'],
     ['anka_architecture'],
