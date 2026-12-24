@@ -17,4 +17,7 @@ Cost on the M2 at 1280 x 720, whole frame with the picture read back, people and
 
 The computer used swap at the time, so take the differences and not the sums.
 
+Malibu took 120 files of the engine's present state with this. All native checks passed on it in four parts. Of the 15 fixed views, taken from the build before and from this one, ten are the same to the eye and to 0.03 of 255 steps on the mean, and the others
+differ where people now stand: at most 0.71 on the mean and 0.7 % of the picture, at the pier.
+
 [What was done and what is still wrong](../../../../docs/godot-beach-day.md)

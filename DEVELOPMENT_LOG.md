@@ -1,4 +1,12 @@
 # Wanderlust development log
+## A summer's day on Malibu's beach · 24 December 2026
+
+Branch feat/beach-day. [What was done, what is chosen and what is still wrong](docs/godot-beach-day.md). [Evidence](records/runs/engines/beach-day/README.md).
+
+A photograph for NOAA, 0.3 m a pixel, shows every parasol of one day in 2010. A new tool finds what lies and stands there, and another makes a day of it. A sharper photograph of 2024 turned out to show the beach after the fires of January 2025, so it was put aside.
+
+Reused: Atum World's visitors, its shapes and cloth, its ruler along a road and its reader of aerial photographs. New there: the finder, the day, people who come and go unseen, five things for a beach, six people who sit and two who stand. Left here: the outlines, the shares, who is on the pier, and an adapter that knows this game's sand, houses and stones.
+
 ## Shade one can see into, and a quicker Point Sur · 24 December 2026
 
 Branch feat/road-store. Under the trees at the Little Sur River the ground was black in the afternoon. The aerial photograph has the crowns and their shadows on it, the game drew both again, and the shader took crowns for scrub besides. Each stretch now has a small picture of what the ground is like there, out of the open ground beside it.
