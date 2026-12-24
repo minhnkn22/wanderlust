@@ -56,6 +56,7 @@ var numbers := Label.new()
 var _times := PackedFloat32Array()
 var said := ""
 var _left := 0.0
+var _since := 1.0
 
 
 func _init() -> void:
@@ -122,6 +123,7 @@ func thanks() -> String:
 func say(words: String, seconds := 3.5) -> void:
 	said = words
 	_left = seconds
+	_since = 1.0
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -134,6 +136,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func press(id: String) -> void:
+	_since = 1.0
 	match id:
 		"": return
 		"photo": photo.take([self])
@@ -150,6 +153,11 @@ func press(id: String) -> void:
 
 func show_now(dt: float) -> void:
 	_left = maxf(0.0, _left - dt)
+	if numbers.visible: _count(dt)
+	# Ten times a second is as often as anybody reads. Laying out text anew costs a millisecond.
+	_since += dt
+	if _since < 0.1: return
+	_since = 0.0
 	var ride = game.ride
 	var driving: bool = game.state() == "car"
 	gauge.visible = driving
@@ -170,7 +178,6 @@ func show_now(dt: float) -> void:
 	rows.append_array(keys.hint(game.state(), [keys.cap("enter"), "Get in"] if ride and ride.near(game.walker.body) else []))
 	hint.show_rows([] if guide.visible else rows)
 	dial.show_now(game.rain)
-	if numbers.visible: _count(dt)
 	var room := get_viewport().get_visible_rect().size
 	trip.reset_size()
 	gauge.reset_size()

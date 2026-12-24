@@ -24,6 +24,8 @@ var car := CarSound.new()
 ## Small waves on the beach of the salt lagoon.
 var coast: CoastSound
 var muted := false
+var _late := 0.0
+var _beach := Vector2.ZERO
 var _phase := 0.0
 
 
@@ -38,7 +40,11 @@ func setup(place) -> void:
 	if FileAccess.file_exists(SHORE):
 		coast = CoastSound.new()
 		add_child(coast)
-		coast.setup(bank, JSON.parse_string(FileAccess.get_file_as_string(SHORE)), Level.new())
+		var shore: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SHORE))
+		coast.setup(bank, shore, Level.new())
+		# Nothing on level ground hides a wave, so that few looks at it do.
+		coast.budget = 40
+		for row in shore.shore: _beach += Vector2(row[0], row[1]) / shore.shore.size()
 		var waves: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/surfaces.json")).evening.waves
 		coast.swell(waves.high, waves.long)
 	if not main.ride: return
@@ -55,13 +61,20 @@ func step(dt: float, eye: Vector3) -> void:
 	voices.listener = eye
 	if main.ride:
 		car.sync(dt, eye, {"inside": inside(), "awake": main.ride.seated or main.ride.signals == 2, "rain": main.rain, "horn": main.hud.keys.held("horn", "car") and main.state() == "car", "load": maxf(0.0, main.hud.keys.way("move", "car").y)})
-	var others := {}
-	for v in main.traffic.vehicles:
-		# There is no recording of a motorbike yet, and a car's would be wrong.
-		if not v.away and v.kind.as != "motorcycle" and not (main.ride and is_same(v, main.ride.driver.me)): others[v.id] = main.traffic.pose(v).origin + Vector3.UP * 0.4
-	passes.update(dt, eye, others, car.loss)
+	# Who passes is asked twenty times a second: with a hundred vehicles about, asking is what takes the time.
+	_late += dt
+	if _late >= 0.05:
+		var others := {}
+		for v in main.traffic.vehicles:
+			# There is no recording of a motorbike yet, and a car's would be wrong. Nobody hears one three streets away.
+			if v.away or v.kind.as == "motorcycle" or main.ride and is_same(v, main.ride.driver.me): continue
+			var at: Vector3 = main.traffic.pose(v).origin
+			if at.distance_squared_to(eye) < 150.0 * 150.0: others[v.id] = at + Vector3.UP * 0.4
+		passes.update(_late, eye, others, car.loss)
+		_late = 0.0
 	air.sync(dt, {"rain": main.rain, "night": 1.0 - main.rig.day, "leaves": LEAVES, "crickets": CRICKETS, "loss": car.loss})
-	if coast: coast.sync(dt, eye, car.loss)
+	# A kilometre inland there is nothing to hear of it.
+	if coast and Vector2(eye.x - _beach.x, eye.z - _beach.y).length() < 700.0: coast.sync(dt, eye, car.loss)
 	# A step whenever a foot comes down.
 	if floori(main.walker.phase) != floori(_phase) and main.state() == "foot": voices.play("step_stone", 50.0, main.walker.body, &"Master", 0.06)
 	_phase = main.walker.phase

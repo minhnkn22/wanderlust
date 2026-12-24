@@ -1,29 +1,40 @@
 # Hanoi
 
-A place on [Atum World](https://github.com/anka-ventures-labs/atum-world). Needs Godot 4.7.2, Python 3 and Node.
+A place on [Atum World](https://github.com/anka-ventures-labs/atum-world). Needs Godot 4.7.2, Python 3.12 to 3.14 and Node.
 
 ```sh
-PYTHON=python3 GODOT=godot ENGINE=../../atum-world sh tools/all.sh   # everything from sources/, about six minutes on one core
+PYTHON=python3 GODOT=godot ENGINE=../../atum-world sh tools/all.sh   # everything from sources/, about nine minutes. tools/try.sh names the Python packages
 $GODOT --path game                                                   # ? shows every key, F gets in and out, G drives there by itself
 ```
 
 ## Try it on a Mac
 
-One command, in this folder, with `brew install --cask godot` and `brew install node` done before and a clone of Atum World beside this repository:
+Once, what a Mac lacks, with [Homebrew](https://brew.sh):
 
 ```sh
-sh tools/try.sh
+brew install --cask godot
+brew install node python@3.13
 ```
 
-The first time it makes the place, about ten minutes, and packs its pictures for the graphics card, about ten more. We measured both on a busy server, not on a Mac. Then the VF 7 stands near the Sapphire towers. It begins with the **middle** quality, which is meant for an M2. `sh tools/try.sh full` and `sh tools/try.sh cheap` are the others.
+Then in this folder:
+
+```sh
+sh tools/try.sh numbers   # first this: it measures and closes
+sh tools/try.sh           # then this: it plays
+```
+
+The first time it fetches what it needs, Atum World included, into `build/`, makes the place, about ten minutes, and packs its pictures for the graphics card, about ten more. We measured both on a busy server, not on a Mac.
+It needs the internet for that first time only. To make it all again, delete `game/data/finish`.
+
+When it plays, the VF 7 stands near the Sapphire towers. It begins with the **middle** quality, which is meant for an M2. `sh tools/try.sh full` and `sh tools/try.sh cheap` are the others.
 
 1. **F** gets in, **G** lets the car drive by itself, **T** chooses where to: the salt lagoon is the whole showcase. **C** changes the camera, **Shift L** makes it an hour later, **?** shows every key.
 2. **I** shows numbers in the top left corner. The first is pictures a second, over the last second. 60 is as smooth as this screen gets, 30 is good for a slow drive, under 25 one feels it. "Slowest" is the longest single picture: over
    100 ms is a jerk one sees. Then what is drawn, picture + shadows, and the memory on the card. That and the game itself share the 8 GB of the Mac.
-3. `sh tools/try.sh numbers` measures the drive by day and by night in middle quality without anybody playing, about two minutes, and writes `numbers.txt`. Do this first.
+3. `sh tools/try.sh numbers` measures the drive by day and by night in middle quality without anybody playing, about two minutes, and writes `numbers.txt` in this folder.
 
-**Tell us:** `numbers.txt`, which quality you kept, and where it jerked or looked wrong: **P** saves a picture in Pictures. Nobody has run this place on a graphics card yet. All we know is counted on a computer without one: 2.3 GB of memory, and
-the triangles in STATE.md.
+**Tell us:** `numbers.txt`, which quality you kept, and where it jerked or looked wrong: **P** saves a picture in Pictures. Nobody has run this place on a graphics card yet. All we know is counted on a computer without one: some
+2 GB of memory, and the triangles in STATE.md.
 
 **On a phone or another computer.** A computer with a real graphics card, such as a Mac mini, plays it and sends the picture. On that computer, in this folder, after `tools/all.sh`, with
 Node 22 and ffmpeg (`brew install node ffmpeg`):
