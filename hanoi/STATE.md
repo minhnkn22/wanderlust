@@ -41,6 +41,17 @@ distance was a fog that the ground part had added by itself. A grey card of 18 %
 One polished drive for a proposal to VinFast and Vingroup: the VF 7 from the Sapphire towers past TechnoPark to the salt lagoon, by day and at night with the lights on. Whatever is seen on it comes first.
 The rest of the electric fleet, scooters included, goes on beside it. No petrol cars.
 
+## Wanted later: any vehicle in the player's own colours and artwork
+
+Asked for by the owner on 24 December 2026, not urgent, after the VF 7 and the showcase. For every vehicle, scooters and the cars of the other places included, not for one model.
+
+- **Works:** any colour, metal and flake, and other finishes such as a roof or a seat along with it (`paints` and `also`, Atum World's `vehicles/README.md`).
+- **To build, in Atum World:** a picture on the paint. No car carries texture coordinates for its body, but the paint shader knows each point in the body's own metres, so one picture for each of left, right, top, front and rear can be laid on
+  from outside, across doors and panels, without making a car again. Text must not come out mirrored on the other side. It stretches where a panel turns away.
+- **From afar:** first the main colour only, then a small copy of the picture in the shared far draw.
+- **For the player:** one place to choose colour, second colour and artwork for whatever they drive or ride, kept in the save. A place brings its own ready designs. A picture from outside is data, checked for size and kind.
+- **Proof:** a car and a scooter, one of them from another place.
+
 ## To take this over
 
 - **VinFast fleet:** no model exists yet. Traffic and the player drive stand-ins. 465 openly licensed photographs are listed in `tools/photos/queue.txt` by model. `python3 tools/photos/get.py tools/photos/queue.txt private/photos`
