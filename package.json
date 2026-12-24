@@ -25,6 +25,7 @@
     "lab:hands": "node lab/hands.test.mjs",
     "lab:gear-hands": "node lab/gearHands.mjs",
     "lab:cabin-hands": "node lab/cabinHands.test.mjs",
+    "lab:phone": "node lab/phone.mjs",
     "lab:get-out": "node lab/getOut.mjs",
     "lab:guide": "GUIDE=1 PATIO=1 node lab/north.mjs",
     "lab:pacific": "node lab/pacificDream.mjs && PACIFIC=1 node lab/north.mjs && SUPPER=1 node lab/north.mjs",

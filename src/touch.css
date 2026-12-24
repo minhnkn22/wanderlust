@@ -1,0 +1,112 @@
+#touch {
+  display: none;
+}
+.fingers {
+  position: fixed;
+  inset: 0;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.fingers canvas {
+  touch-action: none;
+}
+.fingers #touch {
+  display: block;
+}
+.fingers.inMenu #touch,
+.fingers:has(#prologue) #touch,
+.fingers:has(#styleStudio[open]) #touch,
+.fingers #keyHelp {
+  display: none;
+}
+#stick,
+#touchKeys button {
+  position: fixed;
+  z-index: 12;
+  touch-action: none;
+  background: #0d1a2a55;
+  border: 1px solid #ffffff59;
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+#stick {
+  left: calc(14px + env(safe-area-inset-left));
+  bottom: calc(26px + env(safe-area-inset-bottom));
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+}
+#stick i {
+  position: absolute;
+  left: 33px;
+  top: 33px;
+  width: 64px;
+  height: 64px;
+  margin: 0;
+  transform: none;
+  border-radius: 50%;
+  background: #ffffffc4;
+  pointer-events: none;
+}
+#touchKeys button {
+  right: calc(var(--x) + env(safe-area-inset-right));
+  bottom: calc(var(--y) + env(safe-area-inset-bottom));
+  width: 66px;
+  height: 66px;
+  padding: 0;
+  border-radius: 50%;
+  color: #fff;
+  font:
+    600 11.5px/1.1 system-ui,
+    sans-serif;
+  text-shadow: 0 1px 3px #0009;
+}
+#touchKeys button.down {
+  background: #ffffff73;
+}
+#touch-jump {
+  --x: 14px;
+  --y: 26px;
+}
+#touch-use {
+  --x: 14px;
+  --y: 102px;
+}
+#touch-door {
+  --x: 90px;
+  --y: 26px;
+}
+#touch-run,
+#touch-pilot {
+  --x: 90px;
+  --y: 102px;
+}
+.onFoot .atWheel,
+.onFoot #touch-pilot,
+.fingers:not(.onFoot) .onFeet,
+.fingers:not(.onFoot) #touch-run {
+  display: none;
+}
+/* The speed would lie under the right thumb. */
+.fingers #drive {
+  right: 180px;
+  bottom: 30px;
+  transform: scale(0.6);
+  transform-origin: bottom right;
+}
+@media (max-height: 500px) {
+  /* Off the car, under the needs. */
+  .fingers #guidance {
+    left: calc(16px + env(safe-area-inset-left));
+    top: 108px;
+    transform: none;
+  }
+}
+@media (orientation: portrait) {
+  .fingers #drive {
+    right: 14px;
+    bottom: 186px;
+  }
+}

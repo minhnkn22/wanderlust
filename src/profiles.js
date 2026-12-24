@@ -44,7 +44,12 @@ export function profiles(storage) {
       )
         throw Error('Choose a unique name.')
       if (action === 'create') {
-        next.active = crypto.randomUUID()
+        // Browsers keep randomUUID from pages on plain http, such as a phone on the home network.
+        next.active =
+          crypto.randomUUID?.() ??
+          [...crypto.getRandomValues(new Uint8Array(16))]
+            .map((b) => b.toString(16).padStart(2, '0'))
+            .join('')
         next.players.push({ id: next.active, name })
       } else next.players.find((p) => p.id === player.id).name = name
     } else if (action === 'switch' && next.players.some((p) => p.id === value))

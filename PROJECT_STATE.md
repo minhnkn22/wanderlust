@@ -1,7 +1,11 @@
 # Wanderlust · Project state
+## Playing on a phone · 24 December 2026
+
+Branch feat/touch-controls. The browser game has [controls for fingers](README.md), checked in an emulated phone only: how fast a real one draws it, and whether its memory holds the 67 MB script, is not known yet. It is the browser game, so the newest work on the native Malibu is not in it.
+
 ## The coast's real heights · 24 December 2026
 
-Branch feat/real-heights. The beach, the waterline and the seabed are [measured](docs/godot-coast-heights.md) and the sea lies 5.2 m under the road, as it does on average in Malibu. 734 of 736 measured boulders show. [Evidence](records/runs/engines/heights/README.md).
+Landed as #65. The beach, the waterline and the seabed are [measured](docs/godot-coast-heights.md) and the sea lies 5.2 m under the road, as it does on average in Malibu. 734 of 736 measured boulders show. [Evidence](records/runs/engines/heights/README.md).
 
 Native scenery has to be baked again once more: `coast.json` marks it, and the build refuses an older one.
 

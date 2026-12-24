@@ -41,7 +41,7 @@ export function rights(pic) {
     (url ? link(url, pic.license) : pic.license)
   )
 }
-export function travelGuide(hud, places, { notes, navigate }) {
+export function travelGuide(hud, places, { notes, navigate, quiet = false }) {
   const book = compileStories(stories, photos, places),
     key = accountKey('wanderlust.guide.v1')
   let saved = {}
@@ -59,7 +59,7 @@ export function travelGuide(hud, places, { notes, navigate }) {
     ),
   )
   let spoken = saved.spoken === true,
-    auto = saved.auto !== false,
+    auto = saved.auto ?? !quiet,
     active = book.find((row) => row.id === saved.last) || book[0],
     last = active,
     page = 0,
