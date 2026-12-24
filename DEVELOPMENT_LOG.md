@@ -7,6 +7,10 @@ Reused: the fronts that the session for Hanoi has built into Atum World, its lam
 
 What tests did not see and pictures did: ten "new houses" were trees and four roofs began below the ground. What pictures did not see and a test did: doors 75 cm high, and narrow houses without a door because it was counted twice.
 
+Astra's review held it back with ten findings, all right and all mended. Sky showed between a wall and the sloping roof before it, walls ended above sand one can walk on, doors opened into hedges, a hedge crossed the pier's car park, and records for a street with houses on both sides came out wrong. My notes also said that only outlines had been asked of the county, when the first download had held addresses as well. That file is deleted, nothing of it was ever in Git, and the tool now asks for the outlines alone. The tests claimed more than they looked at, and look at it now.
+
+Looking again at the repaired pictures showed two more: half a palm stood on a roof as a tower, and dark streaks at the feet of walls came from the pattern in which the shade of the surroundings is sampled. Both are mended in the engine.
+
 ## Malibu's highway at its true width · 25 December 2026
 
 Branch feat/true-width, the engine's half landed as its #53. The road through Malibu had been half as wide as it is, 12.6 m and not 25, since the browser game drew it so and nobody had laid a photograph over it. [Now it is measured](docs/godot-highway.md): two lanes each way, one between them to turn from, 341 parked cars where a photograph of 2010 shows them, and the lines, arrows and crossings of the real road. The guard rail along the sea, which is not there in reality, is gone. [Evidence](records/runs/engines/highway/README.md).

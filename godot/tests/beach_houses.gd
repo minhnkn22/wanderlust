@@ -78,7 +78,7 @@ func _places():
 		var out := (a - b).cross(Vector3.UP).normalized()
 		for t in [0.05, 0.5, 0.95]:
 			for way in [0.35, -0.35]:
-				var p := a.lerp(b, t) + out * way
+				var p: Vector3 = a.lerp(b, t) + out * float(way)
 				var s: float = road.project(p)
 				var sand: float = road.beach_y(s, (p * road.frame(s)).x)
 				if not is_finite(sand): continue
