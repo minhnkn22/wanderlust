@@ -11,7 +11,7 @@
   three stretches are there at once: 15.1 ms, 99 of 100 within 27 ms, the longest 222. Such single stops of 200 to 500 ms came at another place in most measurements, with 4 of 8 GB swapped out by other programs. That
   they come from the full memory is likely, not proven. It takes 1.0 GB of pictures and 0.6 GB of shapes there.
 - **Play it in a browser:** https://nms-mac-mini.tail349cbf.ts.net:8449/ on the tailnet, from a copy in `~/Wanderlust-native/play-bixby` on the Mac mini. `update.sh` there takes this folder's newest state.
-- **Engine:** Atum World, branch `feat/store`. `atum.lock.json` names the commit.
+- **Engine:** Atum World `main` since its pull request 47. `atum.lock.json` names the commit.
 
 ## Next
 

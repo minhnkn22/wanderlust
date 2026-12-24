@@ -26,6 +26,8 @@ except those of Bixby Creek: the step `heights` brings the same ones again. The 
 
 `tests/seam_pace.gd -- LINE` measures the pace over the end of a stretch, counted from the north. In a stretch's folder `floor.webp` tells what the ground is like under its trees, where the photograph shows crowns: the step `growth` makes it.
 
+A stretch is 31 to 52 MB of game data, so not all 101 can lie in Git. `atum/tools/play/store.py` packs a stretch into a folder outside it and brings the same bytes back by a list that is in Git. The three stretches of today are all in Git, and the store is not used yet.
+
 Every stretch counts metres east (x) and south (z) of its own middle. For Bixby Creek that is 36.37125 N, 121.90275 W. Heights are in NAVD88, in which the sea stands at 0.9 m on average.
 
 | Where | What |

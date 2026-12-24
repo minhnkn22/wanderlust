@@ -13,6 +13,8 @@ Checked: eighteen views before and after each step, in which only the ground und
 
 An independent review found eleven faults, all mended: five in the store before it held anything, a photograph read one metre beside the survey, ground without trees that counted as hidden, and a measurement here that could succeed without crossing the line. The trees were found again with that metre put right. There are 47,169 on the three stretches' own ground. The 54,457 given before could not be reckoned again.
 
+A second look at the repairs found seven narrower gaps, nearly all in the store, such as a folder that becomes a link while a pack is laid out. They are mended in Atum World's #47, which is merged and pinned here. Its five parts of tests and the three checks of this place pass on that commit.
+
 Not used yet: the store. Where the data go is still the owner's to decide.
 
 ## Point Sur, the third stretch of the road · 24 December 2026

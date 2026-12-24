@@ -1,7 +1,7 @@
 {
  "version": 2,
  "repository": "https://github.com/anka-ventures-labs/atum-world",
- "commit": "7c9be8bf5c5535600984dd4a3198b3f72d502232",
+ "commit": "8e6c338062e864f58332686c09cb13deab1ed4fa",
  "trees": {
   "addons/anka_world": "game/addons/anka_world",
   "tools": "atum/tools",
@@ -66,7 +66,7 @@
   "atum/tools/play/godot_notice.gd": "de39d183b6fa18f2666779985691ae519c4a5e2c68d954af68afa6932d652db5",
   "atum/tools/play/mac_display.gd": "4366770b3dafc5cb78f4b8249aa461d8c5eafc0558b22960ca938dd80ef7f50a",
   "atum/tools/play/package_mac.py": "6793fb618ac3c51192b7cdd6f4291dc64c50368be5b1b17a866327ee277ec01e",
-  "atum/tools/play/store.py": "bac1837f37cf2cfa1a8e38ec017b3b7203dc43021d3296589f368f865af31af8",
+  "atum/tools/play/store.py": "2fa3e0fc40d9e174b2cc94d133b7f61ee982ddbb809788b428f417a95b55edb6",
   "atum/tools/play/stream/host.gd": "caae66e8137aed77193821acdd5599145a97c4d1d4cc9b90e1b45a3cf3ca833d",
   "atum/tools/play/stream/page.html": "7f0d896bd45e4ca0adff8baea03d8207150b865f16c7f451f024aa85aaa4c427",
   "atum/tools/play/stream/serve.mjs": "c94ce9d69ac16a8850a95abe7a81b9488408fd9fee9fffb16b10b6adf0c04ffa",
@@ -262,7 +262,7 @@
   "game/addons/anka_world/lab/frame.gd": "cfa0478d929696829ffcf9bae9869d306615dfc957aa96489b13fa1625e12c5c",
   "game/addons/anka_world/lab/pace.gd": "e49113e96f7fc1aa2fb2ed4da20db0f11c96105f7ef11a56dacf6d346f6c7971",
   "game/addons/anka_world/landscape/README.md": "e360667b725e221db82ea50949e3cc5353d401a33f75a0d8e3da12e210570e3b",
-  "game/addons/anka_world/landscape/ground.gd": "56ce30f2598116463ff026d28266a18aeae3317f8a810e4e688042a8449f5f7d",
+  "game/addons/anka_world/landscape/ground.gd": "72d961ec20e75205deca9e5322c95442ba2cbbd55ac0a1ea464f968eb4e466aa",
   "game/addons/anka_world/landscape/ground.gdshader": "7e9b2b9e22094fed98eee52cc5781443be36a5371fe44993cbfbd6ed71a7d855",
   "game/addons/anka_world/landscape/heights.gd": "169e5e8cebdffb3b2eab1db8ed774c4093eb06c866d74f728c854fdc6e0db68b",
   "game/addons/anka_world/landscape/land.gd": "4c7ca9f75e4d3bed0170a4bf8df0ba323dcc3f8133409c5a3b2ee48aefcd04e6",
