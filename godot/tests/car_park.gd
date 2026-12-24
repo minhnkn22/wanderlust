@@ -102,7 +102,7 @@ func _afoot(g):
 	var worst := ""
 	var furthest := 0.0
 	var walked := 0
-	for spot in [[20, 24.2], [35, 24.2], [59, 27], [84, 24.2], [110, 22], [140, 32], [120, 33.5], [150, 24.2], [30, 14.4], [100, 14.4], [160, 28], [66, 33.4]]:
+	for spot in [[20, 24.2], [35, 24.2], [59, 27], [84, 24.2], [110, 22], [140, 32], [120, 33.5], [150, 24.2], [30, 14.4], [100, 14.4], [160, 28], [66, 33.4], [4, 7.4], [12, 7.4], [12, 8.2], [208, 6.8], [208, 8], [216, 7.4]]:
 		var from: Vector3 = at(spot[0], spot[1])
 		if road.blocked(from, 0.245): continue
 		for turn in 12:
@@ -124,7 +124,8 @@ func _afoot(g):
 			walked += 1
 			furthest = maxf(furthest, from.distance_to(g.feet))
 	check(walked > 90 and furthest > 9.0, "%d walks, the longest of %.1f m" % [walked, furthest])
-	check(steepest < 0.2, "a walker goes up or down by %.2f m at once %s" % [steepest, worst])
+	# The old pavement ends beside the lane in a kerb of 23 cm.
+	check(steepest < 0.25, "a walker goes up or down by %.2f m at once %s" % [steepest, worst])
 	print("afoot: ", walked, " walks, largest step ", snappedf(steepest, 0.001))
 
 

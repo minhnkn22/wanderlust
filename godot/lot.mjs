@@ -17,7 +17,8 @@ export const clearing = {
   floor: lot.meshes.filter((mesh) => mesh.kind === 'ground').flatMap((mesh) => mesh.at),
   line: JSON.parse(readFileSync(new URL('./regions/malibu_lot/line.json', import.meta.url))),
   side: plan.side,
-  whole: [plan.tone.along[0], 169],
+  whole: [from - first, 169],
+  end: to - first,
   deep: 34.4,
 }
 // What the scenery was baked around. Another plan, line or limit is another car park.

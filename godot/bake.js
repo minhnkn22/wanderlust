@@ -105,9 +105,10 @@ async function material(m, kind, vertex) {
   }
   return mat
 }
-// Ground that the native game lays itself (godot/lot.mjs). Whatever stood there goes, triangle by triangle, since a mesh holds a whole
-// stretch of road, and the sand goes under it.
+// Ground that the native game lays itself (godot/lot.mjs). What would show in it goes and the sand goes under it. Triangles are cut small along
+// its outline first, or the ground beside it would go as well. What lies deeper stays, such as the pier's legs.
 const MARGIN = 0.4
+const FINE = 0.12
 let clearing = null
 function cleared(x, z) {
   let inside = false
@@ -119,73 +120,126 @@ function cleared(x, z) {
     }
   return inside
 }
+// Metres to the outline.
+function toEdge(x, z) {
+  let near = Infinity
+  for (const ring of clearing.rings)
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [ax, az] = ring[j],
+        dx = ring[i][0] - ax,
+        dz = ring[i][1] - az,
+        t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)))
+      near = Math.min(near, Math.hypot(ax + dx * t - x, az + dz * t - z))
+    }
+  return near
+}
+// The lowest of its ground within a metre or so, which on a kerb is the foot of it. 
+function floorAt(x, z) {
+  let low = Infinity
+  for (let i = -1; i < 2; i++)
+    for (let j = -1; j < 2; j++)
+      for (const y of clearing.cells.get(Math.floor(x) + i + ',' + (Math.floor(z) + j)) ?? []) low = Math.min(low, y)
+  // Beside it nothing is buried.
+  return low === Infinity ? -Infinity : low
+}
 // Metres along the line and out from it, for a point near it.
 function beside(x, z) {
   const { line, side } = clearing
   let near = Infinity,
-    at = 0
-  for (let i = 0; i < line.length; i++) {
-    const d = (line[i][0] - x) ** 2 + (line[i][1] - z) ** 2
-    if (d < near) [near, at] = [d, i]
+    found = [0, 0]
+  for (let i = 1; i < line.length; i++) {
+    const [ax, az] = line[i - 1],
+      dx = line[i][0] - ax,
+      dz = line[i][1] - az,
+      long = Math.hypot(dx, dz),
+      t = ((x - ax) * dx + (z - az) * dz) / long ** 2,
+      on = Math.min(i === line.length - 1 ? Infinity : 1, Math.max(i === 1 ? -Infinity : 0, t)),
+      d = Math.hypot(ax + dx * on - x, az + dz * on - z)
+    if (d < near) [near, found] = [d, [i - 1 + on, (((x - ax) * dz - (z - az) * dx) / long) * side]]
   }
-  const [ax, az] = line[Math.max(0, at - 1)],
-    [bx, bz] = line[Math.min(line.length - 1, at + 1)],
-    long = Math.hypot(bx - ax, bz - az)
-  return [at, (((x - line[at][0]) * (bz - az) - (z - line[at][1]) * (bx - ax)) / long) * side]
+  return found
 }
 function makeRoom(geo, kind) {
   geo.computeBoundingBox()
   const { min, max } = geo.boundingBox,
     { box } = clearing
   if (max.x < box[0] || min.x > box[2] || max.z < box[1] || min.z > box[3]) return true
-  const p = geo.attributes.position
-  if (kind === 'terrain') {
-    for (let k = 0; k < p.count; k++) {
-      const x = p.getX(k),
-        z = p.getZ(k)
-      if (!cleared(x, z)) continue
-      let near = Infinity,
-        floor = 0
-      for (const q of clearing.floor) {
-        const d = (q[0] - x) ** 2 + (q[2] - z) ** 2
-        if (d < near) [near, floor] = [d, q[1]]
-      }
-      p.setY(k, Math.min(p.getY(k), floor - MARGIN))
-    }
-    return true
-  }
   if (kind === 'road' || kind === 'stripe') return true
-  const from = geo.index ? Array.from(geo.index.array) : Array.from({ length: p.count }, (_, k) => k)
-  const kept = []
-  for (let k = 0; k < from.length; k += 3) {
-    const three = from.slice(k, k + 3)
-    const [x, y, z] = ['getX', 'getY', 'getZ'].map((get) => three.reduce((sum, i) => sum + p[get](i), 0) / 3)
-    const top = Math.max(...three.map((i) => p.getY(i)))
-    const [along, out] = beside(x, z)
-    // Nothing of the car park is so deep. What lies there belongs to the pier's legs.
-    if (top < -0.9) {
-      kept.push(...three)
-      continue
+  const names = Object.keys(geo.attributes)
+  const count = geo.attributes.position.count
+  const added = []
+  const read = (name, i, k) => (i < count ? geo.attributes[name].getComponent(i, k) : added[i - count][name][k])
+  const at = (i) => [0, 1, 2].map((k) => read('position', i, k))
+  const halves = new Map()
+  const half = (a, b) => {
+    const key = Math.min(a, b) + ',' + Math.max(a, b)
+    if (!halves.has(key)) {
+      const one = {}
+      for (const name of names)
+        one[name] = Array.from({ length: geo.attributes[name].itemSize }, (_, k) => (read(name, a, k) + read(name, b, k)) / 2)
+      halves.set(key, count + added.push(one) - 1)
     }
+    return halves.get(key)
+  }
+  const from = geo.index ? Array.from(geo.index.array) : Array.from({ length: count }, (_, k) => k)
+  const kept = []
+  let gone = false
+  const look = (three) => {
+    const p = three.map(at)
+    const [x, y, z] = [0, 1, 2].map((k) => (p[0][k] + p[1][k] + p[2][k]) / 3)
+    const reach = Math.max(...p.map((q) => Math.hypot(q[0] - x, q[2] - z)))
+    if (x < box[0] - reach || x > box[2] + reach || z < box[1] - reach || z > box[3] + reach) return kept.push(...three)
+    const top = Math.max(...p.map((q) => q[1]))
+    if ((kind === 'terrain' || top < 0.25) && toEdge(x, z) < reach) {
+      const sides = [0, 1, 2].map((k) => Math.hypot(...[0, 1, 2].map((i) => p[k][i] - p[(k + 1) % 3][i])))
+      const k = sides.indexOf(Math.max(...sides))
+      if (sides[k] > FINE) {
+        const [a, b, c] = [three[k], three[(k + 1) % 3], three[(k + 2) % 3]],
+          m = half(a, b)
+        look([a, m, c])
+        look([m, b, c])
+        return
+      }
+    }
+    if (kind === 'terrain') return kept.push(...three)
+    const [along, out] = beside(x, z)
     const whole =
       along >= clearing.whole[0] &&
       along <= clearing.whole[1] &&
       out < clearing.deep &&
       // The kerb's edge lies on the road's side of it, and a lamp hangs over the lanes.
       out > (y > 4 ? 2.5 : 6.2)
-    if (!whole && !(top < 0.25 && (cleared(x, z) || (cleared(x + 0.3, z + 0.3) && out > 6.2)))) kept.push(...three)
+    const strip = along >= clearing.whole[0] && along <= clearing.end && out > 6.2 && out < 6.5
+    if (top > floorAt(x, z) - 0.1 && (whole || (top < 0.25 && (strip || cleared(x, z))))) gone = true
+    else kept.push(...three)
   }
-  if (kept.length === from.length) return true
-  if (geo.index) geo.setIndex(kept)
-  // Later steps tell a plain list of triangles from an indexed mesh, so it stays one.
-  else
-    for (const [name, all] of Object.entries(geo.attributes)) {
-      const some = new T.BufferAttribute(new all.array.constructor(kept.length * all.itemSize), all.itemSize, all.normalized)
-      kept.forEach((from, to) => {
-        for (let k = 0; k < all.itemSize; k++) some.setComponent(to, k, all.getComponent(from, k))
-      })
-      geo.setAttribute(name, some)
+  for (let k = 0; k < from.length; k += 3) look(from.slice(k, k + 3))
+  if (kind !== 'terrain' && !gone) return true
+  if (kind === 'terrain') {
+    const sunk = (x, y, z) => (cleared(x, z) ? Math.min(y, floorAt(x, z) - Math.min(MARGIN, 0.03 + 0.5 * toEdge(x, z))) : y)
+    const p = geo.attributes.position
+    for (let i = 0; i < count; i++) {
+      const [x, y, z] = at(i)
+      if (x > box[0] && x < box[2] && z > box[1] && z < box[3]) p.setY(i, sunk(x, y, z))
     }
+    for (const one of added) one.position[1] = sunk(...one.position)
+  }
+  // Later steps tell a plain list of triangles from an indexed mesh, so each stays what it is.
+  const order = geo.index ? Array.from({ length: count + added.length }, (_, k) => k) : kept
+  if (geo.index) geo.setIndex(kept)
+  if (added.length || !geo.index)
+    for (const name of names) {
+      const all = geo.attributes[name]
+      const some = new T.BufferAttribute(new all.array.constructor(order.length * all.itemSize), all.itemSize, all.normalized)
+      order.forEach((from, to) => {
+        for (let k = 0; k < all.itemSize; k++) some.setComponent(to, k, read(name, from, k))
+      })
+      // `read` still needs the old ones.
+      some.name = name
+      halves.set(name, some)
+    }
+  for (const name of names) if (halves.has(name)) geo.setAttribute(name, halves.get(name))
+  if (kind === 'terrain' && !Number.isFinite(added.reduce((sum, one) => sum + one.position[1], 0))) throw Error('The car park has no ground somewhere')
   return kept.length > 0
 }
 async function exportGroup(id, source, base, vehicle = false, keep = () => true) {
@@ -335,7 +389,13 @@ async function exportGroup(id, source, base, vehicle = false, keep = () => true)
 export async function bake(room) {
   const xs = room.floor.map((p) => p[0]),
     zs = room.floor.map((p) => p[2])
-  clearing = { ...room, box: [Math.min(...xs) - 5, Math.min(...zs) - 5, Math.max(...xs) + 5, Math.max(...zs) + 5] }
+  const cells = new Map()
+  for (const [x, y, z] of room.floor) {
+    const key = Math.floor(x) + ',' + Math.floor(z)
+    if (!cells.has(key)) cells.set(key, [])
+    cells.get(key).push(y)
+  }
+  clearing = { ...room, cells, box: [Math.min(...xs) - 5, Math.min(...zs) - 5, Math.max(...xs) + 5, Math.max(...zs) + 5] }
   const world = highwayWorld()
   const seen = new Set(),
     served = new Set(),
