@@ -159,7 +159,7 @@ func assisted(r: RandomNumberGenerator) -> Array:
 			check(g.assist, "assist gave up in run %d: %s" % [n, g.toast])
 			if before - absf(goal - g.station) > 60: break
 		slowest = maxi(slowest, frames)
-		check(before - absf(goal - g.station) > 60, "assist run %d never got going, x %.1f" % [n, (g.car.position * g.road.frame(g.station)).x])
+		check(before - absf(goal - g.station) > 60, "assist run %d from %.1f never got going, x %.1f" % [n, s, (g.car.position * g.road.frame(g.station)).x])
 		if faded: rescued += 1
 		n += 1
 	return [rescued, slowest]

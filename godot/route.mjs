@@ -26,6 +26,7 @@ import chapter from '../src/builder/malibu.json' with { type: 'json' }
 import { crossingAt } from '../src/townNetwork.js'
 import { gateAt } from '../src/swell.js'
 import { nearestVista } from '../src/stops.js'
+import { from as lotFrom, to as lotTo } from './lot.mjs'
 
 const file = process.argv[2]
 if (!file) throw Error('Provide the path to data/route.json')
@@ -52,7 +53,8 @@ function railAt(at) {
     !nearestVista(s + 3, 31) &&
     Math.abs(s - pier.station) >= 24 &&
     Math.abs(s - nearestStop(s)) >= 26 &&
-    !gateAt(s)
+    !gateAt(s) &&
+    !(s + 6 > lotFrom && s < lotTo)
   )
 }
 // journey.roadLimit's squared velocity envelope, including both tie-ins.

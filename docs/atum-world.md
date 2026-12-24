@@ -94,6 +94,7 @@ and the starter runs with all of it on made-up and real maps.
 | The other cars on the road, and the tool that takes in an open model | `assets/cars`, `streets/fleet.gd`, `tools/vehicles/adopt.py` | Uses them through `fleet.show_rows`. Its own shapes and lamp shader are gone |
 | Petrol pump, charging post, and a cable that hangs and lies | `assets/forecourt`, `props/fixture.gd`, `props/cable.gd` | Uses them, pinned in `godot/fixtures`. What stands where and what it costs is in `godot/regions/malibu_forecourt` |
 | Boulders, and the tools that find them in a laser survey | `assets/stones/boulders`, `stones/stones.gd`, `tools/measuring`, `tools/scan_model.py` | Uses them, pinned in `godot/fixtures/boulders`. Outlines and measured rows are in `godot/regions/malibu_boulders` |
+| Car parks measured from a survey, the cars that stand in them, light copies of cars, and a street lamp | `tools/streets/lot.py`, `streets/lot.gd`, `streets/lot_cars.gd`, `vehicles/distant.gd`, `props/street_lamp.gd` | Uses them. `godot/regions/malibu_lot` has the plan and the measured result, `lot.gd` the colours, the bins, the neighbour's wall and what one bumps into |
 | Heights of land and seabed out of a published model | `tools/measuring/ground.py` | Uses it. `godot/regions/malibu_coast` has the grid, the fit to this game's flat road and the result. `godot/coast.mjs` joins them to the browser game's code |
 | Mirrors, lamps, wipers, rain on the glass | `vehicles/` | Uses them. Its own copies are gone |
 | Photographs | `interface/photo.gd` | Uses it |

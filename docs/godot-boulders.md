@@ -24,7 +24,7 @@ got its [real heights](godot-coast-heights.md) later the same day, and the pictu
   beside them, 0.7, and its spread, from the aerial photograph.
 - **Read off the photograph:** nine rocks in the water off the point, which the laser did not see. How far they stand out of it is a guess, and they go down to the game's bed.
 - **Stand-in:** the scans are from South Africa. Their grain stays, their rust is toned down.
-- **Not so:** the lot behind the bank is sand here.
+- The lot behind the bank, which was sand here, is [a car park](godot-car-park.md) now.
 
 Both places can be seen from the road and the pier. Nobody can walk there, so the stones stop no one. `solids` has what is needed when that changes.
 

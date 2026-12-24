@@ -188,6 +188,7 @@ func setup(layout: Dictionary):
 	route = layout
 	assert(route.version == 1 and route.samples.size() == route.end - route.start + 1)
 	road = Road.new(route)
+	if road.lot: add_child(road.lot)
 	board_clip = JSON.parse_string(FileAccess.get_file_as_string("res://data/people-boarding.json"))
 	counter = JSON.parse_string(FileAccess.get_file_as_string("res://data/people-counter.json"))
 	# Simulate before main.gd poses the world for the same frame.
@@ -710,6 +711,9 @@ func pilot():
 		assist = false
 		notify("Manual driving")
 		return
+	if road.in_lot(car.position):
+		notify("Drive out of the car park first")
+		return
 	if absf(route.destinations[destination].s - station) < 3:
 		destination = "shop" if destination == "pier" else "pier"
 	direction = 1 if route.destinations[destination].s > station else -1
@@ -777,6 +781,7 @@ func drive(dt: float, pedal: float, turn: float, hand: bool, cap: float):
 		thrust = 0
 		return
 	car.transform = proposed
+	car.position.y = road.car_y(car.position)
 	station = road.project(car.position, station)
 	if assist and (route.destinations[destination].s - station) * direction < 0.55:
 		var bay: float = route.destinations[destination].x
@@ -1584,6 +1589,11 @@ func load_trip(slot := "manual") -> bool:
 	car.transform = state.car
 	var local_feet:=feet*car.transform
 	traversal.roof=not driving and absf(local_feet.y-route.vehicle.roof)<.01 and absf(local_feet.x)<.6 and absf(local_feet.z)<1.
+	# The ground may have changed since: a trip from before the car park stood on sand there.
+	var risen := road.car_y(car.position) - car.position.y
+	car.position.y += risen
+	if traversal.roof: feet.y += risen
+	elif not driving and not seated and not is_nan(road.lot_y(feet)): feet.y = road.floor_y(feet, foot_s) + lift
 	gear = "P"
 	update_gear(0)
 	wipers = Wipers.new()

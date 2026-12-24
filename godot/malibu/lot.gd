@@ -1,0 +1,181 @@
+extends "res://addons/anka_world/streets/lot.gd"
+# The car park beside the pier, and the cars that stand in it. Its measures are godot/regions/malibu_lot.
+const DATA := "res://data/lot.json"
+const Parked := preload("res://addons/anka_world/streets/lot_cars.gd")
+const StreetLamp := preload("res://addons/anka_world/props/street_lamp.gd")
+const Shapes := preload("res://addons/anka_world/props/shapes.gd")
+const Bench := preload("res://addons/anka_world/props/bench.gd")
+# A bin's outline as (radius, height), with the hole in its lid.
+const BIN := [[0.0, 0.0], [0.27, 0.0], [0.29, 0.02], [0.3, 0.8], [0.32, 0.82], [0.31, 0.88], [0.24, 1.0], [0.13, 1.05], [0.12, 1.04], [0.11, 0.9], [0.0, 0.9]]
+const LAMP_LIGHT := Color("ffe2bd")
+# By eye beside the lit forecourt.
+const LAMP := 60.0
+# A winter morning takes fewer than a summer noon. The photographs show 20, 21 and 37 of its 86 stalls taken.
+const FULL := 0.34
+const SEED := 11
+# Shares of light against the car park's own asphalt, off the photographs: pavement 1.42, concrete 1.25, road 0.6. The asphalt itself is set by eye beside the game's road.
+const ASPHALT := Color(0.135, 0.129, 0.118)
+var standing: Parked
+## What else nobody walks or drives through: {"at": Transform3D, "half": Vector2 across and along}.
+var solids: Array = []
+var lights: Array[SpotLight3D] = []
+var _glass := ShaderMaterial.new()
+var _night := -1.0
+var _rain := -1.0
+
+
+func setup(scenery, traffic: Array, plates: Dictionary) -> void:
+	var tar := {"grain": scenery.texture("asphalt.webp"), "metres": 1.9}
+	var slab := {"grain": scenery.texture("brushed_concrete_diff.webp"), "metres": 1.6}
+	var shade := func(times: float) -> Color: return Color(ASPHALT.r * times, ASPHALT.g * times, ASPHALT.b * times).linear_to_srgb()
+	finishes = {
+		"asphalt": {"colour": shade.call(1.0), "scan": tar, "strength": 0.8},
+		"road": {"colour": shade.call(0.6), "scan": tar},
+		"concrete": {"colour": shade.call(1.25), "scan": slab, "strength": 0.6, "joints": Vector2(4.5, 0)},
+		"paving": {"colour": shade.call(1.42), "scan": slab, "strength": 0.6, "joints": Vector2(1.5, 0)},
+		"kerb": {"colour": shade.call(1.35), "scan": slab, "strength": 0.6, "joints": Vector2(3.0, 0)},
+		"kerb red": {"colour": Color("8f3a33"), "scan": slab, "strength": 0.6},
+	}
+	draw()
+	if scenery.landscape:
+		for mat in materials: scenery.landscape.bind(mat)
+		for node in get_children():
+			if not String(node.name).begins_with("ground"): continue
+			scenery.landscape.add_mesh(node.mesh, Transform3D(), scenery.landscape.GROUND)
+			# No grass through the tar.
+			if scenery.flora and scenery.flora.cover: scenery.flora.cover.add_blocker(node.mesh, Transform3D())
+	_furnish(scenery)
+	_park(scenery, traffic, plates)
+
+
+func _furnish(scenery) -> void:
+	var steel := _solid(0.45, 0.6)
+	var plain := _solid(0.8, 0.0)
+	var stucco := _solid(0.84, 0.0)
+	stucco.vertex_color_use_as_albedo = false
+	stucco.albedo_texture = scenery.texture("white_stucco.webp")
+	stucco.normal_enabled = true
+	stucco.normal_texture = scenery.texture("white_stucco_nor_gl.webp")
+	stucco.normal_scale = 0.55
+	stucco.uv1_triplanar = true
+	stucco.uv1_world_triplanar = true
+	stucco.uv1_scale = Vector3.ONE * 0.28
+	_glass.shader = preload("res://addons/anka_world/props/lamp_glass.gdshader")
+	_glass.set_shader_parameter("glow", LAMP_LIGHT)
+	_glass.set_shader_parameter("power", 9.0)
+	for thing in things:
+		var at := place(thing)
+		var mesh: Mesh
+		var half := Vector2.ONE * 0.12
+		match thing.kind:
+			"lamp":
+				var style := {"height": thing.height, "arm": thing.arm}
+				mesh = StreetLamp.build(style, steel, _glass)
+				_light(at * StreetLamp.lens(style))
+			"bin":
+				var tub := Shapes.new()
+				var outline := PackedVector2Array()
+				for p in BIN: outline.append(Vector2(p[0], p[1]))
+				tub.turned(Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3.ZERO), outline, 24, Color("5b6662"))
+				mesh = ArrayMesh.new()
+				tub.add_to(mesh, plain)
+				half = Vector2.ONE * 0.28
+			"bench":
+				mesh = Bench.build({}, steel, plain)
+				# A sitter faces +Z there and looks where the plan says.
+				at = at.rotated_local(Vector3.UP, PI)
+				half = Vector2(Bench.length({}) * 0.5, 0.35)
+			"wall":
+				var end := Vector3(thing.end[0], thing.end[1], thing.end[2])
+				var way := end - at.origin
+				var box := BoxMesh.new()
+				box.size = Vector3(0.2, thing.height + 0.6, way.length())
+				box.material = stucco
+				mesh = box
+				at = Transform3D(Basis.looking_at(way), (at.origin + end) * 0.5 + Vector3.UP * (thing.height * 0.5 - 0.3))
+				half = Vector2(0.1, way.length() * 0.5)
+			_:
+				push_error("No such thing in a car park: " + str(thing.kind))
+				continue
+		var node := MeshInstance3D.new()
+		node.mesh = mesh
+		node.transform = at
+		node.visibility_range_end = 700.0
+		add_child(node)
+		solids.append({"at": at, "half": half})
+		if scenery.landscape: scenery.landscape.add_mesh(mesh, at, scenery.landscape.OBJECT)
+
+
+func _light(at: Transform3D) -> void:
+	var light := SpotLight3D.new()
+	light.light_color = LAMP_LIGHT
+	light.spot_range = 24.0
+	light.spot_angle = 66.0
+	light.spot_angle_attenuation = 0.7
+	light.spot_attenuation = 1.1
+	light.distance_fade_enabled = true
+	light.distance_fade_begin = 160.0
+	light.visible = false
+	add_child(light)
+	light.transform = at
+	lights.append(light)
+
+
+func _solid(rough: float, metal: float) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.roughness = rough
+	mat.metallic = metal
+	return mat
+
+
+func _park(scenery, traffic: Array, plates: Dictionary) -> void:
+	var kinds := traffic.map(func(row): return {"folder": "res://data/cars/" + row.car, "paint": row.pigment, "share": 0.35 if row.car in ["porsche_930", "vw_t1"] else 1.0})
+	standing = Parked.new()
+	add_child(standing)
+	standing.setup(parked(SEED, FULL, kinds), kinds, plates)
+	if scenery.landscape == null: return
+	for car in standing.cars:
+		var body := BoxMesh.new()
+		body.size = Vector3(car.half.x * 1.8, 1.1, car.half.y * 1.8)
+		scenery.landscape.add_mesh(body, car.body.translated_local(Vector3(0, 0.85, 0)), scenery.landscape.OBJECT)
+
+
+## Every drawn frame.
+func sync(eye: Vector3, rain: float, night: float) -> void:
+	if not is_equal_approx(night, _night):
+		_night = night
+		_glass.set_shader_parameter("night", night)
+		for light in lights:
+			light.visible = night > 0.02
+			light.light_energy = LAMP * night
+	if _rain != rain:
+		_rain = rain
+		for mat in materials:
+			mat.set_shader_parameter("wet", rain)
+			mat.set_shader_parameter("falling", rain)
+	standing.sync(eye)
+
+
+enum { UNKNOWN, OPEN, CLOSED }
+# The road's own edge, from its middle.
+const EDGE := -6.6
+
+
+func near(at: Vector3, r: float) -> bool:
+	return Rect2(bounds.position.x, bounds.position.z, bounds.size.x, bounds.size.z).grow(r).has_point(Vector2(at.x, at.z))
+
+
+## What the ground here says to a circle, for road.gd. One of more than half a metre is a car. `along` is the road's frame there. UNKNOWN leaves it to the road's own rules.
+func allows(at: Vector3, r: float, along: Transform3D, previous := Vector3.INF) -> int:
+	var driven := r > 0.5
+	if not (drives(at.x, at.z) if driven else walks(at.x, at.z)): return UNKNOWN
+	if standing and standing.blocked(at, r, previous): return CLOSED
+	for solid in solids:
+		if Parked.hits(solid.at, solid.half, at, r, previous): return CLOSED
+	if not driven: return OPEN
+	# A car keeps off kerbs and off the edge. Towards the road there is neither.
+	for i in 12:
+		var rim := at + Vector3.RIGHT.rotated(Vector3.UP, i * TAU / 12.0) * r
+		if (rim * along).x < EDGE and not drives(rim.x, rim.z): return CLOSED
+	return OPEN
