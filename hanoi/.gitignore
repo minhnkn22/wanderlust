@@ -28,3 +28,5 @@ node_modules/
 /game/assets/sand/
 /game/assets/goods/
 /numbers.txt
+# Made by tools/furniture.py
+/game/data/furniture_solids.json
