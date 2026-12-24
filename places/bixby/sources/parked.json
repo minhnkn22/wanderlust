@@ -1,0 +1,30 @@
+{
+ "about": "Cars that stood beside Highway 1 on 4 June 2024, read off the photograph in aerial_fine.json. The line runs from north to south, so left is inland. Place, direction and whether light or dark are the photograph's; which end is the nose follows from the side they stand on; which car it is, is chosen among those the engine has. Left out: whoever was driving, and the queue at the roadworks north of Rocky Creek",
+ "photo": "aerial_fine.json",
+ "map": {
+  "folder": "map",
+  "changes": "map/changes.json",
+  "road": "CA 1"
+ },
+ "from": [
+  220,
+  -1248
+ ],
+ "marks": [
+  {"s": 1222.2, "off": 5.19, "turn": 180, "size": [5.0, 1.88], "car": "volvo_s90", "paint": "#e6e7e6"},
+  {"s": 1235.2, "off": 5.85, "turn": 180, "size": [4.81, 1.95], "car": "model_y", "paint": "#1b1c1e"},
+  {"s": 1244.7, "off": 5.27, "turn": 180, "size": [4.06, 1.87], "car": "wrangler_jk", "paint": "#17181a"},
+  {"s": 1251.9, "off": 6.15, "turn": 180, "size": [5.0, 1.88], "car": "volvo_s90", "paint": "#2a2d31"},
+  {"s": 1259.6, "off": 6.14, "turn": 180, "size": [4.55, 1.88], "car": "defender_110", "paint": "#24382e"},
+  {"s": 1287.0, "off": 5.00, "turn": -175, "size": [5.0, 1.88], "car": "volvo_s90", "paint": "#101113"},
+  {"s": 1282.5, "off": -5.71, "turn": 0, "size": [4.81, 1.95], "car": "model_y", "paint": "#1b1c1e"},
+  {"s": 1288.3, "off": -5.91, "turn": 0, "size": [4.55, 1.88], "car": "defender_110", "paint": "#e2ddd0"},
+  {"s": 1296.4, "off": -5.89, "turn": 0, "size": [4.06, 1.87], "car": "wrangler_jk", "paint": "#e4e5e3"},
+  {"s": 1306.5, "off": -5.59, "turn": 0, "size": [5.0, 1.88], "car": "volvo_s90", "paint": "#101113"},
+  {"s": 1314.5, "off": -5.69, "turn": 0, "size": [4.81, 1.95], "car": "model_y", "paint": "#dfe1e2"},
+  {"s": 1343.5, "off": 10.44, "turn": -134, "size": [5.0, 1.88], "car": "volvo_s90", "paint": "#c9cbcc"},
+  {"s": 1746.8, "off": -7.40, "turn": -27, "size": [4.55, 1.88], "car": "defender_110", "paint": "#111214"},
+  {"s": 1759.5, "off": -4.93, "turn": 22, "size": [4.81, 1.95], "car": "model_y", "paint": "#1b1c1e"},
+  {"s": 2376.6, "off": -11.03, "turn": 0, "size": [4.55, 1.88], "car": "defender_110", "paint": "#e2ddd0"}
+ ]
+}

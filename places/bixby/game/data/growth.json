@@ -1,1 +1,1 @@
-{"version": 1, "at": [-1100.0, -2400.0], "step": 2.0, "columns": 1751, "rows": 2401, "bytes": 8940215, "trees": 22336, "kinds": ["redwood", "cypress", "alder"], "scrub": ["coyote", "sage"], "file": "growth.bin"}
+{"version": 1, "at": [-1100.0, -2400.0], "step": 2.0, "columns": 1751, "rows": 2401, "bytes": 8939975, "trees": 22326, "kinds": ["redwood", "cypress", "alder"], "scrub": ["coyote", "sage"], "file": "growth.bin"}
