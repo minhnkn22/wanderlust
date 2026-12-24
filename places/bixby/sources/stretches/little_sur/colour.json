@@ -1,0 +1,16 @@
+{
+ "photo": "../../../build/little_sur/aerial.png",
+ "area": {
+  "at": [
+   -2112,
+   -2688
+  ]
+ },
+ "step": 1,
+ "map": "map",
+ "water": 0.9,
+ "erase": {
+  "primary": 10
+ },
+ "bridges": 15
+}

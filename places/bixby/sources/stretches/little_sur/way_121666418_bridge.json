@@ -1,0 +1,91 @@
+{
+ "made": "atum-world tools/streets/crossings",
+ "about": "Over Little Sur River, 1953: number 44 0020 of the National Bridge Inventory, public domain, which gives tee beams in 6 spans up to 19.8 m, 80.8 m long, 8.5 m between kerbs and 10.2 m to its edges. Place and height from the laser survey. Reckoned: beams as deep as their span asks for, the longest span over the lowest ground, columns, a pierced railing of its time",
+ "way": "way/121666418",
+ "zero": [
+  584.73,
+  681.23
+ ],
+ "towards": [
+  606.06,
+  604.4
+ ],
+ "ends": [
+  0,
+  81.09
+ ],
+ "half": 3.66,
+ "kerb": 4.25,
+ "deck": {
+  "edge": 5.1,
+  "slab": 0.2,
+  "beams": [
+   4.2,
+   0.4,
+   1.32
+  ],
+  "row": 5
+ },
+ "rail": {
+  "in": 4.76,
+  "out": 5.06,
+  "high": 0.95,
+  "foot": 0.25,
+  "cap": 0.2,
+  "pitch": 0.5,
+  "open": 0.26,
+  "posts": [
+   0.2,
+   3.19,
+   6.18,
+   9.17,
+   12.15,
+   15.14,
+   18.13,
+   21.12,
+   24.11,
+   27.1,
+   30.09,
+   33.07,
+   36.06,
+   39.05,
+   42.04,
+   45.03,
+   48.02,
+   51.0,
+   53.99,
+   56.98,
+   59.97,
+   62.96,
+   65.95,
+   68.94,
+   71.92,
+   74.91,
+   77.9,
+   80.89
+  ]
+ },
+ "bents": [
+  11.05,
+  22.1,
+  33.15,
+  52.95,
+  67.02
+ ],
+ "column": {
+  "at": 2.75,
+  "along": 0.7,
+  "across": 0.9,
+  "tie": 99
+ },
+ "abutments": [
+  [
+   -3,
+   0.3
+  ],
+  [
+   80.79,
+   84.09
+  ]
+ ]
+}

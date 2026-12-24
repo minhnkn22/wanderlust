@@ -1,4 +1,18 @@
 # Wanderlust development log
+## The road from Bixby Creek to Malibu, the first piece · 24 December 2026
+
+Branch feat/road-south. The owner asked for the road between the two places. It is 476 km of Highway 1 and 101. The way there was to have it made by tools: they cut it into stretches of about 4 km and make each out of public maps, laser surveys, photographs and the national inventory of bridges. The game reads the next one while somebody drives and lets the last one go. Two are there, from Rocky Creek over Bixby Creek to the Little Sur River.
+
+Reused: everything a place had already, namely ground, streets, bridges, sea, plants, traffic, sound. New in Atum World: `onward`, the cutter, the finder of a road, plain bridges out of the inventory, and data packed to a third or less. Left here: the list of stretches, what grows where, the lookouts with cars and visitors, and the views.
+
+Faults found on the way: other cars drove at 9 km/h because of a turn 1.2 km ahead, a bird had become a redwood, and Godot stood still for ever when a mesh was read back while a thread worked. Jumping to a far stretch left the car in a town that was gone, which the third stretch showed.
+
+An independent review found fifteen faults, all mended. The ones that mattered here: a stretch that cannot be read left a road into nothing, a saved game could be overwritten when its stretch was missing, cars in the middle of a turn were lost at the line, and at the end of the road the car did not turn back.
+
+Checked: the engine's tests with two invented roads, start, crossing and the line both ways here, fourteen views, and the pace over the line. The whole way to Malibu Pier cuts into 101 stretches without an error, but only two are in this change. A third, Point Sur, is made and comes next. At 12 ms a frame it is as quick as before. Single stops of up to half a second came at another place in each of four measurements while other programs had filled the memory. That this is the cause is likely, not proven. Not checked: other computers than the M2 with 8 GB.
+
+Open: one stretch is some 32 MB, all are 3 GB. Where they live is the owner's to decide.
+
 ## Bixby Creek, what one hears · 24 December 2026
 
 Branch feat/bixby-sound. The sea there was silent. Now it is heard along 15 km of real shore, as loud as waves of 1.6 m are, by a line of ours through published spectra: some 56 dB(A) on the bridge, 51 at the lookout and next to nothing behind the hills. A cliff's edge muffles it, single breakers stand out, wind goes through the plants that are drawn, and nine kinds of birds sing from real recordings of the region.

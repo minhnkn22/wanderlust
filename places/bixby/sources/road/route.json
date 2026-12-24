@@ -1,0 +1,15 @@
+{
+ "about": "Highway 1 and US 101 from north of Bixby Creek to Malibu Pier, as the map has them: tools/streets/route.py",
+ "refs": {
+  "CA 1": 1.0,
+  "US 101": 1.0
+ },
+ "from": [
+  -121.9016,
+  36.3835
+ ],
+ "to": [
+  -118.6771,
+  34.0373
+ ]
+}

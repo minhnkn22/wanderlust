@@ -58,39 +58,35 @@ func run() -> void:
 	for i in 5: await process_frame
 	check(scene.hud.guide.visible and scene.hud.dial.visible and scene.drops.visible and scene.wet.amount > 0.0, "Keys, guide, rain")
 	var makers: Array = scene.place.get("credits", []) + ([scene.ride.fleet.credits()] if scene.ride else [])
-	if scene.parked: makers += Array(scene.hud.Fleet.thanks(scene.parked.folders()).split("\n"))
+	if scene.road.here.parked: makers += Array(scene.hud.Fleet.thanks(scene.road.here.parked.folders()).split("\n"))
 	for maker in makers: check(maker == "" or scene.hud.credit.text.contains(maker), "Not beside the guide: " + maker)
-	if scene.parked:
+	if scene.road.here.parked:
 		# The makers of parked cars are named without a car of one's own as well.
 		var ride = scene.ride
 		scene.ride = null
-		check(scene.parked.cars.is_empty() or scene.hud.thanks().contains(scene.hud.Fleet.thanks(scene.parked.folders())), "Nobody thanks the makers of the parked cars")
+		check(scene.road.here.parked.cars.is_empty() or scene.hud.thanks().contains(scene.hud.Fleet.thanks(scene.road.here.parked.folders())), "Nobody thanks the makers of the parked cars")
 		scene.ride = ride
-	check(scene.visitors != null and scene.visitors.people.size() == 6, "Not all six visitors stand there")
+	check(scene.road.here.visitors != null and scene.road.here.visitors.people.size() == 6, "Not all six visitors stand there")
 	check(scene.ears.coast != null and scene.ears.calls != null, "The sea or the birds are not heard")
 	if scene.ears.coast:
-		var ear := Vector3(-30, scene.land.height_at(-30, -120) + 1.7, -120)
+		var ear := Vector3(-30, scene.road.height_at(-30, -120) + 1.7, -120)
 		scene.ears.coast.listen(ear)
 		var near: float = scene.ears.coast.roar
-		scene.ears.coast.listen(Vector3(900, scene.land.height_at(900, 300) + 1.7, 300))
+		scene.ears.coast.listen(Vector3(900, scene.road.height_at(900, 300) + 1.7, 300))
 		check(near > 45.0 and near < 62.0 and near - scene.ears.coast.roar > 15.0, "The sea has %.0f dB(A) at the lookout and %.0f behind the hills" % [near, scene.ears.coast.roar])
-	if scene.visitors:
-		var rows: Array = scene.visitors.people.map(func(one): return one.get_instance_shader_parameter("row"))
+	if scene.road.here.visitors:
+		var rows: Array = scene.road.here.visitors.people.map(func(one): return one.get_instance_shader_parameter("row"))
 		for i in 5: await process_frame
-		for i in rows.size(): check(scene.visitors.people[i].get_instance_shader_parameter("row") != rows[i], "Visitor %d does not move" % i)
+		for i in rows.size(): check(scene.road.here.visitors.people[i].get_instance_shader_parameter("row") != rows[i], "Visitor %d does not move" % i)
 	var thanked: Rect2 = scene.hud.credit.get_rect()
 	check(not thanked.intersects(scene.hud.hint.get_rect()) and Rect2(Vector2.ZERO, root.get_visible_rect().size).encloses(thanked), "The credits cover the hint, or leave the window: %s" % thanked)
 	press(scene, "guide")
 	press(scene, "dial")
 	press(scene, "radio")
 	check(scene.hud.notice.text != "", "It says so if there is no music")
-	if not scene.town:
-		# Saved in streets that are gone by now, below their sea.
-		scene.restore(scene.snapshot().merged({"at": Vector3(-1000, -6, -520)}, true))
-		check(not is_nan(scene.walker.ground.floor_height_at(scene.walker.body)), "Whoever was in a town that is gone stands on this floor")
 	var drives: bool = scene.ride != null
 	if drives: await drive(scene)
-	elif scene.town and FileAccess.file_exists(scene.CAR + "/sheet.json"): check(false, "There is a town and a car, and nobody drives")
+	elif FileAccess.file_exists(scene.CAR + "/sheet.json"): check(false, "There is a town and a car, and nobody drives")
 	await process_frame
 	var kept: Dictionary = scene.snapshot()
 	check(scene.keep.write("auto", kept), "A game is saved")
@@ -112,7 +108,7 @@ func run() -> void:
 
 func drive(scene) -> void:
 	var ride = scene.ride
-	var stand: Vector3 = scene.town.footing.standing(ride.car.global_transform * Vector3(-1.7, 0, 0.3))
+	var stand: Vector3 = scene.road.here.town.footing.standing(ride.car.global_transform * Vector3(-1.7, 0, 0.3))
 	scene.walker.place(stand)
 	await process_frame
 	check(scene.hud.hint.text.contains("Get in") == ride.near(stand), "The hint tells when one can get in")
