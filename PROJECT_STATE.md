@@ -2,8 +2,8 @@
 
 ## The road from Bixby Creek to Malibu · 24 December 2026
 
-Highway 1 goes on south from Bixby Creek to the Little Sur River, driven without a stop, by hand or by the car itself. The owner asked for the road between the two places. It is 476 km, cut into some 100 [stretches](places/bixby/README.md#a-road-of-stretches), and
-two of them are there. The second was made by tools alone, its bridge out of the national inventory. What cuts, builds and plays such a road is in Atum World's `onward`. [Where it stands and what is missing](places/bixby/STATE.md).
+Highway 1 goes on south from Bixby Creek past Point Sur to Andrew Molera State Park, driven without a stop, by hand or by the car itself. The owner asked for the road between the two places. It is 476 km, cut into some 100 [stretches](places/bixby/README.md#a-road-of-stretches), and
+three of them are there. The second and the third were made by tools alone. What cuts, builds and plays such a road is in Atum World's `onward`. [Where it stands and what is missing](places/bixby/STATE.md).
 
 Next: stretch after stretch. Before that somebody has to decide where 3 GB of game data live, since they do not belong in this repository.
 

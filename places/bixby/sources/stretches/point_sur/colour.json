@@ -1,0 +1,16 @@
+{
+ "photo": "../../../build/point_sur/aerial.png",
+ "area": {
+  "at": [
+   -3136,
+   -2944
+  ]
+ },
+ "step": 1,
+ "map": "map",
+ "water": 0.9,
+ "erase": {
+  "primary": 10
+ },
+ "bridges": 15
+}

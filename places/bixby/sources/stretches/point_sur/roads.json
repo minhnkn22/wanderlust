@@ -1,0 +1,29 @@
+{
+ "map": "map",
+ "photo": "../../../build/point_sur/aerial.png",
+ "area": {
+  "at": [
+   -3136,
+   -2944
+  ]
+ },
+ "step": 1,
+ "paint": {
+  "photo": "../../../build/point_sur/aerial_fine.png",
+  "area": {
+   "at": [
+    -1620.0,
+    -2944.0
+   ]
+  },
+  "step": 0.4,
+  "roads": [
+   "primary"
+  ]
+ },
+ "roads": {
+  "primary": 7.3,
+  "unclassified": 5.0,
+  "residential": 4.6
+ }
+}
