@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { along } from '../src/drivePath.js'
 import { worldAt } from '../src/boarding.js'
 import { join } from 'node:path'
+import { out, plan } from './highway.mjs'
 const shots = (dir) =>
   JSON.parse(readFileSync('records/runs/' + dir + '/after/views.json'))
 const [shop, beach] = [shots('malibu/roadside'), shots('malibu-shore')]
@@ -12,6 +13,9 @@ const placed = (q, x, z) => {
   const p = worldAt(q, x, z)
   return xyz([p.x, 0, p.z])
 }
+// The browser's views of the forecourt, which stands further inland here, and from its lane, which lies further out.
+const moved = (at, by) => [at[0] + Math.cos(shopPoint.angle) * by, at[1], at[2] - Math.sin(shopPoint.angle) * by]
+const inland = (view) => ({ ...view, eye: moved(view.eye, out), ...(view.aim && { aim: moved(view.aim, out) }), ...(view.car && { car: moved(view.car, out) }) })
 const views = [
   {
     id: 'forecourt',
@@ -39,11 +43,11 @@ for (const [id, source] of Object.entries(shop)) {
   views.push({
     id,
     preset: source.walk ? 2 : 1,
-    eye: xyz(source.eye),
+    eye: moved(xyz(source.eye), source.walk ? out : plan.main - 4.37),
     angle: source.angle.slice(0, 3),
     hour: Number(id.split('-')[1]),
     fov: source.fov,
-    car: source.walk ? placed(shopPoint, 8.45, -5) : placed(approach, 4.37, 0),
+    car: source.walk ? placed(shopPoint, 8.45 + out, -5) : placed(approach, plan.main, 0),
     heading: approach.angle,
   })
 }
@@ -83,4 +87,4 @@ for (const id of ['pier', 'carbon']) {
     fov: 54,
   })
 }
-writeFileSync(join(process.argv[2], 'views.json'), JSON.stringify(views))
+writeFileSync(join(process.argv[2], 'views.json'), JSON.stringify(views.map((view) => (['forecourt', 'front', 'charger', 'inside'].includes(view.id) ? inland(view) : view))))

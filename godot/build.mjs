@@ -209,12 +209,14 @@ for (const [id, source] of Object.entries(recipe.sources)) {
 }
 for (const file of ['sounds.bin', 'sounds.json'])
   copyFileSync('godot/sound/' + file, join(data, file))
+run('route', join(data, 'route.json'))
+// The real width of the road, before anything is read off the sections.
+run('highway', data)
 run('apron', out)
 run('facade', out)
 run('architecture', out)
 run('views', data)
 run('pacific', data, out)
-run('route', join(data, 'route.json'))
 run('waterfront', data)
 // Walkers stand on the drawn slab, kerb and shoulder. See godot/footing.gd.
 execFileSync(

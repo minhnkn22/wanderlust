@@ -14,6 +14,7 @@ try {
   mkdirSync(join(run, 'data'))
   cpSync('godot/malibu/addons', join(run, 'addons'), { recursive: true })
   cpSync('godot/tests', join(run, 'tests'), { recursive: true })
+  cpSync('godot/fixtures/older_trips', join(run, 'tests/older_trips'), { recursive: true })
   cpSync('godot/malibu', join(run, 'malibu'), { recursive: true })
   cpSync(join(project, 'data'), join(run, 'data'), {
     recursive: true,
@@ -33,6 +34,7 @@ try {
       /\/sounds\.(?:bin|json)$/.test(p) ||
       p.endsWith('route.json') ||
       p.endsWith('/lot.json') ||
+      p.endsWith('/highway.json') ||
       p.endsWith('roadside_cafe.json') ||
       p.endsWith('world.json') ||
       /\/(?:body|cabin|vehicle)\.glb\.bin$/.test(p) ||
@@ -84,6 +86,8 @@ try {
     ['forecourt', '--capture-trial'],
     ['boulders', '--capture-trial'],
     ['car_park', '--capture-trial'],
+    ['highway'],
+    ['older_trips'],
     ['beachgoers', '--capture-trial'],
     ['openings'],
     ['anka_architecture'],

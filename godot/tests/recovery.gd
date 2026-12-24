@@ -110,7 +110,7 @@ func walls(r: RandomNumberGenerator) -> int:
 	while n < 149:
 		var s := r.randf_range(route.start + 60, route.end - 60)
 		if (n + 1) % 3 == 0: s = route.destinations.values()[(n + 1) % route.destinations.size()].s + r.randf_range(-20, 20)
-		road(s, r.randf_range(-7.0, 7.0), r.randf_range(-PI, PI))
+		road(s, r.randf_range(-11.0, 11.0), r.randf_range(-PI, PI))
 		if not g.road.body_clear(g.car.transform, s): continue
 		n += 1
 		alone()
@@ -137,7 +137,7 @@ func assisted(r: RandomNumberGenerator) -> Array:
 	var n := 0
 	while n < 60:
 		var s := r.randf_range(route.start + 300, route.end - 300)
-		road(s, r.randf_range(-7.0, 7.0), r.randf_range(-PI, PI))
+		road(s, r.randf_range(-11.0, 11.0), r.randf_range(-PI, PI))
 		if not g.road.body_clear(g.car.transform, s): continue
 		alone(2 if n % 2 else 0)
 		if n % 2:
@@ -168,7 +168,7 @@ func assisted(r: RandomNumberGenerator) -> Array:
 # Taking the wheel, or asking for another gear or stop, ends the car's own plan.
 func cancelled():
 	for key in [KEY_G, KEY_X, KEY_T, KEY_F]:
-		road(16800, 4.8, -PI / 2)
+		road(16926, 11.0, -PI / 2)
 		alone()
 		g.destination = "pier"
 		g.press(KEY_G)
@@ -182,7 +182,7 @@ func cancelled():
 		check(not g.recovery.active and from.distance_to(g.car.position) < 0.3,
 			"key %d left the car driving %.1f m by itself" % [key, from.distance_to(g.car.position)])
 	# Another stop at once makes another plan.
-	road(16800, 4.8, -PI / 2)
+	road(16926, 11.0, -PI / 2)
 	alone()
 	g.destination = "point"
 	g.press(KEY_G)
@@ -315,7 +315,7 @@ func beside_the_stop():
 					dark = g.recovery.closing
 					if not g.assist: break
 				var at := (g.car.position * g.road.frame(g.station)).x
-				var place: float = stop.x if absf(stop.x) > route.mainLane else signf(at) * route.mainLane
+				var place: float = g.road.bay(stop, g.direction)
 				check(not g.assist and absf(at - place) < 1.0 and fades < 3 and absf(g.station - stop.s) < 6,
 					"%s from %d at %.1f: stopped at %.1f, %.1f m along, %d fades" % [id, way, x, at, g.station - stop.s, fades])
 

@@ -113,8 +113,8 @@ void vertex() {
 	height = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
 }
 void fragment() {
-	float beach = (1.0 - smoothstep(-16.0, -7.0, UV.x)) * (1.0 - smoothstep(0.5, 4.0, height));
-	float worn = 1.0 - smoothstep(2.5, 11.0, abs(UV.x));
+	float beach = (1.0 - smoothstep(-18.0, -13.5, UV.x)) * (1.0 - smoothstep(0.5, 4.0, height));
+	float worn = 1.0 - smoothstep(8.7, 17.0, abs(UV.x));
 	ALBEDO = vec3(1.0 - beach, worn, steep);
 }
 """

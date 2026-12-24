@@ -2,7 +2,7 @@
 // the disposable headless test project, like tests/handling.mjs.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { resetFlow, trafficStep } from '../../src/traffic.js'
+import { mainLane, passingLane, resetFlow, trafficStep } from '../../src/traffic.js'
 
 const dt = 0.025
 const route = JSON.parse(readFileSync(join(dirname(process.argv[2]), 'route.json')))
@@ -36,4 +36,4 @@ for (const sign of [1, -1]) {
     runs.push({ sign, wet, frames })
   }
 }
-writeFileSync(process.argv[2], JSON.stringify({ dt, runs }))
+writeFileSync(process.argv[2], JSON.stringify({ dt, lanes: [mainLane, passingLane], runs }))

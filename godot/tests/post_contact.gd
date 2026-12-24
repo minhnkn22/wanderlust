@@ -4,21 +4,32 @@ func _initialize():
 	run.call_deferred()
 
 func run():
+	quit(1)
 	var g=preload("res://game.gd").new()
 	g.capture=true
 	root.add_child(g)
 	var route=JSON.parse_string(FileAccess.get_file_as_string("res://data/route.json"))
+	# A shaft close to the right rear corner of a car, as the pier's mast was before the road had its true width.
+	const CORNER:=Vector3(1.023,0.,3.985)
+	var lane_s:=16500.
+	route.posts.append({"station":lane_s-CORNER.z,"offset":route.mainLane+CORNER.x,"radius":route.posts[0].radius,"top":route.posts[0].top})
 	g.setup(route)
-	g.preset(4)
-	g.flow.density=0
-	g.flow.place(g)
-	assert(g.road.posts.size()==2)
-	# Independent measurement of the shaft in the retained r61 export.
-	var shaft:Vector3=g.car.to_global(Vector3(1.023,0.,3.985))
+	var beside:=func():
+		g.preset(3)
+		g.flow.density=0
+		g.flow.place(g)
+		g.station=lane_s
+		g.car.transform=g.road.pose(lane_s,route.mainLane)
+		g.heading=g.car.rotation.y
+	beside.call()
+	assert(g.road.posts.size()==3)
+	# Independent measurement of the mast at the pier in the retained r61 export, moved out with the kerb.
+	var mast:Vector3=g.road.pose(17694.,-g.road.kerb-.78).origin
 	var post:Vector4=g.road.posts[0]
-	var gap:=shaft.distance_to(Vector3(post.x,0,post.y))
+	var gap:=mast.distance_to(Vector3(post.x,0,post.y))
 	print("Pier shaft alignment m ",gap)
 	assert(gap<.025)
+	post=g.road.posts[2]
 	for item in g.road.posts:
 		var center:=Vector3(item.x,0,item.y)
 		assert(g.road.blocked(center,.245,g.station))
@@ -41,10 +52,7 @@ func run():
 	# Earlier versions could save the car just inside the post after
 	# reversing straight back. Escape through the normal throttle path.
 	for hz in [30,60]:
-		g.preset(4)
-		g.flow.density=0
-		g.flow.place(g)
-		g.driving=true
+		beside.call()
 		g.car.translate_object_local(Vector3.BACK*2.5)
 		g.station=g.road.project(g.car.position,g.station)
 		g.heading=g.car.rotation.y
@@ -83,4 +91,4 @@ func run():
 	assert(g.Road.new(moved).posts.is_empty())
 	g.free()
 	print("Post contact passed")
-	quit()
+	quit(0)

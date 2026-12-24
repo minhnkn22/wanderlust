@@ -327,7 +327,10 @@ func yield_cap(g, a: Dictionary, foot_x: float) -> float:
 		if distance > 0:
 			cap = minf(cap, sqrt(8 * maxf(0, distance - 15)))
 	if g.pedestrian and (g.foot_s - a.s) * a.dir > 0:
-		if minf(absf(foot_x - a.lane), absf(foot_x - a.goal)) <= 1.79:
+		# Whoever stands in one of the two lanes is on the way across both.
+		var out: float = foot_x * a.dir
+		var crossing: bool = out > g.route.passingLane - 1.79 and out < g.route.mainLane + 1.79
+		if crossing or minf(absf(foot_x - a.lane), absf(foot_x - a.goal)) <= 1.79:
 			cap = minf(cap, headway(a, 0, absf(g.foot_s - a.s), g.rain))
 	return minf(a.target, cap)
 
@@ -341,7 +344,7 @@ func update_driver(g):
 	# the current stream. Switch streams only when the turn actually begins.
 	var preparing: bool = (
 		g.assist and g.rejoining and not g.turn_side and cos(yaw) * dir < -0.6
-		and -x * dir > 0 and -x * dir < 5.6
+		and -x * dir > 0 and -x * dir < g.route.mainLane + 1.23
 	)
 	if preparing:
 		dir = -dir
@@ -369,7 +372,7 @@ func update_driver(g):
 	driver.crossing = g.assist and (g.rejoining or remain < 48)
 	# Across the road or on the shoulder at its stop: out of its lane's queue.
 	driver.off = g.assist and not preparing and not g.rejoining and remain < 48 and (x * dir > g.route.mainLane + 1.6 or x * dir < 0)
-	driver.bay = g.assist and not preparing and dest.x * dir < -g.route.mainLane and remain < 105
+	driver.bay = g.assist and not preparing and g.road.bay(dest, dir) * dir < -g.route.mainLane and remain < 105
 	driver.narrow = g.road.limit(g.station, dir, g.rain) < 17
 	driver.hold = must_wait(g, x, yaw)
 
@@ -439,7 +442,8 @@ func update(g, dt: float) -> float:
 			if not player:
 				advance(g, a, before, dt)
 				a.still = a.still + dt if a.v < 0.1 else 0.0
-				if a.still > LOST and absf(a.s - g.station) > OUT_OF_SIGHT: dismiss(g, a)
+				# Out of the sight of whoever plays, who may have left the car a long way behind.
+				if a.still > LOST and absf(a.s - g.station) > OUT_OF_SIGHT and (g.driving or absf(a.s - g.foot_s) > OUT_OF_SIGHT): dismiss(g, a)
 	return driver.cap if g.assist else INF
 
 

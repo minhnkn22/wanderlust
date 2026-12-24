@@ -159,7 +159,7 @@ func sync(eye: Vector3, rain: float, night: float) -> void:
 
 enum { UNKNOWN, OPEN, CLOSED }
 # The road's own edge, from its middle.
-const EDGE := -6.6
+var edge := -INF
 
 
 func near(at: Vector3, r: float) -> bool:
@@ -177,5 +177,5 @@ func allows(at: Vector3, r: float, along: Transform3D, previous := Vector3.INF) 
 	# A car keeps off kerbs and off the edge. Towards the road there is neither.
 	for i in 12:
 		var rim := at + Vector3.RIGHT.rotated(Vector3.UP, i * TAU / 12.0) * r
-		if (rim * along).x < EDGE and not drives(rim.x, rim.z): return CLOSED
+		if (rim * along).x < edge and not drives(rim.x, rim.z): return CLOSED
 	return OPEN

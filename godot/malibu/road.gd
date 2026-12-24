@@ -13,6 +13,13 @@ const SOLE := 0.019 # shoe clearance above the surface it stands on
 const FOOTING_TOLERANCE := 0.02 # paint and plates thinner than this keep the rule
 var shelter := preload("res://addons/anka_world/weather/shelter.gd").new()
 var shop: Transform3D
+# From the middle of the road to its kerb, to a guard rail if there is one, and how far the forecourt stands inland of its recipe.
+var kerb: float
+var rail: float
+var frontage: float
+# Those who parked along the kerb: solid from the start, drawn once main.gd says so.
+const Parked := preload("res://addons/anka_world/streets/lot_cars.gd")
+var kerbside: Parked
 # The car park beside the pier, if there is one: lot.gd. Its ground counts from the start. main.gd gives it a picture, cars and posts.
 var lot
 var deck: Transform3D
@@ -32,15 +39,20 @@ func _init(route: Dictionary):
 	if FileAccess.file_exists("res://data/lot.json"):
 		lot = load("res://lot.gd").new()
 		lot.read(lot.DATA)
+		lot.edge = -data.kerb - 0.3
 	for row in data.samples:
 		points.append(Vector3(row[0], 0, row[1]))
 	for post in data.get("posts", []):
 		var center := pose(post.station,post.offset).origin
 		posts.append(Vector4(center.x,center.z,post.radius,post.top))
+	kerb = data.kerb
+	rail = kerb + 0.28
+	frontage = data.frontage
+	if FileAccess.file_exists("res://data/highway.json"): _park(JSON.parse_string(FileAccess.get_file_as_string("res://data/highway.json")).parked)
 	shop_s = data.destinations.shop.s
 	pier_s = data.destinations.pier.s
 	home = Home.new(self,route.home)
-	shop = frame(shop_s)
+	shop = frame(shop_s).translated_local(Vector3(frontage, 0, 0))
 	for roof in data.shop.get("roofs",{}).values():
 		var box: Array = roof.box
 		var base := shop.translated_local(Vector3(box[0],0.,box[2]))
@@ -58,7 +70,24 @@ func _init(route: Dictionary):
 
 # A game takes the car park into its tree. A road on its own has to clear it away itself.
 func _notification(what: int):
-	if what == NOTIFICATION_PREDELETE and is_instance_valid(lot) and lot.get_parent() == null: lot.free()
+	if what != NOTIFICATION_PREDELETE: return
+	for thing in [lot, kerbside]:
+		if is_instance_valid(thing) and thing.get_parent() == null: thing.free()
+
+
+func _park(rows: Array):
+	var stand := []
+	var kinds := []
+	for row in rows:
+		stand.append({"at": Transform3D(Basis(Vector3.UP, row.yaw), Vector3(row.at[0], 0, row.at[1])), "model": kinds.size(), "stall": row.stall})
+		kinds.append({"folder": "res://data/cars/" + row.car, "paint": row.paint})
+	kerbside = Parked.new()
+	kerbside.place(stand, kinds)
+
+
+# Where one stops: some stops have a side of their own, others are at the kerb of whoever comes.
+static func bay(stop: Dictionary, direction: int) -> float:
+	return stop.x * direction if stop.get("kerb", false) else stop.x
 
 
 static func vector(a: Array) -> Vector3:
@@ -208,11 +237,14 @@ func beach_y(s: float, lateral: float) -> float:
 		return lerpf(lerpf(a,b,v-col),lerpf(c,d,v-col),u-row)*0.001
 	return INF
 
-const RAIL_OFFSET := 6.58
+# How high the sand lies that one sees there. INF on the road, which has covered some of it.
+func bare_sand(s: float, lateral: float) -> float:
+	return beach_y(s, lateral) if lateral < -kerb else INF
+
 
 func rail_at(p: Vector3,hint: float) -> bool:
 	var s:=project(p,hint)
-	return absf((p*frame(s)).x+RAIL_OFFSET)<.14 and bool(data.samples[floori(s-data.start)][5]) and not on_deck(p)
+	return absf((p*frame(s)).x+rail)<.14 and bool(data.samples[floori(s-data.start)][5]) and not on_deck(p)
 
 # Vertical fixtures are independent of the deck and bay opening rules.
 # A walker loaded inside a newly introduced fixture may step away.
@@ -234,26 +266,27 @@ func blocked(p: Vector3, r: float, hint := 0.0, over_rail := false, previous := 
 	if (s <= data.start and local.z > 0) or (s >= data.end and local.z < 0):
 		return true
 	var x := local.x
+	if kerbside and kerbside.blocked(p, r, previous): return true
 	if lot and x < 0.0 and lot.near(p, r):
 		var may: int = lot.allows(p, r, t, previous)
 		if may != lot.UNKNOWN: return may == lot.CLOSED
-	var bay := absf(s - shop_s) < 18
+	var forecourt := absf(s - shop_s) < 18
 	var pier := absf(s - pier_s) < 24
-	if x < -6.58 - r and pier and local.x > -14:
+	if x < -rail - r and pier and local.x > -kerb - 3.0:
 		return false
-	if not over_rail and absf(x + RAIL_OFFSET) < r + 0.11 and data.samples[floori(s - data.start)][5]:
+	if not over_rail and absf(x + rail) < r + 0.11 and data.samples[floori(s - data.start)][5]:
 		return true
-	if absf(x) > 6:
-		if bay and kiosk(p * shop, r):
+	if absf(x) > kerb - 0.5:
+		if forecourt and kiosk(p * shop, r):
 			return true
 		for wall in walls.get(floori(p.x / 32), []):
 			var q: Vector3 = p * wall[0]
 			if absf(q.x) < wall[1] + r and absf(q.z) < wall[2] + r:
 				return true
-	if r <= 0.5 and x < -7.0 and is_finite(beach_y(s,x)):
+	if r <= 0.5 and x < -kerb - 0.5 and is_finite(beach_y(s,x)):
 		return false
 	# Keep the unsurveyed edges and the deep-water boundary closed.
-	return x > (23.0 if bay else 9.0) - r or x < -(14.0 if pier else 9.0) + r
+	return x > ((23.0 + frontage) if forecourt else kerb + 2.7) - r or x < -(kerb + (3.0 if pier else 2.7)) + r
 
 
 func on_deck(p: Vector3) -> bool:
@@ -293,11 +326,11 @@ func floor_y(p: Vector3, hint: float) -> float:
 	# below remain the answer wherever they agree with it, and wherever no
 	# footing was baked. Comparisons with NAN are false, so they fall through.
 	var drawn := footing_y(s, x) + SOLE
-	if x < -7.0:
+	if x < -kerb - 0.5:
 		var sand := beach_y(s,x)
 		if is_finite(sand): return drawn if drawn > sand + FOOTING_TOLERANCE else sand
 	var rule := 0.019
-	if s > 15480 and absf(x) > 6.45 and absf(x) < 9 and not (x < 0 and absf(s - pier_s) < 24):
+	if s > 15480 and absf(x) > kerb + 0.15 and absf(x) < kerb + 2.7 and not (x < 0 and absf(s - pier_s) < 24):
 		rule = 0.071
 	return drawn if absf(drawn - rule) > FOOTING_TOLERANCE else rule
 

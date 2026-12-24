@@ -1,5 +1,13 @@
 # Wanderlust · Project state
 
+## Malibu's highway at its true width · 25 December 2026
+
+Branch feat/true-width. [Pacific Coast Highway is 25 m wide now, as it is](docs/godot-highway.md), with four lanes, one to turn from, its real markings, and 341 cars parked where a photograph shows them. The engine's half is Atum World's `tools/measuring/kerbside.py` and `streets/lot_cars.gd`. Trips saved on the narrow road go on.
+
+Native scenery has to be baked again: the strip beside the car park changed, and the build refuses an older one.
+
+Next: the garage fronts and driveways on the sea side, which make up most of what one passes there, and the houses, which look too much alike.
+
 ## A summer's day on Malibu's beach · 24 December 2026
 
 Branch feat/beach-day. The beach had been empty. Now [162 people, their parasols, chairs and towels are where an aerial photograph of 2010 shows them](docs/godot-beach-day.md), and eleven are on the pier. They come and go with the hours and stay away in the rain. The engine's half is Atum World's `people/gathering.gd`, `props/beach.gd`, `tools/measuring/scattered.py` and six people who sit. Malibu takes the engine's present state with it, the first time since the road to Bixby Creek was built.

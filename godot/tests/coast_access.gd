@@ -29,14 +29,14 @@ func run():
 		var track=load("res://sand_tracks.gd").new()
 		var gate=site
 		if dest=="dunes":
-			walk(g,track,mat,site,Vector3(-2.6,0,2.55))
-			walk(g,track,mat,site,Vector3(-6.,0,2.55))
-			walk(g,track,mat,site,Vector3(-6.,0,0))
+			walk(g,track,mat,site,Vector3(-9.4,0,3.3))
+			walk(g,track,mat,site,Vector3(-13.6,0,3.3))
+			walk(g,track,mat,site,Vector3(-13.6,0,0))
 		else:
 			gate=g.road.frame(17865.)
-			walk(g,track,mat,site,Vector3(-5.6,0,0))
+			walk(g,track,mat,site,Vector3(-13.6,0,0))
 			for s in range(17962,17864,-3):
-				walk(g,track,mat,g.road.frame(s),Vector3(-5.6,0,0))
+				walk(g,track,mat,g.road.frame(s),Vector3(-13.6,0,0))
 		g.yaw=gate.basis.get_euler().y+PI*.5
 		for i in 710:
 			g.step(1./60.,1.,0.,true)
@@ -47,7 +47,7 @@ func run():
 	quit(0)
 
 func walk(g,track,mat,site,target):
-	for i in 220:
+	for i in 500:
 		var delta=site*target-g.feet
 		delta.y=0
 		if delta.length()<.06:return
