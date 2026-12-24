@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 export PYTHONPATH="$PWD/${ATUM:-atum}"
 tool() { python3 -m "tools.$@"; }
 mkdir -p build game/data/town game/data/bridges
-for step in ${*:-heights photo roads streets colour bridges growth plants far parked scans}; do
+for step in ${*:-heights photo roads streets colour bridges growth plants far shore parked scans}; do
 	echo "-- $step"
 	case $step in
 		heights) tool measuring.ground sources/ground.json sources/map/heights.npz ;;
@@ -24,6 +24,7 @@ for step in ${*:-heights photo roads streets colour bridges growth plants far pa
 		far) tool measuring.ground sources/far_ground.json build/far_ground.npz
 			tool measuring.aerial sources/far_photo.json build/far.png
 			tool landscape.far sources/far.json game/data/far ;;
+		shore) tool landscape.shore sources/shore.json game/data/shore.json ;;
 		parked) tool measuring.along sources/parked.json game/data/parked.json
 			tool measuring.along sources/people.json game/data/people.json ;;
 		scans) tool polyhaven restore game/assets/scans ;;
