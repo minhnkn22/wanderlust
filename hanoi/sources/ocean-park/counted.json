@@ -4608,20 +4608,10 @@
    "height:from": "published",
    "quarter": "Hải Âu"
   },
-  "way/1002028900254334": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1002255526002482": {
    "building:levels": "3.5",
    "height:from": "published",
    "quarter": "Sao Biển"
-  },
-  "way/1002684668184161": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1003453460649361": {
    "building:levels": "4.5",
@@ -4637,11 +4627,6 @@
    "building:levels": "4.5",
    "height:from": "published",
    "quarter": "Sao Biển"
-  },
-  "way/1003801832666326": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1003891611242898": {
    "building:levels": "3.5",
@@ -4667,11 +4652,6 @@
    "building:levels": "3.5",
    "height:from": "published",
    "quarter": "Hải Âu"
-  },
-  "way/1005941379387271": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1006009728521898": {
    "height": "3.0",
@@ -4713,11 +4693,6 @@
    "height:from": "published",
    "quarter": "Hải Đăng"
   },
-  "way/1008575574872370": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1008972236027401": {
    "building:levels": "4.5",
    "height:from": "published",
@@ -4729,11 +4704,6 @@
    "quarter": "Hải Âu"
   },
   "way/1009233038574916": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1009288803277877": {
    "height": "3.0",
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
@@ -4768,11 +4738,6 @@
    "height:from": "published",
    "quarter": "Sao Biển"
   },
-  "way/1011751789386572": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1011998413102249": {
    "building:levels": "4.5",
    "height:from": "published",
@@ -4783,17 +4748,7 @@
    "height:from": "published",
    "quarter": "Hải Âu"
   },
-  "way/1012482602073775": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1012521342008800": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1012628169307089": {
    "height": "3.0",
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
@@ -4863,11 +4818,6 @@
    "height:from": "published",
    "quarter": "Hải Đăng"
   },
-  "way/1018101800237323": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1018328252802774": {
    "building:levels": "3.5",
    "height:from": "published",
@@ -4877,11 +4827,6 @@
    "building:levels": "3.5",
    "height:from": "published",
    "quarter": "Hải Âu"
-  },
-  "way/1018586366859642": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1019976813044128": {
    "height": "3.0",
@@ -4918,11 +4863,6 @@
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
-  "way/1022950158262115": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1023148006057253": {
    "building:levels": "3.5",
    "height:from": "published",
@@ -4953,17 +4893,7 @@
    "height:from": "published",
    "quarter": "Hải Âu"
   },
-  "way/1024844849988717": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1025153799741054": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1025679649922682": {
    "height": "3.0",
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
@@ -4983,20 +4913,10 @@
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
-  "way/1026255753554488": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1026315298666792": {
    "building:levels": "4.5",
    "height:from": "published",
    "quarter": "Hải Âu"
-  },
-  "way/1026492255178617": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1026781782955319": {
    "building:levels": "3.5",
@@ -5023,16 +4943,6 @@
    "height:from": "published",
    "quarter": "Sao Biển"
   },
-  "way/1028349969725904": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1028761504457482": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1029466099123542": {
    "height": "3.0",
    "height:from": "estimate",
@@ -5053,11 +4963,6 @@
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
-  "way/1031543151447823": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1031602716713363": {
    "building:levels": "4.5",
    "height:from": "published",
@@ -5067,11 +4972,6 @@
    "building:levels": "4.5",
    "height:from": "published",
    "quarter": "Hải Âu"
-  },
-  "way/1032318334908224": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1032712617061969": {
    "height": "3.0",
@@ -5128,16 +5028,6 @@
    "height:from": "published",
    "quarter": "Hải Đăng"
   },
-  "way/1035842916483359": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1036167101893414": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1036521949037842": {
    "building:levels": "4.5",
    "height:from": "published",
@@ -5154,16 +5044,6 @@
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1039530400525162": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1039553999822217": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1040144643440703": {
    "height": "3.0",
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
@@ -5189,11 +5069,6 @@
    "quarter": "Hải Âu"
   },
   "way/1041679191311842": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1041776138431087": {
    "height": "3.0",
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
@@ -5227,11 +5102,6 @@
    "building:levels": "4.5",
    "height:from": "published",
    "quarter": "Hải Âu"
-  },
-  "way/1045314942952149": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1045563855895133": {
    "building:levels": "4.5",
@@ -5293,11 +5163,6 @@
    "height:from": "published",
    "quarter": "Hải Âu"
   },
-  "way/1052469447206304": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1052654150228328": {
    "building:levels": "4.5",
    "height:from": "published",
@@ -5338,16 +5203,6 @@
    "height:from": "published",
    "quarter": "Hải Đăng"
   },
-  "way/1054515711337435": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1055033798942097": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1055788042830021": {
    "building:levels": "4.5",
    "height:from": "published",
@@ -5359,11 +5214,6 @@
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1056603036722647": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1057307363428766": {
    "height": "3.0",
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
@@ -5443,27 +5293,12 @@
    "height:from": "published",
    "quarter": "Hải Âu"
   },
-  "way/1063886304210810": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1064190809596277": {
    "building:levels": "3.5",
    "height:from": "published",
    "quarter": "Sao Biển"
   },
-  "way/1064568749229586": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1064582606634857": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1065150767911609": {
    "height": "3.0",
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
@@ -5484,11 +5319,6 @@
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1066428428860802": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1066664531248488": {
    "height": "3.0",
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
@@ -5548,11 +5378,6 @@
    "height:from": "published",
    "quarter": "Hải Âu"
   },
-  "way/1071430356435718": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1072067993661978": {
    "height": "3.0",
    "height:from": "estimate",
@@ -5583,20 +5408,10 @@
    "height:from": "published",
    "quarter": "Sao Biển"
   },
-  "way/1074665022283919": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1074696481880643": {
    "building:levels": "4.5",
    "height:from": "published",
    "quarter": "Hải Âu"
-  },
-  "way/1074731009127120": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1074809654309981": {
    "height": "3.0",
@@ -5607,11 +5422,6 @@
    "building:levels": "4.5",
    "height:from": "published",
    "quarter": "Hải Âu"
-  },
-  "way/1076179992157172": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1076526637616135": {
    "building:levels": "3.5",
@@ -5638,16 +5448,6 @@
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
-  "way/1077776331986834": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1078334652655074": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1078569068391538": {
    "building:levels": "3.5",
    "height:from": "published",
@@ -5664,21 +5464,6 @@
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1079542888279435": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1080527456402273": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1080793979204689": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1080860321101077": {
    "height": "3.0",
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
@@ -5798,11 +5583,6 @@
    "height:from": "published",
    "quarter": "Hải Âu"
   },
-  "way/1089364069785209": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1090024637315172": {
    "height": "3.0",
    "height:from": "estimate",
@@ -5824,16 +5604,6 @@
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1090291359637857": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1090697584322400": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1090929391803026": {
    "height": "3.0",
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
@@ -5888,27 +5658,12 @@
    "height:from": "published",
    "quarter": "Hải Âu"
   },
-  "way/1094672023787593": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1095007550737572": {
    "height": "3.0",
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
-  "way/1096121950063090": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1096794677721537": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1097108592614266": {
    "height": "3.0",
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
@@ -5948,27 +5703,12 @@
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
-  "way/1099199813626671": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1099660894031350": {
    "height": "3.0",
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
-  "way/1100105604341579": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1100317120640680": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1100423303324036": {
    "height": "3.0",
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
@@ -5992,11 +5732,6 @@
    "building:levels": "3.5",
    "height:from": "published",
    "quarter": "Sao Biển"
-  },
-  "way/1102387861887656": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1102468528835333": {
    "building:levels": "3.5",
@@ -6048,17 +5783,7 @@
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
-  "way/1107136825034245": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1107690656219479": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1107782086735034": {
    "height": "3.0",
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
@@ -6069,11 +5794,6 @@
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1108204153973205": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1108891807810398": {
    "height": "3.0",
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
@@ -6097,11 +5817,6 @@
    "building:levels": "4.5",
    "height:from": "published",
    "quarter": "Hải Âu"
-  },
-  "way/1110606400671941": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1110639294685513": {
    "building:levels": "4.5",
@@ -6198,17 +5913,7 @@
    "height:from": "published",
    "quarter": "Sao Biển"
   },
-  "way/1117630245318780": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1117994197319242": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1118017393759658": {
    "height": "3.0",
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
@@ -6263,20 +5968,10 @@
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
-  "way/1122198675688457": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1122265952008418": {
    "building:levels": "3.5",
    "height:from": "published",
    "quarter": "Sao Biển"
-  },
-  "way/1123381748047196": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1123466965461757": {
    "building:levels": "3.5",
@@ -6288,16 +5983,6 @@
    "height:from": "published",
    "quarter": "Hải Âu"
   },
-  "way/1125121277601752": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1126409697830470": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1126777424626712": {
    "building:levels": "4.5",
    "height:from": "published",
@@ -6307,11 +5992,6 @@
    "building:levels": "3.5",
    "height:from": "published",
    "quarter": "Hải Âu"
-  },
-  "way/1128104385102663": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1128367409833925": {
    "building:levels": "4.5",
@@ -6352,16 +6032,6 @@
    "building:levels": "3.5",
    "height:from": "published",
    "quarter": "Sao Biển"
-  },
-  "way/1132386257855844": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1134957218576169": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1135345072987762": {
    "height": "3.0",
@@ -6448,30 +6118,15 @@
    "height:from": "published",
    "quarter": "Hải Âu"
   },
-  "way/1141700816666735": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1141724798144242": {
    "building:levels": "4.5",
    "height:from": "published",
    "quarter": "Sao Biển"
   },
-  "way/1141789204285961": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1141950798086679": {
    "building:levels": "4.5",
    "height:from": "published",
    "quarter": "Hải Đăng"
-  },
-  "way/1142160806929749": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1142169163092277": {
    "height": "3.0",
@@ -6483,30 +6138,15 @@
    "height:from": "published",
    "quarter": "Ngọc Trai"
   },
-  "way/1143130919523449": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1144095601029860": {
    "building:levels": "4.5",
    "height:from": "published",
    "quarter": "Hải Âu"
   },
-  "way/1144124097876680": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1144402327827207": {
    "building:levels": "3.5",
    "height:from": "published",
    "quarter": "Hải Âu"
-  },
-  "way/1144576685086557": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1144759203707523": {
    "building:levels": "4.5",
@@ -6563,11 +6203,6 @@
    "height:from": "published",
    "quarter": "Sao Biển"
   },
-  "way/1148053665114116": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1148067054696716": {
    "height": "3.0",
    "height:from": "estimate",
@@ -6582,16 +6217,6 @@
    "building:levels": "4.5",
    "height:from": "published",
    "quarter": "Hải Âu"
-  },
-  "way/1148907466595881": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1150109276632946": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1150156846260720": {
    "building:levels": "3.5",
@@ -6618,17 +6243,7 @@
    "height:from": "published",
    "quarter": "San Hô"
   },
-  "way/1152197366028186": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1152848993162674": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1153302192708900": {
    "height": "3.0",
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
@@ -6648,11 +6263,6 @@
    "height:from": "published",
    "quarter": "Hải Âu"
   },
-  "way/1154988061918917": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1157029570533892": {
    "height": "3.0",
    "height:from": "estimate",
@@ -6667,11 +6277,6 @@
    "building:levels": "3.5",
    "height:from": "published",
    "quarter": "Sao Biển"
-  },
-  "way/1158881618653206": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1159210814486021": {
    "height": "3.0",
@@ -6708,11 +6313,6 @@
    "height:from": "published",
    "quarter": "Hải Âu"
   },
-  "way/1162520218844587": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1162704330759513": {
    "building:levels": "3.5",
    "height:from": "published",
@@ -6727,11 +6327,6 @@
    "building:levels": "3.5",
    "height:from": "published",
    "quarter": "Biển Hồ"
-  },
-  "way/1163266952655148": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1163776613196097": {
    "building:levels": "3.5",
@@ -6753,16 +6348,6 @@
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
-  "way/1165289322227044": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1166422633532919": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1166524287171399": {
    "building:levels": "3.5",
    "height:from": "published",
@@ -6777,11 +6362,6 @@
    "building:levels": "3.5",
    "height:from": "published",
    "quarter": "Hải Âu"
-  },
-  "way/1167291882359930": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1168740242102222": {
    "building:levels": "4.5",
@@ -6828,11 +6408,6 @@
    "height:from": "published",
    "quarter": "Sao Biển"
   },
-  "way/1170481093093101": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1170899599274480": {
    "height": "3.0",
    "height:from": "estimate",
@@ -6842,21 +6417,6 @@
    "building:levels": "3.5",
    "height:from": "published",
    "quarter": "Biển Hồ"
-  },
-  "way/1171689544273820": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1171999070710449": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1172669070066908": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1173179087662597": {
    "building:levels": "4.5",
@@ -6898,17 +6458,7 @@
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
-  "way/1177924295790923": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1178170110994913": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1178217701117763": {
    "height": "3.0",
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
@@ -6933,11 +6483,6 @@
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
-  "way/1179401308089998": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1179755432134418": {
    "building:levels": "3.5",
    "height:from": "published",
@@ -6948,20 +6493,10 @@
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
-  "way/1180727296016211": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1180762022829203": {
    "building:levels": "3.5",
    "height:from": "published",
    "quarter": "Sao Biển"
-  },
-  "way/1181657874499635": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1181979019594657": {
    "building:levels": "3.5",
@@ -6998,16 +6533,6 @@
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
-  "way/1183228302374458": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1183357700576829": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1183892279906679": {
    "building:levels": "4.5",
    "height:from": "published",
@@ -7023,22 +6548,7 @@
    "height:from": "published",
    "quarter": "Sao Biển"
   },
-  "way/1184676722417824": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1184892599941245": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1185042180426241": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1185116831345785": {
    "height": "3.0",
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
@@ -7062,11 +6572,6 @@
    "building:levels": "4.5",
    "height:from": "published",
    "quarter": "Hải Âu"
-  },
-  "way/1187235022477954": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1187955454413336": {
    "height": "3.0",
@@ -7098,11 +6603,6 @@
    "height:from": "published",
    "quarter": "Hải Đăng"
   },
-  "way/1189724515569911": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1189811170069003": {
    "building:levels": "3.5",
    "height:from": "published",
@@ -7133,11 +6633,6 @@
    "height:from": "published",
    "quarter": "Sao Biển"
   },
-  "way/1192035420157002": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1192112221334812": {
    "height": "3.0",
    "height:from": "estimate",
@@ -7148,25 +6643,10 @@
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
-  "way/1192717618632520": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1192898184934199": {
    "building:levels": "3.5",
    "height:from": "published",
    "quarter": "Hải Âu"
-  },
-  "way/1193064662944090": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1193158758257808": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1193457727601647": {
    "building:levels": "4.5",
@@ -7187,11 +6667,6 @@
    "building:levels": "4.5",
    "height:from": "published",
    "quarter": "Hải Âu"
-  },
-  "way/1195054689491111": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1195124077394297": {
    "building:levels": "4.5",
@@ -7228,11 +6703,6 @@
    "height:from": "published",
    "quarter": "Sao Biển"
   },
-  "way/1198621818976400": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1198633467686637": {
    "building:levels": "3.5",
    "height:from": "published",
@@ -7252,11 +6722,6 @@
    "building:levels": "4.5",
    "height:from": "published",
    "quarter": "Hải Đăng"
-  },
-  "way/1200942796460885": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1201271996006438": {
    "building:levels": "4.5",
@@ -7308,11 +6773,6 @@
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
-  "way/1203917391055327": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1203953067110036": {
    "height": "3.0",
    "height:from": "estimate",
@@ -7338,20 +6798,10 @@
    "height:from": "published",
    "quarter": "Hải Âu"
   },
-  "way/1205328494492808": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1205530468985915": {
    "building:levels": "4.5",
    "height:from": "published",
    "quarter": "Sao Biển"
-  },
-  "way/1206228093343941": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1206489104883506": {
    "building:levels": "3.5",
@@ -7382,11 +6832,6 @@
    "building:levels": "3.5",
    "height:from": "published",
    "quarter": "Hải Âu"
-  },
-  "way/1209772033049158": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1209958412853169": {
    "building:levels": "3.5",
@@ -7433,16 +6878,6 @@
    "height:from": "published",
    "quarter": "Sao Biển"
   },
-  "way/1213820125073004": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1213826159566803": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1214666133700569": {
    "building:levels": "3.5",
    "height:from": "published",
@@ -7452,11 +6887,6 @@
    "building:levels": "3.5",
    "height:from": "published",
    "quarter": "Sao Biển"
-  },
-  "way/1215056096821262": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1215133390217638": {
    "height": "3.0",
@@ -7472,16 +6902,6 @@
    "building:levels": "4.5",
    "height:from": "published",
    "quarter": "Hải Âu"
-  },
-  "way/1217005970308837": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1217020894095333": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1217244056075477": {
    "height": "3.0",
@@ -7523,17 +6943,7 @@
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
-  "way/1219620226760693": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1219819707352644": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1220789641539489": {
    "height": "3.0",
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
@@ -7543,22 +6953,7 @@
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
-  "way/1220857159599312": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1221149970935214": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1221240278773466": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1221315621281192": {
    "height": "3.0",
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
@@ -7598,11 +6993,6 @@
    "height:from": "published",
    "quarter": "Sao Biển"
   },
-  "way/1223960966358811": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1224445683684788": {
    "building:levels": "3.5",
    "height:from": "published",
@@ -7618,11 +7008,6 @@
    "height:from": "published",
    "quarter": "Ngọc Trai"
   },
-  "way/1225160566377513": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1225284013457184": {
    "building:levels": "3.5",
    "height:from": "published",
@@ -7632,11 +7017,6 @@
    "building:levels": "3.5",
    "height:from": "published",
    "quarter": "Sao Biển"
-  },
-  "way/1226047939848409": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1226281997752722": {
    "height": "3.0",
@@ -7693,32 +7073,7 @@
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
-  "way/1228711662497497": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1229350683383949": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1229523569813550": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1229561375966683": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1229899391084845": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1229901482657575": {
    "height": "3.0",
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
@@ -7727,11 +7082,6 @@
    "building:levels": "3.5",
    "height:from": "published",
    "quarter": "Hải Âu"
-  },
-  "way/1231441747505948": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1231459548949934": {
    "building:levels": "4.5",
@@ -7778,11 +7128,6 @@
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
-  "way/1233429311819979": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1234198587914402": {
    "building:levels": "3.5",
    "height:from": "published",
@@ -7802,11 +7147,6 @@
    "building:levels": "3.5",
    "height:from": "published",
    "quarter": "Sao Biển"
-  },
-  "way/1235382244988152": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1235992451090200": {
    "building:levels": "4.5",
@@ -7853,30 +7193,15 @@
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
-  "way/1239704946813560": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1240236663441153": {
    "building:levels": "4.5",
    "height:from": "published",
    "quarter": "San Hô"
   },
-  "way/1240474358367438": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1240594267085530": {
    "building:levels": "4.5",
    "height:from": "published",
    "quarter": "Hải Âu"
-  },
-  "way/1240856593682669": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1241332644247399": {
    "height": "3.0",
@@ -7923,16 +7248,6 @@
    "height:from": "published",
    "quarter": "Sao Biển"
   },
-  "way/1244395626646194": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1244598372248319": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1244801400903365": {
    "height": "3.0",
    "height:from": "estimate",
@@ -7957,11 +7272,6 @@
    "building:levels": "3.5",
    "height:from": "published",
    "quarter": "Hải Âu"
-  },
-  "way/1249459204417508": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1249574110089685": {
    "building:levels": "3.5",
@@ -8018,11 +7328,6 @@
    "height:from": "published",
    "quarter": "Hải Âu"
   },
-  "way/1252652183249759": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1253248053527230": {
    "height": "3.0",
    "height:from": "estimate",
@@ -8057,11 +7362,6 @@
    "building:levels": "3.5",
    "height:from": "published",
    "quarter": "Hải Âu"
-  },
-  "way/1255176585268741": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1255705979811258": {
    "building:levels": "3.5",
@@ -8108,11 +7408,6 @@
    "height:from": "published",
    "quarter": "Sao Biển"
   },
-  "way/1259409644212650": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1259459156119425": {
    "height": "3.0",
    "height:from": "estimate",
@@ -8153,21 +7448,6 @@
    "height:from": "published",
    "quarter": "Sao Biển"
   },
-  "way/1260757643629829": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1260864414108607": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
-  "way/1261372050428040": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1263101178382390": {
    "height": "3.0",
    "height:from": "estimate",
@@ -8192,11 +7472,6 @@
    "building:levels": "3.5",
    "height:from": "published",
    "quarter": "Hải Âu"
-  },
-  "way/1265927299223251": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1267177349671371": {
    "building:levels": "4.5",
@@ -8243,11 +7518,6 @@
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
-  "way/1268318456612492": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1269830902720673": {
    "height": "3.0",
    "height:from": "estimate",
@@ -8288,11 +7558,6 @@
    "height:from": "published",
    "quarter": "Hải Đăng"
   },
-  "way/1271479515424429": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1271700273144503": {
    "height": "3.0",
    "height:from": "estimate",
@@ -8328,20 +7593,10 @@
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
-  "way/1275207083634903": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1275265465185283": {
    "building:levels": "4.5",
    "height:from": "published",
    "quarter": "Ngọc Trai"
-  },
-  "way/1275278220039930": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
   },
   "way/1276356853371414": {
    "height": "3.0",
@@ -8373,11 +7628,6 @@
    "height:from": "published",
    "quarter": "Sao Biển"
   },
-  "way/1279168454578166": {
-   "height": "3.0",
-   "height:from": "estimate",
-   "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
-  },
   "way/1279434378366008": {
    "height": "3.0",
    "height:from": "estimate",
@@ -8405,25 +7655,175 @@
   }
  },
  "remove": [
+  "way/1002028900254334",
+  "way/1002684668184161",
+  "way/1003801832666326",
+  "way/1005941379387271",
+  "way/1008575574872370",
+  "way/1009288803277877",
+  "way/1011751789386572",
+  "way/1012482602073775",
+  "way/1012628169307089",
+  "way/1018101800237323",
+  "way/1018586366859642",
+  "way/1022950158262115",
+  "way/1024844849988717",
+  "way/1025679649922682",
+  "way/1026255753554488",
+  "way/1026492255178617",
+  "way/1028349969725904",
+  "way/1028761504457482",
   "way/1030832621711042",
+  "way/1031543151447823",
+  "way/1032318334908224",
   "way/1033452384416127",
+  "way/1035842916483359",
+  "way/1036167101893414",
   "way/1037186415961842",
+  "way/1039553999822217",
+  "way/1040144643440703",
+  "way/1041776138431087",
   "way/1042541444313394",
+  "way/1045314942952149",
+  "way/1052469447206304",
+  "way/1054515711337435",
+  "way/1055033798942097",
   "way/1055633958303399",
+  "way/1057307363428766",
   "way/1059160486128215",
   "way/1061384712481673",
   "way/1062887368893147",
+  "way/1063886304210810",
+  "way/1064568749229586",
+  "way/1065150767911609",
+  "way/1066664531248488",
+  "way/1071430356435718",
+  "way/1074665022283919",
+  "way/1074731009127120",
+  "way/1076179992157172",
+  "way/1077776331986834",
+  "way/1078334652655074",
+  "way/1080527456402273",
+  "way/1080793979204689",
+  "way/1080860321101077",
   "way/1084745541257783",
+  "way/1089364069785209",
+  "way/1090697584322400",
+  "way/1090929391803026",
+  "way/1094672023787593",
+  "way/1096121950063090",
+  "way/1097108592614266",
+  "way/1099199813626671",
   "way/1099554653429637",
+  "way/1100105604341579",
+  "way/1100423303324036",
+  "way/1102387861887656",
+  "way/1107136825034245",
+  "way/1107782086735034",
+  "way/1108891807810398",
   "way/1109207675786127",
+  "way/1110606400671941",
   "way/1112044240014645",
+  "way/1117630245318780",
+  "way/1118017393759658",
+  "way/1122198675688457",
+  "way/1123381748047196",
+  "way/1125121277601752",
+  "way/1126409697830470",
+  "way/1128104385102663",
+  "way/1132386257855844",
+  "way/1134957218576169",
+  "way/1141700816666735",
+  "way/1141789204285961",
+  "way/1142160806929749",
+  "way/1143130919523449",
+  "way/1144124097876680",
+  "way/1144576685086557",
+  "way/1148053665114116",
+  "way/1148907466595881",
+  "way/1150109276632946",
+  "way/1152197366028186",
+  "way/1153302192708900",
+  "way/1154988061918917",
+  "way/1158881618653206",
   "way/1159167021232081",
+  "way/1162520218844587",
+  "way/1163266952655148",
+  "way/1165289322227044",
+  "way/1166422633532919",
+  "way/1167291882359930",
+  "way/1170481093093101",
+  "way/1171689544273820",
+  "way/1171999070710449",
+  "way/1172669070066908",
+  "way/1177924295790923",
+  "way/1178217701117763",
+  "way/1179401308089998",
+  "way/1180727296016211",
+  "way/1181657874499635",
+  "way/1183228302374458",
+  "way/1183357700576829",
+  "way/1184676722417824",
+  "way/1184892599941245",
+  "way/1185116831345785",
+  "way/1187235022477954",
+  "way/1189724515569911",
   "way/1190300651888214",
+  "way/1192035420157002",
+  "way/1192717618632520",
+  "way/1193064662944090",
+  "way/1193158758257808",
+  "way/1195054689491111",
+  "way/1198621818976400",
+  "way/1200942796460885",
+  "way/1203917391055327",
+  "way/1205328494492808",
+  "way/1206228093343941",
+  "way/1209772033049158",
+  "way/1213820125073004",
+  "way/1213826159566803",
+  "way/1215056096821262",
   "way/1215601547019440",
+  "way/1217005970308837",
+  "way/1217020894095333",
+  "way/1219620226760693",
+  "way/1220789641539489",
+  "way/1220857159599312",
+  "way/1221240278773466",
+  "way/1221315621281192",
+  "way/1223960966358811",
+  "way/1225160566377513",
+  "way/1226047939848409",
+  "way/1228711662497497",
+  "way/1229523569813550",
+  "way/1229561375966683",
+  "way/1229899391084845",
+  "way/1229901482657575",
   "way/1230618045482354",
+  "way/1231441747505948",
+  "way/1233429311819979",
+  "way/1235382244988152",
   "way/1237855551484318",
+  "way/1239704946813560",
+  "way/1240474358367438",
+  "way/1240856593682669",
   "way/1242768822210328",
+  "way/1244395626646194",
+  "way/1244598372248319",
+  "way/1249459204417508",
   "way/1250105221006251",
+  "way/1252652183249759",
+  "way/1255176585268741",
+  "way/1259409644212650",
+  "way/1260757643629829",
+  "way/1260864414108607",
+  "way/1261372050428040",
+  "way/1265927299223251",
+  "way/1268318456612492",
+  "way/1271479515424429",
+  "way/1275207083634903",
+  "way/1275278220039930",
+  "way/1279168454578166",
   "way/1279555509657500"
  ]
 }

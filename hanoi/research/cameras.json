@@ -320,26 +320,76 @@
    "author": "Newone",
    "licence": "CC by-sa/4.0",
    "taken": "27 March 2023, 11:49:09",
-   "used_for": "the mall: folded panels, glass foot",
+   "used_for": "the mall: folded panels, glass foot, yellow fins, how its wall falls back",
    "camera": {
     "at": [
-     1205.0,
-     1.4,
-     97.0
+     1213.4,
+     1.38,
+     86.1
     ],
-    "yaw": 292.6,
-    "pitch": -4.7,
-    "roll": -0.5,
-    "focal": 1830.0,
+    "yaw": 291.15,
+    "pitch": -4.34,
+    "roll": 4.33,
+    "focal": 1825.2,
     "size": [
      1920,
      1080
     ],
-    "bend": 0
+    "bend": 0.12
+   },
+   "found": {
+    "band": 8.3,
+    "fins_apart": 1.85
+   },
+   "miss_px": [
+    2,
+    1,
+    1,
+    4,
+    8,
+    2,
+    6,
+    4
+   ],
+   "walls": [],
+   "how": "Turned by eight far points that it shares with seats 04, from the same place within two metres"
+  },
+  {
+   "id": "mall-street-04",
+   "title": "Newone - first blue VinFast VF 9 Plus 6 seats 04.jpg",
+   "author": "Newone",
+   "licence": "CC by-sa/4.0",
+   "taken": "27 March 2023, 11:48",
+   "used_for": "where the mall stands",
+   "camera": {
+    "at": [
+     1213.4,
+     1.38,
+     86.1
+    ],
+    "yaw": 279.74,
+    "pitch": -5.46,
+    "roll": -0.4,
+    "focal": 1825.2,
+    "size": [
+     1920,
+     1080
+    ],
+    "bend": 0.12
    },
    "found": {},
    "miss_px": [
-    "set by hand from two bearings and the horizon"
+    0.7,
+    1.7,
+    1.2,
+    0.1,
+    1.0,
+    0.7,
+    1.2,
+    0.6,
+    0.4,
+    0.9,
+    0.7
    ],
    "walls": []
   },

@@ -35,6 +35,8 @@ func setup(place) -> void:
 	ride.stuck.connect(func(): main.hud.curtain.across(ride.rescue))
 	ride.arrived.connect(func(): main.hud.say("Arrived · " + data.destinations[destination].name))
 	dash.setup(ride)
+	# Street lamps reach into the cabin.
+	if main.parts.has("furniture"): main.parts.furniture.lamps.reach(ride.car.cabin.materials)
 	main.ride = ride
 	start()
 

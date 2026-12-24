@@ -8,6 +8,7 @@ uniform sampler2D land : filter_nearest, repeat_disable;
 uniform sampler2D near_ : filter_linear, repeat_disable;
 uniform vec4 town;
 uniform vec3 tones[16];
+uniform int row_of[11];
 varying vec3 at;
 
 void vertex() { at = VERTEX; }
@@ -20,10 +21,9 @@ void fragment() {
 		vec3 told = texture(land, where).rgb * 255.0;
 		int finish = int(told.b + 0.5);
 		if (finish == 9) discard;
-		// 1 road, 2 pavement, 3 path, 4 kerb, 5 plain ground, 6 grass, 7 wood, 8 sand, 10 house. Rows of surfaces.json.
-		const int ROW[11] = int[11](0, 8, 9, 10, 11, 0, 1, 7, 12, 0, 3);
-		int row = finish == 5 ? int(told.r + 0.5) : ROW[clamp(finish, 0, 10)];
-		if (row > 15) row = 1;
+		// 1 road, 2 pavement, 3 path, 4 kerb, 5 plain ground, 6 grass, 7 wood, 8 sand, 10 house.
+		int row = finish == 5 ? int(told.r + 0.5) : row_of[clamp(finish, 0, 10)];
+		if (row > 15) row = row_of[6];
 		colour = tones[row] * mix(0.85, 1.15, anka_patch(p, 23.0, 5u));
 	} else {
 		// Blocks of about 300 m, each turned its own way.

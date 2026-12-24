@@ -3,39 +3,59 @@
  "kinds": {
   "ball": [
    0,
-   4399
+   4383
+  ],
+  "bed": [
+   4383,
+   186
+  ],
+  "bloom": [
+   4569,
+   138
+  ],
+  "bloom_white": [
+   4707,
+   96
   ],
   "broadleaf": [
-   4399,
-   8912
+   4803,
+   7455
   ],
   "coconut": [
-   13311,
-   839
+   12258,
+   849
   ],
   "fan": [
-   14150,
-   1248
+   13107,
+   1214
+  ],
+  "flame": [
+   14321,
+   163
   ],
   "hedge": [
-   15398,
-   12279
+   14484,
+   12496
+  ],
+  "lane": [
+   26980,
+   5214
   ],
   "mango": [
-   27677,
-   478
+   32194,
+   315
   ],
   "mantaly": [
-   28155,
-   6807
+   32509,
+   2368
   ],
   "royal": [
-   34962,
-   622
+   34877,
+   582
   ],
   "shade": [
-   35584,
-   1421
+   35459,
+   1675
   ]
  },
  "town": {
@@ -53,7 +73,7 @@
   ]
  },
  "report": {
-  "shore_triangles": 43526,
+  "shore_triangles": 43377,
   "lakes": {
    "lagoon": 1,
    "pearl": 1,
@@ -61,17 +81,22 @@
    "canal": 8,
    "pool": 7
   },
-  "mapped": 1231,
+  "mapped": 1221,
   "plants": {
-   "ball": 4399,
-   "broadleaf": 8912,
-   "coconut": 839,
-   "fan": 1248,
-   "hedge": 12279,
-   "mango": 478,
-   "mantaly": 6807,
-   "royal": 622,
-   "shade": 1421
+   "ball": 4383,
+   "bed": 186,
+   "bloom": 138,
+   "bloom_white": 96,
+   "broadleaf": 7455,
+   "coconut": 849,
+   "fan": 1214,
+   "flame": 163,
+   "hedge": 12496,
+   "lane": 5214,
+   "mango": 315,
+   "mantaly": 2368,
+   "royal": 582,
+   "shade": 1675
   }
  }
 }

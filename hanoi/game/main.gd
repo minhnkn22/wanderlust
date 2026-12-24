@@ -26,7 +26,7 @@ const Panel_ := preload("res://addons/anka_world/display/panel.gd")
 const Frame := preload("res://addons/anka_world/lab/frame.gd")
 const Capture := preload("res://addons/anka_world/lab/capture.gd")
 const Hud := preload("place/hud.gd")
-const PARTS := ["ground", "facades", "green", "furniture", "life", "driving", "sound"]
+const PARTS := ["finish", "ground", "landmarks", "furniture", "life", "driving", "sound"]
 const WALK := 1.35
 const RUN := 3.4
 # Saves of the first days, before interface/keep.gd.
@@ -122,6 +122,8 @@ func _ready() -> void:
 	hud.setup(self)
 	light()
 	if capturing:
+		# A picture stands still. Nothing else may stop the game: it can also be played where no window draws it.
+		set_process(false)
 		var at := args.find("--capture")
 		var ids: String = args[at + 2] if args.size() > at + 2 and not args[at + 2].begins_with("--") else "all"
 		capture.call_deferred(args[at + 1], PackedStringArray() if ids == "all" else ids.split(","))
@@ -199,7 +201,6 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(dt: float) -> void:
-	if not RenderingServer.render_loop_enabled or capturing: return
 	advance(dt)
 
 

@@ -25,6 +25,8 @@ the car to -Z, finds wheels, lamps and plates, checks the size, throws away what
 
 ## Number plates
 
+`python3 tools/vehicles/shows.py FONT OUT.png "TEXT"` draws the route on a bus in dots of light: see [shows.py](shows.py). A model in `streets/fleet.gd` takes it as `shows`.
+
 `python3 tools/vehicles/plates.py LAYOUT.json game/data/plates` draws the plates of a country from their sizes and a pattern, all different: see the head of
 [plates.py](plates.py). `ride.setup(town, {..., "plates": "res://data/plates"})` hangs them on the traffic. A model without a place for one gets `plates` in its
 recipe: a point for each, and `adopt.py` lays the plate flat against the body there. `size` beside the point is for plates that are
@@ -75,6 +77,7 @@ y = 0 on the ground. A mesh is `(vertices, normals, triangles)`, with an optiona
 | Wheels | `wheels` | A face-on trace, a profile, the tyre's size mark | Spokes, rim, tyre, disc |
 | Two wheels | `twowheel` | Measured edges, the slant of the fork legs, a tyre's size mark | A sheet lofted over lines that belong together (`walk`, `loft`), shapes that melt into each other (`melt`, `skinned`), steering axis, round tyre, springs, bars, badges on a sheet |
 | Cabin inside body | `tuck.Skin` | The finished shell | Interior parts held inside it |
+| Cabin | `cabin.py` | A recipe's own meshes, the body's heap | Belts, buckles, sewn cushions, rows across the car, and `write`: tucked in, lit through the glass, `cabin.glb.bin` |
 | Shade and one file | `pack.write` | `{(part, finish): [mesh, ...]}` | A GLB with nodes named `<part>_<finish>` |
 
 `pack.write` calls `occlude.py` (how much each point sees) and `skylit.py` (daylight

@@ -352,6 +352,7 @@ class Furniture(Green):
                 shape = shapely.Polygon(t["ring"])
                 spot = min((shape.buffer(5.5).exterior.interpolate(s) for s in np.arange(0, shape.length, 2.0)), key=lambda p: p.distance(shape.centroid))
                 self.set.setdefault("crane %d" % (round(t["height"] / 5) * 5 + 15), []).append([round(spot.x, 2), self.y(spot.x, spot.y), round(spot.y, 2), round(float(self.dice.uniform(0, 6.28)), 2)])
+        yard = plots["VinBus Depot"].buffer(-1.5)
         for k, roof in enumerate(said["open_roofs"]["rows"]):
             c, s = math.cos(roof["turn"]), math.sin(roof["turn"])
             put = lambda u, v: (roof["at"][0] + u * c + v * s, roof["at"][1] - u * s + v * c)
@@ -362,7 +363,8 @@ class Furniture(Green):
             for u in np.arange(-roof["long"] / 2 + 3, roof["long"] / 2 - 2, 4.0):
                 # Between two posts, never in one.
                 if min(abs(u - (i / many - 0.5) * (roof["long"] - 0.6)) for i in range(many + 1)) < 1.55 or self.dice.random() > rule["buses"]: continue
-                x, z = put(u, 0.0)
+                # A bus of ten and a half metres is longer than some roofs are deep: it stands so that nose and tail stay a metre and a half off the fence.
+                x, z = put(u, next((v for v in sorted(np.arange(-3, 3.1, 0.25), key=abs) if yard.covers(shapely.LineString([put(u, v - 5.3), put(u, v + 5.3)]))), 0.0))
                 self.buses.append([round(x, 2), round(z, 2), round(roof["turn"] + (math.pi if k % 2 else 0), 3)])
         ring(plots["VinBus Depot"], 3.0, "depot_fence", (1037.0, 408.5, 6.0), 0.6)
 
@@ -501,6 +503,17 @@ class Furniture(Green):
             row = {"id": name, "sport": sport, "at": [round(m[0], 2), self.y(*m), round(m[1], 2)], "turn": round(-math.atan2(a[1], a[0]), 4), "size": [round(float(long), 2), round(float(wide), 2)], "inside": bool(self.estate.contains(c)), "name": t.get("name", "")}
             if sport == "playground": row["ring"] = [[round(x, 2), round(z, 2)] for x, z in list(shape.exterior.coords)[:-1]]
             out.append(row)
+        # Fields side by side on painted ground that the map does not have: sources/ocean-park/sites.json.
+        for place in json.loads((HERE / "sources/ocean-park/sites.json").read_text()).get("courts", []):
+            ring, (long, wide) = shapely.Polygon(place["ring"]), place.get("each", [15.5, 8.5])
+            u, v = np.array([math.cos(place["turn"]), -math.sin(place["turn"])]), np.array([math.sin(place["turn"]), math.cos(place["turn"])])
+            m, many = np.array(ring.centroid.coords[0]), int(120 / wide)
+            for i in range(-many, many + 1):
+                for k in range(-many, many + 1):
+                    c = m + u * i * long + v * k * wide
+                    corner = shapely.Polygon([c + u * a * long / 2 + v * b * wide / 2 for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+                    if not ring.covers(corner): continue
+                    out.append({"id": f"{place['id']} {i} {k}", "sport": place["sport"], "at": [round(c[0], 2), self.y(*c), round(c[1], 2)], "turn": place["turn"], "size": [long, wide], "inside": True, "name": "", "look": place["look"]})
         return out
 
 

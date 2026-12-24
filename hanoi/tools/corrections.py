@@ -78,6 +78,9 @@ def main():
     keys, shapes = zip(*((n, s) for n, _, s in town.areas(["building"]) if n not in REMOVE))
     houses = STRtree(shapes)
 
+    paths = STRtree([shapely.LineString(town.line(n)) for n, t in town.tags.items() if n in town.ways and t.get("highway") in ("footway", "path", "pedestrian", "steps", "cycleway")])
+    unsure = []
+
     def piece(name, shape):
         """A machine cuts a row of houses into pieces: one as wide as a house, wall to wall with another, is a house. Guards' rooms, kiosks and transformers are not."""
         a, b, c = (shapely.Point(p) for p in shapely.minimum_rotated_rectangle(shape).exterior.coords[:3])
@@ -91,6 +94,9 @@ def main():
         elif any(called.startswith(k) for k in LEVELS):
             tags[name] = {"building:levels": str(LEVELS.get(called) or next(v for k, v in LEVELS.items() if called.startswith(k))), "height:from": "published"}
             count["towers"] += 1
+        elif shape.area < 60 and estate.covers(shape.centroid) and not piece(name, shape) and t.get("source") != "OpenStreetMap" and (shape.area < 20 or len(paths.query(shape, "dwithin", 0.8))):
+            # Four metres by four, or across a footway, and only a machine saw it: from above a van, a parasol or a tree's crown looks the same.
+            unsure.append(name)
         elif shape.area < 60 and estate.covers(shape.centroid) and not piece(name, shape):
             tags[name] = {"height": str(HUT), "height:from": "estimate", "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"}
             count["huts"] += 1
@@ -102,7 +108,8 @@ def main():
             narrow = min(shapely.Point(box[0]).distance(shapely.Point(box[1])), shapely.Point(box[1]).distance(shapely.Point(box[2])))
             tags[name] = {"building:levels": str(QUARTERS[quarter][int(narrow < 8.5)]), "height:from": "published", "quarter": quarter}
             count["houses"] += 1
-    counted = {"about": "Written by tools/corrections.py from research/*.json. Do not edit.", "tags": tags, "remove": sorted(REMOVE)}
+    counted = {"about": "Written by tools/corrections.py from research/*.json. Do not edit.", "tags": tags, "remove": sorted([*REMOVE, *unsure])}
+    count["unsure, taken out"] = len(unsure)
     (MAP / "counted.json").write_text(json.dumps(counted, ensure_ascii=False, indent=1) + "\n")
     made = heights(MAP, counted)
     (MAP / "changes.json").write_text(json.dumps(made, ensure_ascii=False, indent=1) + "\n")

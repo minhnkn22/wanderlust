@@ -31,10 +31,10 @@ func run() -> void:
 	want.call(low.z > low.x * 1.05 and low.z < low.x * 2.5, "the low sky is neither blue nor brown, %s" % low)
 	var sight: float = 3912.0 * scene.place.air.height.value / scene.place.air.depth.value
 	want.call(rig.environment.fog_enabled and absf(3.912 / rig.environment.fog_density / sight - 1.0) < 0.12, "one sees %.0f m, where the haze of place.json allows %.0f" % [3.912 / rig.environment.fog_density, sight])
-	# Each square of the town is one mesh and what throws its shadows.
+	# Each square of the town is one mesh and what throws its shadows, and one more where it has sand, which has a relief of its own.
 	var most := 0
 	for node in scene.town.shown.values(): most = maxi(most, node.get_child_count())
-	want.call(scene.town.shown.size() > 20 and most <= 2, "%d squares of up to %d meshes" % [scene.town.shown.size(), most])
+	want.call(scene.town.shown.size() > 20 and most <= 3, "%d squares of up to %d meshes" % [scene.town.shown.size(), most])
 	var part = scene.parts.driving
 	var ride = scene.ride
 	scene.clock.held = true

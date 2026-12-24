@@ -4,7 +4,7 @@
   makes all of it from `sources/` (5 minutes 51 on a busy server).
 - **Whose code:** the place holds data and choices. Car, screen, traffic and its drawing, buses, sounds, keys, saves, photographs, clock and rain are Atum World's. `game/place/` is one short script for each kind of thing.
 - **The VinFast fleet** comes from Atum World by `engine.py add` (`tools/all.sh` does it). The player drives the VF 7 with its cabin. In the traffic: VF 3, VF 5, VF 6, VF 7, VF 8, VF 9, VF e34, the cyan taxis Herio Green and VF e34, and the Evo200. Limo Green,
-  Minio Green, EC Van and VinBus are still stand-ins at their published sizes. What drives as soon as its folder is there: `sheet.json`, `body.glb.bin` and `far.glb.bin`, or a sheet that names the car it builds on.
+  Minio Green and EC Van do not drive until they are built: a Tesla stood in for them. VinBus drives and stands in its depot. What drives as soon as its folder is there: `sheet.json`, `body.glb.bin` and `far.glb.bin`, or a sheet that names the car it builds on.
 
 ## Measured, 23 December 2026, software renderer, 1280 x 720
 
@@ -15,8 +15,20 @@
 | VinUni | 962 + 1,060 | 304 + 327 | 668 + 721 | 17 + 11 |
 | Hải Âu | 241 + 407 | 135 + 222 | 99 + 164 | 5 + 10 |
 
+On 24 December the finish of Atum World went underneath. Triangles and draws, picture + shadows, with traffic, `--cheap` being the way for weak hardware:
+
+| Street view | Before | On the finish | Cheap |
+| --- | --- | --- | --- |
+| Avenue, 10:00 | 2.5 + 5.2 M, 464 + 522 | 2.2 + 4.8 M, 437 + 471 | 1.8 + 4.0 M, 425 + 446 |
+| Hải Âu 2, 10:00 | 2.5 + 6.5 M, 450 + 567 | 2.4 + 6.4 M, 412 + 516 | 2.3 + 6.3 M, 368 + 447 |
+| Hải Đăng, 10:00 | 2.6 + 6.0 M, 622 + 608 | 2.6 + 6.0 M, 626 + 614 | 2.0 + 4.5 M, 571 + 468 |
+| Salt lagoon, 10:00 | 2.4 + 6.0 M, 373 + 431 | 2.3 + 6.0 M, 370 + 431 | 2.0 + 5.5 M, 357 + 383 |
+
+`atum/tools/play/bar.py` on sixteen fixed views: eight things fell short of the best earlier place before, five now. Road grain and stains pass everywhere (fine 2.4 to 3.5 at 5 m, before 0.4 to 1.2). Pavements are still too even (0.9 to 1.4, the bar is 1.6). The
+fifth, "things for every ten metres of kerb", counts only what the pack set, not our own lamps, bins and signs.
+
 What is left is mostly fronts (up to 237 + 399), plants and furniture. Shadows still draw 3.6 to 7.9 million triangles, nearly all of them fronts and plants: that is the next thing to bring down.
-No frame rate was ever measured on a real graphics card.
+No frame rate was ever measured on a real graphics card. README.md has the command for a computer that has one: it plays the place in a browser and shows the rate.
 
 ## Every quarter of Ocean Park 1, 24 December 2026
 
@@ -27,7 +39,7 @@ or on a **guess**. The target is all of it at one standard. The showcase drive c
 | --- | --- | --- | --- | --- |
 | Sapphire 1 | 11 towers of 11 | neighbour: S2.12 | any tower from its street | own bays where they differ |
 | Sapphire 2 * | 16 of 16 | photograph: two walls of S2.12, a gable at Vinschool | ground floor with shops, by day | shops, signs, courts and pools from drawing 3 |
-| TechnoPark * | there, with its low front | photograph, at night only | by day, whole and at the entrance | the slanted entrance, which is stepped here |
+| TechnoPark * | there. Its fins rise along two straight lines, 9 to 25 m, read off the picture from the avenue. Canopy at 4.8 m, a bed of hedge and flowers along its kerb | photograph, at night only | by day | the back, ends of the other three sheets of fins |
 | Masteri Waterfront * | 6 of 6 | photograph: M3 before it was finished | finished, by day | its commercial plot: three rows of shophouses stand on the drone picture, here are 21 loose boxes seen by a machine |
 | The Zenpark | 4 of 4 | photograph from 1.4 km, bays of a neighbour | near | Japanese garden, ochre piers, from drawing 4 |
 | The Pavilion | 4 of 4 | guess, as Zenpark | any | |
@@ -43,17 +55,17 @@ or on a **guess**. The target is all of it at one standard. The showcase drive c
 | Ngọc Trai | 350 villa outlines, 339 published. Rows and shophouses in 17 outlines | photograph from the air | from the street | larger detached houses are not told from halves yet |
 | Hải Âu * | 512 to 522 houses published. 113 blocks of three from drawing 8 in rows along Hải Âu 2 and 3, and beside them outlines seen by a machine, partly fragments | one row across the bus depot, photograph | Hải Âu 2 by day | the rest of the rows from drawing 8, 30 fragments out |
 | Sao Biển | 186 villa outlines, 188 published. 122 row houses and 350 shophouses in 41 outlines | shophouses at the mall: photograph. Villas: as elsewhere | a villa street | 14 fragments out |
-| VinUni * | its 9 named halls, tower, sports hall, dormitory | photograph | | gate with fountain, barrel roof, roof gardens, golden star |
+| VinUni * | its 9 named halls, tower, sports hall, dormitory, gate, two colonnades, fountain, barrel roof, spire with its golden bunch of leaves | photograph. The figures of the fountain are plain stand-ins | the gate from near | roof gardens, clipped cypresses, statues |
 | Vinmec hospital | **never begun**: bare earth on 28 November 2026, so a fenced empty plot here. The one that opened in March 2026 is in Ocean Park 2 | satellite, 10 m a pixel. The hoarding is a guess | | |
-| Vincom Mega Mall * | there | photograph: panels and glass foot | entrance, by day and night | mushroom roof, screens, yellow fins |
+| Vincom Mega Mall * | there, its far corner moved by 3 m and the wall with the yellow fins turned back by 15 degrees, seen over 27 m, the rest of it guessed. Fins, screen, roof on a trunk, charging sign | three photographs, one camera solved to a pixel | the entrance itself | what is behind the fins, shops with names |
 | Vinschool, 4 schools | there, one with a guessed height | photograph: one gate | | |
 | Brighton College | there | photograph | | running tracks, solar roofs, slanted parapets |
-| Other school plots | the drawing has some ten more. Not checked one by one, mostly empty ground here | | from the air | tie drawing 1 and go through them |
+| Other school plots | gone through one by one on drawing 1 and the satellite picture of 28 November 2026. **Built and missing in the map:** four storeys beside Vinschool's secondary school, by its plot The Dewey Schools (inferred). Bare earth on five plots, meadow on two, shophouses in place of three. Blue-violet courts on one | satellite, 10 m a pixel | the Dewey front, which is said to be curved | |
 | Car parks | 4 drawn, at least 5 on the drawing | photograph of one from the air, one from the street | | the glass pool hall on a roof |
 | VinBus depot | office, four open roofs on posts, fence between white pillars, buses | photograph. How many buses: guess | | round corner of the office, its letters, the wall with the sign |
 | San Hô lake, VinUni lake * | there | photograph at night, from the air by day | shore by day | walls and paths of the shore from drawing 3 |
-| Ngọc Trai lake | there | photograph from the air | beach by day | pavilion on the round pier, fountain like a sail |
-| Salt lagoon * | there | **guess** | any | water, sand and furniture of the beach |
+| Ngọc Trai lake | there, the same sand | photograph from the air and one on the beach | | pavilion on the round pier, fountain like a sail, lamps along the water's edge |
+| Salt lagoon * | there, white sand trodden into bowls | sand: photograph of Ngọc Trai's beach. Water: **guess** | any of the lagoon | water and furniture of the beach |
 | Parks and courts | as in the map | guess | any | from drawings 2, 3, 6 and 7 |
 | Edges: the brigade, two graveyards, water works, villages, expressway | there, heights estimated | villages: guess. Land: photographs from the air | village street | the brigade's block of flats has a guessed height |
 
@@ -73,15 +85,14 @@ off on average and 2.8 at worst, Hải Âu through seven crossings, 3.6 and 5.1.
 | Villas | white walls, slate gables, tall round windows, black iron: seen on four pictures. Sizes by eye | yellow and terracotta, wrong |
 | Hải Âu 2 and 3 | 113 rows of houses from the drawing in place of 86 fragments. Only the row across Hải Âu 3 was seen in a photograph | gaps |
 | The Zurich and the west | a façade grid measured earlier out of a flat there. Beverly, London, Paris, Pavilion take it over: estimate | as Sapphire |
-| Mall, car parks, Brighton College, Vinschool | seen on photographs, colours and order right, sizes mostly by eye. No screens, no mushroom roof | invented |
+| Mall, car parks, Brighton College, Vinschool | seen on photographs, colours and order right, sizes mostly by eye. Screen, fins and the roof on its trunk since 24 December | invented |
 | Air | a clear day after a north-easterly, sixteen kilometres of sight: chosen after the drone pictures | six kilometres, brown |
 
 **The showcase drive** runs from the Sapphire towers down the avenue past TechnoPark and along San Hô and Hải Âu 2 to the salt lagoon. Its views by day and night are in the lead's comparison folder, not here. By day the crowns are darker and heavier than on the pictures, and the far land greyer.
 
-**Seen beside the pictures and not put right:** the mall has no mushroom roof, no screens and no yellow fins, and the picture taken under that roof is compared from 15 m further
-forward. VinUni lacks its gate, fountain, barrel roof, roof gardens and the golden star. Phones and drones brighten shade and colour, so no colour here is surer than a tenth.
+**Seen beside the pictures and not put right:** VinUni lacks its roof gardens. Phones and drones brighten shade and colour, so no colour here is surer than a tenth.
 
-**Known on the ground:** 9 of 51,379 things stand wrong (`tools/green_check.gd`). The mall's forecourt is paved, but a bare triangle shows where the wall was cut back.
+**Known on the ground:** 9 of 51,379 things stand wrong (`tools/green_check.gd`).
 
 **The check `careless`** said for a night that a car ended inside a house at (-676, -699). Its corner stood 14 to 16 cm before the wall, and only the ground's squares of ten centimetres called that spot house. The check now holds the body against the walls'
 own lines, and first proves that a car set across a wall is found.
@@ -89,7 +100,7 @@ own lines, and first proves that a car set across a wall is found.
 **Still estimates:** the salt lagoon and its beach, sand, how deep and clear the water is, lamp heights, which rooms are lit, until when the light strips burn, everything in the villages. No daylight photograph of TechnoPark and none of the
 lagoon was at hand. The light points of TechnoPark show one blue and cyan show, in slow bands. The real one runs pictures.
 
-**Behind the photographs, seen in the comparisons:** roofs of towers are emptier, balconies carry no washing, air conditioners or shutters of their own, signs have no writing, hedges are all of one kind, villas repeat one front, no scaffolding or nets, no
+**Behind the photographs, seen in the comparisons:** roofs of towers are emptier, balconies carry no washing, air conditioners or shutters of their own, signs name trades and no real shops, hedges are all of one kind, villas repeat one front, no scaffolding or nets, no
 banners on lamp posts, and at night no glow round lamps beyond what the lens adds. A photograph shows a hundred small things on a pavement where the game shows five.
 
 ## Small things that stood as towers, 24 December 2026
@@ -97,6 +108,24 @@ banners on lamp posts, and at night no glow round lamps beyond what the lens add
 Slender white houses of 14 m stood on the lawns by the Sapphire towers. Most came from this place's own rule, not from the height raster: every narrow outline near a quarter's street got the 4.5 storeys of its row houses, a kiosk of 15 m² too, and was
 called published. Now an outline under 60 m² in the estate is 3 m high unless it is a piece of a row (388 of them). Elsewhere Atum World's `tools/streets/raster.py` decides: 1,035 small outlines get 3 m, where the raster sees nothing, where they would be over
 three times as high as wide, or where the open ground beside them has the same height and a taller neighbour stands near. Each has its reason as `height:why` in `sources/ocean-park/changes.json`. No photograph was looked at for any of them.
+
+## On the finish of Atum World, since 24 December 2026
+
+The finish pack `tropical_city` lies underneath, and what was measured or chosen here lies over it, through `tools/dress.py`: ground and pavers (`surfaces.json`), all fronts with their styles (`fronts.json`, `tools/fronts.py`), air, night hours, signs,
+scooters and how little the estate has aged (`finish.json`, each with its `from`). `place/finish.gd` replaces two scripts of our own, `facades.gd` and `green.gd`, and a third of `ground.gd`. Our own stay: the map of plain ground, trees by street, furniture,
+lamps, lakes, landmarks, buses and the depot, because no pack knows them. Tables, stalls and sellers stand before shophouses and in the old villages only, pipes, meters and yard gates in the villages only: a choice, no photograph shows any in the estate.
+
+**Seen beside the photographs on this pin, and wrong:** the mall's folds are flat and white where the picture has deep grey ones, and its wall of yellow fins shows mostly white bars. Its forecourt is one bright field where dark joints and slabs should show, and the
+road that runs there three metres from the photographer is missing. Before TechnoPark the trees are twice as big as on the picture and hide the fins, and no flowers show in the bed. The towers beside it are brown at night, on the picture white to violet, with
+more windows lit.
+
+| Kept from the photographs | Where it is now |
+| --- | --- |
+| Storeys, bays and colours of Sapphire, Masteri, TechnoPark, VinUni, shophouses, villas, mall, depot | `fronts.json`, unchanged, dealt out by `named` |
+| Slabs of 0.6 m, red and yellow rows, asphalt and kerb by their measured grey | `surfaces.json`, unchanged but for sand and how much slabs differ |
+| Avenue crowns, two rows in the median, fan palms, mangos | `green.json`. New: trees every 8.5 m along Đường Đại Dương, small round ones in the side streets, flame trees between the mangos |
+| Strips and points of light, warm lamps | `finish.json`, `fronts.json`, `furniture.json` |
+| Haze of a clear day | `place.json`, unchanged. Clouds are new, by eye after the drone pictures |
 
 ## Air
 

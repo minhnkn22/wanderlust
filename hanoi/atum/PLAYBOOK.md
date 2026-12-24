@@ -10,7 +10,7 @@ The [standing rules](AGENTS.md) hold in every place without being repeated. Read
 
 ```sh
 git -C atum-world fetch origin
-python3 atum-world/starter/new.py "Name of the place" FOLDER
+python3 atum-world/starter/new.py "Name of the place" FOLDER --finish tropical_city      # or dry_coast, temperate_brick. Without it all three come along
 ```
 
 That gives a small game that already has what every place needs: light from its latitude, a clock, rain, somebody to walk, keys with their hints and a full guide, photographs, saves, a slot
@@ -24,6 +24,7 @@ engine, of `tools/` and of these rules, so a new session needs no briefing. Its 
 | `verify_views.py` | Refuses captured views that are blank, flat, missing, repeated or not what was recorded |
 | `compare_views.py` | Says how far a change moved each fixed view, shows those side by side, and fails if one moved that should not |
 | `package_mac.py` | A signed Mac app with everybody's credits and licences beside it, and a list of files it would lack |
+| `stream/serve.mjs` | Runs the game here and lets somebody play it in a browser on your private network, on a phone too. The quickest way to have a build looked at |
 
 A place started before 24 December 2026 takes the new `engine.py` once by hand after its next upgrade: `cp atum/tools/play/engine.py engine.py`. From then on
 it renews itself. The starter's own files are yours and do not change by themselves: compare your `game/` with `starter/place/game/` of the newer engine and take over what you want.
@@ -57,10 +58,34 @@ python3 -m tools.streets.build ../sources/map ../game/data/town ../sources/map/r
 
 With `python3 engine.py add ENGINE assets/cars/model_y` and `assets/sounds/everyday` there is a car at the kerb, traffic, and sound.
 
-The starter then stands in the mapped town: streets with kerbs, pavements, paint and crossings, buildings in their outlines, a ground to walk on, and
-lanes for traffic. Tried on parts of Naples, Malibu, London, Saigon and Amsterdam. The map gives the plan. Widths, heights and every house front still have to
+The starter then stands in the mapped town: streets with kerbs, pavements, paint and crossings, houses with fronts, a ground to walk on, and
+lanes for traffic, dressed as the next section says. Tried on parts of Naples, Malibu, London, Saigon and Amsterdam. The map gives the plan. Widths, heights and every house front still have to
 be measured from photographs: [tools/streets](tools/streets/README.md) says in which order and where the numbers go, and
 [streets](addons/anka_world/streets/README.md) how to show, walk and drive it.
+
+### Finished by default, and all of it a stand-in
+
+`tools.streets.build` dresses the town as it builds it, because `game/data/place.json` of a new place names a **finish pack**. For nothing you get:
+
+- asphalt with as much grain at your feet as a photograph of a street has, long cracks open or sealed with tar, patches, trenches and squares round covers that somebody filled, tyre tracks, dirt along the kerb, paint worn where wheels go. Pavers of a real size, some of them broken;
+- houses in a style by height, size and use, three tins of every paint, streaks under sills and roofs, dirty feet, mended render, bills. Shops with scanned goods of nine trades behind their shutters, which follow the hour, and boards in eight fonts that shine at night, panes that mirror a street, rooms with a light on at night;
+- cloud, street trees in pits, shrubs in tubs, lamps that light the street, poles with cables, drains, covers, bins, litter where it gathers, puddles along the kerb;
+- people who sit, eat, sell and talk before the houses, with stools, tables, carts, crates, fruit and menus; downpipes, gutters, meters, steps, creepers and gates; cloths, pots, blinds and bars on balconies;
+- people on foot, scooters before the shops and traffic, as far as `assets/people/walkers`, `assets/bikes` and `assets/cars` are there. `new.py` brings what the pack asks for;
+- eleven street views chosen by rule, by day, at dusk, at night and in rain, in `game/data/views.json`.
+
+**None of it is your street.** It shows what such a city usually looks like, so that a player is not standing among boxes and you see what is left to do. Go on from there in this order, and give
+every value its source:
+
+1. **What is where.** Widths of the streets in use and heights of their houses, as `tools/streets/README.md` says. Everything else hangs on them.
+2. **Colours and sizes underfoot**, off photographs with a known size and a white thing in them: `finish.over.ground.rows`, `from` beside each. See [paving](addons/anka_world/paving/README.md).
+3. **House fronts** of the streets that a player uses: `tools/fronts/read.py`, then `finish.over.walls`: a style of its own, and `named` for single houses. Names over shops go into `signs`, each with its `trade`, and what people add to their balconies into `dress`.
+4. **Trees**: which kind, how high, how far apart, street by street (`plants.street.named`). A sheet of your own for `tools/planting`, named in `plants.folder`.
+5. **Who drives and walks**, counted in a film: `finish.over.life`.
+6. **Night and air**: the hue of the lamps, how many windows burn, haze from the nearest AERONET station.
+
+`python3 atum/tools/play/bar.py game build/views` lists what is still measurably bare against the best earlier place, and which finishes are plain colours. It cannot tell a right street from a wrong
+one: a street full of stand-ins passes. That judgement needs the photographs.
 
 ### Not here yet
 
@@ -72,10 +97,12 @@ the general part here with the place that needs it. Say so in a pull request fir
 | Parking in a bay with the rear camera, turning round in a narrow road, battery and charging | `godot/malibu/motor.gd`, `parking.gd`, `road.gd`, `game.gd` | Bays are written into the one road |
 | Ground under shoes baked from any drawn mesh, such as rocks or a pier | `godot/footing.gd` | Rows along one road. `streets/footing.gd` reads a grid, `walking/plant.gd` sets the shoes |
 | People: bodies, clothes, captured clips, sitting, buying, getting in and out | `godot/people.mjs`, `boarding.mjs`, `godot/malibu/people.gd` | Seats and counters are written in the code. The bake needs Node |
-| Plants and trees as shapes, café and pier props | `src/assets/trees/`, `godot/malibu/flora.gd`, `waterfront.gd` | Cut for one coast. Scanned plants are a `tools/polyhaven.py` away |
+| Café and pier props, wild plants of a dry hillside | `src/assets/trees/`, `godot/malibu/flora.gd`, `waterfront.gd` | Cut for one coast. Street trees and shrubs are here: `tools/planting`, `assets/finish` |
+| Street lamps, wires and roadside of a highway, hills behind a town | `godot/malibu/roadside.gd`, `scenery.gd`, `landscape.gd` | Written along one road |
+| Lakes among streets, fields and villages out to the horizon | `hanoi/game/place/ground.gd`, `delta.gdshader`, `village.gdshader` in Wanderlust | Tones and distances of one delta |
+| Signs, courts and bus stops out of the map | `hanoi/tools/furniture.py`, `furniture_signs.py` | Rules of one country |
 
-Nobody has made rows of narrow houses from photographs, overhead wires, street stalls or crowds on a pavement yet. Riders of motorbikes have lanes and manners in
-`streets/traffic.gd`, but no bodies.
+Nobody has made street stalls, awnings of cloth, steps before doors, gutters and downpipes that lead somewhere, creepers, flags, washing, or people who sit, buy and talk on a pavement.
 
 ## 1. Define a small playable route
 
@@ -106,9 +133,10 @@ Copy the pinned addon as described in the [README](README.md). The stable Godot 
 | Rooms and canopies | Bounced light, lamps by day and night, and an eye that adapts at the door | One record per building type: boxes of air, lamp positions and levels, surface colours |
 | People | Skin, hair, eyes and cloth shading, maps from a character's own textures, baked shade and garments cut to the body | Licensed characters, a map spec per character, clothing measurements and colours, animation and behaviour |
 | Display | The whole panel on a Retina screen, with 3D drawn at one pixel a point and rebuilt by an upscaler | The window size in points and `allow_hidpi` in the project |
+| Finish | A mapped town that looks lived in at once, from a pack of stand-ins for its kind of city: ground, fronts, sky, trees, lamps, litter, people. See [finish](addons/anka_world/finish/README.md) | Which pack, and then your own measurements over it |
 | Streets | Plan, kerbs, paint, crossings, building outlines, footing and lanes from the map, shown in sections, traffic that gives way, and the player's car by hand and by itself | The box, the driving side, regional rules, measured widths and heights, finishes, house fronts, a count of who drives |
 | Architecture | Frames, panes, entrance shadows and window emission | Footprints, storeys, occupancy and period details |
-| Coast and vegetation | Shore shading, sand, plants and cover recipes | Tides, surveyed shore, species, density and season |
+| Coast and vegetation | Shore shading, scanned sand, two beach plants, plant kits and cover recipes | Tides, surveyed shore, species, density and season |
 | Car parks | Ground, kerbs, stalls and paint with their real slopes and stains, cars that stand in them, whole nearby and light further off | An outline over an aerial photograph, a survey if there is one, how full it is, the colours beside each other |
 | Stones | Scanned boulders at measured places and sizes, wet up to the tide | Rows from a laser survey or a photograph, the ground, the tones of the local stone |
 | Cars | A whole car from its folder: paint, glass, lamps, springs, cabin, mirrors, wipers and wet glass, contact and recovery, and traffic drawn with such cars. See [vehicles](addons/anka_world/vehicles/README.md) | Photographs and published sizes, a sheet of parts and finishes, paints that are common there, a number plate |
@@ -163,6 +191,14 @@ Rocks are not decoration to scatter. An aerial photograph says where there are a
 727 stones came out of 13 seconds of download, and they showed that 20 of the 23 reefs once spread evenly along the sand lay where there is no stone at all.
 
 [tools/measuring](tools/measuring/README.md) has the steps, [stones](addons/anka_world/stones/README.md) lays them. The same points hold walls, kerbs, posts and steps.
+
+### Sand, and what grows on it
+
+1. Look at the beach from above, over several years: where feet and cars go, where nobody walks, where plants stand.
+2. `assets/sand/beach` has scanned footprints, ruts and wind ripples in metres, and `shore/sand_relief.gd` lays them along the shore. Footprints belong where people walk, ripples
+   to the quiet stretches. Another surface: `tools/measuring/relief.py`.
+3. Ask iNaturalist what grows there. In Malibu nobody has ever seen the tall dune grass that stood on its dunes in the first version. Beach bur and sea rocket are in `assets/plants/beach`.
+4. A plant that is missing: two or three CC0 or CC BY photographs in even light with bare ground beside the leaves, and `tools/sprigs.py`.
 
 ### Car parks and yards
 

@@ -55,9 +55,9 @@ func setup(main) -> void:
 		for row in plan.set.get(kind, []):
 			for arm in int(style.get("arms", 1)): lit_.append([pose(row) * Kit.lamp_at(style, arm), style.height])
 	lamps.setup(lit_, book.get("night", {}))
-	var walls: Array = main.parts.facades.fronts.materials() if main.parts.has("facades") else []
-	var leaves: Array = main.parts.green.grove.materials() if main.parts.has("green") else []
-	lamps.reach([ware] + walls + leaves)
+	var walls: Array = main.parts.finish.fronts.materials() if main.parts.has("finish") else []
+	var leaves: Array = main.parts.finish.finish.grove.materials() if main.parts.has("finish") else []
+	lamps.reach([ware] + walls + leaves + ([main.parts.ground.beach] if main.parts.has("ground") else []))
 	_signals = plan.set.get("signal", [])
 	signal_lights()
 	cables(plan)

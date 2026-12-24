@@ -359,6 +359,84 @@
    "storeys": 30,
    "look": "site raw",
    "like": "Sapphire S1.06"
+  },
+  {
+   "id": "Dewey",
+   "site": "The Dewey Schools Ocean Park",
+   "ring": [
+    [
+     -1066.0,
+     -33.0
+    ],
+    [
+     -1088.0,
+     -46.0
+    ],
+    [
+     -1141.0,
+     -4.0
+    ],
+    [
+     -1108.0,
+     17.0
+    ],
+    [
+     -1097.4,
+     8.9
+    ],
+    [
+     -1092.0,
+     17.5
+    ],
+    [
+     -1120.0,
+     46.0
+    ],
+    [
+     -1108.0,
+     52.0
+    ],
+    [
+     -1057.0,
+     5.0
+    ],
+    [
+     -1069.7,
+     -13.5
+    ]
+   ],
+   "height": 16.0,
+   "storeys": 4,
+   "look": "campus",
+   "like": null,
+   "from": "seen on both days, white roofs of about 4,000 m2 on a plot that Vinhomes's drawing gives to a school. The plot is about 100 by 95 m between its streets, the school publishes 10,000 m2 of land and 19,900 m2 of floors (thedeweyschools.edu.vn, search extract). That it is this school is inferred from that. Outline traced at 10 m a pixel, corners within 5 m. Its curved front is not in it"
+  },
+  {
+   "id": "Unnamed 1",
+   "site": "Unnamed block",
+   "ring": [
+    [
+     -656.0,
+     -377.0
+    ],
+    [
+     -586.0,
+     -449.0
+    ],
+    [
+     -551.0,
+     -421.0
+    ],
+    [
+     -637.0,
+     -353.0
+    ]
+   ],
+   "height": 15.6,
+   "storeys": 4,
+   "look": "site raw",
+   "like": null,
+   "from": "seen on both days with a shadow of about 15 m, its roof white in October and mottled in November, on ground that the map calls a building site. What it will be is not known"
   }
  ],
  "states": {
@@ -425,5 +503,151 @@
     "turn": 1.5708
    }
   ]
+ },
+ "courts": [
+  {
+   "id": "violet courts",
+   "sport": "pickleball",
+   "ring": [
+    [
+     -698,
+     -289
+    ],
+    [
+     -635,
+     -228
+    ],
+    [
+     -674,
+     -160
+    ],
+    [
+     -722,
+     -130
+    ],
+    [
+     -757,
+     -200
+    ]
+   ],
+   "turn": -0.52,
+   "from": "level ground painted blue-violet, over 100 m across, without a shadow and with white tents at its edge, on both days. Which game: guess, pickleball by its fashion and the many small fields",
+   "look": [
+    "5b5c9c",
+    "6d6ba8",
+    "f2f2ee",
+    0.0
+   ]
+  }
+ ],
+ "earth": {
+  "rings": [
+   [
+    [
+     -965,
+     -405
+    ],
+    [
+     -931,
+     -439
+    ],
+    [
+     -873,
+     -420
+    ],
+    [
+     -858,
+     -351
+    ],
+    [
+     -904,
+     -282
+    ],
+    [
+     -965,
+     -374
+    ]
+   ],
+   [
+    [
+     -1008,
+     -455
+    ],
+    [
+     -942,
+     -493
+    ],
+    [
+     -930,
+     -445
+    ],
+    [
+     -1000,
+     -415
+    ]
+   ],
+   [
+    [
+     -575,
+     305
+    ],
+    [
+     -557,
+     350
+    ],
+    [
+     -559,
+     425
+    ],
+    [
+     -637,
+     425
+    ],
+    [
+     -623,
+     378
+    ]
+   ],
+   [
+    [
+     413,
+     -540
+    ],
+    [
+     522,
+     -649
+    ],
+    [
+     545,
+     -622
+    ],
+    [
+     440,
+     -510
+    ]
+   ],
+   [
+    [
+     722,
+     -307
+    ],
+    [
+     781,
+     -380
+    ],
+    [
+     831,
+     -348
+    ],
+    [
+     776,
+     -262
+    ]
+   ]
+  ],
+  "finished": [
+   "The Dewey Schools Ocean Park"
+  ],
+  "from": "bare earth on 28 November 2026, on plots that the drawing gives to schools"
  }
 }

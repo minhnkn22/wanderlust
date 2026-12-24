@@ -1,0 +1,88 @@
+{
+ "about": "Outlines of the map that a photograph corrects. The new one takes the old one's place and tags. Metres, x east, z south.",
+ "outlines": [
+  {
+   "instead_of": "way/911712331",
+   "name": "Vincom Mega Mall Ocean Park",
+   "ring": [
+    [
+     1205.41,
+     9.91
+    ],
+    [
+     1152.16,
+     -33.72
+    ],
+    [
+     1116.14,
+     9.64
+    ],
+    [
+     1115.67,
+     11.95
+    ],
+    [
+     1115.97,
+     14.75
+    ],
+    [
+     1117.23,
+     17.94
+    ],
+    [
+     1118.98,
+     19.76
+    ],
+    [
+     1150.7,
+     48.9
+    ],
+    [
+     1165.59,
+     45.26
+    ],
+    [
+     1229.8,
+     82.0
+    ],
+    [
+     1237.16,
+     105.55
+    ],
+    [
+     1247.74,
+     111.05
+    ],
+    [
+     1249.58,
+     125.24
+    ],
+    [
+     1295.91,
+     160.67
+    ],
+    [
+     1299.3,
+     161.55
+    ],
+    [
+     1301.93,
+     161.35
+    ],
+    [
+     1304.16,
+     160.0
+    ],
+    [
+     1337.38,
+     117.33
+    ],
+    [
+     1221.92,
+     22.65
+    ]
+   ],
+   "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02, 03 and 04 (27 March 2023). 04 was solved on eleven points of the shophouses that 03 lays on their wall, to a pixel, and stands at 1213.4, 86.1 within 1.4 m. The far corner is seen at a bearing of 298.6 degrees, where the map has it at 302.9: with 1.5 m of canopy before the wall it was moved by 3 m, along the line of sight it may be off by more. Behind the second corner the wall with the yellow fins falls back by 15 degrees, seen over 27 m. How far it goes on, and the wall that comes back, are guesses. The map counts the roof over the forecourt as building"
+  }
+ ]
+}

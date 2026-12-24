@@ -63,7 +63,7 @@ def save(folder, parts, sheet):
     print(folder.name, sum(len(r[4]) for r in rows), "triangles", size // 1024, "KB")
 
 
-def bus(L=8.99, W=2.47, H=3.25, axles=4.8):
+def bus(L=10.47, W=2.5, H=3.16, axles=5.556):
     h = L / 2
     zf, zr = -axles / 2 - 0.1, axles / 2 - 0.1
     parts = {("body", "paint"): [box([0, 0.72, 0], [W, 0.82, L], 0.12), box([0, 2.93, 0], [W, 0.5, L], 0.2), box([0, 3.12, 0.3], [W * 0.8, 0.22, L * 0.7], 0.1)],

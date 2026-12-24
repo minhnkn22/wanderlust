@@ -9,6 +9,8 @@ const Fleet := preload("res://addons/anka_world/streets/fleet.gd")
 const Parked := preload("res://addons/anka_world/streets/parked.gd")
 const Strollers := preload("res://addons/anka_world/streets/strollers.gd")
 const Crowd := preload("res://addons/anka_world/people/crowd.gd")
+## Metres to which scooters stand before the houses.
+const STANDS := 100.0
 const FOLDERS := ["res://assets/cars/", "res://assets/bikes/"]
 
 var main
@@ -24,6 +26,12 @@ var real := []
 var _level := 0
 var _bus := {}
 var _depot: Array[Transform3D] = []
+var _stands: Array = []
+# Who sits, sells and talks before shophouses, by tools/dress.py: [pose, x, y, z, turn].
+var _company: Array = []
+var _guests := []
+var _asked := Vector3.INF
+var _scooters: Array = []
 var _drawn := true
 
 
@@ -48,6 +56,10 @@ func setup(place) -> void:
 	var bikes := kinds.filter(func(k): return k.as == "motorcycle")
 	standing.append_array(bikes.map(func(k): return k.merged({"share": data.parked.bikes / float(bikes.size())}, true)))
 	parked.setup(main.traffic.net, main.town.footing, int(data.seed), data.parked.share, standing)
+	if main.parts.has("finish") and main.parts.finish.finish.how: _stands = main.parts.finish.finish._things.get("scooter", [])
+	if FileAccess.file_exists("res://data/finish/company.json"): _company = JSON.parse_string(FileAccess.get_file_as_string("res://data/finish/company.json")).people
+	_scooters = bikes
+	if bikes.is_empty(): _stands = []
 	_bus = kinds.filter(func(k): return k.as == "bus")[0]
 	for row in JSON.parse_string(FileAccess.get_file_as_string("res://data/ground/set.json")).get("buses", []): _depot.append(Transform3D(Basis(Vector3.UP, row[2]), Vector3(row[0], 0, row[1])))
 	strollers.count = int(data.walkers)
@@ -84,7 +96,7 @@ func the_models() -> Array:
 			var own: Dictionary = Fleet.Car.sheet_of(model.folder)
 			model.paints = [row.paint] if row.has("paint") else data.bike_paints if sort == "motorcycle" and not own.has("paints") else Fleet.paints_of(own) if folder != "" and own.has("paints") else data.car_paints
 			model.merge(plates["motorcycle" if sort == "motorcycle" else row.get("plate", "trade" if row.has("use") else "private")])
-			if sort == "motorcycle": model.riders = data.riders.merged({"cast": maxi(1, crowd.people.size()), "helmets": data.helmets})
+			if sort == "motorcycle": model.riders = data.riders.merged({"cast": maxi(1, crowd.people.size()), "helmets": data.helmets, "clips": crowd.people[0].clips.keys() if crowd.people else []})
 			out.append(model)
 	return out
 
@@ -122,7 +134,25 @@ func think(dt: float, eye: Vector3) -> void:
 func step(dt: float, eye: Vector3) -> void:
 	if not _drawn: return
 	fleet.show_at(dt, main.camera, {"daylight": main.rig.day, "rain": main.rain})
-	if crowd.people: crowd.show_people(eye, strollers.people + fleet.riders)
+	if crowd.people: crowd.show_people(eye, strollers.people + fleet.riders + _seated(dt, eye))
+
+
+# Each always is the same person. By night most have gone home.
+func _seated(dt: float, eye: Vector3) -> Array:
+	if _asked.distance_to(eye) > 4.0:
+		_asked = eye
+		_guests.clear()
+		var late: bool = main.hour > 22.5 or main.hour < 6.0
+		for i in _company.size():
+			var row: Array = _company[i]
+			var at := Vector3(row[1], row[2], row[3])
+			var dice := absi(hash(i * 7919))
+			if at.distance_to(eye) > 70.0 or late and dice % 5: continue
+			var who := dice / 1000 % crowd.people.size()
+			if not crowd.people[who].clips.has(row[0]): continue
+			_guests.append({"who": who, "at": Transform3D(Basis(Vector3.UP, row[4]), at), "clip": row[0], "phase": dice % 101 / 101.0, "helmet": false, "tint": strollers.tints[dice / 7 % strollers.tints.size()]})
+	for one in _guests: one.phase = fmod(one.phase + dt / maxf(crowd.people[one.who].clips[one.clip].seconds, 0.1), 1.0)
+	return _guests
 
 
 # Parked cars are solid for whoever is on foot or drives into them.
@@ -138,6 +168,13 @@ func _park(eye: Vector3) -> void:
 		var id := "parked bus %d" % i
 		fleet.standing.append({"id": id, "model": _bus.model, "at": at, "awake": false})
 		if at.origin.distance_to(eye) < 95.0: blocks[id] = {"at": at.origin + Vector3.UP * 1.5, "size": Vector3(_bus.width, 3.0, _bus.length), "rotation": at.basis.get_euler().y}
+	# Scooters in rows before the houses, by tools/dress.py.
+	for i in _stands.size():
+		var at := Transform3D(Basis(Vector3.UP, _stands[i][3]), Vector3(_stands[i][0], _stands[i][1], _stands[i][2]))
+		if at.origin.distance_to(eye) > STANDS: continue
+		var id := "parked scooter %d" % i
+		fleet.standing.append({"id": id, "model": _scooters[i % _scooters.size()].model, "at": at, "awake": false, "lean": 0.14, "empty": true})
+		if at.origin.distance_to(eye) < 60.0: blocks[id] = {"at": at.origin + Vector3.UP * 0.6, "size": Vector3(0.7, 1.2, 1.85), "rotation": at.basis.get_euler().y}
 	for car in parked.cars:
 		var row := {"id": "parked " + car.id, "model": car.kind.model, "at": car.at, "awake": false}
 		# On its side stand, and nobody on it.

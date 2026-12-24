@@ -9,8 +9,8 @@ node_modules/
 .env
 # Made by tools/town.sh from sources/
 /game/data/town/
-# Made by tools/fronts.py
-/game/data/fronts/
+# Made by tools/dress.py
+/game/data/finish/
 # Drawn by tools/all.sh from sources/plates/
 /game/data/plates/
 # Brought by engine.py add: the stand-in car, three others in the traffic, and the VinFast fleet
@@ -20,3 +20,8 @@ node_modules/
 /game/assets/cars/volvo_s90/
 /game/assets/cars/defender_110/
 /game/assets/cars/wrangler_jk/
+/game/assets/finish/
+/game/assets/skies/
+/game/assets/people/walkers/
+/game/assets/sand/
+/game/assets/goods/

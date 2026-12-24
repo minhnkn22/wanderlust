@@ -13,6 +13,7 @@ extends Node3D
 ## strip by strip about which of them is drawn, so nothing overlaps and nothing is missing.
 
 const Cells := preload("cells.gd")
+const Boards := preload("boards.gd")
 const FIELDS := 20
 const SKINS := 12
 const HERE := "res://addons/anka_world/fronts/"
@@ -33,6 +34,7 @@ var _clear := ShaderMaterial.new()
 var _shell := ShaderMaterial.new()
 var _deck := ShaderMaterial.new()
 var _task := -1
+var _trades := PackedStringArray()
 var _loading: Dictionary
 var _made := {}
 var _looked := Vector3.INF         # where nothing was missing
@@ -46,6 +48,8 @@ func setup(styles: Dictionary, folder: String, scans: RefCounted = null) -> bool
 	index = read
 	if Array(index.kinds) != styles.kinds.keys() or Array(index.palettes) != styles.palettes.keys():
 		push_error("The records in %s were made with other styles. Run tools/fronts/bake.py again" % folder)
+		# Nothing is drawn then. Reading on would run out of the records on another thread, and the game would never end.
+		index = {}
 		return false
 	_records = FileAccess.get_file_as_bytes(folder.path_join("records.bin")).to_float32_array()
 	for pair in [[_solid, "cell"], [_clear, "clear"], [_shell, "shell"], [_deck, "deck"]]:
@@ -71,6 +75,80 @@ func materials() -> Array[ShaderMaterial]: return [_solid, _shell]
 
 func tell(key: String, value: Variant) -> void:
 	for mat in [_solid, _clear, _shell, _deck]: mat.set_shader_parameter(key, value)
+
+
+## What stands across the street, for panes to mirror: metres to it, how high it is and its colour. And with it goods behind shop windows.
+func across(far: float, high: float, tone: Color) -> void:
+	tell("anka_front_across", Vector2(far, high))
+	var c := tone.srgb_to_linear()
+	tell("anka_front_across_tone", Vector3(c.r, c.g, c.b))
+
+
+## The share of roller shutters that are up at this hour, and how many bills are stuck to blind walls. Only kinds with a `room` deeper than 7 m have a
+## shop behind their shutter.
+func open_shops(share: float, bills := 0.0) -> void:
+	tell("anka_front_open", share)
+	tell("anka_front_bills", bills)
+
+
+## Boards over the shops, in whatever language the place speaks: texts, or entries as boards.gd wants them, 48 at the most. `trade` in an entry names what is sold
+## there, one of the pictures given to goods(). `faces`: Boards.fonts(folder). `tones`: pairs of ground and ink that a place's signs wear. Drawn once, when the engine has drawn two frames.
+func signs(words: Array, faces := {}, tones := []) -> void:
+	if words.is_empty(): return
+	words = words.slice(0, 48)
+	var trades := PackedInt32Array()
+	trades.resize(48)
+	trades.fill(-1)
+	for i in words.size():
+		if words[i] is Dictionary and words[i].has("trade"):
+			trades[i] = _trades.find(words[i].trade)
+			if trades[i] < 0 and _trades: push_warning("Nobody has drawn what a %s sells" % words[i].trade)
+	tell("anka_front_trade", trades)
+	if DisplayServer.get_name() == "headless": return
+	var boards := Boards.new()
+	add_child(boards)
+	if tones: boards.tones = tones
+	var picture: ImageTexture = await boards.draw(words, faces)
+	if not is_inside_tree(): return
+	tell("anka_front_words", picture)
+	tell("anka_front_word_rows", float(words.size()))
+	boards.queue_free()
+
+
+## What shops sell: pictures of shelves and of what stands at the front, by trade, from recipes/goods. Before signs().
+func goods(folder: String) -> void:
+	var walls: Array[Image] = []
+	var stands: Array[Image] = []
+	_trades = PackedStringArray()
+	if not DirAccess.dir_exists_absolute(folder): return
+	for file in DirAccess.get_files_at(folder):
+		if not file.ends_with(".shelves.bin"): continue
+		var name := file.trim_suffix(".shelves.bin")
+		var pair: Array[Image] = [Image.new(), Image.new()]
+		if pair[0].load_webp_from_buffer(FileAccess.get_file_as_bytes(folder.path_join(file))) != OK or pair[1].load_webp_from_buffer(FileAccess.get_file_as_bytes(folder.path_join(name + ".stand.bin"))) != OK: continue
+		pair[0].convert(Image.FORMAT_RGB8)
+		pair[1].convert(Image.FORMAT_RGBA8)
+		for one in pair: one.generate_mipmaps()
+		walls.append(pair[0])
+		stands.append(pair[1])
+		_trades.append(name)
+	if walls.is_empty(): return
+	for pair in [["anka_front_goods", walls], ["anka_front_stands", stands]]:
+		var layers := Texture2DArray.new()
+		if layers.create_from_images(pair[1]) == OK: tell(pair[0], layers)
+	tell("anka_front_goods_kinds", float(walls.size()))
+	var eats := 0
+	for i in _trades.size():
+		if _trades[i] in ["cafe"]: eats |= 1 << i
+	tell("anka_front_eats", eats)
+
+
+## How far years and rain show on the walls (0 to 1, a wet city up to 2), by a picture of streaks from an edge above. Dirty feet and streaks under roofs need the
+## materials to be bound to a field: environment/field.gd, or field_still.gd for a whole town at once.
+func weather(much: float, streaks: Texture2D, mended := -1.0) -> void:
+	tell("anka_front_weather", much)
+	tell("anka_front_mended", much if mended < 0.0 else mended)
+	tell("anka_front_streaks", streaks)
 
 
 ## Light on level ground outside in display units, the way to the sun, the share of rooms with a lamp on, and how far the
@@ -126,6 +204,7 @@ func _tables(styles: Dictionary, scans: RefCounted) -> void:
 		means.append(Vector4(mean[0], mean[1], mean[2], layer))
 	skins.resize(SKINS)
 	means.resize(SKINS)
+	tell("anka_front_true", bool(styles.get("true_colour", false)))
 	tell("anka_front_skins", skins)
 	tell("anka_front_means", means)
 	if colors.size():
@@ -242,6 +321,7 @@ func _away(row: Dictionary, at: Vector3) -> float:
 
 ## Builds the nearest missing section on another thread, one at a time, and lets go of far ones.
 func follow(at: Vector3) -> void:
+	if index.is_empty(): return
 	if _task >= 0:
 		if not WorkerThreadPool.is_task_completed(_task): return
 		_finish()

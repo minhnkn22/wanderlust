@@ -24,13 +24,14 @@ No picture, crop or texture of these is in this repository or in a build. Only n
 | Photograph | Maker | Address | Licence | What was read off it |
 | --- | --- | --- | --- | --- |
 | Newone - VinBus 01 to 18, Newone - VinBus Depot VOP | Newone | https://commons.wikimedia.org/wiki/File:Newone_-_VinBus_10.jpg and so on | CC BY-SA 4.0 | White villas with slate gables, sandstone foot of the shophouses, folded panels of the mall, bands of the car park, mango trees on poles, medians, lamps, pavers and kerbs |
-| Newone - first blue VinFast VF 9 Plus 6 seats 02, 03 | Newone | https://commons.wikimedia.org/wiki/File:Newone_-_first_blue_VinFast_VF_9_Plus_6_seats_03.jpg | CC BY-SA 4.0 | Shophouses at the mall, fan palms, slabs of 0.6 m |
+| Newone - first blue VinFast VF 9 Plus 6 seats 02, 03, 04 | Newone | https://commons.wikimedia.org/wiki/File:Newone_-_first_blue_VinFast_VF_9_Plus_6_seats_03.jpg | CC BY-SA 4.0 | Shophouses at the mall, fan palms, slabs of 0.6 m, the mall's folded wall, yellow fins and where it stands, charging sign |
 | Newone - GSM Cyan electric SUV VinFast VF e34 01 to 06 | Newone | https://commons.wikimedia.org/wiki/File:Newone_-_GSM_Cyan_electric_SUV_VinFast_VF_e34_02.jpg | CC BY-SA 4.0 | Looked at only: no building to place them by |
 | DJI_0095 (towers, villas, lake), drone over VinUni, car park, gate of Vinschool | Masterise Homes | https://masterisehomes.com/masteri-waterfront/?lang=en | all rights reserved | Sapphire, Masteri and Zenpark, avenue trees, roofs, VinUni's building D, colours of the car park, Vinschool. The renderings on the same page were not used |
 | TechnoPark Tower at night, three pictures | not named there | https://lightaz.com/led-project-details/technopark-tower?p=3413 | all rights reserved | Height, storeys and light points of TechnoPark, light strips on the Sapphire towers |
-| VinUni's facility booklet, page 6 | VinUni | https://vinuni.edu.vn/wp-content/uploads/2020/07/VinUnis-Facility.pdf | all rights reserved | Tower of VinUni |
-| Brighton College Vietnam, drone pictures 1 and 14 | VnExpress | https://e.vnexpress.net/photo/education/hogwarts-hanoi-vietnam-school-inspired-by-harry-potter-4747331.html | all rights reserved | Brick, fins and roofs of the college |
-| Layout drawings 3 (Sapphire 2) and 8 (Hải Âu) | Vinhomes | https://market.vinhomes.vn/en/blog/mat-bang-vinhomes-ocean-park | all rights reserved | Two rows of trees in the median of the avenue, rows of houses along Hải Âu 2 and 3 (`sources/ocean-park/plots.json`) |
+| VinUni's facility booklet, pages 3, 6 and 9 | VinUni | https://vinuni.edu.vn/wp-content/uploads/2020/07/VinUnis-Facility.pdf | all rights reserved | Tower and spire of VinUni, its fountain |
+| Brighton College Vietnam, drone pictures 1 and 14 | VnExpress | https://e.vnexpress.net/photo/education/hogwarts-hanoi-vietnam-school-inspired-by-harry-potter-4747331.html | all rights reserved | Brick, fins and roofs of the college, crowns and spacing of the street trees |
+| Newone - white sand on Ngoc Trai lake VOP | Newone | https://commons.wikimedia.org/wiki/File:Newone-white_sand_on_Ngoc_Trai_lake%2C_VOP.jpg | CC BY-SA 4.0 | Colour of the sand and how it is trodden |
+| Layout drawings 1 (whole estate), 3 (Sapphire 2), 7 (San Hô) and 8 (Hải Âu) | Vinhomes | https://market.vinhomes.vn/en/blog/mat-bang-vinhomes-ocean-park | all rights reserved | Two rows of trees in the median of the avenue, rows of houses along Hải Âu 2 and 3 (`sources/ocean-park/plots.json`) |
 
 ## Ground, plants and furniture
 

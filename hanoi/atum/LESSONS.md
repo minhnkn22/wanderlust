@@ -33,7 +33,29 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 - **Godot thins by the length of edges.** Scans keep their detail in the relief picture, so a `lod_bias` of 0.2 looked the same and took four fifths off the cost.
 - **Invented ground finds what the eye does not.** Ellipses over the photograph looked right and were a third too wide, since blurring draws a foot out. A test with stones
   of known size showed it at once.
+- **Ask which plants grow there.** Malibu's dunes had tufts of tall grass, as dunes have in pictures. Of all sightings within six kilometres not one is of such a grass. What grows
+  there is flat, silver and green, and it took a minute to look up.
+- **A photograph brings its own scale of colour.** Leaves cut from pictures come out in the light of that day. Bare sand beside them has a known brightness, so the light can be taken out.
+- **A mat is not a flat bush.** Lit like a dome, a creeping plant was white on one side and black on the other. Its leaves look up, and it has to follow the ground.
+- **One direction is not enough for a coast.** Laid along the mean of 2.5 km of shore, the tracks in the sand ran 29 degrees askew at both ends. Pictures looked right. A test that compared
+  them with the shore at each place did not. Then a reviewer found that neighbouring stretches still disagreed by 45 cm on a bend, because each looked for its place along a straight line and
+  not straight across to the shore.
+- **A scan has ruts too.** The first try drew tyre tracks on top of a scan that already had them.
 - **Seen from behind.** Signs read backwards and lettering showed through. Walk round every flat thing once.
+
+- **The next place starts where the starter starts.** Malibu's finish took 65 commits and stayed in Malibu. Hanoi began with three flat colours and an empty sky, and most of its first days went into what Malibu had
+  already solved. What makes any street believable belongs in what `new.py` makes, as stand-ins that say so, not in a list of modules to find.
+- **A new module beside an old one forgets what the old one knew.** `fronts/` had no streaks under its sills though `architecture/` had drawn them for weeks, and nobody noticed until both were laid side by side. Before a second
+  one of anything, read the first and share the rule: one include for wall ageing, one for worn paint.
+- **Divide by the mean of the same thing.** Scans of walls were read as the screen shows them and divided by their mean in linear light. Paint that was measured to the percent came out 1.4 times too bright, burnt
+  out, and looked like plain white plaster for two weeks. Draw a grey card with every new surface.
+- **A number that a bare street passes is no bar.** Detail at 15 m looked like a good measure. A street of plain colours got as much there as Malibu, from its kerbs and shadows alone. Try a check on the worst picture you have
+  before you trust it on a good one.
+- **Paint a map of kinds only where it is asked.** The border between two kinds of ground wanders by half a metre, so that it is no staircase. Where the map said "road" beside a yard, puddles of asphalt lay in the yard.
+
+- **A colour ramp eats a scan.** Mixing between a dark and a light tone by the scan's own light looks right at arm's length and kept a third of its contrast. Compute what a scan shows through your camera before you look for a finer one:
+  2048 pixels in place of 1024 added a twentieth, taking the scan's light as it is doubled it.
+- **The first thing that reads as writing or goods is judged first.** Once walls and ground held up, plain blocks behind a pane were what one saw. Nine pictures of real shelves cost 600 kB and an evening of a slow machine.
 
 ## Motion and feel
 
@@ -73,10 +95,16 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 - **A busy Mac lies.** Under heavy swap Metal timed out, frames came back black and tests hung. Repeat on a quiet machine before
   believing a failure or a saving. Run one job on the graphics device at a time.
 - **Release the importer's data.** Freeing the glTF state as soon as the scene exists cut the peak by 134 MB for one model.
+- **Reading a picture back is a wait, not a copy.** `get_image()` on a 1280 by 720 view cost 26 ms a frame on an M2, nearly all of it waiting for the card and turning formats. Asking for
+  the bytes and taking them two frames later costs nothing that shows.
+- **Compare like with like before blaming the new part.** The streamed game ran at half the speed of the window beside it, because it was driving and the window stood still.
+
+- **Another thread that asks the renderer waits for the next frame.** `Mesh.surface_get_arrays` in a worker cost a frame each time, and at the end of the game for ever. Keep the arrays beside the mesh. A test that never draws shows it.
 
 ## Tests and builds
 
 - **Godot leaves with 0 after a script error.** Look for `ERROR:` in the output and for a line that says it passed. `tools/play/check.py` does.
+- **A game that hangs while it closes** may wait for work that nobody drew yet: see `addons/anka_world/interface/leave.gd`. `gdb -p PID -batch -ex "thread apply all bt"` said so in a second.
 - **An awaited test that breaks hangs.** Always bound the time.
 - **Test in a copy with its own user folder.** Or a test writes over a real trip.
 - **A trimmed copy hides needs.** A test passed by hand on the full game and failed in the runner, which left out the scenery.
@@ -131,6 +159,10 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 - **Look at a thing from every distance that it is seen from.** At three metres the paint of a car was perfect. At eight its lighter copy let scraps of the inner panel through as black specks.
 - **Glass in one mesh is drawn in the order of its triangles.** From outside, the far windows of an empty car were drawn over the near ones and looked like shards. They are left out.
 - **Large triangles smear.** Shade is stored at corners. A door of two triangles spreads the dark of its gap over the whole panel, and a pane whose corners are hidden counts as hidden.
+- **A video that says nothing about its order is held back.** H.264 without `max_num_reorder_frames` makes a browser keep five pictures, a sixth of a second. The low delay setting of the
+  encoder writes it down.
+- **Look at the whole screen, not only at the place.** A line down the middle of the picture was the credits, one letter wide, beside a key sheet that thought it was open. Every test read
+  words and sizes and passed. The first picture with the interface on showed it.
 
 - **A guess that fits clear air is wrong in haze.** The sky of Hanoi was deep blue with an aerosol depth of 0.45, and the number was in use all along. One term stood for all light that is scattered twice, tinted
   blue. An afternoon of counting photons in 60 lines of Python showed what was missing. Hold a model against a slow and simple one that cannot be wrong in the same way.

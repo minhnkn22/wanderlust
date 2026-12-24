@@ -1,7 +1,7 @@
 """Adds buildings that the open map lacks: python3 tools/plots.py, from hanoi/
 
 Reads sources/ocean-park/plots.json (rows of houses read off a layout drawing) and sites.json (towers under construction, and roofs on posts that
-are no buildings) and writes build/ocean-park, a copy of the sources with those
+are no buildings) and outlines.json (outlines that a photograph corrects) and writes build/ocean-park, a copy of the sources with those
 rows in map.osm and in changes.json instead of the fragments there. tools/town.sh builds from it. The open map itself stays as it came.
 """
 import json
@@ -50,6 +50,10 @@ def main():
     # Huts that the map shows where a tower stands by now.
     grown = shapely.union_all([shapely.Polygon(t["ring"]) for t in sites["towers"]])
     gone |= {name for name, _, shape in town.areas(["building"]) if shape.intersects(grown)}
+    for k, row in enumerate(json.loads((FROM / "outlines.json").read_text())["outlines"]):
+        old = row["instead_of"]
+        add(83 * 10**14 + k, row["ring"], {a: b for a, b in {**town.tags[old], **changes.get("tags", {}).get(old, {})}.items() if a != "osm"})
+        gone.add(old)
     changes["remove"] = sorted(set(changes.get("remove", [])) | gone)
     changes["tags"] = {k: v for k, v in changes.get("tags", {}).items() if k not in gone}
     # Nodes come before ways in such a file.

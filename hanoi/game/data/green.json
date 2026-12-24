@@ -473,7 +473,7 @@
   "shade": {
    "form": "tree",
    "species": "evergreen avenue tree with a dense round crown, kind not known",
-   "from": "masterisehomes.com DJI_0095 (drone): crowns 9 to 12 m across, 12 m apart. Height estimated",
+   "from": "VnExpress 2024, from the air over Đường Đại Dương: crowns of 4.5 to 8.7 m, 6.4 on average, 8.3 to 8.8 m apart. lightaz.com for the avenue at TechnoPark: longish leaves of a hand's breadth. Kind not known",
    "height": 9.6,
    "reach": 5.0,
    "clear": 2.6,
@@ -530,11 +530,11 @@
   "mango": {
    "form": "tree",
    "species": "Mangifera indica (xoài), on its own label",
-   "from": "Newone - VinBus 10, 12: stem 24 cm, first boughs at 2.2 m, held by three poles, beside a bus of 3.2 m",
-   "height": 6.0,
-   "reach": 2.3,
-   "clear": 2.2,
-   "bole": 0.13,
+   "from": "Newone - VinBus 13, 15 (2021): 7.3 m high beside a bus of 10.5 m, narrow leaves that hang in bunches. Crown wider than on the picture, after five more years: estimate",
+   "height": 7.4,
+   "reach": 2.4,
+   "clear": 2.3,
+   "bole": 0.14,
    "twig": 0.8,
    "thin": 3,
    "boughs": 12,
@@ -583,6 +583,252 @@
     9,
     10
    ]
+  },
+  "flame": {
+   "form": "tree",
+   "species": "feathered leaves on a flat, open crown: flame tree or its kin (phượng, lim xẹt), by its look alone",
+   "from": "Newone - VinBus 13, 15 (2021): 6.5 m high, seen between the mangos. Crown after five more years: estimate",
+   "height": 7.2,
+   "reach": 3.2,
+   "clear": 3.0,
+   "bole": 0.11,
+   "twig": 0.95,
+   "thin": 3,
+   "boughs": 11,
+   "steep": [
+    0.45,
+    0.7,
+    1.0
+   ],
+   "spring": 0.7,
+   "leaf": {
+    "scan": "LeafSet024",
+    "use": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "tone": [
+     0.31,
+     0.42,
+     0.17
+    ],
+    "flip": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "twigs_like": {
+    "leaves": 190,
+    "leaf": 0.055,
+    "width": 0.95,
+    "droop": 0.2,
+    "forks": 12
+   },
+   "bark": "bark_smooth",
+   "bark_tone": [
+    0.42,
+    0.38,
+    0.32
+   ],
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  "lane": {
+   "form": "tree",
+   "species": "small street tree with a dense round crown, kind not known",
+   "from": "VnExpress 2024, Brighton College from the air: crowns of 4.1 m, 8.5 m apart, bright green, scale from cars of 4.5 m. Height: estimate from the slanting picture",
+   "height": 4.9,
+   "reach": 2.05,
+   "clear": 2.0,
+   "bole": 0.075,
+   "twig": 0.62,
+   "thin": 3,
+   "boughs": 16,
+   "steep": [
+    0.3,
+    0.75,
+    1.5
+   ],
+   "spring": 0.6,
+   "leaf": {
+    "scan": "LeafSet024",
+    "use": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "tone": [
+     0.38,
+     0.55,
+     0.16
+    ],
+    "flip": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "twigs_like": {
+    "leaves": 85,
+    "leaf": 0.12,
+    "width": 0.85,
+    "droop": 0.2,
+    "forks": 8
+   },
+   "bark": "bark_smooth",
+   "bark_tone": [
+    0.4,
+    0.37,
+    0.32
+   ],
+   "seeds": [
+    13,
+    14
+   ]
+  },
+  "bloom": {
+   "form": "hedge",
+   "species": "low flowers in rows, red",
+   "from": "lightaz.com, TechnoPark from the avenue, at night: red and white flowers behind a clipped hedge. Kind and height by eye",
+   "height": 0.42,
+   "reach": 0.27,
+   "bole": 0.0,
+   "twig": 0.2,
+   "twigs": 80,
+   "leaf": {
+    "scan": "LeafSet024",
+    "use": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "tone": [
+     0.62,
+     0.1,
+     0.09
+    ],
+    "flip": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "leaf_size": 0.05,
+   "twigs_like": {
+    "leaves": 26,
+    "leaf": 0.16,
+    "width": 0.7,
+    "forks": 5
+   },
+   "bark": "bark_smooth",
+   "seeds": [
+    3,
+    4
+   ]
+  },
+  "bloom_white": {
+   "form": "hedge",
+   "species": "low flowers in rows, white",
+   "from": "lightaz.com, TechnoPark from the avenue, at night: red and white flowers behind a clipped hedge. Kind and height by eye",
+   "height": 0.42,
+   "reach": 0.27,
+   "bole": 0.0,
+   "twig": 0.2,
+   "twigs": 80,
+   "leaf": {
+    "scan": "LeafSet024",
+    "use": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "tone": [
+     0.83,
+     0.82,
+     0.76
+    ],
+    "flip": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "leaf_size": 0.05,
+   "twigs_like": {
+    "leaves": 26,
+    "leaf": 0.16,
+    "width": 0.7,
+    "forks": 5
+   },
+   "bark": "bark_smooth",
+   "seeds": [
+    5,
+    6
+   ]
+  },
+  "bed": {
+   "form": "hedge",
+   "species": "low green between the flowers",
+   "from": "lightaz.com, TechnoPark from the avenue, at night: red and white flowers behind a clipped hedge. Kind and height by eye",
+   "height": 0.34,
+   "reach": 0.3,
+   "bole": 0.0,
+   "twig": 0.2,
+   "twigs": 90,
+   "leaf": {
+    "scan": "LeafSet024",
+    "use": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "tone": [
+     0.27,
+     0.41,
+     0.13
+    ],
+    "flip": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "leaf_size": 0.04,
+   "twigs_like": {
+    "leaves": 40,
+    "leaf": 0.2,
+    "width": 0.7,
+    "forks": 5
+   },
+   "bark": "bark_smooth",
+   "seeds": [
+    7,
+    8
+   ]
   }
  },
  "rules": {
@@ -613,11 +859,19 @@
     1.2
    ],
    "shade": [
-    0.85,
-    1.15
+    0.72,
+    1.2
    ],
    "mango": [
     0.8,
+    1.15
+   ],
+   "flame": [
+    0.85,
+    1.15
+   ],
+   "lane": [
+    0.75,
     1.15
    ]
   },
@@ -660,30 +914,46 @@
     },
     "Đại Dương 1": {
      "tree": "shade",
-     "every": 12.0
+     "every": 8.5
     },
     "Hải Âu 10": {
-     "tree": "mango",
+     "tree": [
+      "mango",
+      "mango",
+      "flame"
+     ],
      "every": 7.0
     },
     "Hải Âu 15": {
-     "tree": "mango",
+     "tree": [
+      "mango",
+      "mango",
+      "flame"
+     ],
      "every": 7.0
     },
     "Hải Âu 3": {
-     "tree": "mango",
+     "tree": [
+      "mango",
+      "mango",
+      "flame"
+     ],
      "every": 7.0
     },
     "Hải Âu 2": {
      "tree": "fan",
      "every": 9.0,
      "median": "fan"
+    },
+    "Đường Đại Dương": {
+     "tree": "shade",
+     "every": 8.5
     }
    },
    "median": {
     "": "royal"
    },
-   "from": "masterisehomes.com DJI_0095 (drone) for the avenues, Newone - first blue VinFast VF 9 Plus 6 seats 03 for Sao Biển, Newone - VinBus 10, 12 for Hải Âu. The rest estimated. Two rows down the median of the avenue: masterisehomes.com DJI_0095 (drone) and Vinhomes's drawing of Sapphire 2, tied to the map within 3 m",
+   "from": "masterisehomes.com DJI_0095 (drone) for the avenues, Newone - first blue VinFast VF 9 Plus 6 seats 03 for Sao Biển, Newone - VinBus 10, 12 for Hải Âu. The rest estimated. Two rows down the median of the avenue: masterisehomes.com DJI_0095 (drone) and Vinhomes's drawing of Sapphire 2, tied to the map within 3 m. Đường Đại Dương and the side street through Brighton College: VnExpress 2024 from the air, trees every 8.5 m. The small round tree is taken for all other side streets of the estate: an estimate",
    "by_kind": {
     "secondary": {
      "tree": "shade",
@@ -691,6 +961,10 @@
      "median": "shade",
      "rows": 2,
      "apart": 7.0
+    },
+    "residential": {
+     "tree": "lane",
+     "every": 8.5
     }
    }
   },
@@ -744,9 +1018,19 @@
      -529,
      660,
      6
+    ],
+    [
+     -429.1,
+     818.7,
+     21
+    ],
+    [
+     -406.8,
+     783.0,
+     45
     ]
    ],
-   "from": "masterisehomes.com DJI_0095 (drone): the roundabout by VinUni is lawn round a sign, without trees. By TechnoPark: open view to the tower S2.18 on lightaz.com's picture from the avenue"
+   "from": "masterisehomes.com DJI_0095 (drone): the roundabout by VinUni is lawn round a sign, without trees. By TechnoPark: open view to the tower S2.18 on lightaz.com's picture from the avenue. VinUni's gate, fountain and colonnades: masterisehomes.com, drone"
   },
   "small": {
    "spots": [
@@ -762,7 +1046,8 @@
     0.68
    ],
    "gap": 13.0,
-   "from": "lightaz.com, TechnoPark from the avenue: low, thin trees some 13 m apart before the tower, on its side of the avenue"
+   "from": "lightaz.com, TechnoPark from the avenue: low, thin trees some 13 m apart before the tower, on its side of the avenue",
+   "kerb": 2.3
   },
   "paved": {
    "names": [
@@ -777,6 +1062,43 @@
    "areas": [
     "VinBus Depot"
    ]
+  },
+  "beds": {
+   "places": [
+    {
+     "beside": "Techno Park Tower",
+     "within": 95.0,
+     "along": "secondary",
+     "rows": [
+      {
+       "off": 0.42,
+       "plants": [
+        "hedge"
+       ]
+      },
+      {
+       "off": 0.98,
+       "plants": [
+        "bloom",
+        "bloom",
+        "bed",
+        "bloom_white",
+        "bed"
+       ]
+      },
+      {
+       "off": 1.42,
+       "plants": [
+        "bed",
+        "bloom_white",
+        "bloom",
+        "bed"
+       ]
+      }
+     ]
+    }
+   ],
+   "from": "lightaz.com, TechnoPark from the avenue: clipped hedge on the kerb, red and white flowers behind it, along the whole front. 1.7 m deep by eye"
   }
  }
 }

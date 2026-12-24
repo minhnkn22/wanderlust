@@ -328,14 +328,14 @@
    "scan": "sand",
    "metres": 2.2,
    "low": [
-    0.66,
-    0.61,
-    0.52
+    0.7,
+    0.675,
+    0.635
    ],
    "high": [
     0.9,
-    0.86,
-    0.78
+    0.88,
+    0.84
    ],
    "rough": [
     0.93,
@@ -343,7 +343,7 @@
    ],
    "patches": 0.06,
    "relief": 1.0,
-   "from": "published: white sand from Nha Trang; on the drone picture (masterisehomes.com DJI_0095) nearly as white as the houses, colour kept"
+   "from": "Newone - white sand on Ngoc Trai lake VOP: trodden into bowls from the water to the palms, nearly white. Its tones there are 187 167 154 in the middle and 222 196 177 in the sun, at sunset. The red of that sun is taken out by eye. Published: white sand from Nha Trang"
   }
  },
  "paint": {

@@ -65,6 +65,13 @@ func _material(shader: Shader, from: float, to: float) -> ShaderMaterial:
 	return mat
 
 
+## Light that falls on level ground in display units, lighting/light_rig.gd: some of it comes through the leaves, so that a crown is green from below
+## and not black. Never called, crowns are as dark as they were.
+func light(day: Vector3) -> void:
+	if profile.is_empty(): return
+	for mat in _materials: mat.set_shader_parameter("daylight", day)
+
+
 ## Every material in use, once all is planted: for whoever lights them.
 func materials() -> Array[ShaderMaterial]: return _materials
 
@@ -217,6 +224,7 @@ static func _panes() -> ArrayMesh:
 
 ## Call every drawn frame. Most calls only tell the shaders where the eye is.
 func update(eye: Vector3) -> void:
+	if profile.is_empty(): return
 	for mat in _materials: mat.set_shader_parameter("eye", eye)
 	if eye.distance_to(_sorted) < profile.step: return
 	_sorted = eye

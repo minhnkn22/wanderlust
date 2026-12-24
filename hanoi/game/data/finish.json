@@ -1,0 +1,436 @@
+{
+ "about": "What Ocean Park lays over a finish pack of Atum World, for data/place.json `finish`. `over.walls.dress` says by style of data/fronts.json what people have added to their fronts: shares of cells from 0 to 1, for fronts that can show it. Measured ground is not repeated here: data/surfaces.json `rows` has the same form as `over.ground.rows`. Trees are in data/green.json, street by street.",
+ "pack": "tropical_city",
+ "from": "see each part",
+ "over": {
+  "ground": {
+   "mended": {
+    "trenches": {
+     "every": 240.0,
+     "wide": [
+      0.5,
+      0.9
+     ]
+    },
+    "patches": {
+     "every": 160.0,
+     "size": [
+      0.6,
+      1.6
+     ]
+    },
+    "walks": {
+     "every": 200.0,
+     "wide": [
+      0.4,
+      0.8
+     ]
+    }
+   },
+   "from": "estate of 2019 to 2022: Newone - first blue VinFast VF 9 Plus 6 seats 02, 03, 04 (27 March 2023) and Newone - VinBus 01 to 18 show whole asphalt with few patches. How many: estimate",
+   "rows": {
+    "road": {
+     "dirt": 0.45,
+     "tracks": 0.2,
+     "second": {
+      "share": 0.12
+     },
+     "from": "Newone - VinBus 06, 08, 12 and Depot VOP (2021), first blue VinFast VF 9 ... 03 (2023): whole asphalt, a few dark stains, hardly a crack"
+    },
+    "pavement": {
+     "dirt": 0.4,
+     "broken": 0.0,
+     "from": "Newone - VinBus 06, 08, 12 and Depot VOP (2021), first blue VinFast VF 9 ... 03 (2023): clean pavers, none broken. Slabs differ clearly in tone on the pictures of 2023: by eye",
+     "stone": [
+      0.55,
+      0.55,
+      0.52,
+      0.16
+     ]
+    },
+    "kerb": {
+     "dirt": 0.5,
+     "from": "Newone - VinBus 06, 08, 12 and Depot VOP (2021), first blue VinFast VF 9 ... 03 (2023)"
+    },
+    "yard": {
+     "dirt": 0.4,
+     "from": "Newone - VinBus 06, 08, 12 and Depot VOP (2021), first blue VinFast VF 9 ... 03 (2023)",
+     "stone": [
+      0.6,
+      0.6,
+      0.6,
+      0.16
+     ]
+    },
+    "path": {
+     "dirt": 0.4,
+     "from": "as the pavement"
+    }
+   },
+   "wild": "rough",
+   "split": {
+    "paved": "yard",
+    "lawn": "grass",
+    "edge": "kerb",
+    "metres": [
+     2.2,
+     3.5
+    ],
+    "from": "estimate: how far from a kerb and from a wall the plots of the estate are paved"
+   },
+   "cracks": {
+    "across": 70.0,
+    "along": 0.12,
+    "mended": 0.7,
+    "from": "Newone - VinBus 06, 13 and Depot VOP (2021): roads of two years without a crack. For 2026 a few: estimate"
+   }
+  },
+  "walls": {
+   "weather": 0.7,
+   "bills": 0.0,
+   "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02, 03, 04 (27 March 2023): white fronts four years old, faint grey under sills, no bills, no mended render. One estate, painted alike: tins differ by 3 percent, estimate",
+   "signs": [
+    {
+     "say": "CÀ PHÊ",
+     "trade": "cafe"
+    },
+    {
+     "say": "TRÀ SỮA",
+     "trade": "cafe"
+    },
+    {
+     "say": "NHÀ THUỐC",
+     "trade": "pharmacy"
+    },
+    {
+     "say": "SIÊU THỊ MINI",
+     "trade": "grocer"
+    },
+    {
+     "say": "BÁNH MÌ",
+     "trade": "bakery"
+    },
+    {
+     "say": "PHỞ BÒ",
+     "trade": "cafe"
+    },
+    {
+     "say": "BÚN CHẢ",
+     "trade": "cafe"
+    },
+    {
+     "say": "LẨU NƯỚNG",
+     "trade": "cafe"
+    },
+    {
+     "say": "TIỆM BÁNH",
+     "trade": "bakery"
+    },
+    {
+     "say": "GIẶT LÀ",
+     "trade": "clothes"
+    },
+    {
+     "say": "CẮT TÓC NAM"
+    },
+    {
+     "say": "NAIL & SPA"
+    },
+    {
+     "say": "PHÒNG KHÁM NHI",
+     "trade": "pharmacy"
+    },
+    {
+     "say": "NHA KHOA",
+     "trade": "pharmacy"
+    },
+    {
+     "say": "TIẾNG ANH TRẺ EM",
+     "trade": "books"
+    },
+    {
+     "say": "MẦM NON"
+    },
+    {
+     "say": "YOGA"
+    },
+    {
+     "say": "CHO THUÊ VĂN PHÒNG"
+    },
+    {
+     "say": "NHÀ ĐẤT OCEAN PARK"
+    },
+    {
+     "say": "HOA TƯƠI"
+    },
+    {
+     "say": "TRÁI CÂY SẠCH",
+     "trade": "grocer"
+    },
+    {
+     "say": "THÚ CƯNG"
+    },
+    {
+     "say": "SỬA XE ĐIỆN",
+     "trade": "hardware"
+    },
+    {
+     "say": "CHUYỂN PHÁT NHANH"
+    },
+    {
+     "say": "ĐỒ GIA DỤNG",
+     "trade": "kitchen"
+    }
+   ],
+   "signs_from": "trades that live under Hanoi apartment houses, chosen. No real firm. Newone - first blue VinFast VF 9 Plus 6 seats 02, 03, 04 (27 March 2023) show one blue board with white letters on the first floor and lit orange letters over a ground floor, most fronts bare: nothing more could be read",
+   "sign_share": {
+    "shophouse": 0.35,
+    "shophouse sand": 0.35,
+    "sapphire": 0.7,
+    "masteri": 0.6,
+    "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02, 03, 04 (27 March 2023): two or three signs along the row in sight. Under the towers: estimate"
+   },
+   "sign_tones": [
+    [
+     "1c2f7a",
+     "f4f4f4"
+    ],
+    [
+     "e0672a",
+     "fff1dc"
+    ],
+    [
+     "f2f2ef",
+     "2b2d30"
+    ],
+    [
+     "1f6b45",
+     "f4f4f4"
+    ],
+    [
+     "8e1420",
+     "fff1dc"
+    ]
+   ],
+   "dress": {
+    "about": "ac: outdoor units one sees, washing: racks and lines, plants: pots, shut: awnings or roll-up blinds, screen: thin bars over the whole opening",
+    "sapphire": {
+     "ac": 0.45,
+     "washing": 0.3,
+     "plants": 0.2,
+     "shut": 0.12,
+     "screen": 0.15,
+     "from": "loggias with bars: masterisehomes.com DJI_0095. What stands on them cannot be seen from there: estimate for flats four years lived in"
+    },
+    "masteri": {
+     "ac": 0.3,
+     "washing": 0.12,
+     "plants": 0.2,
+     "shut": 0.05,
+     "screen": 0.05,
+     "from": "estimate, a dearer house with rules about its fronts"
+    },
+    "zurich": {
+     "ac": 0.35,
+     "washing": 0.25,
+     "plants": 0.2,
+     "shut": 0.08,
+     "screen": 0.1,
+     "from": "estimate, as Sapphire but younger"
+    },
+    "zenpark": {
+     "ac": 0.35,
+     "washing": 0.2,
+     "plants": 0.2,
+     "shut": 0.08,
+     "screen": 0.1,
+     "from": "estimate"
+    },
+    "villa white": {
+     "ac": 0.08,
+     "washing": 0.03,
+     "plants": 0.25,
+     "shut": 0.03,
+     "screen": 0.0,
+     "from": "Newone - VinBus 10 to 12 (2021): bare fronts, not lived in then. Since then: estimate"
+    },
+    "shophouse": {
+     "ac": 0.0,
+     "washing": 0.04,
+     "plants": 0.06,
+     "shut": 0.03,
+     "screen": 0.0,
+     "from": "looked over on Newone - first blue VinFast VF 9 Plus 6 seats 02, 03, 04 (27 March 2023): of about a dozen balconies one has pots and one cloths over the rail, and no outdoor unit is in sight"
+    },
+    "tube": {
+     "ac": 0.5,
+     "washing": 0.4,
+     "plants": 0.45,
+     "shut": 0.25,
+     "screen": 0.3,
+     "from": "estimate: old villages round the estate"
+    }
+   },
+   "vary": 3,
+   "differ": {
+    "light": 0.03,
+    "hue": 0.004,
+    "age": 0.1
+   },
+   "mended": 0.0
+  },
+  "things": {
+   "scooter": {
+    "share": 0.3,
+    "row": [
+     2,
+     6
+    ],
+    "room": 2.5,
+    "model": "vinfast_evo200",
+    "paints": [
+     "yellow",
+     "red wine",
+     "pearl white",
+     "navy",
+     "rough black"
+    ],
+    "from": "which make: chosen for a place of VinFast's. How many: estimate. The green one belongs to the hire firm and drives"
+   },
+   "company": {
+    "share": 0.35,
+    "quiet": 0.0,
+    "kinds": {
+     "noodles": {
+      "share": 1.0
+     },
+     "coffee": {
+      "share": 2.0
+     },
+     "cafe": {
+      "share": 3
+     },
+     "bread": {
+      "share": 0.5
+     },
+     "greengrocer": {
+      "share": 0.4
+     },
+     "talk": {
+      "share": 0.6
+     }
+    },
+    "from": "design choice for a planned estate: tables and carts only before shophouses and in the old villages round it, none between the towers. No photograph shows any in the estate"
+   },
+   "trim": {
+    "pipes": {
+     "share": 0.7
+    },
+    "from": "villages only"
+   }
+  },
+  "night": {
+   "tone": "ffd2a0",
+   "from": "lightaz.com, TechnoPark from the avenue: warm street lamps, white light under canopies. Glow as in place.json. Share of lit rooms: ordinary evenings at home, not counted",
+   "glow": [
+    0.0145,
+    0.0115,
+    0.0145
+   ],
+   "lit": [
+    [
+     0.0,
+     0.1
+    ],
+    [
+     1.0,
+     0.04
+    ],
+    [
+     5.0,
+     0.03
+    ],
+    [
+     6.0,
+     0.14
+    ],
+    [
+     7.5,
+     0.08
+    ],
+    [
+     16.0,
+     0.04
+    ],
+    [
+     17.0,
+     0.12
+    ],
+    [
+     18.0,
+     0.36
+    ],
+    [
+     19.5,
+     0.56
+    ],
+    [
+     21.5,
+     0.52
+    ],
+    [
+     23.0,
+     0.24
+    ],
+    [
+     24.0,
+     0.1
+    ]
+   ],
+   "show": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     17.6,
+     0.0
+    ],
+    [
+     18.2,
+     1.0
+    ],
+    [
+     22.5,
+     1.0
+    ],
+    [
+     22.6,
+     0.0
+    ],
+    [
+     24.0,
+     0.0
+    ]
+   ],
+   "show_from": "Strips along the edges of the towers, the points on TechnoPark, the floodlight on VinUni. That they burn is on photographs (lightaz.com), until when is an estimate"
+  },
+  "sky": {
+   "clouds": 0.75,
+   "high": 0.8,
+   "overcast": 2.1,
+   "from": "masterisehomes.com DJI_0095 and the drone over VinUni: a thin high veil and few low clouds. How much: by eye"
+  },
+  "plants": {
+   "folder": "assets/plants",
+   "barks": {
+    "bark_palm": {
+     "scan": "assets/scans/bark_palm.scan.bin",
+     "rings": 0.11
+    }
+   },
+   "tubs": null,
+   "from": "kinds in green.json, set by tools/green.py"
+  }
+ }
+}

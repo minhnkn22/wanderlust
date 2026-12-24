@@ -7,7 +7,17 @@ PYTHON=python3 GODOT=godot ENGINE=../../atum-world sh tools/all.sh   # everythin
 $GODOT --path game                                                   # ? shows every key, F gets in and out, G drives there by itself
 ```
 
-`data/town` and `data/fronts` are made by that script and are not in the repository. An older `game/data/town` without its maker's mark stops the
+**On a phone or another computer.** A computer with a real graphics card, such as a Mac mini, plays it and sends the picture. On that computer, in this folder, after `tools/all.sh`, with
+Node 22 and ffmpeg (`brew install node ffmpeg`):
+
+```sh
+GODOT=godot node atum/tools/play/stream/serve.mjs game --name "Ocean Park" --share 75 --touch "F:In and out,G:Drive for me,T:Where to,C:Camera,L:Later,Space:Brake" --home ~/ocean-park-saves
+```
+
+Then open http://127.0.0.1:8010 there, and with `?numbers` behind it to read the frame rate. For other machines of yours put Tailscale before it: `tailscale serve --bg --https=8450 http://127.0.0.1:8010`, and add
+`--host NAME.TAILNET.ts.net` to the command. Never on the open internet. If it is slow, add `-- --cheap` at the end.
+
+`data/town` and `data/finish` are made by that script and are not in the repository. An older `game/data/town` without its maker's mark stops the
 script: delete that folder first.
 
 | Where | What |

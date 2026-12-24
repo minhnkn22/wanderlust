@@ -1,16 +1,20 @@
 extends Node3D
-## The ground of Ocean Park, its lakes, and the flat land around it, out of data/surfaces.json and data/ground/ (tools/green.py).
+## The lakes of Ocean Park, stripes at its crossings and the flat land around it, out of data/surfaces.json and data/ground/ (tools/green.py). The level
+## ground itself is laid by place/finish.gd.
 
 const Paving := preload("res://addons/anka_world/paving/paving.gd")
 const Lagoon := preload("res://addons/anka_world/lagoon/lagoon.gd")
+const Relief := preload("res://addons/anka_world/shore/sand_relief.gd")
 const SCANS := "res://assets/scans"
 const DATA := "res://data/ground/"
-var paving := Paving.new()
+const FINISH := "res://data/finish/"
+var paving: Paving
 var lakes := Lagoon.new()
 var surfaces: Dictionary
+var relief := Relief.new()
+var beach := ShaderMaterial.new()
 var _rim := MeshInstance3D.new()
 var _main
-var _wet := 0.0
 
 
 static func colour(v: Array) -> Color:
@@ -20,29 +24,44 @@ static func colour(v: Array) -> Color:
 func setup(main) -> void:
 	_main = main
 	surfaces = JSON.parse_string(FileAccess.get_file_as_string("res://data/surfaces.json"))
-	var book: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA + "plants.json"))
-	var town: Array = book.town.land
-	var close: Array = book.town.near
-	var maps := {"town_near": Vector4(close[0], close[1], close[2], close[3]), "land": Paving.map(DATA + "land.bin"), "near_": Paving.map(DATA + "near.bin"), "town": Vector4(town[0], town[1], town[2], town[3])}
-	paving.open(SCANS, surfaces.rows, maps)
-	var split: Dictionary = surfaces.split
-	paving.split(split.paved, split.lawn, split.edge, split.metres[0], split.metres[1])
-	# All level ground is one mesh in each square of the town, and each corner says which finish it is.
-	var finishes := {"grass": ["lawn"], "ground": [""]}
-	for finish in ["road", "pavement", "path", "kerb", "sand", "wood"]: finishes[finish] = [finish]
-	for finish in surfaces.paint:
-		var row: Dictionary = surfaces.paint[finish]
-		finishes[finish] = ["road", colour(row.tone), row.left]
-	main.town.together = paving.together(finishes)
+	var finish: Node3D = main.parts.finish.finish
+	if finish.book.is_empty(): return
+	paving = finish.paving
 	# The town's own water lies flat and level with the streets. The lakes below take its place.
 	main.town.without.append("water")
 	laid()
 	add_child(lakes)
 	lakes.open(DATA + "shores.glb.bin", surfaces.water, SCANS)
-	around(main, maps)
+	sand(finish)
+	around(main, finish)
 
 
-## Stripes at the crossings that the map names, and mended squares of asphalt, as pieces laid a centimetre over the road.
+## Level sand as people leave it, in place of the flat finish: its own mesh in each square of the town.
+func sand(finish: Node3D) -> void:
+	add_child(relief)
+	relief.setup(Relief.scanned("res://assets/sand/beach", PackedVector2Array([Vector2.ZERO, Vector2.RIGHT]), 1024 if finish.cheap else 2048))
+	beach.shader = preload("sand.gdshader")
+	beach.set_shader_parameter("low", Paving.linear(surfaces.rows.sand.low))
+	beach.set_shader_parameter("high", Paving.linear(surfaces.rows.sand.high))
+	relief.bind(beach)
+	if relief.settling(): RenderingServer.frame_post_draw.connect(_settle)
+	finish.still.bind(beach)
+	_main.town.together.marks.erase("sand")
+	_main.town.materials["sand"] = beach
+
+
+# Its squares are drawn once by the graphics card and then read back. Only a picture that was really drawn counts, whoever asked for it: a window, a
+# capture or somebody's browser.
+func _settle() -> void:
+	relief.update()
+	if not relief.settling(): RenderingServer.frame_post_draw.disconnect(_settle)
+
+
+func lit(_sun: float) -> void:
+	beach.set_shader_parameter("sun", _main.rig.sun_direction)
+
+
+## Stripes at the crossings that the map names, as pieces laid a centimetre over the road.
 func laid() -> void:
 	var plan = JSON.parse_string(FileAccess.get_file_as_string(DATA + "set.json"))
 	if not plan is Dictionary: return
@@ -54,9 +73,6 @@ func laid() -> void:
 		var pose := Transform3D(Basis(Vector3.UP, row[2]), Vector3(row[0], 0.012, row[1]))
 		for k in many: stripes.append([pose * Transform3D(Basis(), Vector3(0, 0, (k - (many - 1) * 0.5) * step)), how.depth, how.stripe])
 	pieces(stripes, "zebra")
-	var mended := []
-	for row in plan.get("mended", []): mended.append([Transform3D(Basis(Vector3.UP, row[2]), Vector3(row[0], 0.006, row[1])), row[3], row[4]])
-	pieces(mended, "mended")
 
 
 func pieces(rows: Array, finish: String) -> void:
@@ -88,14 +104,21 @@ func pieces(rows: Array, finish: String) -> void:
 
 
 ## The town's plan for where its sections are not loaded, and the fields and villages of the delta beyond the map.
-func around(main, maps: Dictionary) -> void:
+func around(main, finish: Node3D) -> void:
 	var look := ShaderMaterial.new()
 	look.shader = preload("delta.gdshader")
-	for key in maps: look.set_shader_parameter(key, maps[key])
+	for pair in [["land", "land"], ["near_", "near"]]: look.set_shader_parameter(pair[0], Paving.map(FINISH + pair[1] + ".bin"))
+	var town: Array = finish.book.maps.town
+	look.set_shader_parameter("town", Vector4(town[0], town[1], town[2], town[3]))
 	var tones := PackedVector3Array()
-	for name in surfaces.rows: tones.append((Paving.linear(surfaces.rows[name].low) + Paving.linear(surfaces.rows[name].high)) * 0.5)
+	var rows: Dictionary = finish.how.ground.rows
+	for name in rows: tones.append((Paving.linear(rows[name].low) + Paving.linear(rows[name].high)) * 0.5)
 	while tones.size() < 16: tones.append(Vector3.ONE * 0.2)
 	look.set_shader_parameter("tones", tones)
+	# Which row stands for a finish of the town's plan: nothing, road, pavement, path, kerb, plain ground, grass, wood, sand, water, house.
+	var row_of := PackedInt32Array()
+	for name in ["grass", "road", "pavement", "path", "kerb", "yard", "grass", "leaves", "sand", "grass", "concrete"]: row_of.append(rows.keys().find(name))
+	look.set_shader_parameter("row_of", row_of)
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(40000, 40000)
 	plane.subdivide_width = 40
@@ -127,9 +150,7 @@ func around(main, maps: Dictionary) -> void:
 
 
 func step(_dt: float, eye: Vector3) -> void:
-	if _wet != _main.wet.amount:
-		_wet = _main.wet.amount
-		paving.weather(_wet)
+	beach.set_shader_parameter("wet", _main.wet.amount)
 	_rim.position = Vector3(eye.x, eye.y * 0.5, eye.z)
 	_rim.scale.y = maxf(eye.y, 0.1)
 

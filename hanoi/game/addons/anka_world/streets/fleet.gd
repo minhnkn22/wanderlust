@@ -10,7 +10,7 @@ extends Node3D
 ##       fleet.show_at(dt, camera, {"daylight": rig.day, "rain": rain})
 ##
 ## A vehicle whose kind has no `model`, such as a tram, is not drawn here. `plate` in a model is the picture on its number plates,
-## and `plates` are several, of which each car gets one: see `plates()`.
+## and `plates` are several, of which each car gets one: see `plates()`. `shows` are the signs of a bus, as in car.gd.
 ##
 ## In a street with more than some thirty of them set `near` before setup: past it, all cars of a folder with a far.glb.bin are one draw.
 ##
@@ -23,7 +23,7 @@ const Car := preload("../vehicles/car.gd")
 const Distant := preload("../vehicles/distant.gd")
 const Lights := preload("../vehicles/lights.gd")
 const Traffic := preload("traffic.gd")
-const NOT_KIND := ["folder", "paints", "plate", "plates", "plate_size", "front", "fronts", "front_size", "size", "riders"]
+const NOT_KIND := ["folder", "paints", "plate", "plates", "plate_size", "front", "fronts", "front_size", "size", "riders", "shows"]
 # Where the hips are in the pose of people/crowd.gd.
 const HIP := Vector3(0, 0.90, 0.17)
 const HIP_BEHIND := Vector3(0, 0.95, 0.62)
@@ -119,7 +119,8 @@ static func beside(own: String) -> Array:
 		var sheet: Dictionary = Car.sheet_of(row.folder)
 		row.paints = paints_of(sheet)
 		row.share = sheet.get("share", 1.0)
-	return out
+	# A share of 0 is what only its place can send out, such as a bus on its round.
+	return out.filter(func(row): return row.share > 0.0 or row.folder == own)
 
 
 static func paints_of(sheet: Dictionary) -> Array:
@@ -272,6 +273,7 @@ func _car(id, model: int) -> Car:
 		var own = _plate(id, row.plates)
 		with.plate = own
 		if row.get("fronts"): with.merge({"front": row.fronts[row.plates.find(own)], "front_size": row.front_size})
+	if row.has("shows"): with.shows = row.shows
 	if row.has("driver"): with.driver = row.driver
 	elif drivers: with.driver = drivers[hash([id, "who"]) % drivers.size()]
 	var car := Car.new()
@@ -415,9 +417,10 @@ func _put_far(row: Dictionary, model: Dictionary, sheet: Dictionary, at: Transfo
 	var own = _plate(row.id, model.plates)
 	for spot in sheet.get("plates", []):
 		var ahead: bool = spot.get("front", false)
-		var picture = model.fronts[model.plates.find(own)] if ahead and model.get("fronts") else own
+		var long: bool = model.get("fronts") and Car.takes_front(spot, model.get("front_size"))
+		var picture = model.fronts[model.plates.find(own)] if long else own
 		var there := Transform3D(Basis.from_euler(Vector3(spot.get("tilt", 0.0), PI if ahead else 0.0, 0)), Vector3(spot.center[0], spot.center[1], spot.center[2]) * size)
-		distant.sign_(at * there.translated_local(Vector3(0, 0, 0.012)), model.front_size if ahead and model.get("fronts") else model.plate_size, picture)
+		distant.sign_(at * there.translated_local(Vector3(0, 0, 0.012)), model.front_size if long else model.plate_size, picture)
 
 
 # Two wheels lean into a bend by as much as the bend pushes.

@@ -1,7 +1,7 @@
 """Which building of Ocean Park has which front: python3 tools/fronts.py, from hanoi/, after tools/town.sh
 
-Reads the town, the names and quarters of the map and game/data/fronts.json (what each style is made of), and writes
-game/data/fronts/ through Atum World's tools/fronts. Python needs numpy, shapely and mapbox_earcut.
+Reads the town and the names and quarters of the map. What each style is made of says game/data/fronts.json. tools/dress.py takes the choice from
+here and has it built. Alone, this only counts. Python needs numpy and shapely.
 """
 import json
 import os
@@ -14,10 +14,10 @@ import shapely
 HERE = Path(__file__).resolve().parent.parent
 # While the fronts are developed in Atum World itself, FRONTS_FROM may name its checkout.
 sys.path.insert(0, os.environ.get("FRONTS_FROM", str(HERE / "atum")))
-from tools.fronts.bake import bake, outlines
+from tools.fronts.bake import outlines
 from tools.streets.town import Map
 
-TOWN, MAP, OUT = HERE / "game/data/town", HERE / "sources/ocean-park", HERE / "game/data/fronts"
+TOWN, MAP = HERE / "game/data/town", HERE / "sources/ocean-park"
 # research/buildings.json: names in the map, and what was published about each cluster.
 NAMED = [("Sapphire S1", "sapphire"), ("Sapphire S2", "sapphire"), ("S2.", "sapphire"), ("Zenpark", "zenpark"), ("The Pavilion", "pavilion"),
          ("Masteri Waterfront", "masteri"), ("The Zurich", "zurich"), ("The Beverly", "beverly"), ("The London", "london"), ("The Paris", "paris"),
@@ -107,24 +107,14 @@ def choose():
                 if high < 100: return dict(ring=ring, high=high, style="techno foot")
                 if high == 211 and 200 < area < 290 and min(x for x, _ in ring) > -607: return dict(ring=ring, high=159.0, style="techno bar")      # the lit shaft between the two towers
                 return dict(ring=ring, high=round(154 + (high - 196) * (row["height"] - 154) / 30, 1), style=None if high == 226 else "techno low")
-            # Sheets of fins with strips of light rise from both ends of each front to the middle of the V, and along the avenue: lightaz.com, from the avenue and from the air.
-            fins = lambda a, b, left, right: dict(zip(("from", "to", "high"), (a, b, [left, right])), low=row["foot"] + 7.9, out=0.7, step=1.45, kind="techno fin", palette="techno foot")
-            screens = [fins([-591.7, 660.9], [-559.6, 608.4], 8.5, 25), fins([-654.3, 589.8], [-620.1, 612.1], 8.5, 25), fins([-605.7, 622.9], [-618.8, 644.4], 25, 14), fins([-618.8, 644.4], [-591.7, 660.9], 14, 8.5)]
-            chosen[name] = {"style": "techno", "parts": [step(ring, high, area) for ring, high, _, area in some], "screens": screens}
+            # The sheets of fins before it are in game/data/landmarks.json.
+            chosen[name] = {"style": "techno", "parts": [step(ring, high, area) for ring, high, _, area in some]}
         elif (chosen[name] if isinstance(chosen[name], str) else chosen[name]["style"]) == "vinuni":
-            # Storeys are counted in the map, 4.5 m each: the square tower of 13 came out 61 m high and the neck of 16 as 75. A mast of 1 m² ends at 108 m, which the press gives as well.
-            chosen[name] = {"style": "vinuni", "parts": [dict(ring=ring, high=high or floors * 4.5, style="mast" if area < 3 else "vinuni tower" if floors and floors > 5 else None) for ring, high, floors, area in some]}
-    # The map counts the mushroom roof over the mall's entrance as building. On Newone - VinBus 01 it is open below, and Newone's VF 9 pictures were taken there.
-    for row, r in found:
-        if row["name"] == "Vincom Mega Mall Ocean Park":
-            left = r["shape"].difference(shapely.Polygon([(1182, 84), (1203.5, 101), (1210.5, 88.6), (1193, 74.4)]).buffer(0.8, join_style="mitre"))
-            left = max(getattr(left, "geoms", [left]), key=lambda g: g.area)
-            chosen[row["id"]] = {"style": "mall", "parts": [dict(ring=[list(q) for q in left.simplify(0.3).exterior.coords[:-1]], high=row["height"])]}
+            # Storeys are counted in the map, 4.5 m each: the square tower of 13 came out 61 m high and the neck of 16 as 75. The mast of 1 m² up to 108 m, which the press gives as well, is in game/data/landmarks.json.
+            chosen[name] = {"style": "vinuni", "parts": [dict(ring=ring, high=80.0 if area < 3 else high or floors * 4.5, style="mast" if area < 3 else "vinuni tower" if floors and floors > 5 else None) for ring, high, floors, area in some]}
     count["drawn lower"] = lowered
     return chosen, count
 
 
 if __name__ == "__main__":
-    chosen, count = choose()
-    print(dict(count))
-    print(json.dumps(bake(TOWN, json.loads((HERE / "game/data/fronts.json").read_text()), chosen, OUT), ensure_ascii=False))
+    print(dict(choose()[1]))

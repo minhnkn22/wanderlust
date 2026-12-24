@@ -23,6 +23,7 @@ const Mirrors := preload("mirrors.gd")
 const GlassRain := preload("glass_rain.gd")
 const Surroundings := preload("surroundings.gd")
 const Wipers := preload("wipers.gd")
+const GroundShade := preload("ground_shade.gdshader")
 const SHADOWLESS := GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 var body := Bodywork.new()
@@ -49,6 +50,8 @@ var stand := 0.0
 var axle := 2.8
 ## Whoever drives a car of the traffic, a people/seated.gd, or null.
 var driver: Seated
+## The dark that it leaves on the road in any weather. It lies on the ground and does not ride the springs.
+var under: MeshInstance3D
 var _model: Node3D
 var _time := 0.0
 var _spin := {}
@@ -65,6 +68,7 @@ static var _lock := Mutex.new()
 ## `with`: `inside` for the player's own, `pigment` for its paint, or `paint` with pigment, metal and flake as in a sheet, and `also` {finish: pigment, or "same" for the paint's own}, `front` and `front_size` where the front plate is
 ## another one, `plates` true or false with `plate` a picture and `plate_size` its metres if not those of the sheet, `kerb` -1 where people
 ## drive on the left, `throws` false for cars whose lamps need not light the road, `probe` false to mirror only the sky,
+## `shows` {"route": picture, "number": picture} for the displays that a bus's sheet lists, lit by themselves if `glows`,
 ## `driver` a folder of somebody who sits at the wheel. A sheet that does not say where the eyes are stays a car with dark glass and nobody in it. Opened again it is another car.
 func open(folder: String, with := {}) -> void:
 	_clear()
@@ -99,17 +103,50 @@ func open(folder: String, with := {}) -> void:
 	body.setup(_model, sheet)
 	if with.get("plate") and with.get("plates", true):
 		for row in sheet.get("plates", []):
-			var ahead: bool = row.get("front", false) and with.get("front") != null
+			var ahead: bool = with.get("front") != null and takes_front(row, with.get("front_size"))
 			var size = with.get("front_size" if ahead else "plate_size")
 			if size: row = row.merged({"size": [size.x, size.y]}, true)
 			_model.add_child(plate(row, with.front if ahead else with.plate))
+	for row in sheet.get("displays", []):
+		if with.get("shows", {}).get(row.show): _model.add_child(display(row, with.shows[row.show]))
 	if driven: _drive(with.driver, Cabin.vector(eyes), with.get("kerb", 1))
 	Surroundings.adopt(_model)
 	axle = axles(sheet)
+	_shade_ground()
 	lights = Lights.new()
 	add_child(lights)
 	lights.setup(sheet.get("lights", {"beam": {"at": [0, 0.62, -axle * 0.5 - 0.9], "reach": 26.0, "low": 0.21}}), with.get("kerb", 1), with.get("throws", true))
 	if inside: _furnish(folder, with)
+
+
+func _shade_ground() -> void:
+	var two := not _fork().is_empty()
+	var reach := ends(sheet)
+	var wide: float = sheet.size[1] * 0.5 - (0.12 if two else 0.05)
+	var look := ShaderMaterial.new()
+	look.shader = GroundShade
+	# After the road and before the car's own glass, which would come first by its distance.
+	look.render_priority = -100
+	look.set_shader_parameter("half_size", Vector2(wide, (reach.x + reach.y) * 0.5 - 0.08))
+	look.set_shader_parameter("middle", (reach.y - reach.x) * 0.5)
+	look.set_shader_parameter("left", 0.45 if two else 0.16)
+	var stands := []
+	var track := 0.0
+	for part in sheet.parts.values():
+		if part.role != "wheel": continue
+		stands.append(part.pivot[2])
+		track = maxf(track, absf(part.pivot[0]))
+	look.set_shader_parameter("track", track)
+	if stands: look.set_shader_parameter("axles", Vector2(stands.min(), stands.max()))
+	under = MeshInstance3D.new()
+	under.name = "under"
+	under.mesh = PlaneMesh.new()
+	under.mesh.size = Vector2(wide * 2.0 + 0.7, reach.x + reach.y + 0.7)
+	under.mesh.center_offset = Vector3(0, 0.02, (reach.y - reach.x) * 0.5)
+	under.material_override = look
+	under.cast_shadow = SHADOWLESS
+	under.visibility_range_end = 80.0
+	add_child(under)
 
 
 # Their eyes are where the sheet says, on the side that the country drives from. An empty seat stands beside them.
@@ -121,6 +158,11 @@ func _drive(folder: String, eyes: Vector3, kerb: int) -> void:
 	var seats := [Seated.chair(folder), Seated.chair(folder)]
 	for i in 2:
 		if not seats[i]: continue
+		# A bus has its own.
+		if i >= int(sheet.get("chairs", 2)):
+			seats[i].free()
+			seats[i] = null
+			continue
 		seats[i].position = Vector3(eyes.x * (1 - 2 * i), eyes.y, eyes.z)
 	for node in [driver] + seats:
 		if not node: continue
@@ -134,11 +176,12 @@ func _drive(folder: String, eyes: Vector3, kerb: int) -> void:
 
 func _clear() -> void:
 	driver = null
-	for node in [_model, lights, mirrors, probe, screen]:
+	for node in [_model, lights, mirrors, probe, screen, under]:
 		if node:
 			remove_child(node)
 			node.queue_free()
 	_model = null
+	under = null
 	lights = null
 	mirrors = null
 	probe = null
@@ -174,6 +217,8 @@ func _furnish(folder: String, with: Dictionary) -> void:
 		_model.add_child(glass)
 		glass.setup(body, plan.windscreen, plan.rain)
 		Surroundings.adopt(glass)
+		# The body may carry wipers at rest, for a car seen from outside. Here moving ones take their place.
+		for node in body.parts.get("wiper", []): node.visible = false
 	if plan.has("display"):
 		screen = SubViewport.new()
 		screen.size = Vector2i(768, roundi(768 * plan.display.size[1] / plan.display.size[0]))
@@ -295,6 +340,12 @@ static func _part(first: PackedScene) -> Node3D:
 	return out
 
 
+## Whether the plate for the front goes here: ahead, and also behind where the holder has just its shape, as on cars with a long plate at both ends.
+static func takes_front(row: Dictionary, size) -> bool:
+	if row.get("short", false): return false     # a bus wears the short one at both ends
+	return row.get("front", false) or (size != null and row.has("size") and absf(row.size[0] - size.x) < 0.02 and absf(row.size[1] - size.y) < 0.02)
+
+
 ## A pressed sheet with the place's own picture on it, a Texture2D or an Image. Hundreds of plates would fill the memory of a small graphics card, so
 ## Fleet.plates() keeps images, and only cars that are drawn whole have theirs there.
 static func plate(row: Dictionary, picture) -> MeshInstance3D:
@@ -321,6 +372,39 @@ static func plate(row: Dictionary, picture) -> MeshInstance3D:
 	node.add_child(front)
 	node.position = Vector3(row.center[0], row.center[1], row.center[2])
 	node.rotation = Vector3(row.get("tilt", 0.0), PI if row.get("front", false) else 0.0, 0)
+	return node
+
+
+## A sign on the skin of a bus: {"show", "side": front, rear, left or right, "center", "size", "tilt" as on plates, "bow": how far its ends lie behind
+## its middle, "glows"}. What is clear in the picture stays clear.
+static func display(row: Dictionary, picture) -> MeshInstance3D:
+	# Dots and letters fall apart some way off without smaller copies of the picture.
+	var fine: Image = picture.duplicate() if picture is Image else picture.get_image()
+	if not fine.has_mipmaps(): fine.generate_mipmaps()
+	var strip := SurfaceTool.new()
+	strip.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var bow: float = row.get("bow", 0.0)
+	var steps := 12 if bow else 1
+	for i in steps + 1:
+		var t := float(i) / steps
+		for up in [1.0, 0.0]:
+			strip.set_uv(Vector2(t, 1.0 - up))
+			strip.set_normal(Vector3(4.0 * bow * (2.0 * t - 1.0) / row.size[0], 0, 1).normalized())
+			strip.add_vertex(Vector3((t - 0.5) * row.size[0], (up - 0.5) * row.size[1], -bow * (2.0 * t - 1.0) ** 2))
+	for i in steps:
+		for k in [0, 2, 1, 1, 2, 3]: strip.add_index(2 * i + k)
+	var node := MeshInstance3D.new()
+	node.name = "display"
+	node.mesh = strip.commit()
+	var ink := StandardMaterial3D.new()
+	ink.albedo_texture = ImageTexture.create_from_image(fine)
+	ink.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	ink.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ink.roughness = 0.4
+	if row.get("glows", false): ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	node.material_override = ink
+	node.position = Vector3(row.center[0], row.center[1], row.center[2])
+	node.rotation = Vector3(row.get("tilt", 0.0), {"front": PI, "rear": 0.0, "right": PI / 2, "left": -PI / 2}[row.side], 0)
 	return node
 
 
@@ -353,6 +437,8 @@ func _place(dt: float) -> void:
 	# Two wheels are leant by whoever moves them. Only four roll outwards on their springs.
 	if fork: springs.roll = 0.0
 	_model.transform = springs.body()
+	# What leans on two wheels leans over its shade, which stays flat on the road.
+	if under: under.rotation.z = -asin(clampf(global_basis.x.normalized().y, -1.0, 1.0)) if fork and is_inside_tree() else 0.0
 	# The body rides its springs, and the wheels stay on the ground.
 	var planted := _model.transform.affine_inverse()
 	var tangent := tan(wheel_angle)
@@ -445,7 +531,11 @@ func light(rig, ground := Vector3.ONE * 0.2) -> void:
 	if not cabin: return
 	var toward: Vector3 = global_basis.inverse() * rig.sun.global_basis.z
 	cabin.daylight(rig.sky_light(), rig.sun_light(), toward, rig.sun.visible, ground)
-	cabin.adapt(2.0 if _sat else 1.0, 0.35 if _sat else 0.0)
+	var town: Color = rig.environment.ambient_light_color.srgb_to_linear() * rig.environment.ambient_light_energy * (1.0 - rig.environment.ambient_light_sky_contribution) * (1.0 - rig.day)
+	# The rig's light by night is that of the open sky. Lit windows, signs and other cars stand level with the panes and add most of what reaches a seat (estimated).
+	cabin.nightlight(Vector3(town.r, town.g, town.b) * 5.0)
+	# In photographs from the driver's seat the lower half is about half as light as the top of the dashboard, not a quarter.
+	cabin.adapt(2.6 if _sat else 1.0, 0.6 if _sat else 0.0)
 
 
 ## What whoever drives sees, in the car's own space: the head turns by `yaw` and `pitch`, leans round to look back between the
