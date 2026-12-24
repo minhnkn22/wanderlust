@@ -100,7 +100,8 @@ Local to the browser game: it is a page, and the native game has no phone build.
 [Hanoi](hanoi/STATE.md) stands on Atum World a166fc2, with its classical fronts, lit nights, parked cars and shadows cast by light copies. All six checks pass.
 
 - The mall: road, slabs, folds and yellow fins stand where two photographs put them. The white shophouses have grooves, lattice, iron rails and shops. Hải Âu and San Hô wear the same bay, for lack of a photograph: a guess.
-- Shadows fell from 8.7 to 2.3 million triangles at the lagoon and from 13.0 to 4.8 under the Sapphire towers, counted on the engine's own copy of the place.
+- Shadows draw fewer triangles, but mostly for a wrong reason: vehicles beyond 90 m throw none any more. An earlier version of this line called that a saving. With their shadows out to 400 m the views need 8.0 million at the lagoon, 8.6 under the Sapphire
+  towers and 5.0 in Hải Âu; as it stands now 2.1, 4.7 and 0.7. Plain hulls that throw the shadows of distant vehicles are being built in Atum World.
 - By the engine's counters the place holds about 2.3 GB, 1.8 of it on the card at 1280 by 720. Not measured on a Mac yet.
 - Still short of the photographs: cars and people on the forecourt, reflections in the lake, the trees at TechnoPark.
 
