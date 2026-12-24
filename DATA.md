@@ -722,7 +722,7 @@ Every sound in the native game, apart from the music, is a real recording. The r
 | Car door closing | [car door close.wav](https://freesound.org/s/173009/) | ninebilly |
 | Gulls | [110713_01 seagulls (8).wav](https://freesound.org/s/174888/) | toiletrolltube |
 | Gulls | [110728_01 (2) seagull.wav](https://freesound.org/s/174903/) | toiletrolltube |
-| Wind | [living room window 7 - 3.2.11.wav](https://freesound.org/s/182912/) | toiletrolltube |
+| Wind | [Windy Canyon.wav](https://freesound.org/s/135447/) | ciccarelli |
 | Crickets | [Crickets.wav](https://freesound.org/s/220281/) | michaeljblake |
 | Passing cars | [MERCEDES passing medium speed.wav](https://freesound.org/s/241721/) | addiofbaddi |
 | Charging plug | [12 V cap open.wav](https://freesound.org/s/244409/) | 961_Studios |

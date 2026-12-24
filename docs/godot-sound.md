@@ -18,6 +18,11 @@ GODOT=/path/to/godot python3 ../atum-world/tools/sound_bank.py \
   godot/sound/recipe.json <folder for the recordings> godot/sound
 ```
 
+The wind was recorded in a canyon. Until 24 December 2026 it came from a living
+room's window, whose whistle and chirp came back every five seconds. Look at a
+spectrogram of the whole mix after changing a loop: `AudioEffectRecord` on the
+master bus, 20 seconds.
+
 The build stops when the pack does not match the recipe or when `DATA.md`
 does not credit a recording. Freesound and similar sites refuse automated
 downloads, so do not script them. FSD50K is published for reuse.
