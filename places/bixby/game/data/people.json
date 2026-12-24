@@ -1,0 +1,8 @@
+[
+ {"at": [-43.51, -150.23], "yaw": -2.4222, "who": "f17", "habits": {"stand": 2, "look": 2, "look2": 1, "picture": 2}},
+ {"at": [-36.37, -149.47], "yaw": 2.0564, "who": "f08", "habits": {"talk": 3, "listen": 2, "look": 1}},
+ {"at": [-37.66, -148.75], "yaw": -1.0837, "who": "m04", "habits": {"talk": 2, "listen": 3, "look2": 1}},
+ {"at": [-24.71, -141.57], "yaw": -2.4841, "who": "m16", "habits": {"stand": 2, "look": 1, "picture": 3}},
+ {"at": [-22.71, -140.67], "yaw": -1.2973, "who": "f12", "habits": {"stand": 1, "look": 2, "listen": 3, "talk": 1}},
+ {"at": [-21.04, -141.67], "yaw": 2.0189, "who": "m06", "habits": {"talk": 3, "listen": 1, "look": 1}}
+]
