@@ -1,7 +1,7 @@
 # Wanderlust development log
 ## Malibu's highway at its true width · 25 December 2026
 
-Branch feat/true-width. The road through Malibu had been half as wide as it is, 12.6 m and not 25, since the browser game drew it so and nobody had laid a photograph over it. [Now it is measured](docs/godot-highway.md): two lanes each way, one between them to turn from, 341 parked cars where a photograph of 2010 shows them, and the lines, arrows and crossings of the real road. The guard rail along the sea, which is not there in reality, is gone. [Evidence](records/runs/engines/highway/README.md).
+Branch feat/true-width, the engine's half landed as its #53. The road through Malibu had been half as wide as it is, 12.6 m and not 25, since the browser game drew it so and nobody had laid a photograph over it. [Now it is measured](docs/godot-highway.md): two lanes each way, one between them to turn from, 341 parked cars where a photograph of 2010 shows them, and the lines, arrows and crossings of the real road. The guard rail along the sea, which is not there in reality, is gone. [Evidence](records/runs/engines/highway/README.md).
 
 Reused: Atum World's ruler along a road, its parked cars and light copies. New there: a finder of cars parked along a kerb, and hundreds of them at the cost of the near ones. Left here: `godot/highway.mjs`, which widens a road that the browser game had baked, since no other game has one.
 
