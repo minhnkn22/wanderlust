@@ -6,7 +6,7 @@ A place on [Atum World](https://github.com/anka-ventures-labs/atum-world). Needs
 $GODOT --path game        # W A S D to walk, mouse to look, H for all keys, Escape lets the mouse go
 ```
 
-You begin beside the car, north of Bixby Creek Bridge in Big Sur. F gets in, and G lets it drive south by itself, over the bridge, across the Little Sur River, past Point Sur, through the redwoods of Big Sur, with ferns and needles below them, and past Nepenthe out onto the high coast, some 32 km without a stop. Rocky Creek Bridge, the smaller sister of
+You begin beside the car, north of Bixby Creek Bridge in Big Sur. F gets in, and G lets it drive south by itself, over the bridge, across the Little Sur River, past Point Sur, through the redwoods of Big Sur, with ferns and needles below them, past Nepenthe and along the high coast below Partington Ridge, some 37 km without a stop. Rocky Creek Bridge, the smaller sister of
 the same year, lies some 900 m to the north.
 
 ## A road of stretches
@@ -34,8 +34,8 @@ A stretch is 32 to 87 MB of game data, so not all 101 can lie in Git. The first 
 ```sh
 export ATUM_STORE="$HOME/My Drive/Wanderlust/road"                       # wherever the store is. Never write it into store.json
 python3 atum/tools/play/store.py get store.json                          # what is missing here, or name one: get store.json molera
-python3 atum/tools/play/store.py put store.json partington game/data/stretches/partington --leave houses     # after a stretch was built, and the same with its map:
-python3 atum/tools/play/store.py put store.json partington_map sources/stretches/partington/map/map.osm
+python3 atum/tools/play/store.py put store.json mcway game/data/stretches/mcway --leave houses     # after a stretch was built, and the same with its map:
+python3 atum/tools/play/store.py put store.json mcway_map sources/stretches/mcway/map/map.osm
 ```
 
 `"summers": 2` in `sources/road/onward.json` reads the yellow line out of two summers. Both stretches at a line need the same, or they meet with a kink. `each` still gives Little Sur and Point Sur one, as they were built: after `onward` put their plans back with `git checkout sources/stretches/little_sur sources/stretches/point_sur`, or build them again.

@@ -1,0 +1,77 @@
+{
+ "high": "../../../build/partington/growth.npz",
+ "colour": "../../../game/data/stretches/partington/ground.webp",
+ "area": {
+  "at": [
+   -2688,
+   -3200
+  ]
+ },
+ "pixel": 1,
+ "map": "map",
+ "water": 0.9,
+ "about": "Trees and scrub where the laser found them: tools/landscape/growth.py. Which kind stands where is a guess from height, distance to the sea and tone",
+ "free": {
+  "primary": 5.5,
+  "unclassified": 3.8,
+  "residential": 3.0,
+  "track": 2.0,
+  "path": 1.0,
+  "service": 2.5
+ },
+ "trees": [
+  {
+   "kind": "tall_redwood",
+   "over": 30,
+   "lifted": true,
+   "litter": [
+    0.53,
+    0.4,
+    0.27
+   ]
+  },
+  {
+   "kind": "redwood",
+   "over": 17,
+   "litter": [
+    0.53,
+    0.4,
+    0.27
+   ]
+  },
+  {
+   "kind": "cypress",
+   "shore": 450,
+   "dark": 0.45
+  },
+  {
+   "kind": "alder",
+   "litter": [
+    0.4,
+    0.36,
+    0.32
+   ]
+  }
+ ],
+ "scrub": [
+  {
+   "kind": "coyote"
+  },
+  {
+   "kind": "sage"
+  }
+ ],
+ "under": {
+  "kinds": [
+   "fern"
+  ],
+  "share": 0.4,
+  "high": [
+   0.45,
+   0.95
+  ]
+ },
+ "bridges": 16,
+ "fill": 0.5,
+ "lush": 0.3
+}

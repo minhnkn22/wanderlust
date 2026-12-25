@@ -1,0 +1,99 @@
+{
+ "made": "atum-world tools/streets/crossings",
+ "about": "Over Torre Canyon, 1955: number 44 0046 of the National Bridge Inventory, public domain, which gives a box of beams in 5 spans up to 33.7 m, 122.6 m long, 8.5 m between kerbs and 10.3 m to its edges. Place and height from the laser survey. Reckoned: beams as deep as their span asks for, the longest span over the lowest ground, columns, a pierced railing of its time",
+ "way": "way/121807472",
+ "zero": [
+  -594.72,
+  -1072.17
+ ],
+ "towards": [
+  -638.34,
+  -1168.94
+ ],
+ "ends": [
+  0,
+  107.45
+ ],
+ "half": 3.66,
+ "kerb": 4.25,
+ "deck": {
+  "edge": 5.15,
+  "slab": 0.2,
+  "beams": [
+   0,
+   6.39,
+   1.53
+  ],
+  "row": 1
+ },
+ "rail": {
+  "in": 4.81,
+  "out": 5.11,
+  "high": 0.95,
+  "foot": 0.25,
+  "cap": 0.2,
+  "pitch": 0.5,
+  "open": 0.26,
+  "posts": [
+   0.2,
+   3.17,
+   6.15,
+   9.12,
+   12.09,
+   15.07,
+   18.04,
+   21.02,
+   23.99,
+   26.96,
+   29.94,
+   32.91,
+   35.88,
+   38.86,
+   41.83,
+   44.8,
+   47.78,
+   50.75,
+   53.72,
+   56.7,
+   59.67,
+   62.65,
+   65.62,
+   68.59,
+   71.57,
+   74.54,
+   77.51,
+   80.49,
+   83.46,
+   86.43,
+   89.41,
+   92.38,
+   95.36,
+   98.33,
+   101.3,
+   104.28,
+   107.25
+  ]
+ },
+ "bents": [
+  16.18,
+  32.36,
+  66.06,
+  86.76
+ ],
+ "column": {
+  "at": 2.78,
+  "along": 0.7,
+  "across": 0.9,
+  "tie": 99
+ },
+ "abutments": [
+  [
+   -3,
+   0.3
+  ],
+  [
+   107.15,
+   110.45
+  ]
+ ]
+}

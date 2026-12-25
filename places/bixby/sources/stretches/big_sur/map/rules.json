@@ -2,6 +2,7 @@
  "about": "California. Lanes of 12 ft. Yellow in the middle, white at the edges: California MUTCD 2014 rev 8, 3A.06 and 3B.01, lines of 6 in, double ones 3 in apart",
  "side": "right",
  "country": true,
+ "concrete_roads": true,
  "guess_pavements": false,
  "widths": {
   "primary": 3.66,
