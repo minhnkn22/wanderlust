@@ -79,7 +79,8 @@
    "erase": {
     "primary": 10
    },
-   "bridges": 15
+   "bridges": 15,
+   "shade": 0.04
   },
   "growing": {
    "about": "Trees and scrub where the laser found them: tools/landscape/growth.py. Which kind stands where is a guess from height, distance to the sea and tone",
@@ -152,6 +153,15 @@
     1,
     0.35
    ]
+  },
+  "summers": 2
+ },
+ "each": {
+  "little_sur": {
+   "summers": 1
+  },
+  "point_sur": {
+   "summers": 1
   }
  }
 }

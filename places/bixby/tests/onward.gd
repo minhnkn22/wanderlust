@@ -45,13 +45,23 @@ func run() -> void:
 	var there := []
 	for one in road.list: there.append(one.id)
 	check(there.size() > 1, "There is a second stretch")
+	# A place whose store was not asked has fewer, and would pass by driving less far.
+	if OS.get_cmdline_user_args().has("far") or OS.get_cmdline_user_args().has("saved"):
+		var all: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/road.json")).map(func(one): return one.id)
+		check(there == all, "Not all of the road is here, only %s. The README says how the store gives the rest" % [there])
 	if OS.get_cmdline_user_args().has("saved"):
 		await goes_on(there[-1])
 		return
 	# Southwards over every line there is, and back over the first. With `far` those from the third stretch on, or all of it takes minutes.
+	# `far 0/2` and `far 1/2` share them, every second one each, so that a longer road needs more parts and not more patience.
 	var far := OS.get_cmdline_user_args().has("far")
 	var ways := [] if far else [[0, 1], [1, -1]]
-	for k in range(2 if far else 1, there.size() - 1 if far else mini(there.size() - 1, 2)): ways.append([k, 1])
+	var part := PackedStringArray(["0", "1"])
+	for word in OS.get_cmdline_user_args(): if "/" in word: part = word.split("/")
+	for k in range(2 if far else 1, there.size() - 1 if far else mini(there.size() - 1, 2)):
+		if k % int(part[1]) == int(part[0]): ways.append([k, 1])
+	if far: check(not ways.is_empty(), "This part has no line")
+	if far: print("lines from ", ways.map(func(w): return there[w[0]]))
 	for way in ways:
 		var go := ["south" if way[1] > 0 else "north", there[way[0] + way[1]], way[1]]
 		if road.here.id != there[way[0]]:
@@ -169,9 +179,10 @@ func goes_on(last: String) -> void:
 	var wild := Vector3.INF
 	for r in range(300, 1200, 100):
 		for turn in 16:
+			if wild.is_finite(): break
 			var p: Vector3 = stood + Vector3(cos(turn * TAU / 16), 0, sin(turn * TAU / 16)) * r
 			var on: Vector3 = scene.road.here.town.footing.standing(p) if scene.road.here.own.grow(-50).has_point(Vector2(p.x, p.z)) else Vector3.INF
-			if not wild.is_finite() and on.is_finite() and lane_at(scene.road.here.net, on).away > 200.0: wild = on
+			if on.is_finite() and lane_at(scene.road.here.net, on).away > 200.0: wild = on
 	check(wild.is_finite(), "Nowhere is far from a road")
 	scene.walker.place(wild)
 	check(scene.keep.write("auto", scene.snapshot()), "It is saved")

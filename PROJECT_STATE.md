@@ -22,12 +22,14 @@ Next: people who walk along the water, once Atum World's #24 is there, their voi
 
 ## The road from Bixby Creek to Malibu · 25 December 2026
 
-Highway 1 goes on south from Bixby Creek past Point Sur, through Andrew Molera State Park and between the redwoods of Big Sur to the canyon behind Pfeiffer Canyon Bridge. That is 26 km, driven without a stop, by hand or by the car itself. The owner asked for the road between the two places. It is 476 km, cut into some 100 [stretches](places/bixby/README.md#a-road-of-stretches), and
-five of them are there. All after the first were made by tools. What cuts, builds and plays such a road is in Atum World's `onward`. [Where it stands and what is missing](places/bixby/STATE.md).
+Highway 1 goes on south from Bixby Creek past Point Sur, through Andrew Molera State Park and between the redwoods of Big Sur and past Nepenthe to the high coast south of it. That is 32 km, driven without a stop, by hand or by the car itself. The owner asked for the road between the two places. It is 476 km, cut into some 100 [stretches](places/bixby/README.md#a-road-of-stretches), and
+six of them are there. All after the first were made by tools. What cuts, builds and plays such a road is in Atum World's `onward`. [Where it stands and what is missing](places/bixby/STATE.md).
 
 The game data of the first three lie in this repository, those from Molera on in the owner's Google Drive, listed with their hashes in `places/bixby/store.json`. All of it would be some 5 to 7 GB. Without the store the game runs and the road ends at Molera.
 
 Needles, leaves and ferns lie below its trees, and a saved game begins in its own stretch without building the ones before (branch feat/quick-start, the engine's half is its #57).
+
+Nepenthe is the sixth stretch (branch feat/nepenthe, the engine's half is its #61). With it the road is read out of two summers of photographs, and Molera and Big Sur were built again that way: the bridge over the Big Sur River had stood up to 7 m beside its place.
 
 Next: stretch after stretch.
 
