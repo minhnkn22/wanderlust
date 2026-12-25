@@ -1,0 +1,150 @@
+{
+ "map": "map",
+ "town": "../../../game/data/stretches/point_sur/town",
+ "surveys": [
+  "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_FEMA_Z4_B1_2018",
+  "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_FEMA_Z4_B2_2018",
+  "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/USGS_LPC_CA_WestCoastElNinoUTM10_2016_LAS_2017"
+ ],
+ "points": "../../../build/point_sur/houses.npz",
+ "photo": {
+  "file": "../../../build/point_sur/aerial_fine.png",
+  "area": {
+   "at": [
+    -1620.0,
+    -2944.0
+   ]
+  },
+  "step": 0.4,
+  "lift": 0.04,
+  "gain": 0.7
+ },
+ "style": "../../houses.json",
+ "given": {
+  "way/255390082": {
+   "at": [
+    -2201.02,
+    -666.94
+   ],
+   "yaw": -0.755,
+   "parts": [
+    {
+     "box": [
+      -10.5,
+      -6.5,
+      0.5,
+      6.5
+     ],
+     "roof": "gable",
+     "eave": 4.4,
+     "rise": 2.4,
+     "way": 1
+    },
+    {
+     "box": [
+      -0.1,
+      -4.2,
+      4.8,
+      0.9
+     ],
+     "roof": "flat",
+     "eave": 8.6,
+     "rise": 0,
+     "way": 0
+    },
+    {
+     "box": [
+      4.8,
+      -4.5,
+      10.5,
+      1.5
+     ],
+     "roof": "gable",
+     "eave": 4.3,
+     "rise": 1.4,
+     "way": 0
+    }
+   ]
+  },
+  "way/255390082 lantern": {
+   "at": [
+    -2198.18,
+    -666.53
+   ],
+   "yaw": -0.755,
+   "parts": [
+    {
+     "box": [
+      -1.75,
+      -1.85,
+      1.75,
+      1.85
+     ],
+     "roof": "hip",
+     "eave": 4.9,
+     "rise": 1.5,
+     "way": 0
+    }
+   ],
+   "use": "lantern",
+   "over": 8.6
+  },
+  "way/1023666368": {
+   "at": [
+    -1963.39,
+    -525.68
+   ],
+   "yaw": -0.737,
+   "parts": [
+    {
+     "box": [
+      -3.5,
+      -6.6,
+      7.0,
+      5.2
+     ],
+     "roof": "gable",
+     "eave": 8.0,
+     "rise": 4.6,
+     "way": 1
+    },
+    {
+     "box": [
+      -9.5,
+      -5.8,
+      1.0,
+      1.5
+     ],
+     "roof": "gable",
+     "eave": 8.0,
+     "rise": 2.9,
+     "way": 0
+    },
+    {
+     "box": [
+      2.0,
+      -5.8,
+      9.5,
+      2.2
+     ],
+     "roof": "gable",
+     "eave": 8.0,
+     "rise": 2.9,
+     "way": 0
+    },
+    {
+     "box": [
+      -5.0,
+      1.5,
+      -3.5,
+      6.6
+     ],
+     "roof": "flat",
+     "eave": 4.0,
+     "rise": 0,
+     "way": 0
+    }
+   ]
+  }
+ }
+}

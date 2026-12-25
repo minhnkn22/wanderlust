@@ -217,6 +217,7 @@ func light(sky := false) -> void:
 	rig.cover = minf(rain * 2.0, 1.0)
 	rig.update_light()
 	if sky: rig.update_sky()
+	road.light(rig.sky_light() + rig.sun_light() * 0.3, rig.sun_direction, 0.45 * smoothstep(0.12, -0.08, rig.sun_direction.y))
 	if road.scrub:
 		for one in [road.scrub, road.trees]: one.light(rig.sky_light() + rig.sun_light() * 0.3)
 

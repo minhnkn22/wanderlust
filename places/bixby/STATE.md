@@ -2,9 +2,11 @@
 
 - **Works, 25 December 2026:** Highway 1 from Rocky Creek past Point Sur, Andrew Molera State Park, Big Sur and Nepenthe to the high coast south of it, six stretches, some 32 km, driven without a stop. Surveyed ground at 2 m, Bixby Creek Bridge and Rocky Creek
   Bridge of 1932, the bridges over the Little Sur River (1953), the Big Sur River (1940), Pfeiffer Canyon (2017) and Castro Canyon (1937), the sea, 280,000 trees on their own ground and the scrub where a laser saw them, hills out to 24 km, the Model Y, five other makes in the traffic, 15
-  parked cars and six visitors at Bixby Creek, and sound. All but the first were made by tools alone, except that a look from above gave Point Sur's rock ground of its own (`more` in `sources/road/onward.json`). [Twenty-five views](docs/views.webp).
+  parked cars and six visitors at Bixby Creek, and sound. All but the first were made by tools alone, except that a look from above gave Point Sur's rock ground of its own (`more` in `sources/road/onward.json`). [Thirty views](docs/views.webp).
 - **Redwoods as they stand there:** 128 of them that stand free, over 30 m high, were taken apart in the laser's points: half are higher than 48 m, the crown begins at a third of the height and is 9 m wide near the top and 16 in the middle. The tall ones along the road are built to that.
-- **Houses:** of 358, 280 have the height that the laser saw, 6 that of the map's storeys and 72 a guess, for want of a survey or under trees. A guess of two to four storeys had put blocks of flats beside the lodges.
+- **Houses:** 358 of them stand as measured or as a guess says so. A laser survey saw the roofs of 269, off by 0.2 to 0.6 m in the middle, two were measured by hand in its points, and 87 lie under trees and get a stock house. Walls with boards, sash windows, doors and eaves are
+  invented in the manner of the lodges here. They stand on their own slopes: blind towards the hill, down to the ground on the other side. A third of the rooms have a lamp on after dusk.
+- **Point Sur's light station** has its real shape out of the points: the sandstone tower with its black lantern and red roof, the keepers' stone house of three storeys, and white board houses under red roofs. The map had the houses on the rock 5 to 7 m beside themselves, and four near Bixby Creek as well. The naval station below is of pale block and stucco, as its nomination to the National Register says.
 - **The road lies under its yellow line,** read out of two summers of photographs from Molera on, 2024 and 2022: trees that hide it in one show it in the other. The bridge over the Big Sur River had stood up to 7 m beside its place, and in Nepenthe the road up to 4.8 m.
 - **Houses that the map draws in the road** stand beside it, moved as little as that takes: four in Nepenthe, two in Big Sur, three in Molera. One on North Coast Ridge Road finds no room and stays, and so does the kiosk between the lanes of Pfeiffer Big Sur's entrance, which really stands there.
 - **Ground that the photograph shows in deep shadow** has the colour of the nearest ground in the light, from Molera on. It had been nearly black: 6% of the open ground in Big Sur, 3.3% in Nepenthe.
@@ -15,8 +17,9 @@
 - **Speed:** `tests/seam_pace.gd` on an M2 with 8 GB at 1280 by 720, half a minute over a line. From Point Sur to Molera: 13.3 ms a frame, 99 of 100 within 24. From Molera into the redwoods of Big Sur: 24 ms with all stops counted, most frames about 19. Standing between the
   redwoods took 38 ms, half of it for shade, and takes 15.6 since the sun's shadow map is 2048 wide and trees are whole up to 24 m. Single stops of 0.2 to 2 s come at another place in each run, never in the game's own scripts, with 4 to 5 GB of the memory swapped out by
   other programs. That they come from the full memory is likely, not proven.
+  The houses cost nothing that can be told from this noise: over the line to Big Sur 23.3 and 18.6 ms with them and 20.2 without.
 - **Play it in a browser:** https://nms-mac-mini.tail349cbf.ts.net:8449/ on the tailnet, from a copy in `~/Wanderlust-native/play-bixby` on the Mac mini. `update.sh` there takes this folder's newest state.
-- **Engine:** Atum World `main` since its pull request 61. `atum.lock.json` names the commit.
+- **Engine:** Atum World `main` since its pull request 65. `atum.lock.json` names the commit.
 
 ## Next
 
@@ -42,5 +45,6 @@
 - South of Nepenthe, above the sea, the road ends for now, and only the hills go on.
 - Little Sur and Point Sur are still built with one summer and with their shadows. Their yellow line lies open, and five houses beside Point Sur's service roads reach into those.
 - Below the redwoods there are ferns alone. In truth sorrel grows there as a carpet, and bracken, tanoak and bay between the stems, and fallen trunks lie about.
-- The lodges and shops of Big Sur and Nepenthe are boxes of old planks with flat roofs and no windows.
-- The light station on Point Sur is plain blocks of the map's outlines. The tower has no lantern and does not flash.
+- Nobody looked at each house: which wall has a window, what it is made of and its paint are chosen by dice from `sources/houses.json`. There are no porches, stairs, terraces, chimneys or signs, and a house built in steps down a slope stands on a high foot. What one bumps into is still the outline of the map.
+- Seven houses at Point Sur's naval station lie some 2 m beside where the laser saw them, and five more elsewhere up to 3.5 m.
+- The lantern of Point Sur is square where the real one is round, has no gallery and does not flash.
