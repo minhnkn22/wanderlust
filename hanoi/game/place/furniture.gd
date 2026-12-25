@@ -6,7 +6,10 @@ const Bench := preload("res://addons/anka_world/props/bench.gd")
 const Grove := preload("res://addons/anka_world/planting/grove.gd")
 const Courts := preload("res://addons/anka_world/roadside/courts.gd")
 const Lamps := preload("res://addons/anka_world/roadside/lamps.gd")
+const Foot := preload("res://addons/anka_world/lighting/foot.gd")
 const DATA := "res://data/ground/"
+## What takes the sky from the ground at its foot and is round enough, or thin enough, to pass for a post.
+const UPRIGHT := ["lamp", "lamp_double", "lamp_low", "lamp_park", "post", "signal", "bollard", "cable_pole", "bin", "charger", "planter", "hut", "parasol"]
 ## Metres to which things throw a shadow.
 const SHADE := 70.0
 const BLOCK := 200.0
@@ -14,6 +17,7 @@ var book: Dictionary
 var ware := ShaderMaterial.new()
 var plates := ShaderMaterial.new()
 var lamps := Lamps.new()
+var foot := Foot.new()
 var _signals: Array = []
 var _clock := 0.0
 
@@ -29,6 +33,10 @@ func setup(main) -> void:
 		for row in plan.set[kind]: poses.append(pose(row))
 		var mesh := make(kind)
 		if mesh: spread(mesh, poses, ware, book.seen.get(kind, 250.0), kind)
+		if mesh and kind in UPRIGHT: foot.plant(Foot.upright_as(mesh), poses)
+		# Each of the three poles that hold a young tree.
+		if kind == "stakes":
+			for k in 3: foot.plant(Foot.upright(0.028, 1.6), poses.map(func(p): return p * Transform3D(Basis(), Basis(Vector3.UP, k * TAU / 3.0 + 0.4) * Vector3(book.styles.stakes.foot, 0, 0))))
 		var style: Dictionary = book.styles.get(kind, {})
 		if style.get("mesh", false):
 			var wire := ShaderMaterial.new()
@@ -51,6 +59,7 @@ func setup(main) -> void:
 	add_child(courts)
 	courts.setup(plan.courts, ware, book.get("courts", {}))
 	add_child(lamps)
+	add_child(foot)
 	var lit_ := []
 	for kind in ["lamp", "lamp_double", "lamp_low", "lamp_park"]:
 		var style: Dictionary = book.styles[kind]
@@ -204,7 +213,11 @@ func lit(sun: float) -> void:
 	lamps.night = night
 
 
-func step(_dt: float, eye: Vector3) -> void: lamps.update(eye)
+func step(_dt: float, eye: Vector3) -> void:
+	lamps.update(eye)
+	foot.follow(eye)
 
 
-func fill(eye: Vector3) -> void: lamps.update(eye)
+func fill(eye: Vector3) -> void:
+	lamps.update(eye)
+	foot.follow(eye)

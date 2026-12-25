@@ -9,8 +9,10 @@
  "step": 1,
  "map": "map",
  "water": 0.9,
+ "high": "../../../build/big_sur/growth.npz",
  "erase": {
   "primary": 10
  },
- "bridges": 15
+ "bridges": 15,
+ "shade": 0.04
 }

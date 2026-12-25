@@ -66,11 +66,17 @@ func setup(place) -> void:
 	around.setup(main.traffic, kinds.filter(func(k): return k.as != "bus"), int(data.seed))
 	for tree in main.town.plan.trees: parked.clear.append([Vector3(tree[0], 0, tree[-1]) if tree is Array else Vector3(tree.at[0], 0, tree.at[-1]), 0.5])
 	for spot in data.parked.get("clear", {}).get("spots", []): parked.clear.append([Vector3(spot[0], 0, spot[1]), spot[2]])
+	# Nobody parks where people cross: x, z, turn and how wide the road is there.
+	for row in JSON.parse_string(FileAccess.get_file_as_string("res://data/ground/crossings.json")).rows:
+		var over: Vector3 = Basis(Vector3.UP, row[2]) * Vector3(0, 0, row[3] * 0.5)
+		for end in [-1.0, 1.0]: parked.clear.append([Vector3(row[0], 0, row[1]) + over * end, 3.0])
 	var standing := kinds.filter(func(k): return k.as == "car" and not k.has("use"))
 	var bikes := kinds.filter(func(k): return k.as == "motorcycle")
 	var all: float = bikes.reduce(func(sum, k): return sum + k.share, 0.0)
 	standing.append_array(bikes.map(func(k): return k.merged({"share": data.parked.bikes * k.share / all}, true)))
 	_cars_there(standing, models)
+	parked.mixed = float(data.parked.mixed)
+	parked.ways = data.parked.ways
 	parked.setup(main.traffic.net, main.town.footing, int(data.seed), data.parked.share, standing)
 	if main.parts.has("finish") and main.parts.finish.finish.how: _stands = main.parts.finish.finish._things.get("scooter", [])
 	if FileAccess.file_exists("res://data/finish/company.json"): _company = JSON.parse_string(FileAccess.get_file_as_string("res://data/finish/company.json")).people

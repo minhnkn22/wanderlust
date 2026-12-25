@@ -26,7 +26,7 @@ void fragment() {
 		// 1 road, 2 pavement, 3 path, 4 kerb, 5 plain ground, 6 grass, 7 wood, 8 sand, 10 house.
 		int row = finish == ANKA_GROUND ? int(texture(land, where).r * 255.0 + 0.5) : row_of[clamp(finish, 0, 10)];
 		if (row > 15) row = row_of[6];
-		colour = tones[row] * mix(0.85, 1.15, anka_patch(p, 23.0, 5u)) * anka_drift(p, drift[row]);
+		colour = tones[row] * mix(0.85, 1.15, anka_patch(p, 23.0, 5u)) * anka_lawn_tint(p, drift[row]);
 	} else {
 		// Blocks of about 300 m, each turned its own way.
 		vec2 warp = vec2(anka_patch(p, 700.0, 1u), anka_patch(p, 700.0, 2u)) * 260.0;

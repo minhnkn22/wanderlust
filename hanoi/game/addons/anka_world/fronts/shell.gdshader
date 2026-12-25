@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode cull_disabled, diffuse_lambert, specular_schlick_ggx;
 // A strip of a front from afar: one quad on which each cell is worked out, with the depth of its opening.
 #include "front.gdshaderinc"
-#include "../roadside/lamplight.gdshaderinc"
+#include "../lamplight.gdshaderinc"
 
 varying vec3 v_size;
 varying flat ivec2 v_what;    // palette, kind
@@ -187,7 +187,7 @@ void fragment() {
 			vec4 board = anka_board(vec2(p.x - l, p.y - h + t[0].w) / board_size, board_size, seed);
 			board = anka_unsigned(board, seed, texelFetch(anka_front_kinds, ivec2(13, v_what.y), 0).x);
 			color = board.rgb;
-			glow = color * board.a * anka_front_lamp * smoothstep(0.03, 0.2, anka_front_lit) * 1.3;
+			glow = color * board.a * (anka_front_lamp * smoothstep(0.03, 0.2, anka_front_lit) * 1.3 + anka_front_outside * anka_front_sign_day);
 		}
 		if (slot == 0 || slot == 1 || slot == 2 || slot == 5) {
 			float age = texelFetch(anka_front_paint, ivec2(15, palette), 0).g;

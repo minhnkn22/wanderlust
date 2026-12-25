@@ -231,6 +231,77 @@ class Green:
         (OUT / "shore.json").write_text(json.dumps({"about": "Written by tools/green.py for audio/coast_sound.gd: the edge of the salt lagoon", "level": SURFACES["water"]["lagoon"]["level"], "shore": pieces}) + "\n")
         return shores(OUT / "shores.glb.bin", rows, SURFACES["water"]), {k: sum(r[1] == k for r in rows) for k in SURFACES["water"]}
 
+    # Lamps, before anything is planted by rule: trees and bushes give way to them, so that they keep their even distance.
+
+    def what(self, x, z):
+        i, j, ok = self.land.index(x, z)
+        return self.land.what[j, i] if ok else 0
+
+    def median_at(self, lane, line, s):
+        """The middle of the green strip beside a lane, where there is one, the lane's direction and the way over to the strip."""
+        a, b = line.interpolate(s), line.interpolate(s + 0.5)
+        way = np.array([b.x - a.x, b.y - a.y]) * 2
+        left = np.array([way[1], -way[0]])
+        at = lambda o: np.array([a.x, a.y]) + left * o
+        kinds = [(o, self.what(*at(o))) for o in np.arange(lane["width"] / 2, 26, 0.5)]
+        free = [o for o, k in kinds if k != CODE["road"]]
+        if not free: return None
+        start = free[0]
+        stop = next((o for o, k in kinds if o > start and k == CODE["road"]), None)
+        # Only next to the strip itself, and nothing but green in it.
+        if start > lane["width"] / 2 + 1.5 or stop is None or stop - start < 1.5 or any(k in (CODE["house"], CODE["pavement"], CODE["water"]) for o, k in kinds if start <= o < stop): return None
+        return at((start + stop) / 2), way, left
+
+    def lamps_first(self):
+        """Where the lamps of the strips and of the paths stand: kind, x, z, turn, whether in a strip. Only what a photograph or the map has set is there before them."""
+        lamps, rows = json.loads((HERE / "game/data/furniture.json").read_text())["rules"], []
+        self.standing = {}
+        def keep(kind, q, way, every, gap, strip):
+            # Two carriageways pass one strip, and paths meet.
+            if any(math.hypot(r[1] - q[0], r[2] - q[1]) < every * 0.6 for r in rows if r[0] == kind): return True
+            i, j, ok = self.land.index(*q)
+            if not ok or self.off_house[j, i] < 0.5 or self.off_water[j, i] < 0.4 or self.land.what[j, i] in (CODE["road"], CODE["house"], CODE["water"]): return False
+            if any((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 < gap * gap for p in self.near(self.taken, *q)): return False
+            rows.append([kind, round(float(q[0]), 2), round(float(q[1]), 2), round(math.atan2(way[0], way[1]), 3), strip])
+            self.standing.setdefault((math.floor(q[0] / 8), math.floor(q[1] / 8)), []).append((q[0], q[1]))
+            return True
+        for lane in self.land.network["lanes"]:
+            rule = lamps["lamps"].get(lane["kind"], {}).get("median")
+            line = LineString(np.array(lane["points"]).reshape(-1, 3)[:, [0, 2]])
+            if not rule or "junction" in lane or line.length < 12 or not self.estate.contains(line.interpolate(0.5, normalized=True)): continue
+            for s in np.arange(rule["every"] * 0.5, line.length - 4, rule["every"]):
+                got = self.median_at(lane, line, s)
+                if got: any(keep(rule["kind"], got[0] + got[1] * shift, got[2], rule["every"], 1.4, 1) for shift in (0, 1.5, -1.5, 3.0))
+        lines = []
+        for name, t in self.land.map.tags.items():
+            if t.get("highway") not in ("footway", "pedestrian", "path") or t.get("footway") in ("sidewalk", "crossing") or t.get("area") == "yes" or not name.startswith("way/"): continue
+            p = self.land.map.line(name)
+            if len(p) > 1: lines.append((LineString(p), 1.4))
+        # Along the back of every beach as well, not at the water's edge, where the sand is wet.
+        for ring in cv2.findContours((self.land.what == CODE["sand"]).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0]:
+            if len(ring) >= 200: lines.append((LineString((ring[:, 0].astype(float) + 0.5) * FINE + self.land.box[:2]).simplify(0.5), 0.8))
+        every = lamps["path_lamps"]["every"]
+        for line, off in lines:
+            for s in np.arange(every * 0.4, line.length, every):
+                a, b = line.interpolate(s), line.interpolate(min(s + 0.5, line.length))
+                way = np.array([b.x - a.x, b.y - a.y])
+                if np.linalg.norm(way) < 0.01 or not self.estate.contains(a): continue
+                side = np.array([-way[1], way[0]]) / np.linalg.norm(way)
+                for o in (off, -off, off * 2, -off * 2):
+                    q = np.array([a.x, a.y]) + side * o
+                    i, j, ok = self.land.index(*q)
+                    if ok and not (off < 1 and self.off_water[j, i] < 5) and keep("lamp_park", q, -side, every, 0.9, 0): break
+        return rows
+
+    @staticmethod
+    def near(what, x, z):
+        i, j = math.floor(x / 8), math.floor(z / 8)
+        return [p for a in (-1, 0, 1) for b in (-1, 0, 1) for p in what.get((i + a, j + b), [])]
+
+    def lit(self, x, z, gap=1.8):
+        """Whether a lamp stands within `gap` metres."""
+        return any((p[0] - x) ** 2 + (p[1] - z) ** 2 < gap * gap for p in self.near(getattr(self, "standing", {}), x, z))
+
     # Plants.
 
     def clear(self, x, z, gap):
@@ -246,7 +317,7 @@ class Green:
     def add(self, kind, x, z, gap=2.5, size=None, turn=None):
         i, j, ok = self.land.index(x, z)
         if any((x - a) ** 2 + (z - b) ** 2 < r * r for a, b, r in RULES.get("bare", {}).get("spots", [])): return False
-        if self.bare_.covers(Point(x, z)): return False
+        if self.bare_.covers(Point(x, z)) or self.lit(x, z): return False
         small = RULES.get("small", {})
         # The road between them keeps the big trees of the other side.
         if kind in ("shade", "broadleaf", "mantaly") and any((x - a) ** 2 + (z - b) ** 2 < r * r for a, b, r in small.get("spots", [])) and self.far_side(x, z):
@@ -332,7 +403,9 @@ class Green:
                     if best and self.off_road[j, i] < best[0] - 0.6:
                         wide = own.get("apart", 0) / 2
                         for side in (-wide, wide) if own.get("rows", 1) == 2 and best[0] > wide + 1.5 else (0,):
-                            if best[0] > 0.7: self.add(own.get("median", rules["median"][""]), *(best[1] + right * side), min(own.get("every", rules["every"]) * 0.62, own.get("apart", 99) * 0.9))
+                            # A step along the row where a lamp stands.
+                            spot = next((q for q in (best[1] + right * side + way * step for step in (0, 1.9, -1.9)) if not self.lit(*q)), best[1])
+                            if best[0] > 0.7: self.add(own.get("median", rules["median"][""]), *spot, min(own.get("every", rules["every"]) * 0.62, own.get("apart", 99) * 0.9))
                         break
                     if self.median[j, i] and (not best or self.off_road[j, i] > best[0]): best = (self.off_road[j, i], q)
 
@@ -406,14 +479,14 @@ class Green:
         noise = cv2.resize(noise, None, fx=cell, fy=cell, interpolation=cv2.INTER_CUBIC)[:self.kind.shape[0], :self.kind.shape[1]]
         return noise > np.quantile(noise[::16, ::16], share)
 
-    def scatter(self, what, mask, shares, gap, share=1.0, margin=1.5):
+    def scatter(self, what, mask, shares, gap, share=1.0, margin=1.5, size=None):
         L = self.land
         good = away(~mask, FINE) > margin
         spots, lot = self.mixed(np.argwhere(good), what)
         for j, i in spots[lot < FINE * FINE / (gap * gap) * 1.6 * share]:
             x, z = L.box[0] + (i + 0.5) * FINE, L.box[1] + (j + 0.5) * FINE
             dx, dz = lots(x, z, what).uniform(-0.5, 0.5, 2) * FINE
-            self.add(self.pick(shares, x, z), x + dx, z + dz, gap)
+            self.add(self.pick(shares, x, z), x + dx, z + dz, gap, size and lots(x, z, "size").uniform(*size))
 
     def parks(self):
         L, R = self.land, RULES
@@ -492,7 +565,13 @@ class Green:
                 if not any((at[k] - p) @ way * side > 0.35 for k in near):
                     q = p + way * side * 0.42
                     self.rows.setdefault("ball", []).append((q[0], r[1], q[1], lots(*q, "end").uniform(0, 6.28), rule["end"]))
-        self.scatter("median", self.median & ~self.strip & (core == 1) & self.inside, RULES["bushes"]["median"], 3.2, 0.5, rule["inside"] + 0.8)
+        strip = self.median & ~self.strip & (core == 1) & self.inside
+        seen = np.zeros_like(strip)
+        for x, z, far in rule["none"]["spots"]:
+            X, Z = np.meshgrid(L.box[0] + (np.arange(strip.shape[1]) + 0.5) * FINE - x, L.box[1] + (np.arange(strip.shape[0]) + 0.5) * FINE - z)
+            seen |= X * X + Z * Z < far * far
+        # Round clipped ones alone where a photograph shows them.
+        for part, kinds, size in ((strip & ~seen, RULES["bushes"]["median"], None), (strip & seen, {"ball": 1}, rule["none"]["size"])): self.scatter("median", part, kinds, 3.2, 0.5, rule["inside"] + 0.8, size)
 
 
 def main():
@@ -507,12 +586,13 @@ def main():
     for row in RULES["rows"]:
         line = LineString(row["line"])
         for s in np.arange(0, line.length + 0.1, row["every"]): g.add(row["kind"], *line.interpolate(s).coords[0], 1.0)
+    posts = g.lamps_first()
     g.streets()
     g.parks()
     if "hedge" in json.loads((HERE / "game/data/green.json").read_text())["plants"]: g.hedges()
     g.beds()
     g.strips()
-    (OUT / "strips.json").write_text(json.dumps({"about": "Written by tools/green.py for tools/furniture.py: a metre of high kerb each, and street trees that stand in a pit between poles. x, z, turn.", "kerb_high": g.edges, "pits": g.pits}) + "\n")
+    (OUT / "strips.json").write_text(json.dumps({"about": "Written by tools/green.py for tools/furniture.py: a metre of high kerb each, and street trees that stand in a pit between poles: x, z, turn. Lamps of strips and paths: kind, x, z, turn, whether in a strip.", "posts": posts, "kerb_high": g.edges, "pits": g.pits}) + "\n")
     data, index, at = b"", {}, 0
     # How far the crown of each tree reaches at size 1.
     crowns = {k: max(v["reach"] for v in p["variants"]) for k, p in json.loads((HERE / "game/assets/plants/street/planting.json").read_text())["plants"].items() if max(v["height"] for v in p["variants"]) > 3}

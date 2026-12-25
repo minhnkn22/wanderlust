@@ -7,6 +7,7 @@ Writes game/data/finish.
 """
 import json
 import math
+import subprocess
 import sys
 from pathlib import Path
 
@@ -121,6 +122,19 @@ def points():
     return {k: len(v) for k, v in out.items()}
 
 
+def fewer(report):
+    """Names every kind of thing of which there is 3 percent less than in the last commit. What was counted then stands in data/ground/dressed.json, since the finish itself is not in git."""
+    path = DATA / "ground/dressed.json"
+    now = {f"{k} {i}".strip(): n for k, v in report.items() for i, n in (v.items() if isinstance(v, dict) else [("", v)]) if isinstance(n, int)}
+    # All of one sort as well: which stall stands where goes by lot, how many there are does not.
+    for k, v in report.items():
+        if isinstance(v, dict) and v and all(isinstance(n, int) for n in v.values()): now[k + " in all"] = sum(v.values())
+    said = subprocess.run(["git", "-C", str(HERE), "show", "HEAD:./game/data/ground/dressed.json"], capture_output=True)
+    for k, n in (json.loads(said.stdout)["counts"] if said.returncode == 0 else {}).items():
+        if now.get(k, 0) < n * 0.97: print(f"FEWER: {k}, {now.get(k, 0)} where the last commit has {n}")
+    path.write_text(json.dumps({"about": "Written by tools/dress.py: how many of everything the last dressing has set, for its own warning of what has become fewer.", "counts": now}, ensure_ascii=False, indent=1) + "\n")
+
+
 if __name__ == "__main__":
     dress.Dress = Ocean
     pack, laid, count = over()
@@ -128,4 +142,5 @@ if __name__ == "__main__":
     report["points"] = points()
     # The place walks on lines of its own and mows its own lawns.
     for name in ("paths.json", "lawn.bin"): (DATA / "finish" / name).unlink()
+    fewer({k: v for k, v in report.items() if k != "houses"})
     print(json.dumps({**{k: v for k, v in report.items() if k != "houses"}, "strips": report["houses"]["strips"], "houses": dict(count)}, ensure_ascii=False))

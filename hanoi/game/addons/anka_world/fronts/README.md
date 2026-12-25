@@ -76,9 +76,12 @@ for mat in fronts.materials(): still.bind(mat)       # environment/field.gd or s
 fronts.across(13.0, 9.0, Color("b9ae98"))            # panes mirror a street 13 m away, and goods stand behind shop windows
 fronts.goods("res://assets/goods/shops")             # what stands behind panes: shelves and shop fronts by trade. Before signs()
 fronts.signs(["CAFE", {"say": "Bakery", "under": "since 1998", "trade": "bakery", "font": "lobster", "look": "letters"}], Fronts.Boards.fonts(FOLDER))   # boards.gd says what else an entry may hold
+fronts.signs_by_day(0.5)                             # lit lettering burns by day as well
 fronts.open_shops(0.85, 0.3)                         # the share of shutters that are up now, and of bills on blind walls
 ```
 
+- **Trades**: `bakery`, `books`, `clothes`, `electronics`, `grocer`, `hardware`, `kitchen` and `pharmacy` have shelves, `cafe`, `restaurant`, `salon` and `clinic` whole rooms: a counter, and two rows of tables, chairs and guests at 1.5 and 3.2 m behind the pane, which shift against each other as one
+  goes by. Under ceilings of 2.9 m and more lamps, ducts or fans hang, and over 2.4 m come menus, more shelves or pictures (`UPPER` says which). All of it is flat pictures in the pane's own shader: no geometry and no passes. `plain` does without. A place that names none of them is drawn by lot among those with shelves and the café.
 - `fronts.rooms(daylight, tones, floors, homes, afar)`: how light rooms are by day, which share of lamps is warm, middling and white, which share of whole storeys is dark, how many lamps of a home burn beside those of `light()`, and how much a lit window
   gives beyond the size of a pixel. A window a kilometre off is smaller than one, so its light went missing and towers were black. A pack says all of it in `night` and `walls.daylight`.
 - `fronts.boxes(outlines)`: past `shade` metres a house throws the shadow of a plain box, two triangles for each wall. `finish/` calls it with `footing.outlines`. With `together`, cells more than `tall` metres (24) over the ground leave it to the box near by as well.

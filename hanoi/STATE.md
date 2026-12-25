@@ -105,7 +105,7 @@ off on average and 2.8 at worst, Hải Âu through seven crossings, 3.6 and 5.1.
 | Villas | white walls, slate gables, tall round windows, black iron: seen on four pictures. Sizes by eye | yellow and terracotta, wrong |
 | Hải Âu 2 and 3 | 113 rows of houses from the drawing in place of 86 fragments. Only the row across Hải Âu 3 was seen in a photograph | gaps |
 | The Zurich and the west | a façade grid measured earlier out of a flat there. Beverly, London, Paris, Pavilion take it over: estimate | as Sapphire |
-| Streets by the hour | data/life.json `hours`: up to 99 vehicles and 110 people near by, cars at half of the kerbs and on the paving before shops. Counted on three photographs of one place, the hours are estimates | 70 and 45 at any time |
+| Streets by the hour | data/life.json `hours`: up to 99 vehicles and 110 people near by, cars at half of the kerbs and on the paving before shops, two or three together and a gap, by `research/parking.json`. Counted on three photographs of one place, the hours are estimates | 70 and 45 at any time |
 | Mall, car parks, Brighton College, Vinschool | seen on photographs, colours and order right, sizes mostly by eye. Screen, fins and the roof on its trunk since 24 December | invented |
 | Air | a clear day after a north-easterly, sixteen kilometres of sight: chosen after the drone pictures | six kilometres, brown |
 
@@ -113,7 +113,9 @@ off on average and 2.8 at worst, Hải Âu through seven crossings, 3.6 and 5.1.
 
 **Seen beside the pictures and not put right:** VinUni lacks its roof gardens. Phones and drones brighten shade and colour, so no colour here is surer than a tenth.
 
-**Known on the ground:** 12 of 62,348 things stand wrong (the check `stands`, 25 December, on Atum World 74b30fe). No strip between two carriageways lies dark for more than 54 m: `tools/furniture.py` stops the build otherwise, and names every kind of thing that is 3 percent fewer than in the last commit. A new hedge had once put out all 18 lamps of Hải Âu 2, and no check saw it.
+**Known on the ground:** 14 of 62,329 things stand wrong (the check `stands`, 25 December, on Atum World 6eda37f). No strip between two carriageways lies dark for more than 54 m: `tools/furniture.py` stops the build otherwise, and names every kind of thing that is 3 percent fewer than in the last commit. A new hedge had once put out all 18 lamps of Hải Âu 2, and no check saw it.
+
+**Order by lot:** lamps of the strips and the paths come first, by their rule, and trees and bushes give way to them. Every plant, bench and hut has dice of its own by its place, and parked cars by their street, so that a change in one street leaves the others alone: with Hải Âu 3 taken out, 220 of about 45,000 plants changed, all within 123 m. Huts and parasols stand in full rows, as they do from the air. How far apart is by eye.
 
 **The check `careless`** said for a night that a car ended inside a house at (-676, -699). Its corner stood 14 to 16 cm before the wall, and only the ground's squares of ten centimetres called that spot house. The check now holds the body against the walls'
 own lines, and first proves that a car set across a wall is found.
@@ -173,13 +175,21 @@ distance was a fog that the ground part had added by itself. A grey card of 18 %
   So 7 of 11 were others, and all of those that were not there for VinFast's sake. That is one spot on one morning, more than three years ago, and carries no share: it says only that other brands are common. The share in the game is therefore
   a choice of ours and no measurement: `others.share` in `game/data/life.json`, 0.25 of the private cars, so that VinFasts stay the clear majority. Taxis and buses are VinFasts. When a street film of
   2026 comes, count again.
-- **White walls under a closed sky** come to 0.38 (linear luminance) beside photograph 03, the road to 0.15. Five photographs of Newone's (2021 and 2023) have 0.48 and 0.16 in the middle, 0.59 and 0.22 on that one. The ratio, 2.5 to 2.8, is nearly right since Atum World gathers the
-  light of the sky evenly (`even_sky`, on a0fe3fe); before it was 1.9. What is left is taken for the telephone's own curve. By sun nothing was compared: there is no photograph of white fronts here.
+- **White walls under a closed sky are a little dark beside the road.** Linear luminance on the view of photograph 03: wall 0.410, road 0.166, a ratio of 2.5. That photograph has 2.8, five of Newone's (2021 and 2023) have 3.1 in the middle. Left as it is: a telephone changes a picture by as much. `closed_gain` and `closed_white` in
+  `game/data/finish.json` made the picture a sixth brighter as a whole. By day in the sun, from dusk to dawn and by night neither does anything. By sun nothing was compared: there is no photograph of white fronts here.
+- **Upper windows of the shophouses** mirror 0.03 and look into plain rooms, nearly all without curtains, since on two photographs some thirty of them are evenly dark and none shows goods or a curtain. Under a closed sky they had 0.045 to 0.067 before the curtains went, the photograph has 0.037.
+- **Where cars park** is counted on photographs by kind of street, `research/parking.json`: 34 cars in four streets of San Hô, 18 along the kerb on the road, 11 half up, 5 on the pavement. 301 streets keep a strip for them along one kerb, and traffic of both ways moves over there (`tools/parking.gd`). That it is the kerb to the
+  east-southeast is seen in San Hô and taken for everywhere. Tertiary streets: on the pavement, after four cars. Service roads: no photograph. Streets with a bus, 215, keep their whole width, and cars there stand mostly on the pavement: a choice.
+- **How many tables, stalls and guests** stand before shops is a choice too. `game/data/ground/dressed.json` keeps the counts of the last dressing, and `tools/dress.py` names what has become fewer.
+- **What shops sell** is a guess by the names on their signs, and the mix of trades is one too: `signs_from` in `game/data/finish.json`. Atum World has no picture of a kindergarten, a language school, an estate agent, yoga, flowers, pets, laundry or parcels. They borrow one: a kindergarten and an estate agent have books.
+  The check `shops` holds the sign of each of 5,524 shops against the room behind it.
 - **Plants are Atum World's since 25 December** (`assets/plants/street`, made out of free scans), and none is of the species that stands here. `game/data/green.json` says which real plant each is meant for and how it is known. Places, sizes and rows are ours (`tools/green.py`).
   - **The trees of San Hô and of the tree avenue at the Sapphire towers are a guess:** no photograph from the street shows them. Crown widths and distances are from the air, kind and shape of the crown are not known.
   - The strip in the middle of the avenue follows Newone's VinBus 01 to 06 (2021): a high kerb, a low yellow-green hedge, large dark leaves over the soil, fan palms without a stem. Hải Âu 2 has the same: a guess. The kerb is 0.3 m high, between 0.23 and 0.4 m read off two photographs.
   - The clipped bush has its colour from one bush on photograph 02 of the first blue VF 9. Colours of the other kinds are estimates, but for the low hedge and the ground cover.
-  - Trees whose crown would grow into a house are smaller, and gone where too little would be left. Patches in the lawn, how many cracks a road has and how wide they are: estimates.
+  - Trees whose crown would grow into a house are smaller, and gone where too little would be left. How many cracks a road has and how wide they are: estimates.
+  - Lawns and fields drift between green and yellow (`drift` in `game/data/surfaces.json`). How far is measured on seven pieces of three drone photographs, how wide the patches are is by eye.
+  - The round bushes at the mall are 1.3 to 1.5 m wide and 0.65 to 0.8 m high. On photograph 02 they are 1.1 and 1.
 - Fan palms: height and breadth measured on photograph 03, 8.7 m to the top. That rests on their distance, taken from their spacing. The rail along the French windows opposite the mall runs on behind the palms, where the photograph does not show it: a guess.
 - Number plates: sizes and colours are published, the lettering is Liberation Sans.
 - Rain wets level ground, glass and paint. Fronts, plants and furniture stay dry to look at.

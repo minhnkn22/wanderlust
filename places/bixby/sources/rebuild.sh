@@ -53,7 +53,8 @@ for step in ${*:-heights above photo roads crossings streets colour bridges grow
 		map) tool streets.fetch $from/map $(python3 -c "import json,sys; print(*next(s['box'] for s in json.load(open('game/data/road.json')) if s['id'] == sys.argv[1]))" "$which") ;;
 		heights) tool measuring.ground $from/ground.json $from/map/heights.npz ;;
 		photo) tool measuring.aerial $from/aerial.json $work/aerial.png &
-			tool measuring.aerial $from/aerial_fine.json $work/aerial_fine.png
+			# Of earlier summers as well, if `summers` in onward.json asks for them.
+			for plan in $from/aerial_fine*.json; do tool measuring.aerial "$plan" "$work/$(basename "$plan" .json).png"; done
 			wait $! ;;
 		above) [ -f $from/growth.json ] || continue
 			tool measuring.ground $from/growth.json $work/growth.npz ;;
