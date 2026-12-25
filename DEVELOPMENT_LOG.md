@@ -238,6 +238,16 @@ Checked by `npm run lab:phone` in an emulated phone held sideways and upright: d
 
 Local to the browser game: it is a page, and the native game has no phone build. A second game in a browser would be the reason to share it.
 
+## Ocean Park: calm paint, and no more balls of light · 25 December 2026
+
+- **Cars** looked crumpled close by: the clear coat of the light copies showed each triangle. It is softer now, and up to four cars are drawn whole, the largest in the picture. The copies themselves are made anew in Atum World and come with the version after this one.
+- **A ball of light** stood in the window of a VF 9 before the mall. It was no fault of the car: the shore of a lake 900 m away, seen level, asked for its colour at a place that has no value, and glow blew the pixel up. Found by halving 10,106 things. Shores, still water, the sea and seams guard their place now (Atum World 3e65e5b). It showed at 960 x 600 only and at no other size that was drawn, so that one view is the whole proof. The shader is older than this version. `sand.gdshader` and `delta.gdshader` of Ocean Park have no guard yet.
+- **Dark foot** for benches, booths, gates and shelters. **Red cubes** on lawns are shrubs again. The two VF 9 before the mall stand at the kerb and not in it. Tables before the shops come out of the engine.
+- **Tried and taken back:** blades of grass running out into the sand of the lagoon, as on a photograph. They came out as chips, worse than the straight edge that was there.
+- **An update could be refused:** a build had rewritten files in `hanoi/game/data/ground` that also come through Git. `git checkout -- hanoi/game/data/ground` before the pull is the way out, tried on a clone. A build that leaves Git clean comes next.
+- **Photographs were missing because nobody had looked.** From now on a named place is searched for before it is built, and what was not found is written down.
+- **Still behind:** the full models of the Limo, VF 6, VF 8, VF 9 and three others are wavy themselves. The schools do not look like their photographs. No frame rate on a graphics card is known.
+
 ## Ocean Park: whatever stands somewhere stands on its ground · 25 December 2026
 
 The version before this one mended the shade under cars on the road. Looking for what else floats found four more faults.
