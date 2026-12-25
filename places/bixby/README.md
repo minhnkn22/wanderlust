@@ -17,8 +17,8 @@ Highway 1 is cut into stretches of about 4 km, and this is on its way to Malibu,
 ```sh
 sh sources/rebuild.sh onward 3              # the plans of the next stretches, from the newest public photographs and surveys
 sh sources/rebuild.sh point_sur             # all of one stretch, a few minutes. The first time with `map` before the others
+sh sources/rebuild.sh shared scans          # the scanned surfaces, which are not in Git: a fresh copy needs them before the next line
 $GODOT --headless --path game --import
-sh sources/rebuild.sh shared scans          # the scanned surfaces, which are not in Git
 ```
 
 The names of those to come stand in `sources/road/onward.json`. So does `more`, which gives a stretch the ground of a landmark that stands off the road, as Point Sur's rock does. `sh sources/rebuild.sh STRETCH STEP ...` does single steps, and `shared` what all have in common. The surveyed heights of a stretch (`map/heights.npz`, 20 MB) are not in Git

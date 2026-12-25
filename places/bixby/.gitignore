@@ -7,7 +7,7 @@ node_modules/
 /private/
 /build/
 .env
-# Brought back by `sh sources/rebuild.sh scans`, with checksums.
+# Brought back by `sh sources/rebuild.sh shared scans`, with checksums.
 /game/assets/scans/*/
 # 20 MB a stretch, brought again by `sh sources/rebuild.sh STRETCH heights`.
 /sources/stretches/*/map/heights.npz
