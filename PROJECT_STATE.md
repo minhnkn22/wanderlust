@@ -62,7 +62,7 @@ Landed as #66. The browser game has [controls for fingers](README.md), checked i
 ## Hanoi, the second place · 24 December 2026
 
 Draft on branch claude/elegant-hamilton-imr9xt. Ocean Park 1 can be driven from end to end with traffic in the VF 7 with its cabin, on the foundation in Atum World that opens finished. [Its state](hanoi/STATE.md) says what is measured and what is guessed. The drive from Sapphire
-to the salt lagoon is the showcase, by day and by night, with the VinFast fleet and six vehicles of other makes. Since 25 December its plants come out of free scans, its light has depth and its strips are planted, all of it from Atum World. Next: numbers from a real graphics card, trunks that are inside out, large lawns in the sun and upper windows, TechnoPark and the lagoon by day beside photographs, then every quarter to the same standard.
+to the salt lagoon is the showcase, by day and by night, with the VinFast fleet and six vehicles of other makes. Since 25 December its plants come out of free scans, its light has depth and its strips are planted, all of it from Atum World. Next: numbers from a real graphics card, TechnoPark and the lagoon by day beside photographs, then every quarter to the same standard.
 
 ## The coast's real heights · 24 December 2026
 

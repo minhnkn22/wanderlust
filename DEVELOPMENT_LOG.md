@@ -224,6 +224,19 @@ Checked by `npm run lab:phone` in an emulated phone held sideways and upright: d
 
 Local to the browser game: it is a page, and the native game has no phone build. A second game in a browser would be the reason to share it.
 
+## Ocean Park: whatever stands somewhere stands on its ground · 25 December 2026
+
+The version before this one mended the shade under cars on the road. Looking for what else floats found four more faults.
+
+- **Pavements:** the dark lay at the height of the road, so slabs 12 cm higher covered it, and light copies had none at all. It falls on the ground that is drawn there now: road, kerb, slabs, slope and bridge, for cars, scooters, posts and trunks (Atum World 7e50db9). 300 vehicles cost one more draw. The first two tries left a light line one pixel wide at kerbs and tyres; the view of the mall showed it, the small test scene did not.
+- **Trunks** were inside out in every plant file of Atum World, 162,848 triangles. Bixby's own trees need `python3 -m tools.planting.mesh` once it takes this engine.
+- **Scooters** were set down like cars, on the mean of road and pavement: of 4,820 wheels 610 hung 2 cm or more over the ground. Now 11 are off. Parked cars leaned twice as steeply as their street, which hilly towns would see.
+- **Parked cars** stood on the pavement almost everywhere. Counted on photographs, San Hô has 18 of 34 on the road, 11 half up, 5 on the pavement. Residential streets follow that, and traffic moves over. Streets with a bus stay clear. Service roads show on no photograph.
+- **Tables and guests** had halved without anybody noticing, and none stood along the drive. Each shop is asked by itself now; the build names what becomes fewer.
+- **Meadows** drift in hue as on three drone photographs. **Upper rooms** of the shophouses are plain and dark, almost without curtains.
+- **Checked:** nine checks of `tests/checks.json` and an older clone that updates itself.
+- **Not known:** any frame rate on a graphics card. The dark is not tried with 2x MSAA, which Ocean Park does not use. **Still behind:** white walls about a tenth too dark beside the road, by one photograph; benches, gates and shelters have no dark foot.
+
 ## Ocean Park's cars stand on the road again, and its shops have rooms · 25 December 2026
 
 The owner saw in a picture that the VF 7 seemed to float. The car stood right, tyres 6 mm in the road and the road at 0.000. The shade under it was wrong, since the version before this one.
