@@ -180,6 +180,16 @@ Checked by `npm run lab:phone` in an emulated phone held sideways and upright: d
 
 Local to the browser game: it is a page, and the native game has no phone build. A second game in a browser would be the reason to share it.
 
+## Ocean Park gives its tools back · 25 December 2026
+
+[Hanoi](hanoi/STATE.md) stands on Atum World 1876ab2. All eight checks pass on the committed state, and a clone of an older state pulled, fetched that engine and built itself again.
+
+- From a clone to playing with one command, numbers along a drive, whether lakes lie open and things stand on ground, parked cars that leave a bus its way, and road, wall and sky measured on photographs: all of it is Atum World's now, each with a second proof in an invented town. The copies here are gone, and the words
+  for the owner stay the same.
+- The owner found light and vegetation below Malibu's, and was right. Contact shade and light between near surfaces were never on here, leaves were lit wrongly, and ten of fifteen kinds of plants wore one leaf. Light, plants out of Poly Haven's scans and richer strips are being made, on branches that end
+  in `-unfinished`. On San Hô the light alone changes the trees and little else.
+- Not proven: anything on a Mac, and `pictures` at more than 1280 x 720.
+
 ## Ocean Park beside the mall's photograph, and in a browser · 24 December 2026
 
 [Hanoi](hanoi/STATE.md) stands on Atum World a0fe3fe. All seven checks pass on the committed state. Still nothing from a real graphics card.
