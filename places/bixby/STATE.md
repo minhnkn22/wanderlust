@@ -7,17 +7,19 @@
 - **Houses:** of 300, 237 have the height that the laser saw, 6 that of the map's storeys and 57 a guess, for want of a survey or under trees. A guess of two to four storeys had put blocks of flats beside the lodges.
 - **The road lies under its yellow line.** Measured again on the photograph, no part of it is more than 1 m off where the line can be seen. In Big Sur 300 m had been up to 6 m beside it.
 - **The lines between stretches:** both sides know the lane within 0.47 m at the worst of the four, 0.18 to 0.32 at the others, and its height within 0.03 m. The car drives itself over them, other cars go along, and one gets over on foot and out of a saved game (`tests/onward.gd`).
-- **Checks:** `tests/start.gd` (every key, saves), `tests/crossing.gd` (over the bridge in 34 s, none of the four wheels more than 0.02 m off the road, the railing holds, one gets out on the bridge and walks under it), `tests/onward.gd`.
+- **The floor of the woods:** needles below redwoods and grey leaves below alders, in the colours of two photographs, and ferns in drifts. Ferns are what people have recorded there. Where they stand is a guess. It costs about half a millisecond a frame between the redwoods.
+- **A saved game begins where it stopped,** and in Big Sur after 21 s and not 30, at the bridge after 11 and not 14. The next stretch comes while one plays.
+- **Checks:** `tests/start.gd` (every key, saves), `tests/crossing.gd` (over the bridge in 34 s, none of the four wheels more than 0.02 m off the road, the railing holds, one gets out on the bridge and walks under it), `tests/onward.gd` (in three parts: the first lines, the far ones, and saved games far down the road).
 - **Speed:** `tests/seam_pace.gd` on an M2 with 8 GB at 1280 by 720, half a minute over a line. From Point Sur to Molera: 13.3 ms a frame, 99 of 100 within 24. From Molera into the redwoods of Big Sur: 24 ms with all stops counted, most frames about 19. Standing between the
   redwoods took 38 ms, half of it for shade, and takes 15.6 since the sun's shadow map is 2048 wide and trees are whole up to 24 m. Single stops of 0.2 to 2 s come at another place in each run, never in the game's own scripts, with 4 to 5 GB of the memory swapped out by
   other programs. That they come from the full memory is likely, not proven.
 - **Play it in a browser:** https://nms-mac-mini.tail349cbf.ts.net:8449/ on the tailnet, from a copy in `~/Wanderlust-native/play-bixby` on the Mac mini. `update.sh` there takes this folder's newest state.
-- **Engine:** Atum World `main` since its pull request 56. `atum.lock.json` names the commit.
+- **Engine:** Atum World `main` since its pull request 57. `atum.lock.json` names the commit.
 
 ## Next
 
 1. The road goes on: Nepenthe, Partington, McWay and some 90 more to Malibu, where the older native build of Wanderlust waits. Each takes a few minutes of machine time and a look.
-2. The game data of those after Point Sur lie in a store outside Git ([README](README.md#a-road-of-stretches)), 49 and 78 MB for the first two. All of the road would be some 5 to 7 GB.
+2. The game data of those after Point Sur lie in a store outside Git ([README](README.md#a-road-of-stretches)), 49 and 79 MB for the first two. All of the road would be some 5 to 7 GB.
 3. Birds that one also sees.
 
 ## Known to be wrong or missing
@@ -33,9 +35,9 @@
 - Waves are 1.6 m high all day, for the eye and the ear, and a breaker that one hears is not one that one sees. Their loudness follows a line of ours through published spectra, with the distance to the break assumed, and above 1.5 m it is guessed from lower ones.
 - The bridge over the Little Sur River: year, spans, length and widths are the inventory's, place and height the laser's. Which span is the long one, the depth of the beams, the columns and the pattern of the railing are reckoned, not seen.
 - The national inventory knows some viaducts of 1986 along the slope that the map does not mark as bridges. They are drawn as road on the ground.
-- Under trees the ground has the colour of the open ground around (`floor.webp`). What really lies there, needles and leaves, no photograph from above shows.
+- Under cypresses the ground has the colour of the open ground around: no photograph of what lies there was at hand.
 - Nobody stands and nothing is parked south of Bixby Creek yet: that takes marks on a photograph.
 - South of Pfeiffer Canyon Bridge the road ends for now, and only the hills go on.
-- Under the redwoods the ground is bare. In truth needles, sorrel and ferns lie there.
+- Below the redwoods there are ferns alone. In truth sorrel grows there as a carpet, and bracken, tanoak and bay between the stems, and fallen trunks lie about.
 - The lodges and shops of Big Sur are boxes of old planks with flat roofs and no windows.
 - The light station on Point Sur is plain blocks of the map's outlines. The tower has no lantern and does not flash.

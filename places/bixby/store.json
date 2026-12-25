@@ -1,16 +1,16 @@
 {
  "packs": {
   "big_sur": {
-   "bytes": 78423924,
-   "contents": "37a0e20f5ba46766a621d3f5da1632df7d40c5d56047bcf4d90856e356059a30",
-   "file": "big_sur-8b2f24a60b02.tar.xz",
+   "bytes": 78954988,
+   "contents": "d53d647df0fbb9537e09a26fc443826e40361b28d26b2da1024ff9afcf84cfbf",
+   "file": "big_sur-5731ded0d9b8.tar.xz",
    "files": 1856,
    "holds": [
     "game/data/stretches/big_sur"
    ],
    "leave": [],
-   "sha256": "8b2f24a60b02809da1c5aef68e7b514586ae39bf025e9fcfa4b9e24789f31cd1",
-   "size": 87289123
+   "sha256": "5731ded0d9b821cd83b7c23f4db6404f8dc58af899ab0835b183dd3774b92c06",
+   "size": 87820376
   },
   "big_sur_map": {
    "bytes": 516284,
@@ -25,16 +25,16 @@
    "size": 6483921
   },
   "molera": {
-   "bytes": 49012140,
-   "contents": "1a57a82d7b950f20d903c9e4bd044ee2684388a75196e75ed97a7b5c715c8b59",
-   "file": "molera-d5493b1f569c.tar.xz",
+   "bytes": 49390460,
+   "contents": "cf99f7039eec90a4c5d93b182d553d7703a5970797e66b282a19d4fb31980096",
+   "file": "molera-633b13c1e086.tar.xz",
    "files": 1179,
    "holds": [
     "game/data/stretches/molera"
    ],
    "leave": [],
-   "sha256": "d5493b1f569c22410215dff2a6c989d3826ca79461e945c72718ed7dcf490fcc",
-   "size": 52933197
+   "sha256": "633b13c1e086cb9f9d35b99b894767a4d4b3235cc197949cb02a4da31732b77b",
+   "size": 53311859
   },
   "molera_map": {
    "bytes": 455984,

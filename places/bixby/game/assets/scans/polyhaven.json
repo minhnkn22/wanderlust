@@ -112,6 +112,34 @@
    4.0
   ]
  },
+ "forest_leaves_04": {
+  "title": "Forest Leaves 04",
+  "by": [
+   "Rob Tuytel"
+  ],
+  "license": "CC0-1.0",
+  "page": "https://polyhaven.com/a/forest_leaves_04",
+  "kind": "textures",
+  "size": "2k",
+  "files": {
+   "forest_leaves_04_diff.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_leaves_04/forest_leaves_04_diff_2k.jpg",
+    "sha256": "a4f964eb32909ef9b41dbf4000bde142995711b7b755850f6523eb4d99c4a5d4"
+   },
+   "forest_leaves_04_nor_gl.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_leaves_04/forest_leaves_04_nor_gl_2k.jpg",
+    "sha256": "4870de640c043377b2f992337477cab9ff26f915b6cd5302cf2cb41d94b0c339"
+   },
+   "forest_leaves_04_arm.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_leaves_04/forest_leaves_04_arm_2k.jpg",
+    "sha256": "f8880113d1d3ae2dbb984813bb0559bf8aba0490e68d6bcb85e412965ef056b9"
+   }
+  },
+  "metres": [
+   1.5,
+   1.5
+  ]
+ },
  "grass_ground": {
   "title": "Grass Ground",
   "by": [

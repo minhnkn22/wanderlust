@@ -39,6 +39,8 @@ var dash: Dash
 var hud: Hud
 var ears: Ears
 var keep: Keep
+# Metres to the next stretch of the road from which on nobody waits for it when the game begins. It lies behind hills there, and comes by itself.
+const SOON := 1200.0
 var saves := "user://game"
 # The last save as it was read, with what this place has no use for today.
 var kept := {}
@@ -91,7 +93,7 @@ func _ready() -> void:
 func build() -> void:
 	var look: Dictionary = place.look
 	road.look = {"scans": scans, "ground": look.ground, "sea": place.sea, "cars": "res://assets/cars", "people": "res://assets/people/lookout", "bind": rig.bind,
-		"plants": {"folder": "res://assets/plants/big_sur", "scrub": look.scrub, "trees": look.trees,
+		"plants": {"folder": "res://assets/plants/big_sur", "scrub": look.scrub, "trees": look.trees, "under": look.under,
 			# Beyond that a redwood of 40 metres shows a tenth of its 40,000 triangles.
 			"far": {"near": 24.0}},
 		"hills": look.hills,
@@ -104,16 +106,18 @@ func build() -> void:
 	add_child(road)
 	road.open("res://data/road.json", "res://data/stretches")
 	road.moved.connect(go_over)
-	begin(place.start.stretch, vector(place.start.at))
 	yaw = place.start.yaw
-	if FileAccess.file_exists(CAR + "/sheet.json"): drive_in(walker.body)
+	# Where somebody goes on is built at once, and not the beginning before it.
+	var last := {} if OS.get_cmdline_user_args().has("--capture") else Keep.new(saves).read("auto")
+	if road.row(str(last.get("stretch", ""))).is_empty() or not last.get("at") is Vector3 or not last.at.is_finite() or not begin(last.stretch, last.at): begin(place.start.stretch, vector(place.start.at))
+	if FileAccess.file_exists(CAR + "/sheet.json"): drive_in(walker.body, last.get("ride"))
 
 
 # That stretch is there, wherever one was before, with all that is in sight, and the walker, the traffic, the car and the sounds are in it. False if there is no such stretch.
 func open_at(id: String, at: Vector3) -> bool:
 	var was := road.origin
 	var before := road.here
-	if not road.start(id, at): return false
+	if not road.start(id, at, SOON): return false
 	if before and before != road.here:
 		walker.ground = road.here.town.footing
 		var by := Vector3(was.x - road.origin.x, 0, was.y - road.origin.y)
@@ -150,7 +154,8 @@ func go_over(by: Vector3) -> void:
 	if ears: ears.go_over(by)
 
 
-func drive_in(start: Vector3) -> void:
+# `was` is what a saved game knows of the car: somebody may have walked far from it and from every road.
+func drive_in(start: Vector3, was = null) -> void:
 	ride = Ride.new()
 	add_child(ride)
 	# Count a film of the real street for how many, which and how they drive: addons/anka_world/streets/README.md.
@@ -158,7 +163,8 @@ func drive_in(start: Vector3) -> void:
 		ride.free()
 		ride = null
 		return
-	if not ride.park(start):
+	if was is Dictionary and was.get("pose") is Transform3D: ride.set_down(was.pose)
+	elif not ride.park(start):
 		push_warning("No room for a car within 150 m of the start")
 		ride.free()
 		ride = null
@@ -314,7 +320,7 @@ func restore(from: Dictionary) -> void:
 	# Streets may have changed since.
 	var at: Vector3 = road.here.town.footing.standing(from.at)
 	if at.is_finite() and not is_nan(walker.ground.floor_height_at(at)): walker.place(at)
-	road.fill(walker.body)
+	road.fill(walker.body, SOON)
 	light(true)
 
 

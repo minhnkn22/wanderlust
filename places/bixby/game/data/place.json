@@ -42,10 +42,12 @@
    "plants": "grass_ground",
    "soil": "dry_ground_rocks",
    "rock": "rock_face_03",
-   "cliff": "aerial_rocks_02"
+   "cliff": "aerial_rocks_02",
+   "litter": "forest_leaves_04"
   },
   "scrub": ["coyote", "sage"],
   "trees": ["redwood", "tall_redwood", "cypress", "alder"],
+  "under": ["fern"],
   "hills": [
    {"file": "res://data/far", "at": [0, 0]}
   ]

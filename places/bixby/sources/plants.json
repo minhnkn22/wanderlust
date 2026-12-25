@@ -340,6 +340,18 @@
     "metres": 1.8,
     "size": 512
    }
+  },
+  "fern": {
+   "about": "Western sword fern, 67 times recorded within 2.5 km of Pfeiffer Big Sur. As it was scanned, made higher: grown ones stand 0.5 to 1 m",
+   "form": "scanned",
+   "model": "fern_02",
+   "height": 0.7,
+   "seeds": [
+    0,
+    1,
+    2,
+    3
+   ]
   }
  }
 }

@@ -27,6 +27,8 @@ five of them are there. All after the first were made by tools. What cuts, build
 
 The game data of the first three lie in this repository, those from Molera on in the owner's Google Drive, listed with their hashes in `places/bixby/store.json`. All of it would be some 5 to 7 GB. Without the store the game runs and the road ends at Molera.
 
+Needles, leaves and ferns lie below its trees, and a saved game begins in its own stretch without building the ones before (branch feat/quick-start, the engine's half is its #57).
+
 Next: stretch after stretch.
 
 ## Bixby Creek, the second stretch · 24 December 2026
