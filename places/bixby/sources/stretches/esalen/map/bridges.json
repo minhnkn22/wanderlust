@@ -1,0 +1,78 @@
+[
+ {
+  "at": [
+   -121.646939,
+   36.135236
+  ],
+  "number": "44 0051",
+  "over": "BUCK CREEK",
+  "carries": "STATE ROUTE 1",
+  "where": "05-MON-001-R33.67",
+  "year": 1965,
+  "stuff": "2",
+  "kind": "05",
+  "spans": 4,
+  "more": 0,
+  "span": 27.4,
+  "long": 80,
+  "road": 8.5,
+  "deck": 10.4
+ },
+ {
+  "at": [
+   -121.623161,
+   36.106417
+  ],
+  "number": "44 0054",
+  "over": "DOLAN CREEK",
+  "carries": "STATE ROUTE 1",
+  "where": "05-MON-001-31.17",
+  "year": 1961,
+  "stuff": "5",
+  "kind": "02",
+  "spans": 4,
+  "more": 2,
+  "span": 22.8,
+  "long": 126.1,
+  "road": 8.5,
+  "deck": 10.4
+ },
+ {
+  "at": [
+   -121.637881,
+   36.12545
+  ],
+  "number": "44 0052",
+  "over": "HOT SPRINGS CREEK",
+  "carries": "STATE ROUTE 1",
+  "where": "05-MON-001-32.81",
+  "year": 1963,
+  "stuff": "6",
+  "kind": "02",
+  "spans": 4,
+  "more": 0,
+  "span": 28.2,
+  "long": 111.6,
+  "road": 8.5,
+  "deck": 10.4
+ },
+ {
+  "at": [
+   -121.630539,
+   36.120186
+  ],
+  "number": "44 0053",
+  "over": "LIME CREEK",
+  "carries": "STATE ROUTE 1",
+  "where": "05-MON-001-32.25",
+  "year": 1975,
+  "stuff": "6",
+  "kind": "02",
+  "spans": 2,
+  "more": 0,
+  "span": 29.7,
+  "long": 58.9,
+  "road": 9.8,
+  "deck": 10.4
+ }
+]

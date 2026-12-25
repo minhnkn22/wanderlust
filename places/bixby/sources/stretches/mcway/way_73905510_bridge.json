@@ -3,16 +3,16 @@
  "about": "Over Buck Creek, 1965: number 44 0051 of the National Bridge Inventory, public domain, which gives a box of beams in 4 spans up to 27.4 m, 80 m long, 8.5 m between kerbs and 10.4 m to its edges. Place and height from the laser survey. Reckoned: beams as deep as their span asks for, the longest span over the lowest ground, columns, a pierced railing of its time",
  "way": "way/73905510",
  "zero": [
-  921.81,
-  1820.1
+  922.65,
+  1821.91
  ],
  "towards": [
-  892.53,
-  1762.08
+  886.23,
+  1750.71
  ],
  "ends": [
   0,
-  65.0
+  80.0
  ],
  "half": 3.66,
  "kerb": 4.25,
@@ -36,34 +36,39 @@
   "open": 0.26,
   "posts": [
    0.2,
-   3.14,
-   6.07,
-   9.01,
-   11.95,
-   14.88,
-   17.82,
-   20.75,
-   23.69,
-   26.63,
-   29.56,
-   32.5,
-   35.44,
-   38.37,
-   41.31,
-   44.25,
-   47.18,
-   50.12,
-   53.05,
-   55.99,
-   58.93,
-   61.86,
-   64.8
+   3.15,
+   6.1,
+   9.04,
+   11.99,
+   14.94,
+   17.89,
+   20.84,
+   23.79,
+   26.73,
+   29.68,
+   32.63,
+   35.58,
+   38.53,
+   41.47,
+   44.42,
+   47.37,
+   50.32,
+   53.27,
+   56.21,
+   59.16,
+   62.11,
+   65.06,
+   68.01,
+   70.96,
+   73.9,
+   76.85,
+   79.8
   ]
  },
  "bents": [
-  27.4,
-  39.93,
-  52.46
+  3.3,
+  30.7,
+  55.35
  ],
  "column": {
   "at": 2.81,
@@ -77,8 +82,8 @@
    0.3
   ],
   [
-   64.7,
-   68.0
+   79.7,
+   83.0
   ]
  ]
 }

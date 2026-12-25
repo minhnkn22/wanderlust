@@ -3,12 +3,12 @@
  "about": "Over Castro Canyon, 1937: number 44 0035 of the National Bridge Inventory, public domain, which gives beams in 5 spans up to 15.5 m, 72.8 m long, 8.3 m between kerbs and 9.2 m to its edges. Place and height from the laser survey. Reckoned: beams as deep as their span asks for, the longest span over the lowest ground, columns, a pierced railing of its time",
  "way": "way/1072399429",
  "zero": [
-  -299.56,
-  -525.14
+  -299.7,
+  -526.13
  ],
  "towards": [
-  -344.28,
-  -577.29
+  -345.27,
+  -577.43
  ],
  "ends": [
   0,
@@ -63,10 +63,10 @@
   ]
  },
  "bents": [
-  14.61,
-  29.23,
-  44.73,
-  58.84
+  14.12,
+  28.23,
+  43.73,
+  58.35
  ],
  "column": {
   "at": 2.48,

@@ -1,0 +1,64 @@
+{
+ "map": "map",
+ "photo": "../../../build/esalen/aerial.png",
+ "area": {
+  "at": [
+   -2560,
+   -2624
+  ]
+ },
+ "step": 1,
+ "houses": {
+  "clear": 1.0,
+  "most": 8
+ },
+ "paint": {
+  "photo": "../../../build/esalen/aerial_fine.png",
+  "area": {
+   "at": [
+    -1540.0,
+    -2220.0
+   ]
+  },
+  "step": 0.4,
+  "roads": [
+   "primary"
+  ],
+  "older": [
+   "../../../build/esalen/aerial_fine_2022.png"
+  ]
+ },
+ "roads": {
+  "primary": 7.3,
+  "unclassified": 5.0,
+  "residential": 4.6
+ },
+ "changes": {
+  "shift": {
+   "way/256309196": [
+    -2.0,
+    -1.0
+   ],
+   "way/256309206": [
+    -4.0,
+    -1.0
+   ],
+   "way/256309209": [
+    -1.5,
+    0.5
+   ],
+   "way/256309224": [
+    -2.0,
+    0.0
+   ],
+   "way/256309243": [
+    -4.0,
+    0.0
+   ],
+   "way/256309245": [
+    -3.0,
+    -0.5
+   ]
+  }
+ }
+}
