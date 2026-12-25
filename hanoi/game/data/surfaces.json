@@ -5,14 +5,14 @@
    "scan": "grass_rough",
    "metres": 2.4,
    "low": [
-    0.19,
+    0.18,
     0.25,
-    0.1
+    0.09
    ],
    "high": [
-    0.42,
+    0.4,
     0.47,
-    0.24
+    0.21
    ],
    "rough": [
     0.95,
@@ -20,7 +20,8 @@
    ],
    "patches": 0.3,
    "relief": 1.0,
-   "from": "masterisehomes.com, drone over VinUni and DJI_0095: unbuilt land is green with brown patches"
+   "drift": {"tint": [1.95, 1.13, 1.0], "metres": 14},
+   "from": "masterisehomes.com, drone over VinUni and DJI_0095: unbuilt land is green with brown patches. Drift: the field beside the towers there, red to green 0.55 to 0.81 with 0.68 in the middle, light 0.76 to 1.21 of the middle, taken as for the lawn. Tones: brought to that 0.68, they had 0.82"
   },
   "lawn": {
    "scan": "grass_lawn",
@@ -41,7 +42,8 @@
    ],
    "patches": 0.28,
    "relief": 1.0,
-   "from": "estimate. More patches than before, 0.16: the lawns were too even beside photographs"
+   "drift": {"tint": [1.9, 1.09, 1.0], "metres": 11},
+   "from": "tones: estimate. Drift: masterisehomes.com DJI_0095, the mown lawn of the roundabout from the air, light smoothed over 5 m: red to green 0.42 to 0.62 from the greenest tenth to the yellowest, light 0.81 to 1.10 of the middle. The tint is that range over the 0.7 of itself that lies between those tenths. How wide: by eye on the same lawn, 5 to 15 m"
   },
   "yard": {
    "scan": "concrete",

@@ -44,6 +44,7 @@ Packed by `tools/green_scans.sh`. The colours on screen are not the scans' own: 
 | Dry Ground Rocks (soil), stand-in | Rob Tuytel | https://polyhaven.com/a/dry_ground_rocks | CC0 1.0 | 2026-12-23 | ebfb8b98… colour, 6e4d9e19… relief |
 | Grass004 (lawn), Ground037 (weeds), Ground080 (trodden sand), Rocks023 (stone banks), stand-ins | ambientCG, Lennart Demes | https://ambientcg.com/a/Grass004 and so on | CC0 1.0 | 2026-12-23 | d7d3f08e…, defa9f88…, 7b8593f6…, e6d52538… |
 | Every tree, palm, shrub, hedge and the blades of grass, stand-ins for the real species | see `game/assets/plants/street/CREDITS.md`: scans of Poly Haven and ambientCG | | CC0 1.0 | 2026-12-25, with Atum World | |
+| Rooms and shelves behind shop windows, stand-ins | see `game/assets/goods/shops/CREDITS.md` and `game/assets/goods/shops/rooms/CREDITS.md`: scans of Poly Haven, each with its maker, and people of Microsoft Rocketbox | | CC0 1.0, and MIT for the people, whose notice stands there | 2026-12-25, with Atum World | |
 | Crossings, lights, stops, chargers, gates, benches, poles (`sources/ocean-park/points.json`) | OpenStreetMap contributors, in the Overture Maps edition 2026-12-16.0 | https://overturemaps.org | ODbL 1.0 | 2026-12-23 | |
 | Letters on signs and number plates: Liberation Sans Bold and Bold Italic, `sources/fonts` | Red Hat, Inc. | https://github.com/liberationfonts | SIL OFL 1.1 | 2026-12-23 | |
 

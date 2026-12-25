@@ -68,6 +68,11 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 - **The end of the survey is a hole.** Past the box lay a brown void, and from a high road one sees it at once. Coarse heights and a satellite's picture fill it in an hour.
 - **Godot turns the normal of a back face round by itself** where a shader has `cull_disabled`. Doing it again (`if (!FRONT_FACING) NORMAL = -NORMAL`) draws hair, leaves and cloth black from behind. Only a closed
   part that a mirror turned inside out wants it. Four squares facing four ways, drawn once, settle which case it is.
+- **A cloth that writes `ALPHA = 1.0` is not solid.** The Compatibility renderer sorts such a shader with the see-through things. Its early depth pass, which would
+  save it, is switched off on Apple, Adreno, Mali and PowerVR chips, so on phones and Macs the white sheer covered the grey drape before it. The software renderer
+  of a cloud machine has the pass and showed nothing wrong. Give solid things a shader without `ALPHA`, and look at pictures from a real chip.
+- **`BAKE_DISABLED` does not keep a lamp out of a VoxelGI.** Its bounces were in the lightmap already, came a second time, and rooms lit by lamps were up to 1.6 times as bright. Set
+  `light_indirect_energy = 0` as well.
 - **Contact shading draws a dotted line round every edge in the Compatibility renderer.** Godot's `ssao_enabled` is fine in Forward+. Turn it off where `RenderingServer.get_current_rendering_method()` is `gl_compatibility`,
   and look at pictures from both: a browser's never had it, so only the desktop's Compatibility pictures looked wrong.
 - **One glaring spot can take the range of a whole picture.** Light in eight bits shares one scale. A few texels beside a lit strip were 51 where a wall is 0.03, and the ceiling kept six codes of 255: grey patches with hard edges, in four homes before
@@ -271,6 +276,9 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 - **A map carries the names of those who drew it.** Ask for it without them (`out;`, not `out meta;`), before it goes into a public repository.
 - **What a survey sees is not always what it says.** It called a bridge a row of tall trees and a cliff a forest. Look at the tallest things first.
 - **A bird 80 m up is a tree to a laser.** One echo on a bare ridge became a redwood that could be seen for miles. `growth.py` drops columns that no tree could be.
+- **What no instrument has seen is still a decision.** Neither laser nor photograph sees the floor of a wood, so for months it was the grey of the open ground beside it, and the most beautiful stretch of the road looked unfinished.
+  Say that it is a guess, take from others who counted what grows there, and put it there.
+- **A scan with one dark spot is a grid.** The spot marched up the hill in rows as soon as nothing covered it. Look at a new ground bare, from a walker's height, along a slope.
 - **What lies past the edge of a map is a decision.** A texture repeats its last value there, and a rock at the edge became five kilometres without sea. Say what is beyond, and look at a survey that ends in the worst place.
 - **A rule of towns is wrong in the open.** "All that touches a pavement is as high as it" holds for a block. In the country everything touches.
 - **What is let go is still held by somebody.** A rig kept every material it had ever lit, and a ride stood in a town that was gone. Hold loosely, and test the jump to a far place, not only the drive to the next.
@@ -339,3 +347,11 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
   before starting three, and let a picture stay in bytes until it is worked on.
 - **Trace the light before you tune the shade.** Whether a corner is too dark cannot be told by looking when three things darken it at once. Eighteen spots in a yard of boxes and two hundred lines that follow rays gave a number for each setting, and showed that the famous one, contact shade, did next to nothing and the other did all.
 - **Ask who never got it.** The map of the sky over the streets lay there for days, and ground and houses read it. Trees, tables and people did not, because nobody had bound them.
+- **Asking again helps only if the wrong answer is forgotten.** A photograph that broke off was read again four times, each time out of the library's own memory. Test a repair of the network with a server that really breaks off.
+- **Look at a thing while it happens, not only at how it ends.** A test asked whether a saved game had built the right place, and it had, after building two others first. Write down what is done in what order, and ask about that.
+- **Read what a tool counts, and drive over what it built.** A town reported one road on another level, among ten other numbers. It was the bridge of the main road, and both lanes turned round before it. A tool should name what it leaves out, not
+  count it, and a new stretch is looked at from the wheel, with every bridge from its side, before anything else is done with it.
+- **Two that meet are measured alike.** A better way to find a road went into the newest stretch alone, and it met its neighbour, traced the old way, with a kink of 1.8 m. Mended there, the next line had one of 2.2. When a measure gets better, whatever touches
+  the new piece is measured again, and one test goes over every line that there is, not only over the new one.
+- **A sign means nothing where it was never tried.** To the infrared, green is what lives. In deep shadow bare rock is as green, since only the blue sky shines there. Before a rule decides over a million points, look at what it says of the ones it is for.
+- **Do not let two effects share one job.** The dark under cars was made lighter because light found on the screen gave the rest, and that was measured from the side, by day. From behind, where a player sits, it gives nothing, by night it is off, and the cars floated. Whatever must be there is whole by itself. What comes on top may be too much.

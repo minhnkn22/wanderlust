@@ -97,100 +97,165 @@
    "weather": 0.7,
    "bills": 0.0,
    "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02, 03, 04 (27 March 2023): white fronts four years old, faint grey under sills, no bills, no mended render. One estate, painted alike: tins differ by 3 percent, estimate",
+   "across": {
+    "far": 28.5,
+    "high": 11.2,
+    "tone": "#cfccc4",
+    "from": "measured in the built town: from front to front on Hải Âu 2, 215 fronts, and the houses there. One number for the whole town, whose shopping streets go from 15 to 38 m: the shader takes no more. Tone: the white of the shophouses, a little darkened by their own windows, estimate"
+   },
    "signs": [
     {
      "say": "CÀ PHÊ",
+     "look": "letters",
      "trade": "cafe"
     },
     {
      "say": "TRÀ SỮA",
+     "look": "letters",
      "trade": "cafe"
     },
     {
      "say": "NHÀ THUỐC",
+     "look": "painted",
      "trade": "pharmacy"
     },
     {
      "say": "SIÊU THỊ MINI",
+     "look": "letters",
      "trade": "grocer"
     },
     {
      "say": "BÁNH MÌ",
+     "look": "letters",
      "trade": "bakery"
     },
     {
      "say": "PHỞ BÒ",
-     "trade": "cafe"
+     "look": "box",
+     "trade": "restaurant"
     },
     {
      "say": "BÚN CHẢ",
-     "trade": "cafe"
+     "look": "letters",
+     "trade": "restaurant"
+    },
+    {
+     "say": "ĐIỆN THOẠI",
+     "look": "letters",
+     "trade": "electronics"
+    },
+    {
+     "say": "VĂN PHÒNG PHẨM",
+     "look": "painted",
+     "trade": "books"
+    },
+    {
+     "say": "THỜI TRANG",
+     "look": "letters",
+     "trade": "clothes"
+    },
+    {
+     "say": "MỸ PHẨM",
+     "look": "letters",
+     "trade": "pharmacy"
+    },
+    {
+     "say": "ĐIỆN MÁY",
+     "look": "box",
+     "trade": "electronics"
     },
     {
      "say": "LẨU NƯỚNG",
-     "trade": "cafe"
+     "look": "letters",
+     "trade": "restaurant"
     },
     {
      "say": "TIỆM BÁNH",
+     "look": "letters",
      "trade": "bakery"
     },
     {
      "say": "GIẶT LÀ",
+     "look": "letters",
      "trade": "clothes"
     },
     {
-     "say": "CẮT TÓC NAM"
+     "say": "CẮT TÓC NAM",
+     "look": "painted",
+     "trade": "salon"
     },
     {
-     "say": "NAIL & SPA"
+     "say": "NAIL & SPA",
+     "look": "letters",
+     "trade": "salon"
     },
     {
      "say": "PHÒNG KHÁM NHI",
-     "trade": "pharmacy"
+     "look": "letters",
+     "trade": "clinic"
     },
     {
      "say": "NHA KHOA",
-     "trade": "pharmacy"
+     "look": "box",
+     "trade": "clinic"
     },
     {
      "say": "TIẾNG ANH TRẺ EM",
+     "look": "letters",
      "trade": "books"
     },
     {
-     "say": "MẦM NON"
+     "say": "MẦM NON",
+     "look": "letters",
+     "trade": "books"
     },
     {
-     "say": "YOGA"
+     "say": "YOGA",
+     "look": "painted",
+     "trade": "clothes"
     },
     {
-     "say": "CHO THUÊ VĂN PHÒNG"
+     "say": "CHO THUÊ VĂN PHÒNG",
+     "look": "letters",
+     "trade": "books"
     },
     {
-     "say": "NHÀ ĐẤT OCEAN PARK"
+     "say": "NHÀ ĐẤT OCEAN PARK",
+     "look": "letters",
+     "trade": "books"
     },
     {
-     "say": "HOA TƯƠI"
-    },
-    {
-     "say": "TRÁI CÂY SẠCH",
+     "say": "HOA TƯƠI",
+     "look": "box",
      "trade": "grocer"
     },
     {
-     "say": "THÚ CƯNG"
+     "say": "TRÁI CÂY SẠCH",
+     "look": "letters",
+     "trade": "grocer"
+    },
+    {
+     "say": "THÚ CƯNG",
+     "look": "letters",
+     "trade": "kitchen"
     },
     {
      "say": "SỬA XE ĐIỆN",
+     "look": "painted",
      "trade": "hardware"
     },
     {
-     "say": "CHUYỂN PHÁT NHANH"
+     "say": "CHUYỂN PHÁT NHANH",
+     "look": "letters",
+     "trade": "hardware"
     },
     {
      "say": "ĐỒ GIA DỤNG",
+     "look": "letters",
      "trade": "kitchen"
     }
    ],
-   "signs_from": "trades that live under Hanoi apartment houses, chosen. No real firm. Newone - first blue VinFast VF 9 Plus 6 seats 02, 03, 04 (27 March 2023) show one blue board with white letters on the first floor and lit orange letters over a ground floor, most fronts bare: nothing more could be read",
+   "signs_from": "Which trades and how many of each: a guess. What stands behind the panes is the nearest kind that Atum World has pictures of, so a kindergarten and an estate agent have books. trades that live under Hanoi apartment houses, chosen. No real firm. Newone - first blue VinFast VF 9 Plus 6 seats 02, 03, 04 (27 March 2023) show one blue board with white letters on the first floor and lit orange letters over a ground floor, most fronts bare: nothing more could be read. Four of the five that one can make out are single letters on the wall or on a dark board, one is a small blue board: hence the looks. By day under a closed sky, linear luminance beside a wall of 0.49: orange letters on the wall 0.24 to 0.47 with peaks of 0.74 to 0.78, white and yellow ones before a dark room up to 0.97 to 0.99, the shops inside 0.025 to 0.096",
    "sign_share": {
     "shophouse": 0.7,
     "shophouse sand": 0.7,
@@ -200,28 +265,7 @@
     "shophouse row": 0.85,
     "sapphire lit": 0.7
    },
-   "sign_tones": [
-    [
-     "1c2f7a",
-     "f4f4f4"
-    ],
-    [
-     "e0672a",
-     "fff1dc"
-    ],
-    [
-     "f2f2ef",
-     "2b2d30"
-    ],
-    [
-     "1f6b45",
-     "f4f4f4"
-    ],
-    [
-     "8e1420",
-     "fff1dc"
-    ]
-   ],
+   "sign_tones": [["f2f2ef", "e0672a"], ["f2f2ef", "1c2f7a"], ["1c2f7a", "f4f4f4"], ["f2f2ef", "8e1420"], ["2b2118", "ffe9c0"], ["f2f2ef", "1f6b45"]],
    "dress": {
     "about": "ac: outdoor units one sees, washing: racks and lines, plants: pots, shut: awnings or roll-up blinds, screen: thin bars over the whole opening",
     "sapphire": {
@@ -460,7 +504,9 @@
    "clouds": 0.75,
    "high": 0.8,
    "overcast": 2.5,
-   "from": "masterisehomes.com DJI_0095 and the drone over VinUni: a thin high veil and few low clouds. How much: by eye. Closed sky: a road as bright as in the middle of five photographs of Newone's of 2021 and 27 March 2023, linear luminance 0.16. White walls come to 0.39 where those have 0.48, the sky to 0.53 for 0.70: the telephone's own curve, which nobody imitates here"
+   "closed_gain": 1.15,
+   "closed_white": 2.5,
+   "from": "masterisehomes.com DJI_0095 and the drone over VinUni: a thin high veil and few low clouds. How much: by eye. Closed sky by day, linear luminance, on the view of photograph 03, with the ratio to the road in brackets. Middle of five photographs of Newone's of 2021 and 27 March 2023: road 0.157, white wall 0.491 (3.12), sky 0.696 (4.42). Photograph 03 alone: 0.219, 0.604 (2.76), 0.782 (3.57). Here with gain 2.5 and the usual white: 0.150, 0.364 (2.43), 0.528 (3.52). With `closed_gain` and `closed_white`: 0.175, 0.410 (2.34), 0.598 (3.41). Both are kept for how bright the picture is as a whole. They do not mend walls that are too dark beside the road, which is a matter of tones. Both fade out below twenty degrees of sun, so nothing changes from dusk to dawn"
   },
   "plants": {
    "folder": "assets/plants/street",

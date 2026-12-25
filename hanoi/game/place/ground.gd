@@ -66,12 +66,12 @@ func lit(_sun: float) -> void:
 
 ## Stripes at the crossings that the map names, as pieces laid a centimetre over the road.
 func laid() -> void:
-	var plan = JSON.parse_string(FileAccess.get_file_as_string(DATA + "set.json"))
+	var plan = JSON.parse_string(FileAccess.get_file_as_string(DATA + "crossings.json"))
 	if not plan is Dictionary: return
 	var how: Dictionary = surfaces.zebra
 	var step: float = how.stripe + how.gap
 	var stripes := []
-	for row in plan.get("zebras", []):
+	for row in plan.rows:
 		var many := floori((row[3] - 0.5) / step)
 		var pose := Transform3D(Basis(Vector3.UP, row[2]), Vector3(row[0], 0.012, row[1]))
 		for k in many: stripes.append([pose * Transform3D(Basis(), Vector3(0, 0, (k - (many - 1) * 0.5) * step)), how.depth, how.stripe])
@@ -122,6 +122,10 @@ func around(main, finish: Node3D) -> void:
 	var rows: Dictionary = finish.how.ground.rows
 	for name in rows: tones.append((Paving.linear(rows[name].low) + Paving.linear(rows[name].high)) * 0.5)
 	while tones.size() < 16: tones.append(Vector3.ONE * 0.2)
+	var drift := PackedVector4Array()
+	for name in rows: drift.append(Paving.drift_of(rows[name]))
+	drift.resize(16)
+	look.set_shader_parameter("drift", drift)
 	look.set_shader_parameter("tones", tones)
 	# Which row stands for a finish of the town's plan: nothing, road, pavement, path, kerb, plain ground, grass, wood, sand, water, house.
 	var row_of := PackedInt32Array()
