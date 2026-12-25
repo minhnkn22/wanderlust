@@ -25,6 +25,8 @@ $GODOT --headless --path game --import
 The names of those to come stand in `sources/road/onward.json`. So does `more`, which gives a stretch the ground of a landmark that stands off the road, as Point Sur's rock does. `sh sources/rebuild.sh STRETCH STEP ...` does single steps, and `shared` what all have in common. The surveyed heights of a stretch (`map/heights.npz`, 20 MB) are not in Git
 except those of Bixby Creek: the step `heights` brings the same ones again. The cars in the turn-outs stand where they stood on an aerial photograph: `sources/stretches/bixby/parked.json` lists them, `people.json` the visitors beside them.
 
+A saved game begins in its own stretch at once, 21 seconds instead of 30 in Big Sur, and the next stretch comes by itself if it is more than 1.2 km off (`SOON` in `game/main.gd`). `tests/onward.gd` drives over the first two lines, `-- far` over the others.
+
 `tests/seam_pace.gd -- LINE` measures the pace over the end of a stretch, counted from the north. In a stretch's folder `floor.webp` tells what the ground is like under its trees, where the photograph shows crowns: the step `growth` makes it.
 
 A stretch is 32 to 87 MB of game data, so not all 101 can lie in Git. The first three do. From Molera on they lie in a store, packed by `atum/tools/play/store.py`, and `store.json` lists each with its hash. The owner's is the folder `Wanderlust/road` in their Google Drive. Without it the game runs as well, and the road ends at Molera for now.

@@ -39,6 +39,8 @@ var dash: Dash
 var hud: Hud
 var ears: Ears
 var keep: Keep
+# Metres to the next stretch of the road from which on nobody waits for it when the game begins. It lies behind hills there, and comes by itself.
+const SOON := 1200.0
 var saves := "user://game"
 # The last save as it was read, with what this place has no use for today.
 var kept := {}
@@ -104,8 +106,10 @@ func build() -> void:
 	add_child(road)
 	road.open("res://data/road.json", "res://data/stretches")
 	road.moved.connect(go_over)
-	begin(place.start.stretch, vector(place.start.at))
 	yaw = place.start.yaw
+	# Where somebody goes on is built at once, and not the beginning before it.
+	var last := {} if OS.get_cmdline_user_args().has("--capture") else Keep.new(saves).read("auto")
+	if road.row(str(last.get("stretch", ""))).is_empty() or not last.get("at") is Vector3 or not last.at.is_finite() or not begin(last.stretch, last.at): begin(place.start.stretch, vector(place.start.at))
 	if FileAccess.file_exists(CAR + "/sheet.json"): drive_in(walker.body)
 
 
@@ -113,7 +117,7 @@ func build() -> void:
 func open_at(id: String, at: Vector3) -> bool:
 	var was := road.origin
 	var before := road.here
-	if not road.start(id, at): return false
+	if not road.start(id, at, SOON): return false
 	if before and before != road.here:
 		walker.ground = road.here.town.footing
 		var by := Vector3(was.x - road.origin.x, 0, was.y - road.origin.y)

@@ -6,6 +6,8 @@ const DT := 1.0 / 60
 
 var ok := true
 var scene: Node3D
+# Stretches that were there since the game began, in order.
+var built := []
 var saves := OS.get_cache_dir().path_join("bixby-onward-%d/game" % OS.get_process_id())
 
 
@@ -22,6 +24,8 @@ func _initialize() -> void:
 func open() -> void:
 	scene = load("res://main.tscn").instantiate()
 	scene.saves = saves
+	built = []
+	scene.road.came.connect(func(one): built.append(one.id))
 	root.add_child(scene)
 	await process_frame
 	scene.set_process(false)
@@ -39,9 +43,10 @@ func run() -> void:
 	var there := []
 	for one in road.list: there.append(one.id)
 	check(there.size() > 1, "There is a second stretch")
-	# Southwards over every line there is, and back over the first.
-	var ways := [[0, 1], [1, -1]]
-	for k in range(1, there.size() - 1): ways.append([k, 1])
+	# Southwards over every line there is, and back over the first. With `far` those from the third stretch on, or all of it takes minutes.
+	var far := OS.get_cmdline_user_args().has("far")
+	var ways := [] if far else [[0, 1], [1, -1]]
+	for k in range(2 if far else 1, there.size() - 1 if far else mini(there.size() - 1, 2)): ways.append([k, 1])
 	for way in ways:
 		var go := ["south" if way[1] > 0 else "north", there[way[0] + way[1]], way[1]]
 		if road.here.id != there[way[0]]:
@@ -97,6 +102,9 @@ func run() -> void:
 		check(jumped < 1.5, "Another car jumps %.1f m" % jumped)
 		check(seated, "It lost its way")
 		check(scene.camera.position.distance_to(ride.car.position) < 5.0, "The eye stays with the car")
+	if far:
+		await goes_on(there[-1])
+		return
 	# Where the road ends for now, asking once more turns it round.
 	if road.here.id != there[0]:
 		ride.driver.release()
@@ -133,6 +141,28 @@ func run() -> void:
 	check(on_map(scene.ride.car.position).distance_to(parked_) < 1.0, "The car was parked at %s and is at %s" % [parked_, on_map(scene.ride.car.position)])
 	check(scene.road.here.id == "little_sur" and on_map(scene.walker.body).distance_to(stood) < 1.5, "A saved game goes on in %s at %s, not %s" % [scene.road.here.id, on_map(scene.walker.body), stood])
 	check(Vector2(scene.ride.car.position.x, scene.ride.car.position.z).distance_to(Vector2(kept.ride.pose.origin.x, kept.ride.pose.origin.z)) < 1.0, "And so does the car")
+	await end()
+
+
+# Whoever stopped far down the road goes on there, and nothing is built of where the game begins.
+func goes_on(last: String) -> void:
+	scene.ride.driver.release()
+	scene.ride.driver.drive.stop()
+	if scene.road.here.id != last: check(scene.open_at(last, Vector3.ZERO), "The last stretch is there")
+	var lane := lane_at(scene.road.here.net, Vector3.ZERO)
+	check(scene.ride.park(scene.road.here.net.point(lane.lane, lane.s)), "It stands on the road in " + last)
+	scene.ride.enter(scene.camera)
+	scene._process(DT)
+	var stood: Vector3 = scene.ride.car.position
+	check(scene.keep.write("auto", scene.snapshot()), "It is saved")
+	scene.free()
+	await open()
+	check(scene.road.here.id == last and scene.ride.seated and scene.ride.car.position.distance_to(stood) < 1.0, "It does not go on in %s at %s: %s, %s" % [last, stood, scene.road.here.id, scene.ride.car.position])
+	check(built.has(last) and not built.has("bixby"), "Where the game begins is built first: %s" % [built])
+	await end()
+
+
+func end() -> void:
 	scene.free()
 	for file in DirAccess.get_files_at(saves.get_base_dir()): DirAccess.remove_absolute(saves.get_base_dir().path_join(file))
 	DirAccess.remove_absolute(saves.get_base_dir())
