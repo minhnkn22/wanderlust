@@ -1,4 +1,20 @@
 # Wanderlust development log
+## Nepenthe, and a road read out of two summers · 25 December 2026
+
+Branch feat/nepenthe in both repositories. The sixth stretch goes from Pfeiffer Canyon past Nepenthe and Deetjen's out onto the high coast: 6.8 km, Castro Canyon Bridge of 1937, 51,483 trees. [Where the place stands](places/bixby/STATE.md).
+
+The tools built it in ten minutes, and driving through it showed five faults, all in the tools. Castro Canyon Bridge was missing, because a drive that joins the road 0.3 m from its end counted as a street below it. The road lay up to 4.8 m off where trees hide its yellow line in the photographs of 2024: those of 2022 show it there. Four houses stood in the road, as the map draws houses under trees by guess. A corner of the ground lay in the asphalt where the bridge begins. And banks that lie in deep shadow on the photograph were black at noon. For that last one the first remedy asked the infrared what is bare ground, and caught a twentieth of it: in shadow bare rock is as green to the infrared as a wood. The laser survey knows better.
+
+The check that drives over every line then failed: Nepenthe met Big Sur with a kink of 1.8 m, since one was traced on two summers and one on one. Big Sur was built again, and then the next line had 2.2 m, so Molera was too. That was worth it for another reason. The photograph of 2022 shows the yellow line on the bridge over the Big Sur River, and the bridge had stood up to 7 m beside it. All lines but the first now meet within 0.3 m.
+
+`tests/onward.gd -- far` grows with the road and came near its limit, so it can be shared: `far 0/2` and `far 1/2`.
+
+The check of saved games ran out of time in Nepenthe, and not for want of a faster computer. Whoever gets out of a car is set down where one can walk to a road, and between these cliffs the search paced off square kilometres. In the game that would have been a frozen picture of minutes. It takes a tenth of a second now.
+
+Astra's review held it back with ten findings, all right. The remedy for the hillsides had opened a trap in towns: a closed yard of a hectare counted as a way out. The one for the asphalt at a bridge had left a slit beside it. Houses could have moved into a drive, a short bridge would have lost the street below it, and a fresh copy of this repository would have ended at Big Sur without a word: the far checks now say so if part of the road is not there.
+
+The second look, the last one a batch gets, found five things more: what one drive gained made up for what a house took of another; roads that no picture corrects had been kept clear at less than the width they are drawn; a short underpass off the middle of its bridge was not seen; a summer counted as whole by the boxes round its pictures and not by their outlines; and the packs of the game data were not there yet. All are mended, the first four each with a test in the engine. The three stretches read again with it have the same lines, heights and houses as before.
+
 ## A quicker start, and a floor for the redwoods · 25 December 2026
 
 Branch feat/quick-start in both repositories. The game read a saved game only after it had built the bridge, and then built the place where one had stopped. It now reads first: 21 s in Big Sur in place of 30.

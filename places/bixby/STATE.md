@@ -1,25 +1,27 @@
 # Where the work stands
 
-- **Works, 25 December 2026:** Highway 1 from Rocky Creek past Point Sur, Andrew Molera State Park and Big Sur to the canyon behind Pfeiffer Canyon Bridge, five stretches, some 26 km, driven without a stop. Surveyed ground at 2 m, Bixby Creek Bridge and Rocky Creek
-  Bridge of 1932, the bridges over the Little Sur River (1953), the Big Sur River (1940) and Pfeiffer Canyon (2017), the sea, 228,000 trees on their own ground and the scrub where a laser saw them, hills out to 24 km, the Model Y, five other makes in the traffic, 15
-  parked cars and six visitors at Bixby Creek, and sound. All but the first were made by tools alone, except that a look from above gave Point Sur's rock ground of its own (`more` in `sources/road/onward.json`). [Twenty-two views](docs/views.webp).
+- **Works, 25 December 2026:** Highway 1 from Rocky Creek past Point Sur, Andrew Molera State Park, Big Sur and Nepenthe to the high coast south of it, six stretches, some 32 km, driven without a stop. Surveyed ground at 2 m, Bixby Creek Bridge and Rocky Creek
+  Bridge of 1932, the bridges over the Little Sur River (1953), the Big Sur River (1940), Pfeiffer Canyon (2017) and Castro Canyon (1937), the sea, 280,000 trees on their own ground and the scrub where a laser saw them, hills out to 24 km, the Model Y, five other makes in the traffic, 15
+  parked cars and six visitors at Bixby Creek, and sound. All but the first were made by tools alone, except that a look from above gave Point Sur's rock ground of its own (`more` in `sources/road/onward.json`). [Twenty-five views](docs/views.webp).
 - **Redwoods as they stand there:** 128 of them that stand free, over 30 m high, were taken apart in the laser's points: half are higher than 48 m, the crown begins at a third of the height and is 9 m wide near the top and 16 in the middle. The tall ones along the road are built to that.
-- **Houses:** of 300, 237 have the height that the laser saw, 6 that of the map's storeys and 57 a guess, for want of a survey or under trees. A guess of two to four storeys had put blocks of flats beside the lodges.
-- **The road lies under its yellow line.** Measured again on the photograph, no part of it is more than 1 m off where the line can be seen. In Big Sur 300 m had been up to 6 m beside it.
-- **The lines between stretches:** both sides know the lane within 0.47 m at the worst of the four, 0.18 to 0.32 at the others, and its height within 0.03 m. The car drives itself over them, other cars go along, and one gets over on foot and out of a saved game (`tests/onward.gd`).
+- **Houses:** of 358, 280 have the height that the laser saw, 6 that of the map's storeys and 72 a guess, for want of a survey or under trees. A guess of two to four storeys had put blocks of flats beside the lodges.
+- **The road lies under its yellow line,** read out of two summers of photographs from Molera on, 2024 and 2022: trees that hide it in one show it in the other. The bridge over the Big Sur River had stood up to 7 m beside its place, and in Nepenthe the road up to 4.8 m.
+- **Houses that the map draws in the road** stand beside it, moved as little as that takes: four in Nepenthe, two in Big Sur, three in Molera. One on North Coast Ridge Road finds no room and stays, and so does the kiosk between the lanes of Pfeiffer Big Sur's entrance, which really stands there.
+- **Ground that the photograph shows in deep shadow** has the colour of the nearest ground in the light, from Molera on. It had been nearly black: 6% of the open ground in Big Sur, 3.3% in Nepenthe.
+- **The lines between stretches:** both sides know the lane within 0.3 m at all but the first (0.47), and its height within 0.03 m. Nepenthe first met Big Sur with a kink of 1.8 m, since one was traced on one summer and one on two. The car drives itself over them, other cars go along, and one gets over on foot and out of a saved game (`tests/onward.gd`).
 - **The floor of the woods:** needles below redwoods and grey leaves below alders, in the colours of two photographs, and ferns in drifts. Ferns are what people have recorded there. Where they stand is a guess. It costs about half a millisecond a frame between the redwoods.
 - **A saved game begins where it stopped,** and in Big Sur after 21 s and not 30, at the bridge after 11 and not 14. The next stretch comes while one plays.
-- **Checks:** `tests/start.gd` (every key, saves), `tests/crossing.gd` (over the bridge in 34 s, none of the four wheels more than 0.02 m off the road, the railing holds, one gets out on the bridge and walks under it), `tests/onward.gd` (in three parts: the first lines, the far ones, and saved games far down the road).
+- **Checks:** `tests/start.gd` (every key, saves), `tests/crossing.gd` (over the bridge in 34 s, none of the four wheels more than 0.02 m off the road, the railing holds, one gets out on the bridge and walks under it), `tests/onward.gd` (the first lines, the far ones in two parts, and saved games far down the road).
 - **Speed:** `tests/seam_pace.gd` on an M2 with 8 GB at 1280 by 720, half a minute over a line. From Point Sur to Molera: 13.3 ms a frame, 99 of 100 within 24. From Molera into the redwoods of Big Sur: 24 ms with all stops counted, most frames about 19. Standing between the
   redwoods took 38 ms, half of it for shade, and takes 15.6 since the sun's shadow map is 2048 wide and trees are whole up to 24 m. Single stops of 0.2 to 2 s come at another place in each run, never in the game's own scripts, with 4 to 5 GB of the memory swapped out by
   other programs. That they come from the full memory is likely, not proven.
 - **Play it in a browser:** https://nms-mac-mini.tail349cbf.ts.net:8449/ on the tailnet, from a copy in `~/Wanderlust-native/play-bixby` on the Mac mini. `update.sh` there takes this folder's newest state.
-- **Engine:** Atum World `main` since its pull request 57. `atum.lock.json` names the commit.
+- **Engine:** Atum World `main` since its pull request 61. `atum.lock.json` names the commit.
 
 ## Next
 
-1. The road goes on: Nepenthe, Partington, McWay and some 90 more to Malibu, where the older native build of Wanderlust waits. Each takes a few minutes of machine time and a look.
-2. The game data of those after Point Sur lie in a store outside Git ([README](README.md#a-road-of-stretches)), 49 and 79 MB for the first two. All of the road would be some 5 to 7 GB.
+1. The road goes on: Partington, McWay, Esalen and some 90 more to Malibu, where the older native build of Wanderlust waits. Each takes a few minutes of machine time and a look.
+2. The game data of those after Point Sur lie in a store outside Git ([README](README.md#a-road-of-stretches)), some 50 to 90 MB each. All of the road would be some 5 to 7 GB.
 3. Birds that one also sees.
 
 ## Known to be wrong or missing
@@ -37,7 +39,8 @@
 - The national inventory knows some viaducts of 1986 along the slope that the map does not mark as bridges. They are drawn as road on the ground.
 - Under cypresses the ground has the colour of the open ground around: no photograph of what lies there was at hand.
 - Nobody stands and nothing is parked south of Bixby Creek yet: that takes marks on a photograph.
-- South of Pfeiffer Canyon Bridge the road ends for now, and only the hills go on.
+- South of Nepenthe, above the sea, the road ends for now, and only the hills go on.
+- Little Sur and Point Sur are still built with one summer and with their shadows. Their yellow line lies open, and five houses beside Point Sur's service roads reach into those.
 - Below the redwoods there are ferns alone. In truth sorrel grows there as a carpet, and bracken, tanoak and bay between the stems, and fallen trunks lie about.
-- The lodges and shops of Big Sur are boxes of old planks with flat roofs and no windows.
+- The lodges and shops of Big Sur and Nepenthe are boxes of old planks with flat roofs and no windows.
 - The light station on Point Sur is plain blocks of the map's outlines. The tower has no lantern and does not flash.

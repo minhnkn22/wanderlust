@@ -1,0 +1,87 @@
+{
+ "made": "atum-world tools/streets/crossings",
+ "about": "Over Castro Canyon, 1937: number 44 0035 of the National Bridge Inventory, public domain, which gives beams in 5 spans up to 15.5 m, 72.8 m long, 8.3 m between kerbs and 9.2 m to its edges. Place and height from the laser survey. Reckoned: beams as deep as their span asks for, the longest span over the lowest ground, columns, a pierced railing of its time",
+ "way": "way/1072399429",
+ "zero": [
+  -299.56,
+  -525.14
+ ],
+ "towards": [
+  -344.28,
+  -577.29
+ ],
+ "ends": [
+  0,
+  72.96
+ ],
+ "half": 3.66,
+ "kerb": 4.15,
+ "deck": {
+  "edge": 4.6,
+  "slab": 0.2,
+  "beams": [
+   3.7,
+   0.4,
+   0.78
+  ],
+  "row": 4
+ },
+ "rail": {
+  "in": 4.26,
+  "out": 4.56,
+  "high": 0.95,
+  "foot": 0.25,
+  "cap": 0.2,
+  "pitch": 0.5,
+  "open": 0.26,
+  "posts": [
+   0.2,
+   3.22,
+   6.25,
+   9.27,
+   12.29,
+   15.32,
+   18.34,
+   21.36,
+   24.39,
+   27.41,
+   30.43,
+   33.46,
+   36.48,
+   39.5,
+   42.53,
+   45.55,
+   48.57,
+   51.6,
+   54.62,
+   57.64,
+   60.67,
+   63.69,
+   66.71,
+   69.74,
+   72.76
+  ]
+ },
+ "bents": [
+  14.61,
+  29.23,
+  44.73,
+  58.84
+ ],
+ "column": {
+  "at": 2.48,
+  "along": 0.7,
+  "across": 0.9,
+  "tie": 99
+ },
+ "abutments": [
+  [
+   -3,
+   0.3
+  ],
+  [
+   72.66,
+   75.96
+  ]
+ ]
+}
