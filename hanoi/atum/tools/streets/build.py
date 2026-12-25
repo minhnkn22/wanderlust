@@ -17,6 +17,7 @@ from shapely.geometry import LineString, Point, box
 from shapely.strtree import STRtree
 
 from tools.solids.glb import save
+from . import stamp
 from .ground import Mesh, Slope, compose, kerb_line, kerbs, paint, picture
 from .town import HERE, Map, buildings, cut, lanes, less, narrow, network, only, polygons, pull_back
 
@@ -127,7 +128,8 @@ def build(folder, out, more=None, changes=None):
     for row in rows: row.pop("on", None)
     overlap = narrow(rows)
     lines = paint(town, made, rules, ground["road"])
-    for finish, shape in lines.items(): ground["layers"]["road"] = less(ground["layers"]["road"], shape)
+    for finish, shape in lines.items():
+        for below in {"road", "concrete_road"} & ground["layers"].keys(): ground["layers"][below] = less(ground["layers"][below], shape)
     ground["layers"].update(lines)
     streets = [(r.line, r.name, r.half) for r in made["roads"].values() if r.line.length > 1]
     for h in houses:
@@ -154,7 +156,7 @@ def build(folder, out, more=None, changes=None):
         tile, meshes, top = box(i * size, j * size, (i + 1) * size, (j + 1) * size), {}, 0.0
         for finish, shape in sorted(ground["layers"].items()):
             part = cut(shape, tile)
-            up = cut(part, ground["raised"]) if finish not in ("road", "water", *lines) else None
+            up = cut(part, ground["raised"]) if finish not in ("road", "concrete_road", "water", *lines) else None
             for piece, lift in ((part, 0.0),) if up is None else ((up, rules["kerb"]), (less(part, ground["raised"]), 0.0)):
                 if piece.area > 1e-3: meshes.setdefault(finish, Mesh()).level(piece, slope, lift)
         for a, b in kerbs(ground, slope, tile):
@@ -212,7 +214,7 @@ def build(folder, out, more=None, changes=None):
         overlap=overlap,
         stuck=[r["id"] for r in drive if not r["next"] and not r["leave"]])
     write(out / "town.json", dict(
-        version=VERSION, made=MADE, latitude=town.plane.lat, longitude=town.plane.lon, box=[round(v, 2) for v in town.box.bounds], section=size, kerb=rules["kerb"], cell=rules["level_cell"],
+        version=VERSION, made=MADE, tools=stamp.tools(), latitude=town.plane.lat, longitude=town.plane.lon, box=[round(v, 2) for v in town.box.bounds], section=size, kerb=rules["kerb"], cell=rules["level_cell"],
         packed=True, slope=None if slope.flat else dict(cell=slope.cell, x=slope.x, z=slope.z, columns=slope.y.shape[1], rows=slope.y.shape[0], **(over(slope, dict(heights, y=land)) if rules["country"] else dict(y=np.round(slope.y, 3).ravel().tolist()))),
         # The rest of the ground, for addons/anka_world/landscape: a height at every point of its grid, then a one for every cell that is drawn here.
         **(dict(land=dict(file="land.bin", **{k: heights[k] for k in ("cell", "x", "z", "columns", "rows")}, **how)) if rules["country"] else {}),

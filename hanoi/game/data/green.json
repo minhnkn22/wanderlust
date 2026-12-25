@@ -612,9 +612,7 @@
   "bushes": {
    "park": {
     "ball": 2,
-    "shrub": 3,
-    "bloom": 1.2,
-    "bloom_white": 0.6
+    "shrub": 3
    },
    "median": {
     "ball": 3,
@@ -624,7 +622,7 @@
     11.0,
     0.55
    ],
-   "from": "estimate: they stand in groups of a few kinds, with open lawn between"
+   "from": "estimate: they stand in groups of a few kinds, with open lawn between. Low flowers only in beds: one piece of a bed by itself is a red cube"
   },
   "rows": [
    {

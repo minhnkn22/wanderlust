@@ -79,7 +79,7 @@ middle of the box, rows from north to south, and the grid covers the box. Take b
 no street level in a dense town: level ground is then the better guess.
 
 With `"country": true` in the rules the ground around the roads comes along, as `land.bin`, and the roads are graded into it: level across, smooth along, with cuts and banks. Bridges in the open keep the
-height that was measured for them. Gravel and earth are then drawn as such and without paint. A town does that with `"dirt_roads": true`. A pavement is raised by itself there, while in a town
+height that was measured for them. Gravel and earth are then drawn as such and without paint. A town does that with `"dirt_roads": true`. With `"concrete_roads": true` what the map calls `surface=concrete`, often the deck of a bridge, gets the finish `concrete_road`. A pavement is raised by itself there, while in a town
 the whole block behind it lies as high. This part needs scipy as well. [tools/landscape](../landscape/README.md) has the order of work, `straighten.py` for roads that the map draws beside themselves, and `bridge.py`.
 
 **Few houses in the country have a height on the map.** `"above": "../growth.npz"` in the rules, from the folder of the map, names a laser survey of how high things stand on the ground (`tools/measuring/ground.py`, as for
@@ -101,7 +101,7 @@ It names arches and trusses and leaves them to you: they are what people come to
 
 | File | Holds |
 | --- | --- |
-| `town.json` | The sections, the slope, trees, the rules and corrections used, the report, and who made the map |
+| `town.json` | The sections, the slope, trees, the rules and corrections used, the report, who made the map, and a mark of the tools that built it (`stamp.py`) |
 | `s_X_Z.glb.bin` | One section of 64 m, one mesh for each finish: `road`, `pavement`, `path`, `kerb`, `line_centre`, `zebra`, `wall`, `roof`, `grass`, `water`, `ground` and so on. The layout is in metres |
 | `levels.bin`, `walls.bin` | What every square decimetre is, and the outer walls, for feet |
 | `network.json` | Lanes and turns with direction, width, speed, right of way, phase of the lights, and which turns cross |

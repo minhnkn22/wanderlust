@@ -83,30 +83,16 @@ class Ocean(dress.Dress):
         finally: self.land.houses = whole
 
     # A planned estate: who sells and sits outdoors does so before shophouses and in the old villages. Pipes, meters and yard gates of the pack belong to the villages.
-    # The pack asks each house front once. A row of shophouses is one house on our map, a hundred metres long, so here each shop is asked by itself.
     def company(self):
-        whole = self.land.houses
-        self.land.houses = [{**h, "fronts": [one for f in h["fronts"] for one in self.shops(np.array(f[:2]), np.array(f[2:4])) or [f]]} for h in whole]
         kinds = self.how["things"]["company"]["kinds"]
-        try:
-            old = self.only(("tube",), super().company)
-            people, groups = self.guests, self.groups
-            # Nobody sells vegetables on the pavement of the estate as they do in the villages: a choice.
-            crates, kinds["greengrocer"] = kinds["greengrocer"], {**kinds["greengrocer"], "share": 0}
-            new = self.only(("shophouse",), super().company)
-            kinds["greengrocer"] = crates
-        finally: self.land.houses = whole
+        old = self.only(("tube",), super().company)
+        people, groups = self.guests, self.groups
+        # Nobody sells vegetables on the pavement of the estate as they do in the villages: a choice.
+        crates, kinds["greengrocer"] = kinds["greengrocer"], {**kinds["greengrocer"], "share": 0}
+        new = self.only(("shophouse",), super().company)
+        kinds["greengrocer"] = crates
         self.guests, self.groups = people + self.guests, groups + self.groups
         return {k: old.get(k, 0) + new.get(k, 0) for k in sorted({*old, *new})}
-
-    def shops(self, a, b):
-        """The shops in the wall from a to b, each as a front of its own."""
-        long = np.hypot(*(b - a))
-        if long < 8: return []
-        way = (b - a) / long
-        near = sorted({k for s in np.arange(0, long + 4, 4) for i in (-1, 0, 1) for j in (-1, 0, 1) for k in self.near_cells.get(tuple(np.floor((a + way * s + [i * 8, j * 8]) / 8).astype(int)), [])})
-        on = [(p, q) for p, q, _, _, _, trade in (self.cells[k] for k in near) if trade is not None and all(abs((x - a) @ [-way[1], way[0]]) < 0.5 and -0.4 < (x - a) @ way < long + 0.4 for x in (p, q))]
-        return [[*(p if (q - p) @ way > 0 else q), *(q if (q - p) @ way > 0 else p)] for p, q in on]
 
     def cars(self): return self.only(("shophouse",), super().cars)
     def trim(self): return self.only(("tube",), super().trim)

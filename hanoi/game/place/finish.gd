@@ -6,8 +6,6 @@ extends Node3D
 const Paving := preload("res://addons/anka_world/paving/paving.gd")
 const DATA := "res://data/ground/"
 const Finish := preload("res://addons/anka_world/finish/finish.gd")
-const Kit := preload("res://addons/anka_world/roadside/kit.gd")
-const Spread := preload("res://addons/anka_world/roadside/spread.gd")
 
 var main: Node
 ## What the lights of the towers show today, a name in data/finish.json `shows` or nothing.
@@ -26,9 +24,6 @@ func setup(to: Node) -> void:
 		push_error("No data/finish. Run tools/dress.py")
 		return
 	finish.dress(main.town)
-	# Large cloths over the tables of cafés, seen from further than the chairs below them.
-	var cloth: Dictionary = finish.how.things.get("company", {}).get("sunshade", {})
-	if cloth: Spread.lay(self, Kit.parasol(cloth), finish.poses("sunshade"), finish.ware, 160.0, true, PackedColorArray(), "sunshades")
 	_put_on(JSON.parse_string(FileAccess.get_file_as_string("res://data/finish.json")).get("shows", {}))
 	mow()
 	finish.sky(main.rig)

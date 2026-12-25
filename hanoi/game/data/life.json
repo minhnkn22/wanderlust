@@ -8,7 +8,7 @@
   "hours": {"traffic": [[0, 0.12], [5, 0.2], [6.5, 0.8], [8, 1.0], [10, 0.75], [15, 0.75], [17, 1.1], [19.5, 1.1], [21, 0.8], [22.5, 0.4], [24, 0.12]],
     "walkers": [[0, 0.05], [5, 0.3], [6, 0.8], [9, 0.75], [12, 0.6], [15, 0.7], [17.5, 1.0], [20, 1.0], [21.5, 0.7], [23, 0.2], [24, 0.05]],
     "from": "how many of the numbers above there are by the hour. Newone - first blue VinFast VF 9 Plus 6 seats 02, 03, 04 (27 March 2023, 11:48): 6 to 9 cars that stand or drive and 5 to 8 people within some 60 m, on a working day. Evenings are fuller on lightaz.com's pictures of the lake: estimate"},
-  "whole": {"within": 18, "at_most": 2, "about": "Metres to where a vehicle is drawn with wheels that turn, and how many at once. All others are one draw for each model"},
+  "whole": {"within": 18, "at_most": 4, "about": "Metres to where a vehicle is drawn with wheels that turn, and how many at once: those that are largest in the picture. All others are one draw for each model"},
   "fallback": {"car": "vinfast_vf8", "bus": "stand_bus", "motorcycle": "stand_scooter"},
   "models": {
     "about": "length, width, height, wheelbase in metres. The bus of ten metres is measured on Newone's photographs of the buses at Ocean Park, scaled by their number plates. The rest published by VinFast as generally known, to be checked against each car's own README. Until a folder is there, the fallback is drawn at these sizes.",
@@ -36,7 +36,7 @@
     "about": "share of the kerb by kind of road, and how many motorbikes there are to the same measure as the shares of cars in `moving`", "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02, 03 (2023) and VinBus 06, 08: a car every ten to fifteen metres of kerb and forecourt. No full rows there but two or three cars and a gap, hence `mixed`, by eye. Published: parking is short and cars overflow onto the streets"},
   "stands": {"about": "cars that stand where a photograph shows them: x, z, turn in degrees, model, paint. The VF 9s wear the plate of a car not yet handed over (share 0 in `moving`: it never drives). Those before shops are worked out by tools/dress.py, `things.car` of data/finish.json",
     "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02, 03, 04: a row of new cars along the kerb before the mall, handed over that day",
-    "rows": [[1207.5, 84.2, 186.9, "vinfast_vf9", "#2a3560"], [1201.3, 88.4, 186.9, "vinfast_vf9", "#b3151c"], [1188.0, 84.1, 240.3, "vinfast_vf9", "#b3151c"], [1180.6, 79.6, 60.3, "vinfast_vf8", "#b9bcc0"], [1163.4, 69.9, 240.3, "vinfast_vf6"], [1156.2, 65.8, 240.3, "vinfast_vf3"], [1207.1, 94.3, 150.5, "vinfast_vf9", "#2a3560"]]},
+    "rows": [[1207.5, 84.2, 186.9, "vinfast_vf9", "#2a3560"], [1201.33, 88.62, 186.9, "vinfast_vf9", "#b3151c"], [1188.0, 84.1, 240.3, "vinfast_vf9", "#b3151c"], [1180.6, 79.6, 60.3, "vinfast_vf8", "#b9bcc0"], [1163.4, 69.9, 240.3, "vinfast_vf6"], [1156.2, 65.8, 240.3, "vinfast_vf3"], [1207.0, 94.46, 150.5, "vinfast_vf9", "#2a3560"]]},
   "driving": {
     "car": {"pull": 1.7, "brake": 2.3, "pace": 0.95, "gap": 1.5, "headway": 1.2}, "bus": {"pull": 0.9, "brake": 1.7, "pace": 0.85, "gap": 2.2, "headway": 1.6},
     "motorcycle": {"length": 1.86, "width": 0.72, "axles": 1.31, "pull": 2.2, "brake": 3.0, "pace": 1.02, "gap": 0.7, "headway": 1.16},

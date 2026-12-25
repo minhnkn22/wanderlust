@@ -368,7 +368,7 @@
     "from": "which make: chosen for a place of VinFast's. How many: estimate. The green one belongs to the hire firm and drives"
    },
    "company": {
-    "share": 1.0,
+    "each": "shop", "share": 1.0,
     "wall": 0.9,
     "quiet": 0.06,
     "kinds": {

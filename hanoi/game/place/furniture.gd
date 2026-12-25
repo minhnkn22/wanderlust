@@ -9,7 +9,9 @@ const Lamps := preload("res://addons/anka_world/roadside/lamps.gd")
 const Foot := preload("res://addons/anka_world/lighting/foot.gd")
 const DATA := "res://data/ground/"
 ## What takes the sky from the ground at its foot and is round enough, or thin enough, to pass for a post.
-const UPRIGHT := ["lamp", "lamp_double", "lamp_low", "lamp_park", "post", "signal", "bollard", "cable_pole", "bin", "charger", "planter", "hut", "parasol"]
+const UPRIGHT := ["lamp", "lamp_double", "lamp_low", "lamp_park", "post", "signal", "bollard", "cable_pole", "bin", "planter", "hut", "parasol"]
+## And what stands square on it, or on several feet.
+const STANDS := ["bench", "booth", "cabin", "gate", "shelter", "charger", "scooter_box", "lounger"]
 ## Metres to which things throw a shadow.
 const SHADE := 70.0
 const BLOCK := 200.0
@@ -34,6 +36,8 @@ func setup(main) -> void:
 		var mesh := make(kind)
 		if mesh: spread(mesh, poses, ware, book.seen.get(kind, 250.0), kind)
 		if mesh and kind in UPRIGHT: foot.plant(Foot.upright_as(mesh), poses)
+		if mesh and kind in STANDS:
+			for one in Foot.feet_of(mesh): foot.plant(one[0], poses.map(func(p): return p * one[1]))
 		# Each of the three poles that hold a young tree.
 		if kind == "stakes":
 			for k in 3: foot.plant(Foot.upright(0.028, 1.6), poses.map(func(p): return p * Transform3D(Basis(), Basis(Vector3.UP, k * TAU / 3.0 + 0.4) * Vector3(book.styles.stakes.foot, 0, 0))))

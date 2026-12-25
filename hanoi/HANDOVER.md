@@ -1,6 +1,6 @@
 # Taking this up in a session on your own computer
 
-State of 25 December 2026, on Atum World 7e50db9. Branch `claude/elegant-hamilton-imr9xt`, both here and in Atum World. [STATE.md](STATE.md) says what is measured, estimated and guessed, [the log](../DEVELOPMENT_LOG.md) how it came.
+State of 25 December 2026, on Atum World 3e65e5b. Branch `claude/elegant-hamilton-imr9xt`, both here and in Atum World. [STATE.md](STATE.md) says what is measured, estimated and guessed, [the log](../DEVELOPMENT_LOG.md) how it came.
 
 ## What nobody has seen yet
 

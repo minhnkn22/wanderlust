@@ -113,12 +113,17 @@ off on average and 2.8 at worst, Hải Âu through seven crossings, 3.6 and 5.1.
 
 **Seen beside the pictures and not put right:** VinUni lacks its roof gardens. Phones and drones brighten shade and colour, so no colour here is surer than a tenth.
 
-**Known on the ground:** 13 of 64,689 things stand wrong (the check `stands`, 25 December, on Atum World 7e50db9). No strip between two carriageways lies dark for more than 54 m: `tools/furniture.py` stops the build otherwise, and names every kind of thing that is 3 percent fewer than in the last commit. A new hedge had once put out all 18 lamps of Hải Âu 2, and no check saw it.
+**Known on the ground:** 13 of 64,743 things stand wrong (the check `stands`, 25 December, on Atum World 3e65e5b). No strip between two carriageways lies dark for more than 54 m: `tools/furniture.py` stops the build otherwise, and names every kind of thing that is 3 percent fewer than in the last commit. `town.json` says which tools built the town, and the checks fail when they are not those of the pin: then `tools/town.sh`, and all that follows it in `tools/all.sh`. A new hedge had once put out all 18 lamps of Hải Âu 2, and no check saw it.
 
 **Order by lot:** lamps of the strips and the paths come first, by their rule, and trees and bushes give way to them. Every plant, bench and hut has dice of its own by its place, and parked cars by their street, so that a change in one street leaves the others alone: with Hải Âu 3 taken out, 220 of about 45,000 plants changed, all within 123 m. Huts and parasols stand in full rows, as they do from the air. How far apart is by eye.
 
 **The check `careless`** said for a night that a car ended inside a house at (-676, -699). Its corner stood 14 to 16 cm before the wall, and only the ground's squares of ten centimetres called that spot house. The check now holds the body against the walls'
 own lines, and first proves that a car set across a wall is found.
+
+**Looked at again on 25 December, the three worst things:** the grounds of schools and towers (the buildings stand on open lawn, without wall, gate, court or beds), the beach in the evening (no shadow under loungers, parasols and palms at 17:00) and the village lanes (no scooter, wire or pot, and nobody in them).
+On small lawns the stretches of yellow and green read as stains.
+
+**Vehicles near the eye:** four are drawn whole, those that are largest in the picture, and light copies stand for the others. One vehicle whole has up to 320,000 triangles. The middle setting has two, the cheap one has one.
 
 **Still estimates:** the salt lagoon and its beach, sand, how deep and clear the water is, lamp heights, which rooms are lit, until when the light strips burn, everything in the villages. No daylight photograph of TechnoPark and none of the
 lagoon was at hand. The light points of TechnoPark show one blue and cyan show, in slow bands. The real one runs pictures.
@@ -180,7 +185,7 @@ distance was a fog that the ground part had added by itself. A grey card of 18 %
 - **Upper windows of the shophouses** mirror 0.03 and look into plain rooms, nearly all without curtains, since on two photographs some thirty of them are evenly dark and none shows goods or a curtain. Under a closed sky they had 0.045 to 0.067 before the curtains went, the photograph has 0.037.
 - **Where cars park** is counted on photographs by kind of street, `research/parking.json`: 34 cars in four streets of San Hô, 18 along the kerb on the road, 11 half up, 5 on the pavement. 301 streets keep a strip for them along one kerb, and traffic of both ways moves over there (`tools/parking.gd`). That it is the kerb to the
   east-southeast is seen in San Hô and taken for everywhere. Tertiary streets: on the pavement, after four cars. Service roads: no photograph. Streets with a bus, 215, keep their whole width, and cars there stand mostly on the pavement: a choice.
-- **Tables, stalls and guests** stand before every shop that serves food or drink and has room for them: 381 groups, 32 of them on Hải Âu 2, 2.7 to a hundred metres of shops. Photographs 02 to 04 of the first blue VF 9 show three cafés with four large cream parasols to some ninety metres there. Everything on other streets is a guess, as are
+- **Tables, stalls and guests** stand before every shop that serves food or drink and has room for them: 386 groups, 35 of them on Hải Âu 2, 2.9 to a hundred metres of shops. Photographs 02 to 04 of the first blue VF 9 show three cafés with four large cream parasols to some ninety metres there. Everything on other streets is a guess, as are
   the carts, how many guests there are, and stools before one other shop in seventeen. `game/data/ground/dressed.json` keeps the counts of the last dressing, and `tools/dress.py` names what has become fewer.
 - **What shops sell** is a guess by the names on their signs, and the mix of trades is one too: `signs_from` in `game/data/finish.json`. Atum World has no picture of a kindergarten, a language school, an estate agent, yoga, flowers, pets, laundry or parcels. They borrow one: a kindergarten and an estate agent have books.
   The check `shops` holds the sign of each of 5,524 shops against the room behind it.

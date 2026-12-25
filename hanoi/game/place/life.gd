@@ -248,6 +248,7 @@ func think(dt: float, eye: Vector3) -> void:
 func step(dt: float, eye: Vector3) -> void:
 	if not _drawn: return
 	visitors.step(dt, eye)
+	fleet.eyes = main.ride.car.mirrors.eyes() if main.ride and main.ride.car.mirrors else []
 	fleet.show_at(dt, main.camera, {"daylight": main.rig.day, "rain": main.rain})
 	if crowd.people: crowd.show_people(eye, strollers.people + fleet.riders + _seated(dt, eye))
 
@@ -328,7 +329,9 @@ func fill(eye: Vector3) -> void:
 		if main.ride and main.ride.seated: main.traffic.step(1.0 / 20, main.on_the_road() + main.ride.driver.seen())
 		else: main.traffic.step(1.0 / 20, main.on_the_road())
 		strollers.step(1.0 / 20, eye, main.traffic)
-	for i in fleet.most + 2: step(1.0 / 60, eye)
+	# A picture shows whole cars where a player sees them, not the copies that stand there until their turn comes.
+	for i in 4: step(1.0 / 60, eye)
+	fleet.complete(main.camera, {"daylight": main.rig.day, "rain": main.rain})
 
 
 func act(id: String) -> bool:
