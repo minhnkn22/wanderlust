@@ -1,1 +1,1 @@
-{"version": 1, "at": [-3136.0, -2944.0], "step": 2.0, "columns": 3137, "rows": 2945, "bytes": 19100393, "trees": 26231, "kinds": ["redwood", "cypress", "alder"], "scrub": ["coyote", "sage"], "file": "growth.bin", "floor": "floor.webp"}
+{"version": 2, "at": [-3136.0, -2944.0], "step": 2.0, "columns": 3137, "rows": 2945, "bytes": 21408489, "trees": 26231, "kinds": ["tall_redwood", "redwood", "cypress", "alder"], "scrub": ["coyote", "sage"], "under": ["fern"], "under_high": [0.45, 0.95], "file": "growth.bin", "floor": "floor.webp"}

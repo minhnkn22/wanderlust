@@ -3,63 +3,79 @@
  "kinds": {
   "ball": [
    0,
-   3060
+   3333
   ],
   "bed": [
-   3060,
-   187
+   3333,
+   189
   ],
   "bloom": [
-   3247,
-   1381
+   3522,
+   1383
   ],
   "bloom_white": [
-   4628,
-   781
+   4905,
+   743
   ],
   "broadleaf": [
-   5409,
-   7565
+   5648,
+   7474
   ],
   "coconut": [
-   12974,
-   832
+   13122,
+   876
   ],
   "fan": [
-   13806,
-   1260
+   13998,
+   1240
   ],
-  "flame": [
-   15066,
-   159
+  "fan_low": [
+   15238,
+   70
+  ],
+  "ground_cover": [
+   15308,
+   2440
   ],
   "hedge": [
-   15225,
-   12710
+   17748,
+   12211
+  ],
+  "hedge_low": [
+   29959,
+   2028
   ],
   "lane": [
-   27935,
-   5185
-  ],
-  "mango": [
-   33120,
-   319
+   31987,
+   5190
   ],
   "mantaly": [
-   33439,
-   2323
+   37177,
+   2270
   ],
   "royal": [
-   35762,
-   668
+   39447,
+   642
   ],
   "shade": [
-   36430,
-   1700
+   40089,
+   1699
   ],
   "shrub": [
-   38130,
-   2825
+   41788,
+   2814
+  ],
+  "street_a": [
+   44602,
+   237
+  ],
+  "street_b": [
+   44839,
+   118
+  ],
+  "street_c": [
+   44957,
+   121
   ]
  },
  "town": {
@@ -77,7 +93,7 @@
   ]
  },
  "report": {
-  "shore_triangles": 43377,
+  "shore_triangles": 43591,
   "lakes": {
    "lagoon": 1,
    "pearl": 1,
@@ -85,23 +101,27 @@
    "canal": 8,
    "pool": 7
   },
-  "mapped": 1221,
+  "mapped": 1216,
   "plants": {
-   "ball": 3060,
-   "bed": 187,
-   "bloom": 1381,
-   "bloom_white": 781,
-   "broadleaf": 7565,
-   "coconut": 832,
-   "fan": 1260,
-   "flame": 159,
-   "hedge": 12710,
-   "lane": 5185,
-   "mango": 319,
-   "mantaly": 2323,
-   "royal": 668,
-   "shade": 1700,
-   "shrub": 2825
+   "ball": 3333,
+   "bed": 189,
+   "bloom": 1383,
+   "bloom_white": 743,
+   "broadleaf": 7474,
+   "coconut": 876,
+   "fan": 1240,
+   "fan_low": 70,
+   "ground_cover": 2440,
+   "hedge": 12211,
+   "hedge_low": 2028,
+   "lane": 5190,
+   "mantaly": 2270,
+   "royal": 642,
+   "shade": 1699,
+   "shrub": 2814,
+   "street_a": 237,
+   "street_b": 118,
+   "street_c": 121
   }
  }
 }

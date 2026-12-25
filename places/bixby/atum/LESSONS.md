@@ -6,6 +6,8 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 
 ## Looks
 
+- **Gaps make a row of houses real.** Not the windows: the garage before the house, the low wall, the hedge, and the strip of sea between two of them. All of it was in the survey.
+- **Test the smallest one.** Doors looked right in twelve pictures. Asked for the lowest of all, the list said 75 centimetres.
 - **Players name the parts made by eye.** In one sitting the owner called out hovering boats, a sitter inside a bench, a plastic
   cabin, a still sky and an odd wing mirror. Every one was a stand-in. Nothing measured was on the list.
 - **Take the material before the light.** The pier looked wrong in every light until its boards got the
@@ -51,7 +53,13 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 - **The end of the survey is a hole.** Past the box lay a brown void, and from a high road one sees it at once. Coarse heights and a satellite's picture fill it in an hour.
 - **Godot turns the normal of a back face round by itself** where a shader has `cull_disabled`. Doing it again (`if (!FRONT_FACING) NORMAL = -NORMAL`) draws hair, leaves and cloth black from behind. Only a closed
   part that a mirror turned inside out wants it. Four squares facing four ways, drawn once, settle which case it is.
+- **Contact shading draws a dotted line round every edge in the Compatibility renderer.** Godot's `ssao_enabled` is fine in Forward+. Turn it off where `RenderingServer.get_current_rendering_method()` is `gl_compatibility`,
+  and look at pictures from both: a browser's never had it, so only the desktop's Compatibility pictures looked wrong.
+- **One glaring spot can take the range of a whole picture.** Light in eight bits shares one scale. A few texels beside a lit strip were 51 where a wall is 0.03, and the ceiling kept six codes of 255: grey patches with hard edges, in four homes before
+  anybody saw it. Ask how much one code changes an ordinary wall, not only the brightest place. `tools/roomlight` has `knee` and `check` for it.
 - **Baked shade is too deep under cards.** Rays that start under a layer of hair hit it at once, and the head turns black in spots. Give shade a floor there.
+- **What is drawn nearer than it is bends between its corners.** A far road squeezed toward the eye rose above its own cars, and only from far enough up. Give long pieces corners close together, and paint what lies on one plane in order instead of stacking it in steps.
+- **Move the eye before you call a backdrop done.** From where it was made everything fitted. From 8 m aside the painted skyline stood in front of the fields. Put a loud colour in place of the sky, and holes show themselves.
 
 ## Motion and feel
 
@@ -60,6 +68,10 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 - **Move bodies every drawn frame, not every physics tick.** At 55 frames a second a 60 Hz tick made clips change 20 times in two seconds and speed swing between 4 and 8 m/s.
   Test at 30, 55, 60 and 144.
 - **Feet stand on what is drawn.** A height rule and the drawn slab differed by 3 to 21 cm. Bake the footing from the drawn mesh.
+- **Ask a photograph for its date before asking it anything else.** The newest one of Malibu's beach, sharper than all others, showed ash where a row of houses had stood: it was taken after the fires of January 2025.
+- **An empty place is a wrong place.** The beach had been measured to the decimetre, sand, stones, wrack and tide, and looked dead. A survey from the air shows how many people come and where they sit: near the dry edge and in clusters. Half of what lies there is within 1.8 m of the next thing, on a beach a kilometre long.
+- **Whoever is set down later has to think of who is there already.** Everybody was solid, by the test's own radius, and still a trip saved on the empty sand at night went on at noon inside a ring of chairs. Save on every such place,
+  load at another hour, and walk away with the game's own walker.
 - **A right plan can stand at wrong heights.** Malibu's waterline agreed with the aerial photograph to a few metres while its road stood 2.3 m above the sea and the real one 5.5,
   and its sand fell to a flat bed that nobody had measured. Lay a few cross sections from a laser survey over the drawn ground before building on it.
 - **Move the ground, and what kept its own height floats.** Umbrellas in Malibu got their height when a player came near. The bake that carried them into the native game had no
@@ -107,6 +119,7 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 - **Reading a picture back is a wait, not a copy.** `get_image()` on a 1280 by 720 view cost 26 ms a frame on an M2, nearly all of it waiting for the card and turning formats. Asking for
   the bytes and taking them two frames later costs nothing that shows.
 - **Compare like with like before blaming the new part.** The streamed game ran at half the speed of the window beside it, because it was driving and the window stood still.
+- **What is loaded only while somebody holds it is loaded again and again.** Parked cars came near one by one, and each first of its kind was read anew because the last one had just gone. Keep one of each.
 
 ## Tests and builds
 
@@ -173,7 +186,7 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
   the wrong number. `tests/shader_names.py` looks for such names.
 - **Types are for threads as well.** A test crashed once in some fifty runs, in a function that only reads. Where Godot 4.7.2 does not know the types in `a - b` it notes how to do it the first time the line runs, in the script all threads share,
   and a second thread that comes in that moment calls an address that is not there yet. Three thousand functions of one untyped line, each called by eight threads, failed in 2 of 6 runs, and in none of 6 with types. In whatever `add_group_task` runs,
-  give a type to all that comes out of a Dictionary, an Array or a call on a plain Object. The crash report of macOS named the place: `otool` shows a call through an empty register.
+  give a type to all that comes out of a Dictionary, an Array or a call on a plain Object. The crash report of macOS named the place: `otool` shows a call through an empty register. It is [godotengine/godot#124010](https://github.com/godotengine/godot/issues/124010), and a fix is under way there.
 - **Without a screen, threads may not make meshes.** Godot's stand-in renderer loses count of them, and a test fails once in ten runs. Make the arrays on other threads and the mesh on the first.
 - **Work on other threads may not run in a node's own method.** Godot refuses to free an object while one of its methods runs elsewhere, and what it lent may be gone. Hand a static function copies and things that are counted.
 - **A bridge is two places on one spot.** Whatever asks by x and z alone gets the wrong one: getting out of a car, its handle, railings, other cars. Pass the height, and test each on the deck and below it.
@@ -182,15 +195,30 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 - **Packed arrays are shared, not copied.** In GDScript `var mine := other.y` and a write to `mine[0]` changes both. A ground lost its valleys when the town wrote its roads into "its own" copy. `duplicate()` before the first write.
 - **A mesh asked for its arrays asks the graphics card.** On another thread that waits for the first one, and if the first one waits for the thread, the game stands still for ever, and only with a screen. Keep the arrays from before
   they became a mesh, and wait with `Threads.finish()`.
+- **Forward+ can wait for ever for a shader that is not in the cache.** The game stands still with an idle processor. Godot has one worker for each core, all four waited for the same new shader, and compiling it needed a free one. A changed blank line in a
+  shader was enough, and with a warm cache it never happens. `worker_pool/max_threads=16` under `[threading]` in `project.godot` cured it. More cores make it rarer, not impossible.
 - **Two that touch need one answer between them.** Hills gave way to each of two neighbours, one cell short of its edge as usual, and stood up as a wall exactly on the line between them. Ask about all of them together.
 - **Look only as far as one looks.** A car slowed down for a tight turn a kilometre ahead, since the first turn on its way was counted before the distance was. It crept there at 9 km/h, and every other test drove past no such turn.
 - **A test that saves finds what the last one saved.** A measurement began where an earlier run had ended. Give each run a folder of its own and take it away.
+- **Tests that know numbers find nothing.** After the road was widened a dozen tests failed on coordinates, and between them three told of real faults: a charger that no longer knew its car, a car that thought itself stuck while its
+  driver was getting in, a stop too close to the end of the road. Write tests in terms of the kerb and the lane, and only the real ones are left.
+- **A place measured anew has old trips in it.** After a road was widened a saved player stood inside a fuel pump, and a saved car had its door against a parked one. The test of old trips had passed, for it saved them with the new
+  game. Keep real files that the last release wrote, write into each save which layout it belongs to, and move everybody the way the things around them were moved.
 
 ## Sources
 
+- **A map of houses is years old.** Along one beach road several houses were gone and seven stood on no map. The laser knows: an outline without height is gone, a height without outline is new.
+- **Look at what was seen beside what was made, the worst first.** Four roofs began under the ground and ten new houses were trees. All tests had passed, and one sheet of pictures showed both in a minute.
+- **Cleaning once may uncover more to clean.** Half a palm stood on a roof because the other half, higher still, was cut off after it had been judged. Repeat until nothing changes.
+- **A pattern that is fine on the ground is a flaw on a wall.** Shade sampled in a small pattern looks soft underfoot. Read for a wall it became dark streaks two metres high, and was first taken for dirt, then for the house's own
+  shadow. Average over exactly one repeat of the pattern.
+- **Registers of houses are registers of people.** Footprints came with addresses and tax data in the same file. Take ring and id in the request itself, so that the rest never reaches the disk. Here it had, and a note said it had not.
 - **A map carries the names of those who drew it.** Ask for it without them (`out;`, not `out meta;`), before it goes into a public repository.
 - **What a survey sees is not always what it says.** It called a bridge a row of tall trees and a cliff a forest. Look at the tallest things first.
 - **A bird 80 m up is a tree to a laser.** One echo on a bare ridge became a redwood that could be seen for miles. `growth.py` drops columns that no tree could be.
+- **What no instrument has seen is still a decision.** Neither laser nor photograph sees the floor of a wood, so for months it was the grey of the open ground beside it, and the most beautiful stretch of the road looked unfinished.
+  Say that it is a guess, take from others who counted what grows there, and put it there.
+- **A scan with one dark spot is a grid.** The spot marched up the hill in rows as soon as nothing covered it. Look at a new ground bare, from a walker's height, along a slope.
 - **What lies past the edge of a map is a decision.** A texture repeats its last value there, and a rock at the edge became five kilometres without sea. Say what is beyond, and look at a survey that ends in the worst place.
 - **A rule of towns is wrong in the open.** "All that touches a pavement is as high as it" holds for a block. In the country everything touches.
 - **What is let go is still held by somebody.** A rig kept every material it had ever lit, and a ride stood in a town that was gone. Hold loosely, and test the jump to a far place, not only the drive to the next.
@@ -241,3 +269,15 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 - **Look for a place, do not push into one.** Moving a body until it no longer touches put people under the ground beside a bench and on top of tables. Test a handful of places for room and take the nearest, or wait.
 - **People need a moment.** Feet that step the instant somebody is shoved look like a machine. A fifth of a second made it human.
 - **Search a motion library by what goes wrong in life.** Falls, limps and get-ups were in the free recordings all along, under words nobody had looked for.
+- **A width is a source too.** A highway got the width that a browser game had guessed, and kept it through two engines: 12.6 m instead of 25. Nobody asked, for each part of it looked right. Lay one photograph over the plan of
+  anything that was taken over from earlier work, before more is built beside it.
+- **A switch that says off may not be all of it.** A stream ran at half speed for a day with the engine's drawing loop switched off. Reading a picture back leaves work behind, and the engine draws everything to get it done. Timing
+  the parts found nothing. A stack sample of the running game, `sample PID 5` on a Mac, showed the same call at two places in ten seconds.
+- **A guess that suits one place is a mistake in the next.** Two to four storeys are right for a street in a town. Along a road through a wood it put blocks of flats beside the lodges, and nobody noticed, since the number was in no
+  list of the place. Look at the tallest things of every new piece from the road, and ask of each number that nobody measured where it came from.
+- **A thing that is stretched is stretched in all its parts.** A tree of twice its height has leaves of twice their length. When something looks like a toy, look at the size of its smallest part first.
+- **Let the surest sign lead, not correct.** A road was first looked for by its asphalt and then moved under its yellow line. In the shade of trees the first search went 9 m into the verge, and the line was out of reach
+  for the second. But first ask whose sign it is: beside a second road the only yellow line drew both roads onto itself. Ask the sharpest measure first and let the others fill in between. And measure the result again on the picture it came from: how far the finished road lies from the line that is still seen.
+- **What stands for a thing from afar has to be made of the same things.** A tree in one picture let the sun through its trunk as through its leaves. One in ten kinds showed it: the first with a long bare trunk.
+- **Beside each other only if all fit.** Three steps of a build at once wanted 12 GB on a computer with 8. Each needed a quarter of a minute alone, and together they had done nothing after four. Look at the memory of one
+  before starting three, and let a picture stay in bytes until it is worked on.

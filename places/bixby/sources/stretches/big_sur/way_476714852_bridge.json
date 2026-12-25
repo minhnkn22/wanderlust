@@ -1,0 +1,56 @@
+{
+ "made": "atum-world tools/streets/crossings",
+ "about": "Over Pfeiffer Canyon, 2017: number 44 0298 of the National Bridge Inventory, public domain, which gives beams in 1 spans up to 93.9 m, 96 m long, 11 m between kerbs and 12.2 m to its edges. Place and height from the laser survey. Reckoned: beams as deep as their span asks for, the longest span over the lowest ground, columns, a solid barrier of its time",
+ "way": "way/476714852",
+ "zero": [
+  408.96,
+  1430.41
+ ],
+ "towards": [
+  323.97,
+  1386.15
+ ],
+ "ends": [
+  0,
+  95.84
+ ],
+ "half": 3.66,
+ "kerb": 5.5,
+ "deck": {
+  "edge": 6.1,
+  "slab": 0.2,
+  "beams": [
+   5.2,
+   0.4,
+   4.7
+  ],
+  "row": 6
+ },
+ "rail": {
+  "in": 5.76,
+  "out": 6.06,
+  "high": 0.81,
+  "foot": 0.25,
+  "cap": 0.2,
+  "pitch": 0.5,
+  "open": 0,
+  "posts": []
+ },
+ "bents": [],
+ "column": {
+  "at": 3.29,
+  "along": 0.7,
+  "across": 0.9,
+  "tie": 99
+ },
+ "abutments": [
+  [
+   -3,
+   0.3
+  ],
+  [
+   95.54,
+   98.84
+  ]
+ ]
+}

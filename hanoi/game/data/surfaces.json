@@ -20,7 +20,8 @@
    ],
    "patches": 0.3,
    "relief": 1.0,
-   "from": "masterisehomes.com, drone over VinUni and DJI_0095: unbuilt land is green with brown patches"
+   "drift": {"tint": [1.5, 1.2, 1.1], "metres": 14},
+   "from": "masterisehomes.com, drone over VinUni and DJI_0095: unbuilt land is green with brown patches. Drift: the field beside the towers there, red to green 0.55 to 0.81, light 0.76 to 1.21 of the middle"
   },
   "lawn": {
    "scan": "grass_lawn",
@@ -41,7 +42,8 @@
    ],
    "patches": 0.28,
    "relief": 1.0,
-   "from": "estimate. More patches than before, 0.16: the lawns were too even beside photographs"
+   "drift": {"tint": [1.48, 1.06, 1.0], "metres": 11},
+   "from": "tones: estimate. Drift: masterisehomes.com DJI_0095, the mown lawn of the roundabout from the air, light smoothed over 5 m: red to green 0.42 to 0.62 from the greenest tenth to the yellowest, light 0.81 to 1.10 of the middle. How wide: by eye on the same lawn, 5 to 15 m"
   },
   "yard": {
    "scan": "concrete",

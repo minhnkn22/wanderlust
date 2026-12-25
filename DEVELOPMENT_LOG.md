@@ -1,4 +1,32 @@
 # Wanderlust development log
+## A quicker start, and a floor for the redwoods · 25 December 2026
+
+Branch feat/quick-start in both repositories. The game read a saved game only after it had built the bridge, and then built the place where one had stopped. It now reads first: 21 s in Big Sur in place of 30.
+
+The ground below the redwoods was the bare grey of the open ground beside it, the poorest sight on the best stretch. Neither laser nor photograph sees through a wood. So it leans on what people have recorded there (iNaturalist) and on two photographs from the park: ferns in drifts out of a scanned model, and litter that is red below redwoods and grey below alders. The first try had one colour for all, and the river bank turned orange. The comparison of pictures showed it.
+
+One check failed at its very end by chance: Godot's stand-in for a renderer loses count of meshes when two threads make them. The engine had a remedy that the road did not use.
+
+Astra's review held it back with nine findings, all right and all mended. Two would have met whoever plays: a saved game still waited for the stretch beside its own, and who had saved on foot far from every road came back without a car, because the game looked for a lane near the walker. My test had asked only that the bridge was not built. `tests/onward.gd -- saved` now asks what is built before the first picture and stops far out in the hills, and it fails with the game as it was. Ferns had grown in the lanes on three stretches, 308 of the places looked at, and below trees that were left out for the road. On all five the nearest now stands 1.3 m beside a lane.
+
+## Highway 1 into the redwoods of Big Sur · 25 December 2026
+
+Branch feat/molera, the engine's half is feat/woods. Two more stretches, Molera and Big Sur, and the first redwoods. [Where the place stands](places/bixby/STATE.md).
+
+The first pictures were poor: thin saplings where groves of 50 m stand, blocks of flats beside the lodges, trees like candles. All three came from guesses where a survey was at hand. The tall redwoods are now built to 128 of their kind that the laser saw standing free, and houses have the height that it saw, not the two to four storeys of a random number.
+
+The car then lost its way at Fernwood. A house stood in the lane, because the road lay 4 m beside the real one: under trees the search for asphalt had taken a car park and a side road for it. The yellow line on the photograph now leads. A second fault hid behind it: the tool that lays out the streets thins bends by up to 0.5 m, so two stretches with different neighbours met with a step of a metre. Both are mended in the engine, for every road.
+
+Between the redwoods a frame took 38 ms, half of it for shade. It takes 15.6 with a shadow map of 2048 and trees whole up to 24 m. A trial with pictures that throw the shade of far trees saved 0.3 ms and spoilt the light under the trees, so it is gone.
+
+The game data of these two do not lie in Git but in the owner's Google Drive, as they decided, packed and checked by Atum World's `store.py`.
+
+Astra's review held it back with nine findings, all right and all mended. The bad one: where two roads run side by side and only one has a yellow line, the engine drew both onto it. This coast has no such place yet, the road to Malibu has. Beside it, crowns that had been cut back from the lanes were made broader again when they were drawn, a picture of a stretch that is not here showed another one under its name, the count of measured houses was too high (237 of 300 it is), and nobody else could have fetched the bark and the leaves or measured the redwoods again. `sh sources/rebuild.sh shared leaves crowns` does now.
+
+A second look showed that the first repair was half of one: beside a road that is told to stay, or on patchy asphalt, the roads still fell together. Now no road goes further than halfway to the one beside it, in five more cases that the repair before failed. The road here comes out the same to the byte.
+
+At 07:00 this work brought the computer down: three stretches built at once filled its 8 GB, and both games that can be played in a browser went with it. They were back 25 minutes later. The step that needed most takes 1.6 GB now, and stretches are built one after another.
+
 ## The real houses along Malibu's beach · 25 December 2026
 
 Branch feat/beach-fronts, the engine's half is its #54. The sea side of the highway had a few slabs of the browser game, all alike, with sand between them. [Now 120 houses stand there](docs/godot-beach-houses.md), each where the county's map has it, as high and under the roof that a laser survey saw, with garages at the pavement, walls, hedges and slits of sea between them. Windows, doors and finishes are invented. [Evidence](records/runs/engines/beach-houses/README.md).
@@ -179,6 +207,18 @@ Landed as #66. The owner asked to play on a phone and the game had no controls f
 Checked by `npm run lab:phone` in an emulated phone held sideways and upright: drive, steer while looking, brake, get out, walk, get in, self-drive. Not tried on a real phone by us.
 
 Local to the browser game: it is a page, and the native game has no phone build. A second game in a browser would be the reason to share it.
+
+## Ocean Park with plants out of scans, and light with depth · 25 December 2026
+
+The owner found plants and light behind Malibu's, and was right. Both were rebuilt in Atum World (pin 74b30fe), so the next tropical place begins with them.
+
+- **Plants:** 13 kinds cut from free scans of Poly Haven and ambientCG (CC0) and six still grown by code, with a lawn of scanned blades. San Hô changes much, Hải Âu 2 little. No scan is of a species that stands in Hanoi, and no photograph shows San Hô's trees from the street.
+- **Light:** near surfaces shade and light each other by day. Against traced light the mean error of 18 spots fell from 0.26 to 0.11. It fades with the evening and is off in the dark. In software it costs more than everything else in a plain scene together; `finish.depth = "light"` turns it off.
+- **Streets:** strips with a high kerb, a low hedge, ground cover and stemless palms, trees in pits, hardly any filled cracks, bushes in the colour of a photograph.
+- **Load by day,** middle quality, picture and shadows: 2.2 to 3.5 million triangles. Card memory only counted in a small window so far, 859 MB.
+- **Found by a picture, not by a test:** the new hedge had pushed 18 lamps out of the strip on Hải Âu 2, and all eight checks passed. The build now stops where a strip that should have lamps has none for 54 m, and names every kind of thing that has become 3 percent fewer.
+- **Checked:** the eight checks of `tests/checks.json`, the six parts of Atum World's suite, and an older clone that updates itself.
+- **Not known:** any frame rate on a graphics card. **Still behind:** crowns of palms nearly black under a closed sky, large lawns in one even green, shop windows flat and grey, grain where trees change form some 30 m away.
 
 ## Ocean Park gives its tools back · 25 December 2026
 

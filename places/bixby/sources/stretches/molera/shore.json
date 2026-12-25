@@ -1,0 +1,8 @@
+{
+ "town": "../../../game/data/stretches/molera/town",
+ "level": 0.9,
+ "way": [
+  1,
+  0.35
+ ]
+}

@@ -97,6 +97,12 @@
    "weather": 0.7,
    "bills": 0.0,
    "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02, 03, 04 (27 March 2023): white fronts four years old, faint grey under sills, no bills, no mended render. One estate, painted alike: tins differ by 3 percent, estimate",
+   "across": {
+    "far": 28.5,
+    "high": 11.2,
+    "tone": "#cfccc4",
+    "from": "measured in the built town: from front to front on Hải Âu 2, 215 fronts, and the houses there. One number for the whole town, whose shopping streets go from 15 to 38 m: the shader takes no more. Tone: the white of the shophouses, a little darkened by their own windows, estimate"
+   },
    "signs": [
     {
      "say": "CÀ PHÊ",
@@ -127,8 +133,24 @@
      "trade": "cafe"
     },
     {
-     "say": "LẨU NƯỚNG",
-     "trade": "cafe"
+     "say": "ĐIỆN THOẠI",
+     "trade": "electronics"
+    },
+    {
+     "say": "VĂN PHÒNG PHẨM",
+     "trade": "books"
+    },
+    {
+     "say": "THỜI TRANG",
+     "trade": "clothes"
+    },
+    {
+     "say": "MỸ PHẨM",
+     "trade": "pharmacy"
+    },
+    {
+     "say": "ĐIỆN MÁY",
+     "trade": "electronics"
     },
     {
      "say": "TIỆM BÁNH",
@@ -139,10 +161,12 @@
      "trade": "clothes"
     },
     {
-     "say": "CẮT TÓC NAM"
+     "say": "CẮT TÓC NAM",
+     "trade": "pharmacy"
     },
     {
-     "say": "NAIL & SPA"
+     "say": "NAIL & SPA",
+     "trade": "pharmacy"
     },
     {
      "say": "PHÒNG KHÁM NHI",
@@ -157,40 +181,47 @@
      "trade": "books"
     },
     {
-     "say": "MẦM NON"
+     "say": "MẦM NON",
+     "trade": "books"
     },
     {
-     "say": "YOGA"
+     "say": "YOGA",
+     "trade": "clothes"
     },
     {
-     "say": "CHO THUÊ VĂN PHÒNG"
+     "say": "CHO THUÊ VĂN PHÒNG",
+     "trade": "books"
     },
     {
-     "say": "NHÀ ĐẤT OCEAN PARK"
+     "say": "NHÀ ĐẤT OCEAN PARK",
+     "trade": "books"
     },
     {
-     "say": "HOA TƯƠI"
+     "say": "HOA TƯƠI",
+     "trade": "grocer"
     },
     {
      "say": "TRÁI CÂY SẠCH",
      "trade": "grocer"
     },
     {
-     "say": "THÚ CƯNG"
+     "say": "THÚ CƯNG",
+     "trade": "kitchen"
     },
     {
      "say": "SỬA XE ĐIỆN",
      "trade": "hardware"
     },
     {
-     "say": "CHUYỂN PHÁT NHANH"
+     "say": "CHUYỂN PHÁT NHANH",
+     "trade": "hardware"
     },
     {
      "say": "ĐỒ GIA DỤNG",
      "trade": "kitchen"
     }
    ],
-   "signs_from": "trades that live under Hanoi apartment houses, chosen. No real firm. Newone - first blue VinFast VF 9 Plus 6 seats 02, 03, 04 (27 March 2023) show one blue board with white letters on the first floor and lit orange letters over a ground floor, most fronts bare: nothing more could be read",
+   "signs_from": "Which trades and how many of each: a guess. What stands behind the panes is the nearest kind that Atum World has pictures of, so a barber has a chemist's shelves. trades that live under Hanoi apartment houses, chosen. No real firm. Newone - first blue VinFast VF 9 Plus 6 seats 02, 03, 04 (27 March 2023) show one blue board with white letters on the first floor and lit orange letters over a ground floor, most fronts bare: nothing more could be read",
    "sign_share": {
     "shophouse": 0.7,
     "shophouse sand": 0.7,
@@ -463,13 +494,7 @@
    "from": "masterisehomes.com DJI_0095 and the drone over VinUni: a thin high veil and few low clouds. How much: by eye. Closed sky: a road as bright as in the middle of five photographs of Newone's of 2021 and 27 March 2023, linear luminance 0.16. White walls come to 0.39 where those have 0.48, the sky to 0.53 for 0.70: the telephone's own curve, which nobody imitates here"
   },
   "plants": {
-   "folder": "assets/plants",
-   "barks": {
-    "bark_palm": {
-     "scan": "assets/scans/bark_palm.scan.bin",
-     "rings": 0.11
-    }
-   },
+   "folder": "assets/plants/street",
    "tubs": null,
    "from": "kinds in green.json, set by tools/green.py"
   }

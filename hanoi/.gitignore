@@ -21,6 +21,7 @@ node_modules/
 !/game/assets/cars/stand_bus/
 !/game/assets/bikes/stand_scooter/
 /game/assets/finish/
+/game/assets/plants/street/
 /game/assets/skies/
 /game/assets/people/lookout/
 /game/assets/sand/
