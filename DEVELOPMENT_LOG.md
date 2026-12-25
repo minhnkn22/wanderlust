@@ -208,6 +208,18 @@ Checked by `npm run lab:phone` in an emulated phone held sideways and upright: d
 
 Local to the browser game: it is a page, and the native game has no phone build. A second game in a browser would be the reason to share it.
 
+## Ocean Park's cars stand on the road again, and its shops have rooms · 25 December 2026
+
+The owner saw in a picture that the VF 7 seemed to float. The car stood right, tyres 6 mm in the road and the road at 0.000. The shade under it was wrong, since the version before this one.
+
+- **Cause:** that version had shared the shade under a car between two effects. One of them works on what the screen shows, so it does not know an underside, and it is off by night. Behind the VF 7's tyre the road kept 0.74 of its light, 0.39 before. It had been seen in a picture of San Hô, measured in one place and called intended.
+- **Now** (Atum World 6eda37f): the shade is right by itself, 0.22 there, held by a test against light traced under real cars. At the mall by night 0.16 of the open road, 0.60 before. The rear bumper of the VF 7 ended 4 cm too high in the middle and follows two photographs now.
+- **Shops:** cafés, restaurants, salons and clinics have rooms with furniture and guests, high panes have lamps, menus or shelves. A new check goes through all 5,524 shops with a sign: each agrees with its room.
+- **Order in the street:** lamps stand where the rule of the street puts them and trees give way. Parked cars belong to their street, and 196 of them no longer stand on zebra crossings.
+- **Lighter:** crowns of tall palms and the clipped hedge, by photographs; the whole picture under a closed sky by 12 to 20 percent.
+- **Checked:** nine checks of `tests/checks.json`, an older clone that updates itself, and pictures of San Hô by day and the mall by night.
+- **Next, known:** the wood of every tree in Atum World is inside out, so trunks end in a light crescent and are lit from the wrong side. Lamp posts have no dark foot, lawns are too yellow and pale in the sun, upper windows about three times too light under a closed sky.
+
 ## Ocean Park with plants out of scans, and light with depth · 25 December 2026
 
 The owner found plants and light behind Malibu's, and was right. Both were rebuilt in Atum World (pin 74b30fe), so the next tropical place begins with them.
