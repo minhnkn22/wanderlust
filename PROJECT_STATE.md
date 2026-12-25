@@ -31,6 +31,8 @@ Needles, leaves and ferns lie below its trees, and a saved game begins in its ow
 
 Nepenthe is the sixth stretch (branch feat/nepenthe, the engine's half is its #61). With it the road is read out of two summers of photographs, and Molera and Big Sur were built again that way: the bridge over the Big Sur River had stood up to 7 m beside its place.
 
+The houses along it are the real ones since branch feat/big-sur-houses (the engine's half is its #65): their roofs and heights out of laser points for 269 of 358, two measured by hand, stock houses for those under trees. Walls, windows and paint are invented in the manner of the place.
+
 Next: stretch after stretch.
 
 ## Bixby Creek, the second stretch · 24 December 2026

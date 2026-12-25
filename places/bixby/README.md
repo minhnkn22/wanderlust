@@ -29,16 +29,22 @@ A saved game begins in its own stretch at once, 21 seconds instead of 30 in Big 
 
 `tests/seam_pace.gd -- LINE` measures the pace over the end of a stretch, counted from the north. In a stretch's folder `floor.webp` tells what the ground is like under its trees, where the photograph shows crowns: the step `growth` makes it.
 
-A stretch is 32 to 87 MB of game data, so not all 101 can lie in Git. The first three do. From Molera on they lie in a store, packed by `atum/tools/play/store.py`, and `store.json` lists each with its hash. The owner's is the folder `Wanderlust/road` in their Google Drive. Without it the game runs as well, and the road ends at Molera for now.
+A stretch is 32 to 87 MB of game data, so not all 101 can lie in Git. The first three do, and the houses of all. From Molera on they lie in a store, packed by `atum/tools/play/store.py`, and `store.json` lists each with its hash. The owner's is the folder `Wanderlust/road` in their Google Drive. Without it the game runs as well, and the road ends at Molera for now.
 
 ```sh
 export ATUM_STORE="$HOME/My Drive/Wanderlust/road"                       # wherever the store is. Never write it into store.json
 python3 atum/tools/play/store.py get store.json                          # what is missing here, or name one: get store.json molera
-python3 atum/tools/play/store.py put store.json partington game/data/stretches/partington     # after a stretch was built, and the same with its map:
+python3 atum/tools/play/store.py put store.json partington game/data/stretches/partington --leave houses     # after a stretch was built, and the same with its map:
 python3 atum/tools/play/store.py put store.json partington_map sources/stretches/partington/map/map.osm
 ```
 
 `"summers": 2` in `sources/road/onward.json` reads the yellow line out of two summers. Both stretches at a line need the same, or they meet with a kink. `each` still gives Little Sur and Point Sur one, as they were built: after `onward` put their plans back with `git checkout sources/stretches/little_sur sources/stretches/point_sur`, or build them again.
+
+How houses look is written in `sources/houses.json`, for all stretches: which style goes where, by size, roof or id. The step `houses` measures and dresses them. When a new stretch is built, ask first which outlines lie beside their houses, and put what is right as `shift` into `each` of `sources/road/onward.json`, under `roads` and `changes`, for the step `roads` writes `map/changes.json` anew:
+
+```sh
+PYTHONPATH=atum python3 -m tools.houses.scattered sources/stretches/partington/houses.json --shifts
+```
 
 Build one stretch after another. Three at once filled the memory of a computer with 8 GB until it restarted.
 
