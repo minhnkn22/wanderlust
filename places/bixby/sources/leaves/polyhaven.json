@@ -1,0 +1,86 @@
+{
+ "japanese_cedar_bark": {
+  "title": "Japanese Cedar Bark",
+  "by": [
+   "Charlotte Baglioni"
+  ],
+  "license": "CC0-1.0",
+  "page": "https://polyhaven.com/a/japanese_cedar_bark",
+  "kind": "textures",
+  "size": "1k",
+  "files": {
+   "japanese_cedar_bark_diff.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/japanese_cedar_bark/japanese_cedar_bark_diff_1k.jpg",
+    "sha256": "fa240510e9ef127a8979ebd63628950abdc048a1e091d8a1611c86bbe2c6cda4"
+   },
+   "japanese_cedar_bark_nor_gl.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/japanese_cedar_bark/japanese_cedar_bark_nor_gl_1k.jpg",
+    "sha256": "7302db344bcd63f3a2eb2bd2321377798c54831b0ff691de44315509db83962e"
+   },
+   "japanese_cedar_bark_arm.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/japanese_cedar_bark/japanese_cedar_bark_arm_1k.jpg",
+    "sha256": "da72b85bf5261647d987c17385f71d11be37ef59ca8fa721a882b525be535dae"
+   }
+  },
+  "metres": [
+   1.0,
+   2.0
+  ]
+ },
+ "japanese_zelkova_bark": {
+  "title": "Japanese Zelkova Bark",
+  "by": [
+   "Charlotte Baglioni"
+  ],
+  "license": "CC0-1.0",
+  "page": "https://polyhaven.com/a/japanese_zelkova_bark",
+  "kind": "textures",
+  "size": "1k",
+  "files": {
+   "japanese_zelkova_bark_diff.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/japanese_zelkova_bark/japanese_zelkova_bark_diff_1k.jpg",
+    "sha256": "ffa12bbfffb23c64ac4cc2c1fce00de729116cbfeea154ae35b134f928e74bce"
+   },
+   "japanese_zelkova_bark_nor_gl.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/japanese_zelkova_bark/japanese_zelkova_bark_nor_gl_1k.jpg",
+    "sha256": "c6167275cb7da6a3e5a4cb773783d138c8edaee3ab1ec1b5583f7dbbe4eab116"
+   },
+   "japanese_zelkova_bark_arm.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/japanese_zelkova_bark/japanese_zelkova_bark_arm_1k.jpg",
+    "sha256": "db0235c187f1eef3db4fdabb7354b4a02d70777a1633dcd0a25673e0f356df0f"
+   }
+  },
+  "metres": [
+   1.8,
+   1.8
+  ]
+ },
+ "metasequoia_bark": {
+  "title": "Metasequoia Bark",
+  "by": [
+   "Charlotte Baglioni"
+  ],
+  "license": "CC0-1.0",
+  "page": "https://polyhaven.com/a/metasequoia_bark",
+  "kind": "textures",
+  "size": "1k",
+  "files": {
+   "metasequoia_bark_diff.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metasequoia_bark/metasequoia_bark_diff_1k.jpg",
+    "sha256": "38821f7d363a5df6ed29a36c6fa331be22290f01ebfd9ce1619edaf165739a77"
+   },
+   "metasequoia_bark_nor_gl.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metasequoia_bark/metasequoia_bark_nor_gl_1k.jpg",
+    "sha256": "4f5d765c31965b37ec2aa3b803a3e0e29c6c8edb8df2e7040a2907df65cb062f"
+   },
+   "metasequoia_bark_arm.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metasequoia_bark/metasequoia_bark_arm_1k.jpg",
+    "sha256": "4fbc4aad045702408b2e3060875d7b666ccb8fc0a00b9a3994bec8c549a18404"
+   }
+  },
+  "metres": [
+   1.94,
+   1.94
+  ]
+ }
+}

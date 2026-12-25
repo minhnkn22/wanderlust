@@ -335,7 +335,10 @@ func capture(folder: String) -> void:
 		clock.hour = view.hour
 		rain = view.get("rain", 0.0)
 		wet.step(1.0, rain, true)
-		open_at(view.get("stretch", place.start.stretch), vector(view.at))
+		if not open_at(view.get("stretch", place.start.stretch), vector(view.at)):
+			# A picture of another place under this name would be a lie.
+			push_error("No view %s: the stretch %s is not here. README.md says how to bring it" % [view.id, view.stretch])
+			continue
 		camera.look_at_from_position(vector(view.at), vector(view.look))
 		# The sky's light on surfaces and the shadows need a few frames after a jump in time.
 		for i in 12:
