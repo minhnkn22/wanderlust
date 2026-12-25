@@ -3,7 +3,7 @@
  "far": {
   "cell": 256,
   "across": 2,
-  "down": 8
+  "down": 10
  },
  "plants": {
   "coyote": {
@@ -258,6 +258,62 @@
     "alder.bark.bin",
     1.8
    ]
+  },
+  "fern": {
+   "variants": [
+    {
+     "mesh": "fern_0.glb.bin",
+     "far": 15,
+     "side": 1.956,
+     "height": 0.7,
+     "reach": 0.9404539461100382,
+     "triangles": [
+      2384,
+      240
+     ]
+    },
+    {
+     "mesh": "fern_1.glb.bin",
+     "far": 16,
+     "side": 1.883,
+     "height": 0.7,
+     "reach": 0.9050635631885872,
+     "triangles": [
+      2248,
+      228
+     ]
+    },
+    {
+     "mesh": "fern_2.glb.bin",
+     "far": 17,
+     "side": 1.754,
+     "height": 0.7,
+     "reach": 0.8430920560547569,
+     "triangles": [
+      784,
+      84
+     ]
+    },
+    {
+     "mesh": "fern_3.glb.bin",
+     "far": 18,
+     "side": 2.453,
+     "height": 0.7,
+     "reach": 1.1793458098508767,
+     "triangles": [
+      816,
+      84
+     ]
+    }
+   ],
+   "leaf": "fern.leaf.bin",
+   "bark": null,
+   "bark_tone": [
+    0.42,
+    0.38,
+    0.32
+   ],
+   "form": "scanned"
   }
  }
 }

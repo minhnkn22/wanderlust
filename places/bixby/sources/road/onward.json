@@ -95,11 +95,21 @@
     {
      "kind": "tall_redwood",
      "over": 30,
-     "lifted": true
+     "lifted": true,
+     "litter": [
+      0.53,
+      0.4,
+      0.27
+     ]
     },
     {
      "kind": "redwood",
-     "over": 17
+     "over": 17,
+     "litter": [
+      0.53,
+      0.4,
+      0.27
+     ]
     },
     {
      "kind": "cypress",
@@ -107,7 +117,12 @@
      "dark": 0.45
     },
     {
-     "kind": "alder"
+     "kind": "alder",
+     "litter": [
+      0.4,
+      0.36,
+      0.32
+     ]
     }
    ],
    "scrub": [
@@ -118,6 +133,16 @@
      "kind": "sage"
     }
    ],
+   "under": {
+    "kinds": [
+     "fern"
+    ],
+    "share": 0.4,
+    "high": [
+     0.45,
+     0.95
+    ]
+   },
    "bridges": 16,
    "fill": 0.5,
    "lush": 0.3

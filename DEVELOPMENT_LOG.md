@@ -1,4 +1,14 @@
 # Wanderlust development log
+## A quicker start, and a floor for the redwoods · 25 December 2026
+
+Branch feat/quick-start in both repositories. The game read a saved game only after it had built the bridge, and then built the place where one had stopped. It now reads first: 21 s in Big Sur in place of 30.
+
+The ground below the redwoods was the bare grey of the open ground beside it, the poorest sight on the best stretch. Neither laser nor photograph sees through a wood. So it leans on what people have recorded there (iNaturalist) and on two photographs from the park: ferns in drifts out of a scanned model, and litter that is red below redwoods and grey below alders. The first try had one colour for all, and the river bank turned orange. The comparison of pictures showed it.
+
+One check failed at its very end by chance: Godot's stand-in for a renderer loses count of meshes when two threads make them. The engine had a remedy that the road did not use.
+
+Astra's review held it back with nine findings, all right and all mended. Two would have met whoever plays: a saved game still waited for the stretch beside its own, and who had saved on foot far from every road came back without a car, because the game looked for a lane near the walker. My test had asked only that the bridge was not built. `tests/onward.gd -- saved` now asks what is built before the first picture and stops far out in the hills, and it fails with the game as it was. Ferns had grown in the lanes on three stretches, 308 of the places looked at, and below trees that were left out for the road. On all five the nearest now stands 1.3 m beside a lane.
+
 ## Highway 1 into the redwoods of Big Sur · 25 December 2026
 
 Branch feat/molera, the engine's half is feat/woods. Two more stretches, Molera and Big Sur, and the first redwoods. [Where the place stands](places/bixby/STATE.md).

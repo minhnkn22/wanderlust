@@ -6,8 +6,9 @@ const DT := 1.0 / 60
 
 var ok := true
 var scene: Node3D
-# Stretches that were there since the game began, in order.
+# Stretches that came, in order, and how many of them before the first picture.
 var built := []
+var waited := 0
 var saves := OS.get_cache_dir().path_join("bixby-onward-%d/game" % OS.get_process_id())
 
 
@@ -27,6 +28,7 @@ func open() -> void:
 	built = []
 	scene.road.came.connect(func(one): built.append(one.id))
 	root.add_child(scene)
+	waited = built.size()
 	await process_frame
 	scene.set_process(false)
 
@@ -43,6 +45,9 @@ func run() -> void:
 	var there := []
 	for one in road.list: there.append(one.id)
 	check(there.size() > 1, "There is a second stretch")
+	if OS.get_cmdline_user_args().has("saved"):
+		await goes_on(there[-1])
+		return
 	# Southwards over every line there is, and back over the first. With `far` those from the third stretch on, or all of it takes minutes.
 	var far := OS.get_cmdline_user_args().has("far")
 	var ways := [] if far else [[0, 1], [1, -1]]
@@ -103,7 +108,7 @@ func run() -> void:
 		check(seated, "It lost its way")
 		check(scene.camera.position.distance_to(ride.car.position) < 5.0, "The eye stays with the car")
 	if far:
-		await goes_on(there[-1])
+		await end()
 		return
 	# Where the road ends for now, asking once more turns it round.
 	if road.here.id != there[0]:
@@ -158,7 +163,22 @@ func goes_on(last: String) -> void:
 	scene.free()
 	await open()
 	check(scene.road.here.id == last and scene.ride.seated and scene.ride.car.position.distance_to(stood) < 1.0, "It does not go on in %s at %s: %s, %s" % [last, stood, scene.road.here.id, scene.ride.car.position])
-	check(built.has(last) and not built.has("bixby"), "Where the game begins is built first: %s" % [built])
+	check(built.slice(0, waited) == [last], "More is built first than where somebody stopped: %s" % [built.slice(0, waited)])
+	# Somebody has walked far from the car and from every lane. It waits where it was.
+	scene.ride.seated = false
+	var wild := Vector3.INF
+	for r in range(300, 1200, 100):
+		for turn in 16:
+			var p: Vector3 = stood + Vector3(cos(turn * TAU / 16), 0, sin(turn * TAU / 16)) * r
+			var on: Vector3 = scene.road.here.town.footing.standing(p) if scene.road.here.own.grow(-50).has_point(Vector2(p.x, p.z)) else Vector3.INF
+			if not wild.is_finite() and on.is_finite() and lane_at(scene.road.here.net, on).away > 200.0: wild = on
+	check(wild.is_finite(), "Nowhere is far from a road")
+	scene.walker.place(wild)
+	check(scene.keep.write("auto", scene.snapshot()), "It is saved")
+	scene.free()
+	await open()
+	check(scene.walker.body.distance_to(wild) < 1.5, "Whoever walked is at %s and not at %s" % [scene.walker.body, wild])
+	check(scene.ride != null and scene.ride.car.position.distance_to(stood) < 1.0, "The car is gone, or was moved")
 	await end()
 
 
