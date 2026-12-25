@@ -86,7 +86,7 @@
    "form": "tree",
    "height": 24.0,
    "reach": 3.9,
-   "clear": 1.2,
+   "clear": 2.6,
    "bole": 0.36,
    "twig": 1.7,
    "thin": 9,
@@ -99,7 +99,7 @@
     "boughs": 5,
     "rise": -0.12,
     "crowding": 0.95,
-    "loose": 0.55,
+    "loose": 0.75,
     "profile": [
      [
       0,
@@ -121,6 +121,95 @@
       1,
       0.12
      ]
+    ],
+    "tip": 0.45
+   },
+   "leaf": {
+    "scan": "LeafSet019",
+    "tone": [
+     0.27,
+     0.35,
+     0.2
+    ],
+    "pull": 1.0
+   },
+   "twigs_like": {
+    "leaves": 110,
+    "leaf": 0.17,
+    "forks": 11,
+    "width": 1.0,
+    "droop": 0.3,
+    "wood": [
+     0.34,
+     0.24,
+     0.17
+    ]
+   },
+   "bark": "redwood",
+   "bark_tone": [
+    0.35,
+    0.25,
+    0.18
+   ],
+   "sway": 0.08,
+   "bark_scan": {
+    "scan": "metasequoia_bark",
+    "metres": 1.94
+   }
+  },
+  "tall_redwood": {
+   "form": "tree",
+   "height": 42.0,
+   "reach": 5.8,
+   "clear": 13.0,
+   "bole": 0.55,
+   "twig": 2.1,
+   "thin": 10,
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "tiers": {
+    "storeys": 30,
+    "boughs": 5,
+    "rise": -0.16,
+    "crowding": 0.92,
+    "loose": 1.0,
+    "tip": 0.4,
+    "profile": [
+     [
+      0,
+      0.55
+     ],
+     [
+      0.12,
+      0.9
+     ],
+     [
+      0.28,
+      1.0
+     ],
+     [
+      0.45,
+      0.96
+     ],
+     [
+      0.6,
+      0.84
+     ],
+     [
+      0.75,
+      0.7
+     ],
+     [
+      0.9,
+      0.48
+     ],
+     [
+      1,
+      0.18
+     ]
     ]
    },
    "leaf": {
@@ -133,9 +222,9 @@
     "pull": 1.0
    },
    "twigs_like": {
-    "leaves": 30,
-    "leaf": 0.36,
-    "forks": 7,
+    "leaves": 110,
+    "leaf": 0.17,
+    "forks": 11,
     "width": 1.0,
     "droop": 0.3,
     "wood": [
@@ -144,12 +233,17 @@
      0.17
     ]
    },
-   "bark": "bark",
+   "bark": "redwood",
    "bark_tone": [
-    0.33,
-    0.24,
+    0.35,
+    0.25,
     0.18
-   ]
+   ],
+   "sway": 0.08,
+   "bark_scan": {
+    "scan": "metasequoia_bark",
+    "metres": 1.94
+   }
   },
   "cypress": {
    "form": "tree",
@@ -190,12 +284,17 @@
      0.22
     ]
    },
-   "bark": "bark",
+   "bark": "cypress",
    "bark_tone": [
     0.45,
     0.4,
     0.34
-   ]
+   ],
+   "bark_scan": {
+    "scan": "japanese_cedar_bark",
+    "metres": 1.0,
+    "size": 512
+   }
   },
   "alder": {
    "form": "tree",
@@ -230,12 +329,17 @@
      0.24
     ]
    },
-   "bark": "bark",
+   "bark": "alder",
    "bark_tone": [
     0.48,
     0.44,
     0.38
-   ]
+   ],
+   "bark_scan": {
+    "scan": "japanese_zelkova_bark",
+    "metres": 1.8,
+    "size": 512
+   }
   }
  }
 }

@@ -21,6 +21,11 @@
  },
  "trees": [
   {
+   "kind": "tall_redwood",
+   "over": 30,
+   "lifted": true
+  },
+  {
    "kind": "redwood",
    "over": 17
   },

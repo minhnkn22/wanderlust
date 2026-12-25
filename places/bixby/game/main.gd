@@ -91,12 +91,15 @@ func _ready() -> void:
 func build() -> void:
 	var look: Dictionary = place.look
 	road.look = {"scans": scans, "ground": look.ground, "sea": place.sea, "cars": "res://assets/cars", "people": "res://assets/people/lookout", "bind": rig.bind,
-		"plants": {"folder": "res://assets/plants/big_sur", "scrub": look.scrub, "trees": look.trees},
+		"plants": {"folder": "res://assets/plants/big_sur", "scrub": look.scrub, "trees": look.trees,
+			# Beyond that a redwood of 40 metres shows a tenth of its 40,000 triangles.
+			"far": {"near": 24.0}},
 		"hills": look.hills,
 		# Surfaces by finish, each through wet.over() so that rain wets it.
 		"finishes": {"road": wet.over(scans.surface("clean_asphalt"), {"level": true}), "dirt": wet.over(scans.surface("gravel_road"), {"level": true}),
 			"line_centre": plain(Color(0.62, 0.40, 0.05), {"level": true}), "line_edge": plain(Color(0.66, 0.66, 0.63), {"level": true}),
-			"pavement": plain(Color(0.42, 0.41, 0.39), {"level": true}), "wall": plain(Color(0.66, 0.6, 0.5), {"puddles": 0.0})},
+			"pavement": plain(Color(0.42, 0.41, 0.39), {"level": true}), "wall": wet.over(scans.surface("weathered_plank_siding"), {"puddles": 0.0}),
+			"roof": plain(Color(0.2, 0.18, 0.16), {"puddles": 0.0})},
 		"bridges": {"concrete": wet.over(scans.surface("concrete_wall_008"), {"puddles": 0.0}), "masonry": wet.over(scans.surface("rustic_stone_wall_02"), {"puddles": 0.0})}}
 	add_child(road)
 	road.open("res://data/road.json", "res://data/stretches")
@@ -332,7 +335,10 @@ func capture(folder: String) -> void:
 		clock.hour = view.hour
 		rain = view.get("rain", 0.0)
 		wet.step(1.0, rain, true)
-		open_at(view.get("stretch", place.start.stretch), vector(view.at))
+		if not open_at(view.get("stretch", place.start.stretch), vector(view.at)):
+			# A picture of another place under this name would be a lie.
+			push_error("No view %s: the stretch %s is not here. README.md says how to bring it" % [view.id, view.stretch])
+			continue
 		camera.look_at_from_position(vector(view.at), vector(view.look))
 		# The sky's light on surfaces and the shadows need a few frames after a jump in time.
 		for i in 12:

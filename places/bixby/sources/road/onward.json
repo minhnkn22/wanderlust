@@ -62,7 +62,11 @@
      "width": 0.15,
      "in": 0.2
     }
-   }
+   },
+   "storeys": [
+    1,
+    2
+   ]
   },
   "roads": {
    "roads": {
@@ -88,6 +92,11 @@
     "service": 2.5
    },
    "trees": [
+    {
+     "kind": "tall_redwood",
+     "over": 30,
+     "lifted": true
+    },
     {
      "kind": "redwood",
      "over": 17

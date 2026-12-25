@@ -6,7 +6,7 @@ A place on [Atum World](https://github.com/anka-ventures-labs/atum-world). Needs
 $GODOT --path game        # W A S D to walk, mouse to look, H for all keys, Escape lets the mouse go
 ```
 
-You begin beside the car, north of Bixby Creek Bridge in Big Sur. F gets in, and G lets it drive south by itself, over the bridge, across the Little Sur River and past Point Sur, some 12 km without a stop. Rocky Creek Bridge, the smaller sister of
+You begin beside the car, north of Bixby Creek Bridge in Big Sur. F gets in, and G lets it drive south by itself, over the bridge, across the Little Sur River, past Point Sur and through the redwoods of Big Sur, some 26 km without a stop. Rocky Creek Bridge, the smaller sister of
 the same year, lies some 900 m to the north.
 
 ## A road of stretches
@@ -16,9 +16,10 @@ Highway 1 is cut into stretches of about 4 km, and this is on its way to Malibu,
 
 ```sh
 sh sources/rebuild.sh onward 3              # the plans of the next stretches, from the newest public photographs and surveys
-sh sources/rebuild.sh point_sur             # all of one stretch, about five minutes. The first time with `map` before the others
+sh sources/rebuild.sh point_sur             # all of one stretch, a few minutes. The first time with `map` before the others
+sh sources/rebuild.sh shared leaves plants  # only to grow the plants again: scanned leaves and bark, then the plants. `shared crowns` measures the redwoods
+sh sources/rebuild.sh shared scans          # the scanned surfaces, which are not in Git: a fresh copy needs them before the next line
 $GODOT --headless --path game --import
-sh sources/rebuild.sh shared scans          # the scanned surfaces, which are not in Git
 ```
 
 The names of those to come stand in `sources/road/onward.json`. So does `more`, which gives a stretch the ground of a landmark that stands off the road, as Point Sur's rock does. `sh sources/rebuild.sh STRETCH STEP ...` does single steps, and `shared` what all have in common. The surveyed heights of a stretch (`map/heights.npz`, 20 MB) are not in Git
@@ -26,7 +27,16 @@ except those of Bixby Creek: the step `heights` brings the same ones again. The 
 
 `tests/seam_pace.gd -- LINE` measures the pace over the end of a stretch, counted from the north. In a stretch's folder `floor.webp` tells what the ground is like under its trees, where the photograph shows crowns: the step `growth` makes it.
 
-A stretch is 31 to 52 MB of game data, so not all 101 can lie in Git. `atum/tools/play/store.py` packs a stretch into a folder outside it and brings the same bytes back by a list that is in Git. The three stretches of today are all in Git, and the store is not used yet.
+A stretch is 32 to 87 MB of game data, so not all 101 can lie in Git. The first three do. From Molera on they lie in a store, packed by `atum/tools/play/store.py`, and `store.json` lists each with its hash. The owner's is the folder `Wanderlust/road` in their Google Drive. Without it the game runs as well, and the road ends at Molera for now.
+
+```sh
+export ATUM_STORE="$HOME/My Drive/Wanderlust/road"                       # wherever the store is. Never write it into store.json
+python3 atum/tools/play/store.py get store.json                          # what is missing here, or name one: get store.json molera
+python3 atum/tools/play/store.py put store.json nepenthe game/data/stretches/nepenthe     # after a stretch was built, and the same with its map:
+python3 atum/tools/play/store.py put store.json nepenthe_map sources/stretches/nepenthe/map/map.osm
+```
+
+Build one stretch after another. Three at once filled the memory of a computer with 8 GB until it restarted.
 
 Every stretch counts metres east (x) and south (z) of its own middle. For Bixby Creek that is 36.37125 N, 121.90275 W. Heights are in NAVD88, in which the sea stands at 0.9 m on average.
 

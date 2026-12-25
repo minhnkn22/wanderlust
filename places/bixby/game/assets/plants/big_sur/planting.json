@@ -3,7 +3,7 @@
  "far": {
   "cell": 256,
   "across": 2,
-  "down": 6
+  "down": 8
  },
  "plants": {
   "coyote": {
@@ -94,8 +94,8 @@
      "height": 24.0,
      "reach": 3.9,
      "triangles": [
-      27804,
-      2426
+      28096,
+      2442
      ]
     },
     {
@@ -105,25 +105,78 @@
      "height": 24.0,
      "reach": 3.9,
      "triangles": [
-      27824,
-      2426
+      28104,
+      2442
      ]
     }
    ],
    "leaf": "redwood.leaf.bin",
-   "bark": "bark",
+   "bark": "redwood",
    "bark_tone": [
-    0.33,
-    0.24,
+    0.35,
+    0.25,
     0.18
    ],
-   "form": "tree"
+   "form": "tree",
+   "bark_scan": [
+    "redwood.bark.bin",
+    1.94
+   ]
+  },
+  "tall_redwood": {
+   "variants": [
+    {
+     "mesh": "tall_redwood_0.glb.bin",
+     "far": 7,
+     "side": 43.68,
+     "height": 42.0,
+     "reach": 5.8,
+     "triangles": [
+      40528,
+      3368
+     ]
+    },
+    {
+     "mesh": "tall_redwood_1.glb.bin",
+     "far": 8,
+     "side": 43.68,
+     "height": 42.0,
+     "reach": 5.8,
+     "triangles": [
+      40556,
+      3368
+     ]
+    },
+    {
+     "mesh": "tall_redwood_2.glb.bin",
+     "far": 9,
+     "side": 43.68,
+     "height": 42.0,
+     "reach": 5.8,
+     "triangles": [
+      40480,
+      3364
+     ]
+    }
+   ],
+   "leaf": "tall_redwood.leaf.bin",
+   "bark": "redwood",
+   "bark_tone": [
+    0.35,
+    0.25,
+    0.18
+   ],
+   "form": "tree",
+   "bark_scan": [
+    "redwood.bark.bin",
+    1.94
+   ]
   },
   "cypress": {
    "variants": [
     {
      "mesh": "cypress_0.glb.bin",
-     "far": 7,
+     "far": 10,
      "side": 10.4,
      "height": 10.0,
      "reach": 4.6,
@@ -134,7 +187,7 @@
     },
     {
      "mesh": "cypress_1.glb.bin",
-     "far": 8,
+     "far": 11,
      "side": 10.4,
      "height": 10.0,
      "reach": 4.6,
@@ -145,19 +198,23 @@
     }
    ],
    "leaf": "cypress.leaf.bin",
-   "bark": "bark",
+   "bark": "cypress",
    "bark_tone": [
     0.45,
     0.4,
     0.34
    ],
-   "form": "tree"
+   "form": "tree",
+   "bark_scan": [
+    "cypress.bark.bin",
+    1.0
+   ]
   },
   "alder": {
    "variants": [
     {
      "mesh": "alder_0.glb.bin",
-     "far": 9,
+     "far": 12,
      "side": 9.36,
      "height": 9.0,
      "reach": 3.4,
@@ -168,7 +225,7 @@
     },
     {
      "mesh": "alder_1.glb.bin",
-     "far": 10,
+     "far": 13,
      "side": 9.36,
      "height": 9.0,
      "reach": 3.4,
@@ -179,7 +236,7 @@
     },
     {
      "mesh": "alder_2.glb.bin",
-     "far": 11,
+     "far": 14,
      "side": 9.36,
      "height": 9.0,
      "reach": 3.4,
@@ -190,13 +247,17 @@
     }
    ],
    "leaf": "alder.leaf.bin",
-   "bark": "bark",
+   "bark": "alder",
    "bark_tone": [
     0.48,
     0.44,
     0.38
    ],
-   "form": "tree"
+   "form": "tree",
+   "bark_scan": [
+    "alder.bark.bin",
+    1.8
+   ]
   }
  }
 }
