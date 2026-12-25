@@ -21,6 +21,11 @@
  },
  "trees": [
   {
+   "kind": "tall_redwood",
+   "over": 30,
+   "lifted": true
+  },
+  {
    "kind": "redwood",
    "over": 17
   },
@@ -41,7 +46,13 @@
    "kind": "sage"
   }
  ],
- "bare": [[-58, -154, 6]],
+ "bare": [
+  [
+   -58,
+   -154,
+   6
+  ]
+ ],
  "bridges": 16,
  "fill": 0.5,
  "lush": 0.3

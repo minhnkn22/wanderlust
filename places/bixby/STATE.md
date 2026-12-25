@@ -1,22 +1,23 @@
 # Where the work stands
 
-- **Works, 24 December 2026:** Highway 1 from Rocky Creek past Point Sur to Andrew Molera State Park, three stretches of about 4 km each, driven without a stop. Surveyed ground at 2 m, Bixby Creek Bridge and Rocky Creek Bridge of 1932, the bridge over the
-  Little Sur River of 1953, the sea, 47,169 trees on their own ground and the scrub where a laser saw them, hills out to 24 km, the Model Y, five other makes in the traffic, 15 parked cars and six visitors at Bixby Creek, and sound. The second and the third stretch were
-  made by the tools alone, out of their line on the map: nobody measured anything in them by hand, except that a look from above gave Point Sur's rock, 1.1 km off the road, ground of its own (`more` in
-  `sources/road/onward.json`). [Eighteen views](docs/views.webp).
-- **The lines between them:** both sides know the lane within 0.08 m at the first line, and its height within 0.025 m at both. The car drives itself over them, at most 0.33 m and 0.015 m up in a frame, other cars go along, and one gets over on foot and
-  out of a saved game (`tests/onward.gd`).
+- **Works, 25 December 2026:** Highway 1 from Rocky Creek past Point Sur, Andrew Molera State Park and Big Sur to the canyon behind Pfeiffer Canyon Bridge, five stretches, some 26 km, driven without a stop. Surveyed ground at 2 m, Bixby Creek Bridge and Rocky Creek
+  Bridge of 1932, the bridges over the Little Sur River (1953), the Big Sur River (1940) and Pfeiffer Canyon (2017), the sea, 228,000 trees on their own ground and the scrub where a laser saw them, hills out to 24 km, the Model Y, five other makes in the traffic, 15
+  parked cars and six visitors at Bixby Creek, and sound. All but the first were made by tools alone, except that a look from above gave Point Sur's rock ground of its own (`more` in `sources/road/onward.json`). [Twenty-two views](docs/views.webp).
+- **Redwoods as they stand there:** 128 of them that stand free, over 30 m high, were taken apart in the laser's points: half are higher than 48 m, the crown begins at a third of the height and is 9 m wide near the top and 16 in the middle. The tall ones along the road are built to that.
+- **Houses:** 306 of the 382 have the height that the laser saw. A guess of two to four storeys had put blocks of flats beside the lodges.
+- **The road lies under its yellow line.** Measured again on the photograph, no part of it is more than 1 m off where the line can be seen. In Big Sur 300 m had been up to 6 m beside it.
+- **The lines between stretches:** both sides know the lane within 0.44 m at the worst of the four, and its height within 0.03 m. The car drives itself over them, other cars go along, and one gets over on foot and out of a saved game (`tests/onward.gd`).
 - **Checks:** `tests/start.gd` (every key, saves), `tests/crossing.gd` (over the bridge in 34 s, none of the four wheels more than 0.02 m off the road, the railing holds, one gets out on the bridge and walks under it), `tests/onward.gd`.
-- **Speed:** `tests/seam_pace.gd` on an M2 with 8 GB at 1280 by 720, half a minute over a line. From Bixby Creek to the Little Sur River: 11.5 ms a frame, 99 of 100 within 22 ms, the longest 36. On to Point Sur, where scrub stands in the open and
-  three stretches are there at once: 15.1 ms, 99 of 100 within 27 ms, the longest 222. Such single stops of 200 to 500 ms came at another place in most measurements, with 4 of 8 GB swapped out by other programs. That
-  they come from the full memory is likely, not proven. It takes 1.0 GB of pictures and 0.6 GB of shapes there.
+- **Speed:** `tests/seam_pace.gd` on an M2 with 8 GB at 1280 by 720, half a minute over a line. From Point Sur to Molera: 13.3 ms a frame, 99 of 100 within 24. From Molera into the redwoods of Big Sur: 24 ms with all stops counted, most frames about 19. Standing between the
+  redwoods took 38 ms, half of it for shade, and takes 15.6 since the sun's shadow map is 2048 wide and trees are whole up to 24 m. Single stops of 0.2 to 2 s come at another place in each run, never in the game's own scripts, with 4 to 5 GB of the memory swapped out by
+  other programs. That they come from the full memory is likely, not proven.
 - **Play it in a browser:** https://nms-mac-mini.tail349cbf.ts.net:8449/ on the tailnet, from a copy in `~/Wanderlust-native/play-bixby` on the Mac mini. `update.sh` there takes this folder's newest state.
 - **Engine:** Atum World `main` since its pull request 47. `atum.lock.json` names the commit.
 
 ## Next
 
-1. The road goes on: Molera, Big Sur and some 95 more to Malibu, where the older native build of Wanderlust waits. Each takes six minutes of machine time and a look.
-2. **To be decided before that:** a stretch is 31 to 52 MB of game data, so the whole road is over 3 GB. That is too much for this repository. The sources are enough to make it again, so the data can stay outside Git.
+1. The road goes on: Nepenthe, Partington, McWay and some 90 more to Malibu, where the older native build of Wanderlust waits. Each takes a few minutes of machine time and a look.
+2. The game data of those after Point Sur lie in a store outside Git ([README](README.md#a-road-of-stretches)), 49 and 78 MB for the first two. All of the road would be some 5 to 7 GB.
 3. Birds that one also sees.
 
 ## Known to be wrong or missing
@@ -34,5 +35,7 @@
 - The national inventory knows some viaducts of 1986 along the slope that the map does not mark as bridges. They are drawn as road on the ground.
 - Under trees the ground has the colour of the open ground around (`floor.webp`). What really lies there, needles and leaves, no photograph from above shows.
 - Nobody stands and nothing is parked south of Bixby Creek yet: that takes marks on a photograph.
-- At Andrew Molera State Park the road ends for now, and only the hills go on.
-- The light station on Point Sur and all other houses south of Bixby Creek are plain blocks of the map's outlines, most with a guessed height. The tower has no lantern and does not flash.
+- South of Pfeiffer Canyon Bridge the road ends for now, and only the hills go on.
+- Under the redwoods the ground is bare. In truth needles, sorrel and ferns lie there.
+- The lodges and shops of Big Sur are boxes of old planks with flat roofs and no windows.
+- The light station on Point Sur is plain blocks of the map's outlines. The tower has no lantern and does not flash.

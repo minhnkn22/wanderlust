@@ -45,7 +45,7 @@
    "cliff": "aerial_rocks_02"
   },
   "scrub": ["coyote", "sage"],
-  "trees": ["redwood", "cypress", "alder"],
+  "trees": ["redwood", "tall_redwood", "cypress", "alder"],
   "hills": [
    {"file": "res://data/far", "at": [0, 0]}
   ]

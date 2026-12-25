@@ -1,4 +1,18 @@
 # Wanderlust development log
+## Highway 1 into the redwoods of Big Sur · 25 December 2026
+
+Branch feat/molera, the engine's half is feat/woods. Two more stretches, Molera and Big Sur, and the first redwoods. [Where the place stands](places/bixby/STATE.md).
+
+The first pictures were poor: thin saplings where groves of 50 m stand, blocks of flats beside the lodges, trees like candles. All three came from guesses where a survey was at hand. The tall redwoods are now built to 128 of their kind that the laser saw standing free, and houses have the height that it saw, not the two to four storeys of a random number.
+
+The car then lost its way at Fernwood. A house stood in the lane, because the road lay 4 m beside the real one: under trees the search for asphalt had taken a car park and a side road for it. The yellow line on the photograph now leads. A second fault hid behind it: the tool that lays out the streets thins bends by up to 0.5 m, so two stretches with different neighbours met with a step of a metre. Both are mended in the engine, for every road.
+
+Between the redwoods a frame took 38 ms, half of it for shade. It takes 15.6 with a shadow map of 2048 and trees whole up to 24 m. A trial with pictures that throw the shade of far trees saved 0.3 ms and spoilt the light under the trees, so it is gone.
+
+The game data of these two do not lie in Git but in the owner's Google Drive, as they decided, packed and checked by Atum World's `store.py`.
+
+At 07:00 this work brought the computer down: three stretches built at once filled its 8 GB, and both games that can be played in a browser went with it. They were back 25 minutes later. The step that needed most takes 1.6 GB now, and stretches are built one after another.
+
 ## The real houses along Malibu's beach · 25 December 2026
 
 Branch feat/beach-fronts, the engine's half is its #54. The sea side of the highway had a few slabs of the browser game, all alike, with sand between them. [Now 120 houses stand there](docs/godot-beach-houses.md), each where the county's map has it, as high and under the roof that a laser survey saw, with garages at the pavement, walls, hedges and slits of sea between them. Windows, doors and finishes are invented. [Evidence](records/runs/engines/beach-houses/README.md).

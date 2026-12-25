@@ -1,0 +1,38 @@
+{
+ "about": "NAIP, 2024-05-30 and 2024-06-04, United States Department of Agriculture, public domain, from Microsoft's Planetary Computer",
+ "photo": [
+  "https://naipeuwest.blob.core.windows.net/naip/v002/ca/2024/ca_060cm_2024/36121/m_3612142_sw_10_060_20240604.tif",
+  "https://naipeuwest.blob.core.windows.net/naip/v002/ca/2024/ca_060cm_2024/36121/m_3612142_se_10_060_20240530.tif"
+ ],
+ "sign": "https://planetarycomputer.microsoft.com/api/sas/v1/token/naip",
+ "frame": {
+  "at": [
+   -121.82793471910827,
+   36.27954543976478
+  ],
+  "is": [
+   0,
+   0
+  ],
+  "metres": [
+   89844.40524292993,
+   110964.19111094634
+  ]
+ },
+ "area": {
+  "at": [
+   -2380.0,
+   -1140.0
+  ],
+  "size": [
+   5068.0,
+   2920.0
+  ]
+ },
+ "step": 0.4,
+ "bands": [
+  1,
+  2,
+  3
+ ]
+}

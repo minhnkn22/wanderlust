@@ -11,3 +11,12 @@ node_modules/
 /game/assets/scans/*/
 # 20 MB a stretch, brought again by `sh sources/rebuild.sh STRETCH heights`.
 /sources/stretches/*/map/heights.npz
+# A stretch is up to 90 MB of game data. Those after Point Sur lie in a store outside Git, listed in store.json: README.md says how to bring them.
+/game/data/stretches/*/
+!/game/data/stretches/bixby/
+!/game/data/stretches/little_sur/
+!/game/data/stretches/point_sur/
+/sources/stretches/*/map/map.osm
+!/sources/stretches/bixby/map/map.osm
+!/sources/stretches/little_sur/map/map.osm
+!/sources/stretches/point_sur/map/map.osm
