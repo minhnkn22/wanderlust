@@ -44,7 +44,7 @@ Every point of a cell is a share of its size plus metres. So a kind has one mesh
 One dictionary, usually a JSON file:
 
 - `skins`: how a finish reflects. `metres`, `rough`, `metal`, and with `scan` a surface of `tools/polyhaven.py`, `own` being the share of its own colour that shows and `mean` its mean linear colour, so that paint keeps the colour that was measured. At most 12.
-- `palettes`: for each slot a colour (sRGB as a hex text) and a skin. Slots: `wall accent trim frame rail base roof sign door louvre glass clear deck plant steel light led led b`. Glass, clear and the lights name no skin. Glass says what share it mirrors seen straight on: 0.12 for two plain panes, 0.3 for a coated curtain wall. `lived` from 0 to 1 is how many of its rooms ever have a light on, `age` from 0 to 1 how long rain has run down its paint, `flood` how strongly lamps on the ground shine up it at night in the colour of `light`. `like` takes over from another palette.
+- `palettes`: for each slot a colour (sRGB as a hex text) and a skin. Slots: `wall accent trim frame rail base roof sign door louvre glass clear deck plant steel light led led b`. Glass, clear and the lights name no skin. Glass says what share it mirrors seen straight on: 0.12 for two plain panes, 0.3 for a coated curtain wall. `lived` from 0 to 1 is how many of its rooms ever have a light on, `curtains` how many of them have any at the window (1, and 0 for offices and flats not yet let), `age` from 0 to 1 how long rain has run down its paint, `flood` how strongly lamps on the ground shine up it at night in the colour of `light`. `like` takes over from another palette.
 - `kinds`: cells. `left right sill head` cut the opening, `deep` sets it back, `out` hangs a balcony in front, `rail` is `glass`, `bars`, `solid` or `balusters`, `back` is `glass`, `louvre`, `shutter` or `blind`, which is a plain wall. `cheeks` 0 leaves out the side walls of the opening, for a recess behind pillars that runs on from cell to cell. `courses` cuts grooves across the wall every so many metres, `flutes` up a pilaster, and `panel` sets a framed lattice under the window. `pleat` with `pleat_high` folds a `blind` cell into sails of `wall` and `accent`. `proud` moves the whole cell out of the wall, for piers and bays. `line` and `line_top` are strips of light along its left edge and its top, `led_wide` and `led_high` the spacing of points of light on glass, every second row half a step aside. They shine by the last number of `light()`. `pleat` folds a blind wall like sails. `cells.gd` lists the rest with what is usual. With `body` a kind is a thing on a roof: `box`, `hip` (`inset` 0 is a gable), `shed`, `lean` (a roof with one slope, up from its front, on walls that are there already), `canopy`, `tank`.
   For classical fronts a kind may also have:
 
@@ -55,6 +55,7 @@ One dictionary, usually a JSON file:
 | `course_at`, `course_high`, `course_out`, `course_slot` | A band across the wall. With `course_out` over 0.5 and `arms` it is a sheet of steel over the shops, on brackets |
 | `cornice`, `cornice_out`, `dentil` | Three steps under the head of the cell, with teeth. A balcony of the storey above may stand on it |
 | `surround`, `crown`: `flat`, `triangle`, `arch`, `crown_high` | A frame of stone round the opening, and what lies on it |
+| `lights`, `lights_up` | Thin bars that cut each pane into so many small lights across, and the window into so many up |
 | `slats` | Metres between the grooves of a `shutter`, 0.08 for a rolling one. 0.5 makes the sections of a garage door, and more than the door is high a plain leaf |
 | `quoin` | Corner stones, long and short by turns |
 | `awning`, `awning_drop` | Cloth over a shop in the stripes of slot 27, on arms |
@@ -75,7 +76,7 @@ fronts.weather(1.0, streaks)                         # streaks under sills and r
 for mat in fronts.materials(): still.bind(mat)       # environment/field.gd or still.gd: where the ground lies, how high the house is, how much sky it sees
 fronts.across(13.0, 9.0, Color("b9ae98"))            # panes mirror a street 13 m away, and goods stand behind shop windows
 fronts.goods("res://assets/goods/shops")             # what stands behind panes: shelves and shop fronts by trade. Before signs()
-fronts.signs(["CAFE", {"say": "Bakery", "under": "since 1998", "trade": "bakery", "font": "lobster", "look": "letters"}], Fronts.Boards.fonts(FOLDER))   # boards.gd says what else an entry may hold
+fronts.signs(["TO LET", {"say": "Bakery", "under": "since 1998", "trade": "bakery", "font": "lobster", "look": "letters"}], Fronts.Boards.fonts(FOLDER))   # boards.gd says what else an entry may hold
 fronts.signs_by_day(0.5)                             # lit lettering burns by day as well
 fronts.open_shops(0.85, 0.3)                         # the share of shutters that are up now, and of bills on blind walls
 ```

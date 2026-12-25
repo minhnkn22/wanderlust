@@ -20,8 +20,8 @@
    ],
    "patches": 0.3,
    "relief": 1.0,
-   "drift": {"tint": [1.95, 1.13, 1.0], "metres": 14},
-   "from": "masterisehomes.com, drone over VinUni and DJI_0095: unbuilt land is green with brown patches. Drift: the field beside the towers there, red to green 0.55 to 0.81 with 0.68 in the middle, light 0.76 to 1.21 of the middle, taken as for the lawn. Tones: brought to that 0.68, they had 0.82"
+   "drift": {"tint": [3.0, 1.2, 1.0], "metres": 6},
+   "from": "masterisehomes.com, drone over VinUni and DJI_0095: unbuilt land is green with brown patches. Drift: as the lawn's. Tones: brought to that 0.68, they had 0.82"
   },
   "lawn": {
    "scan": "grass_lawn",
@@ -42,8 +42,8 @@
    ],
    "patches": 0.28,
    "relief": 1.0,
-   "drift": {"tint": [1.9, 1.09, 1.0], "metres": 11},
-   "from": "tones: estimate. Drift: masterisehomes.com DJI_0095, the mown lawn of the roundabout from the air, light smoothed over 5 m: red to green 0.42 to 0.62 from the greenest tenth to the yellowest, light 0.81 to 1.10 of the middle. The tint is that range over the 0.7 of itself that lies between those tenths. How wide: by eye on the same lawn, 5 to 15 m"
+   "drift": {"tint": [3.0, 1.15, 1.0], "metres": 5},
+   "from": "tones: estimate. Drift: seven clean pieces of lawn and meadow on three drone photographs (over VinUni, over the mall's car park, DJI_0095), seen to half a metre: from the greenest to the yellowest tenth red to green is 0.87 to 1.12 of its middle, light 0.9 to 1.1. Ours, in the picture of San Hô: 0.86 to 1.10, and 0.96 to 1.03. The tint is stronger than that because the picture's curve evens colours out. In the middle the campus has 0.98 to 1.07, the avenue's strip 0.96, mown lawns 0.4 to 0.5; ours 1.09. How wide the patches are: by eye"
   },
   "yard": {
    "scan": "concrete",

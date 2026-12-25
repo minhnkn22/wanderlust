@@ -13,6 +13,8 @@ const SHORT := 32.0
 
 func _initialize() -> void:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/life.json"))
+	# As wide as the streets are. Where people park on them is decided after this, by tools/parking.gd.
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("res://data/town/parking.json"))
 	var town := Town.new()
 	town.open("res://data/town")
 	var traffic := Traffic.new()

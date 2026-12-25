@@ -4,6 +4,7 @@
 #include "../architecture/wall.gdshaderinc"
 #include "../environment/field.gdshaderinc"
 uniform sampler2D anka_front_paint : filter_nearest, repeat_disable;      // slots across, palettes down. rgb linear, a the skin
+uniform vec2 anka_front_zero = vec2(0.0);      // where the zero of these houses lies in the world, east and south: boards and lit floors stay with them when a long road moves
 uniform sampler2D anka_front_kinds : filter_nearest, repeat_disable;      // eight numbers rows across, kinds down
 uniform sampler2DArray anka_front_skin : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
 uniform sampler2DArray anka_front_relief : filter_linear_mipmap_anisotropic, repeat_enable, hint_normal;
@@ -381,7 +382,7 @@ float anka_room_along(float x, float wide, float dice, out float whole) {
 
 // The room behind the glass at `p`, looking along `d` (z into the wall), in a box `w` by `h` by `deep`.
 // `night` returns the light of its lamps through the curtain, so that a window glows by what is in it.
-vec3 anka_room(vec2 p, vec3 d, vec3 size, float seed, float share) {
+vec3 anka_room(vec2 p, vec3 d, vec3 size, float seed, float share, float bare) {
 	vec2 id = vec2(seed * 917.0, seed * 331.0 + 3.0);
 	float a = anka_dice(id), b = anka_dice(id + 5.1), c = anka_dice(id + 9.7), e = anka_dice(id + 17.3);
 	bool on = a < share;
@@ -389,6 +390,7 @@ vec3 anka_room(vec2 p, vec3 d, vec3 size, float seed, float share) {
 	// Curtains hang a hand behind the glass: open, half drawn or shut, white, grey or coloured.
 	vec2 q = p + d.xy / d.z * 0.15;
 	float open = b < 0.28 ? 0.0 : (b < 0.75 ? mix(0.35, 0.85, c) : 1.0);
+	if (anka_dice(id + 29.3) < bare) open = 2.0;
 	float across = abs(q.x / size.x - 0.5) * 2.0;
 	float fold = 0.82 + 0.18 * sin(q.x * 38.0 + 3.0 * sin(q.x * 5.0 + seed * 40.0));
 	vec3 cloth = mix(vec3(0.62, 0.59, 0.53), mix(vec3(0.42, 0.40, 0.38), vec3(0.55, 0.45, 0.33), step(0.5, c)), step(0.55, e)) * fold;
@@ -454,7 +456,8 @@ vec3 anka_shop(vec2 p, vec3 d, vec3 size, float seed, float share, float shelves
 	int scene = -1;
 	if (sells) {
 		int said = anka_front_word_rows > 0.0 ? anka_front_trade[min(anka_row(seed), 47)] : -1;
-		kind = said >= 0 ? float(said) : floor(anka_dice(id + 31.0) * anka_front_goods_kinds * 0.9999);
+		// A sign that does not say what is sold hangs over a bare, painted room (15), never over goods that do not fit it. By lot only where no sign has words.
+		kind = said >= 0 ? float(said) : (anka_front_word_rows > 0.0 ? 15.0 : floor(anka_dice(id + 31.0) * anka_front_goods_kinds * 0.9999));
 		if (anka_front_rooms_at.x > 0) scene = anka_front_scene[min(int(kind), 15)];
 		// Behind the counter is a wall. Kitchen and store lie beyond it.
 		if (scene >= 0) size.z = min(size.z, 4.6 + 1.2 * anka_dice(id + 51.0));
@@ -521,7 +524,7 @@ vec3 anka_shop(vec2 p, vec3 d, vec3 size, float seed, float share, float shelves
 		}
 		if (scene < 0 && ((anka_front_eats >> int(kind)) & 1) == 1) {
 			// Tops of tables and seats, seen from above. Nobody sees their legs from the street.
-			for (int i = 0; i < 2; i++) {
+			for (int i = 0; i < 2 && kind < 14.5; i++) {
 				float high = i == 0 ? 0.74 : 0.45, tp = d.y < -1e-3 ? (high - p.y) / d.y : 1e4;
 				if (tp > t || tp < 0.0) continue;
 				vec3 q = vec3(p, 0.0) + d * tp;
@@ -530,7 +533,7 @@ vec3 anka_shop(vec2 p, vec3 d, vec3 size, float seed, float share, float shelves
 				if (i == 0 && max(abs(f.x), abs(f.y) - 0.15) < 0.34) return mix(vec3(0.55, 0.53, 0.50), vec3(0.30, 0.18, 0.09), step(0.5, b)) * light * (step(length(f - vec2(0.1, 0.05)), 0.09) * 0.7 + 1.0);
 				if (i == 1 && min(length(f - vec2(0.0, 0.62)), length(f + vec2(0.0, 0.62))) < 0.16) return mix(vec3(0.45, 0.03, 0.02), vec3(0.03, 0.10, 0.35), step(0.5, a)) * light;
 			}
-			if (t != ty && (t != tz || at.y < 0.9)) {
+			if (t != ty && (t != tz || at.y < 0.9 || kind > 14.5)) {
 				// Painted to the shoulder, paler above, and a picture here and there.
 				vec2 w = vec2((t == tz ? at.x : at.z) / 1.7, at.y);
 				vec3 paint = mix(vec3(0.60, 0.57, 0.50), tint, 0.5);

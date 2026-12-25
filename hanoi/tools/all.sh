@@ -26,9 +26,10 @@ step 'fronts, roofs, aged ground, litter and scooters: this place over a finish 
 step 'number plates'
 for kind in private trade motorcycle own showroom; do "$PYTHON" atum/tools/vehicles/plates.py "sources/plates/$kind.json" "game/data/plates/$kind"; done
 
-step 'the round of the buses, by the new lanes'
+step 'the round of the buses, by the new lanes, and where people park on the road'
 "$GODOT" --headless --path game --import >/dev/null 2>&1 || :
 "$GODOT" --headless --path game --script "$PWD/tools/buses.gd"
+"$GODOT" --headless --path game --script "$PWD/tools/parking.gd"
 step 'whether all of it stands on firm ground'
 "$GODOT" --headless --path game --script "$PWD/atum/tools/play/checks/stands.gd" -- --set res://data/ground/set.json --sunk ball:0.3 --leave kerb_high
 echo "Done. $GODOT --path game"

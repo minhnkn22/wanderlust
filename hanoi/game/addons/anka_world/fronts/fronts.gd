@@ -41,6 +41,8 @@ var shade := 1e9:
 ## All near cells of one shape in one draw, whichever house they are of, in place of one for each section of the town. Fewer draws, and cells behind one's back
 ## are sent along. Say so before the first fill().
 var together := false
+## Only sections in here are there, in its own metres: where another town goes on, it has the same houses. Before setup().
+var own := Rect2(-1e9, -1e9, 2e9, 2e9)
 ## Without cloths, pots, blinds and bars, for weak hardware. Before setup().
 var plain := false
 var index := {}
@@ -74,6 +76,8 @@ var _shadow_box := ShaderMaterial.new()
 var _stale := {}
 var _all := {}
 var _made := {}
+# Pictures of walls that somebody shows already: the towns along a road have the same.
+static var _layers := {}
 var _looked := Vector3.INF         # where nothing was missing
 
 
@@ -103,6 +107,7 @@ func setup(styles: Dictionary, folder: String, scans: RefCounted = null) -> bool
 		_records = PackedFloat32Array()
 		_walls = PackedFloat32Array()
 		return false
+	index.sections = index.sections.filter(func(row): return own.has_point(_middle(row)))
 	for pair in [[_solid, "cell"], [_clear, "clear"], [_shell, "shell"], [_deck, "deck"]]:
 		pair[0].shader = load(HERE + pair[1] + ".gdshader")
 	_tables(styles, scans)
@@ -116,6 +121,16 @@ func setup(styles: Dictionary, folder: String, scans: RefCounted = null) -> bool
 	_kinds = shared[1]
 	_far(roofs)
 	return true
+
+
+## Where these houses lie, when a long road has moved the world: tell it what `position` is now.
+func lie() -> void: tell("anka_front_zero", Vector2(global_position.x, global_position.z) if is_inside_tree() else Vector2(position.x, position.z))
+
+
+# A house belongs to the square of 64 metres in which its middle lies, and so does all that is drawn of it.
+static func _middle(row: Dictionary) -> Vector2:
+	var key: PackedStringArray = String(row.id).split("_")
+	return (Vector2(int(key[1]), int(key[2])) + Vector2(0.5, 0.5)) * 64.0 if key.size() == 3 and key[0] == "h" else Vector2(row.low[0] + row.high[0], row.low[2] + row.high[2]) * 0.5
 
 
 func _exit_tree() -> void:
@@ -164,7 +179,7 @@ func open_shops(share: float, bills := 0.0) -> void:
 
 
 ## Boards over the shops, in whatever language the place speaks: texts, or entries as boards.gd wants them, 48 at the most. `trade` in an entry names what is sold
-## there, one of the pictures given to goods(). `faces`: Boards.fonts(folder). `tones`: pairs of ground and ink that a place's signs wear. Drawn once, when the engine has drawn two frames.
+## there, one of the pictures given to goods(), and goes with its sign. Without it the room behind that sign is bare. `faces`: Boards.fonts(folder). `tones`: pairs of ground and ink that a place's signs wear. Drawn once, when the engine has drawn two frames.
 func signs(words: Array, faces := {}, tones := []) -> void:
 	if words.is_empty(): return
 	words = words.slice(0, 48)
@@ -216,7 +231,8 @@ func goods(folder: String) -> void:
 		if layers: tell(pair[0], layers)
 	tell("anka_front_goods_kinds", float(walls.size()))
 	_rooms(folder.path_join("rooms"))
-	var eats := 0
+	# Whoever does not say what is sold has painted walls, too.
+	var eats := 1 << 15
 	var warm := PackedFloat32Array()
 	warm.resize(maxi(16, _trades.size()))
 	for i in _trades.size():
@@ -239,7 +255,7 @@ func _rooms(folder: String) -> void:
 		return image))
 	if layers == null: return
 	for kind in book.kinds:
-		if not _trades.has(kind) and _trades.size() < 16: _trades.append(kind)
+		if not _trades.has(kind) and _trades.size() < 15: _trades.append(kind)
 	var scenes := PackedInt32Array()
 	var uppers := PackedInt32Array()
 	scenes.resize(16)
@@ -287,8 +303,8 @@ func _tables(styles: Dictionary, scans: RefCounted) -> void:
 			color.a = float(said[1]) if slot in ["glass", "clear", "light", "led", "led b"] else float(names.find(said[1]))
 			if color.a < 0.0: push_error("Palette %s wants the skin %s, which is not there" % [key, said[1]])
 			paint.set_pixel(Cells.SLOTS[slot], row, color)
-		# Column 15 holds numbers: how much of the house is lived in, how old its paint is, and how strongly it is floodlit.
-		paint.set_pixel(15, row, Color(palette.get("lived", 1.0), palette.get("age", 0.15), palette.get("flood", 0.0), 0.0))
+		# Column 15 holds numbers: how much of the house is lived in, how old its paint is, how strongly it is floodlit, and how many of its rooms have nothing to draw before the window.
+		paint.set_pixel(15, row, Color(palette.get("lived", 1.0), palette.get("age", 0.15), palette.get("flood", 0.0), 1.0 - float(palette.get("curtains", 1.0))))
 		# Column 22 is the colour of the floodlight, which is that of the strips unless `flood_tone` says so.
 		var flood := Color(str(palette.get("flood_tone", palette.get("light", ["ffffff"])[0]))).srgb_to_linear()
 		paint.set_pixel(22, row, flood)
@@ -320,6 +336,11 @@ func _tables(styles: Dictionary, scans: RefCounted) -> void:
 	tell("anka_front_skins", skins)
 	tell("anka_front_means", means)
 	for part in {"diff": "anka_front_skin", "nor_gl": "anka_front_relief"} if scanned else {}:
+		var key := "%s of %s %d" % [part, scanned, scans.get_instance_id()]
+		var kept = _layers[key].get_ref() if _layers.has(key) else null
+		if kept:
+			tell({"diff": "anka_front_skin", "nor_gl": "anka_front_relief"}[part], kept)
+			continue
 		var read := func(): return scanned.map(func(name): return _picture(scans, name, part))
 		# Those that lie in files of their own can be packed beforehand. Others came through the importer, which has a form of its own for them.
 		var layers := Pictures.layers(scanned.map(func(name): return scans.file(name, part)), read) if scans.has_method("file") else null
@@ -327,7 +348,16 @@ func _tables(styles: Dictionary, scans: RefCounted) -> void:
 			layers = Texture2DArray.new()
 			var images: Array[Image] = []
 			images.assign(read.call())
+			# Scans of one place may come in two sizes. A stack of pictures has one: the smallest.
+			var least: int = images.map(func(image): return image.get_width()).min()
+			if images.any(func(image): return image.get_width() != least):
+				for image in images:
+					if image.is_compressed(): image.decompress()
+					if image.get_width() != least: image.resize(least, least, Image.INTERPOLATE_LANCZOS)
+					image.convert(Image.FORMAT_RGB8)
+					image.generate_mipmaps()
 			if layers.create_from_images(images) != OK: continue
+		_layers[key] = weakref(layers)
 		tell({"diff": "anka_front_skin", "nor_gl": "anka_front_relief"}[part], layers)
 
 
@@ -439,6 +469,7 @@ func boxes(outlines := PackedFloat32Array(), foot := -0.5) -> void:
 		var a := Vector2(outlines[i], outlines[i + 1])
 		var b := Vector2(outlines[i + 2], outlines[i + 3])
 		var middle := (a + b) * 0.5
+		if not own.has_point(middle): continue
 		var key := Vector2i(floori(middle.x / 384.0), floori(middle.y / 384.0))
 		if not by.has(key): by[key] = [PackedVector3Array(), PackedVector2Array(), PackedInt32Array(), PackedVector2Array()]
 		var part: Array = by[key]

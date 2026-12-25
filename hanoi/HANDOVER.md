@@ -1,6 +1,6 @@
 # Taking this up in a session on your own computer
 
-State of 25 December 2026, on Atum World 6eda37f. Branch `claude/elegant-hamilton-imr9xt`, both here and in Atum World. [STATE.md](STATE.md) says what is measured, estimated and guessed, [the log](../DEVELOPMENT_LOG.md) how it came.
+State of 25 December 2026, on Atum World 7e50db9. Branch `claude/elegant-hamilton-imr9xt`, both here and in Atum World. [STATE.md](STATE.md) says what is measured, estimated and guessed, [the log](../DEVELOPMENT_LOG.md) how it came.
 
 ## What nobody has seen yet
 
@@ -28,9 +28,10 @@ Light and vegetation were not at Malibu's level on 24 December. Since then all t
 - **Places for plants:** the strip with a high kerb, a low hedge, ground cover and palms without a stem, three kinds of trees mixed in the rows at Hải Âu 3, 10 and 15, in pits with poles.
 
 - **Shops:** cafés, restaurants, hairdressers and doctors have whole rooms behind the pane, all shops something over their heads, and lit letters burn by day.
-- **Cars:** by night and from behind they seemed to float. The dark under them is right by itself now.
+- **What seemed to float:** cars by night and from behind, scooters at a kerb, lamp posts and trunks. Each has its dark on whatever ground is there, road, kerb or slabs, and scooters stand on their wheels. Trunks had been drawn inside out.
+- **Parked cars** stand where photographs show them, by kind of street: `research/parking.json`. In 301 streets they stand along one kerb on the road, and traffic moves over.
 
-Known to be weaker still: white walls are too dark beside the road under a closed sky, and upper windows too light.
+Known to be weaker still: white walls are a little dark beside the road under a closed sky, benches, booths and gates have no dark at their feet, and of the streets with cars on the road only San Hô was held against a photograph.
 
 ## Given back to Atum World on 25 December
 
@@ -44,7 +45,7 @@ Known to be weaker still: white walls are too dark beside the road under a close
 
 1. Numbers and pictures from a real graphics card.
 2. What the owner says of light and plants now, beside Malibu and beside photographs from the same places.
-3. Panes of upper windows, three times too light under a closed sky, then white walls beside the road.
+3. Into Atum World, by data and without names of this place: strips, tree pits and mixed rows of tools/green.py, kerb, poles and bus bays of tools/furniture.py.
 4. An independent review of both pull requests, and Malibu, Bixby and Saigon tried on this engine, before anything is merged.
 
 Wanted from whoever is there: photographs of San Hô and of the tree avenue at the Sapphire towers from the street, TechnoPark and the lagoon by day, the lagoon by night, and the insides of VF 6, VF 9 and VF e34.
