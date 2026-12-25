@@ -1,16 +1,16 @@
 {
  "packs": {
   "big_sur": {
-   "bytes": 78954988,
-   "contents": "d53d647df0fbb9537e09a26fc443826e40361b28d26b2da1024ff9afcf84cfbf",
-   "file": "big_sur-5731ded0d9b8.tar.xz",
+   "bytes": 79205540,
+   "contents": "f3820795162e1968a06e52539c3bbf363c885f598f88308902070d45faa79f3c",
+   "file": "big_sur-8160376f64b5.tar.xz",
    "files": 1856,
    "holds": [
     "game/data/stretches/big_sur"
    ],
    "leave": [],
-   "sha256": "5731ded0d9b821cd83b7c23f4db6404f8dc58af899ab0835b183dd3774b92c06",
-   "size": 87820376
+   "sha256": "8160376f64b520537cfc3681faadfb78996f16a819d07b30399486579eb082a1",
+   "size": 88086564
   },
   "big_sur_map": {
    "bytes": 516284,
@@ -25,16 +25,16 @@
    "size": 6483921
   },
   "molera": {
-   "bytes": 49390460,
-   "contents": "cf99f7039eec90a4c5d93b182d553d7703a5970797e66b282a19d4fb31980096",
-   "file": "molera-633b13c1e086.tar.xz",
-   "files": 1179,
+   "bytes": 49521368,
+   "contents": "5d7a26c3b66775006193341d0eb9078b527137f42044b3743d071d76c04b9f1d",
+   "file": "molera-e62688dce0d8.tar.xz",
+   "files": 1178,
    "holds": [
     "game/data/stretches/molera"
    ],
    "leave": [],
-   "sha256": "633b13c1e086cb9f9d35b99b894767a4d4b3235cc197949cb02a4da31732b77b",
-   "size": 53311859
+   "sha256": "e62688dce0d8e763ac01ca1e72cbaa22d27a437f05384d54dade4b43f8611e4a",
+   "size": 53437305
   },
   "molera_map": {
    "bytes": 455984,
@@ -47,6 +47,30 @@
    "leave": [],
    "sha256": "b2bc31599b8fbbdc1cccb5bd9a19f214ccabe0d58b305191bacd2614fa8fe2ef",
    "size": 5564933
+  },
+  "nepenthe": {
+   "bytes": 54680756,
+   "contents": "f20b42d10a54d0b5937d2dbd7977cf2a77c5a11635448842aeacd18a9f70e401",
+   "file": "nepenthe-a32fc1eae01b.tar.xz",
+   "files": 1136,
+   "holds": [
+    "game/data/stretches/nepenthe"
+   ],
+   "leave": [],
+   "sha256": "a32fc1eae01bd1d02b20272062364aaea2cb92900c73a1b42dff754e41403b08",
+   "size": 60163495
+  },
+  "nepenthe_map": {
+   "bytes": 411976,
+   "contents": "be15da8b9806bb3eae0a18583cb30feca797d2c57206cafd0fc4ad477fc1cc96",
+   "file": "nepenthe_map-8bb53d09151e.tar.xz",
+   "files": 1,
+   "holds": [
+    "sources/stretches/nepenthe/map/map.osm"
+   ],
+   "leave": [],
+   "sha256": "8bb53d09151ec942832df266c239fd2d9333adacc65082e9bfb6ead43503afd6",
+   "size": 4962460
   }
  },
  "version": 1

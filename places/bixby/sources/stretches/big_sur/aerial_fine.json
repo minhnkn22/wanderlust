@@ -23,6 +23,10 @@
    110963.6763407161
   ]
  },
+ "sea": {
+  "heights": "map/heights.npz",
+  "water": 0.9
+ },
  "area": {
   "at": [
    -3264.0,

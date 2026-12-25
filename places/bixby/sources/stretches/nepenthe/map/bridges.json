@@ -1,0 +1,40 @@
+[
+ {
+  "at": [
+   -121.750153,
+   36.216989
+  ],
+  "number": "44 0035",
+  "over": "CASTRO CANYON",
+  "carries": "STATE ROUTE 1",
+  "where": "05-MON-001-43.12",
+  "year": 1937,
+  "stuff": "3",
+  "kind": "02",
+  "spans": 5,
+  "more": 0,
+  "span": 15.5,
+  "long": 72.8,
+  "road": 8.3,
+  "deck": 9.2
+ },
+ {
+  "at": [
+   -121.775067,
+   36.239283
+  ],
+  "number": "44 0298",
+  "over": "PFEIFFER CANYON",
+  "carries": "STATE ROUTE 1",
+  "where": "05-MON-001-45.52",
+  "year": 2017,
+  "stuff": "3",
+  "kind": "02",
+  "spans": 1,
+  "more": 0,
+  "span": 93.9,
+  "long": 96,
+  "road": 11,
+  "deck": 12.2
+ }
+]
