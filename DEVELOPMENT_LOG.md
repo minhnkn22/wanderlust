@@ -1,4 +1,18 @@
 # Wanderlust development log
+## Real houses along Big Sur · 25 December 2026
+
+Branch feat/big-sur-houses, the engine's half is its #65. The lodges, shops and cabins beside the 32 km of Highway 1 had been plain boxes of old planks.
+
+- **Measured:** the outlines of the map and the laser points of the USGS (2018, and 2016 where that saw nothing) give each house its roof and height on its own slope. 269 of 358 are measured, off by 0.2 to 0.6 m in the middle. 87 lie under trees and get a stock house. The lighthouse and the keepers' house of Point Sur were measured by hand in the same points.
+- **Invented:** walls, windows, doors and paint. They follow the manner of the lodges and of the light station as photographs show them, by rules in `places/bixby/sources/houses.json`. None of those pictures is in the game or in Git.
+- **The map was wrong on the rock:** eight houses of Point Sur stood 5 to 7 m beside themselves and four at Bixby Creek as well. Corrections lie in the plans now, `sources/road/onward.json` and `sources/stretches/bixby/roads.json`. At first they were only in `map/changes.json`, which the step `roads` writes anew, so the next rebuild would have lost them.
+- **An independent review** of the engine's half found ten faults, all real. The gravest: a bare slope passed for a roof. Five houses here had got theirs from soil and boughs. All ten are mended with a test each.
+- **Skipped:** porches, stairs, chimneys and signs. What one bumps into is still the outline of the map.
+
+- **The second look** found six cases more, two of them grave, all mended. Looking at the inn itself showed one that nobody had named: a low shed at the back pulled its floor half a metre into the ground, and 47 other houses had the same.
+
+Checked with the engine at its merge: all five parts of its tests, those for houses and roads again after the last commit; six play checks here; thirty views, of which one of the 25 old ones changed, Castro Canyon Bridge with houses behind it. Malibu's 120 houses come out the same to the byte. Speed over a line: 23.3 and 18.6 ms a frame with the houses, 20.2 without, so their cost is below what this Mac can tell apart.
+
 ## Nepenthe, and a road read out of two summers · 25 December 2026
 
 Branch feat/nepenthe in both repositories. The sixth stretch goes from Pfeiffer Canyon past Nepenthe and Deetjen's out onto the high coast: 6.8 km, Castro Canyon Bridge of 1937, 51,483 trees. [Where the place stands](places/bixby/STATE.md).

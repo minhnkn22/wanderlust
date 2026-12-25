@@ -47,7 +47,7 @@ from=sources/stretches/$which
 work=build/$which
 to=game/data/stretches/$which
 mkdir -p "$work" "$to"
-for step in ${*:-heights above photo roads crossings streets colour bridges growth shore beside}; do
+for step in ${*:-heights above photo roads crossings streets houses colour bridges growth shore beside}; do
 	echo "-- $step"
 	case $step in
 		map) tool streets.fetch $from/map $(python3 -c "import json,sys; print(*next(s['box'] for s in json.load(open('game/data/road.json')) if s['id'] == sys.argv[1]))" "$which") ;;
@@ -62,6 +62,9 @@ for step in ${*:-heights above photo roads crossings streets colour bridges grow
 		crossings) [ -f $from/crossings.json ] || continue
 			tool streets.crossings $from/crossings.json $from ;;
 		streets) tool streets.build $from/map $to/town $from/map/rules.json $from/map/changes.json ;;
+		# Their real roofs and walls. The points around them are fetched once.
+		houses) [ -f $from/houses.json ] || continue
+			tool houses.scattered $from/houses.json $to/houses ;;
 		colour) tool landscape.colour $from/colour.json $to/ground.webp ;;
 		# Those that somebody measured, and those that the national inventory knows: NAME_bridge.json.
 		bridges) for plan in $from/*_bridge.json; do

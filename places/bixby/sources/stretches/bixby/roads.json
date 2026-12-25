@@ -2,7 +2,7 @@
  "about": "Where the roads really are: tools/streets/straighten.py. Removed: an aisle for parking that the photograph does not show, there cars stand beside the road. known: decks of the two bridges, every 5 to 7 m, out of the laser points of 2016 named in bixby_bridge.json",
  "map": "map",
  "photo": "../../../build/bixby/aerial.png",
- "changes": {"remove": ["way/307224524"]},
+ "changes": {"remove": ["way/307224524"], "shift": {"way/307224530": [7.5, -2.0], "way/307224537": [5.0, 1.5], "way/307224540": [4.0, 1.0], "way/307224566": [7.0, 1.0]}},
  "paint": {"photo": "../../../build/bixby/aerial_fine.png", "area": {"at": [-280, -2496]}, "step": 0.3, "roads": ["primary"]},
  "area": {
   "at": [

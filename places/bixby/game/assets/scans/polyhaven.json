@@ -225,6 +225,34 @@
    2.7
   ]
  },
+ "roof_slates_03": {
+  "title": "Roof Slates 03",
+  "by": [
+   "Rob Tuytel"
+  ],
+  "license": "CC0-1.0",
+  "page": "https://polyhaven.com/a/roof_slates_03",
+  "kind": "textures",
+  "size": "1k",
+  "files": {
+   "roof_slates_03_diff.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_slates_03/roof_slates_03_diff_1k.jpg",
+    "sha256": "ad7caff0fae22a67c2429021129840d3d9247ec4370bafadc2c031e1693fe8a9"
+   },
+   "roof_slates_03_nor_gl.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_slates_03/roof_slates_03_nor_gl_1k.jpg",
+    "sha256": "0eb010215ea6e2de800adf6cf86fd5fb9e9a24b0d12d1297bb4b8d56b205c87d"
+   },
+   "roof_slates_03_arm.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_slates_03/roof_slates_03_arm_1k.jpg",
+    "sha256": "9d9caa14a56f8861fb4ee97f3bcbccf1df7b819fdbe76fa2c2eeae8ff1e1dcd5"
+   }
+  },
+  "metres": [
+   3.0,
+   3.0
+  ]
+ },
  "rustic_stone_wall_02": {
   "title": "Rustic Stone Wall 02",
   "by": [
@@ -253,6 +281,63 @@
    1.5
   ]
  },
+ "sandstone_blocks_05": {
+  "title": "Sandstone Blocks 05",
+  "by": [
+   "Rob Tuytel"
+  ],
+  "license": "CC0-1.0",
+  "page": "https://polyhaven.com/a/sandstone_blocks_05",
+  "kind": "textures",
+  "size": "1k",
+  "files": {
+   "sandstone_blocks_05_diff.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sandstone_blocks_05/sandstone_blocks_05_diff_1k.jpg",
+    "sha256": "d17c322d9e793ab9fc198948a34f2632595560471ff8714f2b0e052bc75c9ee3"
+   },
+   "sandstone_blocks_05_nor_gl.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sandstone_blocks_05/sandstone_blocks_05_nor_gl_1k.jpg",
+    "sha256": "ab42361855310d8de9b11470c6b21e512c9926decd5548dc9e9d72bd6cc06f3e"
+   },
+   "sandstone_blocks_05_arm.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sandstone_blocks_05/sandstone_blocks_05_arm_1k.jpg",
+    "sha256": "6bc226c4985aee587db5995754069dc2f01f6295cc997db3ebbebc6a33578e4d"
+   }
+  },
+  "metres": [
+   3.0,
+   3.0
+  ]
+ },
+ "weathered_brown_planks": {
+  "title": "Weathered Brown Planks",
+  "by": [
+   "Dimitrios Savva",
+   "Rico Cilliers"
+  ],
+  "license": "CC0-1.0",
+  "page": "https://polyhaven.com/a/weathered_brown_planks",
+  "kind": "textures",
+  "size": "1k",
+  "files": {
+   "weathered_brown_planks_diff.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_brown_planks/weathered_brown_planks_diff_1k.jpg",
+    "sha256": "94833feda44e025a9139f7b5723ea84e4f0258d3b54939a79e1013c133085e29"
+   },
+   "weathered_brown_planks_nor_gl.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_brown_planks/weathered_brown_planks_nor_gl_1k.jpg",
+    "sha256": "8d38f02f121c0e58eaedc19cd668faea21381ae3ff4d5332cd90de75e6683393"
+   },
+   "weathered_brown_planks_arm.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_brown_planks/weathered_brown_planks_arm_1k.jpg",
+    "sha256": "a428a3a6f89f7bb5c945c9668f2ac6ec268736fda7a4a421fd3ec80d3946929c"
+   }
+  },
+  "metres": [
+   1.8,
+   1.8
+  ]
+ },
  "weathered_plank_siding": {
   "title": "Weathered Plank Siding",
   "by": [
@@ -279,6 +364,35 @@
   "metres": [
    1.57,
    1.57
+  ]
+ },
+ "weathered_planks": {
+  "title": "Weathered Planks",
+  "by": [
+   "Dario Barresi",
+   "Dimitrios Savva"
+  ],
+  "license": "CC0-1.0",
+  "page": "https://polyhaven.com/a/weathered_planks",
+  "kind": "textures",
+  "size": "1k",
+  "files": {
+   "weathered_planks_diff.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_planks/weathered_planks_diff_1k.jpg",
+    "sha256": "01c9a372cfd7a7bf471b59c2458ed3ccecc93448aebf7ba0cc5b3b5b6ed24349"
+   },
+   "weathered_planks_nor_gl.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_planks/weathered_planks_nor_gl_1k.jpg",
+    "sha256": "381d298f3194ec4961b04b4912b9b6efea4b2ff7b914dac57e24c8b6b0be6a25"
+   },
+   "weathered_planks_arm.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_planks/weathered_planks_arm_1k.jpg",
+    "sha256": "f0d81d945dbb267ed8b411af4db55141ae52b87313403667dd06aead9532fbef"
+   }
+  },
+  "metres": [
+   2.0,
+   2.0
   ]
  }
 }
