@@ -3,7 +3,7 @@
 A place on [Atum World](https://github.com/anka-ventures-labs/atum-world). Needs Godot 4.7.2, Python 3.12 to 3.14 and Node.
 
 ```sh
-PYTHON=python3 GODOT=godot ENGINE=../../atum-world sh tools/all.sh   # everything from sources/, about nine minutes. tools/try.sh names the Python packages
+PYTHON=python3 GODOT=godot ENGINE=../../atum-world sh tools/all.sh   # everything from sources/, about nine minutes. try.json names the Python packages
 $GODOT --path game                                                   # ? shows every key, F gets in and out, G drives there by itself
 ```
 
@@ -57,8 +57,8 @@ script: delete that folder first.
 | `game/data/` | The facts and choices: `place.json` (hour, latitude, air), `life.json` (who drives and walks), `driving.json` (the player's car and its goals), `surfaces.json`, `green.json`, `furniture.json`, `fronts.json`, `views.json` (the fixed views) |
 | `game/addons/anka_world/`, `atum/` | The engine, its tools and its rules, pinned by `atum.lock.json` |
 | `tools/` | From the map to the game. `all.sh` runs them in their order |
-| `tools/cpu.gd` | Processor time of a frame at each place of the drive, without a screen. Linux only |
-| `research/measure/light.py` | How bright road, white wall and sky are on five photographs under a closed sky and on our own picture. `light.json` has the addresses of the photographs, none lies here |
+| `tools/try.sh`, `try.json` | From a clone to playing. Atum World does the work (`atum/tools/play/try.py`), `try.json` says what is different here |
+| `research/measure/light.json` | Five photographs under a closed sky, by address, and where road, white wall and sky are on them. `python3 atum/tools/measuring/light.py research/measure/light.json PHOTOGRAPHS` reads them. None lies here |
 | `research/measure/views.json` | The cameras of four photographs, for `--capture FOLDER shops-mall --views PATH`: the same picture from the game |
 | `tests/` | Tests and `checks.json`, the list of them |
 | `sources/` | What the place was built from: the map with its rules and corrections, heights, measurements, layouts of number plates |

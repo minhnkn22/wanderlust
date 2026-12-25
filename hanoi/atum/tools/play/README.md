@@ -6,10 +6,15 @@ Everything around a place: its pin, its tests, its pictures and its app. Python 
 | File | Use |
 | --- | --- |
 | `engine.py` | Lives at the root of a place as a copy. `python3 engine.py update ENGINE SHA` |
+| `try.py` | `sh tools/try.sh` in a place, for whoever has only a clone of it: fetches the engine, makes the place, plays it, shows it in a browser. After a pull it makes again what is old. See below |
 | `check.py` | `GODOT=... python3 check.py tests/checks.json --together 4`, or `--shard 1/3` on each of three machines |
+| `checks/water.gd` | `{"name": "water", "passed": "^WATER OK"}` in `tests/checks.json`: does the water of the town lie open, or has a sheet of plain land under the streets covered it |
+| `checks/stands.gd` | `{"name": "stands", "passed": "^STANDS OK"}`: do trees, lamps, tubs and whatever else a place sets down stand on ground, at its height, and not in a house or a pond |
 | `verify_views.py` | `python3 verify_views.py views.json CAPTURES --require trees.drawn` |
 | `compare_views.py` | `python3 compare_views.py BEFORE AFTER --sheet changed.png --expect pier`: how far each fixed view moved, and those that did side by side |
 | `bar.py` | `python3 bar.py game build/views --sheet bar.jpg --photos mine.json --best FOLDER`: what is still measurably bare, and the views beside those of an earlier place and of the real street |
+| `numbers.gd` | `sh tools/try.sh numbers`: how many pictures a second each view of `data/drive.json` gets on this computer, how long the slow ones take, and what is drawn. Added to `numbers.txt` each time |
+| `cpu.gd` | `godot --headless --path game --script .../cpu.gd`: processor time of a frame in the same views, without a screen, where other work on the computer disturbs less. Linux only |
 | `cost.gd` | `godot --path game --script .../cost.gd -- --only drive-day`: draws and triangles by view and part, and what the game holds in memory against a budget of 3,000 MB |
 | `pack.gd` | `godot --headless --path game --script .../pack.gd`: packs pictures for the graphics card into `data/pictures`, a quarter of their memory. See below |
 | `packed.py` | `python3 packed.py game`: whether that has been done and is still true, in a second. Leaves with 1 if not, for a script that starts the game |
@@ -17,6 +22,28 @@ Everything around a place: its pin, its tests, its pictures and its app. Python 
 | `godot_notice.gd` | What Godot and the libraries in it ask to be told, as text. `package_mac.py` runs it |
 | `mac_display.gd` | Both settings that a sharp picture on a Retina screen needs. `package_mac.py` runs it |
 | `stream/serve.mjs` | `GODOT=... node stream/serve.mjs GAME --share 75`: the game runs here and is played in a browser elsewhere. See below |
+
+## From a clone to playing
+
+`sh tools/try.sh` is one command for somebody who has never seen the place: an owner on their own computer, a tester. New places have it. An older one takes `starter/place/tools/try.sh` and writes a `try.json`; the head of `try.py` says what may stand in it.
+
+- It asks for Godot, for a Python that has ready-made packages for the tools and for whatever the build `needs`, and says what to install if one is missing. Packages go into `build/venv`, so nothing on the computer changes.
+- **After `git pull`** it compares what Git has in the places that the build is made `from`, in the pin and in `try.json` with what it last built from. If something is new, it throws away what Git ignores in `clean`, imports and builds again.
+  A pull that only laid new files beside old ones had given a town with some streets of yesterday. Saved games lie elsewhere and stay.
+- **Somebody's workshop is never touched**: the script only cleans where it fetched the engine itself, into `build/atum-world`. With ENGINE set, or a clone of your own beside the place, it builds what is missing and no more.
+- **`browser`** starts `stream/serve.mjs` and prints both addresses, and the one line that Tailscale wants once.
+
+- **`numbers` and `pictures`** go through the views of `game/data/drive.json`: what somebody sees who is shown round. A row has `at` and `look`, or `car` and `way` to sit at the wheel. Unlike `views.json` nothing is judged by it,
+  so it may change with what one wants to show. The place needs `show_view(view)` in its `main.gd`, as the starter has it. A place that is older gets told so.
+
+Made for Ocean Park, where the first start from a fresh clone had failed after 25 seconds, and tried there on Linux. Nobody has run it on a Mac yet. Windows has no `sh`: untried.
+
+## Checks that every town can name
+
+`check.py` looks for `tests/NAME.gd` in the place first and then for `checks/NAME.gd` here. Each says at its head which words it takes. In Ocean Park, a town of 5 square kilometres, `stands` takes 5 seconds and `water` 22.
+
+- **`water`** knows a sheet by its shader: it asks `anka_lies()`, or `--sheet` names it. Without one it fails and says so, because a check that looks at nothing must not pass: leave it out where there is no sheet. It does not see whether the water is drawn.
+- **`stands`** reads what `tools/finish` wrote, and lists of a place's own with `--set`. It looks at the middle of each thing. One in 2,000 may be wrong, so in a small town none.
 
 ## Packing pictures
 

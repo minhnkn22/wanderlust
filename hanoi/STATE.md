@@ -46,7 +46,7 @@ On the card the engine counts 1.2 GB at 1280 x 720 before `tools/play/pack.gd` h
 Processor time of the main thread for a frame, without a screen, on a busy server, so for comparison only (`cpu_quick`, 24 December, before and after Atum World 5f61e16): mall 23.5 to 5.8 ms, lagoon 30.3 to 7.5, Hải Âu 2 15.2 to 9.2, avenue 24.8 to 10.3. On c2e8c42, on a quieter server: 5 to 7 ms at all seven places, as just before that pin.
 
 **The lakes were covered** in commits e632173a and 4e314511 (24 December, on Atum World efaa2e2 and 65a31eb): all 47 waters, the salt lagoon too, lay under the plain land. The engine had begun to load the plan of the ground with two of its three numbers, and `delta.gdshader`
-read from the third where water is. It had a copy of its own from 3d9a9f36 (the same evening, on Atum World 5f61e16) and asks the engine's `anka_lies()` since Atum World c2e8c42, and `tests/water.gd` measures every lake: with the fault 526,988 of 530,594 m² lay under the land, now 122.
+read from the third where water is. It had a copy of its own from 3d9a9f36 (the same evening, on Atum World 5f61e16) and asks the engine's `anka_lies()` since Atum World c2e8c42, and the check `water` measures it: with the fault 526,988 of 530,594 m² lay under the land, now 122.
 
 ## Every quarter of Ocean Park 1, 24 December 2026
 
@@ -113,7 +113,7 @@ off on average and 2.8 at worst, Hải Âu through seven crossings, 3.6 and 5.1.
 
 **Seen beside the pictures and not put right:** VinUni lacks its roof gardens. Phones and drones brighten shade and colour, so no colour here is surer than a tenth.
 
-**Known on the ground:** 9 of 51,379 things stand wrong (`tools/green_check.gd`).
+**Known on the ground:** 14 of 57,328 things stand wrong (the check `stands`, 25 December, on Atum World 1876ab2).
 
 **The check `careless`** said for a night that a car ended inside a house at (-676, -699). Its corner stood 14 to 16 cm before the wall, and only the ground's squares of ten centimetres called that spot house. The check now holds the body against the walls'
 own lines, and first proves that a car set across a wall is found.

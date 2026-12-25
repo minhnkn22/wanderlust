@@ -326,7 +326,8 @@ func capture(folder: String, only: PackedStringArray) -> void:
 	var records := {}
 	var args := OS.get_cmdline_user_args()
 	var list: String = args[args.find("--views") + 1] if args.has("--views") else "res://data/views.json"
-	for view in JSON.parse_string(FileAccess.get_file_as_string(list)):
+	var views = JSON.parse_string(FileAccess.get_file_as_string(list))
+	for view in views.views if views is Dictionary else views:
 		if only.size() and not only.has(view.id): continue
 		show_view(view)
 		# After a jump in time the sky's light takes some frames to come round. That needs no town, which takes long to draw. A car mirrors one.
