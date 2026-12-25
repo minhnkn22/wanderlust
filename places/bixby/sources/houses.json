@@ -518,6 +518,9 @@
   },
   "lean": {
    "body": "lean"
+  },
+  "cone": {
+   "body": "cone"
   }
  },
  "room": {
@@ -641,6 +644,12 @@
    }
   },
   {
+   "round": true,
+   "style": {
+    "tank": 1
+   }
+  },
+  {
    "area": [
     0,
     26
@@ -731,6 +740,9 @@
   "way/165566999": {
    "style": "house",
    "palette": "cedar"
+  },
+  "way/1068304859": {
+   "style": "gallery"
   }
  },
  "styles": {
@@ -1696,6 +1708,13 @@
   "lighthouse": {
    "like": "keepers",
    "storey": 4.3
+  },
+  "gallery": {
+   "like": "inn",
+   "palettes": [
+    "redwood"
+   ],
+   "over": 0.3
   }
  }
 }

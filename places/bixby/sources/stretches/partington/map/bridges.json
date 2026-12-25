@@ -1,0 +1,40 @@
+[
+ {
+  "at": [
+   -121.710864,
+   36.196269
+  ],
+  "number": "44 0046",
+  "over": "TORRE CANYON",
+  "carries": "STATE ROUTE 1",
+  "where": "05-MON-001-39.72",
+  "year": 1955,
+  "stuff": "2",
+  "kind": "05",
+  "spans": 4,
+  "more": 1,
+  "span": 33.7,
+  "long": 122.6,
+  "road": 8.5,
+  "deck": 10.3
+ },
+ {
+  "at": [
+   -121.707686,
+   36.190739
+  ],
+  "number": "44 0047",
+  "over": "SYCAMORE DRAW",
+  "carries": "STATE ROUTE 1",
+  "where": "05-MON-001-39.28",
+  "year": 1981,
+  "stuff": "2",
+  "kind": "01",
+  "spans": 3,
+  "more": 0,
+  "span": 7.7,
+  "long": 18.4,
+  "road": 9.8,
+  "deck": 10.8
+ }
+]
