@@ -30,5 +30,5 @@ step 'the round of the buses, by the new lanes'
 "$GODOT" --headless --path game --import >/dev/null 2>&1 || :
 "$GODOT" --headless --path game --script "$PWD/tools/buses.gd"
 step 'whether all of it stands on firm ground'
-"$GODOT" --headless --path game --script "$PWD/atum/tools/play/checks/stands.gd" -- --set res://data/ground/set.json --sunk ball:0.3
+"$GODOT" --headless --path game --script "$PWD/atum/tools/play/checks/stands.gd" -- --set res://data/ground/set.json --sunk ball:0.3 --leave kerb_high
 echo "Done. $GODOT --path game"

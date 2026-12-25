@@ -81,8 +81,16 @@
    "cracks": {
     "across": 70.0,
     "along": 0.12,
-    "mended": 0.7,
-    "from": "Newone - VinBus 06, 13 and Depot VOP (2021): roads of two years without a crack. For 2026 a few: estimate"
+    "mended": 0.15,
+    "open": [
+     0.002,
+     0.006
+    ],
+    "sealed": [
+     0.012,
+     0.03
+    ],
+    "from": "Newone - VinBus 06, 13 and Depot VOP (2021): roads of two years without a crack. For 2026 a few, hair to finger wide, hardly any filled: estimate"
    }
   },
   "walls": {
@@ -455,13 +463,7 @@
    "from": "masterisehomes.com DJI_0095 and the drone over VinUni: a thin high veil and few low clouds. How much: by eye. Closed sky: a road as bright as in the middle of five photographs of Newone's of 2021 and 27 March 2023, linear luminance 0.16. White walls come to 0.39 where those have 0.48, the sky to 0.53 for 0.70: the telephone's own curve, which nobody imitates here"
   },
   "plants": {
-   "folder": "assets/plants",
-   "barks": {
-    "bark_palm": {
-     "scan": "assets/scans/bark_palm.scan.bin",
-     "rings": 0.11
-    }
-   },
+   "folder": "assets/plants/street",
    "tubs": null,
    "from": "kinds in green.json, set by tools/green.py"
   }

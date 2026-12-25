@@ -3,63 +3,79 @@
  "kinds": {
   "ball": [
    0,
-   3060
+   3108
   ],
   "bed": [
-   3060,
-   187
+   3108,
+   188
   ],
   "bloom": [
-   3247,
-   1381
+   3296,
+   1404
   ],
   "bloom_white": [
-   4628,
-   781
+   4700,
+   765
   ],
   "broadleaf": [
-   5409,
-   7565
+   5465,
+   7444
   ],
   "coconut": [
-   12974,
-   832
+   12909,
+   851
   ],
   "fan": [
-   13806,
-   1260
+   13760,
+   1292
   ],
-  "flame": [
-   15066,
-   159
+  "fan_low": [
+   15052,
+   66
+  ],
+  "ground_cover": [
+   15118,
+   2440
   ],
   "hedge": [
-   15225,
-   12710
+   17558,
+   12211
+  ],
+  "hedge_low": [
+   29769,
+   2028
   ],
   "lane": [
-   27935,
-   5185
-  ],
-  "mango": [
-   33120,
-   319
+   31797,
+   5190
   ],
   "mantaly": [
-   33439,
-   2323
+   36987,
+   2280
   ],
   "royal": [
-   35762,
-   668
+   39267,
+   635
   ],
   "shade": [
-   36430,
-   1700
+   39902,
+   1699
   ],
   "shrub": [
-   38130,
-   2825
+   41601,
+   2767
+  ],
+  "street_a": [
+   44368,
+   252
+  ],
+  "street_b": [
+   44620,
+   98
+  ],
+  "street_c": [
+   44718,
+   126
   ]
  },
  "town": {
@@ -77,7 +93,7 @@
   ]
  },
  "report": {
-  "shore_triangles": 43377,
+  "shore_triangles": 43591,
   "lakes": {
    "lagoon": 1,
    "pearl": 1,
@@ -85,23 +101,27 @@
    "canal": 8,
    "pool": 7
   },
-  "mapped": 1221,
+  "mapped": 1216,
   "plants": {
-   "ball": 3060,
-   "bed": 187,
-   "bloom": 1381,
-   "bloom_white": 781,
-   "broadleaf": 7565,
-   "coconut": 832,
-   "fan": 1260,
-   "flame": 159,
-   "hedge": 12710,
-   "lane": 5185,
-   "mango": 319,
-   "mantaly": 2323,
-   "royal": 668,
-   "shade": 1700,
-   "shrub": 2825
+   "ball": 3108,
+   "bed": 188,
+   "bloom": 1404,
+   "bloom_white": 765,
+   "broadleaf": 7444,
+   "coconut": 851,
+   "fan": 1292,
+   "fan_low": 66,
+   "ground_cover": 2440,
+   "hedge": 12211,
+   "hedge_low": 2028,
+   "lane": 5190,
+   "mantaly": 2280,
+   "royal": 635,
+   "shade": 1699,
+   "shrub": 2767,
+   "street_a": 252,
+   "street_b": 98,
+   "street_c": 126
   }
  }
 }

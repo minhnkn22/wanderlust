@@ -1,6 +1,6 @@
 # Taking this up in a session on your own computer
 
-State of 25 December 2026, on Atum World 1876ab2. Branch `claude/elegant-hamilton-imr9xt`, both here and in Atum World. [STATE.md](STATE.md) says what is measured, estimated and guessed, [the log](../DEVELOPMENT_LOG.md) how it came.
+State of 25 December 2026, on Atum World 74b30fe. Branch `claude/elegant-hamilton-imr9xt`, both here and in Atum World. [STATE.md](STATE.md) says what is measured, estimated and guessed, [the log](../DEVELOPMENT_LOG.md) how it came.
 
 ## What nobody has seen yet
 
@@ -21,13 +21,13 @@ Look for: frames a second in each view and the slowest frames, jerks in the firs
 
 ## What the owner said last
 
-Light and vegetation are not at Malibu's level. That is right, and the reasons were found in the code:
+Light and vegetation were not at Malibu's level on 24 December. Since then all three causes were worked on, and the owner has not seen the result yet:
 
-- **Light:** sky, sun and tone curve are shared. Contact shade (SSAO), light between near surfaces (SSIL), and shade for plants, furniture and people were never switched on here nor in the starter. On a Saigon street they help, modestly. The leaf shader lets about twice too much sky into a crown and five times too much light through leaves that face up. Being mended in Atum World.
-- **Plants:** Malibu's are cut from Poly Haven's scans. Ten of the 15 kinds here wear one and the same leaf. A tool that makes plants out of free scans is being written in Atum World's `tools/planting`.
-- **Places for plants:** strips with ground cover, a low yellow-green hedge and stemless fan palms, trees of several kinds in one row, pits with poles, a high kerb.
+- **Light:** light and shade that near things throw at each other, field shade for plants, furniture and people, and leaves that no longer glow inside a crown. It comes with Atum World, in full and middle quality. What it costs on a real graphics card nobody knows: `finish.depth = "light"` in `place/finish.gd`, before `sky()`, leaves it out.
+- **Plants:** nineteen kinds from Atum World's `assets/plants/street`, thirteen of them out of free scans. None is of the species that stands here.
+- **Places for plants:** the strip with a high kerb, a low hedge, ground cover and palms without a stem, three kinds of trees mixed in the rows at Hải Âu 3, 10 and 15, in pits with poles.
 
-These three are unfinished and not in this branch. As far as they had come they lie on `claude/elegant-hamilton-imr9xt-unfinished`: here the places for plants, in Atum World the scanned turf, eighteen kinds of plants and the light as far as it had come. It is a copy for safety: nothing there has passed the checks as a whole.
+Known to be weaker still: large lawns are one even green from thirty metres on, shop windows are flat and grey by day, and white walls are too dim under a closed sky.
 
 ## Given back to Atum World on 25 December
 
@@ -40,8 +40,8 @@ These three are unfinished and not in this branch. As far as they had come they 
 ## In what order to go on
 
 1. Numbers and pictures from a real graphics card.
-2. The three above, compared with Malibu and with photographs from the same places.
-3. Exposure under a closed sky, windows by day (four times too light) and the shadow below cars, measured again after the light is in.
+2. What the owner says of light and plants now, beside Malibu and beside photographs from the same places.
+3. Patches of 5 to 15 m in large lawns, into the far ground. Exposure under a closed sky and windows by day, measured again with the new light.
 4. An independent review of both pull requests, and Malibu, Bixby and Saigon tried on this engine, before anything is merged.
 
 Wanted from whoever is there: photographs of San Hô and of the tree avenue at the Sapphire towers from the street, TechnoPark and the lagoon by day, the lagoon by night, and the insides of VF 6, VF 9 and VF e34.
@@ -49,5 +49,6 @@ Wanted from whoever is there: photographs of San Hô and of the tree avenue at t
 ## Rules worth knowing first
 
 - Change the engine in Atum World, never the copy in `game/addons` and `atum/`: `engine.py` refuses a copy that was changed. `python3 engine.py candidate CLONE COMMIT claude/elegant-hamilton-imr9xt` pins another state.
+- After a change of plants or furniture: `python tools/furniture.py --check`, with the Python in `build/venv`. It tells what has become fewer and which strip has no lamps.
 - Before a push: the checks, `python3 atum/tools/play/check.py tests/checks.json --together 2`.
 - Photographs of others stay out of git. Their addresses are in `research/`.

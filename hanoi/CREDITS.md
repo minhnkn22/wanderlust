@@ -42,8 +42,8 @@ Packed by `tools/green_scans.sh`. The colours on screen are not the scans' own: 
 | Asphalt 01 (streets), stand-in | Dario Barresi, Charlotte Baglioni | https://polyhaven.com/a/asphalt_01 | CC0 1.0 | 2026-12-23 | 10fe1daf… colour, 60fd6af2… relief |
 | Brushed Concrete (pavers, kerbs, courts), stand-in | Dario Barresi, Dimitrios Savva | https://polyhaven.com/a/brushed_concrete | CC0 1.0 | 2026-12-23 | 5af96604… colour, 3d1f1c7a… relief |
 | Dry Ground Rocks (soil), stand-in | Rob Tuytel | https://polyhaven.com/a/dry_ground_rocks | CC0 1.0 | 2026-12-23 | ebfb8b98… colour, 6e4d9e19… relief |
-| Grass004 (lawn), Ground037 (weeds), Ground080 (trodden sand), Rocks023 (stone banks), Bark007 and Bark012 (stems), stand-ins | ambientCG, Lennart Demes | https://ambientcg.com/a/Grass004 and so on | CC0 1.0 | 2026-12-23 | d7d3f08e…, defa9f88…, 7b8593f6…, e6d52538…, eaa1e1bc…, 8514e883… |
-| LeafSet022, LeafSet024, Foliage006: the leaves of every plant, stand-ins for the real species | ambientCG, Lennart Demes | https://ambientcg.com/a/LeafSet022 and so on | CC0 1.0 | 2026-12-23 | b2bb1712…, 5038f0df…, e842382a… |
+| Grass004 (lawn), Ground037 (weeds), Ground080 (trodden sand), Rocks023 (stone banks), stand-ins | ambientCG, Lennart Demes | https://ambientcg.com/a/Grass004 and so on | CC0 1.0 | 2026-12-23 | d7d3f08e…, defa9f88…, 7b8593f6…, e6d52538… |
+| Every tree, palm, shrub, hedge and the blades of grass, stand-ins for the real species | see `game/assets/plants/street/CREDITS.md`: scans of Poly Haven and ambientCG | | CC0 1.0 | 2026-12-25, with Atum World | |
 | Crossings, lights, stops, chargers, gates, benches, poles (`sources/ocean-park/points.json`) | OpenStreetMap contributors, in the Overture Maps edition 2026-12-16.0 | https://overturemaps.org | ODbL 1.0 | 2026-12-23 | |
 | Letters on signs and number plates: Liberation Sans Bold and Bold Italic, `sources/fonts` | Red Hat, Inc. | https://github.com/liberationfonts | SIL OFL 1.1 | 2026-12-23 | |
 

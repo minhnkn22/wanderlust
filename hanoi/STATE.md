@@ -113,7 +113,7 @@ off on average and 2.8 at worst, Hải Âu through seven crossings, 3.6 and 5.1.
 
 **Seen beside the pictures and not put right:** VinUni lacks its roof gardens. Phones and drones brighten shade and colour, so no colour here is surer than a tenth.
 
-**Known on the ground:** 14 of 57,328 things stand wrong (the check `stands`, 25 December, on Atum World 1876ab2).
+**Known on the ground:** 12 of 62,348 things stand wrong (the check `stands`, 25 December, on Atum World 74b30fe). No strip between two carriageways lies dark for more than 54 m: `tools/furniture.py` stops the build otherwise, and names every kind of thing that is 3 percent fewer than in the last commit. A new hedge had once put out all 18 lamps of Hải Âu 2, and no check saw it.
 
 **The check `careless`** said for a night that a car ended inside a house at (-676, -699). Its corner stood 14 to 16 cm before the wall, and only the ground's squares of ten centimetres called that spot house. The check now holds the body against the walls'
 own lines, and first proves that a car set across a wall is found.
@@ -121,7 +121,7 @@ own lines, and first proves that a car set across a wall is found.
 **Still estimates:** the salt lagoon and its beach, sand, how deep and clear the water is, lamp heights, which rooms are lit, until when the light strips burn, everything in the villages. No daylight photograph of TechnoPark and none of the
 lagoon was at hand. The light points of TechnoPark show one blue and cyan show, in slow bands. The real one runs pictures.
 
-**Behind the photographs, seen in the comparisons:** roofs of towers are emptier, balconies carry no washing, air conditioners or shutters of their own, signs name trades and no real shops, hedges are all of one kind, villas repeat one front, no scaffolding or nets, no
+**Behind the photographs, seen in the comparisons:** roofs of towers are emptier, balconies carry no washing, air conditioners or shutters of their own, signs name trades and no real shops, hedges are much alike, villas repeat one front, no scaffolding or nets, no
 banners on lamp posts, and at night no glow round lamps beyond what the lens adds. A photograph shows a hundred small things on a pavement where the game shows five.
 
 ## Small things that stood as towers, 24 December 2026
@@ -144,7 +144,7 @@ more windows lit.
 | --- | --- |
 | Storeys, bays and colours of Sapphire, Masteri, TechnoPark, VinUni, shophouses, villas, mall, depot | `fronts.json`, unchanged, dealt out by `named` |
 | Slabs of 0.6 m, red and yellow rows, asphalt and kerb by their measured grey | `surfaces.json`, unchanged but for sand and how much slabs differ |
-| Avenue crowns, two rows in the median, fan palms, mangos | `green.json`. New: trees every 8.5 m along Đường Đại Dương, small round ones in the side streets, flame trees between the mangos |
+| Avenue crowns, two rows in the median, fan palms, mangos | `green.json`. New: trees every 8.5 m along Đường Đại Dương, small round ones in the side streets, three kinds mixed along the rows at Hải Âu 3, 10 and 15, in pits with poles |
 | Strips and points of light, warm lamps | `finish.json`, `fronts.json`, `furniture.json` |
 | Haze of a clear day | `place.json`, unchanged. Clouds are new, by eye after the drone pictures |
 
@@ -175,6 +175,11 @@ distance was a fog that the ground part had added by itself. A grey card of 18 %
   2026 comes, count again.
 - **White walls under a closed sky** come to 0.38 (linear luminance) beside photograph 03, the road to 0.15. Five photographs of Newone's (2021 and 2023) have 0.48 and 0.16 in the middle, 0.59 and 0.22 on that one. The ratio, 2.5 to 2.8, is nearly right since Atum World gathers the
   light of the sky evenly (`even_sky`, on a0fe3fe); before it was 1.9. What is left is taken for the telephone's own curve. By sun nothing was compared: there is no photograph of white fronts here.
+- **Plants are Atum World's since 25 December** (`assets/plants/street`, made out of free scans), and none is of the species that stands here. `game/data/green.json` says which real plant each is meant for and how it is known. Places, sizes and rows are ours (`tools/green.py`).
+  - **The trees of San Hô and of the tree avenue at the Sapphire towers are a guess:** no photograph from the street shows them. Crown widths and distances are from the air, kind and shape of the crown are not known.
+  - The strip in the middle of the avenue follows Newone's VinBus 01 to 06 (2021): a high kerb, a low yellow-green hedge, large dark leaves over the soil, fan palms without a stem. Hải Âu 2 has the same: a guess. The kerb is 0.3 m high, between 0.23 and 0.4 m read off two photographs.
+  - The clipped bush has its colour from one bush on photograph 02 of the first blue VF 9. Colours of the other kinds are estimates, but for the low hedge and the ground cover.
+  - Trees whose crown would grow into a house are smaller, and gone where too little would be left. Patches in the lawn, how many cracks a road has and how wide they are: estimates.
 - Fan palms: height and breadth measured on photograph 03, 8.7 m to the top. That rests on their distance, taken from their spacing. The rail along the French windows opposite the mall runs on behind the palms, where the photograph does not show it: a guess.
 - Number plates: sizes and colours are published, the lettering is Liberation Sans.
 - Rain wets level ground, glass and paint. Fronts, plants and furniture stay dry to look at.

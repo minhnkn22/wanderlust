@@ -1,5 +1,5 @@
 #!/bin/sh
-# Brings the scans of banks and stems and the leaves again and packs them: PYTHON=... sh tools/green_scans.sh FOLDER. Then plants grow out of the leaves.
+# Brings the scans of banks again and packs them: PYTHON=... sh tools/green_scans.sh FOLDER. Plants come with Atum World.
 # Python needs numpy and opencv. About 300 MB and four minutes.
 set -eu
 cd "$(dirname "$0")/.."
@@ -13,8 +13,6 @@ pack() { "$PYTHON" atum/tools/scan_pack.py "$1" "$2" "$out/$3.scan.bin"; }
 for pair in brushed_concrete:concrete dry_ground_rocks:soil; do
   haven "${pair%%:*}"; pack "$from/${pair%%:*}_diff.jpg" "$from/${pair%%:*}_nor_gl.jpg" "${pair##*:}"
 done
-for pair in Ground037:grass_rough Ground080:sand Rocks023:stones Bark007:bark_smooth Bark012:bark_palm; do
+for pair in Ground037:grass_rough Ground080:sand Rocks023:stones; do
   id=${pair%%:*}; acg "$id" 2K; pack "$from/$id/${id}_2K-JPG_Color.jpg" "$from/$id/${id}_2K-JPG_NormalGL.jpg" "${pair##*:}"
 done
-for id in LeafSet022 LeafSet024 Foliage006; do acg "$id" 1K; done
-cd atum && "$PYTHON" -m tools.planting.grow ../game/data/green.json "$from" ../game/assets/plants

@@ -1,5 +1,7 @@
 """Sets the street furniture of Ocean Park from its map and the rules in game/data/furniture.json: python tools/furniture.py
 
+With --check it only looks whether what lies there is right: python tools/furniture.py --check
+
 Reads what tools/green.py has planted and keeps clear of it. Writes game/data/ground/set.json (rows of x, y, z, turn for every kind,
 signs with their place in the picture, courts and playgrounds as outlines), signs.bin, and game/data/furniture_solids.json: what a body
 can run into, as {"boxes": [[x, z, half along x, half along z, turn, height]], "rounds": [[x, z, radius, height]]}.
@@ -7,6 +9,8 @@ can run into, as {"boxes": [[x, z, half along x, half along z, turn, height]], "
 import json
 import math
 import re
+import subprocess
+import sys
 
 import cv2
 import numpy as np
@@ -24,9 +28,11 @@ R = BOOK["rules"]
 # Half sizes of what stands in the way, or a radius: metres.
 BODY = {"lamp": 0.12, "lamp_double": 0.12, "signal": 0.13, "post": 0.05, "bollard": 0.09, "hoop": (0.45, 0.7), "bin": (0.48, 0.2), "bench": (0.75, 0.3), "charger": (0.36, 0.3), "booth": (0.8, 0.8),
         "gate": (0.18, 0.17), "planter": (0.7, 0.35), "cable_pole": 0.2, "shelter": (1.8, 0.35), "parasol": 0.05, "lounger": (0.32, 0.95), "play_tower": (0.75, 0.75), "swings": (1.8, 0.2), "scooter_box": (0.6, 0.35),
-        "hoarding": (3.0, 0.08), "depot_fence": (1.5, 0.1), "cabin": (3.05, 1.25)}
+        "hoarding": (3.0, 0.08), "depot_fence": (1.5, 0.1), "cabin": (3.05, 1.25), "kerb_high": (0.5, 0.1), "stakes": 0.6}
+# Low plants that a post may stand among.
+HEDGES = ("hedge", "hedge_low", "bed", "bloom", "bloom_white")
 PEOPLE = [row["at"] for row in json.loads((HERE / "game/data/people.json").read_text())["rows"]]
-TALL = {"bench": 0.85, "bin": 1.0, "bollard": 0.75, "planter": 0.6, "lounger": 0.6}
+TALL = {"bench": 0.85, "bin": 1.0, "bollard": 0.75, "planter": 0.6, "lounger": 0.6, "kerb_high": 0.3, "stakes": 1.7}
 
 
 def facing(way): return math.atan2(way[0], way[1])
@@ -41,8 +47,10 @@ class Furniture(Green):
         index = json.loads((OUT / "plants.json").read_text())["kinds"]
         rows = np.fromfile(OUT / "plants.bin", "<f4").reshape(-1, 5)
         for kind, (first, count) in index.items():
-            for x, _, z, _, _ in rows[first:first + count]: self.taken.setdefault((math.floor(x / 8), math.floor(z / 8)), []).append((x, z))
-        self.trunks = {k: rows[a:a + n] for k, (a, n) in index.items()}
+            # Lamps and signs stand among low leaves, and those stop no foot.
+            if kind == "ground_cover": continue
+            for x, _, z, _, _ in rows[first:first + count]: self.taken.setdefault((math.floor(x / 8), math.floor(z / 8)), []).append((x, z, kind))
+        self.trunks = {k: rows[a:a + n] for k, (a, n) in index.items() if k != "ground_cover"}
         self.lines = [(lane, LineString(np.array(lane["points"]).reshape(-1, 3)[:, [0, 2]])) for lane in self.land.network["lanes"] if "junction" not in lane]
         from shapely.strtree import STRtree
         self.tree = STRtree([l for _, l in self.lines])
@@ -55,17 +63,26 @@ class Furniture(Green):
         i, j, _ = self.land.index(x, z)
         return self.land.plan["kerb"] if self.land.raised[j, i] else 0.0
 
-    def put(self, kind, x, z, turn, gap=1.0, room=0.5, on=("pavement", "path", "ground", "grass", "kerb", "sand")):
+    def clear(self, x, z, gap, among=()):
+        """Whether nothing stands within `gap` metres. Low plants whose kind is in `among` may."""
+        i, j = math.floor(x / 8), math.floor(z / 8)
+        if any((p[0] - x) ** 2 + (p[1] - z) ** 2 < max(gap, 0) ** 2 for a in (-1, 0, 1) for b in (-1, 0, 1) for p in self.taken.get((i + a, j + b), []) if len(p) < 3 or p[2] not in among): return False
+        self.taken.setdefault((i, j), []).append((x, z))
+        return True
+
+    def put(self, kind, x, z, turn, gap=1.0, room=0.5, on=("pavement", "path", "ground", "grass", "kerb", "sand"), among=()):
         i, j, ok = self.land.index(x, z)
-        if not ok or self.off_house[j, i] < room or self.what(x, z) not in [CODE[n] for n in on] or self.off_water[j, i] < 0.4 or not self.clear(x, z, gap): return False
+        if not ok or self.off_house[j, i] < room or self.what(x, z) not in [CODE[n] for n in on] or self.off_water[j, i] < 0.4 or not self.clear(x, z, gap, among): return False
         self.set.setdefault(kind, []).append([round(x, 2), self.y(x, z), round(z, 2), round(turn, 3)])
         return True
 
-    def lane(self, x, z, far=25):
-        """The nearest lane, its direction there, and the distance along it."""
-        k = self.tree.query_nearest(Point(x, z), max_distance=far)
-        if not len(k): return None
-        lane, line = self.lines[int(k[0])]
+    def lane(self, x, z, far=25, k=None):
+        """The nearest lane, its direction there, and the distance along it. Or lane number `k`."""
+        if k is None:
+            k = self.tree.query_nearest(Point(x, z), max_distance=far)
+            if not len(k): return None
+            k = int(k[0])
+        lane, line = self.lines[k]
         s = line.project(Point(x, z))
         a, b = line.interpolate(max(s - 0.5, 0)), line.interpolate(min(s + 0.5, line.length))
         d = math.hypot(b.x - a.x, b.y - a.y)
@@ -115,28 +132,54 @@ class Furniture(Green):
                 for shift in (0, 1.5, -1.5, 3.0):
                     if self.put(row["kind"], *(np.array([p.x, p.y]) + way * shift), facing(np.array([-way[1], way[0]])), 1.2): break
 
+    def median_at(self, lane, line, s):
+        """The middle of the green strip beside a lane, where there is one, the lane's direction and the way over to the strip."""
+        a, b = line.interpolate(s), line.interpolate(s + 0.5)
+        way = np.array([b.x - a.x, b.y - a.y]) * 2
+        left = np.array([way[1], -way[0]])
+        at = lambda o: np.array([a.x, a.y]) + left * o
+        kinds = [(o, self.what(*at(o))) for o in np.arange(lane["width"] / 2, 26, 0.5)]
+        free = [o for o, k in kinds if k != CODE["road"]]
+        if not free: return None
+        start = free[0]
+        stop = next((o for o, k in kinds if o > start and k == CODE["road"]), None)
+        # Only next to the strip itself, and nothing but green in it.
+        if start > lane["width"] / 2 + 1.5 or stop is None or stop - start < 1.5 or any(k in (CODE["house"], CODE["pavement"], CODE["water"]) for o, k in kinds if start <= o < stop): return None
+        return at((start + stop) / 2), way, left
+
+    def dark(self, most=1.7):
+        """Stretches of a strip between two carriageways longer than `most` times what the rule asks for and without a lamp: street, metres, x, z of the middle."""
+        out = []
+        for lane, line in self.lines:
+            rule = R["lamps"].get(lane["kind"], {}).get("median")
+            if not rule or line.length < 12 or not self.estate.contains(line.interpolate(0.5, normalized=True)): continue
+            lamps = np.array([[r[0], r[2]] for r in self.set.get(rule["kind"], [])]).reshape(-1, 2)
+            begin = last = None
+            def end():
+                if begin is not None and last - begin > rule["every"] * most: out.append((lane.get("name") or "no name", round(last - begin), *np.round(line.interpolate((begin + last) / 2).coords[0]).astype(int).tolist()))
+            for s in np.arange(1.0, line.length - 1, 1.0):
+                got = self.median_at(lane, line, s)
+                if got and not (len(lamps) and np.hypot(*(lamps - got[0]).T).min() < 1.5):
+                    begin, last = (s if begin is None else begin), s
+                    continue
+                end()
+                begin = None
+            end()
+        return out
+
     def median_lamps(self):
         """Lamps with two arms down the strip between two carriageways."""
         for lane, line in self.lines:
             rule = R["lamps"].get(lane["kind"], {}).get("median")
             if not rule or line.length < 12 or not self.estate.contains(line.interpolate(0.5, normalized=True)): continue
             for s in np.arange(rule["every"] * 0.5, line.length - 4, rule["every"]):
-                a, b = line.interpolate(s), line.interpolate(s + 0.5)
-                way = np.array([b.x - a.x, b.y - a.y]) * 2
-                left = np.array([way[1], -way[0]])
-                at = lambda o: np.array([a.x, a.y]) + left * o
-                kinds = [(o, self.what(*at(o))) for o in np.arange(lane["width"] / 2, 26, 0.5)]
-                free = [o for o, k in kinds if k != CODE["road"]]
-                if not free: continue
-                start = free[0]
-                stop = next((o for o, k in kinds if o > start and k == CODE["road"]), None)
-                # Only next to the strip itself, and nothing but green in it.
-                if start > lane["width"] / 2 + 1.5 or stop is None or stop - start < 1.5 or any(k in (CODE["house"], CODE["pavement"], CODE["water"]) for o, k in kinds if start <= o < stop): continue
-                q = at((start + stop) / 2)
+                got = self.median_at(lane, line, s)
+                if not got: continue
+                q, way, left = got
                 # Both carriageways pass here, and each sees the same strip. Trees stand close by.
                 if any(math.hypot(r[0] - q[0], r[2] - q[1]) < rule["every"] * 0.6 for r in self.set.get(rule["kind"], [])): continue
-                for shift in (0, 1.5, -1.5, 3.0):
-                    if self.put(rule["kind"], *(q + way * shift), facing(left), 1.4): break
+                # A post stands in the hedge if it has to, and beside a palm without a stem before it stands nowhere.
+                if not any(self.put(rule["kind"], *(q + way * shift), facing(left), 1.4, among=low) for low in (HEDGES, (*HEDGES, "fan_low")) for shift in (0, 1.5, -1.5, 3.0)): continue
 
     def crossings(self, known):
         """Signs where people cross, lights where the map has them."""
@@ -411,13 +454,18 @@ class Furniture(Green):
 
     def gates(self, points):
         for x, z in points.get("gate", []) + points.get("lift_gate", []):
-            near = self.lane(x, z, 5)
-            if not near or not self.estate.contains(Point(x, z)): continue
-            lane, line, s, way = near
-            got = self.side(lane, line, min(max(s, 1), line.length - 1), 0.35)
-            if not got: continue
-            q, way, right = got
-            if self.put("gate", *q, facing(-way), 0.7, 0.3): self.put("booth", *(q + right * 1.6 + way * 0.6), facing(-right), 1.5, 0.9)
+            if not self.estate.contains(Point(x, z)): continue
+            # At the kerb of the nearest lane, or of the one that comes towards it if a house stands there.
+            for k in sorted(self.tree.query(Point(x, z), "dwithin", 5), key=lambda k: (round(self.lines[k][1].distance(Point(x, z)), 3), k)):
+                near = self.lane(x, z, k=int(k))
+                if not near: continue
+                lane, line, s, way = near
+                got = self.side(lane, line, min(max(s, 1), line.length - 1), 0.35)
+                if not got: continue
+                q, way, right = got
+                if not self.put("gate", *q, facing(-way), 0.7, 0.3): continue
+                self.put("booth", *(q + right * 1.6 + way * 0.6), facing(-right), 1.5, 0.9)
+                break
 
     def rails(self):
         """A railing where a pavement, path or street runs along water without a beach."""
@@ -458,7 +506,8 @@ class Furniture(Green):
 
     def beaches(self):
         """Parasols with two loungers each, in rows along the salt lake, and loose groups on the sand of the others."""
-        L = self.land
+        # Dice of its own: a stop or a gate more elsewhere had moved every lounger.
+        L, dice = self.land, np.random.default_rng(23)
         sand = L.what == CODE["sand"]
         lakes = {k: p for p in L.water for k in ["x"] if p.area > 10000}
         for p in L.water:
@@ -470,7 +519,7 @@ class Furniture(Green):
                 line = p.buffer(off).exterior
                 for s in np.arange(0, line.length, rows["every"]):
                     a, b = line.interpolate(s), line.interpolate(s + 0.5)
-                    if self.what(a.x, a.y) != CODE["sand"] or self.dice.random() > rows["share"]: continue
+                    if self.what(a.x, a.y) != CODE["sand"] or dice.random() > rows["share"]: continue
                     i, j, _ = L.index(a.x, a.y)
                     if away_from_edge(sand, j, i): continue
                     way = np.array([b.x - a.x, b.y - a.y]) * 2
@@ -479,7 +528,7 @@ class Furniture(Green):
                     near /= max(np.linalg.norm(near), 1e-6)
                     if not self.put(rows["kind"], *q, 0, 1.6, 1.0, ("sand",)): continue
                     for f in (-1, 1):
-                        c, turn = q + way * f * 0.75, round(facing(near) + self.dice.normal(0, 0.05), 3)
+                        c, turn = q + way * f * 0.75, round(facing(near) + dice.normal(0, 0.05), 3)
                         # Not where somebody stands (data/people.json).
                         if min(math.dist(c, one) for one in PEOPLE) > 1.35: self.set.setdefault("lounger", []).append([round(c[0], 2), self.y(*q), round(c[1], 2), turn])
 
@@ -543,8 +592,26 @@ def points(world, plane):
     return out
 
 
+def look_again(f, before, now):
+    """Whether what was set still makes the place it should: says which kinds are fewer than in the last commit, and stops the build where a strip lies dark."""
+    for kind, rows in sorted(before.items()):
+        if len(now.get(kind, [])) < len(rows) * 0.97: print(f"FEWER: {kind}, {len(now.get(kind, []))} where the last commit has {len(rows)}")
+    dark = f.dark()
+    for name, long, x, z in dark: print(f"DARK: {name}, {long} m of its middle strip without a lamp around {x}, {z}")
+    if dark: raise SystemExit(f"{len(dark)} stretches without a lamp")
+
+
+def last_commit():
+    """What the last commit has set, or nothing outside of Git."""
+    said = subprocess.run(["git", "-C", str(HERE), "show", "HEAD:./game/data/ground/set.json"], capture_output=True)
+    return json.loads(said.stdout)["set"] if said.returncode == 0 else {}
+
+
 def main():
     f = Furniture()
+    if sys.argv[1:] == ["--check"]:
+        f.set = json.loads((OUT / "set.json").read_text())["set"]
+        return look_again(f, last_commit(), f.set)
     known = points(f.land.map, f.land.map.plane)
     bare = {k: [(x, z) for _, _, x, z in v] for k, v in known.items()}
     report = {}
@@ -557,6 +624,12 @@ def main():
     f.median_lamps()
     f.lamps()
     f.lamp_rows()
+    # What tools/green.py has worked out: they belong to plants, so nothing is asked whether there is room.
+    grown = json.loads((OUT / "strips.json").read_text())
+    kerb = f.land.plan["kerb"]
+    for x, z, turn in grown["kerb_high"]: f.set.setdefault("kerb_high", []).append([x, 0.0, z, turn])
+    for x, z, turn in grown["pits"]:
+        for kind in ("pit_street", "stakes"): f.set.setdefault(kind, []).append([x, kerb, z, turn])
     f.seats(bare)
     f.path_lamps()
     f.squares()
@@ -591,6 +664,7 @@ def main():
     (HERE / "game/data/furniture_solids.json").write_text(json.dumps({"about": "Written by tools/furniture.py. Metres. boxes: x, z, half along the thing's x, half along its z, turn about y, height. rounds: x, z, radius, height.", "boxes": boxes, "rounds": rounds}, separators=(",", ":")) + "\n")
     report["solids"] = [len(boxes), len(rounds)]
     print(json.dumps(report, ensure_ascii=False))
+    look_again(f, last_commit(), f.set)
 
 
 if __name__ == "__main__": main()

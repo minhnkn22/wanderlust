@@ -154,6 +154,27 @@
   "bollard": {
    "make": "bollard"
   },
+  "kerb_high": {
+   "make": "kerb_high",
+   "high": 0.3,
+   "wide": 0.2,
+   "tone": "8f8a7e",
+   "from": "Newone - VinBus 02, 04, 05 (2021): grey cast stone along the strips"
+  },
+  "pit_street": {
+   "make": "pit",
+   "size": 1.5,
+   "earth": "4a3423",
+   "tone": "8a857a",
+   "from": "Newone - VinBus 09 to 12 (2021): bare brown earth, about 1.5 m across by eye"
+  },
+  "stakes": {
+   "make": "stakes",
+   "high": 1.7,
+   "foot": 0.75,
+   "tone": "6e5a45",
+   "from": "Newone - VinBus 09, 10, 12 (2021): three or four wooden poles at each tree. By 2026 some will be gone: they stay, estimate"
+  },
   "planter": {
    "make": "planter"
   },
@@ -243,6 +264,9 @@
   "charger": 250,
   "scooter_box": 250,
   "bollard": 160,
+  "kerb_high": 160,
+  "pit_street": 90,
+  "stakes": 140,
   "planter": 220,
   "booth": 400,
   "gate": 250,
