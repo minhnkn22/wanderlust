@@ -474,6 +474,12 @@
      }
     }
    }
+  },
+  "mcway": {
+   "growing": {
+    "falls": "../../../game/data/stretches/mcway/falls.json",
+    "beaches": true
+   }
   }
  }
 }

@@ -1,10 +1,12 @@
 # Where the work stands
 
-- **Works, 25 December 2026:** Highway 1 from Rocky Creek past Point Sur, Andrew Molera State Park, Big Sur, Nepenthe and below Partington Ridge almost to McWay Falls, seven stretches, some 37 km, driven without a stop. Surveyed ground at 2 m, Bixby Creek Bridge and Rocky Creek
-  Bridge of 1932, the bridges over the Little Sur River (1953), the Big Sur River (1940), Pfeiffer Canyon (2017), Castro Canyon (1937) and Torre Canyon (1955), the sea, 345,000 trees on their own ground and the scrub where a laser saw them, hills out to 24 km, the Model Y, five other makes in the traffic, 15
-  parked cars and six visitors at Bixby Creek, and sound. All but the first were made by tools alone, except that a look from above gave Point Sur's rock ground of its own (`more` in `sources/road/onward.json`). [34 views](docs/views.webp).
+- **Works, 25 December 2026:** Highway 1 from Rocky Creek past Point Sur, Andrew Molera State Park, Big Sur, Nepenthe, below Partington Ridge and past McWay Falls almost to Esalen, eight stretches, some 42 km, driven without a stop. Surveyed ground at 2 m, Bixby Creek Bridge and Rocky Creek
+  Bridge of 1932, the bridges over the Little Sur River (1953), the Big Sur River (1940), Pfeiffer Canyon (2017), Castro Canyon (1937), Torre Canyon (1955), Anderson Canyon (1961), Burns Creek (1999) and Buck Creek (1965), McWay Falls, the sea, 412,000 trees on their own ground and the scrub where a laser saw them, hills out to 24 km, the Model Y, five other makes in the traffic, 15
+  parked cars and six visitors at Bixby Creek, and sound. All but the first were made by tools alone, except that a look from above gave Point Sur's rock ground of its own (`more` in `sources/road/onward.json`). [38 views](docs/views.webp).
 - **Redwoods as they stand there:** 128 of them that stand free, over 30 m high, were taken apart in the laser's points: half are higher than 48 m, the crown begins at a third of the height and is 9 m wide near the top and 16 in the middle. The tall ones along the road are built to that.
-- **Houses:** 401 of them stand as measured or as a guess says so. A laser survey saw the roofs of 299, off by 0.2 to 0.6 m in the middle, two were measured by hand in its points, and 100 lie under trees and get a stock house. Walls with boards, sash windows, doors and eaves are
+- **McWay Falls** falls 24 m from its rock onto the beach, where a laser survey of 2016 with 20 points to the square metre has its edge and its foot. The park says 80 feet. How broad it is, half a metre above and one below, was measured on a photograph from in front. How much water there is nobody measures: 50 litres a second make it as dense as on that photograph.
+  It falls as fast as water does, is as loud as that much water has power by two published measurements, and is not heard on the road.
+- **Houses:** 424 of them stand as measured or as a guess says so. A laser survey saw the roofs of 310, off by 0.2 to 0.6 m in the middle, two were measured by hand in its points, and 112 lie under trees and get a stock house. Walls with boards, sash windows, doors and eaves are
   invented in the manner of the lodges here. They stand on their own slopes: blind towards the hill, down to the ground on the other side. A third of the rooms have a lamp on after dusk.
 - **What is round is round:** the three redwood tanks of the gallery beside the road, seven other houses and water tanks. The map draws them as circles, and their heights are the laser's. That the gallery's walls are of redwood staves follows from what it is known for. Where its windows and its door are is not known here.
 - **Bridges with a deck of concrete** have one where the map says so: Bixby Creek, Rocky Creek, Little Sur and Torre Canyon. How dark it is has been chosen between its scan and an aerial photograph that is too bright to measure by.
@@ -16,17 +18,17 @@
 - **The lines between stretches:** both sides know the lane within 0.3 m at all but the first (0.47), and its height within 0.03 m. Nepenthe first met Big Sur with a kink of 1.8 m, since one was traced on one summer and one on two. The car drives itself over them, other cars go along, and one gets over on foot and out of a saved game (`tests/onward.gd`).
 - **The floor of the woods:** needles below redwoods and grey leaves below alders, in the colours of two photographs, and ferns in drifts. Ferns are what people have recorded there. Where they stand is a guess. It costs about half a millisecond a frame between the redwoods.
 - **A saved game begins where it stopped,** and in Big Sur after 21 s and not 30, at the bridge after 11 and not 14. The next stretch comes while one plays.
-- **Checks:** `tests/start.gd` (every key, saves), `tests/crossing.gd` (over the bridge in 34 s, none of the four wheels more than 0.02 m off the road, the railing holds, one gets out on the bridge and walks under it), `tests/onward.gd` (the first lines, the far ones in two parts, and saved games far down the road).
+- **Checks:** `tests/start.gd` (every key, saves), `tests/crossing.gd` (over the bridge in 34 s, none of the four wheels more than 0.02 m off the road, the railing holds, one gets out on the bridge and walks under it), `tests/onward.gd` (the first lines, the far ones in three parts, the waterfall, and saved games far down the road).
 - **Speed:** `tests/seam_pace.gd` on an M2 with 8 GB at 1280 by 720, half a minute over a line. From Point Sur to Molera: 13.3 ms a frame, 99 of 100 within 24. From Molera into the redwoods of Big Sur: 24 ms with all stops counted, most frames about 19. Standing between the
   redwoods took 38 ms, half of it for shade, and takes 15.6 since the sun's shadow map is 2048 wide and trees are whole up to 24 m. Single stops of 0.2 to 2 s come at another place in each run, never in the game's own scripts, with 4 to 5 GB of the memory swapped out by
   other programs. That they come from the full memory is likely, not proven.
   The houses cost nothing that can be told from this noise: over the line to Big Sur 23.3 and 18.6 ms with them and 20.2 without.
 - **Play it in a browser:** https://nms-mac-mini.tail349cbf.ts.net:8449/ on the tailnet, from a copy in `~/Wanderlust-native/play-bixby` on the Mac mini. `update.sh` there takes this folder's newest state.
-- **Engine:** Atum World `main` since its pull request 68. `atum.lock.json` names the commit.
+- **Engine:** Atum World `main` since its pull request 70. `atum.lock.json` names the commit.
 
 ## Next
 
-1. The road goes on: McWay with its fall, Esalen and some 90 more to Malibu, where the older native build of Wanderlust waits. Each takes a few minutes of machine time and a look.
+1. The road goes on: Esalen and some 90 more to Malibu, where the older native build of Wanderlust waits. Each takes a few minutes of machine time and a look.
 2. The game data of those after Point Sur lie in a store outside Git ([README](README.md#a-road-of-stretches)), some 50 to 90 MB each. All of the road would be some 5 to 7 GB.
 3. Birds that one also sees.
 
@@ -45,9 +47,11 @@
 - The national inventory knows some more viaducts of 1986 along the slope that the map does not mark as bridges. They are drawn as road on the ground.
 - Under cypresses the ground has the colour of the open ground around: no photograph of what lies there was at hand.
 - Nobody stands and nothing is parked south of Bixby Creek yet: that takes marks on a photograph.
-- North of McWay Falls, above the sea, the road ends for now, and only the hills go on.
+- North of Esalen, above the sea, the road ends for now, and only the hills go on.
 - Torre Canyon Bridge is 107 m long here and 122.6 in the inventory: its first metres run so close to the slope that the laser's ground does not tell them from it. The viaduct of 1981 at Sycamore Draw, 18 m along the slope, is drawn as road on the ground.
-- The tunnel to Partington Cove is not there: the path ends before it.
+- The tunnel to Partington Cove is not there: the path ends before it. Nor is the one below Highway 1 to the look-out over McWay Falls.
+- The rock beside McWay Falls is dry and bare, where it is wet and green in truth. No spray drifts from it, and the sea does not reach its foot at high water.
+- The terrace and the palms of the house that once stood above the falls are not there.
 - Little Sur and Point Sur are still built with one summer and with their shadows. Their yellow line lies open, and five houses beside Point Sur's service roads reach into those.
 - Below the redwoods there are ferns alone. In truth sorrel grows there as a carpet, and bracken, tanoak and bay between the stems, and fallen trunks lie about.
 - Nobody looked at each house: which wall has a window, what it is made of and its paint are chosen by dice from `sources/houses.json`. There are no porches, stairs, terraces, chimneys or signs, and a house built in steps down a slope stands on a high foot. What one bumps into is still the outline of the map.
