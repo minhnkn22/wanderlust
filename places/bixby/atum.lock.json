@@ -1,7 +1,7 @@
 {
  "version": 2,
  "repository": "https://github.com/anka-ventures-labs/atum-world",
- "commit": "177525cbee39bc5c690f1a70013818ff619d5faf",
+ "commit": "53cb1c375efe894713de72861b108872b7ac34e1",
  "trees": {
   "addons/anka_world": "game/addons/anka_world",
   "tools": "atum/tools",
@@ -163,8 +163,8 @@
   "atum/tools/streets/package.json": "b0173162f173dcfbdd6b2b298c0290073920655cd9059eab2e10110e7b222142",
   "atum/tools/streets/route.py": "d346213e101163a80a99fefa23e3a79c029506e1e11a2ed9c55cc336f0f1ab3d",
   "atum/tools/streets/rules.json": "9098207c850030e8001467d0ef52e63cc6403ba297ae65b64436ecdd2af8cfce",
-  "atum/tools/streets/straighten.py": "a29c7c59cf7fe331c0833663a83d68983c3af64fa26f623f23d3541866fe5695",
-  "atum/tools/streets/town.py": "69120afb3c895d79f29f6a182c18d7ec8a07486fe121ae633a9d31d1819b904d",
+  "atum/tools/streets/straighten.py": "a43e42a6bac2cc7ac9167ef321beaf0475d8d8f8f2de8ff48bf7a9a14d7416e7",
+  "atum/tools/streets/town.py": "db6515c3ccffb4a608dbb22c3bc86cbdacc4b03f6a22e5c2e5da832bfca20963",
   "atum/tools/vehicles/README.md": "5aad4256b5eabb8f57688ea2aea47dcd6fc442aec8769873ac763b73e379fa7e",
   "atum/tools/vehicles/__init__.py": "dba15c712e6106e9539f1a2dd246e31cc7cab0f555b4c9caafe56e33af22e70f",
   "atum/tools/vehicles/adopt.py": "3594870417e3dc1ee9f69998efb4962c119b355f0cf7dcaef663bc113a4ebdaf",

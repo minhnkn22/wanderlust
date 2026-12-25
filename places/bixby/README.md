@@ -17,6 +17,7 @@ Highway 1 is cut into stretches of about 4 km, and this is on its way to Malibu,
 ```sh
 sh sources/rebuild.sh onward 3              # the plans of the next stretches, from the newest public photographs and surveys
 sh sources/rebuild.sh point_sur             # all of one stretch, a few minutes. The first time with `map` before the others
+sh sources/rebuild.sh shared leaves plants  # only to grow the plants again: scanned leaves and bark, then the plants. `shared crowns` measures the redwoods
 sh sources/rebuild.sh shared scans          # the scanned surfaces, which are not in Git: a fresh copy needs them before the next line
 $GODOT --headless --path game --import
 ```

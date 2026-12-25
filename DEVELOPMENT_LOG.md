@@ -13,6 +13,8 @@ The game data of these two do not lie in Git but in the owner's Google Drive, as
 
 Astra's review held it back with nine findings, all right and all mended. The bad one: where two roads run side by side and only one has a yellow line, the engine drew both onto it. This coast has no such place yet, the road to Malibu has. Beside it, crowns that had been cut back from the lanes were made broader again when they were drawn, a picture of a stretch that is not here showed another one under its name, the count of measured houses was too high (237 of 300 it is), and nobody else could have fetched the bark and the leaves or measured the redwoods again. `sh sources/rebuild.sh shared leaves crowns` does now.
 
+A second look showed that the first repair was half of one: beside a road that is told to stay, or on patchy asphalt, the roads still fell together. Now no road goes further than halfway to the one beside it, in five more cases that the repair before failed. The road here comes out the same to the byte.
+
 At 07:00 this work brought the computer down: three stretches built at once filled its 8 GB, and both games that can be played in a browser went with it. They were back 25 minutes later. The step that needed most takes 1.6 GB now, and stretches are built one after another.
 
 ## The real houses along Malibu's beach · 25 December 2026

@@ -12,7 +12,7 @@
   redwoods took 38 ms, half of it for shade, and takes 15.6 since the sun's shadow map is 2048 wide and trees are whole up to 24 m. Single stops of 0.2 to 2 s come at another place in each run, never in the game's own scripts, with 4 to 5 GB of the memory swapped out by
   other programs. That they come from the full memory is likely, not proven.
 - **Play it in a browser:** https://nms-mac-mini.tail349cbf.ts.net:8449/ on the tailnet, from a copy in `~/Wanderlust-native/play-bixby` on the Mac mini. `update.sh` there takes this folder's newest state.
-- **Engine:** Atum World `main` since its pull request 47. `atum.lock.json` names the commit.
+- **Engine:** Atum World `main` since its pull request 56. `atum.lock.json` names the commit.
 
 ## Next
 

@@ -3,7 +3,7 @@
 #   sh sources/rebuild.sh onward 2                the plans of the first stretches of the road south, out of sources/road
 #   sh sources/rebuild.sh little_sur [step ...]   one stretch, all its steps in a few minutes. `map` asks the map's server and is done once
 #   sh sources/rebuild.sh shared [step ...]       the plants, the hills beyond and the scans that all stretches share: `leaves` before `plants` in a fresh copy, and `crowns` measures the redwoods
-# Needs python3 with numpy, scipy, shapely, Pillow and rasterio, and `npm ci` in atum/tools/streets.
+# Needs python3 with numpy, scipy, shapely, mapbox_earcut, Pillow, rasterio, opencv-python for `plants`, laspy and lazrs for `crowns`, and `npm ci` in atum/tools/streets.
 set -e
 cd "$(dirname "$0")/.."
 case "${ATUM:-atum}" in /*) export PYTHONPATH="$ATUM" ;; *) export PYTHONPATH="$PWD/${ATUM:-atum}" ;; esac
