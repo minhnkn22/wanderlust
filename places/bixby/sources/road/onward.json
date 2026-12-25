@@ -40,6 +40,7 @@
    "about": "California. Lanes of 12 ft. Yellow in the middle, white at the edges: California MUTCD 2014 rev 8, 3A.06 and 3B.01, lines of 6 in, double ones 3 in apart",
    "side": "right",
    "country": true,
+   "concrete_roads": true,
    "guess_pavements": false,
    "widths": {
     "primary": 3.66,
@@ -441,6 +442,43 @@
       ]
      }
     }
+   }
+  },
+  "partington": {
+   "roads": {
+    "changes": {
+     "remove": [
+      "way/10448980"
+     ],
+     "shift": {
+      "way/1303811916": [
+       3.0,
+       1.0
+      ],
+      "way/1303811922": [
+       5.5,
+       1.0
+      ],
+      "way/1303811923": [
+       3.0,
+       0.5
+      ],
+      "way/1303811924": [
+       3.0,
+       0.5
+      ],
+      "way/1303811925": [
+       3.5,
+       1.0
+      ]
+     }
+    }
+   }
+  },
+  "mcway": {
+   "growing": {
+    "falls": "../../../game/data/stretches/mcway/falls.json",
+    "beaches": true
    }
   }
  }

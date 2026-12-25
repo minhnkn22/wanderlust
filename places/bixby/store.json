@@ -1,9 +1,9 @@
 {
  "packs": {
   "big_sur": {
-   "bytes": 79380532,
-   "contents": "90be95f12718a2e287c0da7cd712d459d85bdd0119f9282e106c8dad06c1eb03",
-   "file": "big_sur-1ca6cec73696.tar.xz",
+   "bytes": 79367480,
+   "contents": "a1912c7c1154defa10fb588f7b4a3ef7b87fb96b2829b470ef211302fd0defd0",
+   "file": "big_sur-60b908e47b3a.tar.xz",
    "files": 1863,
    "holds": [
     "game/data/stretches/big_sur"
@@ -11,8 +11,8 @@
    "leave": [
     "houses"
    ],
-   "sha256": "1ca6cec73696b7392845460b4a4ba0d5f6beb41f6dedd3f1f0b9b1b0f7c9984e",
-   "size": 89147305
+   "sha256": "60b908e47b3a9689792943062c633ea7a44ec6ca8c9cbd80671541729c897a53",
+   "size": 89134557
   },
   "big_sur_map": {
    "bytes": 516284,
@@ -26,10 +26,36 @@
    "sha256": "62bc0b19f7c4e3833328a6d19592a6a61c82ce9d44913ad4709fd86662beaf90",
    "size": 6483921
   },
+  "mcway": {
+   "bytes": 42328308,
+   "contents": "b8bea2a8953fd890176ec98b3c2b4aa5cfb06a3f4bba93d41041872a0889e8ff",
+   "file": "mcway-d70e700ffd74.tar.xz",
+   "files": 515,
+   "holds": [
+    "game/data/stretches/mcway"
+   ],
+   "leave": [
+    "houses"
+   ],
+   "sha256": "d70e700ffd74df589d072a8ef5ffe581cab56ef8df8e39b5b2e02320e24b6cae",
+   "size": 45819764
+  },
+  "mcway_map": {
+   "bytes": 467232,
+   "contents": "8a02d41123d859e3b770e7904987b8de9914eb6312e2031c2cc825e393f5b88c",
+   "file": "mcway_map-313d61bf3f54.tar.xz",
+   "files": 1,
+   "holds": [
+    "sources/stretches/mcway/map/map.osm"
+   ],
+   "leave": [],
+   "sha256": "313d61bf3f54c5b2d7c4b2f9c8f46ee9c98fa4f5d80519800086ccc507486339",
+   "size": 5917411
+  },
   "molera": {
-   "bytes": 49604440,
-   "contents": "3b1cc6bdfc871cd6f18a13a43f862ea07cf07ac058c0d84ffb86eb3677b79eca",
-   "file": "molera-f67f2841d9bc.tar.xz",
+   "bytes": 49596424,
+   "contents": "74aaa6f6f8feeca2d78d4086c19b78f82e2919e6f01b0522152729b4651e8caf",
+   "file": "molera-62aba1c08c00.tar.xz",
    "files": 1185,
    "holds": [
     "game/data/stretches/molera"
@@ -37,8 +63,8 @@
    "leave": [
     "houses"
    ],
-   "sha256": "f67f2841d9bc386ca07b3e09b493e9354a2abca630eef3ae27c2543970c0622b",
-   "size": 53913221
+   "sha256": "62aba1c08c0067295dfd9198066ca010a05d6d2d2e1ac7e2f5f5fca52566b64a",
+   "size": 53908232
   },
   "molera_map": {
    "bytes": 455984,
@@ -53,9 +79,9 @@
    "size": 5564933
   },
   "nepenthe": {
-   "bytes": 54779456,
-   "contents": "fc90cc1b480b85929478eeb882adce9190073f8363d9634ba015398942e16aeb",
-   "file": "nepenthe-0b97fb410ee3.tar.xz",
+   "bytes": 54770404,
+   "contents": "a58b5f36af6eee7f73d1f17c6709e7c6488aaada5064805bede743f6e7afcfa5",
+   "file": "nepenthe-b944d228a1cd.tar.xz",
    "files": 1143,
    "holds": [
     "game/data/stretches/nepenthe"
@@ -63,8 +89,8 @@
    "leave": [
     "houses"
    ],
-   "sha256": "0b97fb410ee33cd114b77184298c688c4b5c34022f8b1ea816a38ef2af98d3b3",
-   "size": 60749997
+   "sha256": "b944d228a1cd4880148d0ea81ecbbe14b10b66e2f3e8eacd73e8949bda19de3c",
+   "size": 60751165
   },
   "nepenthe_map": {
    "bytes": 411976,
@@ -77,6 +103,32 @@
    "leave": [],
    "sha256": "8bb53d09151ec942832df266c239fd2d9333adacc65082e9bfb6ead43503afd6",
    "size": 4962460
+  },
+  "partington": {
+   "bytes": 47725156,
+   "contents": "f188d854d3a634d28c44b098e321584a416ac09c20183842f6eab27b21e3a83f",
+   "file": "partington-dffa8876c84d.tar.xz",
+   "files": 859,
+   "holds": [
+    "game/data/stretches/partington"
+   ],
+   "leave": [
+    "houses"
+   ],
+   "sha256": "dffa8876c84db95b3db5a34a4a7610bbb89f8c775314ffb222e187ec6ce6bb92",
+   "size": 51402065
+  },
+  "partington_map": {
+   "bytes": 452704,
+   "contents": "1c6b8aba3172fde90a57f604e3bbb9f3ed88fe56cf09c2f1d18a5e8d598cb04a",
+   "file": "partington_map-9d6972e0540c.tar.xz",
+   "files": 1,
+   "holds": [
+    "sources/stretches/partington/map/map.osm"
+   ],
+   "leave": [],
+   "sha256": "9d6972e0540c92a4a171e0d0ec0125ecd51ff91ac1a3347fb4262372765e3b72",
+   "size": 5646080
   }
  },
  "version": 1

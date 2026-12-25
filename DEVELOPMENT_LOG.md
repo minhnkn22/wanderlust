@@ -1,4 +1,36 @@
 # Wanderlust development log
+## McWay, and water that falls · 25 December 2026
+
+Branch feat/mcway, the engine's half is feat/waterfall, its #70. The eighth stretch goes from below Partington Ridge past McWay Falls almost to Esalen: 5.2 km, three bridges (Anderson Canyon 1961, Burns Creek 1999, Buck Creek 1965), 25 houses of which a laser saw 12, 66,708 trees. [Where the place stands](places/bixby/STATE.md).
+
+- **The fall is measured, not drawn by hand.** A survey of 2016 has 20 laser points to the square metre there: the edge, the foot and 24 m between them. Its breadth was read off a photograph with that height as the ruler. The water takes the time that gravity gives it, and its flow, which nobody gauges, is chosen so that it is as dense as on the photograph.
+- **Its sound** is one CC0 recording of another fall. How loud follows from the power of the water and two published measurements. An edge in the way hides it, so one hears it on the beach and not on the road.
+- **Looking at it from three steps away** showed bushes in the water, the needles of the wood above on the sand, and rings of foam that climbed the rock. The first two are rules in the engine now, for every place with a fall or a beach.
+- **A test found what the picture did not:** on an invented cliff the water landed a metre and a half beside the foot that the survey had. It leaves its edge now as fast as takes it there.
+- **Skipped:** the tunnel below the road to the look-out, spray, a wet wall, the terrace of the house that is gone.
+
+Astra reviewed the engine's half twice and held it both times: fourteen findings, then ten in the repairs. The weightiest: faster water does not always land farther, since a ledge can catch it; water that never landed was put on the ground anyway; a stretch that was hidden could still be heard. All are repaired, each with a test, and named in the engine's changelog. McWay was rebuilt with the repaired tool: 24.5 m in 2.2 s.
+
+**Verified** on Atum World b9953f4: the engine's five test parts and its CI; Malibu's houses built by it come out byte for byte as before; 38 views are real pictures and the 34 older ones have not moved; the three tests of play. Three of the seven runs and the first two sets of pictures ran out of time while other projects had the Mac at a load of 25 to 60. All passed afterwards. The new pin also brings the engine's breaking cars and walls (#66, #67, #69), which this place does not use yet: the same run takes 58 processor seconds with them and 66 without.
+
+## Partington, and what the map had said all along · 25 December 2026
+
+Branch feat/partington in both repositories (the engine's half is feat/plants-on-slopes, its #68). The seventh stretch goes from the gallery south of Deetjen's below Partington Ridge almost to McWay Falls: 6.2 km, Torre Canyon Bridge of 1955, 45 houses, 65,345 trees. [Where the place stands](places/bixby/STATE.md).
+
+The tools built it in eight minutes. Driving through it and looking at each group of houses showed five faults, and four of them were on the older stretches as well:
+
+- **Bushes on steep banks stood out like shelves,** since each was upright and pressed flat. They lie along the ground now, their stems upright.
+- **Some hung over the white line.** A bush is broader than the cell it stands in. Beside a road it is now as low as keeps it out.
+- **The first house beside the road was a heap of grey blocks.** The map draws it as three circles: a gallery in three redwood tanks. Circles are now found in any outline, and eight houses and tanks on these stretches are round.
+- **Four bridges, Bixby's among them, were paved with asphalt,** though the map says concrete. They have their decks now. The aerial photographs show the same, too bright to measure the tone by, so that is chosen.
+- **A road through the middle of a house** on Partington Ridge comes from a census file that nobody checked. The photograph shows no trace of it, so it is left out.
+
+- **Looked at and left:** the viaduct at Sycamore Draw, the first 15 m of Torre Canyon Bridge, the tunnel to Partington Cove. STATE.md has them under what is wrong or missing.
+
+Astra reviewed the engine's half twice. The first look found twelve faults and the second seven more: walls missing where a tank meets a house, a bush on the line between two stretches that lay flat, a tank as low as its ground because no laser saw its roof, a road too narrow to keep bushes off. All are repaired, each with a test. Two more houses count as measured since: 299 of 401 by laser, two by hand, 100 guessed.
+
+Verified: all five parts of the engine's tests here and its check on GitHub at the pinned commit, and Malibu's 120 houses the same to the byte. In the place: import, 34 views from the real renderer, and six play checks (start, crossing, onward, both halves of the far road, saved games). The whole road is driven by a script; nobody has judged Partington by hand yet.
+
 ## Real houses along Big Sur · 25 December 2026
 
 Branch feat/big-sur-houses, the engine's half is its #65. The lodges, shops and cabins beside the 32 km of Highway 1 had been plain boxes of old planks.

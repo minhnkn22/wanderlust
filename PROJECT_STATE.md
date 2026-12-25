@@ -22,8 +22,8 @@ Next: people who walk along the water, once Atum World's #24 is there, their voi
 
 ## The road from Bixby Creek to Malibu · 25 December 2026
 
-Highway 1 goes on south from Bixby Creek past Point Sur, through Andrew Molera State Park and between the redwoods of Big Sur and past Nepenthe to the high coast south of it. That is 32 km, driven without a stop, by hand or by the car itself. The owner asked for the road between the two places. It is 476 km, cut into some 100 [stretches](places/bixby/README.md#a-road-of-stretches), and
-six of them are there. All after the first were made by tools. What cuts, builds and plays such a road is in Atum World's `onward`. [Where it stands and what is missing](places/bixby/STATE.md).
+Highway 1 goes on south from Bixby Creek past Point Sur, through Andrew Molera State Park and between the redwoods of Big Sur, past Nepenthe, below Partington Ridge and past McWay Falls almost to Esalen. That is 42 km, driven without a stop, by hand or by the car itself. The owner asked for the road between the two places. It is 476 km, cut into some 100 [stretches](places/bixby/README.md#a-road-of-stretches), and
+eight of them are there. All after the first were made by tools. What cuts, builds and plays such a road is in Atum World's `onward`. [Where it stands and what is missing](places/bixby/STATE.md).
 
 The game data of the first three lie in this repository, those from Molera on in the owner's Google Drive, listed with their hashes in `places/bixby/store.json`. All of it would be some 5 to 7 GB. Without the store the game runs and the road ends at Molera.
 
@@ -31,7 +31,11 @@ Needles, leaves and ferns lie below its trees, and a saved game begins in its ow
 
 Nepenthe is the sixth stretch (branch feat/nepenthe, the engine's half is its #61). With it the road is read out of two summers of photographs, and Molera and Big Sur were built again that way: the bridge over the Big Sur River had stood up to 7 m beside its place.
 
-The houses along it are the real ones since branch feat/big-sur-houses (the engine's half is its #65): their roofs and heights out of laser points for 269 of 358, two measured by hand, stock houses for those under trees. Walls, windows and paint are invented in the manner of the place.
+The houses along it are the real ones since branch feat/big-sur-houses (the engine's half is its #65): their roofs and heights out of laser points for 310 of 424, two measured by hand, stock houses for those under trees. Walls, windows and paint are invented in the manner of the place.
+
+Partington is the seventh stretch (branch feat/partington, the engine's half is its #68). It brought round houses, concrete bridge decks and bushes that lie along a slope, on all seven.
+
+McWay is the eighth stretch (branch feat/mcway, the engine's half is its #70). It brought a waterfall out of a survey, with its sound, and beaches without a forest floor.
 
 Next: stretch after stretch.
 

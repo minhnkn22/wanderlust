@@ -1,0 +1,9 @@
+{
+ "map": "map",
+ "changes": "map/changes.json",
+ "heights": "map/heights.npz",
+ "roads": [
+  "primary"
+ ],
+ "above": "../../../build/mcway/growth.npz"
+}

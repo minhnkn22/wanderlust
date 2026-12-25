@@ -99,6 +99,8 @@ func build() -> void:
 		"hills": look.hills,
 		# Surfaces by finish, each through wet.over() so that rain wets it.
 		"finishes": {"road": wet.over(scans.surface("clean_asphalt"), {"level": true}), "dirt": wet.over(scans.surface("gravel_road"), {"level": true}),
+			# The decks of the old bridges, darker than their walls: wheels have gone over them for ninety years.
+			"concrete_road": wet.over(scans.surface("concrete_wall_008", Color(0.81, 0.82, 0.86)), {"level": true}),
 			"line_centre": plain(Color(0.62, 0.40, 0.05), {"level": true}), "line_edge": plain(Color(0.66, 0.66, 0.63), {"level": true}),
 			"pavement": plain(Color(0.42, 0.41, 0.39), {"level": true}), "wall": wet.over(scans.surface("weathered_plank_siding"), {"puddles": 0.0}),
 			"roof": plain(Color(0.2, 0.18, 0.16), {"puddles": 0.0})},
