@@ -43,17 +43,22 @@ def spread(image, by=12):
 
 
 class Canvas:
-    """A picture painted from back to front. A second one beside it takes other numbers, such as normals."""
+    """A picture painted from back to front. A second one beside it takes other numbers, such as normals, as many as `beside` says."""
 
-    def __init__(self, wide, high, fine=2):
+    def __init__(self, wide, high, fine=2, beside=3):
         self.fine = fine
         self.rgb = np.zeros((high * fine, wide * fine, 3), np.float32)
         self.a = np.zeros((high * fine, wide * fine), np.float32)
-        self.also = np.zeros_like(self.rgb)
+        self.also = np.zeros((high * fine, wide * fine, beside), np.float32)
 
     def quad(self, image, corners, tone=1.0, also=(0.5, 0.5, 1.0)):
         """Lays the whole of `image` onto four corners: upper left, upper right, lower right, lower left, in picture units."""
         c = np.asarray(corners, np.float32) * self.fine
+        # A pane of a bent leaf that is seen on its edge crosses itself, and a picture laid on that is smeared all over. A straight one of its size is drawn instead.
+        turns = [float((c[k] - c[k - 1])[0] * (c[(k + 1) % 4] - c[k])[1] - (c[k] - c[k - 1])[1] * (c[(k + 1) % 4] - c[k])[0]) for k in range(4)]
+        if min(turns) * max(turns) <= 0 or min(np.abs(turns)) < 0.1 * max(np.abs(turns)):
+            a, b = (c[1] - c[0] + c[2] - c[3]) / 4, (c[3] - c[0] + c[2] - c[1]) / 4
+            c = np.float32([c.mean(0) - a - b, c.mean(0) + a - b, c.mean(0) + a + b, c.mean(0) - a + b])
         low, high = np.floor(c.min(0)).astype(int) - 1, np.ceil(c.max(0)).astype(int) + 2
         low, high = np.maximum(low, 0), np.minimum(high, [self.a.shape[1], self.a.shape[0]])
         if np.any(high - low < 1) or cv2.contourArea(c) < 0.3: return
@@ -91,12 +96,14 @@ class Canvas:
         self.shape(np.vstack([p + side, (p - side)[::-1]]), colour, also)
 
     def picture(self, also=False):
-        """The finished RGBA picture at its own size, colours carried past the edges."""
+        """The finished RGBA picture at its own size, colours carried past the edges. Of the numbers beside it a fourth lies where alpha would."""
         size = (self.a.shape[1] // self.fine, self.a.shape[0] // self.fine)
         rgb = self.also if also else self.rgb
         a = cv2.resize(self.a, size, interpolation=cv2.INTER_AREA)
         flat = cv2.resize(rgb, size, interpolation=cv2.INTER_AREA) / np.maximum(a, 1e-3)[:, :, None]
-        return spread(np.dstack([np.clip(flat, 0, 1), a]), 24)
+        flat = np.clip(flat, 0, 1)
+        if flat.shape[2] == 4: return np.dstack([spread(np.dstack([flat[:, :, :3], a]), 24)[:, :, :3], spread(np.dstack([flat[:, :, 3:]] * 3 + [a]), 24)[:, :, 0]])
+        return spread(np.dstack([flat, a]), 24)
 
 
 def twig(sheet, recipe, size=512, seed=1):

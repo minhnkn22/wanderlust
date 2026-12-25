@@ -1,9 +1,9 @@
 #!/bin/sh
 # Everything in game/data out of the sources, from this folder:
 #   sh sources/rebuild.sh onward 2                the plans of the first stretches of the road south, out of sources/road
-#   sh sources/rebuild.sh little_sur [step ...]   one stretch, all its steps in about five minutes. `map` asks the map's server and is done once
-#   sh sources/rebuild.sh shared [step ...]       the plants, the hills beyond and the scans that all stretches share
-# Needs python3 with numpy, scipy, shapely, Pillow and rasterio, and `npm ci` in atum/tools/streets.
+#   sh sources/rebuild.sh little_sur [step ...]   one stretch, all its steps in a few minutes. `map` asks the map's server and is done once
+#   sh sources/rebuild.sh shared [step ...]       the plants, the hills beyond and the scans that all stretches share: `leaves` before `plants` in a fresh copy, and `crowns` measures the redwoods
+# Needs python3 with numpy, scipy, shapely, mapbox_earcut, Pillow, rasterio, opencv-python for `plants`, laspy and lazrs for `crowns`, and `npm ci` in atum/tools/streets.
 set -e
 cd "$(dirname "$0")/.."
 case "${ATUM:-atum}" in /*) export PYTHONPATH="$ATUM" ;; *) export PYTHONPATH="$PWD/${ATUM:-atum}" ;; esac
@@ -20,7 +20,20 @@ if [ "$which" = shared ]; then
 	for step in ${*:-plants far scans}; do
 		echo "-- $step"
 		case $step in
-			# The leaves are scans of ambientCG, CC0: LeafSet013, LeafSet019 and LeafSet024 as 1K PNG from https://ambientcg.com, each unpacked in a folder of its own.
+			# Scanned leaves of ambientCG and bark of Poly Haven, both CC0, for `plants`. The same bytes as in December 2026, or it stops.
+			leaves) mkdir -p build/leaves
+				cp sources/leaves/polyhaven.json build/leaves/
+				tool polyhaven restore build/leaves
+				while read -r sum name; do
+					curl -fsSL -A "Atum World scan tool" -o "build/leaves/$name.zip" "https://ambientcg.com/get?file=${name}_1K-PNG.zip"
+					echo "$sum  build/leaves/$name.zip" | shasum -a 256 -c
+					unzip -qo "build/leaves/$name.zip" -d "build/leaves/$name"
+				done < sources/leaves/ambientcg.txt ;;
+			# How tall redwoods are built: 128 that stand 10 metres free, in three squares of wood beside the road. The numbers went into plants.json by hand.
+			crowns) for at in "-121.80341 36.26258 -121.80091 36.26458" "-121.7678 36.23374 -121.7653 36.23574" "-121.80563 36.26979 -121.80313 36.27179"; do
+					tool measuring.lidar https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_FEMA_Z4_B2_2018 "build/crowns_${at%% *}.npz" --box $at
+				done
+				tool measuring.crowns build/crowns_*.npz --over 30 --apart 10 ;;
 			plants) tool planting.grow sources/plants.json "${LEAVES:-build/leaves}" game/assets/plants/big_sur ;;
 			far) tool measuring.ground sources/far_ground.json build/far_ground.npz
 				tool measuring.aerial sources/far_photo.json build/far.png

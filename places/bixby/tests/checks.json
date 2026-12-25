@@ -1,1 +1,1 @@
-{"project": "../game", "seconds": 150, "tests": [{"name": "start", "passed": "^START OK"}, {"name": "crossing", "passed": "^CROSSING OK"}, {"name": "onward", "passed": "^ONWARD OK"}]}
+{"project": "../game", "seconds": 150, "tests": [{"name": "start", "passed": "^START OK"}, {"name": "crossing", "passed": "^CROSSING OK"}, {"name": "onward", "passed": "^ONWARD OK"}, {"name": "onward", "args": ["far"], "passed": "^ONWARD OK"}, {"name": "onward", "args": ["saved"], "passed": "^ONWARD OK"}]}

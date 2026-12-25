@@ -39,6 +39,8 @@ var dash: Dash
 var hud: Hud
 var ears: Ears
 var keep: Keep
+# Metres to the next stretch of the road from which on nobody waits for it when the game begins. It lies behind hills there, and comes by itself.
+const SOON := 1200.0
 var saves := "user://game"
 # The last save as it was read, with what this place has no use for today.
 var kept := {}
@@ -91,26 +93,31 @@ func _ready() -> void:
 func build() -> void:
 	var look: Dictionary = place.look
 	road.look = {"scans": scans, "ground": look.ground, "sea": place.sea, "cars": "res://assets/cars", "people": "res://assets/people/lookout", "bind": rig.bind,
-		"plants": {"folder": "res://assets/plants/big_sur", "scrub": look.scrub, "trees": look.trees},
+		"plants": {"folder": "res://assets/plants/big_sur", "scrub": look.scrub, "trees": look.trees, "under": look.under,
+			# Beyond that a redwood of 40 metres shows a tenth of its 40,000 triangles.
+			"far": {"near": 24.0}},
 		"hills": look.hills,
 		# Surfaces by finish, each through wet.over() so that rain wets it.
 		"finishes": {"road": wet.over(scans.surface("clean_asphalt"), {"level": true}), "dirt": wet.over(scans.surface("gravel_road"), {"level": true}),
 			"line_centre": plain(Color(0.62, 0.40, 0.05), {"level": true}), "line_edge": plain(Color(0.66, 0.66, 0.63), {"level": true}),
-			"pavement": plain(Color(0.42, 0.41, 0.39), {"level": true}), "wall": plain(Color(0.66, 0.6, 0.5), {"puddles": 0.0})},
+			"pavement": plain(Color(0.42, 0.41, 0.39), {"level": true}), "wall": wet.over(scans.surface("weathered_plank_siding"), {"puddles": 0.0}),
+			"roof": plain(Color(0.2, 0.18, 0.16), {"puddles": 0.0})},
 		"bridges": {"concrete": wet.over(scans.surface("concrete_wall_008"), {"puddles": 0.0}), "masonry": wet.over(scans.surface("rustic_stone_wall_02"), {"puddles": 0.0})}}
 	add_child(road)
 	road.open("res://data/road.json", "res://data/stretches")
 	road.moved.connect(go_over)
-	begin(place.start.stretch, vector(place.start.at))
 	yaw = place.start.yaw
-	if FileAccess.file_exists(CAR + "/sheet.json"): drive_in(walker.body)
+	# Where somebody goes on is built at once, and not the beginning before it.
+	var last := {} if OS.get_cmdline_user_args().has("--capture") else Keep.new(saves).read("auto")
+	if road.row(str(last.get("stretch", ""))).is_empty() or not last.get("at") is Vector3 or not last.at.is_finite() or not begin(last.stretch, last.at): begin(place.start.stretch, vector(place.start.at))
+	if FileAccess.file_exists(CAR + "/sheet.json"): drive_in(walker.body, last.get("ride"))
 
 
 # That stretch is there, wherever one was before, with all that is in sight, and the walker, the traffic, the car and the sounds are in it. False if there is no such stretch.
 func open_at(id: String, at: Vector3) -> bool:
 	var was := road.origin
 	var before := road.here
-	if not road.start(id, at): return false
+	if not road.start(id, at, SOON): return false
 	if before and before != road.here:
 		walker.ground = road.here.town.footing
 		var by := Vector3(was.x - road.origin.x, 0, was.y - road.origin.y)
@@ -147,7 +154,8 @@ func go_over(by: Vector3) -> void:
 	if ears: ears.go_over(by)
 
 
-func drive_in(start: Vector3) -> void:
+# `was` is what a saved game knows of the car: somebody may have walked far from it and from every road.
+func drive_in(start: Vector3, was = null) -> void:
 	ride = Ride.new()
 	add_child(ride)
 	# Count a film of the real street for how many, which and how they drive: addons/anka_world/streets/README.md.
@@ -155,7 +163,8 @@ func drive_in(start: Vector3) -> void:
 		ride.free()
 		ride = null
 		return
-	if not ride.park(start):
+	if was is Dictionary and was.get("pose") is Transform3D: ride.set_down(was.pose)
+	elif not ride.park(start):
 		push_warning("No room for a car within 150 m of the start")
 		ride.free()
 		ride = null
@@ -311,7 +320,7 @@ func restore(from: Dictionary) -> void:
 	# Streets may have changed since.
 	var at: Vector3 = road.here.town.footing.standing(from.at)
 	if at.is_finite() and not is_nan(walker.ground.floor_height_at(at)): walker.place(at)
-	road.fill(walker.body)
+	road.fill(walker.body, SOON)
 	light(true)
 
 
@@ -332,7 +341,10 @@ func capture(folder: String) -> void:
 		clock.hour = view.hour
 		rain = view.get("rain", 0.0)
 		wet.step(1.0, rain, true)
-		open_at(view.get("stretch", place.start.stretch), vector(view.at))
+		if not open_at(view.get("stretch", place.start.stretch), vector(view.at)):
+			# A picture of another place under this name would be a lie.
+			push_error("No view %s: the stretch %s is not here. README.md says how to bring it" % [view.id, view.stretch])
+			continue
 		camera.look_at_from_position(vector(view.at), vector(view.look))
 		# The sky's light on surfaces and the shadows need a few frames after a jump in time.
 		for i in 12:

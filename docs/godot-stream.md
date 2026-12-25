@@ -21,7 +21,7 @@ tailscale serve --https=8448 off                            # the end
 PROJECT is what `node godot/build.mjs` made. On the Mac mini a copy of both stands in `~/Wanderlust-native/play`, with `serve.sh`, and runs under a `dev-server` lease until 31 December 2026.
 Copy a new build there, so that work on the next one does not change what somebody plays.
 
-It draws at 1280 by 720 with the 3D at three quarters, 28 to 30 frames a second, and 17 to 24 in the busiest street and the first seconds. The app on a MacBook looks sharper. The game starts with the
+It draws at 1280 by 720 with the 3D at three quarters, 28 to 29 frames a second at rest and 22 to 25 while driving. Until 25 December 2026 it was 23 and 17, for the place was drawn twice every other time (Atum World #55). The app on a MacBook looks sharper. The game starts with the
 first visitor and saves and ends 90 seconds after the last. While somebody plays, tests on the graphics card and the game slow each other: `pgrep -f stream-video` tells.
 
 Tried with Chrome on the Mac mini, as a desktop and as a phone that Chrome played. Not tried by us: a real phone, Safari.
