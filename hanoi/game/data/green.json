@@ -1655,19 +1655,19 @@
     "inside": 0.1
    },
    "hedge": {
-    "inside": 0.34
+    "inside": 0.2
    },
    "cover": {
-    "inside": 0.85,
-    "every": 0.5
+    "inside": 1.0,
+    "every": 0.55
    },
    "low": {
     "inside": 1.35,
     "every": 2.3
    },
    "size": [
-    0.32,
-    0.4
+    0.7,
+    0.95
    ],
    "lawn": {
     "spots": [

@@ -1,7 +1,7 @@
 #!/bin/sh
 # Everything from sources/ to a game that can be played, in about nine minutes:
 #   PYTHON=... GODOT=... [ENGINE=clone of Atum World] sh tools/all.sh
-# Python as for tools/town.sh, with opencv and scipy: tools/try.sh names the versions. Node for the streets. ENGINE is only asked for where the shared cars are missing.
+# Python as for tools/town.sh, with opencv and scipy: try.json names the versions. Node for the streets. ENGINE is only asked for where the shared cars are missing.
 # Not made here, because they lie in the repository: stand-ins for vehicles (tools/stand_ins.py), scans and plants (tools/green_scans.sh) and people (atum/tools/people/crowd.py, sources/people).
 set -eu
 cd "$(dirname "$0")/.."
@@ -30,5 +30,5 @@ step 'the round of the buses, by the new lanes'
 "$GODOT" --headless --path game --import >/dev/null 2>&1 || :
 "$GODOT" --headless --path game --script "$PWD/tools/buses.gd"
 step 'whether all of it stands on firm ground'
-"$GODOT" --headless --path game --script "$PWD/tools/green_check.gd"
+"$GODOT" --headless --path game --script "$PWD/atum/tools/play/checks/stands.gd" -- --set res://data/ground/set.json --sunk ball:0.3 --leave kerb_high
 echo "Done. $GODOT --path game"

@@ -1,6 +1,6 @@
 extends Node3D
 # Hanoi, beginning with Vinhomes Ocean Park. The town, its light and hour, somebody to walk, what every key does, and the parts in place/ that dress it.
-#   -- --capture FOLDER [IDS]   draws data/views.json (all, or those named with commas) into FOLDER and leaves. --views FILE takes another list
+#   -- --capture FOLDER [IDS]   draws data/views.json (all, or those named with commas) into FOLDER and leaves. --views FILE takes another list, --size 1920x1080 another size
 #
 # Every part in PARTS is a Node3D script in res://place with
 #   func setup(main) -> void              once, before anything is shown. main.town, main.rig, main.place are ready
@@ -322,11 +322,13 @@ func capture(folder: String, only: PackedStringArray) -> void:
 	var target := Capture.attach(get_window())
 	remove_child(camera)
 	target.add_child(camera)
+	var args := OS.get_cmdline_user_args()
+	if args.has("--size"): target.size = Vector2i(int(args[args.find("--size") + 1].get_slice("x", 0)), int(args[args.find("--size") + 1].get_slice("x", 1)))
 	camera.current = true
 	var records := {}
-	var args := OS.get_cmdline_user_args()
 	var list: String = args[args.find("--views") + 1] if args.has("--views") else "res://data/views.json"
-	for view in JSON.parse_string(FileAccess.get_file_as_string(list)):
+	var views = JSON.parse_string(FileAccess.get_file_as_string(list))
+	for view in views.views if views is Dictionary else views:
 		if only.size() and not only.has(view.id): continue
 		show_view(view)
 		# After a jump in time the sky's light takes some frames to come round. That needs no town, which takes long to draw. A car mirrors one.
@@ -358,7 +360,8 @@ func show_view(view: Dictionary) -> void:
 	grey = view.get("grey", 0.0)
 	wet.step(1.0, rain, true)
 	light()
-	if view.has("at"): camera.look_at_from_position(vector(view.at), vector(view.look))
+	# A camera solved from a photograph leans a little: `up`.
+	if view.has("at"): camera.look_at_from_position(vector(view.at), vector(view.look), vector(view.up) if view.has("up") else Vector3.UP)
 	camera.fov = view.get("fov", 62.0)
 	for part in parts.values():
 		if part.has_method("view"): part.view(view)

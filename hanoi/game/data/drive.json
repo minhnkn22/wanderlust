@@ -1,5 +1,5 @@
 {
- "about": "The showcase drive from behind the VF 7, view by view. tools/numbers.gd measures them, `--capture FOLDER --views` draws them",
+ "about": "The showcase drive from behind the VF 7, view by view. `sh tools/try.sh numbers` measures them, `sh tools/try.sh pictures` draws them",
  "views": [
   {
    "car": [

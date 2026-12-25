@@ -71,7 +71,6 @@ func setup(place) -> void:
 	var all: float = bikes.reduce(func(sum, k): return sum + k.share, 0.0)
 	standing.append_array(bikes.map(func(k): return k.merged({"share": data.parked.bikes * k.share / all}, true)))
 	_cars_there(standing, models)
-	parked.room = float(data.parked.room)
 	parked.setup(main.traffic.net, main.town.footing, int(data.seed), data.parked.share, standing)
 	if main.parts.has("finish") and main.parts.finish.finish.how: _stands = main.parts.finish.finish._things.get("scooter", [])
 	if FileAccess.file_exists("res://data/finish/company.json"): _company = JSON.parse_string(FileAccess.get_file_as_string("res://data/finish/company.json")).people
@@ -117,30 +116,12 @@ func _cars_there(kinds: Array, models: Array) -> void:
 		if not kind: kind = cars[0]
 		var spot := Vector3(row[0], 0, row[1])
 		# Those that a rule has set stood up to half a metre in the lane here and there, and no bus came past. The photographed ones stay where they are.
-		if row.size() == 3: spot = _off_the_road(spot, Basis(Vector3.UP, row[2]), Vector2(kind.width, kind.length) * 0.5)
+		if row.size() == 3: spot = Parked.make_way(main.traffic.net, main.town.footing, Transform3D(Basis(Vector3.UP, row[2]), spot), Vector2(kind.width, kind.length) * 0.5).origin
 		if not spot.is_finite(): continue
 		var y: float = main.town.footing.floor_height_at(spot)
 		_lot.append({"kind": kind, "at": Transform3D(Basis(Vector3.UP, row[2]), Vector3(spot.x, 0.0 if is_nan(y) else y, spot.z))})
 		if row.size() > 4: _lot[-1].paint = {"pigment": row[4], "metal": 0.4, "flake": 0.5}
 	main.traffic.stand(_lot.map(func(c): return {"pose": c.at, "half": Vector2(c.kind.width, c.kind.length) * 0.5}))
-
-
-# Moved back from the lanes beside it until nothing of it reaches over their edge, up to a metre. INF if it does not fit then.
-func _off_the_road(at: Vector3, turn: Basis, half: Vector2) -> Vector3:
-	var net = main.traffic.net
-	var moved := at
-	for look: Vector3 in [turn.z, -turn.z, turn.x, -turn.x]:
-		var near: Dictionary = net.nearest(moved, look)
-		if near.is_empty(): continue
-		var middle: Vector3 = net.point(near.lane, near.s)
-		var away := Vector3(moved.x - middle.x, 0, moved.z - middle.z)
-		if away.length() > 7.0 or away.length() < 0.01: continue
-		var out := away.normalized()
-		var reach := absf(out.dot(turn.x)) * half.x + absf(out.dot(turn.z)) * half.y
-		var over: float = net.lanes[near.lane].width * 0.5 + 0.15 + reach - away.length()
-		if over > 0.0: moved += out * over
-	if moved.distance_to(at) > 1.0 or moved != at and not main.town.footing.body_clear(Transform3D(turn, moved), half): return Vector3.INF
-	return moved
 
 
 # How much of its full number something has at this hour.

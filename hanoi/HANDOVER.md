@@ -1,6 +1,6 @@
 # Taking this up in a session on your own computer
 
-State of 24 December 2026, evening. Branch `claude/elegant-hamilton-imr9xt`, both here and in Atum World. [STATE.md](STATE.md) says what is measured, estimated and guessed, [the log](../DEVELOPMENT_LOG.md) how it came.
+State of 25 December 2026, on Atum World 1876ab2. Branch `claude/elegant-hamilton-imr9xt`, both here and in Atum World. [STATE.md](STATE.md) says what is measured, estimated and guessed, [the log](../DEVELOPMENT_LOG.md) how it came.
 
 ## What nobody has seen yet
 
@@ -17,7 +17,7 @@ sh tools/try.sh browser           # played here, seen in a browser elsewhere ove
 
 Look for: frames a second in each view and the slowest frames, jerks in the first minute, whether the first start hangs (then start again), whether the picture is soft (`--every-line` in README.md), leaves that flicker from afar.
 
-`pictures` was only tried up to the point where a graphics card is needed. `browser` was tried without drawing: 30 pictures a second, all black.
+`pictures` was only tried up to the point where a graphics card is needed. `browser` was tried twice: 30 pictures a second without drawing, and a few real pictures from a software renderer, which came through whole.
 
 ## What the owner said last
 
@@ -27,7 +27,15 @@ Light and vegetation are not at Malibu's level. That is right, and the reasons w
 - **Plants:** Malibu's are cut from Poly Haven's scans. Ten of the 15 kinds here wear one and the same leaf. A tool that makes plants out of free scans is being written in Atum World's `tools/planting`.
 - **Places for plants:** strips with ground cover, a low yellow-green hedge and stemless fan palms, trees of several kinds in one row, pits with poles, a high kerb.
 
-These three are unfinished and not in this branch.
+These three are unfinished and not in this branch. As far as they had come they lie on `claude/elegant-hamilton-imr9xt-unfinished`: here the places for plants, in Atum World the scanned turf, eighteen kinds of plants and the light as far as it had come. It is a copy for safety: nothing there has passed the checks as a whole.
+
+## Given back to Atum World on 25 December
+
+`tools/try.sh` with everything it does, the frame rates, the checks `water` and `stands`, room for a bus beside parked cars, and the light measurement had been written for this place. They are Atum World's now, and this place uses them from there. The commands above are the same.
+
+- After a pull `sh tools/try.sh` finds that there is something new and makes the place again, ten minutes and the packing. This was tried from the state of the evening before. Saved drives stay.
+- What is different here from other places stands in `try.json`: versions of Python packages, ports, buttons for a phone.
+- Ten gates in the old villages had stood a kerb too low. The check `stands` found them, and Atum World's finish sets them right.
 
 ## In what order to go on
 
@@ -41,5 +49,5 @@ Wanted from whoever is there: photographs of San Hô and of the tree avenue at t
 ## Rules worth knowing first
 
 - Change the engine in Atum World, never the copy in `game/addons` and `atum/`: `engine.py` refuses a copy that was changed. `python3 engine.py candidate CLONE COMMIT claude/elegant-hamilton-imr9xt` pins another state.
-- Before a push: the seven checks, `python3 atum/tools/play/check.py tests/checks.json --together 2`.
+- Before a push: the checks, `python3 atum/tools/play/check.py tests/checks.json --together 2`.
 - Photographs of others stay out of git. Their addresses are in `research/`.

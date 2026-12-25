@@ -120,7 +120,8 @@ class Green:
             for a, b, r in rule["lawn"]["spots"]: lawn |= (x - a) ** 2 + (z - b) ** 2 < r * r
             self.strip[j[~lawn], i[~lawn]] = True
             self.strip &= self.median
-            kind[self.strip] = ROW["soil"]
+            # A little over its edge too, or the stone beside it shows between kerb and hedge.
+            kind[cv2.dilate(self.strip.astype(np.uint8), np.ones((9, 9))) == 1] = ROW["soil"]
         # Before shops the ground is paved from the wall to the kerb.
         kind[plot & (self.off_shops < RULES["shops"]["metres"]) & ~self.median] = ROW["yard"]
         plot &= self.off_shops >= RULES["shops"]["metres"]
@@ -337,6 +338,13 @@ class Green:
                 a, m, b = line.interpolate(s - 0.4), line.interpolate(s), line.interpolate(s + 0.4)
                 yield m.x, m.y, -math.atan2(b.y - a.y, b.x - a.x)
 
+    def beside_walls(self, a, reach):
+        """Trees whose crown would grow into a house are smaller, as somebody cuts them, and gone where less than 0.6 of a tree would be left."""
+        i, j, _ = self.land.index(a[:, 0], a[:, 2])
+        fits = (self.off_house[j, i] + 0.15) / reach
+        a[:, 4] = np.minimum(a[:, 4], fits)
+        return a[fits > 0.6]
+
     def strips(self):
         """Strips in layers, from the road inwards: a high kerb, a low hedge on it, ground cover over all the soil, palms without a stem in the middle."""
         rule, L, y = RULES.get("strips"), self.land, self.land.plan["kerb"]
@@ -478,8 +486,14 @@ def main():
     g.strips()
     (OUT / "strips.json").write_text(json.dumps({"about": "Written by tools/green.py for tools/furniture.py: a metre of high kerb each, and street trees that stand in a pit between poles. x, z, turn.", "kerb_high": g.edges, "pits": g.pits}) + "\n")
     data, index, at = b"", {}, 0
+    # How far the crown of each tree reaches at size 1. Dice of its own, so that everything else stays where it stood.
+    crowns = {k: max(v["reach"] for v in p["variants"]) for k, p in json.loads((HERE / "game/assets/plants/planting.json").read_text())["plants"].items() if max(v["height"] for v in p["variants"]) > 3}
+    lots = np.random.default_rng(11)
     for kind, rows in sorted(g.rows.items()):
         a = np.array(rows, "<f4")
+        if kind in crowns: a = g.beside_walls(a, crowns[kind])
+        # One metre of hedge fits the next one either way round.
+        if kind.startswith("hedge"): a[:, 3] += math.pi * lots.integers(0, 2, len(a))
         # A clipped bush meets the lawn as a dome does. Set on it whole, a ball touches it in one point and seems to float.
         a[:, 1] -= a[:, 4] * RULES["sunk"].get(kind, 0.0)
         index[kind] = [at, len(a)]
