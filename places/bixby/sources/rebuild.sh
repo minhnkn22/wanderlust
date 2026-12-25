@@ -47,7 +47,7 @@ from=sources/stretches/$which
 work=build/$which
 to=game/data/stretches/$which
 mkdir -p "$work" "$to"
-for step in ${*:-heights above photo roads crossings streets houses colour bridges growth shore beside}; do
+for step in ${*:-heights above photo roads crossings streets houses colour bridges falls growth shore beside}; do
 	echo "-- $step"
 	case $step in
 		map) tool streets.fetch $from/map $(python3 -c "import json,sys; print(*next(s['box'] for s in json.load(open('game/data/road.json')) if s['id'] == sys.argv[1]))" "$which") ;;
@@ -73,6 +73,9 @@ for step in ${*:-heights above photo roads crossings streets houses colour bridg
 				mkdir -p $to/bridges
 				tool streets.bridge "$plan" $from/map $to/town $to/bridges/$name
 			done ;;
+		# Water that falls over an edge. The survey around it is fetched once. Before `growth`, which keeps plants out of it.
+		falls) [ -f $from/falls.json ] || continue
+			tool landscape.falls $from/falls.json $to/falls.json ;;
 		growth) [ -f $from/growth.json ] || continue
 			tool landscape.growth $from/growing.json $to/growth ;;
 		shore) [ -f $from/shore.json ] || continue

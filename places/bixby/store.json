@@ -26,6 +26,32 @@
    "sha256": "62bc0b19f7c4e3833328a6d19592a6a61c82ce9d44913ad4709fd86662beaf90",
    "size": 6483921
   },
+  "mcway": {
+   "bytes": 42328308,
+   "contents": "b8bea2a8953fd890176ec98b3c2b4aa5cfb06a3f4bba93d41041872a0889e8ff",
+   "file": "mcway-d70e700ffd74.tar.xz",
+   "files": 515,
+   "holds": [
+    "game/data/stretches/mcway"
+   ],
+   "leave": [
+    "houses"
+   ],
+   "sha256": "d70e700ffd74df589d072a8ef5ffe581cab56ef8df8e39b5b2e02320e24b6cae",
+   "size": 45819764
+  },
+  "mcway_map": {
+   "bytes": 467232,
+   "contents": "8a02d41123d859e3b770e7904987b8de9914eb6312e2031c2cc825e393f5b88c",
+   "file": "mcway_map-313d61bf3f54.tar.xz",
+   "files": 1,
+   "holds": [
+    "sources/stretches/mcway/map/map.osm"
+   ],
+   "leave": [],
+   "sha256": "313d61bf3f54c5b2d7c4b2f9c8f46ee9c98fa4f5d80519800086ccc507486339",
+   "size": 5917411
+  },
   "molera": {
    "bytes": 49596424,
    "contents": "74aaa6f6f8feeca2d78d4086c19b78f82e2919e6f01b0522152729b4651e8caf",

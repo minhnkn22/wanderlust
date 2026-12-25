@@ -50,10 +50,11 @@ func run() -> void:
 		var all: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/road.json")).map(func(one): return one.id)
 		check(there == all, "Not all of the road is here, only %s. The README says how the store gives the rest" % [there])
 	if OS.get_cmdline_user_args().has("saved"):
+		waterfall()
 		await goes_on(there[-1])
 		return
 	# Southwards over every line there is, and back over the first. With `far` those from the third stretch on, or all of it takes minutes.
-	# `far 0/2` and `far 1/2` share them, every second one each, so that a longer road needs more parts and not more patience.
+	# `far 0/3`, `far 1/3` and `far 2/3` share them, every third one each, so that a longer road needs more parts and not more patience.
 	var far := OS.get_cmdline_user_args().has("far")
 	var ways := [] if far else [[0, 1], [1, -1]]
 	var part := PackedStringArray(["0", "1"])
@@ -157,6 +158,22 @@ func run() -> void:
 	check(scene.road.here.id == "little_sur" and on_map(scene.walker.body).distance_to(stood) < 1.5, "A saved game goes on in %s at %s, not %s" % [scene.road.here.id, on_map(scene.walker.body), stood])
 	check(Vector2(scene.ride.car.position.x, scene.ride.car.position.z).distance_to(Vector2(kept.ride.pose.origin.x, kept.ride.pose.origin.z)) < 1.0, "And so does the car")
 	await end()
+
+
+# McWay Falls lands on its beach, is heard there and not from the road above.
+func waterfall() -> void:
+	check(scene.open_at("mcway", Vector3.ZERO), "The stretch with the waterfall is there")
+	var falls: Array = scene.road.falls()
+	check(falls.size() == 1 and falls[0].drop > 20.0 and scene.road.here.falls.size() == 1, "There are %d falls and not one" % falls.size())
+	var foot := Vector3(falls[0].path[-1][0], falls[0].path[-1][1], falls[0].path[-1][2])
+	check(absf(scene.road.height_at(foot.x, foot.z) - foot.y) < 0.5, "It ends %.1f m over the sand" % (foot.y - scene.road.height_at(foot.x, foot.z)))
+	var loud := []
+	for ear in [foot + Vector3(-15, 1.6, -6), foot + Vector3(400, 120, 0)]:
+		scene.camera.global_position = ear
+		for i in 60: scene.ears.hear(DT)
+		loud.append(scene.ears.falls.levels[0])
+	print("the fall is heard at %.0f dB(A) on the beach and at %.0f from far above" % loud)
+	check(loud[0] > 55.0 and loud[0] < 85.0 and loud[1] < 35.0, "The fall sounds as loud as %s" % [loud])
 
 
 # Whoever stopped far down the road goes on there, and nothing is built of where the game begins.

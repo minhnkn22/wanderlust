@@ -1,0 +1,84 @@
+{
+ "made": "atum-world tools/streets/crossings",
+ "about": "Over Buck Creek, 1965: number 44 0051 of the National Bridge Inventory, public domain, which gives a box of beams in 4 spans up to 27.4 m, 80 m long, 8.5 m between kerbs and 10.4 m to its edges. Place and height from the laser survey. Reckoned: beams as deep as their span asks for, the longest span over the lowest ground, columns, a pierced railing of its time",
+ "way": "way/73905510",
+ "zero": [
+  921.81,
+  1820.1
+ ],
+ "towards": [
+  892.53,
+  1762.08
+ ],
+ "ends": [
+  0,
+  65.0
+ ],
+ "half": 3.66,
+ "kerb": 4.25,
+ "deck": {
+  "edge": 5.2,
+  "slab": 0.2,
+  "beams": [
+   0,
+   6.45,
+   1.25
+  ],
+  "row": 1
+ },
+ "rail": {
+  "in": 4.86,
+  "out": 5.16,
+  "high": 0.95,
+  "foot": 0.25,
+  "cap": 0.2,
+  "pitch": 0.5,
+  "open": 0.26,
+  "posts": [
+   0.2,
+   3.14,
+   6.07,
+   9.01,
+   11.95,
+   14.88,
+   17.82,
+   20.75,
+   23.69,
+   26.63,
+   29.56,
+   32.5,
+   35.44,
+   38.37,
+   41.31,
+   44.25,
+   47.18,
+   50.12,
+   53.05,
+   55.99,
+   58.93,
+   61.86,
+   64.8
+  ]
+ },
+ "bents": [
+  27.4,
+  39.93,
+  52.46
+ ],
+ "column": {
+  "at": 2.81,
+  "along": 0.7,
+  "across": 0.9,
+  "tie": 99
+ },
+ "abutments": [
+  [
+   -3,
+   0.3
+  ],
+  [
+   64.7,
+   68.0
+  ]
+ ]
+}

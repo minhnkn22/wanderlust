@@ -1,0 +1,31 @@
+{
+ "about": "McWay Falls, for tools/landscape/falls.py. Where it leaves its bed and where it lands was read out of a laser survey of 2016 with 20 points to the square metre, and so are the heights: 26 and 1.5 m, 80 feet as the park says. Its breadth was measured on a photograph taken from in front of it in October 2016 (McWay falls 10-23 1.jpg on Wikimedia Commons, for looking at only), with the fall's own height as the measure, and so was the white ring on the sand. The flow is a guess that gives the drops the density they have on that photograph: dense half way down, half transparent at the foot. Nobody gauges McWay Creek",
+ "map": "map",
+ "town": "../../../game/data/stretches/mcway/town",
+ "points": "../../../build/mcway/falls.npz",
+ "survey": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/USGS_LPC_CA_WestCoastElNinoUTM10_2016_LAS_2017",
+ "level": 0.9,
+ "falls": [
+  {
+   "id": "mcway_falls",
+   "lip": [
+    36.1577842,
+    -121.672083
+   ],
+   "foot": [
+    36.1578157,
+    -121.6721408
+   ],
+   "wide": [
+    0.6,
+    0.6,
+    0.62,
+    0.7,
+    0.85,
+    1.05
+   ],
+   "flow": 0.05,
+   "pool": 2.3
+  }
+ ]
+}

@@ -1,4 +1,18 @@
 # Wanderlust development log
+## McWay, and water that falls · 25 December 2026
+
+Branch feat/mcway, the engine's half is feat/waterfall, its #70. The eighth stretch goes from below Partington Ridge past McWay Falls almost to Esalen: 5.2 km, three bridges (Anderson Canyon 1961, Burns Creek 1999, Buck Creek 1965), 25 houses of which a laser saw 12, 66,708 trees. [Where the place stands](places/bixby/STATE.md).
+
+- **The fall is measured, not drawn by hand.** A survey of 2016 has 20 laser points to the square metre there: the edge, the foot and 24 m between them. Its breadth was read off a photograph with that height as the ruler. The water takes the time that gravity gives it, and its flow, which nobody gauges, is chosen so that it is as dense as on the photograph.
+- **Its sound** is one CC0 recording of another fall. How loud follows from the power of the water and two published measurements. An edge in the way hides it, so one hears it on the beach and not on the road.
+- **Looking at it from three steps away** showed bushes in the water, the needles of the wood above on the sand, and rings of foam that climbed the rock. The first two are rules in the engine now, for every place with a fall or a beach.
+- **A test found what the picture did not:** on an invented cliff the water landed a metre and a half beside the foot that the survey had. It leaves its edge now as fast as takes it there.
+- **Skipped:** the tunnel below the road to the look-out, spray, a wet wall, the terrace of the house that is gone.
+
+Astra reviewed the engine's half twice and held it both times: fourteen findings, then ten in the repairs. The weightiest: faster water does not always land farther, since a ledge can catch it; water that never landed was put on the ground anyway; a stretch that was hidden could still be heard. All are repaired, each with a test, and named in the engine's changelog. McWay was rebuilt with the repaired tool: 24.5 m in 2.2 s.
+
+**Verified** on Atum World b9953f4: the engine's five test parts and its CI; Malibu's houses built by it come out byte for byte as before; 38 views are real pictures and the 34 older ones have not moved; the three tests of play. Three of the seven runs and the first two sets of pictures ran out of time while other projects had the Mac at a load of 25 to 60. All passed afterwards. The new pin also brings the engine's breaking cars and walls (#66, #67, #69), which this place does not use yet: the same run takes 58 processor seconds with them and 66 without.
+
 ## Partington, and what the map had said all along · 25 December 2026
 
 Branch feat/partington in both repositories (the engine's half is feat/plants-on-slopes, its #68). The seventh stretch goes from the gallery south of Deetjen's below Partington Ridge almost to McWay Falls: 6.2 km, Torre Canyon Bridge of 1955, 45 houses, 65,345 trees. [Where the place stands](places/bixby/STATE.md).
