@@ -795,6 +795,8 @@ Heights, roofs, walls and hedges were measured in the laser survey [CA_LosAngele
 
 `godot/regions/malibu_hillside` holds those on the other side of the highway, by the same outlines of the county and the same survey of 2023. The colours of their roofs were read off the photograph of 12 May 2022 by the [National Agriculture Imagery Program](https://naip-usdaonline.hub.arcgis.com/) of the US Department of Agriculture, public domain, tiles m_3411859_se and m_3411859_sw, fetched through Microsoft's Planetary Computer.
 
+`godot/regions/malibu_trees` holds the trees on both sides: places, heights and breadths from the same survey of 2023, their greens from the same photograph of 2022. Which kinds grow there was read off the counts of [iNaturalist](https://www.inaturalist.org), and no picture of it is used. Leaves and bark are fourteen CC0 scans from [ambientCG](https://docs.ambientcg.com/license) and [Poly Haven](https://polyhaven.com/license), listed in `godot/regions/malibu_trees/plants/CREDITS.md`.
+
 Windows, doors, finishes and the colours of walls are invented on both sides. No house in the game shows the one at its address.
 
 The plaster, boards, tiles and shingles on them are eight scans from [Poly Haven](https://polyhaven.com/license), CC0, listed with their makers in `godot/fixtures/walls/CREDITS.md`.

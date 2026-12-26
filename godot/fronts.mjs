@@ -154,7 +154,8 @@ export function sift(file, stay, plants = [], shrubs = () => false) {
       const place = new Int32Array(keep.length).fill(-1)
       let n = 0
       for (let i = 0; i < keep.length; i++) if (keep[i]) place[i] = n++
-      if (!n && !grow) return false
+      // Corners that no face uses are nothing by themselves.
+      if ((!n || (index && !index.some((i) => keep[i]))) && !grow) return false
       const bed = grow ? cards(at, grow, plants) : null
       for (const [name, i] of Object.entries(primitive.attributes)) {
         const row = model.accessors[i], values = read(i), wide = TYPES[row.type]

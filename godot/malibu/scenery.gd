@@ -28,6 +28,8 @@ var landscape
 # Kits and ground cover near the eye (flora.gd). Absent with the landscape,
 # with --no-flora and in fixtures without it; the cards then draw everywhere.
 var flora
+# The surveyed trees (trees.gd). Absent without their records.
+var trees
 # Loose sand, the tide line and what the sea left on it (coast.gd). Absent
 # with the landscape, with --no-shore and in fixtures without it; the beach
 # then draws as it did before.
@@ -85,7 +87,7 @@ uniform float seconds;
 uniform float storm;
 varying vec3 crown_normal;
 varying vec3 place;
-varying float stem;
+varying float rise;
 varying float straw;
 varying float kit;
 void vertex() {
@@ -95,7 +97,7 @@ void vertex() {
 	place = (MODEL_MATRIX * vec4(VERTEX,1.)).xyz;
 	vec2 p = place.xz;
 	float v = 1.-UV.y;
-	stem = 1.;
+	rise = 1.;
 	straw = 0.;
 	kit = 0.;
 	if(palm){
@@ -107,7 +109,7 @@ void vertex() {
 	}else{
 		COLOR.rgb *= round(1.0 / COLOR.a);
 		float h=clamp((fract(v*2.)-.008)/.984,0.,1.);
-		stem = h;
+		rise = h;
 		float gust=sin(seconds*1.36+dot(p,vec2(.24,.39)));
 		float flutter=sin(seconds*3.7+dot(p,vec2(1.14,.66)));
 		float tip=h*h*(1.+storm*2.61);
@@ -126,7 +128,10 @@ void fragment() {
 	// NEAR FADE
 	float fade = smoothstep(30.0, 149.0, length(VERTEX));
 	vec4 leaf = texture(atlas, UV, mix(-0.51, 0.14, fade));
-	ALBEDO = leaf.rgb * COLOR.rgb;
+	// Where a card covers a sliver of a pixel, what its corners bring is carried on far beyond them,
+	// and the bloom makes a green flash of one such pixel.
+	float stem = clamp(rise, 0.0, 1.0);
+	ALBEDO = leaf.rgb * clamp(COLOR.rgb, vec3(0.0), vec3(4.0));
 	if(!palm){
 		// Chaparral leaves are darker and more saturated in the sun than
 		// the plates, which were lit flat for the browser. Tips catch more
@@ -249,6 +254,12 @@ func setup():
 	if ResourceLoader.exists("res://beach_houses.gd") and not OS.get_cmdline_user_args().has("--no-fronts"):
 		beach_houses = _houses("res://data/fronts")
 		hill_houses = _houses("res://data/hillside")
+	if ResourceLoader.exists("res://trees.gd") and not OS.get_cmdline_user_args().has("--no-trees") and DisplayServer.get_name() != "headless":
+		trees = load("res://trees.gd").new()
+		add_child(trees)
+		if not trees.setup(landscape, OS.get_cmdline_user_args().has("--economy")):
+			trees.free()
+			trees = null
 	# Browser TextureLoader flips the scan rows before upload.
 	terrain.set_shader_parameter("beach",texture("coast_sand_02.webp", true))
 	terrain.set_shader_parameter("beachN",texture("coast_sand_02_n.webp", true))
@@ -510,6 +521,7 @@ func environment_sync(camera: Camera3D, light, cut := true):
 	if coast: coast.sync(camera)
 	for row in [beach_houses, hill_houses]:
 		if row: row.sync(camera.global_position, light, night, wet, cut)
+	if trees: trees.sync(camera.global_position, light, cut)
 
 func environment_settling() -> bool:
 	return (landscape != null and landscape.settling()) or (flora != null and flora.settling()) \

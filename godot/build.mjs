@@ -218,6 +218,8 @@ run('route', join(data, 'route.json'))
 run('highway', data)
 // The measured houses on the beach side, in place of the browser's blocks.
 run('fronts', data)
+// The surveyed trees, in place of the browser's.
+run('trees', data)
 run('apron', out)
 run('facade', out)
 run('architecture', out)
@@ -252,6 +254,7 @@ const notices = [
   'godot/bystanders/lookout/CREDITS.md',
   'godot/bystanders/chairs/CREDITS.md',
   ...[...fixtures, 'boulders', 'sand', 'beach_plants', 'walls'].map((kind) => `godot/fixtures/${kind}/CREDITS.md`),
+  'godot/regions/malibu_trees/plants/CREDITS.md',
   'godot/malibu/addons/anka_world/LICENSE',
   'src/assets/rocketbox/LICENSE.md',
   'node_modules/three/LICENSE',

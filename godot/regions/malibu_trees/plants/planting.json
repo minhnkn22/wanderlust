@@ -1,0 +1,365 @@
+{
+ "version": 1,
+ "far": {
+  "cell": 256,
+  "across": 2,
+  "down": 11
+ },
+ "plants": {
+  "fan_palm": {
+   "variants": [
+    {
+     "mesh": "fan_palm_0.glb.bin",
+     "far": 0,
+     "side": 15.535,
+     "height": 14.94,
+     "reach": 1.9,
+     "triangles": [
+      6672,
+      1022
+     ]
+    },
+    {
+     "mesh": "fan_palm_1.glb.bin",
+     "far": 1,
+     "side": 15.298,
+     "height": 14.71,
+     "reach": 1.9,
+     "triangles": [
+      6672,
+      1022
+     ]
+    },
+    {
+     "mesh": "fan_palm_2.glb.bin",
+     "far": 2,
+     "side": 15.151,
+     "height": 14.57,
+     "reach": 1.9,
+     "triangles": [
+      6672,
+      1022
+     ]
+    }
+   ],
+   "leaf": "fan_palm.leaf.bin",
+   "bark": "palm",
+   "bark_tone": [
+    0.44,
+    0.39,
+    0.33
+   ],
+   "form": "palm",
+   "bark_scan": [
+    "palm.bark.bin",
+    1.0
+   ]
+  },
+  "date_palm": {
+   "variants": [
+    {
+     "mesh": "date_palm_0.glb.bin",
+     "far": 3,
+     "side": 12.469,
+     "height": 11.99,
+     "reach": 4.2,
+     "triangles": [
+      23476,
+      1258
+     ]
+    },
+    {
+     "mesh": "date_palm_1.glb.bin",
+     "far": 4,
+     "side": 12.372,
+     "height": 11.9,
+     "reach": 4.2,
+     "triangles": [
+      23476,
+      1258
+     ]
+    }
+   ],
+   "leaf": "date_palm.leaf.bin",
+   "bark": "palm",
+   "bark_tone": [
+    0.38,
+    0.33,
+    0.27
+   ],
+   "form": "palm",
+   "bark_scan": [
+    "palm.bark.bin",
+    1.0
+   ]
+  },
+  "blue_gum": {
+   "variants": [
+    {
+     "mesh": "blue_gum_0.glb.bin",
+     "far": 5,
+     "side": 20.8,
+     "height": 20.0,
+     "reach": 5.6,
+     "triangles": [
+      5544,
+      412
+     ]
+    },
+    {
+     "mesh": "blue_gum_1.glb.bin",
+     "far": 6,
+     "side": 20.8,
+     "height": 20.0,
+     "reach": 5.6,
+     "triangles": [
+      5528,
+      412
+     ]
+    },
+    {
+     "mesh": "blue_gum_2.glb.bin",
+     "far": 7,
+     "side": 20.8,
+     "height": 20.0,
+     "reach": 5.6,
+     "triangles": [
+      5532,
+      412
+     ]
+    }
+   ],
+   "leaf": "blue_gum.leaf.bin",
+   "bark": "blue_gum",
+   "bark_tone": [
+    0.6,
+    0.54,
+    0.45
+   ],
+   "form": "tree",
+   "bark_scan": [
+    "blue_gum.bark.bin",
+    1.6
+   ]
+  },
+  "pine": {
+   "variants": [
+    {
+     "mesh": "pine_0.glb.bin",
+     "far": 8,
+     "side": 12.48,
+     "height": 12.0,
+     "reach": 4.2,
+     "triangles": [
+      5256,
+      412
+     ]
+    },
+    {
+     "mesh": "pine_1.glb.bin",
+     "far": 9,
+     "side": 12.48,
+     "height": 12.0,
+     "reach": 4.2,
+     "triangles": [
+      5224,
+      410
+     ]
+    },
+    {
+     "mesh": "pine_2.glb.bin",
+     "far": 10,
+     "side": 12.48,
+     "height": 12.0,
+     "reach": 4.2,
+     "triangles": [
+      5252,
+      412
+     ]
+    }
+   ],
+   "leaf": "pine.leaf.bin",
+   "bark": "pine",
+   "bark_tone": [
+    0.45,
+    0.37,
+    0.3
+   ],
+   "form": "tree",
+   "bark_scan": [
+    "pine.bark.bin",
+    1.2
+   ]
+  },
+  "sycamore": {
+   "variants": [
+    {
+     "mesh": "sycamore_0.glb.bin",
+     "far": 11,
+     "side": 11.44,
+     "height": 11.0,
+     "reach": 5.0,
+     "triangles": [
+      4724,
+      376
+     ]
+    },
+    {
+     "mesh": "sycamore_1.glb.bin",
+     "far": 12,
+     "side": 11.44,
+     "height": 11.0,
+     "reach": 5.0,
+     "triangles": [
+      4744,
+      376
+     ]
+    }
+   ],
+   "leaf": "sycamore.leaf.bin",
+   "bark": "sycamore",
+   "bark_tone": [
+    0.66,
+    0.62,
+    0.53
+   ],
+   "form": "tree",
+   "bark_scan": [
+    "sycamore.bark.bin",
+    1.2
+   ]
+  },
+  "live_oak": {
+   "variants": [
+    {
+     "mesh": "live_oak_0.glb.bin",
+     "far": 13,
+     "side": 7.904,
+     "height": 7.0,
+     "reach": 3.8,
+     "triangles": [
+      5500,
+      454
+     ]
+    },
+    {
+     "mesh": "live_oak_1.glb.bin",
+     "far": 14,
+     "side": 7.904,
+     "height": 7.0,
+     "reach": 3.8,
+     "triangles": [
+      5480,
+      452
+     ]
+    },
+    {
+     "mesh": "live_oak_2.glb.bin",
+     "far": 15,
+     "side": 7.904,
+     "height": 7.0,
+     "reach": 3.8,
+     "triangles": [
+      5500,
+      454
+     ]
+    }
+   ],
+   "leaf": "live_oak.leaf.bin",
+   "bark": "oak",
+   "bark_tone": [
+    0.4,
+    0.36,
+    0.31
+   ],
+   "form": "tree",
+   "bark_scan": [
+    "oak.bark.bin",
+    1.8
+   ]
+  },
+  "laurel_sumac": {
+   "variants": [
+    {
+     "mesh": "laurel_sumac_0.glb.bin",
+     "far": 16,
+     "side": 4.784,
+     "height": 3.6,
+     "reach": 2.3,
+     "triangles": [
+      1720,
+      144
+     ]
+    },
+    {
+     "mesh": "laurel_sumac_1.glb.bin",
+     "far": 17,
+     "side": 4.784,
+     "height": 3.6,
+     "reach": 2.3,
+     "triangles": [
+      1720,
+      144
+     ]
+    },
+    {
+     "mesh": "laurel_sumac_2.glb.bin",
+     "far": 18,
+     "side": 4.784,
+     "height": 3.6,
+     "reach": 2.3,
+     "triangles": [
+      1720,
+      144
+     ]
+    }
+   ],
+   "leaf": "laurel_sumac.leaf.bin",
+   "bark": "bark",
+   "bark_tone": [
+    0.38,
+    0.32,
+    0.27
+   ],
+   "form": "bush"
+  },
+  "cypress": {
+   "variants": [
+    {
+     "mesh": "cypress_0.glb.bin",
+     "far": 19,
+     "side": 8.32,
+     "height": 8.0,
+     "reach": 0.95,
+     "triangles": [
+      16016,
+      1474
+     ]
+    },
+    {
+     "mesh": "cypress_1.glb.bin",
+     "far": 20,
+     "side": 8.32,
+     "height": 8.0,
+     "reach": 0.95,
+     "triangles": [
+      16024,
+      1474
+     ]
+    }
+   ],
+   "leaf": "cypress.leaf.bin",
+   "bark": "cypress",
+   "bark_tone": [
+    0.45,
+    0.4,
+    0.34
+   ],
+   "form": "tree",
+   "bark_scan": [
+    "cypress.bark.bin",
+    1.0
+   ]
+  }
+ }
+}

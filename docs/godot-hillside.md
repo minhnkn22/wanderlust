@@ -66,7 +66,6 @@ less is about 1 ms here, so it is safe to say only that nothing got slower. Mesh
 ## Known gaps
 
 - No sign over any shop, and no yard before one: the ground there is that of the hill. The real ones have car parks.
-- Trees are still the browser's, and not where the real ones are. The same laser saw those.
 - Windows of the measured houses do not throw light on the street, on either side of it. Those of the browser's did.
 - One round house has a flat roof. The pinned addon knows no cone yet.
 - Fronts of houses that people know by sight are not theirs. They need photographs that may be used.

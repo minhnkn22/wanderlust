@@ -5,9 +5,11 @@ extends RefCounted
 ##   growth.open("res://data/growth.json", land)      # anything with height_at(x, z). It is asked on other threads: landscape/land.gd lends the heights alone, which outlast it
 ##   scrub.take(growth, "scrub", growth.low)
 ##   trees.take(growth, "trees", growth.tall)
+##   ferns.take(growth, "under", growth.shaded)      # what grows below the trees, if the plan asked for it
 
 var tall: Array = []
 var low: Array = []
+var shaded: Array = []
 var count := 0
 ## The file beside it that tells what the ground is like under trees, for landscape/ground.gd, or "".
 var below := ""
@@ -19,17 +21,22 @@ var _rows := 0
 var _high := PackedByteArray()
 var _tone := PackedByteArray()
 var _trees := PackedFloat32Array()
+var _cover := PackedByteArray()
+var _cover_high := Vector2(0.4, 0.9)
 var _blocks := {}
 
 # Metres to a side of the squares by which trees are found.
+const Underfoot := preload("../underfoot.gd")
 const BLOCK := 64.0
 const TREE := 6
+# Metres of climb on a metre. Along a steeper face leaves would be drawn out like threads.
+const STEEPEST := 1.8
 
 
 func open(path: String, ground: Object) -> bool:
 	var sheet = JSON.parse_string(FileAccess.get_file_as_string(path))
-	if not sheet is Dictionary or sheet.get("version") != 1.0:
-		push_error("No growth of version 1 in " + path)
+	if not sheet is Dictionary or sheet.get("version") not in [1.0, 2.0]:
+		push_error("No growth of version 1 or 2 in " + path)
 		return false
 	var data := FileAccess.get_file_as_bytes(path.get_base_dir().path_join(sheet.file)).decompress(int(sheet.bytes), FileAccess.COMPRESSION_DEFLATE)
 	_columns = int(sheet.columns)
@@ -37,16 +44,22 @@ func open(path: String, ground: Object) -> bool:
 	var cells := _columns * _rows
 	var half := (_columns / 2) * (_rows / 2) * 4
 	count = int(sheet.trees)
-	if data.size() != cells + half + count * TREE * 4:
+	var trees_end := cells + half + count * TREE * 4
+	shaded = sheet.get("under", [])
+	if data.size() != trees_end + (half / 4 if shaded else 0):
 		push_error("%s is not what %s says" % [sheet.file, path])
 		return false
-	var lent = ground.get("heights")
-	_ground = lent if lent is Object and lent.has_method("height_at") else ground
+	_ground = Underfoot.grid(ground)
 	_at = Vector2(sheet.at[0], sheet.at[1])
 	_step = sheet.step
 	_high = data.slice(0, cells)
 	_tone = data.slice(cells, cells + half)
-	_trees = data.slice(cells + half).to_float32_array()
+	_trees = data.slice(cells + half, trees_end).to_float32_array()
+	_cover = data.slice(trees_end)
+	if sheet.has("under_high"): _cover_high = Vector2(sheet.under_high[0], sheet.under_high[1])
+	# Version 1 has crowns as broad as they are counted from above. Since 2 the tool makes them ready, so that what it keeps out of the lanes stays out.
+	if sheet.version == 1.0:
+		for i in range(0, _trees.size(), TREE): _trees[i + 3] = maxf(_trees[i + 3] * 1.15, _trees[i + 2] * 0.22)
 	tall = sheet.kinds
 	low = sheet.scrub
 	below = sheet.get("floor", "")
@@ -60,6 +73,14 @@ func open(path: String, ground: Object) -> bool:
 
 ## The ground that the survey covers, to the outer edges of its cells.
 func ground() -> Rect2: return Rect2(_at - Vector2.ONE * _step * 0.5, Vector2(_columns, _rows) * _step)
+
+
+## From the first tree to the last, whether or not there is any scrub.
+func span() -> Rect2:
+	if _blocks.is_empty(): return Rect2()
+	var out := Rect2(Vector2(_blocks.keys()[0]) * BLOCK, Vector2.ONE * BLOCK)
+	for key: Vector2i in _blocks: out = out.merge(Rect2(Vector2(key) * BLOCK, Vector2.ONE * BLOCK))
+	return out
 
 
 ## How high the scrub stands there, in metres.
@@ -80,7 +101,7 @@ func trees(part: Rect2) -> PackedFloat32Array:
 				if not part.has_point(Vector2(x, z)): continue
 				# On a slope the foot stands a little in the ground.
 				var y: float = _ground.height_at(x, z)
-				out.append_array([_trees[i + 4], x, y - 0.02 * _trees[i + 2] - 0.1, z, fposmod(x * 1.7 + z * 2.3, TAU), _trees[i + 2], maxf(_trees[i + 3] * 1.15, _trees[i + 2] * 0.22), _trees[i + 5]])
+				out.append_array([_trees[i + 4], x, y - 0.02 * _trees[i + 2] - 0.1, z, fposmod(x * 1.7 + z * 2.3, TAU), _trees[i + 2], _trees[i + 3], _trees[i + 5]])
 	return out
 
 
@@ -106,13 +127,61 @@ func scrub(part: Rect2) -> PackedFloat32Array:
 			var kind := 1.0 if low.size() > 1 and c * 255.0 < _tone[t + 3] else 0.0
 			high *= 0.8 + 0.45 * fposmod(a * 7.0 + b, 1.0)
 			var wide := maxf(high * 1.5, 2.1) * (0.85 + 0.4 * fposmod(b * 5.0 + c, 1.0))
-			# On a slope its lower side still touches the ground.
+			# On a slope it lies along the ground: slopes().
 			var y: float = _ground.height_at(x, z)
-			var east: float = _ground.height_at(x + 0.5, z)
-			var south: float = _ground.height_at(x, z + 0.5)
-			var rise := minf(Vector2(east - y, south - y).length() * 2.0, 1.4)
-			out.append_array([kind, x, y - 0.12 * high - 0.05 - 0.3 * wide * rise, z, c * TAU, high + 0.15 * wide * rise, wide,
+			out.append_array([kind, x, y - 0.12 * high - 0.05, z, c * TAU, high, wide,
 				_tone[t] * 65536.0 + _tone[t + 1] * 256.0 + _tone[t + 2]])
+	return out
+
+
+## Ferns and their like below the trees, up to one on a square metre. They keep their own green, since a photograph has only the crowns above them.
+func under(part: Rect2) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	if _cover.is_empty(): return out
+	var wide := 2.0 * _step
+	var half := _columns / 2
+	# So many to a side of a cell.
+	var many := maxi(roundi(wide), 1)
+	var from := _at - Vector2.ONE * _step * 0.5
+	var low_ := Vector2i(((part.position - from) / wide).floor()).max(Vector2i.ZERO)
+	var high_ := Vector2i(((part.end - from) / wide).ceil()).min(Vector2i(half, _rows / 2))
+	for j in range(low_.y, high_.y):
+		for i in range(low_.x, high_.x):
+			var cover := _cover[j * half + i]
+			if cover == 0: continue
+			for k in many * many:
+				var dice := hash(Vector3i(i, j, k))
+				if (dice & 255) >= cover: continue
+				var a := ((dice >> 8) & 255) / 255.0
+				var b := ((dice >> 16) & 255) / 255.0
+				var c := ((dice >> 24) & 255) / 255.0
+				var x := from.x + (i + (k % many + 0.05 + 0.9 * a) / many) * wide
+				var z := from.y + (j + (k / many + 0.05 + 0.9 * b) / many) * wide
+				if not part.has_point(Vector2(x, z)): continue
+				# In the middle of a drift they stand higher than at its edge.
+				var high := lerpf(_cover_high.x, _cover_high.y, c * (0.5 + 0.5 * cover / 255.0))
+				var y: float = _ground.height_at(x, z)
+				# As broad as they are made.
+				out.append_array([float((dice >> 8) % shaded.size()), x, y - 0.04 * high, z, fposmod(a * 5.0 + b * 3.0, 1.0) * TAU, high, 0.0, -1.0])
+	return out
+
+
+## How the ground climbs under each of those rows, a metre to the east and a metre to the south, over the breadth of the plant. Nothing for trees, which stand upright.
+func slopes(what: StringName, rows: PackedFloat32Array) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	if what == &"trees": return out
+	out.resize(rows.size() / 4)
+	for i in range(0, rows.size(), 8):
+		var x := rows[i + 1]
+		var z := rows[i + 3]
+		var half := maxf(0.4 * maxf(rows[i + 5], rows[i + 6]), 0.25)
+		var east: float = _ground.height_at(x + half, z)
+		var west: float = _ground.height_at(x - half, z)
+		var south: float = _ground.height_at(x, z + half)
+		var north: float = _ground.height_at(x, z - half)
+		var climb := Vector2(east - west, south - north).limit_length(STEEPEST * 2.0 * half) / (2.0 * half)
+		out[i / 4] = climb.x
+		out[i / 4 + 1] = climb.y
 	return out
 
 
