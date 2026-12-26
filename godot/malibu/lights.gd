@@ -16,6 +16,7 @@ const BLINKS := 25.0
 const REACH := 1.25
 # Drivers brake like this for a light that they have seen in time, metres a second squared, and harder if it has just changed.
 const BRAKES := 2.4
+const FASTEST := 36.0
 var data := {}
 var crossings: Array = []
 var clocks := {}
@@ -103,6 +104,8 @@ func cap(a: Dictionary, wet: float) -> float:
 	a.erase("stops")
 	for row in crossings:
 		var gap: float = (row.stops[0 if a.dir > 0 else 1] - a.s) * a.dir - NOSE
+		# Amber is as long as somebody needs at the posted speed. From more than twice that nobody could heed it, so the assisted driver comes no faster, whatever the player asks for.
+		if a.get("player", false) and gap > 0.0 and gap < 1500.0 and lamp(row.id) == "green": out = minf(out, sqrt(FASTEST * FASTEST + 2.0 * brakes * maxf(gap - 260.0, 0.0)))
 		if gap > sight or gap < -40.0: continue
 		if folk and gap < SIGHT: out = minf(out, _for_people(a, row))
 		var did: bool = stopped == row.id
@@ -135,19 +138,16 @@ func queues(g) -> bool:
 	return g.flow.actors.any(func(a): return a.has("stops") and a.dir == g.direction and (a.s - g.station) * a.dir > 0.0 and (a.s - g.station) * a.dir < 60.0)
 
 
-# Every car near a crossing as crossers.gd wants it: how far from the kerb on the hill's side, how far its nose is from the stripes, how fast. The player's may stand at any angle.
+# Every car near a crossing as crossers.gd wants it: how far from the kerb on the hill's side, how fast, and where it is.
 func cars(g, id: String) -> Array:
 	var row: Dictionary = crossings[crossings.find_custom(func(one): return one.id == id)]
 	var from: float = row.sides[0][1]
 	var out := []
 	for a in g.flow.actors:
-		if g.flow.density > 0 and g.traffic[a.slot].visible and absf(row.s - a.s) < NEAR:
-			out.append([from - a.lane, (row.s - a.s) * a.dir - NOSE, a.v])
+		var body = g.traffic[a.slot]
+		if g.flow.density > 0 and body.visible and absf(row.s - a.s) < NEAR: out.append([from - a.lane, 0.0, a.v, body.transform, HALF])
 	if absf(row.s - g.station) < NEAR:
-		var here: Transform3D = g.road.frame(g.station)
-		var turn: float = g.car.rotation.y - here.basis.get_euler().y
-		var dir := 1.0 if cos(turn) >= 0.0 else -1.0
-		if g.speed < 0.0: dir = -dir
-		var half := Vector2(absf(cos(turn)) * HALF.x + absf(sin(turn)) * HALF.y, absf(cos(turn)) * HALF.y + absf(sin(turn)) * HALF.x)
-		out.append([from - (g.car.position * here).x, (row.s - g.station) * dir - half.y, absf(g.speed * cos(turn)), half.x, half.y * 2.0])
+		var at: Transform3D = g.car.transform
+		if g.speed < 0.0: at.basis = at.basis.rotated(Vector3.UP, PI)
+		out.append([from - (at.origin * g.road.frame(g.station)).x, 0.0, absf(g.speed), at, HALF])
 	return out

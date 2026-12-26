@@ -37,7 +37,9 @@ a second. The road has green until somebody presses.
   person would use, softer in the wet.
 - **The car that drives itself** does the same. It drives 45 now. The keys - and = change that as
   before. Trips saved with the old 85 come back with 45; any other
-  choice is kept.
+  choice is kept. Asked for more than 80, it comes to a light at 80 all the
+  same, for from more nobody could heed an amber made for 45. Who drives by
+  hand at 125 and hands over right before a light can still be carried over it.
 - **On foot**, E at a mast presses the button. The walk sign and its count down
   follow.
 - **People** come along the pavement, press, wait, look and cross, by day one
@@ -78,6 +80,6 @@ already. A third game with traffic of its own would be the reason to move it.
 
 `godot/tests/lights.gd`: masts stand behind the kerb with their arms over the road, both
 buttons of each crossing can be reached, cars stop before the line and go on, nobody is over it at red from any distance, dry or wet, at 45 or 85, the assisted car does not take waiting for being stuck, a button is reached and pressed on
-foot, an old trip loads, people cross at "walk" only, past masts, a parked car, a car that sets off from beyond the line and a player who stands there. `post_contact` runs into
+foot, an old trip loads, people cross at "walk" only, past masts, a parked car, a car that sets off from beyond the line or is pushed from behind, and a player who stands there. `post_contact` runs into
 every post, `traffic` passes and turns at 45 and at 85 mph, `yards` walks past
 the masts. [Pictures and costs](../records/runs/engines/signals/README.md).

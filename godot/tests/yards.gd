@@ -90,7 +90,7 @@ func _poles():
 		check(road.blocked(pole, 0.245, s), "one walks through the pole at %.0f" % s)
 		check(not road.blocked(at(s + 1.0, 15.19), 0.245, s) and not road.blocked(at(s, 14.4), 0.245, s), "but past it at %.0f" % s)
 	# Somebody whose trip was saved where there is a lamp now walks out of it, and does not get further in.
-	var post: Dictionary = g.route.posts.filter(func(p): return p.offset > 13.0)[0]
+	var post: Dictionary = g.route.posts.filter(func(p): return p.offset > 13.0 and p.offset < 14.0)[0]
 	var lamp := at(post.station, post.offset)
 	check(road.blocked(lamp, 0.245, post.station) and road.blocked(at(post.station, post.offset - 0.2), 0.245, post.station, false, at(post.station, post.offset - 0.3)), "the lamp holds")
 	for out in [-0.25, 0.25]: check(not road.blocked(at(post.station, post.offset + out), 0.245, post.station, false, at(post.station, post.offset + out * 0.5)), "who stands in a lamp gets out of it, %.2f" % out)

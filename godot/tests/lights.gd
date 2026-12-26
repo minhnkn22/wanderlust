@@ -187,6 +187,31 @@ func _reds():
 								break
 							before = past
 						if before < 0.0: stood += 1
+	# Asked for far more than that, it comes to a light at a pace from which it can still stop.
+	for wet in [0.0, 1.0]:
+		for mph in [90.0, 110.0, 155.0]:
+			for from in range(60, 261, 40):
+				g.preset(3)
+				g.rain = wet
+				g.flow.density = 0
+				g.flow.place(g)
+				g.cruise_mph = mph
+				g.station = crossing.stops[0] - 700.0
+				g.car.transform = road.pose(g.station, g.route.mainLane)
+				g.heading = g.car.rotation.y
+				g.driving = true
+				g.assist = false
+				g.destination = "pier"
+				g.pilot()
+				g.rejoining = false
+				g.speed = 40.0
+				for row in g.lights.clocks: g.lights.clocks[row].restore(["green", 20.0, false])
+				for i in 60 * 60:
+					g.step(DT)
+					var gap: float = crossing.stops[0] - g.station - 2.4
+					if gap < from and clock.now == "green": clock.call_()
+					if gap < 0.0 and clock.lamp() == "red": ran.append("%d mph wet %.0f at %d m, %.1f m/s" % [mph, wet, from, g.speed])
+					if gap < 0.0 or g.speed < 0.05: break
 	check(ran.is_empty() and stood > 60, "over the line at red: %s, %d stood" % [ran, stood])
 	g.rain = 0.0
 	g.cruise_mph = 45.0
@@ -326,9 +351,14 @@ func _walker(folk, eye: Camera3D, id: String, lane: float, after: float) -> Dict
 	place.awake = true
 	place.next = 1e9
 	folk.others = PackedVector3Array()
-	for i in 50:
-		if folk.people.is_empty(): folk._come(place, eye, true)
-		elif folk.people[0].side != 0 or folk.people[0].lane != lane: folk.clear()
+	var fits := func(who): return who.side == 0 and who.lane == lane
+	for i in 200:
+		if folk.people.any(fits): break
+		if folk.people.size() > 2: folk.clear()
+		folk._come(place, eye, true)
+	for other in folk.people: if not fits.call(other): folk._away(other)
+	folk.people.assign(folk.people.filter(fits))
+	place.awake = true
 	var one: Dictionary = folk.people[0]
 	for i in 60 * 60: if one.doing == "come": folk._live(one, DT, eye)
 	g.lights.clocks[id].restore(["walk", 0.0, false])
@@ -412,5 +442,39 @@ func _in_the_way(folk, eye: Camera3D):
 		_both(folk, eye)
 		near = minf(near, Vector2(one.body.at().x - at.x, one.body.at().z - at.z).length())
 	check(near > 0.45 and folk.on(id).is_empty() and one.side == 0, "%.2f m from the player, %s" % [near, one.doing])
+	# The same just before the kerb over there. They do not turn to and fro in the road and keep everybody at red.
+	for seed in 4:
+		away.call()
+		folk._dice.seed = seed
+		one = _walker(folk, eye, id, 0.0, 1.0)
+		folk.others = PackedVector3Array([folk._places[id].sides[1].wait - folk._over(folk._places[id], 0) * 0.3])
+		for i in 60 * 45: _both(folk, eye)
+		check(folk.on(id).is_empty(), "still on the road, and the player stands at the kerb")
 	folk.others = PackedVector3Array()
+	# The crossing at 16164 lies aslant. Whoever goes there walks into no car that stands on it, wherever.
+	var aslant: Dictionary = g.lights.crossings[1]
+	for lane in [0.0, -0.8]:
+		for off in [-6.0, -4.16, -2.0, 0.0, 2.5, 5.0]:
+			for u in [11.15, 3.8, -7.3]:
+				away.call()
+				one = _walker(folk, eye, aslant.id, lane, 0.0)
+				g.station = aslant.s + off
+				g.car.transform = road.pose(g.station, u)
+				for i in 60 * 24:
+					_both(folk, eye)
+					check(not folk.under(g.car.transform, Vector2(0.85, 2.2)), "in the player's car at %.1f, %.1f" % [off, u])
+	# A car that stands before somebody and is run into from behind is not pushed through them.
+	away.call()
+	one = _walker(folk, eye, id, 0.0, 6.0)
+	one.body.halt()
+	var by: Vector3 = one.body.at() * road.frame(crossing.s)
+	var stands: Dictionary = g.flow.actors[0]
+	stands.merge({"s": crossing.s - by.z - 2.7, "v": 0.0, "dir": 1, "lane": by.x, "goal": by.x}, true)
+	g.traffic[0].visible = true
+	g.traffic[0].transform = g.flow.pose(g, stands)
+	var rear: Transform3D = g.traffic[0].transform.translated_local(Vector3(0, 0, 4.6))
+	g.flow.shove(g, 0, rear, -rear.basis.z, 14.0)
+	for i in 60 * 5:
+		check(not folk.under(g.traffic[0].transform, Vector2(0.95, 2.35)), "pushed into somebody")
+		g.flow.update(g, DT)
 	folk.clear()

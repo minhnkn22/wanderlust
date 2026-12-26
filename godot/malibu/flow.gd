@@ -94,7 +94,7 @@ func shove(g, slot: int, car: Transform3D, way: Vector3, pace: float, blow := {}
 	if depth == 0: by = car
 	var room := Contact.push_aside(car, way, pace, body.transform, HALF, func(p):
 		return (g.road.body_clear(p, a.s, body.transform) and (depth == 0 or not overlaps(p, by))
-			and not (g.pedestrian and contains(p, g.contact))))
+			and not (g.pedestrian and contains(p, g.contact)) and not g.lights.hits(p, body.transform)))
 	if room.is_empty(): return false
 	for other in actors.size():
 		if other == slot or not g.traffic[other].visible or not overlaps(room.pose, g.traffic[other].transform): continue
