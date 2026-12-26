@@ -604,5 +604,65 @@
    82.84,
    1151.6
   ]
+ },
+ {
+  "id": "big_creek_bridge",
+  "stretch": "big_creek",
+  "hour": 14,
+  "at": [
+   511.4,
+   22,
+   1512.9
+  ],
+  "look": [
+   531.1,
+   18,
+   1361.7
+  ]
+ },
+ {
+  "id": "big_creek_under",
+  "stretch": "big_creek",
+  "hour": 14,
+  "at": [
+   552.0,
+   14.2,
+   1385.1
+  ],
+  "look": [
+   520.5,
+   16,
+   1352.1
+  ]
+ },
+ {
+  "id": "big_creek_deck",
+  "stretch": "big_creek",
+  "hour": 10,
+  "at": [
+   638.0,
+   29.3,
+   1395.1
+  ],
+  "look": [
+   557.1,
+   30,
+   1368.9
+  ]
+ },
+ {
+  "id": "big_creek_farm",
+  "stretch": "big_creek",
+  "hour": 13,
+  "at": [
+   869.27,
+   195.05,
+   1118.3
+  ],
+  "look": [
+   860.23,
+   194.62,
+   1101.24
+  ]
  }
 ]

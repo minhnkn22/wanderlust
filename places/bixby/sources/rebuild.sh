@@ -57,7 +57,11 @@ for step in ${*:-heights above photo roads streets houses colour bridges falls g
 			for plan in $from/aerial_fine*.json; do tool measuring.aerial "$plan" "$work/$(basename "$plan" .json).png"; done
 			wait $! ;;
 		above) [ -f $from/growth.json ] || continue
-			tool measuring.ground $from/growth.json $work/growth.npz ;;
+			tool measuring.ground $from/growth.json $work/growth.npz
+			# Its own ground is smoothed: crags would bear trees.
+			[ -f $from/tops.json ] || continue
+			tool measuring.ground $from/tops.json $work/tops.npz
+			tool landscape.crags $work/growth.npz $work/tops.npz $from/map ;;
 		# `roads` writes the corrections anew, and with them goes where bridges leave the ground alone. So the crossings follow it at once.
 		roads) tool streets.straighten $from/roads.json $from/map/changes.json
 			[ ! -f $from/crossings.json ] || tool streets.crossings $from/crossings.json $from ;;
