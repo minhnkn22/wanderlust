@@ -14,12 +14,11 @@ Everything was read off NOAA's aerial photograph of 2010 (the same as for the
 | File in `godot/regions/malibu_highway/` | What it holds | How it was got |
 | --- | --- | --- |
 | `road.json` | kerbs, lines and lanes, metres from the middle | measured from the painted lines, half a pixel is about 0.08 m |
-| `markings.json` | every line, turning bay, stop line, crossing and arrow | traced on the straightened photograph |
+| `markings.json` | every line, turning bay, stop line, crossing, arrow and word | traced on the straightened photograph, again in December on [a finer one of 2025](godot-road-surface.md) |
 | `plan.json` | where to look for parked cars, what was corrected by eye | the finder's list, checked car by car |
-| `parked.json` | 361 parked cars: place, length, colour. 341 are in the game | found by the tool, corrected with `plan.json` |
+| `parked.json` | 361 parked cars: place, length, colour. 339 are in the game, for two would stand on crossings | found by the tool, corrected with `plan.json` |
 | `models.json` | which of our six car models stands for which length | our choice |
 
-Words painted on the road are left out: they cannot be read in the photograph.
 The kinds of car are ours; the photograph only tells length and colour. Four
 places have no parked cars although the photograph shows some, because one
 stops there in the game: `own` in `road.json` lists them.
@@ -91,7 +90,7 @@ using, gets in and drives off.
 
 - Red kerbs are the browser game's invention. Where the photograph has a car they
   are plain now, the others stayed red without a source.
-- The words on the road, the driveways and the garage fronts on the sea side.
+- The driveways and the garage fronts on the sea side.
 - The road narrows past Surfrider Beach in reality. Here it does not.
 - The houses stand where they stood, so the strip before some of them is narrow.
 - The road is flat across. The real one falls some 0.2 m from its middle to the

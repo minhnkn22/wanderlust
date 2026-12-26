@@ -804,3 +804,5 @@ Heights, roofs, walls and hedges were measured in the laser survey [CA_LosAngele
 Windows, doors, finishes and the colours of walls are invented on both sides. No house in the game shows the one at its address.
 
 The plaster, boards, tiles and shingles on them are eight scans from [Poly Haven](https://polyhaven.com/license), CC0, listed with their makers in `godot/fixtures/walls/CREDITS.md`.
+
+The surface of the native game's highway and its painted words and lines, in `godot/regions/malibu_road` and `godot/regions/malibu_highway/markings.json`, were read off the [emergency response imagery](https://storms.ngs.noaa.gov/) that NOAA's National Geodetic Survey took on 28 January 2025 after the Palisades fire, public domain, eight sheets of [2025_California_Fires/20250128a_RGB](https://registry.opendata.aws/noaa-eri/). Kept here is a grey sheet of how light the asphalt is, without cars, people, paint or anything beside the road. The stones are [Asphalt Floor](https://polyhaven.com/a/asphalt_floor) by eye-candy.xyz, published by Poly Haven, CC0. See [the notes](docs/godot-road-surface.md).

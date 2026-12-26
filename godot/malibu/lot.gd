@@ -12,8 +12,8 @@ const LAMP := 60.0
 # A winter morning takes fewer than a summer noon. The photographs show 20, 21 and 37 of its 86 stalls taken.
 var full := 0.34
 var dice := 11
-# Shares of light against the car park's own asphalt, off the photographs: pavement 1.42, concrete 1.25, road 0.6. The asphalt itself is set by eye beside the game's road.
-const ASPHALT := Color(0.135, 0.129, 0.118)
+# Shares of light against the car park's own asphalt, off the photographs: pavement 1.42, concrete 1.25. The asphalt itself is 1.45 times as light as the lanes beside it (pavement.gdshader) in the photograph of January 2025, which makes the road 0.69 of it.
+const ASPHALT := Color(0.167, 0.164, 0.156)
 var data := "res://data/lot.json"
 # -1 towards the sea, 1 towards the hill.
 var side := -1.0
@@ -29,7 +29,7 @@ var _rain := -1.0
 
 
 func setup(scenery, traffic: Array, plates: Dictionary) -> void:
-	var tar := {"grain": scenery.texture("asphalt.webp"), "metres": 1.9}
+	var tar := {"grain": scenery.texture("asphalt_floor.webp"), "metres": 2.35}
 	var slab := {"grain": scenery.texture("brushed_concrete_diff.webp"), "metres": 1.6}
 	var shade := func(times: float) -> Color: return Color(ASPHALT.r * times, ASPHALT.g * times, ASPHALT.b * times).linear_to_srgb()
 	finishes = _finishes(tar, slab, shade)
@@ -48,7 +48,7 @@ func setup(scenery, traffic: Array, plates: Dictionary) -> void:
 func _finishes(tar: Dictionary, slab: Dictionary, shade: Callable) -> Dictionary:
 	return {
 		"asphalt": {"colour": shade.call(1.0), "scan": tar, "strength": 0.8},
-		"road": {"colour": shade.call(0.6), "scan": tar},
+		"road": {"colour": shade.call(0.69), "scan": tar},
 		"concrete": {"colour": shade.call(1.25), "scan": slab, "strength": 0.6, "joints": Vector2(4.5, 0)},
 		"paving": {"colour": shade.call(1.42), "scan": slab, "strength": 0.6, "joints": Vector2(1.5, 0)},
 		"kerb": {"colour": shade.call(1.35), "scan": slab, "strength": 0.6, "joints": Vector2(3.0, 0)},
@@ -162,6 +162,9 @@ func sync(eye: Vector3, rain: float, night: float) -> void:
 		for mat in materials:
 			mat.set_shader_parameter("wet", rain)
 			mat.set_shader_parameter("falling", rain)
+	# Rings where drops fall.
+	if rain > 0.0:
+		for mat in materials: mat.set_shader_parameter("seconds", fmod(Time.get_ticks_msec() * 0.001, 600.0))
 	standing.sync(eye)
 
 

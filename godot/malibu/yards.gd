@@ -15,7 +15,7 @@ func _init():
 
 # Light and colour against the lanes of the road, off the photograph of 12 May 2022: the middle of what lies in the sun, without cars, paint and trees. yards.json says how each yard differs from them.
 const SHARES := {"asphalt": Color(1.12, 1.11, 1.13), "concrete": Color(1.75, 1.66, 1.63), "paving": Color(1.8, 1.65, 1.57), "pavers": Color(1.59, 1.38, 1.3), "gravel": Color(1.91, 1.76, 1.69), "wall": Color(1.75, 1.66, 1.63)}
-const ROAD := 0.6
+const ROAD := 0.69
 
 
 func _finishes(tar: Dictionary, slab: Dictionary, _shade: Callable) -> Dictionary:

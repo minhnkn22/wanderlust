@@ -30,6 +30,7 @@ func run():
 	_lanes()
 	_parked()
 	_across()
+	_crossings()
 	_waits()
 	_older()
 	if not failed: print("HIGHWAY OK, %d cars at its kerbs" % road.kerbside.cars.size())
@@ -105,6 +106,17 @@ func _across():
 		check((g.feet * road.frame(g.foot_s)).x < -road.kerb - 0.7, "nobody gets across at %d: %.1f" % [s, (g.feet * road.frame(g.foot_s)).x])
 		walked += 1
 	check(walked > 8, "%d ways across" % walked)
+
+
+# Nobody has parked on a crossing, and nothing else is in the way between its kerbs.
+func _crossings():
+	var all: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/highway.json")).crossings
+	check(all.size() == 6, "%d crossings" % all.size())
+	for line in all:
+		for k in 49:
+			var at := Vector2(line[0][0], line[0][1]).lerp(Vector2(line[1][0], line[1][1]), k / 48.0)
+			for off in [-1.5, 0.0, 1.5]:
+				if absf(at.y) < 12.0: check(not road.blocked(road.pose(at.x + off, at.y).origin, 0.3, at.x), "the crossing at %.0f is blocked %.1f m from the middle" % [at.x, at.y])
 
 
 # Someone stands in the road, a long way from where they left the car. The next car stops, and stays as long as it takes.
