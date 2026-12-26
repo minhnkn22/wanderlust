@@ -81,6 +81,7 @@ func _people() -> void:
 	folk.setup(places, PEOPLE, who, func(p): return _road.floor_y(p, _road.project(p)) - _road.SOLE, {"every": 75.0})
 	folk.shows = _lights.shows
 	folk.open = _open
+	folk.prepare()
 	folk.asked.connect(func(id): if _lights.clocks.has(id): _lights.press(id))
 	_lights.folk = folk
 

@@ -27,3 +27,5 @@ Whole frames at 1280 x 720 as the picture lab draws them, on an M2 Mac mini with
 | Both sides by night | 18.61 ms | 18.93 ms |
 
 By night the eight real lamps cost some 0.3 to 0.7 ms. Textures hold 1,266 MB instead of 1,254.
+
+These pictures had nobody crossing in them. People who cross take 0.07 ms of the processor in a middle frame, 0.1 in one of a hundred and at most 2.9, over two minutes at the pier. Reading them and asking for their ways took 60 ms at once at first, seen as a jerk. That happens while the game loads now.

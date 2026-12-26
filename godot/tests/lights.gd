@@ -190,7 +190,7 @@ func _reds():
 	# Asked for far more than that, it comes to a light at a pace from which it can still stop.
 	for wet in [0.0, 1.0]:
 		for mph in [90.0, 110.0, 155.0]:
-			for from in range(60, 261, 40):
+			for from in range(60, 341, 40):
 				g.preset(3)
 				g.rain = wet
 				g.flow.density = 0
@@ -212,6 +212,9 @@ func _reds():
 					if gap < from and clock.now == "green": clock.call_()
 					if gap < 0.0 and clock.lamp() == "red": ran.append("%d mph wet %.0f at %d m, %.1f m/s" % [mph, wet, from, g.speed])
 					if gap < 0.0 or g.speed < 0.05: break
+	clock.restore(["green", 20.0, false])
+	var fast := {"s": crossing.stops[0] - 150.0, "v": 69.0, "dir": 1, "lane": g.route.mainLane, "player": true}
+	check(g.lights.cap(fast, 0.0) < 40.0 and g.lights.cap(fast.merged({"player": false}, true), 0.0) == INF, "it comes to a light as fast as it likes")
 	check(ran.is_empty() and stood > 60, "over the line at red: %s, %d stood" % [ran, stood])
 	g.rain = 0.0
 	g.cruise_mph = 45.0

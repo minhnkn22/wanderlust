@@ -1,7 +1,7 @@
 {
   "version": 1,
   "repository": "https://github.com/anka-ventures-labs/atum-world",
-  "commit": "3511da4ad9bd808aa4d60e2c3e91039745ab5b2f",
+  "commit": "5db60e44012baf5f5ed59ce2729fe7d636defb8b",
   "files": {
     "LICENSE": "693b30ae48cc496bb0aad257c682c837f78240f8cc145eae2d40f2b8d759d7a2",
     "README.md": "2cc0127df1f16b3de1cf133d59b053c6fd6c028d9e993d7a7483697245c2050e",
@@ -137,7 +137,7 @@
     "people/bake.gd": "30b59d30813e6a81a7439716e2f89c483e339cd1a9ffef91bf0f35eed1a9a394",
     "people/body.gd": "538ecb51e3b4bf71922769c2038349a11851913b680fa2e7668924680974e4a5",
     "people/cloth.gdshader": "2357e79ce33dd178984e03d29a43b62d0a5e6298c28ead99ce0ac10a11d8ca4a",
-    "people/crossers.gd": "25e24d4f77f8f7b28751dc2c358e224d5a5b814f079670a238d17290af8769cd",
+    "people/crossers.gd": "212fe93cffa5821f678117cca40ebc8b38a598aec16c10df4da7377ec23e12ec",
     "people/drape.gd": "e18a19b123ebd364855ad267d369f4355a9cb6357c153ffd2096f933b14b485e",
     "people/gathering.gd": "141ead54a431704714655dbfc1d4e166e4684155cd1218af927d9aceb3d24009",
     "people/person.gd": "148d31dc81db26454b4f7b85d6cc3991c8ef6108f35490a2cc3bf72ee89cb3cc",
