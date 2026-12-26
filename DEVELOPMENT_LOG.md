@@ -1,4 +1,18 @@
 # Wanderlust development log
+## The yards before Malibu's shops · 26 December 2026
+
+Branch feat/shop-yards, the engine's half has the same name. Shops stood in bushes and behind the browser game's fences where the photograph has car parks. [31 yards with 33 entrances and 138 stalls](docs/godot-yards.md) now.
+
+- **Drawn roughly, fitted by a tool.** A few corners for each, over its house and into the hill. The tool cuts out what stands there, and laying the result over the photograph shows at once what is wrong.
+- **The cars at the kerb knew where the entrances are not.** A third of those guessed from above would have been parked over.
+- **Tar that was not there:** all the asphalt of the street was one mesh of 1.8 km, and how far away it is counts from its middle. In the first yards the hill lay bare under the painted stalls. The engine cuts such ground into squares now.
+- **Too light by eye:** the tar was as light as in the car park across the road, and the photograph says two thirds of that. Each yard has its own tone from it.
+- **Poles went, wires stayed.** What the browser put into the yards is taken out by what it is, and a pole that carries wires stays.
+- **A test that drives in** found five entrances with a tree or a parked car right behind them. The tool says so itself now.
+- **Skipped:** a lowered kerb, yards behind the houses, slopes, wheel stops and bins.
+
+**Verified:** the five test parts of the engine; the whole native suite in its four parts, with `yards` new; the car park beside the pier and the beach row come out of the changed tools byte for byte as before; [pictures and costs](records/runs/engines/yards/README.md).
+
 ## Lit shops on Malibu's highway · 26 December 2026
 
 Branch feat/lit-shops, the engine's half has the same name. The shops on the hill side were walls with windows and nothing else, and by night a lit window left the pavement before it dark. [Names, shop windows and their light](docs/godot-hillside.md#shops).

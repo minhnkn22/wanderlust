@@ -1,10 +1,14 @@
 # Wanderlust · Project state
 
+## Yards before Malibu's shops · 26 December 2026
+
+Branch feat/shop-yards, the engine's half has the same name in Atum World. Where the shops of the hill side stood behind fences and bushes there are [31 yards, forecourts and driveways](docs/godot-yards.md) now, as the aerial photograph shows them, with cars in some of their 138 stalls. One drives in at 33 places and walks up to the windows.
+
+Next: goods behind the windows, once Atum World has pictures of some, and what is left in [the hill side's known gaps](docs/godot-hillside.md#known-gaps).
+
 ## Lit shops on Malibu's highway · 26 December 2026
 
 Branch feat/lit-shops, the engine's half has the same name in Atum World. The 79 shops on the hill side [have names over their windows](docs/godot-hillside.md#shops), all invented, in letters of six free fonts, and none twice in sight of itself. In the evening most of them are lit, and lit windows of shops and homes light the pavement, hedges and cars before them.
-
-Next: the yards and car parks before and between the shops, where the aerial photograph shows them, and goods behind the windows.
 
 ## Malibu's real trees · 26 December 2026
 

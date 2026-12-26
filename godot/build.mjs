@@ -174,6 +174,8 @@ for (const [from, to] of [
 }
 // The car park beside the pier, by godot/regions/malibu_lot.
 copyFileSync('godot/regions/malibu_lot/lot.json', join(data, 'lot.json'))
+// The yards before the shops across the road, by godot/regions/malibu_yards.
+copyFileSync('godot/regions/malibu_yards/lot.json', join(data, 'yards.json'))
 // Who is on the beach and the pier, by godot/regions/malibu_beach, and the people themselves.
 for (const file of ['gathering.json', 'pier.json']) copyFileSync('godot/regions/malibu_beach/' + file, join(data, file))
 const crowd = ['gathering.json', 'pier.json'].flatMap((file) => JSON.parse(readFileSync('godot/regions/malibu_beach/' + file)).people.map((row) => row.who))

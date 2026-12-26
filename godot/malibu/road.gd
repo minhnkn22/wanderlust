@@ -9,6 +9,8 @@ var walls := {}
 var posts: Array[Vector4] = []
 var beaches := []
 var footing := {}
+# From the kerb to what lies behind the pavement.
+const PAVEMENT := 2.75
 const SOLE := 0.019 # shoe clearance above the surface it stands on
 const FOOTING_TOLERANCE := 0.02 # paint and plates thinner than this keep the rule
 var shelter := preload("res://addons/anka_world/weather/shelter.gd").new()
@@ -20,8 +22,10 @@ var frontage: float
 # Those who parked along the kerb: solid from the start, drawn once main.gd says so.
 const Parked := preload("res://addons/anka_world/streets/lot_cars.gd")
 var kerbside: Parked
-# The car park beside the pier, if there is one: lot.gd. Its ground counts from the start. main.gd gives it a picture, cars and posts.
+# The car park beside the pier and the yards before the shops across the road, if there are any: lot.gd and yards.gd. Their ground counts from the start. main.gd gives them a picture, cars and posts.
 var lot
+var yards
+var lots := []
 var deck: Transform3D
 var shop_s: float
 var pier_s: float
@@ -36,10 +40,8 @@ func _init(route: Dictionary):
 	if FileAccess.file_exists("res://data/footing.json"):
 		footing = JSON.parse_string(FileAccess.get_file_as_string("res://data/footing.json"))
 		footing.samples = FileAccess.get_file_as_bytes("res://data/" + footing.file)
-	if FileAccess.file_exists("res://data/lot.json"):
-		lot = load("res://lot.gd").new()
-		lot.read(lot.DATA)
-		lot.edge = -data.kerb - 0.3
+	lot = _lot("res://lot.gd", data.kerb + 0.3)
+	yards = _lot("res://yards.gd", data.kerb + PAVEMENT)
 	for row in data.samples:
 		points.append(Vector3(row[0], 0, row[1]))
 	for post in data.get("posts", []):
@@ -68,10 +70,23 @@ func _init(route: Dictionary):
 			walls[i].append([Transform3D(Basis(Vector3.UP, wall[1]), p), wall[2], wall[3]])
 
 
+# None where a build has no such ground.
+func _lot(script: String, edge: float):
+	if not ResourceLoader.exists(script): return null
+	var made = load(script).new()
+	if not FileAccess.file_exists(made.data):
+		made.free()
+		return null
+	made.read(made.data)
+	made.edge = edge
+	lots.append(made)
+	return made
+
+
 # A game takes the car park into its tree. A road on its own has to clear it away itself.
 func _notification(what: int):
 	if what != NOTIFICATION_PREDELETE: return
-	for thing in [lot, kerbside]:
+	for thing in lots + [kerbside]:
 		if is_instance_valid(thing) and thing.get_parent() == null: thing.free()
 
 
@@ -267,9 +282,10 @@ func blocked(p: Vector3, r: float, hint := 0.0, over_rail := false, previous := 
 		return true
 	var x := local.x
 	if kerbside and kerbside.blocked(p, r, previous): return true
-	if lot and x < 0.0 and lot.near(p, r):
-		var may: int = lot.allows(p, r, t, previous)
-		if may != lot.UNKNOWN: return may == lot.CLOSED
+	for one in lots:
+		if x * one.side < 0.0 or not one.near(p, r + 0.5): continue
+		var may: int = one.allows(p, r, t, previous)
+		if may != one.UNKNOWN: return may == one.CLOSED
 	var forecourt := absf(s - shop_s) < 18
 	var pier := absf(s - pier_s) < 24
 	if x < -rail - r and pier and local.x > -kerb - 3.0:
@@ -315,7 +331,7 @@ func floor_y(p: Vector3, hint: float) -> float:
 	if home.floor_at(p): return home.frame.origin.y
 	if on_deck(p):
 		return 0.019
-	if lot:
+	if lots:
 		var paved: float = lot_y(p)
 		if not is_nan(paved): return paved + SOLE
 	var s := project(p, hint)
@@ -337,12 +353,15 @@ func floor_y(p: Vector3, hint: float) -> float:
 
 # Behind the pavement, among the parked cars.
 func in_lot(p: Vector3) -> bool:
-	return lot != null and lot.drives(p.x, p.z) and (p * frame(project(p))).x < -14.0
+	return lots.any(func(one): return one.drives(p.x, p.z) and (p * frame(project(p))).x * one.side > 14.0)
 
 
 # The car park's ground, NAN beside it. Where it lies within a centimetre of the road it counts as the road, so that nobody stumbles over the seam between them.
 func lot_y(p: Vector3) -> float:
-	var paved: float = lot.height(p.x, p.z) if lot else NAN
+	var paved := NAN
+	for one in lots:
+		paved = one.height(p.x, p.z)
+		if not is_nan(paved): break
 	return paved * smoothstep(0.0101, 0.04, absf(paved))
 
 

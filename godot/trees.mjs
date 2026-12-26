@@ -5,7 +5,7 @@ import { deflateSync, inflateSync } from 'node:zlib'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
 import { road, middle, PALM } from './highway.mjs'
-import { FROM, SIDES, TO, hills, sift, walls } from './fronts.mjs'
+import { FROM, SIDES, TO, hills, paved, sift, walls, within } from './fronts.mjs'
 
 const FROM_HERE = new URL('./regions/malibu_trees/', import.meta.url)
 // Metres that a card of the browser's is high at least to be one of its trees and not a bush.
@@ -41,15 +41,6 @@ export function surveyed({ laser }) {
     const i = Math.round((x - at[0]) / step), j = Math.round((z - at[1]) / step)
     return i >= 0 && j >= 0 && i < size[0] && j < size[1] && seen.has(Math.floor(i / n) + ' ' + Math.floor(j / n))
   }
-}
-
-function within(ring, x, z) {
-  let odd = false
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const [ax, az] = ring[i], [bx, bz] = ring[j]
-    if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) odd = !odd
-  }
-  return odd
 }
 
 export function plant(data) {
@@ -100,9 +91,11 @@ export function plant(data) {
   }
 
   const { sheet, trees } = read(FROM_HERE)
+  // The big ones in the yards stand in pits that were left for them. A shrub there would grow through the tar.
+  const yard = paved(), shrub = sheet.kinds.indexOf('laurel_sumac')
   // At the back of the hill the drawn ground ends, and a tree would stand on nothing.
   const ground = hills(readdirSync(data).filter((name) => /^-?\d+_-?\d+\.glb\.bin$/.test(name)).map((name) => join(data, name)), specs)
-  const stay = trees.filter(([x, z]) => known(x, z) && Number.isFinite(ground(x, z)) && !built(x, z, 0.5) && !ours(x, z))
+  const stay = trees.filter(([x, z, , , kind]) => known(x, z) && Number.isFinite(ground(x, z)) && !built(x, z, 0.5) && !ours(x, z) && !(kind === shrub && yard(x, z, 0.8)))
   const rows = Float32Array.from(stay.flatMap((row) => [...row]))
   const to = join(data, 'trees')
   mkdirSync(join(to, 'plants'), { recursive: true })

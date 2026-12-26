@@ -1,6 +1,5 @@
 extends "res://addons/anka_world/streets/lot.gd"
-# The car park beside the pier, and the cars that stand in it. Its measures are godot/regions/malibu_lot.
-const DATA := "res://data/lot.json"
+# The car park beside the pier, and the cars that stand in it. Its measures are godot/regions/malibu_lot. yards.gd is the same across the road.
 const Parked := preload("res://addons/anka_world/streets/lot_cars.gd")
 const StreetLamp := preload("res://addons/anka_world/props/street_lamp.gd")
 const Shapes := preload("res://addons/anka_world/props/shapes.gd")
@@ -11,10 +10,13 @@ const LAMP_LIGHT := Color("ffe2bd")
 # By eye beside the lit forecourt.
 const LAMP := 60.0
 # A winter morning takes fewer than a summer noon. The photographs show 20, 21 and 37 of its 86 stalls taken.
-const FULL := 0.34
-const SEED := 11
+var full := 0.34
+var dice := 11
 # Shares of light against the car park's own asphalt, off the photographs: pavement 1.42, concrete 1.25, road 0.6. The asphalt itself is set by eye beside the game's road.
 const ASPHALT := Color(0.135, 0.129, 0.118)
+var data := "res://data/lot.json"
+# -1 towards the sea, 1 towards the hill.
+var side := -1.0
 var standing: Parked
 ## What else nobody walks or drives through: {"at": Transform3D, "half": Vector2 across and along}.
 var solids: Array = []
@@ -28,14 +30,7 @@ func setup(scenery, traffic: Array, plates: Dictionary) -> void:
 	var tar := {"grain": scenery.texture("asphalt.webp"), "metres": 1.9}
 	var slab := {"grain": scenery.texture("brushed_concrete_diff.webp"), "metres": 1.6}
 	var shade := func(times: float) -> Color: return Color(ASPHALT.r * times, ASPHALT.g * times, ASPHALT.b * times).linear_to_srgb()
-	finishes = {
-		"asphalt": {"colour": shade.call(1.0), "scan": tar, "strength": 0.8},
-		"road": {"colour": shade.call(0.6), "scan": tar},
-		"concrete": {"colour": shade.call(1.25), "scan": slab, "strength": 0.6, "joints": Vector2(4.5, 0)},
-		"paving": {"colour": shade.call(1.42), "scan": slab, "strength": 0.6, "joints": Vector2(1.5, 0)},
-		"kerb": {"colour": shade.call(1.35), "scan": slab, "strength": 0.6, "joints": Vector2(3.0, 0)},
-		"kerb red": {"colour": Color("8f3a33"), "scan": slab, "strength": 0.6},
-	}
+	finishes = _finishes(tar, slab, shade)
 	draw()
 	if scenery.landscape:
 		for mat in materials: scenery.landscape.bind(mat)
@@ -46,6 +41,17 @@ func setup(scenery, traffic: Array, plates: Dictionary) -> void:
 			if scenery.flora and scenery.flora.cover: scenery.flora.cover.add_blocker(node.mesh, Transform3D())
 	_furnish(scenery)
 	_park(scenery, traffic, plates)
+
+
+func _finishes(tar: Dictionary, slab: Dictionary, shade: Callable) -> Dictionary:
+	return {
+		"asphalt": {"colour": shade.call(1.0), "scan": tar, "strength": 0.8},
+		"road": {"colour": shade.call(0.6), "scan": tar},
+		"concrete": {"colour": shade.call(1.25), "scan": slab, "strength": 0.6, "joints": Vector2(4.5, 0)},
+		"paving": {"colour": shade.call(1.42), "scan": slab, "strength": 0.6, "joints": Vector2(1.5, 0)},
+		"kerb": {"colour": shade.call(1.35), "scan": slab, "strength": 0.6, "joints": Vector2(3.0, 0)},
+		"kerb red": {"colour": Color("8f3a33"), "scan": slab, "strength": 0.6},
+	}
 
 
 func _furnish(scenery) -> void:
@@ -133,7 +139,7 @@ func _park(scenery, traffic: Array, plates: Dictionary) -> void:
 	var kinds := traffic.map(func(row): return {"folder": "res://data/cars/" + row.car, "paint": row.pigment, "share": 0.35 if row.car in ["porsche_930", "vw_t1"] else 1.0})
 	standing = Parked.new()
 	add_child(standing)
-	standing.setup(parked(SEED, FULL, kinds), kinds, plates)
+	standing.setup(parked(dice, full, kinds), kinds, plates)
 	if scenery.landscape == null: return
 	for car in standing.cars:
 		var body := BoxMesh.new()
@@ -158,8 +164,8 @@ func sync(eye: Vector3, rain: float, night: float) -> void:
 
 
 enum { UNKNOWN, OPEN, CLOSED }
-# The road's own edge, from its middle.
-var edge := -INF
+# How far out this ground ends at the road's own, which needs no edge.
+var edge := INF
 
 
 func near(at: Vector3, r: float) -> bool:
@@ -177,5 +183,5 @@ func allows(at: Vector3, r: float, along: Transform3D, previous := Vector3.INF) 
 	# A car keeps off kerbs and off the edge. Towards the road there is neither.
 	for i in 12:
 		var rim := at + Vector3.RIGHT.rotated(Vector3.UP, i * TAU / 12.0) * r
-		if (rim * along).x < edge and not drives(rim.x, rim.z): return CLOSED
+		if (rim * along).x * side > edge and not drives(rim.x, rim.z): return CLOSED
 	return OPEN

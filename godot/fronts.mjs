@@ -42,6 +42,23 @@ export function yards({ houses }, place, near = 45) {
   return out
 }
 
+// Whether x, z lies in a yard before the shops, or within `more` of one: regions/malibu_yards. A pit round a tree is none.
+export function paved(folder = new URL('./regions/malibu_yards/', import.meta.url)) {
+  const { ground } = JSON.parse(readFileSync(new URL('lot.json', folder)))
+  const rings = ground.map((ring) => ({ ring, box: [0, 1].flatMap((k) => [Math.min(...ring.map((p) => p[k])), Math.max(...ring.map((p) => p[k]))]) }))
+  const on = (x, z) => rings.reduce((odd, { ring, box }) => (x < box[0] || x > box[1] || z < box[2] || z > box[3] ? odd : odd !== within(ring, x, z)), false)
+  return (x, z, more = 0) => on(x, z) || (more > 0 && [0, 1, 2, 3, 4, 5, 6, 7].some((i) => on(x + more * Math.cos((i * Math.PI) / 4), z + more * Math.sin((i * Math.PI) / 4))))
+}
+
+export function within(ring, x, z) {
+  let odd = false
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [ax, az] = ring[i], [bx, bz] = ring[j]
+    if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) odd = !odd
+  }
+  return odd
+}
+
 const SIDE = /^r\d+\.glb\.bin$/
 const HILL = /^-?\d+_-?\d+\.glb\.bin$/
 const TYPES = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }
@@ -255,18 +272,19 @@ export function replace(data) {
     if (q.u < 15.3 || q.u > 19.2 || !open_.some(([a, b]) => q.s > a && q.s < b)) return false
     return specs[material].map === 'map39.png' || (long > 3 && long < 7 && high[1] > 1 && high[1] < 1.4) || (long < 1 && Math.abs(high[1] - 2.5) < 0.08)
   }
+  const yard = paved()
   const count = { blocks: 0, garden: 0, wild: 0, leaves: 0 }
   const hedges = leaves(beach.edges)
   // What the browser planted between its houses on the hill side goes on growing, but for what would grow in one.
   // What stood in a pot on a balcony or on a terrace of theirs would hang in the air.
   const ground = hills(readdirSync(data).filter((name) => HILL.test(name)).map((name) => join(data, name)), specs)
-  const garden = ({ x, z, low, material }) => canopy(material) && place(x, z).u > 8 && !inside(x, z, 0.4) && low[1] < soil(ground(x, z)) + 1
+  const garden = ({ x, z, low, material }) => canopy(material) && place(x, z).u > 8 && !inside(x, z, 0.4) && !yard(x, z, 0.5) && low[1] < soil(ground(x, z)) + 1
   count.leaves = hedges.length
   // Palms and poles: what hangs high in the air goes or stays with what carries it, wherever it reaches itself.
   const roadside = readdirSync(data).filter((name) => SIDE.test(name))
   const long = ({ low, high }) => Math.hypot(high[0] - low[0], high[2] - low[2])
   const posts = roadside.flatMap((name) => things(join(data, name))).filter((one) => one.low[1] < 1 && one.high[1] > 4 && long(one) < 4)
-    .map(({ x, z, top, material }) => ({ top, palm: specs[material].map === PALM.trunk, felled: there(x, z) && inside(x, z, 0.1) }))
+    .map(({ x, z, top, material }) => ({ top, palm: specs[material].map === PALM.trunk, felled: there(x, z) && (inside(x, z, 0.1) || (specs[material].map === PALM.trunk && yard(x, z, 0.2))) }))
   const carrier = ({ x, z, material }) => {
     const crown = specs[material].map === PALM.crown
     return sits([x, 0, z], posts.filter(({ palm }) => palm === crown))
@@ -275,7 +293,9 @@ export function replace(data) {
     if (fence(part)) return false
     if (part.high[1] < 0.12 || long(part) > 12) return true
     const own = part.low[1] > 3 && carrier(part)
-    return own ? !own.felled : !there(part.x, part.z) || !inside(part.x, part.z, 0.1)
+    // A pole that carries the wires stands at the back of the pavement, whatever lies behind it.
+    if (!own && part.low[1] < 1 && part.high[1] > 4 && specs[part.material].map !== PALM.trunk) return !there(part.x, part.z) || !inside(part.x, part.z, 0.1)
+    return own ? !own.felled : !there(part.x, part.z) || !(inside(part.x, part.z, 0.1) || yard(part.x, part.z, 0.2))
   }
   for (const name of readdirSync(data)) {
     const block = /^sector\d+\.glb\.bin$/.test(name)
@@ -289,7 +309,7 @@ export function replace(data) {
     }
     else if (SIDE.test(name)) count.garden += sift(join(data, name), stays)
     // The hills and what grows on them.
-    else if (HILL.test(name)) count.wild += sift(join(data, name), ({ x, z, material }) => !canopy(material) || !there(x, z) || !inside(x, z, 0.4))
+    else if (HILL.test(name)) count.wild += sift(join(data, name), ({ x, z, material }) => !canopy(material) || !there(x, z) || !(inside(x, z, 0.4) || yard(x, z, 0.5)))
   }
   const before = route.walls.length
   route.walls = route.walls.filter(([[x, , z]]) => !there(x, z)).concat(made)

@@ -53,7 +53,7 @@ static func _beside(p: Vector3, s: float, u: float, road) -> Vector3:
 static func _car(pose: Transform3D, road) -> Transform3D:
 	var p := pose.origin
 	if _yard(p, road): return Transform3D(pose.basis, p + road.shop.basis.x * road.frontage)
-	if road.lot and road.lot.drives(p.x, p.z) and road.body_clear(pose, road.project(p)): return pose
+	if road.lots.any(func(one): return one.drives(p.x, p.z)) and road.body_clear(pose, road.project(p)): return pose
 	var s: float = road.project(p)
 	var u: float = (p * road.frame(s)).x
 	# Beside the old road is where one parks now.
@@ -62,7 +62,7 @@ static func _car(pose: Transform3D, road) -> Transform3D:
 
 static func _walker(p: Vector3, road) -> Vector3:
 	if _yard(p, road): return p + road.shop.basis.x * road.frontage
-	if road.on_deck(p) or road.home.close_camera(p) or (road.lot and road.lot.walks(p.x, p.z)): return p
+	if road.on_deck(p) or road.home.close_camera(p) or road.lots.any(func(one): return one.walks(p.x, p.z)): return p
 	var s: float = road.project(p)
 	var u: float = (p * road.frame(s)).x
 	var far := absf(u)
