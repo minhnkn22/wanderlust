@@ -10,7 +10,7 @@ a crossing meets it, which is at nine ends of twelve. On the hill side the pavem
 
 | What | From | How good |
 | --- | --- | --- |
-| Red and yellow runs, and how much of the paint is left | NOAA's photograph of 28 January 2025, 7.4 cm a pixel ([`regions/malibu_kerbs/marks.json`](../godot/regions/malibu_kerbs/marks.json) marked by eye, `kerbs.json` measured) | ends to about 0.3 m. 61 runs, 563 m of them in this game's stretch |
+| Red and yellow runs, and how much of the paint is left | NOAA's photograph of 28 January 2025, 7.4 cm a pixel ([`regions/malibu_kerbs/marks.json`](../godot/regions/malibu_kerbs/marks.json) marked by eye, `kerbs.json` measured) | ends to about 0.3 m. 61 runs, 557 m of them in this game's stretch |
 | Lowered kerbs, 72 | the same, by eye | about half a metre |
 | Height, slope and breadth of kerb and gutter, the ramp of a drive | Caltrans' Standard Plan A87A, type A2-6 | as drawn, but for the two things below |
 | How light pavement and gutter are against the lanes | medians of 1.9 km of the same photograph: the pavement 1.8 times the lanes and a little warm, the gutter 1.1 times | |

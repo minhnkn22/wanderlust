@@ -63,14 +63,18 @@ func _initialize():
 			var s: float = road.project(car.body.origin)
 			if (car.body.origin * road.frame(s)).x * hand < 0.0: continue
 			for run in red: check(minf(run[1], s + car.half.y) - maxf(run[0], s - car.half.y) < 1.5, "somebody parks at the red kerb at %.0f %s" % [s, name])
+			# This game's own garages are drops here too. Only its corner may stand before one.
+			for drop in row.drops: check(minf(drop[1], s + car.half.y) - maxf(drop[0], s - car.half.y) < 1.5, "somebody parks before a drive at %.0f %s" % [s, name])
 		# Along the road past the ends of a run, where the car park, the pier and the forecourt begin.
 		for run in row.runs:
 			for end in run:
 				for out in range(114, 156, 6):
 					var was := NAN
-					for k in 121:
-						var up: float = road.car_y(at(end - 6.0 + k * 0.1, hand * out * 0.1), end)
-						check(is_nan(was) or absf(up - was) < 0.021, "a car jumps from %.3f to %.3f at the end of the kerb, %.1f and %.1f %s" % [was, up, end - 6.0 + k * 0.1, out * 0.1, name])
+					for k in 301:
+						var s: float = end - 3.0 + k * 0.02
+						var up: float = road.car_y(at(s, hand * out * 0.1), end)
+						# It is over ten centimetres of kerb after two metres.
+						check(is_nan(was) or absf(up - was) < 0.006, "a car jumps from %.3f to %.3f at the end of the kerb, %.2f and %.1f %s" % [was, up, s, out * 0.1, name])
 						was = up
 	check(tested > 4500, "%d metres of kerb" % tested)
 	_ways_in()

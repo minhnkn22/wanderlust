@@ -417,8 +417,8 @@ func car_y(p: Vector3, hint := 0.0) -> float:
 	var over := kerbs.at(clampf(s, run[0] + 0.1, run[1] - 0.1), -signf(x) * maxf(absf(x), kerb + RISE + 0.4))
 	var top := kerbs.height(over.x, over.y)
 	if is_nan(top): return paved
-	if inside > 0.0 and inside < RISE:
-		# What lies beyond the end, for a car park may begin right there.
+	if inside > -0.2 and inside < RISE:
+		# What lies beyond the end, for a car park may begin right there, or a hand's breadth further.
 		paved = lot_y(frame(run[0] - 0.2 if s - run[0] < run[1] - s else run[1] + 0.2) * Vector3(x, 0, 0))
 		if is_nan(paved): paved = 0.0
 	return lerpf(paved, maxf(top, 0.0) * smoothstep(kerb - RISE, kerb + RISE, absf(x)), smoothstep(-RISE, RISE, inside))

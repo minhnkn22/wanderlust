@@ -52,7 +52,8 @@ func _lanes():
 
 func _parked():
 	var cars: Array = road.kerbside.cars
-	check(cars.size() > 300 and cars.size() < 400, "%d cars, the photograph shows 360" % cars.size())
+	# The photograph of 2010 shows 360. Red kerbs, drives, garages and crossings of today have taken sixty.
+	check(cars.size() > 280 and cars.size() < 320, "%d cars at the kerb" % cars.size())
 	var sides := {1: 0, -1: 0}
 	var before := {1: -INF, -1: -INF}
 	var rows := cars.map(func(car): return [road.project(car.body.origin), car])
