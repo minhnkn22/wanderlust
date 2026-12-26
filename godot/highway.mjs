@@ -315,13 +315,19 @@ export function widen(data, route) {
         glb.replace(primitive, sheet)
         continue
       }
-      if (kind === 'road')
+      if (kind === 'road') {
+        // Metres along the road and to the left of who drives up it, towards the sea, for the photograph of its surface.
+        const lay = glb.read(primitive.attributes.TEXCOORD_0)
         for (let i = 0; i < at.length; i += 3) {
-          const { u, yaw } = place(at[i], at[i + 2])
+          const { s, u, yaw } = place(at[i], at[i + 2])
           const more = Math.sign(u) * (plan.kerb + 0.1) - u
           at[i] += Math.cos(yaw) * more
           at[i + 2] -= Math.sin(yaw) * more
+          lay[(i / 3) * 2] = s - markings.first
+          lay[(i / 3) * 2 + 1] = -(u + more)
         }
+        glb.write(primitive.attributes.TEXCOORD_0, lay)
+      }
       const colour = primitive.attributes.COLOR_0 === undefined ? null : glb.read(primitive.attributes.COLOR_0)
       if (colour) assert(colour.length === at.length, 'Colours of three parts')
       let plain = 0
@@ -377,7 +383,7 @@ const KERB = [0.445, 0.402, 0.337]
 const YELLOW = [[0.913, 0.503, 0.034], [0.761, 0.418, 0.054]]
 const WHITE = [[0.863, 0.823, 0.701], [0.716, 0.687, 0.591]]
 export function paint(from, to) {
-  const at = [], colour = []
+  const at = [], colour = [], lay = []
   const first = markings.first
   const point = (s, u) => {
     // On the road's own six-metre slabs, whose sides are straight.
@@ -386,11 +392,12 @@ export function paint(from, to) {
     return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]
   }
   const triangle = (points, dye, s) => {
-    const corners = points.map(([a, u]) => point(a, u))
+    const corners = points.map(([a, u]) => [...point(a, u), a, u])
     const [[ax, az], [bx, bz], [cx, cz]] = corners
     if ((bx - ax) * (cz - az) - (bz - az) * (cx - ax) > 0) corners.reverse()
-    for (const [x, z] of corners) {
+    for (const [x, z, a, u] of corners) {
       at.push(x, 0.02, z)
+      lay.push(a - first, -u)
       colour.push(...dye[+(Math.floor(s / 144) % 3 === 1)])
     }
   }
@@ -411,9 +418,13 @@ export function paint(from, to) {
     }
   }
   const [long, every] = markings.stripe
-  const dashes = (a, b, phase, make) => {
-    for (let s = first + phase + Math.floor((a - first - phase) / every) * every; s < b; s += every)
-      if (s + long > a) make(Math.max(a, s), Math.min(b, s + long))
+  // From crossing to crossing the painters began anew.
+  const dashes = (a, b, starts, make) => {
+    starts.forEach(([open, start], i) => {
+      const from = Math.max(a, first + open), to = Math.min(b, first + (starts[i + 1]?.[0] ?? Infinity))
+      for (let s = first + start + Math.floor((from - first - start) / every) * every; s < to; s += every)
+        if (s + long > from) make(Math.max(from, s), Math.min(to, s + long))
+    })
   }
   for (const { kind, at: u, runs } of markings.lines)
     for (const [a, b] of runs.map((run) => run.map((s) => s + first))) {
@@ -421,12 +432,12 @@ export function paint(from, to) {
       const cut = [Math.max(a, from), Math.min(b, to)]
       const side = Math.sign(u)
       if (kind === 'white') stripe(...cut, u, u, 0.15, WHITE)
-      else if (kind === 'lane') dashes(...cut, markings['white phase'], (p, q) => stripe(p, q, u, u, 0.12, WHITE))
+      else if (kind === 'lane') dashes(...cut, markings.dashes[u], (p, q) => stripe(p, q, u, u, 0.12, WHITE))
       else {
         // Solid towards the lanes, broken towards the lane between them.
         stripe(...cut, u + side * 0.11, u + side * 0.11, 0.12, YELLOW)
         if (kind === 'double') stripe(...cut, u - side * 0.11, u - side * 0.11, 0.12, YELLOW)
-        else dashes(...cut, markings['yellow phase'], (p, q) => stripe(p, q, u - side * 0.11, u - side * 0.11, 0.12, YELLOW))
+        else dashes(...cut, markings.dashes.yellow, (p, q) => stripe(p, q, u - side * 0.11, u - side * 0.11, 0.12, YELLOW))
       }
     }
   for (const { kind, from: [a, u], to: [b, v] } of markings.bends)
@@ -444,9 +455,11 @@ export function paint(from, to) {
       quad([p[0] - h, p[1]], [p[0] + h, p[1]], [q[0] + h, q[1]], [q[0] - h, q[1]], WHITE)
     }
   }
-  for (const row of markings.bars)
-    if (row.at) for (const s of row.at) bar([s, row.out[0]], [s, row.out[1]], row.wide)
-    else bar(row.from, row.to, row.wide)
+  for (const row of markings.bars) bar(row.from, row.to, row.wide)
+  // 0.6 m broad, 0.9 m long, 0.3 m apart, and the point towards whoever has to stop.
+  for (const { at: s, out: [a, b], way } of markings.teeth)
+    for (let u = a + 0.3; u + 0.6 <= b + 1e-6; u += 0.9)
+      if (first + s >= from && first + s < to) triangle([[first + s + way * 0.45, u], [first + s + way * 0.45, u + 0.6], [first + s - way * 0.45, u + 0.3]], WHITE, first + s)
   for (const { from: a, to: b, wide, rung, every: gap } of markings.ladders) {
     for (const side of [-1, 1]) bar([a[0] + (side * wide) / 2, a[1]], [b[0] + (side * wide) / 2, b[1]], 0.3)
     for (let u = a[1] + gap / 2; u < b[1]; u += gap) {
@@ -461,14 +474,30 @@ export function paint(from, to) {
     const set = ([x, y]) => [first + s + way * (y - 1.2), u + way * (turn === 'left' ? x : -x)]
     for (const face of faces) triangle(face.map((i) => set(ARROW[i])), WHITE, first + s)
   }
+  for (const { text, at: s, lanes, way } of markings.words) {
+    if (first + s < from || first + s >= to) continue
+    const { wide, long: tall, pitch, thin, thick, letters } = LETTERS
+    for (const lane of lanes)
+      [...text].forEach((letter, i) => {
+        const off = (i - (text.length - 1) / 2) * pitch - wide / 2
+        // Read by who drives `way`: their right is inland on the way up the coast.
+        const set = (x, y) => [first + s + way * (y - tall / 2), lane + way * (off + x)]
+        for (const [x0, y0, x1, y1] of letters[letter]) {
+          const [a, b, c, d] = [(x0 / 4) * wide, (y0 / 6) * tall, (x1 / 4) * wide, (y1 / 6) * tall]
+          const [h, k] = Math.abs(d - b) < 0.05 ? [0, thick / 2] : [thin / 2, 0]
+          quad(set(a - h, b - k), set(c - h, d - k), set(c + h, d + k), set(a + h, b + k), WHITE)
+        }
+      })
+  }
   const n = at.length / 3
   return {
     POSITION: { type: 'VEC3', values: at },
     NORMAL: { type: 'VEC3', values: Array.from({ length: n }, () => [0, 1, 0]).flat() },
     COLOR_0: { type: 'VEC3', values: colour },
-    TEXCOORD_0: { type: 'VEC2', values: Array(2 * n).fill(0) },
+    TEXCOORD_0: { type: 'VEC2', values: lay },
   }
 }
+const LETTERS = JSON.parse(readFileSync(new URL('./malibu/addons/anka_world/streets/letters.json', import.meta.url)))
 // The turn arrow of California's highways, eight feet long, about its foot. X to the right.
 const ARROW = [[0.62, 0], [0.62, 1.3], [0.46, 1.72], [0.12, 1.94], [-0.12, 1.97], [-0.12, 2.42], [-0.78, 1.77], [-0.12, 1.12], [-0.12, 1.56], [0.16, 1.5], [0.36, 1.3], [0.4, 1.0], [0.4, 0]]
 

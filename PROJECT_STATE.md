@@ -1,5 +1,11 @@
 # Wanderlust · Project state
 
+## The real surface of Malibu's highway · 26 December 2026
+
+Branch feat/real-road, the engine's half is Atum World's feat/worn-road. The highway [carries its real patches, dark lanes and painted words](docs/godot-road-surface.md), read off a photograph of 7 cm a pixel from January 2025. The rain on it looks like rain, and far trees have the same haze as the hills.
+
+Next: what else that photograph shows better than the older ones: kerbs, entrances, yards and roofs. Then the speed at which the car drives itself in town, and signals at the crossings.
+
 ## Yards before Malibu's shops · 26 December 2026
 
 Branch feat/shop-yards, the engine's half has the same name in Atum World. Where the shops of the hill side stood behind fences and bushes there are [31 yards, forecourts and driveways](docs/godot-yards.md) now, as the aerial photograph shows them, with cars in some of their 142 stalls. One drives in at 33 places and walks up to the windows.

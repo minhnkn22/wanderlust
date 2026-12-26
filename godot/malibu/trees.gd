@@ -6,7 +6,7 @@ const Growth := preload("res://addons/anka_world/planting/growth.gd")
 const Heights := preload("res://addons/anka_world/landscape/heights.gd")
 const DATA := "res://data/trees"
 # Metres to which a tree is drawn leaf by leaf, with a tenth of that, and as a picture. Shade as far as the second.
-const LOOK := {"near": 26.0, "mid": 100.0, "far": 900.0, "band": 7.0, "tile": 64.0, "breeze": 0.08, "shade": 60.0}
+const LOOK := {"near": 26.0, "mid": 100.0, "far": 900.0, "band": 7.0, "tile": 64.0, "breeze": 0.08, "shade": 60.0, "scene_fog": true}
 const ECONOMY := {"near": 14.0, "mid": 60.0, "far": 600.0, "shade": 30.0}
 # Below this share of its height the ground sees past a crown.
 const CROWN := 0.35

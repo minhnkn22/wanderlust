@@ -1,0 +1,14 @@
+{
+  "about": "Pacific Coast Highway through Malibu as NOAA photographed it on 28 January 2025, three weeks after the Palisades fire. Metres along it from station 15100, metres to the left of who drives up the coast, so + is the sea. US public domain.",
+  "span": [0, 2740],
+  "wide": 12.8,
+  "step": 0.1,
+  "paint": [9.15, 1.9, -1.9, -9.15],
+  "reach": 2.3,
+  "kerb": 12.1,
+  "lanes": [-9, 9],
+  "hide": [
+    [554, 576, 2, 12.8], [602, 624, 5.8, 12.8], [629, 651, 5.8, 12.8], [653, 675, 5.8, 12.8], [677, 700, 5.8, 12.8],
+    [738, 746, -12.8, -9], [907, 942, -12.8, -1.9], [963, 989, -12.8, -8.8], [1318, 1361, -12.8, -8.8]
+  ]
+}

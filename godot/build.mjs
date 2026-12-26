@@ -174,6 +174,11 @@ for (const [from, to] of [
 }
 // The car park beside the pier, by godot/regions/malibu_lot.
 copyFileSync('godot/regions/malibu_lot/lot.json', join(data, 'lot.json'))
+// The surface of the highway, off a photograph of it, by godot/regions/malibu_road.
+mkdirSync(join(data, 'road'), { recursive: true })
+copyFileSync('godot/regions/malibu_road/worn.json', join(data, 'road/worn.json'))
+copyFileSync('godot/regions/malibu_road/worn.webp', join(data, 'road/worn.webp.bin'))
+copyFileSync('godot/regions/malibu_road/asphalt_floor.webp', join(data, 'asphalt_floor.webp.bin'))
 // The yards before the shops across the road, by godot/regions/malibu_yards.
 copyFileSync('godot/regions/malibu_yards/lot.json', join(data, 'yards.json'))
 // Who is on the beach and the pier, by godot/regions/malibu_beach, and the people themselves.

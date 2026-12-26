@@ -4,6 +4,7 @@ extends Node3D
 const DATA = "res://data/"
 const Surroundings := preload("res://addons/anka_world/vehicles/surroundings.gd")
 const Bodywork := preload("res://addons/anka_world/vehicles/bodywork.gd")
+const Worn := preload("res://addons/anka_world/streets/worn.gd")
 var world: Dictionary
 var textures := {}
 var materials := {}
@@ -14,6 +15,8 @@ var total_vertices := 0
 var terrain := ShaderMaterial.new()
 var facade := ShaderMaterial.new()
 var paving: Array[ShaderMaterial] = []
+# The highway's own surface, off a photograph: godot/regions/malibu_road.
+var worn: Worn
 var apron := ShaderMaterial.new()
 var canopy_shader := Shader.new()
 var wind_materials: Array[ShaderMaterial] = []
@@ -291,8 +294,14 @@ func surface(mat):
 		var finish := ShaderMaterial.new()
 		finish.shader = load("res://pavement.gdshader")
 		finish.set_shader_parameter("paint", spec.kind == "stripe")
-		finish.set_shader_parameter("aggregate", texture(spec.map if spec.map else "asphalt.webp"))
+		finish.set_shader_parameter("aggregate", texture("asphalt_floor.webp"))
 		finish.set_shader_parameter("binder", texture("asphalt.webp"))
+		if worn == null:
+			worn = Worn.new()
+			if not worn.open(DATA + "road/worn.json"): push_error("The surface of the highway is missing")
+		worn.bind(finish)
+		# The highway is crowned and drains: a thick film, and no ponds between the lanes.
+		finish.set_shader_parameter("puddles", 0.4)
 		paving.append(finish)
 		if landscape: landscape.bind(finish)
 		materials[key] = finish
@@ -609,7 +618,9 @@ func animate(game,dt):
 	if bodywork.sheet: bodywork.window("pane-l", game.aperture)
 	apron.set_shader_parameter("rain",game.rain)
 	for finish in paving:
-		finish.set_shader_parameter("rain", game.rain)
+		finish.set_shader_parameter("wet", game.rain)
+		finish.set_shader_parameter("falling", game.rain)
+		if game.rain > 0.0: finish.set_shader_parameter("seconds", fmod(Time.get_ticks_msec() * 0.001, 600.0))
 	wet = game.rain
 	night = maxf(smoothstep(16.8,19.2,game.hour),1.-smoothstep(5.,7.4,game.hour))
 	update_glow(night)

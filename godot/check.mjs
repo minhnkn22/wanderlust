@@ -30,6 +30,7 @@ try {
       p.endsWith('white_stucco.webp.bin') ||
       p.endsWith('white_stucco_nor_gl.webp.bin') ||
       p.endsWith('asphalt.webp.bin') ||
+      p.endsWith('asphalt_floor.webp.bin') ||
       p.endsWith('brushed_concrete_diff.webp.bin') ||
       p.endsWith('pacific.bin') ||
       /\/sounds\.(?:bin|json)$/.test(p) ||
@@ -53,6 +54,7 @@ try {
       p.includes('/data/fronts') ||
       p.includes('/data/hillside') ||
       p.includes('/data/trees') ||
+      p.includes('/data/road') ||
       p.includes('/data/shops') ||
       p.includes('people-'),
   })
@@ -94,6 +96,7 @@ try {
     ['car_park', '--capture-trial'],
     ['yards', '--capture-trial'],
     ['highway'],
+    ['road_surface'],
     ['older_trips'],
     ['beach_houses'],
     ['hillside'],

@@ -18,7 +18,7 @@ The shops on the hill side of Malibu's highway stood in bushes, some of them beh
 ## Measured, read off, invented
 
 - **Read off the photograph of 12 May 2022** (NAIP, 0.6 m, laid out straight along the road): outlines, what they are paved with, rows of stalls and how far apart, by eye, good to about a metre.
-- **Measured in it:** how light each finish is against the lanes of the road, in the sun and without cars: tar 1.1 times, pavers 1.4, concrete 1.7, gravel 1.8. The yards of one finish differ by up to twice, and so they do here (`tone`).
+- **Measured in it:** how light each finish is against the lanes of the road, in the sun and without cars: tar 1.1 times, pavers 1.4, concrete 1.7, gravel 1.8. The yards of one finish differ by up to twice, and so they do here (`tone`). The lanes themselves are as light as [the photograph of 2025](godot-road-surface.md) makes them.
 - **Told by the cars at the kerb:** a dropped kerb cannot be seen from above. An entrance lies where none of the [surveyed cars](godot-highway.md) stands. A third of the first guesses would have been parked over. Eleven then moved aside again for lamps and poles, which stand where the browser game put them.
 - **Not as it is:** all yards are flat and as high as the pavement. The game's hill begins 26 to 34 m from the middle of the road, some real yards go on to 45 m. Where the hill cuts one off stands a wall of half a metre, and rows that lay behind it have moved forward or are left out.
 - **Invented:** which stalls are taken, by which cars.

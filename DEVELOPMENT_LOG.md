@@ -1,4 +1,16 @@
 # Wanderlust development log
+## The real surface of Malibu's highway · 26 December 2026
+
+Branch feat/real-road, the engine's half is Atum World's feat/worn-road. One scan of asphalt with one crack in it lay on four kilometres of road. Now [the road has its own patches, dark lanes and words](docs/godot-road-surface.md).
+
+- **The finest free picture was taken after a fire.** NOAA flew the coast on 28 January 2025 at 7.4 cm a pixel. The yearly surveys have 30 and 60. Only the grey of the tar is kept from it.
+- **A plan from an older picture was wrong in many places:** zigzag bars that are not there, a crossing that has been built since, dashes out of step, no words at all.
+- **The photograph lies up to 1.8 m beside the road,** and not everywhere alike. The tool finds the painted lines and moves it under them, and refuses a stretch where it finds none.
+- **Mirrored at first:** in the tool left is the left of who drives, and in my strips up was the hill. A test holds one patch and one trench to their side now.
+- **All tones hang together.** With lanes twice as light the car park looked dark, then too pale by eye. Lanes, paint, pavement and car park have the ratios of the photograph now: the car park 1.45 times the lanes.
+- **Rain showed what sunshine hid:** the wet road looked like ice, and trees beyond a hundred metres stood black in white mist. The first has the engine's rain now. The second was a shader with its own air that nobody had turned on; it had made far trees too dark in all weathers since they were planted.
+- **Read a log's date before its result.** "All four parts passed" was the log of the run before. The new one was still going, and had been going while the costs were measured. Both were done again.
+- **Skipped:** kerbs and entrances from the same photograph, a signal at the new crossing, puddles where the real road holds water.
 ## The yards before Malibu's shops · 26 December 2026
 
 Branch feat/shop-yards, the engine's half has the same name. Shops stood in bushes and behind the browser game's fences where the photograph has car parks. [31 yards with 33 entrances and 142 stalls](docs/godot-yards.md) now.
