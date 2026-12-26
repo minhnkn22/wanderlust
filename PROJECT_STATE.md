@@ -1,5 +1,9 @@
 # Wanderlust · Project state
 
+## Parked cars in Malibu and Bixby Creek · 26 December 2026
+
+Branch feat/vehicle-detail takes [Atum World #74](https://github.com/anka-ventures-labs/atum-world/pull/74) at `1190f26` in both places. The six cars keep their panels, glass and tyres at the far end of a car park. [Compare all six](records/runs/engines/vehicle-detail/README.md). Review at speed on a Mac is still open. Merge the engine first and refresh the pins if the reviewed commit changes.
+
 ## The real houses along Malibu's beach · 25 December 2026
 
 Branch feat/beach-fronts. [120 houses between the highway and the sand](docs/godot-beach-houses.md) have their real places, heights and roofs out of public surveys, and invented fronts in the manner of the place. They cost no more than the blocks before them. The engine's half is Atum World's `tools/houses` and `fronts/`.

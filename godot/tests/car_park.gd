@@ -26,6 +26,7 @@ func at(along: float, out: float) -> Vector3:
 
 
 func run():
+	_parked_models()
 	scene = load("res://main.tscn").instantiate()
 	root.add_child(scene)
 	scene.set_process(false)
@@ -46,6 +47,19 @@ func run():
 	_night()
 	if not failed: print("CAR PARK OK, %d cars, driven through at up to %.1f km/h" % [lot.standing.cars.size(), most * 3.6])
 	quit(1 if failed else 0)
+
+
+# The engine can simplify older cars on the fly. A missing bake in a new build must still fail.
+func _parked_models():
+	var seen := {}
+	for row in JSON.parse_string(FileAccess.get_file_as_string("res://data/malibu_traffic.json")).cars:
+		if seen.has(row.car): continue
+		seen[row.car] = true
+		var folder := "res://data/cars/%s/" % row.car
+		var far := FileAccess.get_size(folder + "far.glb.bin")
+		var plain := FileAccess.get_size(folder + "plain.glb.bin")
+		check(plain > 0 and plain < far, "%s needs both parked models, got %d and %d bytes" % [row.car, far, plain])
+	check(not seen.is_empty(), "no models for the car park")
 
 
 func _ground():

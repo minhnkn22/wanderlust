@@ -42,6 +42,11 @@ two different subjects and a moving camera before removing the local one. Keep s
 rights in content packs. Record the tested engine revision in the lockfile
 so another game can upgrade on its own schedule.
 
+For each car in the native fleet, take `body.glb.bin`, `far.glb.bin`,
+`plain.glb.bin` and `sheet.json` together. The pier and the highway use
+different distances for the last model. Both use the same files and loader
+as Bixby Creek. [Matched views, cost and credits](../records/runs/engines/vehicle-detail/README.md).
+
 ## Upgrade from a reviewed commit
 
 Run these commands from Wanderlust with Node 24, Git and Godot 4.7.2. The

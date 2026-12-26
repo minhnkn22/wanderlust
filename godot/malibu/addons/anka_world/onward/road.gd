@@ -17,7 +17,8 @@ extends Node3D
 ##
 ## road.here is the stretch where somebody is: its town, footing and lanes are those to walk and drive on. ride.carry_over(road.here.town, by, ...) takes a car and all traffic along.
 ##
-## In `look` besides: plants {"folder", "scrub": [kinds], "trees": [kinds], "near": {} and "far": {} as profiles of thicket.gd for the two}
+## In `look` besides: plants {"folder", "scrub": [kinds], "trees": [kinds], "near": {} and "far": {} as profiles of thicket.gd for the two}, and
+##                    for a wood with something below its trees "under": [kinds], "close": {} its profile
 ##                    hills [{"file": "res://data/far", "at": [x, z]}], made by tools/landscape/far.py without `frame`, on a grid that ends at whole 64 metres of the road's map
 
 signal moved(by: Vector3)
@@ -43,11 +44,15 @@ var folder := ""
 var here: Stretch
 ## All that are there, by id.
 var stretches := {}
+var _lit := []
 ## Where the world's zero lies on the road's map.
 var origin := Vector2i.ZERO
 var grown := Grown.new()
 var scrub: Thicket
 var trees: Thicket
+## Ferns and their like, or null.
+var under: Thicket
+var _planted: Array[Thicket] = []
 var hills: Land
 ## Whatever shows a pattern that lies still in the world and is not a stretch's own: finishes, bridges and what the game adds.
 var materials: Array[ShaderMaterial] = []
@@ -81,16 +86,19 @@ func open(path: String, from: String) -> bool:
 		for mat in some.values():
 			if mat is ShaderMaterial: materials.append(mat)
 	if look.has("plants"):
-		scrub = _planted("scrub", "near", {"shade": 50.0})
-		trees = _planted("trees", "far", {"near": 40.0, "mid": 150.0, "far": 4500.0, "band": 12.0, "tile": 192.0, "step": 8.0, "breeze": 0.08, "far_shadows": true})
+		scrub = _plant("scrub", "near", {"shade": 50.0})
+		trees = _plant("trees", "far", {"near": 40.0, "mid": 150.0, "far": 4500.0, "band": 12.0, "tile": 192.0, "step": 8.0, "breeze": 0.08, "far_shadows": true})
+		# Small things: beyond some dozen metres the ground itself has their green.
+		if look.plants.has("under"): under = _plant("under", "close", {"near": 9.0, "mid": 26.0, "far": 80.0, "band": 4.0, "tile": 24.0, "step": 2.0, "breeze": 0.02, "shade": 16.0})
 		look.scrub = scrub.profile.far
 	return true
 
 
-func _planted(what: String, how: String, usual: Dictionary) -> Thicket:
+func _plant(what: String, how: String, usual: Dictionary) -> Thicket:
 	var out := Thicket.new()
 	add_child(out)
 	out.open(look.plants.folder, usual.merged(look.plants.get(how, {}), true))
+	_planted.append(out)
 	grown.kinds[what] = look.plants[what]
 	out.take(grown, what, look.plants[what])
 	var mat := out.afar()
@@ -105,8 +113,9 @@ func row(id: String) -> Dictionary:
 	return {}
 
 
-## There, with all that is in sight, at once. False if there is no such stretch or it cannot be read, and then nothing has changed.
-func start(id: String, at: Vector3) -> bool:
+## There, with all that is in sight, at once, or without the stretches further off than `within` metres: see fill(). False if there is no such stretch or it cannot be read, and then nothing
+## has changed.
+func start(id: String, at: Vector3, within := INF) -> bool:
 	_wait()
 	var one := row(id)
 	if one.is_empty():
@@ -118,21 +127,20 @@ func start(id: String, at: Vector3) -> bool:
 		return false
 	here = stretches[id]
 	_move_to(here.at)
-	fill(at)
+	fill(at, within)
 	return true
 
 
-## All that can be seen from there, behind a curtain: also the stretches next to it.
-func fill(at: Vector3) -> void:
-	while _next(at): _wait()
+## All that can be seen from there, behind a curtain: also the stretches next to it, as far as `fetch` or `within` says. Others come while somebody is there already, as they do on the way.
+func fill(at: Vector3, within := INF) -> void:
+	_wait()
+	while _next(at, minf(fetch, within)): _wait()
 	for one in stretches.values(): one.fill(at)
 	for one in _hidden.values(): _show(one)
 	_hidden.clear()
 	_lay_hills(at)
 	if hills: hills.fill(at)
-	if scrub:
-		scrub.fill(at)
-		trees.fill(at)
+	for thicket in _planted: thicket.fill(at)
 
 
 ## Every frame, with the eye's place in the world.
@@ -153,9 +161,7 @@ func follow(dt: float, eye: Vector3) -> void:
 	if hills:
 		_lay_hills(eye)
 		hills.follow(eye)
-	if scrub:
-		scrub.follow(eye)
-		trees.follow(eye)
+	for thicket in _planted: thicket.follow(eye)
 
 
 ## Whether somebody has gone over an end by now, into the next stretch. If so, everything has moved, and `moved` has told by how much.
@@ -219,6 +225,33 @@ func shore() -> Dictionary:
 	return out
 
 
+## The waterfalls of all that is there, each once, for audio/fall_sound.gd, in the metres of the world.
+func falls() -> Array:
+	var out := []
+	for one: Stretch in stretches.values():
+		# What nobody sees yet is told with `came`.
+		if not one.visible: continue
+		var there := func(p: Array) -> Array: return [p[0] + one.position.x, p[1], p[2] + one.position.z] + p.slice(3)
+		for fall in one.falls:
+			if not fall.visible: continue
+			var row: Dictionary = fall.row.duplicate()
+			row.path = row.path.map(there)
+			row.run = row.get("run", []).map(there)
+			out.append(row)
+	return out
+
+
+# Of two that claim one fall the first on the road has it, and before both of them whoever is seen already.
+func _once() -> void:
+	var seen := {}
+	var there := list.filter(func(row): return stretches.has(row.id)).map(func(row): return stretches[row.id])
+	for one: Stretch in there.filter(func(o): return o.visible) + there.filter(func(o): return not o.visible):
+		one.claim()
+		for fall in one.falls:
+			if seen.has(fall.id): fall.visible = false
+			elif fall.visible: seen[fall.id] = true
+
+
 ## The place to drive to for whoever goes on: a little way into the stretch after this one, or with -1 before it. In the last one it is where the road ends for now, and INF before the first.
 func onward(step := 1) -> Vector3:
 	var i := list.find_custom(func(one): return one.id == here.id)
@@ -230,6 +263,12 @@ func onward(step := 1) -> Vector3:
 	return Vector3(at.x, here.land.height_at(at.x, at.z), at.z)
 
 
+## How the houses of all stretches are lit, also of those that come later: stretch.gd, light().
+func light(outside: Vector3, sun: Vector3, lit: float) -> void:
+	_lit = [outside, sun, lit]
+	for one: Stretch in stretches.values(): one.light(outside, sun, lit)
+
+
 func _exit_tree() -> void:
 	if _task >= 0:
 		Threads.finish(_task)
@@ -239,10 +278,9 @@ func _exit_tree() -> void:
 
 
 # The nearest one that is missing is read on another thread. False if none is.
-func _next(eye: Vector3) -> bool:
+func _next(eye: Vector3, near := fetch) -> bool:
 	if _task >= 0: return true
 	var best := {}
-	var near := fetch
 	for one in list:
 		if stretches.has(one.id): continue
 		var from := Vector2(one.at[0] - origin.x, one.at[1] - origin.y)
@@ -259,7 +297,7 @@ func _next(eye: Vector3) -> bool:
 	_box = box
 	var path := folder.path_join(best.id)
 	var how := look
-	_task = WorkerThreadPool.add_task(func(): box[0] = Stretch.read(path, best, how))
+	_task = Threads.loading(func(): box[0] = Stretch.read(path, best, how))
 	return true
 
 
@@ -291,6 +329,7 @@ func _join(got: Dictionary) -> bool:
 		return false
 	one.lie(origin)
 	stretches[one.id] = one
+	if _lit: one.light(_lit[0], _lit[1], _lit[2])
 	one.town.footing.elsewhere = _street
 	# Nobody sees it before its ground is whole.
 	one.visible = false
@@ -301,8 +340,7 @@ func _join(got: Dictionary) -> bool:
 func _show(one: Stretch) -> void:
 	one.visible = true
 	_share_out()
-	if scrub:
-		for thicket in [scrub, trees]: thicket.forget(one.box())
+	for thicket in _planted: thicket.forget(one.box())
 	came.emit(one)
 
 
@@ -312,13 +350,13 @@ func _leave(id: String) -> void:
 	stretches.erase(id)
 	_hidden.erase(id)
 	_share_out()
-	if scrub:
-		for thicket in [scrub, trees]: thicket.forget(box)
+	for thicket in _planted: thicket.forget(box)
 	left.emit(id)
 
 
 # Who draws which water, where hills give way, and who tells what grows.
 func _share_out() -> void:
+	_once()
 	var seen := stretches.values().filter(func(one): return one.visible)
 	for one: Stretch in seen:
 		if one.sea == null: continue
@@ -341,9 +379,7 @@ func _share_out() -> void:
 	for one: Stretch in seen:
 		if one.growth: next.parts.append([one.growth, Vector2(one.position.x, one.position.z), one.own])
 	grown = next
-	if scrub:
-		scrub.ask(grown)
-		trees.ask(grown)
+	for thicket in _planted: thicket.ask(grown)
 
 
 static func _meet(a: Rect2, b: Rect2, side: int) -> bool:
@@ -406,6 +442,5 @@ func _move_to(to: Vector2i) -> void:
 	if hills:
 		_put_hills()
 		_give_way()
-	if scrub:
-		for thicket in [scrub, trees]: thicket.carry_over(by, Vector2(origin))
+	for thicket in _planted: thicket.carry_over(by, Vector2(origin))
 	_share_out()
