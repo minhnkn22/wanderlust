@@ -1,0 +1,86 @@
+{
+ "about": "What is asked of the surveys for the trees of the highway, and which kind stands for what. docs/godot-trees.md",
+ "laser": {
+  "survey": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_LosAngeles_1_B23",
+  "grid": {
+   "at": [
+    -1960,
+    -680
+   ],
+   "step": 1,
+   "size": [
+    3681,
+    1021
+   ]
+  },
+  "reach": 420,
+  "workers": 2
+ },
+ "growth": {
+  "area": {
+   "at": [
+    -1960,
+    -680
+   ]
+  },
+  "pixel": 1,
+  "water": -2.4,
+  "from": 3.2,
+  "green": 0.12,
+  "trimmed": 3.0,
+  "walls": 0.8,
+  "free": {
+   "primary": 15.6
+  },
+  "bare": [],
+  "trees": [
+   {
+    "kind": "cypress",
+    "below": 8,
+    "slender": 0.42,
+    "share": 0.35,
+    "keeps": true
+   },
+   {
+    "kind": "fan_palm",
+    "over": 5,
+    "slender": 0.42,
+    "keeps": true
+   },
+   {
+    "kind": "date_palm",
+    "over": 6,
+    "below": 14,
+    "share": 0.3,
+    "keeps": true,
+    "slender": 1.0
+   },
+   {
+    "kind": "blue_gum",
+    "over": 14
+   },
+   {
+    "kind": "pine",
+    "over": 8,
+    "share": 0.3
+   },
+   {
+    "kind": "sycamore",
+    "over": 6.5,
+    "share": 0.3
+   },
+   {
+    "kind": "live_oak",
+    "over": 4.8
+   },
+   {
+    "kind": "laurel_sumac"
+   }
+  ],
+  "cliff": 4,
+  "closed": true,
+  "asphalt": {
+   "primary": 0.12
+  }
+ }
+}

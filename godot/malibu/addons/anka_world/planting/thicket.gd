@@ -11,6 +11,7 @@ extends "grove.gd"
 ##   scrub.forget(Rect2(...))                 # there is something else to tell about that ground
 ##
 ## A row is ROW floats: number of the kind, x, y, z, turn, height and breadth in metres, and its tone in sRGB as 65536 r + 256 g + b with bytes, or -1.
+## If whoever tells of them also has slopes(what, rows) -> PackedFloat32Array, with how the ground climbs to the east and to the south under each row, or nothing, then plants lie along it.
 
 const Threads := preload("../threads.gd")
 const ROW := 8
@@ -75,7 +76,7 @@ func fits(by: Vector3) -> bool:
 	return is_zero_approx(fposmod(by.x + 0.5, profile.tile) - 0.5) and is_zero_approx(fposmod(by.z + 0.5, profile.tile) - 0.5)
 
 
-## Everything moves by that much, the function that tells what stands somewhere as well. `origin` as in onward/origin.gdshaderinc.
+## Everything moves by that much, the function that tells what stands somewhere as well. `origin` as in origin.gdshaderinc.
 func carry_over(by: Vector3, origin := Vector2.ZERO) -> void:
 	_wait()
 	for mat in _materials: mat.set_shader_parameter("anka_origin", origin)
@@ -188,7 +189,7 @@ func follow(eye: Vector3) -> void:
 		var rows := []
 		var reach: float = profile.mid + profile.step
 		for key in _tiles:
-			if _tiles[key].rows.size() and _away(key, eye) < reach: rows.append([_tiles[key].rows, _tiles[key].base])
+			if _tiles[key].rows.size() and _away(key, eye) < reach: rows.append([_tiles[key].rows, _tiles[key].base, _tiles[key].climbs])
 		var how := profile
 		var shapes := _shapes
 		var out := [{}]
@@ -260,6 +261,8 @@ func _ask(eye: Vector3) -> void:
 # Many threads at once run this and what it calls: see threads.gd about types.
 static func _grow(key: Vector2i, size: float, from: Object, what: StringName, shapes: Array, across: int) -> Dictionary:
 	var rows: PackedFloat32Array = from.call(what, Rect2(Vector2(key) * size, Vector2.ONE * size))
+	var climbs: PackedFloat32Array = from.call(&"slopes", what, rows) if from.has_method(&"slopes") else PackedFloat32Array()
+	if climbs.size() != rows.size() / ROW * 2: climbs = PackedFloat32Array()
 	var out := PackedFloat32Array()
 	out.resize(rows.size() / ROW * 16)
 	var low := Vector3.INF
@@ -269,17 +272,21 @@ static func _grow(key: Vector2i, size: float, from: Object, what: StringName, sh
 		var shape: Dictionary = shapes[int(rows[i])]
 		var variant: Array = shape.variants[_variant(rows[i + 1], rows[i + 3], shape.variants.size())]
 		_pose(out, n, rows, i, variant)
+		if climbs: _lean(out, n, climbs[i / ROW * 2], climbs[i / ROW * 2 + 1])
 		var tint := _tint(rows[i + 7], shape.mean)
 		out[n + 12] = variant[0]
 		out[n + 13] = variant[1]
 		out[n + 14] = across
 		out[n + 15] = floorf(minf(tint.x * 128.0, 255.0)) * 65536.0 + floorf(minf(tint.y * 128.0, 255.0)) * 256.0 + floorf(minf(tint.z * 128.0, 255.0))
 		var at := Vector3(rows[i + 1], rows[i + 2], rows[i + 3])
-		var side := Vector3(rows[i + 6], 0, rows[i + 6])
+		var tall: float = variant[2]
+		var reach: float = variant[3]
+		var broad := rows[i + 6] if rows[i + 6] > 0.0 else rows[i + 5] / tall * reach
+		var side := Vector3(broad, broad * (absf(climbs[i / ROW * 2]) + absf(climbs[i / ROW * 2 + 1])) if climbs else 0.0, broad)
 		low = low.min(at - side)
 		high = high.max(at + side + Vector3(0, rows[i + 5] * 1.1, 0))
 		n += 16
-	return {"rows": rows, "far": out, "box": AABB(low, high - low) if n else AABB()}
+	return {"rows": rows, "climbs": climbs, "far": out, "box": AABB(low, high - low) if n else AABB()}
 
 
 static func _variant(x: float, z: float, many: int) -> int: return posmod(hash(Vector2i(roundi(x * 10.0), roundi(z * 10.0))), many)
@@ -288,7 +295,8 @@ static func _variant(x: float, z: float, many: int) -> int: return posmod(hash(V
 static func _pose(out: PackedFloat32Array, n: int, rows: PackedFloat32Array, i: int, variant: Array) -> void:
 	var reach: float = variant[3]
 	var tall: float = variant[2]
-	var wide := rows[i + 6] / reach
+	# 0 for as broad as it is made.
+	var wide := rows[i + 6] / reach if rows[i + 6] > 0.0 else rows[i + 5] / tall
 	var c := cos(rows[i + 4]) * wide
 	var s := sin(rows[i + 4]) * wide
 	out[n] = c
@@ -299,6 +307,19 @@ static func _pose(out: PackedFloat32Array, n: int, rows: PackedFloat32Array, i: 
 	out[n + 8] = -s
 	out[n + 10] = c
 	out[n + 11] = rows[i + 3]
+
+
+# Along a slope that climbs so much to the east and to the south. What is upright stays so. Up and down the slope it gets narrower on the map, halfway to as long as it was, or its leaves would be drawn out.
+static func _lean(out: PackedFloat32Array, n: int, east: float, south: float) -> void:
+	var steep := east * east + south * south
+	if steep < 1e-6: return
+	var less := (pow(1.0 + steep, -0.25) - 1.0) / steep
+	for k in [0, 2]:
+		var up := less * (east * out[n + k] + south * out[n + k + 8])
+		out[n + k] += up * east
+		out[n + k + 8] += up * south
+	out[n + 4] = east * out[n] + south * out[n + 8]
+	out[n + 6] = east * out[n + 2] + south * out[n + 10]
 
 
 # A plant keeps some of its own green: a photograph has the ground between its leaves as well.
@@ -314,7 +335,7 @@ func _show() -> void:
 	_task = -1
 	for k in _batch.size():
 		var made: Dictionary = _made[k]
-		var tile := {"rows": made.rows, "node": null, "base": Vector3.ZERO}
+		var tile := {"rows": made.rows, "climbs": made.climbs, "node": null, "base": Vector3.ZERO}
 		_tiles[_batch[k]] = tile
 		if made.far.is_empty(): continue
 		_shown += made.rows.size() / ROW
@@ -346,6 +367,7 @@ static func _gather(tiles: Array, eye: Vector3, how: Dictionary, shapes: Array) 
 	for tile: Array in tiles:
 		var rows: PackedFloat32Array = tile[0]
 		var base: Vector3 = tile[1]
+		var climbs: PackedFloat32Array = tile[2]
 		for i in range(0, rows.size(), ROW):
 			var d := (Vector3(rows[i + 1], rows[i + 2], rows[i + 3]) + base).distance_to(eye)
 			if d > mid: continue
@@ -355,6 +377,7 @@ static func _gather(tiles: Array, eye: Vector3, how: Dictionary, shapes: Array) 
 			var row := PackedFloat32Array()
 			row.resize(16)
 			_pose(row, 0, rows, i, shape.variants[v])
+			if climbs: _lean(row, 0, climbs[i / ROW * 2], climbs[i / ROW * 2 + 1])
 			row[3] += base.x
 			row[7] += base.y
 			row[11] += base.z

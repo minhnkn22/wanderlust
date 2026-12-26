@@ -1,10 +1,16 @@
 # Wanderlust · Project state
 
+## Malibu's real trees · 26 December 2026
+
+Branch feat/real-trees, the engine's half is Atum World's feat/surveyed-trees. [19,616 trees](docs/godot-trees.md) stand along the highway where the laser survey of 2023 saw them, as high and as broad, in the greens that they have in the photograph of 2022: palms by the villas, street trees, hedges, the blue gums on the ridge. The browser's trees and its palms along the kerb are gone from this drive. Which kind a tree is, unless it is a palm, is a guess.
+
+The game is on Atum World's present state again, some fifty merges further.
+
+Next: signs, yards and car parks before the shops, and the light of their windows on the street.
+
 ## The real houses on Malibu's hill side · 26 December 2026
 
 Branch feat/hill-side, the engine's half has the same name in Atum World. [202 shops, inns, flats and villas](docs/godot-hillside.md) stand across from the beach now where they really do, with their heights and roofs out of the survey, and with them both sides of the highway are measured. The long repeated blocks of the browser game are gone from this drive. Their fronts are invented in the manner of the place.
-
-Next: the trees on both sides, which the same laser saw, then signs and yards before the shops.
 
 ## The real houses along Malibu's beach · 25 December 2026
 

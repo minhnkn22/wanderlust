@@ -1,0 +1,72 @@
+extends SceneTree
+# The surveyed trees: all of them open, each stands on the hill and beside what is built or drives, whoever walks into a trunk is stopped, and they grow round the eye.
+const Game = preload("res://game.gd")
+const Trees = preload("res://trees.gd")
+const Row := Trees.Thicket.ROW
+var road
+var trees: Trees
+var failed := false
+
+
+func _initialize():
+	run.call_deferred()
+
+
+func check(good: bool, what: String):
+	if good: return
+	push_error(what)
+	failed = true
+
+
+func run():
+	var g := Game.new()
+	g.autosave = false
+	g.save_base = "user://test-trees-" + str(OS.get_process_id())
+	root.add_child(g)
+	g.setup(JSON.parse_string(FileAccess.get_file_as_string("res://data/route.json")))
+	road = g.road
+	trees = Trees.new()
+	root.add_child(trees)
+	var field := Field.new()
+	check(trees.setup({"field": field}), "the trees do not open")
+	var said: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/trees/trees.json"))
+	var rows := trees.growth.trees(trees.growth.span())
+	check(trees.growth.count == said.trees and rows.size() / Row == said.trees and said.trees > 15000, "%d of %d trees" % [rows.size() / Row, said.trees])
+	check(field.crowns == said.trees, "%d crowns throw shade" % field.crowns)
+	_stand(g, rows, said.kinds)
+	# They grow where one looks, and only there.
+	for s in [15400.0, 17000.0, 18400.0]:
+		trees.thicket.fill(road.pose(s, 0).origin + Vector3.UP * 1.6)
+		await process_frame
+		check(trees.counts().surveyed == said.trees and trees.thicket.get_child_count() > 0, "nothing grows at %.0f" % s)
+	if not failed: print("TREES OK, %d of them" % said.trees)
+	quit(1 if failed else 0)
+
+
+func _stand(g, rows: PackedFloat32Array, kinds: Array):
+	var many := {}
+	var trunks := 0
+	for i in range(0, rows.size(), Row):
+		var p := Vector3(rows[i + 1], 0, rows[i + 3])
+		var kind: String = kinds[int(rows[i])]
+		many[kind] = many.get(kind, 0) + 1
+		check(rows[i + 5] > 3.0 and rows[i + 5] < 40.0 and rows[i + 2] > -4.0 and rows[i + 2] < 260.0, "a %s of %.1f m at %.1f m" % [kind, rows[i + 5], rows[i + 2]])
+		var s: float = road.project(p)
+		if s < road.data.start + 1.0 or s > road.data.end - 1.0: continue
+		var u: float = (p * road.frame(s)).x
+		if absf(u) > 60.0: continue
+		check(absf(u) > road.kerb + 2.4, "a %s stands %.1f m from the middle of the road at %.0f" % [kind, u, s])
+		if kind == "laurel_sumac": continue
+		trunks += 1
+		check(road.blocked(p, 0.244, s), "one walks through a %s at %.0f" % [kind, s])
+	check(trunks > 500, "only %d trunks beside the road" % trunks)
+	check(many.size() == 8 and many.fan_palm > 300 and many.date_palm > 150, "the kinds are %s" % many)
+	# Along the pavement, but for the posts that belong there.
+	for s in range(int(road.data.start) + 5, int(road.data.end) - 5):
+		for u in [road.kerb + 0.9, road.kerb + 2.0]:
+			check(not road.blocked(road.pose(s, u).origin, 0.245, s, false, Vector3.INF, false), "the pavement is shut at %d, %.1f m from the middle" % [s, u])
+
+
+class Field:
+	var crowns := 0
+	func add_canopy(rows: PackedFloat32Array) -> void: crowns += rows.size() / 5

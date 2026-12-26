@@ -28,6 +28,8 @@ var landscape
 # Kits and ground cover near the eye (flora.gd). Absent with the landscape,
 # with --no-flora and in fixtures without it; the cards then draw everywhere.
 var flora
+# The surveyed trees (trees.gd). Absent without their records.
+var trees
 # Loose sand, the tide line and what the sea left on it (coast.gd). Absent
 # with the landscape, with --no-shore and in fixtures without it; the beach
 # then draws as it did before.
@@ -249,6 +251,12 @@ func setup():
 	if ResourceLoader.exists("res://beach_houses.gd") and not OS.get_cmdline_user_args().has("--no-fronts"):
 		beach_houses = _houses("res://data/fronts")
 		hill_houses = _houses("res://data/hillside")
+	if ResourceLoader.exists("res://trees.gd") and not OS.get_cmdline_user_args().has("--no-trees") and DisplayServer.get_name() != "headless":
+		trees = load("res://trees.gd").new()
+		add_child(trees)
+		if not trees.setup(landscape, OS.get_cmdline_user_args().has("--economy")):
+			trees.free()
+			trees = null
 	# Browser TextureLoader flips the scan rows before upload.
 	terrain.set_shader_parameter("beach",texture("coast_sand_02.webp", true))
 	terrain.set_shader_parameter("beachN",texture("coast_sand_02_n.webp", true))
@@ -510,6 +518,7 @@ func environment_sync(camera: Camera3D, light, cut := true):
 	if coast: coast.sync(camera)
 	for row in [beach_houses, hill_houses]:
 		if row: row.sync(camera.global_position, light, night, wet, cut)
+	if trees: trees.sync(camera.global_position, light, cut)
 
 func environment_settling() -> bool:
 	return (landscape != null and landscape.settling()) or (flora != null and flora.settling()) \

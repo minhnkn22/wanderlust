@@ -1,10 +1,12 @@
 // What fronts.mjs leaves of the browser's sections around the measured houses: node godot/tests/roadside.mjs PROJECT
-// Nothing hangs in the air where a house was, no palm lost its crown and no crown its trunk, and every house beside the road has its walls.
+// Nothing hangs in the air where a house was, every house beside the road has its walls, and of the browser's trees none is left, nor half a one, where trees.mjs put the surveyed ones.
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import assert from 'node:assert/strict'
 import { road, middle, PALM } from '../highway.mjs'
 import { FROM, TO, hills, soil, things, walls } from '../fronts.mjs'
+import { TREE, read, surveyed } from '../trees.mjs'
 
 const data = join(process.argv[2], 'data')
 const { specs } = JSON.parse(readFileSync(join(data, 'world.json')))
@@ -24,16 +26,28 @@ assert(plants.length > 300, 'their gardens are gone')
 const floating = plants.filter(({ x, z, low }) => low[1] > soil(ground(x, z)) + 1.01)
 assert.equal(floating.length, 0, floating.length + ' plants hang in the air, the first at ' + JSON.stringify(floating[0]))
 
-const side = files(/^r\d+\.glb\.bin$/).flatMap(things).filter(({ x, z }) => ((q) => q.s > FROM && q.s < TO)(place(x, z)))
-const long = ({ low, high }) => Math.hypot(high[0] - low[0], high[2] - low[2])
-const trunks = side.filter((one) => one.low[1] < 1 && one.high[1] > 4 && long(one) < 4)
-const palms = trunks.filter(({ material }) => specs[material].map === PALM.trunk)
-const crowns = side.filter((one) => one.low[1] > 3 && one.corners > 400 && specs[one.material].map === PALM.crown)
-// Between the middle of a crown and the top of a trunk.
-const far = (crown, palm) => Math.hypot(crown.x - palm.top[0], crown.z - palm.top[2])
-assert(palms.length > 60 && crowns.length === palms.length, `${palms.length} palms and ${crowns.length} crowns`)
-for (const one of crowns) assert(palms.some((palm) => far(one, palm) < 1), 'a crown without a palm at ' + place(one.x, one.z).s.toFixed(0))
-for (const one of palms) assert(crowns.some((crown) => far(crown, one) < 1), 'a palm without a crown at ' + place(one.x, one.z).s.toFixed(0))
+const known = surveyed(JSON.parse(readFileSync(new URL('../regions/malibu_trees/survey.json', import.meta.url))), place)
+const side = files(/^r\d+\.glb\.bin$/).flatMap(things)
+const half = side.filter((one) => known(one.x, one.z) && one.high[1] > 2 && [PALM.trunk, PALM.crown].includes(specs[one.material].map))
+assert.equal(half.length, 0, half.length + ' palms or halves of them beside the road')
+const old = files(/^(r\d+|sector\d+|-?\d+_-?\d+)\.glb\.bin$/).flatMap(things).filter((one) => canopy(one) && one.high[1] - one.low[1] >= TREE && known(one.x, one.z))
+assert.equal(old.length, 0, old.length + " of the browser's trees stand between the surveyed ones")
+
+// The surveyed ones: beside every road, wall and stall, and as solid as they are thick.
+const { sheet, trees } = read(pathToFileURL(join(data, 'trees') + '/'))
+assert(trees.length > 15000 && trees.length === sheet.trees, trees.length + ' trees')
+const boxes = new Set(route.walls.map(([[x, , z]]) => x + ' ' + z))
+let trunks = 0
+for (const [x, z, high, broad, kind] of trees) {
+  const { s, u } = place(x, z)
+  assert(high > 3 && high < 40 && broad >= 0 && broad < 30, `a tree ${high} m high and ${broad} broad`)
+  if (s < FROM || s > TO) continue
+  assert(Math.abs(u) > 15, 'a tree in the road at ' + s.toFixed(0))
+  if (Math.abs(u) > 90 || sheet.kinds[kind] === 'laurel_sumac') continue
+  assert(boxes.has(+x.toFixed(2) + ' ' + +z.toFixed(2)), 'a tree is air at ' + s.toFixed(0))
+  trunks++
+}
+assert(trunks === route.trees && trunks > 1000, trunks + ' trunks beside the road, and the route has ' + route.trees)
 
 // Every box with a corner nearer than 90 m belongs to a house one cannot walk into.
 const { houses } = JSON.parse(readFileSync(join(data, 'hillside/houses.json')))
@@ -47,4 +61,4 @@ for (const one of houses) {
   for (const row of boxes) assert(there.has(JSON.stringify(row)), 'house ' + one.id + ' is air')
 }
 assert(solid > 70, 'only ' + solid + ' houses beside the road')
-console.log(`Fronts: ${plants.length} plants on the ground, ${palms.length} whole palms, ${solid} solid houses`)
+console.log(`Fronts: ${plants.length} plants on the ground, ${trees.length} surveyed trees, ${trunks} of them solid, ${solid} solid houses`)

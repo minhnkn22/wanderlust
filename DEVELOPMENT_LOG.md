@@ -1,4 +1,19 @@
 # Wanderlust development log
+## Malibu's real trees · 26 December 2026
+
+Branch feat/real-trees, the engine's half is feat/surveyed-trees. [19,616 surveyed trees](docs/godot-trees.md) stand in the place of 44,000 cards of leaves and 651 palms that the browser game had dealt out by lot.
+
+- **The ready-made sheet of heights was wrong at the foot of the bluff:** trees of twenty metres that are earth, all along the road. It is from 2016, a point every two metres, over a ground of its own that is smoothed. The points of 2023 themselves, each measured from the ground right below, take two and a half minutes for four kilometres.
+- **Too bright, then too yellow.** The aerial photograph is hazy and stretched, and so were the greens taken from it. The next ones came off photographs of sunlit leaves and glowed. The highway in the same photograph is asphalt, whose brightness is known, and the deepest shadows show how much of the picture is air: between the two a crown reflects some 4% of the light, half of what had been believed.
+- **4,100 trees that were none.** To find trees in hedges, the tool looks beside the highest ones as well, and counted the rim of single crowns. In Malibu it had looked right. An invented tree alone on a lawn told.
+- **A black picture** and frames that timed out came from a full memory, not from the trees: the same without them.
+- **Two of five test parts of the engine had said nothing.** They skip themselves where a tool is not installed, and end well. The script that starts them here says so now.
+- **Skipped:** bushes and hedges below 3.2 m, burned and dead trees, signs and yards.
+
+REVIEW
+
+**Verified:** VERIFIED
+
 ## The real houses on Malibu's hill side · 26 December 2026
 
 Branch feat/hill-side, the engine's half is its #77. The long, repeated blocks on the inland side of the drive were the weakest thing one saw there. [202 measured houses](docs/godot-hillside.md) stand in their place, 191 with the roof that the survey of 2023 saw, half of them within 0.54 m.

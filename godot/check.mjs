@@ -51,6 +51,7 @@ try {
       p.includes('/footing') ||
       p.includes('/data/fronts') ||
       p.includes('/data/hillside') ||
+      p.includes('/data/trees') ||
       p.includes('people-'),
   })
   // Exercise the same scripts as the current checkout even when the
@@ -93,6 +94,7 @@ try {
     ['older_trips'],
     ['beach_houses'],
     ['hillside'],
+    ['trees'],
     ['beachgoers', '--capture-trial'],
     ['openings'],
     ['anka_architecture'],

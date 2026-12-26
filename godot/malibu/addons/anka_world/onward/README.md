@@ -5,13 +5,13 @@ A road longer than one place, driven without a stop and without a curtain. `tool
 - `road.gd`: which stretches are there. It reads the next one on another thread when somebody comes within 3 km, lets one go that lies 4.2 km behind, and moves the whole world back when somebody drives over an end.
 - `stretch.gd`: one of them, out of its folder: ground, streets, bridges, sea, plants, those who stand there. A place of one stretch can use it alone.
 - `grown.gd`: what grows on all that are there, told as one ground, so that one pair of thickets does for the whole road.
-- `origin.gdshaderinc`: patterns that stay where they are while the numbers change under them.
+- `../origin.gdshaderinc`: patterns that stay where they are while the numbers change under them.
 
 ```gdscript
 road.look = {"scans": scans, "ground": {...}, "sea": {...}, "plants": {...}, "hills": [...], "finishes": {...}, "bridges": {...}, "bind": rig.bind}
 add_child(road)
 road.open("res://data/road.json", "res://data/stretches")
-road.start("bixby", at)                                  # behind a curtain
+road.start("bixby", at, 1200.0)                          # behind a curtain. What lies further off than that comes while one plays
 road.moved.connect(func(by):                             # everything of your own that has a place
 	walker.ground = road.here.town.footing
 	walker.carry_over(by)
@@ -22,13 +22,20 @@ func _process(dt):
 	road.follow(dt, camera.position)
 ```
 
+A stretch whose folder has `houses/` from [tools/houses/scattered.py](../../../tools/houses/README.md) shows them in place of the town's plain boxes, each house on one side of the line only. The things to bump into stay the town's.
+With a `swell.json` of [tools/landscape/swell.py](../../../tools/landscape/README.md) the sea of a stretch bends over its bed. One that was reckoned for another way or length than `look.sea` has is left alone, and the waves run straight.
+
+A `falls.json` of [tools/landscape/falls.py](../../../tools/landscape/README.md) is drawn as well, each fall by the stretch in which it lands, and `road.falls()` has all of them for `audio/fall_sound.gd`.
+Tell them the light with every change of the hour, `road.light(sky + sun * 0.3, to_sun, share_of_lamps)`: stretches that come later hear it too.
+
 ## Why the world moves
 
 Numbers of 32 bits place a thing to a millimetre within some 8 km, and to 3 cm after 400. So every stretch counts metres from its own middle. Whoever goes 16 m over an end is in the next, and in that frame everything
 moves by `moved(by)`: cars, walkers, rain, sounds, plants. `by` is a whole number of metres and of 192, so tiles, sections and dice for plants fall where they fell before. Whatever keeps a place of its own has a
 `carry_over(by)`: `streets/ride.gd`, `traffic.gd`, `driver.gd`, `fleet.gd`, `walking/walker.gd`, `weather/rain.gd`, `audio/voices.gd`, `passes.gd`, `calls.gd`, `coast_sound.gd`, `planting/thicket.gd`. A new system needs one too.
 
-A saved game names the stretch beside the place. `start()` in a running game, to load one or to look at another place, may let go of the town that a ride still stands in. Carry the ride over afterwards, as in
+A saved game names the stretch beside the place. Read it before anything is built and start there at once: a place that is built where the game begins and then where it was saved takes twice as long.
+`start()` in a running game, to load one or to look at another place, may let go of the town that a ride still stands in. Carry the ride over afterwards, as in
 `moved`, with `by` from the old `origin` to the new one. If `start()` returns false, nothing has changed: tell `keep.refuse(slot, why)`, or the next save overwrites a game that only lacks its stretch.
 
 ## What was measured

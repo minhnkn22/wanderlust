@@ -17,8 +17,10 @@ extends Node3D
 ##
 ## road.here is the stretch where somebody is: its town, footing and lanes are those to walk and drive on. ride.carry_over(road.here.town, by, ...) takes a car and all traffic along.
 ##
-## In `look` besides: plants {"folder", "scrub": [kinds], "trees": [kinds], "near": {} and "far": {} as profiles of thicket.gd for the two}
-##                    hills [{"file": "res://data/far", "at": [x, z]}], made by tools/landscape/far.py without `frame`, on a grid that ends at whole 64 metres of the road's map
+## In `look` besides: plants {"folder", "scrub": [kinds], "trees": [kinds], "near": {} and "far": {} as profiles of thicket.gd for the two}, and
+##                    for a wood with something below its trees "under": [kinds], "close": {} its profile
+##                    hills [{"file": "res://data/far", "at": [x, z]}], made by tools/landscape/far.py without `frame`, on a grid that ends at whole 64 metres of the road's map,
+##                    and those that stretches bring as far.json in their folder. The nearest is drawn. The next is read while one drives and takes its place once it is whole
 
 signal moved(by: Vector3)
 signal came(stretch: Node3D)
@@ -36,6 +38,8 @@ const PAST := 16.0
 ## Metres to a stretch from which on it is fetched, and let go.
 var fetch := 3000.0
 var drop := 4200.0
+## Metres by which other hills have to be nearer than those that are there.
+var hold := 1500.0
 var look := {}
 ## What tools/landscape/onward.py listed.
 var list: Array = []
@@ -43,15 +47,25 @@ var folder := ""
 var here: Stretch
 ## All that are there, by id.
 var stretches := {}
+var _lit := []
 ## Where the world's zero lies on the road's map.
 var origin := Vector2i.ZERO
 var grown := Grown.new()
 var scrub: Thicket
 var trees: Thicket
+## Ferns and their like, or null.
+var under: Thicket
+var _planted: Array[Thicket] = []
 var hills: Land
 ## Whatever shows a pattern that lies still in the world and is not a stretch's own: finishes, bridges and what the game adds.
 var materials: Array[ShaderMaterial] = []
+var _all_hills := []
 var _hills_at := {}
+# Those that come next: read on another thread, then drawn piece by piece where nobody sees them.
+var _hills_next := {}
+var _hills_task := -1
+var _hills_box := [{}]
+var _hills_new: Land
 var _task := -1
 var _coming := {}
 var _box := [{}]
@@ -77,20 +91,27 @@ func open(path: String, from: String) -> bool:
 	# It goes on from there, but not yet.
 	if list[-1].get("ends", []).size() > mini(list.size() - 1, 1): list[-1].open = list[-1].ends[-1]
 	folder = from
+	# Beside those of the game a stretch may bring some, with its own middle.
+	_all_hills = look.get("hills", []).duplicate()
+	for one in list:
+		if FileAccess.file_exists(from.path_join(one.id + "/far.json")): _all_hills.append({"file": from.path_join(one.id + "/far"), "at": one.at})
 	for some in [look.get("finishes", {}), look.get("bridges", {})]:
 		for mat in some.values():
 			if mat is ShaderMaterial: materials.append(mat)
 	if look.has("plants"):
-		scrub = _planted("scrub", "near", {"shade": 50.0})
-		trees = _planted("trees", "far", {"near": 40.0, "mid": 150.0, "far": 4500.0, "band": 12.0, "tile": 192.0, "step": 8.0, "breeze": 0.08, "far_shadows": true})
+		scrub = _plant("scrub", "near", {"shade": 50.0})
+		trees = _plant("trees", "far", {"near": 40.0, "mid": 150.0, "far": 4500.0, "band": 12.0, "tile": 192.0, "step": 8.0, "breeze": 0.08, "far_shadows": true})
+		# Small things: beyond some dozen metres the ground itself has their green.
+		if look.plants.has("under"): under = _plant("under", "close", {"near": 9.0, "mid": 26.0, "far": 80.0, "band": 4.0, "tile": 24.0, "step": 2.0, "breeze": 0.02, "shade": 16.0})
 		look.scrub = scrub.profile.far
 	return true
 
 
-func _planted(what: String, how: String, usual: Dictionary) -> Thicket:
+func _plant(what: String, how: String, usual: Dictionary) -> Thicket:
 	var out := Thicket.new()
 	add_child(out)
 	out.open(look.plants.folder, usual.merged(look.plants.get(how, {}), true))
+	_planted.append(out)
 	grown.kinds[what] = look.plants[what]
 	out.take(grown, what, look.plants[what])
 	var mat := out.afar()
@@ -105,8 +126,9 @@ func row(id: String) -> Dictionary:
 	return {}
 
 
-## There, with all that is in sight, at once. False if there is no such stretch or it cannot be read, and then nothing has changed.
-func start(id: String, at: Vector3) -> bool:
+## There, with all that is in sight, at once, or without the stretches further off than `within` metres: see fill(). False if there is no such stretch or it cannot be read, and then nothing
+## has changed.
+func start(id: String, at: Vector3, within := INF) -> bool:
 	_wait()
 	var one := row(id)
 	if one.is_empty():
@@ -118,21 +140,20 @@ func start(id: String, at: Vector3) -> bool:
 		return false
 	here = stretches[id]
 	_move_to(here.at)
-	fill(at)
+	fill(at, within)
 	return true
 
 
-## All that can be seen from there, behind a curtain: also the stretches next to it.
-func fill(at: Vector3) -> void:
-	while _next(at): _wait()
+## All that can be seen from there, behind a curtain: also the stretches next to it, as far as `fetch` or `within` says. Others come while somebody is there already, as they do on the way.
+func fill(at: Vector3, within := INF) -> void:
+	_wait()
+	while _next(at, minf(fetch, within)): _wait()
 	for one in stretches.values(): one.fill(at)
 	for one in _hidden.values(): _show(one)
 	_hidden.clear()
 	_lay_hills(at)
 	if hills: hills.fill(at)
-	if scrub:
-		scrub.fill(at)
-		trees.fill(at)
+	for thicket in _planted: thicket.fill(at)
 
 
 ## Every frame, with the eye's place in the world.
@@ -150,12 +171,8 @@ func follow(dt: float, eye: Vector3) -> void:
 			break
 	_clock += dt
 	if _task < 0: _next(eye)
-	if hills:
-		_lay_hills(eye)
-		hills.follow(eye)
-	if scrub:
-		scrub.follow(eye)
-		trees.follow(eye)
+	if _all_hills: _follow_hills(eye)
+	for thicket in _planted: thicket.follow(eye)
 
 
 ## Whether somebody has gone over an end by now, into the next stretch. If so, everything has moved, and `moved` has told by how much.
@@ -219,6 +236,33 @@ func shore() -> Dictionary:
 	return out
 
 
+## The waterfalls of all that is there, each once, for audio/fall_sound.gd, in the metres of the world.
+func falls() -> Array:
+	var out := []
+	for one: Stretch in stretches.values():
+		# What nobody sees yet is told with `came`.
+		if not one.visible: continue
+		var there := func(p: Array) -> Array: return [p[0] + one.position.x, p[1], p[2] + one.position.z] + p.slice(3)
+		for fall in one.falls:
+			if not fall.visible: continue
+			var row: Dictionary = fall.row.duplicate()
+			row.path = row.path.map(there)
+			row.run = row.get("run", []).map(there)
+			out.append(row)
+	return out
+
+
+# Of two that claim one fall the first on the road has it, and before both of them whoever is seen already.
+func _once() -> void:
+	var seen := {}
+	var there := list.filter(func(row): return stretches.has(row.id)).map(func(row): return stretches[row.id])
+	for one: Stretch in there.filter(func(o): return o.visible) + there.filter(func(o): return not o.visible):
+		one.claim()
+		for fall in one.falls:
+			if seen.has(fall.id): fall.visible = false
+			elif fall.visible: seen[fall.id] = true
+
+
 ## The place to drive to for whoever goes on: a little way into the stretch after this one, or with -1 before it. In the last one it is where the road ends for now, and INF before the first.
 func onward(step := 1) -> Vector3:
 	var i := list.find_custom(func(one): return one.id == here.id)
@@ -230,19 +274,27 @@ func onward(step := 1) -> Vector3:
 	return Vector3(at.x, here.land.height_at(at.x, at.z), at.z)
 
 
+## How the houses of all stretches are lit, also of those that come later: stretch.gd, light().
+func light(outside: Vector3, sun: Vector3, lit: float) -> void:
+	_lit = [outside, sun, lit]
+	for one: Stretch in stretches.values(): one.light(outside, sun, lit)
+
+
 func _exit_tree() -> void:
 	if _task >= 0:
 		Threads.finish(_task)
 		_task = -1
 		for bridge in _box[0].get("bridges", []): bridge.free()
+	if _hills_task >= 0:
+		Threads.finish(_hills_task)
+		_hills_task = -1
 	Threads.settle()
 
 
 # The nearest one that is missing is read on another thread. False if none is.
-func _next(eye: Vector3) -> bool:
+func _next(eye: Vector3, near := fetch) -> bool:
 	if _task >= 0: return true
 	var best := {}
-	var near := fetch
 	for one in list:
 		if stretches.has(one.id): continue
 		var from := Vector2(one.at[0] - origin.x, one.at[1] - origin.y)
@@ -259,7 +311,7 @@ func _next(eye: Vector3) -> bool:
 	_box = box
 	var path := folder.path_join(best.id)
 	var how := look
-	_task = WorkerThreadPool.add_task(func(): box[0] = Stretch.read(path, best, how))
+	_task = Threads.loading(func(): box[0] = Stretch.read(path, best, how))
 	return true
 
 
@@ -291,6 +343,7 @@ func _join(got: Dictionary) -> bool:
 		return false
 	one.lie(origin)
 	stretches[one.id] = one
+	if _lit: one.light(_lit[0], _lit[1], _lit[2])
 	one.town.footing.elsewhere = _street
 	# Nobody sees it before its ground is whole.
 	one.visible = false
@@ -301,8 +354,7 @@ func _join(got: Dictionary) -> bool:
 func _show(one: Stretch) -> void:
 	one.visible = true
 	_share_out()
-	if scrub:
-		for thicket in [scrub, trees]: thicket.forget(one.box())
+	for thicket in _planted: thicket.forget(one.box())
 	came.emit(one)
 
 
@@ -312,13 +364,13 @@ func _leave(id: String) -> void:
 	stretches.erase(id)
 	_hidden.erase(id)
 	_share_out()
-	if scrub:
-		for thicket in [scrub, trees]: thicket.forget(box)
+	for thicket in _planted: thicket.forget(box)
 	left.emit(id)
 
 
 # Who draws which water, where hills give way, and who tells what grows.
 func _share_out() -> void:
+	_once()
 	var seen := stretches.values().filter(func(one): return one.visible)
 	for one: Stretch in seen:
 		if one.sea == null: continue
@@ -341,9 +393,7 @@ func _share_out() -> void:
 	for one: Stretch in seen:
 		if one.growth: next.parts.append([one.growth, Vector2(one.position.x, one.position.z), one.own])
 	grown = next
-	if scrub:
-		scrub.ask(grown)
-		trees.ask(grown)
+	for thicket in _planted: thicket.ask(grown)
 
 
 static func _meet(a: Rect2, b: Rect2, side: int) -> bool:
@@ -364,38 +414,121 @@ func _give_way() -> void:
 	hills.material.set_shader_parameter("gives_way", boxes)
 
 
-# The hills whose middle is nearest. They reach out 24 km, so one lot does for a dozen stretches.
-func _lay_hills(eye: Vector3) -> void:
+# The hills whose middle is nearest. They reach out 24 km, so one lot does for half a dozen stretches.
+func _nearest_hills(eye: Vector3) -> Dictionary:
 	var best := {}
 	var near := INF
-	for one in look.get("hills", []):
+	for one in _all_hills:
 		var away := Vector2(one.at[0] - origin.x - eye.x, one.at[1] - origin.y - eye.z).length()
 		# Those that are there stay until others are a good deal nearer.
-		if one == _hills_at: away -= 1500.0
+		if one == _hills_at: away -= hold
 		if away < near:
 			near = away
 			best = one
-	if best.is_empty() or best == _hills_at: return
-	var sheet: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(best.file + ".json"))
+	return best
+
+
+# At once, behind a curtain.
+func _lay_hills(eye: Vector3) -> void:
+	# Others may be on their way to where somebody was a moment ago.
+	_forget_hills()
+	while true:
+		var best := _nearest_hills(eye)
+		if best.is_empty() or best == _hills_at: return
+		var one := _build_hills(best, _read_hills(best.file))
+		if one == null: continue
+		one.fill(eye)
+		_show_hills(one, best)
+		return
+
+
+# While somebody drives. The old ones stay until the new ones are whole.
+func _follow_hills(eye: Vector3) -> void:
+	if hills: hills.follow(eye)
+	if _hills_new:
+		# Whoever turned back meanwhile keeps what is there.
+		if _nearest_hills(eye) != _hills_next:
+			_forget_hills()
+			return
+		_hills_new.follow(eye)
+		if not _hills_new.complete(): return
+		var whole := _hills_new
+		_hills_new = null
+		_show_hills(whole, _hills_next)
+	elif _hills_task >= 0:
+		if not WorkerThreadPool.is_task_completed(_hills_task): return
+		Threads.finish(_hills_task)
+		_hills_task = -1
+		_hills_new = _build_hills(_hills_next, _hills_box[0])
+		_hills_box = [{}]
+		if _hills_new: _hills_new.visible = false
+	# One thing at a time: a stretch is wanted sooner.
+	elif _task < 0:
+		var best := _nearest_hills(eye)
+		if best.is_empty() or best == _hills_at: return
+		_hills_next = best
+		var box := [{}]
+		_hills_box = box
+		var file: String = best.file
+		# No mesh is made there, so it may run beside others without a screen, too.
+		_hills_task = WorkerThreadPool.add_task(func(): box[0] = _read_hills(file))
+
+
+static func _read_hills(file: String) -> Dictionary:
+	var sheet = JSON.parse_string(FileAccess.get_file_as_string(file + ".json"))
+	if not sheet is Dictionary or not sheet.get("file") is String: return {}
+	var number := func(v) -> bool: return (v is float or v is int) and is_finite(v)
+	for key in ["cell", "x", "z", "columns", "rows", "unit", "first"]:
+		if not number.call(sheet.get(key)): return {}
+	if sheet.cell <= 0 or sheet.columns < 2 or sheet.rows < 2: return {}
+	# Where its photograph lies: from where, and how far.
+	var frame = sheet.get("frame")
+	if not frame is Array or frame.size() != 4 or not frame.all(number) or frame[2] <= 0 or frame[3] <= 0: return {}
+	var read := Land.Heights.read(sheet, file.get_base_dir())
+	if read.is_empty(): return {}
+	var photo := Surface.picture(file + ".webp")
+	return {"frame": sheet.frame, "read": read, "photo": photo} if photo else {}
+
+
+func _build_hills(which: Dictionary, got: Dictionary) -> Land:
+	if got.is_empty():
+		push_error("The hills %s cannot be read" % which.file)
+		# Nobody asks for them again and again. Those that are there have to do, or the next nearest.
+		_all_hills = _all_hills.filter(func(one): return one != which)
+		return null
+	var one := Land.new()
+	add_child(one)
+	one.material = Surface.surface(look.scans, got.photo, Rect2(0, 0, 1, 1), look.ground)
+	one.material.set_shader_parameter("scrub", Vector2(1.0, 2.4))
+	if look.has("bind"): look.bind.call(one.material)
+	one.material.set_shader_parameter("anka_air_share", 1.0)
+	one.set_meta("frame", got.frame)
+	_put_hills(one, which)
+	one.take(got.read)
+	return one
+
+
+func _show_hills(one: Land, which: Dictionary) -> void:
 	if hills: hills.queue_free()
-	hills = Land.new()
-	add_child(hills)
-	hills.material = Surface.surface(look.scans, Surface.picture(best.file + ".webp"), Rect2(0, 0, 1, 1), look.ground)
-	hills.material.set_shader_parameter("scrub", Vector2(1.0, 2.4))
-	if look.has("bind"): look.bind.call(hills.material)
-	hills.material.set_shader_parameter("anka_air_share", 1.0)
-	hills.open(sheet, best.file.get_base_dir())
-	hills.set_meta("frame", sheet.frame)
-	_hills_at = best
-	_put_hills()
+	hills = one
+	_hills_at = which
+	hills.visible = true
 	_give_way()
 
 
-func _put_hills() -> void:
-	hills.position = Vector3(_hills_at.at[0] - origin.x, 0, _hills_at.at[1] - origin.y)
-	var frame: Array = hills.get_meta("frame")
-	hills.material.set_shader_parameter("photo_frame", Vector4(frame[0] + hills.position.x, frame[1] + hills.position.z, 1.0 / frame[2], 1.0 / frame[3]))
-	hills.material.set_shader_parameter("anka_origin", Vector2(origin))
+func _forget_hills() -> void:
+	if _hills_task >= 0: Threads.finish(_hills_task)
+	_hills_task = -1
+	_hills_box = [{}]
+	if _hills_new: _hills_new.queue_free()
+	_hills_new = null
+
+
+func _put_hills(one: Land, which: Dictionary) -> void:
+	one.position = Vector3(which.at[0] - origin.x, 0, which.at[1] - origin.y)
+	var frame: Array = one.get_meta("frame")
+	one.material.set_shader_parameter("photo_frame", Vector4(frame[0] + one.position.x, frame[1] + one.position.z, 1.0 / frame[2], 1.0 / frame[3]))
+	one.material.set_shader_parameter("anka_origin", Vector2(origin))
 
 
 func _move_to(to: Vector2i) -> void:
@@ -404,8 +537,8 @@ func _move_to(to: Vector2i) -> void:
 	for one in stretches.values(): one.lie(origin)
 	for mat in materials: mat.set_shader_parameter("anka_origin", Vector2(origin))
 	if hills:
-		_put_hills()
+		_put_hills(hills, _hills_at)
 		_give_way()
-	if scrub:
-		for thicket in [scrub, trees]: thicket.carry_over(by, Vector2(origin))
+	if _hills_new: _put_hills(_hills_new, _hills_next)
+	for thicket in _planted: thicket.carry_over(by, Vector2(origin))
 	_share_out()
