@@ -1,8 +1,13 @@
 # Where the work stands
 
-- **Works, 26 December 2026:** Highway 1 from Rocky Creek past Point Sur, Andrew Molera State Park, Big Sur, Nepenthe, below Partington Ridge past McWay Falls, Esalen and Big Creek, ten stretches, some 52 km, driven without a stop. Surveyed ground at 2 m, Bixby Creek Bridge and Rocky Creek
-  Bridge of 1932, the bridges over the Little Sur River (1953), the Big Sur River (1940), Pfeiffer Canyon (2017), Castro Canyon (1937), Torre Canyon (1955), Anderson Canyon (1961), Burns Creek (1999), Buck Creek (1965), Hot Springs Creek (1963), Lime Creek (1975) and Dolan Creek (1961), Big Creek Bridge of 1938, McWay Falls, the sea, 514,000 trees on their own ground and the scrub where a laser saw them, hills out to 24 km, the Model Y, five other makes in the traffic, 15
-  parked cars and six visitors at Bixby Creek, and sound. All but the first were made by tools alone, except that a look from above gave Point Sur's rock ground of its own (`more` in `sources/road/onward.json`). [45 views](docs/views.webp).
+- **Works, 26 December 2026:** Highway 1 from Rocky Creek past Point Sur, Andrew Molera State Park, Big Sur, Nepenthe, below Partington Ridge past McWay Falls, Esalen, Big Creek, Lucia, Limekiln, Kirk Creek and Pacific Valley to Plaskett, fifteen stretches, some 75 km, driven without a stop. Surveyed ground at 2 m, Bixby Creek Bridge and Rocky Creek
+  Bridge of 1932, the bridges over the Little Sur River (1953), the Big Sur River (1940), Pfeiffer Canyon (2017), Castro Canyon (1937), Torre Canyon (1955), Anderson Canyon (1961), Burns Creek (1999), Buck Creek (1965), Hot Springs Creek (1963), Lime Creek (1975) and Dolan Creek (1961), Big Creek Bridge of 1938, those over Vicente Creek (1964), Limekiln Creek (1957), Kirk Creek (1975), Mill Creek (1934), Wild Cattle Creek (1975) and Prewitt Creek (1948), Pitkins Curve Bridge (2013) and the rock shed at Rain Rocks (2014), McWay Falls, the sea, 746,000 trees on their own ground and the scrub where a laser saw them, hills for at least 8 km beyond all of it, the Model Y, five other makes in the traffic, 15
+  parked cars and six visitors at Bixby Creek, and sound. All but the first were made by tools alone, except that a look from above gave Point Sur's rock ground of its own (`more` in `sources/road/onward.json`). [60 views](docs/views.webp).
+- **The rock shed at Rain Rocks** is a road below a roof of stone, open to the sea between pillars. Its roof, every step of both end walls and the bridge before it are off two laser surveys to about 0.1 m, its length, breadth and spans are its builder's own, its stones are laid one by one in the colours of photographs. The lamps inside, if it has any, are not there.
+- **Paul's Slide** closed the highway for a year and a half until June 2024. The road was built anew 20 m further into the hill, and no survey has seen that yet. Its line is the map's, its height that of the old road beside it, and the slope above it is as steep as makes it end where the photograph of 2024 shows the rock end.
+- **Regent's Slide** has the ground from before it came down in February 2024, in the colours of the photograph after it. The road goes through, as it does again since January 2026.
+- **Hills beyond the hills:** the one sheet of far hills had ended below McWay Falls, and further south one looked over the edge of the world wherever no near hill stood in the way. There are three sheets now, and the next one takes over while one drives.
+- **Ground on the outer side of bends:** at six lines between stretches the fine ground had ended 32 to 96 m from the road. It goes on for some 600 m now.
 - **Redwoods as they stand there:** 128 of them that stand free, over 30 m high, were taken apart in the laser's points: half are higher than 48 m, the crown begins at a third of the height and is 9 m wide near the top and 16 in the middle. The tall ones along the road are built to that.
 - **Big Creek Bridge** of 1938 has two whole arches between two halves that hang in the air. Its deck, railings, piers and the backs of its ribs are the laser's of 2016. What lies below them follows the drawing that its engineer H. E. Kuphal published in May 1939: laid over the survey, the two are 0.3 m apart at most and the ribs fit within 0.08 m. The walls that closed its piers later and the openings of the railing were judged from photographs.
 - **Bare rock bears no trees.** The sheet of how high plants stand took the tips of crags for wood, on every stretch: some 38,000 points of 2 m are rock now, most of them on the first three stretches.
@@ -10,7 +15,7 @@
 - **McWay Falls** falls 24 m from its rock onto the beach, where a laser survey of 2016 with 20 points to the square metre has its edge and its foot. The park says 80 feet. How broad it is, half a metre above and one below, was measured on a photograph from in front. How much water there is nobody measures: 50 litres a second make it as dense as on that photograph.
   It falls as fast as water does, is as loud as that much water has power by two published measurements, and is not heard on the road.
 - **The swell** turns towards the shore as it gets shallow, breaks along it and goes round rocks. Until now it stood across the coast in stripes, which one saw from above. Its way, height and length are chosen, how it bends follows from the surveyed bed, and on all lines between stretches both sides agree.
-- **Houses:** 482 of them stand as measured or as a guess says so. A laser survey saw the roofs of 353, off by 0.2 to 0.6 m in the middle, two were measured by hand in its points, and 127 lie under trees and get a stock house. Walls with boards, sash windows, doors and eaves are
+- **Houses:** 586 of them stand as measured or as a guess says so. A laser survey saw the roofs of 431, off by 0.2 to 0.6 m in the middle, two were measured by hand in its points, and 153 lie under trees and get a stock house. Walls with boards, sash windows, doors and eaves are
   invented in the manner of the lodges here. They stand on their own slopes: blind towards the hill, down to the ground on the other side. A third of the rooms have a lamp on after dusk.
 - **What is round is round:** the three redwood tanks of the gallery beside the road, seven other houses and water tanks. The map draws them as circles, and their heights are the laser's. That the gallery's walls are of redwood staves follows from what it is known for. Where its windows and its door are is not known here.
 - **Bridges with a deck of concrete** have one where the map says so: Bixby Creek, Rocky Creek, Little Sur, Torre Canyon, all three at Esalen and Big Creek. How dark it is has been chosen between its scan and an aerial photograph that is too bright to measure by.
@@ -24,17 +29,17 @@
 - **The lines between stretches:** both sides know the lane within 0.3 m at all but the first (0.47), and its height within 0.03 m. Nepenthe first met Big Sur with a kink of 1.8 m, since one was traced on one summer and one on two. The car drives itself over them, other cars go along, and one gets over on foot and out of a saved game (`tests/onward.gd`).
 - **The floor of the woods:** needles below redwoods and grey leaves below alders, in the colours of two photographs, and ferns in drifts. Ferns are what people have recorded there. Where they stand is a guess. It costs about half a millisecond a frame between the redwoods.
 - **A saved game begins where it stopped,** and in Big Sur after 21 s and not 30, at the bridge after 11 and not 14. The next stretch comes while one plays.
-- **Checks:** `tests/start.gd` (every key, saves), `tests/crossing.gd` (over the bridge in 34 s, none of the four wheels more than 0.02 m off the road, the railing holds, one gets out on the bridge and walks under it), `tests/onward.gd` (the first lines, the far ones in four parts, the waterfall, and saved games far down the road).
+- **Checks:** `tests/start.gd` (every key, saves), `tests/crossing.gd` (over the bridge in 34 s, none of the four wheels more than 0.02 m off the road, the railing holds, one gets out on the bridge and walks under it), `tests/onward.gd` (the first lines, the far ones in six parts, the waterfall, how far the hills go, and saved games far down the road).
 - **Speed:** `tests/seam_pace.gd` on an M2 with 8 GB at 1280 by 720, half a minute over a line. From Point Sur to Molera: 13.3 ms a frame, 99 of 100 within 24. From Molera into the redwoods of Big Sur: 24 ms with all stops counted, most frames about 19. Standing between the
   redwoods took 38 ms, half of it for shade, and takes 15.6 since the sun's shadow map is 2048 wide and trees are whole up to 24 m. Single stops of 0.2 to 2 s come at another place in each run, never in the game's own scripts, with 4 to 5 GB of the memory swapped out by
   other programs. That they come from the full memory is likely, not proven.
   The houses cost nothing that can be told from this noise: over the line to Big Sur 23.3 and 18.6 ms with them and 20.2 without.
 - **Play it in a browser:** https://nms-mac-mini.tail349cbf.ts.net:8449/ on the tailnet, from a copy in `~/Wanderlust-native/play-bixby` on the Mac mini. `update.sh` there takes this folder's newest state.
-- **Engine:** Atum World `main` since its pull request 73. `atum.lock.json` names the commit.
+- **Engine:** Atum World `main` since its pull request 76. `atum.lock.json` names the commit.
 
 ## Next
 
-1. The road goes on: past Big Creek and some 90 more to Malibu, where the older native build of Wanderlust waits. Each takes a few minutes of machine time and a look.
+1. The road goes on: past Plaskett and some 85 more to Malibu, where the older native build of Wanderlust waits. Each takes a few minutes of machine time and a look.
 2. The game data of those after Point Sur lie in a store outside Git ([README](README.md#a-road-of-stretches)), some 50 to 90 MB each. All of the road would be some 5 to 7 GB.
 3. Birds that one also sees.
 
@@ -54,7 +59,9 @@
 - Under cypresses the ground has the colour of the open ground around: no photograph of what lies there was at hand.
 - Nobody stands and nothing is parked south of Bixby Creek yet: that takes marks on a photograph.
 - The track from the houses at Big Creek down to its beach stops at the bridge: it would run below Highway 1, and a stretch has one ground there.
-- South of Big Creek, above the sea, the road ends for now, and only the hills go on.
+- South of Plaskett, before Gorda, the road ends for now, and only the hills go on.
+- The far hills around Plaskett have a strip of sea fog on the coast 20 km further south, as the satellite saw it that day. The next sheet should take another day.
+- The openings of the rock shed are as its builder's drawing and photographs have them, and what its roof rests on inside is reckoned. Gravel lies on the roof; how thick it is nobody says.
 - Esalen has its houses and tanks as measured. Its hot baths on the cliff, the pool, the garden and the lawns are not made: the ground there has the colours of the photograph, and that is all.
 - The viaduct of 1981 at Sycamore Draw, 18 m along the slope, is drawn as road on the ground.
 - The tunnel to Partington Cove is not there: the path ends before it. Nor is the one below Highway 1 to the look-out over McWay Falls.

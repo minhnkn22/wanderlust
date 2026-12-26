@@ -1,0 +1,40 @@
+[
+ {
+  "at": [
+   -121.483492,
+   35.968261
+  ],
+  "number": "44 0063",
+  "over": "WILD CATTLE CREEK",
+  "carries": "STATE ROUTE 1",
+  "where": "05-MON-001-17.32",
+  "year": 1975,
+  "stuff": "6",
+  "kind": "02",
+  "spans": 3,
+  "more": 0,
+  "span": 25.2,
+  "long": 66.9,
+  "road": 9.8,
+  "deck": 10.8
+ },
+ {
+  "at": [
+   -121.491028,
+   35.983236
+  ],
+  "number": "44 0062",
+  "over": "MILL CREEK",
+  "carries": "STATE ROUTE 1",
+  "where": "05-MON-001-18.46",
+  "year": 1934,
+  "stuff": "3",
+  "kind": "02",
+  "spans": 3,
+  "more": 0,
+  "span": 17.5,
+  "long": 52.1,
+  "road": 7.3,
+  "deck": 8.5
+ }
+]

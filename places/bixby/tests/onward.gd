@@ -51,10 +51,11 @@ func run() -> void:
 		check(there == all, "Not all of the road is here, only %s. The README says how the store gives the rest" % [there])
 	if OS.get_cmdline_user_args().has("saved"):
 		waterfall()
+		hills(road.list)
 		await goes_on(there[-1])
 		return
 	# Southwards over every line there is, and back over the first. With `far` those from the third stretch on, or all of it takes minutes.
-	# `far 0/4` to `far 3/4` share them, every fourth one each, so that a longer road needs more parts and not more patience.
+	# `far 0/6` to `far 5/6` share them, every sixth one each, so that a longer road needs more parts and not more patience.
 	var far := OS.get_cmdline_user_args().has("far")
 	var ways := [] if far else [[0, 1], [1, -1]]
 	var part := PackedStringArray(["0", "1"])
@@ -174,6 +175,23 @@ func waterfall() -> void:
 		loud.append(scene.ears.falls.levels[0])
 	print("the fall is heard at %.0f dB(A) on the beach and at %.0f from far above" % loud)
 	check(loud[0] > 55.0 and loud[0] < 85.0 and loud[1] < 35.0, "The fall sounds as loud as %s" % [loud])
+
+
+# Wherever one is, there are hills for some kilometres on, on every side. The first sheet of them ended at McWay Falls, and one looked through a hole in the mountain at Paul's Slide.
+func hills(rows: Array) -> void:
+	var sheets := [{"file": "res://data/far", "at": [0, 0]}]
+	for row in rows:
+		if FileAccess.file_exists("res://data/stretches/%s/far.json" % row.id): sheets.append({"file": "res://data/stretches/%s/far" % row.id, "at": row.at})
+	var least := INF
+	for row in rows:
+		var middle := Vector2(row.at[0], row.at[1])
+		sheets.sort_custom(func(a, b): return middle.distance_to(Vector2(a.at[0], a.at[1])) < middle.distance_to(Vector2(b.at[0], b.at[1])))
+		var frame: Array = JSON.parse_string(FileAccess.get_file_as_string(sheets[0].file + ".json")).frame
+		var from := middle - Vector2(sheets[0].at[0] + frame[0], sheets[0].at[1] + frame[1])
+		for side in [from.x + row.own[0], from.y + row.own[1], frame[2] - from.x - row.own[2], frame[3] - from.y - row.own[3]]:
+			check(side > 8000.0, "The hills around %s end after %.0f m" % [row.id, side])
+			least = minf(least, side)
+	print("hills go on for at least %.1f km beyond the ground of every stretch" % (least / 1000.0))
 
 
 # Whoever stopped far down the road goes on there, and nothing is built of where the game begins.

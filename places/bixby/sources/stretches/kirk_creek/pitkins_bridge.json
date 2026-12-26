@@ -1,0 +1,14 @@
+{
+ "about": "Pitkins Curve Bridge, Caltrans, 2013: number 44 0290 of the National Bridge Inventory, public domain, which gives 189 m, a longest span of 94.8 and 10.8 m from edge to edge. BKF, who surveyed for it, name it a segmental box girder of three spans, cast in place. Place, height, line and parapets off the laser points of 2016 and 2018 (USGS_LPC_CA_WestCoastElNinoUTM10_2016_LAS_2017 and CA_FEMA_Z4_B2_2018, USGS, public domain). The depth of its girder and its piers from Wikimedia Commons, California Highway One 2015 046.jpg, by eye, with the parapet as the ruler",
+ "way": "way/1546462799",
+ "zero": [-1906.82, -1324.85],
+ "towards": [-2022.84, -1475.28],
+ "finishes": {"concrete": "pale_concrete"},
+ "ends": [0, 189.0],
+ "half": 3.66,
+ "kerb": 4.88,
+ "deck": {"edge": 5.4, "slab": 0.3, "box": {"half": [3.2, 2.6], "deep": [2.2, 5.6], "on": [47.1, 141.9]}},
+ "rail": {"in": 4.9, "out": 5.2, "high": 1.05, "pitch": 2.4, "bars": [[0, 0.2], [0.42, 0.78]], "pipe": 1.05, "posts": []},
+ "piers": [{"s": [45.2, 49.0], "out": 2.7, "in": 0}, {"s": [140.0, 143.8], "out": 2.7, "in": 0}],
+ "abutments": [[-3, 0.3], [188.7, 192]]
+}

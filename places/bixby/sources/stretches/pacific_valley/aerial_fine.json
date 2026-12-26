@@ -1,0 +1,42 @@
+{
+ "about": "NAIP, 2024-05-30 and 2024-06-04, United States Department of Agriculture, public domain, from Microsoft's Planetary Computer",
+ "photo": [
+  "https://naipeuwest.blob.core.windows.net/naip/v002/ca/2024/ca_060cm_2024/35121/m_3512105_nw_10_060_20240604.tif",
+  "https://naipeuwest.blob.core.windows.net/naip/v002/ca/2024/ca_060cm_2024/35121/m_3512104_ne_10_060_20240530.tif"
+ ],
+ "sign": "https://planetarycomputer.microsoft.com/api/sas/v1/token/naip",
+ "frame": {
+  "at": [
+   -121.48239406241083,
+   35.96462468894249
+  ],
+  "is": [
+   0,
+   0
+  ],
+  "metres": [
+   90203.93847873088,
+   110958.34503636541
+  ]
+ },
+ "sea": {
+  "heights": "map/heights.npz",
+  "water": 0.9
+ },
+ "area": {
+  "at": [
+   -1140.0,
+   -2688.0
+  ],
+  "size": [
+   2080.0,
+   5376.0
+  ]
+ },
+ "step": 0.4,
+ "bands": [
+  1,
+  2,
+  3
+ ]
+}

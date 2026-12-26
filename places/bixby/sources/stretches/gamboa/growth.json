@@ -1,0 +1,35 @@
+{
+ "about": "How high plants and houses stand on the ground: USGS 3DEP, CA_FEMA_Z4_B2_2018, USGS_LPC_CA_WestCoastElNinoUTM10_2016_LAS_2017, public domain, worked out by Microsoft's Planetary Computer",
+ "model": [
+  "sign:https://usgslidareuwest.blob.core.windows.net/usgs-3dep-cogs/usgs-cogs/CA_FEMA_Z4_B2_2018/hag/CA_FEMA_Z4_B2_2018-hag-2m-3-14.tif",
+  "sign:https://usgslidareuwest.blob.core.windows.net/usgs-3dep-cogs/usgs-cogs/USGS_LPC_CA_WestCoastElNinoUTM10_2016_LAS_2017/hag/USGS_LPC_CA_WestCoastElNinoUTM10_2016_LAS_2017-hag-2m-31-21.tif"
+ ],
+ "sign": "https://planetarycomputer.microsoft.com/api/sas/v1/token/usgslidareuwest/usgs-3dep-cogs",
+ "frame": {
+  "at": [
+   -121.58248941859945,
+   36.04768231559052
+  ],
+  "is": [
+   0,
+   0
+  ],
+  "metres": [
+   90109.37951429654,
+   110959.88483482496
+  ]
+ },
+ "grid": {
+  "at": [
+   -2240,
+   -2624
+  ],
+  "step": 2,
+  "size": [
+   2241,
+   2625
+  ]
+ },
+ "fit": false,
+ "else": 0
+}

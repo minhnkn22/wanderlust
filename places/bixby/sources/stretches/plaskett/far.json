@@ -1,0 +1,20 @@
+{
+ "heights": "../../../build/plaskett/far_ground.npz",
+ "photo": "../../../build/plaskett/far.png",
+ "area": {
+  "at": [
+   -24000,
+   -24000
+  ]
+ },
+ "step": 20,
+ "near": {
+  "picture": "../../../game/data/stretches/plaskett/ground.webp",
+  "area": [
+   -2112,
+   -2688,
+   4224,
+   5376
+  ]
+ }
+}

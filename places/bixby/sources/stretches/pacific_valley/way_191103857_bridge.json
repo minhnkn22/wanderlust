@@ -1,0 +1,62 @@
+{
+ "made": "atum-world tools/streets/crossings",
+ "about": "No bridge of the National Bridge Inventory lies there, so its kind and all sizes are reckoned from its length on the map",
+ "way": "way/191103857",
+ "zero": [
+  -1066.39,
+  -2685.71
+ ],
+ "towards": [
+  -1070.58,
+  -2696.91
+ ],
+ "ends": [
+  0,
+  11.96
+ ],
+ "half": 3.66,
+ "kerb": 3.66,
+ "deck": {
+  "edge": 4.26,
+  "slab": 0.2,
+  "beams": [
+   3.36,
+   0.4,
+   0.6
+  ],
+  "row": 4
+ },
+ "rail": {
+  "in": 3.92,
+  "out": 4.22,
+  "high": 0.95,
+  "foot": 0.25,
+  "cap": 0.2,
+  "pitch": 0.5,
+  "open": 0.26,
+  "posts": [
+   0.2,
+   3.09,
+   5.98,
+   8.87,
+   11.76
+  ]
+ },
+ "bents": [],
+ "column": {
+  "at": 2.3,
+  "along": 0.7,
+  "across": 0.9,
+  "tie": 99
+ },
+ "abutments": [
+  [
+   -3,
+   0.3
+  ],
+  [
+   11.66,
+   14.96
+  ]
+ ]
+}

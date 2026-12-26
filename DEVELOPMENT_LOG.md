@@ -1,4 +1,19 @@
 # Wanderlust development log
+## Lucia to Plaskett, a road below a roof, and hills beyond the hills · 26 December 2026
+
+Branch feat/lucia, the engine's half is feat/rock-shed, its #76. Five stretches at once, from Big Creek past Vicente Creek, Lucia, Paul's Slide, Rain Rocks, Limekiln, Kirk Creek and Pacific Valley to Plaskett: 23 km, seven bridges, a rock shed, 104 houses of which a laser saw 78, 232,000 trees. The road is 75 km long now, in fifteen stretches. [Where the place stands](places/bixby/STATE.md).
+
+- **The rock shed at Rain Rocks** (2014) and **Pitkins Curve Bridge** (2013) beside it: roof, end walls, line, height and parapets are off two laser surveys to about 0.1 m, length, breadth and spans are their builder's. The stones of the end walls are laid one by one, in the kinds and shares that photographs show. The tool makes any such gallery out of its measures.
+- **Two landslides.** Highway 1 was built anew at Paul's Slide in 2023 and 2024, and every survey is older: on the old hill the road climbed 35 m in 100. Its line is the map's, its height the old road's beside it, and the hill is cut away above. Regent's Slide is open again and has the ground from before it.
+- **The world had an edge.** The sheet of far hills around Bixby Creek ends 24 km from there. South of McWay Falls, on stretches that were out already, there was nothing behind the near slopes. It showed when the road crossed a line right at a corner, and one looked through the mountain at the sea. Two more sheets, and the tools plan the next by themselves.
+- **Ground beside bends:** in six stretches, four of them out already, the fine ground ended 32 to 96 m from the road on the outer side of a bend. The data was there and nobody drew it.
+- **Highway 1 ended for cars at Prewitt Creek,** a centimetre before its bridge, since the map has two points in one place there.
+- **Skipped:** lamps in the shed, Caltrans' works at both slides, Limekiln's kilns and falls, and people and parked cars, which take marks on a photograph.
+
+Astra reviewed the engine's half twice and held it both times: thirteen findings, then six, most of them in the first repairs. The weightiest: hills that were on their way came although somebody had turned back, the cure for doubled points broke the junction when the second point was the shared one, and widening a stretch stopped roads that come back along themselves. The second time: rounding decided whether the edge of a new bed was road or slope, a ban on turning went with the point it named, and the girder at Pitkins Curve was drawn past its own deepest place, so that its columns ended below it. All are repaired, each with a test that the old code fails. The repairs of the second review had no third look.
+
+**Verified** on Atum World da9b3ff: the engine's five test parts and its CI; 128 files of older bridges, the streets of all stretches and Malibu's houses come out byte for byte as before; 60 views are real pictures and none of the 45 older ones has moved; all ten checks of play, six of them drives over a line far from the start; the ruler over all fifteen stretches, at most 13% over eight metres; along every line the swell is the same from both sides. All packs are in the owner's Drive folder and match the list. Played by nobody yet; frame rates were not measured.
+
 ## Big Creek, and a bridge from its engineer's own drawing · 26 December 2026
 
 Branch feat/big-creek, the engine's half is feat/arches-in-a-row, its #73. The tenth stretch goes from Dolan Creek past the reserve at Big Creek: 5.0 km, Big Creek Bridge of 1938, 11 houses of which a laser saw 8, 61,494 trees. [Where the place stands](places/bixby/STATE.md).

@@ -1,0 +1,39 @@
+{
+ "about": "How high plants and houses stand on the ground: USGS 3DEP, CA_FEMA_Z4_B2_2018, USGS_LPC_CA_WestCoastElNinoUTM10_2016_LAS_2017, public domain, worked out by Microsoft's Planetary Computer",
+ "model": [
+  "sign:https://usgslidareuwest.blob.core.windows.net/usgs-3dep-cogs/usgs-cogs/CA_FEMA_Z4_B2_2018/hag/CA_FEMA_Z4_B2_2018-hag-2m-4-12.tif",
+  "sign:https://usgslidareuwest.blob.core.windows.net/usgs-3dep-cogs/usgs-cogs/CA_FEMA_Z4_B2_2018/hag/CA_FEMA_Z4_B2_2018-hag-2m-4-13.tif",
+  "sign:https://usgslidareuwest.blob.core.windows.net/usgs-3dep-cogs/usgs-cogs/CA_FEMA_Z4_B2_2018/hag/CA_FEMA_Z4_B2_2018-hag-2m-5-12.tif",
+  "sign:https://usgslidareuwest.blob.core.windows.net/usgs-3dep-cogs/usgs-cogs/CA_FEMA_Z4_B2_2018/hag/CA_FEMA_Z4_B2_2018-hag-2m-5-13.tif",
+  "sign:https://usgslidareuwest.blob.core.windows.net/usgs-3dep-cogs/usgs-cogs/USGS_LPC_CA_WestCoastElNinoUTM10_2016_LAS_2017/hag/USGS_LPC_CA_WestCoastElNinoUTM10_2016_LAS_2017-hag-2m-32-19.tif",
+  "sign:https://usgslidareuwest.blob.core.windows.net/usgs-3dep-cogs/usgs-cogs/USGS_LPC_CA_WestCoastElNinoUTM10_2016_LAS_2017/hag/USGS_LPC_CA_WestCoastElNinoUTM10_2016_LAS_2017-hag-2m-32-20.tif"
+ ],
+ "sign": "https://planetarycomputer.microsoft.com/api/sas/v1/token/usgslidareuwest/usgs-3dep-cogs",
+ "frame": {
+  "at": [
+   -121.46962625072587,
+   35.93001701050868
+  ],
+  "is": [
+   0,
+   0
+  ],
+  "metres": [
+   90243.28235145117,
+   110957.70388695125
+  ]
+ },
+ "grid": {
+  "at": [
+   -2112,
+   -2688
+  ],
+  "step": 2,
+  "size": [
+   2113,
+   2689
+  ]
+ },
+ "fit": false,
+ "else": 0
+}

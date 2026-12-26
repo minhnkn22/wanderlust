@@ -1,0 +1,20 @@
+{
+ "heights": "../../../build/mcway/far_ground.npz",
+ "photo": "../../../build/mcway/far.png",
+ "area": {
+  "at": [
+   -24000,
+   -24000
+  ]
+ },
+ "step": 20,
+ "near": {
+  "picture": "../../../game/data/stretches/mcway/ground.webp",
+  "area": [
+   -2944,
+   -2624,
+   5888,
+   5248
+  ]
+ }
+}
