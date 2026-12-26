@@ -42,7 +42,7 @@ On this one it takes out:
 - the browser's houses, 40,000 pieces with those of the beach, and the walls one bumped into there
 - bushes that stood on their balconies and terraces, more than a metre over the bare hill
 - the timber fence wherever a shop or an inn looks at the road. It stays along the open hill
-- plants that would stand in a house. A palm goes or stays as a whole. Some crowns had stood up to 3 m
+- plants that would stand in a house. A palm goes or stays as a whole. Some crowns had stood up to 5 m
   beside their trunks since the road was [made as wide as it is](godot-highway.md), and sit on them again
 
 Their gardens stay. `beach_houses.gd` shows both sides, one instance each.

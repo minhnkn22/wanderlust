@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
 import { road, middle, PALM } from '../highway.mjs'
-import { FROM, TO, hills, things, walls } from '../fronts.mjs'
+import { FROM, TO, hills, soil, things, walls } from '../fronts.mjs'
 
 const data = join(process.argv[2], 'data')
 const { specs } = JSON.parse(readFileSync(join(data, 'world.json')))
@@ -17,10 +17,11 @@ const inland = ({ x, z }) => {
 }
 const canopy = ({ material }) => specs[material].kind === 'canopy'
 
+assert(soil(-0.4) === -0.4 && soil(-Infinity) === 0, 'ground below the road is ground')
 const ground = hills(files(/^-?\d+_-?\d+\.glb\.bin$/), specs)
 const plants = files(/^sector\d+\.glb\.bin$/).flatMap(things).filter((one) => canopy(one) && inland(one))
 assert(plants.length > 300, 'their gardens are gone')
-const floating = plants.filter(({ x, z, low }) => low[1] > Math.max(ground(x, z), 0) + 1.01)
+const floating = plants.filter(({ x, z, low }) => low[1] > soil(ground(x, z)) + 1.01)
 assert.equal(floating.length, 0, floating.length + ' plants hang in the air, the first at ' + JSON.stringify(floating[0]))
 
 const side = files(/^r\d+\.glb\.bin$/).flatMap(things).filter(({ x, z }) => ((q) => q.s > FROM && q.s < TO)(place(x, z)))

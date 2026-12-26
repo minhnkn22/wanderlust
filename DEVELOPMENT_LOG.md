@@ -10,7 +10,7 @@ Branch feat/hill-side, the engine's half is its #77. The long, repeated blocks o
 - **One test counted shares:** 17 panes without a frame were few among 4,559 and are many among 727. They are the same 17.
 - **Skipped:** signs, yards and car parks before the shops, light from their windows on the street, trees.
 
-Astra reviewed both halves and held them: nine findings. The weightiest: a wing could take the name of another house and push it out, plants from terraces still hung in the air where no new house was near, and a palm lost its trunk and kept its crown. Looking for that one showed that the wide road had left crowns up to 3 m beside leaning trunks for a day. All are repaired, each with a test but for the documents. Nobody has read the repairs a second time.
+Astra reviewed both halves and held them: nine findings. The weightiest: a wing could take the name of another house and push it out, plants from terraces still hung in the air where no new house was near, and a palm lost its trunk and kept its crown. Looking for that one showed that the wide road had left crowns up to 5 m beside leaning trunks for a day. All are repaired, each with a test but for the documents. It looked at the repairs once more and let them pass with four small findings, which are repaired as well: plants over ground that lies below the road, an outline that was mended before anybody could refuse it, a round roof too steep, and two numbers.
 
 **Verified:** the five test parts of the engine; the whole native suite of Malibu in four parts, with `hillside` new in it; the beach row comes out of the changed tools byte for byte as before; [pictures before and after, and what it costs](records/runs/engines/hillside/README.md). Played by nobody yet.
 

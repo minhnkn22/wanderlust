@@ -3,7 +3,7 @@
     PATH=venv/bin:$PATH python3 make.py WORK ATUM_WORLD PROJECT/data [outlines]
 
 ATUM_WORLD is a checkout of the engine with its #77 or later, whose tools are newer than the ones the game is pinned to: what they write is read by the pinned addon as it is. WORK keeps what was downloaded: 80 MB of laser points and the aerial photograph.
-PROJECT/data is that of a native build, whose hills these houses stand on. From 40 m beside the road on they are the real ones, half of them within 0.2 m, and before that flat as the game's road.
+PROJECT/data is that of a native build, whose hills these houses stand on. From 40 m beside the road on they are the real ones, half of them within 0.2 m. Before that they are graded down to the game's level road.
 Needs numpy, scipy, shapely, mapbox_earcut, Pillow, rasterio and laspy. docs/godot-hillside.md says what is measured and what is not.
 """
 import json
@@ -95,7 +95,8 @@ def rows(plan, high):
     """What stands there, each with what it is for: beside the road or up the hill."""
     out = []
     for one in json.loads((HERE / "outlines.json").read_text()):
-        name, shape = str(one["id"]), Polygon(one["ring"]).buffer(0)
+        name, shape = str(one["id"]), Polygon(one["ring"])
+        if not shape.is_valid: raise SystemExit(f"The outline of {name} is no simple ring: {shapely.is_valid_reason(shape)}")
         s = LINE.project(shape.centroid)
         if name in plan["gone"] or any(a < s < b for a, b in plan["open"]) and shape.distance(LINE) < 60: continue
         z, x = (shape.centroid.y - high["at"][1]) / high["step"], (shape.centroid.x - high["at"][0]) / high["step"]

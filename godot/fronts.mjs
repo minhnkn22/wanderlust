@@ -113,6 +113,9 @@ export function hills(files, specs) {
   }
 }
 
+// Where no hill is drawn there is the road's own bed, at 0.
+export const soil = (high) => (Number.isFinite(high) ? high : 0)
+
 // A section with only the corners that `stay` says yes to. Everything else in it, unused bytes included, is left behind.
 // `plants` go into its first sheet of shrubs, shaped after one that grows there.
 export function sift(file, stay, plants = [], shrubs = () => false) {
@@ -256,7 +259,7 @@ export function replace(data) {
   // What the browser planted between its houses on the hill side goes on growing, but for what would grow in one.
   // What stood in a pot on a balcony or on a terrace of theirs would hang in the air.
   const ground = hills(readdirSync(data).filter((name) => HILL.test(name)).map((name) => join(data, name)), specs)
-  const garden = ({ x, z, low, material }) => canopy(material) && place(x, z).u > 8 && !inside(x, z, 0.4) && low[1] < Math.max(ground(x, z), 0) + 1
+  const garden = ({ x, z, low, material }) => canopy(material) && place(x, z).u > 8 && !inside(x, z, 0.4) && low[1] < soil(ground(x, z)) + 1
   count.leaves = hedges.length
   // Palms and poles: what hangs high in the air goes or stays with what carries it, wherever it reaches itself.
   const roadside = readdirSync(data).filter((name) => SIDE.test(name))
