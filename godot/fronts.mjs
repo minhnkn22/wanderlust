@@ -1,16 +1,20 @@
-// The houses between the highway and the beach, as they were measured: regions/malibu_fronts. The browser put blocks of its own there, by the footprints of a
+// The houses on both sides of the highway, as they were measured: regions/malibu_fronts by the beach, regions/malibu_hillside inland. The browser put blocks of its own there, by the footprints of a
 // map alone. This takes them out of the baked sections, with their gardens, and gives road.gd the walls of the real ones.
 import { readFileSync, writeFileSync, readdirSync, copyFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
-import { open, parts, road, middle } from './highway.mjs'
+import { open, parts, road, middle, crest, sits, PALM } from './highway.mjs'
 
-const region = new URL('./regions/malibu_fronts/', import.meta.url)
+// Where the records of each side lie, and where the game finds them.
+export const SIDES = [
+  { from: new URL('./regions/malibu_fronts/', import.meta.url), to: 'fronts', on: (u) => u < -8 },
+  { from: new URL('./regions/malibu_hillside/', import.meta.url), to: 'hillside', on: (u) => u > 8 },
+]
 // The surveyed stretch, in the game's stations.
 export const FROM = 15085, TO = 18003
 
 // The boxes of a file as the game collides with them: [[x, 0, z], yaw, half its width, half its depth].
-export function walls({ houses, edges }) {
+export function walls({ houses, edges = [] }) {
   const out = []
   for (const { at, yaw, parts } of houses) {
     const c = Math.cos(yaw), s = Math.sin(yaw)
@@ -26,6 +30,20 @@ export function walls({ houses, edges }) {
   return out
 }
 
+// The stations where a shop or an inn of the hill side looks at the road over nothing but its own yard.
+export function yards({ houses }, place, near = 45) {
+  const out = []
+  for (const { use, at, yaw, parts } of houses) {
+    if (use !== 'road') continue
+    const c = Math.cos(yaw), s = Math.sin(yaw)
+    const rows = parts.flatMap(({ box: [x0, z0, x1, z1] }) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(([x, z]) => place(at[0] + x * c + z * s, at[1] - x * s + z * c)))
+    if (Math.min(...rows.map((q) => q.u)) < near) out.push([Math.min(...rows.map((q) => q.s)) - 3, Math.max(...rows.map((q) => q.s)) + 3])
+  }
+  return out
+}
+
+const SIDE = /^r\d+\.glb\.bin$/
+const HILL = /^-?\d+_-?\d+\.glb\.bin$/
 const TYPES = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }
 
 // The leaves of a hedge: crossed cards as the browser's shrubs are, which flora.gd turns into branches near by. Each is [middle x, z, foot, height, width, yaw].
@@ -46,6 +64,57 @@ export function leaves(edges) {
   }
   return out
 }
+
+// How far each separate thing of a section reaches, how many corners it has and where its top is: [{ low, high, x, z, material, corners, top }].
+export function things(file) {
+  const { model, read } = open(file), out = []
+  for (const { primitives } of model.meshes) for (const primitive of primitives) {
+    const at = read(primitive.attributes.POSITION)
+    for (const points of parts(at, primitive.indices === undefined ? null : read(primitive.indices))) {
+      const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity]
+      for (const i of points) for (let k = 0; k < 3; k++) {
+        low[k] = Math.min(low[k], at[3 * i + k])
+        high[k] = Math.max(high[k], at[3 * i + k])
+      }
+      out.push({ top: crest(at, points), low, high, x: (low[0] + high[0]) / 2, z: (low[2] + high[2]) / 2, material: model.materials[primitive.material].name, corners: points.length })
+    }
+  }
+  return out
+}
+
+// How high the bare hills are at x, z, or -Infinity where none are drawn.
+export function hills(files, specs) {
+  const cells = new Map(), size = 8
+  for (const file of files) {
+    const { model, read } = open(file)
+    for (const { primitives } of model.meshes) for (const primitive of primitives) {
+      if (specs[model.materials[primitive.material].name].kind !== 'terrain') continue
+      const at = read(primitive.attributes.POSITION), index = primitive.indices === undefined ? null : read(primitive.indices)
+      for (let i = 0; i < (index ?? at).length / (index ? 1 : 3); i += 3) {
+        const [a, b, c] = [0, 1, 2].map((k) => 3 * (index ? index[i + k] : i + k)).map((k) => [at[k], at[k + 1], at[k + 2]])
+        const xs = [a[0], b[0], c[0]], zs = [a[2], b[2], c[2]]
+        for (let x = Math.floor(Math.min(...xs) / size); x <= Math.floor(Math.max(...xs) / size); x++)
+          for (let z = Math.floor(Math.min(...zs) / size); z <= Math.floor(Math.max(...zs) / size); z++) {
+            const key = x + ' ' + z
+            cells.has(key) ? cells.get(key).push([a, b, c]) : cells.set(key, [[a, b, c]])
+          }
+      }
+    }
+  }
+  return (x, z) => {
+    let high = -Infinity
+    for (const [a, b, c] of cells.get(Math.floor(x / size) + ' ' + Math.floor(z / size)) ?? []) {
+      const d = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2])
+      if (Math.abs(d) < 1e-9) continue
+      const u = ((b[2] - c[2]) * (x - c[0]) + (c[0] - b[0]) * (z - c[2])) / d, v = ((c[2] - a[2]) * (x - c[0]) + (a[0] - c[0]) * (z - c[2])) / d
+      if (u >= -1e-6 && v >= -1e-6 && u + v <= 1 + 1e-6) high = Math.max(high, u * a[1] + v * b[1] + (1 - u - v) * c[1])
+    }
+    return high
+  }
+}
+
+// Where no hill is drawn there is the road's own bed, at 0.
+export const soil = (high) => (Number.isFinite(high) ? high : 0)
 
 // A section with only the corners that `stay` says yes to. Everything else in it, unused bytes included, is left behind.
 // `plants` go into its first sheet of shrubs, shaped after one that grows there.
@@ -157,26 +226,56 @@ export function replace(data) {
   const file = join(data, 'route.json')
   const route = JSON.parse(readFileSync(file))
   assert(!route.fronts, 'These houses stand there already')
-  const said = JSON.parse(readFileSync(new URL('houses.json', region)))
+  const [beach, hill] = SIDES.map(({ from }) => JSON.parse(readFileSync(new URL('houses.json', from))))
   const place = road(middle(14300, 19400))
   const there = (x, z) => {
     const q = place(x, z)
-    return q.u < -8 && q.s > FROM && q.s < TO
+    return SIDES.some(({ on }) => on(q.u)) && q.s > FROM && q.s < TO
   }
-  const made = walls(said)
-  const near = new Map()
-  for (const [[x, , z], yaw, w, d] of made) {
+  // Nobody gets further up the hill than the first houses: whatever comes nearer than 90 m with a corner is solid.
+  const near = (one) => walls({ houses: [one] }).some(([[x, , z], , w, d]) => place(x, z).u - Math.hypot(w, d) < 90)
+  const made = [...walls(beach), ...walls({ houses: hill.houses.filter(near) })]
+  const cells = new Map()
+  for (const [[x, , z], yaw, w, d] of [...made, ...walls({ houses: hill.houses.filter((one) => !near(one)) })]) {
     const row = [x, z, Math.cos(yaw), Math.sin(yaw), w, d], r = Math.hypot(w, d) + 1
-    for (let i = Math.floor((x - r) / 32); i <= Math.floor((x + r) / 32); i++) near.set(i, [...(near.get(i) ?? []), row])
+    for (let i = Math.floor((x - r) / 32); i <= Math.floor((x + r) / 32); i++) cells.set(i, [...(cells.get(i) ?? []), row])
   }
-  const inside = (x, z, more) => (near.get(Math.floor(x / 32)) ?? []).some(([a, b, c, s, w, d]) => {
+  const inside = (x, z, more) => (cells.get(Math.floor(x / 32)) ?? []).some(([a, b, c, s, w, d]) => {
     const dx = x - a, dz = z - b
     return Math.abs(dx * c - dz * s) < w + more && Math.abs(dx * s + dz * c) < d + more
   })
-  const count = { blocks: 0, garden: 0, leaves: 0 }
   const { specs } = JSON.parse(readFileSync(join(data, 'world.json')))
-  const hedges = leaves(said.edges)
+  const canopy = (material) => specs[material].kind === 'canopy'
+  const open_ = yards(hill, place)
+  // The browser's fence: slats in bays of six metres on a low wall, with posts. Nobody hides a shop behind one.
+  const fence = ({ x, z, low, high, material }) => {
+    if (canopy(material) || high[1] > 2.7) return false
+    const q = place(x, z), long = Math.hypot(high[0] - low[0], high[2] - low[2])
+    if (q.u < 15.3 || q.u > 19.2 || !open_.some(([a, b]) => q.s > a && q.s < b)) return false
+    return specs[material].map === 'map39.png' || (long > 3 && long < 7 && high[1] > 1 && high[1] < 1.4) || (long < 1 && Math.abs(high[1] - 2.5) < 0.08)
+  }
+  const count = { blocks: 0, garden: 0, wild: 0, leaves: 0 }
+  const hedges = leaves(beach.edges)
+  // What the browser planted between its houses on the hill side goes on growing, but for what would grow in one.
+  // What stood in a pot on a balcony or on a terrace of theirs would hang in the air.
+  const ground = hills(readdirSync(data).filter((name) => HILL.test(name)).map((name) => join(data, name)), specs)
+  const garden = ({ x, z, low, material }) => canopy(material) && place(x, z).u > 8 && !inside(x, z, 0.4) && low[1] < soil(ground(x, z)) + 1
   count.leaves = hedges.length
+  // Palms and poles: what hangs high in the air goes or stays with what carries it, wherever it reaches itself.
+  const roadside = readdirSync(data).filter((name) => SIDE.test(name))
+  const long = ({ low, high }) => Math.hypot(high[0] - low[0], high[2] - low[2])
+  const posts = roadside.flatMap((name) => things(join(data, name))).filter((one) => one.low[1] < 1 && one.high[1] > 4 && long(one) < 4)
+    .map(({ x, z, top, material }) => ({ top, palm: specs[material].map === PALM.trunk, felled: there(x, z) && inside(x, z, 0.1) }))
+  const carrier = ({ x, z, material }) => {
+    const crown = specs[material].map === PALM.crown
+    return sits([x, 0, z], posts.filter(({ palm }) => palm === crown))
+  }
+  const stays = (part) => {
+    if (fence(part)) return false
+    if (part.high[1] < 0.12 || long(part) > 12) return true
+    const own = part.low[1] > 3 && carrier(part)
+    return own ? !own.felled : !there(part.x, part.z) || !inside(part.x, part.z, 0.1)
+  }
   for (const name of readdirSync(data)) {
     const block = /^sector\d+\.glb\.bin$/.test(name)
     // Whatever the browser built or planted there goes with its houses. Beside the road only what would stand in a real one does.
@@ -184,10 +283,12 @@ export function replace(data) {
       // Six hundred metres each, by station.
       const n = Number(/\d+/.exec(name)[0])
       const mine = hedges.filter(([x, z]) => Math.floor(place(x, z).s / 600) === n)
-      count.blocks += sift(join(data, name), ({ x, z }) => !there(x, z), mine, (material) => specs[material].kind === 'canopy')
+      count.blocks += sift(join(data, name), (part) => !there(part.x, part.z) || garden(part), mine, canopy)
       count.leaves -= mine.length
     }
-    else if (/^r\d+\.glb\.bin$/.test(name)) count.garden += sift(join(data, name), ({ x, z, low, high }) => high[1] < 0.12 || Math.hypot(high[0] - low[0], high[2] - low[2]) > 12 || !there(x, z) || !inside(x, z, 0.1))
+    else if (SIDE.test(name)) count.garden += sift(join(data, name), stays)
+    // The hills and what grows on them.
+    else if (HILL.test(name)) count.wild += sift(join(data, name), ({ x, z, material }) => !canopy(material) || !there(x, z) || !inside(x, z, 0.4))
   }
   const before = route.walls.length
   route.walls = route.walls.filter(([[x, , z]]) => !there(x, z)).concat(made)
@@ -196,13 +297,15 @@ export function replace(data) {
   count.leaves = hedges.length
   writeFileSync(file, JSON.stringify(route))
   assert(count.blocks > 5000, 'The baked houses changed')
-  console.log('Fronts', said.houses.length, 'houses,', before, '->', route.walls.length, 'walls,', JSON.stringify(count))
+  count.felled = posts.filter(({ felled }) => felled).length
+  console.log('Fronts', beach.houses.length, 'and', hill.houses.length, 'houses,', before, '->', route.walls.length, 'walls,', JSON.stringify(count))
 }
 
 if (process.argv[1]?.endsWith('fronts.mjs')) {
   const data = process.argv[2]
   replace(data)
-  mkdirSync(join(data, 'fronts'), { recursive: true })
-  for (const file of ['index.json', 'styles.json', 'houses.json', 'doors.json']) copyFileSync(new URL(file, region), join(data, 'fronts', file))
-  for (const file of ['records.bin', 'roofs.bin', 'boxes.bin']) copyFileSync(new URL(file, region), join(data, 'fronts', file))
+  for (const { from, to } of SIDES) {
+    mkdirSync(join(data, to), { recursive: true })
+    for (const file of ['index.json', 'styles.json', 'houses.json', 'doors.json', 'records.bin', 'roofs.bin', 'boxes.bin']) copyFileSync(new URL(file, from), join(data, to, file))
+  }
 }

@@ -793,6 +793,8 @@ The car's fabric and leather are [Poly Haven](https://polyhaven.com/license) sca
 
 Heights, roofs, walls and hedges were measured in the laser survey [CA_LosAngeles_1_B23](https://registry.opendata.aws/usgs-lidar/) of 2023, courtesy of the U.S. Geological Survey's 3D Elevation Program, public domain. The colours of roofs were read off the NOAA photograph of 2010 named above for the beach.
 
-Windows, doors, finishes and the colours of walls are invented. No house in the game shows the one at its address.
+`godot/regions/malibu_hillside` holds those on the other side of the highway, by the same outlines of the county and the same survey of 2023. The colours of their roofs were read off the photograph of 12 May 2022 by the [National Agriculture Imagery Program](https://naip-usdaonline.hub.arcgis.com/) of the US Department of Agriculture, public domain, tiles m_3411859_se and m_3411859_sw, fetched through Microsoft's Planetary Computer.
+
+Windows, doors, finishes and the colours of walls are invented on both sides. No house in the game shows the one at its address.
 
 The plaster, boards, tiles and shingles on them are eight scans from [Poly Haven](https://polyhaven.com/license), CC0, listed with their makers in `godot/fixtures/walls/CREDITS.md`.

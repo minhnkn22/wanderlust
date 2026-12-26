@@ -1,0 +1,47 @@
+{
+ "about": "What stands along the walls on the hill side of Pacific Coast Highway, on top of the styles in malibu_fronts/style.json. Everything here is inferred: shops and offices along the road, villas that look at the sea above it. No house looks like the one at its address, and none is meant to.",
+ "fewer": true,
+ "palettes": {
+  "adobe": {"like": "warm", "wall": ["#e2cfae", "stucco"], "accent": ["#c98d63", "stucco"], "trim": ["#6a4a35", "paint"], "frame": ["#5b4334", "paint"], "door": ["#6b452d", "wood"]},
+  "teal shop": {"like": "white", "accent": ["#2f6f73", "boards"], "frame": ["#26393b", "paint"], "door": ["#2f6f73", "paint"]},
+  "timber shop": {"like": "sand", "accent": ["#8a5c39", "wood"], "trim": ["#4c3828", "paint"], "frame": ["#3b2d24", "paint"], "door": ["#5f3f29", "wood"]},
+  "white timber": {"like": "white", "accent": ["#7c5233", "wood"], "trim": ["#5b4634", "wood"]},
+  "dark shop": {"like": "stone", "accent": ["#33373a", "metal"], "trim": ["#2b2d2f", "paint"], "frame": ["#202325", "paint"], "door": ["#202325", "paint"]}
+ },
+ "kinds": {
+  "shop": {"left": 0.14, "right": 0.14, "sill": 0.35, "head": 0.95, "deep": 0.22, "panes": 2, "inner": "accent", "room": 7.0},
+  "shop door": {"left": 0.12, "right": 0.12, "sill": 0.02, "head": 0.95, "deep": 0.5, "panes": 2, "room": 7.0},
+  "office": {"left": 0.1, "right": 0.1, "sill": 0.8, "head": 0.6, "deep": 0.18, "panes": 2, "room": 6.0},
+  "terrace": {"left": 0.12, "right": 0.12, "head": 0.35, "deep": 0.4, "out": 1.9, "rail": "glass", "rail_high": 1.05, "panes": 3, "room": 7.0},
+  "panel": {"back": "blind", "wall": "accent"},
+  "fascia": {"back": "blind", "wall": "trim", "cope": 0.16, "cope_out": 0.32},
+  "arched": {"left": 0.5, "right": 0.5, "sill": 0.05, "head": 0.35, "arch": 0.7, "deep": 0.35, "panes": 2, "transom": 2.0, "room": 6.0}
+ },
+ "styles": {
+  "villa": {"like": "modern", "storey": 3.1, "crown": {"front": "fascia"}, "parapet": 0.4, "low": 2.5, "palettes": ["white", "white timber", "warm", "sand", "stone", "coal"], "zones": [
+   {"floors": 1, "rows": {"street": {"ends": [["wall", 0.7]], "repeat": [["panes", 4.2]], "plain": "wall"}, "front": {"ends": [["wall", 0.7]], "repeat": [["panes", 4.2], ["wall", 1.2]], "plain": "wall"}, "side": {"ends": [["wall", 0.9]], "repeat": [["bare", 2.8], ["wall", 1.6]], "plain": "wall"}, "party": "wall", "back": {"repeat": [["garage plain", 5.4], ["door", 1.6], ["wall", 1.2]], "least": 0.75, "plain": "wall"}}},
+   {"rows": {"front": {"ends": [["wall", 0.6]], "repeat": [["terrace", 4.4], ["panel", 1.1]], "plain": "wall"}, "side": {"ends": [["wall", 0.9]], "repeat": [["wide", 3.4], ["wall", 1.6]], "plain": "wall"}, "party": "wall", "back": {"ends": [["wall", 0.8]], "repeat": [["small", 3.6]], "plain": "wall"}}}]},
+  "hacienda": {"like": "villa", "palettes": ["adobe", "warm", "white", "clay"], "zones": [
+   {"floors": 1, "rows": {"street": {"ends": [["wall", 0.7]], "repeat": [["arched", 2.9]], "plain": "wall"}, "front": {"ends": [["wall", 0.6]], "repeat": [["arched", 2.9], ["wall", 1.0]], "plain": "wall"}, "side": {"ends": [["wall", 0.9]], "repeat": [["square", 2.7], ["wall", 1.6]], "plain": "wall"}, "party": "wall", "back": {"repeat": [["garage", 5.4], ["door", 1.6], ["wall", 1.2]], "least": 0.75, "plain": "wall"}}},
+   {"rows": {"front": {"ends": [["wall", 0.6]], "repeat": [["round", 2.7], ["slider bars", 3.6]], "plain": "wall"}, "side": {"ends": [["wall", 0.9]], "repeat": [["square", 2.8], ["wall", 1.4]], "plain": "wall"}, "party": "wall", "back": {"ends": [["wall", 0.8]], "repeat": [["small", 3.4]], "plain": "wall"}}}]},
+  "cottage": {"like": "villa", "storey": 2.8, "palettes": ["boards white", "boards grey", "cedar", "redwood", "sand"], "zones": [
+   {"rows": {"street": {"ends": [["wall", 0.6]], "repeat": [["wide", 3.2], ["door", 1.6]], "plain": "wall"}, "front": {"ends": [["wall", 0.6]], "repeat": [["wide", 3.2]], "plain": "wall"}, "side": {"ends": [["wall", 0.8]], "repeat": [["square", 2.8]], "plain": "wall"}, "party": "wall", "back": {"ends": [["wall", 0.8]], "repeat": [["small", 3.4]], "plain": "wall"}}}], "most": {"door": 1}},
+  "shops": {"like": "plain", "storey": 3.6, "crown": {"front": "fascia"}, "parapet": 0.7, "low": 2.6, "over": 0.45, "most": {"shop door": 4}, "palettes": ["teal shop", "timber shop", "dark shop", "white", "timber shop"], "zones": [
+   {"floors": 1, "rows": {"street": {"ends": [["wall", 0.4]], "repeat": [["shop", 2.6], ["shop", 2.6], ["shop door", 1.9]], "plain": "wall"}, "front": {"ends": [["wall", 0.6]], "repeat": [["shop", 2.8], ["wall", 1.0]], "plain": "wall"}, "side": {"ends": [["wall", 1.2]], "repeat": [["office", 2.8], ["wall", 2.4]], "plain": "wall"}, "party": "wall", "back": {"ends": [["wall", 1.0]], "repeat": [["door", 1.5], ["wall", 3.0], ["small", 3.0]], "plain": "wall"}}},
+   {"rows": {"front": {"ends": [["wall", 0.5]], "repeat": [["office", 2.8], ["office", 2.8], ["panel", 1.4]], "plain": "wall"}, "side": {"ends": [["wall", 1.0]], "repeat": [["office", 2.8], ["wall", 1.6]], "plain": "wall"}, "party": "wall", "back": {"ends": [["wall", 1.0]], "repeat": [["small", 3.4]], "plain": "wall"}}}]},
+  "terraces": {"like": "block", "storey": 3.0, "crown": {"front": "fascia"}, "low": 2.5, "parapet": 0.6, "palettes": ["warm", "white timber", "sand", "stone", "timber shop"], "zones": [
+   {"floors": 1, "rows": {"street": {"ends": [["wall", 0.5]], "repeat": [["garage", 5.4], ["door", 1.7], ["wall", 1.0]], "plain": "wall"}, "front": {"ends": [["wall", 0.5]], "repeat": [["panes", 4.0], ["wall", 0.9]], "plain": "wall"}, "side": {"ends": [["wall", 1.0]], "repeat": [["small", 3.6]], "plain": "wall"}, "party": "wall", "back": {"ends": [["wall", 1.0]], "repeat": [["door", 1.6], ["square", 2.8]], "plain": "wall"}}},
+   {"rows": {"front": {"ends": [["wall", 0.4]], "repeat": [["terrace", 4.0], ["panel", 1.2], ["bare", 2.2]], "plain": "wall"}, "side": {"ends": [["wall", 1.0]], "repeat": [["square", 2.8], ["wall", 1.4]], "plain": "wall"}, "party": "wall", "back": {"ends": [["wall", 0.8]], "repeat": [["square", 2.8]], "plain": "wall"}}}]}
+ },
+ "choose": [
+  {"use": ["road"], "area": [900, 99999], "style": {"terraces": 1}},
+  {"use": ["road"], "high": [7.5, 99], "style": {"terraces": 2, "shops": 1}},
+  {"use": ["road"], "area": [0, 90], "style": {"cottage": 1}},
+  {"use": ["road"], "style": {"shops": 1}},
+  {"area": [700, 99999], "style": {"terraces": 1}},
+  {"warm": [1.6, 99], "style": {"hacienda": 1}},
+  {"area": [0, 110], "style": {"cottage": 1}},
+  {"pitched": true, "style": {"hacienda": 1, "cottage": 1, "villa": 2}},
+  {"style": {"villa": 1}}
+ ]
+}

@@ -138,6 +138,25 @@ export function middle(from, to) {
   return { samples, start: from }
 }
 
+// The browser's palms are two things each, by the picture they wear: a trunk, which may lean, and a crown.
+export const PALM = { trunk: 'map4.png', crown: 'map5.png' }
+
+// The middle of the highest corners of some points.
+export function crest(at, points) {
+  const most = points.reduce((high, i) => Math.max(high, at[3 * i + 1]), -Infinity), top = points.filter((i) => at[3 * i + 1] > most - 0.3)
+  return [0, 1, 2].map((k) => top.reduce((sum, i) => sum + at[3 * i + k], 0) / top.length)
+}
+
+// Which of the trunks, each with its `top`, a crown sits on, or null. Two may stand foot to foot and lean apart.
+export function sits([x, , z], trunks, most = 3) {
+  let best = null
+  for (const one of trunks) {
+    const far = Math.hypot(one.top[0] - x, one.top[2] - z)
+    if (far < most) [best, most] = [one, far]
+  }
+  return best
+}
+
 // How far out a thing goes that stood `u` from the middle.
 export function shift(u) {
   const far = Math.abs(u)
@@ -230,7 +249,8 @@ export function widen(data, route) {
               high[k] = Math.max(high[k], at[3 * i + k])
             }
           const middle = [0, 1, 2].map((k) => (low[k] + high[k]) / 2)
-          const piece = { points, low, high, middle, ...place(middle[0], middle[2]) }
+          const piece = { points, low, high, middle, picture: world.specs[group.name].map, ...place(middle[0], middle[2]) }
+          if (piece.picture === PALM.trunk && high[1] - low[1] > 2.3) piece.top = crest(at, points)
           // What is long follows the bends, and the middle of its box may lie beside it.
           if (Math.hypot(high[0] - low[0], high[2] - low[2]) > 10) {
             piece.bent = points.map((i) => place(at[3 * i], at[3 * i + 2]))
@@ -248,6 +268,7 @@ export function widen(data, route) {
     const station = (p) => Math.abs(p.s - shop) < 17.5 && p.u > 5.5 && p.u < 21.6
     // A trunk, a mast, a post: whatever hangs in the air near one goes with it.
     const posts = pieces.filter((p) => !station(p) && p.low[1] < 1 && p.high[1] - p.low[1] > 2.3 && p.high[0] - p.low[0] < 1.3 && p.high[2] - p.low[2] < 1.3 && Math.abs(p.u) > 5 && Math.abs(p.u) < plan.deep && !built(p.middle[0], p.middle[2], 0.4))
+    const palms = pieces.filter((p) => p.top)
     for (const piece of pieces) {
       const [x, , z] = piece.middle
       // The browser's crossing is made of slabs, not of paint. The real one is painted with the rest.
@@ -274,6 +295,8 @@ export function widen(data, route) {
         if (near && !(built(x, z, 1.1) && near[0] > 2.5)) more = shift(near[1].u)
         else if (Math.abs(piece.u) > 2 && Math.abs(piece.u) <= 5) more = Math.sign(piece.u) * out
       }
+      const palm = piece.picture === PALM.crown && piece.low[1] > 1.4 && sits(piece.middle, palms)
+      if (palm) more = built(palm.middle[0], palm.middle[2], 1.1) ? 0 : shift(palm.u)
       // Pools of lamplight lie across the road and belong to the lamp.
       const wide = Math.max(piece.high[0] - piece.low[0], piece.high[2] - piece.low[2])
       if (piece.high[1] < 0.2 && wide > 15 && Math.abs(piece.u) > 2) more = Math.sign(piece.u) * out

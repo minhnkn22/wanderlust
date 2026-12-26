@@ -62,7 +62,7 @@ row out of the picture only, for comparing: its walls and hedges stay.
 - Fronts of houses that people know by sight are not theirs. They need photographs that may be used.
 - Trees by the houses are missing. The survey has them, and they are the next use of the same points.
 - One cannot go into any of them.
-- Houses across the road, on the hill side, are still those of the browser game. The same tools can replace them.
+- Houses across the road, on the hill side, have [a page of their own](godot-hillside.md).
 
 ## What is shared
 

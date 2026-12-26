@@ -1,9 +1,8 @@
 extends Node3D
-# The houses between the highway and the beach: Atum World's fronts, on bodies that a laser survey measured. What is measured and what is guessed about
-# them is in regions/malibu_fronts and docs/godot-beach-houses.md. road.gd has their walls. Absent records leave the row empty.
+# The houses on one side of the highway, by the beach or up the hill: Atum World's fronts, on bodies that a laser survey measured. What is measured and what is
+# guessed about them is in regions/malibu_fronts and regions/malibu_hillside, docs/godot-beach-houses.md and docs/godot-hillside.md. road.gd has their walls. Absent records leave it empty.
 const Fronts := preload("res://addons/anka_world/fronts/fronts.gd")
 const EntryLights := preload("res://addons/anka_world/architecture/entry_lights.gd")
-const DATA := "res://data/fronts"
 
 # The scans as godot/fixtures/walls keeps them.
 class Scans extends RefCounted:
@@ -16,6 +15,8 @@ class Scans extends RefCounted:
 		image.generate_mipmaps()
 		return ImageTexture.create_from_image(image)
 
+# Where its records are.
+var data := "res://data/fronts"
 var fronts: Fronts
 var houses := 0
 var lamps := []
@@ -26,9 +27,9 @@ var _wet := -1.0
 
 
 func setup(landscape, lights: Dictionary, economy := false) -> bool:
-	if not FileAccess.file_exists(DATA + "/index.json"): return false
-	var styles = JSON.parse_string(FileAccess.get_file_as_string(DATA + "/styles.json"))
-	var said = JSON.parse_string(FileAccess.get_file_as_string(DATA + "/houses.json"))
+	if not FileAccess.file_exists(data + "/index.json"): return false
+	var styles = JSON.parse_string(FileAccess.get_file_as_string(data + "/styles.json"))
+	var said = JSON.parse_string(FileAccess.get_file_as_string(data + "/houses.json"))
 	if not styles is Dictionary or not said is Dictionary: return false
 	fronts = Fronts.new()
 	fronts.name = "Fronts"
@@ -38,7 +39,7 @@ func setup(landscape, lights: Dictionary, economy := false) -> bool:
 	add_child(fronts)
 	var scans := Scans.new()
 	scans.folder = "res://data/walls"
-	if not fronts.setup(styles, DATA, scans if DisplayServer.get_name() != "headless" else null): return false
+	if not fronts.setup(styles, data, scans if DisplayServer.get_name() != "headless" else null): return false
 	fronts.boxes()
 	fronts.rooms(1.0, Vector3(0.72, 0.24, 0.04), 0.0, 1.0)
 	houses = said.houses.size()
@@ -52,7 +53,7 @@ func setup(landscape, lights: Dictionary, economy := false) -> bool:
 # A light over the doors at the street, as the houses across it have.
 func _lamps(style: Dictionary) -> void:
 	var by := {}
-	for door in JSON.parse_string(FileAccess.get_file_as_string(DATA + "/doors.json")):
+	for door in JSON.parse_string(FileAccess.get_file_as_string(data + "/doors.json")):
 		var key := floori(door.at[0] / 96.0)
 		if not by.has(key): by[key] = []
 		by[key].append(door)
@@ -73,7 +74,7 @@ func _lamps(style: Dictionary) -> void:
 func _stand(said: Dictionary, landscape) -> void:
 	var by := {}
 	for one in said.houses:
-		var at := Transform3D(Basis(Vector3.UP, one.yaw), Vector3(one.at[0], 0.0, one.at[1]))
+		var at := Transform3D(Basis(Vector3.UP, one.yaw), Vector3(one.at[0], one.get("base", 0.0), one.at[1]))
 		var key := floori(one.at[0] / 32.0)
 		if not by.has(key): by[key] = SurfaceTool.new(); by[key].begin(Mesh.PRIMITIVE_TRIANGLES)
 		for part in one.parts:
@@ -81,8 +82,9 @@ func _stand(said: Dictionary, landscape) -> void:
 			var b: Array = part.box
 			var high: float = part.eave + part.rise * 0.5
 			# A step inside the walls. The field is a raster, and a wall that stands askew to it would read its own house in steps, as dark streaks.
-			box.size = Vector3(maxf(b[2] - b[0] - 0.8, 0.5), high + 0.6, maxf(b[3] - b[1] - 0.8, 0.5))
-			by[key].append_from(box, 0, at.translated_local(Vector3((b[0] + b[2]) * 0.5, high * 0.5 - 0.3, (b[1] + b[3]) * 0.5)))
+			var foot: float = 0.6 + one.get("deep", 0.0)
+			box.size = Vector3(maxf(b[2] - b[0] - 0.8, 0.5), high + foot, maxf(b[3] - b[1] - 0.8, 0.5))
+			by[key].append_from(box, 0, at.translated_local(Vector3((b[0] + b[2]) * 0.5, (high - foot) * 0.5, (b[1] + b[3]) * 0.5)))
 	for key in by: landscape.add_mesh(by[key].commit(), Transform3D.IDENTITY, landscape.STRUCTURE)
 
 

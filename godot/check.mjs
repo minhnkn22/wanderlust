@@ -11,6 +11,7 @@ const run = mkdtempSync(join(tmpdir(), 'malibu-test-'))
 const exe = process.env.GODOT || 'godot'
 try {
   execFileSync(process.execPath, ['godot/tests/architecture.mjs', project], { stdio: 'inherit' })
+  execFileSync(process.execPath, ['godot/tests/roadside.mjs', project], { stdio: 'inherit' })
   mkdirSync(join(run, 'data'))
   cpSync('godot/malibu/addons', join(run, 'addons'), { recursive: true })
   cpSync('godot/tests', join(run, 'tests'), { recursive: true })
@@ -49,6 +50,7 @@ try {
       p.includes('/sky-') ||
       p.includes('/footing') ||
       p.includes('/data/fronts') ||
+      p.includes('/data/hillside') ||
       p.includes('people-'),
   })
   // Exercise the same scripts as the current checkout even when the
@@ -90,6 +92,7 @@ try {
     ['highway'],
     ['older_trips'],
     ['beach_houses'],
+    ['hillside'],
     ['beachgoers', '--capture-trial'],
     ['openings'],
     ['anka_architecture'],
