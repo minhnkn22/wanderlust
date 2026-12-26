@@ -1,0 +1,35 @@
+{
+ "about": "The highest that the laser saw, plants, roofs and rock alike, for tools/landscape/crags.py: the sheets of growth.json as surface",
+ "model": [
+  "sign:https://usgslidareuwest.blob.core.windows.net/usgs-3dep-cogs/usgs-cogs/CA_FEMA_Z4_B1_2018/dsm/CA_FEMA_Z4_B1_2018-dsm-2m-3-1.tif",
+  "sign:https://usgslidareuwest.blob.core.windows.net/usgs-3dep-cogs/usgs-cogs/CA_FEMA_Z4_B1_2018/dsm/CA_FEMA_Z4_B1_2018-dsm-2m-3-0.tif"
+ ],
+ "sign": "https://planetarycomputer.microsoft.com/api/sas/v1/token/usgslidareuwest/usgs-3dep-cogs",
+ "frame": {
+  "at": [
+   -121.90275,
+   36.37125
+  ],
+  "is": [
+   0,
+   0
+  ],
+  "metres": [
+   89739.1974837609,
+   110965.89741158985
+  ]
+ },
+ "grid": {
+  "at": [
+   -1152,
+   -2496
+  ],
+  "step": 2,
+  "size": [
+   1793,
+   2497
+  ]
+ },
+ "fit": false,
+ "else": 9999
+}

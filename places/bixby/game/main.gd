@@ -98,7 +98,9 @@ func build() -> void:
 			"far": {"near": 24.0}},
 		"hills": look.hills,
 		# Surfaces by finish, each through wet.over() so that rain wets it.
-		"finishes": {"road": wet.over(scans.surface("clean_asphalt"), {"level": true}), "dirt": wet.over(scans.surface("gravel_road"), {"level": true}),
+		"finishes": {"road": wet.over(scans.surface("clean_asphalt"), {"level": true}),
+			# The scan is of a red road. Here they are pale: the middle of 32,000 points along them on the aerial photographs, sRGB 169, 155, 124, alike on all stretches (sources/tracks.py).
+			"dirt": wet.over(scans.surface("gravel_road", Color(1.37, 1.68, 1.81)), {"level": true}),
 			# The decks of the old bridges, darker than their walls: wheels have gone over them for ninety years.
 			"concrete_road": wet.over(scans.surface("concrete_wall_008", Color(0.81, 0.82, 0.86)), {"level": true}),
 			"line_centre": plain(Color(0.62, 0.40, 0.05), {"level": true}), "line_edge": plain(Color(0.66, 0.66, 0.63), {"level": true}),
