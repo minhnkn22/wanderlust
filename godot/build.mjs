@@ -5,6 +5,7 @@ import { id as lot } from './lot.mjs'
 import {
   mkdirSync,
   cpSync,
+  rmSync,
   readdirSync,
   existsSync,
   writeFileSync,
@@ -220,6 +221,9 @@ run('highway', data)
 run('fronts', data)
 // The surveyed trees, in place of the browser's.
 run('trees', data)
+// The letters over the shops. What they say is in the styles of the houses.
+rmSync(join(data, 'shops'), { recursive: true, force: true })
+cpSync('godot/regions/malibu_shops/fonts', join(data, 'shops'), { recursive: true, filter: (f) => !f.endsWith('.txt') })
 run('apron', out)
 run('facade', out)
 run('architecture', out)
@@ -255,6 +259,8 @@ const notices = [
   'godot/bystanders/chairs/CREDITS.md',
   ...[...fixtures, 'boulders', 'sand', 'beach_plants', 'walls'].map((kind) => `godot/fixtures/${kind}/CREDITS.md`),
   'godot/regions/malibu_trees/plants/CREDITS.md',
+  'godot/regions/malibu_shops/CREDITS.md',
+  ...['abril-fatface', 'bebas-neue', 'josefin-sans', 'lobster', 'pacifico', 'righteous'].map((font) => `godot/regions/malibu_shops/fonts/${font}.OFL.txt`),
   'godot/malibu/addons/anka_world/LICENSE',
   'src/assets/rocketbox/LICENSE.md',
   'node_modules/three/LICENSE',

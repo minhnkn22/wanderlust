@@ -111,7 +111,9 @@ def rows(plan, high):
 def style():
     """Those of the beach, and what this side has more. Its own rules say which goes where."""
     base, own = json.loads((REGIONS / "malibu_fronts/style.json").read_text()), json.loads((HERE / "style.json").read_text())
-    return {**base, **{k: {**base[k], **own[k]} for k in ("palettes", "kinds", "styles")}, "about": own["about"], "choose": own["choose"], "fewer": own["fewer"], "yard": None}
+    return {**base, **{k: {**base[k], **own[k]} for k in ("palettes", "kinds", "styles")}, "about": own["about"], "choose": own["choose"], "fewer": own["fewer"], "yard": None,
+            # No name twice in sight of itself, and one sees far along this road.
+            "signs": json.loads((REGIONS / "malibu_shops/signs.json").read_text())["signs"], "signs_sight": 150}
 
 
 def main(work, engine, data, what=""):

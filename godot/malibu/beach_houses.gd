@@ -2,6 +2,7 @@ extends Node3D
 # The houses on one side of the highway, by the beach or up the hill: Atum World's fronts, on bodies that a laser survey measured. What is measured and what is
 # guessed about them is in regions/malibu_fronts and regions/malibu_hillside, docs/godot-beach-houses.md and docs/godot-hillside.md. road.gd has their walls. Absent records leave it empty.
 const Fronts := preload("res://addons/anka_world/fronts/fronts.gd")
+const Glow := preload("res://addons/anka_world/fronts/glow.gd")
 const EntryLights := preload("res://addons/anka_world/architecture/entry_lights.gd")
 
 # The scans as godot/fixtures/walls keeps them.
@@ -18,6 +19,7 @@ class Scans extends RefCounted:
 # Where its records are.
 var data := "res://data/fronts"
 var fronts: Fronts
+var glow: Glow
 var houses := 0
 var lamps := []
 var _fitting: ShaderMaterial
@@ -43,6 +45,14 @@ func setup(landscape, lights: Dictionary, economy := false) -> bool:
 	fronts.boxes()
 	fronts.rooms(1.0, Vector3(0.72, 0.24, 0.04), 0.0, 1.0)
 	houses = said.houses.size()
+	if not economy:
+		glow = Glow.new()
+		add_child(glow)
+		# A shop's window is a hundred times as bright as the road by night. Drawn so it would be a white hole, so it is drawn darker than what it throws.
+		glow.strength = 6.0
+		glow.setup(fronts)
+	# Names over the shops, all of them invented: regions/malibu_shops.
+	if styles.get("signs"): fronts.signs(styles.signs, Fronts.Boards.fonts("res://data/shops"))
 	if lights: _lamps(lights)
 	if landscape:
 		for mat in fronts.materials(): landscape.bind(mat)
@@ -99,6 +109,7 @@ func sync(eye: Vector3, rig, night: float, rain: float, cut := false) -> void:
 		fronts.light(outside, rig.sun_direction, 0.55 * night, smoothstep(0.4, 0.9, night))
 		if _fitting: _fitting.set_shader_parameter("night", smoothstep(_dusk[0], _dusk[1], _light.w))
 		for row in lamps: row.set_night(_light.w)
+	if glow: glow.follow(eye, cut)
 	if not is_equal_approx(rain, _wet):
 		_wet = rain
 		fronts.tell("anka_front_wet", rain)

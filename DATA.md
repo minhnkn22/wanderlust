@@ -797,6 +797,8 @@ Heights, roofs, walls and hedges were measured in the laser survey [CA_LosAngele
 
 `godot/regions/malibu_trees` holds the trees on both sides: places, heights and breadths from the same survey of 2023, their greens from the same photograph of 2022. Which kinds grow there was read off the counts of [iNaturalist](https://www.inaturalist.org), and no picture of it is used. Leaves and bark are fourteen CC0 scans from [ambientCG](https://docs.ambientcg.com/license) and [Poly Haven](https://polyhaven.com/license), listed in `godot/regions/malibu_trees/plants/CREDITS.md`.
 
+`godot/regions/malibu_shops` holds the names over the shops, all invented, and six fonts under the SIL Open Font License 1.1 from [Google Fonts](https://github.com/google/fonts), listed with their makers in its `CREDITS.md`.
+
 Windows, doors, finishes and the colours of walls are invented on both sides. No house in the game shows the one at its address.
 
 The plaster, boards, tiles and shingles on them are eight scans from [Poly Haven](https://polyhaven.com/license), CC0, listed with their makers in `godot/fixtures/walls/CREDITS.md`.
