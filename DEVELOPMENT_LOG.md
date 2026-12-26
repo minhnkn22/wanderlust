@@ -1,4 +1,19 @@
 # Wanderlust development log
+
+## Model Y close views · 26 December 2026
+
+Atum World gained optional tyre mould lines, camera-matched wheel measurements, corrected
+Compatibility traffic colours and a repeatable timing run. Malibu and Bixby Creek take
+`d0dbdf2` from [#74](https://github.com/anka-ventures-labs/atum-world/pull/74).
+[Compare the renders](records/runs/engines/vehicle-detail/README.md#wheel-finishes-at-walking-distance).
+Target Mac timing and driving review remain open.
+
+## Two lighter models for each parked car · 26 December 2026
+
+Atum World [#74](https://github.com/anka-ventures-labs/atum-world/pull/74) owns the panel shading, lamp behaviour, packing and both distance models. It reuses the existing measurements, credits and source meshes. Malibu and Bixby Creek both take `ea00cb9`. [Fixed views and costs](records/runs/engines/vehicle-detail/README.md) show what was lost when the game cut down an entire car at once.
+
+Malibu's build reads the traffic list once and copies each car with both distance models. The car park test caught a deliberately missing Model Y file in a temporary build. Both pin checks passed. The road test drove 12 cars and the car park held 27. A moving camera caught a glass shader issue when whole cars came in on OpenGL. The engine fixes it and preserves the bars of the Defender’s roof rack. No change to the browser edition, trips or local driving rules.
+
 ## Big Creek, and a bridge from its engineer's own drawing · 26 December 2026
 
 Branch feat/big-creek, the engine's half is feat/arches-in-a-row, its #73. The tenth stretch goes from Dolan Creek past the reserve at Big Creek: 5.0 km, Big Creek Bridge of 1938, 11 houses of which a laser saw 8, 61,494 trees. [Where the place stands](places/bixby/STATE.md).

@@ -150,10 +150,15 @@ for (const scan of readdirSync('godot/vehicles/model_y/scans'))
   copyFileSync('godot/vehicles/model_y/scans/' + scan, join(data, scan))
 // The other cars on the road, by godot/regions/malibu_traffic.json.
 copyFileSync('godot/regions/malibu_traffic.json', join(data, 'malibu_traffic.json'))
-for (const { car, driver } of JSON.parse(readFileSync('godot/regions/malibu_traffic.json')).cars) {
+const traffic = JSON.parse(readFileSync('godot/regions/malibu_traffic.json')).cars
+// The same cars stand by the highway and the pier. Take both distances from the same pin.
+const roadCars = [...new Set(traffic.map((row) => row.car))]
+for (const car of roadCars) {
   mkdirSync(join(data, 'cars', car), { recursive: true })
-  for (const file of ['body.glb.bin', 'sheet.json'])
+  for (const file of ['body.glb.bin', 'far.glb.bin', 'plain.glb.bin', 'sheet.json'])
     copyFileSync(join('godot/vehicles', car, file), join(data, 'cars', car, file))
+}
+for (const driver of new Set(traffic.map((row) => row.driver))) {
   mkdirSync(join(data, 'drivers', driver), { recursive: true })
   for (const file of ['person.glb.bin', 'person.webp.bin'])
     copyFileSync(join('godot/drivers', driver, file), join(data, 'drivers', driver, file))
@@ -180,9 +185,6 @@ for (const who of new Set(crowd)) {
   mkdirSync(join(data, 'people', who), { recursive: true })
   for (const file of readdirSync(join('godot/bystanders', who))) copyFileSync(join('godot/bystanders', who, file), join(data, 'people', who, file))
 }
-// Far copies of the cars that stand there.
-for (const car of new Set(JSON.parse(readFileSync('godot/regions/malibu_traffic.json')).cars.map((row) => row.car)))
-  copyFileSync(join('godot/vehicles', car, 'far.glb.bin'), join(data, 'cars', car, 'far.glb.bin'))
 // The coast's own boulders, by godot/regions/malibu_boulders.
 mkdirSync(join(data, 'boulders/scans'), { recursive: true })
 copyFileSync('godot/regions/malibu_boulders/stones.json', join(data, 'boulders/stones.json'))
@@ -244,10 +246,9 @@ const baked = new Set([...bake.stdout.matchAll(/^BAKED (\S+) /gm)].map((row) => 
 for (const key of Object.keys(JSON.parse(readFileSync(join(data, 'people-cast.json'))).actors))
   assert(baked.has(key) && statSync(join(data, `people-${key}.shade.bin`)).size > 0, 'Character bake failed for ' + key)
 run('music', data)
-const roadCars = JSON.parse(readFileSync('godot/regions/malibu_traffic.json')).cars.map((row) => row.car)
 const notices = [
   'DATA.md',
-  ...[...new Set(roadCars)].map((car) => `godot/vehicles/${car}/CREDITS.md`),
+  ...roadCars.map((car) => `godot/vehicles/${car}/CREDITS.md`),
   'godot/drivers/CREDITS.md',
   'godot/bystanders/lookout/CREDITS.md',
   'godot/bystanders/chairs/CREDITS.md',
