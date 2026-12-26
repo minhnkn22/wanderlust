@@ -116,14 +116,35 @@ func _older():
 	check(tried > 25, "only %d tried" % tried)
 
 
+# As zlib has it.
+static func _crc(bytes: PackedByteArray) -> int:
+	var table := PackedInt64Array()
+	for i in 256:
+		var c := i
+		for k in 8: c = (0xEDB88320 ^ (c >> 1)) if c & 1 else c >> 1
+		table.append(c)
+	var crc := 0xFFFFFFFF
+	for b in bytes: crc = table[(crc ^ b) & 0xFF] ^ (crc >> 8)
+	return crc ^ 0xFFFFFFFF
+
+
 func _seen():
 	var row := Houses.new()
 	row.data = DATA
 	root.add_child(row)
 	check(row.setup(null, {"color": "ffd9a0", "glow": 2.0, "dusk": [0.25, 0.7], "away": 0.0}), "the houses do not open")
 	check(row.houses == said.houses.size(), "the houses and the walls are not of one kind")
-	var doors: Array = JSON.parse_string(FileAccess.get_file_as_string(DATA + "/doors.json"))
-	check(row.lamps.reduce(func(sum, l): return sum + l.lights.size(), 0) == doors.size(), "a door without a lamp")
+	# The walls that are drawn were made of the very houses that one bumps into, and each kind of door that has a lamp has one.
+	var index: Dictionary = row.fronts.index
+	var text := FileAccess.get_file_as_string(DATA + "/houses.json").strip_edges(false, true).to_utf8_buffer()
+	check(index.made_from.buildings == said.houses.size() and index.made_from.houses == _crc(text), "the walls were made of other houses")
+	var styles: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA + "/styles.json"))
+	var drawn := FileAccess.get_file_as_bytes(DATA + "/records.bin").to_float32_array()
+	var due := 0
+	for section in index.sections:
+		for i in range(int(section.strips[0]), int(section.strips[0] + section.strips[1])):
+			if index.kinds[int(drawn[i * int(index.fields) + 12])] in styles.lamps: due += 1
+	check(due > 150 and row.lamps.reduce(func(sum, l): return sum + l.lights.size(), 0) == due, "%d doors want a lamp" % due)
 	row.fronts.fill(road.pose(16350, 0).origin)
 	await process_frame
 	check(row.counts().near_triangles > 1000, "no walls near by")

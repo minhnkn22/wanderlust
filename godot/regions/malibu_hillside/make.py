@@ -2,8 +2,8 @@
 
     PATH=venv/bin:$PATH python3 make.py WORK ATUM_WORLD PROJECT/data [outlines]
 
-ATUM_WORLD is a checkout of the engine at the revision of godot/atum-world.lock.json. WORK keeps what was downloaded: 80 MB of laser points and the aerial photograph.
-PROJECT/data is that of a native build, whose hills these houses stand on. They are the real ones to 0.2 m from 40 m beside the road on, and flat as the game's road before that.
+ATUM_WORLD is a checkout of the engine with its #77 or later, whose tools are newer than the ones the game is pinned to: what they write is read by the pinned addon as it is. WORK keeps what was downloaded: 80 MB of laser points and the aerial photograph.
+PROJECT/data is that of a native build, whose hills these houses stand on. From 40 m beside the road on they are the real ones, half of them within 0.2 m, and before that flat as the game's road.
 Needs numpy, scipy, shapely, mapbox_earcut, Pillow, rasterio and laspy. docs/godot-hillside.md says what is measured and what is not.
 """
 import json

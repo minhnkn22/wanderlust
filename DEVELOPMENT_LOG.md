@@ -1,7 +1,7 @@
 # Wanderlust development log
 ## The real houses on Malibu's hill side · 26 December 2026
 
-Branch feat/hill-side, in both repositories. The long, repeated blocks on the inland side of the drive were the weakest thing one saw there. [202 measured houses](docs/godot-hillside.md) stand in their place, 191 with the roof that the survey of 2023 saw, half of them within 0.54 m.
+Branch feat/hill-side, the engine's half is its #77. The long, repeated blocks on the inland side of the drive were the weakest thing one saw there. [202 measured houses](docs/godot-hillside.md) stand in their place, 191 with the roof that the survey of 2023 saw, half of them within 0.54 m.
 
 - **An inn with two wings became a staircase.** The tool measures a house in squares along its walls, and this one bends, so its second half came out as twenty boxes in steps, each with a roof of its own. The number for how far it was off looked good. The aerial photograph beside the points said it at once. Houses that bend are cut now, sixteen of them here.
 - **Crowns passed for gables,** with eaves at the knee and no room for a window. A plan says now how steep a roof can be where this is.
@@ -10,7 +10,7 @@ Branch feat/hill-side, in both repositories. The long, repeated blocks on the in
 - **One test counted shares:** 17 panes without a frame were few among 4,559 and are many among 727. They are the same 17.
 - **Skipped:** signs, yards and car parks before the shops, light from their windows on the street, trees.
 
-Astra reviews both halves before this lands.
+Astra reviewed both halves and held them: nine findings. The weightiest: a wing could take the name of another house and push it out, plants from terraces still hung in the air where no new house was near, and a palm lost its trunk and kept its crown. Looking for that one showed that the wide road had left crowns up to 3 m beside leaning trunks for a day. All are repaired, each with a test but for the documents. Nobody has read the repairs a second time.
 
 **Verified:** the five test parts of the engine; the whole native suite of Malibu in four parts, with `hillside` new in it; the beach row comes out of the changed tools byte for byte as before; [pictures before and after, and what it costs](records/runs/engines/hillside/README.md). Played by nobody yet.
 

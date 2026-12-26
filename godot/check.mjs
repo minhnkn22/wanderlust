@@ -11,6 +11,7 @@ const run = mkdtempSync(join(tmpdir(), 'malibu-test-'))
 const exe = process.env.GODOT || 'godot'
 try {
   execFileSync(process.execPath, ['godot/tests/architecture.mjs', project], { stdio: 'inherit' })
+  execFileSync(process.execPath, ['godot/tests/roadside.mjs', project], { stdio: 'inherit' })
   mkdirSync(join(run, 'data'))
   cpSync('godot/malibu/addons', join(run, 'addons'), { recursive: true })
   cpSync('godot/tests', join(run, 'tests'), { recursive: true })

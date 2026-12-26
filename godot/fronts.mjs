@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync, readdirSync, copyFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
-import { open, parts, road, middle } from './highway.mjs'
+import { open, parts, road, middle, crest, sits, PALM } from './highway.mjs'
 
 // Where the records of each side lie, and where the game finds them.
 export const SIDES = [
@@ -42,6 +42,8 @@ export function yards({ houses }, place, near = 45) {
   return out
 }
 
+const SIDE = /^r\d+\.glb\.bin$/
+const HILL = /^-?\d+_-?\d+\.glb\.bin$/
 const TYPES = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }
 
 // The leaves of a hedge: crossed cards as the browser's shrubs are, which flora.gd turns into branches near by. Each is [middle x, z, foot, height, width, yaw].
@@ -63,8 +65,8 @@ export function leaves(edges) {
   return out
 }
 
-// How far each separate thing of a section reaches: [{ low, high, x, z }].
-function things(file) {
+// How far each separate thing of a section reaches, how many corners it has and where its top is: [{ low, high, x, z, material, corners, top }].
+export function things(file) {
   const { model, read } = open(file), out = []
   for (const { primitives } of model.meshes) for (const primitive of primitives) {
     const at = read(primitive.attributes.POSITION)
@@ -74,10 +76,41 @@ function things(file) {
         low[k] = Math.min(low[k], at[3 * i + k])
         high[k] = Math.max(high[k], at[3 * i + k])
       }
-      out.push({ low, high, x: (low[0] + high[0]) / 2, z: (low[2] + high[2]) / 2 })
+      out.push({ top: crest(at, points), low, high, x: (low[0] + high[0]) / 2, z: (low[2] + high[2]) / 2, material: model.materials[primitive.material].name, corners: points.length })
     }
   }
   return out
+}
+
+// How high the bare hills are at x, z, or -Infinity where none are drawn.
+export function hills(files, specs) {
+  const cells = new Map(), size = 8
+  for (const file of files) {
+    const { model, read } = open(file)
+    for (const { primitives } of model.meshes) for (const primitive of primitives) {
+      if (specs[model.materials[primitive.material].name].kind !== 'terrain') continue
+      const at = read(primitive.attributes.POSITION), index = primitive.indices === undefined ? null : read(primitive.indices)
+      for (let i = 0; i < (index ?? at).length / (index ? 1 : 3); i += 3) {
+        const [a, b, c] = [0, 1, 2].map((k) => 3 * (index ? index[i + k] : i + k)).map((k) => [at[k], at[k + 1], at[k + 2]])
+        const xs = [a[0], b[0], c[0]], zs = [a[2], b[2], c[2]]
+        for (let x = Math.floor(Math.min(...xs) / size); x <= Math.floor(Math.max(...xs) / size); x++)
+          for (let z = Math.floor(Math.min(...zs) / size); z <= Math.floor(Math.max(...zs) / size); z++) {
+            const key = x + ' ' + z
+            cells.has(key) ? cells.get(key).push([a, b, c]) : cells.set(key, [[a, b, c]])
+          }
+      }
+    }
+  }
+  return (x, z) => {
+    let high = -Infinity
+    for (const [a, b, c] of cells.get(Math.floor(x / size) + ' ' + Math.floor(z / size)) ?? []) {
+      const d = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2])
+      if (Math.abs(d) < 1e-9) continue
+      const u = ((b[2] - c[2]) * (x - c[0]) + (c[0] - b[0]) * (z - c[2])) / d, v = ((c[2] - a[2]) * (x - c[0]) + (a[0] - c[0]) * (z - c[2])) / d
+      if (u >= -1e-6 && v >= -1e-6 && u + v <= 1 + 1e-6) high = Math.max(high, u * a[1] + v * b[1] + (1 - u - v) * c[1])
+    }
+    return high
+  }
 }
 
 // A section with only the corners that `stay` says yes to. Everything else in it, unused bytes included, is left behind.
@@ -196,8 +229,8 @@ export function replace(data) {
     const q = place(x, z)
     return SIDES.some(({ on }) => on(q.u)) && q.s > FROM && q.s < TO
   }
-  // Nobody gets further up the hill than the first houses.
-  const near = (one) => place(...one.at).u < 90
+  // Nobody gets further up the hill than the first houses: whatever comes nearer than 90 m with a corner is solid.
+  const near = (one) => walls({ houses: [one] }).some(([[x, , z], , w, d]) => place(x, z).u - Math.hypot(w, d) < 90)
   const made = [...walls(beach), ...walls({ houses: hill.houses.filter(near) })]
   const cells = new Map()
   for (const [[x, , z], yaw, w, d] of [...made, ...walls({ houses: hill.houses.filter((one) => !near(one)) })]) {
@@ -221,12 +254,25 @@ export function replace(data) {
   const count = { blocks: 0, garden: 0, wild: 0, leaves: 0 }
   const hedges = leaves(beach.edges)
   // What the browser planted between its houses on the hill side goes on growing, but for what would grow in one.
-  // What stood in a pot on a balcony of theirs would hang in the air.
-  const garden = ({ x, z, low, material }) => canopy(material) && place(x, z).u > 8 && !inside(x, z, 0.4) && !hill.houses.some(({ at, base }) => Math.hypot(at[0] - x, at[1] - z) < 60 && low[1] > base + 1.5 && inside(x, z, 2.5))
+  // What stood in a pot on a balcony or on a terrace of theirs would hang in the air.
+  const ground = hills(readdirSync(data).filter((name) => HILL.test(name)).map((name) => join(data, name)), specs)
+  const garden = ({ x, z, low, material }) => canopy(material) && place(x, z).u > 8 && !inside(x, z, 0.4) && low[1] < Math.max(ground(x, z), 0) + 1
   count.leaves = hedges.length
-  // A palm goes as a whole if a house stands on its foot, and stays as a whole if only its crown is over a roof.
-  const felled = readdirSync(data).filter((name) => /^r\d+\.glb\.bin$/.test(name)).flatMap((name) => things(join(data, name))).filter(({ x, z, low, high }) => low[1] < 1 && high[1] > 4 && there(x, z) && inside(x, z, 0.1))
-  const crown = ({ x, z, low }) => low[1] > 3 && !felled.some((one) => Math.hypot(one.x - x, one.z - z) < 3.5)
+  // Palms and poles: what hangs high in the air goes or stays with what carries it, wherever it reaches itself.
+  const roadside = readdirSync(data).filter((name) => SIDE.test(name))
+  const long = ({ low, high }) => Math.hypot(high[0] - low[0], high[2] - low[2])
+  const posts = roadside.flatMap((name) => things(join(data, name))).filter((one) => one.low[1] < 1 && one.high[1] > 4 && long(one) < 4)
+    .map(({ x, z, top, material }) => ({ top, palm: specs[material].map === PALM.trunk, felled: there(x, z) && inside(x, z, 0.1) }))
+  const carrier = ({ x, z, material }) => {
+    const crown = specs[material].map === PALM.crown
+    return sits([x, 0, z], posts.filter(({ palm }) => palm === crown))
+  }
+  const stays = (part) => {
+    if (fence(part)) return false
+    if (part.high[1] < 0.12 || long(part) > 12) return true
+    const own = part.low[1] > 3 && carrier(part)
+    return own ? !own.felled : !there(part.x, part.z) || !inside(part.x, part.z, 0.1)
+  }
   for (const name of readdirSync(data)) {
     const block = /^sector\d+\.glb\.bin$/.test(name)
     // Whatever the browser built or planted there goes with its houses. Beside the road only what would stand in a real one does.
@@ -237,9 +283,9 @@ export function replace(data) {
       count.blocks += sift(join(data, name), (part) => !there(part.x, part.z) || garden(part), mine, canopy)
       count.leaves -= mine.length
     }
-    else if (/^r\d+\.glb\.bin$/.test(name)) count.garden += sift(join(data, name), (part) => !fence(part) && (part.high[1] < 0.12 || crown(part) || Math.hypot(part.high[0] - part.low[0], part.high[2] - part.low[2]) > 12 || !there(part.x, part.z) || !inside(part.x, part.z, 0.1)))
+    else if (SIDE.test(name)) count.garden += sift(join(data, name), stays)
     // The hills and what grows on them.
-    else if (/^-?\d+_-?\d+\.glb\.bin$/.test(name)) count.wild += sift(join(data, name), ({ x, z, material }) => !canopy(material) || !there(x, z) || !inside(x, z, 0.4))
+    else if (HILL.test(name)) count.wild += sift(join(data, name), ({ x, z, material }) => !canopy(material) || !there(x, z) || !inside(x, z, 0.4))
   }
   const before = route.walls.length
   route.walls = route.walls.filter(([[x, , z]]) => !there(x, z)).concat(made)
@@ -248,7 +294,7 @@ export function replace(data) {
   count.leaves = hedges.length
   writeFileSync(file, JSON.stringify(route))
   assert(count.blocks > 5000, 'The baked houses changed')
-  count.felled = felled.length
+  count.felled = posts.filter(({ felled }) => felled).length
   console.log('Fronts', beach.houses.length, 'and', hill.houses.length, 'houses,', before, '->', route.walls.length, 'walls,', JSON.stringify(count))
 }
 
