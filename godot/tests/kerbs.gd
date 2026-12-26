@@ -63,22 +63,57 @@ func _initialize():
 			var s: float = road.project(car.body.origin)
 			if (car.body.origin * road.frame(s)).x * hand < 0.0: continue
 			for run in red: check(minf(run[1], s + car.half.y) - maxf(run[0], s - car.half.y) < 1.5, "somebody parks at the red kerb at %.0f %s" % [s, name])
+		# Along the road past the ends of a run, where the car park, the pier and the forecourt begin.
+		for run in row.runs:
+			for end in run:
+				for out in range(114, 156, 6):
+					var was := NAN
+					for k in 121:
+						var up: float = road.car_y(at(end - 6.0 + k * 0.1, hand * out * 0.1), end)
+						check(is_nan(was) or absf(up - was) < 0.021, "a car jumps from %.3f to %.3f at the end of the kerb, %.1f and %.1f %s" % [was, up, end - 6.0 + k * 0.1, out * 0.1, name])
+						was = up
 	check(tested > 4500, "%d metres of kerb" % tested)
-	# Every yard is driven into over a lowered kerb.
-	var ways := 0
-	for i in 27400:
-		var s := 15240.0 + i * 0.1
-		var p := at(s, 14.0)
-		if not road.yards.drives(p.x, p.z): continue
-		ways += 1
-		# But for its corners, over whose wings the car's side goes.
-		check(high(s, kerb + 0.06) < 0.06, "a way in over a kerb of %.2f at %.1f" % [high(s, kerb + 0.06), s])
-	check(ways > 1500, "%d decimetres of ways in" % ways)
+	_ways_in()
 	# And every crossing begins and ends at one, with bumps.
+	var bumps := 0
 	for ends in JSON.parse_string(FileAccess.get_file_as_string("res://data/highway.json")).crossings:
 		for hand in [-1.0, 1.0]:
 			var s: float = lerpf(ends[0][0], ends[1][0], inverse_lerp(ends[0][1], ends[1][1], hand * kerb))
 			if is_nan(high(s, hand * (kerb + 0.1))): continue
+			bumps += int(plan.sides["left" if hand < 0.0 else "right"].drops.any(func(drop): return drop.size() > 2 and drop[2] == "domes" and s > drop[0] and s < drop[1]))
 			check(high(s, hand * (kerb + 0.1)) < 0.03, "a step of %.2f m at the crossing at %.0f" % [high(s, hand * (kerb + 0.1)), s])
+	# Of twelve ends. The others are at the car park, the pier and the forecourt, which have kerbs of their own.
+	check(bumps == 9, "%d ends of crossings with bumps" % bumps)
 	print("KERBS OK, %d metres" % tested if not failed else "KERBS FAILED: %d" % failed)
 	quit(1 if failed else 0)
+
+
+# Every yard is driven into over a lowered kerb or a ramp of its own, and whoever walks there stands on what is drawn.
+func _ways_in() -> void:
+	var kerb: float = road.kerb
+	var drawn := PackedVector3Array()
+	for mesh in JSON.parse_string(FileAccess.get_file_as_string("res://data/yards.json")).meshes:
+		# As in yards.gd.
+		if mesh.kind != "ground" or mesh.finish == "apron": continue
+		for i in mesh.index: drawn.append(Vector3(mesh.at[i][0], mesh.at[i][1], mesh.at[i][2]))
+	var ground := TriangleMesh.new()
+	check(ground.create_from_faces(drawn), "no yards")
+	var ways := 0
+	var stood := 0
+	for i in 27900:
+		var s := 15190.0 + i * 0.1
+		var p := at(s, 14.0)
+		if not road.yards.drives(p.x, p.z): continue
+		ways += 1
+		# But for its corners, over whose wings the car's side goes.
+		var stone := high(s, kerb + 0.06)
+		check(not stone > 0.06, "a way in over a kerb of %.2f at %.1f" % [stone, s])
+		if i % 5: continue
+		for step in 13:
+			var q := at(s, kerb + 0.15 + step * 0.2)
+			var hit := ground.intersect_ray(q + Vector3.UP * 3.0, Vector3.DOWN)
+			var seen: float = [hit.position.y if hit else NAN, road.kerbs.height(q.x, q.z), road.footing_y(s, kerb + 0.15 + step * 0.2)].reduce(func(top, y): return top if is_nan(y) else (y if is_nan(top) else maxf(top, y)), NAN)
+			stood += 1
+			check(absf(road.floor_y(q, s) - road.SOLE - seen) < 0.025, "one walks at %.3f over ground at %.3f, %.1f and %.2f out" % [road.floor_y(q, s) - road.SOLE, seen, s, kerb + 0.15 + step * 0.2])
+	check(ways > 1600, "%d decimetres of ways in" % ways)
+	check(stood > 4000, "%d places in ways in" % stood)

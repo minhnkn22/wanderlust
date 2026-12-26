@@ -48,8 +48,11 @@ def trunks(folder):
 def main(work, engine):
     work, engine = Path(work).resolve(), Path(engine).resolve()
     plan = json.loads((HERE / "yards.json").read_text())
-    # The pavement that a way in goes over, and its ramp, are drawn with the kerb: ../malibu_kerbs. yards.gd draws none of this, and one may drive there.
-    for one in plan["yards"]: one["ramp"] = "apron"
+    # Where there is a kerb, the pavement that a way in goes over is drawn with it: ../malibu_kerbs. yards.gd draws none of that, and one may drive there. Elsewhere it draws a ramp of its own.
+    kerbs = json.loads((REGIONS / "malibu_kerbs/runs.json").read_text())["runs"]["right"]
+    start = json.loads((REGIONS / "malibu_highway/markings.json").read_text())["first"]
+    for one in plan["yards"]:
+        if all(any(a < start + way[0] and start + way[1] < b for a, b in kerbs) for way in one["entrances"]): one["ramp"] = "apron"
     hill = REGIONS / "malibu_hillside"
     plan |= {"line": json.loads((REGIONS / "malibu_highway/plan.json").read_text())["line"], "side": -1, "ground": str(work / "ground.npz"), "rings": boxes(hill), "trunks": trunks(REGIONS / "malibu_trees"),
              "fronts": {"finish": "paving", "deep": 6, "of": fronts(hill, ("store", "shop", "shop door"))}}

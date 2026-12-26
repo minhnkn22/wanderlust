@@ -31,6 +31,7 @@ func run():
 	check(names.size() == 15, "%d older trips" % names.size())
 	for name in names: _goes_on(name)
 	_everywhere(names)
+	_old_entrances()
 	if not failed: print("OLDER TRIPS OK")
 	quit(1 if failed else 0)
 
@@ -138,3 +139,37 @@ func _everywhere(names: Array):
 		check(g.recovery.boards(g), what + ": R does not help")
 	DirAccess.remove_absolute(g.save_base + ".manual")
 	print("%d of %d cars on the old road found their place taken" % [moved, count])
+
+
+# Where cars went into two of the yards until the end of December 2026, and where a wall and a tree are now. The trip knows the road of today.
+func _old_entrances():
+	check(_load("driven"), "no trip to begin with")
+	g.save_base = "user://test-entrance-" + str(OS.get_process_id())
+	for s in [16145.0, 16950.0]:
+		for driving in [true, false]:
+			var body: Transform3D = road.pose(s, 14.5, 1).rotated_local(Vector3.UP, -PI / 2)
+			var what := "in the old entrance at %.0f, %s" % [s, "driving" if driving else "on foot"]
+			check(not road.body_clear(body, s), what + ": nothing is there, and this tests nothing")
+			check(g.save_trip("manual"), what + ": not saved")
+			var file := FileAccess.open(g.save_base + ".manual", FileAccess.READ)
+			var state: Dictionary = file.get_var(false)
+			file.close()
+			check(not g.Older.is_other(state, road), what + ": taken for a trip from the old road")
+			state.car = body
+			state.station = s
+			state.driving = driving
+			state.assist = false
+			state.speed = 0.0
+			state.feet = road.pose(s, 10.0).origin
+			state.foot_s = s
+			file = FileAccess.open(g.save_base + ".manual", FileAccess.WRITE)
+			file.store_var(state)
+			file.close()
+			check(g.load_trip(), what + ": not read")
+			_stands(what)
+			check(absf(g.station - s) < 60.0, what + ": sent far away")
+			if not driving: continue
+			var from: Vector3 = g.car.position
+			for i in 240: g.drive(DT, 1.0, 0.0, false, 20.0)
+			check(g.car.position.distance_to(from) > 5.0, what + ": the car does not get away, %.1f m" % g.car.position.distance_to(from))
+	DirAccess.remove_absolute(g.save_base + ".manual")

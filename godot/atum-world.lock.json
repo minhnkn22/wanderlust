@@ -1,7 +1,7 @@
 {
   "version": 1,
   "repository": "https://github.com/anka-ventures-labs/atum-world",
-  "commit": "27d6ff441459c2064349b6ac0a8dd8ef3c00b100",
+  "commit": "e0237b07160de698e82a069a5c63064be4ed6b0b",
   "files": {
     "LICENSE": "693b30ae48cc496bb0aad257c682c837f78240f8cc145eae2d40f2b8d759d7a2",
     "README.md": "2cc0127df1f16b3de1cf133d59b053c6fd6c028d9e993d7a7483697245c2050e",
@@ -217,7 +217,7 @@
     "streets/fleet.gd": "97bc264ef9e7bf00e40c8b71e49c08c1b5ca81c9adf66f8f5afbc56b5c13c07e",
     "streets/footing.gd": "95586cae7acec86407fc8c92b3730eb6ce83694ada6cf5684171c9778259b4cc",
     "streets/hulls.gd": "c68871764a8fa7d20136b66bcbfd3478487e3982013ca3ebe35f6424164e70d4",
-    "streets/kerb.gd": "a3e2740b2d5a0d49a40ff1a57f08a50e04ab515dc3cf21c0cf6847c6b6ceaf3c",
+    "streets/kerb.gd": "c02b3da0f2f540ab6103c7db4cb2f50e103a925be7d4e596161300ae6e1f9b6d",
     "streets/kerb.gdshader": "65f1c2e51c2671bd67ba497fba3db1e0181f52199edefc112b30b00cc8e22a3a",
     "streets/kerb_standards.json": "12a4d6059f94336081351488c9e1ea27803918a724b37c55983481eb8d4814ba",
     "streets/letters.json": "a0c7cc608467dd989e2f72093fcc24d8e969e4ef45e6fdbd7010fbf306ae7c12",

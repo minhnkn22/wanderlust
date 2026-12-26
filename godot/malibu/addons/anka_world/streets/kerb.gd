@@ -194,7 +194,10 @@ func _lay(row: Dictionary, sign_: float, from: float, to: float, soil: PackedVec
 		var outs := [full, back]
 		if low:
 			for share in [0.25, 0.45, 0.65, 0.82, 1.0]: if share * crest > full + 0.03 and share * crest < back - 0.05: outs.append(share * crest)
-		if bumps: outs.append_array(DOMES)
+		# Where the pavement is narrow they end with it, and where there is hardly any there are none.
+		var rough := [DOMES[0], minf(DOMES[1], back)]
+		bumps = bumps and rough[1] - rough[0] > 0.25 and rough[0] > style.batter + style.round
+		if bumps: outs.append_array(rough)
 		outs.sort()
 		var ends := [a, b]
 		var asides := ends.map(func(s): return _aside(drops, s))
@@ -223,31 +226,31 @@ func _lay(row: Dictionary, sign_: float, from: float, to: float, soil: PackedVec
 		# Nobody stands on the face: a shoe that comes to it steps up.
 		_soil(soil, [over.call(0.0, 0), over.call(0.0, 1)], crown)
 		var last: Array = crown
+		# What one sees of it from its end, from the road to the back.
+		var cut := [[-style.gutter, road], [0.0, foot], [style.batter, edge], [style.batter + style.round, crown]]
 		var at_: float = style.batter + style.round
 		for out in outs:
 			if out <= at_ + 0.004: continue
 			var next := [over.call(out, 0), over.call(out, 1)]
 			var kind := STONE if out <= full + 0.001 else WALK
-			if bumps and at_ >= DOMES[0] - 0.001 and out <= DOMES[1] + 0.001: kind = BUMPS
+			if bumps and at_ >= rough[0] - 0.001 and out <= rough[1] + 0.001: kind = BUMPS
 			piece.quad(last, next, ends, at_, out, dye if kind == STONE else none, kind, near, sign_)
 			_soil(soil, last, next)
 			last = next
 			at_ = out
+			cut.append([out, next])
 		# Nobody looks under it.
 		var under: Array = last.map(func(p): return p + Vector3.DOWN * 0.25)
 		piece.quad(last, under, ends, back, back + 0.25, none, WALK, near, sign_)
-		for end in ([0] if i == 0 else []) + ([1] if i == rows.size() - 2 else []): _close(piece, end, ends[end], row, sign_, asides[end])
+		for end in ([0] if i == 0 else []) + ([1] if i == rows.size() - 2 else []): _close(piece, cut, end, sign_)
 
 
 # The end of a run, seen from beyond it.
-func _close(piece: Piece, end: int, along: float, row: Dictionary, sign_: float, aside: float) -> void:
-	var steps := [style.batter, style.batter + style.top, style.batter + style.top + style.walk]
-	for i in 2:
-		var pair := []
-		for out in [steps[i], steps[i + 1]]:
-			var p := at(along, sign_ * (row.at + out))
-			pair.append(Vector3(p.x, level(style, out, aside), p.y))
-		piece.quad([pair[0], pair[1]], [pair[0] + Vector3.DOWN * 0.3, pair[1] + Vector3.DOWN * 0.3], [steps[i], steps[i + 1]], 0.0, 0.3, Color(0, 0, 0, 0), WALK, INF, -sign_ if end == 1 else sign_)
+func _close(piece: Piece, cut: Array, end: int, sign_: float) -> void:
+	for i in cut.size() - 1:
+		var pair := [cut[i][1][end], cut[i + 1][1][end]]
+		if pair[0].distance_to(pair[1]) < 0.001: continue
+		piece.quad(pair, [pair[0] + Vector3.DOWN * 0.3, pair[1] + Vector3.DOWN * 0.3], [cut[i][0], cut[i + 1][0]], 0.0, 0.3, Color(0, 0, 0, 0), WALK, INF, -sign_ if end == 1 else sign_)
 
 
 func _soil(soil: PackedVector3Array, a: Array, b: Array) -> void:

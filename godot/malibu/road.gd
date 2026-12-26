@@ -357,17 +357,18 @@ func floor_y(p: Vector3, hint: float) -> float:
 	if home.floor_at(p): return home.frame.origin.y
 	if on_deck(p):
 		return 0.019
-	if lots:
-		var paved: float = lot_y(p)
-		if not is_nan(paved): return paved + SOLE
 	var s := project(p, hint)
-	if absf(s - shop_s) < 16 and (p * shop).x > 14.7:
-		return 0.066
 	var x := (p * frame(s)).x
+	# Before the yards, whose ways in lie below the pavement that is drawn over them.
 	if kerbs and absf(x) > kerb - 0.7:
 		var stone := kerbs.height(p.x, p.z)
 		# The road ends over the first metres of a gutter.
 		if not is_nan(stone): return maxf(stone, footing_y(s, x) if stone < 0.0 and not is_nan(footing_y(s, x)) else stone) + SOLE
+	if lots:
+		var paved: float = lot_y(p)
+		if not is_nan(paved): return paved + SOLE
+	if absf(s - shop_s) < 16 and (p * shop).x > 14.7:
+		return 0.066
 	# Stand on the slab, kerb or shoulder that is drawn. The browser rules
 	# below remain the answer wherever they agree with it, and wherever no
 	# footing was baked. Comparisons with NAN are false, so they fall through.
@@ -395,18 +396,32 @@ func lot_y(p: Vector3) -> float:
 	return paved * smoothstep(0.0101, 0.04, absf(paved))
 
 
-# Where a car's wheels stand: the road is flat, the car park beside it is not. Over a kerb its two sides, or its axles, go up one after the other, and its middle with them all the while.
-func car_y(p: Vector3) -> float:
+# Where a car's wheels stand: the road is flat, the car park beside it is not. Over a kerb its two sides, or its axles, go up one after the other, and its middle with them all the while,
+# and likewise where a kerb ends. `hint` is a station near by, for who has one.
+func car_y(p: Vector3, hint := 0.0) -> float:
 	var paved := lot_y(p)
-	if not kerbs: return 0.0 if is_nan(paved) else paved
-	var s := project(p)
-	var t := frame(s)
-	var x := (p * t).x
-	if absf(x) < kerb - RISE: return 0.0 if is_nan(paved) else paved
-	var there := t.origin + t.basis.x * signf(x) * maxf(absf(x), kerb + RISE + 0.4)
-	var top := kerbs.height(there.x, there.z)
-	if is_nan(top): return 0.0 if is_nan(paved) else paved
-	return maxf(top, 0.0) * smoothstep(kerb - RISE, kerb + RISE, absf(x))
+	if is_nan(paved): paved = 0.0
+	if not kerbs: return paved
+	var s := project(p, hint)
+	var x := (p * frame(s)).x
+	if absf(x) < kerb - RISE: return paved
+	var run := []
+	var inside := -RISE
+	for one in kerbs.plan.sides["left" if x < 0.0 else "right"].runs:
+		var deep := minf(s - one[0], one[1] - s)
+		if deep > inside:
+			inside = deep
+			run = one
+	if run.is_empty(): return paved
+	# The kerb's own stations, which are a hand's breadth off ours after three kilometres.
+	var over := kerbs.at(clampf(s, run[0] + 0.1, run[1] - 0.1), -signf(x) * maxf(absf(x), kerb + RISE + 0.4))
+	var top := kerbs.height(over.x, over.y)
+	if is_nan(top): return paved
+	if inside > 0.0 and inside < RISE:
+		# What lies beyond the end, for a car park may begin right there.
+		paved = lot_y(frame(run[0] - 0.2 if s - run[0] < run[1] - s else run[1] + 0.2) * Vector3(x, 0, 0))
+		if is_nan(paved): paved = 0.0
+	return lerpf(paved, maxf(top, 0.0) * smoothstep(kerb - RISE, kerb + RISE, absf(x)), smoothstep(-RISE, RISE, inside))
 
 
 # Circle versus the same body rectangle used by traffic. Use a signed

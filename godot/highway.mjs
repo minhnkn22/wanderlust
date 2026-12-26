@@ -511,7 +511,7 @@ const LETTERS = JSON.parse(readFileSync(new URL('./malibu/addons/anka_world/stre
 const ARROW = [[0.62, 0], [0.62, 1.3], [0.46, 1.72], [0.12, 1.94], [-0.12, 1.97], [-0.12, 2.42], [-0.78, 1.77], [-0.12, 1.12], [-0.12, 1.56], [0.16, 1.5], [0.36, 1.3], [0.4, 1.0], [0.4, 0]]
 
 // Who parks there, on their own ground: not on a crossing, nor where the game's own stops need room.
-export function parked() {
+export function parked(place) {
   const region = new URL('./regions/malibu_highway/', import.meta.url)
   const rows = JSON.parse(readFileSync(new URL('parked.json', region)))
   const { cars } = JSON.parse(readFileSync(new URL('models.json', region)))
@@ -546,7 +546,8 @@ export function parked() {
       const at = markings.first + a + ((b - a) * ((side === 'sea' ? -1 : 1) * plan.parked - u)) / (v - u)
       return Math.abs(s - at) < (long + wide) / 2 + 1
     })
-  return stand.filter((one) => !crossed(one) && !forbidden(one)).map(({ s, side, turn, colour, seed, car }) => {
+  const never = forbidden(place)
+  return stand.filter((one) => !crossed(one) && !never(one)).map(({ s, side, turn, colour, seed, car }) => {
     const u = (side === 'sea' ? -1 : 1) * plan.parked
     const { x, z, angle } = along(s)
     return { at: [+(x + 15000 + Math.cos(angle) * u).toFixed(2), +(z + 3000 - Math.sin(angle) * u).toFixed(2)], yaw: +(angle + (turn ? Math.PI : 0)).toFixed(4), car, paint: colour ?? '#8d9093', s: +s.toFixed(1), stall: seed }
@@ -560,8 +561,9 @@ if (process.argv[1]?.endsWith('highway.mjs')) {
   const { posts, ...lights } = fixtures(plan.kerb)
   writeFileSync(join(data, 'lights.json'), JSON.stringify(lights))
   writeFileSync(join(data, 'route.json'), JSON.stringify({ ...route, posts }))
-  writeFileSync(join(data, 'kerb.json'), JSON.stringify(lay(road(middle(14300, 19400)))))
-  const rows = parked()
+  const place = road(middle(14300, 19400))
+  writeFileSync(join(data, 'kerb.json'), JSON.stringify(lay(place)))
+  const rows = parked(place)
   writeFileSync(join(data, 'highway.json'), JSON.stringify({ kerb: plan.kerb, parked: rows, crossings: markings.ladders.map(({ from, to }) => [from, to].map(([s, u]) => [+(markings.first + s).toFixed(1), u])) }))
   console.log(rows.length, 'cars parked', JSON.stringify(rows.reduce((n, { car }) => ({ ...n, [car]: (n[car] ?? 0) + 1 }), {})))
 }

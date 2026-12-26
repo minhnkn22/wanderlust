@@ -54,6 +54,9 @@ const joined = (rows) => {
   return out
 }
 
+// Every stretch of a side's kerb over which cars go, those that nearly touch as one.
+const driven = (side, cars, doors) => joined([...cars[side], ...(side === 'left' ? doors : [])])
+
 export function lay(place) {
   const all = Object.values(kerbs.runs).flat(2)
   const [from, to] = [Math.min(...all), Math.max(...all)]
@@ -76,7 +79,7 @@ export function lay(place) {
     const within = ([a, b]) => runs.some(([c, d]) => a > c + 1 && b < d - 1)
     // Before the forecourt and beside the pier it comes down to the ground.
     const ends = kerbs.lowered[side].map((s) => [Math.max(s - 0.6, from), Math.min(s + 0.6, to)])
-    const drops = [...joined([...cars[side], ...(side === 'left' ? doors : [])]).filter(within), ...feet[side].filter(within), ...ends].sort((a, b) => a[0] - b[0])
+    const drops = [...driven(side, cars, doors).filter(within), ...feet[side].filter(within), ...ends].sort((a, b) => a[0] - b[0])
     sides[side] = {
       at: plan.kerb,
       runs: runs.map((run) => run.map(at)),
@@ -87,10 +90,13 @@ export function lay(place) {
   return { line, first: from, style: kerbs.style, sides }
 }
 
-// Nobody stops where the kerb is red now, nor before a way in, whatever they did in the year of the photograph with the cars.
-export function forbidden({ s, side, long }) {
-  const own = Object.keys(NAMES).find((name) => NAMES[name] === side)
-  if (!kerbed(s, own === 'left' ? -1 : 1)) return false
-  const over = (rows) => rows.some(([a, b]) => overlap(s - long / 2, s + long / 2, a, b) > kerbs.over)
-  return over(read[own].paint.filter((run) => run.colour === 'red').map((run) => [run.from, run.to])) || over(ways()[own])
+// Nobody stops where the kerb is red now, nor before a way in or a garage, whatever they did in the year of the photograph with the cars. Asks of a place along the road as in highway.mjs.
+export function forbidden(place) {
+  const cars = ways(), doors = garages(place)
+  const never = Object.fromEntries(Object.keys(NAMES).map((side) => [side, [read[side].paint.filter((run) => run.colour === 'red').map((run) => [run.from, run.to]), driven(side, cars, doors)]]))
+  return ({ s, side, long }) => {
+    const own = Object.keys(NAMES).find((name) => NAMES[name] === side)
+    if (!kerbed(s, own === 'left' ? -1 : 1)) return false
+    return never[own].some((rows) => rows.some(([a, b]) => overlap(s - long / 2, s + long / 2, a, b) > kerbs.over))
+  }
 }

@@ -817,7 +817,7 @@ func drive(dt: float, pedal: float, turn: float, hand: bool, cap: float):
 		thrust = 0
 		return
 	car.transform = proposed
-	car.position.y = road.car_y(car.position)
+	car.position.y = road.car_y(car.position, station)
 	station = road.project(car.position, station)
 	if assist and (route.destinations[destination].s - station) * direction < 0.55:
 		var bay: float = Road.bay(route.destinations[destination], direction)
@@ -1635,10 +1635,10 @@ func load_trip(slot := "manual") -> bool:
 	var local_feet:=feet*car.transform
 	traversal.roof=not driving and absf(local_feet.y-route.vehicle.roof)<.01 and absf(local_feet.x)<.6 and absf(local_feet.z)<1.
 	# The ground may have changed since: a trip from before the car park stood on sand there.
-	var risen := road.car_y(car.position) - car.position.y
+	var risen := road.car_y(car.position, station) - car.position.y
 	car.position.y += risen
 	if traversal.roof: feet.y += risen
-	elif not driving and not seated and not is_nan(road.lot_y(feet)): feet.y = road.floor_y(feet, foot_s) + lift
+	elif not driving and not seated and (not is_nan(road.lot_y(feet)) or road.kerbs and not is_nan(road.kerbs.height(feet.x, feet.z))): feet.y = road.floor_y(feet, foot_s) + lift
 	gear = "P"
 	update_gear(0)
 	wipers = Wipers.new()
@@ -1659,7 +1659,9 @@ func load_trip(slot := "manual") -> bool:
 	flow.place(self)
 	# A house may stand by now where somebody stood on the sand.
 	var walled := not driving and not seated and not traversal.roof and road.blocked(feet, WALKER - 0.001, foot_s, false, feet, false)
-	if moved or walled: recovery.settle(self)
+	# And a wall or a tree where a way in was.
+	var jammed := not road.body_clear(car.transform, station)
+	if moved or walled or jammed: recovery.settle(self)
 	resumed.emit()
 	save_timer = 0
 	paused = false
