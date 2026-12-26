@@ -18,18 +18,18 @@ finer than the pictures used before. [DATA.md](../DATA.md) has the source. It be
 
 No picture of anybody, of a car or of a burnt house is in the game or in this repository. The photograph itself is not kept here.
 
-- **54 % of the road was seen in the sun,** 6 % was read in the shade. The rest lay under cars, shadows and paint and is filled from the
+- **54 % of the road was seen in the sun,** 5 % was read in the shade. The rest lay under cars, shadows and paint and is filled from the
   same lane close by. So a patch that a car hid is missing here.
 - **The photograph was moved by up to 1.8 m** so that its painted lines lie on the game's.
-- **It ends at 17,840 m.** From there on, some 700 m, the road is the mirror image of what came before.
+- **It ends at 17,840 m.** The last 160 m of the drive are the mirror image of what came before.
 - **Tones** of lanes, paint, pavement and the car park by the pier are to each other as in that photograph. The whole is as light as worn
   asphalt is known to be. The lanes are twice as light as they were.
 
 ## The paint
 
 There are six ladder crossings, and one of them, at 17,471 m, is newer than all the pictures used before. The yellow zigzag bars
-that the old plan had are gone. KEEP CLEAR stands before the car park, PED XING and SIGNAL AHEAD before crossings, WAIT HERE and yield
-teeth at two of them, and 45 MPH on the lanes. The letters' places and size were traced. Their shapes are Atum World's `letters.json`,
+that the old plan had are gone. KEEP CLEAR stands before the car park, PED XING and SIGNAL AHEAD before crossings, WAIT HERE at five of them
+and a row of yield teeth on either side of the sixth, and 45 MPH on the lanes. Cars that an older photograph shows where the new crossing is are gone. The letters' places and size were traced. Their shapes are Atum World's `letters.json`,
 strokes in the manner of American road letters, and no font's.
 
 ## In the rain

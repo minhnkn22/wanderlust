@@ -1,7 +1,7 @@
 {
   "version": 1,
   "repository": "https://github.com/anka-ventures-labs/atum-world",
-  "commit": "1f280ff7f9af9baddac67392d264f21056524aaf",
+  "commit": "05519691f7d323b6d6ffec6df3e03436e9cac017",
   "files": {
     "LICENSE": "693b30ae48cc496bb0aad257c682c837f78240f8cc145eae2d40f2b8d759d7a2",
     "README.md": "2cc0127df1f16b3de1cf133d59b053c6fd6c028d9e993d7a7483697245c2050e",
@@ -224,7 +224,7 @@
     "streets/solid.gd": "ca1566457fc592fb3018aefec0ef8fafbd3a7423ae2311ff041f7a7fb61d4769",
     "streets/town.gd": "ca728f0243e9738e9a93f3843095e3ef77133b7d0ae52b43a3612d1e7fa74c26",
     "streets/traffic.gd": "b8a8a51be6fd40fac33cecab1186339e6004acdc0155b7fc5249edaf9e2b191e",
-    "streets/worn.gd": "fa7c2ada274f0c7d861c68fc6a8e284c3e9c2a4946eb3938da220f283f5374c3",
+    "streets/worn.gd": "ccf69c736319fc65e4671f1470b5ee6a0c6e379e24df3d7be6cc77f01fc5ece0",
     "streets/worn.gdshaderinc": "9cd719e7570730a1a3371c3017524505407682bb178f8b7dcfe32fd36907a527",
     "streets/worn_road.gdshader": "1fdd0270699ce15df38d4ff41dcc7c6cd33d5decf0eb9f486fd949be19d184bc",
     "streets/wrecks.gd": "9f7e6c9a570aec4cb67c844182f688a69b392e09504b43073dd16f86d5b7541a",

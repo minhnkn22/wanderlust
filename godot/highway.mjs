@@ -531,7 +531,13 @@ export function parked() {
         next.s += short / 2
       })
   }
-  return stand.map(({ s, side, turn, colour, seed, car }) => {
+  // Some crossings are newer than the photograph with the cars. Nobody stands on one, or within a metre of it.
+  const crossed = ({ s, side, long }) =>
+    markings.ladders.some(({ from: [a, u], to: [b, v], wide }) => {
+      const at = markings.first + a + ((b - a) * ((side === 'sea' ? -1 : 1) * plan.parked - u)) / (v - u)
+      return Math.abs(s - at) < (long + wide) / 2 + 1
+    })
+  return stand.filter((one) => !crossed(one)).map(({ s, side, turn, colour, seed, car }) => {
     const u = (side === 'sea' ? -1 : 1) * plan.parked
     const { x, z, angle } = along(s)
     return { at: [+(x + 15000 + Math.cos(angle) * u).toFixed(2), +(z + 3000 - Math.sin(angle) * u).toFixed(2)], yaw: +(angle + (turn ? Math.PI : 0)).toFixed(4), car, paint: colour ?? '#8d9093', s: +s.toFixed(1), stall: seed }
@@ -542,6 +548,6 @@ if (process.argv[1]?.endsWith('highway.mjs')) {
   const data = process.argv[2]
   widen(data, JSON.parse(readFileSync(join(data, 'route.json'))))
   const rows = parked()
-  writeFileSync(join(data, 'highway.json'), JSON.stringify({ kerb: plan.kerb, parked: rows }))
+  writeFileSync(join(data, 'highway.json'), JSON.stringify({ kerb: plan.kerb, parked: rows, crossings: markings.ladders.map(({ from, to }) => [from, to].map(([s, u]) => [+(markings.first + s).toFixed(1), u])) }))
   console.log(rows.length, 'cars parked', JSON.stringify(rows.reduce((n, { car }) => ({ ...n, [car]: (n[car] ?? 0) + 1 }), {})))
 }

@@ -16,7 +16,7 @@ Everything was read off NOAA's aerial photograph of 2010 (the same as for the
 | `road.json` | kerbs, lines and lanes, metres from the middle | measured from the painted lines, half a pixel is about 0.08 m |
 | `markings.json` | every line, turning bay, stop line, crossing, arrow and word | traced on the straightened photograph, again in December on [a finer one of 2025](godot-road-surface.md) |
 | `plan.json` | where to look for parked cars, what was corrected by eye | the finder's list, checked car by car |
-| `parked.json` | 361 parked cars: place, length, colour. 341 are in the game | found by the tool, corrected with `plan.json` |
+| `parked.json` | 361 parked cars: place, length, colour. 339 are in the game, for two would stand on crossings | found by the tool, corrected with `plan.json` |
 | `models.json` | which of our six car models stands for which length | our choice |
 
 The kinds of car are ours; the photograph only tells length and colour. Four
