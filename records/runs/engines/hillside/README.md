@@ -4,7 +4,7 @@ What this led to is in [the notes](../../../../docs/godot-hillside.md).
 
 ![Before, left, and after](before-after.webp)
 
-Same stations, hours and cameras, from the pavement by the beach, the last one at half past eight in the evening. An M2 Mac mini, Godot 4.7.2, Metal.
+Same stations, hours and cameras, from the pavement by the beach, the last one at half past eight in the evening. Taken before the repairs of the review: the houses are the same, some of their colours fell differently since. An M2 Mac mini, Godot 4.7.2, Metal.
 
 ![The inn at station 16,200: the photograph of 2022, and what the laser saw](inn.jpg)
 
