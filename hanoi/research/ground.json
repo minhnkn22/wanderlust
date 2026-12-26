@@ -15,7 +15,7 @@
  "method": {
   "value": "Crossing ways in OSM run from pavement line to pavement line, not kerb to kerb. So crossing length = spacing of carriageways + 2 x offset of pavement line. All three were measured.",
   "label": "measured",
-  "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)"
+  "source": "Overture Maps, themes buildings, segments, land and water, fetched by 23 December 2026: sources/ocean-park/map.json names the release (OpenStreetMap contributors, ODbL; metric footprint measured with shapely)"
  },
  "streets": {
   "main boulevard (52 m), unnamed in Overture; its east end is Duong Thai Binh Duong": {
@@ -50,7 +50,7 @@
     ],
     "facade_to_facade_median_m": 75.2,
     "label": "measured",
-    "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)"
+    "source": "Overture Maps, themes buildings, segments, land and water, fetched by 23 December 2026: sources/ocean-park/map.json names the release (OpenStreetMap contributors, ODbL; metric footprint measured with shapely)"
    },
    "estimated_section": {
     "carriageway_each_way_m": 14,
@@ -93,7 +93,7 @@
     ],
     "one_way_pair": true,
     "label": "measured",
-    "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)"
+    "source": "Overture Maps, themes buildings, segments, land and water, fetched by 23 December 2026: sources/ocean-park/map.json names the release (OpenStreetMap contributors, ODbL; metric footprint measured with shapely)"
    },
    "right_of_way_m": {
     "value": "40 (official district text: 30-40, two sections)",
@@ -150,7 +150,7 @@
     ],
     "one_way_pair": true,
     "label": "measured",
-    "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)"
+    "source": "Overture Maps, themes buildings, segments, land and water, fetched by 23 December 2026: sources/ocean-park/map.json names the release (OpenStreetMap contributors, ODbL; metric footprint measured with shapely)"
    },
    "right_of_way_m": {
     "value": 40,
@@ -201,7 +201,7 @@
     ],
     "one_way_pair": true,
     "label": "measured",
-    "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)"
+    "source": "Overture Maps, themes buildings, segments, land and water, fetched by 23 December 2026: sources/ocean-park/map.json names the release (OpenStreetMap contributors, ODbL; metric footprint measured with shapely)"
    },
    "right_of_way_m": {
     "value": 30,
@@ -265,7 +265,7 @@
     ],
     "one_way_pair": true,
     "label": "measured",
-    "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)"
+    "source": "Overture Maps, themes buildings, segments, land and water, fetched by 23 December 2026: sources/ocean-park/map.json names the release (OpenStreetMap contributors, ODbL; metric footprint measured with shapely)"
    },
    "right_of_way_m": {
     "value": 30,
@@ -321,7 +321,7 @@
     ],
     "one_way_pair": true,
     "label": "measured",
-    "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)"
+    "source": "Overture Maps, themes buildings, segments, land and water, fetched by 23 December 2026: sources/ocean-park/map.json names the release (OpenStreetMap contributors, ODbL; metric footprint measured with shapely)"
    },
    "right_of_way_m": {
     "value": 30,
@@ -377,7 +377,7 @@
     ],
     "one_way_pair": true,
     "label": "measured",
-    "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)"
+    "source": "Overture Maps, themes buildings, segments, land and water, fetched by 23 December 2026: sources/ocean-park/map.json names the release (OpenStreetMap contributors, ODbL; metric footprint measured with shapely)"
    },
    "right_of_way_m": {
     "value": 30,
@@ -423,7 +423,7 @@
     ],
     "one_way_pair": true,
     "label": "measured",
-    "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)"
+    "source": "Overture Maps, themes buildings, segments, land and water, fetched by 23 December 2026: sources/ocean-park/map.json names the release (OpenStreetMap contributors, ODbL; metric footprint measured with shapely)"
    },
    "right_of_way_m": {
     "value": 30,
@@ -461,7 +461,7 @@
     ],
     "one_way_pair": true,
     "label": "measured",
-    "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)"
+    "source": "Overture Maps, themes buildings, segments, land and water, fetched by 23 December 2026: sources/ocean-park/map.json names the release (OpenStreetMap contributors, ODbL; metric footprint measured with shapely)"
    },
    "right_of_way_m": {
     "value": 30,
@@ -499,7 +499,7 @@
     ],
     "one_way_pair": true,
     "label": "measured",
-    "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)"
+    "source": "Overture Maps, themes buildings, segments, land and water, fetched by 23 December 2026: sources/ocean-park/map.json names the release (OpenStreetMap contributors, ODbL; metric footprint measured with shapely)"
    },
    "right_of_way_m": {
     "value": 30,
@@ -538,7 +538,7 @@
     ],
     "one_way_pair": false,
     "label": "measured",
-    "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)"
+    "source": "Overture Maps, themes buildings, segments, land and water, fetched by 23 December 2026: sources/ocean-park/map.json names the release (OpenStreetMap contributors, ODbL; metric footprint measured with shapely)"
    },
    "right_of_way_m": {
     "value": "20 to 30",
@@ -581,7 +581,7 @@
     ],
     "one_way_pair": false,
     "label": "measured",
-    "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)"
+    "source": "Overture Maps, themes buildings, segments, land and water, fetched by 23 December 2026: sources/ocean-park/map.json names the release (OpenStreetMap contributors, ODbL; metric footprint measured with shapely)"
    },
    "estimated_section": {
     "right_of_way_m": 20,
@@ -614,7 +614,7 @@
    "measured": {
     "value": "facade to facade typically 15-19 m in San Ho, 19-21 in Ngoc Trai, 17-25 in Sao Bien, 21-24 in Hai Au; crossings 9-11 m",
     "label": "measured",
-    "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)",
+    "source": "Overture Maps, themes buildings, segments, land and water, fetched by 23 December 2026: sources/ocean-park/map.json names the release (OpenStreetMap contributors, ODbL; metric footprint measured with shapely)",
     "note": "13 m + two front gardens of about 3 m = 19 m: the sources agree"
    },
    "parking": {
@@ -735,7 +735,7 @@
  "crossings": {
   "value": "896 crossing points and 573 crossing ways in the data; most tagged uncontrolled, 9 traffic signals in the whole extract",
   "label": "measured",
-  "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)"
+  "source": "Overture Maps, themes buildings, segments, land and water, fetched by 23 December 2026: sources/ocean-park/map.json names the release (OpenStreetMap contributors, ODbL; metric footprint measured with shapely)"
  },
  "lamp_posts": {
   "value": null,
@@ -747,7 +747,7 @@
   "mapped": {
    "value": "1595 single trees and 26 rows in land.geojson; about 84 tagged as palms, about 400 as evergreen broadleaf (height tags are elevation, not tree height)",
    "label": "measured",
-   "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)"
+   "source": "Overture Maps, themes buildings, segments, land and water, fetched by 23 December 2026: sources/ocean-park/map.json names the release (OpenStreetMap contributors, ODbL; metric footprint measured with shapely)"
   },
   "species_here": {
    "value": null,
@@ -763,7 +763,7 @@
   "place_name_hint": {
    "value": "Quarter streets near Eurowindow Twin Parks are named after trees; names prove nothing planted",
    "label": "reference only",
-   "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)"
+   "source": "Overture Maps, themes buildings, segments, land and water, fetched by 23 December 2026: sources/ocean-park/map.json names the release (OpenStreetMap contributors, ODbL; metric footprint measured with shapely)"
   }
  },
  "salt_lake": {
@@ -776,7 +776,7 @@
   "water_measured": {
    "value": "3.91 ha water, 823 m shoreline; sand polygon 2.92 ha, mean width 32 m: 6.8 ha together",
    "label": "measured",
-   "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)",
+   "source": "Overture Maps, themes buildings, segments, land and water, fetched by 23 December 2026: sources/ocean-park/map.json names the release (OpenStreetMap contributors, ODbL; metric footprint measured with shapely)",
    "note": "so the 6.1 ha includes most of the beach; do not scale the water up to 6.1"
   },
   "sand": {
@@ -823,7 +823,7 @@
   "nearby": {
    "value": "Whale Square (Quang truong Ca voi), 3951 m2, on the west side",
    "label": "measured",
-   "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)"
+   "source": "Overture Maps, themes buildings, segments, land and water, fetched by 23 December 2026: sources/ocean-park/map.json names the release (OpenStreetMap contributors, ODbL; metric footprint measured with shapely)"
   }
  },
  "pearl_lake": {
@@ -836,7 +836,7 @@
   "water_measured": {
    "value": "20.78 ha water, 2594 m shoreline; sand strips 2.76 ha (east, mean 25 m wide) and 0.95 ha (west, mean 24 m): 24.5 ha together",
    "label": "measured",
-   "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)",
+   "source": "Overture Maps, themes buildings, segments, land and water, fetched by 23 December 2026: sources/ocean-park/map.json names the release (OpenStreetMap contributors, ODbL; metric footprint measured with shapely)",
    "note": "matches the published figure exactly when sand is counted"
   },
   "edge": {
@@ -870,7 +870,7 @@
    "VinUni lake": 8.81
   },
   "label": "measured",
-  "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)",
+  "source": "Overture Maps, themes buildings, segments, land and water, fetched by 23 December 2026: sources/ocean-park/map.json names the release (OpenStreetMap contributors, ODbL; metric footprint measured with shapely)",
   "note": "hectares; San Ho lake also has a 1.81 ha sand strip, mean 20 m wide"
  },
  "speed_general": {

@@ -25,6 +25,8 @@ STREETS = {
 # research/buildings.json. TechnoPark's 186.18 m is published. Storeys not in the map were published for each cluster.
 TOWERS = {"Techno Park Tower": {"height": "186.18", "building:levels": "45"}, "VinUni": {}}
 LEVELS = {"The Zurich": 37, "The Beverly": 25, "The London": 26, "The Paris": 30, "The Paris PR6": 38}
+# Counted on photographs of the very house. The height raster had 23 m for the primary Vinschool, and its photographs (research/places.json) show four storeys: 3.8 m each by data/fronts.json, and the attic.
+SEEN = {"way/1222468000": {"height": "16.8", "building:levels": "4", "height:from": "photograph"}}
 # Storeys with the room on the roof, for the low quarters: (villa, row house).
 QUARTERS = {"San Hô": (3.5, 4.5), "Ngọc Trai": (3.5, 4.5), "Sao Biển": (3.5, 4.5), "Hải Âu": (3.5, 4.5), "Hải Đăng": (3.5, 4.5), "Biển Hồ": (3.5, 4.5)}
 
@@ -89,7 +91,8 @@ def main():
     for name, t, shape in town.areas(["building"]):
         called = t.get("name", "")
         if name in REMOVE: continue
-        if called in TOWERS and TOWERS[called]: tags[name] = {**TOWERS[called], "height:from": "published"}; count["towers"] += 1
+        if name in SEEN: tags[name] = dict(SEEN[name]); count["seen"] += 1
+        elif called in TOWERS and TOWERS[called]: tags[name] = {**TOWERS[called], "height:from": "published"}; count["towers"] += 1
         elif "building:levels" in t or "height" in t: continue
         elif any(called.startswith(k) for k in LEVELS):
             tags[name] = {"building:levels": str(LEVELS.get(called) or next(v for k, v in LEVELS.items() if called.startswith(k))), "height:from": "published"}

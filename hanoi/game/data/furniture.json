@@ -53,9 +53,9 @@
   "bench_every": 38,
   "planters": 90,
   "parasols": {
-   "from": "from the air (masterisehomes.com, drones over the lagoon and the lakes) they stand in rows. How far apart: by eye. `share` under 1 leaves places out by lot, which nobody has seen",
+   "from": "from the air (masterisehomes.com, drones over the lagoon and the lakes) they stand in rows. How far apart: by eye. On the lagoon: huts of palm leaf with two loungers of brown wood each, in two rows (vinhomesland.vn, the salt lagoon from the air, and masterisehomes.com, its beach at sunset). `share` under 1 leaves places out by lot, which nobody has seen",
    "salt": {
-    "kind": "parasol",
+    "kind": "hut",
     "rows": [
      6.5,
      11.5
@@ -189,7 +189,10 @@
   },
   "lounger": {
    "make": "lounger",
-   "from": "estimate"
+   "tone": "806250",
+   "frame": "6b4d3a",
+   "slats": true,
+   "from": "vinhomesland.vn, the salt lagoon from the air: brown wood, no cushions. Slats: the beach at sunset. Colour off the first"
   },
   "parasol": {
    "make": "parasol",
@@ -197,12 +200,12 @@
   },
   "hut": {
    "make": "parasol",
-   "radius": 1.7,
-   "high": 2.7,
-   "drop": 0.95,
-   "tone": "8a7148",
+   "radius": 1.5,
+   "high": 3.5,
+   "drop": 1.5,
+   "tone": "86664e",
    "thatch": true,
-   "from": "estimate"
+   "from": "vinhomesland.vn, the salt lagoon from the air: palm leaf, some 3 m across beside loungers of 1.9 m, and masterisehomes.com, the beach at sunset: roof 1.6 m high, hem at 2 m, post 20 cm thick, measured by the width of the loungers. Colour off the first"
   },
   "railing": {
    "make": "railing",

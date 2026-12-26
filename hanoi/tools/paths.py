@@ -12,6 +12,8 @@ import shapely
 
 HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE / "atum"))
+import grounds_here
+from tools.grounds import plan
 from tools.streets.town import Map
 
 SOURCE = HERE / "sources/ocean-park"
@@ -36,6 +38,9 @@ def main(layer=None):
                 line = shapely.LineString(part)
                 if inside.covers(line) and line.length > 0.5: lines.append({"kind": kind, "points": [round(c, 2) for p in part for c in p]})
                 part = [part[-1]]
+    # Nobody walks through the wall of a school: lines end there, and a new one leads in through each gate.
+    steps = lambda points: [q for a, b in zip(points, points[1:]) if a != b for q in shapely.get_coordinates(shapely.segmentize(shapely.LineString([a, b]), 3.5))[:-1].tolist()] + [list(points[-1])]
+    lines = [{"kind": kind, "points": [round(float(c), 2) for p in points for c in p]} for kind, points in plan.mended([(r["kind"], steps(list(zip(r["points"][::2], r["points"][1::2])))) for r in lines], grounds_here.plots())]
     out = {"about": "Written by tools/paths.py. Footways of the map in metres, x and z", "credit": json.loads((SOURCE / "map.json").read_text())["credit"], "lines": lines}
     (HERE / "game/data/paths.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")) + "\n")
     print(len(lines), "footways,", round(sum(shapely.LineString(list(zip(r["points"][::2], r["points"][1::2]))).length for r in lines) / 1000, 1), "km", Counter(r["kind"] for r in lines))

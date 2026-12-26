@@ -1,5 +1,6 @@
 {
  "about": "Ground of Ocean Park. Colours are sRGB of the scan's dark and light spots. `from` says where a row comes from. Order matters: the land map of tools/green.py counts in it.",
+ "drifts": {"half_width": [9.0, 30.0], "about": "Metres from the edge to the deepest spot of a lawn: below the first it has none of its row's `drift`, from the second on all. By eye"},
  "rows": {
   "rough": {
    "scan": "grass_rough",
@@ -440,7 +441,7 @@
  "water": {
   "lagoon": {
    "level": -0.1,
-   "depth": 2.2,
+   "depth": 3.4,
    "reach": 13,
    "shelf": [
     [
@@ -455,21 +456,10 @@
      2.6,
      -0.16
     ],
-    [
-     6,
-     -0.55
-    ]
+    [ 6, -0.55 ], [ 11, -0.8 ], [ 13.5, -2.3 ]
    ],
-   "loss": [
-    0.42,
-    0.075,
-    0.04
-   ],
-   "body": [
-    0.05,
-    0.42,
-    0.48
-   ],
+   "loss": [0.9, 0.17, 0.05],
+   "body": [0.005, 0.20, 0.42],
    "wind": 1.6,
    "bed": {
     "scan": "sand",
@@ -495,7 +485,7 @@
     ],
     "patches": 0.06
    },
-   "from": "published: clear, turquoise. Depth and level estimated",
+   "from": "colour: four photographs of the salt lagoon from the air (research/places.json), hue 184 to 198, blue to green 1.15 in light. The pale shelf is 7 to 13 m wide on the picture from the drone, by the huts of 3 m, and ends in an edge. Depths and level estimated",
    "soft": 7
   },
   "pearl": {

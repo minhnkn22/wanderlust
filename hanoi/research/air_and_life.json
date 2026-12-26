@@ -173,7 +173,7 @@
    "chargers": {
     "value": "30 charging stations in the map extract; 11 to 250 kW units in basements, parking buildings and the mall",
     "label": "measured",
-    "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)",
+    "source": "Overture Maps, themes buildings, segments, land and water, fetched by 23 December 2026: sources/ocean-park/map.json names the release (OpenStreetMap contributors, ODbL; metric footprint measured with shapely)",
     "web": "https://onehousing.vn/blog/co-nhung-tram-sac-xe-dien-vinfast-nao-trong-vinhomes-ocean-park-n17t"
    },
    "mix": {

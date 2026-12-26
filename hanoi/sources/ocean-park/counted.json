@@ -7652,6 +7652,11 @@
    "height": "3.0",
    "height:from": "estimate",
    "height:why": "under 60 m2 and no piece of a row: in the estate no house is that small"
+  },
+  "way/1222468000": {
+   "height": "16.8",
+   "building:levels": "4",
+   "height:from": "photograph"
   }
  },
  "remove": [

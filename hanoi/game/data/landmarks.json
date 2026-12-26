@@ -1152,6 +1152,77 @@
    "light_off": "40444a",
    "seen": 3000,
    "source": "lightaz.com, TechnoPark across the lake, camera solved (research/cameras.json, lake-night): star about 85 m high, its middle about 80 m up, laid beside the picture from the same camera, and on the corner of the tower, its arms to the far ends of both faces. Points of clear yellow on red ones, no haze between them"
+  },
+  {
+   "id": "vinschool canopy",
+   "make": "canopy",
+   "from": [
+    -528.8,
+    -119.9
+   ],
+   "to": [
+    -548.2,
+    -88.4
+   ],
+   "at": 16.0,
+   "deep": 8.0,
+   "thick": 0.8,
+   "tone": "e6e4e1",
+   "rough": 0.7,
+   "seen": 900,
+   "source": "onehousing.vn, court of a Vinschool, and masterisehomes.com, its gate. The towers behind it stand as they do behind the primary school here. Measured against the wing of 37 m between the two others: columns 10.6 m apart, letters some 11 m wide. Depth and thickness: estimate"
+  },
+  {
+   "id": "vinschool columns",
+   "make": "pillars",
+   "from": [
+    -528.8,
+    -119.9
+   ],
+   "to": [
+    -548.2,
+    -88.4
+   ],
+   "out": 7.2,
+   "along": [
+    2.6,
+    13.2,
+    23.8,
+    34.4
+   ],
+   "radius": 0.4,
+   "high": 15.6,
+   "drum": 15.6,
+   "tone": "6f605b",
+   "seen": 600,
+   "source": "onehousing.vn, court of a Vinschool, and masterisehomes.com, its gate. The towers behind it stand as they do behind the primary school here. Measured against the wing of 37 m between the two others: columns 10.6 m apart, letters some 11 m wide. Depth and thickness: estimate"
+  },
+  {
+   "id": "vinschool letters",
+   "make": "letters",
+   "from": [
+    -528.8,
+    -119.9
+   ],
+   "to": [
+    -548.2,
+    -88.4
+   ],
+   "out": 7.7,
+   "low": 16.42,
+   "high": 1.45,
+   "words": [
+    [
+     "VIN",
+     "c5222a"
+    ],
+    [
+     "SCHOOL",
+     "233a8c"
+    ]
+   ],
+   "seen": 700,
+   "source": "onehousing.vn, court of a Vinschool, and masterisehomes.com, its gate. The towers behind it stand as they do behind the primary school here. Measured against the wing of 37 m between the two others: columns 10.6 m apart, letters some 11 m wide. Depth and thickness: estimate"
   }
  ]
 }
