@@ -3,6 +3,7 @@
     python3 -m tools.vehicles.far                          every vehicle in assets/, from the root of this repository. Some three minutes each
     python3 -m tools.vehicles.far assets/cars/model_y      one of them
         --mid 12000 --far 2500                             how many triangles, if not as LEVELS says
+        --far-limit 0.0003                               allowed simplification loss at the far distance only
         --kept FOLDER                                      keeps the skins there, and takes them from there while the vehicle has not changed
 
 Nothing has to be said for one vehicle or another. wrap.py casts it in one closed skin that wears what is seen of its finishes, and thin.c takes the edges out of that whose loss
@@ -233,8 +234,106 @@ def crumpled(v, n, f, kind, points, reach, shine, many=12):
     return share(np.linalg.norm(off, axis=1), np.repeat(size, many)), share(np.linalg.norm(mean[a] - mean[b], axis=1), np.minimum(size[a], size[b]))
 
 
-def main(path, levels={}, kept=None, said=print, fine=1):
+def traffic_lamps(rows, sheet):
+    """Positions of exterior light sources, including inherited ones on a taxi."""
+    lamps = {}
+    for _, m, v, *_ in rows:
+        if m.startswith(("beam", "drl", "turn-", "brake", "tail", "reverse")) and sheet["finishes"].get(m, {}).get("kind") == "lamp":
+            lamps.setdefault(m, []).append(v)
+    return {m: np.vstack(parts) for m, parts in lamps.items()}
+
+
+def missing_lamps(whole, made, sheet):
+    """Check both sides of a paired lamp. Ignore a 5 cm strip at the centre
+    so shifting a centre stop light slightly does not count as losing a side."""
+    original, copy = traffic_lamps(whole, sheet), traffic_lamps(made, sheet)
+    lost = {}
+    for m, points in original.items():
+        if m not in copy:
+            lost[m] = [False, True]
+        elif points[:, 0].min() < -.05 and points[:, 0].max() > .05:
+            x = copy[m][:, 0]
+            if x.min() >= 0:
+                lost[m] = [False]
+            elif x.max() <= 0:
+                lost[m] = [True]
+    return lost
+
+
+def keep_lamps(made, whole, sheet):
+    """Where thinning lost a lamp or half a pair, give it existing facets of the skin.
+
+    Partition by side for a pair sharing one finish. The six centimetre search
+    limit is an estimate for the thickness of a cover plus thinning error.
+    Keep the closest patches, never claim glass, wheels or another
+    light. This keeps the same closed surface, budget and vertex shading.
+    """
+    missing = missing_lamps(whole, made, sheet)
+    if not missing:
+        return made
+    spare = []
+    for i, (group, m, v, n, f, *_) in enumerate(made):
+        if group != "far" or sheet["finishes"].get(m, {}).get("kind") in ("lamp", "glass", "inside"):
+            continue
+        a, b, c = v[f].transpose(1, 0, 2)
+        area = np.linalg.norm(np.cross(b - a, c - a), axis=1) / 2
+        spare.extend((i, j, p, size) for j, (p, size) in enumerate(zip((a + b + c) / 3, area)) if size > 1e-11)
+    if not spare:
+        return made
+    centres = np.array([p for _, _, p, _ in spare])
+    areas = np.array([a for _, _, _, a in spare])
+    taken = np.zeros(len(spare), bool)
+    changed = {}
+    # Sample the interior too. A flat lens may have no vertices between its edges.
+    weights = np.array([(i, j, 8-i-j) for i in range(9) for j in range(9-i)]) / 8
+    for m in sorted(missing):
+        source = np.vstack([v[f] for _, finish, v, _, f, *_ in whole if finish == m])
+        samples = (weights @ source).reshape(-1, 3)
+        for right in missing[m]:
+            points = samples[(samples[:, 0] >= 0) == right]
+            if not len(points):
+                continue
+            gap = cKDTree(points).query(centres)[0]
+            eligible = ~taken & ((centres[:, 0] >= 0) == right) & (gap < .06)
+            if not eligible.any():
+                continue
+            # A large triangle can wash out a small indicator. Prefer faces
+            # with comparable dimensions. Follow long, narrow strips too.
+            score = gap + .075 * np.sqrt(areas)
+            closest = np.argmin(np.where(eligible, score, np.inf))
+            use = eligible & (score <= min(.023, score[closest] + .013))
+            use[closest] = True
+            taken |= use
+            for k in np.flatnonzero(use):
+                i, j, _, _ = spare[k]
+                if i not in changed:
+                    changed[i] = np.full(len(made[i][4]), made[i][1], dtype=object)
+                changed[i][j] = m
+    out, patches = [], {}
+    for i, row in enumerate(made):
+        if i not in changed:
+            if row[0] == "far" and row[1] in missing:
+                patches.setdefault(row[:2], []).append((row[2], row[3], row[4], row[6]))
+            else:
+                out.append(row)
+            continue
+        g, m, v, n, f, uv, seen, day = row
+        assert uv is None and day is None
+        for finish in sorted(set(changed[i])):
+            used, inv = np.unique(f[changed[i] == finish], return_inverse=True)
+            patches.setdefault((g, finish), []).append((v[used], n[used], inv.reshape(-1, 3), seen[used]))
+    for (group, finish), pieces in patches.items():
+        v, n, f, shade = zip(*pieces)
+        offsets = np.cumsum([0] + [len(q) for q in v[:-1]])
+        tri = np.vstack([q + off for q, off in zip(f, offsets)]).astype(np.uint32)
+        out.append((group, finish, np.vstack(v), np.vstack(n), tri, None, np.concatenate(shade), None))
+    return out
+
+
+def main(path, levels={}, kept=None, said=print, fine=1, far_limit=None):
     """Writes the copies of the vehicle in that folder. levels: {"mid": triangles}, for others than LEVELS says. fine: a share of the points that a vehicle is asked at, enough for a small shape."""
+    if far_limit is not None and (not np.isfinite(far_limit) or far_limit <= 0):
+        raise ValueError("The far loss limit must be positive and finite")
     path = Path(path)
     whole, sheet, own = folder(path)
     size = sheet.get("size", [4])[0]
@@ -255,7 +354,8 @@ def main(path, levels={}, kept=None, said=print, fine=1):
     line = f"{path.name}: {sum(len(r[4]) for r in whole)} triangles"
     for level, most in {**usual, **levels}.items():
         loud, shine = worth(skin, sheet, MIRROR[group][level], LAMP[level])
-        a, b, t, k, lost = reduce(v, n, f, kind, seen, loud, shine, most, ENDS if level == "far" else 1)
+        opts = {"limit": far_limit} if level == "far" and far_limit is not None else {}
+        a, b, t, k, lost = reduce(v, n, f, kind, seen, loud, shine, most, ENDS if level == "far" else 1, **opts)
         a, b, t, k = corners(a, b, t, k, points, cell)
         b, s = fitted(a, b, t, k, points, cell, REACH[group], int(400000 * fine))
         jump = crumpled(a, b, t, k, points, REACH[group], shine)[1]
@@ -265,7 +365,9 @@ def main(path, levels={}, kept=None, said=print, fine=1):
             assert not any(fnmatchcase(part + "_" + look, w) for w in sheet.get("without", [])), f"{part}_{look} would be left out again"
             used, mine = np.unique(t[(node == part) & (finish == look)], return_inverse=True)
             made.append((part, look, a[used].astype(np.float32), b[used].astype(np.float32), mine.reshape(-1, 3).astype(np.uint32), None, s[used].astype(np.float32), None))
-        line += f", {level} {len(t)} (loss {lost:.1e}, jumps by {jump[0]:.2f} degrees and {jump[1]:.2f} for a tenth) in {glb(made, str(path / (level + '.glb.bin')), {"box": box}) // 1024} KB"
+        counts = {}
+        size = glb(keep_lamps(made, whole, sheet), path / (level + ".glb.bin"), {"box": box}, counts=counts)
+        line += f", {level} {sum(counts.values())} (loss {lost:.1e}, jumps by {jump[0]:.2f} degrees and {jump[1]:.2f} for a tenth) in {size // 1024} KB"
     said(line, flush=True)
 
 
@@ -274,6 +376,7 @@ if __name__ == "__main__":
     a.add_argument("folders", nargs="*")
     a.add_argument("--mid", type=int)
     a.add_argument("--far", type=int)
+    a.add_argument("--far-limit", type=float)
     a.add_argument("--kept")
     a, old = a.parse_known_args()
     # It used to take a number and a dozen options for each vehicle.
@@ -281,4 +384,4 @@ if __name__ == "__main__":
     folders = [q for q in a.folders if Path(q, "sheet.json").exists()]
     if a.folders and not folders: raise SystemExit(f"No sheet.json in {a.folders[0]}")
     for one in folders or sorted(str(p.parent) for kind in ("cars", "bikes") for p in Path("assets", kind).glob("*/sheet.json")):
-        main(one, {k: q for k, q in (("mid", a.mid), ("far", a.far)) if q}, a.kept)
+        main(one, {k: q for k, q in (("mid", a.mid), ("far", a.far)) if q}, a.kept, far_limit=a.far_limit)

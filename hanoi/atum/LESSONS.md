@@ -85,6 +85,15 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 - **What is drawn nearer than it is bends between its corners.** A far road squeezed toward the eye rose above its own cars, and only from far enough up. Give long pieces corners close together, and paint what lies on one plane in order instead of stacking it in steps.
 - **Move the eye before you call a backdrop done.** From where it was made everything fitted. From 8 m aside the painted skyline stood in front of the fields. Put a loud colour in place of the sky, and holes show themselves.
 
+- A painted roof covered the entire panoramic glass even though the glass node existed and the silhouette
+  matched the photographs. A roof channel stopped short of the hatch seam, so two probes selected the
+  same region. Require distinct regions, form the full inset before splitting at the centre, then cast rays
+  through the finished opening. Check just below the glass too. A black backing strip can hide there.
+
+- A smoother body fit moved a narrow bonnet return and left a black wedge in side view. The silhouette
+  barely changed. Inspect transverse sections over the shared edge as well as the outline. Check both
+  sides again after mesh reduction, where a long triangle can span several stations.
+
 ## Motion and feel
 
 - **Between two frames blend points, not a turn and a way.** Where a bone's turn is told about the feet, half a turn with half a way throws the hand aside: 22 cm here, unseen in still pictures of whole frames. Look between the frames too.
@@ -378,3 +387,7 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 - **An optional tag that is missing says nothing.** A bridge without `layer` was still a bridge. Where a tool of others leans on a tag, give it what the rest of the entry already says, and test with an entry that has the least.
 - **Two sources that differ tell which one is wrong.** The map had a bridge of 69 m and the inventory one of 80, and nobody compared them, so the road dived into the gorge at its end for three stretches. It showed when a second map of the same bridge gave it another height. Print both numbers where they meet, and look at the profile of a road and not only at the road.
 - **What lies in pieces side by side is reckoned as one.** Nine maps each knew the right waves for themselves, and at every line between two a crest would have jumped by up to half a wave. A test that only asks whether both have a file does not see that. Hold the numbers of both sides against each other on the line itself, also where nobody owns the ground. Handing numbers on from one piece to the next looked like the cure and only moved the jump to where the test did not look: the first piece never learns from the second. Go round until nothing changes, and test that a thing cut up is the thing in one piece.
+- **The builders drew it.** What a laser from the air cannot see below a deck stood in a public journal of 1939, with every span to the inch. Look for who built a thing and where they wrote of it before guessing from photographs, and lay the drawing over the survey: where both know a line, they check each other.
+- **What is called a height is a difference.** A sheet of heights of plants had trees on a bare rock, because the ground it counted from was not ours. Ask of every such number from where it was measured, and hold it against the other half when that exists.
+- **Try a new rule on the old places before it is one.** A rule that took 25,000 points of rock out of seven stretches took 360,000 out of three others, where the survey was of another year. The count alone gave it away. Print how much a cure changes, for every place that has it, and look at the one that is out of line.
+- **A good library has a bad file.** Tracks shone like wet brick through eight stretches, and light, rain and colour were all looked at first. The scan's own roughness was nought in every pixel, as published. When a surface looks wrong, print the least, the mean and the greatest of each of its pictures before touching the light, and let the tool that fetches look once so that nobody else has to.
