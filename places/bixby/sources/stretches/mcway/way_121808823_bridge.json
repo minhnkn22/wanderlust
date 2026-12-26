@@ -1,0 +1,108 @@
+{
+ "made": "atum-world tools/streets/crossings",
+ "about": "Over Anderson Canyon, 1961: number 44 0049 of the National Bridge Inventory, public domain, which gives beams in 6 spans up to 22.9 m, 131.3 m long, 8.5 m between kerbs and 10.4 m to its edges. Place and height from the laser survey. Reckoned: beams as deep as their span asks for, the longest span over the lowest ground, columns, a pierced railing of its time",
+ "way": "way/121808823",
+ "zero": [
+  -776.62,
+  -217.72
+ ],
+ "towards": [
+  -873.84,
+  -303.44
+ ],
+ "ends": [
+  0,
+  130.68
+ ],
+ "half": 3.66,
+ "kerb": 4.25,
+ "deck": {
+  "edge": 5.2,
+  "slab": 0.2,
+  "beams": [
+   4.3,
+   0.4,
+   1.15
+  ],
+  "row": 5
+ },
+ "rail": {
+  "in": 4.86,
+  "out": 5.16,
+  "high": 0.95,
+  "foot": 0.25,
+  "cap": 0.2,
+  "pitch": 0.5,
+  "open": 0.26,
+  "posts": [
+   0.2,
+   3.16,
+   6.12,
+   9.08,
+   12.04,
+   15.0,
+   17.97,
+   20.93,
+   23.89,
+   26.85,
+   29.81,
+   32.77,
+   35.73,
+   38.69,
+   41.65,
+   44.61,
+   47.57,
+   50.54,
+   53.5,
+   56.46,
+   59.42,
+   62.38,
+   65.34,
+   68.3,
+   71.26,
+   74.22,
+   77.18,
+   80.14,
+   83.11,
+   86.07,
+   89.03,
+   91.99,
+   94.95,
+   97.91,
+   100.87,
+   103.83,
+   106.79,
+   109.75,
+   112.71,
+   115.68,
+   118.64,
+   121.6,
+   124.56,
+   127.52,
+   130.48
+  ]
+ },
+ "bents": [
+  19.79,
+  39.59,
+  59.38,
+  82.28,
+  106.48
+ ],
+ "column": {
+  "at": 2.81,
+  "along": 0.7,
+  "across": 0.9,
+  "tie": 99
+ },
+ "abutments": [
+  [
+   -3,
+   0.3
+  ],
+  [
+   130.38,
+   133.68
+  ]
+ ]
+}

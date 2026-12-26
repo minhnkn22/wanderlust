@@ -1,0 +1,99 @@
+{
+ "made": "atum-world tools/streets/crossings",
+ "about": "Over Hot Springs Creek, 1963: number 44 0052 of the National Bridge Inventory, public domain, which gives beams in 4 spans up to 28.2 m, 111.6 m long, 8.5 m between kerbs and 10.4 m to its edges. Place and height from the laser survey. Reckoned: beams as deep as their span asks for, the longest span over the lowest ground, columns, a pierced railing of its time",
+ "way": "way/73905504",
+ "zero": [
+  -553.25,
+  -938.12
+ ],
+ "towards": [
+  -643.89,
+  -1003.72
+ ],
+ "ends": [
+  0,
+  111.98
+ ],
+ "half": 3.66,
+ "kerb": 4.25,
+ "deck": {
+  "edge": 5.2,
+  "slab": 0.2,
+  "beams": [
+   4.3,
+   0.4,
+   1.41
+  ],
+  "row": 5
+ },
+ "rail": {
+  "in": 4.86,
+  "out": 5.16,
+  "high": 0.95,
+  "foot": 0.25,
+  "cap": 0.2,
+  "pitch": 0.5,
+  "open": 0.26,
+  "posts": [
+   0.2,
+   3.22,
+   6.23,
+   9.25,
+   12.26,
+   15.28,
+   18.29,
+   21.31,
+   24.33,
+   27.34,
+   30.36,
+   33.37,
+   36.39,
+   39.4,
+   42.42,
+   45.44,
+   48.45,
+   51.47,
+   54.48,
+   57.5,
+   60.51,
+   63.53,
+   66.54,
+   69.56,
+   72.58,
+   75.59,
+   78.61,
+   81.62,
+   84.64,
+   87.65,
+   90.67,
+   93.69,
+   96.7,
+   99.72,
+   102.73,
+   105.75,
+   108.76,
+   111.78
+  ]
+ },
+ "bents": [
+  27.99,
+  55.99,
+  83.98
+ ],
+ "column": {
+  "at": 2.81,
+  "along": 0.7,
+  "across": 0.9,
+  "tie": 99
+ },
+ "abutments": [
+  [
+   -3,
+   0.3
+  ],
+  [
+   111.68,
+   114.98
+  ]
+ ]
+}

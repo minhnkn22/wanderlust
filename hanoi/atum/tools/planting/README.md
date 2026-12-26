@@ -9,7 +9,7 @@ The leaves are cut apart, set on twigs or fronds, and those on boughs. `addons/a
 
 | File | Holds |
 | --- | --- |
-| `ID_K.glb.bin` | Variant K at two distances, `near` and `mid`, each of `leaf` and `wood`. `COLOR_0`: how far a corner leans with the plant, its phase, how much sky it sees, how it trembles |
+| `ID_K.glb.bin` | Variant K at two distances, `near` and `mid`, each of `leaf` and `wood`. `COLOR_0`: how far a corner leans with the plant, its phase, how much sky it sees, how it trembles. Wood is drawn from outside only, leaves from both sides |
 | `ID.leaf.bin` | 1024 px of twigs, or of a frond, leaflets and stalks. WebP |
 | `ID.leaf_n.bin` | Beside the former where a scan tells it, laid out alike: how each spot leans to the picture's right (red) and top (green), and in blue how much light gets through, 1 for a single leaf |
 | `far.bin`, `far_n.bin` | Every variant from two sides and from above, and the way each spot faces. Alpha of the second is 1 for leaves and 0.5 for wood, which lets no light through and keeps its own tone |
@@ -67,7 +67,7 @@ Bark is a tiled scan, not the plant's own. No blossom but what the scan has.
 | `leaf.tone` | Mean colour of the leaves on a photograph in even light, sRGB. The scan keeps its veins. `flip`: leaves whose stalk was taken for the tip |
 | `twig` `twigs_like` | Metres that one picture of a twig covers, and how leaves sit on it: `leaves` `leaf` `rosettes` `droop` `forks` |
 | `stem` `lean` `crook` `vary` | Radius along a palm's stem from foot (0) to head (1). How far its head stands aside, how far the stem bends on the way, and by how much one is higher than the next, each as a share of its height |
-| `fronds` | `feather` or `fan`, `angle` over the horizon of the youngest and the oldest, `droop` and `hang` by their own weight, `pairs` of leaflets and their size, `rows` that make a leaf full like a brush |
+| `fronds` | `feather` or `fan`, `angle` over the horizon of the youngest and the oldest, `droop` and `hang` by their own weight, `pairs` of leaflets and their size, `rows` that make a leaf full like a brush. `comb`: pairs of leaflets in the simple form (20, at most half of `pairs`), one triangle each; 0 puts a picture of the leaf on panes instead, which is a third of the triangles and looks like a banana's blade from 30 m |
 | `parts` | Of a `fan`: into how many parts the leaf falls beyond what is `joined`, each bending by its own weight, so that sky shows between them. From `old` on (0 to 1 by age) a leaf closes and wears `old_tone`. `slim` is how wide the blades are, `cup` how far the leaf folds, `roll` how far it turns on its stalk |
 
 A kind may bring `ID.leaf_n.bin` beside `ID.leaf.bin`, of the same size and layout, named `leaf_n` in its row of planting.json. Red and green say how far each spot leans to the right and to the top of the picture, 0.5 for not at all, and blue how much light comes through the leaves there, 1 for a single one. Near by and a street away the light then falls on single leaves. Without it a twig is lit as one plate.

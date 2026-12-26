@@ -24,7 +24,8 @@ const Mirrors := preload("mirrors.gd")
 const GlassRain := preload("glass_rain.gd")
 const Surroundings := preload("../surroundings.gd")
 const Wipers := preload("wipers.gd")
-const GroundShade := preload("ground_shade.gdshader")
+const Foot := preload("../lighting/foot.gd")
+const Wreck := preload("wreck.gd")
 const SHADOWLESS := GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 var body := Bodywork.new()
@@ -53,6 +54,8 @@ var axle := 2.8
 var driver: Seated
 ## The dark that it leaves on the road in any weather. It lies on the ground and does not ride the springs.
 var under: MeshInstance3D
+## What blows have done to it, or null: see `wear`.
+var wreck: Wreck
 var _model: Node3D
 var _time := 0.0
 var _spin := {}
@@ -125,17 +128,24 @@ func open(folder: String, with := {}) -> void:
 	if inside: _furnish(folder, with)
 
 
-## What the dark below a vehicle is made from, by its sheet: numbers for ground_shade.gdshader, fitted to light traced under two cars, a bus and a scooter. See tests/ground_shade.gd.
+## What the dark below a vehicle is made from, by its sheet: numbers for lighting/foot.gd, fitted to light traced under two cars, a bus and a scooter. See tests/ground_shade.gd.
 static func shaded(of: Dictionary) -> Dictionary:
+	if not of.has("size"): return {}
 	var reach := ends(of)
 	var tall: float = of.size[2]
 	var stands := []
 	var out := {"middle": (reach.y - reach.x) * 0.5, "half_size": Vector2(of.size[1] * 0.5, (reach.x + reach.y) * 0.5 - 0.1), "track": 0.0}
-	for part in of.parts.values():
+	for part in of.get("parts", {}).values():
 		if part.role != "wheel": continue
 		stands.append(part.pivot[2])
 		out.track = maxf(out.track, absf(part.pivot[0]))
+		# Tyres are 0.2 to 0.3 wide, and the wheel keeps its light a little beyond.
+		out.wheel = Vector2(part.radius, 0.11 + part.radius * 0.12)
 	if stands: out.axles = Vector2(stands.min(), stands.max())
+	else:
+		# A light copy may say its size alone. Nobody knows where its tyres stand, so they have no dark of their own, wherever that would be.
+		out.axles = Vector2.ONE * 1e3
+		out.track = 0.0 if of.size[1] < 1.0 else of.size[1] * 0.42
 	# One sees through two wheels, and they are narrower than their handlebars.
 	if out.track == 0.0:
 		out.half_size -= Vector2(0.13, 0.04)
@@ -145,22 +155,10 @@ static func shaded(of: Dictionary) -> Dictionary:
 
 
 func _shade_ground() -> void:
-	var look := ShaderMaterial.new()
-	look.shader = GroundShade
-	# After the road and before the car's own glass, which would come first by its distance.
-	look.render_priority = -100
 	var numbers := shaded(sheet)
-	for key in numbers: look.set_shader_parameter(key, numbers[key])
-	under = MeshInstance3D.new()
+	if numbers.is_empty(): return
+	under = Foot.one(numbers)
 	under.name = "under"
-	under.mesh = PlaneMesh.new()
-	under.mesh.size = (numbers.half_size + Vector2.ONE * numbers.rim) * 2.0
-	under.mesh.subdivide_width = 5
-	under.mesh.subdivide_depth = 5
-	under.mesh.center_offset = Vector3(0, 0.02, numbers.middle)
-	under.material_override = look
-	under.cast_shadow = SHADOWLESS
-	under.visibility_range_end = 80.0
 	add_child(under)
 
 
@@ -190,6 +188,7 @@ func _drive(folder: String, eyes: Vector3, kerb: int) -> void:
 
 
 func _clear() -> void:
+	wear(null)
 	driver = null
 	for node in [_model, lights, mirrors, probe, screen, under]:
 		if node:
@@ -276,6 +275,29 @@ static func axles(of: Dictionary) -> float:
 static func ends(of: Dictionary) -> Vector2:
 	var out: Array = of.get("ends", [of.size[0] * 0.5, of.size[0] * 0.5])
 	return Vector2(out[0], out[1])
+
+
+## From now on it looks and stands as this wreck.gd says, whatever happens to that. Null for a whole car again. The same wreck may be worn by a second car after the first is gone.
+func wear(it: Wreck) -> void:
+	if it == wreck: return
+	if wreck and wreck.changed.is_connected(_bent): wreck.changed.disconnect(_bent)
+	wreck = it
+	if it: it.changed.connect(_bent)
+	_bent()
+
+
+func _bent() -> void:
+	if body.finishes.is_empty(): return
+	var it := wreck if wreck else Wreck.new()
+	if wreck == null or not wreck.whole():
+		# Wheels are pushed about, and stay round.
+		for key in sheet.parts:
+			if sheet.parts[key].role not in ["wheel", "hub"]: continue
+			for node: MeshInstance3D in body.parts.get(key, []):
+				if node.material_override in body.finishes.values(): node.material_override = node.material_override.duplicate()
+	it.dress(body.finishes)
+	lights.out = it.dark()
+	_place(0.0)
 
 
 ## Whether it throws a shadow. One far away need not.
@@ -478,7 +500,7 @@ func _place(dt: float) -> void:
 	var fork := _fork()
 	# Two wheels are leant by whoever moves them. Only four roll outwards on their springs.
 	if fork: springs.roll = 0.0
-	_model.transform = springs.body()
+	_model.transform = springs.body() if wreck == null else springs.body() * wreck.lean()
 	# What leans on two wheels leans over its shade, which stays flat on the road.
 	if under: under.rotation.z = -asin(clampf(global_basis.x.normalized().y, -1.0, 1.0)) if fork and is_inside_tree() else 0.0
 	# The body rides its springs, and the wheels stay on the ground.
@@ -506,6 +528,10 @@ func _place(dt: float) -> void:
 			_: continue
 		var there := Transform3D(turned, at - turned * at)
 		if part.role == "fork" or part.has("on"): there = steered * there
+		if part.role in ["wheel", "hub"] and wreck and not wreck.whole():
+			var wheel: String = key.replace("hub", "wheel")
+			there.origin += wreck.wheel(wheel)
+			if wreck.flat.has(wheel): there.origin.y -= Wreck.SAG
 		if part.role in ["wheel", "hub", "arm"] or part.get("planted", false): there = planted * there
 		for node in body.parts.get(key, []): node.transform = there
 

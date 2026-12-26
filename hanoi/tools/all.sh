@@ -7,6 +7,9 @@ set -eu
 cd "$(dirname "$0")/.."
 : "${PYTHON:=python3}" "${GODOT:=godot}"
 step() { echo "== $1"; }
+# A build writes nothing that Git holds, or the next `git pull` refuses.
+held() { git status --porcelain --untracked-files=no -- . 2>/dev/null || :; }
+before=$(held)
 
 step 'what the pin names and git leaves out: cars, scooters, finish, people'
 "$PYTHON" engine.py >/dev/null 2>&1 || "$PYTHON" engine.py fill "${ENGINE:?is needed for the shared cars}"
@@ -32,4 +35,5 @@ step 'the round of the buses, by the new lanes, and where people park on the roa
 "$GODOT" --headless --path game --script "$PWD/tools/parking.gd"
 step 'whether all of it stands on firm ground'
 "$GODOT" --headless --path game --script "$PWD/atum/tools/play/checks/stands.gd" -- --set res://data/ground/set.json --sunk ball:0.3 --leave kerb_high
+[ "$(held)" = "$before" ] || { echo "WRONG: the build has changed files that Git holds:"; held; }
 echo "Done. $GODOT --path game"

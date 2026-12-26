@@ -27,6 +27,9 @@ node_modules/
 /game/assets/sand/
 /game/assets/goods/
 /numbers.txt
-# Made by tools/furniture.py
+# Made by tools/green.py, tools/furniture.py, tools/paths.py and tools/buses.gd
 /game/data/furniture_solids.json
+/game/data/ground/
+/game/data/paths.json
+/game/data/buses.json
 /pictures/

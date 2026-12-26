@@ -22,14 +22,20 @@ Next: people who walk along the water, once Atum World's #24 is there, their voi
 
 ## The road from Bixby Creek to Malibu · 25 December 2026
 
-Highway 1 goes on south from Bixby Creek past Point Sur, through Andrew Molera State Park and between the redwoods of Big Sur and past Nepenthe to the high coast south of it. That is 32 km, driven without a stop, by hand or by the car itself. The owner asked for the road between the two places. It is 476 km, cut into some 100 [stretches](places/bixby/README.md#a-road-of-stretches), and
-six of them are there. All after the first were made by tools. What cuts, builds and plays such a road is in Atum World's `onward`. [Where it stands and what is missing](places/bixby/STATE.md).
+Highway 1 goes on south from Bixby Creek past Point Sur, through Andrew Molera State Park and between the redwoods of Big Sur, past Nepenthe, below Partington Ridge, past McWay Falls and Esalen. That is 47 km, driven without a stop, by hand or by the car itself. The owner asked for the road between the two places. It is 476 km, cut into some 100 [stretches](places/bixby/README.md#a-road-of-stretches), and
+nine of them are there. All after the first were made by tools. What cuts, builds and plays such a road is in Atum World's `onward`. [Where it stands and what is missing](places/bixby/STATE.md).
 
 The game data of the first three lie in this repository, those from Molera on in the owner's Google Drive, listed with their hashes in `places/bixby/store.json`. All of it would be some 5 to 7 GB. Without the store the game runs and the road ends at Molera.
 
 Needles, leaves and ferns lie below its trees, and a saved game begins in its own stretch without building the ones before (branch feat/quick-start, the engine's half is its #57).
 
 Nepenthe is the sixth stretch (branch feat/nepenthe, the engine's half is its #61). With it the road is read out of two summers of photographs, and Molera and Big Sur were built again that way: the bridge over the Big Sur River had stood up to 7 m beside its place.
+
+The houses along it are the real ones since branch feat/big-sur-houses (the engine's half is its #65): their roofs and heights out of laser points for 345 of 471, two measured by hand, stock houses for those under trees. Walls, windows and paint are invented in the manner of the place.
+
+Partington is the seventh stretch (branch feat/partington, the engine's half is its #68). It brought round houses, concrete bridge decks and bushes that lie along a slope, on all seven.
+
+McWay is the eighth stretch (branch feat/mcway, the engine's half is its #70). It brought a waterfall out of a survey, with its sound, and beaches without a forest floor. Esalen is the ninth (branch feat/esalen, the engine's half is its #71 and #72). It brought a swell that turns towards the shore, for all of them, freed three bridges from the ground that had filled their canyons, and took the dips out of the highway at the ends of five.
 
 Next: stretch after stretch.
 
@@ -62,7 +68,7 @@ Landed as #66. The browser game has [controls for fingers](README.md), checked i
 ## Hanoi, the second place · 24 December 2026
 
 Draft on branch claude/elegant-hamilton-imr9xt. Ocean Park 1 can be driven from end to end with traffic in the VF 7 with its cabin, on the foundation in Atum World that opens finished. [Its state](hanoi/STATE.md) says what is measured and what is guessed. The drive from Sapphire
-to the salt lagoon is the showcase, by day and by night, with the VinFast fleet and six vehicles of other makes. Since 25 December its plants come out of free scans, its light has depth and its strips are planted, all of it from Atum World. Next: numbers from a real graphics card, trunks that are inside out, large lawns in the sun and upper windows, TechnoPark and the lagoon by day beside photographs, then every quarter to the same standard.
+to the salt lagoon is the showcase, by day and by night, with the VinFast fleet and six vehicles of other makes. Since 25 December its plants come out of free scans, its light has depth and its strips are planted, all of it from Atum World. Since 26 December the lagoon and one school follow photographs of these very places. Next: numbers from a real graphics card, the kindergarten, the school's portal and the villas' streets by photographs, then every quarter to the same standard.
 
 ## The coast's real heights · 24 December 2026
 

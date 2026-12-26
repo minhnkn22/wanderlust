@@ -16,6 +16,7 @@ from shapely.geometry import LineString, Point, Polygon
 
 import fronts
 import green_town
+import grounds_here
 from green_town import CODE, HERE, polygons
 from tools.lagoon import shores
 from tools.planting import draw
@@ -109,7 +110,7 @@ class Green:
         kind[L.what == CODE["grass"]] = ROW["lawn"]
         kind[L.what == CODE["wood"]] = ROW["wood"]
         # Nothing grows on courts and turned earth.
-        self.bare_ = shapely.union_all([Polygon(r) for r in said["earth"]["rings"]] + [Polygon(c["ring"]).buffer(2) for c in said.get("courts", [])] + [Polygon(t["ring"]).buffer(4) for t in said["towers"]])
+        self.bare_ = shapely.union_all([Polygon(r) for r in said["earth"]["rings"]] + [Polygon(c["ring"]).buffer(2) for c in said.get("courts", [])] + [Polygon(t["ring"]).buffer(4) for t in said["towers"]] + [grounds_here.taken()])
         shapely.prepare(self.bare_)
         self.kind, self.inside, self.laid = kind, inside == 1, []
         # Strips planted in layers from kerb to kerb, without lawn.
@@ -154,6 +155,9 @@ class Green:
         # The shader draws the edge between lawn and paving there by itself, sharp and parallel to walls and kerbs.
         self.split = plot & np.isin(kind, [ROW["lawn"], ROW["yard"]]) & ~self.median
         self.lawn = np.isin(L.what, [CODE["grass"], CODE["ground"]]) & (kind == ROW["lawn"])
+        lawn = self.lawn.astype(np.uint8)
+        for s in grounds_here.hard(): L.paint(s, 0, lawn)
+        self.lawn = lawn == 1
         self.weeds = (L.what == CODE["ground"]) & np.isin(kind, [ROW["rough"], ROW["crops"], ROW["paddy"]])
         return kind
 
@@ -202,7 +206,21 @@ class Green:
         in_road = away(~self.road, FINE)
         write("near.bin", np.clip(lane_off * 100, 0, 255).round().astype(np.uint8), np.clip(small(np.where(self.road, in_road, self.off_road).astype(np.float32)) * 40, 0, 255).round().astype(np.uint8),
               np.clip(small(self.off_house.astype(np.float32)) * 32, 0, 255).round().astype(np.uint8))
-        into = small(away(~(self.lawn | self.weeds), FINE).astype(np.float32))
+        # A lawn runs out thin into the sand of a beach, in no straight line: here half a metre, there one and a half.
+        rule = RULES["sand_edge"]
+        wave = cv2.GaussianBlur(np.random.default_rng(7).normal(size=self.lawn.shape).astype(np.float32), (0, 0), rule["wave"] / FINE)
+        wave = np.clip(0.5 + 0.25 * wave / wave.std(), 0, 1)
+        self.fringe = (L.what == CODE["sand"]) & (away(self.lawn, FINE) < rule["reach"][0] + wave * (rule["reach"][1] - rule["reach"][0]))
+        into = small(away(~(self.lawn | self.weeds | self.fringe), FINE).astype(np.float32))
+        # Stretches of colour some metres wide are right on a meadow. On a lawn that has room for two or three they are stains. How wide a piece is says its deepest spot.
+        deep = away(~(self.lawn | self.weeds), FINE).astype(np.float32)
+        count, piece = cv2.connectedComponents((deep > 1.0).astype(np.uint8))
+        widest = np.zeros(count, np.float32)
+        np.maximum.at(widest, piece.ravel(), deep.ravel())
+        widest[0] = 0
+        low, high = SURFACES["drifts"]["half_width"]
+        share = cv2.dilate((np.clip((widest[piece] - low) / (high - low), 0, 1) * 255).astype(np.uint8), np.ones((9, 9)))
+        write("drifts.bin", share[2::4, 2::4][:coarse.shape[0], :coarse.shape[1]])
         write("lawn.bin", np.clip(into * 100, 0, 255).round().astype(np.uint8), small(L.raised * np.uint8(255), cv2.INTER_NEAREST), small(self.weeds * np.uint8(255), cv2.INTER_NEAREST))
         return {"land": [L.box[0], L.box[1], coarse.shape[1] * 2.0, coarse.shape[0] * 2.0], "near": [L.box[0], L.box[1], off.shape[1] * 1.0, off.shape[0] * 1.0]}
 
@@ -261,7 +279,7 @@ class Green:
             if any(math.hypot(r[1] - q[0], r[2] - q[1]) < every * 0.6 for r in rows if r[0] == kind): return True
             i, j, ok = self.land.index(*q)
             if not ok or self.off_house[j, i] < 0.5 or self.off_water[j, i] < 0.4 or self.land.what[j, i] in (CODE["road"], CODE["house"], CODE["water"]): return False
-            if any((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 < gap * gap for p in self.near(self.taken, *q)): return False
+            if not grounds_here.free(*q) or any((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 < gap * gap for p in self.near(self.taken, *q)): return False
             rows.append([kind, round(float(q[0]), 2), round(float(q[1]), 2), round(math.atan2(way[0], way[1]), 3), strip])
             self.standing.setdefault((math.floor(q[0] / 8), math.floor(q[1] / 8)), []).append((q[0], q[1]))
             return True

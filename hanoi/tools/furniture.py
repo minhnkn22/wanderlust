@@ -9,7 +9,6 @@ can run into, as {"boxes": [[x, z, half along x, half along z, turn, height]], "
 import json
 import math
 import re
-import subprocess
 import sys
 
 import cv2
@@ -18,7 +17,9 @@ import shapely
 import shapely.ops
 from shapely.geometry import LineString, Point, Polygon
 
+import counts
 import furniture_signs as draw_signs
+import grounds_here
 from green import FINE, OUT, ROW, Green, away, lots
 from green_town import CODE, HERE, polygons
 from tools.planting import draw
@@ -68,7 +69,7 @@ class Furniture(Green):
 
     def put(self, kind, x, z, turn, gap=1.0, room=0.5, on=("pavement", "path", "ground", "grass", "kerb", "sand"), among=()):
         i, j, ok = self.land.index(x, z)
-        if not ok or self.off_house[j, i] < room or self.what(x, z) not in [CODE[n] for n in on] or self.off_water[j, i] < 0.4 or not self.clear(x, z, gap, among): return False
+        if not ok or self.off_house[j, i] < room or self.what(x, z) not in [CODE[n] for n in on] or self.off_water[j, i] < 0.4 or not grounds_here.free(x, z) or not self.clear(x, z, gap, among): return False
         self.set.setdefault(kind, []).append([round(x, 2), self.y(x, z), round(z, 2), round(turn, 3)])
         return True
 
@@ -547,26 +548,19 @@ def points(world, plane):
     return out
 
 
-def look_again(f, before, now):
-    """Whether what was set still makes the place it should: says which kinds are fewer than in the last commit, and stops the build where a strip lies dark."""
-    for kind, rows in sorted(before.items()):
-        if len(now.get(kind, [])) < len(rows) * 0.97: print(f"FEWER: {kind}, {len(now.get(kind, []))} where the last commit has {len(rows)}")
+def look_again(f, now):
+    """Whether what was set still makes the place it should: says which kinds have become fewer, and stops the build where a strip lies dark."""
+    counts.compare("set", {kind: len(rows) for kind, rows in now.items()})
     dark = f.dark()
     for name, long, x, z in dark: print(f"DARK: {name}, {long} m of its middle strip without a lamp around {x}, {z}")
     if dark: raise SystemExit(f"{len(dark)} stretches without a lamp")
-
-
-def last_commit():
-    """What the last commit has set, or nothing outside of Git."""
-    said = subprocess.run(["git", "-C", str(HERE), "show", "HEAD:./game/data/ground/set.json"], capture_output=True)
-    return json.loads(said.stdout)["set"] if said.returncode == 0 else {}
 
 
 def main():
     f = Furniture()
     if sys.argv[1:] == ["--check"]:
         f.set = json.loads((OUT / "set.json").read_text())["set"]
-        return look_again(f, last_commit(), f.set)
+        return look_again(f, f.set)
     known = points(f.land.map, f.land.map.plane)
     bare = {k: [(x, z) for _, _, x, z in v] for k, v in known.items()}
     report = {}
@@ -619,7 +613,7 @@ def main():
     (HERE / "game/data/furniture_solids.json").write_text(json.dumps({"about": "Written by tools/furniture.py. Metres. boxes: x, z, half along the thing's x, half along its z, turn about y, height. rounds: x, z, radius, height.", "boxes": boxes, "rounds": rounds}, separators=(",", ":")) + "\n")
     report["solids"] = [len(boxes), len(rounds)]
     print(json.dumps(report, ensure_ascii=False))
-    look_again(f, last_commit(), f.set)
+    look_again(f, f.set)
 
 
 if __name__ == "__main__": main()

@@ -1,4 +1,65 @@
 # Wanderlust development log
+## Esalen, and a swell that turns towards the shore · 25 December 2026
+
+Branch feat/esalen, the engine's half is feat/swell-bends, its #71, and fix/bridges-to-the-bank, its #72. The ninth stretch goes from McWay past Esalen to Dolan Creek: 4.7 km, bridges over Hot Springs Creek (1963), Lime Creek (1975) and Dolan Creek (1961), 47 houses of which a laser saw 35, 41,213 trees. [Where the place stands](places/bixby/STATE.md).
+
+- **The surf stood across the coast in stripes.** From the road one did not see it, from above Esalen at once. The swell was a plane wave. It is reckoned over the surveyed sea bed now, for the whole road as one sea, and it turns towards the shore, closes up and goes round rocks. Its way, height and length are chosen.
+- **Three bridges had stood on dams,** since the map forgot their `layer`: Anderson Canyon, the Big Sur River and Dolan Creek. The first two had been so since they were built. Both stretches were built again.
+- **The first cure made a hole.** A path runs below the bridge over the Big Sur River, and the tool left out the bridge for it: 114 m of Highway 1 were gone. It showed when all bridges without the tag were listed once more, before anything was shipped. A path gives way to a road now.
+- **The highway dived 2 to 5 m at the end of five bridges,** three of them on stretches that were out already: Buck Creek, Torre Canyon, Pfeiffer Canyon, Anderson Canyon, Hot Springs Creek. The map ends them over the slope below the bank. The test of the new line said that McWay and Esalen gave Buck Creek Bridge heights 0.9 m apart, and looking for why showed it. They go from bank to bank now, both maps agree to a centimetre, and the bridge is 80 m long, as the inventory has it, not 69.
+- **And that cure had cut the highway in two** wherever a drive joins it. Everything looked right, but the car that drives itself stopped at the line. Both are found by a ruler now, `tools/streets/profile.py`, that goes down the whole road after each build: 49 km of lanes on nine stretches, nothing missing, at most 13.4% over 8 m, and lanes from line to line both ways.
+- **Six houses** were drawn beside their roofs and moved by up to 4 m, as the laser has them.
+- **Skipped:** Esalen's baths, pool, garden and lawns. The ground there is the photograph.
+
+Astra reviewed the engine's half twice and held it both times. The weightiest: each stretch had its own waves, and the first repair, handing them on from one to the next, only moved the jumps to where the test did not look. All stretches are solved together now, and a test compares three pieces with one whole. One thing is left and named in the engine's changelog: at 45 degrees the swell comes in through another side of the map. The repairs of the second review had no third one.
+
+**Verified** on Atum World ba8f28e: the engine's five test parts and its CI twice; Malibu's houses built by it come out byte for byte as before; 41 views are real pictures, and of the 38 older ones 23 have not moved, nine show nothing new but the surf, one the falls, and five the bridges and what stands beside them (one of those cameras was lifted with its road); the seven tests of play; the ruler over all nine stretches; along all eight lines the swell is the same from both sides. The engine's second half came up after the batch's two reviews and had none by another model family.
+## McWay, and water that falls · 25 December 2026
+
+Branch feat/mcway, the engine's half is feat/waterfall, its #70. The eighth stretch goes from below Partington Ridge past McWay Falls almost to Esalen: 5.2 km, three bridges (Anderson Canyon 1961, Burns Creek 1999, Buck Creek 1965), 25 houses of which a laser saw 12, 66,708 trees. [Where the place stands](places/bixby/STATE.md).
+
+- **The fall is measured, not drawn by hand.** A survey of 2016 has 20 laser points to the square metre there: the edge, the foot and 24 m between them. Its breadth was read off a photograph with that height as the ruler. The water takes the time that gravity gives it, and its flow, which nobody gauges, is chosen so that it is as dense as on the photograph.
+- **Its sound** is one CC0 recording of another fall. How loud follows from the power of the water and two published measurements. An edge in the way hides it, so one hears it on the beach and not on the road.
+- **Looking at it from three steps away** showed bushes in the water, the needles of the wood above on the sand, and rings of foam that climbed the rock. The first two are rules in the engine now, for every place with a fall or a beach.
+- **A test found what the picture did not:** on an invented cliff the water landed a metre and a half beside the foot that the survey had. It leaves its edge now as fast as takes it there.
+- **Skipped:** the tunnel below the road to the look-out, spray, a wet wall, the terrace of the house that is gone.
+
+Astra reviewed the engine's half twice and held it both times: fourteen findings, then ten in the repairs. The weightiest: faster water does not always land farther, since a ledge can catch it; water that never landed was put on the ground anyway; a stretch that was hidden could still be heard. All are repaired, each with a test, and named in the engine's changelog. McWay was rebuilt with the repaired tool: 24.5 m in 2.2 s.
+
+**Verified** on Atum World b9953f4: the engine's five test parts and its CI; Malibu's houses built by it come out byte for byte as before; 38 views are real pictures and the 34 older ones have not moved; the three tests of play. Three of the seven runs and the first two sets of pictures ran out of time while other projects had the Mac at a load of 25 to 60. All passed afterwards. The new pin also brings the engine's breaking cars and walls (#66, #67, #69), which this place does not use yet: the same run takes 58 processor seconds with them and 66 without.
+
+## Partington, and what the map had said all along · 25 December 2026
+
+Branch feat/partington in both repositories (the engine's half is feat/plants-on-slopes, its #68). The seventh stretch goes from the gallery south of Deetjen's below Partington Ridge almost to McWay Falls: 6.2 km, Torre Canyon Bridge of 1955, 45 houses, 65,345 trees. [Where the place stands](places/bixby/STATE.md).
+
+The tools built it in eight minutes. Driving through it and looking at each group of houses showed five faults, and four of them were on the older stretches as well:
+
+- **Bushes on steep banks stood out like shelves,** since each was upright and pressed flat. They lie along the ground now, their stems upright.
+- **Some hung over the white line.** A bush is broader than the cell it stands in. Beside a road it is now as low as keeps it out.
+- **The first house beside the road was a heap of grey blocks.** The map draws it as three circles: a gallery in three redwood tanks. Circles are now found in any outline, and eight houses and tanks on these stretches are round.
+- **Four bridges, Bixby's among them, were paved with asphalt,** though the map says concrete. They have their decks now. The aerial photographs show the same, too bright to measure the tone by, so that is chosen.
+- **A road through the middle of a house** on Partington Ridge comes from a census file that nobody checked. The photograph shows no trace of it, so it is left out.
+
+- **Looked at and left:** the viaduct at Sycamore Draw, the first 15 m of Torre Canyon Bridge, the tunnel to Partington Cove. STATE.md has them under what is wrong or missing.
+
+Astra reviewed the engine's half twice. The first look found twelve faults and the second seven more: walls missing where a tank meets a house, a bush on the line between two stretches that lay flat, a tank as low as its ground because no laser saw its roof, a road too narrow to keep bushes off. All are repaired, each with a test. Two more houses count as measured since: 299 of 401 by laser, two by hand, 100 guessed.
+
+Verified: all five parts of the engine's tests here and its check on GitHub at the pinned commit, and Malibu's 120 houses the same to the byte. In the place: import, 34 views from the real renderer, and six play checks (start, crossing, onward, both halves of the far road, saved games). The whole road is driven by a script; nobody has judged Partington by hand yet.
+
+## Real houses along Big Sur · 25 December 2026
+
+Branch feat/big-sur-houses, the engine's half is its #65. The lodges, shops and cabins beside the 32 km of Highway 1 had been plain boxes of old planks.
+
+- **Measured:** the outlines of the map and the laser points of the USGS (2018, and 2016 where that saw nothing) give each house its roof and height on its own slope. 269 of 358 are measured, off by 0.2 to 0.6 m in the middle. 87 lie under trees and get a stock house. The lighthouse and the keepers' house of Point Sur were measured by hand in the same points.
+- **Invented:** walls, windows, doors and paint. They follow the manner of the lodges and of the light station as photographs show them, by rules in `places/bixby/sources/houses.json`. None of those pictures is in the game or in Git.
+- **The map was wrong on the rock:** eight houses of Point Sur stood 5 to 7 m beside themselves and four at Bixby Creek as well. Corrections lie in the plans now, `sources/road/onward.json` and `sources/stretches/bixby/roads.json`. At first they were only in `map/changes.json`, which the step `roads` writes anew, so the next rebuild would have lost them.
+- **An independent review** of the engine's half found ten faults, all real. The gravest: a bare slope passed for a roof. Five houses here had got theirs from soil and boughs. All ten are mended with a test each.
+- **Skipped:** porches, stairs, chimneys and signs. What one bumps into is still the outline of the map.
+
+- **The second look** found six cases more, two of them grave, all mended. Looking at the inn itself showed one that nobody had named: a low shed at the back pulled its floor half a metre into the ground, and 47 other houses had the same.
+
+Checked with the engine at its merge: all five parts of its tests, those for houses and roads again after the last commit; six play checks here; thirty views, of which one of the 25 old ones changed, Castro Canyon Bridge with houses behind it. Malibu's 120 houses come out the same to the byte. Speed over a line: 23.3 and 18.6 ms a frame with the houses, 20.2 without, so their cost is below what this Mac can tell apart.
+
 ## Nepenthe, and a road read out of two summers · 25 December 2026
 
 Branch feat/nepenthe in both repositories. The sixth stretch goes from Pfeiffer Canyon past Nepenthe and Deetjen's out onto the high coast: 6.8 km, Castro Canyon Bridge of 1937, 51,483 trees. [Where the place stands](places/bixby/STATE.md).
@@ -223,6 +284,42 @@ Landed as #66. The owner asked to play on a phone and the game had no controls f
 Checked by `npm run lab:phone` in an emulated phone held sideways and upright: drive, steer while looking, brake, get out, walk, get in, self-drive. Not tried on a real phone by us.
 
 Local to the browser game: it is a page, and the native game has no phone build. A second game in a browser would be the reason to share it.
+
+## Ocean Park: the lagoon and a school by their photographs · 26 December 2026
+
+The owner asked why there were no photographs of the school. Nobody had looked. Places with a name are searched for first since then; `hanoi/research/places.json` says what was found, where, and what was not.
+
+- **Salt lagoon:** huts of palm leaf and loungers of wood in place of white parasols, a pale shelf that breaks off to deep water, and a lawn that runs out into the sand. The deep part is still paler than on the photograph.
+- **Palms** looked like banana plants from 30 m on, in every version so far: the simple form had whole leaves as pictures on panes. It has single leaflets now, for 8 % of the triangles at the beach and 16 % in the street with the most palms, shadows included.
+- **The Vinschool behind the towers** has four storeys instead of six (the height raster had 23 m, the photograph 16.8), its canopy with the name, darker panels, a court with trees and a gate. All seven school plots have an edge, gates and a name. The kindergarten still wears that school's front, and its fence is a guess.
+- **Walks** in such grounds first ran along service roads, where a car drove through five people in a test. They cross squarely now. Three side doors cannot be reached on foot for it.
+- **Seven cars** mirror calmly (VF 6, VF 8, VF 9, Limo, Minio, Morning, i10). The tail of the VF 6 had been read wrongly from its photograph, by up to 6 cm. Seams miss by some tenths of a millimetre more.
+- **An update is no longer refused:** what a build makes has left Git, and `sh tools/try.sh update` does it in one step. Only the step to this version still needs `git checkout -- hanoi/game/data/ground`.
+- **Checked:** the nine checks of `tests/checks.json` twice, and the update from the version before, built, to this one.
+- **Not known:** any frame rate on a graphics card. **Open and not begun:** the school's portal and gatehouse, the kindergarten in its colours, the villas' streets, the village lane. [HANDOVER](hanoi/HANDOVER.md) has their measures, colours and addresses.
+
+## Ocean Park: calm paint, and no more balls of light · 25 December 2026
+
+- **Cars** looked crumpled close by: the clear coat of the light copies showed each triangle. It is softer now, and up to four cars are drawn whole, the largest in the picture. The copies themselves are made anew in Atum World and come with the version after this one.
+- **A ball of light** stood in the window of a VF 9 before the mall. It was no fault of the car: the shore of a lake 900 m away, seen level, asked for its colour at a place that has no value, and glow blew the pixel up. Found by halving 10,106 things. Shores, still water, the sea and seams guard their place now (Atum World 3e65e5b). It showed at 960 x 600 only and at no other size that was drawn, so that one view is the whole proof. The shader is older than this version. `sand.gdshader` and `delta.gdshader` of Ocean Park have no guard yet.
+- **Dark foot** for benches, booths, gates and shelters. **Red cubes** on lawns are shrubs again. The two VF 9 before the mall stand at the kerb and not in it. Tables before the shops come out of the engine.
+- **Tried and taken back:** blades of grass running out into the sand of the lagoon, as on a photograph. They came out as chips, worse than the straight edge that was there.
+- **An update could be refused:** a build had rewritten files in `hanoi/game/data/ground` that also come through Git. `git checkout -- hanoi/game/data/ground` before the pull is the way out, tried on a clone. A build that leaves Git clean comes next.
+- **Photographs were missing because nobody had looked.** From now on a named place is searched for before it is built, and what was not found is written down.
+- **Still behind:** the full models of the Limo, VF 6, VF 8, VF 9 and three others are wavy themselves. The schools do not look like their photographs. No frame rate on a graphics card is known.
+
+## Ocean Park: whatever stands somewhere stands on its ground · 25 December 2026
+
+The version before this one mended the shade under cars on the road. Looking for what else floats found four more faults.
+
+- **Pavements:** the dark lay at the height of the road, so slabs 12 cm higher covered it, and light copies had none at all. It falls on the ground that is drawn there now: road, kerb, slabs, slope and bridge, for cars, scooters, posts and trunks (Atum World 7e50db9). 300 vehicles cost one more draw. The first two tries left a light line one pixel wide at kerbs and tyres; the view of the mall showed it, the small test scene did not.
+- **Trunks** were inside out in every plant file of Atum World, 162,848 triangles. Bixby's own trees need `python3 -m tools.planting.mesh` once it takes this engine.
+- **Scooters** were set down like cars, on the mean of road and pavement: of 4,820 wheels 610 hung 2 cm or more over the ground. Now 11 are off. Parked cars leaned twice as steeply as their street, which hilly towns would see.
+- **Parked cars** stood on the pavement almost everywhere. Counted on photographs, San Hô has 18 of 34 on the road, 11 half up, 5 on the pavement. Residential streets follow that, and traffic moves over. Streets with a bus stay clear. Service roads show on no photograph.
+- **Tables and guests** had halved without anybody noticing, and none stood along the drive. Each shop is asked by itself now; the build names what becomes fewer.
+- **Meadows** drift in hue as on three drone photographs. **Upper rooms** of the shophouses are plain and dark, almost without curtains.
+- **Checked:** nine checks of `tests/checks.json` and an older clone that updates itself.
+- **Not known:** any frame rate on a graphics card. The dark is not tried with 2x MSAA, which Ocean Park does not use. **Still behind:** white walls about a tenth too dark beside the road, by one photograph; benches, gates and shelters have no dark foot.
 
 ## Ocean Park's cars stand on the road again, and its shops have rooms · 25 December 2026
 

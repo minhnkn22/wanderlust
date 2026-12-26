@@ -1,0 +1,58 @@
+{
+ "made": "atum-world tools/streets/crossings",
+ "about": "Over Lime Creek, 1975: number 44 0053 of the National Bridge Inventory, public domain, which gives beams in 2 spans up to 29.7 m, 58.9 m long, 9.8 m between kerbs and 10.4 m to its edges. Place and height from the laser survey. Reckoned: beams as deep as their span asks for, the longest span over the lowest ground, columns, a solid barrier of its time",
+ "way": "way/73905505",
+ "zero": [
+  96.76,
+  -352.72
+ ],
+ "towards": [
+  86.13,
+  -383.99
+ ],
+ "ends": [
+  0,
+  33.06
+ ],
+ "half": 3.66,
+ "kerb": 4.9,
+ "deck": {
+  "edge": 5.2,
+  "slab": 0.2,
+  "beams": [
+   4.3,
+   0.4,
+   1.49
+  ],
+  "row": 5
+ },
+ "rail": {
+  "in": 4.86,
+  "out": 5.16,
+  "high": 0.81,
+  "foot": 0.25,
+  "cap": 0.2,
+  "pitch": 0.5,
+  "open": 0,
+  "posts": []
+ },
+ "bents": [
+  29.7
+ ],
+ "column": {
+  "at": 2.81,
+  "along": 0.7,
+  "across": 0.9,
+  "tie": 99
+ },
+ "abutments": [
+  [
+   -3,
+   0.3
+  ],
+  [
+   32.76,
+   36.06
+  ]
+ ]
+}

@@ -128,6 +128,8 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 
 ## Tests and builds
 
+- **Jolt counts every triangle in `intersect_shape`.** A car asked for 64 shapes around it, got 64 triangles of its own hull and drove past people as if nobody stood there. A street does the same to a blast. `Blow.around()` puts aside what fills the list and asks again.
+- **A test that says OK may have looked at nothing.** The range's `--break` with a grenade had ended in a script error for days and passed. Print what was seen, and count it.
 - **Godot leaves with 0 after a script error.** Look for `ERROR:` in the output and for a line that says it passed. `tools/play/check.py` does.
 - **An awaited test that breaks hangs.** Always bound the time.
 - **Test in a copy with its own user folder.** Or a test writes over a real trip.
@@ -213,6 +215,10 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 ## Sources
 
 - **A map of houses is years old.** Along one beach road several houses were gone and seven stood on no map. The laser knows: an outline without height is gone, a height without outline is new.
+- **What stands high lies beside itself on the map.** The outlines of a light station on a rock were 5 to 7 m off, all the same way, since whoever drew them had a picture taken at an angle. The laser saw no roof
+  where the map had the house, and it was nearly written off as hidden by trees. Move the outline before giving up on the survey.
+- **A bare slope fits a shed roof to three centimetres.** How well a shape fits says nothing about whether anything stands there. A house under trees had got its roof from the hillside between them, 9 cm off, which looked better than any real one beside it. Ask first what the survey itself calls soil, and how much of the outline stands over it.
+- **A measure of a whole house condemns it for one tree.** An inn 50 m long was thrown out for a redwood over its end. Judge what is left when the tree is gone.
 - **Look at what was seen beside what was made, the worst first.** Four roofs began under the ground and ten new houses were trees. All tests had passed, and one sheet of pictures showed both in a minute.
 - **Cleaning once may uncover more to clean.** Half a palm stood on a roof because the other half, higher still, was cut off after it had been judged. Repeat until nothing changes.
 - **A pattern that is fine on the ground is a flaw on a wall.** Shade sampled in a small pattern looks soft underfoot. Read for a wall it became dark streaks two metres high, and was first taken for dirt, then for the house's own
@@ -292,4 +298,21 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
   count it, and a new stretch is looked at from the wheel, with every bridge from its side, before anything else is done with it.
 - **Two that meet are measured alike.** A better way to find a road went into the newest stretch alone, and it met its neighbour, traced the old way, with a kink of 1.8 m. Mended there, the next line had one of 2.2. When a measure gets better, whatever touches
   the new piece is measured again, and one test goes over every line that there is, not only over the new one.
+- **Look up what happened to the very thing.** A windscreen was about to crack in every crash, as in films. The report on the same car after the same crash says: windscreen, none; windows, none. It took ten minutes to find
+  and gave the depth at six places, the way of the wheels and photographs from all sides as well.
+- **A fault that everything sees means the test is broken.** 59 of 58 faults were seen, because the copy without a fault failed too. Run that one first, and count it apart.
+- **A fix gets the same look as what it mends.** The second look at a review's fixes found a new hole in one: a fast car went straight through a wall that it met off its middle. The shallowest side of an overlap is the side it
+  came through only as long as it moves slowly. Try each new rule for contact at 8 and at 40 m/s, in the middle and at the edge.
 - **A sign means nothing where it was never tried.** To the infrared, green is what lives. In deep shadow bare rock is as green, since only the blue sky shines there. Before a rule decides over a million points, look at what it says of the ones it is for.
+- **Break the neighbour's wall too, in the test.** Houses fell, holes opened, and every test town had its houses standing alone. In a town with houses wall to wall the neighbour lost its side, a second hole at a corner shut the first, and on a hill no car got through at all. Whoever writes
+  the test builds the town that the code was thought out for. Let somebody else build the next one.
+- **Read what the map already says before inventing.** Three circles in an outline were three tanks, and `surface=concrete` stood on the bridges from the first day. Both were thrown away, and what was drawn in their place had been guessed. For each new kind
+  of thing list all that its source says of it, and what of that nobody uses yet.
+- **Let a thing end where it was seen to end.** Water left an edge as fast as a plain formula said, and landed a metre and a half beside the foot that a survey had, since the edge that is drawn is not quite the real one. What is known at both ends
+  is solved for what lies between. An invented cliff in a test showed it, and not the picture, which looked right.
+- **After new data, import before looking.** A forest floor still lay on a beach although the file was already free of it: the picture came out of the engine's store of the day before. One look at the numbers in the file shows which of the two is wrong.
+- **Ask a test what it does not ask.** A curtain missed its foot by 80 centimetres in a test that passed: it looked at the height where the water lands and at the side, and never at how far. For each number that a tool is given, one line of the test holds it against what comes out.
+- **Look at it from where nobody stands.** From the road the surf was fine for eight stretches of coast. From above it stood across the shore in even stripes, and a bridge that carried its road well enough stood on a dam. One look from the air for each new kind of thing, before the players find a way up there.
+- **An optional tag that is missing says nothing.** A bridge without `layer` was still a bridge. Where a tool of others leans on a tag, give it what the rest of the entry already says, and test with an entry that has the least.
+- **Two sources that differ tell which one is wrong.** The map had a bridge of 69 m and the inventory one of 80, and nobody compared them, so the road dived into the gorge at its end for three stretches. It showed when a second map of the same bridge gave it another height. Print both numbers where they meet, and look at the profile of a road and not only at the road.
+- **What lies in pieces side by side is reckoned as one.** Nine maps each knew the right waves for themselves, and at every line between two a crest would have jumped by up to half a wave. A test that only asks whether both have a file does not see that. Hold the numbers of both sides against each other on the line itself, also where nobody owns the ground. Handing numbers on from one piece to the next looked like the cure and only moved the jump to where the test did not look: the first piece never learns from the second. Go round until nothing changes, and test that a thing cut up is the thing in one piece.

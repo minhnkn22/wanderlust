@@ -3,6 +3,7 @@ extends Node3D
 ## trunk, screens. Each row of data/landmarks.json names a maker below and its numbers. Metres, x east, z south, `turn` in degrees about y.
 
 const Shapes := preload("res://addons/anka_world/props/shapes.gd")
+const Boards := preload("res://addons/anka_world/fronts/boards.gd")
 const GOLD := 0.25
 
 var main: Node
@@ -181,6 +182,38 @@ func screen(row: Dictionary, s: Shapes, _light: Shapes) -> void:
 	text.transform = face.transform * Transform3D(Basis(), Vector3(0, 0, 0.04))
 	text.visibility_range_end = 500.0
 	add_child(text)
+
+
+## Letters that stand by themselves on an edge, a colour for each word, in the middle of the line: `words` [[text, colour], ...], `high` of a capital, `low` where they stand.
+func letters(row: Dictionary, _s: Shapes, _light: Shapes) -> void:
+	var w := wall(row)
+	var f: Transform3D = w[0]
+	var font: Font = Boards.fonts("res://assets/finish/common/fonts").get(row.get("font", "be-vietnam-pro"))
+	var made_ := []
+	var wide := 0.0
+	for word in row.words:
+		var mesh := TextMesh.new()
+		mesh.text = word[0]
+		if font: mesh.font = font
+		mesh.font_size = 64
+		# A capital has some seven tenths of the size of its font.
+		mesh.pixel_size = row.high / (64.0 * 0.7)
+		mesh.depth = 0.14
+		var paint := StandardMaterial3D.new()
+		paint.albedo_color = Color(word[1])
+		paint.roughness = 0.45
+		mesh.material = paint
+		made_.append([mesh, mesh.get_aabb()])
+		wide += mesh.get_aabb().size.x + row.high * 0.12
+	var x: float = w[1] * 0.5 - (wide - row.high * 0.12) * 0.5
+	for one in made_:
+		var node := MeshInstance3D.new()
+		node.mesh = one[0]
+		var box: AABB = one[1]
+		node.transform = f * Transform3D(Basis(), Vector3(x - box.position.x, row.low - box.position.y, 0.0))
+		node.visibility_range_end = row.get("seen", 500.0)
+		add_child(node)
+		x += box.size.x + row.high * 0.12
 
 
 static func placed(row: Dictionary) -> Transform3D:

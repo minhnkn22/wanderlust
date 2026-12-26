@@ -7806,8 +7806,9 @@
    "height:from": "estimate"
   },
   "way/1222468000": {
-   "height": "23.0",
-   "height:from": "estimate"
+   "height": "16.8",
+   "building:levels": "4",
+   "height:from": "photograph"
   },
   "way/1222468006": {
    "height": "8.5",

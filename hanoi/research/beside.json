@@ -1,0 +1,203 @@
+{
+ "about": "Cameras for tools/beside.py: our picture of a place beside a photograph of it. `photo` is where the photograph is found, none is kept here. Metres, x east, y up, z south.",
+ "views": [
+  {
+   "id": "gate-primary",
+   "shows": "gate of the primary Vinschool, clear evening",
+   "photo": "https://masterisehomes.com/masteri-waterfront/wp-content/uploads/2023/09/vinschool-ocean-park-2.jpeg",
+   "at": [
+    -613.19,
+    1.7,
+    -139.09
+   ],
+   "look": [
+    -588.23,
+    3.0,
+    -130.26
+   ],
+   "fov": 55,
+   "hour": 15.5
+  },
+  {
+   "id": "court-primary",
+   "shows": "court of the primary Vinschool, low sun on the front",
+   "photo": "https://onehousing.vn/blog/diem-mat-cac-truong-vinschool-tai-vinhomes-ocean-park-gia-lam-n17t (court with VINSCHOOL on the canopy)",
+   "at": [
+    -578.5,
+    1.6,
+    -128.78
+   ],
+   "look": [
+    -538.5,
+    8.0,
+    -104.15
+   ],
+   "fov": 62,
+   "hour": 15.5
+  },
+  {
+   "id": "gate-kinder",
+   "shows": "the photograph shows the front inside the gate, ours the gate from the street: move the camera in when the building is made",
+   "photo": "https://onehousing.vn/blog/diem-mat-cac-truong-vinschool-tai-vinhomes-ocean-park-gia-lam-n17t (white front with coloured panels)",
+   "at": [
+    -540.94,
+    1.7,
+    -162.3
+   ],
+   "look": [
+    -527.5,
+    3.0,
+    -196.24
+   ],
+   "fov": 55,
+   "hour": 9.5
+  },
+  {
+   "id": "lagoon-air",
+   "shows": "salt lagoon from a drone. The same kind of shore, not the same stretch",
+   "photo": "https://vinhomesland.vn/wp-content/uploads/2022/07/bien-ho-nuoc-man-vinhomes-ocean-park.jpg",
+   "at": [
+    815,
+    17,
+    190
+   ],
+   "look": [
+    880,
+    1,
+    70
+   ],
+   "fov": 60,
+   "hour": 9.5
+  },
+  {
+   "id": "lawn-end",
+   "shows": "where lawn and sand meet. This camera stands on the sand and shows no lawn: set it some ten metres back. The view beach has the edge in it",
+   "photo": "https://onehousing.vn/blog/diem-mat-cac-truong-vinschool-tai-vinhomes-ocean-park-gia-lam-n17t (a family on the beach)",
+   "at": [
+    850,
+    1.5,
+    173
+   ],
+   "look": [
+    863,
+    1.0,
+    145
+   ],
+   "fov": 45,
+   "hour": 9.5
+  },
+  {
+   "id": "beach",
+   "shows": "the beach at sunset",
+   "photo": "https://masterisehomes.com/masteri-waterfront/wp-content/uploads/2023/09/anh_4_11.jpeg",
+   "at": [
+    835,
+    1.6,
+    177
+   ],
+   "look": [
+    935,
+    3,
+    40
+   ],
+   "hour": 17.0
+  },
+  {
+   "id": "beach-morning",
+   "shows": "the beach in the morning",
+   "at": [
+    835,
+    1.6,
+    177
+   ],
+   "look": [
+    935,
+    3,
+    40
+   ],
+   "hour": 9.5
+  },
+  {
+   "id": "school",
+   "shows": "Brighton College from the street",
+   "at": [
+    -960.7,
+    1.7,
+    275.8
+   ],
+   "look": [
+    -944,
+    9,
+    248
+   ],
+   "hour": 9.5
+  },
+  {
+   "id": "vinschool",
+   "shows": "the primary Vinschool from the north, on the drive",
+   "at": [
+    -579.1,
+    1.7,
+    -29.8
+   ],
+   "look": [
+    -545,
+    8,
+    -85
+   ],
+   "hour": 9.5
+  },
+  {
+   "id": "lane",
+   "shows": "the lane of the old village",
+   "at": [
+    -1303.7,
+    1.6,
+    553.6
+   ],
+   "look": [
+    -1240.3,
+    2.4,
+    528.1
+   ],
+   "hour": 9.5
+  },
+  {
+   "id": "yard",
+   "shows": "a yard between Sapphire towers",
+   "at": [
+    -447,
+    1.6,
+    52
+   ],
+   "look": [
+    -560,
+    24,
+    36
+   ],
+   "hour": 9.5
+  },
+  {
+   "id": "mall-stands",
+   "shows": "scooters and people before the mall, camera solved from a photograph",
+   "at": [
+    1214.84,
+    1.4,
+    90.95
+   ],
+   "look": [
+    1166.71,
+    -2.51,
+    103.91
+   ],
+   "up": [
+    -0.071,
+    0.99678,
+    0.03737
+   ],
+   "fov": 32.894,
+   "hour": 11.8,
+   "grey": 1.0
+  }
+ ]
+}

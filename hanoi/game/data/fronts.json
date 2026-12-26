@@ -25,7 +25,7 @@
     "west": {"like": "base", "lived": 0.4, "wall": ["#aeb1b9", "plaster"], "accent": ["#8d909b", "plaster"], "trim": ["#e2e5e8", "plaster"], "frame": ["#5c5e64", "metal"], "rail": ["#3e4044", "metal"], "base": ["#54555c", "stone"], "glass": ["#a9b8c4", 0.18], "light": ["#ffe2b8", 9.0], "flood": 0.09, "flood_tone": "#cfc6ff"},
     "techno": {"like": "base", "glass": ["#5f7f98", 0.24], "frame": ["#5b666e", "metal"], "wall": ["#5b666e", "metal"], "trim": ["#6d777e", "metal"], "led": ["#1a32ff", 34.0], "light": ["#ffd68a", 8.0], "led b": ["#58c8ff", 18.0]},
     "vinuni": {"like": "base", "wall": ["#ddd8cc", "plaster"], "trim": ["#e8e4da", "plaster"], "accent": ["#cfc8ba", "plaster"], "roof": ["#6c6f72", "tile"], "frame": ["#3c3f42", "metal"]},
-    "vinschool": {"like": "base", "wall": ["#e4e2e0", "plaster"], "accent": ["#9b8a82", "plaster"], "trim": ["#e9e8e6", "plaster"], "frame": ["#2f3134", "metal"], "glass": ["#a7bfca", 0.18]},
+    "vinschool": {"like": "base", "age": 0.0, "wall": ["#eceae7", "smooth"], "accent": ["#7d6c66", "plaster"], "trim": ["#e9e8e6", "plaster"], "frame": ["#2f3134", "metal"], "glass": ["#a7bfca", 0.18]},
     "brick": {"like": "base", "wall": ["#a05c45", "brick"], "trim": ["#a96650", "brick"], "accent": ["#4c4d50", "metal"], "frame": ["#2f3033", "metal"], "louvre": ["#4c4d50", "metal"], "glass": ["#9fb0b4", 0.16], "base": ["#45474a", "metal"], "roof": ["#c9cac8", "sheet"]},
     "garage": {"like": "base", "wall": ["#e2e3df", "smooth"], "accent": ["#17403f", "metal"], "trim": ["#e2e3df", "smooth"]},
     "mall": {"like": "base", "glass": ["#b4d8cc", 0.12], "wall": ["#d2cfcd", "smooth"], "accent": ["#b0b2b5", "smooth"], "trim": ["#b9bab8", "smooth"], "door": ["#4b3f38", "smooth"], "frame": ["#25282a", "metal"]},

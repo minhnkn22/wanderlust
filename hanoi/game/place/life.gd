@@ -70,6 +70,11 @@ func setup(place) -> void:
 	for row in JSON.parse_string(FileAccess.get_file_as_string("res://data/ground/crossings.json")).rows:
 		var over: Vector3 = Basis(Vector3.UP, row[2]) * Vector3(0, 0, row[3] * 0.5)
 		for end in [-1.0, 1.0]: parked.clear.append([Vector3(row[0], 0, row[1]) + over * end, 3.0])
+	# Nor in the way through the gate of a school.
+	for g in JSON.parse_string(FileAccess.get_file_as_string("res://data/finish/grounds.json")).gates: parked.clear.append([Vector3(g.at[0], 0, g.at[-1]), g.wide * 0.5 + 2.5])
+	# Nor among tables, stalls and their guests: middle, turn, width along the wall and depth of each group.
+	for g in JSON.parse_string(FileAccess.get_file_as_string("res://data/finish/company.json")).groups:
+		for k in [-1.0, 0.0, 1.0]: parked.clear.append([Vector3(g[0], 0, g[2]) + Basis(Vector3.UP, g[3]) * Vector3(k * maxf(g[4] - g[5], 0.0) * 0.5, 0, 0), g[5] * 0.5])
 	var standing := kinds.filter(func(k): return k.as == "car" and not k.has("use"))
 	var bikes := kinds.filter(func(k): return k.as == "motorcycle")
 	var all: float = bikes.reduce(func(sum, k): return sum + k.share, 0.0)
@@ -245,6 +250,7 @@ func think(dt: float, eye: Vector3) -> void:
 func step(dt: float, eye: Vector3) -> void:
 	if not _drawn: return
 	visitors.step(dt, eye)
+	fleet.eyes = main.ride.car.mirrors.eyes() if main.ride and main.ride.car.mirrors else []
 	fleet.show_at(dt, main.camera, {"daylight": main.rig.day, "rain": main.rain})
 	if crowd.people: crowd.show_people(eye, strollers.people + fleet.riders + _seated(dt, eye))
 
@@ -325,7 +331,9 @@ func fill(eye: Vector3) -> void:
 		if main.ride and main.ride.seated: main.traffic.step(1.0 / 20, main.on_the_road() + main.ride.driver.seen())
 		else: main.traffic.step(1.0 / 20, main.on_the_road())
 		strollers.step(1.0 / 20, eye, main.traffic)
-	for i in fleet.most + 2: step(1.0 / 60, eye)
+	# A picture shows whole cars where a player sees them, not the copies that stand there until their turn comes.
+	for i in 4: step(1.0 / 60, eye)
+	fleet.complete(main.camera, {"daylight": main.rig.day, "rain": main.rain})
 
 
 func act(id: String) -> bool:

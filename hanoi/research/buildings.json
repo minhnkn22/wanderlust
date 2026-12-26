@@ -53,7 +53,7 @@
   }
  },
  "towers_measured": {
-  "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)",
+  "source": "Overture Maps, themes buildings, segments, land and water, fetched by 23 December 2026: sources/ocean-park/map.json names the release (OpenStreetMap contributors, ODbL; metric footprint measured with shapely)",
   "items": {
    "Masteri Waterfront H1": {
     "floors_osm": 26,
@@ -1111,7 +1111,7 @@
    "footprint": {
     "value": "240.7 x 73.3 m, 14427 m2",
     "label": "measured",
-    "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)"
+    "source": "Overture Maps, themes buildings, segments, land and water, fetched by 23 December 2026: sources/ocean-park/map.json names the release (OpenStreetMap contributors, ODbL; metric footprint measured with shapely)"
    },
    "colours": {
     "value": null,
@@ -1140,7 +1140,7 @@
    "sites": {
     "value": "land-use outlines: primary 17662 m2, secondary 9615, high school 16099, kindergarten 8817",
     "label": "measured",
-    "source": "Overture buildings/segments/land/water in /tmp/claude-0/s/950765090115/scratchpad/geo/ (OpenStreetMap, ODbL; metric footprint measured with shapely)"
+    "source": "Overture Maps, themes buildings, segments, land and water, fetched by 23 December 2026: sources/ocean-park/map.json names the release (OpenStreetMap contributors, ODbL; metric footprint measured with shapely)"
    },
    "floors": {
     "value": null,

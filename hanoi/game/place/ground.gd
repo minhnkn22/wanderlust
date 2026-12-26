@@ -43,6 +43,12 @@ func sand(finish: Node3D) -> void:
 	beach.shader = preload("sand.gdshader")
 	beach.set_shader_parameter("low", Paving.linear(surfaces.rows.sand.low))
 	beach.set_shader_parameter("high", Paving.linear(surfaces.rows.sand.high))
+	var tones: Dictionary = finish.how.ground.rows.grass
+	var at: Array = JSON.parse_string(FileAccess.get_file_as_string(DATA + "plants.json")).town.near
+	beach.set_shader_parameter("lawn", Paving.map(DATA + "lawn.bin"))
+	beach.set_shader_parameter("lawn_town", Vector4(at[0], at[1], at[2], at[3]))
+	beach.set_shader_parameter("grass_low", Paving.linear(tones.low))
+	beach.set_shader_parameter("grass_high", Paving.linear(tones.high))
 	relief.bind(beach)
 	if relief.settling(): RenderingServer.frame_post_draw.connect(_settle)
 	finish.still.bind(beach)
@@ -116,6 +122,7 @@ func around(main, finish: Node3D) -> void:
 	land.load_webp_from_buffer(FileAccess.get_file_as_bytes(DATA + "land.bin"))
 	land.convert(Image.FORMAT_R8)
 	look.set_shader_parameter("land", ImageTexture.create_from_image(land))
+	if finish.drifting(): look.set_shader_parameter("drifts", finish.drifting().drifts)
 	var town: Array = finish.book.maps.town
 	look.set_shader_parameter("town", Vector4(town[0], town[1], town[2], town[3]))
 	var tones := PackedVector3Array()

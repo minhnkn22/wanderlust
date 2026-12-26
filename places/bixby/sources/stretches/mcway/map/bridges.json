@@ -1,0 +1,116 @@
+[
+ {
+  "at": [
+   -121.668683,
+   36.159597
+  ],
+  "number": "44P0006",
+  "over": "MCWAY CANYON",
+  "carries": "PARK ROAD",
+  "where": "JULIA PFEIFFER BURNS S P",
+  "year": 1968,
+  "stuff": "1",
+  "kind": "04",
+  "spans": 1,
+  "more": 0,
+  "span": 12.2,
+  "long": 12.5,
+  "road": 5.1,
+  "deck": 5.5
+ },
+ {
+  "at": [
+   -121.666686,
+   36.154158
+  ],
+  "number": "44 0049",
+  "over": "ANDERSON CANYON",
+  "carries": "STATE ROUTE 1",
+  "where": "05-MON-001-35.35",
+  "year": 1961,
+  "stuff": "5",
+  "kind": "02",
+  "spans": 5,
+  "more": 1,
+  "span": 22.9,
+  "long": 131.3,
+  "road": 8.5,
+  "deck": 10.4
+ },
+ {
+  "at": [
+   -121.653322,
+   36.1417
+  ],
+  "number": "44 0267",
+  "over": "BURNS CREEK",
+  "carries": "STATE ROUTE 1",
+  "where": "05-MON-001-34.24",
+  "year": 1999,
+  "stuff": "6",
+  "kind": "05",
+  "spans": 3,
+  "more": 0,
+  "span": 73.2,
+  "long": 123.4,
+  "road": 9.8,
+  "deck": 10.4
+ },
+ {
+  "at": [
+   -121.670575,
+   36.158792
+  ],
+  "number": "44 0240",
+  "over": "HILLSIDE ABOVE OCEAN",
+  "carries": "STATE ROUTE 1",
+  "where": "05-MON-001-35.90",
+  "year": 1981,
+  "stuff": "2",
+  "kind": "01",
+  "spans": 3,
+  "more": 0,
+  "span": 4.9,
+  "long": 15.2,
+  "road": 9.1,
+  "deck": 3
+ },
+ {
+  "at": [
+   -121.673808,
+   36.163394
+  ],
+  "number": "44 0266",
+  "over": "HILLSIDE",
+  "carries": "STATE ROUTE 1",
+  "where": "05-MON-001-36.20",
+  "year": 2000,
+  "stuff": "2",
+  "kind": "01",
+  "spans": 3,
+  "more": 0,
+  "span": 10.4,
+  "long": 32.9,
+  "road": 9.6,
+  "deck": 10.7
+ },
+ {
+  "at": [
+   -121.646939,
+   36.135236
+  ],
+  "number": "44 0051",
+  "over": "BUCK CREEK",
+  "carries": "STATE ROUTE 1",
+  "where": "05-MON-001-R33.67",
+  "year": 1965,
+  "stuff": "2",
+  "kind": "05",
+  "spans": 4,
+  "more": 0,
+  "span": 27.4,
+  "long": 80,
+  "road": 8.5,
+  "deck": 10.4
+ }
+]

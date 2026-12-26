@@ -6,7 +6,7 @@ A place on [Atum World](https://github.com/anka-ventures-labs/atum-world). Needs
 $GODOT --path game        # W A S D to walk, mouse to look, H for all keys, Escape lets the mouse go
 ```
 
-You begin beside the car, north of Bixby Creek Bridge in Big Sur. F gets in, and G lets it drive south by itself, over the bridge, across the Little Sur River, past Point Sur, through the redwoods of Big Sur, with ferns and needles below them, and past Nepenthe out onto the high coast, some 32 km without a stop. Rocky Creek Bridge, the smaller sister of
+You begin beside the car, north of Bixby Creek Bridge in Big Sur. F gets in, and G lets it drive south by itself, over the bridge, across the Little Sur River, past Point Sur, through the redwoods of Big Sur, with ferns and needles below them, past Nepenthe, along the high coast below Partington Ridge past McWay Falls and Esalen, some 47 km without a stop. Rocky Creek Bridge, the smaller sister of
 the same year, lies some 900 m to the north.
 
 ## A road of stretches
@@ -25,20 +25,36 @@ $GODOT --headless --path game --import
 The names of those to come stand in `sources/road/onward.json`. So does `more`, which gives a stretch the ground of a landmark that stands off the road, as Point Sur's rock does. `sh sources/rebuild.sh STRETCH STEP ...` does single steps, and `shared` what all have in common. The surveyed heights of a stretch (`map/heights.npz`, 20 MB) are not in Git
 except those of Bixby Creek: the step `heights` brings the same ones again. The cars in the turn-outs stand where they stood on an aerial photograph: `sources/stretches/bixby/parked.json` lists them, `people.json` the visitors beside them.
 
-A saved game begins in its own stretch at once, 21 seconds instead of 30 in Big Sur, and the next stretch comes by itself if it is more than 1.2 km off (`SOON` in `game/main.gd`). `tests/onward.gd` drives over the first two lines, `-- far` over the others (`far 0/2` and `far 1/2` share them; when that takes longer than its limit, make it thirds in `tests/checks.json`), and `-- saved` stops far down the road, in the car and far from it.
+A saved game begins in its own stretch at once, 21 seconds instead of 30 in Big Sur, and the next stretch comes by itself if it is more than 1.2 km off (`SOON` in `game/main.gd`). `tests/onward.gd` drives over the first two lines, `-- far` over the others (`far 0/3` to `far 2/3` share them; when that takes longer than its limit, make it more parts in `tests/checks.json`), and `-- saved` looks at the waterfall and stops far down the road, in the car and far from it.
 
 `tests/seam_pace.gd -- LINE` measures the pace over the end of a stretch, counted from the north. In a stretch's folder `floor.webp` tells what the ground is like under its trees, where the photograph shows crowns: the step `growth` makes it.
 
-A stretch is 32 to 87 MB of game data, so not all 101 can lie in Git. The first three do. From Molera on they lie in a store, packed by `atum/tools/play/store.py`, and `store.json` lists each with its hash. The owner's is the folder `Wanderlust/road` in their Google Drive. Without it the game runs as well, and the road ends at Molera for now.
+A stretch is 32 to 87 MB of game data, so not all 101 can lie in Git. The first three do, and the houses and the swell of all. From Molera on they lie in a store, packed by `atum/tools/play/store.py`, and `store.json` lists each with its hash. The owner's is the folder `Wanderlust/road` in their Google Drive. Without it the game runs as well, and the road ends at Molera for now.
 
 ```sh
 export ATUM_STORE="$HOME/My Drive/Wanderlust/road"                       # wherever the store is. Never write it into store.json
 python3 atum/tools/play/store.py get store.json                          # what is missing here, or name one: get store.json molera
-python3 atum/tools/play/store.py put store.json partington game/data/stretches/partington     # after a stretch was built, and the same with its map:
-python3 atum/tools/play/store.py put store.json partington_map sources/stretches/partington/map/map.osm
+python3 atum/tools/play/store.py put store.json esalen game/data/stretches/esalen --leave houses --leave 'swell.*'     # after a stretch was built, and the same with its map:
+python3 atum/tools/play/store.py put store.json esalen_map sources/stretches/esalen/map/map.osm
 ```
 
 `"summers": 2` in `sources/road/onward.json` reads the yellow line out of two summers. Both stretches at a line need the same, or they meet with a kink. `each` still gives Little Sur and Point Sur one, as they were built: after `onward` put their plans back with `git checkout sources/stretches/little_sur sources/stretches/point_sur`, or build them again.
+
+A waterfall is a `falls.json` in the stretch's folder in `sources`, as McWay has it: where it leaves its edge and where it lands. The step `falls` reckons the rest, before `growth`, which keeps plants out of the water. `each.mcway.growing` in `sources/road/onward.json` tells it so, and `beaches` keeps needles and scrub off the sand.
+
+The step `swell` reckons how the swell bends over the surveyed bed, along the whole road at once, since no crest may break off where a stretch ends (`swell.json` and `swell.bin` in each). It takes a quarter of a minute and runs after every new stretch and after every change of `shore`.
+
+After every build lay a ruler down the whole road. It names what is missing, what is steeper than a road can be, and whether the lanes lead from one line to the next:
+
+```sh
+PYTHONPATH=atum python3 -m tools.streets.profile game/data/road.json sources/stretches game/data/stretches "ref=CA 1"
+```
+
+How houses look is written in `sources/houses.json`, for all stretches: which style goes where, by size, roof or id. The step `houses` measures and dresses them. When a new stretch is built, ask first which outlines lie beside their houses, and put what is right as `shift` into `each` of `sources/road/onward.json`, under `roads` and `changes`, for the step `roads` writes `map/changes.json` anew:
+
+```sh
+PYTHONPATH=atum python3 -m tools.houses.scattered sources/stretches/partington/houses.json --shifts
+```
 
 Build one stretch after another. Three at once filled the memory of a computer with 8 GB until it restarted.
 

@@ -7,7 +7,6 @@ Writes game/data/finish.
 """
 import json
 import math
-import subprocess
 import sys
 from pathlib import Path
 
@@ -17,6 +16,7 @@ from shapely.geometry import LineString, Point, Polygon
 
 HERE = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(HERE / "atum"), str(HERE / "tools")]
+import counts
 import fronts
 from tools.finish import dress, land
 
@@ -54,6 +54,7 @@ class Ocean(dress.Dress):
         for k, name in enumerate(read("surfaces.json")["rows"]): table[k] = self.rows.index(NAMES.get(name, name))
         plan = picture("ground/land.bin")
         self.save("land.bin", table[plan[..., 0]], plan[..., 1], plan[..., 2])
+        self.save("drifts.bin", picture("ground/drifts.bin")[..., 0])
         self.save("near.bin", *np.moveaxis(picture("ground/near.bin"), -1, 0))
         book = read("ground/plants.json")["town"]
         self.maps.update(town=book["land"], town_near=book["near"])
@@ -74,6 +75,15 @@ class Ocean(dress.Dress):
             self.plants[kind] = rows.tolist()
             high, reach = max(v["height"] for v in sheet[kind]["variants"]), max(v["reach"] for v in sheet[kind]["variants"])
             if high > 3: self.trunks += [[float(x), 0, float(z), float(y + high * size), float(reach * size)] for x, y, z, _, size in rows]
+        # What stands on the grounds of schools is the engine's to plant.
+        self.green_grounds(sheet)
+        # And four in a court that a photograph shows.
+        for row in read("green.json")["courts"]:
+            for x, z in row["spots"]:
+                if not self.clear(x, z, 1.5): continue
+                self.grown(sheet, row["kind"], x, z, row["size"])
+                self.put("pit", (x, z), 0.0, 0)
+                self.put("stakes", (x, z), 0.4, 0.8)
 
     def only(self, styles, what):
         """Runs a step of the pack for the houses of these styles alone."""
@@ -83,7 +93,18 @@ class Ocean(dress.Dress):
         finally: self.land.houses = whole
 
     # A planned estate: who sells and sits outdoors does so before shophouses and in the old villages. Pipes, meters and yard gates of the pack belong to the villages.
-    def company(self): return self.only(("shophouse", "tube"), super().company)
+    def company(self):
+        kinds = self.how["things"]["company"]["kinds"]
+        old = self.only(("tube",), super().company)
+        people, groups = self.guests, self.groups
+        # Nobody sells vegetables on the pavement of the estate as they do in the villages: a choice.
+        crates, kinds["greengrocer"] = kinds["greengrocer"], {**kinds["greengrocer"], "share": 0}
+        new = self.only(("shophouse",), super().company)
+        kinds["greengrocer"] = crates
+        self.guests, self.groups = people + self.guests, groups + self.groups
+        return {k: old.get(k, 0) + new.get(k, 0) for k in sorted({*old, *new})}
+
+    def lanes(self): return self.only(("tube",), super().lanes)
     def cars(self): return self.only(("shophouse",), super().cars)
     def trim(self): return self.only(("tube",), super().trim)
     def gates(self): return self.only(("tube",), super().gates)
@@ -123,16 +144,12 @@ def points():
 
 
 def fewer(report):
-    """Names every kind of thing of which there is 3 percent less than in the last commit. What was counted then stands in data/ground/dressed.json, since the finish itself is not in git."""
-    path = DATA / "ground/dressed.json"
+    """How many of everything there are now, for tools/counts.py, which names what has become fewer."""
     now = {f"{k} {i}".strip(): n for k, v in report.items() for i, n in (v.items() if isinstance(v, dict) else [("", v)]) if isinstance(n, int)}
     # All of one sort as well: which stall stands where goes by lot, how many there are does not.
     for k, v in report.items():
         if isinstance(v, dict) and v and all(isinstance(n, int) for n in v.values()): now[k + " in all"] = sum(v.values())
-    said = subprocess.run(["git", "-C", str(HERE), "show", "HEAD:./game/data/ground/dressed.json"], capture_output=True)
-    for k, n in (json.loads(said.stdout)["counts"] if said.returncode == 0 else {}).items():
-        if now.get(k, 0) < n * 0.97: print(f"FEWER: {k}, {now.get(k, 0)} where the last commit has {n}")
-    path.write_text(json.dumps({"about": "Written by tools/dress.py: how many of everything the last dressing has set, for its own warning of what has become fewer.", "counts": now}, ensure_ascii=False, indent=1) + "\n")
+    counts.compare("dressed", now)
 
 
 if __name__ == "__main__":
