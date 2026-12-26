@@ -1,7 +1,7 @@
 {
   "version": 1,
   "repository": "https://github.com/anka-ventures-labs/atum-world",
-  "commit": "1190f2682cd589ce961a39835a9aab4fe57e4af3",
+  "commit": "ea00cb9ab76209689ade460d715bc5963946662e",
   "files": {
     "LICENSE": "693b30ae48cc496bb0aad257c682c837f78240f8cc145eae2d40f2b8d759d7a2",
     "README.md": "2cc0127df1f16b3de1cf133d59b053c6fd6c028d9e993d7a7483697245c2050e",
@@ -42,7 +42,7 @@
     "dressing/bent.gdshaderinc": "865d737eeba67cf25c80b0a4f0843784f0c735f13b849a3f17525088e03bb391",
     "dressing/bodywork.gd": "57268fb115f7ca1d248506fee4c48c62c210727c24c24ba17645732c9ef96007",
     "dressing/broken.gdshaderinc": "de6e5aa8e54ff2e65ff90a0d9044de9fb85bc39d1e3eaf435dc38a087a8fa585",
-    "dressing/glazing.gdshader": "f17590c156e3fed73e6b46a3c49f3d2784ce972fc8d20c2d1c2297b96645ed8b",
+    "dressing/glazing.gdshader": "e2e6bcff7b8f055870840df9b8d11690875813392b1253139626ed307262676d",
     "dressing/lamp.gdshader": "04f82609faa3425c4d7a6b335904bb8582bd59de09998b592ace69f7aa9d0289",
     "dressing/paint.gdshader": "631ec130c3f4790139148e05d1ccfbc04a43a8e55d6a0d5d1ac81d18c95232fd",
     "dressing/print.gdshader": "9913b3772a7de4da3ba1c2a73619b1f7f8342076f9ecdb23361c8e112706cdd9",
@@ -383,7 +383,7 @@
       "README.md": "353a1529341af9ae554552dbbcc3f6d5aff48e449da4650ddb695be1377e34c5",
       "body.glb.bin": "3603937b1b9c1bf1a63a2872756af7d8052e7338addb883faa2521fcf3cd01e8",
       "far.glb.bin": "6bfd926012440ec6c8fb37f82d975a933332dc31f64b237794654049bd49e87d",
-      "plain.glb.bin": "17d8bc86bbcdd5bc3e07164902e13659ab054e638360955bdb8ceac4c7a1e03f",
+      "plain.glb.bin": "07bcaa0dac9ae82ff966b6f5ce381146dcbe33354929173d78e9d49eb9eccc09",
       "sheet.json": "02dd50024725dfe95bb86e4ce84f6c1c011ae072c26166f2ff0c2490d106b152"
     },
     "assets/cars/porsche_930": {

@@ -1,10 +1,10 @@
 # Cars at the far end of the lot
 
-These are the meshes that Malibu requests beyond 90 m at the pier and 60 m along the highway, brought up to the same camera so that missing panels and wheels are easy to see. The Porsche loses much of its nose and doors in the first column. Check the windscreen, tyre contact and the continuous roof on each car. Fine trim such as the Defender's rack still loses detail.
+These are the meshes that Malibu requests beyond 90 m at the pier and 60 m along the highway, brought up to the same camera so that missing panels and wheels are easy to see. The Porsche loses much of its nose and doors in the first column. Check the windscreen, tyre contact and the continuous roof on each car. The Defender retains the roof bars together with their supports. Its mirrors and front guard still lose fine detail.
 
-Godot 4.7.2, Vulkan Mobile on Mesa llvmpipe, 640 × 400, 23° vertical field of view. Both columns use the same camera, paint from the car's sheet, sun and exposure. Run the [fixed views](https://github.com/anka-ventures-labs/atum-world/blob/1190f2682cd589ce961a39835a9aab4fe57e4af3/tests/anka_distant_views.gd) against the two engine revisions. The view here is `plain`. The script uses the engine's own instance and mesh loader. These are controlled renders. Driving past a parked car and timings on the target Mac still need review.
+Godot 4.7.2, Vulkan Mobile on Mesa llvmpipe, 640 × 400, 23° vertical field of view. Both columns use the same camera, paint from the car's sheet, sun and exposure. Run the [fixed views](https://github.com/anka-ventures-labs/atum-world/blob/ea00cb9ab76209689ade460d715bc5963946662e/tests/anka_distant_views.gd) against the two engine revisions. The view here is `plain`. The script uses the engine's own instance and mesh loader. These are controlled renders. Driving past a parked car and timings on the target Mac still need review.
 
-| Model and credits | 4bda8bc | 1190f26 |
+| Model and credits | 4bda8bc | ea00cb9 |
 | --- | --- | --- |
 | [Porsche 930](../../../../godot/vehicles/porsche_930/CREDITS.md) | ![Porsche 930 before](porsche_930-before.png) | ![Porsche 930 after](porsche_930-after.png) |
 | [Model Y](../../../../godot/vehicles/model_y/CREDITS.md) | ![Model Y before](model_y-before.png) | ![Model Y after](model_y-after.png) |
@@ -19,9 +19,13 @@ For the earlier revision, use a copy of the linked script and replace its `var p
 var paint := Color(JSON.parse_string(FileAccess.get_file_as_string(car.path_join("sheet.json"))).finishes.paint.pigment)
 ```
 
+## Moving camera
+
+Add `--approach` to the engine view command, after the output directory. At 960 × 384 the camera moves between 102 m and 6 m at 16 m/s. The six cars use the real car park loader on an empty plane. The OpenGL Compatibility pass exposed a window shader error only when whole cars came in. All six switched without shader errors after the fix. This is an offline render at 24 frames per second of scene time.
+
 ## Cost
 
-One of each car totals 66,740 triangles for the middle distance, down from 68,812. The last level totals 11,616, down from 12,263. This keeps the per-model instancing and replaces a runtime simplification with a file on first use. The six new files total 832,696 bytes. The change across car meshes, including bodies and the separate cabin, adds 982,008 bytes to the engine pack. [Per-car counts and build settings](https://github.com/anka-ventures-labs/atum-world/blob/1190f2682cd589ce961a39835a9aab4fe57e4af3/tools/vehicles/README.md).
+One of each car totals 66,740 triangles for the middle distance, down from 68,812. The last level totals 12,205, down from 12,263. This keeps the per-model instancing and replaces a runtime simplification with a file on first use. The six new files total 870,356 bytes. The change across car meshes, including bodies and the separate cabin, adds 1,019,668 bytes to the engine pack. [Per-car counts and build settings](https://github.com/anka-ventures-labs/atum-world/blob/ea00cb9ab76209689ade460d715bc5963946662e/tools/vehicles/README.md).
 
 ## Sources
 

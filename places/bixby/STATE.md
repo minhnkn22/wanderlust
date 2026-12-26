@@ -1,5 +1,7 @@
 # Where the work stands
 
+- **Cars at a distance, 26 December 2026.** The same six cars as Malibu now carry both distance models from Atum World `ea00cb9`. Their positions, dimensions and drivers are unchanged. [Views and costs](../../records/runs/engines/vehicle-detail/README.md).
+
 - **Works, 26 December 2026:** Highway 1 from Rocky Creek past Point Sur, Andrew Molera State Park, Big Sur, Nepenthe, below Partington Ridge past McWay Falls, Esalen and Big Creek, ten stretches, some 52 km, driven without a stop. Surveyed ground at 2 m, Bixby Creek Bridge and Rocky Creek
   Bridge of 1932, the bridges over the Little Sur River (1953), the Big Sur River (1940), Pfeiffer Canyon (2017), Castro Canyon (1937), Torre Canyon (1955), Anderson Canyon (1961), Burns Creek (1999), Buck Creek (1965), Hot Springs Creek (1963), Lime Creek (1975) and Dolan Creek (1961), Big Creek Bridge of 1938, McWay Falls, the sea, 514,000 trees on their own ground and the scrub where a laser saw them, hills out to 24 km, the Model Y, five other makes in the traffic, 15
   parked cars and six visitors at Bixby Creek, and sound. All but the first were made by tools alone, except that a look from above gave Point Sur's rock ground of its own (`more` in `sources/road/onward.json`). [45 views](docs/views.webp).
