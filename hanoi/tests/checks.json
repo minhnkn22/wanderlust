@@ -1,0 +1,11 @@
+{"project": "../game", "seconds": 240, "tests": [
+  {"name": "start", "passed": "^START OK"},
+  {"name": "water", "args": ["--parts", "finish,ground"], "passed": "^WATER OK"},
+  {"name": "shops", "args": ["--parts", "finish"], "passed": "^SHOPS OK"},
+  {"name": "stands", "args": ["--set", "res://data/ground/set.json", "--sunk", "ball:0.3", "--leave", "kerb_high"], "passed": "^STANDS OK"},
+  {"name": "continue", "args": ["--parts", "driving,life"], "passed": "^CONTINUE OK"},
+  {"name": "careless", "args": ["--parts", "driving,life"], "passed": "^CARELESS OK", "seconds": 900},
+  {"name": "places", "args": ["--parts", "driving,life", "--drive", "1/2"], "passed": "^PLACES OK", "seconds": 1200},
+  {"name": "places", "args": ["--parts", "driving,life", "--drive", "2/2"], "passed": "^PLACES OK", "seconds": 1200},
+  {"name": "traffic", "args": ["--parts", "driving,life"], "passed": "^TRAFFIC OK", "seconds": 1200}
+]}

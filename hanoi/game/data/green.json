@@ -1,0 +1,713 @@
+{
+ "about": "What grows in Ocean Park and how it is set. Metres. The plants themselves are Atum World's, assets/plants/street: here stands which real plant each is meant for, where that is known from, and how thick its trunk is for feet and cars. Heights and crowns are estimates from the species' usual size at that age until a photograph gives them",
+ "plants": {
+  "mantaly": {
+   "form": "tree",
+   "species": "Terminalia mantaly (bàng Đài Loan)",
+   "from": "species published, size estimated: crowns of 4.5 to 6.4 m in the streets of San Hô (masterisehomes.com DJI_0095 (drone))",
+   "height": 7.5,
+   "reach": 2.6,
+   "bole": 0.085
+  },
+  "broadleaf": {
+   "form": "tree",
+   "species": "evergreen broadleaf street tree",
+   "from": "species published, size estimated: crowns of 4.5 to 6.4 m in the streets of San Hô (masterisehomes.com DJI_0095 (drone))",
+   "height": 8.5,
+   "reach": 3.0,
+   "bole": 0.11
+  },
+  "coconut": {
+   "form": "palm",
+   "species": "Cocos nucifera (dừa)",
+   "from": "estimate. Tone: masterisehomes.com, drone over the lagoon, where the palms are as dark as the other trees",
+   "height": 7.5,
+   "reach": 4.6,
+   "stem": [
+    [
+     0,
+     0.24
+    ],
+    [
+     0.06,
+     0.17
+    ],
+    [
+     0.3,
+     0.135
+    ],
+    [
+     1,
+     0.115
+    ]
+   ]
+  },
+  "royal": {
+   "form": "palm",
+   "species": "Roystonea regia (cau vua)",
+   "from": "estimate",
+   "height": 8.0,
+   "reach": 3.4,
+   "stem": [
+    [
+     0,
+     0.27
+    ],
+    [
+     0.05,
+     0.22
+    ],
+    [
+     0.35,
+     0.24
+    ],
+    [
+     0.6,
+     0.21
+    ],
+    [
+     1,
+     0.14
+    ]
+   ]
+  },
+  "fan": {
+   "form": "palm",
+   "species": "Washingtonia, fan palm with a skirt of old leaves",
+   "from": "Newone - first blue VinFast VF 9 Plus 6 seats 03, camera solved: the four nearest palms of the avenue stand some 6 m apart in depth from 36 m on, as their spacing says. All four then come to the same: top 8.7 m up, the stalks part at 6.7, old leaves hang down to 4.3, 4.6 to 5.3 m across. Single stiff fans with sky between them, blades free over two thirds of their length",
+   "height": 6.6,
+   "reach": 2.75,
+   "stem": [
+    [
+     0,
+     0.22
+    ],
+    [
+     0.08,
+     0.17
+    ],
+    [
+     0.85,
+     0.155
+    ],
+    [
+     1,
+     0.19
+    ]
+   ]
+  },
+  "ball": {
+   "form": "bush",
+   "species": "clipped shrub",
+   "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02 and 04: loosely clipped, a little wider than high, about as tall as the boot of the car beside it",
+   "height": 1.1,
+   "reach": 0.68,
+   "bole": 0.03
+  },
+  "hedge": {
+   "form": "hedge",
+   "species": "clipped hedge",
+   "from": "estimate",
+   "height": 0.6,
+   "reach": 0.3,
+   "bole": 0.0
+  },
+  "shade": {
+   "form": "tree",
+   "species": "evergreen avenue tree with a dense round crown, kind not known",
+   "from": "VnExpress 2024, from the air over Đường Đại Dương: crowns of 4.5 to 8.7 m, 6.4 on average, 8.3 to 8.8 m apart. lightaz.com for the avenue at TechnoPark: longish leaves of a hand's breadth. Kind not known",
+   "height": 9.6,
+   "reach": 5.0,
+   "bole": 0.17
+  },
+  "lane": {
+   "form": "tree",
+   "species": "small street tree with a dense round crown, kind not known",
+   "from": "VnExpress 2024, Brighton College from the air: crowns of 4.1 m, 8.5 m apart, bright green, scale from cars of 4.5 m. Height: estimate from the slanting picture",
+   "height": 4.9,
+   "reach": 2.05,
+   "bole": 0.075
+  },
+  "bloom": {
+   "form": "hedge",
+   "species": "low flowers in rows, red",
+   "from": "lightaz.com, TechnoPark from the avenue, at night: red and white flowers behind a clipped hedge. Kind and height by eye",
+   "height": 0.42,
+   "reach": 0.27,
+   "bole": 0.0
+  },
+  "bloom_white": {
+   "form": "hedge",
+   "species": "low flowers in rows, white",
+   "from": "lightaz.com, TechnoPark from the avenue, at night: red and white flowers behind a clipped hedge. Kind and height by eye",
+   "height": 0.42,
+   "reach": 0.27,
+   "bole": 0.0
+  },
+  "bed": {
+   "form": "hedge",
+   "species": "low green between the flowers",
+   "from": "lightaz.com, TechnoPark from the avenue, at night: red and white flowers behind a clipped hedge. Kind and height by eye",
+   "height": 0.34,
+   "reach": 0.3,
+   "bole": 0.0
+  },
+  "shrub": {
+   "form": "bush",
+   "species": "loose shrub (bỏng nổ, hoa giấy and the like)",
+   "from": "estimate",
+   "height": 1.7,
+   "reach": 0.95,
+   "bole": 0.03
+  },
+  "hedge_low": {
+   "form": "hedge",
+   "species": "low clipped hedge, yellow-green, golden Duranta by its look alone",
+   "from": "estimate",
+   "height": 0.3,
+   "reach": 0.2,
+   "bole": 0.0
+  },
+  "ground_cover": {
+   "form": "bush",
+   "species": "ground cover with large dark leaves, kind not known",
+   "from": "estimate",
+   "height": 0.5,
+   "reach": 0.5,
+   "bole": 0.03
+  },
+  "fan_low": {
+   "form": "palm",
+   "species": "fan palm that has no stem yet",
+   "from": "Newone - first blue VinFast VF 9 Plus 6 seats 03, camera solved: the four nearest palms of the avenue stand some 6 m apart in depth from 36 m on, as their spacing says. All four then come to the same: top 8.7 m up, the stalks part at 6.7, old leaves hang down to 4.3, 4.6 to 5.3 m across. Single stiff fans with sky between them, blades free over two thirds of their length",
+   "height": 0.35,
+   "reach": 1.7,
+   "stem": [
+    [
+     0,
+     0.16
+    ],
+    [
+     0.3,
+     0.15
+    ],
+    [
+     0.8,
+     0.14
+    ],
+    [
+     1,
+     0.14
+    ]
+   ]
+  },
+  "street_a": {
+   "form": "tree",
+   "species": "Mangifera indica (xoài), on its own label",
+   "from": "Newone - VinBus 13, 15 (2021): 7.3 m high beside a bus of 10.5 m, narrow leaves that hang in bunches. Crown wider than on the picture, after five more years: estimate",
+   "height": 7.4,
+   "reach": 2.4,
+   "bole": 0.14
+  },
+  "street_b": {
+   "form": "tree",
+   "species": "feathered leaves on a flat, open crown: flame tree or its kin (phượng, lim xẹt), by its look alone",
+   "from": "Newone - VinBus 13, 15 (2021): 6.5 m high, seen between the mangos. Crown after five more years: estimate",
+   "height": 7.2,
+   "reach": 3.2,
+   "bole": 0.11
+  },
+  "street_c": {
+   "form": "tree",
+   "species": "a third kind in those rows, bare on the photographs, kind not known",
+   "from": "VnExpress 2024, Brighton College from the air: crowns of 4.1 m, 8.5 m apart, bright green, scale from cars of 4.5 m. Height: estimate from the slanting picture",
+   "height": 4.9,
+   "reach": 2.05,
+   "bole": 0.075
+  }
+ },
+ "rules": {
+  "sunk": {
+   "ball": 0.3
+  },
+  "about": "Where the map names no tree. Shares are weights, distances metres. `streets.from` says what was measured, the rest is an estimate.",
+  "size": {
+   "coconut": [
+    0.75,
+    1.2
+   ],
+   "royal": [
+    0.85,
+    1.1
+   ],
+   "mantaly": [
+    0.75,
+    1.1
+   ],
+   "broadleaf": [
+    0.7,
+    1.15
+   ],
+   "fan": [
+    0.97,
+    1.03
+   ],
+   "ball": [
+    0.55,
+    1.35
+   ],
+   "shade": [
+    0.72,
+    1.2
+   ],
+   "mango": [
+    0.8,
+    1.15
+   ],
+   "flame": [
+    0.85,
+    1.15
+   ],
+   "lane": [
+    0.75,
+    1.15
+   ],
+   "shrub": [
+    0.55,
+    1.3
+   ],
+   "street_a": [
+    0.8,
+    1.15
+   ],
+   "street_b": [
+    0.85,
+    1.15
+   ],
+   "street_c": [
+    0.75,
+    1.15
+   ],
+   "fan_low": [
+    0.55,
+    0.75
+   ]
+  },
+  "campus": {
+   "broadleaf": 3,
+   "mantaly": 2
+  },
+  "old": {
+   "broadleaf": 1
+  },
+  "streets": {
+   "kinds": [
+    "primary",
+    "secondary",
+    "tertiary",
+    "residential"
+   ],
+   "every": 8.0,
+   "kerb": 1.0,
+   "trees": [
+    "mantaly",
+    "broadleaf",
+    "mantaly"
+   ],
+   "named": {
+    "Đường Hải Đăng": {
+     "tree": "shade",
+     "every": 12.0,
+     "median": "shade"
+    },
+    "Đường San Hô": {
+     "tree": "shade",
+     "every": 9.0,
+     "median": "broadleaf"
+    },
+    "Đường Sao Biển": {
+     "tree": "fan",
+     "every": 9.0,
+     "median": "fan"
+    },
+    "Đại Dương 1": {
+     "tree": "shade",
+     "every": 8.5
+    },
+    "Hải Âu 10": {
+     "tree": [
+      "street_a",
+      "street_a",
+      "street_b",
+      "street_c"
+     ],
+     "every": 7.0,
+     "pits": true
+    },
+    "Hải Âu 15": {
+     "tree": [
+      "street_a",
+      "street_a",
+      "street_b",
+      "street_c"
+     ],
+     "every": 7.0,
+     "pits": true
+    },
+    "Hải Âu 3": {
+     "tree": [
+      "street_a",
+      "street_a",
+      "street_b",
+      "street_c"
+     ],
+     "every": 7.0,
+     "pits": true
+    },
+    "Hải Âu 2": {
+     "tree": "fan",
+     "every": 9.0,
+     "median": "fan"
+    },
+    "Đường Đại Dương": {
+     "tree": "shade",
+     "every": 8.5
+    }
+   },
+   "median": {
+    "": "royal"
+   },
+   "from": "masterisehomes.com DJI_0095 (drone) for the avenues, Newone - first blue VinFast VF 9 Plus 6 seats 03 for Sao Biển, Newone - VinBus 10, 12 for Hải Âu. The rest estimated. Two rows down the median of the avenue: masterisehomes.com DJI_0095 (drone) and Vinhomes's drawing of Sapphire 2, tied to the map within 3 m. Đường Đại Dương and the side street through Brighton College: VnExpress 2024 from the air, trees every 8.5 m. The small round tree is taken for all other side streets of the estate: an estimate",
+   "by_kind": {
+    "secondary": {
+     "tree": "shade",
+     "every": 11.0,
+     "median": "shade",
+     "rows": 2,
+     "apart": 7.0
+    },
+    "residential": {
+     "tree": "lane",
+     "every": 8.5
+    }
+   }
+  },
+  "beach": {
+   "every": 8.0,
+   "front": [
+    6,
+    11
+   ],
+   "front_share": 0.35,
+   "back": [
+    1.0,
+    4.5
+   ]
+  },
+  "park": {
+   "broadleaf": 4,
+   "mantaly": 2,
+   "coconut": 1,
+   "royal": 1,
+   "fan": 1
+  },
+  "yard": {
+   "broadleaf": 4,
+   "mantaly": 3,
+   "fan": 1,
+   "royal": 0.6
+  },
+  "wood": {
+   "broadleaf": 1
+  },
+  "village": {
+   "broadleaf": 6,
+   "fan": 0.4,
+   "coconut": 0.5
+  },
+  "hedges": {
+   "least": 3.0,
+   "inside": 0.55,
+   "every": 46.0,
+   "run": 42.0,
+   "none": {
+    "spots": [
+     [
+      1190,
+      108,
+      115
+     ]
+    ],
+    "size": [
+     0.65,
+     0.8
+    ],
+    "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02, 03: grass and single round bushes between the carriageways at the mall. Size by the white car in front of them on 02: 1.1 m wide and 1 m high. Ours come to 1.3 to 1.5 m and 0.65 to 0.8 m, since they are wider than high"
+   },
+   "end": 0.78
+  },
+  "bare": {
+   "spots": [
+    [
+     818.0,
+     176.0,
+     3.0
+    ],
+    [
+     -315,
+     276,
+     27
+    ],
+    [
+     -529,
+     660,
+     6
+    ],
+    [
+     -429.1,
+     818.7,
+     21
+    ],
+    [
+     -406.8,
+     783.0,
+     45
+    ],
+    [
+     -545,
+     650,
+     12
+    ]
+   ],
+   "from": "masterisehomes.com DJI_0095 (drone): the roundabout by VinUni is lawn round a sign, without trees. By TechnoPark: open view to the tower S2.18 on lightaz.com's picture from the avenue. VinUni's gate, fountain and colonnades: masterisehomes.com, drone. The strip between the carriageways before TechnoPark: the same picture looks over it without a tree"
+  },
+  "small": {
+   "spots": [
+    [
+     -575,
+     640,
+     78
+    ]
+   ],
+   "kind": "mantaly",
+   "size": [
+    0.42,
+    0.58
+   ],
+   "gap": 13.0,
+   "from": "lightaz.com, TechnoPark from the avenue: low, thin trees some 13 m apart before the tower, on its side of the avenue. By their height in the solved picture they stand some 27 m from the photographer, 15 m behind the kerb",
+   "kerb": 15.0
+  },
+  "paved": {
+   "names": [
+    "Vincom Mega Mall Ocean Park",
+    "Techno Park Tower"
+   ],
+   "metres": [
+    26,
+    14
+   ],
+   "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02, 03: slabs from the mall to the kerb, no lawn. lightaz.com for TechnoPark",
+   "areas": [
+    "VinBus Depot"
+   ],
+   "laid": [
+    {
+     "row": "slabs",
+     "along": 29.74,
+     "ring": [
+      [
+       1113,
+       60.5
+      ],
+      [
+       1166,
+       96
+      ],
+      [
+       1198,
+       90
+      ],
+      [
+       1232,
+       128
+      ],
+      [
+       1246,
+       148
+      ],
+      [
+       1262,
+       140
+      ],
+      [
+       1262,
+       120
+      ],
+      [
+       1236,
+       76
+      ],
+      [
+       1172,
+       40
+      ],
+      [
+       1150,
+       43
+      ],
+      [
+       1138,
+       34
+      ]
+     ],
+     "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02 and 03. How far beyond the picture: up to the ends of the bay"
+    }
+   ]
+  },
+  "sand_edge": {
+   "reach": [
+    0.2,
+    1.3
+   ],
+   "wave": 1.6,
+   "from": "onehousing.vn, a family on the beach of the lagoon: the lawn runs out thin into the sand in a soft, uneven line, without a kerb. Metres by eye"
+  },
+  "beds": {
+   "places": [
+    {
+     "beside": "Techno Park Tower",
+     "within": 95.0,
+     "along": "secondary",
+     "rows": [
+      {
+       "off": 0.42,
+       "plants": [
+        "bloom",
+        "bloom_white",
+        "bloom",
+        "bed",
+        "bloom_white"
+       ]
+      },
+      {
+       "off": 0.86,
+       "plants": [
+        "bed",
+        "bloom",
+        "bloom_white",
+        "bloom"
+       ]
+      },
+      {
+       "off": 1.4,
+       "plants": [
+        "hedge"
+       ]
+      }
+     ]
+    }
+   ],
+   "from": "lightaz.com, TechnoPark from the avenue: clipped hedge on the kerb, red and white flowers behind it, along the whole front. 1.7 m deep by eye"
+  },
+  "shops": {
+   "styles": [
+    "shophouse"
+   ],
+   "metres": 14.0,
+   "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02, 03, 04 (27 March 2023): slabs from the shops of the row opposite the mall to the kerb, with palms, lamps, parasols and cars on them and no lawn"
+  },
+  "bushes": {
+   "park": {
+    "ball": 2,
+    "shrub": 3
+   },
+   "median": {
+    "ball": 3,
+    "shrub": 1
+   },
+   "clump": [
+    11.0,
+    0.55
+   ],
+   "from": "estimate: they stand in groups of a few kinds, with open lawn between. Low flowers only in beds: one piece of a bed by itself is a red cube"
+  },
+  "rows": [
+   {
+    "kind": "fan",
+    "every": 8.5,
+    "line": [
+     [
+      1191.0,
+      80.5
+     ],
+     [
+      1143.0,
+      53.0
+     ]
+    ],
+    "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02 and 04: the nearest palm by its solved bearing and height, the others in line behind it, 2.4 m from the kerb"
+   }
+  ],
+  "strips": {
+   "streets": [
+    "Đường Sao Biển",
+    "Hải Âu 2"
+   ],
+   "kerb": {
+    "inside": 0.1
+   },
+   "hedge": {
+    "inside": 0.2
+   },
+   "cover": {
+    "inside": 1.0,
+    "every": 0.55
+   },
+   "low": {
+    "inside": 1.35,
+    "every": 2.3
+   },
+   "size": [
+    0.7,
+    0.95
+   ],
+   "lawn": {
+    "spots": [
+     [
+      1190,
+      108,
+      115
+     ]
+    ],
+    "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02, 03: grass and single round bushes between the carriageways at the mall"
+   },
+   "from": "Newone - VinBus 01 to 06 (2021), the strip of the avenue by the mall and the shophouses: high grey kerb, a low yellow-green hedge right on it, large dark leaves over all the soil, fan palms without a stem every few metres, no lawn. Hải Âu 2 the same: a guess"
+  }
+ },
+ "courts": [
+  {
+   "kind": "lane",
+   "size": 1.15,
+   "spots": [
+    [
+     -548.4,
+     -116.7
+    ],
+    [
+     -553.8,
+     -106.0
+    ],
+    [
+     -554.6,
+     -124.6
+    ],
+    [
+     -563.2,
+     -108.8
+    ]
+   ],
+   "from": "onehousing.vn, court of a Vinschool: four slim trees between poles, two and two on either side of the way to the door. Where they stand: by eye, within some three metres"
+  }
+ ]
+}

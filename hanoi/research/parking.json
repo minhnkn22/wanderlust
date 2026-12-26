@@ -1,0 +1,69 @@
+{
+ "about": "Where parked cars stand, counted on photographs. No picture is kept here.",
+ "date": "2026-12-25",
+ "pictures": [
+  {
+   "what": "San Hô 11, 12, 15 and 16, by day",
+   "source": "masterisehomes.com DJI_0095, drone, about 2022",
+   "address": "https://masterisehomes.com/masteri-waterfront/wp-content/uploads/2023/08/DJI_0095-scaled.jpg",
+   "how": "laid flat with the camera in research/cameras.json (masteri-drone), 22 pixels a metre, the kerb seen in the picture itself",
+   "streets": {
+    "San Hô 16": {
+     "road": 11,
+     "half": 0,
+     "up": 0
+    },
+    "San Hô 15": {
+     "road": 0,
+     "half": 5,
+     "up": 2
+    },
+    "San Hô 12": {
+     "road": 1,
+     "half": 3,
+     "up": 2
+    },
+    "San Hô 11": {
+     "road": 6,
+     "half": 3,
+     "up": 1
+    }
+   },
+   "side": "31 of 34 stand at the kerb to the east-southeast. Trees hide a part of the other kerb",
+   "sure": "road or half is told to about half a metre, a car more or less in each group is possible",
+   "left out": "two that drive and one that pulls out"
+  },
+  {
+   "what": "the street between the sports grounds of Brighton College, by day",
+   "source": "VnExpress, May 2024",
+   "address": "https://e.vnexpress.net/photo/education/hogwarts-hanoi-vietnam-school-inspired-by-harry-potter-4747331.html, picture 14",
+   "how": "seen from straight above",
+   "kerb": {
+    "road": 6,
+    "half": 0,
+    "up": 1
+   },
+   "bays": "17 stand across in marked bays beside the same street"
+  },
+  {
+   "what": "Hải Âu 2 before the shops opposite the mall",
+   "source": "Newone - first blue VinFast VF 9 Plus 6 seats 02 and 03, 27 March 2023",
+   "how": "paving is seen in the same row of the picture as their tyres",
+   "kerb": {
+    "road": 0,
+    "half": 0,
+    "up": 4
+   }
+  },
+  {
+   "what": "the avenue beside San Hô",
+   "source": "DJI_0095",
+   "kerb": {
+    "road": 0,
+    "half": 0,
+    "up": 0
+   },
+   "note": "nobody parks along it, two dark red cars stand at its corner with the roundabout"
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+config_version=5
+[application]
+config/name="Hanoi"
+run/main_scene="res://main.tscn"
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/dpi/allow_hidpi=true
+window/stretch/mode="canvas_items"
+[rendering]
+renderer/rendering_method="forward_plus"
+textures/vram_compression/import_etc2_astc=true
+anti_aliasing/quality/msaa_3d=2
+anti_aliasing/quality/screen_space_aa=2
+lights_and_shadows/directional_shadow/size=4096
+reflections/reflection_atlas/reflection_count=2
+
+[shader_globals]
+anka_cloud_clock={"type": "float", "value": 0.0}
+
+[threading]
+; On a first start Godot's workers, one a processor, can all wait for shaders whose compiling needs a free one, and then nothing ever moves again.
+; With more of them than processors one is always free. Found in another place on Atum World.
+worker_pool/max_threads=16

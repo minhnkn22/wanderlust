@@ -1,0 +1,362 @@
+{
+ "meta": {
+  "researched": "2026-12-23",
+  "how": "Web search only. This session could not open any page (WebFetch had no network route), so every web fact below was read in a search-engine summary of the linked page, not on the page itself. Open the page before relying on a number to the metre.",
+  "source_match": "Search summaries do not always say which of the returned pages carried a fact. source_match=probable marks a page chosen by us as the likeliest of those returned; all other links were named by the summary or matched by title.",
+  "labels": {
+   "measured": "measured by us on the Overture/OSM geometry (OSM outlines are themselves traced from imagery, expect 0.5-2 m error)",
+   "published": "stated by the linked page",
+   "estimated": "our inference, method given",
+   "reference only": "look, do not copy or rely on",
+   "unknown": "nothing found"
+  },
+  "beware": "Ocean Park 2 (Hung Yen) reuses the quarter names San Ho, Ngoc Trai, Sao Bien, Hai Au, and also has a mall, 'Vincom Mega Mall Ocean City'. Many web pages mix the two. Facts here are for Ocean Park 1 unless marked."
+ },
+ "haze": {
+  "station": "AERONET Nghia_Do, Hanoi, about 15-20 km west-north-west of the site (estimated)",
+  "aod500_annual_mean": {
+   "value": 0.81,
+   "label": "published",
+   "source": "https://link.springer.com/article/10.1007/s11356-021-15608-5",
+   "note": "measured by sun photometer, 2010-2018/19",
+   "also": "https://www.researchgate.net/scientific-contributions/Duc-Luong-Nguyen-2188758459"
+  },
+  "aod_mean_other": {
+   "value": 0.7,
+   "label": "published",
+   "source": "https://vjs.ac.vn/index.php/jse/article/view/7799",
+   "note": "2010-2016"
+  },
+  "angstrom_exponent_440_870": {
+   "value": 1.34,
+   "label": "published",
+   "source": "https://link.springer.com/article/10.1007/s11356-021-15608-5",
+   "note": "overall mean, fine smoke and city particles"
+  },
+  "derived": {
+   "value": {
+    "aod550": 0.71,
+    "angstrom_beta_1um": 0.32
+   },
+   "label": "estimated",
+   "source": "0.81*(550/500)^-1.34 and 0.81*0.5^1.34"
+  },
+  "months": {
+   "value": "two peaks, March and October; lowest in December, June and July",
+   "label": "published",
+   "source": "https://vjs.ac.vn/index.php/jse/article/view/7799"
+  },
+  "monthly_values": {
+   "value": null,
+   "label": "unknown",
+   "source": "https://aeronet.gsfc.nasa.gov/cgi-bin/data_display_aod_v3?site=Nghia_Do",
+   "note": "Monthly table exists at AERONET and in the two papers; not reachable. Fetch it when the network allows; the address is from memory and untested."
+  },
+  "conflict": {
+   "value": "One study gives 0.29 (Dec-Mar) and 0.19 (Jun-Sep) at 500 nm for the same station. It contradicts both others; the search summary may have caught a different quantity. Not used.",
+   "label": "reference only",
+   "source": "https://www.researchgate.net/scientific-contributions/Duc-Luong-Nguyen-2188758459"
+  },
+  "single_scattering_albedo": {
+   "value": {
+    "winter": [
+     0.82,
+     0.86
+    ],
+    "pre_monsoon": [
+     0.87,
+     0.89
+    ]
+   },
+   "label": "published",
+   "source": "https://www.researchgate.net/scientific-contributions/Duc-Luong-Nguyen-2188758459",
+   "note": "absorbing, greyish-brown haze; exact paper to be confirmed",
+   "source_match": "probable"
+  },
+  "ground_level": {
+   "value": "winter PM2.5 is high while December AOD is low: a shallow layer. Give December a low scale height",
+   "label": "estimated",
+   "source": "https://link.springer.com/article/10.1007/s11356-021-16464-z",
+   "note": "the paper reports opposite seasons for PM2.5 and AOD"
+  }
+ },
+ "climate": {
+  "station": "Lang, Hanoi, normals 1991-2020",
+  "humidity_pct": {
+   "value": {
+    "dec": 75,
+    "jan": 80,
+    "feb": 84,
+    "year": 81
+   },
+   "label": "published",
+   "source": "https://en.wikipedia.org/wiki/Hanoi"
+  },
+  "sunshine_hours": {
+   "value": {
+    "dec": 124,
+    "jan": 74,
+    "feb": 45,
+    "year": 1511
+   },
+   "label": "published",
+   "source": "https://en.wikipedia.org/wiki/Hanoi",
+   "note": "December about 4 h a day; January and February mostly overcast with drizzle"
+  },
+  "daily_max_c": {
+   "value": {
+    "dec": 22,
+    "jan": 20,
+    "feb": 22
+   },
+   "label": "published",
+   "source": "https://www.climatestotravel.com/climate/vietnam/hanoi",
+   "source_match": "probable"
+  },
+  "mean_c": {
+   "value": {
+    "jan": 16.4
+   },
+   "label": "published",
+   "source": "https://visit-hanoi.org/en/weather/",
+   "source_match": "probable"
+  },
+  "rain": {
+   "value": "1616 mm in 153 days a year; November to January dry",
+   "label": "published",
+   "source": "https://visit-hanoi.org/en/weather/",
+   "source_match": "probable"
+  },
+  "sun_dec_23": {
+   "value": {
+    "noon_elevation_deg": 45.6,
+    "time_zone": "UTC+7",
+    "daylight_h": 10.9
+   },
+   "label": "estimated",
+   "source": "computed: 90 - 20.99 - 23.43; day length from latitude without refraction"
+  }
+ },
+ "traffic": {
+  "in_the_development": {
+   "vehicle_counts": {
+    "value": null,
+    "label": "unknown",
+    "source": null,
+    "note": "No count of cars, motorbikes or makes in Ocean Park exists in what we could find."
+   },
+   "motorbikes_vs_cars": {
+    "value": "private cars and motorbikes are residents' main means, then ride hailing and VinBus",
+    "label": "published",
+    "source": "https://9group.com.vn/en/living-in-vinhomes-ocean-park-the-complete-expat-guide/"
+   },
+   "vinfast_seen": {
+    "value": "6 of 7 cars parked by VinUni were VinFast, one day in 2021",
+    "label": "published",
+    "source": "https://markashwill.com/2021/09/08/vinhomes-ocean-park-revisited/",
+    "note": "an anecdote, not a share"
+   },
+   "parking": {
+    "value": "car parking is short; cars overflow onto the streets; 5-storey parking buildings with chargers; streets fairly empty on weekdays",
+    "label": "published",
+    "source": "https://vnexpress.net/vinhomes-ocean-park-dai-do-thi-nhieu-tien-ich-dich-vu-hien-dai-4606691.html",
+    "also": [
+     "https://onehousing.vn/blog/vi-sao-vinhomes-ocean-park-xay-nha-de-xe-5-tang",
+     "https://www.otofun.net.vn/threads/song-tai-vinhome-ocean-park.1772825/page-131"
+    ]
+   },
+   "residents": {
+    "value": "over 60,000 (2024); one broker says 80,000",
+    "label": "published",
+    "source": "https://vnexpress.net/vinhomes-ocean-park-gia-lam-don-hon-60-000-cu-dan-4719226.html"
+   },
+   "chargers": {
+    "value": "30 charging stations in the map extract; 11 to 250 kW units in basements, parking buildings and the mall",
+    "label": "measured",
+    "source": "Overture Maps, themes buildings, segments, land and water, fetched by 23 December 2026: sources/ocean-park/map.json names the release (OpenStreetMap contributors, ODbL; metric footprint measured with shapely)",
+    "web": "https://onehousing.vn/blog/co-nhung-tram-sac-xe-dien-vinfast-nao-trong-vinhomes-ocean-park-n17t"
+   },
+   "mix": {
+    "value": null,
+    "label": "unknown",
+    "source": null,
+    "note": "No defensible mix can be given. Count frames of a drive-through video, or treat any number as a design choice and list it as a debt."
+   }
+  },
+  "hanoi": {
+   "fleet": {
+    "value": "6.9 million motorbikes, 1.1 million cars",
+    "label": "published",
+    "source": "https://b-company.jp/hanoi-accelerates-low-emission-mobility-from-vehicle-restrictions-to-a-cleaner-transport-ecosystem/",
+    "source_match": "probable"
+   },
+   "trip_share": {
+    "value": "motorbike just under 60% in one survey, over 80% in another; motorbike + car 90%",
+    "label": "published",
+    "source": "https://www.nature.com/articles/s41597-024-02950-9"
+   },
+   "flow_share_old": {
+    "value": "85.8% motorbikes, 12.3% cars, 0.7% buses, 1.2% trucks",
+    "label": "published",
+    "source": "https://www.researchgate.net/publication/282332097_Motorcycles_in_Developing_Asian_Cities_A_Case_Study_of_Hanoi",
+    "note": "about 2015, inner city"
+   },
+   "low_emission_zone": {
+    "value": "from 1 July 2026 nine inner wards restrict petrol motorbikes by hours; Gia Lam is not among them",
+    "label": "published",
+    "source": "https://tuoitre.vn/ha-noi-cong-bo-de-an-vung-phat-thai-thap-ap-dung-tu-ngay-1-7-100260630153418275.htm"
+   }
+  },
+  "vinfast_new_car_share_vietnam": {
+   "value": {
+    "H1_2026": 0.353,
+    "Jan_Oct_2026": 0.364,
+    "Oct_2026": 0.414
+   },
+   "label": "published",
+   "source": "https://bestsellingcarsblog.com/2026/11/vietnam-october-2026-vinfast-holds-41-4-share-monopolises-top-6-for-the-first-time/",
+   "note": "of new sales, not cars on the road; VF 3 is the best seller of 2026",
+   "also": "https://vietnamnet.vn/en/vietnam-s-auto-market-winners-and-losers-in-h1-2026-2535475.html"
+  },
+  "vinbus": {
+   "service": {
+    "value": "electric; first route April 2021 inside Ocean Park; depot at Ocean Park",
+    "label": "published",
+    "source": "https://en.wikipedia.org/wiki/VinBus",
+    "depot": "9404 m2 at (1422,-260) m in the map data"
+   },
+   "routes": {
+    "value": "OCP1 05:00-22:30 about every 22 min, 7-12 km; OCP2 05:20-21:50 every 20-30 min, 6 km, both free; E01 My Dinh 05:00-21:00; E02 Hao Nam 05:00-22:10",
+    "label": "published",
+    "source": "https://maps.vinbus.vn/hn",
+    "also": "https://karahomes.vn/tin-tuc/lich-trinh-xe-bus-vinhomes-ocean-park-1-ket-noi-thuan-tien-voi-noi-do-va-cac-kdt-vinhomes"
+   },
+   "vehicle": {
+    "value": "EB 8 (US export sheet): 8.99 x 2.47 x 3.25 m, 60 passengers; 281 kWh, 260 km",
+    "label": "published",
+    "source": "https://vinfastauto.us/ebus/our-ebuses",
+    "note": "the Hanoi bus may differ slightly",
+    "also": "https://vinbus.vn/en/gioi-thieu/ebus"
+   },
+   "livery": {
+    "value": null,
+    "label": "unknown",
+    "source": null,
+    "note": "see Commons Category:VinBus"
+   }
+  },
+  "green_sm": {
+   "name": {
+    "value": "Xanh SM now trades as Green SM; taxis in cyan",
+    "label": "published",
+    "source": "https://autobikes.vn/khai-truong-hang-taxi-dien-dau-tien-tai-viet-nam-16981.html"
+   },
+   "cars": {
+    "value": "VF 5, VF 6 (standard), VF e34, Nerio Green (premium), also Limo Green, Minio Green, some VF 8",
+    "label": "published",
+    "source": "https://www.xanhsm.com/bang-gia-xe-taxi-ha-noi"
+   },
+   "share": {
+    "value": "used most often for ride-hailed cars by 42% in Q2 2026 (survey)",
+    "label": "published",
+    "source": "https://tech.zingnews.vn/hang-taxi-o-viet-nam-chay-dua-dien-hoa-de-sinh-ton-post1700863.html",
+    "note": "not Hanoi only"
+   },
+   "bikes": {
+    "value": null,
+    "label": "unknown",
+    "source": null,
+    "note": "electric bikes exist; no numbers found"
+   }
+  },
+  "driving": {
+   "side": {
+    "value": "right",
+    "label": "reference only",
+    "source": null,
+    "note": "general knowledge"
+   },
+   "motorbike_headway_s": {
+    "value": 1.16,
+    "label": "published",
+    "source": "https://www.jstage.jst.go.jp/article/easts/6/0/6_0_1496/_pdf",
+    "note": "mean at four Hanoi sites, 2005; speeds normally distributed; bikes about 10 km/h faster where they have their own lane"
+   },
+   "behaviour": {
+    "value": "motorbikes ride faster on average and more steadily than cars (six Hanoi arterials, about 158,000 bikes); space to the side grows with speed; pairs ride closer",
+    "label": "published",
+    "source": "https://doi.org/10.3390/vehicles8080185",
+    "also": "https://easts.info/on-line/journal_06/186.pdf"
+   },
+   "mean_speed_kmh": {
+    "value": null,
+    "label": "unknown",
+    "source": null,
+    "note": "tables exist in the paper above, not read"
+   },
+   "in_estate": {
+    "value": null,
+    "label": "unknown",
+    "source": null,
+    "note": "limits 30-50 are posted; real speeds unknown"
+   }
+  }
+ },
+ "locale": {
+  "currency": {
+   "value": "Vietnamese dong, VND, symbol ₫",
+   "label": "reference only",
+   "source": null,
+   "note": "general knowledge"
+  },
+  "language": {
+   "value": "Vietnamese (vi-VN)",
+   "label": "reference only",
+   "source": null,
+   "note": "general knowledge"
+  },
+  "plates": {
+   "car_mm": {
+    "value": [
+     [
+      520,
+      110
+     ],
+     [
+      330,
+      165
+     ]
+    ],
+    "label": "published",
+    "source": "https://luatvietnam.vn/giao-thong/thong-tu-79-2024-tt-bca-cap-thu-hoi-chung-nhan-dang-ky-xe-bien-so-xe-co-gioi-xe-may-chuyen-dung-377888-d1.html",
+    "note": "every car carries two plates"
+   },
+   "motorbike_mm": {
+    "value": [
+     190,
+     140
+    ],
+    "label": "published",
+    "source": "https://luatvietnam.vn/giao-thong/thong-tu-79-2024-tt-bca-cap-thu-hoi-chung-nhan-dang-ky-xe-bien-so-xe-co-gioi-xe-may-chuyen-dung-377888-d1.html",
+    "note": "rear only"
+   },
+   "colours": {
+    "value": "private: black on white; commercial transport incl. taxis: black on yellow",
+    "label": "published",
+    "source": "https://thuvienphapluat.vn/chinh-sach-phap-luat-moi/vn/ho-tro-phap-luat/tu-van-phap-luat/81632/phan-loai-bien-so-xe-2025"
+   },
+   "format": {
+    "value": "two-digit province code, series letter, five digits, e.g. pattern NNA-NNN.NN; Hanoi codes 29-33 and 40",
+    "label": "reference only",
+    "source": "https://vi.wikipedia.org/wiki/Bi%E1%BB%83n_xe_c%C6%A1_gi%E1%BB%9Bi_Vi%E1%BB%87t_Nam",
+    "note": "from general knowledge, the search did not confirm it. Use made-up numbers only"
+   }
+  },
+  "administration": {
+   "value": "since 1 July 2025 the area belongs to Gia Lam commune (part Bat Trang), City of Hanoi",
+   "label": "published",
+   "source": "https://canhovinhomes.info/giai-dap-thac-mac-vi-tri-vinhomes-ocean-park-thuoc-phuong-xa-nao/",
+   "source_match": "probable"
+  }
+ }
+}

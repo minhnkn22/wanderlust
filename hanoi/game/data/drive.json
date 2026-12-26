@@ -1,0 +1,218 @@
+{
+ "about": "The showcase drive from behind the VF 7, view by view. `sh tools/try.sh numbers` measures them, `sh tools/try.sh pictures` draws them",
+ "views": [
+  {
+   "car": [
+    -450,
+    48.1
+   ],
+   "way": [
+    0.855,
+    0.519
+   ],
+   "hour": 10.0,
+   "seat": "behind",
+   "fov": 60,
+   "id": "drive-start",
+   "says": "Sapphire, the start"
+  },
+  {
+   "car": [
+    -366.76,
+    342.15
+   ],
+   "way": [
+    -0.529,
+    0.849
+   ],
+   "hour": 10,
+   "seat": "behind",
+   "fov": 60,
+   "id": "drive-avenue",
+   "says": "avenue"
+  },
+  {
+   "car": [
+    -366.76,
+    342.15
+   ],
+   "way": [
+    -0.529,
+    0.849
+   ],
+   "hour": 19.2,
+   "seat": "behind",
+   "fov": 60,
+   "id": "drive-avenue-n",
+   "says": "avenue, night"
+  },
+  {
+   "car": [
+    -540,
+    616
+   ],
+   "way": [
+    -0.516,
+    0.857
+   ],
+   "hour": 10,
+   "seat": "behind",
+   "fov": 60,
+   "id": "drive-techno",
+   "says": "TechnoPark"
+  },
+  {
+   "car": [
+    -540,
+    616
+   ],
+   "way": [
+    -0.516,
+    0.857
+   ],
+   "hour": 19.4,
+   "seat": "behind",
+   "fov": 60,
+   "id": "drive-techno-n",
+   "says": "TechnoPark, night"
+  },
+  {
+   "car": [
+    -149.23,
+    381.38
+   ],
+   "way": [
+    0.852,
+    0.524
+   ],
+   "hour": 10,
+   "seat": "behind",
+   "fov": 60,
+   "id": "drive-sanho",
+   "says": "San Hô"
+  },
+  {
+   "car": [
+    -149.23,
+    381.38
+   ],
+   "way": [
+    0.852,
+    0.524
+   ],
+   "hour": 19.2,
+   "seat": "behind",
+   "fov": 60,
+   "id": "drive-sanho-n",
+   "says": "San Hô, night"
+  },
+  {
+   "car": [
+    752,
+    256
+   ],
+   "way": [
+    1,
+    -0.002
+   ],
+   "hour": 10,
+   "seat": "behind",
+   "fov": 60,
+   "id": "drive-haiau",
+   "says": "Hải Âu 2"
+  },
+  {
+   "car": [
+    752,
+    256
+   ],
+   "way": [
+    1,
+    -0.002
+   ],
+   "hour": 19.2,
+   "seat": "behind",
+   "fov": 60,
+   "id": "drive-haiau-n",
+   "says": "Hải Âu 2, night"
+  },
+  {
+   "car": [
+    1205.57,
+    118.04
+   ],
+   "way": [
+    -0.782,
+    -0.624
+   ],
+   "hour": 10,
+   "seat": "behind",
+   "fov": 60,
+   "id": "drive-mall",
+   "says": "mall"
+  },
+  {
+   "car": [
+    1205.57,
+    118.04
+   ],
+   "way": [
+    -0.782,
+    -0.624
+   ],
+   "hour": 19.2,
+   "seat": "behind",
+   "fov": 60,
+   "id": "drive-mall-n",
+   "says": "mall, night"
+  },
+  {
+   "id": "drive-lagoon",
+   "says": "salt lagoon",
+   "hour": 16.0,
+   "car": [
+    820.5,
+    193.0
+   ],
+   "way": [
+    0.0,
+    -1.0
+   ],
+   "at": [
+    817.6,
+    3.8,
+    203.0
+   ],
+   "look": [
+    821.2,
+    0.6,
+    180.0
+   ],
+   "fov": 42
+  },
+  {
+   "id": "drive-lagoon-evening",
+   "says": "salt lagoon, last light",
+   "hour": 17.68,
+   "car": [
+    820.5,
+    193.0
+   ],
+   "way": [
+    0.0,
+    -1.0
+   ],
+   "at": [
+    817.6,
+    3.8,
+    203.0
+   ],
+   "look": [
+    821.2,
+    0.6,
+    180.0
+   ],
+   "fov": 42
+  }
+ ]
+}

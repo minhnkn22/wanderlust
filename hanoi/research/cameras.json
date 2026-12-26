@@ -1,0 +1,533 @@
+{
+ "about": "Where each photograph of Ocean Park was taken, solved by Atum World's tools/fronts/read.py against the outlines of the map. at: x east, y up, z south in metres from the middle of the map (game/data/place.json). yaw by the compass, pitch up, roll right, in degrees, focal in pixels of `size`. miss_px: how far each mark lies from its place. No picture is in this repository.",
+ "cameras": [
+  {
+   "id": "masteri-drone",
+   "title": "masterisehomes.com DJI_0095, drone, about 2022",
+   "page": "https://masterisehomes.com/masteri-waterfront/?lang=en",
+   "address": "https://masterisehomes.com/masteri-waterfront/wp-content/uploads/2023/08/DJI_0095-scaled.jpg",
+   "author": "not named there",
+   "licence": "all rights reserved: measured only, no picture is kept here",
+   "used_for": "towers, villas, avenue trees, lake, Zenpark from afar",
+   "camera": {
+    "at": [
+     -264.84,
+     268.58,
+     633.47
+    ],
+    "yaw": 9.45,
+    "pitch": -19.29,
+    "roll": -1.01,
+    "focal": 1894.4,
+    "size": [
+     2560,
+     1438
+    ],
+    "bend": 0
+   },
+   "found": {
+    "hM": 94.51,
+    "hS": 87.05
+   },
+   "miss_px": [
+    2.6,
+    1.3,
+    4.4,
+    1.6,
+    9.7,
+    1.5,
+    3.9,
+    5.8,
+    2.7
+   ],
+   "walls": [
+    {
+     "name": "s212-se",
+     "centimetres_a_pixel": [
+      19.9,
+      22.3
+     ],
+     "storey": 3.272,
+     "sure": 0.83
+    },
+    {
+     "name": "s212-sw",
+     "centimetres_a_pixel": [
+      24.5,
+      21.5
+     ],
+     "storey": 3.378,
+     "sure": 0.56
+    },
+    {
+     "name": "m3-se",
+     "centimetres_a_pixel": [
+      32.3,
+      27.2
+     ],
+     "storey": 3.51,
+     "sure": 0.71
+    },
+    {
+     "name": "m3-sw",
+     "centimetres_a_pixel": [
+      28.6,
+      26.3
+     ],
+     "storey": 3.55,
+     "sure": 0.88
+    }
+   ]
+  },
+  {
+   "id": "techno-night-drone",
+   "title": "lightaz.com TechnoPark, drone, night",
+   "page": "https://lightaz.com/led-project-details/technopark-tower?p=3413",
+   "address": "https://lazmediafiles.s3.us-east-2.amazonaws.com/images/project-gallery/Traxon-Technologies-TechnoPark-Tower_01.jpg",
+   "author": "not named there",
+   "licence": "all rights reserved: measured only, no picture is kept here",
+   "used_for": "height, storeys and light points of TechnoPark, light strips of Sapphire",
+   "camera": {
+    "at": [
+     -988.77,
+     105.87,
+     775.63
+    ],
+    "yaw": 66.35,
+    "pitch": -2.2,
+    "roll": -0.1,
+    "focal": 660.1,
+    "size": [
+     910,
+     511
+    ],
+    "bend": 0
+   },
+   "found": {
+    "w": 151.38,
+    "e": 181.55
+   },
+   "miss_px": [
+    3.3,
+    1.4,
+    3.2,
+    1.2,
+    0.9,
+    3.0,
+    0.3,
+    1.6,
+    3.0,
+    0.4
+   ],
+   "walls": [
+    {
+     "name": "e-s",
+     "centimetres_a_pixel": [
+      80.0,
+      60.7
+     ],
+     "storey": 3.766,
+     "sure": -0.02
+    },
+    {
+     "name": "e-w",
+     "centimetres_a_pixel": [
+      98.6,
+      60.9
+     ],
+     "storey": 3.758,
+     "sure": -0.08
+    },
+    {
+     "name": "w-w",
+     "centimetres_a_pixel": [
+      119.9,
+      59.7
+     ],
+     "storey": 3.818,
+     "sure": 0.51
+    },
+    {
+     "name": "w-s",
+     "centimetres_a_pixel": [
+      69.0,
+      59.4
+     ],
+     "storey": 3.788,
+     "sure": 0.62
+    }
+   ]
+  },
+  {
+   "id": "lake-night",
+   "title": "lightaz.com, TechnoPark from across the lake, night",
+   "page": "https://lightaz.com/led-project-details/technopark-tower?p=3413",
+   "address": "https://lazmediafiles.s3.us-east-2.amazonaws.com/images/project-gallery/Traxon-Technologies-TechnoPark-Tower_03.jpg",
+   "author": "not named there",
+   "licence": "all rights reserved: measured only, no picture is kept here",
+   "used_for": "check of TechnoPark from the lake, night",
+   "camera": {
+    "at": [
+     -759.2,
+     1.66,
+     639.68
+    ],
+    "yaw": 70.74,
+    "pitch": 13.07,
+    "roll": 1.2,
+    "focal": 340.5,
+    "size": [
+     910,
+     607
+    ],
+    "bend": 0
+   },
+   "found": {
+    "d": 154.44,
+    "e": 176.94,
+    "f": 148.45
+   },
+   "miss_px": [
+    2.4,
+    4.9,
+    13.2,
+    1.7,
+    5.9,
+    2.4,
+    5.6
+   ],
+   "walls": [
+    {
+     "name": "w-s",
+     "centimetres_a_pixel": [
+      49.5,
+      47.7
+     ],
+     "storey": 4.174,
+     "sure": -0.08
+    }
+   ]
+  },
+  {
+   "id": "techno-street",
+   "title": "lightaz.com, TechnoPark from the avenue, night",
+   "page": "https://lightaz.com/led-project-details/technopark-tower?p=3413",
+   "address": "https://lazmediafiles.s3.us-east-2.amazonaws.com/images/project-gallery/Traxon-Technologies-TechnoPark-Tower_05.jpg",
+   "author": "not named there",
+   "licence": "all rights reserved: measured only, no picture is kept here",
+   "used_for": "storey of Sapphire S2.18, foot of TechnoPark, night",
+   "camera": {
+    "at": [
+     -527.55,
+     1.48,
+     667.99
+    ],
+    "yaw": 317.79,
+    "pitch": 33.05,
+    "roll": 0.16,
+    "focal": 364.6,
+    "size": [
+     910,
+     607
+    ],
+    "bend": 0
+   },
+   "found": {
+    "s": 90.95
+   },
+   "miss_px": [
+    1.8,
+    8.4,
+    20.2,
+    7.6,
+    8.4,
+    1.8
+   ],
+   "walls": [
+    {
+     "name": "s218",
+     "centimetres_a_pixel": [
+      45.8,
+      31.8
+     ],
+     "storey": 3.368,
+     "sure": 0.78
+    }
+   ]
+  },
+  {
+   "id": "shops-mall",
+   "title": "Newone - first blue VinFast VF 9 Plus 6 seats 03.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Newone_-_first_blue_VinFast_VF_9_Plus_6_seats_03.jpg",
+   "author": "Newone",
+   "licence": "CC by-sa/4.0",
+   "taken": "27 March 2023, 11:49:09",
+   "used_for": "shophouses, fan palms, slabs",
+   "camera": {
+    "at": [
+     1214.84,
+     1.4,
+     90.95
+    ],
+    "yaw": 254.93,
+    "pitch": -4.49,
+    "roll": 1.01,
+    "focal": 1829.2,
+    "size": [
+     1920,
+     1080
+    ],
+    "bend": 0.169
+   },
+   "found": {
+    "belt": 9.42,
+    "can": 5.09,
+    "cor": 15.95,
+    "a": 58.59,
+    "b": 42.66,
+    "c": 29.66,
+    "d": 58.77,
+    "e": 41.13,
+    "f": 9.25
+   },
+   "miss_px": [
+    6.4,
+    5.0,
+    1.4,
+    1.2,
+    1.8,
+    0.1,
+    1.7,
+    2.0,
+    0.8
+   ],
+   "walls": [
+    {
+     "name": "front",
+     "centimetres_a_pixel": [
+      4.5,
+      3.5
+     ],
+     "storey": 2.889,
+     "sure": 0.07
+    }
+   ]
+  },
+  {
+   "id": "mall-street",
+   "title": "Newone - first blue VinFast VF 9 Plus 6 seats 02.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Newone_-_first_blue_VinFast_VF_9_Plus_6_seats_02.jpg",
+   "author": "Newone",
+   "licence": "CC by-sa/4.0",
+   "taken": "27 March 2023, 11:49:09",
+   "used_for": "the mall: folded panels, glass foot, yellow fins, how its wall falls back",
+   "camera": {
+    "at": [
+     1213.4,
+     1.38,
+     86.1
+    ],
+    "yaw": 291.15,
+    "pitch": -4.34,
+    "roll": 4.33,
+    "focal": 1825.2,
+    "size": [
+     1920,
+     1080
+    ],
+    "bend": 0.12
+   },
+   "found": {
+    "band": 8.3,
+    "fins_apart": 1.85
+   },
+   "miss_px": [
+    2,
+    1,
+    1,
+    4,
+    8,
+    2,
+    6,
+    4
+   ],
+   "walls": [],
+   "how": "Turned by eight far points that it shares with seats 04, from the same place within two metres"
+  },
+  {
+   "id": "mall-street-04",
+   "title": "Newone - first blue VinFast VF 9 Plus 6 seats 04.jpg",
+   "author": "Newone",
+   "licence": "CC by-sa/4.0",
+   "taken": "27 March 2023, 11:48",
+   "used_for": "where the mall stands",
+   "camera": {
+    "at": [
+     1213.4,
+     1.38,
+     86.1
+    ],
+    "yaw": 279.74,
+    "pitch": -5.46,
+    "roll": -0.4,
+    "focal": 1825.2,
+    "size": [
+     1920,
+     1080
+    ],
+    "bend": 0.12
+   },
+   "found": {},
+   "miss_px": [
+    0.7,
+    1.7,
+    1.2,
+    0.1,
+    1.0,
+    0.7,
+    1.2,
+    0.6,
+    0.4,
+    0.9,
+    0.7
+   ],
+   "walls": []
+  },
+  {
+   "id": "vinuni-drone",
+   "title": "masterisehomes.com, drone over VinUni",
+   "page": "https://masterisehomes.com/masteri-waterfront/?lang=en",
+   "address": "https://masterisehomes.com/masteri-waterfront/wp-content/uploads/2023/09/vnp_vin_uni_2.jpeg",
+   "author": "not named there",
+   "licence": "all rights reserved: measured only, no picture is kept here",
+   "used_for": "building D, hall H",
+   "camera": {
+    "at": [
+     -463.61,
+     114.84,
+     404.31
+    ],
+    "yaw": 146.35,
+    "pitch": -16.53,
+    "roll": -1.94,
+    "focal": 1890.7,
+    "size": [
+     2048,
+     1364
+    ],
+    "bend": 0
+   },
+   "found": {
+    "h": 20.75,
+    "d": 21.36,
+    "m": 105.59
+   },
+   "miss_px": [
+    1.0,
+    5.8,
+    3.3,
+    23.5,
+    32.7,
+    3.4
+   ],
+   "walls": [
+    {
+     "name": "d",
+     "centimetres_a_pixel": [
+      13.7,
+      11.9
+     ],
+     "storey": 5.599,
+     "sure": 0.26
+    },
+    {
+     "name": "c",
+     "centimetres_a_pixel": [
+      12.8,
+      12.4
+     ],
+     "storey": 3.5,
+     "sure": 0.26
+    },
+    {
+     "name": "h",
+     "centimetres_a_pixel": [
+      8.4,
+      10.4
+     ],
+     "storey": 4.35,
+     "sure": 0.54
+    }
+   ]
+  },
+  {
+   "id": "vinuni-front",
+   "title": "VinUni facility booklet, page 6",
+   "page": "https://vinuni.edu.vn/wp-content/uploads/2020/07/VinUnis-Facility.pdf",
+   "address": null,
+   "author": "not named there",
+   "licence": "all rights reserved: measured only, no picture is kept here",
+   "used_for": "tower of VinUni",
+   "camera": {
+    "at": [
+     -381.95,
+     1.65,
+     735.43
+    ],
+    "yaw": 35.46,
+    "pitch": 18.76,
+    "roll": -0.34,
+    "focal": 538.5,
+    "size": [
+     681,
+     559
+    ],
+    "bend": 0
+   },
+   "found": {
+    "b": 22.5
+   },
+   "miss_px": [
+    1.1,
+    1.3,
+    1.3,
+    1.0
+   ],
+   "walls": [
+    {
+     "name": "i",
+     "centimetres_a_pixel": [
+      19.9,
+      19.8
+     ],
+     "storey": 3.973,
+     "sure": 0.05
+    }
+   ]
+  },
+  {
+   "id": "depot",
+   "title": "Newone - VinBus Depot VOP.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Newone_-_VinBus_Depot_VOP.jpg",
+   "author": "Newone",
+   "licence": "CC by-sa/4.0",
+   "taken": "11 April 2021, 12:47:52",
+   "used_for": "car park, gabled villas, mangoes, lamps, kerbs",
+   "camera": {
+    "at": [
+     1048.49,
+     1.6,
+     400.09
+    ],
+    "yaw": 283.62,
+    "projection": "cylinder",
+    "degrees_a_pixel": 0.09,
+    "size": [
+     1920,
+     617
+    ]
+   },
+   "miss": "bearings of eight marks within 2 degrees"
+  }
+ ]
+}

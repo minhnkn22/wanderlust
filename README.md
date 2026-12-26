@@ -497,7 +497,7 @@ python3 art/driver.py
 npm run dev
 ```
 
-The browser game does not look into `places/` or `godot/`, which are Godot projects with pages of their own. `vite.config.js` keeps them out.
+The browser game does not look into `places/`, `hanoi/` or `godot/`, which are Godot projects with pages of their own. `vite.config.js` keeps them out.
 
 Run `npm run build` for a static site in dist and a self-contained dist/Wanderlust.html. Use this command for releases. It stages the game and keeps one distinct offline rollback at `dist/Wanderlust-previous.html` after the first update. A bare Vite build skips retention. Open the rollback file separately to play the previous version. It contains no player save data. The build removes obsolete hashed JS and CSS entry files after checking HTML references. Reports and source packs have their own lifetimes. The latter embeds textures, fonts and map data. DATA.md covers asset licenses, map sources and optional data refresh.
 

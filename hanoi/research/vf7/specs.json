@@ -1,0 +1,919 @@
+{
+ "_about": {
+  "car": "VinFast VF 7 Plus, Vietnam, left-hand drive, first generation (on sale since Nov 2023)",
+  "read_on": "2026-12-23",
+  "how_read": "Every figure was read from web-search extracts of the page named, because direct page fetching was blocked. Nobody has opened the page itself. Open the brochure and check the row before a figure is used as a hard constraint.",
+  "status_key": {
+   "published": "VinFast itself, for Vietnam unless the source line says otherwise",
+   "third-party": "a tester, dealer or database, not VinFast",
+   "conflicting": "sources disagree; value is the best choice and why is stated",
+   "derived": "arithmetic from published figures",
+   "unknown": "searched for, not found"
+  },
+  "trims_vietnam": "2022-23 names: S/Base (now Eco) and Plus. Until spring 2026 or 2025 the Plus was AWD only; VnExpress says a one-motor Plus joined from 15 April (year not visible in the extract) with AWD sold from stock. Vietnam notices list Plus FWD/AWD each with steel or glass roof. Choose one: this file assumes Plus AWD, glass roof, HUD."
+ },
+ "exterior": {
+  "length": {
+   "value": 4545,
+   "unit": "mm",
+   "status": "published",
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://static-cms-prod.vinfastauto.com/statics/shared/10042026-Brochur-%20VF-7.pdf",
+     "market_trim": "Vietnam, all trims",
+     "value": 4545
+    },
+    {
+     "url": "https://vinfastauto.com/vn_vi/kich-thuoc-vf-7",
+     "market_trim": "Vietnam, both trims",
+     "value": 4545
+    },
+    {
+     "url": "https://static-cms-prod.vinfastauto.us/cms-vinfast-us/Specs/VF-7-Spec.pdf",
+     "market_trim": "US",
+     "value": 4545
+    },
+    {
+     "url": "https://vinfastauto.in/en/vf7",
+     "market_trim": "India",
+     "value": 4550
+    },
+    {
+     "url": "https://www.autocarindia.com/car-reviews/vinfast-vf7-road-test-review-440434",
+     "market_trim": "India AWD",
+     "value": 4550
+    }
+   ],
+   "note": "India's 4550 is probably rounding or an India-only plate/bumper difference (inferred). Use 4545."
+  },
+  "width_without_mirrors": {
+   "value": 1890,
+   "unit": "mm",
+   "status": "published",
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://static-cms-prod.vinfastauto.com/statics/shared/10042026-Brochur-%20VF-7.pdf",
+     "market_trim": "Vietnam, all trims",
+     "value": 1890
+    },
+    {
+     "url": "https://static-cms-prod.vinfastauto.us/cms-vinfast-us/Specs/VF-7-Spec.pdf",
+     "market_trim": "US",
+     "value": 1890
+    },
+    {
+     "url": "https://vinfastauto.in/en/vf7",
+     "market_trim": "India",
+     "value": 1893
+    },
+    {
+     "url": "https://greencarscompare.com/global/car/vinfast-vf-7-plus/specs/",
+     "market_trim": "Plus, says without mirrors",
+     "value": 1890
+    }
+   ]
+  },
+  "width_with_mirrors": {
+   "value": 2167,
+   "unit": "mm",
+   "status": "third-party",
+   "confidence": "medium-low",
+   "sources": [
+    {
+     "url": "https://greencarscompare.com/global/car/vinfast-vf-7-plus/specs/",
+     "market_trim": "Plus, global; also shown as 85.3 in on its US page",
+     "value": 2167
+    }
+   ],
+   "note": "One database only. An Autocar India table calls 1893 'including mirrors'; that cannot be right, it is the body. Good as an independent check of the mirrors, not as a constraint."
+  },
+  "height": {
+   "value": 1635.75,
+   "unit": "mm",
+   "status": "conflicting",
+   "confidence": "medium",
+   "sources": [
+    {
+     "url": "https://static-cms-prod.vinfastauto.com/statics/shared/10042026-Brochur-%20VF-7.pdf",
+     "market_trim": "Vietnam, all trims",
+     "value": 1635.75
+    },
+    {
+     "url": "https://vinfastauto.com/vn_vi/kich-thuoc-vf-7",
+     "market_trim": "Vietnam",
+     "value": 1635.75
+    },
+    {
+     "url": "https://static-cms-prod.vinfastauto.us/cms-vinfast-us/Specs/VF-7-Spec.pdf",
+     "market_trim": "US",
+     "value": 1635.75
+    },
+    {
+     "url": "https://autocatalogarchive.com/wp-content/uploads/2025/05/VinFast-VF7-2025-PH.pdf",
+     "market_trim": "Philippines, both trims",
+     "value": 1635.75
+    },
+    {
+     "url": "https://vinfastauto.in/en/vf7",
+     "market_trim": "India, 19 in wheels",
+     "value": 1596
+    },
+    {
+     "url": "https://www.autocarindia.com/car-reviews/vinfast-vf7-road-test-review-440434",
+     "market_trim": "India AWD road test",
+     "value": 1596
+    }
+   ],
+   "note": "Vietnam Plus is 1635.75. But BOTH come from VinFast and differ by 40 mm with the same 190 mm clearance and the same tyre diameter within 1 mm (see derived). One reading: 1635.75 is to the top of the shark-fin aerial and 1596 to the roof skin. NOT confirmed. Do not fix the roof skin to either; solve it from photographs scaled on wheelbase and length, then see which number the roof and the fin match."
+  },
+  "wheelbase": {
+   "value": 2840,
+   "unit": "mm",
+   "status": "published",
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://static-cms-prod.vinfastauto.com/statics/shared/10042026-Brochur-%20VF-7.pdf",
+     "market_trim": "Vietnam",
+     "value": 2840
+    },
+    {
+     "url": "https://static-cms-prod.vinfastauto.us/cms-vinfast-us/Specs/VF-7-Spec.pdf",
+     "market_trim": "US",
+     "value": 2840
+    },
+    {
+     "url": "https://vinfastauto.in/en/vf7",
+     "market_trim": "India",
+     "value": 2840
+    }
+   ],
+   "note": "Best scale constraint. vinfastmiennam.vn's 2480 is a typing slip."
+  },
+  "ground_clearance": {
+   "value": 190,
+   "unit": "mm",
+   "status": "published",
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://static-cms-prod.vinfastauto.com/statics/shared/10042026-Brochur-%20VF-7.pdf",
+     "market_trim": "Vietnam, all trims",
+     "value": 190
+    },
+    {
+     "url": "https://vinfastauto.in/en/vf7",
+     "market_trim": "India, no load",
+     "value": 190
+    },
+    {
+     "url": "https://evkx.net/models/vinfast/vf7/vf7_plus/specifications/",
+     "market_trim": "database",
+     "value": 185
+    }
+   ]
+  },
+  "front_track": {
+   "value": 1604,
+   "unit": "mm",
+   "status": "third-party",
+   "confidence": "medium",
+   "sources": [
+    {
+     "url": "https://www.autocarindia.com/car-reviews/vinfast-vf7-road-test-review-440434",
+     "market_trim": "India AWD, 19 in x 7.5J",
+     "value": 1604
+    }
+   ],
+   "note": "Not in any VinFast page found. The Plus has 8J x 20; its offset is unknown so the track may differ by several mm."
+  },
+  "rear_track": {
+   "value": 1604,
+   "unit": "mm",
+   "status": "third-party",
+   "confidence": "medium",
+   "sources": [
+    {
+     "url": "https://www.autocarindia.com/car-reviews/vinfast-vf7-road-test-review-440434",
+     "market_trim": "India AWD, 19 in x 7.5J",
+     "value": 1604
+    }
+   ]
+  },
+  "overhang_front_plus_rear": {
+   "value": 1705,
+   "unit": "mm",
+   "status": "derived",
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://static-cms-prod.vinfastauto.com/statics/shared/10042026-Brochur-%20VF-7.pdf",
+     "market_trim": "length minus wheelbase"
+    }
+   ]
+  },
+  "overhang_front": {
+   "value": null,
+   "unit": "mm",
+   "status": "unknown",
+   "confidence": "none",
+   "sources": []
+  },
+  "overhang_rear": {
+   "value": null,
+   "unit": "mm",
+   "status": "unknown",
+   "confidence": "none",
+   "sources": []
+  },
+  "approach_angle": {
+   "value": null,
+   "unit": "deg",
+   "status": "unknown",
+   "confidence": "none",
+   "sources": [
+    {
+     "url": "https://www.carwale.com/compare-cars/volvo-xc60-vs-vinfast-vf-7/",
+     "market_trim": "23.1 and 25.5 deg appear in a table beside a Volvo XC60; which car they belong to is unclear"
+    }
+   ],
+   "note": "Do not use."
+  },
+  "turning_circle": {
+   "value": 11.2,
+   "unit": "m diameter",
+   "status": "third-party",
+   "confidence": "medium",
+   "sources": [
+    {
+     "url": "https://www.autocarindia.com/car-reviews/vinfast-vf7-road-test-review-440434",
+     "market_trim": "India AWD",
+     "value": 11.2
+    }
+   ],
+   "note": "Another search extract gave a 5.65 m radius (11.3 m), page not identified."
+  },
+  "drag_coefficient": {
+   "value": null,
+   "unit": "Cd",
+   "status": "unknown",
+   "confidence": "none",
+   "sources": [
+    {
+     "url": "https://www.ultimatespecs.com/car-specs/VinFast/134582/VinFast-VF-7-Eco-FWD.html",
+     "market_trim": "field is blank"
+    }
+   ]
+  },
+  "boot_litres": {
+   "value": 537,
+   "unit": "L",
+   "status": "conflicting",
+   "confidence": "medium",
+   "sources": [
+    {
+     "url": "https://vinfastauto.in/en/vf7",
+     "market_trim": "India",
+     "value": 537
+    },
+    {
+     "url": "https://www.autocarindia.com/car-reviews/vinfast-vf7-road-test-review-440434",
+     "market_trim": "India, to the roof",
+     "value": 537
+    },
+    {
+     "url": "https://static-cms-prod.vinfastauto.com/statics/shared/10042026-Brochur-%20VF-7.pdf",
+     "market_trim": "Vietnam, 'up to', seats folded assumed",
+     "value": 1576
+    },
+    {
+     "url": "https://tanthuanvinfast.com.vn/san-pham/ev-vinfast-vf-7-plus/",
+     "market_trim": "Vietnam dealer: 403, 1275 folded",
+     "value": 403
+    }
+   ],
+   "note": "No front boot (Autocar India, greencarscompare; The Car Guide's text disagrees)."
+  },
+  "charge_flap": {
+   "value": "left front wing",
+   "unit": null,
+   "status": "conflicting",
+   "confidence": "medium",
+   "sources": [
+    {
+     "url": "https://www.cardekho.com/vinfast/vf7",
+     "market_trim": "India: left front fender"
+    },
+    {
+     "url": "https://vinfast.vn/vf-7-huong-dan-su-dung-cong-sac-vinfast-vf-7-mo-dong-va-kiem-tra-trang-thai-sac/",
+     "market_trim": "VinFast: emergency release cable is under the bonnet on the left, which fits a front-left flap"
+    },
+    {
+     "url": "https://evkx.net/models/vinfast/vf7/vf7_plus/",
+     "market_trim": "database: left rear"
+    },
+    {
+     "url": "https://evpick.ai/cars/vinfast/vf-7",
+     "market_trim": "database: rear right"
+    }
+   ],
+   "note": "Settle from a photograph of the left side."
+  }
+ },
+ "wheels": {
+  "tyre_plus": {
+   "value": "245/45 R20",
+   "unit": null,
+   "status": "published",
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://vinfast.vn/vf-7-kiem-tra-va-duy-tri-ap-suat-lop-de-dam-bao-an-toan-van-hanh/",
+     "market_trim": "Vietnam Plus"
+    },
+    {
+     "url": "https://www.wheel-size.com/size/vinfast/vf7/2024-now/",
+     "market_trim": "Plus original size"
+    },
+    {
+     "url": "https://www.guideautoweb.com/en/makes/vinfast/vf-7/2026/specifications/plus/",
+     "market_trim": "Canada Plus, front and rear"
+    }
+   ],
+   "note": "Ignore 265/40, 255/35 and 235/45 in news and shop pages. Pirelli P Zero is named by Vietnamese news as the fitted tyre (third-party)."
+  },
+  "rim_plus": {
+   "value": "8J x 20 aluminium",
+   "unit": null,
+   "status": "published",
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://vinfast.vn/vf-7-kiem-tra-va-duy-tri-ap-suat-lop-de-dam-bao-an-toan-van-hanh/",
+     "market_trim": "Vietnam Plus"
+    }
+   ]
+  },
+  "tyre_eco": {
+   "value": "245/50 R19 on 7.5J x 19",
+   "unit": null,
+   "status": "published",
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://vinfast.vn/vf-7-kiem-tra-va-duy-tri-ap-suat-lop-de-dam-bao-an-toan-van-hanh/",
+     "market_trim": "Vietnam Eco"
+    },
+    {
+     "url": "https://www.autocarindia.com/car-reviews/vinfast-vf7-road-test-review-440434",
+     "market_trim": "India AWD 245/50 R19"
+    }
+   ]
+  },
+  "tyre_diameter_plus": {
+   "value": 728.5,
+   "unit": "mm",
+   "status": "derived",
+   "confidence": "high",
+   "sources": [],
+   "note": "508 + 2 x 0.45 x 245. Eco/India 245/50 R19 is 727.6, so ride height is the same."
+  },
+  "pressure_plus": {
+   "value": 250,
+   "unit": "kPa",
+   "status": "published",
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://vinfast.vn/vf-7-kiem-tra-va-duy-tri-ap-suat-lop-de-dam-bao-an-toan-van-hanh/",
+     "market_trim": "Vietnam Plus, 36 psi, all four"
+    }
+   ]
+  },
+  "optional_21in": {
+   "value": "announced 2022-23, tyre 255/40 R21 per wheel-size.com",
+   "unit": null,
+   "status": "published",
+   "confidence": "low",
+   "sources": [
+    {
+     "url": "https://static-cms-prod.vinfastauto.us/cms-vinfast-us/Specs/VF-7-Spec.pdf",
+     "market_trim": "US Plus option 21 in"
+    }
+   ],
+   "note": "Not found in any Vietnam price list. Show cars may wear it."
+  },
+  "bolt_pattern": {
+   "value": "5x120",
+   "unit": null,
+   "status": "third-party",
+   "confidence": "low",
+   "sources": [
+    {
+     "url": "https://www.trailbuiltoffroad.com/store/wheels/2027-vinfast-vf7",
+     "market_trim": "US accessory shop"
+    }
+   ]
+  },
+  "offset": {
+   "value": null,
+   "unit": "mm",
+   "status": "unknown",
+   "confidence": "none",
+   "sources": [],
+   "note": "50/55 mm belongs to the VF 8 and 45 mm to the VF MPV 7."
+  },
+  "spokes": {
+   "value": "multi-spoke; count unknown",
+   "unit": null,
+   "status": "third-party",
+   "confidence": "low",
+   "sources": [
+    {
+     "url": "https://baodanang.vn/danh-gia-chi-tiet-vinfast-vf-7-eco-va-plus-thiet-ke-pha-cach-cung-suc-manh-toi-349-ma-luc-3354680.html",
+     "market_trim": "Vietnam Plus: 'mam the thao 20 inch da chau'"
+    }
+   ]
+  }
+ },
+ "drive": {
+  "plus_awd": {
+   "power_kw": 260,
+   "power_hp": 349,
+   "torque_nm": 500,
+   "motors": 2,
+   "zero_to_100_s": 5.8,
+   "top_speed_kmh": "175 (held for 1 minute)",
+   "status": "published",
+   "sources": [
+    {
+     "url": "https://vinfastauto.com/vn_vi/thong-so-vf-7",
+     "market_trim": "Vietnam Plus"
+    },
+    {
+     "url": "https://static-cms-prod.vinfastauto.com/statics/shared/10042026-Brochur-%20VF-7.pdf",
+     "market_trim": "Vietnam Plus AWD, power and torque"
+    }
+   ],
+   "tested": [
+    {
+     "zero_to_100_s": 5.2,
+     "who": "Autodaily, via vinfast.vn"
+    },
+    {
+     "zero_to_100_s": 6.46,
+     "who": "four aboard, via vinfast.vn"
+    }
+   ]
+  },
+  "plus_fwd": {
+   "power_kw": 150,
+   "torque_nm": 310,
+   "motors": 1,
+   "status": "published",
+   "sources": [
+    {
+     "url": "https://static-cms-prod.vinfastauto.com/statics/shared/10042026-Brochur-%20VF-7.pdf",
+     "market_trim": "Vietnam Plus FWD, from about April"
+    }
+   ]
+  },
+  "eco": {
+   "power_kw": 130,
+   "torque_nm": 250,
+   "battery_kwh": 59.6,
+   "status": "published",
+   "sources": [
+    {
+     "url": "https://static-cms-prod.vinfastauto.com/statics/shared/10042026-Brochur-%20VF-7.pdf",
+     "market_trim": "Vietnam Eco"
+    }
+   ]
+  },
+  "battery_plus_kwh": {
+   "value": 75.3,
+   "unit": "kWh",
+   "status": "conflicting",
+   "confidence": "medium",
+   "sources": [
+    {
+     "url": "https://static-cms-prod.vinfastauto.us/cms-vinfast-us/Specs/VF-7-Spec.pdf",
+     "market_trim": "US usable",
+     "value": 75.3
+    },
+    {
+     "url": "https://static-cms-prod.vinfastauto.com/statics/shared/10042026-Brochur-%20VF-7.pdf",
+     "market_trim": "Vietnam Plus, usable",
+     "value": 70
+    }
+   ]
+  },
+  "modes": [
+   "Eco",
+   "Normal",
+   "Sport"
+  ],
+  "kerb_mass_plus_awd": {
+   "value": 2205,
+   "unit": "kg",
+   "status": "conflicting",
+   "confidence": "medium-high",
+   "sources": [
+    {
+     "url": "https://autocatalogarchive.com/wp-content/uploads/2025/05/VinFast-VF7-2025-PH.pdf",
+     "market_trim": "VinFast Philippines Plus AWD",
+     "value": 2205
+    },
+    {
+     "url": "https://www.guideautoweb.com/en/makes/vinfast/vf-7/2026/specifications/plus/",
+     "market_trim": "Canada Plus",
+     "value": 2205
+    },
+    {
+     "url": "https://www.autocarindia.com/car-reviews/vinfast-vf7-road-test-review-440434",
+     "market_trim": "India AWD road test",
+     "value": 2218
+    },
+    {
+     "url": "https://evkx.net/models/vinfast/vf7/vf7_plus/specifications/",
+     "market_trim": "database",
+     "value": 1940
+    }
+   ],
+   "note": "Vietnam's own figure not found; the Philippine car is the same trim built in Hai Phong (inferred)."
+  },
+  "kerb_mass_plus_fwd": {
+   "value": null,
+   "unit": "kg",
+   "status": "unknown",
+   "confidence": "none",
+   "sources": []
+  },
+  "kerb_mass_eco": {
+   "value": 2085,
+   "unit": "kg",
+   "status": "published",
+   "confidence": "medium",
+   "sources": [
+    {
+     "url": "https://autocatalogarchive.com/wp-content/uploads/2025/05/VinFast-VF7-2025-PH.pdf",
+     "market_trim": "VinFast Philippines Eco",
+     "value": 2085
+    }
+   ]
+  },
+  "steering": {
+   "value": "electric rack and pinion",
+   "unit": null,
+   "status": "third-party",
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://www.autocarindia.com/car-reviews/vinfast-vf7-road-test-review-440434",
+     "market_trim": "India"
+    }
+   ]
+  },
+  "steering_ratio": {
+   "value": null,
+   "unit": null,
+   "status": "unknown",
+   "confidence": "none",
+   "sources": []
+  },
+  "turns_lock_to_lock": {
+   "value": null,
+   "unit": null,
+   "status": "unknown",
+   "confidence": "none",
+   "sources": []
+  },
+  "suspension": {
+   "value": "MacPherson strut front, multi-link rear",
+   "unit": null,
+   "status": "published",
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://static-cms-prod.vinfastauto.com/statics/shared/10042026-Brochur-%20VF-7.pdf",
+     "market_trim": "Vietnam, front"
+    },
+    {
+     "url": "https://www.autocarindia.com/cars/vinfast/vf7/specifications",
+     "market_trim": "India, rear"
+    }
+   ]
+  }
+ },
+ "cabin": {
+  "seats": {
+   "value": 5,
+   "unit": null,
+   "status": "published",
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://static-cms-prod.vinfastauto.us/cms-vinfast-us/Specs/VF-7-Spec.pdf",
+     "market_trim": "US"
+    },
+    {
+     "url": "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-7",
+     "market_trim": "Vietnam; second row folds 60:40"
+    }
+   ]
+  },
+  "screen": {
+   "value": 12.9,
+   "unit": "inch",
+   "status": "conflicting",
+   "confidence": "high for Vietnam",
+   "sources": [
+    {
+     "url": "https://vinfastauto.com/vn_vi/thong-so-vf-7",
+     "market_trim": "Vietnam, Eco and Plus",
+     "value": 12.9
+    },
+    {
+     "url": "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-7",
+     "market_trim": "Vietnam",
+     "value": 12.9
+    },
+    {
+     "url": "https://www.otosaigon.com/threads/danh-gia-chi-tiet-vinfast-vf7-plus-thiet-ke-dep-manh-hon-350-ma-luc-nhung-co-dang-gia-tien-ty.10021428/",
+     "market_trim": "Vietnam Plus road test",
+     "value": 12.9
+    },
+    {
+     "url": "https://static-cms-prod.vinfastauto.us/cms-vinfast-us/Specs/VF-7-Spec.pdf",
+     "market_trim": "US Plus, announced",
+     "value": 15
+    },
+    {
+     "url": "https://nuoixe.vn/tin-tuc/gia-vinfast-vf-7",
+     "market_trim": "Vietnam dealer/news tables for the Plus",
+     "value": 15.6
+    }
+   ],
+   "note": "THE TASK SAID 15 IN. The 15 / 15.6 in screen was announced for the US-spec Plus in Dec 2022 and is still copied by news sites and Wikipedia. The car actually tested and sold in Vietnam and India has 12.9 in. Model 12.9."
+  },
+  "instrument_cluster": {
+   "value": "none; speed is shown by HUD and centre screen",
+   "unit": null,
+   "status": "published",
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-7",
+     "market_trim": "Vietnam"
+    }
+   ]
+  },
+  "hud": {
+   "value": "fitted at launch on Plus; now a 10,000,000 VND option in the notices",
+   "unit": null,
+   "status": "published",
+   "confidence": "medium",
+   "sources": [
+    {
+     "url": "https://static-cms-prod.vinfastauto.com/20261202_thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinfast-thang-12.2026.pdf",
+     "market_trim": "Vietnam, trim column garbled"
+    },
+    {
+     "url": "https://static-cms-prod.vinfastauto.com/20260119_thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinfast-thang-01.2026_1.pdf",
+     "market_trim": "Vietnam"
+    },
+    {
+     "url": "https://static-cms-prod.vinfastauto.com/statics/shared/10042026-Brochur-%20VF-7.pdf",
+     "market_trim": "Vietnam"
+    }
+   ]
+  },
+  "wheel": {
+   "value": "three-spoke, D-cut, two-tone on Plus",
+   "unit": null,
+   "status": "published",
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-7",
+     "market_trim": "Vietnam"
+    },
+    {
+     "url": "https://www.otosaigon.com/threads/danh-gia-chi-tiet-vinfast-vf7-plus-thiet-ke-dep-manh-hon-350-ma-luc-nhung-co-dang-gia-tien-ty.10021428/",
+     "market_trim": "three spokes"
+    }
+   ]
+  },
+  "wheel_diameter": {
+   "value": null,
+   "unit": "mm",
+   "status": "unknown",
+   "confidence": "none",
+   "sources": [],
+   "note": "Reviews only say 'smaller than usual'."
+  },
+  "gear_selector": {
+   "value": "P-R-N-D buttons below the screen and vents",
+   "unit": null,
+   "status": "published",
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-7",
+     "market_trim": "Vietnam"
+    },
+    {
+     "url": "https://www.autocarindia.com/car-reviews/vinfast-vf7-road-test-review-440434",
+     "market_trim": "India: toggle switches under the screen"
+    }
+   ]
+  },
+  "front_seats": {
+   "value": "8-way electric driver, 6-way passenger on Plus, synthetic leather, ventilated on Plus",
+   "unit": null,
+   "status": "published",
+   "confidence": "medium",
+   "sources": [
+    {
+     "url": "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-7",
+     "market_trim": "Vietnam, driver"
+    },
+    {
+     "url": "https://dantri.com.vn/o-to-xe-may/chenh-lech-149-trieu-dong-nen-chon-ban-nao-cua-vinfast-vf-7-20231122140446241.htm",
+     "market_trim": "Vietnam 2023, passenger"
+    }
+   ]
+  },
+  "roof": {
+   "value": "fixed panoramic glass is an option, Plus only; otherwise a steel roof",
+   "unit": null,
+   "status": "published",
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://vinfastauto.com/vn_vi/cau-hoi-thuong-gap/cau-hoi-xe-o-to/san-pham/vf-7",
+     "market_trim": "Vietnam"
+    },
+    {
+     "url": "https://static-cms-prod.vinfastauto.com/20260119_thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinfast-thang-01.2026_1.pdf",
+     "market_trim": "Vietnam"
+    }
+   ]
+  },
+  "airbags": {
+   "value": {
+    "eco": 4,
+    "plus": 8,
+    "plus_awd": 7
+   },
+   "unit": null,
+   "status": "conflicting",
+   "confidence": "low",
+   "sources": [
+    {
+     "url": "https://static-cms-prod.vinfastauto.com/statics/shared/10042026-Brochur-%20VF-7.pdf",
+     "market_trim": "Vietnam; table garbled"
+    }
+   ]
+  }
+ },
+ "colours": {
+  "_note": "The palette changed. Match the body colour name to the model year. No paint code was found anywhere. Vietnamese names below are the plain colour words dealers use; VinFast itself uses the English trade names in Vietnam.",
+  "exterior_2023_to_2025": [
+   {
+    "name": "Brahminy White",
+    "vi": "Trắng"
+   },
+   {
+    "name": "Neptune Grey",
+    "vi": "Xám"
+   },
+   {
+    "name": "Jet Black",
+    "vi": "Đen"
+   },
+   {
+    "name": "Crimson Red",
+    "vi": "Đỏ"
+   },
+   {
+    "name": "VinFast Blue",
+    "vi": "Xanh dương"
+   },
+   {
+    "name": "Deep Ocean",
+    "vi": "Xanh lục / xanh lá"
+   },
+   {
+    "name": "Desat Silver",
+    "vi": "Bạc",
+    "note": "some dealers"
+   },
+   {
+    "name": "Sunset Orange",
+    "vi": "Cam",
+    "note": "some dealers"
+   },
+   {
+    "name": "Electric Blue",
+    "vi": null,
+    "note": "one dealer"
+   }
+  ],
+  "exterior_2026": [
+   {
+    "name": "Infinity Blanc",
+    "vi": "Trắng",
+    "tier": "standard"
+   },
+   {
+    "name": "Jet Black",
+    "vi": "Đen",
+    "tier": "standard"
+   },
+   {
+    "name": "Zenith Grey",
+    "vi": "Xám (video titles: xám xi măng, cement grey; link inferred)",
+    "tier": "standard"
+   },
+   {
+    "name": "Solar Ruby",
+    "vi": "Đỏ"
+   },
+   {
+    "name": "Urban Mint",
+    "vi": "Xanh lá nhạt",
+    "tier": "premium"
+   }
+  ],
+  "exterior_sources": [
+   {
+    "url": "https://vinfast-vinh.vn/vf-7/",
+    "market_trim": "Vietnam dealer, old list"
+   },
+   {
+    "url": "https://vinfast-central.com/vinfast-vf7-co-bao-nhieu-mau-ngoai-that-noi-that/",
+    "market_trim": "Vietnam dealer, old list with Vietnamese words"
+   },
+   {
+    "url": "https://autocatalogarchive.com/wp-content/uploads/2025/05/VinFast-VF7-2025-PH.pdf",
+    "market_trim": "Philippines"
+   },
+   {
+    "url": "https://static-cms-prod.vinfastauto.com/20260119_thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinfast-thang-01.2026_1.pdf",
+    "market_trim": "Vietnam Jan 2026 standard colours"
+   },
+   {
+    "url": "https://vinfastauto.com/vn_vi/dat-coc-xe-dien-vf7",
+    "market_trim": "Vietnam order page: Infinity Blanc, Solar Ruby, Urban Mint"
+   }
+  ],
+  "exterior_status": "published names for 2026 and the Philippine list; third-party for the full 2023-25 list",
+  "paint_codes": null,
+  "interior": [
+   {
+    "name": "Black",
+    "vi": "Đen"
+   },
+   {
+    "name": "Cotton Beige",
+    "vi": "Be",
+    "note": "Plus only"
+   },
+   {
+    "name": "Mocca Brown",
+    "vi": "Nâu",
+    "note": "2025-26 brochure and order page"
+   }
+  ],
+  "interior_sources": [
+   {
+    "url": "https://vinfastauto.com/vn_vi/dat-coc-xe-dien-vf7",
+    "market_trim": "Vietnam"
+   },
+   {
+    "url": "https://static-cms-prod.vinfastauto.com/statics/shared/10042026-Brochur-%20VF-7.pdf",
+    "market_trim": "Vietnam: Beige, Black, Mocha Brown"
+   }
+  ],
+  "mirror_caps": "two-tone, black and body colour, with indicator (giaxeoto.vn, third-party)"
+ },
+ "for_the_solver": {
+  "use_as_constraints": [
+   "wheelbase 2840",
+   "length 4545",
+   "width 1890",
+   "rim 508 mm nominal bead diameter; tyre 728.5 mm free diameter"
+  ],
+  "keep_as_checks": [
+   "track 1604 (India)",
+   "width with mirrors 2167",
+   "ground clearance 190"
+  ],
+  "do_not_constrain": [
+   "height"
+  ]
+ }
+}

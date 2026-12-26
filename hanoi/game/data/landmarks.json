@@ -1,0 +1,1228 @@
+{
+ "about": "What no front can hold, drawn by game/place/landmarks.gd, one row a thing. Metres, x east, z south, turn in degrees. `source` says what each rests on.",
+ "rows": [
+  {
+   "id": "techno fins avenue",
+   "make": "bars",
+   "every": 1.64,
+   "wide": 0.3,
+   "deep": 0.5,
+   "out": 1.0,
+   "tone": "3a4048",
+   "light": "e6e4ff",
+   "bright": 7.0,
+   "seen": 2500,
+   "from": [
+    -591.7,
+    660.9
+   ],
+   "to": [
+    -559.6,
+    608.4
+   ],
+   "low": [
+    [
+     11.2,
+     5.0
+    ],
+    [
+     61.5,
+     5.0
+    ]
+   ],
+   "top": [
+    [
+     11.2,
+     9.2
+    ],
+    [
+     48.6,
+     25.3
+    ],
+    [
+     52,
+     24.2
+    ],
+    [
+     61.5,
+     24.1
+    ]
+   ],
+   "rails": [
+    {
+     "line": [
+      [
+       11.2,
+       9.0
+      ],
+      [
+       48.6,
+       25.1
+      ],
+      [
+       52,
+       24.0
+      ],
+      [
+       61.5,
+       23.9
+      ]
+     ],
+     "high": 0.35,
+     "deep": 0.3,
+     "back": -0.3
+    },
+    {
+     "line": [
+      [
+       21.2,
+       9.6
+      ],
+      [
+       49.5,
+       21.7
+      ],
+      [
+       61.5,
+       22.6
+      ]
+     ],
+     "high": 0.8,
+     "deep": 0.7,
+     "back": -0.55
+    }
+   ],
+   "source": "lightaz.com, TechnoPark from the avenue, camera solved. Two straight lines within 0.3 m, heights stretched by a twentieth so that the kerb lies at 0 and a storey is 3.8 m"
+  },
+  {
+   "id": "techno fins lake",
+   "make": "bars",
+   "every": 1.64,
+   "wide": 0.3,
+   "deep": 0.5,
+   "out": 1.0,
+   "tone": "3a4048",
+   "light": "e6e4ff",
+   "bright": 7.0,
+   "seen": 2500,
+   "from": [
+    -654.3,
+    589.8
+   ],
+   "to": [
+    -620.1,
+    612.1
+   ],
+   "low": [
+    [
+     0,
+     5.0
+    ],
+    [
+     40.8,
+     5.0
+    ]
+   ],
+   "top": [
+    [
+     0,
+     8.5
+    ],
+    [
+     40.8,
+     25
+    ]
+   ],
+   "rails": [
+    {
+     "line": [
+      [
+       0,
+       8.3
+      ],
+      [
+       40.8,
+       24.8
+      ]
+     ],
+     "high": 0.35,
+     "deep": 0.3,
+     "back": -0.3
+    }
+   ],
+   "source": "lightaz.com, from the air and across the lake: there and rising like the measured one. Ends by eye"
+  },
+  {
+   "id": "techno fins fold west",
+   "make": "bars",
+   "every": 1.64,
+   "wide": 0.3,
+   "deep": 0.5,
+   "out": 1.0,
+   "tone": "3a4048",
+   "light": "e6e4ff",
+   "bright": 7.0,
+   "seen": 2500,
+   "from": [
+    -605.7,
+    622.9
+   ],
+   "to": [
+    -618.8,
+    644.4
+   ],
+   "low": [
+    [
+     0,
+     5.0
+    ],
+    [
+     25.2,
+     5.0
+    ]
+   ],
+   "top": [
+    [
+     0,
+     25
+    ],
+    [
+     25.2,
+     14
+    ]
+   ],
+   "rails": [
+    {
+     "line": [
+      [
+       0,
+       24.8
+      ],
+      [
+       25.2,
+       13.8
+      ]
+     ],
+     "high": 0.35,
+     "deep": 0.3,
+     "back": -0.3
+    }
+   ],
+   "source": "lightaz.com, from the air and across the lake: there and rising like the measured one. Ends by eye"
+  },
+  {
+   "id": "techno fins fold south",
+   "make": "bars",
+   "every": 1.64,
+   "wide": 0.3,
+   "deep": 0.5,
+   "out": 1.0,
+   "tone": "3a4048",
+   "light": "e6e4ff",
+   "bright": 7.0,
+   "seen": 2500,
+   "from": [
+    -618.8,
+    644.4
+   ],
+   "to": [
+    -591.7,
+    660.9
+   ],
+   "low": [
+    [
+     0,
+     5.0
+    ],
+    [
+     31.7,
+     5.0
+    ]
+   ],
+   "top": [
+    [
+     0,
+     14
+    ],
+    [
+     31.7,
+     8.5
+    ]
+   ],
+   "rails": [
+    {
+     "line": [
+      [
+       0,
+       13.8
+      ],
+      [
+       31.7,
+       8.3
+      ]
+     ],
+     "high": 0.35,
+     "deep": 0.3,
+     "back": -0.3
+    }
+   ],
+   "source": "lightaz.com, from the air and across the lake: there and rising like the measured one. Ends by eye"
+  },
+  {
+   "id": "techno canopy avenue",
+   "make": "canopy",
+   "from": [
+    -591.7,
+    660.9
+   ],
+   "to": [
+    -559.6,
+    608.4
+   ],
+   "at": 4.8,
+   "deep": 2.4,
+   "thick": 0.4,
+   "light": "eef2ff",
+   "bright": 5.0,
+   "source": "lightaz.com, TechnoPark from the avenue, camera solved. Two straight lines within 0.3 m, heights stretched by a twentieth so that the kerb lies at 0 and a storey is 3.8 m"
+  },
+  {
+   "id": "techno canopy lake",
+   "make": "canopy",
+   "from": [
+    -654.3,
+    589.8
+   ],
+   "to": [
+    -620.1,
+    612.1
+   ],
+   "at": 4.8,
+   "deep": 2.4,
+   "thick": 0.4,
+   "light": "eef2ff",
+   "bright": 5.0,
+   "source": "as on the avenue"
+  },
+  {
+   "id": "mall fins yellow",
+   "make": "bars",
+   "every": 1.85,
+   "out": 0.55,
+   "seen": 1200,
+   "from": [
+    1165.6,
+    45.3
+   ],
+   "to": [
+    1229.8,
+    82.0
+   ],
+   "wide": 0.26,
+   "deep": 0.4,
+   "tone": "d9992b",
+   "rough": 0.5,
+   "low": [
+    [
+     4.2,
+     8.2
+    ],
+    [
+     71,
+     8.2
+    ]
+   ],
+   "top": [
+    [
+     4.2,
+     8.8
+    ],
+    [
+     12.5,
+     12.0
+    ],
+    [
+     34.5,
+     20.6
+    ],
+    [
+     71,
+     20.6
+    ]
+   ],
+   "source": "Newone - first blue VinFast VF 9 Plus 6 seats 02 and 04, cameras solved: a fin every 1.85 m from a band 8.2 m up, tops that climb 0.4 m a metre. Beyond 24 m from the corner continued as a guess"
+  },
+  {
+   "id": "mall fins yellow above",
+   "make": "bars",
+   "every": 1.85,
+   "out": 0.55,
+   "seen": 1200,
+   "from": [
+    1165.6,
+    45.3
+   ],
+   "to": [
+    1229.8,
+    82.0
+   ],
+   "wide": 0.26,
+   "deep": 0.4,
+   "tone": "d9992b",
+   "rough": 0.5,
+   "low": [
+    [
+     0.7,
+     11.2
+    ],
+    [
+     10,
+     20.2
+    ]
+   ],
+   "top": [
+    [
+     0.7,
+     20.6
+    ],
+    [
+     10,
+     20.6
+    ]
+   ],
+   "source": "Newone - first blue VinFast VF 9 Plus 6 seats 02 and 04, cameras solved: a fin every 1.85 m from a band 8.2 m up, tops that climb 0.4 m a metre. Beyond 24 m from the corner continued as a guess"
+  },
+  {
+   "id": "mall fins white",
+   "make": "bars",
+   "every": 1.85,
+   "out": 0.55,
+   "seen": 1200,
+   "from": [
+    1165.6,
+    45.3
+   ],
+   "to": [
+    1229.8,
+    82.0
+   ],
+   "wide": 0.16,
+   "deep": 0.42,
+   "tone": "d3d5d6",
+   "rough": 0.5,
+   "low": [
+    [
+     1.425,
+     8.2
+    ],
+    [
+     73.575,
+     8.2
+    ]
+   ],
+   "top": [
+    [
+     1.425,
+     20.6
+    ],
+    [
+     73.575,
+     20.6
+    ]
+   ],
+   "source": "Newone - first blue VinFast VF 9 Plus 6 seats 02 and 04, cameras solved: white fins half way between the yellow ones, every 1.85 m, from the band to the top"
+  },
+  {
+   "id": "mall band",
+   "make": "canopy",
+   "from": [
+    1165.6,
+    45.3
+   ],
+   "to": [
+    1229.8,
+    82.0
+   ],
+   "at": 7.82,
+   "deep": 1.5,
+   "thick": 0.76,
+   "tone": "a4a5a3",
+   "source": "Newone - first blue VinFast VF 9 Plus 6 seats 02 and 04, cameras solved: a fin every 1.85 m from a band 8.2 m up, tops that climb 0.4 m a metre. Beyond 24 m from the corner continued as a guess"
+  },
+  {
+   "id": "mall poster 0",
+   "make": "screen",
+   "from": [
+    1161.3,
+    46.3
+   ],
+   "to": [
+    1163.6,
+    45.75
+   ],
+   "out": -1.97,
+   "low": 0.5,
+   "high": 4.3,
+   "colours": [
+    "7e3b2d",
+    "a4604a"
+   ],
+   "bright": 0.9,
+   "tone": "25282a",
+   "source": "Newone - first blue VinFast VF 9 Plus 6 seats 02: two tall pictures on terracotta behind the glass beside the corner. Colour alone, no picture was copied"
+  },
+  {
+   "id": "mall poster 1",
+   "make": "screen",
+   "from": [
+    1158.6,
+    46.97
+   ],
+   "to": [
+    1160.9,
+    46.4
+   ],
+   "out": -1.97,
+   "low": 0.5,
+   "high": 4.3,
+   "colours": [
+    "743528",
+    "94533d"
+   ],
+   "bright": 0.9,
+   "tone": "25282a",
+   "source": "Newone - first blue VinFast VF 9 Plus 6 seats 02: two tall pictures on terracotta behind the glass beside the corner. Colour alone, no picture was copied"
+  },
+  {
+   "id": "mall canopy west",
+   "make": "canopy",
+   "from": [
+    1118.98,
+    19.76
+   ],
+   "to": [
+    1150.7,
+    48.9
+   ],
+   "at": 8.05,
+   "deep": 1.6,
+   "thick": 0.16,
+   "ribs": 1.75,
+   "tone": "a9b2ad",
+   "rib": "9aa19f",
+   "rough": 0.35,
+   "seen": 500,
+   "source": "Newone - first blue VinFast VF 9 Plus 6 seats 02 and 04, cameras solved: a thin roof under the folds with a rib at each fold, edge at 8.2 m"
+  },
+  {
+   "id": "mall canopy corner",
+   "make": "canopy",
+   "from": [
+    1150.7,
+    48.9
+   ],
+   "to": [
+    1165.59,
+    45.26
+   ],
+   "at": 8.05,
+   "deep": 1.6,
+   "thick": 0.16,
+   "ribs": 1.75,
+   "tone": "a9b2ad",
+   "rib": "9aa19f",
+   "rough": 0.35,
+   "seen": 500,
+   "source": "Newone - first blue VinFast VF 9 Plus 6 seats 02 and 04, cameras solved: a thin roof under the folds with a rib at each fold, edge at 8.2 m"
+  },
+  {
+   "id": "mall pillars wing",
+   "make": "pillars",
+   "from": [
+    1165.59,
+    45.26
+   ],
+   "to": [
+    1229.8,
+    82.0
+   ],
+   "out": -1.35,
+   "along": [
+    4.9,
+    13.9,
+    22.9,
+    31.9,
+    40.9,
+    49.9,
+    58.9,
+    67.9
+   ],
+   "radius": 0.38,
+   "high": 7.1,
+   "tone": "cdc3c1",
+   "seen": 400,
+   "source": "Newone - first blue VinFast VF 9 Plus 6 seats 02 and 04, cameras solved: round pillars clad in pale drums, the first two at 5 and 14 m from the corner, 0.75 m thick. The others in the same step: a guess"
+  },
+  {
+   "id": "mall pillars corner",
+   "make": "pillars",
+   "from": [
+    1150.7,
+    48.9
+   ],
+   "to": [
+    1165.59,
+    45.26
+   ],
+   "out": -1.35,
+   "along": [
+    1.4
+   ],
+   "radius": 0.38,
+   "high": 7.1,
+   "tone": "cdc3c1",
+   "seen": 400,
+   "source": "Newone - first blue VinFast VF 9 Plus 6 seats 02 and 04, cameras solved"
+  },
+  {
+   "id": "mall corner post",
+   "make": "pillars",
+   "from": [
+    1150.7,
+    48.9
+   ],
+   "to": [
+    1165.59,
+    45.26
+   ],
+   "out": -1.9,
+   "along": [
+    15.1
+   ],
+   "radius": 0.95,
+   "high": 7.1,
+   "drum": 7.0,
+   "tone": "39403e",
+   "seen": 400,
+   "source": "Newone - first blue VinFast VF 9 Plus 6 seats 02: the glass goes round the corner in a curve. Drawn as a dark round post"
+  },
+  {
+   "id": "mall screen",
+   "make": "screen",
+   "from": [
+    1142.5,
+    38.6
+   ],
+   "to": [
+    1149.3,
+    44.0
+   ],
+   "out": 0.6,
+   "low": 10.4,
+   "high": 4.6,
+   "colours": [
+    "8e1420",
+    "e8472a"
+   ],
+   "text": "RẠP CHIẾU PHIM",
+   "letters": 0.19,
+   "bright": 1.8,
+   "source": "Newone - VinBus 05, 06 and VF 9 ... 04: a cinema's poster on the folded wall beside the corner. Place within 2 m, its picture is made up"
+  },
+  {
+   "id": "mall parasol",
+   "make": "parasol",
+   "at": [
+    1216.0,
+    89.0
+   ],
+   "high": 6.8,
+   "reach": 9.0,
+   "thick": 0.55,
+   "ribs": 12,
+   "light": "fff1d6",
+   "bright": 3.0,
+   "source": "Newone - VinBus 01: a flat round roof on a trunk that opens into ribs. It mirrors in the car's panes behind the photographer, so it stands east of 1213, 86. Place within 8 m, sizes by eye"
+  },
+  {
+   "id": "vinuni gate",
+   "make": "gate",
+   "at": [
+    -429.1,
+    818.7
+   ],
+   "turn": 148.1,
+   "wide": 22.0,
+   "high": 17.6,
+   "deep": 9.0,
+   "arch": [
+    9.5,
+    11.3
+   ],
+   "wing": [
+    8.5,
+    12.2,
+    7.0,
+    3.6,
+    7.4
+   ],
+   "source": "masterisehomes.com, drone over VinUni, camera solved. That far off it is 29 m from the map, so the fountain of the map gives the place and the picture the sizes"
+  },
+  {
+   "id": "vinuni colonnade",
+   "make": "colonnade",
+   "at": [
+    -406.8,
+    783.0
+   ],
+   "turn": -31.9,
+   "radius": 39.0,
+   "deep": 3.2,
+   "high": 7.6,
+   "columns": 11,
+   "arcs": [
+    [
+     36,
+     93
+    ],
+    [
+     -36,
+     -93
+    ]
+   ],
+   "source": "masterisehomes.com, drone over VinUni, camera solved. That far off it is 29 m from the map, so the fountain of the map gives the place and the picture the sizes"
+  },
+  {
+   "id": "vinuni fountain",
+   "make": "fountain",
+   "at": [
+    -410.0,
+    788.1
+   ],
+   "turn": -31.9,
+   "high": 13.6,
+   "reach": 13.0,
+   "groups": 6,
+   "rim": [
+    [
+     -408.9,
+     769.1
+    ],
+    [
+     -409.3,
+     767.5
+    ],
+    [
+     -407.9,
+     766.1
+    ],
+    [
+     -406.9,
+     766.6
+    ],
+    [
+     -406.6,
+     768.1
+    ],
+    [
+     -404.4,
+     769.4
+    ],
+    [
+     -403.2,
+     768.4
+    ],
+    [
+     -399.8,
+     768.0
+    ],
+    [
+     -396.6,
+     770.1
+    ],
+    [
+     -395.9,
+     771.6
+    ],
+    [
+     -395.9,
+     774.7
+    ],
+    [
+     -393.9,
+     775.8
+    ],
+    [
+     -392.5,
+     774.7
+    ],
+    [
+     -390.8,
+     775.6
+    ],
+    [
+     -391.1,
+     777.6
+    ],
+    [
+     -391.9,
+     778.4
+    ],
+    [
+     -393.1,
+     778.4
+    ],
+    [
+     -396.6,
+     784.2
+    ],
+    [
+     -392.3,
+     790.3
+    ],
+    [
+     -391.1,
+     796.4
+    ],
+    [
+     -391.8,
+     799.5
+    ],
+    [
+     -394.9,
+     804.3
+    ],
+    [
+     -399.3,
+     806.9
+    ],
+    [
+     -402.3,
+     807.6
+    ],
+    [
+     -405.4,
+     807.7
+    ],
+    [
+     -412.3,
+     806.1
+    ],
+    [
+     -420.1,
+     802.5
+    ],
+    [
+     -423.4,
+     799.9
+    ],
+    [
+     -428.5,
+     794.3
+    ],
+    [
+     -430.5,
+     790.9
+    ],
+    [
+     -431.7,
+     787.3
+    ],
+    [
+     -431.2,
+     781.5
+    ],
+    [
+     -427.9,
+     776.2
+    ],
+    [
+     -425.0,
+     774.2
+    ],
+    [
+     -421.5,
+     773.3
+    ],
+    [
+     -418.3,
+     773.2
+    ],
+    [
+     -412.2,
+     774.3
+    ]
+   ],
+   "source": "masterisehomes.com, drone over VinUni, camera solved. That far off it is 29 m from the map, so the fountain of the map gives the place and the picture the sizes. Rim from the map. The figures are plain stand-ins"
+  },
+  {
+   "id": "vinuni vault",
+   "make": "vault",
+   "at": [
+    -208.9,
+    576.5
+   ],
+   "turn": -31.3,
+   "span": 57.0,
+   "long": 43.0,
+   "rise": 8.1,
+   "base": 19.9,
+   "tone": "ccd1d6",
+   "source": "masterisehomes.com, drone over VinUni, camera solved. That far off it is 29 m from the map, so the fountain of the map gives the place and the picture the sizes. On the rectangle of hall B in the map"
+  },
+  {
+   "id": "vinuni spire",
+   "make": "spire",
+   "at": [
+    -307.75,
+    624.88
+   ],
+   "parts": [
+    {
+     "profile": [
+      [
+       3.3,
+       74
+      ],
+      [
+       3.3,
+       77.4
+      ],
+      [
+       3.45,
+       77.6
+      ]
+     ],
+     "sides": 24
+    },
+    {
+     "profile": [
+      [
+       3.45,
+       77.4
+      ],
+      [
+       3.5,
+       77.9
+      ],
+      [
+       3.2,
+       78.4
+      ]
+     ],
+     "tone": "b58a35",
+     "rough": 0.28
+    },
+    {
+     "profile": [
+      [
+       3.1,
+       78.3
+      ],
+      [
+       2.6,
+       79.6
+      ],
+      [
+       1.9,
+       81.2
+      ],
+      [
+       1.85,
+       82.6
+      ],
+      [
+       2.6,
+       83.6
+      ],
+      [
+       3.3,
+       84.0
+      ],
+      [
+       3.3,
+       84.4
+      ],
+      [
+       1.7,
+       84.5
+      ]
+     ]
+    },
+    {
+     "profile": [
+      [
+       1.7,
+       84.4
+      ],
+      [
+       1.05,
+       100.0
+      ]
+     ],
+     "sides": 14,
+     "tone": "c9c6bd"
+    },
+    {
+     "profile": [
+      [
+       1.05,
+       100.0
+      ],
+      [
+       1.35,
+       100.3
+      ],
+      [
+       0.8,
+       100.9
+      ],
+      [
+       0.95,
+       101.8
+      ],
+      [
+       1.2,
+       102.4
+      ],
+      [
+       0.3,
+       102.6
+      ]
+     ]
+    }
+   ],
+   "star": {
+    "at": 104.9,
+    "reach": 2.45,
+    "tone": "c08f2c"
+   },
+   "seen": 5000,
+   "source": "VinUni's facility booklet, page 3: outline of the spire over the neck, scaled between the storeys of the tower and the 108 m that the press gives. A golden bunch of pointed leaves at its top"
+  },
+  {
+   "id": "charging sign 0",
+   "make": "screen",
+   "from": [
+    1150.2,
+    81.1
+   ],
+   "to": [
+    1150.2,
+    79.5
+   ],
+   "low": 1.7,
+   "high": 3.4,
+   "colours": [
+    "1f3f9a",
+    "1b347f"
+   ],
+   "text": "VINFAST\n\nTRẠM SẠC",
+   "letters": 0.085,
+   "bright": 1.2,
+   "seen": 400,
+   "source": "Newone - first blue VinFast VF 9 Plus 6 seats 02, 03, 04 (27 March 2023), three cameras: 1150, 80 within 4 m, top at 5.1 m. Blue over white, a charging sign below. Letters after the picture"
+  },
+  {
+   "id": "charging sign 1",
+   "make": "screen",
+   "from": [
+    1149.9,
+    79.5
+   ],
+   "to": [
+    1149.9,
+    81.1
+   ],
+   "low": 1.7,
+   "high": 3.4,
+   "colours": [
+    "1f3f9a",
+    "1b347f"
+   ],
+   "text": "VINFAST\n\nTRẠM SẠC",
+   "letters": 0.085,
+   "bright": 1.2,
+   "seen": 400,
+   "source": "Newone - first blue VinFast VF 9 Plus 6 seats 02, 03, 04 (27 March 2023), three cameras: 1150, 80 within 4 m, top at 5.1 m. Blue over white, a charging sign below. Letters after the picture"
+  },
+  {
+   "id": "charging sign foot",
+   "make": "spire",
+   "at": [
+    1150.05,
+    80.3
+   ],
+   "parts": [
+    {
+     "profile": [
+      [
+       0.14,
+       0
+      ],
+      [
+       0.14,
+       1.7
+      ]
+     ],
+     "sides": 10,
+     "tone": "4a4f55",
+     "rough": 0.45
+    }
+   ],
+   "seen": 400,
+   "source": "Newone - first blue VinFast VF 9 Plus 6 seats 02, 03, 04 (27 March 2023), three cameras: 1150, 80 within 4 m, top at 5.1 m. Blue over white, a charging sign below. Letters after the picture"
+  },
+  {
+   "id": "techno band",
+   "make": "points",
+   "show": "holiday",
+   "out": 0.12,
+   "grid": [
+    2.9,
+    3.8
+   ],
+   "point": 0.8,
+   "walls": [
+    [
+     -605.7,
+     622.9
+    ],
+    [
+     -618.8,
+     644.4
+    ],
+    [
+     -591.7,
+     660.9
+    ],
+    [
+     -559.6,
+     608.4
+    ]
+   ],
+   "low": 67.0,
+   "high": 90.0,
+   "light": "1638ff",
+   "bright": 3.4,
+   "light_off": "40444a",
+   "seen": 3000,
+   "source": "lightaz.com, TechnoPark from the air on an evening with the star (Traxon project page, undated): the other tower red as well, with a band of blue points from 0.37 to 0.49 of its height"
+  },
+  {
+   "id": "techno star lake",
+   "make": "points",
+   "show": "holiday",
+   "out": 0.12,
+   "grid": [
+    2.9,
+    3.8
+   ],
+   "point": 0.8,
+   "walls": [
+    [
+     -637.6,
+     561.5
+    ],
+    [
+     -654.0,
+     589.7
+    ],
+    [
+     -620.1,
+     612.1
+    ]
+   ],
+   "low": 30.0,
+   "high": 130.0,
+   "star": {
+    "at": [
+     -654.0,
+     589.7
+    ],
+    "middle": 80.0,
+    "high": 45.0,
+    "reach": [
+     33.0,
+     41.0
+    ]
+   },
+   "light": "ffaa00",
+   "bright": 2.8,
+   "light_off": "40444a",
+   "seen": 3000,
+   "source": "lightaz.com, TechnoPark across the lake, camera solved (research/cameras.json, lake-night): star about 85 m high, its middle about 80 m up, laid beside the picture from the same camera, and on the corner of the tower, its arms to the far ends of both faces. Points of clear yellow on red ones, no haze between them"
+  },
+  {
+   "id": "vinschool canopy",
+   "make": "canopy",
+   "from": [
+    -528.8,
+    -119.9
+   ],
+   "to": [
+    -548.2,
+    -88.4
+   ],
+   "at": 16.0,
+   "deep": 8.0,
+   "thick": 0.8,
+   "tone": "e6e4e1",
+   "rough": 0.7,
+   "seen": 900,
+   "source": "onehousing.vn, court of a Vinschool, and masterisehomes.com, its gate. The towers behind it stand as they do behind the primary school here. Measured against the wing of 37 m between the two others: columns 10.6 m apart, letters some 11 m wide. Depth and thickness: estimate"
+  },
+  {
+   "id": "vinschool columns",
+   "make": "pillars",
+   "from": [
+    -528.8,
+    -119.9
+   ],
+   "to": [
+    -548.2,
+    -88.4
+   ],
+   "out": 7.2,
+   "along": [
+    2.6,
+    13.2,
+    23.8,
+    34.4
+   ],
+   "radius": 0.4,
+   "high": 15.6,
+   "drum": 15.6,
+   "tone": "6f605b",
+   "seen": 600,
+   "source": "onehousing.vn, court of a Vinschool, and masterisehomes.com, its gate. The towers behind it stand as they do behind the primary school here. Measured against the wing of 37 m between the two others: columns 10.6 m apart, letters some 11 m wide. Depth and thickness: estimate"
+  },
+  {
+   "id": "vinschool letters",
+   "make": "letters",
+   "from": [
+    -528.8,
+    -119.9
+   ],
+   "to": [
+    -548.2,
+    -88.4
+   ],
+   "out": 7.7,
+   "low": 16.42,
+   "high": 1.45,
+   "words": [
+    [
+     "VIN",
+     "c5222a"
+    ],
+    [
+     "SCHOOL",
+     "233a8c"
+    ]
+   ],
+   "seen": 700,
+   "source": "onehousing.vn, court of a Vinschool, and masterisehomes.com, its gate. The towers behind it stand as they do behind the primary school here. Measured against the wing of 37 m between the two others: columns 10.6 m apart, letters some 11 m wide. Depth and thickness: estimate"
+  }
+ ]
+}

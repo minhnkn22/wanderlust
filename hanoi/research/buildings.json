@@ -1,0 +1,1355 @@
+{
+ "meta": {
+  "researched": "2026-12-23",
+  "how": "Web search only. This session could not open any page (WebFetch had no network route), so every web fact below was read in a search-engine summary of the linked page, not on the page itself. Open the page before relying on a number to the metre.",
+  "source_match": "Search summaries do not always say which of the returned pages carried a fact. source_match=probable marks a page chosen by us as the likeliest of those returned; all other links were named by the summary or matched by title.",
+  "labels": {
+   "measured": "measured by us on the Overture/OSM geometry (OSM outlines are themselves traced from imagery, expect 0.5-2 m error)",
+   "published": "stated by the linked page",
+   "estimated": "our inference, method given",
+   "reference only": "look, do not copy or rely on",
+   "unknown": "nothing found"
+  },
+  "beware": "Ocean Park 2 (Hung Yen) reuses the quarter names San Ho, Ngoc Trai, Sao Bien, Hai Au, and also has a mall, 'Vincom Mega Mall Ocean City'. Many web pages mix the two. Facts here are for Ocean Park 1 unless marked."
+ },
+ "storey_height_rule": {
+  "sapphire_clear_ceiling_m": {
+   "value": 2.6,
+   "label": "published",
+   "source": "https://noithatoceanpark.com/blog/chieu-cao-tran-thong-thuy-vinhomes-ocean-park",
+   "note": "interior-fitter's measurements: 2.55-2.6 clear; other brokers say 2.7. The same broker pages say 'ceiling 3.2 m, clear 2.6/2.7', which reads as slab to slab.",
+   "others": [
+    "https://vinhomeoceanpark.net/phan-khu-the-sapphire-2/",
+    "https://ttgland.vn/tin-tuc/the-sapphire-vinhomes-ocean-park-131.html"
+   ]
+  },
+  "zenpark_pavilion_clear_ceiling_m": {
+   "value": 2.7,
+   "label": "published",
+   "source": "https://noithatoceanpark.com/blog/chieu-cao-tran-thong-thuy-vinhomes-ocean-park"
+  },
+  "masteri_waterfront_clear_ceiling_m": {
+   "value": 2.95,
+   "label": "published",
+   "source": "https://noithatoceanpark.com/blog/chieu-cao-tran-thong-thuy-vinhomes-ocean-park"
+  },
+  "typical_floor_to_floor_m": {
+   "value": 3.15,
+   "label": "estimated",
+   "source": "from the ceiling figures above",
+   "note": "Use 3.1-3.2 for Vinhomes towers, about 3.4 for Masteri. No page gives floor to floor outright; solve from a photograph with a counted facade."
+  },
+  "ground_floor_m": {
+   "value": 4.5,
+   "label": "estimated",
+   "source": null,
+   "note": "Shophouse ground floor; unpublished."
+  },
+  "height_rule": {
+   "value": "4.5 + (floors-1)*3.15 + 2 m parapet and roof plant",
+   "label": "estimated",
+   "source": null,
+   "note": "Gives ~88 m for 27 floors. No apartment tower height in metres is published. Masteri towers use 3.4 m a floor."
+  }
+ },
+ "towers_measured": {
+  "source": "Overture Maps, themes buildings, segments, land and water, fetched by 23 December 2026: sources/ocean-park/map.json names the release (OpenStreetMap contributors, ODbL; metric footprint measured with shapely)",
+  "items": {
+   "Masteri Waterfront H1": {
+    "floors_osm": 26,
+    "footprint_m2": 1765,
+    "bounding_rectangle_m": [
+     58.7,
+     54.2
+    ],
+    "overture_id": "af898383-9e9e-4f62-acd3-43ea9308c7ca",
+    "label": "measured",
+    "height_m_estimated": 92
+   },
+   "Masteri Waterfront H2": {
+    "floors_osm": 38,
+    "footprint_m2": 2504,
+    "bounding_rectangle_m": [
+     107.2,
+     31.1
+    ],
+    "overture_id": "ce355702-ce69-4978-ac56-12b4f0303d07",
+    "label": "measured",
+    "height_m_estimated": 132
+   },
+   "Masteri Waterfront H3": {
+    "floors_osm": 26,
+    "footprint_m2": 1811,
+    "bounding_rectangle_m": [
+     58.8,
+     54.2
+    ],
+    "overture_id": "bb74f736-3803-4791-b8e3-c2dca377dd90",
+    "label": "measured",
+    "height_m_estimated": 92
+   },
+   "Masteri Waterfront M1": {
+    "floors_osm": 26,
+    "footprint_m2": 1799,
+    "bounding_rectangle_m": [
+     58.8,
+     54.0
+    ],
+    "overture_id": "3fe96b1c-ec42-4d23-9055-ecc35be7f35d",
+    "label": "measured",
+    "height_m_estimated": 92
+   },
+   "Masteri Waterfront M2": {
+    "floors_osm": 30,
+    "footprint_m2": 1773,
+    "bounding_rectangle_m": [
+     64.2,
+     49.0
+    ],
+    "overture_id": "31ac6b99-aa42-4cef-a5cc-ae178d4f225a",
+    "label": "measured",
+    "height_m_estimated": 105
+   },
+   "Masteri Waterfront M3": {
+    "floors_osm": 26,
+    "footprint_m2": 1694,
+    "bounding_rectangle_m": [
+     57.8,
+     52.6
+    ],
+    "overture_id": "94bd67c4-23f0-4b3f-b886-5485182ecd03",
+    "label": "measured",
+    "height_m_estimated": 92
+   },
+   "Ruby Parking Garage": {
+    "floors_osm": 5,
+    "footprint_m2": 6853,
+    "bounding_rectangle_m": [
+     113.9,
+     78.6
+    ],
+    "overture_id": "0566499b-b7df-466f-9dfb-06eba5764df5",
+    "label": "measured"
+   },
+   "S2.01": {
+    "floors_osm": 27,
+    "footprint_m2": 1331,
+    "bounding_rectangle_m": [
+     71.1,
+     26.2
+    ],
+    "overture_id": "490344af-6e63-4877-8102-fd451a43feb3",
+    "label": "measured",
+    "height_m_estimated": 88
+   },
+   "S2.02": {
+    "floors_osm": 27,
+    "footprint_m2": 1806,
+    "bounding_rectangle_m": [
+     57.4,
+     53.8
+    ],
+    "overture_id": "b26a4ce1-71ca-4170-b46b-a8fc7605cacf",
+    "label": "measured",
+    "height_m_estimated": 88
+   },
+   "S2.03": {
+    "floors_osm": 26,
+    "footprint_m2": 2410,
+    "bounding_rectangle_m": [
+     106.4,
+     29.4
+    ],
+    "overture_id": "a1747978-9a20-4f25-890d-6474cbbdfce1",
+    "label": "measured",
+    "height_m_estimated": 85
+   },
+   "S2.05": {
+    "floors_osm": 26,
+    "footprint_m2": 1737,
+    "bounding_rectangle_m": [
+     58.2,
+     52.3
+    ],
+    "overture_id": "5a18b76e-77dd-4d6a-af51-1f3a4113eca0",
+    "label": "measured",
+    "height_m_estimated": 85
+   },
+   "Sapphire S1.01": {
+    "floors_osm": 27,
+    "footprint_m2": 1725,
+    "bounding_rectangle_m": [
+     58.0,
+     52.8
+    ],
+    "overture_id": "c30de207-36fd-43f7-8cf0-a5ab631dbfba",
+    "label": "measured",
+    "height_m_estimated": 88
+   },
+   "Sapphire S1.02": {
+    "floors_osm": 27,
+    "footprint_m2": 1787,
+    "bounding_rectangle_m": [
+     58.1,
+     54.8
+    ],
+    "overture_id": "b23378cf-e658-48e4-ab6c-4cc4df9095c7",
+    "label": "measured",
+    "height_m_estimated": 88
+   },
+   "Sapphire S1.03": {
+    "floors_osm": 28,
+    "footprint_m2": 1483,
+    "bounding_rectangle_m": [
+     69.9,
+     29.3
+    ],
+    "overture_id": "73084599-dce8-4c82-bf1d-72ab5ae3a21d",
+    "label": "measured",
+    "height_m_estimated": 92
+   },
+   "Sapphire S1.05": {
+    "floors_osm": 27,
+    "footprint_m2": 2379,
+    "bounding_rectangle_m": [
+     61.8,
+     59.8
+    ],
+    "overture_id": "7acf4e5f-aa1d-4471-adea-3e41d5b8babe",
+    "label": "measured",
+    "height_m_estimated": 88
+   },
+   "Sapphire S1.06": {
+    "floors_osm": 27,
+    "footprint_m2": 2449,
+    "bounding_rectangle_m": [
+     61.7,
+     56.5
+    ],
+    "overture_id": "ef97b554-a2a4-4163-8347-ae4e3a87c32b",
+    "label": "measured",
+    "height_m_estimated": 88
+   },
+   "Sapphire S1.07": {
+    "floors_osm": 28,
+    "footprint_m2": 2133,
+    "bounding_rectangle_m": [
+     73.0,
+     37.8
+    ],
+    "overture_id": "555425b3-bd22-4b79-bc30-5f113698f5eb",
+    "label": "measured",
+    "height_m_estimated": 92
+   },
+   "Sapphire S1.08": {
+    "floors_osm": 26,
+    "footprint_m2": 1735,
+    "bounding_rectangle_m": [
+     58.9,
+     52.7
+    ],
+    "overture_id": "f77e0ee1-5b64-4595-8975-cb652316dfbe",
+    "label": "measured",
+    "height_m_estimated": 85
+   },
+   "Sapphire S1.09": {
+    "floors_osm": 26,
+    "footprint_m2": 1676,
+    "bounding_rectangle_m": [
+     59.2,
+     54.2
+    ],
+    "overture_id": "00ddc961-8c34-41fb-b8d6-fb02411aa971",
+    "label": "measured",
+    "height_m_estimated": 85
+   },
+   "Sapphire S1.10": {
+    "floors_osm": 27,
+    "footprint_m2": 1855,
+    "bounding_rectangle_m": [
+     59.1,
+     53.4
+    ],
+    "overture_id": "9f2a692c-0f26-44c4-8cb3-d03d9cbc0e9d",
+    "label": "measured",
+    "height_m_estimated": 88
+   },
+   "Sapphire S1.11": {
+    "floors_osm": 28,
+    "footprint_m2": 1617,
+    "bounding_rectangle_m": [
+     77.5,
+     27.2
+    ],
+    "overture_id": "8eb148b6-e6c7-4d07-8148-e25ebe8f60c3",
+    "label": "measured",
+    "height_m_estimated": 92
+   },
+   "Sapphire S1.12": {
+    "floors_osm": 27,
+    "footprint_m2": 1697,
+    "bounding_rectangle_m": [
+     57.6,
+     53.0
+    ],
+    "overture_id": "4dba05ad-7eb8-4e28-afba-d214b6c97402",
+    "label": "measured",
+    "height_m_estimated": 88
+   },
+   "Sapphire S2.06": {
+    "floors_osm": 26,
+    "footprint_m2": 2494,
+    "bounding_rectangle_m": [
+     107.6,
+     29.9
+    ],
+    "overture_id": "bcda6bb7-e473-4021-a65c-f4d92f405135",
+    "label": "measured",
+    "height_m_estimated": 85
+   },
+   "Sapphire S2.07": {
+    "floors_osm": 25,
+    "footprint_m2": 2351,
+    "bounding_rectangle_m": [
+     104.7,
+     30.0
+    ],
+    "overture_id": "b32b5210-7349-486f-abde-143a64ad766e",
+    "label": "measured",
+    "height_m_estimated": 82
+   },
+   "Sapphire S2.08": {
+    "floors_osm": 26,
+    "footprint_m2": 2485,
+    "bounding_rectangle_m": [
+     107.3,
+     30.7
+    ],
+    "overture_id": "2c35003e-226a-45a0-8a73-df4ec2a05485",
+    "label": "measured",
+    "height_m_estimated": 85
+   },
+   "Sapphire S2.09": {
+    "floors_osm": 26,
+    "footprint_m2": 2448,
+    "bounding_rectangle_m": [
+     106.1,
+     31.1
+    ],
+    "overture_id": "6348708c-652f-46f0-b667-ad8b913620aa",
+    "label": "measured",
+    "height_m_estimated": 85
+   },
+   "Sapphire S2.10": {
+    "floors_osm": 26,
+    "footprint_m2": 1644,
+    "bounding_rectangle_m": [
+     64.3,
+     48.0
+    ],
+    "overture_id": "a38e39c8-52e2-4a41-bb09-437aaf612426",
+    "label": "measured",
+    "height_m_estimated": 85
+   },
+   "Sapphire S2.11": {
+    "floors_osm": 26,
+    "footprint_m2": 1757,
+    "bounding_rectangle_m": [
+     57.2,
+     53.6
+    ],
+    "overture_id": "49c4346c-9152-4d47-b324-dc6c13b0c174",
+    "label": "measured",
+    "height_m_estimated": 85
+   },
+   "Sapphire S2.12": {
+    "floors_osm": 26,
+    "footprint_m2": 1709,
+    "bounding_rectangle_m": [
+     58.7,
+     52.3
+    ],
+    "overture_id": "f7f760f8-8b8d-4ce5-9c3d-0794583a4867",
+    "label": "measured",
+    "height_m_estimated": 85
+   },
+   "Sapphire S2.15": {
+    "floors_osm": 26,
+    "footprint_m2": 1669,
+    "bounding_rectangle_m": [
+     64.3,
+     47.7
+    ],
+    "overture_id": "32353686-1cf1-43cd-a1da-052626b65ca2",
+    "label": "measured",
+    "height_m_estimated": 85
+   },
+   "Sapphire S2.16": {
+    "floors_osm": 26,
+    "footprint_m2": 2364,
+    "bounding_rectangle_m": [
+     106.4,
+     29.0
+    ],
+    "overture_id": "7bd66393-8cdf-451f-add7-f211d5c2a8b4",
+    "label": "measured",
+    "height_m_estimated": 85
+   },
+   "Sapphire S2.17": {
+    "floors_osm": 25,
+    "footprint_m2": 1626,
+    "bounding_rectangle_m": [
+     64.2,
+     46.0
+    ],
+    "overture_id": "efaba93c-bc94-445a-b23d-1c6e733bd904",
+    "label": "measured",
+    "height_m_estimated": 82
+   },
+   "Sapphire S2.18": {
+    "floors_osm": 26,
+    "footprint_m2": 1694,
+    "bounding_rectangle_m": [
+     57.2,
+     53.2
+    ],
+    "overture_id": "2bec01ef-f731-4836-81e9-2512eee2ecec",
+    "label": "measured",
+    "height_m_estimated": 85
+   },
+   "Sapphire S2.19": {
+    "floors_osm": 26,
+    "footprint_m2": 1789,
+    "bounding_rectangle_m": [
+     59.1,
+     54.0
+    ],
+    "overture_id": "1de1c3a8-aee2-4de6-95f9-d5191da84d30",
+    "label": "measured",
+    "height_m_estimated": 85
+   },
+   "Techno Park Tower": {
+    "floors_osm": null,
+    "footprint_m2": 4030,
+    "bounding_rectangle_m": [
+     91.2,
+     61.5
+    ],
+    "overture_id": "8e44788d-6c32-40cb-ac4f-4fc13cad388e",
+    "label": "measured"
+   },
+   "The Beverly BE1": {
+    "floors_osm": null,
+    "footprint_m2": 2445,
+    "bounding_rectangle_m": [
+     107.8,
+     32.2
+    ],
+    "overture_id": "722abd54-8fca-443d-9cd5-42c46b096658",
+    "label": "measured"
+   },
+   "The Beverly BE2": {
+    "floors_osm": null,
+    "footprint_m2": 1668,
+    "bounding_rectangle_m": [
+     70.8,
+     30.8
+    ],
+    "overture_id": "d1c30639-0b9c-4102-9580-f4f068c58c94",
+    "label": "measured"
+   },
+   "The Beverly BE3": {
+    "floors_osm": null,
+    "footprint_m2": 1668,
+    "bounding_rectangle_m": [
+     70.8,
+     30.8
+    ],
+    "overture_id": "365f1b74-ddd6-4d02-87d4-16f5226ff25a",
+    "label": "measured"
+   },
+   "The Beverly BE4": {
+    "floors_osm": null,
+    "footprint_m2": 1669,
+    "bounding_rectangle_m": [
+     70.8,
+     30.8
+    ],
+    "overture_id": "ee9658fe-b2ab-4ddb-8d49-75a2c1e4aa59",
+    "label": "measured"
+   },
+   "The London LD1": {
+    "floors_osm": null,
+    "footprint_m2": 970,
+    "bounding_rectangle_m": [
+     56.7,
+     27.4
+    ],
+    "overture_id": "39353c1e-ac63-4554-8c9f-d8d952e2bd33",
+    "label": "measured"
+   },
+   "The London LD2": {
+    "floors_osm": null,
+    "footprint_m2": 1441,
+    "bounding_rectangle_m": [
+     59.6,
+     41.5
+    ],
+    "overture_id": "0922baa9-f311-47a6-a2a5-f06aae84064b",
+    "label": "measured"
+   },
+   "The London LD3": {
+    "floors_osm": null,
+    "footprint_m2": 2740,
+    "bounding_rectangle_m": [
+     108.0,
+     31.7
+    ],
+    "overture_id": "6d6ef735-b7ce-4dd3-a8f7-dfb0b7abba23",
+    "label": "measured"
+   },
+   "The Paris PR1": {
+    "floors_osm": null,
+    "footprint_m2": 1461,
+    "bounding_rectangle_m": [
+     73.8,
+     28.3
+    ],
+    "overture_id": "8ecf82cd-fc77-45df-a2de-7b5ddbcccb66",
+    "label": "measured"
+   },
+   "The Paris PR2": {
+    "floors_osm": null,
+    "footprint_m2": 1461,
+    "bounding_rectangle_m": [
+     73.6,
+     28.3
+    ],
+    "overture_id": "9ba4f5b1-83df-4c53-962a-b035aa2838f2",
+    "label": "measured"
+   },
+   "The Paris PR3": {
+    "floors_osm": null,
+    "footprint_m2": 1777,
+    "bounding_rectangle_m": [
+     56.9,
+     53.2
+    ],
+    "overture_id": "e82b8c3a-d9bf-44e9-a638-67462d225c8c",
+    "label": "measured"
+   },
+   "The Paris PR5": {
+    "floors_osm": null,
+    "footprint_m2": 1649,
+    "bounding_rectangle_m": [
+     57.4,
+     46.5
+    ],
+    "overture_id": "7e562a80-9046-4325-af84-0899d9446245",
+    "label": "measured"
+   },
+   "The Paris PR6": {
+    "floors_osm": null,
+    "footprint_m2": 2116,
+    "bounding_rectangle_m": [
+     98.3,
+     30.1
+    ],
+    "overture_id": "b7f00186-c557-44e8-9fcb-08f71bbe6489",
+    "label": "measured"
+   },
+   "The Pavilion P1": {
+    "floors_osm": 31,
+    "footprint_m2": 2482,
+    "bounding_rectangle_m": [
+     107.3,
+     31.1
+    ],
+    "overture_id": "801e8b63-8fcd-4d43-9492-8cf2770ffcb2",
+    "label": "measured",
+    "height_m_estimated": 101
+   },
+   "The Pavilion P2": {
+    "floors_osm": 30,
+    "footprint_m2": 1755,
+    "bounding_rectangle_m": [
+     63.9,
+     49.3
+    ],
+    "overture_id": "f4f569e8-92ac-4e71-ac66-63bd49e250a9",
+    "label": "measured",
+    "height_m_estimated": 98
+   },
+   "The Pavilion P3": {
+    "floors_osm": 32,
+    "footprint_m2": 2591,
+    "bounding_rectangle_m": [
+     106.6,
+     31.5
+    ],
+    "overture_id": "227ac792-b2f4-4e15-899d-f2d2f9cf5491",
+    "label": "measured",
+    "height_m_estimated": 104
+   },
+   "The Pavilion P4": {
+    "floors_osm": 30,
+    "footprint_m2": 1777,
+    "bounding_rectangle_m": [
+     65.6,
+     50.2
+    ],
+    "overture_id": "99033804-025a-4655-afa1-2193b030b6d2",
+    "label": "measured",
+    "height_m_estimated": 98
+   },
+   "The Zurich ZR1": {
+    "floors_osm": null,
+    "footprint_m2": 2628,
+    "bounding_rectangle_m": [
+     109.6,
+     30.5
+    ],
+    "overture_id": "27b8af95-366e-49a6-b271-700a24c99fde",
+    "label": "measured"
+   },
+   "The Zurich ZR2": {
+    "floors_osm": null,
+    "footprint_m2": 1593,
+    "bounding_rectangle_m": [
+     74.1,
+     29.0
+    ],
+    "overture_id": "5cd378c0-066e-4fcf-bb1b-118291d19cf0",
+    "label": "measured"
+   },
+   "The Zurich ZR3": {
+    "floors_osm": null,
+    "footprint_m2": 1866,
+    "bounding_rectangle_m": [
+     66.0,
+     49.2
+    ],
+    "overture_id": "f487f1ff-8026-479e-9495-c5bb3fe1eed4",
+    "label": "measured"
+   },
+   "Vincom Mega Mall Ocean Park": {
+    "floors_osm": null,
+    "footprint_m2": 14427,
+    "bounding_rectangle_m": [
+     240.7,
+     73.3
+    ],
+    "overture_id": "fafe49a9-57f6-43a9-9524-af39614724dc",
+    "label": "measured"
+   },
+   "Zenpark R1.01": {
+    "floors_osm": 31,
+    "footprint_m2": 2329,
+    "bounding_rectangle_m": [
+     107.1,
+     29.4
+    ],
+    "overture_id": "9131cb32-8441-4b9e-9cff-e9bcd8acf36a",
+    "label": "measured",
+    "height_m_estimated": 101
+   },
+   "Zenpark R1.02": {
+    "floors_osm": 31,
+    "footprint_m2": 1646,
+    "bounding_rectangle_m": [
+     58.1,
+     52.0
+    ],
+    "overture_id": "e208c363-839c-43b1-9d01-bbee501c446c",
+    "label": "measured",
+    "height_m_estimated": 101
+   },
+   "Zenpark R1.03": {
+    "floors_osm": 31,
+    "footprint_m2": 1628,
+    "bounding_rectangle_m": [
+     57.6,
+     51.7
+    ],
+    "overture_id": "efd384b0-8d58-41e2-bc0f-d7e5567fddb3",
+    "label": "measured",
+    "height_m_estimated": 101
+   },
+   "Zenpark R1.05": {
+    "floors_osm": 31,
+    "footprint_m2": 2283,
+    "bounding_rectangle_m": [
+     105.4,
+     29.2
+    ],
+    "overture_id": "697388cf-2be4-402a-903f-dfe715a38e1e",
+    "label": "measured",
+    "height_m_estimated": 101
+   }
+  }
+ },
+ "clusters": {
+  "sapphire_1": {
+   "names": "S1.01-S1.12 without S1.04: 11 towers",
+   "floors": {
+    "value": "26-28 above ground + 1 basement",
+    "label": "published",
+    "source": "https://vinhomes.vn/vi/phan-khu-sapphire-1-vinhomes-ocean-park-phu-hop-voi-nhung-khach-hang-nao",
+    "note": "per tower see towers_measured"
+   },
+   "podium": {
+    "value": "1-2 floors of shophouse at the base",
+    "label": "published",
+    "source": "https://market.vinhomes.vn/blog/phan-khu-s1-vinhomes-ocean-park",
+    "source_match": "probable"
+   },
+   "plan": {
+    "value": "3 Z-shaped towers with 19 flats a floor, the rest L-shaped with 22 a floor",
+    "label": "published",
+    "source": "https://market.vinhomes.vn/blog/phan-khu-s1-vinhomes-ocean-park",
+    "source_match": "probable"
+   },
+   "windows_balconies": {
+    "value": "studio has 1 balcony, 2- and 3-bedroom flats 2 balconies; large windows and full-height balcony doors",
+    "label": "published",
+    "source": "https://www.vietnam.vn/en/chat-song-tinh-hoa-tai-2-toa-can-ho-sapphire-cuoi-cung-cua-vinhomes-ocean-park",
+    "note": "flats per floor + balconies per flat gives the balcony count per floor"
+   },
+   "colours": {
+    "value": null,
+    "label": "unknown",
+    "source": null,
+    "note": "Searched five ways in two languages; no text states the facade colours. Read them from a photograph."
+   },
+   "ac_louvres": {
+    "value": null,
+    "label": "unknown",
+    "source": null,
+    "note": "No source found; take it from a photograph."
+   },
+   "crown": {
+    "value": null,
+    "label": "unknown",
+    "source": null,
+    "note": "No source found; take it from a photograph."
+   },
+   "year": {
+    "value": "first Ocean Park 1 handovers April 2020; S1 sold from mid 2019, S1.02 launched July 2020",
+    "label": "published",
+    "source": "https://market.vinhomes.vn/du-an/vinhomes-ocean-park",
+    "other": "https://vtcnews.vn/mo-ban-s102-tam-diem-soi-dong-va-thong-minh-cua-du-an-vinhomes-ocean-park-ar560148.html",
+    "source_match": "probable"
+   }
+  },
+  "sapphire_2": {
+   "names": "S2.01-S2.19: 16 towers",
+   "floors": {
+    "value": "25-28 above ground + 1 basement",
+    "label": "published",
+    "source": "https://vinhomes.vn/vi/kham-pha-cac-phan-khu-vinhomes-ocean-park",
+    "source_match": "probable"
+   },
+   "podium": {
+    "value": "S2.01: ground floor shophouse, flats from 2 to 27",
+    "label": "published",
+    "source": "https://nhadepvinhomes.com.vn/mat-bang-toa-s2-01-vinhomes-ocean-park/"
+   },
+   "plan": {
+    "value": "S2.01 is the only Z plan here; others L (about 57x53 m) or long slab (about 106x30 m); 22 flats a floor",
+    "label": "published",
+    "source": "https://www.villasvinhomesriverside.com/1-2-3-bedroom-studio-apartments-for-rent-in-s201-s202-s203-s205-s206-s207-subdivision-sapphire-2-vinhomes-ocean-park.html",
+    "note": "slab/L sizes measured by us"
+   },
+   "colours": {
+    "value": null,
+    "label": "unknown",
+    "source": null,
+    "note": "No source found; take it from a photograph."
+   },
+   "ac_louvres": {
+    "value": null,
+    "label": "unknown",
+    "source": null,
+    "note": "No source found; take it from a photograph."
+   },
+   "crown": {
+    "value": null,
+    "label": "unknown",
+    "source": null,
+    "note": "No source found; take it from a photograph."
+   },
+   "year": {
+    "value": "2020 to 2021",
+    "label": "estimated",
+    "source": "https://market.vinhomes.vn/du-an/vinhomes-ocean-park"
+   }
+  },
+  "zenpark_ruby_r1": {
+   "names": "R1.01 (sold as Ichi Zen, last), R1.02, R1.03, R1.05",
+   "floors": {
+    "value": "30-31 + 1 basement",
+    "label": "published",
+    "source": "https://batdongsan.com.vn/du-an-can-ho-chung-cu-gia-lam/the-zenpark-pj5197",
+    "source_match": "probable"
+   },
+   "facade": {
+    "value": "Finish raised above Sapphire. Wide loggias with glass doors; bedroom glazing floor to ceiling. Japanese garden with torii gate, red wooden bridge, stone bridges and lanterns, pines, koi pond",
+    "label": "published",
+    "source": "https://market.vinhomes.vn/blog/the-zenpark-vinhomes-ocean-park",
+    "others": [
+     "https://znews.vn/loat-loi-the-cua-can-ho-r101-ichi-zen-the-zenpark-post1448331.html",
+     "https://zenpark.vinhomes.io/"
+    ],
+    "source_match": "probable"
+   },
+   "colours": {
+    "value": null,
+    "label": "unknown",
+    "source": null,
+    "note": "No source found; take it from a photograph."
+   },
+   "year": {
+    "value": "R1.02, R1.03, R1.05 handed over; R1.01 sold in 2023, so about 2022 and 2024-25",
+    "label": "estimated",
+    "source": "https://batdongsan.com.vn/du-an-can-ho-chung-cu-gia-lam/the-zenpark-pj5197"
+   }
+  },
+  "the_pavilion": {
+   "names": "P1-P4, Singapore-garden theme",
+   "floors": {
+    "value": "30-32",
+    "label": "published",
+    "source": "https://cafeland.vn/du-an/phan-khu-the-pavilion-gia-lam-3059.html",
+    "source_match": "probable"
+   },
+   "facade": {
+    "value": "wide balconies and floor-to-ceiling bedroom windows",
+    "label": "published",
+    "source": "https://market.vinhomes.vn/blog/the-zenpark-vinhomes-ocean-park",
+    "source_match": "probable"
+   },
+   "colours": {
+    "value": null,
+    "label": "unknown",
+    "source": null,
+    "note": "No source found; take it from a photograph."
+   },
+   "year": {
+    "value": "handover from Q1 2024",
+    "label": "published",
+    "source": "https://thuviennhadat.vn/du-an-bat-dong-san/the-pavilion---vinhomes-ocean-park-173.html",
+    "source_match": "probable"
+   }
+  },
+  "masteri_waterfront": {
+   "names": "H1 The Nomad, H2 The Envy, H3 The Collection (Hawaii); M1, M2, M3 (Miami)",
+   "floors": {
+    "value": {
+     "H1": 26,
+     "H2": 38,
+     "H3": 26,
+     "M1": 26,
+     "M2": 30,
+     "M3": 26
+    },
+    "label": "published",
+    "source": "https://masterisehomes.com/masteri-waterfront/?lang=en",
+    "note": "agrees with OSM; contractor's page lists 27/30/38: https://newtecons.vn/en/project/masteri-waterfront/"
+   },
+   "facade": {
+    "value": "Horizontal bars run along the whole facade as ocean waves, with the brand's signature colours; Low-E glass from floor to ceiling; glass doors to balconies",
+    "label": "published",
+    "source": "https://masterisehomes.com/masteri-waterfront/about-us/?lang=en",
+    "other": "https://masterisehomes.com/masteri-waterfront/subdivision/hawaii/?lang=en"
+   },
+   "colours": {
+    "value": null,
+    "label": "unknown",
+    "source": null,
+    "note": "'brand signature colours' is all the maker says"
+   },
+   "year": {
+    "value": "M towers topped and finishing May 2023; handover from Q2 2023",
+    "label": "published",
+    "source": "https://masterisehomes.com/lumiere-evergreen/2023/12/26/may-2023-masteri-waterfront-final-stage-ready-for-handling/?lang=en"
+   }
+  },
+  "the_zurich": {
+   "floors": {
+    "value": 37,
+    "label": "published",
+    "source": "https://thuviennhadat.vn/du-an-bat-dong-san/the-zurich---vinhomes-ocean-park-92.html",
+    "note": "one source only",
+    "source_match": "probable"
+   },
+   "plan": {
+    "value": "ZR1 U-shaped, ZR2 Z-shaped, ZR3 T-shaped",
+    "label": "published",
+    "source": "https://thuviennhadat.vn/du-an-bat-dong-san/the-zurich---vinhomes-ocean-park-92.html",
+    "source_match": "probable"
+   },
+   "year": {
+    "value": "ZR1 topped May 2024; planned handover ZR1 Aug 2025, ZR2 Dec 2025, ZR3 Jun 2026",
+    "label": "published",
+    "source": "https://thuviennhadat.vn/du-an-bat-dong-san/the-zurich---vinhomes-ocean-park-92.html",
+    "note": "another page says 2027; whether complete today is unconfirmed",
+    "source_match": "probable"
+   },
+   "colours": {
+    "value": null,
+    "label": "unknown",
+    "source": null,
+    "note": "No source found; take it from a photograph."
+   }
+  },
+  "the_beverly": {
+   "floors": {
+    "value": "24-26 (developer sales site); BE1 29 on another broker page",
+    "label": "published",
+    "source": "https://vinhomeoceanpark.com.vn/the-beverly",
+    "conflict": "https://vinhomesmienbac.com.vn/the-beverly"
+   },
+   "plan": {
+    "value": "BE1 U-shaped",
+    "label": "published",
+    "source": "https://vinhomesland.vn/toa-be1-vinhomes-ocean-park/"
+   },
+   "year": {
+    "value": "planned handover Q3-Q4 2026",
+    "label": "published",
+    "source": "https://vinhomeoceanpark.com.vn/the-beverly"
+   },
+   "style": {
+    "value": "sold as American style; no facade details",
+    "label": "published",
+    "source": "https://vin.city/the-beverly-the-metropolitan-vinhomes-ocean-park/",
+    "source_match": "probable"
+   },
+   "colours": {
+    "value": null,
+    "label": "unknown",
+    "source": null,
+    "note": "No source found; take it from a photograph."
+   }
+  },
+  "the_london": {
+   "floors": {
+    "value": 26,
+    "label": "published",
+    "source": "https://thuviennhadat.vn/du-an-bat-dong-san/the-london-vinhomes-ocean-park-5880.html",
+    "source_match": "probable"
+   },
+   "style": {
+    "value": "said to be inspired by classical English architecture",
+    "label": "published",
+    "source": "https://thuviennhadat.vn/du-an-bat-dong-san/the-london-vinhomes-ocean-park-5880.html",
+    "source_match": "probable"
+   },
+   "year": {
+    "value": "handover planned Q3 2026, other pages 2027",
+    "label": "published",
+    "source": "https://vinhomeoceanpark.com.vn/the-london"
+   },
+   "colours": {
+    "value": null,
+    "label": "unknown",
+    "source": null,
+    "note": "No source found; take it from a photograph."
+   }
+  },
+  "the_paris": {
+   "floors": {
+    "value": "PR6 38, others 30",
+    "label": "published",
+    "source": "https://vinhomeoceanpark.com.vn/the-paris",
+    "note": "another page says 26-35; PR1 30: https://chungcuvinoceanpark.vn/toa/pr1/"
+   },
+   "year": {
+    "value": "handover planned Q4 2026 to Q2 2027",
+    "label": "published",
+    "source": "https://vinhomeoceanpark.com.vn/the-paris",
+    "note": "may still be scaffolded or unfinished; one page says it was at piling stage. Confirm by picture."
+   },
+   "colours": {
+    "value": null,
+    "label": "unknown",
+    "source": null,
+    "note": "No source found; take it from a photograph."
+   }
+  },
+  "lumiere_orient_pearl": {
+   "note": "Not in your list, but a building site inside Ocean Park 1 today",
+   "floors": {
+    "value": "4 towers of about 30 floors",
+    "label": "published",
+    "source": "https://masteriseland.vn/lumiere-orient-pearl/"
+   },
+   "year": {
+    "value": "under construction, planned handover 2027",
+    "label": "published",
+    "source": "https://masterisehomes.com/lumiere-orientpearl/en/tin-tuc/lumiere-orient-pearl-a-drop-of-morning-dew-in-the-heart-of-ocean-park-1-62"
+   }
+  },
+  "techno_park_tower": {
+   "floors": {
+    "value": "45 above ground + 3 basements (43 office, 1 commercial)",
+    "label": "published",
+    "source": "https://baodautu.vn/batdongsan/vingroup-ra-mat-techno-park---toa-van-phong-thong-minh-top-10-the-gioi-d140609.html"
+   },
+   "height_m": {
+    "value": 186.18,
+    "label": "published",
+    "source": "https://baodautu.vn/batdongsan/vingroup-ra-mat-techno-park---toa-van-phong-thong-minh-top-10-the-gioi-d140609.html",
+    "note": "Also given by Wikipedia (186.2) and the facade-lighting firm. CTBUH and Savills say 226 m; reason for the gap not found (a spire or a different datum are guesses). 186.18/45 = 4.14 m a floor, normal for offices; 226/45 = 5.0 is not. Use 186 until a photograph decides.",
+    "conflicts": [
+     "https://www.skyscrapercenter.com/building/technopark-tower/42125",
+     "https://lightaz.com/led-project-details/technopark-tower?p=3413",
+     "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Vietnam"
+    ]
+   },
+   "storey_m": {
+    "value": 4.14,
+    "label": "estimated",
+    "source": "height / floors"
+   },
+   "floor_plate_m2": {
+    "value": 2700,
+    "label": "published",
+    "source": "https://baodautu.vn/batdongsan/vingroup-ra-mat-techno-park---toa-van-phong-thong-minh-top-10-the-gioi-d140609.html",
+    "note": "footprint in OSM 4030 m2, 91x62 m, probably including the podium"
+   },
+   "facade": {
+    "value": "All-glass unitised aluminium curtain wall on podium and tower: 26 mm Low-E insulating glass, laminated safety glass; louvres on the plant floors; angular 'diamond' faceting with a V motif; decorative LED facade lighting",
+    "label": "published",
+    "source": "https://eurowindow.biz/tin-tuc/tin-du-an/techno-park-tower-toa-thap-cong-nghe-cao-cua-vingroup-su-dung-san-pham-eurowindow.html",
+    "others": [
+     "https://onehousing.vn/blog/technopark-tower-bieu-tuong-dau-tu-o-vinhomes-ocean-park",
+     "https://vnexpress.net/vingroup-ky-vong-hut-gioi-cong-nghe-den-technopark-tower-nho-thiet-ke-xanh-4267224.html"
+    ],
+    "source_match": "probable"
+   },
+   "twin": {
+    "value": "two linked tower volumes over a shared basement",
+    "label": "published",
+    "source": "https://timvanphong.com.vn/techno-park-tower/",
+    "note": "only some pages say so; check the outline",
+    "source_match": "probable"
+   },
+   "surroundings": {
+    "value": "3000 m2 of floating solar panels (600 kWp) on the lake beside it",
+    "label": "published",
+    "source": "https://vnexpress.net/vingroup-ky-vong-hut-gioi-cong-nghe-den-technopark-tower-nho-thiet-ke-xanh-4267224.html"
+   },
+   "glass_colour": {
+    "value": null,
+    "label": "unknown",
+    "source": null,
+    "note": "No source found; take it from a photograph."
+   },
+   "year": {
+    "value": "2021 (launched April 2021)",
+    "label": "published",
+    "source": "https://www.skyscrapercenter.com/building/technopark-tower/42125"
+   }
+  },
+  "vinuni": {
+   "floors": {
+    "value": "main block 10 floors with a central tower",
+    "label": "published",
+    "source": "https://www.vingroup.net/en/news/detail/1952/vinuni-groundbreaking-ceremony-not-for-profit-university-with-international-standard"
+   },
+   "height_m": {
+    "value": 108,
+    "label": "published",
+    "source": "https://vnexpress.net/truong-dai-hoc-3-500-ty-dong-cua-vingroup-4042641.html",
+    "note": "tower, sun emblem on top",
+    "source_match": "probable"
+   },
+   "facade": {
+    "value": "White painted base colour. Press calls it neoclassical, the university Gothic: tall vertical pillars recalling Roman stone columns, main block as 'wings of knowledge', sun (Apollo) emblem on the tower. Colonnades open on the gardens",
+    "label": "published",
+    "source": "https://vinuni.edu.vn/vi/dai-hoc-vinuni-chinh-thuc-khanh-thanh/",
+    "others": [
+     "https://infonet.vietnamnet.vn/khanh-thanh-dai-hoc-tinh-hoa-phi-loi-nhuan-dau-tien-vinuni-22213.html",
+     "https://admissions.vinuni.edu.vn/the-highlights-of-the-opening-day/"
+    ],
+    "caution": "the emblem's finish is unpublished"
+   },
+   "site": {
+    "value": "23 ha, 84-86% green; 9 blocks (OSM names A to I with 2-4 floors)",
+    "label": "published",
+    "source": "https://vinuni.edu.vn/wp-content/uploads/2020/07/VinUnis-Facility.pdf"
+   },
+   "designers": {
+    "value": "AECOM (architecture), Westgreen (landscape), HBA (interiors); built by Unicons",
+    "label": "published",
+    "source": "https://unicons.vn/project/truong-dai-hoc-vinuni/"
+   },
+   "year": {
+    "value": "opened January 2020",
+    "label": "published",
+    "source": "https://vietstock.vn/2020/01/chinh-thuc-khanh-thanh-truong-dai-hoc-vinuni-737-724806.htm"
+   }
+  },
+  "vincom_mega_mall": {
+   "floors": {
+    "value": 4,
+    "label": "published",
+    "source": "https://mia.vn/cam-nang-du-lich/vincom-mega-mall-ocean-park-17837",
+    "note": "pre-opening travel page"
+   },
+   "area_m2": {
+    "value": 56000,
+    "label": "published",
+    "source": "https://diendandoanhnghiep.vn/khai-truong-tttm-vincom-mega-mall-ocean-park-tam-diem-mua-sam-vui-choi-giai-tri-phia-dong-ha-noi-187507.html"
+   },
+   "facade": {
+    "value": "Skin carved in soft flowing wave lines over a diamond-cut motif, with moving light at night",
+    "label": "published",
+    "source": "https://vietnamnews.vn/brand-info/809618/whats-hot-at-vincom-mega-mall-ocean-park.html"
+   },
+   "footprint": {
+    "value": "240.7 x 73.3 m, 14427 m2",
+    "label": "measured",
+    "source": "Overture Maps, themes buildings, segments, land and water, fetched by 23 December 2026: sources/ocean-park/map.json names the release (OpenStreetMap contributors, ODbL; metric footprint measured with shapely)"
+   },
+   "colours": {
+    "value": null,
+    "label": "unknown",
+    "source": null,
+    "note": "No source found; take it from a photograph."
+   },
+   "height_m": {
+    "value": null,
+    "label": "unknown",
+    "source": null,
+    "note": "4 mall floors suggests about 22-26 m (estimated)"
+   },
+   "year": {
+    "value": "opened 11 December 2020",
+    "label": "published",
+    "source": "https://vnbusiness.vn/vincom-retail-khai-truong-trung-tam-thuong-mai-thu-80.html"
+   }
+  },
+  "vinschool": {
+   "plan": {
+    "value": "One 17,800 m2 campus: an H-shaped main block and two L-shaped blocks, sports pitches around",
+    "label": "published",
+    "source": "https://onehousing.vn/blog/vinschool-ocean-park"
+   },
+   "sites": {
+    "value": "land-use outlines: primary 17662 m2, secondary 9615, high school 16099, kindergarten 8817",
+    "label": "measured",
+    "source": "Overture Maps, themes buildings, segments, land and water, fetched by 23 December 2026: sources/ocean-park/map.json names the release (OpenStreetMap contributors, ODbL; metric footprint measured with shapely)"
+   },
+   "floors": {
+    "value": null,
+    "label": "unknown",
+    "source": null,
+    "note": "No source found; take it from a photograph."
+   },
+   "colours": {
+    "value": null,
+    "label": "unknown",
+    "source": null,
+    "note": "No source found; take it from a photograph."
+   },
+   "year": {
+    "value": "kindergarten opened September 2020",
+    "label": "published",
+    "source": "https://vinschool.edu.vn/?p=37094"
+   }
+  },
+  "brighton_college": {
+   "facade": {
+    "value": "Traditional Western brick buildings with baked brick and bamboo; two main buildings (Prep, Senior), each around a sky-lit atrium; press compares it to Hogwarts",
+    "label": "published",
+    "source": "https://e.vnexpress.net/photo/education/hogwarts-hanoi-vietnam-school-inspired-by-harry-potter-4747331.html",
+    "other": "https://whichschooladvisor.com/vietnam/school-review/brighton-college-vietnam",
+    "caution": "The gmp arcades often quoted belong to the Ho Chi Minh City school"
+   },
+   "site": {
+    "value": "3.4 ha published; 33662 m2 in OSM",
+    "label": "published",
+    "source": "https://en.vietnamplus.vn/200-year-old-british-school-opens-campus-in-hanoi-post288069.vnp"
+   },
+   "floors": {
+    "value": null,
+    "label": "unknown",
+    "source": null,
+    "note": "No source found; take it from a photograph."
+   },
+   "year": {
+    "value": "August 2023",
+    "label": "published",
+    "source": "https://www.relocatemagazine.com/brighton-college-opens-school-in-vietnam-0923"
+   }
+  }
+ },
+ "low_rise": {
+  "styles": {
+   "value": "San Ho and Hai Au: Indochine. Sao Bien and Ngoc Trai: Mediterranean",
+   "label": "published",
+   "source": "https://onehousing.vn/blog/biet-thu-vinhomes-ocean-park",
+   "also": "https://vinhomes.vn/vi/cac-loai-hinh-biet-thu-vinhomes-ocean-park",
+   "source_match": "probable"
+  },
+  "how_to_read_the_footprints": {
+   "value": "OSM 'house' outlines of about 150 m2 are PAIRS of semi-detached villas: a listing gives 77 m2 per floor per semi on a 150 m2 plot. Split them down the middle.",
+   "label": "estimated",
+   "source": "https://batdongsan.com.vn/nha-dat-ban-vinhomes-ocean-park-gia-lam/p16",
+   "measured": "Ngoc Trai 347 outlines, median 11.6 x 13.0 m; San Ho 178, median 11.3 x 14.9 m. Hai Au and Sao Bien rows are drawn less regularly."
+  },
+  "front_setback": {
+   "value": "about 3 m front, 2 m back",
+   "label": "published",
+   "source": "https://www.otofun.net.vn/threads/song-tai-vinhome-ocean-park.1772825/page-320",
+   "note": "forum, typical rule; it fits the measured facade-to-facade widths below",
+   "source_match": "probable"
+  },
+  "quarters": {
+   "san_ho": {
+    "count": {
+     "value": "329: 44 detached, 196 semi, 89 shophouse, no terraces",
+     "label": "published",
+     "source": "https://vinhomebysalereal.vn/phan-khu-san-ho-vinhomes-ocean-park-1/",
+     "source_match": "probable"
+    },
+    "lots": {
+     "value": "detached 204-299 m2, front from 12 m, 40-50% built; semi 103-150 m2, front about 10 m, 50-55% built; shophouse 60-113.5 m2",
+     "label": "published",
+     "source": "https://duan-vinhomes.com/san-ho-vinhomes-ocean-park/",
+     "source_match": "probable"
+    },
+    "storeys": {
+     "value": "3 + rooftop room (tum), i.e. 3.5",
+     "label": "published",
+     "source": "https://duan-vinhomes.com/san-ho-vinhomes-ocean-park/",
+     "source_match": "probable"
+    },
+    "style": {
+     "value": "Indochine: square windows, French arched doors, steep tiled roofs",
+     "label": "published",
+     "source": "https://onehousing.vn/blog/khu-san-ho-vinhomes-ocean-park",
+     "source_match": "probable"
+    },
+    "wall_and_tile_colour": {
+     "value": null,
+     "label": "unknown",
+     "source": null,
+     "note": "No source found; take it from a photograph."
+    }
+   },
+   "hai_au": {
+    "count": {
+     "value": "512-522, all shophouse per one developer page, villas too on others",
+     "label": "published",
+     "source": "https://online.vinhomes.vn/phan-khu-hai-au-vinhomes-ocean-park",
+     "source_match": "probable"
+    },
+    "lots": {
+     "value": "terrace 90-145 m2, front 5-7.5 m; semi 142-160 m2; detached 150.6-417.5 m2",
+     "label": "published",
+     "source": "https://vinhomesmienbac.com.vn/biet-thu-lien-ke-vinhomes-ocean-park-1-gia-ban-mat-bang"
+    },
+    "storeys": {
+     "value": "3 + tum for villas, 4 + tum (some 5) for shophouse rows on Hai Au 2",
+     "label": "published",
+     "source": "https://vinhomes.vn/vi/thong-tin-biet-thu-lien-ke-hai-au-vinhomes-ocean-park"
+    },
+    "style": {
+     "value": "Indochine, a mix of French and Vietnamese",
+     "label": "published",
+     "source": "https://onehousing.vn/blog/khu-san-ho-vinhomes-ocean-park",
+     "source_match": "probable"
+    },
+    "use": {
+     "value": "shops along both sides of Hai Au 2, a night-market street",
+     "label": "published",
+     "source": "https://lienkevinhomesoceanpark.com.vn/phan-khu-hai-au-vinhomes-ocean-park/",
+     "source_match": "probable"
+    },
+    "wall_and_tile_colour": {
+     "value": null,
+     "label": "unknown",
+     "source": null,
+     "note": "No source found; take it from a photograph."
+    }
+   },
+   "sao_bien": {
+    "count": {
+     "value": "788: 59 detached, 257 semi, 122 terrace, 350 shophouse",
+     "label": "published",
+     "source": "https://online.vinhomes.vn/phan-khu-sao-bien-vinhomes-ocean-park",
+     "source_match": "probable"
+    },
+    "lots": {
+     "value": "terrace 71-130 m2, front 7.5-9.5 m; semi 122-150 m2, front 10 m",
+     "label": "published",
+     "source": "https://vinhomes.vn/vi/biet-thu-lien-ke-sao-bien-vinhomes-ocean-park"
+    },
+    "storeys": {
+     "value": "4 + tum terraces, 3 + tum semis",
+     "label": "published",
+     "source": "https://vinhomes.vn/vi/biet-thu-lien-ke-sao-bien-vinhomes-ocean-park"
+    },
+    "style": {
+     "value": "Mediterranean, mainly white, arches in roofline, windows and gates; semi pairs mirror each other in colour and ornament",
+     "label": "published",
+     "source": "https://onehousing.vn/blog/biet-thu-vinhomes-ocean-park",
+     "source_match": "probable"
+    },
+    "roof": {
+     "value": null,
+     "label": "unknown",
+     "source": null,
+     "note": "No source found; take it from a photograph."
+    }
+   },
+   "ngoc_trai": {
+    "count": {
+     "value": "183 detached, 311 semi, 115 terrace, 116 shophouse (one of several versions)",
+     "label": "published",
+     "source": "https://vinhomesoceanpark123.com.vn/tin-tuc/phan-khu-ngoc-trai-vinhomes-ocean-park-1-gia-lam-ha-noi.html",
+     "source_match": "probable"
+    },
+    "lots": {
+     "value": "terrace 60-121 m2, front 5-8 m (example 70.8 m2, 5.9 m front); semi 150 m2, front 8.4-10 m; large detached 288 m2, 137 m2 per floor, front 16 m",
+     "label": "published",
+     "source": "https://vinhomes.vn/vi/biet-thu-lien-ke-vinhomes-ocean-park-mat-bang-thiet-ke-moi-nhat"
+    },
+    "storeys": {
+     "value": "terrace 4 + tum, villas 3 + tum",
+     "label": "published",
+     "source": "https://vinhomes.vn/vi/thong-tin-biet-thu-lien-ke-ngoc-trai-vinhomes-ocean-park",
+     "source_match": "probable"
+    },
+    "style": {
+     "value": "Mediterranean: gently sloping eaves, wide arched windows beside square ones",
+     "label": "published",
+     "source": "https://dongphuongland.vn/tieu-khu-ngoc-trai-vinhomes-ocean-park-1",
+     "source_match": "probable"
+    },
+    "roof": {
+     "value": null,
+     "label": "unknown",
+     "source": null,
+     "note": "colour not stated"
+    }
+   }
+  },
+  "gate_fence_garden": {
+   "value": null,
+   "label": "unknown",
+   "source": null,
+   "note": "Only 'arches in the gates' (Sao Bien). Material, height and hedges need photographs."
+  },
+  "storey_height_m": {
+   "value": 3.4,
+   "label": "estimated",
+   "source": null,
+   "note": "no published figure"
+  }
+ },
+ "traditional_landmarks_note": "Overture also holds the Vietnam National University of Agriculture blocks with facade colour yellow (#FFFF00 tag) and flat or gabled roofs: these are outside the development."
+}

@@ -1,0 +1,16 @@
+{
+ "name": "Ocean Park",
+ "levels": {"full": [], "middle": ["--middle"], "cheap": ["--cheap"]},
+ "level": "middle",
+ "build": {
+  "run": "tools/all.sh",
+  "makes": "game/data/finish/finish.json",
+  "from": ["sources", "tools", "game/data", "game/assets"],
+  "clean": ["game/assets", "game/data"],
+  "needs": ["node"],
+  "python": ["numpy==2.5.5", "shapely==2.2.0", "mapbox_earcut==2.1.0", "pillow==13.0.0", "rasterio==1.5.1", "pyproj==3.8.0", "opencv-python-headless==5.0.0.93", "scipy==1.18.1"],
+  "pythons": ["3.12", "3.14"],
+  "minutes": 10
+ },
+ "browser": {"port": 8030, "https": 8460, "share": 75, "idle": 90, "touch": "F:In / out,G:Drive for me,T:Where to,C:Camera,L:Later,Space:Brake,Tab:Hide text"}
+}

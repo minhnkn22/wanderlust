@@ -1,0 +1,41 @@
+{
+ "about": "Circular 79/2024 gives the sizes and the colours (research/air_and_life.json). How the signs are set is general knowledge, the letters are Liberation Sans, not the police's own. Series J and W are not given out to anybody, so no plate here is somebody's.",
+ "size": [
+  190,
+  140
+ ],
+ "colour": "#eeeeea",
+ "edge": {
+  "colour": "#151515",
+  "width": 2.5,
+  "inset": 3,
+  "radius": 8
+ },
+ "fine": 1.5,
+ "count": 96,
+ "seed": 9,
+ "lines": [
+  {
+   "number": "2[9]-[JW][123456789]",
+   "font": "../fonts/LiberationSans-Bold.ttf",
+   "colour": "#151515",
+   "at": [
+    95,
+    42
+   ],
+   "height": 42,
+   "wide": 128
+  },
+  {
+   "number": "999.99",
+   "font": "../fonts/LiberationSans-Bold.ttf",
+   "colour": "#151515",
+   "at": [
+    95,
+    98
+   ],
+   "height": 44,
+   "wide": 160
+  }
+ ]
+}

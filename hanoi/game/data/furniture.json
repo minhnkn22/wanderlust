@@ -1,0 +1,300 @@
+{
+ "about": "Street furniture of Ocean Park: styles and rules. Metres. What the map gives as points stands where it says. The rest follows these rules, which are estimates until counted on photographs.",
+ "rules": {
+  "lamps": {
+   "secondary": {
+    "kind": "lamp",
+    "every": 32,
+    "sides": 2,
+    "median": {
+     "kind": "lamp_double",
+     "every": 32
+    }
+   },
+   "primary": {
+    "kind": "lamp",
+    "every": 32,
+    "sides": 2
+   },
+   "tertiary": {
+    "kind": "lamp",
+    "every": 32,
+    "sides": 2,
+    "median": {
+     "kind": "lamp_double",
+     "every": 32
+    }
+   },
+   "residential": {
+    "kind": "lamp_low",
+    "every": 26,
+    "sides": 1
+   },
+   "from": "Newone - VinBus 02, 03 (2021): two-armed lamps in the median about 32 m apart. lightaz.com, TechnoPark from the avenue, and Newone - VinBus Depot VOP: one curved arm at the kerb",
+   "rows": [
+    {
+     "kind": "lamp",
+     "line": [
+      [
+       1150.2,
+       57.1
+      ],
+      [
+       1204.0,
+       87.8
+      ]
+     ],
+     "every": 21.0,
+     "off": 0,
+     "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02 and 04: the nearest tall lamp by its solved bearing, 2.5 m behind the kerb of the bay. The others in line behind it, 21 m apart: estimate"
+    }
+   ]
+  },
+  "bench_every": 38,
+  "planters": 90,
+  "parasols": {
+   "from": "from the air (masterisehomes.com, drones over the lagoon and the lakes) they stand in rows. How far apart: by eye. On the lagoon: huts of palm leaf with two loungers of brown wood each, in two rows (vinhomesland.vn, the salt lagoon from the air, and masterisehomes.com, its beach at sunset). `share` under 1 leaves places out by lot, which nobody has seen",
+   "salt": {
+    "kind": "hut",
+    "rows": [
+     6.5,
+     11.5
+    ],
+    "every": 5.75,
+    "share": 1.0
+   },
+   "fresh": {
+    "kind": "hut",
+    "rows": [
+     13
+    ],
+    "every": 25.5,
+    "share": 1.0
+   }
+  },
+  "mended_every": 70,
+  "manhole_every": 48,
+  "drain_every": 27,
+  "path_lamps": {
+   "every": 16,
+   "from": "estimate: a chain of lamps along the shore is on lightaz.com's night pictures, their distance was not read"
+  },
+  "sites": {
+   "cabins": 5,
+   "cranes": {
+    "Masteri Lakeside": 1,
+    "LUMIÈRE Orient Pearl": 2
+   },
+   "roof_high": 5.4,
+   "buses": 0.8,
+   "from": "roofs, fence and gate of the depot: Newone - VinBus Depot VOP, from its solved camera. How many buses stand there, cranes, cabins and hoardings: guesses. No cranes at The Senique, whose frame was complete in May"
+  }
+ },
+ "styles": {
+  "lamp": {
+   "make": "lamp",
+   "height": 9.0,
+   "arm": 1.9,
+   "rise": 0.7,
+   "tone": "8f9496",
+   "from": "shape: Newone - VinBus Depot VOP. Height estimated"
+  },
+  "lamp_double": {
+   "make": "lamp",
+   "height": 10.0,
+   "arm": 1.7,
+   "arms": 2,
+   "rise": 0.75,
+   "tone": "9a9ea1",
+   "from": "Newone - VinBus 02, 03 (2021)"
+  },
+  "lamp_low": {
+   "make": "lamp",
+   "height": 6.0,
+   "arm": 0.8,
+   "rise": 0.2,
+   "foot": 0.07,
+   "top": 0.04,
+   "tone": "55595c",
+   "from": "estimate"
+  },
+  "lamp_park": {
+   "make": "lamp",
+   "height": 3.5,
+   "foot": 0.05,
+   "top": 0.04,
+   "globe": 0.19,
+   "tone": "1b1c1e",
+   "from": "black iron with white globes: Newone - first blue VinFast VF 9 Plus 6 seats 02. One globe here, three to five there"
+  },
+  "signal": {
+   "make": "signal_post"
+  },
+  "post": {
+   "make": "post"
+  },
+  "shelter": {
+   "make": "shelter",
+   "from": "estimate"
+  },
+  "bin": {
+   "make": "bin",
+   "from": "estimate"
+  },
+  "charger": {
+   "make": "charger",
+   "from": "estimate"
+  },
+  "scooter_box": {
+   "make": "charger",
+   "high": 1.6,
+   "wide": 1.1,
+   "deep": 0.6,
+   "from": "estimate"
+  },
+  "bollard": {
+   "make": "bollard"
+  },
+  "kerb_high": {
+   "make": "kerb_high",
+   "high": 0.3,
+   "wide": 0.2,
+   "tone": "8f8a7e",
+   "from": "Newone - VinBus 02, 04, 05 (2021): grey cast stone along the strips"
+  },
+  "pit_street": {
+   "make": "pit",
+   "size": 1.5,
+   "earth": "4a3423",
+   "tone": "8a857a",
+   "from": "Newone - VinBus 09 to 12 (2021): bare brown earth, about 1.5 m across by eye"
+  },
+  "stakes": {
+   "make": "stakes",
+   "high": 1.7,
+   "foot": 0.75,
+   "tone": "6e5a45",
+   "from": "Newone - VinBus 09, 10, 12 (2021): three or four wooden poles at each tree. By 2026 some will be gone: they stay, estimate"
+  },
+  "planter": {
+   "make": "planter"
+  },
+  "booth": {
+   "make": "booth",
+   "from": "estimate"
+  },
+  "gate": {
+   "make": "lift_gate",
+   "up": 1.25
+  },
+  "lounger": {
+   "make": "lounger",
+   "tone": "806250",
+   "frame": "6b4d3a",
+   "slats": true,
+   "from": "vinhomesland.vn, the salt lagoon from the air: brown wood, no cushions. Slats: the beach at sunset. Colour off the first"
+  },
+  "parasol": {
+   "make": "parasol",
+   "from": "estimate"
+  },
+  "hut": {
+   "make": "parasol",
+   "radius": 1.5,
+   "high": 3.5,
+   "drop": 1.5,
+   "tone": "86664e",
+   "thatch": true,
+   "from": "vinhomesland.vn, the salt lagoon from the air: palm leaf, some 3 m across beside loungers of 1.9 m, and masterisehomes.com, the beach at sunset: roof 1.6 m high, hem at 2 m, post 20 cm thick, measured by the width of the loungers. Colour off the first"
+  },
+  "railing": {
+   "make": "railing",
+   "from": "estimate"
+  },
+  "cable_pole": {
+   "make": "cable_pole",
+   "from": "estimate"
+  },
+  "manhole": {
+   "make": "manhole",
+   "from": "estimate"
+  },
+  "drain": {
+   "make": "drain",
+   "from": "estimate"
+  },
+  "hoarding": {
+   "make": "hoarding",
+   "from": "guess"
+  },
+  "cabin": {
+   "make": "cabin",
+   "from": "guess"
+  },
+  "crane 115": {
+   "make": "crane",
+   "high": 115.0,
+   "jib": 55.0,
+   "from": "guess"
+  },
+  "crane 140": {
+   "make": "crane",
+   "high": 140.0,
+   "jib": 55.0,
+   "from": "guess"
+  },
+  "depot_fence": {
+   "make": "fence",
+   "long": 3.0,
+   "high": 2.7,
+   "tone": "1f6b45",
+   "pillar": 0.22,
+   "mesh": true,
+   "from": "Newone - VinBus Depot VOP: green mesh between white pillars"
+  },
+  "open_roof": {
+   "make": "open_roof",
+   "from": "Newone - VinBus Depot VOP"
+  }
+ },
+ "seen": {
+  "lamp": 900,
+  "lamp_low": 500,
+  "lamp_park": 300,
+  "signal": 500,
+  "post": 220,
+  "shelter": 450,
+  "bin": 160,
+  "charger": 250,
+  "scooter_box": 250,
+  "bollard": 160,
+  "kerb_high": 160,
+  "pit_street": 90,
+  "stakes": 140,
+  "planter": 220,
+  "booth": 400,
+  "gate": 250,
+  "bench": 180,
+  "lounger": 300,
+  "parasol": 700,
+  "hut": 700,
+  "railing": 320,
+  "cable_pole": 600,
+  "manhole": 70,
+  "drain": 60,
+  "lamp_double": 900,
+  "hoarding": 500,
+  "cabin": 450,
+  "crane 115": 4000,
+  "crane 140": 4000,
+  "depot_fence": 260
+ },
+ "night": {
+  "tone": "ffcf8c",
+  "pool": 0.85,
+  "energy": 26.0,
+  "head": 520.0,
+  "spill": 3.2,
+  "from": "strength set beside lightaz.com's night pictures, which are long exposures: brighter than an eye would see it"
+ }
+}

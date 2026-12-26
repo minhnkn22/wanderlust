@@ -1,0 +1,12517 @@
+{
+"about": "Points of the Overture infrastructure theme inside the box that map.osm leaves out. OpenStreetMap contributors, ODbL 1.0",
+"source": "s3://overturemaps-us-west-2/release/2026-12-16.0",
+"taken": "2026-12-23",
+"points": [
+{
+"class": "artwork",
+"at": [
+105.9414793,
+20.9877015
+],
+"name": "Trái Đất",
+"tags": [
+[
+"artwork_type",
+"sculpture"
+]
+]
+},
+{
+"class": "artwork",
+"at": [
+105.9493901,
+20.9916607
+],
+"tags": [
+[
+"artwork_type",
+"statue"
+]
+]
+},
+{
+"class": "artwork",
+"at": [
+105.9498661,
+20.9913001
+],
+"tags": [
+[
+"artwork_type",
+"statue"
+]
+]
+},
+{
+"class": "artwork",
+"at": [
+105.9499175,
+20.9914137
+],
+"tags": [
+[
+"artwork_type",
+"statue"
+]
+]
+},
+{
+"class": "artwork",
+"at": [
+105.9499183,
+20.9912699
+],
+"tags": [
+[
+"artwork_type",
+"statue"
+]
+]
+},
+{
+"class": "artwork",
+"at": [
+105.9499944,
+20.9913765
+],
+"tags": [
+[
+"artwork_type",
+"statue"
+]
+]
+},
+{
+"class": "artwork",
+"at": [
+105.9504644,
+20.9910144
+],
+"tags": [
+[
+"artwork_type",
+"statue"
+]
+]
+},
+{
+"class": "barrier",
+"at": [
+105.9348277,
+20.9990294
+]
+},
+{
+"class": "barrier",
+"at": [
+105.9354483,
+20.9958056
+]
+},
+{
+"class": "bench",
+"at": [
+105.9381039,
+20.9925156
+]
+},
+{
+"class": "bench",
+"at": [
+105.9382701,
+20.9922192
+]
+},
+{
+"class": "bench",
+"at": [
+105.9384966,
+20.9918618
+]
+},
+{
+"class": "bench",
+"at": [
+105.9443931,
+20.9948103
+]
+},
+{
+"class": "bench",
+"at": [
+105.944772,
+20.9970064
+]
+},
+{
+"class": "bench",
+"at": [
+105.9448034,
+20.997013
+]
+},
+{
+"class": "bench",
+"at": [
+105.9448251,
+20.9969338
+]
+},
+{
+"class": "bench",
+"at": [
+105.9472983,
+21.0008814
+]
+},
+{
+"class": "bench",
+"at": [
+105.9473988,
+21.0008224
+]
+},
+{
+"class": "bench",
+"at": [
+105.9475855,
+21.0008315
+]
+},
+{
+"class": "bench",
+"at": [
+105.9475983,
+21.0009806
+]
+},
+{
+"class": "bench",
+"at": [
+105.9476558,
+21.0009322
+]
+},
+{
+"class": "bench",
+"at": [
+105.9478307,
+21.0004479
+]
+},
+{
+"class": "bench",
+"at": [
+105.9478622,
+21.0003622
+]
+},
+{
+"class": "bench",
+"at": [
+105.9479387,
+21.0002257
+]
+},
+{
+"class": "bench",
+"at": [
+105.9480004,
+21.00017
+]
+},
+{
+"class": "bench",
+"at": [
+105.9481018,
+20.9999766
+]
+},
+{
+"class": "bench",
+"at": [
+105.9481613,
+20.9999008
+]
+},
+{
+"class": "bench",
+"at": [
+105.948222,
+21.0000992
+]
+},
+{
+"class": "bench",
+"at": [
+105.9482987,
+20.9999205
+]
+},
+{
+"class": "bench",
+"at": [
+105.9483119,
+21.0001128
+]
+},
+{
+"class": "bench",
+"at": [
+105.9483244,
+20.9999765
+]
+},
+{
+"class": "bench",
+"at": [
+105.9483726,
+21.0000458
+]
+},
+{
+"class": "bench",
+"at": [
+105.9492111,
+20.9916919
+]
+},
+{
+"class": "bench",
+"at": [
+105.9495259,
+20.9916766
+]
+},
+{
+"class": "bench",
+"at": [
+105.9498364,
+20.9914805
+]
+},
+{
+"class": "bench",
+"at": [
+105.9498442,
+20.9912676
+]
+},
+{
+"class": "bench",
+"at": [
+105.9499139,
+20.991236
+]
+},
+{
+"class": "bench",
+"at": [
+105.9500463,
+20.991308
+]
+},
+{
+"class": "bench",
+"at": [
+105.9500676,
+20.9912185
+]
+},
+{
+"class": "bench",
+"at": [
+105.9504348,
+20.9911458
+]
+},
+{
+"class": "bench",
+"at": [
+105.9504914,
+20.9910549
+]
+},
+{
+"class": "bus_stop",
+"at": [
+105.9328057,
+21.0049814
+],
+"name": "Học viện Nông nghiệp Việt Nam",
+"tags": [
+[
+"bench",
+"yes"
+],
+[
+"bin",
+"no"
+],
+[
+"shelter",
+"no"
+]
+]
+},
+{
+"class": "bus_stop",
+"at": [
+105.9342083,
+20.9979718
+],
+"name": "Vòng xuyến Vinhomes Ocean Park (Trước ngã 4 Cao tốc Hà Nội - Hải Phòng 250m)"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9345581,
+20.9978156
+],
+"name": "Qua Vòng xuyến Vinhomes Ocean Park (Qua ngã 4 Cao tốc Hà Nội - Hải Phòng 250m)"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9365636,
+20.9943993
+],
+"name": "Đối diện trường trung học VinSchool Ocean Park"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9366321,
+20.994477
+],
+"name": "Trường Trung học VinSchool Ocean Park"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9400358,
+20.9930646
+],
+"name": "Trường Quốc tế Brighton College"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9404992,
+20.9915191
+],
+"name": "Nhà Để xe Đại Dương"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9408293,
+20.9894975
+],
+"name": "Đối diện tòa Technopark"
+},
+{
+"class": "bus_stop",
+"at": [
+105.94088,
+20.991352
+],
+"name": "Nhà để xe S2"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9410605,
+20.9942346
+],
+"name": "Nhà để xe Hải Đăng"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9411895,
+20.9892781
+],
+"name": "Tòa Technopark"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9413954,
+20.9940416
+]
+},
+{
+"class": "bus_stop",
+"at": [
+105.9424877,
+20.9931577
+],
+"name": "Tòa nhà S2.09"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9425701,
+21.0011404
+],
+"name": "Tòa Ruby"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9431494,
+20.9999893
+],
+"name": "Đối diện tòa Ruby"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9432884,
+20.9929455
+],
+"name": "Đối diện tòa nhà S2.10"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9437542,
+20.9909093
+],
+"name": "Sảnh tòa nhà S2.15",
+"tags": [
+[
+"bench",
+"yes"
+],
+[
+"bin",
+"yes"
+],
+[
+"shelter",
+"yes"
+]
+]
+},
+{
+"class": "bus_stop",
+"at": [
+105.9440547,
+20.9947363
+],
+"name": "Đối diện tòa nhà S1.09"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9441069,
+20.9906952
+],
+"name": "Bến trả OCP 2-3 (Cạnh VinUni)",
+"tags": [
+[
+"bench",
+"yes"
+],
+[
+"bin",
+"yes"
+],
+[
+"shelter",
+"yes"
+]
+]
+},
+{
+"class": "bus_stop",
+"at": [
+105.9445158,
+20.9956306
+],
+"name": "Tòa nhà S1.10"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9448526,
+21.0008919
+],
+"name": "Nhà để xe Lý Thánh Tông"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9457424,
+20.9913041
+],
+"name": "Đại học VinUni"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9459539,
+21.0041784
+],
+"name": "Đối diện tòa P3 Vinhomes Ocean Park - Lý Thánh Tông"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9459751,
+20.9914001
+],
+"name": "Đối diện Đại học VinUniversity"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9461163,
+21.0039595
+],
+"name": "Tòa P3 Vinhomes Ocean Park - Lý Thánh Tông"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9480813,
+20.9960248
+],
+"name": "Khu biệt thự Ngọc Trai 08"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9482386,
+20.995671
+],
+"name": "Khu biệt thự Ngọc Trai 06"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9485059,
+20.9899552
+],
+"name": "Đối diện Ký túc xá Đại học VinUniversity"
+},
+{
+"class": "bus_stop",
+"at": [
+105.948549,
+20.9896354
+],
+"name": "KTX Đại học VinUni"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9490611,
+20.999568
+],
+"name": "TMDV Biển Hồ 09"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9529837,
+20.9982003
+],
+"name": "Khu biệt thự Sao Biển 01"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9531766,
+20.9887592
+],
+"name": "TMDV Hải Âu 09"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9535834,
+20.9974735
+],
+"name": "Khu biệt thự Sao Biển 06"
+},
+{
+"class": "bus_stop",
+"at": [
+105.954661,
+20.9969675
+],
+"name": "TTTM Sao Biển 11A"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9550954,
+20.9923554
+],
+"name": "152 Hải Âu 2"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9551893,
+20.9921465
+],
+"name": "139 Hải Âu 2"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9555574,
+20.9963044
+],
+"name": "Khu Thương mại Dịch vụ Sao Biển 11A"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9555727,
+20.9908383
+],
+"name": "Nhà để xe Hải Âu (Phòng khám Vinmec)"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9561337,
+20.9955977
+],
+"name": "Khu Thương mại Dịch vụ Sao Biển 11"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9576368,
+20.9895169
+],
+"name": "TMDV Hải Âu 11"
+},
+{
+"class": "bus_stop",
+"at": [
+105.958546,
+20.9937895
+],
+"name": "Đối diện Vincom Mega Mall Ocean Park"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9586274,
+20.994004
+],
+"name": "TTTM Vincom OceanPark"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9591965,
+21.0059802
+],
+"name": "Đối diện đường vào Nhà máy Sữa Hà Nội"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9604095,
+20.9863021
+],
+"name": "Kiêu Kỵ"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9606601,
+20.9919495
+],
+"name": "Điểm đỗ xe buýt Ocean Park"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9608541,
+20.9867802
+],
+"name": "Trước Cụm sản xuất làng nghề Kiêu Kỵ 50m"
+},
+{
+"class": "bus_stop",
+"at": [
+105.96103,
+20.9868363
+],
+"name": "Qua Cụm sản xuất làng nghề Kiêu Kỵ 50m"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9625252,
+21.0044051
+],
+"name": "Số 45 Ga Phú Thị"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9625288,
+21.0040694
+],
+"name": "Cổng Ga Phú Thị"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9629484,
+20.9935081
+],
+"name": "TTTM VinOcean Park Gia Lâm"
+},
+{
+"class": "bus_stop",
+"at": [
+105.9629519,
+20.9932758
+],
+"name": "Đối diện TTTM VinOcean Park Gia Lâm"
+},
+{
+"class": "charging_station",
+"at": [
+105.940081,
+20.990359
+],
+"name": "VinFast",
+"tags": [
+[
+"access",
+"yes"
+],
+[
+"socket:type2_combo",
+"9"
+]
+]
+},
+{
+"class": "charging_station",
+"at": [
+105.9405285,
+20.9904634
+],
+"name": "VinFast (xe máy điện)",
+"tags": [
+[
+"access",
+"yes"
+],
+[
+"moped",
+"yes"
+]
+]
+},
+{
+"class": "charging_station",
+"at": [
+105.94064,
+20.9905761
+],
+"name": "VinFast",
+"tags": [
+[
+"access",
+"yes"
+],
+[
+"socket:type2_combo",
+"3"
+]
+]
+},
+{
+"class": "charging_station",
+"at": [
+105.9409847,
+20.991982
+],
+"name": "VinFast",
+"tags": [
+[
+"access",
+"yes"
+]
+]
+},
+{
+"class": "charging_station",
+"at": [
+105.941358,
+20.9917656
+],
+"name": "VinFast (xe máy điện)",
+"tags": [
+[
+"access",
+"yes"
+],
+[
+"moped",
+"yes"
+]
+]
+},
+{
+"class": "charging_station",
+"at": [
+105.9414418,
+20.9941564
+],
+"name": "VinFast",
+"tags": [
+[
+"access",
+"yes"
+]
+]
+},
+{
+"class": "charging_station",
+"at": [
+105.9415005,
+20.9941241
+],
+"name": "VinFast (xe máy điện)",
+"tags": [
+[
+"access",
+"yes"
+],
+[
+"moped",
+"yes"
+]
+]
+},
+{
+"class": "charging_station",
+"at": [
+105.9415068,
+20.9887862
+],
+"name": "VinFast",
+"tags": [
+[
+"access",
+"yes"
+],
+[
+"socket:type2_combo",
+"8"
+]
+]
+},
+{
+"class": "charging_station",
+"at": [
+105.9418339,
+20.9887216
+],
+"name": "VinFast",
+"tags": [
+[
+"access",
+"yes"
+]
+]
+},
+{
+"class": "charging_station",
+"at": [
+105.9420271,
+20.9887586
+],
+"name": "VinFast (xe máy điện)",
+"tags": [
+[
+"access",
+"yes"
+],
+[
+"moped",
+"yes"
+],
+[
+"socket:schuko",
+"236"
+]
+]
+},
+{
+"class": "charging_station",
+"at": [
+105.9423992,
+20.987621
+],
+"name": "VinFast",
+"tags": [
+[
+"access",
+"yes"
+],
+[
+"capacity",
+"16"
+],
+[
+"socket:type2_combo",
+"16"
+]
+]
+},
+{
+"class": "charging_station",
+"at": [
+105.9425232,
+20.9896532
+],
+"name": "VinFast (xe máy điện)",
+"tags": [
+[
+"access",
+"yes"
+],
+[
+"moped",
+"yes"
+],
+[
+"socket:schuko",
+"16"
+]
+]
+},
+{
+"class": "charging_station",
+"at": [
+105.9427937,
+20.9936422
+],
+"name": "VinFast",
+"tags": [
+[
+"access",
+"yes"
+],
+[
+"socket:type2_combo",
+"4"
+]
+]
+},
+{
+"class": "charging_station",
+"at": [
+105.9428084,
+20.993725
+],
+"name": "VinFast (xe máy điện)",
+"tags": [
+[
+"access",
+"yes"
+],
+[
+"moped",
+"yes"
+],
+[
+"socket:schuko",
+"80"
+]
+]
+},
+{
+"class": "charging_station",
+"at": [
+105.9428671,
+21.0010903
+],
+"name": "VinFast",
+"tags": [
+[
+"access",
+"yes"
+]
+]
+},
+{
+"class": "charging_station",
+"at": [
+105.9430585,
+21.0010474
+],
+"name": "VinFast (xe máy điện)",
+"tags": [
+[
+"access",
+"yes"
+],
+[
+"moped",
+"yes"
+]
+]
+},
+{
+"class": "charging_station",
+"at": [
+105.943669,
+20.9914424
+],
+"name": "VinFast",
+"tags": [
+[
+"access",
+"yes"
+]
+]
+},
+{
+"class": "charging_station",
+"at": [
+105.9438542,
+20.9898045
+],
+"name": "VinFast",
+"tags": [
+[
+"access",
+"yes"
+],
+[
+"socket:type2_combo",
+"8"
+]
+]
+},
+{
+"class": "charging_station",
+"at": [
+105.9441007,
+20.9957352
+],
+"name": "VinFast",
+"tags": [
+[
+"access",
+"yes"
+],
+[
+"socket:type2_combo",
+"3"
+]
+]
+},
+{
+"class": "charging_station",
+"at": [
+105.9484704,
+20.9893244
+],
+"name": "VinFast",
+"tags": [
+[
+"access",
+"yes"
+],
+[
+"socket:type2_combo",
+"2"
+]
+]
+},
+{
+"class": "charging_station",
+"at": [
+105.9486491,
+20.9894068
+],
+"name": "VinFast",
+"tags": [
+[
+"access",
+"yes"
+]
+]
+},
+{
+"class": "charging_station",
+"at": [
+105.9489796,
+20.9892123
+],
+"name": "VinFast (xe máy điện)",
+"tags": [
+[
+"access",
+"yes"
+],
+[
+"socket:schuko",
+"40"
+]
+]
+},
+{
+"class": "charging_station",
+"at": [
+105.9557446,
+20.9913935
+],
+"name": "VinFast",
+"tags": [
+[
+"access",
+"yes"
+],
+[
+"socket:type2_combo",
+"6"
+]
+]
+},
+{
+"class": "charging_station",
+"at": [
+105.9562681,
+20.9911691
+],
+"name": "VinFast (xe máy điện)",
+"tags": [
+[
+"access",
+"yes"
+],
+[
+"socket:schuko",
+"64"
+]
+]
+},
+{
+"class": "charging_station",
+"at": [
+105.956663,
+20.9910168
+],
+"name": "VinFast",
+"tags": [
+[
+"access",
+"yes"
+]
+]
+},
+{
+"class": "charging_station",
+"at": [
+105.9585283,
+20.9941819
+],
+"name": "VinFast",
+"tags": [
+[
+"access",
+"yes"
+],
+[
+"socket:type2_combo",
+"12"
+]
+]
+},
+{
+"class": "charging_station",
+"at": [
+105.9597978,
+20.9945812
+],
+"name": "VinFast",
+"tags": [
+[
+"access",
+"yes"
+]
+]
+},
+{
+"class": "charging_station",
+"at": [
+105.9603343,
+20.9943031
+],
+"name": "VinFast (xe máy điện)",
+"tags": [
+[
+"access",
+"yes"
+],
+[
+"socket:schuko",
+"176"
+]
+]
+},
+{
+"class": "charging_station",
+"at": [
+105.9605032,
+20.9931775
+],
+"name": "VinFast",
+"tags": [
+[
+"access",
+"yes"
+],
+[
+"socket:type2_combo",
+"2"
+]
+]
+},
+{
+"class": "charging_station",
+"at": [
+105.960978,
+20.9938704
+],
+"name": "VinFast",
+"tags": [
+[
+"access",
+"yes"
+]
+]
+},
+{
+"class": "communication_tower",
+"at": [
+105.9526119,
+20.9877253
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9324148,
+21.0022205
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9327506,
+21.0044456
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9327644,
+21.0045372
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9330588,
+20.9976594
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9331484,
+20.9949664
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9334004,
+20.9971388
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.933561,
+21.0033729
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9338074,
+21.0047349
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9338446,
+21.0050255
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9339077,
+20.9974906
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9339699,
+20.9974192
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9339706,
+20.995674
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9339776,
+20.9886681
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9339905,
+21.0039129
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9340354,
+21.0039016
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9342623,
+21.0038446
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9346577,
+21.0037457
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9350254,
+20.9931839
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9351625,
+20.9930374
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9352885,
+20.9959087
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9354213,
+21.0030836
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9354947,
+20.9956738
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9356086,
+20.9937213
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9356899,
+20.9980094
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9357718,
+20.9980618
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9357893,
+20.9935272
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9358675,
+21.0029628
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9363591,
+20.994697
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.936559,
+20.9944706
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9366308,
+20.9970383
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9366952,
+20.9971008
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9367394,
+20.9968526
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9369217,
+20.9911072
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9369452,
+20.9967644
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9369455,
+21.0030074
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9370047,
+20.9968335
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9371189,
+20.9846327
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9372562,
+21.0034786
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9372727,
+20.9907263
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9373277,
+20.9844262
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9373334,
+21.0035085
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9373919,
+20.9936593
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9375508,
+20.9933455
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9376045,
+20.9915516
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9377273,
+21.0040981
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9377796,
+20.9930848
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9377871,
+21.004018
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9378488,
+20.9959955
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9379065,
+20.9912302
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9379065,
+20.9960574
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9379178,
+21.0044521
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9379348,
+21.0042638
+]
+},
+{
+"class": "crossing",
+"at": [
+105.937975,
+20.9958096
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9380241,
+21.0046626
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9381618,
+20.9937257
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9381815,
+20.9957441
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9382298,
+20.9958085
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9382476,
+20.9958705
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9383902,
+20.9937845
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9385961,
+21.0018658
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9386284,
+20.9937694
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9387524,
+20.9919778
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9389666,
+20.9933903
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9389785,
+20.9917221
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9390028,
+20.9919633
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9390442,
+20.9954055
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9390455,
+20.9952406
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9390878,
+20.9953116
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9392309,
+20.9949514
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.939448,
+20.9954027
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9395145,
+20.9949695
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.939537,
+20.9953533
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9395646,
+20.9950405
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9395708,
+20.9924277
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.939585,
+20.992697
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9396971,
+21.0007385
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9397564,
+20.9950175
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9398051,
+20.9924502
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9398089,
+20.995957
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9398464,
+20.9927285
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.939893,
+20.9959094
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9399196,
+20.994925
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9400663,
+20.9930375
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9401121,
+20.9921007
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9401476,
+20.9959678
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9401626,
+20.9919368
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9401747,
+21.0014051
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9402126,
+20.9932598
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9402198,
+20.9904007
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9402963,
+20.9930382
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9404477,
+21.0011876
+]
+},
+{
+"class": "crossing",
+"at": [
+105.940467,
+20.9935299
+]
+},
+{
+"class": "crossing",
+"at": [
+105.940501,
+20.9945954
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9405841,
+20.9898834
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9406232,
+20.9937645
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9406446,
+20.994514
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9406471,
+20.9943038
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9407022,
+20.9943869
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.940715,
+20.9940372
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9407159,
+21.0016168
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9407831,
+20.9896587
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9408284,
+20.9899665
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.940964,
+20.9912267
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9409966,
+20.9944625
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9410144,
+20.9940892
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9410219,
+20.9911618
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9410637,
+20.9926484
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9410703,
+20.9941733
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9411814,
+20.9908849
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9412258,
+20.9941521
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9412571,
+21.001744
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9412595,
+20.9938766
+],
+"tags": [
+[
+"crossing:markings",
+"no"
+],
+[
+"crossing",
+"unmarked"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.941275,
+20.9925177
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9412798,
+20.9906411
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9412983,
+20.9941099
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9413172,
+21.0016082
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9413407,
+20.9952804
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9413926,
+20.9950652
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9414099,
+20.9890524
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9414626,
+20.9909205
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9414675,
+20.9923046
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9414873,
+20.9906294
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9415544,
+20.9939607
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9415818,
+20.9953624
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9416124,
+20.9951224
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9416429,
+20.9857261
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9416791,
+20.9936331
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9417104,
+20.9887224
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9418059,
+20.9938142
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9418551,
+20.993532
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9419,
+20.9850027
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.941912,
+20.9883869
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9419572,
+20.9957821
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9419813,
+20.993712
+]
+},
+{
+"class": "crossing",
+"at": [
+105.941983,
+21.0015543
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9419947,
+20.9920441
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9420391,
+20.9918094
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9420607,
+21.0016082
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9420888,
+20.9947886
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9421162,
+20.9903239
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9421845,
+20.9883554
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.942193,
+20.9935886
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9422251,
+21.001493
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9422294,
+20.9921018
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9423032,
+20.9932748
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9423833,
+20.9882415
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9423884,
+20.9878325
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9424091,
+21.0012584
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9424252,
+20.9922515
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9424295,
+20.9961292
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9424534,
+20.9963529
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9425295,
+20.9891048
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9425697,
+20.9961061
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9425833,
+20.9899395
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9426796,
+20.9931215
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9427275,
+20.9931995
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9427318,
+20.9928704
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9427416,
+20.9945423
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9428226,
+20.9898529
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9428478,
+20.996409
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9428758,
+20.9838219
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9429692,
+20.9871526
+],
+"tags": [
+[
+"crossing",
+"marked"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9429888,
+20.9958661
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9430122,
+20.9932961
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9430363,
+20.9929153
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9430451,
+20.9934401
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9430855,
+20.9929956
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9431147,
+20.9935464
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9431509,
+20.9941788
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9431539,
+21.0022715
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9432151,
+20.9999828
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9432772,
+20.995701
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9432928,
+21.0000367
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9433563,
+20.9941194
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9433633,
+20.9955
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9434063,
+20.993895
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9434807,
+20.9955845
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9434849,
+20.9954291
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9435098,
+20.9869354
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9435323,
+20.987167
+],
+"tags": [
+[
+"crossing",
+"marked"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9435657,
+20.9845563
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.943582,
+20.9995149
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9435926,
+20.9941785
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9436147,
+20.9881824
+],
+"tags": [
+[
+"crossing",
+"marked"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9436243,
+20.9970679
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9436471,
+20.9880299
+],
+"tags": [
+[
+"crossing",
+"marked"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.943649,
+20.9939547
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9436547,
+20.9999845
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9436597,
+20.9995688
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9436877,
+20.997345
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9437148,
+20.9999102
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9437217,
+20.9870639
+],
+"tags": [
+[
+"crossing",
+"marked"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9437579,
+21.0026123
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9437684,
+20.9882108
+],
+"tags": [
+[
+"crossing",
+"marked"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9437973,
+20.989879
+],
+"tags": [
+[
+"crossing",
+"marked"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9438196,
+20.9971468
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9438961,
+21.0013207
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9439856,
+20.9925589
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9439898,
+21.0015051
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9439973,
+20.99369
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9440217,
+20.9952147
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9440544,
+21.000339
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9440862,
+20.9949308
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9442872,
+20.9921954
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9442909,
+20.9952442
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9443072,
+20.9990796
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.944311,
+20.9923763
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9443448,
+20.9922975
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9443555,
+20.995023
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.94436,
+20.9979693
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.944421,
+20.9917997
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9444606,
+21.0006197
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9444866,
+20.9981124
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9444885,
+20.9875491
+],
+"tags": [
+[
+"crossing",
+"marked"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9444937,
+20.9949997
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9445052,
+20.9983374
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9445292,
+20.9957011
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9445424,
+21.002924
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9445829,
+20.9983913
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9446085,
+20.987729
+],
+"tags": [
+[
+"crossing",
+"marked"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.944635,
+20.9958645
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9446368,
+21.0024039
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9446423,
+20.9916728
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9446722,
+20.9875682
+],
+"tags": [
+[
+"crossing",
+"marked"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9446927,
+20.9902771
+],
+"tags": [
+[
+"crossing:markings",
+"no"
+],
+[
+"crossing",
+"unmarked"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.944722,
+20.998061
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9447233,
+20.9932741
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9447253,
+20.9966243
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9447288,
+21.0020792
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9447637,
+20.9959722
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9447907,
+20.9923642
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9447997,
+20.9981149
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9448219,
+21.0024092
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9448663,
+20.9947832
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9448694,
+21.0035899
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9449044,
+21.0023882
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9449404,
+21.0024617
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.944977,
+20.9947188
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9449872,
+20.9967563
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.945005,
+20.9922452
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9450069,
+20.991773
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9450565,
+20.9918522
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9450643,
+21.0021801
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9450704,
+20.9931452
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9450718,
+20.9967553
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9451382,
+20.9921712
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9451915,
+20.9960338
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9452042,
+20.9899864
+],
+"tags": [
+[
+"crossing:markings",
+"yes"
+],
+[
+"crossing",
+"marked"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9452669,
+20.9960861
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9452723,
+20.9990061
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9452981,
+20.9945321
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9452988,
+20.9986423
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9453502,
+20.9918587
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9454438,
+20.9984597
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9454756,
+20.9899479
+],
+"tags": [
+[
+"crossing",
+"marked"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9454791,
+20.9955924
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9454953,
+20.9934472
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9455119,
+20.9986217
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9455577,
+21.001304
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9455881,
+20.9922197
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9456063,
+21.0015768
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9456074,
+20.9982509
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9456163,
+21.0012286
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9456269,
+20.9920434
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9456402,
+20.9942656
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9456439,
+20.9943311
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9456643,
+20.9877446
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9457083,
+20.9953467
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9457116,
+20.9933241
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9457501,
+21.0036128
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.945771,
+20.9982628
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9458451,
+20.9932482
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.945896,
+21.0015386
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9459101,
+20.9994484
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9459371,
+20.9920108
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.945945,
+20.995093
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9459532,
+21.0014622
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9459537,
+20.9967314
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9460221,
+20.991815
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9460319,
+20.9880794
+],
+"tags": [
+[
+"crossing",
+"marked"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9460667,
+20.999417
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9460765,
+20.9995638
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9461284,
+20.998324
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9461339,
+20.9932826
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9461363,
+20.9911386
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9461388,
+20.9883336
+],
+"tags": [
+[
+"crossing",
+"marked"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9461407,
+20.9974051
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9461496,
+20.990999
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9461639,
+20.9949635
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9461768,
+21.0056642
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9461871,
+20.9912185
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9461935,
+20.9991015
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9462033,
+20.9931529
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9462365,
+20.9950234
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9462366,
+20.9893856
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9462608,
+20.9945771
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9462813,
+20.9883152
+],
+"tags": [
+[
+"crossing",
+"marked"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9462922,
+20.9918075
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9463457,
+20.9990623
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9463548,
+20.999214
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9463651,
+20.9931536
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9463788,
+20.9884096
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9464041,
+20.9912449
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.946429,
+21.0026749
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9464388,
+20.9892689
+],
+"tags": [
+[
+"crossing",
+"marked"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9464424,
+20.990963
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9464487,
+20.9944394
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9464775,
+20.9987451
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9464879,
+20.9910381
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9464947,
+20.9915365
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9465166,
+20.9978317
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9465202,
+20.9976672
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9465229,
+20.995045
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9465257,
+21.0057004
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.946541,
+21.0053934
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9465557,
+20.9929594
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9465941,
+20.9943328
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9466134,
+20.9891681
+],
+"tags": [
+[
+"crossing",
+"marked"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9466268,
+20.9949334
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9466315,
+20.9988511
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.946641,
+20.9916087
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9466465,
+20.9986696
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9466531,
+20.9886753
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9466718,
+21.0020766
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9466865,
+20.9976152
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9466881,
+20.9914248
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9467298,
+21.0020007
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9467477,
+20.989567
+],
+"tags": [
+[
+"crossing",
+"marked"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9467605,
+20.9929265
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9467648,
+21.0023266
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9467673,
+20.9894006
+],
+"tags": [
+[
+"crossing",
+"marked"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9467882,
+20.9947598
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9468063,
+20.9974621
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9468369,
+20.9890391
+],
+"tags": [
+[
+"crossing",
+"marked"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9468515,
+20.9888663
+],
+"tags": [
+[
+"crossing",
+"marked"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9469023,
+20.9946373
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9469032,
+20.9983447
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9469033,
+20.9927541
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9469222,
+20.9985013
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9469578,
+21.0046768
+],
+"tags": [
+[
+"crossing",
+"traffic_signals"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.946962,
+21.0001773
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9470185,
+20.9892544
+],
+"tags": [
+[
+"crossing",
+"marked"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9470911,
+20.9888941
+],
+"tags": [
+[
+"crossing",
+"marked"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9471295,
+20.9927144
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9471752,
+20.9979988
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9471961,
+20.9981444
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9472536,
+20.99255
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9472677,
+20.997644
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9473174,
+20.9998795
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9473175,
+20.9978162
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9473407,
+21.0011836
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9473538,
+21.0000101
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9473556,
+20.9912014
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.94742,
+20.9925475
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9474525,
+21.0014532
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.947475,
+20.9977887
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9475144,
+20.9886536
+],
+"tags": [
+[
+"crossing",
+"marked"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9475363,
+20.9945156
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9475392,
+20.9909367
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9475665,
+20.988514
+],
+"tags": [
+[
+"crossing",
+"marked"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9475801,
+20.9947145
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9475997,
+20.9995244
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9476011,
+21.0044848
+],
+"tags": [
+[
+"crossing",
+"traffic_signals"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9476166,
+20.9923514
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9476301,
+20.9889024
+],
+"tags": [
+[
+"crossing",
+"marked"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9476337,
+20.9996573
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9476351,
+20.9916318
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9476585,
+21.001192
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9476978,
+20.9909967
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9477412,
+20.997287
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9477466,
+21.004938
+],
+"tags": [
+[
+"crossing",
+"traffic_signals"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9477603,
+20.99743
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9478228,
+20.9889139
+],
+"tags": [
+[
+"crossing",
+"marked"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9478619,
+20.9907486
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.947873,
+20.9887568
+],
+"tags": [
+[
+"crossing",
+"marked"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9478741,
+20.999166
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9478783,
+20.9969696
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9478854,
+20.9993351
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.947889,
+20.9901262
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9479018,
+20.9922707
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.947933,
+20.9940217
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9479371,
+20.990202
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9479723,
+20.9921508
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9480373,
+20.9970811
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9480458,
+20.9907897
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9481572,
+20.9966061
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9481609,
+20.9902137
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9481669,
+20.9988125
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9481687,
+21.0026971
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9481715,
+20.9967494
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9481989,
+20.989949
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9482065,
+20.9989318
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9482112,
+20.9905451
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9482337,
+20.9920801
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9482417,
+21.0027477
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9482451,
+20.9900244
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9482518,
+20.9962623
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9483227,
+20.9967208
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9483268,
+20.9919464
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9483275,
+20.989464
+],
+"tags": [
+[
+"crossing",
+"marked"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9483405,
+20.9897203
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.948347,
+20.9961413
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9483858,
+20.9905653
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9484113,
+20.9964456
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9484496,
+20.9984614
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9484782,
+20.9844113
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9484875,
+20.9985784
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9484931,
+20.995952
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9485093,
+20.9900337
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9485524,
+21.0037744
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9485638,
+20.9883726
+],
+"tags": [
+[
+"crossing",
+"marked"
+],
+[
+"crossing:markings",
+"yes"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9485986,
+20.9958163
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9485992,
+20.9918701
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.948609,
+21.0034199
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9486474,
+20.9965383
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9486509,
+21.0038907
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9486557,
+20.9999275
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9486588,
+21.0032053
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9486668,
+20.9917378
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9486729,
+21.0033481
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9487265,
+20.9981084
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9487505,
+20.9964157
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9487553,
+20.998237
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.948789,
+21.0019125
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9488052,
+20.9911972
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9488224,
+20.9959269
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.948842,
+20.9898582
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.948862,
+21.0019631
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9488867,
+20.9956177
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9489025,
+20.996235
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9489027,
+20.9996431
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9489084,
+20.9916924
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9489655,
+20.9911921
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9490017,
+20.9977537
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9490132,
+20.9961034
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9490216,
+20.9915349
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9490337,
+21.001603
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9490362,
+20.9978764
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9491066,
+21.0016536
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9491077,
+20.9909499
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9491097,
+20.9955644
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9491175,
+21.0018994
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9491182,
+20.9957779
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9491733,
+20.9896428
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9491748,
+20.9976981
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9492218,
+20.991512
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9492671,
+20.9893382
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9492823,
+20.9973916
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9492916,
+20.9910024
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9493068,
+20.9992548
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9493127,
+20.9894151
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9493133,
+20.9975198
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9493926,
+20.9952102
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9493999,
+20.995423
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9494258,
+21.0022319
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9494297,
+20.9907557
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9494326,
+20.9949017
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9495329,
+20.9972506
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9495477,
+20.9894765
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.949562,
+20.9992608
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9495817,
+20.9990349
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9495884,
+20.9891548
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9496355,
+20.9892307
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9496581,
+20.9948709
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9496816,
+20.995074
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9496974,
+20.9945328
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9497293,
+20.9907461
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9498084,
+20.9906172
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9498216,
+21.0028265
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.949909,
+20.9972197
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9499202,
+21.0029428
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9499309,
+21.002472
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.949936,
+20.9945108
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9499822,
+20.9941761
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9500028,
+21.0003772
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9500572,
+20.997035
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9500757,
+21.0004277
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9500773,
+20.9905456
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9501125,
+20.9996671
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9501134,
+20.999492
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.950124,
+20.9903559
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9501593,
+20.9969078
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9501996,
+20.9887307
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9502681,
+20.9909084
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9502814,
+21.0000372
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9503109,
+20.9889937
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9503384,
+21.0001029
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9503386,
+20.9944248
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9503486,
+20.9906987
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9504637,
+20.988656
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.950509,
+20.98873
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9505123,
+20.9907675
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9506403,
+20.9997665
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9506959,
+20.9998304
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9508137,
+20.9978481
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9508248,
+21.0020773
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9508567,
+20.9982292
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9508802,
+20.9888079
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9509234,
+21.0021936
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9509512,
+20.9887668
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9509571,
+20.9976657
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9509738,
+20.9883635
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9510184,
+20.988433
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.951046,
+20.9904596
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9510645,
+20.9972254
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9510673,
+20.9975254
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9511362,
+20.9902472
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9512558,
+20.9884427
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9513059,
+20.9905003
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9513094,
+20.9972274
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9513139,
+20.9903075
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9513237,
+20.9970312
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9513941,
+21.0014639
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9514327,
+20.9985086
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9514335,
+20.988717
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.95147,
+20.9885658
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9515321,
+20.990187
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9515954,
+20.9899221
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9516421,
+20.9973076
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9516601,
+20.9974834
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9516759,
+20.9898775
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9516832,
+20.9885767
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9517237,
+21.001406
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9517377,
+20.9854779
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9517786,
+20.9989179
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9517879,
+20.9902159
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9518223,
+21.0015223
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9518342,
+20.9989818
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9518458,
+20.9883515
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9518663,
+20.9901722
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9518808,
+20.9966138
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9520241,
+20.9883941
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9520617,
+20.9966652
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9520734,
+20.9964694
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9520796,
+20.9897182
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9520833,
+20.988216
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9521167,
+20.9969553
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9521583,
+20.9915859
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9522087,
+20.9899118
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9522659,
+20.9878824
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9522893,
+20.9880986
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9523168,
+20.9969666
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.95232,
+20.9897406
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9523382,
+20.9895823
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9523693,
+20.9964165
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9523715,
+20.9916115
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9524647,
+20.9961763
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9524772,
+20.9897634
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9524785,
+20.9918591
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9524807,
+20.9989973
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.952485,
+20.9881087
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9525223,
+20.9983636
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9525381,
+20.9914445
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9525536,
+20.9912284
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9525795,
+20.9981408
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9525841,
+20.9984232
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9526032,
+20.9911829
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9526264,
+20.9988124
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9526434,
+20.9895393
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9526683,
+20.9894133
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9526944,
+20.9961774
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9527821,
+20.9895586
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9527845,
+20.991443
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9528025,
+20.9911817
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9528068,
+20.9959199
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9528317,
+20.9894018
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9528393,
+20.9901658
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9528444,
+20.9913955
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9529153,
+20.9908746
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9529387,
+20.9983853
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9529857,
+20.9980182
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9530034,
+20.987611
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9530274,
+20.9978059
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9530305,
+20.9959412
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9530398,
+20.9980849
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9530893,
+20.9893423
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9531337,
+20.9899259
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9531376,
+20.9908557
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9531756,
+20.9956435
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9532182,
+20.9911261
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9532406,
+20.9906116
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9532492,
+20.9907509
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.953252,
+20.9978197
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9532564,
+20.9889056
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9532635,
+20.9890642
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9533005,
+20.9981286
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9533057,
+20.9978875
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9533613,
+20.9955044
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9533729,
+20.9957006
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9534009,
+20.9890549
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9534198,
+20.9896791
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9534301,
+21.0001316
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9534891,
+20.9902973
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9534996,
+20.9996979
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9535287,
+21.0002479
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9536295,
+20.9960058
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9536476,
+20.99952
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.953703,
+20.9903249
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9537294,
+20.9905108
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9537422,
+20.9992813
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9537578,
+20.9914616
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9537793,
+20.9900455
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9538058,
+20.9902228
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9538142,
+20.9990363
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9539288,
+20.9914263
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9539726,
+20.9900571
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.953997,
+20.9915523
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9540087,
+20.9989663
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.954012,
+20.9990793
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9540907,
+20.9897674
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9540938,
+20.9899367
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9541275,
+20.9994337
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9541276,
+20.9956443
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9541792,
+20.9907868
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9541865,
+20.9912192
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.95422,
+20.9995416
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9542273,
+20.9909083
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9542551,
+21.0002061
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9542718,
+20.9970595
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9543004,
+20.9988632
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9543193,
+20.9996574
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9543241,
+20.9968318
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.954327,
+20.9971292
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9543309,
+20.998711
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9543497,
+20.9896796
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9543583,
+21.0000715
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9543691,
+20.9908672
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9543796,
+20.9947413
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9545568,
+20.996847
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9545884,
+20.9953091
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9546011,
+20.9971611
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9546081,
+20.9986327
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9546176,
+20.9969135
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9546454,
+20.9893804
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9546588,
+20.998457
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9547117,
+20.9950153
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9547285,
+20.9890147
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9547428,
+20.9948622
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9547998,
+20.9964716
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9549238,
+20.9950667
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9549406,
+20.9983837
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9549698,
+20.9982126
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9550167,
+20.9901151
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9550645,
+20.9891636
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9551433,
+20.9897418
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9551944,
+20.9966575
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.955275,
+20.9961163
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.955284,
+20.9981264
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9552959,
+20.9979873
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.955401,
+20.9892875
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9554084,
+20.9922969
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.955409,
+20.9922056
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9554242,
+20.9984653
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9554482,
+20.9980035
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9554528,
+20.9910291
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9554619,
+20.9928253
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9554802,
+21.0010553
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9554908,
+20.9918053
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9554911,
+20.9914136
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9555167,
+20.9985732
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9555228,
+20.9982571
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9555357,
+20.9961172
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9555835,
+21.0009207
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9555947,
+20.9961881
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9556064,
+20.9895735
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9556152,
+20.9906668
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9556152,
+20.991237
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.955616,
+20.998689
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9556161,
+20.991605
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9556212,
+20.992102
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9556237,
+20.9924951
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9556249,
+20.9926928
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9556264,
+20.9958602
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9557557,
+20.9928294
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9557732,
+20.9894019
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9558074,
+20.9923017
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9558098,
+20.9922065
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9558331,
+20.9904949
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9558541,
+21.0013145
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9558954,
+20.9958491
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9559229,
+20.9962088
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9559528,
+20.9959136
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9559621,
+21.0011832
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9560004,
+20.9964972
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9562469,
+20.995587
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9563042,
+20.9956505
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9563992,
+20.9905296
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.956404,
+20.991755
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9565371,
+20.9953707
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9565371,
+20.9971878
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9565772,
+20.9970146
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9565926,
+20.9954345
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9568128,
+20.9973047
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9568184,
+20.9958021
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9569128,
+21.0020483
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9570193,
+21.0019159
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9571155,
+20.996155
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9571266,
+20.9905257
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9571287,
+20.9971922
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9572213,
+20.9973002
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9572325,
+20.9948523
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9572841,
+21.0023057
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9572867,
+20.9949147
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9573206,
+20.997416
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9573905,
+21.0021733
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9574223,
+20.9965247
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9575141,
+20.9946424
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9575345,
+20.9949482
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9575678,
+20.9947042
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9576181,
+20.9952022
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9576208,
+20.9950518
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9576288,
+20.9922118
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9576304,
+20.9904823
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9576308,
+20.9923179
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9576626,
+20.9928321
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9576708,
+20.9895408
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9577601,
+20.9908056
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9577944,
+20.9952601
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9577978,
+20.9927199
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9577989,
+20.9924479
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9578039,
+20.9896213
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9578132,
+20.9903416
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9578144,
+20.9906092
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9578173,
+20.9912172
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9578192,
+20.9916524
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9578713,
+20.9943761
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9579111,
+20.9954001
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9579241,
+20.9955603
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9579244,
+20.9944371
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9579249,
+20.990481
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9579257,
+20.989538
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9579353,
+20.9917988
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9579525,
+20.9928331
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9580091,
+20.9922126
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9580098,
+20.9923187
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9580986,
+20.9956252
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9581726,
+20.9943336
+]
+},
+{
+"class": "crossing",
+"at": [
+105.958215,
+20.9957648
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9582316,
+20.9959185
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9582322,
+20.9941071
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9582489,
+20.9944292
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9582711,
+20.996339
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9582846,
+20.9941674
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9583641,
+20.9964467
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9584638,
+20.9965621
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9585261,
+20.9956979
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9586277,
+20.9949034
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9587949,
+20.9949443
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9588054,
+20.9951258
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9588522,
+20.9954536
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9589052,
+21.0031508
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9590949,
+20.9954883
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9595345,
+20.9955725
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9595372,
+20.9923134
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9595378,
+20.9922148
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.959566,
+20.9928411
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9596334,
+20.9956886
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9596389,
+20.9930584
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9596503,
+21.0039458
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9596888,
+20.9931157
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9596993,
+20.9927016
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.959704,
+20.9924419
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9597549,
+21.0038121
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9598117,
+20.9898207
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9598461,
+20.9904802
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9599839,
+20.9902652
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9600939,
+20.9906074
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9601225,
+20.9926936
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9601719,
+20.992754
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9603145,
+20.992216
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9603147,
+20.9923113
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9603364,
+20.9917909
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9604424,
+20.992828
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9606367,
+20.9920694
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9608288,
+20.9932783
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9608484,
+20.9934178
+],
+"tags": [
+[
+"crossing",
+"unmarked"
+],
+[
+"crossing:markings",
+"no"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9608719,
+20.9922167
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9608737,
+20.992306
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9610325,
+20.9935176
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9611239,
+20.9943855
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9612228,
+20.9945016
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9614016,
+20.9939531
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.962179,
+20.992295
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9621803,
+20.9922045
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.962396,
+20.9934354
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "crossing",
+"at": [
+105.9624949,
+20.9935515
+],
+"tags": [
+[
+"crossing",
+"uncontrolled"
+]
+]
+},
+{
+"class": "cycle_barrier",
+"at": [
+105.9459964,
+21.0017828
+]
+},
+{
+"class": "fountain",
+"at": [
+105.9323717,
+21.0048912
+],
+"name": "Đài Phun Nước"
+},
+{
+"class": "gate",
+"at": [
+105.9341201,
+21.0054631
+],
+"tags": [
+[
+"access",
+"no"
+]
+]
+},
+{
+"class": "gate",
+"at": [
+105.9358973,
+21.0051916
+],
+"tags": [
+[
+"access",
+"no"
+]
+]
+},
+{
+"class": "gate",
+"at": [
+105.9365393,
+20.988721
+],
+"tags": [
+[
+"access",
+"private"
+]
+]
+},
+{
+"class": "gate",
+"at": [
+105.9367142,
+20.9968322
+],
+"tags": [
+[
+"access",
+"no"
+]
+]
+},
+{
+"class": "gate",
+"at": [
+105.9369097,
+21.0029506
+],
+"tags": [
+[
+"access",
+"no"
+]
+]
+},
+{
+"class": "gate",
+"at": [
+105.9371742,
+20.999505
+]
+},
+{
+"class": "gate",
+"at": [
+105.9373202,
+20.9989309
+],
+"tags": [
+[
+"access",
+"no"
+]
+]
+},
+{
+"class": "gate",
+"at": [
+105.9373965,
+20.993663
+]
+},
+{
+"class": "gate",
+"at": [
+105.9381533,
+20.993735
+]
+},
+{
+"class": "gate",
+"at": [
+105.9388535,
+20.9998695
+],
+"tags": [
+[
+"access",
+"private"
+]
+]
+},
+{
+"class": "gate",
+"at": [
+105.9397275,
+21.000703
+],
+"tags": [
+[
+"access",
+"no"
+]
+]
+},
+{
+"class": "gate",
+"at": [
+105.9398321,
+20.9962046
+],
+"tags": [
+[
+"access",
+"private"
+]
+]
+},
+{
+"class": "gate",
+"at": [
+105.9407121,
+20.9976895
+],
+"tags": [
+[
+"access",
+"private"
+]
+]
+},
+{
+"class": "gate",
+"at": [
+105.9419727,
+20.9957735
+]
+},
+{
+"class": "gate",
+"at": [
+105.9425757,
+20.9961155
+]
+},
+{
+"class": "gate",
+"at": [
+105.9427481,
+20.9945521
+]
+},
+{
+"class": "gate",
+"at": [
+105.9428496,
+20.9964039
+]
+},
+{
+"class": "gate",
+"at": [
+105.9429963,
+20.9958775
+]
+},
+{
+"class": "gate",
+"at": [
+105.9432205,
+20.9961616
+]
+},
+{
+"class": "gate",
+"at": [
+105.9433076,
+20.9957473
+]
+},
+{
+"class": "gate",
+"at": [
+105.9433539,
+20.9954855
+]
+},
+{
+"class": "gate",
+"at": [
+105.9435426,
+20.9869849
+],
+"tags": [
+[
+"access",
+"no"
+]
+]
+},
+{
+"class": "gate",
+"at": [
+105.9462362,
+21.0049403
+],
+"tags": [
+[
+"access",
+"permissive"
+]
+]
+},
+{
+"class": "gate",
+"at": [
+105.9462723,
+20.9933049
+],
+"tags": [
+[
+"access",
+"customers"
+]
+]
+},
+{
+"class": "gate",
+"at": [
+105.9483227,
+20.9896907
+],
+"tags": [
+[
+"access",
+"no"
+]
+]
+},
+{
+"class": "gate",
+"at": [
+105.9485117,
+20.9844754
+],
+"tags": [
+[
+"access",
+"private"
+]
+]
+},
+{
+"class": "gate",
+"at": [
+105.9491211,
+20.9916649
+],
+"tags": [
+[
+"access",
+"customers"
+]
+]
+},
+{
+"class": "gate",
+"at": [
+105.9498635,
+20.9912408
+],
+"tags": [
+[
+"access",
+"customers"
+]
+]
+},
+{
+"class": "gate",
+"at": [
+105.9505385,
+20.9908411
+],
+"tags": [
+[
+"access",
+"customers"
+]
+]
+},
+{
+"class": "gate",
+"at": [
+105.9519908,
+21.0010531
+],
+"tags": [
+[
+"access",
+"no"
+]
+]
+},
+{
+"class": "gate",
+"at": [
+105.9522104,
+20.9917778
+],
+"tags": [
+[
+"access",
+"customers"
+]
+]
+},
+{
+"class": "gate",
+"at": [
+105.9538057,
+20.9928138
+],
+"tags": [
+[
+"access",
+"customers"
+]
+]
+},
+{
+"class": "gate",
+"at": [
+105.9540739,
+20.9948026
+],
+"tags": [
+[
+"access",
+"customers"
+]
+]
+},
+{
+"class": "lift_gate",
+"at": [
+105.9461113,
+20.9909413
+],
+"tags": [
+[
+"access",
+"private"
+]
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.9590117,
+21.0058646
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.9594029,
+21.005607
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.9596696,
+21.0053893
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.9598029,
+21.0054486
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.9599812,
+21.0055267
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.9602704,
+21.0057385
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.9604097,
+21.0056777
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.9604239,
+20.9831506
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.9604529,
+20.9834251
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.960554,
+20.9838128
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.9606435,
+21.005542
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.9608669,
+20.9838794
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.9608732,
+20.9838807
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.9609239,
+21.0053757
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.9609391,
+20.9835597
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.9610132,
+21.0053277
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.9610318,
+20.9831881
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.9611715,
+21.0052369
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.9614964,
+21.0050793
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.9615208,
+20.9830786
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.9617296,
+21.004961
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.9618062,
+20.9832536
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.961843,
+20.9833321
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.9618978,
+21.0048872
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.9619994,
+21.0048088
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.9620366,
+21.0043571
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.9620433,
+21.0043594
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.9621647,
+20.9830792
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.962198,
+21.0043071
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.9622287,
+20.9835642
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.9622491,
+21.0042588
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.9622496,
+21.0046581
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.9623278,
+21.0042095
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.9625437,
+21.0040599
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.9628028,
+21.0038785
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.9629429,
+21.0037386
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.9630889,
+21.0036477
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.9631191,
+21.0036086
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.9633738,
+21.0033683
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.963383,
+21.0033632
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.9634385,
+21.002978
+]
+},
+{
+"class": "power_pole",
+"at": [
+105.9634756,
+21.003279
+]
+},
+{
+"class": "traffic_signals",
+"at": [
+105.9470009,
+21.0050513
+],
+"tags": [
+[
+"crossing",
+"traffic_signals"
+],
+[
+"traffic_signals:direction",
+"forward"
+]
+]
+},
+{
+"class": "traffic_signals",
+"at": [
+105.947045,
+21.0045443
+],
+"tags": [
+[
+"crossing",
+"traffic_signals"
+],
+[
+"traffic_signals:direction",
+"forward"
+]
+]
+},
+{
+"class": "traffic_signals",
+"at": [
+105.9476581,
+21.0050697
+],
+"tags": [
+[
+"crossing",
+"traffic_signals"
+],
+[
+"traffic_signals:direction",
+"forward"
+]
+]
+},
+{
+"class": "traffic_signals",
+"at": [
+105.9477022,
+21.0045993
+],
+"tags": [
+[
+"crossing",
+"traffic_signals"
+],
+[
+"traffic_signals:direction",
+"forward"
+]
+]
+},
+{
+"class": "utility_pole",
+"at": [
+105.962011,
+20.9834245
+]
+},
+{
+"class": "waste_basket",
+"at": [
+105.944101,
+20.9946476
+]
+},
+{
+"class": "waste_basket",
+"at": [
+105.9441718,
+20.9948028
+]
+},
+{
+"class": "waste_basket",
+"at": [
+105.9478267,
+21.0003709
+]
+},
+{
+"class": "waste_basket",
+"at": [
+105.9482718,
+20.9999025
+]
+},
+{
+"class": "waste_basket",
+"at": [
+105.9486028,
+20.9997058
+]
+},
+{
+"class": "waste_basket",
+"at": [
+105.9493891,
+20.9915993
+]
+},
+{
+"class": "waste_basket",
+"at": [
+105.9494253,
+20.9916988
+]
+},
+{
+"class": "waste_basket",
+"at": [
+105.9495256,
+20.9914794
+]
+},
+{
+"class": "waste_basket",
+"at": [
+105.9496493,
+20.9916206
+]
+},
+{
+"class": "waste_basket",
+"at": [
+105.9496832,
+20.9913989
+]
+},
+{
+"class": "waste_basket",
+"at": [
+105.949816,
+20.9914823
+]
+},
+{
+"class": "waste_basket",
+"at": [
+105.9498381,
+20.9912754
+]
+},
+{
+"class": "waste_basket",
+"at": [
+105.9500477,
+20.9912061
+]
+},
+{
+"class": "waste_basket",
+"at": [
+105.9501053,
+20.9913258
+]
+},
+{
+"class": "waste_basket",
+"at": [
+105.95031,
+20.9912494
+]
+},
+{
+"class": "waste_basket",
+"at": [
+105.9504481,
+20.9909698
+]
+}
+]
+}

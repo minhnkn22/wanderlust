@@ -65,6 +65,11 @@ The sand and dune grass that were next here are done, see above.
 
 Landed as #66. The browser game has [controls for fingers](README.md), checked in an emulated phone only: how fast a real one draws it, and whether its memory holds the 67 MB script, is not known yet. It is the browser game, so the newest work on the native Malibu is not in it.
 
+## Hanoi, the second place · 24 December 2026
+
+Draft on branch claude/elegant-hamilton-imr9xt. Ocean Park 1 can be driven from end to end with traffic in the VF 7 with its cabin, on the foundation in Atum World that opens finished. [Its state](hanoi/STATE.md) says what is measured and what is guessed. The drive from Sapphire
+to the salt lagoon is the showcase, by day and by night, with the VinFast fleet and six vehicles of other makes. Since 25 December its plants come out of free scans, its light has depth and its strips are planted, all of it from Atum World. Since 26 December the lagoon and one school follow photographs of these very places. Next: numbers from a real graphics card, the kindergarten, the school's portal and the villas' streets by photographs, then every quarter to the same standard.
+
 ## The coast's real heights · 24 December 2026
 
 Landed as #65. The beach, the waterline and the seabed are [measured](docs/godot-coast-heights.md) and the sea lies 5.2 m under the road, as it does on average in Malibu. 734 of 736 measured boulders show. [Evidence](records/runs/engines/heights/README.md).
@@ -171,9 +176,11 @@ Atum World #9 merged. The pin c0286f0 is on engine main. Wanderlust #51 consolid
 Every meaningful improvement should become reusable wherever physically appropriate. Use the [shared playbook](https://github.com/anka-ventures-labs/atum-world/blob/c0286f04853ca6a75b6ea1ab93e09b2777006bf9/PLAYBOOK.md). Record upstream work or a local reason and extraction trigger each cycle. This pass returns a manual world-building and contribution workflow. The pack validation evidence stays local to the game.
 
 The renamed pin has not been packaged. The [signed Mac recheck](records/runs/engines/window-light/atum-recheck.log) passed both architecture sets and Cinematic on the existing window-light package. Balanced still reported Metal timeouts. Keep the twilight experiment opt-in. Next compare repeated same-profile controls before interpreting pixel variance. No scale-out before the owner assesses the complete Malibu slice.
+
 ## Moving dusk · 22 December 2026
 
 Both 489-frame runs finished without Metal errors. The exact night control failed in 16 moving frames. The largest single-channel difference was 3/255. Peak frame-to-frame luma changes did not improve on foot or in the car. Keep the existing lighting default. Repeat the same profile twice to isolate render variance before attributing tiny differences to the curve. See [motion evidence](records/runs/engines/dusk-study/README.md) and [reuse boundaries](docs/atum-world.md). Signed package checks remain separate.
+
 ## Fixed dusk comparison · 22 December 2026
 
 The [Metal study](docs/godot-dusk.md) measured a 24% smaller peak six-minute fall at one house, partly through earlier darkening. Day and night controls matched exactly. Five offline tests passed. Nine Metal fence timeouts invalidated the separate moving baseline, so the trial motion capture did not run. Keep the original lighting. Repeat package and motion checks under lower load before approval.
@@ -201,6 +208,7 @@ The signed Mac package passed [file and render checks](records/runs/engines/arch
 ## Beach surface · 22 December 2026
 
 [Beach pass](docs/godot-beach.md) integrates Anka World 7348f33 with the two beach approaches, tide deposits and pose-driven footprints. The new texture relief affects light, not collision geometry. Review the low-sun grade and motion in play.
+
 ## M3 beach approaches · 22 December 2026
 
 [Beach step camera](docs/beach-steps.md) is staged on feat/beach-ground. The assembled signed export passed 45 captures and the cinematic study passed 18 frames. Footprint pixel controls passed for both avatars. The 24 camera paths and five adjacent focused checks passed headlessly.
@@ -208,6 +216,7 @@ The signed Mac package passed [file and render checks](records/runs/engines/arch
 ## M3 near vegetation · 22 December 2026
 
 [Vegetation pass](docs/godot-vegetation.md) uses Anka World 0abf186 after the slope culling correction. The signed export passed all 15 captures with plant and exclusion mask counts. Both study tiers passed 18 samples. The first build at a 0.5 m step on the driving pass cost 2.33 ms extra per unpresented frame. The main open issues are the transition to distant cards, cost in motion and lack of interaction with feet or tyres. No expansion.
+
 ## M3 · Malibu environment · 21 December 2026
 
 [Lighting and landscape](docs/godot-environment-art.md) integrates Anka World 1480c48 and the [six-location study](docs/m3-environment-study.md) on top of the crossing fix. The signed Mac app passed all 15 standard captures offscreen. 48 native checks, 18 matched views, 18 balanced samples and the rendered pier stop passed. Shrubs and hills are the biggest change. Beach detail, thin walls, contact for people and moving transitions remain open. No map expansion.
@@ -215,6 +224,7 @@ The signed Mac package passed [file and render checks](records/runs/engines/arch
 ## Crossing contact · 21 December 2026
 
 [Crossing supports](docs/crossing-contact.md) now block cars and pedestrians using the original sign placement. All 45 native entries passed, including 80 assisted arrivals and the crossing replay. Regenerate native route data before the M3 package and recheck the rendered reverse and pier approach.
+
 ## Atmospheric lighting · 21 December 2026
 
 [M2](docs/godot-photoreal-light.md) adopts the Anka World atmosphere candidate, native AgX, shared sky and water lighting and relit cloud panoramas. Keep the engine and game draft stack in dependency order. Browser appearance is historical only. 44 native checks, sampled drive and direct shadow control passed. First packaged coast frame was black. Three clean repeats and 120 transition frames passed. Cause unknown. Use verify_views.py for every capture. Historical bench contrast and ridge visibility checks remain open.

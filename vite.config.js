@@ -11,8 +11,8 @@ const reviews = new Map([
 ])
 export default {
   // Places and the native game carry pages of their own, which are none of this one's.
-  optimizeDeps: { entries: ['**/*.html', '!places/**', '!godot/**', '!dist/**'] },
-  server: { watch: { ignored: ['**/places/**', '**/godot/**'] } },
+  optimizeDeps: { entries: ['**/*.html', '!places/**', '!hanoi/**', '!godot/**', '!dist/**'] },
+  server: { watch: { ignored: ['**/places/**', '**/hanoi/**', '**/godot/**'] } },
   build: { emptyOutDir: process.env.KEEP_REPORTS !== '1' },
   plugins: [
     {

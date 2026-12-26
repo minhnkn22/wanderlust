@@ -1,0 +1,11 @@
+{
+ "about": "What a car wears before it is handed over: a white plate with its name and no number. Newone - first blue VinFast VF 9 Plus 6 seats 03 (27 March 2023): light grey-white, no edge, slanted narrow letters nearly half its height. The size is that of a rear number plate, the letters are Liberation Sans and not VinFast's own.",
+ "size": [330, 165],
+ "colour": "#dcdde0",
+ "fine": 2,
+ "count": 1,
+ "seed": 1,
+ "lines": [
+  {"text": "VF9", "font": "../fonts/LiberationSans-BoldItalic.ttf", "colour": "#17181c", "at": [165, 82], "height": 72, "wide": 146}
+ ]
+}

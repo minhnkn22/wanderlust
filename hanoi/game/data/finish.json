@@ -1,0 +1,819 @@
+{
+ "about": "What Ocean Park lays over a finish pack of Atum World, for data/place.json `finish`. `over.walls.dress` says by style of data/fronts.json what people have added to their fronts: shares of cells from 0 to 1, for fronts that can show it. Measured ground is not repeated here: data/surfaces.json `rows` has the same form as `over.ground.rows`. Trees are in data/green.json, street by street.",
+ "pack": "tropical_city",
+ "from": "see each part",
+ "over": {
+  "ground": {
+   "mended": {
+    "trenches": {
+     "every": 240.0,
+     "wide": [
+      0.5,
+      0.9
+     ]
+    },
+    "patches": {
+     "every": 160.0,
+     "size": [
+      0.6,
+      1.6
+     ]
+    },
+    "walks": {
+     "every": 200.0,
+     "wide": [
+      0.4,
+      0.8
+     ]
+    }
+   },
+   "from": "estate of 2019 to 2022: Newone - first blue VinFast VF 9 Plus 6 seats 02, 03, 04 (27 March 2023) and Newone - VinBus 01 to 18 show whole asphalt with few patches. How many: estimate",
+   "rows": {
+    "road": {
+     "dirt": 0.45,
+     "tracks": 0.2,
+     "second": {
+      "share": 0.12
+     },
+     "from": "Newone - VinBus 06, 08, 12 and Depot VOP (2021), first blue VinFast VF 9 ... 03 (2023): whole asphalt, a few dark stains, hardly a crack"
+    },
+    "pavement": {
+     "dirt": 0.4,
+     "broken": 0.0,
+     "from": "Newone - VinBus 06, 08, 12 and Depot VOP (2021), first blue VinFast VF 9 ... 03 (2023): clean pavers, none broken. Slabs differ clearly in tone on the pictures of 2023: by eye",
+     "stone": [
+      0.55,
+      0.55,
+      0.52,
+      0.16
+     ]
+    },
+    "kerb": {
+     "dirt": 0.5,
+     "from": "Newone - VinBus 06, 08, 12 and Depot VOP (2021), first blue VinFast VF 9 ... 03 (2023)"
+    },
+    "yard": {
+     "dirt": 0.4,
+     "from": "Newone - VinBus 06, 08, 12 and Depot VOP (2021), first blue VinFast VF 9 ... 03 (2023)",
+     "stone": [
+      0.6,
+      0.6,
+      0.6,
+      0.16
+     ]
+    },
+    "path": {
+     "dirt": 0.4,
+     "from": "as the pavement"
+    },
+    "slabs_sand": {
+     "scan": "concrete",
+     "metres": 2.1,
+     "grain": 1.0,
+     "low": [
+      0.52,
+      0.44,
+      0.31
+     ],
+     "high": [
+      0.76,
+      0.65,
+      0.48
+     ],
+     "contrast": 0.8,
+     "rough": [
+      0.8,
+      0.94
+     ],
+     "patches": 0.18,
+     "relief": 0.8,
+     "wide": 0.4,
+     "dirt": 0.7,
+     "joint": [
+      0.6,
+      0.6,
+      0.008,
+      0.5
+     ],
+     "stone": [
+      0.42,
+      0.4,
+      0.36,
+      0.2
+     ]
+    },
+    "slabs_grey": {
+     "scan": "concrete",
+     "metres": 2.1,
+     "grain": 1.0,
+     "low": [
+      0.4,
+      0.42,
+      0.44
+     ],
+     "high": [
+      0.6,
+      0.62,
+      0.64
+     ],
+     "contrast": 0.8,
+     "rough": [
+      0.8,
+      0.94
+     ],
+     "patches": 0.18,
+     "relief": 0.8,
+     "wide": 0.4,
+     "dirt": 0.7,
+     "joint": [
+      0.6,
+      0.6,
+      0.008,
+      0.5
+     ],
+     "stone": [
+      0.42,
+      0.42,
+      0.4,
+      0.2
+     ]
+    }
+   },
+   "wild": "rough",
+   "split": {
+    "paved": "yard",
+    "lawn": "grass",
+    "edge": "kerb",
+    "metres": [
+     2.2,
+     3.5
+    ],
+    "from": "estimate: how far from a kerb and from a wall the plots of the estate are paved"
+   },
+   "cracks": {
+    "across": 70.0,
+    "along": 0.12,
+    "mended": 0.15,
+    "open": [
+     0.002,
+     0.006
+    ],
+    "sealed": [
+     0.012,
+     0.03
+    ],
+    "from": "Newone - VinBus 06, 13 and Depot VOP (2021): roads of two years without a crack. For 2026 a few, hair to finger wide, hardly any filled: estimate"
+   }
+  },
+  "walls": {
+   "weather": 0.7,
+   "bills": 0.0,
+   "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02, 03, 04 (27 March 2023): white fronts four years old, faint grey under sills, no bills, no mended render. One estate, painted alike: tins differ by 3 percent, estimate",
+   "across": {
+    "far": 28.5,
+    "high": 11.2,
+    "tone": "#cfccc4",
+    "from": "measured in the built town: from front to front on Hải Âu 2, 215 fronts, and the houses there. One number for the whole town, whose shopping streets go from 15 to 38 m: the shader takes no more. Tone: the white of the shophouses, a little darkened by their own windows, estimate"
+   },
+   "signs": [
+    {
+     "say": "CÀ PHÊ",
+     "look": "letters",
+     "trade": "cafe"
+    },
+    {
+     "say": "TRÀ SỮA",
+     "look": "letters",
+     "trade": "cafe"
+    },
+    {
+     "say": "NHÀ THUỐC",
+     "look": "painted",
+     "trade": "pharmacy"
+    },
+    {
+     "say": "SIÊU THỊ MINI",
+     "look": "letters",
+     "trade": "grocer"
+    },
+    {
+     "say": "BÁNH MÌ",
+     "look": "letters",
+     "trade": "bakery"
+    },
+    {
+     "say": "PHỞ BÒ",
+     "look": "box",
+     "trade": "restaurant"
+    },
+    {
+     "say": "BÚN CHẢ",
+     "look": "letters",
+     "trade": "restaurant"
+    },
+    {
+     "say": "ĐIỆN THOẠI",
+     "look": "letters",
+     "trade": "electronics"
+    },
+    {
+     "say": "VĂN PHÒNG PHẨM",
+     "look": "painted",
+     "trade": "books"
+    },
+    {
+     "say": "THỜI TRANG",
+     "look": "letters",
+     "trade": "clothes"
+    },
+    {
+     "say": "MỸ PHẨM",
+     "look": "letters",
+     "trade": "pharmacy"
+    },
+    {
+     "say": "ĐIỆN MÁY",
+     "look": "box",
+     "trade": "electronics"
+    },
+    {
+     "say": "LẨU NƯỚNG",
+     "look": "letters",
+     "trade": "restaurant"
+    },
+    {
+     "say": "TIỆM BÁNH",
+     "look": "letters",
+     "trade": "bakery"
+    },
+    {
+     "say": "GIẶT LÀ",
+     "look": "letters",
+     "trade": "clothes"
+    },
+    {
+     "say": "CẮT TÓC NAM",
+     "look": "painted",
+     "trade": "salon"
+    },
+    {
+     "say": "NAIL & SPA",
+     "look": "letters",
+     "trade": "salon"
+    },
+    {
+     "say": "PHÒNG KHÁM NHI",
+     "look": "letters",
+     "trade": "clinic"
+    },
+    {
+     "say": "NHA KHOA",
+     "look": "box",
+     "trade": "clinic"
+    },
+    {
+     "say": "TIẾNG ANH TRẺ EM",
+     "look": "letters",
+     "trade": "books"
+    },
+    {
+     "say": "MẦM NON",
+     "look": "letters",
+     "trade": "books"
+    },
+    {
+     "say": "YOGA",
+     "look": "painted",
+     "trade": "clothes"
+    },
+    {
+     "say": "CHO THUÊ VĂN PHÒNG",
+     "look": "letters",
+     "trade": "books"
+    },
+    {
+     "say": "NHÀ ĐẤT OCEAN PARK",
+     "look": "letters",
+     "trade": "books"
+    },
+    {
+     "say": "HOA TƯƠI",
+     "look": "box",
+     "trade": "grocer"
+    },
+    {
+     "say": "TRÁI CÂY SẠCH",
+     "look": "letters",
+     "trade": "grocer"
+    },
+    {
+     "say": "THÚ CƯNG",
+     "look": "letters",
+     "trade": "kitchen"
+    },
+    {
+     "say": "SỬA XE ĐIỆN",
+     "look": "painted",
+     "trade": "hardware"
+    },
+    {
+     "say": "CHUYỂN PHÁT NHANH",
+     "look": "letters",
+     "trade": "hardware"
+    },
+    {
+     "say": "ĐỒ GIA DỤNG",
+     "look": "letters",
+     "trade": "kitchen"
+    }
+   ],
+   "signs_from": "Which trades and how many of each: a guess. What stands behind the panes is the nearest kind that Atum World has pictures of, so a kindergarten and an estate agent have books. trades that live under Hanoi apartment houses, chosen. No real firm. Newone - first blue VinFast VF 9 Plus 6 seats 02, 03, 04 (27 March 2023) show one blue board with white letters on the first floor and lit orange letters over a ground floor, most fronts bare: nothing more could be read. Four of the five that one can make out are single letters on the wall or on a dark board, one is a small blue board: hence the looks. By day under a closed sky, linear luminance beside a wall of 0.49: orange letters on the wall 0.24 to 0.47 with peaks of 0.74 to 0.78, white and yellow ones before a dark room up to 0.97 to 0.99, the shops inside 0.025 to 0.096",
+   "sign_share": {
+    "shophouse": 0.7,
+    "shophouse sand": 0.7,
+    "sapphire": 0.7,
+    "masteri": 0.6,
+    "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02, 03, 04 (27 March 2023): two or three signs along the row in sight. Only every other shop front has room for a board, so the share of those is twice as high. On Hải Âu 2 and San Hô and under the towers: estimate, three years later",
+    "shophouse row": 0.85,
+    "sapphire lit": 0.7
+   },
+   "sign_tones": [
+    [
+     "f2f2ef",
+     "e0672a"
+    ],
+    [
+     "f2f2ef",
+     "1c2f7a"
+    ],
+    [
+     "1c2f7a",
+     "f4f4f4"
+    ],
+    [
+     "f2f2ef",
+     "8e1420"
+    ],
+    [
+     "2b2118",
+     "ffe9c0"
+    ],
+    [
+     "f2f2ef",
+     "1f6b45"
+    ]
+   ],
+   "dress": {
+    "about": "ac: outdoor units one sees, washing: racks and lines, plants: pots, shut: awnings or roll-up blinds, screen: thin bars over the whole opening",
+    "sapphire": {
+     "ac": 0.45,
+     "washing": 0.3,
+     "plants": 0.2,
+     "shut": 0.12,
+     "screen": 0.15,
+     "from": "loggias with bars: masterisehomes.com DJI_0095. What stands on them cannot be seen from there: estimate for flats four years lived in"
+    },
+    "masteri": {
+     "ac": 0.3,
+     "washing": 0.12,
+     "plants": 0.2,
+     "shut": 0.05,
+     "screen": 0.05,
+     "from": "estimate, a dearer house with rules about its fronts"
+    },
+    "zurich": {
+     "ac": 0.35,
+     "washing": 0.25,
+     "plants": 0.2,
+     "shut": 0.08,
+     "screen": 0.1,
+     "from": "estimate, as Sapphire but younger"
+    },
+    "zenpark": {
+     "ac": 0.35,
+     "washing": 0.2,
+     "plants": 0.2,
+     "shut": 0.08,
+     "screen": 0.1,
+     "from": "estimate"
+    },
+    "villa white": {
+     "ac": 0.08,
+     "washing": 0.03,
+     "plants": 0.25,
+     "shut": 0.03,
+     "screen": 0.0,
+     "from": "Newone - VinBus 10 to 12 (2021): bare fronts, not lived in then. Since then: estimate"
+    },
+    "shophouse": {
+     "ac": 0.0,
+     "washing": 0.04,
+     "plants": 0.06,
+     "shut": 0.0,
+     "screen": 0.0,
+     "from": "looked over on Newone - first blue VinFast VF 9 Plus 6 seats 02, 03, 04 (27 March 2023): of about a dozen balconies one has pots and one cloths over the rail, and no outdoor unit is in sight"
+    },
+    "tube": {
+     "ac": 0.5,
+     "washing": 0.4,
+     "plants": 0.45,
+     "shut": 0.25,
+     "screen": 0.3,
+     "from": "estimate: old villages round the estate"
+    },
+    "shophouse row": {
+     "ac": 0.0,
+     "washing": 0.05,
+     "plants": 0.18,
+     "shut": 0.05,
+     "screen": 0.0,
+     "from": "as the shophouses of the photographs, a little more lived in: estimate"
+    },
+    "sapphire lit": {
+     "ac": 0.45,
+     "washing": 0.3,
+     "plants": 0.2,
+     "shut": 0.12,
+     "screen": 0.15,
+     "from": "loggias with bars: masterisehomes.com DJI_0095. What stands on them cannot be seen from there: estimate for flats four years lived in"
+    }
+   },
+   "vary": 3,
+   "differ": {
+    "light": 0.03,
+    "hue": 0.004,
+    "age": 0.1
+   },
+   "mended": 0.0
+  },
+  "things": {
+   "scooter": {
+    "share": 0.5,
+    "row": [
+     2,
+     6
+    ],
+    "room": 2.5,
+    "model": "vinfast_evo200",
+    "paints": [
+     "yellow",
+     "red wine",
+     "pearl white",
+     "navy",
+     "rough black"
+    ],
+    "from": "which make: chosen for a place of VinFast's. How many: estimate. The green one belongs to the hire firm and drives"
+   },
+   "company": {
+    "each": "shop",
+    "share": 1.0,
+    "wall": 0.9,
+    "quiet": 0.06,
+    "kinds": {
+     "noodles": {
+      "share": 1.0
+     },
+     "coffee": {
+      "share": 2.0
+     },
+     "cafe": {
+      "share": 3,
+      "things": [
+       [
+        "table",
+        -0.8,
+        0.95
+       ],
+       [
+        "chair",
+        -0.8,
+        0.3,
+        180
+       ],
+       [
+        "chair",
+        -0.8,
+        1.6,
+        0
+       ],
+       [
+        "table",
+        0.9,
+        0.95
+       ],
+       [
+        "chair",
+        0.3,
+        0.95,
+        -90
+       ],
+       [
+        "chair",
+        1.5,
+        0.95,
+        90
+       ],
+       [
+        "easel",
+        1.75,
+        1.6
+       ],
+       [
+        "sunshade",
+        0.05,
+        0.98
+       ]
+      ]
+     },
+     "bread": {
+      "share": 0.5
+     },
+     "greengrocer": {
+      "share": 0.4
+     },
+     "talk": {
+      "share": 0.6
+     }
+    },
+    "sunshade": {
+     "radius": 1.45,
+     "high": 2.55,
+     "drop": 0.45,
+     "tone": "efe4c9"
+    },
+    "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02 to 04, Hải Âu 2 opposite the mall, 27 March 2023: three cafés side by side with four large cream parasols, striped awnings and a guest, and none before the fifty metres of shops beside them, about three to ninety metres. Here 2.6 to a hundred metres of shops on that street, since six in thirty signs name a trade that sets tables. Carts, how many guests there are and everything on other streets: guesses. None between the towers. `wall`: metres from the front, the least at which the squares of the ground no longer take the wall itself for in the way"
+   },
+   "trim": {
+    "pipes": {
+     "share": 0.7
+    },
+    "from": "villages only"
+   },
+   "car": {
+    "share": 0.42,
+    "off": [
+     6.5,
+     12.5
+    ],
+    "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02, 03 (27 March 2023): some eight cars stand on the paving before 45 m of the row opposite the mall, along the wall and across it. Metres from the wall by the solved camera, about 6 and 15"
+   }
+  },
+  "night": {
+   "tone": "ffd2a0",
+   "from": "lightaz.com, TechnoPark from the avenue and across the lake (2020 or 2021, few flats sold were lived in): counted some 6 windows in a hundred lit on S2.18 and 15 to 20 on the towers by the lake, most amber, one in six white. By 2026 the estate is lived in: up to six in ten in the evening, estimate. A lit room there is as bright as the brightest wall, so `homes` is 1.7: with more, amber burns out to white. Street lamps warm, light under canopies white. Glow as in place.json",
+   "glow": [
+    0.0145,
+    0.0115,
+    0.0145
+   ],
+   "lit": [
+    [
+     0,
+     0.12
+    ],
+    [
+     1,
+     0.05
+    ],
+    [
+     5,
+     0.05
+    ],
+    [
+     6,
+     0.2
+    ],
+    [
+     7.5,
+     0.12
+    ],
+    [
+     16,
+     0.06
+    ],
+    [
+     17,
+     0.2
+    ],
+    [
+     18,
+     0.48
+    ],
+    [
+     19,
+     0.62
+    ],
+    [
+     21.5,
+     0.6
+    ],
+    [
+     23,
+     0.3
+    ],
+    [
+     24,
+     0.12
+    ]
+   ],
+   "show": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     17.6,
+     0.0
+    ],
+    [
+     18.2,
+     1.0
+    ],
+    [
+     22.5,
+     1.0
+    ],
+    [
+     22.6,
+     0.0
+    ],
+    [
+     24.0,
+     0.0
+    ]
+   ],
+   "show_from": "Strips along the edges of the towers, the points on TechnoPark, the floodlight on VinUni. That they burn is on photographs (lightaz.com), until when is an estimate",
+   "lamp": 1.3,
+   "homes": 1.7,
+   "tones": [
+    0.62,
+    0.2,
+    0.18
+   ]
+  },
+  "sky": {
+   "clouds": 0.75,
+   "high": 0.8,
+   "overcast": 2.5,
+   "closed_gain": 1.15,
+   "closed_white": 2.5,
+   "from": "masterisehomes.com DJI_0095 and the drone over VinUni: a thin high veil and few low clouds. How much: by eye. Closed sky by day, linear luminance, on the view of photograph 03, with the ratio to the road in brackets. Middle of five photographs of Newone's of 2021 and 27 March 2023: road 0.157, white wall 0.491 (3.12), sky 0.696 (4.42). Photograph 03 alone: 0.219, 0.604 (2.76), 0.782 (3.57). Here with gain 2.5 and the usual white: 0.150, 0.364 (2.43), 0.528 (3.52). With `closed_gain` and `closed_white`: 0.175, 0.410 (2.34), 0.598 (3.41). Both are kept for how bright the picture is as a whole. They do not mend walls that are too dark beside the road, which is a matter of tones. Both fade out below twenty degrees of sun, so nothing changes from dusk to dawn"
+  },
+  "plants": {
+   "folder": "assets/plants/street",
+   "tubs": null,
+   "from": "kinds in green.json, set by tools/green.py",
+   "street": {
+    "kinds": {
+     "street": null,
+     "tiered": null,
+     "avenue": null,
+     "lane": 3.0,
+     "broadleaf": 1.0
+    }
+   },
+   "yard": {
+    "kinds": {
+     "street": null,
+     "avenue": null,
+     "shrub": 2.0
+    }
+   },
+   "grounds_from": "onehousing.vn, court of a Vinschool: slim trees with a round crown, some 5 m, between poles. Which kind: lane and broadleaf of data/green.json by their look"
+  },
+  "grounds": {
+   "kinds": {
+    "campus": null
+   },
+   "from": "schools, kindergartens and the temple come out of the map. VinUni and the University of Agriculture have trees, walks and halls of our own: tools/green.py and data/landmarks.json",
+   "named": {
+    "Trường Mầm non Vinschool": {
+     "from": "https://onehousing.vn/blog/diem-mat-cac-truong-vinschool-tai-vinhomes-ocean-park-gia-lam-n17t (front and forecourt). Edge, gate and trees: a guess",
+     "name": {
+      "on": "roof",
+      "size": 1.0,
+      "lines": [
+       [
+        [
+         "TRƯỜNG MẦM NON VINSCHOOL",
+         "#233a8c"
+        ]
+       ]
+      ]
+     },
+     "court": {
+      "row": "slabs_sand",
+      "bands": {
+       "row": "slabs_grey",
+       "every": 7.0,
+       "across": 9.0,
+       "wide": 1.8
+      }
+     },
+     "flag": false
+    },
+    "Trường Tiểu học Vinschool": {
+     "from": "https://onehousing.vn/blog/diem-mat-cac-truong-vinschool-tai-vinhomes-ocean-park-gia-lam-n17t (court and portico), masterisehomes.com (gate: wall, name, lattice, pillars). Both show this school: the towers behind stand as they do here",
+     "name": {
+      "on": "wall",
+      "lines": [
+       [
+        [
+         "TRƯỜNG TIỂU HỌC",
+         "#233a8c",
+         0.5
+        ]
+       ],
+       [
+        [
+         "VINSCHOOL",
+         "#c5222a",
+         1.0
+        ]
+       ]
+      ]
+     },
+     "edge": "vinschool",
+     "court": {
+      "row": "slabs_sand",
+      "border": 1.0,
+      "bands": {
+       "row": "slabs_grey",
+       "every": 11.0,
+       "across": 14.0,
+       "wide": 3.0
+      }
+     },
+     "trees": {
+      "court": {
+       "every": 8.0,
+       "round": 0.9,
+       "stakes": true
+      },
+      "kinds": {
+       "lane": 1.0
+      },
+      "size": [
+       0.95,
+       1.2
+      ]
+     },
+     "beds": {
+      "every": 0.6,
+      "share": 1.0,
+      "off": 0.6
+     }
+    }
+   },
+   "looks": {
+    "vinschool": {
+     "base": 0.6,
+     "tone": "#f1f0ec",
+     "cap": "#e6e4de",
+     "bar": "#8d9298",
+     "pier": 0.6,
+     "pier_high": 2.4,
+     "gate": {
+      "leaf": "lattice",
+      "high": 1.75,
+      "tone": "#b9bdc0",
+      "pier_high": 3.0,
+      "deep": 0.9
+     },
+     "panel": {
+      "high": 3.2
+     }
+    }
+   }
+  }
+ },
+ "shows": {
+  "about": "What the lights of towers show, by day of the year (month-day) or by `-- --show NAME`. Without a match the colours of data/fronts.json. `palettes` changes those of a style, landmarks with the same `show` come on",
+  "holiday": {
+   "days": [
+    "01-01",
+    "02-03",
+    "04-30",
+    "05-01",
+    "09-02"
+   ],
+   "palettes": {
+    "techno": {
+     "led": [
+      "#ff0614",
+      8.0
+     ],
+     "led b": [
+      "#ff0614",
+      8.0
+     ],
+     "light": [
+      "#ffb000",
+      3.6
+     ]
+    }
+   },
+   "from": "lightaz.com, TechnoPark across the lake: the points of light red, a yellow five-pointed star 40 storeys high on one face, the shaft between the towers yellow. The other tower: red with a blue band, as in the picture from the air on the same page. Across the lake it is mostly dark with blue points lower down, for the lights move. Neither picture has a date. On which days: the national holidays, chosen"
+  }
+ }
+}

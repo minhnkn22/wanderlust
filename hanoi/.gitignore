@@ -1,0 +1,35 @@
+.godot/
+*.uid
+__pycache__/
+node_modules/
+.DS_Store
+# Photographs that carry measurements but may not be passed on, and everything rebuilt from sources.
+/private/
+/build/
+.env
+# Made by tools/town.sh from sources/
+/game/data/town/
+# Made by tools/dress.py
+/game/data/finish/
+# Packed for the graphics card by atum/tools/play/pack.gd
+/game/data/pictures/
+# Drawn by tools/all.sh from sources/plates/
+/game/data/plates/
+# Brought by engine.py add: the VinFast fleet, a stand-in car and other makes in the traffic
+/game/assets/cars/*/
+/game/assets/bikes/*/
+!/game/assets/cars/stand_bus/
+!/game/assets/bikes/stand_scooter/
+/game/assets/finish/
+/game/assets/plants/street/
+/game/assets/skies/
+/game/assets/people/lookout/
+/game/assets/sand/
+/game/assets/goods/
+/numbers.txt
+# Made by tools/green.py, tools/furniture.py, tools/paths.py and tools/buses.gd
+/game/data/furniture_solids.json
+/game/data/ground/
+/game/data/paths.json
+/game/data/buses.json
+/pictures/

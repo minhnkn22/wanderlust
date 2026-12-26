@@ -1,0 +1,266 @@
+{
+ "about": "People who stand about, for addons/anka_world/people/visitors.gd: x, z, yaw, who of assets/people/lookout, what they do. At the mall as in the photographs of the first VF 9s: some talk, some take pictures of the cars. At the lagoon and the lake: design choice. Only those of the eight who could be from here. Nobody twice within 12 m",
+ "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02 to 04: five to eight people stand round the cars. Who and where exactly: chosen",
+ "rows": [
+  {
+   "at": [
+    1199.2,
+    84.6
+   ],
+   "yaw": -2.11,
+   "who": "m04",
+   "habits": {
+    "talk": 2,
+    "listen": 2,
+    "stand": 2,
+    "look": 1
+   }
+  },
+  {
+   "at": [
+    1200.2,
+    85.2
+   ],
+   "yaw": 1.03,
+   "who": "f12",
+   "habits": {
+    "talk": 2,
+    "listen": 2,
+    "stand": 2,
+    "look": 1
+   }
+  },
+  {
+   "at": [
+    1190.6,
+    79.4
+   ],
+   "yaw": 2.55,
+   "who": "m01",
+   "habits": {
+    "stand": 3,
+    "look": 2,
+    "picture": 2
+   }
+  },
+  {
+   "at": [
+    1183.0,
+    66.0
+   ],
+   "yaw": -0.98,
+   "who": "f08",
+   "habits": {
+    "talk": 2,
+    "listen": 2,
+    "stand": 2,
+    "look": 1
+   }
+  },
+  {
+   "at": [
+    1183.9,
+    65.4
+   ],
+   "yaw": 2.16,
+   "who": "m06",
+   "habits": {
+    "talk": 2,
+    "listen": 2,
+    "stand": 2,
+    "look": 1
+   }
+  },
+  {
+   "at": [
+    1209.5,
+    79.0
+   ],
+   "yaw": -0.64,
+   "who": "f08",
+   "habits": {
+    "talk": 2,
+    "listen": 2,
+    "stand": 2,
+    "look": 1
+   }
+  },
+  {
+   "at": [
+    1210.1,
+    78.2
+   ],
+   "yaw": 2.5,
+   "who": "m04",
+   "habits": {
+    "talk": 2,
+    "listen": 2,
+    "stand": 2,
+    "look": 1
+   }
+  },
+  {
+   "at": [
+    1176.0,
+    62.0
+   ],
+   "yaw": 0.56,
+   "who": "m01",
+   "habits": {
+    "stand": 3,
+    "look": 2,
+    "picture": 2
+   }
+  },
+  {
+   "at": [
+    852.0,
+    158.0
+   ],
+   "yaw": -0.61,
+   "who": "f12",
+   "habits": {
+    "stand": 3,
+    "look": 2,
+    "look2": 1
+   }
+  },
+  {
+   "at": [
+    853.4,
+    157.0
+   ],
+   "yaw": -0.61,
+   "who": "m06",
+   "habits": {
+    "talk": 2,
+    "listen": 2,
+    "stand": 2,
+    "look": 1
+   }
+  },
+  {
+   "at": [
+    866.0,
+    150.5
+   ],
+   "yaw": -2.03,
+   "who": "f08",
+   "habits": {
+    "talk": 2,
+    "listen": 2,
+    "stand": 2,
+    "look": 1
+   }
+  },
+  {
+   "at": [
+    867.0,
+    151.0
+   ],
+   "yaw": 1.11,
+   "who": "m04",
+   "habits": {
+    "talk": 2,
+    "listen": 2,
+    "stand": 2,
+    "look": 1
+   }
+  },
+  {
+   "at": [
+    846.5,
+    157.5
+   ],
+   "yaw": -0.5,
+   "who": "m01",
+   "habits": {
+    "stand": 3,
+    "look": 2,
+    "picture": 2
+   }
+  },
+  {
+   "at": [
+    838.5,
+    161.0
+   ],
+   "yaw": -0.84,
+   "who": "f08",
+   "habits": {
+    "talk": 2,
+    "listen": 2,
+    "stand": 2,
+    "look": 1
+   }
+  },
+  {
+   "at": [
+    839.4,
+    160.2
+   ],
+   "yaw": 2.3,
+   "who": "m04",
+   "habits": {
+    "talk": 2,
+    "listen": 2,
+    "stand": 2,
+    "look": 1
+   }
+  },
+  {
+   "at": [
+    -744.0,
+    655.0
+   ],
+   "yaw": -1.25,
+   "who": "m01",
+   "habits": {
+    "stand": 3,
+    "look": 2,
+    "picture": 2
+   }
+  },
+  {
+   "at": [
+    -742.6,
+    656.4
+   ],
+   "yaw": -1.23,
+   "who": "f12",
+   "habits": {
+    "stand": 3,
+    "look": 2,
+    "look2": 1
+   }
+  },
+  {
+   "at": [
+    -738.0,
+    661.0
+   ],
+   "yaw": -2.16,
+   "who": "m04",
+   "habits": {
+    "talk": 2,
+    "listen": 2,
+    "stand": 2,
+    "look": 1
+   }
+  },
+  {
+   "at": [
+    -737.1,
+    661.6
+   ],
+   "yaw": 0.98,
+   "who": "f08",
+   "habits": {
+    "talk": 2,
+    "listen": 2,
+    "stand": 2,
+    "look": 1
+   }
+  }
+ ]
+}

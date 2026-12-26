@@ -300,6 +300,159 @@ Checked by `npm run lab:phone` in an emulated phone held sideways and upright: d
 
 Local to the browser game: it is a page, and the native game has no phone build. A second game in a browser would be the reason to share it.
 
+## Ocean Park: the lagoon and a school by their photographs · 26 December 2026
+
+The owner asked why there were no photographs of the school. Nobody had looked. Places with a name are searched for first since then; `hanoi/research/places.json` says what was found, where, and what was not.
+
+- **Salt lagoon:** huts of palm leaf and loungers of wood in place of white parasols, a pale shelf that breaks off to deep water, and a lawn that runs out into the sand. The deep part is still paler than on the photograph.
+- **Palms** looked like banana plants from 30 m on, in every version so far: the simple form had whole leaves as pictures on panes. It has single leaflets now, for 8 % of the triangles at the beach and 16 % in the street with the most palms, shadows included.
+- **The Vinschool behind the towers** has four storeys instead of six (the height raster had 23 m, the photograph 16.8), its canopy with the name, darker panels, a court with trees and a gate. All seven school plots have an edge, gates and a name. The kindergarten still wears that school's front, and its fence is a guess.
+- **Walks** in such grounds first ran along service roads, where a car drove through five people in a test. They cross squarely now. Three side doors cannot be reached on foot for it.
+- **Seven cars** mirror calmly (VF 6, VF 8, VF 9, Limo, Minio, Morning, i10). The tail of the VF 6 had been read wrongly from its photograph, by up to 6 cm. Seams miss by some tenths of a millimetre more.
+- **An update is no longer refused:** what a build makes has left Git, and `sh tools/try.sh update` does it in one step. Only the step to this version still needs `git checkout -- hanoi/game/data/ground`.
+- **Checked:** the nine checks of `tests/checks.json` twice, and the update from the version before, built, to this one.
+- **Not known:** any frame rate on a graphics card. **Open and not begun:** the school's portal and gatehouse, the kindergarten in its colours, the villas' streets, the village lane. [HANDOVER](hanoi/HANDOVER.md) has their measures, colours and addresses.
+
+## Ocean Park: calm paint, and no more balls of light · 25 December 2026
+
+- **Cars** looked crumpled close by: the clear coat of the light copies showed each triangle. It is softer now, and up to four cars are drawn whole, the largest in the picture. The copies themselves are made anew in Atum World and come with the version after this one.
+- **A ball of light** stood in the window of a VF 9 before the mall. It was no fault of the car: the shore of a lake 900 m away, seen level, asked for its colour at a place that has no value, and glow blew the pixel up. Found by halving 10,106 things. Shores, still water, the sea and seams guard their place now (Atum World 3e65e5b). It showed at 960 x 600 only and at no other size that was drawn, so that one view is the whole proof. The shader is older than this version. `sand.gdshader` and `delta.gdshader` of Ocean Park have no guard yet.
+- **Dark foot** for benches, booths, gates and shelters. **Red cubes** on lawns are shrubs again. The two VF 9 before the mall stand at the kerb and not in it. Tables before the shops come out of the engine.
+- **Tried and taken back:** blades of grass running out into the sand of the lagoon, as on a photograph. They came out as chips, worse than the straight edge that was there.
+- **An update could be refused:** a build had rewritten files in `hanoi/game/data/ground` that also come through Git. `git checkout -- hanoi/game/data/ground` before the pull is the way out, tried on a clone. A build that leaves Git clean comes next.
+- **Photographs were missing because nobody had looked.** From now on a named place is searched for before it is built, and what was not found is written down.
+- **Still behind:** the full models of the Limo, VF 6, VF 8, VF 9 and three others are wavy themselves. The schools do not look like their photographs. No frame rate on a graphics card is known.
+
+## Ocean Park: whatever stands somewhere stands on its ground · 25 December 2026
+
+The version before this one mended the shade under cars on the road. Looking for what else floats found four more faults.
+
+- **Pavements:** the dark lay at the height of the road, so slabs 12 cm higher covered it, and light copies had none at all. It falls on the ground that is drawn there now: road, kerb, slabs, slope and bridge, for cars, scooters, posts and trunks (Atum World 7e50db9). 300 vehicles cost one more draw. The first two tries left a light line one pixel wide at kerbs and tyres; the view of the mall showed it, the small test scene did not.
+- **Trunks** were inside out in every plant file of Atum World, 162,848 triangles. Bixby's own trees need `python3 -m tools.planting.mesh` once it takes this engine.
+- **Scooters** were set down like cars, on the mean of road and pavement: of 4,820 wheels 610 hung 2 cm or more over the ground. Now 11 are off. Parked cars leaned twice as steeply as their street, which hilly towns would see.
+- **Parked cars** stood on the pavement almost everywhere. Counted on photographs, San Hô has 18 of 34 on the road, 11 half up, 5 on the pavement. Residential streets follow that, and traffic moves over. Streets with a bus stay clear. Service roads show on no photograph.
+- **Tables and guests** had halved without anybody noticing, and none stood along the drive. Each shop is asked by itself now; the build names what becomes fewer.
+- **Meadows** drift in hue as on three drone photographs. **Upper rooms** of the shophouses are plain and dark, almost without curtains.
+- **Checked:** nine checks of `tests/checks.json` and an older clone that updates itself.
+- **Not known:** any frame rate on a graphics card. The dark is not tried with 2x MSAA, which Ocean Park does not use. **Still behind:** white walls about a tenth too dark beside the road, by one photograph; benches, gates and shelters have no dark foot.
+
+## Ocean Park's cars stand on the road again, and its shops have rooms · 25 December 2026
+
+The owner saw in a picture that the VF 7 seemed to float. The car stood right, tyres 6 mm in the road and the road at 0.000. The shade under it was wrong, since the version before this one.
+
+- **Cause:** that version had shared the shade under a car between two effects. One of them works on what the screen shows, so it does not know an underside, and it is off by night. Behind the VF 7's tyre the road kept 0.74 of its light, 0.39 before. It had been seen in a picture of San Hô, measured in one place and called intended.
+- **Now** (Atum World 6eda37f): the shade is right by itself, 0.22 there, held by a test against light traced under real cars. At the mall by night 0.16 of the open road, 0.60 before. The rear bumper of the VF 7 ended 4 cm too high in the middle and follows two photographs now.
+- **Shops:** cafés, restaurants, salons and clinics have rooms with furniture and guests, high panes have lamps, menus or shelves. A new check goes through all 5,524 shops with a sign: each agrees with its room.
+- **Order in the street:** lamps stand where the rule of the street puts them and trees give way. Parked cars belong to their street, and 196 of them no longer stand on zebra crossings.
+- **Lighter:** crowns of tall palms and the clipped hedge, by photographs; the whole picture under a closed sky by 12 to 20 percent.
+- **Checked:** nine checks of `tests/checks.json`, an older clone that updates itself, and pictures of San Hô by day and the mall by night.
+- **Next, known:** the wood of every tree in Atum World is inside out, so trunks end in a light crescent and are lit from the wrong side. Lamp posts have no dark foot, lawns are too yellow and pale in the sun, upper windows about three times too light under a closed sky.
+
+## Ocean Park with plants out of scans, and light with depth · 25 December 2026
+
+The owner found plants and light behind Malibu's, and was right. Both were rebuilt in Atum World (pin 74b30fe), so the next tropical place begins with them.
+
+- **Plants:** 13 kinds cut from free scans of Poly Haven and ambientCG (CC0) and six still grown by code, with a lawn of scanned blades. San Hô changes much, Hải Âu 2 little. No scan is of a species that stands in Hanoi, and no photograph shows San Hô's trees from the street.
+- **Light:** near surfaces shade and light each other by day. Against traced light the mean error of 18 spots fell from 0.26 to 0.11. It fades with the evening and is off in the dark. In software it costs more than everything else in a plain scene together; `finish.depth = "light"` turns it off.
+- **Streets:** strips with a high kerb, a low hedge, ground cover and stemless palms, trees in pits, hardly any filled cracks, bushes in the colour of a photograph.
+- **Load by day,** middle quality, picture and shadows: 2.2 to 3.5 million triangles. Card memory only counted in a small window so far, 859 MB.
+- **Found by a picture, not by a test:** the new hedge had pushed 18 lamps out of the strip on Hải Âu 2, and all eight checks passed. The build now stops where a strip that should have lamps has none for 54 m, and names every kind of thing that has become 3 percent fewer.
+- **Checked:** the eight checks of `tests/checks.json`, the six parts of Atum World's suite, and an older clone that updates itself.
+- **Not known:** any frame rate on a graphics card. **Still behind:** crowns of palms nearly black under a closed sky, large lawns in one even green, shop windows flat and grey, grain where trees change form some 30 m away.
+
+## Ocean Park gives its tools back · 25 December 2026
+
+[Hanoi](hanoi/STATE.md) stands on Atum World 1876ab2. All eight checks pass on the committed state, and a clone of an older state pulled, fetched that engine and built itself again.
+
+- From a clone to playing with one command, numbers along a drive, whether lakes lie open and things stand on ground, parked cars that leave a bus its way, and road, wall and sky measured on photographs: all of it is Atum World's now, each with a second proof in an invented town. The copies here are gone, and the words
+  for the owner stay the same.
+- The owner found light and vegetation below Malibu's, and was right. Contact shade and light between near surfaces were never on here, leaves were lit wrongly, and ten of fifteen kinds of plants wore one leaf. Light, plants out of Poly Haven's scans and richer strips are being made, on branches that end
+  in `-unfinished`. On San Hô the light alone changes the trees and little else.
+- Not proven: anything on a Mac, and `pictures` at more than 1280 x 720.
+
+## Ocean Park beside the mall's photograph, and in a browser · 24 December 2026
+
+[Hanoi](hanoi/STATE.md) stands on Atum World a0fe3fe. All seven checks pass on the committed state. Still nothing from a real graphics card.
+
+- Fan palms whose leaves part, 8.7 m tall as the photograph has them, slabs of flamed granite, and balconies across the whole bay. That a rail runs on behind the palms is a guess.
+- White walls under a closed sky stand 2.5 times above the road, 2.8 in five photographs and 1.9 before. Godot's quick way of gathering the sky was at fault, not paint or ground. Windows by day are still four times too light, and the shadow below a car nearly three times.
+- Paint mirrored what lay in the card's memory for the first seven frames after a start, black or glowing. It mirrors the sky until its picture is whole.
+- Six bus stops could not be reached because our own parked cars stood some centimetres into the lane. All 39 can be now.
+- A start without any shader in the cache came up here, on a software renderer, with 16 workers. Another place had stood still in such a start.
+- `sh tools/try.sh browser` plays it on this computer and shows it in a browser elsewhere, over Tailscale, as Malibu's native build does.
+
+## Ocean Park with paint that mirrors its street · 24 December 2026
+
+[Hanoi](hanoi/STATE.md) stands on Atum World 5b42600. All seven checks pass on the committed state. Still nothing from a real graphics card.
+
+- One probe stands over the vehicle nearest to the eye and serves all near it. Before, everybody but the player mirrored the sky alone. By night lit shops run along the doors.
+- Beside a photograph from the same spot at the mall: the road is as bright, white walls have 0.36 where it has 0.6, the blue door 0.015 where it has 0.024. Plain patches showed that the paint of the walls is not at fault: upright surfaces get too little light under cloud, most likely
+  the ground's. A curve for closed skies stands in for it, in `place.json`, until the engine has it.
+- The bodies of the VF 9 and probably others lean too softly below the windows, so the bright line of the sky is missing there. Outlines do not show such a crease. That is being measured from the bands of light, for all cars.
+- The player's low beam burnt out what was close: our own setting, a third as strong at 4 m now. The holiday star follows its photograph, and the VF 9s before the mall wear the showroom's plate.
+- Next beside photographs: the fan palms, which are too round and dense, and the windows and balconies of the white fronts.
+
+## Ocean Park with other makes, and far less work for the processor · 24 December 2026
+
+[Hanoi](hanoi/STATE.md) stands on Atum World c2e8c42. All seven checks pass on the committed state. It has still not run on a real graphics card.
+
+- **A fault that was on the branch, in e632173a to 468b75a0:** the land around the town lay over 526,988 of 530,594 m² of water, the salt lagoon included. The engine had taken a channel out of the ground plan that Hanoi's own shader read the water from. No check walked near enough to see it,
+  and a picture that showed it was called good. `tests/water.gd` now measures all 47 waters and failed on the old state first; 122 m² are covered now. The engine has a map of what lies where that is asked by name.
+- The main thread's work for a frame, without a screen, on the build machine: at the mall 23.5 ms before and 5.7 now, at the lagoon 30.3 and 6.7, in Hải Âu 2 15.2 and 5.7. A lane that a parked car shut had every lane of the town searched again, half a second at a time, and standing vehicles were
+  written to the card in each frame. The worst single frames of a two-minute drive are listed and three of them mended; the first minute after the start and the renderer's own are not looked at.
+- A start could stand still for ever: the main thread waited for a thread that was waiting for the renderer. Proven with a debugger in a small scene, mended for the whole engine, and a test refuses the old way.
+- Toyota Vios, Mazda CX-5, Hyundai Grand i10, Kia Morning, Honda Wave Alpha and Honda Vision are measured in photographs like the VinFasts. They make about a quarter of the private cars and of the two-wheelers. That share is a guess, and so are their colours.
+- The showcase drive ends in the street Hải Âu, facing the lagoon. The holiday star on TechnoPark follows a photograph; its height and strength were changed after the last picture of it.
+- `sh tools/try.sh` makes the place again after a `git pull`. Before, old built files would have stayed beside new ones. Tried here from a fresh clone and from an older one, about ten minutes each.
+
+## Ocean Park with true shadows, and by night · 24 December 2026
+
+[Hanoi](hanoi/STATE.md) stands on Atum World efaa2e2. All six checks pass on the committed state.
+
+- Vehicles throw shadows again however far off, by plain hulls past 45 m, and houses by the box that was built. The count of the seven views on this pin is still to come.
+- Pictures from the wheel by day and night, TechnoPark's red front for holidays, the photographed VF 9s at the mall. The black panes at night are gone.
+- The owner wants some other brands in the traffic. Three stand-ins drive at 5 percent until Toyota, Hyundai and Honda are built.
+- The engine counts 1.2 GB on the card before the pictures are packed, 1.8 before. Nothing has run on a real graphics card yet.
+- Still short of photographs: car paint, which mirrors the sky and not its street.
+
+## Ocean Park beside photographs, round two · 24 December 2026
+
+[Hanoi](hanoi/STATE.md) stands on Atum World a166fc2, with its classical fronts, lit nights, parked cars and shadows cast by light copies. All six checks pass.
+
+- The mall: road, slabs, folds and yellow fins stand where two photographs put them. The white shophouses have grooves, lattice, iron rails and shops. Hải Âu and San Hô wear the same bay, for lack of a photograph: a guess.
+- Shadows draw fewer triangles, but mostly for a wrong reason: vehicles beyond 90 m throw none any more. An earlier version of this line called that a saving. With their shadows out to 400 m the views need 8.0 million at the lagoon, 8.6 under the Sapphire
+  towers and 5.0 in Hải Âu; as it stands now 2.1, 4.7 and 0.7. Plain hulls that throw the shadows of distant vehicles are being built in Atum World.
+- By the engine's counters the place holds about 2.3 GB, 1.8 of it on the card at 1280 by 720. Not measured on a Mac yet.
+- Still short of the photographs: cars and people on the forecourt, reflections in the lake, the trees at TechnoPark.
+
+## Ocean Park on a foundation that opens finished · 24 December 2026
+
+[Hanoi](hanoi/STATE.md) stands on Atum World 5e937dc, whose places begin with aged ground, weathered fronts, stocked shops, litter and cloud. Hanoi lays what was measured there over it, and dropped scripts of its own for fronts and plants.
+
+- Better beside photographs: road, avenue, trees, the lagoon's beach. The road's fine grain at 5 m went from 0.4 to 1.2 up to 2.4 to 3.5.
+- Not good enough: the mall (a road is missing, the folds are flat), bare white shophouses, nights with too few windows, empty streets, trees at TechnoPark twice too big.
+- The avenue and Hải Âu 2 draw 8.6 and 9.9 million triangles with their shadows. The target is under 5. No frame rate from a real graphics card yet; `hanoi/README.md` has the command to play it in a browser from one.
+- The browser game's tests and the search for secrets leave out `hanoi/` as they do `places/`.
+
+## The whole VinFast fleet in Hanoi, and what was missing there · 24 December 2026
+
+[Hanoi](hanoi/STATE.md) stands on Atum World 8fbfe72. The player drives the VF 7 with its cabin; seven VinFast cars, two taxis and a scooter share the streets. All six checks pass.
+
+- The Senique, Masteri Lakeside and Lumière stand as the building sites that they are, from dated reports and Sentinel-2 scenes of October and November 2026. The hospital was never begun: its plot is bare earth.
+- 388 huts of the estate were drawn up to 25 m high, mostly by a rule of our own that called a guess published. They are 3 m now, and the general rule against it is in Atum World.
+- The bus depot has its open roofs, fence and buses. San Hô counts 140 villas against 142 published.
+- Guesses: cranes, nets, how far each front is finished, how many buses stand there.
+
+## Hanoi beside photographs, on the shared engine · 24 December 2026
+
+[Hanoi](hanoi/STATE.md), the second place, stands on Atum World 7955358 with the first real VinFast vehicles in its traffic: VF 3, VF 6, VF 8 and the Evo200 scooter. Malibu was not touched.
+
+- Towers, TechnoPark, VinUni, shophouses and the avenue were measured in nine photographs with solved cameras. Street lamps now reach leaves and walls.
+- Two of Hanoi's six tests, `start` and `continue`, could not fail: a lambda in GDScript changes its own copy of a flag. Repaired, `start` showed an expectation from before the clearer air. `careless` called a car 15 cm before a wall a crash. All six pass with the repaired
+  tests, `start` and `continue` in a run of their own.
+- By day at street level Hanoi is plainer than Malibu: road, sky, low plants, walls. The cause lies in the foundation, whose starter opens with plain colours and leaves Malibu's finish in Malibu. That is being changed in Atum World and will be proved on a third place.
+- No frame rate and no picture from a real graphics card yet.
+
 ## The coast's real heights · 24 December 2026
 
 Landed as #65. The coast's plan was surveyed and its heights were drawn: the road stood 2.3 m over the sea instead of 5.2 and the sand ran out to an invented bed. Now [the beach, the waterline and the seabed](docs/godot-coast-heights.md) come from a public model of land and sea. The pier has legs, the bank beside it is a bank, and 59 drowned boulders are back. [Evidence](records/runs/engines/heights/README.md).
@@ -504,9 +657,11 @@ Next: test M3 on the 16 GB MacBook Air, then fix the black parked mirror and the
 Every meaningful improvement should become reusable wherever physically appropriate. Use the [shared playbook](https://github.com/anka-ventures-labs/atum-world/blob/c0286f04853ca6a75b6ea1ab93e09b2777006bf9/PLAYBOOK.md). Record upstream work or a local reason and extraction trigger each cycle. This pass returns a manual world-building and contribution workflow. The pack validation evidence stays local to the game.
 
 The renamed pin has not been packaged. The [signed Mac recheck](records/runs/engines/window-light/atum-recheck.log) passed both architecture sets and Cinematic on the existing window-light package. Balanced still reported Metal timeouts. Keep the twilight experiment opt-in. Next compare repeated same-profile controls before interpreting pixel variance. No scale-out before the owner assesses the complete Malibu slice.
+
 ## Moving dusk · 22 December 2026
 
 Both 489-frame runs finished without Metal errors. The exact night control failed in 16 moving frames. The largest single-channel difference was 3/255. Peak frame-to-frame luma changes did not improve on foot or in the car. Keep the existing lighting default. Repeat the same profile twice to isolate render variance before attributing tiny differences to the curve. See [motion evidence](records/runs/engines/dusk-study/README.md) and [reuse boundaries](docs/atum-world.md). Signed package checks remain separate.
+
 ## Fixed dusk comparison · 22 December 2026
 
 The [Metal study](docs/godot-dusk.md) measured a 24% smaller peak six-minute fall at one house, partly through earlier darkening. Day and night controls matched exactly. Five offline tests passed. Nine Metal fence timeouts invalidated the separate moving baseline, so the trial motion capture did not run. Keep the original lighting. Repeat package and motion checks under lower load before approval.
@@ -550,6 +705,7 @@ The signed Mac package passed [file and render checks](records/runs/engines/arch
 ## Beach surface · 22 December 2026
 
 [Beach pass](docs/godot-beach.md) integrates Anka World 7348f33 with the two beach approaches, tide deposits and pose-driven footprints. The new texture relief affects light, not collision geometry. Review the low-sun grade and motion in play.
+
 ## M3 beach approaches · 22 December 2026
 
 [Beach step camera](docs/beach-steps.md) is staged on feat/beach-ground. The assembled signed export passed 45 captures and the cinematic study passed 18 frames. Footprint pixel controls passed for both avatars. The 24 camera paths and five adjacent focused checks passed headlessly.
@@ -557,6 +713,7 @@ The signed Mac package passed [file and render checks](records/runs/engines/arch
 ## M3 near vegetation · 22 December 2026
 
 [Vegetation pass](docs/godot-vegetation.md) uses Anka World 0abf186 after the slope culling correction. The signed export passed all 15 captures with plant and exclusion mask counts. Both study tiers passed 18 samples. The first build at a 0.5 m step on the driving pass cost 2.33 ms extra per unpresented frame. The main open issues are the transition to distant cards, cost in motion and lack of interaction with feet or tyres. No expansion.
+
 ## M3 · Malibu environment · 21 December 2026
 
 [Lighting and landscape](docs/godot-environment-art.md) integrates Anka World 1480c48 and the [six-location study](docs/m3-environment-study.md) on top of the crossing fix. The signed Mac app passed all 15 standard captures offscreen. 48 native checks, 18 matched views, 18 balanced samples and the rendered pier stop passed. Shrubs and hills are the biggest change. Beach detail, thin walls, contact for people and moving transitions remain open. No map expansion.
@@ -564,6 +721,7 @@ The signed Mac package passed [file and render checks](records/runs/engines/arch
 ## Crossing contact · 21 December 2026
 
 [Crossing supports](docs/crossing-contact.md) now block cars and pedestrians using the original sign placement. All 45 native entries passed, including 80 assisted arrivals and the crossing replay. Regenerate native route data before the M3 package and recheck the rendered reverse and pier approach.
+
 ## Atmospheric lighting · 21 December 2026
 
 [M2](docs/godot-photoreal-light.md) adopts the Anka World atmosphere candidate, native AgX, shared sky and water lighting and relit cloud panoramas. Keep the engine and game draft stack in dependency order. Browser appearance is historical only. 44 native checks, sampled drive and direct shadow control passed. First packaged coast frame was black. Three clean repeats and 120 transition frames passed. Cause unknown. Use verify_views.py for every capture. Historical bench contrast and ridge visibility checks remain open.
@@ -816,7 +974,6 @@ Review of 0980ac4 found that an earlier v1 save on foot beside a rail could not 
 
 [Verification and fixed views](records/runs/engines/native-parity/README.md). Opus cleared 52fbec8. The packaged runtime combines native passing, brake lights, two-phase shoreline rendering and a paid Moonbucks handover. The browser suite and native checks passed. The separate Mac app launched through Metal. The real-time drive completed with no callback over 100 ms. The earlier app, private browser build and save formats remain available. No full-game parity claim.
 
-
 ## 19 December · Native shore and traffic integration
 
 [Both wave phases](docs/godot-shore.md) now have matching browser inputs for the pier and Carbon Beach. The rebuilt project passed lamp direction, braking and a rendered 2,260 m drive to the pier. These are local checks before the combined review. The prior application and browser edition remain intact.
@@ -834,7 +991,6 @@ The owner’s zero-loss Malibu One port request remains open. The native compari
 The [comparison record](records/runs/engines/malibu/README.md) captures the universal Mac app on Apple M2 after review. The final package includes the assisted turn fix, a regression for toggling traffic around the player, a compass icon from the existing browser asset and startup preparation of all 175 static sections. The timing trial took 8.95 s for section preparation, and the release capture took 11.31 s. Peak memory footprint in the timing trial was 1.57 GB. No paid assets, hosting or new npm dependencies. Native controller, avatar, beach, payment and save tests passed. The packaged application launched through Metal, generated 15 frames and passed signature verification. Only the arm64 binary was exercised.
 
 The unchanged browser source at 95a07e9 passed npm test, isolated Vite production build and network-disabled standalone driving. Bush Street tests initially lacked generated fixtures. Re-extraction and course generation in a separate output directory let both motion and course checks pass. The live browser build was not replaced. Remaining differences are listed in the native guide.
-
 
 ## 19 December 2026 · Native Malibu One review fix
 
@@ -913,6 +1069,7 @@ The burger now tips down from the near side of the bun. Its contact point and th
 Packets and boxes come closer to the knuckles. The last thumb joint stays behind the edge while the pad reaches the far face. The seated box tips toward the player. A tip-only prototype reached through the box, so the lab checks the joint as well. The thin pinch and cigarette slot keep their existing poses.
 
 In Pismo the surfer now takes the upper rail, the lead ends in a moving grip shared with scheduled walkers, and the angler stands close enough to rest on the cap and take the reel crank. The Gardens paddle needed no pose change. On Santa Monica Pier the player's cast now pivots on the lower hand. Across the six game views the largest palm-to-mesh gap was 6 mm. [Views and limits](lab/people.md#19-december-2026--food-and-shore-gear-after-pr-4) and [local checks](records/runs/people/remaining-hands.log). Full regression, release build and independent review stay with the coordinator.
+
 ## Public development CI · 21 December 2026
 
 The first GitHub Actions workflow uses a standard Ubuntu runner on pull requests, pushes to main and manual dispatch. It skips private repositories, uses a read-only token, persists no checkout credentials and uploads no artifacts. The pinned actions set up Node 24. Actionlint and a clean local run passed handling, actions, shoreline, ocean, game data validation and Vite compilation. This is a smoke suite. It does not exercise Metal, browser interaction or the offline release packager.
@@ -1029,6 +1186,7 @@ Found the bridged-hand fault: fingers had no rest-direction correction, and matc
 ## People · apron staff on avatars
 
 Staff with a shop colour and fixed face wear a street avatar with a painted apron in that colour, through a mask baked per avatar from mesh positions (`art/rocketbox.py`, `apron` in the inputs) and one tinted material in `src/cast.js`. Checks passing: rocketbox test, opening, frames, creator, `node check.mjs`, `npm run build`. Lab view only; not yet looked at behind a counter in the game. [Images and open points](lab/people.md).
+
 ## City build-out · Bush Street blocks and two Santa Monica crossings
 
 Audited both cities: each already drives and walks end to end on generated streets and buildings from the map extract, so the gap was the detailed street layer near the showpieces. The terraced frontage kit became placeable by data (`streetRuns`, either facing, grade fitted to the relief), and `tools/streetRuns.mjs` generated eleven runs that extend the hotel's street to both sides of Bush from Powell to Taylor. Santa Monica gained signalled crossings at Walgrove × Rose and 23rd × Ocean Park and two traffic routes. Map, elevation and photo hosts were blocked, so nothing new was fetched or compared with references: frontage widths and storeys are from mapped footprints, grades from the 32 m grid, and front type, colours, trees, parked cars and the presence of both signals are invented or assumed.

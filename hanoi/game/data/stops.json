@@ -1,0 +1,355 @@
+{
+ "about": "Written by tools/paths.py. Bus stops of the map in metres, x and z",
+ "stops": [
+  {
+   "name": "Đối diện tòa Technopark",
+   "at": [
+    -719.6,
+    553.9
+   ]
+  },
+  {
+   "name": "Tòa Technopark",
+   "at": [
+    -682.1,
+    578.2
+   ]
+  },
+  {
+   "name": "Bến trả OCP 2-3 (Cạnh VinUni)",
+   "at": [
+    -378.8,
+    421.3
+   ]
+  },
+  {
+   "name": "Sảnh tòa nhà S2.15",
+   "at": [
+    -415.5,
+    397.6
+   ]
+  },
+  {
+   "name": "Đại học VinUni",
+   "at": [
+    -208.7,
+    353.8
+   ]
+  },
+  {
+   "name": "Đối diện Đại học VinUniversity",
+   "at": [
+    -184.5,
+    343.2
+   ]
+  },
+  {
+   "name": "Nhà Để xe Đại Dương",
+   "at": [
+    -753.9,
+    330.0
+   ]
+  },
+  {
+   "name": "Nhà để xe S2",
+   "at": [
+    -714.3,
+    348.5
+   ]
+  },
+  {
+   "name": "Đối diện tòa nhà S2.10",
+   "at": [
+    -463.9,
+    172.1
+   ]
+  },
+  {
+   "name": "Tòa nhà S2.09",
+   "at": [
+    -547.1,
+    148.6
+   ]
+  },
+  {
+   "name": "Trường Quốc tế Brighton College",
+   "at": [
+    -802.1,
+    158.9
+   ]
+  },
+  {
+   "name": "Nhà để xe Hải Đăng",
+   "at": [
+    -695.5,
+    29.4
+   ]
+  },
+  {
+   "name": "",
+   "at": [
+    -660.7,
+    50.8
+   ]
+  },
+  {
+   "name": "Đối diện trường trung học VinSchool Ocean Park",
+   "at": [
+    -1163.1,
+    11.1
+   ]
+  },
+  {
+   "name": "Trường Trung học VinSchool Ocean Park",
+   "at": [
+    -1156.0,
+    2.5
+   ]
+  },
+  {
+   "name": "Đối diện tòa nhà S1.09",
+   "at": [
+    -384.2,
+    -26.2
+   ]
+  },
+  {
+   "name": "Tòa nhà S1.10",
+   "at": [
+    -336.3,
+    -125.2
+   ]
+  },
+  {
+   "name": "Khu biệt thự Ngọc Trai 06",
+   "at": [
+    50.8,
+    -129.6
+   ]
+  },
+  {
+   "name": "Khu biệt thự Ngọc Trai 08",
+   "at": [
+    34.4,
+    -168.8
+   ]
+  },
+  {
+   "name": "Vòng xuyến Vinhomes Ocean Park (Trước ngã 4 Cao tốc Hà Nội - Hải Phòng 250m)",
+   "at": [
+    -1408.0,
+    -384.4
+   ]
+  },
+  {
+   "name": "Qua Vòng xuyến Vinhomes Ocean Park (Qua ngã 4 Cao tốc Hà Nội - Hải Phòng 250m)",
+   "at": [
+    -1371.6,
+    -367.1
+   ]
+  },
+  {
+   "name": "Đối diện tòa Ruby",
+   "at": [
+    -478.3,
+    -607.8
+   ]
+  },
+  {
+   "name": "Nhà để xe Lý Thánh Tông",
+   "at": [
+    -301.3,
+    -707.7
+   ]
+  },
+  {
+   "name": "Tòa Ruby",
+   "at": [
+    -538.6,
+    -735.2
+   ]
+  },
+  {
+   "name": "Học viện Nông nghiệp Việt Nam",
+   "at": [
+    -1553.8,
+    -1160.5
+   ]
+  },
+  {
+   "name": "Đối diện tòa P3 Vinhomes Ocean Park - Lý Thánh Tông",
+   "at": [
+    -186.7,
+    -1071.6
+   ]
+  },
+  {
+   "name": "Tòa P3 Vinhomes Ocean Park - Lý Thánh Tông",
+   "at": [
+    -169.9,
+    -1047.3
+   ]
+  },
+  {
+   "name": "Cổng Ga Phú Thị",
+   "at": [
+    1536.6,
+    -1059.5
+   ]
+  },
+  {
+   "name": "Số 45 Ga Phú Thị",
+   "at": [
+    1536.2,
+    -1096.7
+   ]
+  },
+  {
+   "name": "TMDV Biển Hồ 09",
+   "at": [
+    136.3,
+    -561.1
+   ]
+  },
+  {
+   "name": "Khu biệt thự Sao Biển 01",
+   "at": [
+    544.2,
+    -409.7
+   ]
+  },
+  {
+   "name": "Khu biệt thự Sao Biển 06",
+   "at": [
+    606.5,
+    -329.2
+   ]
+  },
+  {
+   "name": "TTTM Sao Biển 11A",
+   "at": [
+    718.6,
+    -273.2
+   ]
+  },
+  {
+   "name": "Khu Thương mại Dịch vụ Sao Biển 11A",
+   "at": [
+    811.8,
+    -199.8
+   ]
+  },
+  {
+   "name": "Khu Thương mại Dịch vụ Sao Biển 11",
+   "at": [
+    871.7,
+    -121.5
+   ]
+  },
+  {
+   "name": "TTTM VinOcean Park Gia Lâm",
+   "at": [
+    1580.2,
+    109.8
+   ]
+  },
+  {
+   "name": "TTTM Vincom OceanPark",
+   "at": [
+    1131.0,
+    54.9
+   ]
+  },
+  {
+   "name": "Đối diện Vincom Mega Mall Ocean Park",
+   "at": [
+    1122.5,
+    78.7
+   ]
+  },
+  {
+   "name": "Đối diện TTTM VinOcean Park Gia Lâm",
+   "at": [
+    1580.6,
+    135.5
+   ]
+  },
+  {
+   "name": "Điểm đỗ xe buýt Ocean Park",
+   "at": [
+    1342.3,
+    282.4
+   ]
+  },
+  {
+   "name": "139 Hải Âu 2",
+   "at": [
+    773.5,
+    260.6
+   ]
+  },
+  {
+   "name": "152 Hải Âu 2",
+   "at": [
+    763.7,
+    237.4
+   ]
+  },
+  {
+   "name": "Nhà để xe Hải Âu (Phòng khám Vinmec)",
+   "at": [
+    813.4,
+    405.4
+   ]
+  },
+  {
+   "name": "Đối diện Ký túc xá Đại học VinUniversity",
+   "at": [
+    78.6,
+    503.2
+   ]
+  },
+  {
+   "name": "KTX Đại học VinUni",
+   "at": [
+    83.1,
+    538.6
+   ]
+  },
+  {
+   "name": "TMDV Hải Âu 11",
+   "at": [
+    1028.0,
+    551.7
+   ]
+  },
+  {
+   "name": "TMDV Hải Âu 09",
+   "at": [
+    564.2,
+    635.6
+   ]
+  },
+  {
+   "name": "Trước Cụm sản xuất làng nghề Kiêu Kỵ 50m",
+   "at": [
+    1362.5,
+    854.7
+   ]
+  },
+  {
+   "name": "Qua Cụm sản xuất làng nghề Kiêu Kỵ 50m",
+   "at": [
+    1380.8,
+    848.5
+   ]
+  },
+  {
+   "name": "Kiêu Kỵ",
+   "at": [
+    1316.3,
+    907.6
+   ]
+  }
+ ]
+}

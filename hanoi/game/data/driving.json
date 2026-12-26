@@ -1,0 +1,95 @@
+{
+ "about": "The player's car and where it can take itself. The car is the id of a folder in res://assets/cars with sheet.json, body.glb.bin and cabin.glb.bin. While that folder is missing, stand_in is driven, with the same figures.",
+ "car": "vinfast_vf7",
+ "stand_in": "model_y",
+ "paint": "",
+ "drive": {
+  "mass": 2205.0,
+  "axle": 2.84,
+  "power": 260000.0,
+  "top": 48.6,
+  "pull": 5.45,
+  "turn": 0.615,
+  "front_drive": 0.5
+ },
+ "drive_from": {
+  "about": "VinFast VF 7 Plus AWD, whichever body is shown. Sources: the VinFast brochure for Vietnam and others, read in search extracts on 23 December 2026",
+  "mass": "published for the same trim in the Philippines, 2205 kg",
+  "axle": "published, 2840 mm",
+  "power": "published, 260 kW",
+  "top": "published, 175 km/h held for a minute",
+  "pull": "set so that 100 km/h comes in the published 5.8 s",
+  "turn": "worked out from a tested turning circle of 11.2 m, third party",
+  "front_drive": "guess: two motors, share not published",
+  "rest": "grip, brakes and weight transfer are those of drive.gd, which were set for another car"
+ },
+ "hands": 2.6,
+ "patience": 90.0,
+ "start": {
+  "at": [
+   -440,
+   60
+  ],
+  "heading": [
+   1,
+   0
+  ],
+  "view": "behind",
+  "from": "chosen: a street between the Sapphire towers"
+ },
+ "destinations": [
+  {
+   "id": "lagoon",
+   "name": "Salt lagoon beach",
+   "at": [
+    820.5,
+    193.0
+   ]
+  },
+  {
+   "id": "pearl",
+   "name": "Ngọc Trai lake",
+   "at": [
+    -162,
+    82
+   ]
+  },
+  {
+   "id": "sapphire",
+   "name": "Sapphire",
+   "at": [
+    -471,
+    32
+   ]
+  },
+  {
+   "id": "techno",
+   "name": "TechnoPark",
+   "at": [
+    -638,
+    636
+   ]
+  },
+  {
+   "id": "vinuni",
+   "name": "VinUni",
+   "at": [
+    -209,
+    354
+   ]
+  },
+  {
+   "id": "haiau",
+   "name": "Hải Âu 2",
+   "at": [
+    1440,
+    252
+   ]
+  }
+ ],
+ "beams": {
+  "strength": 0.124,
+  "fall": 0.25,
+  "from": "by eye: the lit field of a low beam should show on asphalt between two street lamps. `fall` is how fast it weakens with distance, in place of the car's own 1.24: a real low beam sends most of its light far ahead and little down before the bumper. So it is as strong as before at 20 m, and a car 5 m ahead gets a quarter of what it got, and is not burnt white"
+ }
+}
