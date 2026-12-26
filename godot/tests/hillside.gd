@@ -148,3 +148,40 @@ func _seen():
 	row.fronts.fill(road.pose(16350, 0).origin)
 	await process_frame
 	check(row.counts().near_triangles > 1000, "no walls near by")
+	_shops(row, drawn)
+	row.queue_free()
+	# The beach has homes only, and theirs light the street as well.
+	var beach := Houses.new()
+	root.add_child(beach)
+	check(beach.setup(null, {}), "the beach houses do not open")
+	_evening(beach, 0)
+
+
+# Every shop has a name in letters that are there, and none hangs twice where one reads both.
+func _shops(row, drawn: PackedFloat32Array):
+	var signs: Array = JSON.parse_string(FileAccess.get_file_as_string(DATA + "/styles.json")).signs
+	var faces: Dictionary = Houses.Fronts.Boards.fonts("res://data/shops")
+	for one in signs: check(faces.has(one.font) and one.say, "no letters for %s" % one.say)
+	var hung := []
+	for i in range(0, drawn.size(), int(row.fronts.index.fields)):
+		if row.fronts.index.kinds[int(drawn[i + 12])] == "store": hung.append([Vector2(drawn[i + 3], drawn[i + 11]), int(fposmod(drawn[i + 19] * 3.0, 1.0) * signs.size() * 0.9999)])
+	check(hung.size() > 60, "only %d shops" % hung.size())
+	for i in hung.size():
+		for k in i: check(hung[i][1] != hung[k][1] or hung[i][0].distance_to(hung[k][0]) > 145.0, "%s hangs twice within %.0f m" % [signs[hung[i][1]].say, hung[i][0].distance_to(hung[k][0])])
+	_evening(row, 5)
+
+
+# By day no lamp stands behind a window. In the evening some do wherever one drives, those of shops among them.
+func _evening(row, shops: int):
+	row.fronts.light(Vector3.ONE, Vector3.UP, 0.0)
+	row.glow.follow(road.pose(16500, 0).origin, true)
+	check(row.glow.burning == 0, "lamps by day")
+	row.fronts.light(Vector3.ZERO, Vector3.UP, 0.55)
+	var most := 0
+	var sold := 0
+	for s in range(int(road.data.start) + 200, int(road.data.end) - 200, 100):
+		row.glow.follow(road.pose(s, 0).origin, true)
+		most = maxi(most, row.glow.burning)
+		for one in row.glow._shown.values(): sold += one.lamps.filter(func(l): return l[0].shop and l[1].visible).size()
+	check(most > 20 and most < 140, "%d windows light the road at once" % most)
+	check(sold >= shops, "%d shops are lit along the road" % sold)

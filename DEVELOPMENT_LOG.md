@@ -1,4 +1,14 @@
 # Wanderlust development log
+## Lit shops on Malibu's highway · 26 December 2026
+
+Branch feat/lit-shops, the engine's half has the same name. The shops on the hill side were walls with windows and nothing else, and by night a lit window left the pavement before it dark. [Names, shop windows and their light](docs/godot-hillside.md#shops).
+
+- **Shops had been drawn as homes,** with curtains: a room has to be deeper than 7 m to be a shop. Theirs is 9 m now, with shelves in most.
+- **Names:** 24 invented ones, by six free fonts. The tool that lays out the houses can keep a name from hanging twice in sight of itself. It read 40 m far, and here one sees along the road, so it takes that number from the place now: 169 m is the nearest pair.
+- **Which windows are lit** is decided in a shader by dice, and the lamps have to throw the same. The same formula in the script gave another answer in one window of ten. A camera that looks at every window once told, and which rounding the graphics compiler uses. 282 of 284 agree now.
+- **Too faint by the book:** light worked out from the brightness of the drawn window was hardly to be seen. A picture shows a lit shop some ten times as bright as the road, and really it is a hundred. The lamps are six times as strong as the windows look.
+- **Skipped:** yards and car parks, goods in the shops (Atum World has no pictures of them yet), shadows of those lamps.
+
 ## Malibu's real trees · 26 December 2026
 
 Branch feat/real-trees, the engine's half is feat/surveyed-trees. [13,296 surveyed trees](docs/godot-trees.md) stand in the place of 44,000 cards of leaves and 651 palms that the browser game had dealt out by lot.

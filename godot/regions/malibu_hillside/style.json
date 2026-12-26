@@ -9,8 +9,9 @@
   "dark shop": {"like": "stone", "accent": ["#33373a", "metal"], "trim": ["#2b2d2f", "paint"], "frame": ["#202325", "paint"], "door": ["#202325", "paint"]}
  },
  "kinds": {
-  "shop": {"left": 0.14, "right": 0.14, "sill": 0.35, "head": 0.95, "deep": 0.22, "panes": 2, "inner": "accent", "room": 7.0},
-  "shop door": {"left": 0.12, "right": 0.12, "sill": 0.02, "head": 0.95, "deep": 0.5, "panes": 2, "room": 7.0},
+  "shop": {"left": 0.14, "right": 0.14, "sill": 0.35, "head": 0.95, "deep": 0.22, "panes": 2, "inner": "accent", "room": 9.0, "shelves": 0.85, "lit": 1.6},
+  "store": {"left": 0.14, "right": 0.14, "sill": 0.35, "head": 0.95, "deep": 0.22, "panes": 4, "inner": "accent", "room": 9.0, "shelves": 0.85, "lit": 1.6, "hood": 0.66, "hood_out": 0.13, "hood_slot": "sign"},
+  "shop door": {"left": 0.12, "right": 0.12, "sill": 0.02, "head": 0.95, "deep": 0.5, "panes": 2, "room": 9.0, "shelves": 0.85, "lit": 1.6},
   "office": {"left": 0.1, "right": 0.1, "sill": 0.8, "head": 0.6, "deep": 0.18, "panes": 2, "room": 6.0},
   "terrace": {"left": 0.12, "right": 0.12, "head": 0.35, "deep": 0.4, "out": 1.9, "rail": "glass", "rail_high": 1.05, "panes": 3, "room": 7.0},
   "panel": {"back": "blind", "wall": "accent"},
@@ -27,7 +28,7 @@
   "cottage": {"like": "villa", "storey": 2.8, "palettes": ["boards white", "boards grey", "cedar", "redwood", "sand"], "zones": [
    {"rows": {"street": {"ends": [["wall", 0.6]], "repeat": [["wide", 3.2], ["door", 1.6]], "plain": "wall"}, "front": {"ends": [["wall", 0.6]], "repeat": [["wide", 3.2]], "plain": "wall"}, "side": {"ends": [["wall", 0.8]], "repeat": [["square", 2.8]], "plain": "wall"}, "party": "wall", "back": {"ends": [["wall", 0.8]], "repeat": [["small", 3.4]], "plain": "wall"}}}], "most": {"door": 1}},
   "shops": {"like": "plain", "storey": 3.6, "crown": {"front": "fascia"}, "parapet": 0.7, "low": 2.6, "over": 0.45, "most": {"shop door": 4}, "palettes": ["teal shop", "timber shop", "dark shop", "white", "timber shop"], "zones": [
-   {"floors": 1, "rows": {"street": {"ends": [["wall", 0.4]], "repeat": [["shop", 2.6], ["shop", 2.6], ["shop door", 1.9]], "plain": "wall"}, "front": {"ends": [["wall", 0.6]], "repeat": [["shop", 2.8], ["wall", 1.0]], "plain": "wall"}, "side": {"ends": [["wall", 1.2]], "repeat": [["office", 2.8], ["wall", 2.4]], "plain": "wall"}, "party": "wall", "back": {"ends": [["wall", 1.0]], "repeat": [["door", 1.5], ["wall", 3.0], ["small", 3.0]], "plain": "wall"}}},
+   {"floors": 1, "rows": {"street": {"ends": [["wall", 0.4]], "repeat": [["store", 5.2], ["shop door", 1.9]], "plain": "wall"}, "front": {"ends": [["wall", 0.6]], "repeat": [["shop", 2.8], ["wall", 1.0]], "plain": "wall"}, "side": {"ends": [["wall", 1.2]], "repeat": [["office", 2.8], ["wall", 2.4]], "plain": "wall"}, "party": "wall", "back": {"ends": [["wall", 1.0]], "repeat": [["door", 1.5], ["wall", 3.0], ["small", 3.0]], "plain": "wall"}}},
    {"rows": {"front": {"ends": [["wall", 0.5]], "repeat": [["office", 2.8], ["office", 2.8], ["panel", 1.4]], "plain": "wall"}, "side": {"ends": [["wall", 1.0]], "repeat": [["office", 2.8], ["wall", 1.6]], "plain": "wall"}, "party": "wall", "back": {"ends": [["wall", 1.0]], "repeat": [["small", 3.4]], "plain": "wall"}}}]},
   "terraces": {"like": "block", "storey": 3.0, "crown": {"front": "fascia"}, "low": 2.5, "parapet": 0.6, "palettes": ["warm", "white timber", "sand", "stone", "timber shop"], "zones": [
    {"floors": 1, "rows": {"street": {"ends": [["wall", 0.5]], "repeat": [["garage", 5.4], ["door", 1.7], ["wall", 1.0]], "plain": "wall"}, "front": {"ends": [["wall", 0.5]], "repeat": [["panes", 4.0], ["wall", 0.9]], "plain": "wall"}, "side": {"ends": [["wall", 1.0]], "repeat": [["small", 3.6]], "plain": "wall"}, "party": "wall", "back": {"ends": [["wall", 1.0]], "repeat": [["door", 1.6], ["square", 2.8]], "plain": "wall"}}},

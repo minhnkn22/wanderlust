@@ -52,6 +52,7 @@ try {
       p.includes('/data/fronts') ||
       p.includes('/data/hillside') ||
       p.includes('/data/trees') ||
+      p.includes('/data/shops') ||
       p.includes('people-'),
   })
   // Exercise the same scripts as the current checkout even when the

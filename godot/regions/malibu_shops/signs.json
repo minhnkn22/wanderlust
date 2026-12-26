@@ -1,0 +1,29 @@
+{
+ "about": "What hangs over the shops on the hill side of the highway in Malibu. Every name is invented: none of these shops is there, and no real one is shown. Read by ../malibu_hillside/make.py, which puts them into the styles there, and drawn by Atum World's fronts/boards.gd.",
+ "signs": [
+  {"say": "Tidewater Surf", "font": "pacifico", "look": "letters", "tones": ["f4f1ea", "17627a"]},
+  {"say": "COAST LIQUOR", "font": "bebas-neue", "look": "box", "tones": ["b3202a", "fff6dc"]},
+  {"say": "Two Pelicans", "under": "fish & chips", "font": "lobster", "look": "letters", "tones": ["1f4152", "f6ead0"]},
+  {"say": "MARLOW REALTY", "font": "josefin-sans", "look": "letters", "tones": ["ece7dc", "24303a"]},
+  {"say": "Sunny Side", "under": "breakfast all day", "font": "righteous", "look": "box", "tones": ["f2b134", "6e2a12"]},
+  {"say": "LOW TIDE BOOKS", "font": "abril-fatface", "look": "painted", "tones": ["28383a", "e9dfc8"]},
+  {"say": "Kelp & Salt", "under": "market", "font": "abril-fatface", "look": "letters", "tones": ["ded5c2", "2e4a3b"]},
+  {"say": "CANYON CLEANERS", "font": "bebas-neue", "look": "box", "tones": ["f5f5f0", "1d4f91"]},
+  {"say": "Paloma", "under": "mexican kitchen", "font": "lobster", "look": "letters", "tones": ["c65f2e", "fff1d6"]},
+  {"say": "NORTH SWELL", "under": "boards · wax · repairs", "font": "righteous", "look": "painted", "tones": ["eae4d6", "b4472b"]},
+  {"say": "Bluff Street Coffee", "font": "josefin-sans", "look": "letters", "tones": ["3a2c23", "f0e2c6"]},
+  {"say": "HARBOR DENTAL", "font": "josefin-sans", "look": "box", "tones": ["f6f7f5", "2a7f86"]},
+  {"say": "Juniper", "under": "yoga", "font": "josefin-sans", "look": "letters", "tones": ["d9d4c5", "49604a"]},
+  {"say": "PIZZA", "under": "by the slice", "font": "bebas-neue", "look": "box", "tones": ["1f5c3a", "ffe9b8"]},
+  {"say": "The Dry Dock", "under": "bar & grill", "font": "abril-fatface", "look": "letters", "tones": ["23292d", "e8b75a"]},
+  {"say": "SEA GLASS GALLERY", "font": "josefin-sans", "look": "letters", "tones": ["f3f1ec", "37474f"]},
+  {"say": "Pepper Tree Nursery", "font": "pacifico", "look": "painted", "tones": ["47603c", "f4ecd3"]},
+  {"say": "HIGHWAY HARDWARE", "font": "bebas-neue", "look": "painted", "tones": ["e8dfc9", "7d2b1d"]},
+  {"say": "Marisol", "under": "flowers", "font": "lobster", "look": "letters", "tones": ["f1e3dc", "a13b5a"]},
+  {"say": "WAVELENGTH", "under": "records & hi-fi", "font": "righteous", "look": "box", "tones": ["2c2540", "f2c9a0"]},
+  {"say": "Otter & Sons", "under": "insurance", "font": "abril-fatface", "look": "painted", "tones": ["dcd6c8", "2f3e46"]},
+  {"say": "TACOS", "font": "bebas-neue", "look": "box", "tones": ["f0c23c", "a11f24"]},
+  {"say": "Driftwood", "under": "furniture", "font": "josefin-sans", "look": "letters", "tones": ["6a4a33", "f3e6cf"]},
+  {"say": "PACIFIC PET & FEED", "font": "bebas-neue", "look": "painted", "tones": ["2c5d63", "f3ead2"]}
+ ]
+}

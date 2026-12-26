@@ -1,5 +1,11 @@
 # Wanderlust · Project state
 
+## Lit shops on Malibu's highway · 26 December 2026
+
+Branch feat/lit-shops, the engine's half has the same name in Atum World. The 79 shops on the hill side [have names over their windows](docs/godot-hillside.md#shops), all invented, in letters of six free fonts, and none twice in sight of itself. In the evening most of them are lit, and lit windows of shops and homes light the pavement, hedges and cars before them.
+
+Next: the yards and car parks before and between the shops, where the aerial photograph shows them, and goods behind the windows.
+
 ## Malibu's real trees · 26 December 2026
 
 Branch feat/real-trees, the engine's half is Atum World's feat/surveyed-trees. [13,296 trees](docs/godot-trees.md) stand along the highway where the laser survey of 2023 saw them, as high and as broad, in the greens that they have in the photograph of 2022: palms by the villas, street trees, hedges, the blue gums on the ridge. The browser's trees and its palms along the kerb are gone from this drive. Which kind a tree is, unless it is a palm, is a guess.
@@ -7,8 +13,6 @@ Branch feat/real-trees, the engine's half is Atum World's feat/surveyed-trees. [
 The hills no longer flash green now and then: a fault of the bush cards that was there before.
 
 The game is on Atum World's present state again, some fifty merges further.
-
-Next: signs, yards and car parks before the shops, and the light of their windows on the street.
 
 ## The real houses on Malibu's hill side · 26 December 2026
 
