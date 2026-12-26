@@ -5,7 +5,7 @@ import { deflateSync, inflateSync } from 'node:zlib'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
 import { road, middle, PALM } from './highway.mjs'
-import { FROM, TO, sift } from './fronts.mjs'
+import { FROM, SIDES, TO, hills, sift, walls } from './fronts.mjs'
 
 const FROM_HERE = new URL('./regions/malibu_trees/', import.meta.url)
 // Metres that a card of the browser's is high at least to be one of its trees and not a bush.
@@ -21,13 +21,25 @@ export function read(folder) {
   return { sheet, trees: Array.from({ length: rows.length / ROW }, (_, i) => rows.subarray(i * ROW, i * ROW + ROW)) }
 }
 
-// Which ground the survey knows: a rule for x, z. Trees of the browser beyond it stay, since nothing would stand there instead.
-export function surveyed({ laser }, place) {
-  const { at, step, size } = laser.grid
+// Which ground the survey knows: a rule for x, z. Beyond it the browser's trees stay, since nothing would stand there instead. canopy.py asks for squares of 200 m that come near the road, squares().
+export function surveyed({ laser }) {
+  const { at, step, size } = laser.grid, n = Math.round(200 / step)
+  const { line } = JSON.parse(readFileSync(new URL('./regions/malibu_highway/plan.json', import.meta.url)))
+  const points = line.slice(1).flatMap(([x, z], i) => {
+    const [a, b] = line[i], many = Math.max(Math.trunc(Math.hypot(x - a, z - b) / 5), 1)
+    return Array.from({ length: many + 1 }, (_, k) => [a + ((x - a) * k) / many, b + ((z - b) * k) / many])
+  })
+  const seen = new Set()
+  for (let j = 0; j * n < size[1]; j++)
+    for (let i = 0; i * n < size[0]; i++) {
+      const x0 = at[0] + i * n * step, z0 = at[1] + j * n * step
+      const x1 = x0 + (Math.min(n, size[0] - i * n) - 1) * step, z1 = z0 + (Math.min(n, size[1] - j * n) - 1) * step
+      const clip = (v, low, high) => Math.min(Math.max(v, low), high)
+      if (points.some(([x, z]) => Math.hypot(x - clip(x, x0, x1), z - clip(z, z0, z1)) <= laser.reach)) seen.add(i + ' ' + j)
+    }
   return (x, z) => {
-    if (x < at[0] || z < at[1] || x > at[0] + step * size[0] || z > at[1] + step * size[1]) return false
-    const q = place(x, z)
-    return Math.abs(q.u) < laser.reach && q.s > 14300 && q.s < 19300
+    const i = Math.round((x - at[0]) / step), j = Math.round((z - at[1]) / step)
+    return i >= 0 && j >= 0 && i < size[0] && j < size[1] && seen.has(Math.floor(i / n) + ' ' + Math.floor(j / n))
   }
 }
 
@@ -46,11 +58,13 @@ export function plant(data) {
   assert(route.fronts, 'The houses come first: they say where no tree can stand')
   assert(!route.trees, 'These trees stand there already')
   const survey = JSON.parse(readFileSync(new URL('survey.json', FROM_HERE)))
-  const place = road(middle(14300, 19400)), known = surveyed(survey, place)
+  const place = road(middle(14300, 19400)), known = surveyed(survey)
   const { specs } = JSON.parse(readFileSync(join(data, 'world.json')))
   const lot = JSON.parse(readFileSync(join(data, 'lot.json')))
   const cells = new Map()
-  for (const [[x, , z], yaw, w, d] of route.walls) {
+  // Houses far up the hill are no walls to anybody, and no tree stands in one all the same.
+  const houses = SIDES.flatMap(({ from }) => walls(JSON.parse(readFileSync(new URL('houses.json', from)))))
+  for (const [[x, , z], yaw, w, d] of [...route.walls, ...houses]) {
     const r = Math.hypot(w, d) + 1
     for (let i = Math.floor((x - r) / 32); i <= Math.floor((x + r) / 32); i++) cells.set(i, [...(cells.get(i) ?? []), [x, z, Math.cos(yaw), Math.sin(yaw), w, d]])
   }
@@ -58,12 +72,14 @@ export function plant(data) {
     const dx = x - a, dz = z - b
     return Math.abs(dx * c - dz * s) < w + more && Math.abs(dx * s + dz * c) < d + more
   })
-  const { shop } = route.destinations, { home } = route
+  const { shop } = route.destinations, { home } = route, gate = route.destinations[home.parking]
   // The game's own places are not the real ones: a forecourt, the house one lives in, the boards of the pier and the car park.
   const ours = (x, z) => {
     const q = place(x, z)
     if (Math.abs(q.s - shop.s) < 20 && q.u > 0 && q.u < 34) return true
     if (Math.abs(q.s - home.s) < 11 && q.u < -8 && q.u > -48) return true
+    // The way to it from where the car stands.
+    if (q.s > Math.min(home.s, gate.s) - 5 && q.s < Math.max(home.s, gate.s) + 5 && q.u < -8 && q.u > -27) return true
     const dx = x - route.deck.origin[0], dz = z - route.deck.origin[2], c = Math.cos(route.deck.yaw), s = Math.sin(route.deck.yaw)
     if (dx * s + dz * c > -9 && Math.abs(dx * c - dz * s) < 13) return true
     return lot.drive.some((ring) => within(ring, x, z)) || lot.stalls.some(({ at }) => at && Math.hypot(at[0] - x, at.at(-1) - z) < 3)
@@ -76,14 +92,17 @@ export function plant(data) {
     sift(join(data, name), ({ x, z, low, high, material }) => {
       const spec = specs[material], palm = side && (spec.map === PALM.trunk || spec.map === PALM.crown) && high[1] > 2
       if (!palm && (spec.kind !== 'canopy' || high[1] - low[1] < TREE)) return true
-      if (!known(x, z)) return true
+      // Half a crown further as well, or two would stand in one another at the border.
+      if (![-6, 0, 6].some((a) => [-6, 0, 6].some((b) => known(x + a, z + b)))) return true
       gone[palm ? 'palms' : 'trees']++
       return false
     })
   }
 
   const { sheet, trees } = read(FROM_HERE)
-  const stay = trees.filter(([x, z]) => !built(x, z, 0.5) && !ours(x, z))
+  // At the back of the hill the drawn ground ends, and a tree would stand on nothing.
+  const ground = hills(readdirSync(data).filter((name) => /^-?\d+_-?\d+\.glb\.bin$/.test(name)).map((name) => join(data, name)), specs)
+  const stay = trees.filter(([x, z]) => known(x, z) && Number.isFinite(ground(x, z)) && !built(x, z, 0.5) && !ours(x, z))
   const rows = Float32Array.from(stay.flatMap((row) => [...row]))
   const to = join(data, 'trees')
   mkdirSync(join(to, 'plants'), { recursive: true })

@@ -31,9 +31,10 @@ func run():
 	check(trees.setup({"field": field}), "the trees do not open")
 	var said: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/trees/trees.json"))
 	var rows := trees.growth.trees(trees.growth.span())
-	check(trees.growth.count == said.trees and rows.size() / Row == said.trees and said.trees > 15000, "%d of %d trees" % [rows.size() / Row, said.trees])
+	check(trees.growth.count == said.trees and rows.size() / Row == said.trees and said.trees > 12000, "%d of %d trees" % [rows.size() / Row, said.trees])
 	check(field.crowns == said.trees, "%d crowns throw shade" % field.crowns)
 	_stand(g, rows, said.kinds)
+	_older(g, rows, said.kinds)
 	# They grow where one looks, and only there.
 	for s in [15400.0, 17000.0, 18400.0]:
 		trees.thicket.fill(road.pose(s, 0).origin + Vector3.UP * 1.6)
@@ -65,6 +66,38 @@ func _stand(g, rows: PackedFloat32Array, kinds: Array):
 	for s in range(int(road.data.start) + 5, int(road.data.end) - 5):
 		for u in [road.kerb + 0.9, road.kerb + 2.0]:
 			check(not road.blocked(road.pose(s, u).origin, 0.245, s, false, Vector3.INF, false), "the pavement is shut at %d, %.1f m from the middle" % [s, u])
+
+
+# Somebody saved where a trunk stands now, between the browser's trees.
+func _older(g, rows: PackedFloat32Array, kinds: Array):
+	g.preset(4)
+	g.flow.density = 0
+	g.flow.place(g)
+	check(g.save_trip(), "nothing saved")
+	var file := FileAccess.open(g.save_base + ".manual", FileAccess.READ)
+	var state: Dictionary = file.get_var(false)
+	file.close()
+	state.driving = false
+	var tried := 0
+	for i in range(0, rows.size(), Row):
+		var p := Vector3(rows[i + 1], 0, rows[i + 3])
+		var s: float = road.project(p)
+		if s < road.data.start + 40.0 or s > road.data.end - 40.0 or absf((p * road.frame(s)).x) > 45.0 or kinds[int(rows[i])] == "laurel_sumac": continue
+		tried += 1
+		# Every seventh does, and takes a second.
+		if tried % 7: continue
+		state.car = road.pose(s, g.route.mainLane, 1)
+		state.station = s
+		state.feet = p
+		state.foot_s = s
+		file = FileAccess.open(g.save_base + ".manual", FileAccess.WRITE)
+		file.store_var(state)
+		file.close()
+		check(g.load_trip(), "not read at %.0f" % s)
+		check(not g.driving and g.clear_foot(g.feet) and not road.blocked(g.feet, 0.244, g.foot_s), "in a trunk at %.0f" % s)
+		check(Vector2(g.feet.x - p.x, g.feet.z - p.z).length() < 12.0, "%.0f m from the trunk at %.0f" % [Vector2(g.feet.x - p.x, g.feet.z - p.z).length(), s])
+	DirAccess.remove_absolute(g.save_base + ".manual")
+	check(tried > 200, "only %d trunks to stand in" % tried)
 
 
 class Field:

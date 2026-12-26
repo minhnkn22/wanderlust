@@ -2,7 +2,7 @@
 
 ## Malibu's real trees · 26 December 2026
 
-Branch feat/real-trees, the engine's half is Atum World's feat/surveyed-trees. [19,616 trees](docs/godot-trees.md) stand along the highway where the laser survey of 2023 saw them, as high and as broad, in the greens that they have in the photograph of 2022: palms by the villas, street trees, hedges, the blue gums on the ridge. The browser's trees and its palms along the kerb are gone from this drive. Which kind a tree is, unless it is a palm, is a guess.
+Branch feat/real-trees, the engine's half is Atum World's feat/surveyed-trees. [13,296 trees](docs/godot-trees.md) stand along the highway where the laser survey of 2023 saw them, as high and as broad, in the greens that they have in the photograph of 2022: palms by the villas, street trees, hedges, the blue gums on the ridge. The browser's trees and its palms along the kerb are gone from this drive. Which kind a tree is, unless it is a palm, is a guess.
 
 The game is on Atum World's present state again, some fifty merges further.
 

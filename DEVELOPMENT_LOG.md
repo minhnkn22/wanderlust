@@ -1,16 +1,17 @@
 # Wanderlust development log
 ## Malibu's real trees · 26 December 2026
 
-Branch feat/real-trees, the engine's half is feat/surveyed-trees. [19,616 surveyed trees](docs/godot-trees.md) stand in the place of 44,000 cards of leaves and 651 palms that the browser game had dealt out by lot.
+Branch feat/real-trees, the engine's half is feat/surveyed-trees. [13,296 surveyed trees](docs/godot-trees.md) stand in the place of 44,000 cards of leaves and 651 palms that the browser game had dealt out by lot.
 
 - **The ready-made sheet of heights was wrong at the foot of the bluff:** trees of twenty metres that are earth, all along the road. It is from 2016, a point every two metres, over a ground of its own that is smoothed. The points of 2023 themselves, each measured from the ground right below, take two and a half minutes for four kilometres.
 - **Too bright, then too yellow.** The aerial photograph is hazy and stretched, and so were the greens taken from it. The next ones came off photographs of sunlit leaves and glowed. The highway in the same photograph is asphalt, whose brightness is known, and the deepest shadows show how much of the picture is air: between the two a crown reflects some 4% of the light, half of what had been believed.
-- **4,100 trees that were none.** To find trees in hedges, the tool looks beside the highest ones as well, and counted the rim of single crowns. In Malibu it had looked right. An invented tree alone on a lawn told.
+- **Eight thousand trees that were none.** To find trees in hedges, the tool looks beside the highest ones as well, and counted the rims of single crowns. In Malibu it had looked right. An invented tree alone on a lawn told, and the review found the broad ones that were left. Over the photograph each circle lies on one crown now.
 - **A black picture** and frames that timed out came from a full memory, not from the trees: the same without them.
 - **Two of five test parts of the engine had said nothing.** They skip themselves where a tool is not installed, and end well. The script that starts them here says so now.
 - **Skipped:** bushes and hedges below 3.2 m, burned and dead trees, signs and yards.
 
-REVIEW
+Astra reviewed both halves and held them: seven findings, all of them right. The weightiest: heights jumped by up to six metres where two squares of the survey meet and little ground was seen, one broad crown was seven trees and a level hedge one, trees of the browser stood in surveyed ones at the back of the hill, fifteen trees stood in houses up there, and a thousand on no ground at all. All are repaired, each with a test.
+The native suite found one more: a real tree stood in the way from the player's parked car to their door.
 
 **Verified:** VERIFIED
 
