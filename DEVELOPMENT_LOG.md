@@ -1,7 +1,7 @@
 # Wanderlust development log
 ## Malibu's kerbs · 27 December 2026
 
-Branch feat/kerbs, the engine's half has the same name. Sandy slabs with invented red bits lay beside the highway. [Real kerbs](docs/godot-kerbs.md) are there now, with gutters, ramps, worn paint and yellow bumps.
+Branch feat/kerbs. The engine's half is Atum World #84, merged as 1c85541d and pinned here. Sandy slabs with invented red bits lay beside the highway. [Real kerbs](docs/godot-kerbs.md) are there now, with gutters, ramps, worn paint and yellow bumps.
 
 - **A person finds, a tool measures.** Red paint 15 cm broad is two pixels. A program that looks for it finds roofs and tail lamps too. So the runs were marked by eye on a straightened picture, and the tool finds their ends, says how worn they are and refuses those that it cannot see: twelve of mine.
 - **The kerb told on the yards.** Nineteen had their way in at a guess, one of them behind a wall of red paint. All moved.

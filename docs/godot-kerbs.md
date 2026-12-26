@@ -37,7 +37,7 @@ Painted crossings and stop lines end at the gutter.
 - A car that goes over a kerb rises over two metres of way, as its wheels would one after the other. It used to sink into the pavement. Where a kerb ends it does so along the road too.
 - Nobody drives onto the pavement anywhere but at an entrance, as before. The first shops' entrance lies before the kerb begins and keeps the ramp that the yard draws.
 
-The kerb itself, its look and the tool that reads the photograph are Atum World's: `streets/kerb.gd` and `tools/streets/kerbs.py`. Here are the marks, the runs, and [`godot/kerbs.mjs`](../godot/kerbs.mjs), which
+The kerb itself, its look and the tool that reads the photograph are Atum World's: `streets/kerb.gd` and `tools/streets/kerbs.py`, since its #84. Here are the marks, the runs, and [`godot/kerbs.mjs`](../godot/kerbs.mjs), which
 puts photograph, yards, garages and crossings together. The tool wants more than one road with such a photograph before it could find the marks by itself.
 
 ## Check

@@ -2,7 +2,7 @@
 
 ## Malibu's kerbs · 27 December 2026
 
-Branch feat/kerbs, the engine's half has the same name in Atum World. The highway has [real kerbs, gutters and pavements](docs/godot-kerbs.md): red and yellow where they are, and lowered where one drives in, by the photograph of January 2025. The yards' entrances moved there. The browser's sandy slabs are gone.
+Branch feat/kerbs, the engine's half is Atum World #84, merged and pinned. All native suites pass. The highway has [real kerbs, gutters and pavements](docs/godot-kerbs.md): red and yellow where they are, and lowered where one drives in, by the photograph of January 2025. The yards' entrances moved there. The browser's sandy slabs are gone.
 
 Next: hedges, which are plain green boxes, and roofs from that photograph; the names of streets on the arms of the masts.
 
