@@ -47,7 +47,7 @@ from=sources/stretches/$which
 work=build/$which
 to=game/data/stretches/$which
 mkdir -p "$work" "$to"
-for step in ${*:-heights above photo roads streets houses colour bridges falls growth shore swell beside}; do
+for step in ${*:-heights above photo roads streets houses colour bridges falls growth shore hills swell beside}; do
 	echo "-- $step"
 	case $step in
 		map) tool streets.fetch $from/map $(python3 -c "import json,sys; print(*next(s['box'] for s in json.load(open('game/data/road.json')) if s['id'] == sys.argv[1]))" "$which") ;;
@@ -78,12 +78,23 @@ for step in ${*:-heights above photo roads streets houses colour bridges falls g
 				name=$(basename "$plan" _bridge.json)
 				mkdir -p $to/bridges
 				tool streets.bridge "$plan" $from/map $to/town $to/bridges/$name
+			done
+			# Roads under a roof that stones slide over: NAME_gallery.json. The game draws them as it does bridges.
+			for plan in $from/*_gallery.json; do
+				[ -f "$plan" ] || continue
+				mkdir -p $to/bridges
+				tool streets.gallery "$plan" $from/map $to/town $to/bridges/$(basename "$plan" .json)
 			done ;;
 		# Water that falls over an edge. The survey around it is fetched once. Before `growth`, which keeps plants out of it.
 		falls) [ -f $from/falls.json ] || continue
 			tool landscape.falls $from/falls.json $to/falls.json ;;
 		growth) [ -f $from/growth.json ] || continue
 			tool landscape.growth $from/growing.json $to/growth ;;
+		# The hills beyond, where those of the stretches before end. The colour of its own ground is their measure.
+		hills) [ -f $from/far.json ] || continue
+			tool measuring.ground $from/far_ground.json $work/far_ground.npz
+			tool measuring.aerial $from/far_photo.json $work/far.png
+			tool landscape.far $from/far.json $to/far ;;
 		shore) [ -f $from/shore.json ] || continue
 			tool landscape.shore $from/shore.json $to/shore.json ;;
 		# How the waves of data/place.json bend over the beds that `streets` made. Always along the whole road, or crests break off at the lines.

@@ -106,7 +106,17 @@ func build() -> void:
 			"line_centre": plain(Color(0.62, 0.40, 0.05), {"level": true}), "line_edge": plain(Color(0.66, 0.66, 0.63), {"level": true}),
 			"pavement": plain(Color(0.42, 0.41, 0.39), {"level": true}), "wall": wet.over(scans.surface("weathered_plank_siding"), {"puddles": 0.0}),
 			"roof": plain(Color(0.2, 0.18, 0.16), {"puddles": 0.0})},
-		"bridges": {"concrete": wet.over(scans.surface("concrete_wall_008"), {"puddles": 0.0}), "masonry": wet.over(scans.surface("rustic_stone_wall_02"), {"puddles": 0.0})}}
+		"bridges": {"concrete": wet.over(scans.surface("concrete_wall_008"), {"puddles": 0.0}), "masonry": wet.over(scans.surface("rustic_stone_wall_02"), {"puddles": 0.0}),
+			# What Caltrans built in 2013 is paler. And the rock shed at Rain Rocks: its stones are concrete, cast in rough moulds and stained, the arcade pale, the end walls green, blue and rust like
+			# the serpentine behind them, one course tan. The scans are of cast blocks, drawn larger, and of a rock. The tones are off photographs (CREDITS.md), with the bridge beside it as the ruler.
+			"pale_concrete": wet.over(scans.surface("concrete_wall_008", Color(1.2, 1.24, 1.39)), {"puddles": 0.0}),
+			"ashlar": wet.over(scans.surface("seaworn_stone_tiles", Color(1.19, 1.28, 1.4), true, 4.0), {"puddles": 0.0}),
+			"slate": wet.over(scans.surface("rock_face_03", Color(0.69, 0.94, 1.11), true), {"puddles": 0.0}),
+			"slate_blue": wet.over(scans.surface("rock_face_03", Color(0.6, 0.81, 1.13), true), {"puddles": 0.0}),
+			"slate_red": wet.over(scans.surface("rock_face_03", Color(0.82, 0.81, 0.93), true), {"puddles": 0.0}),
+			"sandstone": wet.over(scans.surface("rock_face_03", Color(0.94, 0.98, 1.06), true), {"puddles": 0.0}),
+			"cover": wet.over(scans.surface("gravel_road", Color(1.37, 1.68, 1.81))),
+			"steel": plain(Color(0.5, 0.51, 0.52), {"puddles": 0.0, "porous": 0.0})}}
 	add_child(road)
 	road.open("res://data/road.json", "res://data/stretches")
 	road.moved.connect(go_over)

@@ -1,0 +1,59 @@
+{
+ "made": "atum-world tools/streets/crossings",
+ "about": "Over Wild Cattle Creek, 1975: number 44 0063 of the National Bridge Inventory, public domain, which gives beams in 3 spans up to 25.2 m, 66.9 m long, 9.8 m between kerbs and 10.8 m to its edges. Place and height from the laser survey. Reckoned: beams as deep as their span asks for, the longest span over the lowest ground, columns, a solid barrier of its time",
+ "way": "way/208136017",
+ "zero": [
+  -95.79,
+  -396.15
+ ],
+ "towards": [
+  -103.15,
+  -430.52
+ ],
+ "ends": [
+  0,
+  35.19
+ ],
+ "half": 3.66,
+ "kerb": 4.9,
+ "deck": {
+  "edge": 5.4,
+  "slab": 0.2,
+  "beams": [
+   4.5,
+   0.4,
+   1.26
+  ],
+  "row": 5
+ },
+ "rail": {
+  "in": 5.06,
+  "out": 5.36,
+  "high": 0.81,
+  "foot": 0.25,
+  "cap": 0.2,
+  "pitch": 0.5,
+  "open": 0,
+  "posts": []
+ },
+ "bents": [
+  25.2,
+  30.2
+ ],
+ "column": {
+  "at": 2.92,
+  "along": 0.7,
+  "across": 0.9,
+  "tie": 99
+ },
+ "abutments": [
+  [
+   -3,
+   0.3
+  ],
+  [
+   34.89,
+   38.19
+  ]
+ ]
+}

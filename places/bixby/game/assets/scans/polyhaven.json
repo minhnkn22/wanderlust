@@ -314,6 +314,34 @@
    3.0
   ]
  },
+ "seaworn_stone_tiles": {
+  "title": "Seaworn Stone Tiles",
+  "by": [
+   "Dimitrios Savva"
+  ],
+  "license": "CC0-1.0",
+  "page": "https://polyhaven.com/a/seaworn_stone_tiles",
+  "kind": "textures",
+  "size": "2k",
+  "files": {
+   "seaworn_stone_tiles_diff.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/seaworn_stone_tiles/seaworn_stone_tiles_diff_2k.jpg",
+    "sha256": "628b7b1c5cde826f35fb88315dc7ff1dc560cce91b4f9f38c483e17532552d96"
+   },
+   "seaworn_stone_tiles_nor_gl.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/seaworn_stone_tiles/seaworn_stone_tiles_nor_gl_2k.jpg",
+    "sha256": "0c696f41536c4e2701e154dbb949864eefd9b7e535baf8da47d9158465e206cb"
+   },
+   "seaworn_stone_tiles_arm.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/seaworn_stone_tiles/seaworn_stone_tiles_arm_2k.jpg",
+    "sha256": "deb935a6e4f2cbe86e7e30d7b9a802b86199e4b8ddbca70f005eb53dd0a5324f"
+   }
+  },
+  "metres": [
+   2.0,
+   2.0
+  ]
+ },
  "weathered_brown_planks": {
   "title": "Weathered Brown Planks",
   "by": [

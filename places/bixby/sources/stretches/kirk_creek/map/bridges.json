@@ -1,0 +1,135 @@
+[
+ {
+  "at": [
+   -121.519136,
+   36.009011
+  ],
+  "number": "44 0058",
+  "over": "LIMEKILN CREEK",
+  "carries": "STATE ROUTE 1",
+  "where": "05-MON-001-20.95",
+  "year": 1957,
+  "stuff": "5",
+  "kind": "02",
+  "spans": 6,
+  "more": 3,
+  "span": 22.4,
+  "long": 176.2,
+  "road": 8.4,
+  "deck": 10.3
+ },
+ {
+  "at": [
+   -121.518511,
+   36.009639
+  ],
+  "number": "44P0012",
+  "over": "LIMEKILN CREEK",
+  "carries": "STATE PARK ROAD",
+  "where": "LIMEKILN ST PARK",
+  "year": 2010,
+  "stuff": "3",
+  "kind": "02",
+  "spans": 1,
+  "more": 0,
+  "span": 9.5,
+  "long": 12.2,
+  "road": 3.5,
+  "deck": 3.6
+ },
+ {
+  "at": [
+   -121.523992,
+   36.010169
+  ],
+  "number": "44 0269",
+  "over": "HILLSIDE ABOVE OCEAN",
+  "carries": "STATE ROUTE 1",
+  "where": "05-MON-001-21.30",
+  "year": 1999,
+  "stuff": "6",
+  "kind": "01",
+  "spans": 2,
+  "more": 7,
+  "span": 19.1,
+  "long": 114.2,
+  "road": 8.3,
+  "deck": 8.9
+ },
+ {
+  "at": [
+   -121.494378,
+   35.989194
+  ],
+  "number": "44 0061",
+  "over": "KIRK CREEK",
+  "carries": "STATE ROUTE 1",
+  "where": "05-MON-001-18.91",
+  "year": 1975,
+  "stuff": "6",
+  "kind": "02",
+  "spans": 3,
+  "more": 0,
+  "span": 24.4,
+  "long": 71.4,
+  "road": 9.7,
+  "deck": 12.1
+ },
+ {
+  "at": [
+   -121.519136,
+   36.009011
+  ],
+  "number": "44 0246",
+  "over": "HILLSIDE ABOVE OCEAN",
+  "carries": "STATE ROUTE 1",
+  "where": "05-MON-001-20.69",
+  "year": 1985,
+  "stuff": "5",
+  "kind": "01",
+  "spans": 4,
+  "more": 0,
+  "span": 12.2,
+  "long": 48.8,
+  "road": 9.8,
+  "deck": 4.9
+ },
+ {
+  "at": [
+   -121.491028,
+   35.983236
+  ],
+  "number": "44 0062",
+  "over": "MILL CREEK",
+  "carries": "STATE ROUTE 1",
+  "where": "05-MON-001-18.46",
+  "year": 1934,
+  "stuff": "3",
+  "kind": "02",
+  "spans": 3,
+  "more": 0,
+  "span": 17.5,
+  "long": 52.1,
+  "road": 7.3,
+  "deck": 8.5
+ },
+ {
+  "at": [
+   -121.524764,
+   36.011142
+  ],
+  "number": "44 0290",
+  "over": "HILLSIDE",
+  "carries": "STATE ROUTE 1",
+  "where": "05-MON-001-21.50",
+  "year": 2013,
+  "stuff": "6",
+  "kind": "21",
+  "spans": 1,
+  "more": 2,
+  "span": 94.8,
+  "long": 189,
+  "road": 9.8,
+  "deck": 10.8
+ }
+]

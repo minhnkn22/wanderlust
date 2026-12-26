@@ -1,0 +1,19 @@
+{
+ "about": "The rock shed at Rain Rocks, Caltrans, 2014. Its roof, the line of its edge and every step of both end walls off laser points of 2016 and 2018 (USGS_LPC_CA_WestCoastElNinoUTM10_2016_LAS_2017 and CA_FEMA_Z4_B2_2018, USGS, public domain), good to about 0.1 m. 239.5 ft long, 54.5 ft wide, five arched spans, two lanes of 12 ft with shoulders of 4 ft: Mike Van De Pol, Rain Rocks Rock Shed, ASPIRE, Spring 2014. Pillars, arches, ceiling, ribs and the stone's courses from the photographs there, in Caltrans' Mile Marker, Q2 2014, and Wikimedia Commons, California Highway One 2015 046.jpg, by eye, with the roof's height as the ruler",
+ "way": "way/1042461546",
+ "zero": [-1857.21, -1245.0],
+ "towards": [-1895.75, -1308.17],
+ "finishes": {"concrete": "pale_concrete"},
+ "ends": [0.9, 73.0],
+ "half": 3.66,
+ "open": -1,
+ "walls": {"open": 8.8, "hill": 7.8, "thick": 1.8},
+ "bays": 5,
+ "pillar": 3.0,
+ "arcade": [4.2, 6.0],
+ "ceiling": {"side": 6.5, "middle": 7.7, "rib": [1.2, 0.6]},
+ "roof": {"edge": [[0, 66.45], [3, 66.6], [12, 67.0], [24, 67.6], [36, 68.2], [48, 68.85], [60, 69.45], [74, 70.05]], "slope": 0.055, "to": 21, "band": 2.6},
+ "stones": {"kinds": {"slate": 0.42, "slate_blue": 0.3, "slate_red": 0.28}, "high": 0.92, "long": [0.8, 1.9], "ring": 1.5, "band": "sandstone"},
+ "heads": [{"s": [0.0, 1.1], "gate": [5.3, 4.3, 5.9], "back": "sandstone", "steps": [[-8.85, 67.0], [-7.05, 68.4], [-4.05, 69.62], [-0.75, 71.13], [3.45, 72.66], [7.95, 73.9], [10.95, 74.8], [13.95, 75.65], [16.95, 76.6], [19.45, 0]], "band": [8.6, 11.2]}, {"s": [72.8, 73.9], "gate": [5.3, 4.3, 5.9], "back": "sandstone", "steps": [[-8.45, 70.2], [-7.05, 71.95], [-3.65, 73.2], [-0.05, 74.7], [4.75, 76.27], [7.35, 77.48], [11.75, 79.35], [16.75, 80.86], [19.55, 81.8], [24.35, 0]], "band": [7.6, 10.2]}],
+ "rail": {"in": 4.9, "out": 5.2, "high": 1.05, "pitch": 2.4, "bars": [[0, 0.2], [0.42, 0.78]], "pipe": 1.05, "posts": []}
+}

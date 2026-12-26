@@ -1,0 +1,94 @@
+{
+ "made": "atum-world tools/streets/crossings",
+ "about": "Over Vicente Creek, 1964: number 44 0057 of the National Bridge Inventory, public domain, which gives beams in 4 spans up to 25.3 m, 96 m long, 8.5 m between kerbs and 10.4 m to its edges. Place and height from the laser survey. Reckoned: beams as deep as their span asks for, the longest span over the lowest ground, columns, a pierced railing of its time",
+ "way": "way/121810895",
+ "zero": [
+  -162.93,
+  401.7
+ ],
+ "towards": [
+  -217.69,
+  322.84
+ ],
+ "ends": [
+  0,
+  96.08
+ ],
+ "half": 3.66,
+ "kerb": 4.25,
+ "deck": {
+  "edge": 5.2,
+  "slab": 0.2,
+  "beams": [
+   4.3,
+   0.4,
+   1.27
+  ],
+  "row": 5
+ },
+ "rail": {
+  "in": 4.86,
+  "out": 5.16,
+  "high": 0.95,
+  "foot": 0.25,
+  "cap": 0.2,
+  "pitch": 0.5,
+  "open": 0.26,
+  "posts": [
+   0.2,
+   3.19,
+   6.18,
+   9.17,
+   12.16,
+   15.15,
+   18.14,
+   21.13,
+   24.12,
+   27.11,
+   30.1,
+   33.09,
+   36.08,
+   39.07,
+   42.06,
+   45.05,
+   48.04,
+   51.03,
+   54.02,
+   57.01,
+   60.0,
+   62.99,
+   65.98,
+   68.97,
+   71.96,
+   74.95,
+   77.94,
+   80.93,
+   83.92,
+   86.91,
+   89.9,
+   92.89,
+   95.88
+  ]
+ },
+ "bents": [
+  26.38,
+  51.68,
+  73.88
+ ],
+ "column": {
+  "at": 2.81,
+  "along": 0.7,
+  "across": 0.9,
+  "tie": 99
+ },
+ "abutments": [
+  [
+   -3,
+   0.3
+  ],
+  [
+   95.78,
+   99.08
+  ]
+ ]
+}

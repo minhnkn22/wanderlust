@@ -664,5 +664,230 @@
    194.62,
    1101.24
   ]
+ },
+ {
+  "id": "gamboa_vicente",
+  "stretch": "gamboa",
+  "hour": 14,
+  "at": [
+   -190.4,
+   44.2,
+   414.7
+  ],
+  "look": [
+   -190.3,
+   44.0,
+   362.3
+  ]
+ },
+ {
+  "id": "gamboa_slide",
+  "stretch": "gamboa",
+  "hour": 14,
+  "at": [
+   -1290,
+   45,
+   -1960
+  ],
+  "look": [
+   -1070,
+   60,
+   -2170
+  ]
+ },
+ {
+  "id": "lucia_road",
+  "stretch": "lucia",
+  "hour": 10,
+  "at": [
+   135.0,
+   108.83,
+   -249.8
+  ],
+  "look": [
+   179.8,
+   109.64,
+   -255.1
+  ]
+ },
+ {
+  "id": "lucia_houses",
+  "stretch": "lucia",
+  "hour": 13,
+  "at": [
+   153.94,
+   108.32,
+   -206.28
+  ],
+  "look": [
+   128.82,
+   109.12,
+   -196.24
+  ]
+ },
+ {
+  "id": "pauls_slide",
+  "stretch": "kirk_creek",
+  "hour": 15,
+  "at": [
+   -2150.0,
+   190.0,
+   -1500.0
+  ],
+  "look": [
+   -2400.0,
+   105.0,
+   -1800.0
+  ]
+ },
+ {
+  "id": "pauls_slide_road",
+  "stretch": "kirk_creek",
+  "hour": 10,
+  "at": [
+   -2541.4,
+   104.6,
+   -1839.6
+  ],
+  "look": [
+   -2497.7,
+   101.44,
+   -1828.7
+  ]
+ },
+ {
+  "id": "pitkins_curve",
+  "stretch": "kirk_creek",
+  "hour": 15,
+  "at": [
+   -1995.09,
+   45.0,
+   -1336.59
+  ],
+  "look": [
+   -1956.17,
+   60.0,
+   -1407.2
+  ]
+ },
+ {
+  "id": "rain_rocks",
+  "stretch": "kirk_creek",
+  "hour": 12,
+  "at": [
+   -1846.23,
+   55.2,
+   -1221.24
+  ],
+  "look": [
+   -1860.9,
+   59.5,
+   -1256.81
+  ]
+ },
+ {
+  "id": "rain_rocks_inside",
+  "stretch": "kirk_creek",
+  "hour": 14,
+  "at": [
+   -1859.84,
+   56.3,
+   -1252.77
+  ],
+  "look": [
+   -1892.44,
+   58.0,
+   -1300.82
+  ]
+ },
+ {
+  "id": "limekiln",
+  "stretch": "kirk_creek",
+  "hour": 15,
+  "at": [
+   -1460.2,
+   26.4,
+   -1039.1
+  ],
+  "look": [
+   -1400.2,
+   26.4,
+   -1090.6
+  ]
+ },
+ {
+  "id": "kirk_creek_bridge",
+  "stretch": "kirk_creek",
+  "hour": 15,
+  "at": [
+   776.6,
+   72,
+   1121
+  ],
+  "look": [
+   841.6,
+   46.5,
+   1120.9
+  ]
+ },
+ {
+  "id": "pacific_valley_mill",
+  "stretch": "pacific_valley",
+  "hour": 15,
+  "at": [
+   -816.3,
+   9.4,
+   -2043.4
+  ],
+  "look": [
+   -770.9,
+   16.4,
+   -2051.3
+  ]
+ },
+ {
+  "id": "pacific_valley_road",
+  "stretch": "pacific_valley",
+  "hour": 16,
+  "at": [
+   -2.1,
+   65.38,
+   572.7
+  ],
+  "look": [
+   16.9,
+   67.09,
+   613.5
+  ]
+ },
+ {
+  "id": "plaskett_road",
+  "stretch": "plaskett",
+  "hour": 16,
+  "at": [
+   -70.5,
+   33.44,
+   -793.6
+  ],
+  "look": [
+   -47.6,
+   32.57,
+   -754.8
+  ]
+ },
+ {
+  "id": "plaskett_houses",
+  "stretch": "plaskett",
+  "hour": 13,
+  "at": [
+   286.67,
+   56.71,
+   1149.24
+  ],
+  "look": [
+   299.92,
+   57.51,
+   1144.44
+  ]
  }
 ]

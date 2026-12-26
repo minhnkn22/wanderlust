@@ -22,8 +22,8 @@ Next: people who walk along the water, once Atum World's #24 is there, their voi
 
 ## The road from Bixby Creek to Malibu · 26 December 2026
 
-Highway 1 goes on south from Bixby Creek past Point Sur, through Andrew Molera State Park and between the redwoods of Big Sur, past Nepenthe, below Partington Ridge, past McWay Falls, Esalen and Big Creek. That is 52 km, driven without a stop, by hand or by the car itself. The owner asked for the road between the two places. It is 476 km, cut into some 100 [stretches](places/bixby/README.md#a-road-of-stretches), and
-ten of them are there. All after the first were made by tools. What cuts, builds and plays such a road is in Atum World's `onward`. [Where it stands and what is missing](places/bixby/STATE.md).
+Highway 1 goes on south from Bixby Creek past Point Sur, through Andrew Molera State Park and between the redwoods of Big Sur, past Nepenthe, below Partington Ridge, past McWay Falls, Esalen, Big Creek, the rock shed at Rain Rocks and Pacific Valley to Plaskett. That is 75 km, driven without a stop, by hand or by the car itself. The owner asked for the road between the two places. It is 476 km, cut into some 100 [stretches](places/bixby/README.md#a-road-of-stretches), and
+fifteen of them are there. All after the first were made by tools. What cuts, builds and plays such a road is in Atum World's `onward`. [Where it stands and what is missing](places/bixby/STATE.md).
 
 The game data of the first three lie in this repository, those from Molera on in the owner's Google Drive, listed with their hashes in `places/bixby/store.json`. All of it would be some 5 to 7 GB. Without the store the game runs and the road ends at Molera.
 

@@ -1,0 +1,31 @@
+{
+ "model": [
+  "/vsicurl/https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/CA_Central_CoNED_DEM_2017_8657/CA_Central_CoNED_DEM_2017_m8657_EPSG-3717.vrt",
+  "/vsicurl/https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n36w122/USGS_13_n36w122.tif"
+ ],
+ "frame": {
+  "at": [
+   -121.46962625072587,
+   35.93001701050868
+  ],
+  "is": [
+   0,
+   0
+  ],
+  "metres": [
+   90243.28235145117,
+   110957.70388695125
+  ]
+ },
+ "grid": {
+  "at": [
+   -2112,
+   -2688
+  ],
+  "step": 2,
+  "size": [
+   2113,
+   2689
+  ]
+ }
+}

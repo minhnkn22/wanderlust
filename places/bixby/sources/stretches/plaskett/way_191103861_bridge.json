@@ -1,0 +1,79 @@
+{
+ "made": "atum-world tools/streets/crossings",
+ "about": "Over Prewitt Creek, 1948: number 44 0064 of the National Bridge Inventory, public domain, which gives a box of beams in 5 spans up to 17.1 m, 47.7 m long, 11 m between kerbs and 12 m to its edges. Place and height from the laser survey. Reckoned: beams as deep as their span asks for, the longest span over the lowest ground, columns, a pierced railing of its time",
+ "way": "way/191103861",
+ "zero": [
+  -14.5,
+  -683.48
+ ],
+ "towards": [
+  -33.84,
+  -727.5
+ ],
+ "ends": [
+  0,
+  48.08
+ ],
+ "half": 3.66,
+ "kerb": 5.5,
+ "deck": {
+  "edge": 6.0,
+  "slab": 0.2,
+  "beams": [
+   0,
+   7.44,
+   0.78
+  ],
+  "row": 1
+ },
+ "rail": {
+  "in": 5.66,
+  "out": 5.96,
+  "high": 0.95,
+  "foot": 0.25,
+  "cap": 0.2,
+  "pitch": 0.5,
+  "open": 0.26,
+  "posts": [
+   0.2,
+   3.18,
+   6.16,
+   9.14,
+   12.12,
+   15.1,
+   18.08,
+   21.06,
+   24.04,
+   27.02,
+   30.0,
+   32.98,
+   35.96,
+   38.94,
+   41.92,
+   44.9,
+   47.88
+  ]
+ },
+ "bents": [
+  9.48,
+  26.58,
+  33.75,
+  40.91
+ ],
+ "column": {
+  "at": 3.24,
+  "along": 0.7,
+  "across": 0.9,
+  "tie": 99
+ },
+ "abutments": [
+  [
+   -3,
+   0.3
+  ],
+  [
+   47.78,
+   51.08
+  ]
+ ]
+}

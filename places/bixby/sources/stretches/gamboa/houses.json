@@ -1,0 +1,22 @@
+{
+ "map": "map",
+ "town": "../../../game/data/stretches/gamboa/town",
+ "surveys": [
+  "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_FEMA_Z4_B2_2018",
+  "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/USGS_LPC_CA_WestCoastElNinoUTM10_2016_LAS_2017"
+ ],
+ "points": "../../../build/gamboa/houses.npz",
+ "photo": {
+  "file": "../../../build/gamboa/aerial_fine.png",
+  "area": {
+   "at": [
+    -1900.0,
+    -2624.0
+   ]
+  },
+  "step": 0.4,
+  "lift": 0.04,
+  "gain": 0.7
+ },
+ "style": "../../houses.json"
+}

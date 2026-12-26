@@ -1,9 +1,9 @@
 {
  "packs": {
   "big_creek": {
-   "bytes": 46319032,
-   "contents": "9d27e00fa0c6c2dcb3586b40b886a3a268eabb7b3930cd6869d46156fa5a22f9",
-   "file": "big_creek-da61e3edc019.tar.xz",
+   "bytes": 46336960,
+   "contents": "9a2b06909285c458550ba0bf3c42ebd1628dbbfeb0d1ca7eac4e2843a87cfab0",
+   "file": "big_creek-d8bfd6b430a3.tar.xz",
    "files": 850,
    "holds": [
     "game/data/stretches/big_creek"
@@ -12,8 +12,8 @@
     "houses",
     "swell.*"
    ],
-   "sha256": "da61e3edc019d5055486e53151b5747d3d454e82649678dd987985c0fdaa683a",
-   "size": 51428654
+   "sha256": "d8bfd6b430a3468cc886799becc4ef220d156e2e0b1c1f7eb2225430b8ac81b7",
+   "size": 51439556
   },
   "big_creek_map": {
    "bytes": 391672,
@@ -81,11 +81,92 @@
    "sha256": "9a55a37797f9d57291d7e2404222007fc3ce8e0c081a1c762484fb3e4e26901d",
    "size": 4691813
   },
+  "gamboa": {
+   "bytes": 39608276,
+   "contents": "2991e53d9896215bc151d5693f1f8dc1d304bcc89c1e710c750a1dd98905dba7",
+   "file": "gamboa-6be2180b883b.tar.xz",
+   "files": 775,
+   "holds": [
+    "game/data/stretches/gamboa"
+   ],
+   "leave": [
+    "houses",
+    "swell.*"
+   ],
+   "sha256": "6be2180b883b4355e8a4a52f0bb6aac8bfee359ecc64ceb5beb5370eea83f726",
+   "size": 43635410
+  },
+  "gamboa_map": {
+   "bytes": 384636,
+   "contents": "ac0b64ba8775f70c27abd2e0128e014ee46f92b6de961577a636e59eaf3c48ec",
+   "file": "gamboa_map-58bba2bd8871.tar.xz",
+   "files": 1,
+   "holds": [
+    "sources/stretches/gamboa/map/map.osm"
+   ],
+   "leave": [],
+   "sha256": "58bba2bd88714e892e8b4dd12a4a91ba9edba91f8e30b9ea95df52858ab2a18b",
+   "size": 4591800
+  },
+  "kirk_creek": {
+   "bytes": 47445448,
+   "contents": "28f6b72e500b1dfb232d97102743d6c2c99dbc61ed56cd120ed902c9ea0aa418",
+   "file": "kirk_creek-62422e878673.tar.xz",
+   "files": 841,
+   "holds": [
+    "game/data/stretches/kirk_creek"
+   ],
+   "leave": [
+    "houses",
+    "swell.*"
+   ],
+   "sha256": "62422e87867330a9bfff2554efc377236017bfc8815fd35a29de58999c07087c",
+   "size": 53795914
+  },
+  "kirk_creek_map": {
+   "bytes": 390424,
+   "contents": "b0a83a6305469e4142cbb99547f862915278b49ee3df3132837e37ce554920ed",
+   "file": "kirk_creek_map-708117f54f6c.tar.xz",
+   "files": 1,
+   "holds": [
+    "sources/stretches/kirk_creek/map/map.osm"
+   ],
+   "leave": [],
+   "sha256": "708117f54f6ca587c227b29fbb7cc078f5b8bb49ed155b762701c59f7abdf1d4",
+   "size": 4640832
+  },
+  "lucia": {
+   "bytes": 29563292,
+   "contents": "9d5e781c17e769f97cb86e040d8764a1780cac71567096d201a9ebc04c16e784",
+   "file": "lucia-7200d6f5367a.tar.xz",
+   "files": 571,
+   "holds": [
+    "game/data/stretches/lucia"
+   ],
+   "leave": [
+    "houses",
+    "swell.*"
+   ],
+   "sha256": "7200d6f5367ae36eca276a64cee54d2d14f9a3b2021776e9489dfa3c3e363f7d",
+   "size": 32142439
+  },
+  "lucia_map": {
+   "bytes": 378364,
+   "contents": "61e0c461292e60b8632da60170b81fdd763cb2df080f9889889e6c567194ac51",
+   "file": "lucia_map-007d3f79c3bc.tar.xz",
+   "files": 1,
+   "holds": [
+    "sources/stretches/lucia/map/map.osm"
+   ],
+   "leave": [],
+   "sha256": "007d3f79c3bc0a696d65f64b87c1ffd6407e88a53d731f36d24c3d9d366096ca",
+   "size": 4468272
+  },
   "mcway": {
-   "bytes": 42522596,
-   "contents": "592614e5edd10adb5cc0c6671ff3110add52d883b546353ab62addc362d63f98",
-   "file": "mcway-6517b4646498.tar.xz",
-   "files": 518,
+   "bytes": 46238700,
+   "contents": "ead5451b532b6ca6b261ac667f6839f75b8420ca6d706821f52b42955cb1469b",
+   "file": "mcway-56ba130a6952.tar.xz",
+   "files": 522,
    "holds": [
     "game/data/stretches/mcway"
    ],
@@ -93,8 +174,8 @@
     "houses",
     "swell.*"
    ],
-   "sha256": "6517b464649898e071705ad847278a275ef1e0acaf52dd737b7aaa52942baabb",
-   "size": 46143937
+   "sha256": "56ba130a69521da11453e2dfb64339913050fef500826064f1e67973bb6ac143",
+   "size": 49861406
   },
   "mcway_map": {
    "bytes": 467232,
@@ -162,6 +243,33 @@
    "sha256": "8bb53d09151ec942832df266c239fd2d9333adacc65082e9bfb6ead43503afd6",
    "size": 4962460
   },
+  "pacific_valley": {
+   "bytes": 27695464,
+   "contents": "6d69f4333708c9ed86fee1abee9994acb75d0c173699a6ab459106a0d114bf5e",
+   "file": "pacific_valley-2fc0afb9abd0.tar.xz",
+   "files": 511,
+   "holds": [
+    "game/data/stretches/pacific_valley"
+   ],
+   "leave": [
+    "houses",
+    "swell.*"
+   ],
+   "sha256": "2fc0afb9abd03b2c1ddc0d6ecf540a7d38d938d327571f73ac3c8950f85cecfc",
+   "size": 29953312
+  },
+  "pacific_valley_map": {
+   "bytes": 335280,
+   "contents": "8adbc5c0f7ebe5b53f38d8a33a1e63482be744b56386e5d152886b1eac068705",
+   "file": "pacific_valley_map-dae4de5c967f.tar.xz",
+   "files": 1,
+   "holds": [
+    "sources/stretches/pacific_valley/map/map.osm"
+   ],
+   "leave": [],
+   "sha256": "dae4de5c967fe33bb698c86cb105422f469cd2636214a732656337a880027879",
+   "size": 3962500
+  },
   "partington": {
    "bytes": 47967568,
    "contents": "c02c990c32c91d71e28164c3468312d601673a1635d1ebaa4ab52db34f1b02ab",
@@ -188,6 +296,33 @@
    "leave": [],
    "sha256": "9d6972e0540c92a4a171e0d0ec0125ecd51ff91ac1a3347fb4262372765e3b72",
    "size": 5646080
+  },
+  "plaskett": {
+   "bytes": 37487284,
+   "contents": "0a0a3c39e9160d7ae0c3e21741196403464dda9d81593c7fd5ce35bb0bc16b6d",
+   "file": "plaskett-274307a5be3f.tar.xz",
+   "files": 661,
+   "holds": [
+    "game/data/stretches/plaskett"
+   ],
+   "leave": [
+    "houses",
+    "swell.*"
+   ],
+   "sha256": "274307a5be3fed9ea254ff2631797208d04fdf90b0c8258239c95381b545180b",
+   "size": 40208012
+  },
+  "plaskett_map": {
+   "bytes": 357216,
+   "contents": "f5cc213dcfe4daf34715866a3ff4226f1b760f43a5de9a4fb38dd36437661467",
+   "file": "plaskett_map-bc1252126442.tar.xz",
+   "files": 1,
+   "holds": [
+    "sources/stretches/plaskett/map/map.osm"
+   ],
+   "leave": [],
+   "sha256": "bc1252126442702bbe5b3a74a935713323e91e3214e9c5f392018af2feb19447",
+   "size": 4253544
   }
  },
  "version": 1

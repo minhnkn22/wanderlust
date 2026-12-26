@@ -1,0 +1,33 @@
+{
+ "about": "Hills out to 24 km, USGS 3DEP 1/3 arc second, public domain",
+ "model": [
+  "/vsicurl/https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n36w122/USGS_13_n36w122.tif",
+  "/vsicurl/https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n37w122/USGS_13_n37w122.tif"
+ ],
+ "frame": {
+  "at": [
+   -121.46962625072587,
+   35.93001701050868
+  ],
+  "is": [
+   0,
+   0
+  ],
+  "metres": [
+   90243.28235145117,
+   110957.70388695125
+  ]
+ },
+ "grid": {
+  "at": [
+   -24064,
+   -24064
+  ],
+  "step": 64,
+  "size": [
+   753,
+   753
+  ]
+ },
+ "else": -30
+}

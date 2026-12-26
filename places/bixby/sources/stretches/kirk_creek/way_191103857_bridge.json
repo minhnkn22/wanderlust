@@ -1,0 +1,59 @@
+{
+ "made": "atum-world tools/streets/crossings",
+ "about": "Over Kirk Creek, 1975: number 44 0061 of the National Bridge Inventory, public domain, which gives beams in 3 spans up to 24.4 m, 71.4 m long, 9.7 m between kerbs and 12.1 m to its edges. Place and height from the laser survey. Reckoned: beams as deep as their span asks for, the longest span over the lowest ground, columns, a solid barrier of its time",
+ "way": "way/191103857",
+ "zero": [
+  855.48,
+  1153.56
+ ],
+ "towards": [
+  827.85,
+  1088.22
+ ],
+ "ends": [
+  0,
+  70.97
+ ],
+ "half": 3.66,
+ "kerb": 4.85,
+ "deck": {
+  "edge": 6.05,
+  "slab": 0.2,
+  "beams": [
+   5.15,
+   0.4,
+   1.22
+  ],
+  "row": 5
+ },
+ "rail": {
+  "in": 5.71,
+  "out": 6.01,
+  "high": 0.81,
+  "foot": 0.25,
+  "cap": 0.2,
+  "pitch": 0.5,
+  "open": 0,
+  "posts": []
+ },
+ "bents": [
+  23.66,
+  47.31
+ ],
+ "column": {
+  "at": 3.27,
+  "along": 0.7,
+  "across": 0.9,
+  "tie": 99
+ },
+ "abutments": [
+  [
+   -3,
+   0.3
+  ],
+  [
+   70.67,
+   73.97
+  ]
+ ]
+}
