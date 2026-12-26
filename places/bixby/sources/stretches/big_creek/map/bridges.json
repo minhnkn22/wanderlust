@@ -1,0 +1,40 @@
+[
+ {
+  "at": [
+   -121.601717,
+   36.070456
+  ],
+  "number": "44 0296",
+  "over": "HILLSIDE",
+  "carries": "STATE ROUTE 1",
+  "where": "05-MON-001-28.28",
+  "year": 2016,
+  "stuff": "6",
+  "kind": "02",
+  "spans": 3,
+  "more": 0,
+  "span": 22.9,
+  "long": 53.3,
+  "road": 9.8,
+  "deck": 10.4
+ },
+ {
+  "at": [
+   -121.599822,
+   36.069922
+  ],
+  "number": "44 0056",
+  "over": "BIG CREEK",
+  "carries": "STATE ROUTE 1",
+  "where": "05-MON-001-28.09",
+  "year": 1938,
+  "stuff": "2",
+  "kind": "11",
+  "spans": 4,
+  "more": 0,
+  "span": 51.1,
+  "long": 178.9,
+  "road": 7.1,
+  "deck": 8.4
+ }
+]

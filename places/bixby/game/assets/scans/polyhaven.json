@@ -188,7 +188,12 @@
    },
    "gravel_road_arm.jpg": {
     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_road/gravel_road_arm_2k.jpg",
-    "sha256": "0ee75272a5fe1aec2f7f894fa1757bd69fb3a7baa88172383bf35af85b763fb7"
+    "sha256": "0ee75272a5fe1aec2f7f894fa1757bd69fb3a7baa88172383bf35af85b763fb7",
+    "rough": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_road/gravel_road_rough_2k.jpg",
+     "sha256": "e03290bca670efb4bc0276a3e1198a2ea4fee27dac87d553b18f336068a461db"
+    },
+    "made": "5ab64369edb8abc58db167913939174e43d0dbd7149cc0117ecef26c68646bdd"
    }
   },
   "metres": [
