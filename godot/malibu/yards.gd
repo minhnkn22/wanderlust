@@ -15,19 +15,26 @@ func _init():
 
 # Light and colour against the lanes of the road, off the photograph of 12 May 2022: the middle of what lies in the sun, without cars, paint and trees. yards.json says how each yard differs from them.
 const SHARES := {"asphalt": Color(1.12, 1.11, 1.13), "concrete": Color(1.75, 1.66, 1.63), "paving": Color(1.8, 1.65, 1.57), "pavers": Color(1.59, 1.38, 1.3), "gravel": Color(1.91, 1.76, 1.69), "wall": Color(1.75, 1.66, 1.63)}
-const ROAD := 0.69
 
 
 func _finishes(tar: Dictionary, slab: Dictionary, _shade: Callable) -> Dictionary:
 	var made := {}
 	for finish in SHARES:
-		var share: Color = SHARES[finish] * ROAD
 		var soft: bool = finish in ["asphalt", "gravel"]
-		made[finish] = {"colour": Color(ASPHALT.r * share.r, ASPHALT.g * share.g, ASPHALT.b * share.b).linear_to_srgb(), "scan": tar if soft else slab, "strength": 0.8}
+		made[finish] = {"colour": shaded(SHARES[finish]), "scan": tar if soft else slab, "strength": 0.8}
 	made.concrete.joints = Vector2(4.5, 4.5)
 	made.paving.joints = Vector2(1.5, 1.5)
 	made.pavers.joints = Vector2(0.6, 0.6)
 	return made
+
+
+# Where a way in goes over the pavement kerb.gd has drawn it already, lowered.
+func draw() -> void:
+	super.draw()
+	for node in _drawn.filter(func(one): return String(one.name).begins_with("ground_apron")):
+		_drawn.erase(node)
+		remove_child(node)
+		node.queue_free()
 
 
 func setup(scenery, traffic: Array, plates: Dictionary) -> void:

@@ -56,5 +56,5 @@ cd godot/regions/malibu_road && python3 make.py WORK ATUM_WORLD --look    # read
 - It is the road three weeks after a fire. What was swept, patched or painted since is not in it.
 - The crossing at 17,471 m was only painted at first. All crossings have [their lights](godot-signals.md) now.
 - Lids and drains are marks in the picture and cannot be felt. The road is flat across.
-- Red and lowered kerbs can be seen in this photograph and are not read yet.
+- Red and lowered kerbs are read off it as well: [the kerbs](godot-kerbs.md).
 - Puddles lie by chance, not where the real road holds water.

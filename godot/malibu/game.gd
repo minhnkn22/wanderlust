@@ -207,6 +207,7 @@ func setup(layout: Dictionary):
 	road = Road.new(route)
 	lights = Lights.new(road)
 	for ground in road.lots: add_child(ground)
+	if road.kerbs: add_child(road.kerbs)
 	board_clip = JSON.parse_string(FileAccess.get_file_as_string("res://data/people-boarding.json"))
 	counter = JSON.parse_string(FileAccess.get_file_as_string("res://data/people-counter.json"))
 	# Simulate before main.gd poses the world for the same frame.

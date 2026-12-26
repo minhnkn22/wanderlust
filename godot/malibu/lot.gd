@@ -14,6 +14,7 @@ var full := 0.34
 var dice := 11
 # Shares of light against the car park's own asphalt, off the photographs: pavement 1.42, concrete 1.25. The asphalt itself is 1.45 times as light as the lanes beside it (pavement.gdshader) in the photograph of January 2025, which makes the road 0.69 of it.
 const ASPHALT := Color(0.167, 0.164, 0.156)
+const ROAD := 0.69
 var data := "res://data/lot.json"
 # -1 towards the sea, 1 towards the hill.
 var side := -1.0
@@ -31,7 +32,6 @@ var _rain := -1.0
 func setup(scenery, traffic: Array, plates: Dictionary) -> void:
 	var tar := {"grain": scenery.texture("asphalt_floor.webp"), "metres": 2.35}
 	var slab := {"grain": scenery.texture("brushed_concrete_diff.webp"), "metres": 1.6}
-	var shade := func(times: float) -> Color: return Color(ASPHALT.r * times, ASPHALT.g * times, ASPHALT.b * times).linear_to_srgb()
 	finishes = _finishes(tar, slab, shade)
 	draw()
 	if scenery.landscape:
@@ -45,10 +45,18 @@ func setup(scenery, traffic: Array, plates: Dictionary) -> void:
 	_park(scenery, traffic, plates)
 
 
+## So many times as light as the car park's own asphalt.
+static func shade(times: float) -> Color: return Color(ASPHALT.r * times, ASPHALT.g * times, ASPHALT.b * times).linear_to_srgb()
+
+
+## `share` against the lanes of the road, colour by colour.
+static func shaded(share: Color) -> Color: return Color(ASPHALT.r * share.r * ROAD, ASPHALT.g * share.g * ROAD, ASPHALT.b * share.b * ROAD).linear_to_srgb()
+
+
 func _finishes(tar: Dictionary, slab: Dictionary, shade: Callable) -> Dictionary:
 	return {
 		"asphalt": {"colour": shade.call(1.0), "scan": tar, "strength": 0.8},
-		"road": {"colour": shade.call(0.69), "scan": tar},
+		"road": {"colour": shade.call(ROAD), "scan": tar},
 		"concrete": {"colour": shade.call(1.25), "scan": slab, "strength": 0.6, "joints": Vector2(4.5, 0)},
 		"paving": {"colour": shade.call(1.42), "scan": slab, "strength": 0.6, "joints": Vector2(1.5, 0)},
 		"kerb": {"colour": shade.call(1.35), "scan": slab, "strength": 0.6, "joints": Vector2(3.0, 0)},

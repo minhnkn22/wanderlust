@@ -1,7 +1,7 @@
 # The yards before the shops · 26 December 2026
 
 The shops on the hill side of Malibu's highway stood in bushes, some of them behind a fence. The aerial photograph has car parks, forecourts and driveways there. Now the native game has them: 31 yards along
-2.7 km with 33 entrances, 142 stalls and 62 parked cars. One turns in from the road, parks before a shop and drives out again, or walks over the pavement to its window.
+2.7 km with 36 entrances, 142 stalls and 62 parked cars. One turns in from the road, parks before a shop and drives out again, or walks over the pavement to its window.
 
 ![Before, left, and after](../records/runs/engines/yards/before-after.webp)
 
@@ -19,7 +19,7 @@ The shops on the hill side of Malibu's highway stood in bushes, some of them beh
 
 - **Read off the photograph of 12 May 2022** (NAIP, 0.6 m, laid out straight along the road): outlines, what they are paved with, rows of stalls and how far apart, by eye, good to about a metre.
 - **Measured in it:** how light each finish is against the lanes of the road, in the sun and without cars: tar 1.1 times, pavers 1.4, concrete 1.7, gravel 1.8. The yards of one finish differ by up to twice, and so they do here (`tone`). The lanes themselves are as light as [the photograph of 2025](godot-road-surface.md) makes them.
-- **Told by the cars at the kerb:** a dropped kerb cannot be seen from above. An entrance lies where none of the [surveyed cars](godot-highway.md) stands. A third of the first guesses would have been parked over. Eleven then moved aside again for lamps and poles, which stand where the browser game put them.
+- **Read off the photograph of January 2025** (NOAA, 7 cm): where one drives in, for there [the kerb is lowered](godot-kerbs.md). Until then the entrances were guesses between parked cars, and nineteen of them were moved. A few yards whose kerb was hidden kept theirs.
 - **Not as it is:** all yards are flat and as high as the pavement. The game's hill begins 26 to 34 m from the middle of the road, some real yards go on to 45 m. Where the hill cuts one off stands a wall of half a metre, and rows that lay behind it have moved forward or are left out.
 - **Invented:** which stalls are taken, by which cars.
 
@@ -37,7 +37,7 @@ None that can be told from the noise: six views by day differ by -1.6 to +0.4 ms
 
 ## Not there
 
-Yards behind the houses, parking for the inns' upper floors, wheel stops, bins, signs, oil stains, a lowered kerb: the entrance comes down to the road before a kerb that runs through. Nobody comes or goes in a car.
+Yards behind the houses, parking for the inns' upper floors, wheel stops, bins, signs, oil stains. Nobody comes or goes in a car.
 
 ## Make it again
 

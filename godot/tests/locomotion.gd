@@ -205,10 +205,16 @@ func jumping():
 	print("Jump apex ", report[0], " m standing and ", report[1], " m running at 30-144 fps, no double jump, mid-air save lands")
 
 
+# The pavement that is drawn: streets/kerb.gd's.
+func pavement(s: float, out: float) -> float:
+	var p: Vector3 = g.road.frame(s) * Vector3(out, 0, 0)
+	return g.road.kerbs.height(p.x, p.z)
+
+
 func terrain():
 	check(not g.road.footing.is_empty(), "the build lacks data/footing.json")
 	# Road, kerb face and sidewalk at the reported station, walked inland.
-	var top: float = g.road.footing_y(16926, g.road.kerb + 1.2)
+	var top: float = pavement(16926, g.road.kerb + 1.2)
 	check(top > 0.08 and top < 0.13, "sidewalk slab height %.3f" % top)
 	for rate in [30.0, 60.0, 144.0]:
 		stand(16926, g.road.kerb - 2.3, -PI / 2)
@@ -222,7 +228,7 @@ func terrain():
 			sunk = maxf(sunk, g.road.floor_y(g.feet, g.foot_s) - g.feet.y)
 		var x: float = (g.feet * g.road.frame(g.foot_s)).x
 		check(x > g.road.kerb + 0.7 and x < g.road.kerb + 2.7, "did not reach the sidewalk: %.2f" % x)
-		check(is_equal_approx(g.feet.y, g.road.footing_y(g.foot_s, x) + g.road.SOLE), "not on the slab")
+		check(is_equal_approx(g.feet.y, pavement(g.foot_s, x) + g.road.SOLE), "not on the slab")
 		# The kerb is 12 cm. An instant snap at 60 fps would be 7 m/s; the
 		# eased step starts at 16 times its height a second.
 		check(jolt < 2.2, "kerb jolt %.2f m/s at %s fps" % [jolt, rate])
@@ -231,7 +237,7 @@ func terrain():
 	var out := -g.road.kerb - 1.7
 	var beach := g.road.pose(15750, out).origin
 	var sand: float = g.road.beach_y(15750, out)
-	var slab: float = g.road.footing_y(15750, out)
+	var slab: float = pavement(15750, out)
 	check(is_finite(sand) and slab > sand + 0.1, "expected a slab over the beach band")
 	check(is_equal_approx(g.road.floor_y(beach, 15750), slab + g.road.SOLE), "sunk into the ocean sidewalk")
 	# Sand is a slope, followed exactly with no step easing.
@@ -244,6 +250,8 @@ func terrain():
 		check(worst < 0.004, "left the sand by %.3f at %s" % [worst, s])
 	# A moved, data-only footing grid: same code, different numbers.
 	var kept: Dictionary = g.road.footing
+	var stones = g.road.kerbs
+	g.road.kerbs = null
 	var samples := PackedByteArray()
 	samples.resize(3 * 4 * 2)
 	for i in 12:
@@ -259,6 +267,7 @@ func terrain():
 	g.road.footing = {}
 	check(is_equal_approx(g.road.floor_y(on_fixture, 16004), 0.071), "a build without footing keeps the rule")
 	g.road.footing = kept
+	g.road.kerbs = stones
 	print("Kerb, slab, ocean sidewalk and sand hold the feet; a moved footing fixture needs no code")
 
 

@@ -90,9 +90,7 @@ using, gets in and drives off.
 
 ## Still wrong
 
-- Red kerbs are the browser game's invention. Where the photograph has a car they
-  are plain now, the others stayed red without a source.
-- The driveways and the garage fronts on the sea side.
+- The garage fronts on the sea side. The kerb comes down before each ([the kerbs](godot-kerbs.md)).
 - The road narrows past Surfrider Beach in reality. Here it does not.
 - The houses stand where they stood, so the strip before some of them is narrow.
 - The road is flat across. The real one falls some 0.2 m from its middle to the

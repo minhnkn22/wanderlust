@@ -1,4 +1,16 @@
 # Wanderlust development log
+## Malibu's kerbs · 27 December 2026
+
+Branch feat/kerbs, the engine's half has the same name. Sandy slabs with invented red bits lay beside the highway. [Real kerbs](docs/godot-kerbs.md) are there now, with gutters, ramps, worn paint and yellow bumps.
+
+- **A person finds, a tool measures.** Red paint 15 cm broad is two pixels. A program that looks for it finds roofs and tail lamps too. So the runs were marked by eye on a straightened picture, and the tool finds their ends, says how worn they are and refuses those that it cannot see: twelve of mine.
+- **The kerb told on the yards.** Nineteen had their way in at a guess, one of them behind a wall of red paint. All moved.
+- **The road's paint lay over the gutter** in the air by a few centimetres, at crossings and stop lines. The new test asked every metre and found it.
+- **A thousand old slabs stayed** at first, because the tool measured their box askew, and shone through as sand. Only a picture showed it. The build says now how many it took.
+- **A slope of four centimetres is a jolt at 144 frames a second.** One does not walk up the face of a kerb, one steps. The height at its foot is that of its top.
+- **A test passed because the file was missing in its copy** of the game. The list of what tests get to see is in `check.mjs`.
+- **Reused:** `worn.py` for the photograph, the car park's concrete, `lot.gd`'s way of being ground.
+- **Skipped:** drains, pavements that change their breadth, bumps read off a picture.
 ## Lights, lamps and people who cross in Malibu · 27 December 2026
 
 Branch feat/signals, the engine's half has the same name. Three painted crossings that nobody used, toy lamps and a hanging light that did nothing are gone. [Twelve real masts, 92 lamps, lights that change and people who cross](docs/godot-signals.md) are there.

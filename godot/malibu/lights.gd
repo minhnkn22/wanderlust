@@ -49,6 +49,10 @@ func foot(row: Dictionary) -> Transform3D:
 
 
 func ground(row: Dictionary) -> float:
+	if _road.kerbs:
+		var here: Vector3 = _road.frame(row.s) * Vector3(row.u, 0, 0)
+		var stone: float = _road.kerbs.height(here.x, here.z)
+		if not is_nan(stone): return stone
 	var y: float = _road.footing_y(row.s, row.u)
 	return y if not is_nan(y) and absf(y) < 0.3 else 0.05
 
