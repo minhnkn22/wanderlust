@@ -27,7 +27,8 @@ func _init():
 		for finish in scenery.paving:
 			assert(finish.get_shader_parameter("binder") != null)
 			assert(finish.get_shader_parameter("aggregate") != null)
-			assert(finish.get_shader_parameter("rain") == wet)
+			assert(finish.get_shader_parameter("wet") == wet and finish.get_shader_parameter("falling") == wet)
+			assert(finish.get_shader_parameter("puddles") < 1.0, "ponds between the lanes")
 	print("Asphalt and paint shared the rain cycle")
 	scenery.free()
 	quit(0)

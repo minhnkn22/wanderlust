@@ -12,11 +12,11 @@ Whole frames at 1280 x 720 as the picture lab draws them, with the picture read 
 
 | Look at | Before | After |
 | --- | --- | --- |
-| Driving, the first houses | 25.16 ms | 22.14 ms |
-| Driving, where they are dense | 22.64 ms | 21.85 ms |
-| An inn, from the pavement | 19.49 ms | 17.83 ms |
-| The highest villas | 19.11 ms | 17.86 ms |
-| Flats in steps | 20.21 ms | 19.74 ms |
-| From above | 22.91 ms | 21.14 ms |
+| Driving, the first houses | 22.23 ms | 22.85 ms |
+| Driving, where they are dense | 21.50 ms | 21.91 ms |
+| An inn, from the pavement | 18.60 ms | 18.73 ms |
+| The highest villas | 18.82 ms | 18.50 ms |
+| Flats in steps | 19.27 ms | 19.02 ms |
+| From above | 21.49 ms | 21.64 ms |
 
-It costs nothing that could be measured. That it should be faster is chance or the machine. Textures hold 1,256 MB instead of 1,245, meshes 365 instead of 360.
+No difference that is larger than chance. Textures hold 1,254 MB instead of 1,245, meshes 360 as before.
