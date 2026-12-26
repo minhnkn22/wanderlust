@@ -5,6 +5,8 @@ them to turn left from, and room to park at either kerb: 25 metres from kerb
 to kerb. The browser game drew it half as wide, with a guard rail along the
 sea. The native game now has the real one.
 
+Its [lights, lamps and crossings](godot-signals.md) have a page of their own.
+
 ## Where it comes from
 
 Everything was read off NOAA's aerial photograph of 2010 (the same as for the

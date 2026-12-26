@@ -1,7 +1,7 @@
 # Handoff
 ## Malibu from surveys and photographs · 26 December 2026
 
-Three days of work took the browser's scenery out of the native Malibu and put the real place in: [the highway at its width](docs/godot-highway.md) and with [its own surface](docs/godot-road-surface.md), [houses by the sea](docs/godot-beach-houses.md) and [on the hill side](docs/godot-hillside.md), [trees](docs/godot-trees.md), [yards](docs/godot-yards.md) and [people on the beach](docs/godot-beach-day.md). [PROJECT_STATE.md](PROJECT_STATE.md) has each step. Every tool behind them is in Atum World.
+Three days of work took the browser's scenery out of the native Malibu and put the real place in: [the highway at its width](docs/godot-highway.md) and with [its own surface](docs/godot-road-surface.md), [lights, lamps and people who cross](docs/godot-signals.md), [houses by the sea](docs/godot-beach-houses.md) and [on the hill side](docs/godot-hillside.md), [trees](docs/godot-trees.md), [yards](docs/godot-yards.md) and [people on the beach](docs/godot-beach-day.md). [PROJECT_STATE.md](PROJECT_STATE.md) has each step. Every tool behind them is in Atum World.
 
 Work goes: a branch here and one of its own in Atum World, `node godot/engine.mjs candidate` for its pushed commit, build, tests, one review, the engine merged first, `node godot/engine.mjs update`, build, tests, merge. Both games are played over the owner's tailnet ([how](docs/godot-stream.md)).
 

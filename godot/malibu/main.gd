@@ -33,6 +33,7 @@ var kerbside
 var waterfront
 # Who is on the beach. Absent in builds without their data.
 var beachgoers
+var signals
 var tracks := preload("sand_tracks.gd").new()
 var last_eye: Vector3
 var panel
@@ -126,6 +127,10 @@ func _ready():
 	for ground in game.road.lots:
 		ground.reparent(self)
 		ground.setup(scenery, kinds, plates)
+	if game.lights.data:
+		signals = load("res://signals.gd").new()
+		add_child(signals)
+		signals.setup(scenery, game.road, game.lights, not capture)
 	kerbside = game.road.kerbside
 	kerbside.reach = 520.0
 	kerbside.plain = 60.0
@@ -207,6 +212,7 @@ func sync_world(dt,instant):
 		game.road.yards.standing.whole = 1 if passing else 3
 	kerbside.sync(eye)
 	if beachgoers: beachgoers.sync(0.0 if cut else dt, game, cut)
+	if signals: signals.sync(dt, game, cut, scenery.night)
 	pacific.sound.shelter = game.road.shelter.amount(eye)
 	pacific.sound.cabin = in_cabin
 	pacific.room(in_cabin)

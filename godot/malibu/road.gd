@@ -7,6 +7,8 @@ var data: Dictionary
 var points := PackedVector3Array()
 var walls := {}
 var posts: Array[Vector4] = []
+# The posts within four metres of any point of a square of sixteen: more than a car reaches from its middle.
+var _posts_near := {}
 var beaches := []
 var footing := {}
 # From the kerb to what lies behind the pavement.
@@ -48,6 +50,11 @@ func _init(route: Dictionary):
 	for post in data.get("posts", []):
 		var center := pose(post.station,post.offset).origin
 		posts.append(Vector4(center.x,center.z,post.radius,post.top))
+		for x in range(floori((center.x - 4.0) / 16.0), floori((center.x + 4.0) / 16.0) + 1):
+			for z in range(floori((center.z - 4.0) / 16.0), floori((center.z + 4.0) / 16.0) + 1):
+				var key := Vector2i(x, z)
+				if not _posts_near.has(key): _posts_near[key] = []
+				_posts_near[key].append(posts[-1])
 	kerb = data.kerb
 	rail = kerb + 0.28
 	frontage = data.frontage
@@ -266,7 +273,7 @@ func rail_at(p: Vector3,hint: float) -> bool:
 # A walker loaded inside a newly introduced fixture may step away.
 func blocked(p: Vector3, r: float, hint := 0.0, over_rail := false, previous := Vector3.INF, check_posts := true) -> bool:
 	if check_posts:
-		for post in posts:
+		for post in _near(p):
 			if p.y > post.w: continue
 			var center := Vector2(post.x,post.y)
 			var d := center.distance_squared_to(Vector2(p.x,p.z))
@@ -391,8 +398,12 @@ func post_gap(car: Transform3D, post: Vector4) -> float:
 	return q.max(Vector2.ZERO).length()+minf(0.,maxf(q.x,q.y))-post.z
 
 
+func _near(p: Vector3) -> Array:
+	return _posts_near.get(Vector2i(floori(p.x / 16.0), floori(p.z / 16.0)), [])
+
+
 func hits_post(car: Transform3D, previous = null) -> bool:
-	for post in posts:
+	for post in _near(car.origin):
 		var gap := post_gap(car,post)
 		if gap >= 0.: continue
 		if previous == null: return true

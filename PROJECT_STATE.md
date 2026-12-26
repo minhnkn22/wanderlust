@@ -1,5 +1,11 @@
 # Wanderlust · Project state
 
+## Lights, lamps and people who cross in Malibu · 27 December 2026
+
+Branch feat/signals, the engine's half has the same name in Atum World. The highway has [its real traffic lights and street lamps](docs/godot-signals.md), read off the photograph of January 2025. Everybody drives about 45 mph, as posted, and stops at red. One presses a button to cross, and so do people who walk by.
+
+Next: kerbs, entrances and roofs from that photograph, and the names of streets on the arms of the masts.
+
 ## The real surface of Malibu's highway · 26 December 2026
 
 Branch feat/real-road, the engine's half is Atum World #82. The highway [carries its real patches, dark lanes and painted words](docs/godot-road-surface.md), read off a photograph of 7 cm a pixel from January 2025. The rain on it looks like rain, and far trees have the same haze as the hills.

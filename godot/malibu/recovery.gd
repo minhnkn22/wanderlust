@@ -96,7 +96,7 @@ func drive(g, dt: float):
 		begin(g, around)
 		return
 	var now := back.drive(g.car.transform, g.speed, dt)
-	if not g.road.body_clear(now.pose, g.station, g.car.transform) or Flow.taken(g, now.pose):
+	if not g.road.body_clear(now.pose, g.station, g.car.transform) or Flow.taken(g, now.pose) or g.lights.hits(now.pose, g.car.transform):
 		g.speed = 0.0
 		held += dt
 		return
@@ -143,7 +143,8 @@ func update(g, dt: float, pushing: bool):
 		anchor = g.car.position
 		still = 0.0
 		return
-	still += dt
+	# Nobody is stuck at a red light, or in the queue before one.
+	still = 0.0 if g.assist and g.lights.queues(g) else still + dt
 	if not g.assist:
 		if still > HELD: rescue(g)
 		return

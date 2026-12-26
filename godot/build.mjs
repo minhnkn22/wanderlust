@@ -184,6 +184,8 @@ copyFileSync('godot/regions/malibu_yards/lot.json', join(data, 'yards.json'))
 // Who is on the beach and the pier, by godot/regions/malibu_beach, and the people themselves.
 for (const file of ['gathering.json', 'pier.json']) copyFileSync('godot/regions/malibu_beach/' + file, join(data, file))
 const crowd = ['gathering.json', 'pier.json'].flatMap((file) => JSON.parse(readFileSync('godot/regions/malibu_beach/' + file)).people.map((row) => row.who))
+// Those who can walk cross at the lights.
+crowd.push(...['f03', 'f08', 'f13', 'm04', 'm06', 'm09'].map((who) => 'lookout/' + who))
 for (const who of new Set(crowd)) {
   mkdirSync(join(data, 'people', who), { recursive: true })
   for (const file of readdirSync(join('godot/bystanders', who))) copyFileSync(join('godot/bystanders', who, file), join(data, 'people', who, file))

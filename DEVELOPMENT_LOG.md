@@ -1,4 +1,20 @@
 # Wanderlust development log
+## Lights, lamps and people who cross in Malibu · 27 December 2026
+
+Branch feat/signals, the engine's half has the same name. Three painted crossings that nobody used, toy lamps and a hanging light that did nothing are gone. [Twelve real masts, 92 lamps, lights that change and people who cross](docs/godot-signals.md) are there.
+
+- **A shadow is a drawing.** From straight above a mast is a dot, but its shadow shows arms, lamp and height, and its direction the hour. With Caltrans' own plans that gives sizes to the centimetre.
+- **The car drove 85 mph by itself where 45 are painted on the road.** It drives 45 now. So do trips saved with 85, which was never anybody's choice as far as one can tell.
+- **It crept through its first red light:** what frees a stuck car took waiting for being stuck.
+- **A light treated like a standing car made drivers crawl up to it.** They brake evenly towards the line now, half a second early.
+- **Two lamps stood oddly close at 16,605 m.** The photograph had one there. The list was wrong.
+- **People slid** until their steps were taken with the way that they go. The foot on the ground now stays within a few centimetres.
+- **Reused:** Hanoi's `roadside/lamps.gd` from its draft, byte for byte, and six visitors of the lookout.
+- **A light is only as good as its worst driver.** Astra held both halves, with eight findings, all right and all repaired. The assisted car went over red from the shoulder and at 85 mph, a car that had stopped beyond its line drove into somebody, one parked car kept a walker and all traffic standing for ever, and people walked through masts and the player. My test had left out the first second of red and looked only at the middle of the way. It asks from every distance now, and each of the repairs was taken out once to see that a test notices. A second look found four more, in the repairs themselves: somebody turned to and fro before a player at the far kerb and kept all at red, walked into a car that stood on the one crossing that lies aslant, a car hit from behind was pushed through them, and above 85 mph the driver gave up braking half way. These are repaired and tested as well, with the reviewer's own scripts and new cases; there was no third look.
+- **Look at the longest frame, not only at the middle one.** People who cross cost 0.06 ms, and once 60 when the first came. They are read while the game loads now.
+- **Skipped:** street names on the arms, side streets that ask for green, turning phases.
+
+**Verified:** the engine's five test parts and its check on #83, the whole native suite in its four parts with `lights` new, [pictures and costs](records/runs/engines/signals/README.md).
 ## The real surface of Malibu's highway · 26 December 2026
 
 Branch feat/real-road, the engine's half is Atum World's feat/worn-road. One scan of asphalt with one crack in it lay on four kilometres of road. Now [the road has its own patches, dark lanes and words](docs/godot-road-surface.md).

@@ -1,0 +1,34 @@
+{
+ "about": "Traffic lights and street lamps along Pacific Coast Highway in Malibu, as they stood on 28 January 2025. Metres along the road from `first`, metres out from its middle on their own side, how far each arm reaches. Read off NOAA's photograph with the paint of markings.json; how high they are follows from their shadows and Caltrans' Standard Plans. docs/godot-signals.md says how, and what is a guess.",
+ "first": 15100,
+ "speed": 45,
+ "crossings": [
+  {"id": "carbon", "hill": 130.1, "sea": 128.9, "stops": [107, 132.7]},
+  {"id": "16164", "hill": 1062.4, "sea": 1065.2, "stops": [1040.5, 1082.8]},
+  {"id": "16605", "hill": 1506.5, "sea": 1504.8, "stops": [1489.3, 1522.7], "warns": true},
+  {"id": "16983", "hill": 1882.9, "sea": 1882.9, "stops": [1865.5, 1900.8]},
+  {"id": "17471", "hill": 2371.2, "sea": 2371.2, "stops": [2365.2, 2376.4]},
+  {"id": "pier", "hill": 2610.3, "sea": 2610.3, "stops": [2594.8, 2624.0]}
+ ],
+ "masts": [
+  {"id": "carbon", "side": "hill", "at": [132.5, 15.0], "arm": 9.14, "lamp": 4.57, "heads": [8.9]},
+  {"id": "carbon", "side": "sea", "at": [103.6, 15.5], "arm": 13.72, "lamp": 4.57, "heads": [13.4, 5.8]},
+  {"id": "16164", "side": "hill", "at": [1065.1, 13.9], "arm": 13.72, "lamp": 4.57, "heads": [13.4, 5.9]},
+  {"id": "16164", "side": "sea", "at": [1066.0, 14.0], "arm": 7.62, "lamp": 4.57, "heads": [7.35]},
+  {"id": "16605", "side": "hill", "at": [1501.8, 14.6], "arm": 9.14, "beacons": [8.9], "warns": [7.0]},
+  {"id": "16605", "side": "sea", "at": [1513.3, 14.0], "arm": 9.14, "lamp": 4.57, "beacons": [8.9], "warns": [7.0]},
+  {"id": "16983", "side": "hill", "at": [1883.7, 13.6], "arm": 13.72, "lamp": 4.57, "heads": [13.4, 6.6]},
+  {"id": "16983", "side": "sea", "at": [1881.0, 15.3], "arm": 7.62, "lamp": 4.57, "heads": [7.35]},
+  {"id": "17471", "side": "hill", "at": [2382.4, 13.2], "arm": 7.62, "lamp": 4.57, "heads": [7.35]},
+  {"id": "17471", "side": "sea", "at": [2358.0, 14.1], "arm": 7.62, "lamp": 4.57, "heads": [7.35]},
+  {"id": "pier", "side": "hill", "at": [2614.3, 14.0], "arm": 13.72, "lamp": 4.57, "heads": [13.4, 8.0]},
+  {"id": "pier", "side": "sea", "at": [2605.8, 13.5], "arm": 7.62, "heads": [7.35]}
+ ],
+ "poles": {"sea": 15.0, "hill": 13.1},
+ "arms": {"sea": 2.44, "hill": 3.05},
+ "lamps": {
+  "sea": [14.8, 60, [125.4, 4.57], 137.7, 191.9, 233.8, 285.5, 321.1, 371.5, 419.8, 454.1, 486.4, 562.3, 612.2, 655.5, 695.8, 740.4, 790.4, 838, 869.8, 904.6, 944.5, 982.6, 1022.3, 1093, 1132.4, 1162.6, 1206.2, 1256.8, 1303.7, 1382.2, 1431.9, 1479, 1507.6, 1533.6, 1583.4, 1633.4, 1679.4, 1719.6, 1765.4, 1800.2, 1828.2, 1858.4, 1928.4, 1976.2, 2021.2, 2068.7, 2107.6, 2148, 2197.7, 2243.2, 2306.4, 2344, [2375.6, 3.66], 2415.4, 2458.3, 2500.5, 2533.6, 2574, 2679.3, 2717],
+  "hill": [103.6, 181.5, 309.8, 439.4, 585.8, 733.7, 1370.2, 1466, 1495, 1567.5, 1719.4, 1764.4, 1865, 2064.8, 2138, 2147.7, 2243.7, 2330.8, 2368.6, 2473.2, 2511, 2555.7, 2594.4, 2654.8, 2695.2, 2739.7],
+  "beyond the photograph": {"sea": [2760, 2803, 2846, 2889], "hill": [2825]}
+ }
+}
