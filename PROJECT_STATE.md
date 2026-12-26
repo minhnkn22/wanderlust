@@ -4,7 +4,7 @@
 
 The owner asked to pause. The sweep every 90 minutes is switched off. Everything finished is on main here and in Atum World.
 
-Last batch: branch feat/hedges, the engine's half is Atum World #85. [Real hedges and front walls](docs/godot-hedges.md) stand before the beach houses instead of green boards. It has not had a second review, and its cost in a frame has not been measured.
+Last batch: branch feat/hedges, the engine's half is Atum World #85. [Real hedges and front walls](docs/godot-hedges.md) stand before the beach houses instead of green boards. Merged there as 30c44845 and pinned. It has not had a second review, and its cost in a frame has not been measured.
 
 Waiting for the owner: do the trees look right when driving past, above all their colour? On the road to Bixby, does the surf look right, and does any bridge still feel bumpy? No further stretches of that road until then.
 

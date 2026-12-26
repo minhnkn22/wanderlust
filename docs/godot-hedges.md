@@ -27,7 +27,7 @@ To make them again, run `godot/regions/malibu_fronts/make.py`, then `malibu_tree
 
 ## Known gaps
 
-- What they cost in a frame has not been measured. The owner was playing on the only machine for it.
+- What they cost in a frame has not been measured. A game was being played on the only machine for it.
 - The faces of long high hedges look even. Real ones have holes and brown spots.
 - Tops are bright against the sun, as the trees' are.
 - A strip of bare earth lies between some pavements and hedges.
