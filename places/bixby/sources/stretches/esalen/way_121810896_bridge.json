@@ -1,0 +1,103 @@
+{
+ "made": "atum-world tools/streets/crossings",
+ "about": "Over Dolan Creek, 1961: number 44 0054 of the National Bridge Inventory, public domain, which gives beams in 6 spans up to 22.8 m, 126.1 m long, 8.5 m between kerbs and 10.4 m to its edges. Place and height from the laser survey. Reckoned: beams as deep as their span asks for, the longest span over the lowest ground, columns, a pierced railing of its time",
+ "way": "way/121810896",
+ "zero": [
+  773.12,
+  1201.47
+ ],
+ "towards": [
+  715.81,
+  1101.72
+ ],
+ "ends": [
+  0,
+  116.56
+ ],
+ "half": 3.66,
+ "kerb": 4.25,
+ "deck": {
+  "edge": 5.2,
+  "slab": 0.2,
+  "beams": [
+   4.3,
+   0.4,
+   1.14
+  ],
+  "row": 5
+ },
+ "rail": {
+  "in": 4.86,
+  "out": 5.16,
+  "high": 0.95,
+  "foot": 0.25,
+  "cap": 0.2,
+  "pitch": 0.5,
+  "open": 0.26,
+  "posts": [
+   0.2,
+   3.18,
+   6.16,
+   9.14,
+   12.11,
+   15.09,
+   18.07,
+   21.05,
+   24.03,
+   27.01,
+   29.98,
+   32.96,
+   35.94,
+   38.92,
+   41.9,
+   44.88,
+   47.86,
+   50.83,
+   53.81,
+   56.79,
+   59.77,
+   62.75,
+   65.73,
+   68.7,
+   71.68,
+   74.66,
+   77.64,
+   80.62,
+   83.6,
+   86.58,
+   89.55,
+   92.53,
+   95.51,
+   98.49,
+   101.47,
+   104.45,
+   107.42,
+   110.4,
+   113.38,
+   116.36
+  ]
+ },
+ "bents": [
+  15.22,
+  30.44,
+  53.24,
+  74.35,
+  95.45
+ ],
+ "column": {
+  "at": 2.81,
+  "along": 0.7,
+  "across": 0.9,
+  "tie": 99
+ },
+ "abutments": [
+  [
+   -3,
+   0.3
+  ],
+  [
+   116.26,
+   119.56
+  ]
+ ]
+}

@@ -47,7 +47,7 @@ from=sources/stretches/$which
 work=build/$which
 to=game/data/stretches/$which
 mkdir -p "$work" "$to"
-for step in ${*:-heights above photo roads crossings streets houses colour bridges falls growth shore beside}; do
+for step in ${*:-heights above photo roads streets houses colour bridges falls growth shore swell beside}; do
 	echo "-- $step"
 	case $step in
 		map) tool streets.fetch $from/map $(python3 -c "import json,sys; print(*next(s['box'] for s in json.load(open('game/data/road.json')) if s['id'] == sys.argv[1]))" "$which") ;;
@@ -58,7 +58,9 @@ for step in ${*:-heights above photo roads crossings streets houses colour bridg
 			wait $! ;;
 		above) [ -f $from/growth.json ] || continue
 			tool measuring.ground $from/growth.json $work/growth.npz ;;
-		roads) tool streets.straighten $from/roads.json $from/map/changes.json ;;
+		# `roads` writes the corrections anew, and with them goes where bridges leave the ground alone. So the crossings follow it at once.
+		roads) tool streets.straighten $from/roads.json $from/map/changes.json
+			[ ! -f $from/crossings.json ] || tool streets.crossings $from/crossings.json $from ;;
 		crossings) [ -f $from/crossings.json ] || continue
 			tool streets.crossings $from/crossings.json $from ;;
 		streets) tool streets.build $from/map $to/town $from/map/rules.json $from/map/changes.json ;;
@@ -80,6 +82,8 @@ for step in ${*:-heights above photo roads crossings streets houses colour bridg
 			tool landscape.growth $from/growing.json $to/growth ;;
 		shore) [ -f $from/shore.json ] || continue
 			tool landscape.shore $from/shore.json $to/shore.json ;;
+		# How the waves of data/place.json bend over the beds that `streets` made. Always along the whole road, or crests break off at the lines.
+		swell) tool landscape.swell game/data/place.json game/data/road.json game/data/stretches ;;
 		# What a photograph shows beside the road.
 		beside) for what in parked people; do
 				[ -f $from/$what.json ] || continue

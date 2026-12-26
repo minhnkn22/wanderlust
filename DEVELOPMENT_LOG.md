@@ -1,4 +1,19 @@
 # Wanderlust development log
+## Esalen, and a swell that turns towards the shore · 25 December 2026
+
+Branch feat/esalen, the engine's half is feat/swell-bends, its #71, and fix/bridges-to-the-bank, its #72. The ninth stretch goes from McWay past Esalen to Dolan Creek: 4.7 km, bridges over Hot Springs Creek (1963), Lime Creek (1975) and Dolan Creek (1961), 47 houses of which a laser saw 35, 41,213 trees. [Where the place stands](places/bixby/STATE.md).
+
+- **The surf stood across the coast in stripes.** From the road one did not see it, from above Esalen at once. The swell was a plane wave. It is reckoned over the surveyed sea bed now, for the whole road as one sea, and it turns towards the shore, closes up and goes round rocks. Its way, height and length are chosen.
+- **Three bridges had stood on dams,** since the map forgot their `layer`: Anderson Canyon, the Big Sur River and Dolan Creek. The first two had been so since they were built. Both stretches were built again.
+- **The first cure made a hole.** A path runs below the bridge over the Big Sur River, and the tool left out the bridge for it: 114 m of Highway 1 were gone. It showed when all bridges without the tag were listed once more, before anything was shipped. A path gives way to a road now.
+- **The highway dived 2 to 5 m at the end of five bridges,** three of them on stretches that were out already: Buck Creek, Torre Canyon, Pfeiffer Canyon, Anderson Canyon, Hot Springs Creek. The map ends them over the slope below the bank. The test of the new line said that McWay and Esalen gave Buck Creek Bridge heights 0.9 m apart, and looking for why showed it. They go from bank to bank now, both maps agree to a centimetre, and the bridge is 80 m long, as the inventory has it, not 69.
+- **And that cure had cut the highway in two** wherever a drive joins it. Everything looked right, but the car that drives itself stopped at the line. Both are found by a ruler now, `tools/streets/profile.py`, that goes down the whole road after each build: 49 km of lanes on nine stretches, nothing missing, at most 13.4% over 8 m, and lanes from line to line both ways.
+- **Six houses** were drawn beside their roofs and moved by up to 4 m, as the laser has them.
+- **Skipped:** Esalen's baths, pool, garden and lawns. The ground there is the photograph.
+
+Astra reviewed the engine's half twice and held it both times. The weightiest: each stretch had its own waves, and the first repair, handing them on from one to the next, only moved the jumps to where the test did not look. All stretches are solved together now, and a test compares three pieces with one whole. One thing is left and named in the engine's changelog: at 45 degrees the swell comes in through another side of the map. The repairs of the second review had no third one.
+
+**Verified** on Atum World ba8f28e: the engine's five test parts and its CI twice; Malibu's houses built by it come out byte for byte as before; 41 views are real pictures, and of the 38 older ones 23 have not moved, nine show nothing new but the surf, one the falls, and five the bridges and what stands beside them (one of those cameras was lifted with its road); the seven tests of play; the ruler over all nine stretches; along all eight lines the swell is the same from both sides. The engine's second half came up after the batch's two reviews and had none by another model family.
 ## McWay, and water that falls · 25 December 2026
 
 Branch feat/mcway, the engine's half is feat/waterfall, its #70. The eighth stretch goes from below Partington Ridge past McWay Falls almost to Esalen: 5.2 km, three bridges (Anderson Canyon 1961, Burns Creek 1999, Buck Creek 1965), 25 houses of which a laser saw 12, 66,708 trees. [Where the place stands](places/bixby/STATE.md).

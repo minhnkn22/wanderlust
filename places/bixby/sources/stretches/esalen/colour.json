@@ -1,0 +1,18 @@
+{
+ "photo": "../../../build/esalen/aerial.png",
+ "area": {
+  "at": [
+   -2560,
+   -2624
+  ]
+ },
+ "step": 1,
+ "map": "map",
+ "water": 0.9,
+ "high": "../../../build/esalen/growth.npz",
+ "erase": {
+  "primary": 10
+ },
+ "bridges": 15,
+ "shade": 0.04
+}
