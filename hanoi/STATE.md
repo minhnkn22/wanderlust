@@ -1,5 +1,7 @@
 # Where the work stands
 
+- **Fleet, 26 December 2026.** The shared vehicle changes went into [Atum World #75](https://github.com/anka-ventures-labs/atum-world/pull/75), pinned at `662624b`. A Godot check loaded all 27 shared vehicles at both traffic distances, including taxis and bikes, and submitted 54 instances. The two local stand-ins were outside this check. The engine also brings the landscape and street tools already on the parent branch. No route, traffic mix or map inputs changed here. Run `python3 engine.py fill ENGINE` after a fresh checkout to restore the assets omitted from Git.
+
 - **Works:** Vinhomes Ocean Park from map data, 3.3 by 2.5 km: streets, fronts, water, planting, furniture, people, traffic with taxis and buses, a car to get into that also drives to six places by itself. `sh tools/all.sh`
   makes all of it from `sources/` (5 minutes 51 on a busy server).
 - **Whose code:** the place holds data and choices. Car, screen, traffic and its drawing, buses, sounds, keys, saves, photographs, clock and rain are Atum World's. `game/place/` is one short script for each kind of thing.
