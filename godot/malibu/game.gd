@@ -92,7 +92,8 @@ var turn_side := 0.0
 var rejoining := false
 var thrust := 0.0
 var yaw_rate := 0.0
-var cruise_mph := 85.0
+# What the road's own paint says.
+var cruise_mph := 45.0
 var destination := "pier"
 var mileage := 0.0
 var food := 78.0
@@ -155,6 +156,9 @@ const WALKER := 0.245
 
 # Those on the beach, who only stand and sit there: beachgoers.gd.
 var bystanders
+# The traffic lights, and who crosses by them.
+const Lights := preload("lights.gd")
+var lights: Lights
 
 func free_seat(p: Vector3) -> Dictionary:
 	var seat: Dictionary = road.seat_at(p)
@@ -163,6 +167,7 @@ func free_seat(p: Vector3) -> Dictionary:
 
 func clear_people(p: Vector3) -> bool:
 	if bystanders and bystanders.blocked(p, WALKER, feet): return false
+	if lights.folk and lights.folk.blocked(p, WALKER, feet): return false
 	for node in residents:
 		if not is_instance_valid(node): continue
 		var pos := node.global_position
@@ -200,6 +205,7 @@ func setup(layout: Dictionary):
 	route = layout
 	assert(route.version == 1 and route.samples.size() == route.end - route.start + 1)
 	road = Road.new(route)
+	lights = Lights.new(road)
 	for ground in road.lots: add_child(ground)
 	board_clip = JSON.parse_string(FileAccess.get_file_as_string("res://data/people-boarding.json"))
 	counter = JSON.parse_string(FileAccess.get_file_as_string("res://data/people-counter.json"))
@@ -545,7 +551,7 @@ func interaction() -> String:
 		return "wc"
 	if not free_seat(feet).is_empty():
 		return "sit"
-	return ""
+	return "cross" if lights.button(feet) else ""
 
 
 # Things nearby that can be used, for the marks on screen. `near` runs from
@@ -573,6 +579,7 @@ func offers() -> Array:
 			_offer(found, now, name, road.shop * Vector3(at[0] + back, spots[id], at[1]))
 	var seat := free_seat(feet)
 	if seat: _offer(found, now, "sit", seat.at + Vector3.UP * 0.75)
+	for row in lights.buttons: _offer(found, now, "cross", row[1] + Vector3.UP * 1.07)
 	return found
 
 
@@ -634,6 +641,8 @@ func interact():
 	elif choice == "wc":
 		comfort = 100
 		hour = fposmod(hour + 0.08, 24)
+	elif choice == "cross":
+		lights.press(lights.button(feet))
 	elif choice == "sit":
 		sit(free_seat(feet))
 	elif choice == "stand":
@@ -782,7 +791,8 @@ func drive(dt: float, pedal: float, turn: float, hand: bool, cap: float):
 	)
 	# A slow start moves less than a coordinate can hold. That is no obstacle.
 	var held := false
-	if not make_way(proposed):
+	if lights.folk and lights.folk.under(proposed, Flow.HALF) and not lights.folk.under(car.transform, Flow.HALF): held = true
+	elif not make_way(proposed):
 		if assist:
 			# Wait for it. A car that never leaves is driven round.
 			speed = 0
@@ -1044,6 +1054,7 @@ func step(dt: float, forward := 0.0, right := 0.0, fast := false, brake := false
 	if boarding and (forward or right or brake):
 		boarding = null
 	move_window(dt)
+	lights.step(dt)
 	var cap := flow.update(self, dt)
 	if boarding:
 		if reach == 0 and boarding.advance(self, dt):
@@ -1509,7 +1520,8 @@ func snapshot() -> Dictionary:
 		"home": {"id":road.home.site.id,"lit":road.home.lit,"shades":road.home.shades},
 		"density": flow.density,
 		"serving": serving,
-		"kerb": road.kerb
+		"kerb": road.kerb,
+		"lights": true
 	}
 	for field in FIELDS:
 		state[field] = get(field)
@@ -1582,6 +1594,8 @@ func load_trip(slot := "manual") -> bool:
 	trail = 0
 	for field in FIELDS:
 		set(field, state[field])
+	# Until December 2026 the car drove 85 by itself, twice what is allowed there, and nobody had asked it to.
+	if not state.has("lights") and cruise_mph == 85.0: cruise_mph = 45.0
 	if seated:
 		# Benches have been measured and moved since. Keep the player on one.
 		var seat := road.seat_at(stand_at)

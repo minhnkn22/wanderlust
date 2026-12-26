@@ -31,7 +31,7 @@ Start 1 puts the driver in the Moonbucks bay. F exits on the driver's side. Walk
 | WASD, Space | Accelerate, reverse, steer and handbrake. Manual input cancels assist. On foot, walk relative to the camera and jump. Shift runs. |
 | Drag or arrows, C | Look around. Cycle chase, wide, hood and driver views. On foot toggle third and first person. |
 | G, T, minus and equals | Toggle assist, cycle the four destinations, adjust cruise by 5 mph. Arrival normally selects the other end of the coffee drive. |
-| B then 1, 2 or 4 | Use a snack, 125 ml of water or a sip of coffee. E at the shelf, cooler or restroom uses that service. |
+| B then 1, 2 or 4 | Use a snack, 125 ml of water or a sip of coffee. E at the shelf, cooler or restroom uses that service, and E at a mast of the [traffic lights](godot-signals.md) presses its button. |
 | R | Return to a clear driver's door or reset the car to its local lane. An empty battery gets the browser's roadside boost. |
 | H, Esc, F5, F9 | Hide HUD, pause, save or load the manual slot. |
 | 1 through 5 with bag closed | Start a fresh scene at shop driver, shop entrance, coast, pier gate or pier bench. With coffee, 4 sips and Shift+4 forces the pier start. Save manually before changing starts to retain the old trip. |

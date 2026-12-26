@@ -143,7 +143,8 @@ func update(g, dt: float, pushing: bool):
 		anchor = g.car.position
 		still = 0.0
 		return
-	still += dt
+	# Nobody is stuck at a red light, or in the queue before one.
+	still = 0.0 if g.assist and g.lights.queues(g) else still + dt
 	if not g.assist:
 		if still > HELD: rescue(g)
 		return

@@ -59,6 +59,7 @@ const ACTIONS := {
 	"pickup": "Pick up cold brew",
 	"finish": "Finish your coffee first",
 	"wc": "Restroom",
+	"cross": "Press to cross",
 }
 
 

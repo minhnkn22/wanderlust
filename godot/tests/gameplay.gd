@@ -299,7 +299,7 @@ func test():
 		g.press(KEY_G)
 		for i in 540:
 			g.step(DT)
-		check(g.speed > 30, "cruise before turn")
+		check(g.speed > 0.9 * g.cruise_mph * 0.44704, "cruise before turn: %.1f" % g.speed)
 		g.press(KEY_G)
 		drive_to("shop" if dir > 0 else "pier")
 	# Traverse Carbon Beach from the actual highway entrance.

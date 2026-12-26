@@ -12,7 +12,8 @@ func run():
 	# A shaft close to the right rear corner of a car, as the pier's mast was before the road had its true width.
 	const CORNER:=Vector3(1.023,0.,3.985)
 	var lane_s:=16500.
-	route.posts.append({"station":lane_s-CORNER.z,"offset":route.mainLane+CORNER.x,"radius":route.posts[0].radius,"top":route.posts[0].top})
+	var real:int=route.posts.size()
+	route.posts.append({"station":lane_s-CORNER.z,"offset":route.mainLane+CORNER.x,"radius":.099,"top":6.12})
 	g.setup(route)
 	var beside:=func():
 		g.preset(3)
@@ -22,20 +23,23 @@ func run():
 		g.car.transform=g.road.pose(lane_s,route.mainLane)
 		g.heading=g.car.rotation.y
 	beside.call()
-	assert(g.road.posts.size()==3)
-	# Independent measurement of the mast at the pier in the retained r61 export, moved out with the kerb.
-	var mast:Vector3=g.road.pose(17694.,-g.road.kerb-.78).origin
-	var post:Vector4=g.road.posts[0]
-	var gap:=mast.distance_to(Vector3(post.x,0,post.y))
-	print("Pier shaft alignment m ",gap)
-	assert(gap<.025)
-	post=g.road.posts[2]
-	for item in g.road.posts:
+	assert(real>90 and g.road.posts.size()==real+1)
+	# Every mast that lights.json has from the photograph is solid where it stands.
+	var masts:Array=JSON.parse_string(FileAccess.get_file_as_string("res://data/lights.json")).masts
+	for mast in masts:
+		var foot:Vector3=g.road.pose(mast.s,mast.u).origin
+		assert(g.road.posts.any(func(p:Vector4): return Vector2(p.x-foot.x,p.y-foot.z).length()<.025))
+	print("Masts that are solid ",masts.size()," of ",real," posts")
+	var post:Vector4=g.road.posts[real]
+	for i in g.road.posts.size():
+		var item:Vector4=g.road.posts[i]
+		var s:float=route.posts[i].station
 		var center:=Vector3(item.x,0,item.y)
-		assert(g.road.blocked(center,.245,g.station))
-		assert(not g.road.body_clear(Transform3D(Basis.IDENTITY,center),g.station))
-		assert(g.road.blocked(center,.245,g.station,true))
-		assert(not g.road.blocked(center+Vector3.RIGHT*.1,.245,g.station,false,center))
+		assert(g.road.blocked(center,.245,s))
+		assert(not g.road.body_clear(Transform3D(Basis.IDENTITY,center),s))
+		assert(g.road.blocked(center,.245,s,true))
+		# Who is in one may go away from it, unless something else is there.
+		if i==real: assert(not g.road.blocked(center+Vector3.RIGHT*.1,.245,s,false,center))
 	g.driving=true
 	g.heading=g.car.rotation.y
 	g.speed=-2.4
@@ -73,10 +77,11 @@ func run():
 	assert(other.body_clear(escape,16800.,at))
 	assert(not other.body_clear(at,16800.,escape))
 	assert(other.body_clear(at.translated_local(Vector3(1.2,0,0)),16800.))
-	# A person walking forward into the inland post must stop at its rim.
+	# A person walking forward into a lamp on the pavement must stop at its rim.
 	g.driving=false
-	g.foot_s=route.posts[1].station
-	var lane:Transform3D=g.road.pose(g.foot_s,route.posts[1].offset)
+	var pole:int=range(real).filter(func(i): return route.posts[i].offset>0.).reduce(func(a,b): return b if absf(route.posts[b].station-17694.)<absf(route.posts[a].station-17694.) else a)
+	g.foot_s=route.posts[pole].station
+	var lane:Transform3D=g.road.pose(g.foot_s,route.posts[pole].offset)
 	g.yaw=lane.basis.get_euler().y
 	g.facing=g.yaw
 	g.feet=lane*Vector3.BACK
@@ -84,7 +89,8 @@ func run():
 	for i in 90: g.walk(1./60.,1.,0.,true)
 	var stop:Vector3=g.feet*lane
 	print("Running clearance to shaft center ",stop.z)
-	assert(stop.z>=.343 and stop.z<.43)
+	var rim:float=.245+route.posts[pole].radius
+	assert(stop.z>=rim-.03 and stop.z<rim+.06)
 	for i in 45: g.walk(1./60.,-1.,0.,false)
 	assert((g.feet*lane).z>1.)
 	moved.erase("posts")

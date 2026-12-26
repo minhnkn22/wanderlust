@@ -30,7 +30,8 @@ func reset(g):
 			+ fposmod(g.station - g.route.start + length * (i + 0.5) / g.traffic.size(), length)
 		)
 		var lane: float = g.route.mainLane * dir
-		var target: float = 18.0 + (i * 7) % 11
+		# 43 to 55 miles an hour where 45 are allowed.
+		var target: float = 19.2 + ((i * 7) % 11) * 0.54
 		actors.append({"s": s, "lane": lane, "dir": dir, "target": target, "v": target})
 	place(g)
 
@@ -405,6 +406,7 @@ func update(g, dt: float) -> float:
 		driver.clear()
 		return INF
 	update_driver(g)
+	if g.assist and not g.rejoining and not driver.preparing: driver.cap = minf(driver.cap, g.lights.cap(driver, g.rain))
 	var foot_x: float = (g.contact * g.road.frame(g.foot_s)).x if g.pedestrian else INF
 	var streams := {1: [], -1: []}
 	streams[driver.dir].append(driver)
@@ -415,6 +417,7 @@ func update(g, dt: float) -> float:
 		if density and g.traffic[a.slot].visible:
 			a.cap = g.road.limit(a.s, a.dir, g.rain)
 			a.narrow = a.cap < 17
+			a.cap = minf(a.cap, g.lights.cap(a, g.rain))
 			streams[a.dir].append(a)
 			# Knocked across the line, it stands in the way over there too.
 			if a.lane * a.dir < 1.6:

@@ -38,6 +38,7 @@ try {
       p.endsWith('/lot.json') ||
       p.endsWith('/yards.json') ||
       p.endsWith('/highway.json') ||
+      p.endsWith('/lights.json') ||
       p.endsWith('roadside_cafe.json') ||
       p.endsWith('world.json') ||
       /\/(?:body|cabin|vehicle)\.glb\.bin$/.test(p) ||
@@ -96,6 +97,7 @@ try {
     ['car_park', '--capture-trial'],
     ['yards', '--capture-trial'],
     ['highway'],
+    ['lights'],
     ['road_surface'],
     ['older_trips'],
     ['beach_houses'],
@@ -185,7 +187,7 @@ try {
   const only = process.argv.includes('--only') && process.argv[process.argv.indexOf('--only') + 1]
   assert(!only || tests.some(([name]) => name === only), 'No test named ' + only)
   // These open the whole place, which the light copy above leaves out.
-  const whole = ['coast', 'mirror_glass', 'road_cars', 'forecourt', 'boulders', 'car_park', 'yards', 'beachgoers']
+  const whole = ['coast', 'mirror_glass', 'road_cars', 'forecourt', 'boulders', 'car_park', 'yards', 'beachgoers', 'lights']
   // One failure must not hide the next.
   const failed = []
   for (const row of tests) {

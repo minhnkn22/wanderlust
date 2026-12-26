@@ -25,6 +25,7 @@ func start(dir: int, speed: float, wet: float, passing := false):
 	g.heading = g.car.rotation.y
 	g.speed = speed
 	g.rain = wet
+	g.cruise_mph = 85.0
 	g.destination = "pier" if dir > 0 else "shop"
 	g.flow.density = 2
 	for node in g.traffic:
@@ -80,14 +81,16 @@ func compare():
 	check(count == 4000 and worst < 0.0001 and minimum > 15, "production pass mismatch")
 
 
-func assisted(dir: int, wet: float):
-	start(dir, 32, wet)
-	var lead := actor(0, dir, 95, 16)
+# At the pace that the road is posted for, and at one that the player asks for.
+func assisted(dir: int, wet: float, mph := 85.0, slow := 16.0):
+	start(dir, mph * 0.3765, wet)
+	g.cruise_mph = mph
+	var lead := actor(0, dir, 95, slow)
 	g.pilot()
 	var signals := []
 	var inside := false
 	var minimum := INF
-	for i in 1200:
+	for i in 1200 if mph > 60 else 2400:
 		var pos := g.car.position
 		g.step(DT)
 		var driver: Dictionary = g.flow.driver
@@ -110,15 +113,16 @@ func assisted(dir: int, wet: float):
 	print("Assist dir ", dir, " wet ", wet, " · minimum shared lane gap ", minimum)
 
 
-func change_destination(dir: int, wet: float):
+func change_destination(dir: int, wet: float, mph := 85.0):
 	# The main lane is occupied. A U-turn from the inner lane hits the rail.
-	start(dir, 32, wet, true)
+	start(dir, mph * 0.3765, wet, true)
+	g.cruise_mph = mph
 	g.destination = "shop" if dir > 0 else "pier"
 	var stop: Dictionary = route.destinations[g.destination]
 	actor(0, dir, 6, 20)
 	g.pilot()
 	var began := false
-	for i in 3000:
+	for i in 3000 if mph > 60 else 6000:
 		g.step(DT)
 		if not began and g.turn_side:
 			var x := (g.car.position * g.road.frame(g.station)).x * dir
@@ -127,7 +131,7 @@ func change_destination(dir: int, wet: float):
 		check(g.speed > 0 or not g.assist, "hit adjacent traffic")
 		if not g.assist:
 			break
-	check(began and not g.assist and absf(g.station - stop.s) < 0.65, "U-turn from passing lane")
+	check(began and not g.assist and absf(g.station - stop.s) < 0.65, "U-turn from passing lane at %.0f mph, %.1f m off" % [mph, g.station - stop.s])
 
 
 func gaps(dir: int):
@@ -306,7 +310,9 @@ func test():
 	for dir in [1, -1]:
 		for wet in [0, 1]:
 			assisted(dir, wet)
+			assisted(dir, wet, 45.0, 11.0)
 			change_destination(dir, wet)
+			change_destination(dir, wet, 45.0)
 		gaps(dir)
 		density_and_yields(dir)
 	departures()

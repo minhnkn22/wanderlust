@@ -90,8 +90,9 @@ func _poles():
 		check(road.blocked(pole, 0.245, s), "one walks through the pole at %.0f" % s)
 		check(not road.blocked(at(s + 1.0, 15.19), 0.245, s) and not road.blocked(at(s, 14.4), 0.245, s), "but past it at %.0f" % s)
 	# Somebody whose trip was saved where there is a lamp now walks out of it, and does not get further in.
-	var lamp := at(15192.0, 14.8)
-	check(road.blocked(lamp, 0.245, 15192.0) and road.blocked(at(15192.0, 14.6), 0.245, 15192.0, false, at(15192.0, 14.5)), "the lamp holds")
+	var post: Dictionary = g.route.posts.filter(func(p): return p.offset > 13.0)[0]
+	var lamp := at(post.station, post.offset)
+	check(road.blocked(lamp, 0.245, post.station) and road.blocked(at(post.station, post.offset - 0.2), 0.245, post.station, false, at(post.station, post.offset - 0.3)), "the lamp holds")
 	for u in [14.55, 15.05]: check(not road.blocked(at(15192.0, u), 0.245, 15192.0, false, at(15192.0, (u + 14.8) * 0.5)), "who stands in a lamp gets out of it, %.2f" % u)
 
 
@@ -216,6 +217,10 @@ func _afoot(gates: Array):
 		if [-0.8, 0.0, 0.8].any(func(aside):
 			var p := at(s + aside, 15.45)
 			return not yards.walks(p.x, p.z)) or road.blocked(inside, 0.245, s): continue
+		# But for a mast of the lights or a lamp, past which there is room.
+		if g.route.posts.any(func(p): return p.offset > 14.0 and absf(p.station - s) < 0.6):
+			check(not road.blocked(at(s, 13.4), 0.245, s), "no way past the mast at %d" % s)
+			continue
 		over += 1
 		for step in 14: check(not road.blocked(at(s, 14.4 + step * 0.1), 0.245, s) or road._walled(at(s, 14.4 + step * 0.1), 0.245), "something holds a walker at the back of the pavement, %d, %.1f out" % [s, 14.4 + step * 0.1])
 	check(over > 300, "%d places to step over" % over)

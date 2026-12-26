@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import assert from 'node:assert/strict'
 import { ShapeUtils, Vector2 } from 'three'
 import { along } from '../src/drivePath.js'
+import { fixtures, toys } from './signals.mjs'
 
 export const plan = JSON.parse(readFileSync(new URL('./regions/malibu_highway/road.json', import.meta.url)))
 export const markings = JSON.parse(readFileSync(new URL('./regions/malibu_highway/markings.json', import.meta.url)))
@@ -194,7 +195,7 @@ export function widen(data, route) {
     const dx = x - pier.origin[0], dz = z - pier.origin[2], c = Math.cos(pier.yaw), s = Math.sin(pier.yaw)
     return dx * s + dz * c > -7.5 && Math.abs(dx * c - dz * s) < 19.2
   }
-  const count = { moved: 0, rails: 0, covered: 0, stripes: 0, ground: 0, trodden: 0, plain: 0, crossing: 0 }
+  const count = { moved: 0, rails: 0, covered: 0, stripes: 0, ground: 0, trodden: 0, plain: 0, crossing: 0, poles: 0, lamps: 0, pools: 0, light: 0 }
   const stands = parked().map((car) => place(...car.at))
   for (const file of readdirSync(data).filter((name) => /^(r\d+|-?\d+_-?\d+)\.glb\.bin$/.test(name))) {
     const glb = open(join(data, file))
@@ -249,7 +250,7 @@ export function widen(data, route) {
               high[k] = Math.max(high[k], at[3 * i + k])
             }
           const middle = [0, 1, 2].map((k) => (low[k] + high[k]) / 2)
-          const piece = { points, low, high, middle, picture: world.specs[group.name].map, ...place(middle[0], middle[2]) }
+          const piece = { points, low, high, middle, picture: world.specs[group.name].map, glows: world.specs[group.name].additive, ...place(middle[0], middle[2]) }
           if (piece.picture === PALM.trunk && high[1] - low[1] > 2.3) piece.top = crest(at, points)
           // What is long follows the bends, and the middle of its box may lie beside it.
           if (Math.hypot(high[0] - low[0], high[2] - low[2]) > 10) {
@@ -269,7 +270,9 @@ export function widen(data, route) {
     // A trunk, a mast, a post: whatever hangs in the air near one goes with it.
     const posts = pieces.filter((p) => !station(p) && p.low[1] < 1 && p.high[1] - p.low[1] > 2.3 && p.high[0] - p.low[0] < 1.3 && p.high[2] - p.low[2] < 1.3 && Math.abs(p.u) > 5 && Math.abs(p.u) < plan.deep && !built(p.middle[0], p.middle[2], 0.4))
     const palms = pieces.filter((p) => p.top)
+    count.poles += toys(pieces, route.posts[0].station, count)
     for (const piece of pieces) {
+      if (piece.gone) continue
       const [x, , z] = piece.middle
       // The browser's crossing is made of slabs, not of paint. The real one is painted with the rest.
       if (Math.abs(piece.s - route.posts[0].station) < 1 && Math.abs(piece.u) < OLD.kerb && piece.low[1] > 0 && piece.high[1] < 0.08 && Math.abs(Math.hypot(piece.high[0] - piece.low[0], piece.high[2] - piece.low[2]) - 3.8) < 0.6) {
@@ -369,6 +372,7 @@ export function widen(data, route) {
   writeFileSync(file, JSON.stringify(world))
   console.log('Highway', plan.kerb * 2, 'm wide', JSON.stringify(count))
   assert.equal(count.crossing, 15, 'The crossing at the pier has other stripes')
+  assert(count.poles === 84 && count.lamps > 5 * count.poles && count.pools === 84 && count.light === 14, 'The browser has other lamps')
   assert(count.rails > 400 && count.ground > 20 && count.moved > 5000, 'The baked roadside changed')
 }
 
@@ -546,7 +550,11 @@ export function parked() {
 
 if (process.argv[1]?.endsWith('highway.mjs')) {
   const data = process.argv[2]
-  widen(data, JSON.parse(readFileSync(join(data, 'route.json'))))
+  const route = JSON.parse(readFileSync(join(data, 'route.json')))
+  widen(data, route)
+  const { posts, ...lights } = fixtures(plan.kerb)
+  writeFileSync(join(data, 'lights.json'), JSON.stringify(lights))
+  writeFileSync(join(data, 'route.json'), JSON.stringify({ ...route, posts }))
   const rows = parked()
   writeFileSync(join(data, 'highway.json'), JSON.stringify({ kerb: plan.kerb, parked: rows, crossings: markings.ladders.map(({ from, to }) => [from, to].map(([s, u]) => [+(markings.first + s).toFixed(1), u])) }))
   console.log(rows.length, 'cars parked', JSON.stringify(rows.reduce((n, { car }) => ({ ...n, [car]: (n[car] ?? 0) + 1 }), {})))

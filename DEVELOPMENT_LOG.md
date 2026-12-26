@@ -1,4 +1,16 @@
 # Wanderlust development log
+## Lights, lamps and people who cross in Malibu · 27 December 2026
+
+Branch feat/signals, the engine's half has the same name. Three painted crossings that nobody used, toy lamps and a hanging light that did nothing are gone. [Twelve real masts, 92 lamps, lights that change and people who cross](docs/godot-signals.md) are there.
+
+- **A shadow is a drawing.** From straight above a mast is a dot, but its shadow shows arms, lamp and height, and its direction the hour. With Caltrans' own plans that gives sizes to the centimetre.
+- **The car drove 85 mph by itself where 45 are painted on the road.** It drives 45 now. So do trips saved with 85, which was never anybody's choice as far as one can tell.
+- **It crept through its first red light:** what frees a stuck car took waiting for being stuck.
+- **A light treated like a standing car made drivers crawl up to it.** They brake evenly towards the line now, half a second early.
+- **Two lamps stood oddly close at 16,605 m.** The photograph had one there. The list was wrong.
+- **People slid** until their steps were taken with the way that they go. The foot on the ground now stays within a few centimetres.
+- **Reused:** Hanoi's `roadside/lamps.gd` from its draft, byte for byte, and six visitors of the lookout.
+- **Skipped:** street names on the arms, side streets that ask for green, turning phases.
 ## The real surface of Malibu's highway · 26 December 2026
 
 Branch feat/real-road, the engine's half is Atum World's feat/worn-road. One scan of asphalt with one crack in it lay on four kilometres of road. Now [the road has its own patches, dark lanes and words](docs/godot-road-surface.md).
