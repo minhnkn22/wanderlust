@@ -50,7 +50,7 @@ Whole frames are at most 1.1 ms longer than in the game before, of 18 to 24 ms, 
 
 - Kinds are guesses, as said. Red flowers of bougainvillea come out as a reddish bush.
 - The boxes of trunks are as thick as a rule says, and the drawn trunks a little thinner or thicker.
-- Bushes and hedges below 3.2 m are not the real ones yet.
+- Bushes below 3.2 m are not the real ones yet. [Hedges and front walls](godot-hedges.md) by the beach are.
 - No dead or burned trees, and no fruit, blossoms or litter.
 
 ## A hill that flashed

@@ -11,7 +11,7 @@ bodies of the real ones.
 | --- | --- |
 | Where a house stands, its outline | Los Angeles County's building outlines |
 | Heights, roofs, the low part before a high one, houses newer than the map, houses that are gone | the USGS laser survey of 2023, public domain |
-| Walls, gates and hedges between the houses | the same survey |
+| Walls and [hedges](godot-hedges.md) before and between the houses | the same survey, and an infrared photograph |
 | The colour of 101 roofs | NOAA's aerial photograph of 2010, the one of the [road](godot-highway.md) |
 | **What is a garage, how many storeys a height holds, windows, doors, balconies, finishes and the colours of walls** | **invented**, in the manner of the place. No house looks like the one at its address, and none is meant to |
 

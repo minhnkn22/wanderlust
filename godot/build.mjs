@@ -268,6 +268,7 @@ const notices = [
   'godot/bystanders/chairs/CREDITS.md',
   ...[...fixtures, 'boulders', 'sand', 'beach_plants', 'walls'].map((kind) => `godot/fixtures/${kind}/CREDITS.md`),
   'godot/regions/malibu_trees/plants/CREDITS.md',
+  'godot/regions/malibu_hedges/plants/CREDITS.md',
   'godot/regions/malibu_shops/CREDITS.md',
   ...['abril-fatface', 'bebas-neue', 'josefin-sans', 'lobster', 'pacifico', 'righteous'].map((font) => `godot/regions/malibu_shops/fonts/${font}.OFL.txt`),
   'godot/malibu/addons/anka_world/LICENSE',

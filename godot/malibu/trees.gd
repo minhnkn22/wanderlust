@@ -4,6 +4,7 @@ extends Node3D
 const Thicket := preload("res://addons/anka_world/planting/thicket.gd")
 const Growth := preload("res://addons/anka_world/planting/growth.gd")
 const Heights := preload("res://addons/anka_world/landscape/heights.gd")
+const Hedges := preload("res://addons/anka_world/planting/hedges.gd")
 const DATA := "res://data/trees"
 # Metres to which a tree is drawn leaf by leaf, with a tenth of that, and as a picture. Shade as far as the second.
 const LOOK := {"near": 26.0, "mid": 100.0, "far": 900.0, "band": 7.0, "tile": 64.0, "breeze": 0.08, "shade": 60.0, "scene_fog": true}
@@ -13,6 +14,9 @@ const CROWN := 0.35
 
 var thicket: Thicket
 var growth := Growth.new()
+# The clipped ones along the pavement: how long, broad and high each is was measured with the houses. High ones are figs, low ones pittosporum, which is a guess.
+const FIG := 2.0
+var hedges: Hedges
 var _lit := Vector3.INF
 
 
@@ -25,7 +29,23 @@ func setup(landscape, economy := false) -> bool:
 	if not thicket.open(DATA + "/plants", LOOK.merged(ECONOMY, true) if economy else LOOK): return false
 	thicket.take(growth, "trees", growth.tall)
 	if landscape: _shade(landscape)
+	_clip(economy)
 	return true
+
+
+func _clip(economy: bool) -> void:
+	var said = JSON.parse_string(FileAccess.get_file_as_string("res://data/fronts/houses.json"))
+	if not said is Dictionary or not said.has("hedges"): return
+	hedges = Hedges.new()
+	add_child(hedges)
+	if not hedges.open(DATA + "/hedges", {"near": 22.0, "shade": 40.0, "far": 600.0} if economy else {"far": 900.0}): return
+	for one in said.hedges:
+		var line := PackedVector3Array()
+		for p in one.line: line.append(Vector3(p[0], 0.0, p[1]))
+		var high := PackedFloat32Array(one.high)
+		var tall := high.duplicate()
+		tall.sort()
+		hedges.plant("fig_hedge" if tall[tall.size() / 2] > FIG else "box_hedge", line, PackedFloat32Array(one.wide), high, Color(one.tone[0], one.tone[1], one.tone[2]))
 
 
 # What stands in the sky of the ground below, a square of it at a time.
@@ -53,10 +73,12 @@ func _breadth(kind: int, tall: float) -> float:
 func sync(eye: Vector3, rig, cut := false) -> void:
 	if cut: thicket.fill(eye)
 	else: thicket.follow(eye)
+	if hedges: hedges.update(eye)
 	var day: Vector3 = (rig.sky_light() + rig.sun_light() * 0.3).snappedf(0.002)
 	if day != _lit:
 		_lit = day
 		thicket.light(day)
+		if hedges: hedges.light(day)
 
 
-func counts() -> Dictionary: return thicket.counts().merged({"surveyed": growth.count})
+func counts() -> Dictionary: return thicket.counts().merged({"surveyed": growth.count, "hedges": hedges.counts() if hedges else {}})

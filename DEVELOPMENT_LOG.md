@@ -1,4 +1,17 @@
 # Wanderlust development log
+## Malibu's hedges and front walls · 27 December 2026
+
+Branch feat/hedges, the engine's half is Atum World #85. The solid green boards before the beach houses are gone. [Real hedges and walls](docs/godot-hedges.md), measured every half metre, stand there now.
+
+- **98 of 158 pieces were called hedges, and many were the rim of a tree.** The old reader collected cells and joined them. The new one follows the street and asks what stands beside it.
+- **A clipped hedge looks like a roof to a laser.** Only the infrared photograph tells them apart.
+- **Laid over the photograph of January 2025, a hundred metres to a row,** seven pictures showed every mistake that no count had shown.
+- **An invented garage opened onto a real hedge.** The game's new test found it. Houses get none there now, for any game that uses the engine.
+- **Two of my test's complaints were wrong:** a hedge hangs over the slope of one kerb in reality too, and the car park's box is larger than its ground.
+- **Reused:** the trees' leaves shader and grower, their reading of green, the kerbs' list of ways in.
+- **Skipped:** holes and brown spots in long hedges, the hill side. No second pair of eyes has looked at this batch: the owner asked to pause before Astra's review.
+
+**Paused here at the owner's wish.** The sweep every 90 minutes is switched off.
 ## Malibu's kerbs · 27 December 2026
 
 Branch feat/kerbs. The engine's half is Atum World #84, merged as 1c85541d and pinned here. Sandy slabs with invented red bits lay beside the highway. [Real kerbs](docs/godot-kerbs.md) are there now, with gutters, ramps, worn paint and yellow bumps.

@@ -1,0 +1,58 @@
+{
+ "version": 1,
+ "far": {
+  "cell": 256,
+  "across": 2,
+  "down": 1
+ },
+ "plants": {
+  "fig_hedge": {
+   "variants": [
+    {
+     "mesh": "fig_hedge_0.glb.bin",
+     "far": -1,
+     "side": 2.496,
+     "height": 2.4,
+     "reach": 0.7,
+     "triangles": [
+      250,
+      10
+     ]
+    }
+   ],
+   "leaf": "fig_hedge.leaf.bin",
+   "bark": null,
+   "bark_tone": [
+    0.42,
+    0.38,
+    0.32
+   ],
+   "form": "hedge",
+   "twig": 0.34
+  },
+  "box_hedge": {
+   "variants": [
+    {
+     "mesh": "box_hedge_0.glb.bin",
+     "far": -1,
+     "side": 1.248,
+     "height": 1.2,
+     "reach": 0.5,
+     "triangles": [
+      250,
+      10
+     ]
+    }
+   ],
+   "leaf": "box_hedge.leaf.bin",
+   "bark": null,
+   "bark_tone": [
+    0.42,
+    0.38,
+    0.32
+   ],
+   "form": "hedge",
+   "twig": 0.27
+  }
+ }
+}

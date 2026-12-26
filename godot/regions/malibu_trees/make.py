@@ -66,6 +66,7 @@ def main(work, atum, data):
     houses = [one["ring"] for side in ("malibu_fronts", "malibu_hillside") for one in json.loads((REGIONS / side / "outlines.json").read_text())]
     ways.drawn(work / "map", work / "ground.npz", houses, [("primary", line)])
     plan = {**survey["growth"], "high": str(work / "high.npz"), "colour": str(work / "seen.png"), "map": str(work / "map")}
+    plan["hedges"] = str(REGIONS / "malibu_fronts/houses.json")
     sheet, packed, trees, _, _ = growth.growth(plan)
     sheet["file"] = "trees.bin"
     (HERE / "trees.bin").write_bytes(zlib.compress(packed, 9))
