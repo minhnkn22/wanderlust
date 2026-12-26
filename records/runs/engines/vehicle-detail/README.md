@@ -36,3 +36,20 @@ The Model Y is Atum World's own work. The other cars use these [CC BY 4.0](https
 - ["VW Van" by jesseroberts](https://sketchfab.com/3d-models/vw-van-718f8f0185bb4ce1b34242796b19418c)
 - ["Volvo S90 Recharge (Free)" by lazercar](https://sketchfab.com/3d-models/volvo-s90-recharge-free-9462b07c10244fd4a28d86846dc9e3a9)
 - ["Jeep Wrangler 3D Model" by Suyogmodak](https://sketchfab.com/3d-models/jeep-wrangler-3d-model-531f120594d946be8cd9d87b5095f856)
+
+## Wheel finishes at walking distance
+
+The matched cameras in [Atum World d0dbdf2](https://github.com/anka-ventures-labs/atum-world/tree/d0dbdf220f22be71f4ab5d768e8b2167b718548e/recipes/cars/model_y)
+use the Model Y’s existing photographic measurements. Both columns show renders with the same light,
+paint, camera and exposure on Godot 4.7.2 Compatibility at 960 × 768. Photo references, credits,
+sampling code and the Mac timing command are in the linked recipe. These are engine renders for
+the same sheet and materials pinned in both places.
+
+| View | ea00cb9 | d0dbdf2 |
+| --- | --- | --- |
+| Front | ![Front before](model-y-103-before.png) | ![Front after](model-y-103-after.png) |
+| Rear | ![Rear before](model-y-104-before.png) | ![Rear after](model-y-104-after.png) |
+
+Front and rear tyre bands went from 26 and 24 to 68 and 66 on an 8-bit brightness scale.
+The photographs measured 76 and 69. The spoke bands still read darker. Exposure and the reflected
+surroundings differ from the photographs.

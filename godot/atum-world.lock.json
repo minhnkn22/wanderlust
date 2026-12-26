@@ -1,7 +1,7 @@
 {
   "version": 1,
   "repository": "https://github.com/anka-ventures-labs/atum-world",
-  "commit": "ea00cb9ab76209689ade460d715bc5963946662e",
+  "commit": "d0dbdf220f22be71f4ab5d768e8b2167b718548e",
   "files": {
     "LICENSE": "693b30ae48cc496bb0aad257c682c837f78240f8cc145eae2d40f2b8d759d7a2",
     "README.md": "2cc0127df1f16b3de1cf133d59b053c6fd6c028d9e993d7a7483697245c2050e",
@@ -40,13 +40,13 @@
     "display/panel.gd": "7eb84e4a3c063f1f8c53745971af39b4729e56c16a5d3bceb88a8529069e8d33",
     "dressing/README.md": "1faa988977833ebc620bd8516cee7fa04b903bc91fd65f72c80728060250121e",
     "dressing/bent.gdshaderinc": "865d737eeba67cf25c80b0a4f0843784f0c735f13b849a3f17525088e03bb391",
-    "dressing/bodywork.gd": "57268fb115f7ca1d248506fee4c48c62c210727c24c24ba17645732c9ef96007",
+    "dressing/bodywork.gd": "72ecad9737bb46466b00213dde1fadee783847807d9b71b7a71bda7fc6d7fcd4",
     "dressing/broken.gdshaderinc": "de6e5aa8e54ff2e65ff90a0d9044de9fb85bc39d1e3eaf435dc38a087a8fa585",
     "dressing/glazing.gdshader": "e2e6bcff7b8f055870840df9b8d11690875813392b1253139626ed307262676d",
     "dressing/lamp.gdshader": "04f82609faa3425c4d7a6b335904bb8582bd59de09998b592ace69f7aa9d0289",
     "dressing/paint.gdshader": "631ec130c3f4790139148e05d1ccfbc04a43a8e55d6a0d5d1ac81d18c95232fd",
     "dressing/print.gdshader": "9913b3772a7de4da3ba1c2a73619b1f7f8342076f9ecdb23361c8e112706cdd9",
-    "dressing/trim.gdshader": "0e926f16e93025b99be7a5f41bc79ccca68410ce628812e8aad02c7b3f90b4a6",
+    "dressing/trim.gdshader": "ea4bafe31587a33768374c7beeb10f66be11aaead1bb0dc1e2f47a1401465960",
     "dressing/upholstery.gdshader": "21eaa2b74600a67fba23b8151078b8dc9c810c185080d8613fe915445e1c51f6",
     "dressing/wet.gdshaderinc": "27331be3be5f58753cce72a8dcba92480b98278f676dac27e6709c0b9e8ec555",
     "environment/README.md": "0f28ff036ce1e5b31094ff2ed8a090171656dcb464bcad17af09f8abb5c12026",
@@ -234,7 +234,7 @@
     "vegetation/shelf.gd": "ed2f2c705849cc74401276b62548898ec16902c87d6869b3ef990502d4d465f1",
     "vegetation/stand.gd": "ee1d0303e8040071231bf09567fe4313de30ceb9bac6c2f4a61c2ccbafa2623f",
     "vegetation/vegetation.gdshaderinc": "6d05a26119d9e2494c43b0e65a77b2472614abfa302b7c7309a7b31dc5c30b87",
-    "vehicles/README.md": "e3a070fb4fe7e3dfb7a5875846eb214cf98fdc60119661d8c86601d259ccdee9",
+    "vehicles/README.md": "1f2d9cb713d01a91bf378a0a690b8a3593ab33f6e23962ff87e0583e7e87f8bb",
     "vehicles/bodywork.gd": "c65103a82f57961617d5d485fb02c84c5b1346a6019dcf02322ae93bd104a94b",
     "vehicles/cabin.gd": "8d936c964b5554721a4be91d8df344fcc377e409e31bac9d181d753bf1450394",
     "vehicles/car.gd": "3a4be6dfac3bcfab6dd648e661a62c3d4427c8f4c6f13a7f81e72e2a7d084c78",
@@ -243,7 +243,7 @@
     "vehicles/crumbs.gd": "4057fc815a8c6c69f25a72ba6ed64a3f6dbefb92ef6027c7b306dee6d1b5fd50",
     "vehicles/crumbs.gdshader": "130f136c39c951fd49498ad06c13cc82e1314a362732d9948ef732092bef1cde",
     "vehicles/distant.gd": "ede50a38e078d7afd71bff77545b0423f617352d58231b8af720f559724f3c53",
-    "vehicles/distant.gdshader": "48cd235cc020d88b119e2cab6e15593755a09fd9d89bddf803bd1232ec6eb070",
+    "vehicles/distant.gdshader": "6740b290c49596a1582c89f37aacd2d664013a7672acc1d55b68d87ff358f1e9",
     "vehicles/distant_plate.gdshader": "90f7b757af6d849624a122776de3f81f403d955be0d57320b6f916b8d428df81",
     "vehicles/drive.gd": "1c24c74fa7a7dbe768099e24890d9d3e58880253dbc8dbd0b6d38c2ae8a61797",
     "vehicles/glass_rain.gd": "b18888a3f699a8379f247d33a46a1e7215ee10ed6b31377ad14dc481a787d87e",
@@ -376,7 +376,7 @@
       "scans/linen.scan.bin": "13e0222b1dfbf23dc42371952c89eb44d2002edd0c195dca81642469a927550d",
       "scans/melange.scan.bin": "178d8ea0094fb95d7c52ddf9c71454b9d6a1e8310a877c7cb5c19ceb2dcefd64",
       "scans/suede.scan.bin": "8863735768f1d6d2af4e1377ea5a27ce6c919416d80a1428a9cf40a5cebdd242",
-      "sheet.json": "7bf5ba767b30e13b9e1a5e1a328b28b801a460fbdbde3056eb3701b6787f36d9"
+      "sheet.json": "a55e2a1e9ab42b62a8608d4912727cc05dc59ea29d2e88ded98ee8e2f19b7e02"
     },
     "assets/cars/defender_110": {
       "CREDITS.md": "aae0efde3e783d380725a43d495955cbdc1e9f258306b3ea35dc48be42cc71ff",
