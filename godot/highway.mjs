@@ -7,6 +7,7 @@ import assert from 'node:assert/strict'
 import { ShapeUtils, Vector2 } from 'three'
 import { along } from '../src/drivePath.js'
 import { fixtures, toys } from './signals.mjs'
+import { GUTTER, STEP, forbidden, kerbed, lay } from './kerbs.mjs'
 
 export const plan = JSON.parse(readFileSync(new URL('./regions/malibu_highway/road.json', import.meta.url)))
 export const markings = JSON.parse(readFileSync(new URL('./regions/malibu_highway/markings.json', import.meta.url)))
@@ -139,6 +140,9 @@ export function middle(from, to) {
   return { samples, start: from }
 }
 
+// The picture of its pavement and kerbs.
+const SLAB = 'map41.png'
+
 // The browser's palms are two things each, by the picture they wear: a trunk, which may lean, and a crown.
 export const PALM = { trunk: 'map4.png', crown: 'map5.png' }
 
@@ -195,8 +199,7 @@ export function widen(data, route) {
     const dx = x - pier.origin[0], dz = z - pier.origin[2], c = Math.cos(pier.yaw), s = Math.sin(pier.yaw)
     return dx * s + dz * c > -7.5 && Math.abs(dx * c - dz * s) < 19.2
   }
-  const count = { moved: 0, rails: 0, covered: 0, stripes: 0, ground: 0, trodden: 0, plain: 0, crossing: 0, poles: 0, lamps: 0, pools: 0, light: 0 }
-  const stands = parked().map((car) => place(...car.at))
+  const count = { moved: 0, rails: 0, covered: 0, stripes: 0, ground: 0, trodden: 0, slabs: 0, drains: 0, crossing: 0, poles: 0, lamps: 0, pools: 0, light: 0 }
   for (const file of readdirSync(data).filter((name) => /^(r\d+|-?\d+_-?\d+)\.glb\.bin$/.test(name))) {
     const glb = open(join(data, file))
     const groups = []
@@ -250,7 +253,7 @@ export function widen(data, route) {
               high[k] = Math.max(high[k], at[3 * i + k])
             }
           const middle = [0, 1, 2].map((k) => (low[k] + high[k]) / 2)
-          const piece = { points, low, high, middle, picture: world.specs[group.name].map, glows: world.specs[group.name].additive, ...place(middle[0], middle[2]) }
+          const piece = { points, low, high, middle, name: group.name, picture: world.specs[group.name].map, glows: world.specs[group.name].additive, ...place(middle[0], middle[2]) }
           if (piece.picture === PALM.trunk && high[1] - low[1] > 2.3) piece.top = crest(at, points)
           // What is long follows the bends, and the middle of its box may lie beside it.
           if (Math.hypot(high[0] - low[0], high[2] - low[2]) > 10) {
@@ -279,6 +282,14 @@ export function widen(data, route) {
         piece.gone = true
         piece.more = 0
         count.crossing++
+        continue
+      }
+      // The kerb and the pavement are laid anew by kerbs.mjs, with the drains that the browser put into them.
+      const flat = piece.high[1] < 0.13 && kerbed(piece.s, piece.u) && Math.hypot(piece.high[0] - piece.low[0], piece.high[2] - piece.low[2]) < 4.6
+      if (flat && Math.abs(piece.u) > OLD.kerb - 0.4 && Math.abs(piece.u) < OLD.walk && (piece.picture === SLAB || world.specs[piece.name].kind === 'wall')) {
+        piece.gone = true
+        piece.more = 0
+        count[piece.picture === SLAB ? 'slabs' : 'drains']++
         continue
       }
       if (station(piece)) {
@@ -323,7 +334,8 @@ export function widen(data, route) {
         const lay = glb.read(primitive.attributes.TEXCOORD_0)
         for (let i = 0; i < at.length; i += 3) {
           const { s, u, yaw } = place(at[i], at[i + 2])
-          const more = Math.sign(u) * (plan.kerb + 0.1) - u
+          // As far as the gutter, where there is one from the slab before to the slab behind.
+          const more = Math.sign(u) * (kerbed(s, u, 0.5 - STEP) ? plan.kerb - GUTTER : plan.kerb + 0.1) - u
           at[i] += Math.cos(yaw) * more
           at[i + 2] -= Math.sin(yaw) * more
           lay[(i / 3) * 2] = s - markings.first
@@ -331,18 +343,7 @@ export function widen(data, route) {
         }
         glb.write(primitive.attributes.TEXCOORD_0, lay)
       }
-      const colour = primitive.attributes.COLOR_0 === undefined ? null : glb.read(primitive.attributes.COLOR_0)
-      if (colour) assert(colour.length === at.length, 'Colours of three parts')
-      let plain = 0
-      for (const { points, more, yaw, gone, u, s, low, high, bent } of pieces) {
-        // A red kerb where the photograph has a car: nobody may stop at one, so it was not red.
-        if (colour && Math.abs(Math.abs(u) - OLD.kerb) < 0.5 && high[1] < 0.3 && points.every((i) => colour[3 * i] > 3 * colour[3 * i + 1])) {
-          const half = Math.hypot(high[0] - low[0], high[2] - low[2]) / 2 + 2.6
-          if (stands.some((car) => Math.abs(car.s - s) < half && Math.sign(car.u) === Math.sign(u))) {
-            for (const i of points) KERB.forEach((v, k) => (colour[3 * i + k] = v))
-            plain++
-          }
-        }
+      for (const { points, more, yaw, gone, u, low, high, bent } of pieces) {
         // The browser's guard rail. Cars park there, and people walk across to their doors.
         const rail = world.specs[name].vertex && !world.specs[name].map && u < -OLD.rail[0] && u > -OLD.rail[1] && low[1] > -0.4 && high[1] < 1.2 && high[1] > 0.45
         if (gone || rail) {
@@ -359,8 +360,6 @@ export function widen(data, route) {
         })
       }
       glb.write(primitive.attributes.POSITION, at)
-      if (plain) glb.write(primitive.attributes.COLOR_0, colour)
-      count.plain += plain
     }
     glb.save(join(data, file))
   }
@@ -371,6 +370,7 @@ export function widen(data, route) {
   world.widened = true
   writeFileSync(file, JSON.stringify(world))
   console.log('Highway', plan.kerb * 2, 'm wide', JSON.stringify(count))
+  assert(count.slabs === 4901 && count.drains === 1224, 'The browser has another pavement')
   assert.equal(count.crossing, 15, 'The crossing at the pier has other stripes')
   assert(count.poles === 84 && count.lamps > 5 * count.poles && count.pools === 84 && count.light === 14, 'The browser has other lamps')
   assert(count.rails > 400 && count.ground > 20 && count.moved > 5000, 'The baked roadside changed')
@@ -382,8 +382,6 @@ const section = (file) => {
 }
 
 // Paint, a little over the road, older and newer by the stretch as the browser has it. Only what lies between two stations.
-// The browser's concrete kerb, 0xb2aa9d, in linear light.
-const KERB = [0.445, 0.402, 0.337]
 const YELLOW = [[0.913, 0.503, 0.034], [0.761, 0.418, 0.054]]
 const WHITE = [[0.863, 0.823, 0.701], [0.716, 0.687, 0.591]]
 export function paint(from, to) {
@@ -459,14 +457,21 @@ export function paint(from, to) {
       quad([p[0] - h, p[1]], [p[0] + h, p[1]], [q[0] + h, q[1]], [q[0] - h, q[1]], WHITE)
     }
   }
-  for (const row of markings.bars) bar(row.from, row.to, row.wide)
+  // The painters stopped where the asphalt does, at the gutter.
+  const kept = ([s, u], [t, v]) => {
+    const most = plan.kerb - GUTTER, edge = Math.abs(u) > most && kerbed(first + s, u) ? Math.sign(u) * most : u
+    return [s + ((t - s) * (edge - u)) / (v - u), edge]
+  }
+  for (const row of markings.bars) bar(kept(row.from, row.to), kept(row.to, row.from), row.wide)
   // 0.6 m broad, 0.9 m long, 0.3 m apart, and the point towards whoever has to stop.
   for (const { at: s, out: [a, b], way } of markings.teeth)
     for (let u = a + 0.3; u + 0.6 <= b + 1e-6; u += 0.9)
       if (first + s >= from && first + s < to) triangle([[first + s + way * 0.45, u], [first + s + way * 0.45, u + 0.6], [first + s - way * 0.45, u + 0.3]], WHITE, first + s)
-  for (const { from: a, to: b, wide, rung, every: gap } of markings.ladders) {
+  for (const { from: near, to: far, wide, rung, every: gap } of markings.ladders) {
+    const [a, b] = [kept(near, far), kept(far, near)]
     for (const side of [-1, 1]) bar([a[0] + (side * wide) / 2, a[1]], [b[0] + (side * wide) / 2, b[1]], 0.3)
-    for (let u = a[1] + gap / 2; u < b[1]; u += gap) {
+    for (let u = near[1] + gap / 2; u < b[1]; u += gap) {
+      if (u - rung / 2 < a[1] || u + rung / 2 > b[1]) continue
       const s = first + a[0] + ((b[0] - a[0]) * (u - a[1])) / (b[1] - a[1])
       quad([s - wide / 2, u - rung / 2], [s + wide / 2, u - rung / 2], [s + wide / 2, u + rung / 2], [s - wide / 2, u + rung / 2], WHITE)
     }
@@ -506,7 +511,7 @@ const LETTERS = JSON.parse(readFileSync(new URL('./malibu/addons/anka_world/stre
 const ARROW = [[0.62, 0], [0.62, 1.3], [0.46, 1.72], [0.12, 1.94], [-0.12, 1.97], [-0.12, 2.42], [-0.78, 1.77], [-0.12, 1.12], [-0.12, 1.56], [0.16, 1.5], [0.36, 1.3], [0.4, 1.0], [0.4, 0]]
 
 // Who parks there, on their own ground: not on a crossing, nor where the game's own stops need room.
-export function parked() {
+export function parked(place) {
   const region = new URL('./regions/malibu_highway/', import.meta.url)
   const rows = JSON.parse(readFileSync(new URL('parked.json', region)))
   const { cars } = JSON.parse(readFileSync(new URL('models.json', region)))
@@ -541,7 +546,8 @@ export function parked() {
       const at = markings.first + a + ((b - a) * ((side === 'sea' ? -1 : 1) * plan.parked - u)) / (v - u)
       return Math.abs(s - at) < (long + wide) / 2 + 1
     })
-  return stand.filter((one) => !crossed(one)).map(({ s, side, turn, colour, seed, car }) => {
+  const never = forbidden(place)
+  return stand.filter((one) => !crossed(one) && !never(one)).map(({ s, side, turn, colour, seed, car }) => {
     const u = (side === 'sea' ? -1 : 1) * plan.parked
     const { x, z, angle } = along(s)
     return { at: [+(x + 15000 + Math.cos(angle) * u).toFixed(2), +(z + 3000 - Math.sin(angle) * u).toFixed(2)], yaw: +(angle + (turn ? Math.PI : 0)).toFixed(4), car, paint: colour ?? '#8d9093', s: +s.toFixed(1), stall: seed }
@@ -555,7 +561,9 @@ if (process.argv[1]?.endsWith('highway.mjs')) {
   const { posts, ...lights } = fixtures(plan.kerb)
   writeFileSync(join(data, 'lights.json'), JSON.stringify(lights))
   writeFileSync(join(data, 'route.json'), JSON.stringify({ ...route, posts }))
-  const rows = parked()
+  const place = road(middle(14300, 19400))
+  writeFileSync(join(data, 'kerb.json'), JSON.stringify(lay(place)))
+  const rows = parked(place)
   writeFileSync(join(data, 'highway.json'), JSON.stringify({ kerb: plan.kerb, parked: rows, crossings: markings.ladders.map(({ from, to }) => [from, to].map(([s, u]) => [+(markings.first + s).toFixed(1), u])) }))
   console.log(rows.length, 'cars parked', JSON.stringify(rows.reduce((n, { car }) => ({ ...n, [car]: (n[car] ?? 0) + 1 }), {})))
 }

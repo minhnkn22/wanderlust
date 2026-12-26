@@ -39,6 +39,7 @@ try {
       p.endsWith('/yards.json') ||
       p.endsWith('/highway.json') ||
       p.endsWith('/lights.json') ||
+      p.endsWith('/kerb.json') ||
       p.endsWith('roadside_cafe.json') ||
       p.endsWith('world.json') ||
       /\/(?:body|cabin|vehicle)\.glb\.bin$/.test(p) ||
@@ -99,6 +100,7 @@ try {
     ['highway'],
     ['lights'],
     ['road_surface'],
+    ['kerbs'],
     ['older_trips'],
     ['beach_houses'],
     ['hillside'],

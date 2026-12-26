@@ -102,7 +102,7 @@ func drive(g, dt: float):
 		return
 	held = 0.0
 	g.car.transform = now.pose
-	g.car.position.y = g.road.car_y(g.car.position)
+	g.car.position.y = g.road.car_y(g.car.position, g.station)
 	g.station = g.road.project(g.car.position, g.station)
 	g.speed = now.speed
 	g.heading = g.car.rotation.y
@@ -306,7 +306,7 @@ func park(g):
 		var s: float = place[1]
 		var body: Transform3D = g.road.pose(s, place[2], dir)
 		if not g.road.body_clear(body, s) or Flow.taken(g, body) or not door_open(g, body): continue
-		body.origin.y = g.road.car_y(body.origin)
+		body.origin.y = g.road.car_y(body.origin, s)
 		g.car.transform = body
 		g.station = s
 		g.heading = g.car.rotation.y

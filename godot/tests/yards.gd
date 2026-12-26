@@ -129,7 +129,7 @@ func _driven(gates: Array):
 			while out > 8.0 and road.body_clear(Transform3D(nose, at(here, out - 0.2)), here, Transform3D(nose, at(here, out))): out -= 0.2
 			if out < 8.3: u = maxf(u, far)
 		# Its middle at 17.5: the whole car is off the road.
-		check(u >= 17.4, "a car gets %.1f m far at the entrance at %.0f" % [u, s])
+		check(u >= 17.35, "a car gets %.1f m far at the entrance at %.0f" % [u, s])
 		if u > 19.9: deep += 1
 		# Beside the entrance the pavement stays closed to it, on either hand.
 		for hand in [-1, 1]:

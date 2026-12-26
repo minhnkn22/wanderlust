@@ -1,0 +1,11 @@
+{
+ "about": "Where this game has a kerb and what it looks like. Stations of the road, multiples of six as its slabs are. The gaps are the forecourt, which is not there in reality, and the car park and the forecourt of the pier, which have kerbs of their own.",
+ "runs": {"right": [[15234, 15420], [15474, 18030]], "left": [[15474, 17514], [17718, 18030]]},
+ "lowered": {"right": [15234, 15420, 15474, 18030], "left": [15474, 17718, 18030]},
+ "gutter": 0.6096,
+ "style": {"like": "caltrans A2-6", "dip": 0.03, "walk": 2.42, "cross": -0.0127, "slab": 1.5},
+ "why": "dip: the standard has 5 cm, but this road and the cars along it are level right up to the kerb, and their tyres would hang in the air. cross: a pavement rises to its back by one or two in a hundred. The yards behind this one lie lower than the kerb's top.",
+ "garages": {"near": 6.0, "wide": 2.2},
+ "apart": 1.0,
+ "over": 1.2
+}

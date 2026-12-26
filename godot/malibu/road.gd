@@ -13,6 +13,7 @@ var beaches := []
 var footing := {}
 # From the kerb to what lies behind the pavement.
 const PAVEMENT := 2.75
+const RISE := 1.0 # half of the way on which a car's middle comes up a kerb
 const SOLE := 0.019 # shoe clearance above the surface it stands on
 const FOOTING_TOLERANCE := 0.02 # paint and plates thinner than this keep the rule
 var shelter := preload("res://addons/anka_world/weather/shelter.gd").new()
@@ -28,6 +29,9 @@ var kerbside: Parked
 var lot
 var yards
 var lots := []
+# Gutter, kerb and pavement, where the road has them. A game takes it into its tree and main.gd draws it.
+const Kerb := preload("res://addons/anka_world/streets/kerb.gd")
+var kerbs: Kerb
 var deck: Transform3D
 var shop_s: float
 var pier_s: float
@@ -42,6 +46,9 @@ func _init(route: Dictionary):
 	if FileAccess.file_exists("res://data/footing.json"):
 		footing = JSON.parse_string(FileAccess.get_file_as_string("res://data/footing.json"))
 		footing.samples = FileAccess.get_file_as_bytes("res://data/" + footing.file)
+	if FileAccess.file_exists("res://data/kerb.json"):
+		kerbs = Kerb.new()
+		kerbs.setup(JSON.parse_string(FileAccess.get_file_as_string("res://data/kerb.json")))
 	lot = _lot("res://lot.gd", data.kerb + 0.3)
 	yards = _lot("res://yards.gd", data.kerb + PAVEMENT)
 	if yards: yards.start = data.kerb - 0.6
@@ -94,7 +101,7 @@ func _lot(script: String, edge: float):
 # A game takes the car park into its tree. A road on its own has to clear it away itself.
 func _notification(what: int):
 	if what != NOTIFICATION_PREDELETE: return
-	for thing in lots + [kerbside]:
+	for thing in lots + [kerbside, kerbs]:
 		if is_instance_valid(thing) and thing.get_parent() == null: thing.free()
 
 
@@ -350,13 +357,18 @@ func floor_y(p: Vector3, hint: float) -> float:
 	if home.floor_at(p): return home.frame.origin.y
 	if on_deck(p):
 		return 0.019
+	var s := project(p, hint)
+	var x := (p * frame(s)).x
+	# Before the yards, whose ways in lie below the pavement that is drawn over them.
+	if kerbs and absf(x) > kerb - 0.7:
+		var stone := kerbs.height(p.x, p.z)
+		# The road ends over the first metres of a gutter.
+		if not is_nan(stone): return maxf(stone, footing_y(s, x) if stone < 0.0 and not is_nan(footing_y(s, x)) else stone) + SOLE
 	if lots:
 		var paved: float = lot_y(p)
 		if not is_nan(paved): return paved + SOLE
-	var s := project(p, hint)
 	if absf(s - shop_s) < 16 and (p * shop).x > 14.7:
 		return 0.066
-	var x := (p * frame(s)).x
 	# Stand on the slab, kerb or shoulder that is drawn. The browser rules
 	# below remain the answer wherever they agree with it, and wherever no
 	# footing was baked. Comparisons with NAN are false, so they fall through.
@@ -384,10 +396,32 @@ func lot_y(p: Vector3) -> float:
 	return paved * smoothstep(0.0101, 0.04, absf(paved))
 
 
-# Where a car's wheels stand: the road is flat, the car park beside it is not.
-func car_y(p: Vector3) -> float:
+# Where a car's wheels stand: the road is flat, the car park beside it is not. Over a kerb its two sides, or its axles, go up one after the other, and its middle with them all the while,
+# and likewise where a kerb ends. `hint` is a station near by, for who has one.
+func car_y(p: Vector3, hint := 0.0) -> float:
 	var paved := lot_y(p)
-	return 0.0 if is_nan(paved) else paved
+	if is_nan(paved): paved = 0.0
+	if not kerbs: return paved
+	var s := project(p, hint)
+	var x := (p * frame(s)).x
+	if absf(x) < kerb - RISE: return paved
+	var run := []
+	var inside := -RISE
+	for one in kerbs.plan.sides["left" if x < 0.0 else "right"].runs:
+		var deep := minf(s - one[0], one[1] - s)
+		if deep > inside:
+			inside = deep
+			run = one
+	if run.is_empty(): return paved
+	# The kerb's own stations, which are a hand's breadth off ours after three kilometres.
+	var over := kerbs.at(clampf(s, run[0] + 0.1, run[1] - 0.1), -signf(x) * maxf(absf(x), kerb + RISE + 0.4))
+	var top := kerbs.height(over.x, over.y)
+	if is_nan(top): return paved
+	if inside > -0.2 and inside < RISE:
+		# What lies beyond the end, for a car park may begin right there, or a hand's breadth further.
+		paved = lot_y(frame(run[0] - 0.2 if s - run[0] < run[1] - s else run[1] + 0.2) * Vector3(x, 0, 0))
+		if is_nan(paved): paved = 0.0
+	return lerpf(paved, maxf(top, 0.0) * smoothstep(kerb - RISE, kerb + RISE, absf(x)), smoothstep(-RISE, RISE, inside))
 
 
 # Circle versus the same body rectangle used by traffic. Use a signed

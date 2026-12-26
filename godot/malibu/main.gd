@@ -15,6 +15,9 @@ var cabin
 # The view is from the driver's seat.
 var in_cabin := false
 const ADAPTED := 2.0
+# The pavement against the lanes of the road, and the gutter against the pavement: medians of 2.3 km in the photograph of January 2025.
+const PAVEMENT := Color(1.86, 1.8, 1.66)
+const GUTTER := 0.61
 # The car's own working parts, all Atum World's. Where each one sits stands in the car's sheet.
 var windshield := preload("res://addons/anka_world/vehicles/glass_rain.gd").new()
 var vehicle_lights := preload("res://addons/anka_world/vehicles/lights.gd").new()
@@ -127,6 +130,7 @@ func _ready():
 	for ground in game.road.lots:
 		ground.reparent(self)
 		ground.setup(scenery, kinds, plates)
+	if game.road.kerbs: _lay_kerbs()
 	if game.lights.data:
 		signals = load("res://signals.gd").new()
 		add_child(signals)
@@ -149,6 +153,17 @@ func _ready():
 	else:
 		opening = 1.0 if get_tree().current_scene == self else 0.0
 		sync_world(.016,true)
+
+func _lay_kerbs():
+	var kerbs = game.road.kerbs
+	kerbs.finish = {"colour": lot.shaded(PAVEMENT), "tones": Vector3(GUTTER, 0.92, 1.0), "scan": {"grain": scenery.texture("brushed_concrete_diff.webp"), "metres": 1.6}, "strength": 0.6}
+	kerbs.draw()
+	kerbs.reparent(self)
+	if scenery.landscape == null: return
+	scenery.landscape.bind(kerbs.material)
+	for node in kerbs.get_children():
+		scenery.landscape.add_mesh(node.mesh, Transform3D(), scenery.landscape.GROUND)
+		if scenery.flora and scenery.flora.cover: scenery.flora.cover.add_blocker(node.mesh, Transform3D())
 
 func _unhandled_key_input(event):
 	if capture or not event.pressed or event.echo: return
@@ -203,6 +218,7 @@ func sync_world(dt,instant):
 	forecourt.sync(scenery.night, game.rain, lead.post)
 	boulders.weather(game.rain)
 	for ground in game.road.lots: ground.sync(eye, game.rain, scenery.night)
+	if game.road.kerbs: game.road.kerbs.weather(game.rain)
 	# From behind the wheel one sees no difference beyond a few metres.
 	var passing: bool = game.driving and absf(game.speed) > 3.0
 	kerbside.near = 9.0 if passing else 14.0

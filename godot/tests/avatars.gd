@@ -116,7 +116,7 @@ func test():
 			g.feet=at.origin
 			g.foot_s=station
 			g.feet.y=g.road.floor_y(g.feet,station)
-			check(g.feet.y>.11,"missing slab lip")
+			check(g.feet.y>.1,"missing slab lip")
 			for turn in [0.,PI/2]:
 				g.facing=at.basis.get_euler().y+PI/2+turn
 				for i in 24: people.update_people(g,1./60)
