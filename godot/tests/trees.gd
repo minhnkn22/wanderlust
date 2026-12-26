@@ -62,10 +62,16 @@ func _stand(g, rows: PackedFloat32Array, kinds: Array):
 		check(road.blocked(p, 0.244, s), "one walks through a %s at %.0f" % [kind, s])
 	check(trunks > 500, "only %d trunks beside the road" % trunks)
 	check(many.size() == 8 and many.fan_palm > 300 and many.date_palm > 150, "the kinds are %s" % many)
-	# Along the pavement, but for the posts that belong there.
+	# Along the pavement, but for the posts that belong there. A street lamp may stand at the back of it, if one gets past.
+	var lamps := 0
 	for s in range(int(road.data.start) + 5, int(road.data.end) - 5):
 		for u in [road.kerb + 0.9, road.kerb + 2.0]:
-			check(not road.blocked(road.pose(s, u).origin, 0.245, s, false, Vector3.INF, false), "the pavement is shut at %d, %.1f m from the middle" % [s, u])
+			var p: Vector3 = road.pose(s, u).origin
+			if u > road.kerb + 1.5 and road.walls.get(floori(p.x / 32), []).any(func(wall): return wall[1] < 0.2 and wall[2] < 0.2 and wall[0].origin.distance_to(p) < 0.6 and (wall[0].origin * road.frame(s)).x > road.kerb + 2.2):
+				lamps += 1
+				continue
+			check(not road.blocked(p, 0.245, s, false, Vector3.INF, false), "the pavement is shut at %d, %.1f m from the middle" % [s, u])
+	check(lamps < 60, "%d lamps in the way" % lamps)
 
 
 # Somebody saved where a trunk stands now, between the browser's trees.

@@ -77,6 +77,8 @@ func _places():
 			var p: Vector3 = road.pose(s, u).origin
 			for wall in road.walls.get(floori(p.x / 32), []):
 				var q: Vector3 = p * wall[0]
+				# A street lamp may stand at the back of it, if one gets past.
+				if u > road.kerb + 1.5 and wall[1] < 0.2 and wall[2] < 0.2 and (wall[0].origin * road.frame(s)).x > road.kerb + 2.2: continue
 				if absf(q.x) < wall[1] + 0.245 and absf(q.z) < wall[2] + 0.245: shut += 1
 	check(shut == 0, "the pavement is shut in %d places" % shut)
 	for k in 40:

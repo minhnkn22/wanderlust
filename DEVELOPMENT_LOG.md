@@ -1,4 +1,20 @@
 # Wanderlust development log
+## The yards before Malibu's shops · 26 December 2026
+
+Branch feat/shop-yards, the engine's half has the same name. Shops stood in bushes and behind the browser game's fences where the photograph has car parks. [31 yards with 33 entrances and 142 stalls](docs/godot-yards.md) now.
+
+- **Drawn roughly, fitted by a tool.** A few corners for each, over its house and into the hill. The tool cuts out what stands there, and laying the result over the photograph shows at once what is wrong.
+- **The cars at the kerb knew where the entrances are not.** A third of those guessed from above would have been parked over.
+- **Tar that was not there:** all the asphalt of the street was one mesh of 1.8 km, and how far away it is counts from its middle. In the first yards the hill lay bare under the painted stalls. The engine cuts such ground into squares now.
+- **Too light by eye:** the tar was as light as in the car park across the road, and the photograph says two thirds of that. Each yard has its own tone from it.
+- **Poles went, wires stayed.** What the browser put into the yards is taken out by what it is, and a pole that carries wires stays.
+- **A test that drives in** found five entrances with a tree or a parked car right behind them. The tool says so itself now.
+- **Skipped:** a lowered kerb, yards behind the houses, slopes, wheel stops and bins.
+
+Astra reviewed both halves and held them: eight findings, all right and all repaired. One could walk through the poles, which nobody had reached before. They are solid now where a yard begins behind them, street lamps included, and one passes in front of them on the pavement; two older tests had to learn that. On the inside of a sharp bend stalls lay on each other. An entrance could be paved through a tree or a house. One parked car stood with its nose in the low wall. A street whose yards are all built over crashed the tool. And asking for each car on the road whether something is in its way took three times as long as before; now it takes as long, 11.6 µs where it was 11.2.
+
+**Verified:** the five test parts of the engine; the whole native suite in its four parts, with `yards` new; the car park beside the pier and the beach row come out of the changed tools byte for byte as before; [pictures and costs](records/runs/engines/yards/README.md).
+
 ## Lit shops on Malibu's highway · 26 December 2026
 
 Branch feat/lit-shops, the engine's half has the same name. The shops on the hill side were walls with windows and nothing else, and by night a lit window left the pavement before it dark. [Names, shop windows and their light](docs/godot-hillside.md#shops).

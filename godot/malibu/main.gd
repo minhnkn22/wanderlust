@@ -123,8 +123,9 @@ func _ready():
 	var kinds: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/malibu_traffic.json")).cars
 	road_cars.dress(kinds.map(func(row): return {"folder": "res://data/cars/" + row.car, "paints": [row.pigment], "driver": "res://data/drivers/" + row.driver}.merged(plates)), on_the_road())
 	lot = game.road.lot
-	lot.reparent(self)
-	lot.setup(scenery, kinds, plates)
+	for ground in game.road.lots:
+		ground.reparent(self)
+		ground.setup(scenery, kinds, plates)
 	kerbside = game.road.kerbside
 	kerbside.reach = 520.0
 	kerbside.plain = 60.0
@@ -196,11 +197,14 @@ func sync_world(dt,instant):
 	lead.update_lead(game, scenery.bodywork.sheet, forecourt, dt, cut)
 	forecourt.sync(scenery.night, game.rain, lead.post)
 	boulders.weather(game.rain)
-	lot.sync(eye, game.rain, scenery.night)
+	for ground in game.road.lots: ground.sync(eye, game.rain, scenery.night)
 	# From behind the wheel one sees no difference beyond a few metres.
 	var passing: bool = game.driving and absf(game.speed) > 3.0
 	kerbside.near = 9.0 if passing else 14.0
 	kerbside.whole = 3 if passing else 6
+	if game.road.yards:
+		game.road.yards.standing.near = kerbside.near
+		game.road.yards.standing.whole = 1 if passing else 3
 	kerbside.sync(eye)
 	if beachgoers: beachgoers.sync(0.0 if cut else dt, game, cut)
 	pacific.sound.shelter = game.road.shelter.amount(eye)

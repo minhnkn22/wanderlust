@@ -76,7 +76,7 @@ less is about 1 ms here, so it is safe to say only that nothing got slower. Mesh
 
 ## Known gaps
 
-- No yard before any shop: the ground there is that of the hill, and bushes stand before some windows. The real ones have car parks.
+- [The yards before the shops](godot-yards.md) are flat and end where the game's hill begins.
 - What stands in the shops is coloured boxes on shelves, not goods. Atum World has no pictures of goods yet.
 - Light from windows has no shadow, so a wall or a hedge does not stop it.
 - One round house has a flat roof. Atum World knows pointed ones by now, and this house has not been made again with one.
