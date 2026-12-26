@@ -164,24 +164,43 @@ func _shops(row, drawn: PackedFloat32Array):
 	for one in signs: check(faces.has(one.font) and one.say, "no letters for %s" % one.say)
 	var hung := []
 	for i in range(0, drawn.size(), int(row.fronts.index.fields)):
-		if row.fronts.index.kinds[int(drawn[i + 12])] == "store": hung.append([Vector2(drawn[i + 3], drawn[i + 11]), int(fposmod(drawn[i + 19] * 3.0, 1.0) * signs.size() * 0.9999)])
+		if row.fronts.index.kinds[int(drawn[i + 12])] == "store": hung.append([Vector2(drawn[i + 3], drawn[i + 11]) + Vector2(drawn[i], drawn[i + 8]) * drawn[i + 16] / 2.0, int(fposmod(drawn[i + 19] * 3.0, 1.0) * signs.size() * 0.9999)])
 	check(hung.size() > 60, "only %d shops" % hung.size())
+	check(row.fronts.materials()[0].get_shader_parameter("anka_front_trade") != null, "nobody asked for the names")
 	for i in hung.size():
-		for k in i: check(hung[i][1] != hung[k][1] or hung[i][0].distance_to(hung[k][0]) > 145.0, "%s hangs twice within %.0f m" % [signs[hung[i][1]].say, hung[i][0].distance_to(hung[k][0])])
+		for k in i: check(hung[i][1] != hung[k][1] or hung[i][0].distance_to(hung[k][0]) > 150.0, "%s hangs twice within %.0f m" % [signs[hung[i][1]].say, hung[i][0].distance_to(hung[k][0])])
 	_evening(row, 5)
 
 
-# By day no lamp stands behind a window. In the evening some do wherever one drives, those of shops among them.
+# A sky for sync().
+class Rig extends RefCounted:
+	var sun_direction := Vector3(0.0, 0.7, 0.7)
+	var bright := 1.0
+	func sky_light() -> Vector3: return Vector3.ONE * bright
+	func sun_light() -> Vector3: return Vector3.ONE * bright
+
+
+# As the game calls it each frame. By day no lamp stands behind a window. In the evening some do wherever one drives, those of shops among them.
 func _evening(row, shops: int):
-	row.fronts.light(Vector3.ONE, Vector3.UP, 0.0)
-	row.glow.follow(road.pose(16500, 0).origin, true)
-	check(row.glow.burning == 0, "lamps by day")
-	row.fronts.light(Vector3.ZERO, Vector3.UP, 0.55)
+	var rig := Rig.new()
+	row.sync(road.pose(16500, 0).origin, rig, 0.0, 0.0, true)
+	check(row.glow.burning == 0 and row.glow.get_child_count() == 0, "lamps by day")
+	rig.bright = 0.01
 	var most := 0
 	var sold := 0
 	for s in range(int(road.data.start) + 200, int(road.data.end) - 200, 100):
-		row.glow.follow(road.pose(s, 0).origin, true)
+		row.sync(road.pose(s, 0).origin, rig, 1.0, 0.0, true)
 		most = maxi(most, row.glow.burning)
 		for one in row.glow._shown.values(): sold += one.lamps.filter(func(l): return l[0].shop and l[1].visible).size()
 	check(most > 20 and most < 140, "%d windows light the road at once" % most)
 	check(sold >= shops, "%d shops are lit along the road" % sold)
+	rig.bright = 1.0
+	row.sync(road.pose(16500, 0).origin, rig, 0.0, 0.0)
+	check(row.glow.burning == 0 and row.glow.get_child_count() == 0, "lamps stay on in the morning")
+	# Whoever chose the low setting has none, and is not sent looking for them.
+	var low := Houses.new()
+	low.data = row.data
+	root.add_child(low)
+	check(low.setup(null, {}, true) and low.glow == null, "lamps in the low setting")
+	low.sync(road.pose(16500, 0).origin, rig, 1.0, 0.0, true)
+	low.queue_free()

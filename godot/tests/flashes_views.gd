@@ -45,5 +45,9 @@ func run():
 			flashes.add(target.get_texture().get_image())
 		print("%d: %d flashes in %d moments, the worst %d of 255" % [s, flashes.count, flashes.moments, flashes.worst])
 		wrong += flashes.count
+	# The names over the shops are drawn once a screen is there, and this is the one test that has the whole game before one.
+	if scene.scenery.hill_houses.fronts.materials()[0].get_shader_parameter("anka_front_word_rows") != 24.0:
+		wrong += 1
+		push_error("no names over the shops")
 	print("ANKA FLASHES VIEWS OK" if not wrong else "FLASHES")
 	quit(1 if wrong else 0)

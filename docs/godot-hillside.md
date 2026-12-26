@@ -60,12 +60,12 @@ nothing in the air, whole palms, walls for every house beside the road.
 ## Shops
 
 79 shops have a name over the window, out of the 24 in [`malibu_shops/signs.json`](../godot/regions/malibu_shops/signs.json). **All of them are invented**, and
-none of the real shops is shown. The letters are six free fonts, whose licences lie beside them and in the game's notices. The baker hangs no name twice within
-150 m, which is how far one reads along this road. Boxes of light and letters shine in the evening, painted boards do not.
+none of the real shops is shown. The letters are six free fonts, whose licences lie beside them and in the game's notices. The nearest two of one name
+hang 169 m apart, and the test asks for 150, which is how far one reads along this road. Boxes of light and letters shine in the evening, painted boards do not.
 
 By night lit windows of both rows light the pavement, hedges, cars and people before them (`fronts/glow.gd` of Atum World). The lamps are six times as strong as the
 windows look, because a picture has to show a lit shop far darker than it is beside a road by night. Shops are lit more often than homes (`lit` in `style.json`).
-At most 113 lamps burn at once in the views that were timed, and a frame takes 0.4 to 0.8 ms more with them, on an M2 Mac mini. The low setting (`economy`) goes without.
+At most 118 lamps burn at once in the views that were timed, and a frame takes 0.2 to 0.8 ms more with them, on an M2 Mac mini. By day there are none. The low setting (`economy`) goes without.
 [Pictures](../records/runs/engines/shops/README.md).
 
 ## Cost
@@ -79,7 +79,7 @@ less is about 1 ms here, so it is safe to say only that nothing got slower. Mesh
 - No yard before any shop: the ground there is that of the hill, and bushes stand before some windows. The real ones have car parks.
 - What stands in the shops is coloured boxes on shelves, not goods. Atum World has no pictures of goods yet.
 - Light from windows has no shadow, so a wall or a hedge does not stop it.
-- One round house has a flat roof. The pinned addon knows no cone yet.
+- One round house has a flat roof. Atum World knows pointed ones by now, and this house has not been made again with one.
 - Fronts of houses that people know by sight are not theirs. They need photographs that may be used.
 
 ## What is shared

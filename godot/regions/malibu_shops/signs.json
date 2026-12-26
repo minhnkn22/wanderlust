@@ -19,7 +19,7 @@
   {"say": "SEA GLASS GALLERY", "font": "josefin-sans", "look": "letters", "tones": ["f3f1ec", "37474f"]},
   {"say": "Pepper Tree Nursery", "font": "pacifico", "look": "painted", "tones": ["47603c", "f4ecd3"]},
   {"say": "HIGHWAY HARDWARE", "font": "bebas-neue", "look": "painted", "tones": ["e8dfc9", "7d2b1d"]},
-  {"say": "Marisol", "under": "flowers", "font": "lobster", "look": "letters", "tones": ["f1e3dc", "a13b5a"]},
+  {"say": "Poppy & Reed", "under": "flowers", "font": "lobster", "look": "letters", "tones": ["f1e3dc", "a13b5a"]},
   {"say": "WAVELENGTH", "under": "records & hi-fi", "font": "righteous", "look": "box", "tones": ["2c2540", "f2c9a0"]},
   {"say": "Otter & Sons", "under": "insurance", "font": "abril-fatface", "look": "painted", "tones": ["dcd6c8", "2f3e46"]},
   {"say": "TACOS", "font": "bebas-neue", "look": "box", "tones": ["f0c23c", "a11f24"]},
