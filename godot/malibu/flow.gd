@@ -30,10 +30,14 @@ func reset(g):
 			+ fposmod(g.station - g.route.start + length * (i + 0.5) / g.traffic.size(), length)
 		)
 		var lane: float = g.route.mainLane * dir
-		# 43 to 55 miles an hour where 45 are allowed.
-		var target: float = 19.2 + ((i * 7) % 11) * 0.54
+		var target := wanted(i)
 		actors.append({"s": s, "lane": lane, "dir": dir, "target": target, "v": target})
 	place(g)
+
+
+# How fast the driver of that car likes to go: 43 to 55 miles an hour where 45 are allowed.
+static func wanted(slot: int) -> float:
+	return 19.2 + ((slot * 7) % 11) * 0.54
 
 
 static func pose(g, a: Dictionary) -> Transform3D:
@@ -131,7 +135,7 @@ func roll(g, a: Dictionary, dt: float):
 			if other == a.slot or not g.traffic[other].visible or not overlaps(next, g.traffic[other].transform): continue
 			shove(g, other, next, going.normalized(), going.length() * 0.8, {}, 1, g.car.transform)
 	body.transform = Contact.coast(body.transform, a.shove, dt, func(p):
-		return g.road.body_clear(p, a.s, body.transform) and not blocked(g, p, a.slot, actors.size()))
+		return g.road.body_clear(p, a.s, body.transform) and not blocked(g, p, a.slot, actors.size()) and not g.lights.hits(p, body.transform))
 	settle(g, a)
 	a.blink = 2
 	a.shove.rest = a.shove.rest + dt if a.shove.velocity.length() < 0.05 else 0.0
@@ -167,7 +171,7 @@ func shuffle(g, a: Dictionary, dt: float):
 			ways.erase(a.slot)
 		return
 	var next := way.drive(body.transform, now.speed, dt)
-	if not g.road.body_clear(next.pose, a.s, body.transform) or blocked(g, next.pose, a.slot, actors.size()):
+	if not g.road.body_clear(next.pose, a.s, body.transform) or blocked(g, next.pose, a.slot, actors.size()) or g.lights.hits(next.pose, body.transform):
 		now.speed = 0.0
 		now.held += dt
 		if now.held > 2.0: back_out(g, a)
@@ -390,7 +394,7 @@ func advance(g, a: Dictionary, before: float, dt: float):
 	a.pinned = a.get("pinned", 0.0) + dt if walled else 0.0
 	if walled: a.blink = 2
 	if a.pinned > PINNED: back_out(g, a)
-	if walled or blocked(g, next, a.slot, actors.size()):
+	if walled or blocked(g, next, a.slot, actors.size()) or g.lights.hits(next, g.traffic[a.slot].transform):
 		a.s = old_s
 		a.lane = before
 		a.v = 0.0
@@ -406,7 +410,8 @@ func update(g, dt: float) -> float:
 		driver.clear()
 		return INF
 	update_driver(g)
-	if g.assist and not g.rejoining and not driver.preparing: driver.cap = minf(driver.cap, g.lights.cap(driver, g.rain))
+	# Coming back from the shoulder too, once the car points along the road.
+	if g.assist and not driver.preparing and not g.turn_side and (not g.rejoining or cos(g.car.rotation.y - g.road.frame(g.station).basis.get_euler().y) * driver.dir > 0.6): driver.cap = minf(driver.cap, g.lights.cap(driver, g.rain))
 	var foot_x: float = (g.contact * g.road.frame(g.foot_s)).x if g.pedestrian else INF
 	var streams := {1: [], -1: []}
 	streams[driver.dir].append(driver)

@@ -134,8 +134,9 @@ static func cruise(g, dt: float, traffic_cap: float) -> Transform3D:
 	var hold: bool = driver.get("hold", false)
 	if hold: cap = 0.0
 	var accel := minf(4.2, 140 / maxf(g.speed, 1))
-	var request := clampf((cap - g.speed) * 2, -9 if driver.urgent else -6, accel)
-	var jerk := 64 if driver.urgent else (20 if cap < g.speed - 2 else 5)
+	var urgent: bool = driver.urgent or (driver.has("stops") and driver.get("brakes", 0.0) > 4.0)
+	var request := clampf((cap - g.speed) * 2, -9 if urgent else -6, accel)
+	var jerk := 64 if urgent else (20 if cap < g.speed - 2 else 5)
 	g.thrust = move_toward(g.thrust, request, dt * jerk)
 	if remain < 3 and g.speed > 2:
 		g.thrust = minf(g.thrust, -0.45 * g.speed)

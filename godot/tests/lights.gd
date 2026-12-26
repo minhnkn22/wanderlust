@@ -31,6 +31,7 @@ func run():
 	road = g.road
 	_masts()
 	_traffic()
+	_reds()
 	_assisted()
 	_on_foot()
 	_old_trip()
@@ -96,7 +97,7 @@ func _traffic():
 				var gap: float = (line - a.s) * a.dir - 2.4
 				var was: float = (line - before[k][0]) * a.dir - 2.4
 				if absf(gap) < 100.0: hard = maxf(hard, (before[k][1] - a.v) / DT)
-				if lamp == "red" and was >= 0.0 and gap < 0.0 and g.lights.clocks[crossing.id].since > 1.0: ran += 1
+				if lamp == "red" and was >= 0.0 and gap < 0.0: ran += 1
 				if lamp == "red" and absf(gap) < 3.0 and a.v < 0.05: stood[k] = gap
 				if lamp == "green" and stood.has(k) and gap < -6.0: went[k] = true
 	check(ran == 0, "%d drove on at red" % ran)
@@ -134,6 +135,81 @@ func _assisted():
 	check(most / g.route.mph > 40.0 and most / g.route.mph < 45.5, "it drove %.0f mph" % (most / g.route.mph))
 
 
+# Amber and red from every distance, dry and wet, at 45 and at 85, for the others and for the car that drives itself: nobody is over the line after it.
+func _reds():
+	var crossing: Dictionary = g.lights.crossings[1]
+	var clock = g.lights.clocks[crossing.id]
+	var ran := []
+	var stood := 0
+	for wet in [0.0, 1.0]:
+		for speed in [20.0, 24.6, 38.0]:
+			for now in ["amber", "red"]:
+				for from in range(20, 301, 20):
+					# At red only who can still stop, as they see it from far off.
+					if now == "red" and speed * speed / (2.0 * from) > 3.0: continue
+					for who in ["others", "assist"]:
+						if who == "others" and speed > 30.0: continue
+						g.preset(3)
+						g.rain = wet
+						g.flow.density = 2 if who == "others" else 0
+						g.flow.reset(g)
+						for a in g.flow.actors: g.traffic[a.slot].visible = false
+						var s: float = crossing.stops[0] - 2.4 - from
+						var a: Dictionary = g.flow.actors[0]
+						if who == "others":
+							g.assist = false
+							g.station = s - 80.0
+							g.car.transform = road.pose(g.station, road.kerb - 1.3)
+							a.merge({"s": s, "v": speed, "target": speed, "dir": 1, "lane": g.route.mainLane, "goal": g.route.mainLane}, true)
+							g.traffic[0].visible = true
+							g.traffic[0].transform = g.flow.pose(g, a)
+						else:
+							g.cruise_mph = speed / g.route.mph
+							g.station = s
+							g.car.transform = road.pose(s, g.route.mainLane)
+							g.heading = g.car.rotation.y
+							g.driving = true
+							g.assist = false
+							g.destination = "pier"
+							g.pilot()
+							g.rejoining = false
+							g.speed = speed
+						clock.restore([now if now == "amber" else "clear", 0.0, false])
+						var before := -float(from)
+						for i in 60 * 25:
+							if who == "others":
+								g.lights.step(DT)
+								g.flow.update(g, DT)
+							else: g.step(DT)
+							var past: float = (a.s if who == "others" else g.station) + 2.4 - crossing.stops[0]
+							if before < 0.0 and past >= 0.0:
+								if g.lights.lamp(crossing.id) == "red": ran.append("%s %.0f m/s wet %.0f %s at %d m, %.1f s into %s" % [who, speed, wet, now, from, clock.since, clock.now])
+								break
+							before = past
+						if before < 0.0: stood += 1
+	check(ran.is_empty() and stood > 60, "over the line at red: %s, %d stood" % [ran, stood])
+	g.rain = 0.0
+	g.cruise_mph = 45.0
+	# From rest on the shoulder, eight metres before the line, while people walk.
+	g.preset(3)
+	g.flow.density = 0
+	g.flow.place(g)
+	g.station = crossing.stops[0] - 8.0
+	g.car.transform = road.pose(g.station, road.kerb - 1.3)
+	g.heading = g.car.rotation.y
+	g.driving = true
+	g.assist = false
+	g.speed = 0.0
+	g.destination = "pier"
+	g.pilot()
+	clock.restore(["walk", 0.0, false])
+	for i in 60 * 70:
+		g.step(DT)
+		if g.lights.lamp(crossing.id) == "red": check(g.station + 2.4 < crossing.stops[0] + 0.3, "off the shoulder and over the line at red")
+	check(g.station > crossing.s + 30.0, "and never goes on")
+	clock.restore(["green", 20.0, false])
+
+
 func _on_foot():
 	var crossing: Dictionary = g.lights.crossings[5]
 	g.assist = false
@@ -146,7 +222,8 @@ func _on_foot():
 			g.place_feet(spot)
 			break
 	check(g.interaction() == "cross" and g.hud.prompt(g, "cross") != "", "nothing to press: " + g.interaction())
-	check(g.offers().any(func(row): return row.near == 1.0), "no mark at the button")
+	var marks: Array = g.offers()
+	check(marks.filter(func(row): return row.near == 1.0).size() == 1 and marks.size() < 3, "%d marks at the button" % marks.size())
 	for i in 60 * 40: g.lights.step(DT)
 	check(g.lights.shows(crossing.id)[0] == "wait", "it lets people over unasked")
 	g.interact()
@@ -172,12 +249,14 @@ func _old_trip():
 			var file := FileAccess.open(path, FileAccess.READ)
 			var state: Dictionary = file.get_var()
 			state.erase("lights")
+			for i in state.actors.size(): state.actors[i].target = 18.0 + (i * 7) % 11
 			file.close()
 			file = FileAccess.open(path, FileAccess.WRITE)
 			file.store_var(state)
 			file.close()
 		g.cruise_mph = 30.0
 		check(g.load_trip("speed") and g.cruise_mph == row[2], "a trip with %d comes back with %d" % [row[0], g.cruise_mph])
+		check(g.flow.actors.all(func(a): return a.target / g.route.mph < 56.0), "the others drive as fast as they did")
 	DirAccess.remove_absolute(g.save_base + ".speed")
 	g.cruise_mph = 45.0
 
@@ -194,9 +273,12 @@ func _folk():
 			for way in side.ways: for i in way.size() - 1:
 				var long: float = way[i].distance_to(way[i + 1])
 				for k in int(long / 0.4): check(not road.blocked(way[i].lerp(way[i + 1], k * 0.4 / long), 0.3, 0.0), "a way at %s goes through something" % id)
+	for id in made.folk._places:
+		for side in 2: check([0.0, 0.8, -0.8, 1.3, -1.3].filter(func(lane): return not made.folk._open(made.folk._places[id], side, lane, true).is_empty() and not made.folk._open(made.folk._places[id], 1 - side, lane, false).is_empty()).size() >= 2, "hardly anybody gets over from side %d at %s" % [side, id])
 	made.folk.profile.every = 12.0
 	var eye := Camera3D.new()
 	root.add_child(eye)
+	_in_the_way(made.folk, eye)
 	g.flow.density = 2
 	g.hour = 12.0
 	for id in [5, 2]:
@@ -219,6 +301,7 @@ func _folk():
 			made.folk.step(1 / 30.0, eye, 1.0)
 			most = maxi(most, made.folk.people.size())
 			for one in made.folk.people:
+				if i % 5 == 0: check(not road.blocked(one.body.at(), 0.2, crossing.s), "%s is in a mast or a wall at %s" % [one.who, crossing.id])
 				if one.doing == "cross" and not crossed.has(one.who): trips += 1
 				if one.doing == "cross": crossed[one.who] = true
 				else: crossed.erase(one.who)
@@ -233,3 +316,101 @@ func _folk():
 	made.free()
 	eye.free()
 	await process_frame
+
+
+# One of them on the way over at that crossing, after so many seconds of "walk".
+func _walker(folk, eye: Camera3D, id: String, lane: float, after: float) -> Dictionary:
+	var place: Dictionary = folk._places[id]
+	eye.look_at_from_position(place.middle + Vector3.UP * 3.0, place.middle + Vector3(0, 3, 30))
+	folk.clear()
+	place.awake = true
+	place.next = 1e9
+	folk.others = PackedVector3Array()
+	for i in 50:
+		if folk.people.is_empty(): folk._come(place, eye, true)
+		elif folk.people[0].side != 0 or folk.people[0].lane != lane: folk.clear()
+	var one: Dictionary = folk.people[0]
+	for i in 60 * 60: if one.doing == "come": folk._live(one, DT, eye)
+	g.lights.clocks[id].restore(["walk", 0.0, false])
+	one.delay = 0.3
+	for i in roundi(after / DT): _both(folk, eye)
+	return one
+
+
+func _both(folk, eye: Camera3D):
+	g.lights.step(DT)
+	g.flow.update(g, DT)
+	folk.step(DT, eye, 1.0)
+
+
+# A car that stood beyond its line, one that parks across the stripes, and a player on foot in the middle of the road.
+func _in_the_way(folk, eye: Camera3D):
+	var id := "16983"
+	var crossing: Dictionary = g.lights.crossings[3]
+	folk.cars = func(one): return g.lights.cars(g, one)
+	g.assist = false
+	g.driving = true
+	g.speed = 0.0
+	var away := func():
+		g.station = crossing.s + 90.0
+		g.car.transform = road.pose(g.station, road.kerb - 1.3)
+		g.flow.density = 2
+		g.flow.reset(g)
+		for a in g.flow.actors: g.traffic[a.slot].visible = false
+	# It stands with its nose a metre before the stripes and sets off when they are nearly there.
+	for after in [2.0, 3.5, 5.0]:
+		away.call()
+		var one := _walker(folk, eye, id, 0.0, after)
+		check(one.doing == "cross", "nobody crosses after %.1f s" % after)
+		var a: Dictionary = g.flow.actors[0]
+		a.merge({"s": crossing.s - 3.4, "v": 0.0, "dir": 1, "lane": g.route.mainLane, "goal": g.route.mainLane}, true)
+		g.traffic[0].visible = true
+		g.traffic[0].transform = g.flow.pose(g, a)
+		var hits := 0
+		for i in 60 * 40:
+			_both(folk, eye)
+			hits += int(folk.under(g.traffic[0].transform, Vector2(0.95, 2.35)))
+		check(hits == 0 and a.s > crossing.s + 40.0 and folk.on(id).is_empty(), "off from beyond the line after %.1f s: %d frames in somebody, car %.0f m on" % [after, hits, a.s - crossing.s])
+	# The player parks across the way while somebody is on it. They go back, and the light changes for everybody else.
+	away.call()
+	_walker(folk, eye, id, 0.0, 4.0)
+	g.station = crossing.s
+	g.car.transform = road.pose(crossing.s, -g.route.mainLane, -1)
+	var green := 0.0
+	for i in 60 * 95:
+		_both(folk, eye)
+		if g.lights.lamp(id) == "green": green += DT
+		check(g.lights.lamp(id) == "red" or folk.on(id).is_empty(), "green while somebody is on the road")
+	check(green > 25.0 and folk.on(id).is_empty(), "a parked car holds the road for ever, green for %.0f s" % green)
+	# By hand and with the foot down: the car stops at them, and backs off again.
+	away.call()
+	var hit := _walker(folk, eye, id, 0.0, 6.0)
+	hit.body.halt()
+	var spot: Vector3 = hit.body.at() * road.frame(crossing.s)
+	g.flow.density = 0
+	g.station = crossing.s - 14.0
+	g.car.transform = road.pose(g.station, spot.x)
+	g.heading = g.car.rotation.y
+	g.gear = "D"
+	for i in 60 * 4:
+		g.drive(DT, 1.0, 0.0, false, 100.0)
+		check(not folk.under(g.car.transform, Vector2(1.0, 2.38)), "the player drives into somebody")
+	check(g.station > crossing.s - 6.0 and g.speed < 1.0, "%.1f m before the way over at %.1f m/s" % [crossing.s - g.station, g.speed])
+	g.speed = 0.0
+	g.drive(DT, -1.0, 0.0, false, 100.0)
+	var stood: float = g.station
+	for i in 60 * 2: g.drive(DT, -1.0, 0.0, false, 100.0)
+	check(g.station < stood - 0.5, "it cannot back off")
+	g.speed = 0.0
+	# Nobody walks through the player, and they get over all the same.
+	away.call()
+	var one := _walker(folk, eye, id, 0.0, 1.0)
+	var at: Vector3 = folk._places[id].middle
+	folk.others = PackedVector3Array([at])
+	var near := INF
+	for i in 60 * 45:
+		_both(folk, eye)
+		near = minf(near, Vector2(one.body.at().x - at.x, one.body.at().z - at.z).length())
+	check(near > 0.45 and folk.on(id).is_empty() and one.side == 0, "%.2f m from the player, %s" % [near, one.doing])
+	folk.others = PackedVector3Array()
+	folk.clear()

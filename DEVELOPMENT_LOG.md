@@ -10,6 +10,7 @@ Branch feat/signals, the engine's half has the same name. Three painted crossing
 - **Two lamps stood oddly close at 16,605 m.** The photograph had one there. The list was wrong.
 - **People slid** until their steps were taken with the way that they go. The foot on the ground now stays within a few centimetres.
 - **Reused:** Hanoi's `roadside/lamps.gd` from its draft, byte for byte, and six visitors of the lookout.
+- **A light is only as good as its worst driver.** Astra held both halves, with eight findings, all right and all repaired. The assisted car went over red from the shoulder and at 85 mph, a car that had stopped beyond its line drove into somebody, one parked car kept a walker and all traffic standing for ever, and people walked through masts and the player. My test had left out the first second of red and looked only at the middle of the way. It asks from every distance now, and each of the repairs was taken out once to see that a test notices.
 - **Skipped:** street names on the arms, side streets that ask for green, turning phases.
 ## The real surface of Malibu's highway · 26 December 2026
 

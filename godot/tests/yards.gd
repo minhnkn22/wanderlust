@@ -93,7 +93,7 @@ func _poles():
 	var post: Dictionary = g.route.posts.filter(func(p): return p.offset > 13.0)[0]
 	var lamp := at(post.station, post.offset)
 	check(road.blocked(lamp, 0.245, post.station) and road.blocked(at(post.station, post.offset - 0.2), 0.245, post.station, false, at(post.station, post.offset - 0.3)), "the lamp holds")
-	for u in [14.55, 15.05]: check(not road.blocked(at(15192.0, u), 0.245, 15192.0, false, at(15192.0, (u + 14.8) * 0.5)), "who stands in a lamp gets out of it, %.2f" % u)
+	for out in [-0.25, 0.25]: check(not road.blocked(at(post.station, post.offset + out), 0.245, post.station, false, at(post.station, post.offset + out * 0.5)), "who stands in a lamp gets out of it, %.2f" % out)
 
 
 # The middles of the entrances, as [station, half its width]: where one may drive between kerb and yard.

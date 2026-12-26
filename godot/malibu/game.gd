@@ -579,7 +579,8 @@ func offers() -> Array:
 			_offer(found, now, name, road.shop * Vector3(at[0] + back, spots[id], at[1]))
 	var seat := free_seat(feet)
 	if seat: _offer(found, now, "sit", seat.at + Vector3.UP * 0.75)
-	for row in lights.buttons: _offer(found, now, "cross", row[1] + Vector3.UP * 1.07)
+	for row in lights.buttons:
+		if Vector2(row[1].x - feet.x, row[1].z - feet.z).length() < 5.0: _offer(found, now if lights.within(row, feet) else "", "cross", row[1] + Vector3.UP * 1.07)
 	return found
 
 
@@ -791,8 +792,7 @@ func drive(dt: float, pedal: float, turn: float, hand: bool, cap: float):
 	)
 	# A slow start moves less than a coordinate can hold. That is no obstacle.
 	var held := false
-	if lights.folk and lights.folk.under(proposed, Flow.HALF) and not lights.folk.under(car.transform, Flow.HALF): held = true
-	elif not make_way(proposed):
+	if not make_way(proposed):
 		if assist:
 			# Wait for it. A car that never leaves is driven round.
 			speed = 0
@@ -808,6 +808,8 @@ func drive(dt: float, pedal: float, turn: float, hand: bool, cap: float):
 		held = slid == car.transform
 		if assist and held: recovery.begin(self)
 		proposed = slid
+	# Whatever it does, it does not go through people.
+	if lights.hits(proposed, car.transform): held = true
 	if held:
 		speed = 0
 		heading = car.rotation.y
@@ -1649,6 +1651,8 @@ func load_trip(slot := "manual") -> bool:
 	reach = float(rest) if sip_time == 0 else 0.0
 	character = "pm" if state.get("character") == "pm" else "pf"
 	flow.actors = state.actors
+	# Until then the others drove 40 to 63.
+	if not state.has("lights"): for i in flow.actors.size(): flow.actors[i].target = Flow.wanted(i)
 	flow.driver = state.get("driver", {})
 	flow.density = state.density
 	flow.place(self)

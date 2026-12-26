@@ -43,7 +43,9 @@ a second. The road has green until somebody presses.
 - **People** come along the pavement, press, wait, look and cross, by day one
   party in a minute or so and few by night. They are six of Atum World's visitors, with recorded
   steps, so their feet stay where they are set down. They do not step before a
-  car that cannot stop any more, and the player's car does not go through them.
+  car that cannot stop any more, and no car drives into them, the player's
+  neither. Stand in their way and they go round you. Park across it and they
+  turn back. Cars wait at red until the last one is off the road.
 - **By night** the eight nearest lamps are real lights, the others a pool on the
   road and a point of light.
 
@@ -75,8 +77,7 @@ already. A third game with traffic of its own would be the reason to move it.
 ## Checks
 
 `godot/tests/lights.gd`: masts stand behind the kerb with their arms over the road, both
-buttons of each crossing can be reached, cars stop before the line and go on, the assisted car waits and
-does not take waiting for being stuck, a button is reached and pressed on
-foot, an old trip loads, people cross at "walk" only. `post_contact` runs into
+buttons of each crossing can be reached, cars stop before the line and go on, nobody is over it at red from any distance, dry or wet, at 45 or 85, the assisted car does not take waiting for being stuck, a button is reached and pressed on
+foot, an old trip loads, people cross at "walk" only, past masts, a parked car, a car that sets off from beyond the line and a player who stands there. `post_contact` runs into
 every post, `traffic` passes and turns at 45 and at 85 mph, `yards` walks past
 the masts. [Pictures and costs](../records/runs/engines/signals/README.md).

@@ -96,7 +96,7 @@ func drive(g, dt: float):
 		begin(g, around)
 		return
 	var now := back.drive(g.car.transform, g.speed, dt)
-	if not g.road.body_clear(now.pose, g.station, g.car.transform) or Flow.taken(g, now.pose):
+	if not g.road.body_clear(now.pose, g.station, g.car.transform) or Flow.taken(g, now.pose) or g.lights.hits(now.pose, g.car.transform):
 		g.speed = 0.0
 		held += dt
 		return

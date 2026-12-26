@@ -80,6 +80,7 @@ func _people() -> void:
 	add_child(folk)
 	folk.setup(places, PEOPLE, who, func(p): return _road.floor_y(p, _road.project(p)) - _road.SOLE, {"every": 75.0})
 	folk.shows = _lights.shows
+	folk.open = _open
 	folk.asked.connect(func(id): if _lights.clocks.has(id): _lights.press(id))
 	_lights.folk = folk
 
@@ -104,6 +105,14 @@ func _side(end: Array) -> Dictionary:
 			if best >= FAR: break
 		if best > 12.0: ways.append([place.call(end[0], end[1]), place.call(end[0] + dir * 1.2, lane * out), place.call(end[0] + dir * (best - 1.0), lane * out)])
 	return {"wait": place.call(end[0], end[1]), "ways": ways}
+
+
+# Whether somebody gets straight from one point to the other, past masts, lamps and walls.
+func _open(a: Vector3, b: Vector3) -> bool:
+	var steps := ceili(a.distance_to(b) / 0.25)
+	var hint: float = _road.project(a)
+	for k in steps + 1: if _road.blocked(a.lerp(b, float(k) / maxi(steps, 1)), 0.3, hint): return false
+	return true
 
 
 # Many by day, few at night and in the rain.
