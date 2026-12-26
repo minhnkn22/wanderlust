@@ -39,6 +39,7 @@ var buildings
 # The measured houses between the road and the beach (beach_houses.gd). Absent
 # without their records, with --no-fronts and in fixtures without them.
 var beach_houses
+var hill_houses
 var _section := false
 var _id := ""
 const GLOW_OPACITY := 0.083
@@ -246,11 +247,8 @@ func setup():
 			buildings.free()
 			buildings = null
 	if ResourceLoader.exists("res://beach_houses.gd") and not OS.get_cmdline_user_args().has("--no-fronts"):
-		beach_houses = load("res://beach_houses.gd").new()
-		add_child(beach_houses)
-		if not beach_houses.setup(landscape, buildings.style.lights if buildings else {}, OS.get_cmdline_user_args().has("--economy")):
-			beach_houses.free()
-			beach_houses = null
+		beach_houses = _houses("res://data/fronts")
+		hill_houses = _houses("res://data/hillside")
 	# Browser TextureLoader flips the scan rows before upload.
 	terrain.set_shader_parameter("beach",texture("coast_sand_02.webp", true))
 	terrain.set_shader_parameter("beachN",texture("coast_sand_02_n.webp", true))
@@ -493,6 +491,16 @@ func stand(box: AABB, at: Transform3D, albedo: Color):
 	if station_light: station_light.add_box(mesh, at, albedo)
 
 # cut hurries work that is otherwise spread thin.
+# One side of the highway's houses, or nothing where its records are absent.
+func _houses(data: String):
+	var row = load("res://beach_houses.gd").new()
+	row.data = data
+	add_child(row)
+	if row.setup(landscape, buildings.style.lights if buildings else {}, OS.get_cmdline_user_args().has("--economy")): return row
+	row.free()
+	return null
+
+
 func environment_sync(camera: Camera3D, light, cut := true):
 	# The same share of the solar disc the light rig gives its sun.
 	var open: float = (1.0 - light.cover) * (1.0 - light.cover)
@@ -500,7 +508,8 @@ func environment_sync(camera: Camera3D, light, cut := true):
 	if station_light: station_light.sync(camera.global_position, light, cut)
 	if flora: flora.sync(camera)
 	if coast: coast.sync(camera)
-	if beach_houses: beach_houses.sync(camera.global_position, light, night, wet, cut)
+	for row in [beach_houses, hill_houses]:
+		if row: row.sync(camera.global_position, light, night, wet, cut)
 
 func environment_settling() -> bool:
 	return (landscape != null and landscape.settling()) or (flora != null and flora.settling()) \

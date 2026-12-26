@@ -1,0 +1,129 @@
+extends SceneTree
+# The measured houses up the hill: all of them stand on their own ground, none on the pavement or in the café, and nothing of the browser's row is left.
+# Those beside the road are as solid as they look, and a trip saved where one stands now goes on outside of it.
+const Game = preload("res://game.gd")
+const Houses = preload("res://beach_houses.gd")
+const DATA := "res://data/hillside"
+var g: Game
+var road
+var said: Dictionary
+var failed := false
+
+
+func _initialize():
+	run.call_deferred()
+
+
+func check(good: bool, what: String):
+	if good: return
+	push_error(what)
+	failed = true
+
+
+func run():
+	g = Game.new()
+	g.autosave = false
+	g.save_base = "user://test-hillside-" + str(OS.get_process_id())
+	root.add_child(g)
+	g.setup(JSON.parse_string(FileAccess.get_file_as_string("res://data/route.json")))
+	road = g.road
+	said = JSON.parse_string(FileAccess.get_file_as_string(DATA + "/houses.json"))
+	_places()
+	_older()
+	await _seen()
+	if not failed: print("HILL HOUSES OK, %d of them" % said.houses.size())
+	quit(1 if failed else 0)
+
+
+func _walled(p: Vector3) -> bool:
+	return road.walls.get(floori(p.x / 32), []).any(func(wall):
+		var q: Vector3 = p * wall[0]
+		return absf(q.x) < wall[1] + 0.02 and absf(q.z) < wall[2] + 0.02)
+
+
+func _at(one: Dictionary, x: float, z: float) -> Vector3:
+	return Transform3D(Basis(Vector3.UP, one.yaw), Vector3(one.at[0], 0, one.at[1])) * Vector3(x, 0, z)
+
+
+# How far up the hill from the middle of the road.
+func _up(p: Vector3) -> float:
+	return (p * road.frame(road.project(p))).x
+
+
+func _places():
+	check(said.houses.size() > 170, "only %d houses" % said.houses.size())
+	var measured := 0
+	var solid := 0
+	for one in said.houses:
+		if one.seen: measured += 1
+		check(not one.seen or one.off < 2.5, "house %s is not what the laser saw" % one.id)
+		check(one.base > -1.0 and one.base < 140.0 and one.deep >= 0.0, "house %s stands at %.1f m" % [one.id, one.base])
+		var near := _up(Vector3(one.at[0], 0, one.at[1])) < 60.0
+		if near: solid += 1
+		for part in one.parts:
+			var b: Array = part.box
+			check(part.eave >= 1.15 and part.eave + part.rise < 26.0, "house %s is %.1f m high" % [one.id, part.eave + part.rise])
+			for i in 9:
+				var p := _at(one, lerpf(b[0], b[2], (i % 3) / 2.0), lerpf(b[1], b[3], (i / 3) / 2.0))
+				var s: float = road.project(p)
+				if s > road.data.start + 1.0 and s < road.data.end - 1.0: check(_up(p) > road.kerb + 2.7, "house %s stands %.2f m from the middle of the road at %.0f" % [one.id, _up(p), s])
+				if near: check(_walled(_at(one, lerpf(b[0], b[2], 0.02 + 0.48 * (i % 3)), lerpf(b[1], b[3], 0.02 + 0.48 * (i / 3)))), "house %s is air" % one.id)
+	check(measured > 160, "only %d were measured" % measured)
+	check(solid > 40, "only %d beside the road" % solid)
+	# From the kerb to the café's door, and along the pavement.
+	var shut := 0
+	for s in range(int(road.data.start) + 5, int(road.data.end) - 5):
+		for u in [road.kerb + 0.9, road.kerb + 2.0]:
+			var p: Vector3 = road.pose(s, u).origin
+			for wall in road.walls.get(floori(p.x / 32), []):
+				var q: Vector3 = p * wall[0]
+				if absf(q.x) < wall[1] + 0.245 and absf(q.z) < wall[2] + 0.245: shut += 1
+	check(shut == 0, "the pavement is shut in %d places" % shut)
+	for k in 40:
+		var p: Vector3 = road.pose(road.shop_s, road.kerb + 0.5 + k * (road.frontage - road.kerb) / 40.0).origin
+		check(not _walled(p), "a house stands before the café")
+
+
+# Somebody saved in what is a house now.
+func _older():
+	g.preset(4)
+	g.flow.density = 0
+	g.flow.place(g)
+	check(g.save_trip(), "nothing saved")
+	var file := FileAccess.open(g.save_base + ".manual", FileAccess.READ)
+	var state: Dictionary = file.get_var(false)
+	file.close()
+	state.driving = false
+	var tried := 0
+	for one in said.houses:
+		var b: Array = one.parts[0].box
+		var p := _at(one, (b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
+		var s: float = road.project(p)
+		if _up(p) > 45.0 or s < road.data.start + 40.0 or s > road.data.end - 40.0: continue
+		tried += 1
+		state.car = road.pose(s, g.route.mainLane, 1)
+		state.station = s
+		state.feet = p
+		state.foot_s = road.project(p, s)
+		file = FileAccess.open(g.save_base + ".manual", FileAccess.WRITE)
+		file.store_var(state)
+		file.close()
+		check(g.load_trip(), "not read at %.0f" % s)
+		check(not g.driving and g.clear_foot(g.feet) and not road.blocked(g.feet, 0.244, g.foot_s), "inside house %s at %.0f" % [one.id, s])
+		g.recovery.stand(g)
+		check(g.recovery.boards(g), "R does not bring them to the car at %.0f" % s)
+	DirAccess.remove_absolute(g.save_base + ".manual")
+	check(tried > 25, "only %d tried" % tried)
+
+
+func _seen():
+	var row := Houses.new()
+	row.data = DATA
+	root.add_child(row)
+	check(row.setup(null, {"color": "ffd9a0", "glow": 2.0, "dusk": [0.25, 0.7], "away": 0.0}), "the houses do not open")
+	check(row.houses == said.houses.size(), "the houses and the walls are not of one kind")
+	var doors: Array = JSON.parse_string(FileAccess.get_file_as_string(DATA + "/doors.json"))
+	check(row.lamps.reduce(func(sum, l): return sum + l.lights.size(), 0) == doors.size(), "a door without a lamp")
+	row.fronts.fill(road.pose(16350, 0).origin)
+	await process_frame
+	check(row.counts().near_triangles > 1000, "no walls near by")

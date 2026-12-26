@@ -341,6 +341,8 @@ func capture_all(dir):
 			output[v.id]["buildings"] = scenery.buildings.counts()
 		if scenery.beach_houses:
 			output[v.id]["beach_houses"] = scenery.beach_houses.counts()
+		if scenery.hill_houses:
+			output[v.id]["hill_houses"] = scenery.hill_houses.counts()
 		if scenery.coast:
 			output[v.id]["shore"] = scenery.coast.counts()
 		if scenery.flora:

@@ -1,5 +1,11 @@
 # Wanderlust · Project state
 
+## The real houses on Malibu's hill side · 26 December 2026
+
+Branch feat/hill-side, the engine's half has the same name in Atum World. [202 shops, inns, flats and villas](docs/godot-hillside.md) stand across from the beach now where they really do, with their heights and roofs out of the survey, and with them both sides of the highway are measured. The long repeated blocks of the browser game are gone from this drive. Their fronts are invented in the manner of the place.
+
+Next: the trees on both sides, which the same laser saw, then signs and yards before the shops.
+
 ## The real houses along Malibu's beach · 25 December 2026
 
 Branch feat/beach-fronts. [120 houses between the highway and the sand](docs/godot-beach-houses.md) have their real places, heights and roofs out of public surveys, and invented fronts in the manner of the place. They cost no more than the blocks before them. The engine's half is Atum World's `tools/houses` and `fronts/`.

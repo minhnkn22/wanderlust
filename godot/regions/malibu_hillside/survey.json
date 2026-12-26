@@ -1,0 +1,11 @@
+{
+ "about": "What the tools are told about the hill side besides outlines, laser and photograph. Ids are the county's row numbers.",
+ "reach": 400,
+ "most": 20,
+ "roofs": {"steep": 0.6, "lean": 0.25, "eave": 2.3},
+ "level": 14,
+ "gone": {"2806416": "a few square metres of a driveway", "2802490": "five square metres"},
+ "split": {"2795591": [[622.0, -172.0], [623.5, -112.0]]},
+ "open": [[322, 380]],
+ "why open": ["Moonbucks, which is ours, and its forecourt"]
+}
