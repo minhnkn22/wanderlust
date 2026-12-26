@@ -1,0 +1,18 @@
+{
+ "photo": "../../../build/big_creek/aerial.png",
+ "area": {
+  "at": [
+   -2752,
+   -2624
+  ]
+ },
+ "step": 1,
+ "map": "map",
+ "water": 0.9,
+ "high": "../../../build/big_creek/growth.npz",
+ "erase": {
+  "primary": 10
+ },
+ "bridges": 15,
+ "shade": 0.04
+}

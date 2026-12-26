@@ -47,7 +47,7 @@ Known to be weaker still: white walls are a little dark beside the road under a 
 ## What lies elsewhere
 
 - Atum World's backup branch `claude/elegant-hamilton-imr9xt-unfinished` has the folder `workbench`: scenes and scripts that measure light, cars, costs and walks, what was tried and did not work, and what is open for each vehicle. This repository's branch of that name keeps older states of Ocean Park and nothing that is still needed.
-- **Five cars can not be built again from Git alone:** Defender, Porsche 930, Volvo S90, VW T1 and Wrangler start from other people's models (CC BY 4.0) that are not kept anywhere here. Their `recipe.json` in Atum World has address and checksum. The finished cars are in Git.
+- **The models that five cars were made from** (Defender, Porsche 930, Volvo S90, VW T1, Wrangler) lie on that same backup branch of Atum World, in `masters/cars`, with authors, licence and checksums. They are 106 MB, so they are not in the engine itself.
 
 ## In what order to go on
 

@@ -1,4 +1,19 @@
 # Wanderlust development log
+## Big Creek, and a bridge from its engineer's own drawing · 26 December 2026
+
+Branch feat/big-creek, the engine's half is feat/arches-in-a-row, its #73. The tenth stretch goes from Dolan Creek past the reserve at Big Creek: 5.0 km, Big Creek Bridge of 1938, 11 houses of which a laser saw 8, 61,494 trees. [Where the place stands](places/bixby/STATE.md).
+
+- **The bridge** has two whole arches between two halves that end in the air. A laser from an aeroplane sees its deck, its piers and the backs of its ribs, and nothing below. Its engineer, H. E. Kuphal, published the drawing in May 1939. Laid over the survey, the two differ by 0.3 m at most, and the ribs fit within 0.08 m.
+- **Highway 1 had a gap of 178 m there:** a track to the beach runs below the bridge, and the tool left the bridge out for it. The ruler that goes down the whole road after each build said so at once. A drive or a track gives way to a road now, as a path did since Esalen.
+- **Trees grew on bare rock,** on all ten stretches: the sheet of how high plants stand cuts off the tips of crags and counts them as wood. The surface out of the same laser tells the two apart. The first rule for it was made at Big Creek and would have taken 360,000 points out of the first three stretches, where the survey is an older one that runs metres too low. The count alone gave it away. It is 38,000 on all ten now, and the light station stands on a bare rock.
+- **Tracks shone like wet red brick.** Poly Haven publishes the packed picture of that scan with no roughness in it. The tool that fetches scans looks for that now. And the scan is of a red road, where the aerial photographs have pale dust: 32,000 points along the tracks, much the same on every stretch. `places/bixby/sources/tracks.py` measures it.
+- **Three pieces of the bridge over the Little Sur River** had not been made again when the road there was. They are now.
+- **Skipped:** the track goes on to the beach below the bridge. A stretch has one ground there, and not two on top of one another.
+
+Astra reviewed the engine's half twice and held it both times: eight findings, then five. The weightiest: a tree on a steep slope passed for rock, one-way drives were left leading to where a way was cut, and streets on which no car may leave counted as ways out. All are repaired, each with a test. The repairs of the second review, and the roughness of the scan, had no third look.
+
+**Verified** on Atum World 4bda8bc: the engine's five test parts and its CI; Malibu's houses built by it come out byte for byte as before, and so do the 15 older bridges here; 45 views are real pictures, and of the 41 older ones five have moved: the light station and McWay Falls without the trees on their rocks, and three by a bush or two; the play tests, the long drives in four parts now since one came near its limit; the ruler over all ten stretches, 54 km of lanes, at most 13.4% over 8 m; along all nine lines the swell is the same from both sides.
+
 ## Esalen, and a swell that turns towards the shore · 25 December 2026
 
 Branch feat/esalen, the engine's half is feat/swell-bends, its #71, and fix/bridges-to-the-bank, its #72. The ninth stretch goes from McWay past Esalen to Dolan Creek: 4.7 km, bridges over Hot Springs Creek (1963), Lime Creek (1975) and Dolan Creek (1961), 47 houses of which a laser saw 35, 41,213 trees. [Where the place stands](places/bixby/STATE.md).

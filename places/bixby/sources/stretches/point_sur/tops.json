@@ -1,0 +1,40 @@
+{
+ "about": "The highest that lasers saw, plants, roofs and rock alike, for tools/landscape/crags.py: USGS 3DEP, CA_FEMA_Z4_B1_2018, CA_FEMA_Z4_B2_2018, USGS_LPC_CA_WestCoastElNinoUTM10_2016_LAS_2017, public domain, worked out by Microsoft's Planetary Computer",
+ "model": [
+  "sign:https://usgslidareuwest.blob.core.windows.net/usgs-3dep-cogs/usgs-cogs/CA_FEMA_Z4_B2_2018/dsm/CA_FEMA_Z4_B2_2018-dsm-2m-0-17.tif",
+  "sign:https://usgslidareuwest.blob.core.windows.net/usgs-3dep-cogs/usgs-cogs/CA_FEMA_Z4_B1_2018/dsm/CA_FEMA_Z4_B1_2018-dsm-2m-3-0.tif",
+  "sign:https://usgslidareuwest.blob.core.windows.net/usgs-3dep-cogs/usgs-cogs/CA_FEMA_Z4_B1_2018/dsm/CA_FEMA_Z4_B1_2018-dsm-2m-4-0.tif",
+  "sign:https://usgslidareuwest.blob.core.windows.net/usgs-3dep-cogs/usgs-cogs/USGS_LPC_CA_WestCoastElNinoUTM10_2016_LAS_2017/dsm/USGS_LPC_CA_WestCoastElNinoUTM10_2016_LAS_2017-dsm-2m-28-24.tif",
+  "sign:https://usgslidareuwest.blob.core.windows.net/usgs-3dep-cogs/usgs-cogs/USGS_LPC_CA_WestCoastElNinoUTM10_2016_LAS_2017/dsm/USGS_LPC_CA_WestCoastElNinoUTM10_2016_LAS_2017-dsm-2m-27-25.tif",
+  "sign:https://usgslidareuwest.blob.core.windows.net/usgs-3dep-cogs/usgs-cogs/USGS_LPC_CA_WestCoastElNinoUTM10_2016_LAS_2017/dsm/USGS_LPC_CA_WestCoastElNinoUTM10_2016_LAS_2017-dsm-2m-28-25.tif",
+  "sign:https://usgslidareuwest.blob.core.windows.net/usgs-3dep-cogs/usgs-cogs/USGS_LPC_CA_WestCoastElNinoUTM10_2016_LAS_2017/dsm/USGS_LPC_CA_WestCoastElNinoUTM10_2016_LAS_2017-dsm-2m-27-24.tif"
+ ],
+ "sign": "https://planetarycomputer.microsoft.com/api/sas/v1/token/usgslidareuwest/usgs-3dep-cogs",
+ "frame": {
+  "at": [
+   -121.87709353335619,
+   36.300308854953485
+  ],
+  "is": [
+   0,
+   0
+  ],
+  "metres": [
+   89820.60468284161,
+   110964.57729196687
+  ]
+ },
+ "grid": {
+  "at": [
+   -3136,
+   -2944
+  ],
+  "step": 2,
+  "size": [
+   3137,
+   2945
+  ]
+ },
+ "fit": false,
+ "else": 9999
+}
