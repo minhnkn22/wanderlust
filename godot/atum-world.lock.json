@@ -1,7 +1,7 @@
 {
   "version": 1,
   "repository": "https://github.com/anka-ventures-labs/atum-world",
-  "commit": "8b40f3833cb29c90385fbab72ab1f14032cd42da",
+  "commit": "fee688f4cfd6d73bb78375fd3fab5c3b38848592",
   "files": {
     "LICENSE": "693b30ae48cc496bb0aad257c682c837f78240f8cc145eae2d40f2b8d759d7a2",
     "README.md": "2cc0127df1f16b3de1cf133d59b053c6fd6c028d9e993d7a7483697245c2050e",
@@ -255,7 +255,7 @@
     "vegetation/shelf.gd": "ed2f2c705849cc74401276b62548898ec16902c87d6869b3ef990502d4d465f1",
     "vegetation/stand.gd": "ee1d0303e8040071231bf09567fe4313de30ceb9bac6c2f4a61c2ccbafa2623f",
     "vegetation/vegetation.gdshaderinc": "6d05a26119d9e2494c43b0e65a77b2472614abfa302b7c7309a7b31dc5c30b87",
-    "vehicles/README.md": "b67c38e54f705d19a852b5eddf27626e11d08db60e7706bdec0a2810d40c1af2",
+    "vehicles/README.md": "4ed2b53274357d3298f0f0766f8b4cd258b688e7627152de62c6dadf84b7b25a",
     "vehicles/bodywork.gd": "c65103a82f57961617d5d485fb02c84c5b1346a6019dcf02322ae93bd104a94b",
     "vehicles/cabin.gd": "8d936c964b5554721a4be91d8df344fcc377e409e31bac9d181d753bf1450394",
     "vehicles/car.gd": "3a4be6dfac3bcfab6dd648e661a62c3d4427c8f4c6f13a7f81e72e2a7d084c78",
@@ -274,6 +274,8 @@
     "vehicles/lights.gd": "df13dac24ccf62c738ba29c57984684467d4b6490db6d64b30b66574d05348da",
     "vehicles/mirror.gdshader": "b72e5ed050cc488f90738f9acb7ed7386c2957d32425aae27c1505d29e17e46f",
     "vehicles/mirrors.gd": "829652d911f221c75d252d2c931640963ad3f2dfd8c7fa6729a32449fe016411",
+    "vehicles/rear_camera.gd": "7cde86ac40e7a84b969d9d6cf7aa4f502ae68fd7a96e1f4f44bcda10c28d6627",
+    "vehicles/rear_camera.gdshader": "db3768a517c988edc8a37df5c3e86097ba13aaa0cc608dac69c7a269a84f2a8d",
     "vehicles/surroundings.gd": "ef45abf21c2fa7c37eae217ac4484db443002b867cc4efef60f0dd998ada58bd",
     "vehicles/way_back.gd": "195f7341cf1145ce7d6914104ea4e51670227d78a1cd2f772b0692f76e7abc89",
     "vehicles/windscreen.gd": "98d1f77c9e89330c6a702e7df52856165e4f7ed233674e834543f0aeb3181a23",

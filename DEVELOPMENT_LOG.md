@@ -11,6 +11,10 @@ Branch feat/hedges, the engine's half is Atum World #85. The solid green boards 
 - **Reused:** the trees' leaves shader and grower, their reading of green, the kerbs' list of ways in.
 - **Skipped:** holes and brown spots in long hedges, the hill side. No second pair of eyes has looked at this batch: the owner asked to pause before Astra's review.
 
+- **What else was only here:** the reversing camera, now `vehicles/rear_camera.gd` in Atum World and used from there. [What stays and why](docs/atum-world.md#what-moved-and-what-is-still-only-here--23-december-2026).
+
+**Verified:** the engine's five test parts, the whole native suite in its four parts, [pictures](docs/godot-hedges.md). Not measured: the cost of a frame.
+
 **Paused here at the owner's wish.** The sweep every 90 minutes is switched off.
 ## Malibu's kerbs · 27 December 2026
 
