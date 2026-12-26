@@ -87,7 +87,7 @@ uniform float seconds;
 uniform float storm;
 varying vec3 crown_normal;
 varying vec3 place;
-varying float stem;
+varying float rise;
 varying float straw;
 varying float kit;
 void vertex() {
@@ -97,7 +97,7 @@ void vertex() {
 	place = (MODEL_MATRIX * vec4(VERTEX,1.)).xyz;
 	vec2 p = place.xz;
 	float v = 1.-UV.y;
-	stem = 1.;
+	rise = 1.;
 	straw = 0.;
 	kit = 0.;
 	if(palm){
@@ -109,7 +109,7 @@ void vertex() {
 	}else{
 		COLOR.rgb *= round(1.0 / COLOR.a);
 		float h=clamp((fract(v*2.)-.008)/.984,0.,1.);
-		stem = h;
+		rise = h;
 		float gust=sin(seconds*1.36+dot(p,vec2(.24,.39)));
 		float flutter=sin(seconds*3.7+dot(p,vec2(1.14,.66)));
 		float tip=h*h*(1.+storm*2.61);
@@ -128,7 +128,10 @@ void fragment() {
 	// NEAR FADE
 	float fade = smoothstep(30.0, 149.0, length(VERTEX));
 	vec4 leaf = texture(atlas, UV, mix(-0.51, 0.14, fade));
-	ALBEDO = leaf.rgb * COLOR.rgb;
+	// Where a card covers a sliver of a pixel, what its corners bring is carried on far beyond them,
+	// and the bloom makes a green flash of one such pixel.
+	float stem = clamp(rise, 0.0, 1.0);
+	ALBEDO = leaf.rgb * clamp(COLOR.rgb, vec3(0.0), vec3(4.0));
 	if(!palm){
 		// Chaparral leaves are darker and more saturated in the sun than
 		// the plates, which were lit flat for the browser. Tips catch more

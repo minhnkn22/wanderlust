@@ -8,12 +8,14 @@ Branch feat/real-trees, the engine's half is feat/surveyed-trees. [13,296 survey
 - **Eight thousand trees that were none.** To find trees in hedges, the tool looks beside the highest ones as well, and counted the rims of single crowns. In Malibu it had looked right. An invented tree alone on a lawn told, and the review found the broad ones that were left. Over the photograph each circle lies on one crown now.
 - **A black picture** and frames that timed out came from a full memory, not from the trees: the same without them.
 - **Two of five test parts of the engine had said nothing.** They skip themselves where a tool is not installed, and end well. The script that starts them here says so now.
+- **A green flash on the hill** in one picture of dozens. Neither the trees nor the shader that was suspected first: with the clock stopped and one material after the other hidden, it was the bush cards that the game has had since the beginning, asked for their colour outside themselves. The former game does it 5 times in 360 moments from six places, this one not in 660. The cure is Atum World's #79 as well.
 - **Skipped:** bushes and hedges below 3.2 m, burned and dead trees, signs and yards.
 
 Astra reviewed both halves and held them: seven findings, all of them right. The weightiest: heights jumped by up to six metres where two squares of the survey meet and little ground was seen, one broad crown was seven trees and a level hedge one, trees of the browser stood in surveyed ones at the back of the hill, fifteen trees stood in houses up there, and a thousand on no ground at all. All are repaired, each with a test.
 The native suite found one more: a real tree stood in the way from the player's parked car to their door.
 
-**Verified:** VERIFIED
+**Verified:** the native suite in its four parts on the final build. All passed but `trees`, whose newest question was wrong: it wanted whoever saved in a trunk to go on beside it also up the hill, where nobody ever walked and one is rightly put beside the car. It asks that of the 14 trunks where people walk now, and passes (within 3.5 m).
+`roadside.mjs` finds 13,296 trees on drawn ground, 1,046 of them solid. `flashes_views.gd` passes. Frames cost at most 1.1 ms more than before. Atum World's #78 and #79 are merged, their checks passed, and the pin is their merge (eb6be1b5). **Not done:** driven by a person, or timed on another computer.
 
 ## The real houses on Malibu's hill side · 26 December 2026
 

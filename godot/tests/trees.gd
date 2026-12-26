@@ -79,13 +79,17 @@ func _older(g, rows: PackedFloat32Array, kinds: Array):
 	file.close()
 	state.driving = false
 	var tried := 0
+	var reached := 0
 	for i in range(0, rows.size(), Row):
 		var p := Vector3(rows[i + 1], 0, rows[i + 3])
 		var s: float = road.project(p)
 		if s < road.data.start + 40.0 or s > road.data.end - 40.0 or absf((p * road.frame(s)).x) > 45.0 or kinds[int(rows[i])] == "laurel_sumac": continue
 		tried += 1
-		# Every seventh does, and takes a second.
-		if tried % 7: continue
+		# Up the hill nobody ever walked: from there one is put beside the car. A step from the pavement or the sand counts, and there every tree.
+		var x: float = (p * road.frame(s)).x
+		var near: bool = x < road.kerb + 2.7 + 0.5 and (x > -road.kerb - 3.2 or is_finite(road.beach_y(s, x)))
+		if near: reached += 1
+		elif tried % 25: continue
 		state.car = road.pose(s, g.route.mainLane, 1)
 		state.station = s
 		state.feet = p
@@ -95,9 +99,10 @@ func _older(g, rows: PackedFloat32Array, kinds: Array):
 		file.close()
 		check(g.load_trip(), "not read at %.0f" % s)
 		check(not g.driving and g.clear_foot(g.feet) and not road.blocked(g.feet, 0.244, g.foot_s), "in a trunk at %.0f" % s)
-		check(Vector2(g.feet.x - p.x, g.feet.z - p.z).length() < 12.0, "%.0f m from the trunk at %.0f" % [Vector2(g.feet.x - p.x, g.feet.z - p.z).length(), s])
+		check(Vector2(g.feet.x - p.x, g.feet.z - p.z).length() < (3.5 if near else 60.0), "%.0f m from the trunk at %.0f" % [Vector2(g.feet.x - p.x, g.feet.z - p.z).length(), s])
 	DirAccess.remove_absolute(g.save_base + ".manual")
-	check(tried > 200, "only %d trunks to stand in" % tried)
+	check(tried > 200 and reached > 10, "only %d trunks to stand in, %d where people walk" % [tried, reached])
+	print(reached, " trunks where people walk, of ", tried)
 
 
 class Field:

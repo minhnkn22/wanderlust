@@ -43,7 +43,7 @@ throw shade, move in the wind and darken the ground below. `--no-trees` hides th
 
 ## Cost
 
-Whole frames are at most 1.6 ms longer than in the game before, of 19 to 24 ms, in six views on an M2 Mac mini at 1280 × 720: where the browser's cards of leaves went, others came. Textures hold
+Whole frames are at most 1.1 ms longer than in the game before, of 18 to 24 ms, in six views on an M2 Mac mini at 1280 × 720: where the browser's cards of leaves went, others came. Textures hold
 95 MB more. [Numbers and pictures](../records/runs/engines/trees/README.md).
 
 ## Known gaps
@@ -52,6 +52,12 @@ Whole frames are at most 1.6 ms longer than in the game before, of 19 to 24 ms, 
 - The boxes of trunks are as thick as a rule says, and the drawn trunks a little thinner or thicker.
 - Bushes and hedges below 3.2 m are not the real ones yet.
 - No dead or burned trees, and no fruit, blossoms or litter.
+
+## A hill that flashed
+
+Now and then a far bush on the hills lit up green for one moment. That was older than these trees and came to light while looking at them. Where a card of leaves covers a sliver of a pixel, the graphics chip carries on what its corners hold far beyond them, and bloom made a
+disc of the one pixel that came out a hundred times too bright. From six places on the pavement the former game did it 5 times in 360 moments, this one not once in 660. `scenery.gd` limits what the corners bring, and Atum World's leaves do too.
+`godot/tests/flashes_views.gd` watches four of those places and needs a screen (`node godot/check.mjs PROJECT --metal`).
 
 ## What is shared
 

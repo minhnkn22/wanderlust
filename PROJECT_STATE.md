@@ -4,6 +4,8 @@
 
 Branch feat/real-trees, the engine's half is Atum World's feat/surveyed-trees. [13,296 trees](docs/godot-trees.md) stand along the highway where the laser survey of 2023 saw them, as high and as broad, in the greens that they have in the photograph of 2022: palms by the villas, street trees, hedges, the blue gums on the ridge. The browser's trees and its palms along the kerb are gone from this drive. Which kind a tree is, unless it is a palm, is a guess.
 
+The hills no longer flash green now and then: a fault of the bush cards that was there before.
+
 The game is on Atum World's present state again, some fifty merges further.
 
 Next: signs, yards and car parks before the shops, and the light of their windows on the street.

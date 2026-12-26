@@ -207,12 +207,13 @@ try {
   }
   assert(!failed.length, 'Failed: ' + failed.join(', '))
   // Opt in on a graphics host. Keep ordinary CI headless.
-  if (process.argv.includes('--metal')) for (const lab of ['vegetation', 'shore', 'room', 'people', 'coast']) {
+  if (process.argv.includes('--metal')) for (const lab of ['vegetation', 'shore', 'room', 'people', 'coast', 'flashes']) {
+    const whole = lab === 'coast' || lab === 'flashes'
     const shots = join(run, lab)
     mkdirSync(shots)
     const result = spawnSync(exe, [
-      '--audio-driver', 'Dummy', '--path', lab === 'coast' ? project : run, '--quit-after', '1200',
-      '--script', lab === 'coast' ? resolve('godot/tests/coast_views.gd') : `res://tests/anka_${lab}_views.gd`, '--', shots,
+      '--audio-driver', 'Dummy', '--path', whole ? project : run, '--quit-after', '1200',
+      '--script', whole ? resolve(`godot/tests/${lab}_views.gd`) : `res://tests/anka_${lab}_views.gd`, '--', shots,
       '-NSAppSleepDisabled', 'YES',
     ], { encoding: 'utf8', timeout: 180000 })
     console.log(result.stdout)
