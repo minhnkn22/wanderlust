@@ -11,7 +11,7 @@ finer than the pictures used before. [DATA.md](../DATA.md) has the source. It be
 
 | File in `godot/regions/` | What it holds | How it was got |
 | --- | --- | --- |
-| `malibu_road/road.json`, `make.py` | what to read, and how to read it again | our plan for Atum World's `tools/streets/worn.py` |
+| `malibu_road/road.json`, `make.py` | what to read, and how to read it again | our plan for `tools/streets/worn.py`, in Atum World since its #82 |
 | `malibu_road/worn.webp`, `worn.json` | how light the tar is, every 10 cm for 2.7 km, one grey sheet of 0.5 MB | read by the tool |
 | `malibu_road/asphalt_floor.webp` | stones, close to | a scan by Poly Haven without cracks in it |
 | `malibu_highway/markings.json` | lines, crossings, arrows, words | traced again on the new photograph |

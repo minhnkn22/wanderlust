@@ -2,7 +2,7 @@
 
 ## The real surface of Malibu's highway · 26 December 2026
 
-Branch feat/real-road, the engine's half is Atum World's feat/worn-road. The highway [carries its real patches, dark lanes and painted words](docs/godot-road-surface.md), read off a photograph of 7 cm a pixel from January 2025. The rain on it looks like rain, and far trees have the same haze as the hills.
+Branch feat/real-road, the engine's half is Atum World #82. The highway [carries its real patches, dark lanes and painted words](docs/godot-road-surface.md), read off a photograph of 7 cm a pixel from January 2025. The rain on it looks like rain, and far trees have the same haze as the hills.
 
 Next: what else that photograph shows better than the older ones: kerbs, entrances, yards and roofs. Then the speed at which the car drives itself in town, and signals at the crossings.
 

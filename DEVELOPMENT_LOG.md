@@ -14,7 +14,7 @@ Branch feat/real-road, the engine's half is Atum World's feat/worn-road. One sca
 
 Astra reviewed both halves and held them: eight findings, all right and all repaired. A car was parked on the crossing that is newer than the photograph of the cars, and another beside a second one. A photograph with no road in it made a black sheet that called itself fully seen, one with no lines was moved under them all the same, and a slanting gap between sheets was filled as if it were a hair. The script read single pixels where the shader reads between them. Three numbers in the notes and one credit were wrong.
 
-**Verified:** the five test parts of the engine; the whole native suite in its four parts, with `road_surface` new and the crossings in `highway`; the beach row and the pier's car park come out of the changed tools byte for byte as before; [pictures and costs](records/runs/engines/road/README.md).
+**Verified:** the five test parts of the engine, whose #82 is merged with its check passed; the whole native suite in its four parts, with `road_surface` new and the crossings in `highway`; the beach row and the pier's car park come out of the changed tools byte for byte as before; [pictures and costs](records/runs/engines/road/README.md).
 ## The yards before Malibu's shops · 26 December 2026
 
 Branch feat/shop-yards, the engine's half has the same name. Shops stood in bushes and behind the browser game's fences where the photograph has car parks. [31 yards with 33 entrances and 142 stalls](docs/godot-yards.md) now.
