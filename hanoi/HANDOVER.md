@@ -9,6 +9,7 @@ State of 26 December 2026, on Atum World 864cd96. Branch `claude/elegant-hamilto
 It has never run on a real graphics card. That comes first, and it needs a Mac or a PC:
 
 ```sh
+git -C ~/ocean-park checkout -- hanoi/game/data/ground  # only once, if a version before 26 December was built there
 git -C ~/ocean-park pull          # or: git clone --depth 1 --branch claude/elegant-hamilton-imr9xt https://github.com/minhnkn22/wanderlust.git ~/ocean-park
 cd ~/ocean-park/hanoi
 sh tools/try.sh numbers           # builds the place the first time, then two minutes of measuring, into numbers.txt
@@ -33,7 +34,7 @@ Light and vegetation were not at Malibu's level on 24 December. Since then all t
 - **What seemed to float:** cars by night and from behind, scooters at a kerb, lamp posts and trunks. Each has its dark on whatever ground is there, road, kerb or slabs, and scooters stand on their wheels. Trunks had been drawn inside out.
 - **Parked cars** stand where photographs show them, by kind of street: `research/parking.json`. In 301 streets they stand along one kerb on the road, and traffic moves over.
 
-Known to be weaker still: white walls are a little dark beside the road under a closed sky, benches, booths and gates have no dark at their feet, and of the streets with cars on the road only San Hô was held against a photograph.
+Known to be weaker still: white walls are a little dark beside the road under a closed sky, the piers of school gates look like raw concrete, the deep part of the lagoon is paler than on its photograph, huts there throw no shadow at 17:00, and of the streets with cars on the road only San Hô was held against a photograph.
 
 ## Given back to Atum World on 25 December
 
@@ -43,6 +44,11 @@ Known to be weaker still: white walls are a little dark beside the road under a 
 - What is different here from other places stands in `try.json`: versions of Python packages, ports, buttons for a phone.
 - Ten gates in the old villages had stood a kerb too low. The check `stands` found them, and Atum World's finish sets them right.
 
+## What lies elsewhere
+
+- Atum World's backup branch `claude/elegant-hamilton-imr9xt-unfinished` has the folder `workbench`: scenes and scripts that measure light, cars, costs and walks, what was tried and did not work, and what is open for each vehicle. This repository's branch of that name keeps older states of Ocean Park and nothing that is still needed.
+- **Five cars can not be built again from Git alone:** Defender, Porsche 930, Volvo S90, VW T1 and Wrangler start from other people's models (CC BY 4.0) that are not kept anywhere here. Their `recipe.json` in Atum World has address and checksum. The finished cars are in Git.
+
 ## In what order to go on
 
 1. Numbers and pictures from a real graphics card.
@@ -50,7 +56,7 @@ Known to be weaker still: white walls are a little dark beside the road under a 
 3. Into Atum World, by data and without names of this place: strips, tree pits and mixed rows of tools/green.py, kerb, poles and bus bays of tools/furniture.py.
 4. An independent review of both pull requests, and Malibu, Bixby and Saigon tried on this engine, before anything is merged.
 
-Wanted from whoever is there: photographs of San Hô and of the tree avenue at the Sapphire towers from the street, TechnoPark and the lagoon by day, the lagoon by night, and the insides of VF 6, VF 9 and VF e34.
+Wanted from whoever is there: photographs of San Hô and of the tree avenue at the Sapphire towers from the street, TechnoPark by day, the lagoon by night, the kindergarten's edge and the school gates from the street, and the insides of VF 6, VF 9 and VF e34.
 
 ## What was begun and is not built
 

@@ -270,6 +270,19 @@ Checked by `npm run lab:phone` in an emulated phone held sideways and upright: d
 
 Local to the browser game: it is a page, and the native game has no phone build. A second game in a browser would be the reason to share it.
 
+## Ocean Park: the lagoon and a school by their photographs · 26 December 2026
+
+The owner asked why there were no photographs of the school. Nobody had looked. Places with a name are searched for first since then; `hanoi/research/places.json` says what was found, where, and what was not.
+
+- **Salt lagoon:** huts of palm leaf and loungers of wood in place of white parasols, a pale shelf that breaks off to deep water, and a lawn that runs out into the sand. The deep part is still paler than on the photograph.
+- **Palms** looked like banana plants from 30 m on, in every version so far: the simple form had whole leaves as pictures on panes. It has single leaflets now, for 8 % of the triangles at the beach and 16 % in the street with the most palms, shadows included.
+- **The Vinschool behind the towers** has four storeys instead of six (the height raster had 23 m, the photograph 16.8), its canopy with the name, darker panels, a court with trees and a gate. All seven school plots have an edge, gates and a name. The kindergarten still wears that school's front, and its fence is a guess.
+- **Walks** in such grounds first ran along service roads, where a car drove through five people in a test. They cross squarely now. Three side doors cannot be reached on foot for it.
+- **Seven cars** mirror calmly (VF 6, VF 8, VF 9, Limo, Minio, Morning, i10). The tail of the VF 6 had been read wrongly from its photograph, by up to 6 cm. Seams miss by some tenths of a millimetre more.
+- **An update is no longer refused:** what a build makes has left Git, and `sh tools/try.sh update` does it in one step. Only the step to this version still needs `git checkout -- hanoi/game/data/ground`.
+- **Checked:** the nine checks of `tests/checks.json` twice, and the update from the version before, built, to this one.
+- **Not known:** any frame rate on a graphics card. **Open and not begun:** the school's portal and gatehouse, the kindergarten in its colours, the villas' streets, the village lane. [HANDOVER](hanoi/HANDOVER.md) has their measures, colours and addresses.
+
 ## Ocean Park: calm paint, and no more balls of light · 25 December 2026
 
 - **Cars** looked crumpled close by: the clear coat of the light copies showed each triangle. It is softer now, and up to four cars are drawn whole, the largest in the picture. The copies themselves are made anew in Atum World and come with the version after this one.
