@@ -42,6 +42,7 @@ func _init(route: Dictionary):
 		footing.samples = FileAccess.get_file_as_bytes("res://data/" + footing.file)
 	lot = _lot("res://lot.gd", data.kerb + 0.3)
 	yards = _lot("res://yards.gd", data.kerb + PAVEMENT)
+	if yards: yards.start = data.kerb - 0.6
 	for row in data.samples:
 		points.append(Vector3(row[0], 0, row[1]))
 	for post in data.get("posts", []):
@@ -283,9 +284,11 @@ func blocked(p: Vector3, r: float, hint := 0.0, over_rail := false, previous := 
 	var x := local.x
 	if kerbside and kerbside.blocked(p, r, previous): return true
 	for one in lots:
-		if x * one.side < 0.0 or not one.near(p, r + 0.5): continue
+		if x * one.side + r < one.start or not one.near(p, r + 0.5): continue
 		var may: int = one.allows(p, r, t, previous)
-		if may != one.UNKNOWN: return may == one.CLOSED
+		if may == one.UNKNOWN: continue
+		# Yards lie between houses, trees and poles, and nobody goes through those. The car park has its own.
+		return may == one.CLOSED or (one == yards and _walled(p, r, previous))
 	var forecourt := absf(s - shop_s) < 18
 	var pier := absf(s - pier_s) < 24
 	if x < -rail - r and pier and local.x > -kerb - 3.0:
@@ -295,14 +298,23 @@ func blocked(p: Vector3, r: float, hint := 0.0, over_rail := false, previous := 
 	if absf(x) > kerb - 0.5:
 		if forecourt and kiosk(p * shop, r):
 			return true
-		for wall in walls.get(floori(p.x / 32), []):
-			var q: Vector3 = p * wall[0]
-			if absf(q.x) < wall[1] + r and absf(q.z) < wall[2] + r:
-				return true
+		if _walled(p, r, previous): return true
 	if r <= 0.5 and x < -kerb - 0.5 and is_finite(beach_y(s,x)):
 		return false
 	# Keep the unsurveyed edges and the deep-water boundary closed.
 	return x > ((23.0 + frontage) if forecourt else kerb + 2.7) - r or x < -(kerb + (3.0 if pier else 2.7)) + r
+
+
+# Whether a circle is in a house, a trunk or a pole. Who is in one already may go away from its middle.
+func _walled(p: Vector3, r: float, previous := Vector3.INF) -> bool:
+	for wall in walls.get(floori(p.x / 32), []):
+		var q: Vector3 = p * wall[0]
+		if absf(q.x) >= wall[1] + r or absf(q.z) >= wall[2] + r: continue
+		if previous.is_finite():
+			var old: Vector3 = previous * wall[0]
+			if absf(old.x) < wall[1] + r and absf(old.z) < wall[2] + r and q.length_squared() > old.length_squared(): continue
+		return true
+	return false
 
 
 func on_deck(p: Vector3) -> bool:

@@ -93,7 +93,10 @@ export function things(file) {
         low[k] = Math.min(low[k], at[3 * i + k])
         high[k] = Math.max(high[k], at[3 * i + k])
       }
-      out.push({ top: crest(at, points), low, high, x: (low[0] + high[0]) / 2, z: (low[2] + high[2]) / 2, material: model.materials[primitive.material].name, corners: points.length })
+      // Where it stands, and half as thick as it is there.
+      const base = points.filter((i) => at[3 * i + 1] < low[1] + 0.4)
+      const [x0, z0, x1, z1] = [0, 2].flatMap((k) => [Math.min(...base.map((i) => at[3 * i + k]))]).concat([0, 2].map((k) => Math.max(...base.map((i) => at[3 * i + k]))))
+      out.push({ foot: [(x0 + x1) / 2, (z0 + z1) / 2], thick: Math.min(Math.max(x1 - x0, z1 - z0) / 2, 0.4), top: crest(at, points), low, high, x: (low[0] + high[0]) / 2, z: (low[2] + high[2]) / 2, material: model.materials[primitive.material].name, corners: points.length })
     }
   }
   return out
@@ -283,6 +286,8 @@ export function replace(data) {
   // Palms and poles: what hangs high in the air goes or stays with what carries it, wherever it reaches itself.
   const roadside = readdirSync(data).filter((name) => SIDE.test(name))
   const long = ({ low, high }) => Math.hypot(high[0] - low[0], high[2] - low[2])
+  // One that carries the wires stands at the back of the pavement, whatever lies behind it.
+  const pole = ({ low, high, material }) => low[1] < 1 && high[1] > 4 && specs[material].map !== PALM.trunk
   const posts = roadside.flatMap((name) => things(join(data, name))).filter((one) => one.low[1] < 1 && one.high[1] > 4 && long(one) < 4)
     .map(({ x, z, top, material }) => ({ top, palm: specs[material].map === PALM.trunk, felled: there(x, z) && (inside(x, z, 0.1) || (specs[material].map === PALM.trunk && yard(x, z, 0.2))) }))
   const carrier = ({ x, z, material }) => {
@@ -293,8 +298,7 @@ export function replace(data) {
     if (fence(part)) return false
     if (part.high[1] < 0.12 || long(part) > 12) return true
     const own = part.low[1] > 3 && carrier(part)
-    // A pole that carries the wires stands at the back of the pavement, whatever lies behind it.
-    if (!own && part.low[1] < 1 && part.high[1] > 4 && specs[part.material].map !== PALM.trunk) return !there(part.x, part.z) || !inside(part.x, part.z, 0.1)
+    if (!own && pole(part)) return !there(part.x, part.z) || !inside(part.x, part.z, 0.1)
     return own ? !own.felled : !there(part.x, part.z) || !(inside(part.x, part.z, 0.1) || yard(part.x, part.z, 0.2))
   }
   for (const name of readdirSync(data)) {
@@ -312,7 +316,11 @@ export function replace(data) {
     else if (HILL.test(name)) count.wild += sift(join(data, name), ({ x, z, material }) => !canopy(material) || !there(x, z) || !(inside(x, z, 0.4) || yard(x, z, 0.5)))
   }
   const before = route.walls.length
-  route.walls = route.walls.filter(([[x, , z]]) => !there(x, z)).concat(made)
+  // Where one walks from the pavement into a yard, the poles between are in the way.
+  const poles = roadside.flatMap((name) => things(join(data, name))).filter((one) => pole(one) && long(one) < 4 && there(one.x, one.z) && !inside(one.x, one.z, 0.1) && yard(...one.foot, 0.6))
+    .map(({ foot: [x, z], thick }) => [[+x.toFixed(2), 0, +z.toFixed(2)], 0, +thick.toFixed(2), +thick.toFixed(2)])
+  count.poles = poles.length
+  route.walls = route.walls.filter(([[x, , z]]) => !there(x, z)).concat(made, poles)
   route.fronts = true
   assert.equal(count.leaves, 0, 'Hedges beyond the sections')
   count.leaves = hedges.length

@@ -17,6 +17,8 @@ const ASPHALT := Color(0.135, 0.129, 0.118)
 var data := "res://data/lot.json"
 # -1 towards the sea, 1 towards the hill.
 var side := -1.0
+# How far from the middle of the road it begins. Nearer nobody needs to ask.
+var start := 0.0
 var standing: Parked
 ## What else nobody walks or drives through: {"at": Transform3D, "half": Vector2 across and along}.
 var solids: Array = []

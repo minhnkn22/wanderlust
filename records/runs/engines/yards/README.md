@@ -4,7 +4,7 @@ What this led to is in [the notes](../../../../docs/godot-yards.md).
 
 ![Before, left, and after](before-after.webp)
 
-Same stations and cameras, at two in the afternoon. The car park at 17,010, the shops by the pier, the inn at 16,740, the inn at 16,190, and on foot in the car park at 17,000, where the hill was before. An M2 Mac mini, Godot 4.7.2, Metal.
+Taken before the repairs of the review, after which other stalls are taken. Same stations and cameras, at two in the afternoon. The car park at 17,010, the shops by the pier, the inn at 16,740, the inn at 16,190, and on foot in the car park at 17,000, where the hill was before. An M2 Mac mini, Godot 4.7.2, Metal.
 
 ## Cost
 
@@ -23,4 +23,6 @@ Meshes hold 360 MB instead of 365, textures as before. `lot.json` is 0.8 MB.
 
 ## Driven and walked
 
-`yards` in the native suite: a car gets off the road at all 33 entrances and nowhere beside them, and drives up into one with pedals and wheel. 390 walks in and around the yards, the largest step 8 cm, nobody in a house, a trunk or a parked car. At 599 places one steps from the pavement into a yard.
+`yards` in the native suite: a car gets off the road at all 33 entrances and nowhere beside them, and drives into one and out again with pedals and wheel. 390 walks in and around the yards, the largest step 8 cm, nobody in a house, a trunk or a parked car. At 597 places one steps from the pavement into a yard. All 62 parked cars stand on level ground with all of themselves, in nothing and beside each other.
+
+Whether something is in the way of a car on the road takes 11.6 µs to find out, 11.2 before there were yards, and 52 µs for one in a yard.

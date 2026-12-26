@@ -1,7 +1,7 @@
 # The yards before the shops · 26 December 2026
 
 The shops on the hill side of Malibu's highway stood in bushes, some of them behind a fence. The aerial photograph has car parks, forecourts and driveways there. Now the native game has them: 31 yards along
-2.7 km with 33 entrances, 138 stalls and 60 parked cars. One turns in from the road, parks before a shop and drives out again, or walks over the pavement to its window.
+2.7 km with 33 entrances, 142 stalls and 62 parked cars. One turns in from the road, parks before a shop and drives out again, or walks over the pavement to its window.
 
 ![Before, left, and after](../records/runs/engines/yards/before-after.webp)
 
@@ -11,7 +11,7 @@ The shops on the hill side of Malibu's highway stood in bushes, some of them beh
 | Cutting, ground, cars | Atum World's `tools/streets/lot.py`, `streets/lot.gd`, `streets/lot_cars.gd` | As for the [car park beside the pier](godot-car-park.md) |
 | Place | [`godot/regions/malibu_yards`](../godot/regions/malibu_yards) | `yards.json`, what was read off the photograph, `make.py`, and `lot.json`, what was made of it |
 | Adapter | [`yards.gd`](../godot/malibu/yards.gd), on top of [`lot.gd`](../godot/malibu/lot.gd) | Colours, how full they are, what stops a walker or a car on this side of the road |
-| Gone | [`fronts.mjs`](../godot/fronts.mjs), [`trees.mjs`](../godot/trees.mjs) | Fences, bushes and boxes of the browser game that would stand in a yard, and shrubs. Its poles stay, for they carry wires |
+| Gone | [`fronts.mjs`](../godot/fronts.mjs), [`trees.mjs`](../godot/trees.mjs) | Fences, bushes and boxes of the browser game that would stand in a yard, and shrubs. Its poles stay, for they carry wires, and those between pavement and yard are solid now |
 
 `road.gd` keeps a list of such grounds, `lots`. A third needs a file in `data/` and a line there.
 
@@ -28,7 +28,8 @@ The shops on the hill side of Malibu's highway stood in bushes, some of them beh
 - A car comes in only over an entrance. Elsewhere the back of the pavement holds it, as before.
 - G, the self-driving, asks to be driven out first, as in the car park.
 - The shop and café with its forecourt, where the game's first errand leads, stays as it was.
-- Trips saved before stand on the road or the pavement and are not touched.
+- Trips saved before stand on the road or the pavement and are not touched. Who was saved where a lamp is solid now walks out of it.
+- Street lamps and poles are solid only where a yard begins behind them. Elsewhere one still walks through the 15 cm of a lamp at the back of the pavement.
 
 ## Cost
 

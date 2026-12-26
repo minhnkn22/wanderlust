@@ -1,7 +1,7 @@
 {
   "version": 1,
   "repository": "https://github.com/anka-ventures-labs/atum-world",
-  "commit": "e2cb88738c378767b7324ac458cc856ef49eaa82",
+  "commit": "5d46a322fa525f215b8c4d30213c763aa2251c64",
   "files": {
     "LICENSE": "693b30ae48cc496bb0aad257c682c837f78240f8cc145eae2d40f2b8d759d7a2",
     "README.md": "2cc0127df1f16b3de1cf133d59b053c6fd6c028d9e993d7a7483697245c2050e",
@@ -210,7 +210,7 @@
     "streets/fleet.gd": "97bc264ef9e7bf00e40c8b71e49c08c1b5ca81c9adf66f8f5afbc56b5c13c07e",
     "streets/footing.gd": "95586cae7acec86407fc8c92b3730eb6ce83694ada6cf5684171c9778259b4cc",
     "streets/hulls.gd": "c68871764a8fa7d20136b66bcbfd3478487e3982013ca3ebe35f6424164e70d4",
-    "streets/lot.gd": "7df1bd9d171643550c393b956ec2a07bbc7bc34cac1a84c104f4977e177c3058",
+    "streets/lot.gd": "b3e6a6953b1f98bc0c45f9385b764d514e39b61e68a0984b0330981f6e8b82ac",
     "streets/lot.gdshader": "49b3811168a4742708c91b6b24446069a165e887216739aee7ae5dd61b941a6b",
     "streets/lot.gdshaderinc": "3410ce2a8f55123ece0f482ba895b5a5cb3b2c00322fa3273aba23da434610a9",
     "streets/lot_cars.gd": "7a83c7a580633d54d3070f63c5623687b81f9a27605f1a9558ed97ac8a598a90",

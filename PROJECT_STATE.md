@@ -2,7 +2,7 @@
 
 ## Yards before Malibu's shops · 26 December 2026
 
-Branch feat/shop-yards, the engine's half has the same name in Atum World. Where the shops of the hill side stood behind fences and bushes there are [31 yards, forecourts and driveways](docs/godot-yards.md) now, as the aerial photograph shows them, with cars in some of their 138 stalls. One drives in at 33 places and walks up to the windows.
+Branch feat/shop-yards, the engine's half has the same name in Atum World. Where the shops of the hill side stood behind fences and bushes there are [31 yards, forecourts and driveways](docs/godot-yards.md) now, as the aerial photograph shows them, with cars in some of their 142 stalls. One drives in at 33 places and walks up to the windows.
 
 Next: goods behind the windows, once Atum World has pictures of some, and what is left in [the hill side's known gaps](docs/godot-hillside.md#known-gaps).
 

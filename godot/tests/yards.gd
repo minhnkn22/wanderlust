@@ -33,6 +33,8 @@ func run():
 	var cars: int = yards.standing.cars.size()
 	check(cars >= 40 and cars <= 80, "%d cars stand in them" % cars)
 	_ground()
+	_parked()
+	_poles()
 	var gates := _gates()
 	_driven(gates)
 	_afoot(gates)
@@ -68,6 +70,31 @@ func _ground():
 	check(walls == 0, "%d of %d spots lie in a wall or a trunk" % [walls, spots])
 
 
+# Every parked car stands with all of itself on level ground, in no wall, trunk or pole and in no other car.
+func _parked():
+	var cars: Array = yards.standing.cars
+	for i in cars.size():
+		var body: Transform3D = cars[i].body
+		for a in [-1.0, -0.5, 0.0, 0.5, 1.0]:
+			for b in [-1.0, 0.0, 1.0]:
+				var p: Vector3 = body * Vector3(a * cars[i].half.x, 0, b * cars[i].half.y)
+				check(absf(yards.height(p.x, p.z) - body.origin.y) < 0.01, "car %d stands over %.2f at %.0f" % [i, yards.height(p.x, p.z), road.project(p)])
+				check(not road._walled(p, 0.0), "car %d stands in a wall at %.0f" % [i, road.project(p)])
+				for j in cars.size(): check(i == j or not yards.Parked.hits(cars[j].body, cars[j].half, p, 0.0), "cars %d and %d stand in each other" % [i, j])
+
+
+# What is drawn at the back of the pavement is as solid as it looks: these stand between it and a yard.
+func _poles():
+	for s in [15168.0, 16560.0, 16992.0]:
+		var pole := at(s, 15.19)
+		check(road.blocked(pole, 0.245, s), "one walks through the pole at %.0f" % s)
+		check(not road.blocked(at(s + 1.0, 15.19), 0.245, s) and not road.blocked(at(s, 14.4), 0.245, s), "but past it at %.0f" % s)
+	# Somebody whose trip was saved where there is a lamp now walks out of it, and does not get further in.
+	var lamp := at(15192.0, 14.8)
+	check(road.blocked(lamp, 0.245, 15192.0) and road.blocked(at(15192.0, 14.6), 0.245, 15192.0, false, at(15192.0, 14.5)), "the lamp holds")
+	for u in [14.55, 15.05]: check(not road.blocked(at(15192.0, u), 0.245, 15192.0, false, at(15192.0, (u + 14.8) * 0.5)), "who stands in a lamp gets out of it, %.2f" % u)
+
+
 # The middles of the entrances, as [station, half its width]: where one may drive between kerb and yard.
 func _gates() -> Array:
 	var gates := []
@@ -90,20 +117,25 @@ func _driven(gates: Array):
 		var s: float = gate[0]
 		var frame: Transform3D = road.frame(s)
 		var nose := Basis(Vector3.UP, frame.basis.get_euler().y - PI * 0.5)
-		# At the best place of the entrance, for a tree may stand behind another.
+		# At the best place of the entrance, for a tree may stand behind another. Everywhere on the way in is free, and so it is on the way back.
 		var u := 0.0
 		for aside in range(-6, 7):
 			var here: float = s + aside * 0.5
 			if absf(here - s) > gate[1] - 1.1: continue
-			var far := 9.0
-			while far < 24.0 and road.body_clear(Transform3D(nose, at(here, far)), here): far += 0.25
-			u = maxf(u, far)
+			var far := 8.0
+			while far < 24.0 and road.body_clear(Transform3D(nose, at(here, far + 0.2)), here): far += 0.2
+			var out := far
+			while out > 8.0 and road.body_clear(Transform3D(nose, at(here, out - 0.2)), here, Transform3D(nose, at(here, out))): out -= 0.2
+			if out < 8.3: u = maxf(u, far)
 		# Its middle at 17.5: the whole car is off the road.
-		check(u > 17.4, "a car gets %.1f m far at the entrance at %.0f" % [u, s])
+		check(u >= 17.4, "a car gets %.1f m far at the entrance at %.0f" % [u, s])
 		if u > 19.9: deep += 1
-		# Beside the entrance the pavement stays closed to it.
-		var beside := at(s + gate[1] + 2.6, 15.2)
-		check(yards.drives(beside.x, beside.z) or road.blocked(beside, 1.02, s), "the kerb beside the entrance at %.0f holds a car" % s)
+		# Beside the entrance the pavement stays closed to it, on either hand.
+		for hand in [-1, 1]:
+			var beside := at(s + hand * (gate[1] + 2.6), 15.2)
+			check(yards.drives(beside.x, beside.z) or road.blocked(beside, 1.02, s), "the kerb beside the entrance at %.0f holds a car" % s)
+			var kerb := at(s + hand * (gate[1] + 2.6), 14.4)
+			check(road.blocked(kerb, 1.02, s), "and before it, %.0f" % s)
 		var inner := at(s, 17.5)
 		check(road.in_lot(inner) == yards.drives(inner.x, inner.z) and not road.in_lot(at(s, 9.0)), "it is known who is in a yard at %.0f" % s)
 	check(deep > gates.size() * 0.6, "only %d of %d are deep" % [deep, gates.size()])
@@ -130,6 +162,12 @@ func _driven(gates: Array):
 	check(absf(g.car.position.y - 0.085) < 0.01 and steepest < 0.03, "at %.3f, its largest step %.3f" % [g.car.position.y, steepest])
 	g.pilot()
 	check(not g.assist, "the pilot leaves the way out to the driver")
+	# And backwards out again.
+	g.speed = 0.0
+	for tick in 60 * 20:
+		g.step(1.0 / 60.0, -0.4 if g.speed > -2.0 else 0.1, 0.0)
+		if (g.car.position * road.frame(g.station)).x < 8.0: break
+	check((g.car.position * road.frame(g.station)).x < 8.1 and absf(g.car.position.y) < 0.02, "the car came out again, it is at %v" % (g.car.position * road.frame(g.station)))
 
 
 # From the road over the pavement into every yard and around in it, in twelve directions.
@@ -171,7 +209,7 @@ func _afoot(gates: Array):
 			furthest = maxf(furthest, from.distance_to(g.feet))
 	check(walked > 300 and furthest > 5.4, "%d walks, the longest of %.1f m" % [walked, furthest])
 	check(steepest < 0.2, "a walker goes up or down by %.2f m at once %s" % [steepest, worst])
-	# Not only at entrances: over the back of the pavement wherever a yard begins behind it.
+	# Not only at entrances: over the back of the pavement wherever a yard begins behind it, but for the poles.
 	var over := 0
 	for s in range(15140, 17850, 2):
 		var inside := at(s, 15.8)
@@ -179,7 +217,7 @@ func _afoot(gates: Array):
 			var p := at(s + aside, 15.45)
 			return not yards.walks(p.x, p.z)) or road.blocked(inside, 0.245, s): continue
 		over += 1
-		for step in 14: check(not road.blocked(at(s, 14.4 + step * 0.1), 0.245, s), "something holds a walker at the back of the pavement, %d, %.1f out" % [s, 14.4 + step * 0.1])
+		for step in 14: check(not road.blocked(at(s, 14.4 + step * 0.1), 0.245, s) or road._walled(at(s, 14.4 + step * 0.1), 0.245), "something holds a walker at the back of the pavement, %d, %.1f out" % [s, 14.4 + step * 0.1])
 	check(over > 300, "%d places to step over" % over)
 	print("afoot: ", walked, " walks, largest step ", snappedf(steepest, 0.001), ", over the pavement at ", over)
 
