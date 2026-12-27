@@ -20,6 +20,10 @@ uniform float shoreCloud;
 
 #include "res://tracks.gdshaderinc"
 #include "res://relief.gdshaderinc"
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+// Sixteen pictures are all there are in a browser: wet sand mirrors clear air.
+#define ANKA_SKY_NO_CLOUDS
+#endif
 #include "res://addons/anka_world/lighting/sky.gdshaderinc"
 #include "res://addons/anka_world/environment/field.gdshaderinc"
 #include "res://addons/anka_world/shore/sand.gdshaderinc"

@@ -10,6 +10,7 @@ extends MeshInstance3D
 ##
 ## Somebody who walks, or is seen from close by, needs person.gd.
 
+const Simple := preload("../display/simple.gd")
 const Painted := preload("seated.gdshader")
 const Bodywork := preload("../dressing/bodywork.gd")
 
@@ -50,4 +51,4 @@ static func chair(folder: String) -> MeshInstance3D:
 func look(turn: float) -> void:
 	if is_equal_approx(turn, _turned): return
 	_turned = turn
-	set_instance_shader_parameter("turn", turn)
+	Simple.tell(self, "turn", turn)

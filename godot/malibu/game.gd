@@ -199,6 +199,10 @@ var notice_time := 0.0
 var save_timer := 0.0
 var save_base := "user://malibu-one-v1"
 var autosave := true
+# The road around the player has not come yet: nothing moves, nobody steers and no trip is saved until it has.
+var waiting := false
+# Whether it has come, by whoever brings it (main.gd). Without one everything is there.
+var road_is_here := Callable()
 
 
 func setup(layout: Dictionary):
@@ -1282,8 +1286,14 @@ func wheel_turn() -> float:
 	return signf(wheel_angle) * 0.75 * minf(1.0, log(1.0 + 26.0 * absf(wheel_angle)) / full)
 
 
+func is_waiting() -> bool:
+	return not capture and road_is_here.is_valid() and not road_is_here.call()
+
+
 func _process(dt: float):
-	if not road or paused or capture:
+	# Asked anew: a jump since the last frame must not be played or saved for a moment before the curtain falls.
+	waiting = is_waiting()
+	if not road or paused or capture or waiting:
 		return
 	var key := Input.is_physical_key_pressed
 	look(
@@ -1307,6 +1317,8 @@ func _process(dt: float):
 
 func _unhandled_input(event: InputEvent):
 	if not road or capture:
+		return
+	if waiting and not (event is InputEventKey and event.keycode in [KEY_ESCAPE, KEY_M]):
 		return
 	if (
 		event is InputEventMouseMotion
@@ -1537,7 +1549,7 @@ func snapshot() -> Dictionary:
 
 
 func save_trip(slot := "manual") -> bool:
-	if capture:
+	if capture or is_waiting():
 		return false
 	var path := save_base + "." + slot
 	var file := FileAccess.open(path + ".tmp", FileAccess.WRITE)

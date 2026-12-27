@@ -15,6 +15,7 @@ extends Node3D
 const Bodywork := preload("../dressing/bodywork.gd")
 const Cabin := preload("cabin.gd")
 const Seated := preload("../people/seated.gd")
+const Simple := preload("../display/simple.gd")
 const Chassis := preload("chassis.gd")
 const Lights := preload("lights.gd")
 const Mirrors := preload("mirrors.gd")
@@ -109,7 +110,7 @@ func _drive(folder: String, eyes: Vector3, kerb: int) -> void:
 		if not node: continue
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.visibility_range_end = 80.0
-		node.set_instance_shader_parameter("shade", 0.5)
+		Simple.tell(node, "shade", 0.5)
 		_model.add_child(node)
 	# Not all of them look into the mirror at once.
 	_time = float(hash(folder + str(get_instance_id())) % 100)

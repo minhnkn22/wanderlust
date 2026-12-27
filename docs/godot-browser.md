@@ -1,0 +1,60 @@
+# The game in a browser
+
+The shared half landed as Atum World #86 (b79ff401) and is pinned here.
+
+**Decided by the owner on 27 December 2026:** Wanderlust is given out through the browser and runs on the player's own computer. An app with the full picture is an optional download. Both are one Godot project. Streaming from the owner's Mac stays for showing work.
+
+## Why
+
+The owner played the Bixby road as a stream and it lagged. Between that MacBook and the Mac mini a round trip took 160 to 320 ms by way of a relay in Sydney, and tests on the mini's graphics card had taken away most pictures for a minute and a half. A stream also needs a computer for each player.
+
+## Where it stands
+
+![Above the full renderer, below Chrome](../records/runs/engines/browser/full-and-chrome.webp)
+
+Measured on 27 December 2026 in browsers without a window, everything from the computer's own disk. The MacBook drove for 38 s from the café on Assist, with the page that is there now.
+
+| | First test, mini | MacBook (M2, 16 GB), Chrome, 2940 x 1660 | The same, Safari's engine |
+| --- | --- | --- | --- |
+| Frame | 50 ms, standing | 33 ms, at times 17 | 28 to 55 ms, 28 to 32 after half a minute |
+| 95 of 100 frames within | not measured | 50 to 83 ms | 51 to 153 ms |
+| Files that travel before the game begins | 257 MB | 106 MB | 106 MB |
+| From opening the page to the game | 25 s, then up to a minute frozen | 17 s | 16 s |
+| Longest pause on the road | 6 s | 0.2 s; one of 1.1 s in an earlier run, not explained | 0.3 s |
+
+![Safari's engine on the MacBook](../records/runs/engines/browser/safari-on-the-macbook.webp)
+
+The frame on the MacBook waits for its processor, not for its graphics card. The pages of its browser take 2.8 GB of memory and the graphics process 1.6 GB. Safari's engine is Playwright's WebKit; Safari itself has not been opened by anybody yet. The mini with 8 GB reaches 33 ms when nothing else runs and 50 to 150 ms when its own services are busy: a game this size needs more memory than that.
+
+The goal is a steady 33 ms on an M2 MacBook and less than 100 MB before one drives off.
+
+## How it is built
+
+```sh
+ATUM=../anka-world GODOT=/path/to/godot python3 godot/browser.py NATIVE_BUILD OUT --template web_nothreads_release.zip
+node ../anka-world/tools/play/web/serve.mjs OUT/page
+ATUM=../anka-world node godot/tests/browser/try.mjs OUT/page PICTURES
+```
+
+It takes a finished native build, so both have the same data. It joins the small pieces, stores them no finer than one can see, turns every shader for the simple renderer, puts the pieces of road and the music beside the page, exports and packs with Brotli. All of these tools are Atum World's. Here is only the list of what belongs together.
+
+## What was wrong, and why
+
+- **Too dark:** the simple renderer takes a shader's colour for a finished one, and ours reckon in light. `simple.gd` turns the shaders.
+- **Too bright in the sun:** that renderer adds the sun after the tone curve. The page mends it in the shaders the browser gets (`renderer.js`).
+- **Black parked cars:** rows of instances without a colour are read as black there.
+- **White hills:** more than 16 pictures in one surface. `stack.gd` puts them into arrays.
+- **Slow:** thousands of small pieces, drawn one by one. 3,967 became 706.
+- **The nearest piece came last:** Godot reads 64 kB of a download per frame unless told otherwise.
+
+- **Frozen for seconds:** Godot makes a shader when a thing is first drawn, and waits. `ahead.js` makes them while the files travel, from the list `browser_programs.json.xz`. Write it again when shaders have changed: a build with `--beside godot/tests/browser/views.gd`, then `TOUR=1 PROGRAMS=FILE`, once with `SIZE=1280,720,1` and once with `SIZE=1470,830,2`, because a dense screen draws in two steps and needs others. Lay each new list beside the page as `programs.json` before the next run. Record a drive last, `KEYS=g SIZE=1470,830,2`, since the order of the last run is the order in which they are made. `missed` and `hurried` should be 0: Safari stands still for each.
+- **Black strips on a Retina screen:** the engine set the size of a window that belongs to the page.
+- **Silence:** a browser plays each sound by itself unless the game's own mixer is switched on.
+
+## Still open
+
+- 12 s at the start in which nothing moves, while the game sets up all it has. The page says so.
+- 106 MB is not yet less than 100. Seated and standing people are the largest part, about 33.
+- `scenery.gd` leaves out the landscape, some plants, the beach and the café's own light in this renderer. No glow, no contact shadows.
+- Not looked at: touch, Safari itself, Firefox, Windows, phones, drives longer than a minute.
+- Nobody but the owner can open it. Where it is handed out to others is not decided.

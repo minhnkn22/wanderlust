@@ -6,14 +6,20 @@ uniform sampler2D map : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D motion : filter_nearest, repeat_disable;
 // Where the hair cards start in the picture, from the left.
 uniform float hair = 2.;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+// Each has a material of its own there: simple.gd, tell().
+#define ANKA_OWN uniform
+#else
+#define ANKA_OWN instance uniform
+#endif
 // The row, and how far on to the next.
-instance uniform float row;
+ANKA_OWN float row;
 
 // Something else that they still do a little of, and how much: 0 for nobody who stands about.
-instance uniform float before;
-instance uniform float fading = 0.;
+ANKA_OWN float before;
+ANKA_OWN float fading = 0.;
 // How far ahead of its origin that had them, in metres, for who walked.
-instance uniform float ahead = 0.;
+ANKA_OWN float ahead = 0.;
 
 void vertex() {
 	vec3 at = vec3(0.), up = vec3(0.);
