@@ -100,6 +100,40 @@ LINE=4,160,30 KEYS=g node godot/tests/browser/try.mjs PAGE PICTURES 40     # MB 
 - **`interface/keep.gd` in Atum World** does the saving, for the app too. Trips from before are read as they are, and become the reserve copy.
 - `keeping` tests this in the game, `late_road` the curtain, and `node godot/tests/browser/keep.mjs PAGE OUT` a whole trip in Chrome: driven, left, taken elsewhere and opened again.
 
+## Memory
+
+`godot/tests/browser/memory.mjs PAGE OUT 30` opens the page in Chrome at the owner's pixels (1470 by 830, twice as dense), drives for 30 s and says what the tab and the graphics process take (`footprint`, macOS), and what lies in pictures, shapes and shaders.
+Measured on the Mac mini, 27 December 2026, MB of tab and graphics together after 30 s of driving:
+
+| | All | Pictures and shapes on the card |
+| --- | ---: | ---: |
+| Before | 4,624 | 1,546 |
+| Pictures packed for the graphics card (`pictures_pack.gd`, S3TC): 220 of them take a half or a quarter | 4,398 | 917 |
+| Room for 2 mirrored surroundings instead of 64 (`reflection_count`): there is one | 4,905 | 665 |
+| Shaders that nobody asked for are let go (`ahead.js`) | 3,294 | 669 |
+| Stretches within 760 m instead of 2,000. One sees 590 to 710. People are read once each, the pack of files is not copied | 3,180 | 627 |
+| What is read once at the start has a pack of its own, `boot.pck`, and goes when it has been read | **2,756** | 618 |
+
+The third row rose because smoother frames left time to make more shaders ahead, which the fourth then took away.
+
+What it costs: the first download is 26 MB larger, 115 instead of 89, since packed pictures are larger files. A graphics card that does not know S3TC, as in phones, gets them unpacked as before.
+
+What is left: shaders about 1,065 MB (667 made, 404 drawn with), pictures and shapes 715, the game's own memory and its code 648, the window's own surfaces 273.
+
+**Do not measure by a morning's drive alone.** `TOUR=evening` in `try.mjs`, with a page built with `--beside views.gd`, drives for 45 s and then brings dusk, night, rain and a walk. Seconds that the game stood still, longest and in all:
+
+| | Before | Now |
+| --- | --- | --- |
+| At the start | 11.2 | 7.8 |
+| Morning's drive | 1.1, 12.9 | 0.7, 2.6 |
+| Dusk | 18.6 | 5.7 |
+| Night | 11.1 | 5.0, 5.7 |
+| Rain by night | 14.1 | 1.8, 5.9 |
+| Rain by day | 4.7, 9.5 | 0.8, 2.5 |
+| On foot | 3.8, 8.2 | 0.2, 0.4 |
+
+On that machine most of "before" was memory swapped out to the disk. What is left at dusk is shaders: about 150 are made at once, 37 ms each.
+
 ## Still open
 
 - [What a review of the whole game found](review-browser.md), in order.

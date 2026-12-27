@@ -81,6 +81,7 @@ static func shade(material: BaseMaterial3D) -> Material:
 
 ## Whether all that a picture shows is darker than a dark road.
 static func dark(picture: Texture2D) -> bool:
+	if picture.has_meta(&"dark"): return bool(picture.get_meta(&"dark"))
 	var image := image_of(picture)
 	if image == null: return false
 	if image.is_compressed(): image.decompress()

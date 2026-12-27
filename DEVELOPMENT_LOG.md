@@ -1,4 +1,8 @@
 # Wanderlust development log
+## A browser that takes 2.7 GB instead of 4.6 · 27 December 2026
+
+Branch feat/less-memory. The owner said that the game takes too much memory. Neon measured where it goes and cut it in five steps, [each with its number](docs/godot-browser.md#memory). Reviewed by hand before it went in: one patch would have taken out the mending of the clicks again, and the largest saving had thrown away the shaders of dusk and night, which no drive of 30 s in the morning shows. A new run, `TOUR=evening`, does: the page that was live stood still for 18 s when dusk came. Now 5.7, and that is the next thing to mend.
+
 ## The older game's screen, and a plan for the whole trip · 27 December 2026
 
 The owner found the older browser game better to look at. Side by side the difference was on the glass: it had a map, a speedometer, a guide with photographs, a status bar and one hand in the type. [The Godot game has them again](docs/godot-interface.md), as Atum World's own panels (`addons/anka_world/interface/`), drawn and not HTML, which the starter uses too. The map comes from the game's own houses, road and shore and from OpenStreetMap, and fetches nothing while one plays. Five of the older guide's 56 stories fit these three kilometres, with free photographs credited on the card. Key hints show for the first twenty seconds and are then behind a button. `godot/tests/panels.gd` holds that nothing lies on anything else.

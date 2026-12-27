@@ -1,4 +1,5 @@
 extends Node3D
+const Pictures := preload("res://addons/anka_world/pictures.gd")
 # The collision recipe supplies the structural solids and furniture anchors.
 var home
 var finishes := {}
@@ -16,12 +17,8 @@ func finish(key, color, scan := "", scale_m := 1.):
 	m.roughness = .78
 	if scan:
 		for suffix in ["diff","nor_gl"]:
-			var img := Image.new()
-			var bytes := FileAccess.get_file_as_bytes("res://data/"+scan+"_"+suffix+".webp.bin")
-			var err := img.load_webp_from_buffer(bytes)
-			assert(err==OK)
-			img.generate_mipmaps()
-			var tex := ImageTexture.create_from_image(img)
+			var tex := Pictures.load_texture("res://data/"+scan+"_"+suffix+".webp.bin")
+			assert(tex != null)
 			if suffix=="diff": m.albedo_texture=tex
 			else:
 				m.normal_enabled=true
@@ -110,11 +107,8 @@ func pendant(x,z,y):
 func print_on_wall(file: String, at: Vector3, angle_y: float, width: float):
 	var name_key:="art_"+file
 	var photo=finish(name_key,"ffffff")
-	var image:=Image.new()
-	var err:=image.load_webp_from_buffer(FileAccess.get_file_as_bytes("res://data/"+name_key+".webp.bin"))
-	assert(err==OK)
-	image.generate_mipmaps()
-	photo.albedo_texture=ImageTexture.create_from_image(image)
+	photo.albedo_texture=Pictures.load_texture("res://data/"+name_key+".webp.bin")
+	assert(photo.albedo_texture != null)
 	var mount:=Node3D.new()
 	add_child(mount)
 	mount.position=at

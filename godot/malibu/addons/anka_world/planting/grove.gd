@@ -37,6 +37,7 @@ var _sorted := Vector3.INF
 var _count := 0
 
 
+const Pictures := preload("../pictures.gd")
 # Several groves of the same plants share their pictures for as long as one of them lives.
 static var _shared := {}
 
@@ -44,13 +45,8 @@ static var _shared := {}
 static func picture(path: String) -> ImageTexture:
 	var kept: ImageTexture = _shared[path].get_ref() if _shared.has(path) else null
 	if kept: return kept
-	var image := Image.new()
-	var data := FileAccess.get_file_as_bytes(path)
-	# Bark is a JPEG: WebP would halve the colours, and two of them are the way its relief faces.
-	var jpeg := data.size() > 2 and data[0] == 0xff and data[1] == 0xd8
-	if (image.load_jpg_from_buffer(data) if jpeg else image.load_webp_from_buffer(data)) != OK: return null
-	image.generate_mipmaps()
-	kept = ImageTexture.create_from_image(image)
+	kept = Pictures.load_texture(path)
+	if kept == null: return null
 	_shared[path] = weakref(kept)
 	return kept
 

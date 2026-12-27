@@ -330,10 +330,10 @@ func goods(folder: String) -> void:
 	if walls.is_empty(): return
 	for pair in [["anka_front_goods", walls, Image.FORMAT_RGB8], ["anka_front_stands", stands, Image.FORMAT_RGBA8]]:
 		var layers := Pictures.layers(pair[1], func(): return pair[1].map(func(path):
-			var image := Image.new()
-			image.load_webp_from_buffer(FileAccess.get_file_as_bytes(path))
-			image.convert(pair[2])
-			image.generate_mipmaps()
+			var image := Pictures.load_image(path)
+			if image and not image.is_compressed():
+				image.convert(pair[2])
+				image.generate_mipmaps()
 			return image))
 		if layers: tell(pair[0], layers)
 	tell("anka_front_goods_kinds", float(walls.size()))
@@ -411,7 +411,8 @@ func _tables(styles: Dictionary, scans: RefCounted) -> void:
 	tell("anka_front_skins", skins)
 	tell("anka_front_means", means)
 	for part in {"diff": "anka_front_skin", "nor_gl": "anka_front_relief"} if scanned else {}:
-		var key := "%s of %s %d" % [part, scanned, scans.get_instance_id()]
+		var scope := str(scans.folder) if "folder" in scans and str(scans.folder) != "" else str(scans.get_instance_id())
+		var key := "%s of %s %s" % [part, scanned, scope]
 		var kept = _layers[key].get_ref() if _layers.has(key) else null
 		if kept:
 			tell({"diff": "anka_front_skin", "nor_gl": "anka_front_relief"}[part], kept)
@@ -425,7 +426,8 @@ func _tables(styles: Dictionary, scans: RefCounted) -> void:
 			images.assign(read.call())
 			# Scans of one place may come in two sizes. A stack of pictures has one: the smallest.
 			var least: int = images.map(func(image): return image.get_width()).min()
-			if images.any(func(image): return image.get_width() != least):
+			var same_fmt := images.all(func(image): return image.get_format() == images[0].get_format() and image.get_width() == least and image.get_height() == least)
+			if not same_fmt:
 				for image in images:
 					if image.is_compressed(): image.decompress()
 					if image.get_width() != least: image.resize(least, least, Image.INTERPOLATE_LANCZOS)
@@ -437,6 +439,7 @@ func _tables(styles: Dictionary, scans: RefCounted) -> void:
 
 
 func _picture(scans: RefCounted, name: String, part: String) -> Image:
+	if scans.has_method("image"): return scans.image(name, part)
 	var texture: Texture2D = scans._picture(name, part)
 	return texture.get_image() if texture else null
 

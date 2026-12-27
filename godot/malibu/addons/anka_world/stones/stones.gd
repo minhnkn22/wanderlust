@@ -11,6 +11,7 @@ extends Node3D
 ## side and its tone, which come from where the stone lies.
 
 const SHADER := preload("stone.gdshader")
+const Pictures := preload("../pictures.gd")
 const DEFAULTS := {
 	# What the place's stones look like, one of these each. Linear mixing between two neighbours.
 	"tones": [Color("9c9284"), Color("857a6c"), Color("b3a792")],
@@ -84,11 +85,7 @@ static func _load(folder: String) -> Dictionary:
 
 
 static func _picture(path: String) -> Texture2D:
-	var image := Image.new()
-	var data := FileAccess.get_file_as_bytes(path)
-	if data.is_empty() or (image.load_webp_from_buffer(data) if path.contains(".webp") else image.load_jpg_from_buffer(data)) != OK: return null
-	image.generate_mipmaps()
-	return ImageTexture.create_from_image(image)
+	return Pictures.load_texture(path)
 
 
 ## Lay rows on `ground`, a Callable that takes x and z and returns a height. `with` changes DEFAULTS.

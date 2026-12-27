@@ -12,6 +12,7 @@ extends MeshInstance3D
 ## All motions begin and end in one stance, so any follows any. The same `number` always does the same. Nobody speaks or blinks: for that there is person.gd. Who also walks is in walking.gd.
 
 const Simple := preload("../display/simple.gd")
+const Pictures := preload("../pictures.gd")
 const Painted := preload("standing.gdshader")
 const Bodywork := preload("../dressing/bodywork.gd")
 
@@ -90,12 +91,10 @@ static func _read(folder: String) -> Array:
 		push_warning("%s holds other motions than its sheet says" % folder)
 		return []
 	var from := Bodywork.read(folder.path_join("standing.glb.bin"))
-	var image := Image.new()
-	image.load_webp_from_buffer(FileAccess.get_file_as_bytes(folder.path_join("standing.webp.bin")))
-	image.generate_mipmaps()
+	var tex := Pictures.load_texture(folder.path_join("standing.webp.bin"))
 	var skin := ShaderMaterial.new()
 	skin.shader = Painted
-	skin.set_shader_parameter("map", ImageTexture.create_from_image(image))
+	skin.set_shader_parameter("map", tex)
 	skin.set_shader_parameter("motion", ImageTexture.create_from_image(Image.create_from_data(about.bones.size() * 2, frames, false, Image.FORMAT_RGBAH, moved)))
 	if about.has("hair"): skin.set_shader_parameter("hair", about.hair)
 	var out := [from.find_child("person*", true, false).mesh, skin, about]

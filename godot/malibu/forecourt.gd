@@ -1,6 +1,7 @@
 extends Node3D
 # The pumps and charging posts of every station, all Atum World's. What stands where is godot/regions/malibu_forecourt/forecourt.json.
 const Fixture := preload("res://addons/anka_world/props/fixture.gd")
+const Pictures := preload("res://addons/anka_world/pictures.gd")
 const DATA := "res://data/forecourt/"
 var things: Array = []
 # Half of one charger's plinth and its height, as godot/export.mjs has it.
@@ -31,11 +32,9 @@ func setup(scenery, stations: Array) -> void:
 func _pictures(folder: String) -> Dictionary:
 	var out := {}
 	for finish in ["face", "crown", "panel"]:
-		var image := Image.new()
-		var error := image.load_webp_from_buffer(FileAccess.get_file_as_bytes(folder.path_join(finish + ".webp.bin")))
-		assert(error == OK, "No picture in " + folder)
-		image.generate_mipmaps()
-		out[finish] = ImageTexture.create_from_image(image)
+		var tex := Pictures.load_texture(folder.path_join(finish + ".webp.bin"))
+		assert(tex != null, "No picture in " + folder)
+		out[finish] = tex
 	return out
 
 
