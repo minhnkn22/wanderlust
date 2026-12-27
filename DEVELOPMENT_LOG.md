@@ -1,4 +1,12 @@
 # Wanderlust development log
+## The whole of Malibu in a browser, a first test · 27 December 2026
+
+Branch feat/browser, here and in Atum World. [What it showed](docs/godot-browser.md).
+
+- **It starts and can be sat in,** though nothing was ever made for the simple renderer: 20 frames a second in Chrome on the mini.
+- **Lower quality made it no faster.** So thinning out the picture is not the way. Drawing like things at once may be.
+- **The lag that the owner felt was distance** and our own tests on the same graphics card, not the game.
+- Pictures only of the start. Nothing is merged.
 ## Malibu's hedges and front walls · 27 December 2026
 
 Branch feat/hedges, the engine's half is Atum World #85. The solid green boards before the beach houses are gone. [Real hedges and walls](docs/godot-hedges.md), measured every half metre, stand there now.
