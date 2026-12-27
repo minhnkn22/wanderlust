@@ -139,6 +139,19 @@ func run() -> void:
 	var scene := _open_story(save_prefix)
 	await process_frame
 
+	# An older page could save the highway even though the next launch has no local stretches.
+	var original: Dictionary = scene.snapshot()
+	var safe: Vector3 = scene.walker.body
+	var saved: Dictionary = scene.snapshot()
+	saved.journey.active_scene = "big_sur"
+	saved.journey.cash_cents = 2987
+	saved.stretch = "unavailable"
+	saved.at = Vector3(1490, 35, 876)
+	saved.ride.seated = true
+	scene._restore(saved)
+	check(scene.road == null and scene.journey.active_scene == "sm" and scene.journey.cash_cents == 2987 and scene.walker.body == safe and not scene.ride.seated and not scene.snapshot().has("stretch"), "An unavailable saved stretch keeps progress without applying foreign coordinates")
+	scene._restore(original)
+
 	# 1. Start state: 8:06 at Dewey Street, 3 title cards, dewey preview flag earned.
 	check(absf(scene.journey.hour - 8.1) < 0.01 and scene.journey.clock_text() == "8:06 AM", "Starts at 8:06 AM, got " + scene.journey.clock_text())
 	check(scene.journey.cash_cents == 5000, "Starts with $50.00")
@@ -244,8 +257,39 @@ func run() -> void:
 	for cp_id in expected_cuts:
 		var next_pin: Dictionary = scene.journey.active_pin()
 		check(next_pin.id == cp_id and next_pin.cut, "Next cut is %s, got %s" % [cp_id, next_pin.get("id", "")])
+		if cp_id == "julia-pfeiffer":
+			var spec: Dictionary = scene.journey.scene_spec(next_pin.scene)
+			var start: String = spec.start_stretch
+			spec.start_stretch = "missing"
+			scene.keep.every = 0.0
+			_press(scene, "advance")
+			await _curtain(scene)
+			check(scene.journey.active_pin().id == cp_id and scene.road == null and scene.shells.has("sm/bubueys") and scene.ears.places.size() == 2, "A failed download leaves the café and the next cut intact")
+			check(scene.keep.read("auto").journey.active_scene == "sm", "The autosave stays in town until a road opens")
+			spec.start_stretch = start
+			scene.keep.every = 12.0
+			if not ok:
+				scene.free()
+				quit(1)
+				return
 		_press(scene, "advance")
 		await _curtain(scene)
+		if cp_id == "julia-pfeiffer":
+			check(scene.road.here.id == "point_sur" and scene.ears.places.is_empty(), "The road takes over from the café")
+			check(scene._waiting_for_ground(Vector3(-1460, 0, -2250)), "The overlapping physics strip cannot be entered before the next ground is drawn")
+			# As on the page, the stretch came from Later. Both ways of saving must leave the city save alone.
+			scene.road.later = scene.later
+			scene.keep.every = 0.0
+			scene.keep.write("auto", {"city": true})
+			scene._save_now()
+			await process_frame
+			check(scene.keep.read("auto").get("city", false), "The periodic save also skips a streamed road")
+			scene.road.later = null
+			scene.keep.every = 12.0
+		if cp_id == "bixby":
+			check(scene.road.here.id == next_pin.stretch and scene.walker.body.distance_to(next_pin.at) < next_pin.radius and scene.ride.near(scene.walker.body), "N reaches Bixby in its own frame, beside the car")
+		if cp_id in ["point-lobos", "santa-cruz"]:
+			check(scene.road != null and scene.road.here.id == "bixby", "An unbuilt stop does not send the player back to Santa Monica")
 		check(scene.journey.preview_stamps.get(cp_id, false), "Cut earned preview flag for " + cp_id)
 	check(absf(scene.journey.driven_metres - driven_before_cuts) < 0.001, "Cuts credited zero simulated mileage")
 	check(scene.journey.cash_cents == cash_before_cuts, "Cuts credited zero road pay")

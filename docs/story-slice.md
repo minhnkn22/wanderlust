@@ -151,3 +151,11 @@ graphics process 169 to 212 MB, 16.7 ms a frame in the hotel. While the machine 
 - In a browser nothing is saved on the road (`story.gd`, `_save_now`), since a page cannot begin there until its stretches have come. A page that is loaded again begins before the road.
 - `_step_warm` sets the camera's layers back when it ends. Without that the car's cabin and Bubuey's room were not drawn, and every check was green: `insides` in `storyState` says it now.
 - **Look at the pictures of each run** (`--shots`), whatever the checks say.
+
+## Highway handoff and recovery · 28 December 2026
+
+A cut pauses play and leaves the current stop intact until the next stretch opens. If the download fails, N retries. At a late crossing the player stops on the last visible ground. N for Bixby loads the bridge's own stretch before placing the car. The labelled Point Lobos and Santa Cruz cuts stay there until the move to San Francisco.
+
+Both immediate and periodic saves skip streamed stretches. An older save on an unavailable stretch keeps its wallet and stamps and starts at the guest room with the car outside. Native trips can still resume on a local stretch.
+
+The headless story test covers a missing stretch, retry, old saves, the periodic save and the Bixby cut. The full web export checks for the car, required parcels, scans and street sections before staging. Browser checks require visible neighbours and actual arrival on the highway. A failed recording round stops before replacing the repository's shader list. Use the engine's road and town cancellation fixes when updating the pin.

@@ -283,7 +283,6 @@
       "name": "Point Lobos · Highway 1",
       "rule": "near",
       "radius": 180.0,
-      "scene": "sm",
       "cut": true,
       "stage": 9
     },
@@ -292,7 +291,6 @@
       "name": "Santa Cruz",
       "rule": "near",
       "radius": 180.0,
-      "scene": "sm",
       "cut": true,
       "stage": 10
     },
