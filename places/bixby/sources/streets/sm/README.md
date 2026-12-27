@@ -54,4 +54,4 @@ driver's seat and from above.
 
 **Seen beside the photograph.** [Eight places on the way](../../../docs/streets.webp), with trees: the driver's seat in the full renderer, the photograph from the air (NAIP 2022, NOAA of 28 January 2025; both public domain), and the made street from above.
 
-**What it costs.** `tests/streets_drive.gd` drives the way in Chrome at 40 miles an hour, 1280 by 720 on an M2 Mac mini without threads: see [STATE.md](../../../STATE.md). The last drive over the whole way, with the trees, had no frame over 67 ms. It must be exported with `renderer.js` of the engine, as `tools/story_web.py` does, or all that is white burns out.
+**What it costs.** With both mains of 28 December and the engine's `feat/guest-room` the whole story passes (`tests/story.gd`, 126 checks). `tests/streets_drive.gd` drives the way in Chrome at 40 miles an hour, 1280 by 720 on an M2 Mac mini without threads: see [STATE.md](../../../STATE.md). The last drive over the whole way, with the trees, had no frame over 67 ms. It must be exported with `renderer.js` of the engine, as `tools/story_web.py` does, or all that is white burns out.
