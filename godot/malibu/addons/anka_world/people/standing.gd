@@ -11,6 +11,7 @@ extends MeshInstance3D
 ##
 ## All motions begin and end in one stance, so any follows any. The same `number` always does the same. Nobody speaks or blinks: for that there is person.gd. Who also walks is in walking.gd.
 
+const Simple := preload("../display/simple.gd")
 const Painted := preload("standing.gdshader")
 const Bodywork := preload("../dressing/bodywork.gd")
 
@@ -59,7 +60,7 @@ func step(dt: float) -> void:
 		if doing != "": since -= seconds(doing)
 		doing = _next()
 	var row: Dictionary = sheet.motions[doing]
-	set_instance_shader_parameter("row", row.first + minf(since * row.rate, row.frames - 1.001))
+	Simple.tell(self, "row", row.first + minf(since * row.rate, row.frames - 1.001))
 
 
 func _next() -> String:

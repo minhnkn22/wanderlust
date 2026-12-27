@@ -5,6 +5,9 @@ func _ready():
 
 func run():
 	var args := OS.get_cmdline_user_args()
+	if args.has("--tour"):
+		await tour()
+		return
 	if not args.has("--views"):
 		# What the game waits for, every other second.
 		while true:
@@ -12,7 +15,8 @@ func run():
 			var place = get_tree().current_scene
 			if place == null or not "scenery" in place or place.scenery == null: continue
 			var on: Vector3 = place.game.camera.global_position
-			print("STATE curtain %.2f, paused %s, %d of %d sections, %d on their way, to come within 1100 m: %s" % [place.opening, place.game.paused, place.scenery.all_sections.size(), place.scenery.tiles.size(), place.scenery.later.waiting(),
+			print("FILLS %d x %d" % [get_window().size.x, get_window().size.y])
+			print("STATE curtain %.2f, at %.0f m with %.0f mph, paused %s, %d of %d sections, %d on their way, to come within 1100 m: %s" % [place.opening, place.game.distance if "distance" in place.game else on.z, place.game.speed * 2.237 if "speed" in place.game else -1.0, place.game.paused, place.scenery.all_sections.size(), place.scenery.tiles.size(), place.scenery.later.waiting(),
 				place.scenery.tiles.keys().filter(func(id): return not place.scenery.all_sections.has(id) and place.scenery._away(id, Vector2(on.x, on.z)) < 1100).map(func(id): return "%s %d" % [id, place.scenery._away(id, Vector2(on.x, on.z))])])
 	var words: PackedStringArray = args[args.find("--views") + 1].split(";")
 	await get_tree().process_frame
@@ -42,3 +46,32 @@ func run():
 		print("VIEW %02d-%d" % [k, L[0]])
 		await get_tree().create_timer(2.5).timeout
 	print("VIEWS OK")
+
+
+# Every place that can be loaded, in the car and on foot, by day, at dusk, at night and in the rain: what has not been drawn here is made while somebody plays.
+func tour():
+	var scene = get_tree().current_scene
+	while scene.opening > 0.0: await get_tree().process_frame
+	var g = scene.game
+	for preset in [1, 3, 4, 5, 6, 2]:
+		for sky in [[9.0, 0.0], [18.6, 0.0], [22.0, 0.0], [13.0, 1.0]]:
+			g.preset(preset)
+			g.flow.density = 2
+			g.flow.place(g)
+			for view in 3:
+				g.view = view
+				g.yaw = view * 1.6
+				# These two are set last: a preset has its own.
+				g.hour = sky[0]
+				g.rain = sky[1]
+				for i in 5: await get_tree().process_frame
+	for k in 9:
+		g.preset(3)
+		g.station = lerpf(g.route.destinations.shop.s, g.route.destinations.pier.s, k / 8.0)
+		g.car.transform = g.road.pose(g.station, g.route.mainLane)
+		g.view = 1
+		g.hour = [9.0, 18.6, 22.0][k % 3]
+		g.rain = float(k % 2)
+		for i in 40: await get_tree().process_frame
+		print("TOUR at %.0f m, %d MB" % [g.station, OS.get_static_memory_usage() / 1000000])
+	print("TOUR OK")

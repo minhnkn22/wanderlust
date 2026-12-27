@@ -5,7 +5,12 @@ Branch feat/browser-build, in Atum World feat/browser. Work in progress, pushed 
 
 - **The picture is right:** colours, sun, ground, parked cars and trees now match the full renderer closely.
 - **33 ms a frame instead of 50,** 135 MB before the game begins instead of 257.
-- **Not yet:** the MacBook, Safari, sound, saves, a drive. The suite and the native pictures have not been run again after these changes.
+- **Shaders are made while the files travel.** They had frozen a first visit for about a minute, and a drive for up to six seconds.
+- **106 MB before the game begins,** since the ground comes along the road as well. How high it lies is written down when the page is built, for the stones and people that stand on it.
+- **Two waits taken out:** the page copied each picture once more, and the game asked 170 times a frame for files that were not there.
+- **On the owner's MacBook** it runs in Chrome at 33 ms. There a Retina window was filled only in part: the engine's helper had set its own size. Repaired in Atum World.
+- **Sound** was silent in a browser until the game's own mixer was switched on there.
+- **The native suite found three faults of these changes,** a loader that was never freed among them. Repaired, all four parts pass.
 ## The whole of Malibu in a browser, a first test · 27 December 2026
 
 Branch feat/browser-build, in Atum World feat/browser. [What it showed](docs/godot-browser.md).

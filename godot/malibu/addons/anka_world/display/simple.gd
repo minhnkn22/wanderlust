@@ -1,0 +1,155 @@
+extends RefCounted
+## Shaders written for the full renderer, made to look the same in the simple one (Compatibility, WebGL 2).
+##
+## The full renderer hands a shader light: pictures and colours marked source_color are turned into it, and what the shader gives is taken as light. The simple one leaves that to the
+## shader, so the same lines come out dark, hard and too colourful. adapt() turns what goes in and what comes out, and leaves the lines between as they are:
+##
+##     shader.code = Simple.adapt(code)      in a script that writes a shader; does nothing in the full renderer
+##     godot --headless --path COPY --script res://addons/anka_world/display/simple_files.gd      for every shader file of a copy of a game that goes to the browser
+##
+## A shader that asks for OUTPUT_IS_SRGB takes care of itself and is left alone. So is one for flat drawing. A function that takes a picture is turned inside if all it is ever given are colours,
+## and around each call otherwise; it must then hand back the colour alone.
+
+const HELP := "#include \"res://addons/anka_world/display/simple.gdshaderinc\""
+const READ := "\\b(?:texture|textureLod|textureGrad|textureProj|textureProjLod|textureProjGrad|texelFetch)\\s*\\(\\s*(%s)\\s*,"
+
+static var _needed := RenderingServer.get_current_rendering_method() == "gl_compatibility"
+
+static func needed() -> bool:
+	return _needed
+
+
+## A number of one thing's own, for a shader that says `ANKA_OWN` where the full renderer has `instance uniform` (people/standing.gdshader). A browser keeps those numbers for 64 things
+## in the whole world and no more, so there each thing gets a material of its own once it is told something.
+static func tell(node: GeometryInstance3D, key: StringName, value: Variant) -> void:
+	if not _needed:
+		node.set_instance_shader_parameter(key, value)
+		return
+	var own := node.material_override as ShaderMaterial
+	if not own: return
+	if node.get_meta(&"own_look", 0) != own.get_instance_id():
+		own = own.duplicate()
+		node.material_override = own
+		node.set_meta(&"own_look", own.get_instance_id())
+	own.set_shader_parameter(key, value)
+
+
+static func told(node: GeometryInstance3D, key: StringName) -> Variant:
+	return (node.material_override as ShaderMaterial).get_shader_parameter(key) if _needed else node.get_instance_shader_parameter(key)
+
+
+static func adapt(code: String) -> String:
+	return turned(code) if needed() else code
+
+
+## What functions that take pictures are given, over all of these texts: name -> [true if a colour, for each call].
+static func calls(texts: Array) -> Dictionary:
+	var out := {}
+	for text in texts:
+		for f in _takers(text): out.get_or_add(f[0], [])
+	for text: String in texts:
+		var colours := _marked(text, true)
+		for f in out:
+			for found in _all("\\b%s\\s*\\(\\s*(\\w+)\\s*," % f, text):
+				out[f].append(found.get_string(1) in colours)
+	return out
+
+
+static func turned(code: String, given := {}) -> String:
+	if code.contains("OUTPUT_IS_SRGB") or code.contains(HELP): return code
+	var kind := RegEx.create_from_string("shader_type\\s+(\\w+)\\s*;").search(code)
+	if kind and not kind.get_string(1) in ["spatial", "sky"]: return code
+	if given.is_empty(): given = calls([code])
+	var before := code
+	var pictures := _marked(code, true)
+	# Functions first, while the names of what they take still tell the calls apart.
+	for f in _takers(code):
+		var asked: Array = given.get(f[0], [])
+		if asked.is_empty() or asked.has(false): continue
+		var span := _body(code, f[2])
+		if span.x < 0: continue
+		var inside := _around(code.substr(span.x, span.y - span.x), READ % f[1])
+		code = code.substr(0, span.x) + inside + code.substr(span.y)
+	for name in pictures:
+		code = _around(code, READ % name)
+		for f in given:
+			if given[f].has(false) and given[f].has(true): code = _around(code, "\\b%s\\s*\\(\\s*(%s)\\s*," % [f, name])
+	for name in _marked(code, false): code = _named(code, name)
+	for f in [["fragment", ["ALBEDO", "EMISSION"]], ["sky", ["COLOR"]]]:
+		if f[0] == "fragment" and kind and kind.get_string(1) == "sky": continue
+		var head := RegEx.create_from_string("\\bvoid\\s+%s\\s*\\(\\s*\\)" % f[0]).search(code)
+		if head == null: continue
+		var span := _body(code, head.get_end())
+		var body := code.substr(span.x, span.y - span.x)
+		var out := ""
+		for key in f[1]:
+			if RegEx.create_from_string("\\b%s\\b" % key).search(body): out += " %s = anka_to_screen(%s);" % [key, key]
+		if out.is_empty(): continue
+		body = RegEx.create_from_string("\\breturn\\s*;").sub(body, "{%s return; }" % out, true)
+		code = code.substr(0, span.x) + body + out + "\n" + code.substr(span.y)
+	if code == before: return code
+	# Behind the lines that must come first.
+	var at := 0
+	for pattern in ["shader_type\\s+\\w+\\s*;", "render_mode[^;]*;", "stencil_mode[^;]*;"]:
+		for found in _all(pattern, code): at = maxi(at, found.get_end())
+	return code.insert(at, "\n" + HELP + "\n")
+
+
+# Uniforms marked source_color: pictures, or plain colours.
+static func _marked(code: String, pictures: bool) -> Array:
+	var out := []
+	for found in _all("uniform\\s+(?:lowp\\s+|mediump\\s+|highp\\s+)?(\\w+)\\s+(\\w+)\\s*(?:\\[[^\\]]*\\])?\\s*:([^;=]*)", code):
+		if found.get_string(3).contains("source_color") and found.get_string(1).begins_with("sampler") == pictures: out.append(found.get_string(2))
+	return out
+
+
+# Functions whose first word is a picture: name, that word, where the head ends.
+static func _takers(code: String) -> Array:
+	var out := []
+	for found in _all("\\b(?:void|float|vec[234]|\\w+)\\s+(\\w+)\\s*\\(\\s*sampler2D\\s+(\\w+)[^)]*\\)", code): out.append([found.get_string(1), found.get_string(2), found.get_end()])
+	return out
+
+
+static func _all(pattern: String, code: String) -> Array[RegExMatch]:
+	return RegEx.create_from_string(pattern).search_all(code)
+
+
+# From behind the first brace after this place to its closing one.
+static func _body(code: String, from: int) -> Vector2i:
+	var start := code.find("{", from)
+	if start < 0: return Vector2i(-1, -1)
+	var depth := 0
+	for i in range(start, code.length()):
+		if code[i] == "{": depth += 1
+		elif code[i] == "}":
+			depth -= 1
+			if depth == 0: return Vector2i(start + 1, i)
+	return Vector2i(-1, -1)
+
+
+# Each call that fits, brackets and all, inside anka_to_light(). From the back, so that one inside another is whole when its turn comes.
+static func _around(code: String, pattern: String) -> String:
+	var found := _all(pattern, code)
+	found.reverse()
+	for one in found:
+		var depth := 0
+		var end := code.find("(", one.get_start())
+		while end < code.length():
+			if code[end] == "(": depth += 1
+			elif code[end] == ")":
+				depth -= 1
+				if depth == 0: break
+			end += 1
+		code = code.substr(0, one.get_start()) + "anka_to_light(" + code.substr(one.get_start(), end + 1 - one.get_start()) + ")" + code.substr(end + 1)
+	return code
+
+
+# A colour by its name everywhere but where it is declared, in remarks and in the hands of a function that calls something of its own the same.
+static func _named(code: String, name: String) -> String:
+	var found := _all("(?<![\\w.])%s\\b(\\s*\\[[^\\]]*\\])?" % name, code)
+	found.reverse()
+	for one in found:
+		var line := code.substr(code.rfind("\n", one.get_start()) + 1, one.get_start() - code.rfind("\n", one.get_start()) - 1)
+		if line.contains("//") or RegEx.create_from_string("uniform\\b[^;]*$").search(line): continue
+		code = code.substr(0, one.get_start()) + "anka_to_light(" + one.get_string() + ")" + code.substr(one.get_end())
+	return code

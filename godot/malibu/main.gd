@@ -199,6 +199,10 @@ func sync_world(dt,instant):
 			add_child(beachgoers)
 			beachgoers.setup(scenery, game.road, boulders.solids)
 			game.bystanders = beachgoers
+		var words := OS.get_cmdline_user_args()
+		if words.has("--write-soil"):
+			preload("soil.gd").write(words[words.find("--write-soil") + 1])
+			get_tree().quit()
 	apartment.sync(game,dt,cut)
 	last_eye = eye
 	# F commits the destination immediately, but the camera stays at

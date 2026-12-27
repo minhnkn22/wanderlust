@@ -16,6 +16,7 @@
 // Eye    The cornea stands proud of the eyeball, so its highlight is sharper
 //        and moves differently from a ball's.
 #include "res://addons/anka_world/environment/field.gdshaderinc"
+#include "res://addons/anka_world/smaller.gdshaderinc"
 #include "res://addons/anka_world/environment/bounce.gdshaderinc"
 #include "res://addons/anka_world/interior/windows.gdshaderinc"
 
@@ -68,7 +69,7 @@ void fragment() {
 	float skin = 0.0;
 	float hair = 1.0;
 	// Averaging thins strands with distance. Give back what the mips take.
-	float a = clamp(base.a * (1.0 + 0.12 * max(textureQueryLod(texture_albedo, UV).x, 0.0)), 0.0, 1.0);
+	float a = clamp(base.a * (1.0 + 0.12 * max(ANKA_SMALLER(texture_albedo, UV), 0.0)), 0.0, 1.0);
 #ifdef ANKA_HAIR_CARD
 	ALPHA = a;
 	ALPHA_SCISSOR_THRESHOLD = cut;
@@ -114,7 +115,7 @@ void fragment() {
 	anka_strand = normalize(TANGENT * along.x - BINORMAL * along.y + 1e-5);
 	const vec3 luma = vec3(0.2126, 0.7152, 0.0722);
 	float strand = dot(base.rgb, luma);
-	float lock = dot(textureLod(texture_albedo, UV, textureQueryLod(texture_albedo, UV).x + 3.5).rgb, luma);
+	float lock = dot(textureLod(texture_albedo, UV, ANKA_SMALLER(texture_albedo, UV) + 3.5).rgb, luma);
 	strand = clamp((sqrt(strand) - sqrt(lock)) / max(sqrt(lock), 0.05), -1.0, 1.0);
 	anka_misc = vec3(COLOR.r, texture(texture_flow, UV).b, strand);
 	anka_smooth = smooth_normal;

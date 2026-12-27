@@ -6,8 +6,14 @@ uniform sampler2D map : source_color, filter_linear_mipmap_anisotropic;
 uniform vec3 neck;
 // Where the hair cards start in the picture, from the left.
 uniform float hair = 2.;
-instance uniform float turn;
-instance uniform float shade = 1.;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+// Each has a material of its own there: simple.gd, tell().
+#define ANKA_OWN uniform
+#else
+#define ANKA_OWN instance uniform
+#endif
+ANKA_OWN float turn;
+ANKA_OWN float shade = 1.;
 
 void vertex() {
 	float a = turn * COLOR.g;

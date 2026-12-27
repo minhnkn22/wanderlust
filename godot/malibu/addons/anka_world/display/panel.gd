@@ -47,7 +47,8 @@ static func fit(window: Window, points: Vector2i) -> void:
 	if DisplayServer.get_name() == "headless": return
 	var density := _density(window)
 	# A project window size counts pixels, so it opens small on such a panel.
-	if density > 1.0 and window.mode == Window.MODE_WINDOWED and points.x > 0 and points.y > 0:
+	# In a browser the page says how large the window is, and one set here would fill only a part of it.
+	if density > 1.0 and not OS.has_feature("web") and window.mode == Window.MODE_WINDOWED and points.x > 0 and points.y > 0:
 		var place := frame(points, density, DisplayServer.screen_get_usable_rect(window.current_screen))
 		window.size = place.size
 		window.position = place.position

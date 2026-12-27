@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_disabled, world_vertex_coords, diffuse_lambert;
 // Leaves of a plant grown by tools/planting: pictures of twigs or fronds, lit through and shaded by their depth in the crown.
 #include "sway.gdshaderinc"
+#include "../smaller.gdshaderinc"
 #include "../roadside/lamplight.gdshaderinc"
 
 uniform sampler2D map : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
@@ -36,7 +37,7 @@ void fragment() {
 	// Where a leaf covers a sliver of a pixel, what its corners bring is carried on far beyond them: one such pixel lights up the picture.
 	float open = clamp(sky, 0.0, 1.0);
 	vec4 leaf = texture(map, UV);
-	float smaller = max(textureQueryLod(map, UV).x, 0.0);
+	float smaller = max(ANKA_SMALLER(map, UV), 0.0);
 	vec3 colour = leaf.rgb * tint * mix(0.72, 1.1, open);
 	ALBEDO = colour;
 	// A smaller copy of a leafy picture is thinner than the leaves. This gives them their width back.

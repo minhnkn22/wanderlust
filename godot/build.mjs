@@ -140,9 +140,10 @@ for (const id of ['pier', 'gold', 'blue'])
   )
 for (const deck of ['low', 'high'])
   copyFileSync(`godot/sky/${deck}.webp`, join(data, `sky-${deck}.webp.bin`))
-// The player's car: Atum World's own, pinned with the engine. See docs/godot-car.md.
+// The player's car: Atum World's own, pinned with the engine. See docs/godot-car.md. The same body drives among the others, and is there once.
+mkdirSync(join(data, 'cars/model_y'), { recursive: true })
 for (const [from, to] of [
-  ['body.glb.bin', 'body.glb.bin'],
+  ['body.glb.bin', 'cars/model_y/body.glb.bin'],
   ['cabin.glb.bin', 'cabin.glb.bin'],
   ['sheet.json', 'body.json'],
 ])

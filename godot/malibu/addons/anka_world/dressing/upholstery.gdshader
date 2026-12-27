@@ -42,18 +42,16 @@ uniform int lines = 0;
 // One lit panel, such as the centre screen.
 uniform vec3 panel_corner[4];
 uniform vec3 panel_glow = vec3(0.);
-// Where this copy stands in the body, for a mesh that is used twice.
-instance uniform vec3 place = vec3(0.);
 varying vec3 at;
 varying vec3 facing;
 
 void vertex() {
-	at = VERTEX + place;
+	at = VERTEX;
 	facing = NORMAL;
 	if (bends) {
 		vec3 there = at;
 		bend(there, NORMAL, 1.);
-		VERTEX = there - place;
+		VERTEX = there;
 	}
 }
 

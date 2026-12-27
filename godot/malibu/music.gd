@@ -14,8 +14,11 @@ var frozen := false
 var _later := preload("res://addons/anka_world/onward/later.gd").new()
 
 
+func _init() -> void:
+	add_child(_later, false, INTERNAL_MODE_FRONT)
+
+
 func _ready() -> void:
-	add_child(_later)
 	# Load alongside the other cabin audio, off the driving input path.
 	for track in [1, 2]:
 		var player := AudioStreamPlayer.new()

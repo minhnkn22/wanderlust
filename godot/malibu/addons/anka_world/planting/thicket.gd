@@ -258,6 +258,9 @@ func _ask(eye: Vector3) -> void:
 	_task = WorkerThreadPool.add_group_task(func(k): made[k] = _grow(batch[k], size, from, what, shapes, across), batch.size())
 
 
+static var _simple := preload("../display/simple.gd").needed()
+
+
 # Many threads at once run this and what it calls: see threads.gd about types.
 static func _grow(key: Vector2i, size: float, from: Object, what: StringName, shapes: Array, across: int) -> Dictionary:
 	var rows: PackedFloat32Array = from.call(what, Rect2(Vector2(key) * size, Vector2.ONE * size))
@@ -277,7 +280,12 @@ static func _grow(key: Vector2i, size: float, from: Object, what: StringName, sh
 		out[n + 12] = variant[0]
 		out[n + 13] = variant[1]
 		out[n + 14] = across
-		out[n + 15] = floorf(minf(tint.x * 128.0, 255.0)) * 65536.0 + floorf(minf(tint.y * 128.0, 255.0)) * 256.0 + floorf(minf(tint.z * 128.0, 255.0))
+		if _simple:
+			# Numbers of half the length there: whole up to 2048 and no further.
+			out[n + 14] = across + 64.0 * floorf(minf(tint.z * 16.0, 31.0))
+			out[n + 15] = floorf(minf(tint.x * 16.0, 31.0)) * 64.0 + floorf(minf(tint.y * 32.0, 63.0))
+		else:
+			out[n + 15] = floorf(minf(tint.x * 128.0, 255.0)) * 65536.0 + floorf(minf(tint.y * 128.0, 255.0)) * 256.0 + floorf(minf(tint.z * 128.0, 255.0))
 		var at := Vector3(rows[i + 1], rows[i + 2], rows[i + 3])
 		var tall: float = variant[2]
 		var reach: float = variant[3]

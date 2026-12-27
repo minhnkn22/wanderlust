@@ -54,8 +54,11 @@ var _section := false
 var _id := ""
 # Sections that are not in the game itself and come along the way (the browser): what has arrived and is still to be built.
 var later := Later.new()
+var _begun := false
 var _come := {}
-const ASK_WITHIN := 1100.0
+var _ask_again := 0
+# All of Malibu, in the end. A longer road keeps to what one can reach in a minute or two.
+const ASK_WITHIN := 9000.0
 const GLOW_OPACITY := 0.083
 
 # Caches exported before bake.js recorded `additive` list the pools as
@@ -230,6 +233,10 @@ func texture(file: String, flip_y := false, canopy := false) -> ImageTexture:
 		image.generate_mipmaps()
 		textures[key] = ImageTexture.create_from_image(image)
 	return textures[key]
+
+# It ends with the scenery, also where nothing is ever streamed.
+func _init():
+	add_child(later, false, INTERNAL_MODE_FRONT)
 
 func setup():
 	world = JSON.parse_string(FileAccess.get_file_as_string(DATA+"world.json"))
@@ -480,7 +487,7 @@ var cabin: Node3D
 func dress(car: Node3D):
 	var sheet: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA + "body.json"))
 	bodywork.scan_folder = DATA
-	var body := Bodywork.read(DATA + "body.glb.bin")
+	var body := Bodywork.read(DATA + "cars/model_y/body.glb.bin")
 	body.name = "body"
 	car.add_child(body)
 	bodywork.setup(body, sheet)
@@ -554,9 +561,9 @@ func environment_settling() -> bool:
 		or (coast != null and coast.settling()) or (station_light != null and station_light.settling())
 
 func stream(eye: Vector3, instant=false):
-	if all_sections.is_empty():
+	if not _begun:
+		_begun = true
 		var began = Time.get_ticks_msec()
-		add_child(later)
 		for id in tiles:
 			if not Later.here(DATA+id+".glb.bin"): continue
 			var tile = model(id)
@@ -586,14 +593,18 @@ func stream(eye: Vector3, instant=false):
 
 # Ask for what comes next, the nearest first, and build one of those that have come. A long frame each, and never two.
 func _bring(center: Vector2):
-	for id in tiles:
-		if all_sections.has(id) or _come.has(id): continue
-		var away := _away(id, center)
-		if away < ASK_WITHIN: later.ask(DATA+id+".glb.bin", func(bytes): _come[id] = bytes, away)
+	# Twice a second is often enough to say how far off each one is.
+	if Time.get_ticks_msec() >= _ask_again:
+		_ask_again = Time.get_ticks_msec() + 500
+		for id in tiles:
+			if all_sections.has(id) or _come.has(id): continue
+			var away := _away(id, center)
+			if away < ASK_WITHIN: later.ask(DATA+id+".glb.bin", func(bytes): _come[id] = bytes, away)
 	var near := ""
 	for id in _come:
 		if near == "" or _away(id, center) < _away(near, center): near = id
-	if near == "": return
+	# What is far off can wait a little, so that the frames between stay short.
+	if near == "" or (_away(near, center) > 590.0 and Engine.get_process_frames() % 4): return
 	var tile := model(near, _come[near])
 	_come.erase(near)
 	tile.visible = false

@@ -1,21 +1,29 @@
 // node godot/tests/browser/try.mjs PAGE OUT [seconds]: opens the browser build in Chrome, tells what it says and how fast it draws, and takes a picture.
 //   VIEWS="s,off,up,s,off,up;..." [HOUR=17]  pictures from those places instead, for a build with --beside views.gd
+//   KEYS="g"  keys pressed once the game can be seen, with SHOTS=5 a picture every so many seconds
+//   PROGRAMS=FILE  adds the shaders of this run to the list that the page makes ahead (ahead.js)
+//   TOUR=1  through the whole place by day, dusk, night and rain, in the car and on foot; with PROGRAMS it makes the list complete
+//   KEEP=1  goes on where the last run was saved, instead of at the beginning
+//   CDP=http://127.0.0.1:9333  a Chrome that already runs, perhaps on another computer, which serves the page to itself on port 8765
+//   SIZE=1470,830,2  the window in points, and how many of its pixels make a point
 //   FRESH=1  with nothing kept from the last time    BROWSER=webkit  the engine of Safari    LINE=2.5,160  megabytes a second and a way there and back in ms
 import { createServer } from 'node:http'
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { chromium, webkit } from 'playwright'
 const [page_, out, secs = '15'] = process.argv.slice(2)
 const { handler } = await import(pathToFileURL(join(process.env.ATUM ?? '../anka-world', 'tools/play/web/serve.mjs')))
-const { VIEWS, HOUR, FRESH, BROWSER, LINE } = process.env
-const server = createServer(handler(page_)).listen(8765, '127.0.0.1')
-await new Promise((k) => server.once('listening', k))
+const { VIEWS, HOUR, FRESH, BROWSER, LINE, KEYS, SHOTS, TOUR, CDP } = process.env
+const server = createServer(handler(page_))
+if (!CDP) server.listen(8765, '127.0.0.1')
+if (!CDP) await new Promise((k) => server.once('listening', k))
 const kept = FRESH ? mkdtempSync(join(tmpdir(), 'try-')) : join(out, `kept-${BROWSER ?? 'chrome'}`)
 mkdirSync(out, { recursive: true })
-const size = { viewport: { width: 1280, height: 720 } }
-const context = BROWSER === 'webkit' ? await webkit.launchPersistentContext(kept, size) : await chromium.launchPersistentContext(kept, { ...size, channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-precise-memory-info', '--mute-audio'] })
+const [wide, high, dense] = (process.env.SIZE ?? '1280,720,1').split(',').map(Number)
+const size = { viewport: { width: wide, height: high }, deviceScaleFactor: dense }
+const context = CDP ? await (await chromium.connectOverCDP(CDP)).newContext(size) : BROWSER === 'webkit' ? await webkit.launchPersistentContext(kept, size) : await chromium.launchPersistentContext(kept, { ...size, channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-precise-memory-info', '--mute-audio'] })
 const page = context.pages()[0] ?? await context.newPage()
 if (LINE) {
   const [speed, latency] = LINE.split(',').map(Number)
@@ -28,27 +36,95 @@ page.on('console', (m) => {
   said.set(k, (said.get(k) ?? 0) + 1)
   const view = k.match(/^VIEW (\S+)/)
   if (view) shot = page.screenshot({ path: join(out, view[1] + '.png') }).catch((e) => console.log(String(e).slice(0, 200)))
-  if (k.includes('VIEWS OK')) done = true
+  if (/^(VIEWS|TOUR) OK/.test(k)) done = true
+  if (!open && k.startsWith('STATE curtain 0.00')) { open = Date.now(); page.evaluate(() => atumAhead.seen()) }
 })
 page.on('pageerror', (e) => said.set('PAGE ERROR ' + String(e).slice(0, 400), 1))
 page.on('crash', () => { said.set('CRASHED', 1); done = true })
 page.on('response', (r) => { bytes += Number(r.headers()['content-length'] ?? 0) * (r.status() === 200) })
-await page.addInitScript(() => { window.frames_ = []; let last = 0; const step = (t) => { if (last) frames_.push(t - last); last = t; requestAnimationFrame(step) }; requestAnimationFrame(step) })
-if (VIEWS) await page.route('http://127.0.0.1:8765/', async (route) => {
+// What the page waits for inside WebGL, by call: making shaders is most of it when nothing moves.
+if (process.env.GL) await page.addInitScript(() => {
+  const spent = window.gl_ = {}, P = WebGL2RenderingContext.prototype
+  for (const name of Object.getOwnPropertyNames(P)) {
+    const was = Object.getOwnPropertyDescriptor(P, name).value
+    if (typeof was !== 'function' || /^uniform\d|^vertexAttrib/.test(name)) continue
+    P[name] = function (...a) { const t = performance.now(); try { return was.apply(this, a) } finally { const d = performance.now() - t; const r = spent[name === 'getParameter' ? `getParameter ${a[0]}` : name] ??= [0, 0, 0]; r[0]++; r[1] += d; r[2] = Math.max(r[2], d) } }
+  }
+})
+// What leaves for the loudspeakers: how loud (0 to 1, a mean over the last moment), and how often it was dead silent between two sounds, which one hears as a crackle.
+await page.addInitScript(() => {
+  const heard = window.heard_ = { state: 'none', loud: [], gaps: 0 }, link = AudioNode.prototype.connect
+  AudioNode.prototype.connect = function (to, ...more) {
+    const out = link.call(this, to, ...more)
+    if (to instanceof AudioDestinationNode && !this.watched_) {
+      this.watched_ = true
+      const ear = this.context.createAnalyser(), wave = new Float32Array(ear.fftSize = 8192)
+      link.call(this, ear)
+      setInterval(() => {
+        ear.getFloatTimeDomainData(wave)
+        heard.state = this.context.state
+        heard.loud.push(Math.sqrt(wave.reduce((a, v) => a + v * v, 0) / wave.length))
+        let still = 0
+        for (const v of wave) { still = v === 0 ? still + 1 : 0; if (still === 64 && heard.loud.at(-1) > 0.001) heard.gaps++ }
+      }, 250)
+    }
+    return out
+  }
+})
+if (!process.env.KEEP) await page.addInitScript(() => { indexedDB.deleteDatabase('/userfs'); indexedDB.deleteDatabase('/home/web_user') })
+await page.addInitScript(() => { window.frames_ = []; let last = 0; window.long_ = []; const step = (t) => { if (last) frames_.push(t - last); if (last && t - last > 250) long_.push([Math.round(last / 100) / 10, Math.round(t - last), window.atumRenderer?.light ?? 0]); last = t; requestAnimationFrame(step) }; requestAnimationFrame(step) })
+if (VIEWS || TOUR) await page.route('http://127.0.0.1:8765/', async (route) => {
   const answer = await route.fetch()
-  await route.fulfill({ response: answer, body: (await answer.text()).replace('"args":[]', `"args":${JSON.stringify(['--', '--capture-trial', '--views', VIEWS, ...(HOUR ? ['--hour', HOUR] : [])])}`) })
+  await route.fulfill({ response: answer, body: (await answer.text()).replace('"args":[]', `"args":${JSON.stringify(TOUR ? ['--', '--tour', TOUR] : ['--', '--capture-trial', '--views', VIEWS, ...(HOUR ? ['--hour', HOUR] : [])])}`) })
 })
 await page.goto('http://127.0.0.1:8765/', { waitUntil: 'commit' })
-let begun = 0
-while (!done && Date.now() - t0 < 85e3 && !(begun && !VIEWS && Date.now() - begun > secs * 1e3)) {
+let trace = null
+if (process.env.PROFILE) {
+  trace = await context.newCDPSession(page)
+  await trace.send('Profiler.enable'); await trace.send('Profiler.setSamplingInterval', { interval: 2000 }); await trace.send('Profiler.start')
+}
+let begun = 0, open = 0, pictures = 1, pressed = false
+while (!done && Date.now() - t0 < (process.env.LIMIT ?? 170) * 1e3 && !(open && !VIEWS && Date.now() - open > secs * 1e3)) {
   await new Promise((k) => setTimeout(k, begun ? 5000 : 1000))
-  const x = await Promise.race([page.evaluate(() => { const f = frames_.splice(0).sort((a, b) => a - b); return { n: f.length, mid: f[f.length >> 1], p95: f[Math.floor(f.length * 0.95)], max: f.at(-1), heap: Math.round((performance.memory?.totalJSHeapSize ?? 0) / 1e6), away: !document.getElementById('status') } }), new Promise((k) => setTimeout(k, 20000, {}))]).catch((e) => ({ why: String(e).slice(0, 100) }))
+  const x = await Promise.race([page.evaluate(() => { const f = frames_.splice(0).sort((a, b) => a - b); return { n: f.length, mid: f[f.length >> 1], p95: f[Math.floor(f.length * 0.95)], max: f.at(-1), heap: Math.round((performance.memory?.totalJSHeapSize ?? 0) / 1e6), away: !document.getElementById('wait') } }), new Promise((k) => setTimeout(k, 20000, {}))]).catch((e) => ({ why: String(e).slice(0, 100) }))
+  if (open && KEYS && !pressed) {
+    pressed = true
+    console.log(at(), 'one can see; pressing', KEYS)
+    await page.mouse.click(640, 200)
+    for (const key of KEYS) { await page.keyboard.press(key, { delay: 120 }); await new Promise((k) => setTimeout(k, 400)) }
+  }
+  if (open && SHOTS && Date.now() - open > SHOTS * 1e3 * pictures) await page.screenshot({ path: join(out, `drive-${String(pictures++).padStart(2, '0')}.png`) }).catch((e) => console.log(String(e).slice(0, 120)))
   if (!begun && x.away) { begun = Date.now(); console.log(at(), `the game is there, ${(bytes / 1e6).toFixed(0)} MB`) }
   else if (begun && x.n) console.log(at(), `${x.n} frames: middle ${x.mid.toFixed(0)} ms, 95 of 100 within ${x.p95.toFixed(0)}, longest ${x.max.toFixed(0)}; ${x.heap} MB kept, ${(bytes / 1e6).toFixed(0)} MB come`)
 }
 await shot
+if (trace) {
+  const { profile } = await trace.send('Profiler.stop')
+  const by = new Map(profile.nodes.map((n) => [n.id, n])), own = new Map(), all = new Map()
+  for (const n of profile.nodes) for (const c of n.children ?? []) by.get(c).up = n
+  profile.samples.forEach((id, i) => {
+    const ms = profile.timeDeltas[i] / 1000, seen = new Set()
+    for (let n = by.get(id), first = true; n; n = n.up, first = false) {
+      const name = `${n.callFrame.functionName || '?'}@${n.callFrame.url.split('/').pop()}`
+      if (first) own.set(name, (own.get(name) ?? 0) + ms)
+      if (!seen.has(name)) { seen.add(name); all.set(name, (all.get(name) ?? 0) + ms) }
+    }
+  })
+  for (const [what, map] of [['own', own], ['with all it calls', all]]) console.log(what, [...map].sort((a, b) => b[1] - a[1]).slice(0, 45).map(([k, v]) => `${v.toFixed(0)} ${k}`).join('\n   '))
+}
 if (!VIEWS) await page.screenshot({ path: join(out, 'end.png') }).catch((e) => console.log('no picture', String(e).slice(0, 100)))
 for (const [k, n] of [...said].slice(0, 40)) console.log(n, k)
+console.log('long frames [begun at s, ms, shaders so far]', JSON.stringify(await page.evaluate(() => window.long_).catch(() => null)))
+if (process.env.GL) console.log('spent in WebGL [calls, ms, longest]', JSON.stringify(await page.evaluate(() => Object.entries(gl_).filter(([, r]) => r[1] > 60).sort((a, b) => b[1][1] - a[1][1])).catch(() => null)))
+if (process.env.PROGRAMS) writeFileSync(process.env.PROGRAMS, await page.evaluate(() => atumAhead.list()))
+// A game that thinks its window is smaller than the page's leaves black strips.
+const fills = [...said.keys()].filter((k) => k.startsWith('FILLS')).at(-1)
+if (fills) {
+  const canvas = await page.evaluate(() => { const c = document.getElementById('canvas'); return `FILLS ${c.width} x ${c.height}` }).catch(() => null)
+  console.log(fills === canvas ? 'the game fills the window' : `WRONG SIZE: the game has ${fills}, the page ${canvas}`)
+}
+console.log('sound', JSON.stringify(await page.evaluate(() => { const { state, loud, gaps } = heard_; const own = loud.filter((v) => v > 0); return { state, looks: loud.length, withSound: own.length, middle: own.sort((a, b) => a - b)[own.length >> 1], gaps } }).catch(() => null)))
+console.log('shaders', JSON.stringify(await page.evaluate(() => { const { all, done, taken, missed } = atumAhead; return { ahead: all, done, taken, missed } }).catch(() => null)))
 console.log('renderer', JSON.stringify(await page.evaluate(() => window.atumRenderer).catch(() => null)))
 await context.close()
 if (FRESH) rmSync(kept, { recursive: true, force: true })

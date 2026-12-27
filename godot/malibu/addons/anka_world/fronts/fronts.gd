@@ -128,7 +128,7 @@ var _holes := []
 # The same shader, which leaves out what `open` was told.
 static func _holed(name: String) -> Shader:
 	var out := Shader.new()
-	out.code = FileAccess.get_file_as_string(HERE + name + ".gdshader").replace("shader_type spatial;", "shader_type spatial;\n#define ANKA_HOLES").replace("#include \"", "#include \"" + HERE)
+	out.code = FileAccess.get_file_as_string(HERE + name + ".gdshader").replace("shader_type spatial;", "shader_type spatial;\n#define ANKA_HOLES").replace("#include \"", "#include \"" + HERE).replace(HERE + "res://", "res://")
 	return out
 
 

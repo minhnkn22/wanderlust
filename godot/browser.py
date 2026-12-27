@@ -11,6 +11,7 @@ Needs GODOT, numpy, Pillow and node. docs/godot-browser.md says why each step is
 """
 import argparse
 import json
+import lzma
 import os
 import shutil
 import subprocess
@@ -49,11 +50,14 @@ def data(build, game, page):
     shutil.rmtree(there, ignore_errors=True)
     shutil.rmtree(page / "parts", ignore_errors=True)
     parts.mkdir(parents=True)
+    there.mkdir(parents=True)
     world = json.loads((here / "world.json").read_text())
     sections = {row["id"] + ".glb.bin" for row in world["parts"]}
     # Counted by their corners (architecture records), or drawn by where they stand (cards).
     whole = [k for k, s in world["specs"].items() if s["kind"] in ("glass", "wall", "canopy")]
     pieces = [0, 0]
+    # Stones and people are set down before the ground they lie on has come.
+    print(run(os.environ["GODOT"], "--headless", "--path", build, "--", "--write-soil", (there / "soil.bin").resolve()).strip().splitlines()[-1])
 
     def one(path):
         name = path.relative_to(here)
@@ -66,8 +70,7 @@ def data(build, game, page):
             raw = slim(raw)
         elif raw[:4] == b"\x89PNG":
             raw = picture(raw)
-        # The ground of the hills is needed at once: people and stones stand on it.
-        later = str(name) in sections and not name.name.startswith("-") or name.name in ("music1.bin", "music2.bin")
+        later = str(name) in sections or name.name in ("music1.bin", "music2.bin")
         to = (parts if later else there) / name
         to.parent.mkdir(parents=True, exist_ok=True)
         to.write_bytes(raw)
@@ -91,6 +94,8 @@ def shaders(build, game, overlay=(), beside=None):
         text += '\n[autoload]\nBeside="*res://beside.gd"\n'
     if "[rendering]" not in text or "rendering_method.web" in text:
         sys.exit("project.godot is not as expected")
+    # A browser would play each sound by itself, past the game's filters and its mixing desk. The game mixes, as everywhere else.
+    text += "\n[audio]\ngeneral/default_playback_type.web=0\ndriver/output_latency.web=130\n"
     settings.write_text(text.replace("[rendering]\n", '[rendering]\nrenderer/rendering_method.web="gl_compatibility"\n', 1))
     print(run(os.environ["GODOT"], "--headless", "--path", game, "--script", "res://addons/anka_world/display/simple_files.gd").strip().splitlines()[-1])
 
@@ -111,16 +116,28 @@ vram_texture_compression/for_desktop=true
 vram_texture_compression/for_mobile=false
 html/canvas_resize_policy=2
 html/focus_canvas_on_start=true
-html/head_include="<script src=\\"renderer.js\\"></script>"
+html/custom_html_shell="res://shell.html"
 """
 
 
 def export(game, page, template):
     (game / "export_presets.cfg").write_text(PRESET.format(template=template.resolve()))
+    shutil.copy(ENGINE / "tools/play/web/shell.html", game)
     for old in page.glob("index.*"):
         old.unlink()
     run(os.environ["GODOT"], "--headless", "--path", game, "--export-release", "Web", page / "index.html")
-    shutil.copy(ENGINE / "tools/play/web/renderer.js", page)
+    # Emscripten draws into a picture of its own and copies it to the page each frame, asking the graphics card twice how it stands. Godot draws a whole window every time and needs none of it.
+    script = page / "index.js"
+    text = script.read_text()
+    for wordy in ("webGLContextAttributes.renderViaOffscreenBackBuffer=true;webGLContextAttributes.preserveDrawingBuffer=true", "contextAttributes.renderViaOffscreenBackBuffer=true}"):
+        if text.count(wordy) != 1:
+            sys.exit("index.js: this template copies its picture to the page in another way")
+        text = text.replace(wordy, "}" if wordy.endswith("}") else "")
+    script.write_text(text)
+    for script in ("ahead.js", "renderer.js"):
+        shutil.copy(ENGINE / "tools/play/web" / script, page)
+    # The shaders that a run of the game asked for (tests/browser/try.mjs with TOUR and PROGRAMS), made while the files travel.
+    (page / "programs.json").write_bytes(lzma.decompress((HERE / "browser_programs.json.xz").read_bytes()))
     print(run("node", ENGINE / "tools/play/web/pack.mjs", page).strip())
 
 

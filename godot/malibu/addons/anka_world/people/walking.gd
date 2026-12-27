@@ -73,17 +73,17 @@ func go(points: PackedVector3Array) -> bool:
 
 # What they did goes on for a moment while the next thing begins.
 func _leave() -> void:
-	set_instance_shader_parameter("before", get_instance_shader_parameter("row"))
-	set_instance_shader_parameter("ahead", _baked)
+	Simple.tell(self, "before", Simple.told(self, "row"))
+	Simple.tell(self, "ahead", _baked)
 	_fade = LEAVE
-	set_instance_shader_parameter("fading", 1.0)
+	Simple.tell(self, "fading", 1.0)
 
 
 ## At once somewhere on the way, for who comes into sight there.
 func skip(metres: float) -> void:
 	while walks() and _gone < minf(metres, _long - 0.01): step(0.1)
 	_fade = 0.0
-	set_instance_shader_parameter("fading", 0.0)
+	Simple.tell(self, "fading", 0.0)
 
 
 ## Stands still where they are, as one does before a car.
@@ -123,7 +123,7 @@ func _lasts(part: String) -> float:
 func step(dt: float) -> void:
 	if _fade > 0.0:
 		_fade = maxf(_fade - dt, 0.0)
-		set_instance_shader_parameter("fading", smoothstep(0.0, LEAVE, _fade))
+		Simple.tell(self, "fading", smoothstep(0.0, LEAVE, _fade))
 	if not walks():
 		super.step(dt)
 		return
@@ -154,7 +154,7 @@ func _stand() -> void:
 func _place(dt: float) -> void:
 	var row: Dictionary = sheet.walk[_part]
 	var on := minf(since * row.rate, row.frames - 1.001)
-	set_instance_shader_parameter("row", row.first + on)
+	Simple.tell(self, "row", row.first + on)
 	_baked = lerpf(row.gone[int(on)], row.gone[int(on) + 1], fposmod(on, 1.0))
 	_gone = clampf(_gone_before + _baked * _stride, 0.0, _long)
 	_put(dt)
