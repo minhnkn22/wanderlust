@@ -6,8 +6,10 @@
 //   TOUR=1  through the whole place by day, dusk, night and rain, in the car and on foot; with PROGRAMS it makes the list complete
 //   KEEP=1  goes on where the last run was saved, instead of at the beginning
 //   CDP=http://127.0.0.1:9333  a Chrome that already runs, perhaps on another computer, which serves the page to itself on port 8765
+//   CDP=ws://127.0.0.1:9333/  the same with Safari's engine: `npx playwright-core run-server --port 9333` on that computer
 //   SIZE=1470,830,2  the window in points, and how many of its pixels make a point
 //   FRESH=1  with nothing kept from the last time    BROWSER=webkit  the engine of Safari    LINE=2.5,160  megabytes a second and a way there and back in ms
+import { spawnSync } from 'node:child_process'
 import { createServer } from 'node:http'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -24,7 +26,7 @@ const kept = FRESH ? mkdtempSync(join(tmpdir(), 'try-')) : join(out, `kept-${BRO
 mkdirSync(out, { recursive: true })
 const [wide, high, dense] = (process.env.SIZE ?? '1280,720,1').split(',').map(Number)
 const size = { viewport: { width: wide, height: high }, deviceScaleFactor: dense }
-const context = CDP ? await (await chromium.connectOverCDP(CDP)).newContext(size) : BROWSER === 'webkit' ? await webkit.launchPersistentContext(kept, size) : await chromium.launchPersistentContext(kept, { ...size, channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-precise-memory-info', '--mute-audio'] })
+const context = CDP ? await (CDP.startsWith('ws') ? await webkit.connect(CDP) : await chromium.connectOverCDP(CDP)).newContext(size) : BROWSER === 'webkit' ? await webkit.launchPersistentContext(kept, size) : await chromium.launchPersistentContext(kept, { ...size, channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-precise-memory-info', '--mute-audio'] })
 const page = context.pages()[0] ?? await context.newPage()
 if (LINE) {
   const [speed, latency] = LINE.split(',').map(Number)
@@ -41,7 +43,6 @@ page.on('console', (m) => {
   const view = k.match(/^VIEW (\S+)/)
   if (view) shot = page.screenshot({ path: join(out, view[1] + '.png') }).catch((e) => console.log(String(e).slice(0, 200)))
   if (/^(VIEWS|TOUR) OK/.test(k)) done = true
-  if (!open && k.startsWith('STATE curtain 0.00')) { open = Date.now(); ask(() => atumAhead.seen()) }
 })
 page.on('pageerror', (e) => said.set('PAGE ERROR ' + String(e).slice(0, 400), 1))
 page.on('crash', () => { said.set('CRASHED', 1); done = true })
@@ -90,9 +91,9 @@ if (process.env.PROFILE) {
 let begun = 0, open = 0, pictures = 1, pressed = false
 while (!done && Date.now() - t0 < (process.env.LIMIT ?? 170) * 1e3 && !(open && !VIEWS && !TOUR && Date.now() - open > secs * 1e3)) {
   await new Promise((k) => setTimeout(k, begun ? 5000 : 1000))
-  const x = await Promise.race([page.evaluate(() => { const f = frames_.splice(0).sort((a, b) => a - b); return { n: f.length, mid: f[f.length >> 1], p95: f[Math.floor(f.length * 0.95)], max: f.at(-1), heap: Math.round((performance.memory?.totalJSHeapSize ?? 0) / 1e6), away: !document.getElementById('wait') } }), new Promise((k) => setTimeout(k, 20000, {}))]).catch((e) => ({ why: String(e).slice(0, 100) }))
-  // The build for players has no helper that says when the curtain is up.
-  if (!open && begun && Date.now() - begun > 12e3 && ![...said.keys()].some((k) => k.startsWith('STATE'))) open = Date.now()
+  const x = await Promise.race([page.evaluate(() => { const f = frames_.splice(0).sort((a, b) => a - b); return { n: f.length, mid: f[f.length >> 1], p95: f[Math.floor(f.length * 0.95)], max: f.at(-1), heap: Math.round((performance.memory?.totalJSHeapSize ?? 0) / 1e6), away: !document.getElementById('wait'), curtain: window.curtain } }), new Promise((k) => setTimeout(k, 20000, {}))]).catch((e) => ({ why: String(e).slice(0, 100) }))
+  // The game says so itself (main.gd).
+  if (!open && x.curtain === 'open') open = Date.now()
   if (open && KEYS && !pressed) {
     pressed = true
     console.log(at(), 'one can see; pressing', KEYS)
@@ -130,12 +131,13 @@ if (fills) {
   if (fills !== canvas) sizes = `the game has ${fills}, the page ${canvas}`
 }
 console.log('sound', JSON.stringify(await ask(() => { const { state, loud, gaps } = heard_; const own = loud.filter((v) => v > 0); return { state, looks: loud.length, withSound: own.length, middle: own.sort((a, b) => a - b)[own.length >> 1], gaps } })))
-console.log('shaders', JSON.stringify(await ask(() => { const { all, done, taken, missed } = atumAhead; return { ahead: all, done, taken, missed } })))
+console.log('shaders', JSON.stringify(await ask(() => { const { all, done, taken, waited, hurried, missed } = atumAhead; return { ahead: all, done, taken, waited, hurried, missed } })))
 console.log('renderer', JSON.stringify(await ask(() => window.atumRenderer)))
 // What the game must have done, and must not have said.
 const wrong = []
 if (!begun) wrong.push('the game never began')
 else if (!open && !VIEWS) wrong.push('the curtain never opened')
+else if (!VIEWS && await ask(() => window.curtain) !== 'open') wrong.push('the curtain is shut at the end')
 if ((VIEWS || TOUR) && !done) wrong.push('it did not get through ' + (TOUR ? 'the tour' : 'the views'))
 for (const k of said.keys()) if (/^(CRASHED|PAGE ERROR)|ERROR:|VIEW .* has not come/.test(k) && !/^ERROR: Node origin and target are in the same position/.test(k)) wrong.push(k)
 if (sizes) wrong.push(sizes)
@@ -145,7 +147,7 @@ if (process.env.PROGRAMS && !wrong.length) {
   else wrong.push('no list of shaders')
 }
 console.log(wrong.length ? 'FAILED: ' + wrong.join('\n  ') : 'PASS browser')
-await soon(context.close())
-if (FRESH) rmSync(kept, { recursive: true, force: true })
-server.close()
+// Chrome may take a minute to put its things away. This one is ours alone, known by the folder it keeps.
+if (!await soon(context.close().then(() => true), 15000) && !CDP) spawnSync('pkill', ['-9', '-f', kept])
+if (FRESH) rmSync(kept, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
 process.exit(wrong.length ? 1 : 0)

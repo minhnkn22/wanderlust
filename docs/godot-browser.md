@@ -42,7 +42,7 @@ It takes a finished native build, so both have the same data. It joins the small
 - **Slow:** thousands of small pieces, drawn one by one. 3,967 became 706.
 - **The nearest piece came last:** Godot reads 64 kB of a download per frame unless told otherwise.
 
-- **Frozen for seconds:** Godot makes a shader when a thing is first drawn, and waits. `ahead.js` makes them while the files travel, from the list `browser_programs.json.xz`. Write it again when shaders have changed: a build with `--beside godot/tests/browser/views.gd`, then `TOUR=1 PROGRAMS=FILE`, once with `SIZE=1280,720,1` and once with `SIZE=1470,830,2`, because a dense screen draws in two steps and needs others.
+- **Frozen for seconds:** Godot makes a shader when a thing is first drawn, and waits. `ahead.js` makes them while the files travel, from the list `browser_programs.json.xz`. Write it again when shaders have changed: a build with `--beside godot/tests/browser/views.gd`, then `TOUR=1 PROGRAMS=FILE`, once with `SIZE=1280,720,1` and once with `SIZE=1470,830,2`, because a dense screen draws in two steps and needs others. Lay each new list beside the page as `programs.json` before the next run. Record a drive last, `KEYS=g SIZE=1470,830,2`, since the order of the last run is the order in which they are made. `missed` and `hurried` should be 0: Safari stands still for each.
 - **Black strips on a Retina screen:** the engine set the size of a window that belongs to the page.
 - **Silence:** a browser plays each sound by itself unless the game's own mixer is switched on.
 

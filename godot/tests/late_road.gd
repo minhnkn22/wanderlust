@@ -30,13 +30,28 @@ func run():
 	var far: Vector3 = g.road.pose(g.route.destinations.pier.s, 0.0).origin
 	var taken := _take(scenery, far)
 	check(not taken.is_empty(), "Nothing stands at the pier")
+	# With the next save due at once: neither the first frame there nor closing the game may write it down.
+	g.save_base = "user://late-road-test"
+	DirAccess.remove_absolute(g.save_base + ".auto")
+	g.autosave = true
 	g.preset(4)
+	g.save_timer = 11.9999
+	var stood: Vector3 = g.car.position
 	await process_frame
 	await process_frame
+	g._notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	check(g.save_timer == 11.9999 and g.car.position == stood, "A frame is played where nothing has come")
+	check(not g.save_trip() and not FileAccess.file_exists(g.save_base + ".auto"), "A trip is saved behind the curtain")
 	check(g.waiting and main.opening == 1.0 and main.veil.color.a == 1.0, "A jump shows an empty place")
 	_give(scenery, taken)
 	await _opened(main)
 	check(not g.waiting and main.opening == 0.0, "The curtain stays shut after the jump")
+	g.save_timer = 12.0
+	await process_frame
+	await process_frame
+	check(FileAccess.file_exists(g.save_base + ".auto"), "Nothing is saved once the road is there")
+	g.autosave = false
+	DirAccess.remove_absolute(g.save_base + ".auto")
 	print("Late road ", "failed" if failed else "passed")
 	quit(1 if failed else 0)
 

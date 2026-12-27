@@ -80,6 +80,7 @@ func _ready():
 	add_child(game)
 	game.capture = capture
 	game.setup(JSON.parse_string(FileAccess.get_file_as_string(DATA+"route.json")))
+	game.road_is_here = func(): return scenery.ready_near(game.camera.global_position, 150.0)
 	game.camera.set_cull_mask_value(4,false)
 	setup_photo()
 	game.camera.far = 2200.
@@ -198,8 +199,9 @@ func _process(delta):
 # At the start, after a jump, and when somebody drives faster than the road can come: the curtain is closed and the world stands still until what is near is there. An app has all of it.
 func _wait_for_the_road(delta):
 	if game == null or capture: return
+	var was := opening
 	var eye: Vector3 = game.camera.global_position
-	game.waiting = not scenery.ready_near(eye, 150.0)
+	game.waiting = game.is_waiting()
 	if game.waiting:
 		opening = 1.0
 		waited += delta
@@ -207,6 +209,9 @@ func _wait_for_the_road(delta):
 	else:
 		waited = 0.0
 		if drawn > FIRST_LOOK: opening = maxf(0.0, opening - minf(delta, 0.05) / 0.6)
+	# The page can tell what one sees. The shaders that are wanted before the first picture come first on its list.
+	if (was > 0.0) != (opening > 0.0) and OS.has_feature("web"):
+		JavaScriptBridge.eval("window.curtain = '%s'%s" % (["shut", ""] if opening > 0.0 else ["open", "; window.atumAhead?.seen()"]))
 	excuse.visible = waited > 1.5
 	if excuse.visible: excuse.text = "The road does not come. Is the internet there?\nTrying again by itself." if scenery.later.trouble() else "The road is still coming …"
 
