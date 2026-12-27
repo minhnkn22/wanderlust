@@ -36,6 +36,8 @@ try {
       /\/sounds\.(?:bin|json)$/.test(p) ||
       p.endsWith('route.json') ||
       p.endsWith('/lot.json') ||
+      p.endsWith('/chart.json') ||
+      p.includes('/data/guide') ||
       p.endsWith('/yards.json') ||
       p.endsWith('/highway.json') ||
       p.endsWith('/lights.json') ||
@@ -166,6 +168,7 @@ try {
     ['window'],
     ['late_road'],
     ['keeping'],
+    ['panels'],
     ['sealed'],
     ['lean_clearance_skin', '--capture-trial'],
     ['wipers'],
@@ -191,7 +194,7 @@ try {
   const only = process.argv.includes('--only') && process.argv[process.argv.indexOf('--only') + 1]
   assert(!only || tests.some(([name]) => name === only), 'No test named ' + only)
   // These open the whole place, which the light copy above leaves out.
-  const whole = ['coast', 'mirror_glass', 'road_cars', 'forecourt', 'boulders', 'car_park', 'yards', 'beachgoers', 'lights', 'late_road', 'keeping']
+  const whole = ['coast', 'mirror_glass', 'road_cars', 'forecourt', 'boulders', 'car_park', 'yards', 'beachgoers', 'lights', 'late_road', 'keeping', 'panels']
   // One failure must not hide the next.
   const failed = []
   for (const row of tests) {

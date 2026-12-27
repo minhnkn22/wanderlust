@@ -1,4 +1,18 @@
 # Wanderlust development log
+## The older game's screen, and a plan for the whole trip · 27 December 2026
+
+The owner found the older browser game better to look at. Side by side the difference was on the glass: it had a map, a speedometer, a guide with photographs, a status bar and one hand in the type. [The Godot game has them again](docs/godot-interface.md), as Atum World's own panels (`addons/anka_world/interface/`), drawn and not HTML, which the starter uses too. The map comes from the game's own houses, road and shore and from OpenStreetMap, and fetches nothing while one plays. Five of the older guide's 56 stories fit these three kilometres, with free photographs credited on the card. Key hints show for the first twenty seconds and are then behind a button. `godot/tests/panels.gd` holds that nothing lies on anything else.
+
+[The plan from Dewey Street to 775 Bush Street](docs/end-to-end.md) was written by Fable and corrected once by Astra, who read the engine's code and changed the first slice: the whole story with labelled cuts comes first, and no road is generated before one real stretch has run in a browser tab. Verdict BUILD.
+
+The page grew by half a megabyte to 414 MB, 89 of them before the game begins. The suite passes in all four parts, and the taped drive has no click between its first sample and its last.
+
+The first page with them drew at 50 ms a frame where the one before it drew at 33. Runs one after another could not tell, since other work shared the machine. `SWAP=Tab` in `godot/tests/browser/try.mjs` now hides and shows them every five seconds within one run. The map drew each street by itself and the way anew eight times a second. Mended in the engine: 33 ms with the panels and 33 without.
+
+Engine: Atum World #90 and #91, merged, `9c0c8444`.
+
+Measured on the owner's MacBook in Chrome with the batch before, the sound and the quick start: driving at 33 ms a frame, the curtain opens after 32 s, 19 s of those without movement while the game sets itself up, 365 MB unpacked.
+
 ## No clicks, and a car that answers · 27 December 2026
 
 Branch feat/dewey-to-sf, Atum World #89, merged and pinned. The owner heard clicking, liked the older game's steering better, and asked for the whole trip: Dewey Street, Bubuey's, Highway 1, the Golden Gate Hotel.
