@@ -137,6 +137,18 @@ Godot's default `reflections/reflection_atlas/reflection_count=64` allocated 128
 - **Load & frames:** game ready 12.7 s → **11.4 s**, curtain open 14.8 s → **13.7 s**, boot freeze 8.0 s → **7.3 s**, driving p95 83 ms → **67 ms**, max frame 383 ms → **267 ms** (14 frames > 100 ms vs 52 at baseline).
 - **Side effect exposed:** running smoothly gave `ahead.js` time to finish compiling all 2,054 background programs (`prog` 2,649 vs 1,774 at baseline), inflating GPU `tag 14` to 1,502 MB and Renderer `tag 14` to 999 MB; faster startup also let 30 concurrent `later.gd` fetches (`together = 30`) pile up and bump WASM one 20% step from 495 MB to 594 MB. Both are fixed next.
 
+### Step 3: Stop `ahead.js` from compiling 1,250+ unused shaders and retaining `programs.json`
+
+Proposed for Atum World as [docs/proposals/ahead-memory.patch](../docs/proposals/ahead-memory.patch) and applied during `browser.py` export when not yet upstream:
+- Detach shaders (`gl.detachShader`) right after linking so ANGLE/Metal frees compiled shader ASTs/IR when `deleteShader` runs, and detach Godot's uncompiled shell shaders when a precompiled program is handed over.
+- During normal play (not `--tour` recording), precompile the `early` set (`522`) plus the drive-ordered slice (`+280`, total `802` programs instead of all `2,054` tour/alternate-DPR variants). Any rare night/rain/on-foot shader beyond that still compiles on demand.
+- Release the parsed 27 MB `programs.json` structures (`plan`, `lines`, `shaders`, `programs`, `listed`, `known`) once precompilation completes, and never retain GLSL `s.words` strings after linking.
+
+- **Tab + GPU (+30 s):** 4,905 MB (Step 2) / 4,624 MB (baseline) → **3,294 MB** (**−1,611 MB** vs Step 2, **−1,330 MB** vs baseline).
+- **GPU footprint (+30 s):** 3,083 MB (baseline) → **1,844 MB** (−1,239 MB; GPU `tag 14` dropped 1,502 MB → **463 MB**).
+- **Renderer `tag 14` (+30 s):** 999 MB → **474 MB** (−525 MB).
+- **Shaders & frames:** `taken: 668, missed: 0, hurried: 0, waited: 0`; driving median **16.8 ms** (60 fps), p95 **50 ms** (was 117 ms at baseline).
+
 ## Still open
 
 - [What a review of the whole game found](review-browser.md), in order.

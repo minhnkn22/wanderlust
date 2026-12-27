@@ -1,0 +1,203 @@
+--- a/tools/play/web/ahead.js
++++ b/tools/play/web/ahead.js
+@@ -12,10 +12,10 @@
+   const gl = WebGL2RenderingContext.prototype
+   const { attachShader, compileShader, createProgram, createShader, deleteProgram, deleteShader, detachShader, getExtension, getProgramInfoLog, getProgramParameter, getShaderInfoLog, getShaderParameter, linkProgram, shaderSource, transformFeedbackVaryings } = gl
+   const open = HTMLCanvasElement.prototype.getContext
+-  const TOGETHER = 24, LATER = 10
++  const TOGETHER = 24, LATER = 10, EXTRA = 280
+ 
+   const lines = [], line = new Map(), shaders = [], known = new Map(), programs = [], listed = new Map(), asked = new Map(), early = new Set(), extensions = new Set(), order = new Set()
+-  let given = null, watching = true
++  let given = null, watching = true, recording = false
+   // What is ready, for the one picture (context) it was made in, what is being made and what waits for its turn. All are empty again if the graphics card forgets everything.
+   const made = new Map(), under = [], waiting = []
+   // The shaders that are on the list, and those of them that this graphics card would not have.
+@@ -60,45 +60,64 @@
+ 
+   // Everything on the list, in the picture that the game will draw into. Takes the list, answers when all is made.
+   function begin(canvas, text) {
+-    const plan = JSON.parse(text)
++    let plan = JSON.parse(text)
++    text = null
++    recording = !!window.atumAheadRecord || (typeof config !== 'undefined' && Array.isArray(config?.args) && config.args.includes('--tour'))
+     const on = open.call(canvas, 'webgl2', { ...plan.context, powerPreference: 'high-performance' })
+     if (!on) return
+     for (const name of plan.extensions) getExtension.call(on, name)
+     const side = getExtension.call(on, 'KHR_parallel_shader_compile')
+-    for (const [i, one] of plan.lines.entries()) { lines.push(one); line.set(one, i) }
+-    const keys = plan.shaders.map(() => null), live = new Map(), uses = new Map()
+-    for (const [v, f] of plan.programs) for (const i of [v, f]) uses.set(i, (uses.get(i) ?? 0) + 1)
++    for (const [i, one] of plan.lines.entries()) { lines.push(one); if (recording) line.set(one, i) }
++    const first = Math.min(plan.first ?? plan.programs.length, plan.programs.length)
++    // In normal play, precompile the early programs plus the drive-ordered slice rather than every tour/alternate-DPR variant (each compiled Metal pipeline costs ~1 MB in the GPU process).
++    const cap = recording ? plan.programs.length : Math.min(plan.programs.length, first + (window.atumAheadLimit ?? EXTRA))
++    const chosen = plan.programs.slice(0, cap)
++    const keys = new Array(plan.shaders.length), live = new Map(), uses = new Map()
++    for (const [v, f] of chosen) for (const i of [v, f]) uses.set(i, (uses.get(i) ?? 0) + 1)
++    for (const one of plan.shaders) shaders.push(one)
++    for (const i of uses.keys()) if (shaders[i]?.[2]) expected.add(shaders[i][2])
++    told.all = first
++    if (recording) for (const row of chosen.slice(0, first)) early.add(row)
++    given ??= plan.context
++    waiting.push(...chosen)
++    plan = null
+     const shader = (i) => {
+       if (live.has(i)) return live.get(i)
+-      const [kind, runs] = plan.shaders[i], words = read(runs), it = createShader.call(on, kind)
++      const [kind, runs] = shaders[i], words = read(runs), it = createShader.call(on, kind)
+       keys[i] = mark(words)
+       shaderSource.call(on, it, words)
+       compileShader.call(on, it)
+       live.set(i, it)
+       return it
+     }
+-    plan.shaders.forEach((one) => { shaders.push(one); if (one[2]) expected.add(one[2]) })
+-    told.all = Math.min(plan.first ?? plan.programs.length, plan.programs.length)
+-    for (const row of plan.programs.slice(0, plan.first ?? 0)) early.add(row)
+-    given ??= plan.context
+-    waiting.push(...plan.programs)
+     let finish
+     told.ready = new Promise((then) => { finish = then })
+     home = on
++    const releaseSource = () => {
++      if (recording) return
++      lines.length = 0; line.clear(); shaders.length = 0; known.clear(); programs.length = 0; listed.clear(); early.clear(); order.clear(); keys.length = 0
++    }
+     const forget = () => {
+       home = null
+       // What nobody makes any more stays on the list all the same.
+-      for (const row of waiting) { programs.push(row); keep(nameIn(row), row) }
+-      made.clear(); expected.clear(); waiting.length = under.length = 0
++      if (recording) for (const row of waiting) { programs.push(row); keep(nameIn(row), row) }
++      made.clear(); expected.clear(); waiting.length = under.length = 0; uses.clear(); live.clear()
++      releaseSource()
+       finish()
+     }
+     canvas.addEventListener('webglcontextlost', forget)
+     let ended = 0
+     drop = (parts) => {
+       told.done = Math.min(++ended, told.all)
+-      for (const p of parts) { uses.set(p, uses.get(p) - 1); if (!uses.get(p) && live.has(p)) { deleteShader.call(on, live.get(p)); live.delete(p) } }
++      for (const p of parts) {
++        const left = (uses.get(p) ?? 1) - 1
++        uses.set(p, left)
++        if (left <= 0 && live.has(p)) { deleteShader.call(on, live.get(p)); live.delete(p); uses.delete(p) }
++      }
+     }
+     settle = ([program, key, parts]) => {
++      // Detach shaders once linked so ANGLE/Metal can free shader ASTs and IR immediately when deleted.
++      for (const p of parts) if (live.has(p)) detachShader.call(on, program, live.get(p))
+       if (getProgramParameter.call(on, program, on.LINK_STATUS)) made.set(key, [...(made.get(key) ?? []), program])
+       else { deleteProgram.call(on, program); for (const p of parts) refused.add(keys[p]) }
+       drop(parts)
+@@ -118,15 +137,16 @@
+         const program = createProgram.call(on)
+         attachShader.call(on, program, shader(v))
+         attachShader.call(on, program, shader(f))
+-        known.set(keys[v], v); known.set(keys[f], f)
++        if (recording) { known.set(keys[v], v); known.set(keys[f], f) }
+         if (varyings) transformFeedbackVaryings.call(on, program, varyings, mode)
+         linkProgram.call(on, program)
+         const key = named(keys[v], keys[f], varyings, mode)
+-        programs.push(row); keep(key, row)
++        if (recording) { programs.push(row); keep(key, row) }
+         under.push([program, key, [v, f]])
+       }
+       if (ended >= told.all) finish()
+       if (waiting.length || under.length) setTimeout(turn, ended < told.all ? 4 : 30)
++      else releaseSource()
+     }
+     turn()
+   }
+@@ -150,23 +170,32 @@
+   gl.detachShader = function (program, shader) { program.parts = program.parts?.filter((s) => s !== shader); detachShader.call(this, program, shader) }
+   gl.transformFeedbackVaryings = function (program, names, mode) { program.varyings = names; program.mode = mode; transformFeedbackVaryings.call(this, program, names, mode) }
+   // One that is ready; or one that is being made, which is sooner there than a new one; or none, and then nobody else begins it.
++  const takeMade = (key) => {
++    const list = made.get(key)
++    if (!list?.length) return undefined
++    const one = list.shift()
++    if (!list.length) made.delete(key)
++    return one
++  }
+   const hand = (key) => {
+-    const ready = made.get(key)?.shift()
++    const ready = takeMade(key)
+     if (ready) return ready
+     const at = under.findIndex((one) => one[1] === key)
+     if (at >= 0) {
+       told.waited++
+       settle(under.splice(at, 1)[0])
+-      return made.get(key)?.shift()
++      return takeMade(key)
+     }
+     const next = waiting.findIndex((row) => nameIn(row) === key)
+     if (next >= 0) {
+       told.hurried++
+       const [row] = waiting.splice(next, 1)
+       drop(row.slice(0, 2))
+-      for (const i of row.slice(0, 2)) known.set(shaders[i][2], i)
+-      programs.push(row)
+-      keep(key, row)
++      if (recording) {
++        for (const i of row.slice(0, 2)) known.set(shaders[i][2], i)
++        programs.push(row)
++        keep(key, row)
++      }
+     }
+     else if (told.all) told.missed++
+   }
+@@ -174,26 +203,38 @@
+     // Linked a second time, it is another program.
+     if (program.ahead) { deleteProgram.call(this, program.ahead); program.ahead = undefined }
+     const key = nameOf(program), ahead = this === home ? hand(key) : undefined, parts = program.parts ?? []
+-    if (ahead) { told.taken++; program.ahead = ahead }
++    if (ahead) {
++      told.taken++
++      program.ahead = ahead
++      // Detach Godot's uncompiled shell shaders so they do not stay pinned on the unused shell program.
++      for (const s of parts) detachShader.call(this, program, s)
++      program.parts = undefined
++    }
+     else {
+       program.untried = parts.filter((s) => s.late)
+       for (const s of program.untried) now(this, s)
+       linkProgram.call(this, program)
++      if (getProgramParameter.call(this, program, this.LINK_STATUS)) {
++        for (const s of parts) detachShader.call(this, program, s)
++      }
+     }
+-    // Godot makes some twice, one for each of two materials that came out the same.
+-    const turn = asked.get(key) ?? 0
+-    asked.set(key, turn + 1)
+-    if (turn >= (listed.get(key)?.length ?? 0) && parts.length === 2) {
+-      const [v, f] = [35633, 35632].map((kind) => { const s = parts.find((one) => one.kind === kind); return note(kind, s.key, s.words) })
+-      const row = program.varyings ? [v, f, program.varyings, program.mode] : [v, f]
+-      programs.push(row)
+-      keep(key, row)
++    if (recording) {
++      // Godot makes some twice, one for each of two materials that came out the same.
++      const turn = asked.get(key) ?? 0
++      asked.set(key, turn + 1)
++      if (turn >= (listed.get(key)?.length ?? 0) && parts.length === 2) {
++        const [v, f] = [35633, 35632].map((kind) => { const s = parts.find((one) => one.kind === kind); return note(kind, s.key, s.words) })
++        const row = program.varyings ? [v, f, program.varyings, program.mode] : [v, f]
++        programs.push(row)
++        keep(key, row)
++      }
++      const row = listed.get(key)?.[turn]
++      if (row) order.add(row)
++      if (row && watching) early.add(row)
++      for (const s of parts) if (known.has(s.key)) s.words = undefined
++    } else {
++      for (const s of parts) s.words = undefined
+     }
+-    const row = listed.get(key)?.[turn]
+-    if (row) order.add(row)
+-    if (row && watching) early.add(row)
+-    // Its words are on the list now, and can be read from there.
+-    for (const s of parts) if (known.has(s.key)) s.words = undefined
+   }
+   // What was not said when Godot asked about a shader is said here, if the program fails for it.
+   gl.getProgramInfoLog = function (program) {

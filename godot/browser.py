@@ -167,6 +167,9 @@ def export(game, page, template):
     script.write_text(text)
     for script in ("ahead.js", "renderer.js", "courier.js", "steady.js"):
         shutil.copy(ENGINE / "tools/play/web" / script, page)
+    ahead_patch = HERE.parent / "docs/proposals/ahead-memory.patch"
+    if ahead_patch.exists() and "releaseSource" not in (page / "ahead.js").read_text():
+        run("patch", "-p0", str(page / "ahead.js"), str(ahead_patch))
     # The shaders that a run of the game asked for (tests/browser/try.mjs with TOUR and PROGRAMS), made while the files travel.
     (page / "programs.json").write_bytes(lzma.decompress((HERE / "browser_programs.json.xz").read_bytes()))
     print(run("node", ENGINE / "tools/play/web/pack.mjs", page).strip())
