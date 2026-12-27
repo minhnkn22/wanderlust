@@ -92,6 +92,21 @@ Measured 27 December 2026 on M2 Mac mini (8 GB), headless Chrome (`1280 × 720`,
 
 At 1× (`dpr=1`, before Big Sur shaders were merged): Stretch 1 = 1,195 / 1,407 MB (2,602 MB), Stretch 2 = 1,290 / 1,703 MB (2,993 MB), Stretch 3 crossing = 1,301 / 1,478 MB (2,779 MB), Stretch 3 evicted = 1,318 / 1,212 MB (2,530 MB), crossing worst frame 66.7 ms.
 
+### The whole, measured · 28 December 2026
+
+Chrome on the mini at 1x, with the shaders recorded anew (390 programs, 96 KB), all 26 checks of the story and 9 of the road:
+
+| | |
+| --- | --- |
+| Before one can move | 65 MB, 3.9 s |
+| From the bed to the car | 16.7 ms in the middle, longest 67 ms |
+| The first 158 m, driven by itself | 16.7 ms, longest 117 ms (2,333 with the old list of shaders) |
+| Highway 1, crossing into the second and third stretch | 16.7 ms, longest 183 and 200 ms |
+| Memory (`footprint`), end of the story | tab 1,483 MB, graphics 1,075 |
+| Memory while two stretches of road are there | tab 1,442 MB, graphics 1,965 |
+
+Memory is far over what it should be. Nothing here is measured on a MacBook yet, and only the first 158 m of the 3.7 km to breakfast are driven by this check.
+
 A stretch that was asked for and then jumped over is let go by the engine (`onward/road.gd`, `streets/town.gd`, #96); before, it could keep the same stretch from ever loading again.
 
 ### Recording the shaders anew
