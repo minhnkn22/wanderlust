@@ -9,6 +9,7 @@
 //   CDP=ws://127.0.0.1:9333/  the same with Safari's engine: `npx playwright-core run-server --port 9333` on that computer
 //   INJECT=FILE.js  runs in the page before anything of the game, to try a cause
 //   URL_=https://…/  another address that serves the page
+//   TAPE=FILE.wav  records what leaves for the loudspeakers; Atum World's `tools/play/clicks.py FILE.wav` finds the clicks in it. HOLD="w"  keys kept down while it runs
 //   SIZE=1470,830,2  the window in points, and how many of its pixels make a point
 //   FRESH=1  with nothing kept from the last time    BROWSER=webkit  the engine of Safari, or firefox    LINE=2.5,160,30  megabytes a second, a way there and back in ms, and cut in the middle every 30 MB
 import { spawnSync } from 'node:child_process'
@@ -91,6 +92,21 @@ await page.addInitScript(() => {
       this.watched_ = true
       const ear = this.context.createAnalyser(), wave = new Float32Array(ear.fftSize = 8192)
       link.call(this, ear)
+      if (window.tape_) {
+        // Its own processor beside the game's, so that a busy page loses nothing of it. One value for both ears.
+        const code = `registerProcessor('tape', class extends AudioWorkletProcessor {
+          constructor() { super(); this.part = new Float32Array(12800); this.at = 0; this.from = currentFrame }
+          process([from]) { const n = 128, a = from[0], b = from[1] ?? a; for (let i = 0; i < n; i++) this.part[this.at + i] = a ? (a[i] + b[i]) / 2 : 0
+            if ((this.at += n) === this.part.length) { this.port.postMessage(this.part.slice()); this.at = 0 } return true } })`
+        this.context.audioWorklet.addModule(URL.createObjectURL(new Blob([code], { type: 'text/javascript' }))).then(() => {
+          const tape = new AudioWorkletNode(this.context, 'tape')
+          const parts = []
+          tape_.all.push(parts)
+          tape.port.onmessage = ({ data }) => { parts.push(data) }
+          tape_.rate = this.context.sampleRate; tape_.began = performance.now()
+          link.call(this, tape)
+        })
+      }
       setInterval(() => {
         ear.getFloatTimeDomainData(wave)
         heard.state = this.context.state
@@ -102,6 +118,7 @@ await page.addInitScript(() => {
     return out
   }
 })
+if (process.env.TAPE) await page.addInitScript(() => { window.tape_ = { all: [], rate: 0, began: 0 } })
 if (!process.env.KEEP) await page.addInitScript(() => { indexedDB.deleteDatabase('/userfs'); indexedDB.deleteDatabase('/home/web_user') })
 await page.addInitScript(() => { window.frames_ = []; let last = 0; window.long_ = []; const step = (t) => { if (last) frames_.push(t - last); if (last && t - last > 250) long_.push([Math.round(last / 100) / 10, Math.round(t - last), window.atumRenderer?.light ?? 0]); last = t; requestAnimationFrame(step) }; requestAnimationFrame(step) })
 if (VIEWS || TOUR) await page.route('http://127.0.0.1:8765/', async (route) => {
@@ -115,7 +132,7 @@ if (process.env.PROFILE) {
   trace = await context.newCDPSession(page)
   await trace.send('Profiler.enable'); await trace.send('Profiler.setSamplingInterval', { interval: 2000 }); await trace.send('Profiler.start')
 }
-let begun = 0, open = 0, pictures = 1, pressed = false
+let begun = 0, open = 0, pictures = 1, pressed = false, held = false
 while (!done && Date.now() - t0 < (process.env.LIMIT ?? 170) * 1e3 && !(open && !VIEWS && !TOUR && Date.now() - open > secs * 1e3)) {
   if (begun && !open && !VIEWS) await page.waitForFunction(() => window.curtain === 'open', null, { timeout: 5000 }).catch(() => {})
   else await new Promise((k) => setTimeout(k, begun ? 5000 : 1000))
@@ -128,6 +145,7 @@ while (!done && Date.now() - t0 < (process.env.LIMIT ?? 170) * 1e3 && !(open && 
     await page.mouse.click(640, 200)
     for (const key of KEYS) { await page.keyboard.press(key, { delay: 120 }); await new Promise((k) => setTimeout(k, 400)) }
   }
+  if (open && process.env.HOLD && !held) { held = true; await page.mouse.click(640, 200); for (const key of process.env.HOLD) await page.keyboard.down(key) }
   if (open && SHOTS && Date.now() - open > SHOTS * 1e3 * pictures) await page.screenshot({ path: join(out, `drive-${String(pictures++).padStart(2, '0')}.png`) }).catch((e) => console.log(String(e).slice(0, 120)))
   if (!begun && x.away) { begun = Date.now(); console.log(at(), `the game is there, ${(bytes / 1e6).toFixed(0)} MB`) }
   else if (begun && x.n) console.log(at(), `${x.n} frames: middle ${x.mid.toFixed(0)} ms, 95 of 100 within ${x.p95.toFixed(0)}, longest ${x.max.toFixed(0)}; ${x.heap} MB kept, ${(bytes / 1e6).toFixed(0)} MB come`)
@@ -161,6 +179,23 @@ if (fills) {
   if (fills !== canvas) sizes = `the game has ${fills}, the page ${canvas}`
 }
 console.log('sound', JSON.stringify(await ask(() => { const { state, loud, gaps } = heard_; const own = loud.filter((v) => v > 0); return { state, looks: loud.length, withSound: own.length, middle: own.sort((a, b) => a - b)[own.length >> 1], gaps } })))
+if (process.env.TAPE) {
+  const { rate, words, began, long } = await ask(async () => {
+    // The page connects more than the game's own mixer. The one with a sound in it is the one.
+    const loud = (parts) => parts.reduce((n, p) => n + p.reduce((a, v) => a + v * v, 0), 0)
+    const parts = tape_.all.sort((a, b) => loud(b) - loud(a))[0]
+    const all = new Int16Array(parts.reduce((n, p) => n + p.length, 0))
+    let at = 0
+    for (const p of parts) for (const v of p) all[at++] = Math.max(-1, Math.min(1, v)) * 32767
+    const words = await new Promise((k) => { const r = new FileReader(); r.onload = () => k(r.result.split(',')[1]); r.readAsDataURL(new Blob([all])) })
+    return { rate: tape_.rate, words, began: tape_.began, long: long_ }
+  }, 60000)
+  const sound = Buffer.from(words, 'base64'), head = Buffer.alloc(44)
+  head.write('RIFF', 0); head.writeUInt32LE(36 + sound.length, 4); head.write('WAVEfmt ', 8); head.writeUInt32LE(16, 16); head.writeUInt16LE(1, 20); head.writeUInt16LE(1, 22)
+  head.writeUInt32LE(rate, 24); head.writeUInt32LE(rate * 2, 28); head.writeUInt16LE(2, 32); head.writeUInt16LE(16, 34); head.write('data', 36); head.writeUInt32LE(sound.length, 40)
+  writeFileSync(process.env.TAPE, Buffer.concat([head, sound]))
+  console.log('tape', (sound.length / 2 / rate).toFixed(1), 's from', (began / 1000).toFixed(2), 's of the page')
+}
 console.log('shaders', JSON.stringify(await ask(() => { const { all, done, taken, waited, hurried, missed } = atumAhead; return { ahead: all, done, taken, waited, hurried, missed } })))
 console.log('renderer', JSON.stringify(await ask(() => window.atumRenderer)))
 // What the game must have done, and must not have said.

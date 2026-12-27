@@ -1,7 +1,7 @@
 {
   "version": 1,
   "repository": "https://github.com/anka-ventures-labs/atum-world",
-  "commit": "1bc5beff58dd0f3d79cec57efc4a61ab56506f5b",
+  "commit": "950b10cf7141553112ced7b01a5bfd59d9dab2fc",
   "files": {
     "LICENSE": "693b30ae48cc496bb0aad257c682c837f78240f8cc145eae2d40f2b8d759d7a2",
     "README.md": "07cd761b1c67c1626bd233aab9fa197d7c007adb18086ead36b8fcc6d4af8b72",
@@ -16,7 +16,7 @@
     "architecture/window_light.gd": "bf342c0e37c312837bef93a5441077c823b21d13df0638b86688f2248e31040f",
     "audio/README.md": "9ededdd24a6efe17546fed511f1c1a6d8cc04c1b37650b950bede18cc5dbfc83",
     "audio/air_sound.gd": "a047a7336f68edda7019858777ac7d074c2b10ecaf3482ba4f88064e7fea479f",
-    "audio/bank.gd": "ce22ee0bdc53d26e8086dce50835297259fb62b967a5b106a3c73f596b4ec1bb",
+    "audio/bank.gd": "898f0f2e7ae6a2b39235bbfd8dda0faf631e6f545c175c089143e5bd8cfb581e",
     "audio/bed.gd": "7249f09078a3f1a072cc84ea84614bfa806d0ef2116434c86580ccd0d74418e4",
     "audio/calls.gd": "9000c515e2cb72a2cbeb4949871c8794748f343fe89609a12fe3df7a3240db37",
     "audio/car_sound.gd": "a71a516cd3cb564b2392f5426a5685e9b1dfc1567a7ef2122e164d7a0aae4749",
