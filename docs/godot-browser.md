@@ -10,16 +10,19 @@ The owner played the Bixby road as a stream and it lagged. Between that MacBook 
 
 ![Above the full renderer, below Chrome](../records/runs/engines/browser/full-and-chrome.webp)
 
-Measured on the 8 GB M2 mini in Chrome without a window, 1280 by 720, everything from the same disk.
+Measured on 27 December 2026 in browsers without a window, everything from the computer's own disk. The MacBook drove for 38 s from the café on Assist, with the page that is there now.
 
-| | First test | Mac mini, 1280 x 720 | Owner's MacBook (M2, 16 GB), 2940 x 1660 |
+| | First test, mini | MacBook (M2, 16 GB), Chrome, 2940 x 1660 | The same, Safari's engine |
 | --- | --- | --- | --- |
-| Frame | 50 ms, standing | 17 to 33 ms, driving | 33 to 50 ms, driving; 33 ms on foot |
-| Files that travel before the game begins | 257 MB | 106 MB | the same, from its own disk |
-| From opening the page to the game | 25 s, then up to a minute frozen | 14 to 17 s | 16 s |
-| Longest pause on the road | 6 s | 0.1 to 0.6 s | 0.3 s, once 0.6 s |
+| Frame | 50 ms, standing | 33 ms, at times 17 | 28 to 55 ms, 28 to 32 after half a minute |
+| 95 of 100 frames within | not measured | 50 to 83 ms | 51 to 153 ms |
+| Files that travel before the game begins | 257 MB | 106 MB | 106 MB |
+| From opening the page to the game | 25 s, then up to a minute frozen | 17 s | 16 s |
+| Longest pause on the road | 6 s | 0.2 s; one of 1.1 s in an earlier run, not explained | 0.3 s |
 
-The frame on the MacBook waits for its processor, not for its graphics card. The pages of its browser take 2.8 GB of memory and the graphics process 1.6 GB. Safari's engine (WebKit 27.2, on the mini) runs it at 36 ms with more pauses, up to 1.4 s; Safari itself has not been tried.
+![Safari's engine on the MacBook](../records/runs/engines/browser/safari-on-the-macbook.webp)
+
+The frame on the MacBook waits for its processor, not for its graphics card. The pages of its browser take 2.8 GB of memory and the graphics process 1.6 GB. Safari's engine is Playwright's WebKit; Safari itself has not been opened by anybody yet. The mini with 8 GB reaches 33 ms when nothing else runs and 50 to 150 ms when its own services are busy: a game this size needs more memory than that.
 
 The goal is a steady 33 ms on an M2 MacBook and less than 100 MB before one drives off.
 

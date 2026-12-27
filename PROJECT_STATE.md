@@ -1,8 +1,12 @@
 # Wanderlust · Project state
 
-## Browser first, app for the full picture · 27 December 2026
+## Malibu plays in the MacBook's browser · 27 December 2026
 
-The owner decided: the game goes out through the browser, runs on the player's computer, and has an app as an optional download, all from one Godot project. A [first test](docs/godot-browser.md) starts the whole of Malibu in Chrome at about 20 frames a second on the Mac mini, with known faults in the picture. Branch feat/browser-build here, feat/browser in Atum World. No further road until this works.
+The owner decided: the game goes out through the browser, runs on the player's computer, and has an app as an optional download, all from one Godot project. [All of Malibu](docs/godot-browser.md) now runs in Chrome and in Safari's engine on the owner's MacBook, mostly at 30 frames a second, and looks nearly like the full game. The road comes while one drives. Branch feat/browser-build, the engine's half is Atum World #86.
+
+Waiting for the owner: does it feel smooth, does anything look wrong? And who else may open it, and from where: nothing is hosted for others.
+
+Next: less than 100 MB before the start (106 now), the 12 s in which nothing moves, then touch, Firefox and Windows. After that the Malibu morning, once the owner has chosen between a light story and a free day.
 
 ## Paused at a checkpoint · 27 December 2026
 
