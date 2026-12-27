@@ -91,6 +91,18 @@ page.on('response', (r) => {
 await page.addInitScript(() => {
   indexedDB.deleteDatabase('/userfs')
   indexedDB.deleteDatabase('/home/web_user')
+  // How loud it is on its way to the loudspeakers, four times a second.
+  const heard = window.__heard = [], link = AudioNode.prototype.connect
+  AudioNode.prototype.connect = function (to, ...more) {
+    const out = link.call(this, to, ...more)
+    if (to instanceof AudioDestinationNode && !this.watched) {
+      this.watched = true
+      const ear = this.context.createAnalyser(), wave = new Float32Array(ear.fftSize = 8192)
+      link.call(this, ear)
+      setInterval(() => { ear.getFloatTimeDomainData(wave); heard.push(Math.sqrt(wave.reduce((a, v) => a + v * v, 0) / wave.length)) }, 250)
+    }
+    return out
+  }
   window.__frames = []
   let last = 0
   const tick = (t) => {
@@ -177,6 +189,8 @@ if (mode === 'room') {
     function sampleless(f) { return `${f.filter((v) => v > 100).length} over 100 ms of ${f.length}` }
   })
   await shoot('dewey-room')
+  const loud = {}, listen = async (where) => { loud[where] = await page.evaluate(() => { const f = window.__heard.splice(0); return f.length ? +(f.reduce((a, v) => a + v, 0) / f.length).toFixed(5) : 0 }) }
+  await listen('start')
   assert(s.drawn.join() === 'sm/dewey', `Only the room is drawn (${s.drawn})`)
   await page.keyboard.down('KeyW')
   await sleep(1300)
@@ -191,6 +205,7 @@ if (mode === 'room') {
   await page.keyboard.up('KeyW')
   await sleep(250)
   await shoot('dewey-forecourt')
+  await listen('steps')
   await page.keyboard.press('KeyF')
   await sleep(1500)
   s = await getState()
@@ -216,6 +231,7 @@ if (mode === 'room') {
     s = await getState()
     drives.push(`${s.drivenMetres.toFixed(0)} m: ${await frames()}`)
   }
+  await listen('drive')
   assert(s.drivenMetres > setOff + 90 && s.itself, `It gets on (${(s.drivenMetres - setOff).toFixed(0)} m in 32 s)`)
 
   // 3b. The rest of the 3.7 km is driven in a test of its own. Set down in the bay, still in the car.
@@ -234,6 +250,7 @@ if (mode === 'room') {
   // Use test helper hook only for walking orientation or steer with keys: face east (+X) and walk to counter
   await page.evaluate(() => window.storyDebug?.walkToAnchor('sm/bubueys', 'counter'))
   await sleep(300)
+  await listen('arrival')
   await shoot('berkeley-counter')
   if (shotDir) {
     for (const id of ['berkeley', 'bay', 'mouth', 'seat', 'counter', 'ref12', 'ref43', 'ref22', 'ref29', 'shelves']) {
@@ -244,6 +261,8 @@ if (mode === 'room') {
     await page.evaluate(() => window.storyDebug.view())
     await sleep(300)
   }
+  await listen('café')
+  assert(loud.steps > 0.0003 && loud.drive > 0.0005 && loud['café'] > 0.0001, `One hears it (${JSON.stringify(loud)})`)
   const light = await page.evaluate(() => window.atumRenderer)
   assert(light?.light > 10 && light.strange === 0, `Sun and sky are one light (${JSON.stringify(light)})`)
   const cashBefore = (await getState()).cashCents

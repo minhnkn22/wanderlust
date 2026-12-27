@@ -81,7 +81,7 @@ credit beside the app: pass both on together.
 
 The first morning is one in late May (`start.declination` 20 in `journey.json`): Bubuey's court is 3.5 m wide beside a hall of 6.6 m, and in autumn no sun reaches its floor. Dewey Street's light is baked for the same season (`DECLINATION` in `sources/venues/sm_dewey/block.py`): change both together. The café's dishes have our own names, `sources/venues/sm_bubueys/names.json`.
 
-What one hears (`game/story/heard.gd`): the car, the air, steps, doors, and what a place's venue file lists under `heard`, muffled by the walls it gives under `rooms`. Recordings are the shared bank `assets/sounds/everyday`. Still without a recording: voices at the café, cutlery, the steam wand, a grinder, a fan (`sources/venues/sm_bubueys/sounds.json`).
+What one hears (`game/story/heard.gd`; `tools/story_browser_check.mjs` listens whether it leaves the page): the car, the air, steps, doors, and what a place's venue file lists under `heard`, muffled by the walls it gives under `rooms`. Recordings are the shared bank `assets/sounds/everyday`. Still without a recording: voices at the café, cutlery, the steam wand, a grinder, a fan (`sources/venues/sm_bubueys/sounds.json`).
 
 ```sh
 $GODOT --path game res://story.tscn                                              # run the story scene locally
