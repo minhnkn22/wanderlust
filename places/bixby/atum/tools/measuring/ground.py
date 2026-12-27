@@ -173,22 +173,27 @@ def sample(model, frame, x, z, holes=False):
 
 def under(height, step, wide):
     """Holes up to `wide` metres across, filled from their rim as a skin would lie over them. Larger ones stay open."""
-    out, (names, count) = np.array(height, "f8"), ndimage.label(np.isnan(height), np.ones((3, 3)))
+    from scipy.sparse import lil_matrix
+    from scipy.sparse.linalg import spsolve
+    out = np.array(height, "f8")
+    if np.isnan(out).all(): return out
+    names, _ = ndimage.label(np.isnan(out), np.ones((3, 3)))
     for nth, box in enumerate(ndimage.find_objects(names), 1):
         (j0, j1), (i0, i1) = ((s.start, s.stop) for s in box)
-        if max(j1 - j0, i1 - i0) * step > wide or np.isnan(out).all(): continue
+        if max(j1 - j0, i1 - i0) * step > wide: continue
         around = np.s_[max(j0 - 1, 0):j1 + 1, max(i0 - 1, 0):i1 + 1]
         part, hole = out[around], names[around] == nth
         # Another hole may reach into the corner of the box: it is left to its own turn.
         number = np.full(hole.shape, -1)
         number[hole] = np.arange(hole.sum())
-        matrix, given = np.zeros((hole.sum(),) * 2), np.zeros(hole.sum())
+        # Only the point itself and its four neighbours enter each row, even under a large roof.
+        matrix, given = lil_matrix((hole.sum(),) * 2), np.zeros(hole.sum())
         for n, (j, i) in enumerate(np.argwhere(hole)):
             for v, u in ((j - 1, i), (j + 1, i), (j, i - 1), (j, i + 1)):
                 if not (0 <= v < hole.shape[0] and 0 <= u < hole.shape[1]): continue
                 if hole[v, u]: matrix[n, n] += 1; matrix[n, number[v, u]] -= 1
                 elif np.isfinite(part[v, u]): matrix[n, n] += 1; given[n] += part[v, u]
-        part[hole] = np.linalg.solve(matrix, given)
+        part[hole] = spsolve(matrix.tocsr(), given)
     return out
 
 
@@ -206,10 +211,13 @@ def flat(height, x, z, frame, places):
         if "heights" in one:
             high = surveyed(one["heights"], gx, gz, far == 0)
             print(f"another survey, {np.abs(out - high)[far == 0].mean():.2f} m off in the mean and {np.abs(out - high)[far == 0].max():.2f} at most")
+            # Outside the ring a gap in the other survey leaves the old ground alone.
+            high = np.where(np.isfinite(high), high, out)
         else:
             high = one.get("height", float(out[far == 0].mean()))
             print(f"level at {high:.2f} m, where the ground was {out[far == 0].min():.2f} to {out[far == 0].max():.2f}")
-        t = np.clip(far / one.get("ease", 30.0), 0, 1)
+        ease = one.get("ease", 30.0)
+        t = np.clip(far / ease, 0, 1) if ease > 0 else (far > 0).astype(float)
         out = out + (high - out) * (1 - t * t * (3 - 2 * t))
     return out
 
@@ -221,7 +229,7 @@ def surveyed(file, gx, gz, wanted):
     x, z = (at[k] + np.arange(y.shape[1 - k]) * step for k in (0, 1))
     if (wanted & ((gx < x[0]) | (gx > x[-1]) | (gz < z[0]) | (gz > z[-1]))).any(): raise ValueError(f"{file} does not cover its ring")
     out = RegularGridInterpolator((z, x), y)(np.stack([np.clip(gz, z[0], z[-1]), np.clip(gx, x[0], x[-1])], -1))
-    if np.isnan(out[wanted]).any(): raise ValueError(f"{file} has holes in its ring")
+    if not np.isfinite(out[wanted]).all(): raise ValueError(f"{file} has holes in its ring")
     return out
 
 

@@ -116,7 +116,7 @@ def stage_game(src: Path, dst: Path, include_car: bool) -> None:
     # Configure project.godot for story start scene + gl_compatibility web renderer.
     proj = dst / "project.godot"
     text = proj.read_text()
-    text = text.replace('config/name="Bixby Creek"', 'config/name="Wanderlust Story Slice 1"')
+    text = text.replace('config/name="Bixby Creek"', 'config/name="Wanderlust"')
     text = text.replace('run/main_scene="res://main.tscn"', 'run/main_scene="res://story.tscn"')
     text = text.replace("anti_aliasing/quality/screen_space_aa=2", "anti_aliasing/quality/screen_space_aa=0")
     if 'renderer/rendering_method.web=' not in text:

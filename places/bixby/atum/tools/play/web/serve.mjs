@@ -21,12 +21,24 @@ export function handler(folder) {
     if (ask.method !== 'GET' && ask.method !== 'HEAD') return answer.writeHead(405).end()
     let file
     try {
-      file = realpathSync(join(root, decodeURIComponent(new URL(ask.url, 'http://x').pathname)))
-      if (file === root) file = join(root, 'index.html')
+      const { pathname, search } = new URL(ask.url, 'http://x')
+      file = realpathSync(join(root, decodeURIComponent(pathname)))
+      // More than one game may lie in the place, each in a folder with a page of its own.
+      if ((file === root || file.startsWith(root + sep)) && statSync(file).isDirectory()) {
+        file = realpathSync(join(file, 'index.html'))
+        if (!file.startsWith(root + sep) || !statSync(file).isFile()) throw 0
+        // Without the stroke at its end a page looks for its files one folder too high.
+        if (!pathname.endsWith('/')) return answer.writeHead(302, { location: `./${pathname.split('/').at(-1)}/${search}` }).end()
+      }
       if (!file.startsWith(root + sep) || !statSync(file).isFile()) throw 0
     } catch { return answer.writeHead(404).end() }
     // Opened once: what is told about a file and what is sent of it are one and the same, even if a new page takes its name meanwhile.
-    const open = (name) => { try { return openSync(name) } catch { return null } }
+    const open = (name) => {
+      try {
+        const path = realpathSync(name)
+        return path.startsWith(root + sep) && statSync(path).isFile() ? openSync(path) : null
+      } catch { return null }
+    }
     let from = takes(ask.headers['accept-encoding'], 'br') ? open(file + '.br') : null
     const packed = from !== null
     from ??= open(file)
@@ -34,7 +46,7 @@ export function handler(folder) {
     const { size, mtimeMs } = fstatSync(from)
     // The names stay the same from one build to the next, so a browser asks each time whether its copy still holds, and gets no bytes if it does. A folder of publish.mjs never changes.
     const mark = `"${size.toString(36)}-${Math.floor(mtimeMs).toString(36)}"`
-    const heads = { 'content-type': KINDS[extname(file)] ?? 'application/octet-stream', 'cache-control': VERSION.test(file.slice(root.length + 1).split(sep)[0]) ? 'public, max-age=31536000, immutable' : 'no-cache', etag: mark, vary: 'accept-encoding', 'x-content-type-options': 'nosniff' }
+    const heads = { 'content-type': KINDS[extname(file)] ?? 'application/octet-stream', 'cache-control': file.slice(root.length + 1).split(sep).slice(0, -1).some((one) => VERSION.test(one)) ? 'public, max-age=31536000, immutable' : 'no-cache', etag: mark, vary: 'accept-encoding', 'x-content-type-options': 'nosniff' }
     if (ask.headers['if-none-match'] === mark) { closeSync(from); return answer.writeHead(304, heads).end() }
     answer.writeHead(200, { ...heads, 'content-length': size, ...(packed ? { 'content-encoding': 'br' } : {}) })
     if (ask.method === 'HEAD') { closeSync(from); return answer.end() }

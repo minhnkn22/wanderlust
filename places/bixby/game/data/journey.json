@@ -15,6 +15,7 @@
   "start": {
     "name": "traveller",
     "hour": 8.1,
+    "declination": 20.0,
     "cash_cents": 5000,
     "food": 78.0,
     "water": 68.0,
@@ -71,7 +72,7 @@
   "first_stop": {
     "venue": "sm/bubueys",
     "seating": "patio",
-    "order": ["chagaccino", "brekkie"],
+    "order": ["mushroom_mocha", "small_fry"],
     "tip": 15
   },
   "texts": {
@@ -83,7 +84,7 @@
     [
       "Bubuey's",
       "Breakfast on Berkeley Street",
-      "Start with a Chagaccino and a Little Gordo Sandwich before heading out to Ocean Avenue."
+      "Start with a Mushroom Mocha and a Small Fry Sandwich before heading out to Ocean Avenue."
     ],
     [
       "Malibu · Cross Creek",

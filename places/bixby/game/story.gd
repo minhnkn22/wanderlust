@@ -3,6 +3,7 @@ extends Node3D
 
 const Rig := preload("res://addons/anka_world/lighting/light_rig.gd")
 const Clock := preload("res://addons/anka_world/lighting/clock.gd")
+const Dash := preload("res://addons/anka_world/streets/dash.gd")
 const Walker := preload("res://addons/anka_world/walking/walker.gd")
 const Town := preload("res://addons/anka_world/streets/town.gd")
 const Ride := preload("res://addons/anka_world/streets/ride.gd")
@@ -24,10 +25,13 @@ var saves := "user://story-preview-v1"
 var journey_path := "res://data/journey.json"
 
 var rig := Rig.new()
-var clock := Clock.new(34.01, -10.0, 8.1)
+var clock := Clock.new(34.01, 20.0, 8.1)
+var _eye_level := 1.0
+var _viewer := Transform3D()
 var town := Town.new()
 var walker := Walker.new()
 var ride: Ride
+var dash: Dash
 var camera := Camera3D.new()
 var hud: StoryHud
 var keep: Keep
@@ -42,6 +46,7 @@ var _cued := {}
 var _mounted_scene := ""
 # How far the opening's present shot has come, from 0 to 1.
 var _shot := 0.0
+var _filmed := -1
 
 
 func _ready() -> void:
@@ -49,6 +54,7 @@ func _ready() -> void:
 		push_error("Could not open journey data: " + journey_path)
 		return
 	clock.hour = journey.hour
+	clock.declination = float(journey.data.get("start", {}).get("declination", clock.declination))
 	clock.held = true
 
 	add_child(rig)
@@ -93,7 +99,7 @@ func _ready() -> void:
 
 	_sync_camera(0.0)
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("window.curtain = 'open'; window.__storyCmd = ''; window.storyDebug = { walkToAnchor: (v, a) => { window.__storyCmd = 'anchor:' + v + ':' + a; } };")
+		JavaScriptBridge.eval("window.curtain = 'open'; window.__storyCmd = ''; window.storyDebug = { walkToAnchor: (v, a) => { window.__storyCmd = 'anchor:' + v + ':' + a; }, view: (v, a) => { window.__storyCmd = 'view:' + (v ? v + ':' + a : ''); } };")
 		_publish_web_state()
 	print("STORY READY at %s" % [walker.body])
 
@@ -114,6 +120,7 @@ func _open_town(at: String, around: Vector3) -> void:
 	walker.setup(town.footing)
 	if ride:
 		ride.carry_over(town, Vector3.ZERO)
+		_fit_dash()
 	if last.is_inside_tree():
 		last.queue_free()
 	else:
@@ -207,7 +214,28 @@ func _light_place(sh: Shell) -> void:
 		if one == null: continue
 		if one.has_method("set_hour"): one.set_hour(clock.hour)
 		if one.has_method("lit_by"): one.lit_by(rig)
+		if one.has_method("daylight"): one.daylight(rig.sky_light() + rig.sun_light() * 0.3)
 		if one.has_method("arrive") and one.is_inside_tree() and camera.is_inside_tree(): one.arrive()
+
+
+## An eye opens in a second when it comes into shade. A place that knows its own shade says how much of the day is round it.
+func _open_eye(dt: float, eye: Vector3) -> void:
+	var to := 1.0
+	for sh: Shell in shells.values():
+		if sh.drawn() and sh.root.has_method("level"): to = minf(to, sh.root.level(eye))
+	if absf(to - _eye_level) > 0.02: _eye_level = move_toward(_eye_level, to, dt)
+	if absf(_eye_level - rig.local_level) < 0.005: return
+	rig.local_level = _eye_level
+	rig.update_light()
+
+
+## The screen in the car: speed, gear and the streets round it, which are others in another scene.
+func _fit_dash() -> void:
+	if dash: dash.queue_free()
+	dash = Dash.new()
+	dash.unit = 0.44704
+	dash.unit_name = "mph"
+	dash.setup(ride)
 
 
 func _origin_spawn() -> Vector3:
@@ -237,6 +265,7 @@ func _setup_car() -> void:
 		ride = null
 		return
 	ride.arm = 2.6
+	_fit_dash()
 
 
 func venue_anchor(venue_id: String, anchor_name: String) -> Vector3:
@@ -503,10 +532,12 @@ func _process(dt: float) -> void:
 	_sync_camera(dt)
 	town.follow(camera.global_position)
 	_show_places(camera.global_position)
+	_open_eye(dt, camera.global_position)
 	if ride:
 		for sh: Shell in shells.values():
 			if sh.outside and sh.outside.has_method("carry"): sh.outside.carry(ride.car, rig.sun)
-		ride.show_at(dt, camera, {"daylight": rig.day, "rain": 0.0})
+		dash.show_now({"hour": clock.hour})
+		ride.show_at(dt, camera, {"daylight": rig.day, "rain": 0.0, "page": dash.page()})
 		ride.car.light(rig)
 	var arrived := journey.check_proximity(walker.body)
 	if arrived.get("ok", false):
@@ -521,7 +552,11 @@ func _process(dt: float) -> void:
 
 
 func _sync_camera(dt: float) -> void:
+	if _viewer != Transform3D():
+		camera.global_transform = _viewer
+		return
 	if journey.opening_active() and _film(journey.card_index, _shot): return
+	if _filmed != -1: _cut_to(-1)
 	if state() == "car" and ride:
 		camera.global_transform = ride.eye(dt, yaw, pitch)
 	else:
@@ -529,8 +564,16 @@ func _sync_camera(dt: float) -> void:
 		camera.rotation = Vector3(pitch, yaw, 0.0)
 
 
+# The eye is used to the light at once after a cut.
+func _cut_to(shot: int) -> void:
+	_filmed = shot
+	for sh: Shell in shells.values():
+		if sh.drawn() and sh.root.has_method("arrive"): sh.root.arrive()
+
+
 # The older game's three shots, from the place itself: down to the house from across the street, round the car, and up from the bed.
 func _film(shot: int, u: float) -> bool:
+	if shot != _filmed: _cut_to.call_deferred(shot)
 	var home := str(journey.data.get("origin", ""))
 	var door := venue_anchor(home, "door")
 	var bay := venue_anchor(home, "bay")
@@ -539,20 +582,38 @@ func _film(shot: int, u: float) -> bool:
 	out = out.normalized() if out.length() > 0.1 else Vector3.LEFT
 	if shot == 0:
 		var from := door + out * (23.0 - 7.0 * u) + out.cross(Vector3.UP) * (22.0 - 4.0 * u)
-		camera.look_at_from_position(Vector3(from.x, 12.0 - 4.0 * u, from.z), door + out * 5.0 + Vector3.UP * 0.5)
+		camera.look_at_from_position(Vector3(from.x, door.y + 11.0 - 4.0 * u, from.z), door + out * 5.0 + Vector3.UP * 0.5)
 	elif shot == 1 and ride:
 		var car := ride.car.global_transform
 		camera.look_at_from_position(car * Vector3(-3.0 + 2.0 * u, 1.32 - 0.43 * u, -5.65 + 0.9 * u), car * Vector3(0.32, 0.87, -1.0))
 	else:
 		# Sitting up in bed, and a look round to the door.
 		var ease := smoothstep(0.0, 1.0, u)
-		camera.position = walker.eye(yaw) - Vector3.UP * 0.55 * (1.0 - ease)
-		camera.rotation = Vector3(lerpf(-0.12, pitch, ease), yaw + 0.6 * (1.0 - ease), 0.0)
+		var bed := venue_anchor(home, "bed")
+		if bed.is_finite():
+			var eye := bed + Vector3.UP * lerpf(0.35, 0.62, ease)
+			var ahead := atan2(eye.x - door.x, eye.z - door.z)
+			camera.position = eye
+			camera.rotation = Vector3(-0.1, ahead - 0.5 * (1.0 - ease), 0.0)
+		else:
+			camera.position = walker.eye(yaw) - Vector3.UP * 0.55 * (1.0 - ease)
+			camera.rotation = Vector3(lerpf(-0.12, pitch, ease), yaw + 0.6 * (1.0 - ease), 0.0)
 	return true
+
+
+## Pictures of the page itself: `view:VENUE:ID` stands at one of the place's own views (place.json), `view:` gives the eye back.
+func _view(parts: PackedStringArray) -> void:
+	_viewer = Transform3D()
+	if parts.size() < 3 or not shells.has(parts[1]) or not shells[parts[1]].drawn(): return
+	var root: Node = shells[parts[1]].root
+	for one: Dictionary in (root.place.get("views", []) if "place" in root else []):
+		if one.id == parts[2]:
+			_viewer = Transform3D(Basis(), root.at(_vec3(one.at))).looking_at(root.at(_vec3(one.look)))
 
 
 func _poll_web_cmd() -> void:
 	var cmd := str(JavaScriptBridge.eval("(() => { const c = window.__storyCmd || ''; window.__storyCmd = ''; return c; })()"))
+	if cmd.begins_with("view:"): _view(cmd.split(":"))
 	if cmd.begins_with("anchor:"):
 		var parts := cmd.split(":")
 		if parts.size() >= 3:

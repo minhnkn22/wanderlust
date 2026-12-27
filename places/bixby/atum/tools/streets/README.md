@@ -53,7 +53,7 @@ everybody is better corrected in OpenStreetMap itself.
 
 `"flush": [[[lon, lat], ...], ...]` are yards that lie as low as the street, without a kerb: a town otherwise raises every block behind its pavement. Give it for a forecourt that cars drive onto, and for a place whose floor lies on that of the town.
 
-`"holes": [[[lon, lat], ...], ...]` are left empty, for a place that brings its own ground, street and houses out of a better survey. A house goes if more than half of it stands there. Lanes go on through, so cars find the way.
+`"holes": [[[lon, lat], ...], ...]` are left empty, for a place that brings its own ground, street and houses out of a better survey. Mapped trees inside go, and a house goes if at least half of it stands there. Lanes go on through, so cars find the way.
 The game tells feet and wheels how high it is there: `town.footing.places.append({"at": rect, "height": callable})`. So that both meet, give the same ring to `level` in the plan of [ground.py](../measuring/ground.py) with that survey as its `heights`.
 
 | Tag | Means |
@@ -74,8 +74,10 @@ Where a drive leads through a town, build the streets it takes and what one sees
 python3 -m tools.streets.build MAP WHOLE MAP/rules.json                              # minutes, and only once
 python3 -m tools.streets.ways WHOLE -118.4563,34.0097 -118.4627,34.0317 --out route.json
 python3 -m tools.streets.strip MAP STRIP route.json --wide 160 --houses 80           # streets, and houses, so many metres from it
-python3 -m tools.streets.build STRIP TOWN STRIP/rules.json                           # heights.npz beside it for real ground
+python3 -m tools.streets.build STRIP TOWN MAP/rules.json                             # put heights.npz in STRIP, in its own frame
 ```
+
+`ways` considers the four nearest car lanes within 60 m of each point. It measures from the projected start to the projected end, along the direction of travel. The strip has its own origin at the middle of its box. Make any height grid for that origin.
 
 3.5 km through Santa Monica went from 1,400 sections and 26 MB to 399 and 13, on real ground, in half a minute. Ask `ways` again of the strip: a turn that went out through a street which is gone now is told as an error, or as a longer way.
 A laser survey has no ground below large roofs. `"under": 120` in the plan of [ground.py](../measuring/ground.py) fills such holes from around them. A grid of 8 m is enough for streets: 4 m doubled the size of the town.

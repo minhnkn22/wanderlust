@@ -75,13 +75,15 @@ Take a newer engine with `git -C ENGINE fetch` and `python3 engine.py update ENG
 [AGENTS.md](AGENTS.md). Make a Mac app with `python3 atum/tools/play/package_mac.py game build/app --version 0.1.0`. It puts `NOTICES.txt` with every
 credit beside the app: pass both on together.
 
-## Story slice 1
+## The story
 
-`game/story.tscn` (`story.gd`) plays the California story end to end on a model street with plain untextured venue shells and explicit cuts across unbuilt legs. It uses its own save prefix (`user://story-preview-v1`) and leaves `main.tscn` and `user://game` saves untouched.
+`game/story.tscn` (`story.gd`) plays the California story: one wakes in the guest room on Dewey Street, drives 3.7 km of real streets to Bubuey's in its court off Berkeley Street, and goes on. Legs that are not built yet are still cut across, and San Francisco is still a model street. It uses its own save prefix (`user://story-preview-v1`) and leaves `main.tscn` and `user://game` saves untouched.
+
+The first morning is one in late May (`start.declination` 20 in `journey.json`): Bubuey's court is 3.5 m wide beside a hall of 6.6 m, and in autumn no sun reaches its floor. Dewey Street's light is baked for the same season (`DECLINATION` in `sources/venues/sm_dewey/block.py`): change both together. The café's dishes have our own names, `sources/venues/sm_bubueys/names.json`.
 
 ```sh
 $GODOT --path game res://story.tscn                                              # run the story scene locally
-$GODOT --headless --path game --script ../tests/story.gd                         # 77 logic and flow checks
+$GODOT --headless --path game --script ../tests/story.gd                         # 92 logic and flow checks
 python3 tools/story_web.py --out ~/Wanderlust-native/work/story --template WEB_NOTHREADS_ZIP
 node ~/anka-world/tools/play/web/serve.mjs ~/Wanderlust-native/work/story/page --port 8031
 ```

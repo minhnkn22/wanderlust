@@ -239,7 +239,6 @@ class Map:
         # A way goes on for kilometres. It ends where the map does.
         self.edge = set()
         spots, kept, extra = dict(self.at), {}, max(map(int, self.at), default=0)
-        inside = lambda n: self.box.covers(Point(self.at[n]))
         one_ = self.doubled()
         # What stood at the other point of a pair stands at the one that is left.
         signs = {}
@@ -258,25 +257,27 @@ class Map:
                     run = []
                     continue
                 both = LineString([self.at[one], self.at[two]]).intersection(self.box)
-                if both.is_empty or both.geom_type != "LineString" or both.length < 0.05:
+                # One long segment can cross a winding strip more than once. Keep each piece in travel order.
+                pieces = [p for p in polygonless(both) if p.geom_type == "LineString" and p.length >= 0.05]
+                if not pieces:
                     if len(run) > 1: runs.append(run)
                     run = []
                     continue
-                if not run or not inside(one):
-                    if len(run) > 1: runs.append(run)
-                    run = [one]
-                    if not inside(one):
+                for piece in pieces:
+                    if piece.coords[0] != self.at[one]:
+                        if len(run) > 1: runs.append(run)
                         extra += 1
                         run = [str(extra)]
-                        spots[str(extra)] = both.coords[0]
-                        self.edge.add(both.coords[0])
-                if inside(two): run.append(two)
-                else:
-                    extra += 1
-                    spots[str(extra)] = both.coords[-1]
-                    self.edge.add(both.coords[-1])
-                    runs.append(run + [str(extra)])
-                    run = []
+                        spots[str(extra)] = piece.coords[0]
+                        self.edge.add(piece.coords[0])
+                    elif not run: run = [one]
+                    if piece.coords[-1] == self.at[two]: run.append(two)
+                    else:
+                        extra += 1
+                        spots[str(extra)] = piece.coords[-1]
+                        self.edge.add(piece.coords[-1])
+                        runs.append(run + [str(extra)])
+                        run = []
             if len(run) > 1: runs.append(run)
             kept[w] = runs
         used = {n for runs in kept.values() for run in runs for n in run}

@@ -6,6 +6,7 @@ surface for each finish. ``light`` (one row of four numbers a point, 0 to 1) bec
 
 import json
 import struct
+from pathlib import Path
 
 import mapbox_earcut
 import numpy as np
@@ -150,5 +151,5 @@ def write(path, groups):
     text = json.dumps(doc, separators=(",", ":")).encode()
     text += b" " * (-len(text) % 4)
     data = struct.pack("<4sII", b"glTF", 2, 28 + len(text) + len(blob)) + struct.pack("<I4s", len(text), b"JSON") + text + struct.pack("<I4s", len(blob), b"BIN\0") + blob
-    path.write_bytes(data)
+    Path(path).write_bytes(data)
     return len(data)
