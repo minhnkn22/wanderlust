@@ -43,7 +43,7 @@ func run():
 			g.hud.visible=true
 			g.hud.trip.visible=false
 			g.hud.hint.visible=false
-			g.hud.stats.visible=false
+			g.hud.glass.visible=false
 		var base:Vector3=g.feet
 		var limit:=120 if mode=="car" else 90
 		for i in limit:

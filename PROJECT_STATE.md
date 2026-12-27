@@ -1,5 +1,11 @@
 # Wanderlust · Project state
 
+## The older game's screen is back · 27 December 2026
+
+Branch feat/panels. [Status bar, map, guide with photographs, speed and buttons](docs/godot-interface.md) as in the older browser game, made as shared panels in Atum World. [The plan for the whole trip](docs/end-to-end.md) is written and reviewed.
+
+At work beside it: less memory in the browser (Neon), and slice 1 of the plan, the whole story from waking to the hotel's desk with labelled cuts (Neon, branch feat/story). Next after that: one real stretch of road in a browser tab, and the two joins of the road, before any large batch.
+
 ## The whole trip, begun · 27 December 2026
 
 The owner decided the story: as in the older browser game, one wakes up at 2392 Dewey Street, has breakfast at Bubuey's and drives to San Francisco, to the Golden Gate Hotel at 775 Bush Street and the bridge. First the whole of it playable, then true to the real places. The sweep every 90 minutes is on again. Branch feat/dewey-to-sf has the first two repairs: no clicking, and steering as quick as the older game's. Next: the plan (`docs/end-to-end.md`), less memory in the browser, then the first slice through the whole story.

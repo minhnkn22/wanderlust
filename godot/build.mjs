@@ -18,6 +18,7 @@ import { join, resolve } from 'node:path'
 import { execFileSync, spawnSync } from 'node:child_process'
 import assert from 'node:assert/strict'
 import { verifyEngine } from './engine.mjs'
+import { credits } from './guide.mjs'
 verifyEngine()
 
 const root = resolve(process.argv[2])
@@ -240,6 +241,9 @@ run('architecture', out)
 run('views', data)
 run('pacific', data, out)
 run('waterfront', data)
+// The map in the corner and the guide's cards.
+run('chart', data)
+run('guide', data)
 // Walkers stand on the drawn slab, kerb and shoulder. See godot/footing.gd.
 execFileSync(
   exe,
@@ -273,11 +277,13 @@ const notices = [
   'godot/regions/malibu_shops/CREDITS.md',
   ...['abril-fatface', 'bebas-neue', 'josefin-sans', 'lobster', 'pacifico', 'righteous'].map((font) => `godot/regions/malibu_shops/fonts/${font}.OFL.txt`),
   'godot/malibu/addons/anka_world/LICENSE',
+  ...['Barlow', 'Inter'].map((font) => `godot/malibu/addons/anka_world/interface/fonts/LICENSE-${font}.txt`),
   'src/assets/rocketbox/LICENSE.md',
   'node_modules/three/LICENSE',
   'lab/engines/web/public/GODOT.txt',
 ]
   .map((f) => readFileSync(f, 'utf8'))
+  .concat(credits)
   .join('\n\n')
 writeFileSync(join(data, 'NOTICES.txt'), notices)
 writeFileSync(join(root, 'NOTICES.txt'), notices)
