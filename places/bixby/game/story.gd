@@ -421,6 +421,9 @@ func _wait_stretch(sid: String) -> bool:
 func _stage_road_candidate(spec: Dictionary, start_stretch := "", start_at := Vector3.INF) -> Dictionary:
 	if not spec.has("road"):
 		return {"ok": false, "reason": "no_road"}
+	# A place beside a road of its own comes as parcels, like a city: its ground and streets lie in them.
+	if not await _prepare_parcels(spec):
+		return {"ok": false, "reason": "parcels"}
 	if not await _ensure_road_scans(road_load_timeout_ms):
 		return {"ok": false, "reason": "scans"}
 	var place_raw = JSON.parse_string(FileAccess.get_file_as_string(str(spec.get("place", "res://data/place.json"))))
@@ -451,6 +454,16 @@ func _stage_road_candidate(spec: Dictionary, start_stretch := "", start_at := Ve
 		candidate.queue_free()
 		return {"ok": false, "reason": "start"}
 	return {"ok": true, "road": candidate, "place": place_raw, "stretch": sid, "at": at}
+
+
+## What a place on a road brings of its own, such as a landmark beside it: mounted like a city's extras, on the road's ground.
+func _mount_road_extras(spec: Dictionary, eye: Vector3) -> void:
+	for ex in spec.get("extras", []):
+		var sh := Shell.new()
+		if sh.mount(self, str(ex.id), str(ex.get("shell", "")), _vec3(ex.get("at", [0, 0, 0])), float(ex.get("yaw", 0.0))):
+			sh.attach_to(town.footing)
+			extra_shells[str(ex.id)] = sh
+	if spec.get("extras", []): _show_places(eye)
 
 
 ## Tears down the previous scene and activates a pre-verified Road candidate.
@@ -491,6 +504,7 @@ func _commit_road_candidate(scene_id: String, spec: Dictionary, staged: Dictiona
 	if _road_scans and _road_scans.has_method("release_raw"):
 		_road_scans.release_raw()
 	Later.drop_pack(ROAD_SCANS_PARCEL)
+	_mount_road_extras(spec, staged.at)
 	hud.show_streets()
 	if place_car:
 		_place_on_road(staged.at)
@@ -627,6 +641,7 @@ func _mount_scene(scene_id: String, start_stretch := "", start_at := Vector3.INF
 	_cued.clear()
 
 	if spec.has("road"):
+		_mount_road_extras(spec, start_at if start_at.is_finite() else _vec3(spec.get("start_at", [0.0, 0.0, 0.0])))
 		ears.settle()
 		_mounted_scene = scene_id
 		if OS.is_debug_build(): print("SCENE %s: road %d ms" % [scene_id, Time.get_ticks_msec() - began])

@@ -208,18 +208,24 @@
       "extras": []
     },
     "sf": {
-      "label": "Model street, not the real one",
-      "area": "San Francisco",
+      "label": "Fort Point",
+      "area": "Fort Point",
+      "road": "res://data/story/sf_fort/road.json",
+      "stretches": "res://data/story/sf_fort",
+      "place": "res://data/story/sf_fort/place.json",
+      "start_stretch": "fort_point",
+      "start_at": [410.5, 26.8, 398.0],
+      "way": -1,
+      "shadows": true,
+      "parcels": ["res://data/story/sf_fort"],
       "venues": [],
       "extras": [
         {
           "id": "sf/fort-point",
           "shell": "res://story/shells/sf_fort_point.tscn",
-          "at": [0.0, 0.0, -82.0]
+          "at": [0.0, 0.0, 0.0]
         }
-      ],
-      "entry_car": [3.2, 0.0, -24.0],
-      "entry_yaw": 0.0
+      ]
     },
     "sf_bush": {
       "label": "Bush Street",
@@ -494,7 +500,8 @@
       "cut": false,
       "allow_cut": true,
       "leg_metres": 2000.0,
-      "at": [0.0, 0.0, -82.0],
+      "stretch": "fort_point",
+      "at": [-157.5, 3.6, -139.0],
       "letter": "F",
       "stage": 12
     },

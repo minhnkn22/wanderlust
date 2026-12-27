@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://5cer17he4728"
 path.bptc="res://.godot/imported/far.webp-449968a3d8550a06532aee98b2e894ae.bptc.ctex"
+path.astc="res://.godot/imported/far.webp-449968a3d8550a06532aee98b2e894ae.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://data/story/sf_fort/fort_point/far.webp"
-dest_files=["res://.godot/imported/far.webp-449968a3d8550a06532aee98b2e894ae.bptc.ctex"]
+dest_files=["res://.godot/imported/far.webp-449968a3d8550a06532aee98b2e894ae.bptc.ctex", "res://.godot/imported/far.webp-449968a3d8550a06532aee98b2e894ae.astc.ctex"]
 
 [params]
 

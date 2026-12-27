@@ -261,3 +261,10 @@ The headless story now checks the lamps after dark, sleeping across midnight and
 - `N` counts the miles and the pay of the road it leaves out, and the stops on it: `trip.skip_leaves` in `journey.json` names what is left at least on arrival. What was better stays, and the stops cost nothing.
 - `story_browser_check.mjs` reports the longest picture behind the curtain apart from those after it.
 - Pinned to Atum World main after #98, whose architecture test now knows the shaders for painted walls and sash windows.
+
+## Fort Point is a place · 28 December 2026
+
+- The scene `sf` is no longer a model street. It is a road of one stretch, `data/story/sf_fort`, built as the stretches of Highway 1 are (`sources/stretches/sf_gate/README.md`), so the engine brings its ground, streets, sea, hills and sound; its id, both stops and their saves stay. The visitor arrives at the top of Long Avenue, drives down round the bend onto Marine Drive, where the bridge opens, and parks where the road turns round before the fort.
+- A road scene may now have `parcels` and `extras` as a city has: `story.gd` brings the parcels before it stages the road (`_stage_road_candidate`) and mounts the extras on the road's ground (`_mount_road_extras`). Fort Point's extra is `story/shells/sf_fort_point.tscn` with `story/places/sf_fort_point.gd`: the bridge, the fort, boulders, posts and chain, floodlights, and `around` for the curtain. Its walls are boxes that nobody sees.
+- The stop `fort-point` lies at the sea wall east of the fort, `[-157.5, 3.6, -139.0]` in the stretch `fort_point`, 45 m round as before. An old save in `sf` wakes on the nearest lane of the new road.
+- Pinned to Atum World `feat/golden-gate` as a candidate (`engine.py candidate`): `streets/suspension.gd`, `sea.tint()`.

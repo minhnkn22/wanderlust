@@ -25,7 +25,7 @@ const VIEWS := [
 	{"id": "marin", "p": [40, 22], "eye": 1.6, "look": [900, 200, 60], "fov": 50},
 	# Round the bend where Long Avenue meets Marine Drive, from the car.
 	{"id": "bend", "p": [499, -236], "eye": 1.2, "look": [100, 0, 90], "fov": 55},
-	{"id": "drive", "p": [260, -113], "eye": 1.2, "look": [0, 0, 100], "fov": 55},
+	{"id": "drive", "p": [262, -168], "eye": 1.2, "look": [0, 0, 100], "fov": 55},
 	{"id": "above", "at": [-700, 500, 160], "look": [-380, 60, 0], "fov": 60},
 ]
 

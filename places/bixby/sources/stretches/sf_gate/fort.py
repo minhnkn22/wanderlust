@@ -1,4 +1,4 @@
-"""The fort under the bridge's arch, from outside: PYTHONPATH=ENGINE python3 fort.py map OUT
+"""The fort under the bridge's arch, from outside: PYTHONPATH=ENGINE python3 fort.py map OUT [SHELL.tscn]
 
 Its outline and its yard are the map's (OpenStreetMap relation 5504536 "Fort Point", read from map/map.osm), which lie
 on the laser's walls within a metre. Heights are the laser's: the ground round it at 4.9 m, the roof at 19.0 m and the
@@ -11,6 +11,10 @@ brick. The yard's walls are plain: the inside can wait.
 Writes OUT/fort.glb.bin (surfaces `brick`, with map coordinates in metres, and `plain`, whose points carry their
 colour), OUT/brick.jpg.bin, a picture of 2.1 by 2.1 m of wall made here from nothing but numbers, and OUT/fort.json with
 the outline for whoever must not walk through it. All in the town's frame: metres east, up and south of the map's middle.
+
+With SHELL.tscn it also writes the scene that the story mounts (game/story/shells/sf_fort_point.tscn): the place's script on
+its root, the fort's outer walls as boxes that nobody sees and nobody walks through, and where a visitor stands to look
+(`viewpoint`, at the sea wall east of the fort) and leaves the car (`bay`, where the road turns round before it).
 """
 import json, math, sys
 import xml.etree.ElementTree as ET
@@ -166,3 +170,20 @@ Image.fromarray((np.clip(picture, 0, 1) * 255).astype("u1")).filter(ImageFilter.
     "outline": np.round(outer, 2).tolist(), "yard": np.round(yard, 2).tolist(), "ground": GROUND, "roof": ROOF, "top": TOP,
     "triangles": mesh.triangles(), "bytes": size, **report}, indent=1) + "\n")
 print(mesh.triangles(), "triangles,", size, "bytes;", report)
+
+if len(sys.argv) > 3:
+    # Metres east and north of the fort's middle, as grid.py has them, and the ground's height there.
+    ox, oz = json.loads((MAP / "frame.json").read_text())["place_in_town"]
+    spots = {"viewpoint": (45.0, 28.0, 3.6), "bay": (50.0, -22.0, 5.2)}
+    subs, nodes = [], []
+    for i, (a, b) in enumerate(sides):
+        d = (b - a) / np.linalg.norm(b - a)
+        mid = (a + b) / 2 + np.array([d[1], -d[0]]) * -0.5
+        subs.append(f'[sub_resource type="BoxMesh" id="w{i}"]\nsize = Vector3({np.linalg.norm(b - a):.2f}, {TOP - GROUND:.2f}, 1.0)\n')
+        nodes.append(f'[node name="Wall{i}" type="MeshInstance3D" parent="Solids"]\ntransform = Transform3D({d[0]:.5f}, 0, {-d[1]:.5f}, 0, 1, 0, {d[1]:.5f}, 0, {d[0]:.5f}, {mid[0]:.2f}, {(TOP + GROUND) / 2:.2f}, {mid[1]:.2f})\n'
+                     f'visible = false\nmesh = SubResource("w{i}")\n')
+    marks = [f'[node name="{name}" type="Marker3D" parent="Anchors"]\ntransform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {x + ox:.2f}, {y:.2f}, {oz - n:.2f})\n' for name, (x, n, y) in spots.items()]
+    Path(sys.argv[3]).write_text("\n".join([f'[gd_scene load_steps={len(subs) + 2} format=3]\n', '[ext_resource type="Script" path="res://story/places/sf_fort_point.gd" id="1"]\n', *subs,
+                                            '[node name="SfFortPointShell" type="Node3D"]\nscript = ExtResource("1")\n', '[node name="Solids" type="Node3D" parent="."]\n', *nodes,
+                                            '[node name="Anchors" type="Node3D" parent="."]\n', *marks]))
+    print(sys.argv[3], len(nodes), "walls")

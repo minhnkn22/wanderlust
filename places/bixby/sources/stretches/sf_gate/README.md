@@ -120,6 +120,32 @@ After the lead looked at step 2 the sheet changed: steel `#a8351f`, a little dar
 
 The town tool needs `npm ci` in the engine's `tools/streets`; the pinned copy in `atum/` has none, so `build.py` was run from an engine checkout.
 
+### In Chrome (28 December 2026)
+
+`views/place.gd` shows the place without the story: the stretch on the engine's road and `sf_fort_point.gd` beside it. `views/place_page.sh` makes its page, `views/chrome.mjs` asks it for pictures: `views/place_chrome.jpg` (five spots at 8.1 h, 18.4 h and 22 h), `views/place_beside.jpg` (the spot of the two photographs at their hours, below them) and `views/place_numbers.json`.
+
+| | Measured | Budget |
+| --- | --- | --- |
+| A frame, median, 1280 by 720 | 16.4 to 17.5 ms on the Mac mini that builds it (Chrome, WebGL 2, no threads) | 33 ms on a MacBook Air M2: not measured on one |
+| Draws | 27 to 215 | 600 |
+| Graphics memory | 221 MB | 250 MB |
+| Triangles | 0.55 to 1.95 million, most of them the sea's sheet and the far hills | |
+| The place's own files | 6.3 MB in `game/data/story/sf_fort`: bridge 2.3, hills 2.6, streets and land 0.7, shore 0.4, fort 0.3 | 40 MB more to download |
+| Ready | 7.8 s from a local server | |
+
+The page itself is 111 MB, since it brings the engine and five scans of the ground whole; in the story those are there already when one arrives from Highway 1.
+
+### Still wrong or missing
+
+- No fog. A layer with a top belongs in the engine's air (`lighting/air.gdshaderinc`), which every shader shares: left for a step of its own.
+- No plants on the bluff (`growth.py` was not run), no cypresses beside the fort, no people, no parked cars, no Warming Hut, no wharf: the wharf is a spit of land, as the laser's ground has it.
+- The aerial photograph colours the ground: the toll plaza and the bridge's own shadow lie painted on it, and under the arch the ground is the colour of the bridge seen from above.
+- The fort's yard is plain, its lighthouse a box, the bastions have no quoins, the sea wall is the ground's slope and not masonry.
+- Boulders are flat-shaded copies of four shapes. No surf runs up them: the sea only whitens where the photograph is white.
+- The arch's housing of sheeting, which both photographs show, is not there; the pylons' gates and the anchorage's inside are guessed.
+- Floodlights and the bounce under the deck are set by eye. Steel was judged in Chrome on one screen.
+- In the story the place was run by `tests/story.gd` only as far as said in `docs/story-slice.md`; its page in a browser, with the parcel, has not been driven.
+
 ## Not yet known
 
 - The laser strip ends 260 m east of the bridge; Marine Drive east of that needs its own cut (step 3).
