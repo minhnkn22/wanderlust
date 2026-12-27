@@ -116,6 +116,8 @@ Measured on the Mac mini, 27 December 2026, MB of tab and graphics together afte
 
 The third row rose because smoother frames left time to make more shaders ahead, which the fourth then took away.
 
+Thirteen views, sky, street, café, room, beach and pier, were laid beside the page before at full size. The two pictures of clouds came out in shreds and stay as they were; the comparison by numbers (`pictures.py`) had not seen it. No other difference was found.
+
 What it costs: the first download is 26 MB larger, 115 instead of 89, since packed pictures are larger files. A graphics card that does not know S3TC, as in phones, gets them unpacked as before.
 
 What is left: shaders about 1,065 MB (667 made, 404 drawn with), pictures and shapes 715, the game's own memory and its code 648, the window's own surfaces 273.

@@ -100,6 +100,9 @@ def data(build, game, page):
     for name in flip_names:
         pack_args += ["--flip", name]
     pack_args += ["--resize", "coast_sand_04_diff.webp.bin:1024:1024"]
+    # Clouds come out in shreds: a block of 16 points knows only 4 shades between two, and the edge of a cloud is nothing but shades.
+    for name in ("sky-low.webp.bin", "sky-high.webp.bin"):
+        pack_args += ["--skip", name]
     # The guide's photographs are read by the panels, which need them as they are.
     for photo in sorted((there / "guide").glob("*")):
         pack_args += ["--skip", photo.name]
