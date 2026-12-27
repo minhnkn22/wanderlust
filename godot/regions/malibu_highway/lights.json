@@ -1,5 +1,6 @@
 {
  "about": "Traffic lights and street lamps along Pacific Coast Highway in Malibu, as they stood on 28 January 2025. Metres along the road from `first`, metres out from its middle on their own side, how far each arm reaches. Read off NOAA's photograph with the paint of markings.json; how high they are follows from their shadows and Caltrans' Standard Plans. docs/godot-signals.md says how, and what is a guess.",
+ "open": "The highway flows, as the owner asked on 27 December 2026: no lights, no crossings, no stop lines. The lamps stay. Without this line everything measured below is back.",
  "first": 15100,
  "speed": 45,
  "crossings": [

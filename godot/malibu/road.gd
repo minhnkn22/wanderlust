@@ -91,11 +91,8 @@ func _init(route: Dictionary):
 			if not walls.has(i):
 				walls[i] = []
 			walls[i].append([Transform3D(Basis(Vector3.UP, wall[1]), p), wall[2], wall[3]])
-	# Drop raw JSON arrays already unpacked into packed arrays and spatial grids.
-	data.erase("walls")
-	data.erase("posts")
-	if RenderingServer.get_current_rendering_method() != "forward_plus":
-		data.erase("samples")
+	# All that is asked for is unpacked above. A page has little room and makes one road only; elsewhere the plan stays whole, for a second one.
+	if OS.has_feature("web"): for part in ["walls", "posts", "samples"]: data.erase(part)
 
 
 # None where a build has no such ground.

@@ -71,7 +71,7 @@ func _poles(steel: Material, heads: Array) -> void:
 
 
 func people(gently := false) -> void:
-	if not DirAccess.dir_exists_absolute(PEOPLE): return
+	if _lights.crossings.is_empty() or not DirAccess.dir_exists_absolute(PEOPLE): return
 	var who: Array = Array(DirAccess.get_directories_at(PEOPLE)).filter(func(name): return JSON.parse_string(FileAccess.get_file_as_string(PEOPLE.path_join(name).path_join("standing.json"))).has("walk"))
 	if who.is_empty(): return
 	var places := []

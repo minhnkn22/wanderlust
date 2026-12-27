@@ -114,7 +114,7 @@ func run():
 	g.resume()
 	check(not g.autosave, "Files that cannot be read are written over")
 	_sweep(g)
-	# Assist is as tired as its driver.
+	# Who is thirsty is not held back, neither by hand nor by assist.
 	for i in 60: await process_frame
 	g.preset(3)
 	g.water = 0.0
@@ -123,7 +123,7 @@ func run():
 	for i in 1200:
 		g.water = 0.0
 		g.advance(1.0 / 60.0, 0.0, 0.0, false, false)
-	check(g.speed < 15.5 and g.speed > 5.0, "Without water it drives %.1f m/s by itself" % g.speed)
+	check(g.speed > 25.0, "Without water it drives %.1f m/s by itself" % g.speed)
 	# Where to? A new trip asks, T asks again, and a number is enough.
 	g.water = 90.0
 	g.preset(1)
