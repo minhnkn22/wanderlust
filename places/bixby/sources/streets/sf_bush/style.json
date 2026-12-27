@@ -1,0 +1,20 @@
+{
+ "about": "What the houses of this part of San Francisco are like, for tools/houses/row.py. I, from looking at photographs of Bush Street between Mason and Powell and of the blocks round it: houses of three to six storeys wall to wall, bays of three sides over a ground storey of shops, garages and lobbies, cornices, fire escapes on the taller ones, stucco in pale colours with a few of brick. V: which house gets which.",
+ "ground": 4.0, "storey": 3.3, "pitch": 3.5, "low": 5.5, "escape": 0.6, "out": 0.32, "detail": "far",
+ "kinds": {"bays": 4, "mixed": 3, "flat": 2},
+ "ground_use": {"shop": 3, "garage": 2, "window": 2},
+ "uses": {"retail": {"shop": 1}, "commercial": {"shop": 3, "window": 1}, "hotel": {"window": 2, "shop": 1}},
+ "palettes": ["cream", "sand", "grey", "white", "rose", "sage", "brick", "ochre", "blue"],
+ "colours": {
+  "about": "wall, trim, band and bay roof of each palette, as colours a renderer multiplies light with. V.",
+  "cream": ["#d9cfae", "#efe8d2", "#3a3530", "#2b2f36"],
+  "sand":  ["#c8b48e", "#e8dcc0", "#5b4a3a", "#3a3028"],
+  "grey":  ["#a9aba6", "#e2e2dc", "#2e3033", "#2e3033"],
+  "white": ["#e6e3d8", "#f2f0e8", "#6a6d70", "#4a4d52"],
+  "rose":  ["#c9a295", "#eee0d4", "#5a3a34", "#3a2a2a"],
+  "sage":  ["#a8b09a", "#e6e8da", "#39443a", "#2c342e"],
+  "brick": ["#8a5a48", "#d8ccb8", "#3a2a24", "#2a2422"],
+  "ochre": ["#c9a45e", "#f0e2bc", "#4a3a22", "#33291c"],
+  "blue":  ["#93a3b0", "#e4e8ea", "#2a3540", "#26303a"]
+ }
+}

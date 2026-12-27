@@ -1,0 +1,10 @@
+{"about": "The street trees of these blocks, for Atum World's tools/planting/grow.py. M: which kind stands where, and how thick its trunk is (trees.json, DataSF tkzw-k3nq). I: their size and habit, from what such trees are like in San Francisco's streets: the laurel fig a dense dark ball on a short stem, the plane tall and open, the rest small evergreens. Each is made of the scanned leaf that comes nearest (ambientCG, CC0).",
+ "plants": {
+  "ficus": {"about": "Ficus microcarpa nitida, Indian laurel fig: 71 of 252", "form": "tree", "height": 7.0, "reach": 2.7, "clear": 2.5, "bole": 0.15, "twig": 0.7, "thin": 3, "boughs": 12, "steep": [0.4, 0.8, 1.4], "square": 0.75, "seeds": [1, 4],
+            "leaf": {"scan": "LeafSet022", "tone": [0.12, 0.22, 0.09]}, "twigs_like": {"leaves": 110, "leaf": 0.09, "width": 0.8, "forks": 9, "wood": [0.4, 0.37, 0.33]}, "bark": "oak", "bark_tone": [0.56, 0.54, 0.5]},
+  "plane": {"about": "Platanus x hispanica, London plane: 55 of 252", "form": "tree", "height": 10.0, "reach": 3.4, "clear": 3.2, "bole": 0.17, "twig": 0.9, "thin": 5, "boughs": 9, "steep": [0.6, 1.0, 1.7], "square": 0.5, "seeds": [2, 5],
+            "leaf": {"scan": "LeafSet010", "tone": [0.25, 0.37, 0.12]}, "twigs_like": {"leaves": 60, "leaf": 0.16, "width": 0.9, "forks": 7, "wood": [0.5, 0.47, 0.4]}, "bark": "platanus", "bark_tone": [0.62, 0.6, 0.52],
+            "bark_scan": {"scan": "bark_platanus", "metres": 1.5, "size": 512}},
+  "small": {"about": "Magnolia, Brisbane box, privet, peppermint willow and the other small evergreens: 126 of 252", "form": "tree", "height": 5.0, "reach": 1.8, "clear": 2.2, "bole": 0.09, "twig": 0.6, "thin": 4, "boughs": 9, "steep": [0.5, 0.9, 1.5], "square": 0.6, "seeds": [1, 3],
+            "leaf": {"scan": "LeafSet024", "tone": [0.17, 0.28, 0.11]}, "twigs_like": {"leaves": 80, "leaf": 0.1, "width": 0.8, "forks": 8, "wood": [0.4, 0.34, 0.27]}, "bark": "oak", "bark_tone": [0.45, 0.4, 0.34]}
+ }}

@@ -1,5 +1,5 @@
 extends Node3D
-## Bubuey's and its block by themselves, to look at and to photograph: the town of data/story/sm_berkeley, the place, the sun.
+## A place of the story and its block by themselves (Bubuey's, unless `--place` names another), to look at and to photograph: the town of data/story/sm_berkeley, the place, the sun.
 ##
 ##   godot --path game res://story/places/look.tscn -- --capture FOLDER [--hours 8,12,16.6,18.6] [--only seat,counter]
 ##
@@ -10,7 +10,7 @@ const Rig := preload("res://addons/anka_world/lighting/light_rig.gd")
 const Clock := preload("res://addons/anka_world/lighting/clock.gd")
 const Town := preload("res://addons/anka_world/streets/town.gd")
 const Scanned := preload("res://addons/anka_world/environment/scanned.gd")
-const PLACE := preload("res://story/places/sm_bubueys.tscn")
+const PLACE := "res://story/places/sm_bubueys.tscn"
 const HOURS := [8.0, 12.0, 16.6, 18.6]
 
 var rig := Rig.new()
@@ -39,12 +39,20 @@ func _ready() -> void:
 	var scans := Scanned.open("res://assets/story/sm_bubueys/scans")
 	town.materials = {"road": scans.surface("asphalt_04", Color(0.82, 0.82, 0.84))}
 	add_child(town)
-	if town.open("res://data/story/sm_berkeley"): town.fill(Vector3.ZERO)
+	var asked := OS.get_cmdline_user_args()
+	# `--place sf_golden_gate --town sf_bush --latitude 37.79` shows another place of story/places in its own town.
+	var which := asked[asked.find("--place") + 1] if asked.has("--place") else ""
+	if asked.has("--latitude"): clock.latitude = float(asked[asked.find("--latitude") + 1])
+	if town.open("res://data/story/" + (asked[asked.find("--town") + 1] if asked.has("--town") else "sm_berkeley")): town.fill(Vector3.ZERO)
 	var began := Time.get_ticks_msec()
-	place = PLACE.instantiate()
+	place = load("res://story/places/%s.tscn" % which if which else PLACE).instantiate()
 	add_child(place)
 	_built = Time.get_ticks_msec() - began
-	var asked := OS.get_cmdline_user_args()
+	# A place that says where it stands in its town is set down there.
+	if place.place.has("mount"):
+		place.position = Vector3(place.place.mount.at[0], place.place.mount.at[1], place.place.mount.at[2])
+		place.rotation.y = place.place.mount.yaw
+		town.fill(place.position)
 	# `--hdr` keeps light brighter than white until the picture is toned, which the Compatibility renderer otherwise cuts off at once.
 	if asked.has("--hdr"): get_viewport().use_hdr_2d = true
 	# The story sets the place down far from zero and high: `--at x,y,z` does the same, to see that everything comes along.
@@ -97,6 +105,10 @@ func capture(folder: String, args: PackedStringArray) -> void:
 	var began := Time.get_ticks_msec()
 	await RenderingServer.frame_post_draw
 	numbers["_start"] = {"build_ms": _built, "first_picture_ms": Time.get_ticks_msec() - began}
+	# A place may bring what is round it some pictures later, and says so with `around`: wait for it, and note how long each part held things up.
+	if "around" in place:
+		while not place.around: await get_tree().process_frame
+		numbers["_start"].merge(place.timing)
 	for i in views.size():
 		if only.size() and not views[i].id in only: continue
 		for hour: float in hours:
