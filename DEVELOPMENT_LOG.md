@@ -21,7 +21,7 @@ The page grew by half a megabyte to 414 MB, 89 of them before the game begins. T
 
 The first page with them drew at 50 ms a frame where the one before it drew at 33. Runs one after another could not tell, since other work shared the machine. `SWAP=Tab` in `godot/tests/browser/try.mjs` now hides and shows them every five seconds within one run. The map drew each street by itself and the way anew eight times a second. Mended in the engine: 33 ms with the panels and 33 without.
 
-Engine: Atum World #90, and the lighter map after it.
+Engine: Atum World #90 and #91, merged, `9c0c8444`.
 
 Measured on the owner's MacBook in Chrome with the batch before, the sound and the quick start: driving at 33 ms a frame, the curtain opens after 32 s, 19 s of those without movement while the game sets itself up, 365 MB unpacked.
 
