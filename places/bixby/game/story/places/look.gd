@@ -21,6 +21,7 @@ var camera := Camera3D.new()
 var views := []
 var _view := 0
 var _hour := 0
+var _built := 0
 
 
 func _ready() -> void:
@@ -39,8 +40,21 @@ func _ready() -> void:
 	town.materials = {"road": scans.surface("asphalt_04", Color(0.82, 0.82, 0.84))}
 	add_child(town)
 	if town.open("res://data/story/sm_berkeley"): town.fill(Vector3.ZERO)
+	var began := Time.get_ticks_msec()
 	place = PLACE.instantiate()
 	add_child(place)
+	_built = Time.get_ticks_msec() - began
+	var asked := OS.get_cmdline_user_args()
+	# `--hdr` keeps light brighter than white until the picture is toned, which the Compatibility renderer otherwise cuts off at once.
+	if asked.has("--hdr"): get_viewport().use_hdr_2d = true
+	# The story sets the place down far from zero and high: `--at x,y,z` does the same, to see that everything comes along.
+	if asked.has("--at"):
+		var p := asked[asked.find("--at") + 1].split(",")
+		place.position = Vector3(float(p[0]), float(p[1]), float(p[2]))
+	# `--without Plants,Person,Guest` takes nodes out by the start of their names, to find what the first picture waits for.
+	if asked.has("--without"):
+		for name in asked[asked.find("--without") + 1].split(","):
+			for node in place.find_children(name + "*", "", true, false): node.free()
 	views = place.place.views
 	camera.near = 0.05
 	camera.far = 3000.0
@@ -79,6 +93,10 @@ func capture(folder: String, args: PackedStringArray) -> void:
 	var only := args[args.find("--only") + 1].split(",") if args.has("--only") else PackedStringArray()
 	DirAccess.make_dir_recursive_absolute(folder)
 	var numbers := {}
+	# How long the place takes to build, and how long the first picture of it holds everything up: shaders are made then.
+	var began := Time.get_ticks_msec()
+	await RenderingServer.frame_post_draw
+	numbers["_start"] = {"build_ms": _built, "first_picture_ms": Time.get_ticks_msec() - began}
 	for i in views.size():
 		if only.size() and not views[i].id in only: continue
 		for hour: float in hours:

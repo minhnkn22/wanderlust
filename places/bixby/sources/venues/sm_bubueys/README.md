@@ -216,3 +216,12 @@ pictures of the same place are `lab/court/alley-after.png` and `terrace-after.pn
 | The people, standing and seated | Microsoft Rocketbox | `game/assets/people/lookout/CREDITS.md`; files and hashes of the seated in `guests/*.json` | 2020 | MIT, its notice comes with the game | other people than those who sit there |
 | Parked cars | the game's own `game/assets/cars`, credits there | | | as there | which cars stand there is invented |
 | Furniture | Atum World, `tools/interior` | branch feat/court | 2026 | the engine's | drawn from measures |
+
+## Checked on 27 December 2026
+
+- Every view at four hours in both renderers, and three views again with the scene mounted at
+  [-163.758, 47.68, -1182.714]: the same pictures, so nothing holds a place of the world.
+- Atum World feat/court 4e8e709a: `tests/interior.py` and `tests/anka_lot.gd` pass, a far car drawn side by side in both
+  renderers. `python3 engine.py` here: the pin is untouched (121a2f91).
+- Not run: `tests/checks.json` of the Bixby place and its production build, which this place does not touch; a browser;
+  the walk from the street to the counter with the story's own walker (1.5 m are clear by the numbers of `make.py`).
