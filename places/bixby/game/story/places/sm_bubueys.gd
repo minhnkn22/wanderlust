@@ -16,6 +16,9 @@ const PLANTS := "res://assets/story/sm_bubueys/plants"
 ## Ten people of Microsoft Rocketbox who stand about, as the rest of the game has them.
 const PEOPLE := "res://assets/people/lookout"
 const WARM := Color(1.0, 0.78, 0.5)
+## Share of the sun that comes through canvas, and how strongly a patch of sun lights what is round it.
+const CLOTH := 0.3
+const BOUNCE := 0.85
 
 var court := Node3D.new()
 var place := {}
@@ -33,6 +36,10 @@ var _glow: StandardMaterial3D
 var _lamps: Array[OmniLight3D] = []
 var _made := {}
 var _canvas: Array[StandardMaterial3D] = []
+var _wear := {"ground": [-8.0, -1.2, 48.0, 18.0], "wall": [16.0, 6.6]}
+var _blocks := []
+var _lands := []
+var _canvas_at: Array[Vector3] = []
 var _held := -1
 var _day_held := false
 var _on := false
@@ -42,6 +49,7 @@ var _since := 9.0
 func _ready() -> void:
 	place = JSON.parse_string(FileAccess.get_file_as_string(DATA.path_join("place.json")))
 	plan = place.plan
+	if place.has("wear"): _wear = place.wear
 	court.name = "Court"
 	court.position = Vector3(place.origin[0], place.origin[1], place.origin[2])
 	court.rotation.y = place.yaw
@@ -49,12 +57,18 @@ func _ready() -> void:
 	scans = Scanned.open(SCANS)
 	_furniture()
 	_ground()
+	_commit("Ground")
 	_hall()
+	_commit("Hall")
 	_shed()
+	_commit("Shed")
 	_front()
+	_commit("Front")
 	_court_things()
+	_commit("Things")
 	_shades()
-	_commit("Built")
+	_commit("Shades")
+	_occluders()
 	_plants()
 	_people()
 	_string_lights()
@@ -73,8 +87,9 @@ func _process(dt: float) -> void:
 	_since = 0.0
 	var sun := _sun()
 	if sun == null: return
-	var up := smoothstep(-0.05, 0.3, sun.global_basis.z.y) * (1.0 if sun.visible else 0.0)
-	for m in _canvas: m.emission_energy_multiplier = 0.0 if _on else 0.15 * up
+	if _on:
+		for m in _canvas: m.emission_energy_multiplier = 0.0
+	else: _bounce(sun)
 	if grove and not _day_held:
 		var high := maxf(sun.global_basis.z.y, 0.0)
 		var beam := Vector3(sun.light_color.r, sun.light_color.g, sun.light_color.b) * sun.light_energy * high * (1.0 if sun.visible else 0.0)
@@ -112,7 +127,143 @@ func _light(on: bool) -> void:
 	if _glow:
 		_glow.emission_energy_multiplier = 3.2 if on else 0.0
 		_glow.albedo_color = Color(1.0, 0.93, 0.8) if on else Color(0.93, 0.9, 0.84)
-	for lamp in _lamps: lamp.visible = on or lamp.get_meta(&"inside", false)
+	for lamp in _lamps:
+		if lamp.get_meta(&"inside", false): continue
+		lamp.visible = on
+		if on:
+			var night: Array = lamp.get_meta(&"night")
+			lamp.position = night[0]
+			lamp.omni_range = night[1]
+			lamp.light_energy = night[2]
+			lamp.light_color = WARM
+			lamp.omni_attenuation = 1.4
+
+
+# ---------- the sun's light where it lands, and what it throws back ----------
+
+## What stands between a point and the sun, as boxes in court metres: [low, high, share that comes through].
+func _occluders() -> void:
+	var h: Dictionary = plan.hall
+	var s: Dictionary = plan.shed
+	_blocks = [
+		[Vector3(h.from, 0.0, h.wall - h.deep), Vector3(h.to, h.top, h.wall), 0.0],
+		[Vector3(s.front, 0.0, s.near), Vector3(s.to, (s.eaves + s.ridge) / 2.0, s.far), 0.0],
+		[Vector3(s.front, 0.0, s.near), Vector3(s.front + 0.14, s.false_front, s.far), 0.0],
+	]
+	var high: float = plan.yard.canopy_height
+	for c in plan.yard.canopies: _blocks.append([Vector3(c[0], high, c[2]), Vector3(c[1], high + 0.5, c[3]), CLOTH])
+	for sail in plan.court.sails: _blocks.append([Vector3(sail[0], 2.7, h.wall), Vector3(sail[1], 3.3, s.near - 0.4), CLOTH])
+	_canvas_at = [Vector3((plan.yard.canopies[0][0] + plan.yard.canopies[0][1]) / 2.0, high + 0.8, (plan.yard.canopies[0][2] + plan.yard.canopies[0][3]) / 2.0),
+		Vector3((plan.court.sails[0][0] + plan.court.sails[0][1]) / 2.0, 3.6, 0.6)]
+	# Where sunlight may land, and how much of it each kind of surface gives back: [points, the way it faces, its colour, square metres].
+	var concrete := Color(0.62, 0.59, 0.54)
+	_lands = [
+		[_grid(Vector3(0.5, 0.05, -0.7), Vector3(11.5, 0.05, 2.0), 1.0, 0.9), Vector3.UP, concrete, 38.0],
+		[_grid(Vector3(12.5, 0.05, -0.7), Vector3(23.5, 0.05, 2.0), 1.0, 0.9), Vector3.UP, concrete, 38.0],
+		[_grid(Vector3(plan.yard.edge + 0.4, 0.05, -0.5), Vector3(s.front - 0.5, 0.05, 15.0), 1.2, 1.3), Vector3.UP, concrete, 95.0],
+		[_grid(Vector3(s.front - 0.03, 0.5, 3.0), Vector3(s.front - 0.03, 3.6, 15.2), 1.0, 1.2), Vector3.LEFT, Color(0.82, 0.81, 0.78), 45.0],
+		[_grid(Vector3(0.5, 0.4, s.near - 0.03), Vector3(23.5, 2.4, s.near - 0.03), 1.3, 1.0), Vector3.FORWARD, Color(0.8, 0.79, 0.76), 50.0],
+		[_grid(Vector3(0.5, 1.0, h.wall + 0.03), Vector3(23.5, 6.0, h.wall + 0.03), 1.5, 1.2), Vector3.BACK, Color(0.5, 0.52, 0.55), 120.0],
+	]
+
+
+func _grid(lo: Vector3, hi: Vector3, a: float, b: float) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var span := hi - lo
+	# Two of the three sides have a length: the grid lies in them.
+	var axes := []
+	for i in 3:
+		if span[i] > 1e-4: axes.append(i)
+	var na := maxi(1, int(span[axes[0]] / a))
+	var nb := maxi(1, int(span[axes[1]] / b))
+	for i in na + 1:
+		for j in nb + 1:
+			var p := lo
+			p[axes[0]] += span[axes[0]] * i / na
+			p[axes[1]] += span[axes[1]] * j / nb
+			out.append(p)
+	return out
+
+
+## The share of the sun's light that reaches a point in court metres, 0 to 1. `to_sun` points at the sun.
+func sunlit(p: Vector3, to_sun: Vector3) -> float:
+	if to_sun.y <= 0.01: return 0.0
+	var share := 1.0
+	for b in _blocks:
+		var lo: Vector3 = b[0]
+		var hi: Vector3 = b[1]
+		var near := 0.0
+		var far := 1e9
+		for i in 3:
+			if absf(to_sun[i]) < 1e-6:
+				if p[i] < lo[i] or p[i] > hi[i]:
+					far = -1.0
+					break
+			else:
+				var t0: float = (lo[i] - p[i]) / to_sun[i]
+				var t1: float = (hi[i] - p[i]) / to_sun[i]
+				near = maxf(near, minf(t0, t1))
+				far = minf(far, maxf(t0, t1))
+		if far > near + 1e-4:
+			share *= b[2]
+			if share <= 0.0: return 0.0
+	return share
+
+
+## How much of open daylight an eye at this place in the world has round it, 0.25 to 1: for `local_level` of lighting/light_rig.gd,
+## so that the picture opens up for somebody who stands in the court's shade, as an eye does.
+func level(eye: Vector3) -> float:
+	var sun := _sun()
+	if sun == null or _blocks.is_empty(): return 1.0
+	var to_sun: Vector3 = court.global_basis.inverse() * sun.global_basis.z
+	var p: Vector3 = court.global_transform.affine_inverse() * eye
+	var got := 0.0
+	for offset: Vector3 in [Vector3.ZERO, Vector3(1.5, 0, 0), Vector3(-1.5, 0, 0), Vector3(0, 0, 1.2), Vector3(0, 0, -1.2)]:
+		got += sunlit(Vector3(p.x, 0.1, p.z) + offset, to_sun) / 5.0
+	var inside: bool = p.x > plan.shed.front and p.z > plan.shed.near and p.x < plan.shed.cafe
+	return 0.2 if inside else lerpf(0.45, 1.0, got)
+
+
+## By day the five lamps of the night are what sunlit ground and walls throw back: each stands before one patch of sun, has its colour
+## and as much light as the patch is large. Nothing is baked: the sun is asked where it is. Both renderers show the same.
+func _bounce(sun: DirectionalLight3D) -> void:
+	var to_sun: Vector3 = court.global_basis.inverse() * sun.global_basis.z
+	var beam := sun.light_color * sun.light_energy * (1.0 if sun.visible else 0.0)
+	var found := []
+	for land in _lands:
+		var n: Vector3 = land[1]
+		var facing := maxf(n.dot(to_sun), 0.0)
+		var sum := 0.0
+		var middle := Vector3.ZERO
+		if facing > 0.02:
+			for p: Vector3 in land[0]:
+				var s := sunlit(p + n * 0.05, to_sun)
+				sum += s
+				middle += p * s
+		var share: float = sum / land[0].size()
+		if share > 0.01: found.append([share * facing * sqrt(land[3] / 40.0), middle / sum + n * (1.1 if n.y > 0.5 else 0.8), land[2]])
+	found.sort_custom(func(a, b): return a[0] > b[0])
+	var i := 0
+	for lamp in _lamps:
+		if lamp.get_meta(&"inside", false): continue
+		if i < found.size():
+			var row: Array = found[i]
+			lamp.visible = true
+			lamp.position = row[1]
+			lamp.omni_range = 11.0
+			lamp.omni_attenuation = 0.9
+			lamp.light_color = Color(beam.r * row[2].r, beam.g * row[2].g, beam.b * row[2].b)
+			var tone := maxf(lamp.light_color.r, maxf(lamp.light_color.g, lamp.light_color.b))
+			lamp.light_color /= maxf(tone, 1e-4)
+			lamp.light_energy = BOUNCE * row[0] * tone
+		else:
+			lamp.visible = false
+		i += 1
+	# Cloth with the sun on its back glows on its underside.
+	for j in _canvas.size():
+		var over: Vector3 = _canvas_at[j] if j < _canvas_at.size() else Vector3(-4.0, 3.2, 9.0)
+		var lit_ := sunlit(over, to_sun) * clampf(to_sun.y * 2.0, 0.0, 1.0)
+		_canvas[j].emission_energy_multiplier = (0.1 + 0.55 * lit_) * clampf(sun.light_energy, 0.0, 1.5)
 
 
 # ---------- furniture, from tools/interior ----------
@@ -124,6 +275,7 @@ func _furniture() -> void:
 		var seen := {}
 		for node: MeshInstance3D in room.find_children("*", "MeshInstance3D", true, false):
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			node.layers = 2
 			for i in node.mesh.get_surface_count():
 				var plain: BaseMaterial3D = node.mesh.surface_get_material(i)
 				if plain and not seen.has(plain.resource_name):
@@ -154,6 +306,13 @@ const TONES := {"timber.frame": Color(0.6, 0.43, 0.27), "stone.counter": Color(0
 
 
 func _wood(m: BaseMaterial3D, finish: String) -> void:
+	if finish == "glass":
+		# A pane shows the sky and the street more than what is behind it.
+		m.albedo_color = Color(0.5, 0.6, 0.62, 0.32)
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.roughness = 0.03
+		m.metallic_specular = 0.9
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	if not TONES.has(finish): return
 	m.albedo_color = TONES[finish]
 	m.roughness = 0.35 if finish == "stone.counter" else 0.6
@@ -222,12 +381,31 @@ func _uv(p: Vector3, n: Vector3, turned: bool) -> Vector2:
 	return Vector2(uv.y, uv.x) if turned else uv
 
 
+## Where a point lies in the wear pictures of make.py: on the ground by its place in the court, on a wall by its height and its way along.
+func _worn(p: Vector3, n: Vector3) -> Vector2:
+	if absf(n.y) > 0.95: return Vector2((p.x - _wear.ground[0]) / _wear.ground[2], (p.z - _wear.ground[1]) / _wear.ground[3])
+	var across := Vector3.UP.cross(n).normalized()
+	return Vector2(p.dot(across) / _wear.wall[0], 1.0 - p.y / _wear.wall[1])
+
+
+## A material with one of the wear pictures over it. They darken, and lie by the second layout.
+func _wear_on(m: Material, picture: String) -> Material:
+	var s := m as StandardMaterial3D
+	if s == null or not ResourceLoader.exists(DATA.path_join(picture)): return m
+	s.detail_enabled = true
+	s.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MUL
+	s.detail_uv_layer = BaseMaterial3D.DETAIL_UV_2
+	s.detail_albedo = load(DATA.path_join(picture))
+	return m
+
+
 func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, n: Vector3, turned: bool) -> void:
 	# Godot shows the side on which the corners run clockwise.
 	var corners := [a, b, c] if (c - a).cross(b - a).dot(n) > 0.0 else [a, c, b]
 	for p: Vector3 in corners:
 		st.set_normal(n)
 		st.set_uv(_uv(p, n, turned))
+		st.set_uv2(_worn(p, n))
 		st.add_vertex(p)
 
 
@@ -310,6 +488,7 @@ func _bar(m: Material, a: Vector3, b: Vector3, r: float, sides := 6) -> void:
 		for k: int in ([0, 1, 2, 0, 2, 3] if (corners[2] - corners[0]).cross(corners[1] - corners[0]).dot(mid) > 0.0 else [0, 2, 1, 0, 3, 2]):
 			st.set_normal(normals[k])
 			st.set_uv(Vector2(float(i + (1 if k in [1, 2] else 0)) / sides, 0.0 if k < 2 else 1.0))
+			st.set_uv2(Vector2(0.5, 0.01))
 			st.add_vertex(corners[k])
 
 
@@ -337,12 +516,14 @@ func _sheet(m: Material, a: Vector3, b: Vector3, c: Vector3, d: Vector3, sag: fl
 			for p: Vector3 in [p0, p1, p2, p0, p2, p3]:
 				st.set_normal(n)
 				st.set_uv(Vector2(p.x, p.z))
+				st.set_uv2(Vector2(0.5, 0.01))
 				st.add_vertex(p)
 
 
 ## Galvanised sheet: the scan calls it bare metal, which in shade shows nothing but the sky. Zinc that has stood for years is dull.
 func _iron(tint: Color) -> Material:
-	var m: StandardMaterial3D = scans.surface("corrugated_iron_03", tint, true)
+	# The scan has 61 ribs and is said to be 2 m wide. Corrugated sheet has a rib every 76 mm: it is laid 2.33 times as large.
+	var m: StandardMaterial3D = scans.surface("corrugated_iron_03", tint, true, 2.33)
 	m.metallic = 0.0
 	m.metallic_texture = null
 	m.metallic_specular = 0.6
@@ -383,7 +564,7 @@ func _cloth(colour: Color) -> StandardMaterial3D:
 # ---------- the ground ----------
 
 func _ground() -> void:
-	var concrete: Material = scans.surface("concrete_floor_worn_001", Color(2.25, 2.18, 2.02), true)
+	var concrete: Material = _wear_on(scans.surface("concrete_floor_worn_001", Color(2.25, 2.18, 2.02), true, 2.0), "ground.jpg")
 	var asphalt: Material = scans.surface("asphalt_04", Color(0.82, 0.82, 0.84), true)
 	var c: Dictionary = plan.court
 	var s: Dictionary = plan.shed
@@ -410,9 +591,9 @@ func _ground() -> void:
 
 func _hall() -> void:
 	var h: Dictionary = plan.hall
-	var iron: Material = _iron(Color(1.05, 1.07, 1.1))
-	var concrete: Material = scans.surface("concrete_floor_worn_001", Color(1.9, 1.86, 1.76), true)
-	var plaster: Material = scans.surface("painted_plaster_wall", Color(0.9, 0.88, 0.82), true)
+	var iron: Material = _wear_on(_iron(Color(1.05, 1.07, 1.1)), "wall.jpg")
+	var concrete: Material = _wear_on(scans.surface("concrete_floor_worn_001", Color(1.75, 1.7, 1.58), true), "wall.jpg")
+	var plaster: Material = _wear_on(scans.surface("painted_plaster_wall", Color(0.9, 0.88, 0.82), true), "wall.jpg")
 	var band := _paint(Color(0.8, 0.79, 0.74), 0.85)
 	var z: float = h.wall
 	var sheet_top: float = h.foot + h.sheet
@@ -453,8 +634,8 @@ func _hall() -> void:
 func _shed() -> void:
 	var s: Dictionary = plan.shed
 	var r: Dictionary = plan.rooms
-	var stucco: Material = scans.surface("painted_plaster_wall", Color(1.36, 1.35, 1.3), true)
-	var boards: Material = scans.surface("white_planks_clean", Color(1.22, 1.21, 1.17), true)
+	var stucco: Material = _wear_on(scans.surface("painted_plaster_wall", Color(1.04, 1.035, 1.01), true), "wall.jpg")
+	var boards: Material = _wear_on(scans.surface("white_planks_clean", Color(1.06, 1.055, 1.03), true), "wall.jpg")
 	var roof: Material = _iron(Color(0.62, 0.64, 0.66))
 	var long: float = s.to - s.front
 	# Toward the court: stucco, with the café's two windows.
@@ -473,6 +654,28 @@ func _shed() -> void:
 	_box(boards, Vector3(s.front, s.eaves, s.near - 0.001), Vector3(s.front + 0.14, s.false_front, s.near), ["z-"], true)
 	# Reveals of the door and the hatches, a board deep.
 	var white := _paint(Color(0.9, 0.89, 0.85), 0.7)
+	# Every window has a frame of boards round it, and those toward the street a bar down the middle.
+	var trims := []
+	for w in r.hatches: trims.append([w.z - w.width / 2, w.z + w.width / 2, w.sill, w.head, 1])
+	for w in r.clerestory: trims.append([w.z - w.width / 2, w.z + w.width / 2, r.clerestory_sill, r.clerestory_head, 2])
+	for f in trims:
+		var x0: float = s.front - 0.04
+		var x1: float = s.front - 0.015
+		_box(white, Vector3(x0, f[2] - 0.07, f[0] - 0.07), Vector3(x1, f[2], f[1] + 0.07), ["x-", "y+", "y-", "z-", "z+"])
+		_box(white, Vector3(x0, f[3], f[0] - 0.07), Vector3(x1, f[3] + 0.07, f[1] + 0.07), ["x-", "y+", "y-", "z-", "z+"])
+		_box(white, Vector3(x0, f[2], f[0] - 0.07), Vector3(x1, f[3], f[0]), ["x-", "z-", "z+"])
+		_box(white, Vector3(x0, f[2], f[1]), Vector3(x1, f[3], f[1] + 0.07), ["x-", "z-", "z+"])
+		for i in range(1, f[4] + 1):
+			var z: float = lerpf(f[0], f[1], float(i) / (f[4] + 1))
+			_box(white, Vector3(s.front - 0.01, f[2], z - 0.02), Vector3(s.front + 0.04, f[3], z + 0.02), ["x-", "z-", "z+"])
+	for w in r.court_windows:
+		var z0: float = s.near - 0.04
+		var z1: float = s.near - 0.015
+		_box(white, Vector3(w.x - w.width / 2 - 0.06, w.sill - 0.06, z0), Vector3(w.x + w.width / 2 + 0.06, w.sill, z1), ["z-", "y+", "y-", "x-", "x+"])
+		_box(white, Vector3(w.x - w.width / 2 - 0.06, w.head, z0), Vector3(w.x + w.width / 2 + 0.06, w.head + 0.06, z1), ["z-", "y+", "y-", "x-", "x+"])
+		for x: float in [w.x - w.width / 2 - 0.06, w.x + w.width / 2]:
+			_box(white, Vector3(x, w.sill, z0), Vector3(x + 0.06, w.head, z1), ["z-", "x-", "x+"])
+		_box(white, Vector3(w.x - 0.02, w.sill, s.near - 0.01), Vector3(w.x + 0.02, w.head, s.near + 0.04), ["z-", "x-", "x+"])
 	var deep: float = r.wall
 	_box(white, Vector3(s.front, 0.0, r.door.z - r.door.width / 2 - 0.05), Vector3(s.front + deep, r.door.height, r.door.z - r.door.width / 2), ["z+", "x-"])
 	_box(white, Vector3(s.front, 0.0, r.door.z + r.door.width / 2), Vector3(s.front + deep, r.door.height, r.door.z + r.door.width / 2 + 0.05), ["z-", "x-"])
@@ -536,7 +739,9 @@ func _front() -> void:
 	var timber: Material = scans.surface("weathered_brown_planks", Color(1.15, 1.0, 0.85), true)
 	_box(timber, Vector3(s.front - 0.3, r.hatches[0].sill - 0.045, z_from + 0.2), Vector3(s.front, r.hatches[0].sill, z_to - 0.2), ["x-", "y+", "y-", "z-", "z+"])
 	# The board with the name, on the false front over the door.
-	_box(timber, Vector3(s.front - 0.05, 2.78, r.door.z - 1.55), Vector3(s.front, 3.62, r.door.z + 1.55), ["x-", "y+", "y-", "z-", "z+"], true)
+	# It fits between the two canopies, so that the street reads all of it.
+	_box(_paint(Color(0.1, 0.26, 0.3), 0.6), Vector3(s.front - 0.06, 3.2, r.door.z - 1.3), Vector3(s.front - 0.015, 4.0, r.door.z + 1.3), ["x-", "y+", "y-", "z-", "z+"])
+	_box(_paint(Color(0.9, 0.89, 0.85), 0.7), Vector3(s.front - 0.075, 3.16, r.door.z - 1.34), Vector3(s.front - 0.05, 4.04, r.door.z + 1.34), ["y+", "y-", "z-", "z+"])
 
 
 # ---------- along the court ----------
@@ -670,6 +875,9 @@ func _lamp(p: Vector3, reach: float, energy: float, inside: bool) -> void:
 	lamp.shadow_enabled = false
 	lamp.omni_attenuation = 1.4
 	lamp.set_meta(&"inside", inside)
+	# What is inside is lit by the lamps inside alone, and what is outside by those outside: no mesh has more than five.
+	lamp.light_cull_mask = 2 if inside else 1
+	if not inside: lamp.set_meta(&"night", [p, reach, energy])
 	court.add_child(lamp)
 	_lamps.append(lamp)
 
@@ -722,6 +930,7 @@ func _people() -> void:
 		one.position = Vector3(row.at[0], 0.02, row.at[1])
 		one.rotation.y = deg_to_rad(row.turn)
 		one.name = "Person_" + str(row.who)
+		if row.at[0] > plan.shed.front and row.at[1] > plan.shed.near: one.layers = 2
 		people.append(one)
 
 
@@ -730,8 +939,8 @@ func _people() -> void:
 func _words() -> void:
 	var s: Dictionary = plan.shed
 	var r: Dictionary = plan.rooms
-	_label("BUBUEY'S", Vector3(s.front - 0.06, 3.27, r.door.z), -PI / 2, 0.52, Color(0.96, 0.94, 0.88))
-	_label("coffee  ·  breakfast  ·  all day", Vector3(s.front - 0.06, 2.92, r.door.z), -PI / 2, 0.13, Color(0.96, 0.94, 0.88))
+	_label("BUBUEY'S", Vector3(s.front - 0.065, 3.68, r.door.z), -PI / 2, 0.46, Color(0.97, 0.95, 0.9))
+	_label("coffee  ·  breakfast  ·  all day", Vector3(s.front - 0.065, 3.34, r.door.z), -PI / 2, 0.12, Color(0.97, 0.95, 0.9))
 	var menu = JSON.parse_string(FileAccess.get_file_as_string(DATA.path_join("menu.json")))
 	if not menu is Dictionary: return
 	# The board behind the counter, in chalk.

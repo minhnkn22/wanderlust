@@ -48,6 +48,9 @@ func _ready() -> void:
 	camera.current = true
 	show_view(0, HOURS[0])
 	var args := OS.get_cmdline_user_args()
+	# Where the sun stands at noon over the equator's sky, in degrees: 23 at midsummer, -23 at midwinter, the story's -10.
+	if args.has("--declination"): clock.declination = float(args[args.find("--declination") + 1])
+	show_view(0, HOURS[0])
 	if args.has("--capture"): capture.call_deferred(args[args.find("--capture") + 1], args)
 
 
@@ -81,6 +84,8 @@ func capture(folder: String, args: PackedStringArray) -> void:
 		for hour: float in hours:
 			show_view(i, hour)
 			for k in 14:
+				# The eye opens in the shade: the place says how much of the day is round it.
+				rig.local_level = place.level(camera.global_position)
 				rig.update_light()
 				rig.update_sky()
 				await get_tree().process_frame

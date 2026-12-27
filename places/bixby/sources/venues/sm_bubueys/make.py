@@ -3,6 +3,7 @@
   rooms    the café's two rooms and all furniture, by Atum World's tools/interior, into game/data/story/sm_bubueys/room.* and yard.*
   scans    the six scanned surfaces, made smaller, into game/assets/story/sm_bubueys/scans
   plants   palm, small tree, bush and climber, grown from plants.json. LEAVES names the folder of scanned leaves
+  grime    joints, cracks, stains and streaks of our own making, as ground.jpg and wall.jpg
   mural    the line drawings on the hall's wall, our own, into mural.png
   place    place.json for story/places/sm_bubueys.gd, and story/places/sm_bubueys.tscn with Solids and Anchors in the town's frame
 
@@ -212,49 +213,60 @@ def rooms():
 # ---------- the drawings on the hall's wall ----------
 
 def mural():
-    """White line drawings, our own: a row of palms, a long wave, a boat. 64 px a metre, 22 by 4 m."""
+    """White line drawings of our own, as with a brush on a long handle: three palms, a long wave, somebody who swims, a sun.
+    Drawn at 192 px a metre and kept at 96, 22 by 4 m."""
+    import numpy as np
     from PIL import Image, ImageDraw
-    k, w, h = 192, 22.0, 4.0          # drawn at 192 px a metre, kept at 96
+    k, w, h = 192, 22.0, 4.0
     img = Image.new("RGBA", (int(w * k), int(h * k)), (255, 255, 255, 0))
     d = ImageDraw.Draw(img)
+    rng = np.random.default_rng(43)
 
-    def line(points, width=0.055):
-        d.line([(x * k, (h - y) * k) for x, y in points], fill=(250, 250, 246, 245), width=max(2, int(width * k)), joint="curve")
+    def line(points, width=0.032):
+        """A stroke by hand: it wanders a centimetre or two, and is drawn a second time where the brush went back."""
+        pts = np.array(points, dtype=float)
+        # More points, so that the wander is smooth.
+        t = np.linspace(0, len(pts) - 1, max(2, int(len(pts) * 4)))
+        pts = np.stack([np.interp(t, np.arange(len(pts)), pts[:, 0]), np.interp(t, np.arange(len(pts)), pts[:, 1])], 1)
+        drift = np.cumsum(rng.normal(0, 0.004, pts.shape), axis=0)
+        drift -= np.linspace(0, 1, len(pts))[:, None] * drift[-1]
+        pts += drift
+        d.line([(x * k, (h - y) * k) for x, y in pts], fill=(248, 248, 244, 240), width=max(2, int(width * k * rng.uniform(0.85, 1.15))), joint="curve")
 
     def palm(x, top, lean=0.0):
-        line([(x - 0.09, 0.15), (x - 0.06 + lean * 0.5, top * 0.5), (x - 0.03 + lean, top)])
-        line([(x + 0.09, 0.15), (x + 0.1 + lean * 0.5, top * 0.5), (x + 0.06 + lean, top)])
-        for a in (-150, -115, -70, -30, 15, 60):
+        line([(x - 0.07, 0.15), (x - 0.05 + lean * 0.5, top * 0.5), (x - 0.02 + lean, top)])
+        line([(x + 0.07, 0.15), (x + 0.08 + lean * 0.5, top * 0.5), (x + 0.05 + lean, top)])
+        for a in (-155, -118, -72, -28, 18, 62):
             r = math.radians(a)
-            out = [(x + lean + 0.75 * t * math.cos(r), top + 0.75 * t * math.sin(r) * 0.35 + 0.5 * math.sin(math.pi * t) * 0.6 - 0.35 * t * t) for t in [i / 10 for i in range(11)]]
+            out = [(x + lean + 0.8 * t * math.cos(r), top + 0.8 * t * math.sin(r) * 0.35 + 0.5 * math.sin(math.pi * t) * 0.6 - 0.38 * t * t) for t in [i / 10 for i in range(11)]]
             line(out)
             for t in (0.35, 0.55, 0.75, 0.95):
                 px, py = out[int(t * 10)]
-                line([(px, py), (px + 0.05 * math.cos(r), py - 0.2)], 0.03)
+                line([(px, py), (px + 0.05 * math.cos(r), py - 0.2)], 0.022)
 
     for x, top, lean in ((1.3, 2.3, 0.1), (2.5, 3.3, -0.05), (3.6, 2.7, 0.15)):
         palm(x, top, lean)
     line([(0.5, 0.15), (4.6, 0.15)])
-    # A long swell that curls three times.
-    wave = []
-    for i in range(0, 601):
-        x = 5.4 + i * 0.016
-        t = (x - 5.4) / 9.6
-        y = 1.25 + 0.28 * math.sin(t * math.pi * 6) * (0.4 + 0.6 * math.sin(t * math.pi))
-        wave.append((x, y))
-    line(wave)
-    for cx in (7.4, 10.6, 13.6):
-        curl = [(cx + 0.55 * math.cos(a) * (1 - a / 9), 1.75 + 0.5 * math.sin(a) * (1 - a / 9) + 0.25) for a in [i * 0.2 for i in range(0, 36)]]
-        line(curl)
-        line([(cx - 0.9, 1.2), (cx - 0.45, 1.95), (cx + 0.1, 2.5)], 0.04)
-    line([(5.4, 0.75), (15.0, 0.75)], 0.035)
-    # A boat with one sail.
-    bx = 18.2
-    line([(bx - 1.5, 1.35), (bx - 1.1, 0.85), (bx + 1.0, 0.85), (bx + 1.55, 1.4), (bx - 1.5, 1.35)])
-    line([(bx - 0.1, 1.38), (bx - 0.1, 3.5)])
-    line([(bx - 0.1, 3.5), (bx + 1.15, 1.6), (bx - 0.1, 1.6)])
-    line([(bx - 0.1, 3.3), (bx - 0.95, 1.6), (bx - 0.1, 1.6)])
-    line([(16.0, 0.6), (16.5, 0.72), (17.0, 0.6), (17.5, 0.72), (18.0, 0.6), (18.5, 0.72), (19.0, 0.6), (19.5, 0.72), (20.0, 0.6), (20.5, 0.72), (21.0, 0.6)], 0.035)
+    # A long swell that rises to one breaking wave.
+    line([(5.2 + i * 0.05, 1.1 + 0.12 * math.sin(i * 0.19) + 0.9 * math.exp(-((5.2 + i * 0.05 - 9.4) / 1.5) ** 2)) for i in range(0, 150)])
+    line([(9.4 + 0.75 * math.cos(a) * (1 - a / 8.5), 1.75 + 0.55 * math.sin(a) * (1 - a / 8.5)) for a in [i * 0.2 for i in range(2, 36)]])
+    line([(10.3, 1.5), (10.8, 1.75), (11.3, 1.4), (11.9, 1.62), (12.4, 1.3)], 0.026)
+    line([(5.2, 0.7), (12.6, 0.7)], 0.026)
+    # Somebody who swims: a head, an arm that reaches, the back, and the water that parts.
+    sx = 15.2
+    line([(sx + 0.16 * math.cos(a), 1.5 + 0.16 * math.sin(a)) for a in [i * 0.35 for i in range(0, 19)]])
+    line([(sx + 0.2, 1.42), (sx + 0.75, 1.72), (sx + 1.3, 1.55), (sx + 1.75, 1.2)])
+    line([(sx - 0.15, 1.38), (sx - 0.9, 1.42), (sx - 1.7, 1.3), (sx - 2.3, 1.36)])
+    line([(sx - 1.7, 1.3), (sx - 2.2, 1.12)], 0.026)
+    for row, y in enumerate((1.08, 0.82)):
+        line([(sx - 2.9 + i * 0.1 + row * 0.3, y + 0.06 * math.sin(i * 0.9 + row)) for i in range(0, 52 - row * 8)], 0.026)
+    # A sun with short rays.
+    cx, cy = 19.6, 2.9
+    line([(cx + 0.42 * math.cos(a), cy + 0.42 * math.sin(a)) for a in [i * 0.2 for i in range(0, 33)]])
+    for i in range(10):
+        a = i * math.tau / 10
+        line([(cx + 0.58 * math.cos(a), cy + 0.58 * math.sin(a)), (cx + 0.85 * math.cos(a), cy + 0.85 * math.sin(a))], 0.026)
+    line([(17.6, 0.7), (21.4, 0.7)], 0.026)
     DATA.mkdir(parents=True, exist_ok=True)
     img = img.resize((img.width // 2, img.height // 2), Image.LANCZOS)
     img.save(DATA / "mural.png")
@@ -268,7 +280,8 @@ def scans():
 
     The pins are in scans/polyhaven.json; the pictures come back with
     `python3 atum/tools/polyhaven.py restore sources/venues/sm_bubueys/scans` and stay out of Git there."""
-    from PIL import Image
+    from PIL import Image, ImageOps, ImageStat
+    WHITE = {"white_planks_clean": 200, "painted_plaster_wall": 205}       # their mean after it, of 255
     pins = json.loads((HERE / "scans/polyhaven.json").read_text())
     out = PLACE / "game/assets/story/sm_bubueys/scans"
     rows = {}
@@ -276,7 +289,14 @@ def scans():
         (out / name).mkdir(parents=True, exist_ok=True)
         for file in row["files"]:
             small = 1024 if file.endswith("_diff.jpg") else 512
-            Image.open(HERE / "scans" / name / file).convert("RGB").resize((small, small), Image.LANCZOS).save(out / name / file, quality=84 if small == 1024 else 80)
+            img = Image.open(HERE / "scans" / name / file).convert("RGB").resize((small, small), Image.LANCZOS)
+            if small == 1024 and name in WHITE:
+                # Paint that is white: the scan's own tone is cream or pink. Keep what it shows of boards, brush and dirt, a fifth of its colour.
+                grey = ImageOps.grayscale(img).convert("RGB")
+                img = Image.blend(grey, img, 0.2)
+                mean = sum(ImageStat.Stat(img).mean) / 3
+                img = img.point(lambda v: min(255, int(v * WHITE[name] / mean)))
+            img.save(out / name / file, quality=84 if small == 1024 else 80)
         rows[name] = dict(title=row["title"], by=row["by"], license=row["license"], page=row["page"], metres=row["metres"], files=sorted(row["files"]))
     (out / "polyhaven.json").write_text(json.dumps(rows, indent=1) + "\n")
     print("scans", sum(p.stat().st_size for p in out.rglob("*.jpg")) >> 10, "KB")
@@ -298,6 +318,140 @@ def plants():
         img = Image.open(out / name)
         img.resize((img.width // 2, img.height // 2), Image.LANCZOS).save(out / name, "WEBP", quality=88, exact=True)
     print("plants", sum(p.stat().st_size for p in out.iterdir()) >> 10, "KB")
+
+
+# ---------- wear ----------
+
+GROUND = [-8.0, -1.2, 48.0, 18.0]        # x, z, length and width in court metres that ground.jpg covers
+WALL = [16.0, 6.6]                       # metres along and up that wall.jpg covers before it comes again
+
+
+def _cloud(rng, w, h, cell, octaves=4):
+    """Soft noise 0 to 1: random points `cell` pixels apart, made smooth, and finer ones on top."""
+    import numpy as np
+    from PIL import Image
+    out = np.zeros((h, w))
+    gain = 1.0
+    for o in range(octaves):
+        c = max(2, int(cell / 2 ** o))
+        small = (rng.random((h // c + 2, w // c + 2)) * 255).astype("uint8")
+        out += gain * np.asarray(Image.fromarray(small).resize((w, h), Image.BICUBIC), dtype=float) / 255
+        gain *= 0.5
+    out -= out.min()
+    return out / out.max()
+
+
+def grime():
+    """Wear of our own making, two pictures that darken what they lie on: ground.jpg has the joints of poured concrete, cracks,
+    patches, stains and the dirt along the walls; wall.jpg has what runs down a wall, what splashes up its foot, and mended places."""
+    import numpy as np
+    from PIL import Image, ImageDraw, ImageFilter
+    rng = np.random.default_rng(1814)
+    DATA.mkdir(parents=True, exist_ok=True)
+
+    # The ground: 40 px a metre.
+    k = 40
+    w, h = int(GROUND[2] * k), int(GROUND[3] * k)
+    X = lambda x: (x - GROUND[0]) * k
+    Z = lambda z: (z - GROUND[1]) * k
+    tone = 0.9 + 0.1 * _cloud(rng, w, h, 300)
+    # Each pour has a tone of its own.
+    court = [plan["hall"]["wall"], S["near"]]
+    slabs = [(x, x + 3.05, court[0], court[1]) for x in np.arange(-6.9, 39.0, 3.05)]
+    slabs += [(x, x + 3.15, z, z + 3.3) for x in (-6.9, -3.75) for z in np.arange(S["near"], S["far"] + 1.5, 3.3)]
+    for x0, x1, z0, z1 in slabs:
+        tone[int(Z(z0)):int(Z(z1)), int(X(x0)):int(X(x1))] *= 0.93 + 0.09 * rng.random()
+    img = Image.fromarray((tone * 255).clip(0, 255).astype("uint8"))
+    d = ImageDraw.Draw(img)
+    # Mended places: squares of newer or older concrete.
+    for _ in range(9):
+        x, z = rng.uniform(-6, 36), rng.uniform(-0.9, 2.0)
+        a, b = rng.uniform(0.5, 1.6), rng.uniform(0.4, 1.1)
+        d.rectangle([X(x), Z(z), X(x + a), Z(z + b)], fill=int(rng.choice([205, 214, 246, 250])))
+    for _ in range(5):
+        x, z = rng.uniform(-6.5, -2.5), rng.uniform(3, 14)
+        d.rectangle([X(x), Z(z), X(x + rng.uniform(0.6, 1.5)), Z(z + rng.uniform(0.5, 1.2))], fill=int(rng.choice([208, 246])))
+    # Stains: where a bin stood, where something was spilt, under the tables.
+    stain = Image.new("L", (w, h), 0)
+    sd = ImageDraw.Draw(stain)
+    for _ in range(70):
+        x, z, r = rng.uniform(-7, 39), rng.uniform(-1.0, 2.3), rng.uniform(0.08, 0.5)
+        sd.ellipse([X(x - r), Z(z - r * rng.uniform(0.5, 1)), X(x + r), Z(z + r)], fill=int(rng.uniform(40, 120)))
+    for _ in range(50):
+        x, z, r = rng.uniform(-7, -0.8), rng.uniform(-1.0, 16.5), rng.uniform(0.08, 0.45)
+        sd.ellipse([X(x - r), Z(z - r), X(x + r), Z(z + r)], fill=int(rng.uniform(40, 110)))
+    for x in T["court"]:
+        sd.ellipse([X(x - 0.9), Z(T["court_z"] - 0.5), X(x + 0.9), Z(T["court_z"] + 0.6)], fill=45)
+    stain = stain.filter(ImageFilter.GaussianBlur(7))
+    stain = Image.fromarray((np.asarray(stain, dtype=float) * (0.4 + 0.6 * _cloud(rng, w, h, 30))).astype("uint8"))
+    img = Image.fromarray((np.asarray(img, dtype=float) * (1 - np.asarray(stain, dtype=float) / 255 * 0.45)).astype("uint8"))
+    d = ImageDraw.Draw(img)
+    # Joints between the pours, and the edge where the street's asphalt meets them.
+    for x0, x1, z0, z1 in slabs:
+        d.rectangle([X(x0), Z(z0), X(x1), Z(z1)], outline=88, width=2)
+    # Cracks: they wander, fork once, and most start at a joint or a corner.
+    def crack(x, z, way, long, fork=True):
+        points = [(X(x), Z(z))]
+        for _ in range(int(long / 0.12)):
+            way += rng.normal(0, 0.35)
+            x, z = x + 0.12 * math.cos(way), z + 0.12 * math.sin(way)
+            points.append((X(x), Z(z)))
+            if fork and rng.random() < 0.04:
+                crack(x, z, way + rng.choice([-0.9, 0.9]), long * 0.4, False)
+        d.line(points, fill=70, width=1)
+    for _ in range(26):
+        crack(rng.uniform(-6.5, 38), rng.choice([court[0] + 0.1, court[1] - 0.1, rng.uniform(-1, 2.3)]), rng.uniform(0, 6.28), rng.uniform(0.8, 4.0))
+    for _ in range(12):
+        crack(rng.uniform(-6.8, -0.8), rng.uniform(2.5, 16.5), rng.uniform(0, 6.28), rng.uniform(0.8, 3.5))
+    # Dirt gathers along the foot of both walls and in the corners.
+    a = np.asarray(img, dtype=float)
+    zz = (np.arange(h)[:, None] / k + GROUND[1])
+    xx = (np.arange(w)[None, :] / k + GROUND[0])
+    edge = np.minimum(np.abs(zz - court[0] - 0.12), np.abs(zz - court[1])) + 0 * xx
+    in_court = (xx > S["front"]) & (zz < court[1] + 0.05)
+    dirt = np.where(in_court, np.exp(-edge / 0.22), 0) + np.where((xx < S["front"]) & (zz > court[1]), np.exp(-np.abs(xx - S["front"]) / 0.25), 0)
+    a *= 1 - 0.38 * dirt * (0.45 + 0.55 * _cloud(rng, w, h, 50))
+    Image.fromarray(a.clip(0, 255).astype("uint8")).filter(ImageFilter.GaussianBlur(0.6)).convert("RGB").save(DATA / "ground.jpg", quality=86)
+
+    # A wall: 64 px a metre, 16 m long, and the same at both ends so that it can come again.
+    k = 64
+    w, h = int(WALL[0] * k), int(WALL[1] * k)
+    base = 0.93 + 0.07 * _cloud(rng, w, h, 200)
+    # What runs down: noise drawn out to streaks, stronger below what it runs from.
+    thin = (rng.random((6, w // 3)) * 255).astype("uint8")
+    streak = np.asarray(Image.fromarray(thin).resize((w, h), Image.BICUBIC), dtype=float) / 255
+    streak = np.clip((streak - 0.62) * 3.2, 0, 1) * (0.35 + 0.65 * _cloud(rng, w, h, 120))
+    up = 1 - np.arange(h)[:, None] / h                 # 0 at the top of the picture, which is 6.6 m up
+    metres = up * WALL[1]
+    base *= 1 - 0.3 * streak
+    # What splashes up from the ground and creeps into the foot.
+    foot = np.exp(-metres / 0.28) * (0.5 + 0.5 * _cloud(rng, w, h, 40)) + 0.5 * np.exp(-metres / 0.07)
+    base *= 1 - 0.42 * np.clip(foot, 0, 1)
+    img = Image.fromarray((base * 255).clip(0, 255).astype("uint8"))
+    d = ImageDraw.Draw(img)
+    # Mended places in paint of another day, a few hairline cracks, marks of things that hung there.
+    for _ in range(11):
+        x, y = rng.uniform(0.6, WALL[0] - 2.2), rng.uniform(0.2, 2.3)
+        a_, b_ = rng.uniform(0.3, 1.5), rng.uniform(0.25, 0.9)
+        patch = Image.new("L", (w, h), 0)
+        ImageDraw.Draw(patch).rounded_rectangle([x * k, h - (y + b_) * k, (x + a_) * k, h - y * k], radius=5, fill=255)
+        img = Image.composite(Image.new("L", (w, h), int(rng.choice([222, 232, 252]))), img, patch.filter(ImageFilter.GaussianBlur(2)).point(lambda v: int(v * 0.55)))
+    d = ImageDraw.Draw(img)
+    for _ in range(5):
+        x, y, way = rng.uniform(0.5, WALL[0] - 0.5), rng.uniform(0.0, 2.6), rng.uniform(1.2, 1.9)
+        points = [(x * k, h - y * k)]
+        for _ in range(int(rng.uniform(6, 22))):
+            way += rng.normal(0, 0.16)
+            x, y = x + 0.07 * math.cos(way), y + 0.07 * math.sin(way)
+            points.append((x * k, h - y * k))
+        d.line(points, fill=150, width=1)
+    a = np.asarray(img.filter(ImageFilter.GaussianBlur(0.5)), dtype=float)
+    # The same at both ends.
+    ramp = np.clip(np.arange(w)[None, :] / (0.6 * k), 0, 1)
+    a = a * ramp + np.roll(a, w // 2, axis=1) * (1 - ramp)
+    a[:, -1] = a[:, 0]
+    Image.fromarray(a.clip(0, 255).astype("uint8")).convert("RGB").save(DATA / "wall.jpg", quality=86)
+    print("grime", (DATA / "ground.jpg").stat().st_size >> 10, (DATA / "wall.jpg").stat().st_size >> 10, "KB")
 
 
 # ---------- what the story's code reads ----------
@@ -343,13 +497,13 @@ def place():
         dict(id="counter", about="At the counter", at=[2.2, 1.6, 10.6], look=[7.4, 1.45, 11.4]),
         dict(id="ref12", about="As photograph 12 of the café's gallery: over a table to the shed's wall", at=[13.6, 1.25, -0.75], look=[9.0, 1.4, 2.4], fov=52),
         dict(id="ref43", about="As photograph 43: along the hall's wall with its drawings", at=[10.6, 1.5, 1.9], look=[4.0, 1.3, -1.1], fov=58),
-        dict(id="ref22", about="As photograph 22: the front over the picket fence", at=[-11.5, 1.5, 8.6], look=[-0.6, 2.3, 8.2], fov=40),
+        dict(id="ref22", about="As photograph 22: the front over the picket fence", at=[-11.5, 1.5, 10.0], look=[-0.6, 2.3, 9.4], fov=40),
         dict(id="ref29", about="As photograph 29: the counter square on", at=[2.4, 1.55, 11.3], look=[7.4, 1.35, 11.3], fov=62),
     ]
     out = dict(
         about="Bubuey's for story/places/sm_bubueys.gd. Written by sources/venues/sm_bubueys/make.py from plan.json: change that.",
         yaw=YAW, origin=[OX, 0.0, OZ], plan=plan, anchors=anchors, bay_yaw=YAW + math.pi / 2,
-        views=[dict(v, at=v["at"], look=v["look"]) for v in views], plants=planted(), people=PEOPLE,
+        views=[dict(v, at=v["at"], look=v["look"]) for v in views], plants=planted(), people=PEOPLE, wear=dict(ground=GROUND, wall=WALL),
     )
     (DATA / "place.json").write_text(json.dumps(out, indent=1))
 
@@ -395,4 +549,4 @@ def place():
 
 if __name__ == "__main__":
     for step in sys.argv[1:] or ["rooms", "mural", "place"]:
-        {"rooms": rooms, "mural": mural, "scans": scans, "plants": plants, "place": place}[step]()
+        {"rooms": rooms, "mural": mural, "scans": scans, "plants": plants, "grime": grime, "place": place}[step]()

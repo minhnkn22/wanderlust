@@ -107,6 +107,24 @@ $GODOT --path game res://story/places/look.tscn -- --capture "$PWD/build/sm_bubu
 Street lies 5.7 m further north-east than the map has it, where the laser survey and the aerial photograph show its
 asphalt.
 
+## Light, season and wear
+
+- **The season decides the court.** The hall is 6.6 m high and the court 3.5 m wide, and it runs north-east to south-west. With
+  the sun 10 degrees south of the equator, as the story's clock has it (late October, or February), no sun reaches the court's
+  floor at any hour. The café's photographs show sun on the floor under the sails and short shadows: they were taken in the
+  summer half of the year, late in the morning or about noon. With the sun 20 degrees north (22 May or 23 July) it comes in at
+  the mouth from eight o'clock, reaches the shed's wall at nine or ten, and lies on the floor about noon. `look.tscn` takes
+  `--declination 20`. For a first morning that looks like the photographs the story's clock needs that, and nothing else.
+- **What the sun throws back.** `sm_bubueys.gd` asks where the sun is, finds the patches of ground and wall it reaches (boxes for
+  the hall, the shed, the canopies and the sails, which let three tenths through), and puts up to five lamps without shadows
+  before the largest patches, in their colour. At night the same five are the string lights. Nothing is baked, so it holds at
+  any hour and in both renderers. `level(eye)` gives the share of open daylight round a point, for `rig.local_level`: the
+  picture opens for who stands in the shade.
+- **Wear.** `make.py grime` draws `ground.jpg` (joints of the pours, cracks, mended squares, stains, dirt along the walls) and
+  `wall.jpg` (what runs down, what splashes up, mended paint), our own, and they lie over the scans by a second layout.
+- The corrugated scan has 61 ribs and is given as 2 m wide, which would be a rib every 33 mm. Sheet of this kind has one every
+  76 mm, so it is laid 2.33 times as large. The two white scans are whitened in `make.py scans`: they came cream and pink.
+
 ## What it costs
 
 Measured on 27 December 2026 with `look.tscn` on the Mac mini (M-series, 8 GB) at 1280 by 720, with the engine the story
