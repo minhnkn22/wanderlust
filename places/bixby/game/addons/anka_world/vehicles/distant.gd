@@ -12,6 +12,10 @@ extends Node3D
 const Look := preload("distant.gdshader")
 const Plate := preload("distant_plate.gdshader")
 enum {FINE, PLAIN, SHADE}
+## Where a corner's finish and colour are written: eight bytes in two pairs of texture coordinates, two bytes a number (a + b / 256).
+## They were a custom channel and the corner's colour, neither of which the Compatibility renderer hands to a shader of many instances:
+## every car was black there.
+const LOOKS := "uv"
 const LIT := {"on": 1, "slow": 2, "left": 4, "right": 8, "beam": 16}
 const KINDS := {"paint": 1, "glass": 2}
 # Finishes of kind "lamp", by the start of their names.
@@ -73,6 +77,11 @@ func _other(folder: String, how: int) -> Dictionary:
 	return models[key]
 
 
+# Two numbers of 0 to 255 in one.
+static func _two(a: float, b: float) -> float:
+	return float(clampi(roundi(a), 0, 255)) + clampi(roundi(b), 0, 255) / 256.0
+
+
 ## The same mesh with about `share` of its triangles, on the same corners.
 static func simplified(mesh: ArrayMesh, share := 0.1) -> ArrayMesh:
 	var arrays := mesh.surface_get_arrays(0)
@@ -86,7 +95,7 @@ static func simplified(mesh: ArrayMesh, share := 0.1) -> ArrayMesh:
 		if some.size() < best.size() and some.size() > want * 0.7: best = some
 	arrays[Mesh.ARRAY_INDEX] = best
 	var out := ArrayMesh.new()
-	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return out
 
 
@@ -117,8 +126,8 @@ static func whole(path: String, sheet: Dictionary) -> ArrayMesh:
 	var root := doc.generate_scene(state)
 	var at := PackedVector3Array()
 	var out := PackedVector3Array()
-	var shade := PackedColorArray()
-	var looks := PackedByteArray()
+	var looks := PackedVector2Array()
+	var kinds := PackedVector2Array()
 	var index := PackedInt32Array()
 	for part: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		var finish := String(part.name).get_slice("_", 1)
@@ -136,25 +145,24 @@ static func whole(path: String, sheet: Dictionary) -> ArrayMesh:
 		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var seen = arrays[Mesh.ARRAY_COLOR]
 		var own := Color(row.get("pigment", "#202020")) if row.get("pigment", "#202020") is String else Color(0.1, 0.1, 0.1)
-		var look := PackedByteArray([roundi(row.get("rough", 0.5) * 255), roundi(row.get("metal", 0.0) * 255), kind, roundi(row.get("flake", 0.0) * 255)])
+		var look := Vector2(_two(row.get("rough", 0.5) * 255.0, row.get("metal", 0.0) * 255.0), _two(kind, row.get("flake", 0.0) * 255.0))
 		var from := at.size()
 		at.append_array(points)
 		out.append_array(arrays[Mesh.ARRAY_NORMAL])
 		for i in points.size():
-			own.a = seen[i].r if seen else 1.0
-			shade.append(own)
-			looks.append_array(look)
+			looks.append(look)
+			kinds.append(Vector2(_two(own.r * 255.0, own.g * 255.0), _two(own.b * 255.0, (seen[i].r if seen else 1.0) * 255.0)))
 		for i in arrays[Mesh.ARRAY_INDEX]: index.append(from + i)
 	root.free()
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = at
 	arrays[Mesh.ARRAY_NORMAL] = out
-	arrays[Mesh.ARRAY_COLOR] = shade
-	arrays[Mesh.ARRAY_CUSTOM0] = looks
+	arrays[Mesh.ARRAY_TEX_UV] = looks
+	arrays[Mesh.ARRAY_TEX_UV2] = kinds
 	arrays[Mesh.ARRAY_INDEX] = index
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
 
 

@@ -1,4 +1,14 @@
 # Wanderlust development log
+## Bubuey's lived in, on a morning in May · 27 December 2026
+
+Branch feat/story. Fable's second pass on the café is in: twelve kinds of plant, three who sit and six who stand, the room in baked light, wear, neighbours, and dishes with [names of our own](places/bixby/sources/venues/sm_bubueys/names.json). The first
+morning moved from autumn to late May, since no sun reaches the café's court otherwise, and Dewey Street's light is baked anew for it. An eye opens in the shade there. The car's centre screen shows speed, gear and streets.
+
+The café's white paint had been darkened against a burning out that only desktop pictures of the simple renderer have; the page adds sun and sky before it tones them (`renderer.js` of Atum World). It has its colour again. **Judge light in Chrome**
+(`tools/story_browser_check.mjs --shots`, which now also takes the café's own views) or in Forward+. Engine: Atum World #93, merged after one review by Astra, and pinned.
+
+Checked: `tests/story.gd` 92, Chrome 23 of 23, 16.7 ms in the middle, 72 MB before one can play. Open: stepping out of the room for the first time stops the picture for 5 s (Neon has it), and the streets on the way are still boxes (Opus has them).
+
 ## From bed to breakfast without a cut · 27 December 2026
 
 Branch feat/story. The guest room and its bend of Dewey Street stand at their true place in [the real streets](places/bixby/sources/streets/sm/README.md), turned by the 32 degrees that the house has to the compass. One wakes, opens the

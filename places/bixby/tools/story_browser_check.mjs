@@ -234,7 +234,18 @@ if (mode === 'room') {
   // Use test helper hook only for walking orientation or steer with keys: face east (+X) and walk to counter
   await page.evaluate(() => window.storyDebug?.walkToAnchor('sm/bubueys', 'counter'))
   await sleep(300)
-  if (shotDir) await page.screenshot({ path: `${shotDir}/berkeley-counter.png` })
+  await shoot('berkeley-counter')
+  if (shotDir) {
+    for (const id of ['berkeley', 'bay', 'mouth', 'seat', 'counter', 'ref12', 'ref43', 'ref22', 'ref29', 'shelves']) {
+      await page.evaluate((id) => window.storyDebug.view('sm/bubueys', id), id)
+      await sleep(1200)
+      await shoot(`cafe-${id}`)
+    }
+    await page.evaluate(() => window.storyDebug.view())
+    await sleep(300)
+  }
+  const light = await page.evaluate(() => window.atumRenderer)
+  assert(light?.light > 10 && light.strange === 0, `Sun and sky are one light (${JSON.stringify(light)})`)
   const cashBefore = (await getState()).cashCents
   await page.keyboard.press('KeyE')
   await sleep(300)

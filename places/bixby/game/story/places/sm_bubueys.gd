@@ -23,10 +23,9 @@ const WARM := Color(1.0, 0.78, 0.5)
 ## Share of the sun that comes through canvas, and how strongly a patch of sun lights what is round it.
 const CLOTH := 0.3
 const BOUNCE := 0.85
-## The Compatibility renderer tones each lamp's light by itself and adds the results, so a lamp on a wall that the sun already lights
-## pushes it past white. There the lamps give this share of their light.
+## The Compatibility renderer tones every lamp after the first by itself and adds the results, so a lamp on a wall that the sun already lights
+## pushes it past white. There the lamps give this share of their light. (Sun and sky are one light in the page: tools/play/web/renderer.js.)
 var bounce_share := 1.0
-const TAME := 0.74
 
 var court := Node3D.new()
 var place := {}
@@ -88,7 +87,6 @@ func _ready() -> void:
 	inside.layers = 2
 	_shades()
 	_commit("Shades")
-	if plain: _tame(self, {})
 	_occluders()
 	_plants()
 	_people()
@@ -175,21 +173,6 @@ func _light(on: bool) -> void:
 # ---------- the sun's light where it lands, and what it throws back ----------
 
 ## What stands between a point and the sun, as boxes in court metres: [low, high, share that comes through].
-## Compatibility has no room above white: paint in the sun burns out to one flat sheet there. So the palest paint out of
-## doors is taken a little darker in that renderer, and the boards keep their joints.
-func _tame(node: Node, done: Dictionary) -> void:
-	var mesh := node as MeshInstance3D
-	if mesh and mesh.mesh and mesh.layers & 1:
-		for i in mesh.mesh.get_surface_count():
-			var m := mesh.get_active_material(i) as BaseMaterial3D
-			if m == null or done.has(m): continue
-			done[m] = true
-			var c := m.albedo_color
-			var pale := c.get_luminance()
-			if pale > 0.7: m.albedo_color = Color(c.r, c.g, c.b, c.a) * Color(TAME, TAME, TAME, 1.0)
-	for child in node.get_children(): _tame(child, done)
-
-
 func _occluders() -> void:
 	var h: Dictionary = plan.hall
 	var s: Dictionary = plan.shed

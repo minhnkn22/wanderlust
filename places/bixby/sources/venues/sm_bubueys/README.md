@@ -144,7 +144,8 @@ asphalt.
   the hall, the shed, the canopies and the sails, which let three tenths through), and puts up to five lamps without shadows
   before the largest patches, in their colour. At night the same five are the string lights. Nothing is baked, so it holds at
   any hour and in both renderers. Compatibility tones each lamp by itself and adds, so there the five give four tenths
-  as much, and the palest paint out of doors is taken a quarter darker, or boards in the sun burn out to one sheet.
+  as much. Paint keeps its real tone: desktop Compatibility burns out in the sun, the page does not (`renderer.js` of Atum World adds sun and
+  sky before it tones them), so judge light in Chrome with `tools/story_browser_check.mjs --shots`, or in Forward+.
   Cloth glows a little on its underside with the day on its back. `level(eye)` gives the share of open daylight round a point, for `rig.local_level`: the
   picture opens for who stands in the shade.
 - **The room is baked** (`tools/roomlight` through `tools/interior`, 7.4 million texels in 81 s): day through windows,
@@ -192,7 +193,7 @@ pictures of the same place are `lab/court/alley-after.png` and `terrace-after.pn
   where the real one is warm, dented and stained at the foot. The ground has joints and stains, but pale ones.
 - Shade is still cooler than in the photographs, in Compatibility more so, and its sky is a deep blue.
 - In Compatibility the sun's shadow is coarse: at nine o'clock ragged patches of sun lie on the shed's wall under the
-  sails. The palest paint is taken darker there so that it does not burn out, so the front in shade reads grey.
+  sails. (In the pictures of `views/compat.jpg`, which are from the desktop, pale paint also burns out.)
 - Inside: the room is dimmer and browner than the real one, whose walls are white in daylight. The tiles are a deeper
   teal. The baked shadow on the floor has a stepped edge. The skylight is a bright panel, at night too, and no hole. The
   counter's corner is there, the kitchen behind it is not. Plants inside are lit like those out of doors.

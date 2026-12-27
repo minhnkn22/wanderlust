@@ -14,20 +14,20 @@
   "hours": [420, 960],
   "welcome": "Morning! Grab a table or take breakfast to go.",
   "action_label": "Order here",
-  "default_order": ["chagaccino", "brekkie"],
+  "default_order": ["mushroom_mocha", "small_fry"],
   "default_tip": 15,
   "menu": [
     {
-      "id": "chagaccino",
-      "name": "Chagaccino",
+      "id": "mushroom_mocha",
+      "name": "Mushroom Mocha",
       "section": "Coffee",
       "item": "coffee",
       "price": 750,
-      "detail": "Chaga mushroom latte."
+      "detail": "Mushroom, chocolate and steamed milk."
     },
     {
-      "id": "brekkie",
-      "name": "Little Gordo Sandwich",
+      "id": "small_fry",
+      "name": "Small Fry Sandwich",
       "section": "Breakfast",
       "item": "meal",
       "price": 1000,

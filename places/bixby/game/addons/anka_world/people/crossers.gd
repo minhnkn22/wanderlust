@@ -75,6 +75,9 @@ func prepare(gently := false) -> void:
 		var body := _body(who)
 		if body: _spare.append(body)
 	for id in _places:
+		if gently:
+			await get_tree().process_frame
+			if not is_inside_tree(): return
 		for side in 2: for lane in LANES: for coming in [true, false]: _open(_places[id], side, lane, coming)
 
 

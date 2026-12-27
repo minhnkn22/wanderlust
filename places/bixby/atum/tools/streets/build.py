@@ -118,11 +118,12 @@ def build(folder, out, more=None, changes=None):
         with np.load(folder / rules["above"]) as got: laser = {k: got[k] for k in ("height", "at", "step")}
     houses = buildings(town, rules, laser)
     # Where a place brings its own ground and houses, nothing is drawn. Cars know the way through all the same.
-    own = town.own
+    own, tree_area = town.own, town.box
     if town.changes.get("holes"):
         hole = join([Polygon([town.plane.metres(*p) for p in ring]) for ring in town.changes["holes"]])
         houses = [h for h in houses if h["shape"].intersection(hole).area < h["shape"].area / 2]
         town.own = less(own, hole)
+        tree_area = less(tree_area, hole)
     ground = compose(town, made, houses, rules)
     ground["whole"], town.own = town.own, own
     rows = network(town, made, rules, ground["solid"])
@@ -198,7 +199,7 @@ def build(folder, out, more=None, changes=None):
     write(out / "network.json", dict(version=VERSION, side=rules["side"], lanes=rows))
     write(out / "buildings.json", [dict(id=h["id"], name=h["name"], use=h["use"], height=h["height"], known=h["known"], foot=round(h["foot"], 2), top=round(h["top"], 2),
                                         middle=[round(h["shape"].centroid.x, 2), round(h["shape"].centroid.y, 2)], fronts=h["fronts"]) for h in houses])
-    trees = [np.round(town.at[k[5:]], 2).tolist() for k, t in town.tags.items() if k.startswith("node/") and t.get("natural") == "tree" and town.box.contains_properly(box(*town.at[k[5:]], *town.at[k[5:]]))]
+    trees = [np.round(town.at[k[5:]], 2).tolist() for k, t in town.tags.items() if k.startswith("node/") and t.get("natural") == "tree" and tree_area.contains(Point(town.at[k[5:]]))]
     drive = [r for r in rows if "junction" not in r]
     report = dict(
         streets=len({r["road"] for r in drive}), lanes=len(drive), turns=len(rows) - len(drive), buildings=len(houses),

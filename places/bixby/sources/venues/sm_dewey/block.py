@@ -27,7 +27,7 @@ from tools.kerbside.mesh import Mesh, unit, write  # noqa: E402
 
 HALF, CELL = 75.0, 0.25
 LIP = 0.14
-HOURS, LATITUDE, DECLINATION = (8.1, 12.5, 16.8), 34.01, -10.0
+HOURS, LATITUDE, DECLINATION = (8.1, 12.5, 16.8), 34.01, 20.0
 LANDPIX, SHADEPIX = 2048, 1536
 
 
