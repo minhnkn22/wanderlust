@@ -1,5 +1,5 @@
 {
- "about": "The two buildings beside the court are taken out of the town, because the place draws them itself from the laser survey (plan.json). Berkeley Street south of Nebraska Avenue: the map's line runs 5.7 m too far south-west, through the café's front yard. On the NOAA photograph of 28 January 2025 (7 cm) its asphalt lies between the yard's fence and the hedge opposite, 12.6 m, of which 9 m are driven on and the rest is parked on. The three nodes go 5.7 m north-east, along Nebraska Avenue. The 9.4 m building keeps the county's height. Bubuey's brings its own yard, court and asphalt, which lie as low as the street. The bend of Dewey Street, 150 m square, brings its own ground, streets and houses.",
+ "about": "The two buildings beside the court are taken out of the town, because the place draws them itself from the laser survey (plan.json). Berkeley Street south of Nebraska Avenue: the map's line runs 5.7 m too far south-west, through the café's front yard. On the NOAA photograph of 28 January 2025 (7 cm) its asphalt lies between the yard's fence and the hedge opposite, 12.6 m, of which 9 m are driven on and the rest is parked on. The three nodes go 5.7 m north-east, along Nebraska Avenue. The 9.4 m building keeps the county's height. Bubuey's brings its own yard, court and asphalt, which lie as low as the street. The bend of Dewey Street, 150 m square, brings its own ground, streets and houses. The carriageways of the I-10 end 14 m before the abutments of its bridge over Stewart Street, whose deck is built apart (street.py): their asphalt would hang down the banks below it.",
  "remove": [
   "way/425580178",
   "way/425580465"
@@ -170,6 +170,22 @@
   "node/8707842951": [
    -118.45599897,
    34.0102747
+  ],
+  "node/338444596": [
+   -118.4631655,
+   34.02606329
+  ],
+  "node/338444789": [
+   -118.46333509,
+   34.02620035
+  ],
+  "node/338444624": [
+   -118.46238576,
+   34.02626766
+  ],
+  "node/338444675": [
+   -118.46255014,
+   34.02640594
   ]
  },
  "flush": [

@@ -6,9 +6,10 @@ built from this folder. Zero is 34.0207775 N, 118.461037 W, x to the east, z to 
 | File | What it is |
 | --- | --- |
 | `map.osm`, `map.json` | OpenStreetMap of 27 December 2026, cut to 160 m of streets and 80 m of houses beside the way there and the way back (`tools/streets/ways.py`, `strip.py`). The route is in `map.json` |
-| `changes.json` | The names of the traces, streets moved and widths measured where they meet the square round the guest room, Berkeley Street moved to where the photograph has it, the two buildings that Bubuey's draws itself taken out, and its yard flush with the street |
+| `changes.json` | The names of the traces, streets moved and widths measured where they meet the square round the guest room, Berkeley Street moved to where the photograph has it, the two buildings that Bubuey's draws itself taken out, its yard flush with the street, and the four carriageways of the I-10 ended 14 m before the bridge over Stewart Street |
 | `dewey.npz` | The bend of Dewey Street from its laser survey, 1 m, for the ground of the town round it. The square itself is a hole in the town: `sm_dewey_block.gd` draws it |
 | `laser.py`, `laser.tif` | Bare ground every 2 m within 60 m of the way, from the points that the laser survey of 2023 calls ground. A quarter of it lies under houses, cars and trees and is closed from the rim |
+| `under.py` | Mends `laser.tif` below the bridge of the I-10, after `laser.py`: closed from the rim, Stewart Street wore a hump of 1.7 to 2.8 m there, for half of the rim was the freeway's. It is closed along the street alone. Twice does no harm |
 | `ground.json`, `heights.npz` | Heights every 8 m: `laser.tif`, and beyond it the USGS seamless model at 10 m. The five traced streets are bedded in level across, since a grid of 8 m carries the banks beside them into their asphalt. Level under Bubuey's. Within 30 m of the way nine tenths of it lie within 0.3 m of the laser's points |
 | `trace.py`, `traced.json` | 23rd Street, Ocean Park Boulevard, 28th Street, Stewart Street and Nebraska Avenue as read off two aerial photographs: kerbs, islands, verges, every painted line, arrow, word and crossing, in metres along a line. The numbers are in `trace.py`, whose head says how fine they are |
 | `rules.json` | They drive on the right, all ground of a section is one sheet, and the plain boxes of the houses are left out |
@@ -18,6 +19,8 @@ built from this folder. Zero is 34.0207775 N, 118.461037 W, x to the east, z to 
 | `high.npz` | How high plants stand, every metre, from the laser of 2023, without wires, poles and roofs |
 | `edges.json` | 117 garden walls and 333 hedges or shrubs within 7 to 20 m of the way, from the same points (`tools/houses/bounds.py`) |
 | `trees.json`, `plants.json` | What `tools/landscape/growth.py` is told, and the fifteen kinds that `tools/planting/grow.py` grows, each street tree slender and broad |
+| `street.py`, `street.json` | What stands beside the way: poles and wires, lamps, signs, bus stops, the masts of the signals, cars at the kerb, the bridge. The plan of `tools/kerbside/street.py`, and `sm_street/block.json` for the game |
+| `kerb.py` | How far a place is inside the drawn asphalt, and where somebody steps back to who stands in it |
 | `styles.py`, `houses_styles.json` | The kinds of houses, their windows, doors, garages and paint: inferred or invented, none of them looked at one by one |
 
 ```sh
@@ -28,9 +31,16 @@ python3 -m tools.streets.coloured ../game/data/story/sm PHOTOS --pixels 128 --kn
 python3 -m tools.streets.cracks ../game/data/story/sm_streets/cracks.png
 python3 -m tools.houses.scattered ../sources/streets/sm/houses.json ../build/sm/houses        # one minute. index.json, styles.json and the three .bin of it go to game/data/story/sm_houses
 cd ../sources/streets/sm                                                                      # trees, hedges, shrubs. ATUM: the engine. WORK: see the head of plants.py
-for step in city high hedges grow place; do python3 plants.py ATUM WORK $step; done           # 10, 25, 15, 35 s and one
+for step in city high hedges grow lanes place; do python3 plants.py ATUM WORK $step; done           # 10, 25, 15, 35 s and one
 (cd ATUM; python3 -m tools.planting.grow .../sources/streets/sm/plants.json LEAVES .../game/data/story/sm_plants)                           # 45 s
 $GODOT --headless --path ATUM --script res://addons/anka_world/pictures_pack.gd -- .../game/data/story/sm_plants                             # S3TC: a quarter of the memory
+```
+
+```sh
+python3 under.py                                                                              # see its head. Then ground.py, build and coloured as above
+python3 plants.py ATUM WORK lanes && python3 plants.py ATUM WORK place                       # after each build of the town: where its asphalt is
+python3 street.py ATUM WORK                                                                   # one minute. WORK/laser and WORK/pw/lanes.npz
+(cd ATUM; python3 -m tools.kerbside.street .../sources/streets/sm/street.json .../game/data/story/sm .../game/data/story/sm_street)
 ```
 
 `laser.py` and `scattered.py` want the laser's points as `build/sm/houses.npz` (100 MB, not kept in Git) and the photograph as `build/sm/aerial.png`. Without the first, `scattered.py` fetches them itself from the survey's public archive.
@@ -45,9 +55,23 @@ photograph has at its place. Thirteen kinds of tree stand for the city's 71: a B
 
 **Asphalt and lines.** The tint is that of NOAA's photograph beside white paint, a little bluer than grey. How light it is, 0.12 (0.113, 0.122, 0.125), stays an assumption: against the paint the photograph has 0.36, which with paint of 0.7 would be lighter than any asphalt, so its curve is not true to light. The streets and the guest room's square now have the same, and shine alike in the sun: the square's own light had made rough asphalt mirror four times too much. Dewey Street has its double yellow line on both sides of the seam, and 23rd Street a yellow line at either side of its islands.
 
-**Measured:** where streets and houses are (the map), the height of 1,027 of 1,053 houses (the map, which has them from Los Angeles County), the ground, the five traced streets, and the width of Berkeley Street and of the streets that touch the guest room's square. **Guessed:** the widths of all other side streets, by their kind; how light asphalt (0.12) and concrete (0.33) are in daylight. **Invented:** where a crack, a sealed seam or a patch lies. **Left out:** lowered kerbs before driveways. **Not there yet:**
-poles and wires, lamps, signals, parked cars, traffic. The I-10 freeway crosses Stewart Street on a bridge (10/LA/53-1600,
-`way/30607283` and `30607326`), which the street tools leave out: today both carriageways end in the air at either side of the street. That bridge is the next thing to build here.
+**Measured:** where streets and houses are (the map), the height of 1,027 of 1,053 houses (the map, which has them from Los Angeles County), the ground, the five traced streets, and the width of Berkeley Street and of the streets that touch the guest room's square. **Guessed:** the widths of all other side streets, by their kind; how light asphalt (0.12) and concrete (0.33) are in daylight. **Invented:** where a crack, a sealed seam or a patch lies. **Left out:** lowered kerbs before driveways. **Not there yet:** traffic, the gates of the
+railway crossing, lowered kerbs, and whatever lamps stand hidden under the crowns of trees.
+
+**What stands beside the way.** All out of the laser's points of 2023 unless said otherwise.
+
+| | Measured | Inferred | Invented |
+| --- | --- | --- | --- |
+| 99 wooden poles | place, height, direction, height and breadth of each cross-arm, within 85 m of the way; the row along Nebraska Avenue fitted by hand | | the thickness, the insulators |
+| 74 spans of wire | | that a wire hangs between two poles whose arms look at each other within 95 m | how many, and how deep they hang |
+| 15 street lamps | place, height, arm. Three of them fitted by hand. What the laser showed and the photograph did not, branches and arms of signals, was dropped | | the lamp's form |
+| 22 masts of signals at seven places, one of them the railway crossing | the foot, direction and length of each mast, and its street lamp | how many heads an arm has; which direction goes with which | the seconds, by the engine's `signal_cycle.gd` from speed and width |
+| 16 stop signs, 9 bus stops | the map has them, with bench, bin and shelter; round blue roofs at three stops are in the photograph | the place at the kerb | the sign of a bus stop is blank |
+| 212 parked cars | which places at the kerb had a car on them that day, and whether a high or a low one | | which model and which colour. No plates, no names |
+| the bridge of the I-10 | height, outline, skew, the wall and the barrier in the laser; three spans, the longest 21 m, 41.8 by 42.9 m, 4.64 m clear, concrete tee beams, 1965: National Bridge Inventory, structure 53 1600 (public domain) | where between the abutments the two rows of columns stand | how many columns and beams, the paved banks |
+
+Laser and drawn kerbs disagree by a metre here and there. 51 poles, lamps and masts and 125 trunks stood on drawn asphalt; they stepped back behind the kerb, by 3.3 m at the most. Everything here is hard, as are the 117 garden walls and the hedges: 17,500 walls of the ground, of which a car asks only those
+within a few metres. A trunk is a thirty-fourth as thick as its tree is high, which nobody measured. `tests/streets_solid.gd` lets the car drive itself there and back among all of it, and then into a car, a signal and a trunk.
 
 `game/story/places/sm_streets.gd` draws the ground with the engine's `streets/sheet.gd`. It is an entry in `extras` of the scene `sm` in `game/data/journey.json`, so the story's own script needs no line for it. `tests/streets_views.gd` takes pictures every 250 m from the
 driver's seat and from above.
