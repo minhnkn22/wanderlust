@@ -9,6 +9,11 @@ extends Node3D
 ##   hedges.plant("fig", line, wide, high, tone)    # Vector3 along its middle on the ground, metres each, and a colour in even light or Color.TRANSPARENT for its own
 ##   hedges.update(camera.position)                 # every frame
 ##
+## A town has more of them than anybody sees at once. Those are only noted, and stand as long as the eye is near:
+##
+##   hedges.note("fig", line, wide, high, tone)     # as plant()
+##   hedges.follow(camera.position)                 # every frame instead of update(). One hedge a frame at most is made. fill(eye) makes all that is near at once
+##
 ## It touches the ground at the points of the line. Whoever walks into it asks somebody else: it has no body for physics.
 
 const Grove := preload("grove.gd")
@@ -21,6 +26,7 @@ const DEFAULTS := {
 }
 const DEEP := 0.86           # the dark body near by, as a share of the whole
 const FACE := Rect2(0.004, 0.004, 0.992, 0.492)      # where the page of a hedge has leaf over leaf, a metre by half a metre
+const LEAVE := 1.25          # a noted hedge goes when the eye is so many times `far` away
 const FOOT := 0.3            # metres that it goes on below the ground, for slopes
 
 var profile := {}
@@ -32,6 +38,13 @@ var _panes := 0
 var _twigs := 0
 var _hedges := 0
 var _metres := 0.0
+# What note() was told: {"row": [kind, line, wide, high, tone], "box": Rect2 on the ground, "nodes": [], "looks": []}
+var _noted: Array[Dictionary] = []
+var _standing := {}
+var _looked := Vector3.INF
+var _queue := PackedInt32Array()
+# The part of the picture that the kind at hand has.
+var _page := Rect2(0, 0, 1, 1)
 
 
 func open(folder: String, more := {}) -> bool:
@@ -49,6 +62,10 @@ func open(folder: String, more := {}) -> bool:
 func clear() -> void:
 	for child in get_children(): child.free()
 	_materials = []
+	_noted = []
+	_standing = {}
+	_looked = Vector3.INF
+	_queue = PackedInt32Array()
 	_panes = 0
 	_twigs = 0
 	_hedges = 0
@@ -56,11 +73,102 @@ func clear() -> void:
 
 
 func update(eye: Vector3) -> void:
-	for mat in _materials: mat.set_shader_parameter("eye", eye)
+	var seen := Grove.in_world(self, eye)
+	for mat in _materials: mat.set_shader_parameter("eye", seen)
+
+
+## Told now and grown when the eye comes near. Says whether plant() would take it.
+func note(kind: String, line: PackedVector3Array, wide: PackedFloat32Array, high: PackedFloat32Array, tone := Color.TRANSPARENT) -> bool:
+	if not book.get("plants", {}).has(kind) or book.plants[kind].form != "hedge" or line.size() < 2 or wide.size() != line.size() or high.size() != line.size():
+		push_error("No hedge " + kind)
+		return false
+	var box := Rect2(line[0].x, line[0].z, 0, 0)
+	for p in line: box = box.expand(Vector2(p.x, p.z))
+	_noted.append({"row": [kind, line, wide, high, tone], "box": box, "nodes": [], "looks": []})
+	_looked = Vector3.INF
+	return true
+
+
+## Every frame, for those that were noted. Returns whether one was made.
+func follow(eye: Vector3) -> bool:
+	update(eye)
+	if eye.distance_to(_looked) > 4.0:
+		_looked = eye
+		var wanted := []
+		for i in _noted.size():
+			var away := _away(_noted[i].box, eye)
+			if _standing.has(i):
+				if away > profile.far * LEAVE: _fell(i)
+			elif away < profile.far: wanted.append([away, i])
+		wanted.sort_custom(func(a, b): return a[0] > b[0])
+		_queue = PackedInt32Array(wanted.map(func(w): return w[1]))
+	if _queue.is_empty(): return false
+	var next := _queue[-1]
+	_queue.resize(_queue.size() - 1)
+	var one: Dictionary = _noted[next]
+	var children := get_child_count()
+	var looks := _materials.size()
+	plant.callv(one.row)
+	one.nodes = get_children().slice(children)
+	one.looks = _materials.slice(looks)
+	for mat: ShaderMaterial in one.looks:
+		mat.set_shader_parameter("eye", Grove.in_world(self, eye))
+		mat.set_shader_parameter("daylight", _day)
+	_standing[next] = true
+	return true
+
+
+## All that is near, at once: for a first picture, behind a curtain.
+func fill(eye: Vector3) -> void:
+	_looked = Vector3.INF
+	while follow(eye): pass
+
+
+## As for grove.gd: the shaders are made behind a curtain and not when the first hedge comes near.
+func rehearse(at: Vector3) -> void:
+	if _noted.is_empty() or not is_inside_tree(): return
+	var children := get_child_count()
+	var looks := _materials.size()
+	var had := [_hedges, _metres, _panes, _twigs]
+	plant(_noted[0].row[0], PackedVector3Array([at, at + Vector3(1, 0, 0)]), PackedFloat32Array([0.5, 0.5]), PackedFloat32Array([0.5, 0.5]))
+	_hedges = had[0]
+	_metres = had[1]
+	_panes = had[2]
+	_twigs = had[3]
+	var stood := get_children().slice(children)
+	var worn := _materials.slice(looks)
+	for node: MeshInstance3D in stood:
+		node.custom_aabb = AABB(-Vector3.ONE * 5e4, Vector3.ONE * 1e5)
+		node.scale = Vector3.ONE * 1e-4
+	for i in 3:
+		if is_inside_tree(): await get_tree().process_frame
+	# Cleared in the meantime, it has gone with the others.
+	if stood.is_empty() or not is_instance_valid(stood[0]): return
+	for node: Node in stood: node.queue_free()
+	for mat in worn: _materials.erase(mat)
+
+
+func _away(box: Rect2, eye: Vector3) -> float:
+	var at := Vector2(eye.x, eye.z)
+	return at.distance_to(at.clamp(box.position, box.end))
+
+
+func _fell(i: int) -> void:
+	var one: Dictionary = _noted[i]
+	for node: Node in one.nodes: node.free()
+	for mat in one.looks: _materials.erase(mat)
+	one.nodes = []
+	one.looks = []
+	_standing.erase(i)
+	_hedges -= 1
+
+
+var _day := Vector3.ZERO
 
 
 ## As for grove.gd: some of the light on level ground comes through the leaves.
 func light(day: Vector3) -> void:
+	_day = day
 	for mat in _materials: mat.set_shader_parameter("daylight", day)
 
 
@@ -82,6 +190,8 @@ func plant(kind: String, line: PackedVector3Array, wide: PackedFloat32Array, hig
 	var many: int = rings.at.size()
 	var leaf := Grove.picture(_folder.path_join(row.leaf))
 	if not leaf: return false
+	_page = Rect2(row.cell[0], row.cell[1], row.cell[2], row.cell[2]) if row.has("cell") else Rect2(0, 0, 1, 1)
+	if row.has("mean"): _means[kind] = Vector3(row.mean[0], row.mean[1], row.mean[2]).max(Vector3.ONE * 0.004)
 	var tint := _tint(kind, leaf, tone)
 	var near := _material(leaf, tint, 0.0, profile.near)
 	var full := _material(leaf, tint, profile.near, 1e7)
@@ -136,6 +246,7 @@ func _tint(kind: String, leaf: ImageTexture, tone: Color) -> Vector3:
 	if not _means.has(kind):
 		var image := leaf.get_image()
 		image.clear_mipmaps()
+		if image.is_compressed(): image.decompress()
 		var sum := Vector3.ZERO
 		var n := 0.0
 		for x in range(4, image.get_width() - 4, 23):
@@ -210,7 +321,7 @@ func _body(rings: Dictionary, a: int, b: int, share: float, middle: Vector3) -> 
 		var one := _skin(rings, i, t, share)
 		at.append(one[0] - middle)
 		facing.append((n if n else one[1] + Vector3(0, 0.2, 0)).normalized())
-		uv.append(FACE.position + FACE.size * Vector2(u, v))
+		uv.append(_page.position + _page.size * (FACE.position + FACE.size * Vector2(u, v)))
 		var up: float = clampf((one[0].y - rings.at[i].y) / rings.high[i], 0.0, 1.0)
 		told.append(Color(0.0, 0.5, (0.42 + 0.5 * up) * (0.72 if share < 0.9 else 1.0), 0.0))
 	for i in range(a, b):
@@ -266,7 +377,7 @@ func _leaves(rings: Dictionary, a: int, b: int, size: float, middle: Vector3, di
 		for c in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]:
 			at.append(foot + side * (c.x - 0.5) * real + way * c.y * real)
 			facing.append((n + 0.35 * spin + Vector3(0, 0.25, 0)).normalized())
-			uv.append(Vector2(half + 0.004 + 0.492 * c.x, 0.996 - 0.492 * c.y))
+			uv.append(_page.position + _page.size * Vector2(half + 0.004 + 0.492 * c.x, 0.996 - 0.492 * c.y))
 			told.append(Color(0.0, phase, open * lerpf(0.7, 1.0, c.y), 0.25 * c.y))
 		each.append_array([first, first + 1, first + 2, first, first + 2, first + 3])
 		_twigs += 1

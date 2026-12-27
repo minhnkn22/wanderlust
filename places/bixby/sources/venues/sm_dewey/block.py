@@ -511,7 +511,8 @@ def pictures(out, land, survey, photo, outlines, plants, rays, draft):
     gx, gz = np.meshgrid((np.arange(n) + 0.5) * pix - HALF, (np.arange(n) + 0.5) * pix - HALF)
     # Asphalt: laid anew west of the junction, older and paler in it. Lanes are polished by tyres and darker in their middle.
     old = 1 / (1 + np.exp(-(gx - 8.0 + 0.12 * noise(3, 5)) * 14)) * (gz > -34 + 0 * gx)
-    tar = np.array([0.098, 0.100, 0.103])[None, None] * (1 - old[..., None]) + np.array([0.170, 0.166, 0.156])[None, None] * old[..., None]
+    # Its grey is that of the streets around (sources/streets/sm/README.md): 0.12 of all light, a little cool, by the white paint beside it on the aerial photograph.
+    tar = np.array([0.104, 0.112, 0.115])[None, None] * (1 - old[..., None]) + np.array([0.136, 0.147, 0.150])[None, None] * old[..., None]
     far_s = cv2.resize(nd.distance_transform_edt(land.road).astype("f4") * CELL, (n, n))
     tracks = 0.05 * np.cos((far_s - 3.9) / 1.75 * 2 * np.pi) * np.clip((far_s - 2.4) / 0.6, 0, 1)
     tar = tar * (1 + tracks + 0.05 * noise(9, 3) + 0.035 * noise(1.2, 4))[..., None]

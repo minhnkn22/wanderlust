@@ -57,6 +57,8 @@ python3 -m tools.houses.scattered houses.json OUT                     # points, 
    next run forgets them. Then town, plants and houses agree. Build the streets again.
 2. **Read what it says.** Of 358 houses beside 32 km of Highway 1 a survey saw 269 and two were measured by hand, off by 0.3 to 0.5 m in the middle. The others are under trees and get the stock house `unseen`.
 3. **`given`** for the few that people know by sight and the points show well, but no rule makes right: a tower, a lantern on it. Measure them by hand in the points, not in a photograph.
+   **`between`** names what `bounds.py` found along streets that climb. The walls then stand each on its own ground and are drawn with the houses; the hedges come along in `houses.json` for `planting/hedges.gd`. What is not two and a half times as long as it is
+   broad is no hedge but a shrub: in Santa Monica 245 of 321 were.
 4. **`choose` by `id`** where a group of houses has a look of its own: a station of white boards, a camp of concrete block.
 
 An outline that is a circle, or several side by side, becomes as many towers with a flat roof or a cone (`rounds()` in `scattered.py`): tanks for water, and houses made of such tanks. The styles need a kind with `"body": "cone"`,

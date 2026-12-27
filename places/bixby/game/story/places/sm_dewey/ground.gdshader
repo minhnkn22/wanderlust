@@ -34,6 +34,7 @@ void fragment() {
 	ALBEDO = as_asked(c*mix(mix(vec3(1.03, 1.02, .82), vec3(1., 1.01, .94), open), vec3(1.), sunlit));
 	ROUGHNESS = mix(.98, .82, road);
 	SPECULAR = mix(.2, .45, road)*mix(.35, 1., open);
+	mirrors = SPECULAR*.08;
 	AO = open;
 	AO_LIGHT_AFFECT = 0.;
 }

@@ -136,7 +136,7 @@ def tree(sheet, seed):
             else:
                 turn = dice.uniform(0, 2 * np.pi)
                 way = ahead + 0.9 * (level * np.cos(turn) + np.cross(ahead, level) * np.sin(turn)) + [0, 0.1, 0]
-                face = dice.normal(0, 1, 3) + [0, 0.8, 0]
+                face = dice.normal(0, 1, 3) + [0, sheet.get("lie", 0.8), 0]
             spots.append((at, way, face, small))
 
     if tiers:
@@ -546,13 +546,33 @@ def bark(sheet, folder, path):
     path.write_bytes(data.tobytes())
 
 
-def one(name, sheet, folder, out):
-    """The files of one kind, its row of the book, and its pictures from afar."""
+def mean(page):
+    """The colour of what is there, linear."""
+    rgb = page[page[..., 3] > 0.5][:, :3]
+    rgb = np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4)
+    return np.round(rgb.mean(0) if len(rgb) else np.full(3, 0.05), 4).tolist()
+
+
+def smaller(page, size):
+    """The same picture at so many pixels, its colour carried past the edge again."""
+    a = cv2.resize(page[:, :, 3], (size, size), interpolation=cv2.INTER_AREA)
+    rgb = cv2.resize(page[:, :, :3] * page[:, :, 3:], (size, size), interpolation=cv2.INTER_AREA) / np.maximum(a, 1e-3)[:, :, None]
+    return draw.spread(np.dstack([np.clip(rgb, 0, 1), a]).astype(np.float32))
+
+
+def one(name, sheet, folder, out, cell=None):
+    """The files of one kind, its row of the book, and its pictures from afar. `cell`: its number in the picture that all share, how many lie beside each other and how many pixels each has."""
     if "model" in sheet: sheet = {**sheet, "model": str(next((folder / sheet["model"]).glob("*.gltf")))}
     page, row, pictures = leaves(sheet, folder, {}), {"variants": []}, []
-    draw.write(out / f"{name}.leaf.bin", page)
-    for k, seed in enumerate(sheet.get("seeds", [1, 2])):
-        plant = MAKE[sheet["form"]](sheet, seed)
+    if cell:
+        at, share = np.array([cell[0] % cell[1], cell[0] // cell[1]]) / cell[1], 1 / cell[1]
+        row["cell"] = [*np.round(at, 6).tolist(), share]
+    else: draw.write(out / f"{name}.leaf.bin", page)
+    shapes = sheet.get("shapes", [{}])
+    for k, seed in enumerate(sheet.get("seeds", range(1, max(2, len(shapes)) + 1))):
+        plant = MAKE[sheet["form"]]({**sheet, **shapes[k % len(shapes)]}, seed)
+        if cell:
+            for part in (plant.near[LEAF], plant.mid[LEAF]): part.uv = [np.clip(uv, 0, 1) * share + at for uv in part.uv]
         save(out / f"{name}_{k}.glb.bin", {"near": plant.near, "mid": plant.mid})
         plant.side = max(plant.height, 2 * plant.reach) * 1.04
         # A hedge is a body, not a picture, however far it is.
@@ -560,13 +580,15 @@ def one(name, sheet, folder, out):
         if flat: pictures.append(afar(plant, page, sheet.get("bark_tone", [0.42, 0.38, 0.32])))
         row["variants"].append({"mesh": f"{name}_{k}.glb.bin", "far": len(pictures) - 1 if flat else -1, "side": round(plant.side, 3), "height": round(plant.height, 2), "reach": plant.reach,
                                 "triangles": [sum(m.triangles for m in part.values()) for part in (plant.near, plant.mid)]})
-    row.update(leaf=f"{name}.leaf.bin", bark=sheet.get("bark"), bark_tone=sheet.get("bark_tone", [0.42, 0.38, 0.32]), form=sheet["form"], **({"twig": sheet["twig"]} if "twig" in sheet else {}))
+        if flat: row["variants"][-1]["mean"] = mean(pictures[-1][0][0])
+    if sheet["form"] == "hedge": row["mean"] = mean(page[:512])
+    row.update(leaf="leaves.bin" if cell else f"{name}.leaf.bin", bark=sheet.get("bark"), bark_tone=sheet.get("bark_tone", [0.42, 0.38, 0.32]), form=sheet["form"], **({"twig": sheet["twig"]} if "twig" in sheet else {}))
     if "bark_scan" in sheet:
         # Plants with the same bark share it.
         file = f"{sheet.get('bark') or name}.bark.bin"
         bark(sheet["bark_scan"], folder, out / file)
         row["bark_scan"] = [file, sheet["bark_scan"].get("metres", 1.0)]
-    return row, pictures
+    return row, pictures, smaller(page, cell[2]) if cell else None
 
 
 def main(sheets, folder, out, only=None):
@@ -574,14 +596,24 @@ def main(sheets, folder, out, only=None):
     out.mkdir(parents=True, exist_ok=True)
     rows, pictures = {}, []
     names = [n for n in sheets["plants"] if not only or n in only]
+    together, pages = sheets.get("together"), []
+    if together:
+        wide = math.ceil(math.sqrt(len(names)))
+        size = together.get("size", 2048) // wide
     # Each kind on a processor of its own.
     with ProcessPoolExecutor(max(1, min(4, len(names)))) as pool:
-        for name, (row, seen) in zip(names, pool.map(one, names, [sheets["plants"][n] for n in names], [folder] * len(names), [out] * len(names))):
+        for name, (row, seen, page) in zip(names, pool.map(one, names, [sheets["plants"][n] for n in names], [folder] * len(names), [out] * len(names), [(k, wide, size) if together else None for k in range(len(names))])):
+            pages.append(page)
             for v in row["variants"]: v["far"] = v["far"] + len(pictures) if v["far"] >= 0 else -1
             pictures += seen
             rows[name] = row
             print(name, [v["triangles"] for v in row["variants"]], flush=True)
-    across = 2
+    if together:
+        leaves_ = np.zeros((wide * size, wide * size, 4), np.float32)
+        for k, page in enumerate(pages): leaves_[k // wide * size:(k // wide + 1) * size, k % wide * size:(k % wide + 1) * size] = page
+        draw.write(out / "leaves.bin", leaves_)
+    # A picture four times as high as wide is more than some cards take.
+    across = max(2, math.ceil(math.sqrt(len(pictures) / 3)))
     # Nothing but hedges have no picture, and an empty file is none either.
     down = max(1, math.ceil(len(pictures) / across))
     whole = np.zeros((2, down * CELL, across * 3 * CELL, 4), np.float32)
