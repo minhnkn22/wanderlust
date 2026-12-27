@@ -1,4 +1,11 @@
 # Wanderlust development log
+## The story can be heard · 27 December 2026
+
+Branch feat/story-sounds. The story was silent. Now it has the car, wind and leaves, steps on wood and stone, doors, cars that go by, a gull, and at Bubuey's cups, a till and a fridge, each from its spot. Walls keep the street out, and less so with the door
+open. All recordings are Atum World's; new there is `audio/place_sound.gd`, a place's own list of sounds, tried on two invented places. The map in the car is laid once and no longer costs a slow frame.
+
+Checked: `tests/story.gd` 96. Levels are written down from what such things measure (dB(A) at 1 m), not yet judged by ear in the browser.
+
 ## Bubuey's lived in, on a morning in May · 27 December 2026
 
 Branch feat/story. Fable's second pass on the café is in: twelve kinds of plant, three who sit and six who stand, the room in baked light, wear, neighbours, and dishes with [names of our own](places/bixby/sources/venues/sm_bubueys/names.json). The first

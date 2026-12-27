@@ -4,6 +4,7 @@ extends Node3D
 const Rig := preload("res://addons/anka_world/lighting/light_rig.gd")
 const Clock := preload("res://addons/anka_world/lighting/clock.gd")
 const Dash := preload("res://addons/anka_world/streets/dash.gd")
+const Heard := preload("res://story/heard.gd")
 const Walker := preload("res://addons/anka_world/walking/walker.gd")
 const Town := preload("res://addons/anka_world/streets/town.gd")
 const Ride := preload("res://addons/anka_world/streets/ride.gd")
@@ -32,6 +33,7 @@ var town := Town.new()
 var walker := Walker.new()
 var ride: Ride
 var dash: Dash
+var ears := Heard.new()
 var camera := Camera3D.new()
 var hud: StoryHud
 var keep: Keep
@@ -92,6 +94,9 @@ func _ready() -> void:
 	hud = StoryHud.new()
 	add_child(hud)
 	hud.setup(self)
+
+	add_child(ears)
+	ears.setup(self)
 
 	keep = Keep.new(saves)
 	keep.every = 5.0 if OS.has_feature("web") else 12.0
@@ -200,6 +205,7 @@ func _mount_scene(scene_id: String) -> void:
 
 	_show_places(entry if entry.is_finite() else Vector3.ZERO)
 	_mounted_scene = scene_id
+	ears.settle()
 	if OS.is_debug_build(): print("SCENE %s: streets %d ms, places %d ms" % [scene_id, streets - began, Time.get_ticks_msec() - streets])
 
 
@@ -391,6 +397,7 @@ func act(id: String) -> void:
 					hud.say("Door opened" if opened else "Door closed", 2.0)
 				"order":
 					var res := journey.pay_order(str(inter.venue))
+					if res.get("ok", false): ears.say("till", 58.0, venue_anchor(str(inter.venue), "order"))
 					hud.say(str(res.get("message", "")), 5.0)
 					_save_now()
 				"checkin":
@@ -539,6 +546,7 @@ func _process(dt: float) -> void:
 		dash.show_now({"hour": clock.hour})
 		ride.show_at(dt, camera, {"daylight": rig.day, "rain": 0.0, "page": dash.page()})
 		ride.car.light(rig)
+	ears.hear(dt)
 	var arrived := journey.check_proximity(walker.body)
 	if arrived.get("ok", false):
 		hud.say(str(arrived.get("message", "")), 7.0)

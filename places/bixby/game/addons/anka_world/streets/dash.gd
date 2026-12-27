@@ -18,9 +18,9 @@ var _ride
 var _now := {}
 var _said := []
 var _dark := false
-# Every lane once, thinned out, with the box around it.
-var _lines: Array[PackedVector2Array] = []
-var _boxes: Array[Rect2] = []
+# All lanes, laid once in metres round `_middle`: the edge of the streets, and the streets. Drawn line by line they cost a slow frame every half metre.
+var _streets: Array[ArrayMesh] = []
+var _middle := Vector2.ZERO
 
 
 func setup(ride) -> void:
@@ -29,13 +29,60 @@ func setup(ride) -> void:
 	# A car without a screen keeps it, and nothing is drawn.
 	(ride.car.screen if visible else ride).add_child(self)
 	if not visible: return
+	var lines: Array[PackedVector2Array] = []
 	for id in ride.traffic.net.at.size():
 		var line := PackedVector2Array()
-		for p: Vector3 in ride.traffic.net.at[id]: line.append(Vector2(p.x, p.z))
-		var box := Rect2(line[0], Vector2.ZERO)
-		for p in line: box = box.expand(p)
-		_lines.append(line)
-		_boxes.append(box)
+		for p: Vector3 in ride.traffic.net.at[id]:
+			var at := Vector2(p.x, p.z)
+			if line.is_empty() or line[-1].distance_squared_to(at) > 0.0001: line.append(at)
+		if line.size() > 1: lines.append(line)
+	if lines.is_empty(): return
+	_middle = lines[0][0]
+	var metre := _scale()
+	_streets = [_laid(lines, 6.5 / metre, 1.0 / metre), _laid(lines, 4.5 / metre, 1.0 / metre)]
+
+
+# Pixels a metre.
+func _scale() -> float: return (_ride.car.screen.size.y - 58.0) * 0.68 / reach
+
+
+# Ribbons with round ends as one mesh. The last `soft` metres fade, which keeps the edges smooth.
+func _laid(lines: Array[PackedVector2Array], half: float, soft: float) -> ArrayMesh:
+	var points := PackedVector2Array()
+	var colours := PackedColorArray()
+	var order := PackedInt32Array()
+	var across := [-half - soft * 0.5, -half + soft * 0.5, half - soft * 0.5, half + soft * 0.5]
+	for line in lines:
+		var n := line.size()
+		for k in n:
+			var way := (line[mini(k + 1, n - 1)] - line[maxi(k - 1, 0)]).normalized()
+			var side := way.orthogonal()
+			if k > 0 and k < n - 1: side /= maxf(side.dot((line[k + 1] - line[k]).normalized().orthogonal()), 0.5)
+			if k:
+				var from := points.size() - 4
+				for i in 3: order.append_array([from + i, from + i + 1, from + i + 4, from + i + 1, from + i + 5, from + i + 4])
+			for i in 4:
+				points.append(line[k] - _middle + side * across[i])
+				colours.append(Color(1, 1, 1, 0.0 if i in [0, 3] else 1.0))
+		for end: Vector2 in [line[0], line[-1]]:
+			var hub := points.size()
+			points.append(end - _middle)
+			colours.append(Color.WHITE)
+			for i in 12:
+				for ring in 2:
+					points.append(end - _middle + Vector2.from_angle(TAU * i / 12.0) * across[2 + ring])
+					colours.append(Color(1, 1, 1, 1.0 - ring))
+				var a := hub + 1 + i * 2
+				var b := hub + 1 + (i + 1) % 12 * 2
+				order.append_array([hub, a, b, a, a + 1, b, b, a + 1, b + 1])
+	var given := []
+	given.resize(Mesh.ARRAY_MAX)
+	given[Mesh.ARRAY_VERTEX] = points
+	given[Mesh.ARRAY_COLOR] = colours
+	given[Mesh.ARRAY_INDEX] = order
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, given)
+	return mesh
 
 
 func gear() -> String:
@@ -98,17 +145,11 @@ func _draw() -> void:
 func _map(on: Rect2) -> void:
 	draw_rect(on, Color("313e40") if _dark else Color("dae5d8"))
 	var here := Vector2(_ride.car.position.x, _ride.car.position.z)
-	var size := on.size.y * 0.68 / reach
 	var middle := on.position + Vector2(on.size.x * 0.5, on.size.y * 0.72)
-	var turn := Transform2D(_ride.car.rotation.y, Vector2.ONE * size, 0.0, middle) * Transform2D(0.0, -here)
-	var seen := Rect2(here, Vector2.ZERO).grow(on.size.length() / size * 0.75)
-	var near := []
-	for i in _lines.size():
-		if _boxes[i].grow(1.0).intersects(seen): near.append(turn * _lines[i])
-	for look in [[13.0, Color("55656a") if _dark else Color("b9c4c0")], [9.0, Color("7d8c90") if _dark else Color.WHITE]]:
-		for line in near:
-			draw_polyline(line, look[1], look[0], true)
-			for end in [line[0], line[-1]]: draw_circle(end, look[0] * 0.5, look[1])
+	var turn := Transform2D(_ride.car.rotation.y, Vector2.ONE * _scale(), 0.0, middle) * Transform2D(0.0, -here)
+	var laid := turn * Transform2D(0.0, _middle)
+	var looks := [Color("55656a") if _dark else Color("b9c4c0"), Color("7d8c90") if _dark else Color.WHITE]
+	for i in _streets.size(): draw_mesh(_streets[i], null, laid, looks[i])
 	var goal: Vector3 = _ride.driver.goal
 	if _ride.driver.driving_itself() and goal.is_finite():
 		var there := (turn * Vector2(goal.x, goal.z)).clamp(on.position + Vector2.ONE * 16, on.end - Vector2.ONE * 16)
