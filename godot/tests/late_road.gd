@@ -52,16 +52,16 @@ func run():
 	check(FileAccess.file_exists(g.save_base + ".auto"), "Nothing is saved once the road is there")
 	g.autosave = false
 	DirAccess.remove_absolute(g.save_base + ".auto")
-	# What came along the way goes again once it is far behind, two pieces at a time, and comes back when one does.
+	# What came along the way goes again once it is far behind, four pieces at a time, and comes back when one does.
 	scenery._ask_again = 0
 	scenery._brought.clear()
-	var ids: Array = scenery.tiles.keys().filter(func(id): return scenery.all_sections.has(id)).slice(0, 3)
+	var ids: Array = scenery.tiles.keys().filter(func(id): return scenery.all_sections.has(id)).slice(0, 6)
 	for id in ids: scenery._brought[id] = true
 	var away := Vector2(1e5, 1e5)
 	scenery._let_go(away)
-	check(scenery._brought.size() == 1 and ids.filter(func(id): return scenery.all_sections.has(id)).size() == 1, "Far pieces stay, or go all at once")
+	check(scenery._brought.size() == 2 and ids.filter(func(id): return scenery.all_sections.has(id)).size() == 2, "Far pieces stay, or go all at once")
 	scenery._let_go(away)
-	check(scenery._brought.is_empty() and scenery.all_sections.size() == scenery.tiles.size() - 3, "What an app has goes as well")
+	check(scenery._brought.is_empty() and scenery.all_sections.size() == scenery.tiles.size() - 6, "What an app has goes as well")
 	var here: Vector3 = g.camera.global_position
 	var due: Array = ids.filter(func(id): return scenery._away(id, Vector2(here.x, here.z)) < scenery.ASK_WITHIN)
 	for i in 120: await process_frame

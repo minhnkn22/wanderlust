@@ -361,7 +361,7 @@ func old_rail_save():
 	g.flow.density = 0
 	g.flow.place(g)
 	g.station = 15110.0
-	for i in 40: g.route.samples[i][5] = 1
+	for i in 40: g.road._rail[i] = 1
 	g.car.transform = g.road.pose(g.station, 1.33 - g.road.rail, 1)
 	g.heading = g.car.rotation.y
 	var landing: Vector3 = g.Road.local_point(g.car.transform, g.route.vehicle.landing)
