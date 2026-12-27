@@ -48,7 +48,7 @@ MLLW at San Francisco lies about 0.02 m and MHHW about 1.80 m above NAVD88's zer
 - **Truss**: lower chord 6.5 to 7 m below the road's surface, panels of half a hanger's step with a diagonal each (I, read from `laser_south.png`); 25 ft = 7.62 m deep (I). Lamp posts every 45.7 m (150 ft), 9 to 10 m above the road.
 - **Towers**: two legs, middles 27.4 m apart, outer faces 35.3 m apart to 160 m. Along the bridge a leg is 13.8 m to the first strut above the road (121 m), 11.4 m to the second (160 m), 9.6 m to the third (192 m), 7.6 m above; across it is 7.6, 7.6, 5.5 and about 3.3 m, stepping on both faces. Struts above the road at 110–121, 149–160, 183–192 and 214–222 m, each deeper at the legs (corbels); below the road two panels of crossed bracing between 14 and 74 m. Ribbing on the struts and the legs' fluting: I, from HAER CA-31-11.
 - **Pier** of the south tower: a block 19.7 × 40.7 m at 13 m, on a base, in an oval fender 47 × 90 m that stands 6 m out of the water. The north pier stands on the shore's rock.
-- **South end**: pylon S1 at s −348 … −340, top 76.0 m; pylon S2 at −456 … −448, top 72.7 m; between them the steel arch over the fort, its top chord at 57.9 m under the road, the rib rising from about 8 m at the pylons to about 54 m at the crown (rib's own line still to be traced for the maker); viaduct on steel bents south of S2 to the anchorage housing at about s −640 … −700.
+- **South end**: pylon S1 at s −348 … −340, top 76.0 m; pylon S2 at −456 … −448, top 72.7 m; between them the steel arch over the fort, its top chord at 57.9 m under the road, a rib of two chords with crossed bars between: the lower springs at 11 m and crowns at 44.5 m, the upper runs from 34.5 m to 49.5 m, posts every 7.7 m up to the truss; the cable's tail runs down through this span into the housing; south of S2 the anchorage housing, concrete to 54.5 m on its east side right under the truss (s −519 … −465), then the viaduct on steel bents.
 - **Fort Point**: brick walls with tops at 18 to 21 m on ground at 5 m, a court inside, the light on the roof; an apron at 5 m to its north and east, the sea wall dropping to the water at 0 m. Outline to be traced from the one-metre grid in step 3.
 - **Bluff**: rises from the road at 5 m to 37 m within 80 m south of the fort.
 
@@ -56,10 +56,51 @@ MLLW at San Francisco lies about 0.02 m and MHHW about 1.80 m above NAVD88's zer
 
 International Orange. The District prints only a formula for print: C 0, M 69, Y 100, K 6, and names the nearest paints (PMS 173, 174, Pantone 180, Sherwin Williams "Fireweed" SW 6328). Turned to sRGB by the plain rule this is `#F04A00`, which is brighter than the steel reads in any photograph. The paint's albedo will be set beside free photographs in Chrome and recorded as I.
 
+## The bridge alone (step 2)
+
+`sheet.py` writes `bridge.json`, the sheet of measures for Atum World's `tools/streets/suspension.py` (engine branch `feat/golden-gate`), with M, D, I or V beside each number, and prints how it keeps to the District and to the laser:
+
+| | Sheet | District | Off |
+|---|---|---|---|
+| Main span | 1280.44 m | 1280.16 m | +0.02 % |
+| Side span | 343.0 m | 342.9 m | +0.03 % |
+| Between the cables | 27.43 m | 27.43 m | 0.0 % |
+| Tower above the water | 226.98 m | 227.38 m | −0.18 % |
+| Tower above the road | 152.08 m | 152.40 m | −0.21 % |
+| Hangers apart | 15.24 m | 15.24 m | 0.0 % |
+| Road at midspan above MLLW | 81.63 m | 82.57 m | −1.14 % (the laser's day, see above) |
+| Lower chord at midspan above MHHW | 72.45 m | 67.06 m promised | +8 % (see above) |
+
+The road follows the laser's samples exactly (every 40 m, straight between). The cable follows the laser within 0.83 m at its worst place (0.16 m rms in the main span). 127 places with hangers on each side, 254 in all (District: 250 pairs).
+
+Built: 20,700 triangles and 4,400 strands in one file of 2.1 MB. In Chrome (WebGL 2, 1280 × 720), the bridge alone over a plain sea, 4 spots × 3 hours: at most 19 draws, 47 MB of graphics memory, 16.7 ms at the median; the page's own pack travels as 1.7 MB, 10 MB with the engine. `views/chrome.jpg` is the sheet (rows: from the fort, under the arch, from Marine Drive 420 m east, from the shore 1.5 km east; columns: 8:06, 18:54, 22:00), `views/chrome_numbers.json` what each cost.
+
+**Flicker.** Two pictures of the far view a step of 0.4 m apart, subtracted: of 40,000 dots among the hangers 10, 25 and 0 differ by more than a tenth of full brightness at the three hours. The first build, with boxed bars seen from 1.5 km, had 622 such dots in the picture; with strands for them it has 143, at the edges of solid things.
+
+**Beside photographs** (`views/beside.jpg`), from Marine Drive east of the fort, the sun set as on the photographs' days:
+
+| Kept as evidence in `views/photos/` | Author | Licence | Source |
+|---|---|---|---|
+| `fort_point_view_caryxz5_cc0.jpg` (25 November 2022, 9:52) | CaryXz5 | CC0 1.0 | commons.wikimedia.org/wiki/File:Fort_Point_View_of_Golden_Gate_Bridge.jpg |
+| `gg_ftpoint_bridge_2_david_ball_cc_by_2_5.jpg` (30 December 2006, the last light; 48 dots cut off its left edge) | David Ball | CC BY 2.5 | commons.wikimedia.org/wiki/File:GG-ftpoint-bridge-2.jpg |
+
+Neither is part of the game. What the pair shows still to be wrong: the camera stands some tens of metres from the photographers' spot (the shore is not built yet, so nothing says where it is); the anchorage housing is one plain block where the real one has piers and openings; the steel is a little lighter and more orange than in the photographs; the legs have no cells and rivets. No fort, shore, headlands or city yet: step 3.
+
+How to make them again:
+
+```sh
+python3 -I sheet.py
+ATUM=<atum-world on feat/golden-gate> WORK=<scratch> GODOT=<godot 4.7.2> TEMPLATE=<web_nothreads_release.zip> sh views/page.sh
+ATUM=... node views/chrome.mjs $WORK/webpage OUT fort,under,drive,far,far_step 8.1,18.9,22
+QUERY='?declination=-21' ATUM=... node views/chrome.mjs $WORK/webpage OUT shore 9.9,16.4
+```
+
+**Fog.** The rig's `haze` (tried at 1.0) thickens the air evenly and does not lay a bank at the deck. Fog with the towers standing out of it needs a layer with a top, which is step 3's to find in the engine's weather or to add there.
+
 ## Not yet known
 
 - The laser strip ends 260 m east of the bridge; Marine Drive east of that needs its own cut (step 3).
-- Anchorage housings, the arch's rib and the pylons' stepped faces in detail: from the points and the HAER photographs in step 2.
+- The north end beyond the tower (pylon, viaduct, anchorage) is inferred from the south: nobody stands nearer than 1.7 km.
 - Tide datums from NOAA.
 
 Nothing here is about people or private homes.
