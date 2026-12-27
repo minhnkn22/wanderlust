@@ -116,6 +116,34 @@ the outside sidewall, with at most 1 mm difference between mirrored offsets. The
 vehicle space and a rubber finish. It cannot prove that a matching sheet and mesh match the real car.
 Check steering clearance in motion separately.
 
+### Check mating surfaces before baking
+
+Work from broad shape to local fit. Use the same measurements on the design mesh and
+on the triangles the game loads. The [VF 7](../../recipes/cars/vinfast_vf7/README.md)
+shows how to set the spacing, extent and limits for one car. Derive them again for the next.
+
+1. **Constrain the surface between outlines.** Locate identifiable points on the panel in at
+   least two solved views. Record uncertainty. Check their heights while moving the interior
+   controls of the surface. Preserve shared edges and the tangent at the centre plane. A side
+   silhouette alone leaves the crown of a bonnet unconstrained.
+2. **Measure the joint.** Take closely spaced cross sections along an edge. In each section,
+   locate the last point on the first panel. Sample across the seal onto the second panel.
+   Reject holes, large peaks and valleys, including those between the endpoints. Check the
+   corners separately where the seam turns into a pillar. Keep these overlapping tests out of
+   the overall fit score. Report the change in each calibrated view, including regressions.
+3. **Inspect moving highlights.** Sweep a light across the packed normals. Check the design
+   mesh at the same pitch to locate damage from simplification. Preserve vertices only where
+   needed, then repeat the reflection test and count triangles with seams included.
+4. **Check what depends on the surface.** Derive the lining, glass grid and any moving contact
+   points from the fitted shape. For a wiper, sample the blade along its length throughout
+   its sweep in the game. Intersect the packed glass, count misses and bound the largest offset.
+   Verify the test by deliberately using an earlier grid on a changed pane.
+5. **Separate colour from light.** Keep pigment and camera exposure fixed while comparing
+   gloss. Record estimated tint and clear coat separately from sampled colour. Drive visible
+   transmission, cabin openings and baked daylight from the same glass definition. Change
+   one pane in a fixture and verify that every dependent value follows it. Confirm that
+   daylight rebakes when the transmission changes.
+
 ### Recipe interface
 
 Use the [VF 7 plan](../../recipes/cars/vinfast_vf7/pipeline.json) as the working example. List

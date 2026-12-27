@@ -414,3 +414,13 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 - **Check how often a reflection reverses.** Several independent adjustments to the VF 7 tail
   matched the outline yet made the panel look dented beside the lamp. Fit one continuous section
   and measure total change of reflected elevation on short, unbroken strips of the exported paint.
+
+- **Measure both sides of a join.** The VF 7 had no hole above the windscreen yet the
+  roof rose 24 mm in the next 15 mm. Follow the actual glass edge across the car, then check
+  every sample between the glass and roof. A side outline and a single section both missed it.
+- **Check the simplified centre under moving light.** Preserving only the bonnet ridges left
+  visible facets where the surface was shallow. Inspect the packed normals under a moving
+  stripe and compare with the fitted surface before spending triangles.
+- **Use one source for glass transmission.** Changing the VF 7 window tint left two old
+  sets of values in the cabin. Read each opening and the daylight bake from the finish
+  used to draw the pane. Recheck the rain grid against the exported glass after every refit.

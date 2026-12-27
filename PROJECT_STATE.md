@@ -1,5 +1,9 @@
 # Wanderlust · Project state
 
+## Hanoi VF 7 windscreen and bonnet · 27 December 2026
+
+The Hanoi draft pins [Atum World `cd797da`](https://github.com/anka-ventures-labs/atum-world/commit/cd797da909065ff4075fd9a895d7e4069d032eec). The VF 7 has a reshaped windscreen, lower roof lip and refitted bonnet. Its cabin uses the new side window transmission. The [vehicle production protocol](hanoi/atum/tools/vehicles/PIPELINE.md) covers joint sections, moving highlights, wiper contact and daylight. Keep vehicle construction in Atum World. Leave the other vehicles unchanged while the owner reviews the Hanoi comparisons.
+
 ## Hanoi VF 7 bodywork and vehicle inspection · 27 December 2026
 
 The Hanoi draft pins Atum World `3664852` for its VF 7. Its new [inspection workflow](hanoi/atum/tools/vehicles/PIPELINE.md) checks measurements before baking and again after mesh reduction. Author new recipes in Atum World. Keep the remaining fleet on its current assets pending review of the fixed Hanoi views.
