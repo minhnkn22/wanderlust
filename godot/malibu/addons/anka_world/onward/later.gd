@@ -9,7 +9,7 @@ extends Node
 ## under its own path. Whoever asks says how far off it is, and may say so again as the eye moves. What fails is tried again, ever more slowly, for as long as the game runs.
 ## Who takes a file may look at it and answer false, if it is not what it should be: then it is fetched again too.
 
-## The folder, an address or beside the page.
+## The folder, an address or beside the page. A page that publish.mjs has laid out says itself where its own parts are (window.atumParts), and that counts instead of "parts/".
 var from := "parts/"
 ## How many travel together.
 var together := 3
@@ -18,6 +18,9 @@ var patience := 20.0
 ## Bytes that have come, and files that are on their way or wait.
 var arrived := 0
 var failed := 0
+# The page's own courier (tools/play/web/courier.js), which goes on while the game is busy. Without it Godot fetches.
+var _courier: JavaScriptObject = JavaScriptBridge.get_interface("atumCourier") if OS.has_feature("web") else null
+static var _count := 0
 var _wait := {}
 var _busy := {}
 
@@ -38,6 +41,24 @@ func ask(path: String, then: Callable, away := 0.0) -> void:
 	_wait[path] = {"then": then, "away": away, "tries": 0, "not_before": 0}
 
 
+## A whole folder of the game that comes as one parcel (tools/play/parcel.gd), such as people who are far off when somebody starts: `later.bring("res://data/people", set_them_down)`. Once `then`
+## is called its files lie where they always were, for whatever reads them. In an app, which has them, that is at once.
+func bring(folder: String, then: Callable, away := 0.0) -> void:
+	if DirAccess.dir_exists_absolute(folder):
+		then.call()
+		return
+	ask(folder + ".pck", func(bytes: PackedByteArray) -> bool:
+		# Beside the player's trips but not among them: a browser keeps what lies in user:// and would write all of this down.
+		var place := OS.get_temp_dir().path_join("%s-%d.pck" % [folder.get_file(), hash(folder)])
+		var file := FileAccess.open(place, FileAccess.WRITE)
+		if file == null: return false
+		var fine := file.store_buffer(bytes) and file.get_error() == OK
+		file.close()
+		if not fine or not ProjectSettings.load_resource_pack(place, false) or not DirAccess.dir_exists_absolute(folder): return false
+		then.call()
+		return true, away)
+
+
 func waiting() -> int:
 	return _wait.size() + _busy.size()
 
@@ -51,14 +72,26 @@ func _process(_dt: float) -> void:
 	var now := Time.get_ticks_msec()
 	for path in _busy.keys():
 		var row: Dictionary = _busy[path]
-		var come: int = row.line.get_downloaded_bytes()
+		if row.id:
+			var code := int(_courier.code(row.id))
+			if code >= 0:
+				var bytes := JavaScriptBridge.js_buffer_to_packed_byte_array(_courier.take(row.id)) if code == 200 else PackedByteArray()
+				_over(path, row)
+				_answer(path, row, HTTPRequest.RESULT_SUCCESS if code else HTTPRequest.RESULT_CANT_CONNECT, code, bytes)
+				continue
+		var come := int(_courier.come(row.id)) if row.id else int(row.line.get_downloaded_bytes())
 		if come != row.come:
 			row.come = come
 			row.since = now
 		elif now - row.since > patience * 1000.0:
-			row.line.cancel_request()
+			if row.line: row.line.cancel_request()
 			_over(path, row)
 			_again(path, row, "nothing for %.0f s" % patience)
+	hurry()
+
+
+## Begins with what has been asked for, without waiting for the next frame: before something that takes long.
+func hurry() -> void:
 	while _busy.size() < together and not _wait.is_empty():
 		var next := ""
 		for path in _wait:
@@ -71,8 +104,14 @@ func _fetch(path: String) -> void:
 	var row: Dictionary = _wait[path]
 	_wait.erase(path)
 	_busy[path] = row
+	row.merge({"line": null, "id": 0, "come": -1, "since": Time.get_ticks_msec()}, true)
+	if _courier:
+		_count += 1
+		row.id = _count
+		_courier.ask(row.id, address(path))
+		return
 	var line := HTTPRequest.new()
-	row.merge({"line": line, "come": -1, "since": Time.get_ticks_msec()}, true)
+	row.line = line
 	# A browser unpacks what comes by itself, and would say so of bytes that are plain by now.
 	line.accept_gzip = not OS.has_feature("web")
 	# How much is taken in a frame. The usual 64 kB are 2 MB a second at 30 frames, whatever the line can do. This is 15 MB a second for each of those together; much more costs time in every
@@ -81,21 +120,32 @@ func _fetch(path: String) -> void:
 	add_child(line)
 	line.request_completed.connect(func(result: int, code: int, _heads: PackedStringArray, bytes: PackedByteArray):
 		_over(path, row)
-		if result == HTTPRequest.RESULT_SUCCESS and code == 200:
-			# Who takes it may have gone meanwhile.
-			if not row.then.is_valid(): return
-			var taken: Variant = row.then.call(bytes)
-			if taken is bool and not taken: _again(path, row, "not what it should be")
-			else: arrived += bytes.size()
-		else: _again(path, row, "%d, %d" % [result, code]))
+		_answer(path, row, result, code, bytes))
 	var error := line.request(address(path))
 	if error != OK:
 		_over(path, row)
 		_again(path, row, error_string(error))
 
 
+func _answer(path: String, row: Dictionary, result: int, code: int, bytes: PackedByteArray) -> void:
+	if result == HTTPRequest.RESULT_SUCCESS and code == 200:
+		# Who takes it may have gone meanwhile.
+		if not row.then.is_valid(): return
+		var taken: Variant = row.then.call(bytes)
+		if taken is bool and not taken: _again(path, row, "not what it should be")
+		else: arrived += bytes.size()
+	else: _again(path, row, "%d, %d" % [result, code])
+
+
+func _notification(what: int) -> void:
+	# The page's courier would go on, and hold what nobody comes for.
+	if what == NOTIFICATION_PREDELETE and _courier:
+		for row in _busy.values(): if row.id: _courier.drop(row.id)
+
+
 func _over(path: String, row: Dictionary) -> void:
-	row.line.queue_free()
+	if row.line: row.line.queue_free()
+	if row.id: _courier.drop(row.id)
 	_busy.erase(path)
 
 
@@ -110,4 +160,4 @@ func _again(path: String, row: Dictionary, why: String) -> void:
 func address(path: String) -> String:
 	var name := "/".join(Array(path.trim_prefix("res://").split("/")).map(func(word): return word.uri_encode()))
 	if from.contains("://") or not OS.has_feature("web"): return from.path_join(name)
-	return str(JavaScriptBridge.eval("new URL('%s', document.baseURI).href" % from.path_join(name).c_escape()))
+	return str(JavaScriptBridge.eval("new URL(%s + '%s', document.baseURI).href" % ["(window.atumParts ?? 'parts/')" if from == "parts/" else "'%s'" % (from.trim_suffix("/") + "/").c_escape(), name.c_escape()]))

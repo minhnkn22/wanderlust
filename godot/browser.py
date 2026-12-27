@@ -13,6 +13,7 @@ import argparse
 import json
 import lzma
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -52,15 +53,21 @@ def data(build, game, page):
     parts.mkdir(parents=True)
     there.mkdir(parents=True)
     world = json.loads((here / "world.json").read_text())
+    # Only the full renderer opens these: skin, hair and cloth under the light of the place, and what the beach grows. Found by playing a copy and looking which files had been read.
+    unread = re.compile(r"people-.*\.(shade|map\.webp)\.bin|(sand|beach_plants)/.*")
     sections = {row["id"] + ".glb.bin" for row in world["parts"]}
     # Counted by their corners (architecture records), or drawn by where they stand (cards).
     whole = [k for k, s in world["specs"].items() if s["kind"] in ("glass", "wall", "canopy")]
     pieces = [0, 0]
+    # Nobody stands near the first stop. These come as one file a little later (onward/later.gd, bring).
+    crowd = "people"
     # Stones and people are set down before the ground they lie on has come.
     print(run(os.environ["GODOT"], "--headless", "--path", build, "--", "--write-soil", (there / "soil.bin").resolve()).strip().splitlines()[-1])
 
     def one(path):
         name = path.relative_to(here)
+        if unread.fullmatch(str(name)):
+            return True, 0
         raw = path.read_bytes()
         if raw[:4] == b"glTF":
             if str(name) in sections:
@@ -70,6 +77,11 @@ def data(build, game, page):
             raw = slim(raw)
         elif raw[:4] == b"\x89PNG":
             raw = picture(raw)
+        if name.parts[0] == crowd:
+            to = page / "crowd" / name.relative_to(crowd)
+            to.parent.mkdir(parents=True, exist_ok=True)
+            to.write_bytes(raw)
+            return True, len(raw)
         later = str(name) in sections or name.name in ("music1.bin", "music2.bin")
         to = (parts if later else there) / name
         to.parent.mkdir(parents=True, exist_ok=True)
@@ -78,6 +90,10 @@ def data(build, game, page):
 
     with ThreadPoolExecutor(3) as many:
         sizes = list(many.map(one, sorted(p for p in here.rglob("*") if p.is_file())))
+    # A browser would make them anew at each start.
+    print(run(os.environ["GODOT"], "--headless", "--path", build, "--script", "res://addons/anka_world/dressing/lighter_files.gd", "--", *(there.resolve() / one for one in ("cars", "cabin.glb.bin", "forecourt")), (page / "crowd").resolve()).strip().splitlines()[-1])
+    print(run(os.environ["GODOT"], "--headless", "--script", ENGINE / "tools/play/parcel.gd", "--", page / "crowd", f"res://data/{crowd}", parts / f"{crowd}.pck").strip().splitlines()[-1])
+    shutil.rmtree(page / "crowd")
     print(f"Sections: {pieces[0]} pieces to {pieces[1]}. With the game {sum(s for l, s in sizes if not l) / 1e6:.0f} MB, on the way {sum(s for l, s in sizes if l) / 1e6:.0f} MB, unpacked")
 
 
@@ -134,7 +150,7 @@ def export(game, page, template):
             sys.exit("index.js: this template copies its picture to the page in another way")
         text = text.replace(wordy, "}" if wordy.endswith("}") else "")
     script.write_text(text)
-    for script in ("ahead.js", "renderer.js"):
+    for script in ("ahead.js", "renderer.js", "courier.js", "steady.js"):
         shutil.copy(ENGINE / "tools/play/web" / script, page)
     # The shaders that a run of the game asked for (tests/browser/try.mjs with TOUR and PROGRAMS), made while the files travel.
     (page / "programs.json").write_bytes(lzma.decompress((HERE / "browser_programs.json.xz").read_bytes()))

@@ -9,6 +9,9 @@ extends RefCounted
 ## The first list holds colours, the second directions and other numbers. Call it once the pictures are set. They must repeat, be read with texture(), textureLod() or textureGrad(), and
 ## not be handed to a function. All layers get the size of the largest, or `most` if that is less. What stands in a file the shader includes stays outside.
 
+const Simple := preload("simple.gd")
+
+
 static func lean(material: ShaderMaterial, colours: Array, plain := [], most := 1024) -> bool:
 	var code := material.shader.code
 	var layers := {}
@@ -66,7 +69,7 @@ static func layered(pictures: Array, most: int) -> Texture2DArray:
 	var kind := Image.FORMAT_RGB8
 	for picture in pictures:
 		if picture == null: return null
-		var image: Image = picture.get_image()
+		var image := Simple.image_of(picture)
 		if image == null: return null
 		image = image.duplicate()
 		if image.is_compressed(): image.decompress()

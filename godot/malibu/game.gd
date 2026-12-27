@@ -8,6 +8,7 @@ const Wipers = preload("res://addons/anka_world/vehicles/wipers.gd")
 const Stride = preload("res://addons/anka_world/walking/stride.gd")
 const Chassis = preload("res://addons/anka_world/vehicles/chassis.gd")
 const Contact = preload("res://addons/anka_world/vehicles/contact.gd")
+const Keep = preload("res://addons/anka_world/interface/keep.gd")
 const Recovery = preload("recovery.gd")
 const Older = preload("older.gd")
 const Keys = preload("res://addons/anka_world/interface/keys.gd")
@@ -96,6 +97,8 @@ var yaw_rate := 0.0
 # What the road's own paint says.
 var cruise_mph := 45.0
 var destination := "pier"
+# How long the list of places is still to be seen, in seconds: from the start of a new trip until something is done, and for a while after T.
+var choosing := 0.0
 var mileage := 0.0
 var food := 78.0
 var water := 68.0
@@ -198,7 +201,9 @@ var muted := false
 var toast := ""
 var notice_time := 0.0
 var save_timer := 0.0
-var save_base := "user://malibu-one-v1"
+const TRIPS := "user://malibu-one-v1"
+var save_base := TRIPS
+var _keep: Keep
 var autosave := true
 var saved_cash := 5000
 # A page can be closed without a word.
@@ -288,6 +293,7 @@ func preset(index: int):
 	paused = false
 	direction = 1
 	destination = "pier" if index <= 3 else "shop"
+	choosing = 0.0
 	driving = index == 1 or index == 3
 	walking = false
 	seated = false
@@ -756,6 +762,21 @@ func tick(dt: float):
 	energy = maxf(0, energy - dt * load_factor / 28.8 - fading)
 
 
+# What a stop is called. The one in front of the studio is the way home.
+func place(id: String) -> String:
+	return road.home.site.name if id == road.home.site.parking else route.destinations[id].name
+
+
+# Out of the list of places: the car sets off by itself, or waits for its driver.
+func travel(id: String):
+	choosing = 0.0
+	destination = id
+	assist = false
+	if absf(route.destinations[id].s - (station if driving else foot_s)) < 3.0: notify("This is " + place(id))
+	elif driving: pilot()
+	else: notify(place(id) + " · F by the car, G to drive")
+
+
 func pilot():
 	if not driving:
 		notify("F by the car")
@@ -781,7 +802,8 @@ func pilot():
 		or cos(car.rotation.y - road.frame(station).basis.get_euler().y) * direction < 0.6
 	)
 	assist = true
-	notify("Assist · " + route.destinations[destination].name)
+	choosing = 0.0
+	notify("Assist · " + place(destination))
 
 
 # cabinSystems.directionGear. Native assist always drives nose first,
@@ -848,7 +870,7 @@ func drive(dt: float, pedal: float, turn: float, hand: bool, cap: float):
 			return
 		speed = 0
 		assist = false
-		notify(route.destinations[destination].name + " · F to get out")
+		notify(place(destination) + " · F to get out")
 		destination = "shop" if destination == "pier" else "pier"
 
 
@@ -1074,6 +1096,7 @@ func step(dt: float, forward := 0.0, right := 0.0, fast := false, brake := false
 	if paused or dt <= 0:
 		return
 	notice_time = maxf(0, notice_time - dt)
+	choosing = maxf(0, choosing - dt)
 	music_hint_time = maxf(0, music_hint_time - dt)
 	if boarding and (forward or right or brake):
 		boarding = null
@@ -1356,6 +1379,8 @@ func press(code: int, shift := false):
 		else: paused = not paused
 	elif code == KEY_SLASH and shift:
 		guide = not guide
+		# Behind the guide the list of places is not to be seen, and its numbers mean what the guide says.
+		choosing = 0.0
 	elif code == KEY_M:
 		muted = not muted
 	elif code in [KEY_Y, KEY_U, KEY_BRACKETLEFT, KEY_BRACKETRIGHT]:
@@ -1396,6 +1421,12 @@ func press(code: int, shift := false):
 			return
 		if boarding and code in [KEY_W, KEY_S, KEY_A, KEY_D, KEY_SPACE]:
 			boarding = null
+		if choosing > 0.0:
+			var chosen := code - KEY_1
+			if not shift and chosen >= 0 and chosen < route.destinations.size():
+				travel(route.destinations.keys()[chosen])
+				return
+			if code in [KEY_W, KEY_S, KEY_A, KEY_D, KEY_SPACE, KEY_F, KEY_E]: choosing = 0.0
 		match code:
 			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6:
 				# Shift jumps to a place. Alone, the row is for what you carry.
@@ -1471,14 +1502,16 @@ func press(code: int, shift := false):
 				)
 				notify("Cruise set to %d mph" % cruise_mph)
 			KEY_T:
-				var ids := ["shop", "pier", "point", "dunes"]
+				var ids: Array = route.destinations.keys()
 				destination = ids[(ids.find(destination) + 1) % ids.size()]
 				assist = false
-				notify(route.destinations[destination].name + " · G to drive")
+				choosing = 6.0
+				notify(place(destination) + " · G to drive")
 			KEY_R:
 				if pickup_time == 0: recovery.rescue(self)
 			KEY_TAB:
 				hud.hidden = not hud.hidden
+				choosing = 0.0
 	refresh()
 
 
@@ -1569,21 +1602,22 @@ func snapshot() -> Dictionary:
 
 # At the start: the newest trip that can be read, saved by hand or by itself, and otherwise the one before it.
 func resume():
-	var slots := []
-	for more in ["", ".old"]:
-		var there: Array = ["auto" + more, "manual" + more].filter(func(slot): return FileAccess.file_exists(save_base + "." + slot))
-		there.sort_custom(func(a, b): return FileAccess.get_modified_time(save_base + "." + a) > FileAccess.get_modified_time(save_base + "." + b))
-		slots.append_array(there)
-	for slot in slots:
-		if load_trip(slot):
-			notify("Trip resumed")
-			break
-	if slots and toast != "Trip resumed":
+	var there := ["auto", "manual"].any(keeper().has)
+	if keeper().all(["auto", "manual"]).any(_or_aside): notify("Trip resumed")
+	elif there:
 		autosave = false
 		notify("Could not load trip · Auto-save off")
 	elif not OS.is_userfs_persistent():
 		notify("This browser keeps no trips · Is it a private window?")
+	if not there: choosing = INF
 	saved_cash = cash
+
+
+# A trip that this game cannot go on with, such as one to a place that is not there today, is laid aside before anything is saved in its place.
+func _or_aside(save: Dictionary) -> bool:
+	if go_on(save.data): return true
+	keeper().aside(save)
+	return false
 
 
 # Nobody looks any more, and may not come back (interface/away.gd).
@@ -1597,33 +1631,39 @@ func leave():
 func save_trip(slot := "manual") -> bool:
 	if capture or is_waiting():
 		return false
-	var path := save_base + "." + slot
-	var file := FileAccess.open(path + ".tmp", FileAccess.WRITE)
-	if not file:
-		return false
-	file.store_var(snapshot())
-	file.flush()
-	var success := file.get_error() == OK
-	file.close()
-	if not success: return false
-	# The one before stays, for the day on which this one cannot be read.
-	if FileAccess.file_exists(path): DirAccess.rename_absolute(path, path + ".old")
-	return DirAccess.rename_absolute(path + ".tmp", path) == OK
+	return keeper().write(slot, snapshot())
+
+
+# Trips from before this was the engine's are store_var's own files.
+func keeper() -> Keep:
+	if _keep == null or _keep.file("") != save_base + ".": _keep = _keeper(save_base)
+	return _keep
+
+
+static func _keeper(base: String) -> Keep:
+	var keep := Keep.new(base)
+	keep.foreign = Keep.stored_var
+	return keep
+
+
+# Where the last trip stands, or INF. Asked before anything is set up, so that the road there can travel meanwhile.
+static func last_seen() -> Vector3:
+	for save in _keeper(TRIPS).all(["auto", "manual"]):
+		if save.data.get("car") is Transform3D and save.data.get("feet") is Vector3: return save.data.car.origin if save.data.get("driving") == true else save.data.feet
+	return Vector3.INF
 
 
 func load_trip(slot := "manual") -> bool:
-	if capture:
-		return false
-	var file := FileAccess.open(save_base + "." + slot, FileAccess.READ)
-	if not file:
-		return false
-	# Half a file is known by its length, which stands at its head.
-	var state = null
-	if file.get_length() > 4 and file.get_32() == file.get_length() - 4:
-		file.seek(0)
-		state = file.get_var(false)
-	file.close()
-	if not state is Dictionary or state.get("version") != 1 or not state.get("car") is Transform3D:
+	if capture: return false
+	var state := keeper().read(slot)
+	if go_on(state): return true
+	if state: for save in keeper().all([slot]): keeper().aside(save)
+	return false
+
+
+# False if this is no trip, or one to a place that is not there any more.
+func go_on(state: Dictionary) -> bool:
+	if state.get("version") != 1 or not state.get("car") is Transform3D:
 		return false
 	# In the original v1 format a paid drink was already waiting and a
 	# collected one was already held. Neither needs a replay.

@@ -86,7 +86,7 @@ func _draw():
 	var reverse = game.gear == "R"
 	if not reverse: draw_map(dark)
 	draw_rect(Rect2(286,14,268,51),paper)
-	text_at("Rear camera" if reverse else game.route.destinations[game.destination].name,302,48,23,ink)
+	text_at("Rear camera" if reverse else game.place(game.destination),302,48,23,ink)
 	for i in 4:
 		var letter = "PRND"[i]
 		text_at(letter,18+i*25,33,18,accent if letter == game.gear else muted)

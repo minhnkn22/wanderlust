@@ -13,6 +13,8 @@ extends RefCounted
 const HELP := "#include \"res://addons/anka_world/display/simple.gdshaderinc\""
 const READ := "\\b(?:texture|textureLod|textureGrad|textureProj|textureProjLod|textureProjGrad|texelFetch)\\s*\\(\\s*(%s)\\s*,"
 
+const Grounding := preload("res://addons/anka_world/environment/grounding.gd")
+static var _tints := {}
 static var _needed := RenderingServer.get_current_rendering_method() == "gl_compatibility"
 
 static func needed() -> bool:
@@ -48,6 +50,69 @@ static func pour(many: MultiMesh, rows: PackedFloat32Array) -> void:
 			many.visible_instance_count = shown
 		rows = whitened(rows)
 	many.buffer = rows
+
+
+## A standard material that takes its colour from the corners of a mesh. The simple renderer reads those numbers as a screen shows them, and they are light: poles, rails and all that is
+## painted that way came out several times too dark. There this is a copy that reckons in light; the full renderer gets the material itself. Set everything else on it first.
+static func tinted(material: BaseMaterial3D) -> Material:
+	if not _needed or not material.vertex_color_use_as_albedo: return material
+	var out := Grounding.convert(material, _tints, true)
+	if out == null: push_warning("Too dark in the simple renderer: %s (%s)" % [material.resource_name, Grounding.obstacle(material, true)])
+	return out if out else material
+
+
+## A dark print that lets the ground through, such as the soft shade under a car. The simple renderer mixes it with what lies behind as a screen shows both, which made such a shade far too dark,
+## too wide and as violet as the rounding in its picture. There this lets as much of the ground through as mixing light would, reckoned for ground of a common brightness. Any other material, and
+## every one in the full renderer, comes back as it is.
+static func shade(material: BaseMaterial3D) -> Material:
+	if not _needed or material.shading_mode != BaseMaterial3D.SHADING_MODE_UNSHADED or material.transparency != BaseMaterial3D.TRANSPARENCY_ALPHA \
+			or material.blend_mode != BaseMaterial3D.BLEND_MODE_MIX or material.albedo_texture == null or not dark(material.albedo_texture): return material
+	if _shade == null:
+		_shade = Shader.new()
+		_shade.code = SHADE
+	var out := ShaderMaterial.new()
+	out.shader = _shade
+	out.resource_name = material.resource_name
+	out.render_priority = material.render_priority
+	out.set_shader_parameter("print_", material.albedo_texture)
+	out.set_shader_parameter("strength", material.albedo_color.a)
+	return out
+
+
+## Whether all that a picture shows is darker than a dark road.
+static func dark(picture: Texture2D) -> bool:
+	var image := image_of(picture)
+	if image == null: return false
+	if image.is_compressed(): image.decompress()
+	for y in 8:
+		for x in 8:
+			var c := image.get_pixel((2 * x + 1) * image.get_width() / 16, (2 * y + 1) * image.get_height() / 16)
+			if c.a > 0.1 and c.srgb_to_linear().get_luminance() > 0.02: return false
+	return true
+
+
+## The image behind a texture. The simple renderer has to stop and ask the graphics card for it, so whoever has just made a texture out of an image may leave it there for a while:
+## `texture.set_meta(&"image", image)`.
+static func image_of(picture: Texture2D) -> Image:
+	return picture.get_meta(&"image") if picture.has_meta(&"image") else picture.get_image()
+
+
+static var _shade: Shader
+const SHADE := """
+shader_type spatial;
+render_mode unshaded, depth_draw_never, cull_back, shadows_disabled;
+#include "res://addons/anka_world/display/simple.gdshaderinc"
+uniform sampler2D print_ : filter_linear_mipmap_anisotropic, repeat_disable;
+uniform float strength = 1.0;
+// Dry road and pavement, as light.
+const float GROUND = 0.13;
+void fragment() {
+	vec4 ink = texture(print_, UV);
+	float over = mix(GROUND, dot(anka_to_light(ink.rgb), vec3(0.2126, 0.7152, 0.0722)), ink.a * strength);
+	ALBEDO = vec3(0.0);
+	ALPHA = 1.0 - anka_to_screen(vec3(over)).g / anka_to_screen(vec3(GROUND)).g;
+}
+"""
 
 
 static func whitened(rows: PackedFloat32Array) -> PackedFloat32Array:

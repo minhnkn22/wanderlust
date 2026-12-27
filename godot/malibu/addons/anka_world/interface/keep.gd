@@ -6,15 +6,22 @@ extends RefCounted
 ##   keep.write("auto", {"car": car.transform, "hour": clock.hour})
 ##   func _process(dt): keep.tick(dt, snapshot) # every `every` seconds into "auto"
 ##   func _notification(what): if what == NOTIFICATION_WM_CLOSE_REQUEST: keep.write("auto", snapshot())
+##   for save in keep.all(["auto", "manual"]):      # at the start
+##       if go_on(save.data): break
+##       keep.aside(save)
 ##
 ## A file is written beside the old one, read back, and only then takes its name. The one before stays as .old and is read if the newest is damaged. A save from a
 ## newer version of the game is never read and never written over.
 
 const MARK := "ATUMKEEP"
+# When it was saved, to the millionth of a second. Files have whole seconds.
+const WHEN := "keep saved at"
 const SHUT := "The last save cannot be opened. It is left as it is, and nothing is saved over it"
 const NEWER := "This save belongs to a newer version of the game"
 
 var every := 12.0
+## Reads a file from before the game used this: takes its path and gives a Dictionary, or null if it is no such file. What it gives counts as version 0.
+var foreign := Callable()
 ## Why the last read or write did not do what was asked, for the player to read. Empty if all is well.
 var trouble := ""
 var _path: String
@@ -23,6 +30,7 @@ var _upgrade: Callable
 var _since := 0.0
 # Slots with something in them that this game has not got to see, and why.
 var _shut := {}
+static var _last := 0.0
 
 
 func _init(path: String, version := 1, upgrade := Callable()) -> void:
@@ -43,7 +51,10 @@ func write(slot: String, data: Dictionary) -> bool:
 		var there := _look(name)
 		if there.get("locked", false): return _bar(slot, SHUT)
 		if there.get("version", 0) > _version: return _bar(slot, NEWER)
-	var body := var_to_bytes(data)
+	_last = maxf(Time.get_unix_time_from_system(), _last + 1e-5)
+	var whole := {}.merged(data)
+	whole[WHEN] = _last
+	var body := var_to_bytes(whole)
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	var out := FileAccess.open(path + ".tmp", FileAccess.WRITE)
 	if not out: return _fail()
@@ -122,6 +133,28 @@ static func _same_kind(a, b) -> bool:
 	return a.is_finite() if a is Vector2 or a is Vector3 or a is Transform3D or a is Basis or a is Quaternion else true
 
 
+## All that can be read in these slots, [{"slot", "data", "file", "when"}, ...], the newest first, whether it is a slot's last one or the one before. For a game that finds out only when it tries
+## whether a place is still there, and goes on with the first that will do. Nothing is said or barred here; `read` does that for the slot one stays with.
+func all(slots: Array) -> Array:
+	var out := []
+	for slot in slots:
+		for more in ["", ".old"]:
+			var found := _look(file(slot) + more)
+			if found.get("version", 0) > _version or found.get("data") == null: continue
+			var data := {}.merged(found.data)
+			# Two files of one second from before the time was written down: the slot's last one is the newer.
+			out.append({"slot": slot, "file": file(slot) + more, "when": found.when - (0.5 if more else 0.0) * float(found.when == floorf(found.when)),
+				"data": _upgrade.call(found.version, data) if found.version < _version and _upgrade.is_valid() else data})
+	out.sort_custom(func(a, b): return a.when > b.when)
+	return out
+
+
+## One of `all` that the game cannot go on with, such as a trip to a place that is not there today. A copy of it stays under a name of its own, `auto.1a2b3c4d.aside`, and saving goes on.
+func aside(save: Dictionary) -> bool:
+	var to := "%s.%s.aside" % [file(save.slot), FileAccess.get_sha256(save.file).left(8)]
+	return FileAccess.file_exists(to) or DirAccess.copy_absolute(save.file, to) == OK
+
+
 func has(slot: String) -> bool:
 	return FileAccess.file_exists(file(slot)) or FileAccess.file_exists(file(slot) + ".old")
 
@@ -141,16 +174,33 @@ static func _sum(body: PackedByteArray) -> PackedByteArray:
 	return hash.finish()
 
 
+## A file that Godot's own store_var wrote, for `foreign`. How long it is stands at its head, so half of one is known without a word from the engine.
+static func stored_var(path: String) -> Variant:
+	var from := FileAccess.open(path, FileAccess.READ)
+	if from == null or from.get_length() <= 4 or from.get_32() != from.get_length() - 4: return null
+	from.seek(0)
+	return from.get_var(false)
+
+
 # { version, data }, where data is null if the file is no whole save, or { locked } if it cannot be opened.
 func _look(path: String) -> Dictionary:
 	var from := FileAccess.open(path, FileAccess.READ)
 	if not from: return {"locked": true} if FileAccess.file_exists(path) else {}
-	if from.get_length() < MARK.length() + 36 or from.get_buffer(MARK.length()).get_string_from_ascii() != MARK: return {}
+	if from.get_length() < MARK.length() + 36 or from.get_buffer(MARK.length()).get_string_from_ascii() != MARK:
+		from.close()
+		var before: Variant = foreign.call(path) if foreign.is_valid() else null
+		return {"version": 0, "data": before, "when": float(FileAccess.get_modified_time(path))} if before is Dictionary else {}
 	var out := {"version": from.get_32(), "data": null}
 	var sum := from.get_buffer(32)
 	var body := from.get_buffer(from.get_length() - from.get_position())
 	if sum != _sum(body): return out
 	# Never objects: a save is somebody else's file.
 	var data = bytes_to_var(body)
-	if data is Dictionary: out.data = data
+	if data is Dictionary:
+		var when: Variant = data.get(WHEN)
+		out.when = when if when is float and is_finite(when) else float(FileAccess.get_modified_time(path))
+		# Whatever is saved from now on is newer, even if the clock was wrong that day.
+		_last = maxf(_last, out.when)
+		data.erase(WHEN)
+		out.data = data
 	return out

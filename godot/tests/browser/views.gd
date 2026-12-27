@@ -61,6 +61,10 @@ func tour():
 	var scene = get_tree().current_scene
 	while scene.opening > 0.0: await get_tree().process_frame
 	var g = scene.game
+	# Those on the beach come later than the road.
+	for i in 1800:
+		if scene.beachgoers: break
+		await get_tree().process_frame
 	# The mirrors draw everything in a way of their own, and here all of them every frame.
 	scene.mirrors.every = 1
 	for preset in [1, 3, 4, 5, 6, 2]:

@@ -15,6 +15,8 @@ export const tables = [-1, 1].flatMap((side) =>
     x: side * (z < 190 ? 10 : 7.45),
     z,
     side,
+    // Which of its two seats can be reached. One has no room to sit down.
+    seats: side > 0 && z === 209 ? [1] : [-1, 1],
   })),
 )
 export const benches = [208.6, 214, 219.4].map((z) => ({ x: -14.85, z }))
@@ -64,8 +66,7 @@ export function terraceSeat(x, z) {
         sunset: true,
       }
   for (const a of tables)
-    for (const sign of [-1, 1]) {
-      if (a.x > 0 && a.z === 209 && sign < 0) continue
+    for (const sign of a.seats) {
       const row = a.z + sign * 1.12
       if (Math.hypot(x - a.x, z - row) < 1.22)
         return {

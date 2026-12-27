@@ -1,5 +1,13 @@
 # Wanderlust · Project state
 
+## The browser's open list, taken up · 27 December 2026
+
+The owner saw rings on the road toward a low sun and asked for everything on [the open list](docs/review-browser.md). Branch feat/browser-picture, Atum World #88 merged and pinned. The rings, a grey sky, black poles and a violet shade are gone, and a test holds eight views against the full game. The game arrives over a line that breaks, an update leaves whoever plays alone, trips are safer, and a new trip asks where to go. Astra looked at the finished batch, said hold, and its twelve findings are repaired.
+
+Not reached: under 100 MB before one drives (89 for the game, about 140 with road and people), and 10 s without movement at the start. Not a matter of the browser: plain walls and empty pavements, which are the next work on the place.
+
+Waiting for the owner: is it smooth, does anything look wrong? Bixby: is the surf right, any bridge bumpy? A Malibu morning with a light story or a free day? Where is it hosted for others?
+
 ## Malibu plays in the MacBook's browser · 27 December 2026
 
 The owner decided: the game goes out through the browser, runs on the player's computer, and has an app as an optional download, all from one Godot project. [All of Malibu](docs/godot-browser.md) now runs in Chrome and in Safari's engine on the owner's MacBook, mostly at 30 frames a second, and looks nearly like the full game. The road comes while one drives. Branch feat/browser-build, the engine's half is Atum World #86, merged and pinned.

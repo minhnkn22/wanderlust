@@ -1,4 +1,21 @@
 # Wanderlust development log
+## Rings on the road, and the rest of the review · 27 December 2026
+
+Branch feat/browser-picture, in Atum World fix/browser-picture. The owner drove toward the low sun, saw wavy rings on the road and asked for everything on [the open list](docs/review-browser.md).
+
+- **The rings were a real fault:** the road is stored upside down, and in the browser's renderer such a surface shades itself. My test drives all had the sun behind them.
+- **Three more faults showed once browser and full game lay side by side at the owner's pixels:** a flat grey sky, black poles and lamp posts, a violet shade under the car. All mended, in [Atum World](docs/godot-browser.md#what-was-wrong-and-why).
+- **A test now compares eight views** with the full renderer (`godot/tests/browser/pictures.py`), toward the sun as well.
+- **A new trip asks where to go,** and so does T. A number sends the car there. The stop in front of the studio is called by the studio's name.
+- **People on the beach, the pier and at the crossings come a little later** in a browser, as one parcel. What lies more than 2.6 km behind is let go again.
+- **Saving goes through Atum World's `keep.gd`.** Trips from before still open.
+- **An update no longer disturbs whoever is playing:** each version has a folder of its own.
+- **One break of the line while loading had meant no game.** Found by the first test on a bad line. Now the game comes in pieces that go on where they stopped.
+- **The black ceiling was in the full game as well:** my own colour for a lining, darker than any real black.
+- **The picture test had passed on the page with the rings.** Only trying it there showed that. It has a measure for thin lines now, and spoils its own pictures in four ways to prove itself.
+- **Astra said hold,** with twelve findings, three of them blocking. All repaired, each with a test where one is possible. I laid unusable trips aside instead of locking their slot, as it had proposed, because a locked slot would no longer save the new trip.
+- **My mistake with the owner's link:** for a quarter of an hour the MacBook's page led to a game that had not fully arrived. The game now goes first and the page that leads to it last.
+- Checked: all five engine parts, all four native parts, eight views, a drive in Chrome, Safari's engine and Firefox, one over a line cut five times, a whole trip. No shader came late in Chrome or Safari's engine.
 ## What the owner saw in the browser · 27 December 2026
 
 Branch feat/browser-lighter, in Atum World fix/browser-tones. [Both faults](docs/godot-browser.md#what-was-wrong-and-why) are Godot's own, mended on our side.

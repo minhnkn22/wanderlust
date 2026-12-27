@@ -171,7 +171,7 @@ func _finish(name: String, paint: bool) -> Material:
 
 ## A picture's mean colour, linear.
 static func mean_of(picture: Texture2D) -> Vector3:
-	var small := picture.get_image().duplicate() as Image
+	var small := preload("../display/simple.gd").image_of(picture).duplicate() as Image
 	if small.is_compressed(): small.decompress()
 	small.clear_mipmaps()
 	small.convert(Image.FORMAT_RGB8)

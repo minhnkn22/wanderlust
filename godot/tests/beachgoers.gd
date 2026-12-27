@@ -182,11 +182,9 @@ func _count(g) -> int:
 # The saved trip as one that was saved at another hour.
 func _hours(g, hour: float) -> bool:
 	var path: String = g.save_base + ".manual"
-	var file := FileAccess.open(path, FileAccess.READ)
-	var state: Dictionary = file.get_var(false)
-	file.close()
+	var state: Dictionary = g.keeper().read("manual")
 	state.hour = hour
-	file = FileAccess.open(path, FileAccess.WRITE)
+	var file := FileAccess.open(path, FileAccess.WRITE)
 	return file.store_var(state)
 
 

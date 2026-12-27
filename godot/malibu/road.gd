@@ -480,10 +480,8 @@ func seat_at(pos: Vector3) -> Dictionary:
 			var z: float = a.z + (0.61 if p.z > a.z else -0.61)
 			return {"at": deck * Vector3(a.x + LEAN, 0, z), "facing": yaw + PI / 2, "cam": yaw + PI / 2}
 	for a in data.deck.tables:
-		for side in [-1, 1]:
+		for side: float in a.seats:
 			var z: float = a.z + side * 1.12
-			if a.x > 0 and a.z == 209 and side < 0:
-				continue
 			if Vector2(p.x - a.x, p.z - z).length() < 1.22:
 				return {
 					"at": deck * Vector3(a.x, 0, z),

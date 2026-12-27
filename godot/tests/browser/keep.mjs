@@ -58,8 +58,9 @@ try {
   await begin()
   await page.mouse.click(640, 200)
   await page.keyboard.press('g', { delay: 120 })
-  await wait(12)
-  const driven = await kept()
+  // A busy computer gets less far in the same time.
+  let driven = {}
+  for (let i = 0; i < 12 && !(driven.mileage > 20); i++) { await wait(6); driven = await kept().catch(() => ({})) }
   assert(driven.mileage > 20, 'Nothing driven is kept: ' + JSON.stringify(driven))
   await page.evaluate(() => look_(true))
   await wait(3)
@@ -75,8 +76,8 @@ try {
   await page.screenshot({ path: join(out, 'keep-guide.png') })
   await page.keyboard.press('Shift+Slash', { delay: 120 })
   await page.keyboard.press('Shift+Digit4', { delay: 120 })
-  await wait(8)
-  const there = await kept()
+  let there = left
+  for (let i = 0; i < 8 && Math.abs(there.station - left.station) <= 500; i++) { await wait(6); there = await kept() }
   await page.screenshot({ path: join(out, 'keep-there.png') })
   assert(there.mileage >= left.mileage && there.water <= left.water && Math.abs(there.station - left.station) > 500, 'Going somewhere else began a new trip: ' + JSON.stringify({ left, there }))
   await begin()
