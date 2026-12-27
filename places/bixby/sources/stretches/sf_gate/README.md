@@ -112,6 +112,10 @@ Fort Point is one stretch of open country as `atum/tools/landscape` makes them, 
 | Bridge | `sheet.py`, `atum/tools/streets/suspension.py` | above | `bridge/` |
 | Fort | `fort.py` | the map's outline of the fort and its yard (relation 5504536), heights of the laser | `fort/`: 2,878 triangles. Outline and heights M; 88 windows on the land face, 66 gun ports towards the water, the gate, the granite bands and the brick's colour I, counted and judged in the two free photographs |
 
+| Shore | `shore.py` | the laser's edge of the land | `shore/`: 2,039 boulders between the lowest tide and the road, 26 alone in the water, as rows that the game draws as copies of four shapes; 100 posts with their chain at the road's edge. The band and the edge M; each stone's place invented from a seed; sizes, colours, the posts' spacing and height I from the photographs |
+
+After the lead looked at step 2 the sheet changed: steel `#a8351f`, a little darker and redder; the south tower shows the seams of its cells (42 in wide, D; plates of 35 ft, I); the anchorage steps in twice towards its top, shows its pours in two greys and upright strips on its sides (I, from the photographs; its box M).
+
 `game/data/story/sf_fort/place.json` has the sea: still water at mean sea level, 0.97 m (M, NOAA); a swell of 0.4 m and 60 m from the west and the bay's silt in its colour (I, by eye beside the photographs). The aerial photograph shows cars as specks and no person; nothing of it tells who was there.
 
 The town tool needs `npm ci` in the engine's `tools/streets`; the pinned copy in `atum/` has none, so `build.py` was run from an engine checkout.

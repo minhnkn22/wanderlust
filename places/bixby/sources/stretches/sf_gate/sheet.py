@@ -21,7 +21,8 @@ tower = dict(
 sheet = dict(
     version=1, name='Golden Gate Bridge',
     # I: the District prints C0 M69 Y100 K6 for print only. This is the paint as it reads in daylight photographs; set beside them in Chrome.
-    finishes=dict(steel='#b5412c', concrete='#b3aa9b', road='#3b3b3d', walk='#8b8985'),
+    # A little darker and redder after the lead looked at step 2; the concrete weathered grey as in the photographs, its pours in two tones.
+    finishes=dict(steel='#a8351f', seam='#7c2717', concrete='#9c958a', concrete_b='#8d867b', road='#3b3b3d', walk='#8b8985'),
     deck=dict(line=deck, ends=[-640.0, 1900.0],
               edge=14.35, road=9.45, kerb=0.25, slab=0.5, rail=1.25,       # M edge; D 62 ft between kerbs; I kerb, slab, rail
               truss=dict(half=13.72, deep=7.62, low=6.9, panel=7.62, chord=1.0, web=0.55)),    # M half, low; D-like 25 ft deep (I); M panels of half a hanger's step
@@ -30,7 +31,8 @@ sheet = dict(
                sags=[10.0, 143.5, 10.0],                                    # M fitted: 0.16 m rms in the main span
                tails=[[-480.0, 25.0], [SPAN + 480.0, 40.0]]),               # M south: it runs down through the arch's span into the housing; I north
     hangers=dict(step=15.24, radius=0.048, pair=0.6),                       # D 50 ft, ropes of 2 11/16 in, four at a place: drawn as two of double breadth
-    towers=[dict(s=0.0, foot=13.0, **tower, pier=dict(top=13.0, foot=-12.0, along=19.7, across=40.7,      # M above the water; I below it
+    towers=[dict(s=0.0, foot=13.0, **tower, cells=dict(wide=1.07, high=10.7),      # D cells of 42 in; I plates of 35 ft
+                  pier=dict(top=13.0, foot=-12.0, along=19.7, across=40.7,      # M above the water; I below it
                                                        fender=dict(along=47.0, across=90.0, top=6.0, wall=3.0))),       # M but the wall's thickness (I)
             dict(s=SPAN, foot=13.0, **tower, pier=dict(top=13.0, foot=-4.0, along=19.7, across=40.7))],  # I: it stands on the shore's rock
     pylons=[dict(s=[-351.0, -341.5], foot=-2.0, top=76.0, half=17.4, gate=10.5, steps=[[4.5, 1.0], [2.0, 2.0]]),       # M; I the gate's breadth
@@ -40,7 +42,8 @@ sheet = dict(
     bents=[dict(s=-560.0, foot=6.0), dict(s=-600.0, foot=10.0), dict(s=-628.0, foot=26.0),               # I where; M the ground under them
            dict(s=SPAN + 420.0, foot=45.0), dict(s=SPAN + 480.0, foot=45.0), dict(s=SPAN + 540.0, foot=45.0)],  # V: the far end, 2 km off
     # M: concrete to 54.5 m on the east side from s -519 to -465, right under the truss, as both photographs show it; 28.5 m on the west. I: one block
-    anchorages=[dict(s=[-520.0, -461.0], foot=4.0, top=54.5, half=17.4)],
+    # M its box; I the steps of its top, the bands of its pours and the strips on its sides, from the two photographs
+    anchorages=[dict(s=[-520.0, -461.0], foot=4.0, top=54.5, half=17.4, steps=[[7.0, 1.2], [3.0, 2.4]], lifts=3.0, ribs=7.4)],
     lamps={'step': 45.72, 'high': 8.5, 'from': -617.0},                    # M about 150 ft apart and 7.5 to 9.5 m high; D 128 posts in all
     near=[-640.0, -150.0])
 json.dump(sheet, open(os.path.join(HERE, 'bridge.json'), 'w'), indent=1)

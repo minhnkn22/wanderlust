@@ -22,10 +22,10 @@ const VIEWS := [
 	{"id": "fort", "p": [62, -52], "eye": 1.6, "look": [-330, 20, 40], "fov": 70},
 	# At the sea wall east of the fort, up to the arch and the tower.
 	{"id": "under", "p": [48, 30], "eye": 1.6, "look": [-150, 0, 110], "fov": 75},
-	{"id": "marin", "p": [48, 38], "eye": 1.6, "look": [900, 200, 60], "fov": 50},
+	{"id": "marin", "p": [40, 22], "eye": 1.6, "look": [900, 200, 60], "fov": 50},
 	# Round the bend where Long Avenue meets Marine Drive, from the car.
 	{"id": "bend", "p": [499, -236], "eye": 1.2, "look": [100, 0, 90], "fov": 55},
-	{"id": "drive", "p": [300, -150], "eye": 1.2, "look": [0, 0, 100], "fov": 55},
+	{"id": "drive", "p": [260, -113], "eye": 1.2, "look": [0, 0, 100], "fov": 55},
 	{"id": "above", "at": [-700, 500, 160], "look": [-380, 60, 0], "fov": 60},
 ]
 

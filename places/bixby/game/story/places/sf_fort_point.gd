@@ -12,6 +12,7 @@ var bridge: Suspension
 var floods: Array[SpotLight3D] = []
 var bounce: Array[OmniLight3D] = []
 var fort: Node3D
+var _paint: StandardMaterial3D
 var _rig: Node
 var _lit := Vector3.INF
 
@@ -19,6 +20,7 @@ var _lit := Vector3.INF
 func _ready() -> void:
 	place = JSON.parse_string(FileAccess.get_file_as_string(HERE + "place.json"))
 	_raise_fort()
+	_lay_shore()
 	var where: Dictionary = place.bridge
 	bridge = Suspension.new()
 	add_child(bridge)
@@ -57,19 +59,30 @@ func _ready() -> void:
 	around = true
 
 
+## A file of the tools with the materials of its surfaces by name; what has none takes the colour of its points.
+func _built(path: String, materials := {}) -> Node3D:
+	var doc := GLTFDocument.new()
+	var state := GLTFState.new()
+	if doc.append_from_buffer(FileAccess.get_file_as_bytes(path), "", state) != OK:
+		push_error("Unreadable " + path)
+		return null
+	if _paint == null:
+		_paint = StandardMaterial3D.new()
+		_paint.vertex_color_use_as_albedo = true
+		_paint.vertex_color_is_srgb = true
+		_paint.roughness = 0.85
+	var made := doc.generate_scene(state)
+	add_child(made)
+	for mesh: MeshInstance3D in made.find_children("*", "MeshInstance3D", true, false):
+		for i in mesh.mesh.get_surface_count():
+			mesh.set_surface_override_material(i, materials.get(mesh.mesh.surface_get_material(i).resource_name, _paint))
+	return made
+
+
 ## The fort as fort.py built it: brick with its picture, everything else in the colour of its points.
 func _raise_fort() -> void:
 	var read = JSON.parse_string(FileAccess.get_file_as_string(HERE + "fort/fort.json"))
 	if not read is Dictionary: return
-	var doc := GLTFDocument.new()
-	var state := GLTFState.new()
-	if doc.append_from_buffer(FileAccess.get_file_as_bytes(HERE + "fort/" + str(read.file)), "", state) != OK:
-		push_error("Unreadable fort")
-		return
-	var paint := StandardMaterial3D.new()
-	paint.vertex_color_use_as_albedo = true
-	paint.vertex_color_is_srgb = true
-	paint.roughness = 0.85
 	var brick := StandardMaterial3D.new()
 	brick.roughness = 0.9
 	var picture := Image.new()
@@ -78,12 +91,63 @@ func _raise_fort() -> void:
 		brick.albedo_texture = ImageTexture.create_from_image(picture)
 		brick.uv1_scale = Vector3.ONE / float(read.brick.metres)
 		brick.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	var all := {"plain": paint, "brick": brick}
-	fort = doc.generate_scene(state)
-	add_child(fort)
-	for mesh: MeshInstance3D in fort.find_children("*", "MeshInstance3D", true, false):
-		for i in mesh.mesh.get_surface_count():
-			mesh.set_surface_override_material(i, all.get(mesh.mesh.surface_get_material(i).resource_name, paint))
+	fort = _built(HERE + "fort/" + str(read.file), {"brick": brick})
+
+
+## The posts and their chain at the road's edge, and the boulders below it: every stone a copy of one of four shapes, where shore.py laid it.
+func _lay_shore() -> void:
+	var read = JSON.parse_string(FileAccess.get_file_as_string(HERE + "shore/shore.json"))
+	if not read is Dictionary: return
+	_built(HERE + "shore/" + str(read.file))
+	var rows: Array = read.get("stones_at", [])
+	var rock := StandardMaterial3D.new()
+	rock.vertex_color_use_as_albedo = true
+	rock.albedo_color = Color(str(read.get("tone", "#6a6860")))
+	rock.roughness = 0.8
+	var shapes := 4
+	var random := RandomNumberGenerator.new()
+	random.seed = 1937
+	for shape in shapes:
+		var mine := rows.filter(func(row): return int(absf(row[0] * 7.0 + row[2] * 13.0)) % shapes == shape)
+		if mine.is_empty(): continue
+		var many := MultiMesh.new()
+		many.transform_format = MultiMesh.TRANSFORM_3D
+		many.use_colors = true
+		many.mesh = _stone(random)
+		many.instance_count = mine.size()
+		for i in mine.size():
+			var row: Array = mine[i]
+			many.set_instance_transform(i, Transform3D(Basis(Vector3.UP, row[6]).scaled(Vector3(row[3], row[4], row[5])), Vector3(row[0], row[1], row[2])))
+			many.set_instance_color(i, Color(row[7], row[7], row[7]))
+		var stones := MultiMeshInstance3D.new()
+		stones.multimesh = many
+		stones.material_override = rock
+		add_child(stones)
+
+
+## A broken stone a metre across: a ball of twelve corners, each pushed in or out, with flat faces.
+static func _stone(random: RandomNumberGenerator) -> ArrayMesh:
+	var t := (1.0 + sqrt(5.0)) / 2.0
+	var corners: Array[Vector3] = []
+	for c: Vector3 in [Vector3(-1, t, 0), Vector3(1, t, 0), Vector3(-1, -t, 0), Vector3(1, -t, 0), Vector3(0, -1, t), Vector3(0, 1, t), Vector3(0, -1, -t), Vector3(0, 1, -t), Vector3(t, 0, -1), Vector3(t, 0, 1), Vector3(-t, 0, -1), Vector3(-t, 0, 1)]:
+		corners.append(c.normalized() * 0.5 * random.randf_range(0.72, 1.18))
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for f: Array in [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]]:
+		var a := corners[f[0]]
+		var b := corners[f[2]]
+		var c := corners[f[1]]
+		var normal := (c - a).cross(b - a).normalized()
+		if normal.dot(a + b + c) < 0.0:
+			var swap := b
+			b = c
+			c = swap
+			normal = -normal
+		for p: Vector3 in [a, b, c]:
+			tool.set_normal(normal)
+			tool.set_color(Color.WHITE)
+			tool.add_vertex(p)
+	return tool.commit()
 
 
 ## A point of the bridge in the world: metres along it from the south tower, across to the east, and up.
