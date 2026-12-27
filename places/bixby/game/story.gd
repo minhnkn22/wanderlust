@@ -27,7 +27,7 @@ const SHOT := 3.8
 const TOWN_PATH := "res://data/story/town"
 const ANCHORS := ["door", "counter", "seat", "desk", "bay"]
 const CAR := "res://assets/cars/model_y"
-const BUBUEYS_PARCELS := ["res://assets/people/lookout", "res://assets/story/sm_bubueys/plants", "res://assets/story/sm_bubueys/guests"]
+const BUBUEYS_PARCELS := ["res://assets/people/lookout", "res://assets/story/sm_bubueys/plants", "res://assets/story/sm_bubueys/guests", "res://assets/sounds/cafe"]
 const ROAD_SCANS_PARCEL := "res://assets/road_scans"
 const ROAD_SOON := 1200.0
 

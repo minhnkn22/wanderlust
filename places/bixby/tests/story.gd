@@ -184,7 +184,7 @@ func run() -> void:
 	# What is heard: the street through walls, then through the open door, then in the open.
 	var ears = scene.ears
 	var bedside: Vector3 = home.frame * Vector3(2.05, 1.6, 2.4)
-	check(ears.places.size() == 2 and ears.places["sm/bubueys"]._beds.size() == 2 and ears.places["sm/bubueys"]._single.size() == 5, "Every sound of both places has its recording and its spot")
+	check(ears.places.size() == 3 and ears.places["sm/bubueys:everyday"]._beds.size() == 2 and ears.places["sm/bubueys:everyday"]._single.size() == 5 and ears.places["sm/bubueys:cafe"]._beds.size() == 3 and ears.places["sm/bubueys:cafe"]._single.size() == 4, "Every sound of both places has its recording and its spot")
 	scene.camera.global_position = bedside
 	for i in 60: ears.hear(DT)
 	var behind: float = ears.loss
@@ -264,7 +264,7 @@ func run() -> void:
 			scene.keep.every = 0.0
 			_press(scene, "advance")
 			await _curtain(scene)
-			check(scene.journey.active_pin().id == cp_id and scene.road == null and scene.shells.has("sm/bubueys") and scene.ears.places.size() == 2, "A failed download leaves the café and the next cut intact")
+			check(scene.journey.active_pin().id == cp_id and scene.road == null and scene.shells.has("sm/bubueys") and scene.ears.places.size() == 3, "A failed download leaves the café and the next cut intact")
 			check(scene.keep.read("auto").journey.active_scene == "sm", "The autosave stays in town until a road opens")
 			spec.start_stretch = start
 			scene.keep.every = 12.0

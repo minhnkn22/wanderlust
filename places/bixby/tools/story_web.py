@@ -89,7 +89,7 @@ def required_parts(src: Path, scans_dir: Path | None) -> Path:
         for file in rows[name]["files"]:
             if not (scan_source / name / file).is_file():
                 sys.exit(f"Missing road scan: {name}/{file}")
-    for folder in ("people/lookout", "story/sm_bubueys/plants", "story/sm_bubueys/guests"):
+    for folder in ("people/lookout", "story/sm_bubueys/plants", "story/sm_bubueys/guests", "sounds/cafe"):
         if not (src / "assets" / folder).is_dir():
             sys.exit(f"Missing café parcel: {folder}")
     for town in [src / "data/story/sm", *(src / "data/stretches" / sid / "town" for sid in ROAD_STRETCHES)]:
@@ -239,6 +239,10 @@ def stage_game(src: Path, dst: Path, parts: Path, include_car: bool, scans_dir: 
         out_pck = parts / "assets/people/lookout.pck"
         out_pck.parent.mkdir(parents=True, exist_ok=True)
         print(run(os.environ["GODOT"], "--headless", "--script", parcel_script, "--", (src / "assets/people/lookout").resolve(), "res://assets/people/lookout", out_pck.resolve()).strip().splitlines()[-1])
+    if (src / "assets/sounds/cafe").is_dir():
+        out_pck = parts / "assets/sounds/cafe.pck"
+        out_pck.parent.mkdir(parents=True, exist_ok=True)
+        print(run(os.environ["GODOT"], "--headless", "--script", parcel_script, "--", (src / "assets/sounds/cafe").resolve(), "res://assets/sounds/cafe", out_pck.resolve()).strip().splitlines()[-1])
     for kind in ("plants", "guests"):
         at = src / "assets/story/sm_bubueys" / kind
         if at.is_dir():

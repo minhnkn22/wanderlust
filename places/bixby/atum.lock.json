@@ -1,7 +1,7 @@
 {
  "version": 2,
  "repository": "https://github.com/anka-ventures-labs/atum-world",
- "commit": "95587bc07b51d4968877326657a87c0b480fc6a3",
+ "commit": "9a8f6f5231b7da13c48a3338dbdcbd429aa84e6a",
  "trees": {
   "addons/anka_world": "game/addons/anka_world",
   "tools": "atum/tools",
@@ -19,14 +19,15 @@
   "assets/cars/porsche_930": "game/assets/cars/porsche_930",
   "assets/people/lookout": "game/assets/people/lookout",
   "assets/sounds/central_california": "game/assets/sounds/central_california",
-  "assets/sounds/falling_water": "game/assets/sounds/falling_water"
+  "assets/sounds/falling_water": "game/assets/sounds/falling_water",
+  "assets/sounds/cafe": "game/assets/sounds/cafe"
  },
  "files": {
   "atum/AGENTS.md": "23c7e64fe7c09e6f67541d736b536f3bf3dbd5944a0ce511341546a0e82cc014",
   "atum/LESSONS.md": "1f5b7a9d745f162c16d6b4f1bcb0f9a7e503bf97cc9fc49f45f94cb5765fb976",
   "atum/LICENSE": "693b30ae48cc496bb0aad257c682c837f78240f8cc145eae2d40f2b8d759d7a2",
   "atum/PLAYBOOK.md": "079eee31fb144aaac96af7929a31cd4422e81a623bc0465946b45c6d151840a1",
-  "atum/SOURCES.md": "388f03cfa7ea1d21912413d8f9a6fb0bc6a9b81ed44fb5c5bb3f0887439ea597",
+  "atum/SOURCES.md": "a98d92597c9b4e2293affd8f9d7c86969ff1c876938787be810cdaa9430cb4cd",
   "atum/tools/cloud_deck.py": "733784b8cd627ebff2a49f5cb0c5b044763d739c5b3a6298a53fb69bfa6d93d6",
   "atum/tools/fonts.gd": "56da5516d78bcb2665bb8c58bc0c364223de985c3c4802b9904adb53505cbff0",
   "atum/tools/fronts/README.md": "289e208310a2fe8b21ecbd71283cb53b47aa6d1274091fdb1484d9373a5e25e9",
@@ -786,6 +787,11 @@
   "game/assets/people/lookout/m16/standing.json": "ad194ffd9e8dc065b557506af89a9404c4c28f6f0cd843c3ba52e4c83f56cb1d",
   "game/assets/people/lookout/m16/standing.motion.bin": "60ac66b977ab1e5f33f4c4c0724f5b0856f6a418e5f12b7524329c665086da26",
   "game/assets/people/lookout/m16/standing.webp.bin": "99fb9fde0e6d237893d00e5d4eda40bbcf1318481a6b48690fadae7f2e50ab99",
+  "game/assets/sounds/cafe/CREDITS.md": "68491f6e231d614760d8ed07a52131358f8a51e466d8fcc275c5f66d46984b21",
+  "game/assets/sounds/cafe/README.md": "a28fe2b45e3c1dda7c4239dd7675833f7ae380e3e247a8cfbbd330048b463325",
+  "game/assets/sounds/cafe/recipe.json": "a52b2ddd20b3a54037cf7e099848c2c36522aea88e3140efe24f23d0d0e289a8",
+  "game/assets/sounds/cafe/sounds.bin": "f963c9508ff182fee1463871d40904ee5b55b2d9af7c88987e0639b4b3a565e2",
+  "game/assets/sounds/cafe/sounds.json": "597dab14d6adae4442c1e90540da5a43a21b867ea1acfeef541bdcf8908af978",
   "game/assets/sounds/central_california/CREDITS.md": "8e8f4deba8fbacced2d8546d684b5d4005a99672b3bbb1e27d2da38acfd4e0be",
   "game/assets/sounds/central_california/README.md": "479adaddbc8aa5b9aef6774aa50c7dfa274e2586b27e7ad3e375de094753c832",
   "game/assets/sounds/central_california/calls.json": "2b7c4046eb7b5240d696107d43dd5879fb4c80b6bd84f9e208061bfaf183e2c8",

@@ -1,0 +1,194 @@
+{
+ "name": "sounds",
+ "about": "A café at work. Every recording is one FSD50K clip whose own licence is CC0. CREDITS.md has the list.",
+ "sources": {
+  "260121": {
+   "title": "Indoor adult murmur, small group.wav",
+   "by": "SpliceSound",
+   "license": "CC0-1.0",
+   "page": "https://freesound.org/s/260121/",
+   "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/260121.wav",
+   "sha256": "5c4327bc1e99b09ce45f191c35d27efa6b029964a48f1af740e19ae9611eb9ec"
+  },
+  "216012": {
+   "title": "The Making of a Latte .wav",
+   "by": "brainwaves8",
+   "license": "CC0-1.0",
+   "page": "https://freesound.org/s/216012/",
+   "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/216012.wav",
+   "sha256": "278155b371f871f777666418b2a3f8c6b5a011266103e55fdcfa259d991602ad"
+  },
+  "218285": {
+   "title": "milk frothing",
+   "by": "tkesslert",
+   "license": "CC0-1.0",
+   "page": "https://freesound.org/s/218285/",
+   "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/218285.wav",
+   "sha256": "daf195da40f7a84ecc920c6d53c0f838a0fa07f6b427d869ca4b5136d1de2682"
+  },
+  "153290": {
+   "title": "Coffee machine steam",
+   "by": "gerardcatala",
+   "license": "CC0-1.0",
+   "page": "https://freesound.org/s/153290/",
+   "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/153290.wav",
+   "sha256": "01c65c7112c23f244369476db7adeab3cc177991702470c0d9a3022e559d5be1"
+  },
+  "56563": {
+   "title": "coffeegrinder.wav",
+   "by": "guitarguy1985",
+   "license": "CC0-1.0",
+   "page": "https://freesound.org/s/56563/",
+   "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/eval/56563.wav",
+   "sha256": "192707cf30113a986f52036e1160b1bcdcaf8038d9511a86c14a4b6fc97cd555"
+  },
+  "316643": {
+   "title": "dishes clearing.aiff",
+   "by": "benjaminharveydesign",
+   "license": "CC0-1.0",
+   "page": "https://freesound.org/s/316643/",
+   "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/316643.wav",
+   "sha256": "15d8dcc267ae0017112252e2d5e3fdba8c051be0b61fffec0e8e1d9233f95f9f"
+  },
+  "377044": {
+   "title": "Placing plate on plates",
+   "by": "13GPanska_Kovanda_Milan",
+   "license": "CC0-1.0",
+   "page": "https://freesound.org/s/377044/",
+   "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/377044.wav",
+   "sha256": "f5355316bf1f7238980361aeb238d2f28d76b9b40e600ae064b7400bbdd50573"
+  },
+  "260123": {
+   "title": "Indoor adult murmur, large group.wav",
+   "by": "SpliceSound",
+   "license": "CC0-1.0",
+   "page": "https://freesound.org/s/260123/",
+   "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/260123.wav",
+   "sha256": "85fb87c1b30e00f21343c0bc37fa7efc91b130514394369c4057923384450f38"
+  },
+  "174229": {
+   "title": "restaurant.wav",
+   "by": "cognito perceptu",
+   "license": "CC0-1.0",
+   "page": "https://freesound.org/s/174229/",
+   "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/eval/174229.wav",
+   "sha256": "f1fa34e8396558b0fabc5e6a917b097c7793f72cd97ab86d086d4067047d6766"
+  }
+ },
+ "clips": {
+  "murmur": {
+   "from": "260121",
+   "at": [
+    0,
+    14.5
+   ],
+   "loop": 2.5,
+   "low": 120,
+   "high": 4500
+  },
+  "murmur_more": {
+   "from": "260123",
+   "at": [
+    4.5,
+    21
+   ],
+   "loop": 2.5,
+   "low": 120,
+   "high": 4500
+  },
+  "full_house": {
+   "from": "174229",
+   "at": [
+    1,
+    18
+   ],
+   "loop": 2.5,
+   "low": 120,
+   "high": 5000
+  },
+  "steam": [
+   {
+    "from": "216012",
+    "at": [
+     2.25,
+     4.62
+    ],
+    "low": 80,
+    "fade": [
+     0.02,
+     0.1
+    ]
+   },
+   {
+    "from": "218285",
+    "at": [
+     2.4,
+     8.6
+    ],
+    "low": 80,
+    "fade": [
+     0.1,
+     0.5
+    ]
+   },
+   {
+    "from": "153290",
+    "at": [
+     0.3,
+     4.8
+    ],
+    "low": 80,
+    "fade": [
+     0.05,
+     0.3
+    ]
+   }
+  ],
+  "grinder": [
+   {
+    "from": "56563",
+    "at": [
+     0.1,
+     4.68
+    ],
+    "low": 60,
+    "fade": [
+     0.08,
+     0.05
+    ]
+   },
+   {
+    "from": "56563",
+    "at": [
+     5.7,
+     8.15
+    ],
+    "low": 60,
+    "fade": [
+     0.05,
+     0.1
+    ]
+   }
+  ],
+  "tableware": {
+   "from": "316643",
+   "hits": 10,
+   "gap": 0.3,
+   "length": 0.55,
+   "low": 200,
+   "clean": 12
+  },
+  "plate": {
+   "from": "377044",
+   "at": [
+    0.98,
+    1.95
+   ],
+   "low": 100,
+   "fade": [
+    0.005,
+    0.2
+   ]
+  }
+ }
+}
