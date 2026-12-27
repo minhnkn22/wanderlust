@@ -59,6 +59,9 @@ seat, desk and bay are: its anchors go into the venue when it is mounted, so the
 
 ## Measurements
 
+With the real room, its street and 3.5 km of town in it, on the same machine and in the same Chrome, 27 December 2026: 69 MB before one plays, 14.5 s until one can move, 16.7 ms a frame, tab 206 MB and graphics process 86 MB at the end. One waits 1.1 s
+when one gets into the car and up to 4 s in the first seconds of the drive, while the browser makes shaders. That is the next thing to mend. The table below is of the plain model before it.
+
 Measured on 27 December 2026 on an M2 Mac mini (8 GB) in headless Chrome (`1280 × 720`, Metal ANGLE, local Brotli server on `127.0.0.1:8031`) via `places/bixby/tools/story_browser_check.mjs`. Memory was sampled via `ps -axo pid=,rss=,command=` filtered to the isolated Chrome profile (`--type=renderer` for page, `--type=gpu-process` for graphics). Frame times were measured over 3 seconds of steady `requestAnimationFrame` deltas after gameplay.
 
 | Build | Export (unpacked -> Brotli) | Bytes before move | Time to ready | Page RSS (JS heap) | GPU process RSS | Frame time (median / p95 / max) | Errors |

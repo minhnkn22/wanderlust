@@ -42,6 +42,7 @@ var _cued := {}
 var _mounted_scene := ""
 # How far the opening's present shot has come, from 0 to 1.
 var _shot := 0.0
+var _filmed := -1
 
 
 func _ready() -> void:
@@ -522,6 +523,7 @@ func _process(dt: float) -> void:
 
 func _sync_camera(dt: float) -> void:
 	if journey.opening_active() and _film(journey.card_index, _shot): return
+	if _filmed != -1: _cut_to(-1)
 	if state() == "car" and ride:
 		camera.global_transform = ride.eye(dt, yaw, pitch)
 	else:
@@ -529,8 +531,16 @@ func _sync_camera(dt: float) -> void:
 		camera.rotation = Vector3(pitch, yaw, 0.0)
 
 
+# The eye is used to the light at once after a cut.
+func _cut_to(shot: int) -> void:
+	_filmed = shot
+	for sh: Shell in shells.values():
+		if sh.drawn() and sh.root.has_method("arrive"): sh.root.arrive()
+
+
 # The older game's three shots, from the place itself: down to the house from across the street, round the car, and up from the bed.
 func _film(shot: int, u: float) -> bool:
+	if shot != _filmed: _cut_to.call_deferred(shot)
 	var home := str(journey.data.get("origin", ""))
 	var door := venue_anchor(home, "door")
 	var bay := venue_anchor(home, "bay")
@@ -539,15 +549,22 @@ func _film(shot: int, u: float) -> bool:
 	out = out.normalized() if out.length() > 0.1 else Vector3.LEFT
 	if shot == 0:
 		var from := door + out * (23.0 - 7.0 * u) + out.cross(Vector3.UP) * (22.0 - 4.0 * u)
-		camera.look_at_from_position(Vector3(from.x, 12.0 - 4.0 * u, from.z), door + out * 5.0 + Vector3.UP * 0.5)
+		camera.look_at_from_position(Vector3(from.x, door.y + 11.0 - 4.0 * u, from.z), door + out * 5.0 + Vector3.UP * 0.5)
 	elif shot == 1 and ride:
 		var car := ride.car.global_transform
 		camera.look_at_from_position(car * Vector3(-3.0 + 2.0 * u, 1.32 - 0.43 * u, -5.65 + 0.9 * u), car * Vector3(0.32, 0.87, -1.0))
 	else:
 		# Sitting up in bed, and a look round to the door.
 		var ease := smoothstep(0.0, 1.0, u)
-		camera.position = walker.eye(yaw) - Vector3.UP * 0.55 * (1.0 - ease)
-		camera.rotation = Vector3(lerpf(-0.12, pitch, ease), yaw + 0.6 * (1.0 - ease), 0.0)
+		var bed := venue_anchor(home, "bed")
+		if bed.is_finite():
+			var eye := bed + Vector3.UP * lerpf(0.35, 0.62, ease)
+			var ahead := atan2(eye.x - door.x, eye.z - door.z)
+			camera.position = eye
+			camera.rotation = Vector3(-0.1, ahead - 0.5 * (1.0 - ease), 0.0)
+		else:
+			camera.position = walker.eye(yaw) - Vector3.UP * 0.55 * (1.0 - ease)
+			camera.rotation = Vector3(lerpf(-0.12, pitch, ease), yaw + 0.6 * (1.0 - ease), 0.0)
 	return true
 
 

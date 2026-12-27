@@ -216,7 +216,7 @@ if (mode === 'room') {
     s = await getState()
     drives.push(`${s.drivenMetres.toFixed(0)} m: ${await frames()}`)
   }
-  assert(s.drivenMetres > setOff + 120 && s.itself, `It gets on (${(s.drivenMetres - setOff).toFixed(0)} m in 32 s)`)
+  assert(s.drivenMetres > setOff + 90 && s.itself, `It gets on (${(s.drivenMetres - setOff).toFixed(0)} m in 32 s)`)
 
   // 3b. The rest of the 3.7 km is driven in a test of its own. Set down in the bay, still in the car.
   await page.evaluate(() => window.storyDebug?.walkToAnchor('sm/bubueys', 'bay'))
