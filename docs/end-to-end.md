@@ -13,6 +13,7 @@ Written 27 December 2026 as a plan. No product code was changed. It is to be rev
 5. **The story is the old one,** kept in data: wake at 2392 Dewey Street at 8:06, breakfast at Bubuey's, the Incline, Highway 1, eleven stamps on the way, Fort Point, and then one more: check in at 775 Bush Street. The old game ended at Fort Point.
 6. **The real distance stays.** Nothing is cut out of the road. Somebody finishes by saving and coming back, by letting the car drive, and by *riding ahead*: the same trip advanced to the next stop without being drawn.
 7. **First slice:** the whole story, plain, in two days. Then four lanes side by side: game, browser, road factory, and the places that want a strong visual hand.
+8. **The interface is a slice of its own and is already in work.** Much of what makes the old game look better at the story's places is on the glass, not behind it: the logo, a status bar with five gauges, a live map, a guide card with a photograph, key hints, a studio before the trip (5.6). The coordinating thread is building status bar, map and card as Godot controls in Atum World. This plan says what each stage must hand them, and puts the studio and the guide's stories in as slices 15 and 16.
 
 ## 2. What was claimed, and what the repository says
 
@@ -104,7 +105,7 @@ Riding ahead is not a cut: every metre can be driven, the car has travelled it, 
 
 | On this path the old game had | Old game | Godot today |
 | --- | --- | --- |
-| Named traveller, studio | `src/studio.js`, `src/identity.js`, `README.md:95` | **Partly.** Two default drivers, F6 (`godot/README.md`) |
+| Named traveller, studio before the trip | `src/studio.js` (815 lines), `src/identity.js`, `README.md:95` | **Partly.** Two default drivers, F6 (`godot/README.md:19`). No name, no studio. Slice 15 |
 | Opening cards | `src/opening.js` | **Missing** |
 | Guest room: wake, alarm, sleep | `sm.json:239-257`, `src/rooms.js`, `src/rest.js` | **Partly.** A studio at Carbon Beach with bed, coffee, shower, curtains (`godot/malibu/home.gd:36-45`). Engine makes furnished rooms from numbers (`tools/interior`) |
 | Out of the door, into the car | `src/boarding.js` | **There** in Malibu (`boarding.gd`, `godot/boarding.mjs`); simpler in the engine (`ride.enter`) |
@@ -120,8 +121,10 @@ Riding ahead is not a cut: every metre can be driven, the car has travelled it, 
 | 727 km of highway | `src/coast.js`, `src/streaming.js` | **Partly.** 2.9 km (Malibu) and 75 km (road) of about 727 |
 | City joined to highway | Two frames and a gateway (`ARCHITECTURE.md:74-76`, `sm.json:404`, `sm.json:870`) | **Missing**, and not needed in that form: see 5.2 |
 | Roadbook, pins, turn card | `src/itinerary.js`, `src/tripUI.js`, `src/wayfinding.js` | **Partly.** T with up to four places (Malibu); the engine's `streets/dash.gd` shows the streets around |
+| Status bar: clock, five gauges, buttons for assist, travel, sound, camera and pause; hints for what a key does now | `src/interface.js`, `src/hud.js`, `src/roadHUD.css`; the hints are written in `src/play.js` (`5386`: "Q Order here") | **Partly.** Two lines of text, and hints through the engine's `legend.gd` and `marks.gd` (`godot/malibu/hud.gd:5-15`, `86-100`). **In work:** slice I |
+| Live map: streets, car, pins, Directions | Map tiles fetched from OpenFreeMap while one plays (`src/interface.js:40`) | **Partly.** `streets/dash.gd:98` draws the streets around the car on the car's own screen. **In work:** slice I |
 | Checkpoints, Start here, players | `src/ledger.js`, `src/profiles.js` | **Missing** |
-| Coast guide, 52 places, photographs | `src/travelGuide.js`, `pacificStories.json`, `pacificPhotos.json` | **Missing.** Key 7 takes a photograph (`interface/photo.gd`) |
+| Coast guide: 56 cards (52 places, 4 areas), 61 photographs | `src/travelGuide.js`, `pacificStories.json`, `pacificPhotos.json` | **Missing.** Key 7 takes a photograph (`interface/photo.gd`). The card is in work (slice I), what it shows is slice 16 |
 | Saves | Three slots a player (`ARCHITECTURE.md:82`) | **There, twice over**: Malibu's `user://malibu-one-v1` (`game.gd:204`, `1575-1601`) and the road's (`main.gd:314-340`) |
 | Hotel: desk, room, sleep, breakfast | `src/lodges.js`, `sf.json:261-297` | **Partly.** Sleeping at home in Malibu |
 | San Francisco on its hills | `src/district.js`, `src/districtGrade.js`, `src/terraceFront.js` | **Missing** |
@@ -146,6 +149,8 @@ Riding ahead is not a cut: every metre can be driven, the car has travelled it, 
 | Venues and menus | `game/data/venues/ID.json` | Stable id (`sm/bubueys`), stretch, door, bay, counter, seats, hours, menu, prices |
 | Large data | The store folder outside Git, listed by hash in `places/california/store.json` (`tools/play/store.py`) | `ID-HASH.tar.xz` |
 | Road, streets, car, traffic, light, sea, plants, houses, rooms, saves, page | atum-world `addons/anka_world/`, `tools/` | Pinned by `atum.lock.json` |
+| The driving interface: status bar, map, card | atum-world `addons/anka_world/interface/`, built by the coordinating thread (slice I). Called from `godot/malibu/hud.gd` now and from `places/california/game/hud.gd` | Godot controls that are handed plain dictionaries (5.6) |
+| What the interface shows | `game/data/journey.json`, `venues/ID.json`, `guide.json`, each stretch's `town/` | 5.6 |
 | New and shared (5.3) | atum-world | — |
 | Three.js game, Malibu | wanderlust `src/`, `godot/` | Kept as they are |
 
@@ -221,6 +226,44 @@ How the 1.5 GB is spent (G, the first measurement is in slice 4): Godot and scri
 | Dressed, light | 15 MB with its place (G) | 250 MB | Page: one at a time, its neighbours stay light |
 
 The page never holds a third stretch: the one behind is let go before the one after next is asked for.
+
+### 5.6 The interface, and what each stage hands it
+
+(M) Seen in three pictures of the old game that the coordinating thread took on 27 December at the story's places (`~/Wanderlust-native/work/oldgame/morning.png`, `bubueys.png`, `hotel.png`, outside Git):
+
+- **While playing:** the logo; a status bar with the clock ("10:19 AM") and five small gauges (food, water, comfort, energy, battery); buttons Autopilot, Travel, sound, camera, pause; a map panel with the area's name ("Santa Monica", "San Francisco"), the battery ("78%"), streets, the street's name ("Bush Street"), the car as an arrow, a lettered pin (C for the café, H for the hotel), Directions and zoom; a guide card with a photograph ("1 / 3"), an address line ("1814 BERKELEY ST, SANTA MONICA"), a title, a story, a boxed note ("Chagaccino"), links and "1 / 56 visited"; a row of key hints ("Q Order here · 2 Water · 1 Chips · C Table view · E Stand · B Bag"); a line of text ("Golden Gate Hotel · Walk through the open door", `src/play.js:5276`); the credits of the map.
+- **Before the trip:** a studio with the tabs Driver and Vehicle, a name, a grid of ten figures and "Custom figure", views from front, side and back, "Santa Monica → San Francisco" and "Start journey".
+
+(M) The Godot game shows two lines of text and the engine's key hints (`godot/malibu/hud.gd:5-15`). The road game shows less.
+
+**Who builds what.** The coordinating thread builds status bar, map and card in Atum World's `addons/anka_world/interface/` and uses them first in `godot/malibu/hud.gd` (slice I, in work). No other slice edits those files. `places/california/game/hud.gd` belongs to lane G and does one thing: it hands the controls what follows. Until the controls are pinned, it shows the same facts as text, as today, so that no slice waits for another.
+
+**The rule.** A control knows no place, no stage and no file of the game. It is handed plain dictionaries, as `dash.show_now(now)` and `legend.show_rows(rows)` are today, in metres of the stretch one is in. The names below are a proposal; what counts is that each fact has one home.
+
+| Control | Is handed | Which comes from |
+| --- | --- | --- |
+| Status bar | `{hour, gauges: [{id, value, low}], assist, sound, paused}`, five gauges in the old order | The trip (`journey/trip.gd`, E5; today `godot/malibu/game.gd:103-109`) |
+| Map | `{area, street, here: [x, z, yaw], battery, lines, pins: [{id, letter, at}], route, next: {name, metres}, credit}` | `lines` and `street`: the stretch's `town/network.json`, of the stretch here and the next, which the road holds anyway. A sketched stretch has them too, so the map works on every kilometre from slice 1. `route`: `network.route()` inside the stretch, `road.onward()` beyond it. `credit`: `town.credit()`. Nothing is fetched while one plays, unlike the old map |
+| Map, whole road (the old Travel button) | The line, thinned, and the 17 checkpoints with their stamps | `sources/road/line.json` (8,201 points for 476 km today (M), so the whole line is about 100 kB (I)); `journey.json` |
+| Card | `{id, where, title, story, feature, detail, photos: [{file, author, license}], links, seen, of}` | `game/data/guide.json` (slice 16), chosen by the venue one is in or by a point and a radius |
+| Key hints | Rows of key and word, as `legend.gd` takes them | `interface/keys.gd`, which holds what every key does; the word for a venue's action ("Order here") from `venues/ID.json` |
+| Line of text, cards at the start and the end | `{text, seconds}`; `{kicker, title, body}` | `journey.json`, `venues/ID.json`: the texts of 3.2 |
+
+Three things in the data exist only because the interface needs them, and slice 1 writes them: a **letter and a door point** for each venue (`venues/ID.json`); an **area name for each stretch**, as a short list `areas: [{name, from}]` in `journey.json` (the old guide already names four areas and eleven regions, `pacificStories.json`); and the **name and point of each named stop**, which the checkpoints have.
+
+| Stage (3.2) | Map: lines and area | Pins and stops | Card | Texts and hints |
+| --- | --- | --- | --- | --- |
+| 1 Wake | Streets of `sm_dewey`; "Santa Monica" | The car outside | `sm`, Santa Monica | Opening cards 1 to 3; the room's welcome; hints for bed, alarm, shower, door |
+| 2 To breakfast | Streets of `sm_dewey` and `sm_berkeley`, with the route to the guest bay | C at the door of `sm/bubueys`; the bay | — | Roadbook 1, "Bubuey's · Breakfast on Berkeley Street"; next street and distance |
+| 3 Breakfast | `sm_berkeley`: the alley and Berkeley Street | C; the bay; the seat taken | `blueys`: "1814 BERKELEY ST, SANTA MONICA", story, the note on the Chagaccino | The café's welcome; the seated hints as in the picture; menu, ticket, tip |
+| 4 To the coast | `sm_berkeley`, `sm_incline`: Ocean Avenue and down the Incline | `incline`, `pch` | `smp`, `incline` | Roadbook 2; a line of text for each stamp |
+| 5 Highway 1 | The stretch's streets and the road; the area by stretch ("Malibu", "Big Sur") | The next named stop with its distance; charger, shop and restroom of the stretch; the offer to ride ahead | Whatever lies within its radius, about 45 of the 56 | Roadbook 3 to 11; "Ride ahead to …"; a warning when a gauge is low |
+| 6 San Francisco | City stretches; "San Francisco" | Fort Point | `sf` | The new stage text (3.2) |
+| 7 The Golden Gate | `sf_gate` | Fort Point, 45 m | `gate`, Golden Gate Bridge | The Fort Point line |
+| 8 Check in | `sf_bush`; "Bush Street" | H at the door of `sf/golden-gate` | `hotel`, "775 Bush St, San Francisco" | "Golden Gate Hotel · Walk through the open door"; the desk's welcome; the end card with 17 stamps |
+| 9 After | Any | The player's own | Any | — |
+
+**Photographs on the card.** (M) Of the 61 in `pacificPhotos.json`, 58 carry a free licence, an author, the address of the original and its hash (39 CC BY-SA, 6 CC BY, 9 public domain, 4 CC0). Three do not: `blue14`, `blue19` and `blue21`, the only pictures on the Bubuey's card, are marked "Official gallery" and were loaded from the café's own site while one played. They are not ours to ship and stay out of Git and the build (section 10, row 10).
 
 ## 6. The three tiers
 
@@ -319,7 +362,7 @@ The houses between Topanga and Carbon Beach as they stood before January 2025 ar
 
 ## 8. The order of work
 
-Each slice is a day or two and ends in something the owner opens in the browser on the MacBook. Lanes: **G** game, **B** browser, **R** road factory, **V** places that want a strong visual hand. A slice owns the files named; slices in different lanes touch no file in common once slice 1 has landed, except `game/data/journey.json` (lane G only) and `sources/road/onward.json` (lane R only; a dressed place writes into its own `sources/stretches/ID/dress/`). One heavy job at a time on the mini: lane R and any build queue behind each other.
+Each slice is a day or two and ends in something the owner opens in the browser on the MacBook. Lanes: **G** game, **B** browser, **R** road factory, **V** places that want a strong visual hand, **I** the interface, which the coordinating thread holds. A slice owns the files named; slices in different lanes touch no file in common once slice 1 has landed, except `game/data/journey.json` (lane G only) and `sources/road/onward.json` (lane R only; a dressed place writes into its own `sources/stretches/ID/dress/`). Only lane I edits the engine's `addons/anka_world/interface/` and `godot/malibu/hud.gd`. One heavy job at a time on the mini: lane R and any build queue behind each other.
 
 | # | Lane | Slice | After | Beside |
 | --- | --- | --- | --- | --- |
@@ -337,6 +380,9 @@ Each slice is a day or two and ends in something the owner opens in the browser 
 | 12 | V | Bush Street and the hotel | 6 | 11 |
 | 13 | V | The way into the city | 12 (E11) | 14 |
 | 14 | G | A whole trip, tested and told | 3, 12 | 13 |
+| I | I | The driving interface: status bar, map, card. **In work, the coordinating thread** | — | all |
+| 15 | I+V | The studio before the trip | 1, I | 2 to 13 |
+| 16 | I+G | The guide's stories | 1, I | 2 to 13 |
 
 ### Slice 1 · The whole story, plain (two days)
 
@@ -347,7 +393,7 @@ In this order, and each step is worth having without the next:
 2. `git mv places/bixby places/california`, links and `records/workshop` scripts follow. No other change in that commit.
 3. The line: `route.json` `to` moves to the foot of the Incline; two city legs by hand (Dewey Street to the Incline over Berkeley Street; the bridge plaza to Bush Street over Lincoln, Lombard and Van Ness, about 20 points each, off the map); the line north of Bixby to the plaza by `route.py`. E1, E2.
 4. `rebuild.sh onward`, then the sketch steps for each new id, overnight. The ruler.
-5. `game/data/journey.json` from `pacific.json` with the seventeenth checkpoint, `game/journey.gd` (stages, pin, cards, stamps, end card), three bare venues (`venues/sm_dewey.json`, `sm_bubueys.json`, `sf_golden_gate.json`): a floor, a door, one thing to press.
+5. `game/data/journey.json` from `pacific.json` with the seventeenth checkpoint, `game/journey.gd` (stages, pin, cards, stamps, end card), three bare venues (`venues/sm_dewey.json`, `sm_bubueys.json`, `sf_golden_gate.json`): a floor, a door, one thing to press. What the interface needs (5.6) is in these files from the first day: a letter and a door point for each venue, the area names, the texts. `game/hud.gd` shows them as text until the controls of slice I are pinned, then hands them over.
 6. Riding ahead in its plainest form: distance, clock, battery.
 
 **Owns:** `places/california/**` (new: `game/journey.gd`, `game/data/journey.json`, `game/data/venues/`, `tests/story.gd`), `godot/browser.py` or a copy for this game. Engine: E1, E2, E3.
@@ -436,9 +482,34 @@ In this order, and each step is worth having without the next:
 
 ### Slice 14 · A whole trip, tested and told (a day)
 
-**Ends in:** the roadbook with its thirteen stages, the coast guide's stories at their places, and a record of one assisted trip from the bed to the desk.
-**Owns:** `tests/whole_trip.gd`, `records/runs/california/`, `game/data/guide.json` from `pacificStories.json`.
+**Ends in:** the roadbook with its thirteen stages, and a record of one assisted trip from the bed to the desk. The guide's stories are slice 16.
+**Owns:** `tests/whole_trip.gd`, `records/runs/california/`.
 **Accepted when:** the run earns 17 stamps without a relocation, as the old one earned 16 (`lab/north.md:11`), and arrives with every need above zero, which the old one did not.
+
+### Slice I · The driving interface (in work, the coordinating thread)
+
+**Ends in:** the Malibu game with a status bar, a map and a card in place of its lines of text, then the same three in the one game.
+**Owns:** atum-world `addons/anka_world/interface/` (the three controls), `godot/malibu/hud.gd`. Nobody else edits these.
+**Data:** 5.6. From this plan's side: slice 1 writes letters, door points, area names and texts; slice 2 the gauges; slice 3 the stamps for the map of the whole road; slice 16 the cards.
+**Accepted when:** the controls show the right thing in two settings that differ, a town and the open road: in Malibu, and in the road game at Bixby, where there is no venue and the next stop is 20 km off. A test without a window hands each control its dictionary and reads back the words, as `legend.gd` allows with `text`. Nothing is fetched while one plays.
+**Risks:** a map that draws every street of a city stretch every frame (2,713 nodes in the old Santa Monica, `lab/north.md:44`): draw it once into a picture and move that. Touch: the page has no touch controls today, and the buttons of the status bar are the first that would need them.
+
+### Slice 15 · The studio before the trip (two days) · **strong visual hand**
+
+**Ends in:** on a new trip, before the room: the logo, the tabs Driver and Vehicle, a name, a grid of figures to choose from, the figure turning in front of the sea at sunrise, "Santa Monica → San Francisco", "Start journey". One press starts with what is set.
+**What exists:** (M) the old studio is `src/studio.js` and `src/identity.js`; its ten ready figures are listed in `src/data/rocketbox.json` (Microsoft Rocketbox, MIT). The engine already has Rocketbox adults as its cast and as drivers (`DATA.md:786`). The Godot game switches between two drivers with F6 and asks no name.
+**Owns:** `game/studio.gd`, `game/data/travellers.json` (id, name shown, figure, licence). The save's `trip` gains `traveller: {name, figure}` and `vehicle`. Engine: a control for a turning figure beside a form, if the starter can use it too.
+**Left out, and said so:** "Custom figure" (the old wardrobe on the MakeHuman body, `DATA.md:135`, `176`) and a second car. The Vehicle tab shows the one car there is.
+**Accepted when:** a test starts a trip as "Ada" with the third figure; card 3 reads "Morning, Ada" (`src/opening.js:35-38`); that figure stands in the room and sits at the wheel; both hold after a save is read back. In Chrome the studio is on the screen before the first stretch has arrived, and the stretch is fetched while one chooses.
+**Risks:** what ten whole figures weigh in the page was not measured; they come one at a time, the chosen one stays. The name is kept in the save on the player's machine and goes nowhere else.
+
+### Slice 16 · The guide's stories (a day)
+
+**Ends in:** the card opens by itself at Bubuey's, at the bridge, at the hotel and at each of the 56 places, with its story, its photographs and their credit, and counts "n / 56 visited".
+**Owns:** `tools/guide.py` (reads `src/builder/pacificStories.json` and `pacificPhotos.json`, writes `game/data/guide.json`; can be run again), `tests/guide.gd`. A card's photographs travel in the parcel of the stretch that holds its place, so they weigh nothing at the start and are there offline.
+**Data:** (M) 56 entries with `title`, `where`, `story`, `source`, up to three `photos`, and for some `feature`, `detail`, `references`. They are placed in the old game's terms: 36 by the name of a destination (`target`), 11 by `region`, 4 by `area`, 4 by `venue`, 1 by a route metre (`station`). Each becomes a venue id, an area, or a point on the earth with a radius (decision 3), through the old game's line as in 5.4.
+**Accepted when:** every card has a venue, an area, or a point within 300 m of the new line (a test without a window); every photograph in the build has an author and one of the licences named in 5.6, shown on the card; no file marked "Official gallery" is in the build; three cards visited in a test raise the count, and the count is in the save.
+**Risks:** where the 36 named destinations lie on the earth was not worked out for this plan. Whether a story quotes its source or retells it was not checked: each has a `source` and is the old game's text.
 
 ## 9. The five decisions that cost most if wrong
 
@@ -482,6 +553,7 @@ Work goes on with the recommendation in each row until the owner says otherwise.
 | 7 | The owner's own photographs or videos of the room, the alley and the hotel, if there are any | The best source there is. They stay outside Git and the build and are only measured |
 | 8 | Room for the road: 8.0 GiB are free on the mini, the full road is about 8 GB | Keep full packs in the Drive folder only, not mirrored on this disk; the page needs the light ones, about 1 GB |
 | 9 | The new text for the way into San Francisco (3.2) | As proposed there |
+| 10 | The photographs on the Bubuey's card. The old game shows three from the real café's own gallery, loaded from the café's site (5.6) | Not in the game or the build. The card shows a picture taken inside the game of the alley as slice 8 builds it, and keeps the old text that names the real café as its model |
 
 ## 11. Not verified
 
@@ -494,3 +566,6 @@ Work goes on with the recommendation in each row until the owner says otherwise.
 - Laser cover for San Mateo, Ventura, Santa Barbara and San Luis Obispo counties.
 - How much a browser keeps of a road it has already fetched, in Chrome and in Safari.
 - That a page at another address cannot read Malibu's trips: inferred from how browsers keep data by address.
+- The three controls of slice I: they are not in the engine at the pinned commit (the lock names 1bc5beff, the engine's folder stood at 950b10cf today), so the shapes in 5.6 were proposed without seeing them.
+- What the old buttons Travel and Directions and the row of tabs under the map do: seen in pictures, not read in code. `src/interface.js` and `src/hud.js` were not read line by line.
+- What whole figures and the guide's 58 photographs weigh in the page, and where the guide's 36 named destinations lie on the earth.
