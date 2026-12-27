@@ -58,7 +58,8 @@ from the lobby's floor, which is the pavement before the door (49.45 m).
 
 Second step, 28 December 2026, in Chrome (a page of the viewer by itself, WebGL 2 without threads, 1280 by 720, on the
 desk machine): `views/chrome.jpg` is the sheet, 8:06, 13:00, 18:30 and 21:00 from left to right, and
-`views/chrome.json` the numbers of all 13 views at those hours. `views/forward.*` are the first step's, kept to compare.
+`views/chrome.json` the numbers of all 13 views at those hours. `views/page.sh` makes that page and
+`views/chrome.mjs` photographs it; the hotel's views in the story's own page are the lead's to add. `views/forward.*` are the first step's, kept to compare.
 
 | What | Measured | Budget |
 |---|---|---|
