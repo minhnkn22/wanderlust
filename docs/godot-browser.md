@@ -122,19 +122,29 @@ What it costs: the first download is 26 MB larger, 115 instead of 89, since pack
 
 What is left: shaders about 1,065 MB (667 made, 404 drawn with), pictures and shapes 715, the game's own memory and its code 648, the window's own surfaces 273.
 
-**Do not measure by a morning's drive alone.** `TOUR=evening` in `try.mjs`, with a page built with `--beside views.gd`, drives for 45 s and then brings dusk, night, rain and a walk. Seconds that the game stood still, longest and in all:
+**Do not measure by a morning's drive alone.** `TOUR=evening` in `try.mjs`, with a page built with `--beside views.gd`, drives for 45 s and then brings dusk, night, rain by night, rain by day, from behind, and a walk at the café.
 
-| | Before | Now |
+CPU profiling (`PROFILE=1 GL=1`) of the dusk–night–rain window (38 s) on `feat/less-memory` confirmed that Chrome's `primed`/`again` pre-compile-and-delete pass did **not** avoid relink stalls: `gl.linkProgram -> getProgramParameter` alone spent **21.4 s** across 458 relinked programs (avg 46.7 ms each, single call up to 3.26 s), while no GDScript routine exceeded 100 ms. `ahead.js` now removes `primed`/`again`, filters the v2 `programs.json` by active screen density (`dpr <= 1` vs `dpr > 1`), keeps unmade occasions in compact typed arrays, and compiles each occasion (`dark`, `rain`, `foot`, `foot_dark`, `foot_rain`) on demand via `atumAhead.soon()`, dropping unclaimed programs when an occasion ends via `atumAhead.over()`. The game-side coordinator lives in `addons/anka_world/display/ahead.gd` (holding only sky state — never delaying player view changes — with a 20 s limit), while Malibu supplies only its table. Spreading `visitors.set_down`, `gathering.set_down`, `crossers.prepare`, and `beachgoers.setup` across frames (~10 ms budget when `gently` is set) removed the ~410 ms morning stall when `people.pck` arrived.
+
+Measured on the Mac mini after merging `#103` (70 mph highway, no crossings), longest stop and total ms in frames over 100 ms:
+
+| Stage (`TOUR=evening`, `1470×830@2x`) | Before (`feat/less-memory`, `PROFILE=1 GL=1` / lead uninstrumented) | After (`feat/no-pause`, `2x` / `1x`) |
 | --- | --- | --- |
-| At the start | 11.2 | 7.8 |
-| Morning's drive | 1.1, 12.9 | 0.7, 2.6 |
-| Dusk | 18.6 | 5.7 |
-| Night | 11.1 | 5.0, 5.7 |
-| Rain by night | 14.1 | 1.8, 5.9 |
-| Rain by day | 4.7, 9.5 | 0.8, 2.5 |
-| On foot | 3.8, 8.2 | 0.2, 0.4 |
+| Start (`game is there` / curtain opens) | 10 s / 14 s | **10 s / 13 s** (`1x`: 10 s / 12 s) |
+| Morning's drive (45 s) | 588 ms (3,761 ms >100) | **229 ms** (977 ms >100) / `1x`: **150 ms** (150 ms >100) |
+| Dusk | 4,174 ms / 5,700 ms (7,481 ms >100) | **130 ms** (574 ms >100) / `1x`: **304 ms** (1,741 ms >100) |
+| Night | 5,817 ms / 5,000 ms (9,169 ms >100) | **503 ms** (1,453 ms >100) / `1x`: **1,280 ms** (1,441 ms >100) — single first-draw PSO/FBO frame (`waited: 0, hurried: 0`) |
+| Rain by night | 8,604 ms / 1,800 ms (8,604 ms >100) | **381 ms** (1,079 ms >100) / `1x`: **227 ms** (1,010 ms >100) |
+| Rain by day | 4,060 ms (5,235 ms >100) | **116 ms** (116 ms >100) / `1x`: **90 ms** (0 ms >100) |
+| From behind | 1,858 ms (3,783 ms >100) | **69 ms** (0 ms >100) / `1x`: **78 ms** (0 ms >100) |
+| On foot at the café | 1,953 ms (4,926 ms >100) | **97 ms** (0 ms >100) / `1x`: **174 ms** (323 ms >100) |
 
-On that machine most of "before" was memory swapped out to the disk. What is left at dusk is shaders: about 150 are made at once, 37 ms each.
+The list of shaders was recorded anew on 28 December with engine #93 (1,845 programs), whose leaves and far cars have others. The same tour at `2x` with it: morning 160 ms, dusk 143, night 823, rain by night 207, rain by day 132, behind 66, on foot 91; `waited` 0, `hurried` 1, `missed` 21. Night has the longest stop left. A list laid beside the page by hand must have its length in `pieces.js` as well, or the page asks for it again without end ("The connection broke").
+| Shaders (`ahead / taken / waited / hurried / missed / again`) | `522 / 663 / 0 / 6 / 9 / 458` | **`520 / 1,290 / 0 / 0 / 2 / 0`** (`1x`: `436 / 939 / 0 / 0 / 2 / 0`) |
+
+Memory check (`memory.mjs`, `SIZE=1470,830,2`, `KEYS=g`, 30 s morning drive, with panels and `8a04a39f` unpacked clouds/guide photos): **2,907 MB** pre-GC (Tab 1,117 + GPU 1,790) / **2,882 MB** post-GC (Tab 1,089 + GPU 1,793; WASM 494.8/451.4 MB, JS 96.1/99.5 MB, GL 647.6 MB, `655` linked / `396` drawn, `waited: 0, hurried: 0, missed: 1`, `Errors: none`). Compared on the same pre-`#103` build against `feat/less-memory` (3,405 MB pre-GC / 2,986 MB post-GC), `feat/no-pause` kept memory slightly lower while eliminating multi-second evening shader stalls.
+
+In Safari's engine (`BROWSER=webkit`, `SIZE=1470,830,2`, `KEYS=g` 30 s): starts in 10 s / curtain opens 14 s, 32–34 ms median frame at 70 mph, `taken: 653, waited: 0, hurried: 0, missed: 1`, `PASS browser`.
 
 ## Still open
 

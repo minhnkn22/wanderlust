@@ -4,9 +4,14 @@ render_mode cull_disabled;
 varying flat vec4 look;     // rough, metal, what it is, flake
 varying flat vec3 coat;
 varying flat float lamps;
+varying vec4 shade;         // the part's own colour as it is written, and how open the corner is
 
 void vertex() {
-	look = CUSTOM0;
+	// Eight bytes in two pairs of texture coordinates, two a number: a custom channel and COLOR do not reach many instances in the
+	// Compatibility renderer.
+	vec4 first = floor(vec4(UV, UV2)), second = floor(fract(vec4(UV, UV2)) * 256. + .5);
+	look = vec4(first.x, second.x, first.y, second.y) / 255.;
+	shade = vec4(first.z, second.z, first.w, second.w) / 255.;
 	// INSTANCE_CUSTOM: the paint, and which lamps are lit: 1 lights, 2 brakes, 4 left, 8 right, 16 low beam.
 	coat = INSTANCE_CUSTOM.rgb;
 	lamps = INSTANCE_CUSTOM.a;
@@ -14,8 +19,8 @@ void vertex() {
 
 void fragment() {
 	int kind = int(look.z * 255. + .5), lit = int(lamps + .5);
-	vec3 own = pow(COLOR.rgb, vec3(2.2));
-	float open = COLOR.a;
+	vec3 own = pow(shade.rgb, vec3(2.2));
+	float open = shade.a;
 	ALBEDO = kind == 1 ? coat : own;
 	ROUGHNESS = look.x;
 	METALLIC = look.y;
