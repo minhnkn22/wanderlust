@@ -1,4 +1,21 @@
 # Wanderlust development log
+## What the owner saw in the browser · 27 December 2026
+
+Branch feat/browser-lighter, in Atum World fix/browser-tones. [Both faults](docs/godot-browser.md#what-was-wrong-and-why) are Godot's own, mended on our side.
+
+- **Trees lay stretched across the road,** always the same ones. Their tone was read as how far they sway.
+- **Far cars were all white** until one was near. The mark for paint was lost on the way to the graphics card.
+- **My tests had measured speed, sound and errors and looked at six standing views.** Now a drive also gives a sheet with a picture every five seconds (`records/workshop/web/sheet.sh`).
+- `localhost` is no link for anybody else. The page is on the tailnet from both Macs.
+- **Astra then reviewed all of the game,** and [its findings](docs/review-browser.md) are kept with what became of each. Repaired here:
+  - Shift and 1 to 6 went somewhere else by starting a new trip, and the next save wrote over the old one. Now only the place changes.
+  - A purchase could wait 12 s for its save, and one broken file lost the trip. Now it is saved within a second or so, the trip before is kept too, and the newest that can be read comes back. A browser that keeps nothing says so.
+  - A page out of sight went on driving. Now it saves, stops and is silent.
+  - People and sound went on behind the curtain, and two keys worked there.
+  - The car driving by itself never tired, and photographs were saved where no browser shows them.
+  - 13 MB of music came although nobody had switched it on.
+- **In a browser "?" and Shift with a number did nothing at all.** Browsers call those keys "?" and "$". A new test that plays a trip in Chrome (`godot/tests/browser/keep.mjs`) found it, and that the list of keys on the pause was squeezed into a strip.
+- **`keeping`** tests the trip. Writing it found that the older copies were not tried newest first, and `late_road` that my own repair had left the curtain open.
 ## Malibu in Chrome looks like the full game · 27 December 2026
 
 Branch feat/browser-build, in Atum World feat/browser. Work in progress, pushed to be safe. [Where it stands](docs/godot-browser.md).

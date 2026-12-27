@@ -45,6 +45,8 @@ It takes a finished native build, so both have the same data. It joins the small
 - **Too dark:** the simple renderer takes a shader's colour for a finished one, and ours reckon in light. `simple.gd` turns the shaders.
 - **Too bright in the sun:** that renderer adds the sun after the tone curve. The page mends it in the shaders the browser gets (`renderer.js`).
 - **Black parked cars:** rows of instances without a colour are read as black there.
+- **Trees pulled across the road:** the tone that each tree brings was read as its colour, and that is how far it sways. The engine now sends white along (`Simple.pour`). ![Before and after](../records/runs/engines/browser/stretched-and-repaired.webp)
+- **Far cars all white:** of four numbers per corner only the first arrived, so nothing was known to be paint. The page mends it (`renderer.js`).
 - **White hills:** more than 16 pictures in one surface. `stack.gd` puts them into arrays.
 - **Slow:** thousands of small pieces, drawn one by one. 3,967 became 706.
 - **The nearest piece came last:** Godot reads 64 kB of a download per frame unless told otherwise.
@@ -53,8 +55,16 @@ It takes a finished native build, so both have the same data. It joins the small
 - **Black strips on a Retina screen:** the engine set the size of a window that belongs to the page.
 - **Silence:** a browser plays each sound by itself unless the game's own mixer is switched on.
 
+## Trips and leaving
+
+- **Saved** every 5 s, a second after money changes, and when the page goes out of sight. There the browser may only write it down once one comes back, so up to 5 s can be lost by closing the tab.
+- **The trip before is kept** as `.old`. At the start the newest that can be read comes back. A private window keeps nothing, and the game says so.
+- **Out of sight it stops** and is silent (`interface/away.gd` in Atum World). Another window on top of it does not stop it.
+- `keeping` tests this in the game, `late_road` the curtain, and `node godot/tests/browser/keep.mjs PAGE OUT` a whole trip in Chrome: driven, left, taken elsewhere and opened again.
+
 ## Still open
 
+- [What a review of the whole game found](review-browser.md), in order.
 - 12 s at the start in which nothing moves, while the game sets up all it has. The page says so.
 - 106 MB is not yet less than 100. Seated and standing people are the largest part, about 33.
 - `scenery.gd` leaves out the landscape, some plants, the beach and the café's own light in this renderer. No glow, no contact shadows.

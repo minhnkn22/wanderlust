@@ -615,10 +615,15 @@ func _bring(center: Vector2):
 	if tile == null:
 		# Whole and still not to be read: a fault of the build, so no hurry to fetch it again.
 		_ask_again = Time.get_ticks_msec() + 10000
+		_unread += 1
 		return
 	tile.visible = false
 	add_child(tile)
 	all_sections[near] = tile
+
+var _unread := 0
+
+func trouble() -> bool: return _unread >= 3 or later.trouble()
 
 # A model says how long it is. Half of one, or a page that says sorry, does not fit.
 func _arrived(bytes: PackedByteArray, id: String) -> bool:

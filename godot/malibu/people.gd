@@ -42,7 +42,7 @@ func setup(game):
 	update_people(game, 0.0)
 
 func _unhandled_key_input(event: InputEvent):
-	if not session or not event.is_pressed() or event.is_echo() or session.get("paused") == true or session.get("capture") == true:
+	if not session or not event.is_pressed() or event.is_echo() or session.get("paused") == true or session.get("capture") == true or session.get("waiting") == true:
 		return
 	if event.keycode == KEY_F6:
 		select_avatar(catalog.players[(catalog.players.find(avatar_key) + 1) % catalog.players.size()])

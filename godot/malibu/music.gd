@@ -22,7 +22,10 @@ func _ready() -> void:
 	# Load alongside the other cabin audio, off the driving input path.
 	for track in [1, 2]:
 		var player := AudioStreamPlayer.new()
-		_later.ask("res://data/music%d.bin" % track, _arrived.bind(player), 1e5)
+		var path := "res://data/music%d.bin" % track
+		# In a browser only once somebody wants to hear it: they are 13 MB.
+		if _later.here(path): _later.ask(path, _arrived.bind(player))
+		else: player.set_meta(&"from", path)
 		add_child(player)
 		players.append(player)
 	set_process(false)
@@ -57,6 +60,9 @@ func sync(track: int, volume: float = 0.72, paused: bool = false, muted: bool = 
 	var unchanged := target == requested and frozen == paused and silent == quiet
 	if next == current and (not current or unchanged):
 		return
+	if next and next.has_meta(&"from"):
+		_later.ask(next.get_meta(&"from"), _arrived.bind(next))
+		next.remove_meta(&"from")
 	if next != current:
 		if outgoing:
 			outgoing.stop()

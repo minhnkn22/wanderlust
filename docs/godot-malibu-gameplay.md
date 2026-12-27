@@ -33,10 +33,10 @@ Start 1 puts the driver in the Moonbucks bay. F exits on the driver's side. Walk
 | G, T, minus and equals | Toggle assist, cycle the four destinations, adjust cruise by 5 mph. Arrival normally selects the other end of the coffee drive. |
 | B then 1, 2 or 4 | Use a snack, 125 ml of water or a sip of coffee. E at the shelf, cooler or restroom uses that service, and E at a mast of the [traffic lights](godot-signals.md) presses its button. |
 | R | Return to a clear driver's door or reset the car to its local lane. An empty battery gets the browser's roadside boost. |
-| H, Esc, F5, F9 | Hide HUD, pause, save or load the manual slot. |
-| 1 through 5 with bag closed | Start a fresh scene at shop driver, shop entrance, coast, pier gate or pier bench. With coffee, 4 sips and Shift+4 forces the pier start. Save manually before changing starts to retain the old trip. |
+| Tab, Esc, F5, F9 | Hide HUD, pause, save or load the manual slot. |
+| Shift and 1 through 6 | Go on at the shop as driver, at its entrance, on the coast, at the pier gate, on a pier bench or in the studio. Only the place changes: money, needs, purchases, distance and time stay. |
 
-The automatic slot is `user://malibu-one-v1.auto`. It updates every 12 simulation seconds and on window close or application pause. F5 and F9 use `user://malibu-one-v1.manual`. Writes use a temporary file followed by rename. Native Variant data without objects preserves exact transforms, motion, needs, transaction progress, traffic, seat and stand position, cup, wallet, clock and destination. The schema targets this version and route. Pause, transient notices and the save timer are presentation or scheduling state. The native slots have no browser migration.
+The automatic slot is `user://malibu-one-v1.auto`. It updates every 12 simulation seconds (5 in a browser), a second after money changes, on window close or application pause, and when a page goes out of sight. The one before stays as `.old`. F5 and F9 use `user://malibu-one-v1.manual`. Writes use a temporary file followed by rename. Native Variant data without objects preserves exact transforms, motion, needs, transaction progress, traffic, seat and stand position, cup, wallet, clock and destination. The schema targets this version and route. Pause, transient notices and the save timer are presentation or scheduling state. The native slots have no browser migration.
 
 ## Source and parity evidence
 
