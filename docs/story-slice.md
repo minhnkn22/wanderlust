@@ -111,7 +111,7 @@ A stretch that was asked for and then jumped over is let go by the engine (`onwa
 
 ### Recording the shaders anew
 
-`sh places/bixby/tools/story_record.sh PAGE` plays the story and Highway 1 through on an ordinary and a sharp screen and writes `story_programs.json.xz` from nothing. Do it whenever a shader, a kind of surface or a place has changed. The check says so: with the houses of Santa Monica but the old list, `missed` was 91 and the picture stopped for 2.3 seconds 40 metres after the car set off.
+`sh places/bixby/tools/story_record.sh PAGE` plays the story and Highway 1 through on an ordinary and a sharp screen and writes `story_programs.json.xz` from nothing. Do it whenever a shader, a kind of surface or a place has changed. The check says so: with the houses of Santa Monica but the old list, `missed` was 91 and the picture stopped for 2.3 seconds 40 metres after the car set off. The list of 28 December with Bush Street, the hotel and the lighter Highway 1 has 423 programs.
 
 ## Measurements
 
