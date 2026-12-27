@@ -100,6 +100,26 @@ LINE=4,160,30 KEYS=g node godot/tests/browser/try.mjs PAGE PICTURES 40     # MB 
 - **`interface/keep.gd` in Atum World** does the saving, for the app too. Trips from before are read as they are, and become the reserve copy.
 - `keeping` tests this in the game, `late_road` the curtain, and `node godot/tests/browser/keep.mjs PAGE OUT` a whole trip in Chrome: driven, left, taken elsewhere and opened again.
 
+## Memory
+
+Measured in headless Chrome on the Mac mini at the pixels of the owner's Retina window (`1470 × 830 × 2`), driving on Assist (`KEYS=g`) for 30 s after the curtain opens, with `node godot/tests/browser/memory.mjs`. Process memory is macOS `footprint -p` (physical footprint, not RSS); GL totals wrap every WebGL2 allocation and deletion; WASM reports both allocated linear memory and committed non-zero 4 KB pages.
+
+### Baseline (before reductions)
+
+| Stage | Tab footprint | GPU footprint | Tab + GPU | WASM (alloc / used) | JS heap (used / total) | GL total (tex / rb / buf) | Programs |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Game ready (16.7 s) | 1,426 MB | 1,974 MB | 3,400 MB | 495 / 396 MB | 446 / 499 MB | 1,206 MB (1,006 / 56 / 144) | 907 |
+| Curtain open (19.4 s) | 1,270 MB | 2,323 MB | 3,593 MB | 495 / 436 MB | 216 / 275 MB | 1,279 MB (1,043 / 56 / 181) | 1,084 |
+| Driving +10 s (34.6 s) | 1,544 MB | 2,795 MB | 4,339 MB | 495 / 438 MB | 360 / 421 MB | 1,495 MB (1,208 / 56 / 232) | 1,490 |
+| Driving +30 s (53.9 s) | 1,541 MB | 3,083 MB | **4,624 MB** | 495 / 437 MB | 289 / 329 MB | 1,546 MB (1,224 / 56 / 266) | 1,774 |
+
+Where the 4,624 MB went at +30 s:
+- **Uncompressed textures (~995 MB in Metal):** 457 MB `RGB8` (padded to 4 bytes/pixel = ~609 MB in Metal) + 386 MB `RGBA8`, zero GPU-compressed textures. Largest groups: 46× `1024×1024` RGB8 (184 MB), 14× `2304×784` RGBA8 standing crowd people (129 MB), 19× `1024×1024` RGBA8 (101 MB), 2× `1024×1024×8` RGB8 wall arrays (64 MB), 2× `1536×2816` RGBA8 far trees (44 MB), 2× `2048×2048` RGBA8 fuel pump faces (43 MB), 2× `4096×1024` RGB8 cloud decks (32 MB).
+- **Precompiled unused shaders (~900 MB GPU `tag 14` + ~280 MB unmapped):** `ahead.js` precompiled 2,054 programs in the background (`1,774` alive at +30 s while Godot used only `668`), never detached shaders after linking, and held the 27 MB `programs.json` parsed in JS heap.
+- **Empty reflection probe atlas (256 MB GPU):** Godot's default 64-slot reflection atlas allocated 128× `256×256×6` `RGB10_A2` cubemaps (260 MB total with sky) for a single `ReflectionProbe`.
+- **Distant streamed sections (266 MB GL buffers + WASM):** `ASK_WITHIN = 2000 m` / `KEEP_WITHIN = 2600 m` kept 133 of 175 sections loaded at +30 s even though visibility cuts off at 590–710 m.
+- **Renderer tab overhead (1,541 MB):** 495 MB WASM linear memory (peaked during setup, never shrinks), 139 MB `index.pck` + 22 MB `people.pck` in Emscripten MEMFS, and V8/PartitionAlloc buffers.
+
 ## Still open
 
 - [What a review of the whole game found](review-browser.md), in order.
