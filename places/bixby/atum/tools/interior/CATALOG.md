@@ -5,7 +5,7 @@ Written by `python3 -m tools.interior.catalog`. Do not edit by hand. [README.md]
 Sizes are metres before `size` scales them. Left and right are seen from in front of a fixture. Its handed
 features change sides with `mirror_x`. The footprint is given before turning, `size` in a description after it.
 
-88 archetypes.
+99 archetypes.
 
 A prop's `offset` is `[x, y, z]` in metres from its support's point, in the fixture's own
 directions: x toward its right end (toward its left with `mirror_x`), y up, z toward its
@@ -13,9 +13,9 @@ front. The point is the middle of the support unless the entry says otherwise.
 
 | Kind | Count | Where it goes |
 |---|---|---|
-| fixture | 46 | listed under `fixtures`, with `room`, `pos`, `yaw_deg` and optional `size` |
+| fixture | 56 | listed under `fixtures`, with `room`, `pos`, `yaw_deg` and optional `size` |
 | opening | 6 | listed under `openings`, on a wall between two rooms |
-| prop | 14 | listed under `props`, on a support or on a floor |
+| prop | 15 | listed under `props`, on a support or on a floor |
 | part | 11 | drawn by another archetype, or listed under `fixtures` on its own |
 | shell | 11 | drawn from the rooms and walls. Not listed by itself |
 
@@ -77,6 +77,24 @@ Shower behind glass, or open to the room with a strip in the floor, with a separ
 | `head` | rain | `rain` · `hand` | A rain head on a tall riser, or only a hand shower on a short bar. |
 | `kerb` | false | true or false | A raised stone kerb under the glass. |
 | `curtain` | 0 | 0 to 0.9 | Share of the front that a cloth curtain covers, from the end without the door. |
+
+### `slab_vanity`
+
+A bathroom cabinet with flush white fronts on bar pulls: two doors under the basin, a stack of drawers, a stone top with an oval basin, and a frameless mirror.
+
+- Footprint: 1.18 × 0.53 m (width × depth)
+- Handed features (facing the front): `drawers` (right by default)
+- Supports: `top` at 0.84 m
+- Finish slots: `counter` = stone.counter, `bowl` = ceramic.white, `tap` = metal.chrome, `fronts` = joinery.white, `pulls` = metal.steel, `dark` = metal.graphite, `glass` = mirror
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `width` | 1.18 | 0.6 to 2.4 |  |
+| `depth` | 0.53 | 0.42 to 0.65 |  |
+| `height` | 0.84 | 0.76 to 0.95 |  |
+| `drawer_side` | right | `left` · `right` | End with the drawers. Facing the front. |
+| `drawer_width` | 0.36 | 0 to 0.8 |  |
+| `mirror_top` | 2.05 | 1.4 to 2.5 |  |
 
 ### `toilet`
 
@@ -246,6 +264,25 @@ A cushion that leans back, a flat bed pillow or a round bolster.
 | `height` | 0.42 | 0.15 to 0.8 |  |
 | `depth` | 0.14 | 0.05 to 0.5 |  |
 | `seed` | 1 | 0 to 99 |  |
+
+### `slat_blind`
+
+A blind of flat painted slats on ladder cords, under a moulded valance.
+
+- Footprint: 1.02 × 0.08 m (width × depth)
+- Handed features (facing the front): `wand` (left by default)
+- Finish slots: `slats` = joinery.white, `valance` = joinery.white, `cord` = textile.sheet
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `width` | 1.02 | 0.3 to 3 |  |
+| `height` | 1.25 | 0.3 to 2.6 | With its valance. |
+| `bottom` | 0.82 | 0 to 2.4 | Lower edge above the floor. |
+| `slat` | 0.05 | 0.024 to 0.09 | Depth of a slat. |
+| `pitch` | 0.043 | 0.018 to 0.08 |  |
+| `tilt` | 22 | -80 to 80 | Degrees. Positive tips the room edge down. |
+| `slats` | true | true or false | Off leaves them to a game that turns them. |
+| `wand` | left | `left` · `right` | End with the tilt wand. Facing the front. |
 
 ### `split_ac`
 
@@ -746,6 +783,18 @@ Tiers of hanging glass bars on metal rings, wide above and narrow below, lit fro
 | `tiers` | 3 | 1 to 4 |  |
 | `height` | 0.5 | 0.15 to 1.2 | Of all tiers together. |
 
+### `dome_light`
+
+The flush lamp of American bedrooms: a bowl of opal glass in a stepped metal ring.
+
+- Footprint: 0.33 × 0.33 m (width × depth)
+- Finish slots: `ring` = metal.steel, `bowl` = light
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `width` | 0.33 | 0.2 to 0.6 | Diameter. |
+| `glow` | 0.55 | 0 to 3 | Strength in a bake. |
+
 ### `downlight`
 
 Recessed spot: a realtime light, its bake pool and a visible fitting.
@@ -756,6 +805,19 @@ Recessed spot: a realtime light, its bake pool and a visible fitting.
 |---|---|---|---|
 | `radius` | 0.066 | 0.03 to 0.15 |  |
 | `face` | deep | `deep` · `flush` | Deep: a small lamp behind a dark baffle. Flush: a panel that glows from rim to rim. A unit sets it for all under `shell`. |
+
+### `gooseneck_lamp`
+
+A desk lamp with a heavy round foot, a bent neck and a small spun shade. It looks towards local +Z.
+
+- Footprint: 0.15 × 0.35 m (width × depth)
+- Finish slots: `metal` = metal.steel, `bulb` = light
+- Loose furniture
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `height` | 0.4 | 0.25 to 0.7 |  |
+| `reach` | 0.2 | 0.08 to 0.4 | From the foot to the shade. |
 
 ### `led_strip`
 
@@ -780,6 +842,19 @@ Hanging lamp over a table or island.
 |---|---|---|---|
 | `drop` | 0.9 | 0.2 to 2.2 | Ceiling to the shade's lower edge. |
 | `diameter` | 0.36 | 0.12 to 0.9 |  |
+
+### `vanity_bar`
+
+A long shade of opal glass over a bathroom mirror, in slim metal bands.
+
+- Footprint: 0.62 × 0.11 m (width × depth)
+- Finish slots: `metal` = metal.chrome, `shade` = light
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `width` | 0.62 | 0.3 to 1.6 |  |
+| `centre` | 2.12 | 1.6 to 2.6 |  |
+| `glow` | 0.7 | 0 to 3 |  |
 
 ## Media
 
@@ -846,6 +921,23 @@ Swing door with frame, leaf, lever and a leaf collider that follows it.
 | `shut` | false | true or false | An inner door that should be found shut. It is drawn open all the same, see `rests` in the README. A door to the outside is drawn shut. |
 | `side_leaf` | 0 | 0 to 0.7 | Width of a narrow fixed leaf with one tall pane, at the end away from the hinge. 0 for none. |
 | `threshold` | 0 | 0 to 0.04 | Height of a stone sill across the foot of the opening, as at bathrooms. 0 for none. |
+
+### `flush_door`
+
+The leaf of a plain painted door on three butt hinges, with a lever on a round rose on both sides. Its casing belongs to the wall.
+
+- Footprint: 0.76 × 0.12 m (width × depth)
+- Handed features (facing the front): `hinge` (left by default)
+- Finish slots: `leaf` = joinery.white, `metal` = metal.steel, `dark` = metal.graphite
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `width` | 0.76 | 0.5 to 1.1 |  |
+| `height` | 2.03 | 1.8 to 2.4 |  |
+| `hinge` | left | `left` · `right` | End with the hinges. Facing the front. |
+| `angle` | 0 | 0 to 175 | How far it stands open, towards the viewer. |
+| `lock` | true | true or false | A keyhole in the lever. |
+| `hook` | false | true or false | Hooks over its upper edge. |
 
 ### `landing`
 
@@ -1073,6 +1165,20 @@ An upholstered footstool, a tapered pouf with a pad on top, or a round seat on f
 |---|---|---|---|
 | `height` | 0.42 | 0.25 to 0.8 |  |
 
+### `task_chair`
+
+A black office chair: a padded back on a curved bar, loop arms, a gas post and five castors.
+
+- Footprint: 0.62 × 0.62 m (width × depth)
+- Finish slots: `cover` = panel.black, `shell` = metal.graphite, `frame` = metal.black, `post` = metal.steel
+- Loose furniture
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `seat` | 0.46 | 0.38 to 0.56 |  |
+| `back` | 0.98 | 0.8 to 1.3 | Upper edge of the back. |
+| `arms` | true | true or false |  |
+
 ## Shell
 
 ### `baseboard`
@@ -1198,6 +1304,29 @@ Bed with its head at local -Z: a platform, a white box, a thin metal frame, or a
 | `rows` | 1 | 1 to 3 | upholstered_channel: pads one above the other. |
 | `drawers` | 2 | 0 to 3 | Light fronts along each side of the base. |
 
+### `board_bed`
+
+A bed with its head at local -Z: dark boards in a frame of square black tube, two leaning boards at the head, and a duvet that hangs in its own folds.
+
+- Footprint: 1.87 × 2.25 m (width × depth)
+- Supports: `pillows` at 0.54 m
+- Finish slots: `boards` = joinery.deep, `slats` = joinery.light, `frame` = metal.black, `mattress` = textile.sheet, `duvet` = textile.light, `lining` = textile.runner, `piping` = accent.warm
+- Loose furniture
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `width` | 1.67 | 0.9 to 2.1 | Across the frame. |
+| `length` | 2.15 | 1.9 to 2.3 |  |
+| `rail` | 0.33 | 0.2 to 0.5 | Upper edge of the side boards. |
+| `mattress` | 0.24 | 0.12 to 0.4 | Its thickness. |
+| `headboard_top` | 1 | 0.6 to 1.5 |  |
+| `dressed` | true | true or false | Duvet and pillows, let down by ``cloth.drape``. |
+| `hang` | 0.27 | 0.05 to 0.6 | Cloth over each side. |
+| `shift` | 0 | -0.3 to 0.3 | How far the duvet has slipped to the right, facing the foot. |
+| `turned` | 0.21 | 0 to 0.5 | Width of the duvet's edge that is turned back and shows its other face. |
+| `pillows` | 2 | 0 to 2 |  |
+| `seed` | 3 | 0 to 999 |  |
+
 ## Soft
 
 ### `curtain`
@@ -1243,6 +1372,22 @@ Upright case with evenly spaced boards and optional doors below.
 | `lit` | false | true or false | A thin light under each board, near the back. |
 | `glow` | 0.06 | 0.005 to 1 | Strength of each light for each metre. |
 
+### `bypass_doors`
+
+Two flush doors that slide past one another across a closet. The face of the wall is at local z = 0 and the doors stand behind it.
+
+- Footprint: 1.78 × 0.1 m (width × depth)
+- Handed features (facing the front): `front` (right by default)
+- Finish slots: `leaves` = joinery.white, `track` = metal.steel, `pull` = metal.steel
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `width` | 1.78 | 1.0 to 3.2 |  |
+| `height` | 2.04 | 1.8 to 2.6 |  |
+| `open` | 0.49 | 0 to 0.5 | Share of the opening that is free. |
+| `front` | right | `left` · `right` | End at which the outer leaf stands. Facing the front. |
+| `fascia` | 0.075 | 0.03 to 0.2 |  |
+
 ### `console`
 
 Entry cabinet with stepped mouldings and ring pulls, or a slab on a fan of bent slats.
@@ -1258,6 +1403,23 @@ Entry cabinet with stepped mouldings and ring pulls, or a slab on a fan of bent 
 | `doors` | 2 | 1 to 4 |  |
 | `frames` | 4 | 1 to 4 | moulded_doors: mouldings one inside the other on each door. Four make steps, fewer lie apart on a flat front. |
 | `legs` | splayed | `splayed` · `sabre` | moulded_doors: four round legs, or an apron on legs that curve outward. |
+
+### `drawer_chest`
+
+A chest of drawers with framed fronts and slim bowed pulls.
+
+- Footprint: 0.82 × 0.5 m (width × depth)
+- Supports: `top` at 1.04 m
+- Finish slots: `body` = joinery.deep, `pulls` = metal.graphite
+- Loose furniture
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `width` | 0.82 | 0.35 to 1.8 |  |
+| `depth` | 0.5 | 0.3 to 0.7 |  |
+| `height` | 1.04 | 0.4 to 1.5 |  |
+| `drawers` | 4 | 1 to 7 |  |
+| `frame` | 0.05 | 0 to 0.1 | Width of the raised frame round each front. 0 is plain. |
 
 ### `shoe_cabinet`
 
@@ -1391,3 +1553,20 @@ A slab with round corners, on two fans of slats, on four legs or on stone slabs 
 | `length` | 1.6 | 0.8 to 3 |  |
 | `width` | 0.85 | 0.6 to 1.3 |  |
 | `corner` | 0.12 | 0 to 0.4 | Radius of the top's corners. |
+
+### `leg_table`
+
+A plain top on four round legs with screw plates.
+
+- Footprint: 1 × 0.6 m (width × depth)
+- Supports: `top` at 0.73 m
+- Finish slots: `top` = joinery.white, `legs` = joinery.white, `feet` = metal.graphite
+- Loose furniture
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `width` | 1 | 0.5 to 2.2 |  |
+| `depth` | 0.6 | 0.4 to 1.0 |  |
+| `height` | 0.73 | 0.4 to 1.1 |  |
+| `top` | 0.034 | 0.012 to 0.06 |  |
+| `leg` | 0.04 | 0.02 to 0.08 | Diameter. |

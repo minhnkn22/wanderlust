@@ -16,12 +16,13 @@ const Footing := preload("footing.gd")
 const Network := preload("network.gd")
 const Threads := preload("../threads.gd")
 const Heights := preload("../landscape/heights.gd")
-# Plain and honest, until a place brings its own surfaces.
+# Plain and honest, until a place brings its own surfaces. As light as worn asphalt, old concrete and dry soil are in
+# the sun: darker ones turn black in the shade of a house.
 const PLAIN := {
-	"road": Color(0.16, 0.16, 0.165), "concrete_road": Color(0.4, 0.39, 0.36), "pavement": Color(0.42, 0.41, 0.39), "path": Color(0.45, 0.42, 0.37), "kerb": Color(0.5, 0.49, 0.47),
-	"ground": Color(0.36, 0.33, 0.28), "grass": Color(0.17, 0.23, 0.09), "wood": Color(0.13, 0.17, 0.07), "sand": Color(0.62, 0.54, 0.4),
-	"water": Color(0.05, 0.09, 0.1), "wall": Color(0.62, 0.57, 0.49), "roof": Color(0.36, 0.3, 0.27), "zebra": Color(0.72, 0.72, 0.7),
-	"line_centre": Color(0.72, 0.72, 0.7), "line_lane": Color(0.72, 0.72, 0.7), "line_stop": Color(0.72, 0.72, 0.7)}
+	"road": Color("5f5e5c"), "concrete_road": Color("a19c91"), "pavement": Color("a39e92"), "path": Color("a0988a"), "kerb": Color("aeaaa0"),
+	"ground": Color("7f7564"), "grass": Color("56653a"), "wood": Color("475432"), "sand": Color("b8a583"),
+	"water": Color("24404a"), "wall": Color("b5ab99"), "roof": Color("7d6f63"), "zebra": Color("d2d0c8"),
+	"line_centre": Color("d2d0c8"), "line_lane": Color("d2d0c8"), "line_stop": Color("d2d0c8")}
 
 var materials := {}
 ## Only sections that begin in here are drawn, in its own metres. Wheels and feet know the rest as well.

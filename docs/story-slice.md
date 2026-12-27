@@ -7,8 +7,7 @@ Slice 1 delivers the playable California story logic in `places/bixby/game` with
 - Wake at 8:06 AM at 2392 Dewey Street with $50.00, standard starting needs, and the `dewey` preview flag earned.
 - Three opening title cards with exact old-game wording (`Enter` steps through cards, `Space` skips intro).
 - Room walls, furniture blocks, and a shut door block that stops the walker until opened with `E`.
-- Walk out to the white Model Y parked outside, board with `F`, and drive by hand along the model street.
-- `N` opens Berkeley Street with the car in it: other streets, the same car, nothing earned. The road between is not built yet.
+- Walk out over the porch to the white Model Y on the forecourt, board with `F`, and drive 3.7 km of real streets to Berkeley Street by hand, or with `G` for the autopilot.
 - Get out with `F`, walk in from the street to Bubuey's counter, and press `E` to pay the default breakfast (`Chagaccino` + `Little Gordo Sandwich` + 15% tip = `$20.13`) once. Repeat presses never charge twice.
 - Press `N` to step through all 13 unbuilt legs (`incline` through `san-francisco`), one named stop per press, without crediting simulated mileage, road pay, or production stamps.
 - Enter the San Francisco model street, reach Fort Point (`fort-point`, proximity within 45 m or `N`), see the Fort Point line, and get pinned to the Golden Gate Hotel at 775 Bush Street.
@@ -51,6 +50,7 @@ Street geometry: main road runs along `x = 0` from `z = -112` to `+112` (`9.0 m`
 A venue stands `at` a place and may be turned by `yaw`, radians about Y, since houses seldom stand on the compass.
 
 In `data/journey.json` a scene may name its `town` (a folder of `tools/streets`), `shadows` for a real place under the sun, and where one arrives (`entry_car`, the middle of the car, and `entry_yaw`, -Z forward).
+A venue's `outside` is a script for the street and houses round it, with ground of its own in a hole of the town, and `reach` how near one must be for both to be drawn (`story/shell.gd` has what it must answer).
 Berkeley Street lies in `data/story/sm`, [the real streets as far as Dewey Street](../places/bixby/sources/streets/sm/README.md). `skip_floors` of a venue leaves out a floor that it has only for being looked at alone.
 `story.gd` opens that town behind the curtain, hands the car over with `Ride.carry_over`, gives the walker its new ground and the map its new streets, and lets the old town go. A place says itself where its door, counter,
 seat, desk and bay are: its anchors go into the venue when it is mounted, so the journey's pin cannot disagree with it. A stop on other streets is reached with `N` and still has to be visited: only the road to it is left out.

@@ -16,6 +16,7 @@ plan.json, all in the place's own metres, z to the south:
           Farther than `reach` nothing is touched. Lines outside the grid do no harm, so a whole coast can share one list
   level   [{"ring": [[lon, lat], ...], "height": 47.7, "ease": 30}, ...]: ground that a place of its own needs flat, such as a yard with tables. It meets the old ground over `ease` metres outside the ring. Without a
           height it is the mean of what lies in the ring, and is printed. A ring wants one step of the grid more than the place itself
+          Instead of a height, `"heights": "its.npz"` beside the plan has a better survey of that place, as this tool saves it, in the metres of the same frame. It must cover the ring
   else    the height where no model knows any, such as 0 for plants. Without it, such a place is refused
   under   metres: a hole no wider than this is what a survey leaves below a large roof, and is filled smoothly from the ground around it. In a town no second model knows better
   water   the height of still water in the model's own datum, or leave it out
@@ -202,10 +203,25 @@ def flat(height, x, z, frame, places):
         ring = shapely.Polygon([[x0 + (a - lon) * east, z0 - (b - lat) * north] for a, b in one["ring"]])
         far = shapely.distance(ring, spots)
         if not (far == 0).any(): raise ValueError("a level place lies between the points of the grid, or beside it")
-        high = one.get("height", float(out[far == 0].mean()))
-        print(f"level at {high:.2f} m, where the ground was {out[far == 0].min():.2f} to {out[far == 0].max():.2f}")
+        if "heights" in one:
+            high = surveyed(one["heights"], gx, gz, far == 0)
+            print(f"another survey, {np.abs(out - high)[far == 0].mean():.2f} m off in the mean and {np.abs(out - high)[far == 0].max():.2f} at most")
+        else:
+            high = one.get("height", float(out[far == 0].mean()))
+            print(f"level at {high:.2f} m, where the ground was {out[far == 0].min():.2f} to {out[far == 0].max():.2f}")
         t = np.clip(far / one.get("ease", 30.0), 0, 1)
-        out = high + (out - high) * t * t * (3 - 2 * t)
+        out = out + (high - out) * (1 - t * t * (3 - 2 * t))
+    return out
+
+
+def surveyed(file, gx, gz, wanted):
+    """The heights of a survey at these points. Beside it, its edge goes on."""
+    from scipy.interpolate import RegularGridInterpolator
+    with np.load(file, allow_pickle=False) as got: y, at, step = got["height"].astype(float), got["at"], float(got["step"])
+    x, z = (at[k] + np.arange(y.shape[1 - k]) * step for k in (0, 1))
+    if (wanted & ((gx < x[0]) | (gx > x[-1]) | (gz < z[0]) | (gz > z[-1]))).any(): raise ValueError(f"{file} does not cover its ring")
+    out = RegularGridInterpolator((z, x), y)(np.stack([np.clip(gz, z[0], z[-1]), np.clip(gx, x[0], x[-1])], -1))
+    if np.isnan(out[wanted]).any(): raise ValueError(f"{file} has holes in its ring")
     return out
 
 
@@ -283,6 +299,8 @@ if __name__ == "__main__":
     a = ask.parse_args()
     with open(a.plan) as f:
         plan = json.load(f)
+    for one in plan.get("level", []):
+        if "heights" in one: one["heights"] = Path(a.plan).parent / one["heights"]
     try:
         got = ground(plan)
     except ValueError as wrong:

@@ -7,6 +7,7 @@ built from this folder. Zero is 34.0207775 N, 118.461037 W, x to the east, z to 
 | --- | --- |
 | `map.osm`, `map.json` | OpenStreetMap of 27 December 2026, cut to 160 m of streets and 80 m of houses beside the way there and the way back (`tools/streets/ways.py`, `strip.py`). The route is in `map.json` |
 | `changes.json` | Berkeley Street moved to where the photograph has it, the two buildings that Bubuey's draws itself taken out, and its yard flush with the street |
+| `dewey.npz` | The bend of Dewey Street from its laser survey, 1 m, for the ground of the town round it. The square itself is a hole in the town: `sm_dewey_block.gd` draws it |
 | `ground.json`, `heights.npz` | Bare ground every 8 m from the USGS seamless model at 10 m, level under Bubuey's. The 2 m survey of 2016 counts some halls as ground |
 | `rules.json` | They drive on the right |
 

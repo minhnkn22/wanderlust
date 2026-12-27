@@ -115,6 +115,15 @@ func test_second_location_data_only() -> void:
 	var ci := j.check_in("nara/ryokan")
 	check(ci.ok and j.earned_preview_count() == 5 and j.end_card_open, "Second location check-in completes 5/5")
 	check(j.close_end_card() and j.free_roam, "Second location enters free roam")
+	# A stop on streets that no road leads to yet is reached all the same, and still has to be visited.
+	var apart := custom_journey.duplicate(true)
+	apart.checkpoints[1].scene = "east"
+	var far_venues := custom_venues.duplicate(true)
+	far_venues["uji/tea"].scene = "east"
+	check(j.open_dict(apart, far_venues) and j.active_pin().elsewhere, "A stop on other streets is known as such")
+	while j.card_open(): j.advance_opening()
+	var went := j.advance_cut()
+	check(went.ok and j.active_scene == "east" and not j.active_pin().elsewhere and not j.preview_stamps.get("tea", false), "One gets there and has earned nothing")
 
 
 func run() -> void:
@@ -148,47 +157,50 @@ func run() -> void:
 	check(not scene.journey.card_open(), "Opening cards closed after third card")
 	check(scene.journey.last_notice == "Your room is ready. Set an alarm or rest for a while. The car is outside on Dewey Street.", "Room welcome text matches")
 
-	# 2. Door blocks walker while shut; E opens door; walker steps outside to street.
-	var door_pos: Vector3 = scene.venue_anchor("sm/dewey", "door")
-	scene.walker.place(Vector3(door_pos.x + 0.65, scene.walker.body.y, door_pos.z))
+	# 2. The room stands turned at its real place. Its shut door blocks the walker, E opens it, and one walks out over the porch to the car.
+	var home = scene.shells["sm/dewey"]
+	var at_home := func() -> Vector3: return home.frame.affine_inverse() * scene.walker.body
+	check(home.drawn() and home.outside != null and not scene.shells["sm/bubueys"].drawn(), "The room and its street are there, the café is still far away")
+	check(at_home.call().distance_to(Vector3(2.05, 0, 2.8)) < 0.05, "One wakes beside the bed, at %s" % at_home.call())
+	var door: Vector3 = home.frame.affine_inverse() * scene.venue_anchor("sm/dewey", "door")
+	var out: float = PI * 0.5 + home.frame.basis.get_euler().y
+	scene.walker.place(home.frame * Vector3(door.x + 0.65, 0, door.z))
 	for i in 45:
-		scene.walker.step(DT, Vector2(0, 1), PI * 0.5, 1.4)
-	check(scene.walker.body.x > door_pos.x + 0.12, "Shut door stops walker (x=%.2f, door=%.2f)" % [scene.walker.body.x, door_pos.x])
+		scene.walker.step(DT, Vector2(0, 1), out, 1.4)
+	check(at_home.call().x > door.x + 0.12, "Shut door stops walker (x=%.2f, door=%.2f)" % [at_home.call().x, door.x])
 	_press(scene, "use")
-	check(scene.shells["sm/dewey"].door_open(), "Door opened on E")
-	for i in 120:
-		scene.walker.step(DT, Vector2(0, 1), PI * 0.5, 1.4)
-	check(scene.walker.body.x < door_pos.x - 1.0, "Walker walked out of door onto street (x=%.2f)" % scene.walker.body.x)
+	check(home.door_open(), "Door opened on E")
+	for i in 100:
+		scene.walker.step(DT, Vector2(0, 1), out, 1.4)
+	check(at_home.call().x < door.x - 1.5, "Walker walked out of door over the porch (x=%.2f)" % at_home.call().x)
+	check(absf(at_home.call().y - home.outside.height(at_home.call().x, at_home.call().z)) < 0.02, "and stands on the ground of the place")
 
-	# 3. Enter car outside and drive by hand north along the model street to Bubuey's.
+	# 3. Enter the car on the forecourt and drive off by hand, down to the street.
 	check(scene.ride != null, "Player car is present")
-	var car_pos: Vector3 = scene.ride.car.position
-	scene.walker.place(Vector3(car_pos.x + 1.5, scene.town.footing.floor_height_at(car_pos), car_pos.z))
+	var bay: Vector3 = scene.venue_anchor("sm/dewey", "bay")
+	check(scene.ride.car.position.distance_to(bay) < 0.6, "It stands in its bay (%s, %s)" % [scene.ride.car.position, bay])
+	check(scene.ride.near(scene.walker.body) or _walk(scene, scene.ride.car.global_transform * Vector3(1.7, 0, 0)) < 0.5, "One gets to it on foot")
 	_press(scene, "enter")
 	check(scene.state() == "car", "Entered car on F")
-
-	var start_z: float = scene.ride.car.position.z
-	for i in 700:
+	for i in 260:
 		var before: Vector3 = scene.ride.car.position
-		scene.ride.step(DT, Vector2(0.0, 0.85), false, 0.0, before)
+		scene.ride.step(DT, Vector2(0.0, 0.5), false, 0.0, before)
 		scene.journey.add_driven_metres(Vector2(scene.ride.car.position.x - before.x, scene.ride.car.position.z - before.z).length())
-		if scene.ride.car.position.z <= start_z - 119.0:
-			break
-	for i in 180:
+		if scene.ride.car.position.distance_to(bay) > 13.0: break
+	for i in 120:
 		scene.ride.step(DT, Vector2.ZERO, true, 0.0, scene.ride.car.position)
-	check(scene.ride.car.position.z < start_z - 80.0 and scene.journey.driven_metres > 80.0, "Manual drive along the first street (driven=%.1f m, z=%.1f)" % [scene.journey.driven_metres, scene.ride.car.position.z])
+	check(scene.ride.car.position.distance_to(bay) > 9.0 and scene.journey.driven_metres > 9.0, "Out of the forecourt by hand (%.1f m)" % scene.ride.car.position.distance_to(bay))
 
-	# 4. On to Berkeley Street in the car: other streets, the same car, and nothing earned for it.
-	var first_town = scene.town
-	var driven: float = scene.journey.driven_metres
-	check(scene.journey.active_pin().elsewhere, "Bubuey's lies on other streets")
-	_press(scene, "advance")
-	await _curtain(scene)
-	check(scene.journey.active_scene == "berkeley" and scene.town != first_town and not is_instance_valid(first_town), "Other streets are open and the first are gone")
-	check(scene.state() == "car" and scene.ride.town == scene.town, "The car came along")
-	check(scene.journey.driven_metres == driven and not scene.journey.preview_stamps.get("berkeley", false), "The way there earned nothing")
-	var bay: Vector3 = scene.venue_anchor("sm/bubueys", "bay")
-	check(scene.ride.car.position.distance_to(bay) < 2.0, "Parked in the bay (%s, %s)" % [scene.ride.car.position, bay])
+	# 4. The café lies on the same streets, 3.7 km on: tests of the whole drive take minutes and are done apart. Set down in its bay.
+	check(not scene.journey.active_pin().elsewhere, "One can drive to Bubuey's")
+	_press(scene, "auto")
+	check(scene.ride.driver.driving_itself(), "and the car knows the way from here")
+	_press(scene, "auto")
+	check(not scene.ride.driver.driving_itself(), "until the wheel is wanted back")
+	bay = scene.venue_anchor("sm/bubueys", "bay")
+	scene.ride.set_down(Transform3D(Basis(Vector3.UP, scene.shells["sm/bubueys"].turn("bay")), bay))
+	scene._show_places(bay)
+	check(scene.shells["sm/bubueys"].drawn() and not home.drawn() and home.outside == null and scene.town.footing.places.is_empty(), "Near the café it is there, and the room has gone")
 	check(scene.journey.active_pin().at.is_equal_approx(scene.venue_anchor("sm/bubueys", "door")), "The pin is on the door of the place itself")
 	# Get out, walk in from the street on one's own feet, pay breakfast once, and never twice.
 	_press(scene, "leave")

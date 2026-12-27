@@ -1,7 +1,7 @@
 # interior
 
 Rooms from numbers. Describe walls, openings, furniture and small things in a JSON file, and get a model with doors that open, seats
-to sit on, cups to pick up, floors to walk on and, if you like, baked light. 88 archetypes: [CATALOG.md](CATALOG.md) lists each with
+to sit on, cups to pick up, floors to walk on and, if you like, baked light. 99 archetypes: [CATALOG.md](CATALOG.md) lists each with
 its styles, sizes, finishes and parameters.
 
 ```sh
@@ -106,6 +106,17 @@ func _ready():
 	ground.blocks = place.blocks
 	walker.setup(ground, place.data.grid)
 ```
+
+## Guest rooms
+
+`guest.py` has what a guest room, a small hotel or a rented flat needs and `joinery.py`, `bath.py` and `furniture.py` had not: a bed of boards on a frame
+of steel tube with bedding, slatted blinds, sliding closet doors, a flush door, a chest of drawers, a plain table, a task chair, a ceiling dome, a gooseneck
+lamp, a bath cabinet with an oval basin, and a bar of light over its mirror. [examples/inn.json](examples/inn.json) is an invented room in an inn that uses most of
+them. The first real one is the guest room at the start of Wanderlust: its proportions are from photographs of common goods beside things whose size is known.
+
+**Cloth that has fallen.** `cloth.drape(size, centre, boxes, height)` lets a sheet of cloth fall on boxes and returns its grid, in about 6 seconds for a
+double duvet at 2.2 cm. The same seed gives the same folds. `cloth.hemmed` gives a sheet its thickness, `cloth.pillow` is a filled pillow with a seam and
+creases. Cloth keeps clear of the boxes it is given, so give it the frame of a bed too, or it will hang between the mattress and the boards.
 
 ## Your own archetypes
 

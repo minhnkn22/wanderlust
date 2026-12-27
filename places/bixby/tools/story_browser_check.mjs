@@ -142,6 +142,7 @@ await page.focus('#canvas')
 await sleep(300)
 
 const checks = []
+const drives = []
 const assert = (ok, msg) => {
   checks.push({ ok: Boolean(ok), msg })
   if (!ok) errors.push('ASSERT FAILED: ' + msg)
@@ -168,58 +169,61 @@ if (mode === 'room') {
   s = await getState()
   assert(s.cardIndex === -1, `Opening cards closed, got ${s.cardIndex}`)
 
-  // 2. Walk to door, open door, walk out to car
-  // Spawn is at x=11.8, z=64.35, yaw=PI/2 (facing -X towards door at x=10.0, z=64.9).
+  // 2. One wakes looking at the door. Walk to it, open it, go out over the porch to the car.
+  const shoot = async (name) => { if (shotDir) await page.screenshot({ path: `${shotDir}/${name}.png` }) }
+  const frames = () => page.evaluate(() => {
+    const f = window.__frames.splice(0).sort((a, b) => a - b)
+    return f.length ? `median ${f[f.length >> 1].toFixed(1)} ms, 95% ${f[Math.floor(f.length * 0.95)].toFixed(1)}, worst ${f.slice(-3).map((v) => v.toFixed(0)).join(' ')}, ${sampleless(f)}` : 'none'
+    function sampleless(f) { return `${f.filter((v) => v > 100).length} over 100 ms of ${f.length}` }
+  })
+  await shoot('dewey-room')
+  assert(s.drawn.join() === 'sm/dewey', `Only the room is drawn (${s.drawn})`)
   await page.keyboard.down('KeyW')
-  await sleep(1000)
+  await sleep(1300)
   await page.keyboard.up('KeyW')
   await sleep(150)
   await page.keyboard.press('KeyE')
-  await sleep(250)
+  await sleep(1100)
   s = await getState()
   assert(s.doorOpen === true, `Room door opened, got ${s.doorOpen}`)
-
-  // Walk straight out onto the street towards the parked car at x=3.2
   await page.keyboard.down('KeyW')
-  await sleep(4500)
+  await sleep(4000)
   await page.keyboard.up('KeyW')
   await sleep(250)
+  await shoot('dewey-forecourt')
   await page.keyboard.press('KeyF')
-  await sleep(300)
+  await sleep(1500)
   s = await getState()
   assert(s.seated === true, `Entered car, got seated=${s.seated} at x=${s.x}, z=${s.z}`)
+  console.error('room and forecourt:', await frames())
 
-  // 3. Drive north by hand along model street from z~64.9 toward Bubuey's bay at z~-58
+  // 3. Off the forecourt by hand, then the car drives itself along the real street for a while.
+  await shoot('dewey-wheel')
   await page.keyboard.down('KeyW')
-  for (let step = 0; step < 60; step++) {
-    await sleep(120)
-    s = await getState()
-    if (s.z <= -30) break
-  }
+  await sleep(1500)
   await page.keyboard.up('KeyW')
-  await page.keyboard.down('Space')
-  for (let step = 0; step < 40; step++) {
-    await sleep(120)
-    s = await getState()
-    if ((s.speed ?? 0) < 0.25) break
-  }
-  await page.keyboard.up('Space')
-  await sleep(250)
+  await sleep(200)
   s = await getState()
-  assert(s.drivenMetres > 60, `Drove by hand along model street (${s.drivenMetres?.toFixed(1)} m, z=${s.z?.toFixed(1)}, speed=${s.speed?.toFixed(2)})`)
+  assert(s.drivenMetres > 2, `Drove off by hand (${s.drivenMetres?.toFixed(1)} m)`)
+  await page.keyboard.press('KeyG')
+  await sleep(400)
+  s = await getState()
+  assert(s.itself, 'The car drives itself to breakfast')
+  const setOff = s.drivenMetres
+  for (let part = 0; part < 4; part++) {
+    await sleep(8000)
+    await shoot(`dewey-drive-${part}`)
+    s = await getState()
+    drives.push(`${s.drivenMetres.toFixed(0)} m: ${await frames()}`)
+  }
+  assert(s.drivenMetres > setOff + 120 && s.itself, `It gets on (${(s.drivenMetres - setOff).toFixed(0)} m in 32 s)`)
 
-  // 3b. The road to Berkeley Street is not built yet: N opens its streets with the car in them, and earns nothing.
-  const flags = s.previewCount
-  const opening = Date.now()
-  await page.keyboard.press('KeyN')
-  for (let step = 0; step < 80; step++) {
-    await sleep(250)
-    s = await getState()
-    if (s.activeScene === 'berkeley' && !s.changing) break
-  }
+  // 3b. The rest of the 3.7 km is driven in a test of its own. Set down in the bay, still in the car.
+  await page.evaluate(() => window.storyDebug?.walkToAnchor('sm/bubueys', 'bay'))
+  await sleep(4000)
   s = await getState()
-  assert(s.activeScene === 'berkeley' && s.seated && s.previewCount === flags, `Berkeley Street opened in ${Date.now() - opening} ms with the car in it (${s.activeScene}, seated=${s.seated}, flags=${s.previewCount})`)
-  if (shotDir) await page.screenshot({ path: `${shotDir}/berkeley-car.png` })
+  assert(s.seated && s.drawn.join() === 'sm/bubueys', `At Bubuey's in the car, and the room is gone (${s.drawn})`)
+  await shoot('berkeley-car')
 
   // 4. Exit car, walk east into Bubuey's counter, order and pay once, verify no duplicate charge
   await page.keyboard.press('KeyF')
@@ -302,6 +306,7 @@ const report = {
   memory: mem,
   frames: frameStats,
   scenes,
+  drives,
   checks,
   errors,
 }

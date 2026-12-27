@@ -12,12 +12,12 @@ import zlib
 from pathlib import Path
 
 import numpy as np
-from shapely.geometry import LineString, Point, box
+from shapely.geometry import LineString, Point, Polygon, box
 from shapely.strtree import STRtree
 
 from tools.solids.glb import save
 from .ground import Mesh, Slope, compose, kerbs, paint, picture
-from .town import HERE, Map, buildings, cut, lanes, less, narrow, network, polygons, pull_back
+from .town import HERE, Map, buildings, cut, join, lanes, less, narrow, network, polygons, pull_back
 
 VERSION = 1
 MADE = "atum-world tools/streets"
@@ -117,8 +117,14 @@ def build(folder, out, more=None, changes=None):
         if not (folder / rules["above"]).is_file(): raise SystemExit(f"There is no {rules['above']} beside the map, and the rules name it for the heights of houses")
         with np.load(folder / rules["above"]) as got: laser = {k: got[k] for k in ("height", "at", "step")}
     houses = buildings(town, rules, laser)
+    # Where a place brings its own ground and houses, nothing is drawn. Cars know the way through all the same.
+    own = town.own
+    if town.changes.get("holes"):
+        hole = join([Polygon([town.plane.metres(*p) for p in ring]) for ring in town.changes["holes"]])
+        houses = [h for h in houses if h["shape"].intersection(hole).area < h["shape"].area / 2]
+        town.own = less(own, hole)
     ground = compose(town, made, houses, rules)
-    ground["whole"] = town.own
+    ground["whole"], town.own = town.own, own
     rows = network(town, made, rules, ground["solid"])
     for _ in range(4):
         if not pull_back(made, rows): break

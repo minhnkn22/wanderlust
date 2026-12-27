@@ -5,7 +5,8 @@ extends RefCounted
 # Rounding neither makes a step too high nor puts someone on the very edge beside the floor.
 const HAIR := 1e-4
 
-# { min_x, max_x, min_z, max_z, y }. Where two overlap the first one counts.
+# { min_x, max_x, min_z, max_z, y, rotation: radians about Y round its own middle, or none }. Where two
+# overlap the first one counts.
 var floors: Array = []
 # name -> { at: Vector3, the middle, size: Vector3, rotation: radians about Y, or none }. Whatever
 # is in here stops the walker at any height, so leave out what hangs above a head.
@@ -18,9 +19,16 @@ func floor_height_at(p: Vector3) -> float:
 
 static func height(of: Array, p: Vector3) -> float:
 	for f in of:
-		if (p.x >= f.min_x - HAIR and p.x <= f.max_x + HAIR and p.z >= f.min_z - HAIR
-				and p.z <= f.max_z + HAIR): return f.y
+		var q := _along(f, p) if f.has("rotation") else p
+		if (q.x >= f.min_x - HAIR and q.x <= f.max_x + HAIR and q.z >= f.min_z - HAIR
+				and q.z <= f.max_z + HAIR): return f.y
 	return NAN
+
+
+static func _along(f: Dictionary, p: Vector3) -> Vector3:
+	# Where a point lies for a floor that is turned, as if the floor were not.
+	var middle := Vector3((f.min_x + f.max_x) * 0.5, 0, (f.min_z + f.max_z) * 0.5)
+	return middle + (p - middle).rotated(Vector3.UP, -f.rotation)
 
 
 static func inside(b: Dictionary, p: Vector3, radius: float) -> float:
@@ -67,12 +75,14 @@ func level(from: Vector3, to: Vector3, step: float) -> bool:
 	var cuts := [0.0, 1.0]
 	var under := []
 	for f in floors:
-		if (maxf(from.x, to.x) < f.min_x - HAIR or minf(from.x, to.x) > f.max_x + HAIR or maxf(from.z, to.z) < f.min_z - HAIR
-				or minf(from.z, to.z) > f.max_z + HAIR): continue
+		var a := _along(f, from) if f.has("rotation") else from
+		var b := _along(f, to) if f.has("rotation") else to
+		if (maxf(a.x, b.x) < f.min_x - HAIR or minf(a.x, b.x) > f.max_x + HAIR or maxf(a.z, b.z) < f.min_z - HAIR
+				or minf(a.z, b.z) > f.max_z + HAIR): continue
 		under.append(f)
 		for edge in [[0, f.min_x - HAIR], [0, f.max_x + HAIR], [2, f.min_z - HAIR], [2, f.max_z + HAIR]]:
-			var d := to[edge[0]] - from[edge[0]]
-			var t: float = (edge[1] - from[edge[0]]) / d if absf(d) > 1e-9 else -1.0
+			var d := b[edge[0]] - a[edge[0]]
+			var t: float = (edge[1] - a[edge[0]]) / d if absf(d) > 1e-9 else -1.0
 			if t > 0.0 and t < 1.0: cuts.append(t)
 	cuts.sort()
 	var last := height(under, from)

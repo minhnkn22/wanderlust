@@ -1,4 +1,12 @@
 # Wanderlust development log
+## From bed to breakfast without a cut · 27 December 2026
+
+Branch feat/story. The guest room and its bend of Dewey Street stand at their true place in [the real streets](places/bixby/sources/streets/sm/README.md), turned by the 32 degrees that the house has to the compass. One wakes, opens the
+door, gets into the car on the forecourt and drives the 3.7 km to Berkeley Street. `G` lets the car do it. The model street is gone. A place is drawn only within 420 m, so the room and the café are never in memory together.
+
+The town has a hole of 150 m square there, and its ground follows the same laser survey round it. New in Atum World for that: `holes`, `footing.places`, `heights` for a level place, floors that stand turned, plain colours as light as real ones.
+Fine stripes on open ground at a low sun came from too little shadow bias. The browser's copy now has its shaders turned for the simple renderer, without which sky, car and leaves were too dark in the story.
+
 ## The road from Dewey Street to breakfast · 27 December 2026
 
 Branch feat/story. [3.5 km of real streets](places/bixby/sources/streets/sm/README.md) on real ground: up 23rd Street from 15 m to 45, along Ocean Park Boulevard, 28th, Stewart, Nebraska and Berkeley Street, with 1,053 houses of which the

@@ -239,8 +239,14 @@ func attach_to(ground) -> void:
 		var r: Array = s.ring.map(func(p): return Vector2(p[0], p[1]))
 		var middle: Vector2 = (r[0]+r[2])*.5
 		var along: Vector2 = r[1]-r[0]
-		ground.blocks["sm_dewey_block:%d" % k] = {"at": global_position+Vector3(middle.x, (s.low+s.high)*.5, middle.y),
-			"size": Vector3(along.length(), s.high-s.low, r[0].distance_to(r[3])), "rotation": -along.angle(), "kind": "wall"}
+		ground.blocks["sm_dewey_block:%d" % k] = {"at": global_transform*Vector3(middle.x, (s.low+s.high)*.5, middle.y),
+			"size": Vector3(along.length(), s.high-s.low, r[0].distance_to(r[3])), "rotation": global_basis.get_euler().y-along.angle(), "kind": "wall"}
+
+
+## The square it covers, along the compass and counted from the room's zero, for story/shell.gd.
+func square() -> Rect2:
+	var half: float = told.half
+	return Rect2(-half-told.zero[0], -half-told.zero[1], 2.0*half, 2.0*half)
 
 
 func detach_from(ground) -> void:

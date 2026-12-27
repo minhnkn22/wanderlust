@@ -66,6 +66,9 @@ func _ready() -> void:
 	_mount_scene(journey.active_scene)
 	var spawn := _origin_spawn()
 	walker.place(spawn)
+	# One wakes looking at the door.
+	var door := venue_anchor(str(journey.data.get("origin", "")), "door")
+	if door.is_finite(): yaw = atan2(spawn.x - door.x, spawn.z - door.z)
 
 	_setup_car()
 
@@ -77,6 +80,7 @@ func _ready() -> void:
 	rig.sun_direction = clock.sun()
 	rig.update_light()
 	rig.update_sky()
+	for sh: Shell in shells.values(): _light_place(sh)
 
 	Panel_.fit(get_window(), Vector2i(1280, 720))
 	hud = StoryHud.new()
@@ -156,6 +160,9 @@ func _mount_scene(scene_id: String) -> void:
 
 	var spec: Dictionary = journey.scene_spec(scene_id)
 	var entry := _vec3(spec.get("entry_car", []))
+	if not entry.is_finite():
+		var first := journey.scene_venues(scene_id)
+		entry = _vec3(first[0].get("at", [])) if first else Vector3.ZERO
 	_open_town(str(spec.get("town", TOWN_PATH)), entry if entry.is_finite() else Vector3.ZERO)
 	var streets := Time.get_ticks_msec()
 	# Plain blocks look worse with the sun's shade than without it. A real place asks for it.
@@ -164,7 +171,8 @@ func _mount_scene(scene_id: String) -> void:
 	for v in journey.scene_venues(scene_id):
 		var sh := Shell.new()
 		var at := _vec3(v.get("at", [0, 0, 0]))
-		if sh.mount(self, str(v.id), str(v.get("shell", "")), at, float(v.get("yaw", 0.0))):
+		if sh.mount(self, str(v.id), str(v.get("shell", "")), at, float(v.get("yaw", 0.0)), str(v.get("outside", ""))):
+			sh.reach = float(v.get("reach", INF))
 			# A place may lie on the ground of the town, and then its own floor is only for looking at it alone.
 			for without in v.get("skip_floors", []):
 				sh.floors = sh.floors.filter(func(f): return not String(f.id).ends_with(":" + without))
@@ -183,8 +191,23 @@ func _mount_scene(scene_id: String) -> void:
 			sh.attach_to(town.footing)
 			extra_shells[str(ex.id)] = sh
 
+	_show_places(entry if entry.is_finite() else Vector3.ZERO)
 	_mounted_scene = scene_id
 	if OS.is_debug_build(): print("SCENE %s: streets %d ms, places %d ms" % [scene_id, streets - began, Time.get_ticks_msec() - streets])
+
+
+## Draws what is near and lets go of what is far. What comes is told the hour, and how the sky is.
+func _show_places(eye: Vector3) -> void:
+	for sh: Shell in shells.values() + extra_shells.values():
+		if sh.near(eye): _light_place(sh)
+
+
+func _light_place(sh: Shell) -> void:
+	for one in [sh.root, sh.outside]:
+		if one == null: continue
+		if one.has_method("set_hour"): one.set_hour(clock.hour)
+		if one.has_method("lit_by"): one.lit_by(rig)
+		if one.has_method("arrive") and one.is_inside_tree() and camera.is_inside_tree(): one.arrive()
 
 
 func _origin_spawn() -> Vector3:
@@ -208,7 +231,7 @@ func _setup_car() -> void:
 	var origin_id := str(journey.data.get("origin", ""))
 	var bay := venue_anchor(origin_id, "bay")
 	if bay.is_finite():
-		ride.set_down(Transform3D(Basis(Vector3.UP, 0.0), bay))
+		ride.set_down(Transform3D(Basis(Vector3.UP, shells[origin_id].turn("bay") if shells.has(origin_id) else 0.0), bay))
 	elif not ride.park(walker.body):
 		ride.free()
 		ride = null
@@ -374,6 +397,17 @@ func act(id: String) -> void:
 				_move_to_point(res.at + Vector3(3.2, 0.0, 6.0), 0.0)
 			hud.say(str(res.get("message", "")), 5.5)
 			_save_now()
+		"auto":
+			if not ride or not ride.seated: return
+			if ride.driver.driving_itself():
+				ride.driver.release()
+				hud.say("The wheel is yours", 2.5)
+				return
+			var pin: Dictionary = journey.active_pin()
+			var to := venue_anchor(str(pin.get("venue", "")), "bay")
+			if not to.is_finite(): to = pin.get("at", Vector3.INF)
+			if to.is_finite() and ride.go(to): hud.say("Autopilot to %s. Steer or brake to take over" % pin.name, 4.0)
+			else: hud.say("No road leads there yet", 3.0)
 		"view":
 			if ride and ride.seated:
 				ride.outside = not ride.outside
@@ -468,7 +502,10 @@ func _process(dt: float) -> void:
 		walker.step(dt, wish, yaw, RUN if hud.keys.held("run", "foot") else WALK)
 	_sync_camera(dt)
 	town.follow(camera.global_position)
+	_show_places(camera.global_position)
 	if ride:
+		for sh: Shell in shells.values():
+			if sh.outside and sh.outside.has_method("carry"): sh.outside.carry(ride.car, rig.sun)
 		ride.show_at(dt, camera, {"daylight": rig.day, "rain": 0.0})
 		ride.car.light(rig)
 	var arrived := journey.check_proximity(walker.body)
@@ -520,7 +557,9 @@ func _poll_web_cmd() -> void:
 		var parts := cmd.split(":")
 		if parts.size() >= 3:
 			var target := venue_anchor(parts[1], parts[2])
-			if target.is_finite():
+			if target.is_finite() and parts[2] == "bay" and state() == "car":
+				ride.set_down(Transform3D(Basis(Vector3.UP, shells[parts[1]].turn("bay")), target))
+			elif target.is_finite():
 				var h := town.footing.floor_height_at(target)
 				walker.place(Vector3(target.x, target.y if is_nan(h) else h, target.z))
 
@@ -534,6 +573,8 @@ func _publish_web_state() -> void:
 		"x": walker.body.x,
 		"z": walker.body.z,
 		"seated": state() == "car",
+		"itself": ride != null and ride.driver.driving_itself(),
+		"drawn": shells.keys().filter(func(id): return shells[id].drawn()),
 		"speed": absf(ride.driver.speed()) if ride else 0.0,
 		"doorOpen": d_open,
 		"cardIndex": journey.card_index,
@@ -592,6 +633,7 @@ func _restore(from: Dictionary) -> void:
 	if at is Vector3 and at.is_finite() and not is_nan(town.footing.floor_height_at(at)):
 		walker.place(at)
 		_fill_town(at)
+		_show_places(at)
 	if from.get("yaw") is float and is_finite(from.yaw):
 		yaw = from.yaw
 

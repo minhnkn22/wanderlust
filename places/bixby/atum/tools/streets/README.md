@@ -51,7 +51,10 @@ avenue often are. Those who drive there pass through each other's sides. Where t
 close, only moving them helps, best in OpenStreetMap itself: `placement` is not read yet. `broken` in the report names streets and houses of which the extract holds only a part: a gap is left there, and a yard may be built over. Whatever is right for
 everybody is better corrected in OpenStreetMap itself.
 
-`"flush": [[[lon, lat], ...], ...]` are yards that lie as low as the street, without a kerb: a town otherwise raises every block behind its pavement. Give it for a forecourt that cars drive onto, and for a place that brings its own ground.
+`"flush": [[[lon, lat], ...], ...]` are yards that lie as low as the street, without a kerb: a town otherwise raises every block behind its pavement. Give it for a forecourt that cars drive onto, and for a place whose floor lies on that of the town.
+
+`"holes": [[[lon, lat], ...], ...]` are left empty, for a place that brings its own ground, street and houses out of a better survey. A house goes if more than half of it stands there. Lanes go on through, so cars find the way.
+The game tells feet and wheels how high it is there: `town.footing.places.append({"at": rect, "height": callable})`. So that both meet, give the same ring to `level` in the plan of [ground.py](../measuring/ground.py) with that survey as its `heights`.
 
 | Tag | Means |
 | --- | --- |

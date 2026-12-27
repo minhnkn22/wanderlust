@@ -23,6 +23,7 @@ var keys := Keys.new([
 	{"id": "leave", "keys": [KEY_F], "shows": "F", "says": "Get out", "in": ["car"], "group": "Car", "hint": true},
 	{"id": "advance", "keys": [KEY_N], "shows": "N", "says": "Go on to the next stop", "group": "Story"},
 	{"id": "skip", "keys": [KEY_ENTER], "shows": "Enter", "says": "Continue", "group": "Story"},
+	{"id": "auto", "keys": [KEY_G], "shows": "G", "says": "Autopilot", "in": ["car"], "group": "Car", "hint": true},
 	{"id": "view", "keys": [KEY_V], "shows": "V", "says": "View", "in": ["car"], "group": "Car"},
 	{"id": "rescue", "keys": [KEY_R], "shows": "R", "says": "Back on the road", "in": ["car"], "group": "Car"},
 	{"id": "photo", "keys": [KEY_7], "shows": "7", "says": "Photo", "group": "Story"},

@@ -12,6 +12,7 @@ gl_compatibility without threads, exports to OUT/page, strips renderViaOffscreen
 copies Atum World web scripts, and Brotli-packs with pack.mjs.
 """
 import argparse
+import json
 import os
 import shutil
 import subprocess
@@ -22,12 +23,15 @@ HERE = Path(__file__).resolve().parent
 BIXBY_GAME = HERE.parent / "game"
 ENGINE = Path(os.environ.get("ATUM", Path.home() / "anka-world")).expanduser().resolve()
 
+# Those that data/story/*/block.json parks in a street.
+PARKED = {car["car"] for block in (BIXBY_GAME / "data/story").glob("*/block.json") for car in json.loads(block.read_text()).get("cars", [])}
+
 PRESET = """[preset.0]
 name="Web"
 platform="Web"
 runnable=true
 export_filter="all_resources"
-include_filter="data/story/*,data/story/town/*,data/journey.json,data/venues/*.json,assets/story/*,assets/people/lookout/*,assets/cars/model_y/*,assets/cars/model_y/scans/*"
+include_filter="data/story/*,data/story/town/*,data/journey.json,data/venues/*.json,assets/story/*,assets/people/lookout/*,assets/cars/model_y/*,assets/cars/model_y/scans/*,assets/cars/*/far.glb.bin,assets/cars/*/sheet.json"
 exclude_filter=""
 export_path=""
 [preset.0.options]
@@ -101,6 +105,14 @@ def stage_game(src: Path, dst: Path, include_car: bool) -> None:
             if raw[:4] == b"glTF":
                 glb.write_bytes(slim(raw))
 
+    # Of cars that only stand about, the light copy is enough.
+    for far in sorted((src / "assets/cars").glob("*/far.glb.bin")):
+        if far.parent.name in PARKED:
+            to = dst / "assets/cars" / far.parent.name
+            to.mkdir(parents=True, exist_ok=True)
+            for one in (far, far.with_name("sheet.json")):
+                shutil.copy2(one, to / one.name)
+
     # Configure project.godot for story start scene + gl_compatibility web renderer.
     proj = dst / "project.godot"
     text = proj.read_text()
@@ -123,6 +135,9 @@ def export_web(game: Path, page: Path, template: Path) -> None:
     page.mkdir(parents=True)
     (game / "export_presets.cfg").write_text(PRESET.format(template=template.resolve()))
     shutil.copy2(ENGINE / "tools/play/web/shell.html", game / "shell.html")
+    # A browser's simple renderer reckons in the screen's own colours: without this, sky, car and leaves are too dark and too blue.
+    run(os.environ["GODOT"], "--headless", "--path", game, "--import")
+    print(run(os.environ["GODOT"], "--headless", "--path", game, "--script", "res://addons/anka_world/display/simple_files.gd").strip().splitlines()[-1])
     run(os.environ["GODOT"], "--headless", "--path", game, "--export-release", "Web", page / "index.html")
 
     script = page / "index.js"

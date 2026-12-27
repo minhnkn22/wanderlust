@@ -58,6 +58,15 @@ the lines that houses look at. An outline may say its `use`, for `choose`.
   over a floor that stands higher up the slope the eaves come out lower.
 - `most`: the height of the tallest house. A house of four storeys has shafts and machines on its roof, a few points of which are far off. It is taken all the same if the nearest nine tenths of them lie within 0.9 m, which boughs never do.
 
+## A few houses that somebody stands before
+
+`dress.py` writes records for a shader that draws a town's walls as cells. Before a house where a scene plays one sees that no window is set into its wall. `plain.build(mesh, house, base, look)` draws the same bodies from `massing.py`
+as triangles: walls cut into squares so that baked shade can fall on them, casings, sills, panes seven centimetres deep, panelled doors, sectional garage doors, roofs with boards below and a fascia round them. `look` is listed at the top of
+[plain.py](plain.py). `holes` leaves an opening for a room that is modelled on its own. [`yard.py`](yard.py) has what stands beside such a house and hangs on it. The meshes are those of [tools/kerbside](../kerbside/README.md),
+and `tests/kerb_corner.py` tests them.
+
+A roof over a skewed plan is best measured by hand: draw the laser's heights as a picture, read eaves and ridge off it, and write three boxes. The fit of `massing.py` made nine of a bungalow with a wing.
+
 ## What is measured and what is not
 
 Outline, height, roof and its colour, a low part before a high one, walls and hedges between houses are measured. **Storeys are counted from the height. What is a garage, windows, doors, finishes and the colour of walls are

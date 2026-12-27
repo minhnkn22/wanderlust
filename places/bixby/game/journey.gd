@@ -520,7 +520,9 @@ func snapshot() -> Dictionary:
 func restore(from: Dictionary) -> void:
 	if from.is_empty():
 		return
-	active_scene = str(from.get("active_scene", active_scene))
+	# A scene may have become part of another since that was written.
+	var saved := str(from.get("active_scene", active_scene))
+	if data.get("scenes", {}).is_empty() or data.scenes.has(saved): active_scene = saved
 	traveller_name = str(from.get("traveller_name", traveller_name))
 	hour = float(from.get("hour", hour))
 	day = int(from.get("day", day))
