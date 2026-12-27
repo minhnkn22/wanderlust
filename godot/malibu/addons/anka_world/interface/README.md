@@ -32,5 +32,5 @@ like and draws only when they have changed. None knows a place, a stage or a fil
 | `card.gd` | `show_card({"kicker", "title", "story", "photo", "credit", "focus"}, "3 / 12 visited")`. Tells `asked("next")` and `asked("back")`. The player folds it to a tab |
 
 `tests/anka_panels.gd -- FOLDER` draws all of them for two invented places. Whoever shows map data writes its credit beside the map: OpenStreetMap asks for it.
-The fonts are Barlow, Barlow Condensed and Inter, Latin letters only, under the SIL Open Font License: put `fonts/LICENSE-*.txt` into your notices. A language with other letters needs its own font in
-`look.gd`.
+The fonts are Barlow, Barlow Condensed and Inter, Latin letters only, under the SIL Open Font License: each lies beside its `LICENSE`, which `tools/play/package_mac.py` puts into the notices. They are resources made by `tools/fonts.gd`, so that
+they need no import and a fresh checkout runs at once. A language with other letters needs its own font in `look.gd`.

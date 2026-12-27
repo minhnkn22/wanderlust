@@ -277,7 +277,7 @@ const notices = [
   'godot/regions/malibu_shops/CREDITS.md',
   ...['abril-fatface', 'bebas-neue', 'josefin-sans', 'lobster', 'pacifico', 'righteous'].map((font) => `godot/regions/malibu_shops/fonts/${font}.OFL.txt`),
   'godot/malibu/addons/anka_world/LICENSE',
-  ...['Barlow', 'Inter'].map((font) => `godot/malibu/addons/anka_world/interface/fonts/LICENSE-${font}.txt`),
+  ...['barlow', 'inter'].map((font) => `godot/malibu/addons/anka_world/interface/fonts/${font}/LICENSE`),
   'src/assets/rocketbox/LICENSE.md',
   'node_modules/three/LICENSE',
   'lab/engines/web/public/GODOT.txt',

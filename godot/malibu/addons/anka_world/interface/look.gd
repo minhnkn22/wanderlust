@@ -11,11 +11,11 @@ static var fresh := Color("98f0ce")
 static var route := Color("1069ff")
 static var driven := Color("ffb256")
 
-const TITLE := preload("fonts/barlow-latin-700-normal.woff2")
-const STORY := preload("fonts/barlow-latin-600-normal.woff2")
-const LOGO := preload("fonts/barlow-latin-900-italic.woff2")
-const NUMBER := preload("fonts/barlow-condensed-latin-700-italic.woff2")
-const PLAIN := preload("fonts/inter-latin-wght-normal.woff2")
+const TITLE := preload("fonts/barlow/barlow-latin-700-normal.res")
+const STORY := preload("fonts/barlow/barlow-latin-600-normal.res")
+const LOGO := preload("fonts/barlow/barlow-latin-900-italic.res")
+const NUMBER := preload("fonts/barlow/barlow-condensed-latin-700-italic.res")
+const PLAIN := preload("fonts/inter/inter-latin-wght-normal.res")
 
 ## Drawn with one line 1.9 wide in a field of 24, as paths of an SVG. A game adds its own.
 static var icons := {

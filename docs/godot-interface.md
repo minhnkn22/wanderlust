@@ -34,6 +34,8 @@ Nothing is fetched while one plays: the older map asked a server for its tiles.
 `godot/tests/panels.gd` runs with the suite: eight moments of play in which no panel may lie on another or leave the window, the way ahead goes up on the map in both directions, each story is told where
 it belongs, buttons do what keys do. With a folder it also takes the pictures.
 
+The fonts are resources that need no import, so tests and build machines can draw words in a fresh copy.
+
 ## Not done
 
 - No touch controls. The buttons work with a finger, driving does not.
