@@ -69,7 +69,7 @@ func tour():
 	# The mirrors draw everything in a way of their own, and here all of them every frame.
 	scene.mirrors.every = 1
 	for preset in [1, 3, 4, 5, 6, 2]:
-		for sky in [[9.0, 0.0], [18.6, 0.0], [22.0, 0.0], [13.0, 1.0]]:
+		for sky in [[9.0, 0.0], [18.6, 0.0], [22.0, 0.0], [13.0, 1.0], [22.0, 1.0]]:
 			g.preset(preset)
 			g.flow.density = 2
 			g.flow.place(g)

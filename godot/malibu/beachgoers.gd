@@ -24,18 +24,35 @@ static func available() -> bool:
 
 func setup(scenery, road, stones: Array[Vector4], gently := false) -> void:
 	_road = road
+	if gently:
+		await get_tree().process_frame
+		if not is_inside_tree(): return
 	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA))
 	var area := Rect2(plan.things[0].at[0], plan.things[0].at[1], 0, 0)
 	for row in plan.people + plan.things: area = area.expand(Vector2(row.at[0], row.at[1]))
 	_area = area.grow(3.0)
 	_soil = Soil.new(scenery, _area)
+	if gently:
+		await get_tree().process_frame
+		if not is_inside_tree(): return
 	var rocks := {}
 	for stone in stones:
 		var cell := Vector2i(floori(stone.x / 4.0), floori(stone.y / 4.0))
 		if not rocks.has(cell): rocks[cell] = []
 		rocks[cell].append(stone)
 	for kind in ["people", "things"]:
-		plan[kind] = plan[kind].filter(func(row): return row.has("y") or _room(row, kind == "people" and not row.who.begins_with("chairs"), rocks))
+		if gently:
+			var kept := []
+			var since := Time.get_ticks_msec()
+			for row in plan[kind]:
+				if row.has("y") or _room(row, kind == "people" and not row.who.begins_with("chairs"), rocks): kept.append(row)
+				if Time.get_ticks_msec() - since >= 10:
+					await get_tree().process_frame
+					if not is_inside_tree(): return
+					since = Time.get_ticks_msec()
+			plan[kind] = kept
+		else:
+			plan[kind] = plan[kind].filter(func(row): return row.has("y") or _room(row, kind == "people" and not row.who.begins_with("chairs"), rocks))
 	if FileAccess.file_exists(PIER) and FileAccess.file_exists(Waterfront.PATH):
 		var there := _on_the_pier(JSON.parse_string(FileAccess.get_file_as_string(PIER)).people)
 		plan.people.append_array(there)

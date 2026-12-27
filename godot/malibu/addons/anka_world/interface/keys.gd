@@ -99,7 +99,8 @@ func cap(id: String) -> String:
 
 static func _name(key: int) -> String:
 	var label := 0
-	if DisplayServer.get_name() != "headless": label = DisplayServer.keyboard_get_label_from_physical(key)
+	# A browser does not tell what is printed on a key, and complains about each question.
+	if DisplayServer.get_name() not in ["headless", "web"]: label = DisplayServer.keyboard_get_label_from_physical(key)
 	return OS.get_keycode_string(label if label else key).replace("Escape", "Esc").replace("Slash", "/").replace("Comma", ",").replace("Period", ".")
 
 

@@ -1,4 +1,8 @@
 # Wanderlust development log
+## Malibu's evening without the long stops · 28 December 2026
+
+Branch feat/dusk-without-a-stop: Neon's `feat/no-pause` with the engine of #93 and [the list of shaders recorded anew](docs/godot-browser.md#memory). Dusk stops the picture for 143 ms at most instead of 4 s, night for 823 ms instead of 6. Checked: the four native shards, the tour of an evening in Chrome at `2x` on the mini. Open: 114 MB before one can drive, and memory.
+
 ## Bubuey's lived in, on a morning in May · 27 December 2026
 
 Branch feat/story. Fable's second pass on the café is in: twelve kinds of plant, three who sit and six who stand, the room in baked light, wear, neighbours, and dishes with [names of our own](places/bixby/sources/venues/sm_bubueys/names.json). The first
@@ -31,6 +35,10 @@ Branch feat/story. The café that Fable built from the laser survey, the county'
 comes along, the map and the ground change, and a place says itself where its door and counter are. The model café is gone. Played through in Chrome, room to hotel.
 
 It still reads as a clean model. A second pass on light, wear, plants and people is in work, and so is the room on Dewey Street. The road between the two is not built: `N` goes there.
+
+## No shader pause at dusk, night, rain or on foot · 27 December 2026
+
+Branch `feat/no-pause`, pinning Atum World candidate `3653abdd` (`feat/no-pause`). Profiling `TOUR=evening` (`PROFILE=1 GL=1`) showed `gl.linkProgram -> getProgramParameter` took 21.4 s of 38 s across 458 relinked shaders even with Chrome's `primed`/`again` pass, while no GDScript function exceeded 100 ms. `ahead.js` removes `primed`/`again`, filters the v2 `programs.json` by active screen density (`dpr <= 1` vs `dpr > 1`), stores standby occasions in compact typed arrays, compiles occasions (`dark`, `rain`, `foot`, `foot_dark`, `foot_rain`) on `atumAhead.soon()`, and frees unclaimed programs on `atumAhead.over()`. The game-side coordinator is extracted to `addons/anka_world/display/ahead.gd` (tested headless across two settings in `tests/anka_browser.gd`), holding only sky state (never delaying player view changes), while `main.gd` supplies only Malibu's rules. Spreading `visitors.set_down`, `gathering.set_down`, `crossers.prepare`, and `beachgoers.setup` across frames (~10 ms budget when `gently` is set) cut `STOOD morning` from 409 ms to **229 ms** at `2x` (**150 ms** at `1x`). After merging `#103`, `TOUR=evening` at `2x` reports dusk 130 ms, night 503 ms (single first-draw PSO/FBO frame), rain by night 381 ms, rain by day 116 ms, behind 69 ms, on foot 97 ms (`waited: 0, hurried: 0, missed: 2` of 1,290); 30 s morning memory is **2,907 MB** pre-GC / **2,882 MB** post-GC; WebKit `KEYS=g`, engine checks, and all four native shards pass. See [docs/godot-browser.md](docs/godot-browser.md#memory).
 
 ## A highway that flows, and no limit but the car's · 27 December 2026
 
