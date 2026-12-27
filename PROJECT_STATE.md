@@ -2,7 +2,7 @@
 
 ## Malibu plays in the MacBook's browser · 27 December 2026
 
-The owner decided: the game goes out through the browser, runs on the player's computer, and has an app as an optional download, all from one Godot project. [All of Malibu](docs/godot-browser.md) now runs in Chrome and in Safari's engine on the owner's MacBook, mostly at 30 frames a second, and looks nearly like the full game. The road comes while one drives. Branch feat/browser-build, the engine's half is Atum World #86.
+The owner decided: the game goes out through the browser, runs on the player's computer, and has an app as an optional download, all from one Godot project. [All of Malibu](docs/godot-browser.md) now runs in Chrome and in Safari's engine on the owner's MacBook, mostly at 30 frames a second, and looks nearly like the full game. The road comes while one drives. Branch feat/browser-build, the engine's half is Atum World #86, merged and pinned.
 
 Waiting for the owner: does it feel smooth, does anything look wrong? And who else may open it, and from where: nothing is hosted for others.
 

@@ -1,5 +1,7 @@
 # The game in a browser
 
+The shared half landed as Atum World #86 (b79ff401) and is pinned here.
+
 **Decided by the owner on 27 December 2026:** Wanderlust is given out through the browser and runs on the player's own computer. An app with the full picture is an optional download. Both are one Godot project. Streaming from the owner's Mac stays for showing work.
 
 ## Why
