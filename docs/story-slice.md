@@ -242,3 +242,5 @@ Bubuey's has its voices, table silver, plates, steam wand and grinder from the e
 The next version puts three things together: the trees of the way to breakfast, the second pass of Bush Street, and the needs, pay and saves of the trip (branch `feat/the-trip-is-alive`).
 
 A scene of `journey.json` may name `looks`, a script that says what its streets are made of and how far they are shown (Bush Street: `story/places/sf_bush_looks.gd`). Its `parcels` bring the scans and whole cars; of cars that also stand near the start the light copy is in the first download, and the parcel brings the rest (`Later.bring` with `proof`).
+
+The page carries every script at the top that the story reads (`story_web.py`, `keep_top`): `older.gd` for older saves.

@@ -126,6 +126,7 @@ def stage_game(src: Path, dst: Path, parts: Path, include_car: bool, scans_dir: 
         "story.tscn",
         "story.gd",
         "journey.gd",
+        "older.gd",
         "story",
         "addons",
     ]
