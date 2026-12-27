@@ -12,16 +12,17 @@ const Chart := preload("res://addons/anka_world/interface/chart.gd")
 const Card := preload("res://addons/anka_world/interface/card.gd")
 const Titles := preload("res://addons/anka_world/interface/titles.gd")
 const MPH := 0.44704
-const PINS := {"cafe": Color("5b3a29"), "hotel": Color("6a4c93")}
+const PINS := {"cafe": Color("5b3a29"), "hotel": Color("6a4c93"), "charge": Color("2a9d8f"), "fuel": Color("c87d28"), "restroom": Color("4a6fa5")}
 
 var keys := Keys.new([
 	{"id": "move", "keys": [KEY_W, KEY_A, KEY_S, KEY_D], "shows": "WASD", "says": "Move", "group": "Move", "hint": true},
 	{"id": "run", "keys": [KEY_SHIFT], "shows": "Shift", "says": "Run", "in": ["foot"], "group": "Move"},
 	{"id": "brake", "keys": [KEY_SPACE], "shows": "Space", "says": "Handbrake", "in": ["car"], "group": "Move"},
-	{"id": "use", "keys": [KEY_E], "shows": "E", "says": "Use", "in": ["foot"], "group": "Story"},
+	{"id": "use", "keys": [KEY_E], "shows": "E", "says": "Use", "in": ["foot", "car"], "group": "Story"},
 	{"id": "enter", "keys": [KEY_F], "shows": "F", "says": "Get in", "in": ["foot"], "group": "Car"},
 	{"id": "leave", "keys": [KEY_F], "shows": "F", "says": "Get out", "in": ["car"], "group": "Car", "hint": true},
 	{"id": "advance", "keys": [KEY_N], "shows": "N", "says": "Go on to the next stop", "group": "Story"},
+	{"id": "stops", "keys": [KEY_T], "shows": "T", "says": "Stops", "group": "Story", "hint": true},
 	{"id": "skip", "keys": [KEY_ENTER], "shows": "Enter", "says": "Continue", "group": "Story"},
 	{"id": "auto", "keys": [KEY_G], "shows": "G", "says": "Autopilot", "in": ["car"], "group": "Car", "hint": true},
 	{"id": "view", "keys": [KEY_V], "shows": "V", "says": "View", "in": ["car"], "group": "Car"},
@@ -44,6 +45,10 @@ var source := Label.new()
 var hint := Legend.new()
 var notice := Legend.new()
 var guide := Legend.new()
+var stops_panel := PanelContainer.new()
+var stops_title := Label.new()
+var stops_rows := VBoxContainer.new()
+var stop_buttons := {}
 var game
 var _notice := ""
 var _notice_left := 0.0
@@ -62,6 +67,7 @@ func setup(for_game) -> void:
 	guide.pad = Vector2(28, 22)
 	guide.show_rows(keys.guide())
 	guide.visible = false
+	_setup_stops_panel()
 	logo.text = "WANDERLUST"
 	for row in [[logo, Look.LOGO, 26, 0.45], [source, Look.inter(500), 9, 0.6]]:
 		row[0].mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -94,7 +100,80 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if id == "":
 		if event.keycode == KEY_SPACE and game.card_open(): game.act("skip_all")
 	elif id == "guide": guide.visible = not guide.visible
+	elif id == "stops": toggle_stops()
 	else: game.act(id)
+
+
+func _setup_stops_panel() -> void:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Look.plate
+	style.set_corner_radius_all(10)
+	style.content_margin_left = 18
+	style.content_margin_right = 18
+	style.content_margin_top = 14
+	style.content_margin_bottom = 14
+	stops_panel.add_theme_stylebox_override("panel", style)
+	stops_panel.custom_minimum_size = Vector2(520, 440)
+	stops_panel.visible = false
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 8)
+	stops_title.add_theme_font_override("font", Look.inter(600))
+	stops_title.add_theme_font_size_override("font_size", 17)
+	vbox.add_child(stops_title)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(484, 376)
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	stops_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stops_rows.add_theme_constant_override("separation", 4)
+	scroll.add_child(stops_rows)
+	vbox.add_child(scroll)
+	stops_panel.add_child(vbox)
+	glass.add_child(stops_panel)
+
+
+func stops_open() -> bool:
+	return stops_panel.visible
+
+
+func set_stops_open(open: bool) -> void:
+	stops_panel.visible = open
+	if open:
+		refresh_stops()
+
+
+func toggle_stops() -> void:
+	if game.card_open():
+		return
+	set_stops_open(not stops_panel.visible)
+
+
+func refresh_stops() -> void:
+	for child in stops_rows.get_children():
+		child.queue_free()
+	stop_buttons.clear()
+	var list: Array = game.journey.stop_list()
+	stops_title.text = "Stops · %d / %d earned (T to close)" % [game.journey.earned_preview_count(), list.size()]
+	var body_font := Look.inter(500)
+	for row in list:
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", 10)
+		var lbl := Label.new()
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lbl.add_theme_font_override("font", body_font)
+		lbl.add_theme_font_size_override("font_size", 14)
+		var mark := "✓" if bool(row.earned) else "·"
+		lbl.text = "%2d. %s %s" % [int(row.index), mark, str(row.name)]
+		line.add_child(lbl)
+		if bool(row.can_load):
+			var btn := Button.new()
+			btn.text = "Start here"
+			btn.add_theme_font_override("font", body_font)
+			btn.add_theme_font_size_override("font_size", 13)
+			var sid := str(row.id)
+			btn.pressed.connect(func() -> void: game.start_at_stop(sid))
+			line.add_child(btn)
+			stop_buttons[sid] = btn
+		stops_rows.add_child(line)
 
 
 # Miles as on the signs there, and feet when it is near.
@@ -127,6 +206,14 @@ func show_now(dt: float) -> void:
 		cue.show_cue("arrive" if left < 160.0 else "straight", far(left), pin.name, info.area)
 	var pins := []
 	if pin and not pin.cut and pin.at.is_finite(): pins.append({"at": Vector2(pin.at.x, pin.at.z), "letter": pin.letter if pin.letter else "S", "colour": PINS.get(pin.get("kind", ""), Color("31566b"))})
+	if game.road != null and game.road.here != null:
+		for sv in game.journey.services_in_stretch(game.road.here.id):
+			var sat: Array = sv.get("at", [])
+			if sat.size() < 2: continue
+			var skinds: Array = sv.get("services", [])
+			var skind := "charge" if skinds.has("charge") else ("fuel" if skinds.has("fuel") else "restroom")
+			var slet := "E" if skind == "charge" else ("F" if skind == "fuel" else "W")
+			pins.append({"at": Vector2(float(sat[0]), float(sat[1])), "letter": slet, "colour": PINS.get(skind, Color("31566b"))})
 	if game.ride and not seated: pins.append({"at": Vector2(game.ride.car.position.x, game.ride.car.position.z), "letter": "Y", "colour": Look.route})
 	chart.pins = pins
 	chart.day = info.hour > 6.4 and info.hour < 18.2
@@ -159,3 +246,4 @@ func _lay_out(size: Vector2) -> void:
 	hint.position = Vector2((wide - hint.size.x) * 0.5, tall - hint.size.y - 24.0)
 	notice.position = Vector2((wide - notice.size.x) * 0.5, hint.position.y - notice.size.y - 12.0)
 	guide.position = Vector2((wide - guide.size.x) * 0.5, (tall - guide.size.y) * 0.5)
+	stops_panel.position = Vector2((wide - stops_panel.size.x) * 0.5, (tall - stops_panel.size.y) * 0.5)

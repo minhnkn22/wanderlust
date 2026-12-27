@@ -25,6 +25,23 @@ Each file says at its top what goes in and what comes out. 120 houses of a beach
 6. **`dress.py`**. Its styles are those of [tools/fronts](../fronts/README.md) and a few words more, listed at its top. Pick the style by what was measured: height, roof, colour,
    size. `named` is for the houses that you have seen in a photograph you may use.
 
+### Fronts that a camera comes close to
+
+A front in one flat paint with outlines reads as a model however right its sizes are. Three things make it a wall:
+
+- **The mesh says what the shader cannot know.** A house that is not `far`, or a whole street with `shaded: true` in its style, gives each point of its paint
+  the height over its foot and the drop below the ledge above it, the place of its colour in the picture of the palettes, what the wall is rendered with
+  (`skins`: `smooth`, `brick`, `stucco`, `boards`) and a seed of the house. Its glass is one quad a window that says its size, a seed, whether a lamp burns, and its kind.
+  `row.build(mesh, houses, palettes, near=other)` puts those houses into `other`, and
+  [architecture/painted.gd](../../addons/anka_world/architecture/README.md#paint-and-glass-for-a-street) shows them: two draws for a street.
+- **`near`** lists the houses somebody walks up to: sashes with depth, rails of all their bars. `fixed` holds what was seen of one house on a photograph that may be
+  looked at: `{"id": {"palette", "kind", "skin", "roof", "escape", "door", "ground", "awning"}}`. `skin_of` ties a palette to a skin (red paint is brick).
+- **What is screwed to a front** (`fittings`: `pipe`, `meter`, `standpipe`, `plate`), doors in an alcove with a step (`recess`, `step`), garage doors of pressed
+  panels, awnings, blocks under the cornice (`brackets`) and deeper reveals (`reveal`). `marks["garages"]` says where a driveway belongs.
+
+`tests/terrace.py` builds two invented streets this way and two fitted houses, and reads the file back for the second coordinates and the colours.
+A street of 43 fronts, all shaded, seven of them near, is 119,000 triangles and 1.2 MB.
+
 ## Houses that stand alone, each on ground of its own
 
 Beside a country road there is no row and no level: one house stands above the road, the next below it, half of them under trees. `scattered.py` does all of the above for every house of a

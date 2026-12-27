@@ -59,3 +59,5 @@ One row for each source. "Use" is measured, stand-in, estimated or reference onl
 | The same: leaves | ambientCG, LeafSet003, 010, 013, 022, 024, PineNeedles001, Foliage001 | ambientcg.com | 2026 | CC0 1.0 | stand-in: scans of other plants, in the tones of these |
 | The same: bark | Poly Haven: Bark Blue gum, Bark Platanus and Pine Bark, by Dimitrios Savva, Japanese Zelkova Bark, by Charlotte Baglioni, Palm Tree Bark, by Dimitrios Savva and Rico Cilliers | polyhaven.com | 2026 | CC0 1.0 | stand-in on most kinds |
 | The bend of Dewey Street: kinds of street trees | City of Santa Monica, Trees Inventory | https://data.santamonica.gov | 2026 | ODC-BY 1.0 | kinds only |
+
+| Highway 1 service stops (charging, fuel, restrooms along the 15 stretches, `game/data/services.json`) | OpenStreetMap contributors via Overpass API | https://www.openstreetmap.org/copyright | 2026 | ODbL 1.0 | coordinates projected; real brands replaced with invented names |

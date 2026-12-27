@@ -211,7 +211,8 @@ def opening(item):
         finishes=finishes(item),
         **item.params,
     )
-    if item.id in ("window", "slider"):
+    # An arch may open into a bay that a house's front draws: its curtains hang on the room's side all the same.
+    if item.id in ("window", "slider", "arch"):
         soft = ARCHETYPES["curtain"]
         fields["curtain"] = obj(style=styles(soft), params=params(soft), finishes=finishes(soft))
     if item.id == "door":

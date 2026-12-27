@@ -44,10 +44,16 @@ func ask(path: String, then: Callable, away := 0.0) -> void:
 	_wait[path] = {"then": then, "away": away, "tries": 0, "not_before": 0}
 
 
+## Whether this folder of the game is there, and in it the file `proof`: of some the page has a part from the start, such as the light copy of a car.
+static func whole(folder: String, proof := "") -> bool:
+	return DirAccess.dir_exists_absolute(folder) and (proof == "" or FileAccess.file_exists(folder.path_join(proof)))
+
+
 ## A whole folder of the game that comes as one parcel (tools/play/parcel.gd), such as people who are far off when somebody starts: `later.bring("res://data/people", set_them_down)`. Once `then`
 ## is called its files lie where they always were, for whatever reads them. In an app, which has them, that is at once.
-func bring(folder: String, then: Callable, away := 0.0) -> void:
-	if DirAccess.dir_exists_absolute(folder):
+## `proof` as in whole().
+func bring(folder: String, then: Callable, away := 0.0, proof := "") -> void:
+	if whole(folder, proof):
 		then.call()
 		return
 	ask(folder + ".pck", func(bytes: PackedByteArray) -> bool:
@@ -57,7 +63,7 @@ func bring(folder: String, then: Callable, away := 0.0) -> void:
 		if file == null: return false
 		var fine := file.store_buffer(bytes) and file.get_error() == OK
 		file.close()
-		if not fine or not ProjectSettings.load_resource_pack(place, false) or not DirAccess.dir_exists_absolute(folder): return false
+		if not fine or not ProjectSettings.load_resource_pack(place, false) or not whole(folder, proof): return false
 		then.call()
 		return true, away)
 

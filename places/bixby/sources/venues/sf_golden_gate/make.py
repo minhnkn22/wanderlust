@@ -25,8 +25,13 @@ W = LOT["width"]
 sys.path.insert(0, os.path.expanduser(os.environ.get("ATUM", str(PLACE / "atum"))))
 
 FINISHES = {
-    "wall.paint": {"class": "emulsion", "base_rgb": [240, 232, 212]},
-    "accent.carpet": {"class": "fabric", "base_rgb": [38, 44, 52]},
+    "wall.paint": {"class": "emulsion", "base_rgb": [238, 226, 186]},
+    "accent.carpet": {"class": "fabric", "base_rgb": [34, 52, 46]},
+    "accent.print_a": {"class": "print", "base_rgb": [255, 255, 255]},
+    "accent.print_b": {"class": "print", "base_rgb": [255, 255, 255]},
+    "accent.print_c": {"class": "print", "base_rgb": [255, 255, 255]},
+    "accent.gilt": {"class": "brushed_metal", "base_rgb": [196, 158, 84]},
+    "textile.toile": {"class": "fabric", "base_rgb": [232, 206, 120]},
     "accent.cream": {"class": "emulsion", "base_rgb": [240, 232, 208]},
     "accent.yellow": {"class": "emulsion", "base_rgb": [238, 218, 156]},
     "accent.void": {"class": "emulsion", "base_rgb": [20, 20, 20]},
@@ -76,7 +81,10 @@ def lobby():
         dict(id="hall_lamp_1", type="pendant", style="globe", room="hall", pos=[4.4, 10.5]),
         dict(id="hall_lamp_2", type="pendant", style="globe", room="hall", pos=[4.4, 14.0]),
         dict(id="stair_lamp", type="pendant", style="globe", room="stair", pos=[6.0, 15.7]),
-        dict(id="picture_1", type="picture", style="framed", room="lobby", pos=[lx0 + wall / 2 + 0.02, 5.6], yaw_deg=90, params=dict()),
+        # I: two paintings in gilt frames beside and over the fire. What they show is ours: art.py draws them.
+        dict(id="picture_1", type="picture", style="framed", room="lobby", pos=[lx0 + wall / 2 + 0.02, 5.3], yaw_deg=90, params=dict(width=0.7, height=0.9, bottom=1.35, frame=0.05), finishes={"image": "accent.print_a", "frame": "accent.gilt"}),
+        dict(id="picture_2", type="picture", style="framed", room="lobby", pos=[lx0 + wall / 2 + 0.02, G["fire"]["z"]], yaw_deg=90, params=dict(width=1.0, height=0.7, bottom=1.75, frame=0.05), finishes={"image": "accent.print_b", "frame": "accent.gilt"}),
+        dict(id="picture_3", type="picture", style="framed", room="lobby", pos=[lx1 - wall / 2 - 0.02, 3.2], yaw_deg=270, params=dict(width=1.1, height=0.8, bottom=1.4, frame=0.04), finishes={"image": "accent.print_c", "frame": "joinery.dark"}),
     ]
     props = [dict(id="flowers", type="flowers", on="fire.shelf", offset=[-0.5, 0, 0]), dict(id="vase", type="vase", on="fire.shelf", offset=[0.5, 0, 0])]
     carpet = {"floor": "accent.carpet"}
@@ -101,20 +109,25 @@ def upper():
     openings = [
         dict(id="stair_head", kind="arch", wall_axis="z", wall_coord=az1, center=G["stairs"]["x"], width=G["stairs"]["wide"], height=2.4, from_room="landing", to_room="well", casing=0.1),
         dict(id="room_door", kind="door", wall_axis="z", wall_coord=az0, center=U["door"]["x"], width=U["door"]["wide"], from_room="landing", to_room="guest", height=2.1),
-        dict(id="bay", kind="arch", wall_axis="z", wall_coord=gz0, center=bay["x"], width=bay["wide"], height=bay["high"], from_room="guest"),
+        dict(id="bay", kind="arch", wall_axis="z", wall_coord=gz0, center=bay["x"], width=bay["wide"], height=bay["high"], from_room="guest",
+             curtain={"style": "pleat_sheer", "params": {"tied": True, "drapes": False, "parted": 0.7, "beyond": 0.3, "detail": 0.4}, "finishes": {"curtain": "textile.toile"}}),
     ]
     fixtures = [
         dict(id="bed", type="bed", style="panel_box", room="guest", pos=[bed["x"], bed["z"]], yaw_deg=270, params=dict(duvet=0.3, throw=False, drawers=0),
              finishes={"throw": "textile.cover", "topper": "textile.cover", "base": "joinery.dark", "headboard": "joinery.dark"}),
-        dict(id="chest", type="drawer_chest", room="guest", pos=[gx1 - wall / 2 - 0.26, 5.55], yaw_deg=270, finishes={}),
-        dict(id="chair_1", type="wicker_chair", room="guest", pos=[4.55, 1.0], yaw_deg=180, finishes={"cushion": "textile.stripe"}),
-        dict(id="chair_2", type="wicker_chair", room="guest", pos=[6.05, 1.0], yaw_deg=180, finishes={"cushion": "textile.stripe"}),
-        dict(id="bay_table", type="coffee_table", style="drum", room="guest", pos=[5.3, 1.25]),
-        dict(id="room_lamp", type="pendant", style="globe", room="guest", pos=[4.6, 3.4]),
-        dict(id="landing_lamp", type="pendant", style="globe", room="landing", pos=[5.0, 7.5]),
-        dict(id="picture", type="picture", style="framed", room="guest", pos=[gx0 + wall / 2 + 0.02, 3.4], yaw_deg=90),
+        dict(id="chest", type="drawer_chest", room="guest", pos=[gx1 - wall / 2 - 0.26, 4.62], yaw_deg=270, finishes={"body": "joinery.dark"}),
+        # A small chest at the bed's head, for the lamp one reads by.
+        dict(id="night", type="drawer_chest", room="guest", pos=[gx1 - wall / 2 - 0.22, bed["z"] - 1.2], yaw_deg=270, params=dict(width=0.45, depth=0.4, height=0.58, drawers=2), finishes={"body": "joinery.dark"}),
+        dict(id="armoire", type="wardrobe", style="hinged_pairs", room="guest", pos=[gx0 + wall / 2 + 0.31, 2.9], yaw_deg=90, params=dict(doors=2, top=2.05), finishes={"carcass": "joinery.deep", "doors": "joinery.dark"}),
+        dict(id="chair_1", type="wicker_chair", room="guest", pos=[4.55, 0.85], yaw_deg=180, finishes={"cushion": "textile.stripe"}),
+        dict(id="chair_2", type="wicker_chair", room="guest", pos=[6.05, 0.85], yaw_deg=180, finishes={"cushion": "textile.stripe"}),
+        dict(id="bay_table", type="coffee_table", style="drum", room="guest", pos=[5.3, 1.05]),
+        dict(id="room_lamp", type="pendant", style="globe", room="guest", pos=[4.4, 2.8]),
+        dict(id="landing_lamp", type="pendant", style="globe", room="landing", pos=[5.0, 6.9]),
+        dict(id="picture", type="picture", style="framed", room="guest", pos=[gx1 - wall / 2 - 0.02, bed["z"]], yaw_deg=270, params=dict(width=0.9, height=0.6, bottom=1.5, frame=0.05), finishes={"image": "accent.print_b", "frame": "accent.gilt"}),
+        dict(id="picture_w", type="picture", style="framed", room="guest", pos=[gx0 + wall / 2 + 0.02, 0.95], yaw_deg=90, params=dict(width=0.5, height=0.65, bottom=1.4, frame=0.04), finishes={"image": "accent.print_a", "frame": "accent.gilt"}),
     ]
-    props = [dict(id="lamp", type="table_lamp", style="pleated", on="chest.top")]
+    props = [dict(id="lamp", type="table_lamp", style="pleated", on="chest.top"), dict(id="bed_lamp", type="table_lamp", style="pleated", on="night.top")]
     carpet = {"floor": "accent.carpet"}
     return {
         "note": "The Golden Gate Hotel, the landing and the guest room on the storey above the lobby. Written by make.py from plan.json: change that.",
@@ -132,13 +145,21 @@ def upper():
 
 def rooms():
     from tools.interior import read, save
+    from tools.roomlight.atlas import KNEE
     DATA.mkdir(parents=True, exist_ok=True)
     build = PLACE / "build/sf_golden_gate"
     build.mkdir(parents=True, exist_ok=True)
     light = os.environ.get("LIGHT", "web")
+    # Lamps in a deep house light the walls by way of small bright pools, and 128 rays a point find those by chance: the walls
+    # come out mottled, which shows after dark. RAYS=512 halves it for four times the wait.
+    if os.environ.get("RAYS"):
+        from tools.roomlight import bake
+        bake.GATHER = bake.PROXY = int(os.environ["RAYS"])
     for name, made in (("lobby", lobby()), ("upper", upper())):
         (build / f"{name}.plan.json").write_text(json.dumps(made, indent=1))
-        save(read(str(build / f"{name}.plan.json")), str(DATA), name=name, light=None if light == "none" else light)
+        # The fire and the globes are a thousand times brighter than the walls they light: their glare is bent, or the walls
+        # keep a dozen of the page's 255 steps and show as patches after dark.
+        save(read(str(build / f"{name}.plan.json")), str(DATA), name=name, light=None if light == "none" else light, knee=KNEE)
         print(name, (DATA / f"{name}.glb").stat().st_size >> 10, "KB")
 
 
@@ -159,12 +180,21 @@ def front():
         cornice=dict(high=0.3, out=0.22), parapet=FRONT["parapet"],
         escape=dict(at=u(FRONT["escape"]["x"]), wide=FRONT["escape"]["wide"], deep=FRONT["escape"]["deep"], floors=[1, 2, 3]),
         sides={"left": LOT["sides"]["east"], "right": LOT["sides"]["west"]},
+        # V: a rain pipe at the west end, the fire brigade's inlet and a plate of bells by the door.
+        fittings=[dict(kind="pipe", at=u(0.14)), dict(kind="standpipe", at=u(3.55)), dict(kind="plate", at=u(door["x"] - door["wide"] / 2 - 0.3))],
     )
     m = Mesh()
     m.step = 6.0
     marks = terrace.build(m, spec, at=(W, 0.0, 0.0), along=(-1, 0))
     DATA.mkdir(parents=True, exist_ok=True)
-    size = write(str(DATA / "front.glb.bin"), {"Front": [(name, p, n, uv, f, None) for name, (p, n, uv, f) in m.merged().items()]})
+    # Its paint lies in the street's picture of palettes, as `hotel`: one finish for architecture/painted.gdshader.
+    from tools.houses import row
+    street = json.loads((HERE.parent.parent / "streets/sf_bush/style.json").read_text())
+    palettes = [k for k in street["colours"] if k != "about"]
+    # What is one plain colour is one surface, as in the row: each finish is a draw, and one more in every shadow map.
+    from tools.kerbside.mesh import plain as fold
+    flat = {k: v for k, v in street.get("plain", {}).items() if k != "about"}
+    size = write(str(DATA / "front.glb.bin"), {"Front": [(name, p, n, uv, f, None) for name, (p, n, uv, f) in fold(row.painted(m, palettes.index("hotel"), len(palettes), "stucco", 0.31), flat).items()]})
     (DATA / "front.json").write_text(json.dumps(dict(about="Where things on the front came to lie, in the house's metres. Written by make.py.", **marks), indent=1))
     print("front", m.triangles(), "triangles,", size >> 10, "KB")
 
@@ -232,8 +262,8 @@ def place():
         dict(id="fire", about="The fire and the chairs by the window", at=[4.6, 1.5, 4.6], look=[0.6, 1.0, 2.6], fov=66),
         dict(id="hall", about="Down the hall to the stair", at=[4.4, 1.6, 8.9], look=[4.6, 1.3, 16.0], fov=70),
         dict(id="stairs", about="Up the stair", at=[6.0, 1.6, 15.9], look=[6.0, 3.6, 9.0], fov=70),
-        dict(id="room", about="The room from its door: bed, bay, chairs", at=[4.2, up + 1.6, 6.1], look=[5.6, up + 1.0, 1.0], fov=74),
-        dict(id="bed", about="The bed from the bay", at=[4.5, up + 1.55, 0.9], look=[5.9, up + 0.7, 4.2], fov=70),
+        dict(id="room", about="The room from its door: bed, bay, chairs", at=[4.2, up + 1.6, 4.9], look=[5.3, up + 1.0, 1.0], fov=78),
+        dict(id="bed", about="The bed from the bay", at=[3.2, up + 1.55, 1.0], look=[5.9, up + 0.8, 3.6], fov=74),
         dict(id="window", about="Out of the bay window onto Bush Street", at=[5.3, up + 1.5, 1.4], look=[5.0, up + 0.6, -12.0], fov=72),
     ]
     out = dict(
