@@ -1,7 +1,7 @@
 # Wanderlust development log
 ## No clicks, and a car that answers · 27 December 2026
 
-Branch feat/dewey-to-sf, in Atum World feat/end-to-end (#89). The owner heard clicking, liked the older game's steering better, and asked for the whole trip: Dewey Street, Bubuey's, Highway 1, the Golden Gate Hotel.
+Branch feat/dewey-to-sf, Atum World #89, merged and pinned. The owner heard clicking, liked the older game's steering better, and asked for the whole trip: Dewey Street, Bubuey's, Highway 1, the Golden Gate Hotel.
 
 - **Clicking had three makers:** sound that broke off with late pictures, loops' seams, cracks in recordings. [How it was found](docs/godot-sound.md#clicking-december-2026).
 - **The car had waited for the drawn hands.** It answers in 83 ms again instead of 250. [Table](docs/godot-motion-feel.md#the-car-answers-the-key-again--27-december-2026).

@@ -31,7 +31,7 @@ Loops and breakers carry `"mend": true`: cracks in a recording, a pebble or a ba
 
 ## Clicking, December 2026
 
-The owner heard clicks while driving in the browser. `godot/tests/browser/try.mjs` with `TAPE=` records what leaves for the loudspeakers, and Atum World's `tools/play/clicks.py` counts in it. 34 seconds of the old page had 28 holes and 43 clicks, 33 seconds of the new one none until its last sample. The causes were sound that broke off with each late picture, the seams of the loops, and cracks in the surf's and the tyres' recordings. The last two were in the full game as well.
+The owner heard clicks while driving in the browser. `godot/tests/browser/try.mjs` with `TAPE=` records what leaves for the loudspeakers, and Atum World's `tools/play/clicks.py` counts in it. 34 seconds of the old page had 28 holes and 43 clicks, 33 seconds of the new one none until its last sample. The causes were sound that broke off with each late picture, the seams of the loops, and cracks in the surf's and the tyres' recordings. The last two were in the full game as well. Atum World #89 has the tools.
 
 ## Who plays what
 
