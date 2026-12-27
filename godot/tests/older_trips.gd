@@ -151,9 +151,8 @@ func _old_entrances():
 			var what := "in the old entrance at %.0f, %s" % [s, "driving" if driving else "on foot"]
 			check(not road.body_clear(body, s), what + ": nothing is there, and this tests nothing")
 			check(g.save_trip("manual"), what + ": not saved")
-			var file := FileAccess.open(g.save_base + ".manual", FileAccess.READ)
-			var state: Dictionary = file.get_var(false)
-			file.close()
+			var state: Dictionary = g.keeper().read("manual")
+			var file: FileAccess
 			check(not g.Older.is_other(state, road), what + ": taken for a trip from the old road")
 			state.car = body
 			state.station = s

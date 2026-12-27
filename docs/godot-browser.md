@@ -47,6 +47,10 @@ It takes a finished native build, so both have the same data. It joins the small
 - **Black parked cars:** rows of instances without a colour are read as black there.
 - **Trees pulled across the road:** the tone that each tree brings was read as its colour, and that is how far it sways. The engine now sends white along (`Simple.pour`). ![Before and after](../records/runs/engines/browser/stretched-and-repaired.webp)
 - **Far cars all white:** of four numbers per corner only the first arrived, so nothing was known to be paint. The page mends it (`renderer.js`).
+- **Rings on the road toward a low sun,** which the owner saw on 27 December. The road is stored upside down and drawn from both sides, and the step that keeps a surface from shading itself went the wrong way there. `renderer.js` turns it. Trees, wooden poles and walls gained by it too.
+- **A flat grey sky and dull sunlit walls, only on a Retina screen:** there the world is kept in a picture that holds nothing brighter than white before the tone curve. `renderer.js` asks for one that does.
+- **Black poles, lamp posts and signs:** standard materials that take their colour from a mesh go through `Simple.tinted`.
+- **A violet halo under the car:** soft dark prints go through `Simple.shade`.
 - **White hills:** more than 16 pictures in one surface. `stack.gd` puts them into arrays.
 - **Slow:** thousands of small pieces, drawn one by one. 3,967 became 706.
 - **The nearest piece came last:** Godot reads 64 kB of a download per frame unless told otherwise.
@@ -55,18 +59,31 @@ It takes a finished native build, so both have the same data. It joins the small
 - **Black strips on a Retina screen:** the engine set the size of a window that belongs to the page.
 - **Silence:** a browser plays each sound by itself unless the game's own mixer is switched on.
 
+## Pictures that a test compares
+
+```sh
+VIEWS="…" HOUR=8.08 SIZE=1470,830,2 node godot/tests/browser/try.mjs PAGE PICTURES     # a page built with --beside views.gd
+python3 godot/tests/browser/pictures.py PICTURES records/runs/engines/browser/views/HOUR
+```
+
+It holds eight views against the full renderer's: how light, how colourful and how rough each of 84 fields is. The views and hours are in [the folder's note](../records/runs/engines/browser/views/README.md), toward the sun and away from it, at the pixels of the owner's screen. All pictures before were taken with the sun behind and at 1280 by 720, and showed none of the four faults above.
+
+## A new version while somebody plays
+
+`tools/play/web/publish.mjs` in Atum World lays each version into a folder of its own and keeps the last few. A game that is open goes on with its own files. Whoever opens the page gets the newest and fetches only what has changed.
+
 ## Trips and leaving
 
 - **Saved** every 5 s, a second after money changes, and when the page goes out of sight. There the browser may only write it down once one comes back, so up to 5 s can be lost by closing the tab.
 - **The trip before is kept** as `.old`. At the start the newest that can be read comes back. A private window keeps nothing, and the game says so.
 - **Out of sight it stops** and is silent (`interface/away.gd` in Atum World). Another window on top of it does not stop it.
+- **`interface/keep.gd` in Atum World** does the saving, for the app too. Trips from before are read as they are, and become the reserve copy.
 - `keeping` tests this in the game, `late_road` the curtain, and `node godot/tests/browser/keep.mjs PAGE OUT` a whole trip in Chrome: driven, left, taken elsewhere and opened again.
 
 ## Still open
 
 - [What a review of the whole game found](review-browser.md), in order.
 - 12 s at the start in which nothing moves, while the game sets up all it has. The page says so.
-- 106 MB is not yet less than 100. Seated and standing people are the largest part, about 33.
-- `scenery.gd` leaves out the landscape, some plants, the beach and the café's own light in this renderer. No glow, no contact shadows.
+- `scenery.gd` leaves out the landscape, some plants, the beach and the café's own light in this renderer. No glow, so there is less haze around a low sun.
 - Not looked at: touch, Safari itself, Firefox, Windows, phones, drives longer than a minute.
 - Nobody but the owner can open it. Where it is handed out to others is not decided.

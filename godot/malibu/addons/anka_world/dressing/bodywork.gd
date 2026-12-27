@@ -4,6 +4,7 @@ extends RefCounted
 ## X right, Y up, -Z forward, origin on the ground. A sheet names what each
 ## part does and what each finish is. See PLAYBOOK.md, "Cars from photographs".
 
+const Lighter := preload("lighter.gd")
 const Paint := preload("paint.gdshader")
 const Glazing := preload("glazing.gdshader")
 const Trim := preload("trim.gdshader")
@@ -18,14 +19,18 @@ var finishes := {}
 var sheet: Dictionary
 
 
-## Read a model file. Lighter copies of each mesh are made for distance.
+## Read a model file. Lighter copies of each mesh are made for distance, or read if they lie beside it (lighter.gd).
 static func read(path: String) -> Node3D:
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
-	var error := doc.append_from_buffer(FileAccess.get_file_as_bytes(path), "", state)
+	var bytes := FileAccess.get_file_as_bytes(path)
+	var error := doc.append_from_buffer(bytes, "", state)
 	assert(error == OK, path)
-	for entry in state.get_meshes():
-		entry.mesh.generate_lods(25.0, 60.0, [])
+	var kept := Lighter.read(path, bytes)
+	var meshes := state.get_meshes()
+	for i in meshes.size():
+		if kept.size() == meshes.size() and Lighter.give(meshes[i].mesh, kept[i]): continue
+		Lighter.make(meshes[i].mesh)
 	return doc.generate_scene(state)
 
 

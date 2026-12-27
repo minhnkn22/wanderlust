@@ -54,11 +54,16 @@ var _section := false
 var _id := ""
 # Sections that are not in the game itself and come along the way (the browser): what has arrived and is still to be built.
 var later := Later.new()
+# Where the player will stand, if somebody knows it before setup(). What lies there travels while all else is set up.
+var begins := Vector3.INF
 var _begun := false
 var _come := {}
 var _ask_again := 0
-# All of Malibu, in the end. A longer road keeps to what one can reach in a minute or two.
-const ASK_WITHIN := 9000.0
+# What one can reach in half a minute is brought. What lies further off than the second is let go, and comes back out of the browser's own store. Between them nothing goes to and fro.
+const ASK_WITHIN := 2000.0
+const KEEP_WITHIN := 2600.0
+# Those that came along the way. An app has all of them, and keeps them.
+var _brought := {}
 const GLOW_OPACITY := 0.083
 
 # Caches exported before bake.js recorded `additive` list the pools as
@@ -232,6 +237,8 @@ func texture(file: String, flip_y := false, canopy := false) -> ImageTexture:
 		if canopy and file.ends_with(".png"): image.fix_alpha_edges()
 		image.generate_mipmaps()
 		textures[key] = ImageTexture.create_from_image(image)
+		# While all is set up, several want to look at it again (display/simple.gd, image_of).
+		if lean and _setting_up: textures[key].set_meta(&"image", image)
 	return textures[key]
 
 # It ends with the scenery, also where nothing is ever streamed.
@@ -241,6 +248,14 @@ func _init():
 func setup():
 	world = JSON.parse_string(FileAccess.get_file_as_string(DATA+"world.json"))
 	assert(world.version == 1)
+	for row in world.parts:
+		tiles[row.id] = Rect2(row.min[0],row.min[2],row.max[0]-row.min[0],row.max[2]-row.min[2])
+		total_vertices += int(row.vertices)
+	if not begins.is_finite(): begins = vector(world.stations[0].position)
+	if not Later.here(DATA+world.parts[0].id+".glb.bin"):
+		later.together = 30
+		_ask(Vector2(begins.x, begins.z), 700.0)
+		later.hurry()
 	terrain.shader = load("res://ground.gdshader")
 	apron.shader = load("res://apron.gdshader")
 	# Field targets and point sprites have only been validated on Forward+.
@@ -295,9 +310,13 @@ func setup():
 	facade.set_shader_parameter("surroundings", texture("illovo_beach_balcony.webp", true))
 	apron.set_shader_parameter("cement",texture("brushed_concrete_diff.webp"))
 	apron.set_shader_parameter("bitumen",texture("asphalt.webp"))
-	for row in world.parts:
-		tiles[row.id] = Rect2(row.min[0],row.min[2],row.max[0]-row.min[0],row.max[2]-row.min[2])
-		total_vertices += int(row.vertices)
+
+# Setting up is over, and nobody looks at the images themselves any more.
+func forget():
+	_setting_up = false
+	for key in textures: textures[key].remove_meta(&"image")
+
+var _setting_up := true
 
 func surface(mat):
 	var key = mat.resource_name
@@ -398,7 +417,7 @@ func surface(mat):
 		mat.emission_enabled = true
 		mat.emission = Color.html(spec.emission)
 		mat.emission_energy_multiplier = spec.power
-	materials[key] = mat
+	materials[key] = Simple.shade(mat) if spec.unlit and spec.transparent else Simple.tinted(mat)
 	if spec.kind == "wall" and buildings and _section:
 		var finish = buildings.wall_finish(mat, landscape)
 		if finish:
@@ -506,8 +525,9 @@ func dress(car: Node3D):
 	Cabin.seat(bodywork, sheet.cabin.seats)
 	fittings.setup(bodywork, sheet.cabin)
 	if lean:
-		# Nobody sees through the roof whether the seats throw a shadow too.
-		for part in cabin.find_children("*", "GeometryInstance3D", true, false): part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# Nobody sees through the roof whether the seats throw a shadow too. The dash and the lining do: without them the sun lies on the hands at the wheel.
+		for part in cabin.find_children("*", "GeometryInstance3D", true, false):
+			if not str(part.name) in ["cabin_in-dash", "cabin_in-dark", "cabin_in-liner", "cabin_in-white"]: part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	Surroundings.adopt(cabin, Surroundings.INSIDE)
 	for part in sheet.parts:
 		world.rig[part] = sheet.parts[part]
@@ -565,7 +585,8 @@ func environment_settling() -> bool:
 	return (landscape != null and landscape.settling()) or (flora != null and flora.settling()) \
 		or (coast != null and coast.settling()) or (station_light != null and station_light.settling())
 
-func stream(eye: Vector3, instant=false):
+# `hurry` is for behind the curtain: as much as fits into a short moment, instead of one thing a frame.
+func stream(eye: Vector3, instant=false, hurry=false):
 	if not _begun:
 		_begun = true
 		var began = Time.get_ticks_msec()
@@ -578,7 +599,10 @@ func stream(eye: Vector3, instant=false):
 		if station_light: station_light.build()
 		print("Prepared ",all_sections.size()," sections in ",Time.get_ticks_msec()-began," ms")
 	var center = Vector2(eye.x,eye.z)
-	if all_sections.size() < tiles.size(): _bring(center)
+	if all_sections.size() < tiles.size() or not _brought.is_empty():
+		var since := Time.get_ticks_msec()
+		later.together = 30 if hurry else 4
+		while _bring(center) and hurry and Time.get_ticks_msec() - since < 100: pass
 	var next = []
 	for id in tiles:
 		var bounds = tiles[id]
@@ -594,32 +618,49 @@ func stream(eye: Vector3, instant=false):
 		var node = all_sections[item[1]]
 		node.visible = true
 		loaded[item[1]] = node
-		if not instant: break
+		if not instant and not hurry: break
 
 # Ask for what comes next, the nearest first, and build one of those that have come. A long frame each, and never two.
-func _bring(center: Vector2):
+func _bring(center: Vector2) -> bool:
 	# Twice a second is often enough to say how far off each one is.
 	if Time.get_ticks_msec() >= _ask_again:
 		_ask_again = Time.get_ticks_msec() + 500
-		for id in tiles:
-			if all_sections.has(id) or _come.has(id): continue
-			var away := _away(id, center)
-			if away < ASK_WITHIN: later.ask(DATA+id+".glb.bin", _arrived.bind(id), away)
+		_let_go(center)
+		_ask(center, ASK_WITHIN)
 	var near := ""
 	for id in _come:
 		if near == "" or _away(id, center) < _away(near, center): near = id
 	# What is far off can wait a little, so that the frames between stay short.
-	if near == "" or (_away(near, center) > 590.0 and Engine.get_process_frames() % 4): return
+	if near == "" or (_away(near, center) > 590.0 and Engine.get_process_frames() % 4): return false
 	var tile := model(near, _come[near])
 	_come.erase(near)
 	if tile == null:
 		# Whole and still not to be read: a fault of the build, so no hurry to fetch it again.
 		_ask_again = Time.get_ticks_msec() + 10000
 		_unread += 1
-		return
+		return true
 	tile.visible = false
 	add_child(tile)
 	all_sections[near] = tile
+	_brought[near] = true
+	return true
+
+func _ask(center: Vector2, within: float):
+	for id in tiles:
+		if all_sections.has(id) or _come.has(id): continue
+		var away := _away(id, center)
+		if away < within: later.ask(DATA+id+".glb.bin", _arrived.bind(id), away)
+
+# Two at a time, for each has a hundred things to take apart.
+func _let_go(center: Vector2):
+	for id in _come.keys():
+		if _away(id, center) > KEEP_WITHIN: _come.erase(id)
+	var far := _brought.keys().filter(func(id): return _away(id, center) > KEEP_WITHIN)
+	for id in far.slice(0, 2):
+		_brought.erase(id)
+		loaded.erase(id)
+		all_sections[id].queue_free()
+		all_sections.erase(id)
 
 var _unread := 0
 

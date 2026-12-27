@@ -92,6 +92,30 @@ func run():
 		g.water = 0.0
 		g.advance(1.0 / 60.0, 0.0, 0.0, false, false)
 	check(g.speed < 15.5 and g.speed > 5.0, "Without water it drives %.1f m/s by itself" % g.speed)
+	# Where to? A new trip asks, T asks again, and a number is enough.
+	g.water = 90.0
+	g.preset(1)
+	g.autosave = true
+	g.resume()
+	check(g.choosing == INF and not g.paused, "A new trip does not ask where to go")
+	g.refresh()
+	check(g.hud.places.visible and g.hud.places.text.contains(g.road.home.site.name) and not g.hud.places.text.contains(g.route.destinations[g.road.home.site.parking].name), "The studio is not among the places: " + g.hud.places.text)
+	var ids: Array = g.route.destinations.keys()
+	for i in ids.size():
+		g.preset(3)
+		g.press(KEY_T)
+		var water: int = g.quarters
+		g.press(KEY_1 + i)
+		check(g.assist and g.destination == ids[i] and g.choosing == 0.0 and g.quarters == water, "Number %d does not go to %s" % [i + 1, ids[i]])
+		check(g.direction == (1 if g.route.destinations[ids[i]].s > g.station else -1), "It drives away from " + ids[i])
+	g.press(KEY_T)
+	g.press(KEY_W)
+	check(g.choosing == 0.0, "The list stays in front of who drives")
+	g.press(KEY_T)
+	for i in 400: g.advance(1.0 / 60.0, 0.0, 0.0, false, false)
+	check(g.choosing == 0.0, "The list stays for ever")
+	g.autosave = false
+	_sweep(g)
 	print("Keeping ", "failed" if failed else "passed")
 	quit(1 if failed else 0)
 

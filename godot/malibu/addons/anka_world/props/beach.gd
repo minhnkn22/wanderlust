@@ -8,6 +8,7 @@ extends RefCounted
 ## What stands where comes from the caller: tools/measuring/scattered.py reads it off an aerial photograph. Sizes left out are the usual ones, in metres.
 ## Yaw 0 looks north, towards -Z: a sitter looks ahead, a board's nose and a towel's head point there.
 
+const Simple := preload("res://addons/anka_world/display/simple.gd")
 const Shapes := preload("shapes.gd")
 const STEEL := Color("8b8f92")
 const SAG := 0.035
@@ -43,11 +44,12 @@ static func lay(parent: Node3D, things: Array, ground: Callable, cell := 40.0, f
 	var hard := StandardMaterial3D.new()
 	hard.vertex_color_use_as_albedo = true
 	hard.roughness = 0.42
+	var painted := Simple.tinted(hard)
 	for key in squares:
 		var middle := (Vector2(key) + Vector2.ONE * 0.5) * cell
 		var part := MeshInstance3D.new()
 		part.position = Vector3(middle.x, ground.call(Vector2(squares[key][0].at[0], squares[key][0].at[1])), middle.y)
-		part.mesh = build(squares[key], ground, part.position, cloth, hard)
+		part.mesh = build(squares[key], ground, part.position, cloth, painted)
 		part.visibility_range_end = far
 		parent.add_child(part)
 	return laid

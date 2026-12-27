@@ -13,6 +13,7 @@ extends Node3D
 ##
 ## One mesh a mast, and all lamps together are one draw. `lamps` are the places where street light comes out, looking down.
 
+const Simple := preload("res://addons/anka_world/display/simple.gd")
 const Shapes := preload("../props/shapes.gd")
 const StreetLamp := preload("../props/street_lamp.gd")
 const Lens := preload("signal_lens.gdshader")
@@ -279,11 +280,11 @@ static func name_of(row: Dictionary) -> String:
 	return str(row.get("id", "")) + ("/%d" % row.group if row.get("group", 0) else "")
 
 
-static func _plain() -> StandardMaterial3D:
+static func _plain() -> Material:
 	var look := StandardMaterial3D.new()
 	look.vertex_color_use_as_albedo = true
 	look.roughness = 0.55
-	return look
+	return Simple.tinted(look)
 
 
 ## What all heads of that name show. `lamp` is "red", "amber", "green" or "" for none, `walk` "walk", "hurry" or "wait", `hand` whether the hand is lit in this instant, `left` the

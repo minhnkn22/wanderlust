@@ -6,6 +6,7 @@ extends RefCounted
 ##   keep.write("auto", {"car": car.transform, "hour": clock.hour})
 ##   func _process(dt): keep.tick(dt, snapshot) # every `every` seconds into "auto"
 ##   func _notification(what): if what == NOTIFICATION_WM_CLOSE_REQUEST: keep.write("auto", snapshot())
+##   for save in keep.all(["auto", "manual"]): if go_on(save.data): break      # at the start
 ##
 ## A file is written beside the old one, read back, and only then takes its name. The one before stays as .old and is read if the newest is damaged. A save from a
 ## newer version of the game is never read and never written over.
@@ -15,6 +16,8 @@ const SHUT := "The last save cannot be opened. It is left as it is, and nothing 
 const NEWER := "This save belongs to a newer version of the game"
 
 var every := 12.0
+## Reads a file from before the game used this: takes its path and gives a Dictionary, or null if it is no such file. What it gives counts as version 0.
+var foreign := Callable()
 ## Why the last read or write did not do what was asked, for the player to read. Empty if all is well.
 var trouble := ""
 var _path: String
@@ -122,6 +125,21 @@ static func _same_kind(a, b) -> bool:
 	return a.is_finite() if a is Vector2 or a is Vector3 or a is Transform3D or a is Basis or a is Quaternion else true
 
 
+## All that can be read in these slots, [{"slot", "data"}, ...]: the newest first, then those before them. For a game that finds out only when it tries whether a place is still there, and goes
+## on with the first that will do. Nothing is said or barred here; `read` does that for the slot one stays with.
+func all(slots: Array) -> Array:
+	var out := []
+	for more in ["", ".old"]:
+		var there: Array = slots.filter(func(slot): return FileAccess.file_exists(file(slot) + more))
+		there.sort_custom(func(a, b): return FileAccess.get_modified_time(file(a) + more) > FileAccess.get_modified_time(file(b) + more))
+		for slot in there:
+			var found := _look(file(slot) + more)
+			if found.get("version", 0) > _version or found.get("data") == null: continue
+			var data := {}.merged(found.data)
+			out.append({"slot": slot, "data": _upgrade.call(found.version, data) if found.version < _version and _upgrade.is_valid() else data})
+	return out
+
+
 func has(slot: String) -> bool:
 	return FileAccess.file_exists(file(slot)) or FileAccess.file_exists(file(slot) + ".old")
 
@@ -141,11 +159,22 @@ static func _sum(body: PackedByteArray) -> PackedByteArray:
 	return hash.finish()
 
 
+## A file that Godot's own store_var wrote, for `foreign`. How long it is stands at its head, so half of one is known without a word from the engine.
+static func stored_var(path: String) -> Variant:
+	var from := FileAccess.open(path, FileAccess.READ)
+	if from == null or from.get_length() <= 4 or from.get_32() != from.get_length() - 4: return null
+	from.seek(0)
+	return from.get_var(false)
+
+
 # { version, data }, where data is null if the file is no whole save, or { locked } if it cannot be opened.
 func _look(path: String) -> Dictionary:
 	var from := FileAccess.open(path, FileAccess.READ)
 	if not from: return {"locked": true} if FileAccess.file_exists(path) else {}
-	if from.get_length() < MARK.length() + 36 or from.get_buffer(MARK.length()).get_string_from_ascii() != MARK: return {}
+	if from.get_length() < MARK.length() + 36 or from.get_buffer(MARK.length()).get_string_from_ascii() != MARK:
+		from.close()
+		var before: Variant = foreign.call(path) if foreign.is_valid() else null
+		return {"version": 0, "data": before} if before is Dictionary else {}
 	var out := {"version": from.get_32(), "data": null}
 	var sum := from.get_buffer(32)
 	var body := from.get_buffer(from.get_length() - from.get_position())

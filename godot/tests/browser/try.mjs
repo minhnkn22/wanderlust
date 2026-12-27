@@ -93,7 +93,8 @@ if (process.env.PROFILE) {
 }
 let begun = 0, open = 0, pictures = 1, pressed = false
 while (!done && Date.now() - t0 < (process.env.LIMIT ?? 170) * 1e3 && !(open && !VIEWS && !TOUR && Date.now() - open > secs * 1e3)) {
-  await new Promise((k) => setTimeout(k, begun ? 5000 : 1000))
+  if (begun && !open && !VIEWS) await page.waitForFunction(() => window.curtain === 'open', null, { timeout: 5000 }).catch(() => {})
+  else await new Promise((k) => setTimeout(k, begun ? 5000 : 1000))
   const x = await Promise.race([page.evaluate(() => { const f = frames_.splice(0).sort((a, b) => a - b); return { n: f.length, mid: f[f.length >> 1], p95: f[Math.floor(f.length * 0.95)], max: f.at(-1), heap: Math.round((performance.memory?.totalJSHeapSize ?? 0) / 1e6), away: !document.getElementById('wait'), curtain: window.curtain } }), new Promise((k) => setTimeout(k, 20000, {}))]).catch((e) => ({ why: String(e).slice(0, 100) }))
   // The game says so itself (main.gd).
   if (!open && x.curtain === 'open') open = Date.now()
@@ -110,6 +111,8 @@ while (!done && Date.now() - t0 < (process.env.LIMIT ?? 170) * 1e3 && !(open && 
 await shot
 if (trace) {
   const { profile } = await trace.send('Profiler.stop')
+  // For a closer look, or to open in Chrome's own tools.
+  writeFileSync(join(out, 'start.cpuprofile'), JSON.stringify(profile))
   const by = new Map(profile.nodes.map((n) => [n.id, n])), own = new Map(), all = new Map()
   for (const n of profile.nodes) for (const c of n.children ?? []) by.get(c).up = n
   profile.samples.forEach((id, i) => {
@@ -123,7 +126,7 @@ if (trace) {
   for (const [what, map] of [['own', own], ['with all it calls', all]]) console.log(what, [...map].sort((a, b) => b[1] - a[1]).slice(0, 45).map(([k, v]) => `${v.toFixed(0)} ${k}`).join('\n   '))
 }
 if (!VIEWS) await page.screenshot({ path: join(out, 'end.png'), timeout: 15000 }).catch((e) => console.log('no picture', String(e).slice(0, 100)))
-for (const [k, n] of [...said].slice(0, 40)) console.log(n, k)
+for (const [k, n] of [...said].slice(0, process.env.ALL ? 400 : 40)) console.log(n, k)
 console.log('long frames [begun at s, ms, shaders so far]', JSON.stringify(await ask(() => window.long_)))
 if (process.env.GL) console.log('spent in WebGL [calls, ms, longest]', JSON.stringify(await ask(() => Object.entries(gl_).filter(([, r]) => r[1] > 60).sort((a, b) => b[1][1] - a[1][1]))))
 // A game that thinks its window is smaller than the page's leaves black strips.

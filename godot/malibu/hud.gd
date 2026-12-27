@@ -8,6 +8,8 @@ var stats := Label.new()
 var hint := Legend.new()
 var supplies := Legend.new()
 var sheet := Legend.new()
+# Where one can go.
+var places := Legend.new()
 var marks := Marks.new()
 # Who made what the game is built with, below the keys. The rest is in NOTICES.txt.
 var thanks := Label.new()
@@ -28,13 +30,16 @@ func _ready():
 		box.content_margin_bottom = 10
 		label.add_theme_stylebox_override("normal", box)
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for legend in [hint, supplies, sheet]: add_child(legend)
+	for legend in [hint, supplies, places, sheet]: add_child(legend)
 	add_child(thanks)
 	thanks.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	thanks.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	thanks.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	thanks.add_theme_font_size_override("font_size", 11)
 	thanks.add_theme_color_override("font_color", Color(1, 0.98, 0.95, 0.75))
+	places.columns = PackedFloat32Array([300])
+	places.pad = Vector2(24, 18)
+	places.plate = Color(0.03, 0.06, 0.075, 0.85)
 	sheet.text_size = 14
 	sheet.leading = 5.0
 	sheet.pad = Vector2(28, 22)
@@ -96,7 +101,7 @@ func display(g):
 	)
 	trip.text = (
 		"%s   ·   %s   ·   $%.2f\n%s   ·   %.0f m"
-		% [mode, time, g.cash / 100.0, target.name, absf(target.s - (g.station if g.driving else g.foot_s))]
+		% [mode, time, g.cash / 100.0, g.place(g.destination), absf(target.s - (g.station if g.driving else g.foot_s))]
 	)
 	if g.freeze_clock: trip.text += "   ·   Time held (O)"
 	if g.music_track or g.paused or g.music_hint_time > 0:
@@ -125,14 +130,16 @@ func display(g):
 		rows.append(controls(g))
 	hint.show_rows(rows)
 	supplies.show_rows([] if g.paused or g.guide else carried(g))
+	places.show_rows(offered(g) if g.choosing > 0.0 and not g.paused and not g.guide else [])
 	sheet.show_rows(keys(g) if g.paused or g.guide else [])
 	var size := get_viewport().get_visible_rect().size
 	var scale_factor := minf(1.0, size.x / 980.0)
 	for label in [trip, stats]: label.reset_size()
-	for part in [trip, stats, hint, supplies]: part.scale = Vector2.ONE * scale_factor
+	for part in [trip, stats, hint, supplies, places]: part.scale = Vector2.ONE * scale_factor
 	trip.position = Vector2(16, 16)
 	stats.position = Vector2(size.x - stats.size.x * scale_factor - 16, 16)
 	hint.position = Vector2((size.x - hint.size.x * scale_factor) * 0.5, size.y - hint.size.y * scale_factor - 20)
+	places.position = Vector2((size.x - places.size.x * scale_factor) * 0.5, maxf(12.0, (size.y - places.size.y * scale_factor) * 0.36))
 	# Beside the hint when there is room, above it on a narrow window.
 	var clear: bool = hint.position.x + hint.size.x * scale_factor + supplies.size.x * scale_factor + 32 < size.x
 	supplies.position = Vector2(size.x - supplies.size.x * scale_factor - 16,
@@ -162,6 +169,17 @@ func controls(g) -> Array:
 	return [["WASD", "Walk"], ["Shift", "Run"], ["Space", "Jump"], ["F", "Get in"], ["C", "Camera"], ["?", "All keys"]]
 
 
+# Every stop with its number, and how far it is.
+func offered(g) -> Array:
+	var rows := [[["", "WHERE TO?", 1.0]]]
+	var ids: Array = g.route.destinations.keys()
+	for i in ids.size():
+		var away := absf(g.route.destinations[ids[i]].s - (g.station if g.driving else g.foot_s))
+		rows.append([[str(i + 1), g.place(ids[i]) + ("   ·   here" if away < 3.0 else "   ·   %.0f m" % (snappedf(away, 10.0) if away > 100.0 else away)), 1.0 if ids[i] == g.destination else 0.6]])
+	rows.append([["", "The car drives you there · or take the wheel", 0.6]])
+	return rows
+
+
 # What is in reach, with the key that uses it.
 func carried(g) -> Array:
 	var rows := []
@@ -180,7 +198,7 @@ func carried(g) -> Array:
 func keys(g) -> Array:
 	var on := func(value: bool) -> String: return "On" if value else "Off"
 	var driving := [["", "DRIVING", 1.0], ["WASD", "Drive and steer"], ["Space", "Handbrake"], ["X", "Reverse or drive"],
-		["G", "Drive for me"], ["T", "Next destination"], ["- +", "Cruise speed"], ["Q  E", "Signal left, right"], ["\\", "Hazard lights"],
+		["G", "Drive for me"], ["T", "Where to"], ["- +", "Cruise speed"], ["Q  E", "Signal left, right"], ["\\", "Hazard lights"],
 		["H", "Horn"], ["5", "Headlights · " + g.LAMPS[g.lamp_mode]], ["/", "Wipers"], ["J", "Window"], ["K", "Arm on the sill"],
 		["Shift L", "Look out"], ["I", "Tilt side mirrors · " + on.call(g.mirror_dip)], ["R", "Recover car"]]
 	var foot := [["", "ON FOOT", 1.0], ["WASD", "Walk"], ["Shift", "Run"], ["Space", "Jump or climb"], ["E", "Use, buy, sit, talk"],

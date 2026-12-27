@@ -92,9 +92,8 @@ func _older():
 	g.flow.density = 0
 	g.flow.place(g)
 	check(g.save_trip(), "nothing saved")
-	var file := FileAccess.open(g.save_base + ".manual", FileAccess.READ)
-	var state: Dictionary = file.get_var(false)
-	file.close()
+	var state: Dictionary = g.keeper().read("manual")
+	var file: FileAccess
 	state.driving = false
 	var tried := 0
 	for one in said.houses:

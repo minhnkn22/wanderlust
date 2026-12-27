@@ -10,6 +10,7 @@ const LAMP_LIGHT := Color("ffe2bd")
 # By eye beside the lit forecourt.
 const LAMP := 60.0
 # A winter morning takes fewer than a summer noon. The photographs show 20, 21 and 37 of its 86 stalls taken.
+const Simple := preload("res://addons/anka_world/display/simple.gd")
 var full := 0.34
 var dice := 11
 # Shares of light against the car park's own asphalt, off the photographs: pavement 1.42, concrete 1.25. The asphalt itself is 1.45 times as light as the lanes beside it (pavement.gdshader) in the photograph of January 2025, which makes the road 0.69 of it.
@@ -67,8 +68,7 @@ func _finishes(tar: Dictionary, slab: Dictionary, shade: Callable) -> Dictionary
 func _furnish(scenery) -> void:
 	var steel := _solid(0.45, 0.6)
 	var plain := _solid(0.8, 0.0)
-	var stucco := _solid(0.84, 0.0)
-	stucco.vertex_color_use_as_albedo = false
+	var stucco: StandardMaterial3D = _solid(0.84, 0.0, false)
 	stucco.albedo_texture = scenery.texture("white_stucco.webp")
 	stucco.normal_enabled = true
 	stucco.normal_texture = scenery.texture("white_stucco_nor_gl.webp")
@@ -137,12 +137,12 @@ func _light(at: Transform3D) -> void:
 	lights.append(light)
 
 
-func _solid(rough: float, metal: float) -> StandardMaterial3D:
+func _solid(rough: float, metal: float, tinted := true) -> Material:
 	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
+	mat.vertex_color_use_as_albedo = tinted
 	mat.roughness = rough
 	mat.metallic = metal
-	return mat
+	return Simple.tinted(mat)
 
 
 func _park(scenery, traffic: Array, plates: Dictionary) -> void:

@@ -32,6 +32,7 @@ var _sent: Array = []
 var _footing
 # Nobody has looked yet, so whoever belongs there is there.
 var _new := true
+var _turn := 0
 
 
 func _notification(what: int) -> void:
@@ -52,7 +53,10 @@ static func full(hour: float, rain := 0.0, day: Array = DAY) -> float:
 	return share * (1.0 - smoothstep(0.02, 0.2, rain))
 
 
-func set_down(plan: Dictionary, shelf: String, footing) -> void:
+## With `gently` one party comes in each frame, for people who arrive while somebody plays: then await it.
+func set_down(plan: Dictionary, shelf: String, footing, gently := false) -> void:
+	_turn += 1
+	var turn := _turn
 	_lift()
 	# At once, or their blocks would stand for another frame.
 	for party in parties:
@@ -79,6 +83,10 @@ func set_down(plan: Dictionary, shelf: String, footing) -> void:
 			if not squares.has(key): squares[key] = {"people": [], "things": []}
 			squares[key][kind].append(row)
 	for key in squares:
+		if gently:
+			await get_tree().process_frame
+			# Others have been set down meanwhile, or this place is gone.
+			if turn != _turn or not is_inside_tree(): return
 		var visitors := Visitors.new()
 		add_child(visitors)
 		visitors.set_down(squares[key].people, shelf, footing)

@@ -9,6 +9,7 @@ const LIGHT := Color("ffe2bd")
 # How far along the pavement they come and go, and how far from the middle of the road one may do that, the best first.
 const FAR := 36.0
 const LANES := [14.0, 14.3, 13.7, 14.6, 13.4, 14.9]
+const Simple := preload("res://addons/anka_world/display/simple.gd")
 var signals := Signals.new()
 var lamps := Lamps.new()
 var folk: Crossers
@@ -18,13 +19,14 @@ var _lights
 var _road
 
 
-func setup(scenery, road, lights, visitors: bool) -> void:
+func setup(scenery, road, lights) -> void:
 	_lights = lights
 	_road = road
-	var steel := StandardMaterial3D.new()
-	steel.vertex_color_use_as_albedo = true
-	steel.roughness = 0.45
-	steel.metallic = 0.6
+	var bare := StandardMaterial3D.new()
+	bare.vertex_color_use_as_albedo = true
+	bare.roughness = 0.45
+	bare.metallic = 0.6
+	var steel := Simple.tinted(bare)
 	_glass.shader = preload("res://addons/anka_world/props/lamp_glass.gdshader")
 	_glass.set_shader_parameter("glow", LIGHT)
 	_glass.set_shader_parameter("power", 9.0)
@@ -39,7 +41,6 @@ func setup(scenery, road, lights, visitors: bool) -> void:
 	if scenery.landscape:
 		for node in signals.get_children():
 			if node is MeshInstance3D: scenery.landscape.add_mesh(node.mesh, node.transform, scenery.landscape.OBJECT)
-	if visitors and DirAccess.dir_exists_absolute(PEOPLE): _people()
 
 
 # One mesh for every length of arm, in stretches that come and go with the distance.
@@ -69,7 +70,8 @@ func _poles(steel: Material, heads: Array) -> void:
 		add_child(node)
 
 
-func _people() -> void:
+func people(gently := false) -> void:
+	if not DirAccess.dir_exists_absolute(PEOPLE): return
 	var who: Array = Array(DirAccess.get_directories_at(PEOPLE)).filter(func(name): return JSON.parse_string(FileAccess.get_file_as_string(PEOPLE.path_join(name).path_join("standing.json"))).has("walk"))
 	if who.is_empty(): return
 	var places := []
@@ -81,9 +83,9 @@ func _people() -> void:
 	folk.setup(places, PEOPLE, who, func(p): return _road.floor_y(p, _road.project(p)) - _road.SOLE, {"every": 75.0})
 	folk.shows = _lights.shows
 	folk.open = _open
-	folk.prepare()
 	folk.asked.connect(func(id): if _lights.clocks.has(id): _lights.press(id))
 	_lights.folk = folk
+	await folk.prepare(gently)
 
 
 # Up and down the pavement from a crossing, as far as nothing stands there.

@@ -22,7 +22,7 @@ static func available() -> bool:
 	return FileAccess.file_exists(DATA)
 
 
-func setup(scenery, road, stones: Array[Vector4]) -> void:
+func setup(scenery, road, stones: Array[Vector4], gently := false) -> void:
 	_road = road
 	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA))
 	var area := Rect2(plan.things[0].at[0], plan.things[0].at[1], 0, 0)
@@ -40,7 +40,7 @@ func setup(scenery, road, stones: Array[Vector4]) -> void:
 		var there := _on_the_pier(JSON.parse_string(FileAccess.get_file_as_string(PIER)).people)
 		plan.people.append_array(there)
 		for row in there: _area = _area.expand(Vector2(row.at[0], row.at[1]))
-	set_down(plan, "res://data/people", self)
+	await set_down(plan, "res://data/people", self, gently)
 	_soil = null
 
 

@@ -66,8 +66,12 @@ func setup(places: Array, folder: String, who: Array, floor_ := Callable(), more
 
 
 ## Reads everybody and asks for every way, some 25 ms for each of them, which would be seen as a jerk when somebody first comes. After `open` is set.
-func prepare() -> void:
+## `gently` takes a frame for each of them.
+func prepare(gently := false) -> void:
 	for who in _who:
+		if gently:
+			await get_tree().process_frame
+			if not is_inside_tree(): return
 		var body := _body(who)
 		if body: _spare.append(body)
 	for id in _places:

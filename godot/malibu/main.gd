@@ -51,6 +51,8 @@ var excuse := Label.new()
 var waited := 0.0
 var drawn := 0
 const FIRST_LOOK := 14
+const PEOPLE := "res://data/people"
+var _asked_people := false
 
 func _ready():
 	var args = OS.get_cmdline_user_args()
@@ -75,6 +77,7 @@ func _ready():
 		reparent(target, false)
 	add_child(lead)
 	add_child(scenery)
+	if not capture: scenery.begins = load("res://game.gd").last_seen()
 	scenery.setup()
 	game = load("res://game.gd").new()
 	add_child(game)
@@ -148,7 +151,7 @@ func _ready():
 	if game.lights.data:
 		signals = load("res://signals.gd").new()
 		add_child(signals)
-		signals.setup(scenery, game.road, game.lights, not capture)
+		signals.setup(scenery, game.road, game.lights)
 	kerbside = game.road.kerbside
 	kerbside.reach = 520.0
 	kerbside.plain = 60.0
@@ -162,11 +165,21 @@ func _ready():
 		people.landscape = scenery.landscape
 		people.fittings = scenery.fittings
 		people.setup(game)
+	scenery.forget()
 	if capture:
 		await capture_all(args[args.find("--capture")+1])
 	else:
 		opening = 1.0 if get_tree().current_scene == self else 0.0
 		sync_world(.016,true)
+
+# Those who cross the road, and those on the beach and the pier.
+func _people_come(gently: bool):
+	if signals and not capture: await signals.people(gently)
+	if ResourceLoader.exists("res://beachgoers.gd") and load("res://beachgoers.gd").available():
+		beachgoers = load("res://beachgoers.gd").new()
+		add_child(beachgoers)
+		beachgoers.setup(scenery, game.road, boulders.solids, gently)
+		game.bystanders = beachgoers
 
 func _lay_kerbs():
 	var kerbs = game.road.kerbs
@@ -196,7 +209,7 @@ func _process(delta):
 		foley.hush(pacific.sound.muted)
 		if game.is_waiting():
 			# Nothing moves until one can see it. What is to be seen goes on coming.
-			scenery.stream(game.camera.global_position, false)
+			scenery.stream(game.camera.global_position, false, true)
 		elif not game.paused:
 			sync_world(0.0001 if game.waiting else delta,false)
 		elif panel and in_cabin:
@@ -219,6 +232,10 @@ func _wait_for_the_road(delta):
 	# The page can tell what one sees. The shaders that are wanted before the first picture come first on its list.
 	if (was > 0.0) != (opening > 0.0) and OS.has_feature("web"):
 		JavaScriptBridge.eval("window.curtain = '%s'%s" % (["shut", ""] if opening > 0.0 else ["open", "; window.atumAhead?.seen()"]))
+	# In a browser they come once one can see, a few in each frame: nobody of them is near the first stop.
+	if opening == 0.0 and not _asked_people:
+		_asked_people = true
+		if not DirAccess.dir_exists_absolute(PEOPLE): scenery.later.bring(PEOPLE, _people_come.bind(true), 400.0)
 	excuse.visible = waited > 1.5
 	if excuse.visible: excuse.text = "The road does not come. Is the internet there?\nTrying again by itself." if scenery.trouble() else "The road is still coming …"
 
@@ -233,11 +250,7 @@ func sync_world(dt,instant):
 		# They lie on the ground that this has just brought.
 		add_child(boulders)
 		boulders.setup(scenery)
-		if ResourceLoader.exists("res://beachgoers.gd") and load("res://beachgoers.gd").available():
-			beachgoers = load("res://beachgoers.gd").new()
-			add_child(beachgoers)
-			beachgoers.setup(scenery, game.road, boulders.solids)
-			game.bystanders = beachgoers
+		if DirAccess.dir_exists_absolute(PEOPLE): _people_come(false)
 		var words := OS.get_cmdline_user_args()
 		if words.has("--write-soil"):
 			preload("soil.gd").write(words[words.find("--write-soil") + 1])

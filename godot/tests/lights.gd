@@ -274,12 +274,10 @@ func _old_trip():
 		check(g.save_trip("speed"), "no trip kept")
 		if not row[1]:
 			var path := g.save_base + ".speed"
-			var file := FileAccess.open(path, FileAccess.READ)
-			var state: Dictionary = file.get_var()
+			var state: Dictionary = g.keeper().read("speed")
 			state.erase("lights")
 			for i in state.actors.size(): state.actors[i].target = 18.0 + (i * 7) % 11
-			file.close()
-			file = FileAccess.open(path, FileAccess.WRITE)
+			var file := FileAccess.open(path, FileAccess.WRITE)
 			file.store_var(state)
 			file.close()
 		g.cruise_mph = 30.0
@@ -293,7 +291,8 @@ func _old_trip():
 func _folk():
 	var made := Signals.new()
 	root.add_child(made)
-	made.setup(Bare.new(), road, g.lights, true)
+	made.setup(Bare.new(), road, g.lights)
+	made.people()
 	check(made.folk != null and made.folk._places.size() == 6, "people at %d crossings" % (made.folk._places.size() if made.folk else 0))
 	if made.folk == null: return
 	for id in made.folk._places:
