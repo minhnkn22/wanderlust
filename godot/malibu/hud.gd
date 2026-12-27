@@ -129,7 +129,7 @@ func display(g):
 	else:
 		rows.append(controls(g))
 	hint.show_rows(rows)
-	supplies.show_rows([] if g.paused or g.guide else carried(g))
+	supplies.show_rows([] if g.paused or g.guide or g.choosing > 0.0 else carried(g))
 	places.show_rows(offered(g) if g.choosing > 0.0 and not g.paused and not g.guide else [])
 	sheet.show_rows(keys(g) if g.paused or g.guide else [])
 	var size := get_viewport().get_visible_rect().size

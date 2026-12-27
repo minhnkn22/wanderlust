@@ -10,32 +10,56 @@
 //   INJECT=FILE.js  runs in the page before anything of the game, to try a cause
 //   URL_=https://…/  another address that serves the page
 //   SIZE=1470,830,2  the window in points, and how many of its pixels make a point
-//   FRESH=1  with nothing kept from the last time    BROWSER=webkit  the engine of Safari    LINE=2.5,160  megabytes a second and a way there and back in ms
+//   FRESH=1  with nothing kept from the last time    BROWSER=webkit  the engine of Safari, or firefox    LINE=2.5,160,30  megabytes a second, a way there and back in ms, and cut in the middle every 30 MB
 import { spawnSync } from 'node:child_process'
 import { createServer } from 'node:http'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { chromium, webkit } from 'playwright'
+import { chromium, firefox, webkit } from 'playwright'
+import { connect as tcp, createServer as connect } from 'node:net'
 const [page_, out, secs = '15'] = process.argv.slice(2)
 const { handler } = await import(pathToFileURL(join(process.env.ATUM ?? '../anka-world', 'tools/play/web/serve.mjs')))
 const { VIEWS, HOUR, FRESH, BROWSER, LINE, KEYS, SHOTS, TOUR, CDP } = process.env
 const server = createServer(handler(page_))
-if (!CDP) server.listen(8765, '127.0.0.1')
+if (!CDP) server.listen(LINE ? 0 : 8765, '127.0.0.1')
 if (!CDP) await new Promise((k) => server.once('listening', k))
+if (LINE) {
+  // A line between page and server, shared by all that travels: so many MB a second, each answer so many ms late, and cut in the middle each time that so many MB have come.
+  const [speed, late, cut = 0] = LINE.split(',').map(Number)
+  let free = 0, come = 0, cuts = 0
+  const line = connect((near) => {
+    const far = tcp(server.address().port, '127.0.0.1')
+    let asked = true
+    near.on('data', (d) => { asked = true; far.write(d) }).on('close', () => far.destroy()).on('error', () => far.destroy())
+    far.on('data', (d) => {
+      far.pause()
+      const now = Date.now()
+      free = Math.max(free, now) + d.length / speed / 1000
+      setTimeout(() => {
+        come += d.length
+        if (cut && come > cut * 1e6 * (cuts + 1)) { cuts++; near.destroy(); return far.destroy() }
+        near.write(d)
+        far.resume()
+      }, free - now + (asked ? late : 0))
+      asked = false
+    }).on('close', () => near.end()).on('error', () => near.destroy())
+  })
+  line.listen(8765, '127.0.0.1')
+  process.on('exit', () => console.log(`line ${(come / 1e6).toFixed(0)} MB, cut ${cuts} times`))
+}
 const kept = FRESH ? mkdtempSync(join(tmpdir(), 'try-')) : join(out, `kept-${BROWSER ?? 'chrome'}`)
 mkdirSync(out, { recursive: true })
 const [wide, high, dense] = (process.env.SIZE ?? '1280,720,1').split(',').map(Number)
 const size = { viewport: { width: wide, height: high }, deviceScaleFactor: dense }
-const context = CDP ? await (CDP.startsWith('ws') ? await webkit.connect(CDP) : await chromium.connectOverCDP(CDP)).newContext(size) : BROWSER === 'webkit' ? await webkit.launchPersistentContext(kept, size) : await chromium.launchPersistentContext(kept, { ...size, channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-precise-memory-info', '--mute-audio'] })
+const context = CDP ? await (CDP.startsWith('ws') ? await webkit.connect(CDP) : await chromium.connectOverCDP(CDP)).newContext(size) : BROWSER === 'webkit' ? await webkit.launchPersistentContext(kept, size) : BROWSER === 'firefox' ? await firefox.launchPersistentContext(kept, size) : await chromium.launchPersistentContext(kept, { ...size, channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-precise-memory-info', '--mute-audio'] })
 const page = context.pages()[0] ?? await context.newPage()
-if (LINE) {
-  const [speed, latency] = LINE.split(',').map(Number)
-  await (await context.newCDPSession(page)).send('Network.emulateNetworkConditions', { offline: false, latency, downloadThroughput: speed * 1e6, uploadThroughput: 1e6 })
-}
 const said = new Map(), t0 = Date.now(), at = () => ((Date.now() - t0) / 1000).toFixed(0) + ' s'
-let shot = Promise.resolve(), done = false, bytes = 0
+// Pictures of the last run must not pass for this one's.
+for (const f of readdirSync(out)) if (/^(\d\d-.*|drive-\d+|end)\.png$/.test(f)) rmSync(join(out, f))
+const shots = [], lost = []
+let done = false, bytes = 0
 // A page that has stopped answers nothing, and must not hold the test as well.
 const soon = (promise, ms = 15000) => Promise.race([promise, new Promise((k) => setTimeout(k, ms, null))]).catch(() => null)
 const ask = (what, ms) => soon(page.evaluate(what), ms)
@@ -43,7 +67,7 @@ page.on('console', (m) => {
   const k = m.text().slice(0, 300)
   said.set(k, (said.get(k) ?? 0) + 1)
   const view = k.match(/^VIEW (\S+)/)
-  if (view) shot = page.screenshot({ path: join(out, view[1] + '.png') }).catch((e) => console.log(String(e).slice(0, 200)))
+  if (view) shots.push(page.screenshot({ path: join(out, view[1] + '.png') }).catch((e) => lost.push(`no picture ${view[1]}: ${String(e).slice(0, 200)}`)))
   if (/^(VIEWS|TOUR) OK/.test(k)) done = true
 })
 page.on('pageerror', (e) => said.set('PAGE ERROR ' + String(e).slice(0, 400), 1))
@@ -97,7 +121,7 @@ while (!done && Date.now() - t0 < (process.env.LIMIT ?? 170) * 1e3 && !(open && 
   else await new Promise((k) => setTimeout(k, begun ? 5000 : 1000))
   const x = await Promise.race([page.evaluate(() => { const f = frames_.splice(0).sort((a, b) => a - b); return { n: f.length, mid: f[f.length >> 1], p95: f[Math.floor(f.length * 0.95)], max: f.at(-1), heap: Math.round((performance.memory?.totalJSHeapSize ?? 0) / 1e6), away: !document.getElementById('wait'), curtain: window.curtain } }), new Promise((k) => setTimeout(k, 20000, {}))]).catch((e) => ({ why: String(e).slice(0, 100) }))
   // The game says so itself (main.gd).
-  if (!open && x.curtain === 'open') open = Date.now()
+  if (!open && x.curtain === 'open') { open = Date.now(); console.log(at(), `the curtain opens, ${(bytes / 1e6).toFixed(0)} MB`) }
   if (open && KEYS && !pressed) {
     pressed = true
     console.log(at(), 'one can see; pressing', KEYS)
@@ -108,7 +132,7 @@ while (!done && Date.now() - t0 < (process.env.LIMIT ?? 170) * 1e3 && !(open && 
   if (!begun && x.away) { begun = Date.now(); console.log(at(), `the game is there, ${(bytes / 1e6).toFixed(0)} MB`) }
   else if (begun && x.n) console.log(at(), `${x.n} frames: middle ${x.mid.toFixed(0)} ms, 95 of 100 within ${x.p95.toFixed(0)}, longest ${x.max.toFixed(0)}; ${x.heap} MB kept, ${(bytes / 1e6).toFixed(0)} MB come`)
 }
-await shot
+await Promise.all(shots)
 if (trace) {
   const { profile } = await trace.send('Profiler.stop')
   // For a closer look, or to open in Chrome's own tools.
@@ -140,7 +164,7 @@ console.log('sound', JSON.stringify(await ask(() => { const { state, loud, gaps 
 console.log('shaders', JSON.stringify(await ask(() => { const { all, done, taken, waited, hurried, missed } = atumAhead; return { ahead: all, done, taken, waited, hurried, missed } })))
 console.log('renderer', JSON.stringify(await ask(() => window.atumRenderer)))
 // What the game must have done, and must not have said.
-const wrong = []
+const wrong = [...lost]
 if (!begun) wrong.push('the game never began')
 else if (!open && !VIEWS) wrong.push('the curtain never opened')
 else if (!VIEWS && await ask(() => window.curtain) !== 'open') wrong.push('the curtain is shut at the end')

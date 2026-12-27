@@ -1379,6 +1379,8 @@ func press(code: int, shift := false):
 		else: paused = not paused
 	elif code == KEY_SLASH and shift:
 		guide = not guide
+		# Behind the guide the list of places is not to be seen, and its numbers mean what the guide says.
+		choosing = 0.0
 	elif code == KEY_M:
 		muted = not muted
 	elif code in [KEY_Y, KEY_U, KEY_BRACKETLEFT, KEY_BRACKETRIGHT]:
@@ -1509,6 +1511,7 @@ func press(code: int, shift := false):
 				if pickup_time == 0: recovery.rescue(self)
 			KEY_TAB:
 				hud.hidden = not hud.hidden
+				choosing = 0.0
 	refresh()
 
 
@@ -1600,7 +1603,7 @@ func snapshot() -> Dictionary:
 # At the start: the newest trip that can be read, saved by hand or by itself, and otherwise the one before it.
 func resume():
 	var there := ["auto", "manual"].any(keeper().has)
-	if keeper().all(["auto", "manual"]).any(func(save): return go_on(save.data)): notify("Trip resumed")
+	if keeper().all(["auto", "manual"]).any(_or_aside): notify("Trip resumed")
 	elif there:
 		autosave = false
 		notify("Could not load trip · Auto-save off")
@@ -1608,6 +1611,13 @@ func resume():
 		notify("This browser keeps no trips · Is it a private window?")
 	if not there: choosing = INF
 	saved_cash = cash
+
+
+# A trip that this game cannot go on with, such as one to a place that is not there today, is laid aside before anything is saved in its place.
+func _or_aside(save: Dictionary) -> bool:
+	if go_on(save.data): return true
+	keeper().aside(save)
+	return false
 
 
 # Nobody looks any more, and may not come back (interface/away.gd).
@@ -1644,7 +1654,11 @@ static func last_seen() -> Vector3:
 
 
 func load_trip(slot := "manual") -> bool:
-	return not capture and go_on(keeper().read(slot))
+	if capture: return false
+	var state := keeper().read(slot)
+	if go_on(state): return true
+	if state: for save in keeper().all([slot]): keeper().aside(save)
+	return false
 
 
 # False if this is no trip, or one to a place that is not there any more.

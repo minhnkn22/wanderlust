@@ -150,7 +150,7 @@ def export(game, page, template):
             sys.exit("index.js: this template copies its picture to the page in another way")
         text = text.replace(wordy, "}" if wordy.endswith("}") else "")
     script.write_text(text)
-    for script in ("ahead.js", "renderer.js", "courier.js"):
+    for script in ("ahead.js", "renderer.js", "courier.js", "steady.js"):
         shutil.copy(ENGINE / "tools/play/web" / script, page)
     # The shaders that a run of the game asked for (tests/browser/try.mjs with TOUR and PROGRAMS), made while the files travel.
     (page / "programs.json").write_bytes(lzma.decompress((HERE / "browser_programs.json.xz").read_bytes()))

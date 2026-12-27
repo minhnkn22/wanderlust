@@ -52,9 +52,9 @@ func bring(folder: String, then: Callable, away := 0.0) -> void:
 		var place := OS.get_temp_dir().path_join("%s-%d.pck" % [folder.get_file(), hash(folder)])
 		var file := FileAccess.open(place, FileAccess.WRITE)
 		if file == null: return false
-		file.store_buffer(bytes)
+		var fine := file.store_buffer(bytes) and file.get_error() == OK
 		file.close()
-		if not ProjectSettings.load_resource_pack(place, false): return false
+		if not fine or not ProjectSettings.load_resource_pack(place, false) or not DirAccess.dir_exists_absolute(folder): return false
 		then.call()
 		return true, away)
 
@@ -135,6 +135,12 @@ func _answer(path: String, row: Dictionary, result: int, code: int, bytes: Packe
 		if taken is bool and not taken: _again(path, row, "not what it should be")
 		else: arrived += bytes.size()
 	else: _again(path, row, "%d, %d" % [result, code])
+
+
+func _notification(what: int) -> void:
+	# The page's courier would go on, and hold what nobody comes for.
+	if what == NOTIFICATION_PREDELETE and _courier:
+		for row in _busy.values(): if row.id: _courier.drop(row.id)
 
 
 func _over(path: String, row: Dictionary) -> void:

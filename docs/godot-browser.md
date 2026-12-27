@@ -1,6 +1,6 @@
 # The game in a browser
 
-The shared half landed as Atum World #86 (b79ff401) and is pinned here.
+The shared half landed as Atum World #86, #87 and #88 (1bc5beff) and is pinned here.
 
 **Decided by the owner on 27 December 2026:** Wanderlust is given out through the browser and runs on the player's own computer. An app with the full picture is an optional download. Both are one Godot project. Streaming from the owner's Mac stays for showing work.
 
@@ -26,13 +26,25 @@ Measured on 27 December 2026 in browsers without a window, everything from the c
 
 The frame on the MacBook waits for its processor, not for its graphics card. The pages of its browser take 2.8 GB of memory and the graphics process 1.6 GB. Safari's engine is Playwright's WebKit; Safari itself has not been opened by anybody yet. The mini with 8 GB reaches 33 ms when nothing else runs and 50 to 150 ms when its own services are busy: a game this size needs more memory than that.
 
-The goal is a steady 33 ms on an M2 MacBook and less than 100 MB before one drives off.
+### Since then
+
+The version with the rings gone, on the mini from its own disk, at the pixels of the owner's screen, 40 s of driving on Assist:
+
+| | Chrome | Safari's engine | Firefox | A line of 4 MB/s, 160 ms, cut five times (1280 x 720) |
+| --- | --- | --- | --- | --- |
+| The game file has come and it sets up | 89 MB | 89 MB, twice that unpacked | 89 MB | 89 MB |
+| One can drive after | 16 s, 141 MB | 23 s | 34 s, 137 MB | 55 s, 169 MB, with what was sent twice |
+| Of that nothing moves for | 10 s | 11 s | 12 s | 11 s |
+| Frame in the middle | 33 ms | 45 to 60 ms | 60 to 460 ms | 17 to 33 ms |
+
+The goal is a steady 33 ms on an M2 MacBook and less than 100 MB before one drives off. **The second is not reached:** the game's own file is 89 MB, and by the time the curtain opens some 35 to 50 MB of road and people have come beside it. Not all of that is needed by then; on a fast line more comes simply because there is time.
 
 ## How it is built
 
 ```sh
 ATUM=../anka-world GODOT=/path/to/godot python3 godot/browser.py NATIVE_BUILD OUT --template web_nothreads_release.zip
-node ../anka-world/tools/play/web/serve.mjs OUT/page
+node ../anka-world/tools/play/web/publish.mjs OUT/page PLACE     # a folder of its own, so that nobody's game is disturbed
+node ../anka-world/tools/play/web/serve.mjs PLACE
 ATUM=../anka-world node godot/tests/browser/try.mjs OUT/page PICTURES
 ```
 
@@ -68,9 +80,17 @@ python3 godot/tests/browser/pictures.py PICTURES records/runs/engines/browser/vi
 
 It holds eight views against the full renderer's: how light, how colourful and how rough each of 84 fields is. The views and hours are in [the folder's note](../records/runs/engines/browser/views/README.md), toward the sun and away from it, at the pixels of the owner's screen. All pictures before were taken with the sun behind and at 1280 by 720, and showed none of the four faults above.
 
+## Over a line that breaks
+
+Godot asks once for its game, in one file, and one break meant an error and no game. `pack.mjs` cuts it into pieces of 16 MB now, and `steady.js` goes on with each where it stopped. What comes while one drives had been asked for again from the start (`later.gd`), and `courier.js` fetches it even while the game is busy.
+
+```sh
+LINE=4,160,30 KEYS=g node godot/tests/browser/try.mjs PAGE PICTURES 40     # MB a second, ms there and back, cut every so many MB
+```
+
 ## A new version while somebody plays
 
-`tools/play/web/publish.mjs` in Atum World lays each version into a folder of its own and keeps the last few. A game that is open goes on with its own files. Whoever opens the page gets the newest and fetches only what has changed.
+`tools/play/web/publish.mjs` in Atum World lays each version into a folder of its own and keeps it for 30 days after a newer one has come. Files that did not change take their room once. A game that is open goes on with its own files. Whoever opens the page gets the newest and fetches only what has changed.
 
 ## Trips and leaving
 
@@ -83,7 +103,8 @@ It holds eight views against the full renderer's: how light, how colourful and h
 ## Still open
 
 - [What a review of the whole game found](review-browser.md), in order.
-- 12 s at the start in which nothing moves, while the game sets up all it has. The page says so.
+- About 10 s at the start in which nothing moves, while the game sets up all it has. The page says so. It was 12.
+- Firefox draws the right picture at 3 to 15 frames a second in a test without a window. Not looked into.
 - `scenery.gd` leaves out the landscape, some plants, the beach and the café's own light in this renderer. No glow, so there is less haze around a low sun.
-- Not looked at: touch, Safari itself, Firefox, Windows, phones, drives longer than a minute.
+- Not looked at: touch, Safari itself, Windows, phones, drives longer than a minute.
 - Nobody but the owner can open it. Where it is handed out to others is not decided.

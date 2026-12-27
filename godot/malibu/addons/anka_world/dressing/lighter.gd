@@ -23,19 +23,23 @@ static func write(path: String, meshes: Array) -> bool:
 		if mesh.get_blend_shape_count() or not make(mesh): return false
 		out.append(range(mesh.get_surface_count()).map(func(i): return range(mesh.get_surface_lod_count(i)).map(func(k): return [mesh.get_surface_lod_size(i, k), mesh.get_surface_lod_indices(i, k)])))
 	var file := FileAccess.open(beside(path), FileAccess.WRITE)
-	return file != null and file.store_var({"of": _mark(FileAccess.get_file_as_bytes(path)), "meshes": out})
+	var body := var_to_bytes({"of": _mark(FileAccess.get_file_as_bytes(path)), "meshes": out})
+	return file != null and file.store_64(hash(body)) and file.store_buffer(body)
 
 
-## What was kept for this model, or [].
+## What was kept for this model, or [] if there is nothing, or it is damaged, or of another model.
 static func read(path: String, bytes: PackedByteArray) -> Array:
-	if not FileAccess.file_exists(beside(path)): return []
-	var file := FileAccess.open(beside(path), FileAccess.READ)
-	var kept: Variant = file.get_var()
-	return kept.meshes if kept is Dictionary and kept.get("of") == _mark(bytes) else []
+	var all := FileAccess.get_file_as_bytes(beside(path)) if FileAccess.file_exists(beside(path)) else PackedByteArray()
+	if all.size() < 16 or all.decode_u64(0) != hash(all.slice(8)): return []
+	var kept: Variant = bytes_to_var(all.slice(8))
+	return kept.meshes if kept is Dictionary and kept.get("of") == _mark(bytes) and kept.get("meshes") is Array else []
 
 
-static func give(mesh: ImporterMesh, kept: Array) -> bool:
-	if kept.size() != mesh.get_surface_count() or mesh.get_blend_shape_count(): return false
+## Takes the copies over. False, and the mesh is as it was, if they do not fit.
+static func give(mesh: ImporterMesh, kept: Variant) -> bool:
+	if not kept is Array or kept.size() != mesh.get_surface_count() or mesh.get_blend_shape_count(): return false
+	for surface in kept:
+		if not surface is Array or not surface.all(func(one): return one is Array and one.size() == 2 and one[0] is float and one[1] is PackedInt32Array and one[1].size() % 3 == 0): return false
 	var rows := range(kept.size()).map(func(i): return [mesh.get_surface_primitive_type(i), mesh.get_surface_arrays(i), kept[i], mesh.get_surface_material(i), mesh.get_surface_name(i), mesh.get_surface_format(i)])
 	mesh.clear()
 	for row in rows:
