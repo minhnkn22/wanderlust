@@ -1,7 +1,7 @@
 {
  "version": 2,
  "repository": "https://github.com/anka-ventures-labs/atum-world",
- "commit": "6c6a0971aee3ba1db0dbc93896d760bc1e4b377d",
+ "commit": "4d9cd7d1eeab832c93b87ad9c545b3795b2ed3d8",
  "trees": {
   "addons/anka_world": "game/addons/anka_world",
   "tools": "atum/tools",
@@ -299,7 +299,7 @@
   "atum/tools/weapons/recipes/stun.json": "f008cdac4d15ab9eae072bb6e88c0fd85a6fb5ec0fc1268cc7ccc7f21d0fe1cc",
   "atum/tools/weapons/recipes/switchblade.json": "fe032d9eac64c7fc243832bffa445ffb6cf4c97ccd49c98647a4f1b9e1774bdf",
   "game/addons/anka_world/LICENSE": "693b30ae48cc496bb0aad257c682c837f78240f8cc145eae2d40f2b8d759d7a2",
-  "game/addons/anka_world/README.md": "d4f3f9386db1bed519de1e8f01e0f96166570a57305ca8ef9b5c3bcc26f143b0",
+  "game/addons/anka_world/README.md": "1cdb6372af0c45e1d1acff2a1847e7f6faf7eb0a1c238997df96abba9ca5e03b",
   "game/addons/anka_world/architecture/README.md": "e2207453caf26f3210c5f9a3dc8025500efd72f380782e35335f3388fdb40f4b",
   "game/addons/anka_world/architecture/entry_lights.gd": "ef388e0c202c9435a0381d38cd5d22576aca050fe6057d95a1ce52cf4892cb2d",
   "game/addons/anka_world/architecture/fitting.gdshader": "32adf55f75fd3233d1e2aed653d8e0624755b6c2053c17439b05b90010db5e8f",
@@ -415,6 +415,8 @@
   "game/addons/anka_world/interior/grain.gd": "2c33ade06b57ce4f03d5480af0e87ce03a550fd9e48fe3e7ae973d46882c61de",
   "game/addons/anka_world/interior/windows.gd": "db55b772fc1a42fbeb1400967dd92cf43f978dc61021b6fc2c0d296557c44ab5",
   "game/addons/anka_world/interior/windows.gdshaderinc": "5c4890316979b1e86869e68d1ef7e9ac953aa9fa8a5040a72bb937a326194f2b",
+  "game/addons/anka_world/journey/README.md": "3cfc21d873d5145e591a4d61979d711c9b541ed7b5590d087b43859fa015c9c9",
+  "game/addons/anka_world/journey/trip.gd": "a4bc6433ece019453523f7965c2c0d802271fab737260eb97a8be76d26391648",
   "game/addons/anka_world/lab/capture.gd": "f2f77459f62f8a91a2cf1d08717927f633182421266fcc5de885c5e4346dadda",
   "game/addons/anka_world/lab/flashes.gd": "94a2e884fea123244ca30e40279234c157590bd2d2b6f3e6d1511100baecf8f1",
   "game/addons/anka_world/lab/frame.gd": "cfa0478d929696829ffcf9bae9869d306615dfc957aa96489b13fa1625e12c5c",

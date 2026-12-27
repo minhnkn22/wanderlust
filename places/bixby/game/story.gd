@@ -84,6 +84,7 @@ var _road_way := -1
 var _road_on := false
 var _travelling := false
 var _road_place := {}
+var _lit_hour := -99.0
 
 
 func _ready() -> void:
@@ -767,7 +768,10 @@ func _nearest_interaction() -> Dictionary:
 				var d := Vector2(walker.body.x - ap.x, walker.body.z - ap.z).length()
 				if d < best_d:
 					best_d = d
-					best = {"kind": "checkin", "venue": vid, "label": str(v.get("action_label", "Check in"))}
+					if journey.checked_in_venues.has(vid):
+						best = {"kind": "sleep", "venue": vid, "label": "Sleep (%d h)" % int(round(journey.trip.sleep_length()))}
+					else:
+						best = {"kind": "checkin", "venue": vid, "label": str(v.get("action_label", "Check in"))}
 	return best
 
 
@@ -782,6 +786,8 @@ func hud_dict() -> Dictionary:
 			extra.append(["E", str(inter.label)])
 		if state() == "foot" and ride and ride.near(walker.body):
 			extra.append(["F", "Get in"])
+		if state() == "car" and journey.battery <= 0.0:
+			extra.append(["R", "Roadside charge (+8%)"])
 		if journey.can_advance_cut():
 			var pin: Dictionary = info.pin
 			extra.append(["N", "Cut to " + str(pin.get("name", "next stop"))])
@@ -834,6 +840,11 @@ func act(id: String) -> void:
 					var res := journey.check_in(str(inter.venue))
 					hud.say(str(res.get("message", "")), 6.0)
 					_save_now()
+				"sleep":
+					var res := journey.sleep_at_venue(str(inter.venue))
+					_sync_clock_light(true)
+					hud.say(str(res.get("message", "")), 5.0)
+					_save_now()
 		"enter":
 			if ride and ride.near(walker.body):
 				ride.enter(camera)
@@ -856,6 +867,7 @@ func act(id: String) -> void:
 				_travel(pin.scene, pin.stretch, _vec3(journey.next_unearned().get("at", [])), true)
 				return
 			var res := journey.advance_cut()
+			_sync_clock_light(true)
 			if res.at.is_finite():
 				_move_to_point(res.at + Vector3(3.2, 0.0, 6.0), 0.0)
 			hud.say(str(res.message), 5.5)
@@ -885,7 +897,13 @@ func act(id: String) -> void:
 				ride.outside = not ride.outside
 		"rescue":
 			if ride and ride.seated:
-				hud.curtain.across(ride.rescue)
+				if journey.battery <= 0.0:
+					var res := journey.rescue_battery()
+					_sync_clock_light(true)
+					hud.say(str(res.get("message", "")), 5.0)
+					_save_now()
+				else:
+					hud.curtain.across(ride.rescue)
 		"photo":
 			var n := journey.take_photo()
 			hud.say("Photo %d saved" % n, 2.5)
@@ -927,6 +945,7 @@ func _travel(scene_id: String, sid := "", at := Vector3.INF, advance := false) -
 			return
 		if advance:
 			var res := journey.advance_cut()
+			_sync_clock_light(true)
 			hud.say(str(res.message), 5.5)
 			_save_now()
 		else:
@@ -1032,6 +1051,8 @@ func _process(dt: float) -> void:
 		yaw += turn * dt * 1.8
 	var wish := Vector2.ZERO if blocked else hud.keys.way("move", state())
 	var seated := state() == "car"
+	var moved := 0.0
+	var foot_speed := 0.0
 	if ride:
 		var before_car := ride.car.transform
 		ride.step(dt, wish if seated else Vector2.ZERO, seated and not blocked and hud.keys.held("brake", "car"), 0.0, walker.body)
@@ -1039,13 +1060,25 @@ func _process(dt: float) -> void:
 			if _waiting_for_ground(ride.car.position):
 				ride.set_down(before_car)
 				hud.say("Waiting for the next stretch of road", 2.0)
-			var moved := Vector2(ride.car.position.x - before_car.origin.x, ride.car.position.z - before_car.origin.z).length()
-			journey.add_driven_metres(moved)
+			moved = Vector2(ride.car.position.x - before_car.origin.x, ride.car.position.z - before_car.origin.z).length()
 			walker.body = ride.car.position
 	if not seated and not blocked:
 		var before := walker.body
 		walker.step(dt, wish, yaw, RUN if hud.keys.held("run", "foot") else WALK)
 		if _waiting_for_ground(walker.body): walker.place(before)
+		elif dt > 0.0:
+			foot_speed = Vector2(walker.body.x - before.x, walker.body.z - before.z).length() / dt
+	if not blocked:
+		var speed := absf(ride.driver.speed()) if (seated and ride) else foot_speed
+		var trip_res := journey.step_trip(dt, speed, not seated, road != null, moved if seated else 0.0)
+		_sync_clock_light(false)
+		# Autopilot never strands the player on an empty battery (matches src/play.js:2248-2253).
+		if seated and ride and ride.driver.driving_itself() and journey.battery <= 0.0 and not journey.trip.is_charging():
+			var resc := journey.rescue_battery()
+			_sync_clock_light(true)
+			hud.say(str(resc.get("message", "")), 5.0)
+		elif not trip_res.notices.is_empty():
+			hud.say(str(trip_res.notices[0]), 5.0)
 	if road != null and road.here != null:
 		road.cross(walker.body)
 	_sync_camera(dt)
@@ -1319,7 +1352,7 @@ func _restore(from: Dictionary) -> void:
 	kept = from
 	if from.get("journey") is Dictionary:
 		journey.restore(from.journey)
-		clock.hour = journey.hour
+		_sync_clock_light(true)
 	var saved_stretch := str(from.get("stretch", ""))
 	var saved_at: Vector3 = from.get("at", Vector3.INF) if from.get("at") is Vector3 else Vector3.INF
 	var spec: Dictionary = journey.scene_spec(journey.active_scene)
@@ -1392,6 +1425,22 @@ func _restore_road_async(from: Dictionary, scene_id: String, saved_stretch: Stri
 	_restoring_road = false
 	if OS.has_feature("web"):
 		_publish_web_state()
+
+
+func _sync_clock_light(force := false) -> void:
+	clock.hour = journey.hour
+	if not force and absf(clock.hour - _lit_hour) < 0.02:
+		return
+	_lit_hour = clock.hour
+	rig.sun_direction = clock.sun()
+	rig.update_light()
+	rig.update_sky()
+	for sh: Shell in shells.values():
+		for one in [sh.root, sh.outside]:
+			if one != null and one.has_method("set_hour"):
+				one.set_hour(clock.hour)
+			if one != null and one.has_method("daylight"):
+				one.daylight(rig.sky_light() + rig.sun_light() * 0.3)
 
 
 static func _vec3(arr) -> Vector3:

@@ -224,3 +224,9 @@ A scene may name `parcels`, folders that a page leaves out of its first download
 ## The café is heard at work · 28 December 2026
 
 Bubuey's has its voices, table silver, plates, steam wand and grinder from the engine's set `assets/sounds/cafe`, seven sounds from nine CC0 recordings. A row under `heard` in a venue's file may name such a set (`"bank": "cafe"`); a page fetches it with the café's other parcels, and `heard.gd` begins with it when it is there. Levels are what such things usually measure in dB(A) at 1 m; the mix has not been judged by ear. A slow ceiling fan is left out: no free recording of one was found, and it can hardly be heard.
+
+## The trip is alive (`feat/one-trip`, Atum World `4d9cd7d1`) · 28 December 2026
+
+- Pinned Atum World `4d9cd7d1` (`feat/one-trip`), adding the reusable data-driven `addons/anka_world/journey/trip.gd` module (Basics layer, zero dependencies).
+- Wired `Trip` into `places/bixby/game/journey.gd`, `story.gd`, and `data/journey.json` using the old Three.js game's exact rates, prices, road pay (`$6.00` per 10 miles), Bubuey's breakfast/coffee restoration (`+72` food, `+18` water, `-13` comfort, capped `+18` caffeine energy), hotel sleep + morning breakfast at 775 Bush Street, edge-triggered low-need notices, and free roadside battery rescue (`+8%` charge, `+0.5 h`) so an empty battery never strands or speed-limits the player.
+- `N` (skip ahead) now runs the same `Trip` driving simulation once per leg (`applied_legs` persisted in saves) only after the destination loads, so failed downloads and reloads never apply distance, pay, or stamps twice. Verified by headless `tests/trip.gd` (21 checks) and `tests/story.gd` (123 checks).
