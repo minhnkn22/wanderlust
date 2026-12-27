@@ -8,8 +8,8 @@ In main (PR #104): one wakes in the guest room on Dewey Street, drives 3.7 km of
 | --- | --- | --- |
 | Trees, then poles, parked cars, signals and the I-10 bridge on the way to breakfast (streets and houses are done) | Opus | feat/dewey |
 | Memory: 1.2 GB for tab and graphics together, where it is 2.2 to 3.1 now; a page that is loaded again on the road | Neon | feat/road-light |
-| Bush Street and the Golden Gate Hotel | Fable | t3/bush-street |
-| Sounds, a quick start, three stretches of Highway 1 and the new streets in one | the coordinating thread | feat/story-sounds |
+| Materials of the fronts, the street and the rooms on Bush Street (its shape is done) | Fable | t3/bush-street |
+| The real hotel at the end of the story, the café heard at work | the coordinating thread | feat/the-real-hotel |
 
 Next in [the plan](docs/end-to-end.md): the trip's needs, money and saves over the real road (slices 2 and 3), the Incline and the coast to Malibu (5, 9), the bridge (11).
 

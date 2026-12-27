@@ -173,6 +173,44 @@ graphics process 169 to 212 MB, 16.7 ms a frame in the hotel. While the machine 
 
 A cut pauses play and leaves the current stop intact until the next stretch opens. If the download fails, N retries. At a late crossing the player stops on the last visible ground. N for Bixby loads the bridge's own stretch before placing the car. The labelled Point Lobos and Santa Cruz cuts stay there until the move to San Francisco.
 
+## Browser memory pass (`feat/road-light`, Atum World `72222feb`) · 28 December 2026
+
+Measured strictly by macOS `footprint -p` (`phys_footprint`) at `1280 × 720`, 2× Retina (`dpr=2`), headless Chrome (Metal ANGLE, M2 Mac mini 8 GB) via `places/bixby/tools/road_memory.mjs`:
+
+### Where memory goes & Three.js reference (`1280 × 720`, `dpr=2`, `footprint -p`)
+
+| Build & Stage (`dpr=2`) | Tab `footprint` | GPU `footprint` | Combined `footprint` | WASM (alloc / used) | JS heap | `glTex` / `glBuf` / `glRB` | Programs | Worst frame |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **Old Three.js (`src/`)**: Dewey start | 1,416 MB | 1,081 MB | **2,497 MB** | — | 708 / 757 MB | ~375 / 61 / — MB | 61 | 4,200 ms |
+| **Old Three.js (`src/`)**: 30 s drive (Ocean Ave) | 2,371 MB | 1,545 MB | **3,916 MB** | — | 1,295 / 1,431 MB | ~636 / 143 / — MB | 100 | 266.6 ms |
+| **Old Three.js (`src/`)**: 60 s drive (CA Incline) | 2,440 MB | 1,706 MB | **4,146 MB** | — | 1,567 / 1,712 MB | ~659 / 171 / — MB | 100 | 666.6 ms |
+| **Godot baseline (`e9905176`)**: Dewey start | 587 MB | 839 MB | **1,426 MB** | 138 / 122 MB | 122 / 152 MB | 177 / 69 / 42 MB | 401 | — |
+| **Godot baseline**: Stretch 1 (`point_sur`) | 1,171 MB | 1,589 MB | **2,760 MB** | 427 / 414 MB | 218 MB | 468 / 279 / 42 MB | 534 | 2,483 ms |
+| **Godot baseline**: Stretch 2 overlap (`point_sur+little_sur`) | 1,354 MB | 1,890 MB | **3,244 MB** | 513 / 429 MB | 242 MB | 615 / 389 / 42 MB | 534 | 200 ms |
+| **Godot baseline**: Stretch 3 evicted (`bixby`) | 1,380 MB | 1,376 MB | **2,756 MB** | 513 / 428 MB | 237 MB | 347 / 190 / 42 MB | 534 | 516.6 ms |
+| **Round 1 S3TC (`34d23f17`, pre-`feat/dewey`)**: Dewey start | 570 MB | 854 MB | **1,424 MB** | 138 / 121 MB | 121 / 150 MB | 177 / 69 / 42 MB | 401 | — |
+| **Round 1 S3TC**: Stretch 1 (`point_sur`) | 904 MB | 1,153 MB | **2,057 MB** | 351 / 307 MB | 126 MB | 236 / 279 / 42 MB | 401 | **50.0 ms** |
+| **Round 1 S3TC**: Stretch 2 overlap | 947 MB | 1,318 MB | **2,265 MB** | 351 / 307 MB | 126 MB | 280 / 389 / 42 MB | 401 | **83.3 ms** |
+| **Round 1 S3TC**: Stretch 3 evicted (`bixby`) | 948 MB | 1,025 MB | **1,973 MB** | 351 / 307 MB | 126 MB | 190 / 190 / 42 MB | 401 | **83.4 ms** |
+| **Round 2 full (`bc9e40c5`, w/ `feat/dewey` + layered ground, stale `programs.json`)**: Dewey start | 643 MB | 1,021 MB | **1,664 MB** | 199 / 138 MB | 97 / 126 MB | 184 / 74 / 42 MB | 428 | — |
+| **Round 2 full**: Santa Monica 30 s drive | 591 MB | 1,073 MB | **1,664 MB** | 199 / 137 MB | 98 / 102 MB | 189 / 74 / 42 MB | 485 | 966.6 ms (stale shaders) |
+| **Round 2 full**: Bubuey's (Dewey unloaded) | 731 MB | 1,112 MB | **1,843 MB** | 199 / 135 MB | 141 / 156 MB | 189 / 68 / 42 MB | 592 | 2,149.8 ms (stale shaders) |
+| **Round 2 full**: Stretch 1 (`point_sur`) | 1,095 MB | 1,412 MB | **2,507 MB** | 344 / 295 MB | 257 / 272 MB | 303 / **222** / 42 MB | 594 | **99.9 ms** |
+| **Round 2 full**: Stretch 2 overlap | 977 MB | 1,554 MB | **2,531 MB** | 344 / 309 MB | 106 / 134 MB | 352 / **303** / 42 MB | 594 | **100.0 ms** |
+| **Round 2 full**: Stretch 3 evicted (`bixby`) | 1,055 MB | 1,301 MB | **2,356 MB** | 344 / 310 MB | 172 / 192 MB | 261 / **154** / 42 MB | 594 | 483.4 ms |
+
+Note: Round 2 numbers above were taken **before** fixing two additional items now committed on `feat/road-light` (`72222feb`): (1) `Standing` & `Seated` weakref caches freeing ~56 MB of Bubuey's person VRAM textures on unmount (`51 MB RGBA8` + `4.6 MB RGB8` + `4 MB RGBA16F` + `2 MB glBuf` seen in `prof-r2`), and (2) re-recording `story_programs.json.xz` (which cuts `programs` from `428–594` back down to `~220–260` and removes the stale-shader spikes).
+
+### Changes implemented (`feat/road-light`, Atum World `72222feb` based on `main` `3ae16184`)
+
+- **GPU-packed full-res ground & floor (S3TC DXT5 ATEX, `--raw` over HTTP `.br`)**: `pictures.gd` / `pictures_pack.gd` / `landscape/ground.gd` (`Ground.picture()` keeps `main`'s `_pile` layered scans). VRAM for all 3 stretches' `ground.webp` + `floor.webp` dropped from **493 MB → 123 MB**. Wire sizes (`.br`): `point_sur` 30 + 2.4 MB, `little_sur` 19 + 1.6 MB, `bixby` 16 + 1.7 MB. `--raw` stores uncompressed DXT5 blocks inside ATEX so HTTP `.br` handles wire compression without holding zstd + raw simultaneously in WASM. All three browsers on Apple Silicon (Chrome, WebKit/Safari, Firefox) report both `WEBGL_compressed_texture_s3tc` and `EXT_texture_compression_bptc` supported; WebP fallback stays intact.
+- **Individual streamed road scans (`data/road_scans.json`)**: replaces the 71 MB `road_scans.pck` MEMFS parcel with 37 individual ATEX channels streamed via `later.ask()` directly into `Scanned.put_bytes()`, omitting unused `arm` maps on ground/house scans, streaming the 5 ground scans (`grass_ground`, `dry_ground_rocks`, `rock_face_03`, `aerial_rocks_02`, `forest_leaves_04`) and 4 house scans with `keep_raw`, and calling `release_raw()` once stretch 1 builds its ground/fronts; `_unmount_road()` releases `_road_scans`.
+- **Direct `ArrayMesh` terrain & skipped LODs in `gl_compatibility`**: `landscape/land.gd` uses `piece_size = 128` (`batch_size = 1`) on web and builds `ArrayMesh` directly without `ImporterMesh` shadow copies or dead `generate_lods()` buffers in `gl_compatibility` (cutting `glBuf` by **-57 MB** on `point_sur`, **-86 MB** on overlap, **-35 MB** on `bixby`), plus clears arrays on `close()`; `heights.gd` clears temporary compressed/decode buffers immediately; `dressing/bodywork.gd` skips `Lighter` LODs in `gl_compatibility` (removing 5.8 MB `.lighter.bin` from `index.pck`).
+- **Venue unloading & deferred Bubuey's parcels**: `story/shell.gd` drops `_packed` and `root` completely when `away > reach * 1.2` instead of re-instantiating off-tree; `people/standing.gd` & `people/seated.gd` cache via `weakref` so ~56 MB of café guest/crowd VRAM releases when leaving Bubuey's; `story_web.py` moves Bubuey's `scans.pck` (stripped of `.import`) and `room_light.pck` (`room.glb`, `yard.glb`, `room_light/`) into `parts/` (keeping initial download at **53 MB** even after `feat/dewey`'s 1,028 houses).
+- **Incremental `Dash` ribbon laying (Bug c)**: `streets/dash.gd` spreads street ribbon building over frames (`step_budget_ms = 4.0` on web, synchronous native), dropping `DASH` frame cost from **155–170 ms → 7.8–12.3 ms** at boot and every stretch crossing.
+- **Async Highway 1 reload restore & offline resilience (Bugs a, b, d)**: `_restore_road_async()` stages scans + stretch behind the initial curtain on web reload (re-enabling road saves in `_can_save()`); `_travel()` uses `_stage_road_candidate()` / `_commit_road_candidate()` so offline failures keep the previous scene playable with a plain notice and retry; `story_browser_check.mjs` verifies reload, offline+retry, `__heard` road audio + `ears.settle()`, `insides`, and fails on shader errors (`MAX_TEXTURE_IMAGE_UNITS` / compilation / linking).
+- **Still open / blocked by shared `heavy.sh` lock**: re-recording `places/bixby/tools/story_programs.json.xz` (`story_record.sh`), final `--mode story --shots` / `--mode road --shots` runs, and raw-WebP `before_*.png` ground stills (blocked at wrap-up by another agent's PID `24553`/`27721` `bush/all.sh` holding `/tmp/wanderlust-heavy.lock` for 40+ min). Re-run `story_web.py`, `story_record.sh`, and `story_browser_check.mjs --shots` once the lock clears. Target of ≤ 1.2 GB (`dpr=2`) is not yet reached (~1.66 GB SM / ~2.0–2.3 GB road before fresh `programs.json` and `Standing`/`Seated` weakref savings); the remaining largest consumers are WebGL2 shader programs (~350–500 MB across Tab+GPU when stale), `Land` full-density 2 m vertex/index buffers (`154–303 MB` `glBuf`), `index.pck` in MEMFS (73 MB), WASM linear memory peak (`344 MB` on road, `199 MB` in SM), and `sm_dewey`'s uncompressed `RGBA8`/`RGB8` room textures (~103 MB while inside Dewey).
+
 Both immediate and periodic saves skip streamed stretches. An older save on an unavailable stretch keeps its wallet and stamps and starts at the guest room with the car outside. Native trips can still resume on a local stretch.
 
 The headless story test covers a missing stretch, retry, old saves, the periodic save and the Bixby cut. The full web export checks for the car, required parcels, scans and street sections before staging. Browser checks require visible neighbours and actual arrival on the highway. A failed recording round stops before replacing the repository's shader list. Use the engine's road and town cancellation fixes when updating the pin.
@@ -181,7 +219,7 @@ The headless story test covers a missing stretch, retry, old saves, the periodic
 
 Fort Point stays on the model street (scene `sf`). `N` from there leads to the scene `sf_bush`: Bush Street out of the city's survey, with the Golden Gate Hotel at 775 (Fable's `story/places/sf_golden_gate`). One arrives 70 metres up the street, on a lane that runs down past the door, and the stamp comes only at the desk.
 
-A scene may name `parcels`, folders that a page leaves out of its first download and fetches when somebody goes there, and a `latitude` of its own for the sun. `story_web.py` packs them, without Godot's `.import` files. If they do not come within a minute the story stays where it is and `N` tries again. A page that is loaded again begins at Dewey Street with the journey as it was, since the parcels are not there yet.
+A scene may name `parcels`, folders that a page leaves out of its first download and fetches when somebody goes there, and a `latitude` of its own for the sun. `story_web.py` packs them, without Godot's `.import` files. If they do not come within a minute the story stays where it is and `N` tries again. A page that is loaded again there fetches them behind the first curtain and goes on where one stood, as on Highway 1.
 
 ## The café is heard at work · 28 December 2026
 

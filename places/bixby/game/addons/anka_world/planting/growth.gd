@@ -71,6 +71,19 @@ func open(path: String, ground: Object) -> bool:
 	return true
 
 
+## Read only the JSON header (footprint and `floor.webp` name) without decompressing `growth.bin`,
+## for callers that draw the tree-floor picture without spawning 3D plants.
+func open_floor(path: String) -> bool:
+	var sheet = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not sheet is Dictionary or sheet.get("version") not in [1.0, 2.0]: return false
+	_columns = int(sheet.columns)
+	_rows = int(sheet.rows)
+	_at = Vector2(sheet.at[0], sheet.at[1])
+	_step = sheet.step
+	below = sheet.get("floor", "")
+	return true
+
+
 ## The ground that the survey covers, to the outer edges of its cells.
 func ground() -> Rect2: return Rect2(_at - Vector2.ONE * _step * 0.5, Vector2(_columns, _rows) * _step)
 

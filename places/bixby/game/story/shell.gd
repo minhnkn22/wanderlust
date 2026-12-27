@@ -25,10 +25,11 @@ var _door_nodes := {}
 var reach := INF
 var outside: Node3D
 var _outside := ""
+var _shell_path := ""
 var _parent: Node3D
 var _packed: PackedScene
 var _ground
-# 0: idle/away (root ready), 1: root added waiting to mount outside, 2: drawn, 3: left waiting to re-instantiate root.
+# 0: idle/away (no scene held), 1: root added waiting to mount outside, 2: drawn, 3: _packed loaded waiting to instantiate root.
 var _stage := 0
 signal came
 
@@ -44,6 +45,7 @@ func mount(parent: Node3D, id: String, shell_path: String, at: Vector3, yaw := 0
 	if _packed == null:
 		push_error("Could not load shell scene: " + shell_path)
 		return false
+	_shell_path = shell_path
 	_parent = parent
 	_outside = outside_path
 	_ready_root()
@@ -52,9 +54,15 @@ func mount(parent: Node3D, id: String, shell_path: String, at: Vector3, yaw := 0
 
 
 func _ready_root() -> void:
+	if _packed == null and not _shell_path.is_empty():
+		_packed = load(_shell_path)
+	if _packed == null:
+		return
 	root = _packed.instantiate()
 	root.transform = frame
-	for key in _door_nodes: _door_nodes[key] = root.get_node("Solids/" + String(key).get_slice(":", 1))
+	for key in doors:
+		var node := root.get_node_or_null("Solids/" + String(key).get_slice(":", 1))
+		if node: _door_nodes[key] = node
 
 
 func drawn() -> bool:
@@ -62,18 +70,23 @@ func drawn() -> bool:
 
 
 ## Draws the place when somebody comes near, and lets it go when they are far. True when a node was just added.
-## When `gently` is true, spreads adding `root`, adding `outside`, and re-instantiating `root` after leaving across separate frames.
+## When `gently` is true, spreads loading the scene, adding `root`, and adding `outside` across separate frames.
 func near(eye: Vector3, gently := false) -> bool:
 	var away := Vector2(eye.x - frame.origin.x, eye.z - frame.origin.z).length()
 	if away < reach:
-		if _stage == 3:
-			_ready_root()
-			_stage = 0
-			if gently: return false
 		if not drawn():
-			if not is_instance_valid(root): _ready_root()
+			if _packed == null and not _shell_path.is_empty():
+				_packed = load(_shell_path)
+				if gently:
+					_stage = 3
+					return false
+			if not is_instance_valid(root):
+				_ready_root()
+				if not is_instance_valid(root): return false
 			_parent.add_child(root)
-			for key in doors: _door_nodes[key].visible = not doors[key]
+			for key in doors:
+				var dn: Node3D = _door_nodes.get(key)
+				if is_instance_valid(dn): dn.visible = not doors[key]
 			if _outside.is_empty():
 				_stage = 2
 				came.emit()
@@ -91,13 +104,9 @@ func near(eye: Vector3, gently := false) -> bool:
 		return false
 	if drawn() and away > reach * 1.2:
 		_leave()
-		if gently:
-			_stage = 3
-		else:
-			_ready_root()
-			_stage = 0
-	elif _stage == 3:
-		_ready_root()
+		_stage = 0
+	elif not drawn() and (is_instance_valid(root) or _packed != null):
+		_leave()
 		_stage = 0
 	return false
 
@@ -106,10 +115,13 @@ func _leave() -> void:
 	if is_instance_valid(root):
 		if root.is_inside_tree(): root.queue_free()
 		else: root.free()
+	root = null
+	_door_nodes.clear()
 	if is_instance_valid(outside):
 		if _ground: _lift()
 		outside.queue_free()
 	outside = null
+	_packed = null
 
 
 # Its ground lies in a hole of the town.
@@ -131,7 +143,7 @@ func _lift() -> void:
 
 func unmount() -> void:
 	_leave()
-	root = null
+	_shell_path = ""
 	_ground = null
 	_stage = 0
 	anchors.clear()

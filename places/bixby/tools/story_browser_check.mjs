@@ -78,7 +78,11 @@ let firstMoveBytes = 0
 page.on('console', (m) => {
   const t = m.text()
   logs.push(t)
-  if (/(?:^|\s)(?:ERROR:|SCRIPT ERROR:|SHADER ERROR:)|shader (?:compilation|linking) failed/i.test(t) || m.type() === 'error') {
+  if (
+    /(?:^|\s)(?:ERROR:|SCRIPT ERROR:|SHADER ERROR:)|shader (?:compilation|linking) failed/i.test(t) ||
+    (/shader/i.test(t) && /(error|failed|MAX_TEXTURE_IMAGE_UNITS)/i.test(t)) ||
+    m.type() === 'error'
+  ) {
     errors.push(t.slice(0, 300))
   }
 })
@@ -93,8 +97,10 @@ page.on('response', (r) => {
 
 await page.addInitScript((rec) => {
   if (rec) window.atumAheadRecord = true
-  indexedDB.deleteDatabase('/userfs')
-  indexedDB.deleteDatabase('/home/web_user')
+  if (!sessionStorage.getItem('storyKeepSave')) {
+    indexedDB.deleteDatabase('/userfs')
+    indexedDB.deleteDatabase('/home/web_user')
+  }
   // How loud it is on its way to the loudspeakers, four times a second.
   const heard = window.__heard = [], link = AudioNode.prototype.connect
   AudioNode.prototype.connect = function (to, ...more) {
@@ -218,12 +224,27 @@ if (mode === 'road') {
     return await getState()
   }
 
-  // Skip intro cards, jump into Big Sur road (point_sur), seat in car.
+  // Skip intro cards, verify insides mask restored after warm-up, then test offline resilience (Bug b) before entering Big Sur.
   await page.keyboard.press('Space')
   await sleep(300)
-  await page.evaluate(() => window.storyDebug?.jumpScene('big_sur'))
-  let s = await waitIdle((st) => st?.activeScene === 'big_sur' && !st.changing && st.stretch === 'point_sur', 60000)
-  assert(s.activeScene === 'big_sur' && s.stretch === 'point_sur', `Entered Big Sur on point_sur (scene=${s.activeScene}, stretch=${s.stretch})`)
+  let s = await getState()
+  assert(s.insides === true, `Camera renders insides layer after warm-up (insides=${s.insides})`)
+
+  // Bug (b): block point_sur fetch with short timeout -> player stays playable in Santa Monica with plain notice.
+  if (!recordOut) {
+    const blockRoad = (route) => route.abort()
+    await page.route('**/parts/data/stretches/point_sur/**', blockRoad)
+    await page.evaluate(() => { window.storyDebug?.setRoadTimeout?.(1500); window.storyDebug?.jumpScene('big_sur') })
+    await sleep(3000)
+    s = await waitIdle((st) => st && !st.changing, 15000)
+    assert(s.activeScene === 'sm' && s.drawn?.includes('sm/dewey'), `Offline road failure kept player in sm with room drawn (scene=${s.activeScene}, drawn=${s.drawn})`)
+    assert(String(s.notice || '').includes('Could not load Highway 1'), `Offline road failure showed plain notice (${s.notice})`)
+    await page.unroute('**/parts/data/stretches/point_sur/**', blockRoad)
+  }
+  await page.evaluate(() => { window.storyDebug?.setRoadTimeout?.(60000); window.storyDebug?.jumpScene('big_sur') })
+  s = await waitIdle((st) => st?.activeScene === 'big_sur' && !st.changing && st.stretch === 'point_sur', 60000)
+  assert(s.activeScene === 'big_sur' && s.stretch === 'point_sur', `Retry into Big Sur succeeded on point_sur (scene=${s.activeScene}, stretch=${s.stretch})`)
+  assert(s.earsPlaces === 0 && s.earsRooms === 0, `ears.settle() left no stale places/rooms on Highway 1 (places=${s.earsPlaces}, rooms=${s.earsRooms})`)
   if (!s.seated) {
     await page.keyboard.press('KeyF')
     await sleep(600)
@@ -231,15 +252,21 @@ if (mode === 'road') {
   }
   assert(s.seated === true, `Seated in Model Y on Highway 1 (seated=${s.seated})`)
 
-  // Stretch 1 (point_sur): drive with autopilot for 8 s, measure steady frame times and memory.
+  // Stretch 1 (point_sur): drive with autopilot for 8 s, measure steady frame times, sound (Bug d), and memory.
+  await page.evaluate(() => { window.__heard?.splice(0) })
   await page.keyboard.press('KeyG')
   await sleep(1000)
   await sampleFrames()
   await sleep(8000)
   s = await getState()
+  const roadHeard = await page.evaluate(() => {
+    const f = window.__heard?.splice(0) ?? []
+    return f.length ? Number((f.reduce((a, v) => a + v, 0) / f.length).toFixed(5)) : 0
+  })
+  assert(roadHeard > 0.0005, `Car is heard on Highway 1 (rms=${roadHeard})`)
   const f1 = await sampleFrames()
   const m1 = sampleChromeMemoryMb(profileDir)
-  roadSamples.push({ stage: 'stretch_1_point_sur', stretch: s.stretch, stretches: s.stretches, drivenMetres: Number(s.drivenMetres.toFixed(1)), transferBytes, frames: f1, memory: m1 })
+  roadSamples.push({ stage: 'stretch_1_point_sur', stretch: s.stretch, stretches: s.stretches, drivenMetres: Number(s.drivenMetres.toFixed(1)), transferBytes, roadHeard, frames: f1, memory: m1 })
   await shoot('road-point-sur')
   assert(s.drivenMetres > 30, `Drove on point_sur (${s.drivenMetres.toFixed(1)} m)`)
 
@@ -287,6 +314,16 @@ if (mode === 'road') {
   const m4 = sampleChromeMemoryMb(profileDir)
   roadSamples.push({ stage: 'stretch_3_bixby_evicted', stretch: s.stretch, stretches: s.stretches, drivenMetres: Number(s.drivenMetres.toFixed(1)), transferBytes, frames: f4, memory: m4 })
   assert(s.stretches?.length === 1 && s.stretches[0] === 'bixby', `Only bixby remains after eviction (${s.stretches})`)
+
+  // Bug (a): reload page while on Highway 1 (bixby) -> restores behind curtain without standing in nowhere.
+  if (!recordOut) {
+    await page.evaluate(() => { sessionStorage.setItem('storyKeepSave', '1'); window.storyDebug?.saveNow?.() })
+    await sleep(1500)
+    await page.reload({ waitUntil: 'commit' })
+    await page.waitForFunction(() => window.curtain === 'open' && window.storyState?.ready === true, null, { timeout: 90000 })
+    const reloaded = await getState()
+    assert(reloaded?.activeScene === 'big_sur' && reloaded?.stretch === 'bixby', `Reload on Highway 1 restored big_sur/bixby (scene=${reloaded?.activeScene}, stretch=${reloaded?.stretch})`)
+  }
 } else if (mode === 'room') {
   await page.keyboard.press('Space')
   await page.waitForFunction(() => window.storyState.cardIndex === -1)
@@ -301,6 +338,7 @@ if (mode === 'road') {
 } else if (mode === 'story') {
   // 1. Opening cards (3 cards)
   let s = await getState()
+  assert(s.insides === true, `Camera renders insides layer after warm-up (insides=${s.insides})`)
   assert(s.cardIndex === 0, `Starts on opening card 1 (index 0), got ${s.cardIndex}`)
   assert(s.previewCount === 1, `Starts with 1 preview flag (dewey), got ${s.previewCount}`)
   for (let i = 0; i < 3; i++) {
@@ -485,7 +523,7 @@ if (recordOut) {
   if (!errors.length) writeFileSync(recordOut, listJson)
 }
 const mem = sampleChromeMemoryMb(profileDir)
-const scenes = logs.filter((l) => /^(SCENE|PART|STORY BOOT) /.test(l))
+const scenes = logs.filter((l) => /^(SCENE|PART|STORY BOOT|DASH) /.test(l))
 
 const report = {
   mode,
