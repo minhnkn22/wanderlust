@@ -183,6 +183,8 @@ func bring(id: String, away := 0.0) -> void:
 	if one.is_empty() or later == null or not _manifest.has(id):
 		_stage_failed[id] = true
 		return
+	# A jump can supersede the neighbour that follow() was fetching. Later retains the first callback for each path.
+	if not _staging.is_empty(): _cancel_stage(str(_staging.id))
 	_begin_stage(one, away)
 
 

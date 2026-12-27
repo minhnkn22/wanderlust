@@ -92,6 +92,8 @@ Measured 27 December 2026 on M2 Mac mini (8 GB), headless Chrome (`1280 × 720`,
 
 At 1× (`dpr=1`, before Big Sur shaders were merged): Stretch 1 = 1,195 / 1,407 MB (2,602 MB), Stretch 2 = 1,290 / 1,703 MB (2,993 MB), Stretch 3 crossing = 1,301 / 1,478 MB (2,779 MB), Stretch 3 evicted = 1,318 / 1,212 MB (2,530 MB), crossing worst frame 66.7 ms.
 
+A stretch that was asked for and then jumped over is let go by the engine (`onward/road.gd`, `streets/town.gd`, #96); before, it could keep the same stretch from ever loading again.
+
 ### Recording the shaders anew
 
 `sh places/bixby/tools/story_record.sh PAGE` plays the story and Highway 1 through on an ordinary and a sharp screen and writes `story_programs.json.xz` from nothing. Do it whenever a shader, a kind of surface or a place has changed. The check says so: with the houses of Santa Monica but the old list, `missed` was 91 and the picture stopped for 2.3 seconds 40 metres after the car set off.

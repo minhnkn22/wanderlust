@@ -82,12 +82,16 @@ func take(got: Dictionary) -> bool:
 	return true
 
 
-func close() -> void:
-	_wait()
+func _cancel_sections() -> void:
 	_gen += 1
-	if later:
+	if is_instance_valid(later):
 		for path in _asking.values(): later.cancel(path)
 	_asking.clear()
+
+
+func close() -> void:
+	_wait()
+	_cancel_sections()
 	_ready.clear()
 	for id in shown.keys(): _drop(id)
 	_rows.clear()
@@ -96,6 +100,7 @@ func close() -> void:
 
 func _exit_tree() -> void:
 	_wait()
+	_cancel_sections()
 
 
 func network() -> Network:

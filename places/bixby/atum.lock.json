@@ -1,7 +1,7 @@
 {
  "version": 2,
  "repository": "https://github.com/anka-ventures-labs/atum-world",
- "commit": "4e903b58fb4bbd4d88c0eee3d0d59265da4624af",
+ "commit": "ee770382a6bef456b7615408bc2c4dcac0f936b8",
  "trees": {
   "addons/anka_world": "game/addons/anka_world",
   "tools": "atum/tools",
@@ -439,7 +439,7 @@
   "game/addons/anka_world/onward/README.md": "a19d16db5dcbcea54e9d390f4911227d52b7a2549145410d87969dd66d8ddfcc",
   "game/addons/anka_world/onward/grown.gd": "4a6c73672d779e392b06b746273d7ca3d799c8aa0815e43d1d440fdbe8ef14b1",
   "game/addons/anka_world/onward/later.gd": "48f17e45165f135b1c5b5debeeb97bf85599f572eea9074c25b6b1d040a80950",
-  "game/addons/anka_world/onward/road.gd": "30b891976a10cc75eaf3b6cafe4a724891ccc6b8f959b11d5f60b08d7656bd29",
+  "game/addons/anka_world/onward/road.gd": "92e51998e440a7632d139f9aedf395a7339e7d9ff033f8bbca8653c80af4acf6",
   "game/addons/anka_world/onward/stretch.gd": "31ba7149b041d470fe220cb349d02ee157f652e228103a44c344c2646e38c3d8",
   "game/addons/anka_world/origin.gdshaderinc": "556cbe09fb5ad8820473435db13fd174e320f39fda7a1e475e4ac14502958bce",
   "game/addons/anka_world/outlook/README.md": "6b82dd347ad7646984a584d07801077336cbd620c52d17dc6252fc7628363930",
@@ -555,7 +555,7 @@
   "game/addons/anka_world/streets/signal_standards.json": "0021ce5bd21065d5b6eda2bd0074dba445084cd19277ca06ed0bfa175c531668",
   "game/addons/anka_world/streets/signals.gd": "e59a947a3c41eea123375954fe2e09d8e6d1c5e6ef0a68bb3fb6ce30c4cdf27a",
   "game/addons/anka_world/streets/solid.gd": "ca1566457fc592fb3018aefec0ef8fafbd3a7423ae2311ff041f7a7fb61d4769",
-  "game/addons/anka_world/streets/town.gd": "17baffdddbdb5848ed1682e809f54a9cd70f7bbbf89a1903a14dd3a1c09838ba",
+  "game/addons/anka_world/streets/town.gd": "c06dcb353020f243c753828f74595dc34f8f262773eea8097c338926ea4181f9",
   "game/addons/anka_world/streets/traffic.gd": "1fc5d26bc052a00f5143a2a6fe93478c0ea582067daa12f86f1f611326eb929b",
   "game/addons/anka_world/streets/worn.gd": "22dc65e079ab964017059d9185c0effc40f855da46d8c94014ca2aef800d0100",
   "game/addons/anka_world/streets/worn.gdshaderinc": "9cd719e7570730a1a3371c3017524505407682bb178f8b7dcfe32fd36907a527",

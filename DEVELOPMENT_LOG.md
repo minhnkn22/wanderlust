@@ -1,4 +1,8 @@
 # Wanderlust development log
+## The drive to breakfast on the real streets, heard, and Highway 1 in a tab · 28 December 2026
+
+Branch feat/story-sounds, engine [#96](https://github.com/anka-ventures-labs/atum-world/pull/96). Together: the car, steps and café heard; streets from Dewey Street to Berkeley Street traced off the photograph with 1,028 houses off the laser; three stretches of Highway 1 streamed into the page, whose ground was flat grey in a browser until its scans lay in two layered pictures. Codex Astra reviewed the batch once and put right what broke the story when a download fails or is late. Checked: 105 checks of the story headless; Chrome as in [the slice's notes](docs/story-slice.md). Open: 2.2 to 3 GB of memory, no plants and far hills on Highway 1 in a browser, no saving there.
+
 ## The story can be heard · 27 December 2026
 
 Branch feat/story-sounds. The story was silent. Now it has the car, wind and leaves, steps on wood and stone, doors, cars that go by, a gull, and at Bubuey's cups, a till and a fridge, each from its spot. Walls keep the street out, and less so with the door
