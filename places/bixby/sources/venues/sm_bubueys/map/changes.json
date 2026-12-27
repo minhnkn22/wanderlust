@@ -1,0 +1,26 @@
+{
+ "about": "The two buildings beside the court are taken out of the town, because the place draws them itself from the laser survey (plan.json). Berkeley Street south of Nebraska Avenue: the map's line runs 5.7 m too far south-west, through the caf\u00e9's front yard. On the NOAA photograph of 28 January 2025 (7 cm) its asphalt lies between the yard's fence and the hedge opposite, 12.6 m, of which 9 m are driven on and the rest is parked on. The three nodes go 5.7 m north-east, along Nebraska Avenue. The 9.4 m building keeps the county's height.",
+ "remove": [
+  "way/425580178",
+  "way/425580465"
+ ],
+ "tags": {
+  "way/1112805282": {
+   "width": "9.0"
+  }
+ },
+ "move": {
+  "node/123196606": [
+   -118.46310559,
+   34.03195781
+  ],
+  "node/7278497432": [
+   -118.46276069,
+   34.03167101
+  ],
+  "node/2590696681": [
+   -118.46211739,
+   34.03113611
+  ]
+ }
+}

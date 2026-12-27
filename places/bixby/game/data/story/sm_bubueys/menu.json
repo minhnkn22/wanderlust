@@ -1,0 +1,98 @@
+{
+ "about": "What is chalked on the board behind the counter, from menus/surf-breakfast in src/builder/regions/california.json. Dollars.",
+ "board": [
+  7.325,
+  2.18,
+  11.5
+ ],
+ "width": 2.9,
+ "columns": [
+  {
+   "title": "BREAKFAST",
+   "rows": [
+    [
+     "Bubuey’s Breakfast",
+     "17"
+    ],
+    [
+     "Breakfast Burrito",
+     "16"
+    ],
+    [
+     "Little Gordo Sandwich",
+     "10"
+    ],
+    [
+     "Fried Egg Sandwich",
+     "16.5"
+    ],
+    [
+     "Sweet Squash Pancakes",
+     "17"
+    ],
+    [
+     "Açaí Bowl",
+     "13"
+    ]
+   ]
+  },
+  {
+   "title": "COFFEE",
+   "rows": [
+    [
+     "Drip",
+     "4"
+    ],
+    [
+     "Espresso",
+     "3"
+    ],
+    [
+     "Cortado",
+     "4.25"
+    ],
+    [
+     "Flat White",
+     "4.5"
+    ],
+    [
+     "Latte",
+     "4.5"
+    ],
+    [
+     "Cold Brew",
+     "5.5"
+    ],
+    [
+     "Chagaccino",
+     "7.5"
+    ]
+   ]
+  },
+  {
+   "title": "TEA & SMOOTHIES",
+   "rows": [
+    [
+     "Chai Tea Latte",
+     "6.5"
+    ],
+    [
+     "Matcha Latte",
+     "7.5"
+    ],
+    [
+     "Turmeric Latte",
+     "5.5"
+    ],
+    [
+     "On the Verde",
+     "11.5"
+    ],
+    [
+     "Peanut Butter Bomb",
+     "11.5"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,98 @@
+extends Node3D
+## Bubuey's and its block by themselves, to look at and to photograph: the town of data/story/sm_berkeley, the place, the sun.
+##
+##   godot --path game res://story/places/look.tscn -- --capture FOLDER [--hours 8,12,16.6,18.6] [--only seat,counter]
+##
+## draws every view of data/story/sm_bubueys/place.json at each hour into FOLDER/VIEW_HOUR.png and writes numbers.json beside
+## them: draw calls, triangles, graphics memory and the time a frame takes. Without --capture it shows the first view and
+## the arrow keys go through the others, H through the hours.
+const Rig := preload("res://addons/anka_world/lighting/light_rig.gd")
+const Clock := preload("res://addons/anka_world/lighting/clock.gd")
+const Town := preload("res://addons/anka_world/streets/town.gd")
+const Scanned := preload("res://addons/anka_world/environment/scanned.gd")
+const PLACE := preload("res://story/places/sm_bubueys.tscn")
+const HOURS := [8.0, 12.0, 16.6, 18.6]
+
+var rig := Rig.new()
+var clock := Clock.new(34.01, -10.0, 8.0)
+var town := Town.new()
+var place: Node3D
+var camera := Camera3D.new()
+var views := []
+var _view := 0
+var _hour := 0
+
+
+func _ready() -> void:
+	add_child(rig)
+	rig.setup({"atmosphere": {"aerosol_depth": 0.06}})
+	rig.sun.shadow_enabled = true
+	rig.sun.directional_shadow_max_distance = 90.0
+	# Two steps of shadow are enough for a place of 60 m, and halve what the sun's shade costs in draws.
+	rig.sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	rig.sun.shadow_bias = 0.03
+	rig.sun.shadow_normal_bias = 1.2
+	var world := WorldEnvironment.new()
+	world.environment = rig.environment
+	add_child(world)
+	var scans := Scanned.open("res://assets/story/sm_bubueys/scans")
+	town.materials = {"road": scans.surface("asphalt_04", Color(0.82, 0.82, 0.84))}
+	add_child(town)
+	if town.open("res://data/story/sm_berkeley"): town.fill(Vector3.ZERO)
+	place = PLACE.instantiate()
+	add_child(place)
+	views = place.place.views
+	camera.near = 0.05
+	camera.far = 3000.0
+	add_child(camera)
+	camera.current = true
+	show_view(0, HOURS[0])
+	var args := OS.get_cmdline_user_args()
+	if args.has("--capture"): capture.call_deferred(args[args.find("--capture") + 1], args)
+
+
+func show_view(i: int, hour: float) -> void:
+	var view: Dictionary = views[i]
+	camera.fov = view.get("fov", 62.0)
+	camera.look_at_from_position(place.at(Vector3(view.at[0], view.at[1], view.at[2])), place.at(Vector3(view.look[0], view.look[1], view.look[2])))
+	clock.hour = hour
+	rig.sun_direction = clock.sun()
+	rig.update_light()
+	rig.update_sky()
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not event.pressed: return
+	if event.keycode == KEY_RIGHT: _view = (_view + 1) % views.size()
+	elif event.keycode == KEY_LEFT: _view = (_view + views.size() - 1) % views.size()
+	elif event.keycode == KEY_H: _hour = (_hour + 1) % HOURS.size()
+	else: return
+	show_view(_view, HOURS[_hour])
+
+
+func capture(folder: String, args: PackedStringArray) -> void:
+	var hours := HOURS
+	if args.has("--hours"): hours = Array(args[args.find("--hours") + 1].split(",")).map(func(h): return float(h))
+	var only := args[args.find("--only") + 1].split(",") if args.has("--only") else PackedStringArray()
+	DirAccess.make_dir_recursive_absolute(folder)
+	var numbers := {}
+	for i in views.size():
+		if only.size() and not views[i].id in only: continue
+		for hour: float in hours:
+			show_view(i, hour)
+			for k in 14:
+				rig.update_light()
+				rig.update_sky()
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			var name := "%s_%s" % [views[i].id, str(hour).replace(".", "")]
+			get_viewport().get_texture().get_image().save_png(folder.path_join(name + ".png"))
+			numbers[name] = {
+				"draws": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+				"triangles": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
+				"video_mb": snappedf(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0, 0.1),
+				"frame_ms": snappedf(1000.0 / maxf(Engine.get_frames_per_second(), 1.0), 0.1),
+			}
+	FileAccess.open(folder.path_join("numbers.json"), FileAccess.WRITE).store_string(JSON.stringify(numbers, " "))
+	print("%d pictures in %s" % [numbers.size(), folder])
+	get_tree().quit()
