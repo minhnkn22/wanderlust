@@ -83,6 +83,9 @@ func _ready():
 	game.road_is_here = func(): return scenery.ready_near(game.camera.global_position, 150.0)
 	game.camera.set_cull_mask_value(4,false)
 	setup_photo()
+	var away := preload("res://addons/anka_world/interface/away.gd").new()
+	add_child(away)
+	away.left.connect(game.leave)
 	game.camera.far = 2200.
 	game.camera.near = .035
 	pacific = load("res://pacific.gd").new()
@@ -177,7 +180,7 @@ func _lay_kerbs():
 		if scenery.flora and scenery.flora.cover: scenery.flora.cover.add_blocker(node.mesh, Transform3D())
 
 func _unhandled_key_input(event):
-	if capture or not event.pressed or event.echo: return
+	if capture or not event.pressed or event.echo or game.waiting: return
 	match event.keycode:
 		KEY_N:
 			game.flow.density = (game.flow.density+1)%3
@@ -188,11 +191,14 @@ func _process(delta):
 	drawn += 1
 	_wait_for_the_road(delta)
 	if not capture and game != null:
-		pacific.set_muted(game.muted or game.paused)
+		pacific.set_muted(game.muted or game.paused or game.waiting)
 		music.sync(game.music_track, game.music_volume, game.paused or game.music_paused, game.muted)
 		foley.hush(pacific.sound.muted)
-		if not game.paused:
-			sync_world(delta,false)
+		if game.is_waiting():
+			# Nothing moves until one can see it. What is to be seen goes on coming.
+			scenery.stream(game.camera.global_position, false)
+		elif not game.paused:
+			sync_world(0.0001 if game.waiting else delta,false)
 		elif panel and in_cabin:
 			panel.update_panel(game, true, 0.0, false)
 
@@ -205,15 +211,19 @@ func _wait_for_the_road(delta):
 	if game.waiting:
 		opening = 1.0
 		waited += delta
-		if game.paused: scenery.stream(eye, false)
 	else:
 		waited = 0.0
 		if drawn > FIRST_LOOK: opening = maxf(0.0, opening - minf(delta, 0.05) / 0.6)
+	game.veiled = opening > 0.5
+	_draw_curtain()
 	# The page can tell what one sees. The shaders that are wanted before the first picture come first on its list.
 	if (was > 0.0) != (opening > 0.0) and OS.has_feature("web"):
 		JavaScriptBridge.eval("window.curtain = '%s'%s" % (["shut", ""] if opening > 0.0 else ["open", "; window.atumAhead?.seen()"]))
 	excuse.visible = waited > 1.5
-	if excuse.visible: excuse.text = "The road does not come. Is the internet there?\nTrying again by itself." if scenery.later.trouble() else "The road is still coming …"
+	if excuse.visible: excuse.text = "The road does not come. Is the internet there?\nTrying again by itself." if scenery.trouble() else "The road is still coming …"
+
+func _draw_curtain():
+	veil.color.a = smoothstep(0.0, 1.0, maxf(game.recovery.veil, opening))
 
 func sync_world(dt,instant):
 	var eye = game.camera.global_position
@@ -247,7 +257,7 @@ func sync_world(dt,instant):
 	windshield.show_at(in_cabin, game.rain)
 	# Nothing has driven while the picture jumps, and after a long frame the game goes on by MAX_FRAME at most.
 	road_cars.show_rows(on_the_road(), 0.0 if cut else minf(dt, game.MAX_FRAME), dt, game.camera, {"daylight": pacific.daylight, "rain": game.rain})
-	veil.color.a = smoothstep(0.0, 1.0, maxf(game.recovery.veil, opening))
+	_draw_curtain()
 	lead.update_lead(game, scenery.bodywork.sheet, forecourt, dt, cut)
 	forecourt.sync(scenery.night, game.rain, lead.post)
 	boulders.weather(game.rain)
@@ -316,7 +326,7 @@ var foley := preload("foley.gd").new()
 func setup_photo():
 	add_child(photo)
 	photo.folder = OS.get_system_dir(OS.SYSTEM_DIR_PICTURES).path_join("Wanderlust")
-	photo.saved.connect(func(_path): game.notify("Photo saved · Pictures, Wanderlust"))
+	photo.saved.connect(func(_path): game.notify("Photo saved · Downloads" if OS.has_feature("web") else "Photo saved · Pictures, Wanderlust"))
 	photo.failed.connect(func(_path): game.notify("Could not save the photo"))
 	game.photographed.connect(take_photo)
 

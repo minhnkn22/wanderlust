@@ -3,4 +3,4 @@ useDefault = true
 
 [allowlist]
 description = "Checksums of the engine files a place is pinned to"
-paths = ["places/[^/]+/atum\\.lock\\.json"]
+paths = ["places/[^/]+/atum\\.lock\\.json", "^godot/atum-world\\.lock\\.json$"]

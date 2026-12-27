@@ -165,6 +165,7 @@ try {
     ['boarding', '--pm'],
     ['window'],
     ['late_road'],
+    ['keeping'],
     ['sealed'],
     ['lean_clearance_skin', '--capture-trial'],
     ['wipers'],
@@ -190,7 +191,7 @@ try {
   const only = process.argv.includes('--only') && process.argv[process.argv.indexOf('--only') + 1]
   assert(!only || tests.some(([name]) => name === only), 'No test named ' + only)
   // These open the whole place, which the light copy above leaves out.
-  const whole = ['coast', 'mirror_glass', 'road_cars', 'forecourt', 'boulders', 'car_park', 'yards', 'beachgoers', 'lights', 'late_road']
+  const whole = ['coast', 'mirror_glass', 'road_cars', 'forecourt', 'boulders', 'car_park', 'yards', 'beachgoers', 'lights', 'late_road', 'keeping']
   // One failure must not hide the next.
   const failed = []
   for (const row of tests) {

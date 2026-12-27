@@ -7,6 +7,8 @@
 //   KEEP=1  goes on where the last run was saved, instead of at the beginning
 //   CDP=http://127.0.0.1:9333  a Chrome that already runs, perhaps on another computer, which serves the page to itself on port 8765
 //   CDP=ws://127.0.0.1:9333/  the same with Safari's engine: `npx playwright-core run-server --port 9333` on that computer
+//   INJECT=FILE.js  runs in the page before anything of the game, to try a cause
+//   URL_=https://…/  another address that serves the page
 //   SIZE=1470,830,2  the window in points, and how many of its pixels make a point
 //   FRESH=1  with nothing kept from the last time    BROWSER=webkit  the engine of Safari    LINE=2.5,160  megabytes a second and a way there and back in ms
 import { spawnSync } from 'node:child_process'
@@ -82,7 +84,8 @@ if (VIEWS || TOUR) await page.route('http://127.0.0.1:8765/', async (route) => {
   const answer = await route.fetch()
   await route.fulfill({ response: answer, body: (await answer.text()).replace('"args":[]', `"args":${JSON.stringify(TOUR ? ['--', '--tour', TOUR] : ['--', '--capture-trial', '--views', VIEWS, ...(HOUR ? ['--hour', HOUR] : [])])}`) })
 })
-await page.goto('http://127.0.0.1:8765/', { waitUntil: 'commit' })
+if (process.env.INJECT) await page.addInitScript({ path: process.env.INJECT })
+await page.goto(process.env.URL_ ?? 'http://127.0.0.1:8765/', { waitUntil: 'commit' })
 let trace = null
 if (process.env.PROFILE) {
   trace = await context.newCDPSession(page)
@@ -141,6 +144,7 @@ else if (!VIEWS && await ask(() => window.curtain) !== 'open') wrong.push('the c
 if ((VIEWS || TOUR) && !done) wrong.push('it did not get through ' + (TOUR ? 'the tour' : 'the views'))
 for (const k of said.keys()) if (/^(CRASHED|PAGE ERROR)|ERROR:|VIEW .* has not come/.test(k) && !/^ERROR: Node origin and target are in the same position/.test(k)) wrong.push(k)
 if (sizes) wrong.push(sizes)
+if (!VIEWS && !TOUR && !await ask(() => heard_.state === 'running' && heard_.loud.some((v) => v > 0.001))) wrong.push('nothing is to be heard')
 if (process.env.PROGRAMS && !wrong.length) {
   const list = await ask(() => atumAhead.list(), 60000)
   if (list) writeFileSync(process.env.PROGRAMS, list)

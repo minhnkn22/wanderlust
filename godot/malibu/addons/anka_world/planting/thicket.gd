@@ -14,6 +14,7 @@ extends "grove.gd"
 ## If whoever tells of them also has slopes(what, rows) -> PackedFloat32Array, with how the ground climbs to the east and to the south under each row, or nothing, then plants lie along it.
 
 const Threads := preload("../threads.gd")
+const Simple := preload("../display/simple.gd")
 const ROW := 8
 # "shade": metres to which plants throw shade, more than `near` and `mid` at most, whichever form is drawn there. None beyond, and so no "far_shadows".
 # Without it each form throws its own as far as it is drawn.
@@ -31,6 +32,9 @@ var _made: Array = []
 var _sort := -1
 var _sorting := []
 var _gathered := Vector3.INF
+# Squares that are wanted, the nearest last, and where the eye was when they were listed.
+var _queue := []
+var _listed := Vector3.INF
 var _pane: ArrayMesh
 var _shown := 0
 
@@ -58,6 +62,8 @@ func clear() -> void:
 	_shapes = []
 	_sorting = []
 	_gathered = Vector3.INF
+	_queue = []
+	_listed = Vector3.INF
 	_pane = null
 	_look = null
 	_shown = 0
@@ -94,6 +100,7 @@ func carry_over(by: Vector3, origin := Vector2.ZERO) -> void:
 	for kind in _kinds.values():
 		for node in kind.forms + kind.shades: node.position += by
 	if _gathered.is_finite(): _gathered += by
+	_listed = Vector3.INF
 
 
 ## What stands there is asked for again.
@@ -108,6 +115,7 @@ func _let_go(key: Vector2i) -> void:
 	if _tiles[key].node: _tiles[key].node.queue_free()
 	_shown -= _tiles[key].rows.size() / ROW
 	_tiles.erase(key)
+	_listed = Vector3.INF
 
 
 func _notification(what: int) -> void:
@@ -231,22 +239,27 @@ func _away(key: Vector2i, eye: Vector3) -> float:
 
 func _ask(eye: Vector3) -> void:
 	var size: float = profile.tile
-	for key in _tiles.keys():
-		if _away(key, eye) > profile.far + size * 2.0:
-			_let_go(key)
-	var n := ceili(profile.far / size)
-	var middle := Vector2i(floori(eye.x / size), floori(eye.z / size))
-	var wanted := []
-	for i in range(-n, n + 1):
-		for j in range(-n, n + 1):
-			var key := middle + Vector2i(i, j)
-			if not _tiles.has(key):
+	# What is wanted, and in which order, changes with the eye and not with every frame.
+	if eye.distance_to(_listed) > size * 0.25:
+		for key in _tiles.keys():
+			if _away(key, eye) > profile.far + size * 2.0: _let_go(key)
+		_listed = eye
+		var n := ceili(profile.far / size)
+		var middle := Vector2i(floori(eye.x / size), floori(eye.z / size))
+		var wanted := []
+		for i in range(-n, n + 1):
+			for j in range(-n, n + 1):
+				var key := middle + Vector2i(i, j)
+				if _tiles.has(key): continue
 				var away := _away(key, eye)
 				if away < profile.far: wanted.append([away, key])
-	if wanted.is_empty(): return
-	wanted.sort_custom(func(a, b): return a[0] < b[0])
+		wanted.sort_custom(func(a, b): return a[0] > b[0])
+		# The nearest last, where it is cheapest to take away.
+		_queue = wanted.map(func(row): return row[1])
+	if _queue.is_empty(): return
 	# Godot refuses to free whoever has a method running on another thread. So those get all that they need, and nothing of this node.
-	var batch := wanted.slice(0, profile.tasks).map(func(w): return w[1])
+	var batch := []
+	while batch.size() < int(profile.tasks) and not _queue.is_empty(): batch.append(_queue.pop_back())
 	var made := []
 	made.resize(batch.size())
 	var from := _from
@@ -258,7 +271,7 @@ func _ask(eye: Vector3) -> void:
 	_task = WorkerThreadPool.add_group_task(func(k): made[k] = _grow(batch[k], size, from, what, shapes, across), batch.size())
 
 
-static var _simple := preload("../display/simple.gd").needed()
+static var _simple := Simple.needed()
 
 
 # Many threads at once run this and what it calls: see threads.gd about types.
@@ -353,7 +366,7 @@ func _show() -> void:
 		many.custom_aabb = made.box
 		many.mesh = _pane
 		many.instance_count = made.far.size() / 16
-		many.buffer = made.far
+		Simple.pour(many, made.far)
 		var node := MultiMeshInstance3D.new()
 		node.multimesh = many
 		node.material_override = _look
@@ -424,7 +437,7 @@ static func _put(node: MultiMeshInstance3D, rows: Array) -> void:
 	many.instance_count = rows.size()
 	if rows.is_empty(): return
 	many.custom_aabb = AABB(Vector3(all[3], all[7], all[11]) - Vector3.ONE * 300.0, Vector3.ONE * 600.0)
-	many.buffer = all
+	Simple.pour(many, all)
 
 
 func counts() -> Dictionary:

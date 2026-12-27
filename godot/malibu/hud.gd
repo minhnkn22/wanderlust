@@ -47,6 +47,9 @@ func _ready():
 	under.content_margin_left = 28
 	under.content_margin_right = 28
 	thanks.add_theme_stylebox_override("normal", under)
+	# As wide as the keys from the start: how high its lines are is only known a frame later, and a pause draws one.
+	thanks.custom_minimum_size.x = sheet.pad.x * 2.0
+	for width in sheet.columns: thanks.custom_minimum_size.x += width
 
 
 const ACTIONS := {
@@ -93,7 +96,7 @@ func display(g):
 	)
 	trip.text = (
 		"%s   ·   %s   ·   $%.2f\n%s   ·   %.0f m"
-		% [mode, time, g.cash / 100.0, target.name, absf(target.s - g.station)]
+		% [mode, time, g.cash / 100.0, target.name, absf(target.s - (g.station if g.driving else g.foot_s))]
 	)
 	if g.freeze_clock: trip.text += "   ·   Time held (O)"
 	if g.music_track or g.paused or g.music_hint_time > 0:
@@ -105,7 +108,7 @@ func display(g):
 	if g.muted:
 		trip.text += "\nAudio muted   ·   M Unmute"
 	var speed := "%d mph   ·   " % roundi(absf(g.speed) / g.route.mph) if g.driving else ""
-	var battery := "Charging %ds" % ceili(g.charge_left) if g.charging else "Battery"
+	var battery := ("Charging %ds" % ceili(g.charge_left) if g.charge_left > 0 else "Full, still plugged in") if g.charging else "Battery"
 	stats.text = (
 		"%s%s %d%%\nWater %d   Food %d   Rest %d   WC %d"
 		% [speed, battery, g.battery, g.water, g.food, g.energy, g.comfort]

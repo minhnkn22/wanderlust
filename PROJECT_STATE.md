@@ -4,6 +4,8 @@
 
 The owner decided: the game goes out through the browser, runs on the player's computer, and has an app as an optional download, all from one Godot project. [All of Malibu](docs/godot-browser.md) now runs in Chrome and in Safari's engine on the owner's MacBook, mostly at 30 frames a second, and looks nearly like the full game. The road comes while one drives. Branch feat/browser-build, the engine's half is Atum World #86, merged and pinned.
 
+Since then, on feat/browser-lighter: stretched trees and white cars repaired, trips kept safe, and [Astra's review of everything](docs/review-browser.md) with what is still open, in order.
+
 Waiting for the owner: does it feel smooth, does anything look wrong? And who else may open it, and from where: nothing is hosted for others.
 
 Next: less than 100 MB before the start (106 now), the 12 s in which nothing moves, then touch, Firefox and Windows. After that the Malibu morning, once the owner has chosen between a light story and a free day.

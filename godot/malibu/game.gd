@@ -10,6 +10,7 @@ const Chassis = preload("res://addons/anka_world/vehicles/chassis.gd")
 const Contact = preload("res://addons/anka_world/vehicles/contact.gd")
 const Recovery = preload("recovery.gd")
 const Older = preload("older.gd")
+const Keys = preload("res://addons/anka_world/interface/keys.gd")
 # A long frame advances this much at most. The rest of a stall is dropped
 # so traffic, needs and the car never jump ahead of what was drawn.
 const MAX_FRAME := 0.1
@@ -199,10 +200,15 @@ var notice_time := 0.0
 var save_timer := 0.0
 var save_base := "user://malibu-one-v1"
 var autosave := true
+var saved_cash := 5000
+# A page can be closed without a word.
+var SAVE_EVERY := 5.0 if OS.has_feature("web") else 12.0
 # The road around the player has not come yet: nothing moves, nobody steers and no trip is saved until it has.
 var waiting := false
 # Whether it has come, by whoever brings it (main.gd). Without one everything is there.
 var road_is_here := Callable()
+# And until one can see it.
+var veiled := false
 
 
 func setup(layout: Dictionary):
@@ -237,14 +243,25 @@ func setup(layout: Dictionary):
 	add_child(hud)
 	hud.visible = not capture
 	preset(1)
-	if not capture and autosave and FileAccess.file_exists(save_base + ".auto"):
-		if load_trip("auto"):
-			notify("Trip resumed")
-		else:
-			autosave = false
-			notify("Could not load trip · Auto-save off")
+	if not capture and autosave: resume()
 
 
+# What somebody has, needs and has done, and the time of day. Going somewhere else at once changes none of it.
+const KEPT := ["hour", "rain", "wiper_mode", "mileage", "battery", "food", "water", "energy", "comfort", "caffeine", "cash", "bag", "snacks", "quarters", "order", "serve_time", "receipt", "sips", "serving"]
+
+
+# Shift and a number: the same trip, somewhere else.
+func jump(index: int):
+	var kept := {}
+	for field in KEPT: kept[field] = get(field)
+	var home := [road.home.lit, road.home.shades]
+	preset(index)
+	for field in KEPT: set(field, kept[field])
+	road.home.lit = home[0]
+	road.home.shades = home[1]
+
+
+# A trip as it begins, at one of six places. Everything earlier is gone.
 func preset(index: int):
 	if index < 1 or index > 6:
 		return
@@ -1292,7 +1309,7 @@ func is_waiting() -> bool:
 
 func _process(dt: float):
 	# Asked anew: a jump since the last frame must not be played or saved for a moment before the curtain falls.
-	waiting = is_waiting()
+	waiting = is_waiting() or veiled
 	if not road or paused or capture or waiting:
 		return
 	var key := Input.is_physical_key_pressed
@@ -1309,8 +1326,10 @@ func _process(dt: float):
 	honking = driving and not boarding and bool(key.call(KEY_H))
 	advance(dt, f, side, Input.is_key_pressed(KEY_SHIFT), movement_key(KEY_SPACE))
 	save_timer += dt
-	if autosave and save_timer >= 12:
+	# What was paid for is written down at once.
+	if autosave and (save_timer >= SAVE_EVERY or cash != saved_cash and save_timer >= 1.0):
 		save_timer = 0
+		saved_cash = cash
 		if not save_trip("auto"):
 			notify("Could not save trip")
 
@@ -1327,7 +1346,7 @@ func _unhandled_input(event: InputEvent):
 	):
 		look(event.relative.x * 0.004, event.relative.y * 0.004)
 	if event is InputEventKey and event.pressed and not event.echo:
-		press(event.keycode if event.keycode else event.physical_keycode, event.shift_pressed)
+		press(Keys.code(event), event.shift_pressed)
 
 
 func press(code: int, shift := false):
@@ -1381,7 +1400,7 @@ func press(code: int, shift := false):
 			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6:
 				# Shift jumps to a place. Alone, the row is for what you carry.
 				if shift:
-					preset(code - KEY_1 + 1)
+					jump(code - KEY_1 + 1)
 				elif SUPPLIES.has(code):
 					consume(SUPPLIES[code])
 				elif code == KEY_5 and driving:
@@ -1548,6 +1567,33 @@ func snapshot() -> Dictionary:
 	return state
 
 
+# At the start: the newest trip that can be read, saved by hand or by itself, and otherwise the one before it.
+func resume():
+	var slots := []
+	for more in ["", ".old"]:
+		var there: Array = ["auto" + more, "manual" + more].filter(func(slot): return FileAccess.file_exists(save_base + "." + slot))
+		there.sort_custom(func(a, b): return FileAccess.get_modified_time(save_base + "." + a) > FileAccess.get_modified_time(save_base + "." + b))
+		slots.append_array(there)
+	for slot in slots:
+		if load_trip(slot):
+			notify("Trip resumed")
+			break
+	if slots and toast != "Trip resumed":
+		autosave = false
+		notify("Could not load trip · Auto-save off")
+	elif not OS.is_userfs_persistent():
+		notify("This browser keeps no trips · Is it a private window?")
+	saved_cash = cash
+
+
+# Nobody looks any more, and may not come back (interface/away.gd).
+func leave():
+	if capture or not road: return
+	if autosave: save_trip("auto")
+	paused = true
+	refresh()
+
+
 func save_trip(slot := "manual") -> bool:
 	if capture or is_waiting():
 		return false
@@ -1559,7 +1605,10 @@ func save_trip(slot := "manual") -> bool:
 	file.flush()
 	var success := file.get_error() == OK
 	file.close()
-	return success and DirAccess.rename_absolute(path + ".tmp", path) == OK
+	if not success: return false
+	# The one before stays, for the day on which this one cannot be read.
+	if FileAccess.file_exists(path): DirAccess.rename_absolute(path, path + ".old")
+	return DirAccess.rename_absolute(path + ".tmp", path) == OK
 
 
 func load_trip(slot := "manual") -> bool:
@@ -1568,7 +1617,11 @@ func load_trip(slot := "manual") -> bool:
 	var file := FileAccess.open(save_base + "." + slot, FileAccess.READ)
 	if not file:
 		return false
-	var state = file.get_var(false)
+	# Half a file is known by its length, which stands at its head.
+	var state = null
+	if file.get_length() > 4 and file.get_32() == file.get_length() - 4:
+		file.seek(0)
+		state = file.get_var(false)
 	file.close()
 	if not state is Dictionary or state.get("version") != 1 or not state.get("car") is Transform3D:
 		return false

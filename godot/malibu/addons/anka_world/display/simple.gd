@@ -34,6 +34,34 @@ static func tell(node: GeometryInstance3D, key: StringName, value: Variant) -> v
 	own.set_shader_parameter(key, value)
 
 
+## All rows of a MultiMesh at once, as `many.buffer = rows`. The simple renderer has a mistake (Godot 4.7) with rows that bring numbers of their own and no colour: it leaves the bits of the
+## first two numbers standing where the colour belongs, and what they mean as a colour can be tens of thousands. So there each row gets white as well. tests/anka_browser.gd looks for
+## scripts that go around this.
+static func pour(many: MultiMesh, rows: PackedFloat32Array) -> void:
+	if _needed and many.use_custom_data and many.instance_count and many.transform_format == MultiMesh.TRANSFORM_3D and rows.size() == many.instance_count * 16:
+		if not many.use_colors:
+			var count := many.instance_count
+			var shown := many.visible_instance_count
+			many.instance_count = 0
+			many.use_colors = true
+			many.instance_count = count
+			many.visible_instance_count = shown
+		rows = whitened(rows)
+	many.buffer = rows
+
+
+static func whitened(rows: PackedFloat32Array) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	out.resize(rows.size() / 16 * 20)
+	out.fill(1.0)
+	var k := 0
+	for i in range(0, rows.size(), 16):
+		for n in 12: out[k + n] = rows[i + n]
+		for n in 4: out[k + 16 + n] = rows[i + 12 + n]
+		k += 20
+	return out
+
+
 static func told(node: GeometryInstance3D, key: StringName) -> Variant:
 	return (node.material_override as ShaderMaterial).get_shader_parameter(key) if _needed else node.get_instance_shader_parameter(key)
 

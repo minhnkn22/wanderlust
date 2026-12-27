@@ -38,6 +38,13 @@ func take(hide := [], viewport: Viewport = null) -> String:
 ## Writes any picture the same way.
 func store(picture: Image, path := "") -> String:
 	if not path: path = _name()
+	if OS.has_feature("web"):
+		# There is no folder of pictures in a browser. It is handed over as a download.
+		if picture == null: failed.emit(path)
+		else:
+			JavaScriptBridge.download_buffer(picture.save_png_to_buffer(), path.get_file(), "image/png")
+			saved.emit(path)
+		return path
 	DirAccess.make_dir_recursive_absolute(folder)
 	var task := {"good": false}
 	task.id = WorkerThreadPool.add_task(func(): task.good = _write(picture, path))
