@@ -94,7 +94,7 @@ func _ready() -> void:
 
 
 ## The streets of a scene, named by `town` in the journey. Whoever is in the car stays in it.
-func _open_town(at: String) -> void:
+func _open_town(at: String, around: Vector3) -> void:
 	if town.folder == at and not town.plan.is_empty():
 		return
 	var next := Town.new()
@@ -105,7 +105,7 @@ func _open_town(at: String) -> void:
 		return
 	var last := town
 	town = next
-	_fill_town_threadless()
+	_fill_town(around)
 	walker.setup(town.footing)
 	if ride:
 		ride.carry_over(town, Vector3.ZERO)
@@ -115,15 +115,16 @@ func _open_town(at: String) -> void:
 		last.free()
 
 
-func _fill_town_threadless() -> void:
-	# Threadless web exports can stall in WorkerThreadPool polling; load the few small sections synchronously.
+## All that stands near, before anybody sees it. The rest comes on the way.
+func _fill_town(around: Vector3) -> void:
+	# Threadless web exports can stall in WorkerThreadPool polling: here they are read in place.
 	if not OS.has_feature("web") and DisplayServer.get_name() != "headless":
-		town.fill(Vector3.ZERO)
+		town.fill(around)
 		return
 	var packed: bool = town.plan.get("packed", false)
 	for row in town.plan.get("sections", []):
 		var id: String = row.id
-		if town.shown.has(id):
+		if town.shown.has(id) or town.distance(id, around) >= town.reach:
 			continue
 		var node := Town._read(town.folder.path_join(id + ".glb.bin"), packed)
 		if node == null:
@@ -153,7 +154,8 @@ func _mount_scene(scene_id: String) -> void:
 	_cued.clear()
 
 	var spec: Dictionary = journey.scene_spec(scene_id)
-	_open_town(str(spec.get("town", TOWN_PATH)))
+	var entry := _vec3(spec.get("entry_car", []))
+	_open_town(str(spec.get("town", TOWN_PATH)), entry if entry.is_finite() else Vector3.ZERO)
 	var streets := Time.get_ticks_msec()
 	# Plain blocks look worse with the sun's shade than without it. A real place asks for it.
 	rig.sun.shadow_enabled = bool(spec.get("shadows", false))
@@ -162,6 +164,9 @@ func _mount_scene(scene_id: String) -> void:
 		var sh := Shell.new()
 		var at := _vec3(v.get("at", [0, 0, 0]))
 		if sh.mount(self, str(v.id), str(v.get("shell", "")), at):
+			# A place may lie on the ground of the town, and then its own floor is only for looking at it alone.
+			for without in v.get("skip_floors", []):
+				sh.floors = sh.floors.filter(func(f): return not String(f.id).ends_with(":" + without))
 			sh.attach_to(town.footing)
 			shells[str(v.id)] = sh
 			# The place itself says where its door, counter and bay are. The journey's pin reads them here.
@@ -461,6 +466,7 @@ func _process(dt: float) -> void:
 	if not seated and not blocked:
 		walker.step(dt, wish, yaw, RUN if hud.keys.held("run", "foot") else WALK)
 	_sync_camera(dt)
+	town.follow(camera.global_position)
 	if ride:
 		ride.show_at(dt, camera, {"daylight": rig.day, "rain": 0.0})
 		ride.car.light(rig)
@@ -584,6 +590,7 @@ func _restore(from: Dictionary) -> void:
 	var at = from.get("at")
 	if at is Vector3 and at.is_finite() and not is_nan(town.footing.floor_height_at(at)):
 		walker.place(at)
+		_fill_town(at)
 	if from.get("yaw") is float and is_finite(from.yaw):
 		yaw = from.yaw
 

@@ -1,0 +1,53 @@
+{
+ "about": "Bare ground of the USGS seamless model at 10 m. The 2016 survey at 2 m takes some halls for ground, the one beside Bubuey's among them",
+ "model": "/vsicurl/https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n35w119/USGS_13_n35w119.tif",
+ "frame": {
+  "at": [
+   -118.461037,
+   34.020777499999994
+  ],
+  "is": [
+   0,
+   0
+  ],
+  "metres": [
+   92362.28680743914,
+   110922.76133504452
+  ]
+ },
+ "grid": {
+  "at": [
+   -664,
+   -1424
+  ],
+  "step": 8,
+  "size": [
+   167,
+   357
+  ]
+ },
+ "level": [
+  {
+   "about": "Bubuey's, its court and yard",
+   "ring": [
+    [
+     -118.4620427,
+     34.0312842
+    ],
+    [
+     -118.4627107,
+     34.0307439
+    ],
+    [
+     -118.463435,
+     34.0313647
+    ],
+    [
+     -118.4627671,
+     34.0319049
+    ]
+   ],
+   "ease": 40
+  }
+ ]
+}

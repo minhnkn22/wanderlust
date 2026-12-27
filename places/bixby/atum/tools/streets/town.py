@@ -146,13 +146,15 @@ class Map:
         # What the extract has only in part.
         self.broken = set()
 
-    def place(self, box):
+    def place(self, box, strip=None):
         south, west, north, east = box
         self.plane = Plane((south + north) / 2, (west + east) / 2)
         self.at = {k: self.plane.metres(*v) for k, v in self.nodes.items()}
         for n in self.by.keys() & self.at.keys(): self.at[n] = (self.at[n][0] + self.by[n][0], self.at[n][1] + self.by[n][1])
         a, b = self.plane.metres(west, north), self.plane.metres(east, south)
         self.box = shapely.box(a[0], a[1], b[0], b[1])
+        # A map that strip.py has cut goes no farther than so many metres from its route.
+        if strip: self.box &= shapely.union_all([LineString([self.plane.metres(*p) for p in line]) for line in strip["route"]]).buffer(strip["wide"]).simplify(1)
         # Where the town draws the ground. In open country that is less than the whole map.
         self.own = self.box
 

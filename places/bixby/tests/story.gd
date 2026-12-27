@@ -194,7 +194,7 @@ func run() -> void:
 	_press(scene, "leave")
 	check(scene.state() == "foot", "Exited car at Bubuey's")
 	# Round the tail of the car and through the gap in the fence.
-	for by in [Vector3(-13.5, 0, 4.5), Vector3(-13.5, 0, 9.8)]:
+	for by in [Vector3(-13.5, 0, 4.5), Vector3(-13.5, 0, 10.2), Vector3(-5.0, 0, 10.2)]:
 		_walk(scene, scene.shells["sm/bubueys"].root.at(by))
 	for named in ["yard", "door", "order"]:
 		var to: Vector3 = scene.venue_anchor("sm/bubueys", named)

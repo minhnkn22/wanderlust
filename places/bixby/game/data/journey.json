@@ -38,11 +38,11 @@
     "berkeley": {
       "label": "Berkeley Street",
       "area": "Santa Monica",
-      "town": "res://data/story/sm_berkeley",
+      "town": "res://data/story/sm",
       "shadows": true,
       "venues": ["sm/bubueys"],
       "extras": [],
-      "entry_car": [12.449, 0.0, -12.412],
+      "entry_car": [-151.309, 47.68, -1195.126],
       "entry_yaw": 2.3418
     },
     "sf": {

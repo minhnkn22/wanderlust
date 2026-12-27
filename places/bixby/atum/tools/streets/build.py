@@ -100,7 +100,7 @@ def build(folder, out, more=None, changes=None):
     rules = merged(json.loads((HERE / "rules.json").read_text()), more or {})
     source = json.loads((folder / "map.json").read_text())
     town = Map(folder / "map.osm", changes)
-    town.place(source["box"])
+    town.place(source["box"], source.get("strip"))
     heights = surveyed(folder)
     made = lanes(town, rules)
     if rules["country"]:

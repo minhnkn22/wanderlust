@@ -51,6 +51,8 @@ avenue often are. Those who drive there pass through each other's sides. Where t
 close, only moving them helps, best in OpenStreetMap itself: `placement` is not read yet. `broken` in the report names streets and houses of which the extract holds only a part: a gap is left there, and a yard may be built over. Whatever is right for
 everybody is better corrected in OpenStreetMap itself.
 
+`"flush": [[[lon, lat], ...], ...]` are yards that lie as low as the street, without a kerb: a town otherwise raises every block behind its pavement. Give it for a forecourt that cars drive onto, and for a place that brings its own ground.
+
 | Tag | Means |
 | --- | --- |
 | `width` on a street | Kerb to kerb, all lanes and parking together |
@@ -60,6 +62,20 @@ everybody is better corrected in OpenStreetMap itself.
 
 `rules.json` holds what is usual in a region: the driving side, which has no default, kerb height, storey, usual widths and speeds, paint, how
 round a corner is. A place gives only what differs. Look the numbers up in the country's road standard and write down which one it was.
+
+## Only the way between two places
+
+Where a drive leads through a town, build the streets it takes and what one sees from them, not the district. First all of it on the level, to find the way that cars can really take, there and back; then a strip beside it:
+
+```sh
+python3 -m tools.streets.build MAP WHOLE MAP/rules.json                              # minutes, and only once
+python3 -m tools.streets.ways WHOLE -118.4563,34.0097 -118.4627,34.0317 --out route.json
+python3 -m tools.streets.strip MAP STRIP route.json --wide 160 --houses 80           # streets, and houses, so many metres from it
+python3 -m tools.streets.build STRIP TOWN STRIP/rules.json                           # heights.npz beside it for real ground
+```
+
+3.5 km through Santa Monica went from 1,400 sections and 26 MB to 399 and 13, on real ground, in half a minute. Ask `ways` again of the strip: a turn that went out through a street which is gone now is told as an error, or as a longer way.
+A laser survey has no ground below large roofs. `"under": 120` in the plan of [ground.py](../measuring/ground.py) fills such holes from around them. A grid of 8 m is enough for streets: 4 m doubled the size of the town.
 
 ## Ground that is not level
 

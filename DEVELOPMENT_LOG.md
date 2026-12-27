@@ -1,4 +1,12 @@
 # Wanderlust development log
+## The road from Dewey Street to breakfast · 27 December 2026
+
+Branch feat/story. [3.5 km of real streets](places/bixby/sources/streets/sm/README.md) on real ground: up 23rd Street from 15 m to 45, along Ocean Park Boulevard, 28th, Stewart, Nebraska and Berkeley Street, with 1,053 houses of which the
+map knows the height of 1,027. The car drove itself from the café to the bend of Dewey Street in 438 s, 3,695 m, without a stop that lasted. Bubuey's stands in it at its true height. Streets come and go with the driver.
+
+Everything there is still plain: boxes for houses, no trees, no signals, and the freeway's bridge over Stewart Street is missing. New in Atum World for it, and tried on two invented quarters: `tools/streets/ways.py` and `strip.py`, yards
+flush with the street, ground filled under roofs and made level under a place. The 2 m survey of 2016 takes some halls for ground, so the smoother model at 10 m is used.
+
 ## Breakfast at the real Bubuey's · 27 December 2026
 
 Branch feat/story. The café that Fable built from the laser survey, the county's outlines and the café's own photographs stands in the story on its real block. [A scene now has streets of its own](docs/story-slice.md#a-scene-has-streets-of-its-own): the car
