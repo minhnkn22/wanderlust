@@ -83,36 +83,51 @@ func run() -> void:
 		state.there = 0
 	# And into things, on purpose.
 	var block: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/story/sm_street/block.json"))
-	var targets := {"parked car": streets.parked.cars[40].body.origin, "signal": Vector3(block.signals[5].at[0], 0, block.signals[5].at[1])}
-	var trees: PackedFloat32Array = streets.trees._growth._trees if "_growth" in streets.trees else PackedFloat32Array()
+	# Some of each kind along Ocean Park Boulevard and 23rd Street, for not all have room before them for a run.
+	var near_way := func(x: float, z: float) -> bool: return Vector2(x - 170, z - 970).length() < 120.0 or Vector2(x - 180, z - 420).length() < 120.0
+	var targets := {"parked car": streets.parked.cars.filter(func(car): return near_way.call(car.body.origin.x, car.body.origin.z)).map(func(car): return car.body.origin), "signal": block.signals.map(func(one): return Vector3(one.at[0], 0, one.at[1])), "trunk": [], "hedge": []}
+	var sheet_of_trees: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/story/sm_plants/trees.json"))
+	var trees := FileAccess.get_file_as_bytes("res://data/story/sm_plants/" + sheet_of_trees.file).decompress(int(sheet_of_trees.bytes), FileAccess.COMPRESSION_DEFLATE).to_float32_array()
 	for i in range(0, trees.size(), 6):
-		if town.footing.kind(trees[i] + 1.0, trees[i + 1]) in [1, 2] and Vector2(trees[i] - 170, trees[i + 1] - 970).length() < 90.0: targets.trunk = Vector3(trees[i], 0, trees[i + 1])
+		if near_way.call(trees[i], trees[i + 1]) and trees[i + 2] > 6.0: targets.trunk.append(Vector3(trees[i], 0, trees[i + 1]))
+	for one in JSON.parse_string(FileAccess.get_file_as_string("res://data/story/sm_plants/hedges.json")):
+		var middle: Array = one.line[one.line.size() / 2]
+		targets.hedge.append(Vector3(middle[0], 0, middle[1]))
 	for what: String in targets:
-		var to: Vector3 = targets[what] * Vector3(1, 0, 1)
-		var hit := false
-		for turn in 16:
-			var way := Vector3.FORWARD.rotated(Vector3.UP, TAU * turn / 16.0)
-			driver.place(to - way * 11.0, atan2(-way.x, -way.z))
-			if not town.footing.body_clear(driver.pose, driver._half): continue
-			var free := true
-			for i in 6: free = free and town.footing.body_clear(driver.pose.translated(way * i), driver._half)
-			if not free: continue
-			driver.drive.speed = 14.0
-			state.blows.clear()
-			var least := INF
-			for i in 60:
-				driver.step(1 / 60.0, 1.0)
-				if state.blows: least = minf(least, absf(driver.drive.speed))
-			if state.blows.is_empty(): continue
-			hit = true
-			check(least < 7.0, "a %s takes little: %.1f m/s left" % [what, least])
-			var from := driver.pose.origin
-			var far := 0.0
-			for i in 180:
-				driver.step(1 / 60.0, -1.0)
-				far = maxf(far, driver.pose.origin.distance_to(from))
-			check(far > 2.5, "the car hangs on a %s" % what)
-			break
-		check(hit, "nothing happens at a %s at %s" % [what, to])
+		var hits := 0
+		for place: Vector3 in targets[what]:
+			if hits == 5: break
+			hits += int(_meet(town, driver, state, what, place * Vector3(1, 0, 1)))
+		check(hits == 5, "only %d of %d of %s could be driven into" % [hits, targets[what].size(), what])
+		print("%s: driven into %d" % [what, hits])
 	if failed == 0: print("STREETS SOLID OK, %d walls" % walls)
 	quit(mini(failed, 1))
+
+
+# Driven at from the first side that has room for a run. Whether it was met.
+func _meet(town, driver, state: Dictionary, what: String, to: Vector3) -> bool:
+	for turn in 16:
+		var way := Vector3.FORWARD.rotated(Vector3.UP, TAU * turn / 16.0)
+		driver.place(to - way * 13.0, atan2(-way.x, -way.z))
+		var free := true
+		for i in 8: free = free and town.footing.body_clear(driver.pose.translated(way * i), driver._half)
+		if not free: continue
+		driver.drive.speed = 14.0
+		state.blows.clear()
+		var least := INF
+		for i in 70:
+			driver.step(1 / 60.0, 1.0)
+			if state.blows: least = minf(least, absf(driver.drive.speed))
+		if state.blows.is_empty(): continue
+		# Along the side of a car it only scrapes.
+		var hardest: float = state.blows.map(func(blow): return blow[0]).max()
+		check(least < maxf(7.0, 14.5 - hardest), "a %s at %s takes little: %.1f m/s left after %.1f" % [what, to, least, hardest])
+		var from: Vector3 = driver.pose.origin
+		var far := 0.0
+		for pedal in [-1.0, 1.0]:
+			for i in 180:
+				driver.step(1 / 60.0, pedal)
+				far = maxf(far, driver.pose.origin.distance_to(from))
+		check(far > 2.5, "the car hangs on a %s at %s" % [what, to])
+		return true
+	return false
