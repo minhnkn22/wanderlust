@@ -1,6 +1,9 @@
 {
- "about": "Bare ground of the USGS seamless model at 10 m. The 2016 survey at 2 m takes some halls for ground, the one beside Bubuey's among them",
- "model": "/vsicurl/https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n35w119/USGS_13_n35w119.tif",
+ "about": "Within 60 m of the way the points that the laser survey of 2023 calls ground (laser.tif, 2 m, holes under houses, cars and trees closed from their rim). Beyond, the bare ground of the USGS seamless model at 10 m. The 2016 survey at 2 m takes some halls for ground, the one beside Bubuey's among them",
+ "model": [
+  "laser.tif",
+  "/vsicurl/https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n35w119/USGS_13_n35w119.tif"
+ ],
  "frame": {
   "at": [
    -118.461037,
@@ -71,6 +74,15 @@
    ],
    "heights": "dewey.npz",
    "ease": 40
+  }
+ ],
+ "streets": [
+  {
+   "about": "A grid of 8 m carries the banks beside a street into its asphalt",
+   "lines": "traced.json",
+   "half": 11,
+   "ease": 10,
+   "even": 12
   }
  ]
 }

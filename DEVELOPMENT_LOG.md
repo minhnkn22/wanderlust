@@ -6,6 +6,17 @@ open. All recordings are Atum World's; new there is `audio/place_sound.gd`, a pl
 
 Checked: `tests/story.gd` 96. Chrome 24 of 24; the new check listens to what leaves the page (car, steps, café). 16.7 ms in the middle and 16.8 at 95% with the car's screen on, 78 MB before one can play, 609 MB in all. Levels are written down from what such things measure (dB(A) at 1 m), not yet judged by ear in the browser.
 
+## The streets to breakfast, traced and built · 28 December 2026
+
+Branch feat/dewey. Between the guest room and Bubuey's the way was flat colour and 1,028 boxes. [Now](places/bixby/docs/streets.webp) five streets have the kerbs, islands, lines and crossings of the public aerial photograph, the ground its colours, and the houses the bodies and roofs
+that the laser survey saw. Street, hill and houses stand on one set of heights, those of the same laser: the model at 10 m had made bumps of 4 % in 23rd Street. Where the guest room's square meets the town, kerbs, widths and colours meet at all five streets.
+
+**Decided:** walls, windows, doors and paint are invented in the manner of the place and [said to be](places/bixby/sources/streets/sm/README.md); no sign, number or name. A map's height holds a house down where a tree stands over it. The first balcony on the way stopped Chrome for 1.3 s; its shader is now made behind the curtain.
+
+**New in Atum World** (branch `feat/guest-room`): traced streets, a town's ground in one sheet with its colours, houses of a city from the laser, streets bedded into coarse heights, `fronts.rehearse()`. The game needs an engine with them pinned before this branch can ship.
+
+Checked: `tests/story.gd` 92 with that engine, the engine's parts streets, country and things, and the drive in Chrome at 40 miles an hour: 16.7 ms a frame, the longest 19. Open: trees, hedges, poles and wires, lamps, parked cars, signals, and the bridge of the I-10 over Stewart Street.
+
 ## Bubuey's lived in, on a morning in May · 27 December 2026
 
 Branch feat/story. Fable's second pass on the café is in: twelve kinds of plant, three who sit and six who stand, the room in baked light, wear, neighbours, and dishes with [names of our own](places/bixby/sources/venues/sm_bubueys/names.json). The first

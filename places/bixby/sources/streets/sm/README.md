@@ -6,17 +6,37 @@ built from this folder. Zero is 34.0207775 N, 118.461037 W, x to the east, z to 
 | File | What it is |
 | --- | --- |
 | `map.osm`, `map.json` | OpenStreetMap of 27 December 2026, cut to 160 m of streets and 80 m of houses beside the way there and the way back (`tools/streets/ways.py`, `strip.py`). The route is in `map.json` |
-| `changes.json` | Berkeley Street moved to where the photograph has it, the two buildings that Bubuey's draws itself taken out, and its yard flush with the street |
+| `changes.json` | The names of the traces, streets moved and widths measured where they meet the square round the guest room, Berkeley Street moved to where the photograph has it, the two buildings that Bubuey's draws itself taken out, and its yard flush with the street |
 | `dewey.npz` | The bend of Dewey Street from its laser survey, 1 m, for the ground of the town round it. The square itself is a hole in the town: `sm_dewey_block.gd` draws it |
-| `ground.json`, `heights.npz` | Bare ground every 8 m from the USGS seamless model at 10 m, level under Bubuey's. The 2 m survey of 2016 counts some halls as ground |
-| `rules.json` | They drive on the right |
+| `laser.py`, `laser.tif` | Bare ground every 2 m within 60 m of the way, from the points that the laser survey of 2023 calls ground. A quarter of it lies under houses, cars and trees and is closed from the rim |
+| `ground.json`, `heights.npz` | Heights every 8 m: `laser.tif`, and beyond it the USGS seamless model at 10 m. The five traced streets are bedded in level across, since a grid of 8 m carries the banks beside them into their asphalt. Level under Bubuey's. Within 30 m of the way nine tenths of it lie within 0.3 m of the laser's points |
+| `trace.py`, `traced.json` | 23rd Street, Ocean Park Boulevard, 28th Street, Stewart Street and Nebraska Avenue as read off two aerial photographs: kerbs, islands, verges, every painted line, arrow, word and crossing, in metres along a line. The numbers are in `trace.py`, whose head says how fine they are |
+| `rules.json` | They drive on the right, all ground of a section is one sheet, and the plain boxes of the houses are left out |
+| `houses.json`, `houses_measured.json` | What `tools/houses/scattered.py` is told, and the bodies and roofs it measured |
+| `styles.py`, `houses_styles.json` | The kinds of houses, their windows, doors, garages and paint: inferred or invented, none of them looked at one by one |
 
 ```sh
 cd places/bixby/atum          # or a checkout of Atum World, with npm ci --prefix tools/streets once
 python3 tools/measuring/ground.py ../sources/streets/sm/ground.json ../sources/streets/sm/heights.npz      # only if the plan changed
-python3 -m tools.streets.build ../sources/streets/sm ../game/data/story/sm ../sources/streets/sm/rules.json ../sources/streets/sm/changes.json     # half a minute
+python3 -m tools.streets.build ../sources/streets/sm ../game/data/story/sm ../sources/streets/sm/rules.json ../sources/streets/sm/changes.json     # one minute
+python3 -m tools.streets.coloured ../game/data/story/sm PHOTOS --pixels 128 --known road=0.12 pavement=0.33 kerb=0.33 path=0.3      # PHOTOS: NAIP 2022, one I_J.webp for each section
+python3 -m tools.streets.cracks ../game/data/story/sm_streets/cracks.png
+python3 -m tools.houses.scattered ../sources/streets/sm/houses.json ../build/sm/houses        # one minute. index.json, styles.json and the three .bin of it go to game/data/story/sm_houses
 ```
 
-**Measured:** where streets and houses are (the map), the height of 1,027 of 1,053 houses (the map, which has them from Los Angeles County), the ground. **Guessed:** the widths of all streets but Berkeley Street, by their kind. **Not there yet:**
-house fronts, trees, wires, signals, parked cars, traffic. The I-10 freeway crosses Stewart Street on a bridge (10/LA/53-1600,
+`laser.py` and `scattered.py` want the laser's points as `build/sm/houses.npz` (100 MB, not kept in Git) and the photograph as `build/sm/aerial.png`. Without the first, `scattered.py` fetches them itself from the survey's public archive.
+
+**The houses.** 1,028 houses stand on the county's outlines, as the map has them. 913 have the eaves, ridge and direction of roof that the laser saw, and half of those roofs lie within 0.55 m of its points; the rest stand beyond the strip that was fetched and have the map's height and
+a stock roof. 963 roofs have the colour of the photograph. Everything on the walls is a guess in the manner of the place: what is a shop, a flat or a hall by the map's use, size and height, storeys by height, windows, doors, garages and paint by chance with a seed. There is no sign, number, name or brand.
+The county's terms are written down in [the guest room's README](../../venues/sm_dewey/README.md).
+
+**Measured:** where streets and houses are (the map), the height of 1,027 of 1,053 houses (the map, which has them from Los Angeles County), the ground, the five traced streets, and the width of Berkeley Street and of the streets that touch the guest room's square. **Guessed:** the widths of all other side streets, by their kind; how light asphalt (0.12) and concrete (0.33) are in daylight. **Invented:** where a crack, a sealed seam or a patch lies. **Left out:** lowered kerbs before driveways. **Not there yet:**
+trees, wires, signals, parked cars, traffic. The I-10 freeway crosses Stewart Street on a bridge (10/LA/53-1600,
 `way/30607283` and `30607326`), which the street tools leave out: today both carriageways end in the air at either side of the street. That bridge is the next thing to build here.
+
+`game/story/places/sm_streets.gd` draws the ground with the engine's `streets/sheet.gd`. It is an entry in `extras` of the scene `sm` in `game/data/journey.json`, so the story's own script needs no line for it. `tests/streets_views.gd` takes pictures every 250 m from the
+driver's seat and from above.
+
+**Seen beside the photograph.** [Seven places on the way](../../../docs/streets.webp): the driver's seat in Chrome, the photograph from the air (NAIP 2022, NOAA of 28 January 2025; both public domain), and the made street from above.
+
+**What it costs.** `tests/streets_drive.gd` drives the way in Chrome at 40 miles an hour, 1280 by 720 on an M2 Mac mini without threads: see [STATE.md](../../../STATE.md). It must be exported with `renderer.js` of the engine, as `tools/story_web.py` does, or all that is white burns out.

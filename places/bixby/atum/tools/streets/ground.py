@@ -10,6 +10,7 @@ from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import substring
 
 from .town import cut, join, less, polygonless, polygons
+from .traced import mouth
 
 # What a square decimetre is, in the picture of the ground that a walker reads.
 NOTHING, FLUSH, RAISED, HOUSE, WET = range(5)
@@ -75,18 +76,32 @@ class Slope:
         for piece in shapely.intersection(shape, halves[shapely.intersects(shape, halves)]): yield from polygons(piece)
 
 
+def unslit(drive, wide=0.8):
+    """Where the trace of one street ends beside that of another, a strip of nothing may stay open, and would become a kerb in the middle of a crossing. Asphalt without such strips; a notch in its edge stays."""
+    slits = less(drive.buffer(wide / 2, join_style="mitre").buffer(-wide / 2, join_style="mitre"), drive)
+    around = lambda p: less(p.buffer(0.05), p)
+    return join([drive, *(p.buffer(0.02) for p in polygons(slits) if p.area > 0.002 and less(around(p), drive).area < 0.15 * around(p).area)])
+
+
 def compose(town, made, houses, rules):
     """One owner for every spot: buildings, then road, then pavement, then what the map says, then plain ground."""
     solid = join([h["shape"] for h in houses])
     drive, walk, path, round_ = [], [], [], []
+    anew = town.drawn_anew
+    zone, ours = join([one["zone"] for one in anew]), set().union(*(one["ways"] for one in anew))
     for road in made["roads"].values():
         # Some pavements are mapped as footways of their own.
-        if road.foot: (walk if road.tags.get("footway") == "sidewalk" else path).append(road.line.buffer(road.half, join_style="round"))
+        if road.foot:
+            own = road.line.buffer(road.half, join_style="round")
+            (walk if road.tags.get("footway") == "sidewalk" else path).append(less(own, zone) if anew else own)
+        elif anew and ours & set(road.ways):
+            drive.append(less(road.strip(road.half), zone))
+            walk += [less(road.side(k), zone) for k in (0, 1) if road.walk[k]]
         else:
             drive.append(road.strip(road.half))
             walk += [road.side(k) for k in (0, 1) if road.walk[k]]
     for j in made["junctions"].values():
-        if "middle" not in j: continue
+        if "middle" not in j or any(ours & set(made["roads"][r].ways) for r in j["roads"]) and zone.contains(j["middle"].centroid): continue
         drive.append(j["middle"])
         ends = [(made["roads"][r], k) for r in j["roads"] for k in (0, 1) if not made["roads"][r].foot and made["roads"][r].ends[k] == j["id"]]
         if len(ends) == 2 and abs(ends[0][0].half - ends[1][0].half) > 0.2:
@@ -101,6 +116,14 @@ def compose(town, made, houses, rules):
     drive, r = close(join(drive)), rules["corner"]
     # A kerb goes round a corner in a curve, which is what lets a car turn there.
     drive = join([drive, cut(drive.buffer(r).buffer(-r), join(round_))])
+    islands = [i for one in anew for i in one["islands"]]
+    for one in anew:
+        side = [r.strip(r.half) for r in made["roads"].values() if not r.foot and not ours & set(r.ways) and r.line.distance(one["asphalt"]) < 0.5]
+        drive = join([drive, one["asphalt"], *(mouth(one["asphalt"], s, min(one["corner"], s.area / max(s.length / 2, 1.0) * 1.2)) for s in side)])
+        walk += one["walks"]
+    if anew:
+        drive = close(unslit(drive))
+    if islands: drive = less(drive, join([i for i, _ in islands]))
     walk = less(join(walk), drive)
     road = less(cut(drive, town.own), solid)
     # Asphalt ends where a dirt road begins.
@@ -124,16 +147,20 @@ def compose(town, made, houses, rules):
     pocket = join([p for p in polygons(pocket) if p.distance(walk) < 0.05])
     pave = cut(join([walk, pocket]), free)
     path = less(cut(join(path), free), pave)
+    if islands:
+        pave = join([pave, cut(join([i for i, top in islands if top == "pavement"]), free)])
+        pave, path = (less(s, join([i for i, top in islands if top != "pavement"])) for s in (pave, less(path, pave)))
     left = less(less(free, pave), path)
     kinds = {}
     for kind, wanted in rules["ground"].items():
-        kinds[kind] = cut(join([s for _, _, s in town.areas(wanted)]), left)
+        kinds[kind] = cut(join([s for _, _, s in town.areas(wanted)] + [i for i, top in islands if top == kind]), left)
         left = less(left, kinds[kind])
     # Whatever hangs together with a pavement lies as high as it does: in a town that is a block. Open country hangs together for miles, so there it is the pavement alone.
     wet = kinds.pop("water", Polygon())
     if walk.is_empty: raised = Polygon()
     elif rules["country"]: raised = less(pave, wet)
     else: raised = cut(join([p for p in polygons(close(less(free, wet))) if p.intersection(walk).area > 0.05]), free)
+    if islands: raised = join([raised, cut(join([i for i, _ in islands]), free)])
     # A yard that one drives onto without a kerb, or ground that a place brings itself.
     flush = join([Polygon([town.plane.metres(*p) for p in ring]) for ring in town.changes.get("flush", [])])
     raised = less(raised, flush)
@@ -203,10 +230,13 @@ def paint(town, made, rules, asphalt):
             bar = substring(line, line.length - deep, line.length) if on else substring(line, 0, deep)
             lines.setdefault("line_stop", []).append(bar.buffer(wide / 2 - 0.1, cap_style="flat"))
     z = rules["zebra"]
+    # A crossing that is in a trace is drawn there, and not once more a step beside it.
+    traced = [stroke for one in town.drawn_anew for finish, strokes in one["paint"] if finish.startswith("zebra") for stroke in strokes]
     for name, tags in town.tags.items():
         if not name.startswith("node/") or tags.get("highway") != "crossing" or tags.get("crossing") in ("unmarked", "no") or tags.get("crossing:markings") == "no": continue
         if not any(k in tags for k in ("crossing", "crossing:markings", "crossing_ref")): continue
         at = Point(town.at[name[5:]])
+        if any(one["asphalt"].distance(at) < 0.5 for one in town.drawn_anew) or any(stroke.distance(at) < 5 for stroke in traced): continue
         near = min(middles, key=lambda m: m[0].distance(at), default=None)
         if near is None or near[0].distance(at) > 4: continue
         s = min(max(near[0].project(at), z["depth"] / 2), near[0].length - z["depth"] / 2) if near[0].length > z["depth"] else near[0].length / 2
@@ -223,6 +253,20 @@ def paint(town, made, rules, asphalt):
     for finish in sorted(lines, key=lambda f: f != "zebra"):
         done[finish] = less(cut(join(lines[finish]), asphalt), taken.buffer(0.3))
         taken = join([taken, done[finish]])
+    if town.drawn_anew:
+        anew = join([one["asphalt"] for one in town.drawn_anew])
+        done, laid = {k: [less(v, anew)] for k, v in done.items()}, []
+        # In the order in which they are told, so that a white line lies over the green below it.
+        for finish, strokes in [p for one in town.drawn_anew for p in one["paint"]]:
+            new = join(strokes)
+            if new.is_empty: continue
+            # Only what lies near is taken off: against all that is painted so far, a town of 3 km took two minutes.
+            a, b, c, d = new.bounds
+            new = less(cut(new, asphalt), join([p for p, (e, f, g, h) in laid if e < c and g > a and f < d and h > b]))
+            if new.is_empty: continue
+            laid.append((new, new.bounds))
+            done.setdefault(finish, []).append(new)
+        done = {k: join(v) for k, v in done.items()}
     return {k: v for k, v in done.items() if not v.is_empty}
 
 
