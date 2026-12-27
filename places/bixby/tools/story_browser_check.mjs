@@ -477,7 +477,20 @@ if (mode === 'road') {
   const paid = 600 * (Math.floor(s.drivenMetres / 16093.44) - Math.floor(drivenBeforeCuts / 16093.44))
   assert(s.cashCents - cashBeforeCuts === paid, `and its road pay once (${s.cashCents - cashBeforeCuts} for ${paid} cents)`)
 
-  // 6. N leaves the model street for the real one: its parcels come first.
+  // 5b. Fort Point below the bridge, as one finds it and from four spots round it.
+  assert(s.beside.includes('sf/fort-point'), `The fort and the bridge are drawn (${s.beside})`)
+  await page.evaluate(() => { window.__frames = [] })
+  await sleep(2500)
+  await shoot('gate-arrive')
+  for (const [id, at] of Object.entries({ wall: [-157.5, 5.3, -139, -279, 60, -500], fort: [-120, 9, -60, -215, 30, -160], under: [-262, 6.5, -190, -280, 90, -480], drive: [180, 6, 60, -260, 70, -480], bend: [330, 14, 260, 0, 20, -100] })) {
+    await page.evaluate((v) => window.storyDebug.look(...v), at)
+    await sleep(1200)
+    await shoot('gate-' + id)
+  }
+  await page.evaluate(() => window.storyDebug.look())
+  drives.push('Fort Point: ' + await frames())
+
+  // 6. N leaves Fort Point for the hotel's street: its parcels come first.
   await page.evaluate(() => { window.__frames = [] })
   await page.keyboard.press('KeyN')
   await page.waitForFunction(() => window.storyState.activeScene === 'sf_bush' && !window.storyState.changing, null, { timeout: 90000 }).catch(() => {})

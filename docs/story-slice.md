@@ -269,3 +269,9 @@ The headless story now checks the lamps after dark, sleeping across midnight and
 - The stop `fort-point` lies at the sea wall east of the fort, `[-157.5, 3.6, -139.0]` in the stretch `fort_point`, 45 m round as before. An old save in `sf` wakes on the nearest lane of the new road.
 - Pinned to Atum World `feat/golden-gate` as a candidate (`engine.py candidate`): `streets/suspension.gd`, `sea.tint()`.
 - Checked: `tests/story.gd`, STORY OK with 131 checks. The other checks and the story's page in a browser are still to run.
+
+## Fort Point, below the bridge · 28 December 2026
+
+- Scene `sf` is the real place now: a stretch of open country of its own (`data/story/sf_fort`, made by `sources/stretches/sf_gate`), which travels as one parcel of a scene. The model street is gone; both stops keep their ids.
+- `story_browser_check.mjs` stops there, looks at it from five spots (`gate-*.png`) and tells its frames. `storyState.beside` names the extras that are drawn.
+- Not yet run at this commit: the page in Chrome with the parcel. The shader list has to be recorded anew, since `strand.gdshader` is new.

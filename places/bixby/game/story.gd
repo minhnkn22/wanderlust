@@ -1467,6 +1467,7 @@ func _publish_web_state() -> void:
 		"itself": ride != null and ride.driver.driving_itself(),
 		"insides": (camera.cull_mask & Surroundings.INSIDE) != 0,
 		"drawn": shells.keys().filter(func(id): return shells[id].drawn()),
+		"beside": extra_shells.keys().filter(func(id): return extra_shells[id].drawn()),
 		"speed": absf(ride.driver.speed()) if ride else 0.0,
 		"doorOpen": d_open,
 		"cardIndex": journey.card_index,
