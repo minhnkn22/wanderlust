@@ -407,3 +407,10 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 - **Charge for lighting only when its inputs change.** Paint packing can change while the geometry
   used by the ray tracer stays identical. Check the input arrays, plan, tracing code, executable and
   saved result. Include the outside shell when testing whether the cabin still gets the same light.
+- **Record which part touched each measured contour.** A search strip for the VF 7 roof picked up
+  the neighbouring aerial. Keep the full score for comparison, then test the fin and roof separately.
+  Reject tangent planes when the interior pixel falls on the traced edge. A zero normal can make an
+  arbitrarily bad surface look exact.
+- **Check how often a reflection reverses.** Several independent adjustments to the VF 7 tail
+  matched the outline yet made the panel look dented beside the lamp. Fit one continuous section
+  and measure total change of reflected elevation on short, unbroken strips of the exported paint.

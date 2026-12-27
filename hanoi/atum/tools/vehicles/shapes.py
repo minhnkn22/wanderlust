@@ -276,3 +276,20 @@ def plate(poly, place, thick, r=0.002, steps=3, h=None):
             o3 = place(c[i : i + 1] + nn[i : i + 1] * 0.01, A([-r])) - place(c[i : i + 1], A([-r]))
             M.append((vv, nm, ff) if (nm[i * k + k - 1] * o3[0]).sum() > 0 else (vv, -nm, ff[:, ::-1]))
     return join(*M)
+
+
+def displace(mesh, axis, offset):
+    """Move a fitted section in metres. Apply the same function to all mating surfaces.
+
+    For p' = p + e_axis * offset(p), the normal follows the inverse transpose
+    of I + e_axis * grad(offset). Check the determinant at every input vertex.
+    """
+    v, n, *rest = mesh
+    step = .0001
+    p = v.copy()
+    p[:, axis] += offset(v)
+    g = np.column_stack([(offset(v+d) - offset(v-d)) / (2*step) for d in step*np.eye(3)])
+    scale = 1 + g[:, axis]
+    if not (np.isfinite(p).all() and np.isfinite(g).all() and (scale > 0).all()):
+        raise ValueError("Section folded or nonfinite")
+    return p, nrm(n - g * (n[:, axis] / scale)[:, None]), *rest

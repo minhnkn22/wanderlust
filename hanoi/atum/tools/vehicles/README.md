@@ -1,7 +1,9 @@
 # Cars
 
 Start with the [vehicle production workflow](PIPELINE.md) for the offline profile editor, proportion GLB,
-measured preview, verified lighting cache and release checks. See the [VF 7 benchmark](../../recipes/cars/vinfast_vf7/README.md) for timings and measured limits.
+shape check, measured preview, verified lighting cache and release checks.
+Use [inspect.html](inspect.html) offline to compare two measurement reports.
+Run `python3 -m tools.vehicles.inspection assets/cars/ID` to check the saved wheels without Blender. See the [VF 7 benchmark](../../recipes/cars/vinfast_vf7/README.md) for timings and measured limits.
 
 Two ways to a car folder that `addons/anka_world/vehicles/car.gd` opens:
 

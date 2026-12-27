@@ -1,5 +1,9 @@
 # Wanderlust · Project state
 
+## Hanoi VF 7 bodywork and vehicle inspection · 27 December 2026
+
+The Hanoi draft pins Atum World `3664852` for its VF 7. Its new [inspection workflow](hanoi/atum/tools/vehicles/PIPELINE.md) checks measurements before baking and again after mesh reduction. Author new recipes in Atum World. Keep the remaining fleet on its current assets pending review of the fixed Hanoi views.
+
 ## Hanoi VF 7 rear quarter and bonnet · 27 December 2026
 
 The Hanoi draft pins Atum World `d286247`. The VF 7 is the benchmark for the [vehicle workflow](hanoi/atum/tools/vehicles/PIPELINE.md). Review the in-game comparisons and target-device cost before extending the approach to the fleet. [Hanoi state](hanoi/STATE.md) records the current limits.

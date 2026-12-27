@@ -61,12 +61,18 @@ def build(recipe, work, mode):
     if not name or Path(name).name != name or name == "..":
         raise ValueError("Expected a single vehicle name")
     output = work / mode / name
+    receipt = output.parent / (name + ".json")
+    # Never leave a previous pass beside interrupted or rejected outputs.
+    if mode != "layout":
+        receipt.unlink(missing_ok=True)
     output.mkdir(parents=True, exist_ok=True)
     if mode == "layout":
         from .layout import blockout
         return blockout(spec, layout, output)
 
     plan = json.loads((recipe / "pipeline.json").read_text())
+    if (mode == "fit" or plan.get("quality")) and not plan.get("outline"):
+        raise ValueError("A shape check needs an outline script")
     scratch = work / ".build" / name
     scratch.mkdir(parents=True, exist_ok=True)
     measured = recipe / "measured"
@@ -79,7 +85,7 @@ def build(recipe, work, mode):
             raise ValueError("Expected a local measurement file name")
         shutil.copyfile(source, scratch / destination)
     common = [recipe / f for f in ("pipeline.json", "recipe.json", "layout.json")]
-    common += [p for p in TOOLS.glob("*.py") if p.name not in ("layout.py", "visibility.py")]
+    common += [p for p in TOOLS.glob("*.py") if p.name not in ("layout.py", "visibility.py", "inspection.py")]
     common += list((recipe / "measure").glob("*.py"))
     common += [p for p in measured.glob("*.json") if p.name != "paints.json"]
     py = sys.executable
@@ -97,8 +103,11 @@ def build(recipe, work, mode):
                PYTHONPATH=os.pathsep.join(map(str, [recipe / "measure", ROOT / "tools", ROOT, *sys.path])),
                ATUM_BAKE_CACHE="1", PYTHONDONTWRITEBYTECODE="1")
 
-    def command(*args, target=output):
-        subprocess.run([py, *args], cwd=scratch, env=dict(env, ASSET=str(target)), check=True)
+    env.pop("ATUM_CONTOURS", None)
+    env.pop("ATUM_QUALITY", None)
+
+    def command(*args, target=output, **settings):
+        subprocess.run([py, *args], cwd=scratch, env=dict(env, ASSET=str(target), **settings), check=True)
 
     def stage(tag, inputs, outputs, action, *, lights=False):
         before = time.perf_counter()
@@ -121,12 +130,45 @@ def build(recipe, work, mode):
         stage("surfaces", sources("surfaces") + [TOOLS / "visibility.py"], sheets, lambda: command(recipe / "skins.py"))
     body = [scratch / "body.pkl", scratch / "body.json"]
     stage("body", sources("body") + sheets, body, lambda: command(recipe / "body.py"))
+    raw = scratch / "outline.json"
+    packed = scratch / (mode + "-contours.json")
+    survey = []
     if plan.get("outline"):
-        def outline():
-            command(recipe / plan["outline"])
-            write_json(scratch / "outline.json", dict(passed=True))
+        survey = [recipe / plan["outline"]]
+        if plan.get("quality"):
+            survey += [recipe / plan["quality"], TOOLS / "inspection.py"]
 
-        stage("outline", [*body, *sources("body"), recipe / plan["outline"]], [scratch / "outline.json"], outline)
+        def outline(report, *mesh):
+            report.unlink(missing_ok=True)
+            if plan.get("quality"):
+                from .inspection import score
+                quality = recipe / plan["quality"]
+                command(survey[0], *mesh, ATUM_CONTOURS=str(report), ATUM_QUALITY=str(quality))
+                data = json.loads(report.read_text())
+                result = score(data.get("traces", {}), json.loads(quality.read_text()))
+                if result["failed"] or any(data.get(k) != v for k, v in result.items()):
+                    raise ValueError("Incomplete or failed outline inspection")
+            else:
+                command(survey[0], *mesh)
+                write_json(report, dict(passed=True))
+
+        stage("outline", body + sources("body") + survey, [raw], lambda: outline(raw))
+
+    def finish(files, meshes):
+        summary = dict(id=name, mode=mode, stages=steps, meshes=meshes,
+                       files={str(p.relative_to(output)): digest(p) for p in files},
+                       seconds=round(time.perf_counter() - start, 3))
+        if survey:
+            summary["raw"] = json.loads(raw.read_text())
+            if mode != "fit":
+                summary["packed"] = json.loads(packed.read_text())
+        write_json(receipt, summary)
+        print(f"Verified {receipt} in {summary['seconds']} s")
+        return summary
+
+    if mode == "fit":
+        return finish([], {})
+
     args = ["fast"] if mode == "preview" else []
     shell = scratch / mode / "outside"
     shell.mkdir(parents=True, exist_ok=True)
@@ -173,27 +215,25 @@ def build(recipe, work, mode):
     limits = {key: value for key, value in plan["limits"].items()
               if mode == "release" or key not in ("mid", "far")}
     proof = scratch / (mode + "-checks.json")
-    checks = [ROOT / plan["test"], TOOLS / "visibility.py"]
-    if plan.get("outline"):
-        checks.append(recipe / plan["outline"])
+    checks = [ROOT / plan["test"], TOOLS / "visibility.py"] + survey
 
     def verify():
-        if plan.get("outline"):
-            command(recipe / plan["outline"], ready[0])
+        if survey:
+            outline(packed, ready[0])
         command(ROOT / plan["test"], output)
         write_json(proof, audit(output, limits))
 
-    stage(mode + "-verify", ready + checks + sources("body"), [proof], verify)
-    summary = dict(id=name, mode=mode, stages=steps, meshes=json.loads(proof.read_text()),
-                   files={str(p.relative_to(output)): digest(p) for p in ready},
-                   seconds=round(time.perf_counter() - start, 3))
-    write_json(output.parent / (name + ".json"), summary)
-    print(f"Verified {output} in {summary['seconds']} s")
-    return summary
+    reports = [proof, packed] if survey else [proof]
+    stage(mode + "-verify", ready + checks + sources("body"), reports, verify)
+    return finish(ready, json.loads(proof.read_text()))
 
 
 def install(work, mode, report, target):
     """Copy only verified outputs, leaving local notes and credits alone."""
+    if mode not in ("preview", "release") or report["mode"] != mode:
+        raise ValueError("Only a verified preview or release can be installed")
+    if mode == "preview" and any((target / f"{level}.glb.bin").exists() for level in ("mid", "far")):
+        raise ValueError("Use a separate directory for a preview, away from release traffic meshes")
     source = work / mode / report["id"]
     if source == target:
         return
@@ -211,11 +251,11 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("recipe", type=Path)
     cli.add_argument("work", type=Path)
-    cli.add_argument("mode", choices=("layout", "preview", "release"))
+    cli.add_argument("mode", choices=("layout", "fit", "preview", "release"))
     cli.add_argument("--install", type=Path, help="Copy verified files into this asset folder")
     args = cli.parse_args()
-    if args.install and args.mode == "layout":
-        cli.error("A proportion study cannot be installed")
+    if args.install and args.mode in ("layout", "fit"):
+        cli.error("Layout and fit do not produce a driveable vehicle")
     work = args.work.resolve()
     report = build(args.recipe.resolve(), work, args.mode)
     if args.install:

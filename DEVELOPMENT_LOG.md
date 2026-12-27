@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## VF 7 measurement and export checks · 27 December 2026
+
+Pinned Atum World `3664852` on `feat/fleet-fidelity`. The VF 7 is the only changed vehicle since `ebf1197`. The body has 344,433 triangles with seams. The cabin has 185,038. Traffic models meet their budgets at 12,000 and 2,500 triangles. The combined mesh size grew by 0.14%. Rechecked the Hanoi pin, steering sweep and 54 instances of 27 shared vehicles. Two local stand-ins are outside the shared check. The model-specific construction and the reusable fit, measurement and wheel inspection tools went into Atum World.
+
 ## Hanoi VF 7 benchmark and production tools · 27 December 2026
 
 Pinned Atum World `d286247` on `feat/fleet-fidelity`. Compared with `056824a`, the VF 7 fits the rear lamp outline within 13 mm and the trim beside the rear screen within 7 mm. The four mesh files together grew 1.8%. The engine now checks reflections and can reuse verified intermediate meshes and light bakes. The editor and layout builder provide a starting point for other two-axle vehicles. Each detailed body and cabin still needs its own survey. Verified the engine pin, the exported mesh hashes and the steering clearance, with 24.6 mm at the closest tested position. The lock comparison showed no change to other vehicles. The rollout remains on hold for visual and performance review.

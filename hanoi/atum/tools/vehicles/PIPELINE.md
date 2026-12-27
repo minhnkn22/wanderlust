@@ -1,4 +1,4 @@
-# Building a vehicle
+# Vehicle production protocol
 
 Start by deciding where the player can see it. A silhouette at 40 m, a car parked at the kerb and
 the view from the driver's seat each need different evidence. Agree on two or three in-game review
@@ -14,6 +14,19 @@ views and the triangle and memory limits before detailing the asset.
 Use existing data first. The layout and preview stages use local Python. No paid asset, network call
 or hosted renderer is needed. A layout takes seconds including imports. The production model can take
 days of survey and authoring. Only bake after the unlit model passes.
+
+### Stop at the first failed check
+
+| Stage | What to keep | Move on when |
+| --- | --- | --- |
+| Layout | Source list, profile, tyre specification, layout GLB | Scale, hubs, wheel envelope and ride height agree with measurements |
+| Fit | Solved views, traces, full-size design mesh in the private cache, fit report | Measured contours pass the model's declared limits, the major lines read correctly and exclusions have reasons |
+| Preview | Unlit body, cabin if needed, report with design and packed samples | No blocked glazing or lights, unacceptable steps, shading kinks or intersections in tested areas |
+| Release | Lit game files, distance copies, report with hashes, triangles and timings | Exported surfaces still pass, budgets hold and moving parts work |
+| Place review | Matched views, motion check, device timings and known gaps | Owner accepts the benchmark before another model takes the same treatment |
+
+Use the smallest stage that answers the current question. Record human review separately. The runner
+checks geometry and file integrity. It cannot judge likeness, source permissions or frame rate.
 
 ## 1. Fix scale and provenance
 
@@ -84,6 +97,25 @@ sections. Its numbers are test data. They are not measurements of a commercial v
 The shared runner automates the sequence and verification. The scripts that define a specific body
 and cabin are still authored per model. A profile does not contain enough information to recover them.
 
+### Check the wheels first
+
+For existing game assets the following is a quick read-only test. It needs the sheet and the full
+body, without source photos, Blender, an installed game or a lighting cache.
+
+```sh
+python3 -m tools.vehicles.inspection assets/cars/model_y
+python3 -m tools.vehicles.inspection assets/cars/vinfast_vf7 --profile "$work/layout/vinfast_vf7/profile.json"
+```
+
+The first form works with staggered tyres. The second also checks a profile with matching front and
+rear running gear. The ID and nominal size must match. Compare each wheel's pivot and radius to
+1 mm and tread envelope width to 5 mm. Both forms check left/right symmetry, axle order, radius,
+ground contact and fore/aft tyre extents on referenced vertices. The 2 mm envelope tolerance allows
+for sampling and packing. The rubber width midpoint can lie up to 6 mm from the pivot to allow for
+the outside sidewall, with at most 1 mm difference between mirrored offsets. The test requires wheel-fl, wheel-fr, wheel-rl and wheel-rr with role wheel in
+vehicle space and a rubber finish. It cannot prove that a matching sheet and mesh match the real car.
+Check steering clearance in motion separately.
+
 ### Recipe interface
 
 Use the [VF 7 plan](../../recipes/cars/vinfast_vf7/pipeline.json) as the working example. List
@@ -102,7 +134,54 @@ as an input to exterior packing even on a recipe without a cabin.
 | Traffic | The shared reducer builds mid and far from the finished exterior and sheet. Set far_limit only with inspection |
 | Verify | The outline script accepts the packed body path. The recipe test accepts the asset directory. The shared audit checks geometry, finishes, lamp coverage and budgets |
 
+### Register a measurement plan
+
+Give each measured recipe a `quality` filename in its pipeline. See the [example plan](../../recipes/cars/vinfast_vf7/quality.json).
+Use stable view and trace names. Record an interior pixel to set the outward direction in each view.
+Set sample counts, overall median and 90th-percentile limits and peak limits for vulnerable edges.
+Lock those before evaluating a candidate. Keep camera solutions, units and sampling fixed when
+comparing versions. Start a new baseline when they change.
+
+The outline script selects relevant geometry in the vehicle frame, loads cameras and traces, and calls
+`inspection.inspect(points, cameras, outlines, plan)`. Cameras expose place and sight as in
+`photos.Camera`. The entries in `outlines[name]["tr"][view]` are ordered pixel pairs.
+Pass only vertices used by faces. Use the same selection on the design and packed meshes.
+The result carries signed millimetres at each sample, the peak index and XYZ of its supporting
+vertex, statistics and failed limits. Read the plan at `ATUM_QUALITY`. When the driver supplies `ATUM_CONTOURS`, write that result
+to the indicated JSON file. Reject local failures on a direct run too. An empty search strip fails.
+A trace named in `excluded` still needs measurements and a reason. Include holdouts in a separate
+report if available.
+
+This test finds the furthest point in front of the camera within 30 mm along the contour from
+each sample. A result can include a nearby feature such as a mirror or aerial. Keep the original
+trace, identify the supporting vertex and check the two features separately. Reflections need their
+own inspection. Use `visibility.reflected` over uninterrupted strips of paint, with the same pitch
+and view each time. Check for both isolated kinks and broader reversals of reflected lines. Never
+average across a seam or a deliberately sharp crease.
+
+Use `shapes.displace(mesh, axis, offset)` for a measured sectional correction. The offset maps
+an array of points to one distance per point. Apply it to every mating surface in the same order,
+including trim and any cabin lines derived from the affected area. It transforms normals and checks
+the local determinant at the vertices. Small gaps or intersections between samples still need inspection.
+
 ## 3. Spend compute only on approved geometry
+
+First run the shape check from the Atum root.
+
+```sh
+python3 -m tools.vehicles.build "$recipe" "$work" fit
+```
+
+This stops after the raw shell and outline check. No cabin, lighting or reduction runs. Open
+[inspect.html](inspect.html) locally and choose `WORK/fit/ID.json`. Select a trace and use the
+slider or arrow keys to locate a miss. The peak position is in metres. Save a copy of a report
+before rebuilding. Compare it with another report from the same survey using **Compare with…**.
+After packing, switch between **Design mesh** and **Packed mesh**. All data stays in the browser.
+The viewer checks the vehicle ID, trace names, sample counts and exclusions. The operator must
+confirm that the same photographs and calibrations were used. This viewer requires a measured
+report. Older scripts can still return a simple pass or fail to the driver.
+
+Proceed when the shape and proportions are accepted.
 
 ```sh
 python3 -m tools.vehicles.build "$recipe" "$work" preview
@@ -116,11 +195,11 @@ copies. Use BLENDER to select the executable. The sample count above reproduces 
 Each mode writes into `WORK/MODE/ID/`. Preview and release also write `WORK/MODE/ID.json` with file
 hashes, triangle counts, bytes and per-step timings. The default CLI leaves the game alone. After review,
 repeat release with `--install assets/cars/ID` to copy only the verified files. Keep credits and the README
-beside them. Do not install an unlit preview into a release directory.
+beside them. A preview can be copied to a separate destination. The driver refuses to put it beside release traffic meshes.
 
 Keep WORK between runs. Content hashes check inputs, settings and outputs before reuse. The lighting
 cache checks the actual geometry, plan, Blender executable, tracing script and output, including the
-exterior that occludes the cabin sky. A paint-only edit may repack the car while reusing identical light
+exterior that occludes the cabin sky. Changing only the quality plan reruns the outline and final checks. A paint-only edit may repack the car while reusing identical light
 inputs. A different sample count requires new lighting. Damaged or interrupted stages rebuild. Add newly
 read helpers and data to the plan and test invalidation when adding a stage. Use a fresh WORK after a
 compiler, shared library, GPU driver or system change. The cache does not fingerprint the whole OS.
