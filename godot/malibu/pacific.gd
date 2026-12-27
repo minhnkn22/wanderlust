@@ -8,6 +8,7 @@ const GRID := 352
 const Rig := preload("res://addons/anka_world/lighting/light_rig.gd")
 const Atmosphere := preload("res://addons/anka_world/lighting/atmosphere.gd")
 const Simple := preload("res://addons/anka_world/display/simple.gd")
+const Pictures := preload("res://addons/anka_world/pictures.gd")
 # What is specific to this coast. Everything else is the shared light rig.
 const LIGHT := {
 	# Clean Pacific air. A hazy inland day is nearer 0.3.
@@ -257,8 +258,11 @@ func _maps() -> bool:
 	sky.set_shader_parameter("skyline", skyline)
 	water.set_shader_parameter("skyline", skyline)
 	for key in ["skyDay", "skyGold", "skyMoon", "skyDusk", "storm", "ripples", "bottom"]:
+		var chunk := _chunk(file)
+		# The rewritten water reads the sky through the rig and no longer needs the four panoramas.
+		if native_water and key in ["skyDay", "skyGold", "skyMoon", "skyDusk"]: continue
 		var image := Image.new()
-		if image.load_webp_from_buffer(_chunk(file)) != OK:
+		if image.load_webp_from_buffer(chunk) != OK:
 			push_error("Invalid Pacific texture %s" % key)
 			return false
 		# TextureLoader flips WebP rows. DataTexture preserves survey row order.
@@ -270,8 +274,6 @@ func _maps() -> bool:
 			sky.set_shader_parameter(key, texture)
 		if key == "storm":
 			rig.set_overcast(texture, STORM_FRAME)
-		# The rewritten water reads the sky through the rig and no longer
-		# needs the four panoramas.
 		elif not native_water or key in ["ripples", "bottom"]:
 			water.set_shader_parameter(key, texture)
 	rig.set_clouds(_deck("low"), _deck("high"))
@@ -285,12 +287,11 @@ func _maps() -> bool:
 
 # Cloud decks made from CC0 sky photographs by Atum World's tools/cloud_deck.py.
 func _deck(which: String) -> Texture2D:
-	var image := Image.new()
-	if image.load_webp_from_buffer(FileAccess.get_file_as_bytes(data_path.get_base_dir() + "/sky-%s.webp.bin" % which)) != OK:
+	var tex := Pictures.load_texture(data_path.get_base_dir() + "/sky-%s.webp.bin" % which)
+	if tex == null:
 		push_warning("No %s cloud deck. The sky stays clear." % which)
 		return null
-	image.generate_mipmaps()
-	return ImageTexture.create_from_image(image)
+	return tex
 
 
 func _sky_shader() -> Shader:

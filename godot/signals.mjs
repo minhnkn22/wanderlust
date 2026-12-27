@@ -9,10 +9,13 @@ const OUT = { sea: -1, hill: 1 }
 // Where people wait and what a post with a button of its own has.
 const WAIT = 0.9, POST = 1.6
 
+// An open road has neither lights nor crossings, whatever stands there in truth. What was measured stays in the file.
+export const flows = !!lights.open
+
 export function fixtures(kerb) {
   const { first } = lights
-  const masts = lights.masts.map(({ side, at: [s, u], ...row }) => ({ ...row, side: OUT[side], s: first + s, u: OUT[side] * u }))
-  const crossings = lights.crossings.map(({ id, sea, hill, stops, warns }) => {
+  const masts = (flows ? [] : lights.masts).map(({ side, at: [s, u], ...row }) => ({ ...row, side: OUT[side], s: first + s, u: OUT[side] * u }))
+  const crossings = (flows ? [] : lights.crossings).map(({ id, sea, hill, stops, warns }) => {
     // Up the coast one drives on the hill's side.
     const ends = { sea: first + sea, hill: first + hill }
     for (const side of ['sea', 'hill']) {

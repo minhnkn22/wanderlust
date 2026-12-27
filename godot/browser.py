@@ -90,11 +90,31 @@ def data(build, game, page):
 
     with ThreadPoolExecutor(3) as many:
         sizes = list(many.map(one, sorted(p for p in here.rglob("*") if p.is_file())))
+    # Pre-compress standalone textures to S3TC (DXT1/DXT5) + zstd so the browser uploads them directly at 4x-8x less VRAM without CPU decoding or mipmap generation.
+    flip_names = [
+        "coast_sand_02.webp.bin", "coast_sand_02_n.webp.bin", "coast_sand_04_diff.webp.bin",
+        "coast_sand_04_nor_gl.webp.bin", "grass_path_3.webp.bin",
+        "kiara_interior.webp.bin", "lythwood_lounge.webp.bin", "illovo_beach_balcony.webp.bin",
+    ]
+    pack_args = []
+    for name in flip_names:
+        pack_args += ["--flip", name]
+    pack_args += ["--resize", "coast_sand_04_diff.webp.bin:1024:1024"]
+    # Clouds come out in shreds: a block of 16 points knows only 4 shades between two, and the edge of a cloud is nothing but shades.
+    for name in ("sky-low.webp.bin", "sky-high.webp.bin"):
+        pack_args += ["--skip", name]
+    # The guide's photographs are read by the panels, which need them as they are.
+    for photo in sorted((there / "guide").glob("*")):
+        pack_args += ["--skip", photo.name]
+    zstd_bin = shutil.which("zstd")
+    if zstd_bin:
+        pack_args += ["--zstd", zstd_bin]
+    print(run(os.environ["GODOT"], "--headless", "--script", HERE / "malibu/addons/anka_world/pictures_pack.gd", "--", *pack_args, there.resolve(), (page / "crowd").resolve()).strip().splitlines()[-1])
     # A browser would make them anew at each start.
     print(run(os.environ["GODOT"], "--headless", "--path", build, "--script", "res://addons/anka_world/dressing/lighter_files.gd", "--", *(there.resolve() / one for one in ("cars", "cabin.glb.bin", "forecourt")), (page / "crowd").resolve()).strip().splitlines()[-1])
     print(run(os.environ["GODOT"], "--headless", "--script", ENGINE / "tools/play/parcel.gd", "--", page / "crowd", f"res://data/{crowd}", parts / f"{crowd}.pck").strip().splitlines()[-1])
     shutil.rmtree(page / "crowd")
-    print(f"Sections: {pieces[0]} pieces to {pieces[1]}. With the game {sum(s for l, s in sizes if not l) / 1e6:.0f} MB, on the way {sum(s for l, s in sizes if l) / 1e6:.0f} MB, unpacked")
+    print(f"Sections: {pieces[0]} pieces to {pieces[1]}. With the game {sum(p.stat().st_size for p in there.rglob('*') if p.is_file()) / 1e6:.0f} MB, on the way {sum(p.stat().st_size for p in parts.rglob('*') if p.is_file()) / 1e6:.0f} MB, unpacked")
 
 
 def shaders(build, game, overlay=(), beside=None):
@@ -112,7 +132,8 @@ def shaders(build, game, overlay=(), beside=None):
         sys.exit("project.godot is not as expected")
     # A browser would play each sound by itself, past the game's filters and its mixing desk. The game mixes, as everywhere else.
     text += "\n[audio]\ngeneral/default_playback_type.web=0\ndriver/output_latency.web=130\n"
-    settings.write_text(text.replace("[rendering]\n", '[rendering]\nrenderer/rendering_method.web="gl_compatibility"\n', 1))
+    # Godot's default 64-slot reflection atlas allocates 128 cubemaps (256 MB) in GLES3 even when only one ReflectionProbe exists.
+    settings.write_text(text.replace("[rendering]\n", '[rendering]\nrenderer/rendering_method.web="gl_compatibility"\nreflections/reflection_atlas/reflection_count=2\n', 1))
     print(run(os.environ["GODOT"], "--headless", "--path", game, "--script", "res://addons/anka_world/display/simple_files.gd").strip().splitlines()[-1])
 
 
@@ -136,12 +157,64 @@ html/custom_html_shell="res://shell.html"
 """
 
 
+BOOT_DIRS = ("trees", "boulders", "walls", "drivers", "forecourt")
+BOOT_FILES = (
+    "pacific.bin", "footing.bin", "cabin.glb.bin", "cabin.lighter.bin",
+    "vehicle.glb.bin", "sky-low.webp.bin", "sky-high.webp.bin", "ground-survey.webp.bin",
+    "plates.png.bin", "lot.json", "yards.json", "kerb.json", "highway.json", "beaches.json",
+    "beach_0.bin", "beach_1.bin",
+)
+BOOT_PREFIXES = (
+    "people-f01", "people-f02", "people-f12", "people-m01", "people-m05", "people-pf",
+    "coast_sand", "grass_path", "aerial_rocks", "rocky_terrain", "kiara_interior",
+    "lythwood_lounge", "illovo_beach_balcony", "art_", "oak_", "linen_", "plaster_",
+    "japanese_cedar",
+)
+
+
+def _boot_paths(data_dir):
+    """Files read exclusively once during _ready(), packed into boot.pck so main.gd can unlink it from Emscripten MEMFS afterwards."""
+    out = []
+    for sub in BOOT_DIRS:
+        p = data_dir / sub
+        if p.is_dir():
+            out.extend(f for f in p.rglob("*") if f.is_file())
+    cars = data_dir / "cars"
+    if cars.is_dir():
+        for f in cars.rglob("*"):
+            if f.is_file() and f.name in ("body.glb.bin", "body.lighter.bin", "far.glb.bin", "far.lighter.bin"):
+                out.append(f)
+    for f in data_dir.iterdir():
+        if f.is_file() and (f.name in BOOT_FILES or f.name.startswith(BOOT_PREFIXES)):
+            out.append(f)
+    return sorted(set(out))
+
+
 def export(game, page, template):
     (game / "export_presets.cfg").write_text(PRESET.format(template=template.resolve()))
     shutil.copy(ENGINE / "tools/play/web/shell.html", game)
-    for old in page.glob("index.*"):
+    for old in list(page.glob("index.*")) + list(page.glob("boot.pck*")):
         old.unlink()
-    run(os.environ["GODOT"], "--headless", "--path", game, "--export-release", "Web", page / "index.html")
+    data_dir = game / "data"
+    boot_stage = game.parent / "_boot_stage"
+    shutil.rmtree(boot_stage, ignore_errors=True)
+    moved = []
+    try:
+        for src in _boot_paths(data_dir):
+            rel = src.relative_to(data_dir)
+            dst = boot_stage / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(src), str(dst))
+            moved.append((src, dst))
+        if moved:
+            print(run(os.environ["GODOT"], "--headless", "--script", ENGINE / "tools/play/parcel.gd", "--", boot_stage.resolve(), "res://data", (page / "boot.pck").resolve()).strip().splitlines()[-1])
+        run(os.environ["GODOT"], "--headless", "--path", game, "--export-release", "Web", page / "index.html")
+    finally:
+        for src, dst in moved:
+            if dst.exists():
+                src.parent.mkdir(parents=True, exist_ok=True)
+                shutil.move(str(dst), str(src))
+        shutil.rmtree(boot_stage, ignore_errors=True)
     # Emscripten draws into a picture of its own and copies it to the page each frame, asking the graphics card twice how it stands. Godot draws a whole window every time and needs none of it.
     script = page / "index.js"
     text = script.read_text()
@@ -149,6 +222,11 @@ def export(game, page, template):
         if text.count(wordy) != 1:
             sys.exit("index.js: this template copies its picture to the page in another way")
         text = text.replace(wordy, "}" if wordy.endswith("}") else "")
+    # Zero-copy handoff into Emscripten MEMFS: FS.writeFile copies index.pck into a 1.125x oversized Uint8Array, doubling peak memory.
+    old_copy = "FS.writeFile(path,new Uint8Array(buffer))"
+    if text.count(old_copy) != 1:
+        sys.exit("index.js: unexpected copy_to_fs implementation")
+    text = text.replace(old_copy, "try{FS.unlink(path)}catch(e){}FS.createDataFile(dir,path.slice(idx+1),new Uint8Array(buffer),true,true,true)")
     script.write_text(text)
     for script in ("ahead.js", "renderer.js", "courier.js", "steady.js"):
         shutil.copy(ENGINE / "tools/play/web" / script, page)

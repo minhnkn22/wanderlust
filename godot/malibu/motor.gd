@@ -13,11 +13,6 @@ static func parking_weight(speed: float) -> float:
 	return 1.0 - smoothstep(4.2, 7.5, absf(speed))
 
 
-# Hungry, thirsty or in need of a stop: one drives no faster than this, and the car by itself neither.
-const SPENT := 15.0
-
-
-static func spent(g) -> bool: return minf(g.food, minf(g.water, g.comfort)) <= 0
 
 
 static func manual(g, dt: float, pedal: float, key: float, hand: bool) -> Transform3D:
@@ -28,8 +23,7 @@ static func manual(g, dt: float, pedal: float, key: float, hand: bool) -> Transf
 		pedal = 0
 	var v := absf(g.speed)
 	var grip: float = 1.0 - 0.24 * g.rain
-	var limit: float = SPENT if spent(g) else car.top
-	var brake := 0.127 + 0.000162 * v * v + (8 if v > limit else 0)
+	var brake := 0.127 + 0.000162 * v * v + (8 if v > car.top else 0)
 	var drive := 0.0
 	if hand:
 		brake += 11.2 * grip
@@ -112,7 +106,6 @@ static func cruise(g, dt: float, traffic_cap: float) -> Transform3D:
 	var dest: Dictionary = g.route.destinations[g.destination]
 	var remain: float = (dest.s - g.station) * dir
 	var cap := minf(g.cruise_mph * g.route.mph, road.limit(g.station, dir, g.rain))
-	if spent(g): cap = minf(cap, SPENT)
 	cap = minf(cap, minf(traffic_cap, sqrt(4.25 * maxf(0, remain - 0.42))))
 	var yaw: float = g.car.rotation.y
 	var error := angle_difference(yaw, here.basis.get_euler().y + (PI if dir < 0 else 0))

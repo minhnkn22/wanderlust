@@ -5,6 +5,10 @@ var home: Home
 const Home = preload("home.gd")
 var data: Dictionary
 var points := PackedVector3Array()
+var _yaw := PackedFloat32Array()
+var _lim_pos := PackedFloat32Array()
+var _lim_neg := PackedFloat32Array()
+var _rail := PackedByteArray()
 var walls := {}
 var posts: Array[Vector4] = []
 # The posts within four metres of any point of a square of sixteen: more than a car reaches from its middle.
@@ -54,6 +58,10 @@ func _init(route: Dictionary):
 	if yards: yards.start = data.kerb - 0.6
 	for row in data.samples:
 		points.append(Vector3(row[0], 0, row[1]))
+		_yaw.append(float(row[2]))
+		_lim_pos.append(float(row[3]))
+		_lim_neg.append(float(row[4]))
+		_rail.append(1 if row[5] else 0)
 	for post in data.get("posts", []):
 		var center := pose(post.station,post.offset).origin
 		posts.append(Vector4(center.x,center.z,post.radius,post.top))
@@ -83,6 +91,8 @@ func _init(route: Dictionary):
 			if not walls.has(i):
 				walls[i] = []
 			walls[i].append([Transform3D(Basis(Vector3.UP, wall[1]), p), wall[2], wall[3]])
+	# All that is asked for is unpacked above. A page has little room and makes one road only; elsewhere the plan stays whole, for a second one.
+	if OS.has_feature("web"): for part in ["walls", "posts", "samples"]: data.erase(part)
 
 
 # None where a build has no such ground.
@@ -131,7 +141,7 @@ static func local_point(frame_at: Transform3D, pair: Array) -> Vector3:
 func frame(s: float) -> Transform3D:
 	var x := clampf(s - data.start, 0, points.size() - 1)
 	var i := mini(floori(x), points.size() - 2)
-	var yaw := lerp_angle(data.samples[i][2], data.samples[i + 1][2], x - i)
+	var yaw := lerp_angle(_yaw[i], _yaw[i + 1], x - i)
 	return Transform3D(Basis(Vector3.UP, yaw), points[i].lerp(points[i + 1], x - i))
 
 
@@ -167,7 +177,7 @@ func project(p: Vector3, hint := 0.0) -> float:
 
 func limit(s: float, direction: int, wet: float) -> float:
 	var i := clampi(roundi(s - data.start), 0, points.size() - 1)
-	return sqrt(data.samples[i][3 if direction > 0 else 4] * (1.0 - 0.31 * wet))
+	return sqrt((_lim_pos[i] if direction > 0 else _lim_neg[i]) * (1.0 - 0.31 * wet))
 
 
 # services.kiosk uses the same inflated rectangles for car and player.
@@ -274,7 +284,7 @@ func bare_sand(s: float, lateral: float) -> float:
 
 func rail_at(p: Vector3,hint: float) -> bool:
 	var s:=project(p,hint)
-	return absf((p*frame(s)).x+rail)<.14 and bool(data.samples[floori(s-data.start)][5]) and not on_deck(p)
+	return absf((p*frame(s)).x+rail)<.14 and bool(_rail[floori(s-data.start)]) and not on_deck(p)
 
 # Vertical fixtures are independent of the deck and bay opening rules.
 # A walker loaded inside a newly introduced fixture may step away.
@@ -307,7 +317,7 @@ func blocked(p: Vector3, r: float, hint := 0.0, over_rail := false, previous := 
 	var pier := absf(s - pier_s) < 24
 	if x < -rail - r and pier and local.x > -kerb - 3.0:
 		return false
-	if not over_rail and absf(x + rail) < r + 0.11 and data.samples[floori(s - data.start)][5]:
+	if not over_rail and absf(x + rail) < r + 0.11 and _rail[floori(s - data.start)]:
 		return true
 	if absf(x) > kerb - 0.5:
 		if forecourt and kiosk(p * shop, r):

@@ -6,7 +6,8 @@ func _ready():
 func run():
 	var args := OS.get_cmdline_user_args()
 	if args.has("--tour"):
-		await tour()
+		if args[args.find("--tour") + 1] == "evening": await evening()
+		else: await tour()
 		return
 	if not args.has("--views"):
 		# What the game waits for, every other second.
@@ -95,6 +96,39 @@ func tour():
 				if view == 1: g.yaw = lerpf(-1.4, 1.4, i / 39.0)
 		print("TOUR at %.0f m, %d MB" % [g.station, OS.get_static_memory_usage() / 1000000])
 	print("TOUR OK")
+
+
+# A morning's drive and then all that such a drive has not shown, as somebody meets it who plays on: a page that has let go of what it did not need stands still here.
+func evening():
+	var scene = get_tree().current_scene
+	while scene.opening > 0.0: await get_tree().process_frame
+	var g = scene.game
+	g.assist = true
+	await held("morning", 45.0)
+	for row in [["dusk", 18.6, 0.0], ["night", 22.0, 0.0], ["rain by night", 22.0, 1.0], ["rain by day", 13.0, 1.0]]:
+		g.hour = row[1]
+		g.rain = row[2]
+		await held(row[0], 5.0)
+	g.view = 1
+	await held("from behind", 4.0)
+	g.preset(2)
+	if not await arrived(g): return
+	await held("on foot at the cafe", 5.0)
+	print("TOUR OK")
+
+
+func held(what: String, seconds: float):
+	var since := Time.get_ticks_msec()
+	var before := since
+	var longest := 0
+	var late := 0
+	while before - since < seconds * 1000.0:
+		await get_tree().process_frame
+		var now := Time.get_ticks_msec()
+		longest = maxi(longest, now - before)
+		if now - before > 100: late += now - before
+		before = now
+	print("STOOD %s: longest %d ms, %d ms in frames over 100" % [what, longest, late])
 
 
 # A place that has not come yet has shown nothing. Without it there is no TOUR OK, and so no list.
