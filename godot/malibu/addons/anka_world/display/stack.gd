@@ -67,20 +67,37 @@ static func layered(pictures: Array, most: int) -> Texture2DArray:
 	var images: Array[Image] = []
 	var side := Vector2i.ZERO
 	var kind := Image.FORMAT_RGB8
+	var all_compressed := true
+	var shared_fmt := -1
+	var shared_size := Vector2i.ZERO
 	for picture in pictures:
 		if picture == null: return null
 		var image := Simple.image_of(picture)
 		if image == null: return null
-		image = image.duplicate()
-		if image.is_compressed(): image.decompress()
-		if image.detect_alpha() != Image.ALPHA_NONE: kind = Image.FORMAT_RGBA8
-		side = side.max(image.get_size())
+		if image.is_compressed() and image.has_mipmaps() and image.get_width() <= most and image.get_height() <= most:
+			if shared_fmt == -1:
+				shared_fmt = image.get_format()
+				shared_size = image.get_size()
+			elif image.get_format() != shared_fmt or image.get_size() != shared_size:
+				all_compressed = false
+		else:
+			all_compressed = false
 		images.append(image)
-	side = side.min(Vector2i(most, most))
+	if all_compressed and not images.is_empty():
+		var direct := Texture2DArray.new()
+		return direct if direct.create_from_images(images) == OK else null
+	var prepared: Array[Image] = []
 	for image in images:
+		var copy := image.duplicate()
+		if copy.is_compressed(): copy.decompress()
+		if copy.detect_alpha() != Image.ALPHA_NONE: kind = Image.FORMAT_RGBA8
+		side = side.max(copy.get_size())
+		prepared.append(copy)
+	side = side.min(Vector2i(most, most))
+	for image in prepared:
 		image.clear_mipmaps()
 		image.convert(kind)
 		if image.get_size() != side: image.resize(side.x, side.y, Image.INTERPOLATE_LANCZOS)
 		image.generate_mipmaps()
 	var out := Texture2DArray.new()
-	return out if out.create_from_images(images) == OK else null
+	return out if out.create_from_images(prepared) == OK else null

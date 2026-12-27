@@ -94,7 +94,7 @@ var rejoining := false
 var thrust := 0.0
 var yaw_rate := 0.0
 # What the road's own paint says.
-var cruise_mph := 45.0
+var cruise_mph := 70.0
 var destination := "pier"
 # How long the list of places is still to be seen, in seconds: from the start of a new trip until something is done, and for a while after T.
 var choosing := 0.0
@@ -1588,7 +1588,7 @@ func snapshot() -> Dictionary:
 		"density": flow.density,
 		"serving": serving,
 		"kerb": road.kerb,
-		"lights": true
+		"open": true
 	}
 	for field in FIELDS:
 		state[field] = get(field)
@@ -1702,8 +1702,8 @@ func go_on(state: Dictionary) -> bool:
 	trail = 0
 	for field in FIELDS:
 		set(field, state[field])
-	# Until December 2026 the car drove 85 by itself, twice what is allowed there, and nobody had asked it to.
-	if not state.has("lights") and cruise_mph == 85.0: cruise_mph = 45.0
+	# While the highway had lights the car drove 45 by itself.
+	if not state.has("open") and cruise_mph == 45.0: cruise_mph = 70.0
 	if seated:
 		# Benches have been measured and moved since. Keep the player on one.
 		var seat := road.seat_at(stand_at)
@@ -1757,7 +1757,7 @@ func go_on(state: Dictionary) -> bool:
 	character = "pm" if state.get("character") == "pm" else "pf"
 	flow.actors = state.actors
 	# Until then the others drove 40 to 63.
-	if not state.has("lights"): for i in flow.actors.size(): flow.actors[i].target = Flow.wanted(i)
+	if not state.has("open"): for i in flow.actors.size(): flow.actors[i].target = Flow.wanted(i)
 	flow.driver = state.get("driver", {})
 	flow.density = state.density
 	flow.place(self)

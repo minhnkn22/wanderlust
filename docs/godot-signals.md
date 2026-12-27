@@ -1,5 +1,12 @@
 # Lights, lamps and people who cross
 
+> **Since 27 December 2026 the highway has no lights and no crossings.** The owner saw five red lights in three kilometres and wants the drive to flow. The lights are real: they were measured from a
+> photograph, because Pacific Coast Highway is a town street in Malibu. North of there the road has none for long stretches. `open` in `godot/regions/malibu_highway/lights.json` takes out masts,
+> stripes, stop lines, the words before them and the people who cross. The 92 lamps stay. Without that line all below is back, and its test is `godot/tests/lights.gd` at commit 8a04a39f.
+>
+> Traffic goes 52 to 64 mph now and the car drives 70 by itself (- and =, up to 155). By hand it does what the real one does, 155 mph. It used to hold itself at 34 mph when food, water or comfort had
+> run out. That is gone. City streets keep their lights, by Atum World's `streets/signals.gd`, pinned at #92.
+
 Pacific Coast Highway in Malibu has traffic lights over it, street lamps along
 it and people who press a button to get across. The native game had three
 painted crossings that nobody used, toy lamps from the browser game and a

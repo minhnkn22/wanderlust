@@ -5,6 +5,7 @@
 //   SWAP=Tab  presses that key every five seconds, so that the lines about frames tell in turn what the game does with it and without it: one run, one load of the machine
 //   PROGRAMS=FILE  adds the shaders of this run to the list that the page makes ahead (ahead.js)
 //   TOUR=1  through the whole place by day, dusk, night and rain, in the car and on foot; with PROGRAMS it makes the list complete
+//   TOUR=evening  three quarters of a minute of driving in the morning, then dusk, night, rain and on foot, and how long the game stood still at each
 //   KEEP=1  goes on where the last run was saved, instead of at the beginning
 //   CDP=http://127.0.0.1:9333  a Chrome that already runs, perhaps on another computer, which serves the page to itself on port 8765
 //   CDP=ws://127.0.0.1:9333/  the same with Safari's engine: `npx playwright-core run-server --port 9333` on that computer
@@ -126,6 +127,7 @@ if (VIEWS || TOUR) await page.route('http://127.0.0.1:8765/', async (route) => {
   const answer = await route.fetch()
   await route.fulfill({ response: answer, body: (await answer.text()).replace('"args":[]', `"args":${JSON.stringify(TOUR ? ['--', '--tour', TOUR] : ['--', '--capture-trial', '--views', VIEWS, ...(HOUR ? ['--hour', HOUR] : [])])}`) })
 })
+if (process.env.PROGRAMS) await page.addInitScript(() => { window.atumAheadRecord = true })
 if (process.env.INJECT) await page.addInitScript({ path: process.env.INJECT })
 await page.goto(process.env.URL_ ?? 'http://127.0.0.1:8765/', { waitUntil: 'commit' })
 let trace = null
@@ -198,7 +200,7 @@ if (process.env.TAPE) {
   writeFileSync(process.env.TAPE, Buffer.concat([head, sound]))
   console.log('tape', (sound.length / 2 / rate).toFixed(1), 's from', (began / 1000).toFixed(2), 's of the page')
 }
-console.log('shaders', JSON.stringify(await ask(() => { const { all, done, taken, waited, hurried, missed } = atumAhead; return { ahead: all, done, taken, waited, hurried, missed } })))
+console.log('shaders', JSON.stringify(await ask(() => { const { all, done, taken, waited, hurried, missed, again } = atumAhead; return { ahead: all, done, taken, waited, hurried, missed, again } })))
 console.log('renderer', JSON.stringify(await ask(() => window.atumRenderer)))
 // What the game must have done, and must not have said.
 const wrong = [...lost]

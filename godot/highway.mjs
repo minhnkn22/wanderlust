@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import assert from 'node:assert/strict'
 import { ShapeUtils, Vector2 } from 'three'
 import { along } from '../src/drivePath.js'
-import { fixtures, toys } from './signals.mjs'
+import { fixtures, flows, toys } from './signals.mjs'
 import { GUTTER, STEP, forbidden, kerbed, lay } from './kerbs.mjs'
 
 export const plan = JSON.parse(readFileSync(new URL('./regions/malibu_highway/road.json', import.meta.url)))
@@ -462,12 +462,17 @@ export function paint(from, to) {
     const most = plan.kerb - GUTTER, edge = Math.abs(u) > most && kerbed(first + s, u) ? Math.sign(u) * most : u
     return [s + ((t - s) * (edge - u)) / (v - u), edge]
   }
-  for (const row of markings.bars) bar(kept(row.from, row.to), kept(row.to, row.from), row.wide)
+  // Stop lines, stripes and the words before them are there for the lights.
+  const stops = new Set(['WAIT', 'HERE', 'SIGNAL', 'AHEAD', 'PED', 'XING'])
+  const { bars, teeth, ladders, words } = flows
+    ? { bars: markings.bars.filter(({ wide }) => wide !== 0.4), teeth: [], ladders: [], words: markings.words.filter(({ text }) => !stops.has(text)) }
+    : markings
+  for (const row of bars) bar(kept(row.from, row.to), kept(row.to, row.from), row.wide)
   // 0.6 m broad, 0.9 m long, 0.3 m apart, and the point towards whoever has to stop.
-  for (const { at: s, out: [a, b], way } of markings.teeth)
+  for (const { at: s, out: [a, b], way } of teeth)
     for (let u = a + 0.3; u + 0.6 <= b + 1e-6; u += 0.9)
       if (first + s >= from && first + s < to) triangle([[first + s + way * 0.45, u], [first + s + way * 0.45, u + 0.6], [first + s - way * 0.45, u + 0.3]], WHITE, first + s)
-  for (const { from: near, to: far, wide, rung, every: gap } of markings.ladders) {
+  for (const { from: near, to: far, wide, rung, every: gap } of ladders) {
     const [a, b] = [kept(near, far), kept(far, near)]
     for (const side of [-1, 1]) bar([a[0] + (side * wide) / 2, a[1]], [b[0] + (side * wide) / 2, b[1]], 0.3)
     for (let u = near[1] + gap / 2; u < b[1]; u += gap) {
@@ -483,7 +488,7 @@ export function paint(from, to) {
     const set = ([x, y]) => [first + s + way * (y - 1.2), u + way * (turn === 'left' ? x : -x)]
     for (const face of faces) triangle(face.map((i) => set(ARROW[i])), WHITE, first + s)
   }
-  for (const { text, at: s, lanes, way } of markings.words) {
+  for (const { text, at: s, lanes, way } of words) {
     if (first + s < from || first + s >= to) continue
     const { wide, long: tall, pitch, thin, thick, letters } = LETTERS
     for (const lane of lanes)

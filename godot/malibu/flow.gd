@@ -35,9 +35,9 @@ func reset(g):
 	place(g)
 
 
-# How fast the driver of that car likes to go: 43 to 55 miles an hour where 45 are allowed.
+# How fast the driver of that car likes to go: 52 to 64 miles an hour, on a road without lights.
 static func wanted(slot: int) -> float:
-	return 19.2 + ((slot * 7) % 11) * 0.54
+	return 23.2 + ((slot * 7) % 11) * 0.54
 
 
 static func pose(g, a: Dictionary) -> Transform3D:
