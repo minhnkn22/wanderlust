@@ -260,3 +260,4 @@ The headless story now checks the lamps after dark, sleeping across midnight and
 - The curtain of a journey lifts when every place that is mounted says it is whole (`around`) and four pictures in a row took less than 50 ms, after six seconds at the latest (`_settled` in `story.gd`). A place that brings its neighbours or its street some pictures later only has to keep a variable `around`.
 - `N` counts the miles and the pay of the road it leaves out, and the stops on it: `trip.skip_leaves` in `journey.json` names what is left at least on arrival. What was better stays, and the stops cost nothing.
 - `story_browser_check.mjs` reports the longest picture behind the curtain apart from those after it.
+- Pinned to Atum World main after #98, whose architecture test now knows the shaders for painted walls and sash windows.
