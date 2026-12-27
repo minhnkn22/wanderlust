@@ -96,6 +96,10 @@ browser cannot afford shadow maps here. The one car that moves throws a shadow t
 | Tiles, stone top, basket, both pictures | drawn here |
 | Leaves of the plants: ambientCG LeafSet013, 022, 024 | CC0 1.0 |
 
+## What it costs
+
+See [STATE.md](../../../STATE.md): about 23 MB to download, 100 to 298 draws, 155 MB of pictures and 4 to 7 ms a frame in Chrome on an M2, measured on 27 December 2026 with a real export of the place and the car.
+
 ## What still does not look like a photograph
 
 Trees over 70 m off are flat pictures, and crowns near by have fewer leaves than real ones. Windows of the other houses mirror a drawn sky, not the street. Walls and roofs of the neighbours are clean and have no

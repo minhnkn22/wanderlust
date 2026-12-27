@@ -45,7 +45,8 @@
   `tools/story_web.py`; and in the browser's copy the engine's main with `display/simple_files.gd`, or sky, car and leaves are too dark and blue there.
 - **What Dewey Street costs**, on an M2 Mac mini at 1280 by 720, 27 December 2026. In the browser's renderer, run on the desktop: 100 to 298 draws, 0.46 to 1.51 million triangles, 163 MB of pictures and 35 MB of meshes with the Model Y and its cabin, 3.3 to 6.6 ms a frame, 8.1 at the wheel.
   In Forward+: the same draws, 219 to 242 MB of pictures, 28 to 48 MB of meshes, 8.3 to 9.5 ms at a screen of 120 pictures a second. Download with Brotli, without the engine and the Model Y: room 11.8, street 7.3, plants 3.2, parked cars 0.7, together 23.0 MB.
-  **Not yet measured:** a real export in a browser, and the MacBook Air.
+  A real export of the place with the car, without threads, in Chrome 1280 by 720 on that machine: 3.7 to 7.1 ms a frame; at the density of a Retina screen, 2250 by 1266, 6.8 to 9.2 ms and 14.2 at the wheel (a full MacBook Air has half as many points again), 237 MB of pictures, no error of a shader. The first look at the room waits 1.6 s and the first at the wheel as long, while shaders are made: show both behind the curtain.
+  **Not yet measured:** the MacBook Air itself, Safari, and the place inside the whole story.
 
 ## Next
 
