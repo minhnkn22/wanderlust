@@ -1,0 +1,162 @@
+{
+ "plants": {
+  "ficus": {
+   "about": "Ficus microcarpa 'Nitida', the round crown opposite: city tree inventory, crown from the laser",
+   "form": "tree",
+   "height": 7.6,
+   "reach": 6.0,
+   "clear": 1.0,
+   "bole": 0.34,
+   "twig": 0.85,
+   "thin": 6,
+   "boughs": 15,
+   "seeds": [
+    1
+   ],
+   "leaf": {
+    "scan": "LeafSet022",
+    "tone": [
+     0.235,
+     0.3,
+     0.15
+    ]
+   },
+   "twigs_like": {
+    "leaves": 80,
+    "leaf": 0.1,
+    "width": 0.8,
+    "forks": 9,
+    "wood": [
+     0.42,
+     0.39,
+     0.34
+    ]
+   },
+   "bark": "bark",
+   "bark_tone": [
+    0.5,
+    0.47,
+    0.42
+   ]
+  },
+  "gum": {
+   "about": "Eucalyptus lehmannii and Melaleuca nesophila on the slope: low, wide, many stems",
+   "form": "tree",
+   "height": 5.0,
+   "reach": 3.3,
+   "clear": 0.5,
+   "bole": 0.13,
+   "twig": 0.75,
+   "thin": 6,
+   "boughs": 11,
+   "seeds": [
+    1,
+    2
+   ],
+   "leaf": {
+    "scan": "LeafSet013",
+    "tone": [
+     0.3,
+     0.345,
+     0.215
+    ]
+   },
+   "twigs_like": {
+    "leaves": 70,
+    "leaf": 0.16,
+    "forks": 8,
+    "wood": [
+     0.38,
+     0.31,
+     0.25
+    ]
+   },
+   "bark": "bark",
+   "bark_tone": [
+    0.44,
+    0.37,
+    0.31
+   ]
+  },
+  "scrub": {
+   "about": "Dry coastal scrub of the slope",
+   "form": "bush",
+   "height": 1.5,
+   "reach": 1.25,
+   "bole": 0.03,
+   "twig": 0.44,
+   "twigs": 240,
+   "thin": 6,
+   "loose": 0.1,
+   "bristle": 0.8,
+   "seeds": [
+    1,
+    2
+   ],
+   "leaf": {
+    "scan": "LeafSet024",
+    "tone": [
+     0.37,
+     0.385,
+     0.255
+    ]
+   },
+   "twigs_like": {
+    "leaves": 80,
+    "leaf": 0.085,
+    "forks": 9,
+    "wood": [
+     0.4,
+     0.33,
+     0.25
+    ]
+   },
+   "bark": "bark",
+   "bark_tone": [
+    0.42,
+    0.36,
+    0.29
+   ]
+  },
+  "garden": {
+   "about": "Clipped and half clipped shrubs before the houses, kind unknown",
+   "form": "bush",
+   "height": 2.2,
+   "reach": 1.5,
+   "bole": 0.04,
+   "twig": 0.4,
+   "twigs": 330,
+   "thin": 6,
+   "loose": 0.04,
+   "bristle": 0.3,
+   "seeds": [
+    1,
+    2
+   ],
+   "leaf": {
+    "scan": "LeafSet022",
+    "tone": [
+     0.25,
+     0.325,
+     0.165
+    ]
+   },
+   "twigs_like": {
+    "leaves": 60,
+    "leaf": 0.1,
+    "forks": 8,
+    "wood": [
+     0.36,
+     0.3,
+     0.24
+    ]
+   },
+   "bark": "bark",
+   "bark_tone": [
+    0.4,
+    0.35,
+    0.29
+   ]
+  }
+ }
+}

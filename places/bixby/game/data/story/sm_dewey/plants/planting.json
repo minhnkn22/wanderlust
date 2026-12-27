@@ -1,0 +1,139 @@
+{
+ "version": 1,
+ "far": {
+  "cell": 256,
+  "across": 2,
+  "down": 4
+ },
+ "plants": {
+  "ficus": {
+   "variants": [
+    {
+     "mesh": "ficus_0.glb.bin",
+     "far": 0,
+     "side": 12.48,
+     "height": 7.6,
+     "reach": 6.0,
+     "triangles": [
+      7320,
+      594
+     ]
+    }
+   ],
+   "leaf": "ficus.leaf.bin",
+   "bark": "bark",
+   "bark_tone": [
+    0.5,
+    0.47,
+    0.42
+   ],
+   "form": "tree",
+   "twig": 0.85
+  },
+  "gum": {
+   "variants": [
+    {
+     "mesh": "gum_0.glb.bin",
+     "far": 1,
+     "side": 6.864,
+     "height": 5.0,
+     "reach": 3.3,
+     "triangles": [
+      4900,
+      408
+     ]
+    },
+    {
+     "mesh": "gum_1.glb.bin",
+     "far": 2,
+     "side": 6.864,
+     "height": 5.0,
+     "reach": 3.3,
+     "triangles": [
+      4860,
+      406
+     ]
+    }
+   ],
+   "leaf": "gum.leaf.bin",
+   "bark": "bark",
+   "bark_tone": [
+    0.44,
+    0.37,
+    0.31
+   ],
+   "form": "tree",
+   "twig": 0.75
+  },
+  "scrub": {
+   "variants": [
+    {
+     "mesh": "scrub_0.glb.bin",
+     "far": 3,
+     "side": 2.6,
+     "height": 1.5,
+     "reach": 1.25,
+     "triangles": [
+      960,
+      80
+     ]
+    },
+    {
+     "mesh": "scrub_1.glb.bin",
+     "far": 4,
+     "side": 2.6,
+     "height": 1.5,
+     "reach": 1.25,
+     "triangles": [
+      960,
+      80
+     ]
+    }
+   ],
+   "leaf": "scrub.leaf.bin",
+   "bark": "bark",
+   "bark_tone": [
+    0.42,
+    0.36,
+    0.29
+   ],
+   "form": "bush",
+   "twig": 0.44
+  },
+  "garden": {
+   "variants": [
+    {
+     "mesh": "garden_0.glb.bin",
+     "far": 5,
+     "side": 3.12,
+     "height": 2.2,
+     "reach": 1.5,
+     "triangles": [
+      1320,
+      110
+     ]
+    },
+    {
+     "mesh": "garden_1.glb.bin",
+     "far": 6,
+     "side": 3.12,
+     "height": 2.2,
+     "reach": 1.5,
+     "triangles": [
+      1320,
+      110
+     ]
+    }
+   ],
+   "leaf": "garden.leaf.bin",
+   "bark": "bark",
+   "bark_tone": [
+    0.4,
+    0.35,
+    0.29
+   ],
+   "form": "bush",
+   "twig": 0.4
+  }
+ }
+}

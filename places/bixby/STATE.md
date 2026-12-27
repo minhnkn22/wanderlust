@@ -37,6 +37,11 @@
 - **Play it in a browser:** https://nms-mac-mini.tail349cbf.ts.net:8449/ on the tailnet, from a copy in `~/Wanderlust-native/play-bixby` on the Mac mini. `update.sh` there takes this folder's newest state.
 - **Engine:** Atum World `main` since its pull request 76. `atum.lock.json` names the commit.
 
+## The story's first place
+
+- **The room on Dewey Street** stands furnished in its own light, 27 December 2026: `game/story/places/sm_dewey.tscn`, for `story/shell.gd` in place of the block shell. [What is measured, inferred and invented](sources/venues/sm_dewey/README.md). `tests/story.gd` walks through it (77 checks, with `shell` in
+  `game/data/venues/sm_dewey.json` pointed there, which is still to do). `tests/dewey_views.gd` takes its fixed views: 42 to 73 draws, 122,000 triangles, 1.6 to 1.9 ms a frame in the Compatibility renderer and 8.4 in Forward+ on an M2 at 1280 by 720. The street outside is next.
+
 ## Next
 
 1. The road goes on: past Plaskett and some 85 more to Malibu, where the older native build of Wanderlust waits. Each takes a few minutes of machine time and a look.
