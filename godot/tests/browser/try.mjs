@@ -1,5 +1,6 @@
 // node godot/tests/browser/try.mjs PAGE OUT [seconds]: opens the browser build in Chrome, tells what it says and how fast it draws, and takes a picture.
 //   VIEWS="s,off,up,s,off,up;..." [HOUR=17]  pictures from those places instead, for a build with --beside views.gd
+//   It ends with PASS, or with FAILED and a code of 1: a crash, an error, a curtain that stays shut, a tour that is not finished, a window not filled.
 //   KEYS="g"  keys pressed once the game can be seen, with SHOTS=5 a picture every so many seconds
 //   PROGRAMS=FILE  adds the shaders of this run to the list that the page makes ahead (ahead.js)
 //   TOUR=1  through the whole place by day, dusk, night and rain, in the car and on foot; with PROGRAMS it makes the list complete
@@ -31,13 +32,16 @@ if (LINE) {
 }
 const said = new Map(), t0 = Date.now(), at = () => ((Date.now() - t0) / 1000).toFixed(0) + ' s'
 let shot = Promise.resolve(), done = false, bytes = 0
+// A page that has stopped answers nothing, and must not hold the test as well.
+const soon = (promise, ms = 15000) => Promise.race([promise, new Promise((k) => setTimeout(k, ms, null))]).catch(() => null)
+const ask = (what, ms) => soon(page.evaluate(what), ms)
 page.on('console', (m) => {
   const k = m.text().slice(0, 300)
   said.set(k, (said.get(k) ?? 0) + 1)
   const view = k.match(/^VIEW (\S+)/)
   if (view) shot = page.screenshot({ path: join(out, view[1] + '.png') }).catch((e) => console.log(String(e).slice(0, 200)))
   if (/^(VIEWS|TOUR) OK/.test(k)) done = true
-  if (!open && k.startsWith('STATE curtain 0.00')) { open = Date.now(); page.evaluate(() => atumAhead.seen()) }
+  if (!open && k.startsWith('STATE curtain 0.00')) { open = Date.now(); ask(() => atumAhead.seen()) }
 })
 page.on('pageerror', (e) => said.set('PAGE ERROR ' + String(e).slice(0, 400), 1))
 page.on('crash', () => { said.set('CRASHED', 1); done = true })
@@ -84,7 +88,7 @@ if (process.env.PROFILE) {
   await trace.send('Profiler.enable'); await trace.send('Profiler.setSamplingInterval', { interval: 2000 }); await trace.send('Profiler.start')
 }
 let begun = 0, open = 0, pictures = 1, pressed = false
-while (!done && Date.now() - t0 < (process.env.LIMIT ?? 170) * 1e3 && !(open && !VIEWS && Date.now() - open > secs * 1e3)) {
+while (!done && Date.now() - t0 < (process.env.LIMIT ?? 170) * 1e3 && !(open && !VIEWS && !TOUR && Date.now() - open > secs * 1e3)) {
   await new Promise((k) => setTimeout(k, begun ? 5000 : 1000))
   const x = await Promise.race([page.evaluate(() => { const f = frames_.splice(0).sort((a, b) => a - b); return { n: f.length, mid: f[f.length >> 1], p95: f[Math.floor(f.length * 0.95)], max: f.at(-1), heap: Math.round((performance.memory?.totalJSHeapSize ?? 0) / 1e6), away: !document.getElementById('wait') } }), new Promise((k) => setTimeout(k, 20000, {}))]).catch((e) => ({ why: String(e).slice(0, 100) }))
   // The build for players has no helper that says when the curtain is up.
@@ -114,21 +118,34 @@ if (trace) {
   })
   for (const [what, map] of [['own', own], ['with all it calls', all]]) console.log(what, [...map].sort((a, b) => b[1] - a[1]).slice(0, 45).map(([k, v]) => `${v.toFixed(0)} ${k}`).join('\n   '))
 }
-if (!VIEWS) await page.screenshot({ path: join(out, 'end.png') }).catch((e) => console.log('no picture', String(e).slice(0, 100)))
+if (!VIEWS) await page.screenshot({ path: join(out, 'end.png'), timeout: 15000 }).catch((e) => console.log('no picture', String(e).slice(0, 100)))
 for (const [k, n] of [...said].slice(0, 40)) console.log(n, k)
-console.log('long frames [begun at s, ms, shaders so far]', JSON.stringify(await page.evaluate(() => window.long_).catch(() => null)))
-if (process.env.GL) console.log('spent in WebGL [calls, ms, longest]', JSON.stringify(await page.evaluate(() => Object.entries(gl_).filter(([, r]) => r[1] > 60).sort((a, b) => b[1][1] - a[1][1])).catch(() => null)))
-if (process.env.PROGRAMS) writeFileSync(process.env.PROGRAMS, await page.evaluate(() => atumAhead.list()))
+console.log('long frames [begun at s, ms, shaders so far]', JSON.stringify(await ask(() => window.long_)))
+if (process.env.GL) console.log('spent in WebGL [calls, ms, longest]', JSON.stringify(await ask(() => Object.entries(gl_).filter(([, r]) => r[1] > 60).sort((a, b) => b[1][1] - a[1][1]))))
 // A game that thinks its window is smaller than the page's leaves black strips.
+let sizes = ''
 const fills = [...said.keys()].filter((k) => k.startsWith('FILLS')).at(-1)
 if (fills) {
-  const canvas = await page.evaluate(() => { const c = document.getElementById('canvas'); return `FILLS ${c.width} x ${c.height}` }).catch(() => null)
-  console.log(fills === canvas ? 'the game fills the window' : `WRONG SIZE: the game has ${fills}, the page ${canvas}`)
+  const canvas = await ask(() => { const c = document.getElementById('canvas'); return `FILLS ${c.width} x ${c.height}` })
+  if (fills !== canvas) sizes = `the game has ${fills}, the page ${canvas}`
 }
-console.log('sound', JSON.stringify(await page.evaluate(() => { const { state, loud, gaps } = heard_; const own = loud.filter((v) => v > 0); return { state, looks: loud.length, withSound: own.length, middle: own.sort((a, b) => a - b)[own.length >> 1], gaps } }).catch(() => null)))
-console.log('shaders', JSON.stringify(await page.evaluate(() => { const { all, done, taken, missed } = atumAhead; return { ahead: all, done, taken, missed } }).catch(() => null)))
-console.log('renderer', JSON.stringify(await page.evaluate(() => window.atumRenderer).catch(() => null)))
-await context.close()
+console.log('sound', JSON.stringify(await ask(() => { const { state, loud, gaps } = heard_; const own = loud.filter((v) => v > 0); return { state, looks: loud.length, withSound: own.length, middle: own.sort((a, b) => a - b)[own.length >> 1], gaps } })))
+console.log('shaders', JSON.stringify(await ask(() => { const { all, done, taken, missed } = atumAhead; return { ahead: all, done, taken, missed } })))
+console.log('renderer', JSON.stringify(await ask(() => window.atumRenderer)))
+// What the game must have done, and must not have said.
+const wrong = []
+if (!begun) wrong.push('the game never began')
+else if (!open && !VIEWS) wrong.push('the curtain never opened')
+if ((VIEWS || TOUR) && !done) wrong.push('it did not get through ' + (TOUR ? 'the tour' : 'the views'))
+for (const k of said.keys()) if (/^(CRASHED|PAGE ERROR)|ERROR:|VIEW .* has not come/.test(k) && !/^ERROR: Node origin and target are in the same position/.test(k)) wrong.push(k)
+if (sizes) wrong.push(sizes)
+if (process.env.PROGRAMS && !wrong.length) {
+  const list = await ask(() => atumAhead.list(), 60000)
+  if (list) writeFileSync(process.env.PROGRAMS, list)
+  else wrong.push('no list of shaders')
+}
+console.log(wrong.length ? 'FAILED: ' + wrong.join('\n  ') : 'PASS browser')
+await soon(context.close())
 if (FRESH) rmSync(kept, { recursive: true, force: true })
 server.close()
-process.exit(0)
+process.exit(wrong.length ? 1 : 0)

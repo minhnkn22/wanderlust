@@ -22,13 +22,17 @@ func _ready() -> void:
 	# Load alongside the other cabin audio, off the driving input path.
 	for track in [1, 2]:
 		var player := AudioStreamPlayer.new()
-		_later.ask("res://data/music%d.bin" % track, func(bytes):
-			player.stream = _clip(bytes)
-			# Somebody may have asked for it before it came.
-			if current == player and not frozen: player.play(), 1e5)
+		_later.ask("res://data/music%d.bin" % track, _arrived.bind(player), 1e5)
 		add_child(player)
 		players.append(player)
 	set_process(false)
+
+
+func _arrived(bytes: PackedByteArray, player: AudioStreamPlayer) -> bool:
+	player.stream = _clip(bytes)
+	# Somebody may have asked for it before it came.
+	if player.stream and current == player and not frozen: player.play()
+	return player.stream != null
 
 
 func _clip(bytes: PackedByteArray) -> AudioStreamWAV:

@@ -444,11 +444,16 @@ func model(id: String, bytes := PackedByteArray()) -> Node3D:
 	var state = GLTFState.new()
 	# Drop the source GLB before preparing and packing the decoded meshes.
 	var err = doc.append_from_buffer(bytes if bytes else FileAccess.get_file_as_bytes(DATA+id+".glb.bin"), "", state)
-	assert(err == OK, id)
+	if err != OK:
+		push_error("%s cannot be read" % id)
+		return null
 	_section = tiles.has(id)
 	_id = id
 	prepare_meshes(state)
 	var root = doc.generate_scene(state)
+	if root == null:
+		push_error("%s has no scene" % id)
+		return null
 	state = null # Release import arrays before decoding surface textures.
 	root.name = id
 	for node in root.find_children("*","MeshInstance3D",true,false):
@@ -599,7 +604,7 @@ func _bring(center: Vector2):
 		for id in tiles:
 			if all_sections.has(id) or _come.has(id): continue
 			var away := _away(id, center)
-			if away < ASK_WITHIN: later.ask(DATA+id+".glb.bin", func(bytes): _come[id] = bytes, away)
+			if away < ASK_WITHIN: later.ask(DATA+id+".glb.bin", _arrived.bind(id), away)
 	var near := ""
 	for id in _come:
 		if near == "" or _away(id, center) < _away(near, center): near = id
@@ -607,9 +612,19 @@ func _bring(center: Vector2):
 	if near == "" or (_away(near, center) > 590.0 and Engine.get_process_frames() % 4): return
 	var tile := model(near, _come[near])
 	_come.erase(near)
+	if tile == null:
+		# Whole and still not to be read: a fault of the build, so no hurry to fetch it again.
+		_ask_again = Time.get_ticks_msec() + 10000
+		return
 	tile.visible = false
 	add_child(tile)
 	all_sections[near] = tile
+
+# A model says how long it is. Half of one, or a page that says sorry, does not fit.
+func _arrived(bytes: PackedByteArray, id: String) -> bool:
+	var whole := bytes.size() > 12 and bytes.decode_u32(0) == 0x46546C67 and bytes.decode_u32(8) == bytes.size()
+	if whole: _come[id] = bytes
+	return whole
 
 func _away(id: String, center: Vector2) -> float:
 	var bounds: Rect2 = tiles[id]
@@ -617,6 +632,7 @@ func _away(id: String, center: Vector2) -> float:
 
 # Whether everything within so many metres is there. The curtain waits for it.
 func ready_near(eye: Vector3, metres: float) -> bool:
+	if all_sections.size() == tiles.size(): return true
 	return tiles.keys().all(func(id): return all_sections.has(id) or _away(id, Vector2(eye.x, eye.z)) > metres)
 
 var motion := {}

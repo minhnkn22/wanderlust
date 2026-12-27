@@ -46,6 +46,9 @@ var veil := ColorRect.new()
 # A game being played starts with the curtain closed, until the car has
 # something to reflect. Tools that load this scene see straight in.
 var opening := 0.0
+# What the curtain says when the road takes its time (scenery.gd, late files).
+var excuse := Label.new()
+var waited := 0.0
 var drawn := 0
 const FIRST_LOOK := 14
 
@@ -103,6 +106,12 @@ func _ready():
 	veil.set_anchors_preset(Control.PRESET_FULL_RECT)
 	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	curtain.add_child(veil)
+	excuse.set_anchors_preset(Control.PRESET_FULL_RECT)
+	excuse.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	excuse.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	excuse.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	excuse.visible = false
+	curtain.add_child(excuse)
 	add_child(curtain)
 	add_child(foley)
 	foley.setup(pacific.sound,game)
@@ -176,7 +185,7 @@ func _unhandled_key_input(event):
 
 func _process(delta):
 	drawn += 1
-	if drawn > FIRST_LOOK and (opening < 1.0 or scenery.ready_near(game.camera.global_position, 150.0)): opening = maxf(0.0, opening - minf(delta, 0.05) / 0.6)
+	_wait_for_the_road(delta)
 	if not capture and game != null:
 		pacific.set_muted(game.muted or game.paused)
 		music.sync(game.music_track, game.music_volume, game.paused or game.music_paused, game.muted)
@@ -185,6 +194,21 @@ func _process(delta):
 			sync_world(delta,false)
 		elif panel and in_cabin:
 			panel.update_panel(game, true, 0.0, false)
+
+# At the start, after a jump, and when somebody drives faster than the road can come: the curtain is closed and the world stands still until what is near is there. An app has all of it.
+func _wait_for_the_road(delta):
+	if game == null or capture: return
+	var eye: Vector3 = game.camera.global_position
+	game.waiting = not scenery.ready_near(eye, 150.0)
+	if game.waiting:
+		opening = 1.0
+		waited += delta
+		if game.paused: scenery.stream(eye, false)
+	else:
+		waited = 0.0
+		if drawn > FIRST_LOOK: opening = maxf(0.0, opening - minf(delta, 0.05) / 0.6)
+	excuse.visible = waited > 1.5
+	if excuse.visible: excuse.text = "The road does not come. Is the internet there?\nTrying again by itself." if scenery.later.trouble() else "The road is still coming …"
 
 func sync_world(dt,instant):
 	var eye = game.camera.global_position

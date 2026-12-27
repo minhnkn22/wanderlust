@@ -199,6 +199,8 @@ var notice_time := 0.0
 var save_timer := 0.0
 var save_base := "user://malibu-one-v1"
 var autosave := true
+# The road around the player has not come yet (main.gd): nothing moves, nobody steers and no trip is saved until it has.
+var waiting := false
 
 
 func setup(layout: Dictionary):
@@ -1283,7 +1285,7 @@ func wheel_turn() -> float:
 
 
 func _process(dt: float):
-	if not road or paused or capture:
+	if not road or paused or capture or waiting:
 		return
 	var key := Input.is_physical_key_pressed
 	look(
@@ -1307,6 +1309,8 @@ func _process(dt: float):
 
 func _unhandled_input(event: InputEvent):
 	if not road or capture:
+		return
+	if waiting and not (event is InputEventKey and event.keycode in [KEY_ESCAPE, KEY_M]):
 		return
 	if (
 		event is InputEventMouseMotion

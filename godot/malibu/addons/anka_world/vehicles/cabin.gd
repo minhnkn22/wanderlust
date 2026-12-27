@@ -3,6 +3,7 @@ extends RefCounted
 ## its daylight from the panes listed there, and its night light from the car's
 ## own light lines and screen. The body dresses the meshes; this lights them.
 
+const Simple := preload("../display/simple.gd")
 const Bodywork := preload("../dressing/bodywork.gd")
 const Windows := preload("../interior/windows.gd")
 
@@ -41,31 +42,36 @@ func glaze(mat: ShaderMaterial) -> void:
 	Windows.glaze(mat, corners, passing)
 
 
-## Put a copy of the one modelled seat at each place in the sheet. The corners themselves move and the nodes do not: the light in the
-## cabin is reckoned in the body's own metres, and a renderer has few numbers to spare that differ from piece to piece.
-static func seat(body: Bodywork, places: Array) -> void:
+## Put a copy of the one modelled seat at each place in the sheet. The light in the cabin is reckoned in the body's own metres, so each copy is told where it stands. The simple renderer has few
+## numbers to spare that differ from copy to copy, and there (`baked`) the corners move instead of the nodes.
+static func seat(body: Bodywork, places: Array, baked := Simple.needed()) -> void:
 	var first: Array = body.parts.get("seat", []).duplicate()
 	for node: MeshInstance3D in first:
 		var model := node.mesh
 		for i in places.size():
+			var at := vector(places[i])
 			var copy := node if i == 0 else node.duplicate() as MeshInstance3D
 			if i:
 				copy.name = String(node.name) + "_%d" % (i + 1)
 				node.get_parent().add_child(copy)
-			copy.mesh = moved(model, vector(places[i]))
+			if baked: copy.mesh = moved(model, at)
+			else:
+				copy.position = at
+				copy.set_instance_shader_parameter("place", at)
 
 
+## The same mesh somewhere else, with the lighter copies for distance that bodywork.gd makes.
 static func moved(mesh: Mesh, by: Vector3) -> Mesh:
 	if by == Vector3.ZERO: return mesh
-	var out := ArrayMesh.new()
+	var out := ImporterMesh.new()
 	for i in mesh.get_surface_count():
 		var arrays := mesh.surface_get_arrays(i)
 		arrays[Mesh.ARRAY_VERTEX] = Transform3D(Basis.IDENTITY, by) * (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array)
 		# What the spare channels hold is told by the format alone.
 		var spare: int = mesh.surface_get_format(i) & ~((1 << Mesh.ARRAY_FORMAT_CUSTOM_BASE) - 1) & ~Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES if mesh is ArrayMesh else 0
-		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, spare)
-		out.surface_set_material(i, mesh.surface_get_material(i))
-	return out
+		out.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, mesh.surface_get_material(i), "", spare)
+	out.generate_lods(25.0, 60.0, [])
+	return out.get_mesh()
 
 
 static func vector(a: Array) -> Vector3:

@@ -99,7 +99,8 @@ static func turned(code: String, given := {}) -> String:
 static func _marked(code: String, pictures: bool) -> Array:
 	var out := []
 	for found in _all("uniform\\s+(?:lowp\\s+|mediump\\s+|highp\\s+)?(\\w+)\\s+(\\w+)\\s*(?:\\[[^\\]]*\\])?\\s*:([^;=]*)", code):
-		if found.get_string(3).contains("source_color") and found.get_string(1).begins_with("sampler") == pictures: out.append(found.get_string(2))
+		# A name may stand twice, in the two halves of an #if.
+		if found.get_string(3).contains("source_color") and found.get_string(1).begins_with("sampler") == pictures and not found.get_string(2) in out: out.append(found.get_string(2))
 	return out
 
 

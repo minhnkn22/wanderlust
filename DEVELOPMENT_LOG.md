@@ -10,6 +10,7 @@ Branch feat/browser-build, in Atum World feat/browser. Work in progress, pushed 
 - **Two waits taken out:** the page copied each picture once more, and the game asked 170 times a frame for files that were not there.
 - **On the owner's MacBook** it runs in Chrome at 33 ms. There a Retina window was filled only in part: the engine's helper had set its own size. Repaired in Atum World.
 - **Sound** was silent in a browser until the game's own mixer was switched on there.
+- **Astra's review found twelve faults, seven of them serious,** and all are repaired. The worst: a car could drive on and save its trip behind the closed curtain. Now the whole world waits until the road near the player is there, at the start, after a jump and on the way (`late_road`).
 - **The native suite found three faults of these changes,** a loader that was never freed among them. Repaired, all four parts pass.
 ## The whole of Malibu in a browser, a first test · 27 December 2026
 

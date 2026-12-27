@@ -40,7 +40,15 @@ func run():
 		g.camera.global_position = eye
 		g.camera.look_at(ahead)
 		scene.sync_world(0.016, true)
-		for i in 8:
+		# What stands there has to come first, and what one sees behind it.
+		var since := Time.get_ticks_msec()
+		while not scene.scenery.ready_near(eye, 700.0):
+			if Time.get_ticks_msec() - since > 30000:
+				push_error("The road at view %d has not come" % k)
+				break
+			await get_tree().process_frame
+			scene.sync_world(0.016, false)
+		for i in 16:
 			await get_tree().process_frame
 			scene.sync_world(0.016, false)
 		print("VIEW %02d-%d" % [k, L[0]])

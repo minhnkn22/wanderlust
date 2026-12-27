@@ -138,6 +138,8 @@ func wall_finish(source: BaseMaterial3D, landscape) -> Material:
 		plaster.set_shader_parameter("runoff", finish.runoff)
 		plaster.set_shader_parameter("foot", finish.foot)
 		plaster.set_shader_parameter("mottle", finish.mottle)
+		# It may come while it is raining.
+		if rain >= 0.0: plaster.set_shader_parameter("rain", rain)
 		if landscape: landscape.bind(plaster)
 	return plaster
 
