@@ -34,7 +34,7 @@ func _process(dt):
 | File | Is |
 | --- | --- |
 | `car.gd` | All of the below for one folder |
-| `distant.gd` | Any number of vehicles some way off at one draw a folder, each with its own paint, lamps and number, from the `far.glb.bin` that `tools/vehicles/far.py` makes |
+| `distant.gd` | Any number of vehicles some way off at one draw a folder, each with its own paint, lamps and number, from the `far.glb.bin` that `tools/vehicles/far.py` makes. A corner's finish and colour ride in its texture coordinates, which both renderers deliver |
 | `../streets/fleet.gd` | Such cars for everything that `streets/traffic.gd` moves |
 | `../dressing/` | Finishes by name, from the sheet: paint, trim, glass, lamps, seats. `bodywork.gd` here only leads there |
 | `cabin.gd` | The light that comes in through the glass, seats, steering wheel, screen |

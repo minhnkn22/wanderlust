@@ -1,5 +1,20 @@
 # Wanderlust · Project state
 
+## The story's first morning can be played · 27 December 2026
+
+In main (PR #104): one wakes in the guest room on Dewey Street, drives 3.7 km of real streets and has breakfast at Bubuey's, in a browser. [How it is run and checked](places/bixby/README.md#the-story). After breakfast the legs are still labelled cuts (`N`) as far as Fort Point and the hotel's desk, which stand on a model street.
+
+| At work | Who | Where |
+| --- | --- | --- |
+| Trees, then poles, parked cars, signals and the I-10 bridge on the way to breakfast (streets and houses are done) | Opus | feat/dewey |
+| Memory: 1.2 GB for tab and graphics together, where it is 2.2 to 3.1 now; a page that is loaded again on the road | Neon | feat/road-light |
+| Bush Street and the Golden Gate Hotel | Fable | t3/bush-street |
+| Sounds, a quick start, three stretches of Highway 1 and the new streets in one | the coordinating thread | feat/story-sounds |
+
+Next in [the plan](docs/end-to-end.md): the trip's needs, money and saves over the real road (slices 2 and 3), the Incline and the coast to Malibu (5, 9), the bridge (11).
+
+Measured on the mini in Chrome: 16.7 ms a frame, 72 MB before one can play. Tab and graphics together were written down as 557 MB, which left out what macOS had compressed: by `footprint` it is about 2.2 GB. Not measured: the MacBook, Safari, Firefox. Before a public release: read the county's terms for house outlines, and decide where it is hosted.
+
 ## The older game's screen is back · 27 December 2026
 
 Branch feat/panels. [Status bar, map, guide with photographs, speed and buttons](docs/godot-interface.md) as in the older browser game, made as shared panels in Atum World. [The plan for the whole trip](docs/end-to-end.md) is written and reviewed.
@@ -8,7 +23,7 @@ At work beside it: less memory in the browser (Neon), and slice 1 of the plan, t
 
 ## The whole trip, begun · 27 December 2026
 
-The owner decided the story: as in the older browser game, one wakes up at 2392 Dewey Street, has breakfast at Bubuey's and drives to San Francisco, to the Golden Gate Hotel at 775 Bush Street and the bridge. First the whole of it playable, then true to the real places. The sweep every 90 minutes is on again. Branch feat/dewey-to-sf has the first two repairs: no clicking, and steering as quick as the older game's. Next: the plan (`docs/end-to-end.md`), less memory in the browser, then the first slice through the whole story.
+The owner decided the story: as in the older browser game, one wakes up on Dewey Street, has breakfast at Bubuey's and drives to San Francisco, to the Golden Gate Hotel at 775 Bush Street and the bridge. First the whole of it playable, then true to the real places. The sweep every 90 minutes is on again. Branch feat/dewey-to-sf has the first two repairs: no clicking, and steering as quick as the older game's. Next: the plan (`docs/end-to-end.md`), less memory in the browser, then the first slice through the whole story.
 
 **Built since:** the first place, [Dewey Street](places/bixby/STATE.md#the-storys-first-place), room and bend of the street, on branch feat/dewey. Next it is put into the story in place of the block shell.
 
