@@ -10,7 +10,7 @@ The asphalt of that square also shone four times too strongly in the sun, becaus
 
 **New in Atum World** (branch `feat/guest-room`): counted trees, also in islands, and crowns that cover what the laser's cover in `growth.py`, kinds in several shapes and one picture for all leaves in `grow.py`, hedges that come as one drives, `rehearse()` for plants, garden walls on a slope. The game needs an engine with them pinned.
 
-Checked: `tests/story.gd` 105 with that engine, the engine's parts country, streets and things; the way in Chrome at 40 miles an hour, 16.7 ms a frame. Open: one frame of 95 to 207 ms in each page at a place that changes, poles and wires, lamps, parked cars, signals, the bridge of the I-10.
+Checked: `tests/story.gd` 105 with that engine, the engine's parts country, streets and things; the way in Chrome at 40 miles an hour, 16.7 ms a frame. The last drive had no frame over 67 ms. Open: earlier drives had one of 95 to 207 in most pages, at a place that changed; poles and wires, lamps, parked cars, signals, the bridge of the I-10.
 
 ## The drive to breakfast on the real streets, heard, and Highway 1 in a tab · 28 December 2026
 
