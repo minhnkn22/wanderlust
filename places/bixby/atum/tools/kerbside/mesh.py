@@ -2,6 +2,10 @@
 
 ``Mesh`` keeps, for each finish, points, normals, map coordinates in metres and faces. ``write`` makes one glTF file with a
 surface for each finish. ``light`` (one row of four numbers a point, 0 to 1) becomes the colours of its points.
+
+A point may carry more than its two map coordinates, for a shader that wants to know more of it: columns 2 and 3 of ``uv`` become
+the second layout (TEXCOORD_1), columns 4 to 7 the point's colour (0 to 1) where no ``light`` is given. ``quad(..., extra=)``
+takes them for its four corners, and ``merged`` fills up with zeros what some pieces of a finish did not say.
 """
 
 import json
@@ -38,10 +42,12 @@ class Mesh:
         if up is not None and (n * np.asarray(up)).sum() < 0:
             n = -n
         i = (np.arange(h - 1)[:, None] * w + np.arange(w - 1)).ravel()
-        self.add(finish, p.reshape(-1, 3), n.reshape(-1, 3), np.broadcast_to(uv, (h, w, 2)).reshape(-1, 2), np.r_[np.c_[i, i + 1, i + w + 1], np.c_[i, i + w + 1, i + w]])
+        k = np.shape(uv)[-1]
+        self.add(finish, p.reshape(-1, 3), n.reshape(-1, 3), np.broadcast_to(uv, (h, w, k)).reshape(-1, k), np.r_[np.c_[i, i + 1, i + w + 1], np.c_[i, i + w + 1, i + w]])
 
-    def quad(self, finish, a, b, c, d, out, at=(0, 0), step=None):
-        """A flat face a-b-c-d that looks towards ``out``, cut every ``step`` metres so that shadows can fall on it. u runs along a-b."""
+    def quad(self, finish, a, b, c, d, out, at=(0, 0), step=None, extra=None):
+        """A flat face a-b-c-d that looks towards ``out``, cut every ``step`` metres so that shadows can fall on it. u runs along a-b.
+        ``extra``: more numbers for each of the four corners, [[...], [...], [...], [...]], or one row for all of them."""
         a, b, c, d = (np.asarray(v, float) for v in (a, b, c, d))
         step = step or self.step
         wide, tall = max(np.linalg.norm(b - a), np.linalg.norm(c - d)), max(np.linalg.norm(d - a), np.linalg.norm(c - b))
@@ -49,7 +55,12 @@ class Mesh:
             return
         u, v = np.meshgrid(np.linspace(0, 1, max(1, round(wide / step)) + 1), np.linspace(0, 1, max(1, round(tall / step)) + 1))
         p = (1 - v)[..., None] * ((1 - u)[..., None] * a + u[..., None] * b) + v[..., None] * ((1 - u)[..., None] * d + u[..., None] * c)
-        self.grid(finish, p, np.stack([u * wide + at[0], v * tall + at[1]], -1), out)
+        uv = np.stack([u * wide + at[0], v * tall + at[1]], -1)
+        if extra is not None:
+            ea, eb, ec, ed = np.broadcast_to(np.asarray(extra, float), (4, np.shape(extra)[-1]))
+            more = (1 - v)[..., None] * ((1 - u)[..., None] * ea + u[..., None] * eb) + v[..., None] * ((1 - u)[..., None] * ed + u[..., None] * ec)
+            uv = np.concatenate([uv, more], -1)
+        self.grid(finish, p, uv, out)
 
     def box(self, finish, centre, size, yaw=0.0, sides="xXyYzZ", step=None):
         """A box turned about y. ``sides`` names the faces that are drawn: small letters are the low ends."""
@@ -110,11 +121,30 @@ class Mesh:
         out = {}
         for finish, rows in self.parts.items():
             base = np.cumsum([0] + [len(r[0]) for r in rows])
-            out[finish] = (*(np.concatenate([r[i] for r in rows]) for i in range(3)), np.concatenate([r[3] + b for r, b in zip(rows, base)]))
+            cols = max(r[2].shape[1] for r in rows)
+            uv = np.concatenate([np.pad(r[2], ((0, 0), (0, cols - r[2].shape[1]))) for r in rows])
+            out[finish] = (*(np.concatenate([r[i] for r in rows]) for i in range(2)), uv, np.concatenate([r[3] + b for r, b in zip(rows, base)]))
         return out
 
     def triangles(self):
         return sum(len(r[3]) for rows in self.parts.values() for r in rows)
+
+
+def plain(merged, colours, name="plain"):
+    """Finishes that are one plain colour each, folded into one surface whose points carry it: `merged` as `Mesh.merged()` gives it,
+    `colours` {finish: "#rrggbb"}. Twenty finishes are twenty draws, and as many again in every shadow map; this is one. The
+    game's material takes the points' colour for its own. Other finishes pass as they are."""
+    out, rows = {}, []
+    for finish, (p, n, uv, f) in merged.items():
+        if finish not in colours:
+            out[finish] = (p, n, uv, f)
+            continue
+        rgb = [int(colours[finish][i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        rows.append((p, n, np.c_[uv[:, :2], np.zeros((len(p), 2)), np.tile([*rgb, 1.0], (len(p), 1))], f))
+    if rows:
+        base = np.cumsum([0] + [len(r[0]) for r in rows])
+        out[name] = (*(np.concatenate([r[i] for r in rows]) for i in range(3)), np.concatenate([r[3] + b for r, b in zip(rows, base)]))
+    return out
 
 
 def write(path, groups):
@@ -135,8 +165,12 @@ def write(path, groups):
             p = p.astype("f4")
             at = dict(
                 POSITION=put(p, "VEC3", 34962, min=p.min(0).tolist(), max=p.max(0).tolist()),
-                NORMAL=put(n.astype("f4"), "VEC3", 34962), TEXCOORD_0=put(uv.astype("f4"), "VEC2", 34962),
+                NORMAL=put(n.astype("f4"), "VEC3", 34962), TEXCOORD_0=put(np.ascontiguousarray(uv[:, :2]).astype("f4"), "VEC2", 34962),
             )  # fmt: skip
+            if uv.shape[1] >= 4:
+                at["TEXCOORD_1"] = put(np.ascontiguousarray(uv[:, 2:4]).astype("f4"), "VEC2", 34962)
+            if uv.shape[1] >= 8 and light is None:
+                light = uv[:, 4:8]
             if light is not None:
                 at["COLOR_0"] = put((np.clip(light, 0, 1) * 255 + 0.5).astype("u1"), "VEC4", 34962, normalized=True)
             if finish not in names:

@@ -61,6 +61,7 @@ The game tells feet and wheels how high it is there: `town.footing.places.append
 | `width` on a street | Kerb to kerb, all lanes and parking together |
 | `sidewalk:left:width`, `:right:`, `:both:` | The pavement alone |
 | `height`, or `building:levels` | To the roof's edge, in metres, or storeys of `storey` metres |
+| `overtaking=no` | The line between the two directions is whole and double, where it is broken elsewhere |
 | `lanes`, `oneway`, `turn:lanes`, `maxspeed`, `parking:both`, `motorcar`, `motorcycle`, `access`, turn restrictions | As [described](https://wiki.openstreetmap.org/wiki/Key:highway) |
 
 `rules.json` holds what is usual in a region: the driving side, which has no default, kerb height, storey, usual widths and speeds, paint, how
@@ -82,6 +83,8 @@ To trace one: pull the photograph straight along the line, into a long picture w
 python3 -m tools.streets.coloured ../game/data/town PHOTOS --pixels 128 --known road=0.12 pavement=0.33
 python3 -m tools.streets.cracks ../game/data/cracks.png
 ```
+
+`--known road=0.113,0.122,0.125` says the colour of a kind as well, and the tint of the photograph's hour goes out of all its pictures. Take it from a finer photograph, beside white paint: whatever makes the paint grey makes the asphalt right.
 
 gives each section a small picture of how worn, patched or dry its ground is, 1 kB each, from photographs that may be shipped (NAIP is in the public domain). Cars, crowns, shade and paint are taken out of it, and what is usual for asphalt changes from section
 to section without a step. `streets/sheet.gd` of the addon draws it, with grain, cracks, joints and tufts of its own. `"houses": false` leaves the plain boxes out, for a town that gets better houses.

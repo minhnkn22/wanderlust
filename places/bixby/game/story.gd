@@ -186,6 +186,12 @@ func _open_town(at: String, around: Vector3) -> void:
 	if OS.has_feature("web"):
 		next.later = later
 	add_child(next)
+	# What its streets are made of, if the scene names somebody who knows.
+	for spec: Dictionary in journey.data.get("scenes", {}).values():
+		if spec.get("town", "") != at or not spec.has("looks"): continue
+		var looks: GDScript = load(spec.looks)
+		next.materials = looks.materials()
+		next.reach = looks.REACH
 	if not next.open(at):
 		push_error("The story's streets failed to open: " + at)
 		next.free()
@@ -390,8 +396,10 @@ func _worth_waiting(began: int, timeout_ms: int) -> bool:
 ## A city that a page fetches only when one goes there: `parcels`, folders of the game that came as one file each.
 func _prepare_parcels(spec: Dictionary) -> bool:
 	if not OS.has_feature("web"): return true
-	var missing := func() -> Array: return spec.get("parcels", []).filter(func(at): return not DirAccess.dir_exists_absolute(at))
-	for at: String in missing.call(): later.bring(at, func() -> void: pass, 0.0)
+	# The light copies of some cars are there from the start: here one walks beside whole ones.
+	var proof := func(at: String) -> String: return "body.glb.bin" if at.begins_with("res://assets/cars/") else ""
+	var missing := func() -> Array: return spec.get("parcels", []).filter(func(at): return not Later.whole(at, proof.call(at)))
+	for at: String in missing.call(): later.bring(at, func() -> void: pass, 0.0, proof.call(at))
 	var began := Time.get_ticks_msec()
 	while missing.call() and _worth_waiting(began, road_load_timeout_ms): await get_tree().process_frame
 	var pending: Array = missing.call()

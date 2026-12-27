@@ -51,6 +51,7 @@
    "twig": 0.4,
    "thin": 2,
    "boughs": 11,
+   "lie": 0.15,
    "seeds": [
     1,
     2

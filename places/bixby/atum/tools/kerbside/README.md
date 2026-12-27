@@ -26,9 +26,9 @@ write("corner.glb", {"Corner": [(name, p, n, uv, faces, rays.light(p, n)) for na
 
 | File | What it draws |
 |---|---|
-| [mesh.py](mesh.py) | Sheets, faces, boxes, bars, round things and filled outlines, joined by finish and written as glTF |
+| [mesh.py](mesh.py) | Sheets, faces, boxes, bars, round things and filled outlines, joined by finish and written as glTF. A point may carry more than its two map coordinates: columns 2 and 3 are written as a second layout (`UV2`), 4 to 7 as a colour, for shaders that are told things by the mesh. `plain(merged, colours)` folds all finishes of one plain colour into one surface whose points carry it: one draw instead of twenty, in the picture and in every shadow map |
 | [paint.py](paint.py) | Lines, dashes, the hatched strip beside a cycle lane, arrows, the cyclist. Sizes follow the American manual for signs and markings (MUTCD, a federal document that anybody may use) |
-| [things.py](things.py) | Posts that give way, wooden poles with cross-arms and insulators, transformers, wires that sag, street lamps |
+| [things.py](things.py) | Posts that give way, wooden poles with cross-arms and insulators, transformers, wires that sag, street lamps. For a town's street: `strip` (kerb paint, a mended trench), `cover` and `lid` (iron in the road, boxes in the pavement), `apron` (a driveway over the kerb), `hydrant`, `parking_meter`, `sign`. What lies takes a `height(x, z)` of the ground it lies on. `tests/kerb_things.py` lays them on a hill and in a level yard |
 | [light.py](light.py) | The sun of any three hours and the open sky at each point |
 
 ## What was learned

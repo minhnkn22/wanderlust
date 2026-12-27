@@ -126,6 +126,7 @@ def stage_game(src: Path, dst: Path, parts: Path, include_car: bool, scans_dir: 
         "story.tscn",
         "story.gd",
         "journey.gd",
+        "older.gd",
         "story",
         "addons",
     ]
@@ -266,11 +267,19 @@ def stage_game(src: Path, dst: Path, parts: Path, include_car: bool, scans_dir: 
             rel = at.removeprefix("res://")
             if not (src / rel).is_dir():
                 sys.exit(f"Missing parcel of a scene: {rel}")
-            shutil.rmtree(dst / rel, ignore_errors=True)
-            only = "far.glb.bin sheet.json".split() if rel.startswith("assets/cars/") else None
+            # The light copy of a car that also stands near the start stays in the first download; the rest comes with the parcel.
+            car = rel.startswith("assets/cars/")
+            if not (car and Path(rel).name in PARKED):
+                shutil.rmtree(dst / rel, ignore_errors=True)
+            only = "body.glb.bin far.glb.bin sheet.json".split() if car else None
             stage = dst.parent / "_parcel_stage"
             shutil.rmtree(stage, ignore_errors=True)
             shutil.copytree(src / rel, stage, ignore=lambda folder, names: [n for n in names if n.endswith((".import", ".uid")) or n.startswith(".") or (only and n not in only)])
+            if car:
+                sys.path.insert(0, str(ENGINE / "tools/play"))
+                from slim import slim
+                body = stage / "body.glb.bin"
+                body.write_bytes(slim(body.read_bytes()))
             out_pck = parts / (rel + ".pck")
             out_pck.parent.mkdir(parents=True, exist_ok=True)
             print(run(os.environ["GODOT"], "--headless", "--script", parcel_script, "--", stage.resolve(), at, out_pck.resolve()).strip().splitlines()[-1])

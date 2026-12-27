@@ -223,7 +223,10 @@ def paint(town, made, rules, asphalt):
             edge = max(polygonless(inner.offset_curve(a[3] + a[2] / 2) if abs(a[3] + a[2] / 2) > 0.01 else inner), key=lambda l: l.length)
             if edge.length < 1: continue
             name = "line_lane" if a[1] == b[1] and "SharedLeftTurn" not in (a[0], b[0]) else "line_centre"
-            lines.setdefault(name, []).extend(stroke(edge, rules["paint"][name]))
+            how = rules["paint"][name]
+            # Where nobody may overtake the line between the two directions is whole and there are two of it, as OpenStreetMap's `overtaking` has it.
+            if name == "line_centre" and road.tags.get("overtaking") == "no": how = {"width": how["width"], "apart": how.get("apart", how["width"])}
+            lines.setdefault(name, []).extend(stroke(edge, how))
         for kind, on, wide, shift, line in road.drawn:
             if kind not in ("Driving", "Bus") or road.ends[int(on)] not in stops or line.length < 3: continue
             deep = rules["paint"]["line_stop"]["width"]

@@ -10,6 +10,9 @@ extends "grove.gd"
 ##   scrub.carry_over(by)                     # when the whole world moves under the eye, as onward/road.gd does. Whole tiles only: see fits()
 ##   scrub.forget(Rect2(...))                 # there is something else to tell about that ground
 ##
+## Trees that stand by themselves are lit like balls and want {"level": 0.15} in open(). What closes into a cover, as scrub does, keeps the 0.62 that stands there.
+##
+## A kind may have been grown in several shapes, `shapes` in tools/planting: each plant takes the one nearest to its own height and breadth.
 ## A row is ROW floats: number of the kind, x, y, z, turn, height and breadth in metres, and its tone in sRGB as 65536 r + 256 g + b with bytes, or -1.
 ## If whoever tells of them also has slopes(what, rows) -> PackedFloat32Array, with how the ground climbs to the east and to the south under each row, or nothing, then plants lie along it.
 
@@ -18,7 +21,7 @@ const Simple := preload("../display/simple.gd")
 const ROW := 8
 # "shade": metres to which plants throw shade, more than `near` and `mid` at most, whichever form is drawn there. None beyond, and so no "far_shadows".
 # Without it each form throws its own as far as it is drawn.
-const SCRUB := {"near": 24.0, "mid": 80.0, "far": 420.0, "band": 6.0, "tile": 48.0, "step": 4.0, "breeze": 0.06, "tasks": 6}
+const SCRUB := {"near": 24.0, "mid": 80.0, "far": 420.0, "band": 6.0, "tile": 48.0, "step": 4.0, "breeze": 0.06, "tasks": 6, "level": 0.62}
 
 var kinds: Array = []
 var _from: Object
@@ -150,15 +153,23 @@ func _begin() -> void:
 	_look.set_shader_parameter("map", seen)
 	_look.set_shader_parameter("faces", picture(_folder.path_join("far_n.bin")))
 	_look.set_shader_parameter("cells", Vector2(book.far.across * 3, book.far.down))
-	_look.set_shader_parameter("level", 0.62)
-	var image := seen.get_image()
+	_look.set_shader_parameter("level", profile.level)
+	# Sheets that tools/planting grew before it told the mean colours have none.
+	var image: Image = null
 	for kind in kinds:
 		_open_kind(kind)
 		var variants := []
 		var mean := Vector3.ZERO
 		for v in book.plants[kind].variants:
 			variants.append([int(v.far), float(v.side), float(v.height), 2.0 * float(v.reach)])
-			mean += _mean(image, int(v.far)) / book.plants[kind].variants.size()
+			var one := Vector3.ZERO
+			if v.has("mean"): one = Vector3(v.mean[0], v.mean[1], v.mean[2]).max(Vector3.ONE * 0.004)
+			else:
+				if image == null:
+					image = seen.get_image()
+					if image.is_compressed(): image.decompress()
+				one = _mean(image, int(v.far))
+			mean += one / book.plants[kind].variants.size()
 		_shapes.append({"variants": variants, "mean": mean})
 		for many in _kinds[kind].forms + _kinds[kind].shades:
 			many.multimesh.use_custom_data = true
@@ -187,7 +198,8 @@ func _mean(image: Image, n: int) -> Vector3:
 func follow(eye: Vector3) -> void:
 	if _from == null: return
 	if _pane == null: _begin()
-	for mat in _materials: mat.set_shader_parameter("eye", eye)
+	var seen := in_world(self, eye)
+	for mat in _materials: mat.set_shader_parameter("eye", seen)
 	if _task >= 0 and WorkerThreadPool.is_group_task_completed(_task): _show()
 	if _sort >= 0 and WorkerThreadPool.is_task_completed(_sort): _lay_near()
 	if _task < 0: _ask(eye)
@@ -286,7 +298,7 @@ static func _grow(key: Vector2i, size: float, from: Object, what: StringName, sh
 	var n := 0
 	for i in range(0, rows.size(), ROW):
 		var shape: Dictionary = shapes[int(rows[i])]
-		var variant: Array = shape.variants[_variant(rows[i + 1], rows[i + 3], shape.variants.size())]
+		var variant: Array = shape.variants[_variant(rows, i, shape.variants)]
 		_pose(out, n, rows, i, variant)
 		if climbs: _lean(out, n, climbs[i / ROW * 2], climbs[i / ROW * 2 + 1])
 		var tint := _tint(rows[i + 7], shape.mean)
@@ -310,7 +322,24 @@ static func _grow(key: Vector2i, size: float, from: Object, what: StringName, sh
 	return {"rows": rows, "climbs": climbs, "far": out, "box": AABB(low, high - low) if n else AABB()}
 
 
-static func _variant(x: float, z: float, many: int) -> int: return posmod(hash(Vector2i(roundi(x * 10.0), roundi(z * 10.0))), many)
+# Of a kind that was grown in several shapes, the one that is stretched least to be as high and as broad as this plant: a slender crown pulled wide lies
+# in plates, with leaves as long as a hand is broad. Among those about as good it is a throw of dice, and so among all where every one has the same shape.
+static func _variant(rows: PackedFloat32Array, i: int, variants: Array) -> int:
+	var dice := hash(Vector2i(roundi(rows[i + 1] * 10.0), roundi(rows[i + 3] * 10.0)))
+	var many := variants.size()
+	if many < 2 or rows[i + 6] <= 0.0: return posmod(dice, many)
+	var fits := PackedFloat32Array()
+	var best := INF
+	for variant: Array in variants:
+		var up := log(rows[i + 5] / float(variant[2]))
+		var out := log(rows[i + 6] / float(variant[3]))
+		# How much it is pulled out of shape counts whole, how much larger it is made a third.
+		fits.append(absf(out - up) + absf(out + up) / 6.0)
+		best = minf(best, fits[-1])
+	var good := PackedInt32Array()
+	for v in many:
+		if fits[v] < best + 0.08: good.append(v)
+	return good[posmod(dice, good.size())]
 
 
 static func _pose(out: PackedFloat32Array, n: int, rows: PackedFloat32Array, i: int, variant: Array) -> void:
@@ -394,7 +423,7 @@ static func _gather(tiles: Array, eye: Vector3, how: Dictionary, shapes: Array) 
 			if d > mid: continue
 			var k := int(rows[i])
 			var shape: Dictionary = shapes[k]
-			var v := _variant(rows[i + 1], rows[i + 3], shape.variants.size())
+			var v := _variant(rows, i, shape.variants)
 			var row := PackedFloat32Array()
 			row.resize(16)
 			_pose(row, 0, rows, i, shape.variants[v])

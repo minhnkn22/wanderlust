@@ -1,0 +1,875 @@
+{
+ "together": {
+  "size": 2048
+ },
+ "plants": {
+  "crape": {
+   "about": "Lagerstroemia indica, in leaf and before its blossom in May: small, a vase of several stems",
+   "form": "tree",
+   "height": 4.8,
+   "reach": 1.49,
+   "clear": 1.25,
+   "bole": 0.062,
+   "twig": 0.47,
+   "thin": 8,
+   "boughs": 8,
+   "seeds": [
+    1,
+    2
+   ],
+   "leaf": {
+    "scan": "LeafSet024",
+    "tone": [
+     0.27,
+     0.345,
+     0.17
+    ]
+   },
+   "twigs_like": {
+    "leaves": 130,
+    "leaf": 0.1,
+    "forks": 9,
+    "wood": [
+     0.5,
+     0.42,
+     0.34
+    ]
+   },
+   "bark": "bluegum",
+   "bark_tone": [
+    0.6,
+    0.52,
+    0.43
+   ],
+   "bark_scan": {
+    "scan": "bark_bluegum",
+    "metres": 1.6,
+    "size": 256
+   },
+   "steep": [
+    0.9,
+    1.4,
+    2.2
+   ],
+   "lie": 0.15,
+   "shapes": [
+    {},
+    {
+     "reach": 2.52,
+     "clear": 1.06,
+     "boughs": 11
+    }
+   ]
+  },
+  "pepper": {
+   "about": "Schinus terebinthifolius, and the round evergreens like it",
+   "form": "tree",
+   "height": 6.5,
+   "reach": 2.11,
+   "clear": 1.9,
+   "bole": 0.16,
+   "twig": 0.72,
+   "thin": 8,
+   "boughs": 13,
+   "seeds": [
+    1,
+    2
+   ],
+   "leaf": {
+    "scan": "LeafSet003",
+    "tone": [
+     0.215,
+     0.275,
+     0.145
+    ]
+   },
+   "twigs_like": {
+    "leaves": 140,
+    "leaf": 0.115,
+    "forks": 10,
+    "wood": [
+     0.38,
+     0.32,
+     0.26
+    ],
+    "width": 1.2
+   },
+   "bark": "zelkova",
+   "bark_tone": [
+    0.4,
+    0.35,
+    0.3
+   ],
+   "bark_scan": {
+    "scan": "japanese_zelkova_bark",
+    "metres": 1.8,
+    "size": 256
+   },
+   "steep": [
+    0.3,
+    0.7,
+    1.5
+   ],
+   "lie": 0.15,
+   "shapes": [
+    {},
+    {
+     "reach": 3.9,
+     "clear": 1.61,
+     "boughs": 16
+    }
+   ]
+  },
+  "box": {
+   "about": "Lophostemon confertus: upright, broad leaves in tufts at the ends",
+   "form": "tree",
+   "height": 7.5,
+   "reach": 2.25,
+   "clear": 2.0,
+   "bole": 0.15,
+   "twig": 0.72,
+   "thin": 9,
+   "boughs": 13,
+   "seeds": [
+    1,
+    2
+   ],
+   "leaf": {
+    "scan": "LeafSet022",
+    "tone": [
+     0.225,
+     0.305,
+     0.15
+    ]
+   },
+   "twigs_like": {
+    "leaves": 95,
+    "leaf": 0.17,
+    "forks": 7,
+    "width": 1.05,
+    "wood": [
+     0.5,
+     0.38,
+     0.3
+    ]
+   },
+   "bark": "bluegum",
+   "bark_tone": [
+    0.52,
+    0.4,
+    0.32
+   ],
+   "bark_scan": {
+    "scan": "bark_bluegum",
+    "metres": 1.6,
+    "size": 256
+   },
+   "steep": [
+    0.7,
+    1.2,
+    2.2
+   ],
+   "lie": 0.15,
+   "shapes": [
+    {},
+    {
+     "reach": 4.31,
+     "clear": 1.7,
+     "boughs": 16
+    }
+   ]
+  },
+  "fig": {
+   "about": "Ficus microcarpa and rubiginosa: dark, dense, broad",
+   "form": "tree",
+   "height": 9,
+   "reach": 2.7,
+   "clear": 2.36,
+   "bole": 0.293,
+   "twig": 0.76,
+   "thin": 8,
+   "boughs": 13,
+   "seeds": [
+    1,
+    2
+   ],
+   "leaf": {
+    "scan": "LeafSet022",
+    "tone": [
+     0.18,
+     0.255,
+     0.12
+    ]
+   },
+   "twigs_like": {
+    "leaves": 190,
+    "leaf": 0.115,
+    "forks": 11,
+    "wood": [
+     0.42,
+     0.39,
+     0.34
+    ],
+    "width": 1.15
+   },
+   "bark": "bluegum",
+   "bark_tone": [
+    0.46,
+    0.43,
+    0.38
+   ],
+   "bark_scan": {
+    "scan": "bark_bluegum",
+    "metres": 1.6,
+    "size": 256
+   },
+   "steep": [
+    0.3,
+    0.65,
+    1.4
+   ],
+   "square": 0.75,
+   "lie": 0.15,
+   "shapes": [
+    {},
+    {
+     "reach": 4.73,
+     "clear": 2.01,
+     "boughs": 16
+    }
+   ]
+  },
+  "rain": {
+   "about": "Koelreuteria, and elms and pears for which it stands",
+   "form": "tree",
+   "height": 6,
+   "reach": 1.95,
+   "clear": 1.71,
+   "bole": 0.117,
+   "twig": 0.72,
+   "thin": 9,
+   "boughs": 13,
+   "seeds": [
+    1,
+    2
+   ],
+   "leaf": {
+    "scan": "LeafSet024",
+    "tone": [
+     0.265,
+     0.34,
+     0.16
+    ]
+   },
+   "twigs_like": {
+    "leaves": 140,
+    "leaf": 0.1,
+    "forks": 10,
+    "wood": [
+     0.42,
+     0.35,
+     0.28
+    ]
+   },
+   "bark": "zelkova",
+   "bark_tone": [
+    0.42,
+    0.36,
+    0.3
+   ],
+   "bark_scan": {
+    "scan": "japanese_zelkova_bark",
+    "metres": 1.8,
+    "size": 256
+   },
+   "steep": [
+    0.5,
+    0.9,
+    1.7
+   ],
+   "lie": 0.15,
+   "shapes": [
+    {},
+    {
+     "reach": 3.6,
+     "clear": 1.46,
+     "boughs": 16
+    }
+   ]
+  },
+  "yew": {
+   "about": "Afrocarpus: narrow leaves in a close, soft crown",
+   "form": "tree",
+   "height": 6.5,
+   "reach": 2.11,
+   "clear": 1.56,
+   "bole": 0.127,
+   "twig": 0.65,
+   "thin": 9,
+   "boughs": 13,
+   "seeds": [
+    1,
+    2
+   ],
+   "leaf": {
+    "scan": "LeafSet013",
+    "tone": [
+     0.215,
+     0.29,
+     0.135
+    ]
+   },
+   "twigs_like": {
+    "leaves": 300,
+    "leaf": 0.13,
+    "forks": 11,
+    "width": 1.4,
+    "wood": [
+     0.42,
+     0.33,
+     0.27
+    ]
+   },
+   "bark": "zelkova",
+   "bark_tone": [
+    0.42,
+    0.33,
+    0.28
+   ],
+   "bark_scan": {
+    "scan": "japanese_zelkova_bark",
+    "metres": 1.8,
+    "size": 256
+   },
+   "steep": [
+    0.6,
+    1.0,
+    2.0
+   ],
+   "lie": 0.15,
+   "shapes": [
+    {},
+    {
+     "reach": 3.74,
+     "clear": 1.33,
+     "boughs": 16
+    }
+   ]
+  },
+  "jacaranda": {
+   "about": "Jacaranda mimosifolia in blossom, as it stands in the first days of June, a few leaves between",
+   "form": "tree",
+   "height": 6.5,
+   "reach": 2.27,
+   "clear": 1.84,
+   "bole": 0.149,
+   "twig": 0.8,
+   "thin": 9,
+   "boughs": 13,
+   "seeds": [
+    1,
+    2
+   ],
+   "leaf": {
+    "scan": "LeafSet024",
+    "tone": [
+     0.475,
+     0.395,
+     0.62
+    ]
+   },
+   "twigs_like": {
+    "leaves": 260,
+    "leaf": 0.07,
+    "forks": 12,
+    "wood": [
+     0.4,
+     0.35,
+     0.31
+    ],
+    "width": 1.2
+   },
+   "bark": "zelkova",
+   "bark_tone": [
+    0.42,
+    0.37,
+    0.32
+   ],
+   "bark_scan": {
+    "scan": "japanese_zelkova_bark",
+    "metres": 1.8,
+    "size": 256
+   },
+   "steep": [
+    0.4,
+    0.8,
+    1.6
+   ],
+   "lie": 0.15,
+   "shapes": [
+    {},
+    {
+     "reach": 3.74,
+     "clear": 1.56,
+     "boughs": 16
+    }
+   ]
+  },
+  "plane": {
+   "about": "Platanus x hispanica",
+   "form": "tree",
+   "height": 9,
+   "reach": 2.7,
+   "clear": 2.45,
+   "bole": 0.165,
+   "twig": 0.87,
+   "thin": 9,
+   "boughs": 11,
+   "seeds": [
+    1,
+    2
+   ],
+   "leaf": {
+    "scan": "LeafSet010",
+    "tone": [
+     0.285,
+     0.36,
+     0.18
+    ]
+   },
+   "twigs_like": {
+    "leaves": 70,
+    "leaf": 0.18,
+    "forks": 8,
+    "droop": 0.3,
+    "wood": [
+     0.5,
+     0.45,
+     0.36
+    ]
+   },
+   "bark": "platanus",
+   "bark_tone": [
+    0.62,
+    0.58,
+    0.49
+   ],
+   "bark_scan": {
+    "scan": "bark_platanus",
+    "metres": 1.2,
+    "size": 256
+   },
+   "steep": [
+    0.6,
+    1.0,
+    2.0
+   ],
+   "lie": 0.15,
+   "shapes": [
+    {},
+    {
+     "reach": 4.27,
+     "clear": 2.09,
+     "boughs": 14
+    }
+   ]
+  },
+  "sweetgum": {
+   "about": "Liquidambar styraciflua: a slender cone",
+   "form": "tree",
+   "height": 11,
+   "reach": 2.48,
+   "clear": 2.1,
+   "bole": 0.155,
+   "twig": 0.65,
+   "thin": 9,
+   "boughs": 13,
+   "seeds": [
+    1,
+    2
+   ],
+   "leaf": {
+    "scan": "LeafSet010",
+    "tone": [
+     0.26,
+     0.345,
+     0.15
+    ]
+   },
+   "twigs_like": {
+    "leaves": 100,
+    "leaf": 0.13,
+    "forks": 9,
+    "wood": [
+     0.42,
+     0.36,
+     0.29
+    ]
+   },
+   "bark": "zelkova",
+   "bark_tone": [
+    0.43,
+    0.38,
+    0.33
+   ],
+   "bark_scan": {
+    "scan": "japanese_zelkova_bark",
+    "metres": 1.8,
+    "size": 256
+   },
+   "steep": [
+    0.6,
+    1.1,
+    2.4
+   ],
+   "lie": 0.15,
+   "shapes": [
+    {},
+    {
+     "reach": 4.12,
+     "clear": 1.78,
+     "boughs": 16
+    }
+   ]
+  },
+  "pine": {
+   "about": "Pinus halepensis, P. pinea and their like: no storeys, clouds of needles on open boughs",
+   "form": "tree",
+   "height": 15,
+   "reach": 3.15,
+   "clear": 4.15,
+   "bole": 0.287,
+   "twig": 0.95,
+   "thin": 8,
+   "boughs": 14,
+   "steep": [
+    0.45,
+    0.7,
+    1.2
+   ],
+   "square": 0.65,
+   "bend": 0.35,
+   "seeds": [
+    1,
+    2
+   ],
+   "leaf": {
+    "scan": "PineNeedles001",
+    "tone": [
+     0.235,
+     0.285,
+     0.18
+    ]
+   },
+   "twigs_like": {
+    "leaves": 330,
+    "leaf": 0.3,
+    "width": 2.4,
+    "forks": 9,
+    "wood": [
+     0.4,
+     0.33,
+     0.26
+    ]
+   },
+   "bark": "pine",
+   "bark_tone": [
+    0.45,
+    0.37,
+    0.3
+   ],
+   "bark_scan": {
+    "scan": "pine_bark",
+    "metres": 1.2,
+    "size": 256
+   },
+   "lie": 0.15,
+   "shapes": [
+    {},
+    {
+     "reach": 6.0,
+     "clear": 3.53,
+     "boughs": 17
+    }
+   ]
+  },
+  "gum": {
+   "about": "Eucalyptus and Acacia of the streets and gardens",
+   "form": "tree",
+   "height": 14,
+   "reach": 2.94,
+   "clear": 3.64,
+   "bole": 0.253,
+   "twig": 0.87,
+   "thin": 9,
+   "boughs": 13,
+   "seeds": [
+    1,
+    2
+   ],
+   "leaf": {
+    "scan": "LeafSet013",
+    "tone": [
+     0.28,
+     0.33,
+     0.215
+    ]
+   },
+   "twigs_like": {
+    "leaves": 190,
+    "leaf": 0.16,
+    "width": 1.1,
+    "forks": 10,
+    "droop": 0.8,
+    "wood": [
+     0.46,
+     0.36,
+     0.27
+    ]
+   },
+   "bark": "bluegum",
+   "bark_tone": [
+    0.56,
+    0.49,
+    0.41
+   ],
+   "bark_scan": {
+    "scan": "bark_bluegum",
+    "metres": 1.6,
+    "size": 256
+   },
+   "steep": [
+    0.6,
+    1.0,
+    1.9
+   ],
+   "lie": 0.15,
+   "shapes": [
+    {},
+    {
+     "reach": 5.25,
+     "clear": 3.09,
+     "boughs": 16
+    }
+   ]
+  },
+  "paper": {
+   "about": "Melaleuca quinquenervia: upright, thin, with a white bark like paper",
+   "form": "tree",
+   "height": 8.5,
+   "reach": 1.78,
+   "clear": 1.9,
+   "bole": 0.19,
+   "twig": 0.68,
+   "thin": 9,
+   "boughs": 13,
+   "seeds": [
+    1,
+    2
+   ],
+   "leaf": {
+    "scan": "LeafSet013",
+    "tone": [
+     0.255,
+     0.315,
+     0.19
+    ]
+   },
+   "twigs_like": {
+    "leaves": 260,
+    "leaf": 0.11,
+    "forks": 10,
+    "width": 1.5,
+    "droop": 0.4,
+    "wood": [
+     0.6,
+     0.54,
+     0.46
+    ]
+   },
+   "bark": "bluegum",
+   "bark_tone": [
+    0.76,
+    0.71,
+    0.63
+   ],
+   "bark_scan": {
+    "scan": "bark_bluegum",
+    "metres": 1.6,
+    "size": 256
+   },
+   "steep": [
+    0.8,
+    1.3,
+    2.2
+   ],
+   "lie": 0.15,
+   "shapes": [
+    {},
+    {
+     "reach": 3.4,
+     "clear": 1.61,
+     "boughs": 16
+    }
+   ]
+  },
+  "fan_palm": {
+   "about": "Washingtonia robusta",
+   "form": "palm",
+   "height": 16.0,
+   "reach": 1.9,
+   "lean": 0.03,
+   "stem": [
+    [
+     0,
+     0.33
+    ],
+    [
+     0.04,
+     0.24
+    ],
+    [
+     0.5,
+     0.17
+    ],
+    [
+     1,
+     0.15
+    ]
+   ],
+   "leaf": {
+    "scan": "Foliage001",
+    "tone": [
+     0.255,
+     0.31,
+     0.18
+    ]
+   },
+   "bark": "palm",
+   "bark_tone": [
+    0.44,
+    0.39,
+    0.33
+   ],
+   "bark_scan": {
+    "scan": "palm_tree_bark",
+    "metres": 1.0,
+    "size": 256
+   },
+   "seeds": [
+    1,
+    2
+   ],
+   "skirt": {
+    "count": 34,
+    "length": 1.9,
+    "tone": [
+     0.45,
+     0.36,
+     0.24
+    ]
+   },
+   "fronds": {
+    "kind": "fan",
+    "count": 30,
+    "length": 1.05,
+    "angle": [
+     82,
+     -38
+    ],
+    "droop": 0.6,
+    "blade_length": 0.95,
+    "blades": 34,
+    "joined": 0.42,
+    "spread": 250,
+    "hang": 0.32,
+    "roll": 0.4,
+    "stalk": 0.1,
+    "leaflet": 1,
+    "blade": 0.03,
+    "rib_tone": [
+     0.42,
+     0.44,
+     0.2
+    ]
+   }
+  },
+  "garden": {
+   "about": "Shrubs of front gardens, half clipped. Their kinds are not known",
+   "form": "bush",
+   "height": 1.3,
+   "reach": 1.0,
+   "bole": 0.03,
+   "twig": 0.42,
+   "twigs": 240,
+   "thin": 4,
+   "loose": 0.1,
+   "bristle": 0.5,
+   "seeds": [
+    1
+   ],
+   "leaf": {
+    "scan": "LeafSet022",
+    "tone": [
+     0.215,
+     0.295,
+     0.145
+    ]
+   },
+   "twigs_like": {
+    "leaves": 170,
+    "leaf": 0.1,
+    "forks": 9,
+    "wood": [
+     0.38,
+     0.32,
+     0.25
+    ],
+    "width": 1.15
+   },
+   "bark": "zelkova",
+   "bark_tone": [
+    0.4,
+    0.35,
+    0.29
+   ]
+  },
+  "hedge": {
+   "about": "Clipped hedges of front gardens",
+   "form": "hedge",
+   "height": 1.6,
+   "reach": 0.45,
+   "bole": 0,
+   "twig": 0.26,
+   "twigs": 40,
+   "leaf": {
+    "scan": "LeafSet022",
+    "tone": [
+     0.2,
+     0.275,
+     0.13
+    ]
+   },
+   "leaf_size": 0.045,
+   "twigs_like": {
+    "leaves": 110,
+    "leaf": 0.075,
+    "forks": 9,
+    "wood": [
+     0.36,
+     0.3,
+     0.24
+    ]
+   },
+   "bark": "zelkova",
+   "bark_tone": [
+    0.4,
+    0.35,
+    0.29
+   ],
+   "seeds": [
+    1
+   ]
+  }
+ }
+}
