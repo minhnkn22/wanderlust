@@ -15,13 +15,21 @@ const Pictures := preload("../pictures.gd")
 const Painted := preload("seated.gdshader")
 const Bodywork := preload("../dressing/bodywork.gd")
 
-# Folder -> mesh, look and seat. One of each, however many drive.
+# Folder -> weakref(mesh), weakref(look) and weakref(chair). Shared while anyone of that folder lives, then released.
 static var _seen := {}
+## The folder they came from.
+var who := ""
 var _turned := 0.0
+var _chair_mesh: Mesh
 
 
 func open(folder: String) -> void:
-	if not _seen.has(folder):
+	who = folder
+	var cached: Array = _seen.get(folder, [])
+	var kept_mesh: Mesh = cached[0].get_ref() if cached.size() == 3 else null
+	var kept_skin: Material = cached[1].get_ref() if cached.size() == 3 else null
+	var kept_chair: Mesh = cached[2].get_ref() if cached.size() == 3 and cached[2] != null else null
+	if kept_mesh == null or kept_skin == null:
 		var from := Bodywork.read(folder.path_join("person.glb.bin"))
 		var tex := Pictures.load_texture(folder.path_join("person.webp.bin"))
 		var skin := ShaderMaterial.new()
@@ -30,19 +38,27 @@ func open(folder: String) -> void:
 		# Body, head and hair stand side by side in squares, over a strip of 16 for the seat and the wheel.
 		if tex.get_width() > (tex.get_height() - 16) * 2: skin.set_shader_parameter("hair", 2.0 / 3.0)
 		skin.set_shader_parameter("neck", Vector3(0, -0.17, 0.09))
-		var chair := from.find_child("chair*", true, false)
-		_seen[folder] = [from.find_child("person*", true, false).mesh, skin, chair.mesh if chair else null]
+		var chair_node := from.find_child("chair*", true, false)
+		kept_mesh = from.find_child("person*", true, false).mesh
+		kept_skin = skin
+		kept_chair = chair_node.mesh if chair_node else null
+		_seen[folder] = [weakref(kept_mesh), weakref(kept_skin), weakref(kept_chair) if kept_chair else null]
 		from.free()
-	mesh = _seen[folder][0]
-	material_override = _seen[folder][1]
+	mesh = kept_mesh
+	material_override = kept_skin
+	_chair_mesh = kept_chair
 
 
 ## The seat alone, for the place beside them. Null if the person came without one.
 static func chair(folder: String) -> MeshInstance3D:
-	if not _seen.has(folder) or not _seen[folder][2]: return null
+	var cached: Array = _seen.get(folder, [])
+	if cached.size() != 3 or cached[2] == null: return null
+	var kept_chair: Mesh = cached[2].get_ref()
+	var kept_skin: Material = cached[1].get_ref()
+	if kept_chair == null or kept_skin == null: return null
 	var out := MeshInstance3D.new()
-	out.mesh = _seen[folder][2]
-	out.material_override = _seen[folder][1]
+	out.mesh = kept_chair
+	out.material_override = kept_skin
 	return out
 
 

@@ -1,0 +1,285 @@
+{
+ "clips": {
+  "full_house": [
+   {
+    "at": 468264,
+    "bytes": 260888,
+    "frames": 644570.0,
+    "from": "174229",
+    "lead": 5120.0,
+    "loop": true,
+    "peak": 0.0,
+    "rate": 44100.0,
+    "stereo": false
+   }
+  ],
+  "grinder": [
+   {
+    "at": 962472,
+    "bytes": 81760,
+    "frames": 201978.0,
+    "from": "56563",
+    "lead": 0.0,
+    "loop": false,
+    "peak": 0.961,
+    "rate": 44100.0,
+    "stereo": false
+   },
+   {
+    "at": 1044232,
+    "bytes": 43760,
+    "frames": 108045.0,
+    "from": "56563",
+    "lead": 0.0,
+    "loop": false,
+    "peak": 0.388,
+    "rate": 44100.0,
+    "stereo": false
+   }
+  ],
+  "murmur": [
+   {
+    "at": 0,
+    "bytes": 216288,
+    "frames": 534320.0,
+    "from": "260121",
+    "lead": 5120.0,
+    "loop": true,
+    "peak": 0.0,
+    "rate": 44100.0,
+    "stereo": false
+   }
+  ],
+  "murmur_more": [
+   {
+    "at": 216288,
+    "bytes": 251976,
+    "frames": 622520.0,
+    "from": "260123",
+    "lead": 5120.0,
+    "loop": true,
+    "peak": 0.0,
+    "rate": 44100.0,
+    "stereo": false
+   }
+  ],
+  "plate": [
+   {
+    "at": 1191592,
+    "bytes": 17336,
+    "frames": 42777.0,
+    "from": "377044",
+    "lead": 0.0,
+    "loop": false,
+    "peak": 0.556,
+    "rate": 44100.0,
+    "stereo": false
+   }
+  ],
+  "steam": [
+   {
+    "at": 729152,
+    "bytes": 42320,
+    "frames": 104517.0,
+    "from": "216012",
+    "lead": 0.0,
+    "loop": false,
+    "peak": 1.518,
+    "rate": 44100.0,
+    "stereo": false
+   },
+   {
+    "at": 771472,
+    "bytes": 110672,
+    "frames": 273420.0,
+    "from": "218285",
+    "lead": 0.0,
+    "loop": false,
+    "peak": 1.998,
+    "rate": 44100.0,
+    "stereo": false
+   },
+   {
+    "at": 882144,
+    "bytes": 80328,
+    "frames": 198450.0,
+    "from": "153290",
+    "lead": 0.0,
+    "loop": false,
+    "peak": 1.368,
+    "rate": 44100.0,
+    "stereo": false
+   }
+  ],
+  "tableware": [
+   {
+    "at": 1087992,
+    "bytes": 10360,
+    "frames": 25578.0,
+    "from": "316643",
+    "lead": 0.0,
+    "loop": false,
+    "peak": 0.052,
+    "rate": 44100.0,
+    "stereo": false
+   },
+   {
+    "at": 1098352,
+    "bytes": 10360,
+    "frames": 25578.0,
+    "from": "316643",
+    "lead": 0.0,
+    "loop": false,
+    "peak": 0.053,
+    "rate": 44100.0,
+    "stereo": false
+   },
+   {
+    "at": 1108712,
+    "bytes": 10360,
+    "frames": 25578.0,
+    "from": "316643",
+    "lead": 0.0,
+    "loop": false,
+    "peak": 0.034,
+    "rate": 44100.0,
+    "stereo": false
+   },
+   {
+    "at": 1119072,
+    "bytes": 10360,
+    "frames": 25578.0,
+    "from": "316643",
+    "lead": 0.0,
+    "loop": false,
+    "peak": 0.047,
+    "rate": 44100.0,
+    "stereo": false
+   },
+   {
+    "at": 1129432,
+    "bytes": 10360,
+    "frames": 25578.0,
+    "from": "316643",
+    "lead": 0.0,
+    "loop": false,
+    "peak": 0.052,
+    "rate": 44100.0,
+    "stereo": false
+   },
+   {
+    "at": 1139792,
+    "bytes": 10360,
+    "frames": 25578.0,
+    "from": "316643",
+    "lead": 0.0,
+    "loop": false,
+    "peak": 0.054,
+    "rate": 44100.0,
+    "stereo": false
+   },
+   {
+    "at": 1150152,
+    "bytes": 10360,
+    "frames": 25578.0,
+    "from": "316643",
+    "lead": 0.0,
+    "loop": false,
+    "peak": 0.375,
+    "rate": 44100.0,
+    "stereo": false
+   },
+   {
+    "at": 1160512,
+    "bytes": 10360,
+    "frames": 25578.0,
+    "from": "316643",
+    "lead": 0.0,
+    "loop": false,
+    "peak": 0.045,
+    "rate": 44100.0,
+    "stereo": false
+   },
+   {
+    "at": 1170872,
+    "bytes": 10360,
+    "frames": 25578.0,
+    "from": "316643",
+    "lead": 0.0,
+    "loop": false,
+    "peak": 0.363,
+    "rate": 44100.0,
+    "stereo": false
+   },
+   {
+    "at": 1181232,
+    "bytes": 10360,
+    "frames": 25578.0,
+    "from": "316643",
+    "lead": 0.0,
+    "loop": false,
+    "peak": 0.044,
+    "rate": 44100.0,
+    "stereo": false
+   }
+  ]
+ },
+ "credits": {
+  "153290": {
+   "by": "gerardcatala",
+   "license": "CC0-1.0",
+   "page": "https://freesound.org/s/153290/",
+   "title": "Coffee machine steam"
+  },
+  "174229": {
+   "by": "cognito perceptu",
+   "license": "CC0-1.0",
+   "page": "https://freesound.org/s/174229/",
+   "title": "restaurant.wav"
+  },
+  "216012": {
+   "by": "brainwaves8",
+   "license": "CC0-1.0",
+   "page": "https://freesound.org/s/216012/",
+   "title": "The Making of a Latte .wav"
+  },
+  "218285": {
+   "by": "tkesslert",
+   "license": "CC0-1.0",
+   "page": "https://freesound.org/s/218285/",
+   "title": "milk frothing"
+  },
+  "260121": {
+   "by": "SpliceSound",
+   "license": "CC0-1.0",
+   "page": "https://freesound.org/s/260121/",
+   "title": "Indoor adult murmur, small group.wav"
+  },
+  "260123": {
+   "by": "SpliceSound",
+   "license": "CC0-1.0",
+   "page": "https://freesound.org/s/260123/",
+   "title": "Indoor adult murmur, large group.wav"
+  },
+  "316643": {
+   "by": "benjaminharveydesign",
+   "license": "CC0-1.0",
+   "page": "https://freesound.org/s/316643/",
+   "title": "dishes clearing.aiff"
+  },
+  "377044": {
+   "by": "13GPanska_Kovanda_Milan",
+   "license": "CC0-1.0",
+   "page": "https://freesound.org/s/377044/",
+   "title": "Placing plate on plates"
+  },
+  "56563": {
+   "by": "guitarguy1985",
+   "license": "CC0-1.0",
+   "page": "https://freesound.org/s/56563/",
+   "title": "coffeegrinder.wav"
+  }
+ },
+ "name": "sounds",
+ "recipe": "a52b2ddd20b3a54037cf7e099848c2c36522aea88e3140efe24f23d0d0e289a8"
+}

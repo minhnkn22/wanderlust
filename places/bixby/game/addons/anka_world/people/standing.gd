@@ -16,7 +16,7 @@ const Pictures := preload("../pictures.gd")
 const Painted := preload("standing.gdshader")
 const Bodywork := preload("../dressing/bodywork.gd")
 
-# Folder -> mesh, look and sheet. One of each, however many stand there.
+# Folder -> weakref(mesh), weakref(look) and sheet. Shared while anyone of that folder lives, then released.
 static var _seen := {}
 var sheet := {}
 ## Motion -> how often it comes, against the others. What is not named never comes.
@@ -29,12 +29,17 @@ var _dice := RandomNumberGenerator.new()
 
 ## False, with a word in the log, if something of it is missing.
 func open(folder: String, number := 1) -> bool:
-	if not _seen.has(folder):
+	var cached: Array = _seen.get(folder, [])
+	var kept_mesh: Mesh = cached[0].get_ref() if cached.size() == 3 else null
+	var kept_skin: Material = cached[1].get_ref() if cached.size() == 3 else null
+	if kept_mesh == null or kept_skin == null:
 		var read := _read(folder)
 		if read.is_empty(): return false
-		_seen[folder] = read
-	mesh = _seen[folder][0]
-	material_override = _seen[folder][1]
+		kept_mesh = read[0]
+		kept_skin = read[1]
+		_seen[folder] = [weakref(kept_mesh), weakref(kept_skin), read[2]]
+	mesh = kept_mesh
+	material_override = kept_skin
 	sheet = _seen[folder][2]
 	var room: Array = sheet.room
 	var low := Vector3(room[0][0], room[0][1], room[0][2])

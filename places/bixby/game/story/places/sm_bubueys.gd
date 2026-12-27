@@ -27,7 +27,7 @@ const BOUNCE := 0.85
 ## pushes it past white. There the lamps give this share of their light. (Sun and sky are one light in the page: tools/play/web/renderer.js.)
 var bounce_share := 1.0
 
-var court := Node3D.new()
+@onready var court := Node3D.new()
 var place := {}
 var plan := {}
 var scans: RefCounted

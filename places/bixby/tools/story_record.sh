@@ -12,7 +12,7 @@ new Function("window", f.readFileSync(p + "/pieces.js", "utf8"))(w)   // It name
 w.atumPieces["programs.json"] = [["programs.json", f.statSync(p + "/programs.json").size]]
 f.writeFileSync(p + "/pieces.js", "window.atumPieces = " + JSON.stringify(w.atumPieces) + ";")
 for (const n of ["programs.json", "pieces.js"]) f.writeFileSync(`${p}/${n}.br`, z.brotliCompressSync(f.readFileSync(`${p}/${n}`), { params: { [z.constants.BROTLI_PARAM_QUALITY]: 9, [z.constants.BROTLI_PARAM_LGWIN]: 24 } }))' "$P"; }
-echo '[]' > "$L/list.json"; put "$L/list.json"
+echo '{"version":2,"context":{},"extensions":[],"first":0,"occasions":["early","drive"],"lines":[],"shaders":[],"programs":[]}' > "$L/list.json"; put "$L/list.json"
 for round in "story 1" "story 2" "road 2" "road 1"; do
   $RUN node "$T/story_browser_check.mjs" --page "$P" --port 8031 --mode ${round% *} --dpr ${round#* } --record "$L/next.json" > "$L/check.json" 2> "$L/check.err" || { tail -3 "$L/check.err"; echo "$round: some checks failed ($L/check.json)" >&2; exit 1; }
   [ -s "$L/next.json" ] || exit 1

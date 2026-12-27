@@ -1,0 +1,401 @@
+extends Node3D
+## The Golden Gate Hotel, 775 Bush Street, San Francisco: the end of the trip. Its front as the laser survey, the city's outline and
+## the hotel's own picture have it, a lobby with a desk and a fire, a stair, and one room with a bay over the street.
+##
+## The scene beside this is written by sources/venues/sf_golden_gate/make.py and carries what the story reads: `Floors`, `Solids`
+## and `Anchors`, in the house's own metres: x east along Bush Street from its west wall, z south into the house from the face of
+## its front, y up from the floor of the lobby. Mount it in the town res://data/story/sf_bush at `mount.at`, turned by `mount.yaw`,
+## of data/story/sf_golden_gate/place.json. Everything hangs on the scene's own position.
+##
+## Floors and solids carry `storey` ([low, high], metres in the house): the room lies over the lobby, and a walker must be told
+## which of the two is underfoot. Atum World's walking/ground.gd knows them from the copy that has `STOREYS`.
+##
+## The windows and the lamps come on by themselves when the sun is low. `lit(true)` or `lit(false)` holds them.
+const Furnished := preload("res://addons/anka_world/interior/furnished.gd")
+const DATA := "res://data/story/sf_golden_gate"
+const WARM := Color(1.0, 0.8, 0.52)
+## What each finish of the front is: colour, roughness, metal. I, from the hotel's picture of its front; the iron is white there.
+const LOOKS := {
+	"wall": [Color(0.86, 0.8, 0.62), 0.9, 0.0], "wall.side": [Color(0.74, 0.71, 0.64), 0.95, 0.0], "wall.inside": [Color(0.9, 0.82, 0.56), 0.9, 0.0],
+	"trim": [Color(0.93, 0.89, 0.76), 0.8, 0.0], "band": [Color(0.07, 0.07, 0.08), 0.6, 0.0], "floor.inside": [Color(0.13, 0.15, 0.18), 0.95, 0.0],
+	"window.frame": [Color(0.09, 0.09, 0.1), 0.5, 0.0], "window.room": [Color(0.06, 0.055, 0.05), 1.0, 0.0], "window.curtain": [Color(0.84, 0.81, 0.73), 0.95, 0.0],
+	"door": [Color(0.16, 0.1, 0.07), 0.5, 0.0], "trim.dark": [Color(0.1, 0.07, 0.05), 0.5, 0.0], "brass": [Color(0.8, 0.62, 0.3), 0.3, 1.0],
+	"porch": [Color(0.08, 0.08, 0.09), 0.55, 0.0], "porch.board": [Color(0.05, 0.05, 0.06), 0.6, 0.0], "roof.bay": [Color(0.1, 0.12, 0.17), 0.55, 0.0],
+	"roof.flat": [Color(0.3, 0.3, 0.3), 0.95, 0.0], "iron": [Color(0.9, 0.88, 0.8), 0.6, 0.3], "iron.grate": [Color(0.82, 0.8, 0.73), 0.7, 0.3],
+	"garage": [Color(0.3, 0.3, 0.32), 0.6, 0.0], "shop.frame": [Color(0.1, 0.1, 0.1), 0.5, 0.0],
+	"pit.soil": [Color(0.16, 0.12, 0.09), 1.0, 0.0], "lamp.steel": [Color(0.42, 0.44, 0.45), 0.5, 0.6], "post.foot": [Color(0.2, 0.2, 0.2), 0.7, 0.3],
+}
+
+## Finishes whose colour is a picture that the models come without, as one tone each.
+const TONES := {"joinery.dark": Color(0.3, 0.18, 0.11), "joinery.deep": Color(0.19, 0.115, 0.075), "timber.frame": Color(0.42, 0.27, 0.17), "accent.marble": Color(0.6, 0.36, 0.31),
+	"accent.log": Color(0.33, 0.23, 0.15)}
+
+## Which colour of a palette a finish takes: wall, trim, band, bay roof.
+const PAINT := ["wall", "trim", "band", "roof.bay"]
+
+const Grove := preload("res://addons/anka_world/planting/grove.gd")
+const Distant := preload("res://addons/anka_world/vehicles/distant.gd")
+const PLANTS := "res://assets/story/sf_bush/plants"
+const CARS := "res://assets/cars"
+## Basis.looking_at turns -Z to where the nose should look. These models look along +Z: -1.
+const NOSE := -1.0
+
+var _looks := {}
+var town: Node3D
+## True once the neighbours' fronts and the street's trees, lamps and cars are there.
+var around := false
+## How long each of the two took, in milliseconds: for whoever measures.
+var timing := {}
+var grove: Node3D
+var _bulb: StandardMaterial3D
+var _street_lamps: Array[OmniLight3D] = []
+var _day_held := false
+@onready var house := Node3D.new()
+var place := {}
+var plan := {}
+var lobby: Node3D
+var upper: Node3D
+var _glass: StandardMaterial3D
+var _lit: StandardMaterial3D
+var _lamps: Array[OmniLight3D] = []
+var _held := -1
+var _on := false
+
+
+func _ready() -> void:
+	place = JSON.parse_string(FileAccess.get_file_as_string(DATA.path_join("place.json")))
+	plan = place.plan
+	house.name = "House"
+	add_child(house)
+	lobby = _furnished("lobby", 0.0)
+	upper = _furnished("upper", place.upper)
+	_front()
+	_words()
+	get_tree().process_frame.connect(_around, CONNECT_ONE_SHOT)
+	_lamp(Vector3(plan.front.door.x, 2.6, -0.5), 6.0, 1.2, 1)
+	_lamp(Vector3(3.5, 2.9, 3.8), 7.0, 0.9, 2)
+	_lamp(Vector3(1.9, 2.2, 6.0), 4.0, 0.7, 2)
+	_lamp(Vector3(4.4, 2.6, 12.0), 6.0, 0.6, 2)
+	_lamp(Vector3(4.8, place.upper + 2.4, 3.4), 6.0, 0.8, 2)
+	_light(false)
+
+
+func _process(_dt: float) -> void:
+	var camera := get_viewport().get_camera_3d()
+	if grove and camera: grove.update(town.global_transform.affine_inverse() * camera.global_position)
+	if town and camera:
+		# On the stair there is a wall on every side: the street is not drawn for an eye there.
+		var eye: Vector3 = house.global_transform.affine_inverse() * camera.global_position
+		var well: Array = plan.ground.stair
+		town.visible = not (eye.x > well[0][0] and eye.x < well[1][0] and eye.z > well[0][1] + 0.3 and eye.z < well[1][1] and eye.y > -0.5 and eye.y < 8.0)
+	var sun := _sun()
+	if sun == null: return
+	if grove and not _day_held: grove.light(Vector3(0.22, 0.27, 0.36) * smoothstep(-0.1, 0.25, sun.global_basis.z.y) + Vector3(sun.light_color.r, sun.light_color.g, sun.light_color.b) * sun.light_energy * 0.3 * float(sun.visible))
+	var high := sun.global_basis.z.y
+	var want := high < 0.12 or not sun.visible or sun.light_energy <= 0.0
+	if _held >= 0: want = _held == 1
+	if want != _on: _light(want)
+	# The rooms' light is baked: the day through their windows, and their lamps, which burn all day in a house this deep.
+	var day := smoothstep(-0.08, 0.3, high) * (1.0 if sun.visible else 0.0)
+	for room in [lobby, upper]:
+		# After dark an eye opens to the lamps: they count for more.
+		if room: room.light(Color(0.95, 0.97, 1.0) * (0.08 + 4.2 * day), Color(1.0, 0.93, 0.82) * lerpf(4.0, 1.7, day))
+
+
+## Windows and lamps on or off, whatever the hour.
+func lit(on: bool) -> void:
+	_held = 1 if on else 0
+
+
+## They follow the sun again.
+func lit_by_sun() -> void:
+	_held = -1
+
+
+## A point of the house in the world.
+func at(p: Vector3) -> Vector3:
+	return house.global_transform * p
+
+
+## The share of open daylight round a point of the world, for `rig.local_level`: the eye opens indoors.
+func level(eye: Vector3) -> float:
+	var p: Vector3 = house.global_transform.affine_inverse() * eye
+	for box in place.inside:
+		if p.x > box[0] and p.x < box[2] and p.z > box[1] and p.z < box[3]:
+			# Just inside the door and at the windows there is more day than at the back.
+			return lerpf(0.34, 0.16, clampf(p.z / 6.0, 0.0, 1.0))
+	return 1.0
+
+
+## The sun, also when it is down and the rig has hidden it: then it is the first such light there is.
+func _sun() -> DirectionalLight3D:
+	var first: DirectionalLight3D = null
+	for node: DirectionalLight3D in get_tree().root.find_children("*", "DirectionalLight3D", true, false):
+		if node.visible and node.light_energy > 0.0: return node
+		if first == null: first = node
+	return first
+
+
+func _light(on: bool) -> void:
+	_on = on
+	for lamp in _lamps: lamp.visible = on or lamp.light_cull_mask == 2
+	for lamp in _street_lamps: lamp.visible = on
+	if _bulb: _bulb.emission_enabled = on
+	if _lit:
+		# By day a window with a lamp behind it is a pane like the others.
+		_lit.emission_enabled = on
+		_lit.emission_energy_multiplier = 1.25
+		_lit.albedo_color = Color(0.9, 0.78, 0.5) if on else Color(0.16, 0.19, 0.22)
+		_lit.metallic = 0.0 if on else 0.6
+		_lit.roughness = 0.2 if on else 0.06
+
+
+func _lamp(p: Vector3, reach: float, energy: float, layer: int) -> void:
+	var lamp := OmniLight3D.new()
+	lamp.position = p
+	lamp.omni_range = reach
+	lamp.light_energy = energy
+	lamp.light_color = WARM
+	lamp.shadow_enabled = false
+	lamp.light_cull_mask = layer
+	house.add_child(lamp)
+	_lamps.append(lamp)
+
+
+func _furnished(name: String, up: float) -> Node3D:
+	var made: Node3D = Furnished.new()
+	made.name = name.capitalize()
+	made.position.y = up
+	house.add_child(made)
+	if not made.open(DATA.path_join(name + ".json")):
+		made.queue_free()
+		return null
+	for node: MeshInstance3D in made.find_children("*", "MeshInstance3D", true, false):
+		# The stair's room has no ceiling and the well over it no floor: the flight goes up through both.
+		var kept := ArrayMesh.new()
+		var over := []
+		for i in node.mesh.get_surface_count():
+			var plain: Material = node.mesh.surface_get_material(i)
+			if plain.resource_name == "accent.void": continue
+			kept.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, node.mesh.surface_get_arrays(i))
+			kept.surface_set_material(kept.get_surface_count() - 1, plain)
+			over.append(node.get_surface_override_material(i))
+		if kept.get_surface_count() < node.mesh.get_surface_count():
+			node.mesh = kept
+			for i in over.size(): node.set_surface_override_material(i, over[i])
+		# Wood and stone come without their colour: here it is as one tone.
+		for i in node.mesh.get_surface_count():
+			var finish: String = node.mesh.surface_get_material(i).resource_name
+			if not TONES.has(finish): continue
+			var m: Material = node.get_active_material(i)
+			if m is ShaderMaterial: m.set_shader_parameter("tint", TONES[finish])
+			elif m is BaseMaterial3D: m.albedo_color = TONES[finish]
+		node.layers = 2
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return made
+
+
+## The street front, the sides and the roof: one mesh by finish, from tools/houses/terrace.py.
+func _front() -> void:
+	var scene := _model(FileAccess.get_file_as_bytes(DATA.path_join("front.glb.bin")), "Front")
+	if scene == null: return
+	house.add_child(scene)
+	_dress(scene, {})
+
+
+## The neighbours' fronts along the street, from tools/houses/row.py: written in the town's metres, so they are set back by where this
+## scene stands in the town. `colours` are wall, trim, band and bay roof of each palette.
+func _row() -> void:
+	var path: String = place.get("row", "")
+	if path == "" or not FileAccess.file_exists(path + ".glb.gz.bin"): return
+	var scene := _model(FileAccess.get_file_as_bytes(path + ".glb.gz.bin").decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP), "Row")
+	if scene == null: return
+	_town().add_child(scene)
+	# Everything painted is one finish that points into a small picture of the palettes.
+	var paint := StandardMaterial3D.new()
+	paint.albedo_texture = _picture(path + ".png")
+	paint.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	paint.roughness = 0.88
+	_looks["paint"] = paint
+	_dress(scene, {})
+	for node: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false): node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## The neighbours and the street come one picture after the house and one after the other, so that no picture waits for all three.
+func _around() -> void:
+	var began := Time.get_ticks_msec()
+	_row()
+	timing["row_ms"] = Time.get_ticks_msec() - began
+	get_tree().process_frame.connect(_finish_around, CONNECT_ONE_SHOT)
+
+
+func _finish_around() -> void:
+	var began := Time.get_ticks_msec()
+	_street()
+	timing["street_ms"] = Time.get_ticks_msec() - began
+	_light(_on)
+	around = true
+
+
+## A node in which the town's own metres hold, wherever the story has set this scene down.
+func _town() -> Node3D:
+	if town == null:
+		town = Node3D.new()
+		town.name = "Town"
+		var at: Array = place.mount.at
+		town.transform = Transform3D(Basis(Vector3.UP, place.mount.yaw), Vector3(at[0], at[1], at[2])).affine_inverse()
+		add_child(town)
+	return town
+
+
+## What stands in the street, from sources/streets/sf_bush/dress.py: the city's trees in their pits, lamps on masts, cars along both kerbs.
+func _street() -> void:
+	var path: String = place.get("town", "").path_join("dress")
+	if not FileAccess.file_exists(path + ".json"): return
+	var dress: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path + ".json"))
+	var scene := _model(FileAccess.get_file_as_bytes(path + ".glb.gz.bin").decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP), "Dress")
+	if scene:
+		_town().add_child(scene)
+		_bulb = StandardMaterial3D.new()
+		_bulb.albedo_color = Color(0.8, 0.8, 0.78)
+		_bulb.emission = Color(1.0, 0.9, 0.72)
+		_bulb.emission_energy_multiplier = 3.0
+		_looks["lamp.glass"] = _bulb
+		_dress(scene, {})
+		for node: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false): node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# A light under each lamp near the house: further ones are seen as their glass alone.
+	var here := Vector3(place.mount.at[0], place.mount.at[1], place.mount.at[2])
+	for at: Array in dress.get("lamps", []):
+		var p := Vector3(at[0], at[1], at[2])
+		if p.distance_to(here) > 75.0: continue
+		var lamp := OmniLight3D.new()
+		lamp.position = p - Vector3(0, 0.4, 0)
+		lamp.omni_range = 20.0
+		lamp.omni_attenuation = 1.4
+		lamp.light_energy = 2.4
+		lamp.light_color = Color(1.0, 0.86, 0.66)
+		lamp.shadow_enabled = false
+		lamp.light_cull_mask = 1
+		_town().add_child(lamp)
+		_street_lamps.append(lamp)
+	if FileAccess.file_exists(PLANTS.path_join("planting.json")):
+		grove = Grove.new()
+		grove.name = "Trees"
+		_town().add_child(grove)
+		if grove.open(PLANTS, {"near": 60.0, "mid": 400.0, "band": 8.0, "step": 1.5, "breeze": 0.05}):
+			var rows := {}
+			for row: Array in dress.get("trees", []):
+				if not rows.has(row[0]): rows[row[0]] = PackedFloat32Array()
+				rows[row[0]].append_array([row[1], row[2], row[3], row[4], row[5]])
+			for kind: String in rows: grove.plant(kind, rows[kind])
+			grove.finish()
+			grove.light(Vector3(0.5, 0.55, 0.6))
+		else:
+			grove.queue_free()
+			grove = null
+	var cars: Array = dress.get("cars", [])
+	if cars.is_empty(): return
+	var parked: Node3D = Distant.new()
+	parked.name = "Parked"
+	_town().add_child(parked)
+	parked.begin()
+	for row: Dictionary in cars:
+		var folder := CARS.path_join(row.car)
+		if not parked.add(folder): continue
+		var p := Vector3(row.at[0], row.at[1], row.at[2])
+		# The car's nose looks along the street and rises with it.
+		var nose := Vector3(row.heading[0], row.slope, row.heading[1]).normalized()
+		parked.put(folder, Transform3D(Basis.looking_at(nose * NOSE, Vector3.UP), p), Color(row.paint), 0, parked.FINE)
+	parked.finish()
+
+
+## The light on level ground, as lighting/light_rig.gd has it. Without it the trees read it off the sun.
+func daylight(day: Vector3) -> void:
+	_day_held = true
+	if grove: grove.light(day)
+
+
+func _picture(path: String) -> Texture2D:
+	if ResourceLoader.exists(path): return load(path)
+	return ImageTexture.create_from_image(Image.load_from_file(path))
+
+
+func _model(bytes: PackedByteArray, name: String) -> Node3D:
+	var doc := GLTFDocument.new()
+	var state := GLTFState.new()
+	if bytes.is_empty() or doc.append_from_buffer(bytes, "", state) != OK:
+		push_error("%s cannot be read" % name)
+		return null
+	var scene := doc.generate_scene(state)
+	scene.name = name
+	return scene
+
+
+## Every finish of a front gets its look. One that is named after a palette ("wall@rose") takes its colour from there.
+func _dress(scene: Node3D, colours: Dictionary) -> void:
+	if _glass == null:
+		_glass = StandardMaterial3D.new()
+		_glass.albedo_color = Color(0.1, 0.13, 0.16)
+		_glass.roughness = 0.06
+		_glass.metallic = 0.6
+		_lit = StandardMaterial3D.new()
+		_lit.roughness = 0.2
+		_lit.emission_enabled = true
+		_lit.emission = WARM
+		for k in ["window.pane", "window.lit", "door.glass"]: _looks[k] = _glass if k != "window.lit" else _lit
+	for node: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+		for i in node.mesh.get_surface_count():
+			var finish: String = node.mesh.surface_get_material(i).resource_name
+			if not _looks.has(finish):
+				var part := finish.get_slice("@", 0)
+				var look: Array = LOOKS.get(part, [Color(0.7, 0.7, 0.7), 0.8, 0.0])
+				var m := StandardMaterial3D.new()
+				m.albedo_color = look[0]
+				m.roughness = look[1]
+				m.metallic = look[2]
+				var tones: Array = colours.get(finish.get_slice("@", 1), [])
+				var k := PAINT.find(part)
+				if k >= 0 and tones.size() == 4: m.albedo_color = Color.html(tones[k])
+				if part == "window.curtain" or part.begins_with("iron"): m.cull_mode = BaseMaterial3D.CULL_DISABLED
+				_looks[finish] = m
+			node.set_surface_override_material(i, _looks[finish])
+
+
+## The name over the door and down the corner: our own lettering, no mark of the house's.
+func _words() -> void:
+	var marks: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA.path_join("front.json")))
+	var board: Array = marks.get("porch", [plan.front.door.x, 3.06, -1.0])
+	_label("GOLDEN GATE HOTEL", Vector3(board[0], board[1], board[2] - 0.012), PI, 0.13, Color(0.93, 0.8, 0.45))
+	_label("775", Vector3(board[0], board[1] + 0.42, board[2] - 0.05), PI, 0.16, Color(0.93, 0.8, 0.45))
+	# A blade down the east corner, read from up and down the street.
+	var x: float = plan.lot.width - 0.08
+	var blade := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(0.1, 4.2, 0.62)
+	blade.mesh = box
+	var dark := StandardMaterial3D.new()
+	dark.albedo_color = Color(0.06, 0.07, 0.09)
+	dark.roughness = 0.5
+	blade.material_override = dark
+	blade.position = Vector3(x, 7.6, -0.6)
+	house.add_child(blade)
+	var letters := "HOTEL"
+	for i in letters.length():
+		for side in [-1.0, 1.0]:
+			_label(letters[i], Vector3(x + side * 0.052, 9.1 - i * 0.74, -0.6), side * PI / 2.0, 0.5, Color(0.95, 0.84, 0.5))
+
+
+func _label(text: String, p: Vector3, turn: float, size: float, colour: Color) -> void:
+	var label := Label3D.new()
+	label.text = text
+	label.font_size = 96
+	label.pixel_size = size / 96.0
+	label.outline_size = 0
+	label.modulate = colour
+	label.shaded = false
+	label.double_sided = false
+	label.alpha_cut = Label3D.ALPHA_CUT_DISCARD
+	label.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	label.position = p
+	label.rotation.y = turn
+	house.add_child(label)
