@@ -1,4 +1,4 @@
-"""The room's surface pictures, drawn here or cut from CC0 scans: surfaces.py SCANS OUT
+"""The room's surface pictures, drawn here or cut from CC0 scans: surfaces.py SCANS OUT [street]
 
 SCANS holds the Poly Haven folders named in README.md. Each finish gets NAME.jpg (colour) and, where it has any
 relief, NAME_n.png: red and green are the slope, blue is roughness against the finish's own (0.5 is no change).
@@ -41,7 +41,7 @@ def keep(out, name, colour=None, packed=None):
         Image.fromarray((np.clip(colour, 0, 1) * 255 + 0.5).astype("u1")).save(out / f"{name}.jpg", quality=90, subsampling=0)
     if packed is not None:
         im = Image.fromarray((np.clip(packed, 0, 1) * 255 + 0.5).astype("u1"))
-        if size := {"floor": 1024, "tile": 512, "band": 256, "bathfloor": 512, "concrete": 512, "stucco": 512, "plaster": 512}.get(name):
+        if size := {"floor": 1024, "tile": 512, "band": 256, "bathfloor": 512, "concrete": 512, "stucco": 512, "plaster": 512, "shingle": 512}.get(name):
             im = im.resize((size, size), Image.LANCZOS)
         im.save(out / f"{name}_n.png", optimize=True)
 
@@ -273,9 +273,44 @@ def sprig(out):
     keep(out, "sprig", np.asarray(im.filter(ImageFilter.GaussianBlur(0.8)), "f4") / 255)
 
 
+def street(scans, out):
+    """What the ground, the pavements and the roofs outside are made of. Each picture is divided by its own mean in the game."""
+    c, n = scan(scans, "asphalt_floor"), scan(scans, "asphalt_floor", "nor_gl")
+    grey = c.mean(-1)
+    grey = grey - nd.gaussian_filter(grey, 60, mode="wrap") + 0.45
+    grit = np.clip(0.45 + (grey - 0.45) * 1.15, 0, 1)
+    keep(out, "grit", np.array(Image.fromarray((np.repeat(grit[..., None], 3, 2) * 255).astype("u1")).resize((512, 512), Image.LANCZOS), "f4") / 255)
+    slope = np.dstack([n[..., 0], n[..., 1], np.full(n.shape[:2], 0.5)])
+    Image.fromarray((slope * 255).astype("u1")).resize((512, 512), Image.LANCZOS).save(out / "grit_n.png", optimize=True)
+    # A pavement square of five feet: tooled edges a finger wide, brushed across, trodden darker in its middle.
+    k = 768
+    y, x = np.mgrid[0:k, 0:k] / k
+    edge = np.minimum(np.minimum(x, 1 - x), np.minimum(y, 1 - y)) * 1.52
+    v = 0.60 * (1 + 0.055 * noise(k, k, 3, 51, 5) + 0.016 * noise(k, k, 190, 52, 1) + 0.02 * noise(k, k, 6, 53, 2, 30))
+    v *= 1 + 0.06 * np.exp(-(((edge - 0.022) / 0.014) ** 2)) - 0.62 * np.exp(-((edge / 0.0045) ** 2)) - 0.10 * np.exp(-((edge / 0.05) ** 2))
+    spots = (noise(k, k, 26, 54, 1) > 2.7).astype("f4")
+    v *= 1 - 0.3 * nd.gaussian_filter(spots, 1.0)
+    keep(out, "walk", v[..., None] * np.array([1.0, 0.985, 0.95]))
+    # Asphalt shingles: courses of 14 cm, tabs of 30 cm, two metres square.
+    rows, tabs, rng = 14, 20, np.random.default_rng(55)
+    course, down = np.floor(y * rows).astype(int), (y * rows) % 1
+    shift = rng.uniform(0, 1, rows)[course]
+    tab = np.floor(x * tabs / 3 * 1.0 + shift * 1).astype(int) % 7
+    along = (x * tabs / 3 + shift) % 1
+    shade = rng.normal(0, 1, (rows, 7))[course, tab]
+    v = 0.5 * (1 + 0.10 * shade + 0.09 * noise(k, k, 190, 56, 1) + 0.05 * noise(k, k, 3, 57, 3))
+    slit = np.exp(-(((np.minimum(along, 1 - along)) * 0.3 / 0.004) ** 2)) * (down < 0.95)
+    v *= 1 - 0.45 * slit - 0.42 * np.exp(-(((1 - down) * 0.143 / 0.010) ** 2)) - 0.12 * (1 - down) ** 4
+    keep(out, "shingle", np.repeat(v[..., None], 3, 2))
+    h = 0.006 * down + 0.0004 * noise(k, k, 190, 58, 1) - 0.003 * slit
+    keep(out, "shingle", None, relief(h.astype("f4"), 2.0, 0.5 + 0 * h))
+
+
 def main():
     scans, out = Path(sys.argv[1]).expanduser(), Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
+    if "street" in sys.argv:
+        return street(scans, out)
     floor(scans, out)
     wood(scans, out, "chest", (0.285, 0.150, 0.100), 3)
     wood(scans, out, "boards", (0.17, 0.115, 0.09), 4, 1.3)

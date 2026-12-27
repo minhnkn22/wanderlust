@@ -2,42 +2,44 @@
  "plants": {
   "ficus": {
    "about": "Ficus microcarpa 'Nitida', the round crown opposite: city tree inventory, crown from the laser",
-   "form": "tree",
+   "form": "bush",
    "height": 7.6,
    "reach": 6.0,
-   "clear": 1.0,
-   "bole": 0.34,
-   "twig": 0.85,
-   "thin": 6,
-   "boughs": 15,
+   "clear": 1.5,
+   "bole": 0.3,
+   "twig": 0.62,
+   "thin": 3,
    "seeds": [
     1
    ],
    "leaf": {
     "scan": "LeafSet022",
     "tone": [
-     0.235,
-     0.3,
-     0.15
+     0.185,
+     0.27,
+     0.125
     ]
    },
    "twigs_like": {
-    "leaves": 80,
-    "leaf": 0.1,
+    "leaves": 140,
+    "leaf": 0.095,
     "width": 0.8,
-    "forks": 9,
+    "forks": 11,
     "wood": [
-     0.42,
-     0.39,
-     0.34
+     0.3,
+     0.27,
+     0.22
     ]
    },
    "bark": "bark",
    "bark_tone": [
-    0.5,
-    0.47,
-    0.42
-   ]
+    0.36,
+    0.33,
+    0.29
+   ],
+   "twigs": 2600,
+   "loose": 0.1,
+   "bristle": 0.6
   },
   "gum": {
    "about": "Eucalyptus lehmannii and Melaleuca nesophila on the slope: low, wide, many stems",
@@ -46,8 +48,8 @@
    "reach": 3.3,
    "clear": 0.5,
    "bole": 0.13,
-   "twig": 0.75,
-   "thin": 6,
+   "twig": 0.4,
+   "thin": 2,
    "boughs": 11,
    "seeds": [
     1,
@@ -56,26 +58,27 @@
    "leaf": {
     "scan": "LeafSet013",
     "tone": [
-     0.3,
-     0.345,
-     0.215
+     0.245,
+     0.31,
+     0.19
     ]
    },
    "twigs_like": {
-    "leaves": 70,
-    "leaf": 0.16,
-    "forks": 8,
+    "leaves": 120,
+    "leaf": 0.12,
+    "forks": 10,
     "wood": [
      0.38,
      0.31,
      0.25
-    ]
+    ],
+    "width": 1.1
    },
    "bark": "bark",
    "bark_tone": [
-    0.44,
-    0.37,
-    0.31
+    0.31,
+    0.26,
+    0.215
    ]
   },
   "scrub": {
@@ -84,10 +87,10 @@
    "height": 1.5,
    "reach": 1.25,
    "bole": 0.03,
-   "twig": 0.44,
-   "twigs": 240,
-   "thin": 6,
-   "loose": 0.1,
+   "twig": 0.26,
+   "twigs": 300,
+   "thin": 2,
+   "loose": 0.16,
    "bristle": 0.8,
    "seeds": [
     1,
@@ -96,15 +99,15 @@
    "leaf": {
     "scan": "LeafSet024",
     "tone": [
-     0.37,
-     0.385,
-     0.255
+     0.33,
+     0.355,
+     0.24
     ]
    },
    "twigs_like": {
-    "leaves": 80,
-    "leaf": 0.085,
-    "forks": 9,
+    "leaves": 110,
+    "leaf": 0.075,
+    "forks": 11,
     "wood": [
      0.4,
      0.33,
@@ -124,10 +127,10 @@
    "height": 2.2,
    "reach": 1.5,
    "bole": 0.04,
-   "twig": 0.4,
-   "twigs": 330,
-   "thin": 6,
-   "loose": 0.04,
+   "twig": 0.27,
+   "twigs": 460,
+   "thin": 2,
+   "loose": 0.07,
    "bristle": 0.3,
    "seeds": [
     1,
@@ -136,14 +139,14 @@
    "leaf": {
     "scan": "LeafSet022",
     "tone": [
-     0.25,
-     0.325,
-     0.165
+     0.195,
+     0.29,
+     0.135
     ]
    },
    "twigs_like": {
-    "leaves": 60,
-    "leaf": 0.1,
+    "leaves": 110,
+    "leaf": 0.075,
     "forks": 8,
     "wood": [
      0.36,

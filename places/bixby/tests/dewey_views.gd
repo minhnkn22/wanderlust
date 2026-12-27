@@ -4,6 +4,7 @@ extends SceneTree
 ## Prints for every view its draw calls, triangles, texture and buffer memory, and frame time.
 const Rig := preload("res://addons/anka_world/lighting/light_rig.gd")
 const Clock := preload("res://addons/anka_world/lighting/clock.gd")
+const Car := preload("res://addons/anka_world/vehicles/car.gd")
 const PLACE := "res://story/places/sm_dewey.tscn"
 const BLOCK := "res://story/places/sm_dewey_block.gd"
 ## Name to eye, target, vertical field of view. Metres in the room's own frame, outdoors is -x and -z.
@@ -22,6 +23,8 @@ const VIEWS := {
 	"front": [Vector3(-9.5, 1.6, -7.5), Vector3(-1.0, 1.4, 1.0), 55.0],
 	"bend": [Vector3(-14.5, 1.15, -9.5), Vector3(6.0, 1.3, -14.0), 62.0],
 	"across": [Vector3(-3.0, 1.6, -4.5), Vector3(6.0, 3.5, -30.0), 62.0],
+	"car": [Vector3(-11.6, 1.5, -2.6), Vector3(-4.6, .7, 3.0), 50.0],
+	"wheel": [Vector3.ZERO, Vector3.FORWARD, 70.0],
 	"above": [Vector3(0, 95, -10), Vector3(0, 0, -10.01), 60.0],
 }
 
@@ -53,13 +56,17 @@ func run() -> void:
 	place.set_hour(hour)
 	var clock := Clock.new(34.01, -10.0, hour)
 	var sun: Vector3 = clock.sun()
+	var block: Node3D
 	if ResourceLoader.exists(BLOCK):
-		var block: Node3D = load(BLOCK).new()
+		if not load(BLOCK).can_instantiate(): quit(1); return
+		block = load(BLOCK).new()
 		root.add_child(block)
+		block.set_hour(hour)
 		sun = sun.rotated(Vector3.UP, block.north())
 	rig.sun_direction = sun
 	rig.update_light()
 	rig.update_sky()
+	if block: block.lit_by(rig)
 	var camera := Camera3D.new()
 	camera.near = .05
 	camera.far = 2000.0
@@ -68,6 +75,12 @@ func run() -> void:
 	if words.has("open"): place.get_node("Solids/Door").visible = false
 	if words.has("shut"): place.toggle_blinds()
 	if words.has("dark"): place.toggle_lamps()
+	var car: Car
+	if names.has("car") or names.has("wheel"):
+		car = Car.new()
+		root.add_child(car)
+		car.open("res://assets/cars/model_y", {"inside": names.has("wheel"), "probe": false})
+		car.shadows(false)
 	await create_timer(1.2).timeout
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	var tag := "gl" if RenderingServer.get_current_rendering_method() == "gl_compatibility" else "fp"
@@ -76,6 +89,18 @@ func run() -> void:
 		camera.position = v[0]
 		camera.fov = v[2]
 		camera.look_at(v[1], Vector3.FORWARD if id == "above" else Vector3.UP)
+		if car:
+			# On the forecourt, and in the lane before the bend with the player at the wheel.
+			var at := Vector3(-11.0, 0, -13.4) if id == "wheel" else Vector3(-6.6, 0, 2.7)
+			car.transform = block.stand(at.x, at.z, -PI*.5 if id == "wheel" else 0.0)
+			block.carry(car, rig.sun)
+			for i in 4:
+				car.put(0.0)
+				car.show_at(.05, camera, {"inside": id == "wheel", "daylight": rig.day, "awake": id == "wheel"})
+				car.light(rig)
+			if id == "wheel":
+				camera.global_transform = car.global_transform*car.view()
+		place.arrive()
 		for i in 6: await process_frame
 		var from := Time.get_ticks_usec()
 		for i in 30: await process_frame

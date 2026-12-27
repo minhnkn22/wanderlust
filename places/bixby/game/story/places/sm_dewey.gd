@@ -10,11 +10,14 @@ const HERE := "res://story/places/sm_dewey/"
 const DAY := [
 	[0.0, Vector3(.012, .016, .030)], [5.6, Vector3(.012, .016, .030)], [6.6, Vector3(1.5, 1.7, 2.3)],
 	[8.1, Vector3(15.0, 14.6, 14.2)], [12.0, Vector3(18.0, 17.4, 16.4)], [16.5, Vector3(13.0, 11.8, 10.2)],
-	[18.1, Vector3(2.3, 1.7, 1.5)], [19.0, Vector3(.10, .12, .22)], [24.0, Vector3(.012, .016, .030)],
+	[17.4, Vector3(2.6, 2.0, 1.9)], [18.0, Vector3(.30, .32, .52)], [18.8, Vector3(.012, .016, .030)], [24.0, Vector3(.012, .016, .030)],
 ]
 const ROOMS := {"bedroom": "a", "bath": "b"}
 const LAMP := 8.5
 const OPEN_ANGLE := -1.75
+## An eye that has got used to the street finds a room dim, and the porch belongs to the street: shares of the light indoors.
+const FROM_OUTSIDE := .09
+const PORCH := .065
 const TILT := {"open": .2443, "shut": 1.22}
 
 var hour := 8.1
@@ -23,6 +26,8 @@ var blinds_open := true
 var ringing := false
 
 var _worn: Array[ShaderMaterial] = []
+var _porch: Array[ShaderMaterial] = []
+var _used_to := 1.0
 var _slats: ShaderMaterial
 var _clock: ShaderMaterial
 var _lamp_glass: Array[ShaderMaterial] = []
@@ -49,7 +54,7 @@ func _ready() -> void:
 		node.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 		var page: int = _told.pages.get(String(node.name).trim_suffix("0"), 0)
 		for i in node.mesh.get_surface_count():
-			node.set_surface_override_material(i, _material(node.mesh.surface_get_material(i).resource_name, page, String(node.name).begins_with("Slats")))
+			node.set_surface_override_material(i, _material(node.mesh.surface_get_material(i).resource_name, page, String(node.name).begins_with("Slats"), String(node.name).begins_with("Porch")))
 	_hang_door(model)
 	_door.visibility_changed.connect(_swing)
 	_show_light()
@@ -63,8 +68,8 @@ func _vector(a: Array) -> Vector3:
 	return Vector3(a[0], a[1], a[2])
 
 
-func _material(finish: String, page: int, slat: bool) -> ShaderMaterial:
-	var key := "%s/%d/%s" % [finish, page, slat]
+func _material(finish: String, page: int, slat: bool, porch: bool) -> ShaderMaterial:
+	var key := "%s/%d/%s/%s" % [finish, page, slat, porch]
 	if _pages.has(key): return _pages[key]
 	var look: Dictionary = _told.finishes[finish]
 	var m := ShaderMaterial.new()
@@ -104,7 +109,7 @@ func _material(finish: String, page: int, slat: bool) -> ShaderMaterial:
 		m.set_shader_parameter(room + "_sky", _texture(room + "_sky.png"))
 		m.set_shader_parameter(room + "_lamp", _texture(room + "_lamp.png"))
 		for id in ["low", "high", "eye"]: m.set_shader_parameter("%s_%s" % [id, to], _vector(_told.rooms[room][id]))
-	_worn.append(m)
+	(_porch if porch else _worn).append(m)
 	return m
 
 
@@ -132,12 +137,20 @@ func _sky_light() -> Vector3:
 
 
 func _show_light() -> void:
+	# With the lamps off by night the eye opens: it finds its way by the screen and by what comes through the window.
+	var dark := (1.0-_lamp_now)*(1.0-smoothstep(.1, 1.5, _sky_light().y))
 	# Shut slats keep out four fifths of the day.
-	var day := _sky_light()*lerpf(1.0, .2, _blind_now)
+	var day := _sky_light()*lerpf(1.0, .2, _blind_now)*(1.0+9.0*dark)
+	# By night the lantern beside it lights the porch.
+	var lantern := Vector3(1.0, .62, .30)*.34*maxf(1.0-smoothstep(5.9, 6.6, hour), smoothstep(17.7, 18.4, hour))
+	for m in _porch:
+		m.set_shader_parameter("dewey_sky", _sky_light()*PORCH+lantern)
+		m.set_shader_parameter("dewey_lamp", Vector3.ONE*LAMP*_lamp_now*PORCH)
 	for m in _worn:
-		m.set_shader_parameter("dewey_sky", day)
-		m.set_shader_parameter("dewey_lamp", Vector3.ONE*LAMP*_lamp_now)
-	for m in _lamp_glass: m.set_shader_parameter("power", lerpf(.25, 5.0, _lamp_now))
+		m.set_shader_parameter("dewey_sky", day*_used_to)
+		m.set_shader_parameter("dewey_lamp", Vector3.ONE*LAMP*_lamp_now*_used_to)
+		m.set_shader_parameter("dewey_screen", Vector3(.40, .51, .56)*dark)
+	for m in _lamp_glass: m.set_shader_parameter("power", lerpf(.01+.24*clampf(_sky_light().y/14.0, 0.0, 1.0), 5.0, _lamp_now))
 	if _slats: _slats.set_shader_parameter("turn", lerpf(TILT.open, TILT.shut, _blind_now))
 	if _clock: _clock.set_shader_parameter("minutes", floorf(hour*60.0+.01))
 
@@ -165,5 +178,19 @@ func ring(on := true) -> void:
 	ringing = on
 
 
-func _process(_delta: float) -> void:
+## The eye is used to where it is at once, after a cut.
+func arrive() -> void:
+	_process(9.0)
+
+
+func _process(delta: float) -> void:
+	var camera := get_viewport().get_camera_3d()
+	if camera:
+		# By night the street is no brighter than the room.
+		var p := to_local(camera.global_position)
+		var outside := smoothstep(0.0, 1.0, maxf(-.2-p.x, -p.z)/.9)*smoothstep(1.0, 6.0, _sky_light().y)
+		var to := lerpf(1.0, FROM_OUTSIDE, outside)
+		if absf(to-_used_to) > .004:
+			_used_to = move_toward(_used_to, to, delta*1.6)
+			_show_light()
 	if ringing: _clock.set_shader_parameter("power", 1.6 if fmod(Time.get_ticks_msec()/1000.0, 1.0) < .55 else .1)

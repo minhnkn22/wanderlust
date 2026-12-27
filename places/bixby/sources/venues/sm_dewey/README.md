@@ -15,9 +15,14 @@ PY=~/Wanderlust-native/tools/py/bin/python3; ATUM=path/to/Atum-World   # with to
 cd places/bixby
 $PY sources/venues/sm_dewey/surfaces.py SCANS MAPS                              # 20 s: floor, wood, plaster, cloth, tile, stone, two pictures
 $PY sources/venues/sm_dewey/room.py $ATUM MAPS game/story/places/sm_dewey       # 100 s, with "draft" 20 s: geometry, light, what mirrors see, sm_dewey.tscn
+$PY sources/venues/sm_dewey/surfaces.py SCANS game/data/story/sm_dewey street   # 5 s: asphalt, paving, shingles
+(cd $ATUM; $PY -m tools.planting.grow PLACE/sources/venues/sm_dewey/plants.json LEAVES PLACE/game/data/story/sm_dewey/plants)   # 12 s
+$PY sources/venues/sm_dewey/block.py $ATUM SURVEY game/data/story/sm_dewey      # 31 s, with "draft" 10 s: street, houses, shade
+$GODOT --path game --script tests/dewey_views.gd -- OUT                         # pictures of all of it, names and words at its top
 ```
 
-`SCANS` holds one folder for each scan of Poly Haven and ambientCG named in `surfaces.py`. Axes: metres, y up from the oak floor. Seen from the bed, -x is
+`SURVEY` is a folder with what "The street" below names: `ground.npy` and `top.npy` (heights every 0.25 m over 150 x 150 m, bare and with all that stands on it),
+`points.npz` (the laser's returns), `outlines.json` (the county's) and `photo.webp` (the aerial photograph, cut to the same square). `SCANS` holds one folder for each scan of Poly Haven and ambientCG named in `surfaces.py`. Axes: metres, y up from the oak floor. Seen from the bed, -x is
 out of the door and -z out of the window. The house stands 31.9 degrees off north.
 
 | File | Has |
@@ -25,7 +30,8 @@ out of the door and -z out of the window. The house stands 31.9 degrees off nort
 | `room.py` | Walls, openings, joinery, furniture and where each thing stands; the kit's `Scene` draws it |
 | `build.py` | Sky, bake of its light and the lamps' (Atum World `tools/roomlight`), four small panoramas for what shines, `sm_dewey.tscn`, import settings |
 | `surfaces.py` | Finishes, from free scans or drawn |
-| `plan.py` | The street, traced in metres |
+| `plan.py` | The street, traced in metres; the house, read off the laser by hand |
+| `block.py` | Ground, kerbs, lanes, houses, tank, poles, planting, and the light of 8:06, 12:30 and 16:48 baked in |
 | `plants.json` | Four kinds of plants, grown by `tools/planting/grow.py` |
 
 ## The room: from which picture each part is
@@ -54,10 +60,43 @@ ceiling, with a queen mattress (1.52 m), the 55-inch screen (1.21 m) and the doo
 **Inferred:** how deep the shower is and its fittings, the porch (x -1.80 to -0.38) and its ceiling, all backs of things, the light: sky through a window to
 the north-north-west, no sun indoors at any hour. **Invented:** the alarm clock, the picture on the screen (our own Big Sur), the print in the bath.
 
+## The street: what is measured and what is not
+
+Plan metres count from 118.45631 W, 34.00969 N, x to the east and z to the south. `sm_dewey_block.gd` turns all of it into the room's frame.
+
+| Part | How it is known |
+| --- | --- |
+| Heights of the ground, the slope, kerbs' places, 14 houses' eaves and ridges, the tank, six poles and two lamps, crowns of trees | **Measured** in the laser survey. Ridges of my own house come out within 0.1 m, those of the others within 0.2 to 0.5 m |
+| Kerbs, lanes, green paint, buffers, arrows, islands, forecourt, solar panels, parked cars' places | **Measured**: traced over the aerial photograph at 0.3 m a pixel. Laid over it again they lie within half a metre |
+| Outlines of houses | **Measured** by the county |
+| Kinds of trees on the public ground | City's inventory of trees; their size from the laser |
+| Colours of roofs and soil | **Read off** the aerial photograph |
+| Width of a stripe, size of cyclist and arrows, posts of 0.91 m | **Inferred** from the federal manual for markings (MUTCD) |
+| Wires between the poles, the low wall before the bed, the line to the roof | **Inferred**: a laser does not see a wire, but it saw the arms they hang on, and a step in the ground |
+| Windows, doors and garage doors of the houses, colours of walls | **Invented**, except the window and the door of the room itself |
+| Bins, lantern, electric meter, downspouts, vent, shrubs in the beds and on the islands, dry grass, cracks and oil | **Invented**, of the kind that every house and street here has |
+| Which cars stand in the driveways | **Invented**. No car has a number plate |
+
+The laser survey found a car exactly where the story parks the white one.
+
+## Light
+
+The room's light is its own bake. Outdoors the sun of `light_rig.gd` shines on everything and a shader takes away what houses, trees and slope keep off: baked for three hours and blended between them, since a
+browser cannot afford shadow maps here. The one car that moves throws a shadow that the ground's shader works out (`carry`). An eye used to the street sees the room darker, and the other way round (`FROM_OUTSIDE`).
+
 ## Sources and licences
 
 | What | Licence |
 | --- | --- |
-| Oak, cherry, plaster, cotton, concrete, stucco: [Poly Haven](https://polyhaven.com/license) and [ambientCG](https://docs.ambientcg.com/license/), named in `surfaces.py` | CC0 1.0 |
+| Heights and points: USGS 3D Elevation Program, `CA_LosAngeles_1_B23`, 2023 | public domain |
+| Aerial photograph: USDA NAIP 2022, 0.3 m | public domain |
+| Outlines of houses: Los Angeles County, `LARIAC_Buildings_2020` | published by the county as open data. **Its terms have not been read yet**: do so before a release, or take the outlines from the laser |
+| Trees of the city: Santa Monica open data, Trees Inventory | ODC-BY 1.0 |
+| Oak, cherry, plaster, cotton, concrete, stucco, asphalt, shingles: [Poly Haven](https://polyhaven.com/license) and [ambientCG](https://docs.ambientcg.com/license/), named in `surfaces.py` | CC0 1.0 |
 | Tiles, stone top, basket, both pictures | drawn here |
 | Leaves of the plants: ambientCG LeafSet013, 022, 024 | CC0 1.0 |
+
+## What still does not look like a photograph
+
+Trees over 70 m off are flat pictures, and crowns near by have fewer leaves than real ones. Windows of the other houses mirror a drawn sky, not the street. Walls and roofs of the neighbours are clean and have no
+curtains, plants or things behind them. The slope has no single blades of grass.

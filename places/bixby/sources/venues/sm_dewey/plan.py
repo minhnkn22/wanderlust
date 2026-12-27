@@ -48,11 +48,13 @@ DASHED_NORTH = [((17, -33), (6.5, -25.9))]
 # Kerbs that drop for a driveway.
 DROPS_SOUTH = [((-13.4, -4.4), (-3.8, -8.6)), ((-39.6, 9.4), (-32.2, 5.7)), ((45, 14), (49, 18.3))]
 # Concrete and other hard ground in front of the houses.
-FORECOURT = [(-13.6, -1.9), (-10, -3.4), (-5.4, -5.4), (-4.4, -3.3), (0.2, -3.4), (3.4, 1.2), (2.1, 2.1), (-1.0, 4.8), (-7.7, 9.0), (-11.6, 4.4), (-10.6, 2.0)]
+FORECOURT = [(-13.6, -1.9), (-10, -3.4), (-5.4, -5.4), (-4.38, -5.49), (-0.05, -3.36), (1.61, -0.68), (3.4, 1.2), (2.1, 2.1), (-1.0, 4.8), (-7.7, 9.0), (-11.6, 4.4), (-10.6, 2.0)]
 DRIVE_WEST = [(-38.8, 11.4), (-34.6, 9.4), (-30.0, 20.6), (-33.6, 24.6), (-38.2, 21.6)]
 PAVING_WEST = [(-34.6, 9.4), (-32.2, 8.0), (-23.6, 14.6), (-24.6, 19.6), (-29.4, 19.0)]
 DRIVE_FAR = [(-62, 16), (-55.5, 26.6), (-50.8, 28.4), (-49, 34.6), (-53, 41), (-66, 28)]
 DRIVE_EAST = [(53.6, -9.2), (62, -13.9), (59.4, -19.0), (56.6, -18.0)]
+# The bed before the house lies half a metre higher than the forecourt: the laser has a step there. That a low wall holds it is inferred.
+BED_WALL = [(1.55, -0.78), (-0.05, -3.36), (-4.38, -5.49)]
 CONCRETE = [FORECOURT, DRIVE_WEST, DRIVE_FAR, DRIVE_EAST]
 # The round reservoir on the slope: middle, radii of the drum on top, of the drum's foot and of the rim, heights over the datum.
 TANK = dict(at=(-37.6, -64.0), hub=6.7, hub_top=35.8, inner=31.2, rim=22.6, rim_top=29.6)
@@ -68,28 +70,32 @@ POLES = [
 SPANS = [(0, 1), (1, 2), (2, 3), (1, 4), (4, 5)]
 LAMPS = [dict(at=(-67.5, -5.4), tall=9.3, to=(-66.6, -2.6)), dict(at=(45.2, -7.4), tall=8.7, to=(43.4, -4.6))]
 
-
-def curve(points, step=0.5):
-    """A smooth way through traced points, resampled evenly."""
-    from scipy.interpolate import PchipInterpolator
-
-    p = np.array(points, float)
-    t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
-    fine = np.linspace(0, t[-1], max(2, int(t[-1] / 0.1)))
-    q = np.stack([PchipInterpolator(t, p[:, k])(fine) for k in (0, 1)], -1)
-    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]
-    at = np.linspace(0, s[-1], max(2, int(round(s[-1] / step)) + 1))
-    return np.stack([np.interp(at, s, q[:, k]) for k in (0, 1)], -1)
-
-
-def beside(line, off):
-    """The line moved to its left, seen from above with z to the south."""
-    t = np.gradient(line, axis=0)
-    t /= np.linalg.norm(t, axis=1, keepdims=True)
-    return line + np.stack([t[:, 1], -t[:, 0]], -1) * off
-
-
-def stretch(line, a, b):
-    """The part of a line between the points nearest to a and b."""
-    i, j = (int(np.linalg.norm(line - np.array(p), axis=1).argmin()) for p in (a, b))
-    return line[min(i, j) : max(i, j) + 1]
+# My own house, read off the laser by hand in the room's frame (heights over its floor): the wing with the room, the main house behind it and what lies behind that.
+HOUSE = dict(at=ZERO.tolist(), yaw=0.55633, parts=[
+    dict(box=[-1.93, -0.18, 5.10, 5.70], roof="gable", way=1, eave=2.45, rise=0.90),
+    dict(box=[-7.69, 5.65, 5.30, 16.5], roof="gable", way=0, eave=2.50, rise=1.62),
+    dict(box=[-7.20, 16.5, -1.60, 19.2], roof="gable", way=1, eave=2.70, rise=0.80),
+    dict(box=[-0.50, 16.5, 5.30, 18.5], roof="gable", way=1, eave=2.45, rise=0.75),
+])  # fmt: skip
+HOUSE_LOOK = dict(holes=[[0, 2, 0.0, 2.09, 0.80, 2.10], [0, 3, 3.08, 4.05, -0.13, 2.36]], no=[[0, 2], [0, 3]], doors=[[1, 2, 0.70]], overhang=0.5, step=0.5, seed=5)
+# Sun panels on its roof, as the photograph shows them: middle x, z in the room's frame, breadth, depth along the slope.
+PANELS = [(-3.9, 8.9, 2.6, 2.4), (-0.6, 8.6, 3.0, 1.6), (3.4, 8.9, 2.6, 2.6)]
+# What the survey shows of the other houses round the bend: row in the county's outlines, colours of walls and doors (invented), where cars go in.
+HOUSES = {
+    23: dict(wall=(0.62, 0.60, 0.55), garages=[[0, 0, 0.5]], doors=[[3, 1, 0.3]], seed=2), 38: dict(wall=(0.50, 0.42, 0.33), garages=[[0, 2, 0.5]], doors=[[1, 2, 0.4]], seed=3),
+    8: dict(wall=(0.55, 0.57, 0.55), garages=[[3, 2, 0.5]], seed=4), 39: dict(wall=(0.60, 0.52, 0.42), seed=6), 2: dict(wall=(0.62, 0.60, 0.55), seed=7),
+    28: dict(wall=(0.66, 0.58, 0.44), doors=[[1, 2, 0.6]], seed=8), 37: dict(wall=(0.64, 0.63, 0.60), doors=[[5, 3, 0.6]], seed=9), 3: dict(wall=(0.52, 0.40, 0.30), seed=10),
+    34: dict(wall=(0.60, 0.55, 0.46), seed=11), 24: dict(wall=(0.58, 0.60, 0.60), seed=12), 48: dict(wall=(0.55, 0.52, 0.45), seed=13), 13: dict(wall=(0.52, 0.55, 0.50), seed=14),
+    0: dict(wall=(0.42, 0.42, 0.40), seed=15), 50: dict(wall=(0.66, 0.62, 0.55), seed=16),
+}
+# Cars that stand there: place, way they look (degrees from east, against the clock), model, paint. That cars stand there is on the photographs, which ones is invented.
+CARS = [((-34.9, 15.0), -62, "volvo_s90", "#7d8288"), ((-57.0, 30.0), -50, "wrangler_jk", "#2c3a33"), ((-55.0, 33.5), -50, "volvo_s90", "#1e2226"), ((57.3, -14.2), 120, "wrangler_jk", "#b9b6ac"),
+        ((55.6, 27.4), 131, "volvo_s90", "#c9ccce")]
+# Invented, in the room's frame: the bins of a household (x, z, turn, finish, size), and low plants in the beds (kind, size, places).
+BINS = [(-3.15, 5.22, 0.05, "bin.black", {}), (-3.90, 5.20, -0.07, "bin.blue", {}), (-4.64, 5.23, 0.03, "bin.green", dict(high=1.0, wide=0.58, deep=0.62))]
+BED = [(0.42, -3.6), (6.1, -7.3), (0, -6.9), (-3.2, -6.3), (-4.1, -5.6), (0.0, -3.55)]
+BEDS = [
+    ("garden", 0.30, [(-0.35, -0.72), (2.85, -0.70), (3.6, -0.78), (4.4, -0.75), (5.55, -0.55)]),
+    ("garden", 0.22, [(0.35, -0.75), (1.0, -0.82), (1.65, -0.74), (2.25, -0.85), (-1.1, -0.72)]),
+    ("garden", 0.42, [(-8.35, 6.9), (-8.4, 8.0), (-8.3, 9.2), (-8.4, 10.4)]),
+]

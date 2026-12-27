@@ -15,20 +15,20 @@
      "height": 7.6,
      "reach": 6.0,
      "triangles": [
-      7320,
-      594
+      10456,
+      1750
      ]
     }
    ],
    "leaf": "ficus.leaf.bin",
    "bark": "bark",
    "bark_tone": [
-    0.5,
-    0.47,
-    0.42
+    0.36,
+    0.33,
+    0.29
    ],
-   "form": "tree",
-   "twig": 0.85
+   "form": "bush",
+   "twig": 0.62
   },
   "gum": {
    "variants": [
@@ -39,8 +39,8 @@
      "height": 5.0,
      "reach": 3.3,
      "triangles": [
-      4900,
-      408
+      5804,
+      934
      ]
     },
     {
@@ -50,20 +50,20 @@
      "height": 5.0,
      "reach": 3.3,
      "triangles": [
-      4860,
-      406
+      5940,
+      968
      ]
     }
    ],
    "leaf": "gum.leaf.bin",
    "bark": "bark",
    "bark_tone": [
-    0.44,
-    0.37,
-    0.31
+    0.31,
+    0.26,
+    0.215
    ],
    "form": "tree",
-   "twig": 0.75
+   "twig": 0.4
   },
   "scrub": {
    "variants": [
@@ -74,8 +74,8 @@
      "height": 1.5,
      "reach": 1.25,
      "triangles": [
-      960,
-      80
+      1200,
+      300
      ]
     },
     {
@@ -85,8 +85,8 @@
      "height": 1.5,
      "reach": 1.25,
      "triangles": [
-      960,
-      80
+      1200,
+      300
      ]
     }
    ],
@@ -98,7 +98,7 @@
     0.29
    ],
    "form": "bush",
-   "twig": 0.44
+   "twig": 0.26
   },
   "garden": {
    "variants": [
@@ -109,8 +109,8 @@
      "height": 2.2,
      "reach": 1.5,
      "triangles": [
-      1320,
-      110
+      1840,
+      460
      ]
     },
     {
@@ -120,8 +120,8 @@
      "height": 2.2,
      "reach": 1.5,
      "triangles": [
-      1320,
-      110
+      1840,
+      460
      ]
     }
    ],
@@ -133,7 +133,7 @@
     0.29
    ],
    "form": "bush",
-   "twig": 0.4
+   "twig": 0.27
   }
  }
 }

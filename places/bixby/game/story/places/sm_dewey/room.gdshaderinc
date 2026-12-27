@@ -1,3 +1,4 @@
+// Sees to OUTPUT_IS_SRGB itself: display/simple_files.gd of the engine is to leave it alone.
 // A furnished room in baked light: colour, relief, and gloss that shows the room itself.
 // No lamp of the scene shines in here. The sun never does at any hour of the story: the window looks north-north-west.
 #include "res://addons/anka_world/roomlight/roomlight.gdshaderinc"
@@ -21,6 +22,7 @@ uniform vec3 low_a; uniform vec3 high_a; uniform vec3 eye_a;
 uniform vec3 low_b; uniform vec3 high_b; uniform vec3 eye_b;
 uniform vec3 dewey_sky = vec3(1.);
 uniform vec3 dewey_lamp = vec3(1.);
+uniform vec3 dewey_screen = vec3(0.); // what the television adds, seen only by an eye used to the dark
 varying vec3 at;
 varying vec3 facing;
 

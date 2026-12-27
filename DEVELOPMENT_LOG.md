@@ -1,4 +1,14 @@
 # Wanderlust development log
+## Where the trip begins: Dewey Street · 27 December 2026
+
+Branch feat/dewey, in Atum World feat/guest-room. The first place of the story: the guest room where one wakes at 8:06, its porch, and 130 m of the street.
+
+- **The room is measured from pictures, not invented.** The owner asked for the pictures its host has published as the reference. Their cameras were solved and everything measured by known objects. None of them is in Git or in the game. [Which part from which picture](places/bixby/sources/venues/sm_dewey/README.md).
+- **The street is surveyed:** heights, roofs, poles and crowns from a laser, kerbs and paint traced over an aerial photograph, checked by laying them over it.
+- **All light is baked,** indoors for sky and lamps, outdoors for three hours of the day, since a browser has no room for shadow maps. The moving car throws a reckoned shadow.
+- **Shared:** guest-room furniture and fallen cloth, cycle lanes, posts, poles, plain houses and what hangs on them, all in Atum World with tests in a second, invented place.
+- **A fault found on the way:** the pinned engine's leaves do not work in the browser's renderer. Its main has the cure.
+
 ## No clicks, and a car that answers · 27 December 2026
 
 Branch feat/dewey-to-sf, Atum World #89, merged and pinned. The owner heard clicking, liked the older game's steering better, and asked for the whole trip: Dewey Street, Bubuey's, Highway 1, the Golden Gate Hotel.

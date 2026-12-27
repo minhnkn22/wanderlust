@@ -31,6 +31,12 @@ void fragment() {
 	float by_lamp = clamp(1.+1.5*dot(bent-n, normalize(lamp-at)), .25, 1.9);
 	RoomLight baked = room_light(light_page, tint_page, UV2, light_scale);
 	vec3 arriving = baked.tone*(baked.light.x*by_sky*dewey_sky+baked.light.y*by_lamp*dewey_lamp)+baked.light.z*dewey_lamp;
+	if (!bath && dewey_screen.g > 0.) {
+		vec3 to = vec3(.15, 1.49, 2.21)-at;
+		float far = dot(to, to)+.15;
+		to = normalize(to);
+		arriving += dewey_screen*clamp(dot(bent, to), 0., 1.)*clamp(-to.x, 0., 1.)/far*mix(baked.near, 1., .3);
+	}
 	vec3 colour = tint*(OUTPUT_IS_SRGB ? to_linear(texture(picture, uv).rgb) : texture(picture, uv).rgb);
 	vec3 way = normalize(at-(inverse(MODEL_MATRIX)*vec4(CAMERA_POSITION_WORLD, 1.)).xyz);
 	float grazing = pow(1.-clamp(-dot(way, bent), 0., 1.), 5.);
