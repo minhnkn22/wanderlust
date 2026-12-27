@@ -7,6 +7,10 @@ extends RefCounted
 ## `square()` (a Rect2 in the town's directions, counted from the place's zero), `height(x, z)` in the place's frame, `attach_to(ground)`,
 ## `detach_from(ground)`.
 
+## A house with rooms over rooms gives its floors and solids `storey`, [low, high] in its own metres: each counts only for feet between
+## the two. The engine's walking ground knows that from the copy that says STOREYS. With an older one only the ground storey is taken.
+const Ground := preload("res://addons/anka_world/walking/ground.gd")
+
 var venue_id := ""
 var root: Node3D
 ## Where the place stands in the scene, and how it is turned.
@@ -128,6 +132,8 @@ func _extract() -> void:
 				var box: AABB = child.mesh.get_aabb()
 				var middle: Vector3 = frame * (child.position + box.get_center())
 				var pos := middle - box.size * 0.5
+				var storey = child.get_meta(&"storey", null)
+				if storey and not _storeys() and storey[0] > 1.5: continue
 				floors.append({
 					"id": "%s:%s" % [venue_id, String(child.name)],
 					"min_x": pos.x,
@@ -137,6 +143,9 @@ func _extract() -> void:
 					"y": pos.y + box.size.y,
 					"rotation": frame.basis.get_euler().y,
 				})
+				if storey and _storeys():
+					floors[-1]["low"] = frame.origin.y + storey[0]
+					floors[-1]["high"] = frame.origin.y + storey[1]
 
 	var solid_group := root.get_node_or_null("Solids")
 	if solid_group:
@@ -151,10 +160,20 @@ func _extract() -> void:
 					"rotation": child.rotation.y + frame.basis.get_euler().y,
 					"kind": "door" if child.get_meta(&"door", false) else "wall",
 				}
+				var storey = child.get_meta(&"storey", null)
+				if storey and not _storeys() and storey[0] > 1.5: continue
+				if storey and _storeys():
+					entry["low"] = frame.origin.y + storey[0]
+					entry["high"] = frame.origin.y + storey[1]
 				blocks[key] = entry
 				if child.get_meta(&"door", false):
 					doors[key] = false
 					_door_nodes[key] = child
+
+
+func _storeys() -> bool:
+	var script: Script = Ground
+	return script.get_script_constant_map().has("STOREYS")
 
 
 func attach_to(ground) -> void:

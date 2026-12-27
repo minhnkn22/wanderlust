@@ -1,0 +1,42 @@
+{
+ "about": "The Golden Gate Hotel, 775 Bush Street, San Francisco, in the house's own metres: x to the east along Bush Street from the outer face of its west wall, z to the south into the house from the face of its front, y up from the floor of its ground storey. M is measured, I is inferred from photographs that were looked at and not kept, V is invented. make.py builds everything from this.",
+ "frame": {
+  "about": "M. Where the house stands in the town of sources/streets/sf_bush: metres east and south of 37.79025 N, 122.4098 W. The front's west foot lies 19.5 m before and 10.8 m south of the middle line of Bush Street (street.json), where the laser's ground ends and the wall begins; the street runs 9.09 degrees off east. The floor is the pavement before the door, 49.45 m (NAVD88): the pavement falls from 49.69 m at the west end of the front to 49.33 m at its east end.",
+  "street": [-19.5, 10.8],
+  "floor": 49.45
+ },
+ "lot": {
+  "about": "M: width and depth from the city's outline (DataSF ynuv-fyni, building 34806) and the laser, roof 14 to 15 m over the street in the laser. I: storeys from the hotel's own picture of its front, scaled by the 7.05 m of the lot: the ground storey 4.0 m, three more of 3.4 m, the gable's top 16.7 m, the cones' tips 15.3 m.",
+  "width": 7.05, "depth": 25.0, "floors": [4.0, 3.4, 3.4, 3.4], "sides": {"west": 9.6, "east": 6.6}
+ },
+ "front": {
+  "about": "I, from the same picture: cream stucco, a door on the east side under a small porch with a gable on two posts, a window of three lights with a row of small ones west of it, a dark cornice with a railing over the ground storey, two bays of three sides over three storeys with dark pointed roofs, an iron fire escape between them, a stepped gable. M: the bays are 2.6 m wide and stand 0.6 m out (the city's outline). V: every size of a window, the sign.",
+  "door": {"x": 4.9, "wide": 1.1, "high": 2.7},
+  "window": {"x": 1.95, "wide": 2.0, "sill": 0.75, "head": 2.9},
+  "porch": {"wide": 2.3, "deep": 0.9, "high": 2.9},
+  "bays": [1.8, 5.3], "bay": {"wide": 2.6, "face": 1.3, "deep": 0.6, "rise": 1.25},
+  "escape": {"x": 3.55, "wide": 2.3, "deep": 0.95},
+  "parapet": [[0, 0.9], [0.12, 0.9], [0.12, 1.6], [0.3, 1.6], [0.3, 2.5], [0.7, 2.5], [0.7, 1.6], [0.88, 1.6], [0.88, 0.9], [1, 0.9]]
+ },
+ "ground": {
+  "about": "V, but for what the hotel's own pages say or show: a lobby with a fire and a desk (I), carpet with a small pattern, cream walls, a mantel of dark wood over reddish marble (I). Where rooms, stair and lift really are was not found: this is a plan that such a house could have. The lift's cage stands still.",
+  "ceiling": 3.6, "wall": 0.2,
+  "lobby": [[0.25, 0.25], [6.8, 8.5]], "hall": [[3.6, 8.5], [5.2, 16.3]], "stair": [[5.2, 8.5], [6.8, 16.3]],
+  "desk": {"x": 1.9, "z": 6.6, "wide": 2.6}, "fire": {"z": 3.4}, "lift": {"x": 6.0, "z": 7.65},
+  "to_hall": {"x": 4.4, "wide": 1.3}, "to_stair": {"z": 15.65, "wide": 1.15},
+  "stairs": {"foot": 15.0, "x": 6.0, "wide": 1.2, "rise": 4.0, "risers": 24, "tread": 0.28}
+ },
+ "upper": {
+  "about": "V as the ground storey. I, from the hotel's picture of a room with a bay: yellow walls, a bed with a pale cover, an armoire with a mirror, two wicker chairs and a small table in the bay, curtains with a pattern, a dark carpet.",
+  "floor": 4.0, "ceiling": 3.0,
+  "landing": [[3.6, 6.4], [6.8, 8.56]], "guest": [[3.6, 0.25], [6.8, 6.4]],
+  "door": {"x": 4.2, "wide": 0.86}, "bay": {"x": 5.3, "wide": 2.2, "high": 2.7}, "bed": {"x": 5.6, "z": 3.6}
+ },
+ "story": {
+  "about": "Anchors for the story, in the house's metres. `bay` is at the kerb before the house on the south side of Bush Street, which is one way to the east: a car stands along the kerb, 1.2 m out from it.",
+  "spawn": [4.9, 0.0, -1.7], "bay": [3.5, -0.1, -4.4], "door": [4.9, 1.0, 0.1], "lobby": [3.6, 0.0, 3.6], "fire": [1.5, 0.0, 3.4],
+  "desk": [1.9, 1.07, 6.42], "checkin": [1.9, 0.0, 5.7], "staff": [1.9, 0.0, 7.45], "lift": [6.0, 0.0, 6.6],
+  "stairs": [6.0, 0.0, 15.65], "stairs_top": [6.0, 4.0, 8.1], "room_door": [4.2, 5.0, 6.4], "room": [4.1, 4.0, 5.3],
+  "bed": [5.6, 4.55, 3.6], "bedside": [4.05, 4.0, 3.6], "window": [5.3, 5.4, -0.25]
+ }
+}

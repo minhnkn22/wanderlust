@@ -1,0 +1,2780 @@
+{
+"about": "Street trees in the same box: where, kind, trunk across in inches as the city has it, the size of its pit, and whether it stands at the kerb. No addresses and no keepers.",
+"source": "City and County of San Francisco, Street Tree List, https://data.sf.gov/resource/tkzw-k3nq.json",
+"licence": "Open Data Commons Public Domain Dedication and License (PDDL)",
+"taken": "2026-12-27",
+"trees": [
+{
+"id": "2559",
+"at": [
+-122.408788,
+37.790546
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "12",
+"plot": "4X4",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "2796",
+"at": [
+-122.411046,
+37.791904
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "35",
+"plot": "3X3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "2797",
+"at": [
+-122.411174,
+37.791888
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "35",
+"plot": "3X3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "2798",
+"at": [
+-122.411282,
+37.791871
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "35",
+"plot": "3X3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "2799",
+"at": [
+-122.411409,
+37.791856
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "35",
+"plot": "3X3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "2800",
+"at": [
+-122.411522,
+37.79184
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "50",
+"plot": "3X3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "2801",
+"at": [
+-122.411642,
+37.791822
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "25",
+"plot": "3X3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "2802",
+"at": [
+-122.411835,
+37.79162
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "25",
+"plot": "3X3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "2803",
+"at": [
+-122.411658,
+37.79164
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "25",
+"plot": "3X3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "2811",
+"at": [
+-122.412167,
+37.79157
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "20",
+"plot": "2X2",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "2812",
+"at": [
+-122.412069,
+37.791583
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "20",
+"plot": "2X2",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "2813",
+"at": [
+-122.411981,
+37.791593
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "20",
+"plot": "2X2",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "18500",
+"at": [
+-122.408711,
+37.789491
+],
+"kind": "Ficus nitida :: Laurel Fig",
+"trunk_in": "3",
+"plot": "4X4",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "18501",
+"at": [
+-122.408702,
+37.789401
+],
+"kind": "Planting site (pave) :: Planting Site (pave)",
+"trunk_in": "6",
+"plot": "4X4",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "18504",
+"at": [
+-122.408821,
+37.78999
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "12",
+"plot": "3X3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "18506",
+"at": [
+-122.408805,
+37.789891
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "12",
+"plot": "3X3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "18507",
+"at": [
+-122.408791,
+37.78984
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "12",
+"plot": "3X3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "18512",
+"at": [
+-122.408804,
+37.790581
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "12",
+"plot": "4X4",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "18513",
+"at": [
+-122.40881,
+37.790616
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "12",
+"plot": "4X4",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "18514",
+"at": [
+-122.408826,
+37.790677
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "12",
+"plot": "4X4",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "18515",
+"at": [
+-122.408829,
+37.790725
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "12",
+"plot": "4X4",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "18516",
+"at": [
+-122.40884,
+37.790764
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "3",
+"plot": "4X4",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "18517",
+"at": [
+-122.409025,
+37.790929
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "12",
+"plot": "4X4",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "18518",
+"at": [
+-122.409014,
+37.79086
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "18",
+"plot": "4X4",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "28298",
+"at": [
+-122.408972,
+37.790668
+],
+"kind": "Magnolia grandiflora :: Southern Magnolia",
+"trunk_in": "3",
+"plot": "3X3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "33266",
+"at": [
+-122.411788,
+37.791807
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "16",
+"plot": null,
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "34836",
+"at": [
+-122.411219,
+37.790873
+],
+"kind": "Pittosporum undulatum :: Victorian Box",
+"trunk_in": "11",
+"plot": "3x3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "34837",
+"at": [
+-122.411083,
+37.79089
+],
+"kind": "Lophostemon confertus :: Brisbane Box",
+"trunk_in": "3",
+"plot": "3x3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "35016",
+"at": [
+-122.407805,
+37.790358
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "10",
+"plot": null,
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "37497",
+"at": [
+-122.40809,
+37.790173
+],
+"kind": "Ligustrum lucidum :: Glossy Privet",
+"trunk_in": "8",
+"plot": null,
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "37498",
+"at": [
+-122.408033,
+37.790179
+],
+"kind": "Ligustrum lucidum :: Glossy Privet",
+"trunk_in": "10",
+"plot": null,
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "37499",
+"at": [
+-122.408167,
+37.790155
+],
+"kind": "Ligustrum lucidum :: Glossy Privet",
+"trunk_in": "8",
+"plot": null,
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "37500",
+"at": [
+-122.41093,
+37.789954
+],
+"kind": "Ligustrum lucidum :: Glossy Privet",
+"trunk_in": "8",
+"plot": null,
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "37501",
+"at": [
+-122.410996,
+37.789947
+],
+"kind": "Ligustrum lucidum :: Glossy Privet",
+"trunk_in": "9",
+"plot": null,
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "40093",
+"at": [
+-122.407725,
+37.791318
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "14",
+"plot": null,
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "40163",
+"at": [
+-122.408039,
+37.790868
+],
+"kind": "Agonis flexuosa :: Peppermint Willow",
+"trunk_in": "18",
+"plot": null,
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "48537",
+"at": [
+-122.411891,
+37.788402
+],
+"kind": "Magnolia grandiflora :: Southern Magnolia",
+"trunk_in": "5",
+"plot": "3x3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "53874",
+"at": [
+-122.40982,
+37.791865
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "13",
+"plot": null,
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "53974",
+"at": [
+-122.411947,
+37.790643
+],
+"kind": "Tristaniopsis laurina 'Elegant' :: Small-leaf Tristania 'Elegant'",
+"trunk_in": "4",
+"plot": null,
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "54805",
+"at": [
+-122.408793,
+37.792
+],
+"kind": "Planting site (plant) :: Planting Site (plant)",
+"trunk_in": "3",
+"plot": "3x3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "57909",
+"at": [
+-122.41091,
+37.790913
+],
+"kind": "Tristaniopsis laurina :: Swamp Myrtle",
+"trunk_in": "3",
+"plot": null,
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "58199",
+"at": [
+-122.412146,
+37.790755
+],
+"kind": "Pittosporum undulatum :: Victorian Box",
+"trunk_in": "9",
+"plot": "3x3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "58814",
+"at": [
+-122.409377,
+37.790977
+],
+"kind": "Pyrus kawakamii :: Evergreen Pear",
+"trunk_in": "4",
+"plot": "3x3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "60019",
+"at": [
+-122.409914,
+37.79008
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "18",
+"plot": "4x4",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "60040",
+"at": [
+-122.407977,
+37.791141
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "13",
+"plot": null,
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "60801",
+"at": [
+-122.407969,
+37.790335
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "8",
+"plot": null,
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "60913",
+"at": [
+-122.411459,
+37.789741
+],
+"kind": "Lophostemon confertus :: Brisbane Box",
+"trunk_in": "8",
+"plot": null,
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "61820",
+"at": [
+-122.407805,
+37.791166
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "12",
+"plot": "3x3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "62995",
+"at": [
+-122.412084,
+37.790158
+],
+"kind": "Magnolia grandiflora :: Southern Magnolia",
+"trunk_in": "3",
+"plot": null,
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "63590",
+"at": [
+-122.408253,
+37.792069
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "12",
+"plot": null,
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "65164",
+"at": [
+-122.408585,
+37.792035
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "9",
+"plot": null,
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "65421",
+"at": [
+-122.409718,
+37.789961
+],
+"kind": "Lophostemon confertus :: Brisbane Box",
+"trunk_in": "3",
+"plot": null,
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "65422",
+"at": [
+-122.410248,
+37.789421
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "8",
+"plot": null,
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "65426",
+"at": [
+-122.409506,
+37.790958
+],
+"kind": "Magnolia grandiflora :: Southern Magnolia",
+"trunk_in": "9",
+"plot": null,
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "65427",
+"at": [
+-122.408142,
+37.791267
+],
+"kind": "Tristaniopsis laurina :: Swamp Myrtle",
+"trunk_in": "3",
+"plot": null,
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "65428",
+"at": [
+-122.407773,
+37.791313
+],
+"kind": "Pyrus calleryana :: Ornamental Pear",
+"trunk_in": "8",
+"plot": "3x3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "66412",
+"at": [
+-122.408019,
+37.790762
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "12",
+"plot": null,
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "66600",
+"at": [
+-122.408805,
+37.79104
+],
+"kind": "Lophostemon confertus :: Brisbane Box",
+"trunk_in": "11",
+"plot": null,
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "71157",
+"at": [
+-122.410743,
+37.791033
+],
+"kind": "Prunus cerasifera :: Cherry Plum",
+"trunk_in": "7",
+"plot": null,
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "71158",
+"at": [
+-122.411896,
+37.789248
+],
+"kind": "Tristaniopsis laurina :: Swamp Myrtle",
+"trunk_in": "8",
+"plot": null,
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "72023",
+"at": [
+-122.407544,
+37.791989
+],
+"kind": "Ficus retusa nitida :: Banyan Fig",
+"trunk_in": "12",
+"plot": null,
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "72442",
+"at": [
+-122.41029,
+37.789594
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "6",
+"plot": null,
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "73526",
+"at": [
+-122.410744,
+37.79107
+],
+"kind": "Prunus cerasifera :: Cherry Plum",
+"trunk_in": "8",
+"plot": null,
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "86970",
+"at": [
+-122.409756,
+37.791871
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "10",
+"plot": "3x3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "87323",
+"at": [
+-122.411279,
+37.790861
+],
+"kind": "Lophostemon confertus :: Brisbane Box",
+"trunk_in": "3",
+"plot": "3x3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "87324",
+"at": [
+-122.411421,
+37.790845
+],
+"kind": "Lophostemon confertus :: Brisbane Box",
+"trunk_in": "8",
+"plot": "3x3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "92085",
+"at": [
+-122.408933,
+37.791235
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "5",
+"plot": "3x3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "92086",
+"at": [
+-122.408958,
+37.791357
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "5",
+"plot": "3x3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "95192",
+"at": [
+-122.412055,
+37.789231
+],
+"kind": "Lophostemon confertus :: Brisbane Box",
+"trunk_in": "3",
+"plot": "3x3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "96006",
+"at": [
+-122.410581,
+37.791774
+],
+"kind": "Ligustrum lucidum :: Glossy Privet",
+"trunk_in": "3",
+"plot": "3x3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "96007",
+"at": [
+-122.41048,
+37.791788
+],
+"kind": "Ligustrum lucidum :: Glossy Privet",
+"trunk_in": "3",
+"plot": "3x3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "96008",
+"at": [
+-122.410368,
+37.791801
+],
+"kind": "Ligustrum lucidum :: Glossy Privet",
+"trunk_in": "3",
+"plot": "3x3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "96009",
+"at": [
+-122.410284,
+37.791812
+],
+"kind": "Ligustrum lucidum :: Glossy Privet",
+"trunk_in": "3",
+"plot": "3x3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "96010",
+"at": [
+-122.410186,
+37.791825
+],
+"kind": "Ligustrum lucidum :: Glossy Privet",
+"trunk_in": "3",
+"plot": "3x3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "96011",
+"at": [
+-122.410113,
+37.791835
+],
+"kind": "Ligustrum lucidum :: Glossy Privet",
+"trunk_in": "3",
+"plot": "3x3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "104097",
+"at": [
+-122.409958,
+37.792038
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "8",
+"plot": null,
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "107633",
+"at": [
+-122.411926,
+37.788522
+],
+"kind": "Tristaniopsis laurina :: Swamp Myrtle",
+"trunk_in": "3",
+"plot": null,
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "108572",
+"at": [
+-122.407904,
+37.791295
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "19",
+"plot": "3x3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "108573",
+"at": [
+-122.408004,
+37.791279
+],
+"kind": "Ginkgo biloba 'Autumn Gold' :: Ginkgo, Autumn Gold",
+"trunk_in": "3",
+"plot": "3x3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "109919",
+"at": [
+-122.407906,
+37.79057
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "10",
+"plot": "3x3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "109920",
+"at": [
+-122.407919,
+37.790619
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "10",
+"plot": "3x3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "109921",
+"at": [
+-122.407925,
+37.790659
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "5",
+"plot": "3x3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "109922",
+"at": [
+-122.40794,
+37.790691
+],
+"kind": "Agonis flexuosa :: Peppermint Willow",
+"trunk_in": "10",
+"plot": "3x3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "110597",
+"at": [
+-122.411725,
+37.78834
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "14",
+"plot": "2x2",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "110598",
+"at": [
+-122.411726,
+37.788399
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "6",
+"plot": "2x2",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "110599",
+"at": [
+-122.41173,
+37.788457
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "8",
+"plot": "2x2",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "110796",
+"at": [
+-122.409319,
+37.792121
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "9",
+"plot": "3x3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "110798",
+"at": [
+-122.409363,
+37.792114
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "7",
+"plot": "3x3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "110799",
+"at": [
+-122.409457,
+37.7921
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "10",
+"plot": "3x3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "110803",
+"at": [
+-122.40984,
+37.792051
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "7",
+"plot": "3x3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "112789",
+"at": [
+-122.408254,
+37.791382
+],
+"kind": "Callistemon citrinus :: Lemon Bottlebrush",
+"trunk_in": "8",
+"plot": "3x3",
+"site": "Unaccepted Street : Cutout"
+},
+{
+"id": "112790",
+"at": [
+-122.408231,
+37.791527
+],
+"kind": "Magnolia grandiflora 'Little Gem' :: Little Gem Magnolia",
+"trunk_in": "11",
+"plot": "3x3",
+"site": "Unaccepted Street : Cutout"
+},
+{
+"id": "112791",
+"at": [
+-122.408247,
+37.791361
+],
+"kind": "Callistemon citrinus :: Lemon Bottlebrush",
+"trunk_in": "7",
+"plot": null,
+"site": "Unaccepted Street : Cutout"
+},
+{
+"id": "112792",
+"at": [
+-122.40824,
+37.791334
+],
+"kind": "Callistemon citrinus :: Lemon Bottlebrush",
+"trunk_in": "5",
+"plot": null,
+"site": "Unaccepted Street : Cutout"
+},
+{
+"id": "112793",
+"at": [
+-122.408237,
+37.791312
+],
+"kind": "Callistemon citrinus :: Lemon Bottlebrush",
+"trunk_in": "8",
+"plot": null,
+"site": "Unaccepted Street : Cutout"
+},
+{
+"id": "113551",
+"at": [
+-122.411837,
+37.788935
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "28",
+"plot": "3x3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "113552",
+"at": [
+-122.411856,
+37.789008
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "21",
+"plot": "3x3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "114013",
+"at": [
+-122.410609,
+37.79049
+],
+"kind": "Platanus x hispanica 'Columbia' :: Columbia Hybrid Plane Tree",
+"trunk_in": "3",
+"plot": "3x3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "114014",
+"at": [
+-122.410611,
+37.790445
+],
+"kind": "Stump :: Stump",
+"trunk_in": "16",
+"plot": "3x3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "114568",
+"at": [
+-122.407544,
+37.791642
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": null,
+"plot": null,
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "114569",
+"at": [
+-122.407544,
+37.791642
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": null,
+"plot": null,
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "114701",
+"at": [
+-122.407586,
+37.791844
+],
+"kind": "Corymbia ficifolia :: Red Flowering Gum",
+"trunk_in": null,
+"plot": "3x3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "116472",
+"at": [
+-122.409442,
+37.790963
+],
+"kind": "Magnolia grandiflora :: Southern Magnolia",
+"trunk_in": "10",
+"plot": "3x3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "116852",
+"at": [
+-122.407686,
+37.791184
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "13",
+"plot": "3x3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "121003",
+"at": [
+-122.408721,
+37.792004
+],
+"kind": "Planting site (plant) :: Planting Site (plant)",
+"trunk_in": "3",
+"plot": "3x3",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "122818",
+"at": [
+-122.410091,
+37.790064
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "17",
+"plot": "4x4",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "125470",
+"at": [
+-122.409018,
+37.790791
+],
+"kind": "Afrocarpus gracilior :: Fern Pine",
+"trunk_in": "6",
+"plot": "Width 2ft",
+"site": "Sidewalk: Property side : Yard"
+},
+{
+"id": "125471",
+"at": [
+-122.409011,
+37.790754
+],
+"kind": "Afrocarpus gracilior :: Fern Pine",
+"trunk_in": "7",
+"plot": "Width 2ft",
+"site": "Sidewalk: Property side : Yard"
+},
+{
+"id": "125472",
+"at": [
+-122.409007,
+37.790729
+],
+"kind": "Afrocarpus gracilior :: Fern Pine",
+"trunk_in": "8",
+"plot": "Width 2ft",
+"site": "Sidewalk: Property side : Yard"
+},
+{
+"id": "125473",
+"at": [
+-122.409007,
+37.790709
+],
+"kind": "Afrocarpus gracilior :: Fern Pine",
+"trunk_in": "4",
+"plot": "Width 2ft",
+"site": "Sidewalk: Property side : Yard"
+},
+{
+"id": "125481",
+"at": [
+-122.41109,
+37.791473
+],
+"kind": "Afrocarpus gracilior :: Fern Pine",
+"trunk_in": "3",
+"plot": "Width 1ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "125482",
+"at": [
+-122.411131,
+37.791468
+],
+"kind": "Afrocarpus gracilior :: Fern Pine",
+"trunk_in": "3",
+"plot": "Width 1ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "125552",
+"at": [
+-122.407948,
+37.790758
+],
+"kind": "Agonis flexuosa :: Peppermint Willow",
+"trunk_in": "12",
+"plot": "Width 1ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "125553",
+"at": [
+-122.407957,
+37.790787
+],
+"kind": "Agonis flexuosa :: Peppermint Willow",
+"trunk_in": "6",
+"plot": "Width 1ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "125554",
+"at": [
+-122.40796,
+37.790817
+],
+"kind": "Agonis flexuosa :: Peppermint Willow",
+"trunk_in": "13",
+"plot": "Width 1ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "125555",
+"at": [
+-122.407981,
+37.790894
+],
+"kind": "Agonis flexuosa :: Peppermint Willow",
+"trunk_in": "10",
+"plot": "Width 1ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "125556",
+"at": [
+-122.407988,
+37.790943
+],
+"kind": "Agonis flexuosa :: Peppermint Willow",
+"trunk_in": "12",
+"plot": "Width 1ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "125557",
+"at": [
+-122.408003,
+37.791018
+],
+"kind": "Agonis flexuosa :: Peppermint Willow",
+"trunk_in": "15",
+"plot": "Width 1ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "125558",
+"at": [
+-122.408035,
+37.790813
+],
+"kind": "Agonis flexuosa :: Peppermint Willow",
+"trunk_in": "18",
+"plot": "Width 1ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "125869",
+"at": [
+-122.408174,
+37.791319
+],
+"kind": "Callistemon citrinus :: Lemon Bottlebrush",
+"trunk_in": "12",
+"plot": "Width 4ft",
+"site": "Sidewalk: Property side : Yard"
+},
+{
+"id": "125870",
+"at": [
+-122.408181,
+37.79135
+],
+"kind": "Callistemon citrinus :: Lemon Bottlebrush",
+"trunk_in": "7",
+"plot": "Width 4ft",
+"site": "Sidewalk: Property side : Yard"
+},
+{
+"id": "126317",
+"at": [
+-122.409001,
+37.791557
+],
+"kind": "Corymbia ficifolia :: Red Flowering Gum",
+"trunk_in": "21",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "126318",
+"at": [
+-122.409001,
+37.791605
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "3",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "126319",
+"at": [
+-122.409012,
+37.791709
+],
+"kind": "Corymbia ficifolia :: Red Flowering Gum",
+"trunk_in": "24",
+"plot": "Width 6ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "127449",
+"at": [
+-122.410493,
+37.789807
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "9",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "127450",
+"at": [
+-122.410473,
+37.789723
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "9",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "127451",
+"at": [
+-122.410462,
+37.789652
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "9",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "127452",
+"at": [
+-122.410456,
+37.789593
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "8",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "127453",
+"at": [
+-122.410437,
+37.789529
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "10",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "127454",
+"at": [
+-122.410428,
+37.789471
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "14",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "127455",
+"at": [
+-122.410255,
+37.789481
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "7",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "127457",
+"at": [
+-122.40899,
+37.790055
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "15",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "127458",
+"at": [
+-122.408944,
+37.790064
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "17",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "127459",
+"at": [
+-122.408686,
+37.789354
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "11",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "127461",
+"at": [
+-122.411012,
+37.788991
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "4",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Pot"
+},
+{
+"id": "127462",
+"at": [
+-122.41111,
+37.788969
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "4",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Pot"
+},
+{
+"id": "127671",
+"at": [
+-122.409685,
+37.790135
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "6",
+"plot": "Width 2ft",
+"site": "Sidewalk: Property side : Yard"
+},
+{
+"id": "127672",
+"at": [
+-122.409699,
+37.790134
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "6",
+"plot": "Width 2ft",
+"site": "Sidewalk: Property side : Yard"
+},
+{
+"id": "127679",
+"at": [
+-122.40931,
+37.790981
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "14",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "127680",
+"at": [
+-122.408912,
+37.79041
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "17",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "127681",
+"at": [
+-122.4089,
+37.79034
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "16",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "127682",
+"at": [
+-122.408893,
+37.790288
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "19",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "127683",
+"at": [
+-122.409483,
+37.791906
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "11",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "127684",
+"at": [
+-122.409425,
+37.791911
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "11",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "127685",
+"at": [
+-122.409349,
+37.791922
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "16",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "127690",
+"at": [
+-122.409242,
+37.791854
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "19",
+"plot": "Width 5ft",
+"site": "Sidewalk: Property side : Yard"
+},
+{
+"id": "127691",
+"at": [
+-122.409233,
+37.791782
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "16",
+"plot": "Width 5ft",
+"site": "Sidewalk: Property side : Yard"
+},
+{
+"id": "127692",
+"at": [
+-122.409216,
+37.791706
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "12",
+"plot": "Width 5ft",
+"site": "Sidewalk: Property side : Yard"
+},
+{
+"id": "127693",
+"at": [
+-122.409198,
+37.79162
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "14",
+"plot": "Width 5ft",
+"site": "Sidewalk: Property side : Yard"
+},
+{
+"id": "127694",
+"at": [
+-122.409177,
+37.79153
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "15",
+"plot": "Width 5ft",
+"site": "Sidewalk: Property side : Yard"
+},
+{
+"id": "127695",
+"at": [
+-122.40916,
+37.791456
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "11",
+"plot": "Width 5ft",
+"site": "Sidewalk: Property side : Yard"
+},
+{
+"id": "127696",
+"at": [
+-122.409144,
+37.791369
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "10",
+"plot": "Width 5ft",
+"site": "Sidewalk: Property side : Yard"
+},
+{
+"id": "127697",
+"at": [
+-122.409124,
+37.791289
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "15",
+"plot": "Width 5ft",
+"site": "Sidewalk: Property side : Yard"
+},
+{
+"id": "127698",
+"at": [
+-122.409111,
+37.791216
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "16",
+"plot": "Width 5ft",
+"site": "Sidewalk: Property side : Yard"
+},
+{
+"id": "128364",
+"at": [
+-122.408506,
+37.792038
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "10",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "128365",
+"at": [
+-122.408415,
+37.792045
+],
+"kind": "Magnolia grandiflora 'Little Gem' :: Little Gem Magnolia",
+"trunk_in": "3",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "128367",
+"at": [
+-122.407959,
+37.792106
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "12",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Pot"
+},
+{
+"id": "128368",
+"at": [
+-122.4078,
+37.792122
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "13",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Pot"
+},
+{
+"id": "128369",
+"at": [
+-122.40768,
+37.792135
+],
+"kind": "Ficus microcarpa :: Chinese Banyan",
+"trunk_in": "15",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Pot"
+},
+{
+"id": "128370",
+"at": [
+-122.408012,
+37.790331
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "7",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "128371",
+"at": [
+-122.408142,
+37.790315
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "10",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "128372",
+"at": [
+-122.408194,
+37.790308
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "9",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "128373",
+"at": [
+-122.40874,
+37.790317
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "15",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "128374",
+"at": [
+-122.407947,
+37.791129
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "3",
+"plot": "Width 2ft",
+"site": "Sidewalk: Curb side : Pot"
+},
+{
+"id": "128375",
+"at": [
+-122.407896,
+37.791135
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "3",
+"plot": "Width 2ft",
+"site": "Sidewalk: Curb side : Pot"
+},
+{
+"id": "128376",
+"at": [
+-122.407871,
+37.791152
+],
+"kind": "Ficus microcarpa nitida 'Green Gem' :: Indian Laurel Fig Tree 'Green Gem'",
+"trunk_in": "3",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Pot"
+},
+{
+"id": "129385",
+"at": [
+-122.410434,
+37.790341
+],
+"kind": "Arbutus 'Marina' :: Hybrid Strawberry Tree",
+"trunk_in": "3",
+"plot": "4x6",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "129386",
+"at": [
+-122.41104,
+37.79076
+],
+"kind": "Lagunaria patersonii :: Primrose Tree",
+"trunk_in": "5",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "129436",
+"at": [
+-122.409153,
+37.790029
+],
+"kind": "Laurus nobilis :: Sweet Bay, Grecian Laurel",
+"trunk_in": "3",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Pot"
+},
+{
+"id": "129437",
+"at": [
+-122.409137,
+37.790029
+],
+"kind": "Laurus nobilis :: Sweet Bay, Grecian Laurel",
+"trunk_in": "3",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Pot"
+},
+{
+"id": "129438",
+"at": [
+-122.409115,
+37.790027
+],
+"kind": "Laurus nobilis :: Sweet Bay, Grecian Laurel",
+"trunk_in": "3",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Pot"
+},
+{
+"id": "129439",
+"at": [
+-122.409108,
+37.79003
+],
+"kind": "Laurus nobilis :: Sweet Bay, Grecian Laurel",
+"trunk_in": "3",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Pot"
+},
+{
+"id": "129612",
+"at": [
+-122.412024,
+37.789088
+],
+"kind": "Ligustrum lucidum :: Glossy Privet",
+"trunk_in": "10",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "129613",
+"at": [
+-122.412005,
+37.788963
+],
+"kind": "Ligustrum lucidum :: Glossy Privet",
+"trunk_in": "9",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "129944",
+"at": [
+-122.410303,
+37.7897
+],
+"kind": "Lophostemon confertus :: Brisbane Box",
+"trunk_in": "9",
+"plot": "Width 5ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "129945",
+"at": [
+-122.410333,
+37.789827
+],
+"kind": "Lophostemon confertus :: Brisbane Box",
+"trunk_in": "6",
+"plot": "Width 5ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "129946",
+"at": [
+-122.411926,
+37.789378
+],
+"kind": "Lophostemon confertus :: Brisbane Box",
+"trunk_in": "6",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "129947",
+"at": [
+-122.411943,
+37.789423
+],
+"kind": "Lophostemon confertus :: Brisbane Box",
+"trunk_in": "7",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "130388",
+"at": [
+-122.408661,
+37.791058
+],
+"kind": "Lophostemon confertus :: Brisbane Box",
+"trunk_in": "9",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Pot"
+},
+{
+"id": "130389",
+"at": [
+-122.40903,
+37.791761
+],
+"kind": "Lophostemon confertus :: Brisbane Box",
+"trunk_in": "4",
+"plot": "Width 2ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "130894",
+"at": [
+-122.409657,
+37.790935
+],
+"kind": "Magnolia grandiflora :: Southern Magnolia",
+"trunk_in": "9",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "130895",
+"at": [
+-122.410577,
+37.791054
+],
+"kind": "Magnolia grandiflora :: Southern Magnolia",
+"trunk_in": "3",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "130896",
+"at": [
+-122.41059,
+37.791114
+],
+"kind": "Magnolia grandiflora :: Southern Magnolia",
+"trunk_in": "4",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "130897",
+"at": [
+-122.410602,
+37.791165
+],
+"kind": "Magnolia grandiflora :: Southern Magnolia",
+"trunk_in": "3",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "130898",
+"at": [
+-122.410612,
+37.791225
+],
+"kind": "Magnolia grandiflora :: Southern Magnolia",
+"trunk_in": "3",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "130899",
+"at": [
+-122.410622,
+37.791281
+],
+"kind": "Magnolia grandiflora :: Southern Magnolia",
+"trunk_in": "3",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "130900",
+"at": [
+-122.410633,
+37.791335
+],
+"kind": "Magnolia grandiflora :: Southern Magnolia",
+"trunk_in": "3",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "130901",
+"at": [
+-122.410646,
+37.79139
+],
+"kind": "Magnolia grandiflora :: Southern Magnolia",
+"trunk_in": "3",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "130902",
+"at": [
+-122.410658,
+37.791445
+],
+"kind": "Magnolia grandiflora :: Southern Magnolia",
+"trunk_in": "3",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "130903",
+"at": [
+-122.410672,
+37.791502
+],
+"kind": "Magnolia grandiflora :: Southern Magnolia",
+"trunk_in": "3",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "130904",
+"at": [
+-122.410688,
+37.791588
+],
+"kind": "Magnolia grandiflora :: Southern Magnolia",
+"trunk_in": "3",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "131006",
+"at": [
+-122.408269,
+37.791522
+],
+"kind": "Magnolia grandiflora 'Little Gem' :: Little Gem Magnolia",
+"trunk_in": "13",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "131924",
+"at": [
+-122.412117,
+37.789546
+],
+"kind": "Olea europaea :: Olive Tree",
+"trunk_in": "5",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "131925",
+"at": [
+-122.412113,
+37.789501
+],
+"kind": "Olea europaea :: Olive Tree",
+"trunk_in": "4",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "133013",
+"at": [
+-122.410666,
+37.79068
+],
+"kind": "Pittosporum undulatum :: Victorian Box",
+"trunk_in": "14",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "133014",
+"at": [
+-122.410628,
+37.790549
+],
+"kind": "Planting site :: Planting Site",
+"trunk_in": "13",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "133026",
+"at": [
+-122.410871,
+37.79069
+],
+"kind": "Pittosporum undulatum :: Victorian Box",
+"trunk_in": "12",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "133027",
+"at": [
+-122.410871,
+37.79069
+],
+"kind": "Pittosporum undulatum :: Victorian Box",
+"trunk_in": "15",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "133028",
+"at": [
+-122.410429,
+37.790833
+],
+"kind": "Ficus Spp. ::",
+"trunk_in": "17",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "133029",
+"at": [
+-122.410386,
+37.790839
+],
+"kind": "Ficus Spp. ::",
+"trunk_in": "9",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "133030",
+"at": [
+-122.410216,
+37.790861
+],
+"kind": "Ficus Spp. ::",
+"trunk_in": "6",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "133031",
+"at": [
+-122.410161,
+37.790866
+],
+"kind": "Ficus Spp. ::",
+"trunk_in": "13",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "134330",
+"at": [
+-122.412121,
+37.789588
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "7",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "134594",
+"at": [
+-122.412192,
+37.789871
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "8",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "134617",
+"at": [
+-122.409528,
+37.792091
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "10",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "134618",
+"at": [
+-122.409632,
+37.79208
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "10",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "134619",
+"at": [
+-122.409733,
+37.792067
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "5",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "134620",
+"at": [
+-122.410078,
+37.792023
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "5",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "134621",
+"at": [
+-122.410188,
+37.792006
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "5",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "134622",
+"at": [
+-122.410328,
+37.79199
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "5",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "134623",
+"at": [
+-122.410434,
+37.791976
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "6",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "134624",
+"at": [
+-122.410548,
+37.791962
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "8",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "134625",
+"at": [
+-122.410671,
+37.791945
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "10",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "134626",
+"at": [
+-122.411902,
+37.791792
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "15",
+"plot": "Width 5ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "134627",
+"at": [
+-122.412012,
+37.791778
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "12",
+"plot": "Width 5ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "134628",
+"at": [
+-122.412131,
+37.791759
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "11",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "134667",
+"at": [
+-122.410988,
+37.792183
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "8",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "134668",
+"at": [
+-122.410969,
+37.792101
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "8",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "135294",
+"at": [
+-122.40762,
+37.791191
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "7",
+"plot": "Width 2ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "135295",
+"at": [
+-122.407511,
+37.791207
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "8",
+"plot": "Width 2ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "135296",
+"at": [
+-122.408761,
+37.791185
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "13",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "135297",
+"at": [
+-122.408821,
+37.791177
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "10",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "135307",
+"at": [
+-122.408671,
+37.792194
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "13",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "135308",
+"at": [
+-122.408739,
+37.792185
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "9",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "135309",
+"at": [
+-122.408779,
+37.792181
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "8",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "135310",
+"at": [
+-122.40891,
+37.792161
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "3",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "135311",
+"at": [
+-122.408942,
+37.792154
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "9",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "135312",
+"at": [
+-122.409025,
+37.792147
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "13",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "136174",
+"at": [
+-122.407819,
+37.791305
+],
+"kind": "Pyrus calleryana :: Ornamental Pear",
+"trunk_in": "9",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "136231",
+"at": [
+-122.412105,
+37.790237
+],
+"kind": "Pyrus kawakamii :: Evergreen Pear",
+"trunk_in": "3",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "136377",
+"at": [
+-122.411911,
+37.788472
+],
+"kind": "Schinus molle :: California Pepper",
+"trunk_in": "5",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "136378",
+"at": [
+-122.410889,
+37.791501
+],
+"kind": "Schinus molle :: California Pepper",
+"trunk_in": "9",
+"plot": "Width 2ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "136379",
+"at": [
+-122.411027,
+37.791484
+],
+"kind": "Schinus molle :: California Pepper",
+"trunk_in": "10",
+"plot": "Width 1ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "136631",
+"at": [
+-122.408228,
+37.791112
+],
+"kind": "Syzygium paniculatum :: Brush Cherry",
+"trunk_in": "14",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "136632",
+"at": [
+-122.40817,
+37.791124
+],
+"kind": "Syzygium paniculatum :: Brush Cherry",
+"trunk_in": "10",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "136843",
+"at": [
+-122.411917,
+37.789327
+],
+"kind": "Tristaniopsis laurina :: Swamp Myrtle",
+"trunk_in": "3",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "136844",
+"at": [
+-122.412089,
+37.789389
+],
+"kind": "Tristaniopsis laurina :: Swamp Myrtle",
+"trunk_in": "6",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "136845",
+"at": [
+-122.412068,
+37.789287
+],
+"kind": "Tristaniopsis laurina :: Swamp Myrtle",
+"trunk_in": "4",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "136936",
+"at": [
+-122.411874,
+37.790656
+],
+"kind": "Tristaniopsis laurina 'Elegant' :: Small-leaf Tristania 'Elegant'",
+"trunk_in": "7",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "143460",
+"at": [
+-122.407414,
+37.792086
+],
+"kind": "Magnolia grandiflora :: Southern Magnolia",
+"trunk_in": "17",
+"plot": "Width 0ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "143475",
+"at": [
+-122.40757,
+37.792102
+],
+"kind": "Ficus retusa nitida :: Banyan Fig",
+"trunk_in": "13",
+"plot": "Width 0ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "143476",
+"at": [
+-122.407527,
+37.791884
+],
+"kind": "Corymbia ficifolia :: Red Flowering Gum",
+"trunk_in": "18",
+"plot": "Width 0ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "143477",
+"at": [
+-122.407515,
+37.791803
+],
+"kind": "Magnolia grandiflora :: Southern Magnolia",
+"trunk_in": "15",
+"plot": "Width 0ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "143478",
+"at": [
+-122.407499,
+37.791632
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "10",
+"plot": "Width 0ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "143479",
+"at": [
+-122.407481,
+37.791548
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "14",
+"plot": "Width 0ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "143482",
+"at": [
+-122.407462,
+37.791495
+],
+"kind": "Ficus retusa nitida :: Banyan Fig",
+"trunk_in": "7",
+"plot": "Width 0ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "143483",
+"at": [
+-122.407462,
+37.791432
+],
+"kind": "Platanus x hispanica :: Sycamore, London Plane",
+"trunk_in": "13",
+"plot": "Width 0ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "172380",
+"at": [
+-122.412045,
+37.789935
+],
+"kind": "Podocarpus gracilor :: Fern Pine",
+"trunk_in": "3",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "172381",
+"at": [
+-122.412066,
+37.790039
+],
+"kind": "Pistacia chinensis :: Chinese Pistache",
+"trunk_in": "3",
+"plot": "Width 3ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "172452",
+"at": [
+-122.411563,
+37.790833
+],
+"kind": "Melaleuca quinquenervia :: Cajeput",
+"trunk_in": "3",
+"plot": "Width 4ft",
+"site": "Sidewalk: Curb side : Cutout"
+},
+{
+"id": "250243",
+"at": [
+-122.411788,
+37.790162
+],
+"kind": "Maytenus boaria :: Mayten",
+"trunk_in": "13",
+"plot": "Width 0ft",
+"site": "Sidewalk: Curb side : Yard"
+},
+{
+"id": "250244",
+"at": [
+-122.411984,
+37.790137
+],
+"kind": "Maytenus boaria :: Mayten",
+"trunk_in": "6",
+"plot": "Width 0ft",
+"site": "Sidewalk: Curb side : Yard"
+}
+]
+}
