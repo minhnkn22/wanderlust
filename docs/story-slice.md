@@ -48,6 +48,8 @@ Street geometry: main road runs along `x = 0` from `z = -112` to `+112` (`9.0 m`
 
 ## A scene has streets of its own
 
+A venue stands `at` a place and may be turned by `yaw`, radians about Y, since houses seldom stand on the compass.
+
 In `data/journey.json` a scene may name its `town` (a folder of `tools/streets`), `shadows` for a real place under the sun, and where one arrives (`entry_car`, the middle of the car, and `entry_yaw`, -Z forward).
 Berkeley Street lies in `data/story/sm`, [the real streets as far as Dewey Street](../places/bixby/sources/streets/sm/README.md). `skip_floors` of a venue leaves out a floor that it has only for being looked at alone.
 `story.gd` opens that town behind the curtain, hands the car over with `Ride.carry_over`, gives the walker its new ground and the map its new streets, and lets the old town go. A place says itself where its door, counter,

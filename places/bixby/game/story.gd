@@ -56,8 +56,9 @@ func _ready() -> void:
 	# Two steps over 90 m are enough for a street and halve what the shade costs.
 	rig.sun.directional_shadow_max_distance = 90.0
 	rig.sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	rig.sun.shadow_bias = 0.03
-	rig.sun.shadow_normal_bias = 1.2
+	# Less draws fine stripes on open ground when the sun is low.
+	rig.sun.shadow_bias = 0.06
+	rig.sun.shadow_normal_bias = 3.0
 	var world := WorldEnvironment.new()
 	world.environment = rig.environment
 	add_child(world)
@@ -163,7 +164,7 @@ func _mount_scene(scene_id: String) -> void:
 	for v in journey.scene_venues(scene_id):
 		var sh := Shell.new()
 		var at := _vec3(v.get("at", [0, 0, 0]))
-		if sh.mount(self, str(v.id), str(v.get("shell", "")), at):
+		if sh.mount(self, str(v.id), str(v.get("shell", "")), at, float(v.get("yaw", 0.0))):
 			# A place may lie on the ground of the town, and then its own floor is only for looking at it alone.
 			for without in v.get("skip_floors", []):
 				sh.floors = sh.floors.filter(func(f): return not String(f.id).ends_with(":" + without))
@@ -178,7 +179,7 @@ func _mount_scene(scene_id: String) -> void:
 	for ex in spec.get("extras", []):
 		var sh := Shell.new()
 		var at := _vec3(ex.get("at", [0, 0, 0]))
-		if sh.mount(self, str(ex.id), str(ex.get("shell", "")), at):
+		if sh.mount(self, str(ex.id), str(ex.get("shell", "")), at, float(ex.get("yaw", 0.0))):
 			sh.attach_to(town.footing)
 			extra_shells[str(ex.id)] = sh
 

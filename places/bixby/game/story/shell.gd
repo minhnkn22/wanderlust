@@ -4,7 +4,8 @@ extends RefCounted
 
 var venue_id := ""
 var root: Node3D
-var origin := Vector3.ZERO
+## Where the place stands in the scene, and how it is turned.
+var frame := Transform3D.IDENTITY
 var anchors := {}
 var floors := []
 var blocks := {}
@@ -12,10 +13,10 @@ var doors := {}
 var _door_nodes := {}
 
 
-func mount(parent: Node3D, id: String, shell_path: String, at: Vector3) -> bool:
+func mount(parent: Node3D, id: String, shell_path: String, at: Vector3, yaw := 0.0) -> bool:
 	unmount()
 	venue_id = id
-	origin = at
+	frame = Transform3D(Basis(Vector3.UP, yaw), at)
 	if not ResourceLoader.exists(shell_path):
 		push_error("Missing shell scene: " + shell_path)
 		return false
@@ -24,7 +25,7 @@ func mount(parent: Node3D, id: String, shell_path: String, at: Vector3) -> bool:
 		push_error("Could not load shell scene: " + shell_path)
 		return false
 	root = packed.instantiate()
-	root.position = at
+	root.transform = frame
 	parent.add_child(root)
 	_extract()
 	return true
@@ -46,14 +47,15 @@ func _extract() -> void:
 	if anchor_group:
 		for child in anchor_group.get_children():
 			if child is Node3D:
-				anchors[String(child.name)] = origin + child.position
+				anchors[String(child.name)] = frame * child.position
 
 	var floor_group := root.get_node_or_null("Floors")
 	if floor_group:
 		for child in floor_group.get_children():
 			if child is MeshInstance3D and child.mesh:
 				var box: AABB = child.mesh.get_aabb()
-				var pos: Vector3 = origin + child.position + box.position
+				var middle: Vector3 = frame * (child.position + box.get_center())
+				var pos := middle - box.size * 0.5
 				floors.append({
 					"id": "%s:%s" % [venue_id, String(child.name)],
 					"min_x": pos.x,
@@ -61,6 +63,7 @@ func _extract() -> void:
 					"min_z": pos.z,
 					"max_z": pos.z + box.size.z,
 					"y": pos.y + box.size.y,
+					"rotation": frame.basis.get_euler().y,
 				})
 
 	var solid_group := root.get_node_or_null("Solids")
@@ -69,11 +72,11 @@ func _extract() -> void:
 			if child is MeshInstance3D and child.mesh:
 				var box: AABB = child.mesh.get_aabb()
 				var key := "%s:%s" % [venue_id, String(child.name)]
-				var center: Vector3 = origin + child.position + box.get_center()
+				var center: Vector3 = frame * (child.position + child.basis * box.get_center())
 				var entry := {
 					"at": center,
 					"size": box.size,
-					"rotation": child.rotation.y,
+					"rotation": child.rotation.y + frame.basis.get_euler().y,
 					"kind": "door" if child.get_meta(&"door", false) else "wall",
 				}
 				blocks[key] = entry
