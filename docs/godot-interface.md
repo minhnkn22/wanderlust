@@ -12,7 +12,7 @@ one hand in the type. The Godot game had lines of white text. Since 27 December 
 | Guide | A story and a photograph of the place, and how many places one has been to | `data/guide.json`, written by `godot/guide.mjs` |
 | Speed | Speed, gear, how much of the car's speed is used | `motor.gd` |
 
-The panels are Atum World's (`addons/anka_world/interface/`), which knows nothing of Malibu. `godot/malibu/hud.gd` lays them out for 1280 by 720, scales them with the window and hands them values.
+The panels are Atum World's (`addons/anka_world/interface/`), which knows nothing of Malibu (pull requests 90 and 91 there). `godot/malibu/hud.gd` lays them out for 1280 by 720, scales them with the window and hands them values.
 Nothing is fetched while one plays: the older map asked a server for its tiles.
 
 ## What is measured, what is inferred
