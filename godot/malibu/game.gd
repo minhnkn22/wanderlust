@@ -245,6 +245,7 @@ func setup(layout: Dictionary):
 			var enabled = prefs.get_value("mirrors", "dip", true)
 			mirror_dip = enabled if enabled is bool else true
 	add_child(hud)
+	hud.listen(self)
 	hud.visible = not capture
 	preset(1)
 	if not capture and autosave: resume()
