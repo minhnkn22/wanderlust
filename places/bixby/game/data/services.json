@@ -1,0 +1,573 @@
+{
+  "version": 1,
+  "source": "https://overpass-api.de/api/interpreter",
+  "query": "[out:json][timeout:45];(nwr[amenity~\"^(charging_station|fuel|toilets)$\"](35.905792,-121.915581,36.393743,-121.446223););out center;",
+  "taken": "2026-12-28",
+  "sha256": "8be7260c1efb596ed99dc51b7c124da7a6b487a5fe38052a23a6e1487adef317",
+  "credit": "\u00a9 OpenStreetMap contributors",
+  "licence": "Open Database License 1.0, https://www.openstreetmap.org/copyright",
+  "about": "Charging stations, fuel stops, and public restrooms projected into the 15 Highway 1 stretches from OpenStreetMap; commercial brand names replaced with invented coastal names.",
+  "stops": [
+    {
+      "id": "point_sur_restroom_1",
+      "name": "Point Sur Restroom",
+      "stretch": "point_sur",
+      "at": [
+        -1795.65,
+        -686.42
+      ],
+      "lat": 36.306495,
+      "lon": -121.897085,
+      "services": [
+        "restroom"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/5769233293"
+      ]
+    },
+    {
+      "id": "point_sur_restroom_2",
+      "name": "Point Sur Restroom 2",
+      "stretch": "point_sur",
+      "at": [
+        -766.88,
+        -593.12
+      ],
+      "lat": 36.305654,
+      "lon": -121.885631,
+      "services": [
+        "restroom"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/8716059301"
+      ]
+    },
+    {
+      "id": "point_sur_restroom_3",
+      "name": "Point Sur Restroom 3",
+      "stretch": "point_sur",
+      "at": [
+        2294.01,
+        1450.09
+      ],
+      "lat": 36.287241,
+      "lon": -121.851554,
+      "services": [
+        "restroom"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "way/263316166"
+      ]
+    },
+    {
+      "id": "molera_fuel_1",
+      "name": "Molera Flats \u00b7 Redwood Fuel",
+      "stretch": "molera",
+      "at": [
+        1730.16,
+        945.18
+      ],
+      "lat": 36.271028,
+      "lon": -121.808677,
+      "services": [
+        "fuel"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/12362743734"
+      ]
+    },
+    {
+      "id": "molera_restroom_1",
+      "name": "Molera Flats Restroom",
+      "stretch": "molera",
+      "at": [
+        -1395.61,
+        -855.05
+      ],
+      "lat": 36.287251,
+      "lon": -121.843468,
+      "services": [
+        "restroom"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/3275024628"
+      ]
+    },
+    {
+      "id": "molera_restroom_2",
+      "name": "Molera Flats Restroom 2",
+      "stretch": "molera",
+      "at": [
+        -1971.87,
+        -893.11
+      ],
+      "lat": 36.287594,
+      "lon": -121.849882,
+      "services": [
+        "restroom"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "way/263316161"
+      ]
+    },
+    {
+      "id": "big_sur_fuel_1",
+      "name": "Big Sur Valley \u00b7 Redwood Fuel",
+      "stretch": "big_sur",
+      "at": [
+        -2035.11,
+        -1424.4
+      ],
+      "lat": 36.264697,
+      "lon": -121.801437,
+      "services": [
+        "fuel"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/2618477621"
+      ]
+    },
+    {
+      "id": "big_sur_fuel_2",
+      "name": "Big Sur Valley \u00b7 Redwood Fuel 2",
+      "stretch": "big_sur",
+      "at": [
+        870.1,
+        1767.63
+      ],
+      "lat": 36.235931,
+      "lon": -121.769112,
+      "services": [
+        "fuel"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/973617725"
+      ]
+    },
+    {
+      "id": "big_sur_restroom_1",
+      "name": "Big Sur Valley Restroom",
+      "stretch": "big_sur",
+      "at": [
+        -209.34,
+        451.22
+      ],
+      "lat": 36.247794,
+      "lon": -121.781122,
+      "services": [
+        "restroom"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/12947478413"
+      ]
+    },
+    {
+      "id": "big_sur_restroom_2",
+      "name": "Big Sur Valley Restroom 2",
+      "stretch": "big_sur",
+      "at": [
+        -160.01,
+        640.13
+      ],
+      "lat": 36.246092,
+      "lon": -121.780574,
+      "services": [
+        "restroom"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/2618588435"
+      ]
+    },
+    {
+      "id": "big_sur_restroom_3",
+      "name": "Big Sur Valley Restroom 3",
+      "stretch": "big_sur",
+      "at": [
+        -230.66,
+        265.08
+      ],
+      "lat": 36.249472,
+      "lon": -121.78136,
+      "services": [
+        "restroom"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/6532837188"
+      ]
+    },
+    {
+      "id": "big_sur_restroom_4",
+      "name": "Big Sur Valley Restroom 4",
+      "stretch": "big_sur",
+      "at": [
+        126.24,
+        505.67
+      ],
+      "lat": 36.247304,
+      "lon": -121.777389,
+      "services": [
+        "restroom"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/6702474171"
+      ]
+    },
+    {
+      "id": "big_sur_restroom_5",
+      "name": "Big Sur Valley Restroom 5",
+      "stretch": "big_sur",
+      "at": [
+        -1270.17,
+        -857.6
+      ],
+      "lat": 36.259589,
+      "lon": -121.792926,
+      "services": [
+        "restroom"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "way/262005558"
+      ]
+    },
+    {
+      "id": "big_sur_restroom_6",
+      "name": "Big Sur Valley Restroom 6",
+      "stretch": "big_sur",
+      "at": [
+        -1338.28,
+        -961.64
+      ],
+      "lat": 36.260527,
+      "lon": -121.793683,
+      "services": [
+        "restroom"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "way/262005560"
+      ]
+    },
+    {
+      "id": "big_sur_restroom_7",
+      "name": "Big Sur Valley Restroom 7",
+      "stretch": "big_sur",
+      "at": [
+        -347.84,
+        122.27
+      ],
+      "lat": 36.250759,
+      "lon": -121.782663,
+      "services": [
+        "restroom"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "way/810636210"
+      ]
+    },
+    {
+      "id": "big_sur_restroom_8",
+      "name": "Big Sur Valley Restroom 8",
+      "stretch": "big_sur",
+      "at": [
+        -266.17,
+        144.35
+      ],
+      "lat": 36.25056,
+      "lon": -121.781755,
+      "services": [
+        "restroom"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "way/810636211"
+      ]
+    },
+    {
+      "id": "nepenthe_charge_1",
+      "name": "Ventana Ridge \u00b7 Coastline Charge",
+      "stretch": "nepenthe",
+      "at": [
+        -1326.38,
+        -1644.05
+      ],
+      "lat": 36.22688,
+      "lon": -121.76151,
+      "services": [
+        "charge"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/6483303077"
+      ]
+    },
+    {
+      "id": "nepenthe_restroom_1",
+      "name": "Ventana Ridge Restroom",
+      "stretch": "nepenthe",
+      "at": [
+        -1438.91,
+        -2085.82
+      ],
+      "lat": 36.230861,
+      "lon": -121.762761,
+      "services": [
+        "restroom"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/11377945897"
+      ]
+    },
+    {
+      "id": "mcway_restroom_1",
+      "name": "McWay Terrace Restroom",
+      "stretch": "mcway",
+      "at": [
+        -1296.04,
+        -561.14
+      ],
+      "lat": 36.15656,
+      "lon": -121.671517,
+      "services": [
+        "restroom"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/2261970558"
+      ]
+    },
+    {
+      "id": "mcway_restroom_2",
+      "name": "McWay Terrace Restroom 2",
+      "stretch": "mcway",
+      "at": [
+        -1064.25,
+        -922.88
+      ],
+      "lat": 36.15982,
+      "lon": -121.668941,
+      "services": [
+        "restroom"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/2261970596"
+      ]
+    },
+    {
+      "id": "big_creek_restroom_1",
+      "name": "Big Creek Restroom",
+      "stretch": "big_creek",
+      "at": [
+        818.64,
+        1109.13
+      ],
+      "lat": 36.072294,
+      "lon": -121.596845,
+      "services": [
+        "restroom"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/4076978645",
+        "node/4076979204"
+      ]
+    },
+    {
+      "id": "lucia_restroom_1",
+      "name": "Lucia Overlook Restroom",
+      "stretch": "lucia",
+      "at": [
+        1511.28,
+        -867.22
+      ],
+      "lat": 36.026082,
+      "lon": -121.535902,
+      "services": [
+        "restroom"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/2332691301"
+      ]
+    },
+    {
+      "id": "kirk_creek_restroom_1",
+      "name": "Kirk Creek Restroom",
+      "stretch": "kirk_creek",
+      "at": [
+        719.16,
+        1032.19
+      ],
+      "lat": 35.98993,
+      "lon": -121.495709,
+      "services": [
+        "restroom"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/2330796916"
+      ]
+    },
+    {
+      "id": "kirk_creek_restroom_2",
+      "name": "Kirk Creek Restroom 2",
+      "stretch": "kirk_creek",
+      "at": [
+        1074.2,
+        1758.92
+      ],
+      "lat": 35.98338,
+      "lon": -121.491771,
+      "services": [
+        "restroom"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/7234348552",
+        "node/9454049967"
+      ]
+    },
+    {
+      "id": "kirk_creek_restroom_3",
+      "name": "Kirk Creek Restroom 3",
+      "stretch": "kirk_creek",
+      "at": [
+        681.72,
+        930.86
+      ],
+      "lat": 35.990843,
+      "lon": -121.496124,
+      "services": [
+        "restroom"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/9454049965"
+      ]
+    },
+    {
+      "id": "kirk_creek_restroom_4",
+      "name": "Kirk Creek Restroom 4",
+      "stretch": "kirk_creek",
+      "at": [
+        -1339.46,
+        -1260.21
+      ],
+      "lat": 36.01059,
+      "lon": -121.518541,
+      "services": [
+        "restroom"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/9454049966",
+        "way/462802397"
+      ]
+    },
+    {
+      "id": "kirk_creek_restroom_5",
+      "name": "Kirk Creek Restroom 5",
+      "stretch": "kirk_creek",
+      "at": [
+        -1363.28,
+        -1114.48
+      ],
+      "lat": 36.009276,
+      "lon": -121.518805,
+      "services": [
+        "restroom"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "way/796353595"
+      ]
+    },
+    {
+      "id": "plaskett_restroom_1",
+      "name": "Plaskett Creek Restroom",
+      "stretch": "plaskett",
+      "at": [
+        281.92,
+        926.52
+      ],
+      "lat": 35.921667,
+      "lon": -121.466502,
+      "services": [
+        "restroom"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/2611711835"
+      ]
+    },
+    {
+      "id": "plaskett_restroom_2",
+      "name": "Plaskett Creek Restroom 2",
+      "stretch": "plaskett",
+      "at": [
+        200.44,
+        1561.79
+      ],
+      "lat": 35.915942,
+      "lon": -121.467405,
+      "services": [
+        "restroom"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/2710018860"
+      ]
+    },
+    {
+      "id": "plaskett_restroom_3",
+      "name": "Plaskett Creek Restroom 3",
+      "stretch": "plaskett",
+      "at": [
+        225.32,
+        1404.51
+      ],
+      "lat": 35.917359,
+      "lon": -121.467129,
+      "services": [
+        "restroom"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/6532816796"
+      ]
+    },
+    {
+      "id": "plaskett_restroom_4",
+      "name": "Plaskett Creek Restroom 4",
+      "stretch": "plaskett",
+      "at": [
+        298.12,
+        1270.7
+      ],
+      "lat": 35.918565,
+      "lon": -121.466323,
+      "services": [
+        "restroom"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/6532838485"
+      ]
+    }
+  ]
+}

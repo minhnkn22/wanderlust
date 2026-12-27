@@ -735,7 +735,17 @@ func credit_text() -> String:
 
 
 func _nearest_interaction() -> Dictionary:
-	if state() != "foot" or journey.card_open():
+	if journey.card_open():
+		return {}
+	if journey.trip.is_charging():
+		return {"kind": "service", "stop": {}, "label": "Unplug (%d%%)" % roundi(journey.battery)}
+	if road != null and road.here != null:
+		var stopped := state() == "foot" or (ride != null and absf(ride.driver.speed()) < 0.8)
+		if stopped:
+			var sv := journey.nearest_service(road.here.id, walker.body)
+			if not sv.is_empty():
+				return {"kind": "service", "stop": sv, "label": journey.service_label(sv)}
+	if state() != "foot":
 		return {}
 	var best := {}
 	var best_d := 2.8
@@ -844,6 +854,11 @@ func act(id: String) -> void:
 					var res := journey.sleep_at_venue(str(inter.venue))
 					_sync_clock_light(true)
 					hud.say(str(res.get("message", "")), 5.0)
+					_save_now()
+				"service":
+					var res := journey.use_service(inter.get("stop", {}))
+					_sync_clock_light(true)
+					hud.say(str(res.get("message", "")), 4.5)
 					_save_now()
 		"enter":
 			if ride and ride.near(walker.body):
@@ -1070,6 +1085,8 @@ func _process(dt: float) -> void:
 			foot_speed = Vector2(walker.body.x - before.x, walker.body.z - before.z).length() / dt
 	if not blocked:
 		var speed := absf(ride.driver.speed()) if (seated and ride) else foot_speed
+		if journey.trip.is_charging() and seated and speed > 0.5:
+			journey.trip.stop_charge()
 		var trip_res := journey.step_trip(dt, speed, not seated, road != null, moved if seated else 0.0)
 		_sync_clock_light(false)
 		# Autopilot never strands the player on an empty battery (matches src/play.js:2248-2253).

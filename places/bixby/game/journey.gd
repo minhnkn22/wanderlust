@@ -15,6 +15,7 @@ var venues := {}
 var checkpoints := []
 var stages := []
 var opening_cards := []
+var service_stops := []
 
 var active_scene := ""
 var traveller_name := "traveller"
@@ -83,7 +84,92 @@ func open(journey_path: String) -> bool:
 			push_error("Invalid venue record: " + str(vpath))
 			return false
 		venue_map[str(vdata.id)] = vdata
-	return open_dict(parsed, venue_map)
+	var ok_open := open_dict(parsed, venue_map)
+	if ok_open:
+		var services_path := str(parsed.get("services", "res://data/services.json"))
+		if FileAccess.file_exists(services_path):
+			open_services(services_path)
+	return ok_open
+
+
+func open_services(services_path: String) -> bool:
+	var raw := FileAccess.get_file_as_string(services_path)
+	if raw == "":
+		return false
+	var parsed = JSON.parse_string(raw)
+	if not parsed is Dictionary or not parsed.get("stops") is Array:
+		return false
+	service_stops = parsed.stops.duplicate(true)
+	return true
+
+
+func set_service_stops(stops: Array) -> void:
+	service_stops = stops.duplicate(true)
+
+
+func services_in_stretch(stretch_id: String) -> Array:
+	if stretch_id == "":
+		return []
+	var out := []
+	for s in service_stops:
+		if s is Dictionary and str(s.get("stretch", "")) == stretch_id:
+			out.append(s)
+	return out
+
+
+func nearest_service(stretch_id: String, pos: Vector3, max_dist := -1.0) -> Dictionary:
+	if stretch_id == "":
+		return {}
+	var best := {}
+	var best_d := INF
+	for s in service_stops:
+		if not s is Dictionary or str(s.get("stretch", "")) != stretch_id:
+			continue
+		var at = s.get("at", [])
+		if not at is Array or at.size() < 2:
+			continue
+		var limit := max_dist if max_dist > 0.0 else float(s.get("radius", 28.0))
+		var d := Vector2(pos.x - float(at[0]), pos.z - float(at[1])).length()
+		if d <= limit and d < best_d:
+			best_d = d
+			best = s
+	return best
+
+
+func service_label(stop: Dictionary) -> String:
+	if trip.is_charging():
+		return "Unplug (%d%%)" % roundi(battery)
+	var kinds: Array = stop.get("services", [])
+	if kinds.has("charge"):
+		return "Charge here · %s" % str(stop.get("name", "Charger"))
+	if kinds.has("fuel"):
+		return "Charge / fuel here · %s" % str(stop.get("name", "Fuel stop"))
+	if kinds.has("restroom"):
+		return "Use restroom · %s" % str(stop.get("name", "Restroom"))
+	return "Use service"
+
+
+func use_service(stop: Dictionary) -> Dictionary:
+	if trip.is_charging():
+		trip.stop_charge()
+		var msg := "Unplugged · %d%%" % roundi(battery)
+		last_notice = msg
+		return {"ok": true, "action": "unplug", "message": msg}
+	if stop.is_empty():
+		return {"ok": false}
+	var kinds: Array = stop.get("services", [])
+	var wants_power := kinds.has("charge") or kinds.has("fuel")
+	if wants_power and (not kinds.has("restroom") or battery < 99.0 or comfort >= 30.0):
+		var ch := trip.start_charge()
+		last_notice = str(ch.get("message", ""))
+		ch["action"] = "charge"
+		return ch
+	if kinds.has("restroom"):
+		var rr := trip.service_restroom()
+		last_notice = str(rr.get("message", "Restroom break"))
+		rr["action"] = "restroom"
+		return rr
+	return {"ok": false}
 
 
 func open_dict(parsed: Dictionary, venue_map: Dictionary) -> bool:

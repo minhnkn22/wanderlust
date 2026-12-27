@@ -108,7 +108,42 @@ func run() -> void:
 	var replay := j3.advance_cut()
 	check(replay.ok and absf(j3.driven_metres - d_snap) < 1e-3 and j3.cash_cents == cash_snap, "Replaying an already-applied leg after reload never adds distance or road pay twice")
 
-	# 7. Verify live story scene moves gauges & allows free driving even at 0% battery.
+	# 7. Service stops data (`data/services.json`): OSM provenance, invented names, charge & restroom interactions.
+	var sv_raw = JSON.parse_string(FileAccess.get_file_as_string("res://data/services.json"))
+	check(sv_raw is Dictionary and str(sv_raw.get("credit", "")).contains("OpenStreetMap") and str(sv_raw.get("licence", "")).contains("Open Database License"), "services.json records OSM source and ODbL 1.0 licence")
+	check(j.service_stops.size() >= 20, "Loaded service stops from data/services.json (%d stops)" % j.service_stops.size())
+	var has_charge := false
+	var has_fuel := false
+	var has_restroom := false
+	var real_brand_found := false
+	for sv in j.service_stops:
+		var nm := str(sv.get("name", "")).to_lower()
+		for forbidden in ["tesla", "shell", "chevron", "valero"]:
+			if nm.contains(forbidden):
+				real_brand_found = true
+		var kinds: Array = sv.get("services", [])
+		if kinds.has("charge"): has_charge = true
+		if kinds.has("fuel"): has_fuel = true
+		if kinds.has("restroom"): has_restroom = true
+	check(has_charge and has_fuel and has_restroom, "services.json covers charging, fuel, and restrooms")
+	check(not real_brand_found, "services.json uses invented names (zero real commercial brands)")
+	# Proximity match at Ventana Ridge EV charger (`nepenthe`) -> Charge here -> charges to 100%.
+	var charger := j.nearest_service("nepenthe", Vector3(-1326.38, 0.0, -1644.05))
+	check(not charger.is_empty() and j.service_label(charger).begins_with("Charge here"), "Charger stop offers 'Charge here'")
+	j.battery = 35.0
+	var plug := j.use_service(charger)
+	check(plug.ok and j.trip.is_charging(), "Using charger begins timed charge")
+	var dur := float(plug.duration)
+	var done_res := j.step_trip(dur + 0.2, 0.0, false, false, 0.0)
+	check(done_res.charge_done and absf(j.battery - 100.0) < 1e-3, "Charging reaches 100 pct")
+	# Proximity match at Point Sur Restroom (`point_sur`) -> restores comfort to 100.
+	var rr_stop := j.nearest_service("point_sur", Vector3(-1795.65, 0.0, -686.42))
+	check(not rr_stop.is_empty() and j.service_label(rr_stop).begins_with("Use restroom"), "Restroom stop offers 'Use restroom'")
+	j.comfort = 24.0
+	var rr_res := j.use_service(rr_stop)
+	check(rr_res.ok and absf(j.comfort - 100.0) < 1e-3, "Restroom restores comfort to 100")
+
+	# 8. Verify live story scene moves gauges & allows free driving even at 0% battery.
 	var save_dir := OS.get_cache_dir().path_join("wanderlust-trip-test-%d" % OS.get_process_id())
 	var scene: Node3D = load("res://story.tscn").instantiate()
 	scene.saves = save_dir.path_join("trip")

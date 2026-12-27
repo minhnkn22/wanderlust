@@ -12,13 +12,13 @@ const Chart := preload("res://addons/anka_world/interface/chart.gd")
 const Card := preload("res://addons/anka_world/interface/card.gd")
 const Titles := preload("res://addons/anka_world/interface/titles.gd")
 const MPH := 0.44704
-const PINS := {"cafe": Color("5b3a29"), "hotel": Color("6a4c93")}
+const PINS := {"cafe": Color("5b3a29"), "hotel": Color("6a4c93"), "charge": Color("2a9d8f"), "fuel": Color("c87d28"), "restroom": Color("4a6fa5")}
 
 var keys := Keys.new([
 	{"id": "move", "keys": [KEY_W, KEY_A, KEY_S, KEY_D], "shows": "WASD", "says": "Move", "group": "Move", "hint": true},
 	{"id": "run", "keys": [KEY_SHIFT], "shows": "Shift", "says": "Run", "in": ["foot"], "group": "Move"},
 	{"id": "brake", "keys": [KEY_SPACE], "shows": "Space", "says": "Handbrake", "in": ["car"], "group": "Move"},
-	{"id": "use", "keys": [KEY_E], "shows": "E", "says": "Use", "in": ["foot"], "group": "Story"},
+	{"id": "use", "keys": [KEY_E], "shows": "E", "says": "Use", "in": ["foot", "car"], "group": "Story"},
 	{"id": "enter", "keys": [KEY_F], "shows": "F", "says": "Get in", "in": ["foot"], "group": "Car"},
 	{"id": "leave", "keys": [KEY_F], "shows": "F", "says": "Get out", "in": ["car"], "group": "Car", "hint": true},
 	{"id": "advance", "keys": [KEY_N], "shows": "N", "says": "Go on to the next stop", "group": "Story"},
@@ -127,6 +127,14 @@ func show_now(dt: float) -> void:
 		cue.show_cue("arrive" if left < 160.0 else "straight", far(left), pin.name, info.area)
 	var pins := []
 	if pin and not pin.cut and pin.at.is_finite(): pins.append({"at": Vector2(pin.at.x, pin.at.z), "letter": pin.letter if pin.letter else "S", "colour": PINS.get(pin.get("kind", ""), Color("31566b"))})
+	if game.road != null and game.road.here != null:
+		for sv in game.journey.services_in_stretch(game.road.here.id):
+			var sat: Array = sv.get("at", [])
+			if sat.size() < 2: continue
+			var skinds: Array = sv.get("services", [])
+			var skind := "charge" if skinds.has("charge") else ("fuel" if skinds.has("fuel") else "restroom")
+			var slet := "E" if skind == "charge" else ("F" if skind == "fuel" else "W")
+			pins.append({"at": Vector2(float(sat[0]), float(sat[1])), "letter": slet, "colour": PINS.get(skind, Color("31566b"))})
 	if game.ride and not seated: pins.append({"at": Vector2(game.ride.car.position.x, game.ride.car.position.z), "letter": "Y", "colour": Look.route})
 	chart.pins = pins
 	chart.day = info.hour > 6.4 and info.hour < 18.2
