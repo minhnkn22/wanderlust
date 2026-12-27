@@ -9,19 +9,26 @@ real block round it. Everything here is rebuilt from `plan.json` and the map by 
 | The block as town data, 22 streets and 25 buildings, 272 KB | `game/data/story/sm_berkeley/`, from `map/` |
 | The café's rooms and the furniture of court and yard | `game/data/story/sm_bubueys/room.*`, `yard.*` |
 | Where things are for the story, the views, the menu on the board, the drawings on the hall | `game/data/story/sm_bubueys/place.json`, `menu.json`, `mural.png` |
-| Palm, small tree, bush and climber, 1.5 MB | `game/assets/story/sm_bubueys/plants/`, from `plants.json` |
+| Twelve kinds of plant, 2.5 MB | `game/assets/story/sm_bubueys/plants/`, from `plants.json` |
+| Three people who sit, 0.9 MB | `game/assets/story/sm_bubueys/guests/`, from `guests/*.json` |
+| The room's baked light, 1.4 MB | `game/data/story/sm_bubueys/room_light/` |
+| Wear, the hall's drawings, the tiles' drawings, all drawn by `make.py` | `ground.jpg`, `wall.jpg`, `mural.png`, `tiles.png` beside place.json |
+| The dishes' names: the real café's own inventions and ours instead | `names.json` |
+| What one hears, for the story to wire up | `sounds.json` |
 | Six scanned surfaces, made small | `game/assets/story/sm_bubueys/scans/`, pins in `scans/polyhaven.json` |
 | The scene the story mounts, and the script that draws the place | `game/story/places/sm_bubueys.tscn`, `sm_bubueys.gd` |
 | A viewer that photographs it | `game/story/places/look.tscn` |
 
 ## For the story
 
-Open the town `res://data/story/sm_berkeley` and mount `res://story/places/sm_bubueys.tscn` **at the town's origin**
-(`at: [0, 0, 0]`): the scene is written in the town's metres, x east and z south of 34.03144 N, 118.46281 W. It has what
+Mount `res://story/places/sm_bubueys.tscn` where the town has the place: the scene is written in metres, x east and z
+south of 34.03144 N, 118.46281 W, and **everything hangs on the scene's own position**. Scripts, shaders and plants hold
+no place of the world: the views were photographed at zero and again at [-163.758, 47.68, -1182.714], where the story
+mounts it, and are the same. Its own viewer opens the town `res://data/story/sm_berkeley` at zero. It has what
 `story/shell.gd` reads.
 
 - `Floors/ground`: the place is level, so one floor of 150 m lies over all of it at 0.02 m.
-- `Solids`: 128 boxes, turned as the court is (44 degrees off the map's grid): walls, counter, tables, benches, chairs,
+- `Solids`: 135 boxes, turned as the court is (44 degrees off the map's grid): walls, counter, tables, benches, chairs,
   pots, fences, the hall, the rest of the shed, the lean-to, the palm, the hedge. The doorway stands open, as it does
   there: no solid has `door`.
 - `Anchors`, all Marker3D, turned as the court is (their X runs into the court):
@@ -29,7 +36,7 @@ Open the town `res://data/story/sm_berkeley` and mount `res://story/places/sm_bu
 | Anchor | What it is |
 | --- | --- |
 | `spawn` | on the street before the yard, where one arrives on foot |
-| `bay` | the middle parking bay before the picket fence, a car stands nose to the café (`bay_yaw` in place.json) |
+| `bay` | the middle parking bay before the picket fence, court x -9.8: the middle of a car of 4.8 m, whose nose then stops 0.5 m short of the fence. `bay_yaw` in place.json turns a car that looks along -Z to face the café |
 | `yard` | under the canopies, before the door |
 | `door` | the doorway, 1 m up |
 | `counter`, `order` | on the counter's top where one orders, and where the guest stands for it |
@@ -41,8 +48,16 @@ Open the town `res://data/story/sm_berkeley` and mount `res://story/places/sm_bu
 | `table_1` to `table_5` | tops of the court's tables, to put a plate on |
 
 The string lights and the lamps come on when the sun is low. `lit(true)`, `lit(false)` and `lit_by_sun()` hold or free
-them. `daylight(rig.sky_light() + rig.sun_light() * 0.3)` gives the leaves the day's light exactly, otherwise the place reads it
-off the sun. Six people of `res://assets/people/lookout` stand about, if that folder is there. **The sun must throw shadows** (`rig.sun.shadow_enabled = true`): the shade of the hall is what the court looks like
+them. From the street through the gap of the fence to the door and on to the counter 1.5 m are clear, centred on `yard`
+and `door`. `daylight(rig.sky_light() + rig.sun_light() * 0.3)` gives the leaves the day's light exactly, otherwise the place reads it
+off the sun. Six people of `res://assets/people/lookout` stand about, if that folder is there, and three sit (`guests`). Three cars
+of `res://assets/cars` are parked (`cars` in place.json), if that folder is there: in Compatibility only once the pinned
+engine has `Distant.LOOKS` (Atum World feat/court 4e8e709a), because older ones draw them black there.
+
+`level(eye)` gives the share of open daylight round a point of the world, for `rig.local_level`. `neighbours` in
+place.json lists the walls of the school and the sheds that one sees from court, yard and bay, in court metres: the
+script dresses them 0.14 m before the town's plain boxes. The town must leave out the hall and the shed themselves
+(ways 425580178 and 425580465, as `map/changes.json` does). **The sun must throw shadows** (`rig.sun.shadow_enabled = true`): the shade of the hall is what the court looks like
 in the morning.
 
 ## What is measured, what is inferred, what is invented
@@ -75,15 +90,22 @@ the numbers of the photographs are those of the list in the scratch folder, whic
 
 **Invented.**
 
-- The name, the sign and the drawings (palms, a wave, a boat) are ours. The menu on the board is the old game's
-  (`menus/surf-breakfast` in `src/builder/regions/california.json`).
+- The name, the sign and the drawings (palms, a swimmer, a wave on the hall; twelve small ones on the tiles) are ours.
+  The menu on the board is the old game's (`menus/surf-breakfast` in `src/builder/regions/california.json`), with the
+  dishes that are the real café's own inventions renamed in our manner: `names.json` has old and new.
 - The hall's other three sides, the far end of the court, the rest of the shed, the bins, where exactly each pot and
   chair stands, the bays' paint, the hedge across the street.
 - The side room's furniture, and all that the photographs do not show.
-- Who is there: six of the game's ten standing people (Microsoft Rocketbox, MIT), where `make.py` puts them. Nobody of a
-  photograph. Nobody sits: the game has no seated guests yet.
-- Which plant stands in which pot. The kinds are near ones: a fan palm (9 m in the survey), a small grey-leaved tree, a
-  bush and a climber, grown from scanned leaves of other plants.
+- Who is there: six of the game's ten standing people and three who sit, posed by the engine's `tools/people/seat.py`
+  (Microsoft Rocketbox, MIT), where `make.py` puts them. Nobody of a photograph.
+- Which plant stands in which pot. The kinds are near ones, grown from scanned leaves of other plants in the tones of
+  these: fan palm (9 m in the survey), olive, a bush, jasmine up the walls, yucca, agave, aeonium, lavender, dry grass,
+  the hedge across the street, and monstera and a rubber plant inside.
+- The neighbours' faces (cream plaster, windows and doors on the school; plaster foot, sheet and roller doors on the
+  sheds), the three poles and their wires, the parked cars, the plate by the side door, the cables.
+- Inside: what stands on the shelves, the fan, the pipe, the basket lamps, the second glass case, the till. The skylight
+  is where a photograph shows light from above, its size is a guess, and it is no hole: its light is baked, and a pale
+  patch on the floor goes where the sun says.
 
 ## Rebuilding
 
@@ -94,13 +116,16 @@ From `places/bixby`, with Atum World's Python (numpy, Pillow):
 python3 sources/venues/sm_bubueys/crop.py ...                    # only after fetching the map anew, see its head
 ( cd ~/anka-world && python3 -m tools.streets.build $S/map $OUT/game/data/story/sm_berkeley $S/map/rules.json $S/map/changes.json )
 
-# The place. ATUM is a checkout of Atum World with tools/interior/cafe.py: branch feat/court, 1e62e9f0, until it is pinned here.
+# The place. ATUM is a checkout of Atum World with tools/interior/cafe.py: branch feat/court, until it is pinned here.
 python3 atum/tools/polyhaven.py restore sources/venues/sm_bubueys/scans
-ATUM=~/Wanderlust-native/work/fable-engine python3 sources/venues/sm_bubueys/make.py rooms scans mural place
-LEAVES=~/Wanderlust-native/work/trees/leaves python3 sources/venues/sm_bubueys/make.py plants      # 20 s a kind
+export ATUM=~/Wanderlust-native/work/fable-engine      # feat/court 4e8e709a
+python3 sources/venues/sm_bubueys/make.py rooms scans mural grime tiles place   # rooms bakes the room's light, 80 s; LIGHT=draft, 11 s
+LEAVES=~/Wanderlust-native/work/trees/leaves python3 sources/venues/sm_bubueys/make.py plants      # 20 s a kind, twelve kinds
+BLENDER=... SOURCES=~/Wanderlust-native/work/people python3 sources/venues/sm_bubueys/make.py guests   # Rocketbox files by hash, see guests/*.json
 
-# Pictures of every view at 8, 12, 16.6 and 18.6 o'clock, with draw calls and memory in numbers.json.
-$GODOT --path game res://story/places/look.tscn -- --capture "$PWD/build/sm_bubueys/views"
+# Pictures of every view, with draw calls, memory and the time to the first picture in numbers.json.
+# --hours 9,12.9  --only bay,seat  --declination 20  --at x,y,z (mounts the place elsewhere)  --without Plants,People
+$GODOT --path game res://story/places/look.tscn -- --capture "$PWD/build/sm_bubueys/views" --declination 20"
 ```
 
 `map/changes.json` says what was changed on the map and why: the hall and the shed are left to this place, and Berkeley
@@ -118,8 +143,16 @@ asphalt.
 - **What the sun throws back.** `sm_bubueys.gd` asks where the sun is, finds the patches of ground and wall it reaches (boxes for
   the hall, the shed, the canopies and the sails, which let three tenths through), and puts up to five lamps without shadows
   before the largest patches, in their colour. At night the same five are the string lights. Nothing is baked, so it holds at
-  any hour and in both renderers. `level(eye)` gives the share of open daylight round a point, for `rig.local_level`: the
+  any hour and in both renderers. Compatibility tones each lamp by itself and adds, so there the five give four tenths
+  as much, and the palest paint out of doors is taken a quarter darker, or boards in the sun burn out to one sheet.
+  Cloth glows a little on its underside with the day on its back. `level(eye)` gives the share of open daylight round a point, for `rig.local_level`: the
   picture opens for who stands in the shade.
+- **The room is baked** (`tools/roomlight` through `tools/interior`, 7.4 million texels in 81 s): day through windows,
+  doorway and skylight, and its lamps, which are on all day as they are there. Its surfaces take no light of the hour,
+  so the sun cannot fall through walls in patches, in either renderer. `room.light(sky, lamps)` follows the day. People
+  and loose things inside are on layer 2 with three lamps of their own.
+- **Lamps.** Five without shadows out of doors (layer 1), three inside (layer 2). No surface is reached by more than
+  five and the sun. Ground, hall, shed, front, things, street, shades and inside are separate meshes.
 - **Wear.** `make.py grime` draws `ground.jpg` (joints of the pours, cracks, mended squares, stains, dirt along the walls) and
   `wall.jpg` (what runs down, what splashes up, mended paint), our own, and they lie over the scans by a second layout.
 - The corrugated scan has 61 ribs and is given as 2 m wide, which would be a rib every 33 mm. Sheet of this kind has one every
@@ -127,39 +160,47 @@ asphalt.
 
 ## What it costs
 
-Measured on 27 December 2026 with `look.tscn` on the Mac mini (M-series, 8 GB) at 1280 by 720, with the engine the story
-branch pins (121a2f91), sun shadows in two steps, nine views at four hours each. Not measured: a browser, and an M2 MacBook
-Air. The frame times below are a window that waits for the screen, so they say only that nothing was slower than that.
+Measured on 27 December 2026 with `look.tscn` on the Mac mini (M-series, 8 GB) at 1280 by 720, summer sun (declination
+20), sun shadows in two steps, eleven views at four hours each (9, 12.9, 16.6, 20.6). Not measured: a browser, and an M2
+MacBook Air. The frame times are a window that waits for the screen, so they say only that nothing was slower.
 
 | | Forward+ | Compatibility | Limit |
 | --- | --- | --- | --- |
-| Draw calls, most in a view by day, with the sun's shade | 392 | 390 | 600 |
-| Draw calls at night, lamps on | 180 | 178 | 600 |
-| Triangles, most in a view, shade included | 311,000 | 311,000 | |
-| Graphics memory, the whole viewer | 330 MB | 174 MB | 250 MB |
-| A frame | 16 to 24 ms | 15 to 32 ms | 33 ms |
-| Lamps without shadows | 8. Walls, ground and roofs are one mesh, which all 8 reach: at the limit, not over it | the same | 24, 8 a surface |
-| Files the game loads | 8.6 MB | the same | 25 MB |
+| Draw calls, most in a view by day, with the sun's shade | 488 | 476 | 600 |
+| Draw calls at night, lamps on | 227 | 221 | 600 |
+| Triangles, most in a view, shade included | 386,000 | 363,000 | |
+| Graphics memory, the whole viewer with its town and sky | 380 MB | 218 MB | 250 MB in a browser |
+| A frame, middle of all views | 18.5 ms | 23.8 ms | 33 ms |
+| Building the place, then the first picture | 0.8 s, then 0.07 s | 0.6 to 0.7 s, then 1.9 to 2.2 s | |
+| Lamps without shadows | 5 out of doors, 3 inside on their own layer: no surface has more than 5 and the sun | the same | 8 a surface |
+| Files the game loads | 13.1 MB: data 7.9, plants, guests and scans 5.0, the block 0.3 | the same | 25 MB |
 
-`views/forward.jpg` and `views/compat.jpg` show five views (Berkeley Street, the bay, the mouth, a seat, the counter) at 8,
-12, 16.6 and 18.6 o'clock in each renderer, and the `.json` beside them has the numbers of every picture. The older game's
+Forward+ holds more graphics memory than the browser's limit allows: it is the desktop renderer, the browser draws with
+Compatibility. The first picture in Compatibility is the renderer compiling its shaders. Leaving out the plants saves
+0.45 s of it, everything else of this place together 0.2 s; the rest is the viewer's town and sky. What was done for it:
+leaf pictures at 512, every scanned surface one kind of material with one wear layer, the room one baked shader, the two
+far cars plain. In Chrome it was not measured here.
+
+`views/forward.jpg` and `views/compat.jpg` show five views (Berkeley Street, the bay, the mouth, a seat, the counter) at 9,
+12.9, 16.6 and 20.6 o'clock in each renderer, and the `.json` beside them has the numbers of every picture. The older game's
 pictures of the same place are `lab/court/alley-after.png` and `terrace-after.png` at the root of the repository.
-
-The pinned engine of this branch (da9b3ff) cannot draw the plants in Compatibility: its leaf shader asks for
-`textureQueryLod`. The engine of the story branch can, and the numbers are from it.
 
 ## What is still not like the photographs
 
-- It reads as a careful model, not as a photograph. Walls are clean where the real ones are stained, patched and cracked.
-  The hall's sheet has no dents, no rust at the foot, no cut-out panels.
-- The court is in shade all day in the story's season, which is right for a wall of 6.6 m beside 3.5 m of court. The café's
-  photographs were taken with the sun in it.
-- Plants are four kinds where there are twenty: no jasmine in flower, no succulents, no yucca, nothing that hangs.
-- Nobody sits. The people are the game's ten who stand.
-- Inside there is no light from the roof windows, no fan, no clutter of a working kitchen, and the counter is straight
-  where the real one turns a corner. Furniture has plain colours, no grain.
-- The neighbours are boxes of the map with heights from the county. There are no cars, wires, poles or signs on the street.
-- No sound.
+- It still reads as a model. Light is nearer now, material is not: the shed's wall in the court is grey concrete where
+  the real one is white paint, the cedar of the lean-to is darker and redder, the hall's sheet is blue-grey and clean
+  where the real one is warm, dented and stained at the foot. The ground has joints and stains, but pale ones.
+- Shade is still cooler than in the photographs, in Compatibility more so, and its sky is a deep blue.
+- In Compatibility the sun's shadow is coarse: at nine o'clock ragged patches of sun lie on the shed's wall under the
+  sails. The palest paint is taken darker there so that it does not burn out, so the front in shade reads grey.
+- Inside: the room is dimmer and browner than the real one, whose walls are white in daylight. The tiles are a deeper
+  teal. The baked shadow on the floor has a stepped edge. The skylight is a bright panel, at night too, and no hole. The
+  counter's corner is there, the kitchen behind it is not. Plants inside are lit like those out of doors.
+- Plants are twelve kinds, grown from leaves of other plants: no jasmine in flower, no bird of paradise, nothing that
+  hangs from a basket.
+- Who sits holds the arms stiffly, and the two women's hands end 3 to 5 cm short of the table. Nobody eats or talks.
+- The neighbours' faces are invented, and may stand decimetres off the story town's boxes. The cars are three.
+- No sound: `sounds.json` says what belongs where. Cutlery, voices, steam wand, grinder and fan are still to find.
 
 ## Sources
 
@@ -171,6 +212,7 @@ The pinned engine of this branch (da9b3ff) cannot draw the plants in Compatibili
 | Aerial photograph to tell street from yard | USGS, The National Map imagery | basemap.nationalmap.gov | looked at on 27 December 2026 | public domain | reference only |
 | What the place looks like | The café's own pages and gallery | blueyskitchen.com | looked at on 27 December 2026 | not part of the game | reference only |
 | Surfaces: Asphalt 04, Concrete Floor Worn 001, Corrugated Iron 03, Painted Plaster Wall, Weathered Brown Planks, White Planks Clean | Poly Haven, makers in `scans/polyhaven.json` | polyhaven.com | 2026 | CC0 1.0 | stand-in for the real surfaces, in tones of our own |
-| Leaves and bark of the plants: Foliage001, LeafSet013, LeafSet022, LeafSet024; Palm Tree Bark | ambientCG; Poly Haven | ambientcg.com, polyhaven.com | 2026 | CC0 1.0 | stand-in: leaves of other plants in the tones of these |
-| The people | Microsoft Rocketbox | `game/assets/people/lookout/CREDITS.md` | 2020 | MIT, its notice comes with the game | other people than those who sit there |
+| Leaves and bark of the plants: Foliage001, Foliage006, LeafSet003, LeafSet010, LeafSet013, LeafSet019, LeafSet022, LeafSet024; Palm Tree Bark | ambientCG; Poly Haven | ambientcg.com, polyhaven.com | 2026 | CC0 1.0 | stand-in: leaves of other plants in the tones of these |
+| The people, standing and seated | Microsoft Rocketbox | `game/assets/people/lookout/CREDITS.md`; files and hashes of the seated in `guests/*.json` | 2020 | MIT, its notice comes with the game | other people than those who sit there |
+| Parked cars | the game's own `game/assets/cars`, credits there | | | as there | which cars stand there is invented |
 | Furniture | Atum World, `tools/interior` | branch feat/court | 2026 | the engine's | drawn from measures |

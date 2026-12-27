@@ -1,0 +1,21 @@
+{
+ "about": "What one hears at Bubuey's, for the story to wire up. Quiet: nothing here is louder than talk at the next table. `clip` names one of game/assets/sounds/everyday where the game has it. `wanted` says what is still to find (CC0 or CC BY, with author and source, as every asset): nothing was fetched for this list. Places are anchors of sm_bubueys.tscn or court metres [x, y, z]. `reach` is how far it carries in metres, `level` a share of full, `every` seconds between single sounds.",
+ "beds": [
+  {"id": "voices_court", "wanted": "a murmur of six to ten people talking outdoors, no word to be understood, 30 s that loops", "at": "court", "reach": 14, "level": 0.22, "about": "the court's tables, louder under the sails"},
+  {"id": "voices_yard", "wanted": "the same murmur, another stretch of it", "at": "yard", "reach": 10, "level": 0.18},
+  {"id": "room", "clip": "fridge", "at": [6.9, 1.0, 12.6], "reach": 5, "level": 0.12, "about": "the cold case and the fridge under the back bench hum"},
+  {"id": "street", "clip": "pass", "at": [-13.0, 1.0, 6.0], "reach": 30, "level": 0.2, "every": [25, 70], "about": "a car goes by on Berkeley Street now and then"},
+  {"id": "palm", "clip": "leaves", "at": [-1.0, 8.0, 1.75], "reach": 16, "level": 0.15, "about": "the palm's fans in the wind off the sea, stronger after noon"}
+ ],
+ "single": [
+  {"id": "cutlery", "wanted": "a fork or knife on a plate, three or four takes, each under a second", "at": ["table_2", "table_4", [-4.5, 0.8, 4.7]], "reach": 7, "level": 0.25, "every": [6, 20]},
+  {"id": "cup_down", "clip": "cup", "at": ["table_2", "counter", [2.3, 0.8, 13.3]], "reach": 6, "level": 0.25, "every": [10, 30]},
+  {"id": "machine_steam", "wanted": "a steam wand in milk, 4 to 8 s, and the knock of a portafilter", "at": [5.6, 1.3, 12.95], "reach": 9, "level": 0.35, "every": [35, 90], "about": "the espresso machine at the counter's far end"},
+  {"id": "grinder", "wanted": "a coffee grinder, 5 s", "at": [5.6, 1.2, 12.5], "reach": 8, "level": 0.3, "every": [60, 150]},
+  {"id": "pour", "clip": "pour", "at": [6.9, 1.4, 8.9], "reach": 5, "level": 0.25, "every": [40, 100], "about": "brewed coffee from an urn on the back shelf"},
+  {"id": "till", "clip": "till", "at": "order", "reach": 6, "level": 0.3, "about": "when somebody pays, the player too"},
+  {"id": "door", "clip": "step_wood", "at": "door", "reach": 6, "level": 0.2, "about": "a step on the sill as people come and go; the doorway has no door"},
+  {"id": "fan", "wanted": "a slow ceiling fan, a soft beat of one a second that loops", "at": [3.3, 2.3, 11.4], "reach": 4, "level": 0.1},
+  {"id": "gull", "clip": "gull", "at": [10.0, 12.0, 0.0], "reach": 60, "level": 0.15, "every": [90, 240], "about": "two kilometres from the sea"}
+ ]
+}

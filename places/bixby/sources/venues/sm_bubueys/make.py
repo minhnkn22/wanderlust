@@ -14,6 +14,7 @@ import json
 import math
 import os
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -35,6 +36,45 @@ def town(p):
     return [round(OX + x * AX - z * AZ, 3), round(y, 3), round(OZ + x * AZ + z * AX, 3)]
 
 
+def court(p):
+    """The town's metres (x east, z south) to the court's."""
+    dx, dz = p[0] - OX, p[1] - OZ
+    return [round(dx * AX + dz * AZ, 2), round(-dx * AZ + dz * AX, 2)]
+
+
+# Neighbours that one sees from the court, the yard and the bay, by their ways in map/map.osm, and what each is taken for (I: a school of low
+# pavilions across the street, a tall shed of sheet behind the café's. V: every window and door on them).
+NEIGHBOURS = {"way/425580353": "school", "way/428783945": "school", "way/428783946": "school", "way/425580423": "shed", "way/425580453": "shed"}
+
+
+def neighbours():
+    """The walls of those neighbours that face the place, in court metres: [x0, z0, x1, z1], with the building's height and kind."""
+    import xml.etree.ElementTree as ET
+    root = ET.parse(HERE / "map/map.osm").getroot()
+    nodes = {n.get("id"): (float(n.get("lon")), float(n.get("lat"))) for n in root.iter("node")}
+    town_ = json.loads((PLACE / "game/data/story/sm_berkeley/town.json").read_text())
+    lat0, lon0 = town_["latitude"], town_["longitude"]
+    heights = {b["id"]: b["height"] for b in json.loads((PLACE / "game/data/story/sm_berkeley/buildings.json").read_text())}
+    eye = (4.0, 6.0)
+    out = []
+    for way in root.iter("way"):
+        key = "way/" + way.get("id")
+        if key not in NEIGHBOURS or key not in heights: continue
+        ring = [nodes[n.get("ref")] for n in way.iter("nd")]
+        ring = [court(((lon - lon0) * 111320 * math.cos(math.radians(lat0)), -(lat - lat0) * 110950)) for lon, lat in ring]
+        area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(ring, ring[1:]))
+        walls = []
+        for a, b in zip(ring, ring[1:]):
+            long = math.hypot(b[0] - a[0], b[1] - a[1])
+            if long < 2.5: continue
+            # The side that looks out, and whether the place lies on it.
+            n = ((b[1] - a[1]) / long, -(b[0] - a[0]) / long)
+            if area < 0: n = (-n[0], -n[1])
+            if (eye[0] - (a[0] + b[0]) / 2) * n[0] + (eye[1] - (a[1] + b[1]) / 2) * n[1] > 3.0: walls.append([*a, *b])
+        out.append(dict(id=key, kind=NEIGHBOURS[key], height=heights[key], walls=walls))
+    return out
+
+
 # ---------- rooms and furniture ----------
 
 FINISHES = {
@@ -45,7 +85,11 @@ FINISHES = {
     "timber.frame": {"class": "timber", "base_rgb": [176, 134, 92]},
     "accent.cool": {"class": "ceramic", "base_rgb": [58, 104, 112]},
     "accent.pot": {"class": "ceramic", "base_rgb": [104, 116, 86]},
-    "accent.teal": {"class": "ceramic", "base_rgb": [44, 122, 132]},
+    "accent.teal": {"class": "ceramic", "base_rgb": [30, 92, 104]},
+    "accent.deep": {"class": "ceramic", "base_rgb": [22, 68, 84]},
+    "accent.top": {"class": "timber", "base_rgb": [128, 92, 60]},
+    "accent.kraft": {"class": "canvas", "base_rgb": [178, 144, 102]},
+    "accent.wicker": {"class": "canvas", "base_rgb": [190, 154, 104]},
     "accent.warm": {"class": "ceramic", "base_rgb": [196, 62, 70]},
     "stone.counter": {"class": "honed_tile", "base_rgb": [78, 72, 66]},
     "textile.seat": {"class": "canvas", "base_rgb": [58, 60, 52]},
@@ -76,17 +120,24 @@ def room():
     mid = (c0 + c1) / 2
     wall = sx1 - R["wall"] / 2
     fixtures = [
-        dict(id="counter", type="service_counter", room="shop", pos=[cx, mid], yaw_deg=270, params=dict(width=c1 - c0, depth=C["depth"]), finishes={"tiles": "accent.teal"}),
-        dict(id="menu", type="menu_board", room="shop", pos=[wall - 0.02, mid + 0.3], yaw_deg=270, params=dict(width=3.2, height=0.8, bottom=1.78)),
-        dict(id="back_shelf", type="bracket_shelf", room="shop", pos=[wall - 0.01, c0 + 0.9], yaw_deg=270, params=dict(width=1.5, bottom=1.25, boards=2)),
-        dict(id="back_bench", type="low_cabinet", room="shop", pos=[wall - 0.3, mid + 1.0], yaw_deg=270, params=dict(width=3.6)),
-        dict(id="side_shelf", type="bracket_shelf", room="shop", pos=[3.2, sz1 - R["wall"] / 2 - 0.01], yaw_deg=180, params=dict(width=2.4, bottom=1.1, boards=3)),
+        dict(id="counter", type="service_counter", room="shop", pos=[cx, mid], yaw_deg=270,
+             params=dict(width=c1 - c0, depth=C["depth"], slab=0.09, returns=C["returns"], handmade=1.0, tile=0.175, tile_height=0.175),
+             finishes={"tiles": "accent.teal", "tiles_b": "accent.deep", "top": "accent.top"}),
+        dict(id="menu", type="menu_board", room="shop", pos=[wall - 0.02, mid - 0.2], yaw_deg=270, params=dict(width=3.2, height=0.8, bottom=1.78)),
+        dict(id="back_shelf", type="bracket_shelf", room="shop", pos=[wall - 0.01, c0 + 0.3], yaw_deg=270, params=dict(width=1.5, bottom=1.25, boards=2)),
+        dict(id="back_bench", type="low_cabinet", room="shop", pos=[wall - 0.3, mid - 0.2], yaw_deg=270, params=dict(width=3.2)),
+        dict(id="side_shelf", type="bracket_shelf", room="shop", pos=[3.2, sz1 - R["wall"] / 2 - 0.01], yaw_deg=180, params=dict(width=2.6, bottom=1.0, boards=3, rise=0.38)),
+        dict(id="wall_shelf", type="bracket_shelf", room="shop", pos=[3.9, sz0 + R["wall"] / 2 + 0.01], yaw_deg=0, params=dict(width=1.6, bottom=1.2, boards=3, rise=0.36)),
         dict(id="goods", type="bookshelf", room="shop", pos=[5.9, sz0 + R["wall"] / 2 + 0.17], yaw_deg=0),
         dict(id="board_red", type="longboard", room="shop", pos=[sx0 + R["wall"] / 2 + 0.3, 8.3], yaw_deg=270),
-        dict(id="shop_table", type="dining_table", style="four_leg", room="shop", pos=[2.3, 13.0], yaw_deg=90, params=dict(length=1.7, width=0.8, corner=0.01),
+        dict(id="shop_table", type="dining_table", style="four_leg", room="shop", pos=[2.3, 13.3], yaw_deg=90, params=dict(length=1.7, width=0.8, corner=0.01),
              finishes={"top": "timber.frame", "legs": "timber.frame"}),
-        dict(id="lamp_table", type="pendant", style="dome", room="shop", pos=[2.3, 13.0], params=dict(drop=0.75, diameter=0.42), finishes={"shade": "textile.sand"}),
-        dict(id="fan", type="wall_fan", room="shop", pos=[1.2, sz1 - R["wall"] / 2 - 0.01], yaw_deg=180, params=dict(bottom=2.1)),
+        dict(id="lamp_table", type="basket_lamp", room="shop", pos=[2.3, 13.3], params=dict(drop=0.85, diameter=0.55, height=0.36), finishes={"weave": "accent.wicker"}),
+        dict(id="lamp_door", type="basket_lamp", room="shop", pos=[1.3, 9.0], params=dict(drop=0.7, diameter=0.44, height=0.3), finishes={"weave": "accent.wicker"}),
+        dict(id="fan", type="wall_fan", room="shop", pos=[1.2, sz1 - R["wall"] / 2 - 0.01], yaw_deg=180, params=dict(bottom=2.25)),
+        dict(id="ceiling_fan", type="ceiling_fan", room="shop", pos=[3.3, 11.4], params=dict(diameter=1.35, drop=0.4)),
+        dict(id="skylight", type="skylight", room="shop", pos=[3.4, 9.3], params=dict(length=1.4, width=0.9, power=1.8)),
+        dict(id="pipe", type="pipe_run", room="shop", pos=[4.45, 11.1], yaw_deg=90, params=dict(length=8.2, drop=0.2, radius=0.045)),
         dict(id="set_1", type="dining_set", style="rect_4", room="board", pos=[2.0, 4.6], yaw_deg=90),
         dict(id="set_2", type="dining_set", style="rect_4", room="board", pos=[5.4, 4.6], yaw_deg=90),
         dict(id="art_1", type="picture", style="canvas", room="board", pos=[wall - 0.01, 4.5], yaw_deg=270, params=dict(width=1.3, height=0.95, bottom=1.15)),
@@ -99,18 +150,25 @@ def room():
     for i, z in enumerate([c0 + 0.9, mid, c1 - 0.9]):
         fixtures.append(dict(id=f"lamp_counter_{i + 1}", type="pendant", style="dome", room="shop", pos=[cx - 0.25, z], params=dict(drop=0.7, diameter=0.34),
                              finishes={"shade": "textile.sand"}))
+    for i, (style, x, zz, r, h, role, _) in enumerate(INDOORS):
+        fixtures.append(dict(id=f"pot_in_{i + 1}", type="glazed_pot", style=style, room="board" if zz < sz0 else "shop", pos=[x, zz], params=dict(radius=r, height=h), finishes={"pot": role}))
+    kraft = {"bag": "accent.kraft"}
     props = [
-        dict(id="case", type="pastry_case", on="counter.top", offset=[-0.5, 0, 0.06], params=dict(width=1.4)),
-        dict(id="machine", type="espresso_machine", on="counter.top", offset=[1.75, 0, -0.06], yaw_deg=180),
+        dict(id="case", type="pastry_case", on="counter.top", offset=[-0.85, 0, 0.06], params=dict(width=1.4)),
+        dict(id="case_small", type="pastry_case", on="counter.top", offset=[1.05, 0, 0.08], params=dict(width=0.6, depth=0.4, height=0.3, tiers=1)),
+        dict(id="till", type="till", on="counter.top", offset=[0.35, 0, -0.08]),
+        dict(id="machine", type="espresso_machine", on="counter.top", offset=[1.95, 0, -0.06], yaw_deg=180),
         dict(id="urn_1", type="coffee_urn", on="back_shelf.shelf_1", offset=[-0.4, 0, 0]),
         dict(id="urn_2", type="coffee_urn", on="back_shelf.shelf_1", offset=[0.0, 0, 0]),
         dict(id="urn_3", type="coffee_urn", on="back_shelf.shelf_1", offset=[0.4, 0, 0], params=dict(height=0.34, radius=0.09)),
-        dict(id="plant_door", type="plant_pot", style="broadleaf", room="shop", pos=[0.35, 11.2], params=dict(diameter=0.4, pot_height=0.42, plant_height=1.3, leaves=22, seed=4)),
-        dict(id="plant_corner", type="plant_pot", style="bushy", room="shop", pos=[0.4, 15.0], params=dict(diameter=0.44, pot_height=0.5, plant_height=1.5, seed=9)),
-        dict(id="plant_board", type="plant_pot", style="broadleaf", room="board", pos=[7.0, 2.95], params=dict(diameter=0.42, pot_height=0.45, plant_height=1.6, leaves=26, seed=2)),
-        dict(id="cup_1", type="cup", on="counter.top", offset=[-2.2, 0, 0.05], params=dict(saucer=False)),
+        dict(id="goods_back", type="shelf_goods", style="cups", on="back_shelf.shelf_2", params=dict(width=1.35, seed=3)),
+        dict(id="goods_bench", type="shelf_goods", style="mixed", on="back_bench.top", offset=[0.2, 0, 0], params=dict(width=2.6, seed=11), finishes=kraft),
+        dict(id="cup_1", type="cup", on="counter.top", offset=[-1.9, 0, 0.05], params=dict(saucer=False)),
         dict(id="cup_2", type="cup", on="shop_table.top", offset=[0.3, 0, 0.1]),
     ]
+    for shelf, wide, rows in (("side_shelf", 2.4, ("mixed", "jars", "cups")), ("wall_shelf", 1.45, ("bags", "cans", "mixed"))):
+        for k, style in enumerate(rows):
+            props.append(dict(id=f"{shelf}_goods_{k + 1}", type="shelf_goods", style=style, on=f"{shelf}.shelf_{k + 1}", params=dict(width=wide, seed=5 + k * 7 + len(shelf)), finishes=kraft))
     return {
         "note": "Bubuey's, the two rooms. Written by make.py from plan.json: change that.",
         "shell": {"ceiling_height": R["ceiling"], "wall_thickness": R["wall"], "baseboard": {"height": 0.09, "finish": "joinery.white"}},
@@ -120,45 +178,76 @@ def room():
             {"id": "board", "min": [bx0, bz0], "max": [bx1, bz1], "finishes": {"floor": "accent.floor"}, "lighting": {"downlights": "none"}},
         ],
         "openings": openings, "fixtures": fixtures, "props": props,
-        "finishes": dict(FINISHES, **{"accent.sun": {"class": "ceramic", "base_rgb": [226, 184, 72]}}),
+        "finishes": dict(FINISHES, **{"accent.sun": {"class": "ceramic", "base_rgb": [226, 184, 72]}, "accent.clay": {"class": "emulsion", "base_rgb": [176, 104, 70]}}),
     }
 
+
+# Who sits: made by `guests` from sources/venues/sm_bubueys/guests, the point between their eyes in court metres and the way they look
+# (0 is court -z). A bench is 0.44 m high and somebody's eyes are 0.78 m over it. V, as all people here.
+GUESTS = [
+    dict(who="f03", at=[6.72, 1.24, 0.47], turn=0, about="at the second table of the court, her back to the shed"),
+    dict(who="m06", at=[7.55, 1.33, -0.77], turn=180, about="across from her, his back to the hall"),
+    dict(who="f13", at=[-4.95, 1.24, 5.32], turn=0, about="alone under the first canopy"),
+]
+# What is parked: a folder of game/assets/cars, the middle of the car in court metres, the way it looks (0 is court -z), its paint.
+CARS = [
+    dict(car="vw_t1", at=[-9.7, 3.3], turn=-90, paint="#d8cfb4"),
+    dict(car="wrangler_jk", at=[-17.9, -9.0], turn=180, paint="#3c4a3e", plain=True),
+    dict(car="volvo_s90", at=[-17.9, 15.5], turn=180, paint="#8d9296", plain=True),
+]
 
 # Who is there: which of the ten of assets/people/lookout, where in court metres, which way they look (0 is court -z, a quarter turn
 # to the left each 90), and what they do. V: nobody was copied from a photograph.
 PEOPLE = [
     dict(who="f08", at=[6.55, 11.2], turn=90, habits={"stand": 3, "look": 2, "talk": 2}, about="Sunny, behind the counter"),
     dict(who="m09", at=[4.55, 8.85], turn=-90, habits={"stand": 3, "look": 2}, about="waits for a coffee"),
-    dict(who="m04", at=[-3.3, 9.3], turn=180, habits={"talk": 3, "listen": 3, "stand": 1}, about="two who talk under the canopy"),
-    dict(who="f12", at=[-3.3, 10.35], turn=0, habits={"talk": 3, "listen": 3, "stand": 1}),
+    dict(who="m04", at=[-2.8, 11.5], turn=180, habits={"talk": 3, "listen": 3, "stand": 1}, about="two who talk under the canopy"),
+    dict(who="f12", at=[-2.8, 12.55], turn=0, habits={"talk": 3, "listen": 3, "stand": 1}),
     dict(who="m16", at=[8.3, 1.2], turn=200, habits={"stand": 2, "look": 2, "picture": 1}, about="with a telephone, by the shed's wall"),
     dict(who="f17", at=[17.6, 1.5], turn=75, habits={"stand": 2, "look": 2, "picture": 2}),
 ]
 
 # Pots: style, x, z, radius, height, glaze, and what grows in it with its size.
 POTS = [
-    ("tall", -1.0, 9.0, 0.23, 0.62, "accent.pot", ("olive", 1.0)), ("tall", -1.0, 11.0, 0.23, 0.62, "accent.pot", ("olive", 0.85)), ("tall", -1.05, 8.45, 0.19, 0.5, "accent.pot", ("shrub", 0.8)),
-    ("bowl", 0.75, 1.95, 0.3, 0.52, "accent.teal", ("olive", 0.9)), ("urn", 0.8, -0.7, 0.24, 0.5, "accent.clay", ("shrub", 1.0)), ("bowl", 8.5, 2.0, 0.26, 0.45, "accent.clay", ("shrub", 1.1)),
-    ("tall", 11.75, 2.0, 0.22, 0.6, "accent.concrete", ("olive", 0.8)), ("drum", 12.3, 2.05, 0.18, 0.38, "accent.concrete", ("shrub", 0.7)), ("urn", 14.3, 2.0, 0.2, 0.42, "accent.clay", ("shrub", 0.9)),
-    ("bowl", 21.6, 1.9, 0.28, 0.5, "accent.teal", ("olive", 1.0)), ("bowl", -6.3, 9.5, 0.3, 0.55, "accent.sky", ("shrub", 1.3)), ("tall", -6.3, 10.8, 0.2, 0.5, "accent.concrete", ("shrub", 0.8)),
-    ("drum", -1.0, 3.0, 0.3, 0.5, "accent.concrete", ("olive", 1.1)), ("urn", -1.0, 4.4, 0.22, 0.48, "accent.clay", ("shrub", 0.9)), ("bowl", -1.05, 6.2, 0.25, 0.4, "accent.teal", ("shrub", 1.0)),
+    ("tall", -1.5, 9.0, 0.23, 0.62, "accent.pot", ("olive", 0.75)), ("tall", -1.5, 11.0, 0.23, 0.62, "accent.pot", ("olive", 0.7)), ("tall", -1.25, 8.4, 0.19, 0.5, "accent.pot", ("yucca", 0.75)),
+    ("bowl", 0.75, 1.9, 0.3, 0.52, "accent.teal", ("yucca", 0.85)), ("urn", 0.8, -0.7, 0.24, 0.5, "accent.clay", ("agave", 0.9)), ("bowl", 8.5, 1.95, 0.26, 0.45, "accent.clay", ("lavender", 1.0)),
+    ("tall", 11.75, 2.0, 0.22, 0.6, "accent.concrete", ("olive", 0.8)), ("drum", 12.3, 2.05, 0.18, 0.38, "accent.concrete", ("aeonium", 0.9)), ("urn", 14.3, 2.0, 0.2, 0.42, "accent.clay", ("yucca", 0.8)),
+    ("bowl", 21.6, 1.9, 0.28, 0.5, "accent.teal", ("olive", 1.0)), ("bowl", -6.3, 8.7, 0.3, 0.55, "accent.sky", ("grass", 0.8)), ("tall", -6.3, 11.35, 0.2, 0.5, "accent.concrete", ("yucca", 0.65)),
+    ("drum", -1.7, 3.0, 0.3, 0.5, "accent.concrete", ("olive", 0.9)), ("urn", -1.3, 4.4, 0.22, 0.48, "accent.clay", ("agave", 0.85)), ("bowl", -1.2, 6.2, 0.25, 0.4, "accent.teal", ("aeonium", 1.1)),
 ]
+INDOORS = [("tall", 0.55, 11.3, 0.2, 0.42, "accent.clay", ("monstera", 0.8)), ("tall", 0.5, 15.0, 0.2, 0.45, "accent.pot", ("rubber", 0.9)), ("bowl", 6.85, 3.15, 0.22, 0.4, "accent.pot", ("monstera", 0.75))]
 
 
 def planted():
-    """Every plant: kind, where its foot is in court metres, a quarter turn or so, its size."""
+    """Every plant: kind, where its foot is in court metres, a quarter turn or so, its size. They stand in groups of kinds that differ."""
     rows = [["palm", [Y["palm"][0], 0.0, Y["palm"][1]], 0.4, 1.0]]
-    for i, (_, x, z, r, h, _, (kind, size)) in enumerate(POTS):
+    for i, (_, x, z, r, h, _, (kind, size)) in enumerate(POTS + INDOORS):
         rows.append([kind, [x, h - 0.05, z], i * 1.9, size])
+    # Round the palm's foot at the mouth: what needs no water.
+    rows += [["agave", [-1.75, 0.0, 1.5], 0.7, 1.1], ["grass", [-1.2, 0.0, 0.95], 2.2, 1.0], ["agave", [-0.45, 0.0, 1.15], 4.1, 0.8], ["grass", [-1.9, 0.0, 2.3], 5.0, 0.85]]
     # The boxes: at the end of the seating, against the hall, in the yard.
     end = plan["court"]["seating"]
-    rows += [["shrub", [end, 0.62, -0.45 + i * 0.75], i * 2.3, 1.2 + 0.15 * (i % 2)] for i in range(4)] + [["olive", [end, 0.62, 0.65], 1.0, 0.9]]
-    rows += [["shrub", [9.35 + i * 0.55, 0.55, -0.82], i * 1.7, 1.0] for i in range(3)]
-    rows += [["shrub", [-1.0, 0.48, 14.5 + i * 0.6], i * 2.9, 0.9] for i in range(2)]
-    # What climbs: up the hall behind its box and further in, up the shed between the windows and at its far corner.
+    box = [("grass", 1.0), ("lavender", 1.1), ("agave", 0.8), ("shrub", 1.1), ("grass", 0.85)]
+    rows += [[kind, [end, 0.62, -0.5 + i * 0.6], i * 2.3, size] for i, (kind, size) in enumerate(box)] + [["olive", [end, 0.62, 0.7], 1.0, 0.9]]
+    rows += [[kind, [9.35 + i * 0.55, 0.55, -0.82], i * 1.7, size] for i, (kind, size) in enumerate([("lavender", 0.9), ("aeonium", 1.0), ("grass", 0.8)])]
+    rows += [["shrub", [-1.4, 0.48, 14.5], 2.9, 0.8], ["grass", [-1.4, 0.48, 15.1], 0.4, 0.8]]
+    # What trails: over the hall's wall behind its box and further in, down the shed's wall beyond the café.
     wall, near = plan["hall"]["wall"], S["near"]
-    rows += [["vine", [9.5, 0.5, wall + 0.1], 0.3, 1.1], ["vine", [10.4, 0.5, wall + 0.1], 2.0, 0.9], ["vine", [23.6, 0.0, wall + 0.15], 1.1, 1.25], ["vine", [24.8, 0.0, wall + 0.15], 4.0, 1.0]]
-    rows += [["vine", [3.6, 0.0, near - 0.1], 0.9, 0.95], ["vine", [20.6, 0.0, near - 0.1], 3.3, 1.1], ["vine", [21.7, 0.0, near - 0.1], 5.0, 0.9]]
+    rows += [["jasmine", [9.5, 0.5, wall + 0.1], 0.3, 1.1], ["jasmine", [10.4, 0.5, wall + 0.1], 2.0, 0.9], ["jasmine", [23.6, 0.0, wall + 0.15], 1.1, 1.25], ["jasmine", [24.8, 0.0, wall + 0.15], 4.0, 1.0]]
+    rows += [["jasmine", [20.6, 0.0, near - 0.1], 3.3, 1.1], ["jasmine", [21.7, 0.0, near - 0.1], 5.0, 0.9]]
+    # Nothing grows through a wall of the café: seen from the room its leaves would be black scraps.
+    kinds = json.loads((HERE / "plants.json").read_text())["plants"]
+    x0, x1, z0, z1 = S["front"], S["cafe"], S["near"], S["far"]
+    for kind, (x, _, z), _, size in rows:
+        reach = kinds[kind]["reach"] * size
+        if kinds[kind]["form"] == "palm": continue          # its crown is over the roofs
+        inside = x0 + 0.2 < x < x1 - 0.2 and z0 + 0.2 < z < z1 - 0.2
+        if inside:
+            if min(x - x0 - 0.2, x1 - 0.2 - x, z - z0 - 0.2, z1 - 0.2 - z) < reach * 0.85: raise SystemExit(f"{kind} at {x}, {z} reaches out of the room")
+        elif x0 - reach * 0.85 < x < x1 + reach * 0.85 and z0 - reach * 0.85 < z < z1 + reach * 0.85:
+            raise SystemExit(f"{kind} at {x}, {z} reaches into the café's wall")
+    # The hedge across the street, a metre at a time.
+    rows += [["hedge", [Y["hedge"] - 0.5, 0.0, z + 0.5], math.pi / 2, 1.0] for z in range(-44, 24)]
     return rows
 
 
@@ -206,7 +295,8 @@ def rooms():
     for name, made in (("room", room()), ("yard", yard())):
         (build / f"{name}.plan.json").write_text(json.dumps(made, indent=1))
         # Plain colours: 22 drawn pictures of 1024 points took 7 MB to load and 117 MB on the graphics card, and showed little.
-        save(read(str(build / f"{name}.plan.json")), str(DATA), name=name)
+        # The room's light is baked (LIGHT=draft is quick and coarse, web is what ships): no sun comes into it, at any hour, in either renderer.
+        save(read(str(build / f"{name}.plan.json")), str(DATA), name=name, light=os.environ.get("LIGHT", "web") if name == "room" else None)
         print(name, (DATA / f"{name}.glb").stat().st_size >> 10, "KB")
 
 
@@ -305,8 +395,8 @@ def scans():
 # ---------- what grows ----------
 
 def plants():
-    """Palm, small tree, bush and climber by Atum World's tools/planting, 20 s a kind. LEAVES names a folder with ambientCG's
-    Foliage001, LeafSet013, LeafSet022 and LeafSet024 and Poly Haven's palm_tree_bark (all CC0; plants.json says which is whose)."""
+    """Twelve kinds by Atum World's tools/planting, some seconds a kind. LEAVES names a folder with ambientCG's Foliage001, Foliage006,
+    LeafSet003, 010, 013, 019, 022 and 024 and Poly Haven's palm_tree_bark (all CC0; plants.json says which is whose)."""
     import subprocess
     from PIL import Image
     out = PLACE / "game/assets/story/sm_bubueys/plants"
@@ -317,6 +407,11 @@ def plants():
     for name in ("far.bin", "far_n.bin"):
         img = Image.open(out / name)
         img.resize((img.width // 2, img.height // 2), Image.LANCZOS).save(out / name, "WEBP", quality=88, exact=True)
+    # Plants no higher than a table are never a hand's width from the eye: their leaves are kept at 512 points, which is 4 MB less on the card each.
+    for leaf in out.glob("*.leaf.bin"):
+        if leaf.name.split(".")[0] in ("palm", "olive"): continue
+        img = Image.open(leaf)
+        if img.width > 512: img.resize((img.width // 2, img.height // 2), Image.LANCZOS).save(leaf, "WEBP", quality=88, exact=True)
     print("plants", sum(p.stat().st_size for p in out.iterdir()) >> 10, "KB")
 
 
@@ -423,7 +518,7 @@ def grime():
     streak = np.clip((streak - 0.62) * 3.2, 0, 1) * (0.35 + 0.65 * _cloud(rng, w, h, 120))
     up = 1 - np.arange(h)[:, None] / h                 # 0 at the top of the picture, which is 6.6 m up
     metres = up * WALL[1]
-    base *= 1 - 0.3 * streak
+    base *= 1 - 0.17 * streak
     # What splashes up from the ground and creeps into the foot.
     foot = np.exp(-metres / 0.28) * (0.5 + 0.5 * _cloud(rng, w, h, 40)) + 0.5 * np.exp(-metres / 0.07)
     base *= 1 - 0.42 * np.clip(foot, 0, 1)
@@ -499,26 +594,30 @@ def place():
         dict(id="ref43", about="As photograph 43: along the hall's wall with its drawings", at=[10.6, 1.5, 1.9], look=[4.0, 1.3, -1.1], fov=58),
         dict(id="ref22", about="As photograph 22: the front over the picket fence", at=[-11.5, 1.5, 10.0], look=[-0.6, 2.3, 9.4], fov=40),
         dict(id="ref29", about="As photograph 29: the counter square on", at=[2.4, 1.55, 11.3], look=[7.4, 1.35, 11.3], fov=62),
+        dict(id="leaving", about="From the driver's seat in the bay, as somebody sees the street who leaves", at=[-9.8, 1.2, 6.0], look=[-20.0, 1.3, 4.0]),
+        dict(id="shelves", about="The shop from the door: shelves, fan, pipe, skylight", at=[0.6, 1.6, 9.6], look=[5.6, 1.5, 13.2], fov=70),
     ]
     out = dict(
         about="Bubuey's for story/places/sm_bubueys.gd. Written by sources/venues/sm_bubueys/make.py from plan.json: change that.",
-        yaw=YAW, origin=[OX, 0.0, OZ], plan=plan, anchors=anchors, bay_yaw=YAW + math.pi / 2,
-        views=[dict(v, at=v["at"], look=v["look"]) for v in views], plants=planted(), people=PEOPLE, wear=dict(ground=GROUND, wall=WALL),
+        yaw=YAW, origin=[OX, 0.0, OZ], plan=plan, anchors=anchors, bay_yaw=YAW + math.pi * 1.5,
+        views=[dict(v, at=v["at"], look=v["look"]) for v in views], plants=planted(), people=PEOPLE, guests=GUESTS, cars=CARS, neighbours=neighbours(), wear=dict(ground=GROUND, wall=WALL),
+        tiles=dict(x=C["x"] - C["depth"] / 2 - 0.004, z=[C["from"], C["to"]], y=[0.1, 0.98]),
     )
     (DATA / "place.json").write_text(json.dumps(out, indent=1))
 
     # The board behind the counter: the café's menu in the old game's regional pack, the part that fits on it.
     pack = json.loads((PLACE.parents[1] / "src/builder/regions/california.json").read_text())["menus"]["surf-breakfast"]
+    ours = dict(json.loads((HERE / "names.json").read_text())["names"])
     def rows(section, names):
-        got = {i["name"]: i for i in pack if i["section"] == section}
+        got = {ours.get(i["name"], i["name"]): i for i in pack if i["section"] == section}
         return [[n, "%g" % (got[n]["price"] / 100)] for n in names]
     menu = dict(
         about="What is chalked on the board behind the counter, from menus/surf-breakfast in src/builder/regions/california.json. Dollars.",
-        board=[R["shop"][1][0] - R["wall"] / 2 - 0.075, 2.18, (C["from"] + C["to"]) / 2 + 0.3], width=2.9,
+        board=[R["shop"][1][0] - R["wall"] / 2 - 0.075, 2.18, (C["from"] + C["to"]) / 2 - 0.2], width=2.9,
         columns=[
-            dict(title="BREAKFAST", rows=rows("Breakfast", ["Bubuey\u2019s Breakfast", "Breakfast Burrito", "Little Gordo Sandwich", "Fried Egg Sandwich", "Sweet Squash Pancakes", "A\u00e7a\u00ed Bowl"])),
-            dict(title="COFFEE", rows=rows("Coffee", ["Drip", "Espresso", "Cortado", "Flat White", "Latte", "Cold Brew", "Chagaccino"])),
-            dict(title="TEA & SMOOTHIES", rows=rows("Tea", ["Chai Tea Latte", "Matcha Latte", "Turmeric Latte"]) + rows("Smoothies", ["On the Verde", "Peanut Butter Bomb"])),
+            dict(title="BREAKFAST", rows=rows("Breakfast", ["Bubuey\u2019s Breakfast", "Breakfast Burrito", "Small Fry Sandwich", "Fried Egg Sandwich", "Sweet Squash Pancakes", "A\u00e7a\u00ed Bowl"])),
+            dict(title="COFFEE", rows=rows("Coffee", ["Drip", "Espresso", "Cortado", "Flat White", "Latte", "Cold Brew", "Mushroom Mocha"])),
+            dict(title="TEA & SMOOTHIES", rows=rows("Tea", ["Chai Tea Latte", "Matcha Latte", "Turmeric Latte"]) + rows("Smoothies", ["Green Room", "Peanut Butter Swell"])),
         ])
     (DATA / "menu.json").write_text(json.dumps(menu, indent=1, ensure_ascii=False) + "\n")
 
@@ -547,6 +646,59 @@ def place():
     print(len(solids), "solids,", len(anchors), "anchors")
 
 
+def tiles():
+    """White drawings of our own on a few of the counter's tiles, as if scratched into the glaze: a wave, a fish, a sun, a palm, a shell,
+    a cup, a bird, a star. One picture over the whole front, clear where nothing is drawn."""
+    import numpy as np
+    from PIL import Image, ImageDraw
+    k = 256
+    body, y0, y1 = C["to"] - C["from"], 0.1, 0.98
+    rows = 5
+    high, long = (y1 - y0) / rows, 0.175
+    img = Image.new("RGBA", (int(body * k), int((y1 - y0) * k)), (255, 255, 255, 0))
+    d = ImageDraw.Draw(img)
+    rng = np.random.default_rng(29)
+
+    def stroke(cell, points, closed=False):
+        cx, cy, s = cell
+        pts = [((cx + x * s) * k, (y1 - y0 - (cy + y * s)) * k) for x, y in points]
+        d.line(pts + pts[:1] if closed else pts, fill=(244, 244, 238, 235), width=3, joint="curve")
+
+    circle = lambda x, y, r, a0=0.0, a1=2 * math.pi, n=14: [(x + r * math.cos(a0 + (a1 - a0) * i / n), y + r * math.sin(a0 + (a1 - a0) * i / n)) for i in range(n + 1)]
+    wave = lambda c: (stroke(c, [(-0.4 + i * 0.05, 0.1 * math.sin(i * 0.8)) for i in range(17)]), stroke(c, [(-0.4 + i * 0.05, -0.25 + 0.08 * math.sin(i * 0.8 + 1)) for i in range(17)]))
+    fish = lambda c: (stroke(c, circle(-0.05, 0, 0.26, n=16)[0:17:1] and [(0.25 * math.cos(t) - 0.05, 0.14 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 17)]), stroke(c, [(0.2, 0), (0.4, 0.16), (0.4, -0.16), (0.2, 0)]), stroke(c, circle(-0.18, 0.03, 0.02, n=6)))
+    sun = lambda c: (stroke(c, circle(0, 0, 0.16)), [stroke(c, [(0.22 * math.cos(a), 0.22 * math.sin(a)), (0.36 * math.cos(a), 0.36 * math.sin(a))]) for a in np.linspace(0, 2 * math.pi, 9)[:-1]])
+    palm = lambda c: (stroke(c, [(0.02, -0.4), (0.0, -0.1), (-0.03, 0.15)]), [stroke(c, [(-0.03, 0.15), (-0.03 + 0.2 * math.cos(a), 0.15 + 0.2 * math.sin(a) + 0.06), (-0.03 + 0.38 * math.cos(a), 0.15 + 0.3 * math.sin(a) - 0.08)]) for a in (0.2, 1.0, 2.1, 2.9, 3.6, -0.5)])
+    shell = lambda c: (stroke(c, circle(0, -0.2, 0.42, 0.5, math.pi - 0.5, 10) + [(0, -0.3)], closed=True), [stroke(c, [(0, -0.3), (0.4 * math.cos(a), -0.2 + 0.4 * math.sin(a))]) for a in (1.0, 1.35, 1.8, 2.15)])
+    cup = lambda c: (stroke(c, [(-0.22, 0.08), (-0.16, -0.25), (0.16, -0.25), (0.22, 0.08), (-0.22, 0.08)]), stroke(c, circle(0.28, -0.08, 0.1, -1.4, 1.4, 8)), stroke(c, [(-0.06, 0.16), (0.0, 0.26), (-0.06, 0.36)]), stroke(c, [(0.08, 0.16), (0.14, 0.26), (0.08, 0.36)]))
+    bird = lambda c: (stroke(c, circle(-0.18, -0.05, 0.2, 0.3, 2.6, 8)), stroke(c, circle(0.18, -0.05, 0.2, 0.55, 2.85, 8)))
+    star = lambda c: stroke(c, [(0.36 * (1 if i % 2 == 0 else 0.42) * math.sin(i * math.pi / 5), 0.36 * (1 if i % 2 == 0 else 0.42) * math.cos(i * math.pi / 5)) for i in range(10)], closed=True)
+    drawn = [wave, fish, sun, palm, shell, cup, bird, star, wave, fish, sun, palm]
+    taken = set()
+    for n, draw in enumerate(drawn):
+        while True:
+            j = int(rng.integers(1, rows))
+            cells = int(body / long)
+            i = int(rng.integers(1, cells - 1))
+            if not any(abs(i - a) < 3 and abs(j - b) < 2 for a, b in taken): break
+        taken.add((i, j))
+        left = -(long / 2 if j % 2 else 0) + i * long
+        draw((left + long / 2, (j + 0.5) * high, min(long, high) * 0.9))
+    img = img.resize((img.width // 2, img.height // 2), Image.LANCZOS)
+    img.save(DATA / "tiles.png", optimize=True)
+    print("tiles", img.size, (DATA / "tiles.png").stat().st_size >> 10, "KB")
+
+
+def guests():
+    """Who sits at the tables, by Atum World's tools/people/seat.py from Microsoft Rocketbox (MIT), each a still mesh whose head turns.
+    SOURCES names the folder with their FBX and pictures, BLENDER the program. Six seconds each."""
+    atum = os.path.expanduser(os.environ.get("ATUM", str(PLACE / "atum")))
+    out = PLACE / "game/assets/story/sm_bubueys/guests"
+    for recipe in sorted((HERE / "guests").glob("*.json")):
+        subprocess.run([sys.executable, str(Path(atum) / "tools/people/seat.py"), str(recipe), os.path.expanduser(os.environ["SOURCES"]), str(out / recipe.stem)], check=True)
+    print("guests", sum(p.stat().st_size for p in out.rglob("*") if p.is_file()) >> 10, "KB")
+
+
 if __name__ == "__main__":
     for step in sys.argv[1:] or ["rooms", "mural", "place"]:
-        {"rooms": rooms, "mural": mural, "scans": scans, "plants": plants, "grime": grime, "place": place}[step]()
+        {"rooms": rooms, "mural": mural, "scans": scans, "plants": plants, "grime": grime, "tiles": tiles, "guests": guests, "place": place}[step]()

@@ -1,4 +1,4 @@
-[gd_scene load_steps=131 format=3]
+[gd_scene load_steps=138 format=3]
 
 [ext_resource type="Script" path="res://story/places/sm_bubueys.gd" id="1"]
 
@@ -75,318 +75,339 @@ size = Vector3(1.000, 2.000, 0.150)
 size = Vector3(1.000, 2.000, 0.150)
 
 [sub_resource type="BoxMesh" id="b23"]
-size = Vector3(0.750, 2.000, 6.000)
+size = Vector3(0.750, 2.000, 4.800)
 
 [sub_resource type="BoxMesh" id="b24"]
-size = Vector3(0.750, 2.000, 6.000)
+size = Vector3(0.750, 2.000, 4.800)
 
 [sub_resource type="BoxMesh" id="b25"]
-size = Vector3(0.400, 2.000, 3.600)
+size = Vector3(1.300, 2.000, 0.750)
 
 [sub_resource type="BoxMesh" id="b26"]
-size = Vector3(0.900, 2.000, 0.300)
+size = Vector3(0.400, 2.000, 3.200)
 
 [sub_resource type="BoxMesh" id="b27"]
-size = Vector3(0.500, 2.000, 0.570)
+size = Vector3(0.900, 2.000, 0.300)
 
 [sub_resource type="BoxMesh" id="b28"]
-size = Vector3(0.400, 2.000, 0.570)
+size = Vector3(0.500, 2.000, 0.570)
 
 [sub_resource type="BoxMesh" id="b29"]
-size = Vector3(0.800, 2.000, 1.700)
+size = Vector3(0.400, 2.000, 0.570)
 
 [sub_resource type="BoxMesh" id="b30"]
-size = Vector3(1.540, 2.000, 1.280)
+size = Vector3(0.800, 2.000, 1.700)
 
 [sub_resource type="BoxMesh" id="b31"]
 size = Vector3(1.540, 2.000, 1.280)
 
 [sub_resource type="BoxMesh" id="b32"]
-size = Vector3(2.400, 2.000, 0.100)
+size = Vector3(1.540, 2.000, 1.280)
 
 [sub_resource type="BoxMesh" id="b33"]
-size = Vector3(1.830, 2.000, 1.500)
+size = Vector3(2.400, 2.000, 0.100)
 
 [sub_resource type="BoxMesh" id="b34"]
-size = Vector3(1.830, 2.000, 0.740)
+size = Vector3(0.400, 2.000, 0.400)
 
 [sub_resource type="BoxMesh" id="b35"]
-size = Vector3(1.830, 2.000, 0.300)
+size = Vector3(0.400, 2.000, 0.400)
 
 [sub_resource type="BoxMesh" id="b36"]
-size = Vector3(1.830, 2.000, 0.300)
+size = Vector3(0.400, 2.000, 0.400)
 
 [sub_resource type="BoxMesh" id="b37"]
-size = Vector3(1.830, 2.000, 1.500)
+size = Vector3(0.400, 2.000, 0.400)
 
 [sub_resource type="BoxMesh" id="b38"]
-size = Vector3(1.830, 2.000, 0.740)
+size = Vector3(0.440, 2.000, 0.440)
 
 [sub_resource type="BoxMesh" id="b39"]
-size = Vector3(1.830, 2.000, 0.300)
+size = Vector3(0.440, 2.000, 0.440)
 
 [sub_resource type="BoxMesh" id="b40"]
-size = Vector3(1.830, 2.000, 0.300)
-
-[sub_resource type="BoxMesh" id="b41"]
 size = Vector3(1.830, 2.000, 1.500)
 
-[sub_resource type="BoxMesh" id="b42"]
+[sub_resource type="BoxMesh" id="b41"]
 size = Vector3(1.830, 2.000, 0.740)
+
+[sub_resource type="BoxMesh" id="b42"]
+size = Vector3(1.830, 2.000, 0.300)
 
 [sub_resource type="BoxMesh" id="b43"]
 size = Vector3(1.830, 2.000, 0.300)
 
 [sub_resource type="BoxMesh" id="b44"]
-size = Vector3(1.830, 2.000, 0.300)
-
-[sub_resource type="BoxMesh" id="b45"]
 size = Vector3(1.830, 2.000, 1.500)
 
-[sub_resource type="BoxMesh" id="b46"]
+[sub_resource type="BoxMesh" id="b45"]
 size = Vector3(1.830, 2.000, 0.740)
+
+[sub_resource type="BoxMesh" id="b46"]
+size = Vector3(1.830, 2.000, 0.300)
 
 [sub_resource type="BoxMesh" id="b47"]
 size = Vector3(1.830, 2.000, 0.300)
 
 [sub_resource type="BoxMesh" id="b48"]
-size = Vector3(1.830, 2.000, 0.300)
-
-[sub_resource type="BoxMesh" id="b49"]
 size = Vector3(1.830, 2.000, 1.500)
 
-[sub_resource type="BoxMesh" id="b50"]
+[sub_resource type="BoxMesh" id="b49"]
 size = Vector3(1.830, 2.000, 0.740)
+
+[sub_resource type="BoxMesh" id="b50"]
+size = Vector3(1.830, 2.000, 0.300)
 
 [sub_resource type="BoxMesh" id="b51"]
 size = Vector3(1.830, 2.000, 0.300)
 
 [sub_resource type="BoxMesh" id="b52"]
-size = Vector3(1.830, 2.000, 0.300)
-
-[sub_resource type="BoxMesh" id="b53"]
 size = Vector3(1.830, 2.000, 1.500)
 
-[sub_resource type="BoxMesh" id="b54"]
+[sub_resource type="BoxMesh" id="b53"]
 size = Vector3(1.830, 2.000, 0.740)
+
+[sub_resource type="BoxMesh" id="b54"]
+size = Vector3(1.830, 2.000, 0.300)
 
 [sub_resource type="BoxMesh" id="b55"]
 size = Vector3(1.830, 2.000, 0.300)
 
 [sub_resource type="BoxMesh" id="b56"]
-size = Vector3(1.830, 2.000, 0.300)
-
-[sub_resource type="BoxMesh" id="b57"]
 size = Vector3(1.830, 2.000, 1.500)
 
-[sub_resource type="BoxMesh" id="b58"]
+[sub_resource type="BoxMesh" id="b57"]
 size = Vector3(1.830, 2.000, 0.740)
+
+[sub_resource type="BoxMesh" id="b58"]
+size = Vector3(1.830, 2.000, 0.300)
 
 [sub_resource type="BoxMesh" id="b59"]
 size = Vector3(1.830, 2.000, 0.300)
 
 [sub_resource type="BoxMesh" id="b60"]
-size = Vector3(1.830, 2.000, 0.300)
-
-[sub_resource type="BoxMesh" id="b61"]
 size = Vector3(1.830, 2.000, 1.500)
 
-[sub_resource type="BoxMesh" id="b62"]
+[sub_resource type="BoxMesh" id="b61"]
 size = Vector3(1.830, 2.000, 0.740)
+
+[sub_resource type="BoxMesh" id="b62"]
+size = Vector3(1.830, 2.000, 0.300)
 
 [sub_resource type="BoxMesh" id="b63"]
 size = Vector3(1.830, 2.000, 0.300)
 
 [sub_resource type="BoxMesh" id="b64"]
-size = Vector3(1.830, 2.000, 0.300)
+size = Vector3(1.830, 2.000, 1.500)
 
 [sub_resource type="BoxMesh" id="b65"]
-size = Vector3(0.460, 2.000, 0.560)
+size = Vector3(1.830, 2.000, 0.740)
 
 [sub_resource type="BoxMesh" id="b66"]
-size = Vector3(0.420, 2.000, 0.560)
+size = Vector3(1.830, 2.000, 0.300)
 
 [sub_resource type="BoxMesh" id="b67"]
-size = Vector3(0.460, 2.000, 0.560)
+size = Vector3(1.830, 2.000, 0.300)
 
 [sub_resource type="BoxMesh" id="b68"]
-size = Vector3(0.420, 2.000, 0.560)
+size = Vector3(1.830, 2.000, 1.500)
 
 [sub_resource type="BoxMesh" id="b69"]
-size = Vector3(0.460, 2.000, 0.560)
+size = Vector3(1.830, 2.000, 0.740)
 
 [sub_resource type="BoxMesh" id="b70"]
-size = Vector3(0.420, 2.000, 0.560)
+size = Vector3(1.830, 2.000, 0.300)
 
 [sub_resource type="BoxMesh" id="b71"]
-size = Vector3(0.460, 2.000, 0.560)
+size = Vector3(1.830, 2.000, 0.300)
 
 [sub_resource type="BoxMesh" id="b72"]
-size = Vector3(0.420, 2.000, 0.560)
-
-[sub_resource type="BoxMesh" id="b73"]
-size = Vector3(0.560, 2.000, 0.460)
-
-[sub_resource type="BoxMesh" id="b74"]
-size = Vector3(0.560, 2.000, 0.420)
-
-[sub_resource type="BoxMesh" id="b75"]
-size = Vector3(0.560, 2.000, 0.460)
-
-[sub_resource type="BoxMesh" id="b76"]
-size = Vector3(0.560, 2.000, 0.420)
-
-[sub_resource type="BoxMesh" id="b77"]
 size = Vector3(0.460, 2.000, 0.560)
 
-[sub_resource type="BoxMesh" id="b78"]
+[sub_resource type="BoxMesh" id="b73"]
 size = Vector3(0.420, 2.000, 0.560)
 
+[sub_resource type="BoxMesh" id="b74"]
+size = Vector3(0.460, 2.000, 0.560)
+
+[sub_resource type="BoxMesh" id="b75"]
+size = Vector3(0.420, 2.000, 0.560)
+
+[sub_resource type="BoxMesh" id="b76"]
+size = Vector3(0.460, 2.000, 0.560)
+
+[sub_resource type="BoxMesh" id="b77"]
+size = Vector3(0.420, 2.000, 0.560)
+
+[sub_resource type="BoxMesh" id="b78"]
+size = Vector3(0.460, 2.000, 0.560)
+
 [sub_resource type="BoxMesh" id="b79"]
-size = Vector3(1.220, 2.000, 0.620)
+size = Vector3(0.420, 2.000, 0.560)
 
 [sub_resource type="BoxMesh" id="b80"]
-size = Vector3(0.460, 2.000, 0.460)
+size = Vector3(0.560, 2.000, 0.460)
 
 [sub_resource type="BoxMesh" id="b81"]
-size = Vector3(0.460, 2.000, 0.460)
+size = Vector3(0.560, 2.000, 0.420)
 
 [sub_resource type="BoxMesh" id="b82"]
-size = Vector3(0.460, 2.000, 0.460)
+size = Vector3(0.560, 2.000, 0.460)
 
 [sub_resource type="BoxMesh" id="b83"]
-size = Vector3(0.460, 2.000, 0.460)
+size = Vector3(0.560, 2.000, 0.420)
 
 [sub_resource type="BoxMesh" id="b84"]
-size = Vector3(0.380, 2.000, 0.380)
+size = Vector3(0.460, 2.000, 0.560)
 
 [sub_resource type="BoxMesh" id="b85"]
-size = Vector3(0.380, 2.000, 0.380)
+size = Vector3(0.420, 2.000, 0.560)
 
 [sub_resource type="BoxMesh" id="b86"]
-size = Vector3(0.600, 2.000, 0.600)
+size = Vector3(1.220, 2.000, 0.620)
 
 [sub_resource type="BoxMesh" id="b87"]
-size = Vector3(0.600, 2.000, 0.600)
+size = Vector3(0.460, 2.000, 0.460)
 
 [sub_resource type="BoxMesh" id="b88"]
-size = Vector3(0.480, 2.000, 0.480)
+size = Vector3(0.460, 2.000, 0.460)
 
 [sub_resource type="BoxMesh" id="b89"]
-size = Vector3(0.480, 2.000, 0.480)
+size = Vector3(0.460, 2.000, 0.460)
 
 [sub_resource type="BoxMesh" id="b90"]
-size = Vector3(0.520, 2.000, 0.520)
+size = Vector3(0.460, 2.000, 0.460)
 
 [sub_resource type="BoxMesh" id="b91"]
-size = Vector3(0.520, 2.000, 0.520)
+size = Vector3(0.380, 2.000, 0.380)
 
 [sub_resource type="BoxMesh" id="b92"]
-size = Vector3(0.440, 2.000, 0.440)
+size = Vector3(0.380, 2.000, 0.380)
 
 [sub_resource type="BoxMesh" id="b93"]
-size = Vector3(0.440, 2.000, 0.440)
+size = Vector3(0.600, 2.000, 0.600)
 
 [sub_resource type="BoxMesh" id="b94"]
-size = Vector3(0.360, 2.000, 0.360)
+size = Vector3(0.600, 2.000, 0.600)
 
 [sub_resource type="BoxMesh" id="b95"]
-size = Vector3(0.360, 2.000, 0.360)
+size = Vector3(0.480, 2.000, 0.480)
 
 [sub_resource type="BoxMesh" id="b96"]
-size = Vector3(0.400, 2.000, 0.400)
+size = Vector3(0.480, 2.000, 0.480)
 
 [sub_resource type="BoxMesh" id="b97"]
-size = Vector3(0.400, 2.000, 0.400)
+size = Vector3(0.520, 2.000, 0.520)
 
 [sub_resource type="BoxMesh" id="b98"]
-size = Vector3(0.560, 2.000, 0.560)
+size = Vector3(0.520, 2.000, 0.520)
 
 [sub_resource type="BoxMesh" id="b99"]
-size = Vector3(0.560, 2.000, 0.560)
+size = Vector3(0.440, 2.000, 0.440)
 
 [sub_resource type="BoxMesh" id="b100"]
-size = Vector3(0.600, 2.000, 0.600)
+size = Vector3(0.440, 2.000, 0.440)
 
 [sub_resource type="BoxMesh" id="b101"]
-size = Vector3(0.600, 2.000, 0.600)
+size = Vector3(0.360, 2.000, 0.360)
 
 [sub_resource type="BoxMesh" id="b102"]
-size = Vector3(0.400, 2.000, 0.400)
+size = Vector3(0.360, 2.000, 0.360)
 
 [sub_resource type="BoxMesh" id="b103"]
 size = Vector3(0.400, 2.000, 0.400)
 
 [sub_resource type="BoxMesh" id="b104"]
-size = Vector3(0.600, 2.000, 0.600)
+size = Vector3(0.400, 2.000, 0.400)
 
 [sub_resource type="BoxMesh" id="b105"]
-size = Vector3(0.600, 2.000, 0.600)
+size = Vector3(0.560, 2.000, 0.560)
 
 [sub_resource type="BoxMesh" id="b106"]
-size = Vector3(0.440, 2.000, 0.440)
+size = Vector3(0.560, 2.000, 0.560)
 
 [sub_resource type="BoxMesh" id="b107"]
-size = Vector3(0.440, 2.000, 0.440)
+size = Vector3(0.600, 2.000, 0.600)
 
 [sub_resource type="BoxMesh" id="b108"]
-size = Vector3(0.500, 2.000, 0.500)
+size = Vector3(0.600, 2.000, 0.600)
 
 [sub_resource type="BoxMesh" id="b109"]
-size = Vector3(0.500, 2.000, 0.500)
+size = Vector3(0.400, 2.000, 0.400)
 
 [sub_resource type="BoxMesh" id="b110"]
-size = Vector3(0.550, 2.000, 3.000)
+size = Vector3(0.400, 2.000, 0.400)
 
 [sub_resource type="BoxMesh" id="b111"]
-size = Vector3(0.550, 2.000, 3.000)
+size = Vector3(0.600, 2.000, 0.600)
 
 [sub_resource type="BoxMesh" id="b112"]
-size = Vector3(1.700, 2.000, 0.420)
+size = Vector3(0.600, 2.000, 0.600)
 
 [sub_resource type="BoxMesh" id="b113"]
-size = Vector3(1.700, 2.000, 0.420)
+size = Vector3(0.440, 2.000, 0.440)
 
 [sub_resource type="BoxMesh" id="b114"]
-size = Vector3(0.450, 2.000, 1.300)
+size = Vector3(0.440, 2.000, 0.440)
 
 [sub_resource type="BoxMesh" id="b115"]
-size = Vector3(0.450, 2.000, 1.300)
+size = Vector3(0.500, 2.000, 0.500)
 
 [sub_resource type="BoxMesh" id="b116"]
-size = Vector3(0.300, 2.000, 6.000)
+size = Vector3(0.500, 2.000, 0.500)
 
 [sub_resource type="BoxMesh" id="b117"]
-size = Vector3(0.080, 2.000, 6.000)
+size = Vector3(0.550, 2.000, 3.000)
 
 [sub_resource type="BoxMesh" id="b118"]
-size = Vector3(0.300, 2.000, 4.400)
+size = Vector3(0.550, 2.000, 3.000)
 
 [sub_resource type="BoxMesh" id="b119"]
-size = Vector3(0.080, 2.000, 4.400)
+size = Vector3(1.700, 2.000, 0.420)
 
 [sub_resource type="BoxMesh" id="b120"]
-size = Vector3(5.600, 2.000, 0.300)
+size = Vector3(1.700, 2.000, 0.420)
 
 [sub_resource type="BoxMesh" id="b121"]
-size = Vector3(5.600, 2.000, 0.080)
+size = Vector3(0.450, 2.000, 1.300)
 
 [sub_resource type="BoxMesh" id="b122"]
-size = Vector3(39.500, 6.600, 44.000)
+size = Vector3(0.450, 2.000, 1.300)
 
 [sub_resource type="BoxMesh" id="b123"]
-size = Vector3(0.400, 6.000, 3.500)
+size = Vector3(0.300, 2.000, 6.000)
 
 [sub_resource type="BoxMesh" id="b124"]
-size = Vector3(38.400, 2.750, 13.300)
+size = Vector3(0.080, 2.000, 6.000)
 
 [sub_resource type="BoxMesh" id="b125"]
-size = Vector3(2.200, 2.500, 0.900)
+size = Vector3(0.300, 2.000, 4.400)
 
 [sub_resource type="BoxMesh" id="b126"]
-size = Vector3(0.500, 3.000, 0.500)
+size = Vector3(0.080, 2.000, 4.400)
 
 [sub_resource type="BoxMesh" id="b127"]
+size = Vector3(5.600, 2.000, 0.300)
+
+[sub_resource type="BoxMesh" id="b128"]
+size = Vector3(5.600, 2.000, 0.080)
+
+[sub_resource type="BoxMesh" id="b129"]
+size = Vector3(39.500, 6.600, 44.000)
+
+[sub_resource type="BoxMesh" id="b130"]
+size = Vector3(0.400, 6.000, 3.500)
+
+[sub_resource type="BoxMesh" id="b131"]
+size = Vector3(38.400, 2.750, 13.300)
+
+[sub_resource type="BoxMesh" id="b132"]
+size = Vector3(2.200, 2.500, 0.900)
+
+[sub_resource type="BoxMesh" id="b133"]
+size = Vector3(0.500, 3.000, 0.500)
+
+[sub_resource type="BoxMesh" id="b134"]
 size = Vector3(1.000, 1.600, 68.000)
 
 [node name="SmBubueys" type="Node3D"]
@@ -495,429 +516,457 @@ transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248
 mesh = SubResource("b22")
 
 [node name="room_service_counter23" type="MeshInstance3D" parent="Solids"]
-transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -2.221, 1.000, -5.411)
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -2.082, 1.000, -5.268)
 mesh = SubResource("b23")
 
 [node name="room_furniture24" type="MeshInstance3D" parent="Solids"]
-transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -2.221, 1.000, -5.411)
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -2.082, 1.000, -5.268)
 mesh = SubResource("b24")
 
-[node name="room_low_cabinet25" type="MeshInstance3D" parent="Solids"]
-transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -3.994, 1.000, -5.083)
+[node name="room_furniture25" type="MeshInstance3D" parent="Solids"]
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -4.228, 1.000, -6.006)
 mesh = SubResource("b25")
 
-[node name="room_bookshelf26" type="MeshInstance3D" parent="Solids"]
-transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 0.595, 1.000, -2.082)
+[node name="room_low_cabinet26" type="MeshInstance3D" parent="Solids"]
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -3.018, 1.000, -4.079)
 mesh = SubResource("b26")
 
-[node name="room_longboard27" type="MeshInstance3D" parent="Solids"]
-transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 3.888, 1.000, -7.303)
+[node name="room_bookshelf27" type="MeshInstance3D" parent="Solids"]
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 0.595, 1.000, -2.082)
 mesh = SubResource("b27")
 
-[node name="room_furniture28" type="MeshInstance3D" parent="Solids"]
+[node name="room_longboard28" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 3.888, 1.000, -7.303)
 mesh = SubResource("b28")
 
-[node name="room_dining_table29" type="MeshInstance3D" parent="Solids"]
-transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -1.108, 1.000, -9.002)
+[node name="room_furniture29" type="MeshInstance3D" parent="Solids"]
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 3.888, 1.000, -7.303)
 mesh = SubResource("b29")
 
-[node name="room_dining_set30" type="MeshInstance3D" parent="Solids"]
-transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 4.960, 1.000, -3.186)
+[node name="room_dining_table30" type="MeshInstance3D" parent="Solids"]
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -1.317, 1.000, -9.217)
 mesh = SubResource("b30")
 
 [node name="room_dining_set31" type="MeshInstance3D" parent="Solids"]
-transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 2.521, 1.000, -0.817)
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 4.960, 1.000, -3.186)
 mesh = SubResource("b31")
 
-[node name="room_longboard32" type="MeshInstance3D" parent="Solids"]
-transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 1.491, 1.000, -2.451)
+[node name="room_dining_set32" type="MeshInstance3D" parent="Solids"]
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 2.521, 1.000, -0.817)
 mesh = SubResource("b32")
+
+[node name="room_longboard33" type="MeshInstance3D" parent="Solids"]
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 1.491, 1.000, -2.451)
+mesh = SubResource("b33")
+
+[node name="room_glazed_pot34" type="MeshInstance3D" parent="Solids"]
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 1.331, 1.000, -9.002)
+mesh = SubResource("b34")
+
+[node name="room_furniture35" type="MeshInstance3D" parent="Solids"]
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 1.331, 1.000, -9.002)
+mesh = SubResource("b35")
+
+[node name="room_glazed_pot36" type="MeshInstance3D" parent="Solids"]
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -1.211, 1.000, -11.690)
+mesh = SubResource("b36")
+
+[node name="room_furniture37" type="MeshInstance3D" parent="Solids"]
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -1.211, 1.000, -11.690)
+mesh = SubResource("b37")
+
+[node name="room_glazed_pot38" type="MeshInstance3D" parent="Solids"]
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 2.492, 1.000, 1.234)
+mesh = SubResource("b38")
+
+[node name="room_furniture39" type="MeshInstance3D" parent="Solids"]
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 2.492, 1.000, 1.234)
+mesh = SubResource("b39")
 
 [node name="yard_picnic_table4" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 7.122, 1.000, 1.336)
-mesh = SubResource("b33")
+mesh = SubResource("b40")
 
 [node name="yard_furniture5" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 7.122, 1.000, 1.336)
-mesh = SubResource("b34")
+mesh = SubResource("b41")
 
 [node name="yard_furniture6" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 7.554, 1.000, 1.781)
-mesh = SubResource("b35")
+mesh = SubResource("b42")
 
 [node name="yard_furniture7" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 6.690, 1.000, 0.891)
-mesh = SubResource("b36")
+mesh = SubResource("b43")
 
 [node name="yard_picnic_table8" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 4.540, 1.000, 3.845)
-mesh = SubResource("b37")
+mesh = SubResource("b44")
 
 [node name="yard_furniture9" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 4.540, 1.000, 3.845)
-mesh = SubResource("b38")
+mesh = SubResource("b45")
 
 [node name="yard_furniture10" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 4.972, 1.000, 4.289)
-mesh = SubResource("b39")
+mesh = SubResource("b46")
 
 [node name="yard_furniture11" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 4.108, 1.000, 3.400)
-mesh = SubResource("b40")
+mesh = SubResource("b47")
 
 [node name="yard_picnic_table12" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 0.811, 1.000, 7.468)
-mesh = SubResource("b41")
+mesh = SubResource("b48")
 
 [node name="yard_furniture13" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 0.811, 1.000, 7.468)
-mesh = SubResource("b42")
+mesh = SubResource("b49")
 
 [node name="yard_furniture14" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 1.243, 1.000, 7.913)
-mesh = SubResource("b43")
+mesh = SubResource("b50")
 
 [node name="yard_furniture15" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 0.379, 1.000, 7.023)
-mesh = SubResource("b44")
+mesh = SubResource("b51")
 
 [node name="yard_picnic_table16" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -1.771, 1.000, 9.977)
-mesh = SubResource("b45")
+mesh = SubResource("b52")
 
 [node name="yard_furniture17" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -1.771, 1.000, 9.977)
-mesh = SubResource("b46")
+mesh = SubResource("b53")
 
 [node name="yard_furniture18" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -1.339, 1.000, 10.421)
-mesh = SubResource("b47")
+mesh = SubResource("b54")
 
 [node name="yard_furniture19" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -2.204, 1.000, 9.532)
-mesh = SubResource("b48")
+mesh = SubResource("b55")
 
 [node name="yard_picnic_table20" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -4.497, 1.000, 12.625)
-mesh = SubResource("b49")
+mesh = SubResource("b56")
 
 [node name="yard_furniture21" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -4.497, 1.000, 12.625)
-mesh = SubResource("b50")
+mesh = SubResource("b57")
 
 [node name="yard_furniture22" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -4.065, 1.000, 13.069)
-mesh = SubResource("b51")
+mesh = SubResource("b58")
 
 [node name="yard_furniture23" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -4.929, 1.000, 12.180)
-mesh = SubResource("b52")
+mesh = SubResource("b59")
 
 [node name="yard_picnic_table24" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 9.553, 1.000, -7.787)
-mesh = SubResource("b53")
+mesh = SubResource("b60")
 
 [node name="yard_furniture25" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 9.553, 1.000, -7.787)
-mesh = SubResource("b54")
+mesh = SubResource("b61")
 
 [node name="yard_furniture26" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 9.985, 1.000, -7.342)
-mesh = SubResource("b55")
+mesh = SubResource("b62")
 
 [node name="yard_furniture27" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 9.121, 1.000, -8.231)
-mesh = SubResource("b56")
+mesh = SubResource("b63")
 
 [node name="yard_picnic_table28" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 7.671, 1.000, -9.723)
-mesh = SubResource("b57")
+mesh = SubResource("b64")
 
 [node name="yard_furniture29" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 7.671, 1.000, -9.723)
-mesh = SubResource("b58")
+mesh = SubResource("b65")
 
 [node name="yard_furniture30" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 8.103, 1.000, -9.279)
-mesh = SubResource("b59")
+mesh = SubResource("b66")
 
 [node name="yard_furniture31" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 7.239, 1.000, -10.168)
-mesh = SubResource("b60")
+mesh = SubResource("b67")
 
 [node name="yard_picnic_table32" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 3.421, 1.000, -14.099)
-mesh = SubResource("b61")
+mesh = SubResource("b68")
 
 [node name="yard_furniture33" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 3.421, 1.000, -14.099)
-mesh = SubResource("b62")
+mesh = SubResource("b69")
 
 [node name="yard_furniture34" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 3.853, 1.000, -13.654)
-mesh = SubResource("b63")
+mesh = SubResource("b70")
 
 [node name="yard_furniture35" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 2.989, 1.000, -14.543)
-mesh = SubResource("b64")
+mesh = SubResource("b71")
 
 [node name="yard_director_chair36" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 5.762, 1.000, 2.519)
-mesh = SubResource("b65")
+mesh = SubResource("b72")
 
 [node name="yard_furniture37" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 5.762, 1.000, 2.519)
-mesh = SubResource("b66")
+mesh = SubResource("b73")
 
 [node name="yard_director_chair38" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 3.319, 1.000, 5.171)
-mesh = SubResource("b67")
+mesh = SubResource("b74")
 
 [node name="yard_furniture39" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 3.319, 1.000, 5.171)
-mesh = SubResource("b68")
+mesh = SubResource("b75")
 
 [node name="yard_director_chair40" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -0.516, 1.000, 8.757)
-mesh = SubResource("b69")
+mesh = SubResource("b76")
 
 [node name="yard_furniture41" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -0.516, 1.000, 8.757)
-mesh = SubResource("b70")
+mesh = SubResource("b77")
 
 [node name="yard_director_chair42" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -3.203, 1.000, 11.158)
-mesh = SubResource("b71")
+mesh = SubResource("b78")
 
 [node name="yard_furniture43" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -3.203, 1.000, 11.158)
-mesh = SubResource("b72")
+mesh = SubResource("b79")
 
 [node name="yard_director_chair44" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 1.895, 1.000, -11.292)
-mesh = SubResource("b73")
+mesh = SubResource("b80")
 
 [node name="yard_furniture45" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 1.895, 1.000, -11.292)
-mesh = SubResource("b74")
+mesh = SubResource("b81")
 
 [node name="yard_director_chair46" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 0.710, 1.000, -12.511)
-mesh = SubResource("b75")
+mesh = SubResource("b82")
 
 [node name="yard_furniture47" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 0.710, 1.000, -12.511)
-mesh = SubResource("b76")
+mesh = SubResource("b83")
 
 [node name="yard_director_chair48" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 7.643, 1.000, -7.744)
-mesh = SubResource("b77")
+mesh = SubResource("b84")
 
 [node name="yard_furniture49" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 7.643, 1.000, -7.744)
-mesh = SubResource("b78")
+mesh = SubResource("b85")
 
 [node name="yard_coffee_table50" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 1.303, 1.000, -11.902)
-mesh = SubResource("b79")
-
-[node name="yard_glazed_pot51" type="MeshInstance3D" parent="Solids"]
-transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 4.046, 1.000, -8.432)
-mesh = SubResource("b80")
-
-[node name="yard_furniture52" type="MeshInstance3D" parent="Solids"]
-transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 4.046, 1.000, -8.432)
-mesh = SubResource("b81")
-
-[node name="yard_glazed_pot53" type="MeshInstance3D" parent="Solids"]
-transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 2.652, 1.000, -9.867)
-mesh = SubResource("b82")
-
-[node name="yard_furniture54" type="MeshInstance3D" parent="Solids"]
-transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 2.652, 1.000, -9.867)
-mesh = SubResource("b83")
-
-[node name="yard_glazed_pot55" type="MeshInstance3D" parent="Solids"]
-transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 4.465, 1.000, -8.072)
-mesh = SubResource("b84")
-
-[node name="yard_furniture56" type="MeshInstance3D" parent="Solids"]
-transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 4.465, 1.000, -8.072)
-mesh = SubResource("b85")
-
-[node name="yard_glazed_pot57" type="MeshInstance3D" parent="Solids"]
-transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 7.703, 1.000, -2.156)
 mesh = SubResource("b86")
 
-[node name="yard_furniture58" type="MeshInstance3D" parent="Solids"]
-transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 7.703, 1.000, -2.156)
+[node name="yard_glazed_pot51" type="MeshInstance3D" parent="Solids"]
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 4.404, 1.000, -8.780)
 mesh = SubResource("b87")
+
+[node name="yard_furniture52" type="MeshInstance3D" parent="Solids"]
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 4.404, 1.000, -8.780)
+mesh = SubResource("b88")
+
+[node name="yard_glazed_pot53" type="MeshInstance3D" parent="Solids"]
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 3.011, 1.000, -10.215)
+mesh = SubResource("b89")
+
+[node name="yard_furniture54" type="MeshInstance3D" parent="Solids"]
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 3.011, 1.000, -10.215)
+mesh = SubResource("b90")
+
+[node name="yard_glazed_pot55" type="MeshInstance3D" parent="Solids"]
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 4.643, 1.000, -8.176)
+mesh = SubResource("b91")
+
+[node name="yard_furniture56" type="MeshInstance3D" parent="Solids"]
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 4.643, 1.000, -8.176)
+mesh = SubResource("b92")
+
+[node name="yard_glazed_pot57" type="MeshInstance3D" parent="Solids"]
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 7.738, 1.000, -2.120)
+mesh = SubResource("b93")
+
+[node name="yard_furniture58" type="MeshInstance3D" parent="Solids"]
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 7.738, 1.000, -2.120)
+mesh = SubResource("b94")
 
 [node name="yard_glazed_pot59" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 9.514, 1.000, -0.220)
-mesh = SubResource("b88")
+mesh = SubResource("b95")
 
 [node name="yard_furniture60" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 9.514, 1.000, -0.220)
-mesh = SubResource("b89")
+mesh = SubResource("b96")
 
 [node name="yard_glazed_pot61" type="MeshInstance3D" parent="Solids"]
-transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 2.110, 1.000, 3.208)
-mesh = SubResource("b90")
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 2.145, 1.000, 3.244)
+mesh = SubResource("b97")
 
 [node name="yard_furniture62" type="MeshInstance3D" parent="Solids"]
-transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 2.110, 1.000, 3.208)
-mesh = SubResource("b91")
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 2.145, 1.000, 3.244)
+mesh = SubResource("b98")
 
 [node name="yard_glazed_pot63" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -0.221, 1.000, 5.473)
-mesh = SubResource("b92")
+mesh = SubResource("b99")
 
 [node name="yard_furniture64" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -0.221, 1.000, 5.473)
-mesh = SubResource("b93")
+mesh = SubResource("b100")
 
 [node name="yard_glazed_pot65" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -0.651, 1.000, 5.821)
-mesh = SubResource("b94")
+mesh = SubResource("b101")
 
 [node name="yard_furniture66" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -0.651, 1.000, 5.821)
-mesh = SubResource("b95")
+mesh = SubResource("b102")
 
 [node name="yard_glazed_pot67" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -2.050, 1.000, 7.250)
-mesh = SubResource("b96")
+mesh = SubResource("b103")
 
 [node name="yard_furniture68" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -2.050, 1.000, 7.250)
-mesh = SubResource("b97")
+mesh = SubResource("b104")
 
 [node name="yard_glazed_pot69" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -7.217, 1.000, 12.409)
-mesh = SubResource("b98")
+mesh = SubResource("b105")
 
 [node name="yard_furniture70" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -7.217, 1.000, 12.409)
-mesh = SubResource("b99")
+mesh = SubResource("b106")
 
 [node name="yard_glazed_pot71" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 7.499, 1.000, -12.484)
-mesh = SubResource("b100")
+mesh = SubResource("b107")
 
 [node name="yard_furniture72" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 7.499, 1.000, -12.484)
-mesh = SubResource("b101")
+mesh = SubResource("b108")
 
 [node name="yard_glazed_pot73" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 6.593, 1.000, -13.416)
-mesh = SubResource("b102")
+mesh = SubResource("b109")
 
 [node name="yard_furniture74" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 6.593, 1.000, -13.416)
-mesh = SubResource("b103")
+mesh = SubResource("b110")
 
 [node name="yard_glazed_pot75" type="MeshInstance3D" parent="Solids"]
-transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 8.227, 1.000, -4.129)
-mesh = SubResource("b104")
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 8.729, 1.000, -4.616)
+mesh = SubResource("b111")
 
 [node name="yard_furniture76" type="MeshInstance3D" parent="Solids"]
-transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 8.227, 1.000, -4.129)
-mesh = SubResource("b105")
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 8.729, 1.000, -4.616)
+mesh = SubResource("b112")
 
 [node name="yard_glazed_pot77" type="MeshInstance3D" parent="Solids"]
-transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 7.251, 1.000, -5.133)
-mesh = SubResource("b106")
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 7.466, 1.000, -5.342)
+mesh = SubResource("b113")
 
 [node name="yard_furniture78" type="MeshInstance3D" parent="Solids"]
-transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 7.251, 1.000, -5.133)
-mesh = SubResource("b107")
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 7.466, 1.000, -5.342)
+mesh = SubResource("b114")
 
 [node name="yard_glazed_pot79" type="MeshInstance3D" parent="Solids"]
-transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 6.033, 1.000, -6.459)
-mesh = SubResource("b108")
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 6.140, 1.000, -6.563)
+mesh = SubResource("b115")
 
 [node name="yard_furniture80" type="MeshInstance3D" parent="Solids"]
-transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 6.033, 1.000, -6.459)
-mesh = SubResource("b109")
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 6.140, 1.000, -6.563)
+mesh = SubResource("b116")
 
 [node name="yard_planter_box81" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -7.350, 1.000, 14.281)
-mesh = SubResource("b110")
+mesh = SubResource("b117")
 
 [node name="yard_furniture82" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -7.350, 1.000, 14.281)
-mesh = SubResource("b111")
+mesh = SubResource("b118")
 
 [node name="yard_planter_box83" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 3.071, 1.000, 6.207)
-mesh = SubResource("b112")
+mesh = SubResource("b119")
 
 [node name="yard_furniture84" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 3.071, 1.000, 6.207)
-mesh = SubResource("b113")
+mesh = SubResource("b120")
 
 [node name="yard_planter_box85" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -0.065, 1.000, -12.664)
-mesh = SubResource("b114")
+mesh = SubResource("b121")
 
 [node name="yard_furniture86" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -0.065, 1.000, -12.664)
-mesh = SubResource("b115")
+mesh = SubResource("b122")
 
 [node name="yard_picket_fence87" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 10.473, 1.000, -10.284)
-mesh = SubResource("b116")
+mesh = SubResource("b123")
 
 [node name="yard_furniture88" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 10.473, 1.000, -10.284)
-mesh = SubResource("b117")
+mesh = SubResource("b124")
 
 [node name="yard_picket_fence89" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 5.212, 1.000, -15.699)
-mesh = SubResource("b118")
+mesh = SubResource("b125")
 
 [node name="yard_furniture90" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 5.212, 1.000, -15.699)
-mesh = SubResource("b119")
+mesh = SubResource("b126")
 
 [node name="yard_picket_fence91" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 10.373, 1.000, -5.866)
-mesh = SubResource("b120")
+mesh = SubResource("b127")
 
 [node name="yard_furniture92" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 10.373, 1.000, -5.866)
-mesh = SubResource("b121")
+mesh = SubResource("b128")
 
 [node name="hall" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 11.531, 3.300, 29.051)
-mesh = SubResource("b122")
+mesh = SubResource("b129")
 
 [node name="court_end" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -18.969, 3.000, 25.569)
-mesh = SubResource("b123")
+mesh = SubResource("b130")
 
 [node name="shed_rest" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -15.929, 1.375, 10.904)
-mesh = SubResource("b124")
+mesh = SubResource("b131")
 
 [node name="enclosure" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 0.997, 1.250, 4.359)
-mesh = SubResource("b125")
+mesh = SubResource("b132")
 
 [node name="palm" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 9.098, 1.500, -3.232)
-mesh = SubResource("b126")
+mesh = SubResource("b133")
 
 [node name="hedge" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 30.913, 0.800, -8.044)
-mesh = SubResource("b127")
+mesh = SubResource("b134")
 
 [node name="Anchors" type="Node3D" parent="."]
 
 [node name="bay" type="Marker3D" parent="Anchors"]
-transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 11.301, 0.000, -11.297)
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 12.448, 0.000, -12.412)
 
 [node name="spawn" type="Marker3D" parent="Anchors"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 9.796, 0.000, -14.855)
@@ -944,7 +993,7 @@ transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 5.214, 0.000, -10.961)
 
 [node name="order" type="Marker3D" parent="Anchors"]
-transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -1.629, 1.070, -5.986)
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -1.490, 1.070, -5.842)
 
 [node name="seat" type="Marker3D" parent="Anchors"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 7.032, 0.440, 0.560)
