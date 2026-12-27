@@ -1,7 +1,7 @@
 # Wanderlust development log
 ## The whole of Malibu in a browser, a first test · 27 December 2026
 
-Branch feat/browser, here and in Atum World. [What it showed](docs/godot-browser.md).
+Branch feat/browser-build, in Atum World feat/browser. [What it showed](docs/godot-browser.md).
 
 - **It starts and can be sat in,** though nothing was ever made for the simple renderer: 20 frames a second in Chrome on the mini.
 - **Lower quality made it no faster.** So thinning out the picture is not the way. Drawing like things at once may be.

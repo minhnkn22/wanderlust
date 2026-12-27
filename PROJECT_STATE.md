@@ -2,7 +2,7 @@
 
 ## Browser first, app for the full picture · 27 December 2026
 
-The owner decided: the game goes out through the browser, runs on the player's computer, and has an app as an optional download, all from one Godot project. A [first test](docs/godot-browser.md) starts the whole of Malibu in Chrome at about 20 frames a second on the Mac mini, with known faults in the picture. Branch feat/browser here and in Atum World. No further road until this works.
+The owner decided: the game goes out through the browser, runs on the player's computer, and has an app as an optional download, all from one Godot project. A [first test](docs/godot-browser.md) starts the whole of Malibu in Chrome at about 20 frames a second on the Mac mini, with known faults in the picture. Branch feat/browser-build here, feat/browser in Atum World. No further road until this works.
 
 ## Paused at a checkpoint · 27 December 2026
 

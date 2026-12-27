@@ -29,7 +29,7 @@ The car, its mirrors and screen, hands, signs, words on the screen, traffic, roa
 - **Paving is too bright, shade too dark.** `scenery.gd` leaves out the landscape, plants, the beach and the café's own light in this renderer.
 - Not looked at: sound, saves, touch, Safari, Firefox, Windows, phones, long drives.
 
-## Next
+## What to do next
 
 1. Repair the grounds, the parked cars and the light.
 2. Draw many like things at once, to reach 33 ms.
