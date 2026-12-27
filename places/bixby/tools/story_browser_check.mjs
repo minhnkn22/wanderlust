@@ -75,9 +75,12 @@ const logs = []
 let transferBytes = 0
 let firstMoveBytes = 0
 
+// While the check itself holds a road back, the page rightly complains that it does not come.
+let heldBack = false
 page.on('console', (m) => {
   const t = m.text()
   logs.push(t)
+  if (heldBack && /has not come|push_warning|net::ERR_FAILED/.test(t)) return
   if (
     /(?:^|\s)(?:ERROR:|SCRIPT ERROR:|SHADER ERROR:)|shader (?:compilation|linking) failed/i.test(t) ||
     (/shader/i.test(t) && /(error|failed|MAX_TEXTURE_IMAGE_UNITS)/i.test(t)) ||
@@ -233,6 +236,7 @@ if (mode === 'road') {
   // Bug (b): block point_sur fetch with short timeout -> player stays playable in Santa Monica with plain notice.
   if (!recordOut) {
     const blockRoad = (route) => route.abort()
+    heldBack = true
     await page.route('**/parts/data/stretches/point_sur/**', blockRoad)
     // No short limit here: a player without a line is told after eight seconds, not after a minute.
     await page.evaluate(() => window.storyDebug?.jumpScene('big_sur'))
@@ -243,6 +247,7 @@ if (mode === 'road') {
     assert(s.activeScene === 'sm' && s.drawn?.includes('sm/dewey'), `Offline road failure kept player in sm with room drawn (scene=${s.activeScene}, drawn=${s.drawn})`)
     assert(String(s.notice || '').includes('Could not load Highway 1'), `Offline road failure showed plain notice (${s.notice})`)
     await page.unroute('**/parts/data/stretches/point_sur/**', blockRoad)
+    heldBack = false
   }
   await page.evaluate(() => { window.storyDebug?.jumpScene('big_sur') })
   s = await waitIdle((st) => st?.activeScene === 'big_sur' && !st.changing && st.stretch === 'point_sur', 60000)
@@ -476,11 +481,12 @@ if (mode === 'road') {
   await page.evaluate(() => { window.__frames = [] })
   await page.keyboard.press('KeyN')
   await page.waitForFunction(() => window.storyState.activeScene === 'sf_bush' && !window.storyState.changing, null, { timeout: 90000 }).catch(() => {})
+  const dark = await page.evaluate(() => Math.max(0, ...window.__frames.splice(0)))
   s = await getState()
   assert(s.activeScene === 'sf_bush' && s.previewCount === 16, `N arrives on Bush Street, not yet at the hotel (${s.activeScene}, ${s.previewCount})`)
   await sleep(4000)
   await shoot('bush-arrive')
-  drives.push('Bush Street: ' + await page.evaluate(() => { const f = window.__frames.slice().sort((a, b) => b - a); return `longest ${f.slice(0, 5).map(Math.round)} ms of ${f.length} frames` }))
+  drives.push(`Bush Street: ${Math.round(dark)} ms behind the curtain, then ` + await page.evaluate(() => { const f = window.__frames.slice().sort((a, b) => b - a); return `longest ${f.slice(0, 5).map(Math.round)} ms of ${f.length} frames` }))
   for (const id of ['street', 'bay', 'uphill', 'downhill', 'door', 'lobby', 'desk', 'fire', 'stairs', 'room']) {
     await page.evaluate((v) => window.storyDebug?.view('sf/golden-gate', v), id)
     await sleep(700)

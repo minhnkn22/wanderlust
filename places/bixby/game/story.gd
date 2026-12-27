@@ -1027,7 +1027,29 @@ func _travel(scene_id: String, sid := "", at := Vector3.INF, advance := false, v
 		else:
 			journey.active_scene = scene_id
 			_sync_clock_light(true)
-			_save_now())
+			_save_now()
+		await _settled())
+
+
+# A place brings its house, then its neighbours and its street, each in a picture of its own, and the first pictures of a new
+# place take long whatever it is. Nobody needs to see that: the curtain stays until all is there and four pictures in a row came in time.
+func _settled(at_most := 6.0) -> void:
+	var until := Time.get_ticks_msec() + int(at_most * 1000.0)
+	var calm := 0
+	var last := Time.get_ticks_usec()
+	while calm < 4 and Time.get_ticks_msec() < until:
+		await get_tree().process_frame
+		if not is_inside_tree(): return
+		var now := Time.get_ticks_usec()
+		calm = calm + 1 if now - last < 50000 and _places_whole() else 0
+		last = now
+
+
+func _places_whole() -> bool:
+	for sh: Shell in shells.values() + extra_shells.values():
+		for one in [sh.root, sh.outside]:
+			if is_instance_valid(one) and one.is_inside_tree() and "around" in one and not one.around: return false
+	return true
 
 
 func can_choose_stop() -> bool:
@@ -1561,6 +1583,7 @@ func _restore_road_async(from: Dictionary, scene_id: String, saved_stretch: Stri
 	camera.cull_mask = 0xFFFFF
 	_sync_camera(0.0)
 	hud.show_now(0.0)
+	await _settled()
 	hud.curtain.visible = false
 	hud.curtain.color.a = 0.0
 	ahead.curtain(true)

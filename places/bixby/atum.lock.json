@@ -1,7 +1,7 @@
 {
  "version": 2,
  "repository": "https://github.com/anka-ventures-labs/atum-world",
- "commit": "38fa5f28a2cd4b325d1aefa519f7c5780812906f",
+ "commit": "efada35ad1265dba878d6c721eb5de976bdfbe7c",
  "trees": {
   "addons/anka_world": "game/addons/anka_world",
   "tools": "atum/tools",
@@ -419,7 +419,7 @@
   "game/addons/anka_world/interior/windows.gd": "db55b772fc1a42fbeb1400967dd92cf43f978dc61021b6fc2c0d296557c44ab5",
   "game/addons/anka_world/interior/windows.gdshaderinc": "5c4890316979b1e86869e68d1ef7e9ac953aa9fa8a5040a72bb937a326194f2b",
   "game/addons/anka_world/journey/README.md": "3cfc21d873d5145e591a4d61979d711c9b541ed7b5590d087b43859fa015c9c9",
-  "game/addons/anka_world/journey/trip.gd": "a4bc6433ece019453523f7965c2c0d802271fab737260eb97a8be76d26391648",
+  "game/addons/anka_world/journey/trip.gd": "c1b03444a698623fc32114e2e2145f7ce3bfad409ee040549e7ad045639f3f64",
   "game/addons/anka_world/kerbside/README.md": "4728e0b58d8ff270dae1f4bdd88071605aeecc24d9795aab6f3114ac1c03c7e3",
   "game/addons/anka_world/kerbside/pavement.gdshader": "f5e993f2647491728829e2bad498e52f237a34d8fce83c1d32e14b7332cdbbd1",
   "game/addons/anka_world/lab/capture.gd": "f2f77459f62f8a91a2cf1d08717927f633182421266fcc5de885c5e4346dadda",
@@ -449,7 +449,7 @@
   "game/addons/anka_world/measuring/tape.gd": "5beac7eaae3b79c86a708034751e81af7fd61e1ca9d5e1cd82ab3ac86b199631",
   "game/addons/anka_world/onward/README.md": "ea1e40fb06f1d3a617455ffb53b9aafc96489ebd44440eed23f6e02b47d6c61d",
   "game/addons/anka_world/onward/grown.gd": "4a6c73672d779e392b06b746273d7ca3d799c8aa0815e43d1d440fdbe8ef14b1",
-  "game/addons/anka_world/onward/later.gd": "4e6a01fb269bf425717899bab4afd343598cd2bcc81478533af126c78f45005e",
+  "game/addons/anka_world/onward/later.gd": "c29907f53a7af5fcd3840b943f5215a98c3470231404870294a7b74443b32e17",
   "game/addons/anka_world/onward/road.gd": "429d62edab5acbed2f44cc9bd57f109aba72e45d87c3a0cc44a81f9e3065b285",
   "game/addons/anka_world/onward/stretch.gd": "387513d78c8c87b4499ce442c199610b16d14d9966947de5a974d4a543e4851f",
   "game/addons/anka_world/origin.gdshaderinc": "556cbe09fb5ad8820473435db13fd174e320f39fda7a1e475e4ac14502958bce",

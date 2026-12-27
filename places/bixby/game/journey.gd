@@ -377,6 +377,8 @@ func advance_cut() -> Dictionary:
 		applied_legs[leg_key] = true
 		var cut_speed := float(data.get("trip", {}).get("cut_speed_mps", 24.0))
 		sim = trip.simulate_leg(leg_m, cut_speed, {"dt": 1.0, "on_highway": true})
+		# Whoever skips a road also made the stops on it: nobody arrives with an empty battery, and what they had above this stays.
+		trip.raise_to(data.get("trip", {}).get("skip_leaves", {}))
 	if not visit:
 		preview_stamps[cp_id] = true
 	if next_scene != "":
