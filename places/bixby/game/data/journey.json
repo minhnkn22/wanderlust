@@ -54,7 +54,7 @@
     "sf": {
       "label": "Model street, not the real one",
       "area": "San Francisco",
-      "venues": ["sf/golden-gate"],
+      "venues": [],
       "extras": [
         {
           "id": "sf/fort-point",
@@ -64,6 +64,18 @@
       ],
       "entry_car": [3.2, 0.0, -24.0],
       "entry_yaw": 0.0
+    },
+    "sf_bush": {
+      "label": "Bush Street",
+      "area": "San Francisco",
+      "town": "res://data/story/sf_bush",
+      "latitude": 37.79,
+      "shadows": true,
+      "parcels": ["res://data/story/sf_bush", "res://data/story/sf_golden_gate", "res://assets/story/sf_bush/plants", "res://assets/cars/defender_110", "res://assets/cars/porsche_930", "res://assets/cars/vw_t1"],
+      "venues": ["sf/golden-gate"],
+      "extras": [],
+      "entry_car": [-88.0, 51.9, 37.8],
+      "entry_yaw": -1.412
     }
   },
   "opening": [
@@ -320,7 +332,7 @@
       "name": "Golden Gate Hotel",
       "venue": "sf/golden-gate",
       "rule": "checkin",
-      "scene": "sf",
+      "scene": "sf_bush",
       "cut": false,
       "stage": 13
     }

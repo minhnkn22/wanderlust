@@ -5,8 +5,13 @@ extends RefCounted
 # Rounding neither makes a step too high nor puts someone on the very edge beside the floor.
 const HAIR := 1e-4
 
-# { min_x, max_x, min_z, max_z, y, rotation: radians about Y round its own middle, or none }. Where two
-# overlap the first one counts.
+## A house with rooms over rooms: a floor or a box that has `low` and `high` counts only for somebody whose feet are between them, in
+## metres. Give a floor its own height less half a storey and plus half a storey, a wall the floor it stands on and its top. Whatever
+## has neither counts at every height, as it always did. `STOREYS` tells a game that this copy of the engine knows them.
+const STOREYS := true
+
+# { min_x, max_x, min_z, max_z, y, rotation: radians about Y round its own middle, or none, low, high: or none }. Where two
+# overlap the first one counts, of those on whose storey the point is.
 var floors: Array = []
 # name -> { at: Vector3, the middle, size: Vector3, rotation: radians about Y, or none }. Whatever
 # is in here stops the walker at any height, so leave out what hangs above a head.
@@ -19,6 +24,7 @@ func floor_height_at(p: Vector3) -> float:
 
 static func height(of: Array, p: Vector3) -> float:
 	for f in of:
+		if f.has("low") and (p.y < f.low or p.y > f.high): continue
 		var q := _along(f, p) if f.has("rotation") else p
 		if (q.x >= f.min_x - HAIR and q.x <= f.max_x + HAIR and q.z >= f.min_z - HAIR
 				and q.z <= f.max_z + HAIR): return f.y
@@ -102,6 +108,8 @@ func opens(from: Vector3, to: Vector3, radius: float, step: float, without := []
 
 static func passes(boxes: Dictionary, from: Vector3, to: Vector3, radius: float, without := []) -> bool:
 	for id in boxes:
+		var b: Dictionary = boxes[id]
+		if b.has("low") and (from.y < b.low or from.y > b.high): continue
 		if id in without or not crosses(boxes[id], from, to, radius): continue
 		if inside(boxes[id], from, radius) <= 0.0 or not leaves(boxes[id], from, to, radius): return false
 	return true

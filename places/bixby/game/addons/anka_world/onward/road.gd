@@ -178,6 +178,7 @@ func failed_stretch(id: String) -> bool:
 
 ## Begin fetching remote stretch `id` into a disposable staging dir via `later` (no-op if local or already staged).
 func bring(id: String, away := 0.0) -> void:
+	_stage_failed.erase(id)
 	if ready_stretch(id) or _staging.get("id", "") == id: return
 	var one := row(id)
 	if one.is_empty() or later == null or not _manifest.has(id):
@@ -190,10 +191,22 @@ func bring(id: String, away := 0.0) -> void:
 
 func _begin_stage(one: Dictionary, away: float) -> void:
 	var id: String = one.id
-	var files: Array = _manifest.get(id, [])
-	if files.is_empty() or _stage_root.is_empty():
+	var raw_files: Array = _manifest.get(id, [])
+	if raw_files.is_empty() or _stage_root.is_empty():
 		_stage_failed[id] = true
 		return
+	var skip_growth := not look.is_empty() and not look.has("plants")
+	var file_set := {}
+	for rel_v in raw_files: file_set[String(rel_v)] = true
+	var use_bptc := OS.has_feature("bptc")
+	var files := []
+	for rel_v in raw_files:
+		var rel := String(rel_v)
+		if skip_growth and rel == "growth.bin": continue
+		# If a manifest offers both .atex (BC7) and .webp fallback, fetch only the one this GPU supports.
+		if rel.ends_with(".atex") and file_set.has(rel.get_basename() + ".webp") and not use_bptc: continue
+		if rel.ends_with(".webp") and file_set.has(rel.get_basename() + ".atex") and use_bptc: continue
+		files.append(rel)
 	var dir := _stage_root.path_join(id)
 	Later.clear_dir(dir)
 	var gen := int(_stage_gen.get(id, 0)) + 1
@@ -230,6 +243,16 @@ func _cancel_stage(id: String) -> void:
 		_staging = {}
 
 
+# A read consumes the staged files even if a later part fails. Only a fresh download can retry it.
+func _reject_staged(id: String) -> bool:
+	if not _staged.has(id): return false
+	Later.clear_dir(str(_staged[id]))
+	_staged.erase(id)
+	_stage_failed[id] = true
+	push_warning("The downloaded stretch %s cannot be read. Ask for it again with bring()." % id)
+	return true
+
+
 ## There, with all that is in sight, at once, or without the stretches further off than `within` metres: see fill(). False if there is no such stretch or it cannot be read, and then nothing
 ## has changed.
 func start(id: String, at: Vector3, within := INF) -> bool:
@@ -244,9 +267,11 @@ func start(id: String, at: Vector3, within := INF) -> bool:
 			push_error("The stretch called %s is not staged yet" % id)
 			return false
 		var got := Stretch.read(dir, one, _stretch_look())
+		if not _is_local(id): Stretch.drop_staged_core(dir)
 		if not got.is_empty() and not _is_local(id):
 			got.remote_town = folder.path_join(id + "/town")
 		if not _join(got):
+			if _reject_staged(id): return false
 			push_error("The stretch called %s cannot be read" % id)
 			return false
 	here = stretches[id]
@@ -418,7 +443,7 @@ func _next(eye: Vector3, near := fetch, local_only := false) -> bool:
 	var best := {}
 	var best_away := near
 	for one in list:
-		if stretches.has(one.id): continue
+		if stretches.has(one.id) or _stage_failed.has(one.id): continue
 		var from := Vector2(one.at[0] - origin.x, one.at[1] - origin.y)
 		var low := from + Vector2(one.own[0], one.own[1])
 		var high := from + Vector2(one.own[2], one.own[3])
@@ -440,7 +465,7 @@ func _next(eye: Vector3, near := fetch, local_only := false) -> bool:
 	var how := _stretch_look()
 	var remote_town := "" if _is_local(id) else folder.path_join(id + "/town")
 	if incremental:
-		_reader = Stretch.Reader.begin(dir, best, how, remote_town)
+		_reader = Stretch.Reader.begin(dir, best, how, remote_town, not _is_local(id))
 		return true
 	var box := [{}]
 	_box = box
@@ -472,6 +497,7 @@ func _finish_reader() -> void:
 
 func _accept_stretch(got: Dictionary) -> void:
 	if _join(got): return
+	if _reject_staged(_coming.id): return
 	push_error("The stretch called %s cannot be read. The road ends before it" % _coming.id)
 	var bad := list.find_custom(func(one): return one.id == _coming.id)
 	var mine := list.find_custom(func(one): return here != null and one.id == here.id)

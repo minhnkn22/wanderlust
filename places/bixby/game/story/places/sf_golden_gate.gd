@@ -65,7 +65,7 @@ var parked: Node3D
 var _bulb: StandardMaterial3D
 var _street_lamps: Array[OmniLight3D] = []
 var _day_held := false
-var house := Node3D.new()
+@onready var house := Node3D.new()
 var place := {}
 var plan := {}
 var lobby: Node3D
@@ -91,7 +91,7 @@ func _ready() -> void:
 	upper = _furnished("upper", place.upper)
 	_front()
 	_words()
-	_around.call_deferred()
+	get_tree().process_frame.connect(_around, CONNECT_ONE_SHOT)
 	_lamp(Vector3(plan.front.door.x, 2.6, -0.5), 6.0, 1.2, 1)
 	_lamp(Vector3(3.5, 2.9, 3.8), 7.0, 0.9, 2)
 	_lamp(Vector3(1.9, 2.2, 6.0), 4.0, 0.7, 2)
@@ -271,12 +271,14 @@ func _row() -> void:
 
 ## The neighbours and the street come one picture after the house and one after the other, so that no picture waits for all three.
 func _around() -> void:
-	await get_tree().process_frame
 	var began := Time.get_ticks_msec()
 	_row()
 	timing["row_ms"] = Time.get_ticks_msec() - began
-	await get_tree().process_frame
-	began = Time.get_ticks_msec()
+	get_tree().process_frame.connect(_finish_around, CONNECT_ONE_SHOT)
+
+
+func _finish_around() -> void:
+	var began := Time.get_ticks_msec()
 	_street()
 	timing["street_ms"] = Time.get_ticks_msec() - began
 	_light(_on)

@@ -1,7 +1,8 @@
 extends Node3D
 ## What the story sounds like where one is: the car, the air, steps, cars that go by, and what a place says of itself in its venue file:
 ##
-##   "heard": rows of audio/place_sound.gd, `at` an anchor's name or [x, y, z] in the place's own metres
+##   "heard": rows of audio/place_sound.gd, `at` an anchor's name or [x, y, z] in the place's own metres. `bank` names another set of
+##   recordings than the everyday ones, "cafe" of assets/sounds: a page fetches that on the way, and it is heard once it is there
 ##   "rooms": [{"ring": [[x, z], ...], "step": "step_wood", "shut": 26, "open": 9}]   what its walls take in dB, with the door shut and open
 ##
 ## Without recordings it is quiet.
@@ -12,7 +13,7 @@ const Outdoors := preload("res://addons/anka_world/audio/outdoors.gd")
 const AirSound := preload("res://addons/anka_world/audio/air_sound.gd")
 const CarSound := preload("res://addons/anka_world/audio/car_sound.gd")
 const PlaceSound := preload("res://addons/anka_world/audio/place_sound.gd")
-const BANK := "res://assets/sounds/everyday/sounds"
+const BANK := "res://assets/sounds/%s/sounds"
 const STEP := 50.0
 
 var bank: Bank
@@ -26,13 +27,14 @@ var _game
 var _rooms := {}
 var _phase := 0.0
 var _door := {}
+var _to_come := []
+var _asked := 0.0
 
 
 func setup(game) -> void:
 	_game = game
 	for node in [voices, air, car]: add_child(node)
-	if not FileAccess.file_exists(BANK + ".json"): return
-	bank = Bank.open(BANK + ".json", BANK + ".bin")
+	bank = _open("everyday")
 	if bank == null: return
 	Bank.protect()
 	voices.setup(bank)
@@ -43,6 +45,11 @@ func setup(game) -> void:
 	settle()
 
 
+func _open(name: String) -> Bank:
+	var at := BANK % name
+	return Bank.open(at + ".json", at + ".bin") if FileAccess.file_exists(at + ".json") else null
+
+
 func _inside() -> bool: return _game.ride and _game.ride.seated and not _game.ride.outside
 
 
@@ -50,6 +57,7 @@ func _inside() -> bool: return _game.ride and _game.ride.seated and not _game.ri
 func settle() -> void:
 	for id in places: places[id].queue_free()
 	places.clear()
+	_to_come.clear()
 	_rooms.clear()
 	_door.clear()
 	if bank == null or _game == null: return
@@ -64,10 +72,29 @@ func settle() -> void:
 				ring.append(Vector2(at.x, at.z))
 			_rooms[id].append({"ring": ring, "room": room})
 		if not venue.has("heard"): continue
-		var one := PlaceSound.new()
-		add_child(one)
-		one.setup(bank, voices, venue.heard, func(at): return shell.anchors.get(at, Vector3.INF) if at is String else shell.frame * Vector3(at[0], at[1], at[2]))
-		places[id] = one
+		var sets := {}
+		for row: Dictionary in venue.heard: sets.get_or_add(row.get("bank", "everyday"), []).append(row)
+		for name: String in sets: _to_come.append([id, name, sets[name]])
+	_arrive()
+
+
+## Sets whose recordings are there begin to sound.
+func _arrive() -> void:
+	for one: Array in _to_come.duplicate():
+		var set: Bank = bank if one[1] == "everyday" else _open(one[1])
+		if set == null: continue
+		_to_come.erase(one)
+		var speak := voices
+		if set != bank:
+			speak = Voices.new()
+		var here := PlaceSound.new()
+		add_child(here)
+		if set != bank:
+			here.add_child(speak)
+			speak.setup(set)
+		var shell = _game.shells[one[0]]
+		here.setup(set, speak, one[2], func(at): return shell.anchors.get(at, Vector3.INF) if at is String else shell.frame * Vector3(at[0], at[1], at[2]))
+		places["%s:%s" % [one[0], one[1]]] = here
 
 
 ## The room somebody is in, with the place it belongs to; empty in the open.
@@ -95,6 +122,10 @@ func hear(dt: float) -> void:
 	if not _inside(): Outdoors.muffle(clampf(loss / 30.0, 0.0, 1.0), dt)
 	var all := loss + car.loss
 	air.sync(dt, {"night": 1.0 - _game.rig.day, "leaves": 0.6, "loss": all})
+	_asked -= dt
+	if _to_come and _asked < 0.0:
+		_asked = 2.0
+		_arrive()
 	for id in places: places[id].sync(dt, ear, all)
 	# A step whenever a foot comes down, on what lies there.
 	if floori(_game.walker.phase) != floori(_phase) and _game.state() == "foot":

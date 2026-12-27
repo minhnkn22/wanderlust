@@ -15,8 +15,8 @@ extends Node3D
 
 const Heights := preload("heights.gd")
 const Threads := preload("../threads.gd")
-# Cells along the side of a piece.
-const PIECE := 64
+# Cells along the side of a piece (larger on web to cut WebGL buffer / Metal allocation overhead 4x with identical geometry).
+var piece_size := 128 if OS.has_feature("web") else 64
 
 var material: Material
 var cell := 1.0
@@ -32,7 +32,7 @@ var pieces := {}
 ## Only what lies in here is drawn, in its own metres and whole cells.
 var own := Rect2(-1e9, -1e9, 2e9, 2e9)
 ## Pieces built per follow() call; smaller on threadless web so no frame stalls.
-var batch_size := 2 if OS.has_feature("web") else 8
+var batch_size := 1 if OS.has_feature("web") else 8
 ## When true, build pieces incrementally on the main thread without WorkerThreadPool.
 var incremental := OS.has_feature("web")
 ## The heights alone, for whoever asks on another thread or longer than this land lasts.
@@ -44,6 +44,7 @@ var _task := -1
 var _batch: Array[Vector2i] = []
 var _made: Array = []
 var _blind := DisplayServer.get_name() == "headless"
+var _compat := RenderingServer.get_current_rendering_method() == "gl_compatibility"
 
 
 func open(what: Dictionary, folder: String) -> bool: return take(Heights.read(what, folder))
@@ -61,9 +62,9 @@ func take(read: Dictionary) -> bool:
 	z = heights.z
 	columns = heights.columns
 	rows = heights.rows
-	for j in range(0, rows - 1, PIECE):
-		for i in range(0, columns - 1, PIECE):
-			if own.intersects(Rect2(x + i * cell, z + j * cell, PIECE * cell, PIECE * cell)): _left.append(Vector2i(i, j))
+	for j in range(0, rows - 1, piece_size):
+		for i in range(0, columns - 1, piece_size):
+			if own.intersects(Rect2(x + i * cell, z + j * cell, piece_size * cell, piece_size * cell)): _left.append(Vector2i(i, j))
 	return true
 
 
@@ -72,6 +73,9 @@ func close() -> void:
 	for one in pieces.values(): one.queue_free()
 	pieces.clear()
 	_left.clear()
+	_taken = PackedByteArray()
+	_y = PackedFloat32Array()
+	heights = null
 
 
 func _exit_tree() -> void:
@@ -125,7 +129,7 @@ func follow(at: Vector3) -> void:
 		_show()
 	if _left.is_empty(): return
 	if is_inside_tree(): at -= global_position
-	var here := Vector2((at.x - x) / cell, (at.z - z) / cell) - Vector2.ONE * PIECE * 0.5
+	var here := Vector2((at.x - x) / cell, (at.z - z) / cell) - Vector2.ONE * piece_size * 0.5
 	_left.sort_custom(func(a, b): return here.distance_squared_to(a) < here.distance_squared_to(b))
 	var take_n := maxi(1, batch_size)
 	if incremental:
@@ -146,7 +150,7 @@ func _make_inline(batch: Array) -> void:
 	var only := _only_rect()
 	var deep := water - 3.0
 	for first: Vector2i in batch:
-		var res := _piece(first, heights, _taken, _blind, only, deep)
+		var res := _piece(first, heights, _taken, _blind, only, deep, piece_size, _compat)
 		if res == null: continue
 		var node := MeshInstance3D.new()
 		node.mesh = res.get_mesh() if _blind else res
@@ -163,12 +167,14 @@ func _make(batch: Array) -> void:
 	var from := heights
 	var taken_ := _taken
 	var blind := _blind
+	var compat := _compat
 	var only := _only_rect()
+	var ps := piece_size
 	# Nobody sees through that much water, and waves never bare it.
 	var deep := water - 3.0
 	_batch = batch
 	_made = made
-	_task = WorkerThreadPool.add_group_task(func(k): made[k] = _piece(batch[k], from, taken_, blind, only, deep), batch.size())
+	_task = WorkerThreadPool.add_group_task(func(k): made[k] = _piece(batch[k], from, taken_, blind, only, deep, ps, compat), batch.size())
 
 
 ## All of it at once: for a first picture, behind a curtain.
@@ -201,13 +207,13 @@ func _show() -> void:
 		pieces[_batch[k]] = node
 
 
-static func _piece(first: Vector2i, from: Heights, taken_: PackedByteArray, blind: bool, only: Rect2i, deep: float) -> Resource:
+static func _piece(first: Vector2i, from: Heights, taken_: PackedByteArray, blind: bool, only: Rect2i, deep: float, ps := 64, compat := false) -> Resource:
 	var columns_ := from.columns
 	var rows_ := from.rows
 	var cell_ := from.cell
 	var y := from.y
-	var nx := mini(PIECE, columns_ - 1 - first.x)
-	var nz := mini(PIECE, rows_ - 1 - first.y)
+	var nx := mini(ps, columns_ - 1 - first.x)
+	var nz := mini(ps, rows_ - 1 - first.y)
 	var wide := nx + 1
 	var high := -INF
 	var at := PackedVector3Array()
@@ -240,6 +246,11 @@ static func _piece(first: Vector2i, from: Heights, taken_: PackedByteArray, blin
 	arrays[Mesh.ARRAY_VERTEX] = at
 	arrays[Mesh.ARRAY_NORMAL] = up
 	arrays[Mesh.ARRAY_INDEX] = index
+	# Compatibility (GLES3/WebGL2) does not draw mesh LODs; build ArrayMesh directly to avoid ImporterMesh shadow copies and dead LOD index buffers.
+	if compat and not blind:
+		var am := ArrayMesh.new()
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		return am
 	var mesh := ImporterMesh.new()
 	mesh.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	mesh.generate_lods(25.0, 60.0, [])

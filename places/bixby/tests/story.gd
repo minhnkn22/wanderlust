@@ -184,7 +184,7 @@ func run() -> void:
 	# What is heard: the street through walls, then through the open door, then in the open.
 	var ears = scene.ears
 	var bedside: Vector3 = home.frame * Vector3(2.05, 1.6, 2.4)
-	check(ears.places.size() == 2 and ears.places["sm/bubueys"]._beds.size() == 2 and ears.places["sm/bubueys"]._single.size() == 5, "Every sound of both places has its recording and its spot")
+	check(ears.places.size() == 3 and ears.places["sm/bubueys:everyday"]._beds.size() == 2 and ears.places["sm/bubueys:everyday"]._single.size() == 5 and ears.places["sm/bubueys:cafe"]._beds.size() == 3 and ears.places["sm/bubueys:cafe"]._single.size() == 4, "Every sound of both places has its recording and its spot")
 	scene.camera.global_position = bedside
 	for i in 60: ears.hear(DT)
 	var behind: float = ears.loss
@@ -264,7 +264,7 @@ func run() -> void:
 			scene.keep.every = 0.0
 			_press(scene, "advance")
 			await _curtain(scene)
-			check(scene.journey.active_pin().id == cp_id and scene.road == null and scene.shells.has("sm/bubueys") and scene.ears.places.size() == 2, "A failed download leaves the café and the next cut intact")
+			check(scene.journey.active_pin().id == cp_id and scene.road == null and scene.shells.has("sm/bubueys") and scene.ears.places.size() == 3, "A failed download leaves the café and the next cut intact")
 			check(scene.keep.read("auto").journey.active_scene == "sm", "The autosave stays in town until a road opens")
 			spec.start_stretch = start
 			scene.keep.every = 12.0
@@ -277,13 +277,14 @@ func run() -> void:
 		if cp_id == "julia-pfeiffer":
 			check(scene.road.here.id == "point_sur" and scene.ears.places.is_empty(), "The road takes over from the café")
 			check(scene._waiting_for_ground(Vector3(-1460, 0, -2250)), "The overlapping physics strip cannot be entered before the next ground is drawn")
-			# As on the page, the stretch came from Later. Both ways of saving must leave the city save alone.
+			# As on the page, the stretch came from Later. Async road restore now handles reload on Highway 1, so saves record the active stretch.
 			scene.road.later = scene.later
 			scene.keep.every = 0.0
 			scene.keep.write("auto", {"city": true})
 			scene._save_now()
 			await process_frame
-			check(scene.keep.read("auto").get("city", false), "The periodic save also skips a streamed road")
+			var road_saved: Dictionary = scene.keep.read("auto")
+			check(road_saved.get("stretch", "") == "point_sur" and road_saved.get("journey", {}).get("active_scene", "") == "big_sur", "Streamed road saves active_scene and stretch for async reload restore")
 			scene.road.later = null
 			scene.keep.every = 12.0
 		if cp_id == "bixby":
@@ -304,8 +305,26 @@ func run() -> void:
 	check(scene.journey.last_notice.contains("Golden Gate Bridge · Fort Point") and scene.journey.last_notice.contains("7 to photograph the bay"), "Fort Point notice matches: " + scene.journey.last_notice)
 	check(scene.journey.active_pin().venue == "sf/golden-gate" and scene.journey.active_pin().letter == "H", "Pin updated to 775 Bush Street hotel")
 
-	# 7. Walk to Golden Gate Hotel desk at 775 Bush Street, check in, verify 17 preview flags & end card.
+	# 7. N leaves the model street for the real Bush Street, without a stamp: the hotel has still to be entered.
+	check(scene.journey.active_pin().elsewhere and scene.journey.can_advance_cut(), "The hotel stands in another town than Fort Point")
+	_press(scene, "advance")
+	for i in 600:
+		await process_frame
+		if not scene.hud.curtain.busy and scene.journey.active_scene == "sf_bush": break
+	check(scene.journey.active_scene == "sf_bush" and scene.town.folder == "res://data/story/sf_bush", "N arrives on Bush Street")
+	check(scene.journey.earned_preview_count() == 16, "Arriving on Bush Street is not yet a stay")
+	var kerb: Vector3 = scene.venue_anchor("sf/golden-gate", "bay")
+	check(kerb.is_finite() and scene.walker.body.distance_to(kerb) < 90.0, "One arrives up the street from the hotel (%.0f m)" % scene.walker.body.distance_to(kerb))
+	check(absf(scene.ride.car.position.y - scene.town.footing.floor_height_at(scene.ride.car.position)) < 0.3, "The car stands on Bush Street")
+	scene.ride.enter(scene.camera)
+	check(scene.ride.go(kerb), "The car finds its own way to the kerb before the hotel")
+	scene.ride.driver.release()
+	scene.ride.leave()
+
+	# 8. Walk to the desk, check in, verify 17 preview flags & end card.
 	var desk_pos: Vector3 = scene.venue_anchor("sf/golden-gate", "desk")
+	scene.walker.place(scene.venue_anchor("sf/golden-gate", "room"))
+	check(scene.walker.body.y > desk_pos.y + 2.8 and scene._nearest_interaction().is_empty(), "The lobby desk cannot be used through the guest room floor")
 	scene.walker.place(Vector3(desk_pos.x, scene.town.footing.floor_height_at(desk_pos), desk_pos.z))
 	_press(scene, "use")
 	check(scene.journey.preview_stamps.get("bush", false), "Check-in earned bush preview flag")
@@ -315,7 +334,7 @@ func run() -> void:
 	check(scene.journey.last_notice == "Welcome to 775 Bush Street. Breakfast is included with a morning stay. When would you like to wake up?", "Hotel welcome text matches")
 	check(scene.journey.current_card().body.contains("17 / 17 preview stamps"), "End card shows 17 / 17 preview stamps")
 
-	# 8. Close end card -> free roam -> player can still move freely.
+	# 9. Close end card -> free roam -> player can still move freely.
 	_press(scene, "skip")
 	check(not scene.journey.end_card_open and scene.journey.free_roam, "Closed end card into free roam")
 	var roam_start: Vector3 = scene.walker.body
@@ -323,7 +342,7 @@ func run() -> void:
 		scene.walker.step(DT, Vector2(0, 1), PI * 0.5, 1.4)
 	check(scene.walker.body.distance_to(roam_start) > 0.5, "Player moves freely in free roam")
 
-	# 9. Save & reload under story's own save prefix; verify no duplicate charge after reload and Bixby save untouched.
+	# 10. Save & reload under story's own save prefix; verify no duplicate charge after reload and Bixby save untouched.
 	check(scene.keep.write("auto", scene.snapshot()), "Story save written")
 	scene.free()
 	scene = _open_story(save_prefix)
@@ -332,6 +351,70 @@ func run() -> void:
 	check(scene.journey.cash_cents == cash_before - 2013, "Reloaded story preserves wallet balance")
 	var dup_after_reload: Dictionary = scene.journey.pay_order("sm/bubueys")
 	check(not dup_after_reload.ok and dup_after_reload.get("already_paid", false), "Reloaded story still blocks duplicate breakfast charge")
+	scene.free()
+
+	# 10. Regression tests for Bugs (a), (b), (d): failed road load preserves old scene & allows retry,
+	#     reload on Highway 1 restores road & stretch cleanly, and ears.settle() leaves nothing behind on the road.
+	var road_save_prefix := save_dir.path_join("story-road")
+	scene = _open_story(road_save_prefix)
+	await process_frame
+	while scene.journey.card_open(): _press(scene, "skip")
+	# Advance to the stop right before Big Sur (gorda -> next cut enters big_sur).
+	scene.journey.preview_stamps["berkeley"] = true
+	for cp_id in ["incline", "pch", "cross-creek", "santa-barbara", "pismo", "piedras-blancas", "ragged-point", "gorda"]:
+		scene.journey.preview_stamps[cp_id] = true
+	check(scene.journey.active_pin().id == "julia-pfeiffer" and scene.journey.active_pin().scene == "big_sur", "Next cut targets big_sur")
+	# Bug (b): simulate offline/missing stretch on cut into big_sur -> old scene stays intact & playable, plain notice shown.
+	var saved_stretches: String = str(scene.journey.data.scenes.big_sur.stretches)
+	scene.journey.data.scenes.big_sur.stretches = "res://data/does_not_exist"
+	scene.road_load_timeout_ms = 200
+	var sm_shells_before: int = scene.shells.size()
+	var sm_town_before = scene.town
+	_press(scene, "advance")
+	await _curtain(scene)
+	check(scene.journey.active_scene == "sm" and scene.road == null, "Failed Big Sur load kept active_scene on sm")
+	check(scene.shells.size() == sm_shells_before and scene.town == sm_town_before and scene.shells["sm/dewey"].drawn(), "Failed Big Sur load preserved old scene shells and town")
+	check(not scene.journey.preview_stamps.get("julia-pfeiffer", false), "Failed Big Sur load did not advance checkpoint")
+	check(scene.hud._notice.contains("Could not load Highway 1"), "Failed Big Sur load showed plain notice: " + scene.hud._notice)
+	# Restore valid stretches and retry pressing N -> succeeds into Big Sur!
+	scene.journey.data.scenes.big_sur.stretches = saved_stretches
+	scene.road_load_timeout_ms = 60000
+	_press(scene, "advance")
+	await _curtain(scene)
+	check(scene.journey.active_scene == "big_sur" and scene.road != null and scene.road.here != null and scene.road.here.id == "point_sur", "Retry into Big Sur succeeded on point_sur")
+	# Bug (d): ears.settle() leaves zero stale SM places/rooms on Highway 1.
+	check(scene.ears.places.is_empty() and scene.ears._rooms.is_empty(), "ears.settle() left stale places or rooms on Highway 1")
+	# Bug (a): save while on Highway 1 and reload -> restores big_sur + stretch + position cleanly.
+	var road_pos: Vector3 = scene.walker.body
+	check(scene.keep.write("auto", scene.snapshot()), "Highway 1 save written")
+	scene.free()
+	scene = _open_story(road_save_prefix)
+	await process_frame
+	while scene._restoring_road: await process_frame
+	check(scene.journey.active_scene == "big_sur" and scene.road != null and scene.road.here != null and scene.road.here.id == "point_sur", "Reload on Highway 1 restored big_sur and point_sur")
+	check(scene.walker.body.distance_to(road_pos) < 2.0, "Reload on Highway 1 preserved position")
+	var trip: Dictionary = scene.snapshot()
+	scene.free()
+
+	# Run the page's deferred restore on a fresh opening scene, with the road initially unavailable.
+	scene = _open_story(save_dir.path_join("offline"))
+	scene.keep.write("auto", trip)
+	scene.kept = trip
+	scene.journey.restore(trip.journey)
+	scene._restoring_road = true
+	_press(scene, "photo")
+	check(scene.journey.photos == trip.journey.photos, "Input behind the restore curtain cannot change the trip")
+	scene.journey.data.scenes.big_sur.stretches = "res://data/does_not_exist"
+	await scene._restore_road_async(trip, "big_sur", trip.stretch, trip.at)
+	scene._save_now()
+	check(not scene._can_save() and scene.keep.read("auto", {}).get("stretch") == trip.stretch, "An offline reload cannot overwrite the saved stretch with the opening town")
+	scene.journey.data.scenes.big_sur.stretches = saved_stretches
+	_press(scene, "advance")
+	_press(scene, "advance")
+	await _curtain(scene)
+	while scene._restoring_road: await process_frame
+	check(scene._can_save() and scene.road != null and scene.road.here.id == trip.stretch and scene.walker.body.distance_to(trip.at) < 2.0, "Retry reopens the saved stretch and position")
+	check(scene.journey.preview_stamps == trip.journey.preview_stamps and scene.journey.cash_cents == trip.journey.cash_cents, "Retry does not advance a cut or change the wallet")
 	scene.free()
 
 	# Clean up test save folder.

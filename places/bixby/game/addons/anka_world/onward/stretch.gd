@@ -65,6 +65,7 @@ class Reader:
 	var row := {}
 	var look := {}
 	var remote_town := ""
+	var consume_staged := false
 	var done := false
 	var result := {}
 	var _step := 0
@@ -72,12 +73,13 @@ class Reader:
 	var _bridge_names: PackedStringArray = PackedStringArray()
 	var _bridge_idx := 0
 
-	static func begin(folder_: String, row_ := {}, look_ := {}, remote_town_ := "") -> Reader:
+	static func begin(folder_: String, row_ := {}, look_ := {}, remote_town_ := "", consume_staged_ := false) -> Reader:
 		var r := Reader.new()
 		r.from = folder_
 		r.row = row_
 		r.look = look_
 		r.remote_town = remote_town_
+		r.consume_staged = consume_staged_
 		return r
 
 	func cancel() -> void:
@@ -86,6 +88,38 @@ class Reader:
 		_out.clear()
 		result.clear()
 		done = true
+
+	static func _drop_file(path: String) -> void:
+		if path.is_empty() or not FileAccess.file_exists(path): return
+		var f := FileAccess.open(path, FileAccess.WRITE)
+		if f: f.close()
+		DirAccess.remove_absolute(path)
+
+	static func _drop_dir(path: String) -> void:
+		if path.is_empty() or not DirAccess.dir_exists_absolute(path): return
+		for sub in DirAccess.get_directories_at(path): _drop_dir(path.path_join(sub))
+		for file in DirAccess.get_files_at(path): _drop_file(path.path_join(file))
+		DirAccess.remove_absolute(path)
+
+	static func _bed_picture(heights: Land.Heights) -> ImageTexture:
+		var cols := heights.columns
+		var rows := heights.rows
+		var band := 256
+		if cols * rows <= cols * band:
+			var small := Image.create_from_data(cols, rows, false, Image.FORMAT_RF, heights.y.to_byte_array())
+			small.convert(Image.FORMAT_RH)
+			return ImageTexture.create_from_image(small)
+		var half := PackedByteArray()
+		var r := 0
+		while r < rows:
+			var take := mini(band, rows - r)
+			var chunk := Image.create_from_data(cols, take, false, Image.FORMAT_RF, heights.y.slice(r * cols, (r + take) * cols).to_byte_array())
+			chunk.convert(Image.FORMAT_RH)
+			half.append_array(chunk.get_data())
+			r += take
+		var image := Image.create_from_data(cols, rows, false, Image.FORMAT_RH, half)
+		half.clear()
+		return ImageTexture.create_from_image(image)
 
 	func step() -> bool:
 		if done: return true
@@ -98,34 +132,52 @@ class Reader:
 				if town_.is_empty() or not town_.has("land"):
 					done = true
 					return true
+				if consume_staged:
+					for f in ["town/town.json", "town/land.bin", "town/levels.bin", "town/buildings.json"]:
+						_drop_file(from.path_join(f))
 				_out = {"folder": from, "row": row, "town": town_, "net": Network.new(), "bridges": []}
 				if not remote_town.is_empty(): _out.remote_town = remote_town
 			1:
 				if not _out.net.open(from.path_join("town")):
 					_fail()
 					return true
+				if consume_staged: _drop_file(from.path_join("town/network.json"))
 			2:
 				_out.photo = Surface.picture(from.path_join("ground.webp"))
+				if consume_staged:
+					_drop_file(from.path_join("ground.webp"))
+					_drop_file(from.path_join("ground.atex"))
 				if _out.photo == null:
 					_fail()
 					return true
 			3:
-				var h: Land.Heights = _out.town.land.heights
-				var image := Image.create_from_data(h.columns, h.rows, false, Image.FORMAT_RF, h.y.to_byte_array())
-				image.convert(Image.FORMAT_RH)
-				_out.bed = ImageTexture.create_from_image(image)
+				_out.bed = _bed_picture(_out.town.land.heights)
 			4:
 				for what in ["shore", "falls", "parked", "people"]:
-					if FileAccess.file_exists(from.path_join(what + ".json")):
-						_out[what] = JSON.parse_string(FileAccess.get_file_as_string(from.path_join(what + ".json")))
+					var p := from.path_join(what + ".json")
+					if FileAccess.file_exists(p):
+						_out[what] = JSON.parse_string(FileAccess.get_file_as_string(p))
+						if consume_staged: _drop_file(p)
 				if look.get("sea", {}): _out.swell = Sea.bent(from)
+				if consume_staged:
+					_drop_file(from.path_join("swell.json"))
+					_drop_file(from.path_join("swell.bin"))
 			5:
-				if FileAccess.file_exists(from.path_join("growth.json")):
+				var gpath := from.path_join("growth.json")
+				if FileAccess.file_exists(gpath):
 					var grown := Growth.new()
-					if grown.open(from.path_join("growth.json"), _out.town.land.heights): _out.growth = grown
+					var ok := grown.open_floor(gpath) if (not look.is_empty() and not look.has("plants")) else grown.open(gpath, _out.town.land.heights)
+					if ok: _out.growth = grown
+					if consume_staged:
+						_drop_file(gpath)
+						_drop_file(from.path_join("growth.bin"))
 			6:
 				if _out.has("growth") and _out.growth.below:
-					_out.below = Surface.picture(from.path_join(_out.growth.below))
+					var bpath := from.path_join(_out.growth.below)
+					_out.below = Surface.picture(bpath)
+					if consume_staged:
+						_drop_file(bpath)
+						_drop_file(bpath.get_basename() + ".atex")
 			7:
 				if FileAccess.file_exists(from.path_join("houses/index.json")):
 					_out.houses = JSON.parse_string(FileAccess.get_file_as_string(from.path_join("houses/styles.json")))
@@ -134,10 +186,13 @@ class Reader:
 			_:
 				if _bridge_idx < _bridge_names.size():
 					var shelf := from.path_join("bridges")
+					var bdir := shelf.path_join(_bridge_names[_bridge_idx])
 					var bridge := Bridge.new()
 					bridge.materials = look.get("bridges", {})
 					_out.bridges.append(bridge)
-					if not bridge.open(shelf.path_join(_bridge_names[_bridge_idx]), _out.town.footing):
+					var ok := bridge.open(bdir, _out.town.footing)
+					if consume_staged: _drop_dir(bdir)
+					if not ok:
 						_fail()
 						return true
 					_bridge_idx += 1
@@ -160,6 +215,16 @@ class Reader:
 		done = true
 
 
+## Truncate and unlink staged files already consumed by Stretch.read(), keeping only houses/ for Stretch.take() / end_at().
+static func drop_staged_core(from: String) -> void:
+	if from.is_empty() or not DirAccess.dir_exists_absolute(from): return
+	for f in ["town/town.json", "town/land.bin", "town/levels.bin", "town/buildings.json", "town/network.json",
+			"ground.webp", "ground.atex", "floor.webp", "floor.atex", "growth.json", "growth.bin",
+			"swell.json", "swell.bin", "shore.json", "falls.json", "parked.json", "people.json"]:
+		Reader._drop_file(from.path_join(f))
+	Reader._drop_dir(from.path_join("bridges"))
+
+
 ## All of it that needs no scene, or {} if there is no such stretch. `row` is its line in the list of tools/landscape/onward.py, and `look` as for take().
 static func read(from: String, row := {}, look := {}) -> Dictionary:
 	var town_ := Town.read(from.path_join("town"))
@@ -170,7 +235,9 @@ static func read(from: String, row := {}, look := {}) -> Dictionary:
 		if FileAccess.file_exists(from.path_join(what + ".json")): out[what] = JSON.parse_string(FileAccess.get_file_as_string(from.path_join(what + ".json")))
 	if FileAccess.file_exists(from.path_join("growth.json")):
 		var grown := Growth.new()
-		if grown.open(from.path_join("growth.json"), town_.land.heights): out.growth = grown
+		var gpath := from.path_join("growth.json")
+		var ok := grown.open_floor(gpath) if (not look.is_empty() and not look.has("plants")) else grown.open(gpath, town_.land.heights)
+		if ok: out.growth = grown
 		if out.has("growth") and grown.below: out.below = Surface.picture(from.path_join(grown.below))
 	if look.get("sea", {}): out.swell = Sea.bent(from)
 	if FileAccess.file_exists(from.path_join("houses/index.json")): out.houses = JSON.parse_string(FileAccess.get_file_as_string(from.path_join("houses/styles.json")))
@@ -189,10 +256,9 @@ static func read(from: String, row := {}, look := {}) -> Dictionary:
 
 
 ## The heights as a picture for the sea, half as fine as the ground: a seabed has no more to tell.
+## Converts in row bands so a large stretch never allocates a full 32-bit float byte copy beside the grid.
 static func picture(heights: Land.Heights) -> ImageTexture:
-	var image := Image.create_from_data(heights.columns, heights.rows, false, Image.FORMAT_RF, heights.y.to_byte_array())
-	image.convert(Image.FORMAT_RH)
-	return ImageTexture.create_from_image(image)
+	return Reader._bed_picture(heights)
 
 
 ## `look`, what all stretches have in common:

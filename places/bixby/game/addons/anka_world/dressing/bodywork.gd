@@ -27,13 +27,16 @@ static func read(path: String) -> Node3D:
 	var bytes := FileAccess.get_file_as_bytes(path)
 	var error := doc.append_from_buffer(bytes, "", state)
 	assert(error == OK, path)
-	var kept := Lighter.read(path, bytes)
-	bytes = PackedByteArray()
-	var meshes := state.get_meshes()
-	for i in meshes.size():
-		if kept.size() == meshes.size() and Lighter.give(meshes[i].mesh, kept[i]): continue
-		Lighter.make(meshes[i].mesh)
-	kept.clear()
+	if RenderingServer.get_current_rendering_method() != "gl_compatibility":
+		var kept := Lighter.read(path, bytes)
+		bytes = PackedByteArray()
+		var meshes := state.get_meshes()
+		for i in meshes.size():
+			if kept.size() == meshes.size() and Lighter.give(meshes[i].mesh, kept[i]): continue
+			Lighter.make(meshes[i].mesh)
+		kept.clear()
+	else:
+		bytes = PackedByteArray()
 	return doc.generate_scene(state)
 
 
