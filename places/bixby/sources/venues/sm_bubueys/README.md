@@ -9,6 +9,7 @@ real block round it. Everything here is rebuilt from `plan.json` and the map by 
 | The block as town data, 22 streets and 25 buildings, 272 KB | `game/data/story/sm_berkeley/`, from `map/` |
 | The café's rooms and the furniture of court and yard | `game/data/story/sm_bubueys/room.*`, `yard.*` |
 | Where things are for the story, the views, the menu on the board, the drawings on the hall | `game/data/story/sm_bubueys/place.json`, `menu.json`, `mural.png` |
+| Palm, small tree, bush and climber, 1.5 MB | `game/assets/story/sm_bubueys/plants/`, from `plants.json` |
 | Six scanned surfaces, made small | `game/assets/story/sm_bubueys/scans/`, pins in `scans/polyhaven.json` |
 | The scene the story mounts, and the script that draws the place | `game/story/places/sm_bubueys.tscn`, `sm_bubueys.gd` |
 | A viewer that photographs it | `game/story/places/look.tscn` |
@@ -40,7 +41,8 @@ Open the town `res://data/story/sm_berkeley` and mount `res://story/places/sm_bu
 | `table_1` to `table_5` | tops of the court's tables, to put a plate on |
 
 The string lights and the lamps come on when the sun is low. `lit(true)`, `lit(false)` and `lit_by_sun()` hold or free
-them. **The sun must throw shadows** (`rig.sun.shadow_enabled = true`): the shade of the hall is what the court looks like
+them. `daylight(rig.sky_light() + rig.sun_light() * 0.3)` gives the leaves the day's light exactly, otherwise the place reads it
+off the sun. Six people of `res://assets/people/lookout` stand about, if that folder is there. **The sun must throw shadows** (`rig.sun.shadow_enabled = true`): the shade of the hall is what the court looks like
 in the morning.
 
 ## What is measured, what is inferred, what is invented
@@ -78,6 +80,10 @@ the numbers of the photographs are those of the list in the scratch folder, whic
 - The hall's other three sides, the far end of the court, the rest of the shed, the bins, where exactly each pot and
   chair stands, the bays' paint, the hedge across the street.
 - The side room's furniture, and all that the photographs do not show.
+- Who is there: six of the game's ten standing people (Microsoft Rocketbox, MIT), where `make.py` puts them. Nobody of a
+  photograph. Nobody sits: the game has no seated guests yet.
+- Which plant stands in which pot. The kinds are near ones: a fan palm (9 m in the survey), a small grey-leaved tree, a
+  bush and a climber, grown from scanned leaves of other plants.
 
 ## Rebuilding
 
@@ -91,6 +97,7 @@ python3 sources/venues/sm_bubueys/crop.py ...                    # only after fe
 # The place. ATUM is a checkout of Atum World with tools/interior/cafe.py: branch feat/court, 1e62e9f0, until it is pinned here.
 python3 atum/tools/polyhaven.py restore sources/venues/sm_bubueys/scans
 ATUM=~/Wanderlust-native/work/fable-engine python3 sources/venues/sm_bubueys/make.py rooms scans mural place
+LEAVES=~/Wanderlust-native/work/trees/leaves python3 sources/venues/sm_bubueys/make.py plants      # 20 s a kind
 
 # Pictures of every view at 8, 12 and 18.6 o'clock, with draw calls and memory in numbers.json.
 $GODOT --path game res://story/places/look.tscn -- --capture "$PWD/build/sm_bubueys/views"
@@ -110,4 +117,6 @@ asphalt.
 | Aerial photograph to tell street from yard | USGS, The National Map imagery | basemap.nationalmap.gov | looked at on 27 December 2026 | public domain | reference only |
 | What the place looks like | The café's own pages and gallery | blueyskitchen.com | looked at on 27 December 2026 | not part of the game | reference only |
 | Surfaces: Asphalt 04, Concrete Floor Worn 001, Corrugated Iron 03, Painted Plaster Wall, Weathered Brown Planks, White Planks Clean | Poly Haven, makers in `scans/polyhaven.json` | polyhaven.com | 2026 | CC0 1.0 | stand-in for the real surfaces, in tones of our own |
+| Leaves and bark of the plants: Foliage001, LeafSet013, LeafSet022, LeafSet024; Palm Tree Bark | ambientCG; Poly Haven | ambientcg.com, polyhaven.com | 2026 | CC0 1.0 | stand-in: leaves of other plants in the tones of these |
+| The people | Microsoft Rocketbox | `game/assets/people/lookout/CREDITS.md` | 2020 | MIT, its notice comes with the game | other people than those who sit there |
 | Furniture | Atum World, `tools/interior` | branch feat/court | 2026 | the engine's | drawn from measures |

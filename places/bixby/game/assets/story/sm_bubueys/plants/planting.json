@@ -1,0 +1,139 @@
+{
+ "version": 1,
+ "far": {
+  "cell": 256,
+  "across": 2,
+  "down": 4
+ },
+ "plants": {
+  "palm": {
+   "variants": [
+    {
+     "mesh": "palm_0.glb.bin",
+     "far": 0,
+     "side": 11.138,
+     "height": 10.71,
+     "reach": 1.8,
+     "triangles": [
+      4292,
+      818
+     ]
+    }
+   ],
+   "leaf": "palm.leaf.bin",
+   "bark": "palm",
+   "bark_tone": [
+    0.44,
+    0.39,
+    0.33
+   ],
+   "form": "palm",
+   "bark_scan": [
+    "palm.bark.bin",
+    1.0
+   ]
+  },
+  "olive": {
+   "variants": [
+    {
+     "mesh": "olive_0.glb.bin",
+     "far": 1,
+     "side": 2.392,
+     "height": 2.3,
+     "reach": 0.85,
+     "triangles": [
+      3176,
+      292
+     ]
+    },
+    {
+     "mesh": "olive_1.glb.bin",
+     "far": 2,
+     "side": 2.392,
+     "height": 2.3,
+     "reach": 0.85,
+     "triangles": [
+      3172,
+      290
+     ]
+    }
+   ],
+   "leaf": "olive.leaf.bin",
+   "bark": "oak",
+   "bark_tone": [
+    0.5,
+    0.46,
+    0.4
+   ],
+   "form": "tree"
+  },
+  "shrub": {
+   "variants": [
+    {
+     "mesh": "shrub_0.glb.bin",
+     "far": 3,
+     "side": 1.04,
+     "height": 0.85,
+     "reach": 0.5,
+     "triangles": [
+      440,
+      44
+     ]
+    },
+    {
+     "mesh": "shrub_1.glb.bin",
+     "far": 4,
+     "side": 1.04,
+     "height": 0.85,
+     "reach": 0.5,
+     "triangles": [
+      440,
+      44
+     ]
+    }
+   ],
+   "leaf": "shrub.leaf.bin",
+   "bark": "bark",
+   "bark_tone": [
+    0.38,
+    0.32,
+    0.27
+   ],
+   "form": "bush"
+  },
+  "vine": {
+   "variants": [
+    {
+     "mesh": "vine_0.glb.bin",
+     "far": 5,
+     "side": 2.496,
+     "height": 2.4,
+     "reach": 0.8,
+     "triangles": [
+      1040,
+      104
+     ]
+    },
+    {
+     "mesh": "vine_1.glb.bin",
+     "far": 6,
+     "side": 2.496,
+     "height": 2.4,
+     "reach": 0.8,
+     "triangles": [
+      1040,
+      104
+     ]
+    }
+   ],
+   "leaf": "vine.leaf.bin",
+   "bark": "bark",
+   "bark_tone": [
+    0.36,
+    0.3,
+    0.25
+   ],
+   "form": "bush"
+  }
+ }
+}

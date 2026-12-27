@@ -2,6 +2,7 @@
 
   rooms    the café's two rooms and all furniture, by Atum World's tools/interior, into game/data/story/sm_bubueys/room.* and yard.*
   scans    the six scanned surfaces, made smaller, into game/assets/story/sm_bubueys/scans
+  plants   palm, small tree, bush and climber, grown from plants.json. LEAVES names the folder of scanned leaves
   mural    the line drawings on the hall's wall, our own, into mural.png
   place    place.json for story/places/sm_bubueys.gd, and story/places/sm_bubueys.tscn with Solids and Anchors in the town's frame
 
@@ -122,6 +123,44 @@ def room():
     }
 
 
+# Who is there: which of the ten of assets/people/lookout, where in court metres, which way they look (0 is court -z, a quarter turn
+# to the left each 90), and what they do. V: nobody was copied from a photograph.
+PEOPLE = [
+    dict(who="f08", at=[6.55, 11.2], turn=90, habits={"stand": 3, "look": 2, "talk": 2}, about="Sunny, behind the counter"),
+    dict(who="m09", at=[4.55, 8.85], turn=-90, habits={"stand": 3, "look": 2}, about="waits for a coffee"),
+    dict(who="m04", at=[-3.3, 9.3], turn=180, habits={"talk": 3, "listen": 3, "stand": 1}, about="two who talk under the canopy"),
+    dict(who="f12", at=[-3.3, 10.35], turn=0, habits={"talk": 3, "listen": 3, "stand": 1}),
+    dict(who="m16", at=[8.3, 1.2], turn=200, habits={"stand": 2, "look": 2, "picture": 1}, about="with a telephone, by the shed's wall"),
+    dict(who="f17", at=[17.6, 1.5], turn=75, habits={"stand": 2, "look": 2, "picture": 2}),
+]
+
+# Pots: style, x, z, radius, height, glaze, and what grows in it with its size.
+POTS = [
+    ("tall", -1.0, 9.0, 0.23, 0.62, "accent.pot", ("olive", 1.0)), ("tall", -1.0, 11.0, 0.23, 0.62, "accent.pot", ("olive", 0.85)), ("tall", -1.05, 8.45, 0.19, 0.5, "accent.pot", ("shrub", 0.8)),
+    ("bowl", 0.75, 1.95, 0.3, 0.52, "accent.teal", ("olive", 0.9)), ("urn", 0.8, -0.7, 0.24, 0.5, "accent.clay", ("shrub", 1.0)), ("bowl", 8.5, 2.0, 0.26, 0.45, "accent.clay", ("shrub", 1.1)),
+    ("tall", 11.75, 2.0, 0.22, 0.6, "accent.concrete", ("olive", 0.8)), ("drum", 12.3, 2.05, 0.18, 0.38, "accent.concrete", ("shrub", 0.7)), ("urn", 14.3, 2.0, 0.2, 0.42, "accent.clay", ("shrub", 0.9)),
+    ("bowl", 21.6, 1.9, 0.28, 0.5, "accent.teal", ("olive", 1.0)), ("bowl", -6.3, 9.5, 0.3, 0.55, "accent.sky", ("shrub", 1.3)), ("tall", -6.3, 10.8, 0.2, 0.5, "accent.concrete", ("shrub", 0.8)),
+    ("drum", -1.0, 3.0, 0.3, 0.5, "accent.concrete", ("olive", 1.1)), ("urn", -1.0, 4.4, 0.22, 0.48, "accent.clay", ("shrub", 0.9)), ("bowl", -1.05, 6.2, 0.25, 0.4, "accent.teal", ("shrub", 1.0)),
+]
+
+
+def planted():
+    """Every plant: kind, where its foot is in court metres, a quarter turn or so, its size."""
+    rows = [["palm", [Y["palm"][0], 0.0, Y["palm"][1]], 0.4, 1.0]]
+    for i, (_, x, z, r, h, _, (kind, size)) in enumerate(POTS):
+        rows.append([kind, [x, h - 0.05, z], i * 1.9, size])
+    # The boxes: at the end of the seating, against the hall, in the yard.
+    end = plan["court"]["seating"]
+    rows += [["shrub", [end, 0.62, -0.45 + i * 0.75], i * 2.3, 1.2 + 0.15 * (i % 2)] for i in range(4)] + [["olive", [end, 0.62, 0.65], 1.0, 0.9]]
+    rows += [["shrub", [9.35 + i * 0.55, 0.55, -0.82], i * 1.7, 1.0] for i in range(3)]
+    rows += [["shrub", [-1.0, 0.48, 14.5 + i * 0.6], i * 2.9, 0.9] for i in range(2)]
+    # What climbs: up the hall behind its box and further in, up the shed between the windows and at its far corner.
+    wall, near = plan["hall"]["wall"], S["near"]
+    rows += [["vine", [9.5, 0.5, wall + 0.1], 0.3, 1.1], ["vine", [10.4, 0.5, wall + 0.1], 2.0, 0.9], ["vine", [23.6, 0.0, wall + 0.15], 1.1, 1.25], ["vine", [24.8, 0.0, wall + 0.15], 4.0, 1.0]]
+    rows += [["vine", [3.6, 0.0, near - 0.1], 0.9, 0.95], ["vine", [20.6, 0.0, near - 0.1], 3.3, 1.1], ["vine", [21.7, 0.0, near - 0.1], 5.0, 0.9]]
+    return rows
+
+
 def yard():
     """Everything that stands outside, in one wide room whose walls nobody sees: the game hides `accent.void` and takes no wall of it."""
     f = []
@@ -134,14 +173,7 @@ def yard():
     for i, (x, zz, yaw) in enumerate(chairs):
         f.append(dict(id=f"chair_{i + 1}", type="director_chair", room="yard", pos=[x, zz], yaw_deg=round(yaw / 90) % 4 * 90, finishes={"cloth": "textile.seat" if i % 3 else "textile.sand"}))
     f.append(dict(id="bistro", type="coffee_table", style="slab", room="yard", pos=[-1.45, 13.4]))
-    pots = [
-        ("tall", -1.0, 9.0, 0.23, 0.62, "accent.pot"), ("tall", -1.0, 11.0, 0.23, 0.62, "accent.pot"), ("tall", -1.05, 8.45, 0.19, 0.5, "accent.pot"),
-        ("bowl", 0.75, 1.95, 0.3, 0.52, "accent.teal"), ("urn", 0.8, -0.7, 0.24, 0.5, "accent.clay"), ("bowl", 8.5, 2.0, 0.26, 0.45, "accent.clay"),
-        ("tall", 11.75, 2.0, 0.22, 0.6, "accent.concrete"), ("drum", 12.3, 2.05, 0.18, 0.38, "accent.concrete"), ("urn", 14.3, 2.0, 0.2, 0.42, "accent.clay"),
-        ("bowl", 21.6, 1.9, 0.28, 0.5, "accent.teal"), ("bowl", -6.3, 9.5, 0.3, 0.55, "accent.sky"), ("tall", -6.3, 10.8, 0.2, 0.5, "accent.concrete"),
-        ("drum", -1.0, 3.0, 0.3, 0.5, "accent.concrete"), ("urn", -1.0, 4.4, 0.22, 0.48, "accent.clay"), ("bowl", -1.05, 6.2, 0.25, 0.4, "accent.teal"),
-    ]
-    for i, (style, x, zz, r, h, role) in enumerate(pots):
+    for i, (style, x, zz, r, h, role, _) in enumerate(POTS):
         f.append(dict(id=f"pot_{i + 1}", type="glazed_pot", style=style, room="yard", pos=[x, zz], params=dict(radius=r, height=h), finishes={"pot": role}))
     f.append(dict(id="planter_end", type="planter_box", room="yard", pos=[plan["court"]["seating"], 0.65], yaw_deg=90, params=dict(width=3.0, depth=0.55, height=0.7)))
     f.append(dict(id="planter_wall", type="planter_box", room="yard", pos=[9.9, -0.82], params=dict(width=1.7, depth=0.42, height=0.62)))
@@ -183,12 +215,12 @@ def rooms():
 def mural():
     """White line drawings, our own: a row of palms, a long wave, a boat. 64 px a metre, 22 by 4 m."""
     from PIL import Image, ImageDraw
-    k, w, h = 64, 22.0, 4.0
+    k, w, h = 192, 22.0, 4.0          # drawn at 192 px a metre, kept at 96
     img = Image.new("RGBA", (int(w * k), int(h * k)), (255, 255, 255, 0))
     d = ImageDraw.Draw(img)
 
-    def line(points, width=0.045):
-        d.line([(x * k, (h - y) * k) for x, y in points], fill=(250, 250, 246, 235), width=max(2, int(width * k)), joint="curve")
+    def line(points, width=0.055):
+        d.line([(x * k, (h - y) * k) for x, y in points], fill=(250, 250, 246, 245), width=max(2, int(width * k)), joint="curve")
 
     def palm(x, top, lean=0.0):
         line([(x - 0.09, 0.15), (x - 0.06 + lean * 0.5, top * 0.5), (x - 0.03 + lean, top)])
@@ -225,6 +257,7 @@ def mural():
     line([(bx - 0.1, 3.3), (bx - 0.95, 1.6), (bx - 0.1, 1.6)])
     line([(16.0, 0.6), (16.5, 0.72), (17.0, 0.6), (17.5, 0.72), (18.0, 0.6), (18.5, 0.72), (19.0, 0.6), (19.5, 0.72), (20.0, 0.6), (20.5, 0.72), (21.0, 0.6)], 0.035)
     DATA.mkdir(parents=True, exist_ok=True)
+    img = img.resize((img.width // 2, img.height // 2), Image.LANCZOS)
     img.save(DATA / "mural.png")
     print("mural", img.size)
 
@@ -248,6 +281,24 @@ def scans():
         rows[name] = dict(title=row["title"], by=row["by"], license=row["license"], page=row["page"], metres=row["metres"], files=sorted(row["files"]))
     (out / "polyhaven.json").write_text(json.dumps(rows, indent=1) + "\n")
     print("scans", sum(p.stat().st_size for p in out.rglob("*.jpg")) >> 10, "KB")
+
+
+# ---------- what grows ----------
+
+def plants():
+    """Palm, small tree, bush and climber by Atum World's tools/planting, 20 s a kind. LEAVES names a folder with ambientCG's
+    Foliage001, LeafSet013, LeafSet022 and LeafSet024 and Poly Haven's palm_tree_bark (all CC0; plants.json says which is whose)."""
+    import subprocess
+    from PIL import Image
+    out = PLACE / "game/assets/story/sm_bubueys/plants"
+    out.mkdir(parents=True, exist_ok=True)
+    atum = os.path.expanduser(os.environ.get("ATUM", str(PLACE / "atum")))
+    subprocess.run([sys.executable, "-m", "tools.planting.grow", str(HERE / "plants.json"), os.path.expanduser(os.environ["LEAVES"]), str(out)], cwd=atum, check=True)
+    # Nobody sees these plants from a street away: the pictures for that are kept at a quarter of their points.
+    for name in ("far.bin", "far_n.bin"):
+        img = Image.open(out / name)
+        img.resize((img.width // 2, img.height // 2), Image.LANCZOS).save(out / name, "WEBP", quality=88, exact=True)
+    print("plants", sum(p.stat().st_size for p in out.iterdir()) >> 10, "KB")
 
 
 # ---------- what the story's code reads ----------
@@ -288,7 +339,7 @@ def place():
     views = [
         dict(id="berkeley", about="From Berkeley Street, the front and the yard", at=[-17.5, 1.6, 12.5], look=[-0.6, 2.0, 9.5]),
         dict(id="bay", about="From the parking bay", at=[-9.4, 1.6, 4.4], look=[-0.6, 1.9, 9.0]),
-        dict(id="mouth", about="The mouth of the court", at=[-3.6, 1.6, 0.9], look=[12.0, 1.5, 0.5]),
+        dict(id="mouth", about="The mouth of the court", at=[-5.2, 1.6, 0.2], look=[12.0, 1.7, 0.9]),
         dict(id="seat", about="From a seat on the court", at=[3.1, 1.14, 0.47], look=[12.0, 1.6, -0.6]),
         dict(id="counter", about="At the counter", at=[2.2, 1.6, 10.6], look=[7.4, 1.45, 11.4]),
         dict(id="ref12", about="As photograph 12 of the café's gallery: over a table to the shed's wall", at=[13.6, 1.25, -0.75], look=[9.0, 1.4, 2.4], fov=52),
@@ -299,7 +350,7 @@ def place():
     out = dict(
         about="Bubuey's for story/places/sm_bubueys.gd. Written by sources/venues/sm_bubueys/make.py from plan.json: change that.",
         yaw=YAW, origin=[OX, 0.0, OZ], plan=plan, anchors=anchors, bay_yaw=YAW + math.pi / 2,
-        views=[dict(v, at=v["at"], look=v["look"]) for v in views],
+        views=[dict(v, at=v["at"], look=v["look"]) for v in views], plants=planted(), people=PEOPLE,
     )
     (DATA / "place.json").write_text(json.dumps(out, indent=1))
 
@@ -345,4 +396,4 @@ def place():
 
 if __name__ == "__main__":
     for step in sys.argv[1:] or ["rooms", "mural", "place"]:
-        {"rooms": rooms, "mural": mural, "scans": scans, "place": place}[step]()
+        {"rooms": rooms, "mural": mural, "scans": scans, "plants": plants, "place": place}[step]()

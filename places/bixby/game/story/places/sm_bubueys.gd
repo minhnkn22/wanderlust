@@ -8,8 +8,13 @@ extends Node3D
 ## The string lights and the lamps inside come on by themselves when the sun is low. `lit(true)` or `lit(false)` holds them.
 const Furnished := preload("res://addons/anka_world/interior/furnished.gd")
 const Scanned := preload("res://addons/anka_world/environment/scanned.gd")
+const Grove := preload("res://addons/anka_world/planting/grove.gd")
+const Standing := preload("res://addons/anka_world/people/standing.gd")
 const DATA := "res://data/story/sm_bubueys"
 const SCANS := "res://assets/story/sm_bubueys/scans"
+const PLANTS := "res://assets/story/sm_bubueys/plants"
+## Ten people of Microsoft Rocketbox who stand about, as the rest of the game has them.
+const PEOPLE := "res://assets/people/lookout"
 const WARM := Color(1.0, 0.78, 0.5)
 
 var court := Node3D.new()
@@ -18,6 +23,8 @@ var plan := {}
 var scans: RefCounted
 var room: Node3D
 var yard: Node3D
+var grove: Node3D
+var people: Array[MeshInstance3D] = []
 ## What the builder below has gathered: material -> SurfaceTool.
 var _tools := {}
 var _order := []
@@ -25,7 +32,9 @@ var _bulbs := PackedVector3Array()
 var _glow: StandardMaterial3D
 var _lamps: Array[OmniLight3D] = []
 var _made := {}
+var _canvas: Array[StandardMaterial3D] = []
 var _held := -1
+var _day_held := false
 var _on := false
 var _since := 9.0
 
@@ -45,8 +54,9 @@ func _ready() -> void:
 	_front()
 	_court_things()
 	_shades()
-	_palm()
 	_commit("Built")
+	_plants()
+	_people()
 	_string_lights()
 	_words()
 	_lamps_inside()
@@ -55,11 +65,21 @@ func _ready() -> void:
 
 
 func _process(dt: float) -> void:
+	var camera := get_viewport().get_camera_3d()
+	if grove and camera: grove.update(camera.global_position - global_position)
+	for one in people: one.step(dt)
 	_since += dt
-	if _since < 0.5 or _held >= 0: return
+	if _since < 0.5: return
 	_since = 0.0
 	var sun := _sun()
 	if sun == null: return
+	var up := smoothstep(-0.05, 0.3, sun.global_basis.z.y) * (1.0 if sun.visible else 0.0)
+	for m in _canvas: m.emission_energy_multiplier = 0.3 * up
+	if grove and not _day_held:
+		var high := maxf(sun.global_basis.z.y, 0.0)
+		var beam := Vector3(sun.light_color.r, sun.light_color.g, sun.light_color.b) * sun.light_energy * high * (1.0 if sun.visible else 0.0)
+		grove.light(Vector3(0.22, 0.27, 0.36) * smoothstep(-0.1, 0.25, sun.global_basis.z.y) + beam * 0.3)
+	if _held >= 0: return
 	# The way the light travels is -Z of the sun: it is low when that hardly points down.
 	var low := sun.global_basis.z.y < 0.12 or not sun.visible or sun.light_energy < 0.05
 	if low != _on: _light(low)
@@ -302,8 +322,10 @@ func _sheet(m: Material, a: Vector3, b: Vector3, c: Vector3, d: Vector3, sag: fl
 ## Galvanised sheet: the scan calls it bare metal, which in shade shows nothing but the sky. Zinc that has stood for years is dull.
 func _iron(tint: Color) -> Material:
 	var m: StandardMaterial3D = scans.surface("corrugated_iron_03", tint, true)
-	m.metallic = 0.25
-	m.metallic_specular = 0.5
+	m.metallic = 0.0
+	m.metallic_texture = null
+	m.metallic_specular = 0.6
+	m.albedo_color = tint * 1.18
 	return m
 
 
@@ -327,7 +349,12 @@ func _cloth(colour: Color) -> StandardMaterial3D:
 		m.cull_mode = BaseMaterial3D.CULL_DISABLED
 		# The sun comes through canvas.
 		m.backlight_enabled = true
-		m.backlight = Color(0.55, 0.5, 0.4)
+		m.backlight = Color(0.9, 0.86, 0.74)
+		# Canvas glows with the day that falls on its other side: Compatibility has no light through a sheet.
+		m.emission_enabled = true
+		m.emission = colour
+		m.emission_energy_multiplier = 0.0
+		_canvas.append(m)
 		_made[key] = m
 	return _made[key]
 
@@ -335,7 +362,7 @@ func _cloth(colour: Color) -> StandardMaterial3D:
 # ---------- the ground ----------
 
 func _ground() -> void:
-	var concrete: Material = scans.surface("concrete_floor_worn_001", Color(1.5, 1.47, 1.4), true)
+	var concrete: Material = scans.surface("concrete_floor_worn_001", Color(2.25, 2.18, 2.02), true)
 	var asphalt: Material = scans.surface("asphalt_04", Color(0.82, 0.82, 0.84), true)
 	var c: Dictionary = plan.court
 	var s: Dictionary = plan.shed
@@ -363,7 +390,7 @@ func _ground() -> void:
 func _hall() -> void:
 	var h: Dictionary = plan.hall
 	var iron: Material = _iron(Color(1.05, 1.07, 1.1))
-	var concrete: Material = scans.surface("concrete_floor_worn_001", Color(1.25, 1.22, 1.16), true)
+	var concrete: Material = scans.surface("concrete_floor_worn_001", Color(1.9, 1.86, 1.76), true)
 	var plaster: Material = scans.surface("painted_plaster_wall", Color(0.9, 0.88, 0.82), true)
 	var band := _paint(Color(0.8, 0.79, 0.74), 0.85)
 	var z: float = h.wall
@@ -405,8 +432,8 @@ func _hall() -> void:
 func _shed() -> void:
 	var s: Dictionary = plan.shed
 	var r: Dictionary = plan.rooms
-	var stucco: Material = scans.surface("painted_plaster_wall", Color(1.06, 1.05, 1.0), true)
-	var boards: Material = scans.surface("white_planks_clean", Color(1.0, 0.99, 0.96), true)
+	var stucco: Material = scans.surface("painted_plaster_wall", Color(1.36, 1.35, 1.3), true)
+	var boards: Material = scans.surface("white_planks_clean", Color(1.22, 1.21, 1.17), true)
 	var roof: Material = _iron(Color(0.62, 0.64, 0.66))
 	var long: float = s.to - s.front
 	# Toward the court: stucco, with the café's two windows.
@@ -450,7 +477,7 @@ func _front() -> void:
 	var s: Dictionary = plan.shed
 	var y: Dictionary = plan.yard
 	var steel := _paint(Color(0.2, 0.2, 0.2), 0.5, 0.5)
-	var canvas := _cloth(Color(0.86, 0.82, 0.72))
+	var canvas := _cloth(Color(0.93, 0.9, 0.82))
 	var high: float = y.canopy_height
 	for c in y.canopies:
 		var x0: float = c[0]
@@ -496,10 +523,15 @@ func _front() -> void:
 func _court_things() -> void:
 	var s: Dictionary = plan.shed
 	var c: Dictionary = plan.court
-	var cedar: Material = scans.surface("weathered_brown_planks", Color(1.2, 0.98, 0.78), true)
+	var cedar: Material = scans.surface("weathered_brown_planks", Color(2.0, 1.66, 1.28), true)
 	var e: Array = c.enclosure
 	# A lean-to of cedar boards against the shed, where the café keeps what it needs.
-	_box(cedar, Vector3(e[0], 0.0, e[2]), Vector3(e[1], e[3], s.near), ["x-", "x+", "z-"], true)
+	_box(cedar, Vector3(e[0], 0.0, e[2]), Vector3(e[1], e[3], s.near), ["x-", "x+", "z-"])
+	var frame := _paint(Color(0.9, 0.89, 0.85), 0.7)
+	for x: float in [e[0], (e[0] + e[1]) / 2.0, e[1]]:
+		_box(frame, Vector3(x - 0.045, 0.0, e[2] - 0.02), Vector3(x + 0.045, e[3], e[2]), ["x-", "x+", "z-"])
+	for y: float in [0.05, e[3] - 0.05]:
+		_box(frame, Vector3(e[0], y - 0.045, e[2] - 0.02), Vector3(e[1], y + 0.045, e[2]), ["y-", "y+", "z-"])
 	var iron: Material = _iron(Color(0.8, 0.82, 0.84))
 	_quad(iron, Vector3(e[0] - 0.08, e[3] + 0.02, e[2] - 0.12), Vector3(e[1] + 0.08, e[3] + 0.02, e[2] - 0.12), Vector3(e[1] + 0.08, e[3] + 0.2, s.near), Vector3(e[0] - 0.08, e[3] + 0.2, s.near))
 	# The court ends at a fence of boards.
@@ -543,7 +575,7 @@ func _court_things() -> void:
 
 func _shades() -> void:
 	var s: Dictionary = plan.shed
-	var canvas := _cloth(Color(0.88, 0.85, 0.76))
+	var canvas := _cloth(Color(0.94, 0.91, 0.83))
 	var steel := _paint(Color(0.6, 0.6, 0.58), 0.4, 0.7)
 	var hall: float = plan.hall.wall
 	for i in plan.court.sails.size():
@@ -628,36 +660,48 @@ func _lamps_inside() -> void:
 	_lamp(Vector3(3.5, 2.2, 4.6), 5.0, 0.6, true)
 
 
-# ---------- the palm at the mouth ----------
+# ---------- what grows ----------
 
-func _palm() -> void:
-	var y: Dictionary = plan.yard
-	var bark := _paint(Color(0.36, 0.3, 0.24), 1.0)
-	var frond := _cloth(Color(0.16, 0.26, 0.09))
-	var foot := Vector3(y.palm[0], 0.0, y.palm[1])
-	var top := foot + Vector3(0.35, y.palm_height, -0.2)
-	var last := foot
-	for i in range(1, 9):
-		var t := i / 8.0
-		var p := foot.lerp(top, t) + Vector3(0.25 * sin(t * PI), 0, 0)
-		_bar(bark, last, p, lerpf(0.21, 0.13, t), 8)
-		last = p
-	for i in 22:
-		var turn := i * 2.399
-		var lift := 0.75 - 1.25 * float(i) / 21.0
-		var out := Vector3(cos(turn), 0.0, sin(turn))
-		var side := out.cross(Vector3.UP)
-		var long := 2.9 - 0.4 * absf(lift)
-		var spine := []
-		for k in 6:
-			var t := k / 5.0
-			spine.append(last + out * long * t * cos(lift * 0.6) + Vector3.UP * (long * t * sin(lift) - 1.5 * t * t))
-		for k in 5:
-			var w0 := 0.42 * sin(PI * (0.08 + 0.92 * k / 5.0))
-			var w1 := 0.42 * sin(PI * (0.08 + 0.92 * (k + 1) / 5.0))
-			for e: float in [-1.0, 1.0]:
-				var droop := Vector3.UP * -0.22
-				_quad(frond, spine[k], spine[k + 1], spine[k + 1] + side * e * w1 + droop * (w1 / 0.42), spine[k] + side * e * w0 + droop * (w0 / 0.42))
+## The palm at the mouth, small trees and bushes in the pots and boxes, climbers on the walls: grown by Atum World's
+## tools/planting from sources/venues/sm_bubueys/plants.json. They stand in the town's frame, where their shaders measure.
+func _plants() -> void:
+	if not FileAccess.file_exists(PLANTS.path_join("planting.json")): return
+	grove = Grove.new()
+	grove.name = "Plants"
+	add_child(grove)
+	if not grove.open(PLANTS, {"near": 46.0, "mid": 400.0, "band": 6.0, "step": 1.5, "breeze": 0.06}): return
+	var rows := {}
+	for row in place.get("plants", []):
+		var p: Vector3 = court.transform * Vector3(row[1][0], row[1][1], row[1][2])
+		if not rows.has(row[0]): rows[row[0]] = PackedFloat32Array()
+		rows[row[0]].append_array([p.x, p.y, p.z, row[2] + place.yaw, row[3]])
+	for kind: String in rows: grove.plant(kind, rows[kind])
+	grove.finish()
+	grove.light(Vector3(0.5, 0.55, 0.6))
+
+
+## The light on level ground, as lighting/light_rig.gd has it: `sky_light() + sun_light() * 0.3`. Without it the place reads it off the sun.
+func daylight(day: Vector3) -> void:
+	_day_held = true
+	if grove: grove.light(day)
+
+
+# ---------- who is there ----------
+
+func _people() -> void:
+	for row in place.get("people", []):
+		var folder := PEOPLE.path_join(row.who)
+		if not FileAccess.file_exists(folder.path_join("standing.json")): continue
+		var one: MeshInstance3D = Standing.new()
+		court.add_child(one)
+		one.habits = row.get("habits", {})
+		if not one.open(folder, people.size() + 7):
+			one.queue_free()
+			continue
+		one.position = Vector3(row.at[0], 0.02, row.at[1])
+		one.rotation.y = deg_to_rad(row.turn)
+		one.name = "Person_" + str(row.who)
+		people.append(one)
 
 
 # ---------- words ----------
