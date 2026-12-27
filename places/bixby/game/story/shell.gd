@@ -24,6 +24,8 @@ var _outside := ""
 var _parent: Node3D
 var _packed: PackedScene
 var _ground
+# 0: idle/away (root ready), 1: root added waiting to mount outside, 2: drawn, 3: left waiting to re-instantiate root.
+var _stage := 0
 signal came
 
 
@@ -55,22 +57,44 @@ func drawn() -> bool:
 	return is_instance_valid(root) and root.is_inside_tree()
 
 
-## Draws the place when somebody comes near, and lets it go when they are far. True if it has just come.
-func near(eye: Vector3) -> bool:
+## Draws the place when somebody comes near, and lets it go when they are far. True when a node was just added.
+## When `gently` is true, spreads adding `root`, adding `outside`, and re-instantiating `root` after leaving across separate frames.
+func near(eye: Vector3, gently := false) -> bool:
 	var away := Vector2(eye.x - frame.origin.x, eye.z - frame.origin.z).length()
-	if not drawn() and away < reach:
-		_parent.add_child(root)
-		for key in doors: _door_nodes[key].visible = not doors[key]
-		if _outside:
+	if away < reach:
+		if _stage == 3:
+			_ready_root()
+			_stage = 0
+			if gently: return false
+		if not drawn():
+			if not is_instance_valid(root): _ready_root()
+			_parent.add_child(root)
+			for key in doors: _door_nodes[key].visible = not doors[key]
+			if _outside.is_empty():
+				_stage = 2
+				came.emit()
+				return true
+			_stage = 1
+			if gently: return true
+		if _stage == 1:
 			outside = load(_outside).new()
 			outside.transform = frame
 			_parent.add_child(outside)
 			if _ground: _settle()
-		came.emit()
-		return true
+			_stage = 2
+			came.emit()
+			return true
+		return false
 	if drawn() and away > reach * 1.2:
 		_leave()
+		if gently:
+			_stage = 3
+		else:
+			_ready_root()
+			_stage = 0
+	elif _stage == 3:
 		_ready_root()
+		_stage = 0
 	return false
 
 
@@ -105,6 +129,7 @@ func unmount() -> void:
 	_leave()
 	root = null
 	_ground = null
+	_stage = 0
 	anchors.clear()
 	turns.clear()
 	floors.clear()
