@@ -122,19 +122,27 @@ What it costs: the first download is 26 MB larger, 115 instead of 89, since pack
 
 What is left: shaders about 1,065 MB (667 made, 404 drawn with), pictures and shapes 715, the game's own memory and its code 648, the window's own surfaces 273.
 
-**Do not measure by a morning's drive alone.** `TOUR=evening` in `try.mjs`, with a page built with `--beside views.gd`, drives for 45 s and then brings dusk, night, rain and a walk. Seconds that the game stood still, longest and in all:
+**Do not measure by a morning's drive alone.** `TOUR=evening` in `try.mjs`, with a page built with `--beside views.gd`, drives for 45 s and then brings dusk, night, rain by night, rain by day, from behind, and a walk at the café.
 
-| | Before | Now |
+CPU profiling (`PROFILE=1 GL=1`) of the dusk–night–rain window (38 s) on `feat/less-memory` confirmed that Chrome's `primed`/`again` pre-compile-and-delete pass did **not** avoid relink stalls: `gl.linkProgram -> getProgramParameter` alone spent **21.4 s** across 458 relinked programs (avg 46.7 ms each, single call up to 3.26 s), while no GDScript routine exceeded 100 ms. `ahead.js` now removes `primed`/`again`, filters the v2 `programs.json` by active screen density (`dpr <= 1` vs `dpr > 1`), keeps unmade occasions in compact typed arrays, and compiles each occasion (`dark`, `rain`, `foot`, `foot_dark`, `foot_rain`) on demand via `atumAhead.soon()` (proactively from the clock / weather / slowing down in normal play, or behind the curtain / short hold on abrupt jumps) and drops unclaimed programs when an occasion ends via `atumAhead.over()`.
+
+Measured on the Mac mini (`SIZE=1470,830,2`, `TOUR=evening`), longest stop and total ms in frames over 100 ms:
+
+| Stage (`TOUR=evening`, `1470×830@2x`) | Before (`feat/less-memory`, `PROFILE=1 GL=1` / uninstrumented) | After (`feat/no-pause`, by occasion) |
 | --- | --- | --- |
-| At the start | 11.2 | 7.8 |
-| Morning's drive | 1.1, 12.9 | 0.7, 2.6 |
-| Dusk | 18.6 | 5.7 |
-| Night | 11.1 | 5.0, 5.7 |
-| Rain by night | 14.1 | 1.8, 5.9 |
-| Rain by day | 4.7, 9.5 | 0.8, 2.5 |
-| On foot | 3.8, 8.2 | 0.2, 0.4 |
+| Start (`the game is there` / curtain opens) | 10 s / 14 s | **10 s / 13 s** |
+| Morning's drive (45 s) | 588 ms (3,761 ms >100) | **409 ms** (1,042 ms >100) — non-shader (`people.pck` / `beachgoers` setup) |
+| Dusk | 4,174 ms / 5,700 ms (7,481 ms >100) | **149 ms** (1,408 ms >100) |
+| Night | 5,817 ms / 5,000 ms (9,169 ms >100) | **316 ms** (1,242 ms >100) — 1 frame on first night draw (`waited: 0, hurried: 0`) |
+| Rain by night | 8,604 ms / 1,800 ms (8,604 ms >100) | **178 ms** (557 ms >100) |
+| Rain by day | 4,060 ms (5,235 ms >100) | **87 ms** (0 ms >100) |
+| From behind | 1,858 ms (3,783 ms >100) | **80 ms** (0 ms >100) |
+| On foot at the café | 1,953 ms (4,926 ms >100) | **109 ms** (109 ms >100) |
+| Shaders (`ahead / taken / waited / hurried / missed / again`) | `522 / 663 / 0 / 6 / 9 / 458` | **`519 / 1,280 / 0 / 0 / 1 / 0`** |
 
-On that machine most of "before" was memory swapped out to the disk. What is left at dusk is shaders: about 150 are made at once, 37 ms each.
+Memory check on the same build (`hw-build` with panels and `8a04a39f` unpacked clouds/guide photos, `SIZE=1470,830,2`, `KEYS=g`, 30 s morning drive): `feat/less-memory` measured **3,405 MB** pre-GC / **2,986 MB** post-GC (Tab 1,166 + GPU 1,820, JS 80.6 MB); `feat/no-pause` measured **3,206 MB** pre-GC / **2,978 MB** post-GC (Tab 1,173 + GPU 1,805, JS 93.3 MB, `668` linked / `405` drawn) — **−199 MB pre-GC / −8 MB post-GC** with zero memory given back. (Both runs sit ~220 MB above the earlier 2,756 MB `e0edbb84` snapshot because `8a04a39f` left `sky-low`, `sky-high` and 13 guide photos unpacked [+30.5 MB GL] and the new interface panels raised WASM linear memory from 412 to 594 MB at `curtain_open`.)
+
+In Safari's engine (`BROWSER=webkit`, `SIZE=1470,830,2`, `KEYS=g` 30 s): starts in 9 s / curtain opens 13 s, `waited: 0, hurried: 0, missed: 1`, `sound gaps: 0`, `PASS browser`. On an abrupt `TOUR=evening` jump in WebKit without `KHR_parallel_shader_compile`, compiling all 1,018 `dark` shaders 1-per-tick takes longer than the 5 s tour slots so the curtain remains shut until the daytime café stop (`taken: 653, waited: 0, hurried: 0, missed: 1`); in normal driving `soon('dark')` begins at 15.5 h, minutes before dusk.
 
 ## Still open
 

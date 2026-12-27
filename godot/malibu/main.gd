@@ -53,6 +53,17 @@ var drawn := 0
 const FIRST_LOOK := 14
 const PEOPLE := "res://data/people"
 var _asked_people := false
+# Browser occasion-based shader preparation (ahead.js).
+var _ahead_at := ""
+var _ahead_soon := {}
+var _ahead_ready_cache := {}
+var _ahead_moved := false
+var _shown_hour := NAN
+var _shown_rain := NAN
+var _shown_view := -1
+var _ahead_hold_since := 0
+var _ahead_hold_key := ""
+var _ahead_seen := false
 
 func _ready():
 	if OS.has_feature("web") and FileAccess.file_exists("/boot.pck"):
@@ -85,7 +96,15 @@ func _ready():
 	add_child(game)
 	game.capture = capture
 	game.setup(JSON.parse_string(FileAccess.get_file_as_string(DATA+"route.json")))
-	game.road_is_here = func(): return scenery.ready_near(game.camera.global_position, 150.0)
+	game.road_is_here = func():
+		var ready_road: bool = scenery.ready_near(game.camera.global_position, 150.0)
+		if OS.has_feature("web") and not capture:
+			var needed := _ahead_needed(game.hour, game.rain, game.driving, game.driver_view)
+			var pending := _ahead_pending(needed)
+			if pending > 0 and (opening > 0.0 or not ready_road or pending > 120):
+				_ahead_ask(needed, true)
+				return false
+		return ready_road
 	game.camera.set_cull_mask_value(4,false)
 	setup_photo()
 	var away := preload("res://addons/anka_world/interface/away.gd").new()
@@ -240,7 +259,9 @@ func _wait_for_the_road(delta):
 	_draw_curtain()
 	# The page can tell what one sees. The shaders that are wanted before the first picture come first on its list.
 	if (was > 0.0) != (opening > 0.0) and OS.has_feature("web"):
-		JavaScriptBridge.eval("window.curtain = '%s'%s" % (["shut", ""] if opening > 0.0 else ["open", "; window.atumAhead?.seen()"]))
+		var first_open := opening == 0.0 and not _ahead_seen
+		if first_open: _ahead_seen = true
+		JavaScriptBridge.eval("window.curtain = '%s'%s" % (["shut", ""] if opening > 0.0 else ["open", "; window.atumAhead?.seen()" if first_open else ""]))
 	# In a browser they come once one can see, a few in each frame: nobody of them is near the first stop.
 	if opening == 0.0 and not _asked_people:
 		_asked_people = true
@@ -251,7 +272,127 @@ func _wait_for_the_road(delta):
 func _draw_curtain():
 	veil.color.a = smoothstep(0.0, 1.0, maxf(game.recovery.veil, opening))
 
+static func _ahead_record_tag(hour: float, rain: float, driving: bool, _driver_view: bool) -> String:
+	var dark := hour >= 16.8 or hour <= 7.4
+	if not driving:
+		if rain > 0.01: return "foot_rain"
+		if dark: return "foot_dark"
+		return "foot"
+	if rain > 0.01: return "rain"
+	if dark: return "dark"
+	return "drive"
+
+static func _ahead_needed(hour: float, rain: float, driving: bool, _driver_view: bool) -> String:
+	var dark := hour >= 16.8 or hour <= 7.4
+	if not driving:
+		if rain > 0.01: return "foot foot_dark foot_rain"
+		if dark: return "foot foot_dark"
+		return "foot"
+	if rain > 0.01: return "dark rain"
+	if dark: return "dark"
+	return "drive"
+
+func _ahead_pending(needed: String) -> int:
+	if not OS.has_feature("web") or capture: return 0
+	if _ahead_ready_cache.get(needed, false): return 0
+	var n := int(JavaScriptBridge.eval("window.atumAhead ? atumAhead.pending('%s') : 0" % needed))
+	if n == 0: _ahead_ready_cache[needed] = true
+	return n
+
+func _ahead_is_ready(needed: String) -> bool:
+	return _ahead_pending(needed) == 0
+
+func _ahead_ask(occ: String, urgent := false) -> void:
+	if not OS.has_feature("web") or capture: return
+	var level := 2 if urgent else 1
+	var ask := PackedStringArray()
+	for name in occ.split(" ", false):
+		if name == "drive": continue
+		if int(_ahead_soon.get(name, 0)) >= level: continue
+		_ahead_soon[name] = level
+		ask.append(name)
+	if not ask.is_empty():
+		JavaScriptBridge.eval("window.atumAhead?.soon('%s', %s)" % [" ".join(ask), "true" if urgent else "false"])
+
+func _ahead_drop(occ: String) -> void:
+	if not OS.has_feature("web") or capture or not _ahead_soon.get(occ, false): return
+	_ahead_soon.erase(occ)
+	for key in _ahead_ready_cache.keys():
+		if occ in String(key).split(" "): _ahead_ready_cache.erase(key)
+	JavaScriptBridge.eval("window.atumAhead?.over('%s')" % occ)
+
+func _ahead_predict(shown_hour: float, shown_rain: float) -> void:
+	var tag := _ahead_record_tag(game.hour, game.rain, game.driving, game.driver_view)
+	if tag != _ahead_at:
+		_ahead_at = tag
+		JavaScriptBridge.eval("window.atumAhead?.at('%s')" % tag)
+	var h: float = game.hour
+	var sh: float = shown_hour if not is_nan(shown_hour) else h
+	var sr: float = shown_rain if not is_nan(shown_rain) else game.rain
+	var r: float = game.rain
+	var want_dark: bool = h >= 15.5 or h <= 7.8 or r > 0.01
+	var drop_dark: bool = h > 7.8 and h < 15.0 and sh > 7.8 and sh < 15.0 and r <= 0.01 and sr <= 0.01
+	if game.driving and absf(game.speed) > 6.0: _ahead_moved = true
+	var want_foot: bool = not game.driving or game.boarding != null or (_ahead_moved and (absf(game.speed) < 5.0 or game.gear == "P"))
+	if game.driving:
+		if want_dark: _ahead_ask("dark")
+		elif drop_dark: _ahead_drop("dark")
+		if r > 0.01: _ahead_ask("rain")
+		elif sr <= 0.01: _ahead_drop("rain")
+	if want_foot:
+		_ahead_ask("foot")
+		if want_dark: _ahead_ask("foot_dark")
+		elif drop_dark: _ahead_drop("foot_dark")
+		if r > 0.01: _ahead_ask("foot_rain")
+		elif sr <= 0.01: _ahead_drop("foot_rain")
+	elif game.driving and absf(game.speed) > 12.0:
+		_ahead_drop("foot")
+		_ahead_drop("foot_dark")
+		_ahead_drop("foot_rain")
+
 func sync_world(dt,instant):
+	var holding_env := false
+	var real_hour: float = game.hour
+	var real_rain: float = game.rain
+	var real_view: int = game.view
+	if OS.has_feature("web") and not capture:
+		if is_nan(_shown_hour):
+			_shown_hour = real_hour
+			_shown_rain = real_rain
+			_shown_view = real_view
+		var needed := _ahead_needed(real_hour, real_rain, game.driving, game.driver_view)
+		if opening > 0.0:
+			_ahead_predict(real_hour, real_rain)
+			_shown_hour = real_hour
+			_shown_rain = real_rain
+			_shown_view = real_view
+			_ahead_hold_since = 0
+			_ahead_hold_key = ""
+		elif not _ahead_is_ready(needed):
+			_ahead_ask(needed, true)
+			if _ahead_hold_since == 0 or _ahead_hold_key != needed:
+				_ahead_hold_since = Time.get_ticks_msec()
+				_ahead_hold_key = needed
+			if Time.get_ticks_msec() - _ahead_hold_since < 20000:
+				holding_env = true
+				game.hour = _shown_hour
+				game.rain = _shown_rain
+				if game.driving and _shown_view >= 0 and _shown_view != real_view:
+					game.view = _shown_view
+					game.refresh()
+			else:
+				_shown_hour = real_hour
+				_shown_rain = real_rain
+				_shown_view = real_view
+				_ahead_hold_since = 0
+				_ahead_hold_key = ""
+		else:
+			_ahead_predict(_shown_hour, _shown_rain)
+			_shown_hour = real_hour
+			_shown_rain = real_rain
+			_shown_view = real_view
+			_ahead_hold_since = 0
+			_ahead_hold_key = ""
 	var eye = game.camera.global_position
 	var cut: bool = instant or eye.distance_to(last_eye)>150.
 	scenery.stream(eye,cut)
@@ -341,6 +482,12 @@ func sync_world(dt,instant):
 	# Sample the planted foot only after animation and leg adjustment.
 	tracks.update(game,scenery.terrain,dt,people)
 	if not capture: foley.update(game,people,apartment.door.position.x,dt)
+	if holding_env:
+		game.hour = real_hour
+		game.rain = real_rain
+		if game.view != real_view:
+			game.view = real_view
+			game.refresh()
 
 var foley := preload("foley.gd").new()
 
