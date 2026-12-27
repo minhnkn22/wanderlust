@@ -70,7 +70,41 @@ def run(*words, **more):
     return said
 
 
+def required_parts(src: Path, scans_dir: Path | None) -> Path:
+    # Later retries missing files forever. Reject incomplete exports before replacing a working page.
+    if not (src / "assets/cars/model_y/sheet.json").is_file():
+        sys.exit("Missing player car. Use --no-car only for the room check.")
+    scan_source = scans_dir
+    if scan_source is None:
+        for candidate in (src / "assets/scans", Path.home() / "wanderlust/places/bixby/game/assets/scans"):
+            if (candidate / "clean_asphalt/clean_asphalt_diff.jpg").is_file():
+                scan_source = candidate
+                break
+    if scan_source is None or not (scan_source / "polyhaven.json").is_file():
+        sys.exit("Missing Highway 1 scans. Supply --scans with the Poly Haven folder.")
+    rows = json.loads((scan_source / "polyhaven.json").read_text())
+    for name in ROAD_SCANS:
+        if name not in rows:
+            sys.exit(f"Missing road scan in polyhaven.json: {name}")
+        for file in rows[name]["files"]:
+            if not (scan_source / name / file).is_file():
+                sys.exit(f"Missing road scan: {name}/{file}")
+    for folder in ("people/lookout", "story/sm_bubueys/plants", "story/sm_bubueys/guests"):
+        if not (src / "assets" / folder).is_dir():
+            sys.exit(f"Missing café parcel: {folder}")
+    for town in [src / "data/story/sm", *(src / "data/stretches" / sid / "town" for sid in ROAD_STRETCHES)]:
+        for file in ("town.json", "levels.bin", "network.json", *(("land.bin", "../ground.webp") if town.name == "town" else ())):
+            if not (town / file).is_file():
+                sys.exit(f"Missing town file: {town / file}")
+        for row in json.loads((town / "town.json").read_text())["sections"]:
+            section = town / (row["id"] + ".glb.bin")
+            if not section.is_file():
+                sys.exit(f"Missing street section: {section}")
+    return scan_source
+
+
 def stage_game(src: Path, dst: Path, parts: Path, include_car: bool, scans_dir: Path | None = None) -> None:
+    scan_source = required_parts(src, scans_dir) if include_car else scans_dir
     if dst.exists():
         shutil.rmtree(dst)
     if parts.exists():
@@ -195,12 +229,6 @@ def stage_game(src: Path, dst: Path, parts: Path, include_car: bool, scans_dir: 
             out_pck = parts / f"assets/story/sm_bubueys/{kind}.pck"
             out_pck.parent.mkdir(parents=True, exist_ok=True)
             print(run(os.environ["GODOT"], "--headless", "--script", parcel_script, "--", at.resolve(), f"res://assets/story/sm_bubueys/{kind}", out_pck.resolve()).strip().splitlines()[-1])
-    scan_source = scans_dir
-    if scan_source is None:
-        for candidate in (src / "assets/scans", Path.home() / "wanderlust/places/bixby/game/assets/scans"):
-            if (candidate / "clean_asphalt/clean_asphalt_diff.jpg").is_file():
-                scan_source = candidate
-                break
     if scan_source is not None and (scan_source / "polyhaven.json").is_file():
         scan_stage = dst.parent / "_road_scans_stage"
         shutil.rmtree(scan_stage, ignore_errors=True)

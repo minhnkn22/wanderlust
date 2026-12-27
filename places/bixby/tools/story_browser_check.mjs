@@ -43,6 +43,7 @@ const shotDir = arg('--shots', '')
 const dpr = Number(arg('--dpr', '1'))
 const recordOut = arg('--record', '')
 const atum = process.env.ATUM ?? join(process.env.HOME, 'anka-world')
+if (!['room', 'story', 'road'].includes(mode)) throw new Error('Unknown mode ' + mode)
 if (!pageDir) {
   console.error('--page FOLDER is required')
   process.exit(2)
@@ -77,7 +78,7 @@ let firstMoveBytes = 0
 page.on('console', (m) => {
   const t = m.text()
   logs.push(t)
-  if (/^(ERROR:|SCRIPT ERROR:)/.test(t) || m.type() === 'error') {
+  if (/(?:^|\s)(?:ERROR:|SCRIPT ERROR:|SHADER ERROR:)|shader (?:compilation|linking) failed/i.test(t) || m.type() === 'error') {
     errors.push(t.slice(0, 300))
   }
 })
@@ -246,8 +247,8 @@ if (mode === 'road') {
   await page.evaluate(() => window.storyDebug?.goPoint(-1386.4, -2120.0, 0))
   await sleep(1500)
   // Wait for little_sur to finish incremental streaming before crossing so crossing itself is hitch-free.
-  s = await waitIdle((st) => st.stretches?.includes('little_sur'), 35000)
-  assert(s.stretches?.includes('little_sur'), `little_sur streamed in ahead of crossing (${s.stretches})`)
+  s = await waitIdle((st) => st.visibleStretches?.includes('little_sur'), 35000)
+  assert(s.visibleStretches?.includes('little_sur'), `little_sur streamed in ahead of crossing (${s.stretches})`)
   await sampleFrames()
   if (!s.itself) await page.keyboard.press('KeyG')
   s = await waitIdle((st) => st.stretch === 'little_sur', 30000)
@@ -262,8 +263,8 @@ if (mode === 'road') {
   // Approach north border of little_sur -> wait for bixby to stream in, then drive across seamlessly.
   await page.evaluate(() => window.storyDebug?.goPoint(-848.0, -1740.0, 0))
   await sleep(1500)
-  s = await waitIdle((st) => st.stretches?.includes('bixby'), 35000)
-  assert(s.stretches?.includes('bixby'), `bixby streamed in ahead of crossing (${s.stretches})`)
+  s = await waitIdle((st) => st.visibleStretches?.includes('bixby'), 35000)
+  assert(s.visibleStretches?.includes('bixby'), `bixby streamed in ahead of crossing (${s.stretches})`)
   await sampleFrames()
   if (!s.itself) await page.keyboard.press('KeyG')
   s = await waitIdle((st) => st.stretch === 'bixby', 30000)
@@ -287,6 +288,8 @@ if (mode === 'road') {
   roadSamples.push({ stage: 'stretch_3_bixby_evicted', stretch: s.stretch, stretches: s.stretches, drivenMetres: Number(s.drivenMetres.toFixed(1)), transferBytes, frames: f4, memory: m4 })
   assert(s.stretches?.length === 1 && s.stretches[0] === 'bixby', `Only bixby remains after eviction (${s.stretches})`)
 } else if (mode === 'room') {
+  await page.keyboard.press('Space')
+  await page.waitForFunction(() => window.storyState.cardIndex === -1)
   const before = await getState()
   await page.keyboard.down('KeyW')
   await sleep(1100)
@@ -331,6 +334,7 @@ if (mode === 'road') {
   await page.keyboard.up('KeyW')
   await sleep(250)
   await shoot('dewey-forecourt')
+  assert((await getState()).insides, 'The eye sees the inside of a car and of a place')
   await listen('steps')
   await page.keyboard.press('KeyF')
   await sleep(1500)
@@ -408,13 +412,17 @@ if (mode === 'road') {
   const drivenBeforeCuts = s.drivenMetres
   const cashBeforeCuts = s.cashCents
   // The curtain between two scenes takes no keys.
-  for (let i = 0; i < 160; i++) {
+  const reached = new Set()
+  const until = Date.now() + 210000
+  while (Date.now() < until) {
     s = await getState()
+    if (!s.changing && s.stretch) reached.add(s.stretch)
     if (s.previewCount >= 16 && !s.changing) break
     if (!s.changing) await page.keyboard.press('KeyN')
     await sleep(250)
   }
   s = await getState()
+  assert(reached.has('point_sur') && reached.has('bixby'), `The story entered Highway 1 and reached Bixby (${[...reached]})`)
   assert(s.activeScene === 'sf', `Arrived in SF scene (${s.activeScene})`)
   assert(s.previewCount === 16, `Reached Fort Point with 16 preview stamps (${s.previewCount})`)
   assert(Math.abs(s.drivenMetres - drivenBeforeCuts) < 0.01, `Cuts credited zero simulated mileage (${s.drivenMetres} vs ${drivenBeforeCuts})`)
@@ -457,7 +465,8 @@ const aheadStats = await page.evaluate(() => {
 })
 if (recordOut) {
   const listJson = await page.evaluate(() => window.atumAhead?.list() ?? '[]')
-  writeFileSync(recordOut, listJson)
+  assert(JSON.parse(listJson).programs?.length > 0, 'Recorded a nonempty shader list')
+  if (!errors.length) writeFileSync(recordOut, listJson)
 }
 const mem = sampleChromeMemoryMb(profileDir)
 const scenes = logs.filter((l) => /^(SCENE|PART|STORY BOOT) /.test(l))

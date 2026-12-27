@@ -143,7 +143,7 @@ def build(folder, out, more=None, changes=None):
     fronts(houses, streets)
 
     target, out = out, Path(tempfile.mkdtemp(prefix="town", dir=above))
-    size, sections, levels, walls = rules["section"], [], b"", []
+    size, sections, levels, walls, kinds_of = rules["section"], [], b"", [], []
     x0, z0, x1, z1 = town.box.bounds
     for house in houses:
         c = house["shape"].centroid
@@ -178,7 +178,17 @@ def build(folder, out, more=None, changes=None):
                         meshes.setdefault("wall", Mesh()).wall(a, b, [house["foot"]] * 2, [house["top"]] * 2)
                         walls.append([*b, *a, house["top"]])
                 meshes.setdefault("roof", Mesh()).level(p, Slope(), house["top"])
+        if not rules["houses"]: meshes = {k: m for k, m in meshes.items() if k not in ("wall", "roof")}
         kept = {k: m for k, m in meshes.items() if m.count}
+        if rules["sheet"]:
+            # One surface for all that lies on the ground, which is one draw instead of ten. What each triangle is stands in its layout, and a shader has the metres anyway.
+            flat = [k for k in sorted(kept) if k not in ("wall", "roof", "water")]
+            sheet = Mesh()
+            for k in flat:
+                if k not in kinds_of: kinds_of.append(k)
+                _, at, normal, uv, index = kept.pop(k).piece(k)
+                sheet.add(at, normal, np.column_stack([np.full(len(at), kinds_of.index(k)), uv[:, 1] * (k == "kerb")]), index)
+            if sheet.count: kept["sheet"] = sheet
         if not kept: continue
         name = f"s_{i}_{j}"
         pieces = [m.piece(k) for k, m in sorted(kept.items())]
@@ -220,7 +230,7 @@ def build(folder, out, more=None, changes=None):
         packed=True, slope=None if slope.flat else dict(cell=slope.cell, x=slope.x, z=slope.z, columns=slope.y.shape[1], rows=slope.y.shape[0], **(over(slope, dict(heights, y=land)) if rules["country"] else dict(y=np.round(slope.y, 3).ravel().tolist()))),
         # The rest of the ground, for addons/anka_world/landscape: a height at every point of its grid, then a one for every cell that is drawn here.
         **(dict(land=dict(file="land.bin", **{k: heights[k] for k in ("cell", "x", "z", "columns", "rows")}, **how)) if rules["country"] else {}),
-        sections=sections, trees=trees, report=report, rules=rules, changes=changes or {}, map=source))
+        **({"sheet": kinds_of} if rules["sheet"] else {}), sections=sections, trees=trees, report=report, rules=rules, changes=changes or {}, map=source))
     target.mkdir(exist_ok=True)
     old = made_here(target) or []
     if any((target / new.name).exists() and target / new.name not in old for new in out.iterdir()): raise SystemExit(f"{target} holds other files with the names of a town. The new one is in {out}")

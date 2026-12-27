@@ -18,6 +18,8 @@ from shapely.strtree import STRtree
 from shapely.geometry import LineString, MultiPolygon, Point, Polygon
 from shapely.ops import polygonize_full, unary_union
 
+from . import traced
+
 HERE = Path(__file__).resolve().parent
 FOOT = {"Footway", "SharedUse"}
 RANK = ["motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street", "service", "track"]
@@ -117,6 +119,14 @@ class Map:
                 elif same[1] and k < len(new) and new[k] not in joins: new[k] = n
                 else: new.insert(k, n)
             self.ways[name] = [nodes[0], *new, nodes[-1]]
+        # Streets that somebody traced over a photograph take their ways along.
+        self.traced = traced.read(Path(path).parent, self.changes)
+        if self.traced:
+            lon, lat = np.mean([p for one in self.traced for p in one["line"]], axis=0)
+            traced.settle(self.traced, Plane(lat, lon), self.nodes, self.ways)
+            # What runs beside the lanes is part of the trace, so that `middle` is the middle of the lanes alone.
+            for name in (w for one in self.traced for w, middle in one.get("instead", {}).items() if middle is not None):
+                self.tags[name] = {k: v for k, v in self.tags[name].items() if k.split(":")[0] not in ("cycleway", "parking", "shoulder")}
         # A correction that hits nothing is a typing mistake or an older map.
         if unused: raise SystemExit("The map has no " + ", ".join(sorted(unused)))
         # A house whose outline somebody drew anew, corner by corner.
@@ -155,6 +165,7 @@ class Map:
         self.box = shapely.box(a[0], a[1], b[0], b[1])
         # A map that strip.py has cut goes no farther than so many metres from its route.
         if strip: self.box &= shapely.union_all([LineString([self.plane.metres(*p) for p in line]) for line in strip["route"]]).buffer(strip["wide"]).simplify(1)
+        self.drawn_anew = traced.shapes(self.traced, self.plane)
         # Where the town draws the ground. In open country that is less than the whole map.
         self.own = self.box
 
@@ -581,6 +592,16 @@ def lanes(town, rules):
             far = max((near.project(Point(p)) for q in polygons(meets) for p in q.exterior.coords), default=0.0)
             if len(ends) > 2: far += rules["stand_back"]
             road.trim[k] = min(far, line.length * 0.45)
+    # Who comes to a traced street waits before its real kerb.
+    for one in town.drawn_anew:
+        shapely.prepare(one["asphalt"])
+        for road in roads.values():
+            if road.foot or one["ways"] & set(road.ways): continue
+            for k in (0, 1):
+                line = road.line if k == 0 else road.line.reverse()
+                if not one["asphalt"].intersects(Point(line.coords[0])): continue
+                far = next((s for s in np.arange(0.0, min(line.length, 40.0), 0.25) if not one["asphalt"].intersects(line.interpolate(s))), 0.0)
+                road.trim[k] = max(road.trim[k], min(far + rules["stand_back"], line.length * 0.45))
     # Two halves of a wide road cross another one in what is a single junction to whoever drives there.
     group = {i: i for i in junctions}
     def root(i):

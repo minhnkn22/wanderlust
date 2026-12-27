@@ -24,6 +24,8 @@ func _process(dt):
 func _on_floor_tapped(point): walker.go(point)                    # false: nobody can stand there
 ```
 
+A floor may carry a `rotation` too, in radians about Y round its own middle, for a house that does not stand on the compass. Give the same angle to `walk_grid`. The bounds in both are those before the turn.
+
 Metres, Y up, and yaw 0 looks along -Z. All of it lives in the space of one node, which may stand anywhere. Within it, keep a storey less than
 1000 m from the origin: farther out, a number is coarser than a tenth of a millimetre.
 

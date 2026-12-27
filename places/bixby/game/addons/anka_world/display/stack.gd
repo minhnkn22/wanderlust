@@ -64,15 +64,21 @@ static func moved(code: String, from: String, to: String, layer: int) -> String:
 
 
 static func layered(pictures: Array, most: int) -> Texture2DArray:
-	var images: Array[Image] = []
+	var images := []
+	for picture in pictures:
+		if picture == null: return null
+		images.append(Simple.image_of(picture))
+	return piled(images, most)
+
+
+## The same from images. Those of one size and one packing go in as they are, and keep both.
+static func piled(images: Array, most: int) -> Texture2DArray:
 	var side := Vector2i.ZERO
 	var kind := Image.FORMAT_RGB8
 	var all_compressed := true
 	var shared_fmt := -1
 	var shared_size := Vector2i.ZERO
-	for picture in pictures:
-		if picture == null: return null
-		var image := Simple.image_of(picture)
+	for image: Image in images:
 		if image == null: return null
 		if image.is_compressed() and image.has_mipmaps() and image.get_width() <= most and image.get_height() <= most:
 			if shared_fmt == -1:
@@ -82,12 +88,11 @@ static func layered(pictures: Array, most: int) -> Texture2DArray:
 				all_compressed = false
 		else:
 			all_compressed = false
-		images.append(image)
 	if all_compressed and not images.is_empty():
 		var direct := Texture2DArray.new()
 		return direct if direct.create_from_images(images) == OK else null
 	var prepared: Array[Image] = []
-	for image in images:
+	for image: Image in images:
 		var copy := image.duplicate()
 		if copy.is_compressed(): copy.decompress()
 		if copy.detect_alpha() != Image.ALPHA_NONE: kind = Image.FORMAT_RGBA8

@@ -1,4 +1,15 @@
 # Wanderlust development log
+## The drive to breakfast on the real streets, heard, and Highway 1 in a tab · 28 December 2026
+
+Branch feat/story-sounds, engine [#96](https://github.com/anka-ventures-labs/atum-world/pull/96). Together: the car, steps and café heard; streets from Dewey Street to Berkeley Street traced off the photograph with 1,028 houses off the laser; three stretches of Highway 1 streamed into the page, whose ground was flat grey in a browser until its scans lay in two layered pictures. Codex Astra reviewed the batch once and put right what broke the story when a download fails or is late. Checked: 105 checks of the story headless; Chrome as in [the slice's notes](docs/story-slice.md). Open: 2.2 to 3 GB of memory, no plants and far hills on Highway 1 in a browser, no saving there.
+
+## The story can be heard · 27 December 2026
+
+Branch feat/story-sounds. The story was silent. Now it has the car, wind and leaves, steps on wood and stone, doors, cars that go by, a gull, and at Bubuey's cups, a till and a fridge, each from its spot. Walls keep the street out, and less so with the door
+open. All recordings are Atum World's; new there is `audio/place_sound.gd`, a place's own list of sounds, tried on two invented places. The map in the car is laid once and no longer costs a slow frame.
+
+Checked: `tests/story.gd` 96. Chrome 24 of 24; the new check listens to what leaves the page (car, steps, café). 16.7 ms in the middle and 16.8 at 95% with the car's screen on, 78 MB before one can play, 609 MB in all. Levels are written down from what such things measure (dB(A) at 1 m), not yet judged by ear in the browser.
+
 ## The streets to breakfast, traced and built · 28 December 2026
 
 Branch feat/dewey. Between the guest room and Bubuey's the way was flat colour and 1,028 boxes. [Now](places/bixby/docs/streets.webp) five streets have the kerbs, islands, lines and crossings of the public aerial photograph, the ground its colours, and the houses the bodies and roofs
@@ -10,12 +21,9 @@ that the laser survey saw. Street, hill and houses stand on one set of heights, 
 
 Checked: `tests/story.gd` 92 with that engine, the engine's parts streets, country and things, and the drive in Chrome at 40 miles an hour: 16.7 ms a frame, the longest 19. Open: trees, hedges, poles and wires, lamps, parked cars, signals, and the bridge of the I-10 over Stewart Street.
 
-## The story can be heard · 27 December 2026
+## Malibu's evening without the long stops · 28 December 2026
 
-Branch feat/story-sounds. The story was silent. Now it has the car, wind and leaves, steps on wood and stone, doors, cars that go by, a gull, and at Bubuey's cups, a till and a fridge, each from its spot. Walls keep the street out, and less so with the door
-open. All recordings are Atum World's; new there is `audio/place_sound.gd`, a place's own list of sounds, tried on two invented places. The map in the car is laid once and no longer costs a slow frame.
-
-Checked: `tests/story.gd` 96. Chrome 24 of 24; the new check listens to what leaves the page (car, steps, café). 16.7 ms in the middle and 16.8 at 95% with the car's screen on, 78 MB before one can play, 609 MB in all. Levels are written down from what such things measure (dB(A) at 1 m), not yet judged by ear in the browser.
+Branch feat/dusk-without-a-stop: Neon's `feat/no-pause` with the engine of #93 and [the list of shaders recorded anew](docs/godot-browser.md#memory). Dusk stops the picture for 143 ms at most instead of 4 s, night for 823 ms instead of 6. Checked: the four native shards, the tour of an evening in Chrome at `2x` on the mini. Open: 114 MB before one can drive, and memory.
 
 ## Bubuey's lived in, on a morning in May · 27 December 2026
 
@@ -68,6 +76,10 @@ Branch feat/story. The café that Fable built from the laser survey, the county'
 comes along, the map and the ground change, and a place says itself where its door and counter are. The model café is gone. Played through in Chrome, room to hotel.
 
 It still reads as a clean model. A second pass on light, wear, plants and people is in work, and so is the room on Dewey Street. The road between the two is not built: `N` goes there.
+
+## No shader pause at dusk, night, rain or on foot · 27 December 2026
+
+Branch `feat/no-pause`, pinning Atum World candidate `3653abdd` (`feat/no-pause`). Profiling `TOUR=evening` (`PROFILE=1 GL=1`) showed `gl.linkProgram -> getProgramParameter` took 21.4 s of 38 s across 458 relinked shaders even with Chrome's `primed`/`again` pass, while no GDScript function exceeded 100 ms. `ahead.js` removes `primed`/`again`, filters the v2 `programs.json` by active screen density (`dpr <= 1` vs `dpr > 1`), stores standby occasions in compact typed arrays, compiles occasions (`dark`, `rain`, `foot`, `foot_dark`, `foot_rain`) on `atumAhead.soon()`, and frees unclaimed programs on `atumAhead.over()`. The game-side coordinator is extracted to `addons/anka_world/display/ahead.gd` (tested headless across two settings in `tests/anka_browser.gd`), holding only sky state (never delaying player view changes), while `main.gd` supplies only Malibu's rules. Spreading `visitors.set_down`, `gathering.set_down`, `crossers.prepare`, and `beachgoers.setup` across frames (~10 ms budget when `gently` is set) cut `STOOD morning` from 409 ms to **229 ms** at `2x` (**150 ms** at `1x`). After merging `#103`, `TOUR=evening` at `2x` reports dusk 130 ms, night 503 ms (single first-draw PSO/FBO frame), rain by night 381 ms, rain by day 116 ms, behind 69 ms, on foot 97 ms (`waited: 0, hurried: 0, missed: 2` of 1,290); 30 s morning memory is **2,907 MB** pre-GC / **2,882 MB** post-GC; WebKit `KEYS=g`, engine checks, and all four native shards pass. See [docs/godot-browser.md](docs/godot-browser.md#memory).
 
 ## A highway that flows, and no limit but the car's · 27 December 2026
 
@@ -1128,7 +1140,6 @@ Review of 0980ac4 found that an earlier v1 save on foot beside a rail could not 
 
 [Verification and fixed views](records/runs/engines/native-parity/README.md). Opus cleared 52fbec8. The packaged runtime combines native passing, brake lights, two-phase shoreline rendering and a paid Moonbucks handover. The browser suite and native checks passed. The separate Mac app launched through Metal. The real-time drive completed with no callback over 100 ms. The earlier app, private browser build and save formats remain available. No full-game parity claim.
 
-
 ## 19 December · Native shore and traffic integration
 
 [Both wave phases](docs/godot-shore.md) now have matching browser inputs for the pier and Carbon Beach. The rebuilt project passed lamp direction, braking and a rendered 2,260 m drive to the pier. These are local checks before the combined review. The prior application and browser edition remain intact.
@@ -1146,7 +1157,6 @@ The owner’s zero-loss Malibu One port request remains open. The native compari
 The [comparison record](records/runs/engines/malibu/README.md) captures the universal Mac app on Apple M2 after review. The final package includes the assisted turn fix, a regression for toggling traffic around the player, a compass icon from the existing browser asset and startup preparation of all 175 static sections. The timing trial took 8.95 s for section preparation, and the release capture took 11.31 s. Peak memory footprint in the timing trial was 1.57 GB. No paid assets, hosting or new npm dependencies. Native controller, avatar, beach, payment and save tests passed. The packaged application launched through Metal, generated 15 frames and passed signature verification. Only the arm64 binary was exercised.
 
 The unchanged browser source at 95a07e9 passed npm test, isolated Vite production build and network-disabled standalone driving. Bush Street tests initially lacked generated fixtures. Re-extraction and course generation in a separate output directory let both motion and course checks pass. The live browser build was not replaced. Remaining differences are listed in the native guide.
-
 
 ## 19 December 2026 · Native Malibu One review fix
 

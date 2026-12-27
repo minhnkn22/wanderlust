@@ -61,6 +61,12 @@ func surface(name: String, tint := Color.WHITE, laid := false, larger := 1.0) ->
 	return mat
 
 
+## The same picture as an image, for whoever lays several into one (landscape/ground.gd).
+func image(name: String, part: String) -> Image:
+	var picture := _picture(name, part)
+	return picture.get_image() if picture else null
+
+
 func _picture(name: String, part: String) -> Texture2D:
 	var file := "%s_%s.jpg" % [name, part]
 	if not rows[name].files.has(file): return null

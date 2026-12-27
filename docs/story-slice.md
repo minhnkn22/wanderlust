@@ -92,6 +92,27 @@ Measured 27 December 2026 on M2 Mac mini (8 GB), headless Chrome (`1280 × 720`,
 
 At 1× (`dpr=1`, before Big Sur shaders were merged): Stretch 1 = 1,195 / 1,407 MB (2,602 MB), Stretch 2 = 1,290 / 1,703 MB (2,993 MB), Stretch 3 crossing = 1,301 / 1,478 MB (2,779 MB), Stretch 3 evicted = 1,318 / 1,212 MB (2,530 MB), crossing worst frame 66.7 ms.
 
+### The whole, measured · 28 December 2026
+
+Chrome on the mini at 1x, with the shaders recorded anew (390 programs, 96 KB), all 26 checks of the story and 9 of the road:
+
+| | |
+| --- | --- |
+| Before one can move | 65 MB, 3.9 s |
+| From the bed to the car | 16.7 ms in the middle, longest 67 ms |
+| The first 158 m, driven by itself | 16.7 ms, longest 117 ms (2,333 with the old list of shaders) |
+| Highway 1, crossing into the second and third stretch | 16.7 ms, longest 183 and 200 ms |
+| Memory (`footprint`), end of the story | tab 1,483 MB, graphics 1,075 |
+| Memory while two stretches of road are there | tab 1,442 MB, graphics 1,965 |
+
+Memory is far over what it should be. Nothing here is measured on a MacBook yet, and only the first 158 m of the 3.7 km to breakfast are driven by this check.
+
+A stretch that was asked for and then jumped over is let go by the engine (`onward/road.gd`, `streets/town.gd`, #96); before, it could keep the same stretch from ever loading again.
+
+### Recording the shaders anew
+
+`sh places/bixby/tools/story_record.sh PAGE` plays the story and Highway 1 through on an ordinary and a sharp screen and writes `story_programs.json.xz` from nothing. Do it whenever a shader, a kind of surface or a place has changed. The check says so: with the houses of Santa Monica but the old list, `missed` was 91 and the picture stopped for 2.3 seconds 40 metres after the car set off.
+
 ## Measurements
 
 With shaders made ahead (`places/bixby/tools/story_programs.json.xz`, 318 programs across 1× and 2× densities, 71 KB compressed), `display/ahead.gd` occasions (`early`, `drive`, `bubueys`, `sf`), pre-built lighter meshes for Model Y (`dressing/lighter_files.gd`), initial web town fill limited to 160 m, and first-look warmup (from the wheel with its three mirrors, inside the room, and out of the door) behind the opening curtain — measured 27 December 2026 on the M2 Mac mini (8 GB) in headless Chrome (`1280 × 720`, local Brotli server, cold profile):
@@ -141,3 +162,17 @@ Pinned at Atum World's feat/titles, on main's #92. It brought `interface/titles.
 
 With the real café (27 December 2026, the same machine, others at work on it): 84 MB unpacked, 35 as they travel, ready in 3.1 to 3.7 s, Berkeley Street open 0.7 s after `N` and drawn about 2 s after it, page 359 to 481 MB,
 graphics process 169 to 212 MB, 16.7 ms a frame in the hotel. While the machine was short of memory the same step once took 14 s.
+
+## Two stop-gaps and a rule · 28 December 2026
+
+- In a browser nothing is saved on the road (`story.gd`, `_save_now`), since a page cannot begin there until its stretches have come. A page that is loaded again begins before the road.
+- `_step_warm` sets the camera's layers back when it ends. Without that the car's cabin and Bubuey's room were not drawn, and every check was green: `insides` in `storyState` says it now.
+- **Look at the pictures of each run** (`--shots`), whatever the checks say.
+
+## Highway handoff and recovery · 28 December 2026
+
+A cut pauses play and leaves the current stop intact until the next stretch opens. If the download fails, N retries. At a late crossing the player stops on the last visible ground. N for Bixby loads the bridge's own stretch before placing the car. The labelled Point Lobos and Santa Cruz cuts stay there until the move to San Francisco.
+
+Both immediate and periodic saves skip streamed stretches. An older save on an unavailable stretch keeps its wallet and stamps and starts at the guest room with the car outside. Native trips can still resume on a local stretch.
+
+The headless story test covers a missing stretch, retry, old saves, the periodic save and the Bixby cut. The full web export checks for the car, required parcels, scans and street sections before staging. Browser checks require visible neighbours and actual arrival on the highway. A failed recording round stops before replacing the repository's shader list. Use the engine's road and town cancellation fixes when updating the pin.

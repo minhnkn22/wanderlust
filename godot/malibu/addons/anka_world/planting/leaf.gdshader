@@ -33,11 +33,12 @@ void vertex() {
 }
 
 void fragment() {
-	if (!anka_mine(share, FRAGCOORD.xy)) discard;
 	// Where a leaf covers a sliver of a pixel, what its corners bring is carried on far beyond them: one such pixel lights up the picture.
 	float open = clamp(sky, 0.0, 1.0);
 	vec4 leaf = texture(map, UV);
 	float smaller = max(ANKA_SMALLER(map, UV), 0.0);
+	// Only after the pictures are read: a pixel given up earlier leaves its neighbours without the step from which the size of the copy is found.
+	if (!anka_mine(share, FRAGCOORD.xy)) discard;
 	vec3 colour = leaf.rgb * tint * mix(0.72, 1.1, open);
 	ALBEDO = colour;
 	// A smaller copy of a leafy picture is thinner than the leaves. This gives them their width back.
