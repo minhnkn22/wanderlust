@@ -160,6 +160,50 @@ Proposed for Atum World as [docs/proposals/ahead-memory.patch](../docs/proposals
 - **Game ready:** Tab + GPU 3,400 MB (baseline) / 2,594 MB (Step 3) → **2,315 MB** (Tab 1,110 MB, GPU 1,205 MB; WASM used 396 → **310 MB**).
 - **Driving +30 s:** Tab + GPU 3,294 MB (Step 3) → **3,180 MB** (Tab 1,355 MB, GPU 1,825 MB; GL total 669 → **627 MB**, Metal `IOAccelerator` 799 → **748 MB**, WASM used 436 → **385 MB**).
 
+### Step 5: Split read-once startup data into `boot.pck`, deduplicate car setup, and drop setup JSON
+
+- `browser.py` + [shell-bootpack.patch](../docs/proposals/shell-bootpack.patch) + [pack-bootpack.patch](../docs/proposals/pack-bootpack.patch) + `main.gd`: packs 198 confirmed read-once startup files (~127 MB: car/cabin GLBs, trees, boulders, walls, forecourt, drivers, crew + default avatar `people-pf`, terrain/interior textures, `pacific.bin`, `footing.bin`, setup JSONs; keeping lazily read `sounds.bin` and alternate avatar `people-pm` in `index.pck`) into `boot.pck`, preloads it in parallel, mounts it at startup, and truncates + unlinks `/boot.pck` from Emscripten MEMFS right after the initial `sync_world()`.
+- `lot_cars.gd`: caches `Car.sheet_of(folder)` by folder in `place()` and `beside()` (6 parses instead of ~483).
+- `scenery.gd`: shares `Car.kept("res://data/cars/model_y").instantiate()` in `dress()` instead of re-parsing `body.glb.bin` a second time, drops `world.parts` after building `tiles`, and tightens `ASK_WITHIN` 950 → **760 m** / `KEEP_WITHIN` 1,250 → **960 m** (still strictly outside the 590–710 m visibility ring).
+- `road.gd`, `lot.gd`, `bodywork.gd`, `later.gd`: unpacks `route.json` `samples` into packed float/byte arrays and drops raw `walls`/`posts`/`samples` JSON arrays on Compatibility; clears `_meshes`/`things`/`stalls` in `lot.gd` after `setup()`; frees GLB `bytes` and LOD `kept` arrays before `generate_scene()` in `bodywork.gd`; truncates temporary parcel `.pck` files before `remove_absolute()` in `later.gd`.
+- `ahead.js` ([ahead-memory.patch](../docs/proposals/ahead-memory.patch)): sets `EXTRA = 240` and deletes unclaimed precompiled programs 22 s after `seen()`.
+
+- **Game ready:** Tab 1,079 MB + GPU 1,288 MB = **2,367 MB** (WASM **343.5 / 275.1 MB** — down two Emscripten steps from 494.8 MB).
+- **Driving +30 s (pre-GC):** Tab 1,046 MB + GPU 1,710 MB = **2,756 MB** (**−1,868 MB / −40.4%** vs 4,624 MB baseline; Tab −32.1%, GPU −44.5%; WASM **412.3 / 347.2 MB**; GL **617.9 MB** [−60.0%]).
+- **Driving +30 s (post-GC):** Tab 982 MB + GPU 1,727 MB = **2,709 MB** (**−1,915 MB / −41.4%** vs baseline; JS heap **79.1 / 82.4 MB**).
+
+### Summary across steps (`SIZE=1470,830,2`, `KEYS=g`, 30 s drive)
+
+| Step | Tab (+30 s) | GPU (+30 s) | Tab + GPU (+30 s) | WASM (alloc / used) | GL total (tex / rb / buf) | Programs (live / used / drawn) | Can alter pixels? |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Baseline (`a11decdf`) | 1,541 MB | 3,083 MB | **4,624 MB** | 495 / 437 MB | 1,546 MB (1,224 / 56 / 266) | 1,774 | — |
+| 1. S3TC textures (`5dc650e0`) | 1,761 MB | 2,637 MB | 4,398 MB | 495 / 436 MB | 917 MB (592 / 56 / 269) | 2,320 | **Yes** (DXT1/DXT5 + 1 resize) |
+| 2. Reflection atlas = 2 (`e0584d97`) | 2,031 MB | 2,874 MB | 4,905 MB | 594 / 451 MB | 665 MB (343 / 56 / 266) | 2,649 | **Edge case** (only if >2 probes) |
+| 3. `ahead.js` cap + detach (`7cf98213`) | 1,450 MB | 1,844 MB | 3,294 MB | 495 / 436 MB | 669 MB (343 / 56 / 270) | 1,533 | No |
+| 4. Stream radius + crew + MEMFS (`9a261940`) | 1,355 MB | 1,825 MB | 3,180 MB | 495 / 385 MB | 627 MB (339 / 56 / 233) | 1,464 | **Edge case** (fast teleport/slow net) |
+| 5. `boot.pck` + WASM dedup (pre-GC) | 1,046 MB | 1,710 MB | **2,756 MB** | 412 / 347 MB | 618 MB (339 / 56 / 223) | 1,328 / 667 / 404 | **Edge case** (radius 760/960 m) |
+| 5. `boot.pck` + WASM dedup (post-GC) | 982 MB | 1,727 MB | **2,709 MB** | 412 / 347 MB | 619 MB (339 / 56 / 224) | 1,328 / 667 / 404 | Same as above |
+
+### Five largest remaining consumers (at +30 s post-GC, 2,709 MB total)
+
+1. **Compiled WebGL2/Metal shader programs (~1,065 MB total):** GPU `tag 14` (413 MB) + GPU `Owned physical footprint (unmapped)` Metal shader pipeline library (280 MB) + Renderer `tag 14` client-side program metadata (372 MB). `memory.mjs` measured 667 programs linked by Godot, of which only **404** ever issued a draw call — the remaining ~263 are Godot GLES3's eager unused base/instancing/depth specializations (~300–400 MB recoverable upstream in Godot or by lazy specialization).
+2. **GPU textures, renderbuffers & vertex buffers (`IOAccelerator (graphics)` = 715 MB; 618 MB WebGL tracked):** 339 MB textures (156 MB S3TC DXT1/DXT5, 32 MB 4096×4096 shadow atlas, 64 MB full/half-res screen targets, 50 MB remaining uncompressed RGB8/RGBA8 such as `ground-survey.webp` 3241×941 and 1024×3072 RGBA8), 56 MB 4× MSAA renderbuffers, and 223 MB vertex/index buffers (`9,781` buffers).
+3. **WASM linear memory + V8/WASM JIT (`Renderer tag 16` = 648 MB pre-GC / ~580 MB post-GC):** 412.3 MB allocated WASM linear memory (347 MB used, only 3.4 MB over the 343.5 MB Emscripten tier) + ~135 MB WASM ARM64 JIT code + ~80 MB JS heap.
+4. **Chrome Retina compositor / swapchain surfaces (273 MB in GPU process):** `Owned physical footprint (unmapped) (graphics)` (159 MB) + `IOSurface` (114 MB) at the 2940×1653 (`2×`) backing resolution.
+5. **Permanent MEMFS + runtime assets (~30 MB `index.pck` + ~38 MB `index.wasm`):** kept in the renderer process for lazy reads (`sounds.bin`, `people-pm`, scripts, shaders).
+
+### Changes that can alter pixels & how to switch each off
+
+- **S3TC texture compression + 1 resize (`e6023a81`, `5dc650e0`, saves ~632 MB GL / ~780 MB Metal VRAM):** `pictures_pack.gd` compresses 220 textures to DXT1/DXT5 and resizes `coast_sand_04_diff.webp.bin` from 768×768 to 1024×1024 (matching the `Texture2DArray` terrain stack). All 8 reference views at `HOUR=8.08` and `HOUR=15.5` passed `pictures.py` (0 colour fields differing). To switch off: comment out the `pictures_pack.gd` `run(...)` call in `godot/browser.py` (`data()`) and rebuild with `--only data` and `--only page`.
+- **Reflection probe atlas count (`e0584d97`, saves 248 MB GL cubemaps):** sets `reflections/reflection_atlas/reflection_count=2` in `godot/browser.py` (`shaders()`). Zero pixel difference today because only one `ReflectionProbe` (`surroundings`) exists; would only affect a scene with >2 active probes. To switch off: remove `reflections/reflection_atlas/reflection_count=2\n` in `godot/browser.py` (`shaders()`).
+- **Section streaming radius (`9a261940` + Step 5, saves ~43 MB GL buffers + ~50 MB WASM):** lowered `ASK_WITHIN` 2000 → 760 m and `KEEP_WITHIN` 2600 → 960 m in `godot/malibu/scenery.gd`. Visibility cuts off at 590–710 m so normal driving is identical, but on a very slow connection or fast jump a section between 590–760 m could arrive slightly later. To switch off: restore `ASK_WITHIN := 2000.0` and `KEEP_WITHIN := 2600.0` in `godot/malibu/scenery.gd`.
+
+### Measured vs assumed & optional visual trade-offs left to the owner
+
+- **Measured:** macOS `footprint -p` (Renderer + GPU), WebGL2 allocations/deletions, WASM alloc/used pages, JS heap, `pictures.py` on Step 1 at `HOUR=8.08` and `15.5` (`1470×830×2`).
+- **Not yet verified here:** M2 MacBook Air 16 GB hardware itself (measured on M-series Mac mini 8 GB), Safari/WebKit, Firefox, slow-line (`LINE=4,160,30`) on Step 5, drives longer than 30 s, and frame timing of Step 5 on an idle machine (Step 5's last `memory.mjs` run overlapped with a concurrent `godot/build.mjs`, though an earlier quiet Step 5 run measured 33.3 ms median / 50.1 ms p95).
+- **Optional visual trade-offs NOT taken (left to the owner):** halving the shadow atlas 4096×4096 → 2048×2048 (−24 MB GPU), resizing `ground-survey.webp` 3241×941 → 3240×940 so it fits S3TC 4×4 blocks (−10 MB GPU), or reducing MSAA/Retina backing scale (affects 273 MB swapchain + 93 MB screen/MSAA buffers).
+
 ## Still open
 
 - [What a review of the whole game found](review-browser.md), in order.

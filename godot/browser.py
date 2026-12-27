@@ -151,12 +151,67 @@ html/custom_html_shell="res://shell.html"
 """
 
 
+BOOT_DIRS = ("trees", "boulders", "walls", "drivers", "forecourt")
+BOOT_FILES = (
+    "pacific.bin", "footing.bin", "cabin.glb.bin", "cabin.lighter.bin",
+    "vehicle.glb.bin", "sky-low.webp.bin", "sky-high.webp.bin", "ground-survey.webp.bin",
+    "plates.png.bin", "lot.json", "yards.json", "kerb.json", "highway.json", "beaches.json",
+    "beach_0.bin", "beach_1.bin",
+)
+BOOT_PREFIXES = (
+    "people-f01", "people-f02", "people-f12", "people-m01", "people-m05", "people-pf",
+    "coast_sand", "grass_path", "aerial_rocks", "rocky_terrain", "kiara_interior",
+    "lythwood_lounge", "illovo_beach_balcony", "art_", "oak_", "linen_", "plaster_",
+    "japanese_cedar",
+)
+
+
+def _boot_paths(data_dir):
+    """Files read exclusively once during _ready(), packed into boot.pck so main.gd can unlink it from Emscripten MEMFS afterwards."""
+    out = []
+    for sub in BOOT_DIRS:
+        p = data_dir / sub
+        if p.is_dir():
+            out.extend(f for f in p.rglob("*") if f.is_file())
+    cars = data_dir / "cars"
+    if cars.is_dir():
+        for f in cars.rglob("*"):
+            if f.is_file() and f.name in ("body.glb.bin", "body.lighter.bin", "far.glb.bin", "far.lighter.bin"):
+                out.append(f)
+    for f in data_dir.iterdir():
+        if f.is_file() and (f.name in BOOT_FILES or f.name.startswith(BOOT_PREFIXES)):
+            out.append(f)
+    return sorted(set(out))
+
+
 def export(game, page, template):
     (game / "export_presets.cfg").write_text(PRESET.format(template=template.resolve()))
     shutil.copy(ENGINE / "tools/play/web/shell.html", game)
-    for old in page.glob("index.*"):
+    shell_patch = HERE.parent / "docs/proposals/shell-bootpack.patch"
+    if shell_patch.exists() and "boot.pck" not in (game / "shell.html").read_text():
+        run("patch", "-p0", str(game / "shell.html"), str(shell_patch))
+    for old in list(page.glob("index.*")) + list(page.glob("boot.pck*")):
         old.unlink()
-    run(os.environ["GODOT"], "--headless", "--path", game, "--export-release", "Web", page / "index.html")
+    data_dir = game / "data"
+    boot_stage = game.parent / "_boot_stage"
+    shutil.rmtree(boot_stage, ignore_errors=True)
+    moved = []
+    try:
+        for src in _boot_paths(data_dir):
+            rel = src.relative_to(data_dir)
+            dst = boot_stage / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(src), str(dst))
+            moved.append((src, dst))
+        if moved:
+            print(run(os.environ["GODOT"], "--headless", "--script", ENGINE / "tools/play/parcel.gd", "--", boot_stage.resolve(), "res://data", (page / "boot.pck").resolve()).strip().splitlines()[-1])
+        run(os.environ["GODOT"], "--headless", "--path", game, "--export-release", "Web", page / "index.html")
+    finally:
+        for src, dst in moved:
+            if dst.exists():
+                src.parent.mkdir(parents=True, exist_ok=True)
+                shutil.move(str(dst), str(src))
+        shutil.rmtree(boot_stage, ignore_errors=True)
     # Emscripten draws into a picture of its own and copies it to the page each frame, asking the graphics card twice how it stands. Godot draws a whole window every time and needs none of it.
     script = page / "index.js"
     text = script.read_text()
@@ -177,7 +232,19 @@ def export(game, page, template):
         run("patch", "-p0", str(page / "ahead.js"), str(ahead_patch))
     # The shaders that a run of the game asked for (tests/browser/try.mjs with TOUR and PROGRAMS), made while the files travel.
     (page / "programs.json").write_bytes(lzma.decompress((HERE / "browser_programs.json.xz").read_bytes()))
-    print(run("node", ENGINE / "tools/play/web/pack.mjs", page).strip())
+    pack_script = ENGINE / "tools/play/web/pack.mjs"
+    pack_patch = HERE.parent / "docs/proposals/pack-bootpack.patch"
+    temp_pack = None
+    if pack_patch.exists() and "boot.pck" not in pack_script.read_text():
+        temp_pack = game.parent / "_pack.mjs"
+        shutil.copy(pack_script, temp_pack)
+        run("patch", "-p0", str(temp_pack), str(pack_patch))
+        pack_script = temp_pack
+    try:
+        print(run("node", pack_script, page).strip())
+    finally:
+        if temp_pack and temp_pack.exists():
+            temp_pack.unlink()
 
 
 def main():

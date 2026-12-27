@@ -61,9 +61,9 @@ var begins := Vector3.INF
 var _begun := false
 var _come := {}
 var _ask_again := 0
-# Sections are visible within 590 m (hidden past 710 m). Ask 950 m ahead (~47 s at 45 mph) and release beyond 1250 m so distant sections do not sit in RAM and VRAM.
-const ASK_WITHIN := 950.0
-const KEEP_WITHIN := 1250.0
+# Sections are visible within 590 m (hidden past 710 m). Ask 760 m ahead and release beyond 960 m so distant unseen sections do not sit in RAM and VRAM.
+const ASK_WITHIN := 760.0
+const KEEP_WITHIN := 960.0
 # Those that came along the way. An app has all of them, and keeps them.
 var _brought := {}
 const GLOW_OPACITY := 0.083
@@ -254,8 +254,10 @@ func setup():
 	for row in world.parts:
 		tiles[row.id] = Rect2(row.min[0],row.min[2],row.max[0]-row.min[0],row.max[2]-row.min[2])
 		total_vertices += int(row.vertices)
+	var first_tile: String = world.parts[0].id
+	world.erase("parts")
 	if not begins.is_finite(): begins = vector(world.stations[0].position)
-	if not Later.here(DATA+world.parts[0].id+".glb.bin"):
+	if not Later.here(DATA+first_tile+".glb.bin"):
 		later.together = 6
 		_ask(Vector2(begins.x, begins.z), 700.0)
 		later.hurry()
@@ -520,12 +522,13 @@ var cabin: Node3D
 func dress(car: Node3D):
 	var sheet: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA + "body.json"))
 	bodywork.scan_folder = DATA
-	var body := Bodywork.read(DATA + "cars/model_y/body.glb.bin")
+	var car_script := preload("res://addons/anka_world/vehicles/car.gd")
+	var body: Node3D = car_script.kept(DATA + "cars/model_y").instantiate()
 	body.name = "body"
 	car.add_child(body)
 	bodywork.setup(body, sheet)
 	# The car says where its number plate goes, and the region brings the picture.
-	for row in sheet.get("plates", []): body.add_child(preload("res://addons/anka_world/vehicles/car.gd").plate(row, texture("plate.png")))
+	for row in sheet.get("plates", []): body.add_child(car_script.plate(row, texture("plate.png")))
 	Surroundings.adopt(car)
 	cabin = Bodywork.read(DATA + "cabin.glb.bin")
 	cabin.name = "cabin"

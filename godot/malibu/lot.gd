@@ -44,6 +44,10 @@ func setup(scenery, traffic: Array, plates: Dictionary) -> void:
 			if scenery.flora and scenery.flora.cover: scenery.flora.cover.add_blocker(node.mesh, Transform3D())
 	_furnish(scenery)
 	_park(scenery, traffic, plates)
+	# Raw JSON setup arrays are no longer needed once draw(), _furnish(), and _park() finish.
+	_meshes.clear()
+	things.clear()
+	stalls.clear()
 
 
 ## So many times as light as the car park's own asphalt.

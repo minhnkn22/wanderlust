@@ -153,6 +153,8 @@ const INIT_SCRIPT = () => {
       renderbuffers: new Map(),
       buffers: new Map(),
       programs: new Set(),
+      usedPrograms: new Set(),
+      drawnPrograms: new Set(),
       shaders: new Set(),
       fboBindings: new Map(), // fbo -> Map(attachment -> {kind, obj})
       texCreated: 0,
@@ -430,7 +432,8 @@ const INIT_SCRIPT = () => {
     'createBuffer', 'deleteBuffer', 'bindBuffer', 'bufferData',
     'createFramebuffer', 'deleteFramebuffer', 'bindFramebuffer',
     'framebufferTexture2D', 'framebufferTextureLayer', 'framebufferRenderbuffer',
-    'createProgram', 'deleteProgram', 'createShader', 'deleteShader',
+    'createProgram', 'deleteProgram', 'useProgram', 'createShader', 'deleteShader',
+    'drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced',
   ]) orig[k] = P[k]
 
   P.activeTexture = function (unit) {
@@ -784,6 +787,10 @@ const INIT_SCRIPT = () => {
   // Programs & Shaders
   P.createProgram = function () { const p = orig.createProgram.call(this); if (p) mem.gl.programs.add(p); return p }
   P.deleteProgram = function (p) { mem.gl.programs.delete(p); return orig.deleteProgram.call(this, p) }
+  P.useProgram = function (p) { stateOf(this).boundProg = p; if (p) mem.gl.usedPrograms.add(p); return orig.useProgram.call(this, p) }
+  for (const dn of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced']) {
+    P[dn] = function (...a) { const p = stateOf(this).boundProg; if (p) mem.gl.drawnPrograms.add(p); return orig[dn].apply(this, a) }
+  }
   P.createShader = function (t) { const s = orig.createShader.call(this, t); if (s) mem.gl.shaders.add(s); return s }
   P.deleteShader = function (s) { mem.gl.shaders.delete(s); return orig.deleteShader.call(this, s) }
 
@@ -1003,6 +1010,8 @@ const INIT_SCRIPT = () => {
         bufMB: +(bufBytes / 1048576).toFixed(1),
         bufCount: mem.gl.buffers.size,
         programs: mem.gl.programs.size,
+        usedPrograms: mem.gl.usedPrograms.size,
+        drawnPrograms: mem.gl.drawnPrograms.size,
         shaders: mem.gl.shaders.size,
         texByFormatMB: roundMap(texByFormat),
         texByTargetMB: roundMap(texByTarget),
@@ -1086,7 +1095,7 @@ async function sample(label, includeTop = false) {
     `OS: tab ${os.renderer?.footprintMB ?? '?'} MB + GPU ${os.gpu?.footprintMB ?? '?'} MB = ${os.tabPlusGpuMB} MB | ` +
     `WASM: ${w.totalMB}/${w.nonZeroMB} MB (alloc/used) | ` +
     `JS: ${j.usedMB}/${j.totalMB} MB | ` +
-    `GL: ${g.totalMB} MB (tex ${g.texMB} [${g.texCount}], rb ${g.rbMB} [${g.rbCount}], buf ${g.bufMB} [${g.bufCount}], prog ${g.programs})` +
+    `GL: ${g.totalMB} MB (tex ${g.texMB} [${g.texCount}], rb ${g.rbMB} [${g.rbCount}], buf ${g.bufMB} [${g.bufCount}], prog ${g.programs}/${g.usedPrograms}/${g.drawnPrograms})` +
     (snap?.frames ? ` | frames: mid ${snap.frames.midMs}ms p95 ${snap.frames.p95Ms}ms max ${snap.frames.maxMs}ms` : '')
   )
   return row
@@ -1126,6 +1135,12 @@ if (secs >= 15) {
 }
 await waitUntil(secs * 1000)
 const finalRow = await sample(`drive_${secs}s`, true)
+
+// Also report true retained footprint after a V8 GC cycle (separate from the live pre-GC reading above).
+await soon(cdp.send('HeapProfiler.enable'), 5000)
+await soon(cdp.send('HeapProfiler.collectGarbage'), 10000)
+await new Promise((k) => setTimeout(k, 800))
+await sample(`drive_${secs}s_gc`, false)
 
 // Print detailed breakdown from final snapshot
 const s = finalRow.snap

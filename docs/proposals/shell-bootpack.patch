@@ -1,0 +1,13 @@
+--- a/tools/play/web/shell.html
++++ b/tools/play/web/shell.html
+@@ -44,8 +44,9 @@
+   const shown = setInterval(show, 100)
+   // The shaders are made while the files travel. No list, or one the browser cannot use: then Godot makes them itself, later.
+   const paint = fetch('programs.json').then((r) => (r.ok ? r.text() : null)).then((text) => { if (text) atumAhead.begin(document.getElementById('canvas'), text) }).catch((why) => console.warn('No shaders ahead:', why))
++  const boot = Object.hasOwn(window.atumPieces ?? {}, 'boot.pck') ? engine.preloadFile('boot.pck', 'boot.pck', window.atumPieces['boot.pck'].reduce((a, [, n]) => a + n, 0)) : Promise.resolve()
+   const start = engine.start
+-  engine.start = (...how) => paint.then(() => atumAhead.ready).then(async () => {
++  engine.start = (...how) => Promise.all([paint.then(() => atumAhead.ready), boot]).then(async () => {
+     come = 1
+     show()
+     clearInterval(shown)

@@ -1,4 +1,13 @@
 # Wanderlust development log
+## Browser memory meter and 40% footprint cut · 27 December 2026
+
+Branch `t3/browser-memory-reduction`. Built `godot/tests/browser/memory.mjs` (macOS `footprint -p` for tab + GPU, WebGL2 allocation/program tracker, WASM alloc/used pages) and cut Chrome tab + GPU physical footprint at 30 s of driving (`1470×830×2`, `KEYS=g`) from **4,624 MB** (Tab 1,541 + GPU 3,083) to **2,756 MB** pre-GC / **2,709 MB** post-GC (Tab 1,046 / 982 + GPU 1,710 / 1,727; **−40.4% / −41.4%**, GL tracked memory −60%).
+
+- **S3TC textures (`e6023a81`, `5dc650e0`, pixel-altering format change):** pre-packed 220 textures to DXT1/DXT5 + zstd (−632 MB GL / −780 MB Metal VRAM); `pictures.py` passes all 8 views at `8.08` and `15.5`.
+- **Reflection atlas (`e0584d97`):** 64 → 2 slots (−248 MB GL cubemaps).
+- **`ahead.js` shader cap + detach + free (`7cf98213`, `docs/proposals/ahead-memory.patch`):** capped precompile to early + drive slice, detached shaders after link, freed 27 MB `programs.json` data (−1,611 MB vs Step 2).
+- **Streaming + MEMFS + WASM dedup (`a10dad09`, `9a261940`, Step 5):** tightened section radius (`ASK_WITHIN` 760 m, `KEEP_WITHIN` 960 m), deduplicated crew glTFs & `model_y` & 483 `Car.sheet_of()` parses, zero-copy `copy_to_fs`, split 198 read-once startup files into `boot.pck` and unlinked after `_ready()`, dropped setup JSON arrays. Full breakdown and toggle instructions in [docs/godot-browser.md](docs/godot-browser.md#memory).
+
 ## Rings on the road, and the rest of the review · 27 December 2026
 
 Branch feat/browser-picture, in Atum World fix/browser-picture. The owner drove toward the low sun, saw wavy rings on the road and asked for everything on [the open list](docs/review-browser.md).

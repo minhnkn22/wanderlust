@@ -1,11 +1,11 @@
 --- a/tools/play/web/ahead.js
 +++ b/tools/play/web/ahead.js
-@@ -12,10 +12,10 @@
+@@ -12,16 +12,17 @@
    const gl = WebGL2RenderingContext.prototype
    const { attachShader, compileShader, createProgram, createShader, deleteProgram, deleteShader, detachShader, getExtension, getProgramInfoLog, getProgramParameter, getShaderInfoLog, getShaderParameter, linkProgram, shaderSource, transformFeedbackVaryings } = gl
    const open = HTMLCanvasElement.prototype.getContext
 -  const TOGETHER = 24, LATER = 10
-+  const TOGETHER = 24, LATER = 10, EXTRA = 280
++  const TOGETHER = 24, LATER = 10, EXTRA = 240
  
    const lines = [], line = new Map(), shaders = [], known = new Map(), programs = [], listed = new Map(), asked = new Map(), early = new Set(), extensions = new Set(), order = new Set()
 -  let given = null, watching = true
@@ -13,7 +13,15 @@
    // What is ready, for the one picture (context) it was made in, what is being made and what waits for its turn. All are empty again if the graphics card forgets everything.
    const made = new Map(), under = [], waiting = []
    // The shaders that are on the list, and those of them that this graphics card would not have.
-@@ -60,45 +60,64 @@
+   const expected = new Set(), refused = new Set()
+   let home = null, settle = null, drop = null
+-  const told = window.atumAhead = { all: 0, done: 0, taken: 0, waited: 0, hurried: 0, missed: 0, list, begin, seen: () => { watching = false }, ready: Promise.resolve() }
++  let prune = null
++  const told = window.atumAhead = { all: 0, done: 0, taken: 0, waited: 0, hurried: 0, missed: 0, list, begin, seen: () => { watching = false; if (!recording && prune) setTimeout(prune, 22000) }, ready: Promise.resolve() }
+ 
+   const mark = (text) => {
+     let a = 0xdeadbeef, b = 0x41c6ce57
+@@ -60,45 +61,72 @@
  
    // Everything on the list, in the picture that the game will draw into. Takes the list, answers when all is made.
    function begin(canvas, text) {
@@ -60,6 +68,14 @@
      let finish
      told.ready = new Promise((then) => { finish = then })
      home = on
++    prune = () => {
++      if (recording || home !== on) return
++      for (const arr of made.values()) for (const p of arr) deleteProgram.call(on, p)
++      made.clear(); expected.clear()
++      for (const row of waiting) drop(row.slice(0, 2))
++      waiting.length = 0
++      releaseSource()
++    }
 +    const releaseSource = () => {
 +      if (recording) return
 +      lines.length = 0; line.clear(); shaders.length = 0; known.clear(); programs.length = 0; listed.clear(); early.clear(); order.clear(); keys.length = 0
@@ -91,7 +107,7 @@
        if (getProgramParameter.call(on, program, on.LINK_STATUS)) made.set(key, [...(made.get(key) ?? []), program])
        else { deleteProgram.call(on, program); for (const p of parts) refused.add(keys[p]) }
        drop(parts)
-@@ -118,15 +137,16 @@
+@@ -118,15 +146,16 @@
          const program = createProgram.call(on)
          attachShader.call(on, program, shader(v))
          attachShader.call(on, program, shader(f))
@@ -110,7 +126,7 @@
      }
      turn()
    }
-@@ -150,23 +170,32 @@
+@@ -150,23 +179,32 @@
    gl.detachShader = function (program, shader) { program.parts = program.parts?.filter((s) => s !== shader); detachShader.call(this, program, shader) }
    gl.transformFeedbackVaryings = function (program, names, mode) { program.varyings = names; program.mode = mode; transformFeedbackVaryings.call(this, program, names, mode) }
    // One that is ready; or one that is being made, which is sooner there than a new one; or none, and then nobody else begins it.
@@ -148,7 +164,7 @@
      }
      else if (told.all) told.missed++
    }
-@@ -174,26 +203,38 @@
+@@ -174,26 +212,38 @@
      // Linked a second time, it is another program.
      if (program.ahead) { deleteProgram.call(this, program.ahead); program.ahead = undefined }
      const key = nameOf(program), ahead = this === home ? hand(key) : undefined, parts = program.parts ?? []

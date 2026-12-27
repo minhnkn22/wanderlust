@@ -55,6 +55,8 @@ const PEOPLE := "res://data/people"
 var _asked_people := false
 
 func _ready():
+	if OS.has_feature("web") and FileAccess.file_exists("/boot.pck"):
+		ProjectSettings.load_resource_pack("/boot.pck", false)
 	var args = OS.get_cmdline_user_args()
 	capture = args.has("--capture")
 	offscreen_capture = capture and args.has("--offscreen")
@@ -171,6 +173,11 @@ func _ready():
 	else:
 		opening = 1.0 if get_tree().current_scene == self else 0.0
 		sync_world(.016,true)
+	# All read-once startup data (cars, trees, boulders, walls, crew, audio/ocean packs) is now in memory; drop /boot.pck from Emscripten MEMFS.
+	if OS.has_feature("web") and FileAccess.file_exists("/boot.pck"):
+		var f := FileAccess.open("/boot.pck", FileAccess.WRITE)
+		if f: f.close()
+		DirAccess.remove_absolute("/boot.pck")
 
 # Those who cross the road, and those on the beach and the pier.
 func _people_come(gently: bool):
