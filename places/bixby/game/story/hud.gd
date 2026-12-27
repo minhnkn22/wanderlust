@@ -62,7 +62,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	var id: String = keys.pressed(event, game.state())
 	if id == "":
 		if event.keycode == KEY_SPACE and game.card_open():
-			game.act("skip")
+			game.act("skip_all")
 		return
 	if id == "guide":
 		guide.visible = not guide.visible
@@ -87,10 +87,11 @@ func show_now(dt: float) -> void:
 		if card.get("footer", "") != "": lines.append(str(card.footer))
 		card_label.text = "\n".join(lines)
 
-	var extra := []
-	for item in info.get("extra_hints", []):
-		extra.append(item)
-	hint.show_rows(keys.hint(game.state(), extra))
+	var rows: Array = keys.hint(game.state())
+	var extra: Array = info.get("extra_hints", [])
+	if not extra.is_empty():
+		rows.push_front(extra)
+	hint.show_rows(rows)
 	credit_label.text = info.get("credit", game.credit_text())
 
 	var room := get_viewport().get_visible_rect().size

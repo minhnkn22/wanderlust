@@ -1,0 +1,247 @@
+extends SceneTree
+## Slice 1 story test (headless):
+## 1. Proves journey.gd works on a completely different second-location fixture (data only, no place-name hardcoding).
+## 2. Plays story.tscn end to end: 8:06 wake -> 3 opening cards -> door collision & open -> enter car ->
+##    manual drive to Bubuey's -> pay default breakfast once -> no duplicate charge on repeat ->
+##    13 labelled unbuilt cuts (0 simulated miles, 0 road pay, 0 production stamps) ->
+##    Fort Point proximity arrival -> 775 Bush St desk check-in -> 17 preview flags -> end card -> free roam ->
+##    save & reload continuity -> existing Bixby saves untouched.
+
+const Journey := preload("res://journey.gd")
+const DT := 1.0 / 60.0
+
+var ok := true
+var checks := 0
+
+
+func check(good: bool, what: String) -> void:
+	checks += 1
+	if good:
+		return
+	ok = false
+	push_error("STORY TEST FAIL: " + what)
+
+
+func _initialize() -> void:
+	run.call_deferred()
+
+
+func _press(scene, id: String) -> void:
+	var e := InputEventKey.new()
+	e.physical_keycode = scene.hud.keys._row(id)["keys"][0]
+	e.pressed = true
+	scene.hud._unhandled_key_input(e)
+
+
+func _open_story(save_prefix: String) -> Node3D:
+	var scene: Node3D = load("res://story.tscn").instantiate()
+	scene.saves = save_prefix
+	root.add_child(scene)
+	return scene
+
+
+func test_second_location_data_only() -> void:
+	var j := Journey.new()
+	var custom_journey := {
+		"version": 1,
+		"name": "Inland Line",
+		"region": "Kansai",
+		"area": "Uji",
+		"origin": "uji/inn",
+		"destination": "nara/ryokan",
+		"finish_view": "Sarusawa Pond · Lookout",
+		"route_miles_reference": 24,
+		"start": {
+			"name": "Ada",
+			"hour": 7.5,
+			"cash_cents": 3000,
+			"scene": "south",
+		},
+		"opening": [
+			{"kicker": "{area} / {region}", "title": "Wanderlust", "body": "{miles} miles north to the {goal}"},
+			{"kicker": "{address}", "title": "Morning, {name}", "body": "First stop is {meal} for breakfast."},
+		],
+		"first_stop": {"venue": "uji/tea", "order": ["matcha"], "tip": 10},
+		"checkpoints": [
+			{"id": "inn", "name": "River Inn", "venue": "uji/inn", "rule": "home", "scene": "south", "cut": false},
+			{"id": "tea", "name": "Tea Stall", "venue": "uji/tea", "rule": "order", "scene": "south", "cut": false},
+			{"id": "pass", "name": "Hill Pass", "rule": "near", "scene": "north", "cut": true},
+			{"id": "pond", "name": "Sarusawa Pond · Lookout", "rule": "near", "radius": 30.0, "scene": "north", "cut": false, "at": [0.0, 0.0, -40.0]},
+			{"id": "ryokan", "name": "Nara Ryokan", "venue": "nara/ryokan", "rule": "checkin", "scene": "north", "cut": false},
+		],
+	}
+	var custom_venues := {
+		"uji/inn": {"id": "uji/inn", "name": "River Inn", "address": "12 Bridge Rd", "letter": "I", "scene": "south", "welcome": "Tea is warm."},
+		"uji/tea": {
+			"id": "uji/tea", "name": "Tea Stall", "address": "44 Mill Ln", "letter": "T", "scene": "south",
+			"default_order": ["matcha"], "default_tip": 10,
+			"menu": [{"id": "matcha", "name": "Matcha", "item": "coffee", "price": 500}],
+		},
+		"nara/ryokan": {"id": "nara/ryokan", "name": "Nara Ryokan", "address": "8 Deer Way", "letter": "R", "scene": "north", "welcome": "Welcome to Nara."},
+	}
+	check(j.open_dict(custom_journey, custom_venues), "Second location opens from data alone")
+	check(j.earned_preview_count() == 1 and j.preview_stamps.get("inn", false), "Second location earns home stamp")
+	check(j.current_card().kicker == "Uji / Kansai", "Second location card 1 formatted from data")
+	j.advance_opening()
+	check(j.current_card().title == "Morning, Ada" and j.current_card().body == "First stop is Tea Stall for breakfast.", "Second location card 2 formatted from data")
+	j.advance_opening()
+	check(j.active_pin().venue == "uji/tea" and j.active_pin().letter == "T", "Second location pin targets custom cafe")
+	var pay1 := j.pay_order("uji/tea")
+	check(pay1.ok and j.cash_cents == 2450 and j.preview_stamps.tea, "Second location charges 550 cents once")
+	var pay2 := j.pay_order("uji/tea")
+	check(not pay2.ok and pay2.already_paid and j.cash_cents == 2450, "Second location blocks duplicate charge")
+	var cut := j.advance_cut()
+	check(cut.ok and cut.id == "pass" and j.active_scene == "north" and j.driven_metres == 0.0 and j.cash_cents == 2450, "Second location cut advances scene without miles or pay")
+	var arr := j.check_proximity(Vector3(0.0, 0.0, -35.0))
+	check(arr.get("ok", false) and arr.id == "pond", "Second location proximity check earns lookout")
+	var ci := j.check_in("nara/ryokan")
+	check(ci.ok and j.earned_preview_count() == 5 and j.end_card_open, "Second location check-in completes 5/5")
+	check(j.close_end_card() and j.free_roam, "Second location enters free roam")
+
+
+func run() -> void:
+	test_second_location_data_only()
+
+	# Snapshot any pre-existing Bixby save file metadata so we can prove it is untouched.
+	var bixby_save := ProjectSettings.globalize_path("user://game.auto")
+	var bixby_existed := FileAccess.file_exists(bixby_save)
+	var bixby_bytes := FileAccess.get_file_as_bytes(bixby_save) if bixby_existed else PackedByteArray()
+
+	var save_dir := OS.get_cache_dir().path_join("wanderlust-story-test-%d" % OS.get_process_id())
+	var save_prefix := save_dir.path_join("story")
+	var scene := _open_story(save_prefix)
+	await process_frame
+
+	# 1. Start state: 8:06 at Dewey Street, 3 title cards, dewey preview flag earned.
+	check(absf(scene.journey.hour - 8.1) < 0.01 and scene.journey.clock_text() == "8:06 AM", "Starts at 8:06 AM, got " + scene.journey.clock_text())
+	check(scene.journey.cash_cents == 5000, "Starts with $50.00")
+	check(scene.journey.earned_preview_count() == 1 and scene.journey.preview_stamps.get("dewey", false), "Starts with dewey preview flag earned")
+	check(scene.journey.earned_production_count() == 0, "Production stamps start at 0")
+
+	var c1: Dictionary = scene.journey.current_card()
+	check(c1.kicker == "Santa Monica / California" and c1.title == "Wanderlust" and c1.body == "452 miles north to the Golden Gate Bridge", "Opening card 1 exact wording: %s" % [c1])
+	_press(scene, "skip")
+	var c2: Dictionary = scene.journey.current_card()
+	check(c2.kicker == "HIGHWAY 1 / NORTHBOUND" and c2.title == "The open road" and c2.body == "Your car is waiting outside. Stop anywhere along the coast.", "Opening card 2 exact wording: %s" % [c2])
+	_press(scene, "skip")
+	var c3: Dictionary = scene.journey.current_card()
+	check(c3.kicker == "2392 Dewey St" and c3.body == "First stop is Bubuey's for breakfast.", "Opening card 3 exact wording: %s" % [c3])
+	_press(scene, "skip")
+	check(not scene.journey.card_open(), "Opening cards closed after third card")
+	check(scene.journey.last_notice == "Your room is ready. Set an alarm or rest for a while. The car is outside on Dewey Street.", "Room welcome text matches")
+
+	# 2. Door blocks walker while shut; E opens door; walker steps outside to street.
+	var door_pos: Vector3 = scene.venue_anchor("sm/dewey", "door")
+	scene.walker.place(Vector3(door_pos.x + 0.65, scene.walker.body.y, door_pos.z))
+	for i in 45:
+		scene.walker.step(DT, Vector2(0, 1), PI * 0.5, 1.4)
+	check(scene.walker.body.x > door_pos.x + 0.12, "Shut door stops walker (x=%.2f, door=%.2f)" % [scene.walker.body.x, door_pos.x])
+	_press(scene, "use")
+	check(scene.shells["sm/dewey"].door_open(), "Door opened on E")
+	for i in 120:
+		scene.walker.step(DT, Vector2(0, 1), PI * 0.5, 1.4)
+	check(scene.walker.body.x < door_pos.x - 1.0, "Walker walked out of door onto street (x=%.2f)" % scene.walker.body.x)
+
+	# 3. Enter car outside and drive by hand north along the model street to Bubuey's.
+	check(scene.ride != null, "Player car is present")
+	var car_pos: Vector3 = scene.ride.car.position
+	scene.walker.place(Vector3(car_pos.x + 1.5, scene.town.footing.floor_height_at(car_pos), car_pos.z))
+	_press(scene, "enter")
+	check(scene.state() == "car", "Entered car on F")
+
+	var bubueys_bay: Vector3 = scene.venue_anchor("sm/bubueys", "bay")
+	var start_z: float = scene.ride.car.position.z
+	for i in 700:
+		var before: Vector3 = scene.ride.car.position
+		scene.ride.step(DT, Vector2(0.0, 0.85), false, 0.0, before)
+		scene.journey.add_driven_metres(Vector2(scene.ride.car.position.x - before.x, scene.ride.car.position.z - before.z).length())
+		if scene.ride.car.position.z <= bubueys_bay.z + 4.0:
+			break
+	for i in 180:
+		scene.ride.step(DT, Vector2.ZERO, true, 0.0, scene.ride.car.position)
+	check(scene.ride.car.position.z < start_z - 80.0 and scene.journey.driven_metres > 80.0, "Manual drive reached Bubuey's end of street (driven=%.1f m, z=%.1f)" % [scene.journey.driven_metres, scene.ride.car.position.z])
+
+	# 4. Exit car, walk to Bubuey's counter, pay default breakfast once, confirm no duplicate charge.
+	_press(scene, "leave")
+	check(scene.state() == "foot", "Exited car at Bubuey's")
+	var counter_pos: Vector3 = scene.venue_anchor("sm/bubueys", "counter")
+	scene.walker.place(Vector3(counter_pos.x, scene.town.footing.floor_height_at(counter_pos), counter_pos.z))
+	var cash_before: int = scene.journey.cash_cents
+	_press(scene, "use")
+	check(scene.journey.preview_stamps.get("berkeley", false), "Breakfast order earned berkeley preview flag")
+	check(scene.journey.cash_cents == cash_before - 2013, "Charged $20.13 once (cash=%d)" % scene.journey.cash_cents)
+	# Repeat order attempt: must not charge again.
+	_press(scene, "use")
+	check(scene.journey.cash_cents == cash_before - 2013, "No duplicate charge on repeat E (cash=%d)" % scene.journey.cash_cents)
+	var dup: Dictionary = scene.journey.pay_order("sm/bubueys")
+	check(not dup.ok and dup.get("already_paid", false) and scene.journey.cash_cents == cash_before - 2013, "No duplicate charge via pay_order")
+
+	# 5. Labelled advances through the 13 unbuilt legs, one named stop per action.
+	var expected_cuts := [
+		"incline", "pch", "cross-creek", "santa-barbara", "pismo", "piedras-blancas",
+		"ragged-point", "gorda", "julia-pfeiffer", "bixby", "point-lobos", "santa-cruz", "san-francisco",
+	]
+	var driven_before_cuts: float = scene.journey.driven_metres
+	var cash_before_cuts: int = scene.journey.cash_cents
+	for cp_id in expected_cuts:
+		var next_pin: Dictionary = scene.journey.active_pin()
+		check(next_pin.id == cp_id and next_pin.cut, "Next cut is %s, got %s" % [cp_id, next_pin.get("id", "")])
+		_press(scene, "advance")
+		check(scene.journey.preview_stamps.get(cp_id, false), "Cut earned preview flag for " + cp_id)
+	check(absf(scene.journey.driven_metres - driven_before_cuts) < 0.001, "Cuts credited zero simulated mileage")
+	check(scene.journey.cash_cents == cash_before_cuts, "Cuts credited zero road pay")
+	check(scene.journey.earned_production_count() == 0, "Cuts credited zero production stamps")
+	check(scene.journey.active_scene == "sf", "Switched to SF model street scene")
+
+	# 6. Reach Fort Point by proximity (within 45 m of [0, 0, -82]).
+	var fp_pos: Vector3 = scene.extra_anchor("sf/fort-point", "viewpoint")
+	scene.walker.place(Vector3(fp_pos.x, scene.town.footing.floor_height_at(fp_pos), fp_pos.z + 10.0))
+	await process_frame
+	check(scene.journey.preview_stamps.get("fort-point", false), "Fort Point earned by proximity")
+	check(scene.journey.last_notice.contains("Golden Gate Bridge · Fort Point") and scene.journey.last_notice.contains("7 to photograph the bay"), "Fort Point notice matches: " + scene.journey.last_notice)
+	check(scene.journey.active_pin().venue == "sf/golden-gate" and scene.journey.active_pin().letter == "H", "Pin updated to 775 Bush Street hotel")
+
+	# 7. Walk to Golden Gate Hotel desk at 775 Bush Street, check in, verify 17 preview flags & end card.
+	var desk_pos: Vector3 = scene.venue_anchor("sf/golden-gate", "desk")
+	scene.walker.place(Vector3(desk_pos.x, scene.town.footing.floor_height_at(desk_pos), desk_pos.z))
+	_press(scene, "use")
+	check(scene.journey.preview_stamps.get("bush", false), "Check-in earned bush preview flag")
+	check(scene.journey.earned_preview_count() == 17, "All 17 preview flags earned (%d/17)" % scene.journey.earned_preview_count())
+	check(scene.journey.earned_production_count() == 0, "Production stamps remain 0")
+	check(scene.journey.end_card_open, "End card opened on check-in")
+	check(scene.journey.last_notice == "Welcome to 775 Bush Street. Breakfast is included with a morning stay. When would you like to wake up?", "Hotel welcome text matches")
+	check(scene.journey.current_card().body.contains("17 / 17 preview stamps"), "End card shows 17 / 17 preview stamps")
+
+	# 8. Close end card -> free roam -> player can still move freely.
+	_press(scene, "skip")
+	check(not scene.journey.end_card_open and scene.journey.free_roam, "Closed end card into free roam")
+	var roam_start: Vector3 = scene.walker.body
+	for i in 60:
+		scene.walker.step(DT, Vector2(0, 1), PI * 0.5, 1.4)
+	check(scene.walker.body.distance_to(roam_start) > 0.5, "Player moves freely in free roam")
+
+	# 9. Save & reload under story's own save prefix; verify no duplicate charge after reload and Bixby save untouched.
+	check(scene.keep.write("auto", scene.snapshot()), "Story save written")
+	scene.free()
+	scene = _open_story(save_prefix)
+	await process_frame
+	check(scene.journey.earned_preview_count() == 17 and scene.journey.free_roam, "Reloaded story preserves 17 preview flags and free roam")
+	check(scene.journey.cash_cents == cash_before - 2013, "Reloaded story preserves wallet balance")
+	var dup_after_reload: Dictionary = scene.journey.pay_order("sm/bubueys")
+	check(not dup_after_reload.ok and dup_after_reload.get("already_paid", false), "Reloaded story still blocks duplicate breakfast charge")
+	scene.free()
+
+	# Clean up test save folder.
+	if DirAccess.dir_exists_absolute(save_dir):
+		for f in DirAccess.get_files_at(save_dir):
+			DirAccess.remove_absolute(save_dir.path_join(f))
+		DirAccess.remove_absolute(save_dir)
+
+	# Verify existing Bixby saves untouched.
+	var bixby_after_exists := FileAccess.file_exists(bixby_save)
+	var bixby_after_bytes := FileAccess.get_file_as_bytes(bixby_save) if bixby_after_exists else PackedByteArray()
+	check(bixby_after_exists == bixby_existed and bixby_after_bytes == bixby_bytes, "Existing Bixby save untouched")
+
+	if ok:
+		print("STORY OK, %d checks" % checks)
+	quit(0 if ok else 1)

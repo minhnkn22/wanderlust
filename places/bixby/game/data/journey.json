@@ -1,0 +1,310 @@
+{
+  "version": 1,
+  "name": "The Pacific Coast",
+  "region": "California",
+  "area": "Santa Monica",
+  "origin": "sm/dewey",
+  "destination": "sf/golden-gate",
+  "finish_view": "Golden Gate Bridge · Fort Point",
+  "route_miles_reference": 452,
+  "venues": [
+    "res://data/venues/sm_dewey.json",
+    "res://data/venues/sm_bubueys.json",
+    "res://data/venues/sf_golden_gate.json"
+  ],
+  "start": {
+    "name": "traveller",
+    "hour": 8.1,
+    "cash_cents": 5000,
+    "food": 78.0,
+    "water": 68.0,
+    "energy": 95.0,
+    "comfort": 90.0,
+    "battery": 78.0,
+    "scene": "sm"
+  },
+  "areas": {
+    "sm": "Santa Monica (Model street)",
+    "sf": "San Francisco (Model street)"
+  },
+  "scenes": {
+    "sm": {
+      "label": "Model street · Santa Monica (not the real place)",
+      "area": "Santa Monica",
+      "venues": ["sm/dewey", "sm/bubueys"],
+      "extras": []
+    },
+    "sf": {
+      "label": "Model street · San Francisco (not the real place)",
+      "area": "San Francisco",
+      "venues": ["sf/golden-gate"],
+      "extras": [
+        {
+          "id": "sf/fort-point",
+          "shell": "res://story/shells/sf_fort_point.tscn",
+          "at": [0.0, 0.0, -82.0]
+        }
+      ],
+      "entry_car": [3.2, 0.0, -24.0],
+      "entry_yaw": 0.0
+    }
+  },
+  "opening": [
+    {
+      "kicker": "{area} / {region}",
+      "title": "Wanderlust",
+      "body": "{miles} miles north to the {goal}"
+    },
+    {
+      "kicker": "HIGHWAY 1 / NORTHBOUND",
+      "title": "The open road",
+      "body": "Your car is waiting outside. Stop anywhere along the coast."
+    },
+    {
+      "kicker": "{address}",
+      "title": "Morning, {name}",
+      "body": "First stop is {meal} for breakfast."
+    }
+  ],
+  "first_stop": {
+    "venue": "sm/bubueys",
+    "seating": "patio",
+    "order": ["chagaccino", "brekkie"],
+    "tip": 15
+  },
+  "texts": {
+    "fort_point": "{name} · {miles} mi travelled · 7 to photograph the bay",
+    "hotel_approach": "Golden Gate Hotel · Walk through the open door",
+    "after": "Nothing ends here"
+  },
+  "stages": [
+    [
+      "Bubuey's",
+      "Breakfast on Berkeley Street",
+      "Start with a Chagaccino and a Little Gordo Sandwich before heading out to Ocean Avenue."
+    ],
+    [
+      "Malibu · Cross Creek",
+      "Breakfast by the creek",
+      "Take a seat on the terrace. Pack a drink for the drive."
+    ],
+    [
+      "Santa Barbara",
+      "The American Riviera",
+      "Follow the change from the broad Santa Monica coast to the narrower channel."
+    ],
+    [
+      "Pismo Beach",
+      "Central Coast",
+      "Pull over and listen to the surf before the long stretch towards San Simeon."
+    ],
+    [
+      "Piedras Blancas · Elephant Seals",
+      "Piedras Blancas",
+      "Ask Nora about the rookery at the lookout."
+    ],
+    [
+      "Ragged Point",
+      "The bluff walk",
+      "Follow the boardwalk around the lodges and watch the last light from the rail."
+    ],
+    [
+      "Gorda",
+      "The south coast",
+      "A short stop for the morning light and a view of the road winding north."
+    ],
+    [
+      "Julia Pfeiffer Burns · Vista Point",
+      "Big Sur",
+      "Take a break under the coastal trees."
+    ],
+    [
+      "Bixby Creek Bridge · Viewpoint",
+      "Bixby Creek",
+      "Look back at the bends in the highway."
+    ],
+    [
+      "Point Lobos · Highway 1",
+      "Carmel coast",
+      "Ask Lee where to go next."
+    ],
+    [
+      "Santa Cruz",
+      "Monterey Bay",
+      "Take the last long stretch along the Pacific before the city."
+    ],
+    [
+      "San Francisco",
+      "Through the park",
+      "Follow Park Presidio under the trees. The bridge is at the end of it."
+    ],
+    [
+      "Golden Gate Bridge · Fort Point",
+      "The Golden Gate",
+      "Find the bridge beside Marine Drive. Nothing ends here. Stay, explore or turn south."
+    ],
+    [
+      "Golden Gate Hotel",
+      "775 Bush Street",
+      "Walk through the open door and check in at the desk."
+    ]
+  ],
+  "checkpoints": [
+    {
+      "id": "dewey",
+      "name": "Dewey Street Guest Room",
+      "venue": "sm/dewey",
+      "rule": "home",
+      "scene": "sm",
+      "cut": false,
+      "stage": 0
+    },
+    {
+      "id": "berkeley",
+      "name": "Bubuey's",
+      "venue": "sm/bubueys",
+      "rule": "order",
+      "scene": "sm",
+      "cut": false,
+      "stage": 0
+    },
+    {
+      "id": "incline",
+      "name": "California Incline",
+      "rule": "near",
+      "radius": 100.0,
+      "scene": "sm",
+      "cut": true,
+      "stage": 0
+    },
+    {
+      "id": "pch",
+      "name": "Pacific Coast Highway",
+      "rule": "near",
+      "radius": 165.0,
+      "scene": "sm",
+      "cut": true,
+      "stage": 1
+    },
+    {
+      "id": "cross-creek",
+      "name": "Malibu · Cross Creek",
+      "rule": "near",
+      "radius": 180.0,
+      "scene": "sm",
+      "cut": true,
+      "stage": 1
+    },
+    {
+      "id": "santa-barbara",
+      "name": "Santa Barbara",
+      "rule": "near",
+      "radius": 180.0,
+      "scene": "sm",
+      "cut": true,
+      "stage": 2
+    },
+    {
+      "id": "pismo",
+      "name": "Pismo Beach",
+      "rule": "near",
+      "radius": 180.0,
+      "scene": "sm",
+      "cut": true,
+      "stage": 3
+    },
+    {
+      "id": "piedras-blancas",
+      "name": "Piedras Blancas · Elephant Seals",
+      "rule": "near",
+      "radius": 180.0,
+      "scene": "sm",
+      "cut": true,
+      "stage": 4
+    },
+    {
+      "id": "ragged-point",
+      "name": "Ragged Point",
+      "rule": "near",
+      "radius": 180.0,
+      "scene": "sm",
+      "cut": true,
+      "stage": 5
+    },
+    {
+      "id": "gorda",
+      "name": "Gorda",
+      "rule": "near",
+      "radius": 180.0,
+      "scene": "sm",
+      "cut": true,
+      "stage": 6
+    },
+    {
+      "id": "julia-pfeiffer",
+      "name": "Julia Pfeiffer Burns · Vista Point",
+      "rule": "near",
+      "radius": 180.0,
+      "scene": "sm",
+      "cut": true,
+      "stage": 7
+    },
+    {
+      "id": "bixby",
+      "name": "Bixby Creek Bridge · Viewpoint",
+      "rule": "near",
+      "radius": 180.0,
+      "scene": "sm",
+      "cut": true,
+      "stage": 8
+    },
+    {
+      "id": "point-lobos",
+      "name": "Point Lobos · Highway 1",
+      "rule": "near",
+      "radius": 180.0,
+      "scene": "sm",
+      "cut": true,
+      "stage": 9
+    },
+    {
+      "id": "santa-cruz",
+      "name": "Santa Cruz",
+      "rule": "near",
+      "radius": 180.0,
+      "scene": "sm",
+      "cut": true,
+      "stage": 10
+    },
+    {
+      "id": "san-francisco",
+      "name": "San Francisco",
+      "rule": "near",
+      "radius": 180.0,
+      "scene": "sf",
+      "cut": true,
+      "stage": 11
+    },
+    {
+      "id": "fort-point",
+      "name": "Golden Gate Bridge · Fort Point",
+      "rule": "near",
+      "radius": 45.0,
+      "scene": "sf",
+      "cut": false,
+      "allow_cut": true,
+      "at": [0.0, 0.0, -82.0],
+      "letter": "F",
+      "stage": 12
+    },
+    {
+      "id": "bush",
+      "name": "Golden Gate Hotel",
+      "venue": "sf/golden-gate",
+      "rule": "checkin",
+      "scene": "sf",
+      "cut": false,
+      "stage": 13
+    }
+  ]
+}

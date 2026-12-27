@@ -1,0 +1,39 @@
+{
+  "id": "sm/bubueys",
+  "kind": "cafe",
+  "name": "Bubuey's",
+  "staff": "Sunny",
+  "address": "1814 Berkeley St",
+  "area": "Santa Monica",
+  "letter": "C",
+  "scene": "sm",
+  "shell": "res://story/shells/sm_bubueys.tscn",
+  "at": [10.0, 0.13, -58.0],
+  "door": [10.0, 1.13, -58.0],
+  "counter": [13.1, 1.17, -58.0],
+  "seat": [11.6, 0.61, -55.6],
+  "bay": [3.2, 0.0, -58.0],
+  "hours": [420, 960],
+  "welcome": "Morning! Grab a table or take breakfast to go.",
+  "action_label": "Order here",
+  "default_order": ["chagaccino", "brekkie"],
+  "default_tip": 15,
+  "menu": [
+    {
+      "id": "chagaccino",
+      "name": "Chagaccino",
+      "section": "Coffee",
+      "item": "coffee",
+      "price": 750,
+      "detail": "Chaga mushroom latte."
+    },
+    {
+      "id": "brekkie",
+      "name": "Little Gordo Sandwich",
+      "section": "Breakfast",
+      "item": "meal",
+      "price": 1000,
+      "detail": "Fried egg, bacon, American cheese and sriracha aioli on a toasted Martin’s potato bun."
+    }
+  ]
+}

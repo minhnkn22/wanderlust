@@ -1,0 +1,15 @@
+{
+  "id": "sm/dewey",
+  "kind": "home",
+  "name": "Dewey Street Guest Room",
+  "address": "2392 Dewey St",
+  "area": "Santa Monica",
+  "letter": "D",
+  "scene": "sm",
+  "shell": "res://story/shells/sm_dewey.tscn",
+  "at": [10.0, 0.13, 64.0],
+  "door": [10.0, 1.13, 64.9],
+  "bay": [3.2, 0.0, 64.9],
+  "welcome": "Your room is ready. Set an alarm or rest for a while. The car is outside on Dewey Street.",
+  "action_label": "Open door"
+}

@@ -187,20 +187,24 @@ if (mode === 'room') {
   s = await getState()
   assert(s.seated === true, `Entered car, got seated=${s.seated} at x=${s.x}, z=${s.z}`)
 
-  // 3. Drive north by hand along model street from z~64.9 to Bubuey's bay at z~-58
+  // 3. Drive north by hand along model street from z~64.9 toward Bubuey's bay at z~-58
   await page.keyboard.down('KeyW')
-  for (let step = 0; step < 30; step++) {
-    await sleep(400)
+  for (let step = 0; step < 60; step++) {
+    await sleep(120)
     s = await getState()
-    if (s.z <= -50) break
+    if (s.z <= -30) break
   }
   await page.keyboard.up('KeyW')
   await page.keyboard.down('Space')
-  await sleep(1200)
+  for (let step = 0; step < 40; step++) {
+    await sleep(120)
+    s = await getState()
+    if ((s.speed ?? 0) < 0.25) break
+  }
   await page.keyboard.up('Space')
-  await sleep(300)
+  await sleep(250)
   s = await getState()
-  assert(s.drivenMetres > 60, `Drove by hand along model street (${s.drivenMetres?.toFixed(1)} m, z=${s.z?.toFixed(1)})`)
+  assert(s.drivenMetres > 60, `Drove by hand along model street (${s.drivenMetres?.toFixed(1)} m, z=${s.z?.toFixed(1)}, speed=${s.speed?.toFixed(2)})`)
 
   // 4. Exit car, walk east into Bubuey's counter, order and pay once, verify no duplicate charge
   await page.keyboard.press('KeyF')

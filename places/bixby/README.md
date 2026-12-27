@@ -74,3 +74,16 @@ Every stretch counts metres east (x) and south (z) of its own middle. For Bixby 
 Take a newer engine with `git -C ENGINE fetch` and `python3 engine.py update ENGINE SHA`, then run the checks in
 [AGENTS.md](AGENTS.md). Make a Mac app with `python3 atum/tools/play/package_mac.py game build/app --version 0.1.0`. It puts `NOTICES.txt` with every
 credit beside the app: pass both on together.
+
+## Story slice 1
+
+`game/story.tscn` (`story.gd`) plays the California story end to end on a model street with plain untextured venue shells and explicit cuts across unbuilt legs. It uses its own save prefix (`user://story-preview-v1`) and leaves `main.tscn` and `user://game` saves untouched.
+
+```sh
+$GODOT --path game res://story.tscn                                              # run the story scene locally
+$GODOT --headless --path game --script ../tests/story.gd                         # 77 logic and flow checks
+python3 tools/story_web.py --out ~/Wanderlust-native/work/story --template WEB_NOTHREADS_ZIP
+node ~/anka-world/tools/play/web/serve.mjs ~/Wanderlust-native/work/story/page --port 8031
+```
+
+Story data lives in `game/data/journey.json` and `game/data/venues/`. Each venue shell is its own scene in `game/story/shells/` so visual work can replace a shell without touching `story.gd` or `journey.gd`. See `../../docs/story-slice.md` for anchors, sizes, stand-ins and measurements.
