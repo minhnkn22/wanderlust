@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[sub_resource type="BoxMesh" id="rail_mesh"]
+size = Vector3(12.0, 1.0, 0.25)
+
+[sub_resource type="BoxMesh" id="tower_mesh"]
+size = Vector3(18.0, 75.0, 6.0)
+
+[sub_resource type="BoxMesh" id="deck_mesh"]
+size = Vector3(180.0, 4.0, 8.0)
+
+[node name="SfFortPointShell" type="Node3D"]
+
+[node name="Solids" type="Node3D" parent="."]
+
+[node name="OverlookRail" type="MeshInstance3D" parent="Solids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -10.0)
+mesh = SubResource("rail_mesh")
+
+[node name="BridgeBlock" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -90.0)
+
+[node name="TowerSouth" type="MeshInstance3D" parent="BridgeBlock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 37.5, 0)
+mesh = SubResource("tower_mesh")
+
+[node name="TowerNorth" type="MeshInstance3D" parent="BridgeBlock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 37.5, 0)
+mesh = SubResource("tower_mesh")
+
+[node name="Deck" type="MeshInstance3D" parent="BridgeBlock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 22, 0)
+mesh = SubResource("deck_mesh")
+
+[node name="Anchors" type="Node3D" parent="."]
+
+[node name="viewpoint" type="Marker3D" parent="Anchors"]
+
+[node name="bay" type="Marker3D" parent="Anchors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 0, 6.0)
