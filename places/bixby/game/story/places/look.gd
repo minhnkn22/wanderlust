@@ -1,7 +1,7 @@
 extends Node3D
 ## Bubuey's and its block by themselves, to look at and to photograph: the town of data/story/sm_berkeley, the place, the sun.
 ##
-##   godot --path game res://story/places/look.tscn -- --capture FOLDER [--hours 8,12,18.6] [--only seat,counter]
+##   godot --path game res://story/places/look.tscn -- --capture FOLDER [--hours 8,12,16.6,18.6] [--only seat,counter]
 ##
 ## draws every view of data/story/sm_bubueys/place.json at each hour into FOLDER/VIEW_HOUR.png and writes numbers.json beside
 ## them: draw calls, triangles, graphics memory and the time a frame takes. Without --capture it shows the first view and
@@ -11,7 +11,7 @@ const Clock := preload("res://addons/anka_world/lighting/clock.gd")
 const Town := preload("res://addons/anka_world/streets/town.gd")
 const Scanned := preload("res://addons/anka_world/environment/scanned.gd")
 const PLACE := preload("res://story/places/sm_bubueys.tscn")
-const HOURS := [8.0, 12.0, 18.6]
+const HOURS := [8.0, 12.0, 16.6, 18.6]
 
 var rig := Rig.new()
 var clock := Clock.new(34.01, -10.0, 8.0)
@@ -28,6 +28,8 @@ func _ready() -> void:
 	rig.setup({"atmosphere": {"aerosol_depth": 0.06}})
 	rig.sun.shadow_enabled = true
 	rig.sun.directional_shadow_max_distance = 90.0
+	# Two steps of shadow are enough for a place of 60 m, and halve what the sun's shade costs in draws.
+	rig.sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	rig.sun.shadow_bias = 0.03
 	rig.sun.shadow_normal_bias = 1.2
 	var world := WorldEnvironment.new()

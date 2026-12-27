@@ -204,9 +204,8 @@ def rooms():
     build.mkdir(parents=True, exist_ok=True)
     for name, made in (("room", room()), ("yard", yard())):
         (build / f"{name}.plan.json").write_text(json.dumps(made, indent=1))
-        # The room keeps its drawn pictures; outside the game lays scanned surfaces by the finish's name.
-        save(read(str(build / f"{name}.plan.json")), str(DATA), name=name, maps=name == "room")
-        shutil.rmtree(DATA / f"{name}_maps", ignore_errors=True)   # they are inside the GLB
+        # Plain colours: 22 drawn pictures of 1024 points took 7 MB to load and 117 MB on the graphics card, and showed little.
+        save(read(str(build / f"{name}.plan.json")), str(DATA), name=name)
         print(name, (DATA / f"{name}.glb").stat().st_size >> 10, "KB")
 
 

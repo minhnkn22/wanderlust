@@ -69,12 +69,12 @@ func _process(dt: float) -> void:
 	if grove and camera: grove.update(camera.global_position - global_position)
 	for one in people: one.step(dt)
 	_since += dt
-	if _since < 0.5: return
+	if _since < 0.1: return
 	_since = 0.0
 	var sun := _sun()
 	if sun == null: return
 	var up := smoothstep(-0.05, 0.3, sun.global_basis.z.y) * (1.0 if sun.visible else 0.0)
-	for m in _canvas: m.emission_energy_multiplier = 0.3 * up
+	for m in _canvas: m.emission_energy_multiplier = 0.0 if _on else 0.15 * up
 	if grove and not _day_held:
 		var high := maxf(sun.global_basis.z.y, 0.0)
 		var beam := Vector3(sun.light_color.r, sun.light_color.g, sun.light_color.b) * sun.light_energy * high * (1.0 if sun.visible else 0.0)
@@ -119,6 +119,16 @@ func _light(on: bool) -> void:
 
 func _furniture() -> void:
 	room = _furnished("room")
+	# What stands inside is in the shed's own shade: it need not be drawn again for the sun's.
+	if room:
+		var seen := {}
+		for node: MeshInstance3D in room.find_children("*", "MeshInstance3D", true, false):
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			for i in node.mesh.get_surface_count():
+				var plain: BaseMaterial3D = node.mesh.surface_get_material(i)
+				if plain and not seen.has(plain.resource_name):
+					seen[plain.resource_name] = true
+					_wood(plain, plain.resource_name)
 	yard = _furnished("yard")
 	if yard:
 		var nothing := StandardMaterial3D.new()
@@ -139,8 +149,19 @@ func _furniture() -> void:
 					_outdoors(plain, finish)
 
 
+## Timber and stone have their colour in a drawn picture, which the models come without: here it is as one tone.
+const TONES := {"timber.frame": Color(0.6, 0.43, 0.27), "stone.counter": Color(0.17, 0.16, 0.15), "joinery.deep": Color(0.3, 0.2, 0.13), "joinery.dark": Color(0.2, 0.14, 0.1)}
+
+
+func _wood(m: BaseMaterial3D, finish: String) -> void:
+	if not TONES.has(finish): return
+	m.albedo_color = TONES[finish]
+	m.roughness = 0.35 if finish == "stone.counter" else 0.6
+
+
 ## Furniture that stands in the weather: paint that is no longer new, glaze that shines.
 func _outdoors(m: BaseMaterial3D, finish: String) -> void:
+	_wood(m, finish)
 	if finish == "joinery.white":
 		m.albedo_color = Color(0.86, 0.85, 0.81)
 		m.roughness = 0.62
@@ -645,7 +666,7 @@ func _lamp(p: Vector3, reach: float, energy: float, inside: bool) -> void:
 	lamp.position = p
 	lamp.omni_range = reach
 	lamp.light_energy = energy
-	lamp.light_color = WARM
+	lamp.light_color = Color(1.0, 0.93, 0.84) if inside else WARM
 	lamp.shadow_enabled = false
 	lamp.omni_attenuation = 1.4
 	lamp.set_meta(&"inside", inside)

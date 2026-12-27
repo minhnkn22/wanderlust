@@ -99,13 +99,49 @@ python3 atum/tools/polyhaven.py restore sources/venues/sm_bubueys/scans
 ATUM=~/Wanderlust-native/work/fable-engine python3 sources/venues/sm_bubueys/make.py rooms scans mural place
 LEAVES=~/Wanderlust-native/work/trees/leaves python3 sources/venues/sm_bubueys/make.py plants      # 20 s a kind
 
-# Pictures of every view at 8, 12 and 18.6 o'clock, with draw calls and memory in numbers.json.
+# Pictures of every view at 8, 12, 16.6 and 18.6 o'clock, with draw calls and memory in numbers.json.
 $GODOT --path game res://story/places/look.tscn -- --capture "$PWD/build/sm_bubueys/views"
 ```
 
 `map/changes.json` says what was changed on the map and why: the hall and the shed are left to this place, and Berkeley
 Street lies 5.7 m further north-east than the map has it, where the laser survey and the aerial photograph show its
 asphalt.
+
+## What it costs
+
+Measured on 27 December 2026 with `look.tscn` on the Mac mini (M-series, 8 GB) at 1280 by 720, with the engine the story
+branch pins (121a2f91), sun shadows in two steps, nine views at four hours each. Not measured: a browser, and an M2 MacBook
+Air. The frame times below are a window that waits for the screen, so they say only that nothing was slower than that.
+
+| | Forward+ | Compatibility | Limit |
+| --- | --- | --- | --- |
+| Draw calls, most in a view by day, with the sun's shade | 392 | 390 | 600 |
+| Draw calls at night, lamps on | 180 | 178 | 600 |
+| Triangles, most in a view, shade included | 311,000 | 311,000 | |
+| Graphics memory, the whole viewer | 330 MB | 174 MB | 250 MB |
+| A frame | 16 to 24 ms | 15 to 32 ms | 33 ms |
+| Lamps without shadows | 8. Walls, ground and roofs are one mesh, which all 8 reach: at the limit, not over it | the same | 24, 8 a surface |
+| Files the game loads | 8.6 MB | the same | 25 MB |
+
+`views/forward.jpg` and `views/compat.jpg` show five views (Berkeley Street, the bay, the mouth, a seat, the counter) at 8,
+12, 16.6 and 18.6 o'clock in each renderer, and the `.json` beside them has the numbers of every picture. The older game's
+pictures of the same place are `lab/court/alley-after.png` and `terrace-after.png` at the root of the repository.
+
+The pinned engine of this branch (da9b3ff) cannot draw the plants in Compatibility: its leaf shader asks for
+`textureQueryLod`. The engine of the story branch can, and the numbers are from it.
+
+## What is still not like the photographs
+
+- It reads as a careful model, not as a photograph. Walls are clean where the real ones are stained, patched and cracked.
+  The hall's sheet has no dents, no rust at the foot, no cut-out panels.
+- The court is in shade all day in the story's season, which is right for a wall of 6.6 m beside 3.5 m of court. The café's
+  photographs were taken with the sun in it.
+- Plants are four kinds where there are twenty: no jasmine in flower, no succulents, no yucca, nothing that hangs.
+- Nobody sits. The people are the game's ten who stand.
+- Inside there is no light from the roof windows, no fan, no clutter of a working kitchen, and the counter is straight
+  where the real one turns a corner. Furniture has plain colours, no grain.
+- The neighbours are boxes of the map with heights from the county. There are no cars, wires, poles or signs on the street.
+- No sound.
 
 ## Sources
 
