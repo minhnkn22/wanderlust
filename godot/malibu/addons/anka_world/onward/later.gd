@@ -59,6 +59,12 @@ func bring(folder: String, then: Callable, away := 0.0) -> void:
 		return true, away)
 
 
+## Remove the temporary parcel file written by bring() once all assets inside it have been loaded into memory.
+static func drop_pack(folder: String) -> void:
+	var place := OS.get_temp_dir().path_join("%s-%d.pck" % [folder.get_file(), hash(folder)])
+	if FileAccess.file_exists(place): DirAccess.remove_absolute(place)
+
+
 func waiting() -> int:
 	return _wait.size() + _busy.size()
 

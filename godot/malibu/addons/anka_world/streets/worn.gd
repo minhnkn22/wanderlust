@@ -34,6 +34,8 @@ func open(path: String) -> bool:
 		layers.append(one)
 	var made := Texture2DArray.new()
 	if made.create_from_images(layers) != OK: return false
+	# Mipmaps are on the GPU now; CPU light() only samples level 0.
+	for one in layers: one.clear_mipmaps()
 	sheet = made
 	facts = read
 	_light = layers
