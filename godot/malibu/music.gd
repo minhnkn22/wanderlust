@@ -10,32 +10,36 @@ var target := 0.0
 var gain := 0.0
 var silent := true
 var frozen := false
+# In a browser the music travels behind the road.
+var _later := preload("res://addons/anka_world/onward/later.gd").new()
 
 
 func _ready() -> void:
+	add_child(_later)
 	# Load alongside the other cabin audio, off the driving input path.
 	for track in [1, 2]:
 		var player := AudioStreamPlayer.new()
-		player.stream = _clip(track)
+		_later.ask("res://data/music%d.bin" % track, func(bytes):
+			player.stream = _clip(bytes)
+			# Somebody may have asked for it before it came.
+			if current == player and not frozen: player.play(), 1e5)
 		add_child(player)
 		players.append(player)
 	set_process(false)
 
 
-func _clip(track: int) -> AudioStreamWAV:
-	var file := FileAccess.open("res://data/music%d.bin" % track, FileAccess.READ)
-	if not file or file.get_buffer(4).get_string_from_ascii() != "MUS1":
+func _clip(bytes: PackedByteArray) -> AudioStreamWAV:
+	if bytes.slice(0, 4).get_string_from_ascii() != "MUS1":
 		push_error("Rebake music with godot/music.mjs")
 		return null
 	var clip := AudioStreamWAV.new()
-	clip.mix_rate = file.get_32()
-	clip.loop_begin = file.get_32()
+	clip.mix_rate = bytes.decode_u32(4)
+	clip.loop_begin = bytes.decode_u32(8)
 	clip.stereo = true
 	clip.format = AudioStreamWAV.FORMAT_16_BITS
 	clip.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	var size := file.get_length() - file.get_position()
-	clip.loop_end = size >> 2 # Two int16 channels per frame.
-	clip.data = file.get_buffer(size)
+	clip.loop_end = (bytes.size() - 12) >> 2 # Two int16 channels per frame.
+	clip.data = bytes.slice(12)
 	return clip
 
 

@@ -5,6 +5,11 @@ const DATA = "res://data/"
 const Surroundings := preload("res://addons/anka_world/vehicles/surroundings.gd")
 const Bodywork := preload("res://addons/anka_world/vehicles/bodywork.gd")
 const Worn := preload("res://addons/anka_world/streets/worn.gd")
+const Stack := preload("res://addons/anka_world/display/stack.gd")
+const Later := preload("res://addons/anka_world/onward/later.gd")
+const Simple := preload("res://addons/anka_world/display/simple.gd")
+# The simple renderer, which is also the one of a browser.
+static var lean := Simple.needed()
 var world: Dictionary
 var textures := {}
 var materials := {}
@@ -47,6 +52,10 @@ var beach_houses
 var hill_houses
 var _section := false
 var _id := ""
+# Sections that are not in the game itself and come along the way (the browser): what has arrived and is still to be built.
+var later := Later.new()
+var _come := {}
+const ASK_WITHIN := 1100.0
 const GLOW_OPACITY := 0.083
 
 # Caches exported before bake.js recorded `additive` list the pools as
@@ -211,7 +220,8 @@ func texture(file: String, flip_y := false, canopy := false) -> ImageTexture:
 	if not textures.has(key):
 		var image = Image.new()
 		var bytes = FileAccess.get_file_as_bytes(DATA+file+".bin")
-		var status = image.load_png_from_buffer(bytes) if file.ends_with(".png") else image.load_webp_from_buffer(bytes)
+		# In a browser a picture called .png may have been packed smaller: what it is stands in its first bytes.
+		var status = image.load_png_from_buffer(bytes) if bytes[0] == 0x89 else image.load_webp_from_buffer(bytes)
 		assert(status == OK, file)
 		if flip_y: image.flip_y()
 		# Old canvas PNGs lost the transparent border colours. Refill them
@@ -271,6 +281,8 @@ func setup():
 	terrain.set_shader_parameter("groundTex",texture("grass_path_3.webp", true))
 	terrain.set_shader_parameter("stone",texture("aerial_rocks_02.webp"))
 	terrain.set_shader_parameter("grass",texture("rocky_terrain_02.webp"))
+	if lean and not Stack.lean(terrain, ["stone", "grass", "groundTex", "beach", "shellTone"], ["beachN", "shellFine"]):
+		push_error("The ground has more pictures than this renderer can take")
 	facade.set_shader_parameter("roomA", texture("kiara_interior.webp", true))
 	facade.set_shader_parameter("roomB", texture("lythwood_lounge.webp", true))
 	facade.set_shader_parameter("surroundings", texture("illovo_beach_balcony.webp", true))
@@ -314,7 +326,7 @@ func surface(mat):
 				# Cards hand their plant to a kit inside the near ring.
 				code = code.replace("// NEAR RING", '#include "res://addons/anka_world/vegetation/vegetation.gdshaderinc"')
 				code = code.replace("// NEAR FADE", "if(kit > .5 && !anka_stand_far_keeps(place, FRAGCOORD.xy)) discard;")
-			canopy_shader.code = code
+			canopy_shader.code = Simple.adapt(code)
 		var leaves := ShaderMaterial.new()
 		leaves.shader = canopy_shader
 		leaves.set_shader_parameter("palm",palm)
@@ -399,7 +411,7 @@ func surface(mat):
 func sign_back(spec: Dictionary) -> ShaderMaterial:
 	if not sign_metal:
 		sign_metal = Shader.new()
-		sign_metal.code = SIGN_BACK
+		sign_metal.code = Simple.adapt(SIGN_BACK)
 	var back := ShaderMaterial.new()
 	back.shader = sign_metal
 	back.set_shader_parameter("face", texture(spec.map))
@@ -420,11 +432,11 @@ void fragment() {
 }
 """
 
-func model(id: String) -> Node3D:
+func model(id: String, bytes := PackedByteArray()) -> Node3D:
 	var doc = GLTFDocument.new()
 	var state = GLTFState.new()
 	# Drop the source GLB before preparing and packing the decoded meshes.
-	var err = doc.append_from_buffer(FileAccess.get_file_as_bytes(DATA+id+".glb.bin"), "", state)
+	var err = doc.append_from_buffer(bytes if bytes else FileAccess.get_file_as_bytes(DATA+id+".glb.bin"), "", state)
 	assert(err == OK, id)
 	_section = tiles.has(id)
 	_id = id
@@ -448,6 +460,8 @@ func model(id: String) -> Node3D:
 						node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				var finish = surface(mat)
 				node.set_surface_override_material(i, finish)
+				# A road lies on the ground: at the coarse shadow of the simple renderer it would only darken itself.
+				if lean and spec and spec.kind in ["road", "stripe", "apron"]: node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				if finish is StandardMaterial3D and finish.has_meta("glow"):
 					node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 					node.visible = false
@@ -479,6 +493,9 @@ func dress(car: Node3D):
 	bodywork.setup(cabin, sheet)
 	Cabin.seat(bodywork, sheet.cabin.seats)
 	fittings.setup(bodywork, sheet.cabin)
+	if lean:
+		# Nobody sees through the roof whether the seats throw a shadow too.
+		for part in cabin.find_children("*", "GeometryInstance3D", true, false): part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	Surroundings.adopt(cabin, Surroundings.INSIDE)
 	for part in sheet.parts:
 		world.rig[part] = sheet.parts[part]
@@ -539,7 +556,9 @@ func environment_settling() -> bool:
 func stream(eye: Vector3, instant=false):
 	if all_sections.is_empty():
 		var began = Time.get_ticks_msec()
+		add_child(later)
 		for id in tiles:
+			if not Later.here(DATA+id+".glb.bin"): continue
 			var tile = model(id)
 			tile.visible = false
 			add_child(tile)
@@ -547,6 +566,7 @@ func stream(eye: Vector3, instant=false):
 		if station_light: station_light.build()
 		print("Prepared ",all_sections.size()," sections in ",Time.get_ticks_msec()-began," ms")
 	var center = Vector2(eye.x,eye.z)
+	if all_sections.size() < tiles.size(): _bring(center)
 	var next = []
 	for id in tiles:
 		var bounds = tiles[id]
@@ -555,7 +575,7 @@ func stream(eye: Vector3, instant=false):
 		if dist > 710 and loaded.has(id):
 			loaded[id].visible = false
 			loaded.erase(id)
-		elif dist < 590 and not loaded.has(id):
+		elif dist < 590 and not loaded.has(id) and all_sections.has(id):
 			next.append([dist,id])
 	next.sort_custom(func(a,b):return a[0]<b[0])
 	for item in next:
@@ -563,6 +583,30 @@ func stream(eye: Vector3, instant=false):
 		node.visible = true
 		loaded[item[1]] = node
 		if not instant: break
+
+# Ask for what comes next, the nearest first, and build one of those that have come. A long frame each, and never two.
+func _bring(center: Vector2):
+	for id in tiles:
+		if all_sections.has(id) or _come.has(id): continue
+		var away := _away(id, center)
+		if away < ASK_WITHIN: later.ask(DATA+id+".glb.bin", func(bytes): _come[id] = bytes, away)
+	var near := ""
+	for id in _come:
+		if near == "" or _away(id, center) < _away(near, center): near = id
+	if near == "": return
+	var tile := model(near, _come[near])
+	_come.erase(near)
+	tile.visible = false
+	add_child(tile)
+	all_sections[near] = tile
+
+func _away(id: String, center: Vector2) -> float:
+	var bounds: Rect2 = tiles[id]
+	return (center - center.clamp(bounds.position, bounds.end)).length()
+
+# Whether everything within so many metres is there. The curtain waits for it.
+func ready_near(eye: Vector3, metres: float) -> bool:
+	return tiles.keys().all(func(id): return all_sections.has(id) or _away(id, Vector2(eye.x, eye.z)) > metres)
 
 var motion := {}
 # How far the street lamps have come on.

@@ -121,7 +121,8 @@ func _ready():
 	Surroundings.adopt(windshield)
 	setup_screen(plan.cabin.display)
 	add_child(mirrors)
-	mirrors.setup(scenery.bodywork, plan.cabin.mirrors)
+	if scenery.lean: mirrors.every = 3
+	mirrors.setup(scenery.bodywork, plan.cabin.mirrors, 320, 300.0 if scenery.lean else 650.0)
 	add_child(road_cars)
 	var plates: Dictionary = road_cars.plates("res://data")
 	var kinds: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/malibu_traffic.json")).cars
@@ -175,7 +176,7 @@ func _unhandled_key_input(event):
 
 func _process(delta):
 	drawn += 1
-	if drawn > FIRST_LOOK: opening = maxf(0.0, opening - minf(delta, 0.05) / 0.6)
+	if drawn > FIRST_LOOK and (opening < 1.0 or scenery.ready_near(game.camera.global_position, 150.0)): opening = maxf(0.0, opening - minf(delta, 0.05) / 0.6)
 	if not capture and game != null:
 		pacific.set_muted(game.muted or game.paused)
 		music.sync(game.music_track, game.music_volume, game.paused or game.music_paused, game.muted)

@@ -7,6 +7,7 @@ const DATUM: float = preload("sea.gd").LEVEL
 const GRID := 352
 const Rig := preload("res://addons/anka_world/lighting/light_rig.gd")
 const Atmosphere := preload("res://addons/anka_world/lighting/atmosphere.gd")
+const Simple := preload("res://addons/anka_world/display/simple.gd")
 # What is specific to this coast. Everything else is the shared light rig.
 const LIGHT := {
 	# Clean Pacific air. A hazy inland day is nearer 0.3.
@@ -210,7 +211,7 @@ func _ranges(file: FileAccess):
 		code = code.replace(mode, mode + "\n#include \"res://addons/anka_world/lighting/sky.gdshaderinc\"")
 		code = code.replace(haze, "vec3 haze=mix(air,anka_atmosphere(normalize(vec3(ray.x,max(ray.y,.012*d),ray.z))),climate.x*(1.-cloud));")
 		rig.bind(ranges)
-	ranges.shader.code = code
+	ranges.shader.code = Simple.adapt(code)
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = _array(file).to_vector3_array()
@@ -241,7 +242,7 @@ func _maps() -> bool:
 	_chunk(file)
 	rig.setup(LIGHT, _sky_shader())
 	water.shader = Shader.new()
-	water.shader.code = _water_code(_chunk(file).get_string_from_utf8())
+	water.shader.code = Simple.adapt(_water_code(_chunk(file).get_string_from_utf8()))
 	if native_water:
 		rig.bind(water)
 	var tide := _chunk(file)
@@ -294,7 +295,7 @@ func _deck(which: String) -> Texture2D:
 
 func _sky_shader() -> Shader:
 	var shader := Shader.new()
-	shader.code = SKY % COAST
+	shader.code = Simple.adapt(SKY % COAST)
 	return shader
 
 
@@ -362,9 +363,18 @@ func setup() -> void:
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sun.directional_shadow_blend_splits = true
 	sun.directional_shadow_max_distance = 140.0
+	if Simple.needed():
+		# Every split draws all it holds once more, and a browser has few draw calls to spare.
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+		sun.directional_shadow_split_1 = 0.16
+		sun.directional_shadow_max_distance = 90.0
 	sun.shadow_normal_bias = 1.15
 	sun.shadow_bias = 0.08
 	sun.shadow_blur = 1.45
+	if Simple.needed():
+		# Half the texels lie twice as far apart, and its filter does not lean with the ground.
+		sun.shadow_normal_bias = 2.6
+		sun.shadow_bias = 0.12
 	var noon := Atmosphere.sun_direction(latitude, 12.0)
 	rig.sun_direction = noon
 	rig.update_light()
@@ -387,6 +397,10 @@ func setup() -> void:
 	env.glow_intensity = 0.4
 	env.glow_strength = 0.91
 	env.glow_hdr_threshold = 1.05
+	if Simple.needed():
+		# There each of these draws the picture into a store that holds nothing brighter than white before the tone curve sees it.
+		env.glow_enabled = false
+		env.ssao_enabled = false
 	var world := WorldEnvironment.new()
 	world.environment = env
 	add_child(world)
@@ -575,7 +589,7 @@ func _rain() -> void:
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_LINES, arrays)
 	rain_material.shader = Shader.new()
-	rain_material.shader.code = """
+	rain_material.shader.code = Simple.adapt("""
 shader_type spatial;
 render_mode unshaded, depth_draw_never;
 #include "res://addons/anka_world/weather/shelter.gdshaderinc"
@@ -597,7 +611,7 @@ void fragment() {
 	ALBEDO = vec3(.85,.9,.98);
 	ALPHA = .32*opacity*amount;
 }
-"""
+""")
 	drops.mesh = mesh
 	drops.material_override = rain_material
 	drops.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

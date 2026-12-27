@@ -1,0 +1,150 @@
+"""Malibu for a browser, from the native build:  python3 godot/browser.py BUILD OUT [--template ZIP] [--only shaders|data|page]
+
+BUILD is the folder that build.mjs made (it holds MalibuOne) and stays as it is. OUT gets `game`, a copy turned for the simple renderer, and `page`, what a web server hands out:
+
+  data     like pieces of each section joined, models and pictures made smaller for the way
+  parts    the sections of the road, and the music, beside the page: the game asks for them while somebody drives (onward/later.gd)
+  shaders  turned by the engine's display/simple_files.gd
+  page     exported by Godot's official web template without threads, with the engine's two corrections, and packed with Brotli
+
+Needs GODOT, numpy, Pillow and node. docs/godot-browser.md says why each step is there and what it saved.
+"""
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from io import BytesIO
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ENGINE = Path(os.environ.get("ATUM", HERE / "../../anka-world")).expanduser().resolve()
+
+
+def run(*words, **more):
+    done = subprocess.run([str(w) for w in words], text=True, capture_output=True, timeout=600, **more)
+    said = done.stdout + done.stderr
+    if done.returncode or "ERROR" in said:
+        sys.exit("\n".join(line for line in said.splitlines() if "ERROR" in line or "at:" in line)[:3000] or said[-3000:])
+    return said
+
+
+def picture(raw):
+    """A PNG as WebP, if that is smaller. What cannot be seen through stays as exact as its colours."""
+    from PIL import Image
+    im = Image.open(BytesIO(raw))
+    im = im.convert("RGBA" if im.mode in ("RGBA", "LA", "P") else "RGB")
+    out = BytesIO()
+    im.save(out, "WEBP", quality=90, alpha_quality=100, method=5)
+    return out.getvalue() if out.tell() < len(raw) else raw
+
+
+def data(build, game, page):
+    sys.path.insert(0, str(ENGINE / "tools/play"))
+    from join import join
+    from slim import slim
+    here, there, parts = build / "data", game / "data", page / "parts/data"
+    shutil.rmtree(there, ignore_errors=True)
+    shutil.rmtree(page / "parts", ignore_errors=True)
+    parts.mkdir(parents=True)
+    world = json.loads((here / "world.json").read_text())
+    sections = {row["id"] + ".glb.bin" for row in world["parts"]}
+    # Counted by their corners (architecture records), or drawn by where they stand (cards).
+    whole = [k for k, s in world["specs"].items() if s["kind"] in ("glass", "wall", "canopy")]
+    pieces = [0, 0]
+
+    def one(path):
+        name = path.relative_to(here)
+        raw = path.read_bytes()
+        if raw[:4] == b"glTF":
+            if str(name) in sections:
+                raw, before, after = join(raw, ["surface*"], whole)
+                pieces[0] += before
+                pieces[1] += after
+            raw = slim(raw)
+        elif raw[:4] == b"\x89PNG":
+            raw = picture(raw)
+        # The ground of the hills is needed at once: people and stones stand on it.
+        later = str(name) in sections and not name.name.startswith("-") or name.name in ("music1.bin", "music2.bin")
+        to = (parts if later else there) / name
+        to.parent.mkdir(parents=True, exist_ok=True)
+        to.write_bytes(raw)
+        return later, len(raw)
+
+    with ThreadPoolExecutor(3) as many:
+        sizes = list(many.map(one, sorted(p for p in here.rglob("*") if p.is_file())))
+    print(f"Sections: {pieces[0]} pieces to {pieces[1]}. With the game {sum(s for l, s in sizes if not l) / 1e6:.0f} MB, on the way {sum(s for l, s in sizes if l) / 1e6:.0f} MB, unpacked")
+
+
+def shaders(build, game, overlay=(), beside=None):
+    """Everything but the data, turned for the simple renderer. `overlay` lies newer scripts over it, for work in progress."""
+    game.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["rsync", "-a", "--delete", "--exclude", "/data", "--exclude", "/.godot", f"{build}/", f"{game}/"], check=True)
+    for folder in overlay:
+        shutil.copytree(folder, game / "addons/anka_world" if folder.name == "anka_world" else game, dirs_exist_ok=True, ignore=shutil.ignore_patterns("*.uid", "ground.gdshader", "apron.gdshader", "facade.gdshader", "addons"))
+    settings = game / "project.godot"
+    text = settings.read_text()
+    if beside:
+        shutil.copy(beside, game / "beside.gd")
+        text += '\n[autoload]\nBeside="*res://beside.gd"\n'
+    if "[rendering]" not in text or "rendering_method.web" in text:
+        sys.exit("project.godot is not as expected")
+    settings.write_text(text.replace("[rendering]\n", '[rendering]\nrenderer/rendering_method.web="gl_compatibility"\n', 1))
+    print(run(os.environ["GODOT"], "--headless", "--path", game, "--script", "res://addons/anka_world/display/simple_files.gd").strip().splitlines()[-1])
+
+
+PRESET = """[preset.0]
+name="Web"
+platform="Web"
+runnable=true
+export_filter="all_resources"
+include_filter="data/*.bin,data/*.json,data/*.txt"
+exclude_filter=""
+export_path=""
+[preset.0.options]
+custom_template/release="{template}"
+variant/extensions_support=false
+variant/thread_support=false
+vram_texture_compression/for_desktop=true
+vram_texture_compression/for_mobile=false
+html/canvas_resize_policy=2
+html/focus_canvas_on_start=true
+html/head_include="<script src=\\"renderer.js\\"></script>"
+"""
+
+
+def export(game, page, template):
+    (game / "export_presets.cfg").write_text(PRESET.format(template=template.resolve()))
+    for old in page.glob("index.*"):
+        old.unlink()
+    run(os.environ["GODOT"], "--headless", "--path", game, "--export-release", "Web", page / "index.html")
+    shutil.copy(ENGINE / "tools/play/web/renderer.js", page)
+    print(run("node", ENGINE / "tools/play/web/pack.mjs", page).strip())
+
+
+def main():
+    ask = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ask.add_argument("build", type=Path)
+    ask.add_argument("out", type=Path)
+    ask.add_argument("--template", type=Path)
+    ask.add_argument("--only", choices=["shaders", "data", "page"])
+    ask.add_argument("--overlay", type=Path, nargs="*", default=[], help="folders of newer scripts: the game's, and an engine's addons/anka_world")
+    ask.add_argument("--beside", type=Path, help="a script that runs beside the game, such as tests/browser/views.gd: never for players")
+    a = ask.parse_args()
+    build = a.build.resolve() / "MalibuOne"
+    game, page = a.out.resolve() / "game", a.out.resolve() / "page"
+    page.mkdir(parents=True, exist_ok=True)
+    if a.only in (None, "data"):
+        data(build, game, page)
+    if a.only in (None, "shaders", "page"):
+        shaders(build, game, a.overlay, a.beside)
+    if a.only in (None, "page"):
+        if not a.template:
+            sys.exit("--template: web_nothreads_release.zip out of Godot's official export templates")
+        export(game, page, a.template)
+
+
+if __name__ == "__main__":
+    main()

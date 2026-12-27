@@ -6,34 +6,42 @@
 
 The owner played the Bixby road as a stream and it lagged. Between that MacBook and the Mac mini a round trip took 160 to 320 ms by way of a relay in Sydney, and tests on the mini's graphics card had taken away most pictures for a minute and a half. A stream also needs a computer for each player.
 
-## What the first test showed
+## Where it stands
 
-Godot 4.7.2's official web export, without threads, with its simple renderer (Compatibility, WebGL 2), of the same Malibu that the app is made of. Chrome on the owner's Mac mini, M2 with 8 GB, 1280 x 720, 27 December 2026.
+![Above the full renderer, below Chrome](../records/runs/engines/browser/full-and-chrome.webp)
 
-![The first start in Chrome](../records/runs/engines/browser/first-start.webp)
+Measured on the 8 GB M2 mini in Chrome without a window, 1280 by 720, everything from the same disk.
 
-| | Measured |
-| --- | --- |
-| Start, from the same computer | about 25 s |
-| Frame, sitting in the car at the café | 50 ms in the middle, 67 to 100 ms for the slowest of twenty |
-| The same with `--economy` | no faster, so it is probably not the graphics card that holds it up but the many things drawn one by one. Not proven |
-| Size | 454 MB of game and 40 MB of engine, together about 257 MB packed with gzip |
+| | First test | Now |
+| --- | --- | --- |
+| Frame, sitting in the car at the café | 50 ms | 33 ms in the middle, 95 of 100 within 50 |
+| Files that travel before the game begins | 257 MB | 135 MB |
+| The rest | | 264 MB, the nearest pieces of road first, while one drives |
+| From opening the page to the game, second visit | 25 s | 20 s, then up to 17 s in which nothing moves |
 
-The car, its mirrors and screen, hands, signs, words on the screen, traffic, road, sky and hills are there. The goal is 33 ms on an M2 MacBook and less than 100 MB before one drives off.
+The goal is a steady 33 ms on an M2 MacBook and less than 100 MB before one drives off.
 
-## What is wrong
+## How it is built
 
-- **Leaves, hair and car glass** did not compile. Repaired in Atum World's branch feat/browser, not reviewed or merged yet.
-- **Three ground shaders** ask for 19 to 22 pictures at once, and a browser gives 16. Hills and yards are white or missing there.
-- **Per-instance numbers run out:** WebGL 2 has room for 64 things that have some. This may be why parked cars are black.
-- **Paving is too bright, shade too dark.** `scenery.gd` leaves out the landscape, plants, the beach and the café's own light in this renderer.
+```sh
+ATUM=../anka-world GODOT=/path/to/godot python3 godot/browser.py NATIVE_BUILD OUT --template web_nothreads_release.zip
+node ../anka-world/tools/play/web/serve.mjs OUT/page
+ATUM=../anka-world node godot/tests/browser/try.mjs OUT/page PICTURES
+```
+
+It takes a finished native build, so both have the same data. It joins the small pieces, stores them no finer than one can see, turns every shader for the simple renderer, puts the pieces of road and the music beside the page, exports and packs with Brotli. All of these tools are Atum World's. Here is only the list of what belongs together.
+
+## What was wrong, and why
+
+- **Too dark:** the simple renderer takes a shader's colour for a finished one, and ours reckon in light. `simple.gd` turns the shaders.
+- **Too bright in the sun:** that renderer adds the sun after the tone curve. The page mends it in the shaders the browser gets (`renderer.js`).
+- **Black parked cars:** rows of instances without a colour are read as black there.
+- **White hills:** more than 16 pictures in one surface. `stack.gd` puts them into arrays.
+- **Slow:** thousands of small pieces, drawn one by one. 3,967 became 706.
+- **The nearest piece came last:** Godot reads 64 kB of a download per frame unless told otherwise.
+
+## Still open
+
+- The first visit: 430 shaders have to be made, 50 to 75 s without any movement on the mini.
+- `scenery.gd` leaves out the landscape, some plants, the beach and the café's own light in this renderer. No glow, no contact shadows.
 - Not looked at: sound, saves, touch, Safari, Firefox, Windows, phones, long drives.
-
-## What to do next
-
-1. Repair the grounds, the parked cars and the light.
-2. Draw many like things at once, to reach 33 ms.
-3. Load the first place first and the rest while one drives.
-4. Try it on the MacBook in Chrome and Safari. Look then whether WebGPU, which only unofficial builds of Godot have, is worth it.
-
-`records/workshop/web` has `try.mjs`, which starts the build in Chrome and tells its speed, and `lookc.sh`, which takes pictures in the simple renderer.

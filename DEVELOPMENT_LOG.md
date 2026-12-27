@@ -1,4 +1,11 @@
 # Wanderlust development log
+## Malibu in Chrome looks like the full game · 27 December 2026
+
+Branch feat/browser-build, in Atum World feat/browser. Work in progress, pushed to be safe. [Where it stands](docs/godot-browser.md).
+
+- **The picture is right:** colours, sun, ground, parked cars and trees now match the full renderer closely.
+- **33 ms a frame instead of 50,** 135 MB before the game begins instead of 257.
+- **Not yet:** the MacBook, Safari, sound, saves, a drive. The suite and the native pictures have not been run again after these changes.
 ## The whole of Malibu in a browser, a first test · 27 December 2026
 
 Branch feat/browser-build, in Atum World feat/browser. [What it showed](docs/godot-browser.md).
