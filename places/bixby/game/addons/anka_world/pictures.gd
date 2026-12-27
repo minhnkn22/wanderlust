@@ -14,6 +14,109 @@ extends RefCounted
 static var folder := "res://data/pictures"
 ## Raise it when what lies in a file changes.
 const VERSION := 1
+## Self-describing pre-compressed GPU texture header (16 bytes):
+## "ATEX" (4) + ver (u8) + Image.Format (u8) + mipmaps (u8) + flags (u8: bit0=dark, bit1=flipped)
+## + width (u16) + height (u16) + raw_len (u32), followed by zstd-compressed image bytes.
+const MAGIC := [0x41, 0x54, 0x45, 0x58]
+const HEADER_SIZE := 16
+const FLAG_DARK := 1
+const FLAG_FLIPPED := 2
+
+## True when `bytes` begins with an ATEX packed texture header.
+static func is_packed(bytes: PackedByteArray) -> bool:
+	return bytes.size() >= HEADER_SIZE and bytes[0] == 0x41 and bytes[1] == 0x54 and bytes[2] == 0x45 and bytes[3] == 0x58
+
+
+## Dark-print flag stored in an ATEX header so Simple.dark() need not decompress.
+static func is_dark_packed(bytes: PackedByteArray) -> bool:
+	return is_packed(bytes) and (bytes[7] & FLAG_DARK) != 0
+
+
+## Decode an ATEX packed texture or a plain PNG/JPEG/WebP buffer into an Image.
+static func decode_image(bytes: PackedByteArray) -> Image:
+	if bytes.is_empty(): return null
+	if is_packed(bytes):
+		var ver := bytes[4]
+		if ver != 1: return null
+		var fmt := bytes[5]
+		var mips := bytes[6] != 0
+		var w := bytes.decode_u16(8)
+		var h := bytes.decode_u16(10)
+		var raw_len := bytes.decode_u32(12)
+		var raw := bytes.slice(HEADER_SIZE).decompress(raw_len, FileAccess.COMPRESSION_ZSTD)
+		if raw.size() != raw_len: return null
+		var img := Image.create_from_data(w, h, mips, fmt, raw)
+		if img == null: return null
+		var need_s3tc := fmt in [Image.FORMAT_DXT1, Image.FORMAT_DXT3, Image.FORMAT_DXT5]
+		var need_bptc := fmt in [Image.FORMAT_BPTC_RGBA, Image.FORMAT_BPTC_RGBF, Image.FORMAT_BPTC_RGBFU]
+		if (need_s3tc and not OS.has_feature("s3tc")) or (need_bptc and not OS.has_feature("bptc")):
+			if img.decompress() != OK: return null
+		return img
+	var image := Image.new()
+	var err := ERR_INVALID_DATA
+	if bytes.size() >= 4 and bytes[0] == 0x89 and bytes[1] == 0x50: err = image.load_png_from_buffer(bytes)
+	elif bytes.size() >= 3 and bytes[0] == 0xFF and bytes[1] == 0xD8: err = image.load_jpg_from_buffer(bytes)
+	else: err = image.load_webp_from_buffer(bytes)
+	return image if err == OK else null
+
+
+## Load an Image from a path (ATEX, PNG, JPEG or WebP), generating mipmaps if needed.
+static func load_image(path: String, mipmaps := true) -> Image:
+	var bytes := FileAccess.get_file_as_bytes(path)
+	var image := decode_image(bytes)
+	if image == null: return null
+	if mipmaps and not image.has_mipmaps() and not image.is_compressed(): image.generate_mipmaps()
+	return image
+
+
+## Load an ImageTexture from a path (ATEX, PNG, JPEG or WebP). Preserves ATEX dark metadata.
+static func load_texture(path: String, mipmaps := true) -> ImageTexture:
+	var bytes := FileAccess.get_file_as_bytes(path)
+	var image := decode_image(bytes)
+	if image == null: return null
+	if mipmaps and not image.has_mipmaps() and not image.is_compressed(): image.generate_mipmaps()
+	var tex := ImageTexture.create_from_image(image)
+	if is_packed(bytes): tex.set_meta(&"dark", is_dark_packed(bytes))
+	return tex
+
+
+## Build-time encoder (editor / headless): compress `image` into an ATEX buffer.
+## Returns empty PackedByteArray if dimensions are not divisible by 4 or compression fails.
+static func encode_image(image: Image, compress_mode := Image.COMPRESS_S3TC, dark := false, flipped := false, zstd_bin := "") -> PackedByteArray:
+	var w := image.get_width()
+	var h := image.get_height()
+	if w < 16 or h < 16 or (w % 4) != 0 or (h % 4) != 0: return PackedByteArray()
+	var copy: Image = image.duplicate()
+	if copy.is_compressed():
+		if copy.decompress() != OK: return PackedByteArray()
+	if not copy.has_mipmaps(): copy.generate_mipmaps()
+	if copy.compress(compress_mode, Image.COMPRESS_SOURCE_GENERIC) != OK: return PackedByteArray()
+	var raw := copy.get_data()
+	var packed: PackedByteArray
+	if not zstd_bin.is_empty():
+		var tmp := OS.get_temp_dir().path_join("atex-%d.bin" % randi())
+		var f := FileAccess.open(tmp, FileAccess.WRITE)
+		if f:
+			f.store_buffer(raw)
+			f.close()
+			var out := []
+			if OS.execute(zstd_bin, ["-9", "-f", "-q", tmp, "-o", tmp + ".zst"], out) == 0:
+				packed = FileAccess.get_file_as_bytes(tmp + ".zst")
+			DirAccess.remove_absolute(tmp)
+			DirAccess.remove_absolute(tmp + ".zst")
+	if packed.is_empty(): packed = raw.compress(FileAccess.COMPRESSION_ZSTD)
+	var head := PackedByteArray()
+	head.resize(HEADER_SIZE)
+	for i in 4: head[i] = MAGIC[i]
+	head[4] = 1
+	head[5] = copy.get_format()
+	head[6] = 1 if copy.has_mipmaps() else 0
+	head[7] = (FLAG_DARK if dark else 0) | (FLAG_FLIPPED if flipped else 0)
+	head.encode_u16(8, w)
+	head.encode_u16(10, h)
+	head.encode_u32(12, raw.size())
+	head.append_array(packed)
+	return head
 
 ## Set by tools/play/pack.gd: pack whatever is asked for and not there yet.
 static var packing := false

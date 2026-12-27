@@ -72,6 +72,8 @@ func stream(name: String, i := 0) -> AudioStreamWAV:
 		clip.data = _data.get_buffer(int(row.bytes))
 		if row.loop:
 			clip.loop_mode = AudioStreamWAV.LOOP_FORWARD
+			# It runs up to its beginning once, so the beginning sounds the same each time.
+			clip.loop_begin = int(row.get("lead", 0))
 			clip.loop_end = int(row.frames)
 		_streams[key] = clip
 	return _streams[key]

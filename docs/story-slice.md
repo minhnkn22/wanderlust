@@ -24,7 +24,7 @@ Slice 1 delivers the playable California story logic in `places/bixby/game` with
 | Street (`game/data/story/town/`) | Model | Invented 220 m street built by `sources/story/build_fixtures.py` via `tools/streets/build.py`. Labelled `"Model street (not the real place) · Atum World"` in HUD and credit |
 | Venue shells (`game/story/shells/*.tscn`) | Model | Plain untextured `BoxMesh` blocks with collision and named `Marker3D` anchors; no materials, lighting, props, or people |
 | Legs between Bubuey's and San Francisco | Model cut | 13 labelled one-stop-per-action advances (`N`); zero simulated miles, zero road pay, zero production stamps |
-| HUD (`game/story/hud.gd`) | Temporary text | Plain `Label` + `Legend` showing the `journey.gd` status dictionary until Atum World's interface panels are pinned |
+| Screen (`game/story/hud.gd`) | Real | Atum World's panels: hour and needs, next stop, a map of the streets, the roadbook's card, speed. The opening is the older game's three shots (down to the house, round the car, up from the bed), 3.8 s each, under `interface/titles.gd`; Enter goes on, Space leaves |
 
 ## Visual replacement contract (for Opus / Fable)
 
@@ -75,8 +75,6 @@ node ~/anka-world/tools/play/web/serve.mjs ~/Wanderlust-native/work/story/page -
 # Open http://127.0.0.1:8031/
 ```
 
-## Engine proposals and pin notes
+## Engine
 
-- `docs/proposals/keys-web-physical-label.md`: guard `DisplayServer.keyboard_get_label_from_physical` on Web in `addons/anka_world/interface/keys.gd`.
-- `docs/proposals/threads-web-loading.md`: run `Threads.loading` inline on threadless Web in `addons/anka_world/threads.gd`.
-- Compatibility shader guards for `dressing/glazing.gdshader` (`PREMUL_ALPHA_FACTOR`) and `dressing/upholstery.gdshader` (`instance uniform vec3 place`) are already fixed upstream in Atum World (`>= 1bc5beff`). Because `places/bixby` remains pinned at `da9b3ff7` until Slice 4a, `tools/story_web.py` overlays those two shader files into the temporary staging folder only, leaving `places/bixby/game/addons/anka_world` untouched.
+Pinned at Atum World's feat/titles, on main's #92. It brought `interface/titles.gd` and keys that a browser need not name. The proposed change to `threads.gd` was not taken: without threads Godot runs such a task at once, in place.

@@ -71,7 +71,7 @@ the general part here with the place that needs it. Say so in a pull request fir
 
 | Need | Where it works today | What must change on the way |
 | --- | --- | --- |
-| Parking in a bay with the rear camera, turning round in a narrow road, battery and charging | `godot/malibu/motor.gd`, `parking.gd`, `road.gd`, `game.gd` | Bays are written into the one road |
+| Parking by itself in a bay, turning round in a narrow road, battery and charging (the reversing camera is `vehicles/rear_camera.gd` here) | `godot/malibu/motor.gd`, `road.gd`, `game.gd` | Bays are written into the one road |
 | Ground under shoes baked from any drawn mesh, such as rocks or a pier | `godot/footing.gd` | Rows along one road. `streets/footing.gd` reads a grid, `walking/plant.gd` sets the shoes |
 | People: bodies, clothes, captured clips, sitting, buying, getting in and out | `godot/people.mjs`, `boarding.mjs`, `godot/malibu/people.gd` | Seats and counters are written in the code. The bake needs Node |
 | Plants and trees as shapes, café and pier props | `src/assets/trees/`, `godot/malibu/flora.gd`, `waterfront.gd` | Cut for one coast. Scanned plants are a `tools/polyhaven.py` away |
@@ -111,7 +111,8 @@ Copy the pinned addon as described in the [README](README.md). The stable Godot 
 | People | Skin, hair, eyes and cloth shading, maps from a character's own textures, baked shade and garments cut to the body | Licensed characters, a map spec per character, clothing measurements and colours, animation and behaviour |
 | Display | The whole panel on a Retina screen, with 3D drawn at one pixel a point and rebuilt by an upscaler | The window size in points and `allow_hidpi` in the project |
 | Streets | Plan, kerbs, paint, crossings, building outlines, footing and lanes from the map, shown in sections, traffic that gives way, and the player's car by hand and by itself | The box, the driving side, regional rules, measured widths and heights, finishes, house fronts, a count of who drives |
-| Houses and their fronts | Walls of cells with windows, garages, balconies, roofs and rooms behind the glass, thousands at once, and bodies with roofs out of a laser survey. See [fronts](addons/anka_world/fronts/README.md) and [tools/houses](tools/houses/README.md) | Outlines, points, an aerial photograph, a style for the place |
+| Lights and crossings | Masts, heads, walk signs and buttons in the sizes of a road authority, their timing, hundreds of street lamps, people who press the button and cross with recorded steps. See [streets](addons/anka_world/streets/README.md) | Where they stand and how far their arms reach, the speed of the road, the ways that people come |
+| Houses and their fronts | Walls of cells with windows, garages, balconies, roofs and rooms behind the glass, thousands at once, names over the shops, light from lit windows on the street (`fronts/glow.gd`), and bodies with roofs out of a laser survey. See [fronts](addons/anka_world/fronts/README.md) and [tools/houses](tools/houses/README.md) | Outlines, points, an aerial photograph, a style for the place |
 | Open country | Hills, coast, sea and roads graded into surveyed ground, an arch bridge and a rock shed from their measures, trees and scrub where a laser saw them, ranges as far as one sees, waterfalls, and the air before them. See [tools/landscape](tools/landscape/README.md) | The box, addresses of the surveys, which plants grow there, measures of the bridge, the sea's level and swell |
 | Long roads | A road cut into stretches with all their plans written by a tool, read while one drives, and a world whose zero moves along so that nothing shakes. See [onward](addons/anka_world/onward/README.md) | The numbers of the road, the first stretch made with care, the ids of the others |
 | Architecture | Frames, panes, entrance shadows and window emission | Footprints, storeys, occupancy and period details |
@@ -231,11 +232,62 @@ one sees from above at once, and hardly from the sand. After a change of the swe
 3. Ask iNaturalist what grows there, below the trees as well: within 2.5 km of Pfeiffer Big Sur people had recorded 404 redwoods, 214 redwood sorrels, 100 brackens and 67 western sword ferns. In Malibu nobody has ever seen the tall dune grass that stood on its dunes in the first version. Beach bur and sea rocket are in `assets/plants/beach`.
 4. A plant that is missing: two or three CC0 or CC BY photographs in even light with bare ground beside the leaves, and `tools/sprigs.py`.
 
+### Trees of a town
+
+Palms, street trees and hedges make a place as much as its houses do, and a laser has seen every one of them.
+
+1. `tools/measuring/canopy.py` with a step of one metre along the road. Ready-made sheets of heights are older and coarser, and at the foot of a bluff they bear trees that are earth.
+2. Ask iNaturalist for the kinds, with `captive=any`, or it leaves out all that somebody has planted. Six to eight kinds do for a town. Look at photographs of each beside a door, and grow them with `tools/planting/grow.py` near the height that they have there.
+3. `tools/landscape/growth.py` with `closed`, `cliff` 3 or more, `slender` for palms, `walls`, and `asphalt` for the photograph as it came. A place without a map folder gets one from `ways.drawn()`. Heights, places and greens are then measured. Which kind stands where is not, except
+   that a palm is a palm and a tall tree a tall one: `share` deals the rest out by lot. Say so.
+4. Take out the trees that were there before, all of them, and whatever belonged to them: collisions, shadows, crowns on another list. Let trunks beside the road stop a car.
+5. Lay the found trees over the photograph as circles before building anything. Then look from the pavement: whether one stands in a wall, over a lane, in the air on a slope, and whether they are as bright as the scrub beside them.
+
+It cannot tell a narrow tree under eight metres and less than two metres broad from nothing. What was felled or planted since the flight is as it was then.
+
+### Walls and hedges before the houses
+
+At the pavement a passer-by sees these more than the house behind. They are long things with a few gaps, and read as pieces they look like stage scenery that somebody forgot.
+
+1. A laser gives their height and breadth, an infrared photograph tells leaves from a wall. A clipped hedge is as dense as a roof, so the laser alone misses it.
+2. [`tools/houses/bounds.py`](tools/houses/README.md), as `edges` in the plan of `massing.py`. Draw what it found over the photograph and over the heights, a hundred metres a row, before anything goes into the game. All mistakes were plain there within minutes: the rim of a crown, the face of a garage, a car behind a wall.
+3. Let the trees know the hedges (`hedges` in `growth.py`), or a clipped row six metres high comes back as five oaks.
+4. `planting/hedges.gd` for the leaves, `dress.py` for the walls, and something that stops a walker for both.
+5. Which plant it is no survey says. Say that it is a guess.
+
 ### The width of a road
 
 Measure it on an aerial photograph before building what stands beside it: `tools/measuring/along.py` pulls the road straight, and lines, lanes, kerbs, arrows and crossings can be read off with a ruler.
 `tools/measuring/kerbside.py` then reads the cars parked along it. [How](tools/measuring/README.md#hundreds-of-cars-along-a-kerb). Where a game that is played already has the wrong width, write its rules in terms of the
 road's own lanes and kerb first. Then only data changes. Its tests should not know numbers either.
+
+### The surface of a road
+
+A scanned square of asphalt repeats, and its one crack comes back every two metres. Patches, wheel lanes, tar over cracks and worn paint are what makes one road unlike another, and a photograph of 7 to 10 cm a pixel shows them.
+After fires and storms NOAA flies such photographs and gives them away. Look there before settling for a national survey at 30 or 60 cm.
+
+1. [`tools/streets/worn.py`](tools/streets/README.md) pulls the photograph straight, finds the road's real course by its painted lines, takes cars, their shade and the paint out, and writes how light the tar is as one grey sheet.
+2. Read the markings again off the same straightened picture: where each dash begins, crossings, words, stop bars. A plan a few years old is wrong in more places than one would think.
+3. Bind the sheet with `addons/anka_world/streets/worn.gd`. The stones come from a scan **without** cracks; whatever is dark in the sheet is there once.
+4. Set the tone of lanes, paint, pavement and yards by their ratios in that photograph, all of them together. Lighten the lanes alone and the car park beside them is wrong.
+5. Look at it in rain and by night as well, and at both ends, where the sheet is mirrored.
+
+### Kerbs
+
+What a driver sees beside the road for most of the way: the gutter, red paint where nobody may stop, and a dip before every drive.
+
+1. [`tools/streets/kerbs.py`](tools/streets/README.md#its-kerbs) `--look` pulls both kerbs of the straightened photograph out into long sheets. Mark painted and lowered runs by eye. A lowered kerb steps back between two slanting wings.
+2. Without `--look` it measures the ends and how much paint is left, and names what it cannot find. Leave those out instead of painting them.
+3. `streets/kerb.gd` draws it from the road authority's own section ([kerb_standards.json](addons/anka_world/streets/kerb_standards.json)). Ask `height` for whoever walks and for whatever rolls on.
+4. Then hold everything else against it: a yard whose way in is not where the kerb is lowered, a garage without a drop, a car parked at a red kerb. One of the two was a guess.
+
+### Lights, lamps and who crosses
+
+1. Find every mast, lamp and signal head on the same straightened picture. Each is a dot with a shadow that draws it: arms, heads, height ([shadow.py](tools/measuring/README.md#how-high-what-stands-there-is)).
+2. Take the sizes from the road authority's standard drawings, which most publish, into `streets/signal_standards.json`. The shadow tells which drawing applies. Copy numbers, not drawings.
+3. `streets/signals.gd` draws them, `streets/signal_clock.gd` times them, `roadside/lamps.gd` lights the road with hundreds of lamps, `people/crossers.gd` brings the people who make the light change.
+4. Tell everything that drives: traffic, the car that drives by itself, and whatever frees a car that is stuck. A red light looks like being stuck.
+5. Write down what the picture does not show: the symbol on a sign, the timing, whether a post without an arm has a button.
 
 ### Ordinary houses
 
@@ -248,7 +300,9 @@ an aerial photograph, and dresses them in styles of the place. Along Malibu's be
 2. Look at the sheets before dressing anything. A wrong roof is seen there in a second, and in the game never.
 3. Take the old houses out of everything that knew them: walls to bump into, shade on the ground, sound, gardens, the paths of people.
    In open country [`scattered.py`](tools/houses/README.md#houses-that-stand-alone-each-on-ground-of-its-own) does it for every house of a stretch, and the town's own boxes go by themselves.
+   A game that already has its hills and its road needs no street map for it: a list of outlines will do. Along the hill side of Malibu that made 202 shops, inns and villas in 20 seconds.
 4. Drive past in both directions, walk behind the houses, and look again at night.
+   Shops want names, and a list of two dozen invented ones in six free fonts does for a town: give it to `fronts.signs()` and to the styles as `signs`, with `signs_sight` as far as one reads along the road. For the evening `fronts/glow.gd`, and `lit` over 1 for shops.
 
 ### Car parks and yards
 
@@ -259,6 +313,14 @@ Beside a road, a car park is most of what one sees, and an invented one looks wr
 3. Take photographs of three years or more for the stains. One year alone paints parked cars into the tar.
 4. Read how light things are **beside each other**, pavement to tar, and set only one of them by eye.
 5. Drive through it with pedals and wheel in a test, in at one end and out at the other. It finds the kerb that was not dropped and the railing that nobody took away.
+
+A street of shops has a yard before every second one, and without them its houses stand in the bushes. For thirty at once use [`yards.py`](tools/streets/README.md#the-yards-of-a-whole-street):
+
+1. Straighten the photograph along the road, with outlines of the measured houses on it, and read off corners in metres along and out. Three or four a yard are enough: the tool cuts out what stands there.
+2. **Look at the kerb for the entrances.** If cars were surveyed along it, an entrance can only be where none stands: of 33 guessed from above, a third would have been parked over.
+3. Lay the result over the photograph, and go on until it lies there.
+4. Ask the photograph how light each finish and each yard is against the lanes: `tone`. By eye the tar came out half as light again as it is.
+5. Take the game's own plants, fences and boxes out of the yards, but not the poles that carry wires. Then drive in at every entrance and walk in over the pavement, in a test.
 
 ### The height of the road over the sea
 
@@ -286,6 +348,20 @@ A car that is hit should behave as people expect in a drive: see `vehicles/conta
 
 Keep shared light state authoritative across surfaces. A different city should change atmospheric inputs and materials without a second sun clock. Gameplay, character motion and vehicle interiors still require consumer work. Extract each proven capability as its own module when it can run independently.
 
+### A build for the browser
+
+One Godot project gives both an app with the full picture and a page that runs on the player's own computer. Start on this early: it shows which shaders ask for too much. [tools/play](tools/play/README.md#a-game-in-the-browser) has every tool named here.
+
+1. **Look first.** Export, open and lay the same six views beside the full renderer's.
+2. **Shaders.** Run `display/simple_files.gd` over a copy, and call `Simple.adapt` on what scripts write. Standard materials go through `Simple.tinted` if they take colours from a mesh, and through `Simple.shade` if they are soft dark prints. Ground with more than about eight scans goes through `Stack.lean`. Say `ANKA_OWN` and use `Simple.tell` for numbers that differ from thing to thing.
+3. **Fewer things.** `join.py` and `slim.py`: Malibu's 3,967 pieces became 706. With the mirrors drawn less often, 5,047 draw calls at the café became 1,356.
+4. **What comes first.** Keep in the game what is needed everywhere. The place itself goes beside the page and comes through `onward/later.gd`, the nearest first. Whatever is set down on ground that has not come needs its heights written down beforehand. Until what is near has come, hold the world still.
+   **The wait after the bar.** First see what takes long: write down the time after each step of the setup and take a profile. Then ask for the nearest pieces before the setup begins (`later.hurry()`, and `web/courier.js` fetches while the game is busy), write the lighter copies of cars with `dressing/lighter_files.gd`, and let people come once one can drive (`set_down(…, true)`, `prepare(true)`). Leave out files that the game never opens: play a disposable copy through and look at which were read.
+5. **Shaders ahead.** Record the list with a tour of everything, at an ordinary and a dense screen. Record an ordinary drive from the start last, because its order is the order they are made in. Nothing on a drive should be counted as `missed` or `hurried`.
+6. **Sound.** `audio/general/default_playback_type.web=0`, or a game that mixes by itself is silent, and about 130 ms of latency against crackling. A picture that comes later than that still breaks the sound off. `pack.mjs` lays `web/bridge.js` before Godot's audio worklet, which plays the last moment on until the game is back. Record a minute of driving and run `tools/play/clicks.py` over it: the ear says "something clicks", the recording says when, and whether it was silence, a loop's seam or the recording itself.
+7. **New versions.** `web/publish.mjs` gives each its own folder, so whoever plays an old one keeps getting its files.
+8. **Test** in Chrome, WebKit and Firefox, once over a slow line that is cut every 30 MB, with nothing kept from before, at the player's window size and pixels, on the player's computer. Lay each view beside the full renderer's at that size, with a low sun ahead and behind. Drive for minutes, not for a picture, and look at a sheet with one picture every five seconds, in the car and from outside.
+
 ## 4. Prove equal or better quality
 
 Run these checks in each consuming project using its build tools. The foundation does not supply a universal world generator.
@@ -293,7 +369,7 @@ Run these checks in each consuming project using its build tools. The foundation
 1. Regenerate twice from clean inputs. Compare IDs, transforms, asset digests and route accessibility. Move or rotate a site and reorder the input to expose hidden assumptions.
 2. Test the new region and a materially different earlier one. Walk, drive, stop, enter, interact, save and resume. Check foot and wheel contact, camera stability, braking, sound direction and transitions indoors.
 3. Capture matched views in daylight, advancing twilight, darkness and weather. Hold camera, clock and motion constant across builds. Compare to local references. Inspect reflections, silhouettes, material scale, temporal stability, sound and perceived control. Record any degradation separately from aggregate scores.
-4. Measure cold start, memory, package size, frame-time tails and stalls on target devices. Use `lab/pace.gd` offscreen. Before building on a large saving, confirm it with means and a second method. Verify lower-cost settings and offline packages in isolated profiles. Reject blank frames and renderer errors. Keep failed evidence separate from valid runs.
+4. Measure cold start, memory, package size, frame-time tails and stalls on target devices. Use `lab/pace.gd` offscreen. Before building on a large saving, confirm it with means and a second method. Stand still at a few places with leaves in sight and let `lab/flashes.gd` watch 60 moments at each: one wrong pixel makes a disc of light that no still picture shows. Verify lower-cost settings and offline packages in isolated profiles. Reject blank frames and renderer errors. Keep failed evidence separate from valid runs.
 5. Require a playable review before promotion. Record the approved revision, exceptions and unresolved gaps. A successful model test alone cannot establish rendered or perceptual quality.
 
 ## 5. Return improvements upstream

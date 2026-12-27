@@ -6,9 +6,10 @@ For plants that are known by place and kind, such as street trees. `vegetation/`
 | File | Is |
 | --- | --- |
 | `grove.gd` | Every plant in one of three forms by distance: leaf by leaf, a tenth of that, two panes. Forms trade places pixel by pixel |
-| `leaf.gdshader`, `stem.gdshader`, `far.gdshader` | Their looks. `sway.gdshaderinc` holds the wind and the change of form that all share |
+| `leaf.gdshader`, `stem.gdshader`, `far.gdshader`, `far_fogged.gdshader` | Their looks. `sway.gdshaderinc` holds the wind and the change of form that all share |
 | `thicket.gd` | The same plants by the hundred thousand, such as the scrub on a hillside. They grow round the eye on other threads, each with its own height, breadth and tone. `open()` again begins anew, and the new materials want light and air again |
-| `growth.gd` | Tells `thicket.gd` what `tools/landscape/growth.py` found in a survey, birds where they can sit (`perches`), the wind how many leaves are near (`leafy`), which picture shows the ground under trees (`below`), and where ferns and their like stand below them (`under`), if the plan of the tool asked for any |
+| `growth.gd` | Tells `thicket.gd` what `tools/landscape/growth.py` found in a survey, birds where they can sit (`perches`), the wind how many leaves are near (`leafy`), which picture shows the ground under trees (`below`), and where ferns and their like stand below them (`under`), if the plan of the tool asked for any. `span()` is the ground from its first tree to its last |
+| `hedges.gd` | Hedges and clipped bushes, each as long, broad and high as it was measured ([bounds.py](../../../tools/houses/bounds.py)) |
 | `lawn.gd`, `lawn.gdshader` | A grid of tufts that travels with the eye, wherever a map from above says lawn or weeds |
 
 ```gdscript
@@ -21,6 +22,17 @@ grove.finish()
 grove.update(camera.position)                             # every frame
 ```
 
+```gdscript
+var hedges := Hedges.new()
+add_child(hedges)
+hedges.open("res://assets/plants", {"near": 40.0})
+hedges.plant("fig", line, wide, high, Color(0.25, 0.28, 0.2))   # places along its middle on the ground, metres at each, its colour in a photograph
+hedges.update(camera.position)                                    # every frame. light() as for a grove
+```
+
+A `hedge` of `grove.gd` is a metre of one breadth and height, for a town whose hedges nobody has measured, by the thousand. `hedges.gd` is for those that stand somewhere: every one is a mesh of its own, and a kilometre of them is
+70,000 twigs. What bumps into one, a place says itself.
+
 **On a slope** a tree stands upright, but a bush or a fern lies along the ground: its rows and panes are sheared, so that its stems stay upright and its lower side touches the soil. Up and down the slope it also gets narrower
 on the map, by the fourth root of 1 + the climb squared, or its leaves would be drawn out like threads. `growth.gd` says how the ground climbs under each (`slopes()`), over the breadth of the plant and to 1.8 at most. Another source of rows may do so as well, or not.
 
@@ -29,6 +41,9 @@ avenue costs little. A hedge (`far` below zero in `planting.json`) keeps its pla
 
 `grove.light(rig.sky_light() + rig.sun_light() * 0.3)` after each change of the light lets some of it through the leaves, so that a crown seen from below is green and not black. Without it crowns are as dark
 as they were. The share is chosen by eye, not measured under a tree.
+
+**Far plants and the air.** A shader that writes `FOG` gets none of the scene's own, whatever it writes. Where `lighting/light_rig.gd` is bound to a grove's materials and `anka_air_share` is up, far plants fade into its air.
+Where the air is the fog of the `Environment`, open the grove with `"scene_fog": true`. With neither they stand clear and dark at any distance, which shows least in sunshine and most in rain.
 
 **Cost.** Ocean Park in Hanoi has 24,900 trees, palms and shrubs of six kinds and 10,700 metres of hedge. In its streets 11 to 38 plants stand near and 150 to 500 a street away:
 0.2 to 0.5 million triangles, sorted again in under a millisecond whenever the eye has moved by `step`. Setting all of them takes a third of a second. Near plants throw the shade of the

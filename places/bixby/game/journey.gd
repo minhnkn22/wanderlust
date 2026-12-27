@@ -144,7 +144,6 @@ func current_card() -> Dictionary:
 			"kicker": c.kicker,
 			"title": c.title,
 			"body": c.body,
-			"footer": "Card %d / %d · Enter next · Space skip intro" % [card_index + 1, opening_cards.size()],
 		}
 	if end_card_open:
 		return end_card()
@@ -191,7 +190,6 @@ func end_card() -> Dictionary:
 		"body": "%d / %d preview stamps · %.2f mi driven · Day %d · %s · Cash %s · %d photos" % [
 			earned, total, miles, day, clock_text(), money_text(cash_cents), photos,
 		],
-		"footer": "Enter or Space to continue in free roam",
 	}
 
 
@@ -224,6 +222,7 @@ func active_pin() -> Dictionary:
 		var v: Dictionary = venues[out.venue]
 		out.name = str(v.get("name", out.name))
 		out.letter = str(v.get("letter", out.letter))
+		out.kind = str(v.get("kind", ""))
 		out.scene = str(v.get("scene", out.scene))
 		out.at = _vec3(v.get("door", v.get("at", [])))
 	return out
@@ -461,39 +460,20 @@ static func money_text(cents: int) -> String:
 	return "$%d.%02d" % [cents / 100, absi(cents) % 100]
 
 
-func hud_state(player_pos: Vector3, seated: bool) -> Dictionary:
+func hud_state() -> Dictionary:
 	var pin := active_pin()
 	var area := str(data.get("areas", {}).get(active_scene, active_scene))
-	var pin_text := "Free roam · %s" % str(data.get("texts", {}).get("after", "Nothing ends here"))
-	if not pin.is_empty():
-		var tag := "[%s] " % pin.letter if pin.letter != "" else ""
-		var dist_str := ""
-		if pin.scene == active_scene and pin.at.is_finite():
-			dist_str = " (%.0f m)" % Vector2(player_pos.x - pin.at.x, player_pos.z - pin.at.z).length()
-		if pin.cut:
-			pin_text = "Next (unbuilt leg · press N): %s%s" % [tag, pin.name]
-		else:
-			pin_text = "Pin: %s%s%s" % [tag, pin.name, dist_str]
 	var stage := current_stage()
-	var stage_line := ""
-	if stage.size() >= 3 and not free_roam:
-		stage_line = "%s · %s — %s" % [str(stage[0]), str(stage[1]), str(stage[2])]
 	var scene_label := str(scene_spec().get("label", area))
-	var gauges_line := "%s · Cash %s · Food %d · Water %d · Energy %d · Comfort %d · Battery %d%%" % [
-		clock_text(), money_text(cash_cents), int(food), int(water), int(energy), int(comfort), int(battery),
-	]
-	var progress_line := "%s · Preview stamps %d/%d · Driven %.2f mi · Mode: %s" % [
-		scene_label, earned_preview_count(), checkpoints.size(), driven_miles(), "Car" if seated else "Foot",
-	]
-	var lines := [gauges_line, progress_line, pin_text]
-	if stage_line != "":
-		lines.append(stage_line)
 	return {
-		"status": "\n".join(lines),
 		"card": current_card(),
 		"pin": pin,
 		"area": area,
 		"hour": hour,
+		"clock": clock_text(),
+		"purse": money_text(cash_cents),
+		"story": {} if stage.size() < 3 or free_roam else {"kicker": "%s  ·  %d / %d" % [str(stage[1]).to_upper(), earned_preview_count(), checkpoints.size()], "title": str(stage[0]), "story": str(stage[2])},
+		"street": scene_label,
 		"gauges": [
 			{"id": "food", "value": food, "low": food < 20.0},
 			{"id": "water", "value": water, "low": water < 20.0},

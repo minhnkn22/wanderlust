@@ -12,8 +12,8 @@ houses.json comes from `massing.py`: every house as boxes with their own height 
 - `most`: {"door": 1}: how many of a kind one house has. The widest part at the street comes first
 - `room`: {"door": [0.8, 1.95, "low door"]}: the least width and height of an opening, and what stands there where it has less. Without a third
   word, behind a wall or a hedge that was measured, or where that does not fit either, the wall stays blind
-- `edges`: {"wall": {"kinds": [...], "palettes": [...]}, "hedge": {...}} for what the survey found between the houses along the street. `share` of its height is
-  drawn, for a hedge whose leaves somebody else plants around it
+- `edges`: {"wall": {"kinds": [...], "palettes": [...], "thick": 0.2}} for the walls that the survey found along the street. One wall is of one kind from end to end.
+  Its hedges are for planting/hedges.gd
 - `yard`: {"palette", "slot", "high", "most", "beyond"}: a slab from the street walls to the pavement, where massing.py was told what is `clear`, and so many
   metres further, for a pavement with gaps
 - `lamps`: kinds with a light over them. They are listed in doors.json as `architecture/entry_lights.gd` wants them
@@ -165,11 +165,12 @@ class Walls(Bake):
     most, spent, high, inside, edges, base, soil, blank = {}, {}, 99.0, False, None, 0.0, 0.0, "blind"
 
     def strip(self, section, name, palette, at, y, along, width, height, floors, seed, deep=0.0):
-        # Nobody has a door behind a hedge. The hedge was seen, the door was not.
+        # Nobody has a door behind a hedge, nor a garage that cars would leave through one. The hedge was seen, the door was not.
         if y < 0.5 + self.base and name in self.styles.get("room", {}) and self.edges is not None:
             along, middle = np.asarray(along), np.asarray(at) + np.asarray(along) * width / 2
             out, half = np.array([-along[1], along[0]]), along * max(width / 2 - 0.4, 0.2)
-            if len(self.edges.query(Polygon([middle - half + out * 0.1, middle + half + out * 0.1, middle + half + out * 3, middle - half + out * 3]), "intersects")): name = self.blank
+            far = 9.0 if width > 2.0 else 3.0
+            if len(self.edges.query(Polygon([middle - half + out * 0.1, middle + half + out * 0.1, middle + half + out * far, middle - half + out * far]), "intersects")): name = self.blank
         super().strip(section, name, palette, at, y, along, width, height, floors, seed, deep)
 
     def fitting(self, name, wide):
@@ -367,17 +368,17 @@ class Dress:
         self.work.block(section, name, palette, a, y, b - a, size, 0.5)
 
     def edge(self, one, k):
-        """A wall, a gate or a hedge between two houses."""
-        said = self.styles.get("edges", {}).get("hedge" if one["green"] else "wall")
+        """A wall between two houses. All its pieces look the same."""
+        said = self.styles.get("edges", {}).get("wall")
         if not said: return
-        dice = random.Random(f"{k} {one['from']}")
+        dice = random.Random(f"{one.get('run', k)}")
         a, b = np.array(one["from"]), np.array(one["to"])
         long = float(np.hypot(*(b - a)))
         if long < 0.05: return
         along, thick = (b - a) / long, said.get("thick", 0.2)
         section = "h_%d_%d" % tuple(math.floor(v / TILE) for v in (a + b) / 2)
         out = np.array([-along[1], along[0]])
-        self.work.block(section, dice.choice(said["kinds"]), dice.choice(said["palettes"]), a - out * thick / 2, -0.2, along, (long, one["high"] * said.get("share", 1.0) + 0.2, thick), round(dice.random(), 4))
+        self.work.block(section, dice.choice(said["kinds"]), dice.choice(said["palettes"]), a - out * thick / 2, -0.2, along, (long, one["high"] + 0.2, thick), round(dice.random(), 4))
 
 
 def dress(said, styles, out, source=b""):
@@ -387,7 +388,7 @@ def dress(said, styles, out, source=b""):
     for i, one in enumerate(said["houses"]):
         for part in one["parts"]: shapes.append(Polygon(footprint(part) @ basis(one["yaw"]) + one["at"] if part.get("round") else corners(one, part))), owner.append(i)
     tree, count = STRtree(shapes), {}
-    made.work.edges = STRtree([LineString([one["from"], one["to"]]).buffer(0.4) for one in said.get("edges", []) if one["from"] != one["to"]])
+    made.work.edges = STRtree([LineString([one["from"], one["to"]]).buffer(0.4) for one in said.get("edges", []) if one["from"] != one["to"]] + [LineString(one["line"]).buffer(float(np.mean(one["wide"])) / 2 + 0.2) for one in said.get("hedges", [])])
     for i, one in enumerate(said["houses"]):
         own = {k for k, o in enumerate(owner) if o == i}
         name = made.house(one, tree, shapes, own)

@@ -41,10 +41,17 @@ if `assets/people/rocketbox` is there. Without anybody the glass is dark.
 | --- | --- |
 | `lot.gd` | A car park, forecourt or yard made by `tools/streets/lot.py`: its ground and paint, where one can walk and drive, how a car stands there and who is parked |
 | `lot_cars.gd` | The cars in it, or beside a road where a photograph has them (`beside`): whole ones near the eye, light copies beyond, solid for whoever walks or drives. Give `bodies()` to `ride.gd` as `parked`: traffic keeps out of a lane that they leave no room in |
+| `worn.gd` | The surface of a real road off a photograph, by `tools/streets/worn.py`: `worn.open(path)`, `worn.bind(material)`. `worn_road.gdshader` is a road with it, a mesh whose UV is metres along and metres to the left. A shader of your own includes `worn.gdshaderinc` and multiplies by `anka_worn(at)` |
+| `kerb.gd` | Gutter, kerb and pavement along a line, lowered for driveways and for people (with yellow bumps), and painted red, yellow or any colour with as much of it left as you say: `kerb.open(path)`, `kerb.height(x, z)` (the top begins at the foot of the face, for one steps up), `kerb.weather(rain)`. For a road that is drawn by itself. A town of `town.gd` has its own pavements |
+| `kerb_standards.json` | How high, how steep and how broad: `caltrans A2-6`. Any number can be another in the plan's `style`, down to a granite edge without a gutter. Add your road authority's as another entry |
+| `letters.json` | Words as American roads have them, eight feet long, as strokes |
 | `town.gd` | The picture. `came(id, node)` and `left(id)` tell when a section is there, to dress it with fronts, trees and lamps |
 | `footing.gd` | The ground for a walker. `kind(x, z)` says what lies there. A room inside a house is a rectangle in `floors`, and its door an opening in `gaps`. `room(at)` says whether somebody can stand there among walls, blocks and cars. What it answers, and what a ground of your own has to for `driver.gd` and `traffic.gd`: [underfoot.gd](../underfoot.gd), `WHEELS` |
 | `network.gd` | Lanes and turns. `nearest(point, heading)` finds the lane somebody is in, `route(from, to, wide)` the quickest way, `pace(lane, s)` how fast one drives there |
 | `traffic.gd` | Who drives. No drawing, no nodes |
+| `signals.gd` | Traffic lights: masts with arms, heads, walk signs, buttons and street lamps, from rows, or for every crossing of a town that has lights: `signals.setup(Signals.of_town(town.network()))`, then `follow(traffic)`. Also amber lamps that blink and signs with a walker |
+| `signal_clock.gd` | When a light with a button shows what, from the speed, width and slope of the road, and `must_stop` for who drives. No drawing |
+| `signal_standards.json` | The sizes: `caltrans` for California, and a plain post where a place has no drawing of its own yet. Add your road authority's as another entry |
 | `driver.gd` | The player's car: by hand, by itself, and out of trouble |
 | `ride.gd` | All of it as one thing, with the cars drawn: parked at a kerb, walked up to, entered, driven, left again, saved. Start with this one |
 | `solid.gd` | Bodies for the town out of what is drawn, each finish of its matter, so that bullets, grenades and rubble meet it. `solid.of.wall = "brick"` for what your place is built of |
@@ -185,6 +192,9 @@ standing.sync(eye)                                              # every drawn fr
 `weather/wet.gd` with `adopt` and to the sky's shade as you do with the ground. `lot_cars.gd` stands the cars there: whole ones within 26 m of the eye, ten at the most and one more a frame, and beyond them light copies by `vehicles/distant.gd` at one draw a
 model. Up close such a copy looks crumpled. `blocked` keeps walkers and other cars out of them, and `hits` does the same for any box that stands in the way. `Lot.place(thing)` puts a lamp, a bin or a
 bench of the plan where it belongs: `props/street_lamp.gd` and `props/bench.gd` build two of them.
+
+One file may hold the yards of a whole street (`tools/streets/yards.py`). What is longer than 250 m is drawn in squares, so `reach` counts from each, and `walks` and `drives` only ask the outlines that are near.
+On an upright face, a kerb or a low wall, the scan lies in the face.
 
 Hundreds of cars along a road are the same: `place(rows, models)` makes them solid without a picture, `draw(plates)` shows them. With `reach` those further off are not drawn, and beyond `plain` (90 m) a car has a tenth of
 its triangles and no shadow. Beside a wide road in Malibu 341 cars cost 1.5 to 3.5 ms a frame on an M2 at 1280 x 720, half of it for the three or four whole ones: with `near` at 14 m on foot and 9 m at the wheel nobody saw a difference to 30. `blocked` looks only at the cars in its own square of the ground, so it costs the same for ten and for a thousand.

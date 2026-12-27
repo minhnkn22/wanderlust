@@ -28,6 +28,9 @@ Every clip may set
   clean   decibels of steady background hiss to take out, measured from the
           quietest moments of the same recording
   loop    seconds of crossfade for a seamless loop
+  mend    true to patch cracks and pops with the sound beside them. In a loop
+          one pebble or one bad sample comes back every few seconds, and one
+          hears a click that belongs to nothing
   wide    a loop in stereo. The right ear hears the loop half a turn later,
           so the two sides never match and the sound has no single place
   hits    split into this many single events, at least `gap` apart and
@@ -51,6 +54,8 @@ import numpy as np
 
 LOUDNESS = -20.0  # K-weighted, over a loop or a one-shot's loudest 0.4 s
 PEAK = 0.97
+TAIL = 64  # Godot looks a little past the end of a loop before it turns back, and would find nothing there
+LEAD = 5120  # one frame of QOA. Its predictor starts from nothing, which one hears as a click each time a loop begins anew
 
 
 def read(path):
@@ -155,6 +160,42 @@ def looped(x, rate, seconds):
     return body
 
 
+def cracks(x, rate, times=9.0, least=0.05):
+    """Where one sample bends away from its neighbours far more than is usual in the 20 ms about it, and by a twentieth of the whole's own level."""
+    bend = np.abs(np.roll(x, 1) - 2 * x + np.roll(x, -1))
+    n = int(rate * 0.02)
+    near = np.convolve(np.pad(bend ** 2, n, "wrap"), np.ones(n) / n, "same")[n:-n]
+    # The crack itself does not count as usual.
+    usual = np.sqrt(np.maximum(near - np.maximum.reduce([np.roll(bend, k) ** 2 for k in range(-3, 4)]) * 7 / n, 0) + 1e-12)
+    return np.flatnonzero((bend > times * usual) & (bend > least * x.std())), bend, usual
+
+
+def mended(x, rate):
+    """A loop without its cracks: each gives way to the sound just before or after it, blended in over 3 ms."""
+    x, ramp = x.copy(), int(rate * 0.003)
+    size = len(x)
+    for _ in range(6):
+        found, bend, usual = cracks(x, rate)
+        if not len(found):
+            break
+        rough = bend > 4 * usual
+        groups = np.split(found, np.flatnonzero(np.diff(found) > rate * 0.004) + 1)
+        for group in groups:
+            a, b = int(group[0]), int(group[-1])
+            while a > group[0] - rate * 0.02 and rough[(a - np.arange(1, 40)) % size].any():
+                a -= 1
+            while b < group[-1] + rate * 0.02 and rough[(b + np.arange(1, 40)) % size].any():
+                b += 1
+            a, b = a - 2 * ramp, b + 2 * ramp
+            at = np.arange(a, b)
+            # The smoothest stretch of that length within a tenth of a second.
+            away = [d for k in range(1, 40) for d in (b - a + k * ramp, -(b - a + k * ramp)) if b - a + k * ramp < rate * 0.1 + (b - a)]
+            best = min(away, key=lambda d: (bend[(at + d) % size] / usual[at % size]).max())
+            t = np.clip(np.minimum(np.arange(len(at)), np.arange(len(at))[::-1]) / ramp, 0, 1) * np.pi / 2
+            x[at % size] = x[at % size] * np.cos(t) + x[(at + best) % size] * np.sin(t)
+    return x
+
+
 def split(x, rate, count, gap, length, before=0.03):
     """Single events: local peaks of the 10 ms level, nearest the median one."""
     if gap < 0.02:
@@ -200,8 +241,12 @@ def cut(x, rate, spec):
     corners = spec.get("low", 30), spec.get("high")
     if spec.get("loop"):
         parts = [band(resample(looped(x, rate, spec["loop"]), rate, to), to, *corners)]
+        if spec.get("mend"):
+            parts = [mended(parts[0], to)]
     else:
         x = band(resample(x, rate, to), to, *corners)
+        if spec.get("mend"):
+            x = mended(x, to)
         parts = split(x, to, spec["hits"], spec["gap"], spec["length"]) if spec.get("hits") else [x]
         length = len(parts[0]) / to
         parts = [faded(p, to, spec.get("fade", [0.004, min(0.4, length * 0.35)])) for p in parts]
@@ -300,14 +345,19 @@ def main(recipe_path, folder, out):
                     file = f"{name}-{len(rows)}.wav"
                     if spec.get("wide"):
                         x = np.stack([x, np.roll(x, len(x) // 2)], 1)
+                    lead = LEAD if spec.get("loop") and len(x) > LEAD else 0
+                    x = np.concatenate([x[len(x) - lead:], x])
+                    frames = len(x)
+                    if spec.get("loop"):
+                        x = np.concatenate([x, x[lead:lead + TAIL]])
                     pcm = np.clip(np.round(x * 32767), -32768, 32767).astype("<i2")
                     with wave.open(os.path.join(work, file), "wb") as w:
                         w.setnchannels(pcm.ndim)
                         w.setsampwidth(2)
                         w.setframerate(rate)
                         w.writeframes(pcm.tobytes())
-                    rows.append({"file": file, "frames": len(pcm), "rate": rate,
-                                 "stereo": pcm.ndim == 2, "loop": bool(spec.get("loop")),
+                    rows.append({"file": file, "frames": frames, "rate": rate,
+                                 "stereo": pcm.ndim == 2, "loop": bool(spec.get("loop")), "lead": lead,
                                  "peak": 0.0 if spec.get("loop") else peak, "from": key})
             clips[name] = rows
         unused = set(recipe["sources"]) - used

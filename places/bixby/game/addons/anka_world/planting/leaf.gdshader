@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_disabled, world_vertex_coords, diffuse_lambert;
 // Leaves of a plant grown by tools/planting: pictures of twigs or fronds, lit through and shaded by their depth in the crown.
 #include "sway.gdshaderinc"
+#include "../smaller.gdshaderinc"
 #include "../roadside/lamplight.gdshaderinc"
 
 uniform sampler2D map : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
@@ -13,25 +14,30 @@ uniform float shine = 0.16;
 uniform vec3 daylight = vec3(0.0);
 // Each plant brings its own tone in INSTANCE_CUSTOM.rgb, as thicket.gd reads it from a photograph.
 uniform bool toned = false;
+// One long body, such as a hedge: its tone, and 1. It changes its form and moves by where a leaf is, not by where the plant is rooted.
+uniform vec4 whole = vec4(0.0);
 varying vec2 share;
-varying float open;
+varying float sky;
 varying vec3 tint;
 
 void vertex() {
-	vec3 root = MODEL_MATRIX[3].xyz;
+	vec3 root = whole.a > 0.0 ? VERTEX : MODEL_MATRIX[3].xyz;
 	share = anka_share(root);
-	open = COLOR.b;
+	sky = COLOR.b;
 	VERTEX = anka_bend(VERTEX, root, COLOR, length(MODEL_MATRIX[1].xyz) * 10.0, anka_cloud_clock);
 	// No two plants are the same green.
 	vec4 dice = anka_plant_dice(root);
 	tint = mix(vec3(0.86, 0.9, 0.84), vec3(1.14, 1.08, 1.02), dice.x) * mix(0.9, 1.08, dice.y);
 	if (toned) tint = mix(vec3(1.0), tint, 0.5) * INSTANCE_CUSTOM.rgb;
+	if (whole.a > 0.0) tint = whole.rgb;
 }
 
 void fragment() {
 	if (!anka_mine(share, FRAGCOORD.xy)) discard;
+	// Where a leaf covers a sliver of a pixel, what its corners bring is carried on far beyond them: one such pixel lights up the picture.
+	float open = clamp(sky, 0.0, 1.0);
 	vec4 leaf = texture(map, UV);
-	float smaller = max(textureQueryLod(map, UV).x, 0.0);
+	float smaller = max(ANKA_SMALLER(map, UV), 0.0);
 	vec3 colour = leaf.rgb * tint * mix(0.72, 1.1, open);
 	ALBEDO = colour;
 	// A smaller copy of a leafy picture is thinner than the leaves. This gives them their width back.

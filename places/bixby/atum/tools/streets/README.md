@@ -141,3 +141,43 @@ python3 -m tools.streets.lot make plan.json sheets.json lot.json
 ```
 
 The head of the file lists all that a plan can say. `python3 tests/lot.py` holds it to an invented yard on a slope beside a bend.
+
+### The yards of a whole street
+
+`yards.py` writes such a plan from a rough one. Draw each yard as a few corners over the photograph, over its houses and into the hill, with its finish, its rows and where one drives in:
+
+```sh
+python3 -m tools.streets.yards yards.json plan.json             # `{"sheets": {}}` in none.json: these yards need no survey
+python3 -m tools.streets.lot make plan.json none.json lot.json
+```
+
+It takes the houses out, the hill that is drawn higher than the yard, and a pit round every trunk. Where the hill was cut stands a low wall. Entrances cross the pavement and come down to the road, into a
+lowered kerb or, with `apron`, before one that runs through. Of a row those stalls stay in which a car has room, and it says when somebody who turns in stands before a tree or a parked car after less than 5 m.
+What it needs to know is outlines of houses, the ground **as it is drawn**, and trunks, all in the world's metres. The yards are flat: one with a slope of its own is a plan for `lot.py fit`.
+`python3 tests/yards.py` holds it to shops on the left of a bend under a hill and to a works yard on the right of a straight road without one. In Malibu 31 yards along 2.7 km take
+7 seconds to make.
+
+## The surface of a road
+
+A scan of asphalt repeats every two metres, and so does its crack. `worn.py` takes what a road looks like from a photograph of that road:
+
+```sh
+python3 -m tools.streets.worn plan.json OUT --look      # OUT/worn.webp, OUT/worn.json, and pictures of the photograph above what was read
+```
+
+The head of the file lists what a plan can say. Look at the pictures: what has the colour of a road and is none, the bed of a lorry above all, goes into `hide`. Name in `paint` where your place paints its unbroken lines, and the
+photograph is moved sideways until its own lie there. Best is a photograph of 0.1 m a pixel. At 0.4 only lanes and large patches are left. What was hidden is a guess, and `seen` in worn.json says how much was not.
+`streets/worn.gd` of the addon shows it. `python3 tests/worn.py` holds it to a highway on a bend and to a lane without paint.
+
+### Its kerbs
+
+Where one may not stop, where one drives in and where the pavement begins gives a street its order, and none of it is on a map. `kerbs.py` reads it off the same photograph:
+
+```sh
+python3 -m tools.streets.kerbs plan.json OUT --look     # OUT/kerbs-N.jpg: both kerbs pulled straight, with a ruler and the places that are red or yellow
+python3 -m tools.streets.kerbs plan.json OUT            # OUT/kerbs.json
+```
+
+A person looks and writes into the plan where a kerb is painted and where it is lowered. The tool then finds the ends to a hand's breadth, says how much of the paint is left, and names every run in which it cannot find the colour.
+It compares colours and not light, so shade does not matter. The photograph wants 10 cm a pixel or finer. `streets/kerb.gd` of the addon draws the result, with the sizes of the road authority's own drawing.
+`python3 tests/kerbs.py` holds it to a bend with fresh, worn, shaded and missing paint beside a red roof, and to a straight lane with a blue run.

@@ -1,107 +1,157 @@
 extends CanvasLayer
-## One plain text HUD for the story prototype. Replaced when Atum World's interface panels are pinned.
+## The screen of the story, out of Atum World's panels: the hour and how one is, what comes next, a map of the streets, a card about the place, the speed, and film titles at the beginning and the end.
 
 const Keys := preload("res://addons/anka_world/interface/keys.gd")
 const Legend := preload("res://addons/anka_world/interface/legend.gd")
 const Curtain := preload("res://addons/anka_world/interface/curtain.gd")
+const Look := preload("res://addons/anka_world/interface/look.gd")
+const Gauges := preload("res://addons/anka_world/interface/gauges.gd")
+const Cue := preload("res://addons/anka_world/interface/cue.gd")
+const Pace := preload("res://addons/anka_world/interface/pace.gd")
+const Chart := preload("res://addons/anka_world/interface/chart.gd")
+const Card := preload("res://addons/anka_world/interface/card.gd")
+const Titles := preload("res://addons/anka_world/interface/titles.gd")
+const MPH := 0.44704
+const PINS := {"cafe": Color("5b3a29"), "hotel": Color("6a4c93")}
 
 var keys := Keys.new([
 	{"id": "move", "keys": [KEY_W, KEY_A, KEY_S, KEY_D], "shows": "WASD", "says": "Move", "group": "Move", "hint": true},
 	{"id": "run", "keys": [KEY_SHIFT], "shows": "Shift", "says": "Run", "in": ["foot"], "group": "Move"},
 	{"id": "brake", "keys": [KEY_SPACE], "shows": "Space", "says": "Handbrake", "in": ["car"], "group": "Move"},
-	{"id": "use", "keys": [KEY_E], "shows": "E", "says": "Use", "in": ["foot"], "group": "Story", "hint": true},
+	{"id": "use", "keys": [KEY_E], "shows": "E", "says": "Use", "in": ["foot"], "group": "Story"},
 	{"id": "enter", "keys": [KEY_F], "shows": "F", "says": "Get in", "in": ["foot"], "group": "Car"},
 	{"id": "leave", "keys": [KEY_F], "shows": "F", "says": "Get out", "in": ["car"], "group": "Car", "hint": true},
-	{"id": "advance", "keys": [KEY_N], "shows": "N", "says": "Advance cut", "group": "Story"},
+	{"id": "advance", "keys": [KEY_N], "shows": "N", "says": "Go on to the next stop", "group": "Story"},
 	{"id": "skip", "keys": [KEY_ENTER], "shows": "Enter", "says": "Continue", "group": "Story"},
 	{"id": "view", "keys": [KEY_V], "shows": "V", "says": "View", "in": ["car"], "group": "Car"},
-	{"id": "rescue", "keys": [KEY_R], "shows": "R", "says": "Back on road", "in": ["car"], "group": "Car"},
+	{"id": "rescue", "keys": [KEY_R], "shows": "R", "says": "Back on the road", "in": ["car"], "group": "Car"},
 	{"id": "photo", "keys": [KEY_7], "shows": "7", "says": "Photo", "group": "Story"},
 	{"id": "guide", "keys": [KEY_H], "shows": "H", "says": "All keys", "group": "Story", "hint": true},
 ])
 
-var hint := Legend.new()
-var guide := Legend.new()
 var curtain := Curtain.new()
-var status_label := Label.new()
-var card_label := Label.new()
-var notice_label := Label.new()
-var credit_label := Label.new()
+var titles := Titles.new()
+# Laid out for 1280 by 720 and scaled with the window.
+var glass := Control.new()
+var logo := Label.new()
+var stats := Gauges.new()
+var cue := Cue.new()
+var chart := Chart.new()
+var card := Card.new()
+var pace := Pace.new()
+var source := Label.new()
+var hint := Legend.new()
+var notice := Legend.new()
+var guide := Legend.new()
 var game
+var _notice := ""
 var _notice_left := 0.0
 
 
 func setup(for_game) -> void:
 	game = for_game
-	add_child(curtain)
-	guide.columns = PackedFloat32Array([220, 220, 220])
+	add_child(glass)
+	glass.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for part in [logo, stats, cue, chart, card, pace, source]: glass.add_child(part)
+	for legend in [hint, notice, guide]:
+		glass.add_child(legend)
+		legend.font = Look.inter(560)
+		legend.plate = Look.plate
+	guide.columns = PackedFloat32Array([240, 240, 240])
+	guide.pad = Vector2(28, 22)
 	guide.show_rows(keys.guide())
 	guide.visible = false
-	for node in [hint, guide, status_label, card_label, notice_label, credit_label]:
-		add_child(node)
-	for lbl in [status_label, card_label, notice_label, credit_label]:
-		lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.75))
-		lbl.add_theme_constant_override("outline_size", 4)
-	status_label.add_theme_font_size_override("font_size", 14)
-	card_label.add_theme_font_size_override("font_size", 18)
-	card_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	notice_label.add_theme_font_size_override("font_size", 16)
-	notice_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	credit_label.add_theme_font_size_override("font_size", 12)
-	credit_label.text = game.credit_text()
+	logo.text = "WANDERLUST"
+	for row in [[logo, Look.LOGO, 26, 0.45], [source, Look.inter(500), 9, 0.6]]:
+		row[0].mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row[0].add_theme_font_override("font", row[1])
+		row[0].add_theme_font_size_override("font_size", row[2])
+		row[0].add_theme_color_override("font_shadow_color", Color(0, 0, 0, row[3]))
+	card.heading = "Coast guide"
+	add_child(titles)
+	titles.left.connect(func() -> void: game.act("skip_all"))
+	add_child(curtain)
+	show_streets()
+
+
+## After another town has come.
+func show_streets() -> void:
+	var ground := {"roads": []}
+	if game.ride and game.ride.traffic and game.ride.traffic.net: ground.roads = Chart.lanes(game.ride.traffic.net)
+	chart.show_ground(ground)
+	chart.zoom = 0.9
 
 
 func say(words: String, seconds := 4.5) -> void:
-	notice_label.text = words
+	_notice = words
 	_notice_left = seconds if words != "" else 0.0
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if not event is InputEventKey or not event.pressed or event.echo:
-		return
+	if not event is InputEventKey or not event.pressed or event.echo: return
 	var id: String = keys.pressed(event, game.state())
 	if id == "":
-		if event.keycode == KEY_SPACE and game.card_open():
-			game.act("skip_all")
-		return
-	if id == "guide":
-		guide.visible = not guide.visible
-		return
-	game.act(id)
+		if event.keycode == KEY_SPACE and game.card_open(): game.act("skip_all")
+	elif id == "guide": guide.visible = not guide.visible
+	else: game.act(id)
+
+
+# Miles as on the signs there, and feet when it is near.
+static func far(metres: float) -> String:
+	return "%d ft" % roundi(snappedf(metres / 0.3048, 10.0)) if metres < 160.0 else "%.1f mi" % (metres / 1609.344)
 
 
 func show_now(dt: float) -> void:
 	_notice_left = maxf(0.0, _notice_left - dt)
-	notice_label.visible = _notice_left > 0.0
 	var info: Dictionary = game.hud_dict()
-	status_label.text = info.get("status", "")
-	var card: Dictionary = info.get("card", {})
-	if card.is_empty():
-		card_label.visible = false
+	var film: Dictionary = info.card
+	var ends: bool = film.get("kind", "") == "end"
+	titles.leave = "Drive on" if ends else "Skip intro"
+	if film.get("index", 0) == 1: film["grand"] = true
+	titles.show_title(film, film.get("index", 1) - 1, film.get("of", 1), -1.0 if ends else info.get("through", -1.0))
+	glass.visible = film.is_empty()
+	if film: return
+	var seated: bool = game.state() == "car"
+	var level := {}
+	for row in info.gauges: level[row.id] = row.value / 100.0
+	stats.show_state(info.clock, [["food", level.food], ["water", level.water], ["comfort", level.comfort], ["rest", level.energy], ["battery", level.battery]], info.purse)
+	var pin: Dictionary = info.pin
+	if pin.is_empty(): cue.show_cue("")
+	elif pin.cut: cue.show_cue("straight", "", pin.name, "Not built yet · N goes there")
 	else:
-		card_label.visible = true
-		var lines := []
-		if card.get("kicker", "") != "": lines.append(str(card.kicker))
-		if card.get("title", "") != "": lines.append(str(card.title))
-		if card.get("body", "") != "": lines.append(str(card.body))
-		if card.get("footer", "") != "": lines.append(str(card.footer))
-		card_label.text = "\n".join(lines)
-
-	var rows: Array = keys.hint(game.state())
-	var extra: Array = info.get("extra_hints", [])
-	if not extra.is_empty():
-		rows.push_front(extra)
+		var left: float = Vector2(game.walker.body.x - pin.at.x, game.walker.body.z - pin.at.z).length()
+		cue.show_cue("arrive" if left < 160.0 else "straight", far(left), pin.name, info.area)
+	var pins := []
+	if pin and not pin.cut and pin.at.is_finite(): pins.append({"at": Vector2(pin.at.x, pin.at.z), "letter": pin.letter if pin.letter else "S", "colour": PINS.get(pin.get("kind", ""), Color("31566b"))})
+	if game.ride and not seated: pins.append({"at": Vector2(game.ride.car.position.x, game.ride.car.position.z), "letter": "Y", "colour": Look.route})
+	chart.pins = pins
+	chart.day = info.hour > 6.4 and info.hour < 18.2
+	chart.show_place(Vector2(game.walker.body.x, game.walker.body.z), game.ride.car.rotation.y if seated else game.yaw, 0.0, info.area, "%d%%" % roundi(level.battery * 100.0), info.street)
+	pace.visible = seated
+	if seated:
+		var speed: float = game.ride.driver.speed()
+		pace.show_pace(roundi(absf(speed) / MPH), "mph", "R" if speed < -0.1 else "D", absf(speed) / MPH / 155.0, "Model Y")
+	card.show_card(info.story)
+	source.text = info.credit
+	var rows: Array = [info.extra_hints] if info.extra_hints else []
+	rows.append_array(keys.hint(game.state()))
 	hint.show_rows(rows)
-	credit_label.text = info.get("credit", game.credit_text())
+	notice.show_rows([[["", _notice, 1.0]]] if _notice_left > 0.0 else [])
+	_lay_out(get_viewport().get_visible_rect().size)
 
-	var room := get_viewport().get_visible_rect().size
-	status_label.position = Vector2(16, 14)
-	card_label.size = Vector2(minf(room.x - 80, 760), 0)
-	card_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	card_label.position = Vector2((room.x - card_label.size.x) * 0.5, room.y * 0.28)
-	notice_label.size = Vector2(minf(room.x - 80, 760), 0)
-	notice_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	notice_label.position = Vector2((room.x - notice_label.size.x) * 0.5, room.y * 0.14)
-	hint.position = Vector2((room.x - hint.size.x) * 0.5, room.y - hint.size.y - 18)
-	guide.position = (room - guide.size) * 0.5
-	credit_label.position = Vector2(16, room.y - 26)
+
+func _lay_out(size: Vector2) -> void:
+	var k := clampf(minf(size.x / 1280.0, size.y / 720.0), 0.5, 3.0)
+	glass.scale = Vector2.ONE * k
+	var wide := size.x / k
+	var tall := size.y / k
+	logo.position = Vector2(36, 37)
+	stats.position = Vector2((wide - stats.size.x) * 0.5, 32)
+	cue.position = Vector2((wide - cue.size.x) * 0.5, 88)
+	card.position = Vector2(wide - 36.0 - card.size.x, 32)
+	chart.position = Vector2(36, tall - 29.0 - chart.size.y)
+	source.position = Vector2(48, tall - 22.0)
+	pace.position = Vector2(wide - 36.0 - pace.size.x, tall - 12.0 - pace.size.y)
+	hint.position = Vector2((wide - hint.size.x) * 0.5, tall - hint.size.y - 24.0)
+	notice.position = Vector2((wide - notice.size.x) * 0.5, hint.position.y - notice.size.y - 12.0)
+	guide.position = Vector2((wide - guide.size.x) * 0.5, (tall - guide.size.y) * 0.5)

@@ -1,6 +1,5 @@
 extends Node3D
-## Slice 1 story scene (logic only): data-driven journey, plain untextured block venue shells,
-## model street fixture, Atum World Walker and Ride, one plain text HUD, and own save prefix.
+## The story on a model street: a journey out of data, places that are still plain blocks, Atum World's Walker and Ride and its panels, and saves of its own.
 
 const Rig := preload("res://addons/anka_world/lighting/light_rig.gd")
 const Clock := preload("res://addons/anka_world/lighting/clock.gd")
@@ -15,6 +14,8 @@ const StoryHud := preload("res://story/hud.gd")
 
 const WALK := 1.4
 const RUN := 3.2
+# As long as each shot of the older game's opening.
+const SHOT := 3.8
 const TOWN_PATH := "res://data/story/town"
 const CAR := "res://assets/cars/model_y"
 
@@ -38,6 +39,8 @@ var pitch := 0.0
 var kept := {}
 var _cued := {}
 var _mounted_scene := ""
+# How far the opening's present shot has come, from 0 to 1.
+var _shot := 0.0
 
 
 func _ready() -> void:
@@ -243,7 +246,7 @@ func _nearest_interaction() -> Dictionary:
 
 
 func hud_dict() -> Dictionary:
-	var info := journey.hud_state(walker.body, state() == "car")
+	var info := journey.hud_state()
 	var extra := []
 	if journey.card_open():
 		extra.append(["Enter", "Continue"])
@@ -258,11 +261,13 @@ func hud_dict() -> Dictionary:
 			extra.append(["N", "Cut to " + str(pin.get("name", "next stop"))])
 	info["extra_hints"] = extra
 	info["credit"] = credit_text()
+	info["through"] = _shot
 	return info
 
 
 func act(id: String) -> void:
 	if journey.card_open():
+		_shot = 0.0
 		if id == "skip":
 			if journey.opening_active():
 				if not journey.advance_opening() and journey.last_notice != "":
@@ -399,6 +404,9 @@ func _process(dt: float) -> void:
 	if OS.has_feature("web"):
 		_poll_web_cmd()
 	var blocked := journey.card_open()
+	if journey.opening_active():
+		_shot += dt / SHOT
+		if _shot >= 1.0: act("skip")
 	if not blocked:
 		var turn := (1.0 if Input.is_key_pressed(KEY_LEFT) else 0.0) - (1.0 if Input.is_key_pressed(KEY_RIGHT) else 0.0)
 		yaw += turn * dt * 1.8
@@ -430,11 +438,34 @@ func _process(dt: float) -> void:
 
 
 func _sync_camera(dt: float) -> void:
+	if journey.opening_active() and _film(journey.card_index, _shot): return
 	if state() == "car" and ride:
 		camera.global_transform = ride.eye(dt, yaw, pitch)
 	else:
 		camera.position = walker.eye(yaw)
 		camera.rotation = Vector3(pitch, yaw, 0.0)
+
+
+# The older game's three shots, from the place itself: down to the house from across the street, round the car, and up from the bed.
+func _film(shot: int, u: float) -> bool:
+	var home := str(journey.data.get("origin", ""))
+	var door := venue_anchor(home, "door")
+	var bay := venue_anchor(home, "bay")
+	if not door.is_finite() or not bay.is_finite(): return false
+	var out := (bay - door) * Vector3(1, 0, 1)
+	out = out.normalized() if out.length() > 0.1 else Vector3.LEFT
+	if shot == 0:
+		var from := door + out * (23.0 - 7.0 * u) + out.cross(Vector3.UP) * (22.0 - 4.0 * u)
+		camera.look_at_from_position(Vector3(from.x, 12.0 - 4.0 * u, from.z), door + out * 5.0 + Vector3.UP * 0.5)
+	elif shot == 1 and ride:
+		var car := ride.car.global_transform
+		camera.look_at_from_position(car * Vector3(-3.0 + 2.0 * u, 1.32 - 0.43 * u, -5.65 + 0.9 * u), car * Vector3(0.32, 0.87, -1.0))
+	else:
+		# Sitting up in bed, and a look round to the door.
+		var ease := smoothstep(0.0, 1.0, u)
+		camera.position = walker.eye(yaw) - Vector3.UP * 0.55 * (1.0 - ease)
+		camera.rotation = Vector3(lerpf(-0.12, pitch, ease), yaw + 0.6 * (1.0 - ease), 0.0)
+	return true
 
 
 func _poll_web_cmd() -> void:

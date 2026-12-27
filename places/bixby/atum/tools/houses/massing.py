@@ -16,12 +16,13 @@ plan.json, its files named from where the plan lies:
   gone      ids of outlines of houses that stand there no more
   new       {"within": [from, to], "least": m2}: also find what is on no map, so far from the street and at least so large
   keep      ids of houses with a real tower or crown on top, which would otherwise be taken for a tree or a chimney and cut off
-  edges     {"within": [from, to], "high": [1.1, 4.5], "open": [[from, to], ...]}: also read the walls, gates and hedges between the houses, so far from
-            the street, but none in the stretches named there, such as before a car park of the place's own
+  edges     {"within": [from, to], ...}: also read the walls and hedges between the houses, so far from the street. The other words are those of bounds.py
   open      [[from, to], ...] metres along the line where the place wants nothing to stand
+  roofs     {"steep": 1.2, "lean": 0.5, "eave": 1.5}: the most that a roof here rises in a metre, with two slopes and with one, and its lowest eaves. Where roofs
+            are low, what fits a steeper one is a bough over a flat one, or a step
   clear     metres from the line that stay free. What stands nearer moves back, and `moved` says how far
 
-houses.json: {"houses": [{"id", "at": [x, z], "yaw", "parts": [{"box": [x0, z0, x1, z1], "roof": "flat|shed|gable|hip", "eave", "rise", "way"}], "off": metres}]}
+houses.json, with `edges` and `hedges` as bounds.py describes them: {"houses": [{"id", "at": [x, z], "yaw", "parts": [{"box": [x0, z0, x1, z1], "roof": "flat|shed|gable|hip", "eave", "rise", "way"}], "off": metres}]}
   box   in the house's own frame: metres from `at`, x along its front. `yaw` turns that frame into the place's, about +Y
   way   a shed rises towards it, a ridge lies along it: 0 is x, 1 is z, and a shed may have 2 and 3 for the other two
   yard  with `clear`: metres of free ground from its front to there, at the left and at the right corner of the front as x runs
@@ -39,8 +40,10 @@ import numpy as np
 import shapely
 from scipy import ndimage
 from scipy.spatial import cKDTree
-from shapely import affinity
+from shapely import affinity, ops
 from shapely.geometry import LineString, Point, Polygon
+
+from .bounds import bounds
 
 CELL = 0.5
 LEAST = 1.9      # lower than this is a wall, a car, a deck
@@ -52,6 +55,14 @@ EAVE = 1.5       # no roof comes down lower. What seems to is a high part beside
 RUN = 4.0        # a roof that is no longer than this is taken as flat
 SEEN = (0.25, 0.7)   # the share of a house on the map, and of one that only the laser knows, where it has seen a roof and not leaves
 ROOFS = ("flat", "shed", "gable", "hip")
+USUAL = {"steep": PITCH[1], "lean": LEAN, "eave": EAVE}     # what `roofs` in a plan may say otherwise, for a place where no roof is as steep
+
+
+def usual(plan):
+    """What roofs may be here."""
+    said = plan.get("roofs", {})
+    if lost := said.keys() - USUAL.keys(): raise SystemExit(f"roofs says {', '.join(sorted(lost))}, and may say {', '.join(USUAL)}")
+    return {**USUAL, **said}
 
 
 def heading(ring):
@@ -63,12 +74,51 @@ def heading(ring):
     return float(np.angle((long * np.exp(4j * a)).sum()) / 4)
 
 
+def agreed(walls):
+    """How far walls, each given as its way and length, run along or square to each other, from 0 to 1, and how long they are together."""
+    d = np.asarray(walls, float)
+    long = np.hypot(*d.T)
+    return abs((long * np.exp(4j * np.arctan2(-d[:, 1], d[:, 0]))).sum()) / max(long.sum(), 1e-9), float(long.sum())
+
+
+def wings(ring, bent=0.93, least=40.0, deep=4):
+    """An outline whose walls do not all run one way, as an inn with two wings around its yard, cut where it bends: rings, the largest first. Each then gets its own
+    frame, for a wing in the frame of another one becomes a staircase. An outline that no single cut makes much straighter stays whole."""
+    shape = Polygon(ring)
+    if not deep or not shape.is_valid or shape.area < 2 * least: return [np.asarray(ring, float)]
+    own = np.asarray(shapely.geometry.polygon.orient(shape).exterior.coords[:-1])
+    if agreed(np.roll(own, -1, 0) - own)[0] >= bent: return [np.asarray(ring, float)]
+    n, far = len(own), np.hypot(*(own.max(0) - own.min(0)))
+    same, long = agreed(np.roll(own, -1, 0) - own)
+    now, best = (1 - same) * long, None
+    turn = lambda i: np.cross(np.append(own[i] - own[i - 1], 0), np.append(own[(i + 1) % n] - own[i], 0))[2]
+    for i in range(n):
+        # Only from a corner that points into the house, on along one of its walls or over to another corner.
+        if turn(i) >= -1e-9: continue
+        ways = [own[i] - own[i - 1], own[i] - own[(i + 1) % n]] + [own[j] - own[i] for j in range(n) if j not in (i, (i + 1) % n, (i - 1) % n)]
+        for w, way in enumerate(ways):
+            way = way / max(np.hypot(*way), 1e-9)
+            pieces = [g for g in ops.split(shape, LineString([own[i] - way * 1e-6, own[i] + way * (far if w < 2 else np.hypot(*ways[w]) + 1e-6)])).geoms if g.area > 1e-6]
+            if len(pieces) != 2 or min(g.area for g in pieces) < least: continue
+            # The cut itself is no wall and says nothing.
+            cost = 0.0
+            for g in pieces:
+                p = np.asarray(g.exterior.coords)
+                walls = [k for k in range(len(p) - 1) if shape.exterior.distance(Point((p[k] + p[k + 1]) / 2)) < 0.01]
+                same, long = agreed(p[[k + 1 for k in walls]] - p[walls])
+                cost += (1 - same) * long
+            if best is None or cost < best[0]: best = (cost, pieces)
+    if best is None or best[0] > 0.5 * now: return [np.asarray(ring, float)]
+    out = [r for g in best[1] for r in wings(g.exterior.coords[:-1], bent, least, deep - 1)]
+    return sorted(out, key=lambda r: -Polygon(r).area)
+
+
 def basis(yaw):
     """The place's directions of a frame's x and z."""
     return np.array([[math.cos(yaw), -math.sin(yaw)], [math.sin(yaw), math.cos(yaw)]])
 
 
-def _fits(h, x, z):
+def _fits(h, x, z, roofs=USUAL):
     """What each roof makes of these heights: [(squares left over, roof, way, eave, rise)]. x and z run from the middle of the rectangle."""
     n = h.size
     mean = h.mean()
@@ -85,21 +135,21 @@ def _fits(h, x, z):
         slope = float(((f - m) * (h - mean)).sum() / var)
         if roof == "shed" and slope < 0: turned, up = way + 2, -slope
         else: turned, up = way, slope
-        if not PITCH[0] <= up <= (LEAN if roof == "shed" else PITCH[1]): continue
+        if not PITCH[0] <= up <= roofs["lean" if roof == "shed" else "steep"]: continue
         left = float(((h - mean - slope * (f - m)) ** 2).sum())
         low = mean - slope * m if slope > 0 else mean + slope * (run - m)
-        if low >= EAVE: out.append((left, roof, turned, float(low), float(up * run)))
+        if low >= roofs["eave"]: out.append((left, roof, turned, float(low), float(up * run)))
     return out
 
 
-def _best(h, x, z, plain):
+def _best(h, x, z, plain, roofs=USUAL):
     """The roof for these cells and what it costs. A flat one is believed first: the others have to earn it."""
-    fits = _fits(h, x, z)
+    fits = _fits(h, x, z, roofs)
     if h.mean() < plain: return fits[0]
     return min(fits, key=lambda f: f[0] + (0 if f[1] == "flat" else 0.35 * WORTH / CELL**2 + 0.01 * h.size))
 
 
-def cut(high, inside, least=LEAST):
+def cut(high, inside, least=LEAST, roofs=USUAL):
     """Rectangles of a grid of heights, `high[z, x]`, where `inside` says: [(z0, x0, z1, x1, fit)]. Cells outside count as nothing standing there."""
     high = np.where(inside, high, 0.0)
     high = np.where(high < least, 0.0, high)
@@ -108,7 +158,7 @@ def cut(high, inside, least=LEAST):
 
     def fit(z0, x0, z1, x1):
         x, z = X[z0:z1, x0:x1], Z[z0:z1, x0:x1]
-        return _best(high[z0:z1, x0:x1].ravel(), (x - x.mean()).ravel(), (z - z.mean()).ravel(), least)
+        return _best(high[z0:z1, x0:x1].ravel(), (x - x.mean()).ravel(), (z - z.mean()).ravel(), least, roofs)
 
     def go(z0, x0, z1, x1, now, deep):
         if now[0] <= worth or deep > 9: return [(z0, x0, z1, x1, now)]
@@ -139,7 +189,7 @@ def heights(ground, points, spots, reach=1.5):
     return np.array([np.median(ground[f]) if len(f) else ground[n] if d < reach else np.nan for f, n, d in zip(found, near, far)])
 
 
-def house(ring, tree, high, least=LEAST, yaw=None, keep=False, rough=False):
+def house(ring, tree, high, least=LEAST, yaw=None, keep=False, rough=False, roofs=USUAL):
     """One house. `tree` holds the points on the ground, `high` how high each is over the street. A `rough` outline is one that the laser drew itself, in steps."""
     shape = Polygon(ring).buffer(2.0 if rough else 0, join_style=2)
     yaw = heading(ring) if yaw is None else yaw
@@ -178,7 +228,7 @@ def house(ring, tree, high, least=LEAST, yaw=None, keep=False, rough=False):
     if rough: deep &= h > least
     if deep.any(): h = h[tuple(ndimage.distance_transform_edt(~deep, return_distances=False, return_indices=True))]
     parts, off = [], []
-    for z0, x0, z1, x1, (left, roof, way, eave, rise) in cut(h, inside, least):
+    for z0, x0, z1, x1, (left, roof, way, eave, rise) in cut(h, inside, least, roofs):
         if eave + rise / 2 < least: continue
         if min(z1 - z0, x1 - x0) * CELL < NARROW - 0.01: continue
         box = [float(xs[x0] - CELL / 2), float(zs[z0] - CELL / 2), float(xs[x1 - 1] + CELL / 2), float(zs[z1 - 1] + CELL / 2)]
@@ -278,7 +328,8 @@ def leafy(x, z, y, nth, cell=1.0, share=0.18):
     return crown[at[:, 1], at[:, 0]]
 
 
-def read(plan, here):
+def echoes(plan, here):
+    """Every echo that is no noise: x, z, y in the place's metres and the how manieth of its pulse it was."""
     d = np.load(here / plan["points"])
     if "lon" in d:
         f = plan["frame"]
@@ -289,7 +340,11 @@ def read(plan, here):
         x, z, y = d["x"], d["z"], d["y"]
     good = ~np.isin(d["kind"], (7, 18)) if "kind" in d else np.isfinite(y)
     nth = d["nth"][good] if "nth" in d else np.ones(good.sum(), int)
-    x, z, y = x[good], z[good], y[good].astype(float)
+    return x[good], z[good], y[good].astype(float), nth
+
+
+def read(plan, here):
+    x, z, y, nth = echoes(plan, here)
     crown = leafy(x, z, y, nth)
     keep, green = (nth == 1) & ~crown, (nth == 1) & crown
     return (x[keep], z[keep], y[keep]), (x[green], z[green], y[green])
@@ -306,7 +361,7 @@ def make(plan, here):
     street = LineString(plan["line"]) if "line" in plan else None
     rows = [r for r in rows if r.get("id") not in plan.get("gone", [])]
     if "new" in plan: rows = rows + newer(rows, x, z, high, plan)
-    out = []
+    out, roofs = [], usual(plan)
     for row in rows:
         # The laser's own outline is a staircase, and does not say how the walls run. The street does.
         yaw = None
@@ -314,16 +369,19 @@ def make(plan, here):
             s = street.project(Polygon(row["ring"]).centroid)
             a, b = (street.interpolate(v).coords[0] for v in (max(0, s - 4), min(street.length, s + 4)))
             yaw = math.atan2(-(b[1] - a[1]), b[0] - a[0])
-        one = house(row["ring"], tree, high, plan.get("least", LEAST), yaw, row.get("id") in plan.get("keep", []), row.get("new", False))
+        one = house(row["ring"], tree, high, plan.get("least", LEAST), yaw, row.get("id") in plan.get("keep", []), row.get("new", False), roofs)
         if not one["parts"]: continue
         if street: one = face(one, street)
         out.append({"id": row.get("id", len(out)), **({"new": True} if row.get("new") else {}), **one})
-    between = edges(plan, out, x, z, high, green) if "edges" in plan else []
-    if street: out, between = fitted(plan, street, out, between)
-    return {"houses": out, **({"edges": between} if "edges" in plan else {})}
+    between, grown = [], []
+    if "edges" in plan:
+        x, z, y, nth = echoes(plan, here)
+        between, grown = bounds(plan["edges"], plan["line"], [corners(h, p) for h in out for p in h["parts"]], x, z, over(plan["line"], x, z, y)[0], nth > 1, here)
+    if street: out, between, grown = fitted(plan, street, out, between, grown)
+    return {"houses": out, **({"edges": between, "hedges": grown} if "edges" in plan else {})}
 
 
-def fitted(plan, street, houses, between):
+def fitted(plan, street, houses, between, grown):
     """What a place needs otherwise than the real street has it: `open` stretches where nothing stands, and `clear` metres kept free along the street."""
     def reach(points):
         p = shapely.points(np.asarray(points, float))
@@ -365,73 +423,25 @@ def fitted(plan, street, houses, between):
         if by is None: continue
         points = np.round(points + by, 2)
         left.append({**one, "from": points[0].tolist(), "to": points[1].tolist()})
-    return kept, left
+    return kept, left, [one for one in (trimmed(hedge, street, plan.get("clear", 0)) for hedge in grown if not any(a < reach(hedge["line"])[1] and reach(hedge["line"])[0] < b for a, b in plan.get("open", []))) if one]
+
+
+def trimmed(hedge, street, clear):
+    """A hedge cut back to what stays free along the street, or None where less than half a metre of it is left."""
+    line, wide = np.array(hedge["line"], float), np.array(hedge["wide"], float)
+    near = shapely.get_coordinates(shapely.line_interpolate_point(street, shapely.line_locate_point(street, shapely.points(line))))
+    away = np.hypot(*(line - near).T)
+    left = np.minimum(wide, away + wide / 2 - clear)
+    if np.median(left) < 0.5: return None
+    left = np.maximum(left, 0.3)
+    line += (line - near) / np.maximum(away, 1e-6)[:, None] * ((wide - left) / 2)[:, None]
+    return {**hedge, "line": np.round(line, 2).tolist(), "wide": np.round(left, 2).tolist()}
 
 
 def corners(one, part):
     """The corners of a part in the place, in turn."""
     x0, z0, x1, z1 = part["box"]
     return np.array([[x0, z0], [x1, z0], [x1, z1], [x0, z1]]) @ basis(one["yaw"]) + one["at"]
-
-
-def edges(plan, houses, x, z, high, green, step=0.5):
-    """What stands between the houses along the street: [{"from": [x, z], "to": [x, z], "high", "green"}]. Walls, gates and fences on one hand, hedges
-    on the other. `edges` in the plan is {"within": [from, to] metres from the street, "high": [least, most]}."""
-    street, (a, b), (least, most) = LineString(plan["line"]), plan["edges"]["within"], plan["edges"].get("high", [1.1, 4.5])
-    built = shapely.union_all([Polygon(corners(h, p)) for h in houses for p in h["parts"]]).buffer(0.4)
-    s = np.arange(0, street.length, step)
-    at = np.array([street.interpolate(v).coords[0][:2] for v in s])
-    rows = []
-    gx, gz, gy = green
-    for px, pz, py, leaf in ((x, z, high, False), (gx, gz, gy, True)):
-        ok = (py > least) & (py < most + 1.5)
-        p = np.c_[px[ok], pz[ok]]
-        far, k = cKDTree(at).query(p, distance_upper_bound=b + 1)
-        good = np.isfinite(far) & (far >= a) & (far <= b)
-        good[good] &= ~shapely.contains_xy(built, p[good][:, 0], p[good][:, 1])
-        rows.append((k[good], far[good], py[ok][good], leaf, p[good]))
-    way = np.gradient(at, axis=0)
-    out = []
-    for side in (1, -1):
-        # What stands across the street is another row.
-        half = []
-        for k, far, hh, leaf, p in rows:
-            here = np.sign(way[k, 0] * (p - at[k])[:, 1] - way[k, 1] * (p - at[k])[:, 0]) == side
-            half.append((k[here], far[here], hh[here], leaf, p[here]))
-        out += _row(half, at, step, least, most)
-    return out
-
-
-def _row(rows, at, step, least, most):
-    cells = {}
-    for k, far, hh, leaf, p in rows:
-        for i, f, v, q in zip(k, far, hh, p): cells.setdefault(int(i), []).append((f, v, leaf, q))
-    out, run = [], []
-
-    def close():
-        if len(run) * step >= 1.5:
-            hh, ff = np.median([r[1] for r in run]), np.median([r[0] for r in run])
-            ends = []
-            for i in (run[0][3], run[-1][3]):
-                q = np.median([v[4] for v in run if v[3] == i], 0)
-                way = (q - at[i]) / max(np.hypot(*(q - at[i])), 1e-6)
-                ends.append((at[i] + way * ff))
-            if least <= hh <= most and np.hypot(*(ends[1] - ends[0])) > step: out.append({"from": np.round(ends[0], 2).tolist(), "to": np.round(ends[1], 2).tolist(), "high": round(float(hh), 2), "green": bool(np.mean([r[2] for r in run]) > 0.5)})
-        run.clear()
-
-    for i in range(len(at)):
-        here = cells.get(i, [])
-        if len(here) < 3:
-            close()
-            continue
-        # The nearest thing to the street that is there.
-        near = np.percentile([c[0] for c in here], 20)
-        mine = [c for c in here if c[0] < near + 0.8]
-        one = (near, float(np.percentile([c[1] for c in mine], 85)), np.mean([c[2] for c in mine]) > 0.5, i, np.mean([c[3] for c in mine], 0))
-        if run and (abs(one[1] - run[-1][1]) > 0.7 or one[2] != run[-1][2] or abs(one[0] - run[-1][0]) > 0.7): close()
-        run.append(one)
-    close()
-    return out
 
 
 def newer(rows, x, z, high, plan):
@@ -558,4 +568,4 @@ if __name__ == "__main__":
     if a.sheets: sheets(said, plan, here, a.sheets)
     Path(a.out).write_text(json.dumps(said, separators=(",", ":")))
     found = said["houses"]
-    print(len(found), "houses,", sum(len(h["parts"]) for h in found), "parts, roofs off by", round(float(np.median([h["off"] for h in found])), 2) if found else 0.0, "m,", len(said.get("edges", [])), "walls and hedges between them")
+    print(len(found), "houses,", sum(len(h["parts"]) for h in found), "parts, roofs off by", round(float(np.median([h["off"] for h in found])), 2) if found else 0.0, "m,", len(said.get("edges", [])), "pieces of wall and", len(said.get("hedges", [])), "hedges between them")

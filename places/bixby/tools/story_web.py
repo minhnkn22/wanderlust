@@ -97,13 +97,6 @@ def stage_game(src: Path, dst: Path, include_car: bool) -> None:
             if raw[:4] == b"glTF":
                 glb.write_bytes(slim(raw))
 
-    # Overlay two upstream Compatibility shader guards from Atum World into the temporary staging copy ONLY
-    # (never editing repo addons/anka_world); needed only while places/bixby remains pinned at da9b3ff7.
-    for rel in ("addons/anka_world/dressing/glazing.gdshader", "addons/anka_world/dressing/upholstery.gdshader"):
-        src_shader = ENGINE / rel
-        if src_shader.exists():
-            shutil.copy2(src_shader, dst / rel)
-
     # Configure project.godot for story start scene + gl_compatibility web renderer.
     proj = dst / "project.godot"
     text = proj.read_text()

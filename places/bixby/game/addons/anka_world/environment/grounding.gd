@@ -23,12 +23,13 @@ const UNSUPPORTED := [
 ]
 
 
-## Why a material cannot be converted, or "" when it can.
-static func obstacle(m: BaseMaterial3D) -> String:
+## Why a material cannot be converted, or "" when it can. `plain` is for a
+## copy that leaves the field out.
+static func obstacle(m: BaseMaterial3D, plain := false) -> String:
 	for feature in UNSUPPORTED:
 		if m.get(feature):
 			return feature
-	if m.shading_mode != BaseMaterial3D.SHADING_MODE_PER_PIXEL: return "shading_mode"
+	if m.shading_mode != BaseMaterial3D.SHADING_MODE_PER_PIXEL and not (plain and m.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED): return "shading_mode"
 	if m.blend_mode != BaseMaterial3D.BLEND_MODE_MIX: return "blend_mode"
 	if m.diffuse_mode != BaseMaterial3D.DIFFUSE_BURLEY: return "diffuse_mode"
 	if m.specular_mode != BaseMaterial3D.SPECULAR_SCHLICK_GGX: return "specular_mode"
@@ -49,8 +50,10 @@ static func obstacle(m: BaseMaterial3D) -> String:
 
 
 ## The variant of surface.gdshaderinc a material needs, as shader text.
-static func variant(m: BaseMaterial3D) -> String:
-	var code := "shader_type spatial;\nrender_mode %s;\n" % ("cull_disabled" if m.cull_mode == BaseMaterial3D.CULL_DISABLED else "cull_back")
+static func variant(m: BaseMaterial3D, plain := false) -> String:
+	var code := "shader_type spatial;\nrender_mode %s%s;\n" % ["cull_disabled" if m.cull_mode == BaseMaterial3D.CULL_DISABLED else "cull_back", ", unshaded" if m.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED else ""]
+	if plain:
+		code += "#define ANKA_PLAIN\n"
 	if m.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
 		code += "#define ANKA_SCISSOR\n"
 	if m.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA:
@@ -69,10 +72,10 @@ static func variant(m: BaseMaterial3D) -> String:
 ## A ShaderMaterial that draws as source does and reads the field, or null.
 ## shaders is the caller's cache, keyed by variant, so materials with the
 ## same features share one shader.
-static func convert(source: BaseMaterial3D, shaders: Dictionary) -> ShaderMaterial:
-	if not obstacle(source).is_empty():
+static func convert(source: BaseMaterial3D, shaders: Dictionary, plain := false) -> ShaderMaterial:
+	if not obstacle(source, plain).is_empty():
 		return null
-	var code := variant(source)
+	var code := variant(source, plain)
 	if not shaders.has(code):
 		var shader := Shader.new()
 		shader.code = code

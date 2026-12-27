@@ -28,6 +28,10 @@ With a `swell.json` of [tools/landscape/swell.py](../../../tools/landscape/READM
 A `falls.json` of [tools/landscape/falls.py](../../../tools/landscape/README.md) is drawn as well, each fall by the stretch in which it lands, and `road.falls()` has all of them for `audio/fall_sound.gd`.
 Tell them the light with every change of the hour, `road.light(sky + sun * 0.3, to_sun, share_of_lamps)`: stretches that come later hear it too.
 
+## Files that come later
+
+`later.gd` brings files after the game has begun, the nearest first, from a folder beside the page. What lies in the game is handed over at once, so an app and a page share the lines that ask. Reading takes all that has come in a frame: Godot's own 64 kB a frame are 2 MB a second at 30 frames, whatever the line can do.
+
 ## Why the world moves
 
 Numbers of 32 bits place a thing to a millimetre within some 8 km, and to 3 cm after 400. So every stretch counts metres from its own middle. Whoever goes 16 m over an end is in the next, and in that frame everything

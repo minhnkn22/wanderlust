@@ -9,13 +9,16 @@ const Glass := preload("mirror.gdshader")
 const DIP := 0.215
 
 var views := []
+## Draw one of them every so many frames. Each picture is the whole street once more, with its shadows: where that is dear, 3.
+var every := 1
+var _wait := 0
 var dips := true
 var _index := 0
 var _dip := 0.0
 var _inside := false
 
 
-func setup(body, rows: Array, across := 320) -> void:
+func setup(body, rows: Array, across := 320, reach := 650.0) -> void:
 	for row in rows:
 		var viewport := SubViewport.new()
 		viewport.size = Vector2i(across, roundi(across * row.span[1] / row.span[0]))
@@ -25,7 +28,7 @@ func setup(body, rows: Array, across := 320) -> void:
 		# The middle one looks back through the car, past its seats.
 		camera.cull_mask = 1 | Surroundings.LAYER | (0 if row.toe != 0 else Surroundings.INSIDE)
 		camera.near = 0.12
-		camera.far = 650
+		camera.far = reach
 		camera.fov = row.fov
 		viewport.add_child(camera)
 		var glass := ShaderMaterial.new()
@@ -80,6 +83,9 @@ func sync(car: Transform3D, camera: Camera3D, inside: bool, reversing := false, 
 	if cut:
 		for view in views: _refresh(view, car, daylight)
 		return
+	_wait += 1
+	if _wait < every: return
+	_wait = 0
 	var planes := camera.get_frustum()
 	var chosen := -1
 	for offset in views.size():

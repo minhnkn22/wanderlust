@@ -42,8 +42,13 @@ uniform int lines = 0;
 // One lit panel, such as the centre screen.
 uniform vec3 panel_corner[4];
 uniform vec3 panel_glow = vec3(0.);
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+// A browser has few numbers that differ from copy to copy. There the corners themselves have moved: vehicles/cabin.gd.
+const vec3 place = vec3(0.);
+#else
 // Where this copy stands in the body, for a mesh that is used twice.
 instance uniform vec3 place = vec3(0.);
+#endif
 varying vec3 at;
 varying vec3 facing;
 

@@ -24,18 +24,18 @@
     "scene": "sm"
   },
   "areas": {
-    "sm": "Santa Monica (Model street)",
-    "sf": "San Francisco (Model street)"
+    "sm": "Santa Monica",
+    "sf": "San Francisco"
   },
   "scenes": {
     "sm": {
-      "label": "Model street · Santa Monica (not the real place)",
+      "label": "Model street, not the real one",
       "area": "Santa Monica",
       "venues": ["sm/dewey", "sm/bubueys"],
       "extras": []
     },
     "sf": {
-      "label": "Model street · San Francisco (not the real place)",
+      "label": "Model street, not the real one",
       "area": "San Francisco",
       "venues": ["sf/golden-gate"],
       "extras": [

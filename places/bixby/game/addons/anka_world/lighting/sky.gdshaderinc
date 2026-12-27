@@ -24,8 +24,13 @@ uniform vec2 anka_scale_height = vec2(8000.0, 1200.0);
 // Cloud decks made by tools/cloud_deck.py from photographs of the sky: red
 // cover, green shade, blue core. Two decks at their own heights drift on
 // their own winds, so near cloud passes under far cloud.
+// A shader that is short of pictures and only mirrors the sky defines
+// ANKA_SKY_NO_CLOUDS first: clear air, or an even overcast.
+#ifndef ANKA_SKY_NO_CLOUDS
 uniform sampler2D anka_cloud_map : filter_linear_mipmap, repeat_enable, hint_default_black;
 uniform sampler2D anka_high_map : filter_linear_mipmap, repeat_enable, hint_default_black;
+uniform sampler2D anka_overcast_map : source_color, filter_linear, repeat_enable, hint_default_black;
+#endif
 uniform float anka_cloud_yaw = 0.0;
 uniform float anka_high_yaw = 0.0;
 uniform float anka_cloud_amount = 0.0;
@@ -42,7 +47,6 @@ uniform vec3 anka_high_wind = vec3(0.004, 0.0015, 210.0);
 #define ANKA_CLOUD_CLOCK
 global uniform float anka_cloud_clock;
 #endif
-uniform sampler2D anka_overcast_map : source_color, filter_linear, repeat_enable, hint_default_black;
 uniform vec3 anka_overcast_frame = vec3(0.0, 0.0, 0.6366);
 uniform float anka_overcast_yaw = 0.0;
 uniform float anka_overcast_mean = 0.3;
@@ -200,6 +204,7 @@ vec3 anka_sky(vec3 view, bool probe) {
 		c += anka_moon_radiance * rise * (1.0 - smoothstep(0.0048, 0.0058, to_moon) + 0.03 * exp(-to_moon * 16.0));
 	}
 	float lod = probe ? 3.0 : 0.0;
+#ifndef ANKA_SKY_NO_CLOUDS
 	if (anka_high_amount > 0.0) {
 		vec3 deck = anka_drift(anka_high_map, anka_high_yaw, anka_high_wind, dir, lod);
 		c = anka_cloud_deck(c, air, dir, deck, anka_high_amount, anka_high_height, anka_high_sun[0], anka_high_sun[1], anka_high_sun[2], 1.0, veil);
@@ -208,7 +213,11 @@ vec3 anka_sky(vec3 view, bool probe) {
 		vec3 deck = anka_drift(anka_cloud_map, anka_cloud_yaw, anka_cloud_wind, dir, lod);
 		c = anka_cloud_deck(c, air, dir, deck, anka_cloud_amount, anka_cloud_height, anka_cloud_sun[0], anka_cloud_sun[1], anka_cloud_sun[2], 0.0, veil);
 	}
+#endif
 	if (anka_overcast > 0.0) {
+#ifdef ANKA_SKY_NO_CLOUDS
+		vec3 grey = anka_overcast_light * (1.0 + 2.0 * max(dir.y, 0.0)) * 3.0 / 7.0;
+#else
 		vec3 texel = anka_deck_texel(anka_overcast_map, anka_overcast_frame, anka_overcast_yaw, dir);
 		vec2 deck = anka_deck(texel, vec4(-1.0, 0.0, 0.0, 1.0));
 		float shade = dot(texel, vec3(0.2126, 0.7152, 0.0722)) / anka_overcast_mean;
@@ -216,6 +225,7 @@ vec3 anka_sky(vec3 view, bool probe) {
 		if (!anka_overcast_drawn) grey = anka_overcast_light * (1.0 + 2.0 * max(dir.y, 0.0)) * 3.0 / 7.0;
 		// Rain and mist close the gap between a photographed cloud base and the horizon.
 		else grey = mix(anka_overcast_light * 0.86, grey, smoothstep(-0.02, 0.16, dir.y));
+#endif
 		float covered = 1.0 - (1.0 - anka_overcast) * (1.0 - anka_overcast);
 		c = mix(c, grey, covered);
 		veil = max(veil, covered);
