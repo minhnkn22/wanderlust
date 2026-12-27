@@ -2,6 +2,7 @@
 //   VIEWS="s,off,up,s,off,up;..." [HOUR=17]  pictures from those places instead, for a build with --beside views.gd
 //   It ends with PASS, or with FAILED and a code of 1: a crash, an error, a curtain that stays shut, a tour that is not finished, a window not filled.
 //   KEYS="g"  keys pressed once the game can be seen, with SHOTS=5 a picture every so many seconds
+//   SWAP=Tab  presses that key every five seconds, so that the lines about frames tell in turn what the game does with it and without it: one run, one load of the machine
 //   PROGRAMS=FILE  adds the shaders of this run to the list that the page makes ahead (ahead.js)
 //   TOUR=1  through the whole place by day, dusk, night and rain, in the car and on foot; with PROGRAMS it makes the list complete
 //   KEEP=1  goes on where the last run was saved, instead of at the beginning
@@ -132,7 +133,7 @@ if (process.env.PROFILE) {
   trace = await context.newCDPSession(page)
   await trace.send('Profiler.enable'); await trace.send('Profiler.setSamplingInterval', { interval: 2000 }); await trace.send('Profiler.start')
 }
-let begun = 0, open = 0, pictures = 1, pressed = false, held = false
+let swaps = 0, begun = 0, open = 0, pictures = 1, pressed = false, held = false
 while (!done && Date.now() - t0 < (process.env.LIMIT ?? 170) * 1e3 && !(open && !VIEWS && !TOUR && Date.now() - open > secs * 1e3)) {
   if (begun && !open && !VIEWS) await page.waitForFunction(() => window.curtain === 'open', null, { timeout: 5000 }).catch(() => {})
   else await new Promise((k) => setTimeout(k, begun ? 5000 : 1000))
@@ -149,6 +150,7 @@ while (!done && Date.now() - t0 < (process.env.LIMIT ?? 170) * 1e3 && !(open && 
   if (open && SHOTS && Date.now() - open > SHOTS * 1e3 * pictures) await page.screenshot({ path: join(out, `drive-${String(pictures++).padStart(2, '0')}.png`) }).catch((e) => console.log(String(e).slice(0, 120)))
   if (!begun && x.away) { begun = Date.now(); console.log(at(), `the game is there, ${(bytes / 1e6).toFixed(0)} MB`) }
   else if (begun && x.n) console.log(at(), `${x.n} frames: middle ${x.mid.toFixed(0)} ms, 95 of 100 within ${x.p95.toFixed(0)}, longest ${x.max.toFixed(0)}; ${x.heap} MB kept, ${(bytes / 1e6).toFixed(0)} MB come`)
+  if (open && process.env.SWAP) { await page.keyboard.press(process.env.SWAP, { delay: 120 }); await page.evaluate(() => { frames_.length = 0 }); console.log(at(), (swaps++ % 2 ? 'back after ' : 'pressed ') + process.env.SWAP) }
 }
 await Promise.all(shots)
 if (trace) {

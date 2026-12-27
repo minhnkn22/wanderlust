@@ -36,6 +36,8 @@ it belongs, buttons do what keys do. With a folder it also takes the pictures.
 
 The fonts are resources that need no import, so tests and build machines can draw words in a fresh copy.
 
+What the panels cost in a browser: `KEYS=g SWAP=Tab node godot/tests/browser/try.mjs PAGE OUT 50` tells the length of a frame with and without them in turn. Both are 33 ms at 2940 by 1660 on an M2.
+
 ## Not done
 
 - No touch controls. The buttons work with a finger, driving does not.

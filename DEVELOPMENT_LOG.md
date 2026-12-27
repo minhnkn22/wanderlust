@@ -5,6 +5,12 @@ The owner found the older browser game better to look at. Side by side the diffe
 
 [The plan from Dewey Street to 775 Bush Street](docs/end-to-end.md) was written by Fable and corrected once by Astra, who read the engine's code and changed the first slice: the whole story with labelled cuts comes first, and no road is generated before one real stretch has run in a browser tab. Verdict BUILD.
 
+The page grew by half a megabyte to 414 MB, 89 of them before the game begins. The suite passes in all four parts, and the taped drive has no click between its first sample and its last.
+
+The first page with them drew at 50 ms a frame where the one before it drew at 33. Runs one after another could not tell, since other work shared the machine. `SWAP=Tab` in `godot/tests/browser/try.mjs` now hides and shows them every five seconds within one run. The map drew each street by itself and the way anew eight times a second. Mended in the engine: 33 ms with the panels and 33 without.
+
+Engine: Atum World #90, and the lighter map after it.
+
 Measured on the owner's MacBook in Chrome with the batch before, the sound and the quick start: driving at 33 ms a frame, the curtain opens after 32 s, 19 s of those without movement while the game sets itself up, 365 MB unpacked.
 
 ## No clicks, and a car that answers · 27 December 2026

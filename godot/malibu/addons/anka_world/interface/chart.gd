@@ -7,6 +7,7 @@ extends Control
 ##
 ## Points are metres east and south, as x and z in the world, and `yaw` is about the vertical as in Godot, 0 to the north. `along` is where on the route the
 ## traveller is, as an index into it with a fraction. The ground becomes one mesh for each colour, drawn once and then only turned, so a town of ten thousand houses costs as much as ten.
+## Streets are one mesh too. While one travels nothing is drawn anew, but for the line of the way, each time that the traveller has come half an arrow further.
 signal zoomed(scale: float)
 const Look := preload("look.gd")
 const HEAD := 38.0
@@ -17,7 +18,7 @@ var day := true
 var zoom := 0.42
 var nearest := 1.6
 var farthest := 0.05
-var pins := []
+var pins := []: set = _set_pins
 var text := ""
 var _window := Control.new()
 var _ground := Node2D.new()
@@ -29,7 +30,10 @@ var _line := PackedVector2Array()
 var _at := Vector2.ZERO
 var _yaw := 0.0
 var _along := 0.0
-var _split := -1.0
+var _split := Vector2.INF
+var _reach := 0.0
+var _marks: Array[Control] = []
+var _strokes := []
 var _words := []
 
 
@@ -52,9 +56,13 @@ func show_ground(data: Dictionary) -> void:
 	_meshes = []
 	for kind in ["water", "green", "blocks"]:
 		if data.get(kind): _meshes.append([kind, _joined(data[kind])])
-	_split = -1.0
-	_ground.queue_redraw()
-	_way.queue_redraw()
+	_anew()
+
+
+# What depends on the scale or on the hour of the day.
+func _anew() -> void:
+	_strokes = []
+	for part in [_ground, _way, _over] + _marks: part.queue_redraw()
 
 
 ## The streets of a town as `roads`, off the network its traffic drives on (streets/network.gd): `chart.show_ground({"roads": Chart.lanes(ride.traffic.net)})`.
@@ -80,6 +88,36 @@ static func _joined(polygons: Array) -> ArrayMesh:
 	return mesh
 
 
+## Lines, each with its width in metres, as one mesh. Their edges fade over `soft` metres, a point on the screen.
+static func _stroked(lines: Array, soft: float) -> ArrayMesh:
+	var points := PackedVector2Array()
+	var shades := PackedColorArray()
+	var order := PackedInt32Array()
+	for row in lines:
+		var line := PackedVector2Array()
+		for p in row[1]: if line.is_empty() or line[-1].distance_squared_to(p) > 0.0001: line.append(p)
+		if line.size() < 2: continue
+		for i in line.size():
+			var come := (line[i] - line[i - 1]).normalized() if i else (line[1] - line[0]).normalized()
+			var go := (line[i + 1] - line[i]).normalized() if i < line.size() - 1 else come
+			var across := (come + go).normalized().orthogonal() if (come + go).length_squared() > 0.01 else come.orthogonal()
+			# A sharp corner keeps its width up to twice, and is cut beyond that.
+			across /= maxf(0.5, absf(across.dot(come.orthogonal())))
+			var from := points.size()
+			for off in [-row[0] * 0.5 - soft, -row[0] * 0.5, row[0] * 0.5, row[0] * 0.5 + soft]: points.append(line[i] + across * off)
+			shades.append_array([Color(1, 1, 1, 0), Color.WHITE, Color.WHITE, Color(1, 1, 1, 0)])
+			if i: for k in 3: order.append_array([from + k - 4, from + k - 3, from + k, from + k, from + k - 3, from + k + 1])
+	if not order: return null
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_COLOR] = shades
+	arrays[Mesh.ARRAY_INDEX] = order
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, Mesh.ARRAY_FLAG_USE_2D_VERTICES)
+	return mesh
+
+
 func colours() -> Dictionary:
 	return {"land": Color("e8ecea"), "water": Color("86d8f7"), "sand": Color("ffefd2"), "green": Color("cedecc"), "blocks": Color("d3d9d9"), "roads": Color("ffffff"), "rim": Color("b3c2cd"), "way": Color("ffffff"),
 		"paper": Color("f9fbfc"), "ink": Color("18242f")} if day else {"land": Color("1b2c39"), "water": Color("0e4159"), "sand": Color("6f6a55"), "green": Color("213b37"), "blocks": Color("2c4152"), "roads": Color("4b6175"),
@@ -90,17 +128,15 @@ func show_place(at: Vector2, yaw: float, along: float, title: String, state := "
 	_at = at
 	_yaw = yaw
 	_along = clampf(along, 0.0, maxf(0.0, _line.size() - 1.0))
-	if absf(_along - _split) > 0.25: _way.queue_redraw()
+	# The arrow hides where the colours change, so that place may stay behind it by half its length. And only what the window shows is drawn, with some to spare.
+	if _split.distance_to(at) * zoom > 8.0 or _reach != (size.x + size.y) / zoom: _way.queue_redraw()
 	var words := [title, state, below, day]
 	if words != _words:
-		if _words and _words[3] != day:
-			_ground.queue_redraw()
-			_way.queue_redraw()
+		if _words and _words[3] != day: _anew()
 		_words = words
 		text = "%s   %s\n%s" % [title, state, below]
 		queue_redraw()
 	_turn()
-	_over.queue_redraw()
 
 
 func _turn() -> void:
@@ -112,6 +148,25 @@ func _turn() -> void:
 	view.origin -= view.basis_xform(_at)
 	_ground.transform = view
 	_way.transform = view
+	var inside := Rect2(Vector2.ZERO, _over.size).grow(-13.0)
+	for i in _marks.size():
+		_marks[i].position = view * pins[i].at
+		_marks[i].visible = inside.has_point(_marks[i].position)
+
+
+# A pin that only moves is not drawn anew.
+func _set_pins(next: Array) -> void:
+	var before := pins
+	pins = next
+	while _marks.size() > next.size(): _marks.pop_back().free()
+	while _marks.size() < next.size():
+		var mark := Control.new()
+		mark.mouse_filter = MOUSE_FILTER_IGNORE
+		mark.draw.connect(_draw_pin.bind(mark))
+		_window.add_child(mark)
+		_marks.append(mark)
+	for i in next.size():
+		if i >= before.size() or before[i].letter != next[i].letter or before[i].get("colour") != next[i].get("colour"): _marks[i].queue_redraw()
 
 
 # The traveller is below the middle, since what comes matters more than what was.
@@ -121,8 +176,7 @@ func _middle() -> Vector2:
 
 func zoom_by(factor: float) -> void:
 	zoom = clampf(zoom * factor, farthest, nearest)
-	_ground.queue_redraw()
-	_way.queue_redraw()
+	_anew()
 	_turn()
 	zoomed.emit(zoom)
 
@@ -156,22 +210,26 @@ func _draw() -> void:
 func _draw_ground() -> void:
 	var c := colours()
 	for made in _meshes: if made[1]: _ground.draw_mesh(made[1], null, Transform2D.IDENTITY, c[made[0]])
-	for line in _data.get("sand", []): _ground.draw_polyline(PackedVector2Array(line), c.sand, 6.0 / zoom)
-	for road in _data.get("roads", []): if road[1].size() > 1: _ground.draw_polyline(PackedVector2Array(road[1]), c.roads, maxf(road[0], 1.6 / zoom), true)
-	if _line.size() > 1:
-		_ground.draw_polyline(_line, c.rim, 15.0 / zoom, true)
-		_ground.draw_polyline(_line, c.way, 12.5 / zoom, true)
+	if not _strokes:
+		_strokes = [["sand", _data.get("sand", []).map(func(line): return [6.0 / zoom, line])], ["roads", _data.get("roads", []).map(func(road): return [maxf(road[0], 1.6 / zoom), road[1]])],
+			["rim", [[15.0 / zoom, _line]]], ["way", [[12.5 / zoom, _line]]]].map(func(row): return [row[0], _stroked(row[1], 0.7 / zoom)])
+	for made in _strokes: if made[1]: _ground.draw_mesh(made[1], null, Transform2D.IDENTITY, c[made[0]])
 
 
 func _draw_way() -> void:
 	if _line.size() < 2: return
-	_split = _along
+	_split = _at
+	_reach = (size.x + size.y) / zoom
 	var i := mini(int(_along), _line.size() - 2)
 	var here := _line[i].lerp(_line[i + 1], _along - i)
-	var behind := _line.slice(0, i + 1)
+	var first := i
+	while first > 0 and _line[first].distance_to(here) < _reach: first -= 1
+	var last := i + 1
+	while last < _line.size() - 1 and _line[last].distance_to(here) < _reach: last += 1
+	var behind := _line.slice(first, i + 1)
 	behind.append(here)
 	var ahead := PackedVector2Array([here])
-	ahead.append_array(_line.slice(i + 1))
+	ahead.append_array(_line.slice(i + 1, last + 1))
 	# Which end lies ahead is the game's to say: `way` is 1 toward the end of the route, -1 back to its beginning, 0 without a goal.
 	var goal: int = _data.get("way", 1)
 	for part in [[behind, -1], [ahead, 1]]:
@@ -185,15 +243,15 @@ func head_for(way: int) -> void:
 	_way.queue_redraw()
 
 
+func _draw_pin(mark: Control) -> void:
+	var pin: Dictionary = pins[_marks.find(mark)]
+	mark.draw_circle(Vector2.ZERO, 12.0, Color.WHITE, true, -1.0, true)
+	mark.draw_circle(Vector2.ZERO, 10.0, pin.get("colour", Color("31566b")), true, -1.0, true)
+	Look.words(mark, Vector2(-Look.wide(pin.letter, Look.inter(760), 11) / 2.0, 0), 0.0, pin.letter, Look.inter(760), 11, Color.WHITE)
+
+
 func _draw_over() -> void:
 	var c := colours()
-	var inside := Rect2(Vector2.ZERO, _over.size).grow(-13.0)
-	for pin in pins:
-		var at: Vector2 = _ground.transform * pin.at
-		if not inside.has_point(at): continue
-		_over.draw_circle(at, 12.0, Color.WHITE, true, -1.0, true)
-		_over.draw_circle(at, 10.0, pin.get("colour", Color("31566b")), true, -1.0, true)
-		Look.words(_over, Vector2(at.x - Look.wide(pin.letter, Look.inter(760), 11) / 2.0, 0), at.y, pin.letter, Look.inter(760), 11, Color.WHITE)
 	var me := _middle()
 	_over.draw_circle(me, 28.0, Color(Look.route, 0.17), true, -1.0, true)
 	var arrow := PackedVector2Array([me + Vector2(0, -17), me + Vector2(13, 13), me + Vector2(0, 7), me + Vector2(-13, 13)])
