@@ -466,8 +466,11 @@ if (mode === 'road') {
   assert(reached.has('point_sur') && reached.has('bixby'), `The story entered Highway 1 and reached Bixby (${[...reached]})`)
   assert(s.activeScene === 'sf', `Arrived in SF scene (${s.activeScene})`)
   assert(s.previewCount === 16, `Reached Fort Point with 16 preview stamps (${s.previewCount})`)
-  assert(Math.abs(s.drivenMetres - drivenBeforeCuts) < 0.01, `Cuts credited zero simulated mileage (${s.drivenMetres} vs ${drivenBeforeCuts})`)
-  assert(s.cashCents === cashBeforeCuts, `Cuts credited zero road pay (${s.cashCents} vs ${cashBeforeCuts})`)
+  // Skipping ahead is the same trip: Santa Monica to Fort Point is about 720 km, and every ten miles pay six dollars, once.
+  const skipped = s.drivenMetres - drivenBeforeCuts
+  assert(skipped > 600000 && skipped < 760000, `Skipping ahead counts its miles once (${(skipped / 1000).toFixed(1)} km)`)
+  const paid = 600 * (Math.floor(s.drivenMetres / 16093.44) - Math.floor(drivenBeforeCuts / 16093.44))
+  assert(s.cashCents - cashBeforeCuts === paid, `and its road pay once (${s.cashCents - cashBeforeCuts} for ${paid} cents)`)
 
   // 6. N leaves the model street for the real one: its parcels come first.
   await page.evaluate(() => { window.__frames = [] })

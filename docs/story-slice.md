@@ -244,3 +244,5 @@ The next version puts three things together: the trees of the way to breakfast, 
 A scene of `journey.json` may name `looks`, a script that says what its streets are made of and how far they are shown (Bush Street: `story/places/sf_bush_looks.gd`). Its `parcels` bring the scans and whole cars; of cars that also stand near the start the light copy is in the first download, and the parcel brings the rest (`Later.bring` with `proof`).
 
 The page carries every script at the top that the story reads (`story_web.py`, `keep_top`): `older.gd` for older saves.
+
+The Chrome check now expects of `N` what the trip promises: some 720 km from Santa Monica to Fort Point and their road pay, each once.
