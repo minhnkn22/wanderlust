@@ -246,3 +246,11 @@ A scene of `journey.json` may name `looks`, a script that says what its streets 
 The page carries every script at the top that the story reads (`story_web.py`, `keep_top`): `older.gd` for older saves.
 
 The Chrome check now expects of `N` what the trip promises: some 720 km from Santa Monica to Fort Point and their road pay, each once.
+
+## Returning to a stop · 28 December 2026
+
+Entering a town from another scene and skipping the approach inside it share one leg. Older `visit:` entries still count. The story saves before the curtain, disconnects a charger only on successful travel and uses the road's entry stretch when revisiting its first stop. The stop list cannot start a second transfer during a restore. Only the current stretch's services are searched for interactions and pins.
+
+Keep can report a damaged primary and return a usable reserve in the same read. Restore that reserve before the first autosave. If a native story save needs an absent stretch, the opening town can be explored but the slot stays protected. Legacy road import takes an explicit prefix. A Malibu save must be visible to the reader, and the two native projects have separate user directories.
+
+The headless story now checks the lamps after dark, sleeping across midnight and the restored latitude. The café and its recordings check `Later.whole` on a return visit because a dropped pack leaves a directory behind. Pin Atum World `65780b4c` before the browser return trip. This review keeps the earlier pin in place for the coordinator. The three packaged highway stretches contain three restroom records and no charger or fuel stop. The other service records require further stretches.

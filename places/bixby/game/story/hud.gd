@@ -142,7 +142,7 @@ func set_stops_open(open: bool) -> void:
 
 
 func toggle_stops() -> void:
-	if game.card_open():
+	if not game.can_choose_stop():
 		return
 	set_stops_open(not stops_panel.visible)
 

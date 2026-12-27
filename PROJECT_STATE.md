@@ -1,5 +1,9 @@
 # Wanderlust · Project state
 
+## Local trip review · 28 December 2026
+
+The story recovers the reserve save and counts the approach to Fort Point once across a return trip. The headless story passed 131 checks. Pin Atum World `65780b4c` for charging and parcel reloads before checking the return to the café in Chrome.
+
 ## The trip has its real end · 28 December 2026
 
 In main (PR #107, Atum World #97) and on the owner's links: the story ends on Bush Street in San Francisco, through the hotel's door to the desk and up to the room. The café is heard at work. Highway 1 in the browser needs about half the memory: tab and graphics 1.8 GB by `footprint` where it was 3.4, the story part 1.9 where it was 2.5 (Chrome on the mini, ordinary screen). 16.7 ms a frame, 53 MB before one can play. Without a line the game says so after nine seconds and keeps the trip.

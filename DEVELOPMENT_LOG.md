@@ -1,5 +1,11 @@
 # Wanderlust development log
 
+## Trip review · 28 December 2026
+
+Reproduced a lost reserve save, duplicate Fort Point mileage across a stop-list return, a highway revisit that left the car in place, and stop selection during restore. The story now protects an unavailable native stretch and restores the light after mounting the destination. Capturing the ground height instead of the entire shell also released the guest room's 30 meshes at teardown.
+
+Headless Godot passed 131 story, 43 save and 31 trip checks and walked the hotel in two frames. The offline fixtures deliberately use a missing road and this checkout lacks the optional highway scans. Atum World `65780b4c` owns the charging and parcel corrections. The pin and Chrome integration remain with the coordinator. [Scope and return path](docs/story-slice.md#returning-to-a-stop--28-december-2026).
+
 ## The trip is alive (`feat/one-trip`, Atum World `c6de133c`) · 28 December 2026
 
 Branch `feat/one-trip` from `origin/feat/the-real-hotel` (`d43d02e7`), engine branch `feat/one-trip` (`c6de133c`, merged with `origin/main` `12992cb7`). Logic only; no visual work or Chrome runs.
