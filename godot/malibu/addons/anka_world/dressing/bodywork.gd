@@ -28,10 +28,12 @@ static func read(path: String) -> Node3D:
 	var error := doc.append_from_buffer(bytes, "", state)
 	assert(error == OK, path)
 	var kept := Lighter.read(path, bytes)
+	bytes = PackedByteArray()
 	var meshes := state.get_meshes()
 	for i in meshes.size():
 		if kept.size() == meshes.size() and Lighter.give(meshes[i].mesh, kept[i]): continue
 		Lighter.make(meshes[i].mesh)
+	kept.clear()
 	return doc.generate_scene(state)
 
 

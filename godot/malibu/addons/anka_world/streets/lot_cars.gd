@@ -71,13 +71,15 @@ func place(rows: Array, kinds: Array, plates := {}) -> void:
 	shown.clear()
 	_kept.clear()
 	_plates = plates
+	var sheets := {}
 	for i in rows.size():
 		var row: Dictionary = rows[i]
 		var kind: Dictionary = kinds[row.model]
 		if not FileAccess.file_exists(kind.folder.path_join("far.glb.bin")):
 			push_error("No light copy of " + kind.folder)
 			continue
-		var sheet: Dictionary = Car.sheet_of(kind.folder)
+		if not sheets.has(kind.folder): sheets[kind.folder] = Car.sheet_of(kind.folder)
+		var sheet: Dictionary = sheets[kind.folder]
 		var ends := Car.ends(sheet)
 		cars.append({
 			"body": row.at, "half": Vector2(sheet.size[1], ends.x + ends.y) * 0.5, "at": row.at.translated_local(Vector3(0, 0, (ends.x - ends.y) * 0.5)), "folder": kind.folder, "paint": kind.paint, "sheet": sheet,
@@ -124,11 +126,13 @@ func draw(plates := _plates) -> void:
 func beside(rows: Array, shelf: String, footing, plates := {}) -> void:
 	var stand := []
 	var kinds := []
+	var sheets := {}
 	for i in rows.size():
 		var row: Dictionary = rows[i]
 		var folder: String = shelf.path_join(row.car)
 		if not FileAccess.file_exists(folder.path_join("sheet.json")): continue
-		var sheet: Dictionary = Car.sheet_of(folder)
+		if not sheets.has(folder): sheets[folder] = Car.sheet_of(folder)
+		var sheet: Dictionary = sheets[folder]
 		var size: Array = sheet.size
 		var flat := Transform3D(Basis(Vector3.UP, row.yaw), Vector3(row.at[0], 0.0, row.at[1]))
 		stand.append({"at": Underfoot.ride(footing, flat, Car.axles(sheet), size[1] * 0.84), "model": kinds.size(), "stall": i})

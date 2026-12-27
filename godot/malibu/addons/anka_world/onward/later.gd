@@ -62,7 +62,11 @@ func bring(folder: String, then: Callable, away := 0.0) -> void:
 ## Remove the temporary parcel file written by bring() once all assets inside it have been loaded into memory.
 static func drop_pack(folder: String) -> void:
 	var place := OS.get_temp_dir().path_join("%s-%d.pck" % [folder.get_file(), hash(folder)])
-	if FileAccess.file_exists(place): DirAccess.remove_absolute(place)
+	if FileAccess.file_exists(place):
+		# Truncate first so Emscripten MEMFS nulls node.contents immediately before unlink.
+		var f := FileAccess.open(place, FileAccess.WRITE)
+		if f: f.close()
+		DirAccess.remove_absolute(place)
 
 
 func waiting() -> int:
