@@ -36,6 +36,8 @@ node ../anka-world/tools/play/web/serve.mjs OUT/page
 ATUM=../anka-world node godot/tests/browser/try.mjs OUT/page PICTURES
 ```
 
+To show it on other devices of one's own tailnet: `tailscale serve --bg --https=PORT http://127.0.0.1:PAGE_PORT`. `localhost` works only on the computer that hands the page out. `URL_=` lets the test open such an address.
+
 It takes a finished native build, so both have the same data. It joins the small pieces, stores them no finer than one can see, turns every shader for the simple renderer, puts the pieces of road and the music beside the page, exports and packs with Brotli. All of these tools are Atum World's. Here is only the list of what belongs together.
 
 ## What was wrong, and why

@@ -7,6 +7,7 @@
 //   KEEP=1  goes on where the last run was saved, instead of at the beginning
 //   CDP=http://127.0.0.1:9333  a Chrome that already runs, perhaps on another computer, which serves the page to itself on port 8765
 //   CDP=ws://127.0.0.1:9333/  the same with Safari's engine: `npx playwright-core run-server --port 9333` on that computer
+//   URL_=https://…/  another address that serves the page
 //   SIZE=1470,830,2  the window in points, and how many of its pixels make a point
 //   FRESH=1  with nothing kept from the last time    BROWSER=webkit  the engine of Safari    LINE=2.5,160  megabytes a second and a way there and back in ms
 import { spawnSync } from 'node:child_process'
@@ -82,7 +83,7 @@ if (VIEWS || TOUR) await page.route('http://127.0.0.1:8765/', async (route) => {
   const answer = await route.fetch()
   await route.fulfill({ response: answer, body: (await answer.text()).replace('"args":[]', `"args":${JSON.stringify(TOUR ? ['--', '--tour', TOUR] : ['--', '--capture-trial', '--views', VIEWS, ...(HOUR ? ['--hour', HOUR] : [])])}`) })
 })
-await page.goto('http://127.0.0.1:8765/', { waitUntil: 'commit' })
+await page.goto(process.env.URL_ ?? 'http://127.0.0.1:8765/', { waitUntil: 'commit' })
 let trace = null
 if (process.env.PROFILE) {
   trace = await context.newCDPSession(page)

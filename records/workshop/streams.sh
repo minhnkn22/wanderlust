@@ -1,7 +1,7 @@
 #!/bin/sh
-# Starts the two games on the tailnet so that they go on when the session that started them ends: in a session of their own.
+# Starts the two streams and the browser page on the tailnet so that they go on when the session that started them ends: in a session of their own.
 W=~/Wanderlust-native
-for one in "wanderlust-native-stream play" "wanderlust-bixby-stream play-bixby"; do
+for one in "wanderlust-native-stream play" "wanderlust-bixby-stream play-bixby" "wanderlust-browser play-browser"; do
   set -- $one
   /usr/bin/python3 -c 'import os,sys
 if os.fork(): sys.exit()
