@@ -1,0 +1,17 @@
+{
+ "about": "Clipped hedges of the yards along Pacific Coast Highway in eastern Malibu. Where they stand, how high and how broad: malibu_fronts/houses.json, from a laser. Which kind is a guess by height. Leaves are scans, CC0.",
+ "plants": {
+  "fig_hedge": {
+   "about": "Ficus microcarpa, for the high ones",
+   "form": "hedge", "height": 2.4, "reach": 0.7, "bole": 0, "twig": 0.34, "twigs": 60, "seeds": [1],
+   "leaf": {"scan": "LeafSet022", "use": [1, 2, 3, 5], "tone": [0.27, 0.33, 0.18]}, "leaf_size": 0.07,
+   "twigs_like": {"leaves": 58, "leaf": 0.22, "width": 0.85, "forks": 8, "droop": 0.2}
+  },
+  "box_hedge": {
+   "about": "Pittosporum and its like, for the low ones",
+   "form": "hedge", "height": 1.2, "reach": 0.5, "bole": 0, "twig": 0.27, "twigs": 60, "seeds": [1],
+   "leaf": {"scan": "LeafSet002", "tone": [0.29, 0.34, 0.2]}, "leaf_size": 0.075,
+   "twigs_like": {"leaves": 24, "leaf": 0.38, "width": 0.85, "forks": 7, "droop": 0.2}
+  }
+ }
+}

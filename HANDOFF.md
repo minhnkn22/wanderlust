@@ -5,7 +5,7 @@ Three days of work took the browser's scenery out of the native Malibu and put t
 
 Work goes: a branch here and one of its own in Atum World, `node godot/engine.mjs candidate` for its pushed commit, build, tests, one review, the engine merged first, `node godot/engine.mjs update`, build, tests, merge. Both games are played over the owner's tailnet ([how](docs/godot-stream.md)).
 
-Next is in PROJECT_STATE.md. Waiting for the owner: whether trees look right in passing, whether the surf at Bixby Creek does and whether a bridge still feels bumpy.
+Paused by the owner on 27 December 2026, with the sweep switched off. Next is in PROJECT_STATE.md. Waiting for the owner: whether trees look right in passing, whether the surf at Bixby Creek does and whether a bridge still feels bumpy.
 
 ## A real car, real sound and never stuck · 23 December 2026
 

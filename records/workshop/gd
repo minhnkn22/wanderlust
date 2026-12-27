@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+"""gd SECONDS args...: Godot with a limit, stopped two seconds after its first script error."""
+import os, signal, subprocess, sys, threading, time
+p = subprocess.Popen([os.environ["GODOT"], *sys.argv[2:]], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, start_new_session=True)
+def end(why):
+    if p.poll() is None:
+        print("STOPPED:", why, flush=True); os.killpg(p.pid, signal.SIGKILL)
+t = threading.Timer(float(sys.argv[1]), end, ["time is up"]); t.daemon = True; t.start()
+for line in p.stdout:
+    print(line, end="", flush=True)
+    if "SCRIPT ERROR" in line or "Parse Error" in line:
+        e = threading.Timer(2, end, ["script error"]); e.daemon = True; e.start()
+sys.exit(p.wait())

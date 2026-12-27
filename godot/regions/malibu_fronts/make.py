@@ -2,7 +2,7 @@
 
     PATH=venv/bin:$PATH python3 make.py WORK ATUM_WORLD
 
-ATUM_WORLD is a checkout of the engine at the revision of godot/atum-world.lock.json. WORK keeps what was downloaded: 30 MB of laser points.
+ATUM_WORLD is a checkout of the engine at the revision of godot/atum-world.lock.json. WORK keeps what was downloaded: 30 MB of laser points and a photograph of 10.
 Needs numpy, scipy, shapely, mapbox_earcut, Pillow and laspy. docs/godot-beach-houses.md says what is measured and what is not.
 """
 import json
@@ -68,6 +68,14 @@ def main(work, engine, what=""):
         shapely.prepare(sea)
         keep = shapely.contains_xy(sea, x, z)
         np.savez(work / "sea.npz", x=x[keep], z=z[keep], y=got["z"][keep].astype("f4"), kind=got["kind"][keep].astype("u1"), nth=got["nth"][keep].astype("u1"))
+    # What is green between the houses, on the photograph that the trees are read from.
+    if not (work / "seen.png").exists():
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("trees", HERE.parent / "malibu_trees/make.py")
+        trees = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(trees)
+        if not (work / "aerial.png").exists(): trees.photograph(trees.hillside(engine), work, engine)
+        trees.green(work / "aerial.png", work / "seen.png")
     plan = json.loads((HERE / "survey.json").read_text())
     (work / "mass.json").write_text(json.dumps({**plan, "points": "sea.npz", "outlines": json.loads((HERE / "outlines.json").read_text()), "line": way}))
     run = lambda *args: subprocess.run([sys.executable, "-m", *map(str, args)], cwd=engine, check=True)

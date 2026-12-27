@@ -1,0 +1,307 @@
+extends Node3D
+## Hedges and clipped bushes as long, as broad and as high as somebody measured them: tools/houses/bounds.py reads them out of a laser survey.
+##
+## A body with the leaves of a hedge that tools/planting has grown (`form` hedge), and twigs that break its faces near by. A short one is round like a bush.
+##
+##   var hedges := Hedges.new()
+##   add_child(hedges)
+##   hedges.open("res://assets/plants", {"near": 40.0})
+##   hedges.plant("fig", line, wide, high, tone)    # Vector3 along its middle on the ground, metres each, and a colour in even light or Color.TRANSPARENT for its own
+##   hedges.update(camera.position)                 # every frame
+##
+## It touches the ground at the points of the line. Whoever walks into it asks somebody else: it has no body for physics.
+
+const Grove := preload("grove.gd")
+const LEAF := preload("leaf.gdshader")
+const DEFAULTS := {
+	# Metres to which twigs stand out, to which its shade falls, and to which it is drawn at all.
+	"near": 40.0, "shade": 70.0, "far": 1200.0, "band": 8.0, "breeze": 0.06,
+	# Twigs on a square metre, and the longest piece that is hidden or shown at once.
+	"twigs": 13.0, "piece": 9.0,
+}
+const DEEP := 0.86           # the dark body near by, as a share of the whole
+const FACE := Rect2(0.004, 0.004, 0.992, 0.492)      # where the page of a hedge has leaf over leaf, a metre by half a metre
+const FOOT := 0.3            # metres that it goes on below the ground, for slopes
+
+var profile := {}
+var book := {}
+var _folder := ""
+var _materials: Array[ShaderMaterial] = []
+var _means := {}
+var _panes := 0
+var _twigs := 0
+var _hedges := 0
+var _metres := 0.0
+
+
+func open(folder: String, more := {}) -> bool:
+	clear()
+	profile = DEFAULTS.merged(more, true)
+	_folder = folder
+	var read = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("planting.json")))
+	if not read is Dictionary or read.get("version") != 1.0:
+		push_error("No plants of version 1 in " + folder)
+		return false
+	book = read
+	return true
+
+
+func clear() -> void:
+	for child in get_children(): child.free()
+	_materials = []
+	_panes = 0
+	_twigs = 0
+	_hedges = 0
+	_metres = 0.0
+
+
+func update(eye: Vector3) -> void:
+	for mat in _materials: mat.set_shader_parameter("eye", eye)
+
+
+## As for grove.gd: some of the light on level ground comes through the leaves.
+func light(day: Vector3) -> void:
+	for mat in _materials: mat.set_shader_parameter("daylight", day)
+
+
+func materials() -> Array[ShaderMaterial]: return _materials
+
+
+func counts() -> Dictionary: return {"hedges": _hedges, "metres": _metres, "panes": _panes, "twigs": _twigs}
+
+
+func plant(kind: String, line: PackedVector3Array, wide: PackedFloat32Array, high: PackedFloat32Array, tone := Color.TRANSPARENT) -> bool:
+	if not book.get("plants", {}).has(kind) or book.plants[kind].form != "hedge":
+		push_error("No hedge " + kind)
+		return false
+	if line.size() < 2 or wide.size() != line.size() or high.size() != line.size():
+		push_error("A hedge needs two places at least, and its breadth and height at each")
+		return false
+	var row: Dictionary = book.plants[kind]
+	var rings := _rings(line, wide, high)
+	var many: int = rings.at.size()
+	var leaf := Grove.picture(_folder.path_join(row.leaf))
+	if not leaf: return false
+	var tint := _tint(kind, leaf, tone)
+	var near := _material(leaf, tint, 0.0, profile.near)
+	var full := _material(leaf, tint, profile.near, 1e7)
+	var shade := _material(leaf, tint, 0.0, 1e7)
+	var twig: float = row.get("twig", 0.32)
+	var per := maxi(1, roundi(profile.piece / 0.5))
+	var dice := RandomNumberGenerator.new()
+	dice.seed = hash(Vector2i(roundi(line[0].x * 10.0), roundi(line[0].z * 10.0)))
+	for a in range(0, many - 1, per):
+		var b := mini(a + per, many - 1)
+		# No crumb at the end.
+		if many - 1 - b < per / 3: b = many - 1
+		var middle: Vector3 = (rings.at[a] + rings.at[b]) * 0.5
+		var core := _body(rings, a, b, DEEP, middle)
+		_show(core, near, middle, profile.near + profile.piece)
+		_show(_leaves(rings, a, b, twig, middle, dice), near, middle, profile.near + profile.piece)
+		_show(_body(rings, a, b, 0.97, middle), full, middle, profile.far)
+		var dark := _show(core, shade, middle, profile.shade)
+		dark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		if b == many - 1: break
+	_hedges += 1
+	_metres += rings.long
+	return true
+
+
+func _show(mesh: ArrayMesh, look: ShaderMaterial, at: Vector3, far: float) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	node.mesh = mesh
+	node.material_override = look
+	node.position = at
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.visibility_range_end = far
+	add_child(node)
+	return node
+
+
+func _material(leaf: Texture2D, tint: Vector3, from: float, to: float) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = LEAF
+	mat.set_shader_parameter("map", leaf)
+	mat.set_shader_parameter("span", Vector2(from, to))
+	mat.set_shader_parameter("band", profile.band)
+	mat.set_shader_parameter("breeze", profile.breeze)
+	mat.set_shader_parameter("whole", Vector4(tint.x, tint.y, tint.z, 1.0))
+	_materials.append(mat)
+	return mat
+
+
+# A photograph has the gaps between the leaves as well, so some of the scan's own green stays.
+func _tint(kind: String, leaf: ImageTexture, tone: Color) -> Vector3:
+	if tone.a <= 0.0: return Vector3.ONE
+	if not _means.has(kind):
+		var image := leaf.get_image()
+		image.clear_mipmaps()
+		var sum := Vector3.ZERO
+		var n := 0.0
+		for x in range(4, image.get_width() - 4, 23):
+			for y in range(4, image.get_height() / 2 - 4, 23):
+				var c := image.get_pixel(x, y).srgb_to_linear()
+				sum += Vector3(c.r, c.g, c.b)
+				n += 1.0
+		_means[kind] = (sum / n).max(Vector3.ONE * 0.004)
+	var c := tone.srgb_to_linear()
+	return Vector3.ONE.lerp(Vector3(c.r, c.g, c.b) / _means[kind], 0.65).clamp(Vector3.ONE * 0.4, Vector3.ONE * 1.8)
+
+
+# Every half metre: where, which way, half its breadth, its height, how far round the end takes it in.
+func _rings(line: PackedVector3Array, wide: PackedFloat32Array, high: PackedFloat32Array) -> Dictionary:
+	var along := PackedFloat32Array([0.0])
+	for i in range(1, line.size()): along.append(along[i - 1] + maxf(line[i].distance_to(line[i - 1]), 1e-4))
+	var long := along[-1]
+	var n := maxi(2, roundi(long / 0.5))
+	var out := {"at": [], "way": [], "half": [], "high": [], "end": [], "long": long, "round": clampf(1.0 - (long - 1.6) / 2.6, 0.0, 1.0)}
+	# Panes from foot to foot, each about as high as the picture of leaves, or a high hedge would have long ones.
+	var around := 0.0
+	for i in line.size(): around = maxf(around, 2.0 * high[i] + wide[i])
+	out["around"] = clampi(2 * roundi(around / 1.1), 8, 48)
+	var k := 0
+	for i in n + 1:
+		var s := long * i / n
+		while k < along.size() - 2 and along[k + 1] < s: k += 1
+		var t := clampf((s - along[k]) / (along[k + 1] - along[k]), 0.0, 1.0)
+		out.at.append(line[k].lerp(line[k + 1], t))
+		out.half.append(maxf(lerpf(wide[k], wide[k + 1], t) * 0.5, 0.12))
+		out.high.append(maxf(lerpf(high[k], high[k + 1], t), 0.2))
+		# Clipped ends are square with a soft edge. A bush is round.
+		var left := minf(s, long - s)
+		var soft: float = lerpf(0.35, long * 0.5, out.round)
+		out.end.append(sqrt(clampf(1.0 - pow(1.0 - minf(left / soft, 1.0), 2.0), 0.0, 1.0)))
+	for i in n + 1:
+		var way: Vector3 = out.at[mini(i + 1, n)] - out.at[maxi(i - 1, 0)]
+		out.way.append(Vector3(way.x, 0.0, way.z).normalized())
+	return out
+
+
+# A place on the skin: `t` from one foot over the top to the other, 0 to 1, and which way it looks.
+func _skin(rings: Dictionary, i: int, t: float, share: float) -> Array:
+	var turn := PI * t
+	# Between a box with soft corners and half an egg.
+	var hard: float = lerpf(5.0, 2.2, rings.round)
+	var c := cos(turn)
+	var s := sin(turn)
+	var r := pow(pow(absf(c), hard) + pow(absf(s), hard), -1.0 / hard)
+	var across: Vector3 = Vector3(-rings.way[i].z, 0.0, rings.way[i].x)
+	var at: Vector3 = rings.at[i]
+	var end: float = rings.end[i]
+	# Uneven by some centimetres, the same wherever the world begins.
+	var lump := 0.045 * (sin(at.x * 2.3 + at.z * 1.1 + t * 7.0) + sin(at.z * 2.9 - at.x * 0.7 - t * 11.0) + 1.4 * sin(at.x * 0.61 - at.z * 0.83 + t * 4.0))
+	var half: float = (rings.half[i] + lump) * share * lerpf(0.55, 1.0, end)
+	var high: float = (rings.high[i] * lerpf(0.72 - 0.35 * rings.round, 1.0, end) + lump) * lerpf(1.0, share, 0.5)
+	var out: Vector3 = (across * signf(c) * pow(absf(c), hard - 1.0) / half + Vector3.UP * pow(s, hard - 1.0) / high).normalized()
+	return [at + across * c * r * half + Vector3.UP * (s * r * (high + FOOT) - FOOT), out]
+
+
+func _body(rings: Dictionary, a: int, b: int, share: float, middle: Vector3) -> ArrayMesh:
+	var data := []
+	data.resize(Mesh.ARRAY_MAX)
+	var at := PackedVector3Array()
+	var facing := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var told := PackedColorArray()
+	var each := PackedInt32Array()
+	var last: int = rings.at.size() - 1
+	var around: int = rings.around
+	var corner := func(i: int, t: float, u: float, v: float, n: Vector3) -> void:
+		var one := _skin(rings, i, t, share)
+		at.append(one[0] - middle)
+		facing.append((n if n else one[1] + Vector3(0, 0.2, 0)).normalized())
+		uv.append(FACE.position + FACE.size * Vector2(u, v))
+		var up: float = clampf((one[0].y - rings.at[i].y) / rings.high[i], 0.0, 1.0)
+		told.append(Color(0.0, 0.5, (0.42 + 0.5 * up) * (0.72 if share < 0.9 else 1.0), 0.0))
+	for i in range(a, b):
+		# The picture is a metre long. Every second pane has its other half.
+		var u := 0.5 * (i % 2)
+		for k in around:
+			var v0 := 1.0 if k % 2 == 0 else 0.0
+			var n := at.size()
+			corner.call(i, float(k) / around, u, v0, Vector3.ZERO)
+			corner.call(i + 1, float(k) / around, u + 0.5, v0, Vector3.ZERO)
+			corner.call(i + 1, float(k + 1) / around, u + 0.5, 1.0 - v0, Vector3.ZERO)
+			corner.call(i, float(k + 1) / around, u, 1.0 - v0, Vector3.ZERO)
+			each.append_array([n, n + 1, n + 2, n, n + 2, n + 3])
+	for i in [0, last]:
+		if i < a or i > b or (i == last and b != last): continue
+		var way: Vector3 = rings.way[i] * (-1.0 if i == 0 else 1.0)
+		var first := at.size()
+		for k in around + 1:
+			var c := cos(PI * k / around)
+			corner.call(i, float(k) / around, 0.5 + 0.5 * c, 1.0 - sin(PI * k / around), way + Vector3(0, 0.2, 0))
+		for k in range(1, around): each.append_array([first, first + k, first + k + 1])
+	data[Mesh.ARRAY_VERTEX] = at
+	data[Mesh.ARRAY_NORMAL] = facing
+	data[Mesh.ARRAY_TEX_UV] = uv
+	data[Mesh.ARRAY_COLOR] = told
+	data[Mesh.ARRAY_INDEX] = each
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
+	_panes += each.size() / 6
+	return mesh
+
+
+func _leaves(rings: Dictionary, a: int, b: int, size: float, middle: Vector3, dice: RandomNumberGenerator) -> ArrayMesh:
+	var data := []
+	data.resize(Mesh.ARRAY_MAX)
+	var at := PackedVector3Array()
+	var facing := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var told := PackedColorArray()
+	var each := PackedInt32Array()
+	var last: int = rings.at.size() - 1
+	var card := func(p: Vector3, n: Vector3, open: float) -> void:
+		var way := (n.cross(Vector3(dice.randfn(), dice.randfn(), dice.randfn())) + n * 0.55 + Vector3(0, 0.45, 0)).normalized()
+		var spin := (n + 0.6 * Vector3(dice.randfn(), dice.randfn(), dice.randfn())).normalized()
+		var side := way.cross(spin)
+		if side.length_squared() < 1e-3: side = way.cross(Vector3.RIGHT)
+		side = side.normalized()
+		var real := size * dice.randf_range(0.8, 1.25)
+		var foot := p - middle - way * real * 0.5 - n * 0.03
+		var first := at.size()
+		var half := dice.randi() % 2 * 0.5
+		var phase := dice.randf()
+		for c in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]:
+			at.append(foot + side * (c.x - 0.5) * real + way * c.y * real)
+			facing.append((n + 0.35 * spin + Vector3(0, 0.25, 0)).normalized())
+			uv.append(Vector2(half + 0.004 + 0.492 * c.x, 0.996 - 0.492 * c.y))
+			told.append(Color(0.0, phase, open * lerpf(0.7, 1.0, c.y), 0.25 * c.y))
+		each.append_array([first, first + 1, first + 2, first, first + 2, first + 3])
+		_twigs += 1
+	for i in range(a, b):
+		var around: float = 2.0 * rings.high[i] + 2.0 * rings.half[i]
+		var long: float = rings.at[i].distance_to(rings.at[i + 1])
+		var many: float = profile.twigs * around * long
+		for k in int(many + dice.randf()):
+			# As many on each metre of its outline: steep sides take most of it.
+			var s := dice.randf() * around
+			var t := 0.0
+			var side: float = rings.high[i]
+			if s < side: t = 0.28 * s / side
+			elif s > around - side: t = 1.0 - 0.28 * (around - s) / side
+			else: t = lerpf(0.28, 0.72, (s - side) / (around - 2.0 * side))
+			var one := _skin(rings, i, t, 1.0)
+			var two := _skin(rings, i + 1, t, 1.0)
+			var w := dice.randf()
+			var p: Vector3 = one[0].lerp(two[0], w)
+			var up: float = clampf((p.y - rings.at[i].y) / rings.high[i], 0.0, 1.0)
+			if p.y < rings.at[i].y: continue
+			card.call(p, one[1].lerp(two[1], w).normalized(), clampf(0.5 + 0.5 * up + dice.randfn() * 0.08, 0.3, 1.0))
+	for i in [0, last]:
+		if i < a or i > b or (i == last and b != last): continue
+		var way: Vector3 = rings.way[i] * (-1.0 if i == 0 else 1.0)
+		for k in int(profile.twigs * 1.6 * rings.half[i] * rings.high[i]):
+			var one: Vector3 = _skin(rings, i, dice.randf(), 1.0)[0]
+			var p: Vector3 = (rings.at[i] + Vector3.UP * rings.high[i] * 0.4).lerp(one, sqrt(dice.randf()))
+			if p.y < rings.at[i].y: continue
+			card.call(p, way, clampf(0.45 + 0.5 * (p.y - rings.at[i].y) / rings.high[i], 0.3, 1.0))
+	data[Mesh.ARRAY_VERTEX] = at
+	data[Mesh.ARRAY_NORMAL] = facing
+	data[Mesh.ARRAY_TEX_UV] = uv
+	data[Mesh.ARRAY_COLOR] = told
+	data[Mesh.ARRAY_INDEX] = each
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
+	return mesh

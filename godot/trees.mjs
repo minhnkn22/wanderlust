@@ -55,7 +55,12 @@ export function plant(data) {
   const cells = new Map()
   // Houses far up the hill are no walls to anybody, and no tree stands in one all the same.
   const houses = SIDES.flatMap(({ from }) => walls(JSON.parse(readFileSync(new URL('houses.json', from)))))
-  for (const [[x, , z], yaw, w, d] of [...route.walls, ...houses]) {
+  // A palm may rise out of a hedge. What is no higher than one is the hedge: malibu_trees/make.py left it out.
+  const { hedges } = JSON.parse(readFileSync(new URL('./regions/malibu_fronts/houses.json', import.meta.url)))
+  const clipped = new Set(walls({ houses: [], hedges }).map(String))
+  for (const wall of [...route.walls, ...houses]) {
+    if (clipped.has(String(wall))) continue
+    const [[x, , z], yaw, w, d] = wall
     const r = Math.hypot(w, d) + 1
     for (let i = Math.floor((x - r) / 32); i <= Math.floor((x + r) / 32); i++) cells.set(i, [...(cells.get(i) ?? []), [x, z, Math.cos(yaw), Math.sin(yaw), w, d]])
   }
@@ -104,6 +109,10 @@ export function plant(data) {
   for (const one of ['ground.json', 'ground.bin']) copyFileSync(new URL(one, FROM_HERE), join(to, one))
   const plants = new URL('./plants/', FROM_HERE)
   for (const one of readdirSync(plants)) if (!one.endsWith('.md')) copyFileSync(new URL(one, plants), join(to, 'plants', one))
+  // And what a hedge is drawn with: hedges.gd.
+  const clippings = new URL('./regions/malibu_hedges/plants/', import.meta.url)
+  mkdirSync(join(to, 'hedges'), { recursive: true })
+  for (const one of readdirSync(clippings)) if (!one.endsWith('.md')) copyFileSync(new URL(one, clippings), join(to, 'hedges', one))
   // Nobody gets further up the hill than 90 m. A shrub is no trunk: one pushes past it.
   let trunks = 0
   for (const [x, z, high, , kind] of stay) {

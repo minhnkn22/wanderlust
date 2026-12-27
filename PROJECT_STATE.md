@@ -1,10 +1,20 @@
 # Wanderlust · Project state
 
+## Paused at a checkpoint · 27 December 2026
+
+The owner asked to pause. The sweep every 90 minutes is switched off. Everything finished is on main here and in Atum World.
+
+Last batch: branch feat/hedges, the engine's half is Atum World #85. [Real hedges and front walls](docs/godot-hedges.md) stand before the beach houses instead of green boards. Merged there as 30c44845 and pinned. It has not had a second review, and its cost in a frame has not been measured.
+
+Waiting for the owner: do the trees look right when driving past, above all their colour? On the road to Bixby, does the surf look right, and does any bridge still feel bumpy? No further stretches of that road until then.
+
+The reversing camera moved to Atum World with it. The scripts of the owner's Mac are in [records/workshop](records/workshop/README.md), and [BACKUP.md](BACKUP.md) says where else things lie.
+
+Next when work goes on: a review and the cost of the hedges, the same for the hill side, roofs from the photograph of January 2025, and the names of streets on the arms of the masts. Then a whole drive and walk to judge the slice as the owner would.
+
 ## Malibu's kerbs · 27 December 2026
 
 Branch feat/kerbs, the engine's half is Atum World #84, merged and pinned. All native suites pass. The highway has [real kerbs, gutters and pavements](docs/godot-kerbs.md): red and yellow where they are, and lowered where one drives in, by the photograph of January 2025. The yards' entrances moved there. The browser's sandy slabs are gone.
-
-Next: hedges, which are plain green boxes, and roofs from that photograph; the names of streets on the arms of the masts.
 
 ## Lights, lamps and people who cross in Malibu · 27 December 2026
 

@@ -8,8 +8,8 @@ Press **S** in the driver's seat to back up. The rear view takes over the map an
 
 - [Route export](../godot/route.mjs) takes the tailgate centre, tilt, vertical field of view and wheelbase from [driverOptics.parking](../src/cabinSystems.js). The generated route grew by 74 bytes against fbb6987. The browser, existing car art, cockpit display mesh, streamed world and licences are unchanged. No new dependency or asset.
 - [Game](../godot/malibu/game.gd) follows the browser's directionGear selection. Motion beyond ±0.05 m/s takes precedence over the pedal. Inside that band the last selection holds without input. Native assist drives nose first even on a southbound trip. X is the native shortcut for stationary R/D selection. The motor still uses the original pedals. Gear is transient. Loading v1 derives it from speed and assist, defaulting to P at rest. No new save fields.
-- [Dashboard](../godot/malibu/dashboard.gd) nests a lazy [480 × 320 SubViewport](../godot/malibu/parking.gd) in the existing 768 × 470 display. It uses the mirror cameras' world and layer convention. The tailgate sees layer 1 and excludes the layer 2 cabin. The target remains allocated after first use. One RGBA8 colour plane alone is 614,400 bytes. Actual GPU residency, depth and intermediate buffers were not measured.
-- The [canvas shader](../godot/malibu/parking.gdshader) mirrors horizontally once. It adapts the [browser equations](../src/parkingCamera.js) to top-down canvas UVs. A dark edge preserves contrast on pale concrete. The red ticks mark 1 m, the cream ticks 2 and 3 m behind the lens. The path uses the road wheel angle and the 2.89 m wheelbase. These flat-ground guides do not detect obstacles, model slopes or change collision handling.
+- [Dashboard](../godot/malibu/dashboard.gd) nests a lazy [480 × 320 SubViewport](../godot/malibu/addons/anka_world/vehicles/rear_camera.gd) in the existing 768 × 470 display. It uses the mirror cameras' world and layer convention. The tailgate sees layer 1 and excludes the layer 2 cabin. The target remains allocated after first use. One RGBA8 colour plane alone is 614,400 bytes. Actual GPU residency, depth and intermediate buffers were not measured.
+- The [canvas shader](../godot/malibu/addons/anka_world/vehicles/rear_camera.gdshader) mirrors horizontally once. It adapts the [browser equations](../src/parkingCamera.js) to top-down canvas UVs. A dark edge preserves contrast on pale concrete. The red ticks mark 1 m, the cream ticks 2 and 3 m behind the lens. The path uses the road wheel angle and the 2.89 m wheelbase. These flat-ground guides do not detect obstacles, model slopes or change collision handling.
 - Reverse entry and camera cuts request an immediate image. Subsequent updates use the [browser](../src/interior.js) 55 ms interval, quantized to render ticks. Guides and image refresh together. Leaving the cockpit or selecting drive stops tailgate draws. Looking around within driver view keeps the feed running.
 
 ## Focused checks · 19 December 2026
@@ -44,7 +44,7 @@ project="$stage/MalibuOne"
 cp -cR "$ROOT/Native-fbb6987/MalibuOne" "$project"
 mkdir "$stage/views"
 sed -i '' "s|^config/custom_user_dir_name=.*|config/custom_user_dir_name=\"$(basename "$stage")\"|" "$project/project.godot"
-cp godot/malibu/{dashboard,game,hud,main,parking}.gd godot/malibu/parking.gdshader "$project/"
+cp godot/malibu/{dashboard,game,hud,main}.gd "$project/"
 node godot/route.mjs "$project/data"
 node lab/cabin.mjs
 node godot/tests/parking.mjs "$project/data/parking.json"

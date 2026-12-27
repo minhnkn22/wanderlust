@@ -106,13 +106,16 @@ and the starter runs with all of it on made-up and real maps.
 | Saves, keys, radio, car and air sound, screen | `interface/`, `audio/`, `streets/dash.gd` | Keeps its own. The shared saves have another file format, and players have trips |
 | Recordings | `assets/sounds/everyday` | Its own bank also has the coast and the café |
 
+Since then every batch had its engine half merged first: car parks and yards, the hill side's houses, shops and their names, surveyed trees, the worn surface of a road, signals and lamps, people who cross, kerbs, and on 27 December
+hedges, front walls and the reversing camera (#85). Looked through once more that day, file by file, before the pause.
+
 Still only here, each waiting for a second place that wants it:
 
 | What | Where | What stops it |
 | --- | --- | --- |
-| Jumping, climbing, feet on slopes | `motor.gd`, `traversal.gd`, `plant_feet.gd` | Written for the pier and the beach steps |
+| Jumping, climbing and feet on slopes, as this game does them | `motor.gd`, `traversal.gd`, `plant_feet.gd` | Nothing to move: `walking/walker.gd`, `vault.gd` and `plant.gd` do it for any place. Malibu keeps its own until its pier and steps are walked with them |
 | People getting in and out, sitting, serving | `people.mjs`, `boarding.mjs`, `people.gd`, `boarding.gd` | Do not port these. Atum World's draft #24 has driving, boarding, sitting down, getting up, carrying and drinking, solved while the game runs, for any seat. When it lands, Malibu can move to it. Only here: the walk round the car to the handle, the order of door, foot and hip taken from footage (`people/boarding.json`) and the camera meanwhile (`boarding.gd`) |
-| Rear camera and parking in a bay | `parking.gd` | Small. Asks this game's road what is solid |
+| Parking by itself in a bay, turning round in a narrow road, battery and charging | `motor.gd`, `road.gd`, `game.gd` | Bays are written into the one road. The reversing camera is `vehicles/rear_camera.gd` there since #85 |
 | Lists of tests and views | `build.mjs`, `check.mjs` | Malibu's own. The tools behind them are in Atum World's `tools/play`: packaging, tests side by side, checking and comparing views |
 
 ## First checkpoint

@@ -1,6 +1,6 @@
 # Malibu One rear camera in motion · 20 December 2026
 
-The [tailgate shader](../godot/malibu/parking.gdshader) lifts shadows on the reverse image. In rain at 22:00, the [pier lamp and pavement](../records/runs/engines/parking-motion/pier-rain-near.jpg) separate more clearly than in the [same frame with neutral gain](../records/runs/engines/parking-motion/pier-rain-neutral.jpg). The camera still has a first-use pause on some runs.
+The [tailgate shader](../godot/malibu/addons/anka_world/vehicles/rear_camera.gdshader) lifts shadows on the reverse image. In rain at 22:00, the [pier lamp and pavement](../records/runs/engines/parking-motion/pier-rain-near.jpg) separate more clearly than in the [same frame with neutral gain](../records/runs/engines/parking-motion/pier-rain-neutral.jpg). The camera still has a first-use pause on some runs.
 
 ## Scope and tradeoffs
 
@@ -51,7 +51,7 @@ stage=$(mktemp -d "$ROOT/ParkingMotion.XXXXXX")
 project="$stage/MalibuOne"
 cp -cR "$ROOT/Native-ab80f37/MalibuOne" "$project"
 sed -i '' "s|^config/custom_user_dir_name=.*|config/custom_user_dir_name=\"$(basename "$stage")\"|" "$project/project.godot"
-cp godot/malibu/{dashboard.gd,parking.gd,parking.gdshader} "$project/"
+cp godot/malibu/dashboard.gd "$project/"
 for case_id in pier-rain shop-day pier-day shop-rain; do
   mkdir "$stage/$case_id"
   "$GODOT" --path "$project" --audio-driver Dummy --verbose \

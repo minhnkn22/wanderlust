@@ -40,6 +40,7 @@ func _process(dt):
 | `cabin.gd` | The light that comes in through the glass, seats, steering wheel, screen |
 | `lights.gd` | Daytime lamps, low beam with its cut-off, brake lamps, indicators and their light on the road |
 | `mirrors.gd` | Live mirrors for whoever sits inside, one drawn each frame |
+| `rear_camera.gd` | The picture behind the car for its screen, mirrored, with lines at one, two and three metres that turn with the wheels |
 | `glass_rain.gd`, `windscreen.gd`, `wipers.gd` | Water that runs with the wind, and blades that clear it |
 | `chassis.gd`, `surroundings.gd`, `lens.gd` | Springs, what the paint mirrors, the sight through lamp lenses |
 | `wreck.gd`, `crumbs.gd` | What blows have done to a car, and the crumbs of its windows. See below |
@@ -93,5 +94,5 @@ read, the cabin included. A cabin adds 1 to 2 ms at the wheel.
 
 ## Not here
 
-Drivers in the other cars, a filled boot, tyre smoke, a rear camera. Of a wreck: parts that fall off, airbags, steam and leaks, fire, dents in the far copies of `distant.gd`, and whoever sits in it is not hurt. Parking in a bay and turning round are still in Wanderlust: see PLAYBOOK.md.
+Drivers in the other cars, a filled boot, tyre smoke. Of a wreck: parts that fall off, airbags, steam and leaks, fire, dents in the far copies of `distant.gd`, and whoever sits in it is not hurt. Parking in a bay and turning round are still in Wanderlust: see PLAYBOOK.md.
 The screen's picture is `../streets/dash.gd`, the sound `../audio/car_sound.gd`.

@@ -57,8 +57,7 @@
   "hip 4": {"body": "hip", "inset": 0.5},
   "lean": {"body": "lean"},
   "yard wall": {"body": "box"},
-  "yard boards": {"body": "box", "slot": "accent"},
-  "hedge": {"body": "box", "slot": "plant"}
+  "yard boards": {"body": "box", "slot": "accent"}
  },
  "yard": {"palette": "stone", "slot": "base", "high": 0.07, "most": 14, "beyond": 2.6},
  "lamps": ["door", "gate", "garage", "garage one", "low door"],
@@ -140,7 +139,6 @@
      "back": {"repeat": [["slider bars", 4.0]], "plain": "wall"}}}]}
  },
  "edges": {
-  "wall": {"kinds": ["yard wall", "yard wall", "yard boards"], "palettes": ["white", "warm", "sand", "stone", "redwood"], "thick": 0.2},
-  "hedge": {"kinds": ["hedge"], "palettes": ["white"], "thick": 0.5, "share": 0.8}
+  "wall": {"kinds": ["yard wall", "yard wall", "yard boards"], "palettes": ["white", "warm", "sand", "stone", "redwood"], "thick": 0.2}
  }
 }

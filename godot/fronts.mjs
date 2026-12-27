@@ -14,7 +14,7 @@ export const SIDES = [
 export const FROM = 15085, TO = 18003
 
 // The boxes of a file as the game collides with them: [[x, 0, z], yaw, half its width, half its depth].
-export function walls({ houses, edges = [] }) {
+export function walls({ houses, edges = [], hedges = [] }) {
   const out = []
   for (const { at, yaw, parts } of houses) {
     const c = Math.cos(yaw), s = Math.sin(yaw)
@@ -26,6 +26,14 @@ export function walls({ houses, edges = [] }) {
   for (const { from, to } of edges) {
     const dx = to[0] - from[0], dz = to[1] - from[1]
     out.push([[+((from[0] + to[0]) / 2).toFixed(2), 0, +((from[1] + to[1]) / 2).toFixed(2)], +Math.atan2(-dz, dx).toFixed(5), +(Math.hypot(dx, dz) / 2).toFixed(2), 0.15])
+  }
+  // A hedge gives way a little before it stops anybody. Nobody walks through one all the same.
+  for (const { line, wide } of hedges) {
+    for (let i = 0; i < line.length - 1; i += 6) {
+      const j = Math.min(i + 6, line.length - 1), [a, b] = [line[i], line[j]], dx = b[0] - a[0], dz = b[1] - a[1]
+      const deep = wide.slice(i, j + 1).reduce((sum, v) => sum + v, 0) / (j + 1 - i) / 2
+      out.push([[+((a[0] + b[0]) / 2).toFixed(2), 0, +((a[1] + b[1]) / 2).toFixed(2)], +Math.atan2(-dz, dx).toFixed(5), +(Math.hypot(dx, dz) / 2).toFixed(2), +Math.max(deep - 0.12, 0.15).toFixed(2)])
+    }
   }
   return out
 }
@@ -62,25 +70,6 @@ export function within(ring, x, z) {
 const SIDE = /^r\d+\.glb\.bin$/
 const HILL = /^-?\d+_-?\d+\.glb\.bin$/
 const TYPES = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }
-
-// The leaves of a hedge: crossed cards as the browser's shrubs are, which flora.gd turns into branches near by. Each is [middle x, z, foot, height, width, yaw].
-export function leaves(edges) {
-  const out = []
-  let dice = 7
-  const next = () => (dice = (dice * 48271) % 2147483647) / 2147483647
-  for (const { from, to, high, green } of edges) {
-    if (!green) continue
-    const dx = to[0] - from[0], dz = to[1] - from[1], long = Math.hypot(dx, dz)
-    const wide = Math.min(1.1 * high, 2.1), n = Math.max(1, Math.round(long / 0.6))
-    for (let i = 0; i < n; i++) {
-      const t = (i + 0.2 + 0.6 * next()) / n, side = (next() - 0.5) * 0.3, yaw = next() * Math.PI
-      const at = [from[0] + dx * t - (dz / long) * side, from[1] + dz * t + (dx / long) * side]
-      const tall = high * (0.88 + 0.2 * next())
-      for (const turn of [0, Math.PI / 2]) out.push([...at, -0.1, tall, wide * (0.85 + 0.3 * next()), yaw + turn])
-    }
-  }
-  return out
-}
 
 // How far each separate thing of a section reaches, how many corners it has and where its top is: [{ low, high, x, z, material, corners, top }].
 export function things(file) {
@@ -137,11 +126,10 @@ export function hills(files, specs) {
 export const soil = (high) => (Number.isFinite(high) ? high : 0)
 
 // A section with only the corners that `stay` says yes to. Everything else in it, unused bytes included, is left behind.
-// `plants` go into its first sheet of shrubs, shaped after one that grows there.
-export function sift(file, stay, plants = [], shrubs = () => false) {
+export function sift(file, stay) {
   const { model, read } = open(file)
   const chunks = [], accessors = [], views = []
-  let size = 0, gone = 0, planted = !plants.length
+  let size = 0, gone = 0
   const add = (row, values) => {
     const data = Buffer.from(values.buffer, values.byteOffset, values.byteLength)
     const pad = Buffer.alloc((4 - (data.length % 4)) % 4)
@@ -158,9 +146,7 @@ export function sift(file, stay, plants = [], shrubs = () => false) {
       const at = read(primitive.attributes.POSITION)
       const index = primitive.indices === undefined ? null : read(primitive.indices)
       const keep = new Uint8Array(at.length / 3).fill(1)
-      const pieces = parts(at, index)
-      const grow = !planted && index && shrubs(model.materials[primitive.material].name) && pieces.find((points) => points.length === 4)
-      for (const points of pieces) {
+      for (const points of parts(at, index)) {
         const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity]
         for (const i of points)
           for (let k = 0; k < 3; k++) {
@@ -175,15 +161,11 @@ export function sift(file, stay, plants = [], shrubs = () => false) {
       let n = 0
       for (let i = 0; i < keep.length; i++) if (keep[i]) place[i] = n++
       // Corners that no face uses are nothing by themselves.
-      if ((!n || (index && !index.some((i) => keep[i]))) && !grow) return false
-      const bed = grow ? cards(at, grow, plants) : null
+      if (!n || (index && !index.some((i) => keep[i]))) return false
       for (const [name, i] of Object.entries(primitive.attributes)) {
         const row = model.accessors[i], values = read(i), wide = TYPES[row.type]
-        const left = new values.constructor((n + (grow ? 4 * plants.length : 0)) * wide)
+        const left = new values.constructor(n * wide)
         for (let k = 0; k < keep.length; k++) if (keep[k]) for (let c = 0; c < wide; c++) left[place[k] * wide + c] = values[k * wide + c]
-        if (grow) plants.forEach((_, j) => grow.forEach((from, c) => {
-          for (let k = 0; k < wide; k++) left[(n + 4 * j + c) * wide + k] = name === 'POSITION' ? bed[12 * j + 3 * c + k] : values[from * wide + k]
-        }))
         const limits = name === 'POSITION' ? {
           min: [0, 1, 2].map((c) => left.reduce((a, v, k) => (k % 3 === c ? Math.min(a, v) : a), Infinity)),
           max: [0, 1, 2].map((c) => left.reduce((a, v, k) => (k % 3 === c ? Math.max(a, v) : a), -Infinity)),
@@ -193,12 +175,6 @@ export function sift(file, stay, plants = [], shrubs = () => false) {
       if (index) {
         const left = []
         for (let k = 0; k < index.length; k += 3) if (keep[index[k]]) left.push(place[index[k]], place[index[k + 1]], place[index[k + 2]])
-        if (grow) {
-          const faces = []
-          for (let k = 0; k < index.length; k += 3) if (grow.includes(index[k])) faces.push(...[0, 1, 2].map((c) => grow.indexOf(index[k + c])))
-          plants.forEach((_, j) => left.push(...faces.map((c) => n + 4 * j + c)))
-          planted = true
-        }
         const { min, max, ...row } = model.accessors[primitive.indices]
         primitive.indices = add({ ...row, componentType: 5125 }, Uint32Array.from(left))
       }
@@ -211,8 +187,7 @@ export function sift(file, stay, plants = [], shrubs = () => false) {
   const moved = new Map(left.map(([, i], k) => [i, k]))
   for (const node of model.nodes) if (node.mesh !== undefined) node.mesh = moved.get(node.mesh)
   Object.assign(model, { meshes: left.map(([mesh]) => mesh), accessors, bufferViews: views, buffers: [{ byteLength: size }] })
-  assert(planted, 'No shrub to shape a hedge after in ' + file)
-  if (gone || plants.length) {
+  if (gone) {
     let text = Buffer.from(JSON.stringify(model))
     text = Buffer.concat([text, Buffer.alloc((4 - (text.length % 4)) % 4, 32)])
     const head = Buffer.alloc(20), second = Buffer.alloc(8)
@@ -226,21 +201,6 @@ export function sift(file, stay, plants = [], shrubs = () => false) {
     writeFileSync(file, Buffer.concat([head, text, second, ...chunks]))
   }
   return gone
-}
-
-// The corners of every plant, in the order of the four corners `from` of a card in `at`.
-function cards(at, from, plants) {
-  const p = from.map((i) => [at[3 * i], at[3 * i + 1], at[3 * i + 2]])
-  const [x, z] = [0, 2].map((k) => p.reduce((sum, q) => sum + q[k], 0) / 4)
-  const low = Math.min(...p.map((q) => q[1])), tall = Math.max(...p.map((q) => q[1])) - low
-  const far = p.reduce((a, q) => (Math.hypot(q[0] - x, q[2] - z) > Math.hypot(a[0] - x, a[2] - z) ? q : a))
-  const half = Math.hypot(far[0] - x, far[2] - z), way = [(far[0] - x) / half, (far[2] - z) / half]
-  const out = new Float32Array(12 * plants.length)
-  plants.forEach(([px, pz, foot, high, wide, yaw], j) => p.forEach((q, c) => {
-    const u = (((q[0] - x) * way[0] + (q[2] - z) * way[1]) / half) * (wide / 2)
-    out.set([px + Math.cos(yaw) * u, foot + ((q[1] - low) / tall) * high, pz - Math.sin(yaw) * u], 12 * j + 3 * c)
-  }))
-  return out
 }
 
 export function replace(data) {
@@ -276,13 +236,11 @@ export function replace(data) {
     return specs[material].map === 'map39.png' || (long > 3 && long < 7 && high[1] > 1 && high[1] < 1.4) || (long < 1 && Math.abs(high[1] - 2.5) < 0.08)
   }
   const yard = paved()
-  const count = { blocks: 0, garden: 0, wild: 0, leaves: 0 }
-  const hedges = leaves(beach.edges)
+  const count = { blocks: 0, garden: 0, wild: 0 }
   // What the browser planted between its houses on the hill side goes on growing, but for what would grow in one.
   // What stood in a pot on a balcony or on a terrace of theirs would hang in the air.
   const ground = hills(readdirSync(data).filter((name) => HILL.test(name)).map((name) => join(data, name)), specs)
   const garden = ({ x, z, low, material }) => canopy(material) && place(x, z).u > 8 && !inside(x, z, 0.4) && !yard(x, z, 0.5) && low[1] < soil(ground(x, z)) + 1
-  count.leaves = hedges.length
   // Palms and poles: what hangs high in the air goes or stays with what carries it, wherever it reaches itself.
   const roadside = readdirSync(data).filter((name) => SIDE.test(name))
   const long = ({ low, high }) => Math.hypot(high[0] - low[0], high[2] - low[2])
@@ -304,13 +262,7 @@ export function replace(data) {
   for (const name of readdirSync(data)) {
     const block = /^sector\d+\.glb\.bin$/.test(name)
     // Whatever the browser built or planted there goes with its houses. Beside the road only what would stand in a real one does.
-    if (block) {
-      // Six hundred metres each, by station.
-      const n = Number(/\d+/.exec(name)[0])
-      const mine = hedges.filter(([x, z]) => Math.floor(place(x, z).s / 600) === n)
-      count.blocks += sift(join(data, name), (part) => !there(part.x, part.z) || garden(part), mine, canopy)
-      count.leaves -= mine.length
-    }
+    if (block) count.blocks += sift(join(data, name), (part) => !there(part.x, part.z) || garden(part))
     else if (SIDE.test(name)) count.garden += sift(join(data, name), stays)
     // The hills and what grows on them.
     else if (HILL.test(name)) count.wild += sift(join(data, name), ({ x, z, material }) => !canopy(material) || !there(x, z) || !(inside(x, z, 0.4) || yard(x, z, 0.5)))
@@ -322,8 +274,6 @@ export function replace(data) {
   count.poles = poles.length
   route.walls = route.walls.filter(([[x, , z]]) => !there(x, z)).concat(made, poles)
   route.fronts = true
-  assert.equal(count.leaves, 0, 'Hedges beyond the sections')
-  count.leaves = hedges.length
   writeFileSync(file, JSON.stringify(route))
   assert(count.blocks > 5000, 'The baked houses changed')
   count.felled = posts.filter(({ felled }) => felled).length

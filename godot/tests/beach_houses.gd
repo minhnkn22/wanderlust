@@ -30,6 +30,7 @@ func run():
 	said = JSON.parse_string(FileAccess.get_file_as_string("res://data/fronts/houses.json"))
 	_places()
 	_ways()
+	_clipped()
 	_older()
 	await _seen()
 	if not failed: print("BEACH HOUSES OK, %d of them" % said.houses.size())
@@ -126,6 +127,34 @@ func _ways():
 		check(open, "nobody gets to the sand by " + way[0])
 
 
+# Whoever walks into a hedge is stopped by it, and none grows across a way in, in the car park or on our ground.
+func _clipped():
+	check(said.hedges.size() > 40, "only %d hedges" % said.hedges.size())
+	var long := 0.0
+	var kerb: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/kerb.json"))
+	var drives: Array = kerb.sides.left.drops if kerb.sides.has("left") else []
+	check(not drives.is_empty(), "no drives on the side of the sea")
+	for one in said.hedges:
+		check(one.line.size() == one.wide.size() and one.line.size() == one.high.size(), "a hedge with numbers missing")
+		var shut := 0
+		var over := {}
+		for i in one.line.size():
+			var p := Vector3(one.line[i][0], 0, one.line[i][1])
+			if i: long += p.distance_to(Vector3(one.line[i - 1][0], 0, one.line[i - 1][1]))
+			check(one.high[i] > 0.3 and one.high[i] < 9.0 and one.wide[i] > 0.2 and one.wide[i] < 6.0, "a hedge %.1f m high and %.1f broad" % [one.high[i], one.wide[i]])
+			shut += int(_walled(p))
+			var s: float = road.project(p)
+			check(not (road.lot and (road.lot.walks(p.x, p.z) or road.lot.drives(p.x, p.z))) and not road.home.close_camera(p) and not road.on_deck(p), "a hedge on something of ours, at %.0f" % s)
+			# The ways in that have bumps are crossings.
+			for d in drives:
+				if d.size() == 2 and s > d[0] and s < d[1]: over[d] = [minf(s, over.get(d, [s])[0]), maxf(s, over.get(d, [s, s])[1])]
+		# One hangs over the slope of a kerb. A car comes by beside it.
+		for d in over: check(maxf(over[d][0] - d[0], d[1] - over[d][1]) > 3.0, "a hedge before a way in, at %.0f" % d[0])
+		check(shut >= one.line.size() - 2, "a hedge is air in %d of %d places" % [one.line.size() - shut, one.line.size()])
+	check(long > 300.0, "only %.0f m of hedges" % long)
+	print("%d hedges, %.0f m" % [said.hedges.size(), long])
+
+
 # Somebody saved in what is a house now: in the middle of its first part, in a corner of that and at one side.
 func _older():
 	g.preset(4)
@@ -158,6 +187,23 @@ func _older():
 			if corner[0] != 0.5: continue
 			g.recovery.stand(g)
 			check(g.recovery.boards(g), "R does not bring them to the car at %.0f" % s)
+	# The same in the middle of every hedge.
+	for one in said.hedges:
+		var m: Array = one.line[one.line.size() / 2]
+		var p := Vector3(m[0], 0, m[1])
+		var s: float = road.project(p)
+		if s < road.data.start + 40.0 or s > road.data.end - 40.0: continue
+		state.car = road.pose(s, g.route.mainLane, 1)
+		state.station = s
+		state.feet = p
+		state.foot_s = s
+		file = FileAccess.open(g.save_base + ".manual", FileAccess.WRITE)
+		file.store_var(state)
+		file.close()
+		check(g.load_trip(), "not read by the hedge at %.0f" % s)
+		check(not g.driving and g.clear_foot(g.feet) and not road.blocked(g.feet, 0.244, g.foot_s), "inside a hedge at %.0f" % s)
+		check(absf(g.feet.y - road.floor_y(g.feet, g.foot_s)) < 0.01, "not on the ground by the hedge at %.0f" % s)
+		far = maxf(far, g.feet.distance_to(p))
 	DirAccess.remove_absolute(g.save_base + ".manual")
 	print("the furthest was set down %.0f m away" % far)
 

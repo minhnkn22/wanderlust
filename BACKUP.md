@@ -30,3 +30,9 @@ During public development use reviewed topic branches and pull requests. Everyth
 Once the repository is private again, after committing the reviewed milestone, run `npm run backup:github` in a checkout with Git and GitHub CLI access. It verifies the repository identity and private visibility, checks for a clean working tree, and pushes only a fast-forward update to main. It then reads the remote commit back. Use `npm run backup:github -- --check` for read-only verification. If the remote has moved, review and integrate those changes first. The command never stages unreviewed files. No background process is required.
 
 For an independent local backup run `git bundle create ../Wanderlust.bundle --all` and `git bundle verify ../Wanderlust.bundle`. A bundle contains Git history. Keep a separate copy of the recovered archive files with the checksums. To restore from the bundle, clone it into a new directory, then set origin to the private HTTPS repository before syncing.
+
+### What else lies on GitHub
+
+- `refs/archive/t3/*` holds 43 worker branches of 18 to 22 December 2026, one commit each. Their work was assembled into main in other commits, and until 27 December they lay on one disk only. They are not in the list of branches. `git fetch origin 'refs/archive/*:refs/archive/*'` brings them.
+- [records/workshop](records/workshop/README.md) holds the scripts with which the native game is built, tested, photographed and streamed on the owner's Mac.
+- Downloaded surveys and photographs stay out of Git. The road's own store is in the owner's Google Drive, and the recipes in `godot/regions` and `places/bixby` fetch the rest again.

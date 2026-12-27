@@ -7,7 +7,7 @@ var ink: Color
 var muted: Color
 var accent := Color("2d82f2")
 
-const Parking = preload("parking.gd")
+const Parking := preload("res://addons/anka_world/vehicles/rear_camera.gd")
 var parking: Parking
 
 func update_panel(g, in_cabin: bool, dt: float, cut: bool):
@@ -17,8 +17,9 @@ func update_panel(g, in_cabin: bool, dt: float, cut: bool):
 		if not parking:
 			parking = Parking.new()
 			add_child(parking)
-			parking.setup(g.get_world_3d(), g.route.vehicle.parking)
-		sampled = parking.refresh(g.car.global_transform, g.wheel_angle, g.hour, dt, cut)
+			parking.setup(g.get_world_3d(), g.route.vehicle.parking, Rect2(275, 70, 489, 326), 1 | (1 << 9))
+		# As dark as main.gd takes it to be for the lamps of the others.
+		sampled = parking.refresh(g.car.global_transform, g.wheel_angle, 1.0 - smoothstep(0.0, 0.22, sin((g.hour - 6.0) * PI / 12.0)), dt, cut)
 	elif parking:
 		parking.hide()
 	if not in_cabin: return
