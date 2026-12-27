@@ -36,3 +36,7 @@ trees, wires, signals, parked cars, traffic. The I-10 freeway crosses Stewart St
 
 `game/story/places/sm_streets.gd` draws the ground with the engine's `streets/sheet.gd`. It is an entry in `extras` of the scene `sm` in `game/data/journey.json`, so the story's own script needs no line for it. `tests/streets_views.gd` takes pictures every 250 m from the
 driver's seat and from above.
+
+**Seen beside the photograph.** [Seven places on the way](../../../docs/streets.webp): the driver's seat in Chrome, the photograph from the air (NAIP 2022, NOAA of 28 January 2025; both public domain), and the made street from above.
+
+**What it costs.** `tests/streets_drive.gd` drives the way in Chrome at 40 miles an hour, 1280 by 720 on an M2 Mac mini without threads: see [STATE.md](../../../STATE.md). It must be exported with `renderer.js` of the engine, as `tools/story_web.py` does, or all that is white burns out.

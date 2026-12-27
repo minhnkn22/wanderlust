@@ -12,6 +12,7 @@ var houses: Fronts
 var _rig: Node
 var _lit := Vector3.INF
 var _hour := 9.0
+var _rehearsed := false
 
 
 ## What fronts.gd asks for the pictures of roofs: those that the guest room's block brings anyway.
@@ -65,7 +66,10 @@ func lit_by(rig: Node) -> void:
 ## Everything near, before anybody sees it.
 func arrive() -> void:
 	var camera := get_viewport().get_camera_3d()
-	if houses and camera: houses.fill(to_local(camera.global_position))
+	if houses == null or camera == null: return
+	houses.fill(to_local(camera.global_position))
+	if not _rehearsed: houses.rehearse(to_local(camera.global_position))
+	_rehearsed = true
 
 
 func _process(_dt: float) -> void:
