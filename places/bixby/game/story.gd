@@ -17,6 +17,7 @@ const RUN := 3.2
 # As long as each shot of the older game's opening.
 const SHOT := 3.8
 const TOWN_PATH := "res://data/story/town"
+const ANCHORS := ["door", "counter", "seat", "desk", "bay"]
 const CAR := "res://assets/cars/model_y"
 
 var saves := "user://story-preview-v1"
@@ -52,19 +53,16 @@ func _ready() -> void:
 
 	add_child(rig)
 	rig.setup({"atmosphere": {"aerosol_depth": 0.06}})
-	rig.sun.shadow_enabled = false
+	# Two steps over 90 m are enough for a street and halve what the shade costs.
+	rig.sun.directional_shadow_max_distance = 90.0
+	rig.sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	rig.sun.shadow_bias = 0.03
+	rig.sun.shadow_normal_bias = 1.2
 	var world := WorldEnvironment.new()
 	world.environment = rig.environment
 	add_child(world)
 
-	add_child(town)
-	if not town.open(TOWN_PATH):
-		push_error("Story model street failed to open: " + TOWN_PATH)
-	_fill_town_threadless()
-
 	_mount_scene(journey.active_scene)
-
-	walker.setup(town.footing)
 	var spawn := _origin_spawn()
 	walker.place(spawn)
 
@@ -95,8 +93,30 @@ func _ready() -> void:
 	print("STORY READY at %s" % [walker.body])
 
 
+## The streets of a scene, named by `town` in the journey. Whoever is in the car stays in it.
+func _open_town(at: String) -> void:
+	if town.folder == at and not town.plan.is_empty():
+		return
+	var next := Town.new()
+	add_child(next)
+	if not next.open(at):
+		push_error("The story's streets failed to open: " + at)
+		next.free()
+		return
+	var last := town
+	town = next
+	_fill_town_threadless()
+	walker.setup(town.footing)
+	if ride:
+		ride.carry_over(town, Vector3.ZERO)
+	if last.is_inside_tree():
+		last.queue_free()
+	else:
+		last.free()
+
+
 func _fill_town_threadless() -> void:
-	# Threadless web exports can stall in WorkerThreadPool polling; load the 8 small model street sections synchronously.
+	# Threadless web exports can stall in WorkerThreadPool polling; load the few small sections synchronously.
 	if not OS.has_feature("web") and DisplayServer.get_name() != "headless":
 		town.fill(Vector3.ZERO)
 		return
@@ -105,7 +125,7 @@ func _fill_town_threadless() -> void:
 		var id: String = row.id
 		if town.shown.has(id):
 			continue
-		var node := Town._read(TOWN_PATH.path_join(id + ".glb.bin"), packed)
+		var node := Town._read(town.folder.path_join(id + ".glb.bin"), packed)
 		if node == null:
 			push_error("Unreadable section " + id)
 			continue
@@ -121,6 +141,7 @@ func _fill_town_threadless() -> void:
 func _mount_scene(scene_id: String) -> void:
 	if _mounted_scene == scene_id:
 		return
+	var began := Time.get_ticks_msec()
 	for s in shells.values():
 		s.detach_from(town.footing)
 		s.unmount()
@@ -131,14 +152,24 @@ func _mount_scene(scene_id: String) -> void:
 	extra_shells.clear()
 	_cued.clear()
 
+	var spec: Dictionary = journey.scene_spec(scene_id)
+	_open_town(str(spec.get("town", TOWN_PATH)))
+	var streets := Time.get_ticks_msec()
+	# Plain blocks look worse with the sun's shade than without it. A real place asks for it.
+	rig.sun.shadow_enabled = bool(spec.get("shadows", false))
+
 	for v in journey.scene_venues(scene_id):
 		var sh := Shell.new()
 		var at := _vec3(v.get("at", [0, 0, 0]))
 		if sh.mount(self, str(v.id), str(v.get("shell", "")), at):
 			sh.attach_to(town.footing)
 			shells[str(v.id)] = sh
+			# The place itself says where its door, counter and bay are. The journey's pin reads them here.
+			for named in ANCHORS:
+				var there: Vector3 = sh.anchors.get(named, Vector3.INF)
+				if there.is_finite():
+					v[named] = [there.x, there.y, there.z]
 
-	var spec: Dictionary = journey.scene_spec(scene_id)
 	for ex in spec.get("extras", []):
 		var sh := Shell.new()
 		var at := _vec3(ex.get("at", [0, 0, 0]))
@@ -147,6 +178,7 @@ func _mount_scene(scene_id: String) -> void:
 			extra_shells[str(ex.id)] = sh
 
 	_mounted_scene = scene_id
+	if OS.is_debug_build(): print("SCENE %s: streets %d ms, places %d ms" % [scene_id, streets - began, Time.get_ticks_msec() - streets])
 
 
 func _origin_spawn() -> Vector3:
@@ -266,6 +298,8 @@ func hud_dict() -> Dictionary:
 
 
 func act(id: String) -> void:
+	if hud.curtain.busy:
+		return
 	if journey.card_open():
 		_shot = 0.0
 		if id == "skip":
@@ -325,7 +359,11 @@ func act(id: String) -> void:
 			if not res.get("ok", false):
 				return
 			if res.get("scene_changed", false):
-				_enter_scene(str(res.scene))
+				hud.curtain.across(func() -> void:
+					_enter_scene(str(res.scene))
+					hud.say(str(res.get("message", "")), 5.5)
+					_save_now())
+				return
 			elif res.get("at") is Vector3 and res.at.is_finite():
 				_move_to_point(res.at + Vector3(3.2, 0.0, 6.0), 0.0)
 			hud.say(str(res.get("message", "")), 5.5)
@@ -343,6 +381,7 @@ func act(id: String) -> void:
 
 func _enter_scene(scene_id: String) -> void:
 	_mount_scene(scene_id)
+	hud.show_streets()
 	var spec: Dictionary = journey.scene_spec(scene_id)
 	var entry := _vec3(spec.get("entry_car", [3.2, 0.0, 64.9]))
 	var entry_yaw := float(spec.get("entry_yaw", 0.0))
@@ -484,6 +523,7 @@ func _publish_web_state() -> void:
 	var d_open: bool = shells.has(origin_id) and shells[origin_id].door_open()
 	var payload := {
 		"ready": true,
+		"changing": hud.curtain.busy,
 		"x": walker.body.x,
 		"z": walker.body.z,
 		"seated": state() == "car",
@@ -533,6 +573,7 @@ func _restore(from: Dictionary) -> void:
 		journey.restore(from.journey)
 		clock.hour = journey.hour
 	_mount_scene(journey.active_scene)
+	hud.show_streets()
 	var saved_doors = from.get("doors", {})
 	if saved_doors is Dictionary:
 		for vid in saved_doors:

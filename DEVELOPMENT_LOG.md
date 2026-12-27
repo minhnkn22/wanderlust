@@ -1,4 +1,11 @@
 # Wanderlust development log
+## Breakfast at the real Bubuey's · 27 December 2026
+
+Branch feat/story. The café that Fable built from the laser survey, the county's outlines and the café's own photographs stands in the story on its real block. [A scene now has streets of its own](docs/story-slice.md#a-scene-has-streets-of-its-own): the car
+comes along, the map and the ground change, and a place says itself where its door and counter are. The model café is gone. Played through in Chrome, room to hotel.
+
+It still reads as a clean model. A second pass on light, wear, plants and people is in work, and so is the room on Dewey Street. The road between the two is not built: `N` goes there.
+
 ## A highway that flows, and no limit but the car's · 27 December 2026
 
 Branch feat/less-memory. The owner met too many red lights and asked whether the speed is throttled. Both were so. [The lights are out](docs/godot-signals.md): real ones, but not wanted. The car by itself drove 45 mph and by

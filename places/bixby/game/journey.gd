@@ -225,6 +225,10 @@ func active_pin() -> Dictionary:
 		out.kind = str(v.get("kind", ""))
 		out.scene = str(v.get("scene", out.scene))
 		out.at = _vec3(v.get("door", v.get("at", [])))
+	# Metres of another town say nothing here.
+	out.elsewhere = out.scene != active_scene
+	if out.elsewhere:
+		out.at = Vector3.INF
 	return out
 
 
@@ -234,7 +238,7 @@ func can_advance_cut() -> bool:
 	var cp := next_unearned()
 	if cp.is_empty():
 		return false
-	return bool(cp.get("cut", false)) or bool(cp.get("allow_cut", false))
+	return bool(cp.get("cut", false)) or bool(cp.get("allow_cut", false)) or str(cp.get("scene", active_scene)) != active_scene
 
 
 ## Advances one unbuilt stop per action. Never credits simulated mileage, road pay, or production stamps.
@@ -245,11 +249,16 @@ func advance_cut() -> Dictionary:
 	var cp_id := str(cp.id)
 	var prev_scene := active_scene
 	var next_scene := str(cp.get("scene", active_scene))
-	preview_stamps[cp_id] = true
+	# A place that is really there has still to be visited: the cut only leaves out the road to it.
+	var visit := next_scene != prev_scene and not bool(cp.get("cut", false))
+	if not visit:
+		preview_stamps[cp_id] = true
 	if next_scene != "":
 		active_scene = next_scene
 	var msg := ""
-	if not bool(cp.get("cut", false)) and str(cp.get("rule", "")) == "near":
+	if visit:
+		msg = "The road here is not built yet · %s" % str(cp.get("name", cp_id))
+	elif not bool(cp.get("cut", false)) and str(cp.get("rule", "")) == "near":
 		msg = _arrival_text(cp)
 	else:
 		msg = "Model cut (unbuilt leg) · %s (%d / %d preview)" % [str(cp.get("name", cp_id)), earned_preview_count(), checkpoints.size()]

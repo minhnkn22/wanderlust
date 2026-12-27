@@ -33,6 +33,24 @@ func _press(scene, id: String) -> void:
 	scene.hud._unhandled_key_input(e)
 
 
+# Straight on towards it. The metres that are left when nothing moves any more.
+func _walk(scene, to: Vector3) -> float:
+	var left := INF
+	for i in 1200:
+		var way := Vector2(to.x - scene.walker.body.x, to.z - scene.walker.body.z)
+		left = way.length()
+		if left < 0.3: break
+		scene.walker.step(DT, Vector2(0, 1), atan2(-way.x, -way.y), 1.4)
+	return left
+
+
+# Until the light is back after another scene has come.
+func _curtain(scene) -> void:
+	await process_frame
+	while scene.hud.curtain.busy: await process_frame
+	await process_frame
+
+
 func _open_story(save_prefix: String) -> Node3D:
 	var scene: Node3D = load("res://story.tscn").instantiate()
 	scene.saves = save_prefix
@@ -149,23 +167,39 @@ func run() -> void:
 	_press(scene, "enter")
 	check(scene.state() == "car", "Entered car on F")
 
-	var bubueys_bay: Vector3 = scene.venue_anchor("sm/bubueys", "bay")
 	var start_z: float = scene.ride.car.position.z
 	for i in 700:
 		var before: Vector3 = scene.ride.car.position
 		scene.ride.step(DT, Vector2(0.0, 0.85), false, 0.0, before)
 		scene.journey.add_driven_metres(Vector2(scene.ride.car.position.x - before.x, scene.ride.car.position.z - before.z).length())
-		if scene.ride.car.position.z <= bubueys_bay.z + 4.0:
+		if scene.ride.car.position.z <= start_z - 119.0:
 			break
 	for i in 180:
 		scene.ride.step(DT, Vector2.ZERO, true, 0.0, scene.ride.car.position)
-	check(scene.ride.car.position.z < start_z - 80.0 and scene.journey.driven_metres > 80.0, "Manual drive reached Bubuey's end of street (driven=%.1f m, z=%.1f)" % [scene.journey.driven_metres, scene.ride.car.position.z])
+	check(scene.ride.car.position.z < start_z - 80.0 and scene.journey.driven_metres > 80.0, "Manual drive along the first street (driven=%.1f m, z=%.1f)" % [scene.journey.driven_metres, scene.ride.car.position.z])
 
-	# 4. Exit car, walk to Bubuey's counter, pay default breakfast once, confirm no duplicate charge.
+	# 4. On to Berkeley Street in the car: other streets, the same car, and nothing earned for it.
+	var first_town = scene.town
+	var driven: float = scene.journey.driven_metres
+	check(scene.journey.active_pin().elsewhere, "Bubuey's lies on other streets")
+	_press(scene, "advance")
+	await _curtain(scene)
+	check(scene.journey.active_scene == "berkeley" and scene.town != first_town and not is_instance_valid(first_town), "Other streets are open and the first are gone")
+	check(scene.state() == "car" and scene.ride.town == scene.town, "The car came along")
+	check(scene.journey.driven_metres == driven and not scene.journey.preview_stamps.get("berkeley", false), "The way there earned nothing")
+	var bay: Vector3 = scene.venue_anchor("sm/bubueys", "bay")
+	check(scene.ride.car.position.distance_to(bay) < 2.0, "Parked in the bay (%s, %s)" % [scene.ride.car.position, bay])
+	check(scene.journey.active_pin().at.is_equal_approx(scene.venue_anchor("sm/bubueys", "door")), "The pin is on the door of the place itself")
+	# Get out, walk in from the street on one's own feet, pay breakfast once, and never twice.
 	_press(scene, "leave")
 	check(scene.state() == "foot", "Exited car at Bubuey's")
-	var counter_pos: Vector3 = scene.venue_anchor("sm/bubueys", "counter")
-	scene.walker.place(Vector3(counter_pos.x, scene.town.footing.floor_height_at(counter_pos), counter_pos.z))
+	# Round the tail of the car and through the gap in the fence.
+	for by in [Vector3(-13.5, 0, 4.5), Vector3(-13.5, 0, 9.8)]:
+		_walk(scene, scene.shells["sm/bubueys"].root.at(by))
+	for named in ["yard", "door", "order"]:
+		var to: Vector3 = scene.venue_anchor("sm/bubueys", named)
+		var left := _walk(scene, to)
+		check(left < 1.2, "On foot to the %s, %.2f m short at %s" % [named, left, scene.walker.body])
 	var cash_before: int = scene.journey.cash_cents
 	_press(scene, "use")
 	check(scene.journey.preview_stamps.get("berkeley", false), "Breakfast order earned berkeley preview flag")
@@ -187,6 +221,7 @@ func run() -> void:
 		var next_pin: Dictionary = scene.journey.active_pin()
 		check(next_pin.id == cp_id and next_pin.cut, "Next cut is %s, got %s" % [cp_id, next_pin.get("id", "")])
 		_press(scene, "advance")
+		await _curtain(scene)
 		check(scene.journey.preview_stamps.get(cp_id, false), "Cut earned preview flag for " + cp_id)
 	check(absf(scene.journey.driven_metres - driven_before_cuts) < 0.001, "Cuts credited zero simulated mileage")
 	check(scene.journey.cash_cents == cash_before_cuts, "Cuts credited zero road pay")

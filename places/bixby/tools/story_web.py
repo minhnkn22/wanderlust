@@ -27,7 +27,7 @@ name="Web"
 platform="Web"
 runnable=true
 export_filter="all_resources"
-include_filter="data/story/*,data/story/town/*,data/journey.json,data/venues/*.json,assets/cars/model_y/*,assets/cars/model_y/scans/*"
+include_filter="data/story/*,data/story/town/*,data/journey.json,data/venues/*.json,assets/story/*,assets/people/lookout/*,assets/cars/model_y/*,assets/cars/model_y/scans/*"
 exclude_filter=""
 export_path=""
 [preset.0.options]
@@ -84,6 +84,10 @@ def stage_game(src: Path, dst: Path, include_car: bool) -> None:
         s = src / "data" / f
         if s.exists():
             shutil.copy2(s, dst / "data" / f)
+
+    # What the real places bring with them, and those who stand about in them.
+    for sub in ("assets/story", "assets/people/lookout"):
+        shutil.copytree(src / sub, dst / sub)
 
     # Copy player car if requested (for driving steps).
     if include_car and (src / "assets/cars/model_y").exists():

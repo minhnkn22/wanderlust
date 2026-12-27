@@ -38,6 +38,8 @@ const arg = (flag, fallback) => {
 const pageDir = arg('--page', '')
 const port = Number(arg('--port', '8031'))
 const mode = arg('--mode', 'room')
+// A folder for pictures on the way, or none.
+const shotDir = arg('--shots', '')
 const atum = process.env.ATUM ?? join(process.env.HOME, 'anka-world')
 if (!pageDir) {
   console.error('--page FOLDER is required')
@@ -206,6 +208,19 @@ if (mode === 'room') {
   s = await getState()
   assert(s.drivenMetres > 60, `Drove by hand along model street (${s.drivenMetres?.toFixed(1)} m, z=${s.z?.toFixed(1)}, speed=${s.speed?.toFixed(2)})`)
 
+  // 3b. The road to Berkeley Street is not built yet: N opens its streets with the car in them, and earns nothing.
+  const flags = s.previewCount
+  const opening = Date.now()
+  await page.keyboard.press('KeyN')
+  for (let step = 0; step < 80; step++) {
+    await sleep(250)
+    s = await getState()
+    if (s.activeScene === 'berkeley' && !s.changing) break
+  }
+  s = await getState()
+  assert(s.activeScene === 'berkeley' && s.seated && s.previewCount === flags, `Berkeley Street opened in ${Date.now() - opening} ms with the car in it (${s.activeScene}, seated=${s.seated}, flags=${s.previewCount})`)
+  if (shotDir) await page.screenshot({ path: `${shotDir}/berkeley-car.png` })
+
   // 4. Exit car, walk east into Bubuey's counter, order and pay once, verify no duplicate charge
   await page.keyboard.press('KeyF')
   await sleep(300)
@@ -215,6 +230,7 @@ if (mode === 'room') {
   // Use test helper hook only for walking orientation or steer with keys: face east (+X) and walk to counter
   await page.evaluate(() => window.storyDebug?.walkToAnchor('sm/bubueys', 'counter'))
   await sleep(300)
+  if (shotDir) await page.screenshot({ path: `${shotDir}/berkeley-counter.png` })
   const cashBefore = (await getState()).cashCents
   await page.keyboard.press('KeyE')
   await sleep(300)
@@ -231,8 +247,11 @@ if (mode === 'room') {
   // 5. Advance through the 13 unbuilt legs + Fort Point (14 presses of N)
   const drivenBeforeCuts = s.drivenMetres
   const cashBeforeCuts = s.cashCents
-  for (let i = 0; i < 14; i++) {
-    await page.keyboard.press('KeyN')
+  // The curtain between two scenes takes no keys.
+  for (let i = 0; i < 80; i++) {
+    s = await getState()
+    if (s.previewCount >= 16 && !s.changing) break
+    if (!s.changing) await page.keyboard.press('KeyN')
     await sleep(220)
   }
   s = await getState()
@@ -272,6 +291,7 @@ const frameStats = await page.evaluate(() => {
   }
 })
 const mem = sampleChromeMemoryMb(profileDir)
+const scenes = logs.filter((l) => /^(SCENE|PART) /.test(l))
 
 const report = {
   mode,
@@ -281,6 +301,7 @@ const report = {
   totalTransferBytes: transferBytes,
   memory: mem,
   frames: frameStats,
+  scenes,
   checks,
   errors,
 }
