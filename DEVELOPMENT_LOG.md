@@ -1,4 +1,15 @@
 # Wanderlust development log
+
+## The trip is alive (`feat/one-trip`, Atum World `c6de133c`) · 28 December 2026
+
+Branch `feat/one-trip` from `origin/feat/the-real-hotel` (`d43d02e7`), engine branch `feat/one-trip` (`c6de133c`, merged with `origin/main` `12992cb7`). Logic only; no visual work or Chrome runs.
+
+- **Engine (`addons/anka_world/journey/trip.gd`)**: pure `RefCounted` module in Basics (zero dependencies, zero place names/currencies). Implements data-driven needs, highway `route_clock`, wallet & distance road pay, EV/fuel range with high-speed penalty, timed charging curve, consumables with capped caffeine decay, sleep & hotel breakfast, free empty-battery rescue, edge-triggered low-need notices, deterministic `simulate_leg()`, and snapshot/restore. Verified on two independent rule sets (coastal EV in USD + invented winter drive in JPY) plus a 100 km assisted low-battery simulation (`tests/anka_trip.gd`, 54 checks; `tests/circles.py` passes).
+- **Story (`places/bixby/game/`)**: wired `Trip` into `journey.gd`, `story.gd`, `story/hud.gd`, and `data/journey.json` with exact `src/` rates/prices/restores (Bubuey's meal `+72` food, coffee `+18` water / `-13` comfort / capped `+18` caffeine energy, `$6.00` per 10 mi road pay, hotel sleep + morning breakfast at 775 Bush St, edge-triggered low notices, free `+8%` / `+0.5 h` roadside rescue on empty battery with no gate or speed limit, and idempotent `N` skip-ahead via `applied_legs`).
+- **Service stops (`data/services.json`)**: 31 OSM stops (charging, fuel, restrooms) across 9 Highway 1 stretches via `sources/services.py` (ODbL 1.0, invented coastal names), shown on the minimap with plain `E` proximity actions (`Charge here`, `Use restroom`, `Unplug`). `G` automatic off-lane pull-in left out because `streets/driver.gd` only routes/stops on traffic lanes.
+- **Saves v2 & `T` stop list (`older.gd`, `hud.gd`, `story.gd`)**: upgrades story v1 saves, imports Malibu v1/v0 and Road v1 envelopes read-only without changing source bytes, politely refuses `v3+` saves (`Keep.NEWER`) without overwriting, and adds `T` showing all 17 stops with `"Start here"` on earned loadable stops.
+- **Verified headless**: `tests/story.gd` (123 checks), `tests/trip.gd` (30 checks), `tests/saves.gd` (32 checks), `tests/start.gd`, `tests/crossing.gd`, `engine.py`, and engine `circles.py`, `shader_pictures.py`, `anka_trip.gd` (54 checks), `anka_browser.gd`. See [docs/story-slice.md](docs/story-slice.md).
+
 ## Hotel and highway recovery · 28 December 2026
 
 Reproduced an offline reload overwriting the highway save, a retry taking the next cut, input changing the trip during restore and check-in through the guest room floor. Fixed these in the story and added five assertions. The headless story passed 126 checks. The hotel walk passed twice and the street now stops building if the hotel goes away. [Recovery details](docs/story-slice.md). The matching Atum World change lets a rejected stretch be downloaded again. Refresh the pin before the browser run.

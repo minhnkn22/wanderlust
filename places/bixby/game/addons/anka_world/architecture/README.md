@@ -99,6 +99,23 @@ A wall shader includes `wall.gdshaderinc` and passes `CUSTOM0`; a glass
 shader includes `pane.gdshaderinc`. Both are plain functions and bind
 nothing.
 
+### Paint and glass for a street
+
+```gdscript
+const Painted := preload("res://addons/anka_world/architecture/painted.gd")
+
+var painted := Painted.new()
+painted.setup(palettes, stucco, metres, mean, 0.8)      # the row's picture of palettes; a scanned plaster, its metres and mean colour; age 0..1
+Painted.dress(row, {"paint": painted.wall, "window": painted.glass})
+painted.light(sky_top, sky_low, daylight, lamps, street) # each frame, or when the hour changes
+```
+
+For the fronts of [tools/houses/row.py](../../tools/houses/README.md#fronts-that-a-camera-comes-close-to) built with `near=`. `painted.gdshader` takes the
+colour from the picture of palettes and draws what the wall is made of: smooth render, brick in courses, a scanned stucco, lapped boards with a shadow under each.
+Rain runs down from every ledge and dirt splashes up from the pavement, because the mesh says how far each point lies from both. `sash.gdshader` draws a
+room behind each window from four numbers: a back wall with shelves or furniture, curtains, a blind or slats by its seed, a lamp of its own warmth after
+dark, and before all of it a mirror of the sky above and the street below. Three pictures between them (palettes, the scan and its relief). One draw each.
+
 `Frames.DEFAULTS`, `EntryLights.DEFAULTS` and `WindowLight.DEFAULTS` list every size a style may
 override. The node `Frames.build` returns carries `panes`, `members` and
 `triangles` as metadata, `EntryLights` has `fittings`, `lights` and
@@ -115,6 +132,7 @@ both kinds of window light with the form factor of a rectangle.
 ## Limits
 
 - Members are boxes: no gaskets, weep holes, beads or curved profiles.
+- `sash.gdshader` mirrors two colours, not the street: no house opposite, no car, no cloud is seen in a pane. The room behind is flat: it does not shift as one walks past.
 - Glass stays where the massing put it. The set-in depth is the member's
   projection, five centimetres by default, not a cut into the wall.
 - Sliders do not open and fittings are one type.

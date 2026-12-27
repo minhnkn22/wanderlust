@@ -55,3 +55,5 @@ One row for each source. "Use" is measured, stand-in, estimated or reference onl
 | The streets from Dewey Street to Berkeley Street: ground, roofs and heights of 1,028 houses | USGS 3DEP laser points, `CA_LosAngeles_1_B23` | https://s3-us-west-2.amazonaws.com/usgs-lidar-public | 2023 | public domain | measured; walls, windows and paint are invented |
 | The same north of 34.018 N, where it is finer | NOAA National Geodetic Survey, Emergency Response Imagery, 7 cm | storms.ngs.noaa.gov, `2025_California_Fires/20250128a_RGB` | 28 January 2025 | public domain | traced |
 | The bend of Dewey Street: kinds of street trees | City of Santa Monica, Trees Inventory | https://data.santamonica.gov | 2026 | ODC-BY 1.0 | kinds only |
+
+| Highway 1 service stops (charging, fuel, restrooms along the 15 stretches, `game/data/services.json`) | OpenStreetMap contributors via Overpass API | https://www.openstreetmap.org/copyright | 2026 | ODbL 1.0 | coordinates projected; real brands replaced with invented names |

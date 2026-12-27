@@ -1,4 +1,5 @@
-"""Things that stand beside a kerb in the cities of the American West: posts of a cycle lane, wooden poles with their wires, lamps."""
+"""Things that stand beside a kerb in the cities of the American West: posts of a cycle lane, wooden poles with their wires, lamps,
+hydrants, parking meters, and what lies in the road itself: iron covers, mended strips, paint on a kerb, a driveway over it."""
 
 import numpy as np
 
@@ -67,3 +68,82 @@ def street_lamp(mesh, x, y, z, tall, to, steel="lamp.steel", glass="lamp.glass")
     mesh.box(steel, head, (0.68, 0.1, 0.3), np.arctan2(-way[2], way[0]), step=9)
     mesh.box(glass, head - [0, 0.056, 0], (0.46, 0.012, 0.24), np.arctan2(-way[2], way[0]), sides="yxXzZ", step=9)
     return head - np.array([0, 0.1, 0])
+
+
+def strip(mesh, finish, a, b, wide, height, lift=0.006, every=2.0, side=0.0):
+    """A band of paint or mended road from a to b (x, z), ``wide`` metres across, laid on the ground that ``height(x, z)`` gives,
+    ``lift`` over it. ``side`` moves it across its own line: -0.5 lays it wholly to the left of a-b on a map (x east, z south)."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    long = float(np.linalg.norm(b - a))
+    if long < 1e-3: return
+    way = (b - a) / long
+    across = np.array([-way[1], way[0]])
+    n = max(1, round(long / every))
+    rows = []
+    for i in range(n + 1):
+        c = a + way * long * i / n
+        rows.append([[q[0], height(q[0], q[1]) + lift, q[1]] for q in (c + across * wide * (side - 0.5), c + across * wide * (side + 0.5))])
+    p = np.array(rows)
+    s = np.linspace(0, long, n + 1)
+    mesh.grid(finish, p, np.stack([np.repeat(s[:, None], 2, 1), np.tile([0.0, wide], (n + 1, 1))], -1), (0, 1, 0))
+
+
+def cover(mesh, x, z, height, r=0.33, iron="cover.iron", ring="cover.ring", k=20):
+    """A round iron cover in a road, in its ring, flush with the ground that ``height(x, z)`` gives."""
+    y = height(x, z)
+    # The road slopes: the cover lies in it.
+    dx, dz = (height(x + 0.3, z) - height(x - 0.3, z)) / 0.6, (height(x, z + 0.3) - height(x, z - 0.3)) / 0.6
+    a = np.linspace(0, 2 * np.pi, k + 1)[:-1]
+    for finish, r0, r1, up in ((ring, r * 1.14, r, 0.004), (iron, r, 0.0, 0.007)):
+        outer = np.stack([x + r0 * np.cos(a), np.zeros(k), z + r0 * np.sin(a)], 1)
+        inner = np.stack([x + r1 * np.cos(a), np.zeros(k), z + r1 * np.sin(a)], 1)
+        for q in (outer, inner): q[:, 1] = y + (q[:, 0] - x) * dx + (q[:, 2] - z) * dz + up
+        p = np.r_[outer, inner]
+        i = np.arange(k)
+        j = (i + 1) % k
+        mesh.add(finish, p, np.tile([-dx, 1.0, -dz], (len(p), 1)), p[:, [0, 2]] - [x, z], np.r_[np.c_[i, j, j + k], np.c_[i, j + k, i + k]])
+
+
+def lid(mesh, x, z, height, size=(0.6, 0.4), yaw=0.0, finish="cover.lid"):
+    """A flat lid of a box in the pavement: a water meter, a pull box of the lamps."""
+    c, s = np.cos(yaw), np.sin(yaw)
+    q = [np.array([x + c * u - s * v, z + s * u + c * v]) for u, v in ((-size[0] / 2, -size[1] / 2), (size[0] / 2, -size[1] / 2), (size[0] / 2, size[1] / 2), (-size[0] / 2, size[1] / 2))]
+    mesh.quad(finish, *[(p[0], height(p[0], p[1]) + 0.006, p[1]) for p in q], (0, 1, 0), step=9)
+
+
+def apron(mesh, a, b, height, kerb=0.13, deep=0.9, wing=0.6, finish="apron"):
+    """A driveway over a kerb between a and b (x, z), which lie on the kerb's line, the pavement to the left of a-b on a map (x east, z south): a ramp from the
+    road's edge up to the pavement, ``deep`` metres into it, with a wing at each end that leads the kerb down."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    way = (b - a) / np.linalg.norm(b - a)
+    into = np.array([way[1], -way[0]])               # from the road into the pavement
+
+    def at(p, up): return [p[0], height(p[0], p[1]) + up, p[1]]
+
+    low_a, low_b, top_a, top_b = at(a - into * 0.02, 0.012), at(b - into * 0.02, 0.012), at(a + into * deep, kerb + 0.008), at(b + into * deep, kerb + 0.008)
+    mesh.quad(finish, low_a, low_b, top_b, top_a, (0, 1, 0), step=9)
+    for end, out in ((a, -way), (b, way)):
+        far = end + out * wing
+        mesh.add(finish, [at(end - into * 0.02, 0.012), at(end + into * deep, kerb + 0.008), at(far + into * 0.01, kerb + 0.008)], [(0, 1, 0)] * 3, [(0, 0), (deep, 0), (0, wing)], [[0, 1, 2]])
+
+
+def hydrant(mesh, x, y, z, body="hydrant.body", cap="hydrant.cap", k=10):
+    """A fire hydrant of the low-pressure kind: a barrel with a domed top and a mouth on each side, 75 cm high."""
+    mesh.lathe(body, x, z, [(0.16, y), (0.16, y + 0.04), (0.11, y + 0.07), (0.11, y + 0.5), (0.135, y + 0.52), (0.135, y + 0.58)], k)
+    mesh.lathe(cap, x, z, [(0.135, y + 0.58), (0.12, y + 0.66), (0.07, y + 0.72), (0.03, y + 0.75), (0.03, y + 0.79), (0.0, y + 0.79)], k)
+    for way in ((1, 0), (-1, 0), (0, 1)):
+        d = np.array([way[0], 0, way[1]], float)
+        mesh.tube(cap, [np.array([x, y + 0.42, z]) + d * 0.1, np.array([x, y + 0.42, z]) + d * 0.2], [0.055, 0.06], k=8, ends=True)
+
+
+def parking_meter(mesh, x, y, z, yaw=0.0, post="meter.post", head="meter.head"):
+    """A post with a meter's head, 1.3 m: one for each stall along a kerb."""
+    mesh.tube(post, [[x, y, z], [x, y + 1.05, z]], 0.027, k=6)
+    mesh.box(head, (x, y + 1.19, z), (0.16, 0.3, 0.1), yaw, step=9)
+    mesh.box("meter.face", (x + 0.052 * np.sin(yaw), y + 1.22, z + 0.052 * np.cos(yaw)), (0.11, 0.1, 0.004), yaw, sides="Z", step=9)
+
+
+def sign(mesh, x, y, z, yaw=0.0, tall=2.6, plate=(0.3, 0.45), post="meter.post", face="sign.face"):
+    """A thin post with a plate that tells who may stop here. What it says is the game's to write."""
+    mesh.tube(post, [[x, y, z], [x, y + tall, z]], 0.024, k=5)
+    mesh.box(face, (x + 0.03 * np.sin(yaw), y + tall - plate[1] / 2 - 0.05, z + 0.03 * np.cos(yaw)), (plate[0], plate[1], 0.004), yaw, sides="zZ", step=9)

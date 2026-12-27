@@ -254,6 +254,7 @@ func run() -> void:
 	]
 	var driven_before_cuts: float = scene.journey.driven_metres
 	var cash_before_cuts: int = scene.journey.cash_cents
+	var hour_before_cuts: float = scene.journey.hour
 	for cp_id in expected_cuts:
 		var next_pin: Dictionary = scene.journey.active_pin()
 		check(next_pin.id == cp_id and next_pin.cut, "Next cut is %s, got %s" % [cp_id, next_pin.get("id", "")])
@@ -261,10 +262,14 @@ func run() -> void:
 			var spec: Dictionary = scene.journey.scene_spec(next_pin.scene)
 			var start: String = spec.start_stretch
 			spec.start_stretch = "missing"
+			var driven_pre_fail: float = scene.journey.driven_metres
+			var cash_pre_fail: int = scene.journey.cash_cents
+			var batt_pre_fail: float = scene.journey.battery
 			scene.keep.every = 0.0
 			_press(scene, "advance")
 			await _curtain(scene)
 			check(scene.journey.active_pin().id == cp_id and scene.road == null and scene.shells.has("sm/bubueys") and scene.ears.places.size() == 3, "A failed download leaves the café and the next cut intact")
+			check(absf(scene.journey.driven_metres - driven_pre_fail) < 0.001 and scene.journey.cash_cents == cash_pre_fail and absf(scene.journey.battery - batt_pre_fail) < 0.001, "A failed download applies zero driving updates, road pay, or battery drain")
 			check(scene.keep.read("auto").journey.active_scene == "sm", "The autosave stays in town until a road opens")
 			spec.start_stretch = start
 			scene.keep.every = 12.0
@@ -292,8 +297,9 @@ func run() -> void:
 		if cp_id in ["point-lobos", "santa-cruz"]:
 			check(scene.road != null and scene.road.here.id == "bixby", "An unbuilt stop does not send the player back to Santa Monica")
 		check(scene.journey.preview_stamps.get(cp_id, false), "Cut earned preview flag for " + cp_id)
-	check(absf(scene.journey.driven_metres - driven_before_cuts) < 0.001, "Cuts credited zero simulated mileage")
-	check(scene.journey.cash_cents == cash_before_cuts, "Cuts credited zero road pay")
+	check(scene.journey.driven_metres > driven_before_cuts + 700000.0, "Cuts ran the same driving updates over the real route distance (%.0f m)" % (scene.journey.driven_metres - driven_before_cuts))
+	check(scene.journey.cash_cents > cash_before_cuts and scene.journey.road_pay_cents > 0, "Cuts credited road pay ($%d.%02d)" % [scene.journey.road_pay_cents / 100, scene.journey.road_pay_cents % 100])
+	check(scene.journey.day > 1 or scene.journey.hour != hour_before_cuts, "Cuts advanced the scaled clock")
 	check(scene.journey.earned_production_count() == 0, "Cuts credited zero production stamps")
 	check(scene.journey.active_scene == "sf", "Switched to SF model street scene")
 
@@ -343,12 +349,14 @@ func run() -> void:
 	check(scene.walker.body.distance_to(roam_start) > 0.5, "Player moves freely in free roam")
 
 	# 10. Save & reload under story's own save prefix; verify no duplicate charge after reload and Bixby save untouched.
+	var cash_before_reload: int = scene.journey.cash_cents
+	var road_pay_before_reload: int = scene.journey.road_pay_cents
 	check(scene.keep.write("auto", scene.snapshot()), "Story save written")
 	scene.free()
 	scene = _open_story(save_prefix)
 	await process_frame
 	check(scene.journey.earned_preview_count() == 17 and scene.journey.free_roam, "Reloaded story preserves 17 preview flags and free roam")
-	check(scene.journey.cash_cents == cash_before - 2013, "Reloaded story preserves wallet balance")
+	check(scene.journey.cash_cents == cash_before_reload and scene.journey.road_pay_cents == road_pay_before_reload, "Reloaded story preserves wallet balance and road pay")
 	var dup_after_reload: Dictionary = scene.journey.pay_order("sm/bubueys")
 	check(not dup_after_reload.ok and dup_after_reload.get("already_paid", false), "Reloaded story still blocks duplicate breakfast charge")
 	scene.free()

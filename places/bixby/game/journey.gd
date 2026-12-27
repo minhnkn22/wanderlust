@@ -1,35 +1,66 @@
 extends RefCounted
 ## Data-driven journey state: opening cards, pins, ticket payment, 17 preview checkpoint flags,
-## labelled advances across unbuilt legs, end card, and free roam.
+## labelled advances across unbuilt legs, end card, free roam, and live Trip simulation
+## (needs, scaled clock, wallet, road pay, battery, consumables, rest, and low-need notices).
 ## No place name or array-index special cases: a second location works with data files alone.
+
+const Trip := preload("res://addons/anka_world/journey/trip.gd")
 
 const TIPS := [0, 10, 15, 20]
 const METRES_PER_MILE := 1609.344
 
+var trip := Trip.new()
 var data := {}
 var venues := {}
 var checkpoints := []
 var stages := []
 var opening_cards := []
+var service_stops := []
 
 var active_scene := ""
 var traveller_name := "traveller"
-var hour := 8.1
-var day := 1
-var cash_cents := 5000
-var food := 78.0
-var water := 68.0
-var energy := 95.0
-var comfort := 90.0
-var battery := 78.0
-var driven_metres := 0.0
 var photos := 0
+
+var hour: float:
+	get: return trip.hour
+	set(v): trip.hour = v
+var day: int:
+	get: return trip.day
+	set(v): trip.day = maxi(1, v)
+var cash_cents: int:
+	get: return trip.cash
+	set(v): trip.cash = v
+var road_pay_cents: int:
+	get: return trip.road_pay_earned
+	set(v): trip.road_pay_earned = maxi(0, v)
+var food: float:
+	get: return trip.need_value("food")
+	set(v): trip.set_need("food", v)
+var water: float:
+	get: return trip.need_value("water")
+	set(v): trip.set_need("water", v)
+var energy: float:
+	get: return trip.need_value("energy")
+	set(v): trip.set_need("energy", v)
+var comfort: float:
+	get: return trip.need_value("comfort")
+	set(v): trip.set_need("comfort", v)
+var battery: float:
+	get: return trip.need_value("battery")
+	set(v): trip.set_need("battery", v)
+var caffeine: float:
+	get: return trip.caffeine
+	set(v): trip.caffeine = maxf(0.0, v)
+var driven_metres: float:
+	get: return trip.distance_m
+	set(v): trip.distance_m = maxf(0.0, v)
 
 # Preview flags stay strictly separate from production stamps.
 var preview_stamps := {}
 var stamps := {}
 var paid_venues := {}
 var checked_in_venues := {}
+var applied_legs := {}
 var card_index := 0
 var end_card_open := false
 var free_roam := false
@@ -53,7 +84,92 @@ func open(journey_path: String) -> bool:
 			push_error("Invalid venue record: " + str(vpath))
 			return false
 		venue_map[str(vdata.id)] = vdata
-	return open_dict(parsed, venue_map)
+	var ok_open := open_dict(parsed, venue_map)
+	if ok_open:
+		var services_path := str(parsed.get("services", "res://data/services.json"))
+		if FileAccess.file_exists(services_path):
+			open_services(services_path)
+	return ok_open
+
+
+func open_services(services_path: String) -> bool:
+	var raw := FileAccess.get_file_as_string(services_path)
+	if raw == "":
+		return false
+	var parsed = JSON.parse_string(raw)
+	if not parsed is Dictionary or not parsed.get("stops") is Array:
+		return false
+	service_stops = parsed.stops.duplicate(true)
+	return true
+
+
+func set_service_stops(stops: Array) -> void:
+	service_stops = stops.duplicate(true)
+
+
+func services_in_stretch(stretch_id: String) -> Array:
+	if stretch_id == "":
+		return []
+	var out := []
+	for s in service_stops:
+		if s is Dictionary and str(s.get("stretch", "")) == stretch_id:
+			out.append(s)
+	return out
+
+
+func nearest_service(stretch_id: String, pos: Vector3, max_dist := -1.0) -> Dictionary:
+	if stretch_id == "":
+		return {}
+	var best := {}
+	var best_d := INF
+	for s in service_stops:
+		if not s is Dictionary or str(s.get("stretch", "")) != stretch_id:
+			continue
+		var at = s.get("at", [])
+		if not at is Array or at.size() < 2:
+			continue
+		var limit := max_dist if max_dist > 0.0 else float(s.get("radius", 28.0))
+		var d := Vector2(pos.x - float(at[0]), pos.z - float(at[1])).length()
+		if d <= limit and d < best_d:
+			best_d = d
+			best = s
+	return best
+
+
+func service_label(stop: Dictionary) -> String:
+	if trip.is_charging():
+		return "Unplug (%d%%)" % roundi(battery)
+	var kinds: Array = stop.get("services", [])
+	if kinds.has("charge"):
+		return "Charge here · %s" % str(stop.get("name", "Charger"))
+	if kinds.has("fuel"):
+		return "Charge / fuel here · %s" % str(stop.get("name", "Fuel stop"))
+	if kinds.has("restroom"):
+		return "Use restroom · %s" % str(stop.get("name", "Restroom"))
+	return "Use service"
+
+
+func use_service(stop: Dictionary) -> Dictionary:
+	if trip.is_charging():
+		trip.stop_charge()
+		var msg := "Unplugged · %d%%" % roundi(battery)
+		last_notice = msg
+		return {"ok": true, "action": "unplug", "message": msg}
+	if stop.is_empty():
+		return {"ok": false}
+	var kinds: Array = stop.get("services", [])
+	var wants_power := kinds.has("charge") or kinds.has("fuel")
+	if wants_power and (not kinds.has("restroom") or battery < 99.0 or comfort >= 30.0):
+		var ch := trip.start_charge()
+		last_notice = str(ch.get("message", ""))
+		ch["action"] = "charge"
+		return ch
+	if kinds.has("restroom"):
+		var rr := trip.service_restroom()
+		last_notice = str(rr.get("message", "Restroom break"))
+		rr["action"] = "restroom"
+		return rr
+	return {"ok": false}
 
 
 func open_dict(parsed: Dictionary, venue_map: Dictionary) -> bool:
@@ -68,15 +184,17 @@ func open_dict(parsed: Dictionary, venue_map: Dictionary) -> bool:
 func reset() -> void:
 	var start: Dictionary = data.get("start", {})
 	traveller_name = str(start.get("name", "traveller"))
-	hour = float(start.get("hour", 8.1))
-	day = 1
-	cash_cents = int(start.get("cash_cents", 5000))
-	food = float(start.get("food", 78.0))
-	water = float(start.get("water", 68.0))
-	energy = float(start.get("energy", 95.0))
-	comfort = float(start.get("comfort", 90.0))
-	battery = float(start.get("battery", 78.0))
-	driven_metres = 0.0
+	trip.configure(data.get("trip", {}))
+	if start.has("hour"):
+		trip.hour = float(start.hour)
+	trip.day = 1
+	if start.has("cash_cents"):
+		trip.cash = int(start.cash_cents)
+	for nid in ["food", "water", "energy", "comfort", "battery"]:
+		if start.has(nid):
+			trip.set_need(nid, float(start[nid]))
+	trip.distance_m = 0.0
+	trip.road_pay_earned = 0
 	photos = 0
 	active_scene = str(start.get("scene", ""))
 	if active_scene == "" and not checkpoints.is_empty():
@@ -85,6 +203,7 @@ func reset() -> void:
 	stamps = {}
 	paid_venues = {}
 	checked_in_venues = {}
+	applied_legs = {}
 	for cp in checkpoints:
 		preview_stamps[str(cp.id)] = false
 	end_card_open = false
@@ -242,7 +361,8 @@ func can_advance_cut() -> bool:
 	return bool(cp.get("cut", false)) or bool(cp.get("allow_cut", false)) or str(cp.get("scene", active_scene)) != active_scene
 
 
-## Advances one unbuilt stop per action. Never credits simulated mileage, road pay, or production stamps.
+## Advances one unbuilt stop per action, running the exact same Trip updates as driving once per leg.
+## Idempotent via `applied_legs` so retries or reloads never spend, pay, or stamp twice.
 func advance_cut() -> Dictionary:
 	if not can_advance_cut():
 		return {"ok": false}
@@ -252,6 +372,13 @@ func advance_cut() -> Dictionary:
 	var next_scene := str(cp.get("scene", active_scene))
 	# A place that is really there has still to be visited: the cut only leaves out the road to it.
 	var visit := next_scene != prev_scene and not bool(cp.get("cut", false))
+	var leg_key := ("visit:" if visit else "cut:") + cp_id
+	var leg_m := float(cp.get("leg_metres", 0.0))
+	var sim := {"distance_m": 0.0, "road_pay": 0, "notices": []}
+	if leg_m > 0.0 and not bool(applied_legs.get(leg_key, false)):
+		applied_legs[leg_key] = true
+		var cut_speed := float(data.get("trip", {}).get("cut_speed_mps", 24.0))
+		sim = trip.simulate_leg(leg_m, cut_speed, {"dt": 1.0, "on_highway": true})
 	if not visit:
 		preview_stamps[cp_id] = true
 	if next_scene != "":
@@ -271,8 +398,19 @@ func advance_cut() -> Dictionary:
 		"scene_changed": active_scene != prev_scene,
 		"scene": active_scene,
 		"at": _vec3(cp.get("at", [])),
+		"distance_m": float(sim.distance_m),
+		"road_pay": int(sim.road_pay),
+		"notices": sim.notices,
 		"message": msg,
 	}
+
+
+## Advances live clock, needs, battery, road pay, and charging. Returns `{notices, road_pay, charge_done}`.
+func step_trip(dt: float, speed_mps: float, walking: bool, on_highway: bool, moved_m := -1.0) -> Dictionary:
+	var res := trip.step(dt, speed_mps, walking, 1.0, on_highway, moved_m)
+	if not res.notices.is_empty():
+		last_notice = str(res.notices[0])
+	return res
 
 
 func check_proximity(pos: Vector3, stretch_id := "") -> Dictionary:
@@ -335,6 +473,7 @@ func bill(venue_id: String, item_ids := [], tip_percent := -1) -> Dictionary:
 	var tip := int(round(float(subtotal * tip_pct) / 100.0))
 	return {
 		"items": wanted.duplicate(),
+		"rows": rows,
 		"names": rows.map(func(r): return str(r.name)),
 		"subtotal": subtotal,
 		"tip_percent": tip_pct,
@@ -343,7 +482,8 @@ func bill(venue_id: String, item_ids := [], tip_percent := -1) -> Dictionary:
 	}
 
 
-## Pays the default (or selected) order once per venue. Repeat calls never charge again.
+## Pays the default (or selected) order once per venue and restores the exact old-game nutrition/coffee effects.
+## Repeat calls never charge again.
 func pay_order(venue_id: String, item_ids := [], tip_percent := -1) -> Dictionary:
 	if not venues.has(venue_id):
 		return {"ok": false, "reason": "unknown_venue"}
@@ -356,12 +496,15 @@ func pay_order(venue_id: String, item_ids := [], tip_percent := -1) -> Dictionar
 	if receipt.is_empty():
 		return {"ok": false, "reason": "invalid_order"}
 	var total := int(receipt.total)
-	if cash_cents < total:
-		return {"ok": false, "reason": "insufficient_cash", "total": total, "cash_cents": cash_cents}
-	cash_cents -= total
-	paid_venues[venue_id] = receipt
-	food = minf(100.0, food + 20.0)
-	water = minf(100.0, water + 18.0)
+	if trip.cash < total:
+		var short_msg := "Not enough cash (%s needed, %s on hand)" % [money_text(total), money_text(trip.cash)]
+		last_notice = short_msg
+		return {"ok": false, "reason": "insufficient_cash", "total": total, "cash_cents": trip.cash, "message": short_msg}
+	trip.cash -= total
+	var saved_receipt := receipt.duplicate(true)
+	saved_receipt.erase("rows")
+	paid_venues[venue_id] = saved_receipt
+	trip.apply_order(receipt.rows)
 	var earned_id := ""
 	for cp in checkpoints:
 		if str(cp.get("rule", "")) == "order" and str(cp.get("venue", "")) == venue_id:
@@ -376,7 +519,7 @@ func pay_order(venue_id: String, item_ids := [], tip_percent := -1) -> Dictionar
 	return {
 		"ok": true,
 		"already_paid": false,
-		"receipt": receipt,
+		"receipt": saved_receipt,
 		"checkpoint": earned_id,
 		"message": msg,
 	}
@@ -407,9 +550,44 @@ func check_in(venue_id: String) -> Dictionary:
 	}
 
 
+## Sleeps at a hotel or home venue, applying hotel energy/comfort recovery and morning breakfast if included.
+func sleep_at_venue(venue_id: String, hours := -1.0) -> Dictionary:
+	if not venues.has(venue_id):
+		return {"ok": false, "reason": "unknown_venue"}
+	var v: Dictionary = venues[venue_id]
+	var dur := hours if hours > 0.0 else trip.sleep_length()
+	var is_hotel := str(v.get("kind", "")) in ["hotel", "home"]
+	var breakfast := bool(v.get("breakfast", false))
+	var res := trip.sleep(dur, is_hotel, breakfast)
+	var msg := ("%s%d%% energy" % ["Breakfast included · " if res.breakfast_served else "Rested · ", roundi(res.energy)])
+	last_notice = msg
+	res["ok"] = true
+	res["message"] = msg
+	return res
+
+
+## Two-hour car nap (matches src/play.js carRest).
+func rest_in_car() -> Dictionary:
+	var res := trip.sleep(float(trip.rules.rest.get("short_hours", 2.0)), false, false)
+	var msg := "Two hours later · %d%% energy" % roundi(res.energy)
+	last_notice = msg
+	res["ok"] = true
+	res["message"] = msg
+	return res
+
+
+## Free emergency roadside assistance when battery is empty (matches src/journey.js service 'rescue').
+func rescue_battery() -> Dictionary:
+	var res := trip.rescue_power()
+	last_notice = str(res.message)
+	return res
+
+
 func add_driven_metres(metres: float) -> void:
 	if metres > 0.0 and is_finite(metres):
-		driven_metres += metres
+		var prev := trip.distance_m
+		trip.distance_m += metres
+		trip._apply_road_pay(prev, trip.distance_m)
 
 
 func take_photo() -> int:
@@ -458,20 +636,61 @@ func scene_venues(scene_id := "") -> Array:
 	return out
 
 
+func can_load_checkpoint(cp: Dictionary) -> bool:
+	var cp_id := str(cp.get("id", ""))
+	if not bool(preview_stamps.get(cp_id, false)):
+		return false
+	var sc := str(cp.get("scene", ""))
+	var v_id := str(cp.get("venue", ""))
+	if sc == "" and v_id != "" and venues.has(v_id):
+		sc = str(venues[v_id].get("scene", ""))
+	if sc == "" or not data.get("scenes", {}).has(sc):
+		return false
+	if not bool(cp.get("cut", false)):
+		return true
+	if str(cp.get("stretch", "")) != "" or cp.has("at"):
+		return true
+	var origin_scene := str(data.get("start", {}).get("scene", ""))
+	var spec: Dictionary = data.scenes[sc]
+	return sc != origin_scene and (spec.has("road") or spec.has("entry_car"))
+
+
+## All checkpoints in itinerary order, with earned status and whether "Start here" can load that stop.
+func stop_list() -> Array:
+	var out := []
+	for i in checkpoints.size():
+		var cp: Dictionary = checkpoints[i]
+		var cp_id := str(cp.get("id", ""))
+		var v_id := str(cp.get("venue", ""))
+		var sc := str(cp.get("scene", ""))
+		var at := _vec3(cp.get("at", []))
+		if v_id != "" and venues.has(v_id):
+			var v: Dictionary = venues[v_id]
+			if sc == "":
+				sc = str(v.get("scene", ""))
+			if not at.is_finite():
+				at = _vec3(v.get("door", v.get("at", [])))
+		var earned := bool(preview_stamps.get(cp_id, false))
+		out.append({
+			"index": i + 1,
+			"id": cp_id,
+			"name": str(cp.get("name", cp_id)),
+			"scene": sc,
+			"stretch": str(cp.get("stretch", "")),
+			"venue": v_id,
+			"at": at,
+			"earned": earned,
+			"can_load": can_load_checkpoint(cp),
+		})
+	return out
+
+
 func clock_text() -> String:
-	var total_mins := int(round(hour * 60.0)) % (24 * 60)
-	if total_mins < 0:
-		total_mins += 24 * 60
-	var whole := total_mins / 60
-	var mins := total_mins % 60
-	var h12 := whole % 12
-	if h12 == 0:
-		h12 = 12
-	return "%d:%02d %s" % [h12, mins, "AM" if whole < 12 else "PM"]
+	return trip.clock_text()
 
 
-static func money_text(cents: int) -> String:
-	return "$%d.%02d" % [cents / 100, absi(cents) % 100]
+func money_text(cents: int) -> String:
+	return trip.format_money(cents)
 
 
 func hud_state() -> Dictionary:
@@ -488,13 +707,7 @@ func hud_state() -> Dictionary:
 		"purse": money_text(cash_cents),
 		"story": {} if stage.size() < 3 or free_roam else {"kicker": "%s  ·  %d / %d" % [str(stage[1]).to_upper(), earned_preview_count(), checkpoints.size()], "title": str(stage[0]), "story": str(stage[2])},
 		"street": scene_label,
-		"gauges": [
-			{"id": "food", "value": food, "low": food < 20.0},
-			{"id": "water", "value": water, "low": water < 20.0},
-			{"id": "comfort", "value": comfort, "low": comfort < 20.0},
-			{"id": "energy", "value": energy, "low": energy < 20.0},
-			{"id": "battery", "value": battery, "low": battery < 20.0},
-		],
+		"gauges": trip.gauges(),
 	}
 
 
@@ -505,17 +718,21 @@ func snapshot() -> Dictionary:
 		"hour": hour,
 		"day": day,
 		"cash_cents": cash_cents,
+		"road_pay_cents": road_pay_cents,
 		"food": food,
 		"water": water,
 		"energy": energy,
 		"comfort": comfort,
 		"battery": battery,
+		"caffeine": caffeine,
 		"driven_metres": driven_metres,
+		"trip": trip.snapshot(),
 		"photos": photos,
 		"preview_stamps": preview_stamps.duplicate(true),
 		"stamps": stamps.duplicate(true),
 		"paid_venues": paid_venues.duplicate(true),
 		"checked_in_venues": checked_in_venues.duplicate(true),
+		"applied_legs": applied_legs.duplicate(true),
 		"card_index": card_index,
 		"end_card_open": end_card_open,
 		"free_roam": free_roam,
@@ -529,15 +746,17 @@ func restore(from: Dictionary) -> void:
 	var saved := str(from.get("active_scene", active_scene))
 	if data.get("scenes", {}).is_empty() or data.scenes.has(saved): active_scene = saved
 	traveller_name = str(from.get("traveller_name", traveller_name))
-	hour = float(from.get("hour", hour))
-	day = int(from.get("day", day))
-	cash_cents = int(from.get("cash_cents", cash_cents))
-	food = float(from.get("food", food))
-	water = float(from.get("water", water))
-	energy = float(from.get("energy", energy))
-	comfort = float(from.get("comfort", comfort))
-	battery = float(from.get("battery", battery))
-	driven_metres = float(from.get("driven_metres", driven_metres))
+	if from.get("trip") is Dictionary:
+		trip.restore(from.trip)
+	if from.has("hour") and is_finite(float(from.hour)): trip.hour = float(from.hour)
+	if from.has("day"): trip.day = maxi(1, int(from.day))
+	if from.has("cash_cents"): trip.cash = int(from.cash_cents)
+	if from.has("road_pay_cents"): trip.road_pay_earned = maxi(0, int(from.road_pay_cents))
+	if from.has("driven_metres") and is_finite(float(from.driven_metres)): trip.distance_m = maxf(0.0, float(from.driven_metres))
+	if from.has("caffeine") and is_finite(float(from.caffeine)): trip.caffeine = maxf(0.0, float(from.caffeine))
+	for nid in ["food", "water", "energy", "comfort", "battery"]:
+		if from.has(nid) and is_finite(float(from[nid])):
+			trip.set_need(nid, float(from[nid]))
 	photos = int(from.get("photos", photos))
 	var saved_preview = from.get("preview_stamps", {})
 	if saved_preview is Dictionary:
@@ -554,6 +773,9 @@ func restore(from: Dictionary) -> void:
 	var saved_checkin = from.get("checked_in_venues", {})
 	if saved_checkin is Dictionary:
 		checked_in_venues = saved_checkin.duplicate(true)
+	var saved_legs = from.get("applied_legs", {})
+	if saved_legs is Dictionary:
+		applied_legs = saved_legs.duplicate(true)
 	card_index = int(from.get("card_index", card_index))
 	end_card_open = bool(from.get("end_card_open", end_card_open))
 	free_roam = bool(from.get("free_roam", free_roam))

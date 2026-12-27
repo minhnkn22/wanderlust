@@ -354,7 +354,8 @@ func _street() -> void:
 	parked.name = "Parked"
 	parked.near = 14.0
 	parked.whole = 1
-	parked.plain = 40.0
+	# With a tenth of its triangles the Porsche loses its glass and wheels, which one still sees at 40 m.
+	parked.plain = 90.0
 	_town().add_child(parked)
 	var rows := []
 	var kinds := []
