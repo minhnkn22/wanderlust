@@ -4,6 +4,8 @@ Astra read and measured everything on 27 December 2026, after the owner had seen
 
 ## Repaired
 
+In the branch feat/browser-lighter. The engine's half is Atum World #87, merged and pinned. All native and engine tests pass, and on a Retina window no shader comes late.
+
 | Found | Now |
 |---|---|
 | Trees pulled across the road, far cars white | [Both mended](godot-browser.md#what-was-wrong-and-why) |

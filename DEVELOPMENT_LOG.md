@@ -15,6 +15,7 @@ Branch feat/browser-lighter, in Atum World fix/browser-tones. [Both faults](docs
   - The car driving by itself never tired, and photographs were saved where no browser shows them.
   - 13 MB of music came although nobody had switched it on.
 - **In a browser "?" and Shift with a number did nothing at all.** Browsers call those keys "?" and "$". A new test that plays a trip in Chrome (`godot/tests/browser/keep.mjs`) found it, and that the list of keys on the pause was squeezed into a strip.
+- The secret scan took the checksum of `keys.gd` for a key. `.gitleaks.toml` now leaves out the game's list of checksums, as it does for the other places.
 - **`keeping`** tests the trip. Writing it found that the older copies were not tried newest first, and `late_road` that my own repair had left the curtain open.
 ## Malibu in Chrome looks like the full game · 27 December 2026
 
