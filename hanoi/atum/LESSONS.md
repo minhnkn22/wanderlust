@@ -401,3 +401,9 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
   than a millimetre of height error in the central sample. A very thin triangle had been given a sideways
   normal during repair. Test the three original directions for agreement before trusting its face normal.
   On dark wheels check the direction of the sidewalls before adjusting the material or baking shade.
+- **Look along a crease and across its inner slope.** Preserving the VF 7 bonnet ridges alone left
+  a sharp change in the reflections where the ridges fade into the centre. Inspect both sides of
+  the packed car and sample the inner slopes separately. The bend across the crest itself is intentional.
+- **Charge for lighting only when its inputs change.** Paint packing can change while the geometry
+  used by the ray tracer stays identical. Check the input arrays, plan, tracing code, executable and
+  saved result. Include the outside shell when testing whether the cabin still gets the same light.

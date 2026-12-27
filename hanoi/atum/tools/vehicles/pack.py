@@ -71,13 +71,27 @@ def join(pieces):
 def _blender(script, *files, log):
     here = Path(__file__).resolve().parent
     command = [os.environ.get("BLENDER", "blender"), "-b", "--factory-startup", "--python-exit-code", "1"]
-    with open(log, "w") as out:
-        subprocess.run(
-            [*command, "-P", str(here / script), "--", *files],
-            stdout=out,
-            stderr=subprocess.STDOUT,
-            check=True,
-        )
+    def trace():
+        with open(log, "w") as out:
+            subprocess.run([*command, "-P", str(here / script), "--", *files],
+                           stdout=out, stderr=subprocess.STDOUT, check=True)
+
+    if os.environ.get("ATUM_BAKE_CACHE") != "1":
+        trace()
+        return
+
+    # Inputs include the raw positions, normals, faces and plan. Interior
+    # daylight additionally depends on the surrounding exterior shell.
+    import shutil
+    from .stages import run_step
+
+    binary = shutil.which(command[0])
+    if not binary:
+        raise FileNotFoundError(command[0])
+    target = Path(files[-1])
+    inputs = [Path(binary), here / script, *map(Path, files[:-1])]
+    if not run_step(target.with_suffix(".stamp.json"), inputs, [target], command, trace):
+        print("Reused verified lighting", target.name)
 
 
 def _save(raw, path):
@@ -458,7 +472,9 @@ def write(
                 lit[g, m][used] if (g, m) in lit else None,
             )
         )
-    size = glb(rows, out, counts=count)
+    glb(rows, out, counts=count)
     cut = along_gaps(out)  # where paint is beside a gap, for the line that the shader draws there
-    print(out, sum(count.values()), "triangles", *(["and", cut[1] - cut[0], "along the gaps"] if cut else []), len(rows), "nodes", round(size / 1e6, 1), "MB")
+    added = cut[1] - cut[0] if cut else 0
+    print(out, sum(count.values()) + added, "triangles", f"(including {added} along gaps)",
+          len(rows), "nodes", round(Path(out).stat().st_size / 1e6, 2), "MB")
     return count

@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## Hanoi VF 7 benchmark and production tools · 27 December 2026
+
+Pinned Atum World `d286247` on `feat/fleet-fidelity`. Compared with `056824a`, the VF 7 fits the rear lamp outline within 13 mm and the trim beside the rear screen within 7 mm. The four mesh files together grew 1.8%. The engine now checks reflections and can reuse verified intermediate meshes and light bakes. The editor and layout builder provide a starting point for other two-axle vehicles. Each detailed body and cabin still needs its own survey. Verified the engine pin, the exported mesh hashes and the steering clearance, with 24.6 mm at the closest tested position. The lock comparison showed no change to other vehicles. The rollout remains on hold for visual and performance review.
+
 ## Hanoi VF 7 glass, paint and tyre lighting · 27 December 2026
 
 Updated the Hanoi engine pin to `3a81317` on `feat/fleet-fidelity`. Compared five middle and three full quality camera pairs against `bdf298c` in Sapphire. All 16 frames passed the game image checks. All nine Hanoi tests passed with longer local time limits. Checked steering and 54 shared traffic instances on the resulting pin. The two local stand-ins are outside the fleet check. The rear lamp corner, bonnet reflections and Mac frame times still need review.

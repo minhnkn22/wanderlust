@@ -10,6 +10,26 @@ def depth(vertices, faces, across, along, axis=1, sign=1):
     the front onto X,Y. Counts either winding. Uses a bounded tile of
     grid points at a time to avoid a points-by-triangles allocation.
     """
+    return _raster(vertices, faces, across, along, axis, sign, None)
+
+
+def reflected(vertices, faces, normals, across, along, axis=1, sign=1):
+    """Directions reflected towards an orthographic viewer, NaN where rays miss.
+
+    Interpolate the exported corner normals on the nearest surface. Materials,
+    roughness and the lighting around the vehicle are deliberately excluded.
+    """
+    normals = np.asarray(normals, dtype=float)
+    if normals.shape != np.shape(vertices):
+        raise ValueError("Need one normal per vertex")
+    surface = _raster(vertices, faces, across, along, axis, sign, normals)
+    length = np.linalg.norm(surface, axis=-1, keepdims=True)
+    surface /= np.where(length > 1e-12, length, np.nan)
+    eye = np.eye(3)[axis] * sign
+    return 2 * surface * (surface @ eye)[..., None] - eye
+
+
+def _raster(vertices, faces, across, along, axis, sign, normals):
     if axis not in (0, 1, 2) or sign not in (-1, 1):
         raise ValueError("Invalid sight line")
     u, v = (np.asarray(a, dtype=float) for a in (across, along))
@@ -17,6 +37,9 @@ def depth(vertices, faces, across, along, axis=1, sign=1):
         if a.ndim != 1 or not np.isfinite(a).all() or np.any(np.diff(a) <= 0):
             raise ValueError("Sample coordinates must be finite and increasing")
     z = np.full((len(v), len(u)), -np.inf)
+    if normals is not None:
+        surface = np.full((*z.shape, 3), np.nan)
+        faces = np.asarray(faces)
     order = [i for i in range(3) if i != axis] + [axis]
     points = np.asarray(vertices, dtype=float)[:, order]
     tri = points[faces]
@@ -51,4 +74,9 @@ def depth(vertices, faces, across, along, axis=1, sign=1):
             keep = live & (s >= -1e-9) & (h >= -1e-9) & (s + h <= 1 + 1e-9)
             level = sign * (p[2] + a[2] * s + b[2] * h)
             np.maximum.at(z, (r[keep], col[keep]), level[keep])
-    return z
+            if normals is not None:
+                nearest = keep & (level == z[r, col])
+                a, b, c = normals[faces[i[nearest]]].transpose(1, 0, 2)
+                surface[r[nearest], col[nearest]] = (
+                    a + (b - a) * s[nearest, None] + (c - a) * h[nearest, None])
+    return z if normals is None else surface

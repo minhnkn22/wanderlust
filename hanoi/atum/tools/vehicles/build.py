@@ -1,0 +1,226 @@
+"""Run a measured vehicle recipe in a private workspace, with verified intermediate results."""
+import argparse
+import importlib.metadata
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import time
+
+from .stages import digest, run_step, write_json
+
+
+TOOLS = Path(__file__).resolve().parent
+ROOT = TOOLS.parents[1]
+
+
+def audit(folder, limits):
+    """Inspect the saved data, including the actual materials on distance copies."""
+    from . import far
+    import numpy as np
+
+    sheet = json.loads((folder / "sheet.json").read_text())
+    if sheet["id"] != folder.name:
+        raise ValueError("Wrong vehicle in sheet")
+    result = {}
+    whole = list(far.rows(folder / "body.glb.bin"))
+    for level, limit in limits.items():
+        path = folder / (level + ".glb.bin")
+        rows = whole if level == "body" else list(far.rows(path))
+        triangles = 0
+        for part, material, points, normals, faces, _ in rows:
+            if material not in sheet["finishes"]:
+                raise ValueError(f"Missing finish in {level}/{part}/{material}")
+            triangles += len(faces)
+            if not faces.size or np.min(faces) < 0 or np.max(faces) >= len(points):
+                raise ValueError(f"Invalid indices in {level}/{part}/{material}")
+            a, b, c = points[faces].transpose(1, 0, 2)
+            if (np.linalg.norm(np.cross(b - a, c - a), axis=1) <= 2e-11).any():
+                raise ValueError(f"Degenerate face in {level}/{part}/{material}")
+            if not np.isfinite(points).all() or not np.allclose(np.linalg.norm(normals, axis=1), 1, atol=.0001):
+                raise ValueError(f"Invalid vertices in {level}/{part}/{material}")
+        if not 0 < triangles <= limit:
+            raise ValueError(f"{level} has {triangles} triangles, budget {limit}")
+        if level in ("mid", "far") and far.missing_lamps(whole, rows, sheet):
+            raise ValueError(f"Missing lamps on {level}")
+        result[level] = dict(triangles=triangles, bytes=path.stat().st_size)
+    return result
+
+
+def build(recipe, work, mode):
+    start = time.perf_counter()
+    if mode == "layout" and recipe.is_file():
+        bundle = json.loads(recipe.read_text())
+        spec, layout = bundle["recipe"], bundle["layout"]
+    else:
+        spec = json.loads((recipe / "recipe.json").read_text())
+        layout = json.loads((recipe / "layout.json").read_text())
+    name = spec["id"]
+    if not name or Path(name).name != name or name == "..":
+        raise ValueError("Expected a single vehicle name")
+    output = work / mode / name
+    output.mkdir(parents=True, exist_ok=True)
+    if mode == "layout":
+        from .layout import blockout
+        return blockout(spec, layout, output)
+
+    plan = json.loads((recipe / "pipeline.json").read_text())
+    scratch = work / ".build" / name
+    scratch.mkdir(parents=True, exist_ok=True)
+    measured = recipe / "measured"
+    for required in plan.get("measurements", []):
+        if not (measured / required).is_file():
+            raise FileNotFoundError(measured / required)
+    for source in measured.glob("*.json"):
+        destination = plan.get("aliases", {}).get(source.name, source.name)
+        if Path(destination).name != destination:
+            raise ValueError("Expected a local measurement file name")
+        shutil.copyfile(source, scratch / destination)
+    common = [recipe / f for f in ("pipeline.json", "recipe.json", "layout.json")]
+    common += [p for p in TOOLS.glob("*.py") if p.name not in ("layout.py", "visibility.py")]
+    common += list((recipe / "measure").glob("*.py"))
+    common += [p for p in measured.glob("*.json") if p.name != "paints.json"]
+    py = sys.executable
+    packages = ("numpy", "scipy", "shapely", "meshoptimizer", "mapbox-earcut")
+    runtime = dict(python=sys.version, packages={p: importlib.metadata.version(p) for p in packages})
+    steps = []
+    # Read the executable identity once, even for a warm multi-pass build.
+    blender = None
+    if mode == "release":
+        binary = shutil.which(os.environ.get("BLENDER", "blender"))
+        if not binary:
+            raise FileNotFoundError("Release lighting needs Blender")
+        blender = digest(binary)
+    env = dict(os.environ, ATUM=str(ROOT), WORK=str(scratch), MEASURED=str(measured),
+               PYTHONPATH=os.pathsep.join(map(str, [recipe / "measure", ROOT / "tools", ROOT, *sys.path])),
+               ATUM_BAKE_CACHE="1", PYTHONDONTWRITEBYTECODE="1")
+
+    def command(*args, target=output):
+        subprocess.run([py, *args], cwd=scratch, env=dict(env, ASSET=str(target)), check=True)
+
+    def stage(tag, inputs, outputs, action, *, lights=False):
+        before = time.perf_counter()
+        settings = dict(runtime)
+        files = common + list(inputs)
+        if lights and mode == "release":
+            settings["blender"] = blender
+            settings["samples"] = env.get("SAMPLES", "recipe default")
+        ran = run_step(scratch / (tag + ".stamp.json"), files, outputs, settings, action)
+        elapsed = round(time.perf_counter() - before, 3)
+        print(f"{tag} {'built' if ran else 'reused'} in {elapsed} s", flush=True)
+        steps.append(dict(stage=tag, reused=not ran, seconds=elapsed))
+
+    def sources(section):
+        return [recipe / f for f in plan[section]]
+
+    sheets = []
+    if plan.get("surfaces"):
+        sheets = [scratch / "skins.pkl"]
+        stage("surfaces", sources("surfaces") + [TOOLS / "visibility.py"], sheets, lambda: command(recipe / "skins.py"))
+    body = [scratch / "body.pkl", scratch / "body.json"]
+    stage("body", sources("body") + sheets, body, lambda: command(recipe / "body.py"))
+    if plan.get("outline"):
+        def outline():
+            command(recipe / plan["outline"])
+            write_json(scratch / "outline.json", dict(passed=True))
+
+        stage("outline", [*body, *sources("body"), recipe / plan["outline"]], [scratch / "outline.json"], outline)
+    args = ["fast"] if mode == "preview" else []
+    shell = scratch / mode / "outside"
+    shell.mkdir(parents=True, exist_ok=True)
+    outside = [shell / "body.glb.bin", shell / "sheet.json"]
+    paints = measured / "paints.json"
+
+    def export():
+        # A previous assembly may have added interior settings to its sheet.
+        (shell / "sheet.json").unlink(missing_ok=True)
+        command(recipe / "export.py", *args, target=shell)
+
+    stage(mode + "-exterior", body + [recipe / "export.py", recipe / "kit.py"] +
+          ([paints] if paints.exists() else []), outside, export, lights=True)
+    ready = [output / p.name for p in outside]
+    reads = outside.copy()
+    if plan.get("cabin"):
+        reads += body + sources("cabin") + sheets
+        if plan.get("scans"):
+            reads += list((ROOT / plan["scans"]).glob("*.scan.bin"))
+        ready += [output / "cabin.glb.bin"]
+        ready += [output / "scans" / (s + ".scan.bin") for s in plan.get("fabrics", [])]
+
+    def assemble():
+        for source in outside:
+            shutil.copyfile(source, output / source.name)
+        if plan.get("cabin"):
+            command(recipe / "lines_cab.py")
+            command(recipe / "cabexport.py", *args)
+
+    stage(mode + "-assembly", reads, ready, assemble, lights=bool(plan.get("cabin")))
+    if mode == "release":
+        copies = [output / (key + ".glb.bin") for key in ("mid", "far")]
+        flags = ["--far-limit", str(plan["far_limit"])] if "far_limit" in plan else []
+
+        def traffic():
+            # A release seam can add triangles after simplification. Reject
+            # an oversized saved body before building either traffic copy.
+            audit(output, {"body": plan["limits"]["body"]})
+            command("-m", "tools.vehicles.far", output, *flags)
+
+        stage("traffic", ready[:2] + [TOOLS / "thin.c"], copies, traffic)
+        ready += copies
+
+    limits = {key: value for key, value in plan["limits"].items()
+              if mode == "release" or key not in ("mid", "far")}
+    proof = scratch / (mode + "-checks.json")
+    checks = [ROOT / plan["test"], TOOLS / "visibility.py"]
+    if plan.get("outline"):
+        checks.append(recipe / plan["outline"])
+
+    def verify():
+        if plan.get("outline"):
+            command(recipe / plan["outline"], ready[0])
+        command(ROOT / plan["test"], output)
+        write_json(proof, audit(output, limits))
+
+    stage(mode + "-verify", ready + checks + sources("body"), [proof], verify)
+    summary = dict(id=name, mode=mode, stages=steps, meshes=json.loads(proof.read_text()),
+                   files={str(p.relative_to(output)): digest(p) for p in ready},
+                   seconds=round(time.perf_counter() - start, 3))
+    write_json(output.parent / (name + ".json"), summary)
+    print(f"Verified {output} in {summary['seconds']} s")
+    return summary
+
+
+def install(work, mode, report, target):
+    """Copy only verified outputs, leaving local notes and credits alone."""
+    source = work / mode / report["id"]
+    if source == target:
+        return
+    for name, expected in report["files"].items():
+        dest = target / name
+        dest.parent.mkdir(exist_ok=True, parents=True)
+        draft = dest.with_name(dest.name + ".new")
+        shutil.copyfile(source / name, draft)
+        if digest(draft) != expected:
+            raise RuntimeError(f"{name} changed before installation")
+        os.replace(draft, dest)
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("recipe", type=Path)
+    cli.add_argument("work", type=Path)
+    cli.add_argument("mode", choices=("layout", "preview", "release"))
+    cli.add_argument("--install", type=Path, help="Copy verified files into this asset folder")
+    args = cli.parse_args()
+    if args.install and args.mode == "layout":
+        cli.error("A proportion study cannot be installed")
+    work = args.work.resolve()
+    report = build(args.recipe.resolve(), work, args.mode)
+    if args.install:
+        install(work, args.mode, report, args.install.resolve())
+
+
+if __name__ == "__main__":
+    main()

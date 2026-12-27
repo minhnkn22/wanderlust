@@ -1,5 +1,8 @@
 # Cars
 
+Start with the [vehicle production workflow](PIPELINE.md) for the offline profile editor, proportion GLB,
+measured preview, verified lighting cache and release checks. See the [VF 7 benchmark](../../recipes/cars/vinfast_vf7/README.md) for timings and measured limits.
+
 Two ways to a car folder that `addons/anka_world/vehicles/car.gd` opens:
 
 | For | Way | Effort |
