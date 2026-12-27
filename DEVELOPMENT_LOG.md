@@ -5,7 +5,7 @@ Branch feat/less-memory. The owner met too many red lights and asked whether the
 hand no more than 34 once somebody was hungry, thirsty or in need of a stop: now 70, and up to the car's own 155 whatever the driver needs. `godot/tests/lights.gd` drives 2,150 m through traffic without being held up.
 
 The suite had failed in all four parts with the memory build: the road deleted its walls and posts from the route it had been given, which a second game then missed. It does that in a browser only now, where there is one road.
-At 20:07 the Mac mini ran out of memory and restarted, since agents had each run something large. `~/Wanderlust-native/tools/heavy.sh` lets one of them run at a time.
+At 20:07 the Mac mini ran out of memory and restarted, since agents had each run something large. `~/Wanderlust-native/tools/heavy.sh` lets one of them run at a time. Engine: Atum World #92, merged and pinned.
 
 ## A browser that takes 2.7 GB instead of 4.6 · 27 December 2026
 
