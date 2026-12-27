@@ -1,20 +1,102 @@
 {
+ "plain": {"about": "Finishes of a front that are one plain colour: row.py and the hotel fold them into one surface (tools/kerbside/mesh.py plain).", "trim.dark": "#1a120d", "brass": "#cc9e4d", "iron": "#e6e0cc", "iron.grate": "#d1ccba", "pipe": "#5c5e5e", "step": "#757066", "porch": "#141417", "porch.board": "#0d0d0f", "roof.flat": "#4d4d4d", "wall.side": "#bdb5a3", "wall.inside": "#e6d18f", "floor.inside": "#21262e", "garage": "#4d4d52", "door": "#291a12", "roof.bay": "#1a1f2b", "shop.frame": "#1a1a1a"},
  "about": "What the houses of this part of San Francisco are like, for tools/houses/row.py. I, from looking at photographs of Bush Street between Mason and Powell and of the blocks round it: houses of three to six storeys wall to wall, bays of three sides over a ground storey of shops, garages and lobbies, cornices, fire escapes on the taller ones, stucco in pale colours with a few of brick. V: which house gets which.",
- "ground": 4.0, "storey": 3.3, "pitch": 3.5, "low": 5.5, "escape": 0.6, "out": 0.32, "detail": "far",
- "kinds": {"bays": 4, "mixed": 3, "flat": 2},
- "ground_use": {"shop": 3, "garage": 2, "window": 2},
- "uses": {"retail": {"shop": 1}, "commercial": {"shop": 3, "window": 1}, "hotel": {"window": 2, "shop": 1}},
- "palettes": ["cream", "sand", "grey", "white", "rose", "sage", "brick", "ochre", "blue"],
+ "ground": 4.0,
+ "storey": 3.3,
+ "pitch": 3.5,
+ "low": 5.5,
+ "escape": 0.6,
+ "out": 0.32,
+ "detail": "far",
+ "kinds": {
+  "bays": 4,
+  "mixed": 3,
+  "flat": 2
+ },
+ "ground_use": {
+  "shop": 3,
+  "garage": 2,
+  "window": 2
+ },
+ "uses": {
+  "retail": {
+   "shop": 1
+  },
+  "commercial": {
+   "shop": 3,
+   "window": 1
+  },
+  "hotel": {
+   "window": 2,
+   "shop": 1
+  }
+ },
+ "palettes": [
+  "cream",
+  "sand",
+  "grey",
+  "white",
+  "rose",
+  "sage",
+  "brick",
+  "ochre",
+  "blue"
+ ],
  "colours": {
-  "about": "wall, trim, band and bay roof of each palette, as colours a renderer multiplies light with. V.",
+  "about": "wall, trim, band and bay roof of each palette, as colours a renderer multiplies light with; then, where they are not the trim's and the band's, the window frames and the awnings. V, but `hotel`, which is I from the hotel's picture of its front, and `black`, I from the same picture.",
   "cream": ["#d9cfae", "#efe8d2", "#3a3530", "#2b2f36"],
-  "sand":  ["#c8b48e", "#e8dcc0", "#5b4a3a", "#3a3028"],
-  "grey":  ["#a9aba6", "#e2e2dc", "#2e3033", "#2e3033"],
-  "white": ["#e6e3d8", "#f2f0e8", "#6a6d70", "#4a4d52"],
-  "rose":  ["#c9a295", "#eee0d4", "#5a3a34", "#3a2a2a"],
-  "sage":  ["#a8b09a", "#e6e8da", "#39443a", "#2c342e"],
-  "brick": ["#8a5a48", "#d8ccb8", "#3a2a24", "#2a2422"],
+  "sand": ["#c8b48e", "#e8dcc0", "#5b4a3a", "#3a3028"],
+  "grey": ["#a9aba6", "#e2e2dc", "#2e3033", "#2e3033"],
+  "white": ["#e6e3d8", "#f2f0e8", "#6a6d70", "#4a4d52", "#2a2a2a", "#1f2a26"],
+  "rose": ["#c9a295", "#eee0d4", "#5a3a34", "#3a2a2a"],
+  "sage": ["#a8b09a", "#e6e8da", "#39443a", "#2c342e"],
+  "brick": ["#8a5a48", "#d8ccb8", "#3a2a24", "#2a2422", "#e6dfd0", "#3a2a24"],
   "ochre": ["#c9a45e", "#f0e2bc", "#4a3a22", "#33291c"],
-  "blue":  ["#93a3b0", "#e4e8ea", "#2a3540", "#26303a"]
- }
+  "blue": ["#93a3b0", "#e4e8ea", "#2a3540", "#26303a"],
+  "black": ["#38342f", "#cfc8b8", "#1e1c1a", "#1e1c1a", "#d9d4c6", "#23272b"],
+  "hotel": ["#dccfa6", "#f1ead6", "#2f2c29", "#262b38", "#f3efe2", "#20242c"]
+ },
+ "skins": {
+  "stucco": 4,
+  "boards": 2,
+  "smooth": 1
+ },
+ "near": [
+  "way/256733819#0",
+  "way/256733826#0",
+  "way/256733816#0",
+  "way/256733828#0",
+  "way/288500669#5",
+  "way/288500671#0",
+  "way/288500667#3"
+ ],
+ "fixed": {
+  "about": "I, from the hotel's own picture of its front, looked at and not kept: east of the hotel a low white house with a dark shop front under awnings, west of it a low house painted black, then a tall grey one with fire escapes; further east dark red brick. V: everything else of them.",
+  "way/256733816#0": {
+   "palette": "white",
+   "kind": "flat",
+   "awning": true,
+   "skin": "stucco"
+  },
+  "way/256733826#0": {
+   "palette": "black",
+   "kind": "flat",
+   "skin": "smooth"
+  },
+  "way/256733819#0": {
+   "palette": "grey",
+   "kind": "flat",
+   "escape": true,
+   "skin": "stucco"
+  },
+  "way/256733828#0": {
+   "palette": "brick",
+   "kind": "flat",
+   "escape": true
+  }
+ },
+ "skin_of": {
+  "brick": "brick"
+ },
+ "shaded": true
 }

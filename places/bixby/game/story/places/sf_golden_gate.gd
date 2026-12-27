@@ -12,6 +12,10 @@ extends Node3D
 ##
 ## The windows and the lamps come on by themselves when the sun is low. `lit(true)` or `lit(false)` holds them.
 const Furnished := preload("res://addons/anka_world/interior/furnished.gd")
+## Paint and glass of row houses came to Atum World with this place. An engine without them shows the fronts plain.
+const PAINTED := "res://addons/anka_world/architecture/painted.gd"
+const Scanned := preload("res://addons/anka_world/environment/scanned.gd")
+const SCANS := "res://assets/story/sf_bush/scans"
 const DATA := "res://data/story/sf_golden_gate"
 const WARM := Color(1.0, 0.8, 0.52)
 ## What each finish of the front is: colour, roughness, metal. I, from the hotel's picture of its front; the iron is white there.
@@ -23,6 +27,7 @@ const LOOKS := {
 	"porch": [Color(0.08, 0.08, 0.09), 0.55, 0.0], "porch.board": [Color(0.05, 0.05, 0.06), 0.6, 0.0], "roof.bay": [Color(0.1, 0.12, 0.17), 0.55, 0.0],
 	"roof.flat": [Color(0.3, 0.3, 0.3), 0.95, 0.0], "iron": [Color(0.9, 0.88, 0.8), 0.6, 0.3], "iron.grate": [Color(0.82, 0.8, 0.73), 0.7, 0.3],
 	"garage": [Color(0.3, 0.3, 0.32), 0.6, 0.0], "shop.frame": [Color(0.1, 0.1, 0.1), 0.5, 0.0],
+	"pipe": [Color(0.36, 0.37, 0.37), 0.6, 0.5], "step": [Color(0.46, 0.44, 0.4), 0.7, 0.0],
 	"pit.soil": [Color(0.16, 0.12, 0.09), 1.0, 0.0], "lamp.steel": [Color(0.42, 0.44, 0.45), 0.5, 0.6], "post.foot": [Color(0.2, 0.2, 0.2), 0.7, 0.3],
 }
 
@@ -30,23 +35,33 @@ const LOOKS := {
 const TONES := {"joinery.dark": Color(0.3, 0.18, 0.11), "joinery.deep": Color(0.19, 0.115, 0.075), "timber.frame": Color(0.42, 0.27, 0.17), "accent.marble": Color(0.6, 0.36, 0.31),
 	"accent.log": Color(0.33, 0.23, 0.15)}
 
+## The pictures of this house, drawn by sources/venues/sf_golden_gate/art.py: finish, picture, and its tint. Without a tint the finish
+## keeps its tone and the picture is only its figure.
+const PICTURES := {"accent.carpet": ["carpet", Color.WHITE], "accent.wicker": ["cane", Color(0.93, 0.9, 0.84)], "accent.marble": ["marble", Color.WHITE],
+	"textile.toile": ["toile", Color.WHITE], "joinery.dark": ["grain"], "joinery.deep": ["grain"], "timber.frame": ["grain"],
+	"accent.print_a": ["print_a", Color.WHITE], "accent.print_b": ["print_b", Color.WHITE], "accent.print_c": ["print_c", Color.WHITE]}
+
 ## Which colour of a palette a finish takes: wall, trim, band, bay roof.
 const PAINT := ["wall", "trim", "band", "roof.bay"]
 
 const Grove := preload("res://addons/anka_world/planting/grove.gd")
-const Distant := preload("res://addons/anka_world/vehicles/distant.gd")
+const Parked := preload("res://addons/anka_world/streets/lot_cars.gd")
 const PLANTS := "res://assets/story/sf_bush/plants"
 const CARS := "res://assets/cars"
 ## Basis.looking_at turns -Z to where the nose should look. These models look along +Z: -1.
 const NOSE := -1.0
 
 var _looks := {}
+## Paint and glass of the hotel and of the houses one walks up to: architecture/painted.gd.
+var painted: RefCounted
+var scans: RefCounted
 var town: Node3D
 ## True once the neighbours' fronts and the street's trees, lamps and cars are there.
 var around := false
 ## How long each of the two took, in milliseconds: for whoever measures.
 var timing := {}
 var grove: Node3D
+var parked: Node3D
 var _bulb: StandardMaterial3D
 var _street_lamps: Array[OmniLight3D] = []
 var _day_held := false
@@ -67,6 +82,11 @@ func _ready() -> void:
 	plan = place.plan
 	house.name = "House"
 	add_child(house)
+	scans = Scanned.open(SCANS)
+	painted = load(PAINTED).new() if ResourceLoader.exists(PAINTED) else null
+	var stucco: Dictionary = scans.rows.get("white_stucco_02", {})
+	var mean: Array = stucco.get("mean", [0.8, 0.8, 0.8])
+	if painted: painted.setup(_picture(place.get("row", "") + ".png"), scans.surface("white_stucco_02", Color.WHITE, true) if not stucco.is_empty() else null, stucco.get("metres", [1.8])[0], Color(mean[0], mean[1], mean[2]), 0.8)
 	lobby = _furnished("lobby", 0.0)
 	upper = _furnished("upper", place.upper)
 	_front()
@@ -83,11 +103,21 @@ func _ready() -> void:
 func _process(_dt: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if grove and camera: grove.update(town.global_transform.affine_inverse() * camera.global_position)
+	if parked and camera: parked.sync(town.global_transform.affine_inverse() * camera.global_position)
 	if town and camera:
 		# On the stair there is a wall on every side: the street is not drawn for an eye there.
 		var eye: Vector3 = house.global_transform.affine_inverse() * camera.global_position
 		var well: Array = plan.ground.stair
-		town.visible = not (eye.x > well[0][0] and eye.x < well[1][0] and eye.z > well[0][1] + 0.3 and eye.z < well[1][1] and eye.y > -0.5 and eye.y < 8.0)
+		var on_stair: bool = eye.x > well[0][0] and eye.x < well[1][0] and eye.z > well[0][1] + 0.3 and eye.z < well[1][1] and eye.y > -0.5 and eye.y < 8.0
+		town.visible = not on_stair
+		# From the street nobody sees into the room upstairs: its bay is glass that shows a room of its own. And from that room
+		# nobody sees the lobby, nor from 60 m down the street. Each is some forty draws.
+		var indoors: bool = eye.x > 0.0 and eye.x < plan.lot.width and eye.z > 0.0 and eye.z < plan.lot.depth
+		var upstairs: bool = eye.y > float(place.upper) - 0.6
+		if upper: upper.visible = on_stair or upstairs or (indoors and eye.z > well[0][1] - 2.0)
+		if lobby: lobby.visible = on_stair or (not upstairs and Vector2(eye.x - plan.lot.width * 0.5, eye.z).length() < 60.0)
+		# One whole car beside whoever walks by; from indoors the light copies do.
+		if parked: parked.whole = 0 if indoors else 1
 	var sun := _sun()
 	if sun == null: return
 	if grove and not _day_held: grove.light(Vector3(0.22, 0.27, 0.36) * smoothstep(-0.1, 0.25, sun.global_basis.z.y) + Vector3(sun.light_color.r, sun.light_color.g, sun.light_color.b) * sun.light_energy * 0.3 * float(sun.visible))
@@ -97,6 +127,7 @@ func _process(_dt: float) -> void:
 	if want != _on: _light(want)
 	# The rooms' light is baked: the day through their windows, and their lamps, which burn all day in a house this deep.
 	var day := smoothstep(-0.08, 0.3, high) * (1.0 if sun.visible else 0.0)
+	if painted: painted.light(Color(0.16, 0.3, 0.62) * (0.02 + day), Color(0.66, 0.76, 0.9) * (0.02 + day), day, 0.9 if _on else 0.0)
 	for room in [lobby, upper]:
 		# After dark an eye opens to the lamps: they count for more.
 		if room: room.light(Color(0.95, 0.97, 1.0) * (0.08 + 4.2 * day), Color(1.0, 0.93, 0.82) * lerpf(4.0, 1.7, day))
@@ -186,10 +217,23 @@ func _furnished(name: String, up: float) -> Node3D:
 		# Wood and stone come without their colour: here it is as one tone.
 		for i in node.mesh.get_surface_count():
 			var finish: String = node.mesh.surface_get_material(i).resource_name
-			if not TONES.has(finish): continue
 			var m: Material = node.get_active_material(i)
-			if m is ShaderMaterial: m.set_shader_parameter("tint", TONES[finish])
-			elif m is BaseMaterial3D: m.albedo_color = TONES[finish]
+			if TONES.has(finish):
+				if m is ShaderMaterial: m.set_shader_parameter("tint", TONES[finish])
+				elif m is BaseMaterial3D: m.albedo_color = TONES[finish]
+			var wood: Dictionary = scans.rows.get("walnut_veneer", {})
+			if TONES.has(finish) and PICTURES.get(finish, [""])[0] == "grain" and m is ShaderMaterial and not wood.is_empty():
+				# Wood is a scanned veneer under its own tone: the tone divided by the scan's mean colour.
+				var tone: Color = TONES[finish].srgb_to_linear()
+				m.set_shader_parameter("picture", load(SCANS.path_join("walnut_veneer/walnut_veneer_diff.jpg")))
+				m.set_shader_parameter("tint", Color(tone.r / wood.mean[0], tone.g / wood.mean[1], tone.b / wood.mean[2]).linear_to_srgb())
+				continue
+			if PICTURES.has(finish) and m is ShaderMaterial:
+				var drawn: Array = PICTURES[finish]
+				var picture := _picture(DATA.path_join("pictures/%s.png" % drawn[0]))
+				if picture == null: continue
+				m.set_shader_parameter("picture", picture)
+				if drawn.size() > 1: m.set_shader_parameter("tint", drawn[1])
 		node.layers = 2
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return made
@@ -201,6 +245,7 @@ func _front() -> void:
 	if scene == null: return
 	house.add_child(scene)
 	_dress(scene, {})
+	if painted: painted.dress(scene, {"paint": painted.wall, "window": painted.glass})
 
 
 ## The neighbours' fronts along the street, from tools/houses/row.py: written in the town's metres, so they are set back by where this
@@ -218,7 +263,10 @@ func _row() -> void:
 	paint.roughness = 0.88
 	_looks["paint"] = paint
 	_dress(scene, {})
-	for node: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false): node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# The houses one walks up to are another mesh: their paint knows stucco from boards, and there are rooms behind their glass.
+	for node: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+		if node.name == "near" and painted: painted.dress(node, {"paint": painted.wall, "window": painted.glass})
+		elif node.name != "near": node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 ## The neighbours and the street come one picture after the house and one after the other, so that no picture waits for all three.
@@ -259,6 +307,12 @@ func _street() -> void:
 		_bulb.emission = Color(1.0, 0.9, 0.72)
 		_bulb.emission_energy_multiplier = 3.0
 		_looks["lamp.glass"] = _bulb
+		# Mended asphalt and driveways lie on scans, under the tone their points carry.
+		for row: Array in [["asphalt", "asphalt_04", Color(0.6, 0.6, 0.62)], ["concrete", "concrete_floor_worn_001", Color(2.9, 2.8, 2.7)]]:
+			var laid: StandardMaterial3D = scans.surface(row[1], row[2], false).duplicate() if scans.rows.has(row[1]) else StandardMaterial3D.new()
+			laid.vertex_color_use_as_albedo = true
+			laid.vertex_color_is_srgb = true
+			_looks[row[0]] = laid
 		_dress(scene, {})
 		for node: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false): node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# A light under each lamp near the house: further ones are seen as their glass alone.
@@ -268,9 +322,9 @@ func _street() -> void:
 		if p.distance_to(here) > 75.0: continue
 		var lamp := OmniLight3D.new()
 		lamp.position = p - Vector3(0, 0.4, 0)
-		lamp.omni_range = 20.0
-		lamp.omni_attenuation = 1.4
-		lamp.light_energy = 2.4
+		lamp.omni_range = 26.0
+		lamp.omni_attenuation = 1.0
+		lamp.light_energy = 4.5
 		lamp.light_color = Color(1.0, 0.86, 0.66)
 		lamp.shadow_enabled = false
 		lamp.light_cull_mask = 1
@@ -280,7 +334,7 @@ func _street() -> void:
 		grove = Grove.new()
 		grove.name = "Trees"
 		_town().add_child(grove)
-		if grove.open(PLANTS, {"near": 60.0, "mid": 400.0, "band": 8.0, "step": 1.5, "breeze": 0.05}):
+		if grove.open(PLANTS, {"near": 45.0, "mid": 400.0, "band": 8.0, "step": 1.5, "breeze": 0.05, "mid_shadows": false}):
 			var rows := {}
 			for row: Array in dress.get("trees", []):
 				if not rows.has(row[0]): rows[row[0]] = PackedFloat32Array()
@@ -293,18 +347,23 @@ func _street() -> void:
 			grove = null
 	var cars: Array = dress.get("cars", [])
 	if cars.is_empty(): return
-	var parked: Node3D = Distant.new()
+	# Whole cars beside whoever walks by, light copies further off: streets/lot_cars.gd.
+	parked = Parked.new()
 	parked.name = "Parked"
+	parked.near = 14.0
+	parked.whole = 1
+	parked.plain = 40.0
 	_town().add_child(parked)
-	parked.begin()
+	var rows := []
+	var kinds := []
 	for row: Dictionary in cars:
 		var folder := CARS.path_join(row.car)
-		if not parked.add(folder): continue
-		var p := Vector3(row.at[0], row.at[1], row.at[2])
+		if not FileAccess.file_exists(folder.path_join("sheet.json")): continue
 		# The car's nose looks along the street and rises with it.
 		var nose := Vector3(row.heading[0], row.slope, row.heading[1]).normalized()
-		parked.put(folder, Transform3D(Basis.looking_at(nose * NOSE, Vector3.UP), p), Color(row.paint), 0, parked.FINE if p.distance_to(here) < 32.0 else parked.PLAIN)
-	parked.finish()
+		rows.append({"at": Transform3D(Basis.looking_at(nose * NOSE, Vector3.UP), Vector3(row.at[0], row.at[1], row.at[2])), "model": kinds.size()})
+		kinds.append({"folder": folder, "paint": row.paint})
+	parked.setup(rows, kinds)
 
 
 ## The light on level ground, as lighting/light_rig.gd has it. Without it the trees read it off the sun.
@@ -341,7 +400,15 @@ func _dress(scene: Node3D, colours: Dictionary) -> void:
 		_lit.emission_enabled = true
 		_lit.emission = WARM
 		for k in ["window.pane", "window.lit", "door.glass"]: _looks[k] = _glass if k != "window.lit" else _lit
+	if not _looks.has("plain"):
+		# Everything of one plain colour is one surface whose points carry it.
+		var flat := StandardMaterial3D.new()
+		flat.vertex_color_use_as_albedo = true
+		flat.vertex_color_is_srgb = true
+		flat.roughness = 0.7
+		_looks["plain"] = flat
 	for node: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+		if node.mesh == null: continue
 		for i in node.mesh.get_surface_count():
 			var finish: String = node.mesh.surface_get_material(i).resource_name
 			if not _looks.has(finish):
