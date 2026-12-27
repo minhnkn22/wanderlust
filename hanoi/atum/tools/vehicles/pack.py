@@ -217,7 +217,7 @@ def folds(v, n, f, least=6.0, long=0.014):
     return out
 
 
-def mend(v, n, f, i, sharp=0.95):
+def mend(v, n, f, i, sharp=0.95, *, keep_slivers=False):
     """Give corners back their own direction. Thinning can leave a face with
     the direction of the hem or wall beside it, which mirrors as a black
     spike. A shoulder drawn with large triangles turns up to 18 degrees and
@@ -228,6 +228,18 @@ def mend(v, n, f, i, sharp=0.95):
     face /= np.maximum(np.linalg.norm(face, axis=1, keepdims=True), 1e-12)
     face *= np.where((n[t] * face[:, None]).sum((1, 2)) < 0, -1, 1)[:, None]
     wrong = np.argwhere((n[t] * face[:, None]).sum(2) < sharp)
+    if keep_slivers and len(wrong):
+        # The cross product of nearly collinear edges is a poor estimate
+        # of the surface direction. Trust the three original normals only
+        # where they agree within six degrees. Still repair genuine hems.
+        which, back = np.unique(wrong[:, 0], return_inverse=True)
+        corners = t[which]
+        edges = v[corners] - v[np.roll(corners, 1, axis=1)]
+        area2 = np.linalg.norm(np.cross(edges[:, 0], edges[:, 1]), axis=1)
+        longest2 = np.max(np.sum(edges ** 2, axis=2), axis=1)
+        narrow = area2 < .02 * longest2  # altitude / longest edge
+        agree = np.sum(n[corners] * n[np.roll(corners, 1, axis=1)], axis=2).min(axis=1) > np.cos(np.radians(6))
+        wrong = wrong[~(narrow & agree)[back]]
     if not len(wrong):
         return t, n[t]
     near = n[t].copy()
@@ -420,7 +432,12 @@ def write(
             tone.get(m, 0.0005),
             lock=lock,
         )
-        t_, near = (i.reshape(-1, 3), n[i.reshape(-1, 3)]) if m in rounded else mend(v, n, f, i)
+        if m in rounded:
+            t_ = i.reshape(-1, 3)
+            near = n[t_]
+        else:
+            keep_slivers = m in mirrors and rule.get("keep_slivers", False)
+            t_, near = mend(v, n, f, i, keep_slivers=keep_slivers)
         if lock is not None:
             near = np.where(lock[t_].all(1)[:, None, None], n[t_], near)
         own = inside(v, n, seen, t_, near, seams[m]).ravel() if m in seams and seen is not None else None

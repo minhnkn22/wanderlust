@@ -391,3 +391,13 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 - **What is called a height is a difference.** A sheet of heights of plants had trees on a bare rock, because the ground it counted from was not ours. Ask of every such number from where it was measured, and hold it against the other half when that exists.
 - **Try a new rule on the old places before it is one.** A rule that took 25,000 points of rock out of seven stretches took 360,000 out of three others, where the survey was of another year. The count alone gave it away. Print how much a cure changes, for every place that has it, and look at the one that is out of line.
 - **A good library has a bad file.** Tracks shone like wet brick through eight stretches, and light, rain and colour were all looked at first. The scan's own roughness was nought in every pixel, as published. When a surface looks wrong, print the least, the mean and the greatest of each of its pictures before touching the light, and let the tool that fetches look once so that nobody else has to.
+
+## Vehicle reflections
+
+- **A silhouette cannot locate the top of a curved pane.** The VF 7 roof followed the side photograph while
+  its centre dipped almost 36 mm below the glass to either side. Fit sections as well as outlines, identify
+  estimates, then check the glass crown and the adjoining pillar seals on the reduced mesh.
+- **Compare reflections before and after export.** The VF 7 bonnet developed bright specks despite less
+  than a millimetre of height error in the central sample. A very thin triangle had been given a sideways
+  normal during repair. Test the three original directions for agreement before trusting its face normal.
+  On dark wheels check the direction of the sidewalls before adjusting the material or baking shade.

@@ -32,6 +32,21 @@ Run `python3 tests/body_panels.py` for invented cases and `python3 tests/vf7.py`
 These checks run offline and add no draw calls. The shared paint and glazing shaders accept optional
 `coat_roughness` and `outside_specular` respectively. The defaults stay 0.03 and 0.72.
 
+### Preserve reflections when reducing a painted mesh
+
+A long, narrow triangle can have a face normal almost perpendicular to the original surface.
+In the finish settings for `pack.write`, use `mirrors={"paint": dict(error=.00022, turn=.28, keep_slivers=True)}`
+for the VF 7 example. The turn weight gives surface direction more influence when choosing edges to collapse.
+The optional flag changes how the packer repairs normals after that choice. On triangles whose altitude is
+less than 2% of their longest edge it keeps the source directions if all three agree within 6 degrees.
+Corners beside a turned hem can disagree and still need the usual repair. Leave the flag off if the
+source normals are unreliable. It has no effect on finishes in `rounded`, which already keep their normals.
+
+This adds offline work proportional to the number of faces flagged for repair. A higher turn weight can
+increase the triangle count. Compare the exported paint with the original cut sheet under moving lights.
+`python3 tests/vehicle_tools.py` checks a horizontal panel, a vertical panel and a real change of direction.
+The VF 7 recipe gives the cost on one car. Other recipes keep their settings.
+
 ## Taking in somebody's model
 
 ```sh

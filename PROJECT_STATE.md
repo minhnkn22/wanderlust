@@ -1,5 +1,9 @@
 # Wanderlust · Project state
 
+## Hanoi VF 7 surface review · 27 December 2026
+
+On `feat/fleet-fidelity`, Hanoi pins Atum World `3a81317` for a revised VF 7. The remaining fleet is unchanged. [Hanoi state](hanoi/STATE.md) records the checks and outstanding review.
+
 ## The real houses along Malibu's beach · 25 December 2026
 
 Branch feat/beach-fronts. [120 houses between the highway and the sand](docs/godot-beach-houses.md) have their real places, heights and roofs out of public surveys, and invented fronts in the manner of the place. They cost no more than the blocks before them. The engine's half is Atum World's `tools/houses` and `fronts/`.

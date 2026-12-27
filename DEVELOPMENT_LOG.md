@@ -1,4 +1,9 @@
 # Wanderlust development log
+
+## Hanoi VF 7 glass, paint and tyre lighting · 27 December 2026
+
+Updated the Hanoi engine pin to `3a81317` on `feat/fleet-fidelity`. Compared five middle and three full quality camera pairs against `bdf298c` in Sapphire. All 16 frames passed the game image checks. All nine Hanoi tests passed with longer local time limits. Checked steering and 54 shared traffic instances on the resulting pin. The two local stand-ins are outside the fleet check. The rear lamp corner, bonnet reflections and Mac frame times still need review.
+
 ## Big Creek, and a bridge from its engineer's own drawing · 26 December 2026
 
 Branch feat/big-creek, the engine's half is feat/arches-in-a-row, its #73. The tenth stretch goes from Dolan Creek past the reserve at Big Creek: 5.0 km, Big Creek Bridge of 1938, 11 houses of which a laser saw 8, 61,494 trees. [Where the place stands](places/bixby/STATE.md).
