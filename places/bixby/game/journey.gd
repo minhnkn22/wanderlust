@@ -61,6 +61,7 @@ var stamps := {}
 var paid_venues := {}
 var checked_in_venues := {}
 var applied_legs := {}
+var leg_driven_m := 0.0
 var card_index := 0
 var end_card_open := false
 var free_roam := false
@@ -174,9 +175,10 @@ func service_reason_text(need_id: String) -> String:
 	return need_id
 
 
-## Picks the ahead service stop in `stretch_id` for `need_id`, skipping `refused`.
+## Picks the ahead service stop in `stretch_id` (and optionally upcoming `extra_stretches`
+## formatted as `[{"id": sid, "offset": Vector2(dx, dz)}]`) for `need_id`, skipping `refused`.
 ## For power/battery, picks the LAST reachable stop before reserve runs out (so we don't stop early if a further one is safely reachable).
-func pick_service_stop(stretch_id: String, car_pos: Vector3, heading: Vector3, need_id: String, refused := {}) -> Dictionary:
+func pick_service_stop(stretch_id: String, car_pos: Vector3, heading: Vector3, need_id: String, refused := {}, extra_stretches := []) -> Dictionary:
 	if stretch_id == "" or need_id == "":
 		return {}
 	var flat_h := Vector2(heading.x, heading.z)
@@ -184,39 +186,62 @@ func pick_service_stop(stretch_id: String, car_pos: Vector3, heading: Vector3, n
 		flat_h = flat_h.normalized()
 	else:
 		flat_h = Vector2(0.0, -1.0)
+	var groups := [{"id": stretch_id, "offset": Vector2.ZERO, "ahead_stretch": false}]
+	for row in extra_stretches:
+		if row is Dictionary and str(row.get("id", "")) != "":
+			groups.append({"id": str(row.id), "offset": row.get("offset", Vector2.ZERO), "ahead_stretch": true})
 	var ahead := []
-	for sv in services_in_stretch(stretch_id):
-		var sid := str(sv.get("id", ""))
-		if sid == "" or bool(refused.get(sid, false)):
-			continue
-		if not service_matches_need(sv, need_id):
-			continue
-		var at: Array = sv.get("at", [])
-		if at.size() < 2:
-			continue
-		var delta := Vector2(float(at[0]) - car_pos.x, float(at[1]) - car_pos.z)
-		var dist := delta.length()
-		if dist < 24.0 or dist > 3800.0:
-			continue
-		if delta.normalized().dot(flat_h) < 0.15:
-			continue
-		ahead.append([dist, sv])
+	for grp in groups:
+		var sid_group: String = grp.id
+		var off: Vector2 = grp.offset
+		var is_next: bool = grp.ahead_stretch
+		var max_dist := 14000.0 if is_next else 6500.0
+		for sv in services_in_stretch(sid_group):
+			var sid := str(sv.get("id", ""))
+			if sid == "" or bool(refused.get(sid, false)):
+				continue
+			if not service_matches_need(sv, need_id):
+				continue
+			var at: Array = sv.get("at", [])
+			if at.size() < 2:
+				continue
+			var wx := float(at[0]) + off.x
+			var wz := float(at[1]) + off.y
+			var delta := Vector2(wx - car_pos.x, wz - car_pos.z)
+			var dist := delta.length()
+			if dist < 24.0 or dist > max_dist:
+				continue
+			if not is_next and delta.normalized().dot(flat_h) < 0.15:
+				continue
+			var entry: Dictionary = sv.duplicate(true)
+			entry["local_at"] = [wx, wz]
+			ahead.append([dist, entry])
 	if ahead.is_empty():
 		return {}
 	ahead.sort_custom(func(a, b): return a[0] < b[0])
 	var pid := str(trip.rules.power.get("id", "battery"))
 	if need_id == pid:
+		var electric := bool(trip.rules.power.get("electric", true))
 		var range_m := float(trip.rules.power.get("range_m", 492459.264))
 		var rem_m := (trip.power / 100.0) * range_m
 		var safe_m := maxf(0.0, rem_m - 4000.0)
+		# For EVs, prefer real charging stations over plain fuel stops whenever one is reachable.
+		var pool := ahead
+		if electric:
+			var chargers := ahead.filter(func(r): return (r[1].get("services", []) as Array).has("charge"))
+			if not chargers.is_empty():
+				pool = chargers
+		# Prefer a suitable stop in the current stretch before deferring to the next stretch.
+		var local_pool := pool.filter(func(r): return str(r[1].get("stretch", "")) == stretch_id)
+		var pick_from := local_pool if not local_pool.is_empty() else pool
 		var chosen: Dictionary = {}
-		for row in ahead:
+		for row in pick_from:
 			if float(row[0]) <= safe_m:
 				chosen = row[1]
 		if not chosen.is_empty():
 			return chosen
 		# If already inside reserve margin, take the nearest stop ahead we can still reach (or closest).
-		return ahead[0][1]
+		return pick_from[0][1]
 	return ahead[0][1]
 
 
@@ -275,6 +300,7 @@ func reset() -> void:
 	paid_venues = {}
 	checked_in_venues = {}
 	applied_legs = {}
+	leg_driven_m = 0.0
 	for cp in checkpoints:
 		preview_stamps[str(cp.id)] = false
 	end_card_open = false
@@ -448,8 +474,12 @@ func advance_cut() -> Dictionary:
 	var sim := {"distance_m": 0.0, "road_pay": 0, "notices": []}
 	if leg_m > 0.0 and not bool(applied_legs.get(leg_key, false)):
 		applied_legs[leg_key] = true
-		var cut_speed := float(data.get("trip", {}).get("cut_speed_mps", 24.0))
-		sim = trip.simulate_leg(leg_m, cut_speed, {"dt": 1.0, "on_highway": true})
+		# Subtract distance already driven since the previous checkpoint so driving + N never double-counts a leg.
+		var remaining_m := maxf(0.0, leg_m - leg_driven_m)
+		if remaining_m > 0.0:
+			var cut_speed := float(data.get("trip", {}).get("cut_speed_mps", 24.0))
+			sim = trip.simulate_leg(remaining_m, cut_speed, {"dt": 1.0, "on_highway": true})
+	leg_driven_m = 0.0
 	if not visit:
 		preview_stamps[cp_id] = true
 	if next_scene != "":
@@ -478,7 +508,9 @@ func advance_cut() -> Dictionary:
 
 ## Advances live clock, needs, battery, road pay, and charging. Returns `{notices, road_pay, charge_done}`.
 func step_trip(dt: float, speed_mps: float, walking: bool, on_highway: bool, moved_m := -1.0) -> Dictionary:
+	var before_m := trip.distance_m
 	var res := trip.step(dt, speed_mps, walking, 1.0, on_highway, moved_m)
+	leg_driven_m += maxf(0.0, trip.distance_m - before_m)
 	if not res.notices.is_empty():
 		last_notice = str(res.notices[0])
 	return res
@@ -505,6 +537,8 @@ func check_proximity(pos: Vector3, stretch_id := "") -> Dictionary:
 		var dist := Vector2(pos.x - target.x, pos.z - target.z).length()
 		if dist <= float(cp.get("radius", 45.0)):
 			preview_stamps[cp_id] = true
+			applied_legs["cut:" + cp_id] = true
+			leg_driven_m = 0.0
 			var msg := _arrival_text(cp)
 			last_notice = msg
 			return {"ok": true, "id": cp_id, "name": str(cp.get("name", cp_id)), "message": msg}
@@ -581,6 +615,7 @@ func pay_order(venue_id: String, item_ids := [], tip_percent := -1) -> Dictionar
 		if str(cp.get("rule", "")) == "order" and str(cp.get("venue", "")) == venue_id:
 			preview_stamps[str(cp.id)] = true
 			earned_id = str(cp.id)
+			leg_driven_m = 0.0
 	var msg := "Paid %s at %s (%s)" % [
 		money_text(total),
 		str(venues[venue_id].get("name", venue_id)),
@@ -608,6 +643,7 @@ func check_in(venue_id: String) -> Dictionary:
 		if str(cp.get("rule", "")) == "checkin" and str(cp.get("venue", "")) == venue_id:
 			preview_stamps[str(cp.id)] = true
 			earned_id = str(cp.id)
+			leg_driven_m = 0.0
 	if not already and not free_roam and earned_id != "":
 		end_card_open = true
 	var msg := str(v.get("welcome", "Checked in."))
@@ -658,6 +694,7 @@ func add_driven_metres(metres: float) -> void:
 	if metres > 0.0 and is_finite(metres):
 		var prev := trip.distance_m
 		trip.distance_m += metres
+		leg_driven_m += metres
 		trip._apply_road_pay(prev, trip.distance_m)
 
 
@@ -804,6 +841,7 @@ func snapshot() -> Dictionary:
 		"paid_venues": paid_venues.duplicate(true),
 		"checked_in_venues": checked_in_venues.duplicate(true),
 		"applied_legs": applied_legs.duplicate(true),
+		"leg_driven_m": leg_driven_m,
 		"card_index": card_index,
 		"end_card_open": end_card_open,
 		"free_roam": free_roam,
@@ -847,6 +885,8 @@ func restore(from: Dictionary) -> void:
 	var saved_legs = from.get("applied_legs", {})
 	if saved_legs is Dictionary:
 		applied_legs = saved_legs.duplicate(true)
+	if from.has("leg_driven_m") and is_finite(float(from.leg_driven_m)):
+		leg_driven_m = maxf(0.0, float(from.leg_driven_m))
 	card_index = int(from.get("card_index", card_index))
 	end_card_open = bool(from.get("end_card_open", end_card_open))
 	free_roam = bool(from.get("free_roam", free_roam))

@@ -93,6 +93,7 @@ var _lit_hour := -99.0
 var _auto_stop := {}
 var _auto_need := ""
 var _auto_wait := 0.0
+var _auto_ahead_id := ""
 var _refused_stops := {}
 
 
@@ -323,13 +324,44 @@ func _unmount_road() -> void:
 	camera.far = 2000.0
 
 
+func _road_known_in_file(spec: Dictionary, sid: String) -> bool:
+	var list_raw = JSON.parse_string(FileAccess.get_file_as_string(str(spec.get("road", ""))))
+	if not list_raw is Array:
+		return false
+	for row in list_raw:
+		if row is Dictionary and str(row.get("id", "")) == sid:
+			return true
+	return false
+
+
+## Resolves the requested stretch against what is installed in `candidate.list`.
+## In a 3-stretch local checkout (without all 15 stretches), valid road.json stretches beyond
+## `candidate.list` fall back to `fallback_stretch`; invalid/unknown IDs (such as "missing") still fail.
+func _resolve_stretch_in(spec: Dictionary, candidate: Road, wanted_sid: String, wanted_at: Vector3) -> Dictionary:
+	var sid := wanted_sid if not wanted_sid.is_empty() else str(spec.get("start_stretch", candidate.list[0].id))
+	var at := wanted_at if wanted_at.is_finite() else _vec3(spec.get("start_at", [0.0, 0.0, 0.0]))
+	if not candidate.row(sid).is_empty():
+		return {"sid": sid, "at": at, "fallback": false}
+	if not OS.has_feature("web") and _road_known_in_file(spec, sid):
+		var fb := str(spec.get("fallback_stretch", ""))
+		if not fb.is_empty() and not candidate.row(fb).is_empty():
+			return {"sid": fb, "at": _vec3(spec.get("fallback_at", [0.0, 0.0, 0.0])), "fallback": true}
+	return {"sid": sid, "at": at, "fallback": false}
+
+
 func _is_road_local(spec: Dictionary, start_stretch := "") -> bool:
 	var stretches_dir := str(spec.get("stretches", ""))
 	var sid := start_stretch if not start_stretch.is_empty() else str(spec.get("start_stretch", ""))
 	if sid.is_empty():
 		var list_raw = JSON.parse_string(FileAccess.get_file_as_string(str(spec.get("road", ""))))
 		if list_raw is Array and not list_raw.is_empty(): sid = str(list_raw[0].id)
-	return not sid.is_empty() and FileAccess.file_exists(stretches_dir.path_join(sid + "/town/town.json"))
+	if not sid.is_empty() and FileAccess.file_exists(stretches_dir.path_join(sid + "/town/town.json")):
+		return true
+	if not OS.has_feature("web") and _road_known_in_file(spec, sid):
+		var fb := str(spec.get("fallback_stretch", ""))
+		if not fb.is_empty() and FileAccess.file_exists(stretches_dir.path_join(fb + "/town/town.json")):
+			return true
+	return false
 
 
 func _ensure_road_scans(timeout_ms: int) -> bool:
@@ -437,7 +469,8 @@ func _stage_road_candidate(spec: Dictionary, start_stretch := "", start_at := Ve
 	if not candidate.open(str(spec.road), str(spec.stretches)):
 		candidate.queue_free()
 		return {"ok": false, "reason": "open"}
-	var sid := start_stretch if not start_stretch.is_empty() else str(spec.get("start_stretch", candidate.list[0].id))
+	var resolved := _resolve_stretch_in(spec, candidate, start_stretch, start_at)
+	var sid: String = resolved.sid
 	if not candidate.ready_stretch(sid):
 		candidate.bring(sid, 0.0)
 		var began := Time.get_ticks_msec()
@@ -446,7 +479,7 @@ func _stage_road_candidate(spec: Dictionary, start_stretch := "", start_at := Ve
 	if not candidate.ready_stretch(sid):
 		candidate.queue_free()
 		return {"ok": false, "reason": "stretch"}
-	var at := start_at if start_at.is_finite() else _vec3(spec.get("start_at", [0.0, 0.0, 0.0]))
+	var at: Vector3 = resolved.at
 	if not candidate.start(sid, at, ROAD_SOON):
 		candidate.queue_free()
 		return {"ok": false, "reason": "start"}
@@ -512,8 +545,9 @@ func _open_road(spec: Dictionary, start_stretch := "", start_at := Vector3.INF) 
 	if not candidate.open(str(spec.road), str(spec.stretches)):
 		candidate.queue_free()
 		return false
-	var sid := start_stretch if not start_stretch.is_empty() else str(spec.get("start_stretch", candidate.list[0].id))
-	var at := start_at if start_at.is_finite() else _vec3(spec.get("start_at", [0.0, 0.0, 0.0]))
+	var resolved := _resolve_stretch_in(spec, candidate, start_stretch, start_at)
+	var sid: String = resolved.sid
+	var at: Vector3 = resolved.at
 	if not candidate.start(sid, at, ROAD_SOON):
 		candidate.queue_free()
 		return false
@@ -1006,12 +1040,18 @@ func _travel(scene_id: String, sid := "", at := Vector3.INF, advance := false, v
 		var arrived := true
 		var staged := {}
 		if scene_id == _mounted_scene and road != null and sid != "":
-			arrived = await _wait_stretch(sid) and road.start(sid, at, ROAD_SOON)
-			if arrived:
-				_road_on = false
-				if ride: ride.driver.release()
-				_on_road_moved(Vector3.ZERO)
-				_place_on_road(at)
+			var res_in := _resolve_stretch_in(spec, road, sid, at)
+			var target_sid: String = res_in.sid
+			var target_at: Vector3 = res_in.at
+			if bool(res_in.fallback) and road.here != null and road.here.id == target_sid:
+				arrived = true
+			else:
+				arrived = await _wait_stretch(target_sid) and road.start(target_sid, target_at, ROAD_SOON)
+				if arrived:
+					_road_on = false
+					if ride: ride.driver.release()
+					_on_road_moved(Vector3.ZERO)
+					_place_on_road(target_at)
 		elif scene_id != _mounted_scene:
 			if spec.has("road"):
 				staged = await _stage_road_candidate(spec, sid, at)
@@ -1247,6 +1287,11 @@ func _process(dt: float) -> void:
 	if arrived.get("ok", false):
 		hud.say(str(arrived.get("message", "")), 7.0)
 		_save_now()
+		# If autopilot is driving north on Highway 1 and just reached a stop, keep driving north to the next one.
+		if road != null and _road_on and ride != null and ride.driver.driving_itself() and ride.driver.parking_state() == "":
+			var next_to := _road_target()
+			if next_to.is_finite():
+				ride.go(next_to)
 	_check_venue_cues()
 	_ahead_step()
 	hud.show_now(dt)
@@ -1578,6 +1623,29 @@ func _restore_road_async(from: Dictionary, scene_id: String, saved_stretch: Stri
 		_publish_web_state()
 
 
+## Upcoming stretches along `_road_way` with offsets in `road.here`'s local frame so autopilot can plan across joins.
+func _ahead_stretch_offsets(max_ahead := 2) -> Array:
+	if road == null or road.here == null:
+		return []
+	var here_idx := -1
+	for i in road.list.size():
+		if str(road.list[i].id) == road.here.id:
+			here_idx = i
+			break
+	if here_idx < 0:
+		return []
+	var here_at := road.here.at
+	var out := []
+	for step in range(1, max_ahead + 1):
+		var idx := here_idx + _road_way * step
+		if idx < 0 or idx >= road.list.size():
+			break
+		var r: Dictionary = road.list[idx]
+		var rat: Array = r.get("at", [0, 0])
+		out.append({"id": str(r.id), "offset": Vector2(float(rat[0]) - float(here_at.x), float(rat[1]) - float(here_at.y))})
+	return out
+
+
 func _step_auto_service(dt: float) -> void:
 	if road == null or road.here == null or ride == null:
 		return
@@ -1585,12 +1653,25 @@ func _step_auto_service(dt: float) -> void:
 	if pstate == "":
 		var need := journey.trip.needs_service()
 		if need == "":
+			_auto_ahead_id = ""
 			return
-		var cand := journey.pick_service_stop(road.here.id, ride.car.position, -ride.car.basis.z, need, _refused_stops)
+		var cand := journey.pick_service_stop(road.here.id, ride.car.position, -ride.car.basis.z, need, _refused_stops, _ahead_stretch_offsets(1))
 		if cand.is_empty():
 			return
-		var pt := Vector3(float(cand.at[0]), 0.0, float(cand.at[1]))
-		var res := ride.pull_in(pt, {"continue_to": _road_target(), "search_radius": 110.0})
+		# If the chosen service stop lies in an upcoming stretch (e.g. Nepenthe charger while still in Partington),
+		# keep driving north across the join and pull in once that stretch becomes active.
+		if str(cand.get("stretch", "")) != road.here.id:
+			var cid := str(cand.get("id", ""))
+			if _auto_ahead_id != cid:
+				_auto_ahead_id = cid
+				hud.say("Heading for %s ahead (%s)" % [str(cand.name), journey.service_reason_text(need)], 5.0)
+			return
+		_auto_ahead_id = ""
+		var sx := float(cand.at[0])
+		var sz := float(cand.at[1])
+		var sy: float = road.height_at(sx, sz)
+		var pt := Vector3(sx, sy if is_finite(sy) else ride.car.position.y, sz)
+		var res := ride.pull_in(pt, {"continue_to": _road_target(), "search_radius": 160.0})
 		if res.get("ok", false):
 			_auto_stop = cand
 			_auto_need = need

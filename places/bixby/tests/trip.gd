@@ -143,6 +143,36 @@ func run() -> void:
 	var rr_res := j.use_service(rr_stop)
 	check(rr_res.ok and absf(j.comfort - 100.0) < 1e-3, "Restroom restores comfort to 100")
 
+	# 7b. Cross-stretch service lookahead: driving north in partington with low battery finds the real charger in nepenthe.
+	j.battery = 18.0
+	var nepenthe_offset := Vector2(14016.0 - 17856.0, 17664.0 - 20544.0)
+	var picked_ahead := j.pick_service_stop("partington", Vector3(0.0, 0.0, 0.0), Vector3(0.0, 0.0, -1.0), "battery", {}, [{"id": "nepenthe", "offset": nepenthe_offset}])
+	check(str(picked_ahead.get("id", "")) == "nepenthe_charge_1" and str(picked_ahead.get("stretch", "")) == "nepenthe", "Cross-stretch lookahead picks real Nepenthe charger from Partington (got %s)" % [picked_ahead.get("id", "")])
+
+	# 7c. Driven distance + N leg distance never double-count; proximity arrival stamps road stops and resets leg_driven_m.
+	var jd := Journey.new()
+	check(jd.open("res://data/journey.json"), "Fresh journey opens for double-count test")
+	while jd.card_open(): jd.advance_opening()
+	jd.pay_order("sm/bubueys")
+	for _s in 8: # incline .. gorda (arrives on plaskett)
+		jd.advance_cut()
+	check(jd.active_pin().id == "julia-pfeiffer" and jd.active_pin().stretch == "mcway" and not jd.active_pin().cut and jd.active_pin().allow_cut, "After gorda, next stop is julia-pfeiffer on mcway")
+	var dist_at_plaskett := jd.driven_metres
+	# Simulate driving 15,000 m north toward Julia Pfeiffer Burns, save/restore mid-leg, then press N.
+	jd.add_driven_metres(15000.0)
+	var snap_mid := jd.snapshot()
+	var jd_reloaded := Journey.new()
+	jd_reloaded.open("res://data/journey.json")
+	jd_reloaded.restore(snap_mid)
+	check(absf(jd_reloaded.leg_driven_m - 15000.0) < 0.1, "leg_driven_m persists across snapshot/restore")
+	var cut_jp := jd_reloaded.advance_cut()
+	check(cut_jp.ok and cut_jp.id == "julia-pfeiffer", "N advances to julia-pfeiffer")
+	check(absf((jd_reloaded.driven_metres - dist_at_plaskett) - 43229.0) < 1.0, "Driving 15 km + N adds exact 43,229 m total, never double-counting (got %.1f)" % (jd_reloaded.driven_metres - dist_at_plaskett))
+	check(absf(jd_reloaded.leg_driven_m) < 0.01, "leg_driven_m resets after checkpoint earned")
+	# Driving into Bixby viewpoint radius stamps bixby by proximity without N and prevents later N re-count.
+	var arr_bix := jd_reloaded.check_proximity(Vector3(-66.0, 87.0, -166.0), "bixby")
+	check(arr_bix.get("ok", false) and arr_bix.id == "bixby" and jd_reloaded.applied_legs.get("cut:bixby", false), "Driving to Bixby viewpoint stamps bixby and marks leg applied")
+
 	# 8. Verify live story scene moves gauges & allows free driving even at 0% battery.
 	var save_dir := OS.get_cache_dir().path_join("wanderlust-trip-test-%d" % OS.get_process_id())
 	var scene: Node3D = load("res://story.tscn").instantiate()

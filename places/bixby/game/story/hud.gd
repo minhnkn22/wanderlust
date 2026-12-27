@@ -205,7 +205,8 @@ func show_now(dt: float) -> void:
 		var left: float = Vector2(game.walker.body.x - pin.at.x, game.walker.body.z - pin.at.z).length()
 		cue.show_cue("arrive" if left < 160.0 else "straight", far(left), pin.name, info.area)
 	var pins := []
-	if pin and not pin.cut and pin.at.is_finite(): pins.append({"at": Vector2(pin.at.x, pin.at.z), "letter": pin.letter if pin.letter else "S", "colour": PINS.get(pin.get("kind", ""), Color("31566b"))})
+	var pin_here: bool = not pin.is_empty() and not pin.cut and pin.at.is_finite() and (str(pin.get("stretch", "")) == "" or (game.road != null and game.road.here != null and game.road.here.id == str(pin.stretch)))
+	if pin_here: pins.append({"at": Vector2(pin.at.x, pin.at.z), "letter": pin.letter if pin.letter else "S", "colour": PINS.get(pin.get("kind", ""), Color("31566b"))})
 	if game.road != null and game.road.here != null:
 		for sv in game.journey.services_in_stretch(game.road.here.id):
 			var sat: Array = sv.get("at", [])
