@@ -1,4 +1,15 @@
 # Wanderlust development log
+
+## The trip is alive (`feat/one-trip`, Atum World `4d9cd7d1`) · 28 December 2026
+
+Branch `feat/one-trip` from `origin/feat/the-real-hotel` (`1e0da11f`), engine branch `feat/one-trip` (`4d9cd7d1`, merged with candidate `6c6a0971`). Logic only; no visual work or Chrome runs.
+
+- **Engine (`addons/anka_world/journey/trip.gd`)**: pure `RefCounted` module in Basics (zero dependencies, zero place names/currencies). Implements data-driven needs, highway `route_clock`, wallet & distance road pay, EV/fuel range with high-speed penalty, timed charging curve, consumables with capped caffeine decay, sleep & hotel breakfast, free empty-battery rescue, edge-triggered low-need notices, deterministic `simulate_leg()`, and snapshot/restore. Verified on two independent rule sets (coastal EV in USD + invented winter drive in JPY) plus a 100 km assisted low-battery simulation (`tests/anka_trip.gd`, 54 checks; `tests/circles.py` passes).
+- **Story (`places/bixby/game/`)**: wired `Trip` into `journey.gd`, `story.gd`, `story/hud.gd`, and `data/journey.json` with exact `src/` rates/prices/restores (Bubuey's meal `+72` food, coffee `+18` water / `-13` comfort / capped `+18` caffeine energy, `$6.00` per 10 mi road pay, hotel sleep + morning breakfast at 775 Bush St, edge-triggered low notices, free `+8%` / `+0.5 h` roadside rescue on empty battery with no gate or speed limit, and idempotent `N` skip-ahead via `applied_legs`).
+- **Service stops (`data/services.json`)**: 31 OSM stops (charging, fuel, restrooms) across 9 Highway 1 stretches via `sources/services.py` (ODbL 1.0, invented coastal names), shown on the minimap with plain `E` proximity actions (`Charge here`, `Use restroom`, `Unplug`). `G` automatic off-lane pull-in left out because `streets/driver.gd` only routes/stops on traffic lanes.
+- **Saves v2 & `T` stop list (`older.gd`, `hud.gd`, `story.gd`)**: upgrades story v1 saves, imports Malibu v1/v0 and Road v1 envelopes read-only without changing source bytes, politely refuses `v3+` saves (`Keep.NEWER`) without overwriting, and adds `T` showing all 17 stops with `"Start here"` on earned loadable stops.
+- **Verified headless**: `tests/story.gd` (123 checks), `tests/trip.gd` (30 checks), `tests/saves.gd` (32 checks), `tests/start.gd`, `tests/crossing.gd`, `engine.py`, and engine `circles.py`, `shader_pictures.py`, `anka_trip.gd` (54 checks), `anka_browser.gd`. See [docs/story-slice.md](docs/story-slice.md).
+
 ## The trip ends at the real hotel · 28 December 2026
 
 Branch feat/the-real-hotel, engine candidate wip/bush-on-main. Fable's Bush Street and Golden Gate Hotel are the last stop now, in a scene of its own that a page fetches on the way there ([notes](docs/story-slice.md)). Checked: 111 checks of the story headless. Its fronts are still flat paint: Fable is on materials, street and rooms.

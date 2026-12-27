@@ -636,6 +636,55 @@ func scene_venues(scene_id := "") -> Array:
 	return out
 
 
+func can_load_checkpoint(cp: Dictionary) -> bool:
+	var cp_id := str(cp.get("id", ""))
+	if not bool(preview_stamps.get(cp_id, false)):
+		return false
+	var sc := str(cp.get("scene", ""))
+	var v_id := str(cp.get("venue", ""))
+	if sc == "" and v_id != "" and venues.has(v_id):
+		sc = str(venues[v_id].get("scene", ""))
+	if sc == "" or not data.get("scenes", {}).has(sc):
+		return false
+	if not bool(cp.get("cut", false)):
+		return true
+	if str(cp.get("stretch", "")) != "" or cp.has("at"):
+		return true
+	var origin_scene := str(data.get("start", {}).get("scene", ""))
+	var spec: Dictionary = data.scenes[sc]
+	return sc != origin_scene and (spec.has("road") or spec.has("entry_car"))
+
+
+## All checkpoints in itinerary order, with earned status and whether "Start here" can load that stop.
+func stop_list() -> Array:
+	var out := []
+	for i in checkpoints.size():
+		var cp: Dictionary = checkpoints[i]
+		var cp_id := str(cp.get("id", ""))
+		var v_id := str(cp.get("venue", ""))
+		var sc := str(cp.get("scene", ""))
+		var at := _vec3(cp.get("at", []))
+		if v_id != "" and venues.has(v_id):
+			var v: Dictionary = venues[v_id]
+			if sc == "":
+				sc = str(v.get("scene", ""))
+			if not at.is_finite():
+				at = _vec3(v.get("door", v.get("at", [])))
+		var earned := bool(preview_stamps.get(cp_id, false))
+		out.append({
+			"index": i + 1,
+			"id": cp_id,
+			"name": str(cp.get("name", cp_id)),
+			"scene": sc,
+			"stretch": str(cp.get("stretch", "")),
+			"venue": v_id,
+			"at": at,
+			"earned": earned,
+			"can_load": can_load_checkpoint(cp),
+		})
+	return out
+
+
 func clock_text() -> String:
 	return trip.clock_text()
 

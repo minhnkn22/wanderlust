@@ -17,6 +17,7 @@ const Panel_ := preload("res://addons/anka_world/display/panel.gd")
 const Ahead := preload("res://addons/anka_world/display/ahead.gd")
 const Surroundings := preload("res://addons/anka_world/vehicles/surroundings.gd")
 const Journey := preload("res://journey.gd")
+const Older := preload("res://older.gd")
 const Shell := preload("res://story/shell.gd")
 const StoryHud := preload("res://story/hud.gd")
 
@@ -40,6 +41,8 @@ const ROAD_SCANS_MANIFEST := "res://data/road_scans.json"
 const ROAD_SOON := 1200.0
 
 var saves := "user://story-preview-v1"
+var legacy_malibu_saves := ""
+var legacy_road_saves := ""
 var journey_path := "res://data/journey.json"
 ## Milliseconds to wait for remote scans or stretch files before giving up and leaving the current scene playable.
 var road_load_timeout_ms := 60000
@@ -139,9 +142,23 @@ func _ready() -> void:
 	add_child(ears)
 	ears.setup(self)
 
-	keep = Keep.new(saves)
+	keep = Keep.new(saves, Older.VERSION, Older.upgrade)
 	keep.every = 5.0 if OS.has_feature("web") else 12.0
-	_restore(keep.read("auto", snapshot()))
+	var saved_data := keep.read("auto", snapshot())
+	if keep.trouble != "":
+		hud.say(keep.trouble, 7.0)
+	elif not saved_data.is_empty():
+		_restore(saved_data)
+	elif not keep.has("auto"):
+		var m_prefix := legacy_malibu_saves
+		var r_prefix := legacy_road_saves
+		if m_prefix == "" and saves == "user://story-preview-v1" and DisplayServer.get_name() != "headless":
+			m_prefix = Older.MALIBU_SAVE_PREFIX
+		if m_prefix != "" or r_prefix != "":
+			var imported := Older.import_read_only(m_prefix, r_prefix)
+			if imported.get("ok", false):
+				_restore(imported.data)
+				hud.say("Imported trip from %s" % ("Malibu" if str(imported.source) == "malibu" else "previous road save"), 5.5)
 
 	_sync_camera(0.0)
 	if OS.has_feature("web"):
@@ -925,7 +942,7 @@ func act(id: String) -> void:
 
 
 # Commit the cut only once the destination exists. Later and the curtain keep processing while play is paused.
-func _travel(scene_id: String, sid := "", at := Vector3.INF, advance := false) -> void:
+func _travel(scene_id: String, sid := "", at := Vector3.INF, advance := false, venue_id := "") -> void:
 	if hud.curtain.busy: return
 	_travelling = true
 	ahead.ask(scene_id, true)
@@ -952,8 +969,10 @@ func _travel(scene_id: String, sid := "", at := Vector3.INF, advance := false) -
 				if spec.has("road"):
 					_commit_road_candidate(scene_id, spec, staged, true)
 				else:
-					_enter_scene(scene_id, sid, at)
+					_enter_scene(scene_id, sid, at, venue_id)
 				arrived = _mounted_scene == scene_id
+		elif venue_id != "" or at.is_finite():
+			_place_in_town(venue_id, at)
 		_travelling = false
 		if not arrived:
 			hud.say(_no_way(spec), 6.0)
@@ -968,11 +987,54 @@ func _travel(scene_id: String, sid := "", at := Vector3.INF, advance := false) -
 			_save_now())
 
 
+## Jumps to an earned, loadable stop from the T stop list without re-applying N mileage or stamps.
+func start_at_stop(stop_id: String) -> bool:
+	if hud.curtain.busy:
+		return false
+	var chosen := {}
+	for row in journey.stop_list():
+		if str(row.id) == stop_id:
+			chosen = row
+			break
+	if chosen.is_empty() or not bool(chosen.can_load):
+		return false
+	hud.set_stops_open(false)
+	var sc := str(chosen.scene)
+	var sid := str(chosen.stretch)
+	var vid := str(chosen.venue)
+	var at: Vector3 = chosen.at
+	if sc == _mounted_scene and road == null:
+		_place_in_town(vid, at)
+		hud.say("Started at %s" % str(chosen.name), 4.0)
+		_save_now()
+		return true
+	_travel(sc, sid, at, false, vid)
+	return true
+
+
+func _place_in_town(venue_id: String, at: Vector3) -> void:
+	if venue_id != "":
+		var bay := venue_anchor(venue_id, "bay")
+		if bay.is_finite():
+			var turn: float = shells[venue_id].turn("bay") if shells.has(venue_id) else 0.0
+			_move_to_point(bay, turn)
+			_show_places(bay)
+			return
+		var door := venue_anchor(venue_id, "door")
+		if door.is_finite():
+			_move_to_point(door, 0.0)
+			_show_places(door)
+			return
+	if at.is_finite():
+		_move_to_point(at + Vector3(3.2, 0.0, 6.0), 0.0)
+		_show_places(at)
+
+
 func _no_way(spec: Dictionary) -> String:
 	return "Could not load %s right now. Check connection and press N to try again." % str(spec.get("label", "the next place")).get_slice(" · ", 0)
 
 
-func _enter_scene(scene_id: String, start_stretch := "", start_at := Vector3.INF) -> void:
+func _enter_scene(scene_id: String, start_stretch := "", start_at := Vector3.INF, venue_id := "") -> void:
 	_mount_scene(scene_id, start_stretch, start_at)
 	if _mounted_scene != scene_id: return
 	hud.show_streets()
@@ -980,6 +1042,9 @@ func _enter_scene(scene_id: String, start_stretch := "", start_at := Vector3.INF
 	if spec.has("road"):
 		var at := start_at if start_at.is_finite() else _vec3(spec.get("start_at", [0.0, 0.0, 0.0]))
 		_place_on_road(at)
+		return
+	if venue_id != "":
+		_place_in_town(venue_id, start_at)
 		return
 	var entry := _vec3(spec.get("entry_car", [3.2, 0.0, 64.9]))
 	var entry_yaw := float(spec.get("entry_yaw", 0.0))
@@ -1084,10 +1149,11 @@ func _process(dt: float) -> void:
 		elif dt > 0.0:
 			foot_speed = Vector2(walker.body.x - before.x, walker.body.z - before.z).length() / dt
 	if not blocked:
+		var step_dt := minf(dt, 0.1)
 		var speed := absf(ride.driver.speed()) if (seated and ride) else foot_speed
 		if journey.trip.is_charging() and seated and speed > 0.5:
 			journey.trip.stop_charge()
-		var trip_res := journey.step_trip(dt, speed, not seated, road != null, moved if seated else 0.0)
+		var trip_res := journey.step_trip(step_dt, speed, not seated, road != null, moved if seated else 0.0)
 		_sync_clock_light(false)
 		# Autopilot never strands the player on an empty battery (matches src/play.js:2248-2253).
 		if seated and ride and ride.driver.driving_itself() and journey.battery <= 0.0 and not journey.trip.is_charging():
