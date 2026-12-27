@@ -1,4 +1,12 @@
 # Wanderlust development log
+## No clicks, and a car that answers · 27 December 2026
+
+Branch feat/dewey-to-sf, in Atum World feat/end-to-end (#89). The owner heard clicking, liked the older game's steering better, and asked for the whole trip: Dewey Street, Bubuey's, Highway 1, the Golden Gate Hotel.
+
+- **Clicking had three makers:** sound that broke off with late pictures, loops' seams, cracks in recordings. [How it was found](docs/godot-sound.md#clicking-december-2026).
+- **The car had waited for the drawn hands.** It answers in 83 ms again instead of 250. [Table](docs/godot-motion-feel.md#the-car-answers-the-key-again--27-december-2026).
+- **The sweep every 90 minutes is on again,** with the whole trip as its aim.
+- Under way: a plan for the whole trip (Fable), and the browser's memory (Neon).
 ## Rings on the road, and the rest of the review · 27 December 2026
 
 Branch feat/browser-picture, in Atum World fix/browser-picture. The owner drove toward the low sun, saw wavy rings on the road and asked for everything on [the open list](docs/review-browser.md).

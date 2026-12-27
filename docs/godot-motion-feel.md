@@ -261,3 +261,15 @@ The female avatar's Metal input run at a 55 fps cap held a single clip during ea
 The aerial layer changed 2,908 pixels near the dunes, 24,084 at the pier and 1,067 on the road bend at an absolute luma threshold of 5. The view toward open water had zero changes at that threshold. The four paired views retained their draw counts. These are subtle distant colour changes. The remaining dark pavement, prop contact, tyre heights and gait cadence deserve further work before scale-out.
 
 The repeat without the regression suite reached the pier in 83.05 s with 72 wiper cycles, p95 24.95 ms, 21 gaps over 100 ms and a 2,465 ms maximum near station 17593. Metal reported one fence timeout. This remains a severe unresolved performance issue. No frame-rate claim or expansion approval.
+
+## The car answers the key again · 27 December 2026
+
+The owner found the older browser game more responsive, "but not too much; quite like GTA6". Both games have the same tyres and the same steering rack. On 23 December this one had been given a second easing before the rack, because the drawn wheel jerked. Now only the drawn wheel is eased, after the car (`game.gd`, `turn_rim`).
+
+| Holding A at | Half the turn after: older game | with two easings | now | Nine tenths: older game | with two easings | now |
+| --- | --- | --- | --- | --- | --- | --- |
+| 8 m/s | 83 ms | 233 ms | 83 ms | 300 ms | 483 ms | 283 ms |
+| 20 m/s | 83 ms | 250 ms | 83 ms | 283 ms | 516 ms | 283 ms |
+| 30 m/s | 83 ms | 283 ms | 83 ms | 283 ms | 583 ms | 283 ms |
+
+Reckoned at 60 steps a second from both formulas, without the delay of the screen. `gameplay.gd` holds the key down and checks it.

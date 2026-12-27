@@ -268,15 +268,35 @@ func test():
 		check(not g.seated and g.clear_foot(g.feet), "off the moved bench")
 		check(g.feet.distance_to(inside) < 0.8, "beside the bench")
 		walk_to(deck, [0, 46])
+	# Half the turn within a tenth of a second of the key, nine tenths within three, as in the older game; and the drawn wheel neither jumps nor lags for long.
+	g.preset(3)
+	g.speed = 20.0
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_A
+	key.pressed = true
+	Input.parse_input_event(key)
+	Input.flush_buffered_events()
+	var turned := []
+	var jump := 0.0
+	for i in 60:
+		var drawn: float = g.wheel_turn()
+		g._process(1.0 / 60.0)
+		jump = maxf(jump, absf(g.wheel_turn() - drawn))
+		turned.append(g.steer)
+	key = key.duplicate()
+	key.pressed = false
+	Input.parse_input_event(key)
+	Input.flush_buffered_events()
+	check(turned[6] > 0.5 and turned[18] > 0.9, "the car answers the key: %.2f after 0.12 s, %.2f after 0.32 s" % [turned[6], turned[18]])
+	check(jump < 0.12 and absf(g.wheel_turn() - g.rim_goal()) < 0.02, "the drawn wheel moves softly: %.2f rad in a frame" % jump)
 	# Hands and photographs belong to the moment, not to the trip.
 	g.preset(3)
-	g.hands = 1.0
-	g.hands_rate = 2.0
+	g.rim = 1.0
 	g.preset(3)
-	check(g.hands == 0 and g.hands_rate == 0, "fresh hands")
+	check(is_equal_approx(g.wheel_turn(), g.rim_goal()), "fresh hands")
 	check(g.save_trip("old"), "save driving")
-	g.hands = 1.0
-	check(g.load_trip("old") and g.hands == 0, "loaded hands")
+	g.rim = 1.0
+	check(g.load_trip("old") and is_equal_approx(g.wheel_turn(), g.rim_goal()), "loaded hands")
 	g.posing = true
 	g.press(KEY_B)
 	g.advance(DT)

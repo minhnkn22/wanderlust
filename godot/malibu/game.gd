@@ -74,10 +74,9 @@ const MIRROR_PREFS := "user://malibu-one-mirrors.cfg"
 var mirror_dip := true
 var heading := 0.0
 var steer := 0.0
-# The driver's hands between the keys and the wheel. They belong to live
-# input, not to the handling model or a saved trip.
-var hands := 0.0
-var hands_rate := 0.0
+# The wheel as it is drawn, in radians to the left. The car answers the key at once, the hands follow it softly. NAN: not drawn yet.
+var rim := NAN
+var rim_rate := 0.0
 # A photo is being taken: nothing drawn over the view until it is.
 var posing := false
 var boom := preload("res://addons/anka_world/camera/boom.gd").new()
@@ -330,8 +329,7 @@ func preset(index: int):
 	order = ""
 	serve_time = 0
 	pickup_time = 0
-	hands = 0.0
-	hands_rate = 0.0
+	rim = NAN
 	receipt = ""
 	sips = 0
 	sip_time = 0
@@ -1296,8 +1294,6 @@ static func follow_ground(current: float, height: float, offset: float, dt: floa
 	return lerpf(limited, follow, smoothstep(.16,.29,lag))
 
 
-# A key is all or nothing, hands are not. They start and stop softly, reach
-# a held key in about a third of a second and move more slowly at speed.
 # A day lasts 72 minutes, which would leave the best of a sunset 40 seconds.
 # The clock runs at a third of its pace while the sun is near the horizon.
 static func dusk_pace(at: float) -> float:
@@ -1305,25 +1301,31 @@ static func dusk_pace(at: float) -> float:
 	return lerpf(0.33, 1.0, smoothstep(0.35, 0.9, from_edge))
 
 
-func grip(key: float, dt: float) -> float:
-	var omega := lerpf(14.0, 9.0, smoothstep(8.0, 30.0, absf(speed)))
-	var x := hands - key
-	var push := (hands_rate + omega * x) * dt
-	var fade := exp(-omega * dt)
-	hands_rate = (hands_rate - omega * push) * fade
-	hands = key + (x + push) * fade
-	if key == 0.0 and absf(hands) < 0.02 and absf(hands_rate) < 0.2:
-		hands = 0.0
-		hands_rate = 0.0
-	return hands
-
-
-# The drawn wheel, radians to the left. The hands stay on the rim, so a
-# quarter turn has to stand for the whole lock. Small angles at speed still
+# The hands stay on the rim, so a quarter turn has to stand for the whole lock. Small angles at speed still
 # show, and full lock is only reached at full lock.
 func wheel_turn() -> float:
+	return rim if is_finite(rim) and driving and not capture else rim_goal()
+
+
+func rim_goal() -> float:
 	var full := log(1.0 + 26.0 * float(route.vehicle.turn))
 	return signf(wheel_angle) * 0.75 * minf(1.0, log(1.0 + 26.0 * absf(wheel_angle)) / full)
+
+
+# A key is all or nothing, hands are not: they start and stop softly. Only the picture waits for them. Until December
+# 2026 the car did too, on top of its own steering rack, and answered a key twice as late as the older game's.
+func turn_rim(dt: float) -> void:
+	var goal := rim_goal()
+	if not is_finite(rim) or not driving or boarding:
+		rim = goal
+		rim_rate = 0.0
+		return
+	var omega := 16.0
+	var x := rim - goal
+	var push := (rim_rate + omega * x) * dt
+	var fade := exp(-omega * dt)
+	rim_rate = (rim_rate - omega * push) * fade
+	rim = goal + (x + push) * fade
 
 
 func is_waiting() -> bool:
@@ -1342,12 +1344,9 @@ func _process(dt: float):
 	)
 	var f := float(movement_key(KEY_W)) - float(movement_key(KEY_S))
 	var side := float(movement_key(KEY_D)) - float(movement_key(KEY_A))
-	if driving and not boarding: side = grip(side, dt)
-	else:
-		hands = 0.0
-		hands_rate = 0.0
 	honking = driving and not boarding and bool(key.call(KEY_H))
 	advance(dt, f, side, Input.is_key_pressed(KEY_SHIFT), movement_key(KEY_SPACE))
+	turn_rim(minf(dt, MAX_FRAME))
 	save_timer += dt
 	# What was paid for is written down at once.
 	if autosave and (save_timer >= SAVE_EVERY or cash != saved_cash and save_timer >= 1.0):
@@ -1715,8 +1714,7 @@ func go_on(state: Dictionary) -> bool:
 	if not driving and not seated:
 		var free := beside(feet)
 		if free != feet: feet = Vector3(free.x, road.floor_y(free, foot_s) + lift, free.z)
-	hands = 0.0
-	hands_rate = 0.0
+	rim = NAN
 	serving = lifting if lifting is String and lifting in SUPPLIES.values() else "coffee"
 	if sip_time > 0 and left(serving) <= 0: sip_time = 0.0
 	signal_side = 0

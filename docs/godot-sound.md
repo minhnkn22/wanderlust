@@ -27,6 +27,12 @@ The build stops when the pack does not match the recipe or when `DATA.md`
 does not credit a recording. Freesound and similar sites refuse automated
 downloads, so do not script them. FSD50K is published for reuse.
 
+Loops and breakers carry `"mend": true`: cracks in a recording, a pebble or a bad sample, give way to the sound beside them, or the same crack comes back every eleven seconds.
+
+## Clicking, December 2026
+
+The owner heard clicks while driving in the browser. `godot/tests/browser/try.mjs` with `TAPE=` records what leaves for the loudspeakers, and Atum World's `tools/play/clicks.py` counts in it. 34 seconds of the old page had 28 holes and 43 clicks, 33 seconds of the new one none until its last sample. The causes were sound that broke off with each late picture, the seams of the loops, and cracks in the surf's and the tyres' recordings. The last two were in the full game as well.
+
 ## Who plays what
 
 | File | Plays |
