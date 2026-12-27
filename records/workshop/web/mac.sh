@@ -1,0 +1,4 @@
+# [VAR=…] mac.sh SECONDS: the page on the MacBook, served there and drawn there in a Chrome without a window, watched from here
+ssh -o BatchMode=yes -o ExitOnForwardFailure=yes -L 9333:127.0.0.1:9333 nm-macbook 'cd ~/Library/Caches/wanderlust-try && ("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --remote-debugging-port=9333 --user-data-dir="$HOME/Library/Caches/wanderlust-try/chrome" --use-angle=metal --enable-gpu --ignore-gpu-blocklist --mute-audio --no-first-run about:blank >/dev/null 2>&1 & echo $! > pids; sleep 150; kill $(cat pids))' &
+sleep 9; CDP=http://127.0.0.1:9333 sh ~/Wanderlust-native/work/web/try.sh $1
+ssh -o BatchMode=yes nm-macbook 'kill $(cat ~/Library/Caches/wanderlust-try/pids) 2>/dev/null; pkill -f wanderlust-try/chrome; rm -f ~/Library/Caches/wanderlust-try/pids'; kill %1 2>/dev/null

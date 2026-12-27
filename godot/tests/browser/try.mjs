@@ -87,6 +87,8 @@ let begun = 0, open = 0, pictures = 1, pressed = false
 while (!done && Date.now() - t0 < (process.env.LIMIT ?? 170) * 1e3 && !(open && !VIEWS && Date.now() - open > secs * 1e3)) {
   await new Promise((k) => setTimeout(k, begun ? 5000 : 1000))
   const x = await Promise.race([page.evaluate(() => { const f = frames_.splice(0).sort((a, b) => a - b); return { n: f.length, mid: f[f.length >> 1], p95: f[Math.floor(f.length * 0.95)], max: f.at(-1), heap: Math.round((performance.memory?.totalJSHeapSize ?? 0) / 1e6), away: !document.getElementById('wait') } }), new Promise((k) => setTimeout(k, 20000, {}))]).catch((e) => ({ why: String(e).slice(0, 100) }))
+  // The build for players has no helper that says when the curtain is up.
+  if (!open && begun && Date.now() - begun > 12e3 && ![...said.keys()].some((k) => k.startsWith('STATE'))) open = Date.now()
   if (open && KEYS && !pressed) {
     pressed = true
     console.log(at(), 'one can see; pressing', KEYS)

@@ -52,6 +52,8 @@ func run():
 func tour():
 	var scene = get_tree().current_scene
 	while scene.opening > 0.0: await get_tree().process_frame
+	# What was made until now belongs to the start.
+	print("STATE curtain 0.00")
 	var g = scene.game
 	for preset in [1, 3, 4, 5, 6, 2]:
 		for sky in [[9.0, 0.0], [18.6, 0.0], [22.0, 0.0], [13.0, 1.0]]:

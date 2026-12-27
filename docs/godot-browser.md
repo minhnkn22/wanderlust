@@ -12,12 +12,14 @@ The owner played the Bixby road as a stream and it lagged. Between that MacBook 
 
 Measured on the 8 GB M2 mini in Chrome without a window, 1280 by 720, everything from the same disk.
 
-| | First test | Now |
-| --- | --- | --- |
-| Frame, sitting in the car at the café | 50 ms | 33 ms in the middle, 95 of 100 within 50 |
-| Files that travel before the game begins | 257 MB | 135 MB |
-| The rest | | 264 MB, the nearest pieces of road first, while one drives |
-| From opening the page to the game, second visit | 25 s | 20 s, then up to 17 s in which nothing moves |
+| | First test | Mac mini, 1280 x 720 | Owner's MacBook (M2, 16 GB), 2940 x 1660 |
+| --- | --- | --- | --- |
+| Frame | 50 ms, standing | 17 to 33 ms, driving | 33 to 50 ms, driving; 33 ms on foot |
+| Files that travel before the game begins | 257 MB | 106 MB | the same, from its own disk |
+| From opening the page to the game | 25 s, then up to a minute frozen | 14 to 17 s | 16 s |
+| Longest pause on the road | 6 s | 0.1 to 0.6 s | 0.3 s, once 0.6 s |
+
+The frame on the MacBook waits for its processor, not for its graphics card. The pages of its browser take 2.8 GB of memory and the graphics process 1.6 GB. Safari's engine (WebKit 27.2, on the mini) runs it at 36 ms with more pauses, up to 1.4 s; Safari itself has not been tried.
 
 The goal is a steady 33 ms on an M2 MacBook and less than 100 MB before one drives off.
 
@@ -40,8 +42,14 @@ It takes a finished native build, so both have the same data. It joins the small
 - **Slow:** thousands of small pieces, drawn one by one. 3,967 became 706.
 - **The nearest piece came last:** Godot reads 64 kB of a download per frame unless told otherwise.
 
+- **Frozen for seconds:** Godot makes a shader when a thing is first drawn, and waits. `ahead.js` makes them while the files travel, from the list `browser_programs.json.xz`. Write it again when shaders have changed: a build with `--beside godot/tests/browser/views.gd`, then `TOUR=1 PROGRAMS=FILE`, once with `SIZE=1280,720,1` and once with `SIZE=1470,830,2`, because a dense screen draws in two steps and needs others.
+- **Black strips on a Retina screen:** the engine set the size of a window that belongs to the page.
+- **Silence:** a browser plays each sound by itself unless the game's own mixer is switched on.
+
 ## Still open
 
-- The first visit: 430 shaders have to be made, 50 to 75 s without any movement on the mini.
+- 12 s at the start in which nothing moves, while the game sets up all it has. The page says so.
+- 106 MB is not yet less than 100. Seated and standing people are the largest part, about 33.
 - `scenery.gd` leaves out the landscape, some plants, the beach and the café's own light in this renderer. No glow, no contact shadows.
-- Not looked at: sound, saves, touch, Safari, Firefox, Windows, phones, long drives.
+- Not looked at: touch, Safari itself, Firefox, Windows, phones, drives longer than a minute.
+- Nobody but the owner can open it. Where it is handed out to others is not decided.
