@@ -111,7 +111,9 @@ A stretch that was asked for and then jumped over is let go by the engine (`onwa
 
 ### Recording the shaders anew
 
-`sh places/bixby/tools/story_record.sh PAGE` plays the story and Highway 1 through on an ordinary and a sharp screen and writes `story_programs.json.xz` from nothing. Do it whenever a shader, a kind of surface or a place has changed. The check says so: with the houses of Santa Monica but the old list, `missed` was 91 and the picture stopped for 2.3 seconds 40 metres after the car set off.
+`sh places/bixby/tools/story_record.sh PAGE` plays the story and Highway 1 through on an ordinary and a sharp screen and writes `story_programs.json.xz` from nothing. Do it whenever a shader, a kind of surface or a place has changed. The check says so: with the houses of Santa Monica but the old list, `missed` was 91 and the picture stopped for 2.3 seconds 40 metres after the car set off. The list of 28 December with Bush Street, the hotel and the lighter Highway 1 has 423 programs.
+
+The parked cars of Bush Street are the whole light copies all along the street: the copies with a tenth of the triangles had no glass or wheels, and one arrives beside them. `streets/lot_cars.gd` takes their place with the street's second pass.
 
 ## Measurements
 
@@ -220,6 +222,10 @@ The headless story test covers a missing stretch, retry, old saves, the periodic
 Fort Point stays on the model street (scene `sf`). `N` from there leads to the scene `sf_bush`: Bush Street out of the city's survey, with the Golden Gate Hotel at 775 (Fable's `story/places/sf_golden_gate`). One arrives 70 metres up the street, on a lane that runs down past the door, and the stamp comes only at the desk.
 
 A scene may name `parcels`, folders that a page leaves out of its first download and fetches when somebody goes there, and a `latitude` of its own for the sun. `story_web.py` packs them, without Godot's `.import` files. If they do not come within a minute the story stays where it is and `N` tries again. A page that is loaded again there fetches them behind the first curtain and goes on where one stood, as on Highway 1.
+
+A fetch behind the curtain gives up when nothing at all has come for eight seconds and something failed (`Later.silent()`), and after a minute on a slow line. If that initial fetch fails, the opening town stays paused with the retry notice. Autosave and close leave the original trip alone. `N` retries the saved position, including after check-in when there is no next stop. During the fetch the story ignores further actions. Ordinary travel still leaves the departure scene playable on failure.
+
+The café opens as soon as its visual parcels arrive. Its optional recordings start through `Heard` when available. Leaving cancels outstanding café requests. The hotel builds its surroundings with one-shot frame callbacks that disconnect when the hotel is freed. Check-in uses distance in three dimensions so it cannot be triggered from the guest room.
 
 ## The café is heard at work · 28 December 2026
 

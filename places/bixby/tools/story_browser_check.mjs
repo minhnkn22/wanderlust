@@ -234,14 +234,17 @@ if (mode === 'road') {
   if (!recordOut) {
     const blockRoad = (route) => route.abort()
     await page.route('**/parts/data/stretches/point_sur/**', blockRoad)
-    await page.evaluate(() => { window.storyDebug?.setRoadTimeout?.(1500); window.storyDebug?.jumpScene('big_sur') })
-    await sleep(3000)
-    s = await waitIdle((st) => st && !st.changing, 15000)
+    // No short limit here: a player without a line is told after eight seconds, not after a minute.
+    await page.evaluate(() => window.storyDebug?.jumpScene('big_sur'))
+    await waitIdle((st) => st?.changing, 5000)
+    const dark = Date.now()
+    s = await waitIdle((st) => st && !st.changing, 40000)
+    assert(!s.changing && Date.now() - dark < 14000, `Without a line the player is told soon (${Date.now() - dark} ms)`)
     assert(s.activeScene === 'sm' && s.drawn?.includes('sm/dewey'), `Offline road failure kept player in sm with room drawn (scene=${s.activeScene}, drawn=${s.drawn})`)
     assert(String(s.notice || '').includes('Could not load Highway 1'), `Offline road failure showed plain notice (${s.notice})`)
     await page.unroute('**/parts/data/stretches/point_sur/**', blockRoad)
   }
-  await page.evaluate(() => { window.storyDebug?.setRoadTimeout?.(60000); window.storyDebug?.jumpScene('big_sur') })
+  await page.evaluate(() => { window.storyDebug?.jumpScene('big_sur') })
   s = await waitIdle((st) => st?.activeScene === 'big_sur' && !st.changing && st.stretch === 'point_sur', 60000)
   assert(s.activeScene === 'big_sur' && s.stretch === 'point_sur', `Retry into Big Sur succeeded on point_sur (scene=${s.activeScene}, stretch=${s.stretch})`)
   assert(s.earsPlaces === 0 && s.earsRooms === 0, `ears.settle() left no stale places/rooms on Highway 1 (places=${s.earsPlaces}, rooms=${s.earsRooms})`)

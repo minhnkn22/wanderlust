@@ -17,11 +17,14 @@ const Bodywork := preload("../dressing/bodywork.gd")
 
 # Folder -> weakref(mesh), weakref(look) and weakref(chair). Shared while anyone of that folder lives, then released.
 static var _seen := {}
+## The folder they came from.
+var who := ""
 var _turned := 0.0
 var _chair_mesh: Mesh
 
 
 func open(folder: String) -> void:
+	who = folder
 	var cached: Array = _seen.get(folder, [])
 	var kept_mesh: Mesh = cached[0].get_ref() if cached.size() == 3 else null
 	var kept_skin: Material = cached[1].get_ref() if cached.size() == 3 else null

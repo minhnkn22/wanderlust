@@ -243,6 +243,16 @@ func _cancel_stage(id: String) -> void:
 		_staging = {}
 
 
+# A read consumes the staged files even if a later part fails. Only a fresh download can retry it.
+func _reject_staged(id: String) -> bool:
+	if not _staged.has(id): return false
+	Later.clear_dir(str(_staged[id]))
+	_staged.erase(id)
+	_stage_failed[id] = true
+	push_warning("The downloaded stretch %s cannot be read. Ask for it again with bring()." % id)
+	return true
+
+
 ## There, with all that is in sight, at once, or without the stretches further off than `within` metres: see fill(). False if there is no such stretch or it cannot be read, and then nothing
 ## has changed.
 func start(id: String, at: Vector3, within := INF) -> bool:
@@ -261,6 +271,7 @@ func start(id: String, at: Vector3, within := INF) -> bool:
 		if not got.is_empty() and not _is_local(id):
 			got.remote_town = folder.path_join(id + "/town")
 		if not _join(got):
+			if _reject_staged(id): return false
 			push_error("The stretch called %s cannot be read" % id)
 			return false
 	here = stretches[id]
@@ -432,7 +443,7 @@ func _next(eye: Vector3, near := fetch, local_only := false) -> bool:
 	var best := {}
 	var best_away := near
 	for one in list:
-		if stretches.has(one.id): continue
+		if stretches.has(one.id) or _stage_failed.has(one.id): continue
 		var from := Vector2(one.at[0] - origin.x, one.at[1] - origin.y)
 		var low := from + Vector2(one.own[0], one.own[1])
 		var high := from + Vector2(one.own[2], one.own[3])
@@ -486,6 +497,7 @@ func _finish_reader() -> void:
 
 func _accept_stretch(got: Dictionary) -> void:
 	if _join(got): return
+	if _reject_staged(_coming.id): return
 	push_error("The stretch called %s cannot be read. The road ends before it" % _coming.id)
 	var bad := list.find_custom(func(one): return one.id == _coming.id)
 	var mine := list.find_custom(func(one): return here != null and one.id == here.id)
