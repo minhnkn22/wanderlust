@@ -331,6 +331,7 @@ if (mode === 'road') {
   await page.keyboard.up('KeyW')
   await sleep(250)
   await shoot('dewey-forecourt')
+  assert((await getState()).insides, 'The eye sees the inside of a car and of a place')
   await listen('steps')
   await page.keyboard.press('KeyF')
   await sleep(1500)

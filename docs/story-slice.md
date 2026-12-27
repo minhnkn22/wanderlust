@@ -141,3 +141,9 @@ Pinned at Atum World's feat/titles, on main's #92. It brought `interface/titles.
 
 With the real café (27 December 2026, the same machine, others at work on it): 84 MB unpacked, 35 as they travel, ready in 3.1 to 3.7 s, Berkeley Street open 0.7 s after `N` and drawn about 2 s after it, page 359 to 481 MB,
 graphics process 169 to 212 MB, 16.7 ms a frame in the hotel. While the machine was short of memory the same step once took 14 s.
+
+## Two stop-gaps and a rule · 28 December 2026
+
+- In a browser nothing is saved on the road (`story.gd`, `_save_now`), since a page cannot begin there until its stretches have come. A page that is loaded again begins before the road.
+- `_step_warm` sets the camera's layers back when it ends. Without that the car's cabin and Bubuey's room were not drawn, and every check was green: `insides` in `storyState` says it now.
+- **Look at the pictures of each run** (`--shots`), whatever the checks say.

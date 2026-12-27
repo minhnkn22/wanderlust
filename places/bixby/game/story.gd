@@ -882,6 +882,7 @@ func _step_warm() -> void:
 		_:
 			_warm = -1
 			_filmed = -1
+			camera.cull_mask = 0xFFFFF
 			_sync_camera(0.0)
 			hud.show_now(0.0)
 			hud.curtain.visible = false
@@ -1029,6 +1030,7 @@ func _publish_web_state() -> void:
 	var payload := {
 		"ready": true,
 		"changing": hud.curtain.busy,
+		"insides": camera.cull_mask & Surroundings.INSIDE != 0,
 		"x": walker.body.x,
 		"z": walker.body.z,
 		"seated": state() == "car",
@@ -1053,13 +1055,14 @@ func _publish_web_state() -> void:
 
 
 func _save_now() -> void:
+	# A page that begins on the road has none yet, since its stretches come later: until it waits for them, it begins where one was before.
+	if road != null and OS.has_feature("web"): return
 	if keep:
 		keep.write("auto", snapshot())
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST and keep:
-		keep.write("auto", snapshot())
+	if what == NOTIFICATION_WM_CLOSE_REQUEST: _save_now()
 
 
 func snapshot() -> Dictionary:
