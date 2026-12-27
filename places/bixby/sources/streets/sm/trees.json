@@ -1,0 +1,94 @@
+{
+ "area": {
+  "at": [
+   -660,
+   -1424
+  ]
+ },
+ "pixel": 1,
+ "water": -99,
+ "cliff": 9,
+ "green": 0.3,
+ "walls": 1.0,
+ "trimmed": 0.8,
+ "from": 2.6,
+ "closed": true,
+ "asphalt": {
+  "residential": 0.12
+ },
+ "free": {
+  "primary": 7.5,
+  "secondary": 7.5,
+  "tertiary": 6.0,
+  "residential": 5.0,
+  "service": 1.5,
+  "footway": 0,
+  "path": 0,
+  "steps": 0,
+  "cycleway": 0,
+  "motorway": 9,
+  "motorway_link": 4,
+  "track": 1.5,
+  "pedestrian": 1.5
+ },
+ "bridges": 9,
+ "trees": [
+  {
+   "kind": "fan_palm",
+   "over": 12,
+   "slender": 0.35,
+   "keeps": true
+  },
+  {
+   "kind": "pine",
+   "over": 14,
+   "share": 0.4
+  },
+  {
+   "kind": "gum",
+   "over": 13
+  },
+  {
+   "kind": "fig",
+   "over": 7,
+   "share": 0.35
+  },
+  {
+   "kind": "pepper",
+   "share": 0.4
+  },
+  {
+   "kind": "yew",
+   "share": 0.3
+  },
+  {
+   "kind": "box",
+   "share": 0.5
+  },
+  {
+   "kind": "rain"
+  },
+  {
+   "kind": "jacaranda",
+   "share": 0,
+   "keeps": true
+  },
+  {
+   "kind": "crape",
+   "share": 0
+  },
+  {
+   "kind": "paper",
+   "share": 0
+  },
+  {
+   "kind": "plane",
+   "share": 0
+  },
+  {
+   "kind": "sweetgum",
+   "share": 0
+  }
+ ],
+ "floor": false
+}

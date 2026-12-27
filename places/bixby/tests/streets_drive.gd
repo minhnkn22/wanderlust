@@ -1,6 +1,6 @@
 extends Node
 ## The drive from Dewey Street to Berkeley Street in a real browser at 40 miles an hour, with nothing of the story: milliseconds a frame, the worst of them and where, the graphics card's memory, and pictures. As the main scene of a web
-## export it posts what it finds to the server that it came from: /log and /shot/NAME. The page may say which stretch: ?from=0&to=600 in metres, and ?views=500,1000 for pictures alone.
+## export it posts what it finds to the server that it came from: /log and /shot/NAME. The page may say which stretch: ?from=0&to=600 in metres, ?views=500,1000 for pictures alone, and ?plants=0 for the way without its trees, hedges and shrubs.
 const Rig := preload("res://addons/anka_world/lighting/light_rig.gd")
 const Clock := preload("res://addons/anka_world/lighting/clock.gd")
 const Town := preload("res://addons/anka_world/streets/town.gd")
@@ -64,6 +64,10 @@ func _ready() -> void:
 	add_child(streets)
 	streets.dress(town)
 	streets.lit_by(rig)
+	if asked("plants", "1") == "0":
+		for one in ["trees", "shrubs", "hedges"]:
+			streets[one].free()
+			streets[one] = null
 	var dressed := Time.get_ticks_msec() - t
 	camera.near = .1
 	camera.far = 3000.0
@@ -88,6 +92,8 @@ func _ready() -> void:
 	for i in 40: await get_tree().process_frame
 	var spans := PackedFloat32Array()
 	var worst := []
+	# Of every 500 m: all spans.
+	var parts := {}
 	var s := from
 	var last := Time.get_ticks_usec()
 	while s < to:
@@ -96,6 +102,9 @@ func _ready() -> void:
 		var span := (now - last) / 1000.0
 		last = now
 		spans.append(span)
+		var part := int(s / 500.0) * 500
+		if not parts.has(part): parts[part] = []
+		parts[part].append(span)
 		if span > 25.0: worst.append([span, int(s), town.shown.size()])
 		s += SPEED * minf(span / 1000.0, .25)
 		stand(s)
@@ -106,4 +115,7 @@ func _ready() -> void:
 	tell("log", "%d to %d m, %d frames: half within %.1f ms, 95 of 100 within %.1f, 99 within %.1f, worst %.0f; %d over 33 ms, %d over 50, %d over 100. %s" % [from, to, n, spans[n / 2], spans[int(n * .95)], spans[int(n * .99)], spans[n - 1],
 		Array(spans).filter(func(x): return x > 33.4).size(), Array(spans).filter(func(x): return x > 50.0).size(), Array(spans).filter(func(x): return x > 100.0).size(), memory()])
 	tell("log", "the longest (ms, where, sections): " + str(worst.slice(0, 12)))
+	for part in parts:
+		parts[part].sort()
+		tell("log", "from %d m: half within %.1f, 95 of 100 within %.1f, worst %.0f ms" % [part, parts[part][parts[part].size() / 2], parts[part][int(parts[part].size() * .95)], parts[part][-1]])
 	tell("log", "END")

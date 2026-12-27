@@ -13,15 +13,24 @@ built from this folder. Zero is 34.0207775 N, 118.461037 W, x to the east, z to 
 | `trace.py`, `traced.json` | 23rd Street, Ocean Park Boulevard, 28th Street, Stewart Street and Nebraska Avenue as read off two aerial photographs: kerbs, islands, verges, every painted line, arrow, word and crossing, in metres along a line. The numbers are in `trace.py`, whose head says how fine they are |
 | `rules.json` | They drive on the right, all ground of a section is one sheet, and the plain boxes of the houses are left out |
 | `houses.json`, `houses_measured.json` | What `tools/houses/scattered.py` is told, and the bodies and roofs it measured |
+| `plants.py` | Makes the four that follow, and sets plants into the game |
+| `trees_known.json` | The city's list of its street trees within 60 m of the way: 939 of them, by kind, place and class of height. No address was asked for or kept |
+| `high.npz` | How high plants stand, every metre, from the laser of 2023, without wires, poles and roofs |
+| `edges.json` | 117 garden walls and 333 hedges or shrubs within 7 to 20 m of the way, from the same points (`tools/houses/bounds.py`) |
+| `trees.json`, `plants.json` | What `tools/landscape/growth.py` is told, and the fifteen kinds that `tools/planting/grow.py` grows, each street tree slender and broad |
 | `styles.py`, `houses_styles.json` | The kinds of houses, their windows, doors, garages and paint: inferred or invented, none of them looked at one by one |
 
 ```sh
 cd places/bixby/atum          # or a checkout of Atum World, with npm ci --prefix tools/streets once
 python3 tools/measuring/ground.py ../sources/streets/sm/ground.json ../sources/streets/sm/heights.npz      # only if the plan changed
 python3 -m tools.streets.build ../sources/streets/sm ../game/data/story/sm ../sources/streets/sm/rules.json ../sources/streets/sm/changes.json     # one minute
-python3 -m tools.streets.coloured ../game/data/story/sm PHOTOS --pixels 128 --known road=0.12 pavement=0.33 kerb=0.33 path=0.3      # PHOTOS: NAIP 2022, one I_J.webp for each section
+python3 -m tools.streets.coloured ../game/data/story/sm PHOTOS --pixels 128 --known road=0.113,0.122,0.125 pavement=0.33 kerb=0.33 path=0.3      # PHOTOS: NAIP 2022, one I_J.webp for each section
 python3 -m tools.streets.cracks ../game/data/story/sm_streets/cracks.png
 python3 -m tools.houses.scattered ../sources/streets/sm/houses.json ../build/sm/houses        # one minute. index.json, styles.json and the three .bin of it go to game/data/story/sm_houses
+cd ../sources/streets/sm                                                                      # trees, hedges, shrubs. ATUM: the engine. WORK: see the head of plants.py
+for step in city high hedges grow place; do python3 plants.py ATUM WORK $step; done           # 10, 25, 15, 35 s and one
+(cd ATUM; python3 -m tools.planting.grow .../sources/streets/sm/plants.json LEAVES .../game/data/story/sm_plants)                           # 45 s
+$GODOT --headless --path ATUM --script res://addons/anka_world/pictures_pack.gd -- .../game/data/story/sm_plants                             # S3TC: a quarter of the memory
 ```
 
 `laser.py` and `scattered.py` want the laser's points as `build/sm/houses.npz` (100 MB, not kept in Git) and the photograph as `build/sm/aerial.png`. Without the first, `scattered.py` fetches them itself from the survey's public archive.
@@ -30,8 +39,14 @@ python3 -m tools.houses.scattered ../sources/streets/sm/houses.json ../build/sm/
 a stock roof. 963 roofs have the colour of the photograph. Everything on the walls is a guess in the manner of the place: what is a shop, a flat or a hall by the map's use, size and height, storeys by height, windows, doors, garages and paint by chance with a seed. There is no sign, number, name or brand.
 The county's terms are written down in [the guest room's README](../../venues/sm_dewey/README.md).
 
+**The trees.** 928 street trees stand where the city has counted them, with the kind it wrote down. 809 of the 939 on its list have the crown that the laser saw, in the middle 1.4 m from the city's point; the others were too small or are gone, and stand as high as the city's class says.
+1,559 more stand in gardens and yards where the laser saw a crown and no roof: place, height and breadth measured, **the kind is a guess**. 245 shrubs, 948 low bushes and 76 hedges are as high and as broad as the laser saw them; what grows there nobody knows, so all wear one leaf. Every plant has the colour that the
+photograph has at its place. Thirteen kinds of tree stand for the city's 71: a Brisbane box also stands for magnolia and camphor, a pepper tree for strawberry trees. Jacarandas are in blossom, as they are in late May, and in the photograph of 11 May. The garden walls stand where the laser saw them; what they are made of is invented.
+
+**Asphalt and lines.** The tint is that of NOAA's photograph beside white paint, a little bluer than grey. How light it is, 0.12 (0.113, 0.122, 0.125), stays an assumption: against the paint the photograph has 0.36, which with paint of 0.7 would be lighter than any asphalt, so its curve is not true to light. The streets and the guest room's square now have the same. Dewey Street has its double yellow line on both sides of the seam, and 23rd Street a yellow line at either side of its islands.
+
 **Measured:** where streets and houses are (the map), the height of 1,027 of 1,053 houses (the map, which has them from Los Angeles County), the ground, the five traced streets, and the width of Berkeley Street and of the streets that touch the guest room's square. **Guessed:** the widths of all other side streets, by their kind; how light asphalt (0.12) and concrete (0.33) are in daylight. **Invented:** where a crack, a sealed seam or a patch lies. **Left out:** lowered kerbs before driveways. **Not there yet:**
-trees, wires, signals, parked cars, traffic. The I-10 freeway crosses Stewart Street on a bridge (10/LA/53-1600,
+poles and wires, lamps, signals, parked cars, traffic. The I-10 freeway crosses Stewart Street on a bridge (10/LA/53-1600,
 `way/30607283` and `30607326`), which the street tools leave out: today both carriageways end in the air at either side of the street. That bridge is the next thing to build here.
 
 `game/story/places/sm_streets.gd` draws the ground with the engine's `streets/sheet.gd`. It is an entry in `extras` of the scene `sm` in `game/data/journey.json`, so the story's own script needs no line for it. `tests/streets_views.gd` takes pictures every 250 m from the
