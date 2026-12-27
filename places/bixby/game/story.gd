@@ -275,7 +275,7 @@ func _road_look(place: Dictionary) -> Dictionary:
 		var scan_dir := ROAD_SCANS_PARCEL if DirAccess.dir_exists_absolute(ROAD_SCANS_PARCEL) else "res://assets/scans"
 		_road_scans = Scanned.open(scan_dir)
 	var look: Dictionary = place.look
-	return {
+	var out := {
 		"scans": _road_scans,
 		"ground": look.ground,
 		"sea": place.sea,
@@ -304,6 +304,10 @@ func _road_look(place: Dictionary) -> Dictionary:
 			"steel": _plain_wet(Color(0.5, 0.51, 0.52), {"puddles": 0.0, "porous": 0.0}),
 		},
 	}
+	# What a place says of its own plants and of the cars that stand there, as onward/road.gd takes them.
+	for more: String in ["plants", "cars"]:
+		if look.has(more): out[more] = look[more]
+	return out
 
 
 func _unmount_road() -> void:

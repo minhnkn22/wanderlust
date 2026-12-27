@@ -17,9 +17,14 @@ const HOURS := [8.1, 18.4, 22.0]
 const VIEWS := [
 	# Where the two photographs of `photos/` were taken, on Marine Drive east of the fort.
 	{"id": "shore", "at": [-585, 365, 0], "eye": 1.6, "look": [-190, 0, 74], "fov": 42},
+	# On the asphalt behind the chain, as CaryXz5 stood, and on the heap below the wall, as David Ball did.
+	{"id": "wall", "p": [188, -153.2], "eye": 1.5, "look": [-150, 0, 60], "fov": 70},
+	{"id": "heap", "p": [300, -160.8], "eye": 1.7, "look": [-190, 0, 74], "fov": 62},
 	# `p`: metres east and north of the fort's middle (37.8105 N, 122.4770 W), as grid.py has them.
 	# Before the fort's long face, where the road turns round.
 	{"id": "fort", "p": [62, -52], "eye": 1.6, "look": [-330, 20, 40], "fov": 70},
+	# Where Marine Drive runs up to the fort, past the cars that stand there, to the cypresses on the bluff.
+	{"id": "lot", "p": [76, -124], "eye": 1.6, "look": [-380, 30, 30], "fov": 65},
 	# At the sea wall east of the fort, up to the arch and the tower.
 	{"id": "under", "p": [48, 30], "eye": 1.6, "look": [-150, 0, 110], "fov": 75},
 	{"id": "marin", "p": [40, 22], "eye": 1.6, "look": [900, 200, 60], "fov": 50},
@@ -58,24 +63,27 @@ func _ready() -> void:
 		mat.roughness = 0.9
 		return mat
 	road.look = {"scans": scans, "ground": facts.look.ground, "sea": facts.sea, "bind": rig.bind, "reach": 4000.0,
-		"finishes": {"road": scans.surface("clean_asphalt"), "line_centre": plain.call(Color(0.62, 0.40, 0.05)), "pavement": plain.call(Color(0.42, 0.41, 0.39))}}
+		"finishes": {"road": scans.surface("clean_asphalt"), "line_centre": plain.call(Color(0.62, 0.40, 0.05)), "pavement": plain.call(Color(0.42, 0.41, 0.39)), "line_edge": plain.call(Color(0.66, 0.66, 0.63))}}
+	for more: String in ["plants", "cars"]:
+		if facts.look.has(more): road.look[more] = facts.look[more]
 	add_child(road)
 	if not road.open(HERE + "road.json", HERE.trim_suffix("/")):
 		push_error("no road")
 		get_tree().quit(1)
 		return
-	place = Place.new()
-	add_child(place)
-	place.lit_by(rig)
 	camera.near = 0.3
 	camera.far = 60000.0
 	add_child(camera)
 	camera.current = true
-	var first := _eye(views[0])
+	var first := Vector3(-157.5, 5.0, -139.0)
 	if not road.start("fort_point", first, 4000.0):
 		push_error("no stretch")
 		get_tree().quit(1)
 		return
+	# After the road, whose ground the place's stones lie on, as the story mounts it.
+	place = Place.new()
+	add_child(place)
+	place.lit_by(rig)
 	show_view(0, HOURS[0])
 	if args.has("--capture"): capture.call_deferred(args[args.find("--capture") + 1], args)
 	if OS.has_feature("web"):

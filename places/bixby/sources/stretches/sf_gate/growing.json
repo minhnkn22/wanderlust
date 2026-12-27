@@ -1,0 +1,16 @@
+{
+ "about": "Trees and scrub where the laser found them: atum/tools/landscape/growth.py. high.npz is ground.py's, the colour is the aerial photograph before paint.py (roofs are not green in it). All trees are taken for Monterey cypress, which the bluff's are for the most part (I); the fort, its yard and the wharf stay bare",
+ "high": "map/high.npz",
+ "colour": "../../../build/sf_gate/ground.webp",
+ "area": {"at": [-583, -413]},
+ "pixel": 1,
+ "map": "map",
+ "water": 0.97,
+ "free": {"primary": 5.5, "motorway": 12.0, "trunk": 9.0, "unclassified": 4.5, "residential": 3.5, "service": 3.0, "track": 2.0, "path": 1.2, "footway": 1.5, "cycleway": 1.5},
+ "trees": [{"kind": "cypress"}],
+ "scrub": [{"kind": "coyote"}, {"kind": "sage"}],
+ "bridges": 18,
+ "bare": [[-202.5, -111.0, 80.0]],
+ "fill": 0.5,
+ "lush": 0.3
+}
