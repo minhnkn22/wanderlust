@@ -31,6 +31,10 @@ var steepest := 1.0
 var pieces := {}
 ## Only what lies in here is drawn, in its own metres and whole cells.
 var own := Rect2(-1e9, -1e9, 2e9, 2e9)
+## Pieces built per follow() call; smaller on threadless web so no frame stalls.
+var batch_size := 2 if OS.has_feature("web") else 8
+## When true, build pieces incrementally on the main thread without WorkerThreadPool.
+var incremental := OS.has_feature("web")
 ## The heights alone, for whoever asks on another thread or longer than this land lasts.
 var heights: Heights
 var _y := PackedFloat32Array()
@@ -123,8 +127,33 @@ func follow(at: Vector3) -> void:
 	if is_inside_tree(): at -= global_position
 	var here := Vector2((at.x - x) / cell, (at.z - z) / cell) - Vector2.ONE * PIECE * 0.5
 	_left.sort_custom(func(a, b): return here.distance_squared_to(a) < here.distance_squared_to(b))
-	_make(_left.slice(0, 8))
-	_left = _left.slice(8)
+	var take_n := maxi(1, batch_size)
+	if incremental:
+		_make_inline(_left.slice(0, take_n))
+		_left = _left.slice(take_n)
+		return
+	_make(_left.slice(0, take_n))
+	_left = _left.slice(take_n)
+
+
+func _only_rect() -> Rect2i:
+	var only := Rect2i(Vector2i(maxi(ceili((own.position.x - x) / cell), 0), maxi(ceili((own.position.y - z) / cell), 0)), Vector2i.ZERO)
+	only.end = Vector2i(mini(floori((own.end.x - x) / cell), columns), mini(floori((own.end.y - z) / cell), rows))
+	return only
+
+
+func _make_inline(batch: Array) -> void:
+	var only := _only_rect()
+	var deep := water - 3.0
+	for first: Vector2i in batch:
+		var res := _piece(first, heights, _taken, _blind, only, deep)
+		if res == null: continue
+		var node := MeshInstance3D.new()
+		node.mesh = res.get_mesh() if _blind else res
+		node.position = Vector3(x + first.x * cell, 0, z + first.y * cell)
+		node.material_override = material
+		add_child(node)
+		pieces[first] = node
 
 
 # The threads get the heights and nothing of this node: Godot refuses to free whoever has a method running elsewhere.
@@ -134,8 +163,7 @@ func _make(batch: Array) -> void:
 	var from := heights
 	var taken_ := _taken
 	var blind := _blind
-	var only := Rect2i(Vector2i(maxi(ceili((own.position.x - x) / cell), 0), maxi(ceili((own.position.y - z) / cell), 0)), Vector2i.ZERO)
-	only.end = Vector2i(mini(floori((own.end.x - x) / cell), columns), mini(floori((own.end.y - z) / cell), rows))
+	var only := _only_rect()
 	# Nobody sees through that much water, and waves never bare it.
 	var deep := water - 3.0
 	_batch = batch
@@ -147,6 +175,10 @@ func _make(batch: Array) -> void:
 func fill(at: Vector3) -> void:
 	_wait()
 	if _left.is_empty(): return
+	if incremental:
+		_make_inline(_left)
+		_left = []
+		return
 	_make(_left)
 	_left = []
 	_wait()

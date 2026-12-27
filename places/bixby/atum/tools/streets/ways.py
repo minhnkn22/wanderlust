@@ -9,48 +9,71 @@ import json
 import math
 from pathlib import Path
 
+from shapely import LineString, Point
+from shapely.ops import substring
+from .town import Plane
+
 
 def ways(town, a, b):
     plan, net = (json.loads((Path(town) / name).read_text()) for name in ("town.json", "network.json"))
     lanes = net["lanes"]
-    east, south = 111320 * math.cos(math.radians(plan["latitude"])), -110920
+    plane = Plane(plan["latitude"], plan["longitude"])
     points = [[(p[i], p[i + 2]) for i in range(0, len(p), 3)] for p in (lane["points"] for lane in lanes)]
     long = [sum(map(math.dist, p, p[1:])) for p in points]
-    cars = [i for i, lane in enumerate(lanes) if "car" in lane["who"]]
+    cars = {i: LineString(points[i]) for i, lane in enumerate(lanes) if "car" in lane["who"] and "junction" not in lane}
 
     def close(at):
-        spot = ((at[0] - plan["longitude"]) * east, (at[1] - plan["latitude"]) * south)
-        found = sorted((min(math.dist(spot, p) for p in points[i]), i) for i in cars if lanes[i].get("name"))
-        return [i for far, i in found[:4] if far < 60]
+        spot = Point(plane.metres(*at))
+        found = sorted((line.distance(spot), i) for i, line in cars.items())
+        return {i: cars[i].project(spot) for far, i in found[:4] if far < 60}
+
+    def seconds(i, length):
+        # Nobody takes an alley to save a second.
+        return length / max(lanes[i]["speed"], 3.0) * (3 if lanes[i]["kind"] == "service" else 1)
 
     def go(start, end):
-        cost, back, wait = {i: 0.0 for i in start}, {}, [(0.0, i) for i in start]
+        # The queue holds arrival times at lane ends. A destination partway along a lane may be reached
+        # before its end, or only after coming round again if it lies behind the start.
+        cost = {i: seconds(i, long[i] - at) for i, at in start.items()}
+        wait, back = [(t, i) for i, t in cost.items()], {}
+        heapq.heapify(wait)
+        best, last, final = math.inf, None, None
+        for i, at in start.items():
+            if i in end and end[i] > at and seconds(i, end[i] - at) < best:
+                best, final = seconds(i, end[i] - at), i
         while wait:
             now, i = heapq.heappop(wait)
+            if now >= best: break
             if now > cost[i]: continue
-            if i in end:
-                way = [i]
-                while way[-1] in back: way.append(back[way[-1]])
-                return way[::-1]
             for j in lanes[i]["next"]:
                 if "car" not in lanes[j]["who"]: continue
-                # Nobody takes an alley to save a second.
-                then = now + long[j] / max(lanes[j]["speed"], 3.0) * (3 if lanes[j]["kind"] == "service" else 1)
+                if j in end and now + seconds(j, end[j]) < best:
+                    best, last, final = now + seconds(j, end[j]), i, j
+                then = now + seconds(j, long[j])
                 if then < cost.get(j, math.inf):
                     cost[j], back[j] = then, i
                     heapq.heappush(wait, (then, j))
-        return []
+        if final is None: raise SystemExit("No way by car from one to the other")
+        way = [final]
+        while last is not None:
+            way.append(last)
+            last = back.get(last)
+        return way[::-1]
 
     out = []
-    for start, end in ((close(a), close(b)), (close(b), close(a))):
-        way = go(start, set(end))
-        if not way: raise SystemExit("No way by car from one to the other")
-        names = []
-        for i in way:
+    first, second = close(a), close(b)
+    for start, end in ((first, second), (second, first)):
+        way = go(start, end)
+        names, line, metres = [], [], 0.0
+        for k, i in enumerate(way):
             name = lanes[i].get("name")
             if name and long[i] > 25 and (not names or names[-1] != name): names.append(name)
-        line = [[round(plan["longitude"] + x / east, 7), round(plan["latitude"] + z / south, 7)] for i in way for x, z in points[i]]
-        out.append({"metres": round(sum(long[i] for i in way)), "streets": names, "line": line})
+            lo = start[i] if k == 0 else 0.0
+            hi = end[i] if k == len(way) - 1 else long[i]
+            metres += hi - lo
+            part = substring(cars[i], lo, hi).coords if k in (0, len(way) - 1) else points[i]
+            line.extend([round(plane.lon + x / plane.east, 7), round(plane.lat - z / plane.north, 7)] for x, z in part)
+        out.append({"metres": round(metres), "streets": names, "line": line})
     return out
 
 

@@ -132,6 +132,8 @@ def door(m, wall, hole, finish, trim):
 def slab(m, corners, thick, roof, trim, step):
     """A slope of a roof: shingles above, boards below, a fascia round it. The first two corners are its eave, all in turn."""
     p = np.array(corners, float)
+    # On a square hip both ends of the ridge are the same peak.
+    if len(p) == 4 and np.linalg.norm(p[2] - p[3]) < 1e-6: p = p[:3]
     up = np.array([0, thick, 0])
     n = unit(np.cross(p[1] - p[0], p[-1] - p[0]))
     n = n if n[1] > 0 else -n

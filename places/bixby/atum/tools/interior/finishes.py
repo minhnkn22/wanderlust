@@ -99,6 +99,13 @@ ROLES = {
     "accent.warm": _role("ceramic", 134, 92, 74),
     "accent.leaf": _role("lacquer", 78, 104, 66, roughness=0.55),
     "accent.art": _role("print", 255, 255, 255, map="art"),
+    # A café and its court: earth in a pot, a cast foot, grout, what was baked, and a board to write on.
+    "accent.soil": _role("ground", 58, 46, 38),
+    "accent.concrete": _role("emulsion", 168, 166, 160),
+    "accent.grout": _role("emulsion", 196, 196, 190),
+    "accent.bake": _role("emulsion", 196, 142, 76),
+    "accent.crust": _role("emulsion", 132, 84, 44),
+    "accent.board": _role("emulsion", 52, 84, 66),
     "glass": _role("glass", 181, 217, 228, opacity=0.115),
     "sheer": _role("sheer", 255, 253, 250, opacity=0.46),
     "frosted": _role("frosted", 232, 238, 240, emission=1),

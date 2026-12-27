@@ -57,6 +57,41 @@ seat, desk and bay are: its anchors go into the venue when it is mounted, so the
 
 `tests/story.gd` walks from the bay through the gap in the picket fence and the open door to the counter, on the place's own solids. That and Chrome found a bay that stood 1.1 m in the fence, out of which nobody could get.
 
+## Big Sur Highway 1 in a browser tab (Slice 4a)
+
+When the story reaches `julia-pfeiffer` (or via `storyDebug.jumpScene('big_sur')`), `story.gd` opens the real three-stretch Highway 1 road (`point_sur` → `little_sur` → `bixby`, northbound) using Atum World's `onward/road.gd`, `onward/stretch.gd`, and `main.gd`'s `place.json` look setup (ground, sea, finishes, bridges, houses — without plants or hills). The player keeps the same Model Y, needs, money, HUD, and save prefix (`user://story-preview-v1`, now also recording `stretch`), and drives seamlessly across both stretch borders (`G` autopilot drives north to Bixby Creek Bridge).
+
+Engine support (`atum-world` `feat/road-in-a-tab`, `6e188377`, rebased on `main` `2f56795b`):
+- `onward/stretch.gd`: `Stretch.Reader` splits stretch reading into small per-frame steps without `WorkerThreadPool` and releases references in `_exit_tree()`.
+- `onward/road.gd` & `onward/later.gd`: `incremental` mode (default on web) plus `manifest.json` + `later` remote staging into a disposable temp directory outside `user://` (no PCK per stretch), with `bring()`, late-reply dropping, `cancel()`, and `Later.clear_dir()` truncation/deletion on `_leave()` and `_exit_tree()`. Native threaded behavior is unchanged.
+- `streets/town.gd` & `landscape/land.gd`: on-demand `.glb.bin` section streaming via `later` (1 section parsed/frame, cancelled when far) and inline terrain piece building (`batch_size = 2` on web, `8` native).
+- `environment/scanned.gd`, `landscape/ground.gd`, `display/panel.gd`: raw file texture fallback, null-texture guard for headless checkouts without imported scans, and skipping `SCREEN_SPACE_AA_SMAA` in `gl_compatibility`.
+
+Story streaming & `shell.gd near()` spread:
+- Moved Bubuey's crowd (`assets/people/lookout.pck`, 6.0 MB Br), Bubuey's plants (`assets/story/sm_bubueys/plants.pck`, 1.1 MB Br), 365 Santa Monica town sections beyond 180 m of Dewey Street (8.5 MB Br), the 15 S3TC-packed Big Sur Poly Haven scans (`assets/road_scans.pck`, 71.6 MB Br; 720 -> 90 MB VRAM), and all 3 Big Sur stretches (`parts/data/stretches/{point_sur,little_sur,bixby}`) to `parts/`. Initial download dropped from 70.4 MB to **53.6 MB** Brotli (under the 100 MB ceiling).
+- `story/shell.gd` `near(eye, gently := false)` now spreads `root` mounting, `outside` mounting, and post-eviction `root` re-instantiation across separate frames in browser play, at most one venue step per frame (without editing `sm_dewey*.gd` or `sm_bubueys.gd`).
+
+### Raw stretch texture cost (before any ground texture compression)
+
+| Stretch | `ground.webp` (file -> uncompressed RGBA8+mips VRAM) | `floor.webp` (file -> uncompressed RGBA8+mips VRAM) | `town/` sections | Total stretch in `parts/` (Brotli) |
+| --- | --- | --- | --- | --- |
+| `point_sur` | 6272 × 5888 (13.60 MB -> ~187.8 MB VRAM) | 3137 × 2945 (0.54 MB -> ~47.0 MB VRAM) | 925 files (17.96 MB) | 48.28 MB |
+| `little_sur` | 4224 × 5376 (8.56 MB -> ~115.5 MB VRAM) | 2113 × 2689 (0.39 MB -> ~28.9 MB VRAM) | 559 files (13.21 MB) | 33.22 MB |
+| `bixby` | 3584 × 4992 (7.56 MB -> ~91.0 MB VRAM) | 1793 × 2497 (0.44 MB -> ~22.8 MB VRAM) | 452 files (11.28 MB) | 29.37 MB |
+
+### Browser measurements across stretches 1, 2, and 3 (`story_browser_check.mjs --mode road`)
+
+Measured 27 December 2026 on M2 Mac mini (8 GB), headless Chrome (`1280 × 720`, 2× Retina `dpr=2`, Metal ANGLE, cold profile, `story_programs.json.xz` = 372 programs / 94 KB, **0 errors**, `ahead: taken 242 / waited 0 / hurried 0 / missed 0`). Memory is macOS `footprint -p` (`phys_footprint`) for Chrome's `--type=renderer` (Tab) and `--type=gpu-process` (GPU), with `ps` RSS in parentheses. Initial download: **53.63 MB** (`readyMs`: **3.78 s**; full `--mode story` 2×: **3.61 s**, 22/22 checks, 0 errors).
+
+| Stage (2× Retina, `dpr=2`) | Active stretches | Frame time (median / p95 / worst) | Tab `footprint` (RSS) | GPU `footprint` (RSS) | Combined `footprint` | Cumulative transfer |
+| --- | --- | --- | --- | --- | --- | --- |
+| Stretch 1 (`point_sur`) | `point_sur` | 16.7 / 16.8 / 33.3 ms (0 > 100 ms) | 1,199 MB (240 MB) | 1,568 MB (156 MB) | **2,767 MB** | 163.3 MB |
+| Stretch 2 (`point_sur -> little_sur` cross) | `point_sur`, `little_sur` | 16.7 / 33.3 / 99.9 ms (0 > 100 ms) | 1,244 MB (222 MB) | 1,864 MB (152 MB) | **3,108 MB** | 189.9 MB |
+| Stretch 3 (`little_sur -> bixby` cross, `point_sur` evicted) | `little_sur`, `bixby` | 16.7 / 33.4 / 100.1 ms (1 > 100 ms) | 1,341 MB (226 MB) | 1,637 MB (165 MB) | **2,978 MB** | 216.0 MB |
+| Stretch 3 evicted (`bixby` alone, north of Bixby Bridge) | `bixby` | 16.7 / 16.7 / 66.6 ms (0 > 100 ms) | 1,353 MB (226 MB) | 1,364 MB (154 MB) | **2,717 MB** | 220.5 MB |
+
+At 1× (`dpr=1`, before Big Sur shaders were merged): Stretch 1 = 1,195 / 1,407 MB (2,602 MB), Stretch 2 = 1,290 / 1,703 MB (2,993 MB), Stretch 3 crossing = 1,301 / 1,478 MB (2,779 MB), Stretch 3 evicted = 1,318 / 1,212 MB (2,530 MB), crossing worst frame 66.7 ms.
+
 ## Measurements
 
 With shaders made ahead (`places/bixby/tools/story_programs.json.xz`, 318 programs across 1× and 2× densities, 71 KB compressed), `display/ahead.gd` occasions (`early`, `drive`, `bubueys`, `sf`), pre-built lighter meshes for Model Y (`dressing/lighter_files.gd`), initial web town fill limited to 160 m, and first-look warmup (from the wheel with its three mirrors, inside the room, and out of the door) behind the opening curtain — measured 27 December 2026 on the M2 Mac mini (8 GB) in headless Chrome (`1280 × 720`, local Brotli server, cold profile):

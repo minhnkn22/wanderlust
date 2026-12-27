@@ -35,8 +35,10 @@ func show_title(title: Dictionary, at := 0, of := 1, through := -1.0) -> void:
 	var next := [title, at, of, snappedf(through, 0.004), leave, size]
 	visible = not title.is_empty()
 	if next == _now: return
+	# The game may edit the same card between shots.
+	next[0] = title.duplicate()
 	_now = next
-	if title: text = "%s\n%s\n%s" % [title.get("kicker", ""), title.title, title.get("body", "")]
+	text = "%s\n%s\n%s" % [title.get("kicker", ""), title.title, title.get("body", "")] if title else ""
 	queue_redraw()
 
 

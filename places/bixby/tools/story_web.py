@@ -14,6 +14,7 @@ copies Atum World web scripts, and Brotli-packs with pack.mjs.
 import argparse
 import json
 import lzma
+import math
 import os
 import shutil
 import subprocess
@@ -29,13 +30,23 @@ ENGINE = Path(os.environ["ATUM"]).expanduser().resolve() if "ATUM" in os.environ
 
 # Those that data/story/*/block.json parks in a street.
 PARKED = {car["car"] for block in (BIXBY_GAME / "data/story").glob("*/block.json") for car in json.loads(block.read_text()).get("cars", [])}
+ROAD_STRETCHES = ("bixby", "little_sur", "point_sur")
+ROAD_SCANS = (
+    "grass_ground", "dry_ground_rocks", "rock_face_03", "aerial_rocks_02", "forest_leaves_04",
+    "clean_asphalt", "gravel_road", "concrete_wall_008", "weathered_plank_siding",
+    "rustic_stone_wall_02", "seaworn_stone_tiles",
+    "weathered_planks", "weathered_brown_planks", "roof_slates_03", "sandstone_blocks_05",
+)
+# Dewey Street spawn coordinates in data/story/sm; sections beyond 180 m stream on the way via later.gd.
+DEWEY_AT = (438.75, 1225.599)
+DEWEY_NEAR = 180.0
 
 PRESET = """[preset.0]
 name="Web"
 platform="Web"
 runnable=true
 export_filter="all_resources"
-include_filter="data/story/*,data/story/town/*,data/journey.json,data/venues/*.json,assets/story/*,assets/people/lookout/*,assets/cars/model_y/*,assets/cars/model_y/scans/*,assets/cars/*/far.glb.bin,assets/cars/*/sheet.json"
+include_filter="data/story/*,data/story/town/*,data/journey.json,data/road.json,data/place.json,data/stretches/manifest.json,data/venues/*.json,assets/story/*,assets/scans/polyhaven.json,assets/cars/model_y/*,assets/cars/model_y/scans/*,assets/cars/*/far.glb.bin,assets/cars/*/sheet.json"
 exclude_filter=""
 export_path=""
 [preset.0.options]
@@ -59,12 +70,15 @@ def run(*words, **more):
     return said
 
 
-def stage_game(src: Path, dst: Path, include_car: bool) -> None:
+def stage_game(src: Path, dst: Path, parts: Path, include_car: bool, scans_dir: Path | None = None) -> None:
     if dst.exists():
         shutil.rmtree(dst)
+    if parts.exists():
+        shutil.rmtree(parts)
     dst.mkdir(parents=True)
+    parts.mkdir(parents=True)
 
-    # Copy only what the story scene needs — exclude Bixby's 127 MB stretches, hills, plants, extra cars/people/sounds.
+    # Copy only what the story scene needs — stretches, café crowd/plants, distant SM sections, and Big Sur scans go into parts/.
     keep_top = [
         "project.godot",
         "story.tscn",
@@ -82,20 +96,69 @@ def stage_game(src: Path, dst: Path, include_car: bool) -> None:
         else:
             shutil.copy2(s, dst / name)
 
-    # Copy story data only (not stretches, not far hills).
+    # Copy story data, moving Santa Monica town sections beyond 180 m of Dewey Street to parts/ so they stream on the way.
     (dst / "data").mkdir(parents=True, exist_ok=True)
     for sub in ("story", "venues"):
         s = src / "data" / sub
         if s.exists():
             shutil.copytree(s, dst / "data" / sub)
-    for f in ("journey.json",):
+    sm_dir = dst / "data/story/sm"
+    if (sm_dir / "town.json").is_file():
+        sm_plan = json.loads((sm_dir / "town.json").read_text())
+        sm_parts = parts / "data/story/sm"
+        sm_parts.mkdir(parents=True, exist_ok=True)
+        moved_sm = 0
+        for row in sm_plan.get("sections", []):
+            lo, hi = row["low"], row["high"]
+            dx = max(lo[0] - DEWEY_AT[0], DEWEY_AT[0] - hi[0], 0.0)
+            dz = max(lo[2] - DEWEY_AT[1], DEWEY_AT[1] - hi[2], 0.0)
+            if math.hypot(dx, dz) >= DEWEY_NEAR:
+                f = sm_dir / (row["id"] + ".glb.bin")
+                if f.is_file():
+                    shutil.move(str(f), str(sm_parts / f.name))
+                    moved_sm += 1
+        print(f"Santa Monica sections moved to parts/: {moved_sm}")
+
+    for f in ("journey.json", "road.json", "place.json"):
         s = src / "data" / f
         if s.exists():
             shutil.copy2(s, dst / "data" / f)
 
-    # What the real places bring with them, and those who stand about in them.
-    for sub in ("assets/story", "assets/people/lookout"):
-        shutil.copytree(src / sub, dst / sub)
+    # Stage Bubuey's scans locally; parcel Bubuey's plants and the café crowd into parts/ (3.7 km from start).
+    if (src / "assets/story/sm_bubueys/scans").exists():
+        shutil.copytree(src / "assets/story/sm_bubueys/scans", dst / "assets/story/sm_bubueys/scans")
+
+    # Stage the 3 neighbouring Big Sur stretches into parts/data/stretches/ and write a tiny manifest.json for index.pck.
+    manifest = {}
+    stretches_src = src / "data/stretches"
+    for sid in ROAD_STRETCHES:
+        sdir = stretches_src / sid
+        if not (sdir / "town/town.json").is_file():
+            continue
+        pdir = parts / "data/stretches" / sid
+        core_files = []
+        for path in sorted(sdir.rglob("*")):
+            if not path.is_file():
+                continue
+            rel = path.relative_to(sdir)
+            if rel.parts[0].startswith("town2") or path.suffix in (".import", ".uid") or path.name == ".DS_Store":
+                continue
+            out = pdir / rel
+            out.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(path, out)
+            # Town section .glb.bin files stream on demand via town.later; everything else is in the stretch manifest.
+            if not (rel.parts[0] == "town" and path.name.endswith(".glb.bin")):
+                core_files.append(rel.as_posix())
+        manifest[sid] = core_files
+    if manifest:
+        (dst / "data/stretches").mkdir(parents=True, exist_ok=True)
+        (dst / "data/stretches/manifest.json").write_text(json.dumps(manifest, indent=1) + "\n")
+        print(f"Big Sur stretches staged to parts/: {', '.join(f'{k} ({len(v)} core files)' for k, v in manifest.items())}")
+
+    # Copy polyhaven.json into game/assets/scans so native/fallback open works; parcel the 11 Big Sur scans into parts/assets/road_scans.pck.
+    (dst / "assets/scans").mkdir(parents=True, exist_ok=True)
+    if (src / "assets/scans/polyhaven.json").is_file():
+        shutil.copy2(src / "assets/scans/polyhaven.json", dst / "assets/scans/polyhaven.json")
 
     # Copy player car if requested (for driving steps).
     if include_car and (src / "assets/cars/model_y").exists():
@@ -117,6 +180,42 @@ def stage_game(src: Path, dst: Path, include_car: bool) -> None:
             for one in (far, far.with_name("sheet.json")):
                 shutil.copy2(one, to / one.name)
 
+    # Build deferred parcels (café crowd, café plants, and Big Sur road scans) into parts/.
+    parcel_script = ENGINE / "tools/play/parcel.gd"
+    if (src / "assets/people/lookout").is_dir():
+        out_pck = parts / "assets/people/lookout.pck"
+        out_pck.parent.mkdir(parents=True, exist_ok=True)
+        print(run(os.environ["GODOT"], "--headless", "--script", parcel_script, "--", (src / "assets/people/lookout").resolve(), "res://assets/people/lookout", out_pck.resolve()).strip().splitlines()[-1])
+    if (src / "assets/story/sm_bubueys/plants").is_dir():
+        out_pck = parts / "assets/story/sm_bubueys/plants.pck"
+        out_pck.parent.mkdir(parents=True, exist_ok=True)
+        print(run(os.environ["GODOT"], "--headless", "--script", parcel_script, "--", (src / "assets/story/sm_bubueys/plants").resolve(), "res://assets/story/sm_bubueys/plants", out_pck.resolve()).strip().splitlines()[-1])
+    scan_source = scans_dir
+    if scan_source is None:
+        for candidate in (src / "assets/scans", Path.home() / "wanderlust/places/bixby/game/assets/scans"):
+            if (candidate / "clean_asphalt/clean_asphalt_diff.jpg").is_file():
+                scan_source = candidate
+                break
+    if scan_source is not None and (scan_source / "polyhaven.json").is_file():
+        scan_stage = dst.parent / "_road_scans_stage"
+        shutil.rmtree(scan_stage, ignore_errors=True)
+        scan_stage.mkdir(parents=True)
+        shutil.copy2(scan_source / "polyhaven.json", scan_stage / "polyhaven.json")
+        for name in ROAD_SCANS:
+            s = scan_source / name
+            if s.is_dir():
+                shutil.copytree(s, scan_stage / name, ignore=shutil.ignore_patterns("*.import", "*.uid"))
+        out_pck = parts / "assets/road_scans.pck"
+        out_pck.parent.mkdir(parents=True, exist_ok=True)
+        # Pack scans to S3TC ATEX (matching Godot's native VRAM-compressed .import format) so road_scans.pck avoids 700+ MB uncompressed VRAM and CPU mipmap stalls.
+        pack_args = []
+        zstd_bin = shutil.which("zstd")
+        if zstd_bin:
+            pack_args += ["--zstd", zstd_bin]
+        print(run(os.environ["GODOT"], "--headless", "--script", dst / "addons/anka_world/pictures_pack.gd", "--", *pack_args, scan_stage.resolve()).strip().splitlines()[-1])
+        print(run(os.environ["GODOT"], "--headless", "--script", parcel_script, "--", scan_stage.resolve(), "res://assets/road_scans", out_pck.resolve()).strip().splitlines()[-1])
+        shutil.rmtree(scan_stage, ignore_errors=True)
+
     # Configure project.godot for story start scene + gl_compatibility web renderer.
     proj = dst / "project.godot"
     text = proj.read_text()
@@ -133,10 +232,12 @@ def stage_game(src: Path, dst: Path, include_car: bool) -> None:
     proj.write_text(text)
 
 
-def export_web(game: Path, page: Path, template: Path, programs: Path | None = None, no_programs: bool = False) -> None:
+def export_web(game: Path, page: Path, parts_stage: Path, template: Path, programs: Path | None = None, no_programs: bool = False) -> None:
     if page.exists():
         shutil.rmtree(page)
     page.mkdir(parents=True)
+    if parts_stage.exists():
+        shutil.move(str(parts_stage), str(page / "parts"))
     (game / "export_presets.cfg").write_text(PRESET.format(template=template.resolve()))
     shutil.copy2(ENGINE / "tools/play/web/shell.html", game / "shell.html")
     # Pre-build lighter meshes for the player's car so a browser never computes LODs on the main thread at start.
@@ -182,6 +283,7 @@ def main() -> None:
     parser.add_argument("--no-car", action="store_true", help="Exclude player car for room-only first proof")
     parser.add_argument("--programs", type=Path, help="Pre-recorded programs.json (.json or .json.xz)")
     parser.add_argument("--no-programs", action="store_true", help="Write an empty programs.json (for fresh recording)")
+    parser.add_argument("--scans", type=Path, help="Folder of Poly Haven scans for Big Sur road_scans.pck")
     args = parser.parse_args()
 
     if "GODOT" not in os.environ:
@@ -191,9 +293,10 @@ def main() -> None:
 
     out = args.out.expanduser().resolve()
     game = out / "game"
+    parts_stage = out / "_parts_stage"
     page = out / "page"
-    stage_game(BIXBY_GAME, game, include_car=not args.no_car)
-    export_web(game, page, args.template, programs=args.programs, no_programs=args.no_programs)
+    stage_game(BIXBY_GAME, game, parts_stage, include_car=not args.no_car, scans_dir=args.scans)
+    export_web(game, page, parts_stage, args.template, programs=args.programs, no_programs=args.no_programs)
 
 
 if __name__ == "__main__":

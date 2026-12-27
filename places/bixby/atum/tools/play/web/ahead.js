@@ -9,7 +9,7 @@
 //
 // In play:
 //   atumAhead.at(names)           current occasion(s) while recording (default 'drive' after seen())
-//   atumAhead.soon(names, urgent) compile standby programs for occasion(s); returns a Promise that resolves when ready
+//   atumAhead.soon(names, urgent) compile standby programs for occasion(s); resolves when the work finishes or is cancelled
 //   atumAhead.over(names)         end occasion(s) and delete unclaimed programs belonging only to ended occasions
 //   atumAhead.pending(names)      how many standby/in-flight programs for occasion(s) are not ready yet
 //   atumAhead.readyFor(names)     true when pending(names) === 0
@@ -63,13 +63,13 @@
   }
   const checkWaiters = () => {
     for (let i = waiters.length - 1; i >= 0; i--) {
-      if (pendingMask(waiters[i][0]) === 0) { const [, res] = waiters.splice(i, 1)[0]; res() }
+      if (pendingMask(waiters[i][0] & activeMask) === 0) { const [, res] = waiters.splice(i, 1)[0]; res() }
     }
   }
 
   function at(...names) {
     const flat = names.flat()
-    const mask = occMask(flat, true)
+    const mask = occMask(flat.join(' '), true)
     where = mask || 2
   }
   function soon(names, urgent = false) {
@@ -290,6 +290,11 @@
     }
     const forget = () => {
       home = null
+      if (!on.isContextLost()) {
+        for (const entries of made.values()) for (const [program] of entries) deleteProgram.call(on, program)
+        for (const [program] of under) deleteProgram.call(on, program)
+        for (const shader of live.values()) deleteShader.call(on, shader)
+      }
       made.clear(); expected.clear(); waiting.length = under.length = 0; uses.clear(); live.clear()
       while (waiters.length) waiters.pop()[1]()
       releaseSource()
@@ -325,6 +330,8 @@
         deleteProgram.call(on, program)
         st.queued = false
         st.ready = false
+        // No more work for this row. Let Godot compile it and report the failure in the usual way.
+        st.taken = true
         for (const p of parts) refused.add(keys[p])
       }
       drop(parts, (row[3] & 1) !== 0)
@@ -348,6 +355,8 @@
       if (side) {
         for (let i = 0; i < under.length; ) {
           if (getProgramParameter.call(on, under[i][0], side.COMPLETION_STATUS_KHR)) settle(under.splice(i, 1)[0])
+          // An optional warm-up must never hold engine.start() forever on a stalled driver.
+          else if (performance.now() - under[i][4] > 60000) return forget()
           else i++
         }
       } else if (under.length) {
@@ -368,7 +377,7 @@
         if (varyings) transformFeedbackVaryings.call(on, program, varyings, mode)
         linkProgram.call(on, program)
         const key = named(keys[v], keys[f], varyings, mode)
-        under.push([program, key, [v, f], row])
+        under.push([program, key, [v, f], row, performance.now()])
       }
       checkWaiters()
       if (ended >= told.all) finish()
@@ -402,12 +411,19 @@
   gl.transformFeedbackVaryings = function (program, names, mode) { program.varyings = names; program.mode = mode; transformFeedbackVaryings.call(this, program, names, mode) }
 
   // One that is ready; or one that is being made, which is sooner there than a new one; or none, and then nobody else begins it.
+  const claimed = (row) => {
+    const st = stateOf(row)
+    st.taken = true
+    st.ready = false
+    // After the last turn there may never be another occasion to compact the list.
+    if (!recording && !waiting.length && !under.length && standby.length && standby.every((r) => stateOf(r).taken)) releaseSource()
+  }
   const takeMade = (key) => {
     const arr = made.get(key)
     if (!arr?.length) return undefined
     const [one, row] = arr.shift()
     if (!arr.length) made.delete(key)
-    if (row) { const st = stateOf(row); st.taken = true; st.ready = false }
+    if (row) claimed(row)
     return one
   }
   const hand = (key) => {
@@ -435,7 +451,7 @@
     if (!recording) {
       // If a standby row was never asked via soon(), mark it taken so pending() won't wait on it later.
       const stRow = standby.find((row) => !stateOf(row).taken && nameIn(row) === key)
-      if (stRow) { stateOf(stRow).taken = true; checkWaiters() }
+      if (stRow) { claimed(stRow); checkWaiters() }
     }
     if (told.all) told.missed++
   }

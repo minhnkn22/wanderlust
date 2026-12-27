@@ -33,6 +33,7 @@ var _footing
 # Nobody has looked yet, so whoever belongs there is there.
 var _new := true
 var _turn := 0
+var _arriving: Visitors
 
 
 func _notification(what: int) -> void:
@@ -53,10 +54,14 @@ static func full(hour: float, rain := 0.0, day: Array = DAY) -> float:
 	return share * (1.0 - smoothstep(0.02, 0.2, rain))
 
 
-## With `gently` one party comes in each frame, for people who arrive while somebody plays: then await it.
+## With `gently` at most one party comes in each frame. A large party may take several frames. Await it.
 func set_down(plan: Dictionary, shelf: String, footing, gently := false) -> void:
 	_turn += 1
 	var turn := _turn
+	if is_instance_valid(_arriving):
+		# Interrupt the visitors' own loop too. The old call frees this unfinished party when it resumes.
+		_arriving.set_down([], shelf, footing)
+		_arriving = null
 	_lift()
 	# At once, or their blocks would stand for another frame.
 	for party in parties:
@@ -76,7 +81,7 @@ func set_down(plan: Dictionary, shelf: String, footing, gently := false) -> void
 		for row in plan.get(kind, []):
 			if gently and Time.get_ticks_msec() - since >= 10:
 				await get_tree().process_frame
-				if turn != _turn or not is_inside_tree(): return
+				if turn != _turn or not is_inside_tree() or not is_instance_valid(footing): return
 				since = Time.get_ticks_msec()
 			var at := Vector2(row.at[0], row.at[1])
 			if is_nan(footing.floor_height_at(Vector3(at.x, row.get("y", 1e4), at.y))): continue
@@ -91,13 +96,17 @@ func set_down(plan: Dictionary, shelf: String, footing, gently := false) -> void
 		if gently:
 			await get_tree().process_frame
 			# Others have been set down meanwhile, or this place is gone.
-			if turn != _turn or not is_inside_tree(): return
+			if turn != _turn or not is_inside_tree() or not is_instance_valid(footing): return
 		var visitors := Visitors.new()
 		visitors.here = false
 		add_child(visitors)
 		if gently:
+			_arriving = visitors
 			await visitors.set_down(squares[key].people, shelf, footing, true)
-			if turn != _turn or not is_inside_tree(): return
+			if turn == _turn: _arriving = null
+			if turn != _turn or not is_inside_tree() or not is_instance_valid(footing):
+				if is_instance_valid(visitors): visitors.free()
+				return
 		else:
 			visitors.set_down(squares[key].people, shelf, footing)
 		var lies := Node3D.new()

@@ -19,6 +19,7 @@ var _footing
 var _solid := []
 var _late := PackedFloat32Array()
 var _turn := 0
+var _arrival := 0
 
 
 func _notification(what: int) -> void:
@@ -59,17 +60,20 @@ func _lift() -> void:
 ## On the ground of `footing`, which knows them from then on as blocks. Somebody whose folder is not there is left out, and so is who would stand on no ground.
 ## With `gently`, yields a frame once a short budget (~10 ms) is spent so arriving crowds do not stall a browser frame.
 func set_down(rows: Array, shelf: String, footing, gently := false) -> void:
+	_arrival += 1
+	var arrival := _arrival
 	_lift()
 	_footing = footing
 	if transform != Transform3D.IDENTITY: push_warning("Visitors stand in the footing's own frame. Move the parent of both, or they are drawn beside their blocks")
 	for one in people:
 		if is_instance_valid(one): one.queue_free()
 	people.clear()
+	_late.clear()
 	var since := Time.get_ticks_msec()
 	for i in rows.size():
 		if gently and i > 0 and Time.get_ticks_msec() - since >= 10:
 			await get_tree().process_frame
-			if not is_inside_tree(): return
+			if arrival != _arrival or not is_inside_tree() or not is_instance_valid(footing): return
 			since = Time.get_ticks_msec()
 		var row: Dictionary = rows[i]
 		var folder: String = shelf.path_join(row.who)
@@ -86,10 +90,9 @@ func set_down(rows: Array, shelf: String, footing, gently := false) -> void:
 		one.transform = Transform3D(Basis(Vector3.UP, row.yaw), Vector3(row.at[0], high, row.at[1]))
 		one.visibility_range_end = FAR
 		people.append(one)
+		_late.append(0.0)
 		_solid.append("visitor %d.%d" % [get_instance_id(), i])
 		if here: _block(people.size() - 1)
-	_late.resize(people.size())
-	_late.fill(0.0)
 
 
 ## `eye` in this node's own frame.

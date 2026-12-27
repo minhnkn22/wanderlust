@@ -33,6 +33,8 @@ var _seen := false
 var _shown := {}
 var _hold_since := 0
 var _hold_key := ""
+var _curtain_key := ""
+var _curtain_since := 0
 
 
 func _now_ms() -> int:
@@ -87,9 +89,9 @@ func drop(names: String) -> void:
 		if not _asked.has(name): continue
 		_asked.erase(name)
 		ended.append(name)
-		for key in _ready_cache.keys():
-			if name in String(key).split(" ", false): _ready_cache.erase(key)
 	if ended.is_empty(): return
+	# Only the page knows which other occasions shared the programs it just let go.
+	_ready_cache.clear()
 	var joined := " ".join(ended)
 	if bridge: bridge.over(joined)
 	elif OS.has_feature("web"): JavaScriptBridge.eval("window.atumAhead?.over('%s')" % joined.c_escape())
@@ -105,11 +107,17 @@ func predict(tag: String, soon_names: Array, over_names: Array) -> void:
 
 ## True when the curtain should stay closed (or close) while `needed` compiles urgently.
 func wait_curtain(needed: String, already_shut: bool) -> bool:
+	if not enabled or needed != _curtain_key: _curtain_key = ""
 	if not enabled: return false
 	var count := pending(needed)
 	if count > 0 and (already_shut or count > curtain_over):
 		ask(needed, true)
-		return true
+		var now := _now_ms()
+		if _curtain_key != needed:
+			_curtain_key = needed
+			_curtain_since = now
+		return now - _curtain_since < hold_limit_ms
+	_curtain_key = ""
 	return false
 
 
@@ -134,7 +142,7 @@ func hold(needed: String, values: Dictionary, already_shut: bool) -> Dictionary:
 	if not ready(needed):
 		ask(needed, true)
 		var now := _now_ms()
-		if _hold_since == 0 or _hold_key != needed:
+		if _hold_key != needed:
 			_hold_since = now
 			_hold_key = needed
 		if now - _hold_since < hold_limit_ms:

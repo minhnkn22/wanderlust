@@ -8,12 +8,12 @@ Writes OUT/map.osm and OUT/map.json with the same source, credit and day, the st
 import argparse
 import hashlib
 import json
-import math
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import numpy as np
 import shapely
+from .town import Plane
 
 
 def strip(source, out, lines, wide=160.0, houses=80.0):
@@ -21,7 +21,8 @@ def strip(source, out, lines, wide=160.0, houses=80.0):
     root = ET.parse(source / "map.osm").getroot()
     about = json.loads((source / "map.json").read_text())
     lat = float(np.mean([p[1] for line in lines for p in line]))
-    east, north = 111320 * math.cos(math.radians(lat)), 110920
+    plane = Plane(lat, 0)
+    east, north = plane.east, plane.north
     flat = lambda points: np.asarray(points, float) * [east, north]
     way = shapely.union_all([shapely.LineString(flat(line)) for line in lines])
     near = {"street": way.buffer(wide), "house": way.buffer(houses)}
@@ -37,7 +38,13 @@ def strip(source, out, lines, wide=160.0, houses=80.0):
     for one in root.findall("way"):
         told, refs = tags(one), [n.get("ref") for n in one.findall("nd")]
         street = "highway" in told
-        here = [i for i, ref in enumerate(refs) if ref in inside["street" if street else "house"]]
+        kind = "street" if street else "house"
+        here = [i for i, ref in enumerate(refs) if ref in inside[kind]]
+        # A long segment may cross the strip without a single node in it, or an area surround it.
+        if not here and len(refs) >= 2 and all(r in nodes for r in refs):
+            points = flat([nodes[r] for r in refs])
+            shape = shapely.Polygon(points) if len(refs) > 3 and refs[0] == refs[-1] else shapely.LineString(points)
+            if near[kind].intersects(shape): here = [0, len(refs) - 1]
         if not here: continue
         if street and refs[0] != refs[-1]:
             # One point beyond the edge at either end, so that nothing ends short of it.
