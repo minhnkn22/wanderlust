@@ -40,7 +40,7 @@
 ## The story's first place
 
 - **The streets to Berkeley Street as the photograph has them**, 27 December 2026: five streets traced, ground coloured from NAIP, in one draw call a section. [How and from what](sources/streets/sm/README.md). Needs an engine with `streets/sheet.gd` (Atum World, branch `feat/guest-room`).
-  Still plain boxes: the houses. Still missing: trees, wires, lamps, parked cars, signals, the I-10 over Stewart Street.
+  1,028 houses stand there with the roofs that the laser saw and walls in the manner of the place, on heights from the same laser: `game/data/story/sm_houses`, mounted by `sm_streets.gd`. `tests/streets_views.gd` takes pictures, `tests/streets_drive.gd` measures the drive in a browser. Still missing: trees, wires, lamps, parked cars, signals, the I-10 over Stewart Street.
 
 - **The room on Dewey Street and the bend before it** stand in their own light, 27 December 2026: `game/story/places/sm_dewey.tscn` in place of the block shell, and `sm_dewey_block.gd` in place of the model street.
   [What is measured, inferred and invented](sources/venues/sm_dewey/README.md). `tests/story.gd` walks through the room, `tests/dewey_views.gd` takes fixed views of all of it, also from the driver's seat.

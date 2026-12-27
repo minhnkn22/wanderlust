@@ -70,6 +70,7 @@ func run() -> void:
 		var steep: bool = absf((v[2] - v[1]).normalized().y) > .98
 		camera.look_at_from_position(v[1], v[2], Vector3.FORWARD if steep else Vector3.UP)
 		town.fill(v[1])
+		if streets.has_method("arrive"): streets.arrive()
 		for i in 6: await process_frame
 		var from := Time.get_ticks_usec()
 		for i in 20: await process_frame

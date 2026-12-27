@@ -1,1 +1,9 @@
-{"side": "right", "widths": {"residential": 4.6, "service": 2.7}, "sheet": true}
+{
+ "side": "right",
+ "widths": {
+  "residential": 4.6,
+  "service": 2.7
+ },
+ "sheet": true,
+ "houses": false
+}

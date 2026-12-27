@@ -135,6 +135,19 @@ def flatten(land):
         f[:] = f * (1 - step) + np.minimum(f, -0.13) * step
 
 
+def meet(land, town, at=(436.5965, 13.73, 1229.8561), wide=7.0):
+    """In the outermost metres the ground becomes that of the town, whose heights lie 8 m apart: a survey of every bump and a grid like that leave gaps between them, through which one sees the sky. `at` is the plan's middle there, and the height of my floor."""
+    plan = json.loads(Path(town).read_text())
+    w, n = plan["slope"], land.base.shape[0]
+    x = (np.arange(n) + 0.5) * CELL - HALF
+    gx, gz = np.meshgrid(x, x)
+    s = nd.map_coordinates(np.reshape(w["y"], (w["rows"], w["columns"])), [(gz + at[2] - w["z"]) / w["cell"], (gx + at[0] - w["x"]) / w["cell"]], order=1) - at[1]
+    k = np.clip((HALF - np.maximum(np.abs(gx), np.abs(gz)) - 0.6) / wide, 0, 1)
+    k = k * k * (3 - 2 * k)
+    block = land.land.astype(float) * plan["kerb"]
+    for f, there in ((land.level, s), (land.base, s + np.where(land.walk, 0.0, block)), (land.feet, s + block)): f[:] = f * k + there * (1 - k)
+
+
 def kerbs(m, land):
     level, base = land.of(land.level), land.of(land.base)
     drops = P.DROPS_SOUTH
@@ -594,6 +607,7 @@ def main():
     photo = np.asarray(Image.open(survey / "photo.webp").convert("RGB"))
     land = Land(survey)
     flatten(land)
+    meet(land, "game/data/story/sm/town.json")
     m = Mesh()
     kerbs(m, land), lanes(m, land)
     within(m, HALF, list(m.parts))
