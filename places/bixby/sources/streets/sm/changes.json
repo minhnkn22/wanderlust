@@ -9,22 +9,27 @@
    "width": "9.0"
   },
   "way/1321735989": {
-   "width": "12.8"
+   "width": "12.8",
+   "overtaking": "no"
   },
   "way/165838924": {
-   "width": "12.8"
+   "width": "12.8",
+   "overtaking": "no"
   },
   "way/13341649": {
    "width": "10.0"
   },
   "way/1392537812": {
-   "width": "8.7"
+   "width": "8.7",
+   "overtaking": "no"
   },
   "way/160538133": {
-   "width": "8.7"
+   "width": "8.7",
+   "overtaking": "no"
   },
   "way/1321736563": {
-   "width": "8.0"
+   "width": "8.0",
+   "overtaking": "no"
   },
   "way/940208412": {
    "width": "8.0"
@@ -49,6 +54,12 @@
   },
   "way/508830353": {
    "width": "17.0"
+  },
+  "way/1321736564": {
+   "overtaking": "no"
+  },
+  "way/1321736566": {
+   "overtaking": "no"
   }
  },
  "move": {

@@ -225,7 +225,7 @@ func _furnished(name: String, up: float) -> Node3D:
 			if TONES.has(finish) and PICTURES.get(finish, [""])[0] == "grain" and m is ShaderMaterial and not wood.is_empty():
 				# Wood is a scanned veneer under its own tone: the tone divided by the scan's mean colour.
 				var tone: Color = TONES[finish].srgb_to_linear()
-				m.set_shader_parameter("picture", load(SCANS.path_join("walnut_veneer/walnut_veneer_diff.jpg")))
+				m.set_shader_parameter("picture", scans.picture("walnut_veneer", "diff"))
 				m.set_shader_parameter("tint", Color(tone.r / wood.mean[0], tone.g / wood.mean[1], tone.b / wood.mean[2]).linear_to_srgb())
 				continue
 			if PICTURES.has(finish) and m is ShaderMaterial:
@@ -354,7 +354,8 @@ func _street() -> void:
 	parked.name = "Parked"
 	parked.near = 14.0
 	parked.whole = 1
-	parked.plain = 40.0
+	# With a tenth of its triangles the Porsche loses its glass and wheels, which one still sees at 40 m.
+	parked.plain = 90.0
 	_town().add_child(parked)
 	var rows := []
 	var kinds := []

@@ -1,8 +1,14 @@
 # Wanderlust · Project state
 
-## Hotel review · 28 December 2026
+## The trip is alive · 28 December 2026
 
-The candidate protects road and hotel saves during failed browser reloads. The headless story passed 126 checks and the hotel walk passed in both placements. The engine retry fix needs a new pin before the combined browser check.
+On the owner's links, with Atum World #98: the clock, food, water, restroom, rest, battery and purse of the older game run by its own numbers. Bubuey's serves, the car is charged at stops, `T` lists the stops, older saves are kept. The way to breakfast has trees, hedges and garden walls where the county's laser saw them; Bush Street has brick, plaster and scored pavements, the hotel its carpet and pictures.
+
+Measured on the mini in Chrome (28 story and 16 Highway 1 checks, no errors): 16.7 ms a frame, 61 MB before one can play, tab and graphics 1.9 to 2.0 GB by `footprint`. On Bush Street no picture takes longer than 33 ms once the curtain has lifted; on the way to breakfast one took 117 ms. Headless: 131 story, 31 trip and 43 save checks. Not measured: the MacBook, Safari, Firefox; the sounds by ear.
+
+## The trip has its real end · 28 December 2026
+
+In main (PR #107, Atum World #97) and on the owner's links: the story ends on Bush Street in San Francisco, through the hotel's door to the desk and up to the room. The café is heard at work. Highway 1 in the browser needs about half the memory: tab and graphics 1.8 GB by `footprint` where it was 3.4, the story part 1.9 where it was 2.5 (Chrome on the mini, ordinary screen). 16.7 ms a frame, 53 MB before one can play. Without a line the game says so after nine seconds and keeps the trip.
 
 ## The story's first morning can be played · 27 December 2026
 
@@ -10,12 +16,11 @@ In main (PR #104): one wakes in the guest room on Dewey Street, drives 3.7 km of
 
 | At work | Who | Where |
 | --- | --- | --- |
-| Trees, then poles, parked cars, signals and the I-10 bridge on the way to breakfast (streets and houses are done) | Opus | feat/dewey |
-| Memory: 1.2 GB for tab and graphics together, where it is 2.2 to 3.1 now; a page that is loaded again on the road | Neon | feat/road-light |
-| Materials of the fronts, the street and the rooms on Bush Street (its shape is done) | Fable | t3/bush-street |
-| The real hotel at the end of the story, the café heard at work | the coordinating thread | feat/the-real-hotel |
+| Poles, wires, lamps, signs and parked cars on the way to breakfast, then the I-10 bridge | Opus | feat/dewey |
+| The car pulls off the road into a stop (done, comes with the next version); then all 15 built stretches of Highway 1, 75 km, in the page | Neon | feat/one-trip |
+| Golden Gate Bridge and Fort Point | Fable | feat/golden-gate |
 
-Next in [the plan](docs/end-to-end.md): the trip's needs, money and saves over the real road (slices 2 and 3), the Incline and the coast to Malibu (5, 9), the bridge (11).
+Next in [the plan](docs/end-to-end.md): the Incline and the coast to Malibu (5, 9), the Golden Gate Bridge with Fort Point (11).
 
 Measured on the mini in Chrome: 16.7 ms a frame, 72 MB before one can play. Tab and graphics together were written down as 557 MB, which left out what macOS had compressed: by `footprint` it is about 2.2 GB. Not measured: the MacBook, Safari, Firefox. Before a public release: read the county's terms for house outlines, and decide where it is hosted.
 

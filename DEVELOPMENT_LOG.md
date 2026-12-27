@@ -1,4 +1,36 @@
 # Wanderlust development log
+
+## Trip review · 28 December 2026
+
+Arriving: the curtain now stays until a place has brought all that is round it and four pictures in a row came in time (`_settled` in `story.gd`, six seconds at most); before, Bush Street's row and parked cars were built in sight of the player (683 and 400 ms). Skipping a road with `N` includes the stops on it: `skip_leaves` in `journey.json` names what is left at least (battery 60 %), by the engine's new `trip.raise_to`; before, one arrived in San Francisco with an empty battery and every gauge red. The browser check now tells the time behind the curtain from the time after it, and no longer counts the warnings of the road it held back itself as errors. The shader list was recorded anew: 502 programs. Astra's review is in (saves, pay on both ways into San Francisco, charging while driving, a parcel overwritten).
+
+Reproduced a lost reserve save, duplicate Fort Point mileage across a stop-list return, a highway revisit that left the car in place, and stop selection during restore. The story now protects an unavailable native stretch and restores the light after mounting the destination. Capturing the ground height instead of the entire shell also released the guest room's 30 meshes at teardown.
+
+Headless Godot passed 131 story, 43 save and 31 trip checks and walked the hotel in two frames. The offline fixtures deliberately use a missing road and this checkout lacks the optional highway scans. Atum World `65780b4c` owns the charging and parcel corrections. The pin and Chrome integration remain with the coordinator. [Scope and return path](docs/story-slice.md#returning-to-a-stop--28-december-2026).
+
+## The trip is alive (`feat/one-trip`, Atum World `c6de133c`) · 28 December 2026
+
+Branch `feat/one-trip` from `origin/feat/the-real-hotel` (`d43d02e7`), engine branch `feat/one-trip` (`c6de133c`, merged with `origin/main` `12992cb7`). Logic only; no visual work or Chrome runs.
+
+- **Engine (`addons/anka_world/journey/trip.gd`)**: pure `RefCounted` module in Basics (zero dependencies, zero place names/currencies). Implements data-driven needs, highway `route_clock`, wallet & distance road pay, EV/fuel range with high-speed penalty, timed charging curve, consumables with capped caffeine decay, sleep & hotel breakfast, free empty-battery rescue, edge-triggered low-need notices, deterministic `simulate_leg()`, and snapshot/restore. Verified on two independent rule sets (coastal EV in USD + invented winter drive in JPY) plus a 100 km assisted low-battery simulation (`tests/anka_trip.gd`, 54 checks; `tests/circles.py` passes).
+- **Story (`places/bixby/game/`)**: wired `Trip` into `journey.gd`, `story.gd`, `story/hud.gd`, and `data/journey.json` with exact `src/` rates/prices/restores (Bubuey's meal `+72` food, coffee `+18` water / `-13` comfort / capped `+18` caffeine energy, `$6.00` per 10 mi road pay, hotel sleep + morning breakfast at 775 Bush St, edge-triggered low notices, free `+8%` / `+0.5 h` roadside rescue on empty battery with no gate or speed limit, and idempotent `N` skip-ahead via `applied_legs`).
+- **Service stops (`data/services.json`)**: 31 OSM stops (charging, fuel, restrooms) across 9 Highway 1 stretches via `sources/services.py` (ODbL 1.0, invented coastal names), shown on the minimap with plain `E` proximity actions (`Charge here`, `Use restroom`, `Unplug`). `G` automatic off-lane pull-in left out because `streets/driver.gd` only routes/stops on traffic lanes.
+- **Saves v2 & `T` stop list (`older.gd`, `hud.gd`, `story.gd`)**: upgrades story v1 saves, imports Malibu v1/v0 and Road v1 envelopes read-only without changing source bytes, politely refuses `v3+` saves (`Keep.NEWER`) without overwriting, and adds `T` showing all 17 stops with `"Start here"` on earned loadable stops.
+- **Verified headless**: `tests/story.gd` (123 checks), `tests/trip.gd` (30 checks), `tests/saves.gd` (32 checks), `tests/start.gd`, `tests/crossing.gd`, `engine.py`, and engine `circles.py`, `shader_pictures.py`, `anka_trip.gd` (54 checks), `anka_browser.gd`. See [docs/story-slice.md](docs/story-slice.md).
+
+## Trees, hedges and front gardens on the way to breakfast · 28 December 2026
+
+Branch feat/dewey. The streets between the guest room and Bubuey's have [their trees](places/bixby/sources/streets/sm/README.md): the city's own list says where 928 of them stand and of what kind, the laser survey how high and broad they are, the aerial photograph their colour. 1,531 trees in gardens, shrubs, hedges and garden
+walls come from the laser alone, and their kinds are guesses. Asphalt has one colour on both sides of the guest room's square, and 23rd Street and Dewey Street the yellow lines that the photograph shows.
+
+**Found on the way:** the plants round the guest room had looked like flat dark discs, since they were drawn as their own pictures from afar. The engine took the eye in the house's frame for one in the world's. Mended there, with a test in two places.
+
+The asphalt of that square also shone four times too strongly in the sun, because its own light forgot how little a rough surface mirrors; from above it was 1.7 times as bright as the street that goes on from it. And the trees in the islands of 23rd Street and Ocean Park Boulevard had been moved to the kerb.
+
+**New in Atum World** (branch `feat/guest-room`): counted trees, also in islands, and crowns that cover what the laser's cover in `growth.py`, kinds in several shapes and one picture for all leaves in `grow.py`, hedges that come as one drives, `rehearse()` for plants, garden walls on a slope. The game needs an engine with them pinned.
+
+Checked: `tests/story.gd` 126 with that engine and both mains, the engine's parts country, streets and things; the way in Chrome at 40 miles an hour, 16.7 ms a frame. The last drive had no frame over 67 ms. Open: earlier drives had one of 95 to 207 in most pages, at a place that changed; poles and wires, lamps, parked cars, signals, the bridge of the I-10.
+
 ## Hotel and highway recovery · 28 December 2026
 
 Reproduced an offline reload overwriting the highway save, a retry taking the next cut, input changing the trip during restore and check-in through the guest room floor. Fixed these in the story and added five assertions. The headless story passed 126 checks. The hotel walk passed twice and the street now stops building if the hotel goes away. [Recovery details](docs/story-slice.md). The matching Atum World change lets a rejected stretch be downloaded again. Refresh the pin before the browser run.
@@ -123,6 +155,7 @@ The first page with them drew at 50 ms a frame where the one before it drew at 3
 Engine: Atum World #90 and #91, merged, `9c0c8444`.
 
 Measured on the owner's MacBook in Chrome with the batch before, the sound and the quick start: driving at 33 ms a frame, the curtain opens after 32 s, 19 s of those without movement while the game sets itself up, 365 MB unpacked.
+
 ## Where the trip begins: Dewey Street · 27 December 2026
 
 Branch feat/dewey, in Atum World feat/guest-room. The first place of the story: the guest room where one wakes at 8:06, its porch, and 130 m of the street.
@@ -141,6 +174,7 @@ Branch feat/dewey-to-sf, Atum World #89, merged and pinned. The owner heard clic
 - **The car had waited for the drawn hands.** It answers in 83 ms again instead of 250. [Table](docs/godot-motion-feel.md#the-car-answers-the-key-again--27-december-2026).
 - **The sweep every 90 minutes is on again,** with the whole trip as its aim.
 - Under way: a plan for the whole trip (Fable), and the browser's memory (Neon).
+
 ## Rings on the road, and the rest of the review · 27 December 2026
 
 Branch feat/browser-picture, in Atum World fix/browser-picture. The owner drove toward the low sun, saw wavy rings on the road and asked for everything on [the open list](docs/review-browser.md).
@@ -158,6 +192,7 @@ Branch feat/browser-picture, in Atum World fix/browser-picture. The owner drove 
 - **Astra said hold,** with twelve findings, three of them blocking. All repaired, each with a test where one is possible. I laid unusable trips aside instead of locking their slot, as it had proposed, because a locked slot would no longer save the new trip.
 - **My mistake with the owner's link:** for a quarter of an hour the MacBook's page led to a game that had not fully arrived. The game now goes first and the page that leads to it last.
 - Checked: all five engine parts, all four native parts, eight views, a drive in Chrome, Safari's engine and Firefox, one over a line cut five times, a whole trip. No shader came late in Chrome or Safari's engine.
+
 ## What the owner saw in the browser · 27 December 2026
 
 Branch feat/browser-lighter, in Atum World fix/browser-tones. [Both faults](docs/godot-browser.md#what-was-wrong-and-why) are Godot's own, mended on our side.
@@ -176,6 +211,7 @@ Branch feat/browser-lighter, in Atum World fix/browser-tones. [Both faults](docs
 - **In a browser "?" and Shift with a number did nothing at all.** Browsers call those keys "?" and "$". A new test that plays a trip in Chrome (`godot/tests/browser/keep.mjs`) found it, and that the list of keys on the pause was squeezed into a strip.
 - The secret scan took the checksum of `keys.gd` for a key. `.gitleaks.toml` now leaves out the game's list of checksums, as it does for the other places.
 - **`keeping`** tests the trip. Writing it found that the older copies were not tried newest first, and `late_road` that my own repair had left the curtain open.
+
 ## Malibu in Chrome looks like the full game · 27 December 2026
 
 Branch feat/browser-build, in Atum World feat/browser. Work in progress, pushed to be safe. [Where it stands](docs/godot-browser.md).
@@ -191,6 +227,7 @@ Branch feat/browser-build, in Atum World feat/browser. Work in progress, pushed 
 - **Safari's engine stood still for up to six seconds** on the MacBook, on a page that did well in Chrome. It waits a tenth of a second for each shader that comes too late, and 46 that only the mirrors draw were not on the list. Now the list has 2,003, in the order in which a drive needs them.
 - **Astra's second look found six more,** two of them serious: closing the game behind the curtain still saved the trip, and a lost picture could leave a list that never lets the game begin. Repaired. The page now says itself when the curtain opens, so the test need not guess.
 - **The native suite found three faults of these changes,** a loader that was never freed among them. Repaired, all four parts pass.
+
 ## The whole of Malibu in a browser, a first test · 27 December 2026
 
 Branch feat/browser-build, in Atum World feat/browser. [What it showed](docs/godot-browser.md).
@@ -199,6 +236,7 @@ Branch feat/browser-build, in Atum World feat/browser. [What it showed](docs/god
 - **Lower quality made it no faster.** So thinning out the picture is not the way. Drawing like things at once may be.
 - **The lag that the owner felt was distance** and our own tests on the same graphics card, not the game.
 - Pictures only of the start. Nothing is merged.
+
 ## Malibu's hedges and front walls · 27 December 2026
 
 Branch feat/hedges, the engine's half is Atum World #85. The solid green boards before the beach houses are gone. [Real hedges and walls](docs/godot-hedges.md), measured every half metre, stand there now.
@@ -216,6 +254,7 @@ Branch feat/hedges, the engine's half is Atum World #85. The solid green boards 
 **Verified:** the engine's five test parts, the whole native suite in its four parts, [pictures](docs/godot-hedges.md). Not measured: the cost of a frame.
 
 **Paused here at the owner's wish.** The sweep every 90 minutes is switched off.
+
 ## Malibu's kerbs · 27 December 2026
 
 Branch feat/kerbs. The engine's half is Atum World #84, merged as 1c85541d and pinned here. Sandy slabs with invented red bits lay beside the highway. [Real kerbs](docs/godot-kerbs.md) are there now, with gutters, ramps, worn paint and yellow bumps.
@@ -229,6 +268,7 @@ Branch feat/kerbs. The engine's half is Atum World #84, merged as 1c85541d and p
 - **Reused:** `worn.py` for the photograph, the car park's concrete, `lot.gd`'s way of being ground.
 - **Astra held both halves, with seven findings, all right and all repaired.** A trip saved in an entrance that has moved was stuck in a wall. People walked five centimetres above the ways in, because the yard still answered for ground that the kerb draws. A car jumped ten centimetres where a kerb ends. Cars were parked before garages. The paint reader took a yellow neighbour for a red run, the ends of a kerb were closed with a board, and bumps stuck out of a narrow pavement. My tests had left out just those places: the first and last metres, the first entrance, and trips saved before. They go across them now. A second look found a gap of nine centimetres between a kerb and the car park, in which a car still dropped, and a mark that took in the run next to it. Both repaired; four marks were set again by the photograph.
 - **Skipped:** drains, pavements that change their breadth, bumps read off a picture.
+
 ## Lights, lamps and people who cross in Malibu · 27 December 2026
 
 Branch feat/signals, the engine's half has the same name. Three painted crossings that nobody used, toy lamps and a hanging light that did nothing are gone. [Twelve real masts, 92 lamps, lights that change and people who cross](docs/godot-signals.md) are there.
@@ -245,6 +285,7 @@ Branch feat/signals, the engine's half has the same name. Three painted crossing
 - **Skipped:** street names on the arms, side streets that ask for green, turning phases.
 
 **Verified:** the engine's five test parts and its check on #83, the whole native suite in its four parts with `lights` new, [pictures and costs](records/runs/engines/signals/README.md).
+
 ## The real surface of Malibu's highway · 26 December 2026
 
 Branch feat/real-road, the engine's half is Atum World's feat/worn-road. One scan of asphalt with one crack in it lay on four kilometres of road. Now [the road has its own patches, dark lanes and words](docs/godot-road-surface.md).
@@ -261,6 +302,7 @@ Branch feat/real-road, the engine's half is Atum World's feat/worn-road. One sca
 Astra reviewed both halves and held them: eight findings, all right and all repaired. A car was parked on the crossing that is newer than the photograph of the cars, and another beside a second one. A photograph with no road in it made a black sheet that called itself fully seen, one with no lines was moved under them all the same, and a slanting gap between sheets was filled as if it were a hair. The script read single pixels where the shader reads between them. Three numbers in the notes and one credit were wrong.
 
 **Verified:** the five test parts of the engine, whose #82 is merged with its check passed; the whole native suite in its four parts, with `road_surface` new and the crossings in `highway`; the beach row and the pier's car park come out of the changed tools byte for byte as before; [pictures and costs](records/runs/engines/road/README.md).
+
 ## The yards before Malibu's shops · 26 December 2026
 
 Branch feat/shop-yards, the engine's half has the same name. Shops stood in bushes and behind the browser game's fences where the photograph has car parks. [31 yards with 33 entrances and 142 stalls](docs/godot-yards.md) now.
@@ -370,6 +412,7 @@ Branch feat/esalen, the engine's half is feat/swell-bends, its #71, and fix/brid
 Astra reviewed the engine's half twice and held it both times. The weightiest: each stretch had its own waves, and the first repair, handing them on from one to the next, only moved the jumps to where the test did not look. All stretches are solved together now, and a test compares three pieces with one whole. One thing is left and named in the engine's changelog: at 45 degrees the swell comes in through another side of the map. The repairs of the second review had no third one.
 
 **Verified** on Atum World ba8f28e: the engine's five test parts and its CI twice; Malibu's houses built by it come out byte for byte as before; 41 views are real pictures, and of the 38 older ones 23 have not moved, nine show nothing new but the surf, one the falls, and five the bridges and what stands beside them (one of those cameras was lifted with its road); the seven tests of play; the ruler over all nine stretches; along all eight lines the swell is the same from both sides. The engine's second half came up after the batch's two reviews and had none by another model family.
+
 ## McWay, and water that falls · 25 December 2026
 
 Branch feat/mcway, the engine's half is feat/waterfall, its #70. The eighth stretch goes from below Partington Ridge past McWay Falls almost to Esalen: 5.2 km, three bridges (Anderson Canyon 1961, Burns Creek 1999, Buck Creek 1965), 25 houses of which a laser saw 12, 66,708 trees. [Where the place stands](places/bixby/STATE.md).
@@ -845,9 +888,11 @@ Next: test M3 on the 16 GB MacBook Air, then fix the black parked mirror and the
 Every meaningful improvement should become reusable wherever physically appropriate. Use the [shared playbook](https://github.com/anka-ventures-labs/atum-world/blob/c0286f04853ca6a75b6ea1ab93e09b2777006bf9/PLAYBOOK.md). Record upstream work or a local reason and extraction trigger each cycle. This pass returns a manual world-building and contribution workflow. The pack validation evidence stays local to the game.
 
 The renamed pin has not been packaged. The [signed Mac recheck](records/runs/engines/window-light/atum-recheck.log) passed both architecture sets and Cinematic on the existing window-light package. Balanced still reported Metal timeouts. Keep the twilight experiment opt-in. Next compare repeated same-profile controls before interpreting pixel variance. No scale-out before the owner assesses the complete Malibu slice.
+
 ## Moving dusk · 22 December 2026
 
 Both 489-frame runs finished without Metal errors. The exact night control failed in 16 moving frames. The largest single-channel difference was 3/255. Peak frame-to-frame luma changes did not improve on foot or in the car. Keep the existing lighting default. Repeat the same profile twice to isolate render variance before attributing tiny differences to the curve. See [motion evidence](records/runs/engines/dusk-study/README.md) and [reuse boundaries](docs/atum-world.md). Signed package checks remain separate.
+
 ## Fixed dusk comparison · 22 December 2026
 
 The [Metal study](docs/godot-dusk.md) measured a 24% smaller peak six-minute fall at one house, partly through earlier darkening. Day and night controls matched exactly. Five offline tests passed. Nine Metal fence timeouts invalidated the separate moving baseline, so the trial motion capture did not run. Keep the original lighting. Repeat package and motion checks under lower load before approval.
@@ -891,6 +936,7 @@ The signed Mac package passed [file and render checks](records/runs/engines/arch
 ## Beach surface · 22 December 2026
 
 [Beach pass](docs/godot-beach.md) integrates Anka World 7348f33 with the two beach approaches, tide deposits and pose-driven footprints. The new texture relief affects light, not collision geometry. Review the low-sun grade and motion in play.
+
 ## M3 beach approaches · 22 December 2026
 
 [Beach step camera](docs/beach-steps.md) is staged on feat/beach-ground. The assembled signed export passed 45 captures and the cinematic study passed 18 frames. Footprint pixel controls passed for both avatars. The 24 camera paths and five adjacent focused checks passed headlessly.
@@ -898,6 +944,7 @@ The signed Mac package passed [file and render checks](records/runs/engines/arch
 ## M3 near vegetation · 22 December 2026
 
 [Vegetation pass](docs/godot-vegetation.md) uses Anka World 0abf186 after the slope culling correction. The signed export passed all 15 captures with plant and exclusion mask counts. Both study tiers passed 18 samples. The first build at a 0.5 m step on the driving pass cost 2.33 ms extra per unpresented frame. The main open issues are the transition to distant cards, cost in motion and lack of interaction with feet or tyres. No expansion.
+
 ## M3 · Malibu environment · 21 December 2026
 
 [Lighting and landscape](docs/godot-environment-art.md) integrates Anka World 1480c48 and the [six-location study](docs/m3-environment-study.md) on top of the crossing fix. The signed Mac app passed all 15 standard captures offscreen. 48 native checks, 18 matched views, 18 balanced samples and the rendered pier stop passed. Shrubs and hills are the biggest change. Beach detail, thin walls, contact for people and moving transitions remain open. No map expansion.
@@ -905,6 +952,7 @@ The signed Mac package passed [file and render checks](records/runs/engines/arch
 ## Crossing contact · 21 December 2026
 
 [Crossing supports](docs/crossing-contact.md) now block cars and pedestrians using the original sign placement. All 45 native entries passed, including 80 assisted arrivals and the crossing replay. Regenerate native route data before the M3 package and recheck the rendered reverse and pier approach.
+
 ## Atmospheric lighting · 21 December 2026
 
 [M2](docs/godot-photoreal-light.md) adopts the Anka World atmosphere candidate, native AgX, shared sky and water lighting and relit cloud panoramas. Keep the engine and game draft stack in dependency order. Browser appearance is historical only. 44 native checks, sampled drive and direct shadow control passed. First packaged coast frame was black. Three clean repeats and 120 transition frames passed. Cause unknown. Use verify_views.py for every capture. Historical bench contrast and ridge visibility checks remain open.
@@ -1252,6 +1300,7 @@ The burger now tips down from the near side of the bun. Its contact point and th
 Packets and boxes come closer to the knuckles. The last thumb joint stays behind the edge while the pad reaches the far face. The seated box tips toward the player. A tip-only prototype reached through the box, so the lab checks the joint as well. The thin pinch and cigarette slot keep their existing poses.
 
 In Pismo the surfer now takes the upper rail, the lead ends in a moving grip shared with scheduled walkers, and the angler stands close enough to rest on the cap and take the reel crank. The Gardens paddle needed no pose change. On Santa Monica Pier the player's cast now pivots on the lower hand. Across the six game views the largest palm-to-mesh gap was 6 mm. [Views and limits](lab/people.md#19-december-2026--food-and-shore-gear-after-pr-4) and [local checks](records/runs/people/remaining-hands.log). Full regression, release build and independent review stay with the coordinator.
+
 ## Public development CI · 21 December 2026
 
 The first GitHub Actions workflow uses a standard Ubuntu runner on pull requests, pushes to main and manual dispatch. It skips private repositories, uses a read-only token, persists no checkout credentials and uploads no artifacts. The pinned actions set up Node 24. Actionlint and a clean local run passed handling, actions, shoreline, ocean, game data validation and Vite compilation. This is a smoke suite. It does not exercise Metal, browser interaction or the offline release packager.
@@ -1368,6 +1417,7 @@ Found the bridged-hand fault: fingers had no rest-direction correction, and matc
 ## People · apron staff on avatars
 
 Staff with a shop colour and fixed face wear a street avatar with a painted apron in that colour, through a mask baked per avatar from mesh positions (`art/rocketbox.py`, `apron` in the inputs) and one tinted material in `src/cast.js`. Checks passing: rocketbox test, opening, frames, creator, `node check.mjs`, `npm run build`. Lab view only; not yet looked at behind a counter in the game. [Images and open points](lab/people.md).
+
 ## City build-out · Bush Street blocks and two Santa Monica crossings
 
 Audited both cities: each already drives and walks end to end on generated streets and buildings from the map extract, so the gap was the detailed street layer near the showpieces. The terraced frontage kit became placeable by data (`streetRuns`, either facing, grade fitted to the relief), and `tools/streetRuns.mjs` generated eleven runs that extend the hotel's street to both sides of Bush from Powell to Taylor. Santa Monica gained signalled crossings at Walgrove × Rose and 23rd × Ocean Park and two traffic routes. Map, elevation and photo hosts were blocked, so nothing new was fetched or compared with references: frontage widths and storeys are from mapped footprints, grades from the 32 m grid, and front type, colours, trees, parked cars and the presence of both signals are invented or assumed.

@@ -8,6 +8,7 @@ extends Node3D
 ## Without recordings it is quiet.
 
 const Bank := preload("res://addons/anka_world/audio/bank.gd")
+const Later := preload("res://addons/anka_world/onward/later.gd")
 const Voices := preload("res://addons/anka_world/audio/voices.gd")
 const Outdoors := preload("res://addons/anka_world/audio/outdoors.gd")
 const AirSound := preload("res://addons/anka_world/audio/air_sound.gd")
@@ -47,6 +48,7 @@ func setup(game) -> void:
 
 func _open(name: String) -> Bank:
 	var at := BANK % name
+	if not Later.whole(at.get_base_dir()): return null
 	return Bank.open(at + ".json", at + ".bin") if FileAccess.file_exists(at + ".json") else null
 
 

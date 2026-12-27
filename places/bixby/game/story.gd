@@ -17,6 +17,7 @@ const Panel_ := preload("res://addons/anka_world/display/panel.gd")
 const Ahead := preload("res://addons/anka_world/display/ahead.gd")
 const Surroundings := preload("res://addons/anka_world/vehicles/surroundings.gd")
 const Journey := preload("res://journey.gd")
+const Older := preload("res://older.gd")
 const Shell := preload("res://story/shell.gd")
 const StoryHud := preload("res://story/hud.gd")
 
@@ -41,6 +42,8 @@ const ROAD_SOON := 1200.0
 const NO_LINE := 8.0
 
 var saves := "user://story-preview-v1"
+var legacy_malibu_saves := ""
+var legacy_road_saves := ""
 var journey_path := "res://data/journey.json"
 ## Milliseconds to wait for remote scans or stretch files before giving up and leaving the current scene playable.
 var road_load_timeout_ms := 60000
@@ -86,6 +89,7 @@ var _road_way := -1
 var _road_on := false
 var _travelling := false
 var _road_place := {}
+var _lit_hour := -99.0
 
 
 func _ready() -> void:
@@ -140,9 +144,27 @@ func _ready() -> void:
 	add_child(ears)
 	ears.setup(self)
 
-	keep = Keep.new(saves)
+	keep = Keep.new(saves, Older.VERSION, Older.upgrade)
 	keep.every = 5.0 if OS.has_feature("web") else 12.0
-	_restore(keep.read("auto", snapshot()))
+	var saved_data := keep.read("auto", snapshot())
+	if keep.trouble != "":
+		hud.say(keep.trouble, 7.0)
+	# Keep can return a usable reserve alongside a warning about the newest file.
+	if not saved_data.is_empty():
+		_restore(saved_data)
+		if not _restoring_road and journey.scene_spec(saved_data.journey.active_scene).has("road") and road == null:
+			keep.refuse("auto", Keep.SHUT)
+			hud.say(keep.trouble, 7.0)
+	elif not keep.has("auto"):
+		var m_prefix := legacy_malibu_saves
+		var r_prefix := legacy_road_saves
+		if m_prefix == "" and saves == "user://story-preview-v1" and DisplayServer.get_name() != "headless":
+			m_prefix = Older.MALIBU_SAVE_PREFIX
+		if m_prefix != "" or r_prefix != "":
+			var imported := Older.import_read_only(m_prefix, r_prefix)
+			if imported.get("ok", false):
+				_restore(imported.data)
+				hud.say("Imported trip from %s" % ("Malibu" if str(imported.source) == "malibu" else "previous road save"), 5.5)
 
 	_sync_camera(0.0)
 	if OS.has_feature("web"):
@@ -164,6 +186,12 @@ func _open_town(at: String, around: Vector3) -> void:
 	if OS.has_feature("web"):
 		next.later = later
 	add_child(next)
+	# What its streets are made of, if the scene names somebody who knows.
+	for spec: Dictionary in journey.data.get("scenes", {}).values():
+		if spec.get("town", "") != at or not spec.has("looks"): continue
+		var looks: GDScript = load(spec.looks)
+		next.materials = looks.materials()
+		next.reach = looks.REACH
 	if not next.open(at):
 		push_error("The story's streets failed to open: " + at)
 		next.free()
@@ -214,7 +242,7 @@ func _fill_town(around: Vector3, limit := INF) -> void:
 
 func _bubueys_parcels_ready() -> bool:
 	for p in BUBUEYS_PARCELS:
-		if not DirAccess.dir_exists_absolute(p):
+		if not Later.whole(p):
 			return false
 	return true
 
@@ -368,8 +396,10 @@ func _worth_waiting(began: int, timeout_ms: int) -> bool:
 ## A city that a page fetches only when one goes there: `parcels`, folders of the game that came as one file each.
 func _prepare_parcels(spec: Dictionary) -> bool:
 	if not OS.has_feature("web"): return true
-	var missing := func() -> Array: return spec.get("parcels", []).filter(func(at): return not DirAccess.dir_exists_absolute(at))
-	for at: String in missing.call(): later.bring(at, func() -> void: pass, 0.0)
+	# The light copies of some cars are there from the start: here one walks beside whole ones.
+	var proof := func(at: String) -> String: return "body.glb.bin" if at.begins_with("res://assets/cars/") else ""
+	var missing := func() -> Array: return spec.get("parcels", []).filter(func(at): return not Later.whole(at, proof.call(at)))
+	for at: String in missing.call(): later.bring(at, func() -> void: pass, 0.0, proof.call(at))
 	var began := Time.get_ticks_msec()
 	while missing.call() and _worth_waiting(began, road_load_timeout_ms): await get_tree().process_frame
 	var pending: Array = missing.call()
@@ -439,6 +469,7 @@ func _commit_road_candidate(scene_id: String, spec: Dictionary, staged: Dictiona
 	_cued.clear()
 	_unmount_road()
 	_road_place = staged.place
+	clock.latitude = float(_road_place.latitude.value)
 	road = staged.road
 	road.moved.connect(_on_road_moved)
 	_road_way = int(spec.get("way", -1))
@@ -489,6 +520,7 @@ func _open_road(spec: Dictionary, start_stretch := "", start_at := Vector3.INF) 
 		return false
 	_unmount_road()
 	_road_place = place_raw
+	clock.latitude = float(_road_place.latitude.value)
 	road = candidate
 	road.moved.connect(_on_road_moved)
 	_road_way = int(spec.get("way", -1))
@@ -747,7 +779,17 @@ func credit_text() -> String:
 
 
 func _nearest_interaction() -> Dictionary:
-	if state() != "foot" or journey.card_open():
+	if journey.card_open():
+		return {}
+	if journey.trip.is_charging():
+		return {"kind": "service", "stop": {}, "label": "Unplug (%d%%)" % roundi(journey.battery)}
+	if road != null and road.here != null:
+		var stopped := state() == "foot" or (ride != null and absf(ride.driver.speed()) < 0.8)
+		if stopped:
+			var sv := journey.nearest_service(road.here.id, walker.body)
+			if not sv.is_empty():
+				return {"kind": "service", "stop": sv, "label": journey.service_label(sv)}
+	if state() != "foot":
 		return {}
 	var best := {}
 	var best_d := 2.8
@@ -780,7 +822,10 @@ func _nearest_interaction() -> Dictionary:
 				var d := walker.body.distance_to(ap)
 				if d < best_d:
 					best_d = d
-					best = {"kind": "checkin", "venue": vid, "label": str(v.get("action_label", "Check in"))}
+					if journey.checked_in_venues.has(vid):
+						best = {"kind": "sleep", "venue": vid, "label": "Sleep (%d h)" % int(round(journey.trip.sleep_length()))}
+					else:
+						best = {"kind": "checkin", "venue": vid, "label": str(v.get("action_label", "Check in"))}
 	return best
 
 
@@ -799,6 +844,8 @@ func hud_dict() -> Dictionary:
 			extra.append(["E", str(inter.label)])
 		if state() == "foot" and ride and ride.near(walker.body):
 			extra.append(["F", "Get in"])
+		if state() == "car" and journey.battery <= 0.0:
+			extra.append(["R", "Roadside charge (+8%)"])
 		if journey.can_advance_cut():
 			var pin: Dictionary = info.pin
 			extra.append(["N", "Cut to " + str(pin.get("name", "next stop"))])
@@ -860,6 +907,16 @@ func act(id: String) -> void:
 					var res := journey.check_in(str(inter.venue))
 					hud.say(str(res.get("message", "")), 6.0)
 					_save_now()
+				"sleep":
+					var res := journey.sleep_at_venue(str(inter.venue))
+					_sync_clock_light(true)
+					hud.say(str(res.get("message", "")), 5.0)
+					_save_now()
+				"service":
+					var res := journey.use_service(inter.get("stop", {}))
+					_sync_clock_light(true)
+					hud.say(str(res.get("message", "")), 4.5)
+					_save_now()
 		"enter":
 			if ride and ride.near(walker.body):
 				ride.enter(camera)
@@ -882,6 +939,7 @@ func act(id: String) -> void:
 				_travel(pin.scene, pin.stretch, _vec3(journey.next_unearned().get("at", [])), true)
 				return
 			var res := journey.advance_cut()
+			_sync_clock_light(true)
 			if res.at.is_finite():
 				_move_to_point(res.at + Vector3(3.2, 0.0, 6.0), 0.0)
 			hud.say(str(res.message), 5.5)
@@ -911,15 +969,22 @@ func act(id: String) -> void:
 				ride.outside = not ride.outside
 		"rescue":
 			if ride and ride.seated:
-				hud.curtain.across(ride.rescue)
+				if journey.battery <= 0.0:
+					var res := journey.rescue_battery()
+					_sync_clock_light(true)
+					hud.say(str(res.get("message", "")), 5.0)
+					_save_now()
+				else:
+					hud.curtain.across(ride.rescue)
 		"photo":
 			var n := journey.take_photo()
 			hud.say("Photo %d saved" % n, 2.5)
 
 
 # Commit the cut only once the destination exists. Later and the curtain keep processing while play is paused.
-func _travel(scene_id: String, sid := "", at := Vector3.INF, advance := false) -> void:
+func _travel(scene_id: String, sid := "", at := Vector3.INF, advance := false, venue_id := "") -> void:
 	if hud.curtain.busy: return
+	_save_now()
 	_travelling = true
 	ahead.ask(scene_id, true)
 	hud.curtain.across(func() -> void:
@@ -945,26 +1010,108 @@ func _travel(scene_id: String, sid := "", at := Vector3.INF, advance := false) -
 				if spec.has("road"):
 					_commit_road_candidate(scene_id, spec, staged, true)
 				else:
-					_enter_scene(scene_id, sid, at)
+					_enter_scene(scene_id, sid, at, venue_id)
 				arrived = _mounted_scene == scene_id
+		elif venue_id != "" or at.is_finite():
+			_place_in_town(venue_id, at)
 		_travelling = false
 		if not arrived:
 			hud.say(_no_way(spec), 6.0)
 			return
+		journey.trip.stop_charge()
 		if advance:
 			var res := journey.advance_cut()
+			_sync_clock_light(true)
 			hud.say(str(res.message), 5.5)
 			_save_now()
 		else:
 			journey.active_scene = scene_id
-			_save_now())
+			_sync_clock_light(true)
+			_save_now()
+		await _settled())
+
+
+# A place brings its house, then its neighbours and its street, each in a picture of its own, and the first pictures of a new
+# place take long whatever it is. Nobody needs to see that: the curtain stays until all is there and four pictures in a row came in time.
+func _settled(at_most := 6.0) -> void:
+	var until := Time.get_ticks_msec() + int(at_most * 1000.0)
+	var calm := 0
+	var last := Time.get_ticks_usec()
+	while calm < 4 and Time.get_ticks_msec() < until:
+		await get_tree().process_frame
+		if not is_inside_tree(): return
+		var now := Time.get_ticks_usec()
+		calm = calm + 1 if now - last < 50000 and _places_whole() else 0
+		last = now
+
+
+func _places_whole() -> bool:
+	for sh: Shell in shells.values() + extra_shells.values():
+		for one in [sh.root, sh.outside]:
+			if is_instance_valid(one) and one.is_inside_tree() and "around" in one and not one.around: return false
+	return true
+
+
+func can_choose_stop() -> bool:
+	return _can_save() and not hud.curtain.busy and not card_open()
+
+
+## Jumps to an earned, loadable stop from the T stop list without re-applying N mileage or stamps.
+func start_at_stop(stop_id: String) -> bool:
+	if not can_choose_stop():
+		return false
+	var chosen := {}
+	for row in journey.stop_list():
+		if str(row.id) == stop_id:
+			chosen = row
+			break
+	if chosen.is_empty() or not bool(chosen.can_load):
+		return false
+	hud.set_stops_open(false)
+	var sc := str(chosen.scene)
+	var sid := str(chosen.stretch)
+	var vid := str(chosen.venue)
+	var at: Vector3 = chosen.at
+	var spec := journey.scene_spec(sc)
+	if spec.has("road") and sid == "":
+		sid = str(spec.start_stretch)
+		at = _vec3(spec.start_at)
+	if sc == _mounted_scene and road == null:
+		journey.trip.stop_charge()
+		if vid == "" and not at.is_finite():
+			_enter_scene(sc)
+		else:
+			_place_in_town(vid, at)
+		hud.say("Started at %s" % str(chosen.name), 4.0)
+		_save_now()
+		return true
+	_travel(sc, sid, at, false, vid)
+	return true
+
+
+func _place_in_town(venue_id: String, at: Vector3) -> void:
+	if venue_id != "":
+		var bay := venue_anchor(venue_id, "bay")
+		if bay.is_finite():
+			var turn: float = shells[venue_id].turn("bay") if shells.has(venue_id) else 0.0
+			_move_to_point(bay, turn)
+			_show_places(bay)
+			return
+		var door := venue_anchor(venue_id, "door")
+		if door.is_finite():
+			_move_to_point(door, 0.0)
+			_show_places(door)
+			return
+	if at.is_finite():
+		_move_to_point(at + Vector3(3.2, 0.0, 6.0), 0.0)
+		_show_places(at)
 
 
 func _no_way(spec: Dictionary) -> String:
 	return "Could not load %s right now. Check connection and press N to try again." % str(spec.get("label", "the next place")).get_slice(" · ", 0)
 
 
-func _enter_scene(scene_id: String, start_stretch := "", start_at := Vector3.INF) -> void:
+func _enter_scene(scene_id: String, start_stretch := "", start_at := Vector3.INF, venue_id := "") -> void:
 	_mount_scene(scene_id, start_stretch, start_at)
 	if _mounted_scene != scene_id: return
 	hud.show_streets()
@@ -972,6 +1119,9 @@ func _enter_scene(scene_id: String, start_stretch := "", start_at := Vector3.INF
 	if spec.has("road"):
 		var at := start_at if start_at.is_finite() else _vec3(spec.get("start_at", [0.0, 0.0, 0.0]))
 		_place_on_road(at)
+		return
+	if venue_id != "":
+		_place_in_town(venue_id, start_at)
 		return
 	var entry := _vec3(spec.get("entry_car", [3.2, 0.0, 64.9]))
 	var entry_yaw := float(spec.get("entry_yaw", 0.0))
@@ -1058,6 +1208,8 @@ func _process(dt: float) -> void:
 		yaw += turn * dt * 1.8
 	var wish := Vector2.ZERO if blocked else hud.keys.way("move", state())
 	var seated := state() == "car"
+	var moved := 0.0
+	var foot_speed := 0.0
 	if ride:
 		var before_car := ride.car.transform
 		ride.step(dt, wish if seated else Vector2.ZERO, seated and not blocked and hud.keys.held("brake", "car"), 0.0, walker.body)
@@ -1065,13 +1217,28 @@ func _process(dt: float) -> void:
 			if _waiting_for_ground(ride.car.position):
 				ride.set_down(before_car)
 				hud.say("Waiting for the next stretch of road", 2.0)
-			var moved := Vector2(ride.car.position.x - before_car.origin.x, ride.car.position.z - before_car.origin.z).length()
-			journey.add_driven_metres(moved)
+			moved = Vector2(ride.car.position.x - before_car.origin.x, ride.car.position.z - before_car.origin.z).length()
 			walker.body = ride.car.position
 	if not seated and not blocked:
 		var before := walker.body
 		walker.step(dt, wish, yaw, RUN if hud.keys.held("run", "foot") else WALK)
 		if _waiting_for_ground(walker.body): walker.place(before)
+		elif dt > 0.0:
+			foot_speed = Vector2(walker.body.x - before.x, walker.body.z - before.z).length() / dt
+	if not blocked:
+		var step_dt := minf(dt, 0.1)
+		var speed := absf(ride.driver.speed()) if (seated and ride) else foot_speed
+		if journey.trip.is_charging() and seated and speed > 0.5:
+			journey.trip.stop_charge()
+		var trip_res := journey.step_trip(step_dt, speed, not seated, road != null, moved if seated else 0.0)
+		_sync_clock_light(false)
+		# Autopilot never strands the player on an empty battery (matches src/play.js:2248-2253).
+		if seated and ride and ride.driver.driving_itself() and journey.battery <= 0.0 and not journey.trip.is_charging():
+			var resc := journey.rescue_battery()
+			_sync_clock_light(true)
+			hud.say(str(resc.get("message", "")), 5.0)
+		elif not trip_res.notices.is_empty():
+			hud.say(str(trip_res.notices[0]), 5.0)
 	if road != null and road.here != null:
 		road.cross(walker.body)
 	_sync_camera(dt)
@@ -1345,7 +1512,6 @@ func _restore(from: Dictionary) -> void:
 	kept = from
 	if from.get("journey") is Dictionary:
 		journey.restore(from.journey)
-		clock.hour = journey.hour
 	var saved_stretch := str(from.get("stretch", ""))
 	var saved_at: Vector3 = from.get("at", Vector3.INF) if from.get("at") is Vector3 else Vector3.INF
 	var spec: Dictionary = journey.scene_spec(journey.active_scene)
@@ -1376,6 +1542,7 @@ func _restore(from: Dictionary) -> void:
 
 
 func _apply_saved_pose(from: Dictionary) -> void:
+	_sync_clock_light(true)
 	var saved_doors = from.get("doors", {})
 	if saved_doors is Dictionary:
 		for vid in saved_doors:
@@ -1416,12 +1583,29 @@ func _restore_road_async(from: Dictionary, scene_id: String, saved_stretch: Stri
 	camera.cull_mask = 0xFFFFF
 	_sync_camera(0.0)
 	hud.show_now(0.0)
+	await _settled()
 	hud.curtain.visible = false
 	hud.curtain.color.a = 0.0
 	ahead.curtain(true)
 	_restoring_road = false
 	if OS.has_feature("web"):
 		_publish_web_state()
+
+
+func _sync_clock_light(force := false) -> void:
+	clock.hour = journey.hour
+	if not force and absf(clock.hour - _lit_hour) < 0.02:
+		return
+	_lit_hour = clock.hour
+	rig.sun_direction = clock.sun()
+	rig.update_light()
+	rig.update_sky()
+	for sh: Shell in shells.values():
+		for one in [sh.root, sh.outside]:
+			if one != null and one.has_method("set_hour"):
+				one.set_hour(clock.hour)
+			if one != null and one.has_method("daylight"):
+				one.daylight(rig.sky_light() + rig.sun_light() * 0.3)
 
 
 static func _vec3(arr) -> Vector3:

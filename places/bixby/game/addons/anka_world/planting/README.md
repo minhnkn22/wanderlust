@@ -30,11 +30,22 @@ hedges.plant("fig", line, wide, high, Color(0.25, 0.28, 0.2))   # places along i
 hedges.update(camera.position)                                    # every frame. light() as for a grove
 ```
 
+A town has more hedges than anybody sees at once. `hedges.note(...)`, with the same words as `plant()`, only remembers one, `hedges.follow(eye)` each frame instead of `update()` grows those within `far`, one a frame, and lets go of those behind,
+and `hedges.fill(eye)` grows all that is near behind a curtain.
+
+**Frames.** `eye` is counted in the frame of the node that holds the plants, so a place that stands turned somewhere in a town needs nothing more. Until 28 December 2026 only the lists were, and the shaders took the same numbers for the world's:
+every plant of such a place was its picture from afar, however near one stood.
+
 A `hedge` of `grove.gd` is a metre of one breadth and height, for a town whose hedges nobody has measured, by the thousand. `hedges.gd` is for those that stand somewhere: every one is a mesh of its own, and a kilometre of them is
 70,000 twigs. What bumps into one, a place says itself.
 
 **On a slope** a tree stands upright, but a bush or a fern lies along the ground: its rows and panes are sheared, so that its stems stay upright and its lower side touches the soil. Up and down the slope it also gets narrower
 on the map, by the fourth root of 1 + the climb squared, or its leaves would be drawn out like threads. `growth.gd` says how the ground climbs under each (`slopes()`), over the breadth of the plant and to 1.8 at most. Another source of rows may do so as well, or not.
+
+**Behind the curtain** call `rehearse(eye)` of a grove, a thicket and hedges. Whoever starts where no plant stands near has none of their shaders made, and in a browser the first tree at the kerb stopped the picture for 0.2 s.
+
+**A tree has its own height and breadth**, from a laser or a city's list. `thicket.gd` stretches the kind to them, and picks the one of its `shapes` ([tools/planting](../../../tools/planting/README.md)) that is pulled out of shape least. Single trees want `"level": 0.12` in
+`open()`: with the 0.62 of scrub that closes into a cover they are lit like flat ground.
 
 One plant of the far form is four triangles, and it turns to whatever looks at it: the eye, or the sun in the shadow pass. So the shade of a whole
 avenue costs little. A hedge (`far` below zero in `planting.json`) keeps its plain body instead.

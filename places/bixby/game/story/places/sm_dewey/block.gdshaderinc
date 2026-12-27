@@ -11,6 +11,7 @@ uniform float half_size = 75.;
 varying vec4 baked;
 varying vec3 at;
 varying float sunlit;
+varying float mirrors;    // of light that falls on it straight, what the surface throws back unchanged: .08 of SPECULAR, as in the engine's own light
 
 vec2 plan(vec3 p) { return zero+p.x*east+p.z*south; }
 vec2 from_above(vec2 p) { return p/(2.*half_size)+.5; }
@@ -49,6 +50,7 @@ void light() {
 	float n = clamp(dot(NORMAL, LIGHT), 0., 1.);
 	float reach = LIGHT_IS_DIRECTIONAL ? sunlit : 1.;
 	DIFFUSE_LIGHT += n*ATTENUATION*LIGHT_COLOR/PI*reach;
-	float gloss = exp2(10.*(1.-ROUGHNESS)+1.);
-	SPECULAR_LIGHT += pow(clamp(dot(NORMAL, normalize(LIGHT+VIEW)), 0., 1.), gloss)*(gloss+8.)/(8.*PI)*n*ATTENUATION*LIGHT_COLOR*reach*SPECULAR_AMOUNT*.08;
+	// A highlight as wide as the engine's own for the same roughness, and of the same strength: rough asphalt must not shine from above.
+	float a = max(ROUGHNESS*ROUGHNESS, .03), gloss = 2./(a*a)-2.;
+	SPECULAR_LIGHT += pow(clamp(dot(NORMAL, normalize(LIGHT+VIEW)), 0., 1.), gloss)*(gloss+2.)/(8.*PI)*n*ATTENUATION*LIGHT_COLOR*reach*SPECULAR_AMOUNT*mirrors;
 }
