@@ -34,6 +34,8 @@ Tell them the light with every change of the hour, `road.light(sky + sun * 0.3, 
 
 ## Threadless browsers (`incremental` and `manifest.json`)
 
+A failed read consumes the download. `failed_stretch(id)` then stays true and background loading skips it until the game calls `bring(id)` again. A fresh request clears the failure. The current stretch stays playable.
+
 When `road.incremental` is true (default in web exports without threads), `road.gd` reads approaching stretches one step per frame via `Stretch.Reader`, `land.gd` builds `batch_size` (2 on web) terrain pieces per frame without `WorkerThreadPool`, and `town.gd` parses one section per frame. When stretches live beside the page rather than inside `index.pck`, a `manifest.json` in the stretches folder lists each stretch's core files (`town/{town.json,land.bin,levels.bin,network.json}`, `ground.webp`, optional `shore.json`/`swell.*`/`growth.*`/`floor.webp`/`houses/*`/`bridges/*`). With `road.later` set, `road.open()` recognizes manifest stretches, `road.bring(id)` / `_next()` fetches and validates core files into a disposable temp directory outside `user://` (never mounting a PCK), `town.gd` streams only nearby `.glb.bin` sections on demand via `later.ask()`, and `road._leave(id)` cancels pending fetches and deletes the staged directory on eviction. Native threaded behavior is unchanged.
 
 ## Why the world moves
@@ -60,4 +62,4 @@ that drive takes 11.7 ms a frame at 1280 by 720, 23 ms or less in 99 of 100 fram
 - A road that comes back to itself, or parts, is no list of stretches yet.
 - A stretch that cannot be read ends the road before it, with an error in the log. It is not asked for again until the game starts anew.
 - When a traffic light changes depends on the number of its junction within its stretch. One that is seen from both sides of a line may change its phase there.
-- Pictures of the ground lie uncompressed in video memory, about 90 MB for each stretch that is there.
+- Pictures of the ground (`ground.webp`, `floor.webp`, and hills' `far.webp`) can be pre-packed as GPU-compressed ATEX (`pictures_pack.gd --pad4`, S3TC or `--bptc --out-ext .atex` with `.webp` fallback); `Ground.picture()` loads them without CPU WebP decode or RGBA8 expansion, cutting VRAM 4× and Chrome WebGL transfer memory. Staged core files are truncated and unlinked as soon as `Stretch.Reader` / `Stretch.read()` consumes them, and `growth.bin` is skipped when `look` has no `"plants"`.

@@ -1,0 +1,119 @@
+{
+ "version": 1,
+ "far": {
+  "cell": 256,
+  "across": 2,
+  "down": 3
+ },
+ "plants": {
+  "ficus": {
+   "variants": [
+    {
+     "mesh": "ficus_0.glb.bin",
+     "far": 0,
+     "side": 7.28,
+     "height": 7.0,
+     "reach": 2.7,
+     "triangles": [
+      4892,
+      556
+     ]
+    },
+    {
+     "mesh": "ficus_1.glb.bin",
+     "far": 1,
+     "side": 7.28,
+     "height": 7.0,
+     "reach": 2.7,
+     "triangles": [
+      4920,
+      562
+     ]
+    }
+   ],
+   "leaf": "ficus.leaf.bin",
+   "bark": "oak",
+   "bark_tone": [
+    0.56,
+    0.54,
+    0.5
+   ],
+   "form": "tree",
+   "twig": 0.7
+  },
+  "plane": {
+   "variants": [
+    {
+     "mesh": "plane_0.glb.bin",
+     "far": 2,
+     "side": 10.4,
+     "height": 10.0,
+     "reach": 3.4,
+     "triangles": [
+      4060,
+      372
+     ]
+    },
+    {
+     "mesh": "plane_1.glb.bin",
+     "far": 3,
+     "side": 10.4,
+     "height": 10.0,
+     "reach": 3.4,
+     "triangles": [
+      4092,
+      374
+     ]
+    }
+   ],
+   "leaf": "plane.leaf.bin",
+   "bark": "platanus",
+   "bark_tone": [
+    0.62,
+    0.6,
+    0.52
+   ],
+   "form": "tree",
+   "twig": 0.9,
+   "bark_scan": [
+    "platanus.bark.bin",
+    1.5
+   ]
+  },
+  "small": {
+   "variants": [
+    {
+     "mesh": "small_0.glb.bin",
+     "far": 4,
+     "side": 5.2,
+     "height": 5.0,
+     "reach": 1.8,
+     "triangles": [
+      3856,
+      382
+     ]
+    },
+    {
+     "mesh": "small_1.glb.bin",
+     "far": 5,
+     "side": 5.2,
+     "height": 5.0,
+     "reach": 1.8,
+     "triangles": [
+      3872,
+      384
+     ]
+    }
+   ],
+   "leaf": "small.leaf.bin",
+   "bark": "oak",
+   "bark_tone": [
+    0.45,
+    0.4,
+    0.34
+   ],
+   "form": "tree",
+   "twig": 0.6
+  }
+ }
+}

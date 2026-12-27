@@ -179,6 +179,11 @@ of those homes. One fault was mended on the way: the leaves of `branch_tree` wer
 
 ## A café and a court
 
+`hotel.py` has what the hall of a small old hotel needs: a `reception_desk` with a panelled front, a bell and an `order` on the guest's side, a `key_rack` of pigeon holes
+with tags, a `fireplace` with a marble surround and a mantel, a `stair_flight` with a runner and a `climb` at its foot, a `lift_cage` of bars, and a `wicker_chair` to sit in.
+`stair_steps(rise, risers, tread)` gives the treads of such a flight, for the floors a walker climbs. A room may name its own ceiling in `finishes.ceiling`:
+a stair well names a finish that the game does not draw, and the storey above is a second place set on top of the first.
+
 `cafe.py` has what a place that sells coffee needs and what stands in the yard before it: a tiled `service_counter` with an
 `order` to use, a `pastry_case`, a `menu_board`, an `espresso_machine`, `coffee_urn`, `bracket_shelf` and `longboard`, and
 outside a `picnic_table` with four seats, a `director_chair`, `planter_box`, `glazed_pot` and `picket_fence`.

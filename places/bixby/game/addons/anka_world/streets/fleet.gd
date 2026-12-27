@@ -32,6 +32,8 @@ var _was := {}
 var _bend := {}
 var _model_of := {}
 var _plate_of := {}
+# Whoever drove once, kept as long as the fleet: the next car with them must not read them anew in the middle of a drive.
+var _known := {}
 var _clock := 0.0
 
 
@@ -161,6 +163,7 @@ func _car(id, model: int) -> Car:
 	var car := Car.new()
 	add_child(car)
 	car.open(row.folder, with)
+	if car.driver and not _known.has(car.driver.who): _known[car.driver.who] = [car.driver.mesh, car.driver.material_override, car.driver._chair_mesh]
 	cars[id] = car
 	_model_of[id] = model
 	return car

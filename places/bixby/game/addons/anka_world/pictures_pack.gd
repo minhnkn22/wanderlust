@@ -7,13 +7,21 @@ extends SceneTree
 #   --flip NAME        pre-flip vertically before compression (matched by file basename)
 #   --skip NAME        leave file untouched (matched by file basename; e.g. CPU-sliced sheets)
 #   --resize NAME:W:H  resize before compression (e.g. to match Texture2DArray layer size)
-#   --zstd PATH        optional zstd CLI path for level-19 compression
+#   --pad4             resize non-multiple-of-4 dimensions up to the next multiple of 4
+#   --bptc             compress with BC7 (Image.COMPRESS_BPTC) instead of S3TC
+#   --out-ext EXT      write side-by-side output with extension EXT (e.g. .atex) instead of overwriting in place
+#   --raw              store raw GPU-compressed blocks without inner zstd (cuts WASM decode peak when HTTP serves .br)
+#   --zstd PATH        optional zstd CLI path for level-9 compression
 
 const Pictures := preload("pictures.gd")
 
 var _flips := {}
 var _skips := {"worn.webp.bin": true, "plates.png.bin": true}
 var _resizes := {}
+var _pad4 := false
+var _mode := Image.COMPRESS_S3TC
+var _out_ext := ""
+var _raw := false
 var _zstd := ""
 
 
@@ -56,6 +64,15 @@ func _initialize() -> void:
 				if i < args.size():
 					var parts := args[i].split(":")
 					if parts.size() == 3: _resizes[parts[0]] = Vector2i(int(parts[1]), int(parts[2]))
+			"--pad4":
+				_pad4 = true
+			"--bptc":
+				_mode = Image.COMPRESS_BPTC
+			"--out-ext":
+				i += 1
+				if i < args.size(): _out_ext = args[i]
+			"--raw":
+				_raw = true
 			"--zstd":
 				i += 1
 				if i < args.size(): _zstd = args[i]
@@ -63,7 +80,9 @@ func _initialize() -> void:
 				folders.append(args[i])
 		i += 1
 	var files := []
-	for folder in folders: _walk(folder, files)
+	for folder in folders:
+		if FileAccess.file_exists(folder): files.append(folder)
+		else: _walk(folder, files)
 	files.sort()
 	var packed := 0
 	var skipped := 0
@@ -93,6 +112,10 @@ func _initialize() -> void:
 				img.resize(want.x, want.y, Image.INTERPOLATE_LANCZOS)
 				w = want.x
 				h = want.y
+		if _pad4 and ((w % 4) != 0 or (h % 4) != 0):
+			w = (w + 3) & ~3
+			h = (h + 3) & ~3
+			img.resize(w, h, Image.INTERPOLATE_LANCZOS)
 		if w < 16 or h < 16 or (w % 4) != 0 or (h % 4) != 0:
 			skipped += 1
 			continue
@@ -101,11 +124,12 @@ func _initialize() -> void:
 		if base.ends_with(".png.bin") and img.detect_alpha() != Image.ALPHA_NONE:
 			img.fix_alpha_edges()
 		var dark := _is_dark(img)
-		var out := Pictures.encode_image(img, Image.COMPRESS_S3TC, dark, flipped, _zstd)
+		var out := Pictures.encode_image(img, _mode, dark, flipped, _zstd, _raw)
 		if out.is_empty():
 			skipped += 1
 			continue
-		var f := FileAccess.open(path, FileAccess.WRITE)
+		var dst: String = path if _out_ext.is_empty() else (path.get_basename() + _out_ext)
+		var f := FileAccess.open(dst, FileAccess.WRITE)
 		if f == null: continue
 		f.store_buffer(out)
 		f.close()

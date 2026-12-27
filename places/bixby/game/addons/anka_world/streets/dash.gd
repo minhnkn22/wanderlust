@@ -14,6 +14,8 @@ var unit_name := "km/h"
 var gears := ["P", "R", "N", "D"]
 ## Metres from the car to the top of the map.
 var reach := 170.0
+## Maximum milliseconds per frame spent building the street map mesh (0 = all at once in setup()).
+var step_budget_ms := 4.0 if OS.has_feature("web") else 0.0
 var _ride
 var _now := {}
 var _said := []
@@ -21,6 +23,15 @@ var _dark := false
 # All lanes, laid once in metres round `_middle`: the edge of the streets, and the streets. Drawn line by line they cost a slow frame every half metre.
 var _streets: Array[ArrayMesh] = []
 var _middle := Vector2.ZERO
+var _lay_lines: Array[PackedVector2Array] = []
+var _lay_pass := 2
+var _lay_idx := 0
+var _lay_widths: Array[float] = []
+var _lay_soft := 0.0
+var _lay_pts := PackedVector2Array()
+var _lay_cols := PackedColorArray()
+var _lay_ord := PackedInt32Array()
+var _lay_built: Array[ArrayMesh] = []
 
 
 func setup(ride) -> void:
@@ -39,50 +50,87 @@ func setup(ride) -> void:
 	if lines.is_empty(): return
 	_middle = lines[0][0]
 	var metre := _scale()
-	_streets = [_laid(lines, 6.5 / metre, 1.0 / metre), _laid(lines, 4.5 / metre, 1.0 / metre)]
+	_lay_lines = lines
+	_lay_widths = [6.5 / metre, 4.5 / metre]
+	_lay_soft = 1.0 / metre
+	_lay_pass = 0
+	_lay_idx = 0
+	_lay_built = []
+	_lay_pts = PackedVector2Array()
+	_lay_cols = PackedColorArray()
+	_lay_ord = PackedInt32Array()
+	_streets = []
+	if step_budget_ms <= 0.0:
+		_step_lay(0)
+	else:
+		_step_lay(int(step_budget_ms * 1000.0))
+
+
+func _process(_dt: float) -> void:
+	if _lay_pass < 2:
+		_step_lay(int(step_budget_ms * 1000.0))
 
 
 # Pixels a metre.
 func _scale() -> float: return (_ride.car.screen.size.y - 58.0) * 0.68 / reach
 
 
-# Ribbons with round ends as one mesh. The last `soft` metres fade, which keeps the edges smooth.
-func _laid(lines: Array[PackedVector2Array], half: float, soft: float) -> ArrayMesh:
-	var points := PackedVector2Array()
-	var colours := PackedColorArray()
-	var order := PackedInt32Array()
-	var across := [-half - soft * 0.5, -half + soft * 0.5, half - soft * 0.5, half + soft * 0.5]
-	for line in lines:
-		var n := line.size()
-		for k in n:
-			var way := (line[mini(k + 1, n - 1)] - line[maxi(k - 1, 0)]).normalized()
-			var side := way.orthogonal()
-			if k > 0 and k < n - 1: side /= maxf(side.dot((line[k + 1] - line[k]).normalized().orthogonal()), 0.5)
-			if k:
-				var from := points.size() - 4
-				for i in 3: order.append_array([from + i, from + i + 1, from + i + 4, from + i + 1, from + i + 5, from + i + 4])
-			for i in 4:
-				points.append(line[k] - _middle + side * across[i])
-				colours.append(Color(1, 1, 1, 0.0 if i in [0, 3] else 1.0))
-		for end: Vector2 in [line[0], line[-1]]:
-			var hub := points.size()
-			points.append(end - _middle)
-			colours.append(Color.WHITE)
-			for i in 12:
-				for ring in 2:
-					points.append(end - _middle + Vector2.from_angle(TAU * i / 12.0) * across[2 + ring])
-					colours.append(Color(1, 1, 1, 1.0 - ring))
-				var a := hub + 1 + i * 2
-				var b := hub + 1 + (i + 1) % 12 * 2
-				order.append_array([hub, a, b, a, a + 1, b, b, a + 1, b + 1])
-	var given := []
-	given.resize(Mesh.ARRAY_MAX)
-	given[Mesh.ARRAY_VERTEX] = points
-	given[Mesh.ARRAY_COLOR] = colours
-	given[Mesh.ARRAY_INDEX] = order
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, given)
-	return mesh
+func _step_lay(budget_usec: int) -> void:
+	var began := Time.get_ticks_usec()
+	while _lay_pass < 2:
+		var half := _lay_widths[_lay_pass]
+		var soft := _lay_soft
+		var across := [-half - soft * 0.5, -half + soft * 0.5, half - soft * 0.5, half + soft * 0.5]
+		while _lay_idx < _lay_lines.size():
+			_lay_one(_lay_lines[_lay_idx], across)
+			_lay_idx += 1
+			if budget_usec > 0 and Time.get_ticks_usec() - began >= budget_usec: return
+		var given := []
+		given.resize(Mesh.ARRAY_MAX)
+		given[Mesh.ARRAY_VERTEX] = _lay_pts
+		given[Mesh.ARRAY_COLOR] = _lay_cols
+		given[Mesh.ARRAY_INDEX] = _lay_ord
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, given)
+		_lay_built.append(mesh)
+		_lay_pts = PackedVector2Array()
+		_lay_cols = PackedColorArray()
+		_lay_ord = PackedInt32Array()
+		_lay_idx = 0
+		_lay_pass += 1
+	_streets = _lay_built
+	_lay_lines = []
+	_lay_built = []
+	_said = []
+	if _ride and visible and is_inside_tree():
+		queue_redraw()
+		_ride.car.screen.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
+# Ribbons with round ends into the active batch arrays. The last `soft` metres fade, which keeps the edges smooth.
+func _lay_one(line: PackedVector2Array, across: Array) -> void:
+	var n := line.size()
+	for k in n:
+		var way := (line[mini(k + 1, n - 1)] - line[maxi(k - 1, 0)]).normalized()
+		var side := way.orthogonal()
+		if k > 0 and k < n - 1: side /= maxf(side.dot((line[k + 1] - line[k]).normalized().orthogonal()), 0.5)
+		if k:
+			var from := _lay_pts.size() - 4
+			for i in 3: _lay_ord.append_array([from + i, from + i + 1, from + i + 4, from + i + 1, from + i + 5, from + i + 4])
+		for i in 4:
+			_lay_pts.append(line[k] - _middle + side * across[i])
+			_lay_cols.append(Color(1, 1, 1, 0.0 if i in [0, 3] else 1.0))
+	for end: Vector2 in [line[0], line[-1]]:
+		var hub := _lay_pts.size()
+		_lay_pts.append(end - _middle)
+		_lay_cols.append(Color.WHITE)
+		for i in 12:
+			for ring in 2:
+				_lay_pts.append(end - _middle + Vector2.from_angle(TAU * i / 12.0) * across[2 + ring])
+				_lay_cols.append(Color(1, 1, 1, 1.0 - ring))
+			var a := hub + 1 + i * 2
+			var b := hub + 1 + (i + 1) % 12 * 2
+			_lay_ord.append_array([hub, a, b, a, a + 1, b, b, a + 1, b + 1])
 
 
 func gear() -> String:

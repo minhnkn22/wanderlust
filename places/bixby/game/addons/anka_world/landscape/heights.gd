@@ -24,7 +24,9 @@ static func read(what: Dictionary, folder: String) -> Dictionary:
 	var wide := int(what.columns)
 	var points := wide * int(what.rows)
 	var cells := (wide - 1) * (int(what.rows) - 1)
-	var data := FileAccess.get_file_as_bytes(folder.path_join(what.file)).decompress(points * 2 + cells, FileAccess.COMPRESSION_DEFLATE)
+	var packed := FileAccess.get_file_as_bytes(folder.path_join(what.file))
+	var data := packed.decompress(points * 2 + cells, FileAccess.COMPRESSION_DEFLATE)
+	packed.clear()
 	if data.size() != points * 2 + cells or not what.has("unit"):
 		push_error("%s does not hold %d by %d heights. Make it again with these tools" % [what.file, wide, int(what.rows)])
 		return {}
@@ -42,7 +44,9 @@ static func read(what: Dictionary, folder: String) -> Dictionary:
 			run += data.decode_s16(i * 2) * unit
 			out[i] = out[i - wide] + run
 			i += 1
-	return {"heights": new(what, out), "taken": data.slice(points * 2)}
+	var taken := data.slice(points * 2)
+	data.clear()
+	return {"heights": new(what, out), "taken": taken}
 
 
 ## The ground there, on the planes that are drawn. Beyond the grid it is as high as at its edge.
