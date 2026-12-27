@@ -1,4 +1,17 @@
 # Wanderlust development log
+## Trees, hedges and front gardens on the way to breakfast · 28 December 2026
+
+Branch feat/dewey. The streets between the guest room and Bubuey's have [their trees](places/bixby/sources/streets/sm/README.md): the city's own list says where 928 of them stand and of what kind, the laser survey how high and broad they are, the aerial photograph their colour. 1,531 trees in gardens, shrubs, hedges and garden
+walls come from the laser alone, and their kinds are guesses. Asphalt has one colour on both sides of the guest room's square, and 23rd Street and Dewey Street the yellow lines that the photograph shows.
+
+**Found on the way:** the plants round the guest room had looked like flat dark discs, since they were drawn as their own pictures from afar. The engine took the eye in the house's frame for one in the world's. Mended there, with a test in two places.
+
+The asphalt of that square also shone four times too strongly in the sun, because its own light forgot how little a rough surface mirrors; from above it was 1.7 times as bright as the street that goes on from it. And the trees in the islands of 23rd Street and Ocean Park Boulevard had been moved to the kerb.
+
+**New in Atum World** (branch `feat/guest-room`): counted trees, also in islands, and crowns that cover what the laser's cover in `growth.py`, kinds in several shapes and one picture for all leaves in `grow.py`, hedges that come as one drives, `rehearse()` for plants, garden walls on a slope. The game needs an engine with them pinned.
+
+Checked: `tests/story.gd` 105 with that engine, the engine's parts country, streets and things; the way in Chrome at 40 miles an hour, 16.7 ms a frame. Open: one frame of 95 to 207 ms in each page at a place that changes, poles and wires, lamps, parked cars, signals, the bridge of the I-10.
+
 ## The drive to breakfast on the real streets, heard, and Highway 1 in a tab · 28 December 2026
 
 Branch feat/story-sounds, engine [#96](https://github.com/anka-ventures-labs/atum-world/pull/96). Together: the car, steps and café heard; streets from Dewey Street to Berkeley Street traced off the photograph with 1,028 houses off the laser; three stretches of Highway 1 streamed into the page, whose ground was flat grey in a browser until its scans lay in two layered pictures. Codex Astra reviewed the batch once and put right what broke the story when a download fails or is late. Checked: 105 checks of the story headless; Chrome as in [the slice's notes](docs/story-slice.md). Open: 2.2 to 3 GB of memory, no plants and far hills on Highway 1 in a browser, no saving there.

@@ -42,6 +42,11 @@ func memory() -> String:
 	return "%d draws, %d triangles, %.0f MB pictures, %.0f MB meshes" % [r.get_rendering_info(r.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), r.get_rendering_info(r.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), r.get_rendering_info(r.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576.0, r.get_rendering_info(r.RENDERING_INFO_BUFFER_MEM_USED) / 1048576.0]
 
 
+# What is drawn, to tell from two frames what came between them.
+func there() -> Array:
+	return [streets.houses.shown.size() if streets.houses else 0, streets.trees._shown if streets.trees else 0, streets.hedges.counts().hedges if streets.hedges else 0, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)]
+
+
 func _ready() -> void:
 	var numbers: Array = JSON.parse_string(FileAccess.get_file_as_string("res://streets_route.json")).at
 	for i in range(0, numbers.size(), 2): route.append(Vector2(numbers[i], numbers[i + 1]))
@@ -88,7 +93,9 @@ func _ready() -> void:
 		for i in 6: await get_tree().process_frame
 		await shot("%04d" % int(s))
 		tell("log", "%s: %s" % [s, memory()])
-	if asked("views", ""): return tell("log", "END")
+	if asked("views", ""):
+		await get_tree().create_timer(1.0).timeout
+		return tell("log", "END")
 	for i in 40: await get_tree().process_frame
 	var spans := PackedFloat32Array()
 	var worst := []
@@ -96,6 +103,7 @@ func _ready() -> void:
 	var parts := {}
 	var s := from
 	var last := Time.get_ticks_usec()
+	var had := there()
 	while s < to:
 		await get_tree().process_frame
 		var now := Time.get_ticks_usec()
@@ -105,7 +113,8 @@ func _ready() -> void:
 		var part := int(s / 500.0) * 500
 		if not parts.has(part): parts[part] = []
 		parts[part].append(span)
-		if span > 25.0: worst.append([span, int(s), town.shown.size()])
+		if span > 25.0: worst.append([span, int(s), town.shown.size(), had, there()])
+		had = there()
 		s += SPEED * minf(span / 1000.0, .25)
 		stand(s)
 		town.follow(camera.position)
@@ -114,8 +123,10 @@ func _ready() -> void:
 	var n := spans.size()
 	tell("log", "%d to %d m, %d frames: half within %.1f ms, 95 of 100 within %.1f, 99 within %.1f, worst %.0f; %d over 33 ms, %d over 50, %d over 100. %s" % [from, to, n, spans[n / 2], spans[int(n * .95)], spans[int(n * .99)], spans[n - 1],
 		Array(spans).filter(func(x): return x > 33.4).size(), Array(spans).filter(func(x): return x > 50.0).size(), Array(spans).filter(func(x): return x > 100.0).size(), memory()])
-	tell("log", "the longest (ms, where, sections): " + str(worst.slice(0, 12)))
+	tell("log", "the longest (ms, where, sections, and before and after them houses, trees, hedges, draws): " + str(worst.slice(0, 12)))
 	for part in parts:
 		parts[part].sort()
 		tell("log", "from %d m: half within %.1f, 95 of 100 within %.1f, worst %.0f ms" % [part, parts[part][parts[part].size() / 2], parts[part][int(parts[part].size() * .95)], parts[part][-1]])
+	# What is told arrives in any order, and the server goes home at the last word.
+	await get_tree().create_timer(1.0).timeout
 	tell("log", "END")

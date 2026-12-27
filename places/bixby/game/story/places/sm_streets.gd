@@ -108,9 +108,11 @@ func arrive() -> void:
 	var eye := to_local(camera.global_position)
 	for one in [trees, shrubs, hedges]:
 		if one: one.fill(eye)
-	if houses == null: return
-	houses.fill(eye)
-	if not _rehearsed: houses.rehearse(to_local(camera.global_position))
+		# The square round the guest room has plants of its own: the first of these stands 75 m on.
+		if one and not _rehearsed: one.rehearse(eye)
+	if houses:
+		houses.fill(eye)
+		if not _rehearsed: houses.rehearse(eye)
 	_rehearsed = true
 
 

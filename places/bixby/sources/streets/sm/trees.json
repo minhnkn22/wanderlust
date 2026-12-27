@@ -13,6 +13,7 @@
  "trimmed": 0.8,
  "from": 2.6,
  "closed": true,
+ "shared": 3.0,
  "asphalt": {
   "residential": 0.12
  },

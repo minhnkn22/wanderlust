@@ -32,6 +32,7 @@ ATUM, WORK, STEP = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), sys
 sys.path.insert(0, str(ATUM))
 from tools.houses import bounds
 from tools.measuring import canopy
+from tools.streets import coloured
 from tools.streets.town import Plane
 
 town = json.loads((GAME / "sm/town.json").read_text())
@@ -172,12 +173,25 @@ def long(one): return float(np.hypot(*np.diff(np.array(one["line"]), axis=0).T).
 def single(one): return long(one) < 2.5 * np.median(one["wide"])
 
 
+def lanes():
+    """Where the town that is drawn has asphalt, a metre a cell: a tree may stand in the island between two lanes."""
+    names = town["sheet"]
+    asphalt = {i for i, n in enumerate(names) if n in ("road", "zebra", "zebra_yellow", "bike_green") or n.startswith("line_")}
+    sheet = Image.new("1", (WIDE, DEEP))
+    pen = ImageDraw.Draw(sheet)
+    for file in (GAME / "sm").glob("s_*.glb.bin"):
+        for ring, what in zip(*coloured.sheet(file)):
+            if int(what) in asphalt: pen.polygon([(x - CORNER[0] - 0.5, z - CORNER[1] - 0.5) for x, z in ring], fill=1)
+    np.savez_compressed(WORK / "lanes.npz", road=np.asarray(sheet), at=np.array(CORNER) + 0.5, step=1.0)
+
+
 def grow():
+    lanes()
     d = np.load(HERE / "high.npz")
     h = d["height"] * float(d["unit"])
     np.savez_compressed(WORK / "high.npz", height=h.astype("f4"), at=d["at"], step=1.0)
     plan = json.loads((HERE / "trees.json").read_text())
-    plan.update(high="high.npz", colour="seen.png", map=str(HERE), known=str(HERE / "trees_known.json"))
+    plan.update(high="high.npz", colour="seen.png", map=str(HERE), known=str(HERE / "trees_known.json"), lanes=str(WORK / "lanes.npz"))
     (WORK / "sm_trees.json").write_text(json.dumps(plan))
     # Two metres a cell: what stands knee to head high, is green and is no hedge.
     green = np.asarray(Image.open(WORK / "seen.png"))[..., 3] / 255
@@ -189,7 +203,7 @@ def grow():
     cells = lambda a: a.reshape(DEEP // 2, 2, WIDE // 2, 2).sum((1, 3))
     n = cells(ok)
     np.savez_compressed(WORK / "low.npz", height=np.where(n >= 2, cells(h * ok) / np.maximum(n, 1), 0).astype("f4"), at=np.array(CORNER) + 0.5, step=2.0)
-    plan.pop("known"), plan.pop("asphalt")
+    for word in ("known", "asphalt", "lanes", "shared"): plan.pop(word, None)
     plan.update(high="low.npz", trees=[], scrub=[{"kind": "garden"}], free={**plan["free"], "residential": 5.5, "secondary": 8, "primary": 8})
     (WORK / "sm_low.json").write_text(json.dumps(plan))
     both = [subprocess.Popen([sys.executable, "-m", "tools.landscape.growth", str(WORK / f"sm_{n}.json"), str(WORK / n)], cwd=ATUM) for n in ("trees", "low")]
