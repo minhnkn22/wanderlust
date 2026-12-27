@@ -1,0 +1,3 @@
+# Godot takes the pictures out of room.glb when it imports it. They are inside the model already.
+room_*.jpg
+room_*.jpg.import

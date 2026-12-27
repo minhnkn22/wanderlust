@@ -1,0 +1,107 @@
+{
+ "asphalt_04": {
+  "title": "Asphalt 04",
+  "by": [
+   "Jenelle van Heerden",
+   "Sergej Majboroda"
+  ],
+  "license": "CC0-1.0",
+  "page": "https://polyhaven.com/a/asphalt_04",
+  "metres": [
+   4.04,
+   4.04
+  ],
+  "files": [
+   "asphalt_04_arm.jpg",
+   "asphalt_04_diff.jpg",
+   "asphalt_04_nor_gl.jpg"
+  ]
+ },
+ "concrete_floor_worn_001": {
+  "title": "Concrete Floor Worn 001",
+  "by": [
+   "Dimitrios Savva",
+   "Rico Cilliers"
+  ],
+  "license": "CC0-1.0",
+  "page": "https://polyhaven.com/a/concrete_floor_worn_001",
+  "metres": [
+   3.0,
+   3.0
+  ],
+  "files": [
+   "concrete_floor_worn_001_arm.jpg",
+   "concrete_floor_worn_001_diff.jpg",
+   "concrete_floor_worn_001_nor_gl.jpg"
+  ]
+ },
+ "corrugated_iron_03": {
+  "title": "Corrugated Iron 03",
+  "by": [
+   "Charlotte Baglioni"
+  ],
+  "license": "CC0-1.0",
+  "page": "https://polyhaven.com/a/corrugated_iron_03",
+  "metres": [
+   2.0,
+   2.0
+  ],
+  "files": [
+   "corrugated_iron_03_arm.jpg",
+   "corrugated_iron_03_diff.jpg",
+   "corrugated_iron_03_nor_gl.jpg"
+  ]
+ },
+ "painted_plaster_wall": {
+  "title": "Painted Plaster Wall",
+  "by": [
+   "Amal Kumar"
+  ],
+  "license": "CC0-1.0",
+  "page": "https://polyhaven.com/a/painted_plaster_wall",
+  "metres": [
+   2.0,
+   2.0
+  ],
+  "files": [
+   "painted_plaster_wall_arm.jpg",
+   "painted_plaster_wall_diff.jpg",
+   "painted_plaster_wall_nor_gl.jpg"
+  ]
+ },
+ "weathered_brown_planks": {
+  "title": "Weathered Brown Planks",
+  "by": [
+   "Dimitrios Savva",
+   "Rico Cilliers"
+  ],
+  "license": "CC0-1.0",
+  "page": "https://polyhaven.com/a/weathered_brown_planks",
+  "metres": [
+   1.8,
+   1.8
+  ],
+  "files": [
+   "weathered_brown_planks_arm.jpg",
+   "weathered_brown_planks_diff.jpg",
+   "weathered_brown_planks_nor_gl.jpg"
+  ]
+ },
+ "white_planks_clean": {
+  "title": "White Planks Clean",
+  "by": [
+   "Rob Tuytel"
+  ],
+  "license": "CC0-1.0",
+  "page": "https://polyhaven.com/a/white_planks_clean",
+  "metres": [
+   1.8,
+   1.8
+  ],
+  "files": [
+   "white_planks_clean_arm.jpg",
+   "white_planks_clean_diff.jpg",
+   "white_planks_clean_nor_gl.jpg"
+  ]
+ }
+}

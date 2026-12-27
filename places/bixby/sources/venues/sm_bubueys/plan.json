@@ -1,0 +1,47 @@
+{
+ "about": "Bubuey's and its court, 1814 Berkeley Street, Santa Monica. Metres. x runs from the mouth of the court into it (south-west), z across it from the hall's wall line toward the café (north-west), y up. Each number says where it is from: M measured, I inferred, V invented. README.md has the sources.",
+ "frame": {
+  "about": "M. Where x = z = 0 lies in the town's metres east and south of 34.03144 N, 118.46281 W, and which way x points. The north corner of the hall in the county's outline (LARIAC 2020) and the direction of its north-west wall.",
+  "origin": [9.6, -1.28],
+  "along": [-0.71725, 0.69682]
+ },
+ "hall": {
+  "about": "The hall south-east of the court. M: its wall stands at z = -1.1 in the laser survey of 2023 (the county's outline lies 1.1 m further in), from x = 0 to 39.5, 5.1 to 6.6 m high along the court. I from the café's photographs 43 and 53: a concrete foot of 0.55 m, corrugated galvanised sheet above it, a pale band under the roof, a pipe along the foot. V: its front toward the street.",
+  "wall": -1.1, "from": 0.0, "to": 39.5, "foot": 0.55, "sheet": 5.3, "band": 0.55, "top": 6.6, "deep": 44.0
+ },
+ "shed": {
+  "about": "The long building north-west of the court, the café in its north-east end. M (laser survey 2023, cross-sections every 5 m): walls at z = 2.4 and 15.7, front at x = -0.6, eaves 2.75 m, ridge 4.0 m over z = 9.05, a false front to about 4.3 m. The county gives it 3.7 to 7.5 m and an outline 1.5 m further out: both are the roofs seen at an angle. I: the café takes the first 8 m, the rest is the neighbours'.",
+  "near": 2.4, "far": 15.7, "front": -0.6, "to": 46.0, "eaves": 2.75, "ridge": 4.0, "ridge_at": 9.05, "false_front": 4.3, "cafe": 7.6
+ },
+ "court": {
+  "about": "M: 39 m long to the wall that closes it, 3.5 m clear between the walls (laser survey; the older game had 39.4 by 4.7 from the outlines). M: things up to 2.5 m high cover x = 1 to 9, read as the shade sails of photograph 43; lower things at x = 11, 16 and 21. I: seating to x = 23, where a planter closes it. M: a lean-to 2.5 m high at x = 9 to 11.2 against the shed, the board enclosure of photograph 12.",
+  "to": 39.0, "seating": 23.0, "enclosure": [9.0, 11.2, 1.5, 2.5], "sails": [[1.0, 5.2], [5.6, 9.4]]
+ },
+ "yard": {
+  "about": "The front yard on Berkeley Street. M on the photograph of 28 January 2025: two white canopies of 5.9 by 4.4 m, centres at z = 5.95 and 14.1 (the second is cut at the corner), standing 1.7 m off the front; the laser survey has them at 2.5 m. M: asphalt from the fence at x = -6.9 to the hedge at -19.5. I from photograph 22: a white picket fence along the street, the door between the canopies, a palm at the corner by the court's mouth (M: a crown in the laser survey at x = -1 to 0.5, z = 1 to 3).",
+  "edge": -6.9, "hedge": -19.5, "canopies": [[-6.7, -2.3, 3.0, 8.9], [-6.7, -2.3, 11.2, 15.6]], "canopy_height": 2.6, "palm": [-1.0, 1.75], "palm_height": 9.0
+ },
+ "rooms": {
+  "about": "V, in the manner of the photographs 13, 29, 36 and 65: a shop with the counter across its back, and a side room with tables. Where the real partitions stand is not known. Door and hatch windows as in photograph 23, clerestory as in 22, barred windows to the court as in 12.",
+  "ceiling": 2.7, "wall": 0.2,
+  "shop": [[-0.5, 6.6], [7.5, 15.6]],
+  "board": [[-0.5, 2.5], [7.5, 6.6]],
+  "door": {"z": 10.0, "width": 1.1, "height": 2.1},
+  "hatches": [{"z": 12.3, "width": 1.2, "sill": 1.0, "head": 2.0}, {"z": 13.9, "width": 1.2, "sill": 1.0, "head": 2.0}],
+  "clerestory": [{"z": 3.6, "width": 1.3}, {"z": 5.3, "width": 1.3}, {"z": 7.9, "width": 1.3}],
+  "clerestory_sill": 1.95, "clerestory_head": 2.5,
+  "court_windows": [{"x": 2.0, "width": 1.0, "sill": 1.1, "head": 2.1}, {"x": 5.2, "width": 1.0, "sill": 1.1, "head": 2.1}],
+  "arch": {"x": 3.0, "width": 1.6, "height": 2.2}
+ },
+ "counter": {"about": "I from photograph 29: a tiled front in sea blue under a dark slab, a timber case of pastries, a green board above the back wall, urns on a shelf. V: where it stands.", "x": 5.6, "from": 8.2, "to": 14.2, "depth": 0.75},
+ "tables": {
+  "about": "I from photographs 12, 43, 53 and 72: white picnic tables of 1.83 m end to end along the hall's wall, director's chairs at them, a table or two under each canopy. V: how many and exactly where; the laser survey has things at about these places.",
+  "court": [3.6, 7.2, 12.4, 16.0, 19.8], "court_z": -0.15,
+  "yard": [[-4.5, 4.7], [-4.5, 7.4], [-4.5, 13.5]]
+ },
+ "story": {
+  "about": "V. Where the story's code finds things, in these metres. bay_yaw is the way the parked car looks, in the town's frame.",
+  "bay": [-8.2, 0.0, 6.0], "spawn": [-9.6, 0.0, 9.6], "door": [-0.5, 1.0, 10.0], "counter": [4.7, 1.07, 11.2], "staff": [6.55, 0.0, 11.2], "pickup": [4.7, 1.07, 9.0],
+  "mouth": [0.4, 0.0, 0.65], "court": [10.0, 0.0, 1.2], "yard": [-3.6, 0.0, 10.0]
+ }
+}
