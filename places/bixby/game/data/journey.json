@@ -34,7 +34,7 @@
       "town": "res://data/story/sm",
       "shadows": true,
       "venues": ["sm/dewey", "sm/bubueys"],
-      "extras": []
+      "extras": [{"id": "sm/streets", "shell": "res://story/places/sm_streets.tscn", "at": [0, 0, 0]}]
     },
     "sf": {
       "label": "Model street, not the real one",
