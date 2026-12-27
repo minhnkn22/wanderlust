@@ -1,0 +1,94 @@
+shader_type spatial;
+render_mode cull_back, diffuse_lambert;
+// Sees to OUTPUT_IS_SRGB itself: display/simple_files.gd of the engine is to leave it alone.
+#include "res://addons/anka_world/roomlight/roomlight.gdshaderinc"
+// All ground of a section of a town in one surface: tools/streets with "sheet". UV.x says what a triangle is, a photograph from above how worn, patched or dry it is there, and this what an eye close by sees of it.
+uniform sampler2D colours : source_color, hint_default_white, filter_linear_mipmap_anisotropic, repeat_disable;
+uniform bool photographed = false;
+uniform vec3 place = vec3(0., 0., 64.);     // corner of the section and its size
+uniform vec2 along = vec2(1., 0.);          // how its streets run
+uniform int kinds[32];                      // 0 asphalt, 1 concrete, 2 kerb, 3 open ground, 4 paint, 5 steel
+uniform vec3 tints[32];                     // in linear light: of paint its own colour, of the rest what it has where there is no photograph
+uniform float light[32];                    // how much of the photograph's brightness each kind has
+uniform sampler2D grain : source_color, hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;     // a scan of asphalt, `metres.x` across
+uniform sampler2D relief : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D slab : source_color, hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;      // a scan of concrete, `metres.y` across
+uniform sampler2D cracks : hint_default_black, filter_linear_mipmap_anisotropic, repeat_enable;                  // tools/streets/cracks.py: cracks, seams that were sealed, patches; `metres.z` across
+uniform vec3 metres = vec3(.9, 1.6, 24.);
+uniform vec3 means = vec3(.17, .4, .5);     // of grain and slab, in linear light
+uniform float joints = 1.52;                // metres between those of a pavement: five feet
+uniform float age = 1.;
+varying flat int what;
+varying vec2 p;
+varying float high;
+
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+vec3 seen_as_light(vec4 c) { return to_linear(c.rgb); }
+vec3 as_asked(vec3 c) { return to_srgb(c); }
+#else
+vec3 seen_as_light(vec4 c) { return c.rgb; }
+vec3 as_asked(vec3 c) { return c; }
+#endif
+
+void vertex() {
+	what = int(UV.x+.5);
+	p = VERTEX.xz;
+	high = NORMAL.y;
+}
+
+void fragment() {
+	int kind = kinds[what];
+	vec3 tint = tints[what];
+	vec2 q = vec2(dot(p, along), dot(p, vec2(-along.y, along.x)));
+	vec3 below = photographed ? seen_as_light(texture(colours, (p-place.xy)/place.z))*light[what] : kind == 4 ? tints[0] : tint;
+	float fine = seen_as_light(texture(grain, p/metres.x)).g/means.x;
+	float broad = seen_as_light(texture(grain, (p.yx*mat2(vec2(.8, .6), vec2(-.6, .8)))/(metres.x*3.7))).g/means.x;
+	vec3 worn = texture(cracks, q/metres.z).rgb;
+	vec2 bumps = (texture(relief, p/metres.x).rg*2.-1.);
+	vec3 c;
+	float rough = .86, shine = .4, bumpy = .7;
+	if (kind == 0 || kind == 4) {
+		c = below*mix(1., fine, .8)*mix(1., broad, .3);
+		c *= 1.-age*(.55*worn.r+.42*worn.g);
+		c *= 1.+age*(worn.b-.5)*.34;
+		if (kind == 4) {
+			// Tyres and sun take it from the tops of the stones first, and a crack goes through it.
+			float gone = smoothstep(.95, 1.75, fine*.55+broad*.75+worn.r*.6);
+			c = mix(tint*mix(1., fine, .25), c, clamp(gone*age+.10, 0., .92));
+			rough = .7;
+		}
+	} else if (kind == 1 || kind == 2) {
+		vec3 stone = seen_as_light(texture(slab, p/metres.y))/means.y;
+		c = below*mix(vec3(1.), stone, .75)*mix(1., broad, .16);
+		if (kind == 1) {
+			vec2 j = abs(fract(q/joints)-.5)*joints, w = fwidth(q)*.7+.006;
+			vec2 cut = smoothstep(vec2(joints*.5-.006)-w, vec2(joints*.5-.002), j)*min(vec2(1.), .012/w);
+			c *= 1.-.55*max(cut.x, cut.y);
+			c *= 1.-.35*worn.r;
+			// No slab is as old as the next one.
+			c *= .94+.12*fract(sin(dot(floor(q/joints), vec2(12.99, 78.23)))*43758.5);
+		} else if (high < .5) c *= mix(.55, 1., smoothstep(0., .07, fract(UV.y+.5)))*.92;
+		bumpy = .25; rough = .9; shine = .3;
+	} else if (kind == 3) {
+		// Of open ground the photograph says whether something grows there, whether it is paved, or bare.
+		float sum = (below.r+below.g+below.b)/(photographed ? max(light[what], .1) : 1.);
+		float grows = smoothstep(.02, .10, (2.*below.g-below.r-below.b)/max(below.r+below.g+below.b, .01));
+		float paved = (1.-grows)*smoothstep(.8, 1.15, sum)*(1.-smoothstep(.10, .22, (below.r-below.b)/max(below.r+below.g+below.b, .01)));
+		float tufts = mix(fine, broad, .6);
+		vec3 wild = below*mix(vec3(.62, .68, .5), vec3(1.42, 1.36, 1.05), smoothstep(.55, 1.5, tufts))*mix(1., fine, .5);
+		vec3 bare = below*mix(vec3(1.16, 1.06, .88), vec3(.74, .75, .72), smoothstep(.6, 1.5, broad))*mix(1., fine, .8);
+		c = mix(mix(bare, wild, grows), below*mix(1., seen_as_light(texture(slab, p/metres.y)).g/means.y, .8)*(1.-.3*worn.r), paved);
+		bumpy = mix(1.5, .3, paved); rough = .97; shine = .12;
+	} else {
+		c = tint*mix(1., broad, .3);
+		rough = .35; shine = .8; bumpy = .1;
+		METALLIC = .6;
+	}
+	if (high > .5) {
+		vec3 n = vec3(bumps.x, 0., bumps.y)*bumpy*.8;
+		NORMAL = normalize(NORMAL+mat3(VIEW_MATRIX)*n);
+	}
+	ALBEDO = as_asked(clamp(c, 0., 1.));
+	ROUGHNESS = rough;
+	SPECULAR = shine;
+}

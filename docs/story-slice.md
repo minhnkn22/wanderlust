@@ -57,10 +57,61 @@ seat, desk and bay are: its anchors go into the venue when it is mounted, so the
 
 `tests/story.gd` walks from the bay through the gap in the picket fence and the open door to the counter, on the place's own solids. That and Chrome found a bay that stood 1.1 m in the fence, out of which nobody could get.
 
+## Big Sur Highway 1 in a browser tab (Slice 4a)
+
+When the story reaches `julia-pfeiffer` (or via `storyDebug.jumpScene('big_sur')`), `story.gd` opens the real three-stretch Highway 1 road (`point_sur` → `little_sur` → `bixby`, northbound) using Atum World's `onward/road.gd`, `onward/stretch.gd`, and `main.gd`'s `place.json` look setup (ground, sea, finishes, bridges, houses — without plants or hills). The player keeps the same Model Y, needs, money, HUD, and save prefix (`user://story-preview-v1`, now also recording `stretch`), and drives seamlessly across both stretch borders (`G` autopilot drives north to Bixby Creek Bridge).
+
+Engine support (`atum-world` `feat/road-in-a-tab`, `6e188377`, rebased on `main` `2f56795b`):
+- `onward/stretch.gd`: `Stretch.Reader` splits stretch reading into small per-frame steps without `WorkerThreadPool` and releases references in `_exit_tree()`.
+- `onward/road.gd` & `onward/later.gd`: `incremental` mode (default on web) plus `manifest.json` + `later` remote staging into a disposable temp directory outside `user://` (no PCK per stretch), with `bring()`, late-reply dropping, `cancel()`, and `Later.clear_dir()` truncation/deletion on `_leave()` and `_exit_tree()`. Native threaded behavior is unchanged.
+- `streets/town.gd` & `landscape/land.gd`: on-demand `.glb.bin` section streaming via `later` (1 section parsed/frame, cancelled when far) and inline terrain piece building (`batch_size = 2` on web, `8` native).
+- `environment/scanned.gd`, `landscape/ground.gd`, `display/panel.gd`: raw file texture fallback, null-texture guard for headless checkouts without imported scans, and skipping `SCREEN_SPACE_AA_SMAA` in `gl_compatibility`.
+
+Story streaming & `shell.gd near()` spread:
+- Moved Bubuey's crowd (`assets/people/lookout.pck`, 6.0 MB Br), Bubuey's plants (`assets/story/sm_bubueys/plants.pck`, 1.1 MB Br), 365 Santa Monica town sections beyond 180 m of Dewey Street (8.5 MB Br), the 15 S3TC-packed Big Sur Poly Haven scans (`assets/road_scans.pck`, 71.6 MB Br; 720 -> 90 MB VRAM), and all 3 Big Sur stretches (`parts/data/stretches/{point_sur,little_sur,bixby}`) to `parts/`. Initial download dropped from 70.4 MB to **53.6 MB** Brotli (under the 100 MB ceiling).
+- `story/shell.gd` `near(eye, gently := false)` now spreads `root` mounting, `outside` mounting, and post-eviction `root` re-instantiation across separate frames in browser play, at most one venue step per frame (without editing `sm_dewey*.gd` or `sm_bubueys.gd`).
+
+### Raw stretch texture cost (before any ground texture compression)
+
+| Stretch | `ground.webp` (file -> uncompressed RGBA8+mips VRAM) | `floor.webp` (file -> uncompressed RGBA8+mips VRAM) | `town/` sections | Total stretch in `parts/` (Brotli) |
+| --- | --- | --- | --- | --- |
+| `point_sur` | 6272 × 5888 (13.60 MB -> ~187.8 MB VRAM) | 3137 × 2945 (0.54 MB -> ~47.0 MB VRAM) | 925 files (17.96 MB) | 48.28 MB |
+| `little_sur` | 4224 × 5376 (8.56 MB -> ~115.5 MB VRAM) | 2113 × 2689 (0.39 MB -> ~28.9 MB VRAM) | 559 files (13.21 MB) | 33.22 MB |
+| `bixby` | 3584 × 4992 (7.56 MB -> ~91.0 MB VRAM) | 1793 × 2497 (0.44 MB -> ~22.8 MB VRAM) | 452 files (11.28 MB) | 29.37 MB |
+
+### Browser measurements across stretches 1, 2, and 3 (`story_browser_check.mjs --mode road`)
+
+Measured 27 December 2026 on M2 Mac mini (8 GB), headless Chrome (`1280 × 720`, 2× Retina `dpr=2`, Metal ANGLE, cold profile, `story_programs.json.xz` = 372 programs / 94 KB, **0 errors**, `ahead: taken 242 / waited 0 / hurried 0 / missed 0`). Memory is macOS `footprint -p` (`phys_footprint`) for Chrome's `--type=renderer` (Tab) and `--type=gpu-process` (GPU), with `ps` RSS in parentheses. Initial download: **53.63 MB** (`readyMs`: **3.78 s**; full `--mode story` 2×: **3.61 s**, 22/22 checks, 0 errors).
+
+| Stage (2× Retina, `dpr=2`) | Active stretches | Frame time (median / p95 / worst) | Tab `footprint` (RSS) | GPU `footprint` (RSS) | Combined `footprint` | Cumulative transfer |
+| --- | --- | --- | --- | --- | --- | --- |
+| Stretch 1 (`point_sur`) | `point_sur` | 16.7 / 16.8 / 33.3 ms (0 > 100 ms) | 1,199 MB (240 MB) | 1,568 MB (156 MB) | **2,767 MB** | 163.3 MB |
+| Stretch 2 (`point_sur -> little_sur` cross) | `point_sur`, `little_sur` | 16.7 / 33.3 / 99.9 ms (0 > 100 ms) | 1,244 MB (222 MB) | 1,864 MB (152 MB) | **3,108 MB** | 189.9 MB |
+| Stretch 3 (`little_sur -> bixby` cross, `point_sur` evicted) | `little_sur`, `bixby` | 16.7 / 33.4 / 100.1 ms (1 > 100 ms) | 1,341 MB (226 MB) | 1,637 MB (165 MB) | **2,978 MB** | 216.0 MB |
+| Stretch 3 evicted (`bixby` alone, north of Bixby Bridge) | `bixby` | 16.7 / 16.7 / 66.6 ms (0 > 100 ms) | 1,353 MB (226 MB) | 1,364 MB (154 MB) | **2,717 MB** | 220.5 MB |
+
+At 1× (`dpr=1`, before Big Sur shaders were merged): Stretch 1 = 1,195 / 1,407 MB (2,602 MB), Stretch 2 = 1,290 / 1,703 MB (2,993 MB), Stretch 3 crossing = 1,301 / 1,478 MB (2,779 MB), Stretch 3 evicted = 1,318 / 1,212 MB (2,530 MB), crossing worst frame 66.7 ms.
+
+A stretch that was asked for and then jumped over is let go by the engine (`onward/road.gd`, `streets/town.gd`, #96); before, it could keep the same stretch from ever loading again.
+
+### Recording the shaders anew
+
+`sh places/bixby/tools/story_record.sh PAGE` plays the story and Highway 1 through on an ordinary and a sharp screen and writes `story_programs.json.xz` from nothing. Do it whenever a shader, a kind of surface or a place has changed. The check says so: with the houses of Santa Monica but the old list, `missed` was 91 and the picture stopped for 2.3 seconds 40 metres after the car set off.
+
 ## Measurements
 
-With the real room, its street and 3.5 km of town in it, on the same machine and in the same Chrome, 27 December 2026: 69 MB before one plays, 14.5 s until one can move, 16.7 ms a frame, tab 206 MB and graphics process 86 MB at the end. One waits 1.1 s
-when one gets into the car and up to 4 s in the first seconds of the drive, while the browser makes shaders. That is the next thing to mend. The table below is of the plain model before it.
+With shaders made ahead (`places/bixby/tools/story_programs.json.xz`, 318 programs across 1× and 2× densities, 71 KB compressed), `display/ahead.gd` occasions (`early`, `drive`, `bubueys`, `sf`), pre-built lighter meshes for Model Y (`dressing/lighter_files.gd`), initial web town fill limited to 160 m, and first-look warmup (from the wheel with its three mirrors, inside the room, and out of the door) behind the opening curtain — measured 27 December 2026 on the M2 Mac mini (8 GB) in headless Chrome (`1280 × 720`, local Brotli server, cold profile):
+
+| Run (`story_browser_check.mjs --mode story`) | Download | Time to card 1 | Room & forecourt (worst) | First 32 s drive (worst per 8 s) | Ahead (`taken / waited / hurried / missed`) | Page / GPU RSS |
+| --- | --- | --- | --- | --- | --- | --- |
+| Before (empty `programs.json`, 1×) | 68.6 MB | 6.57 s (14.5 s cold) | 5,717 ms (boot+first look) / 183 ms | 450 / 17 / 133 / 17 ms | 0 / 0 / 0 / 0 | 227 / 101 MB |
+| Before (empty `programs.json`, 2×) | 70.4 MB | 10.93 s | 1,200 ms | 3,583 / 267 / 1,900 / 33 ms | 0 / 0 / 0 / 0 | 247 / 110 MB |
+| **After (`story_programs.json.xz`, 1×)** | **70.4 MB** | **4.47 s** | **33 ms** (0 > 100 ms of 575) | **117 / 17 / 17 / 17 ms** | **248 / 0 / 0 / 0** | **290 / 135 MB** |
+| **After (`story_programs.json.xz`, 2×)** | **70.4 MB** | **4.37 s** | **50 ms** (0 > 100 ms of 582) | **150 / 33 / 33 / 17 ms** | **300 / 0 / 0 / 1** | **250 / 124 MB** |
+
+Steady driving and post-story frames stay at 16.7 ms median / 16.7–16.8 ms p95 (`tests/story.gd`: 92/92 checks green). Note: at 2× in `gl_compatibility`, `Panel.fit()` logs one benign `Screen-space AA` warning; no visual change.
+
+The table below is of the earlier plain model before the real room and streets.
 
 Measured on 27 December 2026 on an M2 Mac mini (8 GB) in headless Chrome (`1280 × 720`, Metal ANGLE, local Brotli server on `127.0.0.1:8031`) via `places/bixby/tools/story_browser_check.mjs`. Memory was sampled via `ps -axo pid=,rss=,command=` filtered to the isolated Chrome profile (`--type=renderer` for page, `--type=gpu-process` for graphics). Frame times were measured over 3 seconds of steady `requestAnimationFrame` deltas after gameplay.
 
@@ -96,3 +147,17 @@ Pinned at Atum World's feat/titles, on main's #92. It brought `interface/titles.
 
 With the real café (27 December 2026, the same machine, others at work on it): 84 MB unpacked, 35 as they travel, ready in 3.1 to 3.7 s, Berkeley Street open 0.7 s after `N` and drawn about 2 s after it, page 359 to 481 MB,
 graphics process 169 to 212 MB, 16.7 ms a frame in the hotel. While the machine was short of memory the same step once took 14 s.
+
+## Two stop-gaps and a rule · 28 December 2026
+
+- In a browser nothing is saved on the road (`story.gd`, `_save_now`), since a page cannot begin there until its stretches have come. A page that is loaded again begins before the road.
+- `_step_warm` sets the camera's layers back when it ends. Without that the car's cabin and Bubuey's room were not drawn, and every check was green: `insides` in `storyState` says it now.
+- **Look at the pictures of each run** (`--shots`), whatever the checks say.
+
+## Highway handoff and recovery · 28 December 2026
+
+A cut pauses play and leaves the current stop intact until the next stretch opens. If the download fails, N retries. At a late crossing the player stops on the last visible ground. N for Bixby loads the bridge's own stretch before placing the car. The labelled Point Lobos and Santa Cruz cuts stay there until the move to San Francisco.
+
+Both immediate and periodic saves skip streamed stretches. An older save on an unavailable stretch keeps its wallet and stamps and starts at the guest room with the car outside. Native trips can still resume on a local stretch.
+
+The headless story test covers a missing stretch, retry, old saves, the periodic save and the Bixby cut. The full web export checks for the car, required parcels, scans and street sections before staging. Browser checks require visible neighbours and actual arrival on the highway. A failed recording round stops before replacing the repository's shader list. Use the engine's road and town cancellation fixes when updating the pin.

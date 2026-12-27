@@ -7,6 +7,8 @@ extends RefCounted
 ## Laid out by place in the world, so walls, kerbs and slabs that meet carry one unbroken surface and
 ## need no texture layout. For a mesh with a layout of its own in metres, say `laid := true`.
 
+const Pictures := preload("../pictures.gd")
+
 var folder := ""
 var rows := {}
 var _made := {}
@@ -59,10 +61,17 @@ func surface(name: String, tint := Color.WHITE, laid := false, larger := 1.0) ->
 	return mat
 
 
+## The same picture as an image, for whoever lays several into one (landscape/ground.gd).
+func image(name: String, part: String) -> Image:
+	var picture := _picture(name, part)
+	return picture.get_image() if picture else null
+
+
 func _picture(name: String, part: String) -> Texture2D:
 	var file := "%s_%s.jpg" % [name, part]
 	if not rows[name].files.has(file): return null
 	var at := folder.path_join(name).path_join(file)
 	if ResourceLoader.exists(at): return load(at)
+	if FileAccess.file_exists(at): return Pictures.load_texture(at)
 	push_error("%s is not imported. Run godot --headless --path game --import" % at)
 	return null

@@ -29,6 +29,7 @@ like and draws only when they have changed. None knows a place, a stage or a fil
 | `cue.gd` | `show_cue("right", "300 ft", "Harbour Street", "Coast road")`. Without an icon it hides |
 | `pace.gd` | `show_pace(45, "mph", "D", 0.3, "Electric estate")` |
 | `chart.gd` | `show_ground` once: route, water, sand, parks, houses, streets, in metres as x and z. `show_place(at, yaw, along, title, state, below)` every frame. `pins`, `head_for`, `day`, `zoom_by`. `Chart.lanes(net)` makes the streets out of a town's network. The ground is one mesh for each colour, so 2,700 houses cost as much as ten, and nothing is fetched while one plays |
+| `titles.gd` | `show_title({"kicker", "title", "body", "grand"}, 0, 3, 0.4)`: a film's title over the picture, with bars, how many follow and a button to leave. The game moves its camera by the same number |
 | `card.gd` | `show_card({"kicker", "title", "story", "photo", "credit", "focus"}, "3 / 12 visited")`. Tells `asked("next")` and `asked("back")`. The player folds it to a tab |
 
 `tests/anka_panels.gd -- FOLDER` draws all of them for two invented places. Whoever shows map data writes its credit beside the map: OpenStreetMap asks for it.

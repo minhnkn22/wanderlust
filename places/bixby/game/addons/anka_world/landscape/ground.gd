@@ -1,12 +1,14 @@
 extends RefCounted
-## The material of open ground: ground.gdshader with the scans of environment/scanned.gd and the photograph of tools/landscape/colour.py.
+## The material of open ground: ground.gdshader, in every renderer and a browser too, with the scans of environment/scanned.gd and the photograph of tools/landscape/colour.py.
 ##
 ##   land.material = Ground.surface(scans, load("res://data/ground.webp"), Rect2(-1100, -2400, 3500, 4800), {"plants": "grass_ground", "soil": "dry_ground_rocks", "rock": "rock_face_03", "cliff": "aerial_rocks_02"})
 ##
 ## A fifth, "litter", is what lies below trees, where below() says that they stand and in the colour that its picture has there: {"litter": "forest_leaves_04"}. Without it the ground there is like that around.
 
 const Look := preload("ground.gdshader")
-static var _means := {}
+const Stack := preload("../display/stack.gd")
+# What the grounds of several stretches share, as long as one of them is there.
+static var _piles := {}
 
 
 static func surface(scans: RefCounted, photo: Texture2D, frame: Rect2, names: Dictionary) -> ShaderMaterial:
@@ -14,23 +16,35 @@ static func surface(scans: RefCounted, photo: Texture2D, frame: Rect2, names: Di
 	mat.shader = Look
 	mat.set_shader_parameter("photo", photo)
 	mat.set_shader_parameter("photo_frame", Vector4(frame.position.x, frame.position.y, 1.0 / frame.size.x, 1.0 / frame.size.y))
+	var kinds := ["plants", "soil", "rock", "cliff"]
+	if names.has("litter"): kinds.append("litter")
+	var pile := _pile(scans, kinds.map(func(kind): return names[kind]))
+	mat.set_shader_parameter("tones", pile.tones)
+	mat.set_shader_parameter("reliefs", pile.reliefs)
 	var sizes := Vector4.ZERO
-	var part := 0
-	for kind in ["plants", "soil", "rock", "cliff"]:
-		var scan: StandardMaterial3D = scans.surface(names[kind])
-		mat.set_shader_parameter(kind, scan.albedo_texture)
-		mat.set_shader_parameter(kind + "_relief", scan.normal_texture)
-		mat.set_shader_parameter(kind + "_mean", mean(scan.albedo_texture))
-		sizes[part] = scans.rows[names[kind]].metres[0]
-		part += 1
+	for i in kinds.size():
+		mat.set_shader_parameter(kinds[i] + "_mean", pile.means[i])
+		if i < 4: sizes[i] = scans.rows[names[kinds[i]]].metres[0]
 	mat.set_shader_parameter("sizes", sizes)
-	if names.has("litter"):
-		var scan: StandardMaterial3D = scans.surface(names.litter)
-		mat.set_shader_parameter("litter", scan.albedo_texture)
-		mat.set_shader_parameter("litter_relief", scan.normal_texture)
-		mat.set_shader_parameter("litter_mean", mean(scan.albedo_texture))
-		mat.set_shader_parameter("litter_size", scans.rows[names.litter].metres[0])
+	if names.has("litter"): mat.set_shader_parameter("litter_size", scans.rows[names.litter].metres[0])
 	return mat
+
+
+# The scans in two layered pictures, and their mean colours. They keep the size and the packing that they have, so long as all have the same.
+static func _pile(scans: RefCounted, names: Array) -> Dictionary:
+	var key: String = scans.folder + ":" + ",".join(names)
+	if _piles.has(key):
+		var kept: Dictionary = _piles[key]
+		var tones = kept.tones.get_ref()
+		var reliefs = kept.reliefs.get_ref()
+		if tones and reliefs: return {"tones": tones, "reliefs": reliefs, "means": kept.means}
+	var colours := names.map(func(name): return scans.image(name, "diff"))
+	var out := {"tones": Stack.piled(colours, 2048), "reliefs": Stack.piled(names.map(func(name): return scans.image(name, "nor_gl")), 2048),
+		"means": colours.map(func(image): return _mean(image) if image else Vector3.ONE * 0.18)}
+	if out.tones and out.reliefs: _piles[key] = {"tones": weakref(out.tones), "reliefs": weakref(out.reliefs), "means": out.means}
+	# Without a screen there are no pictures.
+	elif DisplayServer.get_name() != "headless": push_error("The scans of the ground cannot be laid in one: " + key)
+	return out
 
 
 ## What the ground is like under trees, floor.webp of tools/landscape/growth.py, on the ground `frame`. `shade`: metres to which the sun's shade is drawn.
@@ -59,16 +73,9 @@ static func _imported(path: String) -> bool:
 	return Array(told.get_section_keys("remap")).any(func(key): return key.begins_with("path") and FileAccess.file_exists(told.get_value("remap", key)))
 
 
-## The mean colour of a picture, linear.
-static func mean(picture: Texture2D) -> Vector3:
-	# Every stretch of a road has a ground of the same scans.
-	if _means.has(picture.get_rid()): return _means[picture.get_rid()]
-	_means[picture.get_rid()] = _mean(picture)
-	return _means[picture.get_rid()]
-
-
-static func _mean(picture: Texture2D) -> Vector3:
-	var image := picture.get_image()
+# The mean colour of a scan, linear.
+static func _mean(image: Image) -> Vector3:
+	image = image.duplicate()
 	if image.is_compressed(): image.decompress()
 	image.clear_mipmaps()
 	image.convert(Image.FORMAT_RGB8)

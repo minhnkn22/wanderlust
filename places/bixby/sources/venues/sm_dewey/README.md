@@ -67,7 +67,7 @@ Plan metres count from 118.45631 W, 34.00969 N, x to the east and z to the south
 | Part | How it is known |
 | --- | --- |
 | Heights of the ground, the slope, kerbs' places, 14 houses' eaves and ridges, the tank, six poles and two lamps, crowns of trees | **Measured** in the laser survey. Ridges of my own house come out within 0.1 m, those of the others within 0.2 to 0.5 m |
-| Kerbs, lanes, green paint, buffers, arrows, islands, forecourt, solar panels, parked cars' places | **Measured**: traced over the aerial photograph at 0.3 m a pixel. Laid over it again they lie within half a metre |
+| Kerbs, lanes, green paint, buffers, arrows, islands, forecourt, solar panels, parked cars' places | **Measured**: traced over the aerial photograph, whose pixels are 0.6 m wide (drawn at 0.3 m). Laid over it again they lie within half a metre, out to all five edges of the square |
 | Outlines of houses | **Measured** by the county |
 | Kinds of trees on the public ground | City's inventory of trees; their size from the laser |
 | Colours of roofs and soil | **Read off** the aerial photograph |
@@ -89,8 +89,8 @@ browser cannot afford shadow maps here. The one car that moves throws a shadow t
 | What | Licence |
 | --- | --- |
 | Heights and points: USGS 3D Elevation Program, `CA_LosAngeles_1_B23`, 2023 | public domain |
-| Aerial photograph: USDA NAIP 2022, 0.3 m | public domain |
-| Outlines of houses: Los Angeles County, `LARIAC_Buildings_2020` | published by the county as open data. **Its terms have not been read yet**: do so before a release, or take the outlines from the laser |
+| Aerial photograph: USDA NAIP 2022, 0.6 m | public domain |
+| Outlines of houses: Los Angeles County, `LARIAC_Buildings_2020` | County of Los Angeles eGIS Hub, [Terms of Use](https://egis-lacounty.hub.arcgis.com/pages/terms-of-use), read 27 December 2026: "you are granted a license to copy, publish, distribute and/or transmit the Data, to adapt the Data and to exploit the Data for commercial and/or personal use". Nothing may suggest that the county endorses the use, there is no warranty, whoever breaks the terms loses the licence and answers for the damage. A citation is recommended, not demanded |
 | Trees of the city: Santa Monica open data, Trees Inventory | ODC-BY 1.0 |
 | Oak, cherry, plaster, cotton, concrete, stucco, asphalt, shingles: [Poly Haven](https://polyhaven.com/license) and [ambientCG](https://docs.ambientcg.com/license/), named in `surfaces.py` | CC0 1.0 |
 | Tiles, stone top, basket, both pictures | drawn here |

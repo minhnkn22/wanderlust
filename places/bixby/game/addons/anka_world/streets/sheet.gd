@@ -1,0 +1,92 @@
+extends RefCounted
+## The ground of a town in one surface for each section, with the colours that an aerial photograph has of it: tools/streets with `"sheet": true`, then tools/streets/coloured.py.
+##
+##   var sheet := Sheet.new()
+##   sheet.dress(town, {"grain": asphalt, "relief": asphalt_n, "slab": concrete, "cracks": cracks})       # before or after town.open()
+##
+## Each section brings its colours along and takes them away again. Without colours.json everything has the plain ones of `TINTS`.
+
+const SHADER := preload("sheet.gdshader")
+## By finish: what sheet.gdshader makes of it, and its colour in linear light.
+const TINTS := {
+	"road": [0, Color(0.13, 0.127, 0.12)], "concrete_road": [1, Color(0.33, 0.31, 0.27)], "dirt": [3, Color(0.25, 0.19, 0.13)], "pavement": [1, Color(0.36, 0.34, 0.29)], "path": [1, Color(0.34, 0.31, 0.26)],
+	"kerb": [2, Color(0.40, 0.38, 0.34)], "ground": [3, Color(0.21, 0.18, 0.125)], "grass": [3, Color(0.10, 0.13, 0.045)], "wood": [3, Color(0.07, 0.09, 0.035)], "sand": [3, Color(0.48, 0.39, 0.25)],
+	"line_centre": [4, Color(0.70, 0.68, 0.62)], "line_lane": [4, Color(0.70, 0.68, 0.62)], "line_edge": [4, Color(0.70, 0.68, 0.62)], "line_stop": [4, Color(0.70, 0.68, 0.62)], "zebra": [4, Color(0.70, 0.68, 0.62)],
+	"line_white": [4, Color(0.70, 0.68, 0.62)], "line_yellow": [4, Color(0.60, 0.34, 0.04)], "zebra_yellow": [4, Color(0.60, 0.36, 0.05)], "bike_green": [4, Color(0.085, 0.24, 0.11)], "rail": [5, Color(0.28, 0.25, 0.22)]}
+
+## Other colours or kinds than those above, by finish.
+var tints := {}
+## Of the photograph's colours: how bright they are to be, for one that was taken in thin or strong light.
+var bright := 1.0
+var _town
+var _rows := {}
+var _pixels: FileAccess
+var _folder := ""
+var _looks := {}
+var _base: ShaderMaterial
+
+
+func dress(town, looks := {}) -> void:
+	_town = town
+	_looks = looks
+	if not town.came.is_connected(_came): town.came.connect(_came)
+	for id in town.shown: _came(id, town.shown[id])
+
+
+func _open() -> void:
+	if _folder == _town.folder and _base: return
+	_folder = _town.folder
+	_rows = {}
+	_pixels = null
+	var told = JSON.parse_string(FileAccess.get_file_as_string(_folder.path_join("colours.json"))) if FileAccess.file_exists(_folder.path_join("colours.json")) else null
+	if told is Dictionary:
+		_rows = told.sections
+		_pixels = FileAccess.open(_folder.path_join("colours.bin"), FileAccess.READ)
+	_base = ShaderMaterial.new()
+	_base.shader = SHADER
+	for key in _looks: _base.set_shader_parameter(key, _looks[key])
+	var kinds := PackedInt32Array()
+	var colours := PackedVector3Array()
+	var light := PackedFloat32Array()
+	light.resize(32)
+	light.fill(bright)
+	kinds.resize(32)
+	colours.resize(32)
+	var i := 0
+	for finish: String in _town.plan.get("sheet", []):
+		var one: Array = tints.get(finish, TINTS.get(finish, [3, Color(0.2, 0.2, 0.2)]))
+		kinds[i] = one[0]
+		colours[i] = Vector3(one[1].r, one[1].g, one[1].b)
+		if told is Dictionary: light[i] = bright*float(told.get("light", {}).get("road" if one[0] == 4 else finish, 1.0))
+		i += 1
+	_base.set_shader_parameter("kinds", kinds)
+	_base.set_shader_parameter("tints", colours)
+	_base.set_shader_parameter("light", light)
+
+
+## The colours of a section as a picture, or null.
+func picture(id: String) -> Image:
+	if _pixels == null or not _rows.has(id): return null
+	_pixels.seek(int(_rows[id][0]))
+	var image := Image.new()
+	if image.load_webp_from_buffer(_pixels.get_buffer(int(_rows[id][1]))) != OK: return null
+	return image
+
+
+func _came(id: String, node: Node3D) -> void:
+	_open()
+	for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+		for i in mesh.mesh.get_surface_count():
+			if mesh.mesh.surface_get_material(i).resource_name != "sheet": continue
+			var mat: ShaderMaterial = _base.duplicate()
+			var image := picture(id)
+			if image:
+				image.generate_mipmaps()
+				var row: Array = _rows[id]
+				var size: float = _town.plan.section
+				var at := id.split("_")
+				mat.set_shader_parameter("colours", ImageTexture.create_from_image(image))
+				mat.set_shader_parameter("photographed", true)
+				mat.set_shader_parameter("place", Vector3(int(at[1]) * size, int(at[2]) * size, size))
+				mat.set_shader_parameter("along", Vector2(cos(deg_to_rad(row[2])), -sin(deg_to_rad(row[2]))))
+			mesh.set_surface_override_material(i, mat)

@@ -83,10 +83,11 @@ void vertex() {
 }
 
 void fragment() {
-	if (!anka_mine(share, FRAGCOORD.xy)) discard;
 	vec4 leaf = texture(map, UV);
 	float smaller = max(ANKA_SMALLER(map, UV), 0.0);
 	vec4 facing = texture(faces, UV);
+	// Only after the pictures are read: a pixel given up earlier leaves its neighbours without the step from which the size of the copy is found.
+	if (!anka_mine(share, FRAGCOORD.xy)) discard;
 	float green = clamp(facing.a * 2.0 - 1.0, 0.0, 1.0);
 	ALBEDO = leaf.rgb * mix(vec3(1.0), tint, green);
 	ALPHA = clamp(leaf.a * (1.0 + 0.3 * smaller), 0.0, 1.0);

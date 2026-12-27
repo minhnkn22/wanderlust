@@ -3,7 +3,7 @@
     python3 ground.py plan.json out.npz
 
 plan.json, all in the place's own metres, z to the south:
-  model   any file or address that rasterio opens, such as /vsicurl/https://.../model.vrt. Only the part you need is read
+  model   any file or address that rasterio opens, such as /vsicurl/https://.../model.vrt, or the name of a file beside the plan. Only the part you need is read
           Or a list of them, the best first. Each fills what those before it leave open, such as the hills behind a survey of the coast, and is bent to meet them over `ease` metres (60).
           One of a list may cover only a part of the grid, as the sheets of a large survey do.
           All must have one datum. It says how far apart two of them are where both know the ground, and more than 5 m at the seam is refused
@@ -14,11 +14,16 @@ plan.json, all in the place's own metres, z to the south:
   moved   [{"line": [[lon, lat, height], ...], "half": 8, "cut": 0.75, "reach": 200}, ...]: earth that was taken away since the survey, such as for a road that was built anew above a landslide. Along the
           line and `half` metres to either side the ground is no higher than told, and rises from there by `cut` metres in each at most, as a fresh slope does, until it meets the old hill. What lies lower stays.
           Farther than `reach` nothing is touched. Lines outside the grid do no harm, so a whole coast can share one list
+  streets [{"line": [[lon, lat], ...], "half": 14, "ease": 16, "even": 25}, ...]: streets whose bed a grid of several metres loses beside a bank or a cutting. Within `half` metres of the line the ground is level
+          across and follows the line's own heights, evened along it over `even` metres. It meets the ground beside it over `ease` metres. Or {"lines": "traced.json", ...}, the file beside the plan with
+          the streets that tools/streets/traced.py reads: all of them
   level   [{"ring": [[lon, lat], ...], "height": 47.7, "ease": 30}, ...]: ground that a place of its own needs flat, such as a yard with tables. It meets the old ground over `ease` metres outside the ring. Without a
           height it is the mean of what lies in the ring, and is printed. A ring wants one step of the grid more than the place itself
           Instead of a height, `"heights": "its.npz"` beside the plan has a better survey of that place, as this tool saves it, in the metres of the same frame. It must cover the ring
   else    the height where no model knows any, such as 0 for plants. Without it, such a place is refused
   under   metres: a hole no wider than this is what a survey leaves below a large roof, and is filled smoothly from the ground around it. In a town no second model knows better
+  even    metres, about a cell of a coarse model: evens out its steps and creases, which on a street are bumps that no street has. Of a survey fine enough to show the street itself, leave it out.
+          What is `level` is laid in afterwards and keeps its own shape
   water   the height of still water in the model's own datum, or leave it out
 
 Saves `height`, with `at` and `step` of its grid, in the model's datum and in metres whatever the model's unit, and with `water` also `shore`: how far each point lies from the water's edge, less than nothing on
@@ -222,6 +227,36 @@ def flat(height, x, z, frame, places):
     return out
 
 
+def bedded(height, x, z, frame, streets):
+    """The ground with these streets lying in it as beds, level across."""
+    import shapely
+    from scipy.interpolate import RegularGridInterpolator
+    out, step = np.array(height, float), x[1] - x[0]
+    (lon, lat), (x0, z0), (east, north) = frame["at"], frame["is"], frame["metres"]
+    read = RegularGridInterpolator((z, x), out, bounds_error=False, fill_value=None)
+    above, total = np.zeros_like(out), np.zeros_like(out)
+    for one in streets:
+        line = shapely.LineString([[x0 + (a - lon) * east, z0 - (b - lat) * north] for a, b in one["line"]])
+        half, ease, even = one.get("half", 14.0), one.get("ease", 16.0), one.get("even", 25.0)
+        along = np.linspace(0, line.length, max(2, int(np.ceil(line.length / (step / 2))) + 1))
+        own = read(shapely.get_coordinates(shapely.line_interpolate_point(line, along))[:, ::-1])
+        # Past its ends the profile goes on as steep as it was: a mean that stopped there would bend it.
+        wide = min(len(own) - 1, int(np.ceil(4 * even / (along[1]))))
+        own = ndimage.gaussian_filter1d(np.pad(own, wide, mode="reflect", reflect_type="odd"), even / along[1])[wide:len(own) + wide]
+        i0, i1 = np.searchsorted(x, (line.bounds[0] - half - ease, line.bounds[2] + half + ease))
+        j0, j1 = np.searchsorted(z, (line.bounds[1] - half - ease, line.bounds[3] + half + ease))
+        if i0 >= i1 or j0 >= j1: continue
+        spots = shapely.points(*np.meshgrid(x[i0:i1], z[j0:j1]))
+        t = np.clip((shapely.distance(line, spots) - half) / max(ease, 1e-6), 0, 1)
+        t = 1 - t * t * (3 - 2 * t)
+        above[j0:j1, i0:i1] += t * (np.interp(shapely.line_locate_point(line, spots), along, own) - out[j0:j1, i0:i1])
+        total[j0:j1, i0:i1] += t
+    # Where two streets meet, each has its say.
+    out += above / np.maximum(total, 1)
+    print(f"{len(streets)} streets bedded in, up to {np.abs(above / np.maximum(total, 1)).max():.2f} m")
+    return out
+
+
 def surveyed(file, gx, gz, wanted):
     """The heights of a survey at these points. Beside it, its edge goes on."""
     from scipy.interpolate import RegularGridInterpolator
@@ -289,7 +324,9 @@ def ground(plan):
         fine = np.where(np.isnan(fine), float(plan["else"]), fine)
     if np.isnan(fine).any():
         raise ValueError(f"{np.isnan(fine).mean():.1%} of the grid has no data in the models")
+    if plan.get("even"): fine = ndimage.gaussian_filter(fine, plan["even"] / (grid["step"] / finer), mode="nearest")
     if plan.get("moved"): fine = dug(fine, *at, plan["frame"], plan["moved"])
+    if plan.get("streets"): fine = bedded(fine, *at, plan["frame"], plan["streets"])
     if plan.get("level"): fine = flat(fine, *at, plan["frame"], plan["level"])
     for one in told:
         print("model {model} fills {filled:.1%}, at most {seam:.2f} m off at the seam".format(**one))
@@ -309,6 +346,10 @@ if __name__ == "__main__":
         plan = json.load(f)
     for one in plan.get("level", []):
         if "heights" in one: one["heights"] = Path(a.plan).parent / one["heights"]
+    plan["streets"] = [dict(one, line=line) for one in plan.get("streets", []) for line in
+                       ([s["line"] for s in json.loads((Path(a.plan).parent / one["lines"]).read_text())["streets"]] if "lines" in one else [one["line"]])]
+    beside = lambda m: str(Path(a.plan).parent / m) if (Path(a.plan).parent / m).is_file() else m
+    plan["model"] = [beside(m) for m in plan["model"]] if isinstance(plan["model"], list) else beside(plan["model"])
     try:
         got = ground(plan)
     except ValueError as wrong:

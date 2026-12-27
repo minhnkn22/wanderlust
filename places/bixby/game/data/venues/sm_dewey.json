@@ -7,11 +7,108 @@
   "letter": "D",
   "scene": "sm",
   "shell": "res://story/places/sm_dewey.tscn",
-  "at": [438.75, 13.73, 1225.599],
+  "at": [
+    438.75,
+    13.73,
+    1225.599
+  ],
   "welcome": "Your room is ready. Set an alarm or rest for a while. The car is outside on Dewey Street.",
   "action_label": "Open door",
   "outside": "res://story/places/sm_dewey_block.gd",
   "yaw": 0.55637,
   "reach": 420,
-  "skip_floors": ["Forecourt"]
+  "skip_floors": [
+    "Forecourt"
+  ],
+  "rooms": [
+    {
+      "ring": [
+        [
+          0,
+          0
+        ],
+        [
+          3.52,
+          0
+        ],
+        [
+          3.52,
+          3.95
+        ],
+        [
+          -0.26,
+          3.95
+        ],
+        [
+          -0.26,
+          2.7
+        ],
+        [
+          -1.9,
+          2.7
+        ],
+        [
+          -1.9,
+          0
+        ]
+      ],
+      "step": "step_wood",
+      "shut": 26,
+      "open": 12
+    }
+  ],
+  "heard": [
+    {
+      "clip": "leaves",
+      "at": [
+        4,
+        4,
+        -9
+      ],
+      "level": 50,
+      "reach": 30
+    },
+    {
+      "clip": "pass",
+      "at": [
+        [
+          -20,
+          1,
+          -16
+        ],
+        [
+          24,
+          1,
+          -20
+        ]
+      ],
+      "level": 78,
+      "reach": 70,
+      "every": [
+        18,
+        60
+      ]
+    },
+    {
+      "clip": "gull",
+      "at": [
+        [
+          -30,
+          20,
+          -30
+        ],
+        [
+          20,
+          24,
+          30
+        ]
+      ],
+      "level": 70,
+      "reach": 100,
+      "every": [
+        50,
+        160
+      ]
+    }
+  ]
 }

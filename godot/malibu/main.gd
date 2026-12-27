@@ -1,6 +1,7 @@
 extends Node3D
 const CaptureLab = preload("res://addons/anka_world/lab/capture.gd")
 const DensePanel = preload("res://addons/anka_world/display/panel.gd")
+const Ahead := preload("res://addons/anka_world/display/ahead.gd")
 var offscreen_capture := false
 const FrameLab = preload("res://addons/anka_world/lab/frame.gd")
 const DATA = "res://data/"
@@ -53,6 +54,9 @@ var drawn := 0
 const FIRST_LOOK := 14
 const PEOPLE := "res://data/people"
 var _asked_people := false
+# Browser occasion-based shader preparation (addons/anka_world/display/ahead.gd).
+var ahead := Ahead.new()
+var _ahead_moved := false
 
 func _ready():
 	if OS.has_feature("web") and FileAccess.file_exists("/boot.pck"):
@@ -85,7 +89,12 @@ func _ready():
 	add_child(game)
 	game.capture = capture
 	game.setup(JSON.parse_string(FileAccess.get_file_as_string(DATA+"route.json")))
-	game.road_is_here = func(): return scenery.ready_near(game.camera.global_position, 150.0)
+	ahead.enabled = OS.has_feature("web") and not capture
+	game.road_is_here = func():
+		var ready_road: bool = scenery.ready_near(game.camera.global_position, 150.0)
+		var needed := _malibu_needed(game.hour, game.rain, game.driving)
+		if ahead.wait_curtain(needed, opening > 0.0 or not ready_road): return false
+		return ready_road
 	game.camera.set_cull_mask_value(4,false)
 	setup_photo()
 	var away := preload("res://addons/anka_world/interface/away.gd").new()
@@ -239,8 +248,7 @@ func _wait_for_the_road(delta):
 	game.veiled = opening > 0.5
 	_draw_curtain()
 	# The page can tell what one sees. The shaders that are wanted before the first picture come first on its list.
-	if (was > 0.0) != (opening > 0.0) and OS.has_feature("web"):
-		JavaScriptBridge.eval("window.curtain = '%s'%s" % (["shut", ""] if opening > 0.0 else ["open", "; window.atumAhead?.seen()"]))
+	if (was > 0.0) != (opening > 0.0): ahead.curtain(opening == 0.0)
 	# In a browser they come once one can see, a few in each frame: nobody of them is near the first stop.
 	if opening == 0.0 and not _asked_people:
 		_asked_people = true
@@ -251,7 +259,63 @@ func _wait_for_the_road(delta):
 func _draw_curtain():
 	veil.color.a = smoothstep(0.0, 1.0, maxf(game.recovery.veil, opening))
 
+static func _malibu_tag(hour: float, rain: float, driving: bool) -> String:
+	var dark := hour >= 16.8 or hour <= 7.4
+	if not driving:
+		if rain > 0.01: return "foot_rain"
+		if dark: return "foot_dark"
+		return "foot"
+	if rain > 0.01: return "rain"
+	if dark: return "dark"
+	return "drive"
+
+static func _malibu_needed(hour: float, rain: float, driving: bool) -> String:
+	var dark := hour >= 16.8 or hour <= 7.4
+	if not driving:
+		if rain > 0.01: return "foot foot_dark foot_rain"
+		if dark: return "foot foot_dark"
+		return "foot"
+	if rain > 0.01: return "dark rain"
+	if dark: return "dark"
+	return "drive"
+
+func _malibu_predict(shown_hour: float, shown_rain: float) -> void:
+	var h: float = game.hour
+	var r: float = game.rain
+	var want_dark: bool = h >= 15.5 or h <= 7.8 or r > 0.01
+	var drop_dark: bool = h > 7.8 and h < 15.0 and shown_hour > 7.8 and shown_hour < 15.0 and r <= 0.01 and shown_rain <= 0.01
+	if game.driving and absf(game.speed) > 6.0: _ahead_moved = true
+	var want_foot: bool = not game.driving or game.boarding != null or (_ahead_moved and (absf(game.speed) < 5.0 or game.gear == "P"))
+	var soon_names := []
+	var over_names := []
+	if game.driving:
+		if want_dark: soon_names.append("dark")
+		elif drop_dark: over_names.append("dark")
+		if r > 0.01: soon_names.append("rain")
+		elif shown_rain <= 0.01: over_names.append("rain")
+	if want_foot:
+		soon_names.append("foot")
+		if want_dark: soon_names.append("foot_dark")
+		elif drop_dark: over_names.append("foot_dark")
+		if r > 0.01: soon_names.append("foot_rain")
+		elif shown_rain <= 0.01: over_names.append("foot_rain")
+	elif game.driving and absf(game.speed) > 12.0:
+		over_names.append_array(["foot", "foot_dark", "foot_rain"])
+	ahead.predict(_malibu_tag(h, r, game.driving), soon_names, over_names)
+
 func sync_world(dt,instant):
+	var holding_env := false
+	var real_hour: float = game.hour
+	var real_rain: float = game.rain
+	if ahead.enabled:
+		var needed := _malibu_needed(real_hour, real_rain, game.driving)
+		var state := ahead.hold(needed, {"hour": real_hour, "rain": real_rain}, opening > 0.0)
+		holding_env = state.held
+		if holding_env:
+			game.hour = state.shown.hour
+			game.rain = state.shown.rain
+		else:
+			_malibu_predict(state.shown.hour, state.shown.rain)
 	var eye = game.camera.global_position
 	var cut: bool = instant or eye.distance_to(last_eye)>150.
 	scenery.stream(eye,cut)
@@ -341,6 +405,9 @@ func sync_world(dt,instant):
 	# Sample the planted foot only after animation and leg adjustment.
 	tracks.update(game,scenery.terrain,dt,people)
 	if not capture: foley.update(game,people,apartment.door.position.x,dt)
+	if holding_env:
+		game.hour = real_hour
+		game.rain = real_rain
 
 var foley := preload("foley.gd").new()
 
