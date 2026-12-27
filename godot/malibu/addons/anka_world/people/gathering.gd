@@ -71,8 +71,13 @@ func set_down(plan: Dictionary, shelf: String, footing, gently := false) -> void
 	var ground := func(p: Vector2) -> float: return footing.floor_height_at(Vector3(p.x, 1e4, p.y))
 	var squares := {}
 	var of := {}
+	var since := Time.get_ticks_msec()
 	for kind in ["people", "things"]:
 		for row in plan.get(kind, []):
+			if gently and Time.get_ticks_msec() - since >= 10:
+				await get_tree().process_frame
+				if turn != _turn or not is_inside_tree(): return
+				since = Time.get_ticks_msec()
 			var at := Vector2(row.at[0], row.at[1])
 			if is_nan(footing.floor_height_at(Vector3(at.x, row.get("y", 1e4), at.y))): continue
 			var from := floorf(clampf(row.get("from", 0.0), 0.0, 0.999) * STEPS) / STEPS
@@ -88,8 +93,13 @@ func set_down(plan: Dictionary, shelf: String, footing, gently := false) -> void
 			# Others have been set down meanwhile, or this place is gone.
 			if turn != _turn or not is_inside_tree(): return
 		var visitors := Visitors.new()
+		visitors.here = false
 		add_child(visitors)
-		visitors.set_down(squares[key].people, shelf, footing)
+		if gently:
+			await visitors.set_down(squares[key].people, shelf, footing, true)
+			if turn != _turn or not is_inside_tree(): return
+		else:
+			visitors.set_down(squares[key].people, shelf, footing)
 		var lies := Node3D.new()
 		add_child(lies)
 		var laid: Array = Beach.lay(lies, squares[key].things, ground, CELL, FAR)
@@ -104,7 +114,6 @@ func set_down(plan: Dictionary, shelf: String, footing, gently := false) -> void
 		for child in lies.get_children() + visitors.get_children():
 			var its: AABB = child.transform * child.get_aabb()
 			box = its if box.size == Vector3.ZERO else box.merge(its)
-		visitors.here = false
 		lies.visible = false
 		# A shadow reaches further than what throws it.
 		parties.append({"from": key.z, "middle": box.get_center(), "wide": box.size.length() * 0.5 + 6.0, "visitors": visitors, "things": lies, "solid": solid, "here": false})
