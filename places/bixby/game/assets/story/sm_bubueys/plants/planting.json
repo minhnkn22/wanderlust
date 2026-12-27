@@ -3,7 +3,7 @@
  "far": {
   "cell": 256,
   "across": 2,
-  "down": 4
+  "down": 6
  },
  "plants": {
   "palm": {
@@ -15,8 +15,8 @@
      "height": 10.71,
      "reach": 1.8,
      "triangles": [
-      4292,
-      818
+      6112,
+      974
      ]
     }
    ],
@@ -65,24 +65,14 @@
     0.46,
     0.4
    ],
-   "form": "tree"
+   "form": "tree",
+   "twig": 0.5
   },
   "shrub": {
    "variants": [
     {
      "mesh": "shrub_0.glb.bin",
      "far": 3,
-     "side": 1.04,
-     "height": 0.85,
-     "reach": 0.5,
-     "triangles": [
-      440,
-      44
-     ]
-    },
-    {
-     "mesh": "shrub_1.glb.bin",
-     "far": 4,
      "side": 1.04,
      "height": 0.85,
      "reach": 0.5,
@@ -99,41 +89,224 @@
     0.32,
     0.27
    ],
-   "form": "bush"
+   "form": "bush",
+   "twig": 0.36
   },
-  "vine": {
+  "jasmine": {
    "variants": [
     {
-     "mesh": "vine_0.glb.bin",
-     "far": 5,
-     "side": 2.496,
-     "height": 2.4,
-     "reach": 0.8,
+     "mesh": "jasmine_0.glb.bin",
+     "far": 4,
+     "side": 2.288,
+     "height": 2.2,
+     "reach": 0.5,
      "triangles": [
-      1040,
-      104
-     ]
-    },
-    {
-     "mesh": "vine_1.glb.bin",
-     "far": 6,
-     "side": 2.496,
-     "height": 2.4,
-     "reach": 0.8,
-     "triangles": [
-      1040,
-      104
+      680,
+      68
      ]
     }
    ],
-   "leaf": "vine.leaf.bin",
+   "leaf": "jasmine.leaf.bin",
    "bark": "bark",
    "bark_tone": [
     0.36,
     0.3,
     0.25
    ],
-   "form": "bush"
+   "form": "bush",
+   "twig": 0.4
+  },
+  "yucca": {
+   "variants": [
+    {
+     "mesh": "yucca_0.glb.bin",
+     "far": 5,
+     "side": 1.352,
+     "height": 1.3,
+     "reach": 0.42,
+     "triangles": [
+      144,
+      32
+     ]
+    }
+   ],
+   "leaf": "yucca.leaf.bin",
+   "bark": "bark",
+   "bark_tone": [
+    0.45,
+    0.4,
+    0.33
+   ],
+   "form": "bush",
+   "twig": 0.7
+  },
+  "agave": {
+   "variants": [
+    {
+     "mesh": "agave_0.glb.bin",
+     "far": 6,
+     "side": 0.749,
+     "height": 0.5,
+     "reach": 0.36,
+     "triangles": [
+      72,
+      12
+     ]
+    }
+   ],
+   "leaf": "agave.leaf.bin",
+   "bark": "bark",
+   "bark_tone": [
+    0.4,
+    0.42,
+    0.38
+   ],
+   "form": "bush",
+   "twig": 0.5
+  },
+  "grass": {
+   "variants": [
+    {
+     "mesh": "grass_0.glb.bin",
+     "far": 7,
+     "side": 0.666,
+     "height": 0.6,
+     "reach": 0.32,
+     "triangles": [
+      136,
+      24
+     ]
+    }
+   ],
+   "leaf": "grass.leaf.bin",
+   "bark": "bark",
+   "bark_tone": [
+    0.5,
+    0.45,
+    0.32
+   ],
+   "form": "bush",
+   "twig": 0.5
+  },
+  "lavender": {
+   "variants": [
+    {
+     "mesh": "lavender_0.glb.bin",
+     "far": 8,
+     "side": 0.79,
+     "height": 0.5,
+     "reach": 0.38,
+     "triangles": [
+      320,
+      32
+     ]
+    }
+   ],
+   "leaf": "lavender.leaf.bin",
+   "bark": "bark",
+   "bark_tone": [
+    0.4,
+    0.36,
+    0.3
+   ],
+   "form": "bush",
+   "twig": 0.26
+  },
+  "aeonium": {
+   "variants": [
+    {
+     "mesh": "aeonium_0.glb.bin",
+     "far": 9,
+     "side": 0.666,
+     "height": 0.45,
+     "reach": 0.32,
+     "triangles": [
+      104,
+      18
+     ]
+    }
+   ],
+   "leaf": "aeonium.leaf.bin",
+   "bark": "bark",
+   "bark_tone": [
+    0.4,
+    0.34,
+    0.28
+   ],
+   "form": "bush",
+   "twig": 0.3
+  },
+  "monstera": {
+   "variants": [
+    {
+     "mesh": "monstera_0.glb.bin",
+     "far": 10,
+     "side": 1.3,
+     "height": 1.25,
+     "reach": 0.55,
+     "triangles": [
+      136,
+      30
+     ]
+    }
+   ],
+   "leaf": "monstera.leaf.bin",
+   "bark": "bark",
+   "bark_tone": [
+    0.3,
+    0.33,
+    0.2
+   ],
+   "form": "bush",
+   "twig": 0.7
+  },
+  "rubber": {
+   "variants": [
+    {
+     "mesh": "rubber_0.glb.bin",
+     "far": 11,
+     "side": 1.664,
+     "height": 1.6,
+     "reach": 0.4,
+     "triangles": [
+      152,
+      32
+     ]
+    }
+   ],
+   "leaf": "rubber.leaf.bin",
+   "bark": "bark",
+   "bark_tone": [
+    0.32,
+    0.28,
+    0.22
+   ],
+   "form": "bush",
+   "twig": 0.55
+  },
+  "hedge": {
+   "variants": [
+    {
+     "mesh": "hedge_0.glb.bin",
+     "far": -1,
+     "side": 1.768,
+     "height": 1.7,
+     "reach": 0.5,
+     "triangles": [
+      186,
+      10
+     ]
+    }
+   ],
+   "leaf": "hedge.leaf.bin",
+   "bark": "bark",
+   "bark_tone": [
+    0.36,
+    0.3,
+    0.25
+   ],
+   "form": "hedge",
+   "twig": 0.42
   }
  }
 }

@@ -33,15 +33,15 @@
   "court_windows": [{"x": 2.0, "width": 1.0, "sill": 1.1, "head": 2.1}, {"x": 5.2, "width": 1.0, "sill": 1.1, "head": 2.1}],
   "arch": {"x": 3.0, "width": 1.6, "height": 2.2}
  },
- "counter": {"about": "I from photograph 29: a tiled front in sea blue under a dark slab, a timber case of pastries, a green board above the back wall, urns on a shelf. V: where it stands.", "x": 5.6, "from": 8.2, "to": 14.2, "depth": 0.75},
+ "counter": {"about": "I from photographs 29 and 36: a front of dark sea-blue tiles made by hand under a thick top of worn timber, a corner at its far end, a timber case of pastries and a smaller one, a green board on the back wall, open shelves full of cups, jars, bags and cans, urns, a fan and a white pipe under the ceiling, a skylight, a lamp in a basket. V: where each stands, and the drawings on a few tiles, which are ours.", "x": 5.6, "from": 8.6, "to": 13.4, "depth": 0.75, "returns": 1.3},
  "tables": {
   "about": "I from photographs 12, 43, 53 and 72: white picnic tables of 1.83 m end to end along the hall's wall, director's chairs at them, a table or two under each canopy. V: how many and exactly where; the laser survey has things at about these places.",
   "court": [3.6, 7.2, 12.4, 16.0, 19.8], "court_z": -0.15,
   "yard": [[-4.5, 4.7], [-4.5, 7.4], [-4.5, 13.5]]
  },
  "story": {
-  "about": "V. Where the story's code finds things, in these metres. bay_yaw is the way the parked car looks, in the town's frame.",
-  "bay": [-8.2, 0.0, 6.0], "spawn": [-9.6, 0.0, 9.6], "door": [-0.5, 1.0, 10.0], "counter": [4.7, 1.07, 11.2], "staff": [6.55, 0.0, 11.2], "pickup": [4.7, 1.07, 9.0],
+  "about": "V. Where the story's code finds things, in these metres. bay is the middle of a car of 4.8 m whose nose stops half a metre short of the fence. bay_yaw turns a car that looks along -Z so that it faces the café, in the town's frame.",
+  "bay": [-9.8, 0.0, 6.0], "spawn": [-9.6, 0.0, 9.6], "door": [-0.5, 1.0, 10.0], "counter": [4.7, 1.07, 11.2], "staff": [6.55, 0.0, 11.2], "pickup": [4.7, 1.07, 9.0],
   "mouth": [0.4, 0.0, 0.65], "court": [10.0, 0.0, 1.2], "yard": [-3.6, 0.0, 10.0]
  }
 }

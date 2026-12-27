@@ -1,0 +1,22 @@
+{
+ "about": "Dishes whose names are the real café's own inventions, and what Bubuey's calls them instead. Old name as in src/builder/regions/california.json (menus/surf-breakfast), new name of our own. Everything else on that menu is what any café calls it and stays. make.py writes the new names on the board.",
+ "names": [
+  ["Basic Bitch Brekkie", "Plain Jane Breakfast"],
+  ["Little Gordo Sandwich", "Small Fry Sandwich"],
+  ["The Bowl Formerly Known As Prince", "Morning Glory Bowl"],
+  ["Chchchia Muesli", "Seaside Chia Muesli"],
+  ["Whirley Bowl", "Driftwood Bowl"],
+  ["Ancient Grain Salad 2.0", "Old Grain Salad"],
+  ["Bad Girl Chicken Sandwich", "Hot Honey Chicken Sandwich"],
+  ["Pedro’s Burrito", "Pier Burrito"],
+  ["El Fishy Sandwich", "Catch of the Day Sandwich"],
+  ["Sweet Halloumi", "Honeyed Halloumi Toast"],
+  ["What a Little Mango", "Mango Morning"],
+  ["On the Verde", "Green Room"],
+  ["Peanut Butter Bomb", "Peanut Butter Swell"],
+  ["Chagaccino", "Mushroom Mocha"],
+  ["Mexi Latte", "Cinnamon Latte"],
+  ["Choco-Latte", "Cocoa Latte"],
+  ["Art of Tea Selection", "Pot of Loose Tea"]
+ ]
+}
