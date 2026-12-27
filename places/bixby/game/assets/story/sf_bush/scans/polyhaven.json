@@ -1,0 +1,92 @@
+{
+ "asphalt_04": {
+  "title": "Asphalt 04",
+  "by": [
+   "Jenelle van Heerden",
+   "Sergej Majboroda"
+  ],
+  "license": "CC0-1.0",
+  "page": "https://polyhaven.com/a/asphalt_04",
+  "metres": [
+   4.04,
+   4.04
+  ],
+  "files": [
+   "asphalt_04_arm.jpg",
+   "asphalt_04_diff.jpg",
+   "asphalt_04_nor_gl.jpg"
+  ],
+  "mean": [
+   0.2411,
+   0.2249,
+   0.2128
+  ]
+ },
+ "concrete_floor_worn_001": {
+  "title": "Concrete Floor Worn 001",
+  "by": [
+   "Dimitrios Savva",
+   "Rico Cilliers"
+  ],
+  "license": "CC0-1.0",
+  "page": "https://polyhaven.com/a/concrete_floor_worn_001",
+  "metres": [
+   3.0,
+   3.0
+  ],
+  "files": [
+   "concrete_floor_worn_001_arm.jpg",
+   "concrete_floor_worn_001_diff.jpg",
+   "concrete_floor_worn_001_nor_gl.jpg"
+  ],
+  "mean": [
+   0.0915,
+   0.0926,
+   0.0871
+  ]
+ },
+ "walnut_veneer": {
+  "title": "Walnut Veneer",
+  "by": [
+   "Jenelle van Heerden"
+  ],
+  "license": "CC0-1.0",
+  "page": "https://polyhaven.com/a/walnut_veneer",
+  "metres": [
+   1.8,
+   1.8
+  ],
+  "files": [
+   "walnut_veneer_arm.jpg",
+   "walnut_veneer_diff.jpg",
+   "walnut_veneer_nor_gl.jpg"
+  ],
+  "mean": [
+   0.2598,
+   0.1432,
+   0.0796
+  ]
+ },
+ "white_stucco_02": {
+  "title": "White Stucco 02",
+  "by": [
+   "Dimitrios Savva"
+  ],
+  "license": "CC0-1.0",
+  "page": "https://polyhaven.com/a/white_stucco_02",
+  "metres": [
+   1.8,
+   1.8
+  ],
+  "files": [
+   "white_stucco_02_arm.jpg",
+   "white_stucco_02_diff.jpg",
+   "white_stucco_02_nor_gl.jpg"
+  ],
+  "mean": [
+   0.432,
+   0.4267,
+   0.4078
+  ]
+ }
+}
