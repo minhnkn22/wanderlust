@@ -8,7 +8,7 @@
 
 import { createServer } from 'node:http'
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -456,11 +456,82 @@ if (mode === 'full' || mode === 'sm') {
   stages.push(await snap('sm_bubueys'))
 }
 
+if (mode === 'full-road') {
+  // 75 km Highway 1 run across all stretches in road.json (south -> north: plaskett -> ... -> bixby),
+  // jumping near each of the 14 joins so Chrome streams the next stretch and drives across every join.
+  const roadList = JSON.parse(readFileSync(join(process.cwd(), 'places/bixby/game/data/road.json'), 'utf8'))
+  const northbound = [...roadList].reverse() // index 0 = plaskett, last = bixby
+  await setPhase('enter_' + northbound[0].id)
+  await page.evaluate(() => window.storyDebug?.jumpScene('big_sur'))
+  let s = await waitIdle((st) => st?.activeScene === 'big_sur' && !st.changing && st.stretch === northbound[0].id, 90000)
+  if (!s.seated) { await page.keyboard.press('KeyF'); await sleep(500) }
+  await page.keyboard.press('KeyG')
+  await sleep(1000)
+  await page.evaluate(() => { window.__mem.frames = [] })
+  await sleep(4000)
+  stages.push(await snap(`01_${northbound[0].id}`))
+
+  for (let i = 0; i < northbound.length - 1; i++) {
+    const cur = northbound[i]
+    const nxt = northbound[i + 1]
+    // Approach point ~300 m south/inward of cur's north join (cur.on[0]), clamped inside cur.own.
+    const [onx, onz] = cur.on[0]
+    const [ox0, oz0, ox1, oz1] = cur.own
+    const ax = Math.max(ox0 + 80, Math.min(ox1 - 80, onx * 0.85))
+    const az = Math.max(oz0 + 80, Math.min(oz1 - 80, onz * 0.85))
+    await setPhase(`join_${cur.id}_to_${nxt.id}`)
+    await page.evaluate(([x, z]) => window.storyDebug?.goPoint(x, z, 0), [ax, az])
+    await sleep(600)
+    s = await waitIdle((st) => st?.stretches?.includes(nxt.id), 60000)
+    await page.evaluate(() => { window.__mem.frames = [] })
+    if (!s?.itself) await page.keyboard.press('KeyG')
+    s = await waitIdle((st) => st?.stretch === nxt.id, 45000)
+    if (s?.stretch !== nxt.id) {
+      // Fallback via goStretch if autopilot paused or hit a tight turn before the border.
+      await page.evaluate(([id, x, z]) => window.storyDebug?.goStretch(id, x, z), [nxt.id, 0, 0])
+      s = await waitIdle((st) => st?.stretch === nxt.id && !st.changing, 60000)
+    }
+    await sleep(2500)
+    stages.push(await snap(`${String(i + 2).padStart(2, '0')}_${nxt.id}`))
+    if (shotPrefix && nxt.id === 'point_sur') {
+      await page.evaluate(() => window.storyDebug?.look?.(276, 130, 400, -1124, 60, 0))
+      await sleep(1200)
+      await page.screenshot({ path: `${shotPrefix}_far_hill.png` })
+      await page.evaluate(() => window.storyDebug?.look?.())
+      await sleep(300)
+    }
+    if (shotPrefix && nxt.id === 'bixby') {
+      for (const [name, c] of [
+        ['verge', [-32, 87.9, -157, 30, 85.5, -112]],
+        ['cliff', [-13, 88.5, -118, 70, 66, -10]],
+        ['steep_bank', [74, 46.6, -957, 20, 48, -890]],
+      ]) {
+        await page.evaluate((a) => window.storyDebug?.look?.(...a), c)
+        await sleep(1200)
+        await page.screenshot({ path: `${shotPrefix}_${name}.png` })
+      }
+      await page.evaluate(() => window.storyDebug?.look?.())
+      await sleep(300)
+    }
+  }
+
+  // Final eviction check north of Bixby Bridge.
+  await setPhase('evict_final_bixby')
+  await page.evaluate(() => window.storyDebug?.goPoint(187.3, -1660.0, 0))
+  await waitIdle((st) => st?.stretches?.length === 1 && st.stretches[0] === 'bixby', 20000)
+  await sleep(2500)
+  stages.push(await snap('final_bixby_evicted'))
+}
+
 if (mode === 'road' || mode === 'full') {
-// Jump into Big Sur (point_sur)
+// Jump into Big Sur and position on point_sur (handles both 3-stretch point_sur and 15-stretch plaskett start)
 await setPhase('enter_point_sur')
 await page.evaluate(() => window.storyDebug?.jumpScene('big_sur'))
-let s = await waitIdle((st) => st?.activeScene === 'big_sur' && !st.changing && st.stretch === 'point_sur', 75000)
+let s = await waitIdle((st) => st?.activeScene === 'big_sur' && !st.changing && !!st.stretch, 75000)
+if (s.stretch !== 'point_sur') {
+  await page.evaluate(() => window.storyDebug?.goStretch('point_sur', 1490.0, 876.0))
+  s = await waitIdle((st) => st?.stretch === 'point_sur' && !st.changing, 75000)
+}
 if (!s.seated) { await page.keyboard.press('KeyF'); await sleep(500) }
 await setPhase('drive_point_sur')
 await page.keyboard.press('KeyG')
