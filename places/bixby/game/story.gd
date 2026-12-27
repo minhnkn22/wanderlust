@@ -8,6 +8,8 @@ const Town := preload("res://addons/anka_world/streets/town.gd")
 const Ride := preload("res://addons/anka_world/streets/ride.gd")
 const Keep := preload("res://addons/anka_world/interface/keep.gd")
 const Panel_ := preload("res://addons/anka_world/display/panel.gd")
+const Ahead := preload("res://addons/anka_world/display/ahead.gd")
+const Surroundings := preload("res://addons/anka_world/vehicles/surroundings.gd")
 const Journey := preload("res://journey.gd")
 const Shell := preload("res://story/shell.gd")
 const StoryHud := preload("res://story/hud.gd")
@@ -32,6 +34,7 @@ var camera := Camera3D.new()
 var hud: StoryHud
 var keep: Keep
 var journey := Journey.new()
+var ahead := Ahead.new()
 
 var shells := {}
 var extra_shells := {}
@@ -43,9 +46,13 @@ var _mounted_scene := ""
 # How far the opening's present shot has come, from 0 to 1.
 var _shot := 0.0
 var _filmed := -1
+# Warmup frames behind the initial curtain in a browser: wheel, room, out the door, then reveal.
+var _warm := -1
 
 
 func _ready() -> void:
+	var t0 := Time.get_ticks_msec()
+	ahead.enabled = OS.has_feature("web")
 	if not journey.open(journey_path):
 		push_error("Could not open journey data: " + journey_path)
 		return
@@ -65,6 +72,7 @@ func _ready() -> void:
 	add_child(world)
 
 	_mount_scene(journey.active_scene)
+	var t_scene := Time.get_ticks_msec()
 	var spawn := _origin_spawn()
 	walker.place(spawn)
 	# One wakes looking at the door.
@@ -72,6 +80,7 @@ func _ready() -> void:
 	if door.is_finite(): yaw = atan2(spawn.x - door.x, spawn.z - door.z)
 
 	_setup_car()
+	var t_car := Time.get_ticks_msec()
 
 	camera.fov = 62.0
 	camera.near = 0.05
@@ -94,8 +103,12 @@ func _ready() -> void:
 
 	_sync_camera(0.0)
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("window.curtain = 'open'; window.__storyCmd = ''; window.storyDebug = { walkToAnchor: (v, a) => { window.__storyCmd = 'anchor:' + v + ':' + a; } };")
-		_publish_web_state()
+		JavaScriptBridge.eval("window.__storyCmd = ''; window.storyDebug = { walkToAnchor: (v, a) => { window.__storyCmd = 'anchor:' + v + ':' + a; } };")
+		ahead.curtain(false)
+		hud.curtain.visible = true
+		hud.curtain.color.a = 1.0
+		_warm = 0
+		print("STORY BOOT %d ms (scene %d, car %d)" % [Time.get_ticks_msec() - t0, t_scene - t0, t_car - t_scene])
 	print("STORY READY at %s" % [walker.body])
 
 
@@ -111,7 +124,8 @@ func _open_town(at: String, around: Vector3) -> void:
 		return
 	var last := town
 	town = next
-	_fill_town(around)
+	# In a browser, fill only the immediate neighbourhood before the first card; town.follow() streams the rest while one wakes up.
+	_fill_town(around, 160.0 if OS.has_feature("web") else INF)
 	walker.setup(town.footing)
 	if ride:
 		ride.carry_over(town, Vector3.ZERO)
@@ -122,15 +136,16 @@ func _open_town(at: String, around: Vector3) -> void:
 
 
 ## All that stands near, before anybody sees it. The rest comes on the way.
-func _fill_town(around: Vector3) -> void:
+func _fill_town(around: Vector3, limit := INF) -> void:
 	# Threadless web exports can stall in WorkerThreadPool polling: here they are read in place.
 	if not OS.has_feature("web") and DisplayServer.get_name() != "headless":
 		town.fill(around)
 		return
 	var packed: bool = town.plan.get("packed", false)
+	var near_limit := minf(town.reach, limit)
 	for row in town.plan.get("sections", []):
 		var id: String = row.id
-		if town.shown.has(id) or town.distance(id, around) >= town.reach:
+		if town.shown.has(id) or town.distance(id, around) >= near_limit:
 			continue
 		var node := Town._read(town.folder.path_join(id + ".glb.bin"), packed)
 		if node == null:
@@ -389,8 +404,12 @@ func act(id: String) -> void:
 			if not res.get("ok", false):
 				return
 			if res.get("scene_changed", false):
+				var next_scene := str(res.scene)
+				ahead.ask(next_scene, true)
 				hud.curtain.across(func() -> void:
-					_enter_scene(str(res.scene))
+					while ahead.wait_curtain(next_scene, true):
+						await get_tree().process_frame
+					_enter_scene(next_scene)
 					hud.say(str(res.get("message", "")), 5.5)
 					_save_now())
 				return
@@ -481,6 +500,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(dt: float) -> void:
+	if _warm >= 0:
+		_step_warm()
+		return
 	if OS.has_feature("web"):
 		_poll_web_cmd()
 	var blocked := journey.card_open()
@@ -514,11 +536,65 @@ func _process(dt: float) -> void:
 		hud.say(str(arrived.get("message", "")), 7.0)
 		_save_now()
 	_check_venue_cues()
+	_ahead_step()
 	hud.show_now(dt)
 	if OS.has_feature("web"):
 		_publish_web_state()
 	if keep and not blocked and not keep.tick(dt, snapshot):
 		hud.say(keep.trouble, 3.0)
+
+
+# Renders the first looks (from the wheel, inside the room, out of the door) behind the initial curtain so their
+# shaders belong to the `early` boot list and their GPU buffers and mirror targets are warm before card 1 appears.
+func _step_warm() -> void:
+	var home := str(journey.data.get("origin", ""))
+	var door := venue_anchor(home, "door")
+	var bay := venue_anchor(home, "bay")
+	var out := (bay - door) * Vector3(1, 0, 1)
+	out = out.normalized() if out.length() > 0.1 else Vector3.LEFT
+	match _warm:
+		0:
+			if ride:
+				camera.cull_mask = 1 | Surroundings.LAYER | Surroundings.INSIDE
+				camera.global_transform = ride.car.global_transform * ride.car.view(0.0, 0.0)
+				ride.car.show_at(0.0, camera, {"daylight": rig.day, "rain": 0.0, "inside": true, "cut": true})
+				ride.car.light(rig)
+		1:
+			camera.cull_mask = 1 | Surroundings.LAYER
+			if ride:
+				ride.car.show_at(0.0, camera, {"daylight": rig.day, "rain": 0.0, "inside": false})
+				ride.car.light(rig)
+			if door.is_finite():
+				camera.look_at_from_position(door + out * 0.35 + Vector3.UP * 0.65, bay + Vector3.UP * 0.85 if bay.is_finite() else door + out * 8.0)
+		2:
+			_film(2, 0.5)
+		_:
+			_warm = -1
+			_filmed = -1
+			_sync_camera(0.0)
+			hud.show_now(0.0)
+			hud.curtain.visible = false
+			hud.curtain.color.a = 0.0
+			ahead.curtain(true)
+			_publish_web_state()
+			return
+	_warm += 1
+	hud.show_now(0.0)
+
+
+func _ahead_step() -> void:
+	if not ahead.enabled: return
+	var tag := "drive"
+	var soon := []
+	if journey.active_scene == "sf":
+		tag = "sf"
+	elif shells.has("sm/bubueys") and shells["sm/bubueys"].drawn():
+		tag = "bubueys"
+	if journey.active_scene == "sm" and state() == "car":
+		soon.append("bubueys")
+	if journey.active_scene == "sm" and journey.earned_preview_count() >= 10:
+		soon.append("sf")
+	ahead.predict(tag, soon, [])
 
 
 func _sync_camera(dt: float) -> void:

@@ -1,4 +1,10 @@
 # Wanderlust development log
+## Quick story start and smooth first looks in a browser · 27 December 2026
+
+Branch feat/story-road (pinned to Atum World `feat/titles` `cc20e87c`). The story's web export had been shipping an empty `programs.json`, building Model Y's lighter LOD meshes on the CPU at boot, and compiling cabin/mirror/street shaders synchronously when getting into the car and pulling out. Recorded `places/bixby/tools/story_programs.json.xz` (318 programs across 1× and 2× densities, 71 KB compressed), wired `display/ahead.gd` (`early`, `drive`, `bubueys`, `sf`), pre-built Model Y lighter meshes in `story_web.py` (with `reflection_count=2` and zero-copy `FS.createDataFile`), capped initial web town fill to 160 m, and warmed up the first looks (from the wheel with its three mirrors, inside the room, and out of the door) behind the opening curtain before Card 1 opens.
+
+Measured on the M2 Mac mini in headless Chrome (`story_browser_check.mjs --mode story`, cold profile, 70.4 MB before start): time to Card 1 dropped to **4.47 s (1×)** and **4.37 s (2×)** (from 14.5 s / 10.9 s); room, door, forecourt and boarding worst frame dropped to **33 ms (1×)** and **50 ms (2×)** (from 1.1–1.2 s); first 32 s drive worst frame dropped to **117 ms (1×)** and **150 ms (2×)** (from 1.2–4.1 s), with `ahead` reporting `248/0/0/0` (1×) and `300/0/0/1` (2×) `taken/waited/hurried/missed`, 250–290 MB page RSS and 124–135 MB GPU RSS. `tests/story.gd`: 92/92 checks pass.
+
 ## From bed to breakfast without a cut · 27 December 2026
 
 Branch feat/story. The guest room and its bend of Dewey Street stand at their true place in [the real streets](places/bixby/sources/streets/sm/README.md), turned by the 32 degrees that the house has to the compass. One wakes, opens the

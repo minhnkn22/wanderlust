@@ -59,8 +59,18 @@ seat, desk and bay are: its anchors go into the venue when it is mounted, so the
 
 ## Measurements
 
-With the real room, its street and 3.5 km of town in it, on the same machine and in the same Chrome, 27 December 2026: 69 MB before one plays, 14.5 s until one can move, 16.7 ms a frame, tab 206 MB and graphics process 86 MB at the end. One waits 1.1 s
-when one gets into the car and up to 4 s in the first seconds of the drive, while the browser makes shaders. That is the next thing to mend. The table below is of the plain model before it.
+With shaders made ahead (`places/bixby/tools/story_programs.json.xz`, 318 programs across 1× and 2× densities, 71 KB compressed), `display/ahead.gd` occasions (`early`, `drive`, `bubueys`, `sf`), pre-built lighter meshes for Model Y (`dressing/lighter_files.gd`), initial web town fill limited to 160 m, and first-look warmup (from the wheel with its three mirrors, inside the room, and out of the door) behind the opening curtain — measured 27 December 2026 on the M2 Mac mini (8 GB) in headless Chrome (`1280 × 720`, local Brotli server, cold profile):
+
+| Run (`story_browser_check.mjs --mode story`) | Download | Time to card 1 | Room & forecourt (worst) | First 32 s drive (worst per 8 s) | Ahead (`taken / waited / hurried / missed`) | Page / GPU RSS |
+| --- | --- | --- | --- | --- | --- | --- |
+| Before (empty `programs.json`, 1×) | 68.6 MB | 6.57 s (14.5 s cold) | 5,717 ms (boot+first look) / 183 ms | 450 / 17 / 133 / 17 ms | 0 / 0 / 0 / 0 | 227 / 101 MB |
+| Before (empty `programs.json`, 2×) | 70.4 MB | 10.93 s | 1,200 ms | 3,583 / 267 / 1,900 / 33 ms | 0 / 0 / 0 / 0 | 247 / 110 MB |
+| **After (`story_programs.json.xz`, 1×)** | **70.4 MB** | **4.47 s** | **33 ms** (0 > 100 ms of 575) | **117 / 17 / 17 / 17 ms** | **248 / 0 / 0 / 0** | **290 / 135 MB** |
+| **After (`story_programs.json.xz`, 2×)** | **70.4 MB** | **4.37 s** | **50 ms** (0 > 100 ms of 582) | **150 / 33 / 33 / 17 ms** | **300 / 0 / 0 / 1** | **250 / 124 MB** |
+
+Steady driving and post-story frames stay at 16.7 ms median / 16.7–16.8 ms p95 (`tests/story.gd`: 92/92 checks green). Note: at 2× in `gl_compatibility`, `Panel.fit()` logs one benign `Screen-space AA` warning; no visual change.
+
+The table below is of the earlier plain model before the real room and streets.
 
 Measured on 27 December 2026 on an M2 Mac mini (8 GB) in headless Chrome (`1280 × 720`, Metal ANGLE, local Brotli server on `127.0.0.1:8031`) via `places/bixby/tools/story_browser_check.mjs`. Memory was sampled via `ps -axo pid=,rss=,command=` filtered to the isolated Chrome profile (`--type=renderer` for page, `--type=gpu-process` for graphics). Frame times were measured over 3 seconds of steady `requestAnimationFrame` deltas after gameplay.
 

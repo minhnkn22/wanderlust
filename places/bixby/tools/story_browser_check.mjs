@@ -12,7 +12,7 @@
 
 import { createServer } from 'node:http'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { existsSync, mkdtempSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -40,6 +40,8 @@ const port = Number(arg('--port', '8031'))
 const mode = arg('--mode', 'room')
 // A folder for pictures on the way, or none.
 const shotDir = arg('--shots', '')
+const dpr = Number(arg('--dpr', '1'))
+const recordOut = arg('--record', '')
 const atum = process.env.ATUM ?? join(process.env.HOME, 'anka-world')
 if (!pageDir) {
   console.error('--page FOLDER is required')
@@ -54,7 +56,7 @@ const url = `http://127.0.0.1:${port}/`
 const profileDir = mkdtempSync(join(tmpdir(), 'story-check-'))
 const context = await chromium.launchPersistentContext(profileDir, {
   viewport: { width: 1280, height: 720 },
-  deviceScaleFactor: 1,
+  deviceScaleFactor: dpr,
   channel: 'chrome',
   headless: true,
   args: [
@@ -88,7 +90,8 @@ page.on('response', (r) => {
   }
 })
 
-await page.addInitScript(() => {
+await page.addInitScript((rec) => {
+  if (rec) window.atumAheadRecord = true
   indexedDB.deleteDatabase('/userfs')
   indexedDB.deleteDatabase('/home/web_user')
   window.__frames = []
@@ -99,7 +102,7 @@ await page.addInitScript(() => {
     requestAnimationFrame(tick)
   }
   requestAnimationFrame(tick)
-})
+}, Boolean(recordOut))
 
 const tStart = Date.now()
 await page.goto(url, { waitUntil: 'commit' })
@@ -108,6 +111,8 @@ await page.waitForFunction(() => window.curtain === 'open' && window.storyState?
 })
 const readyMs = Date.now() - tStart
 firstMoveBytes = transferBytes
+// Reset frame samples once the first card is visible so post-start frame times exclude boot.
+await page.evaluate(() => { window.__frames = [] })
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const getState = () => page.evaluate(() => window.storyState ?? null)
@@ -294,15 +299,26 @@ const frameStats = await page.evaluate(() => {
     jsHeapMb: Math.round((performance.memory?.totalJSHeapSize ?? 0) / 1e6),
   }
 })
+const aheadStats = await page.evaluate(() => {
+  const a = window.atumAhead
+  if (!a) return null
+  return { all: a.all, done: a.done, taken: a.taken, waited: a.waited, hurried: a.hurried, missed: a.missed }
+})
+if (recordOut) {
+  const listJson = await page.evaluate(() => window.atumAhead?.list() ?? '[]')
+  writeFileSync(recordOut, listJson)
+}
 const mem = sampleChromeMemoryMb(profileDir)
-const scenes = logs.filter((l) => /^(SCENE|PART) /.test(l))
+const scenes = logs.filter((l) => /^(SCENE|PART|STORY BOOT) /.test(l))
 
 const report = {
   mode,
   url,
+  dpr,
   readyMs,
   bytesBeforeMove: firstMoveBytes,
   totalTransferBytes: transferBytes,
+  ahead: aheadStats,
   memory: mem,
   frames: frameStats,
   scenes,

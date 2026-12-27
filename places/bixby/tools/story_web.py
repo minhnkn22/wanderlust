@@ -13,6 +13,7 @@ copies Atum World web scripts, and Brotli-packs with pack.mjs.
 """
 import argparse
 import json
+import lzma
 import os
 import shutil
 import subprocess
@@ -21,7 +22,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 BIXBY_GAME = HERE.parent / "game"
-ENGINE = Path(os.environ.get("ATUM", Path.home() / "anka-world")).expanduser().resolve()
+PINNED_ATUM = HERE.parent / "atum"
+ENGINE = Path(os.environ["ATUM"]).expanduser().resolve() if "ATUM" in os.environ else (
+    PINNED_ATUM if (PINNED_ATUM / "tools/play/web/ahead.js").is_file() else (Path.home() / "anka-world")
+)
 
 # Those that data/story/*/block.json parks in a street.
 PARKED = {car["car"] for block in (BIXBY_GAME / "data/story").glob("*/block.json") for car in json.loads(block.read_text()).get("cars", [])}
@@ -122,19 +126,23 @@ def stage_game(src: Path, dst: Path, include_car: bool) -> None:
     if 'renderer/rendering_method.web=' not in text:
         text = text.replace(
             "[rendering]\n",
-            '[rendering]\nrenderer/rendering_method.web="gl_compatibility"\n',
+            '[rendering]\nrenderer/rendering_method.web="gl_compatibility"\nreflections/reflection_atlas/reflection_count=2\n',
             1,
         )
     text += "\n[audio]\ngeneral/default_playback_type.web=0\ndriver/output_latency.web=130\n"
     proj.write_text(text)
 
 
-def export_web(game: Path, page: Path, template: Path) -> None:
+def export_web(game: Path, page: Path, template: Path, programs: Path | None = None, no_programs: bool = False) -> None:
     if page.exists():
         shutil.rmtree(page)
     page.mkdir(parents=True)
     (game / "export_presets.cfg").write_text(PRESET.format(template=template.resolve()))
     shutil.copy2(ENGINE / "tools/play/web/shell.html", game / "shell.html")
+    # Pre-build lighter meshes for the player's car so a browser never computes LODs on the main thread at start.
+    car_dir = game / "assets/cars/model_y"
+    if car_dir.is_dir():
+        print(run(os.environ["GODOT"], "--headless", "--path", game, "--script", "res://addons/anka_world/dressing/lighter_files.gd", "--", car_dir.resolve()).strip().splitlines()[-1])
     # A browser's simple renderer reckons in the screen's own colours: without this, sky, car and leaves are too dark and too blue.
     run(os.environ["GODOT"], "--headless", "--path", game, "--import")
     print(run(os.environ["GODOT"], "--headless", "--path", game, "--script", "res://addons/anka_world/display/simple_files.gd").strip().splitlines()[-1])
@@ -148,11 +156,21 @@ def export_web(game: Path, page: Path, template: Path) -> None:
     ):
         if text.count(wordy) == 1:
             text = text.replace(wordy, "}" if wordy.endswith("}") else "")
+    old_copy = "FS.writeFile(path,new Uint8Array(buffer))"
+    if text.count(old_copy) == 1:
+        text = text.replace(old_copy, "try{FS.unlink(path)}catch(e){}FS.createDataFile(dir,path.slice(idx+1),new Uint8Array(buffer),true,true,true)")
     script.write_text(text)
 
     for fname in ("ahead.js", "renderer.js", "courier.js", "steady.js"):
         shutil.copy2(ENGINE / "tools/play/web" / fname, page / fname)
-    (page / "programs.json").write_text("[]\n")
+    default_programs = HERE / "story_programs.json.xz"
+    src_programs = programs or (default_programs if default_programs.is_file() else None)
+    if no_programs or src_programs is None:
+        (page / "programs.json").write_text("[]\n")
+    elif src_programs.suffix == ".xz":
+        (page / "programs.json").write_bytes(lzma.decompress(src_programs.read_bytes()))
+    else:
+        shutil.copy2(src_programs, page / "programs.json")
 
     print(run("node", ENGINE / "tools/play/web/pack.mjs", page).strip())
 
@@ -162,6 +180,8 @@ def main() -> None:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--template", type=Path, required=True)
     parser.add_argument("--no-car", action="store_true", help="Exclude player car for room-only first proof")
+    parser.add_argument("--programs", type=Path, help="Pre-recorded programs.json (.json or .json.xz)")
+    parser.add_argument("--no-programs", action="store_true", help="Write an empty programs.json (for fresh recording)")
     args = parser.parse_args()
 
     if "GODOT" not in os.environ:
@@ -173,7 +193,7 @@ def main() -> None:
     game = out / "game"
     page = out / "page"
     stage_game(BIXBY_GAME, game, include_car=not args.no_car)
-    export_web(game, page, args.template)
+    export_web(game, page, args.template, programs=args.programs, no_programs=args.no_programs)
 
 
 if __name__ == "__main__":
