@@ -145,7 +145,7 @@ The page itself is 111 MB, since it brings the engine and five scans of the grou
 - Boulders are flat-shaded copies of four shapes. No surf runs up them: the sea only whitens where the photograph is white.
 - The arch's housing of sheeting, which both photographs show, is not there; the pylons' gates and the anchorage's inside are guessed.
 - Floodlights and the bounce under the deck are set by eye. Steel was judged in Chrome on one screen.
-- In the story the place was run by `tests/story.gd` only as far as said in `docs/story-slice.md`; its page in a browser, with the parcel, has not been driven.
+- In the story: `tests/story.gd` passes with the place (STORY OK, 131 checks: the cut to `sf`, the stop at Fort Point by nearness, the pin to the hotel). Not run: `trip`, `saves` and the other checks of `tests/checks.json`, the regression suite, the production build, and the story's page in a browser with the parcel.
 
 ## Not yet known
 

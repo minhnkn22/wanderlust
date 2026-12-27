@@ -268,3 +268,4 @@ The headless story now checks the lamps after dark, sleeping across midnight and
 - A road scene may now have `parcels` and `extras` as a city has: `story.gd` brings the parcels before it stages the road (`_stage_road_candidate`) and mounts the extras on the road's ground (`_mount_road_extras`). Fort Point's extra is `story/shells/sf_fort_point.tscn` with `story/places/sf_fort_point.gd`: the bridge, the fort, boulders, posts and chain, floodlights, and `around` for the curtain. Its walls are boxes that nobody sees.
 - The stop `fort-point` lies at the sea wall east of the fort, `[-157.5, 3.6, -139.0]` in the stretch `fort_point`, 45 m round as before. An old save in `sf` wakes on the nearest lane of the new road.
 - Pinned to Atum World `feat/golden-gate` as a candidate (`engine.py candidate`): `streets/suspension.gd`, `sea.tint()`.
+- Checked: `tests/story.gd`, STORY OK with 131 checks. The other checks and the story's page in a browser are still to run.
