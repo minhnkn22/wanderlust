@@ -120,6 +120,15 @@ Where the 4,624 MB went at +30 s:
 - **Distant streamed sections (266 MB GL buffers + WASM):** `ASK_WITHIN = 2000 m` / `KEEP_WITHIN = 2600 m` kept 133 of 175 sections loaded at +30 s even though visibility cuts off at 590–710 m.
 - **Renderer tab overhead (1,541 MB):** 495 MB WASM linear memory (peaked during setup, never shrinks), 139 MB `index.pck` + 22 MB `people.pck` in Emscripten MEMFS, and V8/PartitionAlloc buffers.
 
+### Step 1: GPU-compressed textures (S3TC DXT1/DXT5)
+
+`browser.py` now runs `pictures_pack.gd` during the data build to pre-compress 220 standalone textures (including the 14 standing crowd textures in `people.pck`) to S3TC (`DXT1` 0.5 B/px for opaque, `DXT5` 1 B/px for alpha) with baked mipmaps and `zstd -9`. `Stack.layered()` and `Fronts` preserve compressed formats in `Texture2DArray`s, `Fronts` shares its wall-scan arrays across both sides of the highway, and `scenery.gd` drops the seven standalone terrain copies once `Stack.lean()` packs them.
+
+- **GL textures (+30 s):** 1,224 MB → **592 MB** (−632 MB); Metal `IOAccelerator (graphics)` 1,567 MB → **787 MB** (−780 MB, 50% cut).
+- **Load & frames:** game ready 16.7 s → **12.7 s**, curtain open 19.4 s → **14.8 s**, boot freeze 11.4 s → **8.0 s**, driving p95 117 ms → **83 ms**, max frame 2,267 ms → **383 ms**.
+- **Wire size note:** pre-packed S3TC + `zstd -9` raises initial download from 89 MB to 114 MB (+25 MB), offset on local/fast links by skipping 220 WebP decodes and CPU mipmap builds; `pictures.py` passes all 8 views (0 colour fields differing).
+- **Why total GPU at +30 s fell only to 2,637 MB here:** faster frames let `ahead.js` finish compiling 546 more unused background shader programs by +30 s (`prog` 1,774 → 2,320), temporarily pushing GPU `tag 14` from 900 MB to 1,267 MB (addressed in Step 3).
+
 ## Still open
 
 - [What a review of the whole game found](review-browser.md), in order.

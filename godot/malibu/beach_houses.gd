@@ -4,17 +4,15 @@ extends Node3D
 const Fronts := preload("res://addons/anka_world/fronts/fronts.gd")
 const Glow := preload("res://addons/anka_world/fronts/glow.gd")
 const EntryLights := preload("res://addons/anka_world/architecture/entry_lights.gd")
+const Pictures := preload("res://addons/anka_world/pictures.gd")
 
 # The scans as godot/fixtures/walls keeps them.
 class Scans extends RefCounted:
 	var folder := ""
 	func file(name: String, part: String) -> String: return "%s/%s/%s_%s.bin" % [folder, name, name, part]
 	func has(name: String) -> bool: return FileAccess.file_exists(file(name, "diff")) and FileAccess.file_exists(file(name, "nor_gl"))
-	func _picture(name: String, part: String) -> Texture2D:
-		var image := Image.new()
-		if image.load_jpg_from_buffer(FileAccess.get_file_as_bytes(file(name, part))) != OK: return null
-		image.generate_mipmaps()
-		return ImageTexture.create_from_image(image)
+	func image(name: String, part: String) -> Image: return Pictures.load_image(file(name, part))
+	func _picture(name: String, part: String) -> Texture2D: return Pictures.load_texture(file(name, part))
 
 # Where its records are.
 var data := "res://data/fronts"

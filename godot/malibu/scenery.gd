@@ -8,6 +8,8 @@ const Worn := preload("res://addons/anka_world/streets/worn.gd")
 const Stack := preload("res://addons/anka_world/display/stack.gd")
 const Later := preload("res://addons/anka_world/onward/later.gd")
 const Simple := preload("res://addons/anka_world/display/simple.gd")
+const Pictures := preload("res://addons/anka_world/pictures.gd")
+const _TERRAIN_FILES := ["coast_sand_02.webp", "coast_sand_02_n.webp", "coast_sand_04_diff.webp", "coast_sand_04_nor_gl.webp", "grass_path_3.webp", "aerial_rocks_02.webp", "rocky_terrain_02.webp"]
 # The simple renderer, which is also the one of a browser.
 static var lean := Simple.needed()
 var world: Dictionary
@@ -226,19 +228,20 @@ func prepare_meshes(state: GLTFState):
 func texture(file: String, flip_y := false, canopy := false) -> ImageTexture:
 	var key := file + "#flip" if flip_y else file
 	if not textures.has(key):
-		var image = Image.new()
-		var bytes = FileAccess.get_file_as_bytes(DATA+file+".bin")
-		# In a browser a picture called .png may have been packed smaller: what it is stands in its first bytes.
-		var status = image.load_png_from_buffer(bytes) if bytes[0] == 0x89 else image.load_webp_from_buffer(bytes)
-		assert(status == OK, file)
-		if flip_y: image.flip_y()
-		# Old canvas PNGs lost the transparent border colours. Refill them
-		# before mip generation without changing the cutout silhouette.
-		if canopy and file.ends_with(".png"): image.fix_alpha_edges()
-		image.generate_mipmaps()
+		var bytes := FileAccess.get_file_as_bytes(DATA+file+".bin")
+		var packed := Pictures.is_packed(bytes)
+		var image := Pictures.decode_image(bytes)
+		assert(image != null, file)
+		if not packed:
+			if flip_y: image.flip_y()
+			# Old canvas PNGs lost the transparent border colours. Refill them
+			# before mip generation without changing the cutout silhouette.
+			if canopy and file.ends_with(".png"): image.fix_alpha_edges()
+			image.generate_mipmaps()
 		textures[key] = ImageTexture.create_from_image(image)
-		# While all is set up, several want to look at it again (display/simple.gd, image_of).
-		if lean and _setting_up: textures[key].set_meta(&"image", image)
+		if packed: textures[key].set_meta(&"dark", Pictures.is_dark_packed(bytes))
+		# While all is set up, several want to look at it again (display/simple.gd, display/stack.gd).
+		if lean and _setting_up and (not packed or file in _TERRAIN_FILES): textures[key].set_meta(&"image", image)
 	return textures[key]
 
 # It ends with the scenery, also where nothing is ever streamed.
@@ -303,8 +306,14 @@ func setup():
 	terrain.set_shader_parameter("groundTex",texture("grass_path_3.webp", true))
 	terrain.set_shader_parameter("stone",texture("aerial_rocks_02.webp"))
 	terrain.set_shader_parameter("grass",texture("rocky_terrain_02.webp"))
-	if lean and not Stack.lean(terrain, ["stone", "grass", "groundTex", "beach", "shellTone"], ["beachN", "shellFine"]):
-		push_error("The ground has more pictures than this renderer can take")
+	if lean:
+		if Stack.lean(terrain, ["stone", "grass", "groundTex", "beach", "shellTone"], ["beachN", "shellFine"]):
+			# Terrain now reads from the stacked arrays alone; drop the seven standalone copies.
+			for f in _TERRAIN_FILES:
+				textures.erase(f)
+				textures.erase(f + "#flip")
+		else:
+			push_error("The ground has more pictures than this renderer can take")
 	facade.set_shader_parameter("roomA", texture("kiara_interior.webp", true))
 	facade.set_shader_parameter("roomB", texture("lythwood_lounge.webp", true))
 	facade.set_shader_parameter("surroundings", texture("illovo_beach_balcony.webp", true))

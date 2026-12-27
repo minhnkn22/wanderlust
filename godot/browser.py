@@ -90,11 +90,25 @@ def data(build, game, page):
 
     with ThreadPoolExecutor(3) as many:
         sizes = list(many.map(one, sorted(p for p in here.rglob("*") if p.is_file())))
+    # Pre-compress standalone textures to S3TC (DXT1/DXT5) + zstd so the browser uploads them directly at 4x-8x less VRAM without CPU decoding or mipmap generation.
+    flip_names = [
+        "coast_sand_02.webp.bin", "coast_sand_02_n.webp.bin", "coast_sand_04_diff.webp.bin",
+        "coast_sand_04_nor_gl.webp.bin", "grass_path_3.webp.bin",
+        "kiara_interior.webp.bin", "lythwood_lounge.webp.bin", "illovo_beach_balcony.webp.bin",
+    ]
+    pack_args = []
+    for name in flip_names:
+        pack_args += ["--flip", name]
+    pack_args += ["--resize", "coast_sand_04_diff.webp.bin:1024:1024"]
+    zstd_bin = shutil.which("zstd")
+    if zstd_bin:
+        pack_args += ["--zstd", zstd_bin]
+    print(run(os.environ["GODOT"], "--headless", "--script", HERE / "malibu/addons/anka_world/pictures_pack.gd", "--", *pack_args, there.resolve(), (page / "crowd").resolve()).strip().splitlines()[-1])
     # A browser would make them anew at each start.
     print(run(os.environ["GODOT"], "--headless", "--path", build, "--script", "res://addons/anka_world/dressing/lighter_files.gd", "--", *(there.resolve() / one for one in ("cars", "cabin.glb.bin", "forecourt")), (page / "crowd").resolve()).strip().splitlines()[-1])
     print(run(os.environ["GODOT"], "--headless", "--script", ENGINE / "tools/play/parcel.gd", "--", page / "crowd", f"res://data/{crowd}", parts / f"{crowd}.pck").strip().splitlines()[-1])
     shutil.rmtree(page / "crowd")
-    print(f"Sections: {pieces[0]} pieces to {pieces[1]}. With the game {sum(s for l, s in sizes if not l) / 1e6:.0f} MB, on the way {sum(s for l, s in sizes if l) / 1e6:.0f} MB, unpacked")
+    print(f"Sections: {pieces[0]} pieces to {pieces[1]}. With the game {sum(p.stat().st_size for p in there.rglob('*') if p.is_file()) / 1e6:.0f} MB, on the way {sum(p.stat().st_size for p in parts.rglob('*') if p.is_file()) / 1e6:.0f} MB, unpacked")
 
 
 def shaders(build, game, overlay=(), beside=None):

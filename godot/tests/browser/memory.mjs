@@ -596,15 +596,22 @@ const INIT_SCRIPT = () => {
 
   P.compressedTexImage2D = function (...a) {
     const ret = orig.compressedTexImage2D.apply(this, a)
-    const [target, level, internalFormat, width, height, , dataOrSize] = a
-    const byteLen = typeof dataOrSize === 'number' ? dataOrSize : dataOrSize?.byteLength ?? null
+    const [target, level, internalFormat, width, height, , dataOrSize, srcOffset, srcLengthOverride] = a
+    const [, bpp] = bppOf(internalFormat, 0)
+    const byteLen = typeof dataOrSize === 'number'
+      ? dataOrSize
+      : (srcLengthOverride != null && srcLengthOverride > 0)
+        ? srcLengthOverride * (dataOrSize?.BYTES_PER_ELEMENT || 1)
+        : (srcOffset != null && srcOffset > 0)
+          ? levelBytes(width, height, 1, bpp, true)
+          : (dataOrSize?.byteLength ?? levelBytes(width, height, 1, bpp, true))
     recordTex2D(this, target, level, internalFormat, width, height, 0, true, true, byteLen)
     return ret
   }
 
   P.compressedTexImage3D = function (...a) {
     const ret = orig.compressedTexImage3D.apply(this, a)
-    const [target, level, internalFormat, width, height, depth, , dataOrSize] = a
+    const [target, level, internalFormat, width, height, depth, , dataOrSize, srcOffset, srcLengthOverride] = a
     const s = stateOf(this)
     const tex = s.boundTex.get(`${s.activeUnit}:${target}`)
     const rec = tex && mem.gl.textures.get(tex)
@@ -616,7 +623,13 @@ const INIT_SCRIPT = () => {
       rec.bpp = bpp
       rec.compressed = true
       if (level === 0) { rec.width = width; rec.height = height; rec.depth = depth; rec.hasData = true }
-      const byteLen = typeof dataOrSize === 'number' ? dataOrSize : dataOrSize?.byteLength ?? levelBytes(width, height, depth, bpp, true)
+      const byteLen = typeof dataOrSize === 'number'
+        ? dataOrSize
+        : (srcLengthOverride != null && srcLengthOverride > 0)
+          ? srcLengthOverride * (dataOrSize?.BYTES_PER_ELEMENT || 1)
+          : (srcOffset != null && srcOffset > 0)
+            ? levelBytes(width, height, depth, bpp, true)
+            : (dataOrSize?.byteLength ?? levelBytes(width, height, depth, bpp, true))
       rec.levels.set(`0:${level}`, byteLen)
       recomputeTexBytes(rec)
     }

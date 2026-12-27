@@ -8,6 +8,7 @@ const GRID := 352
 const Rig := preload("res://addons/anka_world/lighting/light_rig.gd")
 const Atmosphere := preload("res://addons/anka_world/lighting/atmosphere.gd")
 const Simple := preload("res://addons/anka_world/display/simple.gd")
+const Pictures := preload("res://addons/anka_world/pictures.gd")
 # What is specific to this coast. Everything else is the shared light rig.
 const LIGHT := {
 	# Clean Pacific air. A hazy inland day is nearer 0.3.
@@ -285,12 +286,11 @@ func _maps() -> bool:
 
 # Cloud decks made from CC0 sky photographs by Atum World's tools/cloud_deck.py.
 func _deck(which: String) -> Texture2D:
-	var image := Image.new()
-	if image.load_webp_from_buffer(FileAccess.get_file_as_bytes(data_path.get_base_dir() + "/sky-%s.webp.bin" % which)) != OK:
+	var tex := Pictures.load_texture(data_path.get_base_dir() + "/sky-%s.webp.bin" % which)
+	if tex == null:
 		push_warning("No %s cloud deck. The sky stays clear." % which)
 		return null
-	image.generate_mipmaps()
-	return ImageTexture.create_from_image(image)
+	return tex
 
 
 func _sky_shader() -> Shader:

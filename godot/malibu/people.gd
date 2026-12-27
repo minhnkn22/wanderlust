@@ -4,6 +4,7 @@ extends Node3D
 var landscape
 var data_path := "res://data/people-"
 const Person := preload("res://addons/anka_world/people/person.gd")
+const Pictures := preload("res://addons/anka_world/pictures.gd")
 # Economy keeps the plain materials and the painted apron.
 var plain := OS.get_cmdline_user_args().has("--economy") or RenderingServer.get_current_rendering_method() != "forward_plus"
 var catalog: Dictionary
@@ -100,11 +101,9 @@ func _point(a: Array) -> Vector3:
 
 func _texture(file: String) -> Texture2D:
 	if not textures.has(file):
-		var image := Image.new()
-		var error := image.load_webp_from_buffer(FileAccess.get_file_as_bytes(data_path + file))
-		assert(error == OK, file)
-		image.generate_mipmaps()
-		textures[file] = ImageTexture.create_from_image(image)
+		var tex := Pictures.load_texture(data_path + file)
+		assert(tex != null, file)
+		textures[file] = tex
 	return textures[file]
 
 # Bind fallback textures only when they will actually be drawn. The cost
