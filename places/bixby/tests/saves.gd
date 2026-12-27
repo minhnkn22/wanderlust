@@ -104,6 +104,28 @@ func run() -> void:
 	check(scene.keep.trouble == "", "No save trouble on valid v1 upgrade")
 	scene.free()
 
+	# The warning for a damaged primary must not discard the good v1 reserve returned by Keep.
+	check(k1.write("auto", v1_body), "Rotated the previous story into the reserve")
+	_write_raw_store_var(k1.file("auto"), {"truncated": true})
+	scene = _open_story(v1_prefix)
+	check(scene.keep.trouble != "" and scene.journey.cash_cents == 2987 and scene.journey.paid_venues.has("sm/bubueys"), "A damaged primary recovers the old trip and still warns")
+	scene._save_now()
+	scene.free()
+	scene = _open_story(v1_prefix)
+	check(scene.journey.traveller_name == "Nadia" and scene.journey.preview_stamps.incline, "The first new autosave preserves recovered progress")
+	scene.free()
+
+	var missing := Keep.new(base.path_join("missing-road"), 1)
+	var unavailable := v1_body.duplicate(true)
+	unavailable.journey.active_scene = "big_sur"
+	unavailable["stretch"] = "unavailable"
+	check(missing.write("auto", unavailable), "Wrote a v1 story on an unavailable stretch")
+	var original := FileAccess.get_file_as_bytes(missing.file("auto"))
+	scene = _open_story(base.path_join("missing-road"))
+	scene._save_now()
+	check(scene.keep.trouble == Keep.SHUT and FileAccess.get_file_as_bytes(missing.file("auto")) == original, "An absent native stretch cannot overwrite the road save with the opening town")
+	scene.free()
+
 	# 2. Malibu ATUMKEEP v1 envelope imports read-only WITHOUT changing a single source byte.
 	var malibu_v1_prefix := base.path_join("malibu-v1")
 	var km1 := Keep.new(malibu_v1_prefix, 1)
@@ -166,6 +188,9 @@ func run() -> void:
 	var imp_road := Older.import_read_only("", road_v1_prefix)
 	check(imp_road.get("ok", false) and str(imp_road.data.get("stretch", "")) == "bixby" and absf(float(imp_road.data.journey.hour) - 16.5) < 0.01, "Road v1 import defaults missing stretch to bixby and keeps hour")
 	check(FileAccess.get_file_as_bytes(kr1.file("auto")) == road_v1_before, "Road v1 source file bytes completely unchanged")
+	road_body.stretch = "point_sur"
+	kr1.write("auto", road_body)
+	check(Older.import_read_only("", road_v1_prefix).data.stretch == "point_sur", "Road v1 with a stretch keeps its own frame")
 
 	# 5. Newer save version (v3) is politely refused and NEVER overwritten.
 	var v3_prefix := base.path_join("story-v3")
@@ -179,6 +204,15 @@ func run() -> void:
 	check(scene.hud._notice == Keep.NEWER, "Polite newer-version notice shown to player")
 	scene._save_now()
 	check(FileAccess.get_file_as_bytes(v3_file) == v3_before, "Newer v3 save file bytes never overwritten")
+	scene.free()
+	var damaged := v3_before.duplicate()
+	damaged[-1] ^= 1
+	var future_file := FileAccess.open(v3_file, FileAccess.WRITE)
+	future_file.store_buffer(damaged)
+	future_file.close()
+	scene = _open_story(v3_prefix)
+	scene._save_now()
+	check(scene.keep.trouble == Keep.NEWER and FileAccess.get_file_as_bytes(v3_file) == damaged, "A damaged newer body still protects its slot")
 	scene.free()
 
 	# 6. T stop list: shows all 17 stops, "Start here" only on earned loadable stops, and jumps cleanly.
@@ -204,7 +238,9 @@ func run() -> void:
 	# Click "Start here" on berkeley -> jumps to Bubuey's without charging cash or changing stamps.
 	var cash_before_jump: int = scene.journey.cash_cents
 	var miles_before_jump: float = scene.journey.driven_metres
+	scene.journey.trip.start_charge()
 	scene.hud.stop_buttons["berkeley"].pressed.emit()
+	check(not scene.journey.trip.is_charging(), "Relocating the car disconnects the old charger")
 	await process_frame
 	var bub_bay: Vector3 = scene.venue_anchor("sm/bubueys", "bay")
 	check(not scene.hud.stops_open(), "Clicking 'Start here' closes the stops list")
@@ -215,6 +251,15 @@ func run() -> void:
 	scene.hud.stop_buttons["bixby"].pressed.emit()
 	await _curtain(scene)
 	check(scene.journey.active_scene == "big_sur" and scene.road != null and scene.road.here != null and scene.road.here.id == "bixby", "Start here (bixby) loaded Highway 1 bixby stretch")
+	scene.journey.preview_stamps["julia-pfeiffer"] = true
+	scene.journey.trip.start_charge()
+	scene.start_at_stop("julia-pfeiffer")
+	await _curtain(scene)
+	check(scene.road.here.id == "point_sur" and not scene.journey.trip.is_charging(), "Returning to the highway entry from Bixby places the car there unplugged")
+	check(scene.journey.cash_cents == cash_before_jump and absf(scene.journey.driven_metres - miles_before_jump) < 0.01, "Highway revisits preserve miles and pay")
+	scene._restoring_road = true
+	_press(scene, "stops")
+	check(not scene.hud.stops_open() and not scene.start_at_stop("dewey"), "A stop cannot race a saved trip being restored")
 	scene.free()
 
 	_clean_dir(base)

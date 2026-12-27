@@ -21,6 +21,9 @@ var failed := 0
 # The page's own courier (tools/play/web/courier.js), which goes on while the game is busy. Without it Godot fetches.
 var _courier: JavaScriptObject = JavaScriptBridge.get_interface("atumCourier") if OS.has_feature("web") else null
 static var _count := 0
+# Godot keeps the directory entries even when the backing file has gone.
+# Each overlay needs its own file. An empty path means it must be fetched again.
+static var _packs := {}
 var _wait := {}
 var _busy := {}
 # When anything last came, and whether something has failed since.
@@ -46,6 +49,11 @@ func ask(path: String, then: Callable, away := 0.0) -> void:
 
 ## Whether this folder of the game is there, and in it the file `proof`: of some the page has a part from the start, such as the light copy of a car.
 static func whole(folder: String, proof := "") -> bool:
+	if _packs.has(folder) and _packs[folder].get(proof, null) == "": return false
+	return _present(folder, proof)
+
+
+static func _present(folder: String, proof: String) -> bool:
 	return DirAccess.dir_exists_absolute(folder) and (proof == "" or FileAccess.file_exists(folder.path_join(proof)))
 
 
@@ -58,20 +66,23 @@ func bring(folder: String, then: Callable, away := 0.0, proof := "") -> void:
 		return
 	ask(folder + ".pck", func(bytes: PackedByteArray) -> bool:
 		# Beside the player's trips but not among them: a browser keeps what lies in user:// and would write all of this down.
-		var place := OS.get_temp_dir().path_join("%s-%d.pck" % [folder.get_file(), hash(folder)])
+		var place := OS.get_temp_dir().path_join("%s-%d.pck" % [folder.get_file(), hash([folder, proof])])
 		var file := FileAccess.open(place, FileAccess.WRITE)
 		if file == null: return false
 		var fine := file.store_buffer(bytes) and file.get_error() == OK
 		file.close()
-		if not fine or not ProjectSettings.load_resource_pack(place, false) or not whole(folder, proof): return false
+		if not fine or not ProjectSettings.load_resource_pack(place, false) or not _present(folder, proof): return false
+		_packs.get_or_add(folder, {})[proof] = place
 		then.call()
 		return true, away)
 
 
 ## Remove the temporary parcel file written by bring() once all assets inside it have been loaded into memory.
 static func drop_pack(folder: String) -> void:
-	var place := OS.get_temp_dir().path_join("%s-%d.pck" % [folder.get_file(), hash(folder)])
-	if FileAccess.file_exists(place):
+	for proof in _packs.get(folder, {}):
+		var place: String = _packs[folder][proof]
+		if place == "": continue
+		_packs[folder][proof] = ""
 		# Truncate first so Emscripten MEMFS nulls node.contents immediately before unlink.
 		var f := FileAccess.open(place, FileAccess.WRITE)
 		if f: f.close()

@@ -245,6 +245,23 @@ A scene of `journey.json` may name `looks`, a script that says what its streets 
 
 The page carries every script at the top that the story reads (`story_web.py`, `keep_top`): `older.gd` for older saves.
 
+The Chrome check now expects of `N` what the trip promises: some 720 km from Santa Monica to Fort Point and their road pay, each once.
+
+## Returning to a stop · 28 December 2026
+
+Entering a town from another scene and skipping the approach inside it share one leg. Older `visit:` entries still count. The story saves before the curtain, disconnects a charger only on successful travel and uses the road's entry stretch when revisiting its first stop. The stop list cannot start a second transfer during a restore. Only the current stretch's services are searched for interactions and pins.
+
+Keep can report a damaged primary and return a usable reserve in the same read. Restore that reserve before the first autosave. If a native story save needs an absent stretch, the opening town can be explored but the slot stays protected. Legacy road import takes an explicit prefix. A Malibu save must be visible to the reader, and the two native projects have separate user directories.
+
+The headless story now checks the lamps after dark, sleeping across midnight and the restored latitude. The café and its recordings check `Later.whole` on a return visit because a dropped pack leaves a directory behind. Pin Atum World `65780b4c` before the browser return trip. This review keeps the earlier pin in place for the coordinator. The three packaged highway stretches contain three restroom records and no charger or fuel stop. The other service records require further stretches.
+
+## Arriving and skipping · 28 December 2026
+
+- The curtain of a journey lifts when every place that is mounted says it is whole (`around`) and four pictures in a row took less than 50 ms, after six seconds at the latest (`_settled` in `story.gd`). A place that brings its neighbours or its street some pictures later only has to keep a variable `around`.
+- `N` counts the miles and the pay of the road it leaves out, and the stops on it: `trip.skip_leaves` in `journey.json` names what is left at least on arrival. What was better stays, and the stops cost nothing.
+- `story_browser_check.mjs` reports the longest picture behind the curtain apart from those after it.
+- Pinned to Atum World main after #98, whose architecture test now knows the shaders for painted walls and sash windows.
+
 ## The car pulls in (`feat/one-trip`, Atum World `3dc99dd2`) · 28 December 2026
 
 - Engine (`addons/anka_world/streets/parking.gd`, `driver.gd`, `ride.gd`, `traffic.gd`): plain-data roadside stops and automatic kerb-side turnout derivation (`Parking.turnout()`), checking `ground.body_clear()`, water, cross-slope, grade, `traffic.parked` bays, and driving lanes; declines (`no_shoulder`) rather than stopping in a busy lane. Pull-off and rejoin follow a $C^3$-smooth septic lateral transition on a local-origin cubic B-spline with turn signals, TTC gap checks, live `seen()` exposure so passing traffic clears without contact, and immediate player takeover on manual input.
@@ -253,7 +270,7 @@ The page carries every script at the top that the story reads (`story_web.py`, `
   - Engine `tests/anka_parking.gd` (32 checks): RH straight (`a_lat 0.95 m/s²`, `j_lat 1.34 m/s³`, `pull 5.17 s`, `0` contacts, parked car respected, passing & blocking traffic handled) + LH winding 6%-sloped road (`a_lat 1.14 m/s²`, `j_lat 2.22 m/s³`, `pull 5.30 s`, water avoidance, manual takeover, no-shoulder pass-by).
   - Real Highway 1 `places/bixby/tests/pull_in.gd` (18 checks, `point_sur`): low-battery `G` run refusing stop 1 and charging at stop 2 (`14% → 100%`, `1` stop, `max_a_lat 1.27 m/s²`, `max_j_lat 2.47 m/s³`, `pull 5.03 s`, `join 4.82 s`, `0` contacts).
 
-## The whole 75 km of Highway 1 in the page (`feat/one-trip`, Atum World `200c1120`) · 28 December 2026
+## The whole 75 km of Highway 1 in the page (`feat/one-trip`, Atum World `4c1eb321`) · 28 December 2026
 
 - **Shared `parts/` across versions** (Atum World `tools/play/web/publish.mjs`, `onward/later.gd`, `tests/page.mjs`): hashes each folder and `.pck` parcel under `parts/` into its own immutable `part-<hash>/` folder and publishes a map in `window.atumParts` (preserving string fallback). Updating a script or single place leaves all unchanged stretches, scans, and parcels at the same URL and on-disk folder so browsers and slow lines never re-download them.
 - **Cached multi-stretch export** (`places/bixby/tools/story_web.py`): reads any contiguous prefix of stretches from `data/road.json` via `--stretches` (defaulting to game's `data/stretches`, then `~/wanderlust/places/bixby/game/data/stretches`), caches each stretch by content hash (`--cache`, `--pack-stretch`), omits browser-unused `growth.bin`, `far.*`, `town2*`, and 3,317 out-of-`own` `town/*.glb.bin` sections, and slims+unpacks the remaining 8,608 `town/*.glb.bin` sections for Brotli-9 (`260 MB → 127.7 MB` wire, zero visual change). Total across all 15 stretches (`s3tc`): `689.1 MB` raw → `620.9 MB` wire (`41.4 MB`/stretch avg: `380.4 MB` DXT5 ground+floor, `127.7 MB` GLBs, `94.7 MB` `land.bin`, `18.1 MB` other). Reaching ≤ 20 MB/stretch requires a visual/format decision (e.g., half-res `ground.webp` or BasisU/KTX2).

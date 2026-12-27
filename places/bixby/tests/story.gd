@@ -345,6 +345,15 @@ func run() -> void:
 	# 9. Close end card -> free roam -> player can still move freely.
 	_press(scene, "skip")
 	check(not scene.journey.end_card_open and scene.journey.free_roam, "Closed end card into free roam")
+	scene.journey.hour = 23.0
+	scene._sync_clock_light(true)
+	await process_frame
+	var hotel = scene.shells["sf/golden-gate"].root
+	check(not scene.rig.sun.visible and hotel._on, "Bush Street switches on its lamps at night")
+	var night: int = scene.journey.day
+	_press(scene, "use")
+	await process_frame
+	check(scene.journey.day == night + 1 and absf(scene.clock.hour - 7.0) < 0.01 and scene.rig.sun.visible and not hotel._on, "Hotel sleep wraps midnight and restores morning sunlight")
 	var roam_start: Vector3 = scene.walker.body
 	for i in 60:
 		scene.walker.step(DT, Vector2(0, 1), PI * 0.5, 1.4)
@@ -358,6 +367,7 @@ func run() -> void:
 	scene = _open_story(save_prefix)
 	await process_frame
 	check(scene.journey.earned_preview_count() == 17 and scene.journey.free_roam, "Reloaded story preserves 17 preview flags and free roam")
+	check(scene.clock.latitude == scene.journey.scene_spec().latitude and scene.rig.sun_direction.distance_to(scene.clock.sun()) < 0.001, "Reload uses the hotel's latitude before the next sun step")
 	check(scene.journey.cash_cents == cash_before_reload and scene.journey.road_pay_cents == road_pay_before_reload, "Reloaded story preserves wallet balance and road pay")
 	var dup_after_reload: Dictionary = scene.journey.pay_order("sm/bubueys")
 	check(not dup_after_reload.ok and dup_after_reload.get("already_paid", false), "Reloaded story still blocks duplicate breakfast charge")

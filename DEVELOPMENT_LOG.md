@@ -11,6 +11,14 @@ Merged Atum World `origin/main` (`12992cb7`, #97) and Wanderlust `origin/feat/th
   - `places/bixby/tests/pull_in.gd` (18 checks, real `point_sur` Highway 1): `1` stop (after refusing stop 1 with `G`), `max_a_lat=1.27 m/s²`, `max_j_lat=2.25 m/s³`, `pull=5.04 s`, `join=4.82 s`, `0` contacts, `14% → 100%` charge.
   - Full suite green: `story.gd`, `trip.gd`, `saves.gd`, `pull_in.gd`, `start.gd`, `crossing.gd`, `engine.py`, engine `circles.py`, `shader_pictures.py`, `anka_parking.gd`, `anka_trip.gd`, `anka_browser.gd`. See [docs/story-slice.md](docs/story-slice.md).
 
+## Trip review · 28 December 2026
+
+Arriving: the curtain now stays until a place has brought all that is round it and four pictures in a row came in time (`_settled` in `story.gd`, six seconds at most); before, Bush Street's row and parked cars were built in sight of the player (683 and 400 ms). Skipping a road with `N` includes the stops on it: `skip_leaves` in `journey.json` names what is left at least (battery 60 %), by the engine's new `trip.raise_to`; before, one arrived in San Francisco with an empty battery and every gauge red. The browser check now tells the time behind the curtain from the time after it, and no longer counts the warnings of the road it held back itself as errors. The shader list was recorded anew: 502 programs. Astra's review is in (saves, pay on both ways into San Francisco, charging while driving, a parcel overwritten).
+
+Reproduced a lost reserve save, duplicate Fort Point mileage across a stop-list return, a highway revisit that left the car in place, and stop selection during restore. The story now protects an unavailable native stretch and restores the light after mounting the destination. Capturing the ground height instead of the entire shell also released the guest room's 30 meshes at teardown.
+
+Headless Godot passed 131 story, 43 save and 31 trip checks and walked the hotel in two frames. The offline fixtures deliberately use a missing road and this checkout lacks the optional highway scans. Atum World `65780b4c` owns the charging and parcel corrections. The pin and Chrome integration remain with the coordinator. [Scope and return path](docs/story-slice.md#returning-to-a-stop--28-december-2026).
+
 ## The trip is alive (`feat/one-trip`, Atum World `c6de133c`) · 28 December 2026
 
 Branch `feat/one-trip` from `origin/feat/the-real-hotel` (`d43d02e7`), engine branch `feat/one-trip` (`c6de133c`, merged with `origin/main` `12992cb7`). Logic only; no visual work or Chrome runs.

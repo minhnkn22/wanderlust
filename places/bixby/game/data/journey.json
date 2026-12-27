@@ -26,6 +26,7 @@
   },
   "trip": {
     "cut_speed_mps": 24.0,
+    "skip_leaves": {"battery": 60, "food": 55, "water": 55, "comfort": 60, "energy": 50},
     "currency": {
       "symbol": "$",
       "minor_unit": 100,

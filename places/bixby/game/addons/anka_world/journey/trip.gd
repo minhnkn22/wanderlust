@@ -255,10 +255,8 @@ func _advance_hour(delta_hours: float) -> void:
 		return
 	var hpd := maxf(1.0, float(rules.clock.get("hours_per_day", 24.0)))
 	var total := hour + delta_hours
-	while total >= hpd:
-		total -= hpd
-		day += 1
-	hour = total
+	day += floori(total / hpd)
+	hour = fposmod(total, hpd)
 
 
 func _apply_road_pay(prev_m: float, next_m: float) -> int:
@@ -318,15 +316,20 @@ func step(dt: float, speed_mps: float, walking := false, clock_scale := 1.0, on_
 	var road_pay := 0
 	var charge_done := false
 	var pwr: Dictionary = rules.power
+	var dist := moved_m if (moved_m >= 0.0 and is_finite(moved_m)) else spd * dt
+	# Walking can leave the vehicle plugged in. Driving, including a simulated leg, cannot.
+	if not walking and dist > 0.0 and is_charging():
+		stop_charge()
 	if not charging.is_empty():
-		var left := maxf(0.0, float(charging.left) - dt)
+		var connected := minf(dt, float(charging.left))
+		var left := float(charging.left) - connected
 		var dur := maxf(0.001, float(charging.duration))
 		var from := float(charging.from)
 		var curve := float(pwr.get("charge_curve", 1.43))
 		var f := 1.0 - left / dur
 		power = clampf(from + (100.0 - from) * (1.0 - pow(1.0 - f, curve)), 0.0, 100.0)
 		var charge_sph := maxf(1.0, float(pwr.get("charge_clock_s_per_h", 60.0)))
-		_advance_hour(dt / charge_sph)
+		_advance_hour(connected / charge_sph)
 		charging.left = left
 		if left <= 0.0:
 			power = 100.0
@@ -335,17 +338,15 @@ func step(dt: float, speed_mps: float, walking := false, clock_scale := 1.0, on_
 			var done_txt := str(pwr.get("charge_done_notice", "Charging complete · 100%"))
 			if done_txt != "":
 				notices.append(done_txt)
-	elif not walking:
-		var dist := moved_m if (moved_m >= 0.0 and is_finite(moved_m)) else spd * dt
-		if dist > 0.0:
-			var prev_m := distance_m
-			distance_m += dist
-			road_pay = _apply_road_pay(prev_m, distance_m)
-			var range_m := maxf(1.0, float(pwr.get("range_m", 492459.264)))
-			var pen_from := float(pwr.get("speed_penalty_from", 30.0))
-			var pen_rate := float(pwr.get("speed_penalty_rate", 0.018))
-			var factor := 1.0 + maxf(0.0, spd - pen_from) * pen_rate
-			power = clampf(power - (dist * 100.0 / range_m) * factor, 0.0, 100.0)
+	elif not walking and dist > 0.0:
+		var prev_m := distance_m
+		distance_m += dist
+		road_pay = _apply_road_pay(prev_m, distance_m)
+		var range_m := maxf(1.0, float(pwr.get("range_m", 492459.264)))
+		var pen_from := float(pwr.get("speed_penalty_from", 30.0))
+		var pen_rate := float(pwr.get("speed_penalty_rate", 0.018))
+		var factor := 1.0 + maxf(0.0, spd - pen_from) * pen_rate
+		power = clampf(power - (dist * 100.0 / range_m) * factor, 0.0, 100.0)
 
 	notices.append_array(collect_low_notices())
 	return {"notices": notices, "road_pay": road_pay, "charge_done": charge_done, "dt_scaled": dt_scaled}
@@ -639,6 +640,17 @@ func simulate_leg(leg_m: float, speed_mps := 24.0, opts := {}) -> Dictionary:
 			rescue_power()
 			out.stops.append({"at_m": covered, "actions": ["rescue"]})
 	return out
+
+
+## Lifts needs and power that lie below `levels` ({id: level}) up to them and leaves the others alone. For a road that was skipped:
+## the stops on it were made, too, and nobody is set down with an empty battery.
+func raise_to(levels: Dictionary) -> void:
+	var pid := str(rules.power.get("id", "battery"))
+	for id in levels:
+		var to := clampf(float(levels[id]), 0.0, 100.0)
+		if str(id) == pid: power = maxf(power, to)
+		elif needs.has(id): needs[id] = maxf(float(needs[id]), to)
+	_sync_low_memory()
 
 
 func need_value(id: String) -> float:

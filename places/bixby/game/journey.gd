@@ -16,6 +16,7 @@ var checkpoints := []
 var stages := []
 var opening_cards := []
 var service_stops := []
+var _services_by_stretch := {}
 
 var active_scene := ""
 var traveller_name := "traveller"
@@ -100,22 +101,20 @@ func open_services(services_path: String) -> bool:
 	var parsed = JSON.parse_string(raw)
 	if not parsed is Dictionary or not parsed.get("stops") is Array:
 		return false
-	service_stops = parsed.stops.duplicate(true)
+	set_service_stops(parsed.stops)
 	return true
 
 
 func set_service_stops(stops: Array) -> void:
 	service_stops = stops.duplicate(true)
+	_services_by_stretch.clear()
+	for s in service_stops:
+		if s is Dictionary and str(s.get("stretch", "")) != "":
+			_services_by_stretch.get_or_add(str(s.stretch), []).append(s)
 
 
 func services_in_stretch(stretch_id: String) -> Array:
-	if stretch_id == "":
-		return []
-	var out := []
-	for s in service_stops:
-		if s is Dictionary and str(s.get("stretch", "")) == stretch_id:
-			out.append(s)
-	return out
+	return _services_by_stretch.get(stretch_id, [])
 
 
 func nearest_service(stretch_id: String, pos: Vector3, max_dist := -1.0) -> Dictionary:
@@ -123,9 +122,7 @@ func nearest_service(stretch_id: String, pos: Vector3, max_dist := -1.0) -> Dict
 		return {}
 	var best := {}
 	var best_d := INF
-	for s in service_stops:
-		if not s is Dictionary or str(s.get("stretch", "")) != stretch_id:
-			continue
+	for s in services_in_stretch(stretch_id):
 		var at = s.get("at", [])
 		if not at is Array or at.size() < 2:
 			continue
@@ -469,16 +466,19 @@ func advance_cut() -> Dictionary:
 	var next_scene := str(cp.get("scene", active_scene))
 	# A place that is really there has still to be visited: the cut only leaves out the road to it.
 	var visit := next_scene != prev_scene and not bool(cp.get("cut", false))
-	var leg_key := ("visit:" if visit else "cut:") + cp_id
+	# Entering a scene and skipping the approach are two ways of travelling the same leg.
+	var leg_key := "cut:" + cp_id
 	var leg_m := float(cp.get("leg_metres", 0.0))
 	var sim := {"distance_m": 0.0, "road_pay": 0, "notices": []}
-	if leg_m > 0.0 and not bool(applied_legs.get(leg_key, false)):
+	if leg_m > 0.0 and not applied_legs.get(leg_key, false) and not applied_legs.get("visit:" + cp_id, false):
 		applied_legs[leg_key] = true
 		# Subtract distance already driven since the previous checkpoint so driving + N never double-counts a leg.
 		var remaining_m := maxf(0.0, leg_m - leg_driven_m)
 		if remaining_m > 0.0:
 			var cut_speed := float(data.get("trip", {}).get("cut_speed_mps", 24.0))
 			sim = trip.simulate_leg(remaining_m, cut_speed, {"dt": 1.0, "on_highway": true})
+			# Whoever skips a road also made the stops on it: nobody arrives with an empty battery, and what they had above this stays.
+			trip.raise_to(data.get("trip", {}).get("skip_leaves", {}))
 	leg_driven_m = 0.0
 	if not visit:
 		preview_stamps[cp_id] = true

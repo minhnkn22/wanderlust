@@ -108,6 +108,17 @@ func run() -> void:
 	var replay := j3.advance_cut()
 	check(replay.ok and absf(j3.driven_metres - d_snap) < 1e-3 and j3.cash_cents == cash_snap, "Replaying an already-applied leg after reload never adds distance or road pay twice")
 
+	# Return to an earlier stop with T after arriving in San Francisco, before reaching Fort Point.
+	for cp in j3.checkpoints:
+		j3.preview_stamps[cp.id] = cp.id not in ["fort-point", "bush"]
+	j3.active_scene = "sm"
+	j3.driven_metres = 13000.0
+	j3.advance_cut()
+	var once := j3.snapshot()
+	j3.restore(once)
+	j3.advance_cut()
+	check(j3.preview_stamps["fort-point"] and j3.driven_metres == 15000.0 and j3.cash_cents == cash_snap and j3.hour == once.hour, "Returning to the city and cutting to Fort Point consume a single leg across reload")
+
 	# 7. Service stops data (`data/services.json`): OSM provenance, invented names, charge & restroom interactions.
 	var sv_raw = JSON.parse_string(FileAccess.get_file_as_string("res://data/services.json"))
 	check(sv_raw is Dictionary and str(sv_raw.get("credit", "")).contains("OpenStreetMap") and str(sv_raw.get("licence", "")).contains("Open Database License"), "services.json records OSM source and ODbL 1.0 licence")
