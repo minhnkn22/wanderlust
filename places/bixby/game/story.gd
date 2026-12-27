@@ -149,8 +149,12 @@ func _ready() -> void:
 	var saved_data := keep.read("auto", snapshot())
 	if keep.trouble != "":
 		hud.say(keep.trouble, 7.0)
-	elif not saved_data.is_empty():
+	# Keep can return a usable reserve alongside a warning about the newest file.
+	if not saved_data.is_empty():
 		_restore(saved_data)
+		if not _restoring_road and journey.scene_spec(saved_data.journey.active_scene).has("road") and road == null:
+			keep.refuse("auto", Keep.SHUT)
+			hud.say(keep.trouble, 7.0)
 	elif not keep.has("auto"):
 		var m_prefix := legacy_malibu_saves
 		var r_prefix := legacy_road_saves
@@ -238,7 +242,7 @@ func _fill_town(around: Vector3, limit := INF) -> void:
 
 func _bubueys_parcels_ready() -> bool:
 	for p in BUBUEYS_PARCELS:
-		if not DirAccess.dir_exists_absolute(p):
+		if not Later.whole(p):
 			return false
 	return true
 
@@ -465,6 +469,7 @@ func _commit_road_candidate(scene_id: String, spec: Dictionary, staged: Dictiona
 	_cued.clear()
 	_unmount_road()
 	_road_place = staged.place
+	clock.latitude = float(_road_place.latitude.value)
 	road = staged.road
 	road.moved.connect(_on_road_moved)
 	_road_way = int(spec.get("way", -1))
@@ -515,6 +520,7 @@ func _open_road(spec: Dictionary, start_stretch := "", start_at := Vector3.INF) 
 		return false
 	_unmount_road()
 	_road_place = place_raw
+	clock.latitude = float(_road_place.latitude.value)
 	road = candidate
 	road.moved.connect(_on_road_moved)
 	_road_way = int(spec.get("way", -1))
@@ -978,6 +984,7 @@ func act(id: String) -> void:
 # Commit the cut only once the destination exists. Later and the curtain keep processing while play is paused.
 func _travel(scene_id: String, sid := "", at := Vector3.INF, advance := false, venue_id := "") -> void:
 	if hud.curtain.busy: return
+	_save_now()
 	_travelling = true
 	ahead.ask(scene_id, true)
 	hud.curtain.across(func() -> void:
@@ -1011,6 +1018,7 @@ func _travel(scene_id: String, sid := "", at := Vector3.INF, advance := false, v
 		if not arrived:
 			hud.say(_no_way(spec), 6.0)
 			return
+		journey.trip.stop_charge()
 		if advance:
 			var res := journey.advance_cut()
 			_sync_clock_light(true)
@@ -1018,12 +1026,39 @@ func _travel(scene_id: String, sid := "", at := Vector3.INF, advance := false, v
 			_save_now()
 		else:
 			journey.active_scene = scene_id
-			_save_now())
+			_sync_clock_light(true)
+			_save_now()
+		await _settled())
+
+
+# A place brings its house, then its neighbours and its street, each in a picture of its own, and the first pictures of a new
+# place take long whatever it is. Nobody needs to see that: the curtain stays until all is there and four pictures in a row came in time.
+func _settled(at_most := 6.0) -> void:
+	var until := Time.get_ticks_msec() + int(at_most * 1000.0)
+	var calm := 0
+	var last := Time.get_ticks_usec()
+	while calm < 4 and Time.get_ticks_msec() < until:
+		await get_tree().process_frame
+		if not is_inside_tree(): return
+		var now := Time.get_ticks_usec()
+		calm = calm + 1 if now - last < 50000 and _places_whole() else 0
+		last = now
+
+
+func _places_whole() -> bool:
+	for sh: Shell in shells.values() + extra_shells.values():
+		for one in [sh.root, sh.outside]:
+			if is_instance_valid(one) and one.is_inside_tree() and "around" in one and not one.around: return false
+	return true
+
+
+func can_choose_stop() -> bool:
+	return _can_save() and not hud.curtain.busy and not card_open()
 
 
 ## Jumps to an earned, loadable stop from the T stop list without re-applying N mileage or stamps.
 func start_at_stop(stop_id: String) -> bool:
-	if hud.curtain.busy:
+	if not can_choose_stop():
 		return false
 	var chosen := {}
 	for row in journey.stop_list():
@@ -1037,8 +1072,16 @@ func start_at_stop(stop_id: String) -> bool:
 	var sid := str(chosen.stretch)
 	var vid := str(chosen.venue)
 	var at: Vector3 = chosen.at
+	var spec := journey.scene_spec(sc)
+	if spec.has("road") and sid == "":
+		sid = str(spec.start_stretch)
+		at = _vec3(spec.start_at)
 	if sc == _mounted_scene and road == null:
-		_place_in_town(vid, at)
+		journey.trip.stop_charge()
+		if vid == "" and not at.is_finite():
+			_enter_scene(sc)
+		else:
+			_place_in_town(vid, at)
 		hud.say("Started at %s" % str(chosen.name), 4.0)
 		_save_now()
 		return true
@@ -1469,7 +1512,6 @@ func _restore(from: Dictionary) -> void:
 	kept = from
 	if from.get("journey") is Dictionary:
 		journey.restore(from.journey)
-		_sync_clock_light(true)
 	var saved_stretch := str(from.get("stretch", ""))
 	var saved_at: Vector3 = from.get("at", Vector3.INF) if from.get("at") is Vector3 else Vector3.INF
 	var spec: Dictionary = journey.scene_spec(journey.active_scene)
@@ -1500,6 +1542,7 @@ func _restore(from: Dictionary) -> void:
 
 
 func _apply_saved_pose(from: Dictionary) -> void:
+	_sync_clock_light(true)
 	var saved_doors = from.get("doors", {})
 	if saved_doors is Dictionary:
 		for vid in saved_doors:
@@ -1540,6 +1583,7 @@ func _restore_road_async(from: Dictionary, scene_id: String, saved_stretch: Stri
 	camera.cull_mask = 0xFFFFF
 	_sync_camera(0.0)
 	hud.show_now(0.0)
+	await _settled()
 	hud.curtain.visible = false
 	hud.curtain.color.a = 0.0
 	ahead.curtain(true)

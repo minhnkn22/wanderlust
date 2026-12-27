@@ -18,6 +18,7 @@ plan.json, its files named from where the plan lies:
             An ID that the map has not is one more thing: `use` says what, and `over` how high it begins, such as the lantern on a tower
   roofs     what roofs may be here, as in massing.py
   wings     true: a house that bends is cut where it does, and each wing measured in its own frame. The others are named ID and a letter, which no other house may have
+  between   a file with the `edges` and `hedges` that bounds.py found along the streets: garden walls are drawn with the houses, each piece from its own ground, if the style has "edges". Hedges are for planting/hedges.gd
   unseen    {"eave": 2.7, "rise": 1.3}: the house that is guessed where no survey saw a roof. A height that the map or the town knows goes before it
 
 What comes out is OUT, for addons/anka_world/fronts, with houses.json in it: besides what massing.py says, `base` is how high the floor of a house stands, `deep` how far the ground
@@ -464,9 +465,19 @@ def make(plan, here):
     return {"houses": out}
 
 
+def bordered(said, ground):
+    """Walls between the houses with the ground that each piece stands on. Its top stays level, so where the ground falls it goes down as far."""
+    out = []
+    for one in said.get("edges", []):
+        feet = ground(*np.array([one["from"], one["to"]], float).T)
+        out.append({**one, "base": round(float(feet.min()), 2), "high": round(float(one["high"] + np.ptp(feet) / 2), 2)})
+    return {"edges": out, "hedges": said.get("hedges", [])}
+
+
 def main(file, out):
     here, plan = file.resolve().parent, json.loads(file.read_text())
     said = make(plan, here)
+    if "between" in plan: said.update(bordered(json.loads((here / plan["between"]).read_text()), Ground(here / plan["town"])))
     from .dress import dress
     out.mkdir(parents=True, exist_ok=True)
     text = json.dumps(said, ensure_ascii=False, allow_nan=False, separators=(",", ":"))

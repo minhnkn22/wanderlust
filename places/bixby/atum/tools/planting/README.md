@@ -35,6 +35,12 @@ The leaves are cut apart, set on twigs or fronds, and those on boughs. `addons/a
 | `skirt` | `{"count": 34, "length": 1.9, "tone": [0.45, 0.36, 0.24]}`: the dead fans that hang round the stem below the crown of a palm that nobody trims, so many over so many metres. For `fan` only |
 | `fronds` | `feather` or `fan`, `angle` over the horizon of the youngest and the oldest, `droop` and `hang` by their own weight, `pairs` of leaflets and their size, `rows` that make a leaf full like a brush |
 
+| `lie` | How flat the twigs of a tree lie, 0.8. With 0.15 they look every way, and a crown seen from the street has no plates in it |
+| `shapes` | `[{}, {"reach": 3.9, "clear": 1.6, "boughs": 16}]`: one variant for each, with what differs. A slender one and a broad one serve street trees of any proportion: `thicket.gd` picks. `seeds` as many, or none |
+
+**One picture of leaves for all.** `"together": {"size": 2048}` beside `plants` puts the twigs of every kind into one `leaves.bin`, each in a square of its own, which `cell` in `planting.json` names. Thirteen kinds of street tree then take one
+picture of 2048 pixels instead of thirteen of 1024, a fifth of the memory. `mean` is the colour of each variant from afar, so that a game need not read it out of a packed picture.
+
 **A plant that somebody has modelled from life is better than any made here.** `{"form": "scanned", "model": "fern_02", "height": 0.7, "seeds": [0, 1, 2, 3]}` takes the glTF in that folder beside the leaves, as
 `tools/polyhaven.py get LEAVES fern_02 --size 1k` leaves it, with a picture of its leaves (`_diff`) and one of where they end (`_alpha`). `seeds` are the numbers of the models in the file. Near it is what came. Farther off
 each leaf is a strip of `panes` (3) that keeps its bend: a tenth of the triangles. It serves plants of leaves alone, such as ferns, agaves and broad weeds, and none with wood. It needs scipy, and a glTF of plain

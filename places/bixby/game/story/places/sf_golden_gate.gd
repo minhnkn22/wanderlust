@@ -225,7 +225,7 @@ func _furnished(name: String, up: float) -> Node3D:
 			if TONES.has(finish) and PICTURES.get(finish, [""])[0] == "grain" and m is ShaderMaterial and not wood.is_empty():
 				# Wood is a scanned veneer under its own tone: the tone divided by the scan's mean colour.
 				var tone: Color = TONES[finish].srgb_to_linear()
-				m.set_shader_parameter("picture", load(SCANS.path_join("walnut_veneer/walnut_veneer_diff.jpg")))
+				m.set_shader_parameter("picture", scans.picture("walnut_veneer", "diff"))
 				m.set_shader_parameter("tint", Color(tone.r / wood.mean[0], tone.g / wood.mean[1], tone.b / wood.mean[2]).linear_to_srgb())
 				continue
 			if PICTURES.has(finish) and m is ShaderMaterial:

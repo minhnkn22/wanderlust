@@ -50,10 +50,12 @@ def save(path, meshes):
         for surface, mesh in surfaces.items():
             if not mesh.count: continue
             p, n, uv, c, t = mesh.arrays()
+            # To a millimetre, a degree and a tenth of a pixel: nobody sees more, and numbers with an end pack to half the size on their way to a browser.
+            p, n, uv = np.round(p * 1024) / 1024, np.round(n * 64) / 64, np.round(uv * 16384) / 16384
             if surface not in names: names.append(surface)
             parts.append({"attributes": {"POSITION": put(p.astype("<f4"), 5126, "VEC3", True), "NORMAL": put(n.astype("<f4"), 5126, "VEC3"),
                                          "TEXCOORD_0": put(uv.astype("<f4"), 5126, "VEC2"), "COLOR_0": put(np.round(c * 255).astype("u1"), 5121, "VEC4")},
-                          "indices": put(t.astype("<u4").ravel(), 5125, "SCALAR"), "material": names.index(surface)})
+                          "indices": put(t.astype("<u2").ravel(), 5123, "SCALAR") if mesh.count < 65536 else put(t.astype("<u4").ravel(), 5125, "SCALAR"), "material": names.index(surface)})
         made.append({"name": name, "primitives": parts})
     body += b"\0" * (-len(body) % 4)
     head = json.dumps({"asset": {"version": "2.0"}, "scene": 0, "scenes": [{"nodes": list(range(len(made)))}], "nodes": [{"name": m["name"], "mesh": i} for i, m in enumerate(made)],

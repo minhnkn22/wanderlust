@@ -1,5 +1,11 @@
 # Wanderlust · Project state
 
+## The trip is alive · 28 December 2026
+
+On the owner's links, with Atum World #98: the clock, food, water, restroom, rest, battery and purse of the older game run by its own numbers. Bubuey's serves, the car is charged at stops, `T` lists the stops, older saves are kept. The way to breakfast has trees, hedges and garden walls where the county's laser saw them; Bush Street has brick, plaster and scored pavements, the hotel its carpet and pictures.
+
+Measured on the mini in Chrome (28 story and 16 Highway 1 checks, no errors): 16.7 ms a frame, 61 MB before one can play, tab and graphics 1.9 to 2.0 GB by `footprint`. On Bush Street no picture takes longer than 33 ms once the curtain has lifted; on the way to breakfast one took 117 ms. Headless: 131 story, 31 trip and 43 save checks. Not measured: the MacBook, Safari, Firefox; the sounds by ear.
+
 ## The trip has its real end · 28 December 2026
 
 In main (PR #107, Atum World #97) and on the owner's links: the story ends on Bush Street in San Francisco, through the hotel's door to the desk and up to the room. The café is heard at work. Highway 1 in the browser needs about half the memory: tab and graphics 1.8 GB by `footprint` where it was 3.4, the story part 1.9 where it was 2.5 (Chrome on the mini, ordinary screen). 16.7 ms a frame, 53 MB before one can play. Without a line the game says so after nine seconds and keeps the trip.
@@ -10,10 +16,9 @@ In main (PR #104): one wakes in the guest room on Dewey Street, drives 3.7 km of
 
 | At work | Who | Where |
 | --- | --- | --- |
-| Trees, hedges and garden walls on the way to breakfast (done, being checked), then poles, parked cars, signals and the I-10 bridge | Opus | feat/dewey |
-| Needs, clock, pay, charging stops, stop list and older saves (done); the car pulls off the road into a stop | Neon | feat/one-trip |
-| Bush Street and the hotel with real materials and light (done, being checked) | Fable | t3/bush-street |
-| These three as one version, shaders recorded anew, checked in Chrome | the coordinating thread | feat/the-trip-is-alive |
+| Poles, wires, lamps, signs and parked cars on the way to breakfast, then the I-10 bridge | Opus | feat/dewey |
+| The car pulls off the road into a stop (done, comes with the next version); then all 15 built stretches of Highway 1, 75 km, in the page | Neon | feat/one-trip |
+| Golden Gate Bridge and Fort Point | Fable | feat/golden-gate |
 
 Next in [the plan](docs/end-to-end.md): the Incline and the coast to Malibu (5, 9), the Golden Gate Bridge with Fort Point (11).
 

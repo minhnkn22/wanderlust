@@ -1,5 +1,23 @@
 # Wanderlust development log
 
+## Trip review · 28 December 2026
+
+Arriving: the curtain now stays until a place has brought all that is round it and four pictures in a row came in time (`_settled` in `story.gd`, six seconds at most); before, Bush Street's row and parked cars were built in sight of the player (683 and 400 ms). Skipping a road with `N` includes the stops on it: `skip_leaves` in `journey.json` names what is left at least (battery 60 %), by the engine's new `trip.raise_to`; before, one arrived in San Francisco with an empty battery and every gauge red. The browser check now tells the time behind the curtain from the time after it, and no longer counts the warnings of the road it held back itself as errors. The shader list was recorded anew: 502 programs. Astra's review is in (saves, pay on both ways into San Francisco, charging while driving, a parcel overwritten).
+
+Reproduced a lost reserve save, duplicate Fort Point mileage across a stop-list return, a highway revisit that left the car in place, and stop selection during restore. The story now protects an unavailable native stretch and restores the light after mounting the destination. Capturing the ground height instead of the entire shell also released the guest room's 30 meshes at teardown.
+
+Headless Godot passed 131 story, 43 save and 31 trip checks and walked the hotel in two frames. The offline fixtures deliberately use a missing road and this checkout lacks the optional highway scans. Atum World `65780b4c` owns the charging and parcel corrections. The pin and Chrome integration remain with the coordinator. [Scope and return path](docs/story-slice.md#returning-to-a-stop--28-december-2026).
+
+## The trip is alive (`feat/one-trip`, Atum World `c6de133c`) · 28 December 2026
+
+Branch `feat/one-trip` from `origin/feat/the-real-hotel` (`d43d02e7`), engine branch `feat/one-trip` (`c6de133c`, merged with `origin/main` `12992cb7`). Logic only; no visual work or Chrome runs.
+
+- **Engine (`addons/anka_world/journey/trip.gd`)**: pure `RefCounted` module in Basics (zero dependencies, zero place names/currencies). Implements data-driven needs, highway `route_clock`, wallet & distance road pay, EV/fuel range with high-speed penalty, timed charging curve, consumables with capped caffeine decay, sleep & hotel breakfast, free empty-battery rescue, edge-triggered low-need notices, deterministic `simulate_leg()`, and snapshot/restore. Verified on two independent rule sets (coastal EV in USD + invented winter drive in JPY) plus a 100 km assisted low-battery simulation (`tests/anka_trip.gd`, 54 checks; `tests/circles.py` passes).
+- **Story (`places/bixby/game/`)**: wired `Trip` into `journey.gd`, `story.gd`, `story/hud.gd`, and `data/journey.json` with exact `src/` rates/prices/restores (Bubuey's meal `+72` food, coffee `+18` water / `-13` comfort / capped `+18` caffeine energy, `$6.00` per 10 mi road pay, hotel sleep + morning breakfast at 775 Bush St, edge-triggered low notices, free `+8%` / `+0.5 h` roadside rescue on empty battery with no gate or speed limit, and idempotent `N` skip-ahead via `applied_legs`).
+- **Service stops (`data/services.json`)**: 31 OSM stops (charging, fuel, restrooms) across 9 Highway 1 stretches via `sources/services.py` (ODbL 1.0, invented coastal names), shown on the minimap with plain `E` proximity actions (`Charge here`, `Use restroom`, `Unplug`). `G` automatic off-lane pull-in left out because `streets/driver.gd` only routes/stops on traffic lanes.
+- **Saves v2 & `T` stop list (`older.gd`, `hud.gd`, `story.gd`)**: upgrades story v1 saves, imports Malibu v1/v0 and Road v1 envelopes read-only without changing source bytes, politely refuses `v3+` saves (`Keep.NEWER`) without overwriting, and adds `T` showing all 17 stops with `"Start here"` on earned loadable stops.
+- **Verified headless**: `tests/story.gd` (123 checks), `tests/trip.gd` (30 checks), `tests/saves.gd` (32 checks), `tests/start.gd`, `tests/crossing.gd`, `engine.py`, and engine `circles.py`, `shader_pictures.py`, `anka_trip.gd` (54 checks), `anka_browser.gd`. See [docs/story-slice.md](docs/story-slice.md).
+
 ## Trees, hedges and front gardens on the way to breakfast · 28 December 2026
 
 Branch feat/dewey. The streets between the guest room and Bubuey's have [their trees](places/bixby/sources/streets/sm/README.md): the city's own list says where 928 of them stand and of what kind, the laser survey how high and broad they are, the aerial photograph their colour. 1,531 trees in gardens, shrubs, hedges and garden
@@ -12,16 +30,6 @@ The asphalt of that square also shone four times too strongly in the sun, becaus
 **New in Atum World** (branch `feat/guest-room`): counted trees, also in islands, and crowns that cover what the laser's cover in `growth.py`, kinds in several shapes and one picture for all leaves in `grow.py`, hedges that come as one drives, `rehearse()` for plants, garden walls on a slope. The game needs an engine with them pinned.
 
 Checked: `tests/story.gd` 126 with that engine and both mains, the engine's parts country, streets and things; the way in Chrome at 40 miles an hour, 16.7 ms a frame. The last drive had no frame over 67 ms. Open: earlier drives had one of 95 to 207 in most pages, at a place that changed; poles and wires, lamps, parked cars, signals, the bridge of the I-10.
-
-## The trip is alive (`feat/one-trip`, Atum World `c6de133c`) · 28 December 2026
-
-Branch `feat/one-trip` from `origin/feat/the-real-hotel` (`d43d02e7`), engine branch `feat/one-trip` (`c6de133c`, merged with `origin/main` `12992cb7`). Logic only; no visual work or Chrome runs.
-
-- **Engine (`addons/anka_world/journey/trip.gd`)**: pure `RefCounted` module in Basics (zero dependencies, zero place names/currencies). Implements data-driven needs, highway `route_clock`, wallet & distance road pay, EV/fuel range with high-speed penalty, timed charging curve, consumables with capped caffeine decay, sleep & hotel breakfast, free empty-battery rescue, edge-triggered low-need notices, deterministic `simulate_leg()`, and snapshot/restore. Verified on two independent rule sets (coastal EV in USD + invented winter drive in JPY) plus a 100 km assisted low-battery simulation (`tests/anka_trip.gd`, 54 checks; `tests/circles.py` passes).
-- **Story (`places/bixby/game/`)**: wired `Trip` into `journey.gd`, `story.gd`, `story/hud.gd`, and `data/journey.json` with exact `src/` rates/prices/restores (Bubuey's meal `+72` food, coffee `+18` water / `-13` comfort / capped `+18` caffeine energy, `$6.00` per 10 mi road pay, hotel sleep + morning breakfast at 775 Bush St, edge-triggered low notices, free `+8%` / `+0.5 h` roadside rescue on empty battery with no gate or speed limit, and idempotent `N` skip-ahead via `applied_legs`).
-- **Service stops (`data/services.json`)**: 31 OSM stops (charging, fuel, restrooms) across 9 Highway 1 stretches via `sources/services.py` (ODbL 1.0, invented coastal names), shown on the minimap with plain `E` proximity actions (`Charge here`, `Use restroom`, `Unplug`). `G` automatic off-lane pull-in left out because `streets/driver.gd` only routes/stops on traffic lanes.
-- **Saves v2 & `T` stop list (`older.gd`, `hud.gd`, `story.gd`)**: upgrades story v1 saves, imports Malibu v1/v0 and Road v1 envelopes read-only without changing source bytes, politely refuses `v3+` saves (`Keep.NEWER`) without overwriting, and adds `T` showing all 17 stops with `"Start here"` on earned loadable stops.
-- **Verified headless**: `tests/story.gd` (123 checks), `tests/trip.gd` (30 checks), `tests/saves.gd` (32 checks), `tests/start.gd`, `tests/crossing.gd`, `engine.py`, and engine `circles.py`, `shader_pictures.py`, `anka_trip.gd` (54 checks), `anka_browser.gd`. See [docs/story-slice.md](docs/story-slice.md).
 
 ## Hotel and highway recovery · 28 December 2026
 
