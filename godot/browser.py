@@ -126,7 +126,8 @@ def shaders(build, game, overlay=(), beside=None):
         sys.exit("project.godot is not as expected")
     # A browser would play each sound by itself, past the game's filters and its mixing desk. The game mixes, as everywhere else.
     text += "\n[audio]\ngeneral/default_playback_type.web=0\ndriver/output_latency.web=130\n"
-    settings.write_text(text.replace("[rendering]\n", '[rendering]\nrenderer/rendering_method.web="gl_compatibility"\n', 1))
+    # Godot's default 64-slot reflection atlas allocates 128 cubemaps (256 MB) in GLES3 even when only one ReflectionProbe exists.
+    settings.write_text(text.replace("[rendering]\n", '[rendering]\nrenderer/rendering_method.web="gl_compatibility"\nreflections/reflection_atlas/reflection_count=2\n', 1))
     print(run(os.environ["GODOT"], "--headless", "--path", game, "--script", "res://addons/anka_world/display/simple_files.gd").strip().splitlines()[-1])
 
 

@@ -129,6 +129,14 @@ Where the 4,624 MB went at +30 s:
 - **Wire size note:** pre-packed S3TC + `zstd -9` raises initial download from 89 MB to 114 MB (+25 MB), offset on local/fast links by skipping 220 WebP decodes and CPU mipmap builds; `pictures.py` passes all 8 views (0 colour fields differing).
 - **Why total GPU at +30 s fell only to 2,637 MB here:** faster frames let `ahead.js` finish compiling 546 more unused background shader programs by +30 s (`prog` 1,774 → 2,320), temporarily pushing GPU `tag 14` from 900 MB to 1,267 MB (addressed in Step 3).
 
+### Step 2: Shrink reflection probe atlas from 64 slots to 2
+
+Godot's default `reflections/reflection_atlas/reflection_count=64` allocated 128× `256×256×6` `RGB10_A2` cubemaps (256 MB) in WebGL2 for a single `ReflectionProbe` (`surroundings` on the player's car). Setting `reflections/reflection_atlas/reflection_count=2` in `browser.py` keeps the car's probe plus one spare slot:
+
+- **GL cubemaps:** 260 MB (130 cubemaps) → **12 MB** (6 cubemaps, −248 MB). Total tracked GL memory is now **665 MB** (down from 1,546 MB baseline, −57%).
+- **Load & frames:** game ready 12.7 s → **11.4 s**, curtain open 14.8 s → **13.7 s**, boot freeze 8.0 s → **7.3 s**, driving p95 83 ms → **67 ms**, max frame 383 ms → **267 ms** (14 frames > 100 ms vs 52 at baseline).
+- **Side effect exposed:** running smoothly gave `ahead.js` time to finish compiling all 2,054 background programs (`prog` 2,649 vs 1,774 at baseline), inflating GPU `tag 14` to 1,502 MB and Renderer `tag 14` to 999 MB; faster startup also let 30 concurrent `later.gd` fetches (`together = 30`) pile up and bump WASM one 20% step from 495 MB to 594 MB. Both are fixed next.
+
 ## Still open
 
 - [What a review of the whole game found](review-browser.md), in order.
