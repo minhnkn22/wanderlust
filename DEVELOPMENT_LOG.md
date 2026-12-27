@@ -1,4 +1,8 @@
 # Wanderlust development log
+## Hotel and highway recovery · 28 December 2026
+
+Reproduced an offline reload overwriting the highway save, a retry taking the next cut, input changing the trip during restore and check-in through the guest room floor. Fixed these in the story and added five assertions. The headless story passed 126 checks. The hotel walk passed twice and the street now stops building if the hotel goes away. [Recovery details](docs/story-slice.md). The matching Atum World change lets a rejected stretch be downloaded again. Refresh the pin before the browser run.
+
 ## The trip ends at the real hotel · 28 December 2026
 
 Branch feat/the-real-hotel, engine candidate wip/bush-on-main. Fable's Bush Street and Golden Gate Hotel are the last stop now, in a scene of its own that a page fetches on the way there ([notes](docs/story-slice.md)). Checked: 111 checks of the story headless. Its fronts are still flat paint: Fable is on materials, street and rooms.

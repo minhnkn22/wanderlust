@@ -1,5 +1,9 @@
 # Wanderlust · Project state
 
+## Hotel review · 28 December 2026
+
+The candidate protects road and hotel saves during failed browser reloads. The headless story passed 126 checks and the hotel walk passed in both placements. The engine retry fix needs a new pin before the combined browser check.
+
 ## The story's first morning can be played · 27 December 2026
 
 In main (PR #104): one wakes in the guest room on Dewey Street, drives 3.7 km of real streets and has breakfast at Bubuey's, in a browser. [How it is run and checked](places/bixby/README.md#the-story). After breakfast the legs are still labelled cuts (`N`) as far as Fort Point and the hotel's desk, which stand on a model street.

@@ -221,6 +221,10 @@ Fort Point stays on the model street (scene `sf`). `N` from there leads to the s
 
 A scene may name `parcels`, folders that a page leaves out of its first download and fetches when somebody goes there, and a `latitude` of its own for the sun. `story_web.py` packs them, without Godot's `.import` files. If they do not come within a minute the story stays where it is and `N` tries again. A page that is loaded again there fetches them behind the first curtain and goes on where one stood, as on Highway 1.
 
+If that initial fetch fails, the opening town stays paused with the retry notice. Autosave and close leave the original trip alone. `N` retries the saved position, including after check-in when there is no next stop. During the fetch the story ignores further actions. Ordinary travel still leaves the departure scene playable on failure.
+
+The café opens as soon as its visual parcels arrive. Its optional recordings start through `Heard` when available. Leaving cancels outstanding café requests. The hotel builds its surroundings with one-shot frame callbacks that disconnect when the hotel is freed. Check-in uses distance in three dimensions so it cannot be triggered from the guest room.
+
 ## The café is heard at work · 28 December 2026
 
 Bubuey's has its voices, table silver, plates, steam wand and grinder from the engine's set `assets/sounds/cafe`, seven sounds from nine CC0 recordings. A row under `heard` in a venue's file may name such a set (`"bank": "cafe"`); a page fetches it with the café's other parcels, and `heard.gd` begins with it when it is there. Levels are what such things usually measure in dB(A) at 1 m; the mix has not been judged by ear. A slow ceiling fan is left out: no free recording of one was found, and it can hardly be heard.

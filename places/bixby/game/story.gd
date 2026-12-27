@@ -33,8 +33,8 @@ const BUBUEYS_PARCELS := [
 	"res://assets/story/sm_bubueys/guests",
 	"res://assets/story/sm_bubueys/scans",
 	"res://data/story/sm_bubueys/room_light",
-	"res://assets/sounds/cafe",
 ]
+const CAFE_SOUNDS := "res://assets/sounds/cafe"
 const ROAD_SCANS_PARCEL := "res://assets/road_scans"
 const ROAD_SCANS_MANIFEST := "res://data/road_scans.json"
 const ROAD_SOON := 1200.0
@@ -74,6 +74,7 @@ var _filmed := -1
 # Warmup frames behind the initial curtain in a browser: wheel, room, out the door, then reveal.
 var _warm := -1
 var _restoring_road := false
+var _retry_restore := Callable()
 var _bringing_bubueys := false
 var _bringing_scans := false
 var _scans_ready := false
@@ -218,16 +219,19 @@ func _bubueys_parcels_ready() -> bool:
 
 
 func _bring_bubueys() -> void:
-	if _bringing_bubueys or _bubueys_parcels_ready():
+	if _bringing_bubueys:
 		return
 	_bringing_bubueys = true
-	for p in BUBUEYS_PARCELS:
+	# Heard picks up the sound bank separately. A late recording must not hide the café.
+	for p in BUBUEYS_PARCELS + [CAFE_SOUNDS]:
 		later.bring(p, func() -> void: pass, 50.0)
 
 
 func _drop_bubueys_packs() -> void:
-	for p in BUBUEYS_PARCELS:
+	for p in BUBUEYS_PARCELS + [CAFE_SOUNDS]:
+		later.cancel(p + ".pck")
 		Later.drop_pack(p)
+	_bringing_bubueys = false
 
 
 func _plain_wet(colour: Color, how := {}) -> Material:
@@ -361,7 +365,9 @@ func _prepare_parcels(spec: Dictionary) -> bool:
 	for at: String in missing.call(): later.bring(at, func() -> void: pass, 0.0)
 	var limit := Time.get_ticks_msec() + 60000
 	while missing.call() and Time.get_ticks_msec() < limit: await get_tree().process_frame
-	return missing.call().is_empty()
+	var pending: Array = missing.call()
+	for at: String in pending: later.cancel(at + ".pck")
+	return pending.is_empty()
 
 
 func _wait_stretch(sid: String) -> bool:
@@ -629,10 +635,10 @@ func _mount_scene(scene_id: String, start_stretch := "", start_at := Vector3.INF
 ## Draws what is near and lets go of what is far. What comes is told the hour, and how the sky is.
 func _show_places(eye: Vector3, gently := false) -> void:
 	for sh: Shell in shells.values() + extra_shells.values():
-		if sh.venue_id == "sm/bubueys" and not _bubueys_parcels_ready():
+		if sh.venue_id == "sm/bubueys":
 			var away := Vector2(eye.x - sh.frame.origin.x, eye.z - sh.frame.origin.z).length()
 			if away < 2000.0: _bring_bubueys()
-			continue
+			if not _bubueys_parcels_ready(): continue
 		if sh.near(eye, gently):
 			_light_place(sh)
 			if gently: return
@@ -764,7 +770,7 @@ func _nearest_interaction() -> Dictionary:
 		elif kind == "hotel":
 			var ap: Vector3 = sh.anchors.get("desk", Vector3.INF)
 			if ap.is_finite():
-				var d := Vector2(walker.body.x - ap.x, walker.body.z - ap.z).length()
+				var d := walker.body.distance_to(ap)
 				if d < best_d:
 					best_d = d
 					best = {"kind": "checkin", "venue": vid, "label": str(v.get("action_label", "Check in"))}
@@ -774,7 +780,11 @@ func _nearest_interaction() -> Dictionary:
 func hud_dict() -> Dictionary:
 	var info := journey.hud_state()
 	var extra := []
-	if journey.card_open():
+	if _retry_restore.is_valid():
+		# The retry notice must also be visible when the saved trip has its end card open.
+		info.card = {}
+		info.pin = {}
+	elif journey.card_open():
 		extra.append(["Enter", "Continue"])
 	else:
 		var inter := _nearest_interaction()
@@ -792,7 +802,16 @@ func hud_dict() -> Dictionary:
 
 
 func act(id: String) -> void:
-	if hud.curtain.busy:
+	if hud.curtain.busy or _restoring_road:
+		return
+	if _retry_restore.is_valid():
+		if id == "advance":
+			_restoring_road = true
+			hud.curtain.visible = true
+			hud.curtain.color.a = 1.0
+			ahead.curtain(false)
+			_retry_restore.call_deferred()
+			_retry_restore = Callable()
 		return
 	if journey.card_open():
 		_shot = 0.0
@@ -1011,7 +1030,7 @@ func _waiting_for_ground(at: Vector3) -> bool:
 
 
 func _process(dt: float) -> void:
-	if _restoring_road:
+	if _restoring_road or _retry_restore.is_valid():
 		hud.show_now(0.0)
 		if OS.has_feature("web"): _publish_web_state()
 		return
@@ -1282,7 +1301,7 @@ func _publish_web_state() -> void:
 
 
 func _can_save() -> bool:
-	return keep != null and not _travelling and not _restoring_road
+	return keep != null and not _travelling and not _restoring_road and not _retry_restore.is_valid()
 
 
 func _save_now() -> void:
@@ -1379,9 +1398,13 @@ func _restore_road_async(from: Dictionary, scene_id: String, saved_stretch: Stri
 		else:
 			_mount_scene(scene_id)
 			hud.show_streets()
+		journey.active_scene = scene_id
 		_apply_saved_pose(from)
+		hud.say("")
 	else:
+		# The opening town is only a backdrop. Retry this save, even if the trip has no next cut.
 		journey.active_scene = _mounted_scene
+		_retry_restore = _restore_road_async.bind(from, scene_id, saved_stretch, saved_at)
 		hud.say(_no_way(spec), 6.0)
 	camera.cull_mask = 0xFFFFF
 	_sync_camera(0.0)

@@ -323,6 +323,8 @@ func run() -> void:
 
 	# 8. Walk to the desk, check in, verify 17 preview flags & end card.
 	var desk_pos: Vector3 = scene.venue_anchor("sf/golden-gate", "desk")
+	scene.walker.place(scene.venue_anchor("sf/golden-gate", "room"))
+	check(scene.walker.body.y > desk_pos.y + 2.8 and scene._nearest_interaction().is_empty(), "The lobby desk cannot be used through the guest room floor")
 	scene.walker.place(Vector3(desk_pos.x, scene.town.footing.floor_height_at(desk_pos), desk_pos.z))
 	_press(scene, "use")
 	check(scene.journey.preview_stamps.get("bush", false), "Check-in earned bush preview flag")
@@ -391,6 +393,28 @@ func run() -> void:
 	while scene._restoring_road: await process_frame
 	check(scene.journey.active_scene == "big_sur" and scene.road != null and scene.road.here != null and scene.road.here.id == "point_sur", "Reload on Highway 1 restored big_sur and point_sur")
 	check(scene.walker.body.distance_to(road_pos) < 2.0, "Reload on Highway 1 preserved position")
+	var trip: Dictionary = scene.snapshot()
+	scene.free()
+
+	# Run the page's deferred restore on a fresh opening scene, with the road initially unavailable.
+	scene = _open_story(save_dir.path_join("offline"))
+	scene.keep.write("auto", trip)
+	scene.kept = trip
+	scene.journey.restore(trip.journey)
+	scene._restoring_road = true
+	_press(scene, "photo")
+	check(scene.journey.photos == trip.journey.photos, "Input behind the restore curtain cannot change the trip")
+	scene.journey.data.scenes.big_sur.stretches = "res://data/does_not_exist"
+	await scene._restore_road_async(trip, "big_sur", trip.stretch, trip.at)
+	scene._save_now()
+	check(not scene._can_save() and scene.keep.read("auto", {}).get("stretch") == trip.stretch, "An offline reload cannot overwrite the saved stretch with the opening town")
+	scene.journey.data.scenes.big_sur.stretches = saved_stretches
+	_press(scene, "advance")
+	_press(scene, "advance")
+	await _curtain(scene)
+	while scene._restoring_road: await process_frame
+	check(scene._can_save() and scene.road != null and scene.road.here.id == trip.stretch and scene.walker.body.distance_to(trip.at) < 2.0, "Retry reopens the saved stretch and position")
+	check(scene.journey.preview_stamps == trip.journey.preview_stamps and scene.journey.cash_cents == trip.journey.cash_cents, "Retry does not advance a cut or change the wallet")
 	scene.free()
 
 	# Clean up test save folder.
