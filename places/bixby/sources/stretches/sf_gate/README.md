@@ -137,6 +137,7 @@ The page itself is 111 MB, since it brings the engine and five scans of the grou
 
 ### Still wrong or missing
 
+- Beside the photographs (`views/place_beside.jpg`): the steel is still more orange and lighter than the deep red of both; the foreground lacks what makes them, the heap of boulders and the chain close to the eye (the stones that stand in the water read as small pyramids, and the white band on the water is the aerial photograph's surf, not surf); the cypresses left of the fort and the small house are missing; the eye stands higher and sees wider than either camera.
 - No fog. A layer with a top belongs in the engine's air (`lighting/air.gdshaderinc`), which every shader shares: left for a step of its own.
 - No plants on the bluff (`growth.py` was not run), no cypresses beside the fort, no people, no parked cars, no Warming Hut, no wharf: the wharf is a spit of land, as the laser's ground has it.
 - The aerial photograph colours the ground: the toll plaza and the bridge's own shadow lie painted on it, and under the arch the ground is the colour of the bridge seen from above.
