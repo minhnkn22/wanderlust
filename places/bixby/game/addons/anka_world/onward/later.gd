@@ -23,6 +23,9 @@ var _courier: JavaScriptObject = JavaScriptBridge.get_interface("atumCourier") i
 static var _count := 0
 var _wait := {}
 var _busy := {}
+# When anything last came, and whether something has failed since.
+var _heard := 0
+var _refused := false
 
 
 static func here(path: String) -> bool:
@@ -100,6 +103,12 @@ func trouble() -> bool:
 	return (_wait.values() + _busy.values()).any(func(row): return row.tries >= 3)
 
 
+## Seconds in which nothing at all has come although something failed: there is no line. 0 while anything comes, however slowly. Whoever waits behind a curtain counts from when they
+## began to wait, and need not keep somebody in the dark for a whole minute.
+func silent() -> float:
+	return (Time.get_ticks_msec() - _heard) / 1000.0 if _refused and waiting() else 0.0
+
+
 func _process(_dt: float) -> void:
 	var now := Time.get_ticks_msec()
 	for path in _busy.keys():
@@ -112,6 +121,7 @@ func _process(_dt: float) -> void:
 				_answer(path, row, HTTPRequest.RESULT_SUCCESS if code else HTTPRequest.RESULT_CANT_CONNECT, code, bytes)
 				continue
 		var come := int(_courier.come(row.id)) if row.id else int(row.line.get_downloaded_bytes())
+		if come > maxi(0, row.come): _hear()
 		if come != row.come:
 			row.come = come
 			row.since = now
@@ -161,6 +171,7 @@ func _fetch(path: String) -> void:
 
 func _answer(path: String, row: Dictionary, result: int, code: int, bytes: PackedByteArray) -> void:
 	if result == HTTPRequest.RESULT_SUCCESS and code == 200:
+		_hear()
 		# Who takes it may have gone meanwhile.
 		if not row.then.is_valid(): return
 		var taken: Variant = row.then.call(bytes)
@@ -181,7 +192,13 @@ func _over(path: String, row: Dictionary) -> void:
 	_busy.erase(path)
 
 
+func _hear() -> void:
+	_heard = Time.get_ticks_msec()
+	_refused = false
+
+
 func _again(path: String, row: Dictionary, why: String) -> void:
+	_refused = true
 	failed += 1
 	row.tries += 1
 	if row.tries == 1 or row.tries % 10 == 0: push_warning("%s has not come (%s), for the %d. time" % [path, why, row.tries])

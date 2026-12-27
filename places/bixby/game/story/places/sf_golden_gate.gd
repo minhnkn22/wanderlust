@@ -305,7 +305,7 @@ func _street() -> void:
 		var p := Vector3(row.at[0], row.at[1], row.at[2])
 		# The car's nose looks along the street and rises with it.
 		var nose := Vector3(row.heading[0], row.slope, row.heading[1]).normalized()
-		parked.put(folder, Transform3D(Basis.looking_at(nose * NOSE, Vector3.UP), p), Color(row.paint), 0, parked.FINE if p.distance_to(here) < 32.0 else parked.PLAIN)
+		parked.put(folder, Transform3D(Basis.looking_at(nose * NOSE, Vector3.UP), p), Color(row.paint), 0, parked.FINE)
 	parked.finish()
 
 

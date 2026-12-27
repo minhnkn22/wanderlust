@@ -476,7 +476,7 @@ static func money_text(cents: int) -> String:
 
 func hud_state() -> Dictionary:
 	var pin := active_pin()
-	var area := str(data.get("areas", {}).get(active_scene, active_scene))
+	var area := str(scene_spec().get("area", data.get("areas", {}).get(active_scene, active_scene)))
 	var stage := current_stage()
 	var scene_label := str(scene_spec().get("label", area))
 	return {

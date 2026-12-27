@@ -38,6 +38,7 @@ const CAFE_SOUNDS := "res://assets/sounds/cafe"
 const ROAD_SCANS_PARCEL := "res://assets/road_scans"
 const ROAD_SCANS_MANIFEST := "res://data/road_scans.json"
 const ROAD_SOON := 1200.0
+const NO_LINE := 8.0
 
 var saves := "user://story-preview-v1"
 var journey_path := "res://data/journey.json"
@@ -333,8 +334,8 @@ func _ensure_road_scans(timeout_ms: int) -> bool:
 				_scans_loaded[key] = true
 				return true, 0.0)
 		later.hurry()
-		var limit := Time.get_ticks_msec() + timeout_ms
-		while _scans_loaded.size() < entries.size() and Time.get_ticks_msec() < limit:
+		var began := Time.get_ticks_msec()
+		while _scans_loaded.size() < entries.size() and _worth_waiting(began, timeout_ms):
 			await get_tree().process_frame
 		if _scans_loaded.size() < entries.size():
 			for rpath in pending_paths: later.cancel(rpath)
@@ -346,8 +347,8 @@ func _ensure_road_scans(timeout_ms: int) -> bool:
 		if not _bringing_scans:
 			_bringing_scans = true
 			later.bring(ROAD_SCANS_PARCEL, func() -> void: _scans_ready = true, 0.0)
-		var limit := Time.get_ticks_msec() + timeout_ms
-		while not _scans_ready and not DirAccess.dir_exists_absolute(ROAD_SCANS_PARCEL) and Time.get_ticks_msec() < limit:
+		var began := Time.get_ticks_msec()
+		while not _scans_ready and not DirAccess.dir_exists_absolute(ROAD_SCANS_PARCEL) and _worth_waiting(began, timeout_ms):
 			await get_tree().process_frame
 		if not _scans_ready and not DirAccess.dir_exists_absolute(ROAD_SCANS_PARCEL):
 			later.cancel(ROAD_SCANS_PARCEL + ".pck")
@@ -358,13 +359,19 @@ func _ensure_road_scans(timeout_ms: int) -> bool:
 	return true
 
 
+## Somebody waits behind the curtain. Not for a whole minute if there is no line: then nothing has come for NO_LINE seconds.
+func _worth_waiting(began: int, timeout_ms: int) -> bool:
+	var waited := Time.get_ticks_msec() - began
+	return waited < timeout_ms and not (waited > NO_LINE * 1000.0 and later.silent() > NO_LINE)
+
+
 ## A city that a page fetches only when one goes there: `parcels`, folders of the game that came as one file each.
 func _prepare_parcels(spec: Dictionary) -> bool:
 	if not OS.has_feature("web"): return true
 	var missing := func() -> Array: return spec.get("parcels", []).filter(func(at): return not DirAccess.dir_exists_absolute(at))
 	for at: String in missing.call(): later.bring(at, func() -> void: pass, 0.0)
-	var limit := Time.get_ticks_msec() + 60000
-	while missing.call() and Time.get_ticks_msec() < limit: await get_tree().process_frame
+	var began := Time.get_ticks_msec()
+	while missing.call() and _worth_waiting(began, road_load_timeout_ms): await get_tree().process_frame
 	var pending: Array = missing.call()
 	for at: String in pending: later.cancel(at + ".pck")
 	return pending.is_empty()
@@ -374,8 +381,8 @@ func _wait_stretch(sid: String) -> bool:
 	if road == null: return false
 	if not road.ready_stretch(sid):
 		road.bring(sid, 0.0)
-		var limit := Time.get_ticks_msec() + road_load_timeout_ms
-		while not road.ready_stretch(sid) and not road.failed_stretch(sid) and Time.get_ticks_msec() < limit:
+		var began := Time.get_ticks_msec()
+		while not road.ready_stretch(sid) and not road.failed_stretch(sid) and _worth_waiting(began, road_load_timeout_ms):
 			await get_tree().process_frame
 	return road.ready_stretch(sid)
 
@@ -403,8 +410,8 @@ func _stage_road_candidate(spec: Dictionary, start_stretch := "", start_at := Ve
 	var sid := start_stretch if not start_stretch.is_empty() else str(spec.get("start_stretch", candidate.list[0].id))
 	if not candidate.ready_stretch(sid):
 		candidate.bring(sid, 0.0)
-		var limit := Time.get_ticks_msec() + road_load_timeout_ms
-		while not candidate.ready_stretch(sid) and not candidate.failed_stretch(sid) and Time.get_ticks_msec() < limit:
+		var began := Time.get_ticks_msec()
+		while not candidate.ready_stretch(sid) and not candidate.failed_stretch(sid) and _worth_waiting(began, road_load_timeout_ms):
 			await get_tree().process_frame
 	if not candidate.ready_stretch(sid):
 		candidate.queue_free()
