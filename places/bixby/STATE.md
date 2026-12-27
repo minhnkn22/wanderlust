@@ -37,6 +37,16 @@
 - **Play it in a browser:** https://nms-mac-mini.tail349cbf.ts.net:8449/ on the tailnet, from a copy in `~/Wanderlust-native/play-bixby` on the Mac mini. `update.sh` there takes this folder's newest state.
 - **Engine:** Atum World `main` since its pull request 76. `atum.lock.json` names the commit.
 
+## The story's first place
+
+- **The room on Dewey Street and the bend before it** stand in their own light, 27 December 2026: `game/story/places/sm_dewey.tscn` in place of the block shell, and `sm_dewey_block.gd` in place of the model street.
+  [What is measured, inferred and invented](sources/venues/sm_dewey/README.md). `tests/story.gd` walks through the room, `tests/dewey_views.gd` takes fixed views of all of it, also from the driver's seat.
+- **To do where the story is put together:** `shell` in `game/data/venues/sm_dewey.json`; the block added at the same place with `north`, `set_hour`, `lit_by`, `attach_to`, `carry` and `stand` as its first lines say; `data/story/sm_dewey/*,data/story/sm_dewey/plants/*` and the far copies of the two parked cars in the include filter of
+  `tools/story_web.py`; and in the browser's copy the engine's main with `display/simple_files.gd`, or sky, car and leaves are too dark and blue there.
+- **What Dewey Street costs**, on an M2 Mac mini at 1280 by 720, 27 December 2026. In the browser's renderer, run on the desktop: 100 to 298 draws, 0.46 to 1.51 million triangles, 163 MB of pictures and 35 MB of meshes with the Model Y and its cabin, 3.3 to 6.6 ms a frame, 8.1 at the wheel.
+  In Forward+: the same draws, 219 to 242 MB of pictures, 28 to 48 MB of meshes, 8.3 to 9.5 ms at a screen of 120 pictures a second. Download with Brotli, without the engine and the Model Y: room 11.8, street 7.3, plants 3.2, parked cars 0.7, together 23.0 MB.
+  **Not yet measured:** a real export in a browser, and the MacBook Air.
+
 ## Next
 
 1. The road goes on: past Plaskett and some 85 more to Malibu, where the older native build of Wanderlust waits. Each takes a few minutes of machine time and a look.

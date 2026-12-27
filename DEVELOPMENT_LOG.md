@@ -39,6 +39,15 @@ The first page with them drew at 50 ms a frame where the one before it drew at 3
 Engine: Atum World #90 and #91, merged, `9c0c8444`.
 
 Measured on the owner's MacBook in Chrome with the batch before, the sound and the quick start: driving at 33 ms a frame, the curtain opens after 32 s, 19 s of those without movement while the game sets itself up, 365 MB unpacked.
+## Where the trip begins: Dewey Street · 27 December 2026
+
+Branch feat/dewey, in Atum World feat/guest-room. The first place of the story: the guest room where one wakes at 8:06, its porch, and 130 m of the street.
+
+- **The room is measured from pictures, not invented.** The owner asked for the pictures its host has published as the reference. Their cameras were solved and everything measured by known objects. None of them is in Git or in the game. [Which part from which picture](places/bixby/sources/venues/sm_dewey/README.md).
+- **The street is surveyed:** heights, roofs, poles and crowns from a laser, kerbs and paint traced over an aerial photograph, checked by laying them over it.
+- **All light is baked,** indoors for sky and lamps, outdoors for three hours of the day, since a browser has no room for shadow maps. The moving car throws a reckoned shadow.
+- **Shared:** guest-room furniture and fallen cloth, cycle lanes, posts, poles, plain houses and what hangs on them, all in Atum World with tests in a second, invented place.
+- **A fault found on the way:** the pinned engine's leaves do not work in the browser's renderer. Its main has the cure.
 
 ## No clicks, and a car that answers · 27 December 2026
 
