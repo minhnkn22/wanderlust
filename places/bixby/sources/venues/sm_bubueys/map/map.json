@@ -1,0 +1,15 @@
+{
+  "source": "https://overpass-api.de/api/interpreter",
+  "query": "[out:xml][timeout:90];(way[highway](34.0295,-118.466,34.0335,-118.4595);node[highway](34.0295,-118.466,34.0335,-118.4595);way[building](34.0295,-118.466,34.0335,-118.4595);relation[building](34.0295,-118.466,34.0335,-118.4595);way[natural](34.0295,-118.466,34.0335,-118.4595);relation[natural](34.0295,-118.466,34.0335,-118.4595);way[leisure](34.0295,-118.466,34.0335,-118.4595);relation[leisure](34.0295,-118.466,34.0335,-118.4595);way[landuse](34.0295,-118.466,34.0335,-118.4595);relation[landuse](34.0295,-118.466,34.0335,-118.4595);node[natural=tree](34.0295,-118.466,34.0335,-118.4595);way[barrier](34.0295,-118.466,34.0335,-118.4595);relation[restriction](34.0295,-118.466,34.0335,-118.4595););(._;>;);out;",
+  "box": [
+    34.030448,
+    -118.464002,
+    34.032432,
+    -118.461618
+  ],
+  "taken": "2026-12-27",
+  "sha256": "1f195b69ad538ea221439697efc0db417fa0bb73f13349ef6464a09ad4397dcd",
+  "credit": "\u00a9 OpenStreetMap contributors",
+  "licence": "Open Database License 1.0, https://www.openstreetmap.org/copyright",
+  "cropped_from": "ec84de86608806bee077fb5967b15afe6fff99748aa0f26a509fbfc9ebe12460"
+}

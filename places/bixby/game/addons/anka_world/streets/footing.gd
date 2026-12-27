@@ -18,6 +18,9 @@ var gaps: Array = []
 ## Rooms behind walls that broke, on any bearing, by ruins.gd: {at: Transform3D, on the floor in the middle of its open side, X along the wall, Z out of it, half: metres to either side, deep, rise: Vector2, how much higher
 ## the ground outside lies at its left and right end}. Whoever gets through an opening stands on their floor, and rooms that touch are one.
 var rooms: Array = []
+## Places that bring their own ground where the town has a hole: {at: Rect2 in the town's metres, height: Callable that takes x and z and gives metres above the town's zero}. Their
+## walls go into `blocks`. All of it is as open as a yard, for feet and wheels.
+var places: Array = []
 var _rooms_in := {} # block -> those that reach into it
 ## Which stretches of a wall are open at the foot, by its number: pairs of metres from its first end. See ruins.gd.
 var breaches := {}
@@ -164,8 +167,15 @@ func wall(i: int) -> Array:
 
 ## What lies there: one of the words above.
 func kind(x: float, z: float) -> int:
+	if places and _place(x, z): return FLUSH
 	if rooms and _room(x, z): return FLUSH
 	return _drawn(x, z)
+
+
+func _place(x: float, z: float) -> Dictionary:
+	for one in places:
+		if one.at.has_point(Vector2(x, z)): return one
+	return {}
 
 
 func _drawn(x: float, z: float) -> int:
@@ -198,6 +208,9 @@ func knows(x: float, z: float) -> bool:
 
 ## The ground without its kerbs, also where no one may stand.
 func base(x: float, z: float) -> float:
+	if places:
+		var one := _place(x, z)
+		if one: return one.height.call(x, z)
 	if slope.is_empty(): return 0.0
 	var w := int(slope.columns)
 	var u: float = (x - slope.x) / slope.cell

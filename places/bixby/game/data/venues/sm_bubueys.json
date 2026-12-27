@@ -1,0 +1,37 @@
+{
+  "id": "sm/bubueys",
+  "kind": "cafe",
+  "name": "Bubuey's",
+  "staff": "Sunny",
+  "address": "1814 Berkeley St",
+  "area": "Santa Monica",
+  "letter": "C",
+  "scene": "sm",
+  "shell": "res://story/places/sm_bubueys.tscn",
+  "at": [-163.758, 47.68, -1182.714],
+  "reach": 420,
+  "skip_floors": ["ground"],
+  "hours": [420, 960],
+  "welcome": "Morning! Grab a table or take breakfast to go.",
+  "action_label": "Order here",
+  "default_order": ["mushroom_mocha", "small_fry"],
+  "default_tip": 15,
+  "menu": [
+    {
+      "id": "mushroom_mocha",
+      "name": "Mushroom Mocha",
+      "section": "Coffee",
+      "item": "coffee",
+      "price": 750,
+      "detail": "Mushroom, chocolate and steamed milk."
+    },
+    {
+      "id": "small_fry",
+      "name": "Small Fry Sandwich",
+      "section": "Breakfast",
+      "item": "meal",
+      "price": 1000,
+      "detail": "Fried egg, bacon, American cheese and sriracha aioli on a toasted Martin’s potato bun."
+    }
+  ]
+}

@@ -1,0 +1,270 @@
+{
+ "_start": {
+  "build_ms": 674,
+  "first_picture_ms": 2169
+ },
+ "bay_129": {
+  "draws": 471,
+  "frame_ms": 62.5,
+  "triangles": 351931,
+  "video_mb": 217.5
+ },
+ "bay_166": {
+  "draws": 473,
+  "frame_ms": 62.5,
+  "triangles": 362560,
+  "video_mb": 217.5
+ },
+ "bay_206": {
+  "draws": 213,
+  "frame_ms": 62.5,
+  "triangles": 207818,
+  "video_mb": 217.5
+ },
+ "bay_90": {
+  "draws": 476,
+  "frame_ms": 62.5,
+  "triangles": 352325,
+  "video_mb": 217.5
+ },
+ "berkeley_129": {
+  "draws": 468,
+  "frame_ms": 1000.0,
+  "triangles": 304129,
+  "video_mb": 217.5
+ },
+ "berkeley_166": {
+  "draws": 462,
+  "frame_ms": 1000.0,
+  "triangles": 317738,
+  "video_mb": 217.5
+ },
+ "berkeley_206": {
+  "draws": 221,
+  "frame_ms": 23.8,
+  "triangles": 181401,
+  "video_mb": 217.5
+ },
+ "berkeley_90": {
+  "draws": 448,
+  "frame_ms": 1000.0,
+  "triangles": 302948,
+  "video_mb": 217.5
+ },
+ "counter_129": {
+  "draws": 416,
+  "frame_ms": 23.8,
+  "triangles": 282917,
+  "video_mb": 217.5
+ },
+ "counter_166": {
+  "draws": 414,
+  "frame_ms": 23.8,
+  "triangles": 282577,
+  "video_mb": 217.5
+ },
+ "counter_206": {
+  "draws": 193,
+  "frame_ms": 23.8,
+  "triangles": 188126,
+  "video_mb": 217.5
+ },
+ "counter_90": {
+  "draws": 441,
+  "frame_ms": 23.8,
+  "triangles": 300771,
+  "video_mb": 217.5
+ },
+ "leaving_129": {
+  "draws": 209,
+  "frame_ms": 16.7,
+  "triangles": 90398,
+  "video_mb": 217.5
+ },
+ "leaving_166": {
+  "draws": 279,
+  "frame_ms": 16.7,
+  "triangles": 124532,
+  "video_mb": 217.5
+ },
+ "leaving_206": {
+  "draws": 86,
+  "frame_ms": 16.7,
+  "triangles": 51025,
+  "video_mb": 217.5
+ },
+ "leaving_90": {
+  "draws": 188,
+  "frame_ms": 21.3,
+  "triangles": 89329,
+  "video_mb": 217.5
+ },
+ "mouth_129": {
+  "draws": 453,
+  "frame_ms": 18.5,
+  "triangles": 314576,
+  "video_mb": 217.5
+ },
+ "mouth_166": {
+  "draws": 460,
+  "frame_ms": 18.5,
+  "triangles": 329801,
+  "video_mb": 217.5
+ },
+ "mouth_206": {
+  "draws": 204,
+  "frame_ms": 23.8,
+  "triangles": 190465,
+  "video_mb": 217.5
+ },
+ "mouth_90": {
+  "draws": 445,
+  "frame_ms": 18.5,
+  "triangles": 309204,
+  "video_mb": 217.5
+ },
+ "ref12_129": {
+  "draws": 454,
+  "frame_ms": 17.9,
+  "triangles": 321692,
+  "video_mb": 217.5
+ },
+ "ref12_166": {
+  "draws": 453,
+  "frame_ms": 17.9,
+  "triangles": 321951,
+  "video_mb": 217.5
+ },
+ "ref12_206": {
+  "draws": 208,
+  "frame_ms": 17.9,
+  "triangles": 199034,
+  "video_mb": 217.5
+ },
+ "ref12_90": {
+  "draws": 447,
+  "frame_ms": 23.8,
+  "triangles": 321455,
+  "video_mb": 217.5
+ },
+ "ref22_129": {
+  "draws": 446,
+  "frame_ms": 25.6,
+  "triangles": 352209,
+  "video_mb": 217.5
+ },
+ "ref22_166": {
+  "draws": 437,
+  "frame_ms": 25.6,
+  "triangles": 351680,
+  "video_mb": 217.5
+ },
+ "ref22_206": {
+  "draws": 201,
+  "frame_ms": 25.6,
+  "triangles": 209865,
+  "video_mb": 217.5
+ },
+ "ref22_90": {
+  "draws": 429,
+  "frame_ms": 23.8,
+  "triangles": 351872,
+  "video_mb": 217.5
+ },
+ "ref29_129": {
+  "draws": 424,
+  "frame_ms": 21.3,
+  "triangles": 281390,
+  "video_mb": 217.5
+ },
+ "ref29_166": {
+  "draws": 422,
+  "frame_ms": 21.3,
+  "triangles": 281050,
+  "video_mb": 217.5
+ },
+ "ref29_206": {
+  "draws": 194,
+  "frame_ms": 21.3,
+  "triangles": 185946,
+  "video_mb": 217.5
+ },
+ "ref29_90": {
+  "draws": 439,
+  "frame_ms": 25.6,
+  "triangles": 306580,
+  "video_mb": 217.5
+ },
+ "ref43_129": {
+  "draws": 417,
+  "frame_ms": 23.8,
+  "triangles": 291644,
+  "video_mb": 217.5
+ },
+ "ref43_166": {
+  "draws": 439,
+  "frame_ms": 23.8,
+  "triangles": 341693,
+  "video_mb": 217.5
+ },
+ "ref43_206": {
+  "draws": 179,
+  "frame_ms": 23.8,
+  "triangles": 191033,
+  "video_mb": 217.5
+ },
+ "ref43_90": {
+  "draws": 406,
+  "frame_ms": 23.8,
+  "triangles": 290785,
+  "video_mb": 217.5
+ },
+ "seat_129": {
+  "draws": 367,
+  "frame_ms": 23.8,
+  "triangles": 235044,
+  "video_mb": 217.5
+ },
+ "seat_166": {
+  "draws": 368,
+  "frame_ms": 23.8,
+  "triangles": 240651,
+  "video_mb": 217.5
+ },
+ "seat_206": {
+  "draws": 145,
+  "frame_ms": 23.8,
+  "triangles": 135644,
+  "video_mb": 217.5
+ },
+ "seat_90": {
+  "draws": 360,
+  "frame_ms": 23.8,
+  "triangles": 234235,
+  "video_mb": 217.5
+ },
+ "shelves_129": {
+  "draws": 428,
+  "frame_ms": 20.0,
+  "triangles": 269401,
+  "video_mb": 217.5
+ },
+ "shelves_166": {
+  "draws": 425,
+  "frame_ms": 20.0,
+  "triangles": 269059,
+  "video_mb": 217.5
+ },
+ "shelves_206": {
+  "draws": 200,
+  "frame_ms": 20.0,
+  "triangles": 180448,
+  "video_mb": 217.5
+ },
+ "shelves_90": {
+  "draws": 464,
+  "frame_ms": 16.7,
+  "triangles": 290245,
+  "video_mb": 217.5
+ }
+}

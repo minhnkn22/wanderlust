@@ -23,6 +23,8 @@ body.light("lamp", 2.0)           # times a white card in the same light
 | `print` | `print` | A printed or lit face, from `picture_folder` or, for a place's own, `pictures` |
 | `inside` | `upholstery` | Hide, cloth and carpet from a scanned relief in `scan_folder`, in the light that comes through `../interior/windows.gdshaderinc`. Whoever draws it says where the windows are and how bright, as `../vehicles/cabin.gd` does |
 
+`read` makes lighter copies of each mesh for distance. For a large car that takes a browser 0.1 to 0.3 s at every start, so `lighter_files.gd` can write them into a `*.lighter.bin` beside the model, and `read` takes them from there. A file of another model is not used.
+
 `setup` may be called again for another model of the same thing, such as a cabin. Everything else in a finish's row goes to its shader by name, text as a colour and a pair as a vector.
 
 It lay in `vehicles` until 25 December 2026. `vehicles/bodywork.gd` still leads here, as a script that extends this one: whoever tests or types `car.body` or `fixture.body` against it loads the new path. The cost is that of the cars, see [vehicles](../vehicles/README.md). A finish that the

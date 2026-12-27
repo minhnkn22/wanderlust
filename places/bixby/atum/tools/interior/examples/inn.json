@@ -1,0 +1,23 @@
+{
+ "shell": {"ceiling_height": 2.9},
+ "start": [1.5, 3.2],
+ "rooms": [
+  {"id": "room", "min": [0, 0], "max": [3.4, 4.6]},
+  {"id": "wash", "min": [3.4, 0], "max": [5.4, 2.6], "finishes": {"floor": "tile.cool"}}
+ ],
+ "openings": [
+  {"id": "entry", "kind": "door", "wall_axis": "z", "wall_coord": 4.6, "center": 2.5, "width": 0.85, "from_room": "room", "hinge": 1, "swing_dir": -1},
+  {"id": "wash_door", "kind": "door", "wall_axis": "x", "wall_coord": 3.4, "center": 2.0, "width": 0.75, "from_room": "room", "to_room": "wash", "hinge": 1, "swing_dir": 1},
+  {"id": "window", "kind": "window", "wall_axis": "x", "wall_coord": 0, "center": 2.9, "width": 1.4, "from_room": "room", "sill": 0.85, "height": 2.2}
+ ],
+ "fixtures": [
+  {"id": "bed", "type": "board_bed", "room": "room", "pos": [1.2, 1.17], "params": {"width": 0.98, "length": 2.05, "headboard_top": 0.9, "pillows": 1, "shift": -0.08, "seed": 11}},
+  {"id": "chest", "type": "drawer_chest", "room": "room", "pos": [0.47, 4.13], "yaw_deg": 90},
+  {"id": "table", "type": "leg_table", "room": "room", "pos": [2.95, 3.3], "yaw_deg": 270},
+  {"id": "chair", "type": "task_chair", "room": "room", "pos": [2.35, 3.3], "yaw_deg": 90, "loose": true},
+  {"id": "vanity", "type": "slab_vanity", "room": "wash", "pos": [4.5, 0.325], "params": {"width": 0.9, "drawer_width": 0}}
+ ],
+ "props": [
+  {"id": "lamp", "type": "gooseneck_lamp", "on": "table.top", "offset": [-0.35, 0, -0.1]}
+ ]
+}

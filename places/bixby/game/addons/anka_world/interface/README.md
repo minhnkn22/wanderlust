@@ -4,13 +4,34 @@ What a game needs between its world and the player. The starter uses all of it: 
 
 | File | Does |
 | --- | --- |
-| `keys.gd` | One list of what every key does. The game asks it what was pressed, and the hints and the full guide are drawn from the same list. Two things on one key at one time are an error at the start |
+| `keys.gd` | One list of what every key does. The game asks it what was pressed, and the hints and the full guide are drawn from the same list. Two things on one key at one time are an error at the start. `code(event)` is the key itself, also in a browser, which calls Shift and 4 "$" |
 | `legend.gd` | Rows of keys and what they do as one panel. `show_rows([[["E", "Order"]], [["WASD", "Walk"]]])`. Set `columns` for a table. `text` holds the same words for checks |
 | `marks.gd` | Marks over things that can be used. `show_marks(camera, [{"at": point, "key": "E", "label": "Order", "near": 1.0}])`. Below 1 a mark is a dot that fades with distance |
 | `dial.gd` | A small panel for the time of day and the rain, over `lighting/clock.gd` |
-| `photo.gd` | Photographs without the panels, into the player's pictures, written on another thread |
-| `keep.gd` | Saved games: read back before they replace the last one, which stays in reserve. One from a newer version, or that cannot be opened, is never touched. An old one goes through your `upgrade`, and what it lacks comes from `like`, the second argument of `read`. `refuse(slot, why)` keeps a game safe that you cannot use today |
+| `photo.gd` | Photographs without the panels, into the player's pictures, written on another thread. In a browser each is a download |
+| `keep.gd` | Saved games: read back before they replace the last one, which stays in reserve. One from a newer version, or that cannot be opened, is never touched. An old one goes through your `upgrade`, and what it lacks comes from `like`, the second argument of `read`. `refuse(slot, why)` keeps a game safe that you cannot use today. `all(slots)` gives every one that can be read, the newest first, and `foreign` reads the files of before |
+| `away.gd` | In a browser: tells the game that its page is out of sight, so that it saves and pauses, and turns off the sound meanwhile |
 | `curtain.gd` | Dark for a moment, while something jumps |
 
 The game decides what is near, what is allowed and which words to use, in the player's language. No mark is hidden behind a wall, so leave out what the player cannot see.
 Key caps show what is printed on the player's keyboard. No gamepad yet. A save holds plain values only, never objects: it is somebody else's file.
+
+## Panels
+
+A bar with the hour and how one is, round buttons, what comes next, a map that turns, a card about the place, and the speed. Each is a `Control` that is handed plain values as often as you
+like and draws only when they have changed. None knows a place, a stage or a file of the game. Sizes are points at 1280 by 720: put them into one `Control` and scale that.
+
+| File | Is handed |
+| --- | --- |
+| `look.gd` | One look for all: colours, fonts and icons, which are paths of an SVG. Change `Look.accent` and the others, or add to `Look.icons`, before you make the panels |
+| `gauges.gd` | `show_state("8:06 AM", [["food", 0.77], ["battery", 0.4]], "$50.00")` |
+| `tools.gd` | `show_tools([{"id": "auto", "icon": "wheel", "label": "Autopilot", "key": "G", "on": false}])`. Tells `pressed(id)`. Let a button call what its key calls |
+| `cue.gd` | `show_cue("right", "300 ft", "Harbour Street", "Coast road")`. Without an icon it hides |
+| `pace.gd` | `show_pace(45, "mph", "D", 0.3, "Electric estate")` |
+| `chart.gd` | `show_ground` once: route, water, sand, parks, houses, streets, in metres as x and z. `show_place(at, yaw, along, title, state, below)` every frame. `pins`, `head_for`, `day`, `zoom_by`. `Chart.lanes(net)` makes the streets out of a town's network. The ground is one mesh for each colour, so 2,700 houses cost as much as ten, and nothing is fetched while one plays |
+| `titles.gd` | `show_title({"kicker", "title", "body", "grand"}, 0, 3, 0.4)`: a film's title over the picture, with bars, how many follow and a button to leave. The game moves its camera by the same number |
+| `card.gd` | `show_card({"kicker", "title", "story", "photo", "credit", "focus"}, "3 / 12 visited")`. Tells `asked("next")` and `asked("back")`. The player folds it to a tab |
+
+`tests/anka_panels.gd -- FOLDER` draws all of them for two invented places. Whoever shows map data writes its credit beside the map: OpenStreetMap asks for it.
+The fonts are Barlow, Barlow Condensed and Inter, Latin letters only, under the SIL Open Font License: each lies beside its `LICENSE`, which `tools/play/package_mac.py` puts into the notices. They are resources made by `tools/fonts.gd`, so that
+they need no import and a fresh checkout runs at once. A language with other letters needs its own font in `look.gd`.

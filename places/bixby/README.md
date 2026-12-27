@@ -74,3 +74,18 @@ Every stretch counts metres east (x) and south (z) of its own middle. For Bixby 
 Take a newer engine with `git -C ENGINE fetch` and `python3 engine.py update ENGINE SHA`, then run the checks in
 [AGENTS.md](AGENTS.md). Make a Mac app with `python3 atum/tools/play/package_mac.py game build/app --version 0.1.0`. It puts `NOTICES.txt` with every
 credit beside the app: pass both on together.
+
+## The story
+
+`game/story.tscn` (`story.gd`) plays the California story: one wakes in the guest room on Dewey Street, drives 3.7 km of real streets to Bubuey's in its court off Berkeley Street, and goes on. Legs that are not built yet are still cut across, and San Francisco is still a model street. It uses its own save prefix (`user://story-preview-v1`) and leaves `main.tscn` and `user://game` saves untouched.
+
+The first morning is one in late May (`start.declination` 20 in `journey.json`): Bubuey's court is 3.5 m wide beside a hall of 6.6 m, and in autumn no sun reaches its floor. Dewey Street's light is baked for the same season (`DECLINATION` in `sources/venues/sm_dewey/block.py`): change both together. The café's dishes have our own names, `sources/venues/sm_bubueys/names.json`.
+
+```sh
+$GODOT --path game res://story.tscn                                              # run the story scene locally
+$GODOT --headless --path game --script ../tests/story.gd                         # 92 logic and flow checks
+python3 tools/story_web.py --out ~/Wanderlust-native/work/story --template WEB_NOTHREADS_ZIP
+node ~/anka-world/tools/play/web/serve.mjs ~/Wanderlust-native/work/story/page --port 8031
+```
+
+Story data lives in `game/data/journey.json` and `game/data/venues/`. Each venue shell is its own scene in `game/story/shells/` so visual work can replace a shell without touching `story.gd` or `journey.gd`. See `../../docs/story-slice.md` for anchors, sizes, stand-ins and measurements.

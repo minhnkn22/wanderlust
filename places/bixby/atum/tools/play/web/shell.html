@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>$GODOT_PROJECT_NAME</title>
+<style>
+html, body { margin: 0; height: 100%; background: #05060a; color: #e9e4da; font: 16px/1.5 system-ui, sans-serif; overflow: hidden; touch-action: none; overscroll-behavior: none }
+#canvas { display: block; outline: none }
+#wait { position: fixed; inset: 0; display: grid; place-content: center; gap: 14px; text-align: center; background: #05060a }
+#wait h1 { margin: 0; font-weight: 500; font-size: 30px; letter-spacing: .02em }
+#wait progress { width: min(320px, 70vw); height: 4px; appearance: none; border: 0; border-radius: 2px; overflow: hidden; background: #23252d }
+#wait progress::-webkit-progress-bar { background: #23252d }
+#wait progress::-webkit-progress-value { background: #e0a15a }
+#wait progress::-moz-progress-bar { background: #e0a15a }
+#say { min-height: 1.5em; color: #a6a29a; font-size: 14px; max-width: 34em; white-space: pre-line }
+</style>
+$GODOT_HEAD_INCLUDE
+</head>
+<body>
+<canvas id="canvas" tabindex="0">Your browser cannot show this.</canvas>
+<div id="wait"><h1>$GODOT_PROJECT_NAME</h1><div><progress id="bar" max="1" value="0"></progress></div><div id="say"></div></div>
+<script src="ahead.js"></script>
+<script src="renderer.js"></script>
+<script src="courier.js"></script>
+<script src="pieces.js"></script>
+<script src="steady.js"></script>
+<script src="$GODOT_URL"></script>
+<script>
+const config = $GODOT_CONFIG
+const wait = document.getElementById('wait'), bar = document.getElementById('bar'), say = document.getElementById('say')
+const fail = (why) => { console.error(why); bar.hidden = true; say.textContent = why?.message ?? String(why) }
+const missing = Engine.getMissingFeatures({ threads: $GODOT_THREADS_ENABLED })
+if (missing.length) fail(`This browser cannot run the game. It lacks:\n${missing.join('\n')}`)
+else {
+  const engine = new Engine(config)
+  let come = 0
+  const show = () => {
+    const { all, done } = atumAhead
+    if (come < 1) { bar.value = come * 0.9; say.textContent = `Loading, ${Math.round(come * 100)} %${atumSteady.waits ? ' · The connection broke. Trying again …' : ''}` }
+    else if (done < all) { bar.value = 0.9 + 0.1 * done / all; say.textContent = `Preparing the picture, ${done} of ${all}` }
+    else { bar.value = 1; say.textContent = 'Starting' }
+  }
+  const shown = setInterval(show, 100)
+  // The shaders are made while the files travel. No list, or one the browser cannot use: then Godot makes them itself, later.
+  const paint = fetch('programs.json').then((r) => (r.ok ? r.text() : null)).then((text) => { if (text) atumAhead.begin(document.getElementById('canvas'), text) }).catch((why) => console.warn('No shaders ahead:', why))
+  const boot = Object.hasOwn(window.atumPieces ?? {}, 'boot.pck') ? engine.preloadFile('boot.pck', 'boot.pck', window.atumPieces['boot.pck'].reduce((a, [, n]) => a + n, 0)) : Promise.resolve()
+  const start = engine.start
+  engine.start = (...how) => Promise.all([paint.then(() => atumAhead.ready), boot]).then(async () => {
+    come = 1
+    show()
+    clearInterval(shown)
+    await new Promise((then) => requestAnimationFrame(() => setTimeout(then, 0)))
+    return start.apply(engine, how)
+  })
+  engine.startGame({ onProgress: (now, all) => { if (all > 0) come = Math.min(now / all, 1) } }).then(() => wait.remove(), fail)
+}
+</script>
+</body>
+</html>

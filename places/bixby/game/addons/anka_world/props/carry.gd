@@ -1,6 +1,7 @@
 extends RefCounted
 ## Things small enough to hold, from published packaging sizes. Metres, with
 ## the origin where the hand closes and +Y towards the mouth of the pack.
+const Simple := preload("res://addons/anka_world/display/simple.gd")
 const Shapes := preload("res://addons/anka_world/props/shapes.gd")
 
 
@@ -9,14 +10,14 @@ static func _up() -> Transform3D:
 	return Transform3D(Basis(Vector3.RIGHT, -PI / 2), Vector3.ZERO)
 
 
-static func _plain(rough: float, alpha := 1.0) -> StandardMaterial3D:
+static func _plain(rough: float, alpha := 1.0) -> Material:
 	var mat := StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
 	mat.roughness = rough
 	if alpha < 1.0:
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		mat.albedo_color.a = alpha
-	return mat
+	return Simple.tinted(mat)
 
 
 ## A half-litre PET water bottle, 65 mm across and 205 mm to the mouth. The

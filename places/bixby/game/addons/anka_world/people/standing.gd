@@ -9,8 +9,10 @@ extends MeshInstance3D
 ##   visitor.habits = {"stand": 3, "look": 2, "picture": 1}     # how often each, all motions alike if left out
 ##   visitor.step(delta)                                  # every drawn frame
 ##
-## All motions begin and end in one stance, so any follows any. The same `number` always does the same. Nobody speaks, blinks or walks: for that there is person.gd.
+## All motions begin and end in one stance, so any follows any. The same `number` always does the same. Nobody speaks or blinks: for that there is person.gd. Who also walks is in walking.gd.
 
+const Simple := preload("../display/simple.gd")
+const Pictures := preload("../pictures.gd")
 const Painted := preload("standing.gdshader")
 const Bodywork := preload("../dressing/bodywork.gd")
 
@@ -59,7 +61,7 @@ func step(dt: float) -> void:
 		if doing != "": since -= seconds(doing)
 		doing = _next()
 	var row: Dictionary = sheet.motions[doing]
-	set_instance_shader_parameter("row", row.first + minf(since * row.rate, row.frames - 1.001))
+	Simple.tell(self, "row", row.first + minf(since * row.rate, row.frames - 1.001))
 
 
 func _next() -> String:
@@ -82,18 +84,17 @@ static func _read(folder: String) -> Array:
 			return []
 	var about: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("standing.json")))
 	var frames := 0
-	for name in about.motions: frames += int(about.motions[name].frames)
+	for kind in ["motions", "walk"]:
+		for name in about.get(kind, {}): frames += int(about[kind][name].frames)
 	var moved := FileAccess.get_file_as_bytes(folder.path_join("standing.motion.bin"))
 	if moved.size() != about.bones.size() * 2 * frames * 8:
 		push_warning("%s holds other motions than its sheet says" % folder)
 		return []
 	var from := Bodywork.read(folder.path_join("standing.glb.bin"))
-	var image := Image.new()
-	image.load_webp_from_buffer(FileAccess.get_file_as_bytes(folder.path_join("standing.webp.bin")))
-	image.generate_mipmaps()
+	var tex := Pictures.load_texture(folder.path_join("standing.webp.bin"))
 	var skin := ShaderMaterial.new()
 	skin.shader = Painted
-	skin.set_shader_parameter("map", ImageTexture.create_from_image(image))
+	skin.set_shader_parameter("map", tex)
 	skin.set_shader_parameter("motion", ImageTexture.create_from_image(Image.create_from_data(about.bones.size() * 2, frames, false, Image.FORMAT_RGBAH, moved)))
 	if about.has("hair"): skin.set_shader_parameter("hair", about.hair)
 	var out := [from.find_child("person*", true, false).mesh, skin, about]

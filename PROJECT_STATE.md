@@ -10,6 +10,8 @@ At work beside it: less memory in the browser (Neon), and slice 1 of the plan, t
 
 The owner decided the story: as in the older browser game, one wakes up at 2392 Dewey Street, has breakfast at Bubuey's and drives to San Francisco, to the Golden Gate Hotel at 775 Bush Street and the bridge. First the whole of it playable, then true to the real places. The sweep every 90 minutes is on again. Branch feat/dewey-to-sf has the first two repairs: no clicking, and steering as quick as the older game's. Next: the plan (`docs/end-to-end.md`), less memory in the browser, then the first slice through the whole story.
 
+**Built since:** the first place, [Dewey Street](places/bixby/STATE.md#the-storys-first-place), room and bend of the street, on branch feat/dewey. Next it is put into the story in place of the block shell.
+
 ## The browser's open list, taken up · 27 December 2026
 
 The owner saw rings on the road toward a low sun and asked for everything on [the open list](docs/review-browser.md). Branch feat/browser-picture, Atum World #88 merged and pinned. The rings, a grey sky, black poles and a violet shade are gone, and a test holds eight views against the full game. The game arrives over a line that breaks, an update leaves whoever plays alone, trips are safer, and a new trip asks where to go. Astra looked at the finished batch, said hold, and its twelve findings are repaired.

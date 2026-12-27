@@ -1,0 +1,173 @@
+{
+ "asphalt_04": {
+  "title": "Asphalt 04",
+  "by": [
+   "Jenelle van Heerden",
+   "Sergej Majboroda"
+  ],
+  "license": "CC0-1.0",
+  "page": "https://polyhaven.com/a/asphalt_04",
+  "kind": "textures",
+  "size": "1k",
+  "files": {
+   "asphalt_04_diff.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_04/asphalt_04_diff_1k.jpg",
+    "sha256": "837a78bb1e94864c221f847c85480484e953a9ee958772481dd2c501e18def2e"
+   },
+   "asphalt_04_nor_gl.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_04/asphalt_04_nor_gl_1k.jpg",
+    "sha256": "18b91c2a6d83a8fbaa8d7fe84e80a66bd6451e4ec2774a09bf4429498c8f3912"
+   },
+   "asphalt_04_arm.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_04/asphalt_04_arm_1k.jpg",
+    "sha256": "35f582fb66d223d242d294616aec5749affdc6ca0a97067311cd6f247f7ef081"
+   }
+  },
+  "metres": [
+   4.04,
+   4.04
+  ]
+ },
+ "concrete_floor_worn_001": {
+  "title": "Concrete Floor Worn 001",
+  "by": [
+   "Dimitrios Savva",
+   "Rico Cilliers"
+  ],
+  "license": "CC0-1.0",
+  "page": "https://polyhaven.com/a/concrete_floor_worn_001",
+  "kind": "textures",
+  "size": "1k",
+  "files": {
+   "concrete_floor_worn_001_diff.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_worn_001/concrete_floor_worn_001_diff_1k.jpg",
+    "sha256": "6e40c0fc908f4d66431836f5abe203f3a4eb064e88824378a91a46a26e2f464c"
+   },
+   "concrete_floor_worn_001_nor_gl.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_worn_001/concrete_floor_worn_001_nor_gl_1k.jpg",
+    "sha256": "523bd94a1be5dd2f11c2ae2b7d7c77445cf5bd9e41604db515a7c8364dcba067"
+   },
+   "concrete_floor_worn_001_arm.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_worn_001/concrete_floor_worn_001_arm_1k.jpg",
+    "sha256": "b21e63637d04b969894bd40a45df185d77671ed74b8955cd6e403c34ed465043"
+   }
+  },
+  "metres": [
+   3.0,
+   3.0
+  ]
+ },
+ "corrugated_iron_03": {
+  "title": "Corrugated Iron 03",
+  "by": [
+   "Charlotte Baglioni"
+  ],
+  "license": "CC0-1.0",
+  "page": "https://polyhaven.com/a/corrugated_iron_03",
+  "kind": "textures",
+  "size": "1k",
+  "files": {
+   "corrugated_iron_03_diff.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/corrugated_iron_03/corrugated_iron_03_diff_1k.jpg",
+    "sha256": "d1378cbe96c625f79180147873c586bfc653ef5a66ea7a4a58cd5b18701f2bb4"
+   },
+   "corrugated_iron_03_nor_gl.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/corrugated_iron_03/corrugated_iron_03_nor_gl_1k.jpg",
+    "sha256": "4d53371c5d615b0c60a6eb5c1944d85fc640c433d1468490bd01c4caa6a80bae"
+   },
+   "corrugated_iron_03_arm.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/corrugated_iron_03/corrugated_iron_03_arm_1k.jpg",
+    "sha256": "a1c6282f54fc1f4469af18dd2ae3b9d1fbe038963e5c118ffce162fa6ceadfb6"
+   }
+  },
+  "metres": [
+   2.0,
+   2.0
+  ]
+ },
+ "painted_plaster_wall": {
+  "title": "Painted Plaster Wall",
+  "by": [
+   "Amal Kumar"
+  ],
+  "license": "CC0-1.0",
+  "page": "https://polyhaven.com/a/painted_plaster_wall",
+  "kind": "textures",
+  "size": "1k",
+  "files": {
+   "painted_plaster_wall_diff.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/painted_plaster_wall/painted_plaster_wall_diff_1k.jpg",
+    "sha256": "440310f05af089f2c93353167573403cbc3f805948203237b5d26431eeb9e19c"
+   },
+   "painted_plaster_wall_nor_gl.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/painted_plaster_wall/painted_plaster_wall_nor_gl_1k.jpg",
+    "sha256": "8eb01647d126eb5341e2c325821ad48c8ca11349dbef53447c95422c5d91cc9d"
+   },
+   "painted_plaster_wall_arm.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/painted_plaster_wall/painted_plaster_wall_arm_1k.jpg",
+    "sha256": "2f13ed444e3e8f13087bca0890969d30795ed074bcfb11737d1ad6f5f0b53992"
+   }
+  },
+  "metres": [
+   2.0,
+   2.0
+  ]
+ },
+ "weathered_brown_planks": {
+  "title": "Weathered Brown Planks",
+  "by": [
+   "Dimitrios Savva",
+   "Rico Cilliers"
+  ],
+  "license": "CC0-1.0",
+  "page": "https://polyhaven.com/a/weathered_brown_planks",
+  "kind": "textures",
+  "size": "1k",
+  "files": {
+   "weathered_brown_planks_diff.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_brown_planks/weathered_brown_planks_diff_1k.jpg",
+    "sha256": "94833feda44e025a9139f7b5723ea84e4f0258d3b54939a79e1013c133085e29"
+   },
+   "weathered_brown_planks_nor_gl.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_brown_planks/weathered_brown_planks_nor_gl_1k.jpg",
+    "sha256": "8d38f02f121c0e58eaedc19cd668faea21381ae3ff4d5332cd90de75e6683393"
+   },
+   "weathered_brown_planks_arm.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_brown_planks/weathered_brown_planks_arm_1k.jpg",
+    "sha256": "a428a3a6f89f7bb5c945c9668f2ac6ec268736fda7a4a421fd3ec80d3946929c"
+   }
+  },
+  "metres": [
+   1.8,
+   1.8
+  ]
+ },
+ "white_planks_clean": {
+  "title": "White Planks Clean",
+  "by": [
+   "Rob Tuytel"
+  ],
+  "license": "CC0-1.0",
+  "page": "https://polyhaven.com/a/white_planks_clean",
+  "kind": "textures",
+  "size": "1k",
+  "files": {
+   "white_planks_clean_diff.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_planks_clean/white_planks_clean_diff_1k.jpg",
+    "sha256": "1be65e3940b59a4e7eb902f47da5d00ddb2b427b5ef18e7959fd82f17a3afb2c"
+   },
+   "white_planks_clean_nor_gl.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_planks_clean/white_planks_clean_nor_gl_1k.jpg",
+    "sha256": "8d9ceef61dbc4bd567ba1b10691c890caf74cddb9861b576f194533b7089ff7e"
+   },
+   "white_planks_clean_arm.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_planks_clean/white_planks_clean_arm_1k.jpg",
+    "sha256": "1c2aca0e48eca736f76d71b715aaf0c0fbc390bc857b339ce1923b503ffd2611"
+   }
+  },
+  "metres": [
+   1.8,
+   1.8
+  ]
+ }
+}

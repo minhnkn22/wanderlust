@@ -32,6 +32,8 @@ var _sent: Array = []
 var _footing
 # Nobody has looked yet, so whoever belongs there is there.
 var _new := true
+var _turn := 0
+var _arriving: Visitors
 
 
 func _notification(what: int) -> void:
@@ -52,7 +54,14 @@ static func full(hour: float, rain := 0.0, day: Array = DAY) -> float:
 	return share * (1.0 - smoothstep(0.02, 0.2, rain))
 
 
-func set_down(plan: Dictionary, shelf: String, footing) -> void:
+## With `gently` at most one party comes in each frame. A large party may take several frames. Await it.
+func set_down(plan: Dictionary, shelf: String, footing, gently := false) -> void:
+	_turn += 1
+	var turn := _turn
+	if is_instance_valid(_arriving):
+		# Interrupt the visitors' own loop too. The old call frees this unfinished party when it resumes.
+		_arriving.set_down([], shelf, footing)
+		_arriving = null
 	_lift()
 	# At once, or their blocks would stand for another frame.
 	for party in parties:
@@ -67,8 +76,13 @@ func set_down(plan: Dictionary, shelf: String, footing) -> void:
 	var ground := func(p: Vector2) -> float: return footing.floor_height_at(Vector3(p.x, 1e4, p.y))
 	var squares := {}
 	var of := {}
+	var since := Time.get_ticks_msec()
 	for kind in ["people", "things"]:
 		for row in plan.get(kind, []):
+			if gently and Time.get_ticks_msec() - since >= 10:
+				await get_tree().process_frame
+				if turn != _turn or not is_inside_tree() or not is_instance_valid(footing): return
+				since = Time.get_ticks_msec()
 			var at := Vector2(row.at[0], row.at[1])
 			if is_nan(footing.floor_height_at(Vector3(at.x, row.get("y", 1e4), at.y))): continue
 			var from := floorf(clampf(row.get("from", 0.0), 0.0, 0.999) * STEPS) / STEPS
@@ -79,9 +93,22 @@ func set_down(plan: Dictionary, shelf: String, footing) -> void:
 			if not squares.has(key): squares[key] = {"people": [], "things": []}
 			squares[key][kind].append(row)
 	for key in squares:
+		if gently:
+			await get_tree().process_frame
+			# Others have been set down meanwhile, or this place is gone.
+			if turn != _turn or not is_inside_tree() or not is_instance_valid(footing): return
 		var visitors := Visitors.new()
+		visitors.here = false
 		add_child(visitors)
-		visitors.set_down(squares[key].people, shelf, footing)
+		if gently:
+			_arriving = visitors
+			await visitors.set_down(squares[key].people, shelf, footing, true)
+			if turn == _turn: _arriving = null
+			if turn != _turn or not is_inside_tree() or not is_instance_valid(footing):
+				if is_instance_valid(visitors): visitors.free()
+				return
+		else:
+			visitors.set_down(squares[key].people, shelf, footing)
 		var lies := Node3D.new()
 		add_child(lies)
 		var laid: Array = Beach.lay(lies, squares[key].things, ground, CELL, FAR)
@@ -96,7 +123,6 @@ func set_down(plan: Dictionary, shelf: String, footing) -> void:
 		for child in lies.get_children() + visitors.get_children():
 			var its: AABB = child.transform * child.get_aabb()
 			box = its if box.size == Vector3.ZERO else box.merge(its)
-		visitors.here = false
 		lies.visible = false
 		# A shadow reaches further than what throws it.
 		parties.append({"from": key.z, "middle": box.get_center(), "wide": box.size.length() * 0.5 + 6.0, "visitors": visitors, "things": lies, "solid": solid, "here": false})

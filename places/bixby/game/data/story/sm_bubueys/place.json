@@ -1,0 +1,2027 @@
+{
+ "about": "Bubuey's for story/places/sm_bubueys.gd. Written by sources/venues/sm_bubueys/make.py from plan.json: change that.",
+ "yaw": -2.3706411432532475,
+ "origin": [
+  9.6,
+  0.0,
+  -1.28
+ ],
+ "plan": {
+  "about": "Bubuey's and its court, 1814 Berkeley Street, Santa Monica. Metres. x runs from the mouth of the court into it (south-west), z across it from the hall's wall line toward the caf\u00e9 (north-west), y up. Each number says where it is from: M measured, I inferred, V invented. README.md has the sources.",
+  "frame": {
+   "about": "M. Where x = z = 0 lies in the town's metres east and south of 34.03144 N, 118.46281 W, and which way x points. The north corner of the hall in the county's outline (LARIAC 2020) and the direction of its north-west wall.",
+   "origin": [
+    9.6,
+    -1.28
+   ],
+   "along": [
+    -0.71725,
+    0.69682
+   ]
+  },
+  "hall": {
+   "about": "The hall south-east of the court. M: its wall stands at z = -1.1 in the laser survey of 2023 (the county's outline lies 1.1 m further in), from x = 0 to 39.5, 5.1 to 6.6 m high along the court. I from the caf\u00e9's photographs 43 and 53: a concrete foot of 0.55 m, corrugated galvanised sheet above it, a pale band under the roof, a pipe along the foot. V: its front toward the street.",
+   "wall": -1.1,
+   "from": 0.0,
+   "to": 39.5,
+   "foot": 0.55,
+   "sheet": 5.3,
+   "band": 0.55,
+   "top": 6.6,
+   "deep": 44.0
+  },
+  "shed": {
+   "about": "The long building north-west of the court, the caf\u00e9 in its north-east end. M (laser survey 2023, cross-sections every 5 m): walls at z = 2.4 and 15.7, front at x = -0.6, eaves 2.75 m, ridge 4.0 m over z = 9.05, a false front to about 4.3 m. The county gives it 3.7 to 7.5 m and an outline 1.5 m further out: both are the roofs seen at an angle. I: the caf\u00e9 takes the first 8 m, the rest is the neighbours'.",
+   "near": 2.4,
+   "far": 15.7,
+   "front": -0.6,
+   "to": 46.0,
+   "eaves": 2.75,
+   "ridge": 4.0,
+   "ridge_at": 9.05,
+   "false_front": 4.3,
+   "cafe": 7.6
+  },
+  "court": {
+   "about": "M: 39 m long to the wall that closes it, 3.5 m clear between the walls (laser survey; the older game had 39.4 by 4.7 from the outlines). M: things up to 2.5 m high cover x = 1 to 9, read as the shade sails of photograph 43; lower things at x = 11, 16 and 21. I: seating to x = 23, where a planter closes it. M: a lean-to 2.5 m high at x = 9 to 11.2 against the shed, the board enclosure of photograph 12.",
+   "to": 39.0,
+   "seating": 23.0,
+   "enclosure": [
+    9.0,
+    11.2,
+    1.5,
+    2.5
+   ],
+   "sails": [
+    [
+     1.0,
+     5.2
+    ],
+    [
+     5.6,
+     9.4
+    ]
+   ]
+  },
+  "yard": {
+   "about": "The front yard on Berkeley Street. M on the photograph of 28 January 2025: two white canopies of 5.9 by 4.4 m, centres at z = 5.95 and 14.1 (the second is cut at the corner), standing 1.7 m off the front; the laser survey has them at 2.5 m. M: asphalt from the fence at x = -6.9 to the hedge at -19.5. I from photograph 22: a white picket fence along the street, the door between the canopies, a palm at the corner by the court's mouth (M: a crown in the laser survey at x = -1 to 0.5, z = 1 to 3).",
+   "edge": -6.9,
+   "hedge": -19.5,
+   "canopies": [
+    [
+     -6.7,
+     -2.3,
+     3.0,
+     8.9
+    ],
+    [
+     -6.7,
+     -2.3,
+     11.2,
+     15.6
+    ]
+   ],
+   "canopy_height": 2.6,
+   "palm": [
+    -1.0,
+    1.75
+   ],
+   "palm_height": 9.0
+  },
+  "rooms": {
+   "about": "V, in the manner of the photographs 13, 29, 36 and 65: a shop with the counter across its back, and a side room with tables. Where the real partitions stand is not known. Door and hatch windows as in photograph 23, clerestory as in 22, barred windows to the court as in 12.",
+   "ceiling": 2.7,
+   "wall": 0.2,
+   "shop": [
+    [
+     -0.5,
+     6.6
+    ],
+    [
+     7.5,
+     15.6
+    ]
+   ],
+   "board": [
+    [
+     -0.5,
+     2.5
+    ],
+    [
+     7.5,
+     6.6
+    ]
+   ],
+   "door": {
+    "z": 10.0,
+    "width": 1.1,
+    "height": 2.1
+   },
+   "hatches": [
+    {
+     "z": 12.3,
+     "width": 1.2,
+     "sill": 1.0,
+     "head": 2.0
+    },
+    {
+     "z": 13.9,
+     "width": 1.2,
+     "sill": 1.0,
+     "head": 2.0
+    }
+   ],
+   "clerestory": [
+    {
+     "z": 3.6,
+     "width": 1.3
+    },
+    {
+     "z": 5.3,
+     "width": 1.3
+    },
+    {
+     "z": 7.9,
+     "width": 1.3
+    }
+   ],
+   "clerestory_sill": 1.95,
+   "clerestory_head": 2.5,
+   "court_windows": [
+    {
+     "x": 2.0,
+     "width": 1.0,
+     "sill": 1.1,
+     "head": 2.1
+    },
+    {
+     "x": 5.2,
+     "width": 1.0,
+     "sill": 1.1,
+     "head": 2.1
+    }
+   ],
+   "arch": {
+    "x": 3.0,
+    "width": 1.6,
+    "height": 2.2
+   }
+  },
+  "counter": {
+   "about": "I from photographs 29 and 36: a front of dark sea-blue tiles made by hand under a thick top of worn timber, a corner at its far end, a timber case of pastries and a smaller one, a green board on the back wall, open shelves full of cups, jars, bags and cans, urns, a fan and a white pipe under the ceiling, a skylight, a lamp in a basket. V: where each stands, and the drawings on a few tiles, which are ours.",
+   "x": 5.6,
+   "from": 8.6,
+   "to": 13.4,
+   "depth": 0.75,
+   "returns": 1.3
+  },
+  "tables": {
+   "about": "I from photographs 12, 43, 53 and 72: white picnic tables of 1.83 m end to end along the hall's wall, director's chairs at them, a table or two under each canopy. V: how many and exactly where; the laser survey has things at about these places.",
+   "court": [
+    3.6,
+    7.2,
+    12.4,
+    16.0,
+    19.8
+   ],
+   "court_z": -0.15,
+   "yard": [
+    [
+     -4.5,
+     4.7
+    ],
+    [
+     -4.5,
+     7.4
+    ],
+    [
+     -4.5,
+     13.5
+    ]
+   ]
+  },
+  "story": {
+   "about": "V. Where the story's code finds things, in these metres. bay is the middle of a car of 4.8 m whose nose stops half a metre short of the fence. bay_yaw turns a car that looks along -Z so that it faces the caf\u00e9, in the town's frame.",
+   "bay": [
+    -9.8,
+    0.0,
+    6.0
+   ],
+   "spawn": [
+    -9.6,
+    0.0,
+    9.6
+   ],
+   "door": [
+    -0.5,
+    1.0,
+    10.0
+   ],
+   "counter": [
+    4.7,
+    1.07,
+    11.2
+   ],
+   "staff": [
+    6.55,
+    0.0,
+    11.2
+   ],
+   "pickup": [
+    4.7,
+    1.07,
+    9.0
+   ],
+   "mouth": [
+    0.4,
+    0.0,
+    0.65
+   ],
+   "court": [
+    10.0,
+    0.0,
+    1.2
+   ],
+   "yard": [
+    -3.6,
+    0.0,
+    10.0
+   ]
+  }
+ },
+ "anchors": {
+  "bay": [
+   -9.8,
+   0.0,
+   6.0
+  ],
+  "spawn": [
+   -9.6,
+   0.0,
+   9.6
+  ],
+  "door": [
+   -0.5,
+   1.0,
+   10.0
+  ],
+  "counter": [
+   4.7,
+   1.07,
+   11.2
+  ],
+  "staff": [
+   6.55,
+   0.0,
+   11.2
+  ],
+  "pickup": [
+   4.7,
+   1.07,
+   9.0
+  ],
+  "mouth": [
+   0.4,
+   0.0,
+   0.65
+  ],
+  "court": [
+   10.0,
+   0.0,
+   1.2
+  ],
+  "yard": [
+   -3.6,
+   0.0,
+   10.0
+  ],
+  "order": [
+   4.7749999999999995,
+   1.07,
+   11.0
+  ],
+  "seat": [
+   3.1242,
+   0.44,
+   0.47
+  ],
+  "seat_1": [
+   3.1242,
+   0.44,
+   0.47
+  ],
+  "seat_2": [
+   4.0758,
+   0.44,
+   0.47
+  ],
+  "seat_3": [
+   3.1242,
+   0.44,
+   -0.77
+  ],
+  "seat_4": [
+   4.0758,
+   0.44,
+   -0.77
+  ],
+  "seat_5": [
+   5.4,
+   0.44,
+   -0.04999999999999999
+  ],
+  "seat_6": [
+   6.7242,
+   0.44,
+   0.47
+  ],
+  "seat_7": [
+   7.675800000000001,
+   0.44,
+   0.47
+  ],
+  "seat_8": [
+   6.7242,
+   0.44,
+   -0.77
+  ],
+  "seat_9": [
+   7.675800000000001,
+   0.44,
+   -0.77
+  ],
+  "seat_10": [
+   9.0,
+   0.44,
+   -0.25
+  ],
+  "seat_11": [
+   11.9242,
+   0.44,
+   0.47
+  ],
+  "seat_12": [
+   12.8758,
+   0.44,
+   0.47
+  ],
+  "seat_13": [
+   11.9242,
+   0.44,
+   -0.77
+  ],
+  "seat_14": [
+   12.8758,
+   0.44,
+   -0.77
+  ],
+  "seat_15": [
+   14.25,
+   0.44,
+   -0.15
+  ],
+  "seat_16": [
+   15.5242,
+   0.44,
+   0.47
+  ],
+  "seat_17": [
+   16.4758,
+   0.44,
+   0.47
+  ],
+  "seat_18": [
+   15.5242,
+   0.44,
+   -0.77
+  ],
+  "seat_19": [
+   16.4758,
+   0.44,
+   -0.77
+  ],
+  "seat_20": [
+   17.85,
+   0.44,
+   0.0
+  ],
+  "seat_21": [
+   19.3242,
+   0.44,
+   0.47
+  ],
+  "seat_22": [
+   20.2758,
+   0.44,
+   0.47
+  ],
+  "seat_23": [
+   19.3242,
+   0.44,
+   -0.77
+  ],
+  "seat_24": [
+   20.2758,
+   0.44,
+   -0.77
+  ],
+  "seat_25": [
+   -4.0241999999999996,
+   0.44,
+   4.08
+  ],
+  "seat_26": [
+   -4.9758000000000004,
+   0.44,
+   4.08
+  ],
+  "seat_27": [
+   -3.1,
+   0.44,
+   6.0
+  ],
+  "seat_28": [
+   -4.0241999999999996,
+   0.44,
+   5.32
+  ],
+  "seat_29": [
+   -4.9758000000000004,
+   0.44,
+   5.32
+  ],
+  "seat_30": [
+   -4.0241999999999996,
+   0.44,
+   6.78
+  ],
+  "seat_31": [
+   -4.9758000000000004,
+   0.44,
+   6.78
+  ],
+  "seat_32": [
+   -4.0241999999999996,
+   0.44,
+   8.02
+  ],
+  "seat_33": [
+   -4.9758000000000004,
+   0.44,
+   8.02
+  ],
+  "seat_34": [
+   -1.45,
+   0.44,
+   12.55
+  ],
+  "seat_35": [
+   -1.45,
+   0.44,
+   14.25
+  ],
+  "seat_36": [
+   -4.0241999999999996,
+   0.44,
+   12.88
+  ],
+  "seat_37": [
+   -4.9758000000000004,
+   0.44,
+   12.88
+  ],
+  "seat_38": [
+   -4.0241999999999996,
+   0.44,
+   14.12
+  ],
+  "seat_39": [
+   -4.9758000000000004,
+   0.44,
+   14.12
+  ],
+  "table_1": [
+   3.6,
+   0.75,
+   -0.15
+  ],
+  "table_2": [
+   7.2,
+   0.75,
+   -0.15
+  ],
+  "table_3": [
+   12.4,
+   0.75,
+   -0.15
+  ],
+  "table_4": [
+   16.0,
+   0.75,
+   -0.15
+  ],
+  "table_5": [
+   19.8,
+   0.75,
+   -0.15
+  ]
+ },
+ "bay_yaw": 2.341747837131442,
+ "views": [
+  {
+   "id": "berkeley",
+   "about": "From Berkeley Street, the front and the yard",
+   "at": [
+    -17.5,
+    1.6,
+    12.5
+   ],
+   "look": [
+    -0.6,
+    2.0,
+    9.5
+   ]
+  },
+  {
+   "id": "bay",
+   "about": "From the parking bay",
+   "at": [
+    -9.4,
+    1.6,
+    4.4
+   ],
+   "look": [
+    -0.6,
+    1.9,
+    9.0
+   ]
+  },
+  {
+   "id": "mouth",
+   "about": "The mouth of the court",
+   "at": [
+    -5.2,
+    1.6,
+    0.2
+   ],
+   "look": [
+    12.0,
+    1.7,
+    0.9
+   ]
+  },
+  {
+   "id": "seat",
+   "about": "From a seat on the court",
+   "at": [
+    3.1,
+    1.14,
+    0.47
+   ],
+   "look": [
+    12.0,
+    1.6,
+    -0.6
+   ]
+  },
+  {
+   "id": "counter",
+   "about": "At the counter",
+   "at": [
+    2.2,
+    1.6,
+    10.6
+   ],
+   "look": [
+    7.4,
+    1.45,
+    11.4
+   ]
+  },
+  {
+   "id": "ref12",
+   "about": "As photograph 12 of the caf\u00e9's gallery: over a table to the shed's wall",
+   "at": [
+    13.6,
+    1.25,
+    -0.75
+   ],
+   "look": [
+    9.0,
+    1.4,
+    2.4
+   ],
+   "fov": 52
+  },
+  {
+   "id": "ref43",
+   "about": "As photograph 43: along the hall's wall with its drawings",
+   "at": [
+    10.6,
+    1.5,
+    1.9
+   ],
+   "look": [
+    4.0,
+    1.3,
+    -1.1
+   ],
+   "fov": 58
+  },
+  {
+   "id": "ref22",
+   "about": "As photograph 22: the front over the picket fence",
+   "at": [
+    -11.5,
+    1.5,
+    10.0
+   ],
+   "look": [
+    -0.6,
+    2.3,
+    9.4
+   ],
+   "fov": 40
+  },
+  {
+   "id": "ref29",
+   "about": "As photograph 29: the counter square on",
+   "at": [
+    2.4,
+    1.55,
+    11.3
+   ],
+   "look": [
+    7.4,
+    1.35,
+    11.3
+   ],
+   "fov": 62
+  },
+  {
+   "id": "leaving",
+   "about": "From the driver's seat in the bay, as somebody sees the street who leaves",
+   "at": [
+    -9.8,
+    1.2,
+    6.0
+   ],
+   "look": [
+    -20.0,
+    1.3,
+    4.0
+   ]
+  },
+  {
+   "id": "shelves",
+   "about": "The shop from the door: shelves, fan, pipe, skylight",
+   "at": [
+    0.6,
+    1.6,
+    9.6
+   ],
+   "look": [
+    5.6,
+    1.5,
+    13.2
+   ],
+   "fov": 70
+  }
+ ],
+ "plants": [
+  [
+   "palm",
+   [
+    -1.0,
+    0.0,
+    1.75
+   ],
+   0.4,
+   1.0
+  ],
+  [
+   "olive",
+   [
+    -1.5,
+    0.57,
+    9.0
+   ],
+   0.0,
+   0.75
+  ],
+  [
+   "olive",
+   [
+    -1.5,
+    0.57,
+    11.0
+   ],
+   1.9,
+   0.7
+  ],
+  [
+   "yucca",
+   [
+    -1.25,
+    0.45,
+    8.4
+   ],
+   3.8,
+   0.75
+  ],
+  [
+   "yucca",
+   [
+    0.75,
+    0.47000000000000003,
+    1.9
+   ],
+   5.699999999999999,
+   0.85
+  ],
+  [
+   "agave",
+   [
+    0.8,
+    0.45,
+    -0.7
+   ],
+   7.6,
+   0.9
+  ],
+  [
+   "lavender",
+   [
+    8.5,
+    0.4,
+    1.95
+   ],
+   9.5,
+   1.0
+  ],
+  [
+   "olive",
+   [
+    11.75,
+    0.5499999999999999,
+    2.0
+   ],
+   11.399999999999999,
+   0.8
+  ],
+  [
+   "aeonium",
+   [
+    12.3,
+    0.33,
+    2.05
+   ],
+   13.299999999999999,
+   0.9
+  ],
+  [
+   "yucca",
+   [
+    14.3,
+    0.37,
+    2.0
+   ],
+   15.2,
+   0.8
+  ],
+  [
+   "olive",
+   [
+    21.6,
+    0.45,
+    1.9
+   ],
+   17.099999999999998,
+   1.0
+  ],
+  [
+   "grass",
+   [
+    -6.3,
+    0.5,
+    8.7
+   ],
+   19.0,
+   0.8
+  ],
+  [
+   "yucca",
+   [
+    -6.3,
+    0.45,
+    11.35
+   ],
+   20.9,
+   0.65
+  ],
+  [
+   "olive",
+   [
+    -1.7,
+    0.45,
+    3.0
+   ],
+   22.799999999999997,
+   0.9
+  ],
+  [
+   "agave",
+   [
+    -1.3,
+    0.43,
+    4.4
+   ],
+   24.7,
+   0.85
+  ],
+  [
+   "aeonium",
+   [
+    -1.2,
+    0.35000000000000003,
+    6.2
+   ],
+   26.599999999999998,
+   1.1
+  ],
+  [
+   "monstera",
+   [
+    0.55,
+    0.37,
+    11.3
+   ],
+   28.5,
+   0.8
+  ],
+  [
+   "rubber",
+   [
+    0.5,
+    0.4,
+    15.0
+   ],
+   30.4,
+   0.9
+  ],
+  [
+   "monstera",
+   [
+    6.85,
+    0.35000000000000003,
+    3.15
+   ],
+   32.3,
+   0.75
+  ],
+  [
+   "agave",
+   [
+    -1.75,
+    0.0,
+    1.5
+   ],
+   0.7,
+   1.1
+  ],
+  [
+   "grass",
+   [
+    -1.2,
+    0.0,
+    0.95
+   ],
+   2.2,
+   1.0
+  ],
+  [
+   "agave",
+   [
+    -0.45,
+    0.0,
+    1.15
+   ],
+   4.1,
+   0.8
+  ],
+  [
+   "grass",
+   [
+    -1.9,
+    0.0,
+    2.3
+   ],
+   5.0,
+   0.85
+  ],
+  [
+   "grass",
+   [
+    23.0,
+    0.62,
+    -0.5
+   ],
+   0.0,
+   1.0
+  ],
+  [
+   "lavender",
+   [
+    23.0,
+    0.62,
+    0.09999999999999998
+   ],
+   2.3,
+   1.1
+  ],
+  [
+   "agave",
+   [
+    23.0,
+    0.62,
+    0.7
+   ],
+   4.6,
+   0.8
+  ],
+  [
+   "shrub",
+   [
+    23.0,
+    0.62,
+    1.2999999999999998
+   ],
+   6.8999999999999995,
+   1.1
+  ],
+  [
+   "grass",
+   [
+    23.0,
+    0.62,
+    1.9
+   ],
+   9.2,
+   0.85
+  ],
+  [
+   "olive",
+   [
+    23.0,
+    0.62,
+    0.7
+   ],
+   1.0,
+   0.9
+  ],
+  [
+   "lavender",
+   [
+    9.35,
+    0.55,
+    -0.82
+   ],
+   0.0,
+   0.9
+  ],
+  [
+   "aeonium",
+   [
+    9.9,
+    0.55,
+    -0.82
+   ],
+   1.7,
+   1.0
+  ],
+  [
+   "grass",
+   [
+    10.45,
+    0.55,
+    -0.82
+   ],
+   3.4,
+   0.8
+  ],
+  [
+   "shrub",
+   [
+    -1.4,
+    0.48,
+    14.5
+   ],
+   2.9,
+   0.8
+  ],
+  [
+   "grass",
+   [
+    -1.4,
+    0.48,
+    15.1
+   ],
+   0.4,
+   0.8
+  ],
+  [
+   "jasmine",
+   [
+    9.5,
+    0.5,
+    -1.0
+   ],
+   0.3,
+   1.1
+  ],
+  [
+   "jasmine",
+   [
+    10.4,
+    0.5,
+    -1.0
+   ],
+   2.0,
+   0.9
+  ],
+  [
+   "jasmine",
+   [
+    23.6,
+    0.0,
+    -0.9500000000000001
+   ],
+   1.1,
+   1.25
+  ],
+  [
+   "jasmine",
+   [
+    24.8,
+    0.0,
+    -0.9500000000000001
+   ],
+   4.0,
+   1.0
+  ],
+  [
+   "jasmine",
+   [
+    20.6,
+    0.0,
+    2.3
+   ],
+   3.3,
+   1.1
+  ],
+  [
+   "jasmine",
+   [
+    21.7,
+    0.0,
+    2.3
+   ],
+   5.0,
+   0.9
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -43.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -42.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -41.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -40.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -39.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -38.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -37.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -36.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -35.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -34.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -33.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -32.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -31.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -30.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -29.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -28.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -27.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -26.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -25.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -24.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -23.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -22.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -21.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -20.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -19.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -18.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -17.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -16.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -15.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -14.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -13.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -12.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -11.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -10.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -9.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -8.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -7.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -6.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -5.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -4.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -3.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -2.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -1.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    -0.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    0.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    1.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    2.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    3.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    4.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    5.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    6.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    7.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    8.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    9.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    10.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    11.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    12.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    13.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    14.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    15.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    16.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    17.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    18.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    19.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    20.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    21.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    22.5
+   ],
+   1.5707963267948966,
+   1.0
+  ],
+  [
+   "hedge",
+   [
+    -20.0,
+    0.0,
+    23.5
+   ],
+   1.5707963267948966,
+   1.0
+  ]
+ ],
+ "people": [
+  {
+   "who": "f08",
+   "at": [
+    6.55,
+    11.2
+   ],
+   "turn": 90,
+   "habits": {
+    "stand": 3,
+    "look": 2,
+    "talk": 2
+   },
+   "about": "Sunny, behind the counter"
+  },
+  {
+   "who": "m09",
+   "at": [
+    4.55,
+    8.85
+   ],
+   "turn": -90,
+   "habits": {
+    "stand": 3,
+    "look": 2
+   },
+   "about": "waits for a coffee"
+  },
+  {
+   "who": "m04",
+   "at": [
+    -2.8,
+    11.5
+   ],
+   "turn": 180,
+   "habits": {
+    "talk": 3,
+    "listen": 3,
+    "stand": 1
+   },
+   "about": "two who talk under the canopy"
+  },
+  {
+   "who": "f12",
+   "at": [
+    -2.8,
+    12.55
+   ],
+   "turn": 0,
+   "habits": {
+    "talk": 3,
+    "listen": 3,
+    "stand": 1
+   }
+  },
+  {
+   "who": "m16",
+   "at": [
+    8.3,
+    1.2
+   ],
+   "turn": 200,
+   "habits": {
+    "stand": 2,
+    "look": 2,
+    "picture": 1
+   },
+   "about": "with a telephone, by the shed's wall"
+  },
+  {
+   "who": "f17",
+   "at": [
+    17.6,
+    1.5
+   ],
+   "turn": 75,
+   "habits": {
+    "stand": 2,
+    "look": 2,
+    "picture": 2
+   }
+  }
+ ],
+ "guests": [
+  {
+   "who": "f03",
+   "at": [
+    6.72,
+    1.24,
+    0.47
+   ],
+   "turn": 0,
+   "about": "at the second table of the court, her back to the shed"
+  },
+  {
+   "who": "m06",
+   "at": [
+    7.55,
+    1.33,
+    -0.77
+   ],
+   "turn": 180,
+   "about": "across from her, his back to the hall"
+  },
+  {
+   "who": "f13",
+   "at": [
+    -4.95,
+    1.24,
+    5.32
+   ],
+   "turn": 0,
+   "about": "alone under the first canopy"
+  }
+ ],
+ "cars": [
+  {
+   "car": "vw_t1",
+   "at": [
+    -9.7,
+    3.3
+   ],
+   "turn": -90,
+   "paint": "#d8cfb4"
+  },
+  {
+   "car": "wrangler_jk",
+   "at": [
+    -17.9,
+    -9.0
+   ],
+   "turn": 180,
+   "paint": "#3c4a3e",
+   "plain": true
+  },
+  {
+   "car": "volvo_s90",
+   "at": [
+    -17.9,
+    15.5
+   ],
+   "turn": 180,
+   "paint": "#8d9296",
+   "plain": true
+  }
+ ],
+ "neighbours": [
+  {
+   "id": "way/425580353",
+   "kind": "school",
+   "height": 3.4,
+   "walls": [
+    [
+     -32.43,
+     -5.45,
+     -32.29,
+     10.0
+    ]
+   ]
+  },
+  {
+   "id": "way/425580423",
+   "kind": "shed",
+   "height": 9.4,
+   "walls": [
+    [
+     0.19,
+     23.96,
+     36.62,
+     23.81
+    ]
+   ]
+  },
+  {
+   "id": "way/425580453",
+   "kind": "shed",
+   "height": 3.2,
+   "walls": [
+    [
+     40.47,
+     45.79,
+     48.17,
+     45.77
+    ],
+    [
+     40.5,
+     54.9,
+     40.47,
+     45.79
+    ]
+   ]
+  },
+  {
+   "id": "way/428783945",
+   "kind": "school",
+   "height": 3.4,
+   "walls": [
+    [
+     -46.61,
+     10.48,
+     -32.23,
+     10.34
+    ],
+    [
+     -32.23,
+     10.34,
+     -32.09,
+     25.79
+    ]
+   ]
+  },
+  {
+   "id": "way/428783946",
+   "kind": "school",
+   "height": 3.4,
+   "walls": [
+    [
+     -32.57,
+     -21.48,
+     -32.43,
+     -6.03
+    ],
+    [
+     -32.43,
+     -6.03,
+     -46.83,
+     -5.89
+    ]
+   ]
+  }
+ ],
+ "wear": {
+  "ground": [
+   -8.0,
+   -1.2,
+   48.0,
+   18.0
+  ],
+  "wall": [
+   16.0,
+   6.6
+  ]
+ },
+ "tiles": {
+  "x": 5.221,
+  "z": [
+   8.6,
+   13.4
+  ],
+  "y": [
+   0.1,
+   0.98
+  ]
+ }
+}

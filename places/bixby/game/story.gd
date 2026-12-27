@@ -1,0 +1,705 @@
+extends Node3D
+## The story on a model street: a journey out of data, places that are still plain blocks, Atum World's Walker and Ride and its panels, and saves of its own.
+
+const Rig := preload("res://addons/anka_world/lighting/light_rig.gd")
+const Clock := preload("res://addons/anka_world/lighting/clock.gd")
+const Dash := preload("res://addons/anka_world/streets/dash.gd")
+const Walker := preload("res://addons/anka_world/walking/walker.gd")
+const Town := preload("res://addons/anka_world/streets/town.gd")
+const Ride := preload("res://addons/anka_world/streets/ride.gd")
+const Keep := preload("res://addons/anka_world/interface/keep.gd")
+const Panel_ := preload("res://addons/anka_world/display/panel.gd")
+const Journey := preload("res://journey.gd")
+const Shell := preload("res://story/shell.gd")
+const StoryHud := preload("res://story/hud.gd")
+
+const WALK := 1.4
+const RUN := 3.2
+# As long as each shot of the older game's opening.
+const SHOT := 3.8
+const TOWN_PATH := "res://data/story/town"
+const ANCHORS := ["door", "counter", "seat", "desk", "bay"]
+const CAR := "res://assets/cars/model_y"
+
+var saves := "user://story-preview-v1"
+var journey_path := "res://data/journey.json"
+
+var rig := Rig.new()
+var clock := Clock.new(34.01, 20.0, 8.1)
+var _eye_level := 1.0
+var _viewer := Transform3D()
+var town := Town.new()
+var walker := Walker.new()
+var ride: Ride
+var dash: Dash
+var camera := Camera3D.new()
+var hud: StoryHud
+var keep: Keep
+var journey := Journey.new()
+
+var shells := {}
+var extra_shells := {}
+var yaw := PI * 0.5
+var pitch := 0.0
+var kept := {}
+var _cued := {}
+var _mounted_scene := ""
+# How far the opening's present shot has come, from 0 to 1.
+var _shot := 0.0
+var _filmed := -1
+
+
+func _ready() -> void:
+	if not journey.open(journey_path):
+		push_error("Could not open journey data: " + journey_path)
+		return
+	clock.hour = journey.hour
+	clock.declination = float(journey.data.get("start", {}).get("declination", clock.declination))
+	clock.held = true
+
+	add_child(rig)
+	rig.setup({"atmosphere": {"aerosol_depth": 0.06}})
+	# Two steps over 90 m are enough for a street and halve what the shade costs.
+	rig.sun.directional_shadow_max_distance = 90.0
+	rig.sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	# Less draws fine stripes on open ground when the sun is low.
+	rig.sun.shadow_bias = 0.06
+	rig.sun.shadow_normal_bias = 3.0
+	var world := WorldEnvironment.new()
+	world.environment = rig.environment
+	add_child(world)
+
+	_mount_scene(journey.active_scene)
+	var spawn := _origin_spawn()
+	walker.place(spawn)
+	# One wakes looking at the door.
+	var door := venue_anchor(str(journey.data.get("origin", "")), "door")
+	if door.is_finite(): yaw = atan2(spawn.x - door.x, spawn.z - door.z)
+
+	_setup_car()
+
+	camera.fov = 62.0
+	camera.near = 0.05
+	camera.far = 2000.0
+	add_child(camera)
+
+	rig.sun_direction = clock.sun()
+	rig.update_light()
+	rig.update_sky()
+	for sh: Shell in shells.values(): _light_place(sh)
+
+	Panel_.fit(get_window(), Vector2i(1280, 720))
+	hud = StoryHud.new()
+	add_child(hud)
+	hud.setup(self)
+
+	keep = Keep.new(saves)
+	keep.every = 5.0 if OS.has_feature("web") else 12.0
+	_restore(keep.read("auto", snapshot()))
+
+	_sync_camera(0.0)
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("window.curtain = 'open'; window.__storyCmd = ''; window.storyDebug = { walkToAnchor: (v, a) => { window.__storyCmd = 'anchor:' + v + ':' + a; }, view: (v, a) => { window.__storyCmd = 'view:' + (v ? v + ':' + a : ''); } };")
+		_publish_web_state()
+	print("STORY READY at %s" % [walker.body])
+
+
+## The streets of a scene, named by `town` in the journey. Whoever is in the car stays in it.
+func _open_town(at: String, around: Vector3) -> void:
+	if town.folder == at and not town.plan.is_empty():
+		return
+	var next := Town.new()
+	add_child(next)
+	if not next.open(at):
+		push_error("The story's streets failed to open: " + at)
+		next.free()
+		return
+	var last := town
+	town = next
+	_fill_town(around)
+	walker.setup(town.footing)
+	if ride:
+		ride.carry_over(town, Vector3.ZERO)
+		_fit_dash()
+	if last.is_inside_tree():
+		last.queue_free()
+	else:
+		last.free()
+
+
+## All that stands near, before anybody sees it. The rest comes on the way.
+func _fill_town(around: Vector3) -> void:
+	# Threadless web exports can stall in WorkerThreadPool polling: here they are read in place.
+	if not OS.has_feature("web") and DisplayServer.get_name() != "headless":
+		town.fill(around)
+		return
+	var packed: bool = town.plan.get("packed", false)
+	for row in town.plan.get("sections", []):
+		var id: String = row.id
+		if town.shown.has(id) or town.distance(id, around) >= town.reach:
+			continue
+		var node := Town._read(town.folder.path_join(id + ".glb.bin"), packed)
+		if node == null:
+			push_error("Unreadable section " + id)
+			continue
+		for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+			for i in mesh.mesh.get_surface_count():
+				mesh.set_surface_override_material(i, town.material(mesh.mesh.surface_get_material(i).resource_name))
+		node.name = id
+		town.shown[id] = node
+		town.add_child(node)
+		town.came.emit(id, node)
+
+
+func _mount_scene(scene_id: String) -> void:
+	if _mounted_scene == scene_id:
+		return
+	var began := Time.get_ticks_msec()
+	for s in shells.values():
+		s.detach_from(town.footing)
+		s.unmount()
+	shells.clear()
+	for s in extra_shells.values():
+		s.detach_from(town.footing)
+		s.unmount()
+	extra_shells.clear()
+	_cued.clear()
+
+	var spec: Dictionary = journey.scene_spec(scene_id)
+	var entry := _vec3(spec.get("entry_car", []))
+	if not entry.is_finite():
+		var first := journey.scene_venues(scene_id)
+		entry = _vec3(first[0].get("at", [])) if first else Vector3.ZERO
+	_open_town(str(spec.get("town", TOWN_PATH)), entry if entry.is_finite() else Vector3.ZERO)
+	var streets := Time.get_ticks_msec()
+	# Plain blocks look worse with the sun's shade than without it. A real place asks for it.
+	rig.sun.shadow_enabled = bool(spec.get("shadows", false))
+
+	for v in journey.scene_venues(scene_id):
+		var sh := Shell.new()
+		var at := _vec3(v.get("at", [0, 0, 0]))
+		if sh.mount(self, str(v.id), str(v.get("shell", "")), at, float(v.get("yaw", 0.0)), str(v.get("outside", ""))):
+			sh.reach = float(v.get("reach", INF))
+			# A place may lie on the ground of the town, and then its own floor is only for looking at it alone.
+			for without in v.get("skip_floors", []):
+				sh.floors = sh.floors.filter(func(f): return not String(f.id).ends_with(":" + without))
+			sh.attach_to(town.footing)
+			shells[str(v.id)] = sh
+			# The place itself says where its door, counter and bay are. The journey's pin reads them here.
+			for named in ANCHORS:
+				var there: Vector3 = sh.anchors.get(named, Vector3.INF)
+				if there.is_finite():
+					v[named] = [there.x, there.y, there.z]
+
+	for ex in spec.get("extras", []):
+		var sh := Shell.new()
+		var at := _vec3(ex.get("at", [0, 0, 0]))
+		if sh.mount(self, str(ex.id), str(ex.get("shell", "")), at, float(ex.get("yaw", 0.0))):
+			sh.attach_to(town.footing)
+			extra_shells[str(ex.id)] = sh
+
+	_show_places(entry if entry.is_finite() else Vector3.ZERO)
+	_mounted_scene = scene_id
+	if OS.is_debug_build(): print("SCENE %s: streets %d ms, places %d ms" % [scene_id, streets - began, Time.get_ticks_msec() - streets])
+
+
+## Draws what is near and lets go of what is far. What comes is told the hour, and how the sky is.
+func _show_places(eye: Vector3) -> void:
+	for sh: Shell in shells.values() + extra_shells.values():
+		if sh.near(eye): _light_place(sh)
+
+
+func _light_place(sh: Shell) -> void:
+	for one in [sh.root, sh.outside]:
+		if one == null: continue
+		if one.has_method("set_hour"): one.set_hour(clock.hour)
+		if one.has_method("lit_by"): one.lit_by(rig)
+		if one.has_method("daylight"): one.daylight(rig.sky_light() + rig.sun_light() * 0.3)
+		if one.has_method("arrive") and one.is_inside_tree() and camera.is_inside_tree(): one.arrive()
+
+
+## An eye opens in a second when it comes into shade. A place that knows its own shade says how much of the day is round it.
+func _open_eye(dt: float, eye: Vector3) -> void:
+	var to := 1.0
+	for sh: Shell in shells.values():
+		if sh.drawn() and sh.root.has_method("level"): to = minf(to, sh.root.level(eye))
+	if absf(to - _eye_level) > 0.02: _eye_level = move_toward(_eye_level, to, dt)
+	if absf(_eye_level - rig.local_level) < 0.005: return
+	rig.local_level = _eye_level
+	rig.update_light()
+
+
+## The screen in the car: speed, gear and the streets round it, which are others in another scene.
+func _fit_dash() -> void:
+	if dash: dash.queue_free()
+	dash = Dash.new()
+	dash.unit = 0.44704
+	dash.unit_name = "mph"
+	dash.setup(ride)
+
+
+func _origin_spawn() -> Vector3:
+	var origin_id := str(journey.data.get("origin", ""))
+	if shells.has(origin_id):
+		var sp: Vector3 = shells[origin_id].anchors.get("spawn", Vector3.INF)
+		if sp.is_finite():
+			return sp
+	return Vector3(11.8, 0.13, 64.35)
+
+
+func _setup_car() -> void:
+	if not FileAccess.file_exists(CAR + "/sheet.json"):
+		return
+	ride = Ride.new()
+	add_child(ride)
+	if not ride.setup(town, {"own": CAR, "cars": 0, "models": [], "drivers": [], "with": {"probe": false}}):
+		ride.free()
+		ride = null
+		return
+	var origin_id := str(journey.data.get("origin", ""))
+	var bay := venue_anchor(origin_id, "bay")
+	if bay.is_finite():
+		ride.set_down(Transform3D(Basis(Vector3.UP, shells[origin_id].turn("bay") if shells.has(origin_id) else 0.0), bay))
+	elif not ride.park(walker.body):
+		ride.free()
+		ride = null
+		return
+	ride.arm = 2.6
+	_fit_dash()
+
+
+func venue_anchor(venue_id: String, anchor_name: String) -> Vector3:
+	if shells.has(venue_id):
+		var a: Vector3 = shells[venue_id].anchors.get(anchor_name, Vector3.INF)
+		if a.is_finite():
+			return a
+	var v: Dictionary = journey.venues.get(venue_id, {})
+	return _vec3(v.get(anchor_name, []))
+
+
+func extra_anchor(extra_id: String, anchor_name: String) -> Vector3:
+	if extra_shells.has(extra_id):
+		var a: Vector3 = extra_shells[extra_id].anchors.get(anchor_name, Vector3.INF)
+		if a.is_finite():
+			return a
+	return Vector3.INF
+
+
+func state() -> String:
+	return "car" if ride and ride.seated else "foot"
+
+
+func card_open() -> bool:
+	return journey.card_open()
+
+
+func credit_text() -> String:
+	return town.credit() if not town.plan.is_empty() else "Model street (not the real place)"
+
+
+func _nearest_interaction() -> Dictionary:
+	if state() != "foot" or journey.card_open():
+		return {}
+	var best := {}
+	var best_d := 2.8
+	for v in journey.scene_venues():
+		var vid := str(v.id)
+		var sh: Shell = shells.get(vid)
+		if sh == null:
+			continue
+		if sh.has_door():
+			var dp: Vector3 = sh.anchors.get("door", Vector3.INF)
+			if dp.is_finite():
+				var d := Vector2(walker.body.x - dp.x, walker.body.z - dp.z).length()
+				if d < best_d:
+					best_d = d
+					best = {"kind": "door", "venue": vid, "label": "Close door" if sh.door_open() else "Open door"}
+		var kind := str(v.get("kind", ""))
+		if kind == "cafe":
+			for aname in ["counter", "seat"]:
+				var ap: Vector3 = sh.anchors.get(aname, Vector3.INF)
+				if not ap.is_finite():
+					continue
+				var d := Vector2(walker.body.x - ap.x, walker.body.z - ap.z).length()
+				if d < best_d:
+					best_d = d
+					var paid := journey.paid_venues.has(vid)
+					best = {"kind": "order", "venue": vid, "label": "Already paid" if paid else str(v.get("action_label", "Order here"))}
+		elif kind == "hotel":
+			var ap: Vector3 = sh.anchors.get("desk", Vector3.INF)
+			if ap.is_finite():
+				var d := Vector2(walker.body.x - ap.x, walker.body.z - ap.z).length()
+				if d < best_d:
+					best_d = d
+					best = {"kind": "checkin", "venue": vid, "label": str(v.get("action_label", "Check in"))}
+	return best
+
+
+func hud_dict() -> Dictionary:
+	var info := journey.hud_state()
+	var extra := []
+	if journey.card_open():
+		extra.append(["Enter", "Continue"])
+	else:
+		var inter := _nearest_interaction()
+		if not inter.is_empty():
+			extra.append(["E", str(inter.label)])
+		if state() == "foot" and ride and ride.near(walker.body):
+			extra.append(["F", "Get in"])
+		if journey.can_advance_cut():
+			var pin: Dictionary = info.pin
+			extra.append(["N", "Cut to " + str(pin.get("name", "next stop"))])
+	info["extra_hints"] = extra
+	info["credit"] = credit_text()
+	info["through"] = _shot
+	return info
+
+
+func act(id: String) -> void:
+	if hud.curtain.busy:
+		return
+	if journey.card_open():
+		_shot = 0.0
+		if id == "skip":
+			if journey.opening_active():
+				if not journey.advance_opening() and journey.last_notice != "":
+					hud.say(journey.last_notice, 5.5)
+			elif journey.end_card_open:
+				if journey.close_end_card():
+					hud.say(journey.last_notice, 4.5)
+			_save_now()
+		elif id == "skip_all":
+			if journey.opening_active():
+				journey.skip_opening()
+				if journey.last_notice != "":
+					hud.say(journey.last_notice, 5.5)
+			elif journey.end_card_open:
+				if journey.close_end_card():
+					hud.say(journey.last_notice, 4.5)
+			_save_now()
+		return
+
+	match id:
+		"use":
+			var inter := _nearest_interaction()
+			if inter.is_empty():
+				return
+			match str(inter.kind):
+				"door":
+					var sh: Shell = shells[str(inter.venue)]
+					var opened := sh.toggle_door(town.footing)
+					hud.say("Door opened" if opened else "Door closed", 2.0)
+				"order":
+					var res := journey.pay_order(str(inter.venue))
+					hud.say(str(res.get("message", "")), 5.0)
+					_save_now()
+				"checkin":
+					var res := journey.check_in(str(inter.venue))
+					hud.say(str(res.get("message", "")), 6.0)
+					_save_now()
+		"enter":
+			if ride and ride.near(walker.body):
+				ride.enter(camera)
+				yaw = 0.0
+				pitch = 0.0
+		"leave":
+			if not ride or not ride.seated:
+				return
+			var at := ride.leave()
+			if at == Vector3.INF:
+				hud.say("Stop first" if absf(ride.driver.speed()) > 0.6 else "No room to get out", 2.5)
+				return
+			walker.place(at)
+			yaw = ride.car.rotation.y
+			pitch = 0.0
+		"advance":
+			var res := journey.advance_cut()
+			if not res.get("ok", false):
+				return
+			if res.get("scene_changed", false):
+				hud.curtain.across(func() -> void:
+					_enter_scene(str(res.scene))
+					hud.say(str(res.get("message", "")), 5.5)
+					_save_now())
+				return
+			elif res.get("at") is Vector3 and res.at.is_finite():
+				_move_to_point(res.at + Vector3(3.2, 0.0, 6.0), 0.0)
+			hud.say(str(res.get("message", "")), 5.5)
+			_save_now()
+		"auto":
+			if not ride or not ride.seated: return
+			if ride.driver.driving_itself():
+				ride.driver.release()
+				hud.say("The wheel is yours", 2.5)
+				return
+			var pin: Dictionary = journey.active_pin()
+			var to := venue_anchor(str(pin.get("venue", "")), "bay")
+			if not to.is_finite(): to = pin.get("at", Vector3.INF)
+			if to.is_finite() and ride.go(to): hud.say("Autopilot to %s. Steer or brake to take over" % pin.name, 4.0)
+			else: hud.say("No road leads there yet", 3.0)
+		"view":
+			if ride and ride.seated:
+				ride.outside = not ride.outside
+		"rescue":
+			if ride and ride.seated:
+				hud.curtain.across(ride.rescue)
+		"photo":
+			var n := journey.take_photo()
+			hud.say("Photo %d saved" % n, 2.5)
+
+
+func _enter_scene(scene_id: String) -> void:
+	_mount_scene(scene_id)
+	hud.show_streets()
+	var spec: Dictionary = journey.scene_spec(scene_id)
+	var entry := _vec3(spec.get("entry_car", [3.2, 0.0, 64.9]))
+	var entry_yaw := float(spec.get("entry_yaw", 0.0))
+	_move_to_point(entry, entry_yaw)
+
+
+func _move_to_point(car_at: Vector3, car_yaw: float) -> void:
+	if ride:
+		ride.driver.release()
+		ride.driver.drive.stop()
+		ride.set_down(Transform3D(Basis(Vector3.UP, car_yaw), car_at))
+		if ride.seated:
+			walker.body = ride.car.position
+			yaw = 0.0
+		else:
+			var beside := car_at + Vector3(1.8, 0.0, 0.0)
+			var h := town.footing.floor_height_at(beside)
+			if is_nan(h):
+				h = 0.0
+			walker.place(Vector3(beside.x, h, beside.z))
+			yaw = car_yaw
+	else:
+		var h := town.footing.floor_height_at(car_at)
+		walker.place(Vector3(car_at.x, 0.0 if is_nan(h) else h, car_at.z))
+		yaw = car_yaw
+
+
+func _check_venue_cues() -> void:
+	if journey.card_open():
+		return
+	for v in journey.scene_venues():
+		var vid := str(v.id)
+		var door := venue_anchor(vid, "door")
+		if not door.is_finite():
+			continue
+		var d := Vector2(walker.body.x - door.x, walker.body.z - door.z).length()
+		var approach := str(v.get("approach", ""))
+		if approach != "" and d < 14.0 and not _cued.has(vid + ":approach"):
+			_cued[vid + ":approach"] = true
+			hud.say(approach, 5.0)
+		if str(v.get("kind", "")) == "cafe" and d < 4.0 and not _cued.has(vid + ":welcome"):
+			_cued[vid + ":welcome"] = true
+			hud.say(str(v.get("welcome", "")), 4.5)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		yaw -= event.relative.x * 0.0025
+		pitch = clampf(pitch - event.relative.y * 0.0025, -1.4, 1.4)
+		if state() == "car":
+			yaw = clampf(yaw, -2.6, 2.6)
+	elif event is InputEventMouseButton and event.pressed and not OS.has_feature("web"):
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif event.is_action_pressed("ui_cancel"):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _process(dt: float) -> void:
+	if OS.has_feature("web"):
+		_poll_web_cmd()
+	var blocked := journey.card_open()
+	if journey.opening_active():
+		_shot += dt / SHOT
+		if _shot >= 1.0: act("skip")
+	if not blocked:
+		var turn := (1.0 if Input.is_key_pressed(KEY_LEFT) else 0.0) - (1.0 if Input.is_key_pressed(KEY_RIGHT) else 0.0)
+		yaw += turn * dt * 1.8
+	var wish := Vector2.ZERO if blocked else hud.keys.way("move", state())
+	var seated := state() == "car"
+	if ride:
+		var before_car := ride.car.position
+		ride.step(dt, wish if seated else Vector2.ZERO, seated and not blocked and hud.keys.held("brake", "car"), 0.0, walker.body)
+		if seated:
+			var moved := Vector2(ride.car.position.x - before_car.x, ride.car.position.z - before_car.z).length()
+			journey.add_driven_metres(moved)
+			walker.body = ride.car.position
+	if not seated and not blocked:
+		walker.step(dt, wish, yaw, RUN if hud.keys.held("run", "foot") else WALK)
+	_sync_camera(dt)
+	town.follow(camera.global_position)
+	_show_places(camera.global_position)
+	_open_eye(dt, camera.global_position)
+	if ride:
+		for sh: Shell in shells.values():
+			if sh.outside and sh.outside.has_method("carry"): sh.outside.carry(ride.car, rig.sun)
+		dash.show_now({"hour": clock.hour})
+		ride.show_at(dt, camera, {"daylight": rig.day, "rain": 0.0, "page": dash.page()})
+		ride.car.light(rig)
+	var arrived := journey.check_proximity(walker.body)
+	if arrived.get("ok", false):
+		hud.say(str(arrived.get("message", "")), 7.0)
+		_save_now()
+	_check_venue_cues()
+	hud.show_now(dt)
+	if OS.has_feature("web"):
+		_publish_web_state()
+	if keep and not blocked and not keep.tick(dt, snapshot):
+		hud.say(keep.trouble, 3.0)
+
+
+func _sync_camera(dt: float) -> void:
+	if _viewer != Transform3D():
+		camera.global_transform = _viewer
+		return
+	if journey.opening_active() and _film(journey.card_index, _shot): return
+	if _filmed != -1: _cut_to(-1)
+	if state() == "car" and ride:
+		camera.global_transform = ride.eye(dt, yaw, pitch)
+	else:
+		camera.position = walker.eye(yaw)
+		camera.rotation = Vector3(pitch, yaw, 0.0)
+
+
+# The eye is used to the light at once after a cut.
+func _cut_to(shot: int) -> void:
+	_filmed = shot
+	for sh: Shell in shells.values():
+		if sh.drawn() and sh.root.has_method("arrive"): sh.root.arrive()
+
+
+# The older game's three shots, from the place itself: down to the house from across the street, round the car, and up from the bed.
+func _film(shot: int, u: float) -> bool:
+	if shot != _filmed: _cut_to.call_deferred(shot)
+	var home := str(journey.data.get("origin", ""))
+	var door := venue_anchor(home, "door")
+	var bay := venue_anchor(home, "bay")
+	if not door.is_finite() or not bay.is_finite(): return false
+	var out := (bay - door) * Vector3(1, 0, 1)
+	out = out.normalized() if out.length() > 0.1 else Vector3.LEFT
+	if shot == 0:
+		var from := door + out * (23.0 - 7.0 * u) + out.cross(Vector3.UP) * (22.0 - 4.0 * u)
+		camera.look_at_from_position(Vector3(from.x, door.y + 11.0 - 4.0 * u, from.z), door + out * 5.0 + Vector3.UP * 0.5)
+	elif shot == 1 and ride:
+		var car := ride.car.global_transform
+		camera.look_at_from_position(car * Vector3(-3.0 + 2.0 * u, 1.32 - 0.43 * u, -5.65 + 0.9 * u), car * Vector3(0.32, 0.87, -1.0))
+	else:
+		# Sitting up in bed, and a look round to the door.
+		var ease := smoothstep(0.0, 1.0, u)
+		var bed := venue_anchor(home, "bed")
+		if bed.is_finite():
+			var eye := bed + Vector3.UP * lerpf(0.35, 0.62, ease)
+			var ahead := atan2(eye.x - door.x, eye.z - door.z)
+			camera.position = eye
+			camera.rotation = Vector3(-0.1, ahead - 0.5 * (1.0 - ease), 0.0)
+		else:
+			camera.position = walker.eye(yaw) - Vector3.UP * 0.55 * (1.0 - ease)
+			camera.rotation = Vector3(lerpf(-0.12, pitch, ease), yaw + 0.6 * (1.0 - ease), 0.0)
+	return true
+
+
+## Pictures of the page itself: `view:VENUE:ID` stands at one of the place's own views (place.json), `view:` gives the eye back.
+func _view(parts: PackedStringArray) -> void:
+	_viewer = Transform3D()
+	if parts.size() < 3 or not shells.has(parts[1]) or not shells[parts[1]].drawn(): return
+	var root: Node = shells[parts[1]].root
+	for one: Dictionary in (root.place.get("views", []) if "place" in root else []):
+		if one.id == parts[2]:
+			_viewer = Transform3D(Basis(), root.at(_vec3(one.at))).looking_at(root.at(_vec3(one.look)))
+
+
+func _poll_web_cmd() -> void:
+	var cmd := str(JavaScriptBridge.eval("(() => { const c = window.__storyCmd || ''; window.__storyCmd = ''; return c; })()"))
+	if cmd.begins_with("view:"): _view(cmd.split(":"))
+	if cmd.begins_with("anchor:"):
+		var parts := cmd.split(":")
+		if parts.size() >= 3:
+			var target := venue_anchor(parts[1], parts[2])
+			if target.is_finite() and parts[2] == "bay" and state() == "car":
+				ride.set_down(Transform3D(Basis(Vector3.UP, shells[parts[1]].turn("bay")), target))
+			elif target.is_finite():
+				var h := town.footing.floor_height_at(target)
+				walker.place(Vector3(target.x, target.y if is_nan(h) else h, target.z))
+
+
+func _publish_web_state() -> void:
+	var origin_id := str(journey.data.get("origin", ""))
+	var d_open: bool = shells.has(origin_id) and shells[origin_id].door_open()
+	var payload := {
+		"ready": true,
+		"changing": hud.curtain.busy,
+		"x": walker.body.x,
+		"z": walker.body.z,
+		"seated": state() == "car",
+		"itself": ride != null and ride.driver.driving_itself(),
+		"drawn": shells.keys().filter(func(id): return shells[id].drawn()),
+		"speed": absf(ride.driver.speed()) if ride else 0.0,
+		"doorOpen": d_open,
+		"cardIndex": journey.card_index,
+		"endCardOpen": journey.end_card_open,
+		"freeRoam": journey.free_roam,
+		"activeScene": journey.active_scene,
+		"cashCents": journey.cash_cents,
+		"drivenMetres": journey.driven_metres,
+		"previewCount": journey.earned_preview_count(),
+		"productionCount": journey.earned_production_count(),
+	}
+	JavaScriptBridge.eval("window.storyState = " + JSON.stringify(payload) + ";")
+
+
+func _save_now() -> void:
+	if keep:
+		keep.write("auto", snapshot())
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and keep:
+		keep.write("auto", snapshot())
+
+
+func snapshot() -> Dictionary:
+	var door_states := {}
+	for vid in shells:
+		if shells[vid].has_door():
+			door_states[vid] = shells[vid].door_open()
+	return kept.merged({
+		"at": walker.body,
+		"yaw": yaw,
+		"doors": door_states,
+		"ride": ride.state() if ride else kept.get("ride", {}),
+		"journey": journey.snapshot(),
+	}, true)
+
+
+func _restore(from: Dictionary) -> void:
+	if from.is_empty():
+		return
+	kept = from
+	if from.get("journey") is Dictionary:
+		journey.restore(from.journey)
+		clock.hour = journey.hour
+	_mount_scene(journey.active_scene)
+	hud.show_streets()
+	var saved_doors = from.get("doors", {})
+	if saved_doors is Dictionary:
+		for vid in saved_doors:
+			if shells.has(vid):
+				shells[vid].set_doors_open(town.footing, bool(saved_doors[vid]))
+	if ride and from.get("ride") is Dictionary:
+		ride.restore(from.ride, from.get("at", walker.body))
+	var at = from.get("at")
+	if at is Vector3 and at.is_finite() and not is_nan(town.footing.floor_height_at(at)):
+		walker.place(at)
+		_fill_town(at)
+		_show_places(at)
+	if from.get("yaw") is float and is_finite(from.yaw):
+		yaw = from.yaw
+
+
+static func _vec3(arr) -> Vector3:
+	if arr is Array and arr.size() >= 3:
+		return Vector3(float(arr[0]), float(arr[1]), float(arr[2]))
+	return Vector3.INF

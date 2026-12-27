@@ -36,3 +36,34 @@ laptop. It suits somebody who is to look at a build today, without a package to 
   `render_loop_enabled` off, and before 25 December 2026 it drew the whole place twice every other time.
 - **Delay:** two pictures to read back, and what the encoder and the network take. Nobody has measured the whole way from finger to eye yet.
 - **Not there:** gamepads, a text field, a second game beside the first. Tried with Chrome only, as a desktop and as a phone that Chrome played.
+
+## A game in the browser
+
+`web/` holds what a page needs around Godot's own export for the browser (Compatibility, WebGL 2, without threads). `godot/browser.py` in Wanderlust uses all of it in one command.
+
+| | |
+| --- | --- |
+| `join.py`, `slim.py` | Small pieces of a scene joined by material, and no number finer than one can see: fewer things to draw and less to send |
+| `display/simple_files.gd` | Every shader file of a copy of the game, turned for the simple renderer |
+| `web/shell.html` | The page: how far the loading is, then the game |
+| `web/ahead.js` | Shaders made while the files travel, from a list that a run of the game wrote |
+| `web/renderer.js` | Five faults of the simple renderer, mended |
+| `web/pack.mjs`, `web/serve.mjs` | Brotli copies, and a small server that hands them out |
+| `web/publish.mjs` | A page laid out by version, so that an update never mixes with a game that is being played |
+| `web/steady.js` | The game itself in pieces of 16 MB (`pack.mjs` cuts them), each asked for again until it is whole. Without it one break of the line while loading ends in no game |
+| `web/bridge.js` | Laid before Godot's audio worklet by `pack.mjs`: when a picture comes late there is no sound to play, and instead of breaking off, the last moment goes on |
+| `clicks.py` | Where a recording of a game breaks off, comes back or jumps |
+| `web/courier.js` | Fetches files in a worker, so they go on coming while the game sets itself up. `later.gd` uses it if the page has it |
+| `dressing/lighter_files.gd` | The lighter copies of large models, made beforehand instead of at every start |
+| `onward/later.gd` | In the game: files that come while one plays, and whole folders as one parcel |
+| `parcel.gd` | Makes such a parcel |
+
+**Shaders made ahead.** Godot makes a shader when something is first drawn with it and waits until it is there. In Malibu that froze a first visit for about a minute at the start, for ten seconds at dusk and up to six on the road. Each kept WebGL program costs about 1 MB in the renderer and GPU processes, and a full list for every hour and both screen densities has over two thousand, of which a morning drive uses only about six hundred. `ahead.js` therefore tags each program by **screen density** (ordinary `dpr <= 1` vs dense `dpr > 1`) and by **occasion** (`early` before `seen()`, `drive` after `seen()`, plus named occasions such as `dark`, `rain`, `foot`, `foot_dark`, `foot_rain`).
+
+- **Recording:** set `window.atumAheadRecord = true` before the page begins, call `atumAhead.seen()` as soon as the first picture is there, and call `atumAhead.at(name)` whenever the occasion changes (both `linkProgram` and `useProgram` mark the active occasion and density). Save `atumAhead.list()` as `programs.json` beside the page. Record once on an ordinary screen and once on a dense screen, ending with an ordinary drive from the beginning on the dense screen so `early` and `drive` stay in drive order. Write the list again after shaders change.
+- **In play:** `ahead.js` drops rows for the other screen density on load, compiles only `early` and `drive` at startup (finishing `drive` quickly while the curtain is still closed), and keeps the remaining occasions in compact typed arrays (~1 MB instead of ~28 MB of JSON). The game calls `atumAhead.soon(names[, urgent])` ahead of time (for instance from the clock before dusk, when rain begins, or when slowing to a stop); it compiles those programs in the background via `KHR_parallel_shader_compile` and returns a Promise that resolves when `atumAhead.readyFor(names)` (`atumAhead.pending(names) === 0`) becomes true. On a sudden jump in time, weather or place, the game can wait for `readyFor(names)` behind its curtain or hold the visual transition for the short moment while shaders compile in parallel. When an occasion ends, `atumAhead.over(names)` deletes unclaimed programs belonging only to ended occasions (and `seen()` automatically calls `over('early')` 22 s after opening).
+- **`atumAhead.missed`** counts what the list lacks, **`hurried`** what was wanted before anyone had begun it. **Safari keeps no shader store and needs both at 0:** by-occasion `soon()` works identically there without `KHR_parallel_shader_compile`, compiling one program per tick ahead of time.
+
+**When preparation stops.** Ending an occasion also releases anyone awaiting its cancelled work. A link refused by this graphics card is left for Godot to report. If a parallel link has still not completed after 60 seconds, the page releases its unclaimed programs and lets Godot continue. The game's curtain and sky holds each use `hold_limit_ms` (20 seconds by default).
+
+**A page for one computer** needs no more than `node web/serve.mjs FOLDER`. No special headers are needed, because the export has no threads.

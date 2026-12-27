@@ -4,6 +4,8 @@ extends RefCounted
 ## X right, Y up, -Z forward, origin on the ground. A sheet names what each
 ## part does and what each finish is. See PLAYBOOK.md, "Cars from photographs".
 
+const Lighter := preload("lighter.gd")
+const Pictures := preload("../pictures.gd")
 const Paint := preload("paint.gdshader")
 const Glazing := preload("glazing.gdshader")
 const Trim := preload("trim.gdshader")
@@ -18,14 +20,20 @@ var finishes := {}
 var sheet: Dictionary
 
 
-## Read a model file. Lighter copies of each mesh are made for distance.
+## Read a model file. Lighter copies of each mesh are made for distance, or read if they lie beside it (lighter.gd).
 static func read(path: String) -> Node3D:
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
-	var error := doc.append_from_buffer(FileAccess.get_file_as_bytes(path), "", state)
+	var bytes := FileAccess.get_file_as_bytes(path)
+	var error := doc.append_from_buffer(bytes, "", state)
 	assert(error == OK, path)
-	for entry in state.get_meshes():
-		entry.mesh.generate_lods(25.0, 60.0, [])
+	var kept := Lighter.read(path, bytes)
+	bytes = PackedByteArray()
+	var meshes := state.get_meshes()
+	for i in meshes.size():
+		if kept.size() == meshes.size() and Lighter.give(meshes[i].mesh, kept[i]): continue
+		Lighter.make(meshes[i].mesh)
+	kept.clear()
 	return doc.generate_scene(state)
 
 
@@ -76,11 +84,9 @@ var picture_folder := ""
 
 func picture(finish: String, file: String) -> Texture2D:
 	if pictures.has(finish): return pictures[finish]
-	var image := Image.new()
-	var error := image.load_webp_from_buffer(FileAccess.get_file_as_bytes(picture_folder.path_join(file)))
-	assert(error == OK, "No picture called " + file)
-	image.generate_mipmaps()
-	return ImageTexture.create_from_image(image)
+	var tex := Pictures.load_texture(picture_folder.path_join(file))
+	assert(tex != null, "No picture called " + file)
+	return tex
 
 
 ## Where scanned reliefs are kept, one <name>.scan.bin each, by
@@ -91,11 +97,9 @@ var _scans := {}
 
 func scan(id: String) -> Texture2D:
 	if not _scans.has(id):
-		var image := Image.new()
-		var error := image.load_jpg_from_buffer(FileAccess.get_file_as_bytes(scan_folder.path_join(id + ".scan.bin")))
-		assert(error == OK, "No scan called " + id)
-		image.generate_mipmaps()
-		_scans[id] = ImageTexture.create_from_image(image)
+		var tex := Pictures.load_texture(scan_folder.path_join(id + ".scan.bin"))
+		assert(tex != null, "No scan called " + id)
+		_scans[id] = tex
 	return _scans[id]
 
 

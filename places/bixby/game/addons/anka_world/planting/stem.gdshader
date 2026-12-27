@@ -23,7 +23,6 @@ void vertex() {
 }
 
 void fragment() {
-	if (!anka_mine(share, FRAGCOORD.xy)) discard;
 	vec3 got = texture(scan, UV / vec2(1.0, metres)).rgb;
 	vec3 colour = tone * (0.35 + 1.3 * got.b);
 	if (rings > 0.0) {
@@ -31,6 +30,8 @@ void fragment() {
 		float near = smoothstep(0.5, 0.15, fwidth(r));
 		colour *= 1.0 - 0.38 * near * smoothstep(0.32, 0.5, abs(fract(r) - 0.5));
 	}
+	// Only after the pictures are read: a pixel given up earlier leaves its neighbours without the step from which the size of the copy is found.
+	if (!anka_mine(share, FRAGCOORD.xy)) discard;
 	// Splashed earth and moss at the foot.
 	colour *= mix(vec3(0.62, 0.62, 0.5), vec3(1.0), smoothstep(0.0, 0.55, high + 0.25 * got.b));
 	ALBEDO = colour;
@@ -39,5 +40,5 @@ void fragment() {
 	EMISSION = colour * 0.55 * anka_lamplight((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, CAMERA_POSITION_WORLD);
 	ROUGHNESS = 0.88;
 	SPECULAR = 0.25;
-	AO = mix(0.4, 1.0, open);
+	AO = mix(0.4, 1.0, clamp(open, 0.0, 1.0));
 }

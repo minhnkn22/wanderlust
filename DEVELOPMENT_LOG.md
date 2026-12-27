@@ -1,4 +1,37 @@
 # Wanderlust development log
+## Bubuey's lived in, on a morning in May · 27 December 2026
+
+Branch feat/story. Fable's second pass on the café is in: twelve kinds of plant, three who sit and six who stand, the room in baked light, wear, neighbours, and dishes with [names of our own](places/bixby/sources/venues/sm_bubueys/names.json). The first
+morning moved from autumn to late May, since no sun reaches the café's court otherwise, and Dewey Street's light is baked anew for it. An eye opens in the shade there. The car's centre screen shows speed, gear and streets.
+
+The café's white paint had been darkened against a burning out that only desktop pictures of the simple renderer have; the page adds sun and sky before it tones them (`renderer.js` of Atum World). It has its colour again. **Judge light in Chrome**
+(`tools/story_browser_check.mjs --shots`, which now also takes the café's own views) or in Forward+. Engine: Atum World #93, merged after one review by Astra, and pinned.
+
+Checked: `tests/story.gd` 92, Chrome 23 of 23, 16.7 ms in the middle, 72 MB before one can play. Open: stepping out of the room for the first time stops the picture for 5 s (Neon has it), and the streets on the way are still boxes (Opus has them).
+
+## From bed to breakfast without a cut · 27 December 2026
+
+Branch feat/story. The guest room and its bend of Dewey Street stand at their true place in [the real streets](places/bixby/sources/streets/sm/README.md), turned by the 32 degrees that the house has to the compass. One wakes, opens the
+door, gets into the car on the forecourt and drives the 3.7 km to Berkeley Street. `G` lets the car do it. The model street is gone. A place is drawn only within 420 m, so the room and the café are never in memory together.
+
+The town has a hole of 150 m square there, and its ground follows the same laser survey round it. New in Atum World for that: `holes`, `footing.places`, `heights` for a level place, floors that stand turned, plain colours as light as real ones.
+Fine stripes on open ground at a low sun came from too little shadow bias. The browser's copy now has its shaders turned for the simple renderer, without which sky, car and leaves were too dark in the story.
+
+## The road from Dewey Street to breakfast · 27 December 2026
+
+Branch feat/story. [3.5 km of real streets](places/bixby/sources/streets/sm/README.md) on real ground: up 23rd Street from 15 m to 45, along Ocean Park Boulevard, 28th, Stewart, Nebraska and Berkeley Street, with 1,053 houses of which the
+map knows the height of 1,027. The car drove itself from the café to the bend of Dewey Street in 438 s, 3,695 m, without a stop that lasted. Bubuey's stands in it at its true height. Streets come and go with the driver.
+
+Everything there is still plain: boxes for houses, no trees, no signals, and the freeway's bridge over Stewart Street is missing. New in Atum World for it, and tried on two invented quarters: `tools/streets/ways.py` and `strip.py`, yards
+flush with the street, ground filled under roofs and made level under a place. The 2 m survey of 2016 takes some halls for ground, so the smoother model at 10 m is used.
+
+## Breakfast at the real Bubuey's · 27 December 2026
+
+Branch feat/story. The café that Fable built from the laser survey, the county's outlines and the café's own photographs stands in the story on its real block. [A scene now has streets of its own](docs/story-slice.md#a-scene-has-streets-of-its-own): the car
+comes along, the map and the ground change, and a place says itself where its door and counter are. The model café is gone. Played through in Chrome, room to hotel.
+
+It still reads as a clean model. A second pass on light, wear, plants and people is in work, and so is the room on Dewey Street. The road between the two is not built: `N` goes there.
+
 ## A highway that flows, and no limit but the car's · 27 December 2026
 
 Branch feat/less-memory. The owner met too many red lights and asked whether the speed is throttled. Both were so. [The lights are out](docs/godot-signals.md): real ones, but not wanted. The car by itself drove 45 mph and by
@@ -24,6 +57,15 @@ The first page with them drew at 50 ms a frame where the one before it drew at 3
 Engine: Atum World #90 and #91, merged, `9c0c8444`.
 
 Measured on the owner's MacBook in Chrome with the batch before, the sound and the quick start: driving at 33 ms a frame, the curtain opens after 32 s, 19 s of those without movement while the game sets itself up, 365 MB unpacked.
+## Where the trip begins: Dewey Street · 27 December 2026
+
+Branch feat/dewey, in Atum World feat/guest-room. The first place of the story: the guest room where one wakes at 8:06, its porch, and 130 m of the street.
+
+- **The room is measured from pictures, not invented.** The owner asked for the pictures its host has published as the reference. Their cameras were solved and everything measured by known objects. None of them is in Git or in the game. [Which part from which picture](places/bixby/sources/venues/sm_dewey/README.md).
+- **The street is surveyed:** heights, roofs, poles and crowns from a laser, kerbs and paint traced over an aerial photograph, checked by laying them over it.
+- **All light is baked,** indoors for sky and lamps, outdoors for three hours of the day, since a browser has no room for shadow maps. The moving car throws a reckoned shadow.
+- **Shared:** guest-room furniture and fallen cloth, cycle lanes, posts, poles, plain houses and what hangs on them, all in Atum World with tests in a second, invented place.
+- **A fault found on the way:** the pinned engine's leaves do not work in the browser's renderer. Its main has the cure.
 
 ## No clicks, and a car that answers · 27 December 2026
 

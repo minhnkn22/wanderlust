@@ -146,13 +146,15 @@ class Map:
         # What the extract has only in part.
         self.broken = set()
 
-    def place(self, box):
+    def place(self, box, strip=None):
         south, west, north, east = box
         self.plane = Plane((south + north) / 2, (west + east) / 2)
         self.at = {k: self.plane.metres(*v) for k, v in self.nodes.items()}
         for n in self.by.keys() & self.at.keys(): self.at[n] = (self.at[n][0] + self.by[n][0], self.at[n][1] + self.by[n][1])
         a, b = self.plane.metres(west, north), self.plane.metres(east, south)
         self.box = shapely.box(a[0], a[1], b[0], b[1])
+        # A map that strip.py has cut goes no farther than so many metres from its route.
+        if strip: self.box &= shapely.union_all([LineString([self.plane.metres(*p) for p in line]) for line in strip["route"]]).buffer(strip["wide"]).simplify(1)
         # Where the town draws the ground. In open country that is less than the whole map.
         self.own = self.box
 
@@ -237,7 +239,6 @@ class Map:
         # A way goes on for kilometres. It ends where the map does.
         self.edge = set()
         spots, kept, extra = dict(self.at), {}, max(map(int, self.at), default=0)
-        inside = lambda n: self.box.covers(Point(self.at[n]))
         one_ = self.doubled()
         # What stood at the other point of a pair stands at the one that is left.
         signs = {}
@@ -256,25 +257,27 @@ class Map:
                     run = []
                     continue
                 both = LineString([self.at[one], self.at[two]]).intersection(self.box)
-                if both.is_empty or both.geom_type != "LineString" or both.length < 0.05:
+                # One long segment can cross a winding strip more than once. Keep each piece in travel order.
+                pieces = [p for p in polygonless(both) if p.geom_type == "LineString" and p.length >= 0.05]
+                if not pieces:
                     if len(run) > 1: runs.append(run)
                     run = []
                     continue
-                if not run or not inside(one):
-                    if len(run) > 1: runs.append(run)
-                    run = [one]
-                    if not inside(one):
+                for piece in pieces:
+                    if piece.coords[0] != self.at[one]:
+                        if len(run) > 1: runs.append(run)
                         extra += 1
                         run = [str(extra)]
-                        spots[str(extra)] = both.coords[0]
-                        self.edge.add(both.coords[0])
-                if inside(two): run.append(two)
-                else:
-                    extra += 1
-                    spots[str(extra)] = both.coords[-1]
-                    self.edge.add(both.coords[-1])
-                    runs.append(run + [str(extra)])
-                    run = []
+                        spots[str(extra)] = piece.coords[0]
+                        self.edge.add(piece.coords[0])
+                    elif not run: run = [one]
+                    if piece.coords[-1] == self.at[two]: run.append(two)
+                    else:
+                        extra += 1
+                        spots[str(extra)] = piece.coords[-1]
+                        self.edge.add(piece.coords[-1])
+                        runs.append(run + [str(extra)])
+                        run = []
             if len(run) > 1: runs.append(run)
             kept[w] = runs
         used = {n for runs in kept.values() for run in runs for n in run}

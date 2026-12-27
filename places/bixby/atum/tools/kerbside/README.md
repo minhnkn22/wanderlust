@@ -1,0 +1,42 @@
+# The kerb of a street that somebody stands on
+
+(Which cars park along a kerb is found by [tools/measuring/kerbside.py](../measuring/kerbside.py), another thing.)
+
+[tools/streets](../streets/README.md) builds the streets of a whole town. This draws one corner of it as seen by somebody on foot, from a plan of a few lines traced over an aerial photograph: paint that lies on the road's
+own height, posts, poles with their wires, lamps, and with [plain.py](../houses/plain.py) and [yard.py](../houses/yard.py) the houses behind. Everything goes into one mesh by finish, with its light baked into the points, so that
+a bend with fourteen houses costs a browser about eighty draw calls and no shadow map. Needs numpy, scipy, mapbox_earcut, and embreex for the light.
+
+```python
+from tools.kerbside import light, paint, things
+from tools.kerbside.mesh import Mesh, write
+
+m = Mesh()
+kerb = paint.curve([(-60, 12.9), (-40, 9.6), (-20, -1.0), (0, -9.5)])      # metres, x east, z south, the road on its left
+paint.ribbon(m, "paint.green", paint.stretch(kerb, (-41, 9.9), (-31, 5)), 0.45, 2.05, height)
+paint.buffer(m, "paint.white", kerb, 1.35, 2.15, height)                   # two lines and the bars between them
+paint.cyclist(m, "paint.white", at, ahead, height)
+things.flex_post(m, x, y, z)
+seats = things.pole(m, x, y, z, 18.9, arm=(1, 0), arms=((18.6, 2.6), (16.6, 2.4)))
+things.wire(m, seats[0][0], others[0][0])
+rays = light.Rays(triangles, latitude=34.0, declination=-10.0, hours=(8.1, 12.5, 16.8))
+write("corner.glb", {"Corner": [(name, p, n, uv, faces, rays.light(p, n)) for name, (p, n, uv, faces) in m.merged().items()]})
+```
+
+`height(points)` gives the ground at an array of (x, z). A finish is only a name: the game gives it colour and roughness.
+
+| File | What it draws |
+|---|---|
+| [mesh.py](mesh.py) | Sheets, faces, boxes, bars, round things and filled outlines, joined by finish and written as glTF |
+| [paint.py](paint.py) | Lines, dashes, the hatched strip beside a cycle lane, arrows, the cyclist. Sizes follow the American manual for signs and markings (MUTCD, a federal document that anybody may use) |
+| [things.py](things.py) | Posts that give way, wooden poles with cross-arms and insulators, transformers, wires that sag, street lamps |
+| [light.py](light.py) | The sun of any three hours and the open sky at each point |
+
+## What was learned
+
+- **Lay every line over the photograph before building on it.** Half a metre is easy to reach by eye at 0.3 m a pixel, and the laser shows kerbs, poles and the roofs under trees.
+- **A laser sees poles, not wires.** Look for returns more than ten metres high in a square of a metre. Join the poles by their cross-arms' direction.
+- **Shadows need a finer ground than the picture does.** The drawn ground had a point every metre, and its edge threw teeth over the bank behind it. Give the rays the survey's own grid.
+- **Three hours are enough for a story of one day** if the shader blends them. For a sun that wanders freely use shadow maps.
+- **Shade is lit from below as well.** Walls that see only the sky came out nearly black beside a sunlit yard. `wall` and `ground` in `Rays` are what comes back.
+
+`python3 tests/kerb_corner.py` draws a bend in California and a straight quay in the dark of a northern winter and checks both.

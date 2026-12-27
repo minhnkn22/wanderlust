@@ -12,12 +12,12 @@ import zlib
 from pathlib import Path
 
 import numpy as np
-from shapely.geometry import LineString, Point, box
+from shapely.geometry import LineString, Point, Polygon, box
 from shapely.strtree import STRtree
 
 from tools.solids.glb import save
 from .ground import Mesh, Slope, compose, kerbs, paint, picture
-from .town import HERE, Map, buildings, cut, lanes, less, narrow, network, polygons, pull_back
+from .town import HERE, Map, buildings, cut, join, lanes, less, narrow, network, polygons, pull_back
 
 VERSION = 1
 MADE = "atum-world tools/streets"
@@ -100,7 +100,7 @@ def build(folder, out, more=None, changes=None):
     rules = merged(json.loads((HERE / "rules.json").read_text()), more or {})
     source = json.loads((folder / "map.json").read_text())
     town = Map(folder / "map.osm", changes)
-    town.place(source["box"])
+    town.place(source["box"], source.get("strip"))
     heights = surveyed(folder)
     made = lanes(town, rules)
     if rules["country"]:
@@ -117,8 +117,15 @@ def build(folder, out, more=None, changes=None):
         if not (folder / rules["above"]).is_file(): raise SystemExit(f"There is no {rules['above']} beside the map, and the rules name it for the heights of houses")
         with np.load(folder / rules["above"]) as got: laser = {k: got[k] for k in ("height", "at", "step")}
     houses = buildings(town, rules, laser)
+    # Where a place brings its own ground and houses, nothing is drawn. Cars know the way through all the same.
+    own, tree_area = town.own, town.box
+    if town.changes.get("holes"):
+        hole = join([Polygon([town.plane.metres(*p) for p in ring]) for ring in town.changes["holes"]])
+        houses = [h for h in houses if h["shape"].intersection(hole).area < h["shape"].area / 2]
+        town.own = less(own, hole)
+        tree_area = less(tree_area, hole)
     ground = compose(town, made, houses, rules)
-    ground["whole"] = town.own
+    ground["whole"], town.own = town.own, own
     rows = network(town, made, rules, ground["solid"])
     for _ in range(4):
         if not pull_back(made, rows): break
@@ -192,7 +199,7 @@ def build(folder, out, more=None, changes=None):
     write(out / "network.json", dict(version=VERSION, side=rules["side"], lanes=rows))
     write(out / "buildings.json", [dict(id=h["id"], name=h["name"], use=h["use"], height=h["height"], known=h["known"], foot=round(h["foot"], 2), top=round(h["top"], 2),
                                         middle=[round(h["shape"].centroid.x, 2), round(h["shape"].centroid.y, 2)], fronts=h["fronts"]) for h in houses])
-    trees = [np.round(town.at[k[5:]], 2).tolist() for k, t in town.tags.items() if k.startswith("node/") and t.get("natural") == "tree" and town.box.contains_properly(box(*town.at[k[5:]], *town.at[k[5:]]))]
+    trees = [np.round(town.at[k[5:]], 2).tolist() for k, t in town.tags.items() if k.startswith("node/") and t.get("natural") == "tree" and tree_area.contains(Point(town.at[k[5:]]))]
     drive = [r for r in rows if "junction" not in r]
     report = dict(
         streets=len({r["road"] for r in drive}), lanes=len(drive), turns=len(rows) - len(drive), buildings=len(houses),

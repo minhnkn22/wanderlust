@@ -134,6 +134,9 @@ def compose(town, made, houses, rules):
     if walk.is_empty: raised = Polygon()
     elif rules["country"]: raised = less(pave, wet)
     else: raised = cut(join([p for p in polygons(close(less(free, wet))) if p.intersection(walk).area > 0.05]), free)
+    # A yard that one drives onto without a kerb, or ground that a place brings itself.
+    flush = join([Polygon([town.plane.metres(*p) for p in ring]) for ring in town.changes.get("flush", [])])
+    raised = less(raised, flush)
     stone = cut(raised, road.buffer(rules["kerb_stone"], join_style="mitre"))
     # What is as good as nothing makes needles.
     tidy = lambda s: join([p for p in polygons(s) if p.area > 0.002])
@@ -143,7 +146,7 @@ def compose(town, made, houses, rules):
     if not slab.is_empty: layers["concrete_road"], layers["road"] = tidy(less(slab, stone)), tidy(less(layers["road"], slab))
     layers["kerb"] = tidy(stone)
     if not wet.is_empty: layers["water"] = tidy(wet)
-    return dict(layers=layers, raised=raised, road=road, solid=solid, wet=wet, low=less(raised.buffer(0.5), join([raised, solid])) if rules["country"] else road)
+    return dict(layers=layers, raised=raised, road=road, solid=solid, wet=wet, low=less(raised.buffer(0.5), join([raised, solid])) if rules["country"] else join([road, less(cut(flush, town.own), solid)]))
 
 
 def paint(town, made, rules, asphalt):

@@ -14,7 +14,11 @@ plan.json, all in the place's own metres, z to the south:
   moved   [{"line": [[lon, lat, height], ...], "half": 8, "cut": 0.75, "reach": 200}, ...]: earth that was taken away since the survey, such as for a road that was built anew above a landslide. Along the
           line and `half` metres to either side the ground is no higher than told, and rises from there by `cut` metres in each at most, as a fresh slope does, until it meets the old hill. What lies lower stays.
           Farther than `reach` nothing is touched. Lines outside the grid do no harm, so a whole coast can share one list
+  level   [{"ring": [[lon, lat], ...], "height": 47.7, "ease": 30}, ...]: ground that a place of its own needs flat, such as a yard with tables. It meets the old ground over `ease` metres outside the ring. Without a
+          height it is the mean of what lies in the ring, and is printed. A ring wants one step of the grid more than the place itself
+          Instead of a height, `"heights": "its.npz"` beside the plan has a better survey of that place, as this tool saves it, in the metres of the same frame. It must cover the ring
   else    the height where no model knows any, such as 0 for plants. Without it, such a place is refused
+  under   metres: a hole no wider than this is what a survey leaves below a large roof, and is filled smoothly from the ground around it. In a town no second model knows better
   water   the height of still water in the model's own datum, or leave it out
 
 Saves `height`, with `at` and `step` of its grid, in the model's datum and in metres whatever the model's unit, and with `water` also `shore`: how far each point lies from the water's edge, less than nothing on
@@ -167,6 +171,68 @@ def sample(model, frame, x, z, holes=False):
     return np.where(missing, np.nan, (ndimage.map_coordinates(mean, at, order=1, mode="nearest") * scale + offset) * unit)
 
 
+def under(height, step, wide):
+    """Holes up to `wide` metres across, filled from their rim as a skin would lie over them. Larger ones stay open."""
+    from scipy.sparse import lil_matrix
+    from scipy.sparse.linalg import spsolve
+    out = np.array(height, "f8")
+    if np.isnan(out).all(): return out
+    names, _ = ndimage.label(np.isnan(out), np.ones((3, 3)))
+    for nth, box in enumerate(ndimage.find_objects(names), 1):
+        (j0, j1), (i0, i1) = ((s.start, s.stop) for s in box)
+        if max(j1 - j0, i1 - i0) * step > wide: continue
+        around = np.s_[max(j0 - 1, 0):j1 + 1, max(i0 - 1, 0):i1 + 1]
+        part, hole = out[around], names[around] == nth
+        # Another hole may reach into the corner of the box: it is left to its own turn.
+        number = np.full(hole.shape, -1)
+        number[hole] = np.arange(hole.sum())
+        # Only the point itself and its four neighbours enter each row, even under a large roof.
+        matrix, given = lil_matrix((hole.sum(),) * 2), np.zeros(hole.sum())
+        for n, (j, i) in enumerate(np.argwhere(hole)):
+            for v, u in ((j - 1, i), (j + 1, i), (j, i - 1), (j, i + 1)):
+                if not (0 <= v < hole.shape[0] and 0 <= u < hole.shape[1]): continue
+                if hole[v, u]: matrix[n, n] += 1; matrix[n, number[v, u]] -= 1
+                elif np.isfinite(part[v, u]): matrix[n, n] += 1; given[n] += part[v, u]
+        part[hole] = spsolve(matrix.tocsr(), given)
+    return out
+
+
+def flat(height, x, z, frame, places):
+    """The ground with these places made level."""
+    import shapely
+    out = np.array(height, float)
+    (lon, lat), (x0, z0), (east, north) = frame["at"], frame["is"], frame["metres"]
+    gx, gz = np.meshgrid(x, z)
+    spots = shapely.points(gx, gz)
+    for one in places:
+        ring = shapely.Polygon([[x0 + (a - lon) * east, z0 - (b - lat) * north] for a, b in one["ring"]])
+        far = shapely.distance(ring, spots)
+        if not (far == 0).any(): raise ValueError("a level place lies between the points of the grid, or beside it")
+        if "heights" in one:
+            high = surveyed(one["heights"], gx, gz, far == 0)
+            print(f"another survey, {np.abs(out - high)[far == 0].mean():.2f} m off in the mean and {np.abs(out - high)[far == 0].max():.2f} at most")
+            # Outside the ring a gap in the other survey leaves the old ground alone.
+            high = np.where(np.isfinite(high), high, out)
+        else:
+            high = one.get("height", float(out[far == 0].mean()))
+            print(f"level at {high:.2f} m, where the ground was {out[far == 0].min():.2f} to {out[far == 0].max():.2f}")
+        ease = one.get("ease", 30.0)
+        t = np.clip(far / ease, 0, 1) if ease > 0 else (far > 0).astype(float)
+        out = out + (high - out) * (1 - t * t * (3 - 2 * t))
+    return out
+
+
+def surveyed(file, gx, gz, wanted):
+    """The heights of a survey at these points. Beside it, its edge goes on."""
+    from scipy.interpolate import RegularGridInterpolator
+    with np.load(file, allow_pickle=False) as got: y, at, step = got["height"].astype(float), got["at"], float(got["step"])
+    x, z = (at[k] + np.arange(y.shape[1 - k]) * step for k in (0, 1))
+    if (wanted & ((gx < x[0]) | (gx > x[-1]) | (gz < z[0]) | (gz > z[-1]))).any(): raise ValueError(f"{file} does not cover its ring")
+    out = RegularGridInterpolator((z, x), y)(np.stack([np.clip(gz, z[0], z[-1]), np.clip(gx, x[0], x[-1])], -1))
+    if not np.isfinite(out[wanted]).all(): raise ValueError(f"{file} has holes in its ring")
+    return out
+
+
 def dug(height, x, z, frame, moved):
     """The ground after earth was taken away along these lines."""
     out = np.array(height, float)
@@ -208,7 +274,8 @@ def ground(plan):
         key = patiently(lambda: json.load(urllib.request.urlopen(plan["sign"], timeout=60)), plan["sign"])["token"]
         models = ["/vsicurl/" + m[5:] + "?" + key if str(m).startswith("sign:") else m for m in models]
     with ThreadPoolExecutor(4) as pool:
-        read = list(pool.map(lambda m: patiently(lambda: sample(m, plan["frame"], *at, holes=len(models) > 1 or "else" in plan), m), models))
+        read = list(pool.map(lambda m: patiently(lambda: sample(m, plan["frame"], *at, holes=len(models) > 1 or "else" in plan or "under" in plan), m), models))
+    if "under" in plan: read[0] = under(read[0], grid["step"] / finer, plan["under"])
     if plan.get("fit", True):
         fine, told = join(read, grid["step"] / finer, plan.get("ease", 60.0), whole="else" not in plan)
     else:
@@ -223,6 +290,7 @@ def ground(plan):
     if np.isnan(fine).any():
         raise ValueError(f"{np.isnan(fine).mean():.1%} of the grid has no data in the models")
     if plan.get("moved"): fine = dug(fine, *at, plan["frame"], plan["moved"])
+    if plan.get("level"): fine = flat(fine, *at, plan["frame"], plan["level"])
     for one in told:
         print("model {model} fills {filled:.1%}, at most {seam:.2f} m off at the seam".format(**one))
     out = {"height": fine[::finer, ::finer].astype("f4"), "at": np.array(grid["at"], "f8"), "step": np.float64(grid["step"])}
@@ -239,6 +307,8 @@ if __name__ == "__main__":
     a = ask.parse_args()
     with open(a.plan) as f:
         plan = json.load(f)
+    for one in plan.get("level", []):
+        if "heights" in one: one["heights"] = Path(a.plan).parent / one["heights"]
     try:
         got = ground(plan)
     except ValueError as wrong:

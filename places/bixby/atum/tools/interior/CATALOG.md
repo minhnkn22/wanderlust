@@ -5,7 +5,7 @@ Written by `python3 -m tools.interior.catalog`. Do not edit by hand. [README.md]
 Sizes are metres before `size` scales them. Left and right are seen from in front of a fixture. Its handed
 features change sides with `mirror_x`. The footprint is given before turning, `size` in a description after it.
 
-88 archetypes.
+117 archetypes.
 
 A prop's `offset` is `[x, y, z]` in metres from its support's point, in the fixture's own
 directions: x toward its right end (toward its left with `mirror_x`), y up, z toward its
@@ -13,9 +13,9 @@ front. The point is the middle of the support unless the entry says otherwise.
 
 | Kind | Count | Where it goes |
 |---|---|---|
-| fixture | 46 | listed under `fixtures`, with `room`, `pos`, `yaw_deg` and optional `size` |
+| fixture | 69 | listed under `fixtures`, with `room`, `pos`, `yaw_deg` and optional `size` |
 | opening | 6 | listed under `openings`, on a wall between two rooms |
-| prop | 14 | listed under `props`, on a support or on a floor |
+| prop | 20 | listed under `props`, on a support or on a floor |
 | part | 11 | drawn by another archetype, or listed under `fixtures` on its own |
 | shell | 11 | drawn from the rooms and walls. Not listed by itself |
 
@@ -78,6 +78,24 @@ Shower behind glass, or open to the room with a strip in the floor, with a separ
 | `kerb` | false | true or false | A raised stone kerb under the glass. |
 | `curtain` | 0 | 0 to 0.9 | Share of the front that a cloth curtain covers, from the end without the door. |
 
+### `slab_vanity`
+
+A bathroom cabinet with flush white fronts on bar pulls: two doors under the basin, a stack of drawers, a stone top with an oval basin, and a frameless mirror.
+
+- Footprint: 1.18 × 0.53 m (width × depth)
+- Handed features (facing the front): `drawers` (right by default)
+- Supports: `top` at 0.84 m
+- Finish slots: `counter` = stone.counter, `bowl` = ceramic.white, `tap` = metal.chrome, `fronts` = joinery.white, `pulls` = metal.steel, `dark` = metal.graphite, `glass` = mirror
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `width` | 1.18 | 0.6 to 2.4 |  |
+| `depth` | 0.53 | 0.42 to 0.65 |  |
+| `height` | 0.84 | 0.76 to 0.95 |  |
+| `drawer_side` | right | `left` · `right` | End with the drawers. Facing the front. |
+| `drawer_width` | 0.36 | 0 to 0.8 |  |
+| `mirror_top` | 2.05 | 1.4 to 2.5 |  |
+
 ### `toilet`
 
 Toilet with a real bowl under its lid and an optional washlet panel.
@@ -137,6 +155,268 @@ Wall-hung washstand: a stone top with one or two sunken bowls, drawers, an open 
 | `backsplash` | 0.1 | 0 to 0.4 |  |
 | `lit` | true | true or false | Thin lights over and under the mirror and under the cabinet. |
 | `glow` | 0.35 | 0.02 to 2 | Strength of each light for each metre. |
+
+## Cafe
+
+### `basket_lamp`
+
+A shade woven of cane, open below: hoops that grow wider downward, staves between them, and the lamp seen through them.
+
+- Footprint: 0.5 × 0.5 m (width × depth)
+- Finish slots: `weave` = textile.light, `cord` = metal.graphite
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `drop` | 0.9 | 0.3 to 2.2 | Ceiling to the basket's rim. |
+| `diameter` | 0.5 | 0.25 to 0.9 |  |
+| `height` | 0.34 | 0.15 to 0.7 |  |
+
+### `bracket_shelf`
+
+Rough boards on the wall, each on brackets with a strut, as a shop of reclaimed timber has them.
+
+- Footprint: 1.5 × 0.28 m (width × depth)
+- Supports: `shelf_1` at 1.5 m, `shelf_2` at 1.86 m
+- Finish slots: `wood` = timber.frame
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `width` | 1.5 | 0.4 to 3.0 |  |
+| `depth` | 0.28 | 0.12 to 0.45 |  |
+| `bottom` | 1.5 | 0.3 to 2.4 | Top of the lower board above the floor. |
+| `boards` | 2 | 1 to 4 |  |
+| `rise` | 0.36 | 0.2 to 0.6 | From one board to the next. |
+
+### `ceiling_fan`
+
+A fan on a rod under the ceiling, with flat blades of wood on arms. A game that turns it finds its hub at the origin's `drop` below.
+
+- Footprint: 1.3 × 1.3 m (width × depth)
+- Finish slots: `body` = joinery.white, `blade` = timber.frame
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `diameter` | 1.3 | 0.9 to 1.8 |  |
+| `drop` | 0.35 | 0.2 to 1.0 | Ceiling to the blades. |
+| `blades` | 4 | 3 to 5 |  |
+| `turn` | 20 | 0 to 90 | Where the blades stand, in degrees. |
+
+### `coffee_urn`
+
+A steel urn on three feet with a tap at the front, for brewed coffee and for milk.
+
+- Footprint: 0.22 × 0.28 m (width × depth)
+- Finish slots: `body` = metal.steel, `dark` = metal.black
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `height` | 0.42 | 0.25 to 0.7 |  |
+| `radius` | 0.11 | 0.06 to 0.2 |  |
+
+### `espresso_machine`
+
+A café's machine as its barista sees it from +Z: groups with their handles, two steam wands, a rail of cups on top.
+
+- Footprint: 0.82 × 0.56 m (width × depth)
+- Finish slots: `body` = metal.steel, `dark` = metal.black, `bright` = metal.chrome, `cup` = ceramic.white
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `groups` | 2 | 1 to 3 | Brewing groups. |
+| `width` | 0 | 0 to 1.2 | 0 gives 0.38 m and 0.22 a group. |
+
+### `longboard`
+
+A surfboard that leans in a corner with its nose up, or hangs flat on the wall.
+
+- Footprint: 0.57 × 0.5 m (width × depth)
+- Styles: `leaning`, `hung`
+- Finish slots: `board` = accent.warm, `stringer` = joinery.light
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `length` | 2.75 | 1.6 to 3.4 | Nine feet is a longboard. |
+| `width` | 0.57 | 0.4 to 0.62 |  |
+| `lean` | 0.1 | 0 to 0.3 | How far its foot stands from the wall, as a share of its length. |
+| `bottom` | 1.6 | 0.35 to 2.5 | hung: its middle line above the floor. |
+
+### `menu_board`
+
+A board in a timber frame on the wall behind a counter. What is written on it the game writes, at `face`.
+
+- Footprint: 2.4 × 0.04 m (width × depth)
+- Supports: `face` at 2.35 m
+- Finish slots: `board` = accent.board, `frame` = timber.frame
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `width` | 2.4 | 0.6 to 4.0 |  |
+| `height` | 0.9 | 0.4 to 1.6 |  |
+| `bottom` | 1.9 | 0.6 to 2.6 | Lower edge above the floor. |
+
+### `pastry_case`
+
+A glazed case of timber rails that stands on a counter, open to the staff behind. Its boards carry what was baked that morning.
+
+- Footprint: 1.2 × 0.5 m (width × depth)
+- Finish slots: `frame` = timber.frame, `glass` = glass, `board` = joinery.light, `bake` = accent.bake, `bake_dark` = accent.crust, `paper` = ceramic.white
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `width` | 1.2 | 0.5 to 2.0 |  |
+| `depth` | 0.5 | 0.3 to 0.7 |  |
+| `height` | 0.46 | 0.25 to 0.7 |  |
+| `tiers` | 2 | 1 to 3 |  |
+| `filled` | true | true or false | With pastries on boards. |
+
+### `pipe_run`
+
+A painted pipe under the ceiling on hangers, as an old shed shows its water and its air.
+
+- Footprint: 3 × 0.08 m (width × depth)
+- Finish slots: `pipe` = joinery.white
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `length` | 3 | 0.5 to 12.0 |  |
+| `drop` | 0.18 | 0.06 to 0.8 | Ceiling to the pipe's middle. |
+| `radius` | 0.04 | 0.012 to 0.12 |  |
+| `bend` | true | true or false | It turns up into the ceiling at its right end. |
+
+### `service_counter`
+
+A counter to order at: a slab on a body whose front is tiled in running bond. Guests stand at +Z. With `returns` it turns a corner.
+
+- Footprint: 3.6 × 0.75 m (width × depth)
+- Supports: `top` at 1.07 m, `left` at 1.07 m, `right` at 1.07 m, `back` at 1.07 m, `corner` at 1.07 m
+- Finish slots: `top` = stone.counter, `tiles` = accent.cool, `tiles_b` = tile.cool, `grout` = accent.grout, `inside` = joinery.light, `kick` = metal.graphite
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `width` | 3.6 | 1.0 to 8.0 |  |
+| `depth` | 0.75 | 0.5 to 1.2 |  |
+| `height` | 1.07 | 0.85 to 1.2 | Top of the slab: 1.07 m is the common counter to stand at. |
+| `tile` | 0.2 | 0.05 to 0.6 | Length of a tile on the front. They are half as high. |
+| `tile_height` | 0 | 0 to 0.6 | Height of a tile, if not half its length: as much as the length for square ones. |
+| `gate` | 0 | 0 to 1.2 | A gap for the staff at the left end. |
+| `slab` | 0.05 | 0.03 to 0.12 | Thickness of the top. 0.05 is stone, 0.09 a baulk of old timber. |
+| `returns` | 0 | 0 to 3.0 | Length of a leg that turns back toward the staff at the right end: the counter has a corner. |
+| `handmade` | 0 | 0 to 1 | Tiles that were cut and glazed by hand: so much of 3 mm do they stand out of line, and every third is of the second glaze. |
+
+### `shelf_goods`
+
+A row of what a café sells and uses, one thing beside the next for the width of a shelf: cups in stacks, jars of beans and leaves, paper bags with a label, cans. Each is a few flat faces, for a shelf holds dozens.
+
+- Footprint: 1.2 × 0.2 m (width × depth)
+- Styles: `mixed`, `cups`, `jars`, `bags`, `cans`
+- Finish slots: `cup` = ceramic.white, `jar` = glass, `lid` = metal.brass, `fill` = accent.bake, `fill_dark` = accent.crust, `bag` = textile.light, `label` = joinery.white, `can` = metal.steel, `band` = accent.warm
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `width` | 1.2 | 0.2 to 3.0 | Of the row. |
+| `depth` | 0.2 | 0.1 to 0.4 |  |
+| `seed` | 1 | 0 to 99 |  |
+
+### `skylight`
+
+A window in the roof, seen from the room: a white shaft and the bright pane at its top. The tool cuts no hole into the ceiling, so the shaft hangs a hand below it, and the day it lets in is a strip of light for the bake. A patch of sun is the game's to add.
+
+- Footprint: 1.2 × 0.8 m (width × depth)
+- Finish slots: `frame` = joinery.white
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `length` | 1.2 | 0.4 to 3.0 |  |
+| `width` | 0.8 | 0.3 to 2.0 |  |
+| `well` | 0.25 | 0.05 to 0.8 | How deep the shaft is seen from below. |
+| `power` | 1.6 | 0 to 6 | What the bake lets it throw down, as a strip of lamps would. |
+
+### `till`
+
+A screen on a stand that tips toward the staff at -Z, a reader for cards before it toward the guest, a drawer below.
+
+- Footprint: 0.4 × 0.42 m (width × depth)
+- Finish slots: `body` = metal.black, `screen` = panel.black, `stand` = metal.steel
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `drawer` | true | true or false | A cash drawer under it. |
+
+## Court
+
+### `director_chair`
+
+A folding chair of crossed legs with a cloth seat and back, as film crews and cafés have them.
+
+- Footprint: 0.56 × 0.46 m (width × depth)
+- Finish slots: `frame` = timber.frame, `cloth` = textile.seat
+- Loose furniture
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `width` | 0.56 | 0.5 to 0.62 |  |
+| `seat` | 0.46 | 0.42 to 0.78 | Top of the cloth. A tall one for a counter has 0.76. |
+
+### `glazed_pot`
+
+A large pot for a shrub or a small tree: a straight tall one, a bowl, an urn or a drum.
+
+- Footprint: 0.48 × 0.48 m (width × depth)
+- Styles: `tall`, `bowl`, `urn`, `drum`
+- Supports: `soil` at 0.51 m
+- Finish slots: `pot` = accent.cool, `soil` = accent.soil
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `radius` | 0.24 | 0.08 to 0.6 | At its widest. |
+| `height` | 0.55 | 0.12 to 1.1 |  |
+
+### `picket_fence`
+
+A panel of flat pickets on two rails, as before a front yard. With `feet` it is one that a café sets out.
+
+- Footprint: 2.4 × 0.3 m (width × depth)
+- Finish slots: `wood` = joinery.white, `feet` = accent.concrete
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `length` | 2.4 | 0.6 to 6.0 |  |
+| `height` | 1.05 | 0.6 to 1.5 |  |
+| `picket` | 0.09 | 0.04 to 0.14 | Width of a picket. |
+| `gap` | 0.065 | 0.02 to 0.12 |  |
+| `feet` | true | true or false | Stands on blocks, to be moved in the evening. |
+
+### `picnic_table`
+
+The A-frame table with a bench on either side, of boards 38 mm thick: five on top, two a bench.
+
+- Footprint: 1.83 × 1.5 m (width × depth)
+- Supports: `top` at 0.75 m, `left` at 0.75 m, `right` at 0.75 m
+- Finish slots: `boards` = joinery.white, `frame` = joinery.white
+- Loose furniture
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `length` | 1.83 | 1.2 to 2.44 | Along the boards. Six feet is the common one, eight the long one. |
+| `height` | 0.75 | 0.68 to 0.8 | Top of the table. |
+| `seat` | 0.44 | 0.38 to 0.48 | Top of the benches. |
+| `board` | 0.14 | 0.085 to 0.24 | Width of a board: 0.14 is a 2 by 6. |
+| `thick` | 0.038 | 0.02 to 0.05 |  |
+
+### `planter_box`
+
+A trough of boards on edge with corner posts, filled with earth to a hand below the rim.
+
+- Footprint: 1.2 × 0.45 m (width × depth)
+- Supports: `soil` at 0.55 m
+- Finish slots: `boards` = timber.frame, `soil` = accent.soil
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `width` | 1.2 | 0.4 to 3.0 |  |
+| `depth` | 0.45 | 0.25 to 1.0 |  |
+| `height` | 0.6 | 0.3 to 1.0 |  |
+| `board` | 0.14 | 0.08 to 0.2 | Height of one board. |
 
 ## Decor
 
@@ -246,6 +526,25 @@ A cushion that leans back, a flat bed pillow or a round bolster.
 | `height` | 0.42 | 0.15 to 0.8 |  |
 | `depth` | 0.14 | 0.05 to 0.5 |  |
 | `seed` | 1 | 0 to 99 |  |
+
+### `slat_blind`
+
+A blind of flat painted slats on ladder cords, under a moulded valance.
+
+- Footprint: 1.02 × 0.08 m (width × depth)
+- Handed features (facing the front): `wand` (left by default)
+- Finish slots: `slats` = joinery.white, `valance` = joinery.white, `cord` = textile.sheet
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `width` | 1.02 | 0.3 to 3 |  |
+| `height` | 1.25 | 0.3 to 2.6 | With its valance. |
+| `bottom` | 0.82 | 0 to 2.4 | Lower edge above the floor. |
+| `slat` | 0.05 | 0.024 to 0.09 | Depth of a slat. |
+| `pitch` | 0.043 | 0.018 to 0.08 |  |
+| `tilt` | 22 | -80 to 80 | Degrees. Positive tips the room edge down. |
+| `slats` | true | true or false | Off leaves them to a game that turns them. |
+| `wand` | left | `left` · `right` | End with the tilt wand. Facing the front. |
 
 ### `split_ac`
 
@@ -746,6 +1045,18 @@ Tiers of hanging glass bars on metal rings, wide above and narrow below, lit fro
 | `tiers` | 3 | 1 to 4 |  |
 | `height` | 0.5 | 0.15 to 1.2 | Of all tiers together. |
 
+### `dome_light`
+
+The flush lamp of American bedrooms: a bowl of opal glass in a stepped metal ring.
+
+- Footprint: 0.33 × 0.33 m (width × depth)
+- Finish slots: `ring` = metal.steel, `bowl` = light
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `width` | 0.33 | 0.2 to 0.6 | Diameter. |
+| `glow` | 0.55 | 0 to 3 | Strength in a bake. |
+
 ### `downlight`
 
 Recessed spot: a realtime light, its bake pool and a visible fitting.
@@ -756,6 +1067,19 @@ Recessed spot: a realtime light, its bake pool and a visible fitting.
 |---|---|---|---|
 | `radius` | 0.066 | 0.03 to 0.15 |  |
 | `face` | deep | `deep` · `flush` | Deep: a small lamp behind a dark baffle. Flush: a panel that glows from rim to rim. A unit sets it for all under `shell`. |
+
+### `gooseneck_lamp`
+
+A desk lamp with a heavy round foot, a bent neck and a small spun shade. It looks towards local +Z.
+
+- Footprint: 0.15 × 0.35 m (width × depth)
+- Finish slots: `metal` = metal.steel, `bulb` = light
+- Loose furniture
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `height` | 0.4 | 0.25 to 0.7 |  |
+| `reach` | 0.2 | 0.08 to 0.4 | From the foot to the shade. |
 
 ### `led_strip`
 
@@ -780,6 +1104,19 @@ Hanging lamp over a table or island.
 |---|---|---|---|
 | `drop` | 0.9 | 0.2 to 2.2 | Ceiling to the shade's lower edge. |
 | `diameter` | 0.36 | 0.12 to 0.9 |  |
+
+### `vanity_bar`
+
+A long shade of opal glass over a bathroom mirror, in slim metal bands.
+
+- Footprint: 0.62 × 0.11 m (width × depth)
+- Finish slots: `metal` = metal.chrome, `shade` = light
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `width` | 0.62 | 0.3 to 1.6 |  |
+| `centre` | 2.12 | 1.6 to 2.6 |  |
+| `glow` | 0.7 | 0 to 3 |  |
 
 ## Media
 
@@ -846,6 +1183,23 @@ Swing door with frame, leaf, lever and a leaf collider that follows it.
 | `shut` | false | true or false | An inner door that should be found shut. It is drawn open all the same, see `rests` in the README. A door to the outside is drawn shut. |
 | `side_leaf` | 0 | 0 to 0.7 | Width of a narrow fixed leaf with one tall pane, at the end away from the hinge. 0 for none. |
 | `threshold` | 0 | 0 to 0.04 | Height of a stone sill across the foot of the opening, as at bathrooms. 0 for none. |
+
+### `flush_door`
+
+The leaf of a plain painted door on three butt hinges, with a lever on a round rose on both sides. Its casing belongs to the wall.
+
+- Footprint: 0.76 × 0.12 m (width × depth)
+- Handed features (facing the front): `hinge` (left by default)
+- Finish slots: `leaf` = joinery.white, `metal` = metal.steel, `dark` = metal.graphite
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `width` | 0.76 | 0.5 to 1.1 |  |
+| `height` | 2.03 | 1.8 to 2.4 |  |
+| `hinge` | left | `left` · `right` | End with the hinges. Facing the front. |
+| `angle` | 0 | 0 to 175 | How far it stands open, towards the viewer. |
+| `lock` | true | true or false | A keyhole in the lever. |
+| `hook` | false | true or false | Hooks over its upper edge. |
 
 ### `landing`
 
@@ -1073,6 +1427,20 @@ An upholstered footstool, a tapered pouf with a pad on top, or a round seat on f
 |---|---|---|---|
 | `height` | 0.42 | 0.25 to 0.8 |  |
 
+### `task_chair`
+
+A black office chair: a padded back on a curved bar, loop arms, a gas post and five castors.
+
+- Footprint: 0.62 × 0.62 m (width × depth)
+- Finish slots: `cover` = panel.black, `shell` = metal.graphite, `frame` = metal.black, `post` = metal.steel
+- Loose furniture
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `seat` | 0.46 | 0.38 to 0.56 |  |
+| `back` | 0.98 | 0.8 to 1.3 | Upper edge of the back. |
+| `arms` | true | true or false |  |
+
 ## Shell
 
 ### `baseboard`
@@ -1198,6 +1566,29 @@ Bed with its head at local -Z: a platform, a white box, a thin metal frame, or a
 | `rows` | 1 | 1 to 3 | upholstered_channel: pads one above the other. |
 | `drawers` | 2 | 0 to 3 | Light fronts along each side of the base. |
 
+### `board_bed`
+
+A bed with its head at local -Z: dark boards in a frame of square black tube, two leaning boards at the head, and a duvet that hangs in its own folds.
+
+- Footprint: 1.87 × 2.25 m (width × depth)
+- Supports: `pillows` at 0.54 m
+- Finish slots: `boards` = joinery.deep, `slats` = joinery.light, `frame` = metal.black, `mattress` = textile.sheet, `duvet` = textile.light, `lining` = textile.runner, `piping` = accent.warm
+- Loose furniture
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `width` | 1.67 | 0.9 to 2.1 | Across the frame. |
+| `length` | 2.15 | 1.9 to 2.3 |  |
+| `rail` | 0.33 | 0.2 to 0.5 | Upper edge of the side boards. |
+| `mattress` | 0.24 | 0.12 to 0.4 | Its thickness. |
+| `headboard_top` | 1 | 0.6 to 1.5 |  |
+| `dressed` | true | true or false | Duvet and pillows, let down by ``cloth.drape``. |
+| `hang` | 0.27 | 0.05 to 0.6 | Cloth over each side. |
+| `shift` | 0 | -0.3 to 0.3 | How far the duvet has slipped to the right, facing the foot. |
+| `turned` | 0.21 | 0 to 0.5 | Width of the duvet's edge that is turned back and shows its other face. |
+| `pillows` | 2 | 0 to 2 |  |
+| `seed` | 3 | 0 to 999 |  |
+
 ## Soft
 
 ### `curtain`
@@ -1243,6 +1634,22 @@ Upright case with evenly spaced boards and optional doors below.
 | `lit` | false | true or false | A thin light under each board, near the back. |
 | `glow` | 0.06 | 0.005 to 1 | Strength of each light for each metre. |
 
+### `bypass_doors`
+
+Two flush doors that slide past one another across a closet. The face of the wall is at local z = 0 and the doors stand behind it.
+
+- Footprint: 1.78 × 0.1 m (width × depth)
+- Handed features (facing the front): `front` (right by default)
+- Finish slots: `leaves` = joinery.white, `track` = metal.steel, `pull` = metal.steel
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `width` | 1.78 | 1.0 to 3.2 |  |
+| `height` | 2.04 | 1.8 to 2.6 |  |
+| `open` | 0.49 | 0 to 0.5 | Share of the opening that is free. |
+| `front` | right | `left` · `right` | End at which the outer leaf stands. Facing the front. |
+| `fascia` | 0.075 | 0.03 to 0.2 |  |
+
 ### `console`
 
 Entry cabinet with stepped mouldings and ring pulls, or a slab on a fan of bent slats.
@@ -1258,6 +1665,23 @@ Entry cabinet with stepped mouldings and ring pulls, or a slab on a fan of bent 
 | `doors` | 2 | 1 to 4 |  |
 | `frames` | 4 | 1 to 4 | moulded_doors: mouldings one inside the other on each door. Four make steps, fewer lie apart on a flat front. |
 | `legs` | splayed | `splayed` · `sabre` | moulded_doors: four round legs, or an apron on legs that curve outward. |
+
+### `drawer_chest`
+
+A chest of drawers with framed fronts and slim bowed pulls.
+
+- Footprint: 0.82 × 0.5 m (width × depth)
+- Supports: `top` at 1.04 m
+- Finish slots: `body` = joinery.deep, `pulls` = metal.graphite
+- Loose furniture
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `width` | 0.82 | 0.35 to 1.8 |  |
+| `depth` | 0.5 | 0.3 to 0.7 |  |
+| `height` | 1.04 | 0.4 to 1.5 |  |
+| `drawers` | 4 | 1 to 7 |  |
+| `frame` | 0.05 | 0 to 0.1 | Width of the raised frame round each front. 0 is plain. |
 
 ### `shoe_cabinet`
 
@@ -1391,3 +1815,20 @@ A slab with round corners, on two fans of slats, on four legs or on stone slabs 
 | `length` | 1.6 | 0.8 to 3 |  |
 | `width` | 0.85 | 0.6 to 1.3 |  |
 | `corner` | 0.12 | 0 to 0.4 | Radius of the top's corners. |
+
+### `leg_table`
+
+A plain top on four round legs with screw plates.
+
+- Footprint: 1 × 0.6 m (width × depth)
+- Supports: `top` at 0.73 m
+- Finish slots: `top` = joinery.white, `legs` = joinery.white, `feet` = metal.graphite
+- Loose furniture
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `width` | 1 | 0.5 to 2.2 |  |
+| `depth` | 0.6 | 0.4 to 1.0 |  |
+| `height` | 0.73 | 0.4 to 1.1 |  |
+| `top` | 0.034 | 0.012 to 0.06 |  |
+| `leg` | 0.04 | 0.02 to 0.08 | Diameter. |

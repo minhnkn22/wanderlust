@@ -407,7 +407,7 @@
   },
   "in-dark": {
    "kind": "inside",
-   "pigment": "#050506",
+   "pigment": "#2c2c2f",
    "rough": 0.6,
    "metal": 0.0
   },

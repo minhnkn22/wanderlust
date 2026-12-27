@@ -28,6 +28,10 @@ backing scale, as do mouse deltas. Restart after connecting a denser screen
 if it exceeds the launch maximum. See the [display server](https://github.com/godotengine/godot/blob/4.7.2-stable/platform/macos/display_server_macos.mm#L1508-L1534)
 and [window delegate](https://github.com/godotengine/godot/blob/4.7.2-stable/platform/macos/godot_window_delegate.mm#L222-L251).
 
+## The simple renderer
+
+A browser draws with Godot's Compatibility renderer. `simple.gd` makes shaders that were written for the full one look the same there, `stack.gd` fits a ground with many scans into the sixteen pictures that a browser gives a surface, and `ahead.gd` coordinates occasion-based shader preparation with `tools/play/web/ahead.js` (recording tags, proactive `soon()`/`over()`, curtain wait, and bounded sky holds without place-specific rules). All do nothing in the full renderer. What cannot be mended from inside a game, `tools/play/web/renderer.js` mends in the page. Glow and ambient occlusion are best switched off there: they take the picture through a buffer that cuts off all that is brighter than white.
+
 ## Cost
 
 MacBook Air M2, four Malibu views, uncapped offscreen mean frame time

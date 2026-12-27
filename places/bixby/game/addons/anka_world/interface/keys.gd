@@ -54,6 +54,14 @@ func _works(row: Dictionary, state: String) -> bool:
 	return row["in"].is_empty() or row["in"].has(state)
 
 
+## The key of an event by its name on this keyboard, the same in a browser as in an app. There Shift and 4 come as "$", and Shift and / as "?".
+static func code(event: InputEventKey) -> int:
+	if event.unicode == 63 or event.keycode == KEY_QUESTION: return KEY_SLASH
+	var letter: bool = event.keycode >= KEY_A and event.keycode <= KEY_Z
+	var plain: bool = event.physical_keycode > KEY_SPACE and event.physical_keycode < KEY_A or event.physical_keycode > KEY_Z and event.physical_keycode < 256
+	return event.physical_keycode if not event.keycode or plain and not letter else event.keycode
+
+
 ## The id of what a key press asks for, or "". Held keys do not repeat.
 func pressed(event: InputEvent, state: String) -> String:
 	if not event is InputEventKey or not event.pressed or event.echo or event.meta_pressed or event.ctrl_pressed or event.alt_pressed: return ""
@@ -91,7 +99,8 @@ func cap(id: String) -> String:
 
 static func _name(key: int) -> String:
 	var label := 0
-	if DisplayServer.get_name() != "headless": label = DisplayServer.keyboard_get_label_from_physical(key)
+	# A browser does not tell what is printed on a key, and complains about each question.
+	if DisplayServer.get_name() not in ["headless", "web"]: label = DisplayServer.keyboard_get_label_from_physical(key)
 	return OS.get_keycode_string(label if label else key).replace("Escape", "Esc").replace("Slash", "/").replace("Comma", ",").replace("Period", ".")
 
 

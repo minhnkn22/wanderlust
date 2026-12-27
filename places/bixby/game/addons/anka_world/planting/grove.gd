@@ -17,6 +17,8 @@ const DEFAULTS := {
 	"bodies": 900.0, "cell": 48.0, "block": 320.0, "breeze": 0.1,
 	# Whether plants in the second form throw shade.
 	"mid_shadows": true,
+	# Whether far plants stand in the fog of the scene's Environment. Else in lighting/air.gdshaderinc, for which their materials have to be bound.
+	"scene_fog": false,
 }
 const STRIDE := 5
 
@@ -35,6 +37,7 @@ var _sorted := Vector3.INF
 var _count := 0
 
 
+const Pictures := preload("../pictures.gd")
 # Several groves of the same plants share their pictures for as long as one of them lives.
 static var _shared := {}
 
@@ -42,13 +45,8 @@ static var _shared := {}
 static func picture(path: String) -> ImageTexture:
 	var kept: ImageTexture = _shared[path].get_ref() if _shared.has(path) else null
 	if kept: return kept
-	var image := Image.new()
-	var data := FileAccess.get_file_as_bytes(path)
-	# Bark is a JPEG: WebP would halve the colours, and two of them are the way its relief faces.
-	var jpeg := data.size() > 2 and data[0] == 0xff and data[1] == 0xd8
-	if (image.load_jpg_from_buffer(data) if jpeg else image.load_webp_from_buffer(data)) != OK: return null
-	image.generate_mipmaps()
-	kept = ImageTexture.create_from_image(image)
+	kept = Pictures.load_texture(path)
+	if kept == null: return null
 	_shared[path] = weakref(kept)
 	return kept
 
@@ -92,6 +90,10 @@ func _material(shader: Shader, from: float, to: float) -> ShaderMaterial:
 	mat.set_shader_parameter("breeze", profile.breeze)
 	_materials.append(mat)
 	return mat
+
+
+# A place whose air is its Environment's fog says so, or its far plants stand clear and dark in the haze.
+func _afar() -> Shader: return preload("far_fogged.gdshader") if profile.scene_fog else preload("far.gdshader")
 
 
 ## Light that falls on level ground in display units, lighting/light_rig.gd: some of it comes through the leaves, so that a crown is green from below
@@ -190,7 +192,7 @@ func plant(kind: String, rows: PackedFloat32Array) -> void:
 
 func finish() -> void:
 	var panes := _panes()
-	var look := _material(preload("far.gdshader"), profile.mid, 1e7)
+	var look := _material(_afar(), profile.mid, 1e7)
 	look.set_shader_parameter("map", picture(_folder.path_join("far.bin")))
 	look.set_shader_parameter("faces", picture(_folder.path_join("far_n.bin")))
 	look.set_shader_parameter("cells", Vector2(book.far.across * 3, book.far.down))

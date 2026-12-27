@@ -1,0 +1,220 @@
+extends RefCounted
+## Loads a plain block venue shell scene and derives floors, collision blocks, door blocks, and named anchors from it.
+## Visual replacement: swap the shell .tscn (keeping Floors, Solids, Anchors nodes) without touching story scripts.
+##
+## A place knows its floors, walls and anchors from the moment it is mounted, and is drawn only while somebody is within `reach`: `near(eye)`
+## every frame sees to that. `outside` is a script for what stands round it in the same frame, with ground of its own in a hole of the town:
+## `square()` (a Rect2 in the town's directions, counted from the place's zero), `height(x, z)` in the place's frame, `attach_to(ground)`,
+## `detach_from(ground)`.
+
+var venue_id := ""
+var root: Node3D
+## Where the place stands in the scene, and how it is turned.
+var frame := Transform3D.IDENTITY
+var anchors := {}
+var turns := {}
+var floors := []
+var blocks := {}
+var doors := {}
+var _door_nodes := {}
+## Metres from which on the place is drawn. It goes again a fifth farther out.
+var reach := INF
+var outside: Node3D
+var _outside := ""
+var _parent: Node3D
+var _packed: PackedScene
+var _ground
+signal came
+
+
+func mount(parent: Node3D, id: String, shell_path: String, at: Vector3, yaw := 0.0, outside_path := "") -> bool:
+	unmount()
+	venue_id = id
+	frame = Transform3D(Basis(Vector3.UP, yaw), at)
+	if not ResourceLoader.exists(shell_path):
+		push_error("Missing shell scene: " + shell_path)
+		return false
+	_packed = load(shell_path)
+	if _packed == null:
+		push_error("Could not load shell scene: " + shell_path)
+		return false
+	_parent = parent
+	_outside = outside_path
+	_ready_root()
+	_extract()
+	return true
+
+
+func _ready_root() -> void:
+	root = _packed.instantiate()
+	root.transform = frame
+	for key in _door_nodes: _door_nodes[key] = root.get_node("Solids/" + String(key).get_slice(":", 1))
+
+
+func drawn() -> bool:
+	return is_instance_valid(root) and root.is_inside_tree()
+
+
+## Draws the place when somebody comes near, and lets it go when they are far. True if it has just come.
+func near(eye: Vector3) -> bool:
+	var away := Vector2(eye.x - frame.origin.x, eye.z - frame.origin.z).length()
+	if not drawn() and away < reach:
+		_parent.add_child(root)
+		for key in doors: _door_nodes[key].visible = not doors[key]
+		if _outside:
+			outside = load(_outside).new()
+			outside.transform = frame
+			_parent.add_child(outside)
+			if _ground: _settle()
+		came.emit()
+		return true
+	if drawn() and away > reach * 1.2:
+		_leave()
+		_ready_root()
+	return false
+
+
+func _leave() -> void:
+	if is_instance_valid(root):
+		if root.is_inside_tree(): root.queue_free()
+		else: root.free()
+	if is_instance_valid(outside):
+		if _ground: _lift()
+		outside.queue_free()
+	outside = null
+
+
+# Its ground lies in a hole of the town.
+func _settle() -> void:
+	outside.attach_to(_ground)
+	var back := frame.affine_inverse()
+	var here := outside
+	var at: Rect2 = here.square()
+	at.position += Vector2(frame.origin.x, frame.origin.z)
+	_ground.places.append({"id": venue_id, "at": at, "height": func(x: float, z: float) -> float:
+		var p := back * Vector3(x, 0, z)
+		return here.height(p.x, p.z) + frame.origin.y})
+
+
+func _lift() -> void:
+	outside.detach_from(_ground)
+	_ground.places = _ground.places.filter(func(one): return one.get("id", "") != venue_id)
+
+
+func unmount() -> void:
+	_leave()
+	root = null
+	_ground = null
+	anchors.clear()
+	turns.clear()
+	floors.clear()
+	blocks.clear()
+	doors.clear()
+	_door_nodes.clear()
+
+
+func _extract() -> void:
+	var anchor_group := root.get_node_or_null("Anchors")
+	if anchor_group:
+		for child in anchor_group.get_children():
+			if child is Node3D:
+				anchors[String(child.name)] = frame * child.position
+				turns[String(child.name)] = (frame.basis * child.basis).get_euler().y
+
+	var floor_group := root.get_node_or_null("Floors")
+	if floor_group:
+		for child in floor_group.get_children():
+			if child is MeshInstance3D and child.mesh:
+				var box: AABB = child.mesh.get_aabb()
+				var middle: Vector3 = frame * (child.position + box.get_center())
+				var pos := middle - box.size * 0.5
+				floors.append({
+					"id": "%s:%s" % [venue_id, String(child.name)],
+					"min_x": pos.x,
+					"max_x": pos.x + box.size.x,
+					"min_z": pos.z,
+					"max_z": pos.z + box.size.z,
+					"y": pos.y + box.size.y,
+					"rotation": frame.basis.get_euler().y,
+				})
+
+	var solid_group := root.get_node_or_null("Solids")
+	if solid_group:
+		for child in solid_group.get_children():
+			if child is MeshInstance3D and child.mesh:
+				var box: AABB = child.mesh.get_aabb()
+				var key := "%s:%s" % [venue_id, String(child.name)]
+				var center: Vector3 = frame * (child.position + child.basis * box.get_center())
+				var entry := {
+					"at": center,
+					"size": box.size,
+					"rotation": child.rotation.y + frame.basis.get_euler().y,
+					"kind": "door" if child.get_meta(&"door", false) else "wall",
+				}
+				blocks[key] = entry
+				if child.get_meta(&"door", false):
+					doors[key] = false
+					_door_nodes[key] = child
+
+
+func attach_to(ground) -> void:
+	_ground = ground
+	if outside: _settle()
+	for f in floors:
+		ground.floors.append(f)
+	for key in blocks:
+		if not doors.get(key, false):
+			ground.blocks[key] = blocks[key]
+
+
+func detach_from(ground) -> void:
+	if outside: _lift()
+	_ground = null
+	var prefix := venue_id + ":"
+	ground.floors = ground.floors.filter(func(f): return not String(f.get("id", "")).begins_with(prefix))
+	for key in blocks:
+		ground.blocks.erase(key)
+
+
+func toggle_door(ground) -> bool:
+	var any_open := false
+	for key in doors:
+		var now_open: bool = not doors[key]
+		doors[key] = now_open
+		any_open = any_open or now_open
+		var node: MeshInstance3D = _door_nodes.get(key)
+		if is_instance_valid(node):
+			node.visible = not now_open
+		if now_open:
+			ground.blocks.erase(key)
+		else:
+			ground.blocks[key] = blocks[key]
+	return any_open
+
+
+func set_doors_open(ground, is_open: bool) -> void:
+	for key in doors:
+		doors[key] = is_open
+		var node: MeshInstance3D = _door_nodes.get(key)
+		if is_instance_valid(node):
+			node.visible = not is_open
+		if is_open:
+			ground.blocks.erase(key)
+		else:
+			ground.blocks[key] = blocks[key]
+
+
+## Which way an anchor looks, about Y: a car in a bay stands with its front along -Z of it.
+func turn(anchor: String) -> float:
+	return turns.get(anchor, frame.basis.get_euler().y)
+
+
+func has_door() -> bool:
+	return not doors.is_empty()
+
+
+func door_open() -> bool:
+	for key in doors:
+		if doors[key]:
+			return true
+	return false
