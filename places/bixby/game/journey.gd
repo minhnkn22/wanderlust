@@ -211,6 +211,7 @@ func active_pin() -> Dictionary:
 		"name": str(cp.get("name", cp.id)),
 		"rule": str(cp.get("rule", "")),
 		"scene": str(cp.get("scene", active_scene)),
+		"stretch": str(cp.get("stretch", "")),
 		"cut": bool(cp.get("cut", false)),
 		"allow_cut": bool(cp.get("cut", false)) or bool(cp.get("allow_cut", false)),
 		"letter": str(cp.get("letter", "")),
@@ -274,16 +275,20 @@ func advance_cut() -> Dictionary:
 	}
 
 
-func check_proximity(pos: Vector3) -> Dictionary:
+func check_proximity(pos: Vector3, stretch_id := "") -> Dictionary:
 	if card_open():
 		return {}
 	for cp in checkpoints:
 		var cp_id := str(cp.id)
 		if bool(preview_stamps.get(cp_id, false)):
 			continue
-		if str(cp.get("rule", "")) != "near" or bool(cp.get("cut", false)):
+		if str(cp.get("rule", "")) != "near":
+			continue
+		if bool(cp.get("cut", false)) and not cp.has("at"):
 			continue
 		if str(cp.get("scene", active_scene)) != active_scene:
+			continue
+		if cp.has("stretch") and str(cp.stretch) != stretch_id:
 			continue
 		var target := _vec3(cp.get("at", []))
 		if not target.is_finite():

@@ -30,7 +30,11 @@ Tell them the light with every change of the hour, `road.light(sky + sun * 0.3, 
 
 ## Files that come later
 
-`later.gd` brings files after the game has begun, the nearest first, from a folder beside the page. What lies in the game is handed over at once, so an app and a page share the lines that ask. Reading takes all that has come in a frame: Godot's own 64 kB a frame are 2 MB a second at 30 frames, whatever the line can do.
+`later.gd` brings files after the game has begun, the nearest first, from a folder beside the page. What lies in the game is handed over at once, so an app and a page share the lines that ask. Reading takes all that has come in a frame: Godot's own 64 kB a frame are 2 MB a second at 30 frames, whatever the line can do. `later.cancel(path)` drops an unneeded request, and `Later.clear_dir(path)` truncates and removes a disposable staging folder so Emscripten MEMFS reclaims its buffers immediately.
+
+## Threadless browsers (`incremental` and `manifest.json`)
+
+When `road.incremental` is true (default in web exports without threads), `road.gd` reads approaching stretches one step per frame via `Stretch.Reader`, `land.gd` builds `batch_size` (2 on web) terrain pieces per frame without `WorkerThreadPool`, and `town.gd` parses one section per frame. When stretches live beside the page rather than inside `index.pck`, a `manifest.json` in the stretches folder lists each stretch's core files (`town/{town.json,land.bin,levels.bin,network.json}`, `ground.webp`, optional `shore.json`/`swell.*`/`growth.*`/`floor.webp`/`houses/*`/`bridges/*`). With `road.later` set, `road.open()` recognizes manifest stretches, `road.bring(id)` / `_next()` fetches and validates core files into a disposable temp directory outside `user://` (never mounting a PCK), `town.gd` streams only nearby `.glb.bin` sections on demand via `later.ask()`, and `road._leave(id)` cancels pending fetches and deletes the staged directory on eviction. Native threaded behavior is unchanged.
 
 ## Why the world moves
 

@@ -39,6 +39,12 @@
 
 ## The story's first place
 
+- **The streets to Berkeley Street as the photograph has them**, 27 December 2026: five streets traced, ground coloured from NAIP, in one draw call a section. [How and from what](sources/streets/sm/README.md). Needs an engine with `streets/sheet.gd` (Atum World, branch `feat/guest-room`).
+  1,028 houses stand there with the roofs that the laser saw and walls in the manner of the place, on heights from the same laser: `game/data/story/sm_houses`, mounted by `sm_streets.gd`. `tests/streets_views.gd` takes pictures, `tests/streets_drive.gd` measures the drive in a browser. Still missing: trees, wires, lamps, parked cars, signals, the I-10 over Stewart Street.
+
+- **What the streets cost**, in Chrome at 1280 by 720 on an M2 Mac mini, exported without threads, 28 December 2026: 620 m of 23rd Street at 40 miles an hour, 83 sections about, one frame every 16.7 ms as the screen asks for, the longest 19 ms. 150 to 490 draws, up to 0.87 million triangles, 41 MB of pictures and
+  28 MB of meshes. Before the first picture 0.55 s. Download with Brotli 11.2 MB: town 9.6, houses 1.4, cracks 0.2. The room's block, the car and people were not in that page. **Not yet measured:** the whole story on this drive, a MacBook Air, Safari.
+
 - **The room on Dewey Street and the bend before it** stand in their own light, 27 December 2026: `game/story/places/sm_dewey.tscn` in place of the block shell, and `sm_dewey_block.gd` in place of the model street.
   [What is measured, inferred and invented](sources/venues/sm_dewey/README.md). `tests/story.gd` walks through the room, `tests/dewey_views.gd` takes fixed views of all of it, also from the driver's seat.
 - **To do where the story is put together:** `shell` in `game/data/venues/sm_dewey.json`; the block added at the same place with `north`, `set_hour`, `lit_by`, `attach_to`, `carry` and `stand` as its first lines say; `data/story/sm_dewey/*,data/story/sm_dewey/plants/*` and the far copies of the two parked cars in the include filter of

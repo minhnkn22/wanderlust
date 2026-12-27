@@ -58,6 +58,108 @@ var _look := {}
 var _lit := []
 
 
+## Incremental reader that performs the same steps as read() one step per call, for threadless web exports.
+class Reader:
+	extends RefCounted
+	var from := ""
+	var row := {}
+	var look := {}
+	var remote_town := ""
+	var done := false
+	var result := {}
+	var _step := 0
+	var _out := {}
+	var _bridge_names: PackedStringArray = PackedStringArray()
+	var _bridge_idx := 0
+
+	static func begin(folder_: String, row_ := {}, look_ := {}, remote_town_ := "") -> Reader:
+		var r := Reader.new()
+		r.from = folder_
+		r.row = row_
+		r.look = look_
+		r.remote_town = remote_town_
+		return r
+
+	func cancel() -> void:
+		for one in _out.get("bridges", []):
+			if is_instance_valid(one): one.free()
+		_out.clear()
+		result.clear()
+		done = true
+
+	func step() -> bool:
+		if done: return true
+		match _step:
+			0:
+				if not FileAccess.file_exists(from.path_join("town/town.json")):
+					done = true
+					return true
+				var town_ := Town.read(from.path_join("town"))
+				if town_.is_empty() or not town_.has("land"):
+					done = true
+					return true
+				_out = {"folder": from, "row": row, "town": town_, "net": Network.new(), "bridges": []}
+				if not remote_town.is_empty(): _out.remote_town = remote_town
+			1:
+				if not _out.net.open(from.path_join("town")):
+					_fail()
+					return true
+			2:
+				_out.photo = Surface.picture(from.path_join("ground.webp"))
+				if _out.photo == null:
+					_fail()
+					return true
+			3:
+				var h: Land.Heights = _out.town.land.heights
+				var image := Image.create_from_data(h.columns, h.rows, false, Image.FORMAT_RF, h.y.to_byte_array())
+				image.convert(Image.FORMAT_RH)
+				_out.bed = ImageTexture.create_from_image(image)
+			4:
+				for what in ["shore", "falls", "parked", "people"]:
+					if FileAccess.file_exists(from.path_join(what + ".json")):
+						_out[what] = JSON.parse_string(FileAccess.get_file_as_string(from.path_join(what + ".json")))
+				if look.get("sea", {}): _out.swell = Sea.bent(from)
+			5:
+				if FileAccess.file_exists(from.path_join("growth.json")):
+					var grown := Growth.new()
+					if grown.open(from.path_join("growth.json"), _out.town.land.heights): _out.growth = grown
+			6:
+				if _out.has("growth") and _out.growth.below:
+					_out.below = Surface.picture(from.path_join(_out.growth.below))
+			7:
+				if FileAccess.file_exists(from.path_join("houses/index.json")):
+					_out.houses = JSON.parse_string(FileAccess.get_file_as_string(from.path_join("houses/styles.json")))
+				var shelf := from.path_join("bridges")
+				if DirAccess.dir_exists_absolute(shelf): _bridge_names = DirAccess.get_directories_at(shelf)
+			_:
+				if _bridge_idx < _bridge_names.size():
+					var shelf := from.path_join("bridges")
+					var bridge := Bridge.new()
+					bridge.materials = look.get("bridges", {})
+					_out.bridges.append(bridge)
+					if not bridge.open(shelf.path_join(_bridge_names[_bridge_idx]), _out.town.footing):
+						_fail()
+						return true
+					_bridge_idx += 1
+					return false
+				result = _out
+				done = true
+				return true
+		_step += 1
+		if _step == 8 and _bridge_names.is_empty():
+			result = _out
+			done = true
+			return true
+		return false
+
+	func _fail() -> void:
+		for one in _out.get("bridges", []):
+			if is_instance_valid(one): one.free()
+		_out.clear()
+		result.clear()
+		done = true
+
+
 ## All of it that needs no scene, or {} if there is no such stretch. `row` is its line in the list of tools/landscape/onward.py, and `look` as for take().
 static func read(from: String, row := {}, look := {}) -> Dictionary:
 	var town_ := Town.read(from.path_join("town"))
@@ -124,6 +226,7 @@ func take(got: Dictionary, look: Dictionary) -> bool:
 	land = Land.new()
 	add_child(land)
 	land.own = own
+	if look.has("incremental"): land.incremental = bool(look.incremental)
 	land.material = Surface.surface(look.scans, got.photo, frame, look.ground)
 	land.material.set_shader_parameter("scrub", Vector2(look.get("scrub", 0.0) if growth else 0.0, 2.4))
 	if got.get("below"): Surface.below(land.material, got.below, growth.ground(), look.get("shade", 100.0))
@@ -136,6 +239,9 @@ func take(got: Dictionary, look: Dictionary) -> bool:
 	add_child(town)
 	town.own = own
 	town.reach = look.get("reach", 4000.0)
+	if look.has("later"): town.later = look.later
+	if got.has("remote_town"): town.remote_folder = str(got.remote_town)
+	if look.has("incremental"): town.incremental = bool(look.incremental)
 	town.materials = look.get("finishes", {}).duplicate()
 	# The town draws the strip beside its roads. It is the same ground.
 	for finish in GROUND: town.materials[finish] = land.material
@@ -295,3 +401,13 @@ func follow(dt: float, eye: Vector3) -> void:
 	if far > CLOSE: return
 	if parked: parked.sync(eye - position)
 	if visitors: visitors.step(dt, eye - position)
+
+
+func _exit_tree() -> void:
+	materials.clear()
+	bridges.clear()
+	falls.clear()
+	_to_come.clear()
+	_look = {}
+	growth = null
+	net = null

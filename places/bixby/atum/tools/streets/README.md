@@ -66,6 +66,26 @@ The game tells feet and wheels how high it is there: `town.footing.places.append
 `rules.json` holds what is usual in a region: the driving side, which has no default, kerb height, storey, usual widths and speeds, paint, how
 round a corner is. A place gives only what differs. Look the numbers up in the country's road standard and write down which one it was.
 
+## Streets traced over a photograph
+
+A map knows a street as a line and a number of lanes. Where a place is to look like itself, `"traced": "traced.json"` among the corrections names what somebody read off an aerial photograph of it: both kerbs, where the pavements end, islands and verges,
+every painted line, arrow, word and crossing, each as metres along a line and metres to its left. The head of [traced.py](traced.py) lists what it can say. The ways of the map that the street stands for move onto it, so that traffic keeps to
+the real lanes, their own shapes and paint are left out there, and side streets open into the real kerb with a round corner. `python3 tests/traced.py` holds it to an avenue on the right and to a bending lane on the left.
+
+To trace one: pull the photograph straight along the line, into a long picture with a scale, and read the numbers off it. Lay the finished lines over the photograph before you build. Kerbs under trees are a guess between two places where they show.
+
+## The ground in one sheet, with the colours of a photograph
+
+`"sheet": true` among the rules puts all ground of a section, paint included, into one surface: one draw call in place of ten. Then
+
+```sh
+python3 -m tools.streets.coloured ../game/data/town PHOTOS --pixels 128 --known road=0.12 pavement=0.33
+python3 -m tools.streets.cracks ../game/data/cracks.png
+```
+
+gives each section a small picture of how worn, patched or dry its ground is, 1 kB each, from photographs that may be shipped (NAIP is in the public domain). Cars, crowns, shade and paint are taken out of it, and what is usual for asphalt changes from section
+to section without a step. `streets/sheet.gd` of the addon draws it, with grain, cracks, joints and tufts of its own. `"houses": false` leaves the plain boxes out, for a town that gets better houses.
+
 ## Only the way between two places
 
 Where a drive leads through a town, build the streets it takes and what one sees from them, not the district. First all of it on the level, to find the way that cars can really take, there and back; then a strip beside it:

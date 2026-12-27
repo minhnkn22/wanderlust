@@ -49,14 +49,14 @@ class Land:
         self.cross_n, self.cross_s = c(P.KERB_CROSS_N), c(P.KERB_CROSS_S)
         far = 90.0
         self.lands = [
-            np.r_[self.south, [(75, 48), (far, far), (-62, far)]],
-            np.r_[self.north, [(-far, -9), (-far, -far), (32, -far), (32, -49)]],
-            np.r_[self.east, [(80, -68), (far, -68), (far, -25)], self.cross_n],
-            np.r_[self.cross_s, [(75, 36), (far, 36), (far, 14)]],
-            np.r_[[(-far, 14.5), (-72, 15.5), (-68, 19), (-68, 30), (-far, 52)]],
+            np.r_[self.south, [(far, far), (-far, far), (-far, 42)]],
+            np.r_[self.north, [(-far, -9), (-far, -far), (far, -far)]],
+            np.r_[self.east, [(far, -74), (far, -27)], self.cross_n],
+            np.r_[self.cross_s, [(far, 62), (far, -13)]],
+            np.r_[np.array(P.CORNER_WEST, float), [(-far, 0), (-far, 26)]],
         ]
         self.islands = [np.array(P.ISLAND_LONG, float), np.array(P.ISLAND_CORNER, float)]
-        backs = [(self.south, P.BACK_SOUTH), (self.north, P.BACK_NORTH), (self.east, P.BACK_EAST), (self.cross_n, P.BACK_CROSS_N)]
+        backs = [(self.south, P.BACK_SOUTH), (self.north, P.BACK_NORTH), (self.east, P.BACK_EAST), (self.cross_n, P.BACK_CROSS_N), (self.cross_s, P.BACK_CROSS_S)]
         self.walks = [(k, self.backed(k, c(b))) for k, b in backs]
         land = raster(self.lands)
         self.road = ~land
@@ -91,6 +91,32 @@ class Land:
         return height
 
 
+def within(m, half, names):
+    """Cuts these finishes at the edge of the square, on the slant too, so that the town's own kerbs go on where mine end."""
+    for name in names:
+        done = []
+        for p, n, uv, faces in m.parts[name]:
+            at = np.c_[p, n, uv]
+            for axis, sign in ((0, 1), (0, -1), (2, 1), (2, -1)):
+                over = at[:, axis] * sign - half
+                inside = (over[faces] <= 1e-9).sum(1)
+                out = [faces[inside == 3]]
+                for f in faces[(inside > 0) & (inside < 3)]:
+                    ring = []
+                    for i, j in zip(f, np.roll(f, -1)):
+                        if over[i] <= 1e-9: ring.append(at[i])
+                        if (over[i] <= 1e-9) != (over[j] <= 1e-9): ring.append(at[i] + (at[j] - at[i]) * over[i] / (over[i] - over[j]))
+                    out.append(np.array([[0, k, k + 1] for k in range(1, len(ring) - 1)]) + len(at))
+                    at = np.r_[at, ring]
+                    over = np.r_[over, np.full(len(ring), -1.0)]
+                faces = np.concatenate(out).astype("i8")
+            if len(faces):
+                used, faces = np.unique(faces, return_inverse=True)
+                at = at[used]
+                done.append((at[:, :3], unit(at[:, 3:6]), at[:, 6:], faces.reshape(-1, 3)))
+        m.parts[name] = done
+
+
 def flatten(land):
     """Ground next to houses stays below their sills, and the forecourt is as even as concrete is."""
     n = land.base.shape[0]
@@ -107,6 +133,19 @@ def flatten(land):
         # The porch lies two centimetres under the floor: one step up from the forecourt.
         step = np.exp(-np.maximum(np.abs(r[..., 0] + 3.0) - 1.2, 0) ** 2) * np.exp(-np.maximum(np.abs(r[..., 1] - 3.4) - 1.0, 0) ** 2)
         f[:] = f * (1 - step) + np.minimum(f, -0.13) * step
+
+
+def meet(land, town, at=(436.5965, 13.73, 1229.8561), wide=7.0):
+    """In the outermost metres the ground becomes that of the town, whose heights lie 8 m apart: a survey of every bump and a grid like that leave gaps between them, through which one sees the sky. `at` is the plan's middle there, and the height of my floor."""
+    plan = json.loads(Path(town).read_text())
+    w, n = plan["slope"], land.base.shape[0]
+    x = (np.arange(n) + 0.5) * CELL - HALF
+    gx, gz = np.meshgrid(x, x)
+    s = nd.map_coordinates(np.reshape(w["y"], (w["rows"], w["columns"])), [(gz + at[2] - w["z"]) / w["cell"], (gx + at[0] - w["x"]) / w["cell"]], order=1) - at[1]
+    k = np.clip((HALF - np.maximum(np.abs(gx), np.abs(gz)) - 0.6) / wide, 0, 1)
+    k = k * k * (3 - 2 * k)
+    block = land.land.astype(float) * plan["kerb"]
+    for f, there in ((land.level, s), (land.base, s + np.where(land.walk, 0.0, block)), (land.feet, s + block)): f[:] = f * k + there * (1 - k)
 
 
 def kerbs(m, land):
@@ -162,7 +201,7 @@ def kerbs(m, land):
 def lanes(m, land):
     """Paint and posts."""
     h, rng = land.of(land.level), np.random.default_rng(4)
-    west_s = paint.stretch(land.south, (-62, 12.9), (31, 1))
+    west_s = paint.stretch(land.south, (-59.5, 12.9), (31, 1))
     west_n = paint.stretch(land.north, (20.5, -40), (-75, -7.8))
     for side, whole, green, dashed in ((1, west_s, P.GREEN_SOUTH, P.DASHED_SOUTH), (2, west_n, P.GREEN_NORTH, P.DASHED_NORTH)):
         kerb = whole
@@ -191,7 +230,7 @@ def lanes(m, land):
                 way = way if side == 2 else -way * -1
                 paint.cyclist(m, "paint.white", paint.beside(run, 0.9)[j], way, h)
                 paint.arrow(m, "paint.white", paint.beside(run, 0.9)[j] + unit(way) * 2.3, way, h, size=0.65)
-    for line in (P.YELLOW_A, P.YELLOW_B):
+    for line in P.YELLOWS:
         c = paint.curve(line)
         for a in (-0.15, 0.05):
             paint.ribbon(m, "paint.yellow", c, a, a + 0.1, h)
@@ -228,13 +267,7 @@ def ground(m, land):
     y = land.of(land.base)(np.c_[gx.ravel(), gz.ravel()]).reshape(gx.shape)
     m.grid("ground", np.stack([gx, y, gz], -1), np.stack([gx, gz], -1), (0, 1, 0))
     m.parts["ground"] = [cut(*m.parts["ground"][0], P.HOUSE["parts"][0]["box"], land.of(land.base))]
-    # Further off the land goes on: up the hill in the north and west, level elsewhere. Nobody gets there.
-    ring = np.r_[[(-HALF, v) for v in x], [(v, HALF) for v in x[1:]], [(HALF, v) for v in x[::-1][1:]], [(v, -HALF) for v in x[::-1][1:]]]
-    h = land.of(land.base)(ring)
-    rows = [np.c_[ring[:, 0], h, ring[:, 1]]]
-    for f, up in ((1.35, 0.4), (2.2, 0.8), (4.5, 1.0)):
-        rows.append(np.c_[ring[:, 0] * f, nd.gaussian_filter1d(h, 3 * f, mode="wrap") * 0.9 + up * np.clip(-ring[:, 1] / HALF, 0, 1) * 8, ring[:, 1] * f])
-    m.grid("far", np.stack(rows), np.stack([r[:, [0, 2]] for r in rows]), (0, 1, 0))
+    # Beyond the square lies the town, which has its own ground.
 
 
 def houses(m, land, survey, photo):
@@ -537,7 +570,7 @@ def finishes(looks):
         "concrete.kerb": dict(rgb=(0.36, 0.345, 0.31), rough=0.9, map="concrete", metres=2.0),
         "concrete.walk": dict(rgb=(0.365, 0.347, 0.31), rough=0.9, map="walk", relief="concrete_n", metres=1.52),
         "concrete.gutter": dict(rgb=(0.30, 0.29, 0.265), rough=0.88, map="concrete", metres=2.0),
-        "soil": dict(rgb=(0.23, 0.17, 0.115), rough=0.97, map="grit", metres=1.6), "far": dict(rgb=(0.17, 0.155, 0.105), rough=1.0, map="grit", metres=9.0),
+        "soil": dict(rgb=(0.23, 0.17, 0.115), rough=0.97, map="grit", metres=1.6),
         "paint.white": dict(rgb=(0.66, 0.66, 0.63), rough=0.6, worn=0.55), "paint.yellow": dict(rgb=(0.62, 0.36, 0.045), rough=0.6, worn=0.5), "paint.green": dict(rgb=(0.175, 0.335, 0.145), rough=0.85, worn=0.53),
         "post.white": dict(rgb=(0.72, 0.72, 0.69), rough=0.45), "post.band": dict(rgb=(0.86, 0.87, 0.88), rough=0.25), "post.foot": dict(rgb=(0.03, 0.03, 0.03), rough=0.7),
         "pole.wood": dict(rgb=(0.17, 0.125, 0.085), rough=0.95, map="grit", metres=0.7), "pole.iron": dict(rgb=(0.2, 0.2, 0.2), rough=0.6), "pole.glass": dict(rgb=(0.35, 0.33, 0.3), rough=0.2),
@@ -574,8 +607,11 @@ def main():
     photo = np.asarray(Image.open(survey / "photo.webp").convert("RGB"))
     land = Land(survey)
     flatten(land)
+    meet(land, "game/data/story/sm/town.json")
     m = Mesh()
-    ground(m, land), kerbs(m, land), lanes(m, land), tank(m)
+    kerbs(m, land), lanes(m, land)
+    within(m, HALF, list(m.parts))
+    ground(m, land), tank(m)
     outlines, looks, solid = houses(m, land, survey, photo)
     lights = poles(m, land)
     porch, bins = dress(m, land)
@@ -602,7 +638,7 @@ def main():
     baked = {}
     for name, (p, n, uv, f) in parts.items():
         if name == "ground": light = None
-        elif name == "wire" or name == "far": light = np.ones((len(p), 4), "f4")
+        elif name == "wire": light = np.ones((len(p), 4), "f4")
         else: light = rays.light(p, n, 12 if draft else 64, 1 if draft else 6)
         q = P.to_room(p[:, [0, 2]])
         k = P.to_room(n[:, [0, 2]] + P.ZERO)

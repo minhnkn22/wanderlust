@@ -31,6 +31,12 @@ var own := Rect2(-1e9, -1e9, 2e9, 2e9)
 var without := []
 ## Metres around the point that follow() gets, to the edge of a section.
 var reach := 320.0
+## Optional onward/later.gd node for fetching missing section .glb.bin files on demand.
+var later: Node = null
+## Original res:// folder for remote section fetches when `folder` points to a staged temp directory.
+var remote_folder := ""
+## When true, parse one section directly per follow() call without WorkerThreadPool (threadless web).
+var incremental := OS.has_feature("web")
 var folder := ""
 var plan := {}
 var footing: Footing
@@ -42,6 +48,9 @@ var _task := -1
 var _loading := ""
 var _made: Node3D
 var _plain := {}
+var _asking := {}
+var _ready := {}
+var _gen := 0
 
 
 func open(at: String) -> bool: return take(read(at))
@@ -73,8 +82,17 @@ func take(got: Dictionary) -> bool:
 	return true
 
 
+func _cancel_sections() -> void:
+	_gen += 1
+	if is_instance_valid(later):
+		for path in _asking.values(): later.cancel(path)
+	_asking.clear()
+
+
 func close() -> void:
 	_wait()
+	_cancel_sections()
+	_ready.clear()
 	for id in shown.keys(): _drop(id)
 	_rows.clear()
 	plan = {}
@@ -82,6 +100,7 @@ func close() -> void:
 
 func _exit_tree() -> void:
 	_wait()
+	_cancel_sections()
 
 
 func network() -> Network:
@@ -111,6 +130,9 @@ func follow(at: Vector3) -> void:
 	if is_inside_tree(): at -= global_position
 	for id in shown.keys():
 		if distance(id, at) > reach * 1.2: _drop(id)
+	if later != null:
+		_follow_later(at)
+		return
 	if _task >= 0:
 		if not WorkerThreadPool.is_task_completed(_task): return
 		_finish()
@@ -122,15 +144,81 @@ func follow(at: Vector3) -> void:
 		if d < near:
 			near = d
 			best = id
-	if best: _start(best)
+	if best:
+		if incremental: _load_inline(best)
+		else: _start(best)
+
+
+func _remote_path(id: String) -> String:
+	var base := remote_folder if not remote_folder.is_empty() else folder
+	return base.path_join(id + ".glb.bin")
+
+
+func _follow_later(at: Vector3) -> void:
+	for id in _ready.keys():
+		if distance(id, at) > reach * 1.2: _ready.erase(id)
+	for id in _asking.keys():
+		if distance(id, at) > reach * 1.2:
+			later.cancel(_asking[id])
+			_asking.erase(id)
+	# Parse at most one arrived section per frame so frame time stays flat.
+	if not _ready.is_empty():
+		var best_ready := ""
+		var best_d := INF
+		for id in _ready:
+			var d := distance(id, at)
+			if d < best_d:
+				best_d = d
+				best_ready = id
+		if best_ready:
+			var bytes: PackedByteArray = _ready[best_ready]
+			_ready.erase(best_ready)
+			_mount_section(best_ready, _read_bytes(bytes, bool(plan.get("packed", false))))
+	# Keep up to 3 nearest missing sections in flight via later (local files resolve synchronously in ask()).
+	var missing := []
+	for id in _rows:
+		if shown.has(id) or _asking.has(id) or _ready.has(id): continue
+		var d := distance(id, at)
+		if d < reach: missing.append([d, id])
+	missing.sort_custom(func(a, b): return a[0] < b[0])
+	var budget := 3 - _asking.size()
+	for pair in missing:
+		var id: String = pair[1]
+		var local := folder.path_join(id + ".glb.bin")
+		if FileAccess.file_exists(local):
+			_load_inline(id)
+			return
+		if budget <= 0: break
+		budget -= 1
+		var rpath := _remote_path(id)
+		var gen := _gen
+		_asking[id] = rpath
+		later.ask(rpath, func(bytes: PackedByteArray) -> bool:
+			if gen != _gen or not _asking.has(id): return true
+			_asking.erase(id)
+			if bytes.is_empty(): return false
+			_ready[id] = bytes
+			return true, float(pair[0]))
+
+
+func _load_inline(id: String) -> void:
+	var path := folder.path_join(id + ".glb.bin")
+	_mount_section(id, _read(path, bool(plan.get("packed", false))))
 
 
 ## Everything within reach at once: for a first picture, behind a curtain.
 func fill(at: Vector3) -> void:
+	if later != null:
+		# Remote sections stream via follow(); load any already-local ones now.
+		if is_inside_tree(): at -= global_position
+		for id in _rows:
+			if shown.has(id) or distance(id, at) >= reach: continue
+			if FileAccess.file_exists(folder.path_join(id + ".glb.bin")): _load_inline(id)
+		return
 	while true:
 		_wait()
 		follow(at)
-		if _task < 0: return
+		if _task < 0 and (not incremental or complete(at)): return
 
 
 func complete(at: Vector3) -> bool:
@@ -146,11 +234,15 @@ func _start(id: String) -> void:
 
 
 static func _read(path: String, packed: bool) -> Node3D:
+	return _read_bytes(FileAccess.get_file_as_bytes(path), packed)
+
+
+static func _read_bytes(data: PackedByteArray, packed: bool) -> Node3D:
+	if data.is_empty(): return null
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
-	var data := FileAccess.get_file_as_bytes(path)
 	if packed: data = data.decompress_dynamic(-1, FileAccess.COMPRESSION_DEFLATE)
-	if doc.append_from_buffer(data, "", state) != OK: return null
+	if data.is_empty() or doc.append_from_buffer(data, "", state) != OK: return null
 	return doc.generate_scene(state)
 
 
@@ -163,19 +255,23 @@ func _finish() -> void:
 	_task = -1
 	var node := _made
 	_made = null
+	_mount_section(_loading, node)
+
+
+func _mount_section(id: String, node: Node3D) -> void:
 	if node == null:
-		push_error("Unreadable section " + _loading)
-		_rows.erase(_loading)
+		push_error("Unreadable section " + id)
+		_rows.erase(id)
 		return
 	for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 		for i in range(mesh.mesh.get_surface_count() - 1, -1, -1):
 			if mesh.mesh.surface_get_material(i).resource_name in without: mesh.mesh.surface_remove(i)
 		for i in mesh.mesh.get_surface_count():
 			mesh.set_surface_override_material(i, material(mesh.mesh.surface_get_material(i).resource_name))
-	node.name = _loading
-	shown[_loading] = node
+	node.name = id
+	shown[id] = node
 	add_child(node)
-	came.emit(_loading, node)
+	came.emit(id, node)
 
 
 func _drop(id: String) -> void:

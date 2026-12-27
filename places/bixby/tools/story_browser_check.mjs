@@ -12,7 +12,7 @@
 
 import { createServer } from 'node:http'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { existsSync, mkdtempSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -40,7 +40,10 @@ const port = Number(arg('--port', '8031'))
 const mode = arg('--mode', 'room')
 // A folder for pictures on the way, or none.
 const shotDir = arg('--shots', '')
+const dpr = Number(arg('--dpr', '1'))
+const recordOut = arg('--record', '')
 const atum = process.env.ATUM ?? join(process.env.HOME, 'anka-world')
+if (!['room', 'story', 'road'].includes(mode)) throw new Error('Unknown mode ' + mode)
 if (!pageDir) {
   console.error('--page FOLDER is required')
   process.exit(2)
@@ -54,7 +57,7 @@ const url = `http://127.0.0.1:${port}/`
 const profileDir = mkdtempSync(join(tmpdir(), 'story-check-'))
 const context = await chromium.launchPersistentContext(profileDir, {
   viewport: { width: 1280, height: 720 },
-  deviceScaleFactor: 1,
+  deviceScaleFactor: dpr,
   channel: 'chrome',
   headless: true,
   args: [
@@ -75,7 +78,7 @@ let firstMoveBytes = 0
 page.on('console', (m) => {
   const t = m.text()
   logs.push(t)
-  if (/^(ERROR:|SCRIPT ERROR:)/.test(t) || m.type() === 'error') {
+  if (/(?:^|\s)(?:ERROR:|SCRIPT ERROR:|SHADER ERROR:)|shader (?:compilation|linking) failed/i.test(t) || m.type() === 'error') {
     errors.push(t.slice(0, 300))
   }
 })
@@ -88,9 +91,22 @@ page.on('response', (r) => {
   }
 })
 
-await page.addInitScript(() => {
+await page.addInitScript((rec) => {
+  if (rec) window.atumAheadRecord = true
   indexedDB.deleteDatabase('/userfs')
   indexedDB.deleteDatabase('/home/web_user')
+  // How loud it is on its way to the loudspeakers, four times a second.
+  const heard = window.__heard = [], link = AudioNode.prototype.connect
+  AudioNode.prototype.connect = function (to, ...more) {
+    const out = link.call(this, to, ...more)
+    if (to instanceof AudioDestinationNode && !this.watched) {
+      this.watched = true
+      const ear = this.context.createAnalyser(), wave = new Float32Array(ear.fftSize = 8192)
+      link.call(this, ear)
+      setInterval(() => { ear.getFloatTimeDomainData(wave); heard.push(Math.sqrt(wave.reduce((a, v) => a + v * v, 0) / wave.length)) }, 250)
+    }
+    return out
+  }
   window.__frames = []
   let last = 0
   const tick = (t) => {
@@ -99,7 +115,7 @@ await page.addInitScript(() => {
     requestAnimationFrame(tick)
   }
   requestAnimationFrame(tick)
-})
+}, Boolean(recordOut))
 
 const tStart = Date.now()
 await page.goto(url, { waitUntil: 'commit' })
@@ -108,9 +124,27 @@ await page.waitForFunction(() => window.curtain === 'open' && window.storyState?
 })
 const readyMs = Date.now() - tStart
 firstMoveBytes = transferBytes
+// Reset frame samples once the first card is visible so post-start frame times exclude boot.
+await page.evaluate(() => { window.__frames = [] })
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const getState = () => page.evaluate(() => window.storyState ?? null)
+
+function footprintMb(pid) {
+  try {
+    const out = execFileSync('footprint', ['-p', String(pid)], { encoding: 'utf8', timeout: 10000 })
+    const m = out.match(/phys_footprint:\s*([\d.]+)\s*(KB|MB|GB|B)/i)
+    if (!m) return null
+    const val = Number(m[1])
+    const unit = m[2].toUpperCase()
+    if (unit === 'GB') return Math.round(val * 1024)
+    if (unit === 'MB') return Math.round(val)
+    if (unit === 'KB') return Math.round(val / 1024)
+    return Math.round(val / (1024 * 1024))
+  } catch {
+    return null
+  }
+}
 
 function sampleChromeMemoryMb(dirTag) {
   try {
@@ -118,23 +152,33 @@ function sampleChromeMemoryMb(dirTag) {
     let pageKb = 0
     let gpuKb = 0
     let totalKb = 0
+    let pageFoot = 0
+    let gpuFoot = 0
     for (const line of raw.split('\n')) {
       if (!line.includes(dirTag)) continue
       const m = line.trim().match(/^(\d+)\s+(\d+)\s+(.*)$/)
       if (!m) continue
+      const pid = Number(m[1])
       const rssKb = Number(m[2])
       const cmd = m[3]
       totalKb += rssKb
-      if (cmd.includes('--type=gpu-process')) gpuKb += rssKb
-      else if (cmd.includes('--type=renderer')) pageKb += rssKb
+      if (cmd.includes('--type=gpu-process')) {
+        gpuKb += rssKb
+        gpuFoot += footprintMb(pid) ?? Math.round(rssKb / 1024)
+      } else if (cmd.includes('--type=renderer')) {
+        pageKb += rssKb
+        pageFoot += footprintMb(pid) ?? Math.round(rssKb / 1024)
+      }
     }
     return {
       pageMb: Math.round(pageKb / 1024),
       gpuMb: Math.round(gpuKb / 1024),
       totalMb: Math.round(totalKb / 1024),
+      pageFootprintMb: pageFoot,
+      gpuFootprintMb: gpuFoot,
     }
   } catch {
-    return { pageMb: 0, gpuMb: 0, totalMb: 0 }
+    return { pageMb: 0, gpuMb: 0, totalMb: 0, pageFootprintMb: 0, gpuFootprintMb: 0 }
   }
 }
 
@@ -143,12 +187,109 @@ await sleep(300)
 
 const checks = []
 const drives = []
+const roadSamples = []
 const assert = (ok, msg) => {
   checks.push({ ok: Boolean(ok), msg })
   if (!ok) errors.push('ASSERT FAILED: ' + msg)
 }
 
-if (mode === 'room') {
+if (mode === 'road') {
+  // Drive all 3 neighbouring Big Sur stretches (point_sur -> little_sur -> bixby) inside the story,
+  // sampling frame times (median/p95/worst), tab + GPU footprint, and transfer bytes after each stretch.
+  const shoot = async (name) => { if (shotDir) await page.screenshot({ path: `${shotDir}/${name}.png` }) }
+  const sampleFrames = () => page.evaluate(() => {
+    const f = window.__frames.splice(0).sort((a, b) => a - b)
+    if (!f.length) return { count: 0, medianMs: 0, p95Ms: 0, maxMs: 0, over100: 0 }
+    return {
+      count: f.length,
+      medianMs: Number(f[f.length >> 1].toFixed(1)),
+      p95Ms: Number(f[Math.floor(f.length * 0.95)].toFixed(1)),
+      maxMs: Number(f[f.length - 1].toFixed(1)),
+      over100: f.filter((v) => v > 100).length,
+    }
+  })
+  const waitIdle = async (pred, timeoutMs = 45000) => {
+    const end = Date.now() + timeoutMs
+    while (Date.now() < end) {
+      const st = await getState()
+      if (pred(st)) return st
+      await sleep(250)
+    }
+    return await getState()
+  }
+
+  // Skip intro cards, jump into Big Sur road (point_sur), seat in car.
+  await page.keyboard.press('Space')
+  await sleep(300)
+  await page.evaluate(() => window.storyDebug?.jumpScene('big_sur'))
+  let s = await waitIdle((st) => st?.activeScene === 'big_sur' && !st.changing && st.stretch === 'point_sur', 60000)
+  assert(s.activeScene === 'big_sur' && s.stretch === 'point_sur', `Entered Big Sur on point_sur (scene=${s.activeScene}, stretch=${s.stretch})`)
+  if (!s.seated) {
+    await page.keyboard.press('KeyF')
+    await sleep(600)
+    s = await getState()
+  }
+  assert(s.seated === true, `Seated in Model Y on Highway 1 (seated=${s.seated})`)
+
+  // Stretch 1 (point_sur): drive with autopilot for 8 s, measure steady frame times and memory.
+  await page.keyboard.press('KeyG')
+  await sleep(1000)
+  await sampleFrames()
+  await sleep(8000)
+  s = await getState()
+  const f1 = await sampleFrames()
+  const m1 = sampleChromeMemoryMb(profileDir)
+  roadSamples.push({ stage: 'stretch_1_point_sur', stretch: s.stretch, stretches: s.stretches, drivenMetres: Number(s.drivenMetres.toFixed(1)), transferBytes, frames: f1, memory: m1 })
+  await shoot('road-point-sur')
+  assert(s.drivenMetres > 30, `Drove on point_sur (${s.drivenMetres.toFixed(1)} m)`)
+
+  // Approach north border of point_sur -> wait for little_sur to stream in, then drive across seamlessly.
+  await page.evaluate(() => window.storyDebug?.goPoint(-1386.4, -2120.0, 0))
+  await sleep(1500)
+  // Wait for little_sur to finish incremental streaming before crossing so crossing itself is hitch-free.
+  s = await waitIdle((st) => st.visibleStretches?.includes('little_sur'), 35000)
+  assert(s.visibleStretches?.includes('little_sur'), `little_sur streamed in ahead of crossing (${s.stretches})`)
+  await sampleFrames()
+  if (!s.itself) await page.keyboard.press('KeyG')
+  s = await waitIdle((st) => st.stretch === 'little_sur', 30000)
+  assert(s.stretch === 'little_sur', `Crossed seamlessly into little_sur (stretch=${s.stretch}, x=${s.x?.toFixed(1)}, z=${s.z?.toFixed(1)})`)
+  await sleep(6000)
+  s = await getState()
+  const f2 = await sampleFrames()
+  const m2 = sampleChromeMemoryMb(profileDir)
+  roadSamples.push({ stage: 'stretch_2_little_sur', stretch: s.stretch, stretches: s.stretches, drivenMetres: Number(s.drivenMetres.toFixed(1)), transferBytes, frames: f2, memory: m2 })
+  await shoot('road-little-sur')
+
+  // Approach north border of little_sur -> wait for bixby to stream in, then drive across seamlessly.
+  await page.evaluate(() => window.storyDebug?.goPoint(-848.0, -1740.0, 0))
+  await sleep(1500)
+  s = await waitIdle((st) => st.visibleStretches?.includes('bixby'), 35000)
+  assert(s.visibleStretches?.includes('bixby'), `bixby streamed in ahead of crossing (${s.stretches})`)
+  await sampleFrames()
+  if (!s.itself) await page.keyboard.press('KeyG')
+  s = await waitIdle((st) => st.stretch === 'bixby', 30000)
+  assert(s.stretch === 'bixby', `Crossed seamlessly into bixby (stretch=${s.stretch}, x=${s.x?.toFixed(1)}, z=${s.z?.toFixed(1)})`)
+  await sleep(5000)
+  s = await getState()
+  const f3 = await sampleFrames()
+  const m3 = sampleChromeMemoryMb(profileDir)
+  roadSamples.push({ stage: 'stretch_3_bixby_after_cross', stretch: s.stretch, stretches: s.stretches, drivenMetres: Number(s.drivenMetres.toFixed(1)), transferBytes, frames: f3, memory: m3 })
+  assert(!s.stretches?.includes('point_sur'), `point_sur evicted after crossing into bixby (${s.stretches})`)
+  await shoot('road-bixby')
+
+  // Advance north of Bixby Creek Bridge (z=-1660) so little_sur also exceeds drop radius (3400 m) -> 1 stretch left.
+  await page.evaluate(() => window.storyDebug?.goPoint(-66.0, -166.0, 0))
+  await sleep(1000)
+  await page.evaluate(() => window.storyDebug?.goPoint(187.3, -1660.0, 0))
+  s = await waitIdle((st) => st.stretches?.length === 1 && st.stretches[0] === 'bixby', 15000)
+  await sleep(2500)
+  const f4 = await sampleFrames()
+  const m4 = sampleChromeMemoryMb(profileDir)
+  roadSamples.push({ stage: 'stretch_3_bixby_evicted', stretch: s.stretch, stretches: s.stretches, drivenMetres: Number(s.drivenMetres.toFixed(1)), transferBytes, frames: f4, memory: m4 })
+  assert(s.stretches?.length === 1 && s.stretches[0] === 'bixby', `Only bixby remains after eviction (${s.stretches})`)
+} else if (mode === 'room') {
+  await page.keyboard.press('Space')
+  await page.waitForFunction(() => window.storyState.cardIndex === -1)
   const before = await getState()
   await page.keyboard.down('KeyW')
   await sleep(1100)
@@ -177,6 +318,8 @@ if (mode === 'room') {
     function sampleless(f) { return `${f.filter((v) => v > 100).length} over 100 ms of ${f.length}` }
   })
   await shoot('dewey-room')
+  const loud = {}, listen = async (where) => { loud[where] = await page.evaluate(() => { const f = window.__heard.splice(0); return f.length ? +(f.reduce((a, v) => a + v, 0) / f.length).toFixed(5) : 0 }) }
+  await listen('start')
   assert(s.drawn.join() === 'sm/dewey', `Only the room is drawn (${s.drawn})`)
   await page.keyboard.down('KeyW')
   await sleep(1300)
@@ -191,6 +334,8 @@ if (mode === 'room') {
   await page.keyboard.up('KeyW')
   await sleep(250)
   await shoot('dewey-forecourt')
+  assert((await getState()).insides, 'The eye sees the inside of a car and of a place')
+  await listen('steps')
   await page.keyboard.press('KeyF')
   await sleep(1500)
   s = await getState()
@@ -216,6 +361,7 @@ if (mode === 'room') {
     s = await getState()
     drives.push(`${s.drivenMetres.toFixed(0)} m: ${await frames()}`)
   }
+  await listen('drive')
   assert(s.drivenMetres > setOff + 90 && s.itself, `It gets on (${(s.drivenMetres - setOff).toFixed(0)} m in 32 s)`)
 
   // 3b. The rest of the 3.7 km is driven in a test of its own. Set down in the bay, still in the car.
@@ -234,6 +380,7 @@ if (mode === 'room') {
   // Use test helper hook only for walking orientation or steer with keys: face east (+X) and walk to counter
   await page.evaluate(() => window.storyDebug?.walkToAnchor('sm/bubueys', 'counter'))
   await sleep(300)
+  await listen('arrival')
   await shoot('berkeley-counter')
   if (shotDir) {
     for (const id of ['berkeley', 'bay', 'mouth', 'seat', 'counter', 'ref12', 'ref43', 'ref22', 'ref29', 'shelves']) {
@@ -244,6 +391,8 @@ if (mode === 'room') {
     await page.evaluate(() => window.storyDebug.view())
     await sleep(300)
   }
+  await listen('café')
+  assert(loud.steps > 0.0003 && loud.drive > 0.0005 && loud['café'] > 0.0001, `One hears it (${JSON.stringify(loud)})`)
   const light = await page.evaluate(() => window.atumRenderer)
   assert(light?.light > 10 && light.strange === 0, `Sun and sky are one light (${JSON.stringify(light)})`)
   const cashBefore = (await getState()).cashCents
@@ -263,13 +412,17 @@ if (mode === 'room') {
   const drivenBeforeCuts = s.drivenMetres
   const cashBeforeCuts = s.cashCents
   // The curtain between two scenes takes no keys.
-  for (let i = 0; i < 80; i++) {
+  const reached = new Set()
+  const until = Date.now() + 210000
+  while (Date.now() < until) {
     s = await getState()
+    if (!s.changing && s.stretch) reached.add(s.stretch)
     if (s.previewCount >= 16 && !s.changing) break
     if (!s.changing) await page.keyboard.press('KeyN')
-    await sleep(220)
+    await sleep(250)
   }
   s = await getState()
+  assert(reached.has('point_sur') && reached.has('bixby'), `The story entered Highway 1 and reached Bixby (${[...reached]})`)
   assert(s.activeScene === 'sf', `Arrived in SF scene (${s.activeScene})`)
   assert(s.previewCount === 16, `Reached Fort Point with 16 preview stamps (${s.previewCount})`)
   assert(Math.abs(s.drivenMetres - drivenBeforeCuts) < 0.01, `Cuts credited zero simulated mileage (${s.drivenMetres} vs ${drivenBeforeCuts})`)
@@ -305,19 +458,32 @@ const frameStats = await page.evaluate(() => {
     jsHeapMb: Math.round((performance.memory?.totalJSHeapSize ?? 0) / 1e6),
   }
 })
+const aheadStats = await page.evaluate(() => {
+  const a = window.atumAhead
+  if (!a) return null
+  return { all: a.all, done: a.done, taken: a.taken, waited: a.waited, hurried: a.hurried, missed: a.missed }
+})
+if (recordOut) {
+  const listJson = await page.evaluate(() => window.atumAhead?.list() ?? '[]')
+  assert(JSON.parse(listJson).programs?.length > 0, 'Recorded a nonempty shader list')
+  if (!errors.length) writeFileSync(recordOut, listJson)
+}
 const mem = sampleChromeMemoryMb(profileDir)
-const scenes = logs.filter((l) => /^(SCENE|PART) /.test(l))
+const scenes = logs.filter((l) => /^(SCENE|PART|STORY BOOT) /.test(l))
 
 const report = {
   mode,
   url,
+  dpr,
   readyMs,
   bytesBeforeMove: firstMoveBytes,
   totalTransferBytes: transferBytes,
+  ahead: aheadStats,
   memory: mem,
   frames: frameStats,
   scenes,
   drives,
+  roadSamples,
   checks,
   errors,
 }

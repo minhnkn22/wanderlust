@@ -26,6 +26,7 @@
   },
   "areas": {
     "sm": "Santa Monica",
+    "big_sur": "Big Sur",
     "sf": "San Francisco"
   },
   "scenes": {
@@ -35,6 +36,19 @@
       "town": "res://data/story/sm",
       "shadows": true,
       "venues": ["sm/dewey", "sm/bubueys"],
+      "extras": [{"id": "sm/streets", "shell": "res://story/places/sm_streets.tscn", "at": [0, 0, 0]}]
+    },
+    "big_sur": {
+      "label": "Highway 1 · Big Sur",
+      "area": "Big Sur",
+      "road": "res://data/road.json",
+      "stretches": "res://data/stretches",
+      "place": "res://data/place.json",
+      "start_stretch": "point_sur",
+      "start_at": [1490.0, 35.0, 876.0],
+      "way": -1,
+      "shadows": true,
+      "venues": [],
       "extras": []
     },
     "sf": {
@@ -248,7 +262,7 @@
       "name": "Julia Pfeiffer Burns · Vista Point",
       "rule": "near",
       "radius": 180.0,
-      "scene": "sm",
+      "scene": "big_sur",
       "cut": true,
       "stage": 7
     },
@@ -257,7 +271,10 @@
       "name": "Bixby Creek Bridge · Viewpoint",
       "rule": "near",
       "radius": 180.0,
-      "scene": "sm",
+      "scene": "big_sur",
+      "stretch": "bixby",
+      "at": [-66.0, 87.0, -166.0],
+      "letter": "B",
       "cut": true,
       "stage": 8
     },
@@ -266,7 +283,6 @@
       "name": "Point Lobos · Highway 1",
       "rule": "near",
       "radius": 180.0,
-      "scene": "sm",
       "cut": true,
       "stage": 9
     },
@@ -275,7 +291,6 @@
       "name": "Santa Cruz",
       "rule": "near",
       "radius": 180.0,
-      "scene": "sm",
       "cut": true,
       "stage": 10
     },

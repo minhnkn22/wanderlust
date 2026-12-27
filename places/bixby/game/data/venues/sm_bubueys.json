@@ -8,13 +8,25 @@
   "letter": "C",
   "scene": "sm",
   "shell": "res://story/places/sm_bubueys.tscn",
-  "at": [-163.758, 47.68, -1182.714],
+  "at": [
+    -163.758,
+    47.68,
+    -1182.714
+  ],
   "reach": 420,
-  "skip_floors": ["ground"],
-  "hours": [420, 960],
+  "skip_floors": [
+    "ground"
+  ],
+  "hours": [
+    420,
+    960
+  ],
   "welcome": "Morning! Grab a table or take breakfast to go.",
   "action_label": "Order here",
-  "default_order": ["mushroom_mocha", "small_fry"],
+  "default_order": [
+    "mushroom_mocha",
+    "small_fry"
+  ],
   "default_tip": 15,
   "menu": [
     {
@@ -32,6 +44,133 @@
       "item": "meal",
       "price": 1000,
       "detail": "Fried egg, bacon, American cheese and sriracha aioli on a toasted Martin’s potato bun."
+    }
+  ],
+  "rooms": [
+    {
+      "ring": [
+        [
+          8.22,
+          -3.42
+        ],
+        [
+          2.48,
+          2.15
+        ],
+        [
+          -6.65,
+          -7.24
+        ],
+        [
+          -0.91,
+          -12.82
+        ]
+      ],
+      "step": "step_stone",
+      "open": 9
+    }
+  ],
+  "heard": [
+    {
+      "clip": "fridge",
+      "at": [
+        -4.13,
+        1.0,
+        -5.51
+      ],
+      "level": 42,
+      "reach": 7,
+      "inside": true
+    },
+    {
+      "clip": "cup",
+      "at": [
+        "table_2",
+        "table_4",
+        "counter",
+        [
+          -1.32,
+          0.8,
+          -9.22
+        ]
+      ],
+      "level": 54,
+      "reach": 12,
+      "every": [
+        8,
+        26
+      ]
+    },
+    {
+      "clip": "pour",
+      "at": [
+        -1.55,
+        1.4,
+        -2.86
+      ],
+      "level": 50,
+      "reach": 9,
+      "every": [
+        40,
+        100
+      ],
+      "inside": true
+    },
+    {
+      "clip": "till",
+      "at": "order",
+      "level": 54,
+      "reach": 10,
+      "every": [
+        70,
+        160
+      ],
+      "inside": true
+    },
+    {
+      "clip": "leaves",
+      "at": [
+        9.1,
+        8.0,
+        -3.23
+      ],
+      "level": 52,
+      "reach": 26
+    },
+    {
+      "clip": "pass",
+      "at": [
+        14.74,
+        1.0,
+        -14.64
+      ],
+      "level": 78,
+      "reach": 60,
+      "every": [
+        25,
+        70
+      ]
+    },
+    {
+      "clip": "gull",
+      "at": [
+        [
+          2.43,
+          12.0,
+          5.69
+        ],
+        [
+          3.24,
+          18.0,
+          -50.87
+        ]
+      ],
+      "level": 70,
+      "reach": 90,
+      "every": [
+        90,
+        240
+      ]
     }
   ]
 }

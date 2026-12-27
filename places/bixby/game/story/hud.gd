@@ -118,7 +118,10 @@ func show_now(dt: float) -> void:
 	stats.show_state(info.clock, [["food", level.food], ["water", level.water], ["comfort", level.comfort], ["rest", level.energy], ["battery", level.battery]], info.purse)
 	var pin: Dictionary = info.pin
 	if pin.is_empty(): cue.show_cue("")
-	elif pin.cut or pin.elsewhere: cue.show_cue("straight", "", pin.name, "Not built yet · N goes there")
+	elif pin.elsewhere: cue.show_cue("straight", "", pin.name, "Not built yet · N goes there")
+	elif pin.cut and not pin.at.is_finite(): cue.show_cue("straight", "", pin.name, "Not built yet · N goes there")
+	elif pin.get("stretch", "") != "" and (game.road == null or game.road.here == null or game.road.here.id != str(pin.stretch)):
+		cue.show_cue("straight", "", pin.name, "Highway 1 North · G drives on")
 	else:
 		var left: float = Vector2(game.walker.body.x - pin.at.x, game.walker.body.z - pin.at.z).length()
 		cue.show_cue("arrive" if left < 160.0 else "straight", far(left), pin.name, info.area)

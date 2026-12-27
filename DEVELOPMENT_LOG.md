@@ -1,4 +1,26 @@
 # Wanderlust development log
+## The drive to breakfast on the real streets, heard, and Highway 1 in a tab · 28 December 2026
+
+Branch feat/story-sounds, engine [#96](https://github.com/anka-ventures-labs/atum-world/pull/96). Together: the car, steps and café heard; streets from Dewey Street to Berkeley Street traced off the photograph with 1,028 houses off the laser; three stretches of Highway 1 streamed into the page, whose ground was flat grey in a browser until its scans lay in two layered pictures. Codex Astra reviewed the batch once and put right what broke the story when a download fails or is late. Checked: 105 checks of the story headless; Chrome as in [the slice's notes](docs/story-slice.md). Open: 2.2 to 3 GB of memory, no plants and far hills on Highway 1 in a browser, no saving there.
+
+## The story can be heard · 27 December 2026
+
+Branch feat/story-sounds. The story was silent. Now it has the car, wind and leaves, steps on wood and stone, doors, cars that go by, a gull, and at Bubuey's cups, a till and a fridge, each from its spot. Walls keep the street out, and less so with the door
+open. All recordings are Atum World's; new there is `audio/place_sound.gd`, a place's own list of sounds, tried on two invented places. The map in the car is laid once and no longer costs a slow frame.
+
+Checked: `tests/story.gd` 96. Chrome 24 of 24; the new check listens to what leaves the page (car, steps, café). 16.7 ms in the middle and 16.8 at 95% with the car's screen on, 78 MB before one can play, 609 MB in all. Levels are written down from what such things measure (dB(A) at 1 m), not yet judged by ear in the browser.
+
+## The streets to breakfast, traced and built · 28 December 2026
+
+Branch feat/dewey. Between the guest room and Bubuey's the way was flat colour and 1,028 boxes. [Now](places/bixby/docs/streets.webp) five streets have the kerbs, islands, lines and crossings of the public aerial photograph, the ground its colours, and the houses the bodies and roofs
+that the laser survey saw. Street, hill and houses stand on one set of heights, those of the same laser: the model at 10 m had made bumps of 4 % in 23rd Street. Where the guest room's square meets the town, kerbs, widths and colours meet at all five streets.
+
+**Decided:** walls, windows, doors and paint are invented in the manner of the place and [said to be](places/bixby/sources/streets/sm/README.md); no sign, number or name. A map's height holds a house down where a tree stands over it. The first balcony on the way stopped Chrome for 1.3 s; its shader is now made behind the curtain.
+
+**New in Atum World** (branch `feat/guest-room`): traced streets, a town's ground in one sheet with its colours, houses of a city from the laser, streets bedded into coarse heights, `fronts.rehearse()`. The game needs an engine with them pinned before this branch can ship.
+
+Checked: `tests/story.gd` 92 with that engine, the engine's parts streets, country and things, and the drive in Chrome at 40 miles an hour: 16.7 ms a frame, the longest 19. Open: trees, hedges, poles and wires, lamps, parked cars, signals, and the bridge of the I-10 over Stewart Street.
+
 ## Malibu's evening without the long stops · 28 December 2026
 
 Branch feat/dusk-without-a-stop: Neon's `feat/no-pause` with the engine of #93 and [the list of shaders recorded anew](docs/godot-browser.md#memory). Dusk stops the picture for 143 ms at most instead of 4 s, night for 823 ms instead of 6. Checked: the four native shards, the tour of an evening in Chrome at `2x` on the mini. Open: 114 MB before one can drive, and memory.
@@ -12,6 +34,25 @@ The café's white paint had been darkened against a burning out that only deskto
 (`tools/story_browser_check.mjs --shots`, which now also takes the café's own views) or in Forward+. Engine: Atum World #93, merged after one review by Astra, and pinned.
 
 Checked: `tests/story.gd` 92, Chrome 23 of 23, 16.7 ms in the middle, 72 MB before one can play. Open: stepping out of the room for the first time stops the picture for 5 s (Neon has it), and the streets on the way are still boxes (Opus has them).
+
+## Slice 4a: three stretches of Highway 1 in a browser tab · 27 December 2026
+
+Branch `feat/story-road` (pinned to Atum World `feat/road-in-a-tab` `6e188377`, based on `main` `2f56795b`). When the California story reaches Big Sur (`julia-pfeiffer` / `bixby`), it now opens the real three-stretch Highway 1 road (`point_sur` → `little_sur` → `bixby`, northbound) by reusing `onward/road.gd`, `onward/stretch.gd`, and `main.gd`'s `place.json` look setup, keeping the same Model Y, needs, money, HUD, and saves.
+
+- **Threadless road streaming & disposable staging (Atum World `6e188377`)**: `Stretch.Reader` reads approaching stretches one small step per frame; `road.gd` stages bounded manifest files via `later.gd` into a disposable temp folder outside `user://` (no PCK per stretch) and truncates/deletes them on `_leave()` and `_exit_tree()`; `town.gd` streams only nearby `.glb.bin` sections on demand (1/frame) and cancels far ones; `land.gd` builds 2 pieces/frame inline on web. Native threaded paths are unchanged.
+- **Café & distant streets moved to `parts/`**: moved Bubuey's crowd (`lookout.pck`, 6.0 MB), Bubuey's plants (`plants.pck`, 1.1 MB), 365 Santa Monica town sections beyond 180 m of Dewey Street (8.5 MB), the 15 S3TC-packed Big Sur scans (`road_scans.pck`, 71.6 MB; 720 → 90 MB VRAM), and all 3 Big Sur stretches to `parts/`. Initial download dropped from 70.4 MB to **53.6 MB** Brotli; time to Card 1 dropped to **3.61–3.78 s** (2×).
+- **Spreading `story/shell.gd near()`**: separated `root` mount, `outside` mount, and post-eviction `root` re-instantiation across separate frames in browser play (1 venue step/frame), without touching `sm_dewey*.gd` or `sm_bubueys.gd`.
+- **Measurements (`story_browser_check.mjs --mode road`, M2 mini Chrome 2×, `story_programs.json.xz` 372 programs / 94 KB, 0 errors, `ahead` 242 taken / 0 missed)**:
+  - Raw uncompressed ground+floor VRAM per stretch (untouched): `point_sur` ~235 MB, `little_sur` ~144 MB, `bixby` ~114 MB.
+  - Frames across all 3 stretches and both crossings: median **16.7 ms**, p95 **16.8–33.4 ms**, worst **100.1 ms** (1× crossing worst **66.7 ms**).
+  - Memory (`footprint -p` Tab / GPU): Stretch 1 (`point_sur`) **1,199 / 1,568 MB** (2,767 MB) → Stretch 2 overlap **1,244 / 1,864 MB** (3,108 MB) → Stretch 3 crossing (`point_sur` evicted) **1,341 / 1,637 MB** (2,978 MB) → Stretch 3 evicted (`bixby` alone) **1,353 / 1,364 MB** (2,717 MB — below Stretch 1).
+- **Tests**: full 2× `--mode story` (22/22 checks, 0 errors) and `--mode road` (9/9 checks, 0 errors) pass; native `story.gd` (92 checks), `start.gd`, `crossing.gd`, `onward.gd`, `onward.gd -- saved`, and engine `circles.py` / `page.mjs` / `anka_browser.gd` all pass.
+
+## Quick story start and smooth first looks in a browser · 27 December 2026
+
+Branch feat/story-road (pinned to Atum World `feat/titles` `cc20e87c`). The story's web export had been shipping an empty `programs.json`, building Model Y's lighter LOD meshes on the CPU at boot, and compiling cabin/mirror/street shaders synchronously when getting into the car and pulling out. Recorded `places/bixby/tools/story_programs.json.xz` (318 programs across 1× and 2× densities, 71 KB compressed), wired `display/ahead.gd` (`early`, `drive`, `bubueys`, `sf`), pre-built Model Y lighter meshes in `story_web.py` (with `reflection_count=2` and zero-copy `FS.createDataFile`), capped initial web town fill to 160 m, and warmed up the first looks (from the wheel with its three mirrors, inside the room, and out of the door) behind the opening curtain before Card 1 opens.
+
+Measured on the M2 Mac mini in headless Chrome (`story_browser_check.mjs --mode story`, cold profile, 70.4 MB before start): time to Card 1 dropped to **4.47 s (1×)** and **4.37 s (2×)** (from 14.5 s / 10.9 s); room, door, forecourt and boarding worst frame dropped to **33 ms (1×)** and **50 ms (2×)** (from 1.1–1.2 s); first 32 s drive worst frame dropped to **117 ms (1×)** and **150 ms (2×)** (from 1.2–4.1 s), with `ahead` reporting `248/0/0/0` (1×) and `300/0/0/1` (2×) `taken/waited/hurried/missed`, 250–290 MB page RSS and 124–135 MB GPU RSS. `tests/story.gd`: 92/92 checks pass.
 
 ## From bed to breakfast without a cut · 27 December 2026
 
@@ -1099,7 +1140,6 @@ Review of 0980ac4 found that an earlier v1 save on foot beside a rail could not 
 
 [Verification and fixed views](records/runs/engines/native-parity/README.md). Opus cleared 52fbec8. The packaged runtime combines native passing, brake lights, two-phase shoreline rendering and a paid Moonbucks handover. The browser suite and native checks passed. The separate Mac app launched through Metal. The real-time drive completed with no callback over 100 ms. The earlier app, private browser build and save formats remain available. No full-game parity claim.
 
-
 ## 19 December · Native shore and traffic integration
 
 [Both wave phases](docs/godot-shore.md) now have matching browser inputs for the pier and Carbon Beach. The rebuilt project passed lamp direction, braking and a rendered 2,260 m drive to the pier. These are local checks before the combined review. The prior application and browser edition remain intact.
@@ -1117,7 +1157,6 @@ The owner’s zero-loss Malibu One port request remains open. The native compari
 The [comparison record](records/runs/engines/malibu/README.md) captures the universal Mac app on Apple M2 after review. The final package includes the assisted turn fix, a regression for toggling traffic around the player, a compass icon from the existing browser asset and startup preparation of all 175 static sections. The timing trial took 8.95 s for section preparation, and the release capture took 11.31 s. Peak memory footprint in the timing trial was 1.57 GB. No paid assets, hosting or new npm dependencies. Native controller, avatar, beach, payment and save tests passed. The packaged application launched through Metal, generated 15 frames and passed signature verification. Only the arm64 binary was exercised.
 
 The unchanged browser source at 95a07e9 passed npm test, isolated Vite production build and network-disabled standalone driving. Bush Street tests initially lacked generated fixtures. Re-extraction and course generation in a separate output directory let both motion and course checks pass. The live browser build was not replaced. Remaining differences are listed in the native guide.
-
 
 ## 19 December 2026 · Native Malibu One review fix
 

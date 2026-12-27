@@ -1,0 +1,13 @@
+{
+ "map": ".",
+ "town": "../../../game/data/story/sm",
+ "surveys": ["https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_LosAngeles_1_B23"],
+ "points": "../../../build/sm/houses.npz",
+ "photo": {"file": "../../../build/sm/aerial.png", "area": {"at": [-640.0, -1408.0]}, "step": 0.5, "lift": 0.02, "gain": 0.8},
+ "style": "houses_styles.json",
+ "wings": true,
+ "roofs": {"steep": 0.7, "lean": 0.3, "eave": 2.3},
+ "most": 24.0,
+ "known": 1.6,
+ "unseen": {"eave": 2.8, "rise": 1.2}
+}

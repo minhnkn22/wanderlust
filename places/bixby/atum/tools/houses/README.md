@@ -48,6 +48,9 @@ or the roof stays flat. `"choose": [{"round": true, "style": {"tank": 1}}]` is f
 The floor lies on the ground before the front, or a few steps higher. Uphill the wall is blind as far as the soil goes, downhill it goes on to the ground.
 What is over 11 m (`most`) is taken for a tree.
 
+**In a city** it works from the same plan: the town's own `slope` says how high each pavement lies. Give `most` for the tallest building, `wings` true, and `choose` by size, storeys and the street, since a city has shops, flats and halls side by side. The
+town then needs `"houses": false` in its rules, or its plain boxes stand in front of the new walls. Their outlines stay in `walls.bin`, for whoever runs into them.
+
 **Without a street map** it needs three things instead of `map` and `town`: `outlines`, a list of rings with an id, `ground`, a grid of heights from [ground.py](../measuring/ground.py) or read off what a game already draws, and `streets`,
 the lines that houses look at. An outline may say its `use`, for `choose`.
 
