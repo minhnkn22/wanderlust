@@ -215,4 +215,6 @@ func _again(path: String, row: Dictionary, why: String) -> void:
 func address(path: String) -> String:
 	var name := "/".join(Array(path.trim_prefix("res://").split("/")).map(func(word): return word.uri_encode()))
 	if from.contains("://") or not OS.has_feature("web"): return from.path_join(name)
-	return str(JavaScriptBridge.eval("new URL(%s + '%s', document.baseURI).href" % ["(window.atumParts ?? 'parts/')" if from == "parts/" else "'%s'" % (from.trim_suffix("/") + "/").c_escape(), name.c_escape()]))
+	if from == "parts/":
+		return str(JavaScriptBridge.eval("((n)=>{const p=window.atumParts;if(p&&typeof p==='object'){const d=n.slice(0,n.lastIndexOf('/')+1),h=p[n]??p[d];if(h)return new URL(h.endsWith('/')?h+n.slice(d.length):h,document.baseURI).href;}return new URL((typeof p==='string'?p:'parts/')+n,document.baseURI).href})('%s')" % name.c_escape()))
+	return str(JavaScriptBridge.eval("new URL('%s' + '%s', document.baseURI).href" % [(from.trim_suffix("/") + "/").c_escape(), name.c_escape()]))

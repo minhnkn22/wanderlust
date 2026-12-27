@@ -214,43 +214,103 @@ static func _piece(first: Vector2i, from: Heights, taken_: PackedByteArray, blin
 	var y := from.y
 	var nx := mini(ps, columns_ - 1 - first.x)
 	var nz := mini(ps, rows_ - 1 - first.y)
+	var i0 := maxi(0, only.position.x - first.x)
+	var i1 := mini(nx, only.end.x - first.x)
+	var j0 := maxi(0, only.position.y - first.y)
+	var j1 := mini(nz, only.end.y - first.y)
+	if i0 >= i1 or j0 >= j1: return null
 	var wide := nx + 1
-	var high := -INF
+	var tall := nz + 1
+	# Compact vertex map: only vertices belonging to non-taken, in-own, above-deep cells are allocated.
+	var remap := PackedInt32Array()
+	remap.resize(wide * tall)
+	remap.fill(-1)
 	var at := PackedVector3Array()
 	var up := PackedVector3Array()
-	at.resize(wide * (nz + 1))
-	up.resize(at.size())
-	var n := 0
-	for j in range(first.y, first.y + nz + 1):
-		var north := maxi(j - 1, 0)
-		var south := mini(j + 1, rows_ - 1)
-		for i in range(first.x, first.x + nx + 1):
-			var west := maxi(i - 1, 0)
-			var east := mini(i + 1, columns_ - 1)
-			at[n] = Vector3((i - first.x) * cell_, y[j * columns_ + i], (j - first.y) * cell_)
-			high = maxf(high, at[n].y)
-			up[n] = Vector3((y[j * columns_ + west] - y[j * columns_ + east]) / (east - west), cell_, (y[north * columns_ + i] - y[south * columns_ + i]) / (south - north)).normalized()
-			n += 1
-	if high < deep: return null
 	var index := PackedInt32Array()
-	for j in nz:
-		if first.y + j < only.position.y or first.y + j >= only.end.y: continue
-		var row := (first.y + j) * (columns_ - 1) + first.x
-		for i in nx:
-			if taken_[row + i] or first.x + i < only.position.x or first.x + i >= only.end.x: continue
-			var a := j * wide + i
-			index.append_array([a, a + 1, a + wide, a + 1, a + wide + 1, a + wide])
+	var stride_t := columns_ - 1
+	var emit_vert := func(vi: int, vj: int) -> int:
+		var g := vj * wide + vi
+		var existing := remap[g]
+		if existing >= 0: return existing
+		var gi := first.x + vi
+		var gj := first.y + vj
+		var north := maxi(gj - 1, 0)
+		var south := mini(gj + 1, rows_ - 1)
+		var west := maxi(gi - 1, 0)
+		var east := mini(gi + 1, columns_ - 1)
+		var idx := at.size()
+		remap[g] = idx
+		at.append(Vector3(vi * cell_, y[gj * columns_ + gi], vj * cell_))
+		up.append(Vector3((y[gj * columns_ + west] - y[gj * columns_ + east]) / (east - west), cell_, (y[north * columns_ + gi] - y[south * columns_ + gi]) / (south - north)).normalized())
+		return idx
+
+	# Compatibility (GLES3/WebGL2) does not draw mesh LODs: emit a single stitched vertical PRIMITIVE_TRIANGLE_STRIP
+	# whose triangles, diagonals and winding match [a, a+1, a+wide, a+1, a+wide+1, a+wide] bit-for-bit at ~3x smaller IBO.
+	if compat and not blind:
+		for i in range(i0, i1):
+			var gi := first.x + i
+			var j := j0
+			while j < j1:
+				var gj := first.y + j
+				var row_y := gj * columns_ + gi
+				var cell_ok := taken_[gj * stride_t + gi] == 0 and (
+					y[row_y] >= deep or y[row_y + 1] >= deep or
+					y[row_y + columns_] >= deep or y[row_y + columns_ + 1] >= deep
+				)
+				if not cell_ok:
+					j += 1
+					continue
+				var r0 := j
+				j += 1
+				while j < j1:
+					var gj2 := first.y + j
+					var ry2 := gj2 * columns_ + gi
+					if taken_[gj2 * stride_t + gi] != 0 or (
+						y[ry2] < deep and y[ry2 + 1] < deep and
+						y[ry2 + columns_] < deep and y[ry2 + columns_ + 1] < deep
+					):
+						break
+					j += 1
+				var v0: int = emit_vert.call(i, r0)
+				var v1: int = emit_vert.call(i + 1, r0)
+				if not index.is_empty():
+					index.append(index[index.size() - 1])
+					index.append(v0)
+				index.append(v0)
+				index.append(v1)
+				for rj in range(r0 + 1, j + 1):
+					index.append(emit_vert.call(i, rj))
+					index.append(emit_vert.call(i + 1, rj))
+		if index.is_empty(): return null
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = at
+		arrays[Mesh.ARRAY_NORMAL] = up
+		arrays[Mesh.ARRAY_INDEX] = index
+		var am := ArrayMesh.new()
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLE_STRIP, arrays)
+		return am
+
+	for j in range(j0, j1):
+		var gj := first.y + j
+		var row_t := gj * stride_t + first.x
+		var row_y := gj * columns_ + first.x
+		for i in range(i0, i1):
+			if taken_[row_t + i] != 0: continue
+			if y[row_y + i] < deep and y[row_y + i + 1] < deep and y[row_y + columns_ + i] < deep and y[row_y + columns_ + i + 1] < deep:
+				continue
+			var a: int = emit_vert.call(i, j)
+			var b: int = emit_vert.call(i + 1, j)
+			var c: int = emit_vert.call(i, j + 1)
+			var d: int = emit_vert.call(i + 1, j + 1)
+			index.append_array([a, b, c, b, d, c])
 	if index.is_empty(): return null
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = at
 	arrays[Mesh.ARRAY_NORMAL] = up
 	arrays[Mesh.ARRAY_INDEX] = index
-	# Compatibility (GLES3/WebGL2) does not draw mesh LODs; build ArrayMesh directly to avoid ImporterMesh shadow copies and dead LOD index buffers.
-	if compat and not blind:
-		var am := ArrayMesh.new()
-		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-		return am
 	var mesh := ImporterMesh.new()
 	mesh.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	mesh.generate_lods(25.0, 60.0, [])
