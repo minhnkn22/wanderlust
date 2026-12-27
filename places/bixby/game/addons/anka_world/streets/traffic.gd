@@ -52,6 +52,7 @@ var _on := {}
 var _held := {}
 var _alive := {}
 var _bodies := []
+var parked: Array = []
 var _count := 0
 var _thinks := false
 
@@ -65,6 +66,7 @@ func setup(network: Network, seed_ := 1) -> void:
 	_alive.clear()
 	_on.clear()
 	_bodies.clear()
+	parked.clear()
 	_count = 0
 	_frame = 0
 	clock = 0.0
@@ -73,6 +75,7 @@ func setup(network: Network, seed_ := 1) -> void:
 ## What never moves and reaches into a lane, such as cars parked beside it: { pose, half } each. Whoever finds no room beside it does not go there any more
 ## and looks for another way, so a car right in the lane closes it. Before anybody drives if possible: whoever is in such a lane by then is taken away.
 func stand(bodies: Array) -> void:
+	parked = bodies.duplicate()
 	net.narrow(bodies)
 	_alive.clear()
 	_index()
@@ -101,6 +104,7 @@ func carry_over(network: Network, by: Vector3) -> void:
 	_alive.clear()
 	_on.clear()
 	_bodies.clear()
+	parked.clear()
 	var twins := {}
 	for v in vehicles:
 		v.merge({"holds": PackedInt32Array(), "plan": PackedInt32Array(), "tail": PackedInt32Array(), "route": PackedInt32Array(), "stop": INF, "lead": {"gap": 0.0, "v": 0.0}}, true)

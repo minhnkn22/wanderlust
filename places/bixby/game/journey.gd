@@ -149,6 +149,77 @@ func service_label(stop: Dictionary) -> String:
 	return "Use service"
 
 
+func service_matches_need(stop: Dictionary, need_id: String) -> bool:
+	var kinds: Array = stop.get("services", [])
+	if kinds.is_empty() or need_id == "":
+		return false
+	var pid := str(trip.rules.power.get("id", "battery"))
+	var r_need := str(trip.rules.rest.get("restroom_need", "comfort"))
+	if need_id == pid:
+		return kinds.has("charge") or kinds.has("fuel")
+	if need_id == r_need:
+		return kinds.has("restroom")
+	return kinds.has("food") or kinds.has("cafe") or kinds.has("charge") or kinds.has("fuel")
+
+
+func service_reason_text(need_id: String) -> String:
+	var pid := str(trip.rules.power.get("id", "battery"))
+	if need_id == pid:
+		return "low battery" if bool(trip.rules.power.get("electric", true)) else "low fuel"
+	match need_id:
+		"comfort": return "restroom break"
+		"food": return "food stop"
+		"water": return "water stop"
+		"energy": return "rest stop"
+	return need_id
+
+
+## Picks the ahead service stop in `stretch_id` for `need_id`, skipping `refused`.
+## For power/battery, picks the LAST reachable stop before reserve runs out (so we don't stop early if a further one is safely reachable).
+func pick_service_stop(stretch_id: String, car_pos: Vector3, heading: Vector3, need_id: String, refused := {}) -> Dictionary:
+	if stretch_id == "" or need_id == "":
+		return {}
+	var flat_h := Vector2(heading.x, heading.z)
+	if flat_h.length_squared() > 1e-6:
+		flat_h = flat_h.normalized()
+	else:
+		flat_h = Vector2(0.0, -1.0)
+	var ahead := []
+	for sv in services_in_stretch(stretch_id):
+		var sid := str(sv.get("id", ""))
+		if sid == "" or bool(refused.get(sid, false)):
+			continue
+		if not service_matches_need(sv, need_id):
+			continue
+		var at: Array = sv.get("at", [])
+		if at.size() < 2:
+			continue
+		var delta := Vector2(float(at[0]) - car_pos.x, float(at[1]) - car_pos.z)
+		var dist := delta.length()
+		if dist < 24.0 or dist > 3800.0:
+			continue
+		if delta.normalized().dot(flat_h) < 0.15:
+			continue
+		ahead.append([dist, sv])
+	if ahead.is_empty():
+		return {}
+	ahead.sort_custom(func(a, b): return a[0] < b[0])
+	var pid := str(trip.rules.power.get("id", "battery"))
+	if need_id == pid:
+		var range_m := float(trip.rules.power.get("range_m", 492459.264))
+		var rem_m := (trip.power / 100.0) * range_m
+		var safe_m := maxf(0.0, rem_m - 4000.0)
+		var chosen: Dictionary = {}
+		for row in ahead:
+			if float(row[0]) <= safe_m:
+				chosen = row[1]
+		if not chosen.is_empty():
+			return chosen
+		# If already inside reserve margin, take the nearest stop ahead we can still reach (or closest).
+		return ahead[0][1]
+	return ahead[0][1]
+
+
 func use_service(stop: Dictionary) -> Dictionary:
 	if trip.is_charging():
 		trip.stop_charge()

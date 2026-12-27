@@ -1,5 +1,16 @@
 # Wanderlust development log
 
+## The car pulls in (`feat/one-trip`, Atum World `3dc99dd2`) · 28 December 2026
+
+Merged Atum World `origin/main` (`12992cb7`, #97) and Wanderlust `origin/feat/the-real-hotel` (`d43d02e7`, #107), then built roadside pull-in and rejoin in the engine and wired `G` service stops into the story (logic only, headless verified).
+
+- **Engine (`3dc99dd2`, `streets/parking.gd`, `driver.gd`, `ride.gd`, `traffic.gd`)**: plain-data roadside stops and automatic kerb-side shoulder turnout search (`Parking.turnout()`), checked against `body_clear`, water, slope, parked cars (`traffic.parked`), and traffic lanes (declines `no_shoulder` rather than stopping in a busy lane). Pull-off and rejoin use a $C^3$-smooth septic transition on a local-origin cubic B-spline with turn signals, TTC gap checks, live `seen()` exposure for passing traffic, and instant manual takeover.
+- **Story (`places/bixby/game/journey.gd`, `story.gd`)**: `G` stops when battery or a need drops below autopilot thresholds at the last reachable stop before reserve, announces why in one line, services/charges in the bay, signals and rejoins. Pressing `G` while pulling in refuses that stop and continues without asking again until the next stop.
+- **Measured headless**:
+  - `tests/anka_parking.gd` (32 checks): RH straight `a_lat=0.95 m/s²`, `j_lat=1.34 m/s³`, `pull=5.17 s`, `0` contacts; LH winding 6%-sloped `a_lat=1.14 m/s²`, `j_lat=2.22 m/s³`, `pull=5.30 s`, `0` contacts.
+  - `places/bixby/tests/pull_in.gd` (18 checks, real `point_sur` Highway 1): `1` stop (after refusing stop 1 with `G`), `max_a_lat=1.27 m/s²`, `max_j_lat=2.25 m/s³`, `pull=5.04 s`, `join=4.82 s`, `0` contacts, `14% → 100%` charge.
+  - Full suite green: `story.gd`, `trip.gd`, `saves.gd`, `pull_in.gd`, `start.gd`, `crossing.gd`, `engine.py`, engine `circles.py`, `shader_pictures.py`, `anka_parking.gd`, `anka_trip.gd`, `anka_browser.gd`. See [docs/story-slice.md](docs/story-slice.md).
+
 ## The trip is alive (`feat/one-trip`, Atum World `c6de133c`) · 28 December 2026
 
 Branch `feat/one-trip` from `origin/feat/the-real-hotel` (`d43d02e7`), engine branch `feat/one-trip` (`c6de133c`, merged with `origin/main` `12992cb7`). Logic only; no visual work or Chrome runs.

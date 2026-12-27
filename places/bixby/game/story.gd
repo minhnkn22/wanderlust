@@ -90,6 +90,10 @@ var _road_on := false
 var _travelling := false
 var _road_place := {}
 var _lit_hour := -99.0
+var _auto_stop := {}
+var _auto_need := ""
+var _auto_wait := 0.0
+var _refused_stops := {}
 
 
 func _ready() -> void:
@@ -729,6 +733,9 @@ func _setup_car() -> void:
 		ride = null
 		return
 	ride.arm = 2.6
+	ride.pulled_in.connect(_on_pulled_in)
+	ride.rejoined.connect(_on_rejoined)
+	ride.pull_in_aborted.connect(_on_pull_in_aborted)
 	_fit_dash()
 
 
@@ -932,8 +939,22 @@ func act(id: String) -> void:
 			_save_now()
 		"auto":
 			if not ride or not ride.seated: return
+			if ride.driver.parking_state() != "":
+				var refused_name := str(_auto_stop.get("name", "stop"))
+				if not _auto_stop.is_empty():
+					_refused_stops[str(_auto_stop.get("id", ""))] = true
+				journey.trip.stop_charge()
+				_auto_stop = {}
+				_auto_need = ""
+				_auto_wait = 0.0
+				ride.cancel_pull_in(_road_target())
+				hud.say("Passing %s · Driving on" % refused_name, 4.0)
+				return
 			if ride.driver.driving_itself():
 				_road_on = false
+				_auto_stop = {}
+				_auto_need = ""
+				_auto_wait = 0.0
 				ride.driver.release()
 				hud.say("The wheel is yours", 2.5)
 				return
@@ -1181,13 +1202,22 @@ func _process(dt: float) -> void:
 			journey.trip.stop_charge()
 		var trip_res := journey.step_trip(step_dt, speed, not seated, road != null, moved if seated else 0.0)
 		_sync_clock_light(false)
-		# Autopilot never strands the player on an empty battery (matches src/play.js:2248-2253).
-		if seated and ride and ride.driver.driving_itself() and journey.battery <= 0.0 and not journey.trip.is_charging():
-			var resc := journey.rescue_battery()
-			_sync_clock_light(true)
-			hud.say(str(resc.get("message", "")), 5.0)
-		elif not trip_res.notices.is_empty():
-			hud.say(str(trip_res.notices[0]), 5.0)
+		# Autopilot service pull-in, charging/wait, rejoin, and empty-battery rescue (never strands anyone).
+		if seated and ride and ride.driver.driving_itself():
+			_step_auto_service(step_dt)
+			if journey.battery <= 0.0 and not journey.trip.is_charging() and ride.driver.parking_state() == "":
+				var resc := journey.rescue_battery()
+				_sync_clock_light(true)
+				hud.say(str(resc.get("message", "")), 5.0)
+			elif not trip_res.notices.is_empty() and _auto_stop.is_empty():
+				hud.say(str(trip_res.notices[0]), 5.0)
+		else:
+			if not _auto_stop.is_empty():
+				_auto_stop = {}
+				_auto_need = ""
+				_auto_wait = 0.0
+			if not trip_res.notices.is_empty():
+				hud.say(str(trip_res.notices[0]), 5.0)
 	if road != null and road.here != null:
 		road.cross(walker.body)
 	_sync_camera(dt)
@@ -1538,6 +1568,67 @@ func _restore_road_async(from: Dictionary, scene_id: String, saved_stretch: Stri
 	_restoring_road = false
 	if OS.has_feature("web"):
 		_publish_web_state()
+
+
+func _step_auto_service(dt: float) -> void:
+	if road == null or road.here == null or ride == null:
+		return
+	var pstate: String = ride.driver.parking_state()
+	if pstate == "":
+		var need := journey.trip.needs_service()
+		if need == "":
+			return
+		var cand := journey.pick_service_stop(road.here.id, ride.car.position, -ride.car.basis.z, need, _refused_stops)
+		if cand.is_empty():
+			return
+		var pt := Vector3(float(cand.at[0]), 0.0, float(cand.at[1]))
+		var res := ride.pull_in(pt, {"continue_to": _road_target(), "search_radius": 110.0})
+		if res.get("ok", false):
+			_auto_stop = cand
+			_auto_need = need
+			_auto_wait = 0.0
+			hud.say("Pulling in at %s (%s) · G to pass" % [str(cand.name), journey.service_reason_text(need)], 5.0)
+		else:
+			_refused_stops[str(cand.id)] = true
+			hud.say("No clear shoulder at %s · Driving on" % str(cand.name), 4.5)
+	elif pstate == "parked" and not _auto_stop.is_empty():
+		if journey.trip.is_charging():
+			return
+		_auto_wait = maxf(0.0, _auto_wait - dt)
+		if _auto_wait <= 0.0:
+			ride.rejoin(_road_target())
+
+
+func _on_pulled_in(_stop: Dictionary) -> void:
+	if _auto_stop.is_empty():
+		return
+	var res := journey.use_service(_auto_stop)
+	_sync_clock_light(true)
+	if str(res.get("message", "")) != "":
+		hud.say(str(res.message), 4.5)
+	_auto_wait = 0.0 if journey.trip.is_charging() else 1.0
+	_save_now()
+
+
+func _on_rejoined() -> void:
+	if not _auto_stop.is_empty():
+		_refused_stops[str(_auto_stop.get("id", ""))] = true
+	_auto_stop = {}
+	_auto_need = ""
+	_auto_wait = 0.0
+	if road != null:
+		_road_on = true
+	hud.say("Back on the road", 3.5)
+
+
+func _on_pull_in_aborted(reason: String) -> void:
+	var name_txt := str(_auto_stop.get("name", "stop"))
+	if not _auto_stop.is_empty():
+		_refused_stops[str(_auto_stop.get("id", ""))] = true
+	_auto_stop = {}
+	_auto_need = ""
+	_auto_wait = 0.0
+	hud.say("Passing %s (%s) · Driving on" % [name_txt, reason], 4.5)
 
 
 func _sync_clock_light(force := false) -> void:
