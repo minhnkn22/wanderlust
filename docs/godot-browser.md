@@ -149,6 +149,17 @@ Proposed for Atum World as [docs/proposals/ahead-memory.patch](../docs/proposals
 - **Renderer `tag 14` (+30 s):** 999 MB → **474 MB** (−525 MB).
 - **Shaders & frames:** `taken: 668, missed: 0, hurried: 0, waited: 0`; driving median **16.8 ms** (60 fps), p95 **50 ms** (was 117 ms at baseline).
 
+### Step 4: Tighter section streaming, crew GLTF sharing, and MEMFS cleanup
+
+- `scenery.gd`: lowered `ASK_WITHIN` 2,000 m → **950 m** and `KEEP_WITHIN` 2,600 m → **1,250 m** (visibility cuts off at 590–710 m), capped concurrent behind-curtain fetches `later.together` 30 → **6**, and freed up to 4 far sections per tick. Loaded sections at +30 s fell from 155 to 99.
+- `people.gd`: cached parsed `PackedScene`s during `setup()` so the 12 crew actors (built from 5 unique models) parse each glTF once instead of 2–3×, sharing meshes and animations while keeping per-instance apron materials independent.
+- `pacific.gd`: skipped decoding and uploading the four unused legacy sky panoramas (`skyDay`, `skyGold`, `skyMoon`, `skyDusk`) when `native_water` is active.
+- `main.gd` + `later.gd`: removed the temporary `/tmp/people-*.pck` from Emscripten MEMFS once `signals.people()` and `beachgoers.setup()` finish loading; `worn.gd` clears CPU mipmaps on `_light` after GPU upload.
+- `browser.py`: patched `GodotFS.copy_to_fs` in `index.js` to hand `index.pck` to `FS.createDataFile(..., canOwn=true)` with zero copy instead of `FS.writeFile` (avoiding a 1.125× oversized copy and ~175 MB boot peak).
+
+- **Game ready:** Tab + GPU 3,400 MB (baseline) / 2,594 MB (Step 3) → **2,315 MB** (Tab 1,110 MB, GPU 1,205 MB; WASM used 396 → **310 MB**).
+- **Driving +30 s:** Tab + GPU 3,294 MB (Step 3) → **3,180 MB** (Tab 1,355 MB, GPU 1,825 MB; GL total 669 → **627 MB**, Metal `IOAccelerator` 799 → **748 MB**, WASM used 436 → **385 MB**).
+
 ## Still open
 
 - [What a review of the whole game found](review-browser.md), in order.

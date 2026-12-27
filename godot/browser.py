@@ -164,6 +164,11 @@ def export(game, page, template):
         if text.count(wordy) != 1:
             sys.exit("index.js: this template copies its picture to the page in another way")
         text = text.replace(wordy, "}" if wordy.endswith("}") else "")
+    # Zero-copy handoff into Emscripten MEMFS: FS.writeFile copies index.pck into a 1.125x oversized Uint8Array, doubling peak memory.
+    old_copy = "FS.writeFile(path,new Uint8Array(buffer))"
+    if text.count(old_copy) != 1:
+        sys.exit("index.js: unexpected copy_to_fs implementation")
+    text = text.replace(old_copy, "try{FS.unlink(path)}catch(e){}FS.createDataFile(dir,path.slice(idx+1),new Uint8Array(buffer),true,true,true)")
     script.write_text(text)
     for script in ("ahead.js", "renderer.js", "courier.js", "steady.js"):
         shutil.copy(ENGINE / "tools/play/web" / script, page)

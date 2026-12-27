@@ -178,8 +178,10 @@ func _people_come(gently: bool):
 	if ResourceLoader.exists("res://beachgoers.gd") and load("res://beachgoers.gd").available():
 		beachgoers = load("res://beachgoers.gd").new()
 		add_child(beachgoers)
-		beachgoers.setup(scenery, game.road, boulders.solids, gently)
+		await beachgoers.setup(scenery, game.road, boulders.solids, gently)
 		game.bystanders = beachgoers
+	# Once crossings and beachgoers are built, their meshes and textures are cached; drop the temporary pack from browser MEMFS.
+	if OS.has_feature("web"): scenery.later.drop_pack(PEOPLE)
 
 func _lay_kerbs():
 	var kerbs = game.road.kerbs

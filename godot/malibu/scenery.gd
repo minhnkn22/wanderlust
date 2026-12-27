@@ -61,9 +61,9 @@ var begins := Vector3.INF
 var _begun := false
 var _come := {}
 var _ask_again := 0
-# What one can reach in half a minute is brought. What lies further off than the second is let go, and comes back out of the browser's own store. Between them nothing goes to and fro.
-const ASK_WITHIN := 2000.0
-const KEEP_WITHIN := 2600.0
+# Sections are visible within 590 m (hidden past 710 m). Ask 950 m ahead (~47 s at 45 mph) and release beyond 1250 m so distant sections do not sit in RAM and VRAM.
+const ASK_WITHIN := 950.0
+const KEEP_WITHIN := 1250.0
 # Those that came along the way. An app has all of them, and keeps them.
 var _brought := {}
 const GLOW_OPACITY := 0.083
@@ -256,7 +256,7 @@ func setup():
 		total_vertices += int(row.vertices)
 	if not begins.is_finite(): begins = vector(world.stations[0].position)
 	if not Later.here(DATA+world.parts[0].id+".glb.bin"):
-		later.together = 30
+		later.together = 6
 		_ask(Vector2(begins.x, begins.z), 700.0)
 		later.hurry()
 	terrain.shader = load("res://ground.gdshader")
@@ -610,7 +610,7 @@ func stream(eye: Vector3, instant=false, hurry=false):
 	var center = Vector2(eye.x,eye.z)
 	if all_sections.size() < tiles.size() or not _brought.is_empty():
 		var since := Time.get_ticks_msec()
-		later.together = 30 if hurry else 4
+		later.together = 6 if hurry else 4
 		while _bring(center) and hurry and Time.get_ticks_msec() - since < 100: pass
 	var next = []
 	for id in tiles:
@@ -665,7 +665,7 @@ func _let_go(center: Vector2):
 	for id in _come.keys():
 		if _away(id, center) > KEEP_WITHIN: _come.erase(id)
 	var far := _brought.keys().filter(func(id): return _away(id, center) > KEEP_WITHIN)
-	for id in far.slice(0, 2):
+	for id in far.slice(0, 4):
 		_brought.erase(id)
 		loaded.erase(id)
 		all_sections[id].queue_free()

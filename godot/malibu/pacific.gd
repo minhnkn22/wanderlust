@@ -258,8 +258,11 @@ func _maps() -> bool:
 	sky.set_shader_parameter("skyline", skyline)
 	water.set_shader_parameter("skyline", skyline)
 	for key in ["skyDay", "skyGold", "skyMoon", "skyDusk", "storm", "ripples", "bottom"]:
+		var chunk := _chunk(file)
+		# The rewritten water reads the sky through the rig and no longer needs the four panoramas.
+		if native_water and key in ["skyDay", "skyGold", "skyMoon", "skyDusk"]: continue
 		var image := Image.new()
-		if image.load_webp_from_buffer(_chunk(file)) != OK:
+		if image.load_webp_from_buffer(chunk) != OK:
 			push_error("Invalid Pacific texture %s" % key)
 			return false
 		# TextureLoader flips WebP rows. DataTexture preserves survey row order.
@@ -271,8 +274,6 @@ func _maps() -> bool:
 			sky.set_shader_parameter(key, texture)
 		if key == "storm":
 			rig.set_overcast(texture, STORM_FRAME)
-		# The rewritten water reads the sky through the rig and no longer
-		# needs the four panoramas.
 		elif not native_water or key in ["ripples", "bottom"]:
 			water.set_shader_parameter(key, texture)
 	rig.set_clouds(_deck("low"), _deck("high"))

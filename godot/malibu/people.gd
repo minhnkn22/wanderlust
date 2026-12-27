@@ -10,6 +10,7 @@ var plain := OS.get_cmdline_user_args().has("--economy") or RenderingServer.get_
 var catalog: Dictionary
 var actors := {}
 var textures := {}
+var _scenes := {}
 var crew: Array[Dictionary] = []
 var player: Dictionary
 var avatar_key: String
@@ -40,6 +41,7 @@ func setup(game):
 		if "residents" in game: game.residents.append(actor.root)
 	last_feet = game.feet
 	select_avatar(game.get("character") if "character" in game else catalog.player)
+	_scenes.clear()
 	update_people(game, 0.0)
 
 func _unhandled_key_input(event: InputEvent):
@@ -162,16 +164,27 @@ func _dress(root: Node3D, info: Dictionary, shade: Dictionary, spec: Dictionary)
 				if look: landscape.bind(look)
 
 
+func _template(key: String) -> PackedScene:
+	if not _scenes.has(key):
+		var doc := GLTFDocument.new()
+		var state := GLTFState.new()
+		# Without this flag the importer invents tangents, and every normal map
+		# on a person leans the wrong way.
+		var error := doc.append_from_buffer(FileAccess.get_file_as_bytes(data_path + key + ".bin"), "", state, GLTFDocument.IMPORT_FLAG_GENERATE_TANGENT_ARRAYS)
+		assert(error == OK, key)
+		# Keep constant tracks. A straight wheel and cup in its holder need to
+		# restore their local transforms after another pose has changed them.
+		var root := doc.generate_scene(state, 30, false, false) as Node3D
+		for child in root.find_children("*", "", true, false): child.owner = root
+		var packed := PackedScene.new()
+		packed.pack(root)
+		root.free()
+		_scenes[key] = packed
+	return _scenes[key]
+
+
 func _spawn(key: String, parent: Node3D, spec: Dictionary) -> Dictionary:
-	var doc := GLTFDocument.new()
-	var state := GLTFState.new()
-	# Without this flag the importer invents tangents, and every normal map
-	# on a person leans the wrong way.
-	var error := doc.append_from_buffer(FileAccess.get_file_as_bytes(data_path + key + ".bin"), "", state, GLTFDocument.IMPORT_FLAG_GENERATE_TANGENT_ARRAYS)
-	assert(error == OK, key)
-	# Keep constant tracks. A straight wheel and cup in its holder need to
-	# restore their local transforms after another pose has changed them.
-	var root := doc.generate_scene(state, 30, false, false) as Node3D
+	var root := _template(key).instantiate() as Node3D
 	root.name = key
 	parent.add_child(root)
 	var info: Dictionary = catalog.actors[key]
@@ -182,7 +195,7 @@ func _spawn(key: String, parent: Node3D, spec: Dictionary) -> Dictionary:
 	for mesh in root.find_children("*", "MeshInstance3D", true, false):
 		if not mesh.skin:
 			continue
-		var material: StandardMaterial3D = mesh.mesh.surface_get_material(0)
+		var material: StandardMaterial3D = mesh.mesh.surface_get_material(0).duplicate()
 		var part := material.resource_name.get_slice("_", 1)
 		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 		if not shade: plain_textures(material, info)
@@ -210,13 +223,14 @@ func _spawn(key: String, parent: Node3D, spec: Dictionary) -> Dictionary:
 			material.detail_enabled = true
 			material.detail_mask = _texture(spec.apron)
 			material.detail_albedo = ImageTexture.create_from_image(tint)
+		mesh.set_surface_override_material(0, material)
 	if shade:
 		_dress(root, info, shade, spec)
 	elif landscape:
 		# Skin and cloth stand in the same sky, shade and room light as the
 		# place around them.
 		for mesh in root.find_children("*", "MeshInstance3D", true, false):
-			if mesh.skin: mesh.set_surface_override_material(0, landscape.grounded(mesh.mesh.surface_get_material(0)))
+			if mesh.skin: mesh.set_surface_override_material(0, landscape.grounded(mesh.get_surface_override_material(0)))
 	assert(head.size() == 2)
 	var anim := root.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
