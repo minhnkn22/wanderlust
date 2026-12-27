@@ -35,7 +35,7 @@ The Library's own site refused a script and was left alone.
 | Roadway between kerbs, sidewalks | 62 ft = 18.9 m, 10 ft = 3.05 m each | deck edge to edge 28.7 m | – |
 | Leg at its base | 33 × 54 ft = 10.1 × 16.5 m | 8.0 m across × 13.8 m along just above the pier, flaring below | I: the District counts the flared foot |
 
-MLLW at San Francisco lies about 0.02 m and MHHW about 1.80 m above NAVD88's zero (I, from memory of NOAA station 9414290; to be read from NOAA before it is relied on).
+At San Francisco (NOAA station 9414290, Crissy Field, datums of 1983 to 2001, read from NOAA's own tables on 28 December 2026) mean lower low water lies 0.018 m, mean low water 0.364 m, mean sea level 0.969 m, mean high water 1.612 m and mean higher high water 1.798 m above NAVD88's zero (M). Decided by the lead on 28 December 2026: the bridge is built to the laser; the District's 220 ft of clearance are a promised least, and its 270.9 ft at midspan are those of another day's load and warmth.
 
 **The roadway at midspan** hung 0.9 m lower on the day of the survey than the District's figure. The deck rises and falls with warmth and load by metres, so the laser is one day's truth and the District's the drawing's. The model follows the laser, as the slice asks ("within 0.3 m of surveyed samples").
 
@@ -96,6 +96,25 @@ QUERY='?declination=-21' ATUM=... node views/chrome.mjs $WORK/webpage OUT shore 
 ```
 
 **Fog.** The rig's `haze` (tried at 1.0) thickens the air evenly and does not lay a bank at the deck. Fog with the towers standing out of it needs a layer with a top, which is step 3's to find in the engine's weather or to add there.
+
+## The place (step 3)
+
+Fort Point is one stretch of open country as `atum/tools/landscape` makes them, in `game/data/story/sf_fort`, so the engine's road brings its ground, streets, sea, hills and sound as it does on Highway 1. The place's own things, the bridge, the fort and the lights, are `game/story/places/sf_fort_point.gd`.
+
+| Step | Tool here | From | Gives |
+| --- | --- | --- | --- |
+| Map | `atum/tools/streets/fetch.py` | OpenStreetMap by Overpass, box 37.8058, -122.4813, 37.8132, -122.4681, 28 December 2026, ODbL | `map/map.osm` |
+| Laser | `fetch.sh`, `fetch_east.sh`, `grid.py` | USGS 3DEP CA_SanFrancisco_1_B23, public domain | `WORK/place.npz`: ground, tops and classes every 0.5 m, in metres east and north of 37.8105 N, 122.4770 W. No raw points are kept |
+| Ground | `ground.py` | the grid; the bed from CoNED of the USGS (2017, 1 m, public domain) | `map/heights.npz` every 2 m and `map/frame.json`. Land is the laser's (M). The bed is CoNED's in 39 % of the sea (M) and deepens from there by 0.15 m a metre to -22 m (I): the channel is far deeper, and nobody sees its floor |
+| Streets | `map/rules.json`, `map/changes.json`, `atum/tools/streets/build.py` | the map | Long Avenue down from Lincoln Boulevard, Marine Drive along the sea wall and the loop before the fort: 4 streets, 8 lanes, with `land.bin`. Everything else of the map goes. Lanes of 10 ft (I, from the laser's road) |
+| Plans | `plans.py` | Microsoft's Planetary Computer | `aerial.json` (NAIP of 29 May 2024, USDA, public domain), `colour.json`, `far_ground.json` (USGS 3DEP at a third of an arc second), `far_photo.json` (Sentinel-2 of 14 July 2026, a day without fog; contains modified Copernicus Sentinel data 2026), `far.json` |
+| Colour, hills | `atum/tools/measuring/aerial.py`, `ground.py`, `atum/tools/landscape/colour.py`, `far.py` | those plans | `fort_point/ground.webp`, `fort_point/far.*`: the Marin headlands, Angel Island, Alcatraz and the city out to 24 km |
+| Bridge | `sheet.py`, `atum/tools/streets/suspension.py` | above | `bridge/` |
+| Fort | `fort.py` | the map's outline of the fort and its yard (relation 5504536), heights of the laser | `fort/`: 2,878 triangles. Outline and heights M; 88 windows on the land face, 66 gun ports towards the water, the gate, the granite bands and the brick's colour I, counted and judged in the two free photographs |
+
+`game/data/story/sf_fort/place.json` has the sea: still water at mean sea level, 0.97 m (M, NOAA); a swell of 0.4 m and 60 m from the west and the bay's silt in its colour (I, by eye beside the photographs). The aerial photograph shows cars as specks and no person; nothing of it tells who was there.
+
+The town tool needs `npm ci` in the engine's `tools/streets`; the pinned copy in `atum/` has none, so `build.py` was run from an engine checkout.
 
 ## Not yet known
 
