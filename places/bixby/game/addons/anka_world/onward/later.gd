@@ -69,6 +69,28 @@ static func drop_pack(folder: String) -> void:
 		DirAccess.remove_absolute(place)
 
 
+## Recursively truncate and remove a disposable staging directory (outside user://) so MEMFS frees its buffers immediately.
+static func clear_dir(path: String) -> void:
+	if path.is_empty() or not DirAccess.dir_exists_absolute(path): return
+	for sub in DirAccess.get_directories_at(path):
+		clear_dir(path.path_join(sub))
+	for file in DirAccess.get_files_at(path):
+		var full := path.path_join(file)
+		var f := FileAccess.open(full, FileAccess.WRITE)
+		if f: f.close()
+		DirAccess.remove_absolute(full)
+	DirAccess.remove_absolute(path)
+
+
+## Cancel a queued or in-flight request for `path` (no-op if not pending).
+func cancel(path: String) -> void:
+	_wait.erase(path)
+	if _busy.has(path):
+		var row: Dictionary = _busy[path]
+		if row.line: row.line.cancel_request()
+		_over(path, row)
+
+
 func waiting() -> int:
 	return _wait.size() + _busy.size()
 

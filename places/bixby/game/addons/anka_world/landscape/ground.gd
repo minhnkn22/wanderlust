@@ -61,6 +61,7 @@ static func _imported(path: String) -> bool:
 
 ## The mean colour of a picture, linear.
 static func mean(picture: Texture2D) -> Vector3:
+	if picture == null: return Vector3(0.18, 0.18, 0.18)
 	# Every stretch of a road has a ground of the same scans.
 	if _means.has(picture.get_rid()): return _means[picture.get_rid()]
 	_means[picture.get_rid()] = _mean(picture)

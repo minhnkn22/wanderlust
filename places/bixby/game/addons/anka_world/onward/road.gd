@@ -28,6 +28,7 @@ signal left(id: String)
 
 const Stretch := preload("stretch.gd")
 const Grown := preload("grown.gd")
+const Later := preload("later.gd")
 const Land := preload("../landscape/land.gd")
 const Surface := preload("../landscape/ground.gd")
 const Thicket := preload("../planting/thicket.gd")
@@ -41,6 +42,10 @@ var drop := 4200.0
 ## Metres by which other hills have to be nearer than those that are there.
 var hold := 1500.0
 var look := {}
+## Optional onward/later.gd for fetching remote stretches (manifest.json) and town sections from parts/.
+var later: Later = null
+## When true, read incoming stretches incrementally over frames without WorkerThreadPool (default on web).
+var incremental := OS.has_feature("web")
 ## What tools/landscape/onward.py listed.
 var list: Array = []
 var folder := ""
@@ -70,6 +75,14 @@ var _task := -1
 var _coming := {}
 var _box := [{}]
 var _hidden := {}
+# Incremental reader (threadless web) and remote staging (disposable temp dir outside user://).
+var _reader: Stretch.Reader = null
+var _manifest := {}
+var _stage_root := ""
+var _staged := {}
+var _staging := {}
+var _stage_gen := {}
+var _stage_failed := {}
 # Of all seas, or waves would break off at the line between two.
 var _clock := 0.0
 
@@ -79,10 +92,19 @@ func open(path: String, from: String) -> bool:
 	if not got is Array or got.is_empty():
 		push_error("No road in " + path)
 		return false
-	# Those that are there. A list may name one more, which nobody has made yet.
+	_manifest.clear()
+	_staged.clear()
+	_stage_failed.clear()
+	var mpath := from.path_join("manifest.json")
+	if FileAccess.file_exists(mpath):
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string(mpath))
+		if parsed is Dictionary: _manifest = parsed
+	if not _manifest.is_empty():
+		_stage_root = OS.get_temp_dir().path_join("atum-road-%d" % get_instance_id())
+	# Those that are there (local or listed in manifest.json). A list may name one more, which nobody has made yet.
 	list = got
 	for i in got.size():
-		if FileAccess.file_exists(from.path_join(got[i].id + "/town/town.json")): continue
+		if FileAccess.file_exists(from.path_join(got[i].id + "/town/town.json")) or _manifest.has(got[i].id): continue
 		list = got.slice(0, i)
 		break
 	if list.is_empty():
@@ -126,6 +148,86 @@ func row(id: String) -> Dictionary:
 	return {}
 
 
+func _stretch_look() -> Dictionary:
+	var how := look
+	if later != null or incremental:
+		how = look.duplicate()
+		if later != null: how.later = later
+		how.incremental = incremental
+	return how
+
+
+func _is_local(id: String) -> bool:
+	return FileAccess.file_exists(folder.path_join(id + "/town/town.json"))
+
+
+func _stretch_dir(id: String) -> String:
+	if _is_local(id): return folder.path_join(id)
+	return str(_staged.get(id, ""))
+
+
+## True when stretch `id` is already local or staged and ready for start().
+func ready_stretch(id: String) -> bool:
+	return stretches.has(id) or _is_local(id) or _staged.has(id)
+
+
+## True when staging remote stretch `id` failed permanently.
+func failed_stretch(id: String) -> bool:
+	return _stage_failed.has(id)
+
+
+## Begin fetching remote stretch `id` into a disposable staging dir via `later` (no-op if local or already staged).
+func bring(id: String, away := 0.0) -> void:
+	if ready_stretch(id) or _staging.get("id", "") == id: return
+	var one := row(id)
+	if one.is_empty() or later == null or not _manifest.has(id):
+		_stage_failed[id] = true
+		return
+	_begin_stage(one, away)
+
+
+func _begin_stage(one: Dictionary, away: float) -> void:
+	var id: String = one.id
+	var files: Array = _manifest.get(id, [])
+	if files.is_empty() or _stage_root.is_empty():
+		_stage_failed[id] = true
+		return
+	var dir := _stage_root.path_join(id)
+	Later.clear_dir(dir)
+	var gen := int(_stage_gen.get(id, 0)) + 1
+	_stage_gen[id] = gen
+	var paths := []
+	_staging = {"id": id, "row": one, "dir": dir, "need": files.size(), "done": 0, "paths": paths, "gen": gen}
+	for rel_v in files:
+		var rel := String(rel_v)
+		var rpath := folder.path_join(id).path_join(rel)
+		paths.append(rpath)
+		later.ask(rpath, func(bytes: PackedByteArray) -> bool:
+			if int(_stage_gen.get(id, 0)) != gen or _staging.get("id", "") != id: return true
+			if bytes.is_empty(): return false
+			if rel.ends_with(".json") and JSON.parse_string(bytes.get_string_from_utf8()) == null: return false
+			var dst := dir.path_join(rel)
+			DirAccess.make_dir_recursive_absolute(dst.get_base_dir())
+			var f := FileAccess.open(dst, FileAccess.WRITE)
+			if f == null: return false
+			var ok := f.store_buffer(bytes) and f.get_error() == OK
+			f.close()
+			if not ok: return false
+			_staging.done += 1
+			if _staging.done >= _staging.need:
+				_staged[id] = dir
+				_staging = {}
+			return true, away)
+
+
+func _cancel_stage(id: String) -> void:
+	_stage_gen[id] = int(_stage_gen.get(id, 0)) + 1
+	if _staging.get("id", "") == id:
+		if later:
+			for rpath in _staging.get("paths", []): later.cancel(String(rpath))
+		_staging = {}
+
+
 ## There, with all that is in sight, at once, or without the stretches further off than `within` metres: see fill(). False if there is no such stretch or it cannot be read, and then nothing
 ## has changed.
 func start(id: String, at: Vector3, within := INF) -> bool:
@@ -134,10 +236,17 @@ func start(id: String, at: Vector3, within := INF) -> bool:
 	if one.is_empty():
 		push_error("The road has no stretch called " + id)
 		return false
-	# Nothing moves before it is there.
-	if not stretches.has(id) and not _join(Stretch.read(folder.path_join(id), one, look)):
-		push_error("The stretch called %s cannot be read" % id)
-		return false
+	var dir := _stretch_dir(id)
+	if not stretches.has(id):
+		if dir.is_empty():
+			push_error("The stretch called %s is not staged yet" % id)
+			return false
+		var got := Stretch.read(dir, one, _stretch_look())
+		if not got.is_empty() and not _is_local(id):
+			got.remote_town = folder.path_join(id + "/town")
+		if not _join(got):
+			push_error("The stretch called %s cannot be read" % id)
+			return false
 	here = stretches[id]
 	_move_to(here.at)
 	fill(at, within)
@@ -147,7 +256,7 @@ func start(id: String, at: Vector3, within := INF) -> bool:
 ## All that can be seen from there, behind a curtain: also the stretches next to it, as far as `fetch` or `within` says. Others come while somebody is there already, as they do on the way.
 func fill(at: Vector3, within := INF) -> void:
 	_wait()
-	while _next(at, minf(fetch, within)): _wait()
+	while _next(at, minf(fetch, within), true): _wait()
 	for one in stretches.values(): one.fill(at)
 	for one in _hidden.values(): _show(one)
 	_hidden.clear()
@@ -159,6 +268,8 @@ func fill(at: Vector3, within := INF) -> void:
 ## Every frame, with the eye's place in the world.
 func follow(dt: float, eye: Vector3) -> void:
 	if _task >= 0 and WorkerThreadPool.is_task_completed(_task): _wait()
+	elif _reader != null:
+		if _reader.step(): _finish_reader()
 	for id in stretches.keys():
 		var one: Stretch = stretches[id]
 		if one.sea: one.sea.clock = _clock
@@ -170,7 +281,7 @@ func follow(dt: float, eye: Vector3) -> void:
 			_hidden.erase(id)
 			break
 	_clock += dt
-	if _task < 0: _next(eye)
+	if _task < 0 and _reader == null: _next(eye)
 	if _all_hills: _follow_hills(eye)
 	for thicket in _planted: thicket.follow(eye)
 
@@ -191,7 +302,7 @@ func cross(body: Vector3) -> bool:
 			_move_to(one.at)
 			moved.emit(by)
 			return true
-		if _task < 0: break
+		if _task < 0 and _reader == null: break
 		_wait()
 	return false
 
@@ -285,16 +396,25 @@ func _exit_tree() -> void:
 		Threads.finish(_task)
 		_task = -1
 		for bridge in _box[0].get("bridges", []): bridge.free()
+	if _reader != null:
+		_reader.cancel()
+		_reader = null
+	if not _staging.is_empty():
+		_cancel_stage(str(_staging.get("id", "")))
 	if _hills_task >= 0:
 		Threads.finish(_hills_task)
 		_hills_task = -1
+	if not _stage_root.is_empty():
+		Later.clear_dir(_stage_root)
+		_staged.clear()
 	Threads.settle()
 
 
-# The nearest one that is missing is read on another thread. False if none is.
-func _next(eye: Vector3, near := fetch) -> bool:
-	if _task >= 0: return true
+# The nearest one that is missing is read on another thread, or staged and read incrementally when threadless. False if none is ready to start.
+func _next(eye: Vector3, near := fetch, local_only := false) -> bool:
+	if _task >= 0 or _reader != null: return true
 	var best := {}
+	var best_away := near
 	for one in list:
 		if stretches.has(one.id): continue
 		var from := Vector2(one.at[0] - origin.x, one.at[1] - origin.y)
@@ -302,26 +422,54 @@ func _next(eye: Vector3, near := fetch) -> bool:
 		var high := from + Vector2(one.own[2], one.own[3])
 		var p := Vector2(eye.x, eye.z)
 		var away := p.distance_to(p.clamp(low, high))
-		if away < near:
-			near = away
+		if away < best_away:
+			best_away = away
 			best = one
 	if best.is_empty(): return false
+	var id: String = best.id
+	var dir := _stretch_dir(id)
+	if dir.is_empty():
+		if local_only or later == null or not _manifest.has(id): return false
+		if _staging.get("id", "") != id:
+			if not _staging.is_empty(): _cancel_stage(str(_staging.id))
+			_begin_stage(best, best_away)
+		return false
 	_coming = best
+	var how := _stretch_look()
+	var remote_town := "" if _is_local(id) else folder.path_join(id + "/town")
+	if incremental:
+		_reader = Stretch.Reader.begin(dir, best, how, remote_town)
+		return true
 	var box := [{}]
 	_box = box
-	var path := folder.path_join(best.id)
-	var how := look
-	_task = Threads.loading(func(): box[0] = Stretch.read(path, best, how))
+	_task = Threads.loading(func():
+		var got := Stretch.read(dir, best, how)
+		if not got.is_empty() and not remote_town.is_empty(): got.remote_town = remote_town
+		box[0] = got)
 	return true
 
 
 func _wait() -> void:
+	if _reader != null:
+		while not _reader.step(): pass
+		_finish_reader()
+		return
 	if _task < 0: return
 	Threads.finish(_task)
 	_task = -1
-	var fine := _join(_box[0])
+	var got: Dictionary = _box[0]
 	_box = [{}]
-	if fine: return
+	_accept_stretch(got)
+
+
+func _finish_reader() -> void:
+	var got: Dictionary = _reader.result
+	_reader = null
+	_accept_stretch(got)
+
+
+func _accept_stretch(got: Dictionary) -> void:
+	if _join(got): return
 	push_error("The stretch called %s cannot be read. The road ends before it" % _coming.id)
 	var bad := list.find_custom(func(one): return one.id == _coming.id)
 	var mine := list.find_custom(func(one): return here != null and one.id == here.id)
@@ -338,7 +486,7 @@ func _wait() -> void:
 func _join(got: Dictionary) -> bool:
 	var one := Stretch.new()
 	add_child(one)
-	if not one.take(got, look):
+	if not one.take(got, _stretch_look()):
 		one.free()
 		return false
 	one.lie(origin)
@@ -359,10 +507,14 @@ func _show(one: Stretch) -> void:
 
 
 func _leave(id: String) -> void:
+	_cancel_stage(id)
 	var box: Rect2 = stretches[id].box()
 	stretches[id].queue_free()
 	stretches.erase(id)
 	_hidden.erase(id)
+	if _staged.has(id):
+		Later.clear_dir(str(_staged[id]))
+		_staged.erase(id)
 	_share_out()
 	for thicket in _planted: thicket.forget(box)
 	left.emit(id)
@@ -463,13 +615,17 @@ func _follow_hills(eye: Vector3) -> void:
 		_hills_box = [{}]
 		if _hills_new: _hills_new.visible = false
 	# One thing at a time: a stretch is wanted sooner.
-	elif _task < 0:
+	elif _task < 0 and _reader == null:
 		var best := _nearest_hills(eye)
 		if best.is_empty() or best == _hills_at: return
 		_hills_next = best
+		var file: String = best.file
+		if incremental:
+			_hills_new = _build_hills(_hills_next, _read_hills(file))
+			if _hills_new: _hills_new.visible = false
+			return
 		var box := [{}]
 		_hills_box = box
-		var file: String = best.file
 		# No mesh is made there, so it may run beside others without a screen, too.
 		_hills_task = WorkerThreadPool.add_task(func(): box[0] = _read_hills(file))
 

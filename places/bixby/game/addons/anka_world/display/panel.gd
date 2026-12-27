@@ -68,5 +68,5 @@ static func _draw(window: Window) -> void:
 		device != null and device.has_feature(RenderingDevice.SUPPORTS_METALFX_SPATIAL))
 	window.scaling_3d_mode = how.mode
 	window.scaling_3d_scale = how.scale
-	if how.scale < 1.0 and window.screen_space_aa == Viewport.SCREEN_SPACE_AA_DISABLED:
+	if how.scale < 1.0 and RenderingServer.get_current_rendering_method() != "gl_compatibility" and window.screen_space_aa == Viewport.SCREEN_SPACE_AA_DISABLED:
 		window.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA

@@ -168,8 +168,20 @@ func run() -> void:
 	for i in 45:
 		scene.walker.step(DT, Vector2(0, 1), out, 1.4)
 	check(at_home.call().x > door.x + 0.12, "Shut door stops walker (x=%.2f, door=%.2f)" % [at_home.call().x, door.x])
+	# What is heard: the street through walls, then through the open door, then in the open.
+	var ears = scene.ears
+	var bedside: Vector3 = home.frame * Vector3(2.05, 1.6, 2.4)
+	check(ears.places.size() == 2 and ears.places["sm/bubueys"]._beds.size() == 2 and ears.places["sm/bubueys"]._single.size() == 5, "Every sound of both places has its recording and its spot")
+	scene.camera.global_position = bedside
+	for i in 60: ears.hear(DT)
+	var behind: float = ears.loss
+	check(ears.room(bedside).get("id", "") == "sm/dewey" and behind > 20.0, "The room keeps the street out (%.0f dB)" % behind)
 	_press(scene, "use")
 	check(home.door_open(), "Door opened on E")
+	scene.camera.global_position = bedside
+	for i in 60: ears.hear(DT)
+	check(ears.loss < behind - 8.0, "One hears the street through the open door (%.0f dB)" % ears.loss)
+	check(ears.room(home.anchors.bay).is_empty() and ears.room(scene.venue_anchor("sm/bubueys", "order")).get("id", "") == "sm/bubueys", "The forecourt is in the open, the café's counter is not")
 	for i in 100:
 		scene.walker.step(DT, Vector2(0, 1), out, 1.4)
 	check(at_home.call().x < door.x - 1.5, "Walker walked out of door over the porch (x=%.2f)" % at_home.call().x)
