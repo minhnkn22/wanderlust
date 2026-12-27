@@ -304,7 +304,23 @@ func run() -> void:
 	check(scene.journey.last_notice.contains("Golden Gate Bridge · Fort Point") and scene.journey.last_notice.contains("7 to photograph the bay"), "Fort Point notice matches: " + scene.journey.last_notice)
 	check(scene.journey.active_pin().venue == "sf/golden-gate" and scene.journey.active_pin().letter == "H", "Pin updated to 775 Bush Street hotel")
 
-	# 7. Walk to Golden Gate Hotel desk at 775 Bush Street, check in, verify 17 preview flags & end card.
+	# 7. N leaves the model street for the real Bush Street, without a stamp: the hotel has still to be entered.
+	check(scene.journey.active_pin().elsewhere and scene.journey.can_advance_cut(), "The hotel stands in another town than Fort Point")
+	_press(scene, "advance")
+	for i in 600:
+		await process_frame
+		if not scene.hud.curtain.busy and scene.journey.active_scene == "sf_bush": break
+	check(scene.journey.active_scene == "sf_bush" and scene.town.folder == "res://data/story/sf_bush", "N arrives on Bush Street")
+	check(scene.journey.earned_preview_count() == 16, "Arriving on Bush Street is not yet a stay")
+	var kerb: Vector3 = scene.venue_anchor("sf/golden-gate", "bay")
+	check(kerb.is_finite() and scene.walker.body.distance_to(kerb) < 90.0, "One arrives up the street from the hotel (%.0f m)" % scene.walker.body.distance_to(kerb))
+	check(absf(scene.ride.car.position.y - scene.town.footing.floor_height_at(scene.ride.car.position)) < 0.3, "The car stands on Bush Street")
+	scene.ride.enter(scene.camera)
+	check(scene.ride.go(kerb), "The car finds its own way to the kerb before the hotel")
+	scene.ride.driver.release()
+	scene.ride.leave()
+
+	# 8. Walk to the desk, check in, verify 17 preview flags & end card.
 	var desk_pos: Vector3 = scene.venue_anchor("sf/golden-gate", "desk")
 	scene.walker.place(Vector3(desk_pos.x, scene.town.footing.floor_height_at(desk_pos), desk_pos.z))
 	_press(scene, "use")
@@ -315,7 +331,7 @@ func run() -> void:
 	check(scene.journey.last_notice == "Welcome to 775 Bush Street. Breakfast is included with a morning stay. When would you like to wake up?", "Hotel welcome text matches")
 	check(scene.journey.current_card().body.contains("17 / 17 preview stamps"), "End card shows 17 / 17 preview stamps")
 
-	# 8. Close end card -> free roam -> player can still move freely.
+	# 9. Close end card -> free roam -> player can still move freely.
 	_press(scene, "skip")
 	check(not scene.journey.end_card_open and scene.journey.free_roam, "Closed end card into free roam")
 	var roam_start: Vector3 = scene.walker.body
@@ -323,7 +339,7 @@ func run() -> void:
 		scene.walker.step(DT, Vector2(0, 1), PI * 0.5, 1.4)
 	check(scene.walker.body.distance_to(roam_start) > 0.5, "Player moves freely in free roam")
 
-	# 9. Save & reload under story's own save prefix; verify no duplicate charge after reload and Bixby save untouched.
+	# 10. Save & reload under story's own save prefix; verify no duplicate charge after reload and Bixby save untouched.
 	check(scene.keep.write("auto", scene.snapshot()), "Story save written")
 	scene.free()
 	scene = _open_story(save_prefix)

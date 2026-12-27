@@ -5,7 +5,7 @@ Written by `python3 -m tools.interior.catalog`. Do not edit by hand. [README.md]
 Sizes are metres before `size` scales them. Left and right are seen from in front of a fixture. Its handed
 features change sides with `mirror_x`. The footprint is given before turning, `size` in a description after it.
 
-117 archetypes.
+123 archetypes.
 
 A prop's `offset` is `[x, y, z]` in metres from its support's point, in the fixture's own
 directions: x toward its right end (toward its left with `mirror_x`), y up, z toward its
@@ -13,7 +13,7 @@ front. The point is the middle of the support unless the entry says otherwise.
 
 | Kind | Count | Where it goes |
 |---|---|---|
-| fixture | 69 | listed under `fixtures`, with `room`, `pos`, `yaw_deg` and optional `size` |
+| fixture | 75 | listed under `fixtures`, with `room`, `pos`, `yaw_deg` and optional `size` |
 | opening | 6 | listed under `openings`, on a wall between two rooms |
 | prop | 20 | listed under `props`, on a support or on a floor |
 | part | 11 | drawn by another archetype, or listed under `fixtures` on its own |
@@ -626,6 +626,108 @@ Optional: `rotation_deg` as `[pitch, yaw, roll]`.
 | `hollow_lathe` | `profile`, `label` | `wall`, `clear` | A vessel: `profile` of `[radius, height]` from foot to lip, with a real wall |
 | `beam` | `path`, `width`, `height` |  | A flat bar along `path` |
 | `cushion` | `size` | `radius` | A soft box |
+
+## Hotel
+
+### `fireplace`
+
+A surround of stone with a firebox, a wooden shelf on two brackets, a slab before it. The wall is at -Z, the room at +Z.
+
+- Footprint: 1.74 × 0.75 m (width × depth)
+- Supports: `shelf` at 1.25 m
+- Finish slots: `stone` = accent.marble, `shelf` = joinery.dark, `box` = accent.soot, `log` = accent.log, `fire` = accent.fire, `brass` = metal.brass
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `width` | 1.5 | 1.0 to 2.4 | Of the surround. |
+| `height` | 1.25 | 1.0 to 1.6 | To the top of the shelf. |
+| `opening` | 0.8 | 0.5 to 1.2 | Width of the firebox. |
+| `opening_height` | 0.65 | 0.45 to 0.9 |  |
+| `breast` | 0.3 | 0.1 to 0.6 | How far the surround stands before the wall. |
+| `hearth` | 0.45 | 0.2 to 0.8 | The slab before it. |
+| `lit` | true | true or false | Logs that burn. |
+
+### `key_rack`
+
+Pigeon holes on a wall, each with a hook, and on most a key with a tag. The wall is at -Z.
+
+- Footprint: 1.2 × 0.09 m (width × depth)
+- Finish slots: `board` = joinery.dark, `frame` = joinery.deep, `brass` = metal.brass, `tag` = accent.tag
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `width` | 1.2 | 0.5 to 2.4 |  |
+| `height` | 0.8 | 0.4 to 1.4 |  |
+| `rows` | 4 | 2 to 6 |  |
+| `columns` | 6 | 3 to 12 |  |
+| `lift` | 1.15 | 0.6 to 1.6 | Its foot above the floor. |
+| `keys` | 0.7 | 0 to 1 | Share of the hooks that hold a key. |
+| `seed` | 1 | 0 to 999 |  |
+
+### `lift_cage`
+
+The cage of an old lift, of the kind called a birdcage: bars, a folding gate at +Z, a car of dark wood inside. It does not move.
+
+- Footprint: 1.3 × 1.3 m (width × depth)
+- Finish slots: `bar` = metal.black, `brass` = metal.brass, `car` = joinery.dark, `floor` = joinery.deep, `glass` = glass
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `width` | 1.3 | 0.9 to 2.0 |  |
+| `depth` | 1.3 | 0.9 to 2.0 |  |
+| `height` | 2.4 | 2.0 to 3.2 |  |
+| `bars` | 14 | 6 to 30 | Across the front. |
+| `dial` | true | true or false | A brass plate with a hand over the gate. |
+
+### `reception_desk`
+
+A panelled desk. The guest stands before it at +Z, the staff behind it at -Z, where it has a lower top to work on.
+
+- Footprint: 2.4 × 0.7 m (width × depth)
+- Supports: `top` at 1.07 m, `work` at 0.76 m
+- Finish slots: `body` = joinery.dark, `top` = joinery.deep, `inset` = timber.frame, `brass` = metal.brass, `shade` = accent.shade, `paper` = joinery.white
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `width` | 2.4 | 1.2 to 5.0 |  |
+| `depth` | 0.7 | 0.5 to 1.1 |  |
+| `height` | 1.07 | 0.9 to 1.2 | The ledge that a guest writes on. |
+| `panels` | 4 | 2 to 10 | Raised panels across the front. |
+| `bell` | true | true or false | A bell to ring, and a book to sign. |
+| `lamp` | true | true or false | A lamp with a green shade at one end. |
+
+### `stair_flight`
+
+A straight flight that goes up along +Z from its foot at the origin: treads with nosings, risers, strings, turned posts and a hand rail. `stair_steps(rise, risers, tread)` gives the same treads to whatever walks on it. The floor above begins where the last riser stands.
+
+- Footprint: 1.3 × 5.6 m (width × depth)
+- Finish slots: `tread` = joinery.dark, `riser` = joinery.white, `string` = joinery.white, `rail` = joinery.deep, `baluster` = joinery.white, `carpet` = textile.runner, `panel` = joinery.light
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `rise` | 3.6 | 0.5 to 5.0 | From this floor to the next. |
+| `risers` | 21 | 3 to 30 |  |
+| `tread` | 0.28 | 0.22 to 0.36 |  |
+| `width` | 1.1 | 0.7 to 2.2 |  |
+| `rail` | left | `left` · `right` · `both` · `none` | Where the balustrade stands, going up. |
+| `runner` | 0.6 | 0 to 1 | Share of the width under a carpet. 0 for bare wood. |
+| `closed` | true | true or false | A wall of panels below the open side, so that nobody walks under it. |
+
+### `wicker_chair`
+
+A tub chair woven of cane: a round back that runs down into the arms, a skirt to the floor, a striped pad. It faces +Z.
+
+- Footprint: 0.72 × 0.68 m (width × depth)
+- Finish slots: `wicker` = accent.wicker, `cushion` = textile.seat
+- Loose furniture
+
+| Parameter | Default | Allowed | Meaning |
+|---|---|---|---|
+| `width` | 0.72 | 0.55 to 0.95 |  |
+| `depth` | 0.68 | 0.5 to 0.9 |  |
+| `seat` | 0.42 | 0.36 to 0.5 |  |
+| `back` | 0.82 | 0.7 to 1.0 | Top of the back. |
+| `cushion` | true | true or false |  |
 
 ## Joinery
 

@@ -157,7 +157,7 @@ func _extract() -> void:
 				var box: AABB = child.mesh.get_aabb()
 				var middle: Vector3 = frame * (child.position + box.get_center())
 				var pos := middle - box.size * 0.5
-				var storey = child.get_meta(&"storey", null)
+				var storey = child.get_meta(&"storey", [])
 				if storey and not _storeys() and storey[0] > 1.5: continue
 				floors.append({
 					"id": "%s:%s" % [venue_id, String(child.name)],
@@ -185,7 +185,7 @@ func _extract() -> void:
 					"rotation": child.rotation.y + frame.basis.get_euler().y,
 					"kind": "door" if child.get_meta(&"door", false) else "wall",
 				}
-				var storey = child.get_meta(&"storey", null)
+				var storey = child.get_meta(&"storey", [])
 				if storey and not _storeys() and storey[0] > 1.5: continue
 				if storey and _storeys():
 					entry["low"] = frame.origin.y + storey[0]

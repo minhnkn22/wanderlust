@@ -1,4 +1,8 @@
 # Wanderlust development log
+## The trip ends at the real hotel · 28 December 2026
+
+Branch feat/the-real-hotel, engine candidate wip/bush-on-main. Fable's Bush Street and Golden Gate Hotel are the last stop now, in a scene of its own that a page fetches on the way there ([notes](docs/story-slice.md)). Checked: 111 checks of the story headless. Its fronts are still flat paint: Fable is on materials, street and rooms.
+
 ## The drive to breakfast on the real streets, heard, and Highway 1 in a tab · 28 December 2026
 
 Branch feat/story-sounds, engine [#96](https://github.com/anka-ventures-labs/atum-world/pull/96). Together: the car, steps and café heard; streets from Dewey Street to Berkeley Street traced off the photograph with 1,028 houses off the laser; three stretches of Highway 1 streamed into the page, whose ground was flat grey in a browser until its scans lay in two layered pictures. Codex Astra reviewed the batch once and put right what broke the story when a download fails or is late. Checked: 105 checks of the story headless; Chrome as in [the slice's notes](docs/story-slice.md). Open: 2.2 to 3 GB of memory, no plants and far hills on Highway 1 in a browser, no saving there.

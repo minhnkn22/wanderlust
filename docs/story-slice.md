@@ -176,3 +176,9 @@ A cut pauses play and leaves the current stop intact until the next stretch open
 Both immediate and periodic saves skip streamed stretches. An older save on an unavailable stretch keeps its wallet and stamps and starts at the guest room with the car outside. Native trips can still resume on a local stretch.
 
 The headless story test covers a missing stretch, retry, old saves, the periodic save and the Bixby cut. The full web export checks for the car, required parcels, scans and street sections before staging. Browser checks require visible neighbours and actual arrival on the highway. A failed recording round stops before replacing the repository's shader list. Use the engine's road and town cancellation fixes when updating the pin.
+
+## The real hotel at the end · 28 December 2026
+
+Fort Point stays on the model street (scene `sf`). `N` from there leads to the scene `sf_bush`: Bush Street out of the city's survey, with the Golden Gate Hotel at 775 (Fable's `story/places/sf_golden_gate`). One arrives 70 metres up the street, on a lane that runs down past the door, and the stamp comes only at the desk.
+
+A scene may name `parcels`, folders that a page leaves out of its first download and fetches when somebody goes there, and a `latitude` of its own for the sun. `story_web.py` packs them, without Godot's `.import` files. If they do not come within a minute the story stays where it is and `N` tries again. A page that is loaded again begins at Dewey Street with the journey as it was, since the parcels are not there yet.

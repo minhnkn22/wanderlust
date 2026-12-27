@@ -428,7 +428,23 @@ if (mode === 'road') {
   assert(Math.abs(s.drivenMetres - drivenBeforeCuts) < 0.01, `Cuts credited zero simulated mileage (${s.drivenMetres} vs ${drivenBeforeCuts})`)
   assert(s.cashCents === cashBeforeCuts, `Cuts credited zero road pay (${s.cashCents} vs ${cashBeforeCuts})`)
 
-  // 6. Move to Golden Gate Hotel desk at 775 Bush Street, check in, verify end card (17/17) and free roam
+  // 6. N leaves the model street for the real one: its parcels come first.
+  await page.evaluate(() => { window.__frames = [] })
+  await page.keyboard.press('KeyN')
+  await page.waitForFunction(() => window.storyState.activeScene === 'sf_bush' && !window.storyState.changing, null, { timeout: 90000 }).catch(() => {})
+  s = await getState()
+  assert(s.activeScene === 'sf_bush' && s.previewCount === 16, `N arrives on Bush Street, not yet at the hotel (${s.activeScene}, ${s.previewCount})`)
+  await sleep(4000)
+  await shoot('bush-arrive')
+  drives.push('Bush Street: ' + await page.evaluate(() => { const f = window.__frames.slice().sort((a, b) => b - a); return `longest ${f.slice(0, 5).map(Math.round)} ms of ${f.length} frames` }))
+  for (const id of ['street', 'bay', 'uphill', 'downhill', 'door', 'lobby', 'desk', 'fire', 'stairs', 'room']) {
+    await page.evaluate((v) => window.storyDebug?.view('sf/golden-gate', v), id)
+    await sleep(700)
+    await shoot('bush-' + id)
+  }
+  await page.evaluate(() => window.storyDebug?.view('', ''))
+
+  // 7. Move to Golden Gate Hotel desk at 775 Bush Street, check in, verify end card (17/17) and free roam
   await page.evaluate(() => window.storyDebug?.walkToAnchor('sf/golden-gate', 'desk'))
   await sleep(300)
   await page.keyboard.press('KeyE')

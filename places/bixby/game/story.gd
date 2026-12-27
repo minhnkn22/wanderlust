@@ -301,6 +301,16 @@ func _prepare_road(spec: Dictionary, start_stretch := "") -> bool:
 	return false
 
 
+## A city that a page fetches only when one goes there: `parcels`, folders of the game that came as one file each.
+func _prepare_parcels(spec: Dictionary) -> bool:
+	if not OS.has_feature("web"): return true
+	var missing := func() -> Array: return spec.get("parcels", []).filter(func(at): return not DirAccess.dir_exists_absolute(at))
+	for at: String in missing.call(): later.bring(at, func() -> void: pass, 0.0)
+	var limit := Time.get_ticks_msec() + 60000
+	while missing.call() and Time.get_ticks_msec() < limit: await get_tree().process_frame
+	return missing.call().is_empty()
+
+
 func _wait_stretch(sid: String) -> bool:
 	if not road.ready_stretch(sid):
 		road.bring(sid, 0.0)
@@ -444,6 +454,7 @@ func _mount_scene(scene_id: String, start_stretch := "", start_at := Vector3.INF
 	var streets := Time.get_ticks_msec()
 	# Plain blocks look worse with the sun's shade than without it. A real place asks for it.
 	rig.sun.shadow_enabled = bool(spec.get("shadows", false))
+	clock.latitude = float(spec.get("latitude", 34.01))
 
 	for v in journey.scene_venues(scene_id):
 		var sh := Shell.new()
@@ -752,6 +763,7 @@ func _travel(scene_id: String, sid := "", at := Vector3.INF, advance := false) -
 				_place_on_road(at)
 		elif scene_id != _mounted_scene:
 			if spec.has("road"): arrived = await _prepare_road(spec, sid)
+			else: arrived = await _prepare_parcels(spec)
 			if arrived:
 				while ahead.wait_curtain(scene_id, true):
 					await get_tree().process_frame
@@ -759,7 +771,7 @@ func _travel(scene_id: String, sid := "", at := Vector3.INF, advance := false) -
 				arrived = _mounted_scene == scene_id
 		_travelling = false
 		if not arrived:
-			hud.say("The road could not load. Press N to try again.", 6.0)
+			hud.say("The way there could not load. Press N to try again.", 6.0)
 			return
 		if advance:
 			var res := journey.advance_cut()
@@ -946,8 +958,8 @@ func _ahead_step() -> void:
 	if not ahead.enabled: return
 	var tag := "drive"
 	var soon := []
-	if journey.active_scene == "sf":
-		tag = "sf"
+	if journey.active_scene in ["sf", "sf_bush"]:
+		tag = journey.active_scene
 	elif journey.active_scene == "big_sur":
 		tag = "big_sur"
 	elif shells.has("sm/bubueys") and shells["sm/bubueys"].drawn():
@@ -958,6 +970,8 @@ func _ahead_step() -> void:
 		soon.append("big_sur")
 	if journey.active_scene == "big_sur" or journey.earned_preview_count() >= 10:
 		soon.append("sf")
+	if journey.active_scene == "sf":
+		soon.append("sf_bush")
 	ahead.predict(tag, soon, [])
 
 
@@ -1136,6 +1150,10 @@ func _restore(from: Dictionary) -> void:
 			return
 	else:
 		saved_stretch = ""
+		# A page has not fetched that city yet. The journey is kept and N leads there again.
+		if not DirAccess.dir_exists_absolute(str(spec.get("town", TOWN_PATH))):
+			journey.active_scene = _mounted_scene
+			return
 	_mount_scene(journey.active_scene, saved_stretch, saved_at)
 	if _mounted_scene != journey.active_scene:
 		journey.active_scene = _mounted_scene
