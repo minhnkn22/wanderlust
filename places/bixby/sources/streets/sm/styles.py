@@ -83,5 +83,7 @@ CHOOSE = [
 ABOUT = " ".join(__doc__.split("\n", 2)[2].split())
 if __name__ == "__main__":
     said = {"about": ABOUT, "true_colour": True, "skins": SKINS, "palettes": PALETTES, "kinds": KINDS, "room": {"door": [0.7, 1.95, "low door"], "low door": [0.65, 1.7], "garage": [2.1, 1.9], "carport": [2.1, 1.9], "roller": [2.4, 2.4], "high light": [1.5, 0.5], "shop door": [0.9, 2.0]}, "usual": "bungalow",
-            "roofs": {"roof": [{"warm": [1.9, 99], "skin": "tile"}, {"skin": "shingle"}], "deck": [{"skin": "felt"}]}, "choose": CHOOSE, "named": {}, "styles": STYLES}
+            "roofs": {"roof": [{"warm": [1.9, 99], "skin": "tile"}, {"skin": "shingle"}], "deck": [{"skin": "felt"}]}, "choose": CHOOSE, "named": {}, "styles": STYLES,
+            # Garden walls: where they stand and how high is measured, plaster or boards and their paint are not.
+            "edges": {"wall": {"kinds": ["wall", "wall", "boarded"], "palettes": ["white", "cream", "sand", "grey", "boards tan"], "thick": 0.18}}}
     Path(__file__).with_name("houses_styles.json").write_text(json.dumps(said, ensure_ascii=False, indent=1) + "\n")

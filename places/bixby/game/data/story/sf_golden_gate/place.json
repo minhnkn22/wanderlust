@@ -177,13 +177,13 @@
    }
   },
   "upper": {
-   "about": "V as the ground storey. I, from the hotel's picture of a room with a bay: yellow walls, a bed with a pale cover, an armoire with a mirror, two wicker chairs and a small table in the bay, curtains with a pattern, a dark carpet.",
+   "about": "V as the ground storey. I, from the hotel's pictures of two rooms with a bay: about as wide as deep, yellow walls, a white ceiling, a bed with a pale cover, an armoire of dark wood, two wicker chairs and a small table in the bay, yellow curtains tied back over white ones, lamps with white shades beside the bed, pictures in gilt frames, a dark green carpet with a small pattern. The room is 4.1 m by 4.95 m here.",
    "floor": 4.0,
    "ceiling": 3.0,
    "landing": [
     [
      3.6,
-     6.4
+     5.2
     ],
     [
      6.8,
@@ -192,12 +192,12 @@
    ],
    "guest": [
     [
-     3.6,
+     2.7,
      0.25
     ],
     [
      6.8,
-     6.4
+     5.2
     ]
    ],
    "door": {
@@ -211,7 +211,7 @@
    },
    "bed": {
     "x": 5.6,
-    "z": 3.6
+    "z": 3.15
    }
   },
   "story": {
@@ -274,22 +274,22 @@
    "room_door": [
     4.2,
     5.0,
-    6.4
+    5.2
    ],
    "room": [
     4.1,
     4.0,
-    5.3
+    4.4
    ],
    "bed": [
     5.6,
     4.55,
-    3.6
+    3.15
    ],
    "bedside": [
     4.05,
     4.0,
-    3.6
+    3.15
    ],
    "window": [
     5.3,
@@ -357,22 +357,22 @@
   "room_door": [
    4.2,
    5.0,
-   6.4
+   5.2
   ],
   "room": [
    4.1,
    4.0,
-   5.3
+   4.4
   ],
   "bed": [
    5.6,
    4.55,
-   3.6
+   3.15
   ],
   "bedside": [
    4.05,
    4.0,
-   3.6
+   3.15
   ],
   "window": [
    5.3,
@@ -537,29 +537,29 @@
    "at": [
     4.2,
     5.6,
-    6.1
+    4.9
    ],
    "look": [
-    5.6,
+    5.3,
     5.0,
     1.0
    ],
-   "fov": 74
+   "fov": 78
   },
   {
    "id": "bed",
    "about": "The bed from the bay",
    "at": [
-    4.5,
+    3.2,
     5.55,
-    0.9
+    1.0
    ],
    "look": [
     5.9,
-    4.7,
-    4.2
+    4.8,
+    3.6
    ],
-   "fov": 70
+   "fov": 74
   },
   {
    "id": "window",

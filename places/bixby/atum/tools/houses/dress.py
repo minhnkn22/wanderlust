@@ -378,7 +378,7 @@ class Dress:
         along, thick = (b - a) / long, said.get("thick", 0.2)
         section = "h_%d_%d" % tuple(math.floor(v / TILE) for v in (a + b) / 2)
         out = np.array([-along[1], along[0]])
-        self.work.block(section, dice.choice(said["kinds"]), dice.choice(said["palettes"]), a - out * thick / 2, -0.2, along, (long, one["high"] + 0.2, thick), round(dice.random(), 4))
+        self.work.block(section, dice.choice(said["kinds"]), dice.choice(said["palettes"]), a - out * thick / 2, one.get("base", 0.0) - 0.2, along, (long, one["high"] + 0.2, thick), round(dice.random(), 4))
 
 
 def dress(said, styles, out, source=b""):

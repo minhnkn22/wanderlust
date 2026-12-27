@@ -1,0 +1,116 @@
+{
+ "asphalt_04": {
+  "title": "Asphalt 04",
+  "by": [
+   "Jenelle van Heerden",
+   "Sergej Majboroda"
+  ],
+  "license": "CC0-1.0",
+  "page": "https://polyhaven.com/a/asphalt_04",
+  "kind": "textures",
+  "size": "1k",
+  "files": {
+   "asphalt_04_diff.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_04/asphalt_04_diff_1k.jpg",
+    "sha256": "837a78bb1e94864c221f847c85480484e953a9ee958772481dd2c501e18def2e"
+   },
+   "asphalt_04_nor_gl.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_04/asphalt_04_nor_gl_1k.jpg",
+    "sha256": "18b91c2a6d83a8fbaa8d7fe84e80a66bd6451e4ec2774a09bf4429498c8f3912"
+   },
+   "asphalt_04_arm.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_04/asphalt_04_arm_1k.jpg",
+    "sha256": "35f582fb66d223d242d294616aec5749affdc6ca0a97067311cd6f247f7ef081"
+   }
+  },
+  "metres": [
+   4.04,
+   4.04
+  ]
+ },
+ "concrete_floor_worn_001": {
+  "title": "Concrete Floor Worn 001",
+  "by": [
+   "Dimitrios Savva",
+   "Rico Cilliers"
+  ],
+  "license": "CC0-1.0",
+  "page": "https://polyhaven.com/a/concrete_floor_worn_001",
+  "kind": "textures",
+  "size": "1k",
+  "files": {
+   "concrete_floor_worn_001_diff.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_worn_001/concrete_floor_worn_001_diff_1k.jpg",
+    "sha256": "6e40c0fc908f4d66431836f5abe203f3a4eb064e88824378a91a46a26e2f464c"
+   },
+   "concrete_floor_worn_001_nor_gl.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_worn_001/concrete_floor_worn_001_nor_gl_1k.jpg",
+    "sha256": "523bd94a1be5dd2f11c2ae2b7d7c77445cf5bd9e41604db515a7c8364dcba067"
+   },
+   "concrete_floor_worn_001_arm.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_worn_001/concrete_floor_worn_001_arm_1k.jpg",
+    "sha256": "b21e63637d04b969894bd40a45df185d77671ed74b8955cd6e403c34ed465043"
+   }
+  },
+  "metres": [
+   3.0,
+   3.0
+  ]
+ },
+ "walnut_veneer": {
+  "title": "Walnut Veneer",
+  "by": [
+   "Jenelle van Heerden"
+  ],
+  "license": "CC0-1.0",
+  "page": "https://polyhaven.com/a/walnut_veneer",
+  "kind": "textures",
+  "size": "1k",
+  "files": {
+   "walnut_veneer_diff.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/walnut_veneer/walnut_veneer_diff_1k.jpg",
+    "sha256": "d8c971e403b185b5c350d1e6fa75c3e7fcc36130781c7686263f6bcd23ac4db1"
+   },
+   "walnut_veneer_nor_gl.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/walnut_veneer/walnut_veneer_nor_gl_1k.jpg",
+    "sha256": "de823c2e9942ea77caeddab08add49688a9792b79aac496640fecaee9fbcb5c4"
+   },
+   "walnut_veneer_arm.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/walnut_veneer/walnut_veneer_arm_1k.jpg",
+    "sha256": "a1b6b1e6ab8ae8021229f0b1c60a8946e1bbd189537046dff55072971213ce88"
+   }
+  },
+  "metres": [
+   1.8,
+   1.8
+  ]
+ },
+ "white_stucco_02": {
+  "title": "White Stucco 02",
+  "by": [
+   "Dimitrios Savva"
+  ],
+  "license": "CC0-1.0",
+  "page": "https://polyhaven.com/a/white_stucco_02",
+  "kind": "textures",
+  "size": "1k",
+  "files": {
+   "white_stucco_02_diff.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_stucco_02/white_stucco_02_diff_1k.jpg",
+    "sha256": "1bd4c13b65d5a56615ef14d077f39b8907a71ea7cea6c2414cf55f900d03adbc"
+   },
+   "white_stucco_02_nor_gl.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_stucco_02/white_stucco_02_nor_gl_1k.jpg",
+    "sha256": "539f968b2e74f111e5c4624151c1313725f9e2234b87462f8c0793513bdee669"
+   },
+   "white_stucco_02_arm.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_stucco_02/white_stucco_02_arm_1k.jpg",
+    "sha256": "92d8ab7f7bf88feaca9fc75b6e4bac814a372df47c619820ac2e15aa389e9dd5"
+   }
+  },
+  "metres": [
+   1.8,
+   1.8
+  ]
+ }
+}

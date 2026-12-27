@@ -1,0 +1,182 @@
+extends SceneTree
+## Headless tests for live story Trip integration (Slice 2):
+## - Live gauges move during driving and walking; road pay credits $6 per 10 miles.
+## - Bubuey's breakfast (Mushroom Mocha + Small Fry) restores exact old-game food, water, comfort, and caffeine energy.
+## - Hotel sleep at 775 Bush Street restores energy, comfort, and morning breakfast when waking 6-11 AM.
+## - Low-need notices fire only when crossing below threshold, without spamming.
+## - Owner's freedom principle: empty battery never gates movement or imposes a speed limit; roadside rescue gives +8% and +0.5 h free.
+## - N (skip ahead) applies driving updates once and never double-applies across failed fetch or reload.
+
+const Journey := preload("res://journey.gd")
+
+var ok := true
+var checks := 0
+
+
+func check(good: bool, what: String) -> void:
+	checks += 1
+	if good:
+		return
+	ok = false
+	push_error("TRIP STORY FAIL: " + what)
+
+
+func _initialize() -> void:
+	run.call_deferred()
+
+
+func run() -> void:
+	var j := Journey.new()
+	check(j.open("res://data/journey.json"), "Opens California journey.json")
+	while j.card_open():
+		j.advance_opening()
+
+	# 1. Driving moves all five gauges and credits $6.00 per 10 miles (16,093.44 m).
+	var f0 := j.food
+	var w0 := j.water
+	var c0 := j.comfort
+	var e0 := j.energy
+	var b0 := j.battery
+	var h0 := j.hour
+	var cash0 := j.cash_cents
+	var res := j.step_trip(900.0, 20.0, false, true, 18000.0)
+	check(j.food < f0 and j.water < w0 and j.comfort < c0 and j.energy < e0 and j.battery < b0, "All five gauges move while driving")
+	check(absf(j.hour - (h0 + 1.0)) < 1e-3, "900 s highway drive at 20 m/s advances 1 game hour (0.2x routeClock)")
+	check(res.road_pay == 600 and j.cash_cents == cash0 + 600 and j.road_pay_cents == 600, "18 km drive pays $6.00 road pay")
+	check(res.notices.is_empty(), "No notice while all gauges are comfortable")
+
+	# 2. Bubuey's order restores exact old-game amounts: meal (+72 food), coffee (+18 water, -13 comfort, +18 caffeine energy).
+	j.food = 25.0
+	j.water = 40.0
+	j.comfort = 80.0
+	j.energy = 70.0
+	j.caffeine = 0.0
+	var order := j.pay_order("sm/bubueys")
+	check(order.ok, "Bubuey's order succeeds")
+	check(absf(j.food - 97.0) < 1e-3, "Small Fry (meal) restores +72 food (got %.2f)" % j.food)
+	check(absf(j.water - 58.0) < 1e-3, "Mushroom Mocha (coffee) restores +18 water (got %.2f)" % j.water)
+	check(absf(j.comfort - 67.0) < 1e-2, "Coffee costs -13 comfort (got %.2f)" % j.comfort)
+	check(absf(j.energy - 88.0) < 1e-3 and absf(j.caffeine - 18.0) < 1e-3, "Coffee grants +18 caffeine boost to energy")
+
+	# 3. Hotel sleep at 775 Bush Street (morning breakfast included).
+	j.hour = 23.0
+	j.day = 1
+	j.food = 35.0
+	j.water = 30.0
+	j.comfort = 45.0
+	j.energy = 25.0
+	j.caffeine = 8.0
+	var slept := j.sleep_at_venue("sf/golden-gate", 8.0)
+	check(slept.ok and slept.breakfast_served, "8 h overnight sleep at Golden Gate Hotel includes morning breakfast")
+	check(j.day == 2 and absf(j.hour - 7.0) < 1e-3, "Woke at 7:00 AM next day")
+	check(absf(j.energy - 100.0) < 1e-3 and absf(j.comfort - 100.0) < 1e-3 and absf(j.food - 100.0) < 1e-3 and absf(j.water - 100.0) < 1e-3, "Hotel sleep + breakfast restored all four body gauges")
+
+	# 4. Low-need notices fire only on threshold crossing.
+	j.food = 20.4
+	var low1 := j.step_trip(10.0, 0.0, false, false, 0.0)
+	var low2 := j.step_trip(10.0, 0.0, false, false, 0.0)
+	check(low1.notices.has("Time for a food stop"), "Low food notice fires when crossing below 20")
+	check(low2.notices.is_empty(), "Low food notice does not repeat")
+
+	# 5. Empty battery never strands anyone: rescue gives +8% and +0.5 h free.
+	j.battery = 0.0
+	var h_pre := j.hour
+	var c_pre := j.cash_cents
+	var resc := j.rescue_battery()
+	check(resc.ok and absf(j.battery - 8.0) < 1e-3 and absf(j.hour - (h_pre + 0.5)) < 1e-3 and j.cash_cents == c_pre, "Roadside rescue gives +8 pct battery and +0.5 h free")
+
+	# 6. N (advance_cut) runs driving updates once and never double-applies after reload.
+	var j2 := Journey.new()
+	j2.open("res://data/journey.json")
+	while j2.card_open(): j2.advance_opening()
+	j2.preview_stamps["berkeley"] = true
+	var d_before := j2.driven_metres
+	var cash_before := j2.cash_cents
+	var cut1 := j2.advance_cut() # incline: 3500 m
+	check(cut1.ok and cut1.id == "incline" and absf(j2.driven_metres - (d_before + 3500.0)) < 1.0, "N applied incline leg distance (3500 m)")
+	var cut2 := j2.advance_cut() # pch: 2500 m
+	var cut3 := j2.advance_cut() # cross-creek: 15000 m -> total 21,000 m (> 10 miles) -> +$6.00 road pay!
+	check(cut2.ok and cut3.ok and j2.cash_cents == cash_before + 600, "Three N cuts (21 km) earned $6.00 road pay")
+	# Simulate snapshot/reload and verify applied_legs blocks any re-application even if stamp were cleared.
+	var snap := j2.snapshot()
+	var j3 := Journey.new()
+	j3.open("res://data/journey.json")
+	j3.restore(snap)
+	var d_snap := j3.driven_metres
+	var cash_snap := j3.cash_cents
+	j3.preview_stamps["cross-creek"] = false
+	var replay := j3.advance_cut()
+	check(replay.ok and absf(j3.driven_metres - d_snap) < 1e-3 and j3.cash_cents == cash_snap, "Replaying an already-applied leg after reload never adds distance or road pay twice")
+
+	# Return to an earlier stop with T after arriving in San Francisco, before reaching Fort Point.
+	for cp in j3.checkpoints:
+		j3.preview_stamps[cp.id] = cp.id not in ["fort-point", "bush"]
+	j3.active_scene = "sm"
+	j3.driven_metres = 13000.0
+	j3.advance_cut()
+	var once := j3.snapshot()
+	j3.restore(once)
+	j3.advance_cut()
+	check(j3.preview_stamps["fort-point"] and j3.driven_metres == 15000.0 and j3.cash_cents == cash_snap and j3.hour == once.hour, "Returning to the city and cutting to Fort Point consume a single leg across reload")
+
+	# 7. Service stops data (`data/services.json`): OSM provenance, invented names, charge & restroom interactions.
+	var sv_raw = JSON.parse_string(FileAccess.get_file_as_string("res://data/services.json"))
+	check(sv_raw is Dictionary and str(sv_raw.get("credit", "")).contains("OpenStreetMap") and str(sv_raw.get("licence", "")).contains("Open Database License"), "services.json records OSM source and ODbL 1.0 licence")
+	check(j.service_stops.size() >= 20, "Loaded service stops from data/services.json (%d stops)" % j.service_stops.size())
+	var has_charge := false
+	var has_fuel := false
+	var has_restroom := false
+	var real_brand_found := false
+	for sv in j.service_stops:
+		var nm := str(sv.get("name", "")).to_lower()
+		for forbidden in ["tesla", "shell", "chevron", "valero"]:
+			if nm.contains(forbidden):
+				real_brand_found = true
+		var kinds: Array = sv.get("services", [])
+		if kinds.has("charge"): has_charge = true
+		if kinds.has("fuel"): has_fuel = true
+		if kinds.has("restroom"): has_restroom = true
+	check(has_charge and has_fuel and has_restroom, "services.json covers charging, fuel, and restrooms")
+	check(not real_brand_found, "services.json uses invented names (zero real commercial brands)")
+	# Proximity match at Ventana Ridge EV charger (`nepenthe`) -> Charge here -> charges to 100%.
+	var charger := j.nearest_service("nepenthe", Vector3(-1326.38, 0.0, -1644.05))
+	check(not charger.is_empty() and j.service_label(charger).begins_with("Charge here"), "Charger stop offers 'Charge here'")
+	j.battery = 35.0
+	var plug := j.use_service(charger)
+	check(plug.ok and j.trip.is_charging(), "Using charger begins timed charge")
+	var dur := float(plug.duration)
+	var done_res := j.step_trip(dur + 0.2, 0.0, false, false, 0.0)
+	check(done_res.charge_done and absf(j.battery - 100.0) < 1e-3, "Charging reaches 100 pct")
+	# Proximity match at Point Sur Restroom (`point_sur`) -> restores comfort to 100.
+	var rr_stop := j.nearest_service("point_sur", Vector3(-1795.65, 0.0, -686.42))
+	check(not rr_stop.is_empty() and j.service_label(rr_stop).begins_with("Use restroom"), "Restroom stop offers 'Use restroom'")
+	j.comfort = 24.0
+	var rr_res := j.use_service(rr_stop)
+	check(rr_res.ok and absf(j.comfort - 100.0) < 1e-3, "Restroom restores comfort to 100")
+
+	# 8. Verify live story scene moves gauges & allows free driving even at 0% battery.
+	var save_dir := OS.get_cache_dir().path_join("wanderlust-trip-test-%d" % OS.get_process_id())
+	var scene: Node3D = load("res://story.tscn").instantiate()
+	scene.saves = save_dir.path_join("trip")
+	root.add_child(scene)
+	await process_frame
+	while scene.journey.card_open():
+		scene.act("skip")
+	scene.ride.enter(scene.camera)
+	scene.journey.battery = 0.0
+	var car_start: Vector3 = scene.ride.car.position
+	for _i in 60:
+		scene.ride.step(1.0 / 60.0, Vector2(0.0, 0.8), false, 0.0, scene.ride.car.position)
+	check(scene.ride.car.position.distance_to(car_start) > 2.0, "Empty battery imposes no gate or speed limit on driving")
+	# Pressing R at 0% battery triggers free roadside charge rescue.
+	scene.act("rescue")
+	check(absf(scene.journey.battery - 8.0) < 1e-3, "R at 0 pct battery restores 8 pct via roadside assistance")
+	scene.free()
+	if DirAccess.dir_exists_absolute(save_dir):
+		for f in DirAccess.get_files_at(save_dir):
+			DirAccess.remove_absolute(save_dir.path_join(f))
+		DirAccess.remove_absolute(save_dir)
+
+	if ok:
+		print("TRIP STORY OK, %d checks" % checks)
+	quit(0 if ok else 1)

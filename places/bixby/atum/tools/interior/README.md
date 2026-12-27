@@ -152,6 +152,8 @@ A renderer with needs of its own extends `Scene` and gives it to `draw(place, sc
 - `handling.gd` ties, parts and holds back curtains as the data says (`tied`, `parted`, `drapes`). For sheers that daylight comes through, add `"daylight": true` to an entry. `tv` is a kind it does not know.
 - Handles, pulls and cloth may stand up to 10 cm beyond a footprint, leaves and lamps on stems up to 22 cm.
 - `furnished.gd` shows colour and baked light, no gloss and no relief. Mirrors stay black without a sky or a mirror of the game's own. The GLB has the maps for more.
+- A place with a fire or bare globes: `save(..., knee=roomlight.atlas.KNEE)`. Without it a lamp a thousand times brighter than the walls takes the page's range,
+  the walls keep a dozen of 255 steps, and after dark they are patches and the stairs bands. It looks like a bad texture and is the light.
 - Import the light pages lossless, without mipmaps. A large place fills its page, and the light gets coarser.
 - The sizes are those of ordinary homes from 2020 on. Another era needs its own archetypes, and a measured thing its own model.
 

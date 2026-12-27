@@ -44,9 +44,10 @@ func walk(place: Dictionary, at: Vector3, yaw: float) -> void:
 	var p := func(v: Array, y = null) -> Vector3: return frame * Vector3(v[0], v[1] if y == null else y, v[2])
 	for name in ["spawn", "bay", "door", "desk", "checkin", "staff", "lift", "stairs", "stairs_top", "room_door", "room", "bed", "bedside", "window"]:
 		check(shell.anchors.has(name) and shell.anchors[name].distance_to(p.call(a[name])) < 0.01, "anchor %s is not where place.json has it" % name)
+	check(shell.root != null and shell.root.has_method("level"), "the scene's script did not load")
 	var up: float = place.upper
 	var way := [p.call([a.door[0], 0.0, -0.2]), p.call([a.door[0], 0.0, 1.2]), p.call(a.lobby), p.call(a.checkin), p.call([4.3, 0.0, a.checkin[2]]), p.call([4.4, 0.0, 7.4]), p.call([4.4, 0.0, a.stairs[2]]), p.call(a.stairs)]
-	if storeys: way.append_array([p.call(a.stairs_top), p.call([a.room_door[0], up, 7.4]), p.call(a.room), p.call(a.bedside), p.call([a.bedside[0], up, 2.0]), p.call([a.window[0], up, 2.1])])
+	if storeys: way.append_array([p.call(a.stairs_top), p.call([a.room_door[0], up, 7.4]), p.call(a.room), p.call(a.bedside), p.call([a.bedside[0], up, 1.7]), p.call([4.9, up, 1.7])])
 	var here: Vector3 = way[0]
 	here.y = ground.floor_height_at(here)
 	check(not is_nan(here.y), "no floor on the threshold")
@@ -72,7 +73,7 @@ func walk(place: Dictionary, at: Vector3, yaw: float) -> void:
 	if storeys:
 		# The guest room lies over the lobby: the same spot is one floor for feet below and another for feet above.
 		check(is_equal_approx(ground.floor_height_at(p.call(a.room, 0.0)), at.y) and absf(ground.floor_height_at(p.call(a.room, up)) - at.y - up) < 0.001, "the storeys are not kept apart over the lobby")
-		for pair in [[[6.2, up, 4.0], [8.0, up, 4.0]], [[4.1, up, 5.0], [2.6, up, 5.0]], [[5.9, up, 5.4], [5.9, up, 8.0]]]:
+		for pair in [[[6.2, up, 4.0], [8.0, up, 4.0]], [[4.1, up, 5.0], [2.6, up, 5.0]], [[5.9, up, 4.9], [5.9, up, 6.5]]]:
 			check(not ground.opens(p.call(pair[0], up), p.call(pair[1], up), RADIUS, STEP), "upstairs one walks from %s to %s" % pair)
 		# Nobody steps off the stair through its walls, half way up.
 		var half: Vector3 = p.call([a.stairs[0], 0.0, (a.stairs[2] + a.stairs_top[2]) * 0.5])

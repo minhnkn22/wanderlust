@@ -57,6 +57,8 @@ void vertex() {
 		up = -normalize(MODEL_MATRIX[2].xyz);
 		out_ = vec3(0.0, 1.0, 0.0);
 		picture = 2.0;
+		// Seen along its edge it is a plate that floats in the crown. It grows as the eye rises above it.
+		wide *= smoothstep(0.1, 0.3, (to.y - side * 0.62) / length(to));
 		VERTEX = root + (right * (UV.x - 0.5) + up * (0.5 - UV.y)) * wide + vec3(0.0, side * 0.62, 0.0);
 	}
 	NORMAL = out_;

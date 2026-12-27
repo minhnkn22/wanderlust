@@ -230,3 +230,34 @@ The café opens as soon as its visual parcels arrive. Its optional recordings st
 ## The café is heard at work · 28 December 2026
 
 Bubuey's has its voices, table silver, plates, steam wand and grinder from the engine's set `assets/sounds/cafe`, seven sounds from nine CC0 recordings. A row under `heard` in a venue's file may name such a set (`"bank": "cafe"`); a page fetches it with the café's other parcels, and `heard.gd` begins with it when it is there. Levels are what such things usually measure in dB(A) at 1 m; the mix has not been judged by ear. A slow ceiling fan is left out: no free recording of one was found, and it can hardly be heard.
+
+## The trip is alive (`feat/one-trip`, Atum World `4d9cd7d1`) · 28 December 2026
+
+- Pinned Atum World `4d9cd7d1` (`feat/one-trip`), adding the reusable data-driven `addons/anka_world/journey/trip.gd` module (Basics layer, zero dependencies).
+- Wired `Trip` into `places/bixby/game/journey.gd`, `story.gd`, and `data/journey.json` using the old Three.js game's exact rates, prices, road pay (`$6.00` per 10 miles), Bubuey's breakfast/coffee restoration (`+72` food, `+18` water, `-13` comfort, capped `+18` caffeine energy), hotel sleep + morning breakfast at 775 Bush Street, edge-triggered low-need notices, and free roadside battery rescue (`+8%` charge, `+0.5 h`) so an empty battery never strands or speed-limits the player.
+- `N` (skip ahead) now runs the same `Trip` driving simulation once per leg (`applied_legs` persisted in saves) only after the destination loads, so failed downloads and reloads never apply distance, pay, or stamps twice. Verified by headless `tests/trip.gd` (21 checks) and `tests/story.gd` (123 checks).
+- Service stops along the 15 Highway 1 stretches (`places/bixby/game/data/services.json`, reproducible via `places/bixby/sources/services.py`): 31 stops across 9 stretches from OpenStreetMap Overpass (`amenity=charging_station|fuel|toilets`, ODbL 1.0, commercial brands replaced with invented coastal names), shown on the stretch minimap with plain `E` proximity actions (`Charge here`, `Charge / fuel here`, `Use restroom`, `Unplug`). Driving away unplugs automatically without gating. Automatic off-lane pull-in on `G` is not wired because `streets/driver.gd` only follows lane-centerline routes (`_ends()` projects goals onto traffic lanes and `_ride_along()` stops on-lane); off-lane turnout/bay approach, bay parking, and lane-rejoin steering would need to be added to `driver.gd` / `network.gd` first. Verified by `tests/trip.gd` (30 checks).
+- Save schema v2 (`places/bixby/game/older.gd` + `Keep` v2) and `T` 17-stop list (`story/hud.gd`, `story.gd`, `journey.gd`): upgrades older story v1 saves seamlessly (preserving wallet/stamps and populating `applied_legs`), imports Malibu v1 (`ATUMKEEP`) and raw v0 (`Keep.stored_var`) envelopes plus Road v1 saves strictly read-only without changing a single source byte, and politely refuses newer save versions (`v3+`, `Keep.NEWER`) without overwriting them. Pressing `T` opens a plain list of all 17 stops with `"Start here"` on earned loadable stops. Verified by `tests/saves.gd` (32 checks), `tests/trip.gd` (30 checks), `tests/story.gd` (123 checks), `tests/start.gd`, `tests/crossing.gd`, `engine.py`, and engine `tests/circles.py`, `tests/shader_pictures.py`, `tests/anka_trip.gd` (54 checks), `tests/anka_browser.gd`.
+
+The next version puts three things together: the trees of the way to breakfast, the second pass of Bush Street, and the needs, pay and saves of the trip (branch `feat/the-trip-is-alive`).
+
+A scene of `journey.json` may name `looks`, a script that says what its streets are made of and how far they are shown (Bush Street: `story/places/sf_bush_looks.gd`). Its `parcels` bring the scans and whole cars; of cars that also stand near the start the light copy is in the first download, and the parcel brings the rest (`Later.bring` with `proof`).
+
+The page carries every script at the top that the story reads (`story_web.py`, `keep_top`): `older.gd` for older saves.
+
+The Chrome check now expects of `N` what the trip promises: some 720 km from Santa Monica to Fort Point and their road pay, each once.
+
+## Returning to a stop · 28 December 2026
+
+Entering a town from another scene and skipping the approach inside it share one leg. Older `visit:` entries still count. The story saves before the curtain, disconnects a charger only on successful travel and uses the road's entry stretch when revisiting its first stop. The stop list cannot start a second transfer during a restore. Only the current stretch's services are searched for interactions and pins.
+
+Keep can report a damaged primary and return a usable reserve in the same read. Restore that reserve before the first autosave. If a native story save needs an absent stretch, the opening town can be explored but the slot stays protected. Legacy road import takes an explicit prefix. A Malibu save must be visible to the reader, and the two native projects have separate user directories.
+
+The headless story now checks the lamps after dark, sleeping across midnight and the restored latitude. The café and its recordings check `Later.whole` on a return visit because a dropped pack leaves a directory behind. Pin Atum World `65780b4c` before the browser return trip. This review keeps the earlier pin in place for the coordinator. The three packaged highway stretches contain three restroom records and no charger or fuel stop. The other service records require further stretches.
+
+## Arriving and skipping · 28 December 2026
+
+- The curtain of a journey lifts when every place that is mounted says it is whole (`around`) and four pictures in a row took less than 50 ms, after six seconds at the latest (`_settled` in `story.gd`). A place that brings its neighbours or its street some pictures later only has to keep a variable `around`.
+- `N` counts the miles and the pay of the road it leaves out, and the stops on it: `trip.skip_leaves` in `journey.json` names what is left at least on arrival. What was better stays, and the stops cost nothing.
+- `story_browser_check.mjs` reports the longest picture behind the curtain apart from those after it.
+- Pinned to Atum World main after #98, whose architecture test now knows the shaders for painted walls and sash windows.

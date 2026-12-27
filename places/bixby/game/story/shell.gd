@@ -129,11 +129,13 @@ func _settle() -> void:
 	outside.attach_to(_ground)
 	var back := frame.affine_inverse()
 	var here := outside
+	# Capturing the shell itself would keep its ground and packed scene alive after shutdown.
+	var up := frame.origin.y
 	var at: Rect2 = here.square()
 	at.position += Vector2(frame.origin.x, frame.origin.z)
 	_ground.places.append({"id": venue_id, "at": at, "height": func(x: float, z: float) -> float:
 		var p := back * Vector3(x, 0, z)
-		return here.height(p.x, p.z) + frame.origin.y})
+		return here.height(p.x, p.z) + up})
 
 
 func _lift() -> void:

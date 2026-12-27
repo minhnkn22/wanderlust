@@ -23,6 +23,7 @@ Light, weather, sound, picture, finish, measure, keys and feet, for whatever sta
 | [environment](environment/README.md) | How much sky each spot sees, bounced light and lamps in rooms and under roofs, an eye that adapts, scanned surfaces |
 | [interface](interface/README.md) | Keys and their hints, marks, saves, photographs |
 | [interior](interior/README.md) | Light that comes in through glass, and furnished rooms out of a file |
+| [journey](journey/README.md) | Needs, scaled clock, wallet, range, rest and notices for any trip, driven by data |
 | lab | Records of a camera, a picture, the time and the memory that a frame takes |
 | [lighting](lighting/README.md) | Sun, sky, air and exposure from one model |
 | [measuring](measuring/README.md) | What a finger points at, a tape between two points, and whether furniture fits |
@@ -40,6 +41,7 @@ What stands, grows, moves or is met, each for itself.
 | [breaking](breaking/README.md) | Panes, crates and walls that come apart where they are hit |
 | [fronts](fronts/README.md) | Fronts and roofs for every building of a town |
 | [handling](handling/README.md) | Doors, curtains, taps, seats and small things to pick up |
+| [kerbside](kerbside/README.md) | Pavements of concrete scored into squares, along a street |
 | [landscape](landscape/README.md) | Ground from a grid of heights, as far as one sees |
 | [outlook](outlook/README.md) | The view out of a window high up |
 | [people](people/README.md) | Skin, hair and clothes, and those who stand, sit and lie about |

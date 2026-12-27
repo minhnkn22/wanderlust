@@ -32,10 +32,25 @@ on the floor of the ground storey; ``along`` is where its right end lies from th
   escape     {"at": middle, "wide": 2.2, "deep": 0.9, "floors": [1, 2, 3], "drop": true}: balconies of iron with ladders between
   seed       which windows are curtained and which are lit
   detail     "far" for a house that nobody stands before: windows without depth, rails and ladders of fewer bars
+  shaded     true for a far house that tells a shader as much of its walls and glass as a near one does (see below)
+  reveal     how far a window stands back in the flat wall, 0.2
+  brackets   metres between the blocks under the top cornice, 0.55, or 0 for none
+  fittings   [{"kind": "pipe" | "meter" | "standpipe" | "plate", "at": place along the front}]: a rain pipe from the roof down,
+             a gas meter at the foot, a fire brigade's inlet with two mouths, a brass plate of bells beside a door
 
-Finishes are names: wall, wall.side, wall.inside, trim, band, window.frame, window.pane, window.lit, window.room, window.curtain,
-door, door.glass, shop.frame, roof.bay, roof.flat, iron, garage. ``marks`` says where things came to lie, in the mesh's metres:
-"door" (middle of its sill), "porch" (the board over it, for a name), "windows" ([[x, y, z, wide, tall, lit], ...]).
+A ground opening may also say "recess" (a door that stands so far back in an alcove with a step), "awning" ({"out": 1.1,
+"drop": 0.6}: cloth over a shop on its arms) and, for a garage, "panels" across each of its four sections.
+
+A house that is not "far", or is `shaded`, tells a shader more of each point (kerbside/mesh.py has where it goes). On `wall`, beside its metres
+along the face and up: how high it is over the wall's foot, and how far below the ledge that sheds water on it, a sill, a
+course, a cornice, each plus 1, so that 0 says nothing is known. Its glass is one finish, `window`, a quad a window: metres
+across and up in it, its size, and as a colour a seed, whether a lamp burns behind it, and its kind (0 a sash, 0.5 a shop
+or a parlour, 1 the glass of a door). architecture/painted.gdshader and architecture/sash.gdshader of the addon read both.
+
+Finishes are names: wall, wall.side, wall.inside, trim, band, window.frame, door, shop.frame, roof.bay, roof.flat, iron, garage,
+awning, pipe, step; a far house has window.pane, window.lit, window.curtain and door.glass, a near one `window`. ``marks`` says where things came to lie, in the mesh's metres:
+"door" (middle of its sill), "porch" (the board over it, for a name), "windows" ([[x, y, z, wide, tall, lit], ...]),
+"garages" ([[x, y, z, wide], ...]: the middle of each garage's sill, for a lowered kerb).
 """
 
 import math
@@ -51,6 +66,8 @@ class Face:
     """A flat piece of front: ``p(u, y, o)`` is u metres along it, y up, o out of it towards the street."""
 
     far = False
+    told = True         # walls say where their ledges are, and glass is one quad a window
+    foot = 0.0          # how far the wall goes on below y = 0
 
     def __init__(self, at, along, length=None):
         self.at = np.asarray(at, float)
@@ -68,12 +85,21 @@ class Face:
         a = self.p(u0, 0, o0)
         b = self.p(u1, 0, o1)
         g = Face(a, ((b - a)[0], (b - a)[2]))
-        g.far = self.far
+        g.far, g.foot, g.told = self.far, self.foot, self.told
         return g
 
-    def quad(self, m, finish, u0, u1, y0, y1, o=0.0, back=False):
+    def quad(self, m, finish, u0, u1, y0, y1, o=0.0, back=False, top=None):
+        """``top``: the ledge over this piece, from which rain runs down it."""
         if u1 - u0 < 1e-4 or y1 - y0 < 1e-4: return
-        m.quad(finish, self.p(u0, y0, o), self.p(u1, y0, o), self.p(u1, y1, o), self.p(u0, y1, o), -self.n if back else self.n, at=(u0, y0))
+        extra = None
+        if top is not None and self.told:
+            low, high = [y0 + self.foot + 1, top - y0 + 1], [y1 + self.foot + 1, top - y1 + 1]
+            extra = [low, low, high, high]
+        m.quad(finish, self.p(u0, y0, o), self.p(u1, y0, o), self.p(u1, y1, o), self.p(u0, y1, o), -self.n if back else self.n, at=(u0, y0), extra=extra)
+
+    def glass(self, m, u0, u1, y0, y1, o, seed, lit, kind=0.0):
+        """One window for a shader: metres in it, its size, and seed, lamp and kind as a colour."""
+        m.quad("window", self.p(u0, y0, o), self.p(u1, y0, o), self.p(u1, y1, o), self.p(u0, y1, o), self.n, step=1e6, extra=[u1 - u0, y1 - y0, seed, float(lit), kind, 1.0])
 
     def box(self, m, finish, u0, u1, y0, y1, o0, o1, sides="xXyYzZ"):
         if min(u1 - u0, y1 - y0, abs(o1 - o0)) < 1e-4: return
@@ -92,10 +118,10 @@ def panel(m, f, finish, u0, u1, y0, y1, holes=(), o=0.0, back=False):
         for j in range(len(ys) - 1):
             cu, cy = (us[i] + us[i + 1]) / 2, (ys[j] + ys[j + 1]) / 2
             if any(h[0] < cu < h[1] and h[2] < cy < h[3] for h in holes):
-                if run is not None: f.quad(m, finish, us[i], us[i + 1], run, ys[j], o, back)
+                if run is not None: f.quad(m, finish, us[i], us[i + 1], run, ys[j], o, back, top=None if back else ys[j])
                 run = None
             elif run is None: run = ys[j]
-        if run is not None: f.quad(m, finish, us[i], us[i + 1], run, y1, o, back)
+        if run is not None: f.quad(m, finish, us[i], us[i + 1], run, y1, o, back, top=None if back else y1)
 
 
 def reveal(m, f, finish, hole, thick, o=0.0):
@@ -114,8 +140,9 @@ def sash(m, f, hole, rng, o=-0.1, bars=1, lit=None, marks=None, frame="window.fr
         for a, b, c, d in ((u0, u0 + t, y0, y1), (u1 - t, u1, y0, y1), (u0 + t, u1 - t, y0, y0 + t), (u0 + t, u1 - t, y1 - t, y1), (u0 + t, u1 - t, (y0 + y1) / 2 - t / 2, (y0 + y1) / 2 + t / 2)):
             f.quad(m, frame, a, b, c, d, o + 0.03)
         is_lit = rng.random() < 0.45 if lit is None else lit
-        f.quad(m, "window.lit" if is_lit else "window.pane", u0, u1, y0, y1, o)
-        if rng.random() < 0.8:
+        if f.told: f.glass(m, u0, u1, y0, y1, o, rng.random(), is_lit)
+        else: f.quad(m, "window.lit" if is_lit else "window.pane", u0, u1, y0, y1, o)
+        if not f.told and rng.random() < 0.8:
             wide = (u1 - u0) * rng.uniform(0.18, 0.34)
             f.quad(m, "window.curtain", u0 + t, u0 + wide, y0 + t, y1 - t, o + 0.004)
             f.quad(m, "window.curtain", u1 - wide, u1 - t, y0 + t, y1 - t, o + 0.004)
@@ -128,12 +155,7 @@ def sash(m, f, hole, rng, o=-0.1, bars=1, lit=None, marks=None, frame="window.fr
         u = u0 + (u1 - u0) * k / bars
         f.box(m, frame, u - 0.015, u + 0.015, y0, y1, o - 0.01, o + 0.02, sides="xXZ")
     is_lit = rng.random() < 0.45 if lit is None else lit
-    f.quad(m, "window.lit" if is_lit else "window.pane", u0, u1, y0, y1, o)
-    f.quad(m, "window.room", u0 - 0.1, u1 + 0.1, y0 - 0.1, y1 + 0.1, o - 0.5)
-    if rng.random() < 0.8:
-        wide = (u1 - u0) * rng.uniform(0.18, 0.34)
-        f.quad(m, "window.curtain", u0, u0 + wide, y0, y1, o - 0.12)
-        f.quad(m, "window.curtain", u1 - wide, u1, y0, y1, o - 0.12)
+    f.glass(m, u0, u1, y0, y1, o, rng.random(), is_lit)
     if casing:
         f.box(m, trim, u0 - 0.1, u1 + 0.1, y0 - 0.07, y0, 0.0, 0.07, sides="xXyYZ")
         f.box(m, trim, u0 - 0.08, u1 + 0.08, y1, y1 + 0.1, 0.0, 0.035, sides="xXyYZ")
@@ -174,8 +196,8 @@ def bay(m, f, one, levels, window, rng, marks, thick, open_storeys=()):
             hole = (length / 2 - w / 2, length / 2 + w / 2, base + window["sill"], base + window["head"])
             panel(m, g, "wall", 0, length, base, top, [hole])
             if not f.far: panel(m, g, "wall.inside", 0, length, base, top, [hole], o=-thick * 0.6, back=True)
-            reveal(m, g, "trim", hole, thick * 0.6)
-            sash(m, g, hole, rng, o=-0.08, marks=marks, casing=False)
+            reveal(m, g, "trim", hole, max(thick * 0.6, 0.16))
+            sash(m, g, hole, rng, o=-0.08 if f.far else -0.13, marks=marks, casing=False)
             g.box(m, "trim", hole[0] - 0.06, hole[1] + 0.06, hole[2] - 0.06, hole[2], 0.0, 0.05, sides="xXyYZ")
             # A sunk panel below each window, and a string course at each floor.
             g.box(m, "trim", hole[0], hole[1], base + 0.16, hole[2] - 0.16, 0.0, 0.02, sides="Z" if f.far else "xXyYZ")
@@ -248,26 +270,41 @@ def ground_opening(m, f, one, rng, marks, thick, name):
     hole = (u0, u1, y0, y1)
     kind = one["kind"]
     if kind == "gap": return hole
-    reveal(m, f, "trim", hole, thick)
+    near = f.told
+    deep = max(thick, one.get("recess", 0.0)) if kind == "door" else thick
+    reveal(m, f, "wall" if deep > thick + 0.2 else "trim", hole, deep)
     if kind == "door":
         leaf = one.get("leaf", 2.1)
         f.box(m, "trim", u0 - 0.1, u0, y0, y1 + 0.1, 0.0, 0.04, sides="xXyYZ")
         f.box(m, "trim", u1, u1 + 0.1, y0, y1 + 0.1, 0.0, 0.04, sides="xXyYZ")
         f.box(m, "trim", u0 - 0.1, u1 + 0.1, y1, y1 + 0.12, 0.0, 0.05, sides="xXyYZ")
+        if deep > thick + 0.2:
+            # An alcove: its floor a step up from the pavement, the leaf at its back.
+            f.box(m, "step", u0, u1, y0 - 0.02, y0 + 0.03, -deep, 0.06, sides="YZ")
         if not one.get("open", False):
-            o = -thick + 0.06
+            o = -deep + 0.06
             f.box(m, "door", u0, u1, y0, y0 + leaf, o - 0.04, o, sides="Z")
-            f.quad(m, "door.glass", u0 + 0.14, u1 - 0.14, y0 + 0.95, y0 + leaf - 0.16, o + 0.004)
+            if near: f.glass(m, u0 + 0.14, u1 - 0.14, y0 + 0.95, y0 + leaf - 0.16, o + 0.004, rng.random(), rng.random() < 0.5, 1.0)
+            else: f.quad(m, "door.glass", u0 + 0.14, u1 - 0.14, y0 + 0.95, y0 + leaf - 0.16, o + 0.004)
             for a, b, c, d in ((u0 + 0.14, u1 - 0.14, y0 + 0.2, y0 + 0.8),): f.box(m, "trim.dark", a, b, c, d, o, o + 0.012, sides="xXyYZ")
             f.bar(m, "brass", (u1 - 0.12, y0 + 0.95, o + 0.05), (u1 - 0.12, y0 + 1.25, o + 0.05), 0.012)
         if y1 - leaf > 0.25:
-            f.box(m, "trim", u0, u1, y0 + leaf, y0 + leaf + 0.06, -thick, -thick + 0.1, sides="yYZ")
-            f.quad(m, "window.lit", u0, u1, y0 + leaf + 0.06, y1, -thick + 0.05)
+            f.box(m, "trim", u0, u1, y0 + leaf, y0 + leaf + 0.06, -deep, -deep + 0.1, sides="yYZ")
+            if near: f.glass(m, u0, u1, y0 + leaf + 0.06, y1, -deep + 0.05, rng.random(), True, 1.0)
+            else: f.quad(m, "window.lit", u0, u1, y0 + leaf + 0.06, y1, -deep + 0.05)
         marks[name] = np.round(f.p(one["at"], y0, 0.0), 3).tolist()
     elif kind == "garage":
         o = -thick * 0.5
         f.quad(m, "garage", u0, u1, y0, y1, o)
-        for k in range(1, 4): f.box(m, "trim.dark", u0, u1, y0 + (y1 - y0) * k / 4 - 0.01, y0 + (y1 - y0) * k / 4 + 0.01, o, o + 0.01, sides="yYZ")
+        rows, across = 4, one.get("panels", 4) if not f.far else 0
+        for k in range(1, rows): f.box(m, "trim.dark", u0, u1, y0 + (y1 - y0) * k / rows - 0.01, y0 + (y1 - y0) * k / rows + 0.01, o, o + 0.01, sides="yYZ")
+        # Each section of a door that rolls up is pressed into raised panels.
+        for k in range(rows):
+            for i in range(across):
+                a, b = u0 + (u1 - u0) * (i + 0.1) / across, u0 + (u1 - u0) * (i + 0.9) / across
+                c, d = y0 + (y1 - y0) * (k + 0.16) / rows, y0 + (y1 - y0) * (k + 0.84) / rows
+                f.box(m, "garage", a, b, c, d, o, o + 0.018, sides="xXyYZ")
+        marks.setdefault("garages", []).append([*np.round(f.p(one["at"], y0, 0.0), 3).tolist(), round(u1 - u0, 3)])
     else:
         # A window of several lights under a row of small ones, as a shop or a parlour has.
         panes, transom = one.get("panes", 3), one.get("transom", 0.0)
@@ -275,7 +312,9 @@ def ground_opening(m, f, one, rng, marks, thick, name):
         o = -thick * 0.45
         t = 0.06
         split = y1 - transom
-        f.quad(m, "window.lit" if one.get("lit", True) else "window.pane", u0, u1, y0, y1, o)
+        lit = one.get("lit", True)
+        if near: f.glass(m, u0, u1, y0, y1, o, rng.random(), lit, 0.5)
+        else: f.quad(m, "window.lit" if lit else "window.pane", u0, u1, y0, y1, o)
         for a, b, c, d in ((u0, u0 + t, y0, y1), (u1 - t, u1, y0, y1), (u0, u1, y0, y0 + t), (u0, u1, y1 - t, y1)): f.box(m, frame, a, b, c, d, o - 0.02, o + 0.05, sides="xXyYZ")
         if transom: f.box(m, frame, u0, u1, split - t / 2, split + t / 2, o - 0.02, o + 0.05, sides="yYZ")
         for k in range(1, panes):
@@ -286,9 +325,42 @@ def ground_opening(m, f, one, rng, marks, thick, name):
                 u = u0 + (u1 - u0) * k / (panes * 2)
                 f.box(m, frame, u - 0.012, u + 0.012, split, y1, o - 0.01, o + 0.03, sides="xXZ")
         f.box(m, "trim", u0 - 0.1, u1 + 0.1, y0 - 0.08, y0, 0.0, 0.08, sides="xXyYZ")
-        if kind == "shop" or not one.get("room", False): f.quad(m, "window.room", u0 - 0.2, u1 + 0.2, y0 - 0.2, y1 + 0.2, o - 0.9)
+        if not f.told and (kind == "shop" or not one.get("room", False)): f.quad(m, "window.room", u0 - 0.2, u1 + 0.2, y0 - 0.2, y1 + 0.2, o - 0.9)
         marks["windows"].append([*np.round(f.p(one["at"], (y0 + y1) / 2, o), 3).tolist(), round(u1 - u0, 3), round(y1 - y0, 3), True])
+    awning = one.get("awning")
+    if awning:
+        # Cloth from the wall over the opening out and down to a bar, with a hanging edge and closed ends.
+        out, drop, top = awning.get("out", 1.1), awning.get("drop", 0.6), y1 + 0.25
+        a0, a1 = u0 - 0.15, u1 + 0.15
+        slope = np.array(f.n) * drop + UP * out
+        m.quad("awning", f.p(a0, top - drop, out), f.p(a1, top - drop, out), f.p(a1, top, 0.02), f.p(a0, top, 0.02), slope, at=(a0, 0))
+        f.quad(m, "awning", a0, a1, top - drop - 0.22, top - drop, out)
+        for u, way in ((a0, -f.a), (a1, f.a)):
+            m.add("awning", [f.p(u, top, 0.02), f.p(u, top - drop, out), f.p(u, top - drop, 0.02)], [way] * 3, [(0, drop), (out, 0), (0, 0)], [[0, 1, 2]])
+            f.bar(m, "iron", (u, top - drop, out), (u, top - drop, 0.0), 0.012, k=4)
     return hole
+
+
+FITTINGS = ("pipe", "meter", "standpipe", "plate")
+
+
+def fitting(m, f, one, roof, foot):
+    """What is screwed to a front: see `fittings` at the top."""
+    u, kind = one["at"], one["kind"]
+    if kind == "pipe":
+        # Down from the gutter, with a kink over the ground storey's cornice, into the pavement.
+        o = 0.07
+        m.tube("pipe", [f.p(u, roof - 0.5, o), f.p(u, 4.3, o), f.p(u, 4.0, o + 0.3), f.p(u, 3.4, o + 0.3), f.p(u, 3.1, o), f.p(u, -foot, o)], 0.045, k=6)
+        for y in np.arange(1.2, roof - 1.0, 2.4): f.box(m, "pipe", u - 0.07, u + 0.07, y, y + 0.03, 0.0, 0.13, sides="xXyYZ")
+    elif kind == "meter":
+        f.box(m, "pipe", u - 0.16, u + 0.16, 0.45, 0.8, 0.02, 0.2)
+        m.tube("pipe", [f.p(u - 0.1, -foot, 0.1), f.p(u - 0.1, 0.45, 0.1)], 0.02, k=5)
+        m.tube("pipe", [f.p(u + 0.1, 0.8, 0.1), f.p(u + 0.1, 1.05, 0.1), f.p(u + 0.1, 1.05, 0.0)], 0.02, k=5)
+    elif kind == "standpipe":
+        f.box(m, "brass", u - 0.2, u + 0.2, 0.62, 0.86, 0.0, 0.03, sides="xXyYZ")
+        for du in (-0.1, 0.1): m.tube("brass", [f.p(u + du, 0.74, 0.02), f.p(u + du, 0.72, 0.16)], [0.04, 0.05], k=8, ends=True)
+    elif kind == "plate":
+        f.box(m, "brass", u - 0.09, u + 0.09, 1.2, 1.55, 0.0, 0.015, sides="xXyYZ")
 
 
 def porch(m, f, one, marks):
@@ -315,6 +387,8 @@ def build(mesh, plan, at=(0, 0, 0), along=(1, 0)):
     m, rng = mesh, random.Random(plan.get("seed", 1))
     f = Face(at, along)
     f.far = plan.get("detail") == "far"
+    f.foot = plan.get("foot", 0.6)
+    f.told = not f.far or plan.get("shaded", False)
     wide, thick, foot = plan["width"], plan.get("thick", 0.3), plan.get("foot", 0.6)
     levels = [0.0]
     for h in plan["floors"]: levels.append(levels[-1] + h)
@@ -332,8 +406,9 @@ def build(mesh, plan, at=(0, 0, 0), along=(1, 0)):
         for storey in one["floors"]:
             hole = (one["at"] - one.get("wide", 0.9) / 2, one["at"] + one.get("wide", 0.9) / 2, levels[storey] + one.get("sill", window["sill"]), levels[storey] + one.get("head", window["head"]))
             holes.append(hole)
-            reveal(m, f, "trim", hole, thick * 0.5)
-            sash(m, f, hole, rng, o=-thick * 0.4, marks=marks)
+            back = 0.12 if f.far else plan.get("reveal", 0.2)
+            reveal(m, f, "trim", hole, back + 0.03)
+            sash(m, f, hole, rng, o=-back, marks=marks)
     panel(m, f, "wall", 0, wide, -foot, roof, holes)
     if not f.far: panel(m, f, "wall.inside", 0, wide, 0, roof, holes, o=-thick, back=True)
     band = plan.get("band")
@@ -342,7 +417,20 @@ def build(mesh, plan, at=(0, 0, 0), along=(1, 0)):
         cornice(m, f, "band", 0, wide, y, band.get("high", 0.35), band.get("out", 0.3))
         if band.get("rail"): railing(m, f, 0.05, wide - 0.05, levels[1], band.get("out", 0.3) + 0.25, high=band["rail"], every=0.14, ends=True)
     top = plan.get("cornice")
-    if top: cornice(m, f, "trim", 0, wide, roof - top.get("high", 0.4), top.get("high", 0.4), top.get("out", 0.35))
+    if top:
+        high, out = top.get("high", 0.4), top.get("out", 0.35)
+        cornice(m, f, "trim", 0, wide, roof - high, high, out)
+        every = plan.get("brackets", 0.55)
+        if every and not f.far:
+            # Blocks that seem to carry it, between the bays.
+            taken = [(b["at"] - b.get("wide", 2.6) / 2 - 0.1, b["at"] + b.get("wide", 2.6) / 2 + 0.1) for b in plan.get("bays", []) if b.get("to", len(levels) - 2) >= len(levels) - 2]
+            n = max(2, round(wide / every))
+            for i in range(n + 1):
+                u = 0.1 + (wide - 0.2) * i / n
+                if any(a < u < b for a, b in taken): continue
+                f.box(m, "trim", u - 0.05, u + 0.05, roof - high - 0.22, roof - high, 0.0, out * 0.55, sides="xXyZ")
+                f.box(m, "trim", u - 0.05, u + 0.05, roof - high - 0.34, roof - high - 0.22, 0.0, out * 0.25, sides="xXyZ")
+    for one in plan.get("fittings", []): fitting(m, f, one, roof, f.foot)
     para = plan.get("parapet")
     if para:
         pts = [(s * wide, roof + r) for s, r in para]

@@ -5,6 +5,7 @@
  "points": "../../../build/sm/houses.npz",
  "photo": {"file": "../../../build/sm/aerial.png", "area": {"at": [-640.0, -1408.0]}, "step": 0.5, "lift": 0.02, "gain": 0.8},
  "style": "houses_styles.json",
+ "between": "edges.json",
  "wings": true,
  "roofs": {"steep": 0.7, "lean": 0.3, "eave": 2.3},
  "most": 24.0,

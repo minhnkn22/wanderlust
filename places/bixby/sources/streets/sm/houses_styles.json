@@ -4291,5 +4291,22 @@
     }
    ]
   }
+ },
+ "edges": {
+  "wall": {
+   "kinds": [
+    "wall",
+    "wall",
+    "boarded"
+   ],
+   "palettes": [
+    "white",
+    "cream",
+    "sand",
+    "grey",
+    "boards tan"
+   ],
+   "thick": 0.18
+  }
  }
 }

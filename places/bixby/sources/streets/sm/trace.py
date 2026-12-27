@@ -15,6 +15,10 @@ W, Y, G, Z, ZY, STOP = "line_white", "line_yellow", "bike_green", "zebra", "zebr
 
 def line(points, finish=W, **more): return dict(finish=finish, line=points, **{"width": 0.1, **more})
 def double(points): return line(points, Y, apart=0.1)
+def round_it(ring, off=0.3):
+    """The yellow line on either side of a median, so far from its kerb: `ring` as islands have it, up one side and down the other."""
+    half = len(ring["ring"]) // 2
+    return [line([[s, o + k * off] for s, o in side], Y) for side, k in ((ring["ring"][:half], 1), (ring["ring"][half:], -1))]
 def dashed(points, dash=2.4, gap=4.9, **more): return line(points, dash=dash, gap=gap, **more)
 def bar(s, a, b, t=None): return line([[s, a], [s if t is None else t, b]], STOP, width=0.35)
 def band(finish, middle, wide): return dict(finish=finish, ring=[[s, o + wide / 2] for s, o in middle] + [[s, o - wide / 2] for s, o in reversed(middle)])
@@ -102,6 +106,7 @@ def street_23():
              line([[700, -2.7], [730, -2.7]]), line([[700, -4.3], [730, -4.3]]), double([[496, 1.3], [505, 0.6], [517, 0.05], [563, 0.1]]), double([[496, -0.4], [505, -0.3], [517, -0.22]]), double([[583, 0.0], [640, -0.05], [671, -0.15]]),
              double([[694, 0.45], [722, 0.6], [731, 0.35]]), double([[744, 0.35], [752, 1.1], [765, 1.4], [779, 2.0]]), line([[731, 4.8], [731, 0.3], [743.5, 0.3], [743.5, 4.8]], width=0.2), words("KEEP", 735, 2.6, -1), words("CLEAR", 739.5, 2.6, -1),
              line([[737, -0.2], [748, -0.2]], width=0.2), line([[737, -2.7], [745, -2.7]]), line([[757, -1.0], [780, -0.9]]), bar(781, -0.0, -4.4), bar(471.8 - 1.0 + 4.9, 2.2, 5.6), bar(454.8, -0.3, -3.2), zebra(471.6, 5.9, -4.1, 4.4), zebra(786, 7.0, -4.4, 4.4)]
+    for one_ in islands: paint += round_it(one_)
     ways = {"way/508830992": [[17, 1.3], [24, 6.3], [30, 6.6], [40, 6.5], [50, 5.5], [60, 4.4], [75, 3.7], [100, 3.4], [465, 3.4]], "way/1121513876": [[17, 1.3], [24, -1.6], [40, -1.0], [50, -1.2], [60, -1.6], [75, -1.8], [465, -1.9]],
             "way/1121513877": [[465, -1.8], [490, -1.6], [511, 0.0]], "way/1121513875": [[465, 3.5], [490, 3.3], [511, 0.0]], "way/331162136": [[511, 0.0], [640, 0.0], [690, 0.4], [739, 0.4]], "way/508830741": [[739, 0.4], [755, 1.2], [780, 1.6], [798, 2.2]]}
     islands += strips(left, "left", [[88, 111], [195, 213], [320, 338], [372, 398], [585, 618], [698, 722], [750, 775]], 1.1, "ground") + strips(right, "right", [[255, 292], [368, 398], [476, 497], [600, 618]], 1.1, "ground")

@@ -7,7 +7,8 @@ A photograph has cars, crowns, shadows and paint on the ground, and all of these
 lighter nor greener than that kind is there. The rest is filled in from what is left around it. What comes out is how worn, patched or dry the ground is, half a metre at a time. Everything finer comes from a shader, streets/sheet.gdshader.
 
 `--known` says how much light some kinds of ground throw back, over the whole town. A photograph was stretched for the eye, through haze, and its asphalt can be nearly as bright as its concrete, which then glares in the
-sun of a renderer. The pictures stay as they are, and `light` says by how much each kind is to be multiplied: that way the edge between two kinds is as sharp as their triangles.
+sun of a renderer. Three numbers, road=0.113,0.122,0.125, say its colour as well: then the light of the photograph's hour goes out of all pictures, by what it did to that kind. White paint beside it, in a photograph fine enough
+to show it, tells the colour. Else the pictures stay as they are, and `light` says by how much each kind is to be multiplied: that way the edge between two kinds is as sharp as their triangles.
 
 Writes TOWN/colours.bin, one WebP after another, and TOWN/colours.json: { pixels, section, light: { kind: factor }, sections: { id: [from, bytes, turn] } }. `turn` is how the streets run there, in degrees from east to north and less than 90, for the joints of pavements.
 """
@@ -138,6 +139,16 @@ def exposure(middles, known):
     return {k: round(need.get(k, rest), 3) for k in middles}
 
 
+def balance(middles, known):
+    """What brings the colours of a photograph to those that a kind is known to have, for red, green and blue: 1 on the whole."""
+    out = np.ones(3)
+    for kind, own_ in (known or {}).items():
+        if np.size(own_) == 3 and kind in middles:
+            out = np.asarray(own_, float) / np.maximum(middles[kind], 1e-3)
+            break
+    return out / out.mean()
+
+
 def coloured(town, photos, above=None, pixels=256, known=None):
     town, photos = Path(town), Path(photos)
     plan, net = (json.loads((town / n).read_text()) for n in ("town.json", "network.json"))
@@ -201,7 +212,7 @@ def coloured(town, photos, above=None, pixels=256, known=None):
         inner = kind[ROUND:-ROUND, ROUND:-ROUND]
         inner = inner[inner.shape[0] // pixels // 2::inner.shape[0] // pixels, inner.shape[1] // pixels // 2::inner.shape[1] // pixels] if inner.shape[0] >= pixels else cv2.resize(inner, (pixels, pixels), interpolation=cv2.INTER_NEAREST)
         # A sixteenth of it tells how bright each kind is.
-        return row["id"], (made.astype("f2"), inner[::4, ::4], made[::4, ::4].mean(-1))
+        return row["id"], (made.astype("f2"), inner[::4, ::4], made[::4, ::4])
     def written(made):
         out = io.BytesIO()
         Image.fromarray((np.clip(made.astype("f4"), 0, 1) ** (1 / 2.2) * 255 + 0.5).astype("u1")).save(out, "WEBP", quality=72, method=6)
@@ -215,10 +226,12 @@ def coloured(town, photos, above=None, pixels=256, known=None):
         whole = np.concatenate([(every[..., :3] * every[..., 3:]).sum(0) / np.maximum(every[..., 3:].sum(0), 1), every[..., 3].sum(0)[:, None]], -1)
         whole[whole[:, 3] < 1, :3] = 0.2
         got = [(row, name, data) for row, (name, data) in zip(rows, pool.map(one, rows, where)) if data]
-        kind, light = (np.concatenate([data[k].ravel() for _, _, data in got]) for k in (1, 2))
+        kind, light = np.concatenate([data[1].ravel() for _, _, data in got]), np.concatenate([data[2].reshape(-1, 3) for _, _, data in got])
+        white = balance({name: np.median(light[kind == k], 0) for k, name in enumerate(names) if (kind == k).sum() > 20}, known).astype("f4")
+        light = (light * white).mean(-1)
         middles = {name: float(np.median(light[kind == k])) for k, name in enumerate(names) if (kind == k).sum() > 20}
-        light = exposure(middles, known)
-        for row, name, data in zip(*zip(*[(r, n) for r, n, _ in got]), pool.map(written, [d[0] for _, _, d in got])):
+        light = exposure(middles, {k: float(np.mean(v)) for k, v in (known or {}).items()})
+        for row, name, data in zip(*zip(*[(r, n) for r, n, _ in got]), pool.map(written, [d[0] * white for _, _, d in got])):
             index[name] = [len(blob), len(data), turns(town, lines, *(round(v / size) for v in row["at"]), size)]
             blob += data
     (town / "colours.bin").write_bytes(blob)
@@ -231,4 +244,4 @@ if __name__ == "__main__":
     parser.add_argument("town"); parser.add_argument("photos"); parser.add_argument("above", nargs="?"); parser.add_argument("--pixels", type=int, default=256)
     parser.add_argument("--known", nargs="*", default=[], metavar="KIND=LIGHT")
     args = parser.parse_args()
-    print(json.dumps(coloured(args.town, args.photos, args.above, args.pixels, {k: float(v) for k, v in (one.split("=") for one in args.known)})))
+    print(json.dumps(coloured(args.town, args.photos, args.above, args.pixels, {k: [float(n) for n in v.split(",")] for k, v in (one.split("=") for one in args.known)})))
