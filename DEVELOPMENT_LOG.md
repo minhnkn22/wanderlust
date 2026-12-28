@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## Highway 1 south · 29 December 2026 · paused at the owner's request
+
+The [coast checkpoint](docs/coast-south.md) adds two survey plans without moving the original fifteen. Atum World candidate `6c306c58` adds a length per stretch. Its bend checks and both invented road plan checks passed, as did the game pin and three local pack checks. Willow Creek ran through Fable's verge tool. Gorda stopped during aerial acquisition. The draft road has no Gorda runtime pack yet. No full regression, production build, visual or streaming result. No change to the mirrored store or published game.
+
 ## Houses from 2,140 to 2,560 m · 29 December 2026
 
 `feat/the-town-6`: Opus's sixth stretch (`e3c4dce6`, Atum World `0f46f286`, unchanged). 63 houses, shops and flats, 433 altogether; 2.4 MB to fetch, at most 31 draws more. A strip of pavement in our lane at 2,250 m, a finger of it in the turn at 848 m, six crossings painted twice and 33 boards standing alone are gone.

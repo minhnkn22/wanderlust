@@ -1,5 +1,7 @@
 # Where the work stands
 
+- **South of Plaskett, 29 December 2026, unfinished.** [Local packs and resume steps](../../docs/coast-south.md). The list names Willow Creek and Gorda. Only Willow Creek has compiled and the whole coast still needs swell, road and browser checks. Story entry remains at Plaskett.
+
 - **Trip review, 28 December 2026.** The headless story passed 131 checks including a night at the hotel and reload. Keep the engine and story fixes together. After pinning Atum World `65780b4c`, try returning to Bubuey's from the highway in the exported page.
 
 - **Hotel review, 28 December 2026.** The headless story passed 126 checks including an offline reload followed by two presses of N. The browser keeps the save until restore succeeds. Recheck the exported page after pinning the engine's remote stretch retry fix.

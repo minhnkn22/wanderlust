@@ -204,6 +204,8 @@ place beside photographs after every step, and drive through it as soon as there
 
 ### From one place to the next
 
+Before extending a road, measure the existing packs. If a dense bend or village fills a pack or lands on a join, use `lengths` in the plan of `tools/landscape/onward.py` to set the span for that stretch alone. Check the old boundaries and both directions of travel. Recheck the time between arrivals at the fastest speed.
+
 A second place on the same road is not a second game. Make the first with care, write its line and style into `onward.json`, and let [onward.py](tools/landscape/README.md) write the plans of the next ones.
 The step south from Bixby Creek, 4 km with a bridge of 1953 out of the national inventory, needed no measuring by hand. Then drive over the line both ways, by hand and by itself, on foot, and out of a saved game, and lay the two sides
 beside each other in numbers: `tests/anka_onward.gd` shows how.

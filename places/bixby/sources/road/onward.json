@@ -30,7 +30,9 @@
   "lucia",
   "kirk_creek",
   "pacific_valley",
-  "plaskett"
+  "plaskett",
+  "willow_creek",
+  "gorda"
  ],
  "water": 0.9,
  "hills": {
@@ -1425,5 +1427,9 @@
     }
    }
   }
+ },
+ "lengths": {
+  "willow_creek": 2176,
+  "gorda": 2176
  }
 }

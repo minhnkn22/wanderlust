@@ -61,7 +61,10 @@ func run() -> void:
 	var part := PackedStringArray(["0", "1"])
 	for word in OS.get_cmdline_user_args(): if "/" in word: part = word.split("/")
 	for k in range(2 if far else 1, there.size() - 1 if far else mini(there.size() - 1, 2)):
-		if k % int(part[1]) == int(part[0]): ways.append([k, 1])
+		if k % int(part[1]) == int(part[0]):
+			ways.append([k, 1])
+			# A new join needs the return trip too, with the same car and traffic.
+			if far and OS.get_cmdline_user_args().has("both"): ways.append([k + 1, -1])
 	if far: check(not ways.is_empty(), "This part has no line")
 	if far: print("lines from ", ways.map(func(w): return there[w[0]]))
 	for way in ways:

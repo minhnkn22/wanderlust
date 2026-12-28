@@ -48,6 +48,8 @@ python3 -m tools.landscape.onward onward.json stretches 3       # the next three
 ```
 
 `onward.py` finds the newest photographs and laser surveys itself, in the USA. `"more": {"ID": {"west": 960}}` gives a stretch the ground of a landmark that stands off the road. Look at each from above once: that is how one finds it. Each stretch then takes about five minutes and some 32 MB in the game. `addons/anka_world/onward/` plays them without a stop between.
+On dense stretches put `"lengths": {"headland": 2176}` beside `long`. Each named span is a positive multiple of 64 m along the exit axis, before allowing for bends. Other stretches use `long` as before. Rebuild from the first changed cut onward and check both neighbours. Keep enough road for the 500 m aims and enough time to load the next stretch at speed. Smaller packs mean more frequent joins.
+
 The first stretch of a road deserves your time and eyes: its rules, colours and plants (`style`) go for all that follow. After that look at each stretch from the car and at its tallest things from the side.
 
 ## What to look at
