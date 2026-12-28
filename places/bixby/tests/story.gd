@@ -44,6 +44,24 @@ func _walk(scene, to: Vector3) -> float:
 	return left
 
 
+# F, the few steps to the door, and through it. How long it took, in seconds.
+func _board(scene) -> float:
+	_press(scene, "enter")
+	var spent := 0.0
+	while scene.state() != "car" and spent < 6.0:
+		scene._walk_to_door(DT, Vector2.ZERO)
+		scene._show_you(DT)
+		spent += DT
+	var opened := 0.0
+	while scene._crossing != "" and spent < 9.0:
+		scene.ride.step(DT)
+		scene._show_you(DT)
+		opened = maxf(opened, scene.ride.car.doors["door-fl"])
+		spent += DT
+	check(opened > 0.9 and scene.ride.car.doors["door-fl"] == 0.0, "The door opens for them and shuts (%.2f)" % opened)
+	return spent
+
+
 # Until the light is back after another scene has come.
 func _curtain(scene) -> void:
 	await process_frame
@@ -205,8 +223,30 @@ func run() -> void:
 	var bay: Vector3 = scene.venue_anchor("sm/dewey", "bay")
 	check(scene.ride.car.position.distance_to(bay) < 0.6, "It stands in its bay (%s, %s)" % [scene.ride.car.position, bay])
 	check(scene.ride.near(scene.walker.body) or _walk(scene, scene.ride.car.global_transform * Vector3(1.7, 0, 0)) < 0.5, "One gets to it on foot")
-	_press(scene, "enter")
+	# Somebody is there to be seen, from over their shoulder first.
+	check(scene.you != null, "The player has a body")
+	scene._sync_camera(DT)
+	scene._show_you(DT)
+	var before_eye: Vector3 = scene.camera.global_transform.affine_inverse() * (scene.walker.body + Vector3.UP * 1.2)
+	check(scene.you.visible and before_eye.z < -0.4 and scene.camera.position.distance_to(scene.walker.eye(scene.yaw)) > 0.4, "One sees them from behind (%s)" % before_eye)
+	scene.act("view")
+	scene._sync_camera(DT)
+	check(scene.hud._notice == "Through your eyes" and scene.camera.position.distance_to(scene.walker.eye(scene.yaw)) < 0.01, "and C looks out of their eyes")
+	scene.act("view")
+	var took := _board(scene)
+	check(took < 6.0, "In the seat after %.1f s" % took)
 	check(scene.state() == "car", "Entered car on F")
+	check(scene.ride.view == "chase" and scene.hud.keys.hint("car").any(func(row): return "View" in str(row)) and scene.hud.keys.hint("foot").any(func(row): return "View" in str(row)), "One sees the car from behind, and the screen says how to change that")
+	var views := []
+	for i in 4:
+		scene.act("view")
+		views.append(scene.hud._notice)
+	check(views == ["Wide view", "Hood view", "Driver's seat", "Chase view"], "C goes through four views and names them: %s" % [views])
+	for i in 60: scene._sync_camera(DT)
+	var from_middle: Vector3 = scene.camera.position - scene.ride.car.position
+	check(from_middle.length() > 3.0 and from_middle.y > 1.0 and scene.ride.car.basis.z.dot(from_middle) > 2.0, "The eye stands off the car (%s)" % from_middle)
+	var sees: Dictionary = scene.snapshot().ride
+	check(sees.view == "chase", "and the saved game keeps the view")
 	for i in 260:
 		var before: Vector3 = scene.ride.car.position
 		scene.ride.step(DT, Vector2(0.0, 0.5), false, 0.0, before)
@@ -230,6 +270,8 @@ func run() -> void:
 	check(scene.shells["sm/bubueys"].drawn() and not home.drawn() and home.outside == null and scene.town.footing.places.is_empty(), "Near the café it is there, and the room has gone")
 	check(scene.journey.active_pin().at.is_equal_approx(scene.venue_anchor("sm/bubueys", "door")), "The pin is on the door of the place itself")
 	# Get out, walk in from the street on one's own feet, pay breakfast once, and never twice.
+	scene.act("who")
+	check(scene.who == "pm" and scene.snapshot().who == "pm", "8 lets somebody else take the trip, and the saved game knows")
 	_press(scene, "leave")
 	check(scene.state() == "foot", "Exited car at Bubuey's")
 	# Round the tail of the car and through the gap in the fence.
@@ -249,7 +291,8 @@ func run() -> void:
 	var dup: Dictionary = scene.journey.pay_order("sm/bubueys")
 	check(not dup.ok and dup.get("already_paid", false) and scene.journey.cash_cents == cash_before - 2013, "No duplicate charge via pay_order")
 
-	# 5. Labelled advances through the 13 unbuilt legs, one named stop per action.
+	# 5. Labelled advances through 13 legs, one named stop per action. In Santa Monica two of them can be driven from the café, and N may still skip them.
+	var driven_stops := ["incline", "pch"]
 	var expected_cuts := [
 		"incline", "pch", "cross-creek", "santa-barbara", "pismo", "piedras-blancas",
 		"ragged-point", "gorda", "julia-pfeiffer", "bixby", "point-lobos", "santa-cruz", "san-francisco",
@@ -259,7 +302,7 @@ func run() -> void:
 	var hour_before_cuts: float = scene.journey.hour
 	for cp_id in expected_cuts:
 		var next_pin: Dictionary = scene.journey.active_pin()
-		check(next_pin.id == cp_id and next_pin.allow_cut, "Next cut is %s, got %s" % [cp_id, next_pin.get("id", "")])
+		check(next_pin.id == cp_id and next_pin.allow_cut and not (cp_id in driven_stops and next_pin.cut), "Next is %s, got %s" % [cp_id, next_pin])
 		if cp_id == "gorda":
 			var cp_row: Dictionary = scene.journey.next_unearned()
 			var saved_stretch_id: String = str(cp_row.get("stretch", ""))
@@ -296,6 +339,18 @@ func run() -> void:
 			check(road_saved.get("stretch", "") == expected_start and road_saved.get("journey", {}).get("active_scene", "") == "big_sur", "Streamed road saves active_scene and stretch for async reload restore")
 			scene.road.later = null
 			scene.keep.every = 12.0
+		if cp_id in driven_stops:
+			var on: float = scene.town.footing.floor_height_at(scene.walker.body)
+			check(next_pin.at.is_finite() and Vector2(scene.walker.body.x - next_pin.at.x, scene.walker.body.z - next_pin.at.z).length() < next_pin.radius, "N reaches %s (%s)" % [cp_id, scene.walker.body])
+			check(absf(scene.walker.body.y - on) < 0.3 and scene.ride.near(scene.walker.body), "and one stands there on the ground beside the car")
+			check(scene.road == null and scene.journey.active_scene == "sm", "still in the same town")
+			var pose: Transform3D = scene.ride.car.global_transform
+			var lane: Dictionary = scene.ride.traffic.net.nearest(pose.origin)
+			var way: Vector3 = scene.ride.traffic.net.way(lane.lane, lane.s)
+			check(absf(lane.off) < 0.5 and way.dot(-pose.basis.z) > 0.98, "The car stands in its lane and along it (%.2f m off, %.2f)" % [lane.off, way.dot(-pose.basis.z)])
+			var onward: Vector3 = scene._way_on(next_pin.at)
+			check(onward.normalized().dot(-pose.basis.z) > 0.3, "and faces the way the trip goes on")
+			check(scene._places_whole(), "All that one sees there stands before the curtain lifts")
 		if cp_id == "bixby":
 			check(scene.road.here.id == next_pin.stretch and scene.walker.body.distance_to(next_pin.at) < next_pin.radius and scene.ride.near(scene.walker.body), "N reaches Bixby in its own frame, beside the car")
 		if cp_id in ["point-lobos", "santa-cruz"]:

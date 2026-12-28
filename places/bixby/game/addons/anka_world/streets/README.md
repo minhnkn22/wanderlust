@@ -78,7 +78,7 @@ if ride.near(walker.body): ride.enter(camera)
 
 func _process(dt):
 	ride.step(dt, wish, handbrake, rain, walker.body)                   # traffic as well
-	if ride.seated: camera.global_transform = ride.eye(dt, yaw, pitch)  # `outside` for the view from behind
+	if ride.seated: camera.global_transform = ride.eye(dt, yaw, pitch)  # ride.next_view(): behind it, farther behind, over the bonnet, in the seat
 	ride.show_at(dt, camera, {"daylight": rig.day, "rain": rain})
 ```
 

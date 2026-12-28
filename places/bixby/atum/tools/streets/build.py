@@ -153,7 +153,13 @@ def build(folder, out, more=None, changes=None):
         ring = np.array([p for g in polygons(house["shape"]) for p in g.exterior.coords])
         house["foot"], house["top"] = float(slope(*ring.T).min()) - 0.3, float(slope(c.x, c.y)) + rules["kerb"] + house["height"]
     cells = {h["section"] for h in houses} | {(i, j) for i in range(math.floor(x0 / size), math.ceil(x1 / size)) for j in range(math.floor(z0 / size), math.ceil(z1 / size))}
-    for i, j in sorted(cells):
+    # A long strip of town has outlines of a hundred thousand points. Eight by eight sections of it first, or each section would be cut out of all of them.
+    whole, block, ground = ground, None, None
+    for i, j in sorted(cells, key=lambda c: (c[0] // 8, c[1] // 8, c)):
+        if block != (i // 8, j // 8):
+            block = i // 8, j // 8
+            here = box(block[0] * 8 * size - 8, block[1] * 8 * size - 8, (block[0] + 1) * 8 * size + 8, (block[1] + 1) * 8 * size + 8)
+            ground = {k: {f: cut(v, here) for f, v in shape.items()} if k == "layers" else cut(shape, here) for k, shape in whole.items()}
         tile, meshes, top = box(i * size, j * size, (i + 1) * size, (j + 1) * size), {}, 0.0
         for finish, shape in sorted(ground["layers"].items()):
             part = cut(shape, tile)

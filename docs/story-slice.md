@@ -400,3 +400,5 @@ Every stretch has a `roadside.json` in Git (`.gitignore` lets it through, `store
 Two faults found in the page and mended: tree squares of 384 m against stretches 192 m apart (now 192, checked in `tests/roadside.gd`), and streamed stretches that came without plants and roadside (Atum World `aabb2c1d`). The 110 mph drive runs without an error and holds two stretches, but **does not meet the budget**: numbers, the sheet and what two more photographs say are in [sources/road/views/README.md](../places/bixby/sources/road/views/README.md), third step. Next: spread the arrival of plants and roadside over frames, fewer draws for far trees, a tone for Point Sur's plain, more blue in the leaves.
 
 Checks: `tests/roadside.gd` 30, `tests/story.gd` 132, engine `tests/anka_browser.gd`, `tests/roadside.py`.
+
+- **Page of 28 December, 11:26 (`9cbeb298`)**: the review's faults mended. 29 story and 31 Highway 1 checks in Chrome without an error, the jump to `mcway` arrives, no shader missed. Numbers in PROJECT_STATE.md.

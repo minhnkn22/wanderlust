@@ -58,7 +58,7 @@ name="Web"
 platform="Web"
 runnable=true
 export_filter="all_resources"
-include_filter="data/story/*,data/story/town/*,data/journey.json,data/services.json,data/road.json,data/place.json,data/road_scans.json,data/stretches/manifest.json,data/venues/*.json,assets/story/*,assets/sounds/everyday/*,assets/scans/polyhaven.json,assets/cars/model_y/*,assets/cars/model_y/scans/*,assets/cars/*/far.glb.bin,assets/cars/*/plain.glb.bin,assets/cars/*/sheet.json"
+include_filter="data/story/*,data/story/town/*,data/journey.json,data/services.json,data/road.json,data/place.json,data/road_scans.json,data/stretches/manifest.json,data/venues/*.json,assets/story/*,assets/sounds/everyday/*,assets/people/players/*,assets/scans/polyhaven.json,assets/cars/model_y/*,assets/cars/model_y/scans/*,assets/cars/*/far.glb.bin,assets/cars/*/plain.glb.bin,assets/cars/*/sheet.json"
 exclude_filter=""
 export_path=""
 [preset.0.options]
@@ -483,6 +483,9 @@ def stage_game(
     # What one hears belongs to the first minute.
     shutil.copytree(src / "assets/sounds/everyday", dst / "assets/sounds/everyday")
 
+    # The player's own figure is there from the first step.
+    shutil.copytree(src / "assets/people/players", dst / "assets/people/players")
+
     # Parcel Bubuey's scans, plants, guests, and the café crowd into parts/ (3.7 km from start).
 
     # Stage all resolved Highway 1 stretches into parts/data/stretches/ via content-hashed cache (hard-linked, zero re-pack on cache hit).
@@ -546,7 +549,8 @@ def stage_game(
     parcel_script = ENGINE / "tools/play/parcel.gd"
     parcelled = set()
     for scene in json.loads((src / "data/journey.json").read_text())["scenes"].values():
-        for at in scene.get("parcels", []):
+        # `on_the_way` is packed the same, but nobody waits for it: the place itself asks for it when one comes near.
+        for at in [*scene.get("parcels", []), *scene.get("on_the_way", [])]:
             # Two scenes may share one, as Highway 1 and Fort Point share their plants.
             if at in parcelled:
                 continue

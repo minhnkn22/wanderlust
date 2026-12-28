@@ -12,6 +12,7 @@ plan.json, its files named from where the plan lies:
   points    where to keep what was fetched, a .npz. It is asked for once
   style     the styles, as for dress.py. `named` goes by the ids of the map
   photo     {"file", "area": {"at": [x, z]}, "step", "lift", "gain"}: an aerial photograph as tools/measuring/aerial.py makes it, for the colours of the roofs. May be left out
+  only      a list of ids of the map, or a file with one: of a long town the houses of one part alone, so that a game can fetch and leave them part by part. Without it all of them
   most      how high a house may stand over its lowest ground, 11 metres: what is higher is a tree beside it
   known     1.6 for a town whose map has measured heights: a house is no higher than so many times the map's height and 2 m, or a tree stands over it. In a city `most` is the tallest tower, which a tree over a shed is not
   given     {ID: {"at": [x, z], "yaw", "parts": [...]}}: what somebody measured by hand, as massing.py would write it, with heights over the floor. It goes before everything, and stands just there, also where the outline went out of a road.
@@ -402,8 +403,11 @@ def opened(plan, here):
     town = here / plan["town"]
     ground = Ground(town)
     lanes = [LineString(np.reshape(row["points"], (-1, 3))[:, ::2]) for row in json.loads((town / "network.json").read_text())["lanes"]]
+    only = plan.get("only")
+    if isinstance(only, str): only = json.loads((here / only).read_text())
     rows = []
     for row in json.loads((town / "buildings.json").read_text()):
+        if only is not None and row["id"] not in only: continue
         for k, (shape, was) in enumerate(zip(polygons(now.area(row["id"])), polygons(then.area(row["id"])))):
             by = np.array(shape.centroid.coords[0]) - was.centroid.coords[0]
             rows.append((row, row["id"] if k == 0 else f"{row['id']}-{k}", np.array(was.exterior.coords[:-1]), by))

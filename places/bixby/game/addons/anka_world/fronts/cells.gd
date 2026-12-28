@@ -76,6 +76,14 @@ const OPTIONS := ["ac", "washing", "plants", "shut", "screen"]
 
 ## For each kind which mesh it wears, and those meshes: [PackedInt32Array, Array[ArrayMesh]].
 static func shared(kinds: Array) -> Array:
+	var out := alike(kinds)
+	var meshes: Array[ArrayMesh] = []
+	for whole in out[1]: meshes.append(mesh(whole))
+	return [out[0], meshes]
+
+
+## [which of them each kind wears, what each of those is made from with mesh()].
+static func alike(kinds: Array) -> Array:
 	var which := PackedInt32Array()
 	var by := {}
 	var wholes: Array[Dictionary] = []
@@ -93,9 +101,7 @@ static func shared(kinds: Array) -> Array:
 		var whole: Dictionary = wholes[by[key]]
 		for option in OPTIONS: whole[option] = maxf(said(whole, option), said(kind, option))
 		which.append(by[key])
-	var meshes: Array[ArrayMesh] = []
-	for whole in wholes: meshes.append(mesh(whole))
-	return [which, meshes]
+	return [which, wholes]
 
 
 var _at := PackedVector3Array()
