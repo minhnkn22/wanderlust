@@ -268,7 +268,7 @@ class Part extends RefCounted:
 		homes.reach = 380.0
 		homes.stucco(load("res://story/places/sm_dewey/stucco.jpg"), load("res://story/places/sm_dewey/stucco_n.png"), 1.7, Color(.934, .934, .934))
 		of.add_child(homes)
-		homes.begin(folder("sm_homes"), bits)
+		homes.begin(folder("sm_homes"), bits, null if _walled else of._footing)
 
 	func _put_houses() -> void:
 		if not FileAccess.file_exists(folder("sm_houses") + "/index.json"): return

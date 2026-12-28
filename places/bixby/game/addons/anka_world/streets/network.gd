@@ -15,7 +15,7 @@ var forks: Array[Dictionary] = []
 const CELL := 32.0
 var _near := {}
 var _boxes: Array[Rect2] = []
-# Cached endpoint per lane and inverse max speed for an admissible A* heuristic in route().
+# The end of every lane, and the fewest seconds for a metre between the ends of any two lanes one after the other, for quickest(): so its estimate never promises too much, gaps and all.
 var _end_at := PackedVector3Array()
 var _inv_max_speed := 0.0
 
@@ -108,28 +108,18 @@ class Loader:
 				_idx += 1
 				if budget_usec > 0 and Time.get_ticks_usec() - began >= budget_usec: return false
 			for row in lanes_: row.alone = _beside.get(row.get("road", -1), 1) == 1
-			var max_spd := 0.0
 			var end_at := PackedVector3Array()
 			end_at.resize(lanes_.size())
-			var chord_ok := true
+			var least := INF
 			for i in lanes_.size():
-				var spd: float = lanes_[i].speed
-				if spd > max_spd: max_spd = spd
-				var line: PackedVector3Array = net.at[i]
-				if line.size() > 0:
-					end_at[i] = line[line.size() - 1]
-					if line[0].distance_to(end_at[i]) > net.along[i][line.size() - 1] + 0.01:
-						chord_ok = false
-			if chord_ok and max_spd > 0.0:
-				for i in lanes_.size():
-					var ep := end_at[i]
-					for n in lanes_[i].next:
-						if ep.distance_to(net.at[n][0]) > 0.05:
-							chord_ok = false
-							break
-					if not chord_ok: break
+				if net.at[i].size() > 0: end_at[i] = net.at[i][-1]
+			for i in lanes_.size():
+				for n in lanes_[i].next:
+					var far := end_at[i].distance_to(end_at[n])
+					if far > 0.0: least = minf(least, net._seconds(n) / far)
 			net._end_at = end_at
-			net._inv_max_speed = (1.0 / max_spd) if (chord_ok and max_spd > 0.0) else 0.0
+			# A little less, for places are kept in 32 bits.
+			net._inv_max_speed = least * (1.0 - 1e-5) if is_finite(least) else 0.0
 			_beside.clear()
 			_idx = 0
 			_phase = 2
@@ -380,24 +370,44 @@ func about(p: Vector3, within: float) -> PackedInt32Array:
 	return out
 
 
+# What it costs to go along a lane, a turn a little more than its metres.
+func _seconds(id: int) -> float: return along[id][-1] / lanes[id].speed + (1.5 if lanes[id].has("junction") else 0.0)
+
+
 ## The quickest lanes and turns from one lane to another, both included. Empty if there is no way. `wide` leaves out
 ## what does not take a vehicle of that width, and `who` where its like may not drive.
 func route(from: int, to: int, wide := 0.0, who := "") -> PackedInt32Array:
+	if from == to and from >= 0 and from < lanes.size(): return PackedInt32Array([to])
+	return quickest(PackedInt32Array([from]), PackedFloat32Array([0.0]), to, wide, who)
+
+
+## As route(), but one may begin on any of several lanes, and `already` says how many seconds each of them costs before its end is reached. One search for all of them; the first of what it
+## returns is where to begin.
+func quickest(from: PackedInt32Array, already: PackedFloat32Array, to: int, wide := 0.0, who := "") -> PackedInt32Array:
 	var count := lanes.size()
-	if from < 0 or from >= count or to < 0 or to >= count: return PackedInt32Array()
-	if from == to: return PackedInt32Array([to])
-	var g_cost := PackedFloat32Array()
+	if to < 0 or to >= count: return PackedInt32Array()
+	var g_cost := PackedFloat64Array()
 	g_cost.resize(count)
 	g_cost.fill(INF)
 	var parent := PackedInt32Array()
 	parent.resize(count)
 	parent.fill(-1)
-	g_cost[from] = 0.0
 	var use_h := _inv_max_speed > 0.0 and _end_at.size() == count
 	var goal_p := _end_at[to] if use_h else Vector3.ZERO
 	var inv_spd := _inv_max_speed
-	var heap_id := PackedInt32Array([from])
-	var heap_f := PackedFloat32Array([_end_at[from].distance_to(goal_p) * inv_spd if use_h else 0.0])
+	var begin := []
+	for i in from.size():
+		if from[i] < 0 or from[i] >= count: continue
+		if already[i] >= g_cost[from[i]]: continue
+		g_cost[from[i]] = already[i]
+		begin.append([g_cost[from[i]] + (_end_at[from[i]].distance_to(goal_p) * inv_spd if use_h else 0.0), from[i]])
+	# In order of size they are a heap already.
+	begin.sort()
+	var heap_id := PackedInt32Array()
+	var heap_f := PackedFloat64Array()
+	for row in begin:
+		heap_f.append(row[0])
+		heap_id.append(row[1])
 	while not heap_id.is_empty():
 		var here := heap_id[0]
 		var hf := heap_f[0]
@@ -425,7 +435,7 @@ func route(from: int, to: int, wide := 0.0, who := "") -> PackedInt32Array:
 			heap_f.clear()
 		var g_here := g_cost[here]
 		var h_here := _end_at[here].distance_to(goal_p) * inv_spd if use_h else 0.0
-		if hf > g_here + h_here + 1e-4: continue
+		if hf > g_here + h_here + 1e-9: continue
 		if here == to:
 			var found := PackedInt32Array([to])
 			var cur := to
@@ -437,8 +447,7 @@ func route(from: int, to: int, wide := 0.0, who := "") -> PackedInt32Array:
 		var nexts: PackedInt32Array = lanes[here].next
 		for n in nexts:
 			if not takes(n, wide, who): continue
-			var lane_n: Dictionary = lanes[n]
-			var c: float = g_here + along[n][-1] / lane_n.speed + (1.5 if lane_n.has("junction") else 0.0)
+			var c := g_here + _seconds(n)
 			if c < g_cost[n]:
 				g_cost[n] = c
 				parent[n] = here
