@@ -1755,8 +1755,14 @@ func _ahead_step() -> void:
 		soon.append("evening")
 	elif sun_deg > 15.0:
 		over.append("evening")
-	if journey.active_scene in ["sf", "sf_bush"]:
-		tag = journey.active_scene
+	if journey.active_scene == "sf_bush":
+		tag = "sf_bush"
+		over.append("town")
+		over.append("bubueys")
+		over.append("big_sur")
+		over.append("sf")
+	elif journey.active_scene == "sf":
+		tag = "sf"
 		over.append("town")
 		over.append("bubueys")
 		over.append("big_sur")
@@ -1764,6 +1770,7 @@ func _ahead_step() -> void:
 		tag = "big_sur"
 		over.append("town")
 		over.append("bubueys")
+		over.append("sf_bush")
 	elif shells.has("sm/bubueys") and shells["sm/bubueys"].drawn():
 		tag = "bubueys"
 	elif from_home > 350.0:
@@ -1771,6 +1778,8 @@ func _ahead_step() -> void:
 	if sun_deg < 10.0:
 		tag = "evening"
 	if journey.active_scene == "sm":
+		over.append("sf")
+		over.append("sf_bush")
 		if state() == "car" or from_home > 80.0:
 			soon.append("town")
 		if shells.has("sm/bubueys"):
@@ -1780,7 +1789,7 @@ func _ahead_step() -> void:
 				soon.append("bubueys")
 	if journey.active_scene == "sm" and journey.earned_preview_count() >= 5:
 		soon.append("big_sur")
-	if journey.active_scene == "big_sur" or journey.earned_preview_count() >= 10:
+	if journey.active_scene == "big_sur":
 		soon.append("sf")
 	if journey.active_scene == "sf":
 		soon.append("sf_bush")
