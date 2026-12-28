@@ -177,7 +177,9 @@ func _stretch_dir(id: String) -> String:
 
 ## True when stretch `id` is already local or staged and ready for start().
 func ready_stretch(id: String) -> bool:
-	return stretches.has(id) or _is_local(id) or _staged.has(id)
+	if stretches.has(id): return true
+	if _stage_failed.has(id): return false
+	return _is_local(id) or _staged.has(id)
 
 
 ## True when staging remote stretch `id` failed permanently.
@@ -397,16 +399,6 @@ func start(id: String, at: Vector3, within := INF) -> bool:
 		if dir.is_empty():
 			push_error("The stretch called %s is not staged yet" % id)
 			return false
-		# On web/capped roads, free obsolete distant stretches BEFORE decoding the incoming stretch's land.bin
-		# so WASM linear memory does not peak with both stretches and Heights.Decoder alive together.
-		if max_stretches > 0 and not _is_local(id):
-			var target_map := Vector2(int(one.at[0]) + at.x, int(one.at[1]) + at.z)
-			for sid in stretches.keys():
-				var s: Stretch = stretches[sid]
-				var b := Rect2(Vector2(s.at.x, s.at.y) + s.own.position, s.own.size)
-				if target_map.distance_to(target_map.clamp(b.position, b.end)) > drop:
-					if s != here: _leave(sid)
-					else: s.trim_heavy()
 		var pre_tex: Dictionary = _staged_textures.get(id, {})
 		_staged_textures.erase(id)
 		var got := {}
@@ -418,6 +410,7 @@ func start(id: String, at: Vector3, within := INF) -> bool:
 			got = Stretch.read(dir, one, _stretch_look(), pre_tex)
 		if not _join(got):
 			if _reject_staged(id): return false
+			_stage_failed[id] = true
 			push_error("The stretch called %s cannot be read" % id)
 			return false
 	here = stretches[id]

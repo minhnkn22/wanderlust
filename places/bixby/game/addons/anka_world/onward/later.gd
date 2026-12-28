@@ -24,8 +24,11 @@ var failed := 0
 var _courier: JavaScriptObject = JavaScriptBridge.get_interface("atumCourier") if OS.has_feature("web") else null
 static var _count := 0
 # Godot keeps the directory entries even when the backing file has gone.
-# Each overlay needs its own file. An empty path means it must be fetched again.
+# Track active temp pack files, dropped folders, and the exact files mounted from active packs.
 static var _packs := {}
+static var _dropped := {}
+static var _mounted_files := {}
+static var _pack_seq := 0
 var _wait := {}
 var _busy := {}
 # When anything last came, and whether something has failed since.
@@ -76,12 +79,143 @@ func ask_inflated(path: String, then: Callable, away := 0.0) -> void:
 
 ## Whether this folder of the game is there, and in it the file `proof`: of some the page has a part from the start, such as the light copy of a car.
 static func whole(folder: String, proof := "") -> bool:
-	if _packs.has(folder) and _packs[folder].get(proof, null) == "": return false
+	if _dropped.has(folder):
+		var mounted: Dictionary = _mounted_files.get(folder, {})
+		if proof != "": return mounted.has(proof.trim_prefix("/"))
+		return not mounted.is_empty()
 	return _present(folder, proof)
 
 
 static func _present(folder: String, proof: String) -> bool:
 	return DirAccess.dir_exists_absolute(folder) and (proof == "" or FileAccess.file_exists(folder.path_join(proof)))
+
+
+static func _unlink_temp(place: String) -> void:
+	if place.is_empty() or not FileAccess.file_exists(place): return
+	# Truncate first so Emscripten MEMFS nulls node.contents immediately before unlink.
+	var f := FileAccess.open(place, FileAccess.WRITE)
+	if f: f.close()
+	DirAccess.remove_absolute(place)
+
+
+# Read only the Godot PCK directory table (v2/v3/v4) to inspect the parcel's own file paths without trusting stale VFS entries.
+static func _pck_entries(place: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	var f := FileAccess.open(place, FileAccess.READ)
+	if f == null or f.get_length() < 32: return out
+	var magic := f.get_buffer(4)
+	if magic.size() != 4 or magic[0] != 0x47 or magic[1] != 0x44 or magic[2] != 0x50 or magic[3] != 0x43:
+		f.close()
+		return out
+	var ver := f.get_32()
+	f.get_32(); f.get_32(); f.get_32() # godot version
+	var flags := f.get_32()
+	if (flags & 1) != 0: # encrypted directory not supported
+		f.close()
+		return out
+	var _file_base := f.get_64()
+	if ver >= 3:
+		var dir_off := f.get_64()
+		if dir_off <= 0 or dir_off >= f.get_length():
+			f.close()
+			return out
+		f.seek(dir_off)
+	else:
+		f.seek(32 + 64)
+	if f.get_position() + 4 > f.get_length():
+		f.close()
+		return out
+	var count := f.get_32()
+	for i in count:
+		if f.get_position() + 4 > f.get_length():
+			f.close()
+			return PackedStringArray()
+		var plen := f.get_32()
+		if plen <= 0 or plen > 4096 or f.get_position() + plen + 36 > f.get_length():
+			f.close()
+			return PackedStringArray()
+		var raw := f.get_buffer(plen)
+		var end := raw.size()
+		while end > 0 and raw[end - 1] == 0: end -= 1
+		var pname := raw.slice(0, end).get_string_from_utf8()
+		if not pname.begins_with("res://"): pname = "res://" + pname.trim_prefix("/")
+		out.append(pname)
+		f.seek(f.get_position() + 36) # offset(8) + size(8) + md5(16) + flags(4)
+	f.close()
+	return out
+
+
+static func _pck_folder_rels(entries: PackedStringArray, folder: String) -> PackedStringArray:
+	var prefix := folder.trim_suffix("/") + "/"
+	var rels := PackedStringArray()
+	for entry in entries:
+		if entry.begins_with(prefix):
+			rels.append(entry.substr(prefix.length()))
+	return rels
+
+
+static func _write_courier_pack(courier, id: int, place: String) -> bool:
+	var total_sz := int(courier.size(id))
+	if total_sz <= 0:
+		_unlink_temp(place)
+		return false
+	var file := FileAccess.open(place, FileAccess.WRITE)
+	if file == null: return false
+	# Pre-size once so Emscripten MEMFS allocates one Uint8Array instead of doubling 1->2->4->8->16 MiB.
+	file.seek(total_sz - 1)
+	file.store_8(0)
+	file.seek(0)
+	var fine := file.get_error() == OK
+	var off := 0
+	var chunk := 1 << 20
+	while fine and off < total_sz:
+		var part_raw = courier.slice(id, off, off + chunk)
+		var part: PackedByteArray
+		if part_raw is PackedByteArray:
+			part = part_raw
+		elif part_raw != null:
+			part = JavaScriptBridge.js_buffer_to_packed_byte_array(part_raw)
+			courier.release(part_raw)
+		else:
+			part = PackedByteArray()
+		var expect_len := mini(chunk, total_sz - off)
+		fine = part.size() == expect_len and file.store_buffer(part) and file.get_error() == OK
+		part.clear()
+		off += expect_len
+	var written := file.get_length()
+	file.close()
+	if not fine or written != total_sz:
+		_unlink_temp(place)
+		return false
+	return true
+
+
+static func _mount_pack_file(folder: String, waiters: Array, place: String) -> bool:
+	var entries := _pck_entries(place)
+	var rels := _pck_folder_rels(entries, folder)
+	if rels.is_empty():
+		_unlink_temp(place)
+		return false
+	for w in waiters:
+		var pr: String = w.proof
+		if not pr.is_empty() and not rels.has(pr.trim_prefix("/")):
+			_unlink_temp(place)
+			return false
+	if not ProjectSettings.load_resource_pack(place, _dropped.has(folder)):
+		_unlink_temp(place)
+		return false
+	for w in waiters:
+		if not _present(folder, str(w.proof)):
+			_unlink_temp(place)
+			return false
+	var held = _packs.get(folder)
+	if not held is Array:
+		held = held.values() if held is Dictionary else []
+		_packs[folder] = held
+	held.append(place)
+	var mounted: Dictionary = _mounted_files.get_or_add(folder, {})
+	for rel in rels: mounted[rel] = true
+	return true
 
 
 ## A whole folder of the game that comes as one parcel (tools/play/parcel.gd), such as people who are far off when somebody starts: `later.bring("res://data/people", set_them_down)`. Once `then`
@@ -91,38 +225,42 @@ func bring(folder: String, then: Callable, away := 0.0, proof := "") -> void:
 	if whole(folder, proof):
 		then.call()
 		return
-	# Beside the player's trips but not among them: a browser keeps what lies in user:// and would write all of this down.
-	var place := OS.get_temp_dir().path_join("%s-%d.pck" % [folder.get_file(), hash([folder, proof])])
 	var pck_path := folder + ".pck"
-	if _courier != null and not here(pck_path):
-		if _busy.has(pck_path): return
-		if _wait.has(pck_path):
-			_wait[pck_path].away = away
-			return
-		_wait[pck_path] = {"then": then, "away": away, "tries": 0, "not_before": 0, "pack_folder": folder, "pack_proof": proof, "pack_place": place}
+	var waiter := {"then": then, "proof": proof}
+	if _busy.has(pck_path) and _busy[pck_path].has("pack_folder"):
+		_busy[pck_path].waiters.append(waiter)
+		_busy[pck_path].away = minf(_busy[pck_path].away, away)
 		return
-	ask(pck_path, func(bytes: PackedByteArray) -> bool:
+	if _wait.has(pck_path) and _wait[pck_path].has("pack_folder"):
+		_wait[pck_path].waiters.append(waiter)
+		_wait[pck_path].away = minf(_wait[pck_path].away, away)
+		return
+	if here(pck_path):
+		var bytes := FileAccess.get_file_as_bytes(pck_path)
+		_pack_seq += 1
+		var place := OS.get_temp_dir().path_join("%s-%d-%d.pck" % [folder.get_file(), hash(folder), _pack_seq])
 		var file := FileAccess.open(place, FileAccess.WRITE)
-		if file == null: return false
-		var fine := file.store_buffer(bytes) and file.get_error() == OK
-		file.close()
+		var fine := file != null and file.store_buffer(bytes) and file.get_error() == OK
+		if file: file.close()
 		bytes.clear()
-		if not fine or not ProjectSettings.load_resource_pack(place, false) or not _present(folder, proof): return false
-		_packs.get_or_add(folder, {})[proof] = place
-		then.call()
-		return true, away)
+		if fine and _mount_pack_file(folder, [waiter], place):
+			if then.is_valid(): then.call()
+		else:
+			_unlink_temp(place)
+		return
+	_wait[pck_path] = {"pack_folder": folder, "waiters": [waiter], "away": away, "tries": 0, "not_before": 0}
 
 
 ## Remove the temporary parcel file written by bring() once all assets inside it have been loaded into memory.
 static func drop_pack(folder: String) -> void:
-	for proof in _packs.get(folder, {}):
-		var place: String = _packs[folder][proof]
-		if place == "": continue
-		_packs[folder][proof] = ""
-		# Truncate first so Emscripten MEMFS nulls node.contents immediately before unlink.
-		var f := FileAccess.open(place, FileAccess.WRITE)
-		if f: f.close()
-		DirAccess.remove_absolute(place)
+	if not _packs.has(folder) and not _mounted_files.has(folder): return
+	_dropped[folder] = true
+	_mounted_files.erase(folder)
+	var held = _packs.get(folder, [])
+	var places: Array = held.values() if held is Dictionary else held
+	for place: String in places:
+		_unlink_temp(place)
+	_packs.erase(folder)
 
 
 ## Recursively truncate and remove a disposable staging directory (outside user://) so MEMFS frees its buffers immediately.
@@ -175,43 +313,25 @@ func _process(_dt: float) -> void:
 		if row.id:
 			var code := int(_courier.code(row.id))
 			if code >= 0:
-				if row.has("pack_place"):
+				if row.has("pack_folder"):
 					var total_sz := 0
 					var ok := false
+					var folder: String = row.pack_folder
+					var waiters: Array = row.waiters
 					if code == 200:
-						var place: String = row.pack_place
 						total_sz = int(_courier.size(row.id))
-						var fine := total_sz > 0
-						if fine:
-							var file := FileAccess.open(place, FileAccess.WRITE)
-							fine = file != null
-							if fine:
-								# Pre-size once so Emscripten MEMFS allocates one Uint8Array instead of doubling 1->2->4->8->16 MiB.
-								file.seek(total_sz - 1)
-								file.store_8(0)
-								file.seek(0)
-							var off := 0
-							var chunk := 1 << 20
-							while fine and off < total_sz:
-								var part_js = _courier.slice(row.id, off, off + chunk)
-								var part := JavaScriptBridge.js_buffer_to_packed_byte_array(part_js) if part_js != null else PackedByteArray()
-								if part_js != null: _courier.release(part_js)
-								fine = not part.is_empty() and file.store_buffer(part) and file.get_error() == OK
-								part.clear()
-								off += chunk
-							if file: file.close()
+						_pack_seq += 1
+						var place := OS.get_temp_dir().path_join("%s-%d-%d.pck" % [folder.get_file(), hash(folder), _pack_seq])
+						var fine := _write_courier_pack(_courier, row.id, place)
 						_over(path, row) # immediately detaches/frees JS ArrayBuffer via transfer(0)
-						var folder: String = row.pack_folder
-						var proof: String = row.pack_proof
-						if fine and ProjectSettings.load_resource_pack(place, false) and _present(folder, proof):
-							_packs.get_or_add(folder, {})[proof] = place
-							ok = true
+						if fine: ok = _mount_pack_file(folder, waiters, place)
 					else:
 						_over(path, row)
 					if ok:
 						_hear()
 						arrived += total_sz
-						if row.then.is_valid(): row.then.call()
+						for w in waiters:
+							if w.then.is_valid(): w.then.call()
 					else:
 						_again(path, row, "%d, %d" % [HTTPRequest.RESULT_SUCCESS if code else HTTPRequest.RESULT_CANT_CONNECT, code])
 					continue
@@ -295,6 +415,29 @@ func _fetch(path: String) -> void:
 
 
 func _answer(path: String, row: Dictionary, result: int, code: int, bytes: PackedByteArray, already_inflated := false) -> void:
+	if row.has("pack_folder"):
+		var folder: String = row.pack_folder
+		var waiters: Array = row.waiters
+		if result == HTTPRequest.RESULT_SUCCESS and code == 200:
+			var total_sz := bytes.size()
+			_pack_seq += 1
+			var place := OS.get_temp_dir().path_join("%s-%d-%d.pck" % [folder.get_file(), hash(folder), _pack_seq])
+			var file := FileAccess.open(place, FileAccess.WRITE)
+			var fine := file != null and file.store_buffer(bytes) and file.get_error() == OK
+			if file: file.close()
+			bytes.clear()
+			if fine and _mount_pack_file(folder, waiters, place):
+				_hear()
+				arrived += total_sz
+				for w in waiters:
+					if w.then.is_valid(): w.then.call()
+			else:
+				_unlink_temp(place)
+				_again(path, row, "not what it should be")
+		else:
+			bytes.clear()
+			_again(path, row, "%d, %d" % [result, code])
+		return
 	if row.get("texture", false):
 		var total_sz := bytes.size()
 		var tex: ImageTexture = Pictures.texture_from_bytes(bytes, bool(row.get("mipmaps", true))) if (result == HTTPRequest.RESULT_SUCCESS and code == 200) else null

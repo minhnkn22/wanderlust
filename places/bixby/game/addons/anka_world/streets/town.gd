@@ -72,13 +72,22 @@ static func read(at: String) -> Dictionary:
 
 
 ## Same as read(), from already-fetched buffers (avoids keeping town files in browser MEMFS).
-static func read_from_bytes(at: String, town_text: String, levels_bytes: PackedByteArray, walls_bytes: PackedByteArray) -> Dictionary:
+static func read_from_bytes(at: String, town_text: String, levels_bytes: PackedByteArray, walls_bytes: PackedByteArray, land_bytes := PackedByteArray()) -> Dictionary:
 	var got = JSON.parse_string(town_text)
 	if not got is Dictionary or got.get("version") != 1.0:
 		push_error("No town of version 1 in " + at)
 		return {}
 	var out := {"folder": at, "plan": got, "footing": Footing.new()}
-	out.footing.open_from_bytes(got, at, levels_bytes, walls_bytes)
+	var needs_land: bool = got.has("land") or (got.get("slope") is Dictionary and got.slope.get("over") == "land")
+	if needs_land:
+		if not got.has("land") or land_bytes.is_empty():
+			push_warning("Town in %s requires land bytes" % at)
+			return {}
+		var dec := Heights.Decoder.begin_bytes(got.land, land_bytes, Heights)
+		while not dec.done: dec.step(0)
+		if dec.result.is_empty(): return {}
+		out.land = dec.result
+	out.footing.open_from_bytes(got, at, levels_bytes, walls_bytes, out.land.heights if out.has("land") else null)
 	return out
 
 
@@ -124,9 +133,7 @@ func _exit_tree() -> void:
 
 func network() -> Network:
 	if _preloaded_net != null:
-		var kept := _preloaded_net
-		_preloaded_net = null
-		return kept
+		return _preloaded_net
 	var net := Network.new()
 	net.open(folder)
 	if footing: footing.set_network(net)

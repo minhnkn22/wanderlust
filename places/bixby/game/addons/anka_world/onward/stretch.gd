@@ -190,6 +190,12 @@ class Reader:
 	func _has_file(rel: String) -> bool:
 		return _manifest.has(rel) if _later != null else FileAccess.file_exists(from.path_join(rel))
 
+	func _has_picture(rel: String) -> bool:
+		var atex := rel.get_basename() + ".atex"
+		if _later != null:
+			return _manifest.has(rel) or _manifest.has(atex)
+		return _preloaded_tex.has(rel) or _preloaded_tex.has(atex) or FileAccess.file_exists(from.path_join(rel)) or FileAccess.file_exists(from.path_join(atex))
+
 	func _pick_picture(base_rel: String) -> String:
 		var atex := base_rel.get_basename() + ".atex"
 		if _later != null:
@@ -321,7 +327,7 @@ class Reader:
 			3:
 				# Phase 3: floor picture straight to GPU.
 				var frel := _pick_picture(String(_out.growth.below))
-				if not _has_file(frel):
+				if not _has_picture(frel):
 					_phase = 4
 					return false
 				if not _need_tex(frel): return false
@@ -391,7 +397,20 @@ class Reader:
 					var grown := Growth.new()
 					if grown.open(from.path_join("growth.json"), heights):
 						_out.growth = grown
-						if grown.below: _out.below = Surface.picture(from.path_join(grown.below))
+						if grown.below:
+							var brel := String(grown.below)
+							var batex := brel.get_basename() + ".atex"
+							if _preloaded_tex.has(batex):
+								_out.below = _preloaded_tex[batex]
+								_preloaded_tex.erase(batex)
+							elif _preloaded_tex.has(brel):
+								_out.below = _preloaded_tex[brel]
+								_preloaded_tex.erase(brel)
+							else:
+								_out.below = Surface.picture(from.path_join(brel))
+								if consume_staged:
+									_drop_file(from.path_join(brel))
+									_drop_file(from.path_join(batex))
 					if consume_staged:
 						_drop_file(from.path_join("growth.json"))
 						_drop_file(from.path_join("growth.bin"))
@@ -723,6 +742,7 @@ func take(got: Dictionary, look: Dictionary) -> bool:
 		_build(look, got.get("houses_bytes", {}))
 		got.erase("houses_bytes")
 	town.take(got.town)
+	town.set_network(net)
 	town.footing.beyond = land
 	if water:
 		sea = Sea.new()
@@ -898,17 +918,6 @@ func follow(dt: float, eye: Vector3) -> void:
 	if far > CLOSE: return
 	if parked: parked.sync(eye - position)
 	if visitors: visitors.step(dt, eye - position)
-
-
-## Release heavy terrain/building/foliage buffers before loading a distant stretch (keeps net and footing for handoff).
-func trim_heavy() -> void:
-	if land: land.close()
-	if town: town.close()
-	if houses: houses.release_memory()
-	if sea:
-		sea.mesh = null
-		sea.material_override = null
-	growth = null
 
 
 ## Release heavy CPU/GPU references immediately on eviction (before queue_free completes).

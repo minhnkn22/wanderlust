@@ -1,5 +1,18 @@
 # Wanderlust development log
 
+## Astra's review of Step 2 memory & staging fixes (`a–h`, `feat/one-trip`, Atum World `6a1c14f5`) · 28 December 2026
+
+Reviewed at `cd2a8e93` / `9d6a660c` ("fix first"); all eight faults (`a–h`) were verified failing RED on the old code before mending:
+
+- **P1 a (`road.gd`, `stretch.gd`, `story.gd`)**: Removed destructive pre-start trimming (`Stretch.trim_heavy()`, `Road.start()` pre-read loop, and `story.gd:_trim_town_for_travel()`); occupied stretches and mounted towns are now freed only after the destination opens, and malformed destinations are marked unready in `ready_stretch()`. Covered by `tests/anka_browser.gd` (`road_jump_and_cap`) and `places/bixby/tests/fort_point.gd`.
+- **P1 b (`stretch.gd`)**: `Stretch.Reader` now checks `_preloaded_tex` for `.webp` and `.atex` before disk in both floor-only (Phase 3) and full-plants (Phase 5) paths so staged Highway 1 stretches (`bixby`, `little_sur`, `point_sur`) keep their forest floor (`below`). Covered by `tests/anka_browser.gd` (`staged_floor_and_network`). (One fixed view in each of those three stretches will be added to the next visual/texture pixel comparison.)
+- **P2 c (`later.gd`)**: Added Godot PCK directory inspection (`_pck_entries()`) before mounting so stale VFS entries after `drop_pack()` never validate a wrong replacement parcel, and tracked dropped folders across all proofs (only when a parcel was actually mounted, leaving local desktop folders intact). Covered by `tests/anka_browser.gd` (`coming`).
+- **P2 d (`footing.gd`)**: Copies `plan.slope` (`duplicate(false)`) before erasing `y`/`points` so reusing the caller's plan preserves heights. Covered by `tests/anka_streets.gd` (`from_bytes`).
+- **P2 e (`stretch.gd`, `town.gd`)**: `Stretch.take()` calls `town.set_network(net)` after `town.take()`, and `Town.network()` keeps `_preloaded_net` until `Town.close()` so `network()` works repeatedly and `Footing._find_streets()` / `gets_out()` reject closed yards even after staged `network.json` is consumed. Covered by `tests/anka_browser.gd` (`staged_floor_and_network`) and `tests/anka_streets.gd` (`from_bytes`).
+- **P2 f (`later.gd`)**: `Later.bring()` preserves all callers' callbacks and proofs across queued, in-flight, and retried fetches. Covered by `tests/anka_browser.gd` (`coming`).
+- **P2 g (`town.gd`)**: `Town.read_from_bytes()` accepts optional `land_bytes` and returns `{}` cleanly with a warning when `slope.over == "land"` is missing land bytes. Covered by `tests/anka_streets.gd` (`from_bytes`).
+- **P3 h (`later.gd`)**: Truncates and unlinks rejected or half-written temporary `.pck` files immediately via `_unlink_temp()`. Covered by `tests/anka_browser.gd` (`courier_pack_chunks` across `1`, `1 MiB`, `1 MiB + 1`, and `2 MiB - 55` byte boundaries plus mid-stream failure, and `coming`).
+
 ## Astra's review of the first 300 m · 28 December 2026
 
 "Fix first", PR #113 and Atum World #104. Eight faults; what a headless test can see failed on the old code first.

@@ -74,7 +74,7 @@ func open_from_bytes(plan: Dictionary, folder: String, levels_bytes: PackedByteA
 	_open.clear()
 	_near.clear()
 	if plan.slope:
-		slope = plan.slope
+		slope = plan.slope.duplicate(false)
 		if slope.get("over") == "land": _lay_over(ground if ground else preload("../landscape/heights.gd").read(plan.land, folder).get("heights"))
 		else:
 			_heights = PackedFloat32Array(slope.y)

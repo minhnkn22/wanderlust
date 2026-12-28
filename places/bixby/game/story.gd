@@ -556,23 +556,6 @@ func _release_road_buffers() -> void:
 	Later.drop_pack(ROAD_SCANS_PARCEL)
 
 
-## Frees heavy town visual meshes right before candidate.start() decodes land.bin on web (only after all remote files have arrived).
-func _trim_town_for_travel() -> void:
-	if town != null:
-		for id in town.shown.keys():
-			town._drop(id)
-	for sh: Shell in extra_shells.values():
-		if is_instance_valid(sh.root) and sh.root.has_method("trim_for_travel"):
-			sh.root.trim_for_travel()
-	var origin_id := str(journey.data.get("origin", ""))
-	for vid in shells:
-		if vid == origin_id: continue
-		var sh: Shell = shells[vid]
-		if sh.drawn():
-			sh._leave()
-			sh._stage = 0
-
-
 ## Somebody waits behind the curtain. Not for a whole minute if there is no line: then nothing has come for NO_LINE seconds.
 func _worth_waiting(began: int, timeout_ms: int) -> bool:
 	var waited := Time.get_ticks_msec() - began
@@ -658,14 +641,6 @@ func _stage_road_candidate(spec: Dictionary, start_stretch := "", start_at := Ve
 		candidate.cancel_bring(sid)
 		candidate.queue_free()
 		return {"ok": false, "reason": "stretch"}
-	if OS.has_feature("web"):
-		if road == null:
-			_trim_town_for_travel()
-		else:
-			for s in road.stretches.values():
-				if is_instance_valid(s) and s.has_method("trim_heavy"):
-					s.trim_heavy()
-		await get_tree().process_frame
 	var at: Vector3 = resolved.at
 	if not candidate.start(sid, at, ROAD_SOON):
 		candidate.queue_free()
