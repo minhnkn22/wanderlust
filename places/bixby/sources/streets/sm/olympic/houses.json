@@ -1,0 +1,35 @@
+{
+ "map": "..",
+ "town": "../../../../game/data/story/sm",
+ "surveys": [
+  "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_LosAngeles_1_B23"
+ ],
+ "points": "../../../../build/sm/olympic_houses.npz",
+ "photo": {
+  "file": "../../../../build/sm/olympic_aerial.png",
+  "area": {
+   "at": [
+    -2560.0,
+    -1344.0
+   ]
+  },
+  "step": 0.5,
+  "lift": 0.02,
+  "gain": 0.8
+ },
+ "style": "../houses_styles.json",
+ "between": "edges.json",
+ "wings": true,
+ "roofs": {
+  "steep": 0.7,
+  "lean": 0.3,
+  "eave": 2.3
+ },
+ "most": 24.0,
+ "known": 1.6,
+ "unseen": {
+  "eave": 2.8,
+  "rise": 1.2
+ },
+ "only": "houses_only.json"
+}

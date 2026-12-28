@@ -78,6 +78,46 @@ driver's seat and from above.
 
 **Seen beside the photograph.** [Thirteen places on the way](../../../docs/streets.webp), every 250 m: the driver's seat in Chrome, the photograph from the air (NAIP 2022, NOAA of 28 January 2025; both public domain), and the made street from above.
 
-**Still unlike it.** The angled parking on the last 200 m is full of cars in the photograph and empty here. Lamps that crowns hide, the gates of the railway crossing and lowered kerbs are missing, and four trunks stand on asphalt.
+**Still unlike it.** Lamps that crowns hide, the gates of the railway crossing and lowered kerbs are missing. The bays at right angles to Nebraska Avenue hold the 42 cars that stood there in NAIP 2022 (`stands.json`), light or dark as photographed. The last eleven of the photograph are missing, because the drawn asphalt ends before them.
 
 **What it costs.** With both mains of 28 December and the engine's `feat/guest-room` the whole story passes (`tests/story.gd`, 131 checks). `tests/streets_drive.gd` drives the way in Chrome at 40 miles an hour, 1280 by 720 on an M2 Mac mini without threads: see [STATE.md](../../../STATE.md). The last drive over the whole way, with everything in it, had no frame over 25 ms. It must be exported with `renderer.js` of the engine, as `tools/story_web.py` does, or all that is white burns out.
+
+## From Berkeley Street down to the sea
+
+Six more kilometres in the same town: Stewart Street, Olympic Boulevard, Lincoln Boulevard, Santa Monica Boulevard, Ocean Avenue, the California Incline and the first 500 m of the Pacific Coast Highway. They stand as they were before the fires of January 2025. Of the photograph of that month
+only the road's own surface, paint and kerbs were taken. The town has 949 sections now; the page fetches those beyond 180 m of Dewey Street while one drives.
+
+| File | What it is |
+| --- | --- |
+| `kerbs_sea.json`, `trace_sea.py` | Both kerbs of the six streets out of the laser's points of 2023 (ATUM `tools/streets/kerbs.py`), and the paint, crossings and medians read off two photographs. Which photograph counts where stands at its head. It writes into the same `traced.json` |
+| `olympic/`, `shore/` | What the folder above has for the first part of the way, for metres 380 to 3010 and 2970 to 6060: `leg.json`, the plan and measures of the houses, `edges.json`, `trees_known.json`, `high.npz`, `stands.json`, `street.json`. The scripts take the name as their last word |
+| `bluff.py`, `bluff.npz`, `bluff.json` | The bluff beside the Incline and the highway every metre, from the laser, and what ATUM `tools/streets/bank.py` is told. The town leaves a hole for it (`holes` in `changes.json`) |
+| `sea.py`, `pier.json` | Santa Monica Bay, the beach, the mountains to Point Dume, Palos Verdes and the pier |
+
+```sh
+python3 trace_sea.py                                                       # after trace.py. Then ground.py, build and coloured as above, with concrete_road=0.29,0.285,0.27
+python3 bluff.py ATUM WORK                                                 # before the build, if the bluff changed
+for leg in olympic shore; do for step in city high hedges grow lanes; do python3 plants.py ATUM WORK $step $leg; done; done; python3 plants.py ATUM WORK place
+python3 street.py ATUM WORK olympic; python3 street.py ATUM WORK shore     # then tools.kerbside.street for each, into sm_street_olympic and sm_street_shore
+(cd ATUM; python3 -m tools.streets.bank .../bluff.json .../game/data/story/sm .../game/data/story/sm_bluff)      # and bank.json and bank.bin of it into sm_streets, for the feet of the trees
+python3 sea.py ATUM WORK fetch && python3 sea.py ATUM WORK
+```
+
+| | Measured | Inferred | Invented |
+| --- | --- | --- | --- |
+| The Incline | line, kerbs, slope, the edge of its shelf, the retaining wall to its right | the barrier between lanes and footway, 0.81 m; the size of the slabs | |
+| Its arch rail, 390 m | where it stands and that it is 1.37 m high | the pitch of its posts | the form of the openings |
+| The bluff | the ground, how light and how green a place is | the paler ground at its foot | its buff and grey-brown, the runnels and layers |
+| Two footbridges over the highway | line, height and ramps | columns and depth of the deck | the rails |
+| The light-rail viaduct over Olympic Boulevard | line, height, breadth, both ramps, four columns | three columns beside and between the lanes, the girder, the parapet | |
+| 71 masts of signals, 52 lamps, 41 poles | as on the first part | | |
+| 83 parked cars | 62 on Ocean Avenue and Santa Monica Boulevard as NAIP 2022 has them, 21 of the laser's, which flew over empty kerbs early in the morning | | model; paint where the laser saw them |
+| 377 houses | outlines and heights of the map, roofs of the laser | | walls, windows, paint; no sign and no name |
+| Trees | place, height, breadth, and the city's kind for street trees | Canary date palms and fan palms by the city's list, in Palisades Park by the shape of the crown | |
+| Beach, seabed, mountains | USGS CoNED and 3DEP | that May is green on the shaded slopes | the colours |
+| The pier | outlines of deck and houses, where the wheel stands (map) | houses without a height are 7 m, the deck lies 6.7 m up | piles, spokes, colours |
+
+**Sources and licences.** Laser points: USGS 3DEP, Los Angeles 2023, public domain. Photographs: NAIP 2022 (USDA) and NOAA emergency imagery of 28 January 2025, both public domain. Seabed and beach: USGS CoNED topobathymetric model, Southern California, 2016, public domain. Mountains: USGS 3DEP 1 arc-second, public domain. Streets, houses, pier, railway: OpenStreetMap
+contributors, ODbL. Street trees: City of Santa Monica, open data, ODC-BY. Nothing from Google or from any picture without a free licence. No names, plates, faces or brands.
+
+**Not there:** people, moving traffic, trains, the lifeguard towers, the Ferris wheel's motion, shop signs, lowered kerbs. Crossing stripes on Stewart Street at Olympic Boulevard are a few decimetres off.

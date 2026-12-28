@@ -1,6 +1,6 @@
 extends SceneTree
-## What stands beside the streets from Dewey Street to Berkeley Street is solid and in nobody's way:
-##   GODOT --headless --path GAME --script tests/streets_solid.gd
+## What stands beside the streets from Dewey Street to Berkeley Street and on to the Pacific Coast Highway is solid and in nobody's way:
+##   GODOT --headless --path GAME --script tests/streets_solid.gd [-- way | sea | things]
 ## The car drives itself there and back among parked cars, trunks and posts, and touches none. Then it is driven into a trunk, a parked car, a hedge and a signal, is stopped by each, and gets away.
 const Town := preload("res://addons/anka_world/streets/town.gd")
 const Traffic := preload("res://addons/anka_world/streets/traffic.gd")
@@ -8,6 +8,9 @@ const Driver := preload("res://addons/anka_world/streets/driver.gd")
 const Car := preload("res://addons/anka_world/vehicles/car.gd")
 const DEWEY := Vector3(438, 0, 1208)
 const BERKELEY := Vector3(-195, 0, -1246)
+## The two stops of the story by the sea, as journey.json has them, and the end of what is built.
+const INCLINE := Vector3(-3975.1, 0, 229.9)
+const HIGHWAY := Vector3(-4451.7, 0, -168.3)
 var failed := 0
 
 
@@ -34,10 +37,10 @@ func _in(town, driver) -> Array:
 	return out
 
 
-func _initialize() -> void: run.call_deferred()
+func _initialize() -> void: run.call_deferred(OS.get_cmdline_user_args())
 
 
-func run() -> void:
+func run(only: PackedStringArray) -> void:
 	var town := Town.new()
 	root.add_child(town)
 	town.open("res://data/story/sm")
@@ -45,21 +48,29 @@ func run() -> void:
 	var streets: Node3D = load("res://story/places/sm_streets.tscn").instantiate()
 	root.add_child(streets)
 	streets.dress(town)
+	var whole: Object = streets.parts[0]
+	for part in streets.parts:
+		while not part.whole(): part.grow()
 	print("dressed in %d ms" % (Time.get_ticks_msec() - began))
 	var walls: int = town.footing._walls.size() / 5
 	check(walls > 5000 and town.footing.blocks.is_empty(), "%d walls, %d blocks" % [walls, town.footing.blocks.size()])
-	check(streets.parked.cars.size() > 150, "only %d cars stand at the kerb" % streets.parked.cars.size())
+	check(whole.parked.cars.size() > 150, "only %d cars stand at the kerb" % whole.parked.cars.size())
 	var sheet := Car.sheet_of("res://assets/cars/model_y")
 	var traffic := Traffic.new()
 	traffic.setup(town.network(), 1)
-	traffic.stand(streets.parked.bodies())
+	var bodies := []
+	for part in streets.parts: bodies.append_array(part.parked.bodies())
+	traffic.stand(bodies)
 	var driver := Driver.new()
 	driver.setup(town.footing, traffic, {}, {"length": sheet.size[0], "width": sheet.size[1], "axles": Car.axles(sheet)})
 	var state := {"there": 0, "stuck": 0, "blows": []}
 	driver.arrived.connect(func(): state.there += 1)
 	driver.stuck.connect(func(): state.stuck += 1)
 	driver.bumped.connect(func(speed, _n): state.blows.append([speed, driver.pose.origin]))
-	for trip in [[DEWEY, BERKELEY], [BERKELEY, DEWEY]]:
+	var trips := []
+	if only.is_empty() or "way" in only: trips.append_array([[DEWEY, BERKELEY], [BERKELEY, DEWEY]])
+	if only.is_empty() or "sea" in only: trips.append_array([[BERKELEY, INCLINE], [INCLINE, HIGHWAY]])
+	for trip in trips:
 		var net := town.network()
 		var from: Dictionary = net.nearest(trip[0], Vector3.ZERO, 60.0)
 		var at := net.point(from.lane, from.s)
@@ -69,23 +80,30 @@ func run() -> void:
 		var inside := 0
 		var near := {}
 		var seconds := 0.0
+		var slow := []
 		while driver.driving_itself() and seconds < 900.0:
 			for i in 6:
 				driver.step(1 / 30.0)
 				traffic.step(1 / 30.0, driver.seen())
 			seconds += 0.2
+			if seconds > 8.0 and driver.speed() < 0.3 and (slow.is_empty() or slow[-1].distance_to(driver.pose.origin) > 5.0): slow.append(driver.pose.origin.round())
 			for w in _in(town, driver):
 				inside += 1
 				near[w] = driver.pose.origin.round()
 		check(state.there == 1 and state.stuck == 0, "to %s: arrived %d times, stuck %d times, at %s after %.0f s" % [trip[1], state.there, state.stuck, driver.pose.origin, seconds])
+		if "sea" in only: print("lowest speed and where: ", slow)
 		check(inside == 0, "to %s it drives through something at %s" % [trip[1], near])
 		print("to %s in %.0f s, %d times too near" % [trip[1], seconds, inside])
 		state.there = 0
+	if not only.is_empty() and not "things" in only:
+		if failed == 0: print("STREETS SOLID OK, %d walls" % walls)
+		quit(mini(failed, 1))
+		return
 	# And into things, on purpose.
 	var block: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/story/sm_street/block.json"))
 	# Some of each kind along Ocean Park Boulevard and 23rd Street, for not all have room before them for a run.
 	var near_way := func(x: float, z: float) -> bool: return Vector2(x - 170, z - 970).length() < 120.0 or Vector2(x - 180, z - 420).length() < 120.0
-	var targets := {"parked car": streets.parked.cars.filter(func(car): return near_way.call(car.body.origin.x, car.body.origin.z)).map(func(car): return car.body.origin), "signal": block.signals.map(func(one): return Vector3(one.at[0], 0, one.at[1])), "trunk": [], "hedge": []}
+	var targets := {"parked car": whole.parked.cars.filter(func(car): return near_way.call(car.body.origin.x, car.body.origin.z)).map(func(car): return car.body.origin), "signal": block.signals.map(func(one): return Vector3(one.at[0], 0, one.at[1])), "trunk": [], "hedge": []}
 	var sheet_of_trees: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/story/sm_plants/trees.json"))
 	var trees := FileAccess.get_file_as_bytes("res://data/story/sm_plants/" + sheet_of_trees.file).decompress(int(sheet_of_trees.bytes), FileAccess.COMPRESSION_DEFLATE).to_float32_array()
 	for i in range(0, trees.size(), 6):

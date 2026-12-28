@@ -264,7 +264,8 @@ def stage_game(src: Path, dst: Path, parts: Path, include_car: bool, scans_dir: 
     # A city further on travels as parcels of its own: `parcels` of its scene in journey.json. Raw files, without Godot's word beside them.
     parcel_script = ENGINE / "tools/play/parcel.gd"
     for scene in json.loads((src / "data/journey.json").read_text())["scenes"].values():
-        for at in scene.get("parcels", []):
+        # `on_the_way` is packed the same, but nobody waits for it: the place itself asks for it when one comes near.
+        for at in [*scene.get("parcels", []), *scene.get("on_the_way", [])]:
             rel = at.removeprefix("res://")
             if not (src / rel).is_dir():
                 sys.exit(f"Missing parcel of a scene: {rel}")
