@@ -1,0 +1,28 @@
+LINE pacific_valley 110mph asked - joined 3.54 shown 4.96 crossed 24.83 s after the start 1200 m before the join
+ARRIVE pacific_valley 110mph edge=13 first 0.03 s last 0.03 s; scrub=55403 first 0.03 s last 5.85 s; trees=196 first 0.03 s last 5.33 s; under=320 first 0.03 s last 6.17 s
+LINE kirk_creek 110mph asked - joined 5.57 shown 5.57 crossed 5.57 s after the start 1200 m before the join
+ARRIVE kirk_creek 110mph edge=23 first 12.93 s last 14.64 s; scrub=50756 first 3.8 s last 7.54 s; trees=589 first 3.56 s last 6.09 s; under=0 first 3.56 s last 6.22 s
+LINE lucia 110mph asked - joined 2.93 shown 2.93 crossed 2.93 s after the start 1200 m before the join
+ARRIVE lucia 110mph edge=17 first 7.27 s last 7.51 s; scrub=66778 first 2.89 s last 8.18 s; trees=1822 first 2.89 s last 7.75 s; under=2142 first 2.79 s last 7.51 s
+LINE gamboa 110mph asked - joined 3.67 shown 3.67 crossed 3.67 s after the start 1200 m before the join
+ARRIVE gamboa 110mph edge=25 first 8.53 s last 9.8 s; scrub=42897 first 3.54 s last 7.04 s; trees=1883 first 3.67 s last 6.13 s; under=684 first 3.54 s last 6.13 s
+LINE big_creek 110mph asked - joined 4.13 shown 5.06 crossed 25.25 s after the start 1200 m before the join
+ARRIVE big_creek 110mph edge=16 first 0.04 s last 0.04 s; scrub=44826 first 0.04 s last 6.16 s; trees=913 first 0.04 s last 5.94 s; under=21 first 0.04 s last 6.05 s
+LINE esalen 110mph asked - joined 5.16 shown 5.24 crossed 5.24 s after the start 1200 m before the join
+ARRIVE esalen 110mph edge=17 first 11.47 s last 11.71 s; scrub=54580 first 0.05 s last 8.5 s; trees=1602 first 3.7 s last 6.02 s; under=257 first 3.7 s last 6.16 s
+LINE mcway 110mph asked - joined 9.2 shown 11.46 crossed 26.37 s after the start 1200 m before the join
+ARRIVE mcway 110mph edge=13 first 1.05 s last 1.29 s; scrub=60615 first 0.07 s last 6.19 s; trees=2046 first 0.07 s last 6.07 s; under=922 first 0.07 s last 6.07 s
+LINE partington 110mph asked - joined 5.63 shown 6.4 crossed 25.76 s after the start 1200 m before the join
+ARRIVE partington 110mph edge=13 first 0.03 s last 0.03 s; scrub=55335 first 0.03 s last 6.3 s; trees=1322 first 0.03 s last 6.3 s; under=594 first 0.03 s last 5.99 s
+LINE nepenthe 110mph asked - joined 7.81 shown 7.89 crossed 7.89 s after the start 1200 m before the join
+ARRIVE nepenthe 110mph edge=29 first 11.16 s last 13.34 s; scrub=30650 first 3.35 s last 7.21 s; trees=1119 first 3.35 s last 5.93 s; under=90 first 3.35 s last 6.04 s
+LINE big_sur 110mph asked - joined 5.03 shown 5.03 crossed 5.03 s after the start 1200 m before the join
+ARRIVE big_sur 110mph edge=24 first 17.92 s last 19.88 s; scrub=14655 first 0.06 s last 9.58 s; trees=4733 first 5.15 s last 6.14 s; under=4457 first 5.15 s last 6.14 s
+LINE molera 110mph asked - joined 3.63 shown 3.72 crossed 3.72 s after the start 1200 m before the join
+ARRIVE molera 110mph edge=24 first 14.12 s last 15.94 s; scrub=25683 first 0.05 s last 8.95 s; trees=6559 first 4.87 s last 6 s; under=3530 first 4.87 s last 6.13 s
+LINE point_sur 110mph asked - joined 4.28 shown 6.04 crossed 25.7 s after the start 1200 m before the join
+ARRIVE point_sur 110mph edge=12 first 0.02 s last 0.02 s; scrub=30403 first 0.02 s last 6.18 s; trees=2152 first 0.02 s last 6.18 s; under=21 first 0.02 s last 6.04 s
+LINE little_sur 110mph asked - joined 3.63 shown 4.85 crossed 25.29 s after the start 1200 m before the join
+ARRIVE little_sur 110mph edge=15 first 0.04 s last 0.04 s; scrub=54661 first 0.04 s last 6.2 s; trees=555 first 0.04 s last 6.1 s; under=1241 first 0.04 s last 6.2 s
+LINE bixby 110mph asked - joined 3.33 shown 4.67 crossed 25.21 s after the start 1200 m before the join
+ARRIVE bixby 110mph edge=16 first 0.02 s last 0.02 s; scrub=44155 first 0.02 s last 0.02 s; trees=308 first 0.02 s last 0.02 s; under=82 first 0.02 s last 0.02 s

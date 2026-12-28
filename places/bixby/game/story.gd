@@ -143,6 +143,10 @@ var _debug_route_stretch := ""
 var _debug_route_idx := 0
 var _debug_route_s := 0.0
 var _debug_waited_ground := false
+var _debug_near := 0.0
+var _debug_near_at := Vector3.ZERO
+var _debug_near_here := ""
+var _debug_near_last := {}
 
 
 func _ready() -> void:
@@ -2142,6 +2146,24 @@ func _run_web_cmd(cmd: String) -> void:
 				if road.get(name) != null: road.get(name).visible = what != name
 			for one in road.stretches.values():
 				if one.has_node("Roadside"): one.get_node("Roadside").visible = what != "roadside"
+	elif cmd.begins_with("ray:"):
+		# Who draws what stands at a spot of the picture: "ray:0.4:0.3" (from the left, from the top) lists every visible piece whose box the ray meets.
+		var parts := cmd.split(":")
+		if parts.size() >= 3: _ray_pieces(float(parts[1]), float(parts[2]))
+	elif cmd.begins_with("near:"):
+		# What stands of the road's edge and of plants within so many metres of where the car is now, told with every state from now on
+		# ("near:300", "near:0" ends it): for whoever measures how long after a join both are there.
+		_debug_near = float(cmd.substr(5))
+		_debug_near_at = Vector3(ride.car.global_position.x, 0.0, ride.car.global_position.z) if ride else Vector3.ZERO
+		_debug_near_here = road.here.id if road != null and road.here != null else ""
+		_debug_near_last = {}
+	elif cmd.begins_with("off:"):
+		# "off:/root/..." hides one piece of that list, "on:/root/..." shows it again.
+		var piece := get_node_or_null(NodePath(cmd.substr(4)))
+		if piece is Node3D: piece.visible = false
+	elif cmd.begins_with("on:"):
+		var piece := get_node_or_null(NodePath(cmd.substr(3)))
+		if piece is Node3D: piece.visible = true
 	elif cmd.begins_with("plain:"):
 		# Pictures for comparing with photographs: without the game's panels over them.
 		hud.visible = cmd.substr(6) != "1"
@@ -2151,6 +2173,64 @@ func _run_web_cmd(cmd: String) -> void:
 			var sid := parts[1]
 			var pt := Vector3(float(parts[2]), 0.0, float(parts[3]))
 			_travel(_mounted_scene, sid, pt)
+
+
+# Pieces of the edge of the stretch somebody is on, and plants of each thicket, whose box is within `_debug_near` metres of where "near:" was said.
+func _near_counts() -> Dictionary:
+	var out := {"edge": 0, "edgeBits": false, "plants": {}}
+	if road == null or road.here == null or road.here.id != _debug_near_here: return out
+	var count := func(under: Node, what: String) -> int:
+		var sum := 0
+		var todo: Array[Node] = [under]
+		while not todo.is_empty():
+			var one: Node = todo.pop_back()
+			todo.append_array(one.get_children())
+			if not (one is GeometryInstance3D) or not one.is_visible_in_tree(): continue
+			var box: AABB = one.global_transform * one.get_aabb()
+			var p := Vector3(clampf(_debug_near_at.x, box.position.x, box.end.x), 0.0, clampf(_debug_near_at.z, box.position.z, box.end.z))
+			if p.distance_to(_debug_near_at) > _debug_near: continue
+			if what == "plants" and one is MultiMeshInstance3D and one.multimesh: sum += maxi(0, one.multimesh.visible_instance_count if one.multimesh.visible_instance_count >= 0 else one.multimesh.instance_count)
+			elif what == "edge": sum += 1
+		return sum
+	if road.here.has_node("Roadside"):
+		out.edge = count.call(road.here.get_node("Roadside"), "edge")
+		out.edgeBits = road.here.get_node("Roadside").more_left() if road.here.get_node("Roadside").has_method("more_left") else false
+	for name: String in ["trees", "scrub", "under"]:
+		if road.get(name) != null: out.plants[name] = count.call(road.get(name), "plants")
+	return out
+
+
+# Counted every sixth frame: the count itself is not to be what is measured.
+func _near_now() -> Dictionary:
+	if _debug_near <= 0.0: return {}
+	if Engine.get_process_frames() % 6 == 0 or _debug_near_last.is_empty():
+		_debug_near_last = _near_counts()
+		_debug_near_last.ms = Time.get_ticks_msec()
+	return _debug_near_last
+
+
+func _ray_pieces(u: float, v: float) -> void:
+	var size := get_viewport().get_visible_rect().size
+	var spot := Vector2(u * size.x, v * size.y)
+	var from := camera.project_ray_origin(spot)
+	var way := camera.project_ray_normal(spot)
+	var found := []
+	var todo: Array[Node] = [get_tree().root]
+	while not todo.is_empty():
+		var one: Node = todo.pop_back()
+		todo.append_array(one.get_children())
+		if not (one is VisualInstance3D) or not one.is_visible_in_tree(): continue
+		var box: AABB = one.global_transform * one.get_aabb()
+		if box.size.length() < 0.01: continue
+		var hit = box.intersects_ray(from, way)
+		if hit == null and not box.has_point(from): continue
+		found.append({
+			"path": str(one.get_path()), "kind": one.get_class(),
+			"at": [snappedf(box.position.x, 1.0), snappedf(box.position.y, 1.0), snappedf(box.position.z, 1.0)],
+			"size": [snappedf(box.size.x, 1.0), snappedf(box.size.y, 1.0), snappedf(box.size.z, 1.0)],
+			"far": snappedf(from.distance_to(hit), 1.0) if hit != null else 0.0,
+		})
+	JavaScriptBridge.eval("window.storyRay = " + JSON.stringify({"eye": [from.x, from.y, from.z], "way": [way.x, way.y, way.z], "pieces": found}) + ";")
 
 
 func _publish_web_state() -> void:
@@ -2181,6 +2261,8 @@ func _publish_web_state() -> void:
 		"stretches": road.stretches.keys() if road != null else [],
 		"visibleStretches": road.stretches.keys().filter(func(id): return road.stretches[id].visible) if road != null else [],
 		"waitedGround": _debug_waited_ground,
+		"coming": str(road._coming.get("id", "")) if road != null and (road._reader != null or road._task >= 0) else "",
+		"near": _near_now(),
 		"earsPlaces": ears.places.size(),
 		"earsRooms": ears._rooms.size(),
 		"notice": hud._notice if hud._notice_left > 0.0 else "",

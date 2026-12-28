@@ -270,3 +270,40 @@ Looked at and measured, not kept: Point Sur from Highway 1, 19 September 2013 (T
 Two tones are wrong. The plain at Point Sur is twice too bright: it is low brown scrub and iceplant, and ours is the aerial photograph's straw under the `dry` tone that fits Bixby's field. It needs a tone of its own stretch, which the road cannot yet be told. And every plant near the eye has a third of the blue it should have (blue over green 0.2 to 0.3, in photographs 0.6 to 0.8), so trees and bushes are yellow where the photographs are grey-green; the trees are also darker than the valley's. Not changed yet: both want a look in Chrome after the change.
 
 Also seen on the sheet: the verge of 5 m of tan gravel fits Bixby and the open coast, and is too broad and too bare under the redwoods; `mcway a` has a grey block in a far crown.
+
+## Sixth step, unfinished at the checkpoint of 29 December 2026 (`wip:`)
+
+Game `feat/highway-alive` is still pinned to Atum World `80c7d89a` (both mains merged, #118). The engine's work of this step is pushed as `f1480f87` on the engine's `feat/highway-alive` (`wip:`), **not pinned here and not seen in a page**. What is in this commit works with the pinned engine: three debug words in `game/story.gd` (`ray:U:V`, `off:PATH` / `on:PATH`, `near:METRES`), options of `tools/road_memory.mjs` (`--probe U,V`, `--probe-off a,b`, `--arrive SECONDS`, `--whole`), and a key `"tints"` in the 15 sheets `game/data/stretches/*/roadside.json` which the pinned engine does not read.
+
+1. **The slab at big_sur: found, no fix of its own.** The game stopped at the join, the ray through the slab (0.42, 0.32 of the picture) meets only big_sur's own pieces of ground, nepenthe's (1.1 to 5 km off, high) and one planting of far trees. Hidden one by one: with `nepenthe/` hidden the slab is gone. It is the ground of the stretch behind, in its right place, over sky where big_sur's own far ground is not drawn yet (it comes 0.5 to 4.5 s later). `--bare` has it, and so has the published page. The page carries no far hills, so my guess of the fifth step was wrong. Its cure is the second point.
+2. **Bare ground after a join: before is measured, after is not.** Seconds from the join until the first edge and the first trees stand within 300 m (`checkpoint/before110.txt`, `before55.txt`; M, Chrome on the mini):
+
+| Join | edge 110 mph | trees 110 | edge 55 mph | trees 55 |
+| --- | --- | --- | --- | --- |
+| kirk_creek | 12.9 | 3.6 | 12.1 | 3.9 |
+| lucia | 7.3 | 2.9 | 7.1 | 3.1 |
+| gamboa | 8.5 | 3.7 | 7.9 | 3.4 |
+| esalen | 11.5 | 3.7 | 10.0 | 3.6 |
+| nepenthe | 11.2 | 3.4 | 11.0 | 3.4 |
+| big_sur | 17.9 | 5.2 | none in 20 s | 6.3 |
+| molera | 14.1 | 4.9 | 15.6 | 6.1 |
+
+   At the other seven joins both stand at 0.0 s. So the verge is late, never missing. A fault of the measurement: at these seven joins the test sets the car down already beyond the line (the road's last 700 to 1,200 m lie in the next stretch's rectangle), so it "crosses" the moment the stretch joins; a drive through (`--whole`) has not been made and is the honest number for 55 mph. The engine's answer (asked by time, sheet and survey asked on `coming`, edge in rings nearest first, plants by their own reach) is written and tested there only.
+3. **Heap: written, not measured.** `Roadside.rings = [300, 600]` in the engine. If it brings less than 30 MB, set it back to `[300.0]`.
+4. **Verge colour: tints are in the sheets, the engine that reads them is not pinned.** Made by `checkpoint/verge_try.sh ID` (the engine's `tools/streets/verge_tone.py`) from the aerial photographs in the main checkout's `build/ID/aerial.png`; then the sheet's `"tints"` copied into `game/data/stretches/ID/roadside.json`. 32 to 90 tints a stretch; medians from sRGB 119 114 92 (bixby) to 173 160 134 (pacific_valley). Not seen in a picture.
+5. **Yellow line: in the engine (`line_yellow` linear 0.541 0.358 0.045, inside the federal box), not seen.**
+
+To go on, each line through `~/Wanderlust-native/tools/heavy.sh` where it opens a window or builds (`REPO` = this checkout, `E` = the engine's):
+
+```sh
+cd $E && sh tests/run.sh country && sh tests/run.sh streets && $GODOT --headless --path . --script res://tests/anka_browser.gd
+cd $REPO/places/bixby && python3 engine.py candidate $E f1480f87f6741544a647c45c3f0b31e03cb9f1b8 feat/highway-alive
+$GODOT --headless --path game --script res://tests/roadside.gd; $GODOT --headless --path game --script res://tests/story.gd
+REPO=$REPO sh sources/road/views/checkpoint/page.sh        # needs 5 GB free; writes ~/Wanderlust-native/work/hw/story
+REPO=$REPO sh sources/road/views/checkpoint/s2.sh after    # ARRIVE lines at 110 and 55 mph, to set beside before*.txt
+REPO=$REPO sh sources/road/views/checkpoint/mem.sh on110 --mode full-road --speed 110 --shots DIR      # and bare110 with --bare: heap, frames, chase14
+```
+
+The scripts are copies of what stood in `~/Wanderlust-native/work/hw` with the paths made relative; they were not run from here. Only on the mini's disk, not in Git: `~/Wanderlust-native/work/hw/slab` (57 MB of pictures of the hiding, `four.png`, `six.png`, `pub2.png`), `hw/mem/*/out.txt` in full, `hw/verge/*.plan.json`.
+
+Kept for the batch after: burnt decks (kirk_creek b, mcway), the grey block at mcway a, the edge line at big_creek a, asphalt patches and tyre tracks, the lucia view, Point Sur's plain, blue in leaves, the valley's conifers, orange road cuts, the lookout's path.
