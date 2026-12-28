@@ -170,7 +170,7 @@ class Part extends RefCounted:
 		parked = null
 		_block = {}
 		_cycles = {}
-		bits = Bits.new()
+		bits.drop()
 		begun = false
 		_drop()
 		_asked = false
@@ -410,6 +410,12 @@ func shine(part: Part) -> void:
 	if part.things: part.things.night(dark)
 	if part.signals: part.signals.power = lerpf(3.0, 1.6, dark)
 	if part.houses: part.houses.light(_rig.sky_light() + _rig.sun_light() * .25, _lit, .55 * (1.0 - smoothstep(-.06, .12, _lit.y)) + .04, 1.0 - smoothstep(-.06, .04, _lit.y))
+
+
+# Whoever leaves the town while a part of it is being built.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		for part in parts: part.bits.drop()
 
 
 func _process(_dt: float) -> void:

@@ -6,11 +6,13 @@ Branch feat/dewey, with main of #109. The town of Santa Monica goes on for six k
 
 **Decisions.** The bluff is a mesh of its own out of the laser, in a hole of the town, whose ground every eight metres would have flattened it. New stretches travel as parcels and leave again with everything they brought. What is built while somebody drives is built 4 ms a frame.
 
-**Found on the way.** The page that measures the drive had dressed the streets twice since it was written, so its numbers for the way to breakfast were too high. A browser without threads stood still for up to 0.86 s where the sea came, for 0.1 to 0.25 where a stretch did. A stretch that had just been left was fetched again at once.
+**Found on the way.** The page that measures the drive had dressed the streets twice since it was written, so its numbers for the way to breakfast were too high. A browser without threads stood still for up to 0.86 s where the sea came, for 0.1 to 0.25 where a stretch did. A stretch that had just been left was fetched again at once. A stretch left while it was still being built stayed in memory for good, because its waiting work held it; `Bits.drop()` lets go of it.
 
 **Went upstream** to Atum World, `feat/guest-room`: banks and bluffs, streets on a shelf, lanes of concrete, balustrades, footbridges and viaducts, traced surfaces, faster cutting of large towns, and work done bit by bit for streets, signals, parked cars, fronts and the sea, each with a test in two settings.
 
-**Checks.** The engine's parts `streets` and `things`, `tests/streets_solid.gd` (way, sea, things), `tests/story.gd`, and Chrome over the whole way.
+**Checks.** The engine's parts `streets` and `things`, `tests/streets_solid.gd` (way, sea, things: 30,603 walls), `tests/story.gd` (138 checks), `tests/saves.gd`, `tests/trip.gd`, `tests/start.gd`, and Chrome over the whole way, with no frame over 38 ms in three drives.
+
+**A wrong claim put right.** This entry named `tests/story.gd` as passed when it was first committed (3f80eb90). It was not: a log from before this work had been read. The test, and `tests/saves.gd`, still held the Incline and the highway for unbuilt cuts. They say now that one drives to both, that N and "Start here" set one down on the road there, and that a stop still unbuilt has no such button.
 
 **Open.** The story's list of shaders has to be recorded anew. No people, traffic, trains or lifeguard towers. Not measured: a MacBook Air, Safari, the whole story on this drive. The coast to Malibu Pier.
 

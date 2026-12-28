@@ -249,7 +249,8 @@ func run() -> void:
 	var dup: Dictionary = scene.journey.pay_order("sm/bubueys")
 	check(not dup.ok and dup.get("already_paid", false) and scene.journey.cash_cents == cash_before - 2013, "No duplicate charge via pay_order")
 
-	# 5. Labelled advances through the 13 unbuilt legs, one named stop per action.
+	# 5. Labelled advances through 13 legs, one named stop per action. Two of them can be driven, and N may still skip them; 11 are unbuilt.
+	var driven_stops := ["incline", "pch"]
 	var expected_cuts := [
 		"incline", "pch", "cross-creek", "santa-barbara", "pismo", "piedras-blancas",
 		"ragged-point", "gorda", "julia-pfeiffer", "bixby", "point-lobos", "santa-cruz", "san-francisco",
@@ -259,7 +260,7 @@ func run() -> void:
 	var hour_before_cuts: float = scene.journey.hour
 	for cp_id in expected_cuts:
 		var next_pin: Dictionary = scene.journey.active_pin()
-		check(next_pin.id == cp_id and next_pin.cut, "Next cut is %s, got %s" % [cp_id, next_pin.get("id", "")])
+		check(next_pin.id == cp_id and next_pin.allow_cut and next_pin.cut == (cp_id not in driven_stops), "Next is %s, which is %s, got %s" % [cp_id, "driven" if cp_id in driven_stops else "a cut", next_pin])
 		if cp_id == "julia-pfeiffer":
 			var spec: Dictionary = scene.journey.scene_spec(next_pin.scene)
 			var start: String = spec.start_stretch
@@ -294,6 +295,11 @@ func run() -> void:
 			check(road_saved.get("stretch", "") == "point_sur" and road_saved.get("journey", {}).get("active_scene", "") == "big_sur", "Streamed road saves active_scene and stretch for async reload restore")
 			scene.road.later = null
 			scene.keep.every = 12.0
+		if cp_id in driven_stops:
+			var on: float = scene.town.footing.floor_height_at(scene.walker.body)
+			check(next_pin.at.is_finite() and Vector2(scene.walker.body.x - next_pin.at.x, scene.walker.body.z - next_pin.at.z).length() < next_pin.radius, "N reaches %s (%s)" % [cp_id, scene.walker.body])
+			check(absf(scene.walker.body.y - on) < 0.3 and scene.ride.near(scene.walker.body), "and one stands there on the ground beside the car")
+			check(scene.road == null and scene.journey.active_scene == "sm", "still in the same town")
 		if cp_id == "bixby":
 			check(scene.road.here.id == next_pin.stretch and scene.walker.body.distance_to(next_pin.at) < next_pin.radius and scene.ride.near(scene.walker.body), "N reaches Bixby in its own frame, beside the car")
 		if cp_id in ["point-lobos", "santa-cruz"]:

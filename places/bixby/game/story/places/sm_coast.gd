@@ -23,6 +23,11 @@ var _was := 0.0
 var _asked := false
 
 
+# Whoever leaves the town while a part of it is being built.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE: bits.drop()
+
+
 func arrive(eye: Vector3) -> void:
 	if eye.x > COMES or not _here(): return
 	_begin()
@@ -56,7 +61,7 @@ var _left := false
 func _leave(camera: Camera3D) -> void:
 	for one in get_children(): one.queue_free()
 	sea = null
-	bits = Bits.new()
+	bits.drop()
 	_begun = false
 	if later: Later.drop_pack(HERE.trim_suffix("/"))
 	_asked = false
