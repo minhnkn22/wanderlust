@@ -40,6 +40,7 @@ const BUBUEYS_PARCELS := [
 	"res://data/story/sm_bubueys/room_light",
 ]
 const CAFE_SOUNDS := "res://assets/sounds/cafe"
+const PARKED_PARCEL := "res://assets/cars/sm_parked"
 const ROAD_SCANS_PARCEL := "res://assets/road_scans"
 const ROAD_SCANS_MANIFEST := "res://data/road_scans.json"
 const FIGURES := ["pf", "pm"]
@@ -88,6 +89,12 @@ var over_shoulder := true
 var you: Player
 var _foot_speed := 0.0
 var who := "pf"
+var figure_fmt := FIGURE
+var _saved_who := ""
+var _want_who := ""
+var _figure_bringing := false
+var _figure_rests := 0
+var _figure_tries := 0
 # On the way to the car's door, and then "in" or "out" while they pass through it.
 var _to_door := false
 var _door_way := []
@@ -332,16 +339,21 @@ func _bubueys_parcels_ready() -> bool:
 	for p in BUBUEYS_PARCELS:
 		if not Later.whole(p):
 			return false
+	if OS.has_feature("web") and not Later.whole(PARKED_PARCEL, "ready") and not FileAccess.file_exists("res://assets/cars/vw_t1/far.glb.bin"):
+		return false
 	return true
 
 
 func _bring_bubueys() -> void:
+	ears.prefetch_cafe()
 	if _bringing_bubueys:
 		return
 	_bringing_bubueys = true
 	# Heard picks up the sound bank separately. A late recording must not hide the café.
 	for p in BUBUEYS_PARCELS + [CAFE_SOUNDS]:
 		later.bring(p, func() -> void: pass, 50.0)
+	if OS.has_feature("web") and not Later.whole(PARKED_PARCEL, "ready") and not FileAccess.file_exists("res://assets/cars/vw_t1/far.glb.bin"):
+		later.bring(PARKED_PARCEL, func() -> void: pass, 50.0, "ready")
 
 
 func _drop_bubueys_packs() -> void:
@@ -1272,9 +1284,7 @@ func act(id: String) -> void:
 			pitch = 0.0
 		"who":
 			if you == null: return
-			_be(FIGURES[(FIGURES.find(who) + 1) % FIGURES.size()])
-			hud.say("Someone else takes the trip", 1.8)
-			_save_now()
+			_switch_figure(FIGURES[(FIGURES.find(who) + 1) % FIGURES.size()])
 		"rescue":
 			if ride and ride.seated:
 				if journey.battery <= 0.0:
@@ -1364,6 +1374,8 @@ func _settled(at_most := 6.0) -> void:
 			if _restoring_road or not is_processing():
 				town.follow(camera.global_position)
 				_show_places(camera.global_position, true)
+			if extra_shells.has("sm/streets") and extra_shells["sm/streets"].drawn():
+				extra_shells["sm/streets"].root.step_curtain(camera.global_position)
 			await get_tree().process_frame
 			if not is_inside_tree(): return
 		_stood = _places_whole()
@@ -1676,6 +1688,7 @@ func _process(dt: float) -> void:
 			if next_to.is_finite():
 				ride.go(next_to)
 	_check_venue_cues()
+	_tend_figure()
 	_ahead_step()
 	hud.show_now(dt)
 	if OS.has_feature("web"):
@@ -1774,11 +1787,96 @@ func _sync_camera(dt: float) -> void:
 		camera.rotation = Vector3(pitch, yaw, 0.0)
 
 
+func _figure_folder(one: String) -> String: return figure_fmt % one
+
+
 # Another figure. The one there was stays if it cannot be read.
-func _be(one: String) -> void:
-	if you == null or one == who: return
+func _be(one: String) -> bool:
+	if you == null: return false
+	if one == who: return true
 	you.cut()
-	if you.open(FIGURE % one): who = one
+	if you.open(_figure_folder(one)):
+		who = one
+		return true
+	return false
+
+
+func _figure_ready(one: String) -> bool:
+	var folder := _figure_folder(one)
+	return FileAccess.file_exists(folder.path_join("player.json")) and Later.whole(folder, "player.json")
+
+
+func _try_open_figure(one: String, announce := false) -> bool:
+	if not _figure_ready(one): return false
+	var folder := _figure_folder(one)
+	var ok := _be(one)
+	if one != FIGURES[0] and (OS.has_feature("web") or Later._packs.has(folder)):
+		Later.drop_pack(folder)
+	if ok:
+		_saved_who = ""
+		_want_who = ""
+		_figure_tries = 0
+		_figure_rests = 0
+		if announce:
+			hud.say("Someone else takes the trip", 1.8)
+			_save_now()
+		return true
+	_figure_tries += 1
+	_figure_rests = Time.get_ticks_msec() + mini(2000 << mini(_figure_tries, 4), 30000)
+	return false
+
+
+func _tend_figure() -> void:
+	var target := _want_who if _want_who != "" else _saved_who
+	if target == "" or target == who or you == null: return
+	if _figure_bringing or Time.get_ticks_msec() < _figure_rests: return
+	var announce := _want_who == target
+	if _figure_ready(target):
+		_try_open_figure(target, announce)
+		return
+	if later == null or (not OS.has_feature("web") and later.from.is_empty()): return
+	_figure_bringing = true
+	var folder := _figure_folder(target)
+	later.bring(folder, func() -> void:
+		_figure_bringing = false
+		var now_target := _want_who if _want_who != "" else _saved_who
+		if now_target != target: return
+		_try_open_figure(target, _want_who == target), 0.0, "player.json")
+
+
+func _switch_figure(one: String) -> void:
+	if you == null or one == who: return
+	if one == FIGURES[0]:
+		if _be(one):
+			_saved_who = ""
+			_want_who = ""
+			hud.say("Someone else takes the trip", 1.8)
+			_save_now()
+		else:
+			hud.say("The other traveller has not come yet", 2.5)
+		return
+	if _figure_ready(one):
+		if not _try_open_figure(one, true):
+			hud.say("The other traveller has not come yet", 2.5)
+		return
+	_want_who = one
+	_figure_rests = 0
+	hud.say("The other traveller has not come yet", 2.5)
+	_tend_figure()
+
+
+func _prepare_figure(one: String) -> bool:
+	if _figure_ready(one): return true
+	if later == null or (not OS.has_feature("web") and later.from.is_empty()): return false
+	var folder := _figure_folder(one)
+	later.bring(folder, func() -> void: pass, 0.0, "player.json")
+	var began := Time.get_ticks_msec()
+	while not _figure_ready(one) and _worth_waiting(began, road_load_timeout_ms):
+		await get_tree().process_frame
+	if not _figure_ready(one):
+		later.cancel(folder + ".pck")
+		return false
+	return true
 
 
 # Whoever plays, where they are, and as much of them as this view can show.
@@ -2082,7 +2180,7 @@ func snapshot() -> Dictionary:
 		"doors": door_states,
 		"ride": ride.state() if ride else kept.get("ride", {}),
 		"over_shoulder": over_shoulder,
-		"who": who,
+		"who": _saved_who if _saved_who in FIGURES else who,
 		"journey": journey.snapshot(),
 	}, true)
 	if road != null and road.here != null:
@@ -2100,7 +2198,14 @@ func _restore(from: Dictionary) -> void:
 	# From before there were four views.
 	if from.get("ride") is Dictionary and not from.ride.has("view"): from.ride.view = "chase"
 	over_shoulder = bool(from.get("over_shoulder", true))
-	if from.get("who") in FIGURES: _be(from.who)
+	var wanted_who := str(from.get("who", ""))
+	var need_fig := wanted_who in FIGURES and wanted_who != who
+	if need_fig:
+		_saved_who = wanted_who
+		if _figure_ready(wanted_who) and _try_open_figure(wanted_who, false):
+			need_fig = false
+	else:
+		_saved_who = ""
 	if from.get("journey") is Dictionary:
 		journey.restore(from.journey)
 	var saved_stretch := str(from.get("stretch", ""))
@@ -2123,7 +2228,7 @@ func _restore(from: Dictionary) -> void:
 		saved_stretch = ""
 		# A page has the first streets of a town from the start. What stands further on still has to come, as does a city with parcels.
 		var afar := saved_at.is_finite() and saved_at.distance_to(_entry(spec)) > AFAR
-		if OS.has_feature("web") and (spec.has("parcels") or afar):
+		if OS.has_feature("web") and (spec.has("parcels") or afar or need_fig):
 			_restoring_road = true
 			_restore_road_async.call_deferred(from, journey.active_scene, "", saved_at)
 			return
@@ -2164,6 +2269,11 @@ func _apply_saved_pose(from: Dictionary) -> void:
 
 
 func _restore_road_async(from: Dictionary, scene_id: String, saved_stretch: String, saved_at: Vector3) -> void:
+	var wanted_who := str(from.get("who", ""))
+	if wanted_who in FIGURES and wanted_who != who:
+		_saved_who = wanted_who
+		if await _prepare_figure(wanted_who):
+			_try_open_figure(wanted_who, false)
 	var spec: Dictionary = journey.scene_spec(scene_id)
 	ahead.ask(scene_id, true)
 	var staged: Dictionary = await _stage_road_candidate(spec, saved_stretch, saved_at) if spec.has("road") else {"ok": await _prepare_parcels(spec)}
