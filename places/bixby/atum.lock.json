@@ -1,7 +1,7 @@
 {
  "version": 2,
  "repository": "https://github.com/anka-ventures-labs/atum-world",
- "commit": "8cebe9a898127bdc0763216028f7121188b9d1b9",
+ "commit": "972872475db79e77f31946848c06f51d74de6be6",
  "trees": {
   "addons/anka_world": "game/addons/anka_world",
   "tools": "atum/tools",
@@ -315,7 +315,7 @@
   "game/addons/anka_world/architecture/fitting.gdshader": "32adf55f75fd3233d1e2aed653d8e0624755b6c2053c17439b05b90010db5e8f",
   "game/addons/anka_world/architecture/frame.gdshader": "e7e56aafb00073947353418d5961d78b439af91ffd55dd1f430a281afff97f7b",
   "game/addons/anka_world/architecture/frames.gd": "6f3caef8919a4ecf343203342ed89c81f813be20892e81e169928349895c39a0",
-  "game/addons/anka_world/architecture/homes.gd": "cb68692c3f735fcd528088f6df78b83852a7cbb83f998b26d8314b19680386ca",
+  "game/addons/anka_world/architecture/homes.gd": "c0a8bc38c494321b9edfafae6007f4aefe4f221f3db103e1f7fc9251171ed156",
   "game/addons/anka_world/architecture/kit.gd": "5afaa924ced4a63ebdcc212b8ed3327aa6351799b2333fc47510c5b54645bd15",
   "game/addons/anka_world/architecture/painted.gd": "9a7f78a550e6df877e1cee0ec6d5b814d15307271177b8b65bd068e679bc9c73",
   "game/addons/anka_world/architecture/painted.gdshader": "66674c045615aef0fa401a1ff1eb7fc599d9941176e9f9bf110b54873b62b6e6",

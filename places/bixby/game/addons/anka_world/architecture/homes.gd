@@ -3,7 +3,7 @@ extends Node3D
 ##
 ##   var homes := Homes.new()
 ##   add_child(homes)
-##   homes.open("res://data/homes")                                  # or begin(folder, bits) for a few milliseconds in a frame: display/bits.gd
+##   homes.open(FOLDER)                                             # or begin(folder, bits) for a few milliseconds in a frame: display/bits.gd
 ##   homes.light(sky_top, sky_low, daylight, lamps)                  # whenever the hour changes, as painted.gd has it
 ##
 ## Each square of the town is one node for what one sees from afar and one for what one sees within `fine` metres, with at most three surfaces each: paint, roofs and glass. Nothing has to be called

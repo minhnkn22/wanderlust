@@ -652,13 +652,14 @@ if (mode === 'road') {
   assert(s.previewCount === 4 && s.activeScene === 'sm', `It drives to the Pacific Coast Highway by itself (${s.previewCount}, ${(s.drivenMetres - top).toFixed(0)} m)`)
   await sleep(1500)
   await shoot('sea-highway')
+  // It drives on by itself: the wheel back, and stop.
+  if ((await getState()).itself) await page.keyboard.press('KeyG')
+  await page.keyboard.down('Space')
+  for (let i = 0; i < 80 && (await getState()).speed > 0.1; i++) await sleep(100)
+  await page.keyboard.up('Space')
   if (!recordOut) {
     // Whoever opens the page again here finds the streets standing when the curtain lifts.
     aheadBefore = await page.evaluate(() => { const a = window.atumAhead; return a && { all: a.all, done: a.done, missed: a.missed } })
-    if (s.itself) await page.keyboard.press('KeyG')
-    await page.keyboard.down('Space')
-    for (let i = 0; i < 80 && (await getState()).speed > 0.1; i++) await sleep(100)
-    await page.keyboard.up('Space')
     await page.evaluate(() => { sessionStorage.setItem('storyKeepSave', '1'); window.storyDebug.saveNow() })
     await sleep(1200)
     const left = await getState()
