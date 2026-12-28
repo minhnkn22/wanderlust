@@ -409,4 +409,4 @@ After the review of 28 December a saved trip more than `AFAR` (250 m) from a tow
 - An estate has one builder and one painter: `planes.estates()` finds a court of some forty small bungalows north of the way by their width, roofs and gaps, and all of them get one paint. Plane trees had torn some of their roofs in the laser survey and made one of two others; these stand on their outlines of the map, under the roof that their fellows have (`planes.hipped()`).
 - The far sections of the town carry the colours of their ground and their gardens themselves (`tools/streets/carry.py`): 1.77 MB less in the first download, and what a stretch adds to the gardens no longer goes there.
 - Plain houses with a shadow up to 60 m instead of 45 were to save a second draw of every shape. At six places it changed 0, 0, -3, +8, +28 and 0 draws of some 400. It stays at 45.
-
+- `story_browser_check.mjs --on SSH_HOST --url PAGE` plays the check on another Mac, in a hidden Chrome with a temporary profile, over SSH. The page has to be served there. It asks that Mac for the memory, and leaves nothing behind. Without `--shots` it takes no pictures, which stop the page on a sharp screen.
