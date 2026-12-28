@@ -222,6 +222,39 @@ Draws by part, in the thirty views (with the part hidden and shown): trees at mo
 
 `chase14.jpg`: the chase view, which is what a player sees, just after each of the 14 joins of that drive. Open faults seen in the chase view at the joins: at the southern start of kirk_creek the verge stands as two brown bands in the sky with tufts around them (not the sheet: no point of an edge lies far from the next, and all lie on the stretch's own ground; not ground that is still arriving: the roadside now waits for it; cause not found); at big_sur a slab of far ground stands in the sky to the north for a moment after the join.
 
+### Fifth step: the faults at the joins, shaders recorded with plants on, on main with the memory batch (29 December 2026)
+
+Atum World `c621e4db` (with main `011223d3`), the game with main after #117. The same drive: 15 stretches, Chrome on the Mac mini (a returning visitor's numbers: macOS keeps Chrome's Metal pipelines outside the profile), 110 mph, device pixel ratio 1, 14 joins, no errors in either run. `tools/story_programs.json.xz` was recorded on this page with plants and roadside on (`tools/story_record.sh`, 768 programs).
+
+| Stretch | Graphics MB, with | without | Tab and graphics MB, with | without | over | Draws, with | without | Median ms | Worst frame ms, with | without |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| pacific_valley | 1126 | 1090 | 2111 | 2049 | +62 | 816 | 735 | 16.7 | 50 | 50 |
+| kirk_creek | 1111 | 1097 | 2215 | 2173 | +42 | 732 | 788 | 16.7 | 67 | 83 |
+| lucia | 1026 | 1018 | 2106 | 2074 | +32 | 542 | 544 | 16.7 | 67 | 283 |
+| gamboa | 1058 | 1033 | 2153 | 2059 | +94 | 800 | 804 | 16.7 | 67 | 67 |
+| big_creek | 1191 | 1145 | 2249 | 2166 | +83 | 1245 | 1174 | 16.7 | 83 | 33 |
+| esalen | 1135 | 1118 | 2244 | 2181 | +63 | 743 | 742 | 16.7 | 100 | 67 |
+| mcway | 1205 | 1157 | 2295 | 2184 | +111 | 1053 | 907 | 16.7 | 100 | 133 |
+| partington | 1241 | 1190 | 2342 | 2226 | +116 | 1358 | 1238 | 16.7 | 67 | 33 |
+| nepenthe | 1168 | 1146 | 2360 | 2229 | +131 | 912 | 906 | 16.7 | 100 | 67 |
+| big_sur | 1156 | 1123 | 2297 | 2220 | +77 | 1154 | 1093 | 16.7 | 83 | 83 |
+| molera | 1144 | 1094 | 2271 | 2182 | +89 | 910 | 875 | 16.7 | 83 | 83 |
+| point_sur | 1266 | 1205 | 2415 | 2266 | +149 | 1144 | 1045 | 16.7 | 83 | 50 |
+| little_sur | 1214 | 1156 | 2383 | 2217 | +166 | 937 | 830 | 16.7 | 34 | 33 |
+| bixby | 1157 | 1096 | 2323 | 2171 | +152 | 1124 | 1005 | 16.7 | 67 | 33 |
+
+- Median 16.7 ms everywhere. Draws at most 146 over the bare page. Graphics at most 61 MB over (point_sur and bixby 61, budget 60).
+- Worst frame with plants and roadside: 34 to 100 ms; one frame over 100 ms in the whole drive (esalen, 100.1). The bare page has 33 to 283 ms on the same drive. The frames of 367 to 633 ms of the fourth step are gone with the recorded programs. Still compiled on the way with plants on: 36 programs by the end (`missed`), none on the bare page; the recording's own last round misses 15, so one pass of recording does not find them all.
+- Tab and graphics together: 32 to 166 MB over the bare page; inside 80 on pacific_valley, kirk_creek, lucia, esalen and big_sur, over on the other nine. The heap now grows in small steps (to 385 MB with, 317 MB without), and what is in use at the joins is the same with and without (290 against 295 MB at Bixby): the 68 MB are a height the heap reaches once while plants and a roadside arrive, and a heap never shrinks.
+
+The faults in the sky:
+
+- kirk_creek's two brown bands were the verge of the stretch behind (pacific_valley), measured in the page: none of its points stood more than 2 m over its own ground, but its sheet reaches over the neighbour's ground, where its own ground is not drawn and is not the neighbour's. Each stretch now lays its roadside only on its own ground (`Roadside.only`). Gone in `chase14.jpg`.
+- big_sur's slab of far ground hangs there at the join and is gone four seconds later (`chase14_later.jpg`). The hills now give way only where a stretch's ground is drawn, which was a real gap but not this one: the slab is still there. Not found.
+- Bare ground without plants, verge or detail right after a join (kirk_creek, lucia, gamboa, esalen, big_sur, molera): only at the seven joins where the car arrives before the stretch does at 110 mph; four seconds on plants stand everywhere, and the verge on all but kirk_creek, gamboa and esalen. Not driven at 55 mph yet.
+
+`chase14.jpg` is the chase view just after each join of this drive, `chase14_later.jpg` four seconds on. `sheet15.jpg` is of the fourth step.
+
 ### Two more stretches beside their photographs
 
 Looked at and measured, not kept: Point Sur from Highway 1, 19 September 2013 (Tuxyso, CC BY-SA 3.0) and 25 June 2005 (Hest6960, public domain); Highway 1's bridge over the Big Sur River, 11 March 2025 (Joe Mabel, CC BY-SA 4.0), all on Wikimedia Commons. Medians of patches, sRGB:
