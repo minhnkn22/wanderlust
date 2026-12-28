@@ -43,6 +43,21 @@ Found by that test: after a jump to a place not yet built one stood at height 0 
 ## Two figures beside the story · 28 December 2026
 
 Pinned Atum World `145d8c1c` on feat/the-traveller. The [traveller test](places/bixby/tests/traveller.gd) sets each player on a 12 cm kerb. The engine tests cover planted feet, turns, the wheel and a cut during boarding. The [lab note](docs/traveller.md) records the fixed views, the ankle scale fix and the remaining checks.
+
+## Houses and gardens on the first 300 m, whole · 28 December 2026
+
+Branch feat/dewey, with Atum World `feat/guest-room` (`263da1d8`). From Dewey Street along 23rd Street 66 houses in 18 squares stand under their own roofs, with windows, doors, steps, garages, chimneys and gutters, in gardens with lawns, beds, drives and paths where the photographs show them. [What is measured, inferred and invented](places/bixby/sources/streets/sm/README.md#houses-and-gardens-whole) · [pictures beside the photographs](places/bixby/docs/sunset_park.webp) · [what it costs](places/bixby/STATE.md).
+
+**Decisions.** Every slope of a roof is a plane in the laser's points, so a house has the form it has there, and no kit of roofs. What a wall looks like is inferred from size, height, roof and form, and said so. Colours of roofs come from three summers of photographs, paint is invented. No house was looked at one by one. This is the first slice: the way on to Bubuey's keeps its plain houses until this one is approved.
+
+**Mended on the way.** The park above the California Incline had hung down in teeth: the road's bed reached through the bluff, one gully was cut off, and the coarse model of the park stood 4 m too high. A first repair let the road's right half climb to the park. Both are gone, and across the Incline the ground is now as level as before (1.41 m at its joint with the highway, 1.54 before). Crowns of low fan palms were pressed flat because only tall ones had been grown: there is a low one now, and two more date palms.
+
+**Went upstream:** `tools/houses/planes.py` and `homes.py`, `tools/streets/gardens.py`, `architecture/homes.gd` with `roofing.gdshader`, gardens in `streets/sheet.gdshader`, banks in `tools/measuring/ground.py`, square hedges, each tested in two settings.
+
+**Checks.** The engine's part `country`; story 138 checks, saves 58, trip 53, pull-in 22, start and Fort Point OK, `tests/streets_solid.gd` with 42,057 walls and none too near the way; Chrome, see STATE.md. **Put right:** the hand-in of the slice before this one and the message of merge `ad7ffe60` said saves 48 and trip 31. The logs of that state say 58 and 53.
+
+**Open.** The way on to Bubuey's. Blades on the lawns. Trees and houses farther than some 90 m from the way. The story's list of shaders has to be recorded anew.
+
 ## From Bubuey's down the California Incline to the sea · 28 December 2026
 
 Branch feat/dewey, with main of #109. The town of Santa Monica goes on for six kilometres: Stewart Street, Olympic Boulevard, Lincoln and Santa Monica Boulevards, Ocean Avenue, the California Incline and the first 500 m of the Pacific Coast Highway, before the fires of January 2025. One drives there from Bubuey's without a cut, also with G. [What is measured, inferred and invented](places/bixby/sources/streets/sm/README.md#from-berkeley-street-down-to-the-sea) · [beside the photograph](places/bixby/docs/to_the_sea.webp) · [what it costs](places/bixby/STATE.md).

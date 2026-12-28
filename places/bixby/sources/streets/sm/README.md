@@ -21,6 +21,8 @@ built from this folder. Zero is 34.0207775 N, 118.461037 W, x to the east, z to 
 | `trees.json`, `plants.json` | What `tools/landscape/growth.py` is told, and the fifteen kinds that `tools/planting/grow.py` grows, each street tree slender and broad |
 | `street.py`, `street.json` | What stands beside the way: poles and wires, lamps, signs, bus stops, the masts of the signals, cars at the kerb, the bridge. The plan of `tools/kerbside/street.py`, and `sm_street/block.json` for the game |
 | `kerb.py` | How far a place is inside the drawn asphalt, and where somebody steps back to who stands in it |
+| `homes_fetch.py`, `homes.py` | The first 420 m of the way whole: fetches the laser's points and three aerial photographs, measures roofs and ground, draws houses and gardens. What is measured, inferred and invented stands in the head of `homes.py` and below |
+| `homes.json`, `yards.webp`, `yards.json` | What was measured there: 552 slopes of 81 houses with their colours and chimneys; and the ground in cells of a quarter of a metre, red a lawn, green a bed, blue paved, clear where a tree hid it |
 | `styles.py`, `houses_styles.json` | The kinds of houses, their windows, doors, garages and paint: inferred or invented, none of them looked at one by one |
 
 ```sh
@@ -82,6 +84,29 @@ driver's seat and from above.
 
 **What it costs.** With both mains of 28 December and the engine's `feat/guest-room` the whole story passes (`tests/story.gd`, 131 checks). `tests/streets_drive.gd` drives the way in Chrome at 40 miles an hour, 1280 by 720 on an M2 Mac mini without threads: see [STATE.md](../../../STATE.md). The last drive over the whole way, with everything in it, had no frame over 25 ms. It must be exported with `renderer.js` of the engine, as `tools/story_web.py` does, or all that is white burns out.
 
+## Houses and gardens, whole
+
+```sh
+python3 homes_fetch.py ATUM WORK 0 420 75      # 40 s
+python3 homes.py ATUM WORK measure             # 15 s. homes.json, yards.webp
+python3 homes.py ATUM WORK draw                # 15 s. game/data/story/sm_homes, sm_streets/yards.*, shrubs behind the trees in sm_plants, and WORK/houses_left.json
+(cd ATUM; python3 -m tools.houses.dress WORK/houses_left.json .../sm/houses_styles.json OUT)      # the plain houses that are left: OUT goes to game/data/story/sm_houses
+```
+
+`plants.py place` writes the trees without these shrubs, so `draw` comes after it.
+
+- **Measured** (USGS laser survey of 2023, public domain): each slope of each roof, its eaves, ridges, hips and valleys, chimneys, how high every part stands. In the middle 94 % of a house's survey lies within 15 cm of what is drawn. (NAIP of 2020, 2022 and 2024, public
+  domain): the colours of roofs, lawns, beds and paving where no tree hides them.
+- **Inferred**: where a wall stands below its eaves, which side is the front (the nearest street that is no alley), a garage where a paved strip ends at a wall, and the kind of house, by its size, height, form and roof. The kinds are those of Sunset Park: bungalow, cottage,
+  low ranch house, white Spanish house with tiles, box of the last years, garage or shed behind.
+- **Invented**: windows, doors, paint, sills, gutters, vents, meters, lamps, and which shrub stands in a bed. No house was looked at one by one. No address, parcel, name or tax row was asked for or kept, and nothing here shows how somebody lives.
+- The square round the guest room keeps the houses of `sm_dewey_block.gd`.
+- **Beds** are planted as far as one sees into a garden from the street, 24 m from its middle: low shrubs in drifts of one kind, 5,727 with those along the walls. Where a bed is comes from the photographs and the laser, what grows in it is invented.
+- **Not there yet:** trees and houses farther than some 90 m from the way, where the extract of the map and the tree survey end. One sees it from above and at the end of a side street, not from the way. Blades on the lawns.
+
+[Pictures](../../../docs/sunset_park.webp), from above, left then right: a house of this kind (photograph "North of Montana Santa Monica CA5" by Sunsetwatcher, Wikimedia Commons, 2012, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), cropped; another street, for the manner only) and one in the game;
+the chase view at 23rd Street and the driver's seat; two views in Chrome; the aerial photograph of 2022 (NAIP, USDA, public domain) and the game from 170 m. The sheet as a whole is under CC BY-SA 3.0 because of the first. It is not shipped with the game.
+
 ## From Berkeley Street down to the sea
 
 Six more kilometres in the same town: Stewart Street, Olympic Boulevard, Lincoln Boulevard, Santa Monica Boulevard, Ocean Avenue, the California Incline and the first 500 m of the Pacific Coast Highway. They stand as they were before the fires of January 2025. Of the photograph of that month
@@ -91,6 +116,7 @@ only the road's own surface, paint and kerbs were taken. The town has 949 sectio
 | --- | --- |
 | `kerbs_sea.json`, `trace_sea.py` | Both kerbs of the six streets out of the laser's points of 2023 (ATUM `tools/streets/kerbs.py`), and the paint, crossings and medians read off two photographs. Which photograph counts where stands at its head. It writes into the same `traced.json` |
 | `olympic/`, `shore/` | What the folder above has for the first part of the way, for metres 380 to 3010 and 2970 to 6060: `leg.json`, the plan and measures of the houses, `edges.json`, `trees_known.json`, `high.npz`, `stands.json`, `street.json`. The scripts take the name as their last word |
+| `park.tif` | Bare ground of the bluff and of Palisades Park every 2 m, by `bluff.py`, for `ground.json`: the coarse model beyond `laser.tif` lifts the edge of the park by four metres |
 | `bluff.py`, `bluff.npz`, `bluff.json` | The bluff beside the Incline and the highway every metre, from the laser, and what ATUM `tools/streets/bank.py` is told. The town leaves a hole for it (`holes` in `changes.json`) |
 | `sea.py`, `pier.json` | Santa Monica Bay, the beach, the mountains to Point Dume, Palos Verdes and the pier |
 
