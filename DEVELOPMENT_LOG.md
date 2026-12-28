@@ -1,5 +1,21 @@
 # Wanderlust development log
 
+## Web memory Step 1 (MEMFS elimination) & Step 2 shader-cost experiment (`feat/one-trip`, Atum World `c915c3bc`) · 28 December 2026
+
+Merged `origin/feat/to-the-sea` into `feat/one-trip` on both repos (`ad3184c8` / `39896107`) and measured `dpr=1` `footprint -p` (Tab + GPU) at start of story (Dewey room) and after the full 17/17 story (`sf_bush`):
+
+- **Step 2 quick experiment (shader program cost, before building anything)**:
+  - Full `programs.json` (`glProgs=483`, `ahead.all=224`): Start `623` Tab + `823` GPU = **`1,446 MB`**.
+  - Half startup list (`glProgs=338`, `ahead.all=112`, `97` compile misses): Start `656` Tab + `875` GPU = **`1,531 MB`** (`+85 MB` worse from live compile misses).
+  - Empty `programs.json` (`glProgs=197`, zero pre-compile): Start `637` Tab + `788` GPU = **`1,425 MB`** (`-21 MB` total, GPU `-35 MB`, Tab `+14 MB` for removing all 286 extra programs, ~0.07–0.12 MB/program). Because Godot itself already needs 197 programs at start, deferring the ~86 unclaimed startup programs would save `< 10 MB` (`< 20 MB` threshold), so Step 2 is skipped.
+- **Step 1 (Row 4 — files staying in MEMFS forever; zero visual change)**:
+  - Atum World `c915c3bc`: added `Bank.open_later()`, lazy `Bed` stream loading on deferred banks, `Voices` null-stream guard, `Town.read_from_bytes()`, `Town.set_network()` / `Footing.set_network()`, and `Sheet.set_colours()`.
+  - Wanderlust: moved `data/story/sm` (955 files, dropping unused `buildings.json`), `assets/sounds/everyday/sounds.bin` (sliced to 90 per-clip QOA files under `parts/assets/sounds/everyday/clips/`), `data/story/sm_plants`, `data/story/sm_houses`, `data/story/sm_street`, `data/story/sm_dewey` outside (`block.glb.bin` + `plants/`), `assets/cars/model_y`, and `assets/people/players/{pf,pm}` out of `index.pck` into `parts/` via `Later` (`ask()` / `bring()` + immediate `Later.drop_pack()`). Verified `sm_houses_olympic`, `sm_street_olympic`, `sm_houses_shore`, `sm_street_shore`, `sm_bluff`, `sm_sea` already stream and drop via `on_the_way`.
+  - **`index.pck`**: **`102 MB → 29 MB`** (`-73 MB` permanent MEMFS eliminated).
+  - **Before vs After (`dpr=1`, 15 stretches cached, `--no-pack`, `0` errors, `story_browser_check.mjs --mode story` 35/35 PASS)**:
+    - Start: `683` Tab + `911` GPU = **`1,594 MB`** → `630` Tab + `902` GPU = **`1,532 MB`** (`-62 MB`; `jsHeap` `166.7 → 75.3 MB`, `-91.4 MB`).
+    - End (17/17 `sf_bush`): `1,065` Tab + `973` GPU = **`2,038 MB`** → `1,005` Tab + `975` GPU = **`1,980 MB`** (`-58 MB`; `jsHeap` `199.8 → 126.8 MB`, `-73.0 MB`; total transfer `500.2 → 458.9 MB`).
+
 ## Dewey Street spike diagnosis/fix and start-of-story footprint breakdown (`feat/one-trip`, Atum World `ccf35e57`) · 28 December 2026
 
 Merged `origin/feat/the-coast-alive` (`3e1adb8e`) and engine `origin/main` (`f9c00f03`, PR #100), diagnosed the deterministic ~117 ms warm (~350 ms cold) Dewey Street frame spike on the way to breakfast via Chrome CDP tracing + headless microsecond profiling, fixed all four CPU causes in Atum World (`6ccd2aa4`, `2d6e992e`, `ccf35e57`, pinned in `places/bixby/atum.lock.json`) with zero visual change, and measured the start-of-story memory footprint breakdown (`dpr=1`, measurement only, no code changes).

@@ -51,6 +51,7 @@ var _plain := {}
 var _asking := {}
 var _ready := {}
 var _gen := 0
+var _preloaded_net: Network = null
 
 
 func open(at: String) -> bool: return take(read(at))
@@ -68,6 +69,23 @@ static func read(at: String) -> Dictionary:
 		if out.land.is_empty(): return {}
 	out.footing.open(got, at, out.land.heights if out.has("land") else null)
 	return out
+
+
+## Same as read(), from already-fetched buffers (avoids keeping town files in browser MEMFS).
+static func read_from_bytes(at: String, town_text: String, levels_bytes: PackedByteArray, walls_bytes: PackedByteArray) -> Dictionary:
+	var got = JSON.parse_string(town_text)
+	if not got is Dictionary or got.get("version") != 1.0:
+		push_error("No town of version 1 in " + at)
+		return {}
+	var out := {"folder": at, "plan": got, "footing": Footing.new()}
+	out.footing.open_from_bytes(got, at, levels_bytes, walls_bytes)
+	return out
+
+
+## Supplies a pre-parsed Network (e.g. streamed via Later) so network() and footing._find_streets() need no network.json on disk.
+func set_network(net: Network) -> void:
+	_preloaded_net = net
+	if footing: footing.set_network(net)
 
 
 func take(got: Dictionary) -> bool:
@@ -104,8 +122,13 @@ func _exit_tree() -> void:
 
 
 func network() -> Network:
+	if _preloaded_net != null:
+		var kept := _preloaded_net
+		_preloaded_net = null
+		return kept
 	var net := Network.new()
 	net.open(folder)
+	if footing: footing.set_network(net)
 	return net
 
 

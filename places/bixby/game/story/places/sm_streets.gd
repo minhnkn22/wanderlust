@@ -3,6 +3,7 @@ extends Node3D
 ## town beside it. The ground and the outlines of the houses stay with the town; trunks, hedges, posts, parked cars and garden walls are told to it here, once, as walls.
 const Sheet := preload("res://addons/anka_world/streets/sheet.gd")
 const Fronts := preload("res://addons/anka_world/fronts/fronts.gd")
+const Grove := preload("res://addons/anka_world/planting/grove.gd")
 const Thicket := preload("res://addons/anka_world/planting/thicket.gd")
 const Hedges := preload("res://addons/anka_world/planting/hedges.gd")
 const Growth := preload("res://addons/anka_world/planting/growth.gd")
@@ -20,6 +21,7 @@ const DEWEY := "res://data/story/sm_dewey/"
 const BLUFF := "res://data/story/sm_bluff"
 const HERE := "res://data/story/sm_streets/"
 const PLANTS := "res://data/story/sm_plants/"
+const PLANTS_DIR := "res://data/story/sm_plants"
 const STORY := "res://data/story/"
 ## Metres from the eye at which the houses and street things of a stretch come, and at which they go again.
 const COMES := 430.0
@@ -56,6 +58,9 @@ var _rig: Node
 var _lit := Vector3.INF
 var _hour := 9.0
 var _rehearsed := false
+var _planted := false
+var _asked_plants := false
+var _plant_keep: Array = []
 
 
 ## What fronts.gd asks for the pictures of roofs: those that the guest room's block brings anyway.
@@ -81,6 +86,10 @@ func dress(town) -> void:
 	sheet = Sheet.new()
 	# Between two directions the line is yellow in this country.
 	sheet.tints = {"line_centre": Sheet.TINTS.line_yellow}
+	if town.has_meta("colours_json"):
+		sheet.set_colours(str(town.get_meta("colours_json")), town.get_meta("colours_bytes"))
+		town.remove_meta("colours_json")
+		town.remove_meta("colours_bytes")
 	# The scans are those of the block round the guest room, so that nobody sees where one ground ends and the other begins.
 	sheet.dress(town, {"grain": load(DEWEY + "grit.jpg"), "relief": load(DEWEY + "grit_n.png"), "slab": load(DEWEY + "walk.jpg"), "cracks": load(HERE + "cracks.png"), "rim": .015, "means": Vector3(.176, .295, .5)})
 	later = town.later
@@ -89,8 +98,9 @@ func dress(town) -> void:
 		add_child(later)
 	# The heights of the bluff lie here too, for the feet of the trees on it. The rest of it comes with the stretch along the sea.
 	if FileAccess.file_exists(HERE + "bank.json"): _bluff = Bank.Heights.read(HERE)
-	_plant(town.footing)
 	_footing = town.footing
+	if later == null or Later.whole(PLANTS_DIR):
+		_finish_plants()
 	coast = Coast.new()
 	coast.later = later
 	add_child(coast)
@@ -183,6 +193,7 @@ class Part extends RefCounted:
 
 	func _put_away() -> void:
 		_walled = true
+		_block = {}
 		_drop()
 		of.shine(self)
 
@@ -342,11 +353,56 @@ func lit_by(rig: Node) -> void:
 	_lit = Vector3.INF
 
 
+func _ask_plants(away := 0.0) -> void:
+	if _planted or _asked_plants or later == null: return
+	_asked_plants = true
+	later.bring(PLANTS_DIR, func(): pass, away)
+
+
+func _finish_plants() -> void:
+	if _planted: return
+	if not FileAccess.file_exists(PLANTS + "planting.json"): return
+	_plant(_footing)
+	_planted = true
+	if later != null:
+		if trees: trees.afar()
+		if shrubs: shrubs.afar()
+		if hedges:
+			for k in hedges.book.get("plants", {}):
+				var row: Dictionary = hedges.book.plants[k]
+				if row.has("leaf"): _plant_keep.append(Grove.picture(PLANTS + row.leaf))
+		Later.drop_pack(PLANTS_DIR)
+
+
+## Finish planting and drop sm_plants.pck immediately once brought behind the boot curtain.
+func boot_plants() -> void:
+	if not _planted and (later == null or Later.whole(PLANTS_DIR)):
+		_finish_plants()
+
+
+## Kick off initial parcel downloads for plants and nearby street/house stretches (called behind boot curtain on web).
+func prepare(eye: Vector3) -> void:
+	if later == null: return
+	if not _planted and not Later.whole(PLANTS_DIR): _ask_plants(0.0)
+	for part in parts:
+		if part.away(eye) < COMES and not part.here(): part.ask(0.0)
+
+
+## True once plants and all stretches within COMES have their parcel files ready to build.
+func boot_ready(eye: Vector3) -> bool:
+	if later == null: return true
+	if not _planted and not Later.whole(PLANTS_DIR): return false
+	for part in parts:
+		if part.away(eye) < COMES and not part.here(): return false
+	return true
+
+
 ## Whether all that one sees at once stands: story.gd keeps the curtain until then.
 var around: bool:
 	get:
 		var camera := get_viewport().get_camera_3d() if is_inside_tree() else null
 		if camera == null: return true
+		if later != null and not _planted: return false
 		var eye := to_local(camera.global_position)
 		for part in parts:
 			if part.away(eye) < COMES and not part.whole(): return false
@@ -357,12 +413,14 @@ var around: bool:
 func arrive() -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera == null: return
+	if not _planted and (later == null or Later.whole(PLANTS_DIR)): _finish_plants()
 	var eye := to_local(camera.global_position)
 	for one in [trees, shrubs, hedges]:
 		if one: one.fill(eye)
 		# The square round the guest room has plants of its own: the first of these stands 75 m on.
 		if one and not _rehearsed: one.rehearse(eye)
 	if coast: coast.arrive(eye)
+	var built_any := false
 	for part in parts:
 		if part.away(eye) > COMES:
 			if part.begun and part.away(eye) > GOES: part.shut()
@@ -370,6 +428,7 @@ func arrive() -> void:
 		# On a page it stands as soon as its files are there: see _tend().
 		if not part.here(): continue
 		part.grow(INF)
+		built_any = true
 		if part.parked:
 			part.parked.near = 0.0
 			part.parked.sync(eye)
@@ -381,11 +440,14 @@ func arrive() -> void:
 		if part.houses:
 			part.houses.fill(eye)
 			if not _rehearsed: part.houses.rehearse(eye)
-	_rehearsed = true
+	if _planted and (built_any or later == null): _rehearsed = true
 
 
 # Stretches come and go with the eye, some milliseconds of one of them in a frame.
 func _tend(eye: Vector3) -> void:
+	if not _planted:
+		if later == null or Later.whole(PLANTS_DIR): _finish_plants()
+		else: _ask_plants(0.0)
 	for part in parts:
 		var far := part.away(eye)
 		if part.begun and far > GOES: part.shut()
@@ -429,6 +491,9 @@ func shine(part: Part) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
 		for part in parts: part.bits.drop()
+		if later:
+			later.cancel(PLANTS_DIR + ".pck")
+			Later.drop_pack(PLANTS_DIR)
 
 
 func _process(_dt: float) -> void:

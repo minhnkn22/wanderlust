@@ -10,8 +10,10 @@ extends Node3D
 ##   block.carry(ride.car, rig.sun)                                           # its shadow, and whether it stands in one
 ##   block.height(x, z)                                                       # ground under feet and wheels, in this node's metres
 const HERE := "res://data/story/sm_dewey/"
+const OUTSIDE := "res://data/story/sm_dewey_outside/"
 const Grove := preload("res://addons/anka_world/planting/grove.gd")
 const Distant := preload("res://addons/anka_world/vehicles/distant.gd")
+const Later := preload("res://addons/anka_world/onward/later.gd")
 const SHADED := 1 << 9
 const SHELF := "res://assets/cars"
 
@@ -44,7 +46,8 @@ func _ready() -> void:
 	if told.is_empty(): _read()
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
-	if doc.append_from_buffer(FileAccess.get_file_as_bytes(HERE + "block.glb.bin"), "", state) != OK:
+	var block_path := OUTSIDE + "block.glb.bin" if FileAccess.file_exists(OUTSIDE + "block.glb.bin") else HERE + "block.glb.bin"
+	if doc.append_from_buffer(FileAccess.get_file_as_bytes(block_path), "", state) != OK:
 		push_error("The block cannot be read")
 		return
 	var scene := doc.generate_scene(state)
@@ -55,9 +58,11 @@ func _ready() -> void:
 		for i in node.mesh.get_surface_count(): node.set_surface_override_material(i, _material(node.mesh.surface_get_material(i).resource_name))
 	_mend_leaves()
 	add_child(grove)
-	if grove.open(HERE + "plants", {"near": 16.0, "mid": 72.0, "breeze": .07, "scene_fog": true, "mid_shadows": false}):
+	var plants_dir := OUTSIDE + "plants" if DirAccess.dir_exists_absolute(OUTSIDE + "plants") else HERE + "plants"
+	if grove.open(plants_dir, {"near": 16.0, "mid": 72.0, "breeze": .07, "scene_fog": true, "mid_shadows": false}):
 		for kind: String in told.plants: grove.plant(kind, PackedFloat32Array(told.plants[kind]))
 		grove.finish()
+	Later.drop_pack(OUTSIDE.trim_suffix("/"))
 	_park()
 	for l: Array in told.lights:
 		var lamp := SpotLight3D.new()
