@@ -1,8 +1,18 @@
 # Wanderlust · Project state
 
-## Story camera figure candidate · 28 December 2026
+## Four views and somebody to be · 28 December 2026
 
-Both native Rocketbox players are available in the Bixby pin, including the articulated grip and separate entry and exit recordings. See [the figure checks](docs/traveller.md) for the render budget and limits. Story integration, shader recording and Chrome verification belong to the assembled camera change.
+On the mini link (page `v-bc28ceaaaaae`), branch `feat/views-and-you`, with Atum World #101 (merged). `C` or `V` goes through chase, wide, hood and driver's seat in the car, over the shoulder or one's own eyes on foot; the key stands on the screen. The traveller is seen in the room, on the way, at the car's door and at the wheel; `8` changes to the other one. The save keeps views and traveller. [How it works](docs/views.md), [the figures](docs/traveller.md).
+
+Measured in Chrome on the M2 mini: 34 story and 31 Highway 1 checks, no errors; 16.7 ms a frame, 95% 16.8; three pictures of 117 ms between the room and 46 m, at most 67 ms at Fort Point, 100 ms on Bush Street after 500 ms of curtain. Footprint of tab and graphics 985 + 985 MB in the story, 933 + 901 MB on Highway 1. 66 MB before one can play, 835 MB in all. Seven shader programs of the story were not made beforehand. Headless: story 142, saves 55, trip 53, pull_in 22. Not measured: the MacBook, Safari, Firefox.
+
+Known: with the car parked against the house the chase view stands close over the rear window until one pulls out. The town between Dewey Street and Bubuey's still has plain houses.
+
+| At work | Who | Where |
+| --- | --- | --- |
+| Houses, gardens and trees of the town, the first 300 m from Dewey Street before the rest | Opus | feat/dewey |
+| Highway 1 alive on 15 stretches: plants, verge, rails, colours | Fable | feat/highway-alive |
+| The long picture at 46 m on Dewey Street; what fills the memory at the start | Neon | feat/one-trip |
 
 ## Fort Point review candidate · 28 December 2026
 

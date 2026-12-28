@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## Views and the player's figure, assembled and on the link · 28 December 2026
+
+`feat/views-and-you` with Atum World #101 (`89d1b69e`, merged as `34ffba4a`). Reused: the older game's distances, the engine's boom, the two Rocketbox figures Astra prepared, the engine's walker and ride. The first page (12:32) had nobody in it because `tools/story_web.py` did not name the new folder; 60 checks passed all the same, and only the pictures told. Checks now ask for the figure, for both travellers and all four views. 649 shader programs recorded anew. Second page: 34 + 31 checks, no errors, pictures looked at one by one (room, forecourt, both travellers, boarding, four views, the first bends). Frames and memory are in [the project state](PROJECT_STATE.md).
+
 ## Two figures beside the story · 28 December 2026
 
 Pinned Atum World `145d8c1c` on feat/the-traveller. The [traveller test](places/bixby/tests/traveller.gd) sets each player on a 12 cm kerb. The engine tests cover planted feet, turns, the wheel and a cut during boarding. The [lab note](docs/traveller.md) records the fixed views, the ankle scale fix and the remaining checks.
