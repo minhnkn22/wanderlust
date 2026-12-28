@@ -102,9 +102,11 @@ drawn.write("homes.glb.bin", palette, picture.shape[0])
 
 - `planes.py` takes the plane that most cells of a roof lie on, then the next, and cuts the house along its own walls and along the lines where two planes meet. `found[i]["true"]` says how much of the survey lies within 15 cm of the result: 0.94 in the middle of 81 houses of
   Santa Monica at 17 points a square metre. Take boughs away first, by the height that the map gives a house or by infrared. A house below 0.5 is a tree or hidden by one.
-- `homes.py` puts walls below the eaves, a parapet round a flat roof, posts below a porch, and into the walls what `KINDS` says of a kind of house. Which kind, which side is the front, the paint and the gate of a garage are for you to say (`LOOK`). Only roofs, sizes and chimneys are
+- `homes.py` puts walls below the eaves, a parapet round a flat roof, posts below a porch, and into the walls what `KINDS` says of a kind of house. Which kind, which side is the front, the paint and the gate of a garage are for you to say (`LOOK`), and so are porch, bay, shutters, awnings, brick up to the sills and the sides that another street runs by (`porch`, `bay`, `shutters`, `cloth`, `base`, `seen`). Only roofs, sizes and chimneys are
   measured, so call the rest inferred or invented.
 - Two meshes a square: `base`, and `fine` for bars, gutters, vents and meters within some sixty metres. `architecture/homes.gd` draws them in at most three calls each: paint from one small picture of all colours, `roofing.gdshader`, and glass with rooms behind it.
+- `told["outline"]` is where the house stands, its bay included. Give it to the town (`drawn` in tools/streets): then `homes.lacking(walls, outlines)` is what still belongs into `homes.json`, mostly nothing. Without such a town put all `walls` there, and `architecture/homes.gd` tells the ground.
+- `planes.standing(shapes)` says which slopes belong to the house. The rest are bushes and bins.
 - What `draw` tells of doors and gates is what [tools/streets/gardens.py](../streets/gardens.py) lays paths and drives from.
 - 66 houses take 17 s with three processes, 850 triangles each from afar and 1,100 more from near, and 36 KB each in a packed download.
 

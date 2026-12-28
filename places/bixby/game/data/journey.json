@@ -193,7 +193,7 @@
       "shadows": true,
       "venues": ["sm/dewey", "sm/bubueys"],
       "extras": [{"id": "sm/streets", "shell": "res://story/places/sm_streets.tscn", "at": [0, 0, 0]}],
-      "on_the_way": ["res://data/story/sm_houses_olympic", "res://data/story/sm_street_olympic", "res://data/story/sm_houses_shore", "res://data/story/sm_street_shore", "res://data/story/sm_bluff", "res://data/story/sm_sea"]
+      "on_the_way": ["res://data/story/sm_homes_2", "res://data/story/sm_houses_olympic", "res://data/story/sm_street_olympic", "res://data/story/sm_houses_shore", "res://data/story/sm_street_shore", "res://data/story/sm_bluff", "res://data/story/sm_sea"]
     },
     "big_sur": {
       "label": "Highway 1 · Big Sur",

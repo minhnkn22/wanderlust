@@ -1,5 +1,24 @@
 # Wanderlust development log
 
+## Every lane keeps its room · 28 December 2026
+
+Astra's second look at `feat/the-town-2`, mended by Opus (`5ed7d977`, Atum World `e0fef0f8`) and assembled with Atum World `5e5e269b`. All 5,576 lanes and turns of the town measured against what stops a car in the running game: 16 trunks and poles stepped aside, 39 parked cars moved to the kerb, 19 drives went along with the houses beside them. None has less room than on main but one gap of 8 cm, now 5, where no car fits. The build ends with an error if that changes. Plain houses are compared part by part with the measured ones, and none stands in one.
+
+Page `v-28d7e55dd0f0`, on both of the owner's links: 43 + 31 checks in Chrome on the M2 mini, no errors. Dewey Street 16.7 ms a frame, at most 67 ms; the room at the start 667 ms once; Fort Point 150 ms once; footprint 1,088 + 960 MB after the story, 1,039 + 953 MB on Highway 1; 72 MB before one can play. The moved trees, poles and parked cars looked at in the pictures.
+
+## Houses from 420 to 850 m, assembled, and Astra's review · 28 December 2026
+
+`feat/the-town-2`: Opus's second stretch, 114 houses as a parcel of its own, and the first one again with porches, window groups, blades and planted strips. Astra: "fix first", ten findings; what is in the engine and in the generators is with Opus.
+
+Mended here in `sm_streets.gd`, each with a check in `tests/story.gd` that failed first:
+
+- Whoever left the town while a parcel was being built left its file in memory (29 MB for the second stretch). All of it goes with the streets now, also when the node that fetched it went first.
+- A parcel that arrived broken counted as a finished street, without houses. It is thrown away and fetched again after 2, 4, 8 and then every 15 s, and the curtain knows that the street is not whole. Houses of the plain kind as well.
+
+`tests/streets_solid.gd` had stopped at parcels without parked cars and then held the machine for 22 minutes; it knows them now.
+
+In Chrome on the M2 mini: 43 story and 31 Highway 1 checks, no errors. Dewey Street 16.7 ms a frame, at most 50 ms; three pictures over 100 ms in the room at the start (583 at worst), two of 183 ms while looking along the way to the sea. A first run, beside other jobs and with the memory swapped out, had six pictures of up to 483 ms at 43 m; the second run did not. Footprint 1,106 + 956 MB after the story. 71.4 MB before one can play, 1.4 over the limit: the picture of the lawns has a second half for the wheel tracks. 684 shader programs recorded; 36 of the story are not made beforehand, all of them after Santa Monica. The check asks again until somebody sits in the car.
+
 ## Astra's review of the first 300 m · 28 December 2026
 
 "Fix first", PR #113 and Atum World #104. Eight faults; what a headless test can see failed on the old code first.

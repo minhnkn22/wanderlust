@@ -64,7 +64,7 @@ void fragment() {
 		float joint = max(1.0 - smoothstep(0.0, 0.05 + wide.x, min(f.x, 1.0 - f.x)), 1.0 - smoothstep(0.0, 0.13 + wide.y, min(f.y, 1.0 - f.y)));
 		colour *= 1.0 + fine * 0.3 * (anka_wall_hash(floor(b) + seed * 17.0) - 0.5);
 		colour = mix(colour, vec3(0.5, 0.48, 0.44), joint * mix(0.2, 0.85, fine));
-		normal.y = 0.5 + 0.12 * fine * (smoothstep(0.75, 1.0, f.y) - smoothstep(0.25, 0.0, f.y));
+		normal.y = 0.5 + 0.12 * fine * (smoothstep(0.75, 1.0, f.y) - 1.0 + smoothstep(0.0, 0.25, f.y));
 		rough = 0.9;
 	} else {
 		colour *= 0.97 + 0.06 * anka_wall_noise(UV * 7.0 + seed * 13.0);

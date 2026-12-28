@@ -274,6 +274,15 @@ def houses(x, y, z, ground, hints=(), least=9.0):
     return out
 
 
+def standing(shapes, least=9.0):
+    """Which of a house's slopes belong to a body that stands on its own ground: one bool each. What lies apart from the rest and is smaller than `least` square metres is a bush, a bin or a gate."""
+    whole = unary_union([s.buffer(0.15, join_style="mitre") for s in shapes])
+    bodies = list(whole.geoms) if isinstance(whole, MultiPolygon) else [whole]
+    most = max(b.area for b in bodies)
+    large = unary_union([b for b in bodies if b.area >= least or b.area == most])
+    return [bool(large.intersects(s)) for s in shapes]
+
+
 def chimneys(top, gx, gz, where, middle, turn, shapes, planes):
     """What stands on a roof, narrow and level at its top: [x, z, wide, deep, height of its top] in the house's own frame."""
     X, Z = np.meshgrid(gx[where[1]], gz[where[0]])

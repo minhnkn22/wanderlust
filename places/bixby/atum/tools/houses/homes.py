@@ -28,9 +28,15 @@ from . import yard
 LOOK = dict(
     kind="bungalow",        # a key of KINDS
     front=0,                # the side that looks at the street: 0 is +z of its own frame, 1 +x, 2 -z, 3 -x
+    seen=(),                # other sides that a street runs by: they have the windows of a front, and no door
+    room=99.0,              # metres from the front to the pavement: how far a porch may come out
     wall=(0.62, 0.58, 0.5), trim=(0.75, 0.75, 0.72), door=(0.1, 0.05, 0.03), garage=(0.7, 0.7, 0.67), frame=(0.75, 0.75, 0.72),
     skin="stucco",          # of the walls: smooth, brick, stucco, boards
     base=None,              # [finish skin, colour, metres high]: a wainscot of brick or boards below the windows of the front
+    porch=None,             # over the door: None, "shed" a sloping roof on two posts, "gable" one with a gable, "slab" a flat one
+    bay=False,              # a window that stands out of the front, where a wall is long enough
+    shutters=None,          # their colour, beside windows of one light
+    cloth=None,             # the colour of awnings over some windows
     roof=("shingle", (0.12, 0.11, 0.1)),    # what a pitched roof is covered with
     flat=("felt", (0.5, 0.5, 0.48)),        # and a flat one
     overhang=0.45, parapet=0.35,
@@ -358,30 +364,152 @@ def pane(m, face, hole, deep, seed, lit, kind=0.0):
     m.add("glass", p, np.tile(face.out, (4, 1)), uv, [[0, 1, 2], [0, 2, 3]])
 
 
-def window(d, face, hole, f, style, rng, bars, whole=True):
+LIGHTS = {1: (1.0,), 2: (0.5, 0.5), 3: (0.24, 0.52, 0.24)}
+
+
+def window(d, face, hole, f, style, rng, bars, whole=True, lights=1):
+    """A window of one light, of two beside each other or of a wide one between two narrow ones."""
     a, b, y0, y1 = hole
     deep, t = style["deep"], 0.05
     reveal(d.base, f["trim"] if style["casing"] else f["wall"], face, hole, deep)
-    pane(d.base, face, hole, deep, rng.random(), rng.random() < 0.45)
     front = -deep + 0.03
-    for u0, u1, v0, v1 in ((a, a + t, y0, y1), (b - t, b, y0, y1), (a + t, b - t, y0, y0 + t), (a + t, b - t, y1 - t, y1)): face.bar(d.base, f["frame"], u0, u1, v0, v1, front)
-    middle = (a + b) / 2
-    if bars == "slide" or (bars in ("hung", "cross") and b - a > 1.25): face.bar(d.base, f["frame"], middle - 0.035, middle + 0.035, y0 + t, y1 - t, front + 0.004)
-    if bars == "hung": face.bar(d.base, f["frame"], a + t, b - t, (y0 + y1) / 2 - 0.022, (y0 + y1) / 2 + 0.022, front + 0.008)
-    if bars == "plain" and b - a > 1.7: face.bar(d.base, f["frame"], a + (b - a) * 0.33 - 0.025, a + (b - a) * 0.33 + 0.025, y0 + t, y1 - t, front + 0.004)
-    if bars == "cross":
-        # Small panes: thin bars across each light.
-        halves = [(a, middle), (middle, b)] if b - a > 1.25 else [(a, b)]
-        for u0, u1 in halves:
-            face.bar(d.fine, f["frame"], (u0 + u1) / 2 - 0.011, (u0 + u1) / 2 + 0.011, y0 + t, y1 - t, front + 0.002)
-            n = max(2, round((y1 - y0) / 0.42))
-            for i in range(1, n): face.bar(d.fine, f["frame"], u0 + t, u1 - t, y0 + (y1 - y0) * i / n - 0.011, y0 + (y1 - y0) * i / n + 0.011, front + 0.002)
+    seed, lit = rng.random(), rng.random() < 0.45
+    at = a
+    for k, share in enumerate(LIGHTS[lights]):
+        u, v = at, at + (b - a) * share
+        at = v
+        if k: face.box(d.base, f["frame"], u - 0.045, u + 0.045, y0, y1, -deep, -0.01, sides=ends(face))
+        pane(d.base, face, (u, v, y0, y1), deep, (seed + 0.013 * k) % 1.0, lit)
+        for u0, u1, v0, v1 in ((u, u + t, y0, y1), (v - t, v, y0, y1), (u + t, v - t, y0, y0 + t), (u + t, v - t, y1 - t, y1)): face.bar(d.base, f["frame"], u0, u1, v0, v1, front)
+        middle, wide = (u + v) / 2, v - u
+        # The wide light in the middle does not open.
+        still = lights == 3 and k == 1
+        if (bars == "slide" and not still) or (bars in ("hung", "cross") and wide > 1.25 and not still): face.bar(d.base, f["frame"], middle - 0.035, middle + 0.035, y0 + t, y1 - t, front + 0.004)
+        if bars == "hung" and not still: face.bar(d.base, f["frame"], u + t, v - t, (y0 + y1) / 2 - 0.022, (y0 + y1) / 2 + 0.022, front + 0.008)
+        if bars == "plain" and wide > 1.7: face.bar(d.base, f["frame"], u + wide * 0.33 - 0.025, u + wide * 0.33 + 0.025, y0 + t, y1 - t, front + 0.004)
+        if bars == "cross":
+            # Small panes: thin bars across each light.
+            halves = [(u, middle), (middle, v)] if wide > 1.25 and not still else [(u, v)]
+            for u0, u1 in halves:
+                n = max(2, round((u1 - u0) / 0.38))
+                for i in range(1, n): face.bar(d.fine, f["frame"], u0 + (u1 - u0) * i / n - 0.011, u0 + (u1 - u0) * i / n + 0.011, y0 + t, y1 - t, front + 0.002)
+                n = max(2, round((y1 - y0) / 0.42))
+                for i in range(1, n): face.bar(d.fine, f["frame"], u0 + t, u1 - t, y0 + (y1 - y0) * i / n - 0.011, y0 + (y1 - y0) * i / n + 0.011, front + 0.002)
     w = style["casing"]
     if w:
         for u0, u1, v0, v1 in ((a - w, a, y0, y1), (b, b + w, y0, y1), (a - w - 0.02, b + w + 0.02, y1, y1 + w + 0.015)): face.box(d.base if whole else d.fine, f["trim"], u0, u1, v0, v1, 0, 0.024, sides=ends(face))
         face.box(d.base, f["trim"], a - w - 0.03, b + w + 0.03, y0 - 0.045, y0, 0, 0.06, sides=ends(face))
         face.box(d.fine, f["trim"], a - w, b + w, y0 - 0.13, y0 - 0.045, 0, 0.018, sides=ends(face))
     else: face.box(d.base, f["wall"] if style["deep"] > 0.12 else f["trim"], a - 0.04, b + 0.04, y0 - 0.05, y0, 0, 0.045, sides=ends(face))
+
+
+def shutters(d, face, hole, finish, casing):
+    """A pair that nobody has closed for years, each as wide as half the window, with its slats."""
+    a, b, y0, y1 = hole
+    wide = min(0.5, (b - a) / 2)
+    for u in (a - casing - 0.02 - wide, b + casing + 0.02):
+        face.box(d.base, finish, u, u + wide, y0 - 0.02, y1 + 0.02, 0.0, 0.035, sides=ends(face))
+        for lo, hi in ((0.05, 0.47), (0.53, 0.95)):
+            n = max(3, round((y1 - y0) * (hi - lo) / 0.09))
+            for i in range(n):
+                y = y0 + (y1 - y0) * (lo + (hi - lo) * (i + 0.5) / n)
+                p = [face.at(u + 0.05, y - 0.02, 0.052), face.at(u + wide - 0.05, y - 0.02, 0.052), face.at(u + wide - 0.05, y + 0.025, 0.036), face.at(u + 0.05, y + 0.025, 0.036)]
+                d.fine.quad(finish, *p, face.out + np.array([0, 0.35, 0]), (u, y))
+
+
+def awning(d, face, hole, finish, out=0.8):
+    """Cloth on a frame over a window: a slope, a hanging edge and two cheeks, seen from below too."""
+    a, b, y0, y1 = hole
+    a, b, top, low = a - 0.12, b + 0.12, y1 + 0.22, y1 - 0.42
+    c = [face.at(a, top, 0.02), face.at(b, top, 0.02), face.at(b, low, out), face.at(a, low, out)]
+    edge = [face.at(a, low - 0.16, out), face.at(b, low - 0.16, out)]
+    n = face.out * (top - low) + np.array([0, out, 0])
+    way = face.at(1, 0) - face.at(0, 0)
+    for up in (1, -1):
+        d.base.quad(finish, c[3], c[2], c[1], c[0], n * up, (a, 0))
+        d.base.quad(finish, edge[0], edge[1], c[2], c[3], face.out * up, (a, 0))
+        for p, q, e, side in ((c[0], c[3], face.at(a, low, 0.02), -way), (c[1], c[2], face.at(b, low, 0.02), way)): d.base.quad(finish, e, q, q, p, side * up, (0, 0))
+
+
+def cover(d, look, points, normal, u, v):
+    """Four corners of a small roof with the cover of the house."""
+    tone = look["roof"] if look["pitched"] else look["flat"]
+    extra = [0, 0, *np.sqrt(np.clip(tone[1], 0, 1)), COVERS[tone[0]]]
+    p = np.array(points, float)
+    d.base.add("roofing", p, np.tile(np.asarray(normal, float), (4, 1)), np.c_[[0, u, u, 0], [0, 0, v, v], np.tile(extra, (4, 1))], [[0, 1, 2], [0, 2, 3]])
+
+
+def porch(d, face, t, wide, floor, f, look, kind, deep):
+    """A small roof over a door on two posts. False where the wall is too low for it."""
+    a, b = t - wide / 2, t + wide / 2
+    over = face.least(max(a, face.a), min(b, face.b)) - 0.1
+    heavy = look["kind"] == "spanish"
+    post, thick = (0.32, f["wall"]) if heavy else (0.14, f["trim"])
+    if kind == "gable" and over < floor + 3.35: kind = "shed"
+    top = min(over, floor + (2.85 if kind == "shed" else 2.62))
+    if top < floor + 2.3: return False
+    low = max(top - 0.24 * deep, floor + 2.12) if kind == "shed" else top
+    # Beams, and posts below them.
+    face.box(d.base, thick, a, b, low - 0.24, low - 0.05, deep - post, deep - 0.02)
+    for u0 in (a, b - post):
+        face.box(d.base, thick, u0, u0 + post, floor - 0.02, low - 0.24, deep - post, deep, sides="xXzZ")
+        if not heavy:
+            for y0, y1 in ((floor - 0.02, floor + 0.16), (low - 0.33, low - 0.24)): face.box(d.fine, thick, u0 - 0.03, u0 + post + 0.03, y0, y1, deep - post - 0.03, deep + 0.03)
+        face.box(d.base, thick, u0, u0 + post, low - 0.24, low - 0.05, 0.0, deep - post)
+    e = 0.22                # how far it hangs over
+    if kind == "slab":
+        face.box(d.base, f["trim"], a - e, b + e, top - 0.05, top + 0.13, 0.0, deep + e)
+        return True
+    if kind == "shed":
+        fall = (top - low) / deep
+        c = [face.at(a - e, top + 0.02, 0.0), face.at(b + e, top + 0.02, 0.0), face.at(b + e, low - fall * e + 0.02, deep + e), face.at(a - e, low - fall * e + 0.02, deep + e)]
+        n = face.out * fall + np.array([0, 1, 0])
+        cover(d, look, c, n, wide + 2 * e, (deep + e) * math.hypot(1, fall))
+        down = [p - np.array([0, 0.07, 0]) for p in c]
+        d.base.quad(f["trim"], *down, -n, (0, 0))
+        way = face.at(1, 0) - face.at(0, 0)
+        for i, j, out in ((2, 3, face.out), (0, 3, -way), (1, 2, way)): d.base.quad(f["trim"], down[i] - np.array([0, 0.06, 0]), down[j] - np.array([0, 0.06, 0]), c[j], c[i], out, (0, 0))
+        return True
+    # A gable towards the street.
+    high = 0.36 * (wide / 2 + e)
+    way = face.at(1, 0) - face.at(0, 0)
+    ridge = [face.at(t, top + high, 0.0), face.at(t, top + high, deep + e)]
+    for u, side in ((a - e, -1), (b + e, 1)):
+        n = way * side * 0.36 + np.array([0, 1, 0])
+        foot = [face.at(u, top, 0.0), face.at(u, top, deep + e)]
+        cover(d, look, [foot[0], foot[1], ridge[1], ridge[0]], n, deep + e, math.hypot(high, wide / 2 + e))
+        drop = np.array([0, 0.12, 0])
+        d.base.quad(f["trim"], foot[0] - drop, foot[1] - drop, ridge[1] - drop, ridge[0] - drop, -n, (0, 0))
+        d.base.quad(f["trim"], foot[1] - drop, ridge[1] - drop, ridge[1] + drop * 0.1, foot[1] + drop * 0.1, face.out, (0, 0))
+        d.base.quad(f["trim"], foot[0] - drop, foot[1] - drop, foot[1], foot[0], way * side, (0, 0))
+    d.base.quad(f["wall"], face.at(a, top - 0.06, deep - 0.05), face.at(b, top - 0.06, deep - 0.05), face.at(t, top + high - 0.1, deep - 0.05), face.at(t, top + high - 0.1, deep - 0.05), face.out, (0, 0))
+    return True
+
+
+def bay(d, face, a, b, level, floor, f, style, look, rng, out=0.6):
+    """A window that stands out of the wall from the ground up, glass on three sides, with a roof of its own. Returns its three walls and how high they are, or None if the wall is too low."""
+    wide, tall, head, _, bars = style["front"]
+    top = floor + head + 0.24
+    if top + 0.3 > face.least(a, b): return None
+    line = face.line + (out if face.side < 2 else -out)
+    low = min(face.soil(a), face.soil(b)) - 0.45
+    foot = min(face.soil(a), face.soil(b))
+    lo, hi = sorted((face.line, line))
+    parts = [Face(face.side, line, [(a, b, low, low, top, top)])] + [Face(s, at, [(lo, hi, low, low, top, top)]) for s, at in (((3, a), (1, b)) if face.side % 2 == 0 else ((2, a), (0, b)))]
+    for k, one in enumerate(parts):
+        one.ground, one.foot = True, foot
+        inset = 0.16 if k == 0 else 0.13
+        hole = (one.a + inset, one.b - inset, floor + head - max(tall, 1.35), floor + head)
+        window(d, one, hole, f, {**style, "casing": 0.0, "deep": 0.05}, rng, bars, lights=3 if k == 0 else 1)
+        wall(d.base, f["wall"], one, [hole])
+    e = 0.14
+    c = [face.at(a - e, top + 0.28, 0.0), face.at(b + e, top + 0.28, 0.0), face.at(b + e, top, out + e), face.at(a - e, top, out + e)]
+    n = face.out * 0.28 + np.array([0, out, 0])
+    cover(d, look, c, n, b - a + 2 * e, out + e)
+    face.box(d.base, f["trim"], a - e, b + e, top - 0.13, top - 0.005, 0.0, out + e)
+    way = face.at(1, 0) - face.at(0, 0)
+    for u, side in ((a - e, -way), (b + e, way)): d.base.quad(f["trim"], face.at(u, top - 0.01, 0), face.at(u, top - 0.01, out + e), face.at(u, top, out + e), face.at(u, top + 0.28, 0), side, (0, 0))
+    return parts, top
 
 
 def ends(face):
@@ -462,6 +590,12 @@ def eaves(d, piece, edges, look, f, drawn):
                 g0, g1 = a + n * 0.055, b + n * 0.055
                 y = min(ya, yb) - 0.055
                 m.box(f["trim"], ((g0[0] + g1[0]) / 2, y, (g0[1] + g1[1]) / 2), (long, 0.1, 0.11), math.atan2(-way[1], way[0]))
+                if look["tails"] and what == "out":
+                    # The ends of the rafters, as one sees them from the pavement.
+                    count = int((long - 0.5) / 0.61)
+                    for i in range(count + 1):
+                        q = a + way * ((long - 0.61 * count) / 2 + 0.61 * i) - n * (look["overhang"] / 2 + 0.03)
+                        m.box(f["trim"], (q[0], float(piece.y(q)) - 0.18, q[1]), (0.055, 0.1, look["overhang"] - 0.06), math.atan2(-way[1], way[0]), sides="xXyZz")
         elif what == "level" and who >= 0:
             other = drawn[who]
             gap = (ya - float(other.y(a)), yb - float(other.y(b)))
@@ -479,7 +613,7 @@ def eaves(d, piece, edges, look, f, drawn):
 
 
 def draw(d, house, soil, look):
-    """One house into `d`, a Drawn. Returns {"doors": [[x, z, out x, out z, wide, y]], "gates": the same, "outline": rings, "floor": y, "walls": [[ax, az, bx, bz, top]]} in the place."""
+    """One house into `d`, a Drawn. Returns {"doors": [[x, z, out x, out z, wide, y]], "gates": the same, "outline": rings, "floor": y, "walls": [[ax, az, bx, bz, top]], "bay": its corners, if there is one} in the place."""
     look = {**LOOK, **look}
     style = KINDS[look["kind"]]
     rng = np.random.default_rng(zlib.crc32(str(look["seed"]).encode()))
@@ -493,8 +627,12 @@ def draw(d, house, soil, look):
     d = Drawn()
     f = {k: keep.paint(v, seed=0.5) for k, v in SURE.items()}
     f.update(wall=keep.paint(look["wall"], look["skin"], seed), trim=keep.paint(look["trim"]), door=keep.paint(look["door"]), garage=keep.paint(look["garage"]), frame=keep.paint(look["frame"]))
+    look["tails"] = look["kind"] in ("bungalow", "cottage", "spanish") and look["overhang"] > 0.28
     if look["base"]: f["base"] = keep.paint(look["base"][1], look["base"][0], seed)
+    if look["shutters"]: f["shutters"] = keep.paint(look["shutters"])
+    if look["cloth"]: f["cloth"] = keep.paint(look["cloth"])
     pieces, edges = shell(house, look)
+    look["pitched"] = any(p.steep >= 0.07 for p in pieces)
     whole = unary_union([p.shape for p in pieces])
     # A low flat piece that leans on the house and is open on most sides is a porch or the cover of a patio.
     for k, p in enumerate(pieces):
@@ -523,7 +661,7 @@ def draw(d, house, soil, look):
         if p.open: posts(d, p, edges[k], f, ground, look, rng)
         eaves(d, p, edges[k], {**look, "eaves": True} if p.open else look, f, pieces)
     made, rest = faces(pieces, body, reach, look, ground)
-    told = {"doors": [], "gates": [], "walls": [], "floor": floor, "outline": [place(np.asarray(q.exterior.coords)).tolist() for q in rings(outer)]}
+    told = {"doors": [], "gates": [], "walls": [], "floor": floor}
     for face in made:
         if not face.ground: continue
         ts = np.linspace(face.a, face.b, 5)
@@ -536,6 +674,9 @@ def draw(d, house, soil, look):
         q = place(np.array([face.at(face.a, 0)[[0, 2]], face.at(face.b, 0)[[0, 2]]]))
         told["walls"].append([*q[0], *q[1], face.top((face.a + face.b) / 2)])
     openings(d, made, outer, look, style, f, rng, floor, ground, own, place, told)
+    # A bay stands on the ground like the rest of the house. It reaches a little into it here, so that both are one.
+    whole = outer if "bay" not in told else unary_union([outer, Polygon(own(told["bay"])).buffer(0.08, join_style="mitre").intersection(outer.buffer(0.08)).union(Polygon(own(told["bay"])))])
+    told["outline"] = [place(np.asarray(q.exterior.coords)).tolist() for q in rings(whole)]
     for a, b, foot, top, n_ in rest:
         if foot[0] is None:
             y = float(ground((a + b) / 2)[0]) - 0.4
@@ -599,6 +740,47 @@ def pipes(d, pieces, f, rng):
         else: d.fine.box(f["steel"], (q[0], y + 0.1, q[1]), (0.34, 0.24, 0.34))
 
 
+def plainly(w, wide, tall, every, storey, look, style, busy, rng):
+    """The windows of a wall that no street sees: (middle, breadth, height, lights). Newer houses have fewer and larger ones, and no wall is evenly full."""
+    long = w.b - w.a
+    count = max(1, int((long - 0.6) // every)) if long > wide + 0.7 else int(long > 1.5)
+    out = []
+    for i in range(count):
+        t = w.a + long * (i + 0.5) / count + rng.uniform(-0.25, 0.25) * (count > 1)
+        span, h = min(wide * rng.choice([0.6, 0.8, 1.0, 1.0]), long - 0.5), tall * rng.choice([0.6, 1.0, 1.0])
+        if rng.random() >= 0.1: out.append((t, span, h, 1))
+    return out
+
+
+def facing(w, wide, tall, every, storey, look, style, busy, rng):
+    """Those of a front: between doors and corners as many as fit, in groups, the widest one in the widest place, and upstairs smaller ones in an even row."""
+    edges = sorted([(w.a - 1, w.a + 0.42), (w.b - 0.42, w.b + 1), *busy])
+    free = [(a[1], b[0]) for a, b in zip(edges, edges[1:]) if b[0] - a[1] > 0.75]
+    out = []
+    most = max((b - a for a, b in free), default=0)
+    for a, b in free:
+        long = b - a
+        if long == most and storey == 0 and long > 2.1:
+            # The living room.
+            span = min(long - 0.3, wide * 1.7, 3.1)
+            rest = long - span
+            if rest > 2.4:
+                left = rng.random() < 0.5
+                t = a + span / 2 + 0.25 if left else b - span / 2 - 0.25
+                out.append((t, span, tall, 3))
+                a, b = (t + span / 2 + 0.55, b) if left else (a, t - span / 2 - 0.55)
+                long = b - a
+            else:
+                out.append(((a + b) / 2, span, tall, 3))
+                continue
+        one = min(wide * (1.0 if storey == 0 else 0.85), long)
+        n = max(1, int((long + 0.95) // (one + 0.95)))
+        for i in range(n):
+            pair = one > 1.25
+            out.append((a + long * (i + 0.5) / n, one, tall if storey == 0 else tall * 0.92, 2 if pair else 1))
+    return out
+
+
 def openings(d, made, outer, look, style, f, rng, floor, ground, own, place, told):
     """Doors, gates and windows into the walls, and what hangs on them."""
     grounds = [w for w in made if w.ground]
@@ -648,39 +830,64 @@ def openings(d, made, outer, look, style, f, rng, floor, ground, own, place, tol
             else: hole = None
             if hole:
                 door(d, w, hole, f, rng, floor, ground)
-                holes[id(w)].append(hole), busy[id(w)].append((hole[0] - 0.55, hole[1] + 0.6))
-                out = steps(d, w, (hole[0] + hole[1]) / 2, 1.7, floor, w.soil((hole[0] + hole[1]) / 2), f)
+                middle_, wide, deep = (hole[0] + hole[1]) / 2, 1.7, 1.1
+                side = 0.6
+                if look["porch"]:
+                    reach = min(1.75, look["room"] - 1.6)
+                    broad = 2.5 if look["porch"] != "shed" else float(rng.choice([2.6, 3.2, 4.2]))
+                    broad = min(broad, 2 * min(middle_ - w.a, w.b - middle_) + 0.3)
+                    if reach > 0.9 and broad > 1.9 and not outer.contains(Point(w.at(middle_, 0, reach)[[0, 2]])) and porch(d, w, middle_, broad, floor, f, look, look["porch"], reach): wide, deep, side = broad, reach + 0.1, 0.6
+                holes[id(w)].append(hole), busy[id(w)].append((hole[0] - side, hole[1] + side))
+                out = steps(d, w, middle_, wide, floor, w.soil(middle_), f, deep)
                 told["doors"].append([*place(w.at((hole[0] + hole[1]) / 2, 0, out)[[0, 2]]).tolist(), *(place(w.out[[0, 2]]) - place((0, 0))).tolist(), 1.7, w.soil((hole[0] + hole[1]) / 2)])
-    # A house of the back garden has glass doors behind.
+    looks_on = {look["front"], *look["seen"]}
     for w in made:
         out = np.array(w.out)[[0, 2]]
-        front = w.side == look["front"]
+        front = w.side in looks_on
         wide, tall, head, every, bars = style["front" if front else "side"]
         if long(w) < 1.3 or long(w) * (w.least(w.a, w.b) - (w.foot if w.ground else w.low(w.a))) < 2.0:
             wall(d.base, f["wall"], w, holes[id(w)])
             continue
         level = floor
         storeys = 0
-        while level + LEAST < w.least(w.a + 0.2, w.b - 0.2) + (0.0 if storeys else 0.1) and storeys < 6:
+        top = w.least(w.a + 0.2, w.b - 0.2)
+        while level + LEAST < top + (0.0 if storeys else 0.1) and storeys < 6:
             sill = level + head - tall
             if sill > (w.low(w.a) + 0.25 if not w.ground else -1e9):
-                # Newer houses have fewer and larger windows, and no wall is evenly full.
-                count = max(1, int((long(w) - 0.6) // every)) if long(w) > wide + 0.7 else int(long(w) > 1.5)
-                for i in range(count):
-                    t = w.a + long(w) * (i + 0.5) / count + rng.uniform(-0.25, 0.25) * (count > 1)
-                    span = min(wide * rng.choice([0.6, 0.8, 1.0, 1.0]) if not front else wide * rng.choice([0.7, 1.0, 1.0, 1.15]), long(w) - 0.5)
+                for t, span, h, lights in (facing if front else plainly)(w, wide, tall, every, storeys, look, style, busy[id(w)] if storeys == 0 and w.ground else [], rng):
                     high = min(level + head, w.least(t - span / 2, t + span / 2) - 0.22)
-                    h = tall if front else tall * rng.choice([0.6, 1.0, 1.0])
                     hole = (t - span / 2, t + span / 2, high - h, high)
-                    if high - h < level + 0.2 or (w.ground and high - h < max(w.soil(hole[0]), w.soil(hole[1])) + 0.3) or (not front and rng.random() < 0.1): continue
+                    if high - h < level + 0.2 or (w.ground and high - h < max(w.soil(hole[0]), w.soil(hole[1])) + 0.3): continue
                     q = w.at(t, 0)[[0, 2]] + out * 0.8
                     if outer.contains(Point(q)): continue
                     if storeys == 0 and w.ground and not free(w, hole[0] - 0.1, hole[1] + 0.1): continue
                     if any(hole[0] - 0.1 < v[1] and hole[1] + 0.1 > v[0] and hole[2] < v[3] + 0.1 and hole[3] > v[2] - 0.1 for v in holes[id(w)]): continue
-                    window(d, w, hole, f, style, rng, bars, whole=front)
+                    if front and look["bay"] and storeys == 0 and w.ground and w.side == look["front"] and span > 1.9 and long(w) > 4.5 and look["room"] > 2.5 and "bay" not in told and (stands := bay(d, w, hole[0] - 0.05, hole[1] + 0.05, level, floor, f, style, look, rng)):
+                        ends_ = [[one.at(v, 0)[[0, 2]] for v in (one.a, one.b)] for one in stands[0]]
+                        told["walls"] += [[*place(p), *place(q), stands[1]] for p, q in ends_]
+                        told["bay"] = place(np.asarray(Polygon(np.concatenate(ends_)).convex_hull.exterior.coords)[:-1]).tolist()
+                        busy[id(w)].append((hole[0] - 0.3, hole[1] + 0.3))
+                        continue
+                    window(d, w, hole, f, style, rng, bars, whole=front, lights=lights)
                     holes[id(w)].append(hole)
+                    if not front: continue
+                    room = min(hole[0] - w.a, w.b - hole[1], *(abs(e - m) for m, e in ((hole[0], v[1]) for v in holes[id(w)][:-1] if v[1] <= hole[0])), *(abs(v[0] - hole[1]) for v in holes[id(w)][:-1] if v[0] >= hole[1]))
+                    if look["shutters"] and lights < 3 and span < 1.7 and room > 0.72: shutters(d, w, hole, f["shutters"], style["casing"])
+                    elif look["cloth"] and high + 0.3 < w.least(hole[0], hole[1]) and rng.random() < 0.6: awning(d, w, hole, f["cloth"])
             level += STOREY
             storeys += 1
+        if front and w.ground:
+            gaps = sorted((h[0] - 0.13, h[1] + 0.13) for h in holes[id(w)] if h[2] < floor + 0.3)
+            ends_ = [w.a] + [v for g in gaps for v in g] + [w.b]
+            if look["base"]:
+                # Brick or boards up to the sills, with a course on it.
+                y1 = floor + look["base"][2]
+                y1 = min([y1] + [h[2] - 0.14 for h in holes[id(w)] if h[2] >= floor + 0.3])
+                for u0, u1 in zip(ends_[::2], ends_[1::2]):
+                    if u1 - u0 < 0.1: continue
+                    w.box(d.base, f["base"], u0, u1, w.foot - 0.45, y1, 0.0, 0.05, sides=ends(w))
+                    w.box(d.base, f["stone"], u0, u1, y1, y1 + 0.05, 0.0, 0.075, sides=ends(w))
+            if storeys > 1 and look["kind"] in ("spanish", "flats", "bungalow"): w.box(d.base, f["trim"], w.a, w.b, floor + STOREY - 0.12, floor + STOREY + 0.06, 0.0, 0.045, sides=ends(w))
         wall(d.base, f["wall"], w, holes[id(w)])
         middle = [r for r in zip(w.rows, w.rows[1:]) if r[0][5] > r[0][4] + 0.2 and r[1][4] > r[1][5] + 0.2]
         if style["vents"] and middle:
@@ -704,6 +911,23 @@ def openings(d, made, outer, look, style, f, rng, floor, ground, own, place, tol
                     yard.meter(d.fine, spot, yaw, f["steel"], f["dark"], up=max(0.3, w.top(e) - w.soil(e) - 1.8))
                     told["meter"] = True
                     break
+
+
+def lacking(walls, outlines, by=0.3, least=0.15):
+    """What of these walls a town does not have which knows these outlines: `drawn` in tools/streets makes walls of them, and nothing should be told twice. What of a wall runs along such an outline, up to
+    `by` metres beside it, is the town's, and what is inside stands behind it. The rest of it stays, if it is longer than `least`."""
+    if not len(outlines): return list(walls)
+    solid = [Polygon(r).buffer(by) for r in outlines]
+    tree, out = shapely.STRtree(solid), []
+    for one in walls:
+        line = LineString([one[:2], one[2:4]])
+        near = tree.query(line, predicate="intersects")
+        if not len(near):
+            out.append(one)
+            continue
+        left = line.difference(unary_union([solid[k] for k in near]))
+        out += [[*p.coords[0], *p.coords[-1], *one[4:]] for p in getattr(left, "geoms", [left]) if p.length > least]
+    return out
 
 
 def paints(drawn, side=32):

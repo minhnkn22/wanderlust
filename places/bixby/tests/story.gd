@@ -10,6 +10,16 @@ extends SceneTree
 const Journey := preload("res://journey.gd")
 const DT := 1.0 / 60.0
 
+const Later := preload("res://addons/anka_world/onward/later.gd")
+
+
+# A stretch whose files lie elsewhere.
+class Parcel extends "res://story/places/sm_streets.gd".Part:
+	var lies := ""
+
+	func folder(what: String) -> String: return lies if lies else super(what)
+
+
 var ok := true
 var checks := 0
 
@@ -140,7 +150,42 @@ func _the_sea(save_dir: String) -> void:
 	check(scene.start_at_stop("pch"), "Back from the city to the highway")
 	await _curtain(scene)
 	check(scene._mounted_scene == "sm" and level.call(scene.walker.body, stops.pch) < 60.0, "One stands at the highway and not at the guest room (%s)" % scene.walker.body)
+
+	# A parcel of houses that arrived broken is no street: it is built again when it comes whole.
+	streets = scene.extra_shells["sm/streets"].root
+	var broken := Parcel.new()
+	broken.of = streets
+	broken.word = "_2"
+	broken.brings = ["sm_homes"]
+	broken.lies = save_dir.path_join("broken")
+	DirAccess.make_dir_recursive_absolute(broken.lies)
+	DirAccess.copy_absolute("res://data/story/sm_homes_2/homes.json", broken.lies + "/homes.json")
+	FileAccess.open(broken.lies + "/homes.glb.bin", FileAccess.WRITE).store_string("glTF?")
+	broken.grow(INF)
+	check(not broken.whole() and broken.homes == null, "Broken houses are not taken for a street")
+	broken.grow(INF)
+	check(not broken.whole() and broken.resting(), "nor tried again in every picture")
+	broken.lies = ""
+	broken.rests = 0
+	broken.grow(INF)
+	check(broken.whole() and broken.homes and broken.homes.get_child_count() > 10, "and stand when they have come whole")
+	broken.shut()
+	for f in ["homes.json", "homes.glb.bin"]: DirAccess.remove_absolute(save_dir.path_join("broken").path_join(f))
+	DirAccess.remove_absolute(save_dir.path_join("broken"))
+
+	# Whoever leaves the town while a parcel is being built leaves none of its files in memory.
+	var two = streets.parts.filter(func(p): return p.word == "_2")[0]
+	var folder: String = two.folder("sm_homes")
+	var pack := save_dir.path_join("two.pck")
+	FileAccess.open(pack, FileAccess.WRITE).store_string("a parcel")
+	Later._packs[folder] = {"": pack}
+	streets.later = Later.new()
+	scene.add_child(streets.later)
+	two.grow(0.0)
+	check(two.begun and not two.whole(), "It is half built")
 	scene.free()
+	check(not FileAccess.file_exists(pack) and not Later.whole(folder), "What came of it is gone, and will be fetched again")
+	Later._packs.erase(folder)
 
 	scene = _open_story(save_dir.path_join("sea-page"))
 	await process_frame
