@@ -19,6 +19,7 @@ import math
 import os
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import zlib
@@ -50,6 +51,9 @@ ROAD_SCANS_HOUSE = (
 # Dewey Street spawn coordinates in data/story/sm; sections beyond 180 m stream on the way via later.gd.
 DEWEY_AT = (438.75, 1225.599)
 DEWEY_NEAR = 180.0
+DEWEY_MID = 400.0
+# All 9 baked lightmaps must stay RAW (multiplying BC7 blocks shows banding on walls/doors).
+BAKED_LIGHTMAPS = {"light0.png", "tint0.png", "shade.png"}
 
 PRESET = """[preset.0]
 name="Web"
@@ -366,6 +370,313 @@ def required_parts(src: Path, scans_dir: Path | None, resolved_stretches: list[t
     return scan_source
 
 
+def _image_dims(path: Path) -> tuple[int, int] | None:
+    """Read (width, height) from PNG or JPEG header without external libraries."""
+    raw = path.read_bytes()
+    if len(raw) >= 24 and raw[:8] == b"\x89PNG\r\n\x1a\n":
+        w, h = struct.unpack(">II", raw[16:24])
+        return w, h
+    if len(raw) >= 4 and raw[:2] == b"\xff\xd8":
+        i = 2
+        n = len(raw)
+        while i + 9 < n:
+            if raw[i] != 0xFF:
+                break
+            while i < n and raw[i] == 0xFF:
+                i += 1
+            if i >= n:
+                break
+            marker = raw[i]
+            i += 1
+            if marker in (0xD8, 0xD9) or (0xD0 <= marker <= 0xD7):
+                continue
+            if i + 2 > n:
+                break
+            seg_len = struct.unpack(">H", raw[i:i + 2])[0]
+            if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF) and i + 7 <= n:
+                h, w = struct.unpack(">HH", raw[i + 3:i + 7])
+                return w, h
+            i += seg_len
+    return None
+
+
+def _compress_imports(dst: Path, texture_format: str) -> None:
+    """Switch >=1 MB raw imported textures in sm_dewey, sm_bubueys and sm_streets to BC7 VRAM compression (keeping baked lightmaps RAW; no S3TC)."""
+    if texture_format != "bptc":
+        return
+    hq = "true"
+    targets: list[Path] = []
+    for folder in ("story/places/sm_dewey", "data/story/sm_dewey", "data/story/sm_bubueys", "data/story/sm_streets"):
+        root = dst / folder
+        if not root.is_dir():
+            continue
+        for img in sorted(root.iterdir()):
+            if not img.is_file() or img.suffix.lower() not in (".png", ".jpg", ".jpeg"):
+                continue
+            if img.name in BAKED_LIGHTMAPS:
+                continue
+            dims = _image_dims(img)
+            if not dims or dims[0] * dims[1] * 4 < 1048576:
+                continue
+            targets.append(img)
+    changed = 0
+    for img in targets:
+        imp = img.with_name(img.name + ".import")
+        rel = "res://" + img.relative_to(dst).as_posix()
+        if imp.is_file():
+            text = imp.read_text()
+            if "compress/mode=0" not in text:
+                continue
+            text = re.sub(r"^compress/mode=.*$", "compress/mode=2", text, flags=re.M)
+            text = re.sub(r"^compress/high_quality=.*$", f"compress/high_quality={hq}", text, flags=re.M)
+            text = re.sub(r"^compress/normal_map=.*$", "compress/normal_map=2", text, flags=re.M)
+            text = re.sub(r"^detect_3d/compress_to=.*$", "detect_3d/compress_to=0", text, flags=re.M)
+            imp.write_text(text)
+            changed += 1
+        else:
+            imp.write_text(
+                '[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n'
+                f'[deps]\n\nsource_file="{rel}"\n\n'
+                '[params]\n\ncompress/mode=2\n'
+                f'compress/high_quality={hq}\n'
+                'compress/normal_map=2\nmipmaps/generate=true\n'
+                'process/fix_alpha_border=true\ndetect_3d/compress_to=0\n'
+            )
+            changed += 1
+    if changed:
+        print(f"Switched {changed} >=1 MB imported textures to {texture_format.upper()} (compress/mode=2, high_quality={hq})")
+
+
+def _dist_box_xz(lo: list[float], hi: list[float], center: tuple[float, float]) -> float:
+    dx = max(float(lo[0]) - center[0], center[0] - float(hi[0]), 0.0)
+    dz = max(float(lo[2]) - center[1], center[1] - float(hi[2]), 0.0)
+    return math.hypot(dx, dz)
+
+
+def _split_sm_houses(src_dir: Path, near_dir: Path, far_dir: Path, center: tuple[float, float], radius: float) -> tuple[int, int]:
+    """Split sm_houses into near (< radius from center) and far (>= radius) Fronts datasets with exact records/roofs/boxes."""
+    idx = json.loads((src_dir / "index.json").read_text())
+    rec_raw = (src_dir / "records.bin").read_bytes()
+    roof_raw = (src_dir / "roofs.bin").read_bytes()
+    box_raw = (src_dir / "boxes.bin").read_bytes() if (src_dir / "boxes.bin").is_file() else b""
+    rec_stride = int(idx["fields"]) * 4
+    roof_stride = 16  # 4 floats per roof corner
+
+    near_secs, far_secs = [], []
+    for sec in idx["sections"]:
+        (near_secs if _dist_box_xz(sec["low"], sec["high"], center) < radius else far_secs).append(sec)
+
+    near_boxes = bytearray()
+    far_boxes = bytearray()
+    for off in range(0, len(box_raw), 24):
+        x0, z0, x1, z1, y0, y1 = struct.unpack_from("<6f", box_raw, off)
+        d = min(math.hypot(x0 - center[0], z0 - center[1]), math.hypot(x1 - center[0], z1 - center[1]))
+        (near_boxes if d < radius else far_boxes).extend(box_raw[off:off + 24])
+
+    def _write_half(out_dir: Path, secs: list[dict], boxes: bytearray) -> None:
+        out_dir.mkdir(parents=True, exist_ok=True)
+        out_rec = bytearray()
+        out_roof = bytearray()
+        out_secs = []
+        rec_cursor = 0
+        roof_cursor = 0
+        for sec in secs:
+            s = dict(sec)
+            st0, stn = int(sec["strips"][0]), int(sec["strips"][1])
+            bl0, bln = int(sec["blocks"][0]), int(sec["blocks"][1])
+            fl0, fln = int(sec["flats"][0]), int(sec["flats"][1])
+            if bl0 == st0 + stn:
+                out_rec.extend(rec_raw[st0 * rec_stride:(st0 + stn + bln) * rec_stride])
+                s["strips"] = [rec_cursor, stn]
+                s["blocks"] = [rec_cursor + stn, bln]
+                rec_cursor += stn + bln
+            else:
+                out_rec.extend(rec_raw[st0 * rec_stride:(st0 + stn) * rec_stride])
+                s["strips"] = [rec_cursor, stn]
+                rec_cursor += stn
+                out_rec.extend(rec_raw[bl0 * rec_stride:(bl0 + bln) * rec_stride])
+                s["blocks"] = [rec_cursor, bln]
+                rec_cursor += bln
+            out_roof.extend(roof_raw[fl0 * roof_stride:(fl0 + fln) * roof_stride])
+            s["flats"] = [roof_cursor, fln]
+            roof_cursor += fln
+            out_secs.append(s)
+        out_idx = dict(idx)
+        out_idx["sections"] = out_secs
+        out_idx["boxes"] = len(boxes) // 24
+        (out_dir / "index.json").write_text(json.dumps(out_idx, separators=(",", ":")))
+        (out_dir / "records.bin").write_bytes(bytes(out_rec))
+        (out_dir / "roofs.bin").write_bytes(bytes(out_roof))
+        if (src_dir / "boxes.bin").is_file():
+            (out_dir / "boxes.bin").write_bytes(bytes(boxes))
+        if (src_dir / "styles.json").is_file():
+            shutil.copy2(src_dir / "styles.json", out_dir / "styles.json")
+
+    _write_half(near_dir, near_secs, near_boxes)
+    _write_half(far_dir, far_secs, far_boxes)
+    return len(near_secs), len(far_secs)
+
+
+def _write_plain_glb_subset(gltf: dict, blob: bytes, mesh_indices: list[int], out_path: Path) -> None:
+    """Write a subset of meshes from a plain GLB (glb_meshes.gd format) preserving exact raw accessor bytes."""
+    out_blob = bytearray()
+    out_bvs: list[dict] = []
+    out_accs: list[dict] = []
+    out_meshes: list[dict] = []
+    out_nodes: list[dict] = []
+    old_bvs = gltf["bufferViews"]
+    old_accs = gltf["accessors"]
+    type_elems = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
+    comp_bytes = {5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4}
+
+    def _copy_accessor(acc_i: int) -> int:
+        a = dict(old_accs[acc_i])
+        bv = old_bvs[a["bufferView"]]
+        start = int(bv.get("byteOffset", 0)) + int(a.get("byteOffset", 0))
+        nbytes = int(a["count"]) * type_elems[a["type"]] * comp_bytes[int(a["componentType"])]
+        raw = blob[start:start + nbytes]
+        while len(out_blob) % 4:
+            out_blob.append(0)
+        bv_idx = len(out_bvs)
+        out_bvs.append({"buffer": 0, "byteOffset": len(out_blob), "byteLength": len(raw)})
+        out_blob.extend(raw)
+        a["bufferView"] = bv_idx
+        a.pop("byteOffset", None)
+        ac_idx = len(out_accs)
+        out_accs.append(a)
+        return ac_idx
+
+    for new_m, old_m in enumerate(mesh_indices):
+        src_mesh = gltf["meshes"][old_m]
+        new_prims = []
+        for prim in src_mesh.get("primitives", []):
+            p = dict(prim)
+            p["attributes"] = {k: _copy_accessor(v) for k, v in prim["attributes"].items()}
+            if "indices" in prim:
+                p["indices"] = _copy_accessor(prim["indices"])
+            new_prims.append(p)
+        nm = src_mesh.get("name", f"m_{new_m}")
+        out_meshes.append({"name": nm, "primitives": new_prims})
+        out_nodes.append({"name": nm, "mesh": new_m})
+
+    while len(out_blob) % 4:
+        out_blob.append(0)
+    out_gltf = {
+        "asset": gltf.get("asset", {"version": "2.0"}),
+        "scenes": [{"nodes": list(range(len(out_nodes)))}],
+        "nodes": out_nodes,
+        "meshes": out_meshes,
+        "materials": gltf.get("materials", []),
+        "accessors": out_accs,
+        "bufferViews": out_bvs,
+        "buffers": [{"byteLength": len(out_blob)}],
+    }
+    head = json.dumps(out_gltf, separators=(",", ":")).encode()
+    head += b" " * (-len(head) % 4)
+    total = 28 + len(head) + len(out_blob)
+    out_path.write_bytes(
+        struct.pack("<4sIII4s", b"glTF", 2, total, len(head), b"JSON")
+        + head
+        + struct.pack("<I4s", len(out_blob), b"BIN\0")
+        + bytes(out_blob)
+    )
+
+
+def _split_sm_street(src_dir: Path, near_dir: Path, far_dir: Path, center: tuple[float, float], radius: float) -> tuple[int, int]:
+    """Split sm_street (street.glb.bin, street.json, block.json) into near (< radius) and far (>= radius)."""
+    glb_raw = (src_dir / "street.glb.bin").read_bytes()
+    magic, ver, length, jlen, jtype = struct.unpack_from("<4sIII4s", glb_raw, 0)
+    gltf = json.loads(glb_raw[20:20 + jlen])
+    bin_len = struct.unpack_from("<I", glb_raw, 20 + jlen)[0]
+    blob = glb_raw[28 + jlen:28 + jlen + bin_len]
+    accs = gltf["accessors"]
+
+    near_m, far_m = [], []
+    for mi, m in enumerate(gltf.get("meshes", [])):
+        xmin = zmin = 1e9
+        xmax = zmax = -1e9
+        for prim in m.get("primitives", []):
+            pi = prim.get("attributes", {}).get("POSITION")
+            if pi is None:
+                continue
+            a = accs[pi]
+            if "min" in a and "max" in a:
+                xmin = min(xmin, float(a["min"][0]))
+                xmax = max(xmax, float(a["max"][0]))
+                zmin = min(zmin, float(a["min"][2]))
+                zmax = max(zmax, float(a["max"][2]))
+        d = _dist_box_xz([xmin, 0.0, zmin], [xmax, 0.0, zmax], center) if xmin < 1e8 else 0.0
+        (near_m if d < radius else far_m).append(mi)
+
+    near_dir.mkdir(parents=True, exist_ok=True)
+    far_dir.mkdir(parents=True, exist_ok=True)
+    _write_plain_glb_subset(gltf, blob, near_m, near_dir / "street.glb.bin")
+    _write_plain_glb_subset(gltf, blob, far_m, far_dir / "street.glb.bin")
+
+    sj = json.loads((src_dir / "street.json").read_text())
+    near_sj, far_sj = dict(sj), dict(sj)
+    near_sj["posts"] = [p for p in sj.get("posts", []) if math.hypot(p[0] - center[0], p[1] - center[1]) < radius]
+    far_sj["posts"] = [p for p in sj.get("posts", []) if math.hypot(p[0] - center[0], p[1] - center[1]) >= radius]
+    near_sj["walls"] = [w for w in sj.get("walls", []) if min(math.hypot(w[0] - center[0], w[1] - center[1]), math.hypot(w[2] - center[0], w[3] - center[1])) < radius]
+    far_sj["walls"] = [w for w in sj.get("walls", []) if min(math.hypot(w[0] - center[0], w[1] - center[1]), math.hypot(w[2] - center[0], w[3] - center[1])) >= radius]
+    near_sj["lamps"] = [l for l in sj.get("lamps", []) if math.hypot(l[0] - center[0], l[2] - center[1]) < radius]
+    far_sj["lamps"] = [l for l in sj.get("lamps", []) if math.hypot(l[0] - center[0], l[2] - center[1]) >= radius]
+    (near_dir / "street.json").write_text(json.dumps(near_sj, separators=(",", ":")))
+    (far_dir / "street.json").write_text(json.dumps(far_sj, separators=(",", ":")))
+
+    if (src_dir / "block.json").is_file():
+        sb = json.loads((src_dir / "block.json").read_text())
+        near_sb, far_sb = {}, {}
+        near_sb["cars"] = [c for c in sb.get("cars", []) if math.hypot(c["at"][0] - center[0], c["at"][1] - center[1]) < radius]
+        far_sb["cars"] = [c for c in sb.get("cars", []) if math.hypot(c["at"][0] - center[0], c["at"][1] - center[1]) >= radius]
+        near_sb["signals"] = [s for s in sb.get("signals", []) if math.hypot(s["at"][0] - center[0], s["at"][1] - center[1]) < radius]
+        far_sb["signals"] = [s for s in sb.get("signals", []) if math.hypot(s["at"][0] - center[0], s["at"][1] - center[1]) >= radius]
+        near_sb["walls"] = [w for w in sb.get("walls", []) if min(math.hypot(w[0] - center[0], w[1] - center[1]), math.hypot(w[2] - center[0], w[3] - center[1])) < radius]
+        far_sb["walls"] = [w for w in sb.get("walls", []) if min(math.hypot(w[0] - center[0], w[1] - center[1]), math.hypot(w[2] - center[0], w[3] - center[1])) >= radius]
+        (near_dir / "block.json").write_text(json.dumps(near_sb, separators=(",", ":")))
+        (far_dir / "block.json").write_text(json.dumps(far_sb, separators=(",", ":")))
+    return len(near_m), len(far_m)
+
+
+def _split_everyday_sounds(src_dir: Path, dst_dir: Path, clips_dir: Path) -> int:
+    """Keep sounds.json in dst_dir and slice sounds.bin into per-clip QOA files in clips_dir for Bank.open_later()."""
+    dst_dir.mkdir(parents=True, exist_ok=True)
+    idx_path = src_dir / "sounds.json"
+    bin_path = src_dir / "sounds.bin"
+    if not idx_path.is_file() or not bin_path.is_file():
+        for f in src_dir.iterdir():
+            if f.is_file():
+                shutil.copy2(f, dst_dir / f.name)
+        return 0
+    shutil.copy2(idx_path, dst_dir / "sounds.json")
+    meta = json.loads(idx_path.read_text())
+    raw = bin_path.read_bytes()
+    clips_dir.mkdir(parents=True, exist_ok=True)
+    count = 0
+    for name, rows in meta.get("clips", {}).items():
+        for i, row in enumerate(rows):
+            at = int(row["at"])
+            n = int(row["bytes"])
+            (clips_dir / f"{name}_{i}.bin").write_bytes(raw[at:at + n])
+            count += 1
+    return count
+
+
+def _pack_runtime_textures(dst: Path, targets: list[Path], texture_format: str, zstd_args: list[str], mipmaps: bool = True) -> None:
+    """Pack loose/parcel runtime textures into BC7 ATEX when --texture-format is bptc (no S3TC)."""
+    if texture_format != "bptc" or not targets:
+        return
+    opts = ["--pad4", "--bptc"]
+    if not mipmaps:
+        opts.append("--no-mipmaps")
+    out = run(
+        os.environ["GODOT"], "--headless", "--script", (dst / "addons/anka_world/pictures_pack.gd").resolve(),
+        "--", *opts, *zstd_args, *[p.resolve() for p in targets],
+    ).strip()
+    if out:
+        print(out.splitlines()[-1])
+
+
 def stage_game(
     src: Path,
     dst: Path,
@@ -377,6 +688,7 @@ def stage_game(
     cache_dir: Path | None = None,
     only_stretches: list[str] | None = None,
     brotli: bool = True,
+    texture_format: str = "bptc",
 ) -> None:
     resolved_stretches = resolve_stretches(src, stretches_dir, only_stretches)
     scan_source = required_parts(src, scans_dir, resolved_stretches) if include_car else scans_dir
@@ -412,26 +724,82 @@ def stage_game(
         s = src / "data" / sub
         if s.exists():
             shutil.copytree(s, dst / "data" / sub)
-    # Defer Bubuey's heavy baked models (room.glb, yard.glb) and room_light/ into parts/data/story/sm_bubueys/room_light.pck
-    # without .import files so Furnished loads them directly via GLTFDocument / Image once the player approaches Bubuey's.
+    # Defer ALL of Bubuey's data (room.glb, yard.glb, room_light/, ground/mural/wall/tiles, place/room/yard/menu.json)
+    # into parts/data/story/sm_bubueys/room_light.pck (no .import files) so index.pck holds zero Bubuey's assets or .ctex.
+    zstd_bin = shutil.which("zstd")
+    zstd_args = ["--zstd", zstd_bin] if zstd_bin else []
+    parcel_script = ENGINE / "tools/play/parcel.gd"
     bdir = dst / "data/story/sm_bubueys"
     if (bdir / "room_light").is_dir():
         bstage = dst.parent / "_bubueys_baked_stage"
         shutil.rmtree(bstage, ignore_errors=True)
-        bstage.mkdir(parents=True)
-        for name in ("room.glb", "yard.glb"):
-            f = bdir / name
-            if f.is_file():
-                shutil.move(str(f), str(bstage / name))
-            imp = bdir / (name + ".import")
-            if imp.is_file():
-                imp.unlink()
-        shutil.copytree(bdir / "room_light", bstage / "room_light", ignore=shutil.ignore_patterns("*.import", "*.uid", ".DS_Store"))
-        shutil.rmtree(bdir / "room_light")
+        shutil.copytree(bdir, bstage, ignore=shutil.ignore_patterns("*.import", "*.uid", ".DS_Store"))
+        shutil.rmtree(bdir)
+        # Keep room_light/ baked lightmaps RAW; pack >=1 MB ground/mural/wall into BC7 when requested.
+        if texture_format == "bptc":
+            bub_imgs = [p for p in sorted(bstage.iterdir()) if p.is_file() and p.suffix.lower() in (".jpg", ".jpeg", ".png") and p.name not in BAKED_LIGHTMAPS]
+            bub_big = [p for p in bub_imgs if (dims := _image_dims(p)) and dims[0] * dims[1] * 4 >= 1048576]
+            _pack_runtime_textures(dst, bub_big, texture_format, zstd_args, mipmaps=True)
         out_pck = parts / "data/story/sm_bubueys/room_light.pck"
         out_pck.parent.mkdir(parents=True, exist_ok=True)
-        print(run(os.environ["GODOT"], "--headless", "--script", ENGINE / "tools/play/parcel.gd", "--", bstage.resolve(), "res://data/story/sm_bubueys", out_pck.resolve()).strip().splitlines()[-1])
+        print(run(os.environ["GODOT"], "--headless", "--script", parcel_script, "--", bstage.resolve(), "res://data/story/sm_bubueys", out_pck.resolve()).strip().splitlines()[-1])
         shutil.rmtree(bstage, ignore_errors=True)
+
+    # Defer data/story/sm_plants (starts >=72 m outside sm_dewey's 75 m block) into parts/data/story/sm_plants.pck,
+    # fetched right after the curtain lifts at priority 0 and dropped via Later.drop_pack() once parsed.
+    pdir = dst / "data/story/sm_plants"
+    if pdir.is_dir():
+        pstage = dst.parent / "_sm_plants_stage"
+        shutil.rmtree(pstage, ignore_errors=True)
+        shutil.copytree(pdir, pstage, ignore=shutil.ignore_patterns("*.import", "*.uid", ".DS_Store"))
+        shutil.rmtree(pdir)
+        out_pck = parts / "data/story/sm_plants.pck"
+        out_pck.parent.mkdir(parents=True, exist_ok=True)
+        print(run(os.environ["GODOT"], "--headless", "--script", parcel_script, "--", pstage.resolve(), "res://data/story/sm_plants", out_pck.resolve()).strip().splitlines()[-1])
+        shutil.rmtree(pstage, ignore_errors=True)
+
+    # Split data/story/sm_houses and data/story/sm_street at DEWEY_MID (200 m): near stays in index.pck,
+    # far goes to parts/data/story/sm_{houses,street}_mid.pck (leaving sm_homes and ways[""] untouched).
+    hs_dir = dst / "data/story/sm_houses"
+    if (hs_dir / "index.json").is_file():
+        hs_src = dst.parent / "_sm_houses_orig"
+        hs_far = dst.parent / "_sm_houses_mid_stage"
+        shutil.rmtree(hs_src, ignore_errors=True)
+        shutil.rmtree(hs_far, ignore_errors=True)
+        shutil.move(str(hs_dir), str(hs_src))
+        near_n, far_n = _split_sm_houses(hs_src, hs_dir, hs_far, DEWEY_AT, DEWEY_MID)
+        shutil.rmtree(hs_src, ignore_errors=True)
+        if far_n > 0:
+            out_pck = parts / "data/story/sm_houses_mid.pck"
+            out_pck.parent.mkdir(parents=True, exist_ok=True)
+            print(run(os.environ["GODOT"], "--headless", "--script", parcel_script, "--", hs_far.resolve(), "res://data/story/sm_houses_mid", out_pck.resolve()).strip().splitlines()[-1])
+        shutil.rmtree(hs_far, ignore_errors=True)
+        print(f"Santa Monica houses split at {DEWEY_MID:.0f} m: {near_n} near, {far_n} in sm_houses_mid.pck")
+
+    st_dir = dst / "data/story/sm_street"
+    if (st_dir / "street.glb.bin").is_file() and (st_dir / "street.json").is_file():
+        st_src = dst.parent / "_sm_street_orig"
+        st_far = dst.parent / "_sm_street_mid_stage"
+        shutil.rmtree(st_src, ignore_errors=True)
+        shutil.rmtree(st_far, ignore_errors=True)
+        shutil.move(str(st_dir), str(st_src))
+        near_m, far_m = _split_sm_street(st_src, st_dir, st_far, DEWEY_AT, DEWEY_MID)
+        shutil.rmtree(st_src, ignore_errors=True)
+        if far_m > 0:
+            out_pck = parts / "data/story/sm_street_mid.pck"
+            out_pck.parent.mkdir(parents=True, exist_ok=True)
+            print(run(os.environ["GODOT"], "--headless", "--script", parcel_script, "--", st_far.resolve(), "res://data/story/sm_street_mid", out_pck.resolve()).strip().splitlines()[-1])
+        shutil.rmtree(st_far, ignore_errors=True)
+        print(f"Santa Monica street split at {DEWEY_MID:.0f} m: {near_m} near meshes, {far_m} in sm_street_mid.pck")
+        ways_path = dst / "data/story/sm_streets/ways.json"
+        if ways_path.is_file():
+            ways_data = json.loads(ways_path.read_text())
+            if "" in ways_data and "_mid" not in ways_data:
+                far_pts = [p for p in ways_data[""] if math.hypot(p[0] - DEWEY_AT[0], p[1] - DEWEY_AT[1]) >= DEWEY_MID - 20.0]
+                if far_pts:
+                    ways_data["_mid"] = far_pts
+                    ways_path.write_text(json.dumps(ways_data, separators=(",", ":")))
+
     sm_dir = dst / "data/story/sm"
     if (sm_dir / "town.json").is_file():
         unused_buildings = sm_dir / "buildings.json"
@@ -461,18 +829,34 @@ def stage_game(
         if s.exists():
             shutil.copy2(s, dst / "data" / f)
 
-    # What one hears belongs to the first minute.
-    shutil.copytree(src / "assets/sounds/everyday", dst / "assets/sounds/everyday")
+    # Split everyday sound bank into per-clip QOA files in parts/assets/sounds/everyday/clips/ (Bank.open_later),
+    # keeping only sounds.json in index.pck so sounds.bin (7.1 MB) never lives in MEMFS.
+    n_clips = _split_everyday_sounds(src / "assets/sounds/everyday", dst / "assets/sounds/everyday", parts / "assets/sounds/everyday/clips")
+    if n_clips:
+        print(f"Everyday sound clips split to parts/: {n_clips}")
 
-    # The player's own figure is there from the first step.
-    shutil.copytree(src / "assets/people/players", dst / "assets/people/players")
+    # Keep the default traveller (pf) in the first download; defer unchosen traveller (pm) to parts/assets/people/players/pm.pck.
+    pf_src = src / "assets/people/players/pf"
+    if pf_src.is_dir():
+        shutil.copytree(pf_src, dst / "assets/people/players/pf", ignore=shutil.ignore_patterns("*.import", "*.uid", ".DS_Store"))
+    else:
+        shutil.copytree(src / "assets/people/players", dst / "assets/people/players", ignore=shutil.ignore_patterns("*.import", "*.uid", ".DS_Store"))
+    pm_src = src / "assets/people/players/pm"
+    if pm_src.is_dir():
+        pm_stage = dst.parent / "_player_pm_stage"
+        shutil.rmtree(pm_stage, ignore_errors=True)
+        shutil.copytree(pm_src, pm_stage, ignore=shutil.ignore_patterns("*.import", "*.uid", ".DS_Store"))
+        if texture_format == "bptc":
+            _pack_runtime_textures(dst, [pm_stage], texture_format, zstd_args, mipmaps=True)
+        out_pck = parts / "assets/people/players/pm.pck"
+        out_pck.parent.mkdir(parents=True, exist_ok=True)
+        print(run(os.environ["GODOT"], "--headless", "--script", parcel_script, "--", pm_stage.resolve(), "res://assets/people/players/pm", out_pck.resolve()).strip().splitlines()[-1])
+        shutil.rmtree(pm_stage, ignore_errors=True)
 
     # Parcel Bubuey's scans, plants, guests, and the café crowd into parts/ (3.7 km from start).
 
     # Stage all resolved Highway 1 stretches into parts/data/stretches/ via content-hashed cache (hard-linked, zero re-pack on cache hit).
     manifest = {}
-    zstd_bin = shutil.which("zstd")
-    zstd_args = ["--zstd", zstd_bin] if zstd_bin else []
     stretch_cache = (cache_dir.expanduser().resolve() if cache_dir is not None else (dst.parent / "stretch_cache"))
     stats_rows = []
     for idx, (row, sdir) in enumerate(resolved_stretches):
@@ -516,17 +900,43 @@ def stage_game(
             if raw[:4] == b"glTF":
                 glb.write_bytes(slim(raw))
 
-    # Of cars that only stand about, the light copy is enough.
+    # Keep only parked cars visible around Dewey Street (sm_dewey/block.json) in the first download;
+    # defer far-only parked car light copies (>=550 m away) into parts/assets/cars/sm_parked.pck.
+    dewey_block = src / "data/story/sm_dewey/block.json"
+    dewey_parked = {"model_y"}
+    if dewey_block.is_file():
+        dewey_parked.update(c["car"] for c in json.loads(dewey_block.read_text()).get("cars", []))
+    else:
+        dewey_parked.update(PARKED)
+    far_parked_stage = dst.parent / "_sm_parked_stage"
+    shutil.rmtree(far_parked_stage, ignore_errors=True)
+    far_parked_names: list[str] = []
     for far in sorted((src / "assets/cars").glob("*/far.glb.bin")):
-        if far.parent.name in PARKED:
-            to = dst / "assets/cars" / far.parent.name
+        cname = far.parent.name
+        if cname not in PARKED:
+            continue
+        if cname in dewey_parked:
+            to = dst / "assets/cars" / cname
             to.mkdir(parents=True, exist_ok=True)
             for one in (far, far.with_name("plain.glb.bin"), far.with_name("sheet.json")):
                 if one.is_file():
                     shutil.copy2(one, to / one.name)
+        else:
+            to = far_parked_stage / cname
+            to.mkdir(parents=True, exist_ok=True)
+            for one in (far, far.with_name("plain.glb.bin"), far.with_name("sheet.json")):
+                if one.is_file():
+                    shutil.copy2(one, to / one.name)
+            far_parked_names.append(cname)
+    if far_parked_names:
+        (far_parked_stage / "ready").write_text("ok\n")
+        out_pck = parts / "assets/cars/sm_parked.pck"
+        out_pck.parent.mkdir(parents=True, exist_ok=True)
+        print(run(os.environ["GODOT"], "--headless", "--script", parcel_script, "--", far_parked_stage.resolve(), "res://assets/cars/sm_parked", out_pck.resolve()).strip().splitlines()[-1])
+        shutil.rmtree(far_parked_stage, ignore_errors=True)
+        print(f"Far parked car light copies moved to sm_parked.pck: {', '.join(far_parked_names)}")
 
     # A city further on travels as parcels of its own: `parcels` of its scene in journey.json. Raw files, without Godot's word beside them.
-    parcel_script = ENGINE / "tools/play/parcel.gd"
     for scene in json.loads((src / "data/journey.json").read_text())["scenes"].values():
         # `on_the_way` is packed the same, but nobody waits for it: the place itself asks for it when one comes near.
         for at in [*scene.get("parcels", []), *scene.get("on_the_way", [])]:
@@ -535,7 +945,7 @@ def stage_game(
                 sys.exit(f"Missing parcel of a scene: {rel}")
             # The light copy of a car that also stands near the start stays in the first download; the rest comes with the parcel.
             car = rel.startswith("assets/cars/")
-            if not (car and Path(rel).name in PARKED):
+            if not (car and Path(rel).name in dewey_parked):
                 shutil.rmtree(dst / rel, ignore_errors=True)
             only = None
             if car:
@@ -555,6 +965,10 @@ def stage_game(
             if raw and not car:
                 halved = ["--resize", "far.bin:768:1280", "--resize", "far_n.bin:768:1280"] if rel == "assets/plants/big_sur" else []
                 print(run(os.environ["GODOT"], "--headless", "--script", dst / "addons/anka_world/pictures_pack.gd", "--", "--pad4", *halved, *zstd_args, *[p.resolve() for p in raw]).strip().splitlines()[-1])
+            if texture_format == "bptc":
+                # Baked lightmaps (sf_golden_gate/lobby_light & upper_light) stay RAW; pack sf_bush plants & scans.
+                if rel in ("assets/story/sf_bush/plants", "assets/story/sf_bush/scans"):
+                    _pack_runtime_textures(dst, [stage], texture_format, zstd_args, mipmaps=True)
             out_pck = parts / (rel + ".pck")
             out_pck.parent.mkdir(parents=True, exist_ok=True)
             print(run(os.environ["GODOT"], "--headless", "--script", parcel_script, "--", stage.resolve(), at, out_pck.resolve()).strip().splitlines()[-1])
@@ -564,7 +978,15 @@ def stage_game(
     if (src / "assets/people/lookout").is_dir():
         out_pck = parts / "assets/people/lookout.pck"
         out_pck.parent.mkdir(parents=True, exist_ok=True)
-        print(run(os.environ["GODOT"], "--headless", "--script", parcel_script, "--", (src / "assets/people/lookout").resolve(), "res://assets/people/lookout", out_pck.resolve()).strip().splitlines()[-1])
+        if texture_format == "bptc":
+            lstage = dst.parent / "_lookout_stage"
+            shutil.rmtree(lstage, ignore_errors=True)
+            shutil.copytree(src / "assets/people/lookout", lstage, ignore=shutil.ignore_patterns("*.import", "*.uid", ".DS_Store"))
+            _pack_runtime_textures(dst, [lstage], texture_format, zstd_args, mipmaps=True)
+            print(run(os.environ["GODOT"], "--headless", "--script", parcel_script, "--", lstage.resolve(), "res://assets/people/lookout", out_pck.resolve()).strip().splitlines()[-1])
+            shutil.rmtree(lstage, ignore_errors=True)
+        else:
+            print(run(os.environ["GODOT"], "--headless", "--script", parcel_script, "--", (src / "assets/people/lookout").resolve(), "res://assets/people/lookout", out_pck.resolve()).strip().splitlines()[-1])
     if (src / "assets/sounds/cafe").is_dir():
         out_pck = parts / "assets/sounds/cafe.pck"
         out_pck.parent.mkdir(parents=True, exist_ok=True)
@@ -574,15 +996,20 @@ def stage_game(
         if at.is_dir():
             out_pck = parts / f"assets/story/sm_bubueys/{kind}.pck"
             out_pck.parent.mkdir(parents=True, exist_ok=True)
-            if kind == "scans":
-                # Strip editor .import/.uid files so Scanned loads raw JPEGs cleanly via Pictures.load_texture() without missing .ctex errors.
-                clean_scans = dst.parent / "_bubueys_scans_stage"
-                shutil.rmtree(clean_scans, ignore_errors=True)
-                shutil.copytree(at, clean_scans, ignore=shutil.ignore_patterns("*.import", "*.uid", ".DS_Store"))
-                print(run(os.environ["GODOT"], "--headless", "--script", parcel_script, "--", clean_scans.resolve(), f"res://assets/story/sm_bubueys/{kind}", out_pck.resolve()).strip().splitlines()[-1])
-                shutil.rmtree(clean_scans, ignore_errors=True)
+            if kind == "scans" or texture_format == "bptc":
+                # Strip editor .import/.uid files so Scanned/Pictures load cleanly without missing .ctex errors.
+                clean_stage = dst.parent / f"_bubueys_{kind}_stage"
+                shutil.rmtree(clean_stage, ignore_errors=True)
+                shutil.copytree(at, clean_stage, ignore=shutil.ignore_patterns("*.import", "*.uid", ".DS_Store"))
+                _pack_runtime_textures(dst, [clean_stage], texture_format, zstd_args, mipmaps=True)
+                print(run(os.environ["GODOT"], "--headless", "--script", parcel_script, "--", clean_stage.resolve(), f"res://assets/story/sm_bubueys/{kind}", out_pck.resolve()).strip().splitlines()[-1])
+                shutil.rmtree(clean_stage, ignore_errors=True)
             else:
                 print(run(os.environ["GODOT"], "--headless", "--script", parcel_script, "--", at.resolve(), f"res://assets/story/sm_bubueys/{kind}", out_pck.resolve()).strip().splitlines()[-1])
+    if texture_format == "bptc":
+        first_runtime = [p for p in (dst / "data/story/sm_dewey/plants", dst / "assets/cars/model_y/scans", dst / "assets/people/players") if p.is_dir()]
+        _pack_runtime_textures(dst, first_runtime, texture_format, zstd_args, mipmaps=True)
+        _compress_imports(dst, texture_format)
     if scan_source is not None and (scan_source / "polyhaven.json").is_file():
         # Stage individual ATEX scan channels under parts/assets/road_scans/ (no giant .pck in MEMFS, no unused arm maps).
         scan_out = parts / "assets/road_scans"
@@ -658,6 +1085,7 @@ def export_web(game: Path, page: Path, parts_stage: Path, template: Path, progra
     if text.count(old_copy) == 1:
         text = text.replace(old_copy, "try{FS.unlink(path)}catch(e){}FS.createDataFile(dir,path.slice(idx+1),new Uint8Array(buffer),true,true,true)")
     script.write_text(text)
+    run("node", ENGINE / "tools/play/web/heap.mjs", script)
 
     for fname in ("ahead.js", "renderer.js", "courier.js", "steady.js"):
         shutil.copy2(ENGINE / "tools/play/web" / fname, page / fname)
@@ -697,6 +1125,7 @@ def main() -> None:
     parser.add_argument("--pack-stretch", type=str, help="Pack one stretch into --cache (S3TC + Brotli) and exit")
     parser.add_argument("--no-pack", action="store_true", help="Skip Brotli .br compression (local profiling only, halves scratch disk)")
     parser.add_argument("--ground-format", choices=("s3tc", "bptc", "raw"), default="s3tc", help="GPU texture packing for Big Sur ground/floor (default: s3tc)")
+    parser.add_argument("--texture-format", choices=("raw", "bptc"), default="bptc", help="GPU compression for >=1 MB non-lightmap story textures (default: bptc; raw to disable; no S3TC)")
     args = parser.parse_args()
 
     if "GODOT" not in os.environ:
@@ -735,6 +1164,7 @@ def main() -> None:
         cache_dir=cache_dir,
         only_stretches=only,
         brotli=not args.no_pack,
+        texture_format=args.texture_format,
     )
     export_web(game, page, parts_stage, args.template, programs=args.programs, no_programs=args.no_programs, brotli=not args.no_pack)
 

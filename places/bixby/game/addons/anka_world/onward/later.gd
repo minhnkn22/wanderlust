@@ -28,6 +28,8 @@ static var _count := 0
 static var _packs := {}
 static var _dropped := {}
 static var _mounted_files := {}
+static var _mounted_entries := {}
+static var _dropped_entries := {}
 static var _pack_seq := 0
 var _wait := {}
 var _busy := {}
@@ -201,7 +203,13 @@ static func _mount_pack_file(folder: String, waiters: Array, place: String) -> b
 		if not pr.is_empty() and not rels.has(pr.trim_prefix("/")):
 			_unlink_temp(place)
 			return false
-	if not ProjectSettings.load_resource_pack(place, _dropped.has(folder)):
+	var needs_replace := _dropped.has(folder)
+	if not needs_replace:
+		for entry in entries:
+			if _dropped_entries.has(entry):
+				needs_replace = true
+				break
+	if not ProjectSettings.load_resource_pack(place, needs_replace):
 		_unlink_temp(place)
 		return false
 	for w in waiters:
@@ -215,6 +223,10 @@ static func _mount_pack_file(folder: String, waiters: Array, place: String) -> b
 	held.append(place)
 	var mounted: Dictionary = _mounted_files.get_or_add(folder, {})
 	for rel in rels: mounted[rel] = true
+	var full_set: Dictionary = _mounted_entries.get_or_add(folder, {})
+	for entry in entries:
+		full_set[entry] = true
+		_dropped_entries.erase(entry)
 	return true
 
 
@@ -256,6 +268,9 @@ static func drop_pack(folder: String) -> void:
 	if not _packs.has(folder) and not _mounted_files.has(folder): return
 	_dropped[folder] = true
 	_mounted_files.erase(folder)
+	for entry in _mounted_entries.get(folder, {}).keys():
+		_dropped_entries[entry] = true
+	_mounted_entries.erase(folder)
 	var held = _packs.get(folder, [])
 	var places: Array = held.values() if held is Dictionary else held
 	for place: String in places:

@@ -16,6 +16,7 @@ var _data: FileAccess
 var _clips_dir := ""
 var _later: Object
 var _loading := {}
+var _waiters := {}
 var _streams := {}
 var _last := {}
 var _random := RandomNumberGenerator.new()
@@ -81,19 +82,30 @@ static func _make_stream(row: Dictionary, bytes: PackedByteArray) -> AudioStream
 
 
 ## Pre-requests clip `i` of `name` from `later` (no-op for local banks or already-loaded clips).
-func prefetch(name: String, i := 0, away := 0.0) -> void:
+## Optional `on_ready(stream: AudioStreamWAV)` is called when the clip arrives.
+func prefetch(name: String, i := 0, away := 0.0, on_ready := Callable()) -> void:
 	if _later == null or not clips.has(name): return
 	var list: Array = clips[name]
 	if i < 0 or i >= list.size(): return
 	var key := "%s/%d" % [name, i]
-	if _streams.has(key) or _loading.has(key): return
+	if _streams.has(key):
+		if on_ready.is_valid(): on_ready.call(_streams[key])
+		return
+	if on_ready.is_valid():
+		_waiters.get_or_add(key, []).append(on_ready)
+	if _loading.has(key): return
 	_loading[key] = true
 	var row: Dictionary = list[i]
 	var path := _clips_dir.path_join("%s_%d.bin" % [name, i])
 	_later.ask(path, func(bytes: PackedByteArray) -> bool:
 		if bytes.size() != int(row.bytes): return false
 		_loading.erase(key)
-		_streams[key] = _make_stream(row, bytes)
+		var made := _make_stream(row, bytes)
+		_streams[key] = made
+		var cbs: Array = _waiters.get(key, [])
+		_waiters.erase(key)
+		for cb: Callable in cbs:
+			if cb.is_valid(): cb.call(made)
 		return true, away)
 
 
@@ -138,4 +150,4 @@ func take(name: String) -> Dictionary:
 	if count > 1 and i == _last.get(name, -1):
 		i = (i + 1 + _random.randi() % (count - 1)) % count
 	_last[name] = i
-	return {"stream": stream(name, i), "peak": float(clips[name][i].peak)}
+	return {"stream": stream(name, i), "peak": float(clips[name][i].peak), "index": i}

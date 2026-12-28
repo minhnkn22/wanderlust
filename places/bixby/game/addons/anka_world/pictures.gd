@@ -166,14 +166,14 @@ static func texture_from_atex_parts(head: PackedByteArray, payload: PackedByteAr
 
 ## Build-time encoder (editor / headless): compress `image` into an ATEX buffer.
 ## Returns empty PackedByteArray if dimensions are not divisible by 4 or compression fails.
-static func encode_image(image: Image, compress_mode := Image.COMPRESS_S3TC, dark := false, flipped := false, zstd_bin := "", uncompressed := false) -> PackedByteArray:
+static func encode_image(image: Image, compress_mode := Image.COMPRESS_S3TC, dark := false, flipped := false, zstd_bin := "", uncompressed := false, mipmaps := true) -> PackedByteArray:
 	var w := image.get_width()
 	var h := image.get_height()
 	if w < 16 or h < 16 or (w % 4) != 0 or (h % 4) != 0: return PackedByteArray()
 	var copy: Image = image.duplicate()
 	if copy.is_compressed():
 		if copy.decompress() != OK: return PackedByteArray()
-	if not copy.has_mipmaps(): copy.generate_mipmaps()
+	if mipmaps and not copy.has_mipmaps(): copy.generate_mipmaps()
 	if copy.compress(compress_mode, Image.COMPRESS_SOURCE_GENERIC) != OK: return PackedByteArray()
 	var raw := copy.get_data()
 	var packed: PackedByteArray

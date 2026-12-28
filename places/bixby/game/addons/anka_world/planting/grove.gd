@@ -115,6 +115,9 @@ func _open_kind(kind: String) -> Dictionary:
 	if _kinds.has(kind): return _kinds[kind]
 	var row: Dictionary = book.plants[kind]
 	var leaf := picture(_folder.path_join(row.leaf))
+	if leaf == null:
+		push_error("Unreadable leaf " + str(row.leaf))
+		return {}
 	var made := {"forms": [], "shades": [], "variants": row.variants, "leaf": leaf}
 	var ends := [[0.0, profile.near], [profile.near, profile.mid]]
 	var looks := []
@@ -135,6 +138,7 @@ func _open_kind(kind: String) -> Dictionary:
 		var state := GLTFState.new()
 		if doc.append_from_buffer(FileAccess.get_file_as_bytes(_folder.path_join(variant.mesh)), "", state) != OK:
 			push_error("Unreadable plant " + variant.mesh)
+			for node in made.forms + made.shades: node.free()
 			return {}
 		var scene := doc.generate_scene(state)
 		for i in 2:

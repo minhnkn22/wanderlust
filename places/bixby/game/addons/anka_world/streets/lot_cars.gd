@@ -134,18 +134,28 @@ func draw(plates := _plates) -> void:
 	for node in distant.get_children(): node.custom_aabb = room.grow(4.0)
 
 
+static func car_dir(shelf, car: String) -> String:
+	if shelf is Array:
+		for one in shelf:
+			var dir := String(one).path_join(car)
+			if FileAccess.file_exists(dir.path_join("sheet.json")) or FileAccess.file_exists(dir.path_join("far.glb.bin")):
+				return dir
+		return String(shelf[0]).path_join(car) if not shelf.is_empty() else car
+	return String(shelf).path_join(car)
+
+
 ## Cars at places of their own on the ground of `footing`, which knows them from then on as blocks: they stop whoever walks, whoever drives and whoever
-## looks for room to park. `shelf` is the folder that the cars lie in. One that is not there is left out. Traffic has to be told: give `bodies()` to ride.gd as `parked`, or to `traffic.stand()`.
-func beside(rows: Array, shelf: String, footing, plates := {}) -> void:
+## looks for room to park. `shelf` is the folder (or Array of folders) that the cars lie in. One that is not there is left out. Traffic has to be told: give `bodies()` to ride.gd as `parked`, or to `traffic.stand()`.
+func beside(rows: Array, shelf, footing, plates := {}) -> void:
 	var bits := Bits.new()
 	begin_beside(rows, shelf, footing, bits, plates)
 	bits.all()
 
 
 ## The same a bit at a time: the light copies first, one model in each, then the places, then the picture, then the walls.
-func begin_beside(rows: Array, shelf: String, footing, bits: Bits, plates := {}) -> void:
+func begin_beside(rows: Array, shelf, footing, bits: Bits, plates := {}) -> void:
 	var models := {}
-	for row in rows: models[shelf.path_join(row.car)] = null
+	for row in rows: models[car_dir(shelf, String(row.car))] = null
 	for folder in models: if FileAccess.file_exists(folder.path_join("far.glb.bin")): bits.add(func(): models[folder] = Distant.kept(folder))
 	var stand := []
 	var kinds := []
@@ -167,10 +177,10 @@ func begin_beside(rows: Array, shelf: String, footing, bits: Bits, plates := {})
 			footing.blocks[_solid[-1]] = solid[i])
 
 
-func _stand(some: Array, rows: Array, shelf: String, footing, stand: Array, kinds: Array, sheets: Dictionary) -> void:
+func _stand(some: Array, rows: Array, shelf, footing, stand: Array, kinds: Array, sheets: Dictionary) -> void:
 	for i in some:
 		var row: Dictionary = rows[i]
-		var folder: String = shelf.path_join(row.car)
+		var folder: String = car_dir(shelf, String(row.car))
 		if not FileAccess.file_exists(folder.path_join("sheet.json")): continue
 		if not sheets.has(folder): sheets[folder] = Car.sheet_of(folder)
 		var sheet: Dictionary = sheets[folder]
