@@ -389,3 +389,4 @@ After the review of 28 December a saved trip more than `AFAR` (250 m) from a tow
 - 19 drives and ways through car parks go along with the houses beside them. Two of them had led through a wall that they ran beside; now each crosses the houses that the map lets it cross, and no other. Too narrow for a car they were and are.
 - Plain houses are compared part by part with the drawn ones: 6 lost a wing that stood in one. A wall that begins in a house and goes on in the garden is told from the house on. What an older `homes.py` told is not taken any more. Atum World `e0fef0f8`.
 - Assembled in `feat/the-town-2` with Atum World `5e5e269b`.
+- Page `v-28d7e55dd0f0`, on both links: 43 and 31 checks, Dewey Street at most 67 ms a frame, 72 MB before one can play.
