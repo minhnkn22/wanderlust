@@ -22,6 +22,7 @@ var _pad4 := false
 var _mode := Image.COMPRESS_S3TC
 var _out_ext := ""
 var _raw := false
+var _mipmaps := true
 var _zstd := ""
 
 
@@ -73,6 +74,8 @@ func _initialize() -> void:
 				if i < args.size(): _out_ext = args[i]
 			"--raw":
 				_raw = true
+			"--no-mipmaps":
+				_mipmaps = false
 			"--zstd":
 				i += 1
 				if i < args.size(): _zstd = args[i]
@@ -124,7 +127,7 @@ func _initialize() -> void:
 		if base.ends_with(".png.bin") and img.detect_alpha() != Image.ALPHA_NONE:
 			img.fix_alpha_edges()
 		var dark := _is_dark(img)
-		var out := Pictures.encode_image(img, _mode, dark, flipped, _zstd, _raw)
+		var out := Pictures.encode_image(img, _mode, dark, flipped, _zstd, _raw, _mipmaps)
 		if out.is_empty():
 			skipped += 1
 			continue

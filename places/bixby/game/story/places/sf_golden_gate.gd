@@ -12,6 +12,7 @@ extends Node3D
 ##
 ## The windows and the lamps come on by themselves when the sun is low. `lit(true)` or `lit(false)` holds them.
 const Furnished := preload("res://addons/anka_world/interior/furnished.gd")
+const Pictures := preload("res://addons/anka_world/pictures.gd")
 ## Paint and glass of row houses came to Atum World with this place. An engine without them shows the fronts plain.
 const PAINTED := "res://addons/anka_world/architecture/painted.gd"
 const Scanned := preload("res://addons/anka_world/environment/scanned.gd")
@@ -377,7 +378,7 @@ func daylight(day: Vector3) -> void:
 
 func _picture(path: String) -> Texture2D:
 	if ResourceLoader.exists(path): return load(path)
-	return ImageTexture.create_from_image(Image.load_from_file(path))
+	return Pictures.load_texture(path, false)
 
 
 func _model(bytes: PackedByteArray, name: String) -> Node3D:

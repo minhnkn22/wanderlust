@@ -236,7 +236,9 @@ if (mode === 'road') {
     join(process.env.HOME, 'wanderlust/places/bixby/game/data/stretches'),
   ]
   const pageStretchesDir = join(pageDir, 'parts/data/stretches')
-  const availableRows = roadRows.filter((r) => existsSync(join(pageStretchesDir, r.id)))
+  // A published page keeps its parts in folders named by what is in them; versions.json says which are the road's.
+  const parts = !arg('--url', '') ? {} : await page.evaluate((at) => fetch(at).then((r) => r.json()).then((v) => v[0].parts, () => ({})), new URL('versions.json', url).href) ?? {}
+  const availableRows = roadRows.filter((r) => existsSync(join(pageStretchesDir, r.id)) || parts[`data/stretches/${r.id}/`])
   const orderedRows = (availableRows.length ? availableRows : roadRows.slice(0, 3)).slice().reverse() // south -> north (plaskett -> bixby)
   const firstStretchId = orderedRows[0]?.id ?? 'plaskett'
 
@@ -341,9 +343,11 @@ if (mode === 'road') {
   assert(s.insides === true, `Camera renders insides layer after warm-up (insides=${s.insides})`)
 
   if (!recordOut) {
+    const folders = Object.keys(parts).filter((k) => k.startsWith('data/stretches/')).map((k) => `/${parts[k]}/`)
+    const roadFiles = (url) => url.pathname.includes('/parts/data/stretches/') || folders.some((f) => url.pathname.includes(f))
     const blockRoad = (route) => route.abort()
     heldBack = true
-    await page.route('**/parts/data/stretches/**', blockRoad)
+    await page.route(roadFiles, blockRoad)
     await page.evaluate(() => window.storyDebug?.jumpScene('big_sur'))
     await waitIdle((st) => st?.changing, 5000)
     const dark = Date.now()
@@ -351,7 +355,7 @@ if (mode === 'road') {
     assert(!s.changing && Date.now() - dark < 14000, `Without a line the player is told soon (${Date.now() - dark} ms)`)
     assert(s.activeScene === 'sm' && s.drawn?.includes('sm/dewey'), `Offline road failure kept player in sm with room drawn (scene=${s.activeScene}, drawn=${s.drawn})`)
     assert(String(s.notice || '').includes('Could not load Highway 1'), `Offline road failure showed plain notice (${s.notice})`)
-    await page.unroute('**/parts/data/stretches/**', blockRoad)
+    await page.unroute(roadFiles, blockRoad)
     heldBack = false
   }
   await page.evaluate(() => { window.storyDebug?.jumpScene('big_sur') })
@@ -592,6 +596,8 @@ if (mode === 'road') {
     '0780-left': [-39.7, 45.36, 662.92, -89.2, 45.86, 669.94],
     '0960-on': [18.28, 46.86, 534.56, 55.21, 46.86, 508.85],
     '1120-left': [150.25, 47.38, 444.42, 121.65, 47.08, 403.4],
+    '1300-on': [298.61, 48.38, 343.89, 335.9, 48.9, 318.71],
+    '1520-shops': [472.28, 49.81, 214.24, 452.48, 50.2, 176.6],
   })) {
     await page.evaluate((v) => window.storyDebug.look(...v), at)
     await sleep(3000)

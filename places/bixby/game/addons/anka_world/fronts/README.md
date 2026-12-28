@@ -58,7 +58,7 @@ One dictionary, usually a JSON file:
 | `lights`, `lights_up` | Thin bars that cut each pane into so many small lights across, and the window into so many up |
 | `slats` | Metres between the grooves of a `shutter`, 0.08 for a rolling one. 0.5 makes the sections of a garage door, and more than the door is high a plain leaf |
 | `quoin` | Corner stones, long and short by turns |
-| `awning`, `awning_drop` | Cloth over a shop in the stripes of slot 27, on arms |
+| `awning`, `awning_drop`, `awning_plain` | Cloth over a shop, striped, on arms. With 1 for the last it has the one colour of `accent` |
 | `rail: "iron"`, `bracket` | Bellied bars every 0.13 m, and stones under the slab |
 | `body: "cone"` | The pointed roof of a round house, from the middle of its square to a circle that fills it |
 | `body: "mansard"`, `"dormer"` | A steep roof with `inset` below and `inset_deep` above, and a window in it. In `roof` of a style `"every": 3.0` sets one for each three metres of the front |
@@ -84,6 +84,7 @@ glow = Glow.new(); add_child(glow); glow.setup(fronts)   # fronts/glow.gd: lit w
 
 - `glow.gd` puts a lamp without a shadow behind each lit pane near the ground within `near` metres (55) of the eye, as strong and in the colour of what the pane shows. It throws light on cars, people and hedges as well as on the pavement.
   A picture shows a window far darker than it is beside a road by night, or it would be a white hole. `strength` makes up for that: 6 in the first place that has it. A shop is a kind whose `room` is deeper than 7 m; `lit` above 1 leaves more of its rooms lit than of the homes around.
+- `fronts.written(picture, rows)` in place of `signs()` for a place that comes on the way: `python3 -m tools.fronts.boards styles.json FONT OUT.webp` has drawn the names beforehand, 70 KB for twelve.
 - `"signs"` in the styles, the same list as `fronts.signs()` gets, has the baker look for another name where one would hang twice within `signs_sight` metres (40; more on an open road), or two shops of one trade side by side. With few names, or many shops, some still do.
 
 - `fronts.rooms(daylight, tones, floors, homes, afar)`: how light rooms are by day, which share of lamps is warm, middling and white, which share of whole storeys is dark, how many lamps of a home burn beside those of `light()`, and how much a lit window

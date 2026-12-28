@@ -228,6 +228,7 @@ def export(game, page, template):
         sys.exit("index.js: unexpected copy_to_fs implementation")
     text = text.replace(old_copy, "try{FS.unlink(path)}catch(e){}FS.createDataFile(dir,path.slice(idx+1),new Uint8Array(buffer),true,true,true)")
     script.write_text(text)
+    run("node", ENGINE / "tools/play/web/heap.mjs", script)
     for script in ("ahead.js", "renderer.js", "courier.js", "steady.js"):
         shutil.copy(ENGINE / "tools/play/web" / script, page)
     # The shaders that a run of the game asked for (tests/browser/try.mjs with TOUR and PROGRAMS), made while the files travel.

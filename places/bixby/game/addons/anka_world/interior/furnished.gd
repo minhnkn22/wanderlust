@@ -5,6 +5,7 @@ extends Node3D
 ## and to walking/ground.gd, `floors` to ground.gd and `data.grid` to walker.gd. This node may stand anywhere
 ## and turned, but not scaled, and holds the camera too.
 const Baked := preload("baked.gdshader")
+const Pictures := preload("../pictures.gd")
 
 ## The file as it is, with `node`, `at` and so on as plain arrays.
 var data := {}
@@ -59,7 +60,7 @@ func _model(path: String) -> Node3D:
 
 func _page(path: String) -> Texture2D:
 	if path.begins_with("res://") and ResourceLoader.exists(path): return load(path)
-	return ImageTexture.create_from_image(Image.load_from_file(path))
+	return Pictures.load_texture(path, false)
 
 
 func _wear(folder: String) -> void:

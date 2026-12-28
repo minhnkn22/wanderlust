@@ -194,6 +194,7 @@ func lit_by(rig: Node) -> void:
 func sunlit(x: float, z: float) -> float:
 	if _shade == null:
 		_shade = load(HERE + "shade.png").get_image()
+		if _shade.is_compressed(): _shade.decompress()
 		_shade.resize(512, 512, Image.INTERPOLATE_BILINEAR)
 	var g := Vector2(told.zero[0], told.zero[1])+Vector2(told.east[0], told.east[1])*x+Vector2(told.south[0], told.south[1])*z
 	var p := (g/(2.0*float(told.half))+Vector2.ONE*.5)*512.0

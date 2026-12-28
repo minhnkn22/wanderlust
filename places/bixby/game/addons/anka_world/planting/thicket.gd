@@ -18,6 +18,7 @@ extends "grove.gd"
 
 const Threads := preload("../threads.gd")
 const Simple := preload("../display/simple.gd")
+const Bits := preload("../display/bits.gd")
 const ROW := 8
 ## How much of a colour a plant takes, and how much lighter it gets.
 const TAKES := [0.65, 1.2]
@@ -42,6 +43,10 @@ var _queue := []
 var _listed := Vector3.INF
 var _pane: ArrayMesh
 var _shown := 0
+var _preparing := false
+var _gen := 0
+var _exited := false
+var failed := false
 
 
 func open(folder: String, more := {}) -> bool:
@@ -72,6 +77,9 @@ func clear() -> void:
 	_pane = null
 	_look = null
 	_shown = 0
+	_preparing = false
+	_gen += 1
+	failed = false
 
 
 # Until nobody else works for it. What they made is dropped.
@@ -149,34 +157,82 @@ func afar() -> ShaderMaterial:
 
 
 func _begin() -> void:
+	if failed: return
+	var seen := _begin_head()
+	var state := {"image": null}
+	for kind in kinds:
+		if failed: return
+		_begin_kind(kind, seen, state)
+	if not failed: _begin_tail()
+
+
+## Frame-budgeted setup of materials and species meshes via Bits (1 species per step).
+func begin_bits(bits: Bits) -> void:
+	if _pane != null or _preparing or failed or _exited: return
+	_preparing = true
+	var gen := _gen
+	var state := {"seen": null, "image": null}
+	bits.add(func():
+		if not is_instance_valid(self) or _exited or _gen != gen: return
+		state.seen = _begin_head()
+		if failed: _preparing = false)
+	for kind in kinds:
+		var k: String = kind
+		bits.add(func():
+			if not is_instance_valid(self) or _exited or _gen != gen or failed: return
+			_begin_kind(k, state.seen, state)
+			if failed: _preparing = false)
+	bits.add(func():
+		if not is_instance_valid(self) or _exited or _gen != gen: return
+		if not failed: _begin_tail()
+		_preparing = false)
+
+
+func _begin_head() -> ImageTexture:
+	var seen := picture(_folder.path_join("far.bin"))
+	var faces := picture(_folder.path_join("far_n.bin"))
+	if seen == null or faces == null:
+		failed = true
+		return null
 	_pane = _panes()
 	_look = _material(_afar(), profile.mid, profile.far)
-	var seen := picture(_folder.path_join("far.bin"))
 	_look.set_shader_parameter("map", seen)
-	_look.set_shader_parameter("faces", picture(_folder.path_join("far_n.bin")))
+	_look.set_shader_parameter("faces", faces)
 	_look.set_shader_parameter("cells", Vector2(book.far.across * 3, book.far.down))
 	_look.set_shader_parameter("level", profile.level)
+	return seen
+
+
+func _begin_kind(kind: String, seen: ImageTexture, state: Dictionary) -> void:
+	if failed or seen == null: return
+	if not book.get("plants", {}).has(kind):
+		push_error("No plant " + kind)
+		failed = true
+		return
+	if _open_kind(kind).is_empty():
+		failed = true
+		return
+	var variants := []
+	var mean := Vector3.ZERO
 	# Sheets that tools/planting grew before it told the mean colours have none.
-	var image: Image = null
-	for kind in kinds:
-		_open_kind(kind)
-		var variants := []
-		var mean := Vector3.ZERO
-		for v in book.plants[kind].variants:
-			variants.append([int(v.far), float(v.side), float(v.height), 2.0 * float(v.reach)])
-			var one := Vector3.ZERO
-			if v.has("mean"): one = Vector3(v.mean[0], v.mean[1], v.mean[2]).max(Vector3.ONE * 0.004)
-			else:
-				if image == null:
-					image = seen.get_image()
-					if image.is_compressed(): image.decompress()
-				one = _mean(image, int(v.far))
-			mean += one / book.plants[kind].variants.size()
-		var takes: Array = book.plants[kind].get("takes", TAKES)
-		_shapes.append({"variants": variants, "mean": mean, "takes": Vector2(takes[0], takes[1])})
-		for many in _kinds[kind].forms + _kinds[kind].shades:
-			many.multimesh.use_custom_data = true
-			many.multimesh.custom_aabb = AABB(-Vector3.ONE * profile.mid * 2.0, Vector3.ONE * profile.mid * 4.0)
+	for v in book.plants[kind].variants:
+		variants.append([int(v.far), float(v.side), float(v.height), 2.0 * float(v.reach)])
+		var one := Vector3.ZERO
+		if v.has("mean"): one = Vector3(v.mean[0], v.mean[1], v.mean[2]).max(Vector3.ONE * 0.004)
+		else:
+			if state.image == null:
+				state.image = seen.get_image()
+				if state.image.is_compressed(): state.image.decompress()
+			one = _mean(state.image, int(v.far))
+		mean += one / book.plants[kind].variants.size()
+	var takes: Array = book.plants[kind].get("takes", TAKES)
+	_shapes.append({"variants": variants, "mean": mean, "takes": Vector2(takes[0], takes[1])})
+	for many in _kinds[kind].forms + _kinds[kind].shades:
+		many.multimesh.use_custom_data = true
+		many.multimesh.custom_aabb = AABB(-Vector3.ONE * profile.mid * 2.0, Vector3.ONE * profile.mid * 4.0)
+
+
+func _begin_tail() -> void:
 	for mat in _materials: mat.set_shader_parameter("toned", true)
 
 
@@ -199,8 +255,10 @@ func _mean(image: Image, n: int) -> Vector3:
 
 ## Every drawn frame.
 func follow(eye: Vector3) -> void:
-	if _from == null: return
-	if _pane == null: _begin()
+	if _from == null or _preparing or failed or _exited: return
+	if _pane == null:
+		_begin()
+		if failed: return
 	var seen := in_world(self, eye)
 	for mat in _materials: mat.set_shader_parameter("eye", seen)
 	if _task >= 0 and WorkerThreadPool.is_group_task_completed(_task): _show()
@@ -222,7 +280,7 @@ func follow(eye: Vector3) -> void:
 
 ## All that is in sight, at once: for a first picture, behind a curtain.
 func fill(eye: Vector3) -> void:
-	if _from == null: return
+	if _from == null or failed or _exited: return
 	_wait()
 	_gathered = Vector3.INF
 	follow(eye)
@@ -240,7 +298,14 @@ func _wait() -> void:
 	if _sort >= 0: _lay_near()
 
 
+func _enter_tree() -> void:
+	_exited = false
+
+
 func _exit_tree() -> void:
+	_exited = true
+	_gen += 1
+	_preparing = false
 	_wait()
 	Threads.settle()
 
