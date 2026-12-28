@@ -6,7 +6,7 @@
 The way is cut into stretches, STRETCHES. The first travels with the first download, each of the others as a parcel of its own. SHOWS says which of them stand in the town. The gardens and the ground are one for all of these, so a WORK that has never
 drawn one of them says so, and nothing is written. For one more: into SHOWS with it, `draw` it, build the town (its ground takes homes/drawn.json), `draw` it again on that ground, and name its parcel in journey.json. tests/homes_once.py checks all that.
 
-What is measured: every slope of a roof with its height and its edges, chimneys, the colour of roofs, lawns, beds, drives and paths where no tree hides them. What is inferred: which side looks at the street (the nearest street that is no alley), where a wall
+What is measured: every slope of a roof with its height and its edges, chimneys, the colour of roofs, lawns, beds, drives and paths where no tree hides them. What is inferred: which houses one builder put up at once and painted alike (tools/houses/planes.py, estates), which side looks at the street (the nearest street that is no alley), where a wall
 stands below its eave, a garage where a drive ends at a wall, and the kind of house by its size, its height and its roof. What is invented: windows, doors, paint, sills, gutters, vents, meters. No house was looked at one by one, and there is no number, name or address.
 """
 import hashlib
@@ -42,7 +42,7 @@ STORY = HERE / "../../../game/data/story"
 TOWN = STORY / "sm"
 # Metres of the way, from the guest room on.
 STRETCHES = {"1": (0, 420), "2": (420, 850), "3": (850, 1280), "4": (1280, 1710), "5": (1710, 2140), "6": (2140, 2560)}
-SHOWS = ("1", "2")
+SHOWS = ("1", "2", "3")
 NAMES = sys.argv[4:]
 if set(NAMES) - set(STRETCHES): raise SystemExit("There is no stretch " + ", ".join(sorted(set(NAMES) - set(STRETCHES))))
 folder = lambda name: STORY / ("sm_homes" if name == "1" else "sm_homes_" + name)
@@ -328,8 +328,12 @@ def barriers():
     return out
 
 
+# What the houses of one estate have in common: they had one builder and one painter.
+COMMON = ("kind", "wall", "trim", "door", "garage", "frame", "skin", "overhang", "porch", "bay", "shutters", "cloth", "base", "roof")
+
+
 def looks(h, whole, ground, streets, alleys, yard, all_):
-    """What is said of one house: see tools/houses/homes.py LOOK."""
+    """What is said of one house: see tools/houses/homes.py LOOK. `h["estate"]`: the houses that were built together with it, itself among them."""
     seed = zlib.crc32(("%.0f %.0f" % tuple(h["at"])).encode())
     dice = np.random.default_rng(seed)
     pick = lambda some: some[dice.integers(len(some))]
@@ -346,17 +350,20 @@ def looks(h, whole, ground, streets, alleys, yard, all_):
     flat = sum(p.area for r, p in own if math.hypot(*r["plane"][:2]) < 0.07) / max(sum(p.area for _, p in own), 1)
     high = float(np.percentile([np.dot(r["plane"][:2], p.representative_point().coords[0]) + r["plane"][2] - g for r, p in own if p.area > 3 or len(own) == 1] or [3], 80))
     place = shapely.affinity.affine_transform(whole, [*turn.ravel(), *at])
-    small = area < 62 and any(o is not h and o["area"] > area and np.hypot(*(np.asarray(o["at"]) - at)) < 32 for o in all_)
+    small = area < 62 and not h.get("estate") and any(o is not h and o["area"] > area and np.hypot(*(np.asarray(o["at"]) - at)) < 32 for o in all_)
     steep = [r for r, p in own if math.hypot(*r["plane"][:2]) >= 0.07 and r["tone"] and p.area > 4]
     red = np.median([r["tone"][0] / max(r["tone"][2], 0.02) for r in steep]) if steep else 1
     if small: kind = "shed"
     elif h["use"] == "apartments" and area > 150: kind = "flats"
     elif flat > 0.6: kind = "flats" if high > 5 and area > 330 else "modern" if high > 5 or dice.random() < 0.45 else "spanish"
     elif red > 1.75: kind = "spanish"
+    elif h.get("estate") and high < 5: kind = "bungalow"    # a court of small houses under hipped roofs, as they were built round 1940
     elif area > 190 and high < 5: kind = "ranch"
     elif high > 5: kind = pick(["cottage", "modern", "bungalow"])
     else: kind = pick(["bungalow", "bungalow", "cottage", "ranch"])
     walls = WALLS.get(kind) or WALLS["bungalow"]
+    # Fifty houses of one strong colour nobody painted: an estate has one of the paler ones.
+    if h.get("estate"): walls = sorted(walls, key=sum)[-4:]
     wall = tuple(float(np.clip(c * dice.uniform(0.92, 1.05), 0, 0.66)) for c in pick(walls))
     trim = {"modern": wall, "spanish": pick([wall, CREAM, WOOD])}.get(kind, pick([WHITE, WHITE, CREAM, tuple(0.45 * c for c in wall)]))
     frame = {"modern": BRONZE, "spanish": pick([WOOD, BRONZE, WHITE])}.get(kind, pick([WHITE, WHITE, WHITE, BRONZE]))
@@ -522,6 +529,39 @@ def told_before(name):
     return one if one.get("version") == version(name) else None
 
 
+def fellows(all_, shapes, ring):
+    """The houses, their shapes and the estate that each belongs to, or -1. Where crowns hid one of an estate from the laser, tore it or made one of two, it stands on its outline of the map, under the roof that its fellows have."""
+    steep = [[r for r in h["roofs"] if math.hypot(*r["plane"][:2]) >= 0.07 and r["tone"] and Polygon(r["shape"][0]).area > 4] for h in all_]
+    placed = [shapely.affinity.affine_transform(s, [math.cos(h["yaw"]), -math.sin(h["yaw"]), math.sin(h["yaw"]), math.cos(h["yaw"]), *h["at"]]) for h, s in zip(all_, shapes)]
+    pitch = np.array([np.median([math.hypot(*r["plane"][:2]) for r in some]) if some else 0 for some in steep])
+    group = planes.estates(placed, [np.median([r["tone"] for r in some], 0) if some else None for some in steep], pitch)
+    # The outlines of the map lie this far beside the houses: changes.json.
+    aside = json.loads((HERE / "changes.json").read_text())["frame"][0]["by"]
+    lots = {i: shapely.affinity.translate(r, *aside) for i, r in ring.items() if 45 < r.area < 140 and r.area > 0.9 * r.minimum_rotated_rectangle.area}
+    name = [(h["id"] or "").split("/")[-1].split("-")[0].rstrip("abcdefghijklmnop") for h in all_]
+    gone, more = set(), []
+    for g in sorted(set(group.tolist()) - {-1}):
+        own = [i for i in range(len(all_)) if group[i] == g]
+        seen = [i for i in own if name[i] not in lots or placed[i].intersection(lots[name[i]]).area > 0.9 * placed[i].union(lots[name[i]]).area]
+        floor = lambda at: float(_ground(np.array([at[0]]), np.array([at[1]]))[0])
+        eave = np.median([min((np.asarray(r["shape"][0]) @ np.asarray(r["plane"][:2])).min() + r["plane"][2] for r in steep[i]) - floor(all_[i]["at"]) for i in seen if steep[i]])
+        tone = np.median([r["tone"] for i in seen for r in steep[i]], 0).round(3).tolist()
+        stands = shapely.unary_union([placed[i] for i in range(len(all_)) if i in seen or group[i] != g])
+        court = shapely.unary_union([placed[i] for i in own]).buffer(16).buffer(-9)
+        torn = set(own) - set(seen)
+        for i, r in lots.items():
+            if i not in {name[k] for k in torn} and (not court.contains(r.centroid) or r.intersection(stands).area > 0.1 * r.area): continue
+            one = planes.hipped(list(r.exterior.coords), eave, float(np.median(pitch[seen])), floor(r.centroid.coords[0]), tone)
+            of = next((all_[k]["of"] for k in torn if name[k] == i), None) or str(belongs([one["at"]])[0])
+            more.append(({**one, "id": i, "of": of, "stacks": [], "roofs": [{**q, "shape": [list(q["shape"].exterior.coords)]} for q in one["roofs"]]}, g))
+        gone |= torn
+        print("an estate of", len(own), "houses;", len(torn), "that trees had torn or joined stand on", len([1 for _, of in more if of == g]), "outlines of the map")
+    keep = [i for i in range(len(all_)) if i not in gone]
+    all_ = [all_[i] for i in keep] + [h for h, _ in more]
+    shapes = [shapes[i] for i in keep] + [shapely.unary_union([Polygon(r["shape"][0]).buffer(0.01) for r in h["roofs"]]) for h, _ in more]
+    return all_, shapes, np.array([group[i] for i in keep] + [g for _, g in more])
+
+
 def draw(names):
     hidden, never = [n for n in names if n not in SHOWS], [n for n in SHOWS if n not in names and told_before(n) is None]
     if hidden: raise SystemExit("SHOWS does not name stretch " + ", ".join(hidden))
@@ -534,16 +574,26 @@ def draw(names):
     shapes = [shapely.unary_union([Polygon(r["shape"][0], r["shape"][1:]).buffer(0.01) for r in h["roofs"]]) for h in all_]
     use = uses()
     ring = {i: Polygon(line).buffer(0) for i, line, _ in osm()[0]}
+    all_, shapes, group = fellows(all_, shapes, ring)
     of = [(h["id"] or "").split("/")[-1].split("-")[0].rstrip("abcdefghijklmnop") for h in all_]
     parts = {}
     for i, h, s in zip(of, all_, shapes): parts.setdefault(i, []).append(shapely.affinity.affine_transform(s, [math.cos(h["yaw"]), -math.sin(h["yaw"]), math.sin(h["yaw"]), math.cos(h["yaw"]), *h["at"]]))
     told_ = {i: shapely.unary_union(some).intersection(ring[i]).area / ring[i].area if i in ring else 1.0 for i, some in parts.items()}
     for i, h, s in zip(of, all_, shapes): h.update(area=s.area, use=use.get(i), seen=told_[i], firm=s.buffer(-1.2).area / s.area)
+    leads = {}
+    for g in sorted(set(group.tolist()) - {-1}):
+        own = [i for i in range(len(all_)) if group[i] == g]
+        for i in own: all_[i]["estate"] = len(own)
+        # The most ordinary of them speaks for all.
+        i = min(own, key=lambda i: abs(shapes[i].area - np.median([shapes[k].area for k in own])))
+        said = looks(all_[i], shapes[i], _ground, streets, alleys, yard, all_)
+        leads[g] = {k: said[k] for k in COMMON if k in said} | {"bay": False}
+        print("all of one estate as a", said["kind"])
     squares, ids = {}, {}
-    for h, s in zip(all_, shapes):
+    for h, s, g in zip(all_, shapes, group):
         x, z = h["at"]
         if h["of"] not in names or not fits(h) or SQUARE[0] < x < SQUARE[2] and SQUARE[1] < z < SQUARE[3]: continue
-        squares.setdefault(h["of"] + "/%d_%d" % (x // 64, z // 64), []).append((h, looks(h, s, _ground, streets, alleys, yard, all_)))
+        squares.setdefault(h["of"] + "/%d_%d" % (x // 64, z // 64), []).append((h, {k: v for k, v in looks(h, s, _ground, streets, alleys, yard, all_).items() if g not in leads or k not in COMMON} | leads.get(g, {})))
         if h["id"]: ids.setdefault(h["of"], []).append(h["id"].split("/")[-1])
     jobs = sorted(squares.items(), key=lambda s: -len(s[1]))
     with Pool(3, _begin) as pool: drawn = pool.map(_one, jobs, chunksize=1)
