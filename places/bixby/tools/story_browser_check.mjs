@@ -9,9 +9,12 @@
 // Usage:
 //   PLAYWRIGHT_BROWSERS_PATH=~/Wanderlust-native/tools/playwright node places/bixby/tools/story_browser_check.mjs \
 //       --page ~/Wanderlust-native/work/story/page --port 8031 --mode room
+//
+// On another Mac, in a Chrome of its own that nobody sees, on the page that this Mac serves itself:
+//   node places/bixby/tools/story_browser_check.mjs --on SSH_HOST --url http://localhost:8765/story/index.html --mode story --dpr 2
 
 import { createServer } from 'node:http'
-import { execFileSync, spawnSync } from 'node:child_process'
+import { execFileSync, spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
@@ -43,32 +46,40 @@ const mode = arg('--mode', 'room')
 const shotDir = arg('--shots', '')
 const dpr = Number(arg('--dpr', '1'))
 const recordOut = arg('--record', '')
+const host = arg('--on', '')
 const atum = process.env.ATUM ?? join(process.env.HOME, 'anka-world')
 if (!['room', 'story', 'road'].includes(mode)) throw new Error('Unknown mode ' + mode)
-if (!pageDir) {
-  console.error('--page FOLDER is required')
+if (host ? !arg('--url', '') : !pageDir) {
+  console.error('--page FOLDER is required, or --on HOST and --url PAGE')
   process.exit(2)
 }
 
-const { handler } = await import(pathToFileURL(join(atum, 'tools/play/web/serve.mjs')))
-const server = createServer(handler(pageDir))
-await new Promise((resolve) => server.listen(port, '127.0.0.1', resolve))
-const url = `http://127.0.0.1:${port}/`
-
-const profileDir = mkdtempSync(join(tmpdir(), 'story-check-'))
-const context = await chromium.launchPersistentContext(profileDir, {
-  viewport: { width: 1280, height: 720 },
-  deviceScaleFactor: dpr,
-  channel: 'chrome',
-  headless: true,
-  args: [
-    '--use-angle=metal',
-    '--enable-gpu',
-    '--ignore-gpu-blocklist',
-    '--enable-precise-memory-info',
-    '--mute-audio',
-  ],
-})
+const FLAGS = ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-precise-memory-info', '--mute-audio']
+// What asks about processes asks the Mac where Chrome runs.
+const run = (cmd, list) => host ? execFileSync('ssh', ['-o', 'BatchMode=yes', host, [cmd, ...list].join(' ')], { encoding: 'utf8' }) : execFileSync(cmd, list, { encoding: 'utf8' })
+let server, context, url, profileDir, there
+if (host) {
+  url = arg('--url', '')
+  profileDir = run('mktemp', ['-d', '/tmp/story-check-XXXXXX']).trim()
+  if (!/^\/tmp\/story-check-\w+$/.test(profileDir)) throw new Error('No folder on ' + host)
+  const chrome = "'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'"
+  there = spawn('ssh', ['-o', 'BatchMode=yes', '-o', 'ExitOnForwardFailure=yes', '-L', `${port}:127.0.0.1:${port}`, host,
+    `${chrome} --headless=new --remote-debugging-port=${port} --user-data-dir=${profileDir} --no-first-run --no-default-browser-check --window-size=1280,720 ${FLAGS.join(' ')} about:blank`], { stdio: 'ignore' })
+  let browser
+  for (let i = 0; i < 40 && !browser; i++) {
+    await new Promise((r) => setTimeout(r, 500))
+    browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`).catch(() => undefined)
+  }
+  if (!browser) { there.kill(); throw new Error('No Chrome on ' + host) }
+  context = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: dpr })
+} else {
+  const { handler } = await import(pathToFileURL(join(atum, 'tools/play/web/serve.mjs')))
+  server = createServer(handler(pageDir))
+  await new Promise((resolve) => server.listen(port, '127.0.0.1', resolve))
+  url = `http://127.0.0.1:${port}/`
+  profileDir = mkdtempSync(join(tmpdir(), 'story-check-'))
+  context = await chromium.launchPersistentContext(profileDir, { viewport: { width: 1280, height: 720 }, deviceScaleFactor: dpr, channel: 'chrome', headless: true, args: FLAGS })
+}
 
 const page = context.pages()[0] ?? (await context.newPage())
 const errors = []
@@ -142,7 +153,7 @@ const getState = () => page.evaluate(() => window.storyState ?? null)
 
 function footprintMb(pid) {
   try {
-    const out = execFileSync('footprint', ['-p', String(pid)], { encoding: 'utf8', timeout: 10000 })
+    const out = run('footprint', ['-p', String(pid)])
     const m = out.match(/phys_footprint:\s*([\d.]+)\s*(KB|MB|GB|B)/i)
     if (!m) return null
     const val = Number(m[1])
@@ -158,7 +169,7 @@ function footprintMb(pid) {
 
 function sampleChromeMemoryMb(dirTag) {
   try {
-    const raw = execFileSync('ps', ['-axo', 'pid=,rss=,command='], { encoding: 'utf8' })
+    const raw = run('ps', ['-axo', 'pid=,rss=,command='])
     let pageKb = 0
     let gpuKb = 0
     let totalKb = 0
@@ -821,8 +832,13 @@ const report = {
 console.log(JSON.stringify(report, null, 2))
 
 const closed = await Promise.race([context.close().then(() => true), sleep(10000).then(() => false)])
-if (!closed) spawnSync('pkill', ['-9', '-f', profileDir])
-server.close()
-rmSync(profileDir, { recursive: true, force: true })
+if (host) {
+  spawnSync('ssh', ['-o', 'BatchMode=yes', host, `pkill -f user-data-dir=${profileDir}; sleep 1; rm -rf ${profileDir}`])
+  there.kill()
+} else {
+  if (!closed) spawnSync('pkill', ['-9', '-f', profileDir])
+  server.close()
+  rmSync(profileDir, { recursive: true, force: true })
+}
 
 process.exit(errors.length ? 1 : 0)

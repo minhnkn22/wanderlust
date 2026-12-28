@@ -1,5 +1,13 @@
 # Wanderlust development log
 
+## Houses from 850 to 1,280 m · 28 December 2026
+
+`feat/the-town-3`: Opus's third stretch (`db244df4`, Atum World `c94ab026`), 122 houses, 265 with the two before, and data only: not a line of the game changed. A court of 41 bungalows reads as one estate; where crowns had torn 18 of them in the laser survey they stand on their outlines in the map with their neighbours' roof. Outlines, heights and roofs measured, kinds inferred, wall colours, windows and gardens invented. 4.3 MB to fetch (gzip), at most 37 draws more, 24 ms the longest frame at 25 mph on the M2 mini. Shade up to 60 m instead of 45 was measured and left: no fewer draws.
+
+Checked together: all headless tests of the story, 5,576 lanes and turns with none narrower, no wall too near either way, 43 + 31 checks in Chrome without an error, footprint 2,002 MB after the story and 1,904 on Highway 1, 70 MB before one can play. On Dewey Street no picture over 50 ms; three over 100 at the start in the room (worst 600), two of 183 at the looks between there and the sea.
+
+The check can now play on another Mac (`story_browser_check.mjs --on SSH_HOST --url PAGE`, a hidden Chrome with a profile of its own that is removed afterwards). First run on the owner's MacBook Air M2 at its sharp screen (`--dpr 2`), page `v-a1672553c0c3`, before this stretch: 30 pictures a second on Dewey Street, 60 almost everywhere else, footprint 2,552 MB after the story, and 55 stops over 100 ms, most of them around 0.9 s. There is about one to each picture that the check takes, so part of them may be the check itself; to be measured again without pictures.
+
 ## Memory: packed files are not held twice · 28 December 2026
 
 `feat/lighter`: Neon's `feat/one-trip` (`61e492ea`, Atum World `6a1c14f5`, reviewed by Astra, its eight findings mended) put together with the houses. Two joints by hand: the light of a finish in `sheet.gd` may be three colours and comes from the bytes that were handed over; when the streets go, a part that was begun is shut and one that was not gives back what came.
