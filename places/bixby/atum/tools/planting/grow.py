@@ -582,7 +582,7 @@ def one(name, sheet, folder, out, cell=None):
                                 "triangles": [sum(m.triangles for m in part.values()) for part in (plant.near, plant.mid)]})
         if flat: row["variants"][-1]["mean"] = mean(pictures[-1][0][0])
     if sheet["form"] == "hedge": row["mean"] = mean(page[:512])
-    row.update(leaf="leaves.bin" if cell else f"{name}.leaf.bin", bark=sheet.get("bark"), bark_tone=sheet.get("bark_tone", [0.42, 0.38, 0.32]), form=sheet["form"], **({"twig": sheet["twig"]} if "twig" in sheet else {}))
+    row.update(leaf="leaves.bin" if cell else f"{name}.leaf.bin", bark=sheet.get("bark"), bark_tone=sheet.get("bark_tone", [0.42, 0.38, 0.32]), form=sheet["form"], **{k: sheet[k] for k in ("twig", "takes") if k in sheet})
     if "bark_scan" in sheet:
         # Plants with the same bark share it.
         file = f"{sheet.get('bark') or name}.bark.bin"

@@ -70,6 +70,17 @@ def osm():
     return houses, streets, alleys
 
 
+def uses():
+    """What the map says that a building is: "apartments", "retail" ... by the number of its outline."""
+    root = ET.parse(HERE / "map.osm").getroot()
+    return {e.get("id"): g.get("v") for what in ("way", "relation") for e in root.iter(what) for g in e.iter("tag") if g.get("k") == "building"}
+
+
+def fits(h):
+    """Whether tools/houses/homes.py can draw it. Shops, offices, halls and schools it cannot: they stay as they are in sm_houses, with the fronts of styles.py."""
+    return h["use"] not in ("commercial", "retail", "industrial", "office", "school", "college", "university", "church", "warehouse", "public", "hotel") and h["area"] < (620 if not h["use"] else 1500)
+
+
 def along():
     """The way, a place every five metres."""
     return np.array(json.loads((HERE / "../../../tests/streets_route.json").read_text())["at"]).reshape(-1, 2)
@@ -332,6 +343,7 @@ def looks(h, whole, ground, streets, alleys, yard, all_):
     steep = [r for r, p in own if math.hypot(*r["plane"][:2]) >= 0.07 and r["tone"] and p.area > 4]
     red = np.median([r["tone"][0] / max(r["tone"][2], 0.02) for r in steep]) if steep else 1
     if small: kind = "shed"
+    elif h["use"] == "apartments" and area > 150: kind = "flats"
     elif flat > 0.6: kind = "flats" if high > 5 and area > 330 else "modern" if high > 5 or dice.random() < 0.45 else "spanish"
     elif red > 1.75: kind = "spanish"
     elif area > 190 and high < 5: kind = "ranch"
@@ -409,8 +421,8 @@ def _one(job):
     return name, d, told
 
 
-GREENS = [(58, 78, 38), (84, 94, 58), (44, 62, 34), (108, 116, 90), (74, 88, 40), (66, 74, 46), (96, 100, 52)]
-FLOWERS = [(170, 62, 112), (122, 106, 152), (172, 172, 152), (176, 92, 60)]
+GREENS = [(58, 78, 38), (98, 108, 74), (40, 56, 32), (128, 134, 108), (92, 102, 44), (66, 74, 46), (112, 112, 60)]
+FLOWERS = [(158, 66, 108), (128, 112, 152), (172, 170, 146), (160, 88, 56)]
 
 
 def planted(told, garden, kinds, yard, streets):
@@ -491,11 +503,12 @@ def draw(names):
     yard = Yards()
     all_ = [{**h, "of": name} for name in STRETCHES if (HERE / "homes" / name / "homes.json").is_file() for h in json.loads((HERE / "homes" / name / "homes.json").read_text())]
     shapes = [shapely.unary_union([Polygon(r["shape"][0], r["shape"][1:]).buffer(0.01) for r in h["roofs"]]) for h in all_]
-    for h, s in zip(all_, shapes): h["area"] = s.area
+    use = uses()
+    for h, s in zip(all_, shapes): h.update(area=s.area, use=use.get((h["id"] or "").split("/")[-1].split("-")[0].rstrip("abcdefghijklmnop")))
     squares, ids = {}, {}
     for h, s in zip(all_, shapes):
         x, z = h["at"]
-        if h["of"] not in names or SQUARE[0] < x < SQUARE[2] and SQUARE[1] < z < SQUARE[3]: continue
+        if h["of"] not in names or not fits(h) or SQUARE[0] < x < SQUARE[2] and SQUARE[1] < z < SQUARE[3]: continue
         squares.setdefault(h["of"] + "/%d_%d" % (x // 64, z // 64), []).append((h, looks(h, s, _ground, streets, alleys, yard, all_)))
         if h["id"]: ids.setdefault(h["of"], []).append(h["id"].split("/")[-1])
     jobs = sorted(squares.items(), key=lambda s: -len(s[1]))

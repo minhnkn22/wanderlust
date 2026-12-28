@@ -24,6 +24,7 @@ built from this folder. Zero is 34.0207775 N, 118.461037 W, x to the east, z to 
 | `homes_fetch.py`, `homes.py` | The way to Berkeley Street whole, in stretches of some 430 m: fetches the laser's points and three aerial photographs, measures roofs and ground, draws houses and gardens. What is measured, inferred and invented stands in the head of `homes.py` and below |
 | `homes/N/`: `homes.json`, `yards.webp`, `verges.webp`, `yards.json` | What was measured in stretch N, 3,715 slopes of 552 houses in all six, with their colours and chimneys; the ground in cells of a quarter of a metre, red a lawn, green a bed, blue paved, clear where a tree hid it; and in the same colours the strip between kerb and pavement |
 | `homes/drawn.json` | Written by `homes.py draw`, read by the build of the town (`rules.json`, `drawn`): where the houses stand that are drawn, and which outlines of OpenStreetMap nobody draws any more. The ground is solid there and nowhere else. Outlines only, numbered from 0 |
+| `slopes.json` | Slopes where nobody gardens: all that the laser saw standing there is scrub (`plants.py grow`) |
 | `styles.py`, `houses_styles.json` | The kinds of houses, their windows, doors, garages and paint: inferred or invented, none of them looked at one by one |
 
 ```sh
@@ -103,6 +104,8 @@ python3 homes.py ATUM WORK draw 1 2 3 4 5 6   # 30 s each. game/data/story/sm_ho
   low ranch house, white Spanish house with tiles, box of the last years, garage or shed behind.
 - **Invented**: windows, doors, paint, sills, gutters, vents, meters, lamps, and which shrub stands in a bed. No house was looked at one by one. No address, parcel, name or tax row was asked for or kept, and nothing here shows how somebody lives.
 - The square round the guest room keeps the houses of `sm_dewey_block.gd`.
+- **Where it does not fit:** `fits()` in `homes.py` leaves out what the map calls a shop, an office, a school or a hall, and anything without a word that covers more than 620 m². Those stay as they were in `sm_houses`, with fronts by `styles.py`. What the map calls apartments and covers more than 150 m² is drawn as flats.
+- **Parcels:** stretch 1 comes with the first download, each of the others (`sm_homes_2` ...) on the way (`on_the_way` in `journey.json`). `sm_streets.gd` brings one from 400 m on and lets it go at 440 m, so there are two or three at a time.
 - **Beds** are planted as far as one sees into a garden from the street, 24 m from its middle: low shrubs in drifts of one kind, 5,727 with those along the walls. Where a bed is comes from the photographs and the laser, what grows in it is invented.
 - **Not there yet:** trees and houses farther than some 90 m from the way, where the extract of the map and the tree survey end. One sees it from above and at the end of a side street, not from the way. Blades on the lawns.
 

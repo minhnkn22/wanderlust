@@ -559,6 +559,9 @@ if (mode === 'road') {
     '0250-left': [316.74, 18.48, 1175.06, 275.81, 18.98, 1203.78],
     '0500-on': [172.99, 35.19, 970.37, 140.68, 35.69, 932.21],
     '0500-right': [172.99, 35.19, 970.37, 211.15, 35.69, 938.06],
+    // By metres of the way from here on (tests/streets_route.json), two for each parcel of houses: sm_homes_2 …
+    '0620-on': [48.31, 42.46, 795.81, 19.17, 42.96, 755.18],
+    '0780-left': [-39.7, 45.36, 662.92, -89.2, 45.86, 669.94],
   })) {
     await page.evaluate((v) => window.storyDebug.look(...v), at)
     await sleep(3000)

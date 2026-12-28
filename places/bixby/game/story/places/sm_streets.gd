@@ -28,6 +28,10 @@ const COMES := 430.0
 const GOES := 700.0
 ## From where on a page fetches its files. At 40 miles an hour that is 25 s before they are wanted.
 const ASKS := 900.0
+## Houses that are drawn whole are seen so far, and are there for as little longer as leaves time to build them: 30 MB of meshes for 430 m of street, two or three of these at a time.
+const SEEN := 340.0
+const HOMES_COME := 400.0
+const HOMES_GO := 440.0
 ## Milliseconds of a frame that go into a stretch that is coming.
 const PACE := 4.0
 
@@ -119,6 +123,8 @@ func dress(town) -> void:
 		part.of = self
 		part.word = name
 		part.brings = ["sm_homes"]
+		part.comes = HOMES_COME
+		part.goes = HOMES_GO
 		for p in ways[name]: part.way.append(Vector2(p[0], p[1]))
 		parts.append(part)
 
@@ -131,6 +137,8 @@ class Part extends RefCounted:
 	var way := PackedVector2Array()
 	## What it has: the beginnings of the names of its folders.
 	var brings := ["sm_street", "sm_houses"]
+	var comes := COMES
+	var goes := GOES
 	var houses: Fronts
 	## The houses that are drawn whole, on the roofs that the laser saw. The others are in `houses`.
 	var homes: Homes
@@ -164,7 +172,7 @@ class Part extends RefCounted:
 
 	## Asks for its files, if this is a page that has not got them.
 	func ask(far: float) -> void:
-		if _asked or (_left and far > GOES - 60.0): return
+		if _asked or (_left and far > maxf(goes - 60.0, comes)): return
 		_asked = true
 		for one in folders():
 			if not Later.whole(one): of.later.bring(one, func(): pass, far)
@@ -271,7 +279,7 @@ class Part extends RefCounted:
 	func _put_homes() -> void:
 		if "sm_homes" not in brings or not FileAccess.file_exists(folder("sm_homes") + "/homes.json"): return
 		homes = Homes.new()
-		homes.reach = 380.0
+		homes.reach = SEEN
 		homes.stucco(load("res://story/places/sm_dewey/stucco.jpg"), load("res://story/places/sm_dewey/stucco_n.png"), 1.7, Color(.934, .934, .934))
 		of.add_child(homes)
 		homes.begin(folder("sm_homes"), bits, null if _walled else of._footing)
@@ -388,7 +396,7 @@ var around: bool:
 		if camera == null: return true
 		var eye := to_local(camera.global_position)
 		for part in parts:
-			if part.away(eye) < COMES and not part.whole(): return false
+			if part.away(eye) < part.comes and not part.whole(): return false
 		return coast == null or eye.x >= coast.COMES or coast.visible
 
 
@@ -404,8 +412,8 @@ func arrive() -> void:
 	if turf: turf.fill(eye)
 	if coast: coast.arrive(eye)
 	for part in parts:
-		if part.away(eye) > COMES:
-			if part.begun and part.away(eye) > GOES: part.shut()
+		if part.away(eye) > part.comes:
+			if part.begun and part.away(eye) > part.goes: part.shut()
 			continue
 		# On a page it stands as soon as its files are there: see _tend().
 		if not part.here(): continue
@@ -430,9 +438,9 @@ func _tend(eye: Vector3) -> void:
 		if part._asked and not part.begun and part.away(eye) > ASKS + 150.0: part.forget()
 	for part in parts:
 		var far := part.away(eye)
-		if part.begun and far > GOES: part.shut()
+		if part.begun and far > part.goes: part.shut()
 		elif not part.begun and far < ASKS and not part.here(): part.ask(far)
-		elif not part.whole() and (part.begun or far < COMES):
+		elif not part.whole() and (part.begun or far < part.comes):
 			part.grow()
 			return
 

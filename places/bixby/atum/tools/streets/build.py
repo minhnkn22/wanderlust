@@ -49,6 +49,23 @@ def merged(base, more):
     return {**base, **{k: merged(base[k], v) if isinstance(v, dict) and isinstance(base.get(k), dict) else v for k, v in more.items()}}
 
 
+def redrawn(houses, told, plane):
+    """The houses of the map with those of somebody who knows better in their place. `told`: {"gone": ids of the map that nobody draws any more, "houses": [{"id", "rings": [[[longitude, latitude], ...]], "height"}]}.
+    An old outline that lies under a new house for the most part goes as well, and what a neighbour has in common with a new one belongs to the new one."""
+    missing = set(told.get("gone", [])) - {h["id"] for h in houses}
+    if missing: raise SystemExit("The map has no houses " + ", ".join(sorted(missing)[:9]))
+    new = [dict(id=one["id"], name="", use="house", shape=join([Polygon([plane.metres(*p) for p in ring]).buffer(0) for ring in one["rings"]]), height=round(one["height"], 2), known="survey") for one in told["houses"]]
+    over, out = join([h["shape"] for h in new]), []
+    for h in houses:
+        if h["id"] in told.get("gone", []): continue
+        if h["shape"].intersects(over):
+            rest = join([p for p in polygons(less(h["shape"], over)) if p.area > 1])
+            if rest.area < h["shape"].area / 2: continue
+            h = {**h, "shape": rest}
+        out.append(h)
+    return sorted(out + new, key=lambda h: h["id"])
+
+
 def fronts(houses, streets):
     """Every wall that faces a street, with the name of it: where a real house front belongs."""
     tree = STRtree([s[0] for s in streets]) if streets else None
@@ -117,6 +134,9 @@ def build(folder, out, more=None, changes=None):
         if not (folder / rules["above"]).is_file(): raise SystemExit(f"There is no {rules['above']} beside the map, and the rules name it for the heights of houses")
         with np.load(folder / rules["above"]) as got: laser = {k: got[k] for k in ("height", "at", "step")}
     houses = buildings(town, rules, laser)
+    if rules["drawn"]:
+        if not (folder / rules["drawn"]).is_file(): raise SystemExit(f"There is no {rules['drawn']} beside the map, and the rules name it for houses that somebody draws")
+        houses = redrawn(houses, json.loads((folder / rules["drawn"]).read_text()), town.plane)
     # Where a place brings its own ground and houses, nothing is drawn. Cars know the way through all the same.
     own, tree_area = town.own, town.box
     if town.changes.get("holes"):

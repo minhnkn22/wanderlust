@@ -89,13 +89,14 @@ python3 -m tools.streets.cracks ../game/data/cracks.png
 `--known road=0.113,0.122,0.125` says the colour of a kind as well, and the tint of the photograph's hour goes out of all its pictures. Take it from a finer photograph, beside white paint: whatever makes the paint grey makes the asphalt right.
 
 gives each section a small picture of how worn, patched or dry its ground is, 1 kB each, from photographs that may be shipped (NAIP is in the public domain). Cars, crowns, shade and paint are taken out of it, and what is usual for asphalt changes from section
-to section without a step. `streets/sheet.gd` of the addon draws it, with grain, cracks, joints and tufts of its own. `"houses": false` leaves the plain boxes out, for a town that gets better houses.
+to section without a step. `streets/sheet.gd` of the addon draws it, with grain, cracks, joints and tufts of its own. `"houses": false` leaves the plain boxes out, for a town that gets better houses. `"drawn": "FILE"` then says where those stand, so that the ground is solid
+below them and nowhere else: `{"gone": ["way/7"], "houses": [{"id": "home/0", "rings": [[[lon, lat], ...]], "height": 5.2}]}`, FILE beside the map. `gone` are outlines of the map that nobody draws any more; what is not named stays.
 
 ### Gardens
 
 `gardens.py` says what of the open ground is lawn, bed or paved. A survey (`seen`) knows that to half a metre and not below trees, so a drive is drawn straight from the gate of a garage to the asphalt, a path from the door to the pavement, a bed along the walls and the lawn between
 them, if the survey saw one. `apron` lowers the kerb at the end of a drive. Each section gets one picture of 256 points that holds the distance to the nearest edge, not the ground itself: edges stay sharp to a few centimetres from 2 to 4 KB a section. Give its folder to
-`sheet.gd` as `gardens` before `dress()`. One picture more in `sheet.gdshader`, black where nobody gives one.
+`sheet.gd` as `gardens` before `dress()`. One picture more in `sheet.gdshader`, black where nobody gives one. `verge` and `trees` plant the strip between kerb and pavement. `barriers` are the hedges and garden walls that stand there: no drive and no path goes through one.
 
 ## Only the way between two places
 
