@@ -147,3 +147,78 @@ def sign(mesh, x, y, z, yaw=0.0, tall=2.6, plate=(0.3, 0.45), post="meter.post",
     """A thin post with a plate that tells who may stop here. What it says is the game's to write."""
     mesh.tube(post, [[x, y, z], [x, y + tall, z]], 0.024, k=5)
     mesh.box(face, (x + 0.03 * np.sin(yaw), y + tall - plate[1] / 2 - 0.05, z + 0.03 * np.cos(yaw)), (plate[0], plate[1], 0.004), yaw, sides="zZ", step=9)
+
+
+# The strokes of the letters of a road sign, on a field of 4 by 6: streets/letters.json has them for paint, these are the four of one word.
+STOP = {"S": [(3.9, 5.2, 3.0, 6), (3.0, 6, 1.0, 6), (1.0, 6, 0.1, 5.1), (0.1, 5.1, 0.1, 4.0), (0.1, 4.0, 1.0, 3.2), (1.0, 3.2, 3.0, 2.8), (3.0, 2.8, 3.9, 2.0), (3.9, 2.0, 3.9, 0.9), (3.9, 0.9, 3.0, 0), (3.0, 0, 1.0, 0), (1.0, 0, 0.1, 0.8)],
+        "T": [(0, 6, 4, 6), (2, 0, 2, 6)],
+        "O": [(1, 0, 3, 0), (3, 0, 4, 1), (4, 1, 4, 5), (4, 5, 3, 6), (3, 6, 1, 6), (1, 6, 0, 5), (0, 5, 0, 1), (0, 1, 1, 0)],
+        "P": [(0, 0, 0, 6), (0, 6, 3, 6), (3, 6, 4, 5.2), (4, 5.2, 4, 3.8), (4, 3.8, 3, 3), (3, 3, 0, 3)]}
+
+
+def _facing(x, y, z, to):
+    """Places on an upright board that looks towards `to` (x, z): right, up and out of it, as somebody sees it who stands before it."""
+    out = unit(np.array([to[0], 0.0, to[1]], float))
+    right = np.cross([0.0, 1.0, 0.0], out)
+    return lambda r, u, o=0.0: np.array([x, y, z]) + right * r + np.array([0.0, u, 0.0]) + out * o, out
+
+
+def _board(mesh, finish, at, out, ring, off):
+    """A flat face by its ring of (right, up), counted against the clock as one sees it."""
+    p = np.array([at(r, u, off) for r, u in ring])
+    mesh.add(finish, p, np.tile(out, (len(p), 1)), np.asarray(ring, float), [[0, i, i + 1] for i in range(1, len(p) - 1)])
+
+
+def stop_sign(mesh, x, y, z, to, across=0.762, low=2.13, post="meter.post", red="stop.red", white="stop.white", back="stop.back"):
+    """The octagon of the American manual (MUTCD R1-1, 30 inches, 7 feet over the pavement) that looks towards ``to``. The same nearly everywhere."""
+    middle = y + low + across / 2
+    at, out = _facing(x, middle, z, to)
+    mesh.tube(post, [[x, y - 0.1, z], [x, middle + across * 0.42, z]], 0.026, 5, ends=True)
+    a = np.pi / 8 + np.arange(8) * np.pi / 4
+    ring = np.c_[np.cos(a), np.sin(a)] / np.cos(np.pi / 8) * across / 2
+    _board(mesh, white, at, out, ring, 0.034)
+    _board(mesh, red, at, out, ring * (1 - 0.04 / across * 1.3), 0.037)
+    _board(mesh, back, lambda r, u, o: at(-r, u, o), -out, ring, 0.031 - 0.004)
+    # Letters a third as high as the sign, in strokes a sixth of that.
+    high = across / 3
+    wide, thin, gap = high * 0.56, high * 0.17, high * 0.17
+    left = -(4 * wide + 3 * gap) / 2
+    for k, name in enumerate("STOP"):
+        for x0, y0, x1, y1 in STOP[name]:
+            a, b = (np.array([left + k * (wide + gap) + thin / 2 + u / 4 * (wide - thin), -high / 2 + thin / 2 + v / 6 * (high - thin)]) for u, v in ((x0, y0), (x1, y1)))
+            d = (b - a) / max(np.hypot(*(b - a)), 1e-9) * thin / 2
+            n = np.array([-d[1], d[0]])
+            _board(mesh, white, at, out, [a - d - n, b + d - n, b + d + n, a - d + n], 0.040)
+
+
+def bus_stop(mesh, x, y, z, to, canopy=False, bench=False, post="bus.post", plate="bus.plate", roof="bus.roof", seat="bus.seat"):
+    """A post with a plain plate where a bus stops, ``to`` the road. With ``canopy`` two round roofs on posts of their own stand behind it, and round seats below, as a city by the sea has them.
+    Returns the feet of its posts as (x, z, how thick)."""
+    at, out = _facing(x, y, z, to)
+    side = np.cross([0.0, 1.0, 0.0], out)
+    mesh.tube(post, [[x, y - 0.1, z], [x, y + 3.0, z]], 0.035, 6, ends=True)
+    c = at(0.0, 2.62) + out * 0.26
+    for way in (1, -1):
+        turned, look = _facing(*c, (side[0] * way, side[2] * way))
+        _board(mesh, plate, turned, look, [(-0.22, -0.3), (0.22, -0.3), (0.22, 0.3), (-0.22, 0.3)], 0.006)
+    feet = [(x, z, 0.07)]
+    if canopy:
+        for along, back, r, high in ((-1.1, -1.5, 1.05, 2.75), (0.9, -1.9, 0.85, 3.05)):
+            f = at(along, 0.0, back)
+            mesh.tube(post, [f - [0, 0.1, 0], f + [0, high, 0]], 0.05, 8)
+            mesh.lathe(roof, f[0], f[2], [(r, y + high), (r, y + high + 0.05), (0, y + high + 0.09)], 20)
+            mesh.lathe(roof, f[0], f[2], [(0, y + high - 0.004), (r, y + high)], 20)
+            feet.append((f[0], f[2], 0.1))
+    if bench:
+        for along in (-1.7, -1.1, -0.5):
+            f = at(along, 0.0, -1.05)
+            mesh.tube(post, [f, f + [0, 0.42, 0]], 0.04, 6)
+            mesh.lathe(seat, f[0], f[2], [(0.2, y + 0.42), (0.21, y + 0.47), (0, y + 0.475)], 14)
+            feet.append((f[0], f[2], 0.3))
+    return feet
+
+
+def bin_(mesh, x, y, z, body="bin.body", rim="bin.rim", k=14):
+    """A round litter bin with a domed lid, 1.1 m."""
+    mesh.lathe(body, x, z, [(0.26, y), (0.28, y + 0.03), (0.29, y + 0.82)], k)
+    mesh.lathe(rim, x, z, [(0.31, y + 0.8), (0.31, y + 0.88), (0.27, y + 0.98), (0.11, y + 1.08), (0.11, y + 1.0)], k)

@@ -8,6 +8,7 @@ const Underfoot := preload("../underfoot.gd")
 const BLOCK := 8.0
 # Somebody's head, in metres above their feet. What begins higher up does not stop them.
 const HEAD := 2.0
+const DEEP := -1e6 # the foot of what goes all the way down and is no house: those have none, by which ruins.gd knows them
 # Metres between a road and the ground below it from which on somebody may be under it.
 const UNDER := 2.5
 # Whoever can pace off so many square metres of open country is not shut in: a hectare.
@@ -92,6 +93,31 @@ func add_walls(rows: Array) -> void:
 		_walls.append_array(PackedFloat32Array(row.slice(0, 5)))
 		_feet.append(row[5] if row.size() > 5 else -INF)
 	_sort_walls(first)
+
+
+## Trunks, posts and columns, hundreds of them: rows of x, z and how thick, then the height of the top and that of the foot if somebody can get over or under it. Each is a cross of two short
+## walls, so it stops feet and wheels as a house does. Only what stands within a few metres is ever asked: thousands cost no more than ten. They stay as long as this ground does. What comes
+## and goes belongs into `blocks`.
+func add_posts(rows: Array) -> void:
+	var out := []
+	for row in rows:
+		var r: float = row[2] * 0.5
+		var top: float = row[3] if row.size() > 3 else INF
+		var foot: float = row[4] if row.size() > 4 else DEEP
+		out.append([row[0] - r, row[1], row[0] + r, row[1], top, foot])
+		out.append([row[0], row[1] - r, row[0], row[1] + r, top, foot])
+	add_walls(out)
+
+
+## Things with four sides that stay where they are, such as parked cars and benches: rows of {"at": Vector3, its middle, "size": Vector3, "rotation": to the left}, as `blocks` have them.
+func add_boxes(rows: Array) -> void:
+	var out := []
+	for row in rows:
+		var turned := Basis(Vector3.UP, row.get("rotation", 0.0))
+		var ring := []
+		for k in [[-1, -1], [1, -1], [1, 1], [-1, 1]]: ring.append(row.at + turned * Vector3(row.size.x * 0.5 * k[0], 0, row.size.z * 0.5 * k[1]))
+		for i in 4: out.append([ring[i].x, ring[i].z, ring[(i + 1) % 4].x, ring[(i + 1) % 4].z, row.at.y + row.size.y * 0.5, row.at.y - row.size.y * 0.5])
+	add_walls(out)
 
 
 # What still stands of a wall that broke, or all of it.
@@ -416,6 +442,8 @@ func body_clear(pose: Transform3D, half: Vector2) -> bool:
 			for n in _near.get(Vector2i(i, j), PackedInt32Array()):
 				if seen.has(n): continue
 				seen[n] = true
+				# Under a railing overhead, or a branch, one drives through.
+				if _feet[n] > high + HEAD: continue
 				for w in _stretches(n):
 					var a := back * Vector3(w[0].x, pose.origin.y, w[0].y)
 					var b := back * Vector3(w[1].x, pose.origin.y, w[1].y)
