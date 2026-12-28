@@ -11,6 +11,8 @@ Mended here in `sm_streets.gd`, each with a check in `tests/story.gd` that faile
 
 `tests/streets_solid.gd` had stopped at parcels without parked cars and then held the machine for 22 minutes; it knows them now.
 
+In Chrome on the M2 mini: 43 story and 31 Highway 1 checks, no errors. Dewey Street 16.7 ms a frame, at most 50 ms; three pictures over 100 ms in the room at the start (583 at worst), two of 183 ms while looking along the way to the sea. A first run, beside other jobs and with the memory swapped out, had six pictures of up to 483 ms at 43 m; the second run did not. Footprint 1,106 + 956 MB after the story. 71.4 MB before one can play, 1.4 over the limit: the picture of the lawns has a second half for the wheel tracks. 684 shader programs recorded; 36 of the story are not made beforehand, all of them after Santa Monica. The check asks again until somebody sits in the car.
+
 ## Astra's review of the first 300 m · 28 December 2026
 
 "Fix first", PR #113 and Atum World #104. Eight faults; what a headless test can see failed on the old code first.

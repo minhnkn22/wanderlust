@@ -381,3 +381,4 @@ After the review of 28 December a saved trip more than `AFAR` (250 m) from a tow
 - Each wall is told once, by the town: `sm_homes` holds 1 wall instead of 749, `sm_homes_2` 4 instead of 2,108. `python3 tests/homes_once.py ATUM` checks it.
 - 143 houses instead of 160 are drawn anew: of the others the laser saw less than 45 % of the outline, or a sliver beside a larger building. They stand in `sm_houses` as before.
 - Drives and paths are checked against hedges as wide as they are drawn, the slabs over the strip at the kerb too. Atum World `8e2b1a28`.
+- Page `v-256b893de453`, on the owner's link: 43 and 31 checks, 684 programs, 71.4 MB before one can play, Dewey Street at most 50 ms a frame. Measure long frames only while nothing else runs on the machine: beside other jobs the same page showed 483 ms at 43 m.
