@@ -432,72 +432,36 @@ def stage_game(
         out_pck.parent.mkdir(parents=True, exist_ok=True)
         print(run(os.environ["GODOT"], "--headless", "--script", ENGINE / "tools/play/parcel.gd", "--", bstage.resolve(), "res://data/story/sm_bubueys", out_pck.resolve()).strip().splitlines()[-1])
         shutil.rmtree(bstage, ignore_errors=True)
-    # Move all of Santa Monica town (core files + all sections) to parts/data/story/sm/ so nothing of it stays in MEMFS.
-    # Unused buildings.json is omitted.
     sm_dir = dst / "data/story/sm"
     if (sm_dir / "town.json").is_file():
+        unused_buildings = sm_dir / "buildings.json"
+        if unused_buildings.is_file():
+            unused_buildings.unlink()
+        sm_plan = json.loads((sm_dir / "town.json").read_text())
         sm_parts = parts / "data/story/sm"
         sm_parts.mkdir(parents=True, exist_ok=True)
         moved_sm = 0
-        for f in sorted(sm_dir.iterdir()):
-            if not f.is_file() or f.name in ("buildings.json", ".DS_Store") or f.suffix in (".import", ".uid"):
-                continue
-            shutil.move(str(f), str(sm_parts / f.name))
-            moved_sm += 1
-        shutil.rmtree(sm_dir, ignore_errors=True)
-        print(f"Santa Monica town files moved to parts/: {moved_sm}")
-
-    # Move Dewey Street's large outside geometry (block.glb.bin + plants/) into a droppable parcel; keep small JSON/textures in index.pck.
-    dewey_dir = dst / "data/story/sm_dewey"
-    if (dewey_dir / "block.glb.bin").is_file() or (dewey_dir / "plants").is_dir():
-        dstage = dst.parent / "_dewey_outside_stage"
-        shutil.rmtree(dstage, ignore_errors=True)
-        dstage.mkdir(parents=True)
-        if (dewey_dir / "block.glb.bin").is_file():
-            shutil.move(str(dewey_dir / "block.glb.bin"), str(dstage / "block.glb.bin"))
-        if (dewey_dir / "plants").is_dir():
-            shutil.move(str(dewey_dir / "plants"), str(dstage / "plants"))
-        out_pck = parts / "data/story/sm_dewey_outside.pck"
-        out_pck.parent.mkdir(parents=True, exist_ok=True)
-        print(run(os.environ["GODOT"], "--headless", "--script", ENGINE / "tools/play/parcel.gd", "--", dstage.resolve(), "res://data/story/sm_dewey_outside", out_pck.resolve()).strip().splitlines()[-1])
-        shutil.rmtree(dstage, ignore_errors=True)
+        for row in sm_plan.get("sections", []):
+            lo, hi = row["low"], row["high"]
+            dx = max(lo[0] - DEWEY_AT[0], DEWEY_AT[0] - hi[0], 0.0)
+            dz = max(lo[2] - DEWEY_AT[1], DEWEY_AT[1] - hi[2], 0.0)
+            if math.hypot(dx, dz) >= DEWEY_NEAR:
+                f = sm_dir / (row["id"] + ".glb.bin")
+                if f.is_file():
+                    shutil.move(str(f), str(sm_parts / f.name))
+                    moved_sm += 1
+        print(f"Santa Monica sections moved to parts/: {moved_sm}")
 
     for f in ("journey.json", "services.json", "road.json", "place.json"):
         s = src / "data" / f
         if s.exists():
             shutil.copy2(s, dst / "data" / f)
 
-    # Keep only the small everyday sounds.json index in index.pck; slice sounds.bin into per-clip files under parts/ so unused clips never load or stay in MEMFS.
-    ev_src = src / "assets/sounds/everyday"
-    ev_dst = dst / "assets/sounds/everyday"
-    ev_dst.mkdir(parents=True, exist_ok=True)
-    if (ev_src / "sounds.json").is_file():
-        shutil.copy2(ev_src / "sounds.json", ev_dst / "sounds.json")
-        if (ev_src / "sounds.bin").is_file():
-            raw_sound = (ev_src / "sounds.bin").read_bytes()
-            clips_idx = json.loads((ev_src / "sounds.json").read_text()).get("clips", {})
-            clips_out = parts / "assets/sounds/everyday/clips"
-            clips_out.mkdir(parents=True, exist_ok=True)
-            clip_count = 0
-            for cname, rows in clips_idx.items():
-                for ci, row in enumerate(rows):
-                    at = int(row["at"])
-                    sz = int(row["bytes"])
-                    (clips_out / f"{cname}_{ci}.bin").write_bytes(raw_sound[at : at + sz])
-                    clip_count += 1
-            print(f"Everyday sound clips sliced to parts/: {clip_count} files ({len(raw_sound) / 1048576:.2f} MB out of index.pck)")
+    # What one hears belongs to the first minute.
+    shutil.copytree(src / "assets/sounds/everyday", dst / "assets/sounds/everyday")
 
-    # Parcel each player figure separately into parts/ (dropped from MEMFS right after Player.open(); pm is fetched only if switched to).
-    players_src = src / "assets/people/players"
-    if players_src.is_dir():
-        for who in sorted(p.name for p in players_src.iterdir() if p.is_dir() and not p.name.startswith(".")):
-            pstage = dst.parent / f"_player_{who}_stage"
-            shutil.rmtree(pstage, ignore_errors=True)
-            shutil.copytree(players_src / who, pstage, ignore=shutil.ignore_patterns("*.import", "*.uid", ".DS_Store"))
-            out_pck = parts / f"assets/people/players/{who}.pck"
-            out_pck.parent.mkdir(parents=True, exist_ok=True)
-            print(run(os.environ["GODOT"], "--headless", "--script", ENGINE / "tools/play/parcel.gd", "--", pstage.resolve(), f"res://assets/people/players/{who}", out_pck.resolve()).strip().splitlines()[-1])
-            shutil.rmtree(pstage, ignore_errors=True)
+    # The player's own figure is there from the first step.
+    shutil.copytree(src / "assets/people/players", dst / "assets/people/players")
 
     # Parcel Bubuey's scans, plants, guests, and the café crowd into parts/ (3.7 km from start).
 
@@ -536,28 +500,17 @@ def stage_game(
     if (src / "assets/scans/polyhaven.json").is_file():
         shutil.copy2(src / "assets/scans/polyhaven.json", dst / "assets/scans/polyhaven.json")
 
-    # Parcel the player car into parts/assets/cars/model_y.pck (dropped from MEMFS immediately after _setup_car()).
-    # If model_y is also a parked street car, its light files (far/plain/sheet) stay in index.pck and are omitted from the parcel.
+    # Copy player car if requested (for driving steps).
     if include_car and (src / "assets/cars/model_y").exists():
-        skip_light = {"far.glb.bin", "plain.glb.bin", "sheet.json"} if "model_y" in PARKED else set()
-        car_stage = dst.parent / "_model_y_stage"
-        shutil.rmtree(car_stage, ignore_errors=True)
-        shutil.copytree(
-            src / "assets/cars/model_y",
-            car_stage,
-            ignore=lambda _f, names: [n for n in names if n.endswith((".import", ".uid")) or n.startswith(".") or n in skip_light],
-        )
+        car_dst = dst / "assets/cars/model_y"
+        shutil.copytree(src / "assets/cars/model_y", car_dst)
         # Slim GLBs for smaller browser download using Atum World's slim.py.
         sys.path.insert(0, str(ENGINE / "tools/play"))
         from slim import slim
-        for glb in sorted(car_stage.glob("*.glb.bin")):
+        for glb in sorted(car_dst.glob("*.glb.bin")):
             raw = glb.read_bytes()
             if raw[:4] == b"glTF":
                 glb.write_bytes(slim(raw))
-        out_pck = parts / "assets/cars/model_y.pck"
-        out_pck.parent.mkdir(parents=True, exist_ok=True)
-        print(run(os.environ["GODOT"], "--headless", "--script", ENGINE / "tools/play/parcel.gd", "--", car_stage.resolve(), "res://assets/cars/model_y", out_pck.resolve()).strip().splitlines()[-1])
-        shutil.rmtree(car_stage, ignore_errors=True)
 
     # Of cars that only stand about, the light copy is enough.
     for far in sorted((src / "assets/cars").glob("*/far.glb.bin")):

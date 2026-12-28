@@ -18,10 +18,11 @@ var _at := Vector2.ZERO
 var _step := 1.0
 var _columns := 0
 var _rows := 0
-var _high := PackedByteArray()
-var _tone := PackedByteArray()
+var _data := PackedByteArray()
+var _tone_at := 0
+var _cover_at := 0
+var _cover_len := 0
 var _trees := PackedFloat32Array()
-var _cover := PackedByteArray()
 var _cover_high := Vector2(0.4, 0.9)
 var _blocks := {}
 
@@ -38,7 +39,9 @@ func open(path: String, ground: Object) -> bool:
 	if not sheet is Dictionary or sheet.get("version") not in [1.0, 2.0]:
 		push_error("No growth of version 1 or 2 in " + path)
 		return false
-	var data := FileAccess.get_file_as_bytes(path.get_base_dir().path_join(sheet.file)).decompress(int(sheet.bytes), FileAccess.COMPRESSION_DEFLATE)
+	var packed := FileAccess.get_file_as_bytes(path.get_base_dir().path_join(sheet.file))
+	var data := packed.decompress(int(sheet.bytes), FileAccess.COMPRESSION_DEFLATE)
+	packed.clear()
 	_columns = int(sheet.columns)
 	_rows = int(sheet.rows)
 	var cells := _columns * _rows
@@ -46,16 +49,20 @@ func open(path: String, ground: Object) -> bool:
 	count = int(sheet.trees)
 	var trees_end := cells + half + count * TREE * 4
 	shaded = sheet.get("under", [])
-	if data.size() != trees_end + (half / 4 if shaded else 0):
+	var cover_len := half / 4 if shaded else 0
+	if data.size() != trees_end + cover_len:
 		push_error("%s is not what %s says" % [sheet.file, path])
 		return false
 	_ground = Underfoot.grid(ground)
 	_at = Vector2(sheet.at[0], sheet.at[1])
 	_step = sheet.step
-	_high = data.slice(0, cells)
-	_tone = data.slice(cells, cells + half)
-	_trees = data.slice(cells + half, trees_end).to_float32_array()
-	_cover = data.slice(trees_end)
+	_trees = data.slice(cells + half, trees_end).to_float32_array() if count > 0 else PackedFloat32Array()
+	_tone_at = cells
+	_cover_at = trees_end
+	_cover_len = cover_len
+	# Keep the single decompressed buffer in place instead of duplicating _high/_tone/_cover via slice().
+	# Drop it completely when only trees are present (cells == 0 and cover_len == 0).
+	_data = data if (cells > 0 or cover_len > 0) else PackedByteArray()
 	if sheet.has("under_high"): _cover_high = Vector2(sheet.under_high[0], sheet.under_high[1])
 	# Version 1 has crowns as broad as they are counted from above. Since 2 the tool makes them ready, so that what it keeps out of the lanes stays out.
 	if sheet.version == 1.0:
@@ -103,9 +110,10 @@ func span() -> Rect2:
 
 ## How high the scrub stands there, in metres.
 func height(x: float, z: float) -> float:
+	if _data.is_empty(): return 0.0
 	var i := floori((x - _at.x) / _step + 0.5)
 	var j := floori((z - _at.y) / _step + 0.5)
-	return _high[j * _columns + i] * 0.02 if i >= 0 and j >= 0 and i < _columns and j < _rows else 0.0
+	return _data[j * _columns + i] * 0.02 if i >= 0 and j >= 0 and i < _columns and j < _rows else 0.0
 
 
 # Many threads ask these two at once: see threads.gd about types.
@@ -131,9 +139,10 @@ func scrub(part: Rect2) -> PackedFloat32Array:
 	var i1 := mini(ceili((part.end.x - _at.x) / _step), _columns)
 	var j1 := mini(ceili((part.end.y - _at.y) / _step), _rows)
 	var half := _columns / 2
+	if _data.is_empty(): return out
 	for j in range(j0, j1):
 		for i in range(i0, i1):
-			var high := _high[j * _columns + i] * 0.02
+			var high := _data[j * _columns + i] * 0.02
 			if high <= 0.0: continue
 			var dice := hash(Vector2i(i, j))
 			var a := (dice & 1023) / 1023.0
@@ -141,21 +150,21 @@ func scrub(part: Rect2) -> PackedFloat32Array:
 			var c := ((dice >> 20) & 1023) / 1023.0
 			var x := _at.x + (i + (a - 0.5) * 0.95) * _step
 			var z := _at.y + (j + (b - 0.5) * 0.95) * _step
-			var t := (mini(j >> 1, _rows / 2 - 1) * half + mini(i >> 1, half - 1)) * 4
-			var kind := 1.0 if low.size() > 1 and c * 255.0 < _tone[t + 3] else 0.0
+			var t := _tone_at + (mini(j >> 1, _rows / 2 - 1) * half + mini(i >> 1, half - 1)) * 4
+			var kind := 1.0 if low.size() > 1 and c * 255.0 < _data[t + 3] else 0.0
 			high *= 0.8 + 0.45 * fposmod(a * 7.0 + b, 1.0)
 			var wide := maxf(high * 1.5, 2.1) * (0.85 + 0.4 * fposmod(b * 5.0 + c, 1.0))
 			# On a slope it lies along the ground: slopes().
 			var y: float = _ground.height_at(x, z)
 			out.append_array([kind, x, y - 0.12 * high - 0.05, z, c * TAU, high, wide,
-				_tone[t] * 65536.0 + _tone[t + 1] * 256.0 + _tone[t + 2]])
+				_data[t] * 65536.0 + _data[t + 1] * 256.0 + _data[t + 2]])
 	return out
 
 
 ## Ferns and their like below the trees, up to one on a square metre. They keep their own green, since a photograph has only the crowns above them.
 func under(part: Rect2) -> PackedFloat32Array:
 	var out := PackedFloat32Array()
-	if _cover.is_empty(): return out
+	if _cover_len == 0 or _data.is_empty(): return out
 	var wide := 2.0 * _step
 	var half := _columns / 2
 	# So many to a side of a cell.
@@ -165,7 +174,7 @@ func under(part: Rect2) -> PackedFloat32Array:
 	var high_ := Vector2i(((part.end - from) / wide).ceil()).min(Vector2i(half, _rows / 2))
 	for j in range(low_.y, high_.y):
 		for i in range(low_.x, high_.x):
-			var cover := _cover[j * half + i]
+			var cover := _data[_cover_at + j * half + i]
 			if cover == 0: continue
 			for k in many * many:
 				var dice := hash(Vector3i(i, j, k))

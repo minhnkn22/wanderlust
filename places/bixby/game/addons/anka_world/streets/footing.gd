@@ -76,7 +76,9 @@ func open_from_bytes(plan: Dictionary, folder: String, levels_bytes: PackedByteA
 	if plan.slope:
 		slope = plan.slope
 		if slope.get("over") == "land": _lay_over(ground if ground else preload("../landscape/heights.gd").read(plan.land, folder).get("heights"))
-		else: _heights = PackedFloat32Array(slope.y)
+		else:
+			_heights = PackedFloat32Array(slope.y)
+			slope.erase("y")
 	for row in plan.sections: _rows[Vector2i(roundi(row.at[0] / size), roundi(row.at[1] / size))] = row
 	_levels = levels_bytes
 	_walls = walls_bytes.to_float32_array()
@@ -131,6 +133,7 @@ func _sample(idx: int) -> float:
 ## Release heavy arrays immediately on stretch eviction (before queue_free completes).
 func release_memory() -> void:
 	_base_ground = null
+	_net_ref = null
 	_over.clear()
 	_heights = PackedFloat32Array()
 	_levels = PackedByteArray()

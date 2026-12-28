@@ -900,6 +900,17 @@ func follow(dt: float, eye: Vector3) -> void:
 	if visitors: visitors.step(dt, eye - position)
 
 
+## Release heavy terrain/building/foliage buffers before loading a distant stretch (keeps net and footing for handoff).
+func trim_heavy() -> void:
+	if land: land.close()
+	if town: town.close()
+	if houses: houses.release_memory()
+	if sea:
+		sea.mesh = null
+		sea.material_override = null
+	growth = null
+
+
 ## Release heavy CPU/GPU references immediately on eviction (before queue_free completes).
 func release_memory() -> void:
 	if land: land.close()

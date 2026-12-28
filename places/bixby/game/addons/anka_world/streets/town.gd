@@ -113,6 +113,7 @@ func close() -> void:
 	_ready.clear()
 	for id in shown.keys(): _drop(id)
 	_rows.clear()
+	_preloaded_net = null
 	plan = {}
 
 

@@ -46,24 +46,10 @@ func setup(game) -> void:
 	settle()
 
 
-const CORE_CLIPS := ["wind", "leaves", "step_wood", "step_stone", "door_open", "door_shut", "door_shut_in", "tyres", "cabin_road", "cabin_wind", "motor", "till"]
-
-
 func _open(name: String) -> Bank:
 	var at := BANK % name
-	if not FileAccess.file_exists(at + ".json"): return null
-	if FileAccess.file_exists(at + ".bin"):
-		if not Later.whole(at.get_base_dir()): return null
-		return Bank.open(at + ".json", at + ".bin")
-	if _game and "later" in _game and _game.later != null:
-		var b := Bank.open_later(at + ".json", at.get_base_dir().path_join("clips"), _game.later)
-		if b != null and name == "everyday":
-			for cname in CORE_CLIPS: b.prefetch(cname, 0, 10.0)
-			for cname in ["step_wood", "step_stone"]:
-				var cnt: int = b.clips.get(cname, []).size()
-				for i in range(1, mini(cnt, 4)): b.prefetch(cname, i, 20.0)
-		return b
-	return null
+	if not Later.whole(at.get_base_dir()): return null
+	return Bank.open(at + ".json", at + ".bin") if FileAccess.file_exists(at + ".json") else null
 
 
 func _inside() -> bool: return _game.ride and _game.ride.seated and not _game.ride.outside

@@ -91,13 +91,22 @@ func bring(folder: String, then: Callable, away := 0.0, proof := "") -> void:
 	if whole(folder, proof):
 		then.call()
 		return
-	ask(folder + ".pck", func(bytes: PackedByteArray) -> bool:
-		# Beside the player's trips but not among them: a browser keeps what lies in user:// and would write all of this down.
-		var place := OS.get_temp_dir().path_join("%s-%d.pck" % [folder.get_file(), hash([folder, proof])])
+	# Beside the player's trips but not among them: a browser keeps what lies in user:// and would write all of this down.
+	var place := OS.get_temp_dir().path_join("%s-%d.pck" % [folder.get_file(), hash([folder, proof])])
+	var pck_path := folder + ".pck"
+	if _courier != null and not here(pck_path):
+		if _busy.has(pck_path): return
+		if _wait.has(pck_path):
+			_wait[pck_path].away = away
+			return
+		_wait[pck_path] = {"then": then, "away": away, "tries": 0, "not_before": 0, "pack_folder": folder, "pack_proof": proof, "pack_place": place}
+		return
+	ask(pck_path, func(bytes: PackedByteArray) -> bool:
 		var file := FileAccess.open(place, FileAccess.WRITE)
 		if file == null: return false
 		var fine := file.store_buffer(bytes) and file.get_error() == OK
 		file.close()
+		bytes.clear()
 		if not fine or not ProjectSettings.load_resource_pack(place, false) or not _present(folder, proof): return false
 		_packs.get_or_add(folder, {})[proof] = place
 		then.call()
@@ -166,12 +175,53 @@ func _process(_dt: float) -> void:
 		if row.id:
 			var code := int(_courier.code(row.id))
 			if code >= 0:
+				if row.has("pack_place"):
+					var total_sz := 0
+					var ok := false
+					if code == 200:
+						var place: String = row.pack_place
+						total_sz = int(_courier.size(row.id))
+						var fine := total_sz > 0
+						if fine:
+							var file := FileAccess.open(place, FileAccess.WRITE)
+							fine = file != null
+							if fine:
+								# Pre-size once so Emscripten MEMFS allocates one Uint8Array instead of doubling 1->2->4->8->16 MiB.
+								file.seek(total_sz - 1)
+								file.store_8(0)
+								file.seek(0)
+							var off := 0
+							var chunk := 1 << 20
+							while fine and off < total_sz:
+								var part_js = _courier.slice(row.id, off, off + chunk)
+								var part := JavaScriptBridge.js_buffer_to_packed_byte_array(part_js) if part_js != null else PackedByteArray()
+								if part_js != null: _courier.release(part_js)
+								fine = not part.is_empty() and file.store_buffer(part) and file.get_error() == OK
+								part.clear()
+								off += chunk
+							if file: file.close()
+						_over(path, row) # immediately detaches/frees JS ArrayBuffer via transfer(0)
+						var folder: String = row.pack_folder
+						var proof: String = row.pack_proof
+						if fine and ProjectSettings.load_resource_pack(place, false) and _present(folder, proof):
+							_packs.get_or_add(folder, {})[proof] = place
+							ok = true
+					else:
+						_over(path, row)
+					if ok:
+						_hear()
+						arrived += total_sz
+						if row.then.is_valid(): row.then.call()
+					else:
+						_again(path, row, "%d, %d" % [HTTPRequest.RESULT_SUCCESS if code else HTTPRequest.RESULT_CANT_CONNECT, code])
+					continue
 				if row.get("texture", false):
 					var tex: ImageTexture = null
 					var total_sz := 0
 					if code == 200:
 						var head_js = _courier.head(row.id, Pictures.HEADER_SIZE)
 						var head := JavaScriptBridge.js_buffer_to_packed_byte_array(head_js) if head_js != null else PackedByteArray()
+						if head_js != null: _courier.release(head_js)
 						var body_js = _courier.peek(row.id)
 						if Pictures.is_packed(head) and body_js != null:
 							var payload := JavaScriptBridge.js_buffer_to_packed_byte_array(body_js)

@@ -10,11 +10,11 @@ const CarBody := preload("res://addons/anka_world/vehicles/car.gd")
 const Shoulder := preload("res://addons/anka_world/camera/shoulder.gd")
 const Walker := preload("res://addons/anka_world/walking/walker.gd")
 const Town := preload("res://addons/anka_world/streets/town.gd")
-const Network := preload("res://addons/anka_world/streets/network.gd")
 const Ride := preload("res://addons/anka_world/streets/ride.gd")
 const Road := preload("res://addons/anka_world/onward/road.gd")
 const Later := preload("res://addons/anka_world/onward/later.gd")
 const Scanned := preload("res://addons/anka_world/environment/scanned.gd")
+const Surface := preload("res://addons/anka_world/landscape/ground.gd")
 const Wet := preload("res://addons/anka_world/weather/wet.gd")
 const Keep := preload("res://addons/anka_world/interface/keep.gd")
 const Panel_ := preload("res://addons/anka_world/display/panel.gd")
@@ -44,7 +44,6 @@ const ROAD_SCANS_PARCEL := "res://assets/road_scans"
 const ROAD_SCANS_MANIFEST := "res://data/road_scans.json"
 const FIGURES := ["pf", "pm"]
 const FIGURE := "res://assets/people/players/%s"
-const DEWEY_OUTSIDE := "res://data/story/sm_dewey_outside"
 const FOV := 62.0
 const VIEW_NAMES := {"chase": "Chase view", "wide": "Wide view", "hood": "Hood view", "seat": "Driver's seat"}
 const ROAD_SOON := 1200.0
@@ -108,9 +107,6 @@ var _shot := 0.0
 var _filmed := -1
 # Warmup frames behind the initial curtain in a browser: wheel, room, out the door, then reveal.
 var _warm := -1
-var _booting := false
-var _bringing_dewey_outside := false
-var _switching_who := false
 var _restoring_road := false
 var _retry_restore := Callable()
 var _bringing_bubueys := false
@@ -118,6 +114,7 @@ var _bringing_scans := false
 var _scans_ready := false
 var _scans_loaded := {}
 var _scans_let_go := {}
+var _warm_ground := {}
 var _road_scans: RefCounted
 var _road_way := -1
 var _road_on := false
@@ -162,23 +159,6 @@ func _ready() -> void:
 	var world := WorldEnvironment.new()
 	world.environment = rig.environment
 	add_child(world)
-
-	if OS.has_feature("web"):
-		camera.fov = FOV
-		camera.near = 0.05
-		camera.far = 2000.0
-		add_child(camera)
-		Panel_.fit(get_window(), Vector2i(1280, 720))
-		hud = StoryHud.new()
-		add_child(hud)
-		hud.setup(self)
-		JavaScriptBridge.eval("window.__storyCmds = []; window.storyDebug = { _q: (c) => window.__storyCmds.push(c), view: (v, a) => window.__storyCmds.push('view:' + (v ? v + ':' + a : '')), look: (x, y, z, lx, ly, lz) => window.__storyCmds.push(x === undefined ? 'look:' : 'look:' + [x, y, z, lx, ly, lz].join(':')), lookAt: (tx, tz, d, h) => window.__storyCmds.push('look_at:' + [tx, tz, d ?? 45, h ?? 18].join(':')), setHour: (h) => window.__storyCmds.push('hour:' + h), setBattery: (p) => window.__storyCmds.push('battery:' + p), setFood: (p) => window.__storyCmds.push('food:' + p), walkToAnchor: (v, a) => window.__storyCmds.push('anchor:' + v + ':' + a), jumpScene: (s) => window.__storyCmds.push('scene:' + s), goPoint: (x, z, yaw) => window.__storyCmds.push('point:' + x + ':' + z + ':' + (yaw ?? 0)), goBeforeJoin: (d) => window.__storyCmds.push('before_join:' + (d ?? 900)), cruise: (mps) => window.__storyCmds.push('cruise:' + (mps ?? 0)), goStretch: (id, x, z) => window.__storyCmds.push('stretch:' + id + ':' + x + ':' + z), saveNow: () => window.__storyCmds.push('save'), setRoadTimeout: (ms) => window.__storyCmds.push('road_timeout:' + ms) };")
-		ahead.curtain(false)
-		hud.curtain.visible = true
-		hud.curtain.color.a = 1.0
-		_booting = true
-		_boot_web_async.call_deferred(t0)
-		return
 
 	_mount_scene(journey.active_scene)
 	var t_scene := Time.get_ticks_msec()
@@ -239,174 +219,14 @@ func _ready() -> void:
 				hud.say("Imported trip from %s" % ("Malibu" if str(imported.source) == "malibu" else "previous road save"), 5.5)
 
 	_sync_camera(0.0)
-	print("STORY READY at %s" % [walker.body])
-
-
-func _bring_wait(folder: String, timeout_ms := 60000, proof := "") -> bool:
-	if Later.whole(folder, proof): return true
-	later.bring(folder, func() -> void: pass, 0.0, proof)
-	later.hurry()
-	var began := Time.get_ticks_msec()
-	while not Later.whole(folder, proof) and _worth_waiting(began, timeout_ms):
-		await get_tree().process_frame
-	if not Later.whole(folder, proof):
-		later.cancel(folder + ".pck")
-		return false
-	return true
-
-
-## Streams a town's core files directly from Later without keeping them in browser MEMFS.
-func _prepare_town_async(at: String, timeout_ms := 60000) -> Town:
-	if FileAccess.file_exists(at.path_join("town.json")):
-		return _prepare_town(at)
-	var files := ["town.json", "levels.bin", "walls.bin", "network.json"]
-	var want_colours := at == "res://data/story/sm"
-	if want_colours: files.append_array(["colours.json", "colours.bin"])
-	var got := {}
-	var pending := []
-	for fname in files:
-		var rpath := at.path_join(fname)
-		pending.append(rpath)
-		var key: String = fname
-		later.ask(rpath, func(bytes: PackedByteArray) -> bool:
-			if bytes.is_empty(): return false
-			got[key] = bytes
-			return true, 0.0)
-	later.hurry()
-	var began := Time.get_ticks_msec()
-	while got.size() < files.size() and _worth_waiting(began, timeout_ms):
-		await get_tree().process_frame
-	if got.size() < files.size():
-		for rpath in pending: later.cancel(rpath)
-		return null
-	var town_text: String = (got["town.json"] as PackedByteArray).get_string_from_utf8()
-	got.erase("town.json")
-	var levels_b: PackedByteArray = got["levels.bin"]
-	got.erase("levels.bin")
-	var walls_b: PackedByteArray = got["walls.bin"]
-	got.erase("walls.bin")
-	var read := Town.read_from_bytes(at, town_text, levels_b, walls_b)
-	town_text = ""
-	levels_b = PackedByteArray()
-	walls_b = PackedByteArray()
-	if read.is_empty(): return null
-	var net := Network.new()
-	var net_b: PackedByteArray = got["network.json"]
-	got.erase("network.json")
-	var loader := Network.Loader.begin_bytes(net, net_b)
-	net_b = PackedByteArray()
-	while not loader.step(0): pass
-	if not loader.ok: return null
-	var next := Town.new()
-	if OS.has_feature("web"): next.later = later
-	add_child(next)
-	for spec: Dictionary in journey.data.get("scenes", {}).values():
-		if spec.get("town", "") != at or not spec.has("looks"): continue
-		var looks: GDScript = load(spec.looks)
-		next.materials = looks.materials()
-		next.reach = looks.REACH
-	if not next.take(read):
-		next.free()
-		return null
-	next.set_network(net)
-	if want_colours and got.has("colours.json") and got.has("colours.bin"):
-		next.set_meta("colours_json", (got["colours.json"] as PackedByteArray).get_string_from_utf8())
-		next.set_meta("colours_bytes", got["colours.bin"])
-		got.clear()
-	return next
-
-
-func _boot_web_async(t0: int) -> void:
-	var start_spec: Dictionary = journey.scene_spec(journey.active_scene)
-	var start_town_path := str(start_spec.get("town", TOWN_PATH))
-	var prepared_town := await _prepare_town_async(start_town_path, road_load_timeout_ms)
-	if prepared_town == null:
-		prepared_town = _prepare_town(TOWN_PATH)
-	if not FileAccess.file_exists("res://data/story/sm_dewey/block.glb.bin"):
-		await _bring_wait(DEWEY_OUTSIDE, road_load_timeout_ms)
-	_mount_scene(journey.active_scene, "", Vector3.INF, false, prepared_town)
-	var t_scene := Time.get_ticks_msec()
-	var spawn := _origin_spawn()
-	walker.place(spawn)
-	var door := venue_anchor(str(journey.data.get("origin", "")), "door")
-	if door.is_finite(): yaw = atan2(spawn.x - door.x, spawn.z - door.z)
-	walker.facing = yaw
-	camera.global_position = spawn
-
-	if not Later.whole(CAR, "body.glb.bin"):
-		await _bring_wait(CAR, road_load_timeout_ms, "body.glb.bin")
-	_setup_car()
-	hud.show_streets()
-	Later.drop_pack(CAR)
-
-	var fig_dir := FIGURE % who
-	if not Later.whole(fig_dir):
-		await _bring_wait(fig_dir, road_load_timeout_ms)
-	you = Player.new()
-	add_child(you)
-	you.finished.connect(func(_how): _crossing = "")
-	if not you.open(fig_dir):
-		push_error("Nobody to be seen: %s" % fig_dir)
-		you.queue_free()
-		you = null
-	Later.drop_pack(fig_dir)
-	var t_car := Time.get_ticks_msec()
-
-	var streets_root = extra_shells["sm/streets"].root if (extra_shells.has("sm/streets") and is_instance_valid(extra_shells["sm/streets"].root)) else null
-	# Bring & drop sm_plants BEFORE sm_street/sm_houses so the 14 MB plants parcel never overlaps them in WASM/MEMFS.
-	if streets_root != null and streets_root.has_method("boot_plants"):
-		if not Later.whole("res://data/story/sm_plants"):
-			await _bring_wait("res://data/story/sm_plants", road_load_timeout_ms)
-		streets_root.boot_plants()
-	if streets_root != null and streets_root.has_method("prepare"):
-		streets_root.prepare(spawn)
-	var began_near := Time.get_ticks_msec()
-	while _worth_waiting(began_near, road_load_timeout_ms):
-		town.follow(spawn)
-		var town_ok := town.complete_near(spawn, 160.0)
-		var streets_ok: bool = streets_root == null or not streets_root.has_method("boot_ready") or streets_root.boot_ready(spawn)
-		if town_ok and streets_ok: break
-		await get_tree().process_frame
-	if streets_root != null and streets_root.has_method("arrive"):
-		streets_root.arrive()
-
-	rig.sun_direction = clock.sun()
-	rig.update_light()
-	rig.update_sky()
-	for sh: Shell in shells.values(): _light_place(sh)
-
-	add_child(ears)
-	ears.setup(self)
-	if ears.bank != null and ears.bank.is_deferred():
-		var began_snd := Time.get_ticks_msec()
-		while (not ears.bank.has_loaded("wind") or not ears.bank.has_loaded("leaves")) and Time.get_ticks_msec() - began_snd < 4000 and _worth_waiting(began_snd, 4000):
-			await get_tree().process_frame
-
-	keep = Keep.new(saves, Older.VERSION, Older.upgrade)
-	keep.every = 5.0
-	var saved_data := keep.read("auto", snapshot())
-	if keep.trouble != "":
-		hud.say(keep.trouble, 7.0)
-	if not saved_data.is_empty():
-		_restore(saved_data)
-		if not _restoring_road and journey.scene_spec(saved_data.journey.active_scene).has("road") and road == null:
-			_set_aside_missing_save()
-	elif not keep.has("auto"):
-		var m_prefix := legacy_malibu_saves
-		var r_prefix := legacy_road_saves
-		if m_prefix == "" and saves == "user://story-preview-v1" and DisplayServer.get_name() != "headless":
-			m_prefix = Older.MALIBU_SAVE_PREFIX
-		if m_prefix != "" or r_prefix != "":
-			var imported := Older.import_read_only(m_prefix, r_prefix)
-			if imported.get("ok", false):
-				_restore(imported.data)
-				hud.say("Imported trip from %s" % ("Malibu" if str(imported.source) == "malibu" else "previous road save"), 5.5)
-
-	_sync_camera(0.0)
-	_booting = false
-	if not _restoring_road:
-		_warm = 0
-	print("STORY BOOT %d ms (scene %d, car %d)" % [Time.get_ticks_msec() - t0, t_scene - t0, t_car - t_scene])
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("window.__storyCmds = []; window.storyDebug = { _q: (c) => window.__storyCmds.push(c), view: (v, a) => window.__storyCmds.push('view:' + (v ? v + ':' + a : '')), look: (x, y, z, lx, ly, lz) => window.__storyCmds.push(x === undefined ? 'look:' : 'look:' + [x, y, z, lx, ly, lz].join(':')), lookAt: (tx, tz, d, h) => window.__storyCmds.push('look_at:' + [tx, tz, d ?? 45, h ?? 18].join(':')), setHour: (h) => window.__storyCmds.push('hour:' + h), setBattery: (p) => window.__storyCmds.push('battery:' + p), setFood: (p) => window.__storyCmds.push('food:' + p), walkToAnchor: (v, a) => window.__storyCmds.push('anchor:' + v + ':' + a), jumpScene: (s) => window.__storyCmds.push('scene:' + s), goPoint: (x, z, yaw) => window.__storyCmds.push('point:' + x + ':' + z + ':' + (yaw ?? 0)), goBeforeJoin: (d) => window.__storyCmds.push('before_join:' + (d ?? 900)), cruise: (mps) => window.__storyCmds.push('cruise:' + (mps ?? 0)), goStretch: (id, x, z) => window.__storyCmds.push('stretch:' + id + ':' + x + ':' + z), saveNow: () => window.__storyCmds.push('save'), setRoadTimeout: (ms) => window.__storyCmds.push('road_timeout:' + ms) };")
+		ahead.curtain(false)
+		hud.curtain.visible = true
+		hud.curtain.color.a = 1.0
+		if not _restoring_road:
+			_warm = 0
+		print("STORY BOOT %d ms (scene %d, car %d)" % [Time.get_ticks_msec() - t0, t_scene - t0, t_car - t_scene])
 	print("STORY READY at %s" % [walker.body])
 
 
@@ -438,6 +258,7 @@ func _open_town(at: String, around: Vector3, retiring_road: Road = null, prepare
 		return false
 	var last := town
 	var owned_by_road := (retiring_road != null and retiring_road.here != null and last == retiring_road.here.town) or (road != null and road.here != null and last == road.here.town)
+	var old_net = ride.traffic.net if (ride and ride.traffic) else null
 	town = next
 	walker.setup(town.footing)
 	if ride:
@@ -446,11 +267,12 @@ func _open_town(at: String, around: Vector3, retiring_road: Road = null, prepare
 	# Free retiring road (and its stretches) AFTER ride.carry_over() reads its old net/footing,
 	# and BEFORE _fill_town() loads the next place's sections.
 	_free_road(retiring_road)
+	if old_net != null and (ride == null or ride.traffic == null or ride.traffic.net != old_net) and not owned_by_road:
+		if old_net.has_method("release_memory"): old_net.release_memory()
 	if not owned_by_road and last != null and last != town:
-		if last.is_inside_tree():
-			last.queue_free()
-		else:
-			last.free()
+		if last.footing: last.footing.release_memory()
+		last.close()
+		last.free()
 	# In a browser, fill only the immediate neighbourhood before the first card; town.follow() streams the rest while one wakes up.
 	_fill_town(around, 160.0 if OS.has_feature("web") else INF)
 	return true
@@ -599,6 +421,7 @@ func _detach_road(next_road := {}, next := {}) -> Road:
 		_scans_ready = false
 		_scans_loaded.clear()
 		_scans_let_go.clear()
+		_warm_ground = {}
 		Later.drop_pack(ROAD_SCANS_PARCEL)
 	camera.far = 2000.0
 	return old
@@ -683,10 +506,16 @@ func _ensure_road_scans(timeout_ms: int, ground := {}) -> bool:
 			var scan_name := str(row.scan)
 			var part_name := str(row.part)
 			var keep_raw := bool(row.get("keep_raw", false))
-			later.ask(rpath, func(bytes: PackedByteArray) -> bool:
-				if not _road_scans.put_bytes(scan_name, part_name, bytes, keep_raw): return false
-				_scans_loaded[key] = keep_raw
-				return true, 0.0)
+			if keep_raw:
+				later.ask(rpath, func(bytes: PackedByteArray) -> bool:
+					if not _road_scans.put_bytes(scan_name, part_name, bytes, true): return false
+					_scans_loaded[key] = true
+					return true, 0.0)
+			else:
+				later.ask_texture(rpath, func(tex: ImageTexture) -> bool:
+					if not _road_scans.put_texture(scan_name, part_name, tex): return false
+					_scans_loaded[key] = false
+					return true, 0.0)
 		later.hurry()
 		var began := Time.get_ticks_msec()
 		while entries.any(missing) and _worth_waiting(began, timeout_ms):
@@ -716,6 +545,7 @@ func _ensure_road_scans(timeout_ms: int, ground := {}) -> bool:
 # A second road can need a different array of ground layers. The old GPU array cannot
 # supply it, so let the next candidate request the discarded channels again.
 func _release_road_buffers() -> void:
+	_warm_ground = {}
 	if _road_scans:
 		_road_scans.release_raw()
 		for key in _scans_loaded.keys():
@@ -724,6 +554,23 @@ func _release_road_buffers() -> void:
 				_scans_let_go[key] = true
 				_scans_ready = false
 	Later.drop_pack(ROAD_SCANS_PARCEL)
+
+
+## Frees heavy town visual meshes right before candidate.start() decodes land.bin on web (only after all remote files have arrived).
+func _trim_town_for_travel() -> void:
+	if town != null:
+		for id in town.shown.keys():
+			town._drop(id)
+	for sh: Shell in extra_shells.values():
+		if is_instance_valid(sh.root) and sh.root.has_method("trim_for_travel"):
+			sh.root.trim_for_travel()
+	var origin_id := str(journey.data.get("origin", ""))
+	for vid in shells:
+		if vid == origin_id: continue
+		var sh: Shell = shells[vid]
+		if sh.drawn():
+			sh._leave()
+			sh._stage = 0
 
 
 ## Somebody waits behind the curtain. Not for a whole minute if there is no line: then nothing has come for NO_LINE seconds.
@@ -776,6 +623,17 @@ func _stage_road_candidate(spec: Dictionary, start_stretch := "", start_at := Ve
 		return {"ok": false, "reason": "scans"}
 	var candidate := Road.new()
 	candidate.look = _road_look(place_raw)
+	# Warm the layered ground Texture2DArray AFTER _road_look() creates individual textures (e.g. rock_face_03),
+	# then release raw ground scan bytes BEFORE candidate.start() decodes land.bin.
+	if OS.has_feature("web") and _road_scans != null and not place_raw.look.ground.is_empty():
+		var pile := Surface.warm(_road_scans, place_raw.look.ground)
+		if pile.get("tones") != null and pile.get("reliefs") != null:
+			_warm_ground = pile
+			_road_scans.release_raw_names(place_raw.look.ground.values())
+			for key in _scans_loaded.keys():
+				if _scans_loaded[key] and key.get_slice("/", 0) in place_raw.look.ground.values():
+					_scans_loaded.erase(key)
+					_scans_let_go[key] = true
 	if OS.has_feature("web") or not _is_road_local(spec, start_stretch, allow_fallback):
 		candidate.later = later
 		candidate.incremental = true
@@ -800,6 +658,14 @@ func _stage_road_candidate(spec: Dictionary, start_stretch := "", start_at := Ve
 		candidate.cancel_bring(sid)
 		candidate.queue_free()
 		return {"ok": false, "reason": "stretch"}
+	if OS.has_feature("web"):
+		if road == null:
+			_trim_town_for_travel()
+		else:
+			for s in road.stretches.values():
+				if is_instance_valid(s) and s.has_method("trim_heavy"):
+					s.trim_heavy()
+		await get_tree().process_frame
 	var at: Vector3 = resolved.at
 	if not candidate.start(sid, at, ROAD_SOON):
 		candidate.queue_free()
@@ -845,15 +711,19 @@ func _commit_road_candidate(scene_id: String, spec: Dictionary, staged: Dictiona
 	_road_on = false
 	var last := town
 	var owned_by_road := retiring != null and retiring.here != null and last == retiring.here.town
+	var old_net = ride.traffic.net if (ride and ride.traffic) else null
 	town = road.here.town
 	walker.setup(road.here.town.footing)
 	if ride:
 		ride.carry_over(road.here.town, Vector3.ZERO, {"parked": road.here.parked.bodies() if road.here.parked else [], "net": road.here.net})
 		_fit_dash()
 	_free_road(retiring)
+	if old_net != null and (ride == null or ride.traffic == null or ride.traffic.net != old_net) and not owned_by_road:
+		if old_net.has_method("release_memory"): old_net.release_memory()
 	if last and last != town and not owned_by_road:
-		if last.is_inside_tree(): last.queue_free()
-		else: last.free()
+		if last.footing: last.footing.release_memory()
+		last.close()
+		last.free()
 	camera.far = 300000.0
 	rig.sun.shadow_enabled = bool(spec.get("shadows", true))
 	road.light(rig.sky_light() + rig.sun_light() * 0.3, rig.sun_direction, 0.45 * smoothstep(0.12, -0.08, rig.sun_direction.y))
@@ -876,6 +746,17 @@ func _open_road(spec: Dictionary, start_stretch := "", start_at := Vector3.INF, 
 		road.trim_to_current(_occupied_points())
 	var candidate := Road.new()
 	candidate.look = _road_look(place_raw)
+	# Warm the layered ground Texture2DArray AFTER _road_look() creates individual textures (e.g. rock_face_03),
+	# then release raw ground scan bytes BEFORE candidate.start() decodes land.bin.
+	if OS.has_feature("web") and _road_scans != null and not place_raw.look.ground.is_empty():
+		var pile := Surface.warm(_road_scans, place_raw.look.ground)
+		if pile.get("tones") != null and pile.get("reliefs") != null:
+			_warm_ground = pile
+			_road_scans.release_raw_names(place_raw.look.ground.values())
+			for key in _scans_loaded.keys():
+				if _scans_loaded[key] and key.get_slice("/", 0) in place_raw.look.ground.values():
+					_scans_loaded.erase(key)
+					_scans_let_go[key] = true
 	if OS.has_feature("web"):
 		candidate.later = later
 		candidate.incremental = true
@@ -1000,7 +881,7 @@ func _on_road_moved(by: Vector3) -> void:
 	hud.show_streets.call_deferred()
 
 
-func _mount_scene(scene_id: String, start_stretch := "", start_at := Vector3.INF, allow_fallback := false, prepared_in: Town = null) -> void:
+func _mount_scene(scene_id: String, start_stretch := "", start_at := Vector3.INF, allow_fallback := false) -> void:
 	if _mounted_scene == scene_id and start_stretch.is_empty():
 		return
 	var began := Time.get_ticks_msec()
@@ -1008,10 +889,10 @@ func _mount_scene(scene_id: String, start_stretch := "", start_at := Vector3.INF
 	var spec: Dictionary = journey.scene_spec(scene_id)
 	var previous_ground := town.footing
 	var retiring_roads: Array = []
-	var prepared_town: Town = prepared_in
+	var prepared_town: Town = null
 	if spec.has("road"):
 		if not _open_road(spec, start_stretch, start_at, allow_fallback, retiring_roads): return
-	elif prepared_town == null:
+	else:
 		var target_town := str(spec.get("town", TOWN_PATH))
 		if not (road == null and town.folder == target_town and not town.plan.is_empty()):
 			prepared_town = _prepare_town(target_town)
@@ -1080,17 +961,15 @@ func _show_places(eye: Vector3, gently := false) -> void:
 	for sh: Shell in shells.values() + extra_shells.values():
 		if sh.venue_id == "sm/bubueys":
 			var away := Vector2(eye.x - sh.frame.origin.x, eye.z - sh.frame.origin.z).length()
-			if away < 2000.0: _bring_bubueys()
-			if not _bubueys_parcels_ready(): continue
-		elif sh.venue_id == "sm/dewey" and OS.has_feature("web") and not sh.drawn() and not FileAccess.file_exists("res://data/story/sm_dewey/block.glb.bin"):
-			var away_d := Vector2(eye.x - sh.frame.origin.x, eye.z - sh.frame.origin.z).length()
-			if away_d < sh.reach and not Later.whole(DEWEY_OUTSIDE):
-				if not _bringing_dewey_outside:
-					_bringing_dewey_outside = true
-					later.bring(DEWEY_OUTSIDE, func() -> void: _bringing_dewey_outside = false, away_d)
-				continue
+			if not sh.drawn():
+				if away < 2000.0: _bring_bubueys()
+				if not _bubueys_parcels_ready(): continue
 		if sh.near(eye, gently):
 			_light_place(sh)
+			if sh.venue_id == "sm/bubueys" and sh.drawn() and OS.has_feature("web"):
+				for p in BUBUEYS_PARCELS:
+					Later.drop_pack(p)
+				_bringing_bubueys = false
 			if gently: return
 
 
@@ -1460,26 +1339,18 @@ func _travel(scene_id: String, sid := "", at := Vector3.INF, advance := false, v
 					_on_road_moved(Vector3.ZERO)
 					_place_on_road(target_at)
 		elif scene_id != _mounted_scene:
-			var prepared_town: Town = null
 			if spec.has("road"):
 				staged = await _stage_road_candidate(spec, sid, at, true)
 				arrived = staged.get("ok", false)
 			else:
 				arrived = await _prepare_parcels(spec)
-				if arrived and OS.has_feature("web"):
-					var target_town := str(spec.get("town", TOWN_PATH))
-					if not FileAccess.file_exists(target_town.path_join("town.json")):
-						prepared_town = await _prepare_town_async(target_town, road_load_timeout_ms)
-						arrived = prepared_town != null
-					if arrived and scene_id == "sm" and not FileAccess.file_exists("res://data/story/sm_dewey/block.glb.bin"):
-						await _bring_wait(DEWEY_OUTSIDE, road_load_timeout_ms)
 			if arrived:
 				while ahead.wait_curtain(scene_id, true):
 					await get_tree().process_frame
 				if spec.has("road"):
 					_commit_road_candidate(scene_id, spec, staged, true)
 				else:
-					_enter_scene(scene_id, sid, at, venue_id, true, prepared_town)
+					_enter_scene(scene_id, sid, at, venue_id, true)
 				arrived = _mounted_scene == scene_id
 		elif venue_id != "" or at.is_finite():
 			_place_in_town(venue_id, at)
@@ -1506,6 +1377,7 @@ func _travel(scene_id: String, sid := "", at := Vector3.INF, advance := false, v
 # What a page still has to fetch is waited for as for any other place. Then `at_most` seconds for the pictures.
 func _settled(at_most := 6.0) -> void:
 	if road == null:
+		_sync_camera(0.0)
 		# What the streets have here is built for where the eye is, and the eye follows in the next picture.
 		for i in 2:
 			await get_tree().process_frame
@@ -1513,8 +1385,8 @@ func _settled(at_most := 6.0) -> void:
 		for sh: Shell in extra_shells.values(): _light_place(sh)
 		var began := Time.get_ticks_msec()
 		while not _places_whole() and _worth_waiting(began, road_load_timeout_ms):
-			# While a saved trip opens, _process() leaves the town alone.
-			if _restoring_road:
+			# While a saved trip opens (or a test pauses _process), _process() leaves the town alone.
+			if _restoring_road or not is_processing():
 				town.follow(camera.global_position)
 				_show_places(camera.global_position, true)
 			await get_tree().process_frame
@@ -1644,8 +1516,8 @@ func _no_way(spec: Dictionary) -> String:
 func _entry(spec: Dictionary) -> Vector3: return _vec3(spec.get("entry_car", [3.2, 0.0, 64.9]))
 
 
-func _enter_scene(scene_id: String, start_stretch := "", start_at := Vector3.INF, venue_id := "", allow_fallback := false, prepared_town: Town = null) -> void:
-	_mount_scene(scene_id, start_stretch, start_at, allow_fallback, prepared_town)
+func _enter_scene(scene_id: String, start_stretch := "", start_at := Vector3.INF, venue_id := "", allow_fallback := false) -> void:
+	_mount_scene(scene_id, start_stretch, start_at, allow_fallback)
 	if _mounted_scene != scene_id: return
 	hud.show_streets()
 	var spec: Dictionary = journey.scene_spec(scene_id)
@@ -1722,9 +1594,9 @@ func _waiting_for_ground(at: Vector3) -> bool:
 
 
 func _process(dt: float) -> void:
-	if _booting or _restoring_road or _retry_restore.is_valid():
+	if _restoring_road or _retry_restore.is_valid():
 		hud.show_now(0.0)
-		if OS.has_feature("web") and not _booting: _publish_web_state()
+		if OS.has_feature("web"): _publish_web_state()
 		return
 	if _warm >= 0:
 		_step_warm()
@@ -1930,25 +1802,8 @@ func _sync_camera(dt: float) -> void:
 # Another figure. The one there was stays if it cannot be read.
 func _be(one: String) -> void:
 	if you == null or one == who: return
-	var fig_dir := FIGURE % one
-	if OS.has_feature("web") and not Later.whole(fig_dir):
-		if not _switching_who: _be_async(one)
-		return
 	you.cut()
-	if you.open(fig_dir): who = one
-
-
-func _be_async(one: String) -> void:
-	_switching_who = true
-	var fig_dir := FIGURE % one
-	if await _bring_wait(fig_dir, road_load_timeout_ms):
-		if is_instance_valid(you) and who != one:
-			you.cut()
-			if you.open(fig_dir):
-				who = one
-				_save_now()
-		Later.drop_pack(fig_dir)
-	_switching_who = false
+	if you.open(FIGURE % one): who = one
 
 
 # Whoever plays, where they are, and as much of them as this view can show.
@@ -2146,7 +2001,7 @@ func _run_web_cmd(cmd: String) -> void:
 	elif cmd.begins_with("anchor:"):
 		var parts := cmd.split(":")
 		if parts.size() >= 3:
-			if parts[1] == "sm/bubueys": _bring_bubueys()
+			if parts[1] == "sm/bubueys" and not (shells.has("sm/bubueys") and shells["sm/bubueys"].drawn()): _bring_bubueys()
 			var target := venue_anchor(parts[1], parts[2])
 			if target.is_finite() and parts[2] == "bay" and state() == "car":
 				ride.set_down(Transform3D(Basis(Vector3.UP, shells[parts[1]].turn("bay")), target))
@@ -2187,8 +2042,8 @@ func _publish_web_state() -> void:
 	var origin_id := str(journey.data.get("origin", ""))
 	var d_open: bool = shells.has(origin_id) and shells[origin_id].door_open()
 	var payload := {
-		"ready": not _restoring_road and not _booting,
-		"changing": hud.curtain.busy or _restoring_road or _booting,
+		"ready": not _restoring_road,
+		"changing": hud.curtain.busy or _restoring_road,
 		"stood": _stood,
 		"x": walker.body.x,
 		"z": walker.body.z,
@@ -2229,7 +2084,7 @@ func _publish_web_state() -> void:
 
 
 func _can_save() -> bool:
-	return keep != null and not _booting and not _travelling and not _restoring_road and not _retry_restore.is_valid()
+	return keep != null and not _travelling and not _restoring_road and not _retry_restore.is_valid()
 
 
 func _save_now() -> void:

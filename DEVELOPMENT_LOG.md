@@ -17,21 +17,26 @@ Found in the pictures: the car that was told to drive itself left the drive to t
 
 Seen and not yet good: pavements and pale walls near white, walls with few windows, lawns without blades (with Opus, before he goes on to Bubuey's); wide pale concrete on Olympic Boulevard and at Colorado Avenue; empty lots there.
 
-## Web memory Step 1 (MEMFS elimination) & Step 2 shader-cost experiment (`feat/one-trip`, Atum World `c915c3bc`) · 28 December 2026
+## Web memory Step 1 (evaluated & startup-parceling dropped) + Step 2 CPU/WASM peaks (`feat/one-trip`, Atum World `cd2a8e93`) · 28 December 2026
 
-Merged `origin/feat/to-the-sea` into `feat/one-trip` on both repos (`ad3184c8` / `39896107`) and measured `dpr=1` `footprint -p` (Tab + GPU) at start of story (Dewey room) and after the full 17/17 story (`sf_bush`):
+Merged `origin/feat/the-town` (`31934275` / Atum World `a8653d7c`, PR #113 & Atum World #104) into `feat/one-trip` on both repos and measured `dpr=1` `footprint -p` (Tab + GPU) at Room, Bubuey's, and End (17/17 `sf_bush`), plus `story_browser_check.mjs` (`story` & `road`) and fixed-view pixel diffs:
 
-- **Step 2 quick experiment (shader program cost, before building anything)**:
-  - Full `programs.json` (`glProgs=483`, `ahead.all=224`): Start `623` Tab + `823` GPU = **`1,446 MB`**.
-  - Half startup list (`glProgs=338`, `ahead.all=112`, `97` compile misses): Start `656` Tab + `875` GPU = **`1,531 MB`** (`+85 MB` worse from live compile misses).
-  - Empty `programs.json` (`glProgs=197`, zero pre-compile): Start `637` Tab + `788` GPU = **`1,425 MB`** (`-21 MB` total, GPU `-35 MB`, Tab `+14 MB` for removing all 286 extra programs, ~0.07–0.12 MB/program). Because Godot itself already needs 197 programs at start, deferring the ~86 unclaimed startup programs would save `< 10 MB` (`< 20 MB` threshold), so Step 2 is skipped.
-- **Step 1 (Row 4 — files staying in MEMFS forever; zero visual change)**:
-  - Atum World `c915c3bc`: added `Bank.open_later()`, lazy `Bed` stream loading on deferred banks, `Voices` null-stream guard, `Town.read_from_bytes()`, `Town.set_network()` / `Footing.set_network()`, and `Sheet.set_colours()`.
-  - Wanderlust: moved `data/story/sm` (955 files, dropping unused `buildings.json`), `assets/sounds/everyday/sounds.bin` (sliced to 90 per-clip QOA files under `parts/assets/sounds/everyday/clips/`), `data/story/sm_plants`, `data/story/sm_houses`, `data/story/sm_street`, `data/story/sm_dewey` outside (`block.glb.bin` + `plants/`), `assets/cars/model_y`, and `assets/people/players/{pf,pm}` out of `index.pck` into `parts/` via `Later` (`ask()` / `bring()` + immediate `Later.drop_pack()`). Verified `sm_houses_olympic`, `sm_street_olympic`, `sm_houses_shore`, `sm_street_shore`, `sm_bluff`, `sm_sea` already stream and drop via `on_the_way`.
-  - **`index.pck`**: **`102 MB → 29 MB`** (`-73 MB` permanent MEMFS eliminated).
-  - **Before vs After (`dpr=1`, 15 stretches cached, `--no-pack`, `0` errors, `story_browser_check.mjs --mode story` 35/35 PASS)**:
-    - Start: `683` Tab + `911` GPU = **`1,594 MB`** → `630` Tab + `902` GPU = **`1,532 MB`** (`-62 MB`; `jsHeap` `166.7 → 75.3 MB`, `-91.4 MB`).
-    - End (17/17 `sf_bush`): `1,065` Tab + `973` GPU = **`2,038 MB`** → `1,005` Tab + `975` GPU = **`1,980 MB`** (`-58 MB`; `jsHeap` `199.8 → 126.8 MB`, `-73.0 MB`; total transfer `500.2 → 458.9 MB`).
+- **Step 1 startup-parceling (measured, then DROPPED — did not pay for its complexity)**:
+  - Moving `data/story/sm`, `sounds.bin`, `sm_plants`, `sm_homes`, `sm_houses`, `sm_street`, `sm_dewey` outside, `model_y`, and `players/{pf,pm}` out of `index.pck` (`120 → 29 MB`, `firstWire 64.43 MB = 29.96 base + 34.47 parts`) saved only `70 MB` at End (`2,066 → 1,996 MB`, below the `~80 MB` threshold), **regressed** Room (`1,516 → 1,534 MB`, `+18 MB`) and Bubuey's (`1,900 → 1,952 MB`, `+52 MB`) because Chrome Blink/V8/PartitionAlloc pages dirtied by 79 `fetch()`es + 8 `.pck` mounts outweighed macOS-compressed read-only `index.pck` pages, slowed boot `+1.0 s` (`4.55 → 5.54 s`), and introduced Dewey (`66.7 ms`) and forecourt (`550 ms`) hitches.
+  - Dropped all startup-parceling changes; kept only the low-complexity pieces: chunked 1 MiB `Later.bring()` with `courier.release()` & MEMFS pre-size in Atum World, immediate `BUBUEYS_PARCELS` drop after mount in `story.gd`, and omitting unused `sm/buildings.json` in `story_web.py` (`firstWire 70.43 → 70.34 MB`, `0` parts before play).
+- **Step 2 shader-program splitting (measured on 686-program page, SKIPPED)**:
+  - Full `programs.json` (`progs=596`, `missed=6`, `ready=6.87 s`): `659 + 918 = 1,577 MB`.
+  - Early-only (`progs=431`, `missed=77`, `ready=7.52 s`): `667 + 934 = 1,601 MB` (`+24 MB` worse).
+  - Empty (`progs=254`, `ready=9.54 s`): `690 + 961 = 1,651 MB` (`+74 MB` worse). Live synchronous ANGLE/Metal shader compiles allocate more memory than pre-linked `ahead.js` programs.
+- **Step 2 CPU copies & WASM parsing peaks (KEPT, zero visual change; Atum World `cd2a8e93`)**:
+  - Engine: `display/glb_meshes.gd` streams `.glb.bin` buffers via `FileAccess.seek()/get_buffer()`; `vehicles/car.gd` reads unique `cabin.glb.bin` directly via `Bodywork.read()`; `planting/growth.gd` uses zero-copy offsets instead of `.slice()`; `streets/footing.gd` erases `slope.y` immediately and clears `_net_ref` on release; `fronts/fronts.gd` frees `_walls/_grid/_strips` after `begin_boxes()`; `people/player.gd` clears `bytes/state/doc` before loading textures; `environment/scanned.gd` + `landscape/ground.gd` add `put_texture()`, `release_raw_names()`, and `Ground.warm()` (freeing diffuse before normals); `onward/stretch.gd` + `onward/road.gd` add `trim_heavy()` and free obsolete distant stretches before decoding incoming `land.bin` via `Stretch.Reader.begin(..., consume_staged=true)`.
+  - Game (`story.gd`, `sm_streets.gd`, `sm_dewey_block.gd`, `story_web.py`): `_trim_town_for_travel()` + `trim_heavy()` before `candidate.start()` on web (after remote files arrive), `Surface.warm()` + `release_raw_names()` right after `_road_look()`, `old_net.release_memory()` & `last.footing.release_memory(); last.close(); last.free()` on town/road handoff, and immediate `BUBUEYS_PARCELS` drop.
+  - **Measured BEFORE (`origin/feat/the-town` `31934275`) vs AFTER Step 2 (`dpr=1`, `0` errors)**:
+    - **WASM linear memory peak**: Bubuey's **`238.5 → 198.8 MB` (`-39.7 MB`)**; End (17/17) **`343.5 → 286.3 MB` (`-57.2 MB`, committed `287.3 → 258.6 MB`, `-28.7 MB`)**; `tag 14` (WASM+C++) `-21 MB` Room, `-46 MB` Bubuey's, `-20 MB` End.
+    - **`footprint_bench.mjs` (`tab + gpu`)**: Room `651 + 903 = 1,554 → 654 + 865 = 1,519 MB` (`-35 MB`, `ready 4.42 → 4.57 s`, `firstWire 70.43 → 70.34 MB`); Bubuey's `774 + 1,139 = 1,913 → 808 + 1,137 = 1,945 MB` (`+32 MB`, V8 `tag 16` transient `+80 MB`; Dewey `over50 = 0`, `max = 16.8 ms`); End `1,037 + 990 = 2,027 → 1,046 + 987 = 2,033 MB` (`+6 MB`).
+    - **`story_browser_check.mjs`**: `--mode story` **43/43 PASS, 0 errors**, `1,032 + 937 = 1,969 MB` (**`-47 MB`** vs `v-b7ce1a9f03d1` `1,074 + 942 = 2,016 MB`); `--mode road` (15 stretches) **31/31 PASS, 0 errors**, `927 + 939 = 1,866 MB` (**`-101 MB`** vs `1,015 + 952 = 1,967 MB`, Tab `-88 MB`).
+    - **Pixel diffs (`BEFORE` vs `AFTER Step 2`)**: `02_town_0250_on.png` `MAE 0.0023/255 (diff>2: 0.00%)`, `03_bubueys_counter.png` `MAE 0.0530/255`, `04_bush_end.png` `MAE 0.5792/255 (max 2, diff>2: 0.00%)`; `01_room.png` visually identical (toast faded slightly earlier).
+    - **Tests**: Wanderlust headless `story_parcels.py`, `traveller_breaks.gd` (31), `saves.gd` (58), `trip.gd` (53), `traveller.gd`, `fort_point.gd`, `story.gd` (169) all PASS; Atum World `page.mjs`, `circles.py`, `shader_names.py`, `shader_pictures.py`, and `tests/run.sh streets` (169 s, 0 SKIP) all PASS.
 
 ## Astra's review of the way to the sea: nine faults mended · 28 December 2026
 
