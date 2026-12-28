@@ -6,7 +6,9 @@ The local review branch keeps older city saves playable on Long Avenue and lets 
 
 ## All of Highway 1 that is built, and Fort Point's second pass · 28 December 2026
 
-Branch `feat/the-coast-alive`, with Atum World `feat/the-coast-alive`. All 15 stretches of Highway 1, 75 km from Plaskett Creek to Bixby Creek, are in the page, at most two of them in memory at a time. The car on autopilot (`G`) pulls in by itself to charge, eat, drink or rest at 61 real places out of OpenStreetMap, and drives on. Fort Point has scanned rocks, the sea wall with its chain, trees and parked cars. A page can be laid with its packed files alone (`publish.mjs --lean`), a third of the room, and what did not change is not sent again.
+Branch `feat/the-coast-alive`, with Atum World #100. All 15 stretches of Highway 1, 75 km from Plaskett Creek to Bixby Creek, are in the page, at most two of them in memory at a time. The car on autopilot (`G`) pulls in by itself to charge, eat, drink or rest at 61 real places out of OpenStreetMap, and drives on. Fort Point has scanned rocks, the sea wall with its chain, trees and parked cars. A page can be laid with its packed files alone (`publish.mjs --lean`), a third of the room, and what did not change is not sent again.
+
+Measured in Chrome on the M2 mini (page of 28 December, 11:26): 29 story and 31 Highway 1 checks, no errors, no shader missed. 16.7 ms a frame, one of 117 ms at 46 m on Dewey Street; Fort Point at most 67 ms, Bush Street 550 ms behind the curtain. Footprint of tab and graphics 1,023 + 970 MB in the story, 885 + 924 MB on Highway 1. 63 MB before one can play, 833 MB in all. Not measured: the MacBook, Safari, Firefox. In the pictures the hills of Highway 1 are still bare and partly orange: that is Fable's next batch.
 
 Astra reviewed the batch twice: seven faults, then six more, all mended with tests that failed before (a jump that froze the browser for good, one that stayed 45 s behind the curtain, a save set down in the wrong place, ground taken away under the player, needs that no stop could serve).
 

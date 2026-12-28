@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## 75 km of Highway 1 and Fort Point's second pass, assembled · 28 December 2026
+
+`feat/the-coast-alive`, with Atum World #100 (`ae806ce2`). Neon's 15 stretches and pull-ins, Fable's second pass at Fort Point, 583 shaders recorded anew. Two reviews by Astra, thirteen faults mended (entries below). Found while assembling: Fort Point and Bush Street share a parked car whose parcel was thrown away on leaving the first (`_detach_road(next_road, next)`); the page's check listened to the café for a third of a second; the engine's suites `streets` and `country` say SKIP and pass where `npm ci --prefix tools/streets` was not run, and `country` was in fact red. Stops carry no numbers in their names. Chrome: 29 story and 31 Highway 1 checks, no errors; numbers in PROJECT_STATE.md.
+
 ## Astra round-2 fixes (A–G), expanded OSM Highway 1 services, and 5-scenario throttled Chrome pass (`feat/one-trip`, Atum World `ae806ce2`) · 28 December 2026
 
 Merged `origin/feat/the-coast-alive` (`5fb0c8aa`, preserving shared parcels in `_detach_road(next_road, next)`), pinned Atum World `ae806ce2`, and fixed all seven review points (A–G), each proved failing on `03d3749b` / `9cbf8d76` before fixing (no visual changes).
