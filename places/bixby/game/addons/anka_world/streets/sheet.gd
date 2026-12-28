@@ -25,9 +25,26 @@ var _yards := {}
 var _yard_pixels: FileAccess
 var _rows := {}
 var _pixels: FileAccess
+var _pixels_bytes := PackedByteArray()
+var _told_light := {}
+var _external := false
 var _folder := ""
 var _looks := {}
 var _base: ShaderMaterial
+
+
+## Supplies colours.json text and colours.bin bytes directly (avoids keeping colours.bin in browser MEMFS).
+func set_colours(colours_json_text: String, colours_bytes: PackedByteArray) -> void:
+	_external = true
+	_pixels = null
+	_pixels_bytes = colours_bytes
+	_rows = {}
+	_told_light = {}
+	var told = JSON.parse_string(colours_json_text)
+	if told is Dictionary:
+		_rows = told.get("sections", {})
+		_told_light = told.get("light", {})
+	_base = null
 
 
 func dress(town, looks := {}) -> void:
@@ -40,12 +57,16 @@ func dress(town, looks := {}) -> void:
 func _open() -> void:
 	if _folder == _town.folder and _base: return
 	_folder = _town.folder
-	_rows = {}
-	_pixels = null
-	var told = JSON.parse_string(FileAccess.get_file_as_string(_folder.path_join("colours.json"))) if FileAccess.file_exists(_folder.path_join("colours.json")) else null
-	if told is Dictionary:
-		_rows = told.sections
-		_pixels = FileAccess.open(_folder.path_join("colours.bin"), FileAccess.READ)
+	var light_map := _told_light
+	if not _external:
+		_rows = {}
+		_pixels = null
+		_pixels_bytes = PackedByteArray()
+		var told = JSON.parse_string(FileAccess.get_file_as_string(_folder.path_join("colours.json"))) if FileAccess.file_exists(_folder.path_join("colours.json")) else null
+		if told is Dictionary:
+			_rows = told.sections
+			_pixels = FileAccess.open(_folder.path_join("colours.bin"), FileAccess.READ)
+			light_map = told.get("light", {})
 	_yards = {}
 	if gardens != "" and FileAccess.file_exists(gardens.path_join("yards.json")):
 		var laid = JSON.parse_string(FileAccess.get_file_as_string(gardens.path_join("yards.json")))
@@ -68,8 +89,8 @@ func _open() -> void:
 		var one: Array = tints.get(finish, TINTS.get(finish, [3, Color(0.2, 0.2, 0.2)]))
 		kinds[i] = one[0]
 		colours[i] = Vector3(one[1].r, one[1].g, one[1].b)
-		if told is Dictionary:
-			var much = told.get("light", {}).get("road" if one[0] == 4 else finish, 1.0)
+		if not light_map.is_empty():
+			var much = light_map.get("road" if one[0] == 4 else finish, 1.0)
 			light[i] = bright * (Vector3(much[0], much[1], much[2]) if much is Array else Vector3.ONE * float(much))
 		i += 1
 	_base.set_shader_parameter("kinds", kinds)
@@ -78,7 +99,15 @@ func _open() -> void:
 
 
 ## The colours of a section as a picture, or null.
-func picture(id: String) -> Image: return _read(_pixels, _rows, id)
+func picture(id: String) -> Image:
+	if _pixels != null: return _read(_pixels, _rows, id)
+	if not _rows.has(id): return null
+	var at := int(_rows[id][0])
+	var sz := int(_rows[id][1])
+	if sz <= 0 or at + sz > _pixels_bytes.size(): return null
+	var image := Image.new()
+	if image.load_webp_from_buffer(_pixels_bytes.slice(at, at + sz)) != OK: return null
+	return image
 
 
 ## Its lawns, beds and paved ground, or null.

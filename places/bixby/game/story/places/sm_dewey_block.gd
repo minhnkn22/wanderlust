@@ -44,10 +44,15 @@ func _ready() -> void:
 	if told.is_empty(): _read()
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
-	if doc.append_from_buffer(FileAccess.get_file_as_bytes(HERE + "block.glb.bin"), "", state) != OK:
+	var block_bytes := FileAccess.get_file_as_bytes(HERE + "block.glb.bin")
+	var ok := doc.append_from_buffer(block_bytes, "", state) == OK
+	block_bytes.clear()
+	if not ok:
 		push_error("The block cannot be read")
 		return
 	var scene := doc.generate_scene(state)
+	state = null
+	doc = null
 	add_child(scene)
 	for node in scene.find_children("*", "MeshInstance3D", true, false):
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

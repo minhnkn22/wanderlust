@@ -31,6 +31,13 @@ static func surface(scans: RefCounted, photo: Texture2D, frame: Rect2, names: Di
 	return mat
 
 
+## Pre-build and return the shared Texture2DArray pile for `names` so callers can release raw scan bytes before loading land.bin.
+static func warm(scans: RefCounted, names: Dictionary) -> Dictionary:
+	var kinds := ["plants", "soil", "rock", "cliff"]
+	if names.has("litter"): kinds.append("litter")
+	return _pile(scans, kinds.map(func(kind): return names[kind]))
+
+
 # The scans in two layered pictures, and their mean colours. They keep the size and the packing that they have, so long as all have the same.
 static func _pile(scans: RefCounted, names: Array) -> Dictionary:
 	var key: String = scans.folder + ":" + ",".join(names)
@@ -40,8 +47,13 @@ static func _pile(scans: RefCounted, names: Array) -> Dictionary:
 		var reliefs = kept.reliefs.get_ref()
 		if tones and reliefs: return {"tones": tones, "reliefs": reliefs, "means": kept.means}
 	var colours := names.map(func(name): return scans.image(name, "diff"))
-	var out := {"tones": Stack.piled(colours, 2048), "reliefs": Stack.piled(names.map(func(name): return scans.image(name, "nor_gl")), 2048),
-		"means": colours.map(func(image): return _mean(image) if image else Vector3.ONE * 0.18)}
+	var tones := Stack.piled(colours, 2048)
+	var means := colours.map(func(image): return _mean(image) if image else Vector3.ONE * 0.18)
+	colours.clear()
+	var relief_imgs := names.map(func(name): return scans.image(name, "nor_gl"))
+	var reliefs := Stack.piled(relief_imgs, 2048)
+	relief_imgs.clear()
+	var out := {"tones": tones, "reliefs": reliefs, "means": means}
 	if out.tones and out.reliefs: _piles[key] = {"tones": weakref(out.tones), "reliefs": weakref(out.reliefs), "means": out.means}
 	# Without a screen there are no pictures.
 	elif DisplayServer.get_name() != "headless": push_error("The scans of the ground cannot be laid in one: " + key)

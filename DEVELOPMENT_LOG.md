@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## Memory: packed files are not held twice · 28 December 2026
+
+`feat/lighter`: Neon's `feat/one-trip` (`61e492ea`, Atum World `6a1c14f5`, reviewed by Astra, its eight findings mended) put together with the houses. Two joints by hand: the light of a finish in `sheet.gd` may be three colours and comes from the bytes that were handed over; when the streets go, a part that was begun is shut and one that was not gives back what came.
+
 ## Every lane keeps its room · 28 December 2026
 
 Astra's second look at `feat/the-town-2`, mended by Opus (`5ed7d977`, Atum World `e0fef0f8`) and assembled with Atum World `5e5e269b`. All 5,576 lanes and turns of the town measured against what stops a car in the running game: 16 trunks and poles stepped aside, 39 parked cars moved to the kerb, 19 drives went along with the houses beside them. None has less room than on main but one gap of 8 cm, now 5, where no car fits. The build ends with an error if that changes. Plain houses are compared part by part with the measured ones, and none stands in one.
@@ -19,6 +23,20 @@ Mended here in `sm_streets.gd`, each with a check in `tests/story.gd` that faile
 
 In Chrome on the M2 mini: 43 story and 31 Highway 1 checks, no errors. Dewey Street 16.7 ms a frame, at most 50 ms; three pictures over 100 ms in the room at the start (583 at worst), two of 183 ms while looking along the way to the sea. A first run, beside other jobs and with the memory swapped out, had six pictures of up to 483 ms at 43 m; the second run did not. Footprint 1,106 + 956 MB after the story. 71.4 MB before one can play, 1.4 over the limit: the picture of the lawns has a second half for the wheel tracks. 684 shader programs recorded; 36 of the story are not made beforehand, all of them after Santa Monica. The check asks again until somebody sits in the car.
 
+## Astra's review of Step 2 memory & staging fixes (`a–h`, `feat/one-trip`, Atum World `6a1c14f5`) · 28 December 2026
+
+Reviewed at `cd2a8e93` / `9d6a660c` ("fix first"); all eight faults (`a–h`) were verified failing RED on the old code before mending:
+
+- **P1 a (`road.gd`, `stretch.gd`, `story.gd`)**: Removed destructive pre-start trimming (`Stretch.trim_heavy()`, `Road.start()` pre-read loop, and `story.gd:_trim_town_for_travel()`); occupied stretches and mounted towns are now freed only after the destination opens, and malformed destinations are marked unready in `ready_stretch()`. Covered by `tests/anka_browser.gd` (`road_jump_and_cap`) and `places/bixby/tests/fort_point.gd`.
+- **P1 b (`stretch.gd`)**: `Stretch.Reader` now checks `_preloaded_tex` for `.webp` and `.atex` before disk in both floor-only (Phase 3) and full-plants (Phase 5) paths so staged Highway 1 stretches (`bixby`, `little_sur`, `point_sur`) keep their forest floor (`below`). Covered by `tests/anka_browser.gd` (`staged_floor_and_network`). (One fixed view in each of those three stretches will be added to the next visual/texture pixel comparison.)
+- **P2 c (`later.gd`)**: Added Godot PCK directory inspection (`_pck_entries()`) before mounting so stale VFS entries after `drop_pack()` never validate a wrong replacement parcel, and tracked dropped folders across all proofs (only when a parcel was actually mounted, leaving local desktop folders intact). Covered by `tests/anka_browser.gd` (`coming`).
+- **P2 d (`footing.gd`)**: Copies `plan.slope` (`duplicate(false)`) before erasing `y`/`points` so reusing the caller's plan preserves heights. Covered by `tests/anka_streets.gd` (`from_bytes`).
+- **P2 e (`stretch.gd`, `town.gd`)**: `Stretch.take()` calls `town.set_network(net)` after `town.take()`, and `Town.network()` keeps `_preloaded_net` until `Town.close()` so `network()` works repeatedly and `Footing._find_streets()` / `gets_out()` reject closed yards even after staged `network.json` is consumed. Covered by `tests/anka_browser.gd` (`staged_floor_and_network`) and `tests/anka_streets.gd` (`from_bytes`).
+- **P2 f (`later.gd`)**: `Later.bring()` preserves all callers' callbacks and proofs across queued, in-flight, and retried fetches. Covered by `tests/anka_browser.gd` (`coming`).
+- **P2 g (`town.gd`)**: `Town.read_from_bytes()` accepts optional `land_bytes` and returns `{}` cleanly with a warning when `slope.over == "land"` is missing land bytes. Covered by `tests/anka_streets.gd` (`from_bytes`).
+- **P3 h (`later.gd`)**: Truncates and unlinks rejected or half-written temporary `.pck` files immediately via `_unlink_temp()`. Covered by `tests/anka_browser.gd` (`courier_pack_chunks` across `1`, `1 MiB`, `1 MiB + 1`, and `2 MiB - 55` byte boundaries plus mid-stream failure, and `coming`).
+
+
 ## Astra's review of the first 300 m · 28 December 2026
 
 "Fix first", PR #113 and Atum World #104. Eight faults; what a headless test can see failed on the old code first.
@@ -35,6 +53,27 @@ In Chrome on the M2 mini: 43 story and 31 Highway 1 checks, no errors. Dewey Str
 Found in the pictures: the car that was told to drive itself left the drive to the right, went round the planted island at the end of Dewey Street and over its kerb, and came back past the drive. The engine took the nearest lane wherever it led. It weighs the whole way now, turns left out of the drive and is on 23rd Street some 20 s sooner. Found on GitHub: a car's way back into its lane depended on how fast the machine was, so that `anka_driver.gd` ended elsewhere each time and once not at all.
 
 Seen and not yet good: pavements and pale walls near white, walls with few windows, lawns without blades (with Opus, before he goes on to Bubuey's); wide pale concrete on Olympic Boulevard and at Colorado Avenue; empty lots there.
+
+## Web memory Step 1 (evaluated & startup-parceling dropped) + Step 2 CPU/WASM peaks (`feat/one-trip`, Atum World `cd2a8e93`) · 28 December 2026
+
+Merged `origin/feat/the-town` (`31934275` / Atum World `a8653d7c`, PR #113 & Atum World #104) into `feat/one-trip` on both repos and measured `dpr=1` `footprint -p` (Tab + GPU) at Room, Bubuey's, and End (17/17 `sf_bush`), plus `story_browser_check.mjs` (`story` & `road`) and fixed-view pixel diffs:
+
+- **Step 1 startup-parceling (measured, then DROPPED — did not pay for its complexity)**:
+  - Moving `data/story/sm`, `sounds.bin`, `sm_plants`, `sm_homes`, `sm_houses`, `sm_street`, `sm_dewey` outside, `model_y`, and `players/{pf,pm}` out of `index.pck` (`120 → 29 MB`, `firstWire 64.43 MB = 29.96 base + 34.47 parts`) saved only `70 MB` at End (`2,066 → 1,996 MB`, below the `~80 MB` threshold), **regressed** Room (`1,516 → 1,534 MB`, `+18 MB`) and Bubuey's (`1,900 → 1,952 MB`, `+52 MB`) because Chrome Blink/V8/PartitionAlloc pages dirtied by 79 `fetch()`es + 8 `.pck` mounts outweighed macOS-compressed read-only `index.pck` pages, slowed boot `+1.0 s` (`4.55 → 5.54 s`), and introduced Dewey (`66.7 ms`) and forecourt (`550 ms`) hitches.
+  - Dropped all startup-parceling changes; kept only the low-complexity pieces: chunked 1 MiB `Later.bring()` with `courier.release()` & MEMFS pre-size in Atum World, immediate `BUBUEYS_PARCELS` drop after mount in `story.gd`, and omitting unused `sm/buildings.json` in `story_web.py` (`firstWire 70.43 → 70.34 MB`, `0` parts before play).
+- **Step 2 shader-program splitting (measured on 686-program page, SKIPPED)**:
+  - Full `programs.json` (`progs=596`, `missed=6`, `ready=6.87 s`): `659 + 918 = 1,577 MB`.
+  - Early-only (`progs=431`, `missed=77`, `ready=7.52 s`): `667 + 934 = 1,601 MB` (`+24 MB` worse).
+  - Empty (`progs=254`, `ready=9.54 s`): `690 + 961 = 1,651 MB` (`+74 MB` worse). Live synchronous ANGLE/Metal shader compiles allocate more memory than pre-linked `ahead.js` programs.
+- **Step 2 CPU copies & WASM parsing peaks (KEPT, zero visual change; Atum World `cd2a8e93`)**:
+  - Engine: `display/glb_meshes.gd` streams `.glb.bin` buffers via `FileAccess.seek()/get_buffer()`; `vehicles/car.gd` reads unique `cabin.glb.bin` directly via `Bodywork.read()`; `planting/growth.gd` uses zero-copy offsets instead of `.slice()`; `streets/footing.gd` erases `slope.y` immediately and clears `_net_ref` on release; `fronts/fronts.gd` frees `_walls/_grid/_strips` after `begin_boxes()`; `people/player.gd` clears `bytes/state/doc` before loading textures; `environment/scanned.gd` + `landscape/ground.gd` add `put_texture()`, `release_raw_names()`, and `Ground.warm()` (freeing diffuse before normals); `onward/stretch.gd` + `onward/road.gd` add `trim_heavy()` and free obsolete distant stretches before decoding incoming `land.bin` via `Stretch.Reader.begin(..., consume_staged=true)`.
+  - Game (`story.gd`, `sm_streets.gd`, `sm_dewey_block.gd`, `story_web.py`): `_trim_town_for_travel()` + `trim_heavy()` before `candidate.start()` on web (after remote files arrive), `Surface.warm()` + `release_raw_names()` right after `_road_look()`, `old_net.release_memory()` & `last.footing.release_memory(); last.close(); last.free()` on town/road handoff, and immediate `BUBUEYS_PARCELS` drop.
+  - **Measured BEFORE (`origin/feat/the-town` `31934275`) vs AFTER Step 2 (`dpr=1`, `0` errors)**:
+    - **WASM linear memory peak**: Bubuey's **`238.5 → 198.8 MB` (`-39.7 MB`)**; End (17/17) **`343.5 → 286.3 MB` (`-57.2 MB`, committed `287.3 → 258.6 MB`, `-28.7 MB`)**; `tag 14` (WASM+C++) `-21 MB` Room, `-46 MB` Bubuey's, `-20 MB` End.
+    - **`footprint_bench.mjs` (`tab + gpu`)**: Room `651 + 903 = 1,554 → 654 + 865 = 1,519 MB` (`-35 MB`, `ready 4.42 → 4.57 s`, `firstWire 70.43 → 70.34 MB`); Bubuey's `774 + 1,139 = 1,913 → 808 + 1,137 = 1,945 MB` (`+32 MB`, V8 `tag 16` transient `+80 MB`; Dewey `over50 = 0`, `max = 16.8 ms`); End `1,037 + 990 = 2,027 → 1,046 + 987 = 2,033 MB` (`+6 MB`).
+    - **`story_browser_check.mjs`**: `--mode story` **43/43 PASS, 0 errors**, `1,032 + 937 = 1,969 MB` (**`-47 MB`** vs `v-b7ce1a9f03d1` `1,074 + 942 = 2,016 MB`); `--mode road` (15 stretches) **31/31 PASS, 0 errors**, `927 + 939 = 1,866 MB` (**`-101 MB`** vs `1,015 + 952 = 1,967 MB`, Tab `-88 MB`).
+    - **Pixel diffs (`BEFORE` vs `AFTER Step 2`)**: `02_town_0250_on.png` `MAE 0.0023/255 (diff>2: 0.00%)`, `03_bubueys_counter.png` `MAE 0.0530/255`, `04_bush_end.png` `MAE 0.5792/255 (max 2, diff>2: 0.00%)`; `01_room.png` visually identical (toast faded slightly earlier).
+    - **Tests**: Wanderlust headless `story_parcels.py`, `traveller_breaks.gd` (31), `saves.gd` (58), `trip.gd` (53), `traveller.gd`, `fort_point.gd`, `story.gd` (169) all PASS; Atum World `page.mjs`, `circles.py`, `shader_names.py`, `shader_pictures.py`, and `tests/run.sh streets` (169 s, 0 SKIP) all PASS.
 
 ## Astra's review of the way to the sea: nine faults mended · 28 December 2026
 
@@ -109,7 +148,6 @@ Branch feat/dewey, with main of #109. The town of Santa Monica goes on for six k
 **A wrong claim put right.** This entry named `tests/story.gd` as passed when it was first committed (3f80eb90). It was not: a log from before this work had been read. The test, and `tests/saves.gd`, still held the Incline and the highway for unbuilt cuts. They say now that one drives to both, that N and "Start here" set one down on the road there, and that a stop still unbuilt has no such button.
 
 **Open.** The story's list of shaders has to be recorded anew. No people, traffic, trains or lifeguard towers. Not measured: a MacBook Air, Safari, the whole story on this drive. The coast to Malibu Pier.
-
 ## Dewey Street spike diagnosis/fix and start-of-story footprint breakdown (`feat/one-trip`, Atum World `ccf35e57`) · 28 December 2026
 
 Merged `origin/feat/the-coast-alive` (`3e1adb8e`) and engine `origin/main` (`f9c00f03`, PR #100), diagnosed the deterministic ~117 ms warm (~350 ms cold) Dewey Street frame spike on the way to breakfast via Chrome CDP tracing + headless microsecond profiling, fixed all four CPU causes in Atum World (`6ccd2aa4`, `2d6e992e`, `ccf35e57`, pinned in `places/bixby/atum.lock.json`) with zero visual change, and measured the start-of-story memory footprint breakdown (`dpr=1`, measurement only, no code changes).

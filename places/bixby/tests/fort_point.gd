@@ -128,6 +128,24 @@ func run() -> void:
 	Later._packs.erase(sf_only)
 	Later._packs.erase(shared_car)
 
+	# P1 a: staging a malformed road candidate (open() & ready_stretch() pass, candidate.start() fails)
+	# must never trim the current town or occupied road stretch before the destination opens.
+	var bad_road_dir := folder.path_join("bad_road")
+	DirAccess.make_dir_recursive_absolute(bad_road_dir.path_join("stretches/broken/town"))
+	var brf := FileAccess.open(bad_road_dir.path_join("road.json"), FileAccess.WRITE)
+	brf.store_string(JSON.stringify([{"id": "broken", "at": [0, 0], "own": [-100, -100, 100, 100], "ends": []}]))
+	brf.close()
+	var btf := FileAccess.open(bad_road_dir.path_join("stretches/broken/town/town.json"), FileAccess.WRITE)
+	btf.store_string(JSON.stringify({"version": 1, "kerb": 0.1, "cell": 1, "section": 32, "slope": {}, "sections": []}))
+	btf.close()
+	var bad_start_spec := {"label": "Malformed Road", "road": bad_road_dir.path_join("road.json"), "stretches": bad_road_dir.path_join("stretches"), "place": "res://data/place.json", "start_stretch": "broken"}
+	# From town (sf_bush, road == null): town sections and shells must stay untouched if candidate.start() fails.
+	var bush_shown_before: int = scene.town.shown.size()
+	var bad_from_town: Dictionary = await scene._stage_road_candidate(bad_start_spec)
+	check(not bad_from_town.get("ok", false) and str(bad_from_town.get("reason", "")) == "start", "P1 a town: malformed candidate must fail at start() (got %s)" % [bad_from_town])
+	check(scene.town != null and scene.town.shown.size() == bush_shown_before and bush_shown_before > 0, "P1 a town: current town visuals were trimmed before candidate opened (%d -> %d)" % [bush_shown_before, scene.town.shown.size() if scene.town else -1])
+	check(not scene.has_method("_trim_town_for_travel"), "P1 a town: story.gd must not trim the mounted town before candidate.start() succeeds")
+
 	# Point A: cap across roads — Big Sur with 2 stretches resident -> Fort Point must release the old road's
 	# non-current neighbour before staging candidate, keeping player's stretch until success, and recover on failure.
 	scene._mount_scene("big_sur", "bixby", Vector3(-66.0, 87.0, -166.0))
@@ -141,6 +159,14 @@ func run() -> void:
 	check(not bad_stage.get("ok", false), "Point A failure test: broken candidate fails")
 	check(scene.road != null and scene.road.here != null and scene.road.here.id == "bixby", "Point A failure test: old road stays intact under player")
 	check(scene.road.stretches.size() == 1, "Point A failure test: non-current neighbour was released before staging (%s)" % [scene.road.stretches.keys()])
+	# P1 a from road (big_sur, road != null): malformed candidate failing in start() leaves occupied stretch whole and drivable.
+	var bixby_h_before: float = scene.road.height_at(-66.0, -166.0)
+	var bad_from_road: Dictionary = await scene._stage_road_candidate(bad_start_spec)
+	check(not bad_from_road.get("ok", false) and str(bad_from_road.get("reason", "")) == "start", "P1 a road: malformed candidate must fail at start() (got %s)" % [bad_from_road])
+	check(scene.road != null and scene.road.here != null and scene.road.here.land != null and scene.road.here.land.heights != null, "P1 a road: occupied stretch land.heights destroyed")
+	check(not scene.road.here.town.plan.is_empty() and absf(scene.road.height_at(-66.0, -166.0) - bixby_h_before) < 0.01, "P1 a road: occupied stretch became undrivable after failed candidate")
+	check(not scene.road.here.has_method("trim_heavy"), "P1 a road: Stretch must not expose destructive pre-start trim_heavy()")
+	Later.clear_dir(bad_road_dir)
 	scene.road.follow(0.016, scene.camera.global_position)
 	scene.road.follow(0.016, scene.camera.global_position)
 	scene.road.follow(0.016, scene.camera.global_position)

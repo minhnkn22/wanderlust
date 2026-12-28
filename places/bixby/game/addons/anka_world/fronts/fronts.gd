@@ -159,6 +159,12 @@ func release_memory() -> void:
 	_records = PackedFloat32Array()
 	_walls = PackedFloat32Array()
 	_pending_roofs = PackedFloat32Array()
+	_kinds.clear()
+	_worn = PackedInt32Array()
+	_more.clear()
+	_styles = {}
+	_stale.clear()
+	_made.clear()
 	shown.clear()
 	_all.clear()
 	_boxes.clear()
@@ -607,7 +613,11 @@ func begin_boxes(bits: Bits, outlines := PackedFloat32Array(), foot := -0.5) -> 
 	for from in range(0, outlines.size(), row_ * 400): bits.add(func(): _lay_boxes(by, outlines, from, mini(from + row_ * 400, outlines.size()), row_, foot, lowest))
 	bits.add(func():
 		for part in by.values(): bits.add(func(): _stand_boxes(part))
-		for node in _strips: node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		for node in _strips: node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		bits.add(func():
+			_walls = PackedFloat32Array()
+			_grid.clear()
+			_strips.clear()))
 
 
 func _lay_boxes(by: Dictionary, outlines: PackedFloat32Array, from: int, to: int, row_: int, foot: float, lowest: float) -> void:

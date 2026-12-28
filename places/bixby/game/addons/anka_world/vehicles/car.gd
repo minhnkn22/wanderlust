@@ -145,7 +145,8 @@ func _clear() -> void:
 
 
 func _furnish(folder: String, with: Dictionary) -> void:
-	var room := _part(folder.path_join("cabin.glb.bin"))
+	# There is only one player cabin, so read it directly without packing/retaining a PackedScene duplicate.
+	var room := Bodywork.read(folder.path_join("cabin.glb.bin"))
 	room.name = "cabin"
 	_model.add_child(room)
 	body.setup(room, sheet)

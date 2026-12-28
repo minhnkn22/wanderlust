@@ -41,9 +41,25 @@ func put_bytes(name: String, part: String, bytes: PackedByteArray, keep_raw := f
 	return true
 
 
+## Supply one already-decoded GPU Texture2D (e.g. from Later.ask_texture) without a WASM slice copy.
+func put_texture(name: String, part: String, tex: Texture2D) -> bool:
+	if tex == null: return false
+	var key := "%s/%s" % [name, part]
+	_textures[key] = tex
+	if _textures.has("%s/diff" % name) and _textures.has("%s/nor_gl" % name): _known[name] = true
+	return true
+
+
 ## Drop temporary compressed buffers held for Texture2DArray layers once built.
 func release_raw() -> void:
 	_raw.clear()
+
+
+## Drop temporary compressed buffers for specific scan names once their Texture2DArray is built.
+func release_raw_names(names: Array) -> void:
+	for name in names:
+		_raw.erase("%s/diff" % name)
+		_raw.erase("%s/nor_gl" % name)
 
 
 ## True when both albedo and relief maps for `name` are available (loaded, streamed, or on disk).
