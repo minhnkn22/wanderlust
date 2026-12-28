@@ -15,6 +15,35 @@ const Bits := preload("res://addons/anka_world/display/bits.gd")
 const Glb := preload("res://addons/anka_world/display/glb_meshes.gd")
 
 var sea: Sea
+## Where it breaks, for audio/coast_sound.gd, and what stands between there and an ear. Empty until it is there.
+var shore := {}
+var swell := Vector2(.8, 110.0)
+
+
+## The surveyed ground, bluff and all, one height every `cell` metres.
+class Ground extends RefCounted:
+	var high: PackedFloat32Array
+	var wide: int
+	var at: Vector2
+	var cell: float
+
+	func _init(told: Dictionary, bed: Image) -> void:
+		var fine := bed.duplicate() as Image
+		fine.convert(Image.FORMAT_RF)
+		high = fine.get_data().to_float32_array()
+		wide = int(told.columns)
+		at = Vector2(told.at[0], told.at[1])
+		cell = told.cell
+
+	func height_at(x: float, z: float) -> float:
+		var u := clampf((x - at.x) / cell - .5, 0.0, wide - 1.001)
+		var v := clampf((z - at.y) / cell - .5, 0.0, high.size() / wide - 1.001)
+		var k := int(v) * wide + int(u)
+		u -= floorf(u)
+		v -= floorf(v)
+		return lerpf(lerpf(high[k], high[k + 1], u), lerpf(high[k + wide], high[k + wide + 1], u), v)
+
+
 ## As in sm_streets.gd.
 var later: Node
 var bits := Bits.new()
@@ -80,6 +109,7 @@ var _left := false
 func _leave() -> void:
 	for one in get_children(): one.queue_free()
 	sea = null
+	shore = {}
 	bits.drop()
 	_begun = false
 	if later: Later.drop_pack(HERE.trim_suffix("/"))
@@ -117,5 +147,8 @@ func _begin() -> void:
 		# A bay with sand and plankton in it, not the clear water off Big Sur. Chosen between that and the water below the Golden Gate.
 		sea.tint({"fades": [.55, .17, .19], "deep": [.009, .031, .037], "sand": [.27, .24, .18]})
 		# A morning in May: a light wind from the south-west and a long low swell.
-		sea.blow(4.0, Vector2(.9, -.45), .8, 110.0)
+		sea.blow(4.0, Vector2(.9, -.45), swell.x, swell.y)
+		if FileAccess.file_exists(HERE + "shore.json"):
+			shore = JSON.parse_string(FileAccess.get_file_as_string(HERE + "shore.json"))
+			shore.ground = Ground.new(told, bed)
 		if later: Later.drop_pack(HERE.trim_suffix("/")))

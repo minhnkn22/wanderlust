@@ -4,6 +4,7 @@ extends Node3D
 const Rig := preload("res://addons/anka_world/lighting/light_rig.gd")
 const Clock := preload("res://addons/anka_world/lighting/clock.gd")
 const Dash := preload("res://addons/anka_world/streets/dash.gd")
+const Hands := preload("res://story/hands.gd")
 const Heard := preload("res://story/heard.gd")
 const Player := preload("res://addons/anka_world/people/player.gd")
 const CarBody := preload("res://addons/anka_world/vehicles/car.gd")
@@ -70,6 +71,9 @@ var walker := Walker.new()
 var ride: Ride
 var dash: Dash
 var ears := Heard.new()
+var hands := Hands.new()
+# Asked to get out while an arm was still in the window.
+var _to_leave := false
 var road: Road
 var later := Later.new()
 var camera := Camera3D.new()
@@ -184,6 +188,8 @@ func _ready() -> void:
 		push_error("Nobody to be seen: %s" % FIGURE % who)
 		you.queue_free()
 		you = null
+	hands.setup(self)
+	if you: hands.of(FIGURE % who)
 	var t_car := Time.get_ticks_msec()
 
 	camera.fov = FOV
@@ -1212,6 +1218,9 @@ func act(id: String) -> void:
 		"leave":
 			if not ride or not ride.seated:
 				return
+			# An arm in the window comes in first. While the car rolls nobody gets out anyway.
+			_to_leave = absf(ride.driver.speed()) <= 0.6 and not hands.let_go()
+			if _to_leave: return
 			var at := ride.leave()
 			if at == Vector3.INF:
 				hud.say("Stop first" if absf(ride.driver.speed()) > 0.6 else "No room to get out", 2.5)
@@ -1282,6 +1291,7 @@ func act(id: String) -> void:
 			else: return
 			if ride and ride.seated: yaw = 0.0
 			pitch = 0.0
+		"window": hands.act(id)
 		"who":
 			if you == null: return
 			_switch_figure(FIGURES[(FIGURES.find(who) + 1) % FIGURES.size()])
@@ -1660,6 +1670,10 @@ func _process(dt: float) -> void:
 		var back := 1.0 - exp(-2.4 * dt)
 		yaw = lerpf(wrapf(yaw, -PI, PI), 0.0, back)
 		pitch = lerpf(pitch, 0.0, back)
+	hands.step(dt, seated and _crossing == "", blocked)
+	if _to_leave and (not seated or hands.let_go()):
+		_to_leave = false
+		if seated: act("leave")
 	_sync_camera(dt)
 	_show_you(dt)
 	if road != null and road.here != null:
@@ -1797,6 +1811,7 @@ func _be(one: String) -> bool:
 	you.cut()
 	if you.open(_figure_folder(one)):
 		who = one
+		hands.of(_figure_folder(one))
 		return true
 	return false
 
@@ -1921,6 +1936,7 @@ func _way_to_door() -> Array:
 ## Whoever is set down somewhere else is not on their way to a door any more, nor half through one, and the eye goes with them.
 func _let_go() -> void:
 	_to_door = false
+	_to_leave = false
 	_door_way = []
 	if you: you.cut()
 	_crossing = ""
@@ -1971,6 +1987,7 @@ func _show_you(dt: float) -> void:
 		return
 	if state() == "car":
 		you.step(dt, {"how": "car", "at": ride.car.global_transform, "car": ride.car, "wheel": CarBody.rim_angle(ride.car.wheel_angle), "seen": "all" if ride.outside else "headless"})
+		hands.lay()
 		return
 	var seen := "all"
 	# Nobody looks down their own collar.
@@ -2123,6 +2140,7 @@ func _publish_web_state() -> void:
 		"seated": state() == "car",
 		"view": (ride.view if state() == "car" else "shoulder" if you and over_shoulder else "eyes") if ride else "",
 		"who": who if you else "",
+		"hands": hands.words(),
 		"crossing": _crossing,
 		"itself": ride != null and ride.driver.driving_itself(),
 		"insides": (camera.cull_mask & Surroundings.INSIDE) != 0,
@@ -2182,6 +2200,7 @@ func snapshot() -> Dictionary:
 		"over_shoulder": over_shoulder,
 		"who": _saved_who if _saved_who in FIGURES else who,
 		"journey": journey.snapshot(),
+		"hands": hands.state(),
 	}, true)
 	if road != null and road.here != null:
 		out["stretch"] = road.here.id
@@ -2206,6 +2225,7 @@ func _restore(from: Dictionary) -> void:
 			need_fig = false
 	else:
 		_saved_who = ""
+	hands.restore(from.get("hands"))
 	if from.get("journey") is Dictionary:
 		journey.restore(from.journey)
 	var saved_stretch := str(from.get("stretch", ""))

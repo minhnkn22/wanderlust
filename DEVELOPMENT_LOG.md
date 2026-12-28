@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## Window and arm, a checkpoint · 29 December 2026
+
+wip, `feat/hands`. The window and the arm of the older games are in the story, moved into Atum World (`gestures/`, `25871879`), and the bay is heard along its surveyed shore. `tests/hands.gd` passes 22 checks, `tests/saves.gd` 58, both headless in a folder without imported pictures. No picture was taken and no page was built. Drinking, eating and ordering wait: [docs/hands.md](docs/hands.md).
+
 ## Houses from 2,140 to 2,560 m · 29 December 2026
 
 `feat/the-town-6`: Opus's sixth stretch (`e3c4dce6`, Atum World `0f46f286`, unchanged). 63 houses, shops and flats, 433 altogether; 2.4 MB to fetch, at most 31 draws more. A strip of pavement in our lane at 2,250 m, a finger of it in the turn at 848 m, six crossings painted twice and 33 boards standing alone are gone.

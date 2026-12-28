@@ -27,6 +27,10 @@ const { sill, feet: pedals, cup: holder } = car.cabin.rests
 
 const dir = process.argv[2]
 mkdirSync(dir, { recursive: true })
+// Where the arms' own clips go besides, for Atum World's
+// tools/people/gestures.py. Nothing else changes with it.
+const apart = process.argv[3]
+if (apart) mkdirSync(apart, { recursive: true })
 let bytes = 0
 function save(file, data) {
   writeFileSync(join(dir, 'people-' + file), data)
@@ -276,6 +280,8 @@ function capture(name, model, cup, frames, duration, sample) {
   return new T.AnimationClip(name, duration, tracks)
 }
 
+const WAVES = 7,
+  TURNS = 7
 async function driving(key, cup) {
   const parent = new T.Group(),
     wheel = new T.Group()
@@ -417,6 +423,49 @@ async function driving(key, cup) {
         root.quaternion.premultiply(q)
       }),
     )
+  }
+  if (apart) result.push(raised(), outside())
+  // On the way between the wheel and the sill: the elbow up, and still
+  // inside the glass. `DriveLift` has it out of the window already.
+  function raised() {
+    return capture('DriveRaise', model, cup, 31, 1, (t) => {
+      const turn = (t - 0.5) * 1.5
+      driver.seat(vec(...driverSeat.eye), 0, 0, false, feet, false, turn * 0.24, turn * 0.16)
+      driver.rest('L', 'raise', vec(-0.61, 1.265, -0.345), down, 1, 0, vec(-0.61, 1.2, -0.05), vec(-0.1, 0, -1))
+      driver.wheel('R', turn + 0.273, 1, 0)
+      root.position.add(body.position.clone().applyQuaternion(body.quaternion.clone().invert()))
+    })
+  }
+  // The left arm held out in the wind: the elbow over the door's cap, the
+  // palm down and the thumb leading. Row by row, the wind lifts it from low
+  // to high, each row over the wheel's whole turn as in the clips above.
+  function outside() {
+    const wide = { reach: 0, bend: 0, deviation: 0, low: 9 }
+    const out = capture('DriveOut', model, cup, WAVES * TURNS, 1, (t) => {
+      const i = Math.round(t * (WAVES * TURNS - 1))
+      const turn = ((i % TURNS) / (TURNS - 1) - 0.5) * 1.5
+      const up = Math.floor(i / TURNS) / (WAVES - 1) - 0.5
+      driver.seat(vec(...driverSeat.eye), 0, 0, false, feet, false, turn * 0.24, turn * 0.16)
+      const tilt = 0.12 + 0.5 * up
+      const got = driver.rest(
+        'L',
+        'wind',
+        vec(-1.05 + 0.03 * Math.abs(up), 1.215 + 0.13 * up, -0.115),
+        vec(0, -Math.cos(tilt), -Math.sin(tilt)),
+        1,
+        0,
+        vec(-0.81, 1.165 + 0.02 * up, 0.045),
+        vec(-1, 0.1 + 0.4 * up, -0.42),
+      )
+      driver.wheel('R', turn + 0.273, 1, 0)
+      wide.reach = Math.max(wide.reach, got.miss.length())
+      wide.bend = Math.max(wide.bend, Math.abs(got.bend))
+      wide.deviation = Math.max(wide.deviation, Math.abs(got.deviation))
+      wide.low = Math.min(wide.low, parent.worldToLocal(at(model.getObjectByName('Bip01_L_Forearm'))).y)
+      root.position.add(body.position.clone().applyQuaternion(body.quaternion.clone().invert()))
+    })
+    console.log(key, 'arm in the wind (m, radians)', wide)
+    return out
   }
   console.log(key, 'window contact (m, radians)', errors)
   assert(errors.wheel < 0.012 && errors.rest < 0.012)
@@ -666,6 +715,22 @@ async function exportActor(key) {
         applyClip,
       }),
     )
+  }
+  if (isPlayer && apart) {
+    const own = animations.filter((a) => /^Drive(Out|Raise|Sill)$/.test(a.name))
+    writeFileSync(
+      join(apart, key + '.json'),
+      JSON.stringify({
+        waves: WAVES,
+        turns: TURNS,
+        clips: own.map((a) => ({
+          name: a.name,
+          duration: a.duration,
+          tracks: a.tracks.map((t) => ({ name: t.name, times: [...t.times], values: [...t.values] })),
+        })),
+      }),
+    )
+    for (const a of own) if (a.name !== 'DriveSill') animations.splice(animations.indexOf(a), 1)
   }
   applyClip(model, await clip(presents(key) + '_idle'), 0)
   model.updateMatrixWorld(true)
