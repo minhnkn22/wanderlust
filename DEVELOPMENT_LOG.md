@@ -1,5 +1,22 @@
 # Wanderlust development log
 
+## Astra's review of the first 300 m · 28 December 2026
+
+"Fix first", PR #113 and Atum World #104. Eight faults; what a headless test can see failed on the old code first.
+
+- One walked and drove through the new houses. `homes.begin(folder, bits, footing)` tells the ground their walls, and `sm_streets.gd` passes the ground. `tests/story.gd` walks into one.
+- The car drove into a lane that had been closed after it was chosen; it said "stuck" when told to go where it already stood; it could count a lane that was named twice as the farther one; its search failed on a lane of 14 km and could miss the quicker way where lanes do not quite meet. All in the engine, tested there.
+- The check in Chrome now demands that the car leaves the drive to the left, and that it stands before the page is opened again.
+- With Opus, before the town goes on: a drive that goes through a hedge at (190, 1010), and the outlines of the town's old houses, which are still ground where nobody may stand. 51 of 66 houses have more than 3 m² of that in their gardens.
+
+## The first 300 m of town, assembled · 28 December 2026
+
+`feat/the-town`: Opus's houses, gardens and level Incline (`930481ab`) and Neon's hitch fix (`957fc96b`) on main, with Atum World's `feat/the-town` (its #104). Page `v-b7ce1a9f03d1`, Chrome on the M2 mini: 41 story and 31 Highway 1 checks, no errors, 686 programs recorded. Setting off on Dewey Street no picture takes longer than 33 ms (117 to 158 before; three of 133, 150 and 583 at the start in the room); the Incline is steady at 17; the page opened again at the highway is whole after 8.3 s. First download 70 MB, which is the limit. Footprint of tab and graphics 1,074 + 942 MB after the story, 1,015 + 952 on Highway 1.
+
+Found in the pictures: the car that was told to drive itself left the drive to the right, went round the planted island at the end of Dewey Street and over its kerb, and came back past the drive. The engine took the nearest lane wherever it led. It weighs the whole way now, turns left out of the drive and is on 23rd Street some 20 s sooner. Found on GitHub: a car's way back into its lane depended on how fast the machine was, so that `anka_driver.gd` ended elsewhere each time and once not at all.
+
+Seen and not yet good: pavements and pale walls near white, walls with few windows, lawns without blades (with Opus, before he goes on to Bubuey's); wide pale concrete on Olympic Boulevard and at Colorado Avenue; empty lots there.
+
 ## Astra's review of the way to the sea: nine faults mended · 28 December 2026
 
 Reviewed at `35540bd4` ("fix first"), PR #112. Atum World `1c4f2784` (its #103). What a headless test can see was seen to fail on the old code first (`tests/story.gd` `_the_sea`, 14 checks; `anka_bits.gd`, `anka_browser.gd`, `streets.py` in the engine).

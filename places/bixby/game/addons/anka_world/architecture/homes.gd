@@ -3,7 +3,7 @@ extends Node3D
 ##
 ##   var homes := Homes.new()
 ##   add_child(homes)
-##   homes.open("res://data/homes")                                  # or begin(folder, bits) for a few milliseconds in a frame: display/bits.gd
+##   homes.open(FOLDER, town.footing)                               # or begin(folder, bits, footing) for a few milliseconds in a frame: display/bits.gd
 ##   homes.light(sky_top, sky_low, daylight, lamps)                  # whenever the hour changes, as painted.gd has it
 ##
 ## Each square of the town is one node for what one sees from afar and one for what one sees within `fine` metres, with at most three surfaces each: paint, roofs and glass. Nothing has to be called
@@ -26,14 +26,15 @@ func _init() -> void:
 	roofs.shader = Roofing
 
 
-func open(folder: String) -> bool:
+## `footing`, streets/footing.gd or whatever takes walls as it does, learns what stops feet and wheels. Without it one walks through the houses.
+func open(folder: String, footing: Object = null) -> bool:
 	var bits := Bits.new()
-	var well := begin(folder, bits)
+	var well := begin(folder, bits, footing)
 	bits.all()
 	return well
 
 
-func begin(folder: String, bits: Bits) -> bool:
+func begin(folder: String, bits: Bits, footing: Object = null) -> bool:
 	var read = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("homes.json")))
 	if not read is Dictionary or read.get("version") != 1.0:
 		push_error("No houses of version 1 in " + folder)
@@ -44,6 +45,8 @@ func begin(folder: String, bits: Bits) -> bool:
 		push_error("Unreadable: " + folder.path_join("homes.glb.bin"))
 		return false
 	looks.wall.set_shader_parameter("palette", _palette(told.palette))
+	# The walls first: what one sees is to be solid.
+	if footing: bits.each(told.walls, 60, func(some): footing.add_walls(some))
 	for i in file.count: bits.add(func(): _square(file.name_of(i), file.surfaces(i)))
 	return true
 
