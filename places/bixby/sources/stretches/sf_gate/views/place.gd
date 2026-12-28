@@ -18,9 +18,9 @@ const VIEWS := [
 	# Where the two photographs of `photos/` were taken, on Marine Drive east of the fort.
 	{"id": "shore", "at": [-585, 365, 0], "eye": 1.6, "look": [-190, 0, 74], "fov": 42},
 	# On the asphalt behind the chain, as CaryXz5 stood, and on the heap below the wall, as David Ball did.
-	# Both looked level, with a lens that sees 43 degrees from top to bottom once the picture is cut to 16 by 10.
-	{"id": "wall", "p": [188, -153.2], "eye": 1.5, "look": [-190, 0, 8], "fov": 43},
-	{"id": "heap", "p": [300, -160.8], "eye": 1.7, "look": [-330, 0, 8], "fov": 42},
+	# Both looked level, with a lens that sees some 45 degrees from top to bottom once the picture is cut to 16 by 10.
+	{"id": "wall", "p": [188, -153.2], "eye": 1.5, "look": [-190, 0, 40], "fov": 46},
+	{"id": "heap", "p": [300, -160.8], "eye": 1.7, "look": [-330, 0, 45], "fov": 46},
 	# `p`: metres east and north of the fort's middle (37.8105 N, 122.4770 W), as grid.py has them.
 	# Before the fort's long face, where the road turns round.
 	{"id": "fort", "p": [62, -52], "eye": 1.6, "look": [-330, 20, 40], "fov": 70},

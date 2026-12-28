@@ -30,7 +30,7 @@ from tools.streets.town import Plane
 MAP, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 GROUND, ROOF, TOP = 4.6, 19.0, 19.6
 BAND, FOOT, DEEP = 0.8, 0.9, 0.45
-COLOURS = {"stone": "#9c958a", "dark": "#15171a", "port": "#0c0c0d", "roof": "#6f6a60", "white": "#d9d6cc", "iron": "#2a2c2e", "door": "#3a2a20"}
+COLOURS = {"stone": "#9c958a", "dark": "#15171a", "port": "#0c0c0d", "roof": "#6f6a60", "white": "#d9d6cc", "iron": "#2a2c2e", "door": "#3a2a20", "tile": "#8c4534"}
 
 box = json.loads((MAP / "map.json").read_text())["box"]
 plane = Plane((box[0] + box[2]) / 2, (box[1] + box[3]) / 2)
@@ -159,6 +159,19 @@ mesh.tube("white", [up(5.25), up(6.1)], 0.95, k=8, ends=True)                # t
 mesh.tube("dark", [up(6.1), up(7.3)], 0.8, k=8)                              # the lantern's glass
 mesh.tube("iron", [up(7.3), up(7.45), up(8.05)], [0.98, 0.95, 0.12], k=8, ends=True)
 mesh.tube("iron", [up(8.05), up(8.23)], 0.12, k=6, ends=True)
+
+# The small house by the cypresses, left of the fort in both photographs: in the laser 5 by 9 m, its eaves 3 m and its ridge 4.6 m over
+# ground of 6.5 m, 20 degrees off north (M, grid.py's highest returns). White walls and a red roof (I, from the photographs).
+hx, hz, hy, turn = -153.5, -31.0, 6.5, math.atan2(4.0, 11.0)
+along_, across_ = np.array([math.sin(turn), 0.0, math.cos(turn)]), np.array([math.cos(turn), 0.0, -math.sin(turn)])
+corner = lambda u, v, y: np.array([hx, hy + y, hz]) + along_ * u * 4.5 + across_ * v * 2.5
+for (u0, v0), (u1, v1), out in (((-1, -1), (1, -1), -across_), ((1, 1), (-1, 1), across_), ((1, -1), (1, 1), along_), ((-1, 1), (-1, -1), -along_)):
+    mesh.quad("white", corner(u0, v0, -0.4), corner(u1, v1, -0.4), corner(u1, v1, 3.0), corner(u0, v0, 3.0), out)
+for side in (-1, 1):
+    eave = lambda u: corner(u * 1.06, side * 1.12, 2.9)
+    slope = across_ * side * 1.6 + np.array([0.0, 2.5, 0.0])
+    mesh.quad("tile", eave(-1), eave(1), corner(1.06, 0, 4.6), corner(-1.06, 0, 4.6), slope / np.linalg.norm(slope))
+    mesh.quad("white", corner(side, -1, 3.0), corner(side, 1, 3.0), corner(side, 0, 4.6), corner(side, 0, 4.6), along_ * side)      # the gable
 
 OUT.mkdir(parents=True, exist_ok=True)
 merged = plain(mesh.merged(), COLOURS)

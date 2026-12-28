@@ -6,7 +6,7 @@
  "look": {
   "about": "As on the coast road: which scan is which ground",
   "ground": {"plants": "grass_ground", "soil": "dry_ground_rocks", "rock": "rock_face_03", "cliff": "aerial_rocks_02"},
-  "plants": {"folder": "res://assets/plants/big_sur", "scrub": ["coyote", "sage"], "trees": ["cypress"], "far": {"near": 24.0}},
+  "plants": {"folder": "res://assets/plants/big_sur", "scrub": ["coyote"], "trees": ["cypress"], "far": {"near": 24.0}},
   "cars": "res://assets/cars"
  },
  "bridge": {"folder": "res://data/story/sf_fort/bridge", "at": [-279.85, 0.0, -500.79], "bearing": 5.295,

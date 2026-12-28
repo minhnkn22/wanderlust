@@ -24,6 +24,7 @@ rsync -a ${PLANTS:-$H/../../../../game/assets/plants/big_sur} $G/assets/plants/
 for car in defender_110 wrangler_jk; do rsync -a ${CARS:-$H/../../../../game/assets/cars}/$car $G/assets/cars/; done
 # Pictures that are read at run time, packed for the graphics card as the engine does it for a browser (pictures_pack.gd):
 # a quarter to an eighth of the memory. The story's page has to do the same with these folders.
+# ATLAS=768:1280 halves the picture of the plants that stand far off (1536 by 2560), which is 8 MB of that memory.
 PACK="$G/assets/stones $G/assets/plants $G/data/story/sf_fort/fort"
 cat > $G/project.godot <<'P'
 config_version=5
@@ -64,7 +65,7 @@ html/custom_html_shell="res://shell.html"
 P
 cp $E/tools/play/web/shell.html $G/shell.html
 timeout 600 $GODOT --headless --path $G --import > $W/web.log 2>&1 || true
-timeout 600 $GODOT --headless --path $G --script res://addons/anka_world/pictures_pack.gd -- --pad4 $PACK 2>&1 | tail -1
+timeout 600 $GODOT --headless --path $G --script res://addons/anka_world/pictures_pack.gd -- --pad4 ${ATLAS:+--resize far.bin:$ATLAS --resize far_n.bin:$ATLAS} $PACK 2>&1 | tail -1
 timeout 300 $GODOT --headless --path $G --script res://addons/anka_world/display/simple_files.gd 2>&1 | tail -1
 timeout 900 $GODOT --headless --path $G --export-release Web $O/index.html >> $W/web.log 2>&1
 python3 - $O/index.js <<'P'

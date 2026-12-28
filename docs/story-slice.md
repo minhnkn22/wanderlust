@@ -269,3 +269,10 @@ The headless story now checks the lamps after dark, sleeping across midnight and
 - The stop `fort-point` lies at the sea wall east of the fort, `[-157.5, 3.6, -139.0]` in the stretch `fort_point`, 45 m round as before. An old save in `sf` wakes on the nearest lane of the new road.
 - Pinned to Atum World `feat/golden-gate` as a candidate (`engine.py candidate`): `streets/suspension.gd`, `sea.tint()`.
 - Checked: `tests/story.gd`, STORY OK with 131 checks. The other checks and the story's page in a browser are still to run.
+
+### Second pass · 28 December 2026
+
+- A place says its own plants and parked cars in `place.json` under `look` (`plants`, `cars`), and `story.gd`'s `_road_look` hands both on to the road as `onward/road.gd` takes them. Fort Point's are the coast's pack with cypress and coyote brush, and `res://assets/cars`. A place without these words gets what it had.
+- The scene's `parcels` grew by `res://assets/stones/boulders` (the engine's pack, carried here with `engine.py add`), `res://assets/plants/big_sur` and two cars, `defender_110` and `wrangler_jk`.
+- For the page: these packs hold pictures that are read at run time (`*.webp.bin`, `*_relief.jpg.bin`, `far.bin`, `far_n.bin`, `*.leaf.bin`, `*.bark.bin`, the fort's `brick.jpg.bin`). Unpacked they cost 336 MB of graphics memory in Chrome; packed with the engine's `pictures_pack.gd -- --pad4 FOLDER...` the place alone needs the number in `sources/stretches/sf_gate/README.md`. `sources/stretches/sf_gate/views/place_page.sh` shows the call. It also halves the plants' far picture there (`--resize far.bin:768:1280 --resize far_n.bin:768:1280`), which is 8 MB. `tools/story_web.py` does not yet do it for these folders.
+- The place script reads the fort's brick through `pictures.gd`, plain or packed.
