@@ -1,0 +1,4 @@
+#!/bin/sh
+. ~/Wanderlust-native/tools/build-1480c48.env; cd ~/Wanderlust-native/work/sm-homes; D=$HOME/Wanderlust-native/work/sm-sea/links
+for P in $HOME/Wanderlust-native/work/snap2 /Users/nmmacmini/.t3/worktrees/wanderlust/t3-6bf3f795-8f990a1364807b1d/places/bixby; do
+for f in data story; do ln -sfn $P/game/$f $D/$f; done; echo "== $P" | cut -c1-60; timeout 90 $GODOT --path $D --rendering-method gl_compatibility --resolution 1280x720 --script $PWD/count.gd -- $P/tests/streets_route.json 2>&1 | grep -E "COUNT|SCRIPT|Error" | head -60; done

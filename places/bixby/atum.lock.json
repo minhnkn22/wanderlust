@@ -1,7 +1,7 @@
 {
  "version": 2,
  "repository": "https://github.com/anka-ventures-labs/atum-world",
- "commit": "0f46f286b3d61b6cb7b111c2b979051f2732c060",
+ "commit": "35c44afd39870f07c994723f66f880688ec7256a",
  "trees": {
   "addons/anka_world": "game/addons/anka_world",
   "tools": "atum/tools",
@@ -41,7 +41,7 @@
   "atum/tools/houses/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "atum/tools/houses/bounds.py": "a9a714f20dd2e8e7b4ca52213f36e8df7a9c2958cd63c334a4a65758e46af1bf",
   "atum/tools/houses/dress.py": "e81dc41f3cb903c64df083b26d776e709343d5e08a57b235811cd87dad1c4064",
-  "atum/tools/houses/homes.py": "a05d41debf591155634863b1e3aae6bdd1db3bc7d4bcd701849b2a6e42d7ae18",
+  "atum/tools/houses/homes.py": "c655d66362f00e0fd444274ee9dbb0342195fcd3908ac6cfdc0a776fce094f01",
   "atum/tools/houses/massing.py": "fbf3d2702dc9f610dc3f20718f2c03ba6f1a79a45d2171be48feae9af9e54f02",
   "atum/tools/houses/plain.py": "95565ba75c38427a7586f6978d0e65f3e6a2c67b90575751c637d55572c52088",
   "atum/tools/houses/planes.py": "63fa496b6140fd1db0c9f70f1338e8e1041ed5e1027def1f73d7868705876de3",
@@ -86,7 +86,7 @@
   "atum/tools/kerbside/mesh.py": "7104617142cddaaccb7a7955fca914341f17299cca390fd30014befe383e7776",
   "atum/tools/kerbside/paint.py": "d9860ab4e724f7fba0ab49433e0dd297ed8db3460a72d56b95adb6ac924c8368",
   "atum/tools/kerbside/rails.py": "ead57670a40be2f4591d0f9f123ea5c4815f6c3ecdc0af781a3562d64f0b1ed8",
-  "atum/tools/kerbside/street.py": "c2ab4fc3bd9c9a8de6b91fdba65bce5feb65d5bd0f032665b520e85eb84dc324",
+  "atum/tools/kerbside/street.py": "0992590a5f36407f9cfe38089611e320e008fd2827a769bfaaddf0380b2fa5b1",
   "atum/tools/kerbside/things.py": "b4057ffe3365628e1600f09de6459b2d8e7f340be8e5638e848959ce8837f618",
   "atum/tools/landscape/README.md": "a25cab14ca232836f38d8fa4257bfc5b910a284fb0528cf70207b73b8ec65ad3",
   "atum/tools/landscape/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
