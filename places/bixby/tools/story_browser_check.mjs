@@ -510,6 +510,8 @@ if (mode === 'road') {
   await listen('steps')
   await page.keyboard.press('KeyF')
   for (let i = 0; i < 60 && !(await getState()).seated; i++) await sleep(100)
+  // Seen getting in, not set into the seat.
+  assert((await getState()).crossing === 'in', `Somebody gets in through the door (${(await getState()).crossing})`)
   await sleep(700)
   await shoot('dewey-boarding')
   await sleep(2500)

@@ -24,6 +24,10 @@ var _sight
 var _at := Vector3.INF
 
 
+# With a wall at their back there is no arm at all: the eye stays on their side of it and rises to their own.
+func _init() -> void: boom.shortest = 0.02
+
+
 func reset() -> void:
 	boom.reset()
 	_sight = null
@@ -44,5 +48,6 @@ func eye(walker, yaw: float, pitch: float, dt: float) -> Transform3D:
 	var most := arm if is_nan(ground.height(ground.floors, walker.body)) else arm_inside
 	_sight = Sight.about(ground, focus, arm + side, _sight, dt)
 	var at := boom.place(_sight, focus, ray, most, turn.x, side, dt)
+	at.y += (walker.eye_height - height) * (1.0 - smoothstep(0.2, 0.75, boom.length))
 	at.y = maxf(at.y, walker.body.y - walker.lift + 0.2)
 	return Transform3D(turn * Basis(Vector3.RIGHT, tilt), at)

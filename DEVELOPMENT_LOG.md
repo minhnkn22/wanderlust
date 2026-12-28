@@ -6,6 +6,18 @@
 
 Mended while assembling: `N` and "Start here" on the Incline and the highway set the car across the road facing north, and the streets were built while one watched. In the same town a jump now goes through the curtain (`_jump_in_town`), into the nearest lane that leads to the next stop (`_move_to_lane`, `_way_on`), and the curtain waits until the sections of the town, the stretches of street and the bay stand (`sm_streets.gd` `around`). The story test asks for the lane, the heading and that everything stands.
 
+## Astra's review of the views: six faults mended · 28 December 2026
+
+Reviewed at `1cc71769` ("fix first"); each was seen to fail in a test before it was mended. Atum World `1f1c927e` (its #102).
+
+- A jump by `T` or `N` while somebody walked to the car, got in or got out left them on their way to the old door: the figure stayed up to 2 km behind, or they were taken into the seat six seconds later. `story.gd` `_let_go()` ends the way, the crossing and the camera's easing wherever somebody is set down; `ride.set_down()` shuts the door.
+- The camera came flying from the old place when the shoulder view was chosen after a jump. Same cause; a change of view ends the easing too.
+- The eye went into the parked car on ground above sea level, and through a shut door at their back. Mended in the engine.
+- `V`, `8`, `F` and `N` worked under the open list of stops. The list has the keys to itself now.
+- Tests did not see any of it. New `tests/traveller_breaks.gd` (31 checks, 10 s) goes through all of these and a save half through the door; the check in Chrome asks that somebody is seen getting in.
+
+Found by that test: after a jump to a place not yet built one stood at height 0 and rose out of the ground for half a second. The place now comes before whoever stands in it. `tests/story_parcels.py` knows the players' folder.
+
 ## Views and the player's figure, assembled and on the link · 28 December 2026
 
 `feat/views-and-you` with Atum World #101 (`89d1b69e`, merged as `34ffba4a`). Reused: the older game's distances, the engine's boom, the two Rocketbox figures Astra prepared, the engine's walker and ride. The first page (12:32) had nobody in it because `tools/story_web.py` did not name the new folder; 60 checks passed all the same, and only the pictures told. Checks now ask for the figure, for both travellers and all four views. 649 shader programs recorded anew. Second page: 34 + 31 checks, no errors, pictures looked at one by one (room, forecourt, both travellers, boarding, four views, the first bends). Frames and memory are in [the project state](PROJECT_STATE.md).

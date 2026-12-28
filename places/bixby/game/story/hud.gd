@@ -102,6 +102,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		if event.keycode == KEY_SPACE and game.card_open(): game.act("skip_all")
 	elif id == "guide": guide.visible = not guide.visible
 	elif id == "stops": toggle_stops()
+	# Nobody drives, boards or changes behind an open list.
+	elif stops_open(): return
 	else: game.act(id)
 
 

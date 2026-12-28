@@ -273,6 +273,7 @@ func run() -> void:
 	var miles_before_jump: float = scene.journey.driven_metres
 	scene.journey.trip.start_charge()
 	scene.hud.stop_buttons["berkeley"].pressed.emit()
+	await _curtain(scene)
 	check(not scene.journey.trip.is_charging(), "Relocating the car disconnects the old charger")
 	await process_frame
 	var bub_bay: Vector3 = scene.venue_anchor("sm/bubueys", "bay")
@@ -282,7 +283,7 @@ func run() -> void:
 	# And on to the incline, further along in the same town.
 	_press(scene, "stops")
 	scene.hud.stop_buttons["incline"].pressed.emit()
-	await process_frame
+	await _curtain(scene)
 	var on_incline: Vector3 = scene.ride.car.position
 	check(Vector2(on_incline.x + 3975.1, on_incline.z - 229.9).length() < 10.0 and absf(on_incline.y - scene.town.footing.floor_height_at(on_incline)) < 0.3, "Start here (incline) placed the car on its road (%s)" % on_incline)
 	check(scene.journey.cash_cents == cash_before_jump and absf(scene.journey.driven_metres - miles_before_jump) < 0.01, "and cost nothing either")
