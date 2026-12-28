@@ -2,10 +2,10 @@
  "version": 1,
  "name": "Golden Gate Bridge",
  "finishes": {
-  "steel": "#a8351f",
-  "seam": "#7c2717",
-  "concrete": "#9c958a",
-  "concrete_b": "#8d867b",
+  "steel": "#8a3d2e",
+  "seam": "#6b3024",
+  "concrete": "#a39b8c",
+  "concrete_b": "#9d9585",
   "road": "#3b3b3d",
   "walk": "#8b8985"
  },
@@ -604,8 +604,7 @@
      2.4
     ]
    ],
-   "lifts": 3.0,
-   "ribs": 7.4
+   "lifts": 3.0
   }
  ],
  "lamps": {

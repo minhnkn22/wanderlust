@@ -6,7 +6,7 @@ smoothly through the ground around. The bed is CoNED of the USGS (2017, 1 m, rea
 where it knows any, 62 % of the box; the rest, mostly the deep channel that nobody sees the floor of, deepens from
 the nearest known bed or shore by 0.15 m a metre down to -22 m (inferred).
 
-Writes map/heights.npz as tools/measuring/ground.py would, every 2 m in the town's own frame (metres east and south of
+Writes map/deck.png, where the bridge's road lies over the ground, and map/heights.npz as tools/measuring/ground.py would, every 2 m in the town's own frame (metres east and south of
 the middle of the map's box, rows from north to south), and WORK/fine.npz, the same every 0.5 m in the place's frame
 for what is built by hand. Needs numpy, scipy, and rasterio for the bed.
 """
@@ -89,6 +89,18 @@ z0, z1 = math.floor((lat - box[2]) * north / STEP) * STEP, math.ceil((lat - box[
 tx, tz = np.meshgrid(np.arange(x0, x1 + 0.1, STEP), np.arange(z0, z1 + 0.1, STEP))
 px, pn = (lon + tx / east - LON) * EAST, (lat - tz / north - LAT) * NORTH
 out = ndimage.map_coordinates(height, [(pn - N0) / CELL - 0.5, (px - X0) / CELL - 0.5], order=1, mode="nearest")
+# Where the bridge's road lies over the ground, on the same grid: paint.py takes its picture and its shadow off the photograph there.
+from PIL import Image
+over = ndimage.map_coordinates(got["deck"].astype(float), [(pn - N0) / CELL - 0.5, (px - X0) / CELL - 0.5], order=1, mode="constant") > 0.3
+Image.fromarray((over * 255).astype("u1")).save(os.path.join(MAP, "deck.png"))
+# How high plants stand, a metre a point on the same frame, for tools/landscape/growth.py: the highest return over the ground where the
+# survey calls it a plant (classes 3 to 5) or nothing in particular (1), and nothing where it calls it a house, the bridge or water.
+grows = np.isin(got["kind"], (1, 3, 4, 5, 2)) & ~sea & ~ndimage.binary_dilation(got["deck"], iterations=int(10 / CELL))
+stand = np.where(grows & np.isfinite(got["top"]), np.clip(got["top"] - land, 0, 45), 0)
+stand = ndimage.maximum_filter(np.where(stand > 0.6, stand, 0), 2)
+hx, hz = np.meshgrid(np.arange(x0, x1 + 0.1, 1.0), np.arange(z0, z1 + 0.1, 1.0))
+qx, qn = (lon + hx / east - LON) * EAST, (lat - hz / north - LAT) * NORTH
+np.savez_compressed(os.path.join(MAP, "high.npz"), height=ndimage.map_coordinates(stand, [(qn - N0) / CELL - 0.5, (qx - X0) / CELL - 0.5], order=1, mode="constant").astype("f2"), at=np.array([x0, z0]), step=1.0)
 np.savez_compressed(os.path.join(MAP, "heights.npz"), height=out.astype("f4"), at=np.array([x0, z0]), step=STEP)
 json.dump({"about": "Where the place's frame (grid.py: metres east and north of the fort) lies in the town's, whose middle is that of the map's box, z to the south",
            "town": [lon, lat], "metres": [east, north], "place_in_town": [round((LON - lon) * east, 3), round((lat - LAT) * north, 3)]}, open(os.path.join(MAP, "frame.json"), "w"), indent=1)

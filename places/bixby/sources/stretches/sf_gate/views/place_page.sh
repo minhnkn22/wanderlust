@@ -17,6 +17,15 @@ cp $H/../../../../game/story/places/sf_fort_point.gd $G/story/places/
 # Only the scans that this ground and road take.
 cp ${SCANS:?}/polyhaven.json $G/assets/scans/
 for scan in grass_ground dry_ground_rocks rock_face_03 aerial_rocks_02 clean_asphalt; do rsync -a --exclude '*.exr' $SCANS/$scan $G/assets/scans/; done
+# What the place lays out of the engine's shelves: scanned boulders, the coast's plants, three cars.
+mkdir -p $G/assets/stones $G/assets/plants $G/assets/cars
+rsync -a $H/../../../../game/assets/stones/boulders $G/assets/stones/
+rsync -a ${PLANTS:-$H/../../../../game/assets/plants/big_sur} $G/assets/plants/
+for car in defender_110 wrangler_jk; do rsync -a ${CARS:-$H/../../../../game/assets/cars}/$car $G/assets/cars/; done
+# Pictures that are read at run time, packed for the graphics card as the engine does it for a browser (pictures_pack.gd):
+# a quarter to an eighth of the memory. The story's page has to do the same with these folders.
+# ATLAS=768:1280 halves the picture of the plants that stand far off (1536 by 2560), which is 8 MB of that memory.
+PACK="$G/assets/stones $G/assets/plants $G/data/story/sf_fort/fort"
 cat > $G/project.godot <<'P'
 config_version=5
 [application]
@@ -56,6 +65,7 @@ html/custom_html_shell="res://shell.html"
 P
 cp $E/tools/play/web/shell.html $G/shell.html
 timeout 600 $GODOT --headless --path $G --import > $W/web.log 2>&1 || true
+timeout 600 $GODOT --headless --path $G --script res://addons/anka_world/pictures_pack.gd -- --pad4 ${ATLAS:+--resize far.bin:$ATLAS --resize far_n.bin:$ATLAS} $PACK 2>&1 | tail -1
 timeout 300 $GODOT --headless --path $G --script res://addons/anka_world/display/simple_files.gd 2>&1 | tail -1
 timeout 900 $GODOT --headless --path $G --export-release Web $O/index.html >> $W/web.log 2>&1
 python3 - $O/index.js <<'P'

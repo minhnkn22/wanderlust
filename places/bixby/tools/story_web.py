@@ -284,6 +284,12 @@ def stage_game(src: Path, dst: Path, parts: Path, include_car: bool, scans_dir: 
                 from slim import slim
                 body = stage / "body.glb.bin"
                 body.write_bytes(slim(body.read_bytes()))
+            # Pictures of stones, plants and walls that are read at run time, packed for the graphics card: a quarter of the memory or less.
+            # The picture of far plants at half its size, which nobody sees and which is 8 MB.
+            raw = [stage] if rel.startswith(("assets/stones/", "assets/plants/")) else sorted(stage.rglob("*.jpg.bin"))
+            if raw and not car:
+                halved = ["--resize", "far.bin:768:1280", "--resize", "far_n.bin:768:1280"] if rel == "assets/plants/big_sur" else []
+                print(run(os.environ["GODOT"], "--headless", "--script", dst / "addons/anka_world/pictures_pack.gd", "--", "--pad4", *halved, *zstd_args, *[p.resolve() for p in raw]).strip().splitlines()[-1])
             out_pck = parts / (rel + ".pck")
             out_pck.parent.mkdir(parents=True, exist_ok=True)
             print(run(os.environ["GODOT"], "--headless", "--script", parcel_script, "--", stage.resolve(), at, out_pck.resolve()).strip().splitlines()[-1])

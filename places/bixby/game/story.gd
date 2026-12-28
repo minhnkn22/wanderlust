@@ -277,7 +277,7 @@ func _road_look(place: Dictionary) -> Dictionary:
 	# Wet keeps every material it makes. Only this candidate should own its scans and finishes.
 	var wet := Wet.new()
 	var look: Dictionary = place.look
-	return {
+	var out := {
 		"scans": _road_scans,
 		"ground": look.ground,
 		"sea": place.sea,
@@ -306,6 +306,10 @@ func _road_look(place: Dictionary) -> Dictionary:
 			"steel": _plain_wet(Color(0.5, 0.51, 0.52), {"puddles": 0.0, "porous": 0.0}),
 		},
 	}
+	# What a place says of its own plants and of the cars that stand there, as onward/road.gd takes them.
+	for more: String in ["plants", "cars"]:
+		if look.has(more): out[more] = look[more]
+	return out
 
 
 func _unmount_road(next_road := {}) -> void:

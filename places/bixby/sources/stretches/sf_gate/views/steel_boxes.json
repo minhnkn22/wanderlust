@@ -1,0 +1,59 @@
+{
+ "about": "Where the south tower's steel and a patch of sky beside it lie in place_beside.jpg, [left, top, right, bottom] in its dots: read off the sheet by eye, for sheets.py",
+ "photo_morning": {
+  "tower": [
+   585,
+   95,
+   640,
+   330
+  ],
+  "sky": [
+   660,
+   120,
+   700,
+   160
+  ]
+ },
+ "game_morning": {
+  "tower": [
+   555,
+   690,
+   605,
+   915
+  ],
+  "sky": [
+   620,
+   720,
+   660,
+   760
+  ]
+ },
+ "photo_evening": {
+  "tower": [
+   1530,
+   40,
+   1590,
+   330
+  ],
+  "sky": [
+   1620,
+   60,
+   1660,
+   100
+  ]
+ },
+ "game_evening": {
+  "tower": [
+   1683,
+   705,
+   1735,
+   925
+  ],
+  "sky": [
+   1750,
+   730,
+   1790,
+   770
+  ]
+ }
+}

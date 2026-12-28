@@ -20,7 +20,8 @@
   "assets/people/lookout": "game/assets/people/lookout",
   "assets/sounds/central_california": "game/assets/sounds/central_california",
   "assets/sounds/falling_water": "game/assets/sounds/falling_water",
-  "assets/sounds/cafe": "game/assets/sounds/cafe"
+  "assets/sounds/cafe": "game/assets/sounds/cafe",
+  "assets/stones/boulders": "game/assets/stones/boulders"
  },
  "files": {
   "atum/AGENTS.md": "23c7e64fe7c09e6f67541d736b536f3bf3dbd5944a0ce511341546a0e82cc014",
@@ -828,6 +829,20 @@
   "game/assets/sounds/falling_water/README.md": "daec3151ce6fe209d145ef7dd238cb6a08711f72a63361b52c72426117937c16",
   "game/assets/sounds/falling_water/recipe.json": "0f70af7d08043de0d2e941e6778259a44038aaf32d650438f844ef978b9c9a64",
   "game/assets/sounds/falling_water/sounds.bin": "8b860069927ebe738a8b340269dfdd841fddddc7c9afb12c1c37709bd3f5d93e",
-  "game/assets/sounds/falling_water/sounds.json": "e56f672a04989b14fff001287a6faa844a8a6419750448e9c8cf951a6f254e9a"
+  "game/assets/sounds/falling_water/sounds.json": "e56f672a04989b14fff001287a6faa844a8a6419750448e9c8cf951a6f254e9a",
+  "game/assets/stones/boulders/CREDITS.md": "de9be4051b908eefdca3af5f27c7dd84df9840fa3b367917c36889d1d41df916",
+  "game/assets/stones/boulders/README.md": "e44f3b0eb1f60e6bbb1fbca2a5d4ffbbcd7c458fcc9dd48c4389fc06f6f087b1",
+  "game/assets/stones/boulders/body.glb.bin": "4252cde354d7de8721ce121079a2457202f8ce5fb28bde0b0124ea4671a2726f",
+  "game/assets/stones/boulders/boulder_01.webp.bin": "a85be039cf18c8ea08f3a9db7169a77fe7bf177f7c12a241776aa79f67954e46",
+  "game/assets/stones/boulders/boulder_01_relief.jpg.bin": "fec30b5e8136f032bfd2f48afda4519546a6a7e4f17b77efb6f73180ecccc0ce",
+  "game/assets/stones/boulders/namaqualand_boulder_03.webp.bin": "15f7b6eff2bf7bb49cff76efb02b72b62687cebc778fdef0a2e1a264b3596df6",
+  "game/assets/stones/boulders/namaqualand_boulder_03_relief.jpg.bin": "f1b74d3da62b240d6fd441c3bf9255856225cc15919f8740f00045beaf0dcd6c",
+  "game/assets/stones/boulders/namaqualand_boulder_04.webp.bin": "5b73d26f9fc5811724cfd08fa30cbe56d63e55f341a675fc4e5ed825cb95aa60",
+  "game/assets/stones/boulders/namaqualand_boulder_04_relief.jpg.bin": "d07216445a99fd82596b4bd91b38e0dd7c361ed52086da9c935e06e2ec35c3b8",
+  "game/assets/stones/boulders/namaqualand_boulder_05.webp.bin": "e1ea23d0f251f3b64750af32dcf85f9ebb2bbe6f7d4d96d1dbd355b52479362d",
+  "game/assets/stones/boulders/namaqualand_boulder_05_relief.jpg.bin": "feb9091872b7348af003df8b1083a675b16ad7dfa342b06145237ad609d1794b",
+  "game/assets/stones/boulders/namaqualand_boulder_06.webp.bin": "2b6760dc5a59042bfb7100b49cfd78cf0fd819b8ba4eb25e5a23bc7dca45863c",
+  "game/assets/stones/boulders/namaqualand_boulder_06_relief.jpg.bin": "9fe723c36455de65a81b1a12dd9ab79e14fe21fb7cc7eaaa60b5bddc8c6ee2cc",
+  "game/assets/stones/boulders/sheet.json": "96d74e617fed29bf3121bff491357f51eced53421429cee96dcaf7edad6eccd5"
  }
 }
