@@ -383,21 +383,36 @@ func about(p: Vector3, within: float) -> PackedInt32Array:
 ## The quickest lanes and turns from one lane to another, both included. Empty if there is no way. `wide` leaves out
 ## what does not take a vehicle of that width, and `who` where its like may not drive.
 func route(from: int, to: int, wide := 0.0, who := "") -> PackedInt32Array:
+	if from == to and from >= 0 and from < lanes.size(): return PackedInt32Array([to])
+	return quickest(PackedInt32Array([from]), PackedFloat32Array([0.0]), to, wide, who)
+
+
+## As route(), but one may begin on any of several lanes, and `already` says how many seconds each of them costs before its end is reached. One search for all of them; the first of what it
+## returns is where to begin.
+func quickest(from: PackedInt32Array, already: PackedFloat32Array, to: int, wide := 0.0, who := "") -> PackedInt32Array:
 	var count := lanes.size()
-	if from < 0 or from >= count or to < 0 or to >= count: return PackedInt32Array()
-	if from == to: return PackedInt32Array([to])
+	if to < 0 or to >= count: return PackedInt32Array()
 	var g_cost := PackedFloat32Array()
 	g_cost.resize(count)
 	g_cost.fill(INF)
 	var parent := PackedInt32Array()
 	parent.resize(count)
 	parent.fill(-1)
-	g_cost[from] = 0.0
 	var use_h := _inv_max_speed > 0.0 and _end_at.size() == count
 	var goal_p := _end_at[to] if use_h else Vector3.ZERO
 	var inv_spd := _inv_max_speed
-	var heap_id := PackedInt32Array([from])
-	var heap_f := PackedFloat32Array([_end_at[from].distance_to(goal_p) * inv_spd if use_h else 0.0])
+	var begin := []
+	for i in from.size():
+		if from[i] < 0 or from[i] >= count: continue
+		g_cost[from[i]] = already[i]
+		begin.append([g_cost[from[i]] + (_end_at[from[i]].distance_to(goal_p) * inv_spd if use_h else 0.0), from[i]])
+	# In order of size they are a heap already.
+	begin.sort()
+	var heap_id := PackedInt32Array()
+	var heap_f := PackedFloat32Array()
+	for row in begin:
+		heap_f.append(row[0])
+		heap_id.append(row[1])
 	while not heap_id.is_empty():
 		var here := heap_id[0]
 		var hf := heap_f[0]

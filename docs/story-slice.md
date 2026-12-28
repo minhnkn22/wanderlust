@@ -366,3 +366,4 @@ After the review of 28 December a saved trip more than `AFAR` (250 m) from a tow
 ### The first 300 m of town, assembled · 28 December 2026
 - `feat/the-town`: `feat/dewey` at `930481ab` (66 houses under roofs out of the laser survey, gardens, the level Incline) and `feat/one-trip` at `957fc96b` (no hitch when the car starts to drive itself), with Atum World `feat/the-town` (its #104). The check in Chrome looks at the houses along the road and to its sides at 250 and 500 m (`town-*.png`).
 - The check stops the car at the highway before it gets out: the car now arrives there by itself and drives on.
+- Page `v-b7ce1a9f03d1`: 41 and 31 checks, 686 programs, 70 MB before one can play. In the pictures the car that drives itself took the wrong way out of the drive; mended in Atum World `420142ad` (`traffic.gd`, `network.quickest`). Look at `dewey-drive-*.png` in each round: the car has to turn left out of the drive.
