@@ -424,3 +424,14 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 - **Use one source for glass transmission.** Changing the VF 7 window tint left two old
   sets of values in the cabin. Read each opening and the daylight bake from the finish
   used to draw the pane. Recheck the rain grid against the exported glass after every refit.
+
+## VF 7 reflections · 28 December 2026
+
+- **Check the light across a join.** The first rounded bonnet passed the height test.
+  A painted strip tucked under the two sheets still turned a reflected ray by up to
+  26° in a quarter millimetre. Keep its tucked positions and take shading directions
+  from the common curved section. Inspect the transition obliquely from both sides.
+- **Test the actual simplified doors.** Identical left and right source skins produced
+  very different reflections. First follow the measured line above each handle, then
+  check the broad panel below. Sparse fixed vertices still allowed long triangles
+  through a highlight. Keep the sampled patches and recheck cost after lighting.

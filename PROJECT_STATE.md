@@ -1,5 +1,9 @@
 # Wanderlust · Project state
 
+## Hanoi VF 7 surface review · 28 December 2026
+
+The Hanoi draft pins [Atum World `54b1130`](https://github.com/anka-ventures-labs/atum-world/commit/54b1130d38149fe4a953a40c6dab0670aca6e6b3). Only the VF 7 changed in this update. In Sapphire at 09:42, compare the light just under the windows, the corner above the charging flap and the sky in the upper glass. The fitted model keeps the previous glass edges and the same paint settings. The four meshes are 2.1% smaller together. A reflection still pinches near the front pillar at close range. Keep fleet adoption and approval open pending review of the fixed views and measurements on target hardware.
+
 ## Hanoi VF 7 windscreen and bonnet · 27 December 2026
 
 The Hanoi draft pins [Atum World `cd797da`](https://github.com/anka-ventures-labs/atum-world/commit/cd797da909065ff4075fd9a895d7e4069d032eec). The VF 7 has a reshaped windscreen, lower roof lip and refitted bonnet. Its cabin uses the new side window transmission. The [vehicle production protocol](hanoi/atum/tools/vehicles/PIPELINE.md) covers joint sections, moving highlights, wiper contact and daylight. Keep vehicle construction in Atum World. Leave the other vehicles unchanged while the owner reviews the Hanoi comparisons.

@@ -1,5 +1,13 @@
 # Wanderlust development log
 
+## VF 7 door reflections, bonnet shoulder and windscreen · 28 December 2026
+
+Updated the Hanoi engine pin through `engine.py` from `cd797da` to `54b1130` on `feat/fleet-fidelity`. The source surfaces, export changes and tests live in Atum World. The exported VF 7 now has 342,366 body triangles, 184,946 cabin triangles, 11,998 at mid distance and 2,499 at far distance. Across the four meshes the size went from 18,007,744 to 17,626,768 bytes.
+
+The largest backward travel of a reflected line on the sampled doors fell from 2.12° to 0.12°. The largest transverse height change above the front wheel fell from 9.8 to 5.6 mm. Reflected light turns more evenly up the glass. The shared rig still clears the tyres and all 2,706 wiper samples land on the glass within 0.36 mm. The lower front corner worsened by 0.75 mm in one of the survey views. The reference photographs disagree at the top of the windscreen.
+
+Compared nine full and four middle quality camera pairs in Sapphire on the same parked VF 7. Verified the inputs, camera poses and game output. The software renderer reports seven texture handles at shutdown after the captures. Target frame time, appearance in other light and visual approval remain open. No other vehicle changed in this pin.
+
 ## VF 7 front bodywork and glass · 27 December 2026
 
 Pinned Atum World `cd797da` through Hanoi's engine tool on `feat/fleet-fidelity`. The 90th percentile error across 660 photo measurements fell from 10.7 to 8.8 mm. The upper glass fit improved in two front views and grew in two others when measured by median vertical pixel error. Body, cabin and the two traffic meshes have 341,697, 184,655, 11,998 and 2,498 triangles. Together they take 2.02% fewer bytes. The steering check still finds at least 24.6 mm clearance. The shared fleet check instanced 27 vehicles twice each and excludes the two local stand-ins. All model, generator and test changes went into Atum World. No other vehicle changed in this pin.

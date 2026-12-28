@@ -134,6 +134,12 @@ shows how to set the spacing, extent and limits for one car. Derive them again f
 3. **Inspect moving highlights.** Sweep a light across the packed normals. Check the design
    mesh at the same pitch to locate damage from simplification. Preserve vertices only where
    needed, then repeat the reflection test and count triangles with seams included.
+   Follow a rising crease with parallel tracks just off the edge. Sum any angular travel
+   against the expected direction and check the local bend. Include the shallow panels
+   below the crease. Check both sides after reduction, even for mirrored source geometry.
+   Where two panels meet on a steep curve, use a section and sight line that see both.
+   Inspect heights and reflected directions independently. Keep intentional shut lines
+   outside the continuous part of the test. Check the transition at both ends in the game.
 4. **Check what depends on the surface.** Derive the lining, glass grid and any moving contact
    points from the fitted shape. For a wiper, sample the blade along its length throughout
    its sweep in the game. Intersect the packed glass, count misses and bound the largest offset.
