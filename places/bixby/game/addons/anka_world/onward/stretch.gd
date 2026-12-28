@@ -266,7 +266,7 @@ static func picture(heights: Land.Heights) -> ImageTexture:
 ##   ground     which scan is what, as in landscape/ground.gd: {"plants", "soil", "rock", "cliff"}
 ##   finishes   materials of the streets by finish, for town.gd
 ##   bridges    materials of bridges by finish
-##   sea        {"level", "wind", "way": [x, z], "swell", "length"}, or none for dry country
+##   sea        {"level", "wind", "way": [x, z], "swell", "length"}, or none for dry country. A bay's murky water adds "fades", "deep", "sand" as in water/sea.gd, tint()
 ##   cars, people   shelves for those who stand there: "res://assets/cars", "res://assets/people/lookout"
 ##   bind       a function that gets every new material that shows the air, such as light_rig.gd's bind()
 ##   houses     what the fronts of houses are told: a function that gets each new fronts/fronts.gd before its setup()
@@ -321,6 +321,7 @@ func take(got: Dictionary, look: Dictionary) -> bool:
 		add_child(sea)
 		sea.setup(water.level, got.bed, Rect2(frame.position - Vector2.ONE * land.cell * 0.5, frame.size + Vector2.ONE * land.cell), got.photo, frame)
 		sea.blow(water.wind, Vector2(water.way[0], water.way[1]), water.swell, water.length)
+		sea.tint(water)
 		# Reckoned for another swell it is of no use here.
 		var swell: Dictionary = got.get("swell", {})
 		if Sea.fits(swell, Vector2(water.way[0], water.way[1]), water.length):

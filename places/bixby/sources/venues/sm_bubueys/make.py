@@ -640,6 +640,9 @@ def place():
     for name, at in anchors.items():
         if not isinstance(at, list): continue
         p = town(at)
+        # A car in the bay looks along -Z of its anchor: at the café's front, not along the row of parked cars.
+        turn = YAW + math.pi * 1.5 if name == "bay" else YAW
+        c, s = math.cos(turn), math.sin(turn)
         lines.append('[node name="%s" type="Marker3D" parent="Anchors"]\ntransform = Transform3D(%.6f, 0, %.6f, 0, 1, 0, %.6f, 0, %.6f, %.3f, %.3f, %.3f)\n' % (name, c, s, -s, c, *p))
     SCENE.parent.mkdir(parents=True, exist_ok=True)
     SCENE.write_text("\n".join(lines))

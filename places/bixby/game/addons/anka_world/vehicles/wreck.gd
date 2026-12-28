@@ -39,7 +39,7 @@ const BEHIND := 0.25 # metres. ESTIMATE
 const LIFT := 0.8 # of the height that a bonnet would fold up to if it had one crease. From the photographs of test 11288
 const LID := 0.76 # of the car's half width that the bonnet reaches. From the photographs
 const SPLITS := 0.015 # metres by which the frame of a pane has to be bent before it cracks. None did with the nose 41 cm in, small cracks came with 58 cm, in another car (tests 11288 and 14439)
-const BURSTS := 0.06 # the same for a side window: that of the driver broke with its sill 10.7 cm in and its top 1 cm
+const BURSTS := 0.055 # the same for a side window: that of the driver broke, which is 0.06 here, with its sill 10.7 cm in and its top 1 cm
 const LAMP := 0.05 # ESTIMATE
 const TAP := 5.0 # J on a pane of a side window. ESTIMATE
 const ROOM := 0.05 # metres between a tyre and what has been pushed against it. ESTIMATE
@@ -131,9 +131,10 @@ func hit(blow: Dictionary, place: Transform3D) -> Dictionary:
 		"blast":
 			# The wave pushes a whole side, and takes every pane that sees it.
 			came.crush = _press(at, way, blow.push * blow.push / (2.0 * PANEL), {"wide": 0.5, "low": at.y - 0.4, "high": at.y + 0.4, "skin": true}, came)
+			var source := to * (blow.from as Vector3) if blow.has("from") else at
 			for i in form.panes.size():
 				var pane: Dictionary = form.panes[i]
-				if (pane.box.get_center() - at).normalized().dot(pane.normal) < 0.0 and blow.get("share", 0.0) > (0.12 if pane.what == "tempered" else 0.4): _lose(i, came)
+				if (pane.box.get_center() - source).normalized().dot(pane.normal) < 0.0 and blow.get("share", 0.0) > (0.12 if pane.what == "tempered" else 0.4): _lose(i, came)
 		"blunt": came.crush = _point(at, way, energy, came)
 		_: _point(at, way, energy, came, true)
 	if came.crush > 0.0 or came.broke or came.flat: changed.emit()
@@ -698,7 +699,12 @@ static func _panes(all: Array, finish: String, row: Dictionary, points: PackedVe
 		var r := _root(root, of[i])
 		if not found.has(r): found[r] = {"finish": finish, "box": AABB(points[i], Vector3.ZERO), "normal": Vector3.ZERO, "what": "lamp" if row.kind == "lamp" else "lens" if row.get("lamp", false) else "tempered"}
 		found[r].box = found[r].box.expand(points[i])
-		found[r].normal += normals[i]
+	# By area: a pane has more corners along its rim than on its face.
+	for t in range(0, index.size(), 3):
+		var a := index[t]
+		var b := index[t + 1]
+		var c := index[t + 2]
+		found[_root(root, of[a])].normal += (normals[a] + normals[b] + normals[c]) * (points[b] - points[a]).cross(points[c] - points[a]).length() * 1000.0
 	var own := []
 	for one in found.values():
 		var kept := false

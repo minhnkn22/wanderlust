@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## Fort Point transition review · 28 December 2026
+
+A model street save left its walker off the new map. A headless trip now checks entry, the drive to the fort, exit on foot, a current save, returning from Dewey Street and T jumps without extra pay. Weak references caught a retained road material. A second fixture puts an extra on Bixby and leaves it for Point Sur. A miniature export fixture caught duplicate parked car files. [The handoff](docs/story-slice.md#fort-point-transition-review--28-december-2026) records the scan lifetime and limits of this local review.
+
 ## What stands beside the way to breakfast · 28 December 2026
 
 Branch feat/dewey, with main of #108. The streets between the guest room and Bubuey's have [their poles and wires, lamps, signals, stop signs, bus stops, 212 parked cars and the bridge of the I-10](places/bixby/sources/streets/sm/README.md), from the laser survey, the map and the National Bridge Inventory. A car can no longer drive through a trunk, a hedge, a post or a parked car.

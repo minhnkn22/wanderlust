@@ -3,7 +3,8 @@
     python3 -m tools.vehicles.far assets/cars/model_y [TRIANGLES]      from the root of this repository
     python3 -m tools.vehicles.far assets/bikes/vinfast_evo200 2500 --small 45 --worst 20 --paint 6 --without disc,groove,thread,screen --loose --keep bar_black,bar_gloss
 
-Reads body.glb.bin and writes far.glb.bin beside it: the same parts and finishes, without what nobody sees from outside, and the rest thinned until
+Reads body.glb.bin and writes two copies beside it. plain.glb.bin has some 2000 triangles, for a car a few pixels high.
+far.glb.bin has the same parts and finishes, without what nobody sees from outside, and the rest thinned until
 the whole is below TRIANGLES (6000 if not said) or 15 mm off. Paint and glass are never more than 4 mm off, for a dent in them shows as far as a car does.
 If it says that it has more triangles than you asked for, the car has many loose small pieces: let its recipe drop some. A car whose maker drew its own
 far copy needs none of this.
@@ -111,7 +112,74 @@ def sloppy(v, i, error):
     return out[:n]
 
 
-def slim(all_, error, fine=(), paint=0.004, loose=(), lamps=(), keep=()):
+def directions(all_, count=600_000):
+    """Points all over each part and finish with the way the whole car faces there, and how open it is: {(part, finish): (tree, normals, openness)}, for `facing`."""
+    from scipy.spatial import cKDTree
+
+    dice = np.random.default_rng(2)
+    corners = {}
+    for part, finish, v, n, f, seen in all_: corners.setdefault((part, finish), []).append((v[f], n[f], seen[f]))
+    corners = {name: [np.concatenate(some) for some in zip(*lot)] for name, lot in corners.items()}
+    sizes = {name: np.linalg.norm(np.cross(v[:, 1] - v[:, 0], v[:, 2] - v[:, 0]), axis=1) for name, (v, _, _) in corners.items()}
+    total = sum(size.sum() for size in sizes.values())
+    out = {}
+    for name, (v, n, seen) in corners.items():
+        size = sizes[name]
+        if size.sum() <= 0: continue
+        of = dice.choice(len(v), max(200, int(count * size.sum() / total)), p=size / size.sum())
+        a, b = dice.random((2, len(of), 1))
+        a, b = np.where(a + b > 1, 1 - a, a), np.where(a + b > 1, 1 - b, b)
+        way = n[of, 0] * (1 - a - b) + n[of, 1] * a + n[of, 2] * b
+        out[name] = cKDTree(v[of, 0] * (1 - a - b) + v[of, 1] * a + v[of, 2] * b), way / np.maximum(np.linalg.norm(way, axis=1, keepdims=True), 1e-9), \
+            seen[of, 0] * (1 - a - b)[:, 0] + seen[of, 1] * a[:, 0] + seen[of, 2] * b[:, 0]
+    return out
+
+
+def facing(at, face, tree, ways, open_, plain=False, near=24):
+    """The direction at each corner (triangles, 3, 3) and its openness (triangles, 3): those of the whole car's surface close by, of those places only that face as the triangle does.
+
+    A thinned corner lies in a gap between two panels as often as not, or on the rounded edge of one, and the one normal it kept may be the gap's, and so may the
+    shade: then a door looks dented and dark at its edge from ten metres. So the car is asked a little inside the triangle, and the triangles around a corner then agree on one direction.
+    """
+    inside = at.mean(1, keepdims=True) - at
+    long = np.linalg.norm(inside, axis=2, keepdims=True)
+    ask = at + inside * np.minimum(0.3, 0.05 / np.maximum(long, 1e-9))
+    far, which = tree.query(ask.reshape(-1, 3), near, distance_upper_bound=0.2 if plain else 0.04)
+    there = np.isfinite(far)
+    some = ways[np.where(there, which, 0)]
+    out = np.repeat(face, 3, axis=0)
+    for least in (0.4, 0.8) if plain else (0.7, 0.9):
+        like = there & (np.einsum("ijk,ik->ij", some, out) > least)
+        sum_ = (some * like[..., None]).sum(1)
+        long = np.linalg.norm(sum_, axis=1, keepdims=True)
+        out = np.where(long > 0.5, sum_ / np.maximum(long, 1e-9), out)
+    light = (open_[np.where(there, which, 0)] * like).sum(1) / np.maximum(like.sum(1), 1)
+    light = np.where(like.any(1), light, 1.0)
+    size = np.repeat(np.linalg.norm(np.cross(at[:, 1] - at[:, 0], at[:, 2] - at[:, 0]), axis=1), 3)
+    _, place = np.unique(np.round(at.reshape(-1, 3) / 1e-4), axis=0, return_inverse=True)
+    order = np.argsort(place.ravel(), kind="stable")
+    agreed, lit = out.copy(), light.copy()
+    for some in np.split(order, np.flatnonzero(np.diff(place.ravel()[order])) + 1):
+        like = out[some] @ out[some].T > (0.6 if plain else 0.85)
+        much = like * size[some] + np.eye(len(some)) * 1e-12
+        agreed[some] = much @ out[some]
+        lit[some] = much @ light[some] / much.sum(1)
+    return (agreed / np.maximum(np.linalg.norm(agreed, axis=1, keepdims=True), 1e-20)).reshape(-1, 3, 3), lit.reshape(-1, 3).astype(np.float32)
+
+
+def joined(all_):
+    """All doors in one, all wheels in one: from so far off nothing opens and nothing turns."""
+    lots = {}
+    for part, finish, v, n, f, seen in all_: lots.setdefault((part.split("-")[0], finish), []).append((v, n, f, seen))
+    out = []
+    for (part, finish), lot in lots.items():
+        first = np.cumsum([0] + [len(q[0]) for q in lot])
+        f = np.concatenate([q[2] + k for q, k in zip(lot, first)]).astype(np.uint32)
+        out.append((part, finish, np.concatenate([q[0] for q in lot]), np.concatenate([q[1] for q in lot]), f, np.concatenate([q[3] for q in lot])))
+    return out
+
+
+def slim(all_, error, fine=(), paint=0.004, loose=(), lamps=(), keep=(), ways=None, plain=False):
     out = []
     for part, finish, v, n, f, seen in all_:
         off = min(error, paint) if finish in fine or finish in lamps else error
@@ -123,13 +191,16 @@ def slim(all_, error, fine=(), paint=0.004, loose=(), lamps=(), keep=()):
         i = i.reshape(-1, 3)
         i = i[(i[:, 0] != i[:, 1]) & (i[:, 1] != i[:, 2]) & (i[:, 0] != i[:, 2])]
         if not len(i): continue
-        v_, n_ = v[first][i], n[first][i]
+        v_, n_, s_ = v[first][i], n[first][i], seen[first][i]
         # Large triangles show their own direction where a corner's is far off it.
         face = np.cross(v_[:, 1] - v_[:, 0], v_[:, 2] - v_[:, 0])
         face /= np.maximum(np.linalg.norm(face, axis=1, keepdims=True), 1e-12)
-        face *= np.where((n_ * face[:, None]).sum((1, 2)) < 0, -1, 1)[:, None]
-        n_ = np.where(((n_ * face[:, None]).sum(2) < 0.6)[..., None], face[:, None], n_).reshape(-1, 3)
-        v_, s_ = v_.reshape(-1, 3), seen[first][i].ravel()
+        # The order of its corners says where a triangle faces. The normals that its corners kept may be those of a gap and say otherwise.
+        if ways and (part, finish) in ways: n_, s_ = facing(v_, face, *ways[part, finish], plain)
+        else:
+            face *= np.where((n_ * face[:, None]).sum((1, 2)) < 0, -1, 1)[:, None]
+            n_ = np.where(((n_ * face[:, None]).sum(2) < 0.6)[..., None], face[:, None], n_)
+        v_, n_, s_ = v_.reshape(-1, 3), n_.reshape(-1, 3), s_.ravel()
         _, one, again = np.unique(np.c_[np.round(v_, 4), np.round(n_, 2)], axis=0, return_index=True, return_inverse=True)
         out.append((part, finish, v_[one], n_[one], again.reshape(-1, 3), None, s_[one], None))
     return out
@@ -149,9 +220,13 @@ def main(folder, most=6000, small=0.0, worst=0.015, paint=0.004, without=(), loo
         middle = (low * high) ** 0.5
         if sum(len(r[4]) for r in slim(outside, middle, fine, paint, whole_ones, lamps, keep)) > most: low = middle
         else: high = middle
-    made = slim(outside, high, fine, paint, whole_ones, lamps, keep)
+    made = slim(outside, high, fine, paint, whole_ones, lamps, keep, directions(outside))
     size = glb(made, str(Path(folder) / "far.glb.bin"))
-    print(f"{folder}: {sum(len(r[4]) for r in whole)} triangles, {sum(len(r[4]) for r in outside)} of them outside, to {sum(len(r[4]) for r in made)}, {high * 1000:.1f} mm off, {size // 1024} KB")
+    # For a car a few pixels high. An engine that thins the copy itself takes the wheels first.
+    few = joined(large(outside, 0.2))
+    plain = slim(few, 0.08, fine, 0.03, fine | lamps, (), (), directions(few), True)
+    glb(plain, str(Path(folder) / "plain.glb.bin"))
+    print(f"{folder}: {sum(len(r[4]) for r in whole)} triangles, {sum(len(r[4]) for r in outside)} of them outside, to {sum(len(r[4]) for r in made)}, {high * 1000:.1f} mm off, {size // 1024} KB; {sum(len(r[4]) for r in plain)} in the plain one")
 
 
 if __name__ == "__main__":

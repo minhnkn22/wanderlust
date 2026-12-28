@@ -1,0 +1,16 @@
+{
+ "about": "The colour of the ground: tools/landscape/colour.py",
+ "photo": "../../../build/sf_gate/aerial.png",
+ "area": {
+  "at": [
+   -583,
+   -413
+  ]
+ },
+ "step": 1,
+ "map": "map",
+ "water": 0.97,
+ "erase": {
+  "unclassified": 8
+ }
+}

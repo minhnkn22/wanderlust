@@ -66,7 +66,7 @@ func run(only: PackedStringArray) -> void:
 	var state := {"there": 0, "stuck": 0, "blows": []}
 	driver.arrived.connect(func(): state.there += 1)
 	driver.stuck.connect(func(): state.stuck += 1)
-	driver.bumped.connect(func(speed, _n): state.blows.append([speed, driver.pose.origin]))
+	driver.bumped.connect(func(speed, _n): state.blows.append(speed))
 	var trips := []
 	if only.is_empty() or "way" in only: trips.append_array([[DEWEY, BERKELEY], [BERKELEY, DEWEY]])
 	if only.is_empty() or "sea" in only: trips.append_array([[BERKELEY, INCLINE], [INCLINE, HIGHWAY]])
@@ -138,7 +138,7 @@ func _meet(town, driver, state: Dictionary, what: String, to: Vector3) -> bool:
 			if state.blows: least = minf(least, absf(driver.drive.speed))
 		if state.blows.is_empty(): continue
 		# Along the side of a car it only scrapes.
-		var hardest: float = state.blows.map(func(blow): return blow[0]).max()
+		var hardest: float = state.blows.max()
 		check(least < maxf(7.0, 14.5 - hardest), "a %s at %s takes little: %.1f m/s left after %.1f" % [what, to, least, hardest])
 		var from: Vector3 = driver.pose.origin
 		var far := 0.0
