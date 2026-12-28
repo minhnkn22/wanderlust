@@ -401,10 +401,10 @@ def _image_dims(path: Path) -> tuple[int, int] | None:
 
 
 def _compress_imports(dst: Path, texture_format: str) -> None:
-    """Switch >=1 MB raw imported textures in sm_dewey, sm_bubueys and sm_streets to VRAM compression (keeping baked lightmaps RAW)."""
-    if texture_format not in ("bptc", "s3tc"):
+    """Switch >=1 MB raw imported textures in sm_dewey, sm_bubueys and sm_streets to BC7 VRAM compression (keeping baked lightmaps RAW; no S3TC)."""
+    if texture_format != "bptc":
         return
-    hq = "true" if texture_format == "bptc" else "false"
+    hq = "true"
     targets: list[Path] = []
     for folder in ("story/places/sm_dewey", "data/story/sm_dewey", "data/story/sm_bubueys", "data/story/sm_streets"):
         root = dst / folder
@@ -663,12 +663,10 @@ def _split_everyday_sounds(src_dir: Path, dst_dir: Path, clips_dir: Path) -> int
 
 
 def _pack_runtime_textures(dst: Path, targets: list[Path], texture_format: str, zstd_args: list[str], mipmaps: bool = True) -> None:
-    """Pack loose/parcel runtime textures into ATEX when --texture-format is bptc or s3tc."""
-    if texture_format not in ("bptc", "s3tc") or not targets:
+    """Pack loose/parcel runtime textures into BC7 ATEX when --texture-format is bptc (no S3TC)."""
+    if texture_format != "bptc" or not targets:
         return
-    opts = ["--pad4"]
-    if texture_format == "bptc":
-        opts.append("--bptc")
+    opts = ["--pad4", "--bptc"]
     if not mipmaps:
         opts.append("--no-mipmaps")
     out = run(
@@ -690,7 +688,7 @@ def stage_game(
     cache_dir: Path | None = None,
     only_stretches: list[str] | None = None,
     brotli: bool = True,
-    texture_format: str = "raw",
+    texture_format: str = "bptc",
 ) -> None:
     resolved_stretches = resolve_stretches(src, stretches_dir, only_stretches)
     scan_source = required_parts(src, scans_dir, resolved_stretches) if include_car else scans_dir
@@ -738,7 +736,7 @@ def stage_game(
         shutil.copytree(bdir, bstage, ignore=shutil.ignore_patterns("*.import", "*.uid", ".DS_Store"))
         shutil.rmtree(bdir)
         # Keep room_light/ baked lightmaps RAW; pack >=1 MB ground/mural/wall into BC7 when requested.
-        if texture_format in ("bptc", "s3tc"):
+        if texture_format == "bptc":
             bub_imgs = [p for p in sorted(bstage.iterdir()) if p.is_file() and p.suffix.lower() in (".jpg", ".jpeg", ".png") and p.name not in BAKED_LIGHTMAPS]
             bub_big = [p for p in bub_imgs if (dims := _image_dims(p)) and dims[0] * dims[1] * 4 >= 1048576]
             _pack_runtime_textures(dst, bub_big, texture_format, zstd_args, mipmaps=True)
@@ -844,7 +842,7 @@ def stage_game(
         pm_stage = dst.parent / "_player_pm_stage"
         shutil.rmtree(pm_stage, ignore_errors=True)
         shutil.copytree(pm_src, pm_stage, ignore=shutil.ignore_patterns("*.import", "*.uid", ".DS_Store"))
-        if texture_format in ("bptc", "s3tc"):
+        if texture_format == "bptc":
             _pack_runtime_textures(dst, [pm_stage], texture_format, zstd_args, mipmaps=True)
         out_pck = parts / "assets/people/players/pm.pck"
         out_pck.parent.mkdir(parents=True, exist_ok=True)
@@ -964,7 +962,7 @@ def stage_game(
             if raw and not car:
                 halved = ["--resize", "far.bin:768:1280", "--resize", "far_n.bin:768:1280"] if rel == "assets/plants/big_sur" else []
                 print(run(os.environ["GODOT"], "--headless", "--script", dst / "addons/anka_world/pictures_pack.gd", "--", "--pad4", *halved, *zstd_args, *[p.resolve() for p in raw]).strip().splitlines()[-1])
-            if texture_format in ("bptc", "s3tc"):
+            if texture_format == "bptc":
                 # Baked lightmaps (sf_golden_gate/lobby_light & upper_light) stay RAW; pack sf_bush plants & scans.
                 if rel in ("assets/story/sf_bush/plants", "assets/story/sf_bush/scans"):
                     _pack_runtime_textures(dst, [stage], texture_format, zstd_args, mipmaps=True)
@@ -977,7 +975,7 @@ def stage_game(
     if (src / "assets/people/lookout").is_dir():
         out_pck = parts / "assets/people/lookout.pck"
         out_pck.parent.mkdir(parents=True, exist_ok=True)
-        if texture_format in ("bptc", "s3tc"):
+        if texture_format == "bptc":
             lstage = dst.parent / "_lookout_stage"
             shutil.rmtree(lstage, ignore_errors=True)
             shutil.copytree(src / "assets/people/lookout", lstage, ignore=shutil.ignore_patterns("*.import", "*.uid", ".DS_Store"))
@@ -995,7 +993,7 @@ def stage_game(
         if at.is_dir():
             out_pck = parts / f"assets/story/sm_bubueys/{kind}.pck"
             out_pck.parent.mkdir(parents=True, exist_ok=True)
-            if kind == "scans" or texture_format in ("bptc", "s3tc"):
+            if kind == "scans" or texture_format == "bptc":
                 # Strip editor .import/.uid files so Scanned/Pictures load cleanly without missing .ctex errors.
                 clean_stage = dst.parent / f"_bubueys_{kind}_stage"
                 shutil.rmtree(clean_stage, ignore_errors=True)
@@ -1005,7 +1003,7 @@ def stage_game(
                 shutil.rmtree(clean_stage, ignore_errors=True)
             else:
                 print(run(os.environ["GODOT"], "--headless", "--script", parcel_script, "--", at.resolve(), f"res://assets/story/sm_bubueys/{kind}", out_pck.resolve()).strip().splitlines()[-1])
-    if texture_format in ("bptc", "s3tc"):
+    if texture_format == "bptc":
         first_runtime = [p for p in (dst / "data/story/sm_dewey/plants", dst / "assets/cars/model_y/scans", dst / "assets/people/players") if p.is_dir()]
         _pack_runtime_textures(dst, first_runtime, texture_format, zstd_args, mipmaps=True)
         _compress_imports(dst, texture_format)
@@ -1124,7 +1122,7 @@ def main() -> None:
     parser.add_argument("--pack-stretch", type=str, help="Pack one stretch into --cache (S3TC + Brotli) and exit")
     parser.add_argument("--no-pack", action="store_true", help="Skip Brotli .br compression (local profiling only, halves scratch disk)")
     parser.add_argument("--ground-format", choices=("s3tc", "bptc", "raw"), default="s3tc", help="GPU texture packing for Big Sur ground/floor (default: s3tc)")
-    parser.add_argument("--texture-format", choices=("raw", "bptc", "s3tc"), default="raw", help="Opt-in GPU compression for >=1 MB loose/imported story textures (default: raw)")
+    parser.add_argument("--texture-format", choices=("raw", "bptc"), default="bptc", help="GPU compression for >=1 MB non-lightmap story textures (default: bptc; raw to disable; no S3TC)")
     args = parser.parse_args()
 
     if "GODOT" not in os.environ:

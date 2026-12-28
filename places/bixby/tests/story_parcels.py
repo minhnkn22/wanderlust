@@ -25,6 +25,8 @@ with TemporaryDirectory() as work:
     (src / "data/journey.json").write_text(json.dumps({"scenes": {"next": {"parcels": ["res://" + c for c in cars]}}}))
 
     def parcel(*args):
+        if any("pictures_pack.gd" in str(a) for a in args):
+            return "PACK OK"
         stage, folder, _ = args[-3:]
         initial = {p.name for p in (dst / folder.removeprefix("res://")).glob("*")}
         later = {p.name for p in stage.iterdir()}
@@ -53,6 +55,8 @@ with TemporaryDirectory() as work:
         p.with_name(p.name + ".import").write_text(imp_body)
     web._compress_imports(dst, "raw")
     assert "compress/mode=0" in photo.with_name(photo.name + ".import").read_text()
+    web._compress_imports(dst, "s3tc")
+    assert "compress/mode=0" in photo.with_name(photo.name + ".import").read_text(), "No S3TC on story textures"
     web._compress_imports(dst, "bptc")
     photo_imp = photo.with_name(photo.name + ".import").read_text()
     assert "compress/mode=2" in photo_imp and "compress/high_quality=true" in photo_imp and "compress/normal_map=2" in photo_imp

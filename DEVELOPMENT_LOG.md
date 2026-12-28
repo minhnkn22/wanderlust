@@ -1,5 +1,29 @@
 # Wanderlust development log
 
+## Step A deferrals, WASM heap step (`heap.mjs`), and approved BC7 textures (`feat/textures-smaller`, Atum World `3cfb28cb`) · 28 December 2026
+
+Implemented and verified the narrower Emscripten WASM heap growth step, Step A post-curtain `index.pck` deferrals (keeping `sm_homes` untouched), and the lead's approved BC7 texture policy (`PROJECT_STATE.md` and `story_programs.json.xz` untouched):
+
+- **WASM heap step (Atum World `1b435a95`, `tools/play/web/heap.mjs`, called by `story_web.py` and `godot/browser.py`)**: replaces Emscripten's `+20%` (up to `+96 MiB`) `_emscripten_resize_heap` growth step in `index.js` with `~4%`, min `8 MiB`, max `16 MiB` (failing the build if the snippet is not found exactly once; unit-tested in `tests/page.mjs`). Measured Before vs After on the identical `p_step_a_raw` page (`0` errors):
+  - `WebAssembly.Memory.prototype.grow()` timing: Before `12` grows (`max 18.1 ms`, `p95 18.1 ms`, `sum 19.2 ms`) → After `26` grows (**`max 4.0 ms`**, `p95 3.8 ms`, `sum 11.5 ms`) — growing more often is 4.5× lower peak and 40% faster total, with no long frame from view detaching.
+  - WASM allocated / Tab (`footprint -p`): Room `198.8 → 193.4 MB` (Tab `677 → 670 MB`), Highway 1 `plaskett` **`286.3 → 253.2 MB` (`-33.1 MB` WASM**, Tab `979 → 977 MB`), Highway 1 `bixby` `286.3 → 289.0 MB` (near `258 MB` committed; avoids the `+57.3 MB` jump to `343.5 MB` seen at End `dpr=2`, which dropped `343.5 → 299.3 MB` = **`-44.2 MB`**).
+- **Step A deferrals (Wanderlust `413b5d2f`, Atum World `3cfb28cb`)**: moved assets unseen/unheard before leaving Dewey Street into `parts/` fetched right after the curtain lifts (`0` parts fetched before ready) and dropped via `Later.drop_pack()` once parsed:
+  - `assets/sounds/everyday/sounds.bin` (`7.09 MiB`) split into 90 per-clip QOA files under `parts/assets/sounds/everyday/clips/` via `Bank.open_later()`;
+  - unchosen traveller `assets/people/players/pm` (`1.90 MiB` raw / `4.45 MiB` BC7) parcelled to `parts/assets/people/players/pm.pck` (loaded on demand on `8` or saved `pm` restore behind curtain, then `drop_pack()`);
+  - all remaining `data/story/sm_bubueys` files (`ground.jpg`, `mural.png`, `wall.jpg`, `tiles.png`, `place/room/yard/menu.json`) moved into `parts/data/story/sm_bubueys/room_light.pck` (`sm_bubueys.gd` uses `Pictures.load_texture()`);
+  - `data/story/sm_plants` (`16.05 MiB`) parcelled to `parts/data/story/sm_plants.pck` (fetched at priority `0.0` right after curtain lifts, species built incrementally via `Thicket.begin_bits()` at `4 ms/frame`, `around=false` until built so `"start here"` waits behind curtain, then `drop_pack()`);
+  - `data/story/sm_houses` and `data/story/sm_street` split at `400 m` from Dewey (`20` near house sections / `7` near street meshes stay in `index.pck`; `179` sections / `95` meshes move to `sm_houses_mid.pck` & `sm_street_mid.pck` under `"_mid"` in `ways.json`, leaving `sm_homes` and `ways[""]` untouched);
+  - far-only parked car light copies (`defender_110`, `porsche_930`, `vw_t1`, min `635 m` away) moved to `parts/assets/cars/sm_parked.pck` (`Later` tracks dropped pack entries so SF's full car parcels replace stale VFS paths cleanly).
+  - Step A RAW shrunk `index.pck` **`114.21 → 77.05 MiB` raw (`-37.16 MiB`)** and **`59.29 → 39.59 MiB` br9 (`-19.70 MiB`)**, with `0` visual change (`02_dewey_forecourt.png` `mean 0.001, p99 0, max 3`).
+- **Approved BC7 texture policy (`--texture-format bptc` default, `--texture-format raw` opt-out, no S3TC anywhere for story textures)**:
+  - All 9 baked lightmaps (`sm_dewey/{light0.png, tint0.png, shade.png}`, `sm_bubueys/room_light/{light0.png, tint0.png}`, `sf_golden_gate/{lobby_light, upper_light}/{light0.png, tint0.png}`) stay **RAW**.
+  - All deferred part `>= 1 MB` textures (`people_lookout`, `sm_bubueys/{scans, plants, other, guests}`, `sf_bush/{scans, plants}`, `players/pm`) and all 5 first-download non-lightmap groups (`sm_dewey`, `sm_dewey_plants`, `model_y_scans`, `players/pf`, `sm_streets/cracks.png`) use **BC7**.
+  - **Combined before (`61e492ea`) → after (Step A + `heap.mjs` + Approved BC7) Chrome `footprint -p` (`0` errors, `deweyFrames max 16.8 ms / 0 over 50 ms` at both `dpr=1` and `dpr=2`)**:
+    - First download (`firstWire` Brotli-9): **`70.31 → 55.85 MB` (`-14.46 MB`, `0` parts before curtain)**; `index.pck` `114.21 → 87.21 MiB` raw / `59.29 → 45.54 MiB` br9; ready `4.40 → 4.02 s` (`dpr=1`), `4.78 → 3.79 s` (`dpr=2`).
+    - **`dpr=1`**: Room `658+872 = 1,530 → 680+778 = 1,458 MB` (**`-72 MB`**); Bubuey's `785+1,123 = 1,908 → 806+989 = 1,795 MB` (**`-113 MB`**); End `17/17` `1,052+977 = 2,029 → 1,017+917 = 1,934 MB` (**`-95 MB`**, WASM `343.5 → 277.9 MB`).
+    - **`dpr=2`**: Room `666+1,077 = 1,743 → 668+1,012 = 1,680 MB` (**`-63 MB`**); Bubuey's `843+1,364 = 2,207 → 777+1,226 = 2,003 MB` (**`-204 MB`**); End `17/17` `1,063+1,206 = 2,269 → 993+1,151 = 2,144 MB` (**`-125 MB`**, WASM `343.5 → 299.3 MB`).
+  - **Checks**: `engine.py`, `story_parcels.py`, `story_defer.gd` (11 checks, RED-first), `story.gd` (169), `saves.gd`, `trip.gd` (53), `traveller.gd`, `start.gd`, `fort_point.gd`, `sf_hotel.gd`, `road_charger.gd` (7), `pull_in.gd` (22), Atum World `page.mjs` and `circles.py`, plus Chrome `step_a_bc7_extras` (`beforeReadyParts=0`, `pm` switch, `"start here"` `inclineStood=true`, `0` errors) all PASS.
+
 ## Travel-overlap check, Part B fixed-baseline attribution, and Part A opt-in texture compression (`feat/textures-smaller`, Atum World `a956d95c`) · 28 December 2026
 
 Measurement and opt-in tooling pass (no default visual changes; `PROJECT_STATE.md` and `story_programs.json.xz` untouched):
