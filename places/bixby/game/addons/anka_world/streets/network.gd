@@ -17,6 +17,139 @@ var _near := {}
 var _boxes: Array[Rect2] = []
 
 
+## Incremental loader for Network.setup() so dense street networks (e.g. 4 MB JSON, 160k points) build in ~4 ms slices.
+class Loader:
+	extends RefCounted
+	var net: RefCounted
+	var done := false
+	var ok := false
+	var _raw_bytes := PackedByteArray()
+	var _phase := 0
+	var _idx := 0
+	var _beside := {}
+
+	static func begin_bytes(target: RefCounted, bytes: PackedByteArray) -> Loader:
+		var l := Loader.new()
+		l.net = target
+		l._raw_bytes = bytes
+		return l
+
+	static func begin_data(target: RefCounted, data: Dictionary) -> Loader:
+		var l := Loader.new()
+		l.net = target
+		l._init_data(data)
+		l._phase = 1
+		return l
+
+	func _init_data(data: Dictionary) -> void:
+		net.side = data.side
+		net.lanes = data.lanes
+		net.at.clear()
+		net.along.clear()
+		net._boxes.clear()
+		net._near.clear()
+		net.forks.clear()
+		_beside.clear()
+		_idx = 0
+
+	func cancel() -> void:
+		_raw_bytes = PackedByteArray()
+		_beside.clear()
+		done = true
+
+	func step(budget_usec := 0) -> bool:
+		if done: return true
+		var began := Time.get_ticks_usec()
+		if _phase == 0:
+			var text := _raw_bytes.get_string_from_utf8()
+			_raw_bytes = PackedByteArray()
+			var got = JSON.parse_string(text)
+			text = ""
+			if not got is Dictionary or not got.get("lanes") is Array:
+				done = true
+				ok = false
+				return true
+			_init_data(got)
+			_phase = 1
+			if budget_usec > 0 and Time.get_ticks_usec() - began >= budget_usec: return false
+		var lanes_: Array = net.lanes
+		if _phase == 1:
+			while _idx < lanes_.size():
+				var row: Dictionary = lanes_[_idx]
+				var pts: Array = row.points
+				var p := PackedVector3Array()
+				p.resize(pts.size() / 3)
+				var s := PackedFloat32Array()
+				s.resize(p.size())
+				if p.size() > 0:
+					p[0] = Vector3(pts[0], pts[1], pts[2])
+					s[0] = 0.0
+					for i in range(1, p.size()):
+						var pi := Vector3(pts[i * 3], pts[i * 3 + 1], pts[i * 3 + 2])
+						p[i] = pi
+						s[i] = s[i - 1] + pi.distance_to(p[i - 1])
+				net.at.append(p)
+				net.along.append(s)
+				row.next = PackedInt32Array(row.next)
+				if row.has("cross"): row.cross = PackedInt32Array(row.cross)
+				row.erase("points")
+				if row.has("junction"): row.speed = minf(row.speed, net._bend(p))
+				else:
+					row.paces = net._paces(p, s, row.speed)
+					var time := 0.0
+					for v in row.paces: time += 1.0 / v
+					row.speed = row.paces.size() / time
+				if row.has("road"): _beside[row.road] = _beside.get(row.road, 0) + 1
+				_idx += 1
+				if budget_usec > 0 and Time.get_ticks_usec() - began >= budget_usec: return false
+			for row in lanes_: row.alone = _beside.get(row.get("road", -1), 1) == 1
+			_beside.clear()
+			_idx = 0
+			_phase = 2
+			if budget_usec > 0 and Time.get_ticks_usec() - began >= budget_usec: return false
+		if _phase == 2:
+			var at_: Array[PackedVector3Array] = net.at
+			var boxes_: Array[Rect2] = net._boxes
+			var near_: Dictionary = net._near
+			var cell_inv := 1.0 / CELL
+			while _idx < at_.size():
+				var line := at_[_idx]
+				var box := Rect2(line[0].x, line[0].z, 0, 0)
+				for pt in line: box = box.expand(Vector2(pt.x, pt.z))
+				boxes_.append(box)
+				if not net.is_turn(_idx):
+					for i in line.size() - 1:
+						var a := line[i]
+						var b := line[i + 1]
+						for x in range(floori(minf(a.x, b.x) * cell_inv), floori(maxf(a.x, b.x) * cell_inv) + 1):
+							for z in range(floori(minf(a.z, b.z) * cell_inv), floori(maxf(a.z, b.z) * cell_inv) + 1):
+								var key := Vector2i(x, z)
+								if not near_.has(key): near_[key] = PackedInt32Array()
+								near_[key].append(_idx)
+								near_[key].append(i)
+				_idx += 1
+				if budget_usec > 0 and Time.get_ticks_usec() - began >= budget_usec: return false
+			net.forks.assign(lanes_.map(func(_row): return {}))
+			_idx = 0
+			_phase = 3
+			if budget_usec > 0 and Time.get_ticks_usec() - began >= budget_usec: return false
+		while _idx < lanes_.size():
+			var row: Dictionary = lanes_[_idx]
+			if not row.has("junction"):
+				for a in row.next:
+					for b in row.next:
+						if a == b: continue
+						var apart: float = (lanes_[a].width + lanes_[b].width) * 0.42
+						var s := 0.0
+						while s < minf(net.length(a), net.length(b)) and net.point(a, s).distance_to(net.point(b, s)) < apart: s += 0.5
+						net.forks[a][b] = s
+			_idx += 1
+			if budget_usec > 0 and Time.get_ticks_usec() - began >= budget_usec: return false
+		done = true
+		ok = true
+		return true
+
+
 func open(folder: String) -> bool:
 	var got = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("network.json")))
 	if not got is Dictionary or not got.get("lanes") is Array:
@@ -27,58 +160,18 @@ func open(folder: String) -> bool:
 
 
 func setup(data: Dictionary) -> void:
-	side = data.side
-	lanes = data.lanes
+	var loader := Loader.begin_data(self, data)
+	while not loader.step(0): pass
+
+
+## Release heavy arrays immediately on stretch eviction.
+func release_memory() -> void:
+	lanes.clear()
 	at.clear()
 	along.clear()
-	for row in lanes:
-		var p := PackedVector3Array()
-		for i in range(0, row.points.size(), 3): p.append(Vector3(row.points[i], row.points[i + 1], row.points[i + 2]))
-		var s := PackedFloat32Array([0.0])
-		for i in range(1, p.size()): s.append(s[i - 1] + p[i].distance_to(p[i - 1]))
-		at.append(p)
-		along.append(s)
-		row.next = PackedInt32Array(row.next)
-		if row.has("cross"): row.cross = PackedInt32Array(row.cross)
-		row.erase("points")
-		if row.has("junction"): row.speed = minf(row.speed, _bend(p))
-		else:
-			row.paces = _paces(p, s, row.speed)
-			# What is left of it over the whole lane.
-			var time := 0.0
-			for v in row.paces: time += 1.0 / v
-			row.speed = row.paces.size() / time
-	var beside := {}
-	for row in lanes:
-		if row.has("road"): beside[row.road] = beside.get(row.road, 0) + 1
-	for row in lanes: row.alone = beside.get(row.get("road", -1), 1) == 1
-	_boxes.clear()
-	for line in at:
-		var box := Rect2(line[0].x, line[0].z, 0, 0)
-		for p in line: box = box.expand(Vector2(p.x, p.z))
-		_boxes.append(box)
+	forks.clear()
 	_near.clear()
-	for id in at.size():
-		if is_turn(id): continue
-		for i in at[id].size() - 1:
-			var a := at[id][i]
-			var b := at[id][i + 1]
-			for x in range(floori(minf(a.x, b.x) / CELL), floori(maxf(a.x, b.x) / CELL) + 1):
-				for z in range(floori(minf(a.z, b.z) / CELL), floori(maxf(a.z, b.z) / CELL) + 1):
-					var key := Vector2i(x, z)
-					if not _near.has(key): _near[key] = PackedInt32Array()
-					_near[key].append(id)
-					_near[key].append(i)
-	forks.assign(lanes.map(func(_row): return {}))
-	for row in lanes:
-		if row.has("junction"): continue
-		for a in row.next:
-			for b in row.next:
-				if a == b: continue
-				var apart: float = (lanes[a].width + lanes[b].width) * 0.42
-				var s := 0.0
-				while s < minf(length(a), length(b)) and point(a, s).distance_to(point(b, s)) < apart: s += 0.5
-				forks[a][b] = s
+	_boxes.clear()
 
 
 ## Whether a vehicle that wide belongs there: it fits between the walls, may drive there, and where others come towards it

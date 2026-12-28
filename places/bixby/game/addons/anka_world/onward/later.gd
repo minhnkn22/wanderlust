@@ -9,6 +9,8 @@ extends Node
 ## under its own path. Whoever asks says how far off it is, and may say so again as the eye moves. What fails is tried again, ever more slowly, for as long as the game runs.
 ## Who takes a file may look at it and answer false, if it is not what it should be: then it is fetched again too.
 
+const Pictures := preload("../pictures.gd")
+
 ## The folder, an address or beside the page. A page that publish.mjs has laid out says itself where its own parts are (window.atumParts), and that counts instead of "parts/".
 var from := "parts/"
 ## How many travel together.
@@ -45,6 +47,31 @@ func ask(path: String, then: Callable, away := 0.0) -> void:
 		then.call(FileAccess.get_file_as_bytes(path))
 		return
 	_wait[path] = {"then": then, "away": away, "tries": 0, "not_before": 0}
+
+
+## Like ask(), but decodes straight into an ImageTexture and frees source bytes immediately (zero MEMFS and zero WASM slice() copy for ATEX).
+func ask_texture(path: String, then: Callable, away := 0.0, mipmaps := true) -> void:
+	if _busy.has(path): return
+	if _wait.has(path):
+		_wait[path].away = away
+		return
+	if here(path):
+		then.call(Pictures.load_texture(path, mipmaps))
+		return
+	_wait[path] = {"then": then, "away": away, "tries": 0, "not_before": 0, "texture": true, "mipmaps": mipmaps, "mode": "atex"}
+
+
+## Like ask(), but asks the browser courier worker to inflate a deflate stream off the main thread.
+## `then` receives (bytes: PackedByteArray, already_inflated: bool).
+func ask_inflated(path: String, then: Callable, away := 0.0) -> void:
+	if _busy.has(path): return
+	if _wait.has(path):
+		_wait[path].away = away
+		return
+	if here(path):
+		then.call(FileAccess.get_file_as_bytes(path), false)
+		return
+	_wait[path] = {"then": then, "away": away, "tries": 0, "not_before": 0, "inflated_cb": true, "mode": "inflate"}
 
 
 ## Whether this folder of the game is there, and in it the file `proof`: of some the page has a part from the start, such as the light copy of a car.
@@ -133,9 +160,34 @@ func _process(_dt: float) -> void:
 		if row.id:
 			var code := int(_courier.code(row.id))
 			if code >= 0:
-				var bytes := JavaScriptBridge.js_buffer_to_packed_byte_array(_courier.take(row.id)) if code == 200 else PackedByteArray()
-				_over(path, row)
-				_answer(path, row, HTTPRequest.RESULT_SUCCESS if code else HTTPRequest.RESULT_CANT_CONNECT, code, bytes)
+				if row.get("texture", false):
+					var tex: ImageTexture = null
+					var total_sz := 0
+					if code == 200:
+						var head_js = _courier.head(row.id, Pictures.HEADER_SIZE)
+						var head := JavaScriptBridge.js_buffer_to_packed_byte_array(head_js) if head_js != null else PackedByteArray()
+						var body_js = _courier.peek(row.id)
+						if Pictures.is_packed(head) and body_js != null:
+							var payload := JavaScriptBridge.js_buffer_to_packed_byte_array(body_js)
+							total_sz = head.size() + payload.size()
+							_over(path, row) # immediately detaches/frees JS ArrayBuffers via transfer(0)
+							tex = Pictures.texture_from_atex_parts(head, payload)
+							payload.clear()
+						else:
+							var bytes := JavaScriptBridge.js_buffer_to_packed_byte_array(body_js) if body_js != null else PackedByteArray()
+							total_sz = bytes.size()
+							_over(path, row)
+							tex = Pictures.texture_from_bytes(bytes, bool(row.get("mipmaps", true)))
+							bytes.clear()
+					else:
+						_over(path, row)
+					_answer_texture(path, row, HTTPRequest.RESULT_SUCCESS if code else HTTPRequest.RESULT_CANT_CONNECT, code, tex, total_sz)
+					continue
+				var did_inflate := bool(_courier.inflated(row.id)) if code == 200 else false
+				var body_js = _courier.peek(row.id) if code == 200 else null
+				var bytes := JavaScriptBridge.js_buffer_to_packed_byte_array(body_js) if body_js != null else PackedByteArray()
+				_over(path, row) # immediately detaches/frees JS ArrayBuffer via transfer(0)
+				_answer(path, row, HTTPRequest.RESULT_SUCCESS if code else HTTPRequest.RESULT_CANT_CONNECT, code, bytes, did_inflate)
 				continue
 		var come := int(_courier.come(row.id)) if row.id else int(row.line.get_downloaded_bytes())
 		if come > maxi(0, row.come): _hear()
@@ -167,7 +219,7 @@ func _fetch(path: String) -> void:
 	if _courier:
 		_count += 1
 		row.id = _count
-		_courier.ask(row.id, address(path))
+		_courier.ask(row.id, address(path), str(row.get("mode", "")))
 		return
 	var line := HTTPRequest.new()
 	row.line = line
@@ -186,14 +238,30 @@ func _fetch(path: String) -> void:
 		_again(path, row, error_string(error))
 
 
-func _answer(path: String, row: Dictionary, result: int, code: int, bytes: PackedByteArray) -> void:
+func _answer(path: String, row: Dictionary, result: int, code: int, bytes: PackedByteArray, already_inflated := false) -> void:
+	if row.get("texture", false):
+		var total_sz := bytes.size()
+		var tex: ImageTexture = Pictures.texture_from_bytes(bytes, bool(row.get("mipmaps", true))) if (result == HTTPRequest.RESULT_SUCCESS and code == 200) else null
+		bytes.clear()
+		_answer_texture(path, row, result, code, tex, total_sz)
+		return
 	if result == HTTPRequest.RESULT_SUCCESS and code == 200:
 		_hear()
 		# Who takes it may have gone meanwhile.
 		if not row.then.is_valid(): return
-		var taken: Variant = row.then.call(bytes)
+		var taken: Variant = row.then.call(bytes, already_inflated) if row.get("inflated_cb", false) else row.then.call(bytes)
 		if taken is bool and not taken: _again(path, row, "not what it should be")
 		else: arrived += bytes.size()
+	else: _again(path, row, "%d, %d" % [result, code])
+
+
+func _answer_texture(path: String, row: Dictionary, result: int, code: int, tex: ImageTexture, total_sz: int) -> void:
+	if result == HTTPRequest.RESULT_SUCCESS and code == 200:
+		_hear()
+		if not row.then.is_valid(): return
+		var taken: Variant = row.then.call(tex)
+		if taken is bool and not taken: _again(path, row, "not what it should be")
+		else: arrived += total_sz
 	else: _again(path, row, "%d, %d" % [result, code])
 
 
@@ -226,4 +294,6 @@ func _again(path: String, row: Dictionary, why: String) -> void:
 func address(path: String) -> String:
 	var name := "/".join(Array(path.trim_prefix("res://").split("/")).map(func(word): return word.uri_encode()))
 	if from.contains("://") or not OS.has_feature("web"): return from.path_join(name)
-	return str(JavaScriptBridge.eval("new URL(%s + '%s', document.baseURI).href" % ["(window.atumParts ?? 'parts/')" if from == "parts/" else "'%s'" % (from.trim_suffix("/") + "/").c_escape(), name.c_escape()]))
+	if from == "parts/":
+		return str(JavaScriptBridge.eval("((n)=>{const p=window.atumParts;if(p&&typeof p==='object'){const d=n.slice(0,n.lastIndexOf('/')+1),h=p[n]??p[d];if(h)return new URL(h.endsWith('/')?h+n.slice(d.length):h,document.baseURI).href;}return new URL((typeof p==='string'?p:'parts/')+n,document.baseURI).href})('%s')" % name.c_escape()))
+	return str(JavaScriptBridge.eval("new URL('%s' + '%s', document.baseURI).href" % [(from.trim_suffix("/") + "/").c_escape(), name.c_escape()]))

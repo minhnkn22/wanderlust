@@ -110,42 +110,72 @@ Fort Point is one stretch of open country as `atum/tools/landscape` makes them, 
 | Plans | `plans.py` | Microsoft's Planetary Computer | `aerial.json` (NAIP of 29 May 2024, USDA, public domain), `colour.json`, `far_ground.json` (USGS 3DEP at a third of an arc second), `far_photo.json` (Sentinel-2 of 14 July 2026, a day without fog; contains modified Copernicus Sentinel data 2026), `far.json` |
 | Colour, hills | `atum/tools/measuring/aerial.py`, `ground.py`, `atum/tools/landscape/colour.py`, `far.py` | those plans | `fort_point/ground.webp`, `fort_point/far.*`: the Marin headlands, Angel Island, Alcatraz and the city out to 24 km |
 | Bridge | `sheet.py`, `atum/tools/streets/suspension.py` | above | `bridge/` |
-| Fort | `fort.py` | the map's outline of the fort and its yard (relation 5504536), heights of the laser | `fort/`: 2,878 triangles. Outline and heights M; 88 windows on the land face, 66 gun ports towards the water, the gate, the granite bands and the brick's colour I, counted and judged in the two free photographs |
+| Fort | `fort.py` | the map's outline of the fort and its yard (relation 5504536), heights of the laser | `fort/`: 3,966 triangles. Outline and heights M; 88 windows on the land face, 66 gun ports towards the water, the gate, the granite bands and the brick's colour I, counted and judged in the two free photographs. The yard shows its three tiers of casemates as dark openings 4.9 m apart, and the light on the roof is an iron tower of 27 ft on four legs with its gallery and lantern (both I) |
 
-| Shore | `shore.py` | the laser's edge of the land | `shore/`: 2,039 boulders between the lowest tide and the road, 26 alone in the water, as rows that the game draws as copies of four shapes; 100 posts with their chain at the road's edge. The band and the edge M; each stone's place invented from a seed; sizes, colours, the posts' spacing and height I from the photographs |
+| Shore | `shore.py`, `atum/tools/measuring/stones.py` | the laser's edge of the land, its points between the water and the road | `shore/`: the wall where the tipped slope ends and the ground lies level (4.7 to 5.5 m, M): 601 m of it, a face of masonry, a coping, a strip of asphalt of 3.6 m, 200 stout posts 3 m apart and 0.85 m high with a heavy chain (I, from CaryXz5's photograph). 9,171 boulders as rows for the engine's scanned stones (`assets/stones/boulders`, Poly Haven, CC0), dark where the tide wets them: 1,502 as the laser saw them, each with its place, size and turn (M, kept in `map/riprap.json`), the smaller ones between them, those under water and 26 that stand alone made up from a seed (V) |
+| What the photograph painted | `paint.py` | `map/heights.npz`, `map/deck.png` | `fort_point/ground.webp` out of colour.py's picture: the sea one calm colour, so that only the engine's swell breaks; the bridge and its morning shadow taken off the land; the toll plaza's paving on the bluff taken for ground; paving by the water darkened to what asphalt reflects. The engine has no tool that calms a photographed sea: this is local, and would go into `colour.py` with a second place that needs it |
+| Plants | `ground.py` (`map/high.npz`), `growing.json`, `atum/tools/landscape/growth.py` | the laser's highest return over its ground, the photograph's green | `fort_point/growth.*`, `floor.webp`: 524 trees where the laser saw crowns, each its height (M), all taken for Monterey cypress (I), and scrub on a tenth of the ground, all of it coyote brush (a second kind would be a second picture of leaves in memory). The small white house by the cypresses is in `fort.py`: 5 by 9 m, eaves 3 m, ridge 4.6 m (M, the laser), white with a red roof (I). Drawn from `assets/plants/big_sur`, which Highway 1 has |
+| Cars | `cars.py` | the road's line, the laser's level strip beside it | `fort_point/parked.json`: 6 cars along the last straight before the fort (V; that cars stand there is in both photographs) |
 
-After the lead looked at step 2 the sheet changed: steel `#a8351f`, a little darker and redder; the south tower shows the seams of its cells (42 in wide, D; plates of 35 ft, I); the anchorage steps in twice towards its top, shows its pours in two greys and upright strips on its sides (I, from the photographs; its box M).
+### The steel by numbers (second pass)
+
+`views/sheets.py` measures the south tower's steel in `views/place_beside.jpg`, in both photographs and in the game's two pictures from the same spots: the brightest quarter of it, its middle and its darkest quarter, each as hue, as red over green in linear light (how pure the orange is) and as brightness beside the sky next to the tower. With the first pass's paint `#a8351f`:
+
+| | hue lit / middle / shaded | red over green | beside the sky |
+| --- | --- | --- | --- |
+| CaryXz5, morning | 15 / 14 / 13 | 2.8 / 3.2 / 3.3 | 0.99 / 0.81 / 0.47 |
+| game, 9.9 h | 15 / 15 / 13 | 3.8 / 4.4 / 6.5 | 0.84 / 0.69 / 0.50 |
+| David Ball, last light | 10 / 7 / 3 | 4.0 / 4.0 / 3.9 | 0.47 / 0.22 / 0.10 |
+| game, 16.4 h | 14 / 14 / 3 | 6.3 / 7.4 / 8.8 | 0.37 / 0.25 / 0.08 |
+
+What this says. The game's steel was never lighter than the photographs': beside its sky it is as bright or darker. It was purer: up to twice the red over green, most of all on shaded faces, and that is what reads as too orange and too light. The hue was right in the morning.
+
+- **The paint.** `#a8351f` has eleven times as much red as green. No face in either photograph has more than 4.4 times. The District's print formula turned to sRGB (`#F04A00`, 12.8 times) is purer still: it describes ink on paper, and paint that has stood in salt wind chalks. The paint is now `#8a3d2e` (5.5 times, hue 10, a fifth darker; I, from these two photographs). With it the morning reads 3.2 / 3.4 / 4.3 against the photograph's 2.9 / 3.3 / 3.5, hue 16 / 16 / 12 against 16 / 14 / 12, and 0.80 / 0.73 / 0.50 beside the sky against 1.00 / 0.82 / 0.46 (`views/place_numbers.json`, `_steel`).
+- **The light.** In the morning the rig's sun and sky do what the photograph's do. At the last light they do not, and the paint was not bent to hide it: the game's steel stays 4 to 7 degrees more orange (15 / 13 / 6 against 10 / 6 / 2) and purer (6.2 / 6.7 / 4.7 against 4.4 / 4.2 / 3.9), and its brightest faces are darker beside the sky (0.31 against 0.48). In David Ball's picture the sun is nearly down and the tower's east faces are lit by a wide pink sky; the rig lights them with a deep orange sun from low in the south-west and a blue-grey sky that carries no afterglow. That is the rig's sky at dusk, an engine matter (`lighting/light_rig.gd`), and is left for the lead.
+- Not known: how much of the photographs' greyness is the air of half a kilometre, the gloss of the paint under a bright sky, or the cameras. A measured colour of the real paint would settle it; the District publishes none, and the swatch of the paint it names nearest (Sherwin Williams "Fireweed") could not be read from the maker's page.
+
+After the lead looked at step 2 the sheet changed: steel `#a8351f`, a little darker and redder; the south tower shows the seams of its cells (42 in wide, D; plates of 35 ft, I); the anchorage steps in twice towards its top, shows its pours in two greys and upright strips on its sides (I, from the photographs; its box M). In the second pass the strips went and the two greys came close together (`#a39b8c`, `#9d9585`): the housing is plain pale concrete in both photographs, and the strips with the bands had made a grid of panels.
 
 `game/data/story/sf_fort/place.json` has the sea: still water at mean sea level, 0.97 m (M, NOAA); a swell of 0.4 m and 60 m from the west and the bay's silt in its colour (I, by eye beside the photographs). The aerial photograph shows cars as specks and no person; nothing of it tells who was there.
 
 The town tool needs `npm ci` in the engine's `tools/streets`; the pinned copy in `atum/` has none, so `build.py` was run from an engine checkout.
 
-### In Chrome (28 December 2026)
+### In Chrome (28 December 2026, after the second pass)
 
-`views/place.gd` shows the place without the story: the stretch on the engine's road and `sf_fort_point.gd` beside it. `views/place_page.sh` makes its page, `views/chrome.mjs` asks it for pictures: `views/place_chrome.jpg` (five spots at 8.1 h, 18.4 h and 22 h), `views/place_beside.jpg` (the spot of the two photographs at their hours, below them) and `views/place_numbers.json`.
+`views/place.gd` shows the place without the story: the stretch on the engine's road and `sf_fort_point.gd` beside it. `views/place_page.sh` makes its page, `views/chrome.mjs` asks it for pictures, `views/sheets.py` lays them out: `views/place_chrome.jpg` (six spots at 8.1 h, 18.4 h and 22 h: the wall, the heap, before the fort, the road with its cars, under the arch, from the car), `views/place_beside.jpg` (the two photographs, and below each the game from the photographer's spot at its hour, with a lens that sees as much) and `views/place_numbers.json`.
 
 | | Measured | Budget |
 | --- | --- | --- |
-| A frame, median, 1280 by 720 | 16.4 to 17.5 ms on the Mac mini that builds it (Chrome, WebGL 2, no threads) | 33 ms on a MacBook Air M2: not measured on one |
-| Draws | 27 to 215 | 600 |
-| Graphics memory | 221 MB | 250 MB |
-| Triangles | 0.55 to 1.95 million, most of them the sea's sheet and the far hills | |
-| The place's own files | 6.3 MB in `game/data/story/sf_fort`: bridge 2.3, hills 2.6, streets and land 0.7, shore 0.4, fort 0.3 | 40 MB more to download |
+| A frame, median, 1280 by 720 | 16.7 to 31.3 ms at the eighteen pictures of `place_chrome.jpg` on the Mac mini that builds it (Chrome, WebGL 2, no threads): 16.7 to 20 at four spots, 23 to 31 at the wall and the heap at dusk and at night. Right after loading, the first spot shows 71 ms and more while the ground still comes in | 33 ms on a MacBook Air M2: not measured on one |
+| Draws | 37 to 488 | 600 |
+| Graphics memory | 247.9 to 250.0 MB | 250 MB |
+| Triangles | 0.64 to 4.17 million: the sea's sheet, the far hills, 9,171 boulders, 524 trees and the scrub | |
+| The place's own files | 8.7 MB in `game/data/story/sf_fort`: fort_point (streets, land, hills, plants) 4.2, bridge 2.2, shore 1.9, fort 0.4 | 40 MB more to download |
+| With it, from the engine's shelves | boulders 5 MB (new to the game), the coast's plants 17 MB and two cars 9 MB (both in this game's `assets` already; whether the story's page has them by the time one reaches Fort Point is the page's matter) | |
 | Ready | 7.8 s from a local server | |
 
-The page itself is 111 MB, since it brings the engine and five scans of the ground whole; in the story those are there already when one arrives from Highway 1.
+How it came inside the budget, which it did not at first (336 MB, 819 draws):
+
+- Pictures that are read at run time are packed for the graphics card, as the engine does it for a browser (`pictures_pack.gd`): the boulders', the plants', the fort's brick. 336 to 259 MB.
+- The plants' picture for those that stand far off is halved at packing (768 by 1280): 251 MB. One kind of scrub, not two: 250 MB. It is at the limit, with nothing to spare.
+- Boulders are drawn in squares of 48 m to 320 m (were 24 m to 500 m), and stand on a layer that the towers' floodlights and the glow under the deck leave out: in a browser every light draws all it may touch once more. 819 to 488 draws.
+- A third model of car changed nothing and is gone all the same.
+
+The page itself is 222 MB (146 MB travel as 87), since it brings the engine, five scans of the ground, the plants, the boulders and two cars whole; in the story those are there already or come as parcels.
 
 ### Still wrong or missing
 
-- Beside the photographs (`views/place_beside.jpg`): the steel is still more orange and lighter than the deep red of both; the foreground lacks what makes them, the heap of boulders and the chain close to the eye (the stones that stand in the water read as small pyramids, and the white band on the water is the aerial photograph's surf, not surf); the cypresses left of the fort and the small house are missing; the eye stands higher and sees wider than either camera.
-- No fog. A layer with a top belongs in the engine's air (`lighting/air.gdshaderinc`), which every shader shares: left for a step of its own.
-- No plants on the bluff (`growth.py` was not run), no cypresses beside the fort, no people, no parked cars, no Warming Hut, no wharf: the wharf is a spit of land, as the laser's ground has it.
-- The aerial photograph colours the ground: the toll plaza and the bridge's own shadow lie painted on it, and under the arch the ground is the colour of the bridge seen from above.
-- The fort's yard is plain, its lighthouse a box, the bastions have no quoins, the sea wall is the ground's slope and not masonry.
-- Boulders are flat-shaded copies of four shapes. No surf runs up them: the sea only whitens where the photograph is white.
-- The arch's housing of sheeting, which both photographs show, is not there; the pylons' gates and the anchorage's inside are guessed.
-- Floodlights and the bounce under the deck are set by eye. Steel was judged in Chrome on one screen.
-- In the story: `tests/story.gd` passes with the place (STORY OK, 131 checks: the cut to `sf`, the stop at Fort Point by nearness, the pin to the hotel). Not run: `trip`, `saves` and the other checks of `tests/checks.json`, the regression suite, the production build, and the story's page in a browser with the parcel.
+- Beside the photographs (`views/place_beside.jpg`): at the last light the steel is more orange and purer than David Ball's, and its bright faces darker: the rig's dusk, see "The steel by numbers". The chain is a smooth rope, not links. Posts are plain tapered blocks without the photograph's iron caps and rust. The asphalt is dry: CaryXz5's is wet from spray and mirrors the sky. The scrub is the bright green of a photograph of May, where both pictures of December show dark green. The game's sky has no cloud. The arch has no sheeting over it, which David Ball's shows (works of 2006) and CaryXz5's does not.
+- Surf: the sea's own, a white sheet over the shallows that comes and goes with each crest. It does not run up single boulders or throw spray over the wall.
+- The wall's strip of asphalt lies up to 0.2 m over the ground, which the game draws every 2 m, with a skirt on its land side: a walker steps through its edge. Before the fort the ground between road and wall is the photograph's paving darkened, not asphalt with a kerb.
+- Six cars, two models, one behind the other on the bay side of the road (V). Where cars really stand was not read off the photograph, which `colour.py` has cleaned of them.
+- All trees are one kind, and the pack's cypress is a stand-in from Highway 1: a few of them are the tall narrow form, which the bluff does not have. Eucalyptus and pine are not told apart. The house has no windows or door and nobody is kept out of it.
+- The fort's yard is dark openings without arches or stairs; the bastions have no quoins; the light's height is recalled, not read.
+- No fog (a step of its own in the engine), no people, no Warming Hut, no wharf: the wharf is a spit of land, as the laser's ground has it.
+- On the bluff the toll plaza is ground colour without buildings, and where its paving was the colour is smooth.
+- The engine has `shade` and `bridges` in `colour.py` for shadows and for bridges that the map knows; here the bridge is not in the map (it is built from the laser), so `paint.py` uses the laser's own outline of the deck. Nothing in the engine calms a photographed sea; `paint.py` does it for this place.
+- Floodlights and the glow under the deck are set by eye.
+- In the story: `tests/story.gd` passes with the second pass (STORY OK, 131 checks, 28 December 2026; `python3 engine.py` finds the pinned engine untouched). Not run: `trip`, `saves` and the other checks of `tests/checks.json`, the regression suite, the production build, and the story's page in a browser. There the numbers above do not hold until `tools/story_web.py` packs the new parcels' pictures as `views/place_page.sh` does (`docs/story-slice.md`): unpacked the place takes 336 MB. Nothing was measured on a MacBook Air M2; on the Mac mini the heap at dusk and at night takes 30 to 31 ms, close to the 33.
 
 ## Not yet known
 

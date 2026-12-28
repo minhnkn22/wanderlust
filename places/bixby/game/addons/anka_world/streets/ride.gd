@@ -16,6 +16,9 @@ extends Node3D
 signal stuck
 signal arrived
 signal bumped(closing: float)
+signal pulled_in(stop: Dictionary)
+signal rejoined
+signal pull_in_aborted(reason: String)
 
 const Car := preload("../vehicles/car.gd")
 const Driver := preload("driver.gd")
@@ -83,6 +86,9 @@ func setup(on: Town, what: Dictionary) -> bool:
 	driver.stuck.connect(stuck.emit)
 	driver.arrived.connect(arrived.emit)
 	driver.bumped.connect(func(closing, _normal): bumped.emit(closing))
+	driver.pulled_in.connect(pulled_in.emit)
+	driver.rejoined.connect(rejoined.emit)
+	driver.pull_in_aborted.connect(pull_in_aborted.emit)
 	fleet.drivers = what.get("drivers", Fleet.people("res://assets/people"))
 	add_child(fleet)
 	if what.get("cars", 0) > 0: traffic.fill(what.cars, Fleet.kinds(models) + what.get("kinds", []))
@@ -217,6 +223,21 @@ func _begin(camera: Camera3D) -> void:
 
 ## Drives there by itself until a key is pressed. False if no way leads there.
 func go(to: Vector3) -> bool: return seated and driver.go(to)
+
+
+## Pulls off onto a clear shoulder beside `target` (Vector3 or stop Dictionary).
+func pull_in(target, opts := {}) -> Dictionary:
+	return driver.pull_in(target, opts) if seated else {"ok": false, "reason": "not_seated"}
+
+
+## Signals, waits for a safe gap, rejoins the lane, and drives on toward `to`.
+func rejoin(to := Vector3.INF) -> bool:
+	return seated and driver.rejoin(to)
+
+
+## Refuses or cancels an active pull-in while continuing assisted driving.
+func cancel_pull_in(resume_to := Vector3.INF) -> bool:
+	return seated and driver.cancel_pull_in(resume_to)
 
 
 ## Drives to some place far off, for whoever only wants to look out of the window. False if no way leads anywhere.

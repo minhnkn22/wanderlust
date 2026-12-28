@@ -93,6 +93,7 @@ func _ready() -> void:
 func build() -> void:
 	var look: Dictionary = place.look
 	road.look = {"scans": scans, "ground": look.ground, "sea": place.sea, "cars": "res://assets/cars", "people": "res://assets/people/lookout", "bind": rig.bind,
+		"compress_land": OS.has_feature("web"),
 		"plants": {"folder": "res://assets/plants/big_sur", "scrub": look.scrub, "trees": look.trees, "under": look.under,
 			# Beyond that a redwood of 40 metres shows a tenth of its 40,000 triangles.
 			"far": {"near": 24.0}},
@@ -117,6 +118,7 @@ func build() -> void:
 			"sandstone": wet.over(scans.surface("rock_face_03", Color(0.94, 0.98, 1.06), true), {"puddles": 0.0}),
 			"cover": wet.over(scans.surface("gravel_road", Color(1.37, 1.68, 1.81))),
 			"steel": plain(Color(0.5, 0.51, 0.52), {"puddles": 0.0, "porous": 0.0})}}
+	if OS.has_feature("web"): road.max_stretches = 2
 	add_child(road)
 	road.open("res://data/road.json", "res://data/stretches")
 	road.moved.connect(go_over)

@@ -66,8 +66,34 @@ func _anew() -> void:
 
 
 ## The streets of a town as `roads`, off the network its traffic drives on (streets/network.gd): `chart.show_ground({"roads": Chart.lanes(ride.traffic.net)})`.
+## Prunes 2D collinear points introduced only by 3D elevation slopes (< 0.05 m chord error, sub-pixel on the minimap).
 static func lanes(net) -> Array:
-	return net.at.map(func(line): return [3.6, PackedVector2Array(Array(line).map(func(p): return Vector2(p.x, p.z)))])
+	var out := []
+	out.resize(net.at.size())
+	var k := 0
+	for line3: PackedVector3Array in net.at:
+		var n := line3.size()
+		var line := PackedVector2Array()
+		if n > 0:
+			var first := Vector2(line3[0].x, line3[0].z)
+			line.append(first)
+			var last := first
+			for i in range(1, n - 1):
+				var cur := Vector2(line3[i].x, line3[i].z)
+				if last.distance_squared_to(cur) <= 0.0001: continue
+				var nxt := Vector2(line3[i + 1].x, line3[i + 1].z)
+				var seg := nxt - last
+				var seg_len := seg.length()
+				if seg_len < 1e-6: continue
+				if absf((cur.x - last.x) * seg.y - (cur.y - last.y) * seg.x) / seg_len > 0.05:
+					line.append(cur)
+					last = cur
+			if n > 1:
+				var end_pt := Vector2(line3[n - 1].x, line3[n - 1].z)
+				if last.distance_squared_to(end_pt) > 0.0001: line.append(end_pt)
+		out[k] = [3.6, line]
+		k += 1
+	return out
 
 
 static func _joined(polygons: Array) -> ArrayMesh:

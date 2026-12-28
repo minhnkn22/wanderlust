@@ -62,6 +62,7 @@ var stamps := {}
 var paid_venues := {}
 var checked_in_venues := {}
 var applied_legs := {}
+var leg_driven_m := 0.0
 var card_index := 0
 var end_card_open := false
 var free_roam := false
@@ -143,30 +144,257 @@ func service_label(stop: Dictionary) -> String:
 		return "Charge / fuel here · %s" % str(stop.get("name", "Fuel stop"))
 	if kinds.has("restroom"):
 		return "Use restroom · %s" % str(stop.get("name", "Restroom"))
+	if kinds.has("lodging") or kinds.has("hotel") or kinds.has("motel") or kinds.has("rest"):
+		return "Rest here · %s" % str(stop.get("name", "Lodging"))
+	if kinds.has("food") or kinds.has("cafe") or kinds.has("restaurant") or kinds.has("market"):
+		return "Food & drink · %s" % str(stop.get("name", "Cafe"))
+	if kinds.has("water"):
+		return "Get water · %s" % str(stop.get("name", "Water"))
 	return "Use service"
 
 
-func use_service(stop: Dictionary) -> Dictionary:
+func service_matches_need(stop: Dictionary, need_id: String) -> bool:
+	var kinds: Array = stop.get("services", [])
+	if kinds.is_empty() or need_id == "":
+		return false
+	var pid := str(trip.rules.power.get("id", "battery"))
+	var r_need := str(trip.rules.rest.get("restroom_need", "comfort"))
+	if need_id == pid:
+		return kinds.has("charge") or kinds.has("fuel")
+	if need_id == r_need:
+		return kinds.has("restroom")
+	match need_id:
+		"food":
+			return kinds.has("food") or kinds.has("cafe") or kinds.has("restaurant") or kinds.has("market")
+		"water":
+			return kinds.has("water") or kinds.has("cafe") or kinds.has("food") or kinds.has("market")
+		"energy":
+			return kinds.has("lodging") or kinds.has("hotel") or kinds.has("motel") or kinds.has("rest")
+	return false
+
+
+func _service_item_for(stop: Dictionary, need_id: String) -> String:
+	var items: Dictionary = trip.rules.get("items", {})
+	var kinds: Array = stop.get("services", [])
+	if need_id == "food":
+		var prefer_meal := (kinds.has("cafe") or kinds.has("restaurant")) and items.has("meal")
+		if prefer_meal:
+			var meal_price := int(items.meal.get("price", 0))
+			if cash_cents >= meal_price or not items.has("food"):
+				return "meal"
+		return "food" if items.has("food") else ("meal" if items.has("meal") else "")
+	if need_id == "water":
+		return "water" if items.has("water") else ""
+	return ""
+
+
+func service_cost(stop: Dictionary, need_id: String) -> int:
+	if stop.is_empty() or need_id == "":
+		return 0
+	var pid := str(trip.rules.power.get("id", "battery"))
+	var r_need := str(trip.rules.rest.get("restroom_need", "comfort"))
+	if need_id == pid or need_id == r_need:
+		return 0
+	var prices: Dictionary = stop.get("prices", {})
+	if need_id == "energy":
+		var hrs := trip.sleep_length()
+		var long_h := float(trip.rules.rest.get("long_hours", 8.0))
+		if hrs >= long_h and prices.has("rest_long"):
+			return int(prices.rest_long)
+		if hrs < long_h and prices.has("rest_short"):
+			return int(prices.rest_short)
+		return trip.room_rate(hrs)
+	if prices.has(need_id):
+		return int(prices[need_id])
+	var item_key := _service_item_for(stop, need_id)
+	if item_key != "":
+		return int(trip.rules.get("items", {}).get(item_key, {}).get("price", 0))
+	return 0
+
+
+func can_afford_service(stop: Dictionary, need_id: String) -> bool:
+	return cash_cents >= service_cost(stop, need_id)
+
+
+## Finds the first urgent need (ordered by Trip.urgent_needs) that has a reachable stop ahead.
+## Returns `{"need": String, "stop": Dictionary}` or `{}` when no urgent need has a stop ahead.
+func pick_best_service_stop(stretch_id: String, car_pos: Vector3, heading: Vector3, refused := {}, extra_stretches := []) -> Dictionary:
+	for need in trip.urgent_needs():
+		var cand := pick_service_stop(stretch_id, car_pos, heading, need, refused, extra_stretches)
+		if not cand.is_empty():
+			return {"need": need, "stop": cand}
+	return {}
+
+
+func service_reason_text(need_id: String) -> String:
+	var pid := str(trip.rules.power.get("id", "battery"))
+	if need_id == pid:
+		return "low battery" if bool(trip.rules.power.get("electric", true)) else "low fuel"
+	match need_id:
+		"comfort": return "restroom break"
+		"food": return "food stop"
+		"water": return "water stop"
+		"energy": return "rest stop"
+	return need_id
+
+
+## Picks the ahead service stop in `stretch_id` (and optionally upcoming `extra_stretches`
+## formatted as `[{"id": sid, "offset": Vector2(dx, dz)}]`) for `need_id`, skipping `refused`.
+## For power/battery, picks the LAST reachable stop before reserve runs out (so we don't stop early if a further one is safely reachable).
+func pick_service_stop(stretch_id: String, car_pos: Vector3, heading: Vector3, need_id: String, refused := {}, extra_stretches := []) -> Dictionary:
+	if stretch_id == "" or need_id == "":
+		return {}
+	var flat_h := Vector2(heading.x, heading.z)
+	if flat_h.length_squared() > 1e-6:
+		flat_h = flat_h.normalized()
+	else:
+		flat_h = Vector2(0.0, -1.0)
+	var groups := [{"id": stretch_id, "offset": Vector2.ZERO, "ahead_stretch": false}]
+	for row in extra_stretches:
+		if row is Dictionary and str(row.get("id", "")) != "":
+			groups.append({"id": str(row.id), "offset": row.get("offset", Vector2.ZERO), "ahead_stretch": true})
+	var ahead := []
+	for grp in groups:
+		var sid_group: String = grp.id
+		var off: Vector2 = grp.offset
+		var is_next: bool = grp.ahead_stretch
+		var max_dist := 14000.0 if is_next else 6500.0
+		for sv in services_in_stretch(sid_group):
+			var sid := str(sv.get("id", ""))
+			if sid == "" or bool(refused.get(sid, false)):
+				continue
+			if not service_matches_need(sv, need_id):
+				continue
+			var at: Array = sv.get("at", [])
+			if at.size() < 2:
+				continue
+			var wx := float(at[0]) + off.x
+			var wz := float(at[1]) + off.y
+			var delta := Vector2(wx - car_pos.x, wz - car_pos.z)
+			var dist := delta.length()
+			if dist < 24.0 or dist > max_dist:
+				continue
+			if not is_next and delta.normalized().dot(flat_h) < 0.15:
+				continue
+			var entry: Dictionary = sv.duplicate(true)
+			entry["local_at"] = [wx, wz]
+			ahead.append([dist, entry])
+	if ahead.is_empty():
+		return {}
+	ahead.sort_custom(func(a, b): return a[0] < b[0])
+	var pid := str(trip.rules.power.get("id", "battery"))
+	if need_id == pid:
+		var electric := bool(trip.rules.power.get("electric", true))
+		var range_m := float(trip.rules.power.get("range_m", 492459.264))
+		var rem_m := (trip.power / 100.0) * range_m
+		var safe_m := maxf(0.0, rem_m - 4000.0)
+		# For EVs, prefer real charging stations over plain fuel stops whenever one is reachable.
+		var pool := ahead
+		if electric:
+			var chargers := ahead.filter(func(r): return (r[1].get("services", []) as Array).has("charge"))
+			if not chargers.is_empty():
+				pool = chargers
+		# Prefer a suitable stop in the current stretch before deferring to the next stretch.
+		var local_pool := pool.filter(func(r): return str(r[1].get("stretch", "")) == stretch_id)
+		var pick_from := local_pool if not local_pool.is_empty() else pool
+		var chosen: Dictionary = {}
+		for row in pick_from:
+			if float(row[0]) <= safe_m:
+				chosen = row[1]
+		if not chosen.is_empty():
+			return chosen
+		# If already inside reserve margin, take the nearest stop ahead we can still reach (or closest).
+		return pick_from[0][1]
+	return ahead[0][1]
+
+
+func use_service(stop: Dictionary, need_id := "") -> Dictionary:
 	if trip.is_charging():
 		trip.stop_charge()
 		var msg := "Unplugged · %d%%" % roundi(battery)
 		last_notice = msg
-		return {"ok": true, "action": "unplug", "message": msg}
+		return {"ok": true, "gained": false, "action": "unplug", "message": msg}
 	if stop.is_empty():
 		return {"ok": false}
 	var kinds: Array = stop.get("services", [])
-	var wants_power := kinds.has("charge") or kinds.has("fuel")
-	if wants_power and (not kinds.has("restroom") or battery < 99.0 or comfort >= 30.0):
+	var pid := str(trip.rules.power.get("id", "battery"))
+	var r_need := str(trip.rules.rest.get("restroom_need", "comfort"))
+	var target := need_id
+	if target == "":
+		var wants_power := kinds.has("charge") or kinds.has("fuel")
+		if wants_power and (not kinds.has("restroom") or battery < 99.0 or comfort >= 30.0):
+			target = pid
+		elif kinds.has("restroom"):
+			target = r_need
+		elif service_matches_need(stop, "energy") and energy < 80.0:
+			target = "energy"
+		elif service_matches_need(stop, "food") and food <= water:
+			target = "food"
+		elif service_matches_need(stop, "water"):
+			target = "water"
+	if target == "" or not service_matches_need(stop, target):
+		return {"ok": false, "reason": "unsupported"}
+	if target == pid:
 		var ch := trip.start_charge()
 		last_notice = str(ch.get("message", ""))
 		ch["action"] = "charge"
+		ch["gained"] = bool(ch.get("ok", false))
 		return ch
-	if kinds.has("restroom"):
+	if target == r_need:
+		var before_r := float(trip.needs.get(r_need, 100.0))
+		if before_r >= 99.9:
+			return {"ok": false, "reason": "full", "gained": false}
 		var rr := trip.service_restroom()
+		var gained_r := float(trip.needs.get(r_need, 100.0)) > before_r + 0.01
 		last_notice = str(rr.get("message", "Restroom break"))
 		rr["action"] = "restroom"
+		rr["gained"] = gained_r
+		rr["ok"] = bool(rr.get("ok", false)) and gained_r
 		return rr
-	return {"ok": false}
+	if target == "food" or target == "water":
+		var before_v := float(trip.needs.get(target, 100.0))
+		if before_v >= 99.9:
+			return {"ok": false, "reason": "full", "gained": false}
+		var item_key := _service_item_for(stop, target)
+		if item_key == "":
+			return {"ok": false, "reason": "unsupported", "gained": false}
+		var spec: Dictionary = trip.rules.get("items", {}).get(item_key, {})
+		var price := service_cost(stop, target)
+		var item_name := str(spec.get("name", item_key))
+		if cash_cents < price:
+			var no_msg := "Not enough cash for %s (%s)" % [item_name, money_text(price)]
+			last_notice = no_msg
+			return {"ok": false, "reason": "no_cash", "gained": false, "message": no_msg}
+		trip.cash -= price
+		trip.consume(item_key)
+		var after_v := float(trip.needs.get(target, 100.0))
+		var gained := after_v > before_v + 0.01
+		var ok_msg := ("%s · Free" % item_name) if price == 0 else ("%s · %s" % [item_name, money_text(price)])
+		last_notice = ok_msg
+		return {"ok": gained, "gained": gained, "action": target, "item": item_key, "cost": price, "message": ok_msg}
+	if target == "energy":
+		var before_e := float(trip.needs.get("energy", 100.0))
+		if before_e >= 99.9:
+			return {"ok": false, "reason": "full", "gained": false}
+		var hrs := trip.sleep_length()
+		var price := service_cost(stop, "energy")
+		if cash_cents < price:
+			var no_msg := "Not enough cash to rest (%s)" % money_text(price)
+			last_notice = no_msg
+			return {"ok": false, "reason": "no_cash", "gained": false, "message": no_msg}
+		trip.cash -= price
+		var sl := trip.sleep(hrs, true, true)
+		var after_e := float(trip.needs.get("energy", 100.0))
+		var gained := after_e > before_e + 0.01
+		var ok_msg := "Rested %d h · %s" % [roundi(hrs), money_text(price)]
+		last_notice = ok_msg
+		sl["ok"] = gained
+		sl["gained"] = gained
+		sl["action"] = "rest"
+		sl["cost"] = price
+		sl["message"] = ok_msg
+		return sl
+	return {"ok": false, "reason": "unsupported", "gained": false}
 
 
 func open_dict(parsed: Dictionary, venue_map: Dictionary) -> bool:
@@ -201,6 +429,7 @@ func reset() -> void:
 	paid_venues = {}
 	checked_in_venues = {}
 	applied_legs = {}
+	leg_driven_m = 0.0
 	for cp in checkpoints:
 		preview_stamps[str(cp.id)] = false
 	end_card_open = false
@@ -375,10 +604,14 @@ func advance_cut() -> Dictionary:
 	var sim := {"distance_m": 0.0, "road_pay": 0, "notices": []}
 	if leg_m > 0.0 and not applied_legs.get(leg_key, false) and not applied_legs.get("visit:" + cp_id, false):
 		applied_legs[leg_key] = true
-		var cut_speed := float(data.get("trip", {}).get("cut_speed_mps", 24.0))
-		sim = trip.simulate_leg(leg_m, cut_speed, {"dt": 1.0, "on_highway": true})
-		# Whoever skips a road also made the stops on it: nobody arrives with an empty battery, and what they had above this stays.
-		trip.raise_to(data.get("trip", {}).get("skip_leaves", {}))
+		# Subtract distance already driven since the previous checkpoint so driving + N never double-counts a leg.
+		var remaining_m := maxf(0.0, leg_m - leg_driven_m)
+		if remaining_m > 0.0:
+			var cut_speed := float(data.get("trip", {}).get("cut_speed_mps", 24.0))
+			sim = trip.simulate_leg(remaining_m, cut_speed, {"dt": 1.0, "on_highway": true})
+			# Whoever skips a road also made the stops on it: nobody arrives with an empty battery, and what they had above this stays.
+			trip.raise_to(data.get("trip", {}).get("skip_leaves", {}))
+	leg_driven_m = 0.0
 	if not visit:
 		preview_stamps[cp_id] = true
 	if next_scene != "":
@@ -407,7 +640,9 @@ func advance_cut() -> Dictionary:
 
 ## Advances live clock, needs, battery, road pay, and charging. Returns `{notices, road_pay, charge_done}`.
 func step_trip(dt: float, speed_mps: float, walking: bool, on_highway: bool, moved_m := -1.0) -> Dictionary:
+	var before_m := trip.distance_m
 	var res := trip.step(dt, speed_mps, walking, 1.0, on_highway, moved_m)
+	leg_driven_m += maxf(0.0, trip.distance_m - before_m)
 	if not res.notices.is_empty():
 		last_notice = str(res.notices[0])
 	return res
@@ -434,6 +669,8 @@ func check_proximity(pos: Vector3, stretch_id := "") -> Dictionary:
 		var dist := Vector2(pos.x - target.x, pos.z - target.z).length()
 		if dist <= float(cp.get("radius", 45.0)):
 			preview_stamps[cp_id] = true
+			applied_legs["cut:" + cp_id] = true
+			leg_driven_m = 0.0
 			var msg := _arrival_text(cp)
 			last_notice = msg
 			return {"ok": true, "id": cp_id, "name": str(cp.get("name", cp_id)), "message": msg}
@@ -510,6 +747,7 @@ func pay_order(venue_id: String, item_ids := [], tip_percent := -1) -> Dictionar
 		if str(cp.get("rule", "")) == "order" and str(cp.get("venue", "")) == venue_id:
 			preview_stamps[str(cp.id)] = true
 			earned_id = str(cp.id)
+			leg_driven_m = 0.0
 	var msg := "Paid %s at %s (%s)" % [
 		money_text(total),
 		str(venues[venue_id].get("name", venue_id)),
@@ -537,6 +775,7 @@ func check_in(venue_id: String) -> Dictionary:
 		if str(cp.get("rule", "")) == "checkin" and str(cp.get("venue", "")) == venue_id:
 			preview_stamps[str(cp.id)] = true
 			earned_id = str(cp.id)
+			leg_driven_m = 0.0
 	if not already and not free_roam and earned_id != "":
 		end_card_open = true
 	var msg := str(v.get("welcome", "Checked in."))
@@ -587,6 +826,7 @@ func add_driven_metres(metres: float) -> void:
 	if metres > 0.0 and is_finite(metres):
 		var prev := trip.distance_m
 		trip.distance_m += metres
+		leg_driven_m += metres
 		trip._apply_road_pay(prev, trip.distance_m)
 
 
@@ -733,6 +973,7 @@ func snapshot() -> Dictionary:
 		"paid_venues": paid_venues.duplicate(true),
 		"checked_in_venues": checked_in_venues.duplicate(true),
 		"applied_legs": applied_legs.duplicate(true),
+		"leg_driven_m": leg_driven_m,
 		"card_index": card_index,
 		"end_card_open": end_card_open,
 		"free_roam": free_roam,
@@ -776,6 +1017,8 @@ func restore(from: Dictionary) -> void:
 	var saved_legs = from.get("applied_legs", {})
 	if saved_legs is Dictionary:
 		applied_legs = saved_legs.duplicate(true)
+	if from.has("leg_driven_m") and is_finite(float(from.leg_driven_m)):
+		leg_driven_m = maxf(0.0, float(from.leg_driven_m))
 	card_index = int(from.get("card_index", card_index))
 	end_card_open = bool(from.get("end_card_open", end_card_open))
 	free_roam = bool(from.get("free_roam", free_roam))
