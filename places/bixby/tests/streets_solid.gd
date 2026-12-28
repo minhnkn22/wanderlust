@@ -1,6 +1,6 @@
 extends SceneTree
 ## What stands beside the streets from Dewey Street to Berkeley Street and on to the Pacific Coast Highway is solid and in nobody's way:
-##   GODOT --headless --path GAME --script tests/streets_solid.gd [-- way | sea | things]
+##   timeout 400 GODOT --headless --path GAME --script tests/streets_solid.gd [-- way | sea | things]     # a script error does not end it
 ## The car drives itself there and back among parked cars, trunks and posts, and touches none. Then it is driven into a trunk, a parked car, a hedge and a signal, is stopped by each, and gets away.
 const Town := preload("res://addons/anka_world/streets/town.gd")
 const Traffic := preload("res://addons/anka_world/streets/traffic.gd")
@@ -54,15 +54,19 @@ func run(only: PackedStringArray) -> void:
 	print("dressed in %d ms" % (Time.get_ticks_msec() - began))
 	var walls: int = town.footing._walls.size() / 5
 	check(walls > 5000 and town.footing.blocks.is_empty(), "%d walls, %d blocks" % [walls, town.footing.blocks.size()])
+	# A parcel of houses alone has no cars, signals or things. It has walls.
+	var kerbs: Array = streets.parts.filter(func(part): return "sm_street" in part.brings)
+	var homes: Array = streets.parts.filter(func(part): return "sm_homes" in part.brings)
+	check(kerbs.size() >= 3 and not homes.is_empty() and homes.all(func(part): return part.homes != null and part.homes.told.walls.size() > 20), "%d stretches of kerb, %d of houses" % [kerbs.size(), homes.size()])
 	check(whole.parked.cars.size() > 150, "only %d cars stand at the kerb" % whole.parked.cars.size())
-	for part in streets.parts:
+	for part in kerbs:
 		var told: int = JSON.parse_string(FileAccess.get_file_as_string(part.folder("sm_street") + "/block.json")).cars.size()
 		check(part.parked.cars.size() == told, "%d cars of %d at the kerb of sm_street%s" % [part.parked.cars.size(), told, part.word])
 	var sheet := Car.sheet_of("res://assets/cars/model_y")
 	var traffic := Traffic.new()
 	traffic.setup(town.network(), 1)
 	var bodies := []
-	for part in streets.parts: bodies.append_array(part.parked.bodies())
+	for part in kerbs: bodies.append_array(part.parked.bodies())
 	traffic.stand(bodies)
 	var driver := Driver.new()
 	driver.setup(town.footing, traffic, {}, {"length": sheet.size[0], "width": sheet.size[1], "axles": Car.axles(sheet)})
