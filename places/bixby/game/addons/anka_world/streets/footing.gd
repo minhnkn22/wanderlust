@@ -27,6 +27,8 @@ var _rooms_in := {} # block -> those that reach into it
 var breaches := {}
 ## What moves and stops only those who walk, such as cars: name -> { at, size, rotation }, as in `blocks`.
 var bodies := {}
+# Rows of walls that have been added, by their hash.
+var _told := {}
 var kerb := 0.0
 var cell := 0.1
 var size := 64.0
@@ -78,6 +80,7 @@ func open_from_bytes(plan: Dictionary, folder: String, levels_bytes: PackedByteA
 	for row in plan.sections: _rows[Vector2i(roundi(row.at[0] / size), roundi(row.at[1] / size))] = row
 	_levels = levels_bytes
 	_walls = walls_bytes.to_float32_array()
+	_told.clear()
 	_feet.resize(_walls.size() / 5)
 	_feet.fill(-INF)
 	if sort_now: _sort_walls(0)
@@ -133,6 +136,7 @@ func release_memory() -> void:
 	_levels = PackedByteArray()
 	_open.clear()
 	_walls = PackedFloat32Array()
+	_told.clear()
 	_feet = PackedFloat32Array()
 	_near.clear()
 	_rows.clear()
@@ -151,7 +155,11 @@ func _sort_walls(first: int) -> void:
 
 
 ## More walls, such as the railings of a bridge: rows of x, z, x, z, the height of the top and that of the foot, or without the last if it goes all the way down.
+## The same rows told twice count once: what comes and goes with the eye need not remember whether the ground knows it already.
 func add_walls(rows: Array) -> void:
+	var told := hash(rows)
+	if _told.has(told): return
+	_told[told] = true
 	var first := _walls.size() / 5
 	for row in rows:
 		_walls.append_array(PackedFloat32Array(row.slice(0, 5)))

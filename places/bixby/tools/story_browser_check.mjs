@@ -197,6 +197,7 @@ await sleep(300)
 
 const checks = []
 const drives = []
+let aheadBefore = null
 const roadSamples = []
 const assert = (ok, msg) => {
   checks.push({ ok: Boolean(ok), msg })
@@ -550,6 +551,20 @@ if (mode === 'road') {
   await listen('drive')
   assert(s.drivenMetres > setOff + 90 && s.itself, `It gets on (${(s.drivenMetres - setOff).toFixed(0)} m in 32 s)`)
 
+  // The houses and gardens of the first streets, along the road and to its sides.
+  for (const [name, at] of Object.entries({
+    '0250-on': [316.74, 18.48, 1175.06, 288.01, 18.98, 1134.13],
+    '0250-left': [316.74, 18.48, 1175.06, 275.81, 18.98, 1203.78],
+    '0500-on': [172.99, 35.19, 970.37, 140.68, 35.69, 932.21],
+    '0500-right': [172.99, 35.19, 970.37, 211.15, 35.69, 938.06],
+  })) {
+    await page.evaluate((v) => window.storyDebug.look(...v), at)
+    await sleep(3000)
+    await shoot('town-' + name)
+  }
+  await page.evaluate(() => window.storyDebug.look())
+  await sleep(1500)
+
   // 3b. The rest of the 3.7 km is driven in a test of its own. Set down in the bay, still in the car.
   await page.evaluate(() => window.storyDebug?.walkToAnchor('sm/bubueys', 'bay'))
   await sleep(4000)
@@ -594,6 +609,71 @@ if (mode === 'road') {
   await sleep(300)
   s = await getState()
   assert(s.cashCents === cashBefore - 2013, `No duplicate charge on repeat order (cash=${s.cashCents})`)
+
+  // 4b. On to the sea: Olympic Boulevard, 14th Street, the boulevard and Ocean Avenue as whoever drives there finds them.
+  await page.evaluate(() => { window.__frames = [] })
+  for (const [name, at] of Object.entries({
+    olympic: [-959.4, 48.9, -757.24, -1004.4, 49.7, -735.5],
+    colorado: [-1640.02, 37.5, -60.92, -1675.2, 38.3, -25.4],
+    boulevard: [-2999.96, 30.0, 325.95, -3036.0, 30.8, 360.6],
+    ocean: [-3771.17, 31.9, 372.92, -3805.9, 32.7, 336.9],
+    pier: [-3928.41, 29.7, 282.66, -3906.9, 30.5, 327.8],
+    incline: [-4110.72, 14.7, 111.39, -4151.4, 15.5, 82.3],
+  })) {
+    await page.evaluate((v) => window.storyDebug.look(...v), at)
+    await sleep(5000)
+    await shoot('sea-' + name)
+  }
+  await page.evaluate(() => window.storyDebug.look())
+  drives.push('looks along the way to the sea: ' + await frames())
+  // N sets one down on the Incline, in the lane and behind the curtain. Then the car drives itself down to the highway.
+  await page.keyboard.press('KeyN')
+  await page.waitForFunction(() => window.storyState.previewCount === 3 && !window.storyState.changing, null, { timeout: 30000 }).catch(() => {})
+  s = await getState()
+  assert(s.previewCount === 3 && s.activeScene === 'sm' && Math.hypot(s.x + 3975.1, s.z - 229.9) < 15, `N reaches the California Incline (${s.previewCount}, ${s.x}, ${s.z})`)
+  assert(s.stood, 'and all that one sees there stands')
+  await shoot('sea-arrive')
+  if (!s.seated) await page.keyboard.press('KeyF')
+  for (let i = 0; i < 80 && !(await getState()).seated; i++) await sleep(100)
+  await sleep(2500)
+  await page.evaluate(() => { window.__frames = [] })
+  await page.keyboard.press('KeyG')
+  await sleep(400)
+  s = await getState()
+  assert(s.seated && s.itself, 'The car knows the way down to the highway')
+  const top = s.drivenMetres
+  // Five pictures on the way down, and then on until the car is at the highway by itself.
+  for (let part = 0; part < 24 && (part < 5 || (await getState()).previewCount === 3); part++) {
+    await sleep(7000)
+    if (part < 5) await shoot(`sea-drive-${part}`)
+    s = await getState()
+    drives.push(`Incline ${(s.drivenMetres - top).toFixed(0)} m: ${await frames()}`)
+  }
+  assert(s.previewCount === 4 && s.activeScene === 'sm', `It drives to the Pacific Coast Highway by itself (${s.previewCount}, ${(s.drivenMetres - top).toFixed(0)} m)`)
+  await sleep(1500)
+  await shoot('sea-highway')
+  if (!recordOut) {
+    // Whoever opens the page again here finds the streets standing when the curtain lifts.
+    aheadBefore = await page.evaluate(() => { const a = window.atumAhead; return a && { all: a.all, done: a.done, missed: a.missed } })
+    if (s.itself) await page.keyboard.press('KeyG')
+    await page.keyboard.down('Space')
+    for (let i = 0; i < 80 && (await getState()).speed > 0.1; i++) await sleep(100)
+    await page.keyboard.up('Space')
+    await page.evaluate(() => { sessionStorage.setItem('storyKeepSave', '1'); window.storyDebug.saveNow() })
+    await sleep(1200)
+    const left = await getState()
+    const t = Date.now()
+    await page.reload({ waitUntil: 'commit' })
+    await page.waitForFunction(() => window.curtain === 'open' && window.storyState?.ready === true, null, { timeout: 90000 })
+    s = await getState()
+    await shoot('sea-again')
+    assert(s.stood && s.previewCount === 4 && Math.hypot(s.x - left.x, s.z - left.z) < 5, `The page opened again at the highway, whole (${s.stood}, ${s.previewCount}, ${Math.hypot(s.x - left.x, s.z - left.z).toFixed(1)} m off)`)
+    drives.push(`opened again at the highway in ${((Date.now() - t) / 1000).toFixed(1)} s`)
+  }
+  // The rest is skipped on foot.
+  await page.keyboard.press('KeyF')
+  await sleep(2500)
+  assert((await getState()).seated === false, 'Out of the car beside the highway')
 
   // 5. Advance through the 13 unbuilt legs + Fort Point (14 presses of N)
   const drivenBeforeCuts = s.drivenMetres
@@ -700,6 +780,7 @@ const report = {
   bytesBeforeMove: firstMoveBytes,
   totalTransferBytes: transferBytes,
   ahead: aheadStats,
+  aheadBefore,
   memory: mem,
   frames: frameStats,
   scenes,

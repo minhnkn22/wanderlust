@@ -138,6 +138,12 @@ func cancel(path: String) -> void:
 		_over(path, row)
 
 
+## Nobody comes for this folder any more: it is not fetched on, and what came of it goes. bring() brings it again.
+func leave(folder: String) -> void:
+	cancel(folder + ".pck")
+	drop_pack(folder)
+
+
 func waiting() -> int:
 	return _wait.size() + _busy.size()
 

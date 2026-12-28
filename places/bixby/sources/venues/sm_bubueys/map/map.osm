@@ -651,8 +651,6 @@
     <tag k="building:units" v="1" />
     <tag k="ele" v="54.7" />
     <tag k="height" v="6.1" />
-    <tag k="lacounty:ain" v="4268011014" />
-    <tag k="lacounty:bld_id" v="421847834575" />
     <tag k="name" v="Media Park" />
     <tag k="start_date" v="1978" />
   </way>
@@ -668,8 +666,6 @@
     <tag k="building" v="industrial" />
     <tag k="ele" v="51.9" />
     <tag k="height" v="4.5" />
-    <tag k="lacounty:ain" v="4268010015" />
-    <tag k="lacounty:bld_id" v="421193833898" />
     <tag k="start_date" v="1945" />
   </way>
   <way id="398353627">
@@ -874,16 +870,9 @@
     <nd ref="4248690676" />
     <nd ref="4248691450" />
     <nd ref="4248691692" />
-    <tag k="addr:city" v="Santa Monica" />
-    <tag k="addr:housenumber" v="1757" />
-    <tag k="addr:postcode" v="90404" />
-    <tag k="addr:state" v="CA" />
-    <tag k="addr:street" v="Stanford Court" />
     <tag k="building" v="industrial" />
     <tag k="ele" v="56.7" />
     <tag k="height" v="9.4" />
-    <tag k="lacounty:ain" v="4268009016" />
-    <tag k="lacounty:bld_id" v="421087834219" />
     <tag k="start_date" v="1955" />
   </way>
   <way id="425580178">
@@ -903,8 +892,6 @@
     <tag k="building" v="industrial" />
     <tag k="ele" v="55.4" />
     <tag k="height" v="7.5" />
-    <tag k="lacounty:ain" v="4268010014" />
-    <tag k="lacounty:bld_id" v="421407833961" />
     <tag k="start_date" v="1946" />
   </way>
   <way id="425580179">
@@ -925,8 +912,6 @@
     <tag k="building:units" v="4" />
     <tag k="ele" v="51.8" />
     <tag k="height" v="3.6" />
-    <tag k="lacounty:ain" v="4268008014" />
-    <tag k="lacounty:bld_id" v="421446834494" />
     <tag k="start_date" v="1957" />
   </way>
   <way id="425580269">
@@ -957,8 +942,6 @@
     <tag k="building" v="industrial" />
     <tag k="ele" v="52.2" />
     <tag k="height" v="4.6" />
-    <tag k="lacounty:ain" v="4268009015" />
-    <tag k="lacounty:bld_id" v="421251834315" />
     <tag k="start_date" v="1936" />
   </way>
   <way id="425580272">
@@ -990,8 +973,6 @@
     <tag k="building" v="industrial" />
     <tag k="ele" v="51.9" />
     <tag k="height" v="4.4" />
-    <tag k="lacounty:ain" v="4268009015" />
-    <tag k="lacounty:bld_id" v="421075834397" />
     <tag k="start_date" v="1936" />
   </way>
   <way id="425580295">
@@ -1003,8 +984,6 @@
     <tag k="building" v="school" />
     <tag k="ele" v="51.4" />
     <tag k="height" v="3.6" />
-    <tag k="lacounty:ain" v="4268011003" />
-    <tag k="lacounty:bld_id" v="421613834296" />
   </way>
   <way id="425580326">
     <nd ref="4248691672" />
@@ -1016,8 +995,6 @@
     <tag k="building:units" v="1" />
     <tag k="ele" v="53.4" />
     <tag k="height" v="5.5" />
-    <tag k="lacounty:ain" v="4268008019" />
-    <tag k="lacounty:bld_id" v="421319834517" />
     <tag k="start_date" v="1947" />
   </way>
   <way id="425580331">
@@ -1029,8 +1006,6 @@
     <tag k="building" v="school" />
     <tag k="ele" v="51.4" />
     <tag k="height" v="3.5" />
-    <tag k="lacounty:ain" v="4268011003" />
-    <tag k="lacounty:bld_id" v="421663834272" />
   </way>
   <way id="425580353">
     <nd ref="4248690954" />
@@ -1041,8 +1016,6 @@
     <tag k="building" v="school" />
     <tag k="ele" v="51.1" />
     <tag k="height" v="3.4" />
-    <tag k="lacounty:ain" v="4268011003" />
-    <tag k="lacounty:bld_id" v="421566834258" />
   </way>
   <way id="425580375">
     <nd ref="4248690970" />
@@ -1053,8 +1026,6 @@
     <tag k="building" v="school" />
     <tag k="ele" v="51.4" />
     <tag k="height" v="3.6" />
-    <tag k="lacounty:ain" v="4268011003" />
-    <tag k="lacounty:bld_id" v="421682834225" />
   </way>
   <way id="425580381">
     <nd ref="4248690900" />
@@ -1065,8 +1036,6 @@
     <tag k="building" v="school" />
     <tag k="ele" v="53.1" />
     <tag k="height" v="5.5" />
-    <tag k="lacounty:ain" v="4268011002" />
-    <tag k="lacounty:bld_id" v="421753834112" />
   </way>
   <way id="425580384">
     <nd ref="4248691672" />
@@ -1078,8 +1047,6 @@
     <tag k="building:units" v="1" />
     <tag k="ele" v="53.7" />
     <tag k="height" v="5.8" />
-    <tag k="lacounty:ain" v="4268008020" />
-    <tag k="lacounty:bld_id" v="421215834594" />
     <tag k="start_date" v="1947" />
   </way>
   <way id="425580423">
@@ -1091,8 +1058,6 @@
     <tag k="building" v="industrial" />
     <tag k="ele" v="57.2" />
     <tag k="height" v="9.4" />
-    <tag k="lacounty:ain" v="4268010008" />
-    <tag k="lacounty:bld_id" v="421336834218" />
     <tag k="start_date" v="1953" />
   </way>
   <way id="425580426">
@@ -1104,8 +1069,6 @@
     <tag k="building" v="industrial" />
     <tag k="ele" v="52.9" />
     <tag k="height" v="5.2" />
-    <tag k="lacounty:ain" v="4268008027" />
-    <tag k="lacounty:bld_id" v="421368834449" />
     <tag k="start_date" v="1947" />
   </way>
   <way id="425580440">
@@ -1118,8 +1081,6 @@
     <tag k="building" v="industrial" />
     <tag k="ele" v="53.4" />
     <tag k="height" v="6.0" />
-    <tag k="lacounty:ain" v="4268011007" />
-    <tag k="lacounty:bld_id" v="421844834166" />
     <tag k="start_date" v="1951" />
   </way>
   <way id="425580453">
@@ -1133,8 +1094,6 @@
     <tag k="building" v="industrial" />
     <tag k="ele" v="50.6" />
     <tag k="height" v="3.2" />
-    <tag k="lacounty:ain" v="4268010014" />
-    <tag k="lacounty:bld_id" v="421259834172" />
     <tag k="start_date" v="1946" />
   </way>
   <way id="425580465">
@@ -1148,8 +1107,6 @@
     <tag k="building" v="industrial" />
     <tag k="ele" v="55.4" />
     <tag k="height" v="7.7" />
-    <tag k="lacounty:ain" v="4268010009" />
-    <tag k="lacounty:bld_id" v="421471834019" />
     <tag k="start_date" v="1952" />
   </way>
   <way id="425580476">
@@ -1163,8 +1120,6 @@
     <tag k="building" v="industrial" />
     <tag k="ele" v="53.5" />
     <tag k="height" v="6.2" />
-    <tag k="lacounty:ain" v="4268010006" />
-    <tag k="lacounty:bld_id" v="421099833950" />
     <tag k="start_date" v="1946" />
   </way>
   <way id="425580521">
@@ -1180,8 +1135,6 @@
     <tag k="building" v="industrial" />
     <tag k="ele" v="55.1" />
     <tag k="height" v="7.4" />
-    <tag k="lacounty:ain" v="4268011004" />
-    <tag k="lacounty:bld_id" v="421545834430" />
     <tag k="start_date" v="1950" />
   </way>
   <way id="425580550">
@@ -1198,8 +1151,6 @@
     <tag k="building:units" v="2" />
     <tag k="ele" v="58.3" />
     <tag k="height" v="10.6" />
-    <tag k="lacounty:ain" v="4268009017" />
-    <tag k="lacounty:bld_id" v="421037834493" />
     <tag k="start_date" v="1963" />
   </way>
   <way id="425580590">
@@ -1217,8 +1168,6 @@
     <tag k="building:units" v="1" />
     <tag k="ele" v="50.2" />
     <tag k="height" v="2.5" />
-    <tag k="lacounty:ain" v="4268011006" />
-    <tag k="lacounty:bld_id" v="421727834246" />
     <tag k="start_date" v="1951" />
   </way>
   <way id="428783945">
@@ -1230,8 +1179,6 @@
     <tag k="building" v="school" />
     <tag k="ele" v="51.1" />
     <tag k="height" v="3.4" />
-    <tag k="lacounty:ain" v="4268011003" />
-    <tag k="lacounty:bld_id" v="421566834258" />
   </way>
   <way id="428783946">
     <nd ref="4278772256" />
@@ -1242,8 +1189,6 @@
     <tag k="building" v="school" />
     <tag k="ele" v="51.1" />
     <tag k="height" v="3.4" />
-    <tag k="lacounty:ain" v="4268011003" />
-    <tag k="lacounty:bld_id" v="421566834258" />
   </way>
   <way id="428783947">
     <nd ref="4278772268" />
@@ -1254,8 +1199,6 @@
     <tag k="building" v="school" />
     <tag k="ele" v="51.4" />
     <tag k="height" v="3.6" />
-    <tag k="lacounty:ain" v="4268011003" />
-    <tag k="lacounty:bld_id" v="421613834296" />
   </way>
   <way id="488545960">
     <nd ref="4808301444" />
@@ -1483,8 +1426,6 @@
     <tag k="building" v="commercial" />
     <tag k="ele" v="57.1" />
     <tag k="height" v="9.8" />
-    <tag k="lacounty:ain" v="4268013021" />
-    <tag k="lacounty:bld_id" v="421211833564" />
     <tag k="name" v="Lantana" />
     <tag k="start_date" v="1959" />
     <tag k="type" v="multipolygon" />

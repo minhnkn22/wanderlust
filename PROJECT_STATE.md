@@ -1,8 +1,14 @@
 # Wanderlust · Project state
 
+## From breakfast to the sea · 28 December 2026
+
+On the owner's links, branch `feat/to-the-sea`, with Atum World of the same branch. Bubuey's leads on over real streets: Olympic Boulevard, 14th Street, Santa Monica Boulevard, Ocean Avenue with Palisades Park, down the California Incline to Pacific Coast Highway with the bay, the pier and the mountains. One can drive all of it or let the car drive; `N` and "Start here" set the car into its lane. 40 + 31 checks in Chrome, 16.7 ms a frame; footprint 2.07 GB after the story, which is still too much. Figures in [the log](DEVELOPMENT_LOG.md).
+
+Known: plain box houses, no people or trains, squashed short fan palms and dark ground at the rim of the park, stripes at two crossings some decimetres off, no lowered kerbs. After the highway's first kilometre the way to Malibu is still a jump.
+
 ## Four views and somebody to be · 28 December 2026
 
-On the mini link (page `v-bc28ceaaaaae`), branch `feat/views-and-you`, with Atum World #101 (merged). `C` or `V` goes through chase, wide, hood and driver's seat in the car, over the shoulder or one's own eyes on foot; the key stands on the screen. The traveller is seen in the room, on the way, at the car's door and at the wheel; `8` changes to the other one. The save keeps views and traveller. [How it works](docs/views.md), [the figures](docs/traveller.md).
+In main (PR #111, Atum World #101 and #102). `C` or `V` goes through chase, wide, hood and driver's seat in the car, over the shoulder or one's own eyes on foot; the key stands on the screen. The traveller is seen in the room, on the way, at the car's door and at the wheel; `8` changes to the other one. The save keeps views and traveller. [How it works](docs/views.md), [the figures](docs/traveller.md).
 
 Measured in Chrome on the M2 mini: 34 story and 31 Highway 1 checks, no errors; 16.7 ms a frame, 95% 16.8; three pictures of 117 ms between the room and 46 m, at most 67 ms at Fort Point, 100 ms on Bush Street after 500 ms of curtain. Footprint of tab and graphics 985 + 985 MB in the story, 933 + 901 MB on Highway 1. 66 MB before one can play, 835 MB in all. Seven shader programs of the story were not made beforehand. Headless: story 142, saves 55, trip 53, pull_in 22. Not measured: the MacBook, Safari, Firefox.
 

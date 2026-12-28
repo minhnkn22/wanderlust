@@ -372,7 +372,7 @@
       "at": [-3975.1, 0.0, 229.9],
       "cut": false,
       "allow_cut": true,
-      "leg_metres": 3500.0,
+      "leg_metres": 5246.0,
       "stage": 0
     },
     {
@@ -384,7 +384,7 @@
       "at": [-4451.7, 0.0, -168.3],
       "cut": false,
       "allow_cut": true,
-      "leg_metres": 2500.0,
+      "leg_metres": 627.0,
       "stage": 1
     },
     {

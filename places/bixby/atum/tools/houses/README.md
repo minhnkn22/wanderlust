@@ -87,6 +87,27 @@ as triangles: walls cut into squares so that baked shade can fall on them, casin
 [plain.py](plain.py). `holes` leaves an opening for a room that is modelled on its own. [`yard.py`](yard.py) has what stands beside such a house and hangs on it. The meshes are those of [tools/kerbside](../kerbside/README.md),
 and `tests/kerb_corner.py` tests them.
 
+## A street of small houses with their true roofs
+
+`massing.py` makes boxes, which is right for a survey of one or two points a square metre and for rows. A street of bungalows that somebody drives past, with the camera behind the car, needs more: hips, valleys, porches, and windows with sills.
+
+```python
+from tools.houses import homes, planes
+found = planes.houses(x, y, z, ground, outlines)     # eight points a square metre or more. Every slope as a plane with straight edges, and the chimneys
+drawn = homes.Drawn()                                # one for a square of the town
+told = homes.draw(drawn, found[0], soil, dict(kind="bungalow", front=1, roof=("shingle", (.12, .11, .1)), wall=(.62, .58, .5)))
+palette, picture = homes.paints([drawn])
+drawn.write("homes.glb.bin", palette, picture.shape[0])
+```
+
+- `planes.py` takes the plane that most cells of a roof lie on, then the next, and cuts the house along its own walls and along the lines where two planes meet. `found[i]["true"]` says how much of the survey lies within 15 cm of the result: 0.94 in the middle of 81 houses of
+  Santa Monica at 17 points a square metre. Take boughs away first, by the height that the map gives a house or by infrared. A house below 0.5 is a tree or hidden by one.
+- `homes.py` puts walls below the eaves, a parapet round a flat roof, posts below a porch, and into the walls what `KINDS` says of a kind of house. Which kind, which side is the front, the paint and the gate of a garage are for you to say (`LOOK`). Only roofs, sizes and chimneys are
+  measured, so call the rest inferred or invented.
+- Two meshes a square: `base`, and `fine` for bars, gutters, vents and meters within some sixty metres. `architecture/homes.gd` draws them in at most three calls each: paint from one small picture of all colours, `roofing.gdshader`, and glass with rooms behind it.
+- What `draw` tells of doors and gates is what [tools/streets/gardens.py](../streets/gardens.py) lays paths and drives from.
+- 66 houses take 17 s with three processes, 850 triangles each from afar and 1,100 more from near, and 36 KB each in a packed download.
+
 ## A house in a row
 
 [`terrace.py`](terrace.py) draws what `plain.py` cannot: the house of an inner town of about 1900, of which one sees the front and little else. `terrace.build(mesh, plan, at, along)`
