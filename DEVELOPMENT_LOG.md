@@ -1,5 +1,21 @@
 # Wanderlust development log
 
+## Astra's review of the way to the sea: nine faults mended · 28 December 2026
+
+Reviewed at `35540bd4` ("fix first"), PR #112. Atum World `1c4f2784` (its #103). What a headless test can see was seen to fail on the old code first (`tests/story.gd` `_the_sea`, 14 checks; `anka_bits.gd`, `anka_browser.gd`, `streets.py` in the engine).
+
+- "Start here" on the Incline or the highway from another city ended at the guest room. `_enter_scene` now goes to the place of the stop also when it has no house.
+- `N` pressed just before a stop gave two: the car rolled on behind the curtain into the radius, and then the jump went to the one after. Nothing counts behind the curtain.
+- The maps out of OpenStreetMap carried what people tag houses with: 1,027 parcel numbers of the county, addresses, some telephone numbers. No names of owners. No tool here reads them. Taken out of all seven maps and of `services_overpass.json`, and the engine's map tool keeps none any more. Outlines and names are unchanged. **They remain in the history of `main` since 27 December**; rewriting it is the owner's decision.
+- A trip saved by the sea opened on a page in a town without its streets, which then popped up. More than 250 m from a town's entry it opens behind the curtain, like a journey, and waits for what still has to be fetched. That wait counts as for other places (a minute, or eight seconds without a line), and it says so if something is still missing.
+- Downloads for a stretch that somebody turned back from ran on. `sm_streets.gd` and `sm_coast.gd` let go of them 150 m beyond where they ask, and when the town goes.
+- Railings and parked cars were added to the walls again at every return: 6,480 numbers each time. The ground knows them now.
+- The legs to the Incline and the highway counted 3.5 and 2.5 km. The route has 5,246 and 627 m.
+- After going from the sea straight to a city the eye still saw 60 km there. The bay gives the camera back its own reach when it goes.
+- The check in Chrome let `N` help when the car had not reached the highway by itself. It has to get there now, and the page is opened again there: the streets must stand when the curtain lifts.
+
+Found by the new test: a stretch being built kept the loop from letting go of those after it.
+
 ## To the sea, assembled with the views · 28 December 2026
 
 `feat/to-the-sea`: `feat/dewey` at `ad7ffe60` (Berkeley Street to Ocean Avenue, the California Incline, Pacific Coast Highway) on top of `feat/views-and-you`, with Atum World `b939999a` (`feat/to-the-sea` there: `feat/guest-room` at `d5b97245` on main).

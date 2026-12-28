@@ -11,6 +11,8 @@ echo '{"side": "right"}' > ../sources/map/rules.json
 python3 -m tools.streets.build ../sources/map ../game/data/town ../sources/map/rules.json
 ```
 
+The map is kept without addresses, telephone numbers, web sites and parcel numbers, which people tag buildings with and nothing here reads. `python3 -m tools.streets.fetch --clean FOLDER` takes them out of a map fetched before.
+
 The starter's game stands in that town as soon as `game/data/town` exists. `addons/anka_world/streets/README.md` shows, walks and drives it.
 
 Keep `sources/map` with the place, `map.osm` included. The map changes every day, and a place must be able to be built again from what it

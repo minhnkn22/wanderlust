@@ -355,3 +355,5 @@ Passed locally with Godot 4.7.2 using an existing import cache and the loose For
 ### From Bubuey's to the sea, assembled · 28 December 2026
 - Berkeley Street, Olympic Boulevard, 14th Street, Santa Monica Boulevard, Ocean Avenue, the California Incline and the first kilometre of Pacific Coast Highway are driven in the page (`v-9ed640f4a912`), from the streets' own data (`sources/streets/sm/README.md`). A jump inside a town goes behind the curtain, into the lane that leads on. `tools/story_browser_check.mjs` (4b) looks at the way, so that its shaders are recorded: a new part of the trip has to be added there, or it ships with neither shaders nor pictures.
 - **Page of 28 December, 14:30, Chrome on the M2 mini**: 40 story and 31 Highway 1 checks, no errors, none of 687 programs missed.
+
+After the review of 28 December a saved trip more than `AFAR` (250 m) from a town's entry opens like a journey on a page, and every curtain in a town waits until `_places_whole()`: the sections of the town within 160 m, every place within its reach, the streets and the bay. `storyState.stood` tells the check in Chrome whether that was so when it lifted.

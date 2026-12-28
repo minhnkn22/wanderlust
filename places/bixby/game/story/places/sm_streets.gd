@@ -132,6 +132,12 @@ class Part extends RefCounted:
 
 	func here() -> bool: return of.later == null or folders().all(func(one): return Later.whole(one))
 
+	## Somebody turned back before they got here.
+	func forget() -> void:
+		if not _asked or begun: return
+		for one in folders(): of.later.leave(one)
+		_asked = false
+
 	## Asks for its files, if this is a page that has not got them.
 	func ask(far: float) -> void:
 		if _asked or (_left and far > GOES - 60.0): return
@@ -387,6 +393,8 @@ func arrive() -> void:
 # Stretches come and go with the eye, some milliseconds of one of them in a frame.
 func _tend(eye: Vector3) -> void:
 	for part in parts:
+		if part._asked and not part.begun and part.away(eye) > ASKS + 150.0: part.forget()
+	for part in parts:
 		var far := part.away(eye)
 		if part.begun and far > GOES: part.shut()
 		elif not part.begun and far < ASKS and not part.here(): part.ask(far)
@@ -426,7 +434,9 @@ func shine(part: Part) -> void:
 # Whoever leaves the town while a part of it is being built.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
-		for part in parts: part.bits.drop()
+		for part in parts:
+			part.bits.drop()
+			if is_instance_valid(later): part.forget()
 
 
 func _process(_dt: float) -> void:

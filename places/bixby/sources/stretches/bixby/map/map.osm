@@ -96510,7 +96510,6 @@
     <tag k="ref:US:USFS:proclaimed_forest_number" v="05-07"/>
     <tag k="source" v="http://fsgeodata.fs.fed.us/vector/lsrs.php"/>
     <tag k="type" v="boundary"/>
-    <tag k="website" v="https://www.fs.usda.gov/lpnf/"/>
     <tag k="wikidata" v="Q3290802"/>
     <tag k="wikipedia" v="en:Los Padres National Forest"/>
   </relation>
@@ -96521,7 +96520,6 @@
     <tag k="FMMP_modified" v="no"/>
     <tag k="FMMP_reviewed" v="no"/>
     <tag k="acres" v="1213.01264249"/>
-    <tag k="addr:county" v="Monterey"/>
     <tag k="attribution" v="Farmland Mapping and Monitoring Program"/>
     <tag k="description" v="grazing land"/>
     <tag k="landuse" v="meadow"/>
@@ -97273,7 +97271,6 @@
     <tag k="source" v="https://www.ecfr.gov/cgi-bin/retrieveECFR?gp=&amp;SID=c5dc3424ae799143c42a14559dafc551&amp;mc=true&amp;r=PART&amp;n=pt15.3.922#se15.3.922_1130"/>
     <tag k="source:name" v="15 CFR §922.130 and Appendices A and F to Subpart M"/>
     <tag k="type" v="boundary"/>
-    <tag k="website" v="https://montereybay.noaa.gov/"/>
     <tag k="wikidata" v="Q5767000"/>
     <tag k="wikipedia" v="en:Monterey Bay National Marine Sanctuary"/>
   </relation>
