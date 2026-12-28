@@ -9,9 +9,12 @@
 // Usage:
 //   PLAYWRIGHT_BROWSERS_PATH=~/Wanderlust-native/tools/playwright node places/bixby/tools/story_browser_check.mjs \
 //       --page ~/Wanderlust-native/work/story/page --port 8031 --mode room
+//
+// On another Mac, in a Chrome of its own that nobody sees, on the page that this Mac serves itself:
+//   node places/bixby/tools/story_browser_check.mjs --on SSH_HOST --url http://localhost:8765/story/index.html --mode story --dpr 2
 
 import { createServer } from 'node:http'
-import { execFileSync, spawnSync } from 'node:child_process'
+import { execFileSync, spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
@@ -43,32 +46,40 @@ const mode = arg('--mode', 'room')
 const shotDir = arg('--shots', '')
 const dpr = Number(arg('--dpr', '1'))
 const recordOut = arg('--record', '')
+const host = arg('--on', '')
 const atum = process.env.ATUM ?? join(process.env.HOME, 'anka-world')
 if (!['room', 'story', 'road'].includes(mode)) throw new Error('Unknown mode ' + mode)
-if (!pageDir) {
-  console.error('--page FOLDER is required')
+if (host ? !arg('--url', '') : !pageDir) {
+  console.error('--page FOLDER is required, or --on HOST and --url PAGE')
   process.exit(2)
 }
 
-const { handler } = await import(pathToFileURL(join(atum, 'tools/play/web/serve.mjs')))
-const server = createServer(handler(pageDir))
-await new Promise((resolve) => server.listen(port, '127.0.0.1', resolve))
-const url = `http://127.0.0.1:${port}/`
-
-const profileDir = mkdtempSync(join(tmpdir(), 'story-check-'))
-const context = await chromium.launchPersistentContext(profileDir, {
-  viewport: { width: 1280, height: 720 },
-  deviceScaleFactor: dpr,
-  channel: 'chrome',
-  headless: true,
-  args: [
-    '--use-angle=metal',
-    '--enable-gpu',
-    '--ignore-gpu-blocklist',
-    '--enable-precise-memory-info',
-    '--mute-audio',
-  ],
-})
+const FLAGS = ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-precise-memory-info', '--mute-audio']
+// What asks about processes asks the Mac where Chrome runs.
+const run = (cmd, list) => host ? execFileSync('ssh', ['-o', 'BatchMode=yes', host, [cmd, ...list].join(' ')], { encoding: 'utf8' }) : execFileSync(cmd, list, { encoding: 'utf8' })
+let server, context, url, profileDir, there
+if (host) {
+  url = arg('--url', '')
+  profileDir = run('mktemp', ['-d', '/tmp/story-check-XXXXXX']).trim()
+  if (!/^\/tmp\/story-check-\w+$/.test(profileDir)) throw new Error('No folder on ' + host)
+  const chrome = "'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'"
+  there = spawn('ssh', ['-o', 'BatchMode=yes', '-o', 'ExitOnForwardFailure=yes', '-L', `${port}:127.0.0.1:${port}`, host,
+    `${chrome} --headless=new --remote-debugging-port=${port} --user-data-dir=${profileDir} --no-first-run --no-default-browser-check --window-size=1280,720 ${FLAGS.join(' ')} about:blank`], { stdio: 'ignore' })
+  let browser
+  for (let i = 0; i < 40 && !browser; i++) {
+    await new Promise((r) => setTimeout(r, 500))
+    browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`).catch(() => undefined)
+  }
+  if (!browser) { there.kill(); throw new Error('No Chrome on ' + host) }
+  context = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: dpr })
+} else {
+  const { handler } = await import(pathToFileURL(join(atum, 'tools/play/web/serve.mjs')))
+  server = createServer(handler(pageDir))
+  await new Promise((resolve) => server.listen(port, '127.0.0.1', resolve))
+  url = `http://127.0.0.1:${port}/`
+  profileDir = mkdtempSync(join(tmpdir(), 'story-check-'))
+  context = await chromium.launchPersistentContext(profileDir, { viewport: { width: 1280, height: 720 }, deviceScaleFactor: dpr, channel: 'chrome', headless: true, args: FLAGS })
+}
 
 const page = context.pages()[0] ?? (await context.newPage())
 const errors = []
@@ -142,7 +153,7 @@ const getState = () => page.evaluate(() => window.storyState ?? null)
 
 function footprintMb(pid) {
   try {
-    const out = execFileSync('footprint', ['-p', String(pid)], { encoding: 'utf8', timeout: 10000 })
+    const out = run('footprint', ['-p', String(pid)])
     const m = out.match(/phys_footprint:\s*([\d.]+)\s*(KB|MB|GB|B)/i)
     if (!m) return null
     const val = Number(m[1])
@@ -158,7 +169,7 @@ function footprintMb(pid) {
 
 function sampleChromeMemoryMb(dirTag) {
   try {
-    const raw = execFileSync('ps', ['-axo', 'pid=,rss=,command='], { encoding: 'utf8' })
+    const raw = run('ps', ['-axo', 'pid=,rss=,command='])
     let pageKb = 0
     let gpuKb = 0
     let totalKb = 0
@@ -225,7 +236,9 @@ if (mode === 'road') {
     join(process.env.HOME, 'wanderlust/places/bixby/game/data/stretches'),
   ]
   const pageStretchesDir = join(pageDir, 'parts/data/stretches')
-  const availableRows = roadRows.filter((r) => existsSync(join(pageStretchesDir, r.id)))
+  // A published page keeps its parts in folders named by what is in them; versions.json says which are the road's.
+  const parts = !arg('--url', '') ? {} : await page.evaluate((at) => fetch(at).then((r) => r.json()).then((v) => v[0].parts, () => ({})), new URL('versions.json', url).href) ?? {}
+  const availableRows = roadRows.filter((r) => existsSync(join(pageStretchesDir, r.id)) || parts[`data/stretches/${r.id}/`])
   const orderedRows = (availableRows.length ? availableRows : roadRows.slice(0, 3)).slice().reverse() // south -> north (plaskett -> bixby)
   const firstStretchId = orderedRows[0]?.id ?? 'plaskett'
 
@@ -330,9 +343,11 @@ if (mode === 'road') {
   assert(s.insides === true, `Camera renders insides layer after warm-up (insides=${s.insides})`)
 
   if (!recordOut) {
+    const folders = Object.keys(parts).filter((k) => k.startsWith('data/stretches/')).map((k) => `/${parts[k]}/`)
+    const roadFiles = (url) => url.pathname.includes('/parts/data/stretches/') || folders.some((f) => url.pathname.includes(f))
     const blockRoad = (route) => route.abort()
     heldBack = true
-    await page.route('**/parts/data/stretches/**', blockRoad)
+    await page.route(roadFiles, blockRoad)
     await page.evaluate(() => window.storyDebug?.jumpScene('big_sur'))
     await waitIdle((st) => st?.changing, 5000)
     const dark = Date.now()
@@ -340,7 +355,7 @@ if (mode === 'road') {
     assert(!s.changing && Date.now() - dark < 14000, `Without a line the player is told soon (${Date.now() - dark} ms)`)
     assert(s.activeScene === 'sm' && s.drawn?.includes('sm/dewey'), `Offline road failure kept player in sm with room drawn (scene=${s.activeScene}, drawn=${s.drawn})`)
     assert(String(s.notice || '').includes('Could not load Highway 1'), `Offline road failure showed plain notice (${s.notice})`)
-    await page.unroute('**/parts/data/stretches/**', blockRoad)
+    await page.unroute(roadFiles, blockRoad)
     heldBack = false
   }
   await page.evaluate(() => { window.storyDebug?.jumpScene('big_sur') })
@@ -579,6 +594,10 @@ if (mode === 'road') {
     // By metres of the way from here on (tests/streets_route.json), two for each parcel of houses: sm_homes_2 …
     '0620-on': [48.31, 42.46, 795.81, 19.17, 42.96, 755.18],
     '0780-left': [-39.7, 45.36, 662.92, -89.2, 45.86, 669.94],
+    '0960-on': [18.28, 46.86, 534.56, 55.21, 46.86, 508.85],
+    '1120-left': [150.25, 47.38, 444.42, 121.65, 47.08, 403.4],
+    '1300-on': [298.61, 48.38, 343.89, 335.9, 48.9, 318.71],
+    '1520-shops': [472.28, 49.81, 214.24, 452.48, 50.2, 176.6],
   })) {
     await page.evaluate((v) => window.storyDebug.look(...v), at)
     await sleep(3000)
@@ -817,8 +836,13 @@ const report = {
 console.log(JSON.stringify(report, null, 2))
 
 const closed = await Promise.race([context.close().then(() => true), sleep(10000).then(() => false)])
-if (!closed) spawnSync('pkill', ['-9', '-f', profileDir])
-server.close()
-rmSync(profileDir, { recursive: true, force: true })
+if (host) {
+  spawnSync('ssh', ['-o', 'BatchMode=yes', host, `pkill -f user-data-dir=${profileDir}; sleep 1; rm -rf ${profileDir}`])
+  there.kill()
+} else {
+  if (!closed) spawnSync('pkill', ['-9', '-f', profileDir])
+  server.close()
+  rmSync(profileDir, { recursive: true, force: true })
+}
 
 process.exit(errors.length ? 1 : 0)

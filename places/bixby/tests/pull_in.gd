@@ -68,7 +68,16 @@ func _find_clear_highway_stops(scene, lane_id: int, min_s: float, count: int, sp
 	return found
 
 
+## What the engine itself complains of: things asked where they stand after their place has gone.
+class Heard extends Logger:
+	var lost := 0
+	func _log_error(_function, _file, _line, code, _why, _editor, _type, _traces) -> void:
+		if "is_inside_tree" in code: lost += 1
+
+
 func run() -> void:
+	var heard := Heard.new()
+	OS.add_logger(heard)
 	var save_dir := OS.get_cache_dir().path_join("wanderlust-pullin-test-%d" % OS.get_process_id())
 	var scene: Node3D = load("res://story.tscn").instantiate()
 	scene.saves = save_dir.path_join("pullin")
@@ -81,6 +90,7 @@ func run() -> void:
 	scene._travel("big_sur", "point_sur", Vector3(1490.0, 35.0, 876.0), false)
 	await _curtain(scene)
 	check(scene.road != null and scene.road.here != null and scene.road.here.id == "point_sur", "Loaded real Highway 1 point_sur stretch")
+	check(heard.lost == 0, "Nothing of the town left at once is asked for its place any more (%d)" % heard.lost)
 
 	# Pick a long northbound 3.66 m highway lane on point_sur (lane 117 or 121 or 125 or 127).
 	var net: Network = scene.road.here.net

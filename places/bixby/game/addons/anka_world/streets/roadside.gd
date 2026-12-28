@@ -61,15 +61,26 @@ static func along(road: Node, look := {}) -> void:
 		# A stretch that comes while somebody drives is laid a little in each frame, among the road's other work (all of it at once in road.fill(), behind a curtain);
 		# what is there at the beginning at once.
 		later = later and road.get("bits") != null
-		side.lay(sheet, func(x: float, z: float) -> float: return stretch.land.height_at(x, z) if is_instance_valid(stretch) and stretch.land != null and stretch.land.heights != null else 0.0, later)
+		# What is called later knows the stretch, the road and the edge by their numbers: a lambda that holds a node which has been freed meanwhile is an error when it is called.
+		var stretch_id := stretch.get_instance_id()
+		var side_id := side.get_instance_id()
+		var road_id := road.get_instance_id()
+		side.lay(sheet, func(x: float, z: float) -> float:
+			var on := instance_from_id(stretch_id) as Node3D
+			return on.land.height_at(x, z) if on != null and on.land != null and on.land.heights != null else 0.0, later)
 		if later:
 			var pump := [Callable()]
 			pump[0] = func() -> void:
-				if not is_instance_valid(side) or not is_instance_valid(stretch) or stretch.land == null or stretch.land.heights == null or stretch.is_queued_for_deletion(): return
-				# Ground that is still on its way has no heights yet where it is not drawn: a verge laid on it stood in the sky. Asked again in the next frame.
-				if stretch.land.has_method("complete") and not stretch.land.complete():
-					if road.is_inside_tree(): road.get_tree().process_frame.connect(func() -> void: if is_instance_valid(road): road.bits.add(pump[0]), CONNECT_ONE_SHOT)
-				elif side.more(): road.bits.add(pump[0])
+				var on := instance_from_id(stretch_id) as Node3D
+				var edge := instance_from_id(side_id) as Node3D
+				var way := instance_from_id(road_id) as Node
+				if on == null or edge == null or way == null or on.land == null or on.land.heights == null or on.is_queued_for_deletion(): return
+				# Ground that is still on its way has no heights yet where it is not drawn. Asked again in the next frame.
+				if on.land.has_method("complete") and not on.land.complete():
+					if way.is_inside_tree(): way.get_tree().process_frame.connect(func() -> void:
+						var still := instance_from_id(road_id) as Node
+						if still != null: still.bits.add(pump[0]), CONNECT_ONE_SHOT)
+				elif edge.more(): way.bits.add(pump[0])
 			road.bits.add(pump[0])
 	var one := func(stretch: Node3D, later := true) -> void:
 		var path: String = stretch.folder.path_join("roadside.json")
@@ -78,8 +89,12 @@ static func along(road: Node, look := {}) -> void:
 		# A stretch that travels piece by piece has its sheet where it came from: onward/road.gd knows whether, and onward/later.gd fetches it.
 		elif road.has_method("brings") and road.brings(stretch.id, "roadside.json"):
 			var id: String = stretch.id
+			var stretch_id := stretch.get_instance_id()
+			var road_id := road.get_instance_id()
 			road.later.ask(road.folder.path_join(id).path_join("roadside.json"), func(bytes: PackedByteArray) -> bool:
-				if is_instance_valid(stretch) and road.stretches.get(id) == stretch and stretch.land != null: lay_one.call(stretch, JSON.parse_string(bytes.get_string_from_utf8()), true)
+				var on := instance_from_id(stretch_id) as Node3D
+				var way := instance_from_id(road_id) as Node
+				if on != null and way != null and way.stretches.get(id) == on and on.land != null: lay_one.call(on, JSON.parse_string(bytes.get_string_from_utf8()), true)
 				return true)
 	for stretch in road.stretches.values(): one.call(stretch, false)
 	road.came.connect(one)

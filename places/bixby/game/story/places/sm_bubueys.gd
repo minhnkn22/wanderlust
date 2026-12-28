@@ -7,6 +7,7 @@ extends Node3D
 ##
 ## The string lights and the lamps inside come on by themselves when the sun is low. `lit(true)` or `lit(false)` holds them.
 const Furnished := preload("res://addons/anka_world/interior/furnished.gd")
+const Pictures := preload("res://addons/anka_world/pictures.gd")
 const Scanned := preload("res://addons/anka_world/environment/scanned.gd")
 const Grove := preload("res://addons/anka_world/planting/grove.gd")
 const Standing := preload("res://addons/anka_world/people/standing.gd")
@@ -45,6 +46,9 @@ var _bulbs := PackedVector3Array()
 var _glow: StandardMaterial3D
 var _lamps: Array[OmniLight3D] = []
 var _made := {}
+var _pictures := {}
+var car_shelves: Array = [CARS, "res://assets/cars/sm_parked"]
+var _cars_missing := false
 var _canvas: Array[StandardMaterial3D] = []
 var _wear := {"ground": [-8.0, -1.2, 48.0, 18.0], "wall": [16.0, 6.6]}
 var _blocks := []
@@ -100,7 +104,14 @@ func _ready() -> void:
 
 
 func _process(dt: float) -> void:
-	var camera := get_viewport().get_camera_3d()
+	if _cars_missing:
+		var all_here := true
+		for row in place.get("cars", []):
+			if _car_folder(String(row.car)).is_empty():
+				all_here = false
+				break
+		if all_here: _cars()
+	var camera := get_viewport().get_camera_3d() if is_inside_tree() else null
 	if grove and camera: grove.update(camera.global_position - global_position)
 	for one in people: one.step(dt)
 	_since += dt
@@ -433,13 +444,27 @@ func _worn(p: Vector3, n: Vector3) -> Vector2:
 
 
 ## A material with one of the wear pictures over it. They darken, and lie by the second layout.
+func _picture(name: String) -> Texture2D:
+	var p := DATA.path_join(name)
+	if _pictures.has(p): return _pictures[p]
+	var tex: Texture2D = null
+	if FileAccess.file_exists(p):
+		tex = Pictures.load_texture(p)
+	if tex == null and ResourceLoader.exists(p):
+		tex = load(p)
+	if tex != null: _pictures[p] = tex
+	return tex
+
+
 func _wear_on(m: Material, picture: String) -> Material:
 	var s := m as StandardMaterial3D
-	if s == null or not ResourceLoader.exists(DATA.path_join(picture)): return m
+	if s == null: return m
+	var tex := _picture(picture)
+	if tex == null: return m
 	s.detail_enabled = true
 	s.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MUL
 	s.detail_uv_layer = BaseMaterial3D.DETAIL_UV_2
-	s.detail_albedo = load(DATA.path_join(picture))
+	s.detail_albedo = tex
 	return m
 
 
@@ -664,7 +689,7 @@ func _hall() -> void:
 		_box(_paint(Color(0.48, 0.5, 0.5), 0.6, 0.4), Vector3(x - 0.09, 1.3, z), Vector3(x + 0.09, 1.56, z + 0.1))
 	# The line drawings, in white paint on the sheet.
 	var drawing := StandardMaterial3D.new()
-	drawing.albedo_texture = load(DATA.path_join("mural.png"))
+	drawing.albedo_texture = _picture("mural.png")
 	drawing.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	drawing.roughness = 0.7
 	drawing.render_priority = 1
@@ -1109,10 +1134,11 @@ func _inside() -> void:
 	var steel := _paint(Color(0.2, 0.2, 0.2), 0.5, 0.5)
 	for z: float in [11.4, 12.1]: _bar(steel, Vector3(x, 2.33, z), Vector3(x, plan.rooms.ceiling, z), 0.005, 4)
 	# The drawings on the tiles.
-	if place.has("tiles") and ResourceLoader.exists(DATA.path_join("tiles.png")):
+	var tiles_tex := _picture("tiles.png") if place.has("tiles") else null
+	if tiles_tex != null:
 		var t: Dictionary = place.tiles
 		var drawing := StandardMaterial3D.new()
-		drawing.albedo_texture = load(DATA.path_join("tiles.png"))
+		drawing.albedo_texture = tiles_tex
 		drawing.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		drawing.roughness = 0.7
 		drawing.render_priority = 1
@@ -1183,18 +1209,33 @@ func _guests() -> void:
 		guests.append(one)
 
 
+func _car_folder(car: String) -> String:
+	for shelf in car_shelves:
+		var dir := String(shelf).path_join(car)
+		if FileAccess.file_exists(dir.path_join("far.glb.bin")) and FileAccess.file_exists(dir.path_join("sheet.json")):
+			return dir
+	return ""
+
+
 func _cars() -> void:
 	var rows: Array = place.get("cars", [])
+	_cars_missing = false
 	if rows.is_empty(): return
 	# Before Atum World wrote a car's finishes into its texture coordinates, the Compatibility renderer drew every such car black.
 	if RenderingServer.get_current_rendering_method() == "gl_compatibility" and not Distant.new().get_script().get_script_constant_map().has("LOOKS"): return
+	var old := court.get_node_or_null("Parked")
+	if old:
+		court.remove_child(old)
+		old.queue_free()
 	var parked: Node3D = Distant.new()
 	parked.name = "Parked"
 	court.add_child(parked)
 	parked.begin()
 	for row in rows:
-		var folder := CARS.path_join(row.car)
-		if not parked.add(folder): continue
+		var folder := _car_folder(String(row.car))
+		if folder.is_empty() or not parked.add(folder):
+			_cars_missing = true
+			continue
 		parked.put(folder, Transform3D(Basis(Vector3.UP, deg_to_rad(row.turn)), Vector3(row.at[0], 0.008, row.at[1])), Color(row.paint), 0, parked.PLAIN if row.get("plain", false) else parked.FINE)
 	parked.finish()
 

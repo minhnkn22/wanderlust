@@ -1,16 +1,32 @@
 # Wanderlust · Project state
 
+## A start of 55 MB, and houses, shops and offices to 1,710 m · 29 December 2026
+
+On the owner's links (Atum World #108, #109). 287 houses from Dewey Street on, and 61 shops, offices, halls and flats of the town as blocks on their outlines. One can play after 55 MB instead of 70. Shop fronts, paint and names are invented; outlines and heights measured. Figures in [the log](DEVELOPMENT_LOG.md).
+
+Known: from 1,710 m to Bubuey's still plain houses; the first visit stutters while macOS makes the shaders; 2.0 GB after the story, 2.6 on the MacBook's sharp screen.
+
+| At work | Who | Where |
+| --- | --- | --- |
+| The houses from 1,710 m to Bubuey's, two stretches | Opus | feat/dewey |
+| Highway 1: plants, rails and verge, then its colours | Fable | feat/highway-alive |
+| The first visit: measured, then made smooth; shader programs of places left | Neon | feat/programs-and-screens |
+
+## Houses from 850 to 1,280 m · 28 December 2026
+
+Branch `feat/the-town-3` (Atum World #107). 122 more houses, 265 from Dewey Street on, among them a court of 41 bungalows that reads as one estate. Data only. 70 MB before one can play. Measured on the owner's MacBook too, on its sharp screen: [the log](DEVELOPMENT_LOG.md).
+
+Known: from 1,280 m to Bubuey's still plain houses; a first visit stutters on Dewey Street and at some places for up to 2.8 s while macOS makes the shaders; from the second on it is smooth, on the MacBook too.
+
 ## Houses from 420 to 850 m · 28 December 2026
 
 In main and on the owner's links (PR #114, Atum World #105). 114 more houses out of the laser survey as a parcel of its own that is fetched on the way, and the first 66 again with porches, window groups, blades on the lawns, planted strips and drives of two wheel tracks. A parcel that arrives broken is fetched again, one that is left half-way is given back. 43 + 31 checks in Chrome, no errors; the figures are in [the log](DEVELOPMENT_LOG.md).
 
 Memory (`feat/lighter`, Atum World #106): packed files are not held twice. Footprint 2,001 MB after the story, 1,901 on Highway 1.
 
-Known: 72 MB before one can play, 2 over the limit; from 850 m to Bubuey's still plain houses.
-
 | At work | Who | Where |
 | --- | --- | --- |
-| The houses from 850 m to Bubuey's, one stretch after the other | Opus | feat/dewey |
+| The houses from 1,280 m to Bubuey's, one stretch after the other | Opus | feat/dewey |
 | Highway 1: plants, rails and verge within 50 ms and 60 MB, then its colours | Fable | feat/highway-alive |
 | 56 MB before one can play, smaller textures; then shader programs of places left, and sharp screens | Neon | feat/textures-smaller |
 

@@ -762,16 +762,21 @@ func _grow_later(one: Stretch) -> void:
 	var id := one.id
 	var from := folder.path_join(id)
 	var away := one.away(_last_body) if _last_body.is_finite() else 0.0
+	# By its number: a lambda that holds a stretch which has left meanwhile is an error when it is called.
+	var number := one.get_instance_id()
 	later.ask(from.path_join("growth.json"), func(text: PackedByteArray) -> bool:
 		var sheet = JSON.parse_string(text.get_string_from_utf8())
 		if not sheet is Dictionary: return false
 		later.ask_inflated(from.path_join("growth.bin"), func(packed: PackedByteArray, unpacked: bool) -> bool:
 			# It may have gone meanwhile, and come again: then it has asked anew.
-			if not is_instance_valid(one) or stretches.get(id) != one or one.land == null: return true
+			var there := instance_from_id(number) as Stretch
+			if there == null or stretches.get(id) != there or there.land == null: return true
 			var grown := Growth.new()
-			if not grown.open_bytes(sheet, packed, one.land.heights, unpacked, from.path_join("growth.json"), bits): return true
+			if not grown.open_bytes(sheet, packed, there.land.heights, unpacked, from.path_join("growth.json"), bits): return true
 			# After the survey's own bits it waits for its ground: see _plant_grown().
-			bits.add(func() -> void: _grown_waiting.append([one, id, grown, from]))
+			bits.add(func() -> void:
+				var still := instance_from_id(number) as Stretch
+				if still != null: _grown_waiting.append([still, id, grown, from]))
 			return true, away)
 		return true, away)
 
@@ -800,11 +805,13 @@ func _floor_later(one: Stretch, id: String, from: String, grown: Growth) -> void
 	var packed := file.get_basename() + ".atex"
 	if brings(id, packed) and OS.has_feature("bptc"): file = packed
 	elif not brings(id, file): return
+	var number := one.get_instance_id()
 	later.ask_texture(from.path_join(file), func(picture: ImageTexture) -> bool:
 		if picture == null: return false
-		if not is_instance_valid(one) or stretches.get(id) != one or one.land == null: return true
+		var there := instance_from_id(number) as Stretch
+		if there == null or stretches.get(id) != there or there.land == null: return true
 		var under := grown.ground()
-		Surface.below(one.land.material, picture, Rect2(under.position + Vector2(one.position.x, one.position.z), under.size), look.get("shade", 100.0))
+		Surface.below(there.land.material, picture, Rect2(under.position + Vector2(there.position.x, there.position.z), under.size), look.get("shade", 100.0))
 		return true)
 
 
