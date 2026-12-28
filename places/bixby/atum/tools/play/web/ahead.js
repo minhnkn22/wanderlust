@@ -32,7 +32,7 @@
   } = gl
   const open = HTMLCanvasElement.prototype.getContext
   const TOGETHER = 32, LATER = 2, BOOT_PIPE_BATCH = 96, URGENT_PIPE_BATCH = 64
-  const PLAY_TICK_MS = 80, FAST_TICK_MS = 4, PLAY_FRAME_LIMIT_MS = 22
+  const PLAY_TICK_MS = 80, FAST_TICK_MS = 4, PLAY_FRAME_FLOOR_MS = 22, MAX_PLAY_POSTPONE = 4
   const PREFER_KEY = 'atumAheadPlace'
   // Bit 1 = ordinary screen (dpr <= 1), bit 2 = dense / Retina screen (dpr > 1, renderer.js uses HDR).
   const BIT = (globalThis.devicePixelRatio ?? 1) > 1 ? 2 : 1
@@ -49,8 +49,8 @@
   const recFbos = [], recFboMap = new Map()
   const recVaos = [], recVaoMap = new Map()
   const recStates = [], recStateMap = new Map()
-  const rowPipes = new WeakMap() // row -> Array<[fboIdx, vaoIdx, stateIdx]>
-  const rowPipeSet = new WeakMap() // row -> Set<string>
+  const rowPipes = new WeakMap() // row -> Array<[fboIdx, vaoIdx, stateIdx, densityMask]>
+  const rowPipeMap = new WeakMap() // row -> Map<string, tuple>
 
   const intern = (arr, map, obj) => {
     const key = JSON.stringify(obj)
@@ -58,15 +58,17 @@
     if (idx === undefined) { idx = arr.push(obj) - 1; map.set(key, idx) }
     return idx
   }
-  const addRowPipe = (row, fi, vi, si) => {
-    let set = rowPipeSet.get(row)
-    if (!set) { set = new Set(); rowPipeSet.set(row, set) }
+  const addRowPipe = (row, fi, vi, si, dMask = BIT) => {
+    let map = rowPipeMap.get(row)
+    if (!map) { map = new Map(); rowPipeMap.set(row, map) }
     const k = `${fi}:${vi}:${si}`
-    if (set.has(k)) return
-    set.add(k)
+    const prev = map.get(k)
+    if (prev) { prev[3] |= dMask; return }
+    const tuple = [fi, vi, si, dMask]
+    map.set(k, tuple)
     let list = rowPipes.get(row)
     if (!list) { list = []; rowPipes.set(row, list) }
-    list.push([fi, vi, si])
+    list.push(tuple)
   }
 
   const occBit = (name, create = false) => {
@@ -94,15 +96,37 @@
   // Shader hashes expected to be handed from ahead (skip duplicate compile in gl.compileShader), and refused by this GPU.
   const expected = new Set(), refused = new Set()
   let home = null, settle = null, drop = null, enqueue = null, kick = null, releaseSource = null, queuePipes = null
-  let activeMask = 3, urgentMask = 0, scheduled = false, bootDone = false
-  let lastRaf = 0, lastFrameMs = 16.7
+  let activeMask = 3, urgentMask = 0, scheduled = false, bootDone = false, playPostponed = 0, warmDisabled = false
+  let lastRaf = 0, lastFrameMs = 16.7, steadyFrameMs = 16.7
+  const rafWindow = [16.7, 16.7, 16.7, 16.7]
+  const isHidden = () => !!globalThis.document?.hidden
   if (typeof requestAnimationFrame === 'function') {
     const rafTick = (t) => {
-      if (lastRaf) lastFrameMs = t - lastRaf
-      lastRaf = t
+      if (!isHidden()) {
+        if (lastRaf) {
+          const dt = t - lastRaf
+          if (dt > 0) {
+            lastFrameMs = dt
+            if (dt < 250) {
+              rafWindow.push(dt)
+              if (rafWindow.length > 8) rafWindow.shift()
+              const sorted = rafWindow.slice().sort((a, b) => a - b)
+              steadyFrameMs = sorted[sorted.length >> 1]
+            }
+          }
+        }
+        lastRaf = t
+      } else {
+        lastRaf = 0
+      }
       requestAnimationFrame(rafTick)
     }
     requestAnimationFrame(rafTick)
+  }
+  if (typeof globalThis.document?.addEventListener === 'function') {
+    globalThis.document.addEventListener('visibilitychange', () => {
+      if (!isHidden()) { lastRaf = 0; if (kick) kick() }
+    })
   }
 
   const meta = new WeakMap() // row -> { queued, ready, taken, pipesTotal, pipesDone }
@@ -122,11 +146,12 @@
     for (const row of standby) {
       if ((row[3] & mask) === 0) continue
       const st = stateOf(row)
-      total += 1 + st.pipesTotal
-      if (st.taken) done += 1 + st.pipesTotal
+      const pt = warmDisabled ? 0 : st.pipesTotal
+      total += 1 + pt
+      if (st.taken) done += 1 + pt
       else {
         if (st.ready) done += 1
-        done += Math.min(st.pipesDone, st.pipesTotal)
+        done += Math.min(st.pipesDone, pt)
       }
     }
     return { done, total }
@@ -148,8 +173,9 @@
   }
   function prefer(name) {
     try {
-      if (!name || name === 'early' || name === 'drive' || name === 'sm') globalThis.localStorage?.removeItem(PREFER_KEY)
-      else globalThis.localStorage?.setItem(PREFER_KEY, String(name))
+      const cleaned = String(name ?? '').split(/[\s,]+/).filter((n) => n && n !== 'early' && n !== 'sm')
+      if (!cleaned.length || (cleaned.length === 1 && cleaned[0] === 'drive')) globalThis.localStorage?.removeItem(PREFER_KEY)
+      else globalThis.localStorage?.setItem(PREFER_KEY, cleaned.join(' '))
     } catch {}
   }
   function readPrefer() {
@@ -223,7 +249,7 @@
 
   const told = window.atumAhead = {
     all: 0, done: 0, taken: 0, waited: 0, hurried: 0, missed: 0, again: 0,
-    pipesAll: 0, pipesDone: 0, pipesWarmed: 0, pipesSkipped: 0, bootBudgetMs: 4000,
+    pipesAll: 0, pipesDone: 0, pipesWarmed: 0, pipesSkipped: 0, bootBudgetMs: 4000, syncTimeoutMs: 2000,
     list, begin, at, soon, over, prefer, pending, progress, readyFor,
     seen: () => { watching = false; if (!recording) setTimeout(() => over('early'), 22000) },
     ready: Promise.resolve(),
@@ -309,9 +335,11 @@
         for (let i = 0; i < normalized.length; i++) {
           const listP = byProgram[i]
           if (!Array.isArray(listP)) continue
-          for (const [fi, vi, si] of listP) {
+          for (const p of listP) {
+            if (!Array.isArray(p) || p.length < 3) continue
+            const [fi, vi, si, dm] = p
             if (fMap[fi] !== undefined && vMap[vi] !== undefined && sMap[si] !== undefined) {
-              addRowPipe(normalized[i], fMap[fi], vMap[vi], sMap[si])
+              addRowPipe(normalized[i], fMap[fi], vMap[vi], sMap[si], typeof dm === 'number' ? dm : 3)
             }
           }
         }
@@ -321,17 +349,19 @@
         playStates = states
         for (let i = 0; i < normalized.length; i++) {
           const listP = byProgram[i]
-          if (Array.isArray(listP) && listP.length) rowPipes.set(normalized[i], listP)
+          if (!Array.isArray(listP) || !listP.length) continue
+          const matched = listP.filter((p) => Array.isArray(p) && p.length >= 3 && (p.length < 4 || (p[3] & BIT) !== 0))
+          if (matched.length) rowPipes.set(normalized[i], matched)
         }
       }
     }
 
-    // Reload in the middle of the trip: prefer the saved place's occasion before Santa Monica 'drive'.
+    // Reload in the middle of the trip (or in the evening): prefer the saved occasion(s) before Santa Monica 'drive'.
     const preferName = recording ? '' : readPrefer()
-    const preferBit = preferName ? occBit(preferName, false) : 0
-    const usePrefer = !recording && preferBit !== 0 && preferBit !== 1 && preferBit !== 2
-    activeMask = usePrefer ? (1 | preferBit) : 3
-    urgentMask = usePrefer ? preferBit : 0
+    const preferMask = preferName ? (occMask(preferName, false) & ~1) : 0
+    const usePrefer = !recording && preferMask !== 0 && preferMask !== 2
+    activeMask = usePrefer ? (1 | preferMask) : 3
+    urgentMask = usePrefer ? preferMask : 0
 
     const keys = new Array(plan.shaders.length), live = new Map(), uses = new Map()
     if (recording) {
@@ -362,8 +392,8 @@
       }
       lines.length = plan.lines.length
       for (let i = 0; i < plan.lines.length; i++) lines[i] = usedLines[i] ? plan.lines[i] : ''
-      // Standby holds rows not compiled at startup (including 'drive' when reloading elsewhere so returning to SM still prepares it).
-      const keepStandbyMask = usePrefer ? ~1 : ~3
+      // Standby holds all non-early-only rows (including 'drive' in multi-occasion lists) so they can be dropped on departure and rebuilt on return.
+      const keepStandbyMask = (usePrefer || occasions.length > 2) ? ~1 : ~3
       for (const row of keepRows) if ((row[3] & keepStandbyMask) !== 0) standby.push(row)
     }
     plan = null
@@ -382,10 +412,10 @@
 
     const densityRows = normalized.filter((r) => (r[2] & BIT) !== 0)
     const earlyRows = densityRows.filter((r) => (r[3] & 1) !== 0)
-    const secondaryBit = usePrefer ? preferBit : 2
+    const secondaryBit = usePrefer ? preferMask : 2
     const secondaryRows = densityRows.filter((r) => (r[3] & 1) === 0 && (r[3] & secondaryBit) !== 0)
-    // Boot mask covers early (+ reloaded place on mid-trip reload); on fresh start, drive warms immediately after behind the opening cards.
-    const bootPipeMask = usePrefer ? (1 | preferBit) : 1
+    // Boot mask covers early (+ reloaded occasion(s) on mid-trip/evening reload); on fresh start, drive warms immediately after behind the opening cards.
+    const bootPipeMask = usePrefer ? (1 | preferMask) : 1
     told.all = earlyRows.length
     told.pipesAll = 0
     told.pipesDone = 0
@@ -409,30 +439,39 @@
     }
 
     // Scratch resources for 0-pixel Metal/ANGLE pipeline pre-warm draws, cleaned up on context loss or finish.
-    let warmBuf = null, warmUbo = null, warmVao = null, warmSync = null
+    let warmBuf = null, warmUbo = null, warmVao = null, warmSync = null, warmSyncAt = 0
+    warmDisabled = false
     const fboCache = new Map() // fboIdx -> { fbo, objs } | null
     const drainErrors = () => { if (typeof getError === 'function') for (let i = 0; i < 8 && getError.call(on) !== 0; i++); }
+    const tfActiveUnpaused = () => typeof getParameter === 'function' && !!getParameter.call(on, 0x8E24) && !getParameter.call(on, 0x8E23)
     const bindUniqueSamplers = (program) => {
-      if (program._samplerUnits !== undefined) return program._samplerUnits
-      program._samplerUnits = 0
-      if (typeof getActiveUniform !== 'function' || typeof uniform1i !== 'function' || typeof getUniformLocation !== 'function') return 0
-      const n = getProgramParameter.call(on, program, 0x8B86) || 0
-      if (!n) return 0
-      const byType = new Map()
-      let nextUnit = 0
-      for (let i = 0; i < n; i++) {
-        const info = getActiveUniform.call(on, program, i)
-        if (!info || !SAMPLER_TYPES.has(info.type)) continue
-        let unit = byType.get(info.type)
-        if (unit === undefined) { unit = nextUnit++; byType.set(info.type, unit) }
-        const base = info.name.replace(/\[0\]$/, '')
-        for (let k = 0; k < Math.max(1, info.size || 1); k++) {
-          const loc = getUniformLocation.call(on, program, k === 0 ? info.name : `${base}[${k}]`)
-          if (loc) uniform1i.call(on, loc, unit)
+      if (program._samplerUnits === undefined) {
+        program._samplerUnits = 0
+        program._samplerLocs = []
+        if (typeof getActiveUniform === 'function' && typeof uniform1i === 'function' && typeof getUniformLocation === 'function') {
+          const n = getProgramParameter.call(on, program, 0x8B86) || 0
+          const byType = new Map()
+          let nextUnit = 0
+          for (let i = 0; i < n; i++) {
+            const info = getActiveUniform.call(on, program, i)
+            if (!info || !SAMPLER_TYPES.has(info.type)) continue
+            let unit = byType.get(info.type)
+            if (unit === undefined) { unit = nextUnit++; byType.set(info.type, unit) }
+            const base = info.name.replace(/\[0\]$/, '')
+            for (let k = 0; k < Math.max(1, info.size || 1); k++) {
+              const loc = getUniformLocation.call(on, program, k === 0 ? info.name : `${base}[${k}]`)
+              if (loc) program._samplerLocs.push([loc, unit])
+            }
+          }
+          program._samplerUnits = nextUnit
         }
       }
-      program._samplerUnits = nextUnit
-      return nextUnit
+      for (const [loc, unit] of program._samplerLocs) if (unit !== 0) uniform1i.call(on, loc, unit)
+      return program._samplerUnits
+    }
+    const resetSamplers = (program) => {
+      if (!program?._samplerLocs?.length || typeof uniform1i !== 'function') return
+      for (const [loc, unit] of program._samplerLocs) if (unit !== 0) uniform1i.call(on, loc, 0)
     }
 
     const getScratchFbo = (fi) => {
@@ -500,53 +539,44 @@
       }
     }
 
-    const warmPipeline = (program, pipe) => {
-      if (on.isContextLost() || !program || !pipe) return false
-      const [fi, vi, si] = pipe
-      const vaoDesc = playVaos[vi], stDesc = playStates[si]
-      if (!vaoDesc || !stDesc) return false
-      if (typeof getParameter !== 'function' || typeof isEnabled !== 'function' || typeof drawArrays !== 'function') return false
-      // Validate VAO descriptor upfront before touching GL state.
-      for (const a of vaoDesc) {
-        const [loc, isInt, size, type, , stride] = a
-        if (loc < 0 || loc >= 16 || size < 1 || size > 4 || !VALID_TYPES.has(type) || stride < 0 || stride > 512) return false
-        if (isInt && !INT_TYPES.has(type)) return false
-      }
-      const fboEntry = getScratchFbo(fi)
-      if (!fboEntry) return false
-      // Save every GL state register we touch so warm-up leaves zero trace.
-      const prevProg = getParameter.call(on, 0x8B8D)
-      const prevVao = getParameter.call(on, 0x85B5)
-      const prevDrawFbo = getParameter.call(on, 0x8CA6)
-      const prevReadFbo = getParameter.call(on, 0x8CA8)
-      const prevArrBuf = getParameter.call(on, 0x8894)
-      const prevUbo = getParameter.call(on, 0x8A28)
+    const warmBatch = (maxCount, began, slice) => {
+      if (on.isContextLost() || tfActiveUnpaused()) return 0
+      if (typeof getParameter !== 'function' || typeof isEnabled !== 'function' || typeof drawArrays !== 'function') return 0
       const hasIdx = typeof getIndexedParameter === 'function' && typeof bindBufferBase === 'function'
-      const prevUbo0 = hasIdx ? getIndexedParameter.call(on, 0x8A28, 0) : null
-      const prevUbo0Start = hasIdx ? getIndexedParameter.call(on, 0x8A29, 0) : 0
-      const prevUbo0Size = hasIdx ? getIndexedParameter.call(on, 0x8A2A, 0) : 0
-      const prevVp = getParameter.call(on, 0x0BA2)
-      const prevScissorOn = isEnabled.call(on, 0x0C11)
-      const prevScissor = getParameter.call(on, 0x0C10)
-      const prevBlend = isEnabled.call(on, 0x0BE2)
-      const prevBlendSrcRgb = getParameter.call(on, 0x80C9)
-      const prevBlendDstRgb = getParameter.call(on, 0x80C8)
-      const prevBlendSrcA = getParameter.call(on, 0x80CB)
-      const prevBlendDstA = getParameter.call(on, 0x80CA)
-      const prevBlendEqRgb = getParameter.call(on, 0x8009)
-      const prevBlendEqA = getParameter.call(on, 0x883D)
-      const prevDepth = isEnabled.call(on, 0x0B71)
-      const prevDepthFunc = getParameter.call(on, 0x0B74)
-      const prevDepthMask = getParameter.call(on, 0x0B72)
-      const prevCull = isEnabled.call(on, 0x0B44)
-      const prevCullMode = getParameter.call(on, 0x0B45)
-      const prevStencil = isEnabled.call(on, 0x0B90)
-      const prevColorMask = getParameter.call(on, 0x0C23)
-      const prevDiscard = isEnabled.call(on, 0x8C89)
-      const prevActiveTex = typeof activeTexture === 'function' ? getParameter.call(on, 0x84E0) : 0x84C0
-      const savedTexUnits = []
-      let ok = false
-      try {
+      let saved = null
+      let lastVao = -1, lastFbo = -1, ran = 0
+      const ensureSaved = () => {
+        if (saved) return
+        saved = {
+          prog: getParameter.call(on, 0x8B8D),
+          vao: getParameter.call(on, 0x85B5),
+          drawFbo: getParameter.call(on, 0x8CA6),
+          arrBuf: getParameter.call(on, 0x8894),
+          ubo: getParameter.call(on, 0x8A28),
+          ubo0: hasIdx ? getIndexedParameter.call(on, 0x8A28, 0) : null,
+          ubo0Start: hasIdx ? getIndexedParameter.call(on, 0x8A29, 0) : 0,
+          ubo0Size: hasIdx ? getIndexedParameter.call(on, 0x8A2A, 0) : 0,
+          vp: getParameter.call(on, 0x0BA2),
+          scOn: isEnabled.call(on, 0x0C11),
+          sc: getParameter.call(on, 0x0C10),
+          bOn: isEnabled.call(on, 0x0BE2),
+          bSrcRgb: getParameter.call(on, 0x80C9),
+          bDstRgb: getParameter.call(on, 0x80C8),
+          bSrcA: getParameter.call(on, 0x80CB),
+          bDstA: getParameter.call(on, 0x80CA),
+          bEqRgb: getParameter.call(on, 0x8009),
+          bEqA: getParameter.call(on, 0x883D),
+          dOn: isEnabled.call(on, 0x0B71),
+          dFunc: getParameter.call(on, 0x0B74),
+          dMask: getParameter.call(on, 0x0B72),
+          cOn: isEnabled.call(on, 0x0B44),
+          cMode: getParameter.call(on, 0x0B45),
+          sOn: isEnabled.call(on, 0x0B90),
+          cm: getParameter.call(on, 0x0C23),
+          disc: isEnabled.call(on, 0x8C89),
+          actTex: typeof activeTexture === 'function' ? getParameter.call(on, 0x84E0) : 0x84C0,
+          texUnits: new Map(),
+        }
         drainErrors()
         if (!warmBuf) {
           warmBuf = createBuffer.call(on)
@@ -564,87 +594,143 @@
         if (!warmVao) warmVao = createVertexArray.call(on)
         bindVertexArray.call(on, warmVao)
         bindBuffer.call(on, 34962, warmBuf)
-        for (let i = 0; i < 16; i++) disableVertexAttribArray.call(on, i)
-        for (const [loc, isInt, size, type, norm, stride, div] of vaoDesc) {
-          enableVertexAttribArray.call(on, loc)
-          if (isInt) vertexAttribIPointer.call(on, loc, size, type, stride, 0)
-          else vertexAttribPointer.call(on, loc, size, type, !!norm, stride, 0)
-          if (typeof vertexAttribDivisor === 'function') vertexAttribDivisor.call(on, loc, div || 0)
-        }
-        bindFramebuffer.call(on, 36009, fboEntry.fbo)
         viewport.call(on, 0, 0, 1, 1)
         enable.call(on, 0x0C11)
         scissor.call(on, 0, 0, 0, 0)
         disable.call(on, 0x8C89)
-        const [bOn, bF, bE, dOn, dF, dM, cOn, cM, sOn, cm, mode] = stDesc
-        if (bOn) {
-          enable.call(on, 0x0BE2)
-          blendFuncSeparate.call(on, bF[0], bF[1], bF[2], bF[3])
-          blendEquationSeparate.call(on, bE[0], bE[1])
-        } else disable.call(on, 0x0BE2)
-        if (dOn) { enable.call(on, 0x0B71); depthFunc.call(on, dF) } else disable.call(on, 0x0B71)
-        depthMask.call(on, !!dM)
-        if (cOn) { enable.call(on, 0x0B44); cullFace.call(on, cM) } else disable.call(on, 0x0B44)
-        if (sOn) enable.call(on, 0x0B90); else disable.call(on, 0x0B90)
-        colorMask.call(on, !!(cm & 1), !!(cm & 2), !!(cm & 4), !!(cm & 8))
-        useProgram.call(on, program)
-        const usedUnits = bindUniqueSamplers(program)
-        if (usedUnits > 0 && typeof activeTexture === 'function' && typeof bindTexture === 'function') {
-          for (let u = 0; u < usedUnits; u++) {
-            activeTexture.call(on, 0x84C0 + u)
-            const t2 = getParameter.call(on, 0x8069)
-            const ta = getParameter.call(on, 0x8C1D)
-            const tc = getParameter.call(on, 0x8514)
-            savedTexUnits.push([u, t2, ta, tc])
-            if (t2) bindTexture.call(on, 0x0DE1, null)
-            if (ta) bindTexture.call(on, 0x8C1A, null)
-            if (tc) bindTexture.call(on, 0x8513, null)
+      }
+      const unbindUnits = (count) => {
+        if (count <= 0 || typeof activeTexture !== 'function' || typeof bindTexture !== 'function') return
+        for (let u = 0; u < count; u++) {
+          if (saved.texUnits.has(u)) continue
+          activeTexture.call(on, 0x84C0 + u)
+          const t2 = getParameter.call(on, 0x8069)
+          const ta = getParameter.call(on, 0x8C1D)
+          const tc = getParameter.call(on, 0x8514)
+          saved.texUnits.set(u, [t2, ta, tc])
+          if (t2) bindTexture.call(on, 0x0DE1, null)
+          if (ta) bindTexture.call(on, 0x8C1A, null)
+          if (tc) bindTexture.call(on, 0x8513, null)
+        }
+      }
+      let drewOk = 0
+      try {
+        while (pipeQueue.length && ran < maxCount && (ran === 0 || performance.now() - began < slice)) {
+          const item = pipeQueue.shift()
+          const st = stateOf(item.row)
+          if (st.taken) continue
+          const [fi, vi, si] = item.pipe
+          const vaoDesc = playVaos[vi], stDesc = playStates[si]
+          let valid = !!(item.program && vaoDesc && stDesc)
+          if (valid) {
+            for (const a of vaoDesc) {
+              const [loc, isInt, size, type, , stride] = a
+              if (loc < 0 || loc >= 16 || size < 1 || size > 4 || !VALID_TYPES.has(type) || stride < 0 || stride > 512 || (isInt && !INT_TYPES.has(type))) {
+                valid = false; break
+              }
+            }
+          }
+          const fboEntry = valid ? getScratchFbo(fi) : null
+          if (!fboEntry) {
+            told.pipesSkipped++
+            st.pipesDone++
+            if ((item.row[3] & bootPipeMask) !== 0) told.pipesDone = Math.min(told.pipesDone + 1, told.pipesAll)
+            ran++
+            continue
+          }
+          ensureSaved()
+          let ok = true, boundProg = false
+          try {
+            if (vi !== lastVao) {
+              for (let i = 0; i < 16; i++) disableVertexAttribArray.call(on, i)
+              for (const [loc, isInt, size, type, norm, stride, div] of vaoDesc) {
+                enableVertexAttribArray.call(on, loc)
+                if (isInt) vertexAttribIPointer.call(on, loc, size, type, stride, 0)
+                else vertexAttribPointer.call(on, loc, size, type, !!norm, stride, 0)
+                if (typeof vertexAttribDivisor === 'function') vertexAttribDivisor.call(on, loc, div || 0)
+              }
+              lastVao = vi
+            }
+            if (fi !== lastFbo) {
+              bindFramebuffer.call(on, 36009, fboEntry.fbo)
+              lastFbo = fi
+            }
+            const [bOn, bF, bE, dOn, dF, dM, cOn, cM, sOn, cm, mode] = stDesc
+            if (bOn) {
+              enable.call(on, 0x0BE2)
+              blendFuncSeparate.call(on, bF[0], bF[1], bF[2], bF[3])
+              blendEquationSeparate.call(on, bE[0], bE[1])
+            } else disable.call(on, 0x0BE2)
+            if (dOn) { enable.call(on, 0x0B71); depthFunc.call(on, dF) } else disable.call(on, 0x0B71)
+            depthMask.call(on, !!dM)
+            if (cOn) { enable.call(on, 0x0B44); cullFace.call(on, cM) } else disable.call(on, 0x0B44)
+            if (sOn) enable.call(on, 0x0B90); else disable.call(on, 0x0B90)
+            colorMask.call(on, !!(cm & 1), !!(cm & 2), !!(cm & 4), !!(cm & 8))
+            useProgram.call(on, item.program)
+            boundProg = true
+            unbindUnits(bindUniqueSamplers(item.program))
+            const count = mode === 0 ? 1 : (mode >= 1 && mode <= 3) ? 2 : 3
+            drawArrays.call(on, mode, 0, count)
+          } catch {
+            ok = false
+          } finally {
+            if (boundProg) try { resetSamplers(item.program) } catch {}
+          }
+          if (ok) drewOk++
+          else told.pipesSkipped++
+          st.pipesDone++
+          if ((item.row[3] & bootPipeMask) !== 0) told.pipesDone = Math.min(told.pipesDone + 1, told.pipesAll)
+          ran++
+        }
+        if (drewOk > 0) {
+          const hadErr = typeof getError === 'function' && getError.call(on) !== 0
+          if (hadErr) {
+            drainErrors()
+            told.pipesWarmed += drewOk - 1
+            told.pipesSkipped++
+          } else {
+            told.pipesWarmed += drewOk
           }
         }
-        const count = mode === 0 ? 1 : (mode >= 1 && mode <= 3) ? 2 : 3
-        drawArrays.call(on, mode, 0, count)
-        ok = typeof getError !== 'function' || getError.call(on) === 0
-      } catch {
-        ok = false
       } finally {
-        try {
-          if (savedTexUnits.length && typeof activeTexture === 'function' && typeof bindTexture === 'function') {
-            for (const [u, t2, ta, tc] of savedTexUnits) {
-              activeTexture.call(on, 0x84C0 + u)
-              if (t2) bindTexture.call(on, 0x0DE1, t2)
-              if (ta) bindTexture.call(on, 0x8C1A, ta)
-              if (tc) bindTexture.call(on, 0x8513, tc)
+        if (saved) {
+          try {
+            if (saved.texUnits.size && typeof activeTexture === 'function' && typeof bindTexture === 'function') {
+              for (const [u, [t2, ta, tc]] of saved.texUnits) {
+                activeTexture.call(on, 0x84C0 + u)
+                if (t2) bindTexture.call(on, 0x0DE1, t2)
+                if (ta) bindTexture.call(on, 0x8C1A, ta)
+                if (tc) bindTexture.call(on, 0x8513, tc)
+              }
+              activeTexture.call(on, saved.actTex)
             }
-            activeTexture.call(on, prevActiveTex)
-          }
-          useProgram.call(on, prevProg)
-          bindVertexArray.call(on, prevVao)
-          bindBuffer.call(on, 34962, prevArrBuf)
-          if (hasIdx) {
-            if (prevUbo0 && prevUbo0Size > 0 && typeof bindBufferRange === 'function') bindBufferRange.call(on, 0x8A11, 0, prevUbo0, prevUbo0Start, prevUbo0Size)
-            else bindBufferBase.call(on, 0x8A11, 0, prevUbo0)
-          }
-          if (typeof bindBuffer === 'function') bindBuffer.call(on, 0x8A11, prevUbo)
-          bindFramebuffer.call(on, 36009, prevDrawFbo)
-          bindFramebuffer.call(on, 36008, prevReadFbo)
-          if (prevVp) viewport.call(on, prevVp[0], prevVp[1], prevVp[2], prevVp[3])
-          if (prevScissor) scissor.call(on, prevScissor[0], prevScissor[1], prevScissor[2], prevScissor[3])
-          if (prevScissorOn) enable.call(on, 0x0C11); else disable.call(on, 0x0C11)
-          if (prevBlend) enable.call(on, 0x0BE2); else disable.call(on, 0x0BE2)
-          if (prevBlendSrcRgb !== undefined) blendFuncSeparate.call(on, prevBlendSrcRgb, prevBlendDstRgb, prevBlendSrcA, prevBlendDstA)
-          if (prevBlendEqRgb !== undefined) blendEquationSeparate.call(on, prevBlendEqRgb, prevBlendEqA)
-          if (prevDepth) enable.call(on, 0x0B71); else disable.call(on, 0x0B71)
-          if (prevDepthFunc !== undefined) depthFunc.call(on, prevDepthFunc)
-          if (prevDepthMask !== undefined) depthMask.call(on, !!prevDepthMask)
-          if (prevCull) enable.call(on, 0x0B44); else disable.call(on, 0x0B44)
-          if (prevCullMode !== undefined) cullFace.call(on, prevCullMode)
-          if (prevStencil) enable.call(on, 0x0B90); else disable.call(on, 0x0B90)
-          if (prevColorMask) colorMask.call(on, !!prevColorMask[0], !!prevColorMask[1], !!prevColorMask[2], !!prevColorMask[3])
-          if (prevDiscard) enable.call(on, 0x8C89); else disable.call(on, 0x8C89)
-          drainErrors()
-        } catch {}
+            useProgram.call(on, saved.prog)
+            bindVertexArray.call(on, saved.vao)
+            bindBuffer.call(on, 34962, saved.arrBuf)
+            if (hasIdx) {
+              if (saved.ubo0 && saved.ubo0Size > 0 && typeof bindBufferRange === 'function') bindBufferRange.call(on, 0x8A11, 0, saved.ubo0, saved.ubo0Start, saved.ubo0Size)
+              else bindBufferBase.call(on, 0x8A11, 0, saved.ubo0)
+            }
+            if (typeof bindBuffer === 'function') bindBuffer.call(on, 0x8A11, saved.ubo)
+            bindFramebuffer.call(on, 36009, saved.drawFbo)
+            if (saved.vp) viewport.call(on, saved.vp[0], saved.vp[1], saved.vp[2], saved.vp[3])
+            if (saved.sc) scissor.call(on, saved.sc[0], saved.sc[1], saved.sc[2], saved.sc[3])
+            if (saved.scOn) enable.call(on, 0x0C11); else disable.call(on, 0x0C11)
+            if (saved.bOn) enable.call(on, 0x0BE2); else disable.call(on, 0x0BE2)
+            if (saved.bSrcRgb !== undefined) blendFuncSeparate.call(on, saved.bSrcRgb, saved.bDstRgb, saved.bSrcA, saved.bDstA)
+            if (saved.bEqRgb !== undefined) blendEquationSeparate.call(on, saved.bEqRgb, saved.bEqA)
+            if (saved.dOn) enable.call(on, 0x0B71); else disable.call(on, 0x0B71)
+            if (saved.dFunc !== undefined) depthFunc.call(on, saved.dFunc)
+            if (saved.dMask !== undefined) depthMask.call(on, !!saved.dMask)
+            if (saved.cOn) enable.call(on, 0x0B44); else disable.call(on, 0x0B44)
+            if (saved.cMode !== undefined) cullFace.call(on, saved.cMode)
+            if (saved.sOn) enable.call(on, 0x0B90); else disable.call(on, 0x0B90)
+            if (saved.cm) colorMask.call(on, !!saved.cm[0], !!saved.cm[1], !!saved.cm[2], !!saved.cm[3])
+            if (saved.disc) enable.call(on, 0x8C89); else disable.call(on, 0x8C89)
+          } catch {}
+        }
       }
-      return ok
+      return ran
     }
 
     const freeWarm = () => {
@@ -659,7 +745,14 @@
           if (entry.fbo) deleteFramebuffer.call(on, entry.fbo)
         }
       }
-      warmSync = null; warmVao = null; warmBuf = null; warmUbo = null; fboCache.clear()
+      warmSync = null; warmSyncAt = 0; warmVao = null; warmBuf = null; warmUbo = null; fboCache.clear()
+    }
+    const giveUpWarm = () => {
+      warmDisabled = true
+      pipeQueue.length = 0
+      told.pipesDone = told.pipesAll
+      freeWarm()
+      checkWaiters()
     }
 
     let finish
@@ -706,7 +799,7 @@
     canvas.addEventListener('webglcontextlost', forget)
 
     queuePipes = (program, row) => {
-      if (recording) return
+      if (recording || warmDisabled) return
       const pipes = rowPipes.get(row)
       if (!pipes?.length) return
       const isUrg = (!bootDone && (row[3] & bootPipeMask) !== 0) || (row[3] & urgentMask) !== 0
@@ -755,7 +848,7 @@
       try { if (home === on) step() } catch (why) { console.warn('No more shaders ahead:', why); forget() }
     }
     kick = () => {
-      if (!scheduled && home === on && (waiting.length || under.length || pipeQueue.length || warmSync)) {
+      if (!scheduled && !isHidden() && home === on && (waiting.length || under.length || pipeQueue.length || warmSync)) {
         scheduled = true
         const fast = !bootDone || urgentMask !== 0
         setTimeout(turn, fast ? FAST_TICK_MS : PLAY_TICK_MS)
@@ -769,6 +862,9 @@
         if (status === 0x9119 || status === 0x911A) { // SIGNALED (or ALREADY_SIGNALED)
           if (typeof deleteSync === 'function') deleteSync.call(on, warmSync)
           warmSync = null
+          warmSyncAt = 0
+        } else if (status === 0 || performance.now() - warmSyncAt >= told.syncTimeoutMs) {
+          giveUpWarm()
         }
       }
       // Poll parallel shader links (non-blocking) or settle one oldest program on Safari.
@@ -789,11 +885,21 @@
       if (!isUrgent) urgentMask = 0
       const behindCurtain = !bootDone || watching || isUrgent || window.curtain === 'shut'
       const openPlay = !behindCurtain
-      const frameSlow = openPlay && lastFrameMs > PLAY_FRAME_LIMIT_MS
+      if (openPlay && isHidden()) return
+      const frameLimitMs = Math.max(PLAY_FRAME_FLOOR_MS, steadyFrameMs * 1.35)
+      const frameSlow = openPlay && lastFrameMs > frameLimitMs
+      let skipWork = false, singleItem = false
+      if (frameSlow) {
+        if (playPostponed < MAX_PLAY_POSTPONE) { playPostponed++; skipWork = true }
+        else { playPostponed = 0; singleItem = true }
+      } else {
+        playPostponed = 0
+      }
       const limit = !side ? 1 : behindCurtain ? TOGETHER : LATER
       const slice = !bootDone ? 12 : behindCurtain ? 14 : 2
       const began = performance.now()
-      if (!frameSlow) {
+      let didLink = false
+      if (!skipWork) {
         while (waiting.length && under.length < limit && performance.now() - began < slice) {
           const row = waiting.shift(), [v, f, , , varyings, mode] = row
           const program = createProgram.call(on)
@@ -804,28 +910,20 @@
           linkProgram.call(on, program)
           const key = named(keys[v], keys[f], varyings, mode)
           under.push([program, key, [v, f], row, performance.now()])
+          didLink = true
+          if (singleItem) break
         }
       }
       // Pre-warm recorded Metal/ANGLE pipelines via 0-pixel degenerate draws, paced by fenceSync.
-      if (!recording && !warmSync && pipeQueue.length && !frameSlow) {
-        const batch = !bootDone ? BOOT_PIPE_BATCH : behindCurtain ? URGENT_PIPE_BATCH : 1
-        let ran = 0
-        while (pipeQueue.length && ran < batch && (ran === 0 || performance.now() - began < slice)) {
-          const item = pipeQueue.shift()
-          const st = stateOf(item.row)
-          if (st.taken) continue
-          const ok = warmPipeline(item.program, item.pipe)
-          if (ok) told.pipesWarmed++
-          else told.pipesSkipped++
-          st.pipesDone++
-          if ((item.row[3] & bootPipeMask) !== 0) told.pipesDone = Math.min(told.pipesDone + 1, told.pipesAll)
-          ran++
-        }
+      if (!recording && !warmDisabled && !warmSync && pipeQueue.length && !skipWork && !(singleItem && didLink) && !tfActiveUnpaused()) {
+        const batch = singleItem ? 1 : !bootDone ? BOOT_PIPE_BATCH : behindCurtain ? URGENT_PIPE_BATCH : 1
+        const ran = warmBatch(batch, began, slice)
         if (ran > 0) {
-          if (typeof flush === 'function') flush.call(on)
           if (typeof fenceSync === 'function' && (openPlay || performance.now() - began >= slice)) {
             warmSync = fenceSync.call(on, 0x9117, 0)
+            warmSyncAt = performance.now()
           }
+          if (typeof flush === 'function') flush.call(on)
         }
       }
       checkWaiters()
@@ -844,9 +942,11 @@
         }
       }
       if (waiting.length || under.length || pipeQueue.length || warmSync) {
-        scheduled = true
-        const fast = !bootDone || isUrgent || (watching && under.length > 0)
-        setTimeout(turn, fast ? FAST_TICK_MS : PLAY_TICK_MS)
+        if (!isHidden()) {
+          scheduled = true
+          const fast = !bootDone || isUrgent || (watching && under.length > 0)
+          setTimeout(turn, fast ? FAST_TICK_MS : PLAY_TICK_MS)
+        }
       } else if (!recording) {
         compactSource()
       }

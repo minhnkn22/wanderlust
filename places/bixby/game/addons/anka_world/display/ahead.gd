@@ -28,6 +28,7 @@ var clock := Callable()
 
 var _at := ""
 var _asked := {}
+var _released := {}
 var _ready_cache := {}
 var _seen := false
 var _shown := {}
@@ -96,8 +97,9 @@ func ask(names: String, urgent := false) -> void:
 	var level := 2 if urgent else 1
 	var fresh := PackedStringArray()
 	for name in names.split(" ", false):
-		if name == base_name: continue
+		if name == base_name and not urgent and not _released.has(name): continue
 		if int(_asked.get(name, 0)) >= level: continue
+		_released.erase(name)
 		_asked[name] = level
 		fresh.append(name)
 	if fresh.is_empty(): return
@@ -111,8 +113,10 @@ func drop(names: String) -> void:
 	if not enabled or names.is_empty(): return
 	var ended := PackedStringArray()
 	for name in names.split(" ", false):
-		if not _asked.has(name): continue
+		var can_drop: bool = _asked.has(name) or (name == base_name and not _released.has(name))
+		if not can_drop: continue
 		_asked.erase(name)
+		if name == base_name: _released[name] = true
 		ended.append(name)
 	if ended.is_empty(): return
 	# Only the page knows which other occasions shared the programs it just let go.
