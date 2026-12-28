@@ -614,9 +614,21 @@ func _place_on_road(at: Vector3) -> void:
 			var door := ride.leave()
 			walker.place(door if door.is_finite() else ride.car.position)
 			yaw = ride.car.rotation.y
+			_look_from(at)
 	else:
 		var stand: Vector3 = road.here.town.footing.standing(at)
 		walker.place(stand if stand.is_finite() else at)
+
+
+## Somebody set down on foot at a stop faces what the stop is for (`look` in journey.json), not wherever the road runs.
+func _look_from(at: Vector3) -> void:
+	for cp in journey.checkpoints:
+		if not cp.has("look") or str(cp.get("scene", "")) != _mounted_scene: continue
+		if _vec3(cp.at).distance_to(at) > float(cp.get("radius", 40.0)): continue
+		var away: Vector3 = _vec3(cp.look) - walker.body - Vector3(0, 1.6, 0)
+		yaw = atan2(-away.x, -away.z)
+		pitch = clampf(atan2(away.y, Vector2(away.x, away.z).length()), -0.5, 0.5)
+		return
 
 
 func _road_target() -> Vector3:

@@ -225,6 +225,8 @@ func run() -> void:
 	bay = scene.venue_anchor("sm/bubueys", "bay")
 	scene.ride.set_down(Transform3D(Basis(Vector3.UP, scene.shells["sm/bubueys"].turn("bay")), bay))
 	scene._show_places(bay)
+	var front: Vector3 = scene.venue_anchor("sm/bubueys", "door") - bay
+	check((-scene.ride.car.basis.z).dot(Vector3(front.x, 0, front.z).normalized()) > 0.8, "In the bay the car looks at the café, not along the row of parked cars")
 	check(scene.shells["sm/bubueys"].drawn() and not home.drawn() and home.outside == null and scene.town.footing.places.is_empty(), "Near the café it is there, and the room has gone")
 	check(scene.journey.active_pin().at.is_equal_approx(scene.venue_anchor("sm/bubueys", "door")), "The pin is on the door of the place itself")
 	# Get out, walk in from the street on one's own feet, pay breakfast once, and never twice.

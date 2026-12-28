@@ -482,7 +482,7 @@ if (mode === 'road') {
   await page.evaluate(() => { window.__frames = [] })
   await sleep(2500)
   await shoot('gate-arrive')
-  for (const [id, at] of Object.entries({ wall: [-157.5, 5.3, -139, -279, 60, -500], fort: [-120, 9, -60, -215, 30, -160], under: [-262, 6.5, -190, -280, 90, -480], drive: [180, 6, 60, -260, 70, -480], bend: [330, 14, 260, 0, 20, -100] })) {
+  for (const [id, at] of Object.entries({ wall: [-157.5, 5.3, -139, -279, 60, -500], fort: [-120, 9, -60, -215, 30, -160], under: [-262, 6.5, -190, -280, 90, -480], drive: [180, 6, 60, -260, 70, -480] })) {
     await page.evaluate((v) => window.storyDebug.look(...v), at)
     await sleep(1200)
     await shoot('gate-' + id)

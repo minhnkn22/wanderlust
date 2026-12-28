@@ -79,6 +79,8 @@ func run() -> void:
 	check(scene.walker.body.distance_to(entry) < 5, "Returning to the approach missed Long Avenue")
 	await stop(scene, "fort-point")
 	check(scene.walker.body.distance_to(to) < 45 and ride.near(scene.walker.body), "Returning to the fort missed the parking loop")
+	var bridge: Vector3 = Vector3(-279, 60, -500) - scene.walker.body
+	check((Vector3.FORWARD.rotated(Vector3.UP, scene.yaw)).dot(Vector3(bridge.x, 0, bridge.z).normalized()) > 0.99 and scene.pitch > 0.0, "Set down on foot at the fort with the back to the bridge")
 	check(scene.journey.cash_cents == saved.journey.cash_cents and absf(scene.journey.driven_metres - saved.journey.driven_metres) < 0.1, "Returning changed miles or money")
 	scene.free()
 	for file in DirAccess.get_files_at(folder): DirAccess.remove_absolute(folder.path_join(file))
