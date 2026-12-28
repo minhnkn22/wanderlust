@@ -434,6 +434,9 @@ def stage_game(
         shutil.rmtree(bstage, ignore_errors=True)
     sm_dir = dst / "data/story/sm"
     if (sm_dir / "town.json").is_file():
+        unused_buildings = sm_dir / "buildings.json"
+        if unused_buildings.is_file():
+            unused_buildings.unlink()
         sm_plan = json.loads((sm_dir / "town.json").read_text())
         sm_parts = parts / "data/story/sm"
         sm_parts.mkdir(parents=True, exist_ok=True)

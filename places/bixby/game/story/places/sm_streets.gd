@@ -204,6 +204,7 @@ class Part extends RefCounted:
 		if spent > PACE * 2.0: of.took.append([doing, spent])
 
 	func shut() -> void:
+		if houses: houses.release_memory()
 		for one in [houses, homes, things, signals, parked, bank]:
 			if one: one.queue_free()
 		homes = null
@@ -234,6 +235,7 @@ class Part extends RefCounted:
 
 	func _put_away() -> void:
 		_walled = true
+		_block = {}
 		_drop()
 		of.shine(self)
 
@@ -493,14 +495,33 @@ func shine(part: Part) -> void:
 	if part.houses: part.houses.light(_rig.sky_light() + _rig.sun_light() * .25, _lit, .55 * (1.0 - smoothstep(-.06, .12, _lit.y)) + .04, 1.0 - smoothstep(-.06, .04, _lit.y))
 
 
+## Release visual street stretches, thicket tiles, and bay meshes before a heavy road scene builds.
+func trim_for_travel() -> void:
+	for part in parts:
+		if part.begun:
+			part.shut()
+			part._left = false
+	for one in [trees, shrubs]:
+		if one: one.forget(Rect2(-1e6, -1e6, 2e6, 2e6))
+	if coast and coast._begun:
+		coast._leave()
+		coast._left = false
+
+
 # Whoever leaves the town while a part of it is being built.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
 		for part in parts:
-			part.bits.drop()
-			# What has come goes too, also when whoever fetched it went first.
-			part._drop()
+			if part.begun: part.shut()
+			else:
+				part.bits.drop()
+				# What has come goes too, also when whoever fetched it went first.
+				part._drop()
 			if is_instance_valid(later): part.forget()
+		for one in [trees, shrubs, hedges]:
+			if is_instance_valid(one): one.clear()
+		models.clear()
+		sheet = null
 
 
 func _process(_dt: float) -> void:

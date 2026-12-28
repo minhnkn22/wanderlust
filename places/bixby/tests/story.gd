@@ -142,9 +142,13 @@ func _the_sea(save_dir: String) -> void:
 	var trip: Dictionary = scene.snapshot()
 	var there: Vector3 = scene.walker.body
 	check(trip.at.distance_to(scene._entry(scene.journey.scene_spec("sm"))) > scene.AFAR, "A page opens it like a journey")
-	# From there straight into another town, and back to a stop that has no house.
+	# From there straight into another town, and back to a stop that has no house. Its trees grow on other threads: they stop before the ground that they ask is given back.
+	var soil = scene.town.footing
+	var held := []
+	scene.extra_shells["sm/streets"].root.trees.tree_exiting.connect(func(): held.append(soil._base_ground != null or not soil._heights.is_empty()))
 	scene._travel("sf_bush")
 	await _curtain(scene)
+	check(held == [true], "The trees leave before their ground does (%s)" % [held])
 	check(scene._mounted_scene == "sf_bush" and scene.camera.far < 3000.0, "In the city the eye is short again (%.0f m)" % scene.camera.far)
 	scene.journey.preview_stamps["pch"] = true
 	check(scene.start_at_stop("pch"), "Back from the city to the highway")

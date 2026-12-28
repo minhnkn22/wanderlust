@@ -177,7 +177,9 @@ func _stretch_dir(id: String) -> String:
 
 ## True when stretch `id` is already local or staged and ready for start().
 func ready_stretch(id: String) -> bool:
-	return stretches.has(id) or _is_local(id) or _staged.has(id)
+	if stretches.has(id): return true
+	if _stage_failed.has(id): return false
+	return _is_local(id) or _staged.has(id)
 
 
 ## True when staging remote stretch `id` failed permanently.
@@ -399,12 +401,16 @@ func start(id: String, at: Vector3, within := INF) -> bool:
 			return false
 		var pre_tex: Dictionary = _staged_textures.get(id, {})
 		_staged_textures.erase(id)
-		var got := Stretch.read(dir, one, _stretch_look(), pre_tex)
-		if not _is_local(id): Stretch.drop_staged_core(dir)
-		if not got.is_empty() and not _is_local(id):
-			got.remote_town = folder.path_join(id + "/town")
+		var got := {}
+		if not _is_local(id):
+			var reader := Stretch.Reader.begin(dir, one, _stretch_look(), folder.path_join(id + "/town"), true, pre_tex)
+			while not reader.step(0): pass
+			got = reader.result
+		else:
+			got = Stretch.read(dir, one, _stretch_look(), pre_tex)
 		if not _join(got):
 			if _reject_staged(id): return false
+			_stage_failed[id] = true
 			push_error("The stretch called %s cannot be read" % id)
 			return false
 	here = stretches[id]
@@ -603,7 +609,7 @@ func _next(eye: Vector3, near := fetch, local_only := false) -> bool:
 	var best := {}
 	var best_away := near
 	for one in list:
-		if stretches.has(one.id) or _stage_failed.has(one.id): continue
+		if stretches.has(one.id) or (_stage_failed.has(one.id) and not _is_local(one.id)): continue
 		var from := Vector2(one.at[0] - origin.x, one.at[1] - origin.y)
 		var low := from + Vector2(one.own[0], one.own[1])
 		var high := from + Vector2(one.own[2], one.own[3])

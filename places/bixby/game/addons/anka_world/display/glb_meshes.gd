@@ -12,20 +12,24 @@ const LONG := 5125.0
 
 var count := 0
 var _told := {}
-var _data := PackedByteArray()
+var _file: FileAccess
 var _from := 0
 
 
 static func open(path: String) -> RefCounted:
-	var data := FileAccess.get_file_as_bytes(path)
-	if data.size() < 28 or data.decode_u32(0) != 0x46546C67 or data.decode_u32(4) != 2: return null
-	var long := data.decode_u32(12)
-	if 20 + long + 8 > data.size(): return null
-	var told = JSON.parse_string(data.slice(20, 20 + long).get_string_from_utf8())
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null: return null
+	var total := file.get_length()
+	if total < 28: return null
+	var head := file.get_buffer(20)
+	if head.size() < 20 or head.decode_u32(0) != 0x46546C67 or head.decode_u32(4) != 2: return null
+	var long := head.decode_u32(12)
+	if 20 + long + 8 > total: return null
+	var told = JSON.parse_string(file.get_buffer(long).get_string_from_utf8())
 	if not told is Dictionary or not _plain(told): return null
 	var out := new()
 	out._told = told
-	out._data = data
+	out._file = file
 	out._from = 28 + long
 	out.count = told.meshes.size()
 	return out
@@ -67,7 +71,9 @@ func _raw(accessor: int) -> PackedByteArray:
 	var one: Dictionary = _told.accessors[accessor]
 	var view: Dictionary = _told.bufferViews[one.bufferView]
 	var at := _from + int(view.get("byteOffset", 0)) + int(one.get("byteOffset", 0))
-	return _data.slice(at, at + int(one.count) * TYPE[one.type] * (1 if one.componentType == BYTE else 4))
+	var length: int = int(one.count) * int(TYPE[one.type]) * (1 if one.componentType == BYTE else 4)
+	_file.seek(at)
+	return _file.get_buffer(length)
 
 
 # Four bytes a corner become four numbers of 0 to 1, as a picture of one row does it at once.

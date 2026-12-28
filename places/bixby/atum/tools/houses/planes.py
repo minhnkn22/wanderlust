@@ -15,6 +15,8 @@ plane that most of its cells lie on is taken, then the next; planes that stand t
 plane most of its cells have. So edges are straight and planes meet without a gap.
 """
 
+import math
+
 import numpy as np
 from scipy import ndimage
 from scipy.sparse import coo_matrix
@@ -313,12 +315,27 @@ def estates(places, tones, pitches, near=7.0, least=5, apart=(1.2, 0.16, 0.2), k
         for _ in range(3):
             around = np.unique(tree.query([places[k] for k in np.nonzero(out == g)[0]], predicate="dwithin", distance=kin)[1])
             more = [i for i in around if out[i] != g and all(abs(v[i] - u) < a for v, u, a in zip((wide, light, pitches), usual, apart))]
+            # One alone is a garage behind somebody's house.
+            more = [i for i in more if sum(shapely.dwithin(places[i], places[k], near) for k in (*more, *np.nonzero(out == g)[0]) if k != i) > 1]
             if not more: break
             for other in set(out[more].tolist()) - {-1}:
                 # A group of which half goes along is one with it.
                 if (out[more] == other).sum() * 2 >= (out == other).sum(): out[out == other] = g
             out[more] = g
     return out
+
+
+def hipped(ring, eave, pitch, floor, tone=None):
+    """A house as houses() finds them, {"at", "yaw", "roofs"}, with four slopes over the rectangle round `ring`: for one of an estate that trees hid from the survey. Its fellows say how high its eaves are over the floor and how steep it is."""
+    corner = np.asarray(Polygon(ring).minimum_rotated_rectangle.exterior.coords)[:4]
+    at, a, b = corner.mean(0), corner[1] - corner[0], corner[2] - corner[1]
+    long = a if np.hypot(*a) > np.hypot(*b) else b
+    w, l = sorted((np.hypot(*a) / 2, np.hypot(*b) / 2))
+    # Its own +z along the ridge: at + turn @ (u, v), turn = [[c, -s], [s, c]].
+    yaw = math.atan2(-long[0], long[1])
+    top = floor + eave
+    shapes = [([(-w, -l), (0, w - l), (0, l - w), (-w, l)], (pitch, 0.0)), ([(w, l), (0, l - w), (0, w - l), (w, -l)], (-pitch, 0.0)), ([(w, -l), (0, w - l), (-w, -l)], (0.0, pitch)), ([(-w, l), (0, l - w), (w, l)], (0.0, -pitch))]
+    return dict(at=at.tolist(), yaw=yaw, roofs=[dict(shape=Polygon(s), plane=[*slope, top + pitch * (l if slope[1] else w)], tone=tone) for s, slope in shapes])
 
 
 def chimneys(top, gx, gz, where, middle, turn, shapes, planes):

@@ -2,15 +2,17 @@
 
 ## Houses from 420 to 850 m · 28 December 2026
 
-Branch `feat/the-town-2` (PR #114, Atum World #105). 114 more houses out of the laser survey as a parcel of its own that is fetched on the way, and the first 66 again with porches, window groups, blades on the lawns, planted strips and drives of two wheel tracks. A parcel that arrives broken is fetched again, one that is left half-way is given back. 43 + 31 checks in Chrome, no errors; the figures are in [the log](DEVELOPMENT_LOG.md).
+In main and on the owner's links (PR #114, Atum World #105). 114 more houses out of the laser survey as a parcel of its own that is fetched on the way, and the first 66 again with porches, window groups, blades on the lawns, planted strips and drives of two wheel tracks. A parcel that arrives broken is fetched again, one that is left half-way is given back. 43 + 31 checks in Chrome, no errors; the figures are in [the log](DEVELOPMENT_LOG.md).
 
-Known: 71.4 MB before one can play, 1.4 over the limit; from 850 m to Bubuey's still plain houses.
+Memory (`feat/lighter`, Atum World #106): packed files are not held twice. Footprint 2,001 MB after the story, 1,901 on Highway 1.
+
+Known: 72 MB before one can play, 2 over the limit; from 850 m to Bubuey's still plain houses.
 
 | At work | Who | Where |
 | --- | --- | --- |
-| Trees and posts in moved lanes, plain houses over measured ones; then 850 m to Bubuey's, one stretch after the other | Opus | feat/dewey |
+| The houses from 850 m to Bubuey's, one stretch after the other | Opus | feat/dewey |
 | Highway 1: plants, rails and verge within 50 ms and 60 MB, then its colours | Fable | feat/highway-alive |
-| Memory: files not held twice (measured, reviewed, waits for the houses); then smaller textures | Neon | feat/one-trip |
+| 56 MB before one can play, smaller textures; then shader programs of places left, and sharp screens | Neon | feat/textures-smaller |
 
 ## The first 300 m of town · 28 December 2026
 
