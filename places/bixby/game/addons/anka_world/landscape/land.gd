@@ -33,6 +33,8 @@ var pieces := {}
 var own := Rect2(-1e9, -1e9, 2e9, 2e9)
 ## Pieces built per follow() call; smaller on threadless web so no frame stalls.
 var batch_size := 1 if OS.has_feature("web") else 8
+## Time budget per follow() call in incremental mode (milliseconds). 0 builds full batch_size pieces per frame.
+var step_budget_ms := 4.5 if OS.has_feature("web") else 0.0
 ## When true, build pieces incrementally on the main thread without WorkerThreadPool.
 var incremental := OS.has_feature("web")
 ## The heights alone, for whoever asks on another thread or longer than this land lasts.
@@ -43,8 +45,170 @@ var _left: Array[Vector2i] = []
 var _task := -1
 var _batch: Array[Vector2i] = []
 var _made: Array = []
+var _builder: _PieceBuilder = null
 var _blind := DisplayServer.get_name() == "headless"
 var _compat := RenderingServer.get_current_rendering_method() == "gl_compatibility"
+
+
+class _PieceBuilder:
+	extends RefCounted
+	var first := Vector2i.ZERO
+	var from: Heights
+	var taken_: PackedByteArray
+	var i0 := 0
+	var i1 := 0
+	var j0 := 0
+	var j1 := 0
+	var wide := 0
+	var deep := -INF
+	var remap := PackedInt32Array()
+	var at := PackedVector3Array()
+	var up := PackedVector3Array()
+	var index := PackedInt32Array()
+	var cur_i := 0
+	var done := false
+	var mesh: Resource = null
+
+	static func begin(first_: Vector2i, from_: Heights, taken__: PackedByteArray, only: Rect2i, deep_: float, ps: int) -> _PieceBuilder:
+		var b := _PieceBuilder.new()
+		b.first = first_
+		b.from = from_
+		b.taken_ = taken__
+		var nx := mini(ps, from_.columns - 1 - first_.x)
+		var nz := mini(ps, from_.rows - 1 - first_.y)
+		b.i0 = maxi(0, only.position.x - first_.x)
+		b.i1 = mini(nx, only.end.x - first_.x)
+		b.j0 = maxi(0, only.position.y - first_.y)
+		b.j1 = mini(nz, only.end.y - first_.y)
+		if b.i0 >= b.i1 or b.j0 >= b.j1:
+			b.done = true
+			return b
+		b.wide = nx + 1
+		b.deep = deep_
+		b.remap.resize(b.wide * (nz + 1))
+		b.remap.fill(-1)
+		b.cur_i = b.i0
+		return b
+
+	func step(budget_usec: int) -> bool:
+		if done: return true
+		var began := Time.get_ticks_usec()
+		var columns_ := from.columns
+		var rows_ := from.rows
+		var cell_ := from.cell
+		var y := from.y
+		var stride_t := columns_ - 1
+		var fx := first.x
+		var fy := first.y
+		var wide_ := wide
+		var deep_ := deep
+		var remap_ := remap
+		var at_ := at
+		var up_ := up
+		var index_ := index
+		var t_ := taken_
+		while cur_i < i1:
+			var i := cur_i
+			var gi := fx + i
+			var j := j0
+			while j < j1:
+				var gj := fy + j
+				var row_y := gj * columns_ + gi
+				var cell_ok := t_[gj * stride_t + gi] == 0 and (
+					y[row_y] >= deep_ or y[row_y + 1] >= deep_ or
+					y[row_y + columns_] >= deep_ or y[row_y + columns_ + 1] >= deep_
+				)
+				if not cell_ok:
+					j += 1
+					continue
+				var r0 := j
+				j += 1
+				while j < j1:
+					var gj2 := fy + j
+					var ry2 := gj2 * columns_ + gi
+					if t_[gj2 * stride_t + gi] != 0 or (
+						y[ry2] < deep_ and y[ry2 + 1] < deep_ and
+						y[ry2 + columns_] < deep_ and y[ry2 + columns_ + 1] < deep_
+					):
+						break
+					j += 1
+				# Emit (i, r0) and (i+1, r0) inline without Callable dispatch overhead.
+				var g0 := r0 * wide_ + i
+				var v0 := remap_[g0]
+				if v0 < 0:
+					var vgj := fy + r0
+					var north := maxi(vgj - 1, 0)
+					var south := mini(vgj + 1, rows_ - 1)
+					var west := maxi(gi - 1, 0)
+					var east := mini(gi + 1, columns_ - 1)
+					v0 = at_.size()
+					remap_[g0] = v0
+					at_.append(Vector3(i * cell_, y[vgj * columns_ + gi], r0 * cell_))
+					up_.append(Vector3((y[vgj * columns_ + west] - y[vgj * columns_ + east]) / (east - west), cell_, (y[north * columns_ + gi] - y[south * columns_ + gi]) / (south - north)).normalized())
+				var g1 := g0 + 1
+				var v1 := remap_[g1]
+				if v1 < 0:
+					var vgi := gi + 1
+					var vgj := fy + r0
+					var north := maxi(vgj - 1, 0)
+					var south := mini(vgj + 1, rows_ - 1)
+					var west := maxi(vgi - 1, 0)
+					var east := mini(vgi + 1, columns_ - 1)
+					v1 = at_.size()
+					remap_[g1] = v1
+					at_.append(Vector3((i + 1) * cell_, y[vgj * columns_ + vgi], r0 * cell_))
+					up_.append(Vector3((y[vgj * columns_ + west] - y[vgj * columns_ + east]) / (east - west), cell_, (y[north * columns_ + vgi] - y[south * columns_ + vgi]) / (south - north)).normalized())
+				if not index_.is_empty():
+					index_.append(index_[index_.size() - 1])
+					index_.append(v0)
+				index_.append(v0)
+				index_.append(v1)
+				for rj in range(r0 + 1, j + 1):
+					var ga := rj * wide_ + i
+					var va := remap_[ga]
+					if va < 0:
+						var vgj := fy + rj
+						var north := maxi(vgj - 1, 0)
+						var south := mini(vgj + 1, rows_ - 1)
+						var west := maxi(gi - 1, 0)
+						var east := mini(gi + 1, columns_ - 1)
+						va = at_.size()
+						remap_[ga] = va
+						at_.append(Vector3(i * cell_, y[vgj * columns_ + gi], rj * cell_))
+						up_.append(Vector3((y[vgj * columns_ + west] - y[vgj * columns_ + east]) / (east - west), cell_, (y[north * columns_ + gi] - y[south * columns_ + gi]) / (south - north)).normalized())
+					var gb := ga + 1
+					var vb := remap_[gb]
+					if vb < 0:
+						var vgi := gi + 1
+						var vgj := fy + rj
+						var north := maxi(vgj - 1, 0)
+						var south := mini(vgj + 1, rows_ - 1)
+						var west := maxi(vgi - 1, 0)
+						var east := mini(vgi + 1, columns_ - 1)
+						vb = at_.size()
+						remap_[gb] = vb
+						at_.append(Vector3((i + 1) * cell_, y[vgj * columns_ + vgi], rj * cell_))
+						up_.append(Vector3((y[vgj * columns_ + west] - y[vgj * columns_ + east]) / (east - west), cell_, (y[north * columns_ + vgi] - y[south * columns_ + vgi]) / (south - north)).normalized())
+					index_.append(va)
+					index_.append(vb)
+			cur_i += 1
+			if budget_usec > 0 and Time.get_ticks_usec() - began >= budget_usec:
+				return false
+		if not index_.is_empty():
+			var arrays := []
+			arrays.resize(Mesh.ARRAY_MAX)
+			arrays[Mesh.ARRAY_VERTEX] = at_
+			arrays[Mesh.ARRAY_NORMAL] = up_
+			arrays[Mesh.ARRAY_INDEX] = index_
+			var am := ArrayMesh.new()
+			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLE_STRIP, arrays)
+			mesh = am
+		remap = PackedInt32Array()
+		at = PackedVector3Array()
+		up = PackedVector3Array()
+		index = PackedInt32Array()
+		done = true
+		return true
 
 
 func open(what: Dictionary, folder: String) -> bool: return take(Heights.read(what, folder))
@@ -70,6 +234,7 @@ func take(read: Dictionary) -> bool:
 
 func close() -> void:
 	_wait()
+	_builder = null
 	for one in pieces.values(): one.queue_free()
 	pieces.clear()
 	_left.clear()
@@ -119,7 +284,52 @@ func frame() -> Rect2:
 
 
 func complete() -> bool:
-	return _left.is_empty() and _task < 0
+	return _left.is_empty() and _task < 0 and _builder == null
+
+
+## True when every unbuilt piece lies farther than `radius` metres from `at`.
+func near_complete(at: Vector3, radius: float) -> bool:
+	if _task >= 0: return false
+	var local_at := at - global_position if is_inside_tree() else at
+	var p := Vector2(local_at.x, local_at.z)
+	var span := piece_size * cell
+	if _builder != null:
+		var b := Rect2(x + _builder.first.x * cell, z + _builder.first.y * cell, span, span)
+		if p.distance_to(p.clamp(b.position, b.end)) <= radius: return false
+	for first in _left:
+		var b := Rect2(x + first.x * cell, z + first.y * cell, span, span)
+		if p.distance_to(p.clamp(b.position, b.end)) <= radius: return false
+	return true
+
+
+## Synchronously build only unbuilt pieces within `radius` metres of `at` (avoids multi-second full-stretch stalls on cross()).
+func fill_near(at: Vector3, radius: float) -> void:
+	_wait()
+	var local_at := at - global_position if is_inside_tree() else at
+	var p := Vector2(local_at.x, local_at.z)
+	var span := piece_size * cell
+	if _builder != null:
+		var b := Rect2(x + _builder.first.x * cell, z + _builder.first.y * cell, span, span)
+		if p.distance_to(p.clamp(b.position, b.end)) <= radius:
+			_builder.step(0)
+			var res := _builder.mesh
+			var first := _builder.first
+			_builder = null
+			if res != null:
+				var node := MeshInstance3D.new()
+				node.mesh = res
+				node.position = Vector3(x + first.x * cell, 0, z + first.y * cell)
+				node.material_override = material
+				add_child(node)
+				pieces[first] = node
+	var near_batch: Array[Vector2i] = []
+	var keep_left: Array[Vector2i] = []
+	for first in _left:
+		var b := Rect2(x + first.x * cell, z + first.y * cell, span, span)
+		if p.distance_to(p.clamp(b.position, b.end)) <= radius: near_batch.append(first)
+		else: keep_left.append(first)
+	_left = keep_left
+	if not near_batch.is_empty(): _make_inline(near_batch)
 
 
 ## Makes the nearest missing pieces on other threads and shows them when they are done.
@@ -127,6 +337,9 @@ func follow(at: Vector3) -> void:
 	if _task >= 0:
 		if not WorkerThreadPool.is_group_task_completed(_task): return
 		_show()
+	if incremental and _compat and not _blind:
+		_follow_budgeted(at)
+		return
 	if _left.is_empty(): return
 	if is_inside_tree(): at -= global_position
 	var here := Vector2((at.x - x) / cell, (at.z - z) / cell) - Vector2.ONE * piece_size * 0.5
@@ -140,6 +353,39 @@ func follow(at: Vector3) -> void:
 	_left = _left.slice(take_n)
 
 
+func _follow_budgeted(at: Vector3) -> void:
+	var budget := int(step_budget_ms * 1000.0)
+	var began := Time.get_ticks_usec()
+	while true:
+		if _builder == null:
+			if _left.is_empty(): return
+			var local_at := at - global_position if is_inside_tree() else at
+			var here := Vector2((local_at.x - x) / cell, (local_at.z - z) / cell) - Vector2.ONE * piece_size * 0.5
+			var best_i := 0
+			var best_d := here.distance_squared_to(_left[0])
+			for k in range(1, _left.size()):
+				var d := here.distance_squared_to(_left[k])
+				if d < best_d:
+					best_d = d
+					best_i = k
+			var first := _left[best_i]
+			_left.remove_at(best_i)
+			_builder = _PieceBuilder.begin(first, heights, _taken, _only_rect(), water - 3.0, piece_size)
+		var left_usec := maxi(200, budget - (Time.get_ticks_usec() - began)) if budget > 0 else 0
+		if not _builder.step(left_usec): return
+		var res := _builder.mesh
+		var first := _builder.first
+		_builder = null
+		if res != null:
+			var node := MeshInstance3D.new()
+			node.mesh = res
+			node.position = Vector3(x + first.x * cell, 0, z + first.y * cell)
+			node.material_override = material
+			add_child(node)
+			pieces[first] = node
+		if budget <= 0 or Time.get_ticks_usec() - began >= budget: return
+
+
 func _only_rect() -> Rect2i:
 	var only := Rect2i(Vector2i(maxi(ceili((own.position.x - x) / cell), 0), maxi(ceili((own.position.y - z) / cell), 0)), Vector2i.ZERO)
 	only.end = Vector2i(mini(floori((own.end.x - x) / cell), columns), mini(floori((own.end.y - z) / cell), rows))
@@ -150,7 +396,13 @@ func _make_inline(batch: Array) -> void:
 	var only := _only_rect()
 	var deep := water - 3.0
 	for first: Vector2i in batch:
-		var res := _piece(first, heights, _taken, _blind, only, deep, piece_size, _compat)
+		var res: Resource = null
+		if _compat and not _blind:
+			var b := _PieceBuilder.begin(first, heights, _taken, only, deep, piece_size)
+			b.step(0)
+			res = b.mesh
+		else:
+			res = _piece(first, heights, _taken, _blind, only, deep, piece_size, _compat)
 		if res == null: continue
 		var node := MeshInstance3D.new()
 		node.mesh = res.get_mesh() if _blind else res
@@ -180,6 +432,18 @@ func _make(batch: Array) -> void:
 ## All of it at once: for a first picture, behind a curtain.
 func fill(at: Vector3) -> void:
 	_wait()
+	if _builder != null:
+		_builder.step(0)
+		var res := _builder.mesh
+		var first := _builder.first
+		_builder = null
+		if res != null:
+			var node := MeshInstance3D.new()
+			node.mesh = res
+			node.position = Vector3(x + first.x * cell, 0, z + first.y * cell)
+			node.material_override = material
+			add_child(node)
+			pieces[first] = node
 	if _left.is_empty(): return
 	if incremental:
 		_make_inline(_left)

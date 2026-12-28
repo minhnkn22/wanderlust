@@ -95,6 +95,12 @@ var _auto_need := ""
 var _auto_wait := 0.0
 var _auto_ahead_id := ""
 var _refused_stops := {}
+var _debug_cruise := 0.0
+var _debug_route := PackedInt32Array()
+var _debug_route_stretch := ""
+var _debug_route_idx := 0
+var _debug_route_s := 0.0
+var _debug_waited_ground := false
 
 
 func _ready() -> void:
@@ -173,7 +179,7 @@ func _ready() -> void:
 
 	_sync_camera(0.0)
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("window.__storyCmd = ''; window.storyDebug = { view: (v, a) => { window.__storyCmd = 'view:' + (v ? v + ':' + a : ''); }, look: (x, y, z, lx, ly, lz) => { window.__storyCmd = x === undefined ? 'look:' : 'look:' + [x, y, z, lx, ly, lz].join(':'); }, walkToAnchor: (v, a) => { window.__storyCmd = 'anchor:' + v + ':' + a; }, jumpScene: (s) => { window.__storyCmd = 'scene:' + s; }, goPoint: (x, z, yaw) => { window.__storyCmd = 'point:' + x + ':' + z + ':' + (yaw ?? 0); }, goStretch: (id, x, z) => { window.__storyCmd = 'stretch:' + id + ':' + x + ':' + z; }, saveNow: () => { window.__storyCmd = 'save'; }, setRoadTimeout: (ms) => { window.__storyCmd = 'road_timeout:' + ms; } };")
+		JavaScriptBridge.eval("window.__storyCmds = []; window.storyDebug = { _q: (c) => window.__storyCmds.push(c), view: (v, a) => window.__storyCmds.push('view:' + (v ? v + ':' + a : '')), look: (x, y, z, lx, ly, lz) => window.__storyCmds.push(x === undefined ? 'look:' : 'look:' + [x, y, z, lx, ly, lz].join(':')), walkToAnchor: (v, a) => window.__storyCmds.push('anchor:' + v + ':' + a), jumpScene: (s) => window.__storyCmds.push('scene:' + s), goPoint: (x, z, yaw) => window.__storyCmds.push('point:' + x + ':' + z + ':' + (yaw ?? 0)), goBeforeJoin: (d) => window.__storyCmds.push('before_join:' + (d ?? 900)), cruise: (mps) => window.__storyCmds.push('cruise:' + (mps ?? 0)), goStretch: (id, x, z) => window.__storyCmds.push('stretch:' + id + ':' + x + ':' + z), saveNow: () => window.__storyCmds.push('save'), setRoadTimeout: (ms) => window.__storyCmds.push('road_timeout:' + ms) };")
 		ahead.curtain(false)
 		hud.curtain.visible = true
 		hud.curtain.color.a = 1.0
@@ -317,6 +323,8 @@ func _unmount_road() -> void:
 	if road.moved.is_connected(_on_road_moved):
 		road.moved.disconnect(_on_road_moved)
 	if road.here: Later.drop_pack(ROAD_SCANS_PARCEL)
+	for one in road.stretches.values():
+		if is_instance_valid(one) and one.has_method("release_memory"): one.release_memory()
 	road.queue_free()
 	road = null
 	_road_on = false
@@ -641,7 +649,7 @@ func _on_road_moved(by: Vector3) -> void:
 			to = _road_target()
 		ride.carry_over(road.here.town, by, {"parked": road.here.parked.bodies() if road.here.parked else [], "net": road.here.net, "to": to})
 		_fit_dash()
-	hud.show_streets()
+	hud.show_streets.call_deferred()
 
 
 func _mount_scene(scene_id: String, start_stretch := "", start_at := Vector3.INF) -> void:
@@ -1273,9 +1281,13 @@ func _process(dt: float) -> void:
 	var foot_speed := 0.0
 	if ride:
 		var before_car := ride.car.transform
-		ride.step(dt, wish if seated else Vector2.ZERO, seated and not blocked and hud.keys.held("brake", "car"), 0.0, walker.body)
+		if _debug_cruise > 0.0 and seated and road != null and road.here != null:
+			_step_debug_cruise(minf(dt, 0.05))
+		else:
+			ride.step(dt, wish if seated else Vector2.ZERO, seated and not blocked and hud.keys.held("brake", "car"), 0.0, walker.body)
 		if seated:
 			if _waiting_for_ground(ride.car.position):
+				_debug_waited_ground = true
 				ride.set_down(before_car)
 				hud.say("Waiting for the next stretch of road", 2.0)
 			moved = Vector2(ride.car.position.x - before_car.origin.x, ride.car.position.z - before_car.origin.z).length()
@@ -1309,11 +1321,13 @@ func _process(dt: float) -> void:
 				_auto_wait = 0.0
 			if not trip_res.notices.is_empty():
 				hud.say(str(trip_res.notices[0]), 5.0)
+	var did_cross := false
 	if road != null and road.here != null:
-		road.cross(walker.body)
+		did_cross = road.cross(walker.body)
 	_sync_camera(dt)
 	if road != null and road.here != null:
-		road.follow(dt, camera.global_position)
+		if not did_cross:
+			road.follow(dt, camera.global_position)
 		road.light(rig.sky_light() + rig.sun_light() * 0.3, rig.sun_direction, 0.45 * smoothstep(0.12, -0.08, rig.sun_direction.y))
 	else:
 		town.follow(camera.global_position)
@@ -1472,8 +1486,13 @@ func _view(parts: PackedStringArray) -> void:
 
 
 func _poll_web_cmd() -> void:
-	var cmd := str(JavaScriptBridge.eval("(() => { const c = window.__storyCmd || ''; window.__storyCmd = ''; return c; })()"))
-	if cmd.is_empty(): return
+	while true:
+		var cmd := str(JavaScriptBridge.eval("(() => (window.__storyCmds && window.__storyCmds.length) ? String(window.__storyCmds.shift()) : '')()"))
+		if cmd.is_empty(): return
+		_run_web_cmd(cmd)
+
+
+func _run_web_cmd(cmd: String) -> void:
 	if cmd.begins_with("view:"): _view(cmd.split(":"))
 	elif cmd.begins_with("look:"):
 		var parts := cmd.split(":")
@@ -1507,6 +1526,16 @@ func _poll_web_cmd() -> void:
 			var pt := Vector3(float(parts[1]), 0.0, float(parts[2]))
 			pt.y = road.height_at(pt.x, pt.z)
 			_place_on_road(pt)
+	elif cmd.begins_with("before_join:"):
+		_place_before_join(maxf(50.0, float(cmd.substr(12))))
+	elif cmd.begins_with("cruise:"):
+		_debug_cruise = maxf(0.0, float(cmd.substr(7)))
+		_debug_route = PackedInt32Array()
+		_debug_route_stretch = ""
+		_debug_waited_ground = false
+		if _debug_cruise > 0.0 and ride:
+			ride.driver.release()
+			ride.driver.drive.stop()
 	elif cmd.begins_with("stretch:"):
 		var parts := cmd.split(":")
 		if parts.size() >= 4 and road != null:
@@ -1536,6 +1565,7 @@ func _publish_web_state() -> void:
 		"stretch": road.here.id if (road != null and road.here != null) else "",
 		"stretches": road.stretches.keys() if road != null else [],
 		"visibleStretches": road.stretches.keys().filter(func(id): return road.stretches[id].visible) if road != null else [],
+		"waitedGround": _debug_waited_ground,
 		"earsPlaces": ears.places.size(),
 		"earsRooms": ears._rooms.size(),
 		"notice": hud._notice if hud._notice_left > 0.0 else "",
@@ -1784,3 +1814,136 @@ static func _vec3(arr) -> Vector3:
 	if arr is Array and arr.size() >= 3:
 		return Vector3(float(arr[0]), float(arr[1]), float(arr[2]))
 	return Vector3.INF
+
+
+# Place the car on the actual Highway 1 lane `dist_m` metres inside `road.here.own` before the next join (`road.onward`).
+func _place_before_join(dist_m: float) -> void:
+	if road == null or road.here == null or road.here.net == null or ride == null:
+		return
+	var net = road.here.net
+	var goal := road.onward(_road_way)
+	if not goal.is_finite():
+		return
+	var own_rect: Rect2 = road.here.own
+	var max_dist := maxf(400.0, 0.42 * minf(own_rect.size.x, own_rect.size.y))
+	var want := minf(dist_m, max_dist)
+	# Find the lane nearest the join target going toward the exit.
+	var end_lane := -1
+	var end_s := 0.0
+	var best_d := INF
+	for id in net.lanes.size():
+		if net.is_turn(id): continue
+		var on: Dictionary = net.project(id, goal)
+		if on.away < best_d:
+			best_d = on.away
+			end_lane = id
+			end_s = on.s
+	if end_lane < 0:
+		return
+	# Build reverse adjacency (next -> incoming lanes).
+	var prev_map := {}
+	for id in net.lanes.size():
+		for nxt in net.lanes[id].next:
+			if not prev_map.has(nxt): prev_map[nxt] = []
+			prev_map[nxt].append(id)
+	var cur := end_lane
+	var s := end_s
+	var left := want
+	var inside_own := false
+	var chain := [cur]
+	var visited := {cur: true}
+	while left > 0.0:
+		var step := minf(25.0, s)
+		if step > 0.0:
+			var next_s := s - step
+			var p: Vector3 = net.point(cur, next_s)
+			var now_in := own_rect.has_point(Vector2(p.x, p.z))
+			if inside_own:
+				if step >= left:
+					s -= left
+					left = 0.0
+					break
+				left -= step
+			elif now_in:
+				inside_own = true
+			s = next_s
+			continue
+		var inc: Array = prev_map.get(cur, [])
+		var best_p := -1
+		var best_score := -INF
+		var cur_dir: Vector3 = net.way(cur, 0.0)
+		for p in inc:
+			if visited.has(p): continue
+			var p_len: float = net.length(p)
+			var p_dir: Vector3 = net.way(p, p_len)
+			var align: float = p_dir.dot(cur_dir)
+			var score: float = align * 10.0 + (2.0 if not net.is_turn(p) else 0.0) + minf(p_len * 0.002, 2.0)
+			if score > best_score:
+				best_score = score
+				best_p = p
+		if best_p < 0:
+			s = 0.0
+			break
+		cur = best_p
+		visited[cur] = true
+		chain.append(cur)
+		s = net.length(cur)
+	chain.reverse()
+	var pt: Vector3 = net.point(cur, s)
+	var way: Vector3 = net.way(cur, s)
+	ride.driver.release()
+	ride.driver.drive.stop()
+	ride.set_down(Transform3D(Basis.looking_at(way), pt))
+	if ride.seated:
+		walker.body = ride.car.position
+		yaw = 0.0
+	_debug_route = PackedInt32Array(chain)
+	_debug_route_stretch = road.here.id
+	_debug_route_idx = 0
+	_debug_route_s = s
+	_debug_waited_ground = false
+
+
+# Test-harness constant-speed cruise along the highway lane graph (e.g. 55 mph or 110 mph) exercising full physics/streaming/crossing.
+func _step_debug_cruise(dt: float) -> void:
+	var net = road.here.net
+	if net == null: return
+	if _debug_route_stretch != road.here.id or _debug_route.is_empty():
+		var goal := road.onward(_road_way)
+		if not goal.is_finite():
+			_debug_cruise = 0.0
+			return
+		var from_on: Dictionary = net.nearest(ride.car.position, -ride.car.basis.z, 80.0)
+		if from_on.is_empty(): from_on = net.nearest(ride.car.position, Vector3.ZERO, 120.0)
+		var to_on: Dictionary = net.nearest(goal, Vector3.ZERO, 120.0)
+		if from_on.is_empty() or to_on.is_empty(): return
+		_debug_route = net.route(int(from_on.lane), int(to_on.lane))
+		if _debug_route.is_empty():
+			_debug_route = PackedInt32Array([int(from_on.lane)])
+		_debug_route_stretch = road.here.id
+		_debug_route_idx = 0
+		_debug_route_s = float(from_on.s)
+	var adv := _debug_cruise * dt
+	while adv > 0.0 and _debug_route_idx < _debug_route.size():
+		var lid := _debug_route[_debug_route_idx]
+		var llen: float = net.length(lid)
+		if _debug_route_s + adv <= llen:
+			_debug_route_s += adv
+			adv = 0.0
+		else:
+			adv -= maxf(0.0, llen - _debug_route_s)
+			if _debug_route_idx + 1 < _debug_route.size():
+				_debug_route_idx += 1
+				_debug_route_s = 0.0
+			else:
+				# Continue slightly past the last lane into the next stretch so road.cross() triggers cleanly.
+				var end_pt: Vector3 = net.point(lid, llen)
+				var end_way: Vector3 = net.way(lid, llen)
+				var next_pt := ride.car.position + end_way * adv
+				next_pt.y = road.height_at(next_pt.x, next_pt.z)
+				ride.set_down(Transform3D(Basis.looking_at(end_way), next_pt))
+				return
+	var lid := _debug_route[_debug_route_idx]
+	var pt: Vector3 = net.point(lid, _debug_route_s)
+	var way: Vector3 = net.way(lid, _debug_route_s)
+	ride.set_down(Transform3D(Basis.looking_at(way), pt))

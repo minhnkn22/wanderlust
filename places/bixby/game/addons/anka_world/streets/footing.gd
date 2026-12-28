@@ -31,6 +31,10 @@ var cell := 0.1
 var size := 64.0
 var slope := {}
 var _heights := PackedFloat32Array()
+var _base_ground: RefCounted = null
+var _base_first := Vector2i.ZERO
+var _base_wide := 0
+var _over := {}
 var _rows := {}
 var _levels := PackedByteArray()
 var _open := {}
@@ -45,33 +49,87 @@ var _streets := {}
 
 ## `ground` are the heights of open country, landscape/heights.gd, on which its streets lie. Without them they are read again.
 func open(plan: Dictionary, folder: String, ground: RefCounted = null) -> void:
+	open_from_bytes(plan, folder, FileAccess.get_file_as_bytes(folder.path_join("levels.bin")), FileAccess.get_file_as_bytes(folder.path_join("walls.bin")), ground)
+
+
+## Open from already-fetched bytes (avoids MEMFS round-trips on web). Pass `sort_now = false` to sort walls incrementally via step_sort_walls().
+func open_from_bytes(plan: Dictionary, folder: String, levels_bytes: PackedByteArray, walls_bytes: PackedByteArray, ground: RefCounted = null, sort_now := true) -> void:
 	_folder = folder
 	kerb = plan.kerb
 	cell = plan.cell
 	size = plan.section
+	_base_ground = null
+	_over.clear()
+	_heights = PackedFloat32Array()
+	_rows.clear()
+	_open.clear()
+	_near.clear()
 	if plan.slope:
 		slope = plan.slope
 		if slope.get("over") == "land": _lay_over(ground if ground else preload("../landscape/heights.gd").read(plan.land, folder).get("heights"))
 		else: _heights = PackedFloat32Array(slope.y)
 	for row in plan.sections: _rows[Vector2i(roundi(row.at[0] / size), roundi(row.at[1] / size))] = row
-	_levels = FileAccess.get_file_as_bytes(folder.path_join("levels.bin"))
-	_walls = FileAccess.get_file_as_bytes(folder.path_join("walls.bin")).to_float32_array()
+	_levels = levels_bytes
+	_walls = walls_bytes.to_float32_array()
 	_feet.resize(_walls.size() / 5)
 	_feet.fill(-INF)
-	_sort_walls(0)
+	if sort_now: _sort_walls(0)
 
 
-# The ground, and what a bridge carries above it.
+## Sort walls into spatial blocks incrementally within `budget_usec` (returns next index, or >= count when finished).
+func step_sort_walls(from_idx: int, budget_usec: int) -> int:
+	var count := _walls.size() / 5
+	var began := Time.get_ticks_usec()
+	var i := from_idx
+	while i < count:
+		var a := wall(i)
+		for x in range(floori(minf(a[0].x, a[1].x) / BLOCK), floori(maxf(a[0].x, a[1].x) / BLOCK) + 1):
+			for z in range(floori(minf(a[0].y, a[1].y) / BLOCK), floori(maxf(a[0].y, a[1].y) / BLOCK) + 1):
+				var key := Vector2i(x, z)
+				if not _near.has(key): _near[key] = PackedInt32Array()
+				_near[key].append(i)
+		i += 1
+		if budget_usec > 0 and (i & 31) == 0 and Time.get_ticks_usec() - began >= budget_usec:
+			return i
+	return count
+
+
+# The ground, and what a bridge carries above it. Keeps a sparse dictionary of bridge overrides over `ground`
+# instead of duplicating the full 20-35 MB height grid.
 func _lay_over(ground: RefCounted) -> void:
-	var wide := int(slope.columns)
-	var first := Vector2i(roundi((slope.x - ground.x) / ground.cell), roundi((slope.z - ground.z) / ground.cell))
-	if first == Vector2i.ZERO and wide == ground.columns and int(slope.rows) == ground.rows: _heights = ground.y.duplicate()       # or its bridges would dam the valleys
-	else:
-		for j in int(slope.rows):
-			var at: int = (first.y + j) * ground.columns + first.x
-			_heights.append_array(ground.y.slice(at, at + wide))
-	for k in slope.points.size(): _heights[int(slope.points[k])] = slope.y[k]
+	_base_ground = ground
+	_base_wide = int(slope.columns)
+	_base_first = Vector2i(roundi((slope.x - ground.x) / ground.cell), roundi((slope.z - ground.z) / ground.cell))
+	_over.clear()
+	var pts: Array = slope.get("points", [])
+	var ys: Array = slope.get("y", [])
+	for k in pts.size(): _over[int(pts[k])] = float(ys[k])
 	for spent in ["points", "y"]: slope.erase(spent)
+
+
+func _sample(idx: int) -> float:
+	if _base_ground != null:
+		if _over.has(idx): return float(_over[idx])
+		if _base_first == Vector2i.ZERO and _base_wide == _base_ground.columns:
+			return _base_ground.y[idx]
+		var gx := _base_first.x + (idx % _base_wide)
+		var gz := _base_first.y + (idx / _base_wide)
+		return _base_ground.y[gz * _base_ground.columns + gx]
+	return _heights[idx]
+
+
+## Release heavy arrays immediately on stretch eviction (before queue_free completes).
+func release_memory() -> void:
+	_base_ground = null
+	_over.clear()
+	_heights = PackedFloat32Array()
+	_levels = PackedByteArray()
+	_open.clear()
+	_walls = PackedFloat32Array()
+	_feet = PackedFloat32Array()
+	_near.clear()
+	_rows.clear()
+	_streets.clear()
 
 
 # Which walls stand in which block.
@@ -220,10 +278,10 @@ func base(x: float, z: float) -> float:
 	var j := clampi(floori(v), 0, int(slope.rows) - 2)
 	u = clampf(u - i, 0, 1)
 	v = clampf(v - j, 0, 1)
-	var a := _heights[j * w + i]
-	var b := _heights[j * w + i + 1]
-	var c := _heights[j * w + w + i]
-	var d := _heights[j * w + w + i + 1]
+	var a := _sample(j * w + i)
+	var b := _sample(j * w + i + 1)
+	var c := _sample(j * w + w + i)
+	var d := _sample(j * w + w + i + 1)
 	return a + (b - a) * u + (c - a) * v if u + v <= 1.0 else d + (c - d) * (1.0 - u) + (b - d) * (1.0 - v)
 
 

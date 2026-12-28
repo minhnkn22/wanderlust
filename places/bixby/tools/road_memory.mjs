@@ -32,6 +32,9 @@ const outDir = arg('--out', '')
 const port = Number(arg('--port', '8033'))
 const dpr = Number(arg('--dpr', '2'))
 const mode = arg('--mode', 'road')
+const speedMph = Number(arg('--speed', '55'))
+const approachM = Number(arg('--approach', speedMph >= 90 ? '1200' : '700'))
+const onlyJoins = arg('--joins', '') ? new Set(arg('--joins', '').split(',').map((s) => s.trim()).filter(Boolean)) : null
 const shotPrefix = arg('--shots', '') // e.g. ~/Wanderlust-native/work/neon/ground/before
 const atum = process.env.ATUM ?? join(homedir(), 'anka-world')
 if (!pageDir || !outDir) {
@@ -99,11 +102,20 @@ const INIT = () => {
     phase: 'boot',
     wasmMems: [],
     wasmGrows: [],
-    gl: { textures: new Map(), buffers: new Map(), rbs: new Map(), programs: new Set(), shaders: new Set(), nextId: 1, exts: {} },
+    gl: { textures: new Map(), buffers: new Map(), rbs: new Map(), programs: new Set(), shaders: new Set(), nextId: 1, exts: {}, linkStalls: [] },
     frames: [],
+    slowFrames: [],
   })
   let last = 0
-  const tick = (t) => { if (last) M.frames.push(t - last); last = t; requestAnimationFrame(tick) }
+  const tick = (t) => {
+    if (last) {
+      const dt = t - last
+      M.frames.push(dt)
+      if (dt > 50) M.slowFrames.push({ t: sec(), phase: M.phase, ms: +dt.toFixed(1) })
+    }
+    last = t
+    requestAnimationFrame(tick)
+  }
   requestAnimationFrame(tick)
 
   // Track WebAssembly.Memory & grow()
@@ -297,6 +309,14 @@ const INIT = () => {
   gl.createProgram = function () { const o = origCreateProg.call(this); if (o) M.gl.programs.add(o); return o }
   const origDelProg = gl.deleteProgram
   gl.deleteProgram = function (o) { M.gl.programs.delete(o); return origDelProg.call(this, o) }
+  const origLinkProg = gl.linkProgram
+  gl.linkProgram = function (p) {
+    const t0 = performance.now()
+    const r = origLinkProg.call(this, p)
+    const dt = performance.now() - t0
+    if (dt >= 5) M.gl.linkStalls.push({ t: sec(), phase: M.phase, ms: +dt.toFixed(1), programs: M.gl.programs.size })
+    return r
+  }
 
   // Check compressed texture extensions on first webgl2 context
   const origGetCtx = HTMLCanvasElement.prototype.getContext
@@ -370,9 +390,20 @@ const INIT = () => {
         rbTotalMB: +(rbTotal / 1048576).toFixed(1),
         rbs: rbList.slice(0, 8).map((r) => ({ phase: r.phase, size: `${r.w}x${r.h}`, samples: r.samples, fmt: r.fmt, mb: +(r.bytes / 1048576).toFixed(2) })),
         programs: M.gl.programs.size,
+        linkStalls: M.gl.linkStalls.splice(0),
+        ahead: window.atumAhead ? {
+          all: window.atumAhead.all,
+          done: window.atumAhead.done,
+          taken: window.atumAhead.taken,
+          waited: window.atumAhead.waited,
+          hurried: window.atumAhead.hurried,
+          missed: window.atumAhead.missed,
+        } : null,
         exts: M.gl.exts,
         maxTexSize: M.gl.maxTexSize,
       },
+      onwardPerf: (window.__onwardPerf || []).splice(0),
+      slowFrames: M.slowFrames.splice(0),
     }
   }
 }
@@ -409,13 +440,14 @@ const waitIdle = async (pred, ms = 60000) => {
 }
 const snap = async (label) => {
   const st = await getState()
-  const inPage = await page.evaluate(() => window.__memSnapshot())
-  const os = sampleOs(profileDir)
+  // Read frames BEFORE sampleOs() so `footprint -p` CPU pause is never attributed to game frame times.
   const frames = await page.evaluate(() => {
     const f = window.__mem.frames.splice(0).sort((a, b) => a - b)
     if (!f.length) return { count: 0, medianMs: 0, p95Ms: 0, maxMs: 0, over100: 0 }
     return { count: f.length, medianMs: +f[f.length >> 1].toFixed(1), p95Ms: +f[Math.floor(f.length * 0.95)].toFixed(1), maxMs: +f[f.length - 1].toFixed(1), over100: f.filter((v) => v > 100).length }
   })
+  const inPage = await page.evaluate(() => window.__memSnapshot())
+  const os = sampleOs(profileDir)
   return { label, stretch: st?.stretch ?? '', stretches: st?.stretches ?? [], transferMB: +(transferBytes / 1048576).toFixed(1), frames, os, inPage }
 }
 
@@ -458,41 +490,61 @@ if (mode === 'full' || mode === 'sm') {
 
 if (mode === 'full-road') {
   // 75 km Highway 1 run across all stretches in road.json (south -> north: plaskett -> ... -> bixby),
-  // jumping near each of the 14 joins so Chrome streams the next stretch and drives across every join.
+  // driving at --speed mph (55 or 110) along the real Highway 1 lane across every join.
+  const speedMps = speedMph * 0.44704
   const roadList = JSON.parse(readFileSync(join(process.cwd(), 'places/bixby/game/data/road.json'), 'utf8'))
   const northbound = [...roadList].reverse() // index 0 = plaskett, last = bixby
+  let maxStretchesSeen = 0
+  const trackStretches = (st) => {
+    const n = st?.stretches?.length ?? 0
+    if (n > maxStretchesSeen) maxStretchesSeen = n
+  }
   await setPhase('enter_' + northbound[0].id)
   await page.evaluate(() => window.storyDebug?.jumpScene('big_sur'))
-  let s = await waitIdle((st) => st?.activeScene === 'big_sur' && !st.changing && st.stretch === northbound[0].id, 90000)
+  let s = await waitIdle((st) => { trackStretches(st); return st?.activeScene === 'big_sur' && !st.changing && st.stretch === northbound[0].id }, 90000)
   if (!s.seated) { await page.keyboard.press('KeyF'); await sleep(500) }
-  await page.keyboard.press('KeyG')
-  await sleep(1000)
-  await page.evaluate(() => { window.__mem.frames = [] })
-  await sleep(4000)
+  await page.evaluate(() => { window.__mem.frames = []; window.__mem.slowFrames = []; window.__mem.gl.linkStalls = []; if (window.__onwardPerf) window.__onwardPerf.length = 0 })
+  await sleep(1500)
   stages.push(await snap(`01_${northbound[0].id}`))
 
   for (let i = 0; i < northbound.length - 1; i++) {
     const cur = northbound[i]
     const nxt = northbound[i + 1]
-    // Approach point ~300 m south/inward of cur's north join (cur.on[0]), clamped inside cur.own.
-    const [onx, onz] = cur.on[0]
-    const [ox0, oz0, ox1, oz1] = cur.own
-    const ax = Math.max(ox0 + 80, Math.min(ox1 - 80, onx * 0.85))
-    const az = Math.max(oz0 + 80, Math.min(oz1 - 80, onz * 0.85))
-    await setPhase(`join_${cur.id}_to_${nxt.id}`)
-    await page.evaluate(([x, z]) => window.storyDebug?.goPoint(x, z, 0), [ax, az])
-    await sleep(600)
-    s = await waitIdle((st) => st?.stretches?.includes(nxt.id), 60000)
-    await page.evaluate(() => { window.__mem.frames = [] })
-    if (!s?.itself) await page.keyboard.press('KeyG')
-    s = await waitIdle((st) => st?.stretch === nxt.id, 45000)
-    if (s?.stretch !== nxt.id) {
-      // Fallback via goStretch if autopilot paused or hit a tight turn before the border.
-      await page.evaluate(([id, x, z]) => window.storyDebug?.goStretch(id, x, z), [nxt.id, 0, 0])
-      s = await waitIdle((st) => st?.stretch === nxt.id && !st.changing, 60000)
+    if (onlyJoins && !onlyJoins.has(nxt.id)) continue
+    // Ensure we are on `cur` (when --joins skips earlier stretches).
+    s = await getState()
+    if (s?.stretch !== cur.id) {
+      await setPhase(`seek_${cur.id}`)
+      await page.evaluate(() => window.storyDebug?.cruise(0))
+      await page.evaluate(([id]) => window.storyDebug?.goStretch(id, 0, 0), [cur.id])
+      s = await waitIdle((st) => { trackStretches(st); return st?.stretch === cur.id && !st.changing }, 90000)
+      await sleep(800)
     }
-    await sleep(2500)
-    stages.push(await snap(`${String(i + 2).padStart(2, '0')}_${nxt.id}`))
+    // Clear frame/perf counters BEFORE placing before the join so eviction + full stretch streaming + crossing + dash are all measured.
+    await setPhase(`join_${cur.id}_to_${nxt.id}`)
+    await page.evaluate(() => { window.__mem.frames = []; window.__mem.slowFrames = []; window.__mem.gl.linkStalls = []; if (window.__onwardPerf) window.__onwardPerf.length = 0 })
+    await page.evaluate(([d, v]) => { window.storyDebug?.goBeforeJoin(d); window.storyDebug?.cruise(v) }, [approachM, speedMps])
+    // Drive at constant speed across the join; track maxStretchesSeen every 150 ms.
+    const crossEnd = Date.now() + 75000
+    let waitedGround = false
+    let joinMaxStretches = 0
+    while (Date.now() < crossEnd) {
+      s = await getState()
+      trackStretches(s)
+      joinMaxStretches = Math.max(joinMaxStretches, s?.stretches?.length ?? 0)
+      if (s?.waitedGround) waitedGround = true
+      if (s?.stretch === nxt.id) break
+      await sleep(150)
+    }
+    // Keep driving 1.5 s into the new stretch so dash rebuild & any post-cross work finishes under measurement.
+    await sleep(1500)
+    await page.evaluate(() => window.storyDebug?.cruise(0))
+    const snapEntry = await snap(`${String(i + 2).padStart(2, '0')}_${nxt.id}`)
+    snapEntry.speedMph = speedMph
+    snapEntry.waitedGround = waitedGround
+    snapEntry.maxStretches = joinMaxStretches
+    snapEntry.crossed = s?.stretch === nxt.id
+    stages.push(snapEntry)
     if (shotPrefix && nxt.id === 'point_sur') {
       await page.evaluate(() => window.storyDebug?.look?.(276, 130, 400, -1124, 60, 0))
       await sleep(1200)
@@ -515,12 +567,15 @@ if (mode === 'full-road') {
     }
   }
 
-  // Final eviction check north of Bixby Bridge.
-  await setPhase('evict_final_bixby')
-  await page.evaluate(() => window.storyDebug?.goPoint(187.3, -1660.0, 0))
-  await waitIdle((st) => st?.stretches?.length === 1 && st.stretches[0] === 'bixby', 20000)
-  await sleep(2500)
-  stages.push(await snap('final_bixby_evicted'))
+  // Final eviction check north of Bixby Bridge (when bixby was reached).
+  if (!onlyJoins || onlyJoins.has('bixby')) {
+    await setPhase('evict_final_bixby')
+    await page.evaluate(() => window.storyDebug?.goPoint(187.3, -1660.0, 0))
+    await waitIdle((st) => st?.stretches?.length === 1 && st.stretches[0] === 'bixby', 20000)
+    await sleep(2500)
+    stages.push(await snap('final_bixby_evicted'))
+  }
+  console.log(`maxStretchesSeen=${maxStretchesSeen}`)
 }
 
 if (mode === 'road' || mode === 'full') {
@@ -595,15 +650,25 @@ stages.push(await snap('stretch_3_bixby_evicted'))
 }
 
 const wasmGrows = await page.evaluate(() => window.__mem.wasmGrows)
-const report = { dpr, readyMs, wasmGrows, stages, errors, logs: logs.filter((l) => /STORY|SCENE|DASH|MEMFS/.test(l)) }
+const report = { dpr, readyMs, wasmGrows, stages, errors, logs: logs.filter((l) => /STORY|SCENE|DASH|MEMFS|SLOW_/.test(l)) }
 writeFileSync(join(outDir, 'profile.json'), JSON.stringify(report, null, 2))
 
 // Print concise summary to stdout
-console.log(`readyMs=${readyMs} dpr=${dpr} errors=${errors.length}`)
+console.log(`readyMs=${readyMs} dpr=${dpr} speed=${speedMph}mph errors=${errors.length}`)
 console.log('exts:', JSON.stringify(stages[0]?.inPage?.gl?.exts), 'maxTexSize:', stages[0]?.inPage?.gl?.maxTexSize)
 for (const st of stages) {
   const w = st.inPage.wasm[0] ?? {}
-  console.log(`${st.label} [${st.stretches.join('+')}]: tab=${st.os.tab?.footprintMB}MB (rss ${st.os.tab?.rssMB}) gpu=${st.os.gpu?.footprintMB}MB (rss ${st.os.gpu?.rssMB}) combined=${st.os.combinedFootprintMB}MB | wasm=${w.allocMB}/${w.committedMB}MB js=${st.inPage.jsHeapMB.used}/${st.inPage.jsHeapMB.total}MB | glTex=${st.inPage.gl.texTotalMB}MB(${st.inPage.gl.texCount}) glBuf=${st.inPage.gl.bufTotalMB}MB glRB=${st.inPage.gl.rbTotalMB}MB prog=${st.inPage.gl.programs} | frames=${st.frames.medianMs}/${st.frames.p95Ms}/${st.frames.maxMs}ms`)
+  const ah = st.inPage.gl.ahead
+  const ahStr = ah ? ` missed=${ah.missed} waited=${ah.waited}` : ''
+  const xtra = st.crossed !== undefined ? ` cross=${st.crossed} waitG=${st.waitedGround} maxS=${st.maxStretches}` : ''
+  console.log(`${st.label} [${st.stretches.join('+')}]: tab=${st.os.tab?.footprintMB}MB gpu=${st.os.gpu?.footprintMB}MB sum=${st.os.combinedFootprintMB}MB | wasm=${w.allocMB}/${w.committedMB}MB js=${st.inPage.jsHeapMB.used}MB | glTex=${st.inPage.gl.texTotalMB}MB(${st.inPage.gl.texCount}) glBuf=${st.inPage.gl.bufTotalMB}MB prog=${st.inPage.gl.programs}${ahStr} | frames=${st.frames.medianMs}/${st.frames.p95Ms}/${st.frames.maxMs}ms(>100:${st.frames.over100})${xtra}`)
+  if (st.inPage.gl.linkStalls?.length) {
+    console.log(`    linkStalls: ${st.inPage.gl.linkStalls.map((s) => `${s.phase}:${s.ms}ms`).join(', ')}`)
+  }
+  for (const perf of st.inPage.onwardPerf || []) {
+    const parts = Object.entries(perf.parts || {}).sort((a, b) => b[1].max_ms - a[1].max_ms).map(([k, v]) => `${k}:${v.max_ms.toFixed(1)}ms(${v.total_ms.toFixed(0)}/${v.calls})`).join(' ')
+    console.log(`    onward[${perf.id}]: ${parts}`)
+  }
 }
 console.log('WASM grows:', wasmGrows.map((g) => `${g.phase}:${g.beforeMB}->${g.afterMB}(+${g.deltaMB})`).join(', '))
 for (const st of stages) {

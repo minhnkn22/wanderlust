@@ -61,17 +61,24 @@ func bend(late: Texture2D, frame: Rect2) -> void:
 ## What tools/landscape/swell.py wrote into a folder: {"late", "frame", "way", "length"}, or {} if there is none or it is broken.
 static func bent(folder: String) -> Dictionary:
 	var path := folder.path_join("swell.json")
-	if not FileAccess.file_exists(path): return {}
-	var row: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not FileAccess.file_exists(path) or not FileAccess.file_exists(folder.path_join("swell.bin")): return {}
+	return bent_from_bytes(FileAccess.get_file_as_string(path), FileAccess.get_file_as_bytes(folder.path_join("swell.bin")))
+
+
+## Same as bent(), from already-fetched JSON text and compressed swell.bin bytes (frees temporary buffer immediately).
+static func bent_from_bytes(json_text: String, bin_bytes: PackedByteArray) -> Dictionary:
+	var row: Variant = JSON.parse_string(json_text)
 	if not row is Dictionary or row.get("version") != 1: return {}
 	for what in ["x", "z", "cell", "length", "columns", "rows", "bytes"]: if not row.get(what) is float: return {}
 	if not row.get("way") is Array or row.way.size() != 2 or not row.way.all(func(v): return v is float): return {}
 	# Every number in JSON is a float here. Half a column is none.
 	for what in ["columns", "rows", "bytes"]: if row[what] != floorf(row[what]): return {}
-	if row.cell <= 0.0 or minf(row.columns, row.rows) < 1.0 or maxf(row.columns, row.rows) > 16384.0 or int(row.columns) * int(row.rows) * 4 != int(row.bytes) or not FileAccess.file_exists(folder.path_join("swell.bin")): return {}
-	var raw := FileAccess.get_file_as_bytes(folder.path_join("swell.bin")).decompress(int(row.bytes), FileAccess.COMPRESSION_DEFLATE)
+	if row.cell <= 0.0 or minf(row.columns, row.rows) < 1.0 or maxf(row.columns, row.rows) > 16384.0 or int(row.columns) * int(row.rows) * 4 != int(row.bytes) or bin_bytes.is_empty(): return {}
+	var raw := bin_bytes.decompress(int(row.bytes), FileAccess.COMPRESSION_DEFLATE)
+	bin_bytes.clear()
 	if raw.size() != int(row.bytes): return {}
 	var image := Image.create_from_data(int(row.columns), int(row.rows), false, Image.FORMAT_RF, raw)
+	raw.clear()
 	# A point of the grid is the middle of a point of the picture.
 	return {"late": ImageTexture.create_from_image(image), "frame": Rect2(row.x - row.cell * 0.5, row.z - row.cell * 0.5, row.columns * row.cell, row.rows * row.cell),
 		"way": Vector2(row.way[0], row.way[1]).normalized(), "length": float(row.length)}
