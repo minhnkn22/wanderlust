@@ -28,7 +28,7 @@ OWN = HERE / sys.argv[3] if len(sys.argv) > 3 else HERE
 LEG = json.loads((OWN / "leg.json").read_text()) if OWN != HERE else {}
 READ = json.loads((OWN / "stands.json").read_text())
 sys.path.insert(0, str(ATUM))
-from kerb import aside, edges, survey
+from kerb import Beside, aside, edges, survey
 from tools.measuring import canopy
 from tools.streets.town import Plane
 
@@ -307,13 +307,29 @@ if __name__ == "__main__":
     seen = [{"top": 1.5, **r} for r in READ.get("cars", [])]
     stand = choose([r for r in rows_ if not any(np.hypot(*np.subtract(r["at"], q["at"])) < 5.5 for q in seen)] + seen, np.random.default_rng(1965))
     signs, stops = mapped(edge)
+    beside = Beside()
     masts = []
     for name, some in MASTS.items():
         main = max(some, key=lambda m: m[4])
         for x, z, a, b, arm, lamp in some:
             at = aside([x, z], edge).round(2).tolist()
             if at != [x, z]: moved.append(float(np.hypot(at[0] - x, at[1] - z)))
+            to = beside(at, .406)
+            at = at if to is None else to.round(2).tolist()
             masts.append({"id": name, "at": at, "to": [a, b], "arm": arm, "lamp": lamp, "group": int(abs(a * main[2] + b * main[3]) < .7)})
+    # What stands behind the drawn kerb may still be in the way of a car that cuts a corner.
+    for some, thick in ((rows, .36), (lights, .2), (signs, .08), (stops, .15)):
+        for r in some:
+            to = beside(r["at"], thick)
+            if to is not None: r["at"] = to.round(2).tolist()
+    over, in_lane = [], 0
+    for r in stand:
+        long, wide = json.loads((GAME.parents[1] / "assets/cars" / r["car"] / "sheet.json").read_text())["size"][:2]
+        out, to = beside.park(r["at"], r["yaw"], wide, long)
+        in_lane += not out
+        if to is not r["at"] and np.hypot(*np.subtract(to, r["at"])) > .01:
+            over.append(float(np.hypot(*np.subtract(to, r["at"]))))
+            r["at"] = to.round(2).tolist()
     plan = {"about": __doc__.split("\n")[0], "tile": 64, "poles": rows, "wires": pairs, "lamps": lights, "stops": signs, "buses": stops, "signals": masts, "cars": stand, "decks": READ.get("decks", []) if LEG else [BRIDGE], "rails": READ.get("rails", []), "footbridges": READ.get("footbridges", []), "viaducts": READ.get("viaducts", [])}
     text = json.dumps(plan, separators=(",", ":")).replace('],"', '],\n"').replace("},{", "},\n{")
     (OWN / "street.json").write_text(text + "\n")
@@ -327,4 +343,4 @@ if __name__ == "__main__":
     every = json.loads(ways.read_text()) if ways.exists() else {}
     every["_" + OWN.name if LEG else ""] = [[round(v) for v in line.interpolate(s).coords[0]] for line in WAYS for s in np.arange(0, line.length + 49, 50)]
     ways.write_text(json.dumps({k: every[k] for k in ("", "_olympic", "_shore") if k in every}, separators=(",", ":")) + "\n")
-    print(len(rows), "poles", len(pairs), "spans", len(lights), "lamps", len(signs), "stop signs", len(stops), "bus stops", len(masts), "masts", len(stand), "cars;", len(moved), "stood on drawn asphalt and moved by up to", round(max(moved, default=0), 1), "m")
+    print(len(rows), "poles", len(pairs), "spans", len(lights), "lamps", len(signs), "stop signs", len(stops), "bus stops", len(masts), "masts", len(stand), "cars;", len(moved), "stood on drawn asphalt and moved by up to", round(max(moved, default=0), 1), "m;", beside.told() + ";", len(over), "cars moved over to the kerb, by up to", round(max(over, default=0), 2), "m,", in_lane, "stand in a lane")

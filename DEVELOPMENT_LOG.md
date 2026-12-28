@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## Every lane keeps its room · 28 December 2026
+
+Astra's second look at `feat/the-town-2`, mended by Opus (`5ed7d977`, Atum World `e0fef0f8`) and assembled with Atum World `5e5e269b`. All 5,576 lanes and turns of the town measured against what stops a car in the running game: 16 trunks and poles stepped aside, 39 parked cars moved to the kerb, 19 drives went along with the houses beside them. None has less room than on main but one gap of 8 cm, now 5, where no car fits. The build ends with an error if that changes. Plain houses are compared part by part with the measured ones, and none stands in one.
+
 ## Houses from 420 to 850 m, assembled, and Astra's review · 28 December 2026
 
 `feat/the-town-2`: Opus's second stretch, 114 houses as a parcel of its own, and the first one again with porches, window groups, blades and planted strips. Astra: "fix first", ten findings; what is in the engine and in the generators is with Opus.
