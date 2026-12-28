@@ -1,5 +1,17 @@
 # Wanderlust · Project state
 
+## Houses from 420 to 850 m · 28 December 2026
+
+Branch `feat/the-town-2` (PR #114, Atum World #105). 114 more houses out of the laser survey as a parcel of its own that is fetched on the way, and the first 66 again with porches, window groups, blades on the lawns, planted strips and drives of two wheel tracks. A parcel that arrives broken is fetched again, one that is left half-way is given back. 43 + 31 checks in Chrome, no errors; the figures are in [the log](DEVELOPMENT_LOG.md).
+
+Known: 71.4 MB before one can play, 1.4 over the limit; from 850 m to Bubuey's still plain houses.
+
+| At work | Who | Where |
+| --- | --- | --- |
+| Trees and posts in moved lanes, plain houses over measured ones; then 850 m to Bubuey's, one stretch after the other | Opus | feat/dewey |
+| Highway 1: plants, rails and verge within 50 ms and 60 MB, then its colours | Fable | feat/highway-alive |
+| Memory: files not held twice (measured, reviewed, waits for the houses); then smaller textures | Neon | feat/one-trip |
+
 ## The first 300 m of town · 28 December 2026
 
 Branch `feat/the-town` (PR #113, Atum World #104). From Dewey Street along 23rd Street stand 66 houses out of the laser survey, with roofs as they are, gardens, hedges, drives and trees, and they stop feet and wheels. The car that drives itself leaves the drive the short way. 41 + 31 checks in Chrome, no errors; no picture over 33 ms on Dewey Street, three of up to 583 ms at the start in the room; 70 MB before one can play, which is the limit; footprint 2.0 GB after the story, still too much.

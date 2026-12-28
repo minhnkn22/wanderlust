@@ -35,6 +35,7 @@ The leaves are cut apart, set on twigs or fronds, and those on boughs. `addons/a
 | `skirt` | `{"count": 34, "length": 1.9, "tone": [0.45, 0.36, 0.24]}`: the dead fans that hang round the stem below the crown of a palm that nobody trims, so many over so many metres. For `fan` only |
 | `fronds` | `feather` or `fan`, `angle` over the horizon of the youngest and the oldest, `droop` and `hang` by their own weight, `pairs` of leaflets and their size, `rows` that make a leaf full like a brush |
 
+| `takes` | `[share, most]`, [0.65, 1.2]: how much of the colour given for one plant it takes, and how many times lighter than itself it may get, at most 1.9. More for shrubs of many kinds and for blossom |
 | `lie` | How flat the twigs of a tree lie, 0.8. With 0.15 they look every way, and a crown seen from the street has no plates in it |
 | `shapes` | `[{}, {"reach": 3.9, "clear": 1.6, "boughs": 16}]`: one variant for each, with what differs. A slender one and a broad one serve street trees of any proportion: `thicket.gd` picks. `seeds` as many, or none |
 

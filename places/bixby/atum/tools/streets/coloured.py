@@ -10,7 +10,11 @@ lighter nor greener than that kind is there. The rest is filled in from what is 
 sun of a renderer. Three numbers, road=0.113,0.122,0.125, say its colour as well: then the light of the photograph's hour goes out of all pictures, by what it did to that kind. White paint beside it, in a photograph fine enough
 to show it, tells the colour. Else the pictures stay as they are, and `light` says by how much each kind is to be multiplied: that way the edge between two kinds is as sharp as their triangles.
 
-Writes TOWN/colours.bin, one WebP after another, and TOWN/colours.json: { pixels, section, light: { kind: factor }, sections: { id: [from, bytes, turn] } }. `turn` is how the streets run there, in degrees from east to north and less than 90, for the joints of pavements.
+A second kind with three numbers, pavement=0.32,0.295,0.255, is drawn in just that colour on the whole, and the photograph says where it is darker or lighter: `light` then has three factors for it.
+
+The pictures' alpha is how far it is to the middle of the nearest lane, RUT metres and more for 255 and where nobody drives. streets/sheet.gdshader lays the tracks of wheels and the drip of oil by it.
+
+Writes TOWN/colours.bin, one WebP after another, and TOWN/colours.json: { pixels, section, light: { kind: factor or [r, g, b] }, sections: { id: [from, bytes, turn] } }. `turn` is how the streets run there, in degrees from east to north and less than 90, for the joints of pavements.
 """
 import argparse
 import io
@@ -132,6 +136,26 @@ def turns(town, lines, i, j, size):
     return round(math.degrees(math.atan2(found[1], found[0])) / 4 % 90, 1)
 
 
+RUT = 2.0           # metres from the middle of a lane that the pictures can tell
+
+
+def driven(lanes, kind, names, i, j, size, pixels):
+    """How far each pixel is from the middle of a lane, 0 to 255 for RUT metres. `kind`: what each pixel is of."""
+    cell, pad = size / pixels / 2, 8
+    n = pixels * 2 + 2 * pad
+    at, img = (i * size - pad * cell, j * size - pad * cell), np.ones((n, n), "u1")
+    for l in lanes:
+        if l[:, 0].max() < at[0] or l[:, 0].min() > at[0] + n * cell or l[:, 1].max() < at[1] or l[:, 1].min() > at[1] + n * cell: continue
+        cv2.polylines(img, [np.round((l - at) / cell * 16 - 8).astype("i4")], False, 0, 1, cv2.LINE_8, 4)
+    far = cv2.distanceTransform(img, cv2.DIST_L2, 5) * cell
+    far = cv2.resize(far[pad:-pad, pad:-pad], (pixels, pixels), interpolation=cv2.INTER_AREA)
+    # Paint and steel lie on the road. A pixel more, or the edge of the asphalt would fade.
+    road = np.isin(kind, [k for k, name in enumerate(names) if name not in OPEN and name not in ("pavement", "path", "kerb")])
+    road = cv2.dilate(road.astype("u1"), np.ones((3, 3), "u1")) > 0
+    # In steps of 6 cm, which pack to a third.
+    return np.where(road, np.round(np.clip(far / RUT, 0, 1) * 32) / 32 * 255, 255).astype("u1")
+
+
 def exposure(middles, known):
     """How much of a photograph's brightness each kind of ground is to have, so that those whose own is known get it. The rest get what the known ones need on the whole."""
     need = {k: v / max(middles[k], 1e-3) for k, v in (known or {}).items() if k in middles}
@@ -155,6 +179,9 @@ def coloured(town, photos, above=None, pixels=256, known=None):
     if "sheet" not in plan: raise SystemExit("This town was built without \"sheet\"")
     size, names, n = plan["section"], plan["sheet"], round(plan["section"] / CELL)
     lanes = [np.array(l["points"]).reshape(-1, 3)[:, [0, 2]] for l in net["lanes"] if "junction" not in l and len(l["points"]) > 3]
+    every_lane = [np.array(l["points"]).reshape(-1, 3)[:, [0, 2]] for l in net["lanes"]]
+    # Across a junction only those who go straight on wear a track. Everybody who turns takes a line of their own.
+    straight = [l for l, row in zip(every_lane, net["lanes"]) if "junction" not in row or len(l) > 1 and np.dot(l[1] - l[0], l[-1] - l[-2]) > 0.85 * np.linalg.norm(l[1] - l[0]) * np.linalg.norm(l[-1] - l[-2])]
     lines = [(np.concatenate([l[:-1] for l in lanes]), np.concatenate([l[1:] for l in lanes]))]
     rows = plan["sections"]
     high = None
@@ -212,10 +239,11 @@ def coloured(town, photos, above=None, pixels=256, known=None):
         inner = kind[ROUND:-ROUND, ROUND:-ROUND]
         inner = inner[inner.shape[0] // pixels // 2::inner.shape[0] // pixels, inner.shape[1] // pixels // 2::inner.shape[1] // pixels] if inner.shape[0] >= pixels else cv2.resize(inner, (pixels, pixels), interpolation=cv2.INTER_NEAREST)
         # A sixteenth of it tells how bright each kind is.
-        return row["id"], (made.astype("f2"), inner[::4, ::4], made[::4, ::4])
-    def written(made):
+        return row["id"], (made.astype("f2"), inner[::4, ::4], made[::4, ::4], driven(straight, inner, names, *at, size, pixels))
+    def written(made, far):
         out = io.BytesIO()
-        Image.fromarray((np.clip(made.astype("f4"), 0, 1) ** (1 / 2.2) * 255 + 0.5).astype("u1")).save(out, "WEBP", quality=72, method=6)
+        rgb = (np.clip(made.astype("f4"), 0, 1) ** (1 / 2.2) * 255 + 0.5).astype("u1")
+        Image.fromarray(rgb if far.min() == 255 else np.dstack([rgb, far])).save(out, "WEBP", quality=72, method=6, exact=True)
         return out.getvalue()
     blob, index = b"", {}
     cv2.setNumThreads(1)
@@ -228,10 +256,14 @@ def coloured(town, photos, above=None, pixels=256, known=None):
         got = [(row, name, data) for row, (name, data) in zip(rows, pool.map(one, rows, where)) if data]
         kind, light = np.concatenate([data[1].ravel() for _, _, data in got]), np.concatenate([data[2].reshape(-1, 3) for _, _, data in got])
         white = balance({name: np.median(light[kind == k], 0) for k, name in enumerate(names) if (kind == k).sum() > 20}, known).astype("f4")
+        tones = {name: np.median((light * white)[kind == k], 0) for k, name in enumerate(names) if (kind == k).sum() > 20}
         light = (light * white).mean(-1)
         middles = {name: float(np.median(light[kind == k])) for k, name in enumerate(names) if (kind == k).sum() > 20}
         light = exposure(middles, {k: float(np.mean(v)) for k, v in (known or {}).items()})
-        for row, name, data in zip(*zip(*[(r, n) for r, n, _ in got]), pool.map(written, [d[0] * white for _, _, d in got])):
+        first = next((k for k, v in (known or {}).items() if np.size(v) == 3 and k in middles), None)
+        for k, v in (known or {}).items():
+            if np.size(v) == 3 and k != first and k in tones: light[k] = [round(float(x), 3) for x in np.asarray(v, float) / np.maximum(tones[k], 1e-3)]
+        for row, name, data in zip(*zip(*[(r, n) for r, n, _ in got]), pool.map(lambda d: written(d[0] * white, d[3]), [d for _, _, d in got])):
             index[name] = [len(blob), len(data), turns(town, lines, *(round(v / size) for v in row["at"]), size)]
             blob += data
     (town / "colours.bin").write_bytes(blob)

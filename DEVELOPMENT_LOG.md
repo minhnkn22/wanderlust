@@ -41,6 +41,29 @@ Measurement and opt-in tooling pass (no default visual changes; `PROJECT_STATE.m
   - Saved 11 full-resolution RAW/BC7 PNG pairs, 3 Hwy 1 `31934275`/`61e492ea` pairs, 200% worst-patch crop sheets, `texture_table.md`, and `part_b_breakdown.md` in `~/Wanderlust-native/work/neon/textures_compare/`.
   - Headless verification: `engine.py`, `story_parcels.py`, `sf_hotel.gd`, `fort_point.gd`, `story.gd` (169), `saves.gd` (58), `trip.gd` (53), `traveller.gd`, `traveller_breaks.gd` (31), `start.gd`, `road_75km.gd`, `pull_in.gd` (22), `crossing.gd`, `onward.gd`, `streets_solid.gd`, `road_charger.gd` (7), plus Atum World `page.mjs`, `circles.py`, `shader_names.py`, `shader_pictures.py`, `anka_pictures.gd`, `anka_browser.gd`, `anka_underfoot.gd`, `anka_trip.gd` (67), `anka_contact.gd` all PASS.
 
+## Memory: packed files are not held twice · 28 December 2026
+
+`feat/lighter`: Neon's `feat/one-trip` (`61e492ea`, Atum World `6a1c14f5`, reviewed by Astra, its eight findings mended) put together with the houses. Two joints by hand: the light of a finish in `sheet.gd` may be three colours and comes from the bytes that were handed over; when the streets go, a part that was begun is shut and one that was not gives back what came.
+
+## Every lane keeps its room · 28 December 2026
+
+Astra's second look at `feat/the-town-2`, mended by Opus (`5ed7d977`, Atum World `e0fef0f8`) and assembled with Atum World `5e5e269b`. All 5,576 lanes and turns of the town measured against what stops a car in the running game: 16 trunks and poles stepped aside, 39 parked cars moved to the kerb, 19 drives went along with the houses beside them. None has less room than on main but one gap of 8 cm, now 5, where no car fits. The build ends with an error if that changes. Plain houses are compared part by part with the measured ones, and none stands in one.
+
+Page `v-28d7e55dd0f0`, on both of the owner's links: 43 + 31 checks in Chrome on the M2 mini, no errors. Dewey Street 16.7 ms a frame, at most 67 ms; the room at the start 667 ms once; Fort Point 150 ms once; footprint 1,088 + 960 MB after the story, 1,039 + 953 MB on Highway 1; 72 MB before one can play. The moved trees, poles and parked cars looked at in the pictures.
+
+## Houses from 420 to 850 m, assembled, and Astra's review · 28 December 2026
+
+`feat/the-town-2`: Opus's second stretch, 114 houses as a parcel of its own, and the first one again with porches, window groups, blades and planted strips. Astra: "fix first", ten findings; what is in the engine and in the generators is with Opus.
+
+Mended here in `sm_streets.gd`, each with a check in `tests/story.gd` that failed first:
+
+- Whoever left the town while a parcel was being built left its file in memory (29 MB for the second stretch). All of it goes with the streets now, also when the node that fetched it went first.
+- A parcel that arrived broken counted as a finished street, without houses. It is thrown away and fetched again after 2, 4, 8 and then every 15 s, and the curtain knows that the street is not whole. Houses of the plain kind as well.
+
+`tests/streets_solid.gd` had stopped at parcels without parked cars and then held the machine for 22 minutes; it knows them now.
+
+In Chrome on the M2 mini: 43 story and 31 Highway 1 checks, no errors. Dewey Street 16.7 ms a frame, at most 50 ms; three pictures over 100 ms in the room at the start (583 at worst), two of 183 ms while looking along the way to the sea. A first run, beside other jobs and with the memory swapped out, had six pictures of up to 483 ms at 43 m; the second run did not. Footprint 1,106 + 956 MB after the story. 71.4 MB before one can play, 1.4 over the limit: the picture of the lawns has a second half for the wheel tracks. 684 shader programs recorded; 36 of the story are not made beforehand, all of them after Santa Monica. The check asks again until somebody sits in the car.
+
 ## Astra's review of Step 2 memory & staging fixes (`a–h`, `feat/one-trip`, Atum World `6a1c14f5`) · 28 December 2026
 
 Reviewed at `cd2a8e93` / `9d6a660c` ("fix first"); all eight faults (`a–h`) were verified failing RED on the old code before mending:
@@ -53,6 +76,7 @@ Reviewed at `cd2a8e93` / `9d6a660c` ("fix first"); all eight faults (`a–h`) we
 - **P2 f (`later.gd`)**: `Later.bring()` preserves all callers' callbacks and proofs across queued, in-flight, and retried fetches. Covered by `tests/anka_browser.gd` (`coming`).
 - **P2 g (`town.gd`)**: `Town.read_from_bytes()` accepts optional `land_bytes` and returns `{}` cleanly with a warning when `slope.over == "land"` is missing land bytes. Covered by `tests/anka_streets.gd` (`from_bytes`).
 - **P3 h (`later.gd`)**: Truncates and unlinks rejected or half-written temporary `.pck` files immediately via `_unlink_temp()`. Covered by `tests/anka_browser.gd` (`courier_pack_chunks` across `1`, `1 MiB`, `1 MiB + 1`, and `2 MiB - 55` byte boundaries plus mid-stream failure, and `coming`).
+
 
 ## Astra's review of the first 300 m · 28 December 2026
 

@@ -79,9 +79,9 @@ func _open() -> void:
 	for key in _looks: _base.set_shader_parameter(key, _looks[key])
 	var kinds := PackedInt32Array()
 	var colours := PackedVector3Array()
-	var light := PackedFloat32Array()
+	var light := PackedVector3Array()
 	light.resize(32)
-	light.fill(bright)
+	light.fill(Vector3.ONE * bright)
 	kinds.resize(32)
 	colours.resize(32)
 	var i := 0
@@ -89,7 +89,9 @@ func _open() -> void:
 		var one: Array = tints.get(finish, TINTS.get(finish, [3, Color(0.2, 0.2, 0.2)]))
 		kinds[i] = one[0]
 		colours[i] = Vector3(one[1].r, one[1].g, one[1].b)
-		if not light_map.is_empty(): light[i] = bright*float(light_map.get("road" if one[0] == 4 else finish, 1.0))
+		if not light_map.is_empty():
+			var much = light_map.get("road" if one[0] == 4 else finish, 1.0)
+			light[i] = bright * (Vector3(much[0], much[1], much[2]) if much is Array else Vector3.ONE * float(much))
 		i += 1
 	_base.set_shader_parameter("kinds", kinds)
 	_base.set_shader_parameter("tints", colours)

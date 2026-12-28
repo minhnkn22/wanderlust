@@ -90,30 +90,66 @@ def crossed(ring, shapes):
     return any(p.intersects(s) for s in shapes)
 
 
-def plan(kinds, houses, seen, bed=0.9):
-    """{"sections": {(i, j): h x w x 3 of 0 or 1 at CELL / 2}, "drives": [...], "paths": [...], "aprons": [...]}. A house is {"outline": rings, "gates", "doors"} as tools/houses/homes.py tells of it, and may have `lawn`, False
-    for a front garden without one."""
+def verges(zone, half, seen=None, gx=None, gz=None, most=1.7, walk=1.25, least=2.2):
+    """The planted strip between a kerb and those who walk: (mask, kinds there) for a picture of finishes. It lies where a pavement is `least` metres wide or more, leaves `walk` metres to walk on, and ends before a crossing.
+    `seen`: a function (x, z) -> the share of lawn, bed and paved ground in that strip."""
+    walked = zone == "pavement"
+    if not walked.any(): return np.zeros(zone.shape, bool), None
+    ground = (zone == "ground") | (zone == "")
+    street = ~walked & ~ground
+    if not street.any() or not ground.any(): return np.zeros(zone.shape, bool), None
+    kerb, back = ndimage.distance_transform_edt(~street) * half, ndimage.distance_transform_edt(~ground) * half
+    wide = ndimage.gaussian_filter(kerb + back, 0.5 / half)
+    into = np.minimum(kerb - 0.1, np.clip(wide - walk, 0, most) - kerb)
+    crossing = np.char.startswith(zone, "zebra")
+    if crossing.any(): into = np.minimum(into, ndimage.distance_transform_edt(~crossing) * half - 2.4)
+    mask = (ndimage.gaussian_filter(np.where(walked, into, np.minimum(into, 0)), 0.2 / half) > 0) & walked & (wide > least)
+    if seen is None: return mask, np.zeros(zone.shape, int)
+    s = np.asarray(seen(gx, gz), float)
+    return mask, np.where(s.max(-1) > 0, s.argmax(-1), BED)
+
+
+def plan(kinds, houses, seen, bed=0.9, verge=None, trees=(), barriers=()):
+    """{"sections": {(i, j): h x w x 3 of 0 or 1 at CELL / 2}, "drives": [...], "paths": [...], "aprons": [...], "strips": [x, z] of every place where a bed lies beside a kerb}. A house is {"outline": rings, "gates", "doors"} as tools/houses/homes.py tells of it, and may have `lawn`, False
+    for a front garden without one. `verge`: like `seen`, for the strip between the kerb and the pavement; without it pavements are stone from kerb to garden. `trees`: [x, z] of trunks: where such
+    a strip is paved, each has a bed of its own.
+    `barriers`: shapely shapes of hedges and garden walls."""
+    import shapely
     from shapely.geometry import Polygon
     solid = [Polygon(r).buffer(-0.3) for h in houses for r in h["outline"]]
     drives, paths, aprons, fronts = [], [], [], []
+    grown = shapely.STRtree(list(barriers))
+    # Nobody drives through a hedge or a garden wall, or walks through one. What was laid through it is left out: the survey saw the hedge, and the gate behind it is a guess.
+    def free(at, way, long, *wides):
+        """The broadest of these strips that no barrier touches, or None: (its corners as they are drawn, how wide)."""
+        for wide in wides:
+            ring = strip(at, way, long, wide)
+            if not len(barriers) or not len(grown.query(Polygon(ring), predicate="intersects")): return ring, wide
+        return None, 0
     for h in houses:
         for x, z, ox, oz, wide, y in h["gates"]:
             walk, road = ray(kinds, (x + ox * 0.5, z + oz * 0.5), (ox, oz))
             if road is None: continue
-            ring = strip((x, z), (ox, oz), road + 0.5, wide + 0.5)
-            if crossed(strip((x, z), (ox, oz), road + 0.5, wide * 0.6, back=-0.8), solid): continue
+            # A little broader than the gate, or a little narrower between two hedges.
+            ring, broad = free((x, z), (ox, oz), road + 0.5, wide + 0.5, wide, wide * 0.9)
+            if ring is None or crossed(strip((x, z), (ox, oz), road + 0.5, wide * 0.6, back=-0.8), solid): continue
             drives.append(ring)
-            if walk is not None or road > 1.2: aprons.append({"at": [x + ox * (road + 0.5), z + oz * (road + 0.5)], "way": [ox, oz], "wide": wide + 0.5})
+            if walk is not None or road > 1.2: aprons.append({"at": [x + ox * (road + 0.5), z + oz * (road + 0.5)], "way": [ox, oz], "wide": broad})
         for x, z, ox, oz, wide, y in h["doors"]:
             walk, road = ray(kinds, (x, z), (ox, oz))
             to = walk if walk is not None else road
             if to is None or to > 24: continue
-            if crossed(strip((x, z), (ox, oz), to, 0.8, back=-0.4), solid): continue
-            paths.append(strip((x, z), (ox, oz), to + 0.3, 1.15))
             fronts.append((h, np.array([ox, oz]), to))
+            ring, _ = free((x, z), (ox, oz), to + 0.3, 1.15, 1.0)
+            if ring is None or crossed(strip((x, z), (ox, oz), to, 0.8, back=-0.4), solid): continue
+            paths.append(ring)
+            # Whoever gets out of a car at the kerb walks over the grass on a slab or two.
+            if verge is not None and walk is not None and road is not None and road - walk < 6:
+                ring, _ = free((x + ox * walk, z + oz * walk), (ox, oz), road - walk + 0.2, 1.3, 1.0)
+                if ring is not None: paths.append(ring)
     half = CELL / 2
     n = round(kinds.size / half)
-    sections = {}
+    sections, beds = {}, []
     every = {(math.floor(x / kinds.size), math.floor(z / kinds.size)) for h in houses for r in h["outline"] for x, z in r}
     every = {(i + a, j + b) for i, j in every for a in (-1, 0, 1) for b in (-1, 0, 1) if (kinds.folder / f"s_{i + a}_{j + b}.glb.bin").is_file()}
 
@@ -121,7 +157,7 @@ def plan(kinds, houses, seen, bed=0.9):
     for i, j in sorted(every):
         at = np.array([i, j]) * kinds.size
         # A little of the neighbours, so that no edge ends at a seam.
-        pad = round(REACH / half) + 4
+        pad = round((REACH if verge is None else 6.0) / half) + 4
         gx, gz = np.meshgrid(at[0] + (np.arange(-pad, n + pad) + 0.5) * half, at[1] + (np.arange(-pad, n + pad) + 0.5) * half)
         s = np.asarray(seen(gx, gz), float)
         kind = np.where(s.max(-1) > 0.5, s.argmax(-1), 3)
@@ -148,6 +184,19 @@ def plan(kinds, houses, seen, bed=0.9):
         kind[(far < bed) & (kind == LAWN)] = BED
         kind[stone > 0] = PAVED
         kind[(kind == PAVED) & (stone == 0)] = np.where(ndimage.median_filter((kind == PAVED).astype(np.uint8), 7) > 0, PAVED, 3)[(kind == PAVED) & (stone == 0)]
+        if verge is not None:
+            zone = kinds(gx, gz)
+            strips, what = verges(zone, half, verge, gx, gz)
+            if strips.any():
+                for x, z in trees:
+                    if abs(x - at[0] - kinds.size / 2) < kinds.size and abs(z - at[1] - kinds.size / 2) < kinds.size: what = np.where((what == PAVED) & (np.hypot(gx - x, gz - z) < 1.05), BED, what)
+            open_ = (zone == "ground") | (zone == "")
+            inner = np.zeros(zone.shape, bool)
+            inner[pad:-pad, pad:-pad] = ndimage.binary_erosion(strips & (what == BED) & (stone == 0), iterations=2)[pad:-pad, pad:-pad]
+            beds.append(np.c_[gx[inner], gz[inner]])
+            # What grows beside a pavement hangs over it by a hand's breadth, and the rest of the pavement has nothing on it.
+            far, near = ndimage.distance_transform_edt(~open_, return_indices=True)
+            kind = np.where(open_, kind, np.where((far * half < 0.2) & (stone == 0) & (zone == "pavement"), kind[tuple(near)], np.where(strips & (stone == 0), what, 4)))
         out = np.zeros((n // 2, n // 2, 3), np.uint8)
         for k in range(3):
             m = kind == k
@@ -155,7 +204,7 @@ def plan(kinds, houses, seen, bed=0.9):
             d = d[pad:-pad, pad:-pad].reshape(n // 2, 2, n // 2, 2).mean((1, 3))
             out[..., k] = np.round(np.clip(0.5 + d / (2 * REACH), 0, 1) * 255)
         sections[i, j] = out
-    return {"sections": sections, "drives": drives, "paths": paths, "aprons": aprons}
+    return {"sections": sections, "drives": drives, "paths": paths, "aprons": aprons, "strips": np.concatenate(beds) if beds else np.zeros((0, 2))}
 
 
 def write(folder, plan, size=64.0, quality=88):

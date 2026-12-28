@@ -1,11 +1,14 @@
 extends Node3D
-## Blades of a mown lawn around the eye, wherever a map from above says that there is lawn. Level ground only.
+## Blades of a mown lawn around the eye, wherever a map from above says that there is lawn. Level ground; turf.gd has the lawns of a whole town on its hills.
 ##
 ##   lawn.setup(map, Vector4(x, z, width, depth), {"low": Color(...), "high": Color(...)})
 ##   lawn.update(eye)                                        # every frame
 
 const DEFAULTS := {"spacing": 0.13, "radius": 12.0, "tall": Vector2(0.03, 0.07), "ground": 0.125, "low": Color(0.2, 0.28, 0.1), "high": Color(0.42, 0.5, 0.2), "blades": 7}
 var material := ShaderMaterial.new()
+## How high the ground lies, and how far it goes up or down from there.
+var level := 0.0
+var rise := 0.0
 var _tiles: Array[MultiMeshInstance3D] = []
 
 
@@ -68,8 +71,19 @@ static func _tuft(blades: int) -> ArrayMesh:
 
 
 func update(eye: Vector3) -> void:
-	visible = eye.y < 9.0
+	visible = eye.y - level < 9.0
 	if not visible: return
 	material.set_shader_parameter("eye", eye)
 	# The grid stands still at the origin and its parts are looked for around the eye.
-	for node in _tiles: node.custom_aabb.position = Vector3(eye.x + node.get_meta("low").x - 0.3, 0.0, eye.z + node.get_meta("low").y - 0.3)
+	for node in _tiles: node.custom_aabb = AABB(Vector3(eye.x + node.get_meta("low").x - 0.3, level - rise, eye.z + node.get_meta("low").y - 0.3), Vector3(node.custom_aabb.size.x, 0.4 + 2.0 * rise, node.custom_aabb.size.z))
+
+
+## Another map, and the height of the ground in it: metres over `from`, as a picture of one half-precision number over the same square. `most`: how far it goes up or down.
+func lay(map: Texture2D, town: Vector4, heights: Texture2D, from: float, most: float) -> void:
+	material.set_shader_parameter("lawn", map)
+	material.set_shader_parameter("town", town)
+	material.set_shader_parameter("uneven", true)
+	material.set_shader_parameter("heights", heights)
+	material.set_shader_parameter("level", from)
+	level = from
+	rise = most

@@ -509,8 +509,25 @@ if (mode === 'road') {
   await sleep(400)
   assert((await getState()).insides, 'The eye sees the inside of a car and of a place')
   await listen('steps')
-  await page.keyboard.press('KeyF')
-  for (let i = 0; i < 60 && !(await getState()).seated; i++) await sleep(100)
+  // While shaders are made for the first time seconds pass in which nobody walks: whoever is not at the car yet goes on, and asks again.
+  for (let tries = 0; tries < 8 && !(await getState()).seated; tries++) {
+    if (tries) {
+      await page.keyboard.down('KeyW')
+      await sleep(700)
+      await page.keyboard.up('KeyW')
+    }
+    await page.keyboard.press('KeyF')
+    let was = null
+    for (let i = 0; i < 150; i++) {
+      await sleep(100)
+      const now = await getState()
+      if (now.seated) break
+      if (i % 10 === 9) {
+        if (was && Math.hypot(now.x - was.x, now.z - was.z) < 0.05) break
+        was = now
+      }
+    }
+  }
   // Seen getting in, not set into the seat.
   assert((await getState()).crossing === 'in', `Somebody gets in through the door (${(await getState()).crossing})`)
   await sleep(700)
@@ -559,6 +576,9 @@ if (mode === 'road') {
     '0250-left': [316.74, 18.48, 1175.06, 275.81, 18.98, 1203.78],
     '0500-on': [172.99, 35.19, 970.37, 140.68, 35.69, 932.21],
     '0500-right': [172.99, 35.19, 970.37, 211.15, 35.69, 938.06],
+    // By metres of the way from here on (tests/streets_route.json), two for each parcel of houses: sm_homes_2 …
+    '0620-on': [48.31, 42.46, 795.81, 19.17, 42.96, 755.18],
+    '0780-left': [-39.7, 45.36, 662.92, -89.2, 45.86, 669.94],
   })) {
     await page.evaluate((v) => window.storyDebug.look(...v), at)
     await sleep(3000)

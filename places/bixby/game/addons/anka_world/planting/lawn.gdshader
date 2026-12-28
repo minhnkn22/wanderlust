@@ -8,6 +8,11 @@ render_mode cull_disabled, world_vertex_coords, diffuse_lambert, specular_disabl
 // weeds and long grass. And what the picture covers: corner and size.
 uniform sampler2D lawn : filter_linear, repeat_disable;
 uniform vec4 town;
+uniform vec2 reads = vec2(0.0, 2.55);    // red to metres into the lawn: what stands for its edge, and how many metres a whole step is
+uniform float weedy = 1.0;               // 0 where blue means something else
+uniform bool uneven = false;             // the ground's height comes from `heights`, over the same corner and size
+uniform sampler2D heights : filter_linear, repeat_disable;
+uniform float level = 0.0;               // metres that `heights` counts from
 uniform float spacing = 0.14;
 uniform float radius = 13.0;
 uniform vec2 tall = vec2(0.03, 0.065);
@@ -24,17 +29,17 @@ void vertex() {
 	vec4 k = anka_cell_hash(cell, 102u);
 	vec2 root = (vec2(cell) + h.xy) * spacing;
 	vec4 told = texture(lawn, (root - town.xy) / town.zw);
-	float into = told.r * 2.55;
+	float into = (told.r - reads.x) * reads.y;
 	float away = distance(root, eye.xz);
-	float there = step(0.3, into) * (1.0 - smoothstep(0.55 * radius, radius, away + h.z * 2.0));
-	float weeds = step(0.5, told.b);
+	float there = step(uneven ? 0.02 : 0.3, into) * (1.0 - smoothstep(0.55 * radius, radius, away + h.z * 2.0));
+	float weeds = step(0.5, told.b) * weedy;
 	float drift = anka_patch(root, 2.3, 7u);
 	// Weeds stand in clumps with bare ground between them.
 	there *= mix(1.0, step(h.y, smoothstep(0.35, 0.7, drift + 0.25 * (k.w - 0.5))), weeds);
 	float size = mix(tall.x, tall.y, h.w) * there * mix(0.75, 1.3, drift) * mix(1.0, 1.6 + 3.2 * h.w * h.w, weeds);
 	float a = 6.2832 * k.x;
 	blade.xz = mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a))) * blade.xz;
-	vec3 at = vec3(root.x, told.g > 0.5 ? ground : 0.0, root.y) + blade * vec3(spacing * 1.5, size, spacing * 1.5) * step(0.001, there);
+	vec3 at = vec3(root.x, uneven ? texture(heights, (root - town.xy) / town.zw).r + level : told.g > 0.5 ? ground : 0.0, root.y) + blade * vec3(spacing * 1.5, size, spacing * 1.5) * step(0.001, there);
 	float gust = sin(anka_cloud_clock * 2.1 + dot(root, vec2(0.7, 0.4)));
 	at.x += blade.y * blade.y * size * 0.25 * gust;
 	VERTEX = at;

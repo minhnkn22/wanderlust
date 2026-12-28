@@ -1,6 +1,6 @@
 extends SceneTree
 ## The streets as whoever drives sees them, every 250 m from Dewey Street to Berkeley Street, and from high above each of these places:
-##   GODOT --path GAME [--rendering-method gl_compatibility] --script tests/streets_views.gd -- OUT [NAME,NAME] [hour=9.5] [above] [eye=x,y,z,tx,ty,tz]
+##   GODOT --path GAME [--rendering-method gl_compatibility] --script tests/streets_views.gd -- OUT [NAME,NAME] [hour=9.5] [above] [eye=x,y,z,tx,ty,tz] [air=.06,0] (aerosol depth, haze)
 ## The names are those of streets_views.json: metres from Dewey Street. Judge the light in Forward+ or in a browser: this renderer on the desktop burns out in the sun.
 const Rig := preload("res://addons/anka_world/lighting/light_rig.gd")
 const Clock := preload("res://addons/anka_world/lighting/clock.gd")
@@ -19,14 +19,17 @@ func run() -> void:
 	var names: Array = spots.keys()
 	var hour := 9.5
 	var free := []
+	var air := PackedFloat64Array([.06, 0.0])
 	for w in words.slice(1):
 		if w.begins_with("hour="): hour = float(w.trim_prefix("hour="))
+		elif w.begins_with("air="): air = w.trim_prefix("air=").split_floats(",")
 		elif w.begins_with("eye="): free.append(w.trim_prefix("eye=").split_floats(","))
 		elif w != "above": names = Array(w.split(",")).filter(func(n): return spots.has(n))
 	root.size = Vector2i(1280, 720)
 	var rig := Rig.new()
 	root.add_child(rig)
-	rig.setup({"atmosphere": {"aerosol_depth": .06}})
+	rig.setup({"atmosphere": {"aerosol_depth": air[0]}})
+	rig.haze = air[1]
 	rig.sun.shadow_enabled = true
 	var world := WorldEnvironment.new()
 	world.environment = rig.environment
