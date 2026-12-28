@@ -1,7 +1,7 @@
 {
  "version": 2,
  "repository": "https://github.com/anka-ventures-labs/atum-world",
- "commit": "4d7b7e13666a6e89540e3a8ab81cda1b054a115d",
+ "commit": "89d1b69ebb36bac44fbd47e6ae747692375758df",
  "trees": {
   "addons/anka_world": "game/addons/anka_world",
   "tools": "atum/tools",
@@ -29,7 +29,7 @@
   "atum/LESSONS.md": "b810a248e2c5ba18fdd41e49fa781896765a76d075092f10107560e7b7031a06",
   "atum/LICENSE": "693b30ae48cc496bb0aad257c682c837f78240f8cc145eae2d40f2b8d759d7a2",
   "atum/PLAYBOOK.md": "f1a4c4c760c478b8f4d71269845798ef20f8b7597d67f5c8c23a057a8323ee04",
-  "atum/SOURCES.md": "a98d92597c9b4e2293affd8f9d7c86969ff1c876938787be810cdaa9430cb4cd",
+  "atum/SOURCES.md": "40fddc60494e32acd179e171c435e36db6a35405b1e492f26977d2d4603c7e6a",
   "atum/tools/cloud_deck.py": "733784b8cd627ebff2a49f5cb0c5b044763d739c5b3a6298a53fb69bfa6d93d6",
   "atum/tools/fonts.gd": "56da5516d78bcb2665bb8c58bc0c364223de985c3c4802b9904adb53505cbff0",
   "atum/tools/fronts/README.md": "289e208310a2fe8b21ecbd71283cb53b47aa6d1274091fdb1484d9373a5e25e9",
@@ -817,6 +817,7 @@
   "game/assets/people/lookout/m16/standing.motion.bin": "60ac66b977ab1e5f33f4c4c0724f5b0856f6a418e5f12b7524329c665086da26",
   "game/assets/people/lookout/m16/standing.webp.bin": "99fb9fde0e6d237893d00e5d4eda40bbcf1318481a6b48690fadae7f2e50ab99",
   "game/assets/people/players/CREDITS.md": "c90c460c247b0f2c0609daa4cb6e874de3f13119fd7b108a0053628a3188d427",
+  "game/assets/people/players/README.md": "34cba66dc1b843e1d81c7a5df1039d2d0b67146c8e39d81e067d713d772d6551",
   "game/assets/people/players/pf/body_map.webp.bin": "99069ed8dad92654a182ed3dd41c06e2069c0079a4b743b032f63511527472ef",
   "game/assets/people/players/pf/body_normalMap.webp.bin": "df8c9a58d0b3a684ccdc8ef3152e3f09edf887c3ba46e12f37aa78eac79eae89",
   "game/assets/people/players/pf/head_map.webp.bin": "91dbd182d9c9e235b3e5cce861ad2b3332c883cc21d59f3c24d658aad5a8f302",

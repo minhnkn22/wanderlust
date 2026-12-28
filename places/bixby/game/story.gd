@@ -168,6 +168,7 @@ func _ready() -> void:
 	add_child(you)
 	you.finished.connect(func(_how): _crossing = "")
 	if not you.open(FIGURE % who):
+		push_error("Nobody to be seen: %s" % FIGURE % who)
 		you.queue_free()
 		you = null
 	var t_car := Time.get_ticks_msec()
@@ -1733,8 +1734,7 @@ func _walk_to_door(dt: float, wish: Vector2) -> bool:
 
 func _show_you(dt: float) -> void:
 	if you == null: return
-	var stands := _viewer != Transform3D()
-	you.visible = not journey.opening_active() or stands
+	you.visible = not journey.opening_active() and _viewer == Transform3D()
 	if not you.visible: return
 	# Whoever steers or walks off is through the door at once, and so is whoever is somewhere else by now.
 	if _crossing != "" and ((_crossing == "in") != (state() == "car") or _wished or absf(ride.driver.speed()) > 0.5):
@@ -1742,14 +1742,14 @@ func _show_you(dt: float) -> void:
 		_crossing = ""
 	if _crossing != "":
 		you.step(dt, {"how": _crossing, "at": ride.car.global_transform, "car": ride.car, "wheel": CarBody.rim_angle(ride.car.wheel_angle), "floor": walker.ground.floor_height_at,
-			"landing": Transform3D(Basis(Vector3.UP, walker.facing), walker.body), "seen": "all" if stands or (ride.outside if _crossing == "in" else over_shoulder) else "shadow"})
+			"landing": Transform3D(Basis(Vector3.UP, walker.facing), walker.body), "seen": "all" if (ride.outside if _crossing == "in" else over_shoulder) else "shadow"})
 		return
 	if state() == "car":
-		you.step(dt, {"how": "car", "at": ride.car.global_transform, "car": ride.car, "wheel": CarBody.rim_angle(ride.car.wheel_angle), "seen": "all" if ride.outside or stands else "headless"})
+		you.step(dt, {"how": "car", "at": ride.car.global_transform, "car": ride.car, "wheel": CarBody.rim_angle(ride.car.wheel_angle), "seen": "all" if ride.outside else "headless"})
 		return
 	var seen := "all"
 	# Nobody looks down their own collar.
-	if not stands and (not over_shoulder or shoulder.close()): seen = "shadow"
+	if not over_shoulder or shoulder.close(): seen = "shadow"
 	# Out of their own eyes the body faces with the look.
 	if not over_shoulder: walker.facing = yaw
 	var feet := walker.body - Vector3.UP * (walker.lift + walker.rise)
