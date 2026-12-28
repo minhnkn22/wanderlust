@@ -39,4 +39,17 @@ write("corner.glb", {"Corner": [(name, p, n, uv, faces, rays.light(p, n)) for na
 - **Three hours are enough for a story of one day** if the shader blends them. For a sun that wanders freely use shadow maps.
 - **Shade is lit from below as well.** Walls that see only the sky came out nearly black beside a sunlit yard. `wall` and `ground` in `Rays` are what comes back.
 
+- **A hole under a bridge is not closed from its rim.** The laser saw a freeway and nothing of the street below it. Filled in from what was measured round it, the street wore a hump of nearly three metres, for half of the rim was the freeway's. Close it along the street alone.
+- **Measured places and drawn kerbs disagree by a metre.** Every third pole came to stand on the drawn asphalt, most in narrow alleys, and a signal stood in a lane. Keep what is measured, step behind the kerb where the drawn road runs over it, and let a car drive the whole way by itself among everything that is hard: it finds in seconds what no picture shows.
+- **Poles tell which of them share a wire.** A wire runs square to the cross-arms that carry it. Two poles whose arms look at each other within a span have one between them; the rest have none.
+
+## A whole street
+
+```sh
+python3 -m tools.kerbside.street PLAN.json TOWN OUT       # TOWN: what tools/streets built. OUT: street.glb.bin and street.json for addons/anka_world/kerbside/street.gd
+```
+
+PLAN has places in the metres of the town, and each list may be missing: `poles` ({"at", "along": the way of its arms, "high", "arms": [[height, breadth], ...]}), `wires` (pairs of poles), `lamps` ({"at", "to": below its head, "high"}), `stops` ({"at", "to": whom it looks at, "all"}), `buses`
+({"at", "to": the road, "canopy", "bench", "bin"}), `bins`, `hydrants` and `decks`, whose keys stand at the head of [street.py](street.py). `tests/kerb_street.py` has a plan with everything in it.
+
 `python3 tests/kerb_corner.py` draws a bend in California and a straight quay in the dark of a northern winter and checks both.

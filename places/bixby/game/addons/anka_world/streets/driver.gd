@@ -88,6 +88,8 @@ var _park_prev_v := Vector3.ZERO
 var _park_next_goal := Vector3.INF
 var _park_stats := {"max_lat_accel": 0.0, "max_lat_jerk": 0.0, "pull_time": 0.0, "join_time": 0.0}
 const OF_WALL := 0.15 # share of a crash that stays in the car when the wall breaks. By the weights of both a quarter is lost, and the blocks take the most of that. ESTIMATE
+var _blunt := false
+const SQUARE := 0.9 # radians that it has to turn aside, from which on it has run into something and not along it
 const STRIDE := 0.5 # metres along a wall that show which way it runs
 # Share of the speed with which metal springs back: 56.6 km/h into a wall and 12.8 out of it (NHTSA test 11288).
 const BACK := 0.22
@@ -634,6 +636,11 @@ func _past(next: Transform3D, dt: float) -> Transform3D:
 		drive.stop(yaw)
 		return pose
 	if not rubs and past.bend > 0.5 and absf(drive.speed) > 1.0: bumped.emit(absf(drive.speed) * sin(past.bend) * 0.5, -pose.basis.z * signf(drive.speed))
+	# What it meets square takes its speed at once. Rubbing along takes it little by little, and it would be round a trunk before that has slowed it.
+	if not rubs: _blunt = false
+	if not _blunt and past.bend > SQUARE:
+		_blunt = true
+		drive.speed *= cos(past.bend)
 	drive.speed *= past.share
 	drive.heading = past.pose.basis.get_euler().y
 	drive.slide = 0.0

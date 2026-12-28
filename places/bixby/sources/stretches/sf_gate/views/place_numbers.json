@@ -1,0 +1,169 @@
+{
+ "_start": {
+  "ready_ms": 7811
+ },
+ "shore_81": {
+  "draws": 106,
+  "frame_ms": 1000,
+  "hour": 8.1,
+  "triangles": 1223532,
+  "video_mb": 221.3,
+  "view": "shore",
+  "heap_mb": 90
+ },
+ "shore_184": {
+  "draws": 137,
+  "frame_ms": 16.9,
+  "hour": 18.4,
+  "triangles": 1292862,
+  "video_mb": 221.3,
+  "view": "shore",
+  "heap_mb": 91
+ },
+ "shore_22": {
+  "draws": 45,
+  "frame_ms": 17.5,
+  "hour": 22,
+  "triangles": 552840,
+  "video_mb": 221.3,
+  "view": "shore",
+  "heap_mb": 93
+ },
+ "fort_81": {
+  "draws": 103,
+  "frame_ms": 16.7,
+  "hour": 8.1,
+  "triangles": 1518720,
+  "video_mb": 221.3,
+  "view": "fort",
+  "heap_mb": 93
+ },
+ "fort_184": {
+  "draws": 96,
+  "frame_ms": 16.7,
+  "hour": 18.4,
+  "triangles": 1386250,
+  "video_mb": 221.3,
+  "view": "fort",
+  "heap_mb": 94
+ },
+ "fort_22": {
+  "draws": 34,
+  "frame_ms": 16.7,
+  "hour": 22,
+  "triangles": 617953,
+  "video_mb": 221.3,
+  "view": "fort",
+  "heap_mb": 89
+ },
+ "under_81": {
+  "draws": 63,
+  "frame_ms": 16.7,
+  "hour": 8.1,
+  "triangles": 1221896,
+  "video_mb": 221.3,
+  "view": "under",
+  "heap_mb": 88
+ },
+ "under_184": {
+  "draws": 63,
+  "frame_ms": 16.7,
+  "hour": 18.4,
+  "triangles": 1195282,
+  "video_mb": 221.3,
+  "view": "under",
+  "heap_mb": 89
+ },
+ "under_22": {
+  "draws": 27,
+  "frame_ms": 16.9,
+  "hour": 22,
+  "triangles": 615752,
+  "video_mb": 221.3,
+  "view": "under",
+  "heap_mb": 88
+ },
+ "bend_81": {
+  "draws": 142,
+  "frame_ms": 16.9,
+  "hour": 8.1,
+  "triangles": 1606256,
+  "video_mb": 221.3,
+  "view": "bend",
+  "heap_mb": 89
+ },
+ "bend_184": {
+  "draws": 215,
+  "frame_ms": 16.7,
+  "hour": 18.4,
+  "triangles": 1945212,
+  "video_mb": 221.3,
+  "view": "bend",
+  "heap_mb": 80
+ },
+ "bend_22": {
+  "draws": 67,
+  "frame_ms": 16.4,
+  "hour": 22,
+  "triangles": 745510,
+  "video_mb": 221.3,
+  "view": "bend",
+  "heap_mb": 81
+ },
+ "drive_81": {
+  "draws": 131,
+  "frame_ms": 16.4,
+  "hour": 8.1,
+  "triangles": 1463855,
+  "video_mb": 221.3,
+  "view": "drive",
+  "heap_mb": 80
+ },
+ "drive_184": {
+  "draws": 154,
+  "frame_ms": 16.9,
+  "hour": 18.4,
+  "triangles": 1525828,
+  "video_mb": 221.3,
+  "view": "drive",
+  "heap_mb": 81
+ },
+ "drive_22": {
+  "draws": 48,
+  "frame_ms": 16.7,
+  "hour": 22,
+  "triangles": 651472,
+  "video_mb": 221.3,
+  "view": "drive",
+  "heap_mb": 81
+ },
+ "_said": [
+  "No shaders ahead: TypeError: plan.extensions is not iterable\n    at Object.begin (http://127.0.0.1:8047/ahead.js:178:29)\n    at http://127.0.0.1:8047/:48:115"
+ ],
+ "_photo_hours": {
+  "_start": {
+   "ready_ms": 4848
+  },
+  "shore_99": {
+   "draws": 126,
+   "frame_ms": 1000,
+   "hour": 9.9,
+   "triangles": 1547094,
+   "video_mb": 221.3,
+   "view": "shore",
+   "heap_mb": 88
+  },
+  "shore_164": {
+   "draws": 144,
+   "frame_ms": 16.7,
+   "hour": 16.4,
+   "triangles": 1597981,
+   "video_mb": 221.3,
+   "view": "shore",
+   "heap_mb": 88
+  },
+  "_said": [
+   "No shaders ahead: TypeError: plan.extensions is not iterable\n    at Object.begin (http://127.0.0.1:8047/ahead.js:178:29)\n    at http://127.0.0.1:8047/?declination=-21:48:115"
+  ]
+ }
+}

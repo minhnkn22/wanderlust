@@ -148,7 +148,7 @@ def plain(merged, colours, name="plain"):
 
 
 def write(path, groups):
-    """``groups``: {node: [(finish, points, normals, uv, faces, light or None)]}. Returns bytes written."""
+    """``groups``: {node: [(finish, points, normals, uv or None, faces, light or None)]}. Returns bytes written."""
     blob, views, access, nodes, meshes, names = bytearray(), [], [], [], [], []
 
     def put(a, kind, target, **more):
@@ -163,10 +163,11 @@ def write(path, groups):
         made = []
         for finish, p, n, uv, f, light in rows:
             p = p.astype("f4")
-            at = dict(
-                POSITION=put(p, "VEC3", 34962, min=p.min(0).tolist(), max=p.max(0).tolist()),
-                NORMAL=put(n.astype("f4"), "VEC3", 34962), TEXCOORD_0=put(np.ascontiguousarray(uv[:, :2]).astype("f4"), "VEC2", 34962),
-            )  # fmt: skip
+            at = dict(POSITION=put(p, "VEC3", 34962, min=p.min(0).tolist(), max=p.max(0).tolist()), NORMAL=put(n.astype("f4"), "VEC3", 34962))
+            # What is painted in plain colours needs no layout: a third less to load.
+            uv = np.zeros((len(p), 0)) if uv is None else uv
+            if uv.shape[1] >= 2:
+                at["TEXCOORD_0"] = put(np.ascontiguousarray(uv[:, :2]).astype("f4"), "VEC2", 34962)
             if uv.shape[1] >= 4:
                 at["TEXCOORD_1"] = put(np.ascontiguousarray(uv[:, 2:4]).astype("f4"), "VEC2", 34962)
             if uv.shape[1] >= 8 and light is None:

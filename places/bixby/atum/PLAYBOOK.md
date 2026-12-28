@@ -208,7 +208,7 @@ A second place on the same road is not a second game. Make the first with care, 
 The step south from Bixby Creek, 4 km with a bridge of 1953 out of the national inventory, needed no measuring by hand. Then drive over the line both ways, by hand and by itself, on foot, and out of a saved game, and lay the two sides
 beside each other in numbers: `tests/anka_onward.gd` shows how.
 
-What people come to see stands on such a road too: an arch, a shed for falling rock, a waterfall. Each has its maker already (`bridge.py`, `gallery.py`, `falls.py`), which wants only its measures: from laser points what the sky sees, from the builders' own journal what it does not, and a
+What people come to see stands on such a road too: an arch, a hung bridge, a shed for falling rock, a waterfall. Each has its maker already (`bridge.py`, `suspension.py`, `gallery.py`, `falls.py`), which wants only its measures: from laser points what the sky sees, from the builders' own journal what it does not, and a
 photograph to check against.
 
 After every build lay a ruler down the whole road: `python3 -m tools.streets.profile` names each piece that is missing and each place steeper than a road can be. No picture from beside a bridge shows that its last metres dive.

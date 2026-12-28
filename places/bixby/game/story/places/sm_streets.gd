@@ -1,14 +1,20 @@
 extends Node3D
 ## The streets of Santa Monica between Dewey Street and Berkeley Street: what is drawn on the town that tools/streets built, beyond its plain colours. The scene mounts it like any other place ("extras" in journey.json), and it finds the
-## town beside it. Nothing here is walked on or run into: that stays with the town, whose outlines are those of the houses.
+## town beside it. The ground and the outlines of the houses stay with the town; trunks, hedges, posts, parked cars and garden walls are told to it here, once, as walls.
 const Sheet := preload("res://addons/anka_world/streets/sheet.gd")
 const Fronts := preload("res://addons/anka_world/fronts/fronts.gd")
 const Thicket := preload("res://addons/anka_world/planting/thicket.gd")
 const Hedges := preload("res://addons/anka_world/planting/hedges.gd")
 const Growth := preload("res://addons/anka_world/planting/growth.gd")
+const Street := preload("res://addons/anka_world/kerbside/street.gd")
+const Signals := preload("res://addons/anka_world/streets/signals.gd")
+const Cycle := preload("res://addons/anka_world/streets/signal_cycle.gd")
+const LotCars := preload("res://addons/anka_world/streets/lot_cars.gd")
+const Rehearsal := preload("res://addons/anka_world/display/rehearsal.gd")
 const DEWEY := "res://data/story/sm_dewey/"
 const HERE := "res://data/story/sm_streets/"
 const PLANTS := "res://data/story/sm_plants/"
+const THINGS := "res://data/story/sm_street/"
 const HOUSES := "res://data/story/sm_houses"
 
 var sheet: Sheet
@@ -17,6 +23,17 @@ var houses: Fronts
 var trees: Thicket
 var shrubs: Thicket
 var hedges: Hedges
+## Poles, wires, lamps, signs, the bridge of the freeway. The lights at the crossings. The cars at the kerb.
+var things: Street
+var signals: Signals
+var parked: LotCars
+## How many parked cars are whole near the eye. The only whole model is the one that the player drives, so in the story it is there anyway.
+var whole_cars := 1
+## Without it no poles, signals, parked cars and bridge, to measure what they cost.
+var furnished := true
+var _cycles := {}
+var _shows := 0.0
+var _told := false
 var _rig: Node
 var _lit := Vector3.INF
 var _hour := 9.0
@@ -47,6 +64,7 @@ func dress(town) -> void:
 	# The scans are those of the block round the guest room, so that nobody sees where one ground ends and the other begins.
 	sheet.dress(town, {"grain": load(DEWEY + "grit.jpg"), "relief": load(DEWEY + "grit_n.png"), "slab": load(DEWEY + "walk.jpg"), "cracks": load(HERE + "cracks.png"), "means": Vector3(.176, .295, .5)})
 	_plant(town.footing)
+	_furnish(town.footing)
 	if not FileAccess.file_exists(HOUSES + "/index.json"): return
 	houses = Fronts.new()
 	houses.together = true
@@ -62,6 +80,69 @@ func dress(town) -> void:
 	houses.lie()
 
 
+func _furnish(footing) -> void:
+	if not furnished or not FileAccess.file_exists(THINGS + "street.json"): return
+	things = Street.new()
+	things.reach = 300.0
+	add_child(things)
+	things.open(THINGS, footing)
+	var block: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(THINGS + "block.json"))
+	signals = Signals.new()
+	signals.glass = things.glass
+	add_child(signals)
+	var rows := []
+	for one in block.signals:
+		var heads := [one.arm - .35]
+		if one.arm > 9.0: heads.append(one.arm - 3.9)
+		var foot := Vector3(one.at[0], footing.base(one.at[0], one.at[1]) + footing.kerb, one.at[1])
+		rows.append({"at": Transform3D(Basis(Vector3.UP, atan2(-one.to[0], -one.to[1])), foot), "id": "%s/%d" % [one.id, one.group], "arm": one.arm, "lamp": one.lamp, "heads": heads, "beside": [0.0], "walk": [0.0], "button": 90.0})
+		if not _cycles.has(one.id): _cycles[one.id] = Cycle.new([Cycle.turn(15.6, 17.0, 26.0), Cycle.turn(11.2, 21.0, 14.0)], 17.0 * _cycles.size())
+	signals.setup(rows)
+	footing.add_posts(signals.posts.map(func(post): return [post[0].x, post[0].z, post[1] * 2.0]))
+	var walls := []
+	for w in block.walls: walls.append([w[0], w[1], w[2], w[3], soil_at(footing, w[0], w[1]) + w[4], soil_at(footing, w[0], w[1]) - 1.0])
+	footing.add_walls(walls)
+	parked = LotCars.new()
+	parked.still = true
+	parked.near = 13.0
+	parked.whole = whole_cars
+	parked.reach = 170.0
+	parked.cast = 45.0
+	add_child(parked)
+	parked.beside(block.cars, "res://assets/cars", footing)
+
+
+static func soil_at(footing, x: float, z: float) -> float: return footing.base(x, z) + footing.kerb
+
+
+# A trunk stops whoever walks or drives, its crown nobody, and a hedge is a wall as wide as it is. How thick a trunk is nobody measured: a thirty-fourth of the tree's height.
+func _root(footing, growth, hedges_: Array) -> void:
+	var trunks := []
+	for i in range(0, growth._trees.size(), growth.TREE):
+		var tall: float = growth._trees[i + 2]
+		trunks.append([growth._trees[i], growth._trees[i + 1], clampf(tall * .029, .12, .75)])
+	footing.add_posts(trunks)
+	var rows := []
+	for one in hedges_:
+		var ring := PackedVector2Array()
+		for side in [1.0, -1.0]:
+			var edge := PackedVector2Array()
+			for i in one.line.size():
+				var at := Vector2(one.line[i][0], one.line[i][1])
+				var before: Array = one.line[maxi(i - 1, 0)]
+				var after: Array = one.line[mini(i + 1, one.line.size() - 1)]
+				var way := Vector2(after[0] - before[0], after[1] - before[1]).normalized()
+				edge.append(at + way.orthogonal() * side * one.wide[i] * .42)
+			if side < 0.0: edge.reverse()
+			ring.append_array(edge)
+		for i in ring.size():
+			var a := ring[i]
+			var b := ring[(i + 1) % ring.size()]
+			var low := soil_at(footing, a.x, a.y)
+			rows.append([a.x, a.y, b.x, b.y, low + one.high.max(), low - 1.0])
+	footing.add_walls(rows)
+
+
 # On the ground of the town, a kerb above the lanes where nobody drives.
 class Soil extends RefCounted:
 	var footing
@@ -73,6 +154,7 @@ func _plant(footing) -> void:
 	if not FileAccess.file_exists(PLANTS + "planting.json"): return
 	var soil := Soil.new()
 	soil.footing = footing
+	var standing
 	for one in [["trees", {"near": 17.0, "mid": 62.0, "far": 420.0, "tile": 64.0, "level": .12, "shade": 34.0}], ["low", {"near": 11.0, "mid": 34.0, "far": 110.0, "tile": 64.0, "level": .3}]]:
 		var growth := Growth.new()
 		if not growth.open(PLANTS + one[0] + ".json", soil): continue
@@ -80,12 +162,16 @@ func _plant(footing) -> void:
 		add_child(many)
 		many.open(PLANTS, {"scene_fog": true, "breeze": .07, "tasks": 2, "mid_shadows": false}.merged(one[1]))
 		many.take(growth, "trees" if one[0] == "trees" else "scrub", growth.tall if one[0] == "trees" else growth.low)
-		if one[0] == "trees": trees = many
+		if one[0] == "trees":
+			trees = many
+			standing = growth
 		else: shrubs = many
+	var rows: Array = JSON.parse_string(FileAccess.get_file_as_string(PLANTS + "hedges.json"))
+	if standing: _root(footing, standing, rows)
 	hedges = Hedges.new()
 	add_child(hedges)
 	if not hedges.open(PLANTS, {"near": 13.0, "band": 4.0, "shade": 26.0, "far": 130.0, "twigs": 16.0}): return
-	for one in JSON.parse_string(FileAccess.get_file_as_string(PLANTS + "hedges.json")):
+	for one in rows:
 		var line := PackedVector3Array()
 		for p in one.line: line.append(Vector3(p[0], soil.height_at(p[0], p[1]), p[1]))
 		hedges.note("hedge", line, PackedFloat32Array(one.wide), PackedFloat32Array(one.high), Color(one.tone[0], one.tone[1], one.tone[2]))
@@ -110,10 +196,34 @@ func arrive() -> void:
 		if one: one.fill(eye)
 		# The square round the guest room has plants of its own: the first of these stands 75 m on.
 		if one and not _rehearsed: one.rehearse(eye)
+	if parked:
+		parked.near = 0.0
+		parked.sync(eye)
+		parked.near = 13.0
+	if not _rehearsed:
+		for one in [things, parked]:
+			if one: one.rehearse(camera.global_position)
+		if signals: Rehearsal.of(signals, camera.global_position)
 	if houses:
 		houses.fill(eye)
 		if not _rehearsed: houses.rehearse(eye)
 	_rehearsed = true
+
+
+# Lights change by the clock of the machine, and not by the story's, which stands still while somebody talks.
+func _change(dt: float) -> void:
+	if signals == null: return
+	_shows += dt
+	if fposmod(_shows, .25) < dt:
+		for id in _cycles:
+			var now: Array = _cycles[id].at(_shows)
+			for k in now.size(): signals.show_as("%s/%d" % [id, k], now[k].lamp, now[k].walk, now[k].hand, now[k].left)
+	# Whoever lets the car drive itself is led round those that stand in the lane.
+	if _told: return
+	var story := get_parent()
+	if "ride" in story and story.ride and "town" in story and story.ride.town == story.town:
+		story.ride.traffic.stand(parked.bodies())
+		_told = true
 
 
 func _process(_dt: float) -> void:
@@ -124,9 +234,14 @@ func _process(_dt: float) -> void:
 		if shrubs: shrubs.follow(eye)
 		if hedges: hedges.follow(eye)
 		if houses: houses.follow(eye)
+		if parked: parked.sync(eye)
+	_change(_dt)
 	if _rig and _lit.distance_squared_to(_rig.sun_direction) > .00002:
 		_lit = _rig.sun_direction
 		var day: Vector3 = _rig.sun_light() * maxf(_lit.y, 0.0) + _rig.sky_light()
 		for one in [trees, shrubs, hedges]:
 			if one: one.light(day)
+		var dark: float = 1.0 - smoothstep(-.08, .03, _lit.y)
+		if things: things.night(dark)
+		if signals: signals.power = lerpf(3.0, 1.6, dark)
 		if houses: houses.light(_rig.sky_light() + _rig.sun_light() * .25, _lit, .55 * (1.0 - smoothstep(-.06, .12, _lit.y)) + .04, 1.0 - smoothstep(-.06, .04, _lit.y))

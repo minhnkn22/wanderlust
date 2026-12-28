@@ -56,7 +56,7 @@ name="Web"
 platform="Web"
 runnable=true
 export_filter="all_resources"
-include_filter="data/story/*,data/story/town/*,data/journey.json,data/services.json,data/road.json,data/place.json,data/road_scans.json,data/stretches/manifest.json,data/venues/*.json,assets/story/*,assets/sounds/everyday/*,assets/scans/polyhaven.json,assets/cars/model_y/*,assets/cars/model_y/scans/*,assets/cars/*/far.glb.bin,assets/cars/*/sheet.json"
+include_filter="data/story/*,data/story/town/*,data/journey.json,data/services.json,data/road.json,data/place.json,data/road_scans.json,data/stretches/manifest.json,data/venues/*.json,assets/story/*,assets/sounds/everyday/*,assets/scans/polyhaven.json,assets/cars/model_y/*,assets/cars/model_y/scans/*,assets/cars/*/far.glb.bin,assets/cars/*/plain.glb.bin,assets/cars/*/sheet.json"
 exclude_filter=""
 export_path=""
 [preset.0.options]
@@ -82,7 +82,10 @@ def run(*words, **more):
 
 def resolve_stretches(src: Path, stretches_dir: Path | None, only: list[str] | None = None) -> list[tuple[dict, Path]]:
     """Resolve all stretches listed in data/road.json (in road.json order) from --stretches, src, or ~/wanderlust."""
-    road_rows = json.loads((src / "data/road.json").read_text())
+    road_path = src / "data/road.json"
+    if not road_path.is_file():
+        return []
+    road_rows = json.loads(road_path.read_text())
     candidates = []
     if stretches_dir is not None:
         candidates.append(stretches_dir.expanduser().resolve())
@@ -508,8 +511,9 @@ def stage_game(
         if far.parent.name in PARKED:
             to = dst / "assets/cars" / far.parent.name
             to.mkdir(parents=True, exist_ok=True)
-            for one in (far, far.with_name("sheet.json")):
-                shutil.copy2(one, to / one.name)
+            for one in (far, far.with_name("plain.glb.bin"), far.with_name("sheet.json")):
+                if one.is_file():
+                    shutil.copy2(one, to / one.name)
 
     # A city further on travels as parcels of its own: `parcels` of its scene in journey.json. Raw files, without Godot's word beside them.
     parcel_script = ENGINE / "tools/play/parcel.gd"
@@ -522,7 +526,10 @@ def stage_game(
             car = rel.startswith("assets/cars/")
             if not (car and Path(rel).name in PARKED):
                 shutil.rmtree(dst / rel, ignore_errors=True)
-            only = "body.glb.bin far.glb.bin sheet.json".split() if car else None
+            only = None
+            if car:
+                only = {"body.glb.bin", "far.glb.bin", "plain.glb.bin", "sheet.json"}
+                only = {name for name in only if not (dst / rel / name).is_file()}
             stage = dst.parent / "_parcel_stage"
             shutil.rmtree(stage, ignore_errors=True)
             shutil.copytree(src / rel, stage, ignore=lambda folder, names: [n for n in names if n.endswith((".import", ".uid")) or n.startswith(".") or (only and n not in only)])

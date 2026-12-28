@@ -1,0 +1,10 @@
+{
+ "about": "California. Marine Drive and Long Avenue in the Presidio are park roads without a marked edge; lanes of 10 ft (inferred from the laser's road, 6 to 7 m between its edges). Yellow in the middle: California MUTCD 2014 rev 8, 3B.01. 15 mph is posted on Marine Drive (inferred from park practice, not read on a sign)",
+ "side": "right",
+ "country": true,
+ "guess_pavements": false,
+ "houses": false,
+ "widths": {"unclassified": 3.05},
+ "speeds": {"unclassified": 24},
+ "paint": {"line_centre": {"width": 0.1, "apart": 0.08, "dash": 0, "gap": 0}}
+}

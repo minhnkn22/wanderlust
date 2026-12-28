@@ -4,6 +4,7 @@
     python3 plants.py ATUM WORK high       # how high plants stand, out of the laser's points: high.npz, and seen.png in WORK
     python3 plants.py ATUM WORK hedges     # hedges and garden walls: edges.json
     python3 plants.py ATUM WORK grow       # trees and shrubs where they stand: WORK/trees.*, WORK/low.*
+    python3 plants.py ATUM WORK lanes      # where the drawn town has asphalt: WORK/lanes.npz, after each build of the town and before street.py. `grow` does it too
     python3 plants.py ATUM WORK place      # those without the square round the guest room, which has plants of its own: the game's sm_plants
 
 ATUM is a checkout of the engine. WORK has laser/I_J.npz, the survey's points by squares of 128 m (x, z, y, kind, nth: see laser.py), and photo/I_J.webp, NAIP 2022 by squares of 64 m.
@@ -30,6 +31,7 @@ HERE = Path(__file__).resolve().parent
 GAME = HERE.parents[2] / "game/data/story"
 ATUM, WORK, STEP = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), sys.argv[3]
 sys.path.insert(0, str(ATUM))
+from kerb import aside, edges
 from tools.houses import bounds
 from tools.measuring import canopy
 from tools.streets import coloured
@@ -225,6 +227,12 @@ def place():
         kind = "garden" if tall < 2.5 else ("pepper", "box", "yew")[int(abs(x * 7 + z * 3)) % 3]
         alone.append([x, z, tall * 1.05, max(np.sqrt((long(g) + 0.6) * np.median(g["wide"])), 0.55 * tall), kinds.index(kind), tone @ [65536, 256, 1]])
     trees = np.concatenate([trees[~mine(trees[:, 0], trees[:, 1])], np.array(alone, "f4")])
+    # A trunk that the drawn asphalt runs over stands beside it.
+    edge = edges(WORK / "lanes.npz")
+    trees = trees.copy()
+    inside = np.flatnonzero(edge(trees[:, :2]) > -.25)
+    for i in inside: trees[i, :2] = aside(trees[i, :2], edge)
+    print(len(inside), "trunks stood on drawn asphalt,", int((edge(trees[inside, :2]) > .2).sum()), "still do")
     book.update(trees=len(trees), bytes=trees.nbytes)
     (out / "trees.json").write_text(json.dumps(book))
     (out / "trees.bin").write_bytes(zlib.compress(trees.astype("f4").tobytes(), 9))
@@ -250,4 +258,4 @@ def place():
     print(len(trees), "trees,", len(alone), "of them shrubs that stand alone,", int((h > 0).sum()), "bushes,", len(kept), "hedges")
 
 
-{"city": city, "high": high, "hedges": hedges, "grow": grow, "place": place}[STEP]()
+{"city": city, "high": high, "hedges": hedges, "grow": grow, "lanes": lanes, "place": place}[STEP]()

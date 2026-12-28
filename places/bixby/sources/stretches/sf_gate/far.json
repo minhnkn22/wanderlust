@@ -1,0 +1,20 @@
+{
+ "heights": "../../../build/sf_gate/far_ground.npz",
+ "photo": "../../../build/sf_gate/far.png",
+ "area": {
+  "at": [
+   -24000,
+   -24000
+  ]
+ },
+ "step": 20,
+ "near": {
+  "picture": "../../../game/data/story/sf_fort/fort_point/ground.webp",
+  "area": [
+   -581,
+   -411,
+   1162,
+   822
+  ]
+ }
+}
