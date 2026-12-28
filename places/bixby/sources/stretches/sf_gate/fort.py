@@ -6,7 +6,7 @@ parapet at 19.6 m NAVD88 (grid.py; the survey shows 19 to 20 m all round, 22 m o
 Counted and estimated in the two free photographs of views/photos, not measured: three rows of windows on the long
 face towards the land, 2.2 m apart, 0.7 by 1.3 m; gun ports on the faces towards the water, three rows 4.9 m apart;
 the gate in the middle of the land face; the pale band of granite under the parapet and at the foot; the colour of the
-brick. The yard's walls are plain: the inside can wait.
+brick. The yard's walls show their three tiers of casemates as dark openings; the light on the roof is an iron tower of 27 ft (I).
 
 Writes OUT/fort.glb.bin (surfaces `brick`, with map coordinates in metres, and `plain`, whose points carry their
 colour), OUT/brick.jpg.bin, a picture of 2.1 by 2.1 m of wall made here from nothing but numbers, and OUT/fort.json with
@@ -130,7 +130,10 @@ for i, (a, b) in enumerate(sides):
 for i in range(len(yard)):
     a, b = yard[(i + 1) % len(yard)], yard[i]                     # the other way round: these walls look into the yard
     d = (b - a) / np.linalg.norm(b - a)
-    wall(a, b, GROUND, ROOF, np.array([d[1], -d[0]]), [])
+    # Three tiers of casemates open into the yard, an arch to each: here as tall dark openings 4.9 m apart (I, from the HAER photographs
+    # that were looked at; none is measured).
+    long = float(np.linalg.norm(b - a))
+    wall(a, b, GROUND, ROOF, np.array([d[1], -d[0]]), rows_of(long, 4.9, 3.2, 3.4, (0.3, 4.9, 9.5), 1.2) if long > 7.0 else [])
 # The roof between the two rings.
 both = np.vstack([outer, yard])
 faces = mapbox_earcut.triangulate_float64(both, np.array([len(outer), len(both)], "u4")).reshape(-1, 3)
@@ -138,9 +141,24 @@ mesh.add("roof", np.c_[both[:, 0], np.full(len(both), ROOF), both[:, 1]], np.til
 # The light on the roof, over the round stair at the yard's north side: a white iron tower of 1864 (its place is the bump in the yard's ring).
 bump = yard[np.argmax([np.linalg.norm(p - yard.mean(0)) * 0 - p[1] for p in yard])]
 lx, lz = bump[0] + 1.5, bump[1] - 2.0
-mesh.box("white", (lx, ROOF + 3.2, lz), (2.4, 6.4, 2.4))
-mesh.box("iron", (lx, ROOF + 7.3, lz), (1.8, 1.8, 1.8))
-mesh.box("white", (lx, ROOF + 8.4, lz), (2.2, 0.4, 2.2))
+# 27 ft to its top (I: the height that lists of lighthouses give for Fort Point Light, recalled and not read again): four iron legs that lean in round a stair's tube, a gallery, a
+# watch room of eight sides, the lantern's glass and a dark roof. Shapes I, from the two photographs, where it is a few dots high.
+foot = np.array([lx, ROOF, lz])
+up = lambda h: foot + [0, h, 0]
+mesh.tube("white", [up(0.0), up(5.2)], 0.42, k=8)
+for k in range(4):
+    c, sn = math.cos(math.pi / 4 + k * math.pi / 2), math.sin(math.pi / 4 + k * math.pi / 2)
+    mesh.tube("white", [up(0.0) + [c * 1.9, 0, sn * 1.9], up(5.1) + [c * 1.05, 0, sn * 1.05]], 0.08, k=5)
+    for h, r in ((1.8, 1.6), (3.6, 1.3)):
+        c2, s2 = math.cos(math.pi / 4 + (k + 1) * math.pi / 2), math.sin(math.pi / 4 + (k + 1) * math.pi / 2)
+        mesh.tube("white", [up(h) + [c * r, 0, sn * r], up(h) + [c2 * r, 0, s2 * r]], 0.04, k=4)
+mesh.tube("white", [up(5.1), up(5.25)], 1.5, k=8, ends=True)                 # the gallery
+ring_ = [up(6.15) + [math.cos(t) * 1.45, 0, math.sin(t) * 1.45] for t in np.linspace(0, math.tau, 9)]
+mesh.tube("iron", ring_, 0.03, k=4)                                          # its rail
+mesh.tube("white", [up(5.25), up(6.1)], 0.95, k=8, ends=True)                # the watch room
+mesh.tube("dark", [up(6.1), up(7.3)], 0.8, k=8)                              # the lantern's glass
+mesh.tube("iron", [up(7.3), up(7.45), up(8.05)], [0.98, 0.95, 0.12], k=8, ends=True)
+mesh.tube("iron", [up(8.05), up(8.23)], 0.12, k=6, ends=True)
 
 OUT.mkdir(parents=True, exist_ok=True)
 merged = plain(mesh.merged(), COLOURS)

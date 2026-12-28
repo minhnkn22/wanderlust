@@ -18,13 +18,14 @@ const VIEWS := [
 	# Where the two photographs of `photos/` were taken, on Marine Drive east of the fort.
 	{"id": "shore", "at": [-585, 365, 0], "eye": 1.6, "look": [-190, 0, 74], "fov": 42},
 	# On the asphalt behind the chain, as CaryXz5 stood, and on the heap below the wall, as David Ball did.
-	{"id": "wall", "p": [188, -153.2], "eye": 1.5, "look": [-150, 0, 60], "fov": 70},
-	{"id": "heap", "p": [300, -160.8], "eye": 1.7, "look": [-190, 0, 74], "fov": 62},
+	# Both looked level, with a lens that sees 43 degrees from top to bottom once the picture is cut to 16 by 10.
+	{"id": "wall", "p": [188, -153.2], "eye": 1.5, "look": [-190, 0, 8], "fov": 43},
+	{"id": "heap", "p": [300, -160.8], "eye": 1.7, "look": [-330, 0, 8], "fov": 42},
 	# `p`: metres east and north of the fort's middle (37.8105 N, 122.4770 W), as grid.py has them.
 	# Before the fort's long face, where the road turns round.
 	{"id": "fort", "p": [62, -52], "eye": 1.6, "look": [-330, 20, 40], "fov": 70},
 	# Where Marine Drive runs up to the fort, past the cars that stand there, to the cypresses on the bluff.
-	{"id": "lot", "p": [76, -124], "eye": 1.6, "look": [-380, 30, 30], "fov": 65},
+	{"id": "lot", "p": [85, -121.5], "eye": 1.6, "look": [-380, 30, 30], "fov": 65},
 	# At the sea wall east of the fort, up to the arch and the tower.
 	{"id": "under", "p": [48, 30], "eye": 1.6, "look": [-150, 0, 110], "fov": 75},
 	{"id": "marin", "p": [40, 22], "eye": 1.6, "look": [900, 200, 60], "fov": 50},

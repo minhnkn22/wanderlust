@@ -217,7 +217,7 @@
       "start_at": [410.5, 26.8, 398.0],
       "way": -1,
       "shadows": true,
-      "parcels": ["res://data/story/sf_fort", "res://assets/stones/boulders", "res://assets/plants/big_sur", "res://assets/cars/defender_110", "res://assets/cars/porsche_930", "res://assets/cars/wrangler_jk"],
+      "parcels": ["res://data/story/sf_fort", "res://assets/stones/boulders", "res://assets/plants/big_sur", "res://assets/cars/defender_110", "res://assets/cars/wrangler_jk"],
       "venues": [],
       "extras": [
         {

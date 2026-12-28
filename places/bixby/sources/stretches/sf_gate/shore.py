@@ -216,7 +216,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 size = write(OUT / "shore.glb.bin", {"chain": [(finish, p, nn, uv, f, None) for finish, (p, nn, uv, f) in plain(chain.merged(), COLOURS).items()]})
 (OUT / "shore.json").write_text(json.dumps({
     "about": "Boulders along Marine Drive and the posts with their chain: sources/stretches/sf_gate/shore.py. Metres east and south of the map's middle, heights NAVD88",
-    "file": "shore.glb.bin", "stones": len(rows), "measured": len(measured), "made_up": count + small, "alone": alone, "posts": len(posts), "length": round(float(along[-1]), 1), "triangles": chain.triangles(), "bytes": size, "tones": ["#4e4d49", "#63615a", "#575852"], "tide": SEA + 0.75,
+    "file": "shore.glb.bin", "stones": len(rows), "measured": len(measured), "made_up": count + small, "alone": alone, "posts": len(posts), "length": round(float(along[-1]), 1), "triangles": chain.triangles(), "bytes": size, "tones": ["#403f3b", "#514f49", "#474843"], "tide": SEA + 0.75,
     "rows": "x, z, length, breadth, the height that stands out of the ground, turn: as addons/anka_world/stones takes them", "stones_at": rows,
     "wall": round(walled, 1), "edge": [[round(float(v), 2) for v in p[[0, 2]]] for p in posts[::4]]}, separators=(",", ":")).replace("],[", "],\n[").replace(',"', ',\n"') + "\n")
 print(len(rows), "stones,", len(measured), "of them measured,", alone, "alone,", len(posts), "posts,", round(walled), "m of wall along", round(float(along[-1])), "m;", chain.triangles(), "triangles in the chain,", size, "bytes")

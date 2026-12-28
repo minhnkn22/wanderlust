@@ -14,7 +14,7 @@ from scipy import ndimage
 
 MAP, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 A, B = np.array([-130.0, -4.5]), np.array([-152.0, -60.5])       # Marine Drive's last straight, map/map.osm way 106042063
-CARS = [("defender_110", 4.8), ("wrangler_jk", 4.3), ("porsche_930", 4.3)]
+CARS = [("defender_110", 4.8), ("wrangler_jk", 4.3)]      # two models: each whole one costs some 10 MB of graphics memory in a browser
 PAINTS = ["#dfe1e2", "#1b1c1e", "#7d8084", "#2a2d31", "#8a1f1c", "#24382e", "#30415c", "#c9c5b8"]
 STALL, LANE = 5.8, 3.05
 with np.load(MAP / "heights.npz") as got: height, (x0, z0), step = got["height"].astype(float), got["at"], float(got["step"])

@@ -4,6 +4,7 @@ extends Node3D
 ## other place ("extras" in journey.json) at the middle of the stretch, or by anybody who has a rig and no story.
 const Suspension := preload("res://addons/anka_world/streets/suspension.gd")
 const Stones := preload("res://addons/anka_world/stones/stones.gd")
+const Pictures := preload("res://addons/anka_world/pictures.gd")
 const HERE := "res://data/story/sf_fort/"
 
 ## Whole, for the curtain of a journey.
@@ -14,6 +15,8 @@ var floods: Array[SpotLight3D] = []
 var bounce: Array[OmniLight3D] = []
 var fort: Node3D
 var stones: Stones
+## The layer of what the towers' lights leave out.
+const APART := 1 << 4
 var _paint: StandardMaterial3D
 var _rig: Node
 var _lit := Vector3.INF
@@ -43,6 +46,7 @@ func _ready() -> void:
 			flood.spot_attenuation = 0.4
 			flood.light_color = Color(1.0, 0.86, 0.66)
 			flood.shadow_enabled = false
+			flood.light_cull_mask = 0xFFFFF ^ APART
 			bridge.add_child(flood)
 			flood.look_at_from_position(along(tower + off, 0.0, 77.0), along(tower, 0.0, 150.0))
 			floods.append(flood)
@@ -54,6 +58,7 @@ func _ready() -> void:
 		glow.omni_attenuation = 0.6
 		glow.light_color = Color(1.0, 0.72, 0.5)
 		glow.shadow_enabled = false
+		glow.light_cull_mask = 0xFFFFF ^ APART
 		glow.light_specular = 0.0
 		bridge.add_child(glow)
 		glow.position = Vector3(at.y, at.z, -at.x)
@@ -87,10 +92,10 @@ func _raise_fort() -> void:
 	if not read is Dictionary: return
 	var brick := StandardMaterial3D.new()
 	brick.roughness = 0.9
-	var picture := Image.new()
-	if picture.load_jpg_from_buffer(FileAccess.get_file_as_bytes(HERE + "fort/" + str(read.brick.picture))) == OK:
-		picture.generate_mipmaps()
-		brick.albedo_texture = ImageTexture.create_from_image(picture)
+	# As a plain picture or packed for the graphics card, as a page for a browser has it.
+	var picture := Pictures.load_texture(HERE + "fort/" + str(read.brick.picture))
+	if picture:
+		brick.albedo_texture = picture
 		brick.uv1_scale = Vector3.ONE / float(read.brick.metres)
 		brick.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	fort = _built(HERE + "fort/" + str(read.file), {"brick": brick})
@@ -113,7 +118,16 @@ func _lay_shore() -> void:
 		stones = null
 		return
 	stones.lay(read.get("stones_at", []), func(x: float, z: float) -> float: return maxf(road.height_at(x, z), level - 0.45),
-		{"tones": read.get("tones", []).map(func(tone): return Color(str(tone))), "tide": float(read.get("tide", level + 0.75)), "reach": 500.0, "cell": 24.0})
+		{"tones": read.get("tones", []).map(func(tone): return Color(str(tone))), "tide": float(read.get("tide", level + 0.75)), "reach": 320.0, "cell": 48.0})
+	# The towers' lights do not reach down here, and in a browser every light is a second drawing of all it may touch:
+	# the stones stand on a layer of their own that those lights leave out.
+	stones.child_entered_tree.connect(_apart)
+	_apart(stones)
+
+
+func _apart(node: Node) -> void:
+	if node is VisualInstance3D: node.layers = APART
+	for child in node.get_children(): _apart(child)
 
 
 ## A point of the bridge in the world: metres along it from the south tower, across to the east, and up.
